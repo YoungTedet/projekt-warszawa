@@ -2,12 +2,13 @@
 import { createKit, STYLE } from './kit.js';
 
 export default {
+  id: 'zlota44',
   name: 'Złota 44',
   osm: ['w33068248'],
   build(osmSolids) {
-    const k = createKit('zlota44', this.name, { x: -240.9, z: 66.3, angle: 78 });
+    const k = createKit(this.id, this.name, { x: -240.9, z: 66.3, angle: 78 });
     const glass = { style: STYLE.GLASS, color: 0xa9c3c8, roof: 0x7d8c90 };
-    osmSolids.filter((b) => b.y1 <= 4000).forEach((b) => k.raw({ ...b, id: `zlota44/${b.id}`, g: 'zlota44', w: undefined }));
+    osmSolids.filter((b) => b.y1 <= 4000).forEach((b) => k.raw({ ...b, id: `zlota44/${b.id}`, g: this.id, w: undefined }));
     // Przekrój: prosty bok wschodni, zachodni (v) cofa się po łuku od 95 m w górę.
     const ring = (y) => {
       const t = Math.max(0, (y - 85) / 107), w = 30 - 24 * t * t, tilt = 4 * t; // tilt: ukośne ścięcie boków

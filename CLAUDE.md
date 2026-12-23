@@ -1,0 +1,84 @@
+# Warszawa 3D
+
+Przeglądarkowa symulacja centrum Warszawy: Vite + three.js, czysty JavaScript (ESM), bez frameworka UI.
+Interfejs i komentarze po polsku. Dane wyłącznie z OpenStreetMap; niczego nie pobieramy ani nie odrysowujemy z Google Maps i Street View.
+
+## Komendy
+
+| Komenda | Co robi |
+|---|---|
+| `npm run data` | pobiera OSM (`data:fetch`) i buduje `public/data/city.json` (`data:build`) |
+| `npm run data:build` | sama normalizacja, bez sieci (po zmianie `normalize.js`) |
+| `npm run dev` / `npm run build` | serwer deweloperski / wersja produkcyjna |
+| `npm test` | geometria (migotanie, lewitujące bryły) i automatyczny tester chodzenia |
+| `npm run inspect` | krótkie podsumowanie surowych danych: zasięg ulic, tagi, najwyższe budynki |
+
+Nie wczytuj `data/raw/osm.json` ani `public/data/city.json` do kontekstu (megabajty). Pisz skrypty wypisujące podsumowania.
+Po każdej zmianie danych, landmarków, kolizji lub ruchu uruchom `npm test`.
+
+## Przepływ danych
+
+```
+Overpass → scripts/fetch-osm.mjs → data/raw/osm.json (poza gitem)
+        → scripts/build-data.mjs + src/data/normalize.js → public/data/city.json (w gicie)
+        → src/data/load.js → applyLandmarks() → kolizje, siatki kafli, minimapa, nazwy ulic
+```
+
+Aplikacja nigdy nie odpytuje API.
+
+## Moduły
+
+- `config/area.js` – bbox, początek układu, bok kafla. `config/places.js` – miejsca szybkiego przejścia i start.
+- `src/geo/` – projekcja i geometria 2D (bez zależności).
+- `src/data/normalize.js` – wysokości, budynki i `building:part`, podparcie brył, ulice, zebry, drzewa. `overlaps.js` – wykrywanie i rozsuwanie pokrywających się powierzchni.
+- `src/world/` – `world.js` (kafle), `buildings.js` (siatki brył), `facade.js` (shader okien), `ground.js` (nawierzchnie), `trees.js` (instancing), `sky.js` (niebo, słońce, cienie, pory dnia).
+- `src/landmarks/` – rejestr i ręczne modele.
+- `src/player/` – `controls.js` (wejście z DOM), `movement.js` (fizyka), `collision.js` (kolizje). Dwa ostatnie działają w Node i używa ich tester.
+- `src/ui/` – HUD, minimapa, nazwy ulic. Nie zna three.js.
+- `src/quality.js` – obniża rozdzielczość, gdy klatki trwają zbyt długo.
+
+## Układ współrzędnych
+
+Metry. **x = wschód, z = południe, y = góra**, ziemia na y = 0. Punkt (0, 0) to `AREA.origin`, niezależny od bboxa.
+Yaw w konfiguracji i adresie URL: stopnie zgodnie z zegarem od północy. W kodzie three.js `rotation.y = −yaw`.
+Pierścienie: zewnętrzny ma dodatnie `signedArea` w (x, z), dziury ujemne; od tego zależą normalne ścian.
+
+W `city.json` współrzędne i wysokości są w **centymetrach** (liczby całkowite). Bryła:
+`id`, `g` grupa (obrys nadrzędny), `s` styl, `y0`/`y1` dół/góra, `r` pierścienie `[x,z,x,z…]`, opcjonalnie `n` nazwa, `c`/`rc` kolor ścian/dachu,
+`k` wiata, `rs`+`rh` dach ostrosłupowy `p` lub kopuła `d`, `w` przedziały wysokości ścian po usunięciu wspólnych krawędzi, `loft` zmienny przekrój.
+
+Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci nocą.
+
+## Zasady, które łatwo zepsuć
+
+- **Nawierzchnie** leżą na y = 0 i nie zapisują głębi. Kolejność wyznacza `LAYERS` w `ground.js` (`renderOrder`). Nie podnoś warstw o milimetry, bo zaczną migotać.
+- **Ziemia nie zasłania**, więc nic nie może schodzić poniżej y = 0.
+- **Cienie** liczą się tylko po przesunięciu gracza lub dobudowaniu kafla (`sky.refresh()`). Ruchome obiekty będą wymagały zmiany tego mechanizmu.
+- **Kolizje**: krok w `move()` musi być krótszy niż promień gracza.
+- Panel przeglądarki w tle dusi `requestAnimationFrame`; wydajność mierz czasem `render()` + `readPixels()`, a nie liczbą klatek.
+
+## Jak dodać landmark
+
+1. Znajdź grupę OSM: `npm run inspect` albo openstreetmap.org. Id to `w<way>` lub `r<relacja>` obrysu z tagiem `building`.
+2. Jeśli bryła z OSM wystarcza, dodaj tylko wpis w `RESTYLE` (styl, kolor) w `src/landmarks/registry.js`.
+3. Jeśli nie, utwórz `src/landmarks/<nazwa>.js` z `{ id, name, osm: ['w…'], build(bryłyOsm) }`. Użyj `createKit(this.id, this.name, { x, z, angle })`: lokalne osie (u, v) i metody `box`, `prism`, `loft`, `ellipse`, `raw`. Zwróć `kit.solids`. Wzór: `intercontinental.js`.
+4. Dopisz import i wpis w `MODELS`. Bryły z `osm` znikają, a model dostaje kolizje, cienie i okna automatycznie.
+5. `npm test`, potem obejrzyj z bliska i z lotu.
+
+## Jak powiększyć obszar
+
+1. Zmień `bbox` w `config/area.js`. **Nie ruszaj `origin`**, bo przesunie landmarki i miejsca.
+2. `npm run data && npm test`.
+3. Sprawdź czas ładowania i `renderer.info` (`window.__app` w trybie dev). Wszystkie kafle są w pamięci naraz; przy obszarze kilka razy większym dodaj w `world.js` usuwanie dalekich kafli i podziel `city.json` na pliki kafli.
+
+## Jak dodać rower
+
+Nowy profil w `PROFILES` (`src/player/movement.js`): promień, wysokość oczu, prędkości, przyspieszenie, i podmiana `mover.profile`. Ograniczenie skrętu dopisz w `Mover.update`.
+
+## Testowanie widoków
+
+`?x=230&z=70&y=0&yaw=287&pitch=14&pora=day|golden|night` ustawia kamerę; `y > 0` włącza lot.
+
+## Znane uproszczenia
+
+Teren płaski. Bramy i pasaże pod budynkami (`building_passage`) są zamknięte ścianą. Dachy płaskie poza kopułami i ostrosłupami. Położenie wycięcia InterContinentala jest przybliżone. Kładki i wiadukty leżą na ziemi.

@@ -8,7 +8,7 @@ export class Controls {
       this.yaw -= e.movementX * 0.0022;
       this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - e.movementY * 0.0022));
     };
-    dom.addEventListener('click', () => { if (!this.locked) dom.requestPointerLock?.()?.catch?.(() => {}); });
+    dom.addEventListener('click', () => this.lock());
     dom.addEventListener('mousedown', () => { this.drag = true; });
     addEventListener('mouseup', () => { this.drag = false; });
     addEventListener('mousemove', look);
@@ -22,6 +22,7 @@ export class Controls {
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
   }
+  lock() { if (!this.locked) this.dom.requestPointerLock?.()?.catch?.(() => {}); }
   input() {
     const k = (...c) => (c.some((x) => this.keys.has(x)) ? 1 : 0);
     return {

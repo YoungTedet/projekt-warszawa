@@ -1,59 +1,87 @@
 import * as THREE from 'three';
 import { loadCity } from './data/load.js';
+import { applyLandmarks, MODELS, RESTYLE } from './landmarks/registry.js';
+import { World } from './world/world.js';
 import { createFacadeMaterial } from './world/facade.js';
 import { Sky, TIMES } from './world/sky.js';
-import { applyLandmarks } from './landmarks/registry.js';
-import { World } from './world/world.js';
 import { CollisionWorld } from './player/collision.js';
 import { Mover } from './player/movement.js';
 import { Controls } from './player/controls.js';
+import { createHud } from './ui/hud.js';
+import { StreetIndex } from './ui/streets.js';
+import { Minimap } from './ui/minimap.js';
+import { Quality } from './quality.js';
+import { PLACES, START } from '../config/places.js';
 
+const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
 const renderer = new THREE.WebGLRenderer({ antialias: true, reversedDepthBuffer: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const quality = new Quality(renderer);
 document.getElementById('app').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
 camera.rotation.order = 'YXZ';
 const sky = new Sky(scene, renderer);
 
-const city = applyLandmarks(await loadCity());
+const hud = createHud({ places: PLACES, onPlace: goPlace, onTime: nextTime, onFly: toggleFly, onStart: () => controls.lock() });
+let city;
+try { city = applyLandmarks(await cityPromise); } catch (e) {
+  const p = document.createElement('p'); p.id = 'error'; p.textContent = e.message; document.body.append(p);
+  throw e;
+}
 const collision = CollisionWorld.fromCity(city);
 const mover = new Mover(collision);
 const controls = new Controls(renderer.domElement, { onAction });
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh() });
 
 function onAction(type, v) {
-  if (type !== 'key') return;
-  if (v === 'KeyF') mover.flying = !mover.flying;
-  if (v === 'KeyN') sky.next();
+  if (type === 'lock') { if (v) hud.help(false); return; }
+  if (v === 'KeyF') toggleFly();
+  else if (v === 'KeyN') nextTime();
+  else if (v === 'KeyH') hud.help();
+  else if (/^(Digit|Numpad)[1-9]$/.test(v)) goPlace(Number(v.slice(-1)) - 1);
+  else if (/^(Key[WASD]|Arrow)/.test(v)) hud.help(false);
 }
-// Widok z adresu: ?x=&z=&y=&yaw=&pitch= (stopnie), przydatny do zrzutów i zgłaszania błędów.
-const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+function toggleFly() { mover.flying = !mover.flying; }
+function nextTime() { hud.setTime(sky.next().label); }
+function goPlace(i) { const p = PLACES[i]; if (p) { goTo(p.x, p.z, p.yaw, p.pitch); hud.help(false); } }
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);
   mover.teleport(x, z, controls.yaw, y);
 }
-goTo(qn('x', 150), qn('z', 20), qn('yaw', 270), qn('pitch', 8), qn('y', 0));
+
+// Widok z adresu: ?x=&z=&y=&yaw=&pitch=&pora=day|golden|night. Przydaje się do zrzutów i zgłaszania błędów.
+const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 if (q.has('pora')) sky.set(Math.max(0, TIMES.findIndex((t) => t.id === q.get('pora'))));
-world.sortFrom(mover.x, mover.z);
-world.step(6);
+hud.setTime(sky.current.label);
+hud.help(!q.has('x'));
 
 function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
+world.sortFrom(mover.x, mover.z);
+world.step(6);
 
-let last = performance.now();
+let last = performance.now(), streets, minimap, n = 0;
 function frame(now) {
-  const dt = Math.min(0.1, Math.max(0, now - last) / 1000); last = now;
+  const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
   mover.yaw = controls.yaw;
   mover.update(controls.input(), dt);
   camera.position.set(mover.x, mover.y + mover.profile.eye, mover.z);
   camera.rotation.set(controls.pitch, controls.yaw, 0);
   sky.update(mover.x, mover.y, mover.z);
   renderer.render(scene, camera);
+  quality.tick(ms);
+  if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
+  if (streets && n % 10 === 0) { hud.setStreet(streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y); }
+  n++;
 }
-// Pierwsza klatka od razu (można chodzić), reszta kafli dochodzi w tle.
+// Pierwsza klatka od razu (można chodzić), reszta kafli, mapa i nazwy ulic dochodzą w tle.
 frame(last);
 const stats = { interactive: performance.now(), complete: 0 };
 renderer.setAnimationLoop(frame);
-world.stream().then(() => { stats.complete = performance.now(); });
-if (import.meta.env.DEV) window.__app = { sky, goTo, mover, renderer, scene, camera, world, collision, stats, THREE };
+world.stream().then(() => {
+  streets = new StreetIndex(city);
+  minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]));
+  stats.complete = performance.now();
+});
+if (import.meta.env.DEV) window.__app = { goTo, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats };

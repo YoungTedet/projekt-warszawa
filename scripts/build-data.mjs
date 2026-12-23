@@ -15,6 +15,6 @@ const text = JSON.stringify(city);
 await writeFile(new URL('public/data/city.json', root), text);
 console.log(`public/data/city.json: ${(text.length / 1e6).toFixed(2)} MB (gzip ${(gzipSync(text).length / 1e6).toFixed(2)} MB)`);
 console.log(`bryły ${report.solids}, kafle ${report.tiles}, drzewa ${report.trees}, pasy przejść ${report.bars}, wiaty ${report.canopies}`);
-console.log('źródło wysokości:', report.sources, '| obrysy zastąpione częściami:', report.droppedOutlines, '| ukryte duplikaty:', report.contained);
+console.log('źródło wysokości:', report.sources, '| obrysy zastąpione częściami:', report.droppedOutlines, '| ukryte duplikaty:', report.contained, '| rozsunięte powierzchnie:', report.separated);
 if (report.partial.length) console.log('częściowo pokryte obrysy:', report.partial.slice(0, 8).join(', '));
 if (report.propped.length) console.log(`podparte bryły (${report.propped.length}):`, report.propped.slice(0, 10).join(', '));

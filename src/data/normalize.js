@@ -1,4 +1,5 @@
 // OSM → zwarty opis miasta w metrach, podzielony na kafle. Czyste funkcje, bez I/O.
+import { separate } from './overlaps.js';
 import { signedArea, inPolygon, innerPoint, bounds, distToSegment } from '../geo/polygon.js';
 
 export const LEVEL_HEIGHT = 3.2;
@@ -213,7 +214,7 @@ export function normalize(elements, { area, projection, box }) {
   const tiles = new Map(), T = area.tileSize;
   const tile = (x, z) => {
     const k = `${Math.floor(x / T)},${Math.floor(z / T)}`;
-    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [] });
+    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [] });
     return tiles.get(k);
   };
   for (const s of solids) {
@@ -228,6 +229,8 @@ export function normalize(elements, { area, projection, box }) {
     tile(...s.pt).buildings.push(b);
   }
 
+  report.separated = separate([...tiles.values()].flatMap((t) => t.buildings));
+
   // ---------- linie: ulice, chodniki, tory ----------
   const grow = { minX: box.minX - 40, minZ: box.minZ - 40, maxX: box.maxX + 40, maxZ: box.maxZ + 40 };
   const roadSegs = [], crossings = [], trees = [], lanesOf = [];
@@ -235,6 +238,7 @@ export function normalize(elements, { area, projection, box }) {
     const t = e.tags;
     if (!t || e.type === 'node' || underground(t)) continue;
     const isArea = t.area === 'yes' || e.type === 'relation' || (t.highway === 'platform' && e.nodes[0] === e.nodes.at(-1));
+    if (t.place === 'square' && t.name) for (const p of polygons(e)) tile(...innerPoint(p.rings)).squares.push({ n: t.name, r: flat(p.rings[0]) });
     const surface = areaKind(t, isArea);
     if (surface) {
       for (const p of polygons(e)) {

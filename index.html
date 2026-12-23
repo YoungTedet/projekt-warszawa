@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warszawa 3D</title>
 <link rel="icon" href="data:,">
+<link rel="preload" href="/data/city.json" as="fetch" crossorigin>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#b9d0e2;font:14px system-ui,sans-serif}
 canvas{display:block}
 #osm{position:fixed;right:8px;bottom:6px;font-size:12px;background:#ffffffc0;color:#222;padding:2px 6px;border-radius:4px}
+#error{position:fixed;inset:0;margin:auto;width:max-content;height:max-content;background:#fff;padding:16px 22px;border-radius:6px}
 </style>
 </head>
 <body>

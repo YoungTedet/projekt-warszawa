@@ -10,6 +10,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "inspect": "node scripts/inspect-osm.mjs",
+    "test": "npm run test:geometry && npm run test:walk",
+    "test:geometry": "node scripts/geometry-test.mjs",
     "test:walk": "node scripts/walk-test.mjs"
   },
   "dependencies": {

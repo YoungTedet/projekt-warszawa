@@ -4,10 +4,11 @@ import { createKit, STYLE } from './kit.js';
 const STONE = 0xcdbb9a, TRIM = 0xdccdb0, ROOF = 0x8d8a80, GOLD = 0xd9a93a;
 
 export default {
+  id: 'pkin',
   name: 'Pałac Kultury i Nauki',
   osm: ['r1319250'],
   build(osmSolids) {
-    const k = createKit('pkin', this.name, { x: 12.5, z: 5.7, angle: 70 });
+    const k = createKit(this.id, this.name, { x: 12.5, z: 5.7, angle: 70 });
     const st = { color: STONE, roof: ROOF }, trim = { color: TRIM, roof: TRIM, style: STYLE.BLANK };
     const U = -1.5, V = -0.5; // oś wieży
     // Prostopadłościan z gzymsem.
@@ -18,7 +19,7 @@ export default {
 
     // Parter do 18 m: dokładny obrys z OSM, żeby pasował do ulic i dziedzińców.
     const base = osmSolids.filter((b) => b.y0 === 0 && b.y1 <= 2200);
-    if (base.length) base.forEach((b) => k.raw({ ...b, id: 'pkin/obrys', g: 'pkin', w: undefined, n: this.name }, { color: STONE, roof: ROOF }));
+    if (base.length) base.forEach((b) => k.raw({ ...b, id: 'pkin/obrys', g: this.id, w: undefined, n: this.name }, { color: STONE, roof: ROOF }));
     else k.box(-123, 119, -83, 80, 0, 18, st);
 
     // Skrzydła i cztery pawilony narożne.
