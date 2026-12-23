@@ -1,0 +1,97 @@
+// Kolizje 2,5D: krawędzie brył w siatce przestrzennej. Bez three.js, działa też w Node (tester).
+import { inPolygon, bounds } from '../geo/polygon.js';
+
+const CELL = 8;
+const STEP_UP = 0.4; // na tyle niskie rzeczy po prostu się wchodzi
+
+export class CollisionWorld {
+  constructor(box) { this.box = box; this.cells = new Map(); this.solids = []; }
+
+  static fromCity(city, skipGroups = new Set()) {
+    const w = new CollisionWorld(city.bounds);
+    for (const t of Object.values(city.tiles)) for (const b of t.buildings) {
+      if (skipGroups.has(b.g)) continue;
+      const rings = b.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; });
+      w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k });
+    }
+    return w;
+  }
+
+  cell(i, j) {
+    const k = i * 100003 + j;
+    let c = this.cells.get(k);
+    if (!c) this.cells.set(k, (c = { edges: [], solids: [] }));
+    return c;
+  }
+  // solid: { id, rings: [[x,z]…][], y0, y1, canopy? }
+  add(s) {
+    const [x0, z0, x1, z1] = bounds(s.rings[0]);
+    this.solids.push(s);
+    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) this.cell(i, j).solids.push(s);
+    if (s.canopy) return; // wiata nie ma ścian
+    for (const r of s.rings) r.forEach((a, k) => {
+      const b = r[(k + 1) % r.length], e = { ax: a[0], az: a[1], bx: b[0], bz: b[1], s };
+      const i0 = Math.floor((Math.min(a[0], b[0]) - 1) / CELL), i1 = Math.floor((Math.max(a[0], b[0]) + 1) / CELL);
+      const j0 = Math.floor((Math.min(a[1], b[1]) - 1) / CELL), j1 = Math.floor((Math.max(a[1], b[1]) + 1) / CELL);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) this.cell(i, j).edges.push(e);
+    });
+  }
+  near(x, z) { return this.cells.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); }
+  static blocks(s, y, h) { return s.y0 < y + h && s.y1 > y + STEP_UP; }
+
+  // Czy walec (środek x,z, stopy y) w coś wchodzi? margin > 0 łagodzi test.
+  hits(x, z, y, r, h, margin = 0) {
+    const c = this.near(x, z);
+    if (!c) return false;
+    for (const s of c.solids) if (!s.canopy && CollisionWorld.blocks(s, y, h) && inPolygon(x, z, s.rings)) return true;
+    const lim = (r - margin) ** 2;
+    for (const e of c.edges) if (CollisionWorld.blocks(e.s, y, h) && closest(e, x, z).d2 < lim) return true;
+    return false;
+  }
+
+  // Przesuwa walec o (dx,dz) z poślizgiem wzdłuż ścian. Kroki krótsze niż promień wykluczają przeskoczenie ściany.
+  move(p, dx, dz, y, r, h) {
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (r * 0.6)));
+    for (let k = 0; k < n; k++) {
+      let x = p.x + dx / n, z = p.z + dz / n;
+      for (let it = 0; it < 5; it++) {
+        const c = this.near(x, z);
+        let best = null, bd = r * r - 1e-6;
+        if (c) for (const e of c.edges) {
+          if (!CollisionWorld.blocks(e.s, y, h)) continue;
+          const q = closest(e, x, z);
+          if (q.d2 < bd) { bd = q.d2; best = q; }
+        }
+        if (!best) break;
+        const d = Math.sqrt(best.d2) || 1e-6, push = (r - d + 1e-4) / d;
+        x += (x - best.x) * push; z += (z - best.z) * push;
+      }
+      x = Math.min(this.box.maxX, Math.max(this.box.minX, x));
+      z = Math.min(this.box.maxZ, Math.max(this.box.minZ, z));
+      if (this.hits(x, z, y, r, h, 0.02)) return; // ciasny narożnik: zostajemy na ostatniej dobrej pozycji
+      p.x = x; p.z = z;
+    }
+  }
+
+  // Najwyższa powierzchnia pod stopami (ziemia = 0, dachy po wylądowaniu z lotu).
+  floor(x, z, y) {
+    let f = 0;
+    for (const s of this.near(x, z)?.solids ?? []) if (s.y1 > f && s.y1 <= y + STEP_UP && inPolygon(x, z, s.rings)) f = s.y1;
+    return f;
+  }
+  findFree(x, z, r = 0.4, h = 1.8) {
+    const B = this.box;
+    x = Math.min(B.maxX - 1, Math.max(B.minX + 1, x)); z = Math.min(B.maxZ - 1, Math.max(B.minZ + 1, z));
+    for (let d = 0; d < 80; d += 0.75) for (let k = 0, n = Math.max(1, Math.ceil(d * 4)); k < n; k++) {
+      const t = (k / n) * Math.PI * 2, px = x + Math.cos(t) * d, pz = z + Math.sin(t) * d;
+      if (px > B.minX && px < B.maxX && pz > B.minZ && pz < B.maxZ && !this.hits(px, pz, 0, r, h)) return { x: px, z: pz };
+    }
+    return { x, z };
+  }
+}
+
+function closest(e, x, z) {
+  const dx = e.bx - e.ax, dz = e.bz - e.az, t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / (dx * dx + dz * dz)));
+  const qx = e.ax + dx * t, qz = e.az + dz * t;
+  return { x: qx, z: qz, d2: (x - qx) ** 2 + (z - qz) ** 2 };
+}
