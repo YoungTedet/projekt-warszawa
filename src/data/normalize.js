@@ -1,4 +1,6 @@
 // OSM → zwarty opis miasta w metrach, podzielony na kafle. Czyste funkcje, bez I/O.
+import { placeProps } from './props.js';
+import { SKATE } from '../../config/skate.js';
 import { placeFurniture } from './furniture.js';
 import { separate } from './overlaps.js';
 import { signedArea, inPolygon, innerPoint, bounds, distToSegment } from '../geo/polygon.js';
@@ -216,7 +218,7 @@ export function normalize(elements, { area, projection, box }) {
   const tiles = new Map(), T = area.tileSize;
   const tile = (x, z) => {
     const k = `${Math.floor(x / T)},${Math.floor(z / T)}`;
-    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [] });
+    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [] });
     return tiles.get(k);
   };
   for (const s of solids) {
@@ -235,7 +237,7 @@ export function normalize(elements, { area, projection, box }) {
 
   // ---------- linie: ulice, chodniki, tory ----------
   const grow = { minX: box.minX - 40, minZ: box.minZ - 40, maxX: box.maxX + 40, maxZ: box.maxZ + 40 };
-  const roadSegs = [], crossings = [], trees = [], lanesOf = [], parkings = [], aisles = [];
+  const roadSegs = [], crossings = [], trees = [], lanesOf = [], parkings = [], aisles = [], footways = [];
   roadSegs.lines = [];
   for (const e of elements) {
     const t = e.tags;
@@ -271,6 +273,7 @@ export function normalize(elements, { area, projection, box }) {
       } else if (/^(footway|path|pedestrian|steps|cycleway|platform)$/.test(t.highway)) {
         const k = t.highway === 'cycleway' ? 'c' : 'f';
         const width = num(t.width) ?? (t.highway === 'pedestrian' ? 6 : k === 'c' ? 2.2 : 3);
+        if (k === 'f' && !/^(steps|platform)$/.test(t.highway) && t.footway !== 'crossing') footways.push({ line, width: Math.min(width, 12) });
         tl.paths.push({ k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.name ? { n: t.name } : {}) });
       }
     }
@@ -329,9 +332,12 @@ export function normalize(elements, { area, projection, box }) {
   const { lamps, cars } = placeFurniture({ roads: roadSegs, aisles, parkings, zebra: zebraPts, trees: standing, blocked, box });
   for (const [x, z, a] of lamps) tile(x, z).lamps.push(cm(x), cm(z), Math.round(a * 1000));
   for (const [x, z, a] of cars) tile(x, z).cars.push(cm(x), cm(z), Math.round(a * 1000));
-  Object.assign(report, { lamps: lamps.length, cars: cars.length });
+  const nearRoad = (x, z, m) => roadSegs.some((s) => Math.abs(s[0] - x) < 400 && distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4] + m);
+  const { props, spot } = placeProps({ paths: footways, blocked, onRoad: nearRoad, trees: [...standing, ...lamps], cars, zebra: zebraPts, skate: SKATE, box });
+  for (const [k, x, z, a, len] of props) tile(x, z).props.push(k, cm(x), cm(z), Math.round(a * 1000), cm(len));
+  Object.assign(report, { lamps: lamps.length, cars: cars.length, props: props.length, spot });
   Object.assign(report, { solids: solids.length, tiles: tiles.size, bars, trees: planted });
-  return { city: { version: 1, bounds: box, tileSize: T, tiles: Object.fromEntries(tiles) }, report };
+  return { city: { version: 1, bounds: box, tileSize: T, skate: report.spot, tiles: Object.fromEntries(tiles) }, report };
 }
 
 function scatterRow(pts, add) {

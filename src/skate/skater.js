@@ -1,0 +1,226 @@
+// Fizyka deskorolki. Bez DOM i three.js, więc triki da się testować w Node (scripts/skate-test.mjs).
+// Umiejętność siedzi w czterech rzeczach: naładowanie ollie, złapanie deski, domknięcie obrotu i balans na krawędzi.
+import { FLIPS, describeAir, sideOf } from './tricks.js';
+
+const PI = Math.PI, DEG = PI / 180;
+export const TUNE = {
+  gravity: 9.4, radius: 0.3, height: 1.75, step: 0.09, maxPush: 7.6,
+  popMin: 2.5, popRange: 1.6, chargeFull: 0.42, chargeHold: 0.32, // idealne wybicie: 0,42–0,74 s ładowania
+  spinMax: 5.4, spinWind: 2.6, spinAccel: 17, windSpin: 3.0,
+  catchOk: 52 * DEG, catchPerfect: 18 * DEG, landOk: 50 * DEG, landClean: 22 * DEG,
+  grindReach: 0.5, grindAlign: 34 * DEG, slideAlign: 56 * DEG, crash: 2.4,
+};
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const nearest = (a, p) => a - Math.round(a / p) * p;
+
+export class Skater {
+  constructor(world, edges, onEvent = () => {}) {
+    this.world = world; this.emit = onEvent;
+    this.grid = new Map();
+    for (const e of edges) {
+      const k = `${Math.floor((e.ax + e.bx) / 40)},${Math.floor((e.az + e.bz) / 40)}`;
+      if (!this.grid.has(k)) this.grid.set(k, []);
+      this.grid.get(k).push(e);
+    }
+    this.score = 0; this.done = new Set(); this.rng = 1;
+    this.place(0, 0, 0);
+  }
+  rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
+  place(x, z, yaw, y = 0) {
+    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: false, state: 'roll', charge: 0, charging: false, pushT: 0, sincePush: 9,
+      flip: null, flips: [], line: [], ids: [], points: 0, quality: 1, bal: 0, balV: 0, grind: null, grindT: 0, regrind: 0, exitGoal: 0, exitSlide: false, airT: 0, bailT: 0, popY: y, peak: y, popped: false, combo: 1, idle: 9, landT: 9, prevCrouch: false, from: [x, z] });
+  }
+  get yaw() { return this.dir + this.body; }
+  fwd(a = this.dir) { return [-Math.sin(a), -Math.cos(a)]; }
+
+  // input: fwd, back, side (−1 lewo … 1 prawo), crouch (trzymane); kick, heel, shove, grind (naciśnięte w tej klatce)
+  update(input, dt) {
+    const n = Math.max(1, Math.ceil(dt * 120));
+    let once = input;
+    for (let i = 0; i < n; i++) { this.step(once, dt / n); once = { ...input, kick: false, heel: false, shove: false, grind: false }; }
+  }
+  step(inp, dt) {
+    this.idle += dt; this.landT += dt; this.sincePush += dt; this.pushT -= dt; this.grindT -= dt; this.regrind -= dt;
+    if (inp.grind) this.grindT = 0.3;
+    if (this.state === 'bail') { this.stepBail(dt); this.prevCrouch = inp.crouch; return; }
+    if (this.idle > 2.2 && this.state === 'roll') this.combo = 1;
+    // Ładowanie wybicia działa na ziemi i na krawędzi.
+    if (this.state !== 'air') {
+      if (inp.crouch && !this.prevCrouch) { this.charging = true; this.charge = 0; }
+      if (this.charging) {
+        this.charge += dt;
+        this.wind += (inp.side - this.wind) * Math.min(1, dt * 5);
+        if (!inp.crouch) { this.charging = false; this.pop(inp); this.prevCrouch = false; return; }
+      } else this.wind *= Math.exp(-dt * 6);
+    }
+    this.prevCrouch = inp.crouch;
+    if (this.state === 'roll') this.stepRoll(inp, dt); else if (this.state === 'air') this.stepAir(inp, dt); else this.stepGrind(inp, dt);
+  }
+
+  // Siła wybicia: rośnie do pełnej, chwilę trzyma, po przetrzymaniu spada.
+  power(c = this.charge) {
+    if (c < TUNE.chargeFull) return 0.15 + 0.85 * (c / TUNE.chargeFull) ** 0.8;
+    const over = c - TUNE.chargeFull - TUNE.chargeHold;
+    return over <= 0 ? 1 : Math.max(0.45, 1 - over * 1.1);
+  }
+  pop(inp) {
+    const p = this.power(), g = this.state === 'grind' ? this.grind : null;
+    this.vy = TUNE.popMin + TUNE.popRange * p;
+    if (g) { this.vy *= 0.85; this.leaveGrind(inp); } else { this.startAir(); this.quality = p > 0.97 ? 1 : 0.55 + 0.4 * p; }
+    this.popped = true; this.spin = -this.wind * TUNE.windSpin;
+    this.emit('pop', { power: p });
+  }
+  startAir() {
+    Object.assign(this, { state: 'air', airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, body: 0, spin: 0, quality: 1 });
+  }
+
+  advance(dt) { // ruch poziomy; zwraca utraconą prędkość
+    const [fx, fz] = this.fwd(), ox = this.x, oz = this.z;
+    this.world.move(this, fx * this.v * dt, fz * this.v * dt, this.y, TUNE.radius, TUNE.height, TUNE.step);
+    const dx = (this.x - ox) / dt, dz = (this.z - oz) / dt, along = dx * fx + dz * fz, lost = this.v - along;
+    if (lost > 0.02 * this.v + 0.01) {
+      if (lost > TUNE.crash) { this.bail('Uderzenie'); return; }
+      const sp = Math.hypot(dx, dz);
+      if (sp > 0.3 && this.state === 'roll') this.dir = Math.atan2(-dx, -dz);
+      this.v = Math.min(this.v, sp);
+    }
+  }
+  stepRoll(inp, dt) {
+    if (inp.fwd && !this.charging && this.pushT <= 0 && this.v < TUNE.maxPush) { this.v += 1.75 * (1 - this.v / (TUNE.maxPush + 1.2)); this.pushT = 0.72; this.sincePush = 0; this.emit('push'); }
+    this.v = Math.max(0, this.v - (0.2 + 0.011 * this.v * this.v + (inp.back ? 5.5 : 0)) * dt);
+    this.lean += (inp.side * (this.charging ? 0.18 : 1) - this.lean) * Math.min(1, dt * 7);
+    this.dir -= this.lean * dt * (this.v < 0.4 ? 1.9 : 2.3 / (1 + this.v * 0.13));
+    this.advance(dt);
+    if (this.state !== 'roll') return;
+    const f = this.world.floor(this.x, this.z, this.y, TUNE.step);
+    if (this.y > f + 0.05) { this.charging = false; this.startAir(); this.vy = 0; } else this.y = f;
+  }
+
+  stepAir(inp, dt) {
+    this.airT += dt;
+    this.vy -= TUNE.gravity * dt; this.y += this.vy * dt; this.peak = Math.max(this.peak, this.y);
+    // Obrót ciała: im lepszy zamach przed wybiciem, tym większa prędkość maksymalna.
+    const wound = Math.max(0, this.wind * inp.side), max = TUNE.spinMax + TUNE.spinWind * wound;
+    if (this.exitSlide) { const e = this.exitGoal - this.body; this.spin = Math.sign(e) * Math.min(6, Math.abs(e) * 12); }
+    else if (inp.side) this.spin += Math.sign(-inp.side * max - this.spin) * Math.min(TUNE.spinAccel * dt, Math.abs(-inp.side * max - this.spin));
+        else this.spin *= Math.exp(-dt * 5.5);
+    this.body += this.spin * dt;
+    this.stepFlip(inp, dt);
+    this.advance(dt);
+    if (this.state !== 'air') return;
+    if (this.grindT > 0 && this.regrind <= 0 && this.vy < 1.2 && this.tryGrind()) return;
+    const f = this.world.floor(this.x, this.z, this.y - this.vy * dt, 0.02);
+    if (this.y <= f) { this.y = f; this.land(); }
+  }
+  stepFlip(inp, dt) {
+    const key = inp.kick ? 'kick' : inp.heel ? 'heel' : inp.shove ? 'shove' : null;
+    if (!this.flip) {
+      if (key && this.popped && this.airT > 0.02) { this.flip = { type: key, ang: 0 }; this.emit('flip', { type: key }); }
+      return;
+    }
+    const F = FLIPS[this.flip.type];
+    this.flip.ang += (F.period / F.time) * dt;
+    if (!key || this.flip.ang < F.period * 0.55) return;
+    // Drugie naciśnięcie = łapanie deski stopami. Liczy się, jak blisko kółka są ziemi.
+    const err = nearest(this.flip.ang, F.period) * (PI * 2 / F.period), turns = Math.round(this.flip.ang / F.period);
+    if (Math.abs(err) > TUNE.catchOk) { this.emit('missCatch', { early: err > 0 ? false : true }); this.flip.bad = true; return; }
+    const perfect = Math.abs(err) < TUNE.catchPerfect;
+    this.quality *= perfect ? 1 : 1 - 0.45 * ((Math.abs(err) - TUNE.catchPerfect) / (TUNE.catchOk - TUNE.catchPerfect));
+    this.flips.push({ type: this.flip.type, turns }); this.flip = null;
+    this.emit('catch', { perfect });
+  }
+
+  record({ ids, names, points }, q = 1) { this.ids.push(...ids); this.line.push(...names); this.points += points * q; }
+  airTrick(half) { return describeAir({ half, sw: this.switched, flips: this.flips, height: this.peak - this.popY, popped: this.popped }); }
+
+  land() {
+    if (this.flip) return this.bail(this.flip.bad ? 'Złapana bokiem' : 'Deska niezłapana');
+    const half = Math.round(this.body / PI), exit = this.exitSlide, err = Math.abs(this.body - half * PI);
+    if (err > TUNE.landOk) return this.bail(half === 0 || Math.abs(this.body) < Math.abs(half) * PI ? 'Obrót niedokręcony' : 'Obrót przekręcony');
+    const clean = err < TUNE.landClean;
+    if (!clean) { this.v *= 0.72; this.quality *= 0.7; }
+    this.record(this.airTrick(exit ? 0 : half), this.quality);
+    if (half % 2) this.switched = !this.switched;
+    this.body = 0; this.spin = 0; this.vy = 0; this.state = 'roll'; this.exitSlide = false; this.landT = 0; this.wind = 0;
+    if (this.line.length) {
+      const total = Math.round(this.points * this.combo * (1 + 0.25 * (this.line.length - 1)));
+      this.score += total; this.ids.forEach((i) => this.done.add(i));
+      this.emit('land', { names: this.line, ids: this.ids, points: total, clean: clean && this.quality > 0.85, sketchy: !clean, combo: this.combo, switched: this.switched });
+      if (total > 80) this.combo = Math.min(5, this.combo + 1);
+      this.idle = 0;
+    }
+    this.line = []; this.ids = []; this.points = 0;
+  }
+
+  tryGrind() {
+    const T = TUNE, [fx, fz] = this.fwd(), ci = Math.floor((this.x * 2) / 40), cj = Math.floor((this.z * 2) / 40);
+    let best = null, bd = T.grindReach;
+    for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const e of this.grid.get(`${i},${j}`) ?? []) {
+      const dx = e.bx - e.ax, dz = e.bz - e.az, L = Math.hypot(dx, dz), t = ((this.x - e.ax) * dx + (this.z - e.az) * dz) / L;
+      const h = this.y - e.y;
+      if (t < -0.3 || t > L - 0.4 || h < -0.1 || h > 0.3) continue;
+      const lat = Math.abs(((this.x - e.ax) * dz - (this.z - e.az) * dx) / L);
+      if (lat < bd) { bd = lat; best = { e, L, t: Math.max(0.05, t), ux: dx / L, uz: dz / L }; }
+    }
+    if (!best) return false;
+    const along = fx * best.ux + fz * best.uz, sgn = Math.sign(along) || 1;
+    if (Math.abs(along) < 0.6) return false; // zbyt stromy najazd
+    if (this.flip) { this.bail('Deska niezłapana'); return true; }
+    const edgeYaw = Math.atan2(-best.ux * sgn, -best.uz * sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI));
+    let kind;
+    if (acute < T.grindAlign) kind = '5050'; else if (acute > T.slideAlign) kind = 'slide'; else { this.emit('badAngle'); this.grindT = 0; return false; }
+    // Strona: czy przeszkoda była po stronie klatki piersiowej przy najeździe.
+    const [ox, oz] = this.from, cx = best.e.ax + best.ux * best.t - ox, cz = best.e.az + best.uz * best.t - oz, right = cx * Math.cos(edgeYaw) - cz * Math.sin(edgeYaw);
+    const front = right > 0 !== this.switched, sideName = front ? 'Frontside' : 'Backside';
+    const half = kind === '5050' ? Math.round(rel / PI) : 0, air = this.airTrick(half);
+    if (half || this.flips.length) this.record(air, this.quality);
+    const [nx, nz] = this.fwd(this.yaw), noseOver = (nx * Math.cos(edgeYaw) - nz * Math.sin(edgeYaw)) * right * (this.switched ? -1 : 1) > 0;
+    const id = kind === '5050' ? '5050' : noseOver ? 'boardslide' : 'lipslide', name = `${sideName} ${kind === '5050' ? '50-50' : id}`;
+    this.v *= Math.abs(along); this.dir = edgeYaw;
+    if (half % 2) this.switched = !this.switched;
+    this.body = kind === '5050' ? 0 : Math.sign(rel) * PI / 2;
+    const off = kind === '5050' ? acute / T.grindAlign : (PI / 2 - acute) / (PI / 2 - T.slideAlign);
+    this.bal = (this.rand() < 0.5 ? -1 : 1) * (0.08 + 0.22 * off + 0.15 * (bd / T.grindReach)); this.balV = 0;
+    Object.assign(this, { state: 'grind', grind: { ...best, sgn, kind, id, name, time: 0, rail: best.e.rail }, y: best.e.y, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0 });
+    this.line.push(name); this.ids.push(id); this.points += kind === '5050' ? 200 : 280;
+    this.emit('grind', { name });
+    return true;
+  }
+  stepGrind(inp, dt) {
+    const g = this.grind;
+    g.time += dt; g.t += g.sgn * this.v * dt;
+    this.v = Math.max(0, this.v - (g.rail ? 0.45 : 0.9) * dt);
+    this.x = g.e.ax + g.ux * g.t; this.z = g.e.az + g.uz * g.t;
+    // Odwrócone wahadło: samo ucieka coraz szybciej, A/D kontruje.
+    const wobble = Math.sin(g.time * 5.3 + g.t) * 0.5 + (this.rand() - 0.5) * 1.6;
+    this.balV += (this.bal * (5 + 3 * g.time) + wobble + inp.side * 7.5 - this.balV * 1.1) * dt;
+    this.bal += this.balV * dt;
+    this.points += 160 * dt;
+    if (Math.abs(this.bal) > 1) return this.bail('Utrata balansu');
+    if (this.v < 0.5) { this.vy = 0.4; this.leaveGrind(inp); return; }
+    if (g.t < 0 || g.t > g.L) { this.vy = 0.55; this.leaveGrind(inp); }
+  }
+  leaveGrind(inp) {
+    const g = this.grind, body = this.body;
+    this.dir -= inp.side * 0.16;
+    // Zejście z krawędzi: przesunięcie na bok, żeby nie wylądować z powrotem na niej.
+    const s = inp.side || (this.bal > 0 ? 1 : -1), rx = Math.cos(this.dir), rz = -Math.sin(this.dir);
+    if (g.t > 0 && g.t < g.L) { this.x += rx * s * 0.12; this.z += rz * s * 0.12; }
+    const q = this.quality;
+    this.startAir(); this.quality = q; this.body = body; this.exitSlide = g.kind === 'slide'; this.regrind = 0.3;
+    // Zejście z boardslide'a: domyślnie do jazdy przodem; kierunek przytrzymany zgodnie z obrotem kończy tyłem (switch).
+    this.exitGoal = inp.side && -inp.side === Math.sign(body) && !(this.bal * inp.side < -0.25) ? Math.sign(body) * PI : 0; this.grind = null; this.charging = false;
+  }
+
+  bail(reason) {
+    if (this.state === 'bail') return;
+    this.emit('bail', { reason, lost: this.line });
+    Object.assign(this, { state: 'bail', bailT: 0, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0 });
+  }
+  stepBail(dt) {
+    this.bailT += dt; this.v *= Math.exp(-dt * 3.2); this.vy -= TUNE.gravity * dt; this.y += this.vy * dt;
+    const [fx, fz] = this.fwd(); this.world.move(this, fx * this.v * dt, fz * this.v * dt, this.y, TUNE.radius, TUNE.height, 0.5);
+    const f = this.world.floor(this.x, this.z, this.y, 0.5); if (this.y <= f) { this.y = f; this.vy = 0; }
+    if (this.bailT > 1.7) { const p = this.world.findFree(this.x, this.z); this.place(p.x, p.z, this.dir); this.emit('recover'); }
+  }
+}

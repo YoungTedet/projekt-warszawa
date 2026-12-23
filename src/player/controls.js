@@ -1,10 +1,11 @@
 // Klawiatura i mysz → wejście dla Movera. Osobno, żeby fizyka nie znała DOM.
 export class Controls {
   constructor(dom, { onAction = () => {} } = {}) {
-    this.keys = new Set(); this.yaw = 0; this.pitch = 0; this.dom = dom; this.locked = false; this.drag = false;
+    this.keys = new Set(); this.yaw = 0; this.pitch = 0; this.dom = dom; this.locked = false; this.drag = false; this.lastLook = 0;
     const look = (e) => {
       if (!this.locked && !this.drag) return;
       if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return; // skoki przy łapaniu kursora
+      if (e.movementX || e.movementY) this.lastLook = performance.now();
       this.yaw -= e.movementX * 0.0022;
       this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - e.movementY * 0.0022));
     };

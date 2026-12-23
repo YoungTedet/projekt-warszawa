@@ -1,5 +1,6 @@
 // Kolizje 2,5D: krawędzie brył w siatce przestrzennej. Bez three.js, działa też w Node (tester).
 import { carSolid } from '../data/furniture.js';
+import { readProps, propSolid } from '../data/props.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
 
 const CELL = 8;
@@ -15,6 +16,7 @@ export class CollisionWorld {
       w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k });
     }
     for (const t of Object.values(city.tiles)) for (let i = 0; i < (t.cars?.length ?? 0); i += 3) w.add(carSolid(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000, 'auto'));
+    for (const t of Object.values(city.tiles)) for (const p of readProps(t.props)) w.add(propSolid(p));
     return w;
   }
 
@@ -38,20 +40,20 @@ export class CollisionWorld {
     });
   }
   near(x, z) { return this.cells.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); }
-  static blocks(s, y, h) { return s.y0 < y + h && s.y1 > y + STEP_UP; }
+  static blocks(s, y, h, step = STEP_UP) { return s.y0 < y + h && s.y1 > y + step; }
 
   // Czy walec (środek x,z, stopy y) w coś wchodzi? margin > 0 łagodzi test.
-  hits(x, z, y, r, h, margin = 0) {
+  hits(x, z, y, r, h, margin = 0, step = STEP_UP) {
     const c = this.near(x, z);
     if (!c) return false;
-    for (const s of c.solids) if (!s.canopy && CollisionWorld.blocks(s, y, h) && inPolygon(x, z, s.rings)) return true;
+    for (const s of c.solids) if (!s.canopy && CollisionWorld.blocks(s, y, h, step) && inPolygon(x, z, s.rings)) return true;
     const lim = (r - margin) ** 2;
-    for (const e of c.edges) if (CollisionWorld.blocks(e.s, y, h) && closest(e, x, z).d2 < lim) return true;
+    for (const e of c.edges) if (CollisionWorld.blocks(e.s, y, h, step) && closest(e, x, z).d2 < lim) return true;
     return false;
   }
 
   // Przesuwa walec o (dx,dz) z poślizgiem wzdłuż ścian. Kroki krótsze niż promień wykluczają przeskoczenie ściany.
-  move(p, dx, dz, y, r, h) {
+  move(p, dx, dz, y, r, h, step = STEP_UP) {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (r * 0.6)));
     for (let k = 0; k < n; k++) {
       let x = p.x + dx / n, z = p.z + dz / n;
@@ -59,7 +61,7 @@ export class CollisionWorld {
         const c = this.near(x, z);
         let best = null, bd = r * r - 1e-6;
         if (c) for (const e of c.edges) {
-          if (!CollisionWorld.blocks(e.s, y, h)) continue;
+          if (!CollisionWorld.blocks(e.s, y, h, step)) continue;
           const q = closest(e, x, z);
           if (q.d2 < bd) { bd = q.d2; best = q; }
         }
@@ -69,15 +71,15 @@ export class CollisionWorld {
       }
       x = Math.min(this.box.maxX, Math.max(this.box.minX, x));
       z = Math.min(this.box.maxZ, Math.max(this.box.minZ, z));
-      if (this.hits(x, z, y, r, h, 0.02)) return; // ciasny narożnik: zostajemy na ostatniej dobrej pozycji
+      if (this.hits(x, z, y, r, h, 0.02, step)) return; // ciasny narożnik: zostajemy na ostatniej dobrej pozycji
       p.x = x; p.z = z;
     }
   }
 
   // Najwyższa powierzchnia pod stopami (ziemia = 0, dachy po wylądowaniu z lotu).
-  floor(x, z, y) {
+  floor(x, z, y, step = STEP_UP) {
     let f = 0;
-    for (const s of this.near(x, z)?.solids ?? []) if (s.y1 > f && s.y1 <= y + STEP_UP && inPolygon(x, z, s.rings)) f = s.y1;
+    for (const s of this.near(x, z)?.solids ?? []) if (s.y1 > f && s.y1 <= y + step && inPolygon(x, z, s.rings)) f = s.y1;
     return f;
   }
   findFree(x, z, r = 0.4, h = 1.8) {

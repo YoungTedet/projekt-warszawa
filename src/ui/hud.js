@@ -1,27 +1,31 @@
 import './hud.css';
 
-const KEYS = [['W A S D', 'chodzenie'], ['mysz', 'rozglądanie się'], ['Shift', 'bieg'], ['F', 'lot i lądowanie'], ['Spacja / Q', 'w górę / w dół w locie'], ['N', 'pora dnia'], ['1–6', 'szybkie przejście'], ['H', 'ta pomoc']];
+const KEYS = [['W A S D', 'chodzenie'], ['mysz', 'rozglądanie się'], ['Shift', 'bieg'], ['F', 'lot i lądowanie'], ['Spacja / Q', 'w górę / w dół w locie'], ['B', 'deskorolka'], ['N', 'pora dnia'], ['M', 'dźwięk'], ['1–7', 'szybkie przejście'], ['H', 'ta pomoc']];
 
 // Warstwa HTML. Nie zna three.js ani fizyki, tylko zgłasza akcje przez podane funkcje.
 export function createHud({ places, onPlace, onTime, onFly, onStart }) {
   const root = document.createElement('div');
   root.id = 'hud';
   root.innerHTML = `
-    <nav class="places" aria-label="Szybkie przejście">${places.map((p, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd>${p.name}</button>`).join('')}</nav>
+    <nav class="places" aria-label="Szybkie przejście"></nav>
     <div class="modes"><button class="time" title="Zmień porę dnia (N)"></button><button class="fly" title="Włącz lub wyłącz lot (F)"></button></div>
     <div class="where"><div class="sign" aria-live="polite"></div><div class="map"><canvas width="380" height="380"></canvas><span>N</span></div></div>
     <section class="help"><h1>Centrum Warszawy</h1><dl>${KEYS.map(([k, t]) => `<dt>${k}</dt><dd>${t}</dd>`).join('')}</dl><button class="start">Zacznij chodzić</button><p>Esc uwalnia kursor.</p></section>`;
   document.body.append(root);
   const $ = (s) => root.querySelector(s);
   const click = (el, fn) => el.addEventListener('click', () => { el.blur(); fn(); });
-  root.querySelectorAll('.places button').forEach((b) => click(b, () => onPlace(Number(b.dataset.i))));
+  const setPlaces = (list) => {
+    $('.places').innerHTML = list.map((p, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd>${p.name}</button>`).join('');
+    root.querySelectorAll('.places button').forEach((b) => click(b, () => onPlace(Number(b.dataset.i))));
+  };
+  setPlaces(places);
   click($('.time'), onTime); click($('.fly'), onFly); click($('.start'), onStart);
   const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   return {
-    canvas: $('canvas'),
+    root, setPlaces, canvas: $('canvas'),
     help: (open) => root.classList.toggle('helping', open ?? !root.classList.contains('helping')),
     setTime: (label) => set($('.time'), label),
-    setMode: (flying, y) => set($('.fly'), flying ? `Lot, ${Math.round(y)} m` : 'Pieszo'),
+    setMode: (flying, y, board) => set($('.fly'), board ? 'Na desce' : flying ? `Lot, ${Math.round(y)} m` : 'Pieszo'),
     setStreet: (name) => { set($('.sign'), name); $('.sign').hidden = !name; },
   };
 }

@@ -11,6 +11,9 @@ import { createHud } from './ui/hud.js';
 import { StreetIndex } from './ui/streets.js';
 import { Minimap } from './ui/minimap.js';
 import { Quality } from './quality.js';
+import { Sound } from './audio.js';
+import { SkateSession } from './skate/session.js';
+import { SKATE } from '../config/skate.js';
 import { PLACES, START } from '../config/places.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
@@ -22,7 +25,9 @@ const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
 camera.rotation.order = 'YXZ';
 const sky = new Sky(scene, renderer);
 
-const hud = createHud({ places: PLACES, onPlace: goPlace, onTime: nextTime, onFly: toggleFly, onStart: () => controls.lock() });
+const hud = createHud({ places: PLACES, onPlace: goPlace, onTime: nextTime, onFly: toggleFly, onStart: () => { sound.start(); controls.lock(); } });
+const sound = new Sound();
+addEventListener('pointerdown', () => sound.start()); addEventListener('keydown', () => sound.start(), { once: true });
 let city;
 try { city = applyLandmarks(await cityPromise); } catch (e) {
   const p = document.createElement('p'); p.id = 'error'; p.textContent = e.message; document.body.append(p);
@@ -31,19 +36,37 @@ try { city = applyLandmarks(await cityPromise); } catch (e) {
 const collision = CollisionWorld.fromCity(city);
 const mover = new Mover(collision);
 const controls = new Controls(renderer.domElement, { onAction });
+const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.root, sound, onToggle: toggleBoard });
+if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: true });
+hud.setPlaces(PLACES);
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh() });
 
 function onAction(type, v) {
   if (type === 'lock') { if (v) hud.help(false); return; }
-  if (v === 'KeyF') toggleFly();
+  if (skate.active && skate.key(v)) hud.help(false);
+  else if (v === 'KeyB') toggleBoard();
+  else if (v === 'KeyM') sound.toggle();
+  else if (v === 'KeyF') toggleFly();
   else if (v === 'KeyN') nextTime();
   else if (v === 'KeyH') hud.help();
   else if (/^(Digit|Numpad)[1-9]$/.test(v)) goPlace(Number(v.slice(-1)) - 1);
   else if (/^(Key[WASD]|Arrow)/.test(v)) hud.help(false);
 }
-function toggleFly() { mover.flying = !mover.flying; }
+function toggleBoard() {
+  if (skate.active) { const { x, z, dir } = skate.skater; skate.leave(); camera.fov = 70; camera.updateProjectionMatrix(); controls.yaw = dir; controls.pitch = 0; mover.teleport(x, z, dir); return; }
+  mover.flying = false; mover.teleport(mover.x, mover.z, controls.yaw); skate.enter(mover.x, mover.z, controls.yaw); hud.help(false);
+}
+function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
 function nextTime() { hud.setTime(sky.next().label); }
-function goPlace(i) { const p = PLACES[i]; if (p) { goTo(p.x, p.z, p.yaw, p.pitch); hud.help(false); } }
+function goPlace(i) { const p = PLACES[i];
+  if (p?.skate) return goSkate();
+  if (p) { if (skate.active) toggleBoard(); goTo(p.x, p.z, p.yaw, p.pitch); hud.help(false); } }
+// Start na końcu miejscówki, przodem do murka i poręczy.
+function goSkate() {
+  const { x, z, a } = city.skate, d = SKATE.length / 2 - 1;
+  if (skate.active) skate.leave();
+  mover.teleport(x - Math.cos(a) * d, z - Math.sin(a) * d); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard();
+}
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);
   mover.teleport(x, z, controls.yaw, y);
@@ -54,7 +77,8 @@ const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Numbe
 goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 if (q.has('pora')) sky.set(Math.max(0, TIMES.findIndex((t) => t.id === q.get('pora'))));
 hud.setTime(sky.current.label);
-hud.help(!q.has('x'));
+hud.help(!q.has('x') && !q.has('deska'));
+if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
 
 function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -65,15 +89,21 @@ let last = performance.now(), streets, minimap, n = 0;
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
   mover.yaw = controls.yaw;
-  mover.update(controls.input(), dt);
-  camera.position.set(mover.x, mover.y + mover.profile.eye, mover.z);
-  camera.rotation.set(controls.pitch, controls.yaw, 0);
+  if (skate.active) {
+    skate.update(dt, camera);
+    const s = skate.skater; mover.x = s.x; mover.y = s.y; mover.z = s.z;
+    sky.touch(); // ruchoma postać: cienie liczone na nowo
+  } else {
+    mover.update(controls.input(), dt);
+    camera.position.set(mover.x, mover.y + mover.profile.eye, mover.z);
+    camera.rotation.set(controls.pitch, controls.yaw, 0);
+  }
   if (n % 20 === 0 && world.updateLod(mover.x, mover.y, mover.z)) sky.refresh();
   sky.update(mover.x, mover.y, mover.z);
   renderer.render(scene, camera);
   quality.tick(ms);
   if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
-  if (streets && n % 10 === 0) { hud.setStreet(streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y); }
+  if (streets && n % 10 === 0) { hud.setStreet(streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); sound.ambience(sky.current.id === 'night', mover.y); }
   n++;
 }
 // Pierwsza klatka od razu (można chodzić), reszta kafli, mapa i nazwy ulic dochodzą w tle.
@@ -85,4 +115,4 @@ world.stream().then(() => {
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]));
   stats.complete = performance.now();
 });
-if (import.meta.env.DEV) window.__app = { goTo, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats };
+if (import.meta.env.DEV) window.__app = { goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats };

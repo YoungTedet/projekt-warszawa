@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { readProps, PROP } from '../data/props.js';
 import { CAR } from '../data/furniture.js';
 import { worldUniforms } from './shared.js';
 
@@ -38,6 +39,15 @@ const LAMP = mergeGeometries([
   paint(box(1.7, 0.07, 0.07, 0.8, 8.38, 0), 0.2, 0.21, 0.22), paint(box(0.7, 0.1, 0.24, 1.75, 8.36, 0), 0.2, 0.21, 0.22),
   paint(box(0.56, 0.03, 0.18, 1.75, 8.295, 0), 3, 2.9, 2.6), // oprawa: wartości > 2 oznaczają powierzchnię świecącą
 ]);
+// Ławki, murki, poręcze i kosze. Długość 1 m wzdłuż x, skalowana do długości obiektu.
+const steel = [0.42, 0.44, 0.46], WOOD = [0.42, 0.27, 0.16], STONE = [0.55, 0.54, 0.52];
+const PROPS = {
+  [PROP.BENCH]: mergeGeometries([...[-0.17, 0, 0.17].map((z) => paint(box(1, 0.05, 0.145, 0, 0.425, z), ...WOOD)), ...[-0.4, 0.4].map((x) => paint(box(0.05, 0.4, 0.44, x, 0.2, 0), 0.16, 0.17, 0.18))]),
+  [PROP.LEDGE]: mergeGeometries([paint(box(1, 0.40, 0.68, 0, 0.2, 0), ...STONE), paint(box(1, 0.025, 0.7, 0, 0.4075, 0), 0.48, 0.47, 0.46), ...[-0.34, 0.34].map((z) => paint(box(1, 0.035, 0.03, 0, 0.405, z), 0.75, 0.68, 0.45))]),
+  [PROP.RAIL]: mergeGeometries([paint(box(1, 0.06, 0.06, 0, 0.37, 0), 0.72, 0.16, 0.1), ...[-0.46, 0, 0.46].map((x) => paint(box(0.008, 0.37, 0.05, x, 0.185, 0), 0.3, 0.3, 0.32)), ...[-0.46, 0, 0.46].map((x) => paint(box(0.03, 0.012, 0.3, x, 0.006, 0), 0.3, 0.3, 0.32))]),
+  [PROP.BIN]: mergeGeometries([paint(new THREE.CylinderGeometry(0.5, 0.45, 0.85, 12).translate(0, 0.425, 0), 0.16, 0.2, 0.18), paint(new THREE.CylinderGeometry(0.53, 0.53, 0.05, 12).translate(0, 0.9, 0), ...steel)]),
+};
+const propMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
 const PAINT = ['#d9dadb', '#d9dadb', '#2e3034', '#3a3d42', '#8d9195', '#b4b8bc', '#5d6268', '#9a2a2c', '#2f4f86', '#4a6656', '#a08d70'].map((c) => new THREE.Color(c));
 
 const carMaterial = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: '#555' });
@@ -91,6 +101,11 @@ export function buildFurniture(tile) {
     const p = new Float32Array(lamps.flatMap((l) => [l[0] + Math.cos(l[2]) * 1.75, 8.25, l[1] + Math.sin(l[2]) * 1.75])), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.computeBoundingSphere();
     const glow = new THREE.Points(g, glowMaterial); glow.renderOrder = 6; out.push(glow);
+  }
+  const props = readProps(tile.props);
+  for (const type of Object.values(PROP)) {
+    const list = props.filter((p) => p.type === type).map((p) => [p.x, p.z, p.a, p.len]);
+    if (list.length) out.push(instances(PROPS[type], propMaterial, list, true, (p) => o.scale.set(p[3], 1, type === PROP.BIN ? p[3] : 1)));
   }
   const pick = (c) => Math.abs(Math.round(c[0] * 7.3 + c[1] * 13.1));
   CARS.forEach((g, k) => {

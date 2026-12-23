@@ -63,6 +63,7 @@ export class Sky {
     this.refresh();
   }
   refresh() { this.at.x = Infinity; }
+  touch() { this.renderer.shadowMap.needsUpdate = true; }
   // Przesuwa okno cieni za graczem skokami, żeby krawędzie cieni nie pływały.
   update(x, y, z) {
     const range = y > 60 ? 900 : 320, step = range / 8;
