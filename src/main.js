@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { loadCity } from './data/load.js';
+import { createFacadeMaterial } from './world/facade.js';
+import { Sky, TIMES } from './world/sky.js';
+import { applyLandmarks } from './landmarks/registry.js';
 import { World } from './world/world.js';
 import { CollisionWorld } from './player/collision.js';
 import { Mover } from './player/movement.js';
@@ -9,23 +12,20 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, reversedDepthBuffer:
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 document.getElementById('app').append(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#b9d0e2');
-scene.fog = new THREE.Fog('#b9d0e2', 500, 2600);
-const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 5000);
+const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
 camera.rotation.order = 'YXZ';
-scene.add(new THREE.HemisphereLight('#dfeaf5', '#8a8578', 1.6));
-const sun = new THREE.DirectionalLight('#fff3dd', 2.4);
-sun.position.set(-300, 500, 350);
-scene.add(sun);
+const sky = new Sky(scene, renderer);
 
-const city = await loadCity();
+const city = applyLandmarks(await loadCity());
 const collision = CollisionWorld.fromCity(city);
 const mover = new Mover(collision);
 const controls = new Controls(renderer.domElement, { onAction });
-const world = new World(scene, city, { buildingMaterial: new THREE.MeshLambertMaterial({ vertexColors: true }) });
+const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh() });
 
 function onAction(type, v) {
-  if (type === 'key' && v === 'KeyF') mover.flying = !mover.flying;
+  if (type !== 'key') return;
+  if (v === 'KeyF') mover.flying = !mover.flying;
+  if (v === 'KeyN') sky.next();
 }
 // Widok z adresu: ?x=&z=&y=&yaw=&pitch= (stopnie), przydatny do zrzutów i zgłaszania błędów.
 const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
@@ -34,6 +34,7 @@ function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   mover.teleport(x, z, controls.yaw, y);
 }
 goTo(qn('x', 150), qn('z', 20), qn('yaw', 270), qn('pitch', 8), qn('y', 0));
+if (q.has('pora')) sky.set(Math.max(0, TIMES.findIndex((t) => t.id === q.get('pora'))));
 world.sortFrom(mover.x, mover.z);
 world.step(6);
 
@@ -47,6 +48,7 @@ function frame(now) {
   mover.update(controls.input(), dt);
   camera.position.set(mover.x, mover.y + mover.profile.eye, mover.z);
   camera.rotation.set(controls.pitch, controls.yaw, 0);
+  sky.update(mover.x, mover.y, mover.z);
   renderer.render(scene, camera);
 }
 // Pierwsza klatka od razu (można chodzić), reszta kafli dochodzi w tle.
@@ -54,4 +56,4 @@ frame(last);
 const stats = { interactive: performance.now(), complete: 0 };
 renderer.setAnimationLoop(frame);
 world.stream().then(() => { stats.complete = performance.now(); });
-if (import.meta.env.DEV) window.__app = { goTo, mover, renderer, scene, camera, world, collision, stats, THREE };
+if (import.meta.env.DEV) window.__app = { sky, goTo, mover, renderer, scene, camera, world, collision, stats, THREE };

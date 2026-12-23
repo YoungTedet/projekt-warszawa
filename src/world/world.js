@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { buildBuildings } from './buildings.js';
+import { buildTrees } from './trees.js';
 import { buildGround, buildBasePlane } from './ground.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
-  constructor(scene, city, { skipGroups = new Set(), buildingMaterial }) {
-    this.scene = scene; this.city = city; this.skip = skipGroups; this.material = buildingMaterial;
+  constructor(scene, city, { buildingMaterial, onTile = () => {} }) {
+    this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles);
     scene.add(buildBasePlane());
   }
@@ -33,9 +34,12 @@ export class World {
     const tile = this.city.tiles[key], group = new THREE.Group();
     group.name = `kafel ${key}`;
     group.add(...buildGround(tile));
-    const g = buildBuildings(tile, this.skip);
+    const g = buildBuildings(tile);
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
+    const trees = buildTrees(tile, key);
+    if (trees) group.add(trees);
     group.traverse((o) => { o.matrixAutoUpdate = false; });
     this.scene.add(group);
+    this.onTile(group);
   }
 }

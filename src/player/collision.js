@@ -7,10 +7,9 @@ const STEP_UP = 0.4; // na tyle niskie rzeczy po prostu się wchodzi
 export class CollisionWorld {
   constructor(box) { this.box = box; this.cells = new Map(); this.solids = []; }
 
-  static fromCity(city, skipGroups = new Set()) {
+  static fromCity(city) {
     const w = new CollisionWorld(city.bounds);
     for (const t of Object.values(city.tiles)) for (const b of t.buildings) {
-      if (skipGroups.has(b.g)) continue;
       const rings = b.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; });
       w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k });
     }

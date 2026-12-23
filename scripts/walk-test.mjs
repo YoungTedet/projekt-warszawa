@@ -2,9 +2,11 @@
 // 1) trasa Rondo ONZ → Rondo Dmowskiego, 2) losowi piechurzy, 3) chodniki zasłonięte bryłami.
 import { readFile } from 'node:fs/promises';
 import { CollisionWorld } from '../src/player/collision.js';
+import { applyLandmarks } from '../src/landmarks/registry.js';
 import { Mover, PROFILES } from '../src/player/movement.js';
 
 const city = JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)));
+applyLandmarks(city);
 const world = CollisionWorld.fromCity(city);
 const { radius: R, height: H } = PROFILES.walk, B = city.bounds;
 const at = (x, z) => `(${x.toFixed(1)}, ${z.toFixed(1)})`;
