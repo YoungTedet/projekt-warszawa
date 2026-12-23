@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Traffic, signalState, KINDS } from './traffic.js';
 import { CAR_MODELS, TRAM_MODELS, vehicleMaterial } from './models.js';
 import { Crowd } from '../people/crowd.js';
+import { Idlers } from '../people/idlers.js';
 import { readProps, PROP } from '../data/props.js';
 import { worldUniforms } from '../world/shared.js';
 
@@ -22,7 +23,7 @@ export class TrafficView {
       vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
       fragmentShader: 'varying vec2 p; uniform float uLamps; void main(){ float d = length(p); gl_FragColor = vec4(vec3(1., 0.92, 0.75) * pow(max(0., 1. - d), 1.6) * smoothstep(-1., -0.2, p.x) * 0.4 * uLamps, 1.); }' }), this.sim.cars.length);
     this.beam.frustumCulled = false; this.beam.renderOrder = 5; this.group.add(this.beam);
-    this.crowd = new Crowd(scene, this.sim.people);
+    this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city); this.near = [1e9, 1e9];
     // Soczewki sygnalizatorów: czerwona, żółta, zielona od góry.
     this.poles = Object.values(city.tiles).flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.SIGNAL);
     this.lens = new THREE.InstancedMesh(new THREE.CircleGeometry(0.095, 14).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({ toneMapped: false }), this.poles.length * 3);
@@ -43,6 +44,7 @@ export class TrafficView {
     S.trams.forEach((t, i) => t.poses.forEach((q, k) => { o.position.set(q.x, 0, q.z); o.scale.setScalar(1); const end = k === 0 || k === 4; o.rotation.set(0, -q.ang + (k === 4 ? Math.PI : 0), 0); o.updateMatrix(); (end ? this.nose : this.mid).setMatrixAt(end ? i * 2 + (k ? 1 : 0) : i * 3 + k - 1, o.matrix); }));
     this.nose.instanceMatrix.needsUpdate = this.mid.instanceMatrix.needsUpdate = true;
     this.crowd.update();
+    if (player && Math.hypot(player.x - this.near[0], player.z - this.near[1]) > 8) { this.near = [player.x, player.z]; this.idlers.refresh(player.x, player.z); }
     const st = [0, Math.PI / 2].map((a) => signalState((71 * Math.PI) / 180 + a, S.time)).join();
     if (st !== this.state) { this.state = st; this.poles.forEach((p, i) => { const s = signalState(p.a, S.time); for (let k = 0; k < 3; k++) this.lens.setColorAt(i * 3 + k, OFF[k][s === k ? 1 : 0]); }); this.lens.instanceColor.needsUpdate = true; }
   }
