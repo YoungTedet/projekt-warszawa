@@ -1,4 +1,17 @@
+import skorki from './skorki.js';
+import zloteTarasy from './zlote-tarasy.js';
+import zlota44 from './zlota-44.js';
+import dworzec from './dworzec-centralny.js';
+import wieze from './wieze-zachod.js';
+import { palacKultury } from './palac-kultury.js';
+import { muzeumSztuki } from './muzeum-sztuki.js';
+import { placCentralny } from './plac-centralny.js';
+import { marszalkowska } from './marszalkowska.js';
+import { zagroda } from './zagroda.js';
 // Detale landmarków, których nie da się zapisać bryłami z kit.js (faliste dachy, neony, kratownice, zieleń placu).
 // Każdy plik eksportuje funkcję ({ facadeMaterial, propMaterial, lampMaterial, worldUniforms }) → Object3D[]; tu dopisujemy tylko import i wpis.
 export const DECOR = [
+  zloteTarasy, dworzec, zlota44, skorki, wieze,
+  palacKultury,
+  muzeumSztuki, placCentralny, marszalkowska, zagroda,
 ];

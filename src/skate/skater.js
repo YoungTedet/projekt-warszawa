@@ -8,6 +8,7 @@ export const TUNE = {
   popMin: 2.5, popRange: 1.6, chargeFull: 0.42, chargeHold: 0.32, // idealne wybicie: 0,42–0,74 s ładowania
   spinMax: 5.4, spinWind: 2.6, spinAccel: 17, windSpin: 3.0,
   catchOk: 52 * DEG, catchPerfect: 18 * DEG, landOk: 50 * DEG, landClean: 22 * DEG,
+  rampLaunch: 1.1, // o tyle m/s musi urwać się wznoszenie, żeby deska wyskoczyła z krawędzi rampy
   grindReach: 0.5, grindAlign: 34 * DEG, slideAlign: 56 * DEG, crash: 2.4,
 };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -27,7 +28,7 @@ export class Skater {
   }
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
   place(x, z, yaw, y = 0) {
-    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: false, state: 'roll', charge: 0, charging: false, pushT: 0, sincePush: 9,
+    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: false, state: 'roll', climb: 0, pitch: 0, charge: 0, charging: false, pushT: 0, sincePush: 9,
       flip: null, flips: [], line: [], ids: [], points: 0, quality: 1, bal: 0, balV: 0, grind: null, grindT: 0, regrind: 0, exitGoal: 0, exitSlide: false, airT: 0, bailT: 0, popY: y, peak: y, popped: false, combo: 1, idle: 9, landT: 9, prevCrouch: false, from: [x, z] });
   }
   get yaw() { return this.dir + this.body; }
@@ -65,24 +66,26 @@ export class Skater {
   }
   pop(inp) {
     const p = this.power(), g = this.state === 'grind' ? this.grind : null;
+    const lift = Math.max(0, this.climb) * 0.45;
     this.vy = TUNE.popMin + TUNE.popRange * p;
     if (g) { this.vy *= 0.85; this.leaveGrind(inp); } else { this.startAir(); this.quality = p > 0.97 ? 1 : 0.55 + 0.4 * p; }
+    if (!g) this.vy += lift;
     this.popped = true; this.spin = -this.wind * TUNE.windSpin;
     this.emit('pop', { power: p });
   }
   startAir() {
-    Object.assign(this, { state: 'air', airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, body: 0, spin: 0, quality: 1 });
+    Object.assign(this, { state: 'air', airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, body: 0, spin: 0, quality: 1 });
   }
 
-  advance(dt) { // ruch poziomy; zwraca utraconą prędkość
+  advance(dt, k = 1) { // ruch poziomy; k = cosinus nachylenia, bo v liczymy wzdłuż powierzchni
     const [fx, fz] = this.fwd(), ox = this.x, oz = this.z;
-    this.world.move(this, fx * this.v * dt, fz * this.v * dt, this.y, TUNE.radius, TUNE.height, TUNE.step);
-    const dx = (this.x - ox) / dt, dz = (this.z - oz) / dt, along = dx * fx + dz * fz, lost = this.v - along;
+    this.world.move(this, fx * this.v * k * dt, fz * this.v * k * dt, this.y, TUNE.radius, TUNE.height, TUNE.step);
+    const dx = (this.x - ox) / dt, dz = (this.z - oz) / dt, along = dx * fx + dz * fz, lost = this.v * k - along;
     if (lost > 0.02 * this.v + 0.01) {
       if (lost > TUNE.crash) { this.bail('Uderzenie'); return; }
       const sp = Math.hypot(dx, dz);
       if (sp > 0.3 && this.state === 'roll') this.dir = Math.atan2(-dx, -dz);
-      this.v = Math.min(this.v, sp);
+      this.v = Math.min(this.v, sp / k);
     }
   }
   stepRoll(inp, dt) {
@@ -90,14 +93,25 @@ export class Skater {
     this.v = Math.max(0, this.v - (0.2 + 0.011 * this.v * this.v + (inp.back ? 5.5 : 0)) * dt);
     this.lean += (inp.side * (this.charging ? 0.18 : 1) - this.lean) * Math.min(1, dt * 7);
     this.dir -= this.lean * dt * (this.v < 0.4 ? 1.9 : 2.3 / (1 + this.v * 0.13));
-    this.advance(dt);
+    // Rampa: grawitacja hamuje pod górę, rozpędza w dół i ściąga na bok przy jeździe skosem.
+    const g = this.world.slope(this.x, this.z, this.y); let cos = 1;
+    if (g) {
+      let [fx, fz] = this.fwd(); const up = g[0] * fx + g[1] * fz, side = -g[0] * fz + g[1] * fx;
+      cos = 1 / Math.sqrt(1 + up * up);
+      this.v -= TUNE.gravity * up * cos * dt; this.dir += (TUNE.gravity * side * cos * dt) / Math.max(1.2, this.v);
+      if (this.v < 0) { this.v = -this.v; this.dir = wrap(this.dir + PI); this.switched = !this.switched; this.lean = 0; this.pushT = 0; this.emit('fakie'); }
+    }
+    this.advance(dt, cos);
     if (this.state !== 'roll') return;
-    const f = this.world.floor(this.x, this.z, this.y, TUNE.step);
-    if (this.y > f + 0.05) { this.charging = false; this.startAir(); this.vy = 0; } else this.y = f;
+    const f = this.world.floor(this.x, this.z, this.y, TUNE.step), was = this.climb, climb = (f - this.y) / dt;
+    if (was > 0.4 && was - climb > TUNE.rampLaunch) { // koniec rampy: rozpęd niesie dalej w górę
+      this.charging = false; this.v = Math.max(0.3, Math.sqrt(Math.max(0, this.v * this.v - was * was))); this.startAir(); this.vy = was; this.climb = 0; this.popped = true; this.ramped = true; this.emit('pop', { power: 0.8 });
+    } else if (this.y > f + 0.05) { this.charging = false; this.climb = 0; this.startAir(); this.vy = 0; } else { this.climb = Math.max(-8, Math.min(8, climb)); this.y = f; }
+    this.pitch += (Math.atan(g ? (() => { const [fx, fz] = this.fwd(); return g[0] * fx + g[1] * fz; })() : 0) - this.pitch) * Math.min(1, dt * 22);
   }
 
   stepAir(inp, dt) {
-    this.airT += dt;
+    this.airT += dt; this.pitch *= Math.exp(-dt * 5);
     this.vy -= TUNE.gravity * dt; this.y += this.vy * dt; this.peak = Math.max(this.peak, this.y);
     // Obrót ciała: im lepszy zamach przed wybiciem, tym większa prędkość maksymalna.
     const wound = Math.max(0, this.wind * inp.side), max = TUNE.spinMax + TUNE.spinWind * wound;
@@ -131,13 +145,18 @@ export class Skater {
   }
 
   record({ ids, names, points }, q = 1) { this.ids.push(...ids); this.line.push(...names); this.points += points * q; }
-  airTrick(half) { return describeAir({ half, sw: this.switched, flips: this.flips, height: this.peak - this.popY, popped: this.popped }); }
+  airTrick(half) { return describeAir({ half, sw: this.switched, flips: this.flips, height: this.peak - this.popY, popped: this.popped, ramped: this.ramped }); }
 
   land() {
     if (this.flip) return this.bail(this.flip.bad ? 'Złapana bokiem' : 'Deska niezłapana');
     const half = Math.round(this.body / PI), exit = this.exitSlide, err = Math.abs(this.body - half * PI);
     if (err > TUNE.landOk) return this.bail(half === 0 || Math.abs(this.body) < Math.abs(half) * PI ? 'Obrót niedokręcony' : 'Obrót przekręcony');
-    const clean = err < TUNE.landClean;
+    const clean = err < TUNE.landClean, g = this.world.slope(this.x, this.z, this.y);
+    if (g) { // lądowanie na pochyłości: liczy się tylko ruch wzdłuż powierzchni
+      const [fx, fz] = this.fwd(), up = g[0] * fx + g[1] * fz, cos = 1 / Math.sqrt(1 + up * up);
+      this.v = Math.max(0.3, this.v * cos + this.vy * up * cos);
+    }
+    this.climb = 0;
     if (!clean) { this.v *= 0.72; this.quality *= 0.7; }
     this.record(this.airTrick(exit ? 0 : half), this.quality);
     if (half % 2) this.switched = !this.switched;
@@ -215,7 +234,7 @@ export class Skater {
   bail(reason) {
     if (this.state === 'bail') return;
     this.emit('bail', { reason, lost: this.line });
-    Object.assign(this, { state: 'bail', bailT: 0, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0 });
+    Object.assign(this, { state: 'bail', bailT: 0, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0 });
   }
   stepBail(dt) {
     this.bailT += dt; this.v *= Math.exp(-dt * 3.2); this.vy -= TUNE.gravity * dt; this.y += this.vy * dt;

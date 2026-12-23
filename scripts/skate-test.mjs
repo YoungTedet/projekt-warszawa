@@ -2,7 +2,9 @@
 import { readFile } from 'node:fs/promises';
 import { CollisionWorld } from '../src/player/collision.js';
 import { applyLandmarks } from '../src/landmarks/registry.js';
-import { readProps, propSolid, propEdges, readSlabs, slabEdges, PROP } from '../src/data/props.js';
+import { propSolid, propEdges, PROP } from '../src/data/props.js';
+import { cityEdges } from '../src/skate/edges.js';
+import { zagrodaSolids, zagrodaEdges, toWorld, toLocal, FRAME } from '../src/skate/zagroda.js';
 import { Skater, TUNE } from '../src/skate/skater.js';
 import { FLIPS } from '../src/skate/tricks.js';
 
@@ -55,13 +57,31 @@ r = approach(PROP.RAIL, 'slide', 5.6, 1); check('boardslide na poręczy', r.land
 r = approach(PROP.LEDGE, 'slide', 5.6, 1); check('boardslide na murku', r.land?.ids.includes('boardslide'), r);
 r = approach(PROP.RAIL, '5050', 5.6, 0, false); console.log(`     bez balansowania: ${r.bail ? 'gleba, ' + r.bail.reason : 'przejechane'}`);
 
+// Zagroda: najazd na rampy i pady, każdy z dobrą i złą prędkością.
+function park({ u, v, east = true, speed, plan = () => ({}), time = 5 }) {
+  const w = flat(), ev = [], [x, z] = toWorld(u, v), a = (FRAME.angle * Math.PI) / 180, tr = [];
+  zagrodaSolids().forEach((q) => w.add(q));
+  const s = new Skater(w, zagrodaEdges(), (type, d) => ev.push({ type, ...d }));
+  s.place(x, z, Math.atan2(-Math.cos(a), -Math.sin(a)) + (east ? 0 : Math.PI)); s.v = speed;
+  let top = 0;
+  for (let t = 0; t < time; t += DT) { s.update({ ...none, ...plan(s, t, toLocal(s.x, s.z)) }, DT); top = Math.max(top, s.y); tr.push(toLocal(s.x, s.z)); if (w.hits(s.x, s.z, s.y, 0.12, 1.7, 0, 0.5)) ev.push({ type: 'inside' }); }
+  return { s, ev, top, end: tr.at(-1), land: ev.find((e) => e.type === 'land' && e.points), bail: ev.find((e) => e.type === 'bail'), in: ev.some((e) => e.type === 'inside') };
+}
+const ride = (name, ok, q) => { if (!ok || q.in) failed++; console.log(`${ok && !q.in ? 'OK  ' : 'BŁĄD'} Zagroda, ${name}: szczyt ${q.top.toFixed(2)} m, koniec u=${q.end[0].toFixed(1)}, ${q.s.v.toFixed(1)} m/s${q.land ? ', ' + q.land.names.join(' + ') : ''}${q.bail ? ', gleba: ' + q.bail.reason : ''}${q.in ? ', W PRZESZKODZIE' : ''}`); };
+let z = park({ u: -28, v: -2.4, east: false, speed: 3.6 }); ride('quarter powoli: zjazd tyłem', z.ev.some((e) => e.type === 'fakie') && z.top > 0.2 && z.top < 1.1 && !z.bail && z.end[0] > -34, z);
+z = park({ u: -28, v: -2.4, east: false, speed: 7.2, time: 2.2 }); ride('quarter szybko: wyskok na podest', z.top > 1.25 && !z.bail, z);
+z = park({ u: -9, v: -6.5, speed: 6.2, time: 2.4 }); ride('funbox z rozpędu', z.land?.ids.includes('air') && !z.bail && z.end[0] > 2.4, z);
+z = park({ u: -9, v: -6.5, speed: 2.8, time: 5 }); ride('funbox za wolno: powrót', z.ev.some((e) => e.type === 'fakie') && z.end[0] < -2.3 && !z.bail, z);
+z = park({ u: -9, v: -6.5, speed: 6.4, time: 3, plan: (s) => ({ kick: s.state === 'air' && s.airT > 0.02 && ((!s.flip && !s.flips.length) || (s.flip && s.flip.ang > Math.PI * 2 - 0.15)) ? 1 : 0, crouch: s.state === 'roll' && s.y > 0 && s.y < 0.62 && s.popY === 0 ? 1 : 0 }) }); ride('kickflip nad funboxem', z.land?.ids.includes('kick') && !z.bail, z);
+z = park({ u: -1.4, v: -12, speed: 0 }); ride('postój obok', z.top === 0, z);
+
 // Losowa jazda po mieście: bez przenikania i bez zawieszeń.
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), world = CollisionWorld.fromCity(city);
-const edges = Object.values(city.tiles).flatMap((t) => [...readProps(t.props).flatMap(propEdges), ...readSlabs(t.slabs).flatMap(slabEdges)]), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
+const edges = cityEdges(city), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
 let seed = 99; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const bad = [], count = {}; let km = 0;
 for (let i = 0; i < 300; i++) {
-  const p = paths[Math.floor(rand() * paths.length)], f = world.findFree(p[0] / 100, p[1] / 100), s = new Skater(world, edges, (e) => { count[e] = (count[e] || 0) + 1; });
+  const p = paths[Math.floor(rand() * paths.length)], q = i % 5 ? [p[0] / 100, p[1] / 100] : toWorld(rand() * 60 - 36, rand() * 14 - 8), f = world.findFree(q[0], q[1]), s = new Skater(world, edges, (e) => { count[e] = (count[e] || 0) + 1; });
   s.place(f.x, f.z, rand() * 6.28);
   let side = 0, cr = 0;
   for (let t = 0; t < 40; t += DT) {

@@ -33,7 +33,7 @@ export class Rider {
   update(s, dt) {
     this.time += dt; const k = (r) => 1 - Math.exp(-dt * r);
     const airborne = s.state === 'air', grind = s.state === 'grind', bail = s.state === 'bail';
-    this.root.position.set(s.x, s.y, s.z); this.root.rotation.y = s.dir;
+    this.root.position.set(s.x, s.y, s.z); this.root.rotation.set(s.pitch, s.dir, 0, 'YXZ');
     // Przysiad: ładowanie, chwila po lądowaniu, zebranie nóg w locie.
     const want = s.charging ? 0.35 + 0.6 * clamp(s.charge / 0.42) : airborne ? (s.airT < 0.1 ? 0.1 : 0.55) : grind ? 0.5 : s.landT < 0.28 ? 0.75 : s.pushT > 0 ? 0.3 : 0.2;
     this.crouch += (want - this.crouch) * k(airborne && s.airT < 0.1 ? 30 : 13); this.air += ((airborne ? 1 : 0) - this.air) * k(14);

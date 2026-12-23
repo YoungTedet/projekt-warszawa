@@ -1,6 +1,7 @@
 // Kolizje 2,5D: krawędzie brył w siatce przestrzennej. Bez three.js, działa też w Node (tester).
 import { carSolid } from '../data/furniture.js';
 import { readProps, propSolid, fenceSolids, readSlabs } from '../data/props.js';
+import { zagrodaSolids, hasZagroda } from '../skate/zagroda.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
 
 const CELL = 8;
@@ -21,6 +22,7 @@ export class CollisionWorld {
       for (const f of t.fences ?? []) for (const s of fenceSolids(f)) w.add(s);
       for (const s of readSlabs(t.slabs)) w.add({ id: 'peron', rings: [s.ring], y0: 0, y1: s.h });
     }
+    if (hasZagroda(city.bounds)) for (const s of zagrodaSolids()) w.add(s);
     return w;
   }
 
@@ -30,7 +32,7 @@ export class CollisionWorld {
     if (!c) this.cells.set(k, (c = { edges: [], solids: [] }));
     return c;
   }
-  // solid: { id, rings: [[x,z]…][], y0, y1, canopy? }
+  // solid: { id, rings: [[x,z]…][], y0, y1, canopy?, ramp? }; ramp(x, z) = wysokość pochyłej powierzchni, y1 = jej szczyt
   add(s) {
     const [x0, z0, x1, z1] = bounds(s.rings[0]);
     this.solids.push(s);
@@ -46,13 +48,16 @@ export class CollisionWorld {
   near(x, z) { return this.cells.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); }
   static blocks(s, y, h, step = STEP_UP) { return s.y0 < y + h && s.y1 > y + step; }
 
+  // Rampa blokuje tylko z boku: krawędź jest ścianą, gdy środek stoi poza rampą, a powierzchnia w tym miejscu wystaje ponad krok.
+  static wall(e, q, x, z, y, h, step) { return CollisionWorld.blocks(e.s, y, h, step) && (!e.s.ramp || (e.s.ramp(q.x, q.z) > y + step && !inPolygon(x, z, e.s.rings))); }
+
   // Czy walec (środek x,z, stopy y) w coś wchodzi? margin > 0 łagodzi test.
   hits(x, z, y, r, h, margin = 0, step = STEP_UP) {
     const c = this.near(x, z);
     if (!c) return false;
-    for (const s of c.solids) if (!s.canopy && CollisionWorld.blocks(s, y, h, step) && inPolygon(x, z, s.rings)) return true;
+    for (const s of c.solids) if (!s.canopy && CollisionWorld.blocks(s, y, h, step) && inPolygon(x, z, s.rings) && (!s.ramp || s.ramp(x, z) > y + Math.max(step, 0.35))) return true;
     const lim = (r - margin) ** 2;
-    for (const e of c.edges) if (CollisionWorld.blocks(e.s, y, h, step) && closest(e, x, z).d2 < lim) return true;
+    for (const e of c.edges) { if (!CollisionWorld.blocks(e.s, y, h, step)) continue; const q = closest(e, x, z); if (q.d2 < lim && CollisionWorld.wall(e, q, x, z, y, h, step)) return true; }
     return false;
   }
 
@@ -67,7 +72,7 @@ export class CollisionWorld {
         if (c) for (const e of c.edges) {
           if (!CollisionWorld.blocks(e.s, y, h, step)) continue;
           const q = closest(e, x, z);
-          if (q.d2 < bd) { bd = q.d2; best = q; }
+          if (q.d2 < bd && CollisionWorld.wall(e, q, x, z, y, h, step)) { bd = q.d2; best = q; }
         }
         if (!best) break;
         const d = Math.sqrt(best.d2) || 1e-6, push = (r - d + 1e-4) / d;
@@ -83,8 +88,16 @@ export class CollisionWorld {
   // Najwyższa powierzchnia pod stopami (ziemia = 0, dachy po wylądowaniu z lotu).
   floor(x, z, y, step = STEP_UP) {
     let f = 0;
-    for (const s of this.near(x, z)?.solids ?? []) if (s.y1 > f && s.y1 <= y + step && inPolygon(x, z, s.rings)) f = s.y1;
+    for (const s of this.near(x, z)?.solids ?? []) {
+      if (s.y1 <= f) continue;
+      if (s.ramp) { if (inPolygon(x, z, s.rings)) { const r = s.ramp(x, z); if (r > f && r <= y + Math.max(step, 0.3)) f = r; } } else if (s.y1 <= y + step && inPolygon(x, z, s.rings)) f = s.y1;
+    }
     return f;
+  }
+  // Nachylenie rampy pod stopami [dh/dx, dh/dz]; null na płaskim.
+  slope(x, z, y) {
+    for (const s of this.near(x, z)?.solids ?? []) if (s.ramp && inPolygon(x, z, s.rings) && Math.abs(s.ramp(x, z) - y) < 0.12) { const e = 0.03; return [(s.ramp(x + e, z) - s.ramp(x - e, z)) / (2 * e), (s.ramp(x, z + e) - s.ramp(x, z - e)) / (2 * e)]; }
+    return null;
   }
   findFree(x, z, r = 0.4, h = 1.8) {
     const B = this.box;

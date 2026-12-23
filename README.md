@@ -21,7 +21,7 @@ Otwórz adres wypisany w terminalu. `npm run data` można pominąć, bo gotowy p
 | F | lot i lądowanie (także na dachach) |
 | Spacja / Q | w górę / w dół w locie |
 | N | dzień, złota godzina, noc |
-| 1–7 | szybkie przejście do miejsc (7 to miejscówka na deskę) |
+| 1–8 | szybkie przejście do miejsc (7 to miejscówka na deskę, 8 to skatepark Zagroda) |
 | B | wejście na deskorolkę i zejście z niej |
 | M | dźwięk |
 | H | pomoc |

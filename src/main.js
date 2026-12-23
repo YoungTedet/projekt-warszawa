@@ -18,6 +18,7 @@ import { SkateSession } from './skate/session.js';
 import { SKATE } from '../config/skate.js';
 import { TrafficView } from './traffic/render.js';
 import { PLACES, START } from '../config/places.js';
+import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
 const renderer = new THREE.WebGLRenderer({ antialias: false, reversedDepthBuffer: true, powerPreference: 'high-performance' });
@@ -42,7 +43,8 @@ const collision = CollisionWorld.fromCity(city);
 const mover = new Mover(collision);
 const controls = new Controls(renderer.domElement, { onAction });
 const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.root, sound, onToggle: toggleBoard });
-if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: true });
+if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
+if (hasZagroda(city.bounds)) PLACES.push({ name: 'Skatepark Zagroda', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
 hud.setPlaces(PLACES);
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh() });
 
@@ -64,13 +66,12 @@ function toggleBoard() {
 function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
 function nextTime() { hud.setTime(sky.next().label); }
 function goPlace(i) { const p = PLACES[i];
-  if (p?.skate) return goSkate();
+  if (p?.skate) return goSkate(p.skate);
   if (p) { if (skate.active) toggleBoard(); goTo(p.x, p.z, p.yaw, p.pitch); hud.help(false); } }
-// Start na końcu miejscówki, przodem do murka i poręczy.
-function goSkate() {
-  const { x, z, a } = city.skate, d = SKATE.length / 2 - 1;
+// Start na końcu miejscówki, przodem do przeszkód.
+function goSkate([x, z, a] = PLACES.findLast((p) => p.skate).skate) {
   if (skate.active) skate.leave();
-  mover.teleport(x - Math.cos(a) * d, z - Math.sin(a) * d); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard();
+  mover.teleport(x, z); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard();
 }
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);

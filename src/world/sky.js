@@ -2,54 +2,100 @@ import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 
-// Pory dnia przełączane klawiszem N. Azymut liczony od północy zgodnie z zegarem.
+// Pory dnia przełączane klawiszem N: Warszawa (52,2° N) w połowie czerwca. Azymut od północy zgodnie z zegarem.
+// top/mid/low: zenit, ok. 12° nad horyzontem, horyzont (= mgła). glow: łuna przy słońcu, w nocy jasny północny horyzont.
 export const TIMES = [
-  { id: 'day', label: 'Dzień', az: 215, el: 46, sun: '#fff4e0', sunI: 3.1, sky: '#c9dcf0', ground: '#a19a8a', hemiI: 1.55, top: '#4f8cc9', low: '#cfdfec', night: 0, disc: 1, fog: [450, 2600] },
-  { id: 'golden', label: 'Złota godzina', az: 262, el: 19, sun: '#ffb876', sunI: 4.2, sky: '#c4cbe6', ground: '#b0967c', hemiI: 1.9, top: '#5f83b8', low: '#f3c79a', night: 0.14, disc: 1, fog: [350, 2300] },
-  { id: 'night', label: 'Noc', az: 150, el: 40, sun: '#9fb2de', sunI: 1.1, sky: '#7d86ad', ground: '#8a6f52', hemiI: 1.9, top: '#0c1430', low: '#3b3d55', night: 1, disc: 0, fog: [250, 2200] },
+  { id: 'day', label: 'Dzień', az: 200, el: 58, sun: '#fff1dc', sunI: 3.25, sky: '#bdd5f3', ground: '#a39b8a', hemiI: 1.75, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [420, 2900], cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
+  { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffc48c', sunI: 3.7, sky: '#c9cfe0', ground: '#b9a48c', hemiI: 1.95, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [360, 2600], cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
+  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0.95, sky: '#7d8cba', ground: '#8a6f55', hemiI: 1.9, top: '#0b1738', mid: '#1a2b58', low: '#37476e', glow: '#7f9cc0', glowI: 0.5, night: 1, disc: 0, fog: [250, 2300], cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
 ];
+const UP = 0.62; // tekstura chmur: v = (wysokość / 90°)^UP, gęściej przy horyzoncie
+
+// Chmury kłębiaste: przejście promienia przez warstwę 1,2–1,9 km, liczone raz dla pory dnia do tekstury dookoła nieba.
+const CLOUDS = `varying vec2 vUv; uniform vec3 sunDir, lit, dark, low; uniform float cover; ${NOISE}
+  const float B = 1200., H = 720.;
+  // Skupiska chmur: szum niskiej częstości przepuszcza kłęby z komórek o kolistych, wypukłych wierzchołkach.
+  float puff(vec2 p){ vec2 i = floor(p), f = fract(p); float m = 0.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(float(x), float(y)), c = g + 0.5 + (vec2(nHash(i + g), nHash(i + g + 31.7)) - 0.5) * 0.9 - f; float r = 0.42 + 0.42 * nHash(i + g + 71.3); m = max(m, 1. - dot(c, c) / (r * r)); } return max(m, 0.); }
+  float field(vec2 p){ float big = nVal(p / 3900. + 7.3) * 0.65 + nVal(p / 1500. + 2.9) * 0.35, on = smoothstep(0.50 - cover + 0.14 * (1. - smoothstep(1200., 5000., length(p))), 0.74, big); if (on < 0.02) return 0.;
+    vec2 w = p + (vec2(nVal(p / 420.), nVal(p / 420. + 9.)) - 0.5) * 420.; return on * sqrt(max(puff(w / 820.), 0.8 * puff(w / 400. + 5.))); }
+  float dens(vec3 p, float m, bool fine){ float h = (p.y - B) / H; if (h < 0. || h > 1.) return 0.;
+    float n = nVal3(p / 260.) * 0.55 + nVal3(p / 120.) * 0.45; if (fine) n = n * 0.66 + nVal3(p / 55.) * 0.22 + nVal3(p / 25.) * 0.12;
+    float d = m - h * 1.02 - (0.78 - n) * (0.34 + 0.42 * h); return clamp(d * 4.2, 0., 1.) * smoothstep(0., 0.05, h); }
+  void main(){
+    float el = pow(vUv.y, 1. / ${UP.toFixed(2)}) * 1.5708, az = (vUv.x - 0.5) * 6.28319; vec3 n = vec3(sin(az) * cos(el), sin(el), -cos(az) * cos(el));
+    float s = max(n.y, 0.035), t0 = B / s, t1 = min((B + H) / s, t0 + 5200.), dt = (t1 - t0) / 44., tr = 1.; vec3 c = vec3(0.);
+    float mu = dot(n, sunDir), rim = pow(max(mu, 0.), 12.), jit = nHash(gl_FragCoord.xy);
+    for (int i = 0; i < 44; i++) {
+      vec3 p = n * (t0 + dt * (float(i) + jit)); float m = field(p.xz); if (m < 0.02) continue;
+      float d = dens(p, m, true); if (d < 0.01) continue;
+      float od = 0.; for (int j = 1; j < 6; j++) { vec3 q = p + sunDir * (float(j * j) * 26.); od += dens(q, field(q.xz), false) * float(2 * j - 1) * 26.; }
+      float a = 1. - exp(-d * dt * 0.011), sun = exp(-od * 0.0075) * 0.75 + exp(-od * 0.0016) * 0.25, h = (p.y - B) / H;
+      vec3 e = mix(dark * (0.72 + 0.42 * h), lit * (1. + 0.5 * rim), sun * (0.55 + 0.45 * smoothstep(0., 0.5, h)) + 0.12 * h);
+      c += tr * a * e; tr *= 1. - a; if (tr < 0.02) break;
+    }
+    // Pierzaste: cienkie smugi wysoko.
+    vec2 q = n.xz / s * 9.; q = vec2(q.x * 0.35 + q.y * 0.12, q.y - q.x * 0.3); float ci = smoothstep(0.52, 0.85, nFbm(q * 0.30 + nFbm(q * 0.12) * 2.)) * 0.30 * smoothstep(0.12, 0.45, n.y);
+    c += tr * ci * lit * 0.97; tr *= 1. - ci;
+    float far = smoothstep(0.035, 0.24, n.y), a = 1. - tr; c = mix(low * a, c, far); a *= smoothstep(0.012, 0.09, n.y); // przy horyzoncie toną w mgiełce
+    gl_FragColor = vec4(sqrt(max(c / max(1. - tr, 1e-3), 0.)), a);
+  }`;
 
 export class Sky {
   constructor(scene, renderer) {
     this.scene = scene; this.renderer = renderer; this.index = 0;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.shadowMap.autoUpdate = false; // świat jest statyczny, mapę cieni liczymy tylko po przesunięciu
+    renderer.shadowMap.autoUpdate = false; // mapę cieni liczymy po przesunięciu gracza albo na życzenie (touch)
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.hemi = new THREE.HemisphereLight();
     this.sun = new THREE.DirectionalLight(); this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.normalBias = 0.12; this.sun.shadow.bias = -0.0001;
     scene.add(this.hemi, this.sun, this.sun.target);
     scene.fog = new THREE.Fog('#fff', 400, 3000);
-    this.uniforms = { top: { value: new THREE.Color() }, low: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Color() }, disc: { value: 1 }, night: { value: 0 } };
+    const col = () => ({ value: new THREE.Color() });
+    this.uniforms = { top: col(), mid: col(), low: col(), glow: col(), sunCol: col(), sunDir: { value: new THREE.Vector3() }, glowDir: { value: new THREE.Vector3() }, glowI: { value: 0 }, disc: { value: 1 }, night: { value: 0 }, tClouds: { value: null } };
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.ShaderMaterial({
       uniforms: this.uniforms, side: THREE.BackSide, toneMapped: false, // mgła też omija mapowanie tonów, więc horyzont się zgadza
       depthTest: false, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 100., 1.); gl_Position = p; }',
-      fragmentShader: `varying vec3 d; uniform vec3 top, low, sunDir, sunCol; uniform float disc, night; ${NOISE}
+      fragmentShader: `varying vec3 d; uniform vec3 top, mid, low, glow, sunDir, sunCol, glowDir; uniform float disc, night, glowI; uniform sampler2D tClouds; ${NOISE}
         float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.5453); }
         void main(){ vec3 n = normalize(d); float y = max(n.y, 0.);
-          vec3 c = mix(low, top, pow(smoothstep(0., 0.75, y), 0.6));
-          float s = max(dot(n, sunDir), 0.);
-          c += sunCol * disc * smoothstep(0.0, 0.12, n.y) * (smoothstep(0.9994, 0.9997, s) * 3. + pow(s, 60.) * 0.25 + pow(s, 6.) * 0.10);
-          vec3 q = n * 150., g = floor(q); c += night * step(0.997, h(g)) * (1. - smoothstep(0.05, 0.22, length(q - g - 0.5))) * smoothstep(0.08, 0.4, y) * 0.8;
-          // Chmury kłębiaste na płaskim pułapie; od strony słońca jaśniejsze, od spodu szare.
-          if (n.y > 0.01) {
-            vec2 q2 = n.xz / (n.y + 0.10) * 0.95 + 3.7;
-            float d0 = nFbm(q2), d1 = nFbm(q2 + sunDir.xz * 0.16), cover = smoothstep(0.50, 0.72, d0) * smoothstep(0.01, 0.16, n.y);
-            float lit = clamp(0.62 + (d0 - d1) * 2.6, 0., 1.);
-            vec3 cloud = mix(mix(low, top, 0.35) * 0.72, mix(vec3(1.), sunCol, 0.45) * 1.02, lit);
-            cloud = mix(cloud, low * (0.7 + 0.5 * lit), night);
-            c = mix(c, cloud, cover * mix(0.88, 0.55, night));
+          vec3 c = mix(mix(low, mid, smoothstep(0., 0.22, y)), top, smoothstep(0.10, 0.85, y));
+          float s = max(dot(n, sunDir), 0.), g = max(dot(normalize(vec3(n.x, 0., n.z) + 1e-5), glowDir), 0.);
+          // Łuna nisko nad horyzontem po stronie słońca oraz aureola i tarcza.
+          c = mix(c, glow, glowI * pow(g, 3.) * exp(-y * 5.5) * smoothstep(0., 0.05, n.y));
+          c += sunCol * disc * smoothstep(0., 0.10, n.y) * (pow(s, 350.) * 0.45 + pow(s, 24.) * 0.10 + pow(s, 5.) * 0.05);
+          vec3 q = n * 150., k = floor(q); c += night * step(0.9975, h(k)) * (1. - smoothstep(0.05, 0.22, length(q - k - 0.5))) * smoothstep(0.12, 0.5, y) * (0.3 + 0.7 * h(k + 3.)) * 0.8;
+          float e = asin(min(y, 1.)) / 1.5708; vec4 cl = vec4(0.);
+          if (n.y > 0.) {
+            vec2 uv = vec2(atan(n.x, -n.z) / 6.28319 + 0.5, pow(e, ${UP.toFixed(2)}));
+            cl = textureLod(tClouds, uv, 0.); float r = nFbm(n.xz / (n.y + 0.08) * 26.); // drobne postrzępienie brzegów
+            cl.a = clamp(cl.a + (r - 0.5) * 1.1 * cl.a * (1. - cl.a) * 2., 0., 1.); cl.rgb *= cl.rgb * (0.95 + 0.1 * r);
           }
+          c += sunCol * disc * smoothstep(0., 0.10, n.y) * smoothstep(0.99986, 0.99992, s) * 3.;
+          c = mix(c, cl.rgb, cl.a);
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
         }` }));
     this.dome.renderOrder = -200; this.dome.frustumCulled = false; scene.add(this.dome);
-    this.at = new THREE.Vector3(Infinity, 0, 0); this.range = 0;
+    this.clouds = {}; this.at = new THREE.Vector3(Infinity, 0, 0); this.range = 0;
     this.set(0);
   }
   get current() { return TIMES[this.index]; }
   next() { this.set((this.index + 1) % TIMES.length); return this.current; }
+  // Tekstura chmur dla pory dnia; powstaje przy pierwszym użyciu i zostaje w pamięci karty.
+  bake(t) {
+    if (this.clouds[t.id]) return this.clouds[t.id];
+    const rt = new THREE.WebGLRenderTarget(3072, 768, { depthBuffer: false, wrapS: THREE.RepeatWrapping }), c = (v) => ({ value: new THREE.Color(v) });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: { sunDir: { value: this.dir.clone() }, lit: c(t.lit), dark: c(t.dark), low: c(t.low), cover: { value: t.cover } }, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: CLOUDS }));
+    quad.frustumCulled = false;
+    const scene = new THREE.Scene(), old = this.renderer.getRenderTarget(), shadows = this.renderer.shadowMap.needsUpdate; scene.add(quad);
+    this.renderer.setRenderTarget(rt); this.renderer.render(scene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); this.renderer.setRenderTarget(old); this.renderer.shadowMap.needsUpdate = shadows;
+    quad.geometry.dispose(); quad.material.dispose();
+    return (this.clouds[t.id] = rt.texture);
+  }
   set(i) {
     this.index = i;
     const t = TIMES[i], az = (t.az * Math.PI) / 180, el = (t.el * Math.PI) / 180;
@@ -57,7 +103,10 @@ export class Sky {
     this.sun.color.set(t.sun); this.sun.intensity = t.sunI;
     this.hemi.color.set(t.sky); this.hemi.groundColor.set(t.ground); this.hemi.intensity = t.hemiI;
     const u = this.uniforms;
-    u.top.value.set(t.top); u.low.value.set(t.low); u.sunCol.value.set(t.sun); u.sunDir.value.copy(this.dir); u.disc.value = t.disc; u.night.value = t.id === 'night' ? 1 : 0;
+    for (const k of ['top', 'mid', 'low', 'glow']) u[k].value.set(t[k]);
+    u.sunCol.value.set(t.sun); u.sunDir.value.copy(this.dir); u.disc.value = t.disc; u.night.value = t.id === 'night' ? 1 : 0; u.glowI.value = t.glowI;
+    if (t.disc) u.glowDir.value.set(this.dir.x, 0, this.dir.z).normalize(); else u.glowDir.value.set(-0.17, 0, -0.985); // czerwcowa noc: jasno nad północą
+    u.tClouds.value = this.bake(t);
     this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = t.fog;
     worldUniforms.uNight.value = t.night; worldUniforms.uLamps.value = t.id === 'night' ? 1 : 0; worldUniforms.uSkyTop.value.set(t.top); worldUniforms.uSkyLow.value.set(t.low);
     this.refresh();

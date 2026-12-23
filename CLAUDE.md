@@ -31,15 +31,15 @@ Aplikacja nigdy nie odpytuje API.
 - `config/area.js` – bbox, początek układu, bok kafla. `config/places.js` – miejsca szybkiego przejścia i start.
 - `src/geo/` – projekcja i geometria 2D (bez zależności).
 - `src/data/normalize.js` – wysokości, budynki i `building:part`, podparcie brył, ulice, zebry, drzewa. `furniture.js` – latarnie i zaparkowane auta, których nie ma w OSM (rozmieszczenie wymyślone, powtarzalne). `overlaps.js` – wykrywanie i rozsuwanie pokrywających się powierzchni.
-- `src/world/` – `world.js` (kafle), `buildings.js` (siatki brył), `facade.js` (shader okien), `ground.js` (nawierzchnie), `surface.js` (faktury nawierzchni w shaderze), `roofs.js` (attyki, kominy, centrale), `furniture.js` (siatki aut i latarni), `trees.js` (instancing), `sky.js` (niebo, chmury, słońce, cienie, pory dnia), `noise.js` (wspólny szum GLSL), `shared.js` (uniformy zależne od pory dnia).
+- `src/world/` – `world.js` (kafle), `buildings.js` (siatki brył), `facade.js` (shader okien), `ground.js` (nawierzchnie), `surface.js` (faktury nawierzchni w shaderze), `roofs.js` (attyki, kominy, centrale), `furniture.js` (siatki aut i latarni), `trees.js` (instancing), `grass.js` i `flowers.js` z `flowers-atlas.js` (kępki trawy przy graczu, rabaty), `sky.js` (niebo, chmury, słońce, cienie, pory dnia), `noise.js` (wspólny szum GLSL), `shared.js` (uniformy zależne od pory dnia).
 - `src/landmarks/` – rejestr i ręczne modele.
 - `src/player/` – `controls.js` (wejście z DOM), `movement.js` (fizyka), `collision.js` (kolizje). Dwa ostatnie działają w Node i używa ich tester.
-- `src/skate/` – `skater.js` (fizyka deski i trików, bez DOM), `tricks.js` (nazwy, punkty, lista wyzwań), `rider.js` (postać i deska), `session.js` (klawisze, kamera, wskaźniki, dźwięk). Miejscówka: `config/skate.js`.
+- `src/skate/` – `skater.js` (fizyka deski i trików, bez DOM), `tricks.js` (nazwy, punkty, lista wyzwań), `rider.js` (postać i deska), `session.js` (klawisze, kamera, wskaźniki, dźwięk). Miejscówka: `config/skate.js`. `zagroda.js` – skatepark Zagroda (obrys OSM, rampy, pady; jeden opis dla fizyki, kolizji i rysowania), `edges.js` – wszystkie krawędzie do ślizgu.
 - `src/traffic/` – `network.js` (graf dróg, torów i chodników), `traffic.js` (auta, tramwaje, piesi, światła; działa w Node), `models.js` (pojazdy), `render.js` (instancje). `src/people/` – `figure.js` (postać ze stawami), `crowd.js` (tłum animowany w shaderze; `v` = −1 oznacza postać siedzącą), `idlers.js` (goście ogródków i czekający na przystankach, stała pula obsadzająca najbliższe miejsca).
 - `src/data/props.js` i `street.js` – wyposażenie ulic: prawdziwe z OSM, a ogródki i miejscówka wymyślone. `src/world/`: `details.js` (gzymsy, dachy spadziste), `balconies.js`, `signs.js` (witryny z wnętrzem, szyldy, markizy), `wires.js` (trakcja), `parts.js` (klocki modeli).
 - `src/data/shops.js` – prawdziwe miejsca i branże lokali z OSM pod zmyślonymi nazwami; stała sieć ma stały odpowiednik w `CHAINS` (Żabka → Ropucha). Prawdziwe marki nie mogą trafić do `city.json`. Zapis: `sh` w bryle (czwórki x, z, kąt·1000, numer w `city.names`), więc lokal znika razem z bryłą zastąpioną landmarkiem. Odświeżenie samych lokali: `node scripts/fetch-osm.mjs shops`.
 - `src/post.js` – etap końcowy: AO z głębi, poświata, korekcja barw. `quality.js` wyłącza AO na najniższej rozdzielczości. `src/geo/grid.js` – siatki przyspieszające budowanie danych.
-- `src/landmarks/decor/` – detale landmarków, których nie zapiszą bryły; `src/audio.js` – dźwięk syntezowany.
+- `src/landmarks/decor/` – detale landmarków, których nie zapiszą bryły (`rzezbiarz.js` = narzędzie, `iglica.js`, `zagroda.js`, `plac-centralny.js`…); `src/landmarks/skorki.js` i `decor/skorki.js` – elewacje nakładane na bryły z OSM; źródła zdjęć w `docs/referencje-*.md`; `src/audio.js` – dźwięk syntezowany.
 - `src/ui/` – HUD, minimapa, nazwy ulic. Nie zna three.js.
 - `src/quality.js` – obniża rozdzielczość, gdy klatki trwają zbyt długo.
 
@@ -65,6 +65,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - **Wzory w shaderach** muszą zanikać z odległością (`fade()` w `surface.js`, `detail` w `facade.js`), inaczej migoczą.
 - **Daleki plan**: `userData.lod` na siatce i `World.updateLod()` podmieniają drzewa na prostsze i chowają auta.
 - **Auta** mają kolizje (`carSolid`), latarnie i drzewa nie.
+- **Rampy**: bryła z polem `ramp(x, z)` = wysokość powierzchni. `floor()` po niej prowadzi, `slope()` daje nachylenie, a ścianą jest tylko z boku. Chodzenie i deska używają tego samego.
 - **Kolizje**: krok w `move()` musi być krótszy niż promień gracza.
 - Panel przeglądarki w tle dusi `requestAnimationFrame`; wydajność mierz czasem `render()` + `readPixels()`, a nie liczbą klatek.
 
@@ -83,7 +84,7 @@ Wszystkie progi są w `TUNE` (`src/skate/skater.js`): okno idealnego wybicia, to
 ## Jak powiększyć obszar
 
 1. Zmień `bbox` w `config/area.js`. **Nie ruszaj `origin`**, bo przesunie landmarki i miejsca.
-2. `npm run data && npm test`.
+2. `npm run data && npm test`. Mapa trawy ma własny zasięg: `X0, Z0, W, H` w `src/world/grass.js`.
 3. Sprawdź czas ładowania i `renderer.info` (`window.__app` w trybie dev). Wszystkie kafle są w pamięci naraz; przy obszarze kilka razy większym dodaj w `world.js` usuwanie dalekich kafli i podziel `city.json` na pliki kafli.
 
 ## Jak dodać rower

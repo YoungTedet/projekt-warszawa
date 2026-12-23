@@ -6,13 +6,13 @@ export const FLIPS = {
 };
 export const GOALS = [
   ['ollie', 'Ollie'], ['fs180', 'Frontside 180'], ['bs180', 'Backside 180'], ['spin360', '360'], ['kick', 'Kickflip'],
-  ['5050', '50-50'], ['boardslide', 'Boardslide'], ['heel', 'Heelflip'], ['shove', 'Pop shove-it'],
+  ['air', 'Wyskok z rampy'], ['5050', '50-50'], ['boardslide', 'Boardslide'], ['heel', 'Heelflip'], ['shove', 'Pop shove-it'],
 ];
 
 // Skręt w lewo (dodatni) to frontside dla regular, a po obrocie o 180° (switch) odwrotnie.
 export const sideOf = (sign, sw) => ((sign > 0) !== sw ? 'Frontside' : 'Backside');
 
-export function describeAir({ half, sw, flips, height, popped }) {
+export function describeAir({ half, sw, flips, height, popped, ramped }) {
   const ids = [], names = [];
   let points = 0;
   const flipName = flips.map((f) => (f.turns > 1 ? (f.turns === 2 ? 'double ' : `${f.turns}× `) : '') + (f.type === 'shove' && f.turns > 1 ? `${f.turns * 180} shove-it`.replace(/^/, '') : FLIPS[f.type].name));
@@ -23,6 +23,8 @@ export function describeAir({ half, sw, flips, height, popped }) {
     ids.push(deg === 180 ? (side === 'Frontside' ? 'fs180' : 'bs180') : deg === 360 ? 'spin360' : `spin${deg}`);
     points += deg === 180 ? 180 : deg === 360 ? 650 : 1400;
   } else if (flipName.length) { const n = flipName.join(' + '); names.push(n[0].toUpperCase() + n.slice(1)); }
+  else if (ramped) { if (height > 0.15) { names.push('Wyskok z rampy'); points += 90 + Math.round(height * 160); } }
   else if (popped && height > 0.22) { names.push('Ollie'); ids.push('ollie'); points += 60 + Math.round(height * 80); }
+  if (ramped && height > 0.15) { ids.push('air'); if (names[0] !== 'Wyskok z rampy') points += 120; }
   return { ids, names, points };
 }
