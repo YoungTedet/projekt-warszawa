@@ -20,6 +20,19 @@ export const GOALS = [
   ['50', '5-0'], ['nosegrind', 'Nosegrind'], ['noseslide', 'Noseslide'], ['tailslide', 'Tailslide'],
 ];
 
+// Jak zrobić trik: podpowiedź pokazywana dla pierwszego niezaliczonego.
+export const HOWTO = {
+  ollie: 'Rozpędź się (W). Przytrzymaj spację i puść, gdy pasek dojdzie do jasnego pola.',
+  fs180: 'Trzymając spację, wciśnij A. Puść spację i trzymaj A, aż obrócisz się tyłem.', bs180: 'To samo co frontside, ale z D.',
+  spin360: 'Najpierw zamach: ze spacją trzymaj D przez pół sekundy. Po wybiciu dalej trzymaj D.',
+  kick: 'Po wybiciu naciśnij J. Naciśnij J drugi raz, gdy znacznik wejdzie w jasne pole.', heel: 'Jak kickflip, ale z K.', shove: 'Jak kickflip, ale z L. Deska obraca się szybciej.',
+  air: 'Najedź szybko na rampę. Na quarterze bez W wrócisz na rampę, z W wylądujesz na podeście.',
+  5050: 'Jedź prawie równolegle do murka. Wybij się i trzymaj E. Balansuj A i D.', boardslide: 'Najedź jak na 50-50, obróć się w locie o 90° i trzymaj E.',
+  varial: 'Po wybiciu U, potem U w jasnym polu.', tre: 'Pełne wybicie, od razu O, potem O w jasnym polu.',
+  manual: 'W czasie jazdy naciśnij Q. S przechyla na ogon, W na nos. Q kończy.', nosemanual: 'Trzymaj W i naciśnij Q.', grab: 'Po wysokim wybiciu przytrzymaj G i puść przed ziemią.',
+  50: 'Jak 50-50, ale w locie naciśnij jeszcze S.', nosegrind: 'Jak 50-50, ale w locie naciśnij jeszcze W.', noseslide: 'Jak boardslide, z W naciśniętym w locie.', tailslide: 'Jak boardslide, z S naciśniętym w locie.',
+};
+
 // Skręt w lewo (dodatni) to frontside dla regular, a po obrocie o 180° (switch) odwrotnie.
 export const sideOf = (sign, sw) => ((sign > 0) !== sw ? 'Frontside' : 'Backside');
 

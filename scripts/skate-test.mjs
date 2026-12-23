@@ -47,6 +47,13 @@ r = run({ plan: spinPlan(1, Math.PI * 2) }); check('360 z zamachem', r.land?.ids
 r = run({ plan: spinPlan(1, Math.PI * 2, 0) }); check('360 bez zamachu → nie wychodzi', !r.land?.ids.includes('spin360'), r);
 r = run({ plan: spinPlan(1, Math.PI / 2 - 0.05, 0) }); check('obrót 90° → gleba', !!r.bail, r);
 
+// Wyczucie sterowania.
+{ const w = flat(), s = new Skater(w, []), pops = []; s.emit = (e, d) => e === 'pop' && pops.push(d.power); s.place(0, 0, 0); s.v = 5;
+  for (let t = 0; t < 2.6; t += DT) s.update({ ...none, crouch: (t < 0.5) || (t > 0.7 && t < 1.9) ? 1 : 0 }, DT);
+  const ok = pops.length === 2 && pops[1] > 0.6; if (!ok) failed++; console.log(`${ok ? 'OK  ' : 'BŁĄD'} spacja przytrzymana przed lądowaniem ładuje następne ollie (${pops.map((p) => p.toFixed(2)).join(', ')})`); }
+{ const w = flat(), s = new Skater(w, []); s.place(0, 0, 0); s.v = 6.5; let turned = 0; for (let t = 0; t < 0.8; t += DT) { s.update({ ...none, back: 1, side: 1 }, DT); turned = Math.max(turned, Math.abs(s.body)); }
+  const ok = s.v < 3 && turned > 1; if (!ok) failed++; console.log(`${ok ? 'OK  ' : 'BŁĄD'} powerslide: 6,5 → ${s.v.toFixed(1)} m/s, deska w poprzek ${(turned * 57.3).toFixed(0)}°`); }
+
 // Najazd na murek i poręcz: równolegle, z lekkim skosem. Przeszkoda po prawej (frontside dla regular).
 const balance = (s) => (s.bal + s.balV * 0.35 > 0.02 ? -1 : s.bal + s.balV * 0.35 < -0.02 ? 1 : 0);
 function approach(type, kind, jumpAt, spin = 0, keep = true, tap = {}) {
@@ -76,18 +83,23 @@ function park({ u, v, east = true, speed, plan = () => ({}), time = 5 }) {
   const w = flat(), ev = [], [x, z] = toWorld(u, v), a = (FRAME.angle * Math.PI) / 180, tr = [];
   zagrodaSolids().forEach((q) => w.add(q));
   const s = new Skater(w, zagrodaEdges(), (type, d) => ev.push({ type, ...d }));
-  s.place(x, z, Math.atan2(-Math.cos(a), -Math.sin(a)) + (east ? 0 : Math.PI)); s.v = speed;
+  s.place(x, z, Math.atan2(-Math.cos(a), -Math.sin(a)) + (east ? 0 : Math.PI)); s.v = speed; s.y = w.floor(x, z, 0);
   let top = 0;
   for (let t = 0; t < time; t += DT) { s.update({ ...none, ...plan(s, t, toLocal(s.x, s.z)) }, DT); top = Math.max(top, s.y); tr.push(toLocal(s.x, s.z)); if (w.hits(s.x, s.z, s.y, 0.12, 1.7, 0, 0.5)) ev.push({ type: 'inside' }); }
   return { s, ev, top, end: tr.at(-1), land: ev.find((e) => e.type === 'land' && e.points), bail: ev.find((e) => e.type === 'bail'), in: ev.some((e) => e.type === 'inside') };
 }
 const ride = (name, ok, q) => { if (!ok || q.in) failed++; console.log(`${ok && !q.in ? 'OK  ' : 'BŁĄD'} Zagroda, ${name}: szczyt ${q.top.toFixed(2)} m, koniec u=${q.end[0].toFixed(1)}, ${q.s.v.toFixed(1)} m/s${q.land ? ', ' + q.land.names.join(' + ') : ''}${q.bail ? ', gleba: ' + q.bail.reason : ''}${q.in ? ', W PRZESZKODZIE' : ''}`); };
-let z = park({ u: -28, v: -2.4, east: false, speed: 3.6 }); ride('quarter powoli: zjazd tyłem', z.ev.some((e) => e.type === 'fakie') && z.top > 0.2 && z.top < 1.1 && !z.bail && z.end[0] > -34, z);
-z = park({ u: -28, v: -2.4, east: false, speed: 7.2, time: 2.2 }); ride('quarter szybko: wyskok na podest', z.top > 1.25 && !z.bail, z);
-z = park({ u: -9, v: -6.5, speed: 6.2, time: 2.4 }); ride('funbox z rozpędu', z.land?.ids.includes('air') && !z.bail && z.end[0] > 2.4, z);
-z = park({ u: -9, v: -6.5, speed: 2.8, time: 5 }); ride('funbox za wolno: powrót', z.ev.some((e) => e.type === 'fakie') && z.end[0] < -2.3 && !z.bail, z);
-z = park({ u: -9, v: -6.5, speed: 6.4, time: 3, plan: (s) => ({ kick: s.state === 'air' && s.airT > 0.02 && ((!s.flip && !s.flips.length) || (s.flip && s.flip.ang > Math.PI * 2 - 0.15)) ? 1 : 0, crouch: s.state === 'roll' && s.y > 0 && s.y < 0.62 && s.popY === 0 ? 1 : 0 }) }); ride('kickflip nad funboxem', z.land?.ids.includes('kick') && !z.bail, z);
-z = park({ u: -1.4, v: -12, speed: 0 }); ride('postój obok', z.top === 0, z);
+let z = park({ u: -20, v: -7.2, speed: 3.4 }); ride('quarter powoli: zjazd tyłem', z.ev.some((e) => e.type === 'fakie') && z.top > 0.2 && z.top < 1.1 && !z.bail && z.end[0] < -11, z);
+z = park({ u: -20, v: -7.2, speed: 7.2, time: 2.2, plan: (s) => ({ fwd: s.y > 0.3 ? 1 : 0 }) }); ride('quarter szybko z W: przelot na deski', z.top > 1.25 && !z.bail && z.end[0] > -9, z);
+z = park({ u: -20, v: -7.2, speed: 7.2, time: 3.2 }); ride('quarter szybko bez W: lot i powrót na rampę', z.top > 1.25 && !z.bail && z.end[0] < -11 && z.land?.ids.includes('air'), z);
+z = park({ u: -20, v: -7.2, speed: 7.2, time: 3.2, plan: (s) => ({ side: s.state === 'air' && Math.abs(s.body) + Math.abs(s.spin) / 5.5 < Math.PI ? -1 : 0 }) }); ride('quarter z obrotem 180', !z.bail && z.land?.ids.includes('fs180') && !z.s.switched, z);
+z = park({ u: -27, v: -7.2, east: false, speed: 6.4, time: 2.6 }); ride('bank z rozpędu: przelot za rampę', z.top > 1 && !z.bail && z.end[0] < -36.6 && z.s.y === 0, z);
+z = park({ u: -27, v: -7.2, east: false, speed: 2.8 }); ride('bank za wolno: powrót', z.ev.some((e) => e.type === 'fakie') && z.end[0] > -34.3 && !z.bail, z);
+z = park({ u: -27, v: -7.2, east: false, speed: 6.6, time: 3, plan: (s) => ({ kick: s.state === 'air' && s.airT > 0.02 && ((!s.flip && !s.flips.length) || (s.flip && s.flip.ang > Math.PI * 2 - 0.15)) ? 1 : 0, crouch: s.state === 'roll' && s.y > 0 && s.y < 0.7 && s.popY === 0 ? 1 : 0 }) }); ride('kickflip z banku', z.land?.ids.includes('kick') && !z.bail, z);
+z = park({ u: -6.5, v: 2, speed: 3, time: 1.6 }); ride('zjazd do niecki', z.s.y < -0.35 && !z.bail && z.end[0] < 2.9, z);
+z = park({ u: -3.5, v: 2, speed: 5, time: 2.2, plan: (s, t, [u]) => ({ crouch: s.state === 'roll' && u < 0.4 && s.popY === 0 ? 1 : 0 }) }); ride('ollie z niecki', z.s.y === 0 && !z.bail && z.end[0] > 2.9, z);
+z = park({ u: -14.5, v: -6, east: false, speed: 6, time: 2.6, plan: (s, t, [u]) => (s.state === 'grind' ? { side: s.bal > 0.03 ? -1 : s.bal < -0.03 ? 1 : 0 } : { crouch: s.state === 'roll' && u > -19.2 ? 1 : 0, grindHold: s.state === 'air' }) }); ride('ślizg po padzie, przytrzymane E', z.ev.some((e) => e.type === 'grind') && !z.bail, z);
+z = park({ u: -3.5, v: -9.3, speed: 0 }); ride('postój obok', z.top === 0, z);
 
 // Losowa jazda po mieście: bez przenikania i bez zawieszeń.
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), world = CollisionWorld.fromCity(city);

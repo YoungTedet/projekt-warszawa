@@ -87,16 +87,17 @@ export class CollisionWorld {
 
   // Najwyższa powierzchnia pod stopami (ziemia = 0, dachy po wylądowaniu z lotu).
   floor(x, z, y, step = STEP_UP) {
-    let f = 0;
-    for (const s of this.near(x, z)?.solids ?? []) {
-      if (s.y1 <= f) continue;
+    const list = this.near(x, z)?.solids ?? []; let f = 0;
+    for (const s of list) if (s.pit && inPolygon(x, z, s.rings)) f = -s.pit; // niecka: jedyne miejsce poniżej zera
+    for (const s of list) {
+      if (s.pit || s.y1 <= f) continue;
       if (s.ramp) { if (inPolygon(x, z, s.rings)) { const r = s.ramp(x, z); if (r > f && r <= y + Math.max(step, 0.3)) f = r; } } else if (s.y1 <= y + step && inPolygon(x, z, s.rings)) f = s.y1;
     }
     return f;
   }
   // Nachylenie rampy pod stopami [dh/dx, dh/dz]; null na płaskim.
   slope(x, z, y) {
-    for (const s of this.near(x, z)?.solids ?? []) if (s.ramp && inPolygon(x, z, s.rings) && Math.abs(s.ramp(x, z) - y) < 0.12) { const e = 0.03; return [(s.ramp(x + e, z) - s.ramp(x - e, z)) / (2 * e), (s.ramp(x, z + e) - s.ramp(x, z - e)) / (2 * e)]; }
+    for (const s of this.near(x, z)?.solids ?? []) if (s.ramp && inPolygon(x, z, s.rings) && Math.abs(s.ramp(x, z) - y) < 0.12) { const e = 0.03; return [(s.ramp(x + e, z) - s.ramp(x - e, z)) / (2 * e), (s.ramp(x, z + e) - s.ramp(x, z - e)) / (2 * e), s.coping]; }
     return null;
   }
   findFree(x, z, r = 0.4, h = 1.8) {
