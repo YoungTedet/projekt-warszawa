@@ -71,7 +71,7 @@ carMaterial.onBeforeCompile = (sh) => {
       outgoingLight += env * (0.07 + 0.6 * pow(1. - clamp(dot(-V, N), 0., 1.), 4.)) * (1. - cTyre) + diffuseColor.rgb * uSkyLow * 0.12;
       #include <opaque_fragment>`);
 };
-const lampMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+export const lampMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
 lampMaterial.onBeforeCompile = (sh) => {
   sh.uniforms.uLamps = worldUniforms.uLamps;
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;')

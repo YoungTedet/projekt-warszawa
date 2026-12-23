@@ -275,7 +275,7 @@ export function normalize(elements, { area, projection, box }) {
         const k = t.highway === 'cycleway' ? 'c' : 'f';
         const width = num(t.width) ?? (t.highway === 'pedestrian' ? 6 : k === 'c' ? 2.2 : 3);
         if (k === 'f' && !/^(steps|platform)$/.test(t.highway) && t.footway !== 'crossing') footways.push({ line, width: Math.min(width, 12) });
-        tl.paths.push({ k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.name ? { n: t.name } : {}) });
+        tl.paths.push({ k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.footway === 'crossing' ? { x: 1 } : {}), ...(t.name ? { n: t.name } : {}) });
       }
     }
   }

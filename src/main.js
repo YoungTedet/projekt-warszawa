@@ -114,5 +114,6 @@ world.stream().then(() => {
   streets = new StreetIndex(city);
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]));
   stats.complete = performance.now();
+  world.decorate();
 });
 if (import.meta.env.DEV) window.__app = { goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats };

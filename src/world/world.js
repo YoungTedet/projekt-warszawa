@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { buildBuildings } from './buildings.js';
 import { buildBalconies } from './balconies.js';
 import { buildTrees } from './trees.js';
-import { buildFurniture } from './furniture.js';
+import { propMaterial } from './parts.js';
+import { worldUniforms } from './shared.js';
+import { buildFurniture, lampMaterial } from './furniture.js';
 import { buildGround, buildBasePlane } from './ground.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
@@ -30,6 +32,16 @@ export class World {
       if (o.visible !== !!g || (g && o.geometry !== g)) { o.visible = !!g; if (g) o.geometry = g; changed = true; }
     }
     return changed;
+  }
+  // Detale landmarków dochodzą po kaflach, każdy osobno, żeby nie blokować ruchu.
+  async decorate() {
+    const { DECOR } = await import('../landmarks/decor/index.js');
+    for (const make of DECOR) {
+      const list = make({ facadeMaterial: this.material, propMaterial, lampMaterial, worldUniforms });
+      for (const o of list) { o.updateMatrixWorld(true); o.traverse((q) => { q.matrixAutoUpdate = false; }); this.scene.add(o); }
+      this.onTile();
+      await new Promise((r) => setTimeout(r, 0));
+    }
   }
   // Dobudowuje resztę w tle, nie zajmując wątku dłużej niż `budget` ms naraz.
   stream(budget = 6) {
