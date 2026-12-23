@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadCity } from './data/load.js';
 import { applyLandmarks, MODELS, RESTYLE } from './landmarks/registry.js';
+import { worldUniforms } from './world/shared.js';
 import { World } from './world/world.js';
 import { createFacadeMaterial } from './world/facade.js';
 import { Sky, TIMES } from './world/sky.js';
@@ -14,6 +15,7 @@ import { Quality } from './quality.js';
 import { Sound } from './audio.js';
 import { SkateSession } from './skate/session.js';
 import { SKATE } from '../config/skate.js';
+import { TrafficView } from './traffic/render.js';
 import { PLACES, START } from '../config/places.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
@@ -85,19 +87,30 @@ addEventListener('resize', resize); resize();
 world.sortFrom(mover.x, mover.z);
 world.step(6);
 
-let last = performance.now(), streets, minimap, n = 0;
+let last = performance.now(), streets, minimap, traffic, n = 0;
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
   mover.yaw = controls.yaw;
   if (skate.active) {
     skate.update(dt, camera);
     const s = skate.skater; mover.x = s.x; mover.y = s.y; mover.z = s.z;
-    sky.touch(); // ruchoma postać: cienie liczone na nowo
   } else {
     mover.update(controls.input(), dt);
     camera.position.set(mover.x, mover.y + mover.profile.eye, mover.z);
     camera.rotation.set(controls.pitch, controls.yaw, 0);
   }
+  if (traffic) {
+    const board = skate.active, me = board ? skate.skater : mover;
+    traffic.update(dt, { x: me.x, z: me.z, y: me.y, v: board ? me.v : 0 });
+    const h = me.y < 2.2 && traffic.sim.hit(me.x, me.z, board ? 0.3 : 0.35);
+    if (h) { // zderzenie z pojazdem: na desce gleba, pieszo odepchnięcie
+      if (board) me.bail('Potrącenie');
+      collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
+    }
+    if (n % 6 === 0) sound.traffic(mover.y > 80 ? 0 : traffic.loudness(me.x, me.z));
+  }
+  if (mover.y < 90) sky.touch(); // ruchome obiekty: mapa cieni co klatkę
+  if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
   if (n % 20 === 0 && world.updateLod(mover.x, mover.y, mover.z)) sky.refresh();
   sky.update(mover.x, mover.y, mover.z);
   renderer.render(scene, camera);
@@ -114,6 +127,7 @@ world.stream().then(() => {
   streets = new StreetIndex(city);
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]));
   stats.complete = performance.now();
+  traffic = new TrafficView(scene, city, collision); if (import.meta.env.DEV) window.__app.traffic = traffic;
   world.decorate();
 });
 if (import.meta.env.DEV) window.__app = { goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats };

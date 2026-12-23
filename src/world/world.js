@@ -27,8 +27,8 @@ export class World {
   updateLod(x, y, z) {
     let changed = false;
     for (const o of this.lods) {
-      const { at, near, far } = o.userData.lod, s = o.boundingSphere, d = Math.hypot(s.center.x - x, y, s.center.z - z) - s.radius;
-      const close = d < at, g = close ? near : far;
+      const { at, near, far, gone } = o.userData.lod, s = o.boundingSphere, d = Math.hypot(s.center.x - x, y, s.center.z - z) - s.radius;
+      const close = d < at, g = close ? near : gone && d > gone ? null : far;
       if (o.visible !== !!g || (g && o.geometry !== g)) { o.visible = !!g; if (g) o.geometry = g; changed = true; }
     }
     return changed;

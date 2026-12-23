@@ -6,7 +6,7 @@ export class Sound {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const x = (this.ctx = new C()); this.out = x.createGain(); this.out.gain.value = this.on ? 0.7 : 0; this.out.connect(x.destination);
     const b = (this.noise = x.createBuffer(1, x.sampleRate * 3, x.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    this.loop('roll', 'bandpass', 420, 0.7); this.loop('rattle', 'bandpass', 1900, 1.4); this.loop('grind', 'bandpass', 2900, 3.5); this.loop('city', 'lowpass', 190, 0.4); this.loop('wind', 'bandpass', 700, 0.5);
+    this.loop('roll', 'bandpass', 420, 0.7); this.loop('rattle', 'bandpass', 1900, 1.4); this.loop('grind', 'bandpass', 2900, 3.5); this.loop('city', 'lowpass', 190, 0.4); this.loop('traffic', 'lowpass', 320, 0.6); this.loop('wind', 'bandpass', 700, 0.5);
   }
   loop(name, type, f, q) {
     const x = this.ctx, s = x.createBufferSource(), fl = x.createBiquadFilter(), g = x.createGain();
@@ -27,6 +27,7 @@ export class Sound {
     const roll = s && s.state === 'roll' ? Math.min(1, s.v / 7) : 0; this.set('roll', roll * 0.30, 260 + roll * 340); this.set('rattle', roll * roll * 0.06);
     this.set('grind', s?.state === 'grind' ? (s.grind.rail ? 0.32 : 0.2) : 0, s?.state === 'grind' ? (s.grind.rail ? 3100 : 1300) : undefined);
   }
+  traffic(level) { this.set('traffic', level * 0.55, 240 + level * 260); }
   ambience(night, height) { this.set('city', 0.5 * (night ? 0.5 : 1) / (1 + height / 120)); this.set('wind', Math.min(0.12, height / 900)); }
   toggle() { this.on = !this.on; if (this.ctx) this.out.gain.setTargetAtTime(this.on ? 0.7 : 0, this.ctx.currentTime, 0.03); return this.on; }
 }

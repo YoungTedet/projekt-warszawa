@@ -4,32 +4,11 @@ import earcut from 'earcut';
 import { MeshBuilder, polygon } from './geometry.js';
 import { signedArea } from '../geo/polygon.js';
 import { readProps, readSlabs, FENCE_WIDTH, PROP } from '../data/props.js';
-import { CAR } from '../data/furniture.js';
+import { CAR_MODELS, CAR_FAR, vehicleMaterial } from '../traffic/models.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { worldUniforms } from './shared.js';
 
-// Bryła o trapezowym profilu bocznym (x wzdłuż auta), wyciągnięta na szerokość z lekkim zwężeniem ku górze.
-function hull(profile, w0, w1) {
-  const p = [], y0 = Math.min(...profile.map((q) => q[1])), y1 = Math.max(...profile.map((q) => q[1]));
-  const at = ([x, y], s) => [x, y, (s * (w0 + ((w1 - w0) * (y - y0)) / (y1 - y0))) / 2], n = profile.length;
-  for (let i = 0; i < n; i++) { const a = profile[i], b = profile[(i + 1) % n], q = [at(a, -1), at(b, -1), at(b, 1), at(a, 1)]; p.push(...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]); }
-  for (let i = 1; i < n - 1; i++) { p.push(...at(profile[0], 1), ...at(profile[i], 1), ...at(profile[i + 1], 1), ...at(profile[0], -1), ...at(profile[i + 1], -1), ...at(profile[i], -1)); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals();
-  return g;
-}
-const L = CAR.length / 2, W = CAR.width;
-// Kolor wierzchołka mnoży się przez kolor lakieru, więc szyby i opony są po prostu bardzo ciemne.
-function car(roofBack) {
-  const parts = [
-    paint(hull([[-L, 0.32], [L, 0.32], [L, 0.62], [L - 0.15, 0.78], [0.95, 0.92], [-L + 0.12, 0.95], [-L, 0.7]], W, W - 0.1), 1),
-    paint(hull([[-roofBack, 0.93], [1.0, 0.92], [0.35, 1.38], [-roofBack + 0.45, 1.4]], W - 0.14, W - 0.42), 0.1, 0.115, 0.13),
-    paint(hull([[-roofBack + 0.4, 1.385], [0.38, 1.365], [0.3, 1.44], [-roofBack + 0.5, 1.45]], W - 0.4, W - 0.46), 1),
-    paint(box(0.05, 0.13, W - 0.35, L, 0.62, 0), 1.6, 1.6, 1.5), paint(box(0.05, 0.12, W - 0.35, -L, 0.74, 0), 0.7, 0.05, 0.04),
-  ];
-  for (const x of [-1.32, 1.36]) for (const z of [-1, 1]) parts.push(paint(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 10).rotateX(Math.PI / 2).translate(x, 0.32, z * (W / 2 - 0.09)), 0.05));
-  return mergeGeometries(parts);
-}
-const CARS = [car(2.05), car(1.45)];
+const CARS = [...CAR_MODELS.car, ...CAR_MODELS.suv, ...CAR_MODELS.van];
 const LAMP = mergeGeometries([
   paint(new THREE.CylinderGeometry(0.06, 0.11, 8.4, 6, 1, true).translate(0, 4.2, 0), 0.2, 0.21, 0.22),
   paint(box(1.7, 0.07, 0.07, 0.8, 8.38, 0), 0.2, 0.21, 0.22), paint(box(0.7, 0.1, 0.24, 1.75, 8.36, 0), 0.2, 0.21, 0.22),
@@ -59,18 +38,7 @@ const PROPS = {
 const POSTER = ['#d8cfae', '#b7c7cf', '#d3a79a', '#c9c3d6', '#b9cdb4', '#d9d9d6'].map((c) => new THREE.Color(c));
 const PAINT = ['#d9dadb', '#d9dadb', '#2e3034', '#3a3d42', '#8d9195', '#b4b8bc', '#5d6268', '#9a2a2c', '#2f4f86', '#4a6656', '#a08d70'].map((c) => new THREE.Color(c));
 
-const carMaterial = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: '#555' });
-// Lakier i szyby odbijają niebo, dzięki czemu auta nie gasną w cieniu.
-carMaterial.onBeforeCompile = (sh) => {
-  Object.assign(sh.uniforms, { uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow });
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 cPos; varying vec3 cNor; varying float cTyre;')
-    .replace('#include <project_vertex>', '#include <project_vertex>\ncPos = (instanceMatrix * vec4(transformed, 1.)).xyz; cNor = mat3(instanceMatrix) * objectNormal; cTyre = step(color.r, 0.06);');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 cPos; varying vec3 cNor; varying float cTyre; uniform vec3 uSkyTop, uSkyLow;')
-    .replace('#include <opaque_fragment>', `vec3 V = normalize(cPos - cameraPosition), N = normalize(cNor), R = reflect(V, N);
-      vec3 env = mix(uSkyLow * 0.35, mix(uSkyLow, uSkyTop, smoothstep(0.1, 0.8, R.y)), smoothstep(-0.05, 0.2, R.y));
-      outgoingLight += env * (0.07 + 0.6 * pow(1. - clamp(dot(-V, N), 0., 1.), 4.)) * (1. - cTyre) + diffuseColor.rgb * uSkyLow * 0.12;
-      #include <opaque_fragment>`);
-};
+const carMaterial = vehicleMaterial(false);
 export const lampMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
 lampMaterial.onBeforeCompile = (sh) => {
   sh.uniforms.uLamps = worldUniforms.uLamps;
@@ -152,10 +120,13 @@ export function buildFurniture(tile) {
     m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320 }[type] ?? 700, near: PROPS[type], far: null }; out.push(m);
   }
   const pick = (c) => Math.abs(Math.round(c[0] * 7.3 + c[1] * 13.1));
+  const PICK = [0, 0, 0, 1, 1, 1, 2, 2, 3, 0, 1, 2]; // częstość typów
   CARS.forEach((g, k) => {
-    const list = cars.filter((c) => pick(c) % 5 < 2 === (k === 1));
-    if (list.length) out.push(instances(g, carMaterial, list, true, (c, i, m) => m.setColorAt(i, PAINT[pick(c) % PAINT.length])));
-    if (list.length) out.at(-1).userData.lod = { at: 650, near: g, far: null };
+    const list = cars.filter((c) => PICK[pick(c) % PICK.length] === k);
+    if (!list.length) return;
+    // Mniejsze grupy (ćwiartki kafla), żeby dokładny model rysować tylko w pobliżu.
+    const parts = new Map(); for (const c of list) { const q = `${Math.floor(c[0] / 100)},${Math.floor(c[1] / 100)}`; if (!parts.has(q)) parts.set(q, []); parts.get(q).push(c); }
+    for (const l of parts.values()) { const m = instances(g, carMaterial, l, true, (c, i, q) => q.setColorAt(i, PAINT[(pick(c) >> 2) % PAINT.length])); m.userData.lod = { at: 90, near: g, far: CAR_FAR, gone: 650 }; out.push(m); }
   });
   return out;
 }
