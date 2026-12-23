@@ -125,6 +125,7 @@ export function normalize(elements, { area, projection, box }) {
       if (canopy) {
         if (h.source === 'default') h.top = 4;
         if (!h.base) h.base = Math.max(h.top - 0.5, h.top * 0.8);
+        if (h.top - h.base > 1.6) h.base = h.top - 0.6; // dach wiaty to płyta, nie skrzynia
       }
       const s = { id: e.type[0] + e.id, t, ...p, ...h, canopy, bb: bounds(p.rings[0]), pt: innerPoint(p.rings), area: Math.abs(signedArea(p.rings[0])) };
       if (isB) outlines.push(s); else parts.push(s);
