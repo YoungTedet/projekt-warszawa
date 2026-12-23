@@ -1,5 +1,7 @@
 // OSM → zwarty opis miasta w metrach, podzielony na kafle. Czyste funkcje, bez I/O.
 import { streetEquipment } from './street.js';
+import { boxGrid } from '../geo/grid.js';
+import { placeShops } from './shops.js';
 import { placeProps, placeCafes } from './props.js';
 import { SKATE } from '../../config/skate.js';
 import { placeFurniture } from './furniture.js';
@@ -81,7 +83,7 @@ function clipLine(pts, b) { // Liang–Barsky odcinek po odcinku; zwraca listę 
   return out;
 }
 
-export function normalize(elements, { area, projection, box }) {
+export function normalize(elements, { area, projection, box, pois = [] }) {
   const nodes = new Map(), ways = new Map();
   for (const e of elements) {
     if (e.type === 'node') nodes.set(e.id, projection.toLocal(e.lat, e.lon));
@@ -328,7 +330,8 @@ export function normalize(elements, { area, projection, box }) {
 
   // ---------- latarnie i auta ----------
   const ground = solids.filter((s) => s.base < 2.5);
-  const blocked = (x, z, m) => ground.some((s) => x > s.bb[0] - m && x < s.bb[2] + m && z > s.bb[1] - m && z < s.bb[3] + m && (inside(x, z, s)
+  const groundGrid = boxGrid(ground, (o) => o.bb), roadGrid = boxGrid(roadSegs, (o) => [Math.min(o[0], o[2]) - o[4], Math.min(o[1], o[3]) - o[4], Math.max(o[0], o[2]) + o[4], Math.max(o[1], o[3]) + o[4]]);
+  const blocked = (x, z, m) => (m > groundGrid.margin ? ground : groundGrid.at(x, z)).some((s) => x > s.bb[0] - m && x < s.bb[2] + m && z > s.bb[1] - m && z < s.bb[3] + m && (inside(x, z, s)
     || s.rings.some((r) => r.some((p, i) => { const q = r[(i + 1) % r.length]; return distToSegment(x, z, p[0], p[1], q[0], q[1]) < m; }))));
   const wiaty = solids.filter((o) => o.canopy);
   const canopyNear = (x, z, m) => wiaty.some((o) => x > o.bb[0] - m && x < o.bb[2] + m && z > o.bb[1] - m && z < o.bb[3] + m);
@@ -341,16 +344,20 @@ export function normalize(elements, { area, projection, box }) {
   const { lamps, cars } = placeFurniture({ realLamps: eq.lamps, obstacles: [...eq.props.map((p) => [p[1], p[2]]), ...eq.parkLamps, ...fencePts], roads: roadSegs, aisles, parkings, zebra: zebraPts, trees: standing, blocked, box });
   for (const [x, z, a] of lamps) tile(x, z).lamps.push(cm(x), cm(z), Math.round(a * 1000));
   for (const [x, z, a] of cars) tile(x, z).cars.push(cm(x), cm(z), Math.round(a * 1000));
-  const nearRoad = (x, z, m) => roadSegs.some((s) => Math.abs(s[0] - x) < 400 && distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4] + m);
+  const nearRoad = (x, z, m) => (m > roadGrid.margin ? roadSegs : roadGrid.at(x, z)).some((s) => Math.abs(s[0] - x) < 400 && distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4] + m);
   const { props, spot } = placeProps({ taken: eq.props, paths: footways, blocked, onRoad: nearRoad, trees: [...standing, ...lamps, ...eq.parkLamps, ...fencePts], cars, zebra: zebraPts, skate: SKATE, box });
-  const walls = ground.filter((o) => o.top > 9 && !o.canopy).flatMap((o) => o.rings[0].map((p, i) => [p, o.rings[0][(i + 1) % o.rings[0].length]]));
+  for (const o of ground) o.hit = (x, z) => inside(x, z, o);
+  const { shops, names, tables, stats } = placeShops({ pois, project: (lat, lon) => projection.toLocal(lat, lon), solids: ground, onRoad: nearRoad, box });
+  const byId = new Map([...tiles.values()].flatMap((t) => t.buildings.map((b) => [b.id, b])));
+  for (const s of shops) (byId.get(s.s.id).sh ??= []).push(cm(s.x), cm(s.z), Math.round(s.a * 1000), s.name);
+  report.shops = { ...stats, placed: shops.length, names: names.length };
   const inSkate = (x, z) => spot && Math.hypot(x - spot.x, z - spot.z) < 26;
-  const cafes = placeCafes({ walls, blocked, onRoad: nearRoad, paths: footways, others: [...standing, ...lamps, ...eq.parkLamps, ...fencePts, ...cars, ...props.map((p) => [p[1], p[2]])], box }).filter((c) => !inSkate(c[1], c[2]));
+  const cafes = placeCafes({ spots: tables, blocked, onRoad: nearRoad, paths: footways, others: [...standing, ...lamps, ...eq.parkLamps, ...fencePts, ...cars, ...props.map((p) => [p[1], p[2]])], box }).filter((c) => !inSkate(c[1], c[2]));
   props.push(...cafes); report.cafes = cafes.length;
   for (const [k, x, z, a, len] of props) tile(x, z).props.push(k, cm(x), cm(z), Math.round(a * 1000), cm(len));
   Object.assign(report, { lamps: lamps.length, cars: cars.length, props: props.length, spot, real: eq.props.length, parkLamps: eq.parkLamps.length, fences: eq.fences.length, slabs: eq.slabs.length, signals: eq.signals.length });
   Object.assign(report, { solids: solids.length, tiles: tiles.size, bars, trees: planted });
-  return { city: { version: 1, bounds: box, tileSize: T, skate: report.spot, signals: eq.signals.map(([x, z, a]) => [cm(x), cm(z), Math.round(a * 1000)]), tiles: Object.fromEntries(tiles) }, report };
+  return { city: { version: 1, bounds: box, tileSize: T, skate: report.spot, names, signals: eq.signals.map(([x, z, a]) => [cm(x), cm(z), Math.round(a * 1000)]), tiles: Object.fromEntries(tiles) }, report };
 }
 
 function scatterRow(pts, add) {

@@ -13,5 +13,5 @@ export class Quality {
     if (mid > 20 && this.ratio > 0.8) { this.set(Math.max(0.8, this.ratio - 0.25)); this.cool = 12; }
     else if (mid < 17.5 && this.ratio < this.max && --this.cool < 0) { this.set(Math.min(this.max, this.ratio + 0.25)); this.cool = 40; }
   }
-  set(v) { this.ratio = v; this.r.setPixelRatio(v); }
+  set(v) { this.ratio = v; this.r.setPixelRatio(v); this.onChange?.(v); }
 }

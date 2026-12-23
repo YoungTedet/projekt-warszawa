@@ -36,7 +36,9 @@ Aplikacja nigdy nie odpytuje API.
 - `src/player/` – `controls.js` (wejście z DOM), `movement.js` (fizyka), `collision.js` (kolizje). Dwa ostatnie działają w Node i używa ich tester.
 - `src/skate/` – `skater.js` (fizyka deski i trików, bez DOM), `tricks.js` (nazwy, punkty, lista wyzwań), `rider.js` (postać i deska), `session.js` (klawisze, kamera, wskaźniki, dźwięk). Miejscówka: `config/skate.js`.
 - `src/traffic/` – `network.js` (graf dróg, torów i chodników), `traffic.js` (auta, tramwaje, piesi, światła; działa w Node), `models.js` (pojazdy), `render.js` (instancje). `src/people/` – `figure.js` (postać ze stawami), `crowd.js` (tłum animowany w shaderze).
-- `src/data/props.js` i `street.js` – wyposażenie ulic: prawdziwe z OSM, a ogródki i miejscówka wymyślone. `src/world/`: `details.js` (gzymsy, dachy spadziste), `balconies.js`, `signs.js` (szyldy ze zmyślonymi nazwami), `wires.js` (trakcja), `parts.js` (klocki modeli).
+- `src/data/props.js` i `street.js` – wyposażenie ulic: prawdziwe z OSM, a ogródki i miejscówka wymyślone. `src/world/`: `details.js` (gzymsy, dachy spadziste), `balconies.js`, `signs.js` (witryny z wnętrzem, szyldy, markizy), `wires.js` (trakcja), `parts.js` (klocki modeli).
+- `src/data/shops.js` – prawdziwe miejsca i branże lokali z OSM pod zmyślonymi nazwami; stała sieć ma stały odpowiednik w `CHAINS` (Żabka → Ropucha). Prawdziwe marki nie mogą trafić do `city.json`. Zapis: `sh` w bryle (czwórki x, z, kąt·1000, numer w `city.names`), więc lokal znika razem z bryłą zastąpioną landmarkiem. Odświeżenie samych lokali: `node scripts/fetch-osm.mjs shops`.
+- `src/post.js` – etap końcowy: AO z głębi, poświata, korekcja barw. `quality.js` wyłącza AO na najniższej rozdzielczości. `src/geo/grid.js` – siatki przyspieszające budowanie danych.
 - `src/landmarks/decor/` – detale landmarków, których nie zapiszą bryły; `src/audio.js` – dźwięk syntezowany.
 - `src/ui/` – HUD, minimapa, nazwy ulic. Nie zna three.js.
 - `src/quality.js` – obniża rozdzielczość, gdy klatki trwają zbyt długo.

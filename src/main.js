@@ -12,6 +12,7 @@ import { createHud } from './ui/hud.js';
 import { StreetIndex } from './ui/streets.js';
 import { Minimap } from './ui/minimap.js';
 import { Quality } from './quality.js';
+import { Post } from './post.js';
 import { Sound } from './audio.js';
 import { SkateSession } from './skate/session.js';
 import { SKATE } from '../config/skate.js';
@@ -19,13 +20,15 @@ import { TrafficView } from './traffic/render.js';
 import { PLACES, START } from '../config/places.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
-const renderer = new THREE.WebGLRenderer({ antialias: true, reversedDepthBuffer: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: false, reversedDepthBuffer: true, powerPreference: 'high-performance' });
 const quality = new Quality(renderer);
 document.getElementById('app').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
 camera.rotation.order = 'YXZ';
 const sky = new Sky(scene, renderer);
+const post = new Post(renderer, scene, camera);
+quality.onChange = (ratio) => { post.ao = ratio > 0.8; };
 
 const hud = createHud({ places: PLACES, onPlace: goPlace, onTime: nextTime, onFly: toggleFly, onStart: () => { sound.start(); controls.lock(); } });
 const sound = new Sound();
@@ -113,7 +116,7 @@ function frame(now) {
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
   if ((n % 20 === 0 || Math.hypot(mover.x - seen[0], mover.z - seen[1]) > 20) && ((seen = [mover.x, mover.z]), true) && world.updateLod(mover.x, mover.y, mover.z)) sky.refresh();
   sky.update(mover.x, mover.y, mover.z);
-  renderer.render(scene, camera);
+  post.render();
   quality.tick(ms);
   if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
   if (streets && n % 10 === 0) { hud.setStreet(streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); sound.ambience(sky.current.id === 'night', mover.y); }
@@ -130,4 +133,4 @@ world.stream().then(() => {
   traffic = new TrafficView(scene, city, collision); if (import.meta.env.DEV) window.__app.traffic = traffic;
   world.decorate();
 });
-if (import.meta.env.DEV) window.__app = { goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats };
+if (import.meta.env.DEV) window.__app = { goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post };

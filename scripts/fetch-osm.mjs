@@ -23,8 +23,15 @@ const query = `[out:json][timeout:90][bbox:${south},${west},${north},${east}];
   way["railway"="platform"]; way["public_transport"="platform"]; way["barrier"~"^(fence|hedge|wall|retaining_wall)$"];
 );
 out body; >; out skel qt;`;
+// Sklepy i lokale: potrzebne tylko miejsce i branża. Nazwy na szyldach są zmyślone (src/data/shops.js).
+const shopQuery = `[out:json][timeout:60][bbox:${south},${west},${north},${east}];
+(
+  nwr["shop"];
+  nwr["amenity"~"^(cafe|restaurant|fast_food|bar|pub|pharmacy|bank|ice_cream|post_office|bureau_de_change|dentist|clinic|cinema|theatre)$"];
+);
+out center tags;`;
 
-async function fetchFrom(url) {
+async function fetchFrom(url, query) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'User-Agent': 'osm-city-sim/1.0', 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -38,25 +45,29 @@ async function fetchFrom(url) {
   return json;
 }
 
-let data;
-for (let attempt = 0; attempt < 2 && !data; attempt++) {
-  for (const url of SERVERS) {
-    try {
-      console.log(`Overpass: ${new URL(url).host}…`);
-      data = await fetchFrom(url);
-      break;
-    } catch (e) {
-      console.warn(`  nie udało się: ${e.message}`);
+async function download(query, file) {
+  let data;
+  for (let attempt = 0; attempt < 2 && !data; attempt++) {
+    for (const url of SERVERS) {
+      try {
+        console.log(`Overpass: ${new URL(url).host}…`);
+        data = await fetchFrom(url, query);
+        break;
+      } catch (e) {
+        console.warn(`  nie udało się: ${e.message}`);
+      }
     }
+    if (!data && attempt === 0) await new Promise((r) => setTimeout(r, 8000));
   }
-  if (!data && attempt === 0) await new Promise((r) => setTimeout(r, 8000));
+  if (!data) {
+    console.error('Żaden serwer Overpass nie odpowiedział. Spróbuj ponownie za kilka minut.');
+    process.exit(1);
+  }
+  const dir = new URL('../data/raw/', import.meta.url), text = JSON.stringify(data);
+  await mkdir(dir, { recursive: true });
+  await writeFile(new URL(file, dir), text);
+  console.log(`Zapisano data/raw/${file}: ${data.elements.length} elementów, ${(text.length / 1e6).toFixed(1)} MB`);
 }
-if (!data) {
-  console.error('Żaden serwer Overpass nie odpowiedział. Spróbuj ponownie za kilka minut.');
-  process.exit(1);
-}
-const dir = new URL('../data/raw/', import.meta.url);
-await mkdir(dir, { recursive: true });
-const text = JSON.stringify(data);
-await writeFile(new URL('osm.json', dir), text);
-console.log(`Zapisano data/raw/osm.json: ${data.elements.length} elementów, ${(text.length / 1e6).toFixed(1)} MB`);
+// `node scripts/fetch-osm.mjs shops` odświeża same lokale.
+if (process.argv[2] !== 'shops') await download(query, 'osm.json');
+await download(shopQuery, 'shops.json');

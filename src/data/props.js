@@ -1,3 +1,5 @@
+import { pointGrid } from '../geo/grid.js';
+
 // Obiekty na placach: ławki, murki, poręcze, kosze. Zapis w kaflu: [typ, x, z, kąt·1000, długość] (cm).
 export const PROP = { BENCH: 0, LEDGE: 1, RAIL: 2, BIN: 3, BOLLARD: 4, COLUMN: 5, SHELTER: 6, SIGNAL: 7, RACK: 8, LOCKER: 9, KIOSK: 10, POST: 11, BILLBOARD: 12, CAFE: 13 };
 const SIZE = { 0: { w: 0.5, h: 0.45 }, 1: { w: 0.7, h: 0.42 }, 2: { w: 0.06, h: 0.40 }, 3: { w: 0.42, h: 0.95 },
@@ -38,8 +40,8 @@ export function fenceSolids(f) {
 export function placeProps({ taken = [], paths, blocked, onRoad, trees, cars, zebra, skate, box }) {
   let seed = 777;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const props = [...taken], near = (l, x, z, d) => l.some((q) => Math.abs(q[0] - x) < d && Math.abs(q[1] - z) < d);
-  const free = (x, z, m) => !blocked(x, z, m) && !onRoad(x, z, m) && !near(trees, x, z, m) && !near(cars, x, z, m + 2.2) && !near(zebra, x, z, m + 1.5) && !taken.some((p) => Math.hypot(p[1] - x, p[2] - z) < m + 1);
+  const props = [...taken], nTrees = pointGrid(trees), nCars = pointGrid(cars), nZebra = pointGrid(zebra), nTaken = pointGrid(taken.map((p) => [p[1], p[2]]));
+  const free = (x, z, m) => !nTrees(x, z, m) && !nCars(x, z, m + 2.2) && !nZebra(x, z, m + 1.5) && !onRoad(x, z, m) && !blocked(x, z, m) && !(nTaken(x, z, m + 1) && taken.some((p) => Math.hypot(p[1] - x, p[2] - z) < m + 1));
 
   // Miejscówka: najbliższy wolny prostokąt o zadanej orientacji.
   let spot = null, best = Infinity;
@@ -81,18 +83,14 @@ export function placeProps({ taken = [], paths, blocked, onRoad, trees, cars, ze
   }
   return { props, spot };
 }
-// Czerwcowe ogródki kawiarniane: stoliki pod parasolami wzdłuż ścian, tam gdzie chodnik jest wolny. Rozmieszczenie wymyślone.
-export function placeCafes({ walls, blocked, onRoad, paths, others, box }) {
-  let seed = 3131; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647, out = [];
-  for (const [a, b] of walls) {
-    const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
-    if (L < 14 || rand() > 0.3) continue;
-    const ang = Math.atan2(dz, dx), nx = dz / L, nz = -dx / L, start = 3 + rand() * (L - 12), row = [];
-    for (let k = 0; k < 4; k++) { const s = start + k * 2.7, x = a[0] + (dx * s) / L + nx * 2.3, z = a[1] + (dz * s) / L + nz * 2.3;
-      if (s > L - 2 || x < box.minX + 5 || x > box.maxX - 5 || z < box.minZ + 5 || z > box.maxZ - 5 || blocked(x, z, 1.5) || onRoad(x, z, 2.2) || others.some((o) => Math.abs(o[0] - x) < 1.9 && Math.abs(o[1] - z) < 1.9) || out.some((o) => Math.hypot(o[1] - x, o[2] - z) < 2.4)) break;
-      if (paths.some((p) => p.line.some((q, i) => i && segDist(x, z, p.line[i - 1], q) < 1.5))) break;
-      row.push([PROP.CAFE, x, z, ang, 0.8]); }
-    if (row.length > 1) out.push(...row);
+// Czerwcowe ogródki: stoliki pod parasolami przed prawdziwymi kawiarniami i restauracjami, tam gdzie chodnik jest wolny.
+export function placeCafes({ spots, blocked, onRoad, paths, others, box }) {
+  const out = [];
+  for (const { x: sx, z: sz, a } of spots) for (const k of [0, 1, -1, 2]) {
+    const s = k * 2.7 - 0.6, x = sx + Math.cos(a) * s + Math.sin(a) * 2.5, z = sz + Math.sin(a) * s - Math.cos(a) * 2.5;
+    if (x < box.minX + 5 || x > box.maxX - 5 || z < box.minZ + 5 || z > box.maxZ - 5 || blocked(x, z, 1.4) || onRoad(x, z, 1.9) || others.some((o) => Math.abs(o[0] - x) < 1.8 && Math.abs(o[1] - z) < 1.8) || out.some((o) => Math.hypot(o[1] - x, o[2] - z) < 2.5)) continue;
+    if (paths.some((p) => p.line.some((q, i) => i && segDist(x, z, p.line[i - 1], q) < Math.min(2.1, Math.max(1.3, p.width / 2 + 0.7))))) continue;
+    out.push([PROP.CAFE, x, z, a, 0.8]);
   }
   return out;
 }

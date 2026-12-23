@@ -21,9 +21,23 @@ Otwórz adres wypisany w terminalu. `npm run data` można pominąć, bo gotowy p
 | F | lot i lądowanie (także na dachach) |
 | Spacja / Q | w górę / w dół w locie |
 | N | dzień, złota godzina, noc |
-| 1–6 | szybkie przejście do miejsc |
+| 1–7 | szybkie przejście do miejsc (7 to miejscówka na deskę) |
+| B | wejście na deskorolkę i zejście z niej |
+| M | dźwięk |
 | H | pomoc |
 | Esc | uwolnienie kursora |
+
+## Deskorolka
+
+| Klawisz | Działanie |
+|---|---|
+| W / S | odpychanie / hamowanie |
+| A / D | skręt, a w powietrzu obrót (frontside i backside 180, 360) |
+| Spacja | przytrzymaj i puść w odpowiednim momencie: ollie |
+| J, K, L | w powietrzu: kickflip, heelflip, shove-it; drugie naciśnięcie łapie deskę |
+| E | nad krawędzią lub poręczą: 50-50 albo boardslide, zależnie od ustawienia deski; balans A / D |
+
+Liczy się wyczucie: za krótkie lub za długie wybicie, zbyt późne złapanie deski albo niedokręcony obrót kończą się glebą.
 
 ## Testy
 
@@ -31,10 +45,12 @@ Otwórz adres wypisany w terminalu. `npm run data` można pominąć, bo gotowy p
 npm test
 ```
 
-Automatyczny tester przechodzi z Ronda ONZ na Rondo Dmowskiego i z powrotem, wypuszcza 600 losowych piechurów i wypisuje współrzędne miejsc, w których gracz się blokuje lub przenika przez ściany. Osobny test szuka pokrywających się powierzchni i brył bez podparcia.
+Automatyczny tester przechodzi z Ronda ONZ na Rondo Dmowskiego i z powrotem, wypuszcza 600 losowych piechurów i wypisuje współrzędne miejsc, w których gracz się blokuje lub przenika przez ściany. Pozostałe testy szukają pokrywających się powierzchni i brył bez podparcia, sprawdzają triki botem oraz pilnują ruchu ulicznego (kolizje, czerwone światła, korki).
 
 Architektura, układ współrzędnych oraz instrukcje dodania landmarku i powiększenia mapy są w [CLAUDE.md](CLAUDE.md).
 
 ## Dane
+
+Sklepy i lokale stoją tam, gdzie w rzeczywistości, i mają prawdziwą branżę, ale wszystkie nazwy na szyldach są zmyślone.
 
 © OpenStreetMap contributors, licencja [ODbL](https://www.openstreetmap.org/copyright).

@@ -1,52 +1,108 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { worldUniforms } from './shared.js';
+import { paint, box } from './parts.js';
+import { LOOK, ICON, SIGN } from '../data/shops.js';
 
-// Szyldy nad witrynami. Wszystkie nazwy są zmyślone; napisy rysuje kod na jednej wspólnej teksturze.
-const NAMES = ['Piekarnia Pod Lipą', 'Kawa i Spokój', 'Apteka Szałwia', 'Fryzjer u Romana', 'Księgarnia Kartka', 'Pierogi Babci Zofii', 'Optyk Soczewka', 'Kwiaty Malwina', 'Bar Mleczny Kubek', 'Rowery Szprycha', 'Lody Trzy Gałki', 'Zegary Wahadło', 'Delikatesy Spiżarka', 'Szewc Podeszwa', 'Antykwariat Mól', 'Ramen Mały Smok', 'Pralnia Bąbel', 'Butik Mgiełka', 'Winyle Rysa', 'Herbaciarnia Imbryk', 'Pizzeria Węgielek', 'Zoo Merdek', 'Krawiec Fastryga', 'Warzywa Rzodkiewka', 'Foto Migawka', 'Cukiernia Beza', 'Galeria Ramka', 'Kebab Rożen', 'Papiernia Bibuła', 'Burger Ruszt', 'Sushi Bambus', 'Gabinet Uśmiech'];
-const LOOK = [['#17352b', '#f4ead2'], ['#f3efe6', '#23262b'], ['#7a1f24', '#fff3df'], ['#1f2b45', '#ffffff'], ['#26282c', '#ffd98a'], ['#e9dcc0', '#7a3b1f'], ['#2f5d50', '#ffffff'], ['#c9782c', '#fff8ea']];
-const FONT = ['600 58px Georgia, serif', '700 56px "Helvetica Neue", Arial, sans-serif', 'italic 600 60px Georgia, serif', '500 56px "Avenir Next", Futura, sans-serif'];
-const COLS = 4, ROWS = 8; let material;
+// Witryny, szyldy i markizy lokali. Napisy to jedna tekstura jednokanałowa (maska), a kolory niesie instancja.
+const COLS = 10, CW = 384, CH = 72, FONT = ['600 40px Georgia, serif', '700 38px "Helvetica Neue", Arial, sans-serif', 'italic 600 41px Georgia, serif', '600 39px "Avenir Next", Futura, sans-serif'];
+const COLOR = LOOK.map((l) => l.map((c) => new THREE.Color(c)));
+let board = null;
 
-function make() {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle';
-  NAMES.forEach((n, i) => {
-    const X = (i % COLS) * 512, Y = Math.floor(i / COLS) * 128, [bg, fg] = LOOK[(i * 5) % LOOK.length]; x.fillStyle = bg; x.fillRect(X, Y, 512, 128); x.fillStyle = fg; x.font = FONT[i % FONT.length];
-    const w = x.measureText(n).width, k = Math.min(1, 450 / w); x.save(); x.translate(X + 256, Y + 66); x.scale(k, 1); x.fillText(n, 0, 0); x.restore(); if (i % 3 === 0) { x.strokeStyle = fg; x.lineWidth = 3; x.strokeRect(X + 12, Y + 12, 488, 104); }
+const ICONS = { // rysowane kodem, bez cudzych znaków
+  [ICON.TOAD]: (x) => { x.beginPath(); x.ellipse(0, 6, 25, 17, 0, 0, 7); x.arc(-14, -10, 10, 0, 7); x.arc(14, -10, 10, 0, 7); x.fill(); x.fillStyle = '#000'; x.beginPath(); x.arc(-14, -11, 5, 0, 7); x.arc(14, -11, 5, 0, 7); x.fill(); x.lineWidth = 3; x.strokeStyle = '#000'; x.beginPath(); x.arc(0, 2, 13, 0.35, 2.8); x.stroke(); },
+  [ICON.CUP]: (x) => { x.beginPath(); x.moveTo(-18, -8); x.lineTo(12, -8); x.lineTo(7, 20); x.lineTo(-13, 20); x.fill(); x.lineWidth = 4; x.strokeStyle = '#fff'; x.beginPath(); x.arc(13, 3, 8, -1.4, 1.6); x.stroke(); x.lineWidth = 3; for (const k of [-10, 3]) { x.beginPath(); x.moveTo(k, -14); x.quadraticCurveTo(k + 6, -19, k, -25); x.stroke(); } },
+  [ICON.CROSS]: (x) => { x.fillRect(-7, -21, 14, 42); x.fillRect(-21, -7, 42, 14); },
+};
+function makeBoard(names) {
+  const rows = Math.ceil(names.length / COLS), c = document.createElement('canvas'); c.width = COLS * CW; c.height = rows * CH;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.textAlign = 'center'; x.textBaseline = 'middle';
+  names.forEach(([n, look, icon], i) => {
+    const X = (i % COLS) * CW, Y = Math.floor(i / COLS) * CH, pad = icon ? 62 : 0; x.fillStyle = '#fff'; x.font = FONT[(i + look) % FONT.length];
+    const k = Math.min(1, (CW - 34 - pad) / x.measureText(n).width), w = x.measureText(n).width * k;
+    x.save(); x.translate(X + CW / 2 + pad / 2, Y + CH / 2 + 2); x.scale(k, k); x.fillText(n, 0, 0); x.restore();
+    if (icon) { x.save(); x.translate(X + CW / 2 - w / 2 - 8, Y + CH / 2); ICONS[icon](x); x.restore(); }
   });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const m = new THREE.MeshLambertMaterial({ map: t });
+  const t = new THREE.CanvasTexture(c); t.format = THREE.RedFormat; t.anisotropy = 8;
+  const m = new THREE.MeshLambertMaterial();
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uLamps = worldUniforms.uLamps;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float iCell; varying float vFace;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvFace = normal.z < -0.5 ? 1. : 0.; vMapUv = (vec2(mod(iCell, ${COLS}.), ${ROWS - 1}. - floor(iCell / ${COLS}.)) + (vFace > 0.5 ? vec2(1. - uv.x, uv.y) * vec2(1., 1.) : vec2(0.03, 0.06))) / vec2(${COLS}., ${ROWS}.);`);
-    sh.vertexShader = sh.vertexShader.replace('vec2(1. - uv.x, uv.y) * vec2(1., 1.)', 'uv');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps; varying float vFace;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uLamps * 0.85 * vFace;\n#include <opaque_fragment>');
+    Object.assign(sh.uniforms, { tText: { value: t }, uLamps: worldUniforms.uLamps });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float iCell; attribute vec3 iBg, iFg; varying vec3 vBg, vFg; varying vec2 vT; varying float vFace;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvFace = normal.z < -0.5 ? 1. : 0.; vBg = iBg; vFg = iFg; vT = (vec2(mod(iCell, ${COLS}.), ${rows - 1}. - floor(iCell / ${COLS}.)) + clamp(uv, 0.01, 0.99)) / vec2(${COLS}., ${rows}.);`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tText; uniform float uLamps; varying vec3 vBg, vFg; varying vec2 vT; varying float vFace;')
+      .replace('#include <color_fragment>', 'float ink = texture2D(tText, vT).r * vFace; diffuseColor.rgb = mix(vBg, vFg, ink);')
+      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * (0.10 + uLamps * mix(0.28, 1.1, ink) * vFace);\n#include <opaque_fragment>');
   };
   return m;
 }
-const BOARD = new THREE.BoxGeometry(1, 1, 0.12);
+const BOARD = new THREE.BoxGeometry(SIGN.w, SIGN.h, 0.26).translate(0, SIGN.front + SIGN.h / 2, -0.13);
+
+// Witryna: rama w kolorze lokalu, okno i drzwi. Kod koloru (0,3,0) oznacza szybę, za którą shader rysuje wnętrze.
+const FW = SIGN.w, FH = SIGN.front, pane = (w, h, x, y) => paint(new THREE.PlaneGeometry(w, h).rotateY(Math.PI).translate(x, y, -0.171), 0, 3, 0);
+const FRONT = mergeGeometries([paint(box(FW, FH, 0.17, 0, FH / 2, -0.085), 1), pane(1.86, 2.0, -0.52, 1.52), pane(0.86, 2.3, 1.02, 1.3), paint(box(0.04, 0.5, 0.07, 0.68, 1.15, -0.2), 0.7), paint(box(1.96, 0.06, 0.1, -0.52, 0.48, -0.19), 0.45)]);
+const front = new THREE.MeshLambertMaterial({ vertexColors: true });
+front.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, { uLamps: worldUniforms.uLamps, uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow });
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 iShop; flat varying vec2 vShop; flat varying float vPane; varying vec3 vL, vV;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShop = iShop; vPane = color.g > 2. ? 1. : 0.; vL = position; vV = transpose(mat3(instanceMatrix)) * ((instanceMatrix * vec4(position, 1.)).xyz - cameraPosition);');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    uniform float uLamps; uniform vec3 uSkyTop, uSkyLow; flat varying vec2 vShop; flat varying float vPane; varying vec3 vL, vV;
+    float sh1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    vec3 goods(vec2 p, float s){ float row = floor(p.y / 0.42), fy = fract(p.y / 0.42), u = p.x / 0.12 + row * 3.7; vec2 c = vec2(floor(u / 5.) + s * 53., row + s * 91.); float h = sh1(c), fx = fract(u), w = fwidth(u); // towar stoi blokami po kilka takich samych
+      vec3 k = h < 0.2 ? vec3(0.62, 0.16, 0.12) : h < 0.36 ? vec3(0.78, 0.60, 0.18) : h < 0.5 ? vec3(0.24, 0.42, 0.20) : h < 0.62 ? vec3(0.20, 0.34, 0.55) : h < 0.8 ? vec3(0.80, 0.77, 0.70) : vec3(0.50, 0.33, 0.20);
+      float hgt = 0.45 + 0.35 * fract(h * 7.); vec3 item = fy > 0.1 + hgt * 0.3 && fy < 0.1 + hgt * 0.65 ? mix(k, vec3(0.88), 0.55) : k; item *= mix(smoothstep(0., 0.12, min(fx, 1. - fx)) * 0.5 + 0.5, 0.85, clamp(w * 2., 0., 1.));
+      return fy < 0.1 ? (fract(u / 5.) < 0.35 && fy > 0.02 ? vec3(0.80, 0.76, 0.42) : vec3(0.55, 0.53, 0.50)) : fy < 0.1 + hgt ? item : vec3(0.13, 0.12, 0.11); }
+    vec3 bar(vec2 p, float s){ if (p.y < 1.08) return mix(vec3(0.30, 0.17, 0.09), vec3(0.16, 0.10, 0.06), step(0.93, fract(p.x / 0.5))); if (p.y < 1.14) return vec3(0.62, 0.52, 0.40);
+      vec2 q = vec2(fract(p.x / 1.05 + s), (p.y - 1.75) / 0.6); if (q.x > 0.1 && q.x < 0.9 && q.y > 0. && q.y < 1.) { float r = floor(q.y * 6.); return mix(vec3(0.05, 0.06, 0.055), vec3(0.75, 0.72, 0.62), step(0.45, fract(q.y * 6.)) * step(q.x, 0.35 + 0.45 * sh1(vec2(r, floor(p.x / 1.05 + s)))) * step(0.18, q.x)); }
+      return mix(vec3(0.45, 0.30, 0.20), vec3(0.62, 0.56, 0.46), step(0.5, s)); }
+    vec3 office(vec2 p, float s){ if (p.y < 1.0 && abs(p.x) < 1.1) return vec3(0.55, 0.52, 0.48); vec2 q = abs(p - vec2(0.35 * (s - 0.5), 1.75)) / vec2(0.62, 0.42); return max(q.x, q.y) < 1. ? 0.4 + 0.35 * cos(6.2832 * (s + vec3(0., 0.3, 0.6))) : vec3(0.74, 0.72, 0.68); }`)
+    .replace('#include <opaque_fragment>', `if (vPane > 0.5) {
+        vec3 d = normalize(vV); vec3 dd = vec3(abs(d.x) < 1e-3 ? 1e-3 : d.x, abs(d.y) < 1e-3 ? 1e-3 : d.y, max(d.z, 0.03)), p = vec3(vL.xy, 0.);
+        float tx = ((dd.x > 0. ? 1.6 : -1.6) - p.x) / dd.x, ty = ((dd.y > 0. ? 2.72 : 0.1) - p.y) / dd.y, tz = 3.2 / dd.z, t = min(tx, min(ty, tz)); vec3 h = p + dd * t; vec3 c;
+        if (t == ty) c = dd.y > 0. ? (abs(fract(h.z / 1.1) - 0.5) < 0.1 && abs(h.x) < 1.1 ? vec3(2.6, 2.4, 2.) : vec3(0.55, 0.53, 0.50)) : mix(vec3(0.40, 0.33, 0.26), vec3(0.34, 0.27, 0.20), step(0.5, fract(h.x / 0.4)));
+        else { vec2 q = t == tz ? h.xy : vec2(h.z + 7., h.y); c = vShop.x < 0.5 ? goods(q, vShop.y) : vShop.x < 1.5 ? (t == tz ? bar(q, vShop.y) : vec3(0.42, 0.31, 0.22)) : (t == tz ? office(q, vShop.y) : vec3(0.70, 0.68, 0.64)); }
+        c *= (1.05 - 0.16 * h.z) * mix(vec3(0.42), vec3(1.15, 1., 0.78), uLamps);
+        float F = 0.05 + 0.75 * pow(1. - clamp(-dot(d, vec3(0., 0., -1.)), 0., 1.), 4.); vec3 sky = mix(uSkyLow, uSkyTop, clamp(d.y * 2. + 0.2, 0., 1.)) * 0.8;
+        outgoingLight = c * (1. - F) + sky * F;
+      }
+      #include <opaque_fragment>`);
+};
 
 // Markiza: skośny daszek z frędzlą, 1 m szerokości wzdłuż x, wysięg w stronę −z.
 const AWNING = (() => {
-  const g = new THREE.BufferGeometry(), a = [-0.5, 0.0, 0], b = [0.5, 0.0, 0], c = [0.5, -0.55, -1.25], d = [-0.5, -0.55, -1.25], e = [0.5, -0.78, -1.25], f = [-0.5, -0.78, -1.25], q = (A, B, C, D) => [...A, ...B, ...C, ...A, ...C, ...D];
+  const g = new THREE.BufferGeometry(), a = [-0.5, 0.0, 0], b = [0.5, 0.0, 0], c = [0.5, -0.45, -1.25], d = [-0.5, -0.45, -1.25], e = [0.5, -0.65, -1.25], f = [-0.5, -0.65, -1.25], q = (A, B, C, D) => [...A, ...B, ...C, ...A, ...C, ...D];
   g.setAttribute('position', new THREE.Float32BufferAttribute([...q(a, b, c, d), ...q(d, c, e, f)], 3)); g.computeVertexNormals(); return g;
 })();
 const awning = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
 awning.onBeforeCompile = (sh) => {
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vS; attribute float iWide;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = (position.x + 0.5) * iWide * 2.6;');
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vS;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvS = (position.x + 0.5) * ${(SIGN.w * 2.6).toFixed(2)};`);
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vS;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat w = fwidth(vS); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.84, 0.78), mix(smoothstep(0.5 - w, 0.5 + w, abs(fract(vS) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., w)));');
 };
 const CLOTH = ['#8c2f2b', '#2f5a48', '#2b4468', '#b5702c', '#5a5f63'].map((c) => new THREE.Color(c));
 
-export function buildSigns(list) {
+// Nocna poświata z witryny na chodniku.
+const glow = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uLamps: worldUniforms.uLamps },
+  vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position.x * 3.1, 0., position.z * 3.6, 1.); }',
+  fragmentShader: 'varying vec2 p; uniform float uLamps; void main(){ if (uLamps < 0.01) discard; gl_FragColor = vec4(vec3(1., 0.80, 0.52) * pow(max(0., 1. - length(p)), 1.5) * 0.34 * uLamps, 1.); }' });
+const HALF = new THREE.CircleGeometry(1, 16, 0, Math.PI).rotateX(-Math.PI / 2);
+
+// list: {x, z, a, name}; names: [napis, kolor, znak, wnętrze]
+export function buildSigns(list, names) {
   if (!list.length || typeof document === 'undefined') return [];
-  material ||= make();
-  const put = (g, m, l, y, sx, sy) => {
+  board ||= makeBoard(names);
+  const put = (g, m, l, y, at, sx = 1) => {
     const G = g.clone(), M = new THREE.InstancedMesh(G, m, l.length), o = new THREE.Object3D();
-    l.forEach((s, i) => { o.position.set(s.x, s.y + y, s.z); o.rotation.set(0, -s.a, 0); o.scale.set(sx(s), sy, 1); o.updateMatrix(); M.setMatrixAt(i, o.matrix); });
-    M.receiveShadow = true; M.computeBoundingSphere(); M.userData.lod = { at: 260, near: G, far: null }; return M;
+    l.forEach((s, i) => { o.position.set(s.x, y, s.z); o.rotation.set(0, -s.a, 0); o.scale.set(sx, 1, 1); o.updateMatrix(); M.setMatrixAt(i, o.matrix); });
+    M.receiveShadow = true; M.computeBoundingSphere(); M.userData.lod = { at, near: G, far: null }; return M;
   };
-  const boards = put(BOARD, material, list, 0, (s) => s.w, 0.5); boards.geometry.setAttribute('iCell', new THREE.InstancedBufferAttribute(new Float32Array(list.map((s) => s.pick % NAMES.length)), 1));
-  const out = [boards], shade = list.filter((s) => s.pick % 5 < 2);
-  if (shade.length) { const m = put(AWNING, awning, shade, -0.26, (s) => s.w, 1); m.geometry.setAttribute('iWide', new THREE.InstancedBufferAttribute(new Float32Array(shade.map((s) => s.w)), 1)); shade.forEach((s, i) => m.setColorAt(i, CLOTH[s.pick % CLOTH.length])); m.castShadow = true; out.push(m); }
+  const attr = (M, name, size, f) => M.geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(f)), size));
+  const boards = put(BOARD, board, list, 0, 300), fronts = put(FRONT, front, list, 0, 220);
+  attr(boards, 'iCell', 1, (s) => [s.name]); attr(boards, 'iBg', 3, (s) => COLOR[names[s.name][1]][0].toArray()); attr(boards, 'iFg', 3, (s) => COLOR[names[s.name][1]][1].toArray());
+  attr(fronts, 'iShop', 2, (s) => [names[s.name][3], Math.abs((s.x * 0.37 + s.z * 0.73) % 1)]);
+  list.forEach((s, i) => { const [bg, fg] = COLOR[names[s.name][1]]; fronts.setColorAt(i, bg.getHSL({}).l > 0.6 ? fg : bg); });
+  const light = put(HALF, glow, list, 0, 200); light.receiveShadow = false; light.renderOrder = 5;
+  const out = [boards, fronts, light], shade = list.filter((s) => names[s.name][3] === 1 && Math.abs(Math.floor(s.x + s.z)) % 5 < 3);
+  if (shade.length) { const m = put(AWNING, awning, shade, SIGN.front + 0.02, 260, SIGN.w); shade.forEach((s, i) => m.setColorAt(i, CLOTH[Math.abs(Math.floor(s.x)) % CLOTH.length])); m.castShadow = true; out.push(m); }
   return out;
 }

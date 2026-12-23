@@ -61,7 +61,7 @@ export class World {
     group.name = `kafel ${key}`;
     group.add(...buildGround(tile));
     const { geometry: g, balconies, signs } = buildBuildings(tile);
-    const more = [...buildSigns(signs), ...buildWires(tile)];
+    const more = [...buildSigns(signs, this.city.names ?? []), ...buildWires(tile)];
     if (more.length) group.add(...more);
     if (balconies.length) group.add(...buildBalconies(balconies));
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
