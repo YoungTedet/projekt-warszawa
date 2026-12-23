@@ -3,10 +3,10 @@ import { distToSegment, inPolygon, innerPoint, bounds } from '../geo/polygon.js'
 
 export const CAR = { length: 4.3, width: 1.8, height: 1.45 };
 
-export function placeFurniture({ roads, aisles, parkings, zebra, trees, blocked, box }) {
+export function placeFurniture({ realLamps = [], obstacles = [], roads, aisles, parkings, zebra, trees, blocked, box }) {
   let seed = 4242;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const lamps = [], cars = [];
+  const lamps = [...realLamps], cars = [];
   const inBox = (x, z) => x > box.minX && x < box.maxX && z > box.minZ && z < box.maxZ;
   const onRoad = (x, z, m, skip) => roads.some((s) => s !== skip && Math.abs(s[0] - x) < 400 && distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4] + m);
 
@@ -20,7 +20,7 @@ export function placeFurniture({ roads, aisles, parkings, zebra, trees, blocked,
       for (; carry < L; carry += 30) {
         side = -side;
         const o = side * (width / 2 + 0.8), x = ax + (dx * carry) / L - (dz / L) * o, z = az + (dz * carry) / L + (dx / L) * o;
-        if (!inBox(x, z) || blocked(x, z, 0.6) || onRoad(x, z, 0.3) || lamps.some((l) => Math.hypot(l[0] - x, l[1] - z) < 16)) continue;
+        if (!inBox(x, z) || blocked(x, z, 0.6) || onRoad(x, z, 0.3) || lamps.some((l) => Math.hypot(l[0] - x, l[1] - z) < 22)) continue;
         lamps.push([x, z, Math.atan2(-dx * side, dz * side) + Math.PI]); // ramię w stronę jezdni
       }
       carry -= L;
@@ -32,7 +32,7 @@ export function placeFurniture({ roads, aisles, parkings, zebra, trees, blocked,
     if (!inBox(x, z) || rand() > 0.72) return;
     const c = Math.cos(ang), s = Math.sin(ang);
     for (const k of [-1, 0, 1]) { const px = x + c * k * 2, pz = z + s * k * 2; if (blocked(px, pz, 1.7) || onRoad(px, pz, 0.35)) return; }
-    if (zebra.some((q) => Math.hypot(q[0] - x, q[1] - z) < 4.5) || trees.some((t) => Math.hypot(t[0] - x, t[1] - z) < 2)) return;
+    if (zebra.some((q) => Math.hypot(q[0] - x, q[1] - z) < 4.5) || trees.some((t) => Math.hypot(t[0] - x, t[1] - z) < 2) || obstacles.some((t) => Math.hypot(t[0] - x, t[1] - z) < 2.6)) return;
     for (const o of cars) { // odległość w układzie sąsiada
       const dx = o[0] - x, dz = o[1] - z;
       if (Math.abs(dx * c + dz * s) < 4.7 && Math.abs(-dx * s + dz * c) < 2.3) return;

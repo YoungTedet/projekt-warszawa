@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildBuildings } from './buildings.js';
+import { buildBalconies } from './balconies.js';
 import { buildTrees } from './trees.js';
 import { buildFurniture } from './furniture.js';
 import { buildGround, buildBasePlane } from './ground.js';
@@ -45,7 +46,8 @@ export class World {
     const tile = this.city.tiles[key], group = new THREE.Group();
     group.name = `kafel ${key}`;
     group.add(...buildGround(tile));
-    const g = buildBuildings(tile);
+    const { geometry: g, balconies } = buildBuildings(tile);
+    if (balconies.length) group.add(...buildBalconies(balconies));
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
     const extras = buildFurniture(tile);
     if (extras.length) group.add(...extras);

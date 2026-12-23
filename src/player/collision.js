@@ -1,6 +1,6 @@
 // Kolizje 2,5D: krawędzie brył w siatce przestrzennej. Bez three.js, działa też w Node (tester).
 import { carSolid } from '../data/furniture.js';
-import { readProps, propSolid } from '../data/props.js';
+import { readProps, propSolid, fenceSolids, readSlabs } from '../data/props.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
 
 const CELL = 8;
@@ -17,6 +17,10 @@ export class CollisionWorld {
     }
     for (const t of Object.values(city.tiles)) for (let i = 0; i < (t.cars?.length ?? 0); i += 3) w.add(carSolid(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000, 'auto'));
     for (const t of Object.values(city.tiles)) for (const p of readProps(t.props)) w.add(propSolid(p));
+    for (const t of Object.values(city.tiles)) {
+      for (const f of t.fences ?? []) for (const s of fenceSolids(f)) w.add(s);
+      for (const s of readSlabs(t.slabs)) w.add({ id: 'peron', rings: [s.ring], y0: 0, y1: s.h });
+    }
     return w;
   }
 

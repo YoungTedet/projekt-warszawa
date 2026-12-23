@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { CollisionWorld } from '../src/player/collision.js';
 import { applyLandmarks } from '../src/landmarks/registry.js';
-import { readProps, propSolid, propEdges, PROP } from '../src/data/props.js';
+import { readProps, propSolid, propEdges, readSlabs, slabEdges, PROP } from '../src/data/props.js';
 import { Skater, TUNE } from '../src/skate/skater.js';
 import { FLIPS } from '../src/skate/tricks.js';
 
@@ -57,7 +57,7 @@ r = approach(PROP.RAIL, '5050', 5.6, 0, false); console.log(`     bez balansowan
 
 // Losowa jazda po mieście: bez przenikania i bez zawieszeń.
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), world = CollisionWorld.fromCity(city);
-const edges = Object.values(city.tiles).flatMap((t) => readProps(t.props)).flatMap(propEdges), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
+const edges = Object.values(city.tiles).flatMap((t) => [...readProps(t.props).flatMap(propEdges), ...readSlabs(t.slabs).flatMap(slabEdges)]), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
 let seed = 99; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const bad = [], count = {}; let km = 0;
 for (let i = 0; i < 300; i++) {

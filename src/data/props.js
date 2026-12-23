@@ -1,6 +1,7 @@
 // Obiekty na placach: ławki, murki, poręcze, kosze. Zapis w kaflu: [typ, x, z, kąt·1000, długość] (cm).
-export const PROP = { BENCH: 0, LEDGE: 1, RAIL: 2, BIN: 3 };
-const SIZE = { 0: { w: 0.5, h: 0.45 }, 1: { w: 0.7, h: 0.42 }, 2: { w: 0.06, h: 0.40 }, 3: { w: 0.42, h: 0.95 } };
+export const PROP = { BENCH: 0, LEDGE: 1, RAIL: 2, BIN: 3, BOLLARD: 4, COLUMN: 5, SHELTER: 6, SIGNAL: 7, RACK: 8, LOCKER: 9, KIOSK: 10, POST: 11, BILLBOARD: 12 };
+const SIZE = { 0: { w: 0.5, h: 0.45 }, 1: { w: 0.7, h: 0.42 }, 2: { w: 0.06, h: 0.40 }, 3: { w: 0.42, h: 0.95 },
+  4: { w: 0.14, h: 0.95 }, 5: { w: 1.3, h: 3.4 }, 6: { w: 0.14, h: 2.4 }, 7: { w: 0.2, h: 3.2 }, 8: { w: 0.08, h: 0.8 }, 9: { w: 0.7, h: 2.1 }, 10: { w: 2.2, h: 2.7 }, 11: { w: 0.4, h: 1.3 }, 12: { w: 0.3, h: 4.2 } };
 
 export function readProps(flat = []) {
   const out = [];
@@ -13,18 +14,32 @@ export function propSolid(p, id = 'mebel') {
 }
 // Krawędzie, po których można jechać: dwie długie krawędzie murka albo oś poręczy.
 export function propEdges(p) {
-  if (p.type === PROP.BIN) return [];
+  if (p.type > PROP.RAIL) return [];
   const c = Math.cos(p.a), s = Math.sin(p.a), l = p.len / 2;
   return (p.type === PROP.RAIL ? [0] : [-p.w / 2, p.w / 2]).map((v) => ({
     ax: p.x - l * c - v * s, az: p.z - l * s + v * c, bx: p.x + l * c - v * s, bz: p.z + l * s + v * c, y: p.h, rail: p.type === PROP.RAIL,
   }));
 }
 
-export function placeProps({ paths, blocked, onRoad, trees, cars, zebra, skate, box }) {
+// Peron: { r: pierścień, h } w cm; krawędzie nadają się do ślizgu.
+export const readSlabs = (list = []) => list.map((s) => ({ h: s.h / 100, ring: s.r.reduce((o, v, i) => (i % 2 ? o.at(-1).push(v / 100) : o.push([v / 100]), o), []) }));
+export const slabEdges = ({ h, ring }) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]]).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 3).map(([a, b]) => ({ ax: a[0], az: a[1], bx: b[0], bz: b[1], y: h, rail: false }));
+// Płoty, murki i żywopłoty: linia w cm → cienkie bryły, po jednej na odcinek.
+export const FENCE_WIDTH = { f: 0.08, w: 0.25, h: 0.7 };
+export function fenceSolids(f) {
+  const out = [], w = FENCE_WIDTH[f.k] / 2;
+  for (let i = 2; i < f.p.length; i += 2) {
+    const a = [f.p[i - 2] / 100, f.p[i - 1] / 100], b = [f.p[i] / 100, f.p[i + 1] / 100], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (-(b[1] - a[1]) / L) * w, nz = ((b[0] - a[0]) / L) * w;
+    out.push({ id: 'płot', y0: 0, y1: f.h / 100, rings: [[[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]]] });
+  }
+  return out;
+}
+
+export function placeProps({ taken = [], paths, blocked, onRoad, trees, cars, zebra, skate, box }) {
   let seed = 777;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const props = [], near = (l, x, z, d) => l.some((q) => Math.abs(q[0] - x) < d && Math.abs(q[1] - z) < d);
-  const free = (x, z, m) => !blocked(x, z, m) && !onRoad(x, z, m) && !near(trees, x, z, m) && !near(cars, x, z, m + 2.2) && !near(zebra, x, z, m + 1.5);
+  const props = [...taken], near = (l, x, z, d) => l.some((q) => Math.abs(q[0] - x) < d && Math.abs(q[1] - z) < d);
+  const free = (x, z, m) => !blocked(x, z, m) && !onRoad(x, z, m) && !near(trees, x, z, m) && !near(cars, x, z, m + 2.2) && !near(zebra, x, z, m + 1.5) && !taken.some((p) => Math.hypot(p[1] - x, p[2] - z) < m + 1);
 
   // Miejscówka: najbliższy wolny prostokąt o zadanej orientacji.
   let spot = null, best = Infinity;
@@ -56,7 +71,7 @@ export function placeProps({ paths, blocked, onRoad, trees, cars, zebra, skate, 
         const o = side * (width / 2 + 0.7), x = ax + (dx * carry) / L - (dz / L) * o, z = az + (dz * carry) / L + (dx / L) * o;
         if (x < box.minX + 5 || x > box.maxX - 5 || z < box.minZ + 5 || z > box.maxZ - 5 || inSpot(x, z) || !free(x, z, 1.8)) continue;
         if (paths.some((p) => p.line !== line && p.line.some((q, k) => k && segDist(x, z, p.line[k - 1], q) < p.width / 2 + 0.5))) continue;
-        if (props.some((p) => Math.hypot(p[1] - x, p[2] - z) < 14)) continue;
+        if (props.some((p) => Math.hypot(p[1] - x, p[2] - z) < (p[0] === PROP.BENCH ? 70 : 3))) continue;
         const a = Math.atan2(dz, dx);
         props.push([PROP.BENCH, x, z, a, 2.2]);
         if (rand() < 0.5) props.push([PROP.BIN, x + Math.cos(a) * 1.7, z + Math.sin(a) * 1.7, a, 0.42]);

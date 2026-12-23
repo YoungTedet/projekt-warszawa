@@ -1,4 +1,5 @@
 // OSM → zwarty opis miasta w metrach, podzielony na kafle. Czyste funkcje, bez I/O.
+import { streetEquipment } from './street.js';
 import { placeProps } from './props.js';
 import { SKATE } from '../../config/skate.js';
 import { placeFurniture } from './furniture.js';
@@ -194,9 +195,9 @@ export function normalize(elements, { area, projection, box }) {
   const subtract = (iv, a, b) => iv.flatMap(([p, q]) => (b <= p || a >= q ? [[p, q]] : [[p, a], [b, q]].filter(([m, n]) => n - m > 0.01)));
   for (const s of solids) {
     const shape = s.t['roof:shape'];
-    if (/^(pyramidal|dome|onion|cone)$/.test(shape) && s.rings.length === 1 && !s.canopy) {
-      const rh = num(s.t['roof:height']) ?? Math.min(Math.sqrt(s.area) * 0.5, (s.top - s.base) * 0.6);
-      s.roofH = Math.min(rh, s.top - s.base); s.roof = shape === 'dome' || shape === 'onion' ? 'd' : 'p';
+    if (/^(pyramidal|dome|onion|cone|gabled|hipped|mansard|round|pitched)$/.test(shape) && s.rings.length === 1 && !s.canopy) {
+      const rh = num(s.t['roof:height']) ?? Math.min(/^(g|h|m|r|pit)/.test(shape) ? 5 : 1e9, Math.sqrt(s.area) * 0.5, (s.top - s.base) * 0.6);
+      s.roofH = Math.min(rh, s.top - s.base); s.roof = /^(gabled|hipped|mansard|round|pitched)$/.test(shape) ? (shape === 'gabled' || shape === 'round' ? 'g' : 'h') : shape === 'dome' || shape === 'onion' ? 'd' : 'p';
     }
   }
   for (const [k, list] of edges) {
@@ -218,7 +219,7 @@ export function normalize(elements, { area, projection, box }) {
   const tiles = new Map(), T = area.tileSize;
   const tile = (x, z) => {
     const k = `${Math.floor(x / T)},${Math.floor(z / T)}`;
-    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [] });
+    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] });
     return tiles.get(k);
   };
   for (const s of solids) {
@@ -329,15 +330,23 @@ export function normalize(elements, { area, projection, box }) {
   const ground = solids.filter((s) => s.base < 2.5);
   const blocked = (x, z, m) => ground.some((s) => x > s.bb[0] - m && x < s.bb[2] + m && z > s.bb[1] - m && z < s.bb[3] + m && (inside(x, z, s)
     || s.rings.some((r) => r.some((p, i) => { const q = r[(i + 1) % r.length]; return distToSegment(x, z, p[0], p[1], q[0], q[1]) < m; }))));
-  const { lamps, cars } = placeFurniture({ roads: roadSegs, aisles, parkings, zebra: zebraPts, trees: standing, blocked, box });
+  const wiaty = solids.filter((o) => o.canopy);
+  const canopyNear = (x, z, m) => wiaty.some((o) => x > o.bb[0] - m && x < o.bb[2] + m && z > o.bb[1] - m && z < o.bb[3] + m);
+  const railLines = [...tiles.values()].flatMap((q) => q.rails).map((f) => f.reduce((o, v, i) => (i % 2 ? o.at(-1).push(v / 100) : o.push([v / 100]), o), []));
+  const eq = streetEquipment({ elements, nodes, polygons, roads: roadSegs, footways, rails: railLines, blocked, canopyNear, box, clip: (pts) => clipLine(pts, box) });
+  for (const f of eq.fences) { const m = f.p[f.p.length >> 1]; tile(...m).fences.push({ k: f.k, h: cm(f.h), p: flat(f.p) }); }
+  for (const q of eq.slabs) tile(...innerPoint([q.r])).slabs.push({ h: cm(q.h), r: flat(q.r) });
+  for (const [x, z] of eq.parkLamps) tile(x, z).parkLamps.push(cm(x), cm(z), 0);
+  const fencePts = eq.fences.flatMap((f) => f.p.slice(1).flatMap((q, i) => { const a = f.p[i], n = Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) / 2), o = []; for (let k = 0; k <= n; k++) o.push([a[0] + ((q[0] - a[0]) * k) / n, a[1] + ((q[1] - a[1]) * k) / n]); return o; }));
+  const { lamps, cars } = placeFurniture({ realLamps: eq.lamps, obstacles: [...eq.props.map((p) => [p[1], p[2]]), ...eq.parkLamps, ...fencePts], roads: roadSegs, aisles, parkings, zebra: zebraPts, trees: standing, blocked, box });
   for (const [x, z, a] of lamps) tile(x, z).lamps.push(cm(x), cm(z), Math.round(a * 1000));
   for (const [x, z, a] of cars) tile(x, z).cars.push(cm(x), cm(z), Math.round(a * 1000));
   const nearRoad = (x, z, m) => roadSegs.some((s) => Math.abs(s[0] - x) < 400 && distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4] + m);
-  const { props, spot } = placeProps({ paths: footways, blocked, onRoad: nearRoad, trees: [...standing, ...lamps], cars, zebra: zebraPts, skate: SKATE, box });
+  const { props, spot } = placeProps({ taken: eq.props, paths: footways, blocked, onRoad: nearRoad, trees: [...standing, ...lamps, ...eq.parkLamps, ...fencePts], cars, zebra: zebraPts, skate: SKATE, box });
   for (const [k, x, z, a, len] of props) tile(x, z).props.push(k, cm(x), cm(z), Math.round(a * 1000), cm(len));
-  Object.assign(report, { lamps: lamps.length, cars: cars.length, props: props.length, spot });
+  Object.assign(report, { lamps: lamps.length, cars: cars.length, props: props.length, spot, real: eq.props.length, parkLamps: eq.parkLamps.length, fences: eq.fences.length, slabs: eq.slabs.length, signals: eq.signals.length });
   Object.assign(report, { solids: solids.length, tiles: tiles.size, bars, trees: planted });
-  return { city: { version: 1, bounds: box, tileSize: T, skate: report.spot, tiles: Object.fromEntries(tiles) }, report };
+  return { city: { version: 1, bounds: box, tileSize: T, skate: report.spot, signals: eq.signals.map(([x, z, a]) => [cm(x), cm(z), Math.round(a * 1000)]), tiles: Object.fromEntries(tiles) }, report };
 }
 
 function scatterRow(pts, add) {

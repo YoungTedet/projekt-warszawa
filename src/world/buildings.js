@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { MeshBuilder, polygon } from './geometry.js';
+import { moulding, pitchedRoof } from './details.js';
 import { detailRoof } from './roofs.js';
 import { unpack } from '../data/load.js';
-import { centroid } from '../geo/polygon.js';
+import { centroid, inPolygon } from '../geo/polygon.js';
 
 const PALETTE = [
   ['#8fa3b0', '#7f95a6', '#9aabb3', '#86999f'], // szkło
@@ -20,8 +21,9 @@ const BAY = [1.6, 2.7, 2.9, 3.6], FLOOR = [3.6, 3.2, 3.6, 4.2];
 
 export function buildBuildings(tile) {
   const mb = new MeshBuilder(true);
+  mb.balconies = [];
   for (const b of tile.buildings) addSolid(mb, b, tile);
-  return mb.build();
+  return { geometry: mb.build(), balconies: mb.balconies };
 }
 
 function addSolid(mb, b, tile) {
@@ -55,11 +57,40 @@ function addSolid(mb, b, tile) {
     });
   });
   const flat = [0, y1, -1, seed];
+  // Kamienice i bloki z OSM: gzyms, pas nad parterem, cokół i balkony. Landmarki modelujemy ręcznie.
+  if (/^[wr]\d/.test(b.g) && !b.k && !b.loft && (b.s === 1 || b.s === 2) && y0 < 0.5 && top > 7) {
+    const cut = (y) => (ri, i) => { const v = b.w?.[`${ri}:${i}`]; if (!v) return false; for (let k = 0; k < v.length; k += 2) if (v[k] / 100 <= y && v[k + 1] / 100 >= y) return false; return true; };
+    const light = col.clone().lerp(new THREE.Color('#e6e0d2'), 0.35), fh = (top - y0) / floors, j = seed * 0.06;
+    moulding(mb, rings, top - 0.42 - j, 0.42 + j, 0.22 + j, light, flat, cut(top - 0.3));
+    moulding(mb, rings, top - 0.75 - j, 0.18, 0.1 + j, light, flat, cut(top - 0.7));
+    if (floors > 2) moulding(mb, rings, y0 + fh - 0.16, 0.22 + j, 0.1 + j, light, flat, cut(y0 + fh));
+    moulding(mb, rings, 0, 0.5 + j * 4, 0.05 + j * 0.5, col.clone().multiplyScalar(0.6), flat, cut(0.4));
+    if (b.s === 1 && floors > 3 && (seed * 7.77) % 1 > 0.35) rings.forEach((r, ri) => {
+      const bays = fitBays(r, BAY[S]), every = (seed * 13.3) % 1 > 0.5 ? 2 : 3, kind = (seed * 19.1) % 1 > 0.5 ? 1 : 0;
+      r.forEach((p, i) => {
+        const q = r[(i + 1) % r.length], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), [ua, ub] = bays[i];
+        if (L < 9 || b.w?.[`${ri}:${i}`] || ub - ua < 3) return;
+        for (let k = Math.ceil(ua) + 1; k < Math.floor(ub) - 1; k++) {
+          if ((k - Math.ceil(ua)) % every !== 1 % every) continue;
+          const t = (k + 0.5 - ua) / (ub - ua), nx = dz / L, nz = -dx / L, x = p[0] + dx * t, z = p[1] + dz * t;
+          if (tile.buildings.some((o) => o !== b && near(o, x + nx * 1.3, z + nz * 1.3))) continue;
+          for (let f = 1; f < floors; f++) mb.balconies.push({ x, z, y: y0 + f * fh, a: Math.atan2(dz, dx), w: Math.min(2.6, (L / (ub - ua)) * 0.92), kind, tint: Math.floor(seed * 997) });
+        }
+      });
+    });
+  }
   if (b.loft) polygon(mb, earcut, [unpack(b.loft.at(-1)[1])], y1, roofCol, flat);
+  else if (b.rs === 'g' || b.rs === 'h') pitchedRoof(mb, rings[0], top, y1 - top, b.rs, b.rc !== undefined ? roofCol : new THREE.Color(seed > 0.5 ? '#8d5846' : '#6e6a68'), col, flat);
   else if (b.rs) cap(mb, rings[0], top, y1, b.rs, roofCol, flat); else polygon(mb, earcut, rings, y1, roofCol, flat);
   detailRoof(mb, b, rings, y1, col, roofCol, seed, tile);
   if (y0 > 0) polygon(mb, earcut, rings, y0, roofCol, flat, true);
   if (b.k && y0 > 1) posts(mb, rings[0], y0, roofCol, flat);
+}
+
+// Czy punkt leży w prostokącie otaczającym bryłę (szybkie sito dla balkonów).
+function near(o, x, z) {
+  if (!o.bb) { const r = unpack(o.r[0]); o.bb = [Math.min(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[0])), Math.max(...r.map((p) => p[1]))]; o.ring = r; }
+  return x > o.bb[0] && x < o.bb[2] && z > o.bb[1] && z < o.bb[3] && inPolygon(x, z, [o.ring]);
 }
 
 // Kolory z OSM bywają jaskrawe, więc ograniczamy nasycenie i skrajne jasności.

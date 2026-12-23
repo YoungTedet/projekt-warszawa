@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Skater, TUNE } from './skater.js';
 import { Rider } from './rider.js';
 import { FLIPS } from './tricks.js';
-import { readProps, propEdges } from '../data/props.js';
+import { readProps, propEdges, readSlabs, slabEdges } from '../data/props.js';
 import { createSkateHud } from '../ui/skatehud.js';
 
 const PRESS = { KeyJ: 'kick', KeyK: 'heel', KeyL: 'shove', KeyE: 'grind', KeyI: 'grind' };
@@ -12,7 +12,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // Łączy fizykę deski z klawiszami, kamerą, wskaźnikami i dźwiękiem.
 export class SkateSession {
   constructor({ scene, city, collision, controls, hudRoot, sound, onToggle }) {
-    const edges = Object.values(city.tiles).flatMap((t) => readProps(t.props)).flatMap(propEdges);
+    const edges = Object.values(city.tiles).flatMap((t) => [...readProps(t.props).flatMap(propEdges), ...readSlabs(t.slabs).flatMap(slabEdges)]);
     this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.pressed = {}; this.dist = 4; this.camY = 0;
     this.skater = new Skater(collision, edges, (t, d) => this.event(t, d)); this.rider = new Rider(scene);
     this.ui = createSkateHud(hudRoot, { onToggle });

@@ -18,7 +18,9 @@ const query = `[out:json][timeout:90][bbox:${south},${west},${north},${east}];
   wr["natural"~"^(water|wood|scrub|tree_row|shrubbery)$"];
   wr["amenity"~"^(fountain|parking)$"];
   wr["place"="square"];
-  node["natural"="tree"]; node["highway"="crossing"];
+  node["natural"="tree"]; node["highway"~"^(crossing|street_lamp|traffic_signals|bus_stop)$"];
+  node["railway"="tram_stop"]; node["amenity"~"^(bench|waste_basket|bicycle_parking|bicycle_rental|parcel_locker|post_box)$"]; node["advertising"]; node["barrier"="bollard"]; node["shop"="kiosk"];
+  way["railway"="platform"]; way["public_transport"="platform"]; way["barrier"~"^(fence|hedge|wall|retaining_wall)$"];
 );
 out body; >; out skel qt;`;
 
