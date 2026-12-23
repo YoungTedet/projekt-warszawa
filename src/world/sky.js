@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { facadeUniforms } from './facade.js';
+import { NOISE } from './noise.js';
+import { worldUniforms } from './shared.js';
 
 // Pory dnia przełączane klawiszem N. Azymut liczony od północy zgodnie z zegarem.
 export const TIMES = [
@@ -24,13 +25,22 @@ export class Sky {
       uniforms: this.uniforms, side: THREE.BackSide, toneMapped: false, // mgła też omija mapowanie tonów, więc horyzont się zgadza
       depthTest: false, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 100., 1.); gl_Position = p; }',
-      fragmentShader: `varying vec3 d; uniform vec3 top, low, sunDir, sunCol; uniform float disc, night;
+      fragmentShader: `varying vec3 d; uniform vec3 top, low, sunDir, sunCol; uniform float disc, night; ${NOISE}
         float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.5453); }
         void main(){ vec3 n = normalize(d); float y = max(n.y, 0.);
           vec3 c = mix(low, top, pow(smoothstep(0., 0.75, y), 0.6));
           float s = max(dot(n, sunDir), 0.);
           c += sunCol * disc * smoothstep(0.0, 0.12, n.y) * (smoothstep(0.9994, 0.9997, s) * 3. + pow(s, 60.) * 0.25 + pow(s, 6.) * 0.10);
           vec3 q = n * 150., g = floor(q); c += night * step(0.997, h(g)) * (1. - smoothstep(0.05, 0.22, length(q - g - 0.5))) * smoothstep(0.08, 0.4, y) * 0.8;
+          // Chmury kłębiaste na płaskim pułapie; od strony słońca jaśniejsze, od spodu szare.
+          if (n.y > 0.01) {
+            vec2 q2 = n.xz / (n.y + 0.10) * 0.95 + 3.7;
+            float d0 = nFbm(q2), d1 = nFbm(q2 + sunDir.xz * 0.16), cover = smoothstep(0.50, 0.72, d0) * smoothstep(0.01, 0.16, n.y);
+            float lit = clamp(0.62 + (d0 - d1) * 2.6, 0., 1.);
+            vec3 cloud = mix(mix(low, top, 0.35) * 0.72, mix(vec3(1.), sunCol, 0.45) * 1.02, lit);
+            cloud = mix(cloud, low * (0.7 + 0.5 * lit), night);
+            c = mix(c, cloud, cover * mix(0.88, 0.55, night));
+          }
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
         }` }));
@@ -49,7 +59,7 @@ export class Sky {
     const u = this.uniforms;
     u.top.value.set(t.top); u.low.value.set(t.low); u.sunCol.value.set(t.sun); u.sunDir.value.copy(this.dir); u.disc.value = t.disc; u.night.value = t.id === 'night' ? 1 : 0;
     this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = t.fog;
-    facadeUniforms.uNight.value = t.night; facadeUniforms.uSkyTop.value.set(t.top); facadeUniforms.uSkyLow.value.set(t.low);
+    worldUniforms.uNight.value = t.night; worldUniforms.uLamps.value = t.id === 'night' ? 1 : 0; worldUniforms.uSkyTop.value.set(t.top); worldUniforms.uSkyLow.value.set(t.low);
     this.refresh();
   }
   refresh() { this.at.x = Infinity; }

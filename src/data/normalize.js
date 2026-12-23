@@ -1,4 +1,5 @@
 // OSM → zwarty opis miasta w metrach, podzielony na kafle. Czyste funkcje, bez I/O.
+import { placeFurniture } from './furniture.js';
 import { separate } from './overlaps.js';
 import { signedArea, inPolygon, innerPoint, bounds, distToSegment } from '../geo/polygon.js';
 
@@ -215,7 +216,7 @@ export function normalize(elements, { area, projection, box }) {
   const tiles = new Map(), T = area.tileSize;
   const tile = (x, z) => {
     const k = `${Math.floor(x / T)},${Math.floor(z / T)}`;
-    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [] });
+    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [] });
     return tiles.get(k);
   };
   for (const s of solids) {
@@ -234,7 +235,8 @@ export function normalize(elements, { area, projection, box }) {
 
   // ---------- linie: ulice, chodniki, tory ----------
   const grow = { minX: box.minX - 40, minZ: box.minZ - 40, maxX: box.maxX + 40, maxZ: box.maxZ + 40 };
-  const roadSegs = [], crossings = [], trees = [], lanesOf = [];
+  const roadSegs = [], crossings = [], trees = [], lanesOf = [], parkings = [], aisles = [];
+  roadSegs.lines = [];
   for (const e of elements) {
     const t = e.tags;
     if (!t || e.type === 'node' || underground(t)) continue;
@@ -244,6 +246,7 @@ export function normalize(elements, { area, projection, box }) {
     if (surface) {
       for (const p of polygons(e)) {
         const [x, z] = p.rings.length ? innerPoint(p.rings) : [0, 0];
+        if (surface === 'parking') parkings.push(p.rings);
         tile(x, z).areas.push({ k: surface, r: p.rings.map(flat), ...(t.highway && t.name ? { n: t.name } : {}) });
       }
       continue;
@@ -261,6 +264,8 @@ export function normalize(elements, { area, projection, box }) {
         const lanes = num(t.lanes), width = Math.min(18, num(t.width) ?? (lanes ? Math.max(lanes * LANE_WIDTH, t.highway === 'service' ? 3 : 4) : t.oneway === 'yes' ? Math.min(w, 7) : w));
         const minor = t.highway === 'service';
         tl.roads.push({ w: cm(width), p: flat(line), ...(minor ? { m: 1 } : {}), ...(lanes > 1 ? { l: lanes } : {}), ...(t.oneway === 'yes' ? { o: 1 } : {}), ...(t.name ? { n: t.name } : {}) });
+        roadSegs.lines.push({ line, width, minor });
+        if (t.service === 'parking_aisle') aisles.push({ line, width });
         for (let i = 1; i < line.length; i++) roadSegs.push([...line[i - 1], ...line[i], width / 2, t.name || e.id]);
         if (!minor && lanes > 1) lanesOf.push({ line, lanes, width, name: t.name || e.id, oneway: t.oneway === 'yes' });
       } else if (/^(footway|path|pedestrian|steps|cycleway|platform)$/.test(t.highway)) {
@@ -310,11 +315,21 @@ export function normalize(elements, { area, projection, box }) {
   // ---------- drzewa ----------
   for (const e of elements) if (e.type === 'node' && e.tags?.natural === 'tree') trees.push(nodes.get(e.id));
   let planted = 0;
+  const standing = [];
   for (const [x, z] of trees) {
     if (x < grow.minX || x > grow.maxX || z < grow.minZ || z > grow.maxZ || solids.some((s) => inside(x, z, s))) continue;
     if (roadSegs.some((s) => Math.abs(s[0] - x) < 400 && distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4] * 0.8)) continue;
-    tile(x, z).trees.push(cm(x), cm(z)); planted++;
+    tile(x, z).trees.push(cm(x), cm(z)); standing.push([x, z]); planted++;
   }
+
+  // ---------- latarnie i auta ----------
+  const ground = solids.filter((s) => s.base < 2.5);
+  const blocked = (x, z, m) => ground.some((s) => x > s.bb[0] - m && x < s.bb[2] + m && z > s.bb[1] - m && z < s.bb[3] + m && (inside(x, z, s)
+    || s.rings.some((r) => r.some((p, i) => { const q = r[(i + 1) % r.length]; return distToSegment(x, z, p[0], p[1], q[0], q[1]) < m; }))));
+  const { lamps, cars } = placeFurniture({ roads: roadSegs, aisles, parkings, zebra: zebraPts, trees: standing, blocked, box });
+  for (const [x, z, a] of lamps) tile(x, z).lamps.push(cm(x), cm(z), Math.round(a * 1000));
+  for (const [x, z, a] of cars) tile(x, z).cars.push(cm(x), cm(z), Math.round(a * 1000));
+  Object.assign(report, { lamps: lamps.length, cars: cars.length });
   Object.assign(report, { solids: solids.length, tiles: tiles.size, bars, trees: planted });
   return { city: { version: 1, bounds: box, tileSize: T, tiles: Object.fromEntries(tiles) }, report };
 }

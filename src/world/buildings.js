@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { MeshBuilder, polygon } from './geometry.js';
+import { detailRoof } from './roofs.js';
 import { unpack } from '../data/load.js';
 import { centroid } from '../geo/polygon.js';
 
@@ -19,11 +20,11 @@ const BAY = [1.6, 2.7, 2.9, 3.6], FLOOR = [3.6, 3.2, 3.6, 4.2];
 
 export function buildBuildings(tile) {
   const mb = new MeshBuilder(true);
-  for (const b of tile.buildings) addSolid(mb, b);
+  for (const b of tile.buildings) addSolid(mb, b, tile);
   return mb.build();
 }
 
-function addSolid(mb, b) {
+function addSolid(mb, b, tile) {
   const seed = hash(b.g), pal = PALETTE[Math.max(0, b.s)];
   const col = calm(b.c !== undefined ? new THREE.Color(b.c) : pal[Math.floor(seed * pal.length)]);
   const roofCol = calm(b.rc !== undefined ? new THREE.Color(b.rc) : col.clone().lerp(new THREE.Color('#6f7072'), 0.6));
@@ -56,6 +57,7 @@ function addSolid(mb, b) {
   const flat = [0, y1, -1, seed];
   if (b.loft) polygon(mb, earcut, [unpack(b.loft.at(-1)[1])], y1, roofCol, flat);
   else if (b.rs) cap(mb, rings[0], top, y1, b.rs, roofCol, flat); else polygon(mb, earcut, rings, y1, roofCol, flat);
+  detailRoof(mb, b, rings, y1, col, roofCol, seed, tile);
   if (y0 > 0) polygon(mb, earcut, rings, y0, roofCol, flat, true);
   if (b.k && y0 > 1) posts(mb, rings[0], y0, roofCol, flat);
 }

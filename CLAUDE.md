@@ -30,8 +30,8 @@ Aplikacja nigdy nie odpytuje API.
 
 - `config/area.js` – bbox, początek układu, bok kafla. `config/places.js` – miejsca szybkiego przejścia i start.
 - `src/geo/` – projekcja i geometria 2D (bez zależności).
-- `src/data/normalize.js` – wysokości, budynki i `building:part`, podparcie brył, ulice, zebry, drzewa. `overlaps.js` – wykrywanie i rozsuwanie pokrywających się powierzchni.
-- `src/world/` – `world.js` (kafle), `buildings.js` (siatki brył), `facade.js` (shader okien), `ground.js` (nawierzchnie), `trees.js` (instancing), `sky.js` (niebo, słońce, cienie, pory dnia).
+- `src/data/normalize.js` – wysokości, budynki i `building:part`, podparcie brył, ulice, zebry, drzewa. `furniture.js` – latarnie i zaparkowane auta, których nie ma w OSM (rozmieszczenie wymyślone, powtarzalne). `overlaps.js` – wykrywanie i rozsuwanie pokrywających się powierzchni.
+- `src/world/` – `world.js` (kafle), `buildings.js` (siatki brył), `facade.js` (shader okien), `ground.js` (nawierzchnie), `surface.js` (faktury nawierzchni w shaderze), `roofs.js` (attyki, kominy, centrale), `furniture.js` (siatki aut i latarni), `trees.js` (instancing), `sky.js` (niebo, chmury, słońce, cienie, pory dnia), `noise.js` (wspólny szum GLSL), `shared.js` (uniformy zależne od pory dnia).
 - `src/landmarks/` – rejestr i ręczne modele.
 - `src/player/` – `controls.js` (wejście z DOM), `movement.js` (fizyka), `collision.js` (kolizje). Dwa ostatnie działają w Node i używa ich tester.
 - `src/ui/` – HUD, minimapa, nazwy ulic. Nie zna three.js.
@@ -54,6 +54,9 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - **Nawierzchnie** leżą na y = 0 i nie zapisują głębi. Kolejność wyznacza `LAYERS` w `ground.js` (`renderOrder`). Nie podnoś warstw o milimetry, bo zaczną migotać.
 - **Ziemia nie zasłania**, więc nic nie może schodzić poniżej y = 0.
 - **Cienie** liczą się tylko po przesunięciu gracza lub dobudowaniu kafla (`sky.refresh()`). Ruchome obiekty będą wymagały zmiany tego mechanizmu.
+- **Wzory w shaderach** muszą zanikać z odległością (`fade()` w `surface.js`, `detail` w `facade.js`), inaczej migoczą.
+- **Daleki plan**: `userData.lod` na siatce i `World.updateLod()` podmieniają drzewa na prostsze i chowają auta.
+- **Auta** mają kolizje (`carSolid`), latarnie i drzewa nie.
 - **Kolizje**: krok w `move()` musi być krótszy niż promień gracza.
 - Panel przeglądarki w tle dusi `requestAnimationFrame`; wydajność mierz czasem `render()` + `readPixels()`, a nie liczbą klatek.
 
@@ -81,4 +84,4 @@ Nowy profil w `PROFILES` (`src/player/movement.js`): promień, wysokość oczu, 
 
 ## Znane uproszczenia
 
-Teren płaski. Bramy i pasaże pod budynkami (`building_passage`) są zamknięte ścianą. Dachy płaskie poza kopułami i ostrosłupami. Położenie wycięcia InterContinentala jest przybliżone. Kładki i wiadukty leżą na ziemi.
+Teren płaski. Bramy i pasaże pod budynkami (`building_passage`) są zamknięte ścianą. Dachy płaskie poza kopułami i ostrosłupami. Położenie wycięcia InterContinentala jest przybliżone. Kładki i wiadukty leżą na ziemi. Latarnie oświetlają tylko nawierzchnię, a nie ściany i drzewa.

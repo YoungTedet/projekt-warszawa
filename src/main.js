@@ -68,6 +68,7 @@ function frame(now) {
   mover.update(controls.input(), dt);
   camera.position.set(mover.x, mover.y + mover.profile.eye, mover.z);
   camera.rotation.set(controls.pitch, controls.yaw, 0);
+  if (n % 20 === 0 && world.updateLod(mover.x, mover.y, mover.z)) sky.refresh();
   sky.update(mover.x, mover.y, mover.z);
   renderer.render(scene, camera);
   quality.tick(ms);

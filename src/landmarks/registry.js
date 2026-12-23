@@ -28,7 +28,7 @@ export function applyLandmarks(city) {
     const solids = m.build(old), gone = new Set(m.osm);
     for (const t of Object.values(city.tiles)) t.buildings = t.buildings.filter((b) => !gone.has(b.g));
     const [x, z] = solids[0].r[0], key = `${Math.floor(x / 100 / T)},${Math.floor(z / 100 / T)}`;
-    (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [] }).buildings.push(...solids);
+    (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [] }).buildings.push(...solids);
   }
   return city;
 }

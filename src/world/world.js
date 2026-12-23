@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { buildBuildings } from './buildings.js';
 import { buildTrees } from './trees.js';
+import { buildFurniture } from './furniture.js';
 import { buildGround, buildBasePlane } from './ground.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
   constructor(scene, city, { buildingMaterial, onTile = () => {} }) {
     this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
-    this.queue = Object.keys(city.tiles);
+    this.queue = Object.keys(city.tiles); this.lods = [];
     scene.add(buildBasePlane());
   }
   sortFrom(x, z) {
@@ -18,6 +19,16 @@ export class World {
   step(n = 1) {
     while (n-- > 0 && this.queue.length) this.buildTile(this.queue.shift());
     return this.queue.length === 0;
+  }
+  // Daleki plan: uproszczone drzewa, ukryte auta. Zwraca true, gdy coś się zmieniło.
+  updateLod(x, y, z) {
+    let changed = false;
+    for (const o of this.lods) {
+      const { at, near, far } = o.userData.lod, s = o.boundingSphere, d = Math.hypot(s.center.x - x, y, s.center.z - z) - s.radius;
+      const close = d < at, g = close ? near : far;
+      if (o.visible !== !!g || (g && o.geometry !== g)) { o.visible = !!g; if (g) o.geometry = g; changed = true; }
+    }
+    return changed;
   }
   // Dobudowuje resztę w tle, nie zajmując wątku dłużej niż `budget` ms naraz.
   stream(budget = 6) {
@@ -36,9 +47,12 @@ export class World {
     group.add(...buildGround(tile));
     const g = buildBuildings(tile);
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
+    const extras = buildFurniture(tile);
+    if (extras.length) group.add(...extras);
     const trees = buildTrees(tile, key);
     if (trees) group.add(trees);
     group.traverse((o) => { o.matrixAutoUpdate = false; });
+    group.traverse((o) => { if (o.userData.lod) this.lods.push(o); });
     this.scene.add(group);
     this.onTile(group);
   }
