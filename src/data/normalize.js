@@ -1,6 +1,6 @@
 // OSM → zwarty opis miasta w metrach, podzielony na kafle. Czyste funkcje, bez I/O.
 import { streetEquipment } from './street.js';
-import { placeProps } from './props.js';
+import { placeProps, placeCafes } from './props.js';
 import { SKATE } from '../../config/skate.js';
 import { placeFurniture } from './furniture.js';
 import { separate } from './overlaps.js';
@@ -343,6 +343,10 @@ export function normalize(elements, { area, projection, box }) {
   for (const [x, z, a] of cars) tile(x, z).cars.push(cm(x), cm(z), Math.round(a * 1000));
   const nearRoad = (x, z, m) => roadSegs.some((s) => Math.abs(s[0] - x) < 400 && distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4] + m);
   const { props, spot } = placeProps({ taken: eq.props, paths: footways, blocked, onRoad: nearRoad, trees: [...standing, ...lamps, ...eq.parkLamps, ...fencePts], cars, zebra: zebraPts, skate: SKATE, box });
+  const walls = ground.filter((o) => o.top > 9 && !o.canopy).flatMap((o) => o.rings[0].map((p, i) => [p, o.rings[0][(i + 1) % o.rings[0].length]]));
+  const inSkate = (x, z) => spot && Math.hypot(x - spot.x, z - spot.z) < 26;
+  const cafes = placeCafes({ walls, blocked, onRoad: nearRoad, paths: footways, others: [...standing, ...lamps, ...eq.parkLamps, ...fencePts, ...cars, ...props.map((p) => [p[1], p[2]])], box }).filter((c) => !inSkate(c[1], c[2]));
+  props.push(...cafes); report.cafes = cafes.length;
   for (const [k, x, z, a, len] of props) tile(x, z).props.push(k, cm(x), cm(z), Math.round(a * 1000), cm(len));
   Object.assign(report, { lamps: lamps.length, cars: cars.length, props: props.length, spot, real: eq.props.length, parkLamps: eq.parkLamps.length, fences: eq.fences.length, slabs: eq.slabs.length, signals: eq.signals.length });
   Object.assign(report, { solids: solids.length, tiles: tiles.size, bars, trees: planted });

@@ -10,7 +10,7 @@ Interfejs i komentarze po polsku. Dane wyłącznie z OpenStreetMap; niczego nie 
 | `npm run data` | pobiera OSM (`data:fetch`) i buduje `public/data/city.json` (`data:build`) |
 | `npm run data:build` | sama normalizacja, bez sieci (po zmianie `normalize.js`) |
 | `npm run dev` / `npm run build` | serwer deweloperski / wersja produkcyjna |
-| `npm test` | geometria (migotanie, lewitujące bryły) i automatyczny tester chodzenia |
+| `npm test` | wszystkie testery po kolei; osobno: `test:geometry`, `test:walk`, `test:skate`, `test:traffic` (można równolegle) |
 | `npm run inspect` | krótkie podsumowanie surowych danych: zasięg ulic, tagi, najwyższe budynki |
 
 Nie wczytuj `data/raw/osm.json` ani `public/data/city.json` do kontekstu (megabajty). Pisz skrypty wypisujące podsumowania.
@@ -34,6 +34,10 @@ Aplikacja nigdy nie odpytuje API.
 - `src/world/` – `world.js` (kafle), `buildings.js` (siatki brył), `facade.js` (shader okien), `ground.js` (nawierzchnie), `surface.js` (faktury nawierzchni w shaderze), `roofs.js` (attyki, kominy, centrale), `furniture.js` (siatki aut i latarni), `trees.js` (instancing), `sky.js` (niebo, chmury, słońce, cienie, pory dnia), `noise.js` (wspólny szum GLSL), `shared.js` (uniformy zależne od pory dnia).
 - `src/landmarks/` – rejestr i ręczne modele.
 - `src/player/` – `controls.js` (wejście z DOM), `movement.js` (fizyka), `collision.js` (kolizje). Dwa ostatnie działają w Node i używa ich tester.
+- `src/skate/` – `skater.js` (fizyka deski i trików, bez DOM), `tricks.js` (nazwy, punkty, lista wyzwań), `rider.js` (postać i deska), `session.js` (klawisze, kamera, wskaźniki, dźwięk). Miejscówka: `config/skate.js`.
+- `src/traffic/` – `network.js` (graf dróg, torów i chodników), `traffic.js` (auta, tramwaje, piesi, światła; działa w Node), `models.js` (pojazdy), `render.js` (instancje). `src/people/` – `figure.js` (postać ze stawami), `crowd.js` (tłum animowany w shaderze).
+- `src/data/props.js` i `street.js` – wyposażenie ulic: prawdziwe z OSM, a ogródki i miejscówka wymyślone. `src/world/`: `details.js` (gzymsy, dachy spadziste), `balconies.js`, `signs.js` (szyldy ze zmyślonymi nazwami), `wires.js` (trakcja), `parts.js` (klocki modeli).
+- `src/landmarks/decor/` – detale landmarków, których nie zapiszą bryły; `src/audio.js` – dźwięk syntezowany.
 - `src/ui/` – HUD, minimapa, nazwy ulic. Nie zna three.js.
 - `src/quality.js` – obniża rozdzielczość, gdy klatki trwają zbyt długo.
 
@@ -45,7 +49,9 @@ Pierścienie: zewnętrzny ma dodatnie `signedArea` w (x, z), dziury ujemne; od t
 
 W `city.json` współrzędne i wysokości są w **centymetrach** (liczby całkowite). Bryła:
 `id`, `g` grupa (obrys nadrzędny), `s` styl, `y0`/`y1` dół/góra, `r` pierścienie `[x,z,x,z…]`, opcjonalnie `n` nazwa, `c`/`rc` kolor ścian/dachu,
-`k` wiata, `rs`+`rh` dach ostrosłupowy `p` lub kopuła `d`, `w` przedziały wysokości ścian po usunięciu wspólnych krawędzi, `loft` zmienny przekrój.
+`k` wiata, `rs`+`rh` dach: ostrosłup `p`, kopuła `d`, dwuspadowy `g`, czterospadowy `h`, `w` przedziały wysokości ścian po usunięciu wspólnych krawędzi, `loft` zmienny przekrój.
+
+Poza bryłami kafel ma m.in. `props` (piątki: typ, x, z, kąt·1000, długość; typy w `PROP`), `lamps`/`parkLamps`/`cars` (trójki), `fences`, `slabs` (perony); miasto ma `signals` i `skate`.
 
 Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci nocą.
 
@@ -53,12 +59,16 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 
 - **Nawierzchnie** leżą na y = 0 i nie zapisują głębi. Kolejność wyznacza `LAYERS` w `ground.js` (`renderOrder`). Nie podnoś warstw o milimetry, bo zaczną migotać.
 - **Ziemia nie zasłania**, więc nic nie może schodzić poniżej y = 0.
-- **Cienie** liczą się tylko po przesunięciu gracza lub dobudowaniu kafla (`sky.refresh()`). Ruchome obiekty będą wymagały zmiany tego mechanizmu.
+- **Cienie**: okno przesuwa się skokami (`sky.update`), a mapa cieni liczy się co drugą klatkę (`sky.touch()`), bo pojazdy i ludzie się ruszają.
 - **Wzory w shaderach** muszą zanikać z odległością (`fade()` w `surface.js`, `detail` w `facade.js`), inaczej migoczą.
 - **Daleki plan**: `userData.lod` na siatce i `World.updateLod()` podmieniają drzewa na prostsze i chowają auta.
 - **Auta** mają kolizje (`carSolid`), latarnie i drzewa nie.
 - **Kolizje**: krok w `move()` musi być krótszy niż promień gracza.
 - Panel przeglądarki w tle dusi `requestAnimationFrame`; wydajność mierz czasem `render()` + `readPixels()`, a nie liczbą klatek.
+
+## Deskorolka: gdzie jest trudność
+
+Wszystkie progi są w `TUNE` (`src/skate/skater.js`): okno idealnego wybicia, tolerancja łapania deski, kąt lądowania, chwyt i balans na krawędzi. Strony (frontside, backside) liczymy dla ustawienia regular i odwracamy po zmianie na switch. Nowa sztuczka z obrotem deski to wpis w `FLIPS`. Po zmianie progów uruchom `npm run test:skate`: bot sprawdza, że dobre wyczucie wychodzi, a złe kończy się glebą.
 
 ## Jak dodać landmark
 
@@ -84,4 +94,4 @@ Nowy profil w `PROFILES` (`src/player/movement.js`): promień, wysokość oczu, 
 
 ## Znane uproszczenia
 
-Teren płaski. Bramy i pasaże pod budynkami (`building_passage`) są zamknięte ścianą. Dachy płaskie poza kopułami i ostrosłupami. Położenie wycięcia InterContinentala jest przybliżone. Kładki i wiadukty leżą na ziemi. Latarnie oświetlają tylko nawierzchnię, a nie ściany i drzewa.
+Teren płaski. Bramy i pasaże pod budynkami (`building_passage`) są zamknięte ścianą. Dachy spadziste tylko tam, gdzie OSM ma `roof:shape`. Położenie wycięcia InterContinentala jest przybliżone. Kładki i wiadukty leżą na ziemi. Latarnie oświetlają tylko nawierzchnię, a nie ściany i drzewa.

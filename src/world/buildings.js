@@ -21,9 +21,9 @@ const BAY = [1.6, 2.7, 2.9, 3.6], FLOOR = [3.6, 3.2, 3.6, 4.2];
 
 export function buildBuildings(tile) {
   const mb = new MeshBuilder(true);
-  mb.balconies = [];
+  mb.balconies = []; mb.signs = [];
   for (const b of tile.buildings) addSolid(mb, b, tile);
-  return { geometry: mb.build(), balconies: mb.balconies };
+  return { geometry: mb.build(), balconies: mb.balconies, signs: mb.signs };
 }
 
 function addSolid(mb, b, tile) {
@@ -65,6 +65,19 @@ function addSolid(mb, b, tile) {
     moulding(mb, rings, top - 0.75 - j, 0.18, 0.1 + j, light, flat, cut(top - 0.7));
     if (floors > 2) moulding(mb, rings, y0 + fh - 0.16, 0.22 + j, 0.1 + j, light, flat, cut(y0 + fh));
     moulding(mb, rings, 0, 0.5 + j * 4, 0.05 + j * 0.5, col.clone().multiplyScalar(0.6), flat, cut(0.4));
+    // Szyld nad co drugą witryną; warunek zgodny z `shop` w facade.js.
+    if (b.s === 1 && (seed * 57.3) % 1 > 0.35 && fh < 4.6) rings.forEach((r, ri) => {
+      const bays = fitBays(r, BAY[S]);
+      r.forEach((p, i) => {
+        const q = r[(i + 1) % r.length], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), [ua, ub] = bays[i], bay = L / (ub - ua);
+        if (L < 7 || b.w?.[`${ri}:${i}`]) return;
+        for (let k = Math.ceil(ua); k + 2 <= ub; k += 3) {
+          const t = (k + 1 - ua) / (ub - ua), nx = dz / L, nz = -dx / L, x = p[0] + dx * t + nx * 0.08, z = p[1] + dz * t + nz * 0.08, pick = Math.floor(Math.abs(x * 3.1 + z * 7.7));
+          if (pick % 7 === 0 || tile.buildings.some((o) => o !== b && near(o, x + nx * 1.4, z + nz * 1.4))) continue;
+          mb.signs.push({ x, z, y: y0 + fh * 0.86, a: Math.atan2(dz, dx), w: Math.min(4.4, bay * 1.7), pick });
+        }
+      });
+    });
     if (b.s === 1 && floors > 3 && (seed * 7.77) % 1 > 0.35) rings.forEach((r, ri) => {
       const bays = fitBays(r, BAY[S]), every = (seed * 13.3) % 1 > 0.5 ? 2 : 3, kind = (seed * 19.1) % 1 > 0.5 ? 1 : 0;
       r.forEach((p, i) => {

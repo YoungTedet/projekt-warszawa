@@ -14,7 +14,7 @@ await mkdir(new URL('public/data/', root), { recursive: true });
 const text = JSON.stringify(city);
 await writeFile(new URL('public/data/city.json', root), text);
 console.log(`public/data/city.json: ${(text.length / 1e6).toFixed(2)} MB (gzip ${(gzipSync(text).length / 1e6).toFixed(2)} MB)`);
-console.log(`z OSM: wyposażenie ${report.real}, latarnie parkowe ${report.parkLamps}, płoty ${report.fences}, perony ${report.slabs}, sygnalizatory ${report.signals}`);
+console.log(`z OSM: wyposażenie ${report.real}, latarnie parkowe ${report.parkLamps}, płoty ${report.fences}, perony ${report.slabs}, sygnalizatory ${report.signals}, stoliki ${report.cafes}`);
 console.log(`bryły ${report.solids}, kafle ${report.tiles}, drzewa ${report.trees}, pasy przejść ${report.bars}, wiaty ${report.canopies}, latarnie ${report.lamps}, auta ${report.cars}, ławki i murki ${report.props}, miejscówka ${report.spot ? `${Math.round(report.spot.x)}, ${Math.round(report.spot.z)}` : 'BRAK'}`);
 console.log('źródło wysokości:', report.sources, '| obrysy zastąpione częściami:', report.droppedOutlines, '| ukryte duplikaty:', report.contained, '| rozsunięte powierzchnie:', report.separated);
 if (report.partial.length) console.log('częściowo pokryte obrysy:', report.partial.slice(0, 8).join(', '));

@@ -33,8 +33,13 @@ const PROPS = {
   [PROP.KIOSK]: mergeGeometries([paint(box(1, 2.4, 2.1, 0, 1.2, 0), 0.2, 0.3, 0.27), paint(box(1.08, 0.2, 2.5, 0, 2.55, 0.08), 0.14, 0.17, 0.17), paint(box(0.86, 1.15, 0.03, 0, 1.5, 1.05), 2.6, 2.3, 1.7), paint(box(0.94, 0.06, 0.35, 0, 0.9, 1.18), 0.5), paint(box(0.02, 1.2, 0.05, 0, 1.5, 1.07), 0.1)]),
   [PROP.POST]: mergeGeometries([paint(box(0.45, 0.8, 0.36, 0, 0.9, 0), 0.62, 0.05, 0.06), paint(cyl(0.05, 0.05, 0.5, 6, 0, 0.25, 0), 0.2), paint(box(0.3, 0.03, 0.02, 0, 1.15, 0.185), 0.05)]),
   [PROP.BILLBOARD]: mergeGeometries([paint(box(1, 2.2, 0.16, 0, 3.0, 0), 0.9), paint(box(1.03, 0.1, 0.22, 0, 1.88, 0), 0.15), paint(box(1.03, 0.1, 0.22, 0, 4.1, 0), 0.15), paint(cyl(0.05, 0.09, 1.9, 8, 0, 0.95, 0), 0.2)]),
+  [PROP.CAFE]: mergeGeometries([ // stolik, cztery krzesła, parasol (tkanina przyjmuje kolor instancji)
+    paint(cyl(0.38, 0.38, 0.03, 14, 0, 0.74, 0), 0.75, 0.73, 0.68), paint(cyl(0.03, 0.03, 2.5, 6, 0, 1.25, 0), 0.55, 0.42, 0.28), paint(cyl(0.22, 0.25, 0.06, 10, 0, 0.03, 0), 0.25),
+    paint(new THREE.CylinderGeometry(0.04, 1.45, 0.5, 8, 1, true).rotateY(Math.PI / 8).translate(0, 2.55, 0), 1), paint(new THREE.CylinderGeometry(1.44, 0.03, 0.46, 8, 1, true).scale(1, -1, 1).rotateY(Math.PI / 8).translate(0, 2.52, 0), 0.55), paint(new THREE.CylinderGeometry(1.45, 1.45, 0.16, 8, 1, true).rotateY(Math.PI / 8).translate(0, 2.23, 0), 1),
+    ...[0, 1, 2, 3].flatMap((k) => { const r = (g) => g.translate(0.72, 0, 0).rotateY((k * Math.PI) / 2 + Math.PI / 4); return [paint(r(box(0.4, 0.035, 0.4, 0, 0.45, 0)), 0.42, 0.29, 0.18), paint(r(box(0.03, 0.42, 0.4, 0.2, 0.68, 0)), 0.42, 0.29, 0.18), ...[[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].map(([x, z]) => paint(r(box(0.028, 0.44, 0.028, x, 0.22, z)), 0.2, 0.2, 0.21))]; })]),
   [PROP.BIN]: mergeGeometries([paint(new THREE.CylinderGeometry(0.5, 0.45, 0.85, 12).translate(0, 0.425, 0), 0.16, 0.2, 0.18), paint(new THREE.CylinderGeometry(0.53, 0.53, 0.05, 12).translate(0, 0.9, 0), ...steel)]),
 };
+const CLOTH = ['#e9e2d0', '#e9e2d0', '#a63c34', '#3d6b57', '#d9a441'].map((c) => new THREE.Color(c));
 const POSTER = ['#d8cfae', '#b7c7cf', '#d3a79a', '#c9c3d6', '#b9cdb4', '#d9d9d6'].map((c) => new THREE.Color(c));
 const PAINT = ['#d9dadb', '#d9dadb', '#2e3034', '#3a3d42', '#8d9195', '#b4b8bc', '#5d6268', '#9a2a2c', '#2f4f86', '#4a6656', '#a08d70'].map((c) => new THREE.Color(c));
 
@@ -115,9 +120,9 @@ export function buildFurniture(tile) {
   for (const type of Object.values(PROP)) {
     const list = props.filter((p) => p.type === type).map((p) => [p.x, p.z, p.a, p.len]);
     if (!list.length) continue;
-    const poster = type === PROP.COLUMN || type === PROP.BILLBOARD, solid = type === PROP.BENCH || type === PROP.LEDGE || type === PROP.RAIL || type === PROP.LOCKER || type === PROP.KIOSK || type === PROP.BILLBOARD, lit = type === PROP.SHELTER || type === PROP.KIOSK;
-    const m = instances(PROPS[type], lit ? lampMaterial : propMaterial, list, true, (p, i, mesh) => { o.scale.set(solid || type === PROP.BIN ? p[3] : 1, 1, type === PROP.BIN ? p[3] : 1); if (poster) mesh.setColorAt(i, POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]); });
-    m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320 }[type] ?? 700, near: PROPS[type], far: null }; out.push(m);
+    const poster = type === PROP.COLUMN || type === PROP.BILLBOARD || type === PROP.CAFE, solid = type === PROP.BENCH || type === PROP.LEDGE || type === PROP.RAIL || type === PROP.LOCKER || type === PROP.KIOSK || type === PROP.BILLBOARD, lit = type === PROP.SHELTER || type === PROP.KIOSK;
+    const m = instances(PROPS[type], lit ? lampMaterial : propMaterial, list, true, (p, i, mesh) => { o.scale.set(solid || type === PROP.BIN ? p[3] : 1, 1, type === PROP.BIN ? p[3] : 1); if (poster) mesh.setColorAt(i, type === PROP.CAFE ? CLOTH[Math.abs(Math.round((p[0] + p[1]) / 12)) % CLOTH.length] : POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]); });
+    m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320, [PROP.CAFE]: 380 }[type] ?? 700, near: PROPS[type], far: null }; out.push(m);
   }
   const pick = (c) => Math.abs(Math.round(c[0] * 7.3 + c[1] * 13.1));
   const PICK = [0, 0, 0, 1, 1, 1, 2, 2, 3, 0, 1, 2]; // częstość typów

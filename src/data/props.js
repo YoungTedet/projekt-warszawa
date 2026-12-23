@@ -1,7 +1,7 @@
 // Obiekty na placach: ławki, murki, poręcze, kosze. Zapis w kaflu: [typ, x, z, kąt·1000, długość] (cm).
-export const PROP = { BENCH: 0, LEDGE: 1, RAIL: 2, BIN: 3, BOLLARD: 4, COLUMN: 5, SHELTER: 6, SIGNAL: 7, RACK: 8, LOCKER: 9, KIOSK: 10, POST: 11, BILLBOARD: 12 };
+export const PROP = { BENCH: 0, LEDGE: 1, RAIL: 2, BIN: 3, BOLLARD: 4, COLUMN: 5, SHELTER: 6, SIGNAL: 7, RACK: 8, LOCKER: 9, KIOSK: 10, POST: 11, BILLBOARD: 12, CAFE: 13 };
 const SIZE = { 0: { w: 0.5, h: 0.45 }, 1: { w: 0.7, h: 0.42 }, 2: { w: 0.06, h: 0.40 }, 3: { w: 0.42, h: 0.95 },
-  4: { w: 0.14, h: 0.95 }, 5: { w: 1.3, h: 3.4 }, 6: { w: 0.14, h: 2.4 }, 7: { w: 0.2, h: 3.2 }, 8: { w: 0.08, h: 0.8 }, 9: { w: 0.7, h: 2.1 }, 10: { w: 2.2, h: 2.7 }, 11: { w: 0.4, h: 1.3 }, 12: { w: 0.3, h: 4.2 } };
+  4: { w: 0.14, h: 0.95 }, 5: { w: 1.3, h: 3.4 }, 6: { w: 0.14, h: 2.4 }, 7: { w: 0.2, h: 3.2 }, 8: { w: 0.08, h: 0.8 }, 9: { w: 0.7, h: 2.1 }, 10: { w: 2.2, h: 2.7 }, 11: { w: 0.4, h: 1.3 }, 12: { w: 0.3, h: 4.2 }, 13: { w: 0.8, h: 0.76 } };
 
 export function readProps(flat = []) {
   const out = [];
@@ -80,6 +80,21 @@ export function placeProps({ taken = [], paths, blocked, onRoad, trees, cars, ze
     }
   }
   return { props, spot };
+}
+// Czerwcowe ogródki kawiarniane: stoliki pod parasolami wzdłuż ścian, tam gdzie chodnik jest wolny. Rozmieszczenie wymyślone.
+export function placeCafes({ walls, blocked, onRoad, paths, others, box }) {
+  let seed = 3131; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647, out = [];
+  for (const [a, b] of walls) {
+    const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+    if (L < 14 || rand() > 0.3) continue;
+    const ang = Math.atan2(dz, dx), nx = dz / L, nz = -dx / L, start = 3 + rand() * (L - 12), row = [];
+    for (let k = 0; k < 4; k++) { const s = start + k * 2.7, x = a[0] + (dx * s) / L + nx * 2.3, z = a[1] + (dz * s) / L + nz * 2.3;
+      if (s > L - 2 || x < box.minX + 5 || x > box.maxX - 5 || z < box.minZ + 5 || z > box.maxZ - 5 || blocked(x, z, 1.5) || onRoad(x, z, 2.2) || others.some((o) => Math.abs(o[0] - x) < 1.9 && Math.abs(o[1] - z) < 1.9) || out.some((o) => Math.hypot(o[1] - x, o[2] - z) < 2.4)) break;
+      if (paths.some((p) => p.line.some((q, i) => i && segDist(x, z, p.line[i - 1], q) < 1.5))) break;
+      row.push([PROP.CAFE, x, z, ang, 0.8]); }
+    if (row.length > 1) out.push(...row);
+  }
+  return out;
 }
 function segDist(x, z, a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz, t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)) : 0;

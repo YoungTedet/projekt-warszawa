@@ -87,7 +87,7 @@ addEventListener('resize', resize); resize();
 world.sortFrom(mover.x, mover.z);
 world.step(6);
 
-let last = performance.now(), streets, minimap, traffic, n = 0;
+let last = performance.now(), streets, minimap, traffic, n = 0, seen = [0, 0];
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
   mover.yaw = controls.yaw;
@@ -109,9 +109,9 @@ function frame(now) {
     }
     if (n % 6 === 0) sound.traffic(mover.y > 80 ? 0 : traffic.loudness(me.x, me.z));
   }
-  if (mover.y < 90) sky.touch(); // ruchome obiekty: mapa cieni co klatkę
+  if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
-  if (n % 20 === 0 && world.updateLod(mover.x, mover.y, mover.z)) sky.refresh();
+  if ((n % 20 === 0 || Math.hypot(mover.x - seen[0], mover.z - seen[1]) > 20) && ((seen = [mover.x, mover.z]), true) && world.updateLod(mover.x, mover.y, mover.z)) sky.refresh();
   sky.update(mover.x, mover.y, mover.z);
   renderer.render(scene, camera);
   quality.tick(ms);
