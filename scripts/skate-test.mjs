@@ -30,6 +30,15 @@ r = run({ plan: (s, t) => ({ crouch: crouch(t) }) }); check('ollie', r.land?.ids
 r = run({ plan: flipPlan('kick') }); check('kickflip', r.land?.ids.includes('kick') && r.land.clean, r);
 r = run({ plan: flipPlan('heel') }); check('heelflip', r.land?.ids.includes('heel'), r);
 r = run({ plan: flipPlan('shove') }); check('shove-it', r.land?.ids.includes('shove'), r);
+r = run({ plan: flipPlan('varial') }); check('varial kickflip', r.land?.ids.includes('varial'), r);
+r = run({ plan: flipPlan('tre') }); check('360 flip', r.land?.ids.includes('tre'), r);
+r = run({ plan: (s, t) => ({ crouch: crouch(t), kick: s.state === 'air' && !s.flip && !s.flips.length && s.airT > 0.32 ? 1 : 0, tre: 0 }) }); check('flip zaczęty za późno → gleba', !!r.bail, r);
+r = run({ plan: (s, t) => ({ crouch: crouch(t), grab: s.state === 'air' && s.vy > -2.4 ? 1 : 0 }) }); check('grab puszczony na czas', r.land?.ids.includes('grab'), r);
+r = run({ plan: (s, t) => ({ crouch: crouch(t), grab: s.state === 'air' ? 1 : 0 }) }); check('grab trzymany do ziemi → gleba', !!r.bail, r);
+const hold = (s) => { const m = s.man, q = m.bal + m.balV * 0.35; return { fwd: q < -0.03 ? 1 : 0, back: q > 0.03 ? 1 : 0 }; };
+r = run({ time: 6, plan: (s, t) => (s.man ? { ...hold(s), manual: s.man.t > 2 ? 1 : 0 } : { manual: t < 0.02 ? 1 : 0 }) }); check('manual 2 s z balansowaniem', r.land?.ids.includes('manual') && r.land.points > 200, r);
+r = run({ time: 6, plan: (s, t) => (s.man ? { back: 1 } : { manual: t < 0.02 ? 1 : 0 }) }); check('manual, sam ogon → gleba', !!r.bail, r);
+r = run({ time: 8, plan: (s, t) => (s.man ? { ...hold(s), manual: s.man.t > 1 ? 1 : 0 } : { ...flipPlan('kick')(s, t), manual: s.state === 'air' && s.vy < -1 ? 1 : 0 }) }); check('kickflip do manuala w jednej linii', r.land?.names.length === 2, r);
 r = run({ plan: flipPlan('kick', 0.3) }); check('kickflip złapany za późno → gleba', !!r.bail, r);
 r = run({ plan: (s) => ({ crouch: s.state === 'roll' && !s.airT && s.charge < 0.5 ? 1 : 0, kick: s.state === 'air' && !s.flip && s.airT > 0.05 ? 1 : 0 }) }); check('kickflip bez łapania → gleba', !!r.bail, r);
 r = run({ plan: spinPlan(-1, Math.PI) }); check('frontside 180', r.land?.ids.includes('fs180'), r);
@@ -40,21 +49,26 @@ r = run({ plan: spinPlan(1, Math.PI / 2 - 0.05, 0) }); check('obrót 90° → gl
 
 // Najazd na murek i poręcz: równolegle, z lekkim skosem. Przeszkoda po prawej (frontside dla regular).
 const balance = (s) => (s.bal + s.balV * 0.35 > 0.02 ? -1 : s.bal + s.balV * 0.35 < -0.02 ? 1 : 0);
-function approach(type, kind, jumpAt, spin = 0, keep = true) {
+function approach(type, kind, jumpAt, spin = 0, keep = true, tap = {}) {
   const p = { type, x: 0, z: 0, a: Math.PI / 2, len: 8, w: type === PROP.RAIL ? 0.06 : 0.7, h: type === PROP.RAIL ? 0.4 : 0.42 };
   const edgeX = -p.w / 2, skew = 0.16; // start po zachodniej stronie, jazda na północ (−z) z odchyleniem w prawo
   const z0 = 4 + 5, x0 = edgeX - (spin ? 0.28 : 0) - Math.tan(skew) * (z0 - 4 + 0.6 + 0.35);
   return run({ v: 5.5, props: [p], x: x0, z: z0, dir: -skew, time: 6, plan: (s) => {
     if (s.state === 'grind') return { side: keep ? balance(s) : 0 };
     if (s.state === 'air' && s.exitSlide) return {};
+    const extra = s.state === 'air' && s.airT > 0.1 ? tap : {};
     const c = s.z > jumpAt && !s.airT ? 1 : 0;
-    return { crouch: c, side: spin && s.state === 'roll' && s.z < jumpAt + 2.2 && s.z > jumpAt ? spin : spin && s.state === 'air' && Math.abs(s.body) + Math.abs(s.spin) / 6 < Math.PI / 2 ? spin : 0, grind: s.state === 'air' && s.vy < 0.6 && s.y < p.h + 0.3 && s.grindT <= 0 ? 1 : 0 };
+    return { ...extra, crouch: c, side: spin && s.state === 'roll' && s.z < jumpAt + 2.2 && s.z > jumpAt ? spin : spin && s.state === 'air' && Math.abs(s.body) + Math.abs(s.spin) / 6 < Math.PI / 2 ? spin : 0, grind: s.state === 'air' && s.vy < 0.6 && s.y < p.h + 0.3 && s.grindT <= 0 ? 1 : 0 };
   } });
 }
 r = approach(PROP.LEDGE, '5050', 5.6); check('50-50 na murku', r.land?.ids.includes('5050'), r);
 r = approach(PROP.RAIL, '5050', 5.6); check('50-50 na poręczy', r.land?.ids.includes('5050'), r);
 r = approach(PROP.RAIL, 'slide', 5.6, 1); check('boardslide na poręczy', r.land?.ids.includes('boardslide'), r);
 r = approach(PROP.LEDGE, 'slide', 5.6, 1); check('boardslide na murku', r.land?.ids.includes('boardslide'), r);
+r = approach(PROP.LEDGE, '5050', 5.6, 0, true, { back: 1 }); check('5-0 na murku', r.land?.ids.includes('50'), r);
+r = approach(PROP.LEDGE, '5050', 5.6, 0, true, { fwd: 1 }); check('nosegrind na murku', r.land?.ids.includes('nosegrind'), r);
+r = approach(PROP.LEDGE, 'slide', 5.6, 1, true, { fwd: 1 }); check('noseslide na murku', r.land?.ids.includes('noseslide'), r);
+r = approach(PROP.LEDGE, 'slide', 5.6, 1, true, { back: 1 }); check('tailslide na murku', r.land?.ids.includes('tailslide'), r);
 r = approach(PROP.RAIL, '5050', 5.6, 0, false); console.log(`     bez balansowania: ${r.bail ? 'gleba, ' + r.bail.reason : 'przejechane'}`);
 
 // Zagroda: najazd na rampy i pady, każdy z dobrą i złą prędkością.
@@ -88,7 +102,7 @@ for (let i = 0; i < 300; i++) {
     if (rand() < 0.03) side = Math.floor(rand() * 3) - 1;
     if (rand() < 0.03) cr = 1 - cr;
     const ox = s.x, oz = s.z;
-    s.update({ fwd: 1, back: 0, side, crouch: cr, kick: rand() < 0.05, heel: rand() < 0.02, shove: rand() < 0.02, grind: rand() < 0.1 }, DT);
+    s.update({ fwd: 1, back: 0, side, crouch: cr, kick: rand() < 0.05, heel: rand() < 0.02, shove: rand() < 0.02, varial: rand() < 0.01, tre: rand() < 0.01, manual: rand() < 0.02, grab: rand() < 0.3, grind: rand() < 0.1 }, DT);
     km += Math.hypot(s.x - ox, s.z - oz) / 1000;
     if (!Number.isFinite(s.x + s.y + s.v) || world.hits(s.x, s.z, s.y, 0.12, 1.7, 0, 0.5)) { bad.push(`(${s.x.toFixed(1)}, ${s.z.toFixed(1)}) ${s.state}`); break; }
   }

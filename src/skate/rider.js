@@ -33,7 +33,7 @@ export class Rider {
   update(s, dt) {
     this.time += dt; const k = (r) => 1 - Math.exp(-dt * r);
     const airborne = s.state === 'air', grind = s.state === 'grind', bail = s.state === 'bail';
-    this.root.position.set(s.x, s.y, s.z); this.root.rotation.set(s.pitch, s.dir, 0, 'YXZ');
+    this.root.position.set(s.x, s.y, s.z); const tip = s.tilt * (s.switched ? -1 : 1); this.root.position.y += Math.abs(s.tilt) * 0.27; this.root.rotation.set(s.pitch + (s.state === 'grind' ? s.tilt : tip), s.dir, 0, 'YXZ');
     // Przysiad: ładowanie, chwila po lądowaniu, zebranie nóg w locie.
     const want = s.charging ? 0.35 + 0.6 * clamp(s.charge / 0.42) : airborne ? (s.airT < 0.1 ? 0.1 : 0.55) : grind ? 0.5 : s.landT < 0.28 ? 0.75 : s.pushT > 0 ? 0.3 : 0.2;
     this.crouch += (want - this.crouch) * k(airborne && s.airT < 0.1 ? 30 : 13); this.air += ((airborne ? 1 : 0) - this.air) * k(14);
@@ -42,7 +42,7 @@ export class Rider {
 
     // Deska: poza flipem trzyma się stóp.
     const b = this.board; let roll = 0, yaw = 0, drop = 0;
-    if (s.flip) { const F = FLIPS[s.flip.type]; if (F.axis === 'roll') roll = -s.flip.ang * F.dir; else yaw = s.flip.ang * F.dir; drop = 0.13 * Math.sin(Math.min(1, s.flip.ang / F.period) * Math.PI); }
+    if (s.flip) { const F = FLIPS[s.flip.type]; if (F.axis === 'roll') { roll = -s.flip.ang * F.dir; yaw = s.flip.ang * (F.spin ?? 0); } else yaw = s.flip.ang * F.dir; drop = 0.13 * Math.sin(Math.min(1, s.flip.ang / F.period) * Math.PI); }
     const pop = airborne && s.popped ? Math.sin(clamp(s.airT / 0.3) * Math.PI) * 0.55 : 0, fifty = grind ? DECK - 0.075 : 0;
     b.position.set(0, DECK - 0.035 + (grind ? -0.055 : 0) - drop, 0); b.rotation.order = 'YXZ';
     b.rotation.set(pop, facing + yaw, roll + (airborne ? 0 : s.lean * -0.16 * clamp(s.v / 2)) - this.sway * 0.12);

@@ -35,7 +35,14 @@ Otwórz adres wypisany w terminalu. `npm run data` można pominąć, bo gotowy p
 | A / D | skręt, a w powietrzu obrót (frontside i backside 180, 360) |
 | Spacja | przytrzymaj i puść w odpowiednim momencie: ollie |
 | J, K, L | w powietrzu: kickflip, heelflip, shove-it; drugie naciśnięcie łapie deskę |
+| U, O | w powietrzu: varial kickflip i 360 flip, łapane tak samo |
+| G | przytrzymaj w powietrzu: grab; puść, zanim dotkniesz ziemi |
 | E | nad krawędzią lub poręczą: 50-50 albo boardslide, zależnie od ustawienia deski; balans A / D |
+| E + W lub S | W lub S naciśnięte dopiero w locie: nosegrind i noseslide albo 5-0 i tailslide |
+| Q | manual (z W: nose manual), balans W / S; łączy triki w jedną linię |
+| R / T | powrót na start / ustawienie startu w tym miejscu |
+
+W Zagrodzie rampy działają jak prawdziwe: pod górę tracisz prędkość, a rozpęd wyrzuca z krawędzi w powietrze.
 
 Liczy się wyczucie: za krótkie lub za długie wybicie, zbyt późne złapanie deski albo niedokręcony obrót kończą się glebą.
 

@@ -1,6 +1,6 @@
 // Fizyka deskorolki. Bez DOM i three.js, więc triki da się testować w Node (scripts/skate-test.mjs).
 // Umiejętność siedzi w czterech rzeczach: naładowanie ollie, złapanie deski, domknięcie obrotu i balans na krawędzi.
-import { FLIPS, describeAir, sideOf } from './tricks.js';
+import { FLIPS, GRINDS, describeAir, sideOf } from './tricks.js';
 
 const PI = Math.PI, DEG = PI / 180;
 export const TUNE = {
@@ -8,6 +8,7 @@ export const TUNE = {
   popMin: 2.5, popRange: 1.6, chargeFull: 0.42, chargeHold: 0.32, // idealne wybicie: 0,42–0,74 s ładowania
   spinMax: 5.4, spinWind: 2.6, spinAccel: 17, windSpin: 3.0,
   catchOk: 52 * DEG, catchPerfect: 18 * DEG, landOk: 50 * DEG, landClean: 22 * DEG,
+  manualPull: 3.4, manualGrow: 1.1, manualKick: 6.2, grabRelease: 0.12, // manual: ucieczka balansu, jej wzrost, siła W/S; grab puść najpóźniej tyle s przed ziemią
   rampLaunch: 1.1, // o tyle m/s musi urwać się wznoszenie, żeby deska wyskoczyła z krawędzi rampy
   grindReach: 0.5, grindAlign: 34 * DEG, slideAlign: 56 * DEG, crash: 2.4,
 };
@@ -28,21 +29,22 @@ export class Skater {
   }
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
   place(x, z, yaw, y = 0) {
-    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: false, state: 'roll', climb: 0, pitch: 0, charge: 0, charging: false, pushT: 0, sincePush: 9,
+    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, sincePush: 9,
       flip: null, flips: [], line: [], ids: [], points: 0, quality: 1, bal: 0, balV: 0, grind: null, grindT: 0, regrind: 0, exitGoal: 0, exitSlide: false, airT: 0, bailT: 0, popY: y, peak: y, popped: false, combo: 1, idle: 9, landT: 9, prevCrouch: false, from: [x, z] });
   }
   get yaw() { return this.dir + this.body; }
   fwd(a = this.dir) { return [-Math.sin(a), -Math.cos(a)]; }
 
-  // input: fwd, back, side (−1 lewo … 1 prawo), crouch (trzymane); kick, heel, shove, grind (naciśnięte w tej klatce)
+  // input: fwd, back, side (−1 lewo … 1 prawo), crouch, grab (trzymane); kick, heel, shove, varial, tre, grind, manual (naciśnięte w tej klatce)
   update(input, dt) {
     const n = Math.max(1, Math.ceil(dt * 120));
     let once = input;
-    for (let i = 0; i < n; i++) { this.step(once, dt / n); once = { ...input, kick: false, heel: false, shove: false, grind: false }; }
+    for (let i = 0; i < n; i++) { this.step(once, dt / n); once = { ...input, kick: false, heel: false, shove: false, varial: false, tre: false, grind: false, manual: false }; }
   }
   step(inp, dt) {
     this.idle += dt; this.landT += dt; this.sincePush += dt; this.pushT -= dt; this.grindT -= dt; this.regrind -= dt;
     if (inp.grind) this.grindT = 0.3;
+    if (inp.manual) this.manT = 0.4; else this.manT -= dt;
     if (this.state === 'bail') { this.stepBail(dt); this.prevCrouch = inp.crouch; return; }
     if (this.idle > 2.2 && this.state === 'roll') this.combo = 1;
     // Ładowanie wybicia działa na ziemi i na krawędzi.
@@ -55,6 +57,8 @@ export class Skater {
       } else this.wind *= Math.exp(-dt * 6);
     }
     this.prevCrouch = inp.crouch;
+    const lean = this.state === 'grind' ? GRINDS[this.grind.id].tilt ?? 0 : this.man ? (this.man.nose ? -0.24 : 0.24) + this.man.bal * -0.08 : 0;
+    this.tilt += (lean - this.tilt) * Math.min(1, dt * 14);
     if (this.state === 'roll') this.stepRoll(inp, dt); else if (this.state === 'air') this.stepAir(inp, dt); else this.stepGrind(inp, dt);
   }
 
@@ -74,7 +78,7 @@ export class Skater {
     this.emit('pop', { power: p });
   }
   startAir() {
-    Object.assign(this, { state: 'air', airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, body: 0, spin: 0, quality: 1 });
+    Object.assign(this, { state: 'air', airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, man: null, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, body: 0, spin: 0, quality: 1 });
   }
 
   advance(dt, k = 1) { // ruch poziomy; k = cosinus nachylenia, bo v liczymy wzdłuż powierzchni
@@ -89,8 +93,11 @@ export class Skater {
     }
   }
   stepRoll(inp, dt) {
-    if (inp.fwd && !this.charging && this.pushT <= 0 && this.v < TUNE.maxPush) { this.v += 1.75 * (1 - this.v / (TUNE.maxPush + 1.2)); this.pushT = 0.72; this.sincePush = 0; this.emit('push'); }
-    this.v = Math.max(0, this.v - (0.2 + 0.011 * this.v * this.v + (inp.back ? 5.5 : 0)) * dt);
+    if (this.manT > 0 && !this.man && this.v > 1.2 && this.landT > 0.1) this.startManual(inp);
+    else if (this.man && inp.manual) this.endManual();
+    if (inp.fwd && !this.man && !this.charging && this.pushT <= 0 && this.v < TUNE.maxPush) { this.v += 1.75 * (1 - this.v / (TUNE.maxPush + 1.2)); this.pushT = 0.72; this.sincePush = 0; this.emit('push'); }
+    this.v = Math.max(0, this.v - (0.2 + 0.011 * this.v * this.v + (inp.back && !this.man ? 5.5 : 0)) * dt);
+    if (this.man && !this.stepManual(inp, dt)) return;
     this.lean += (inp.side * (this.charging ? 0.18 : 1) - this.lean) * Math.min(1, dt * 7);
     this.dir -= this.lean * dt * (this.v < 0.4 ? 1.9 : 2.3 / (1 + this.v * 0.13));
     // Rampa: grawitacja hamuje pod górę, rozpędza w dół i ściąga na bok przy jeździe skosem.
@@ -112,6 +119,11 @@ export class Skater {
 
   stepAir(inp, dt) {
     this.airT += dt; this.pitch *= Math.exp(-dt * 5);
+    // W i S liczą się w locie dopiero po ponownym naciśnięciu: trzymane od odpychania nie zmieniają triku.
+    if (!inp.fwd) this.upF = true; else if (this.upF) this.lateF = true;
+    if (!inp.back) this.upB = true; else if (this.upB) this.lateB = true;
+    this.grabbing = !!inp.grab && !this.flip && this.popped && this.airT > 0.08; this.letGo += dt;
+    if (this.grabbing) { this.grabT += dt; this.letGo = 0; }
     this.vy -= TUNE.gravity * dt; this.y += this.vy * dt; this.peak = Math.max(this.peak, this.y);
     // Obrót ciała: im lepszy zamach przed wybiciem, tym większa prędkość maksymalna.
     const wound = Math.max(0, this.wind * inp.side), max = TUNE.spinMax + TUNE.spinWind * wound;
@@ -127,9 +139,9 @@ export class Skater {
     if (this.y <= f) { this.y = f; this.land(); }
   }
   stepFlip(inp, dt) {
-    const key = inp.kick ? 'kick' : inp.heel ? 'heel' : inp.shove ? 'shove' : null;
+    const key = inp.kick ? 'kick' : inp.heel ? 'heel' : inp.shove ? 'shove' : inp.varial ? 'varial' : inp.tre ? 'tre' : null;
     if (!this.flip) {
-      if (key && this.popped && this.airT > 0.02) { this.flip = { type: key, ang: 0 }; this.emit('flip', { type: key }); }
+      if (key && this.popped && !this.grabbing && this.airT > 0.02) { this.flip = { type: key, ang: 0 }; this.emit('flip', { type: key }); }
       return;
     }
     const F = FLIPS[this.flip.type];
@@ -145,10 +157,11 @@ export class Skater {
   }
 
   record({ ids, names, points }, q = 1) { this.ids.push(...ids); this.line.push(...names); this.points += points * q; }
-  airTrick(half) { return describeAir({ half, sw: this.switched, flips: this.flips, height: this.peak - this.popY, popped: this.popped, ramped: this.ramped }); }
+  airTrick(half) { return describeAir({ half, sw: this.switched, flips: this.flips, height: this.peak - this.popY, popped: this.popped, ramped: this.ramped, grab: this.grabT, grabName: this.lateF ? 'Nose' : this.lateB ? 'Tail' : this.body > 0.6 ? 'Melon' : 'Indy' }); }
 
   land() {
     if (this.flip) return this.bail(this.flip.bad ? 'Złapana bokiem' : 'Deska niezłapana');
+    if (this.grabT > 0.16 && this.letGo < TUNE.grabRelease) return this.bail('Za późno puszczona deska');
     const half = Math.round(this.body / PI), exit = this.exitSlide, err = Math.abs(this.body - half * PI);
     if (err > TUNE.landOk) return this.bail(half === 0 || Math.abs(this.body) < Math.abs(half) * PI ? 'Obrót niedokręcony' : 'Obrót przekręcony');
     const clean = err < TUNE.landClean, g = this.world.slope(this.x, this.z, this.y);
@@ -161,6 +174,11 @@ export class Skater {
     this.record(this.airTrick(exit ? 0 : half), this.quality);
     if (half % 2) this.switched = !this.switched;
     this.body = 0; this.spin = 0; this.vy = 0; this.state = 'roll'; this.exitSlide = false; this.landT = 0; this.wind = 0;
+    if (this.manT > 0 && this.v > 1.2 && clean) { this.startManual(null); return; }
+    this.bank(clean);
+  }
+  // Zapisuje całą linię trików do wyniku.
+  bank(clean = true) {
     if (this.line.length) {
       const total = Math.round(this.points * this.combo * (1 + 0.25 * (this.line.length - 1)));
       this.score += total; this.ids.forEach((i) => this.done.add(i));
@@ -170,6 +188,24 @@ export class Skater {
     }
     this.line = []; this.ids = []; this.points = 0;
   }
+
+  // Manual: jazda na dwóch kołach. W dociska nos, S ogon; przechył do tyłu to gleba, do przodu tylko koniec (w nose manualu odwrotnie).
+  startManual(inp) {
+    const nose = inp ? !!inp.fwd : this.lateF;
+    this.man = { nose, t: 0, bal: (this.rand() < 0.5 ? -1 : 1) * (0.1 + 0.12 * this.rand()), balV: 0 }; this.manT = 0; this.charging = false; this.pushT = 0;
+    const id = nose ? 'nosemanual' : 'manual', name = nose ? 'Nose manual' : 'Manual';
+    this.line.push(name); this.ids.push(id); this.points += 60; this.emit('manual', { name });
+  }
+  stepManual(inp, dt) {
+    const m = this.man; m.t += dt;
+    const wobble = Math.sin(m.t * 4.1) * 0.5 + (this.rand() - 0.5) * 1.5;
+    m.balV += (m.bal * (TUNE.manualPull + TUNE.manualGrow * m.t) + wobble + (inp.fwd - inp.back) * TUNE.manualKick - m.balV * 1.2) * dt; m.bal += m.balV * dt;
+    this.points += (m.nose ? 150 : 120) * dt;
+    if (Math.abs(m.bal) > 1) { if (m.bal > 0 === m.nose) { this.bail(m.nose ? 'Przez nos' : 'Za mocno na ogon'); return false; } this.endManual(); }
+    else if (this.v < 0.7) this.endManual();
+    return true;
+  }
+  endManual() { if (!this.man) return; if (this.man.t < 0.45) { this.line.pop(); this.ids.pop(); } this.man = null; this.manT = 0; this.bank(true); }
 
   tryGrind() {
     const T = TUNE, [fx, fz] = this.fwd(), ci = Math.floor((this.x * 2) / 40), cj = Math.floor((this.z * 2) / 40);
@@ -194,14 +230,15 @@ export class Skater {
     const half = kind === '5050' ? Math.round(rel / PI) : 0, air = this.airTrick(half);
     if (half || this.flips.length) this.record(air, this.quality);
     const [nx, nz] = this.fwd(this.yaw), noseOver = (nx * Math.cos(edgeYaw) - nz * Math.sin(edgeYaw)) * right * (this.switched ? -1 : 1) > 0;
-    const id = kind === '5050' ? '5050' : noseOver ? 'boardslide' : 'lipslide', name = `${sideName} ${kind === '5050' ? '50-50' : id}`;
+    const id = kind === '5050' ? (this.lateF ? 'nosegrind' : this.lateB ? '50' : '5050') : this.lateF ? 'noseslide' : this.lateB ? 'tailslide' : noseOver ? 'boardslide' : 'lipslide', G = GRINDS[id], name = `${sideName} ${G.name}`;
+    const away = -Math.sign(right) || 1, shift = G.off ? [Math.cos(edgeYaw) * away * G.off, -Math.sin(edgeYaw) * away * G.off] : [0, 0];
     this.v *= Math.abs(along); this.dir = edgeYaw;
     if (half % 2) this.switched = !this.switched;
     this.body = kind === '5050' ? 0 : Math.sign(rel) * PI / 2;
     const off = kind === '5050' ? acute / T.grindAlign : (PI / 2 - acute) / (PI / 2 - T.slideAlign);
     this.bal = (this.rand() < 0.5 ? -1 : 1) * (0.08 + 0.22 * off + 0.15 * (bd / T.grindReach)); this.balV = 0;
-    Object.assign(this, { state: 'grind', grind: { ...best, sgn, kind, id, name, time: 0, rail: best.e.rail }, y: best.e.y, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0 });
-    this.line.push(name); this.ids.push(id); this.points += kind === '5050' ? 200 : 280;
+    Object.assign(this, { state: 'grind', grind: { ...best, sgn, kind, id, name, shift, hard: G.hard, time: 0, rail: best.e.rail }, y: best.e.y, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0 });
+    this.line.push(name); this.ids.push(id); this.points += G.points;
     this.emit('grind', { name });
     return true;
   }
@@ -209,12 +246,12 @@ export class Skater {
     const g = this.grind;
     g.time += dt; g.t += g.sgn * this.v * dt;
     this.v = Math.max(0, this.v - (g.rail ? 0.45 : 0.9) * dt);
-    this.x = g.e.ax + g.ux * g.t; this.z = g.e.az + g.uz * g.t;
+    this.x = g.e.ax + g.ux * g.t + g.shift[0]; this.z = g.e.az + g.uz * g.t + g.shift[1];
     // Odwrócone wahadło: samo ucieka coraz szybciej, A/D kontruje.
     const wobble = Math.sin(g.time * 5.3 + g.t) * 0.5 + (this.rand() - 0.5) * 1.6;
-    this.balV += (this.bal * (5 + 3 * g.time) + wobble + inp.side * 7.5 - this.balV * 1.1) * dt;
+    this.balV += (this.bal * (5 + 3 * g.time) * g.hard + wobble + inp.side * 7.5 - this.balV * 1.1) * dt;
     this.bal += this.balV * dt;
-    this.points += 160 * dt;
+    this.points += 160 * g.hard * dt;
     if (Math.abs(this.bal) > 1) return this.bail('Utrata balansu');
     if (this.v < 0.5) { this.vy = 0.4; this.leaveGrind(inp); return; }
     if (g.t < 0 || g.t > g.L) { this.vy = 0.55; this.leaveGrind(inp); }
@@ -234,7 +271,7 @@ export class Skater {
   bail(reason) {
     if (this.state === 'bail') return;
     this.emit('bail', { reason, lost: this.line });
-    Object.assign(this, { state: 'bail', bailT: 0, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0 });
+    Object.assign(this, { state: 'bail', bailT: 0, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0, man: null, manT: 0, grabbing: false, grabT: 0 });
   }
   stepBail(dt) {
     this.bailT += dt; this.v *= Math.exp(-dt * 3.2); this.vy -= TUNE.gravity * dt; this.y += this.vy * dt;

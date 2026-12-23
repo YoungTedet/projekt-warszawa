@@ -1,7 +1,7 @@
 import './skate.css';
 import { GOALS } from '../skate/tricks.js';
 
-const KEYS = [['W', 'odpychanie'], ['S', 'hamowanie'], ['A D', 'skręt, a w locie obrót'], ['Spacja', 'przytrzymaj i puść: ollie'], ['J', 'kickflip, J ponownie: złap deskę'], ['K', 'heelflip'], ['L', 'shove-it'], ['E lub I', 'ślizg po krawędzi'], ['B', 'zejdź z deski']];
+const KEYS = [['W', 'odpychanie'], ['S', 'hamowanie'], ['A D', 'skręt, a w locie obrót'], ['Spacja', 'przytrzymaj i puść: ollie'], ['J', 'kickflip, J ponownie: złap deskę'], ['K', 'heelflip'], ['L', 'shove-it'], ['U', 'varial kickflip'], ['O', '360 flip'], ['G', 'przytrzymaj w locie: grab, puść przed ziemią'], ['E lub I', 'ślizg po krawędzi; W lub S w locie zmienia rodzaj'], ['Q', 'manual, balans W i S (z W: nose manual)'], ['R', 'wróć na start'], ['T', 'ustaw tu start'], ['B', 'zejdź z deski']];
 
 // Wskaźniki deskorolki: wybicie, łapanie deski, balans, wynik i lista trików.
 export function createSkateHud(root, { onToggle }) {
@@ -25,11 +25,11 @@ export function createSkateHud(root, { onToggle }) {
     score(n, best, combo) { $('.score b').textContent = n.toLocaleString('pl-PL'); $('.score span').textContent = `${combo > 1 ? `Seria ×${combo}. ` : ''}Rekord ${best.toLocaleString('pl-PL')}`; },
     done(set) { el.querySelectorAll('.goals li').forEach((li) => li.classList.toggle('ok', set.has(li.dataset.id))); },
     // charge: 0…1 skali, flipT: 0…1 (1 = deska wróciła pod stopy), bal: −1…1; null chowa wskaźnik
-    meters({ charge, zone, flipT, flipZone, flipName, balance }) {
+    meters({ charge, zone, flipT, flipZone, flipName, balance, balanceKeys }) {
       show(pop, charge != null); show(flip, flipT != null); show(bal, balance != null);
       if (charge != null) { pop.style.setProperty('--v', charge); pop.style.setProperty('--a', zone[0]); pop.style.setProperty('--b', zone[1]); pop.classList.toggle('hit', charge >= zone[0] && charge <= zone[1]); }
       if (flipT != null) { flip.style.setProperty('--v', flipT); flip.style.setProperty('--a', 1 - flipZone); flip.style.setProperty('--b', 1); flip.classList.toggle('hit', flipT > 1 - flipZone); flip.lastElementChild.textContent = flipName; }
-      if (balance != null) { bal.style.setProperty('--v', balance / 2 + 0.5); bal.classList.toggle('hit', Math.abs(balance) < 0.45); bal.classList.toggle('warn', Math.abs(balance) > 0.72); }
+      if (balance != null) { bal.lastElementChild.textContent = `Balans: ${balanceKeys}`; bal.style.setProperty('--v', balance / 2 + 0.5); bal.classList.toggle('hit', Math.abs(balance) < 0.45); bal.classList.toggle('warn', Math.abs(balance) > 0.72); }
     },
   };
 }
