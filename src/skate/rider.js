@@ -150,11 +150,11 @@ export class Rider {
       if (g === 'nose') { hF = [0.02, y + 0.02, -0.4]; hB = [-0.2, hip[1] + 0.72, 0.55]; spine[0] = 0.5; hip[2] = -0.06; } else if (g === 'tail') { hB = [0.02, y + 0.02, 0.4]; hF = [0.1, hip[1] + 0.7, -0.6]; spine[0] = -0.3; chest[0] = -0.25; hip[2] = 0.12; } else if (g === 'melon') { hF = [-0.13, y, -0.02]; hB = [-0.25, hip[1] + 0.75, 0.5]; spine[0] = -0.1; } else if (g === 'mute') { hF = [0.13, y, -0.1]; hB = [-0.2, hip[1] + 0.75, 0.55]; spine[0] = 0.15; } else if (g === 'stale') { hB = [-0.14, y, 0.12]; hF = [0.1, hip[1] + 0.75, -0.55]; spine[0] = -0.3; } else if (g === 'double') { hF = [0.13, y, -0.16]; hB = [0.13, y, 0.16]; spine[0] = 0; } else { hB = [0.13, y, 0.05]; hF = [0.0, hip[1] + 0.75, -0.55]; spine[0] = -0.12; }
     }
     // Tułów zostaje bliżej pionu, gdy deska się pochyla (manual, rampa).
-    const lay = s.pitch, over = -(this.root.rotation.x - lay) * 0.85 - lay * 0.3, up = (p) => { const y = p[1] - TOP; return [p[0], TOP + y * Math.cos(over), p[2] + y * Math.sin(over)]; };
+    const lay = s.pitch, over = -(this.root.rotation.x - lay) * 0.85 - lay * (airborne ? 0.55 : 0.3), up = (p) => { const y = p[1] - TOP; return [p[0], TOP + y * Math.cos(over), p[2] + y * Math.sin(over)]; };
     this.tilt.rotation.order = 'YXZ'; this.tilt.rotation.set(0, 0, -(airborne ? 0 : s.lean * clamp(s.v / 5) * 0.32) - (grind ? s.bal * 0.36 + this.G.sway * sg : 0)); this.tilt.position.set(0, 0, 0);
     this.turn.rotation.y = facing + turnOff;
 
-    hip = up(hip); hF = up(hF); hB = up(hB);
+    hip = up(hip); hF = up(hF); hB = up(hB); const rise = -lay * (airborne ? 0.55 : 0.3); pelvis[2] += rise * 0.7; look[2] += rise * 0.8; // na rampie tułów i głowa też wracają ku pionowi, nie tylko biodra
 
     // Lustro dla ustawienia switch, potem sprężyny już w układzie postaci.
     const m3 = (p) => [p[0], p[1], p[2] * sg], e3 = (e) => [e[0] * sg, e[1], e[2] * sg], S = this.sp, fast = grabbed ? 30 : 0;

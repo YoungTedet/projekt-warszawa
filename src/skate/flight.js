@@ -10,6 +10,8 @@ const TILT = track([[0, 1], [0.1, 0.98], [0.17, 0.88], [0.25, 0.62], [0.34, 0.26
 const LEGS = track([[0, 0.62], [0.08, 0.76], [0.22, 0.6], [0.38, 0.45], [0.58, 0.45], [0.82, 0.66], [1, 0.74]]);
 // Zeskok z krawędzi bez wybicia: odepchnięcie, kolana pod siebie, nogi wysunięte do styku, ale nie proste.
 const HOP = track([[0, 0.55], [0.2, 0.66], [0.52, 0.5], [0.74, 0.52], [1, 0.66]]);
+// Lot z rampy: na krawędzi wyprost, w powietrzu kolana pod sobą, przed powrotem na łuk nogi sięgają do nawierzchni.
+const FLOAT = track([[0, 0.68], [0.3, 0.48], [0.68, 0.45], [0.88, 0.58], [1, 0.66]]);
 const TAIL = { r: Math.hypot(0.4, 0.065), a: Math.atan2(0.065, 0.4), y: 0.08 }; // spód ogona w układzie deski
 export const RISE = 18; // rad/s: tak szybko nos idzie w górę przy wybiciu (ok. 1000 °/s w modelu ollie)
 
@@ -24,7 +26,7 @@ export function flightOf(s, g, floor) {
     if (s.nollie) pitch = -pitch;
   }
   if (s.grabbing) pitch *= 0.2;
-  const legs = rise ? lerp(Math.max(0.62, LEGS(f)), LEGS(f), high) + (flip ? 0.13 * Math.sin(clamp(a) * Math.PI) : 0) : s.left ? HOP(clamp(s.airT / (s.airT + (fallTime(s.y, s.vy, Math.min(s.y, s.leap?.y ?? floor), g) ?? 0) + 1e-3))) : lerp(0.66, 0.56, Math.sin(clamp(f) * Math.PI)); // po ślizgu: odepchnięcie od krawędzi, lekkie podciągnięcie kolan, nogi gotowe na ziemię
+  const legs = rise ? lerp(Math.max(0.62, LEGS(f)), LEGS(f), high) + (flip ? 0.13 * Math.sin(clamp(a) * Math.PI) : 0) : s.left ? HOP(clamp(s.airT / (s.airT + (fallTime(s.y, s.vy, Math.min(s.y, s.leap?.y ?? floor), g) ?? 0) + 1e-3))) : s.ramped ? FLOAT(f) : lerp(0.66, 0.56, Math.sin(clamp(f) * Math.PI)); // po ślizgu: odepchnięcie od krawędzi, lekkie podciągnięcie kolan, nogi gotowe na ziemię
   // Lot poniżej miejsca wybicia: kolana zostają podciągnięte, a nogi prostują się dopiero w ostatniej ćwierci sekundy.
   const low = s.leap?.y ?? floor, wait = s.vy < 0 && !s.lock && s.popY - low > 0.4 ? ease(clamp(((fallTime(s.y, s.vy, low, g) ?? 0) - 0.1) / 0.2)) : 0;
   return { f, rise, high, near, a, pitch, legs: lerp(lerp(legs, 0.47, wait), s.lock ? 0.6 : s.popY - low > 1 ? 0.73 : lerp(0.65, 0.72, high), ease(near)), lift: 0.06 * Math.sin(f * Math.PI) * (1 - ease(near)), drop: flip ? 0.11 * Math.sin((a % 1) * Math.PI) : 0 };
