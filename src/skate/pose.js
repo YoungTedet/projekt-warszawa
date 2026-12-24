@@ -32,6 +32,18 @@ export function cruise(T, v, toe, dist) {
     hF: [0.14 + 0.03 * n, -0.05 + 0.1 * k + 0.02 * noise(T, 5) + bump * 3, -0.3 - 0.1 * k], hB: [0.17 - 0.03 * n - 0.1 * k, 0.02 + 0.07 * k + 0.02 * noise(T, 8) + bump * 4, 0.27 + 0.13 * k], yawF: 0.52, yawK: 0.12 + 0.03 * n };
 }
 
+// Chwyty. at: miejsca na desce [dłoń F (przednia) albo B (tylna), x, y, z krawędzi, kierunek od krawędzi do środka blatu x, z]; hip: biodra nad blatem;
+// free: wolna dłoń, y względem bioder; deck: dodatkowe pochylenie deski [nos w górę, skręt, palce w górę]. Która ręka i która krawędź: docs/referencje-deska.md.
+export const GRAB = {
+  indy: { at: [['B', 0.1, 0, 0.05, -1, 0]], hip: [-0.18, 0.4, 0.05], pelvis: [0.12, 0.66, 0.16], spine: [0.15, 0.48, 0.16], chest: [0.28, 0.36, 0.16], look: [1.2, 0.35, 0], free: [0.05, 0.72, -0.56], deck: [0.12, 0, 0.1] }, // tylna dłoń między kolanami, przednia ręka w górę
+  melon: { at: [['F', -0.1, 0, -0.03, 1, 0]], hip: [0.06, 0.34, 0.02], pelvis: [0.45, 0.1, -0.3], spine: [0.4, 0.08, -0.38], chest: [0.35, 0.06, -0.36], look: [1.35, 0.2, 0], free: [-0.1, 0.78, 0.5], deck: [0.16, 0, -0.34] }, // kolana w przód, pięty pod siebie, bok złożony do krawędzi od pięt
+  mute: { at: [['F', 0.1, 0, -0.09, -1, 0]], hip: [-0.18, 0.4, 0.08], pelvis: [-0.15, 0.6, -0.1], spine: [-0.25, 0.42, -0.08], chest: [-0.3, 0.3, -0.05], look: [0.95, 0.4, 0], free: [-0.35, 0.5, 0.5], deck: [-0.06, -0.28, 0.06] }, // przednie ramię sięga przed kolano, barki zamknięte, deska skręcona
+  stale: { at: [['B', -0.1, 0, 0.09, 1, 0]], hip: [0.07, 0.36, 0.0], pelvis: [-0.4, 0.14, 0.36], spine: [-0.35, 0.1, 0.42], chest: [-0.35, 0.1, 0.36], look: [1.3, 0.25, 0], free: [0.3, 0.55, -0.5], deck: [0.1, 0, -0.28] }, // tylna ręka za nogą, klatka otwarta, przednia ręka przed sobą
+  nose: { at: [['F', 0, 0.06, -0.4, 0, 1]], hip: [-0.12, 0.41, -0.04], pelvis: [0.4, 0.44, -0.24], spine: [0.35, 0.32, -0.25], chest: [0.3, 0.22, -0.2], look: [1.45, 0.5, 0], free: [-0.2, 0.7, 0.5], deck: [0.34, 0, 0] }, // nos podciągnięty do dłoni, tylna noga prostsza
+  tail: { at: [['B', 0, 0.06, 0.4, 0, -1]], hip: [-0.12, 0.44, 0.02], pelvis: [-0.3, 0.38, 0.24], spine: [-0.3, 0.28, 0.26], chest: [-0.3, 0.2, 0.22], look: [1.1, 0.3, 0], free: [0.18, 0.62, -0.6], deck: [-0.34, 0, 0] }, // ogon podciągnięty, przednia noga wyciągnięta, wzrok do przodu
+  double: { at: [['F', 0.1, 0, -0.08, -1, 0], ['B', 0.1, 0, 0.1, -1, 0]], hip: [-0.22, 0.38, 0.02], pelvis: [0.05, 0.75, 0], spine: [0, 0.5, 0], chest: [0, 0.36, 0], look: [0.9, 0.5, 0], free: [0, 0, 0], deck: [0, 0, 0.16] }, // obie dłonie między stopami, najciaśniej złożony
+};
+
 // Ślizg. Rodzaj krawędzi i ustawienie deski dają postawę (STANCE), a ruch bierze się z trzech rzeczy: wejścia (prędkość opadania wciska
 // kolana), balansu z fizyki (biodra uciekają w jedną stronę, ręce i barki w drugą) i stałych drobnych poprawek, większych przy dużej prędkości.
 // [ugięcie, biodra ku ogonowi, skręt miednicy, skręt klatki, pochylenie, przechył ku ogonowi, dłoń przednia, dłoń tylna, stopa przednia z, stopa tylna z]

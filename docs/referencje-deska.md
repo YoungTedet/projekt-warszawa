@@ -27,6 +27,21 @@ Obejrzane klatka po klatce w przeglądarce (nic nie pobrano), przeliczone na uł
 | nose manual, manual | youtu.be/XBimbXnqJQE | Noga nad kółkami prawie prosta, druga mocno ugięta, tułów w pionie, ręce uniesione nad barki i ruchome. |
 | gleba | youtu.be/zW7U4l0Iq1o, 56–71 s i 112–143 s | Gdy deska staje, ciało leci dalej: dłonie na ziemi, biodra, bok lub plecy, nogi w górę. Gdy deska ucieka do przodu: siad z podparciem dłońmi za plecami, noga w górze. Deska odjeżdża osobno. |
 
+### Rampa i chwyty (opisy, nie nagrania)
+
+Informacje z opisów trików, czytanych w streszczeniach wyszukiwarki. Sylwetki (`GRAB`), krzywa nóg `FLOAT` i ruch rąk w locie są dobrane na oko i nie były mierzone z nagrań.
+
+| Chwyt | Ręka | Miejsce na desce |
+|---|---|---|
+| indy | tylna | krawędź od palców, między stopami |
+| melon | przednia | krawędź od pięt, między stopami |
+| mute | przednia | krawędź od palców, między stopami, bliżej przedniej |
+| stalefish | tylna | krawędź od pięt, ręka za nogą |
+| nosegrab, tailgrab | przednia, tylna | nos, ogon |
+| double | obie | krawędź od palców |
+
+Źródła chwytów: skateboardhere.com/skateboard-grabs.html, boardriders.com/en-gb/skateboard-glossary, en.wikipedia.org/wiki/Indy_grab, redbull.com/us-en/the-art-of-the-ollie-grab. Double nie ma tam osobnego opisu, jest wymyślony na wzór indy i mute. Najazd na quarter z ugiętymi kolanami: skatedeluxe.com/blog/en/trick-tips/skateboard/transition/how-to-fs-ollie. Tego, kiedy dokładnie prostować i podciągać nogi, źródła nie podają.
+
 Model i czasy faz ollie z artykułu: J. T. Heinen i in., *Maximizing Ollie Height by Optimizing Control Strategy and Skateboard Geometry Using Direct Collocation*, engrxiv.org/preprint/view/3171. Ten sam film (inne ujęcie, start liczony od przysiadu): uderzenie ogona 0,181 s, przednia stopa przy nosie 0,303, tylna wraca na deskę 0,431, deska w poziomie 0,543, szczyt 0,676, kółka na ziemi 1,097 s. W modelu prędkość kątowa deski spada przy uderzeniu z 1082 do 286 °/s, a pionowa rośnie z 3 do 5 m/s.
 
 Wniosek dla gry: obrót deski we flipie ma mieć stałe tempo od kopnięcia do złapania, bo między nimi nic na nią nie działa. Dlatego okna łapania zostały takie same.

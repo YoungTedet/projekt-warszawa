@@ -23,7 +23,7 @@ export class Sound {
     const b = (this.noise = x.createBuffer(1, x.sampleRate * 3, x.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
     this.loop('roll', 'bandpass', 420, 0.7); this.loop('rattle', 'bandpass', 1900, 1.4); this.loop('grind', 'bandpass', 2900, 3.5); this.loop('slide', 'bandpass', 1250, 1.6); this.loop('squeak', 'bandpass', 2600, 9); this.loop('whir', 'bandpass', 3100, 6);
     this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5); this.loop('wind', 'bandpass', 700, 0.5); this.loop('leaves', 'bandpass', 3400, 0.4); this.loop('water', 'bandpass', 2300, 0.45); this.loop('splash', 'bandpass', 700, 0.6);
-    this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6);
+    this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6); this.loop('breath', 'bandpass', 1300, 0.8);
     this.voices = Array.from({ length: 5 }, () => this.vehicle()); this.tram = this.tramVoice();
     setTimeout(() => this.babble(), 50);
   }
@@ -76,6 +76,9 @@ export class Sound {
   // Fugi pod kółkami: przednia oś, potem tylna.
   joints(d) { const s = this.rider; if (!s || s.state !== 'roll' || s.v < 0.4) return; const [, gap, k] = ROLL[this.ground] ?? ROLL.plyty; if (!gap) return; this.rolled += d; if (this.rolled < gap) return; this.rolled %= gap; const g = k * clamp(0.12 + s.v / 9) * 0.5, axle = 0.41 / Math.max(0.6, s.v), f = 780 + rnd() * 160; this.hit(f, 0.03, g, 2.2); if (gap > 0.3 && !s.man) this.hit(f * 0.86, 0.035, g * 0.85, 2.2, 'bandpass', { delay: axle }); }
   step(ground, k = 1) { k *= 2.1; const [f, q, g, tick] = STEP[ground] ?? STEP.plyty, v = 0.85 + rnd() * 0.3; if (ground === 'trawa') { this.hit(1500 * v, 0.13, 0.06 * k, 0.5); this.hit(300 * v, 0.09, 0.07 * k, 0.8, 'bandpass', { delay: 0.02 }); return; } this.hit(f * v, 0.07, 0.15 * g * k, q); if (tick) this.hit(tick * v, 0.025, 0.05 * k, 1.5); this.hit(f * 0.8 * v, 0.06, 0.08 * k, q, 'bandpass', { delay: 0.055 + rnd() * 0.02 }); if (tick) this.hit(2600, 0.09, 0.012 * k, 0.5, 'bandpass', { delay: 0.03 }); }
+
+  // Oddech biegnącego: pierwsza połowa fazy to wdech (wyższy, krótszy), druga wydech; słychać go od zmęczenia ok. 0,35.
+  breathe(effort, phase) { const k = clamp((effort - 0.35) / 0.65); if (!k && !this.breathed) return; this.breathed = k > 0; const p = phase - Math.floor(phase), w = Math.sin(((p * 2) % 1) * Math.PI), out = p >= 0.5; this.set('breath', k * (0.3 + 0.7 * k) * w * w * (out ? 0.07 : 0.045), out ? 900 : 1700, 0.04); }
 
   // ---------- pojazdy ----------
   vehicle() { // szum opon + pomruk silnika; efekt Dopplera przez tempo odtwarzania i wysokość tonu
@@ -167,7 +170,9 @@ export class Sound {
     if (e.city && !this.places) { this.places = new Places(e.city); this.pools = fountains(e.city); } if (!this.ctx || !this.places || dt <= 0) return;
     const p = this.me ?? { ...e, vx: 0, vz: 0 }, dx = e.x - p.x, dz = e.z - p.z, moved = Math.hypot(dx, dz), jump = moved > 4, k = Math.min(1, dt * 8); this.me = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, vx: jump ? 0 : p.vx + (dx / dt - p.vx) * k, vz: jump ? 0 : p.vz + (dz / dt - p.vz) * k };
     this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = underfoot(this.places.at(e.x, e.z), e.y, e.board && this.rider?.state === 'air'); this.green = e.y < -1.5 ? 0 : this.places.trees(e.x, e.z); }
-    if (!jump && !e.flying) { if (e.board) this.joints(moved); else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
+    if (!jump && !e.flying) { if (e.board) this.joints(moved); else if (e.step !== undefined) { if (e.step) this.step(this.ground, e.step); } else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
+    if (e.land > 3 && !e.board && !e.flying) { const k = clamp((e.land - 3) / 6); this.hit(95, 0.16, 0.5 + 0.9 * k, 0.9, 'lowpass'); this.hit(240, 0.09, 0.25 + 0.4 * k, 1); } // zeskok pieszo: głuche uderzenie całym ciałem
+    this.breathe(e.board || e.flying ? 0 : e.effort ?? 0, e.breath ?? 0);
     const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); if (T?.sim && this.voices && slow) this.pass(T.sim, 0.1);
     if (slow) {
       const near = T ? T.loudness(e.x, e.z) : 0, day = (e.night ? 0.45 : e.golden ? 0.9 : 1) * (1 - 0.92 * deep); this.metro(e, deep); this.set('city', (0.46 + 0.56 * near) * day * (0.45 + 0.55 / (1 + e.y / 200)) * (1 - 0.35 * this.green), 170 + 80 * near, 0.4); this.set('hum', (0.036 + 0.1 * near) * day * (1 - 0.4 * this.green), 430, 0.4); this.set('wind', Math.min(0.14, e.y / 800), 500 + Math.min(500, e.y * 2), 0.4); this.set('leaves', 0.028 * this.green * (0.6 + 0.4 * Math.sin(this.t * 0.4)) * low, 3200, 0.5);

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { pathToFileURL } from 'node:url';
 import { CollisionWorld } from '../src/player/collision.js';
 import { propSolid, propEdges, PROP } from '../src/data/props.js';
+import { zagrodaSolids, toWorld, FRAME } from '../src/skate/zagroda.js';
 
 const base = process.argv[2] ? pathToFileURL(`${process.argv[2]}/`).href : new URL('../src/', import.meta.url).href;
 const { Rider } = await import(`${base}skate/rider.js`), { Skater, LEVELS } = await import(`${base}skate/skater.js`), { FLIPS } = await import(`${base}skate/tricks.js`), { solve } = await import(`${base}people/rig.js`), { grindPose } = await import(`${base}skate/pose.js`).catch(() => ({}));
@@ -76,6 +77,28 @@ for (const [n, , r] of down) { let low = 1, at = ''; for (const f of r.F) if (f.
     const M = measure(F.slice(j - 6, e + 40)); ok(`${n}: zeskok bez szarpnięć, stopy na desce`, M.hip < 0.075 && M.foot < 0.03, `biodra ${cm(M.hip)} cm/kl., stopa od blatu ${cm(M.foot)} cm`);
   }
   for (const n of ['ollie', 'ollie małe']) { const F = get(n)[2].F, i = F.findIndex((q, k) => k && q.state === 'roll' && F[k - 1].state === 'air'), l = F.slice(i, i + 60).map(leg), m = Math.min(...l), at = l.indexOf(m) * DT; ok(`${n}: ugięcie po lądowaniu z opóźnieniem i powrotem`, at > 0.08 && at < 0.35 && l.at(-1) > m + 0.12, `najniżej po ${at.toFixed(2)} s: ${cm(m)} cm, potem ${cm(l.at(-1))} cm`); }
+}
+// Sylwetka na quarterze Zagrody: przysiad przed łukiem, tułów blisko pionu także po obrocie o 180°, kolana pod sobą, dłoń naprawdę na desce.
+{ const w = new CollisionWorld({ minX: -500, maxX: 500, minZ: -500, maxZ: 500 }), fi = (FRAME.angle * Math.PI) / 180, B = (d, [b, q], M) => V(...[0, 4, 8].map((r) => d[b * 12 + r] * q[0] + d[b * 12 + r + 1] * q[1] + d[b * 12 + r + 2] * q[2] + d[b * 12 + r + 3])).applyMatrix4(M); zagrodaSolids().forEach((q) => w.add(q));
+  const quarter = ({ goofy = false, turn = 0, grab = null } = {}) => {
+    const s = new Skater(w, [], () => {}), r = new Rider({ add() {} }), [x, z] = toWorld(-20, -7.2), F = []; let j; r.fig.pose = (P) => { j = solve(P, r.fig.data); j.hip = P.hip; return j; }; s.help = LEVELS.normalny; s.goofy = goofy; s.place(x, z, Math.atan2(-Math.cos(fi), -Math.sin(fi))); s.v = 7.2;
+    for (let t = 0; t < 2.9; t += DT) {
+      const up = s.state === 'air'; s.update({ ...none, side: up && Math.abs(s.body) + Math.abs(s.spin) / 5.5 < Math.PI ? turn : 0, grab: grab && up && s.vy > -1.6 ? 1 : 0, grabId: grab }, DT); r.update(s, DT); r.root.updateMatrixWorld(true);
+      const M = r.fig.mesh.parent.matrixWorld, d = r.fig.data, hip = B(d, BONEP.biodra, M), chest = B(d, BONEP.klatka, M).sub(hip), inv = r.board.matrixWorld.clone().invert(), W = (p) => V(...p).applyMatrix4(M), feet = [W(j.footL), W(j.footR)];
+      F.push({ t, state: s.state, y: s.y, grabT: s.grabbing ? s.grabT : 0, lean: Math.acos(chest.y / chest.length()) / DEG, leg: hip.distanceTo(feet[0].clone().add(feet[1]).multiplyScalar(0.5)), hip, hands: [W(j.handL), W(j.handR)], rot: new THREE.Quaternion().setFromRotationMatrix(r.board.matrixWorld), miss: Math.max(0, ...Object.entries(r.hold ?? {}).map(([k, c]) => V(...c).distanceTo(V(...j[k === 'L' ? 'handL' : 'handR'])))), shape: [j.handL, j.handR, j.neck, j.hip].map((p) => W(p).applyMatrix4(inv)) });
+    }
+    return { F, s, air: F.filter((f) => f.state === 'air') };
+  };
+  const mid = (l, a = 0.2, b = 0.85) => l.slice(Math.floor(l.length * a), Math.floor(l.length * b)), top = (l, k) => Math.max(...l.map((f) => f[k])), low = (l, k) => Math.min(...l.map((f) => f[k])), Q = quarter(), first = Q.F.findIndex((f) => f.y > 0.02), arc = Q.F.slice(0, first), climb = Q.F.filter((f, i) => f.state === 'roll' && f.y > 0.5 && i < Q.F.findIndex((q) => q.state === 'air'));
+  ok('quarter: przysiad tuż przed łukiem', arc[20].leg - arc.at(-1).leg > 0.04, `biodra ${cm(arc[20].leg)} → ${cm(arc.at(-1).leg)} cm nad stopami`); ok('quarter: wyjście w górę bez odchylenia w tył', top(climb, 'lean') < 32, `tułów do ${top(climb, 'lean').toFixed(0)}° od pionu`);
+  ok('quarter: w locie kolana pod sobą, wyprost do rampy', low(Q.air, 'leg') < 0.52 && Q.air.at(-1).leg > low(Q.air, 'leg') + 0.08, `biodra ${cm(low(Q.air, 'leg'))} cm, przy styku ${cm(Q.air.at(-1).leg)} cm`);
+  { const h = mid(Q.air, 0, 1).map((f) => f.hands.map((p) => p.clone().sub(f.hip))), go = [0, 1].map((k) => Math.max(...h.map((a) => a[k].distanceTo(h[0][k])))); ok('quarter: obie ręce pracują w locie', Math.min(...go) > 0.15 && Math.max(...go) > 0.35, go.map(cm).join(' i ') + ' cm'); }
+  for (const goofy of [false, true]) for (const turn of [0, 1, -1]) { const q = quarter({ goofy, turn }), a = mid(q.air, 0.75, 1); ok(`quarter${goofy ? ', goofy' : ''}${turn ? `, obrót ${turn > 0 ? 'w prawo' : 'w lewo'}` : ''}: przed powrotem tułów nie kładzie się`, top(a, 'lean') < 50, `do ${top(a, 'lean').toFixed(0)}° od pionu`); }
+  const shapes = {}; for (const id of ['indy', 'melon', 'mute', 'stale', 'nose', 'tail', 'double']) {
+    let miss = 0, n = 0, jerk = 0; for (const goofy of [false, true]) for (const turn of [0, 1, -1]) { const q = quarter({ goofy, turn, grab: id }), h = q.F.filter((f) => f.grabT > 0.28); n += h.length; miss = Math.max(miss, top(h, 'miss')); q.F.forEach((f, i) => { if (i && f.state === 'air') jerk = Math.max(jerk, (2 * Math.acos(Math.min(1, Math.abs(f.rot.dot(q.F[i - 1].rot))))) / DEG); }); if (!goofy && !turn) shapes[id] = h[Math.floor(h.length / 2)]?.shape; }
+    ok(`chwyt ${id}: dłoń trzyma deskę`, n > 40 && miss < 0.015, `najdalej ${cm(miss)} cm przez ${n} klatek`); ok(`chwyt ${id}: deska obraca się bez szarpnięć`, jerk < 28, `${jerk.toFixed(1)}° na klatkę`);
+  }
+  const ids = Object.keys(shapes), pairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [a, b, Math.max(...shapes[a].map((p, k) => p.distanceTo(shapes[b][k])))])).sort((p, q) => p[2] - q[2]); ok('każdy chwyt ma inną sylwetkę', pairs[0][2] > 0.15, `najbliżej siebie ${pairs[0][0]} i ${pairs[0][1]}: ${cm(pairs[0][2])} cm`);
 }
 // Styk z ziemią na prawdziwej siatce: przy glebie nic nie wchodzi w podłoże, a leżące ciało naprawdę go dotyka.
 for (const [reason, variant] of [['Krawężnik', 'bark'], ['Krawężnik', 'bok'], ['Krawężnik', 'brzuch'], ['Za mocno na ogon', 'siad'], ['Za mocno na ogon', 'plecy']]) {
