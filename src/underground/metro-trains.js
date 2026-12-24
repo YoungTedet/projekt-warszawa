@@ -27,16 +27,30 @@ export class Car { // klocki wagonu, używa ich też dworzec-pociagi.js
   flat(x0, x1, z0, z1, y, up, c, e) { this.quad([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, up, 0], c, e); }
   end(x, z0, z1, y0, y1, f, c, e) { this.quad([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], [f, 0, 0], c, e); }
   box(x0, x1, y0, y1, z0, z1, c, e) { this.side(x0, x1, y0, y1, z0, -1, c, e); this.side(x0, x1, y0, y1, z1, 1, c, e); this.end(x0, z0, z1, y0, y1, -1, c, e); this.end(x1, z0, z1, y0, y1, 1, c, e); this.flat(x0, x1, z0, z1, y1, 1, c, e); }
+  // Obła rura przez przekroje [x, y, z, promień a, promień b]: a wzdłuż x, b w poprzek osi. Normalne gładkie; along = oś leżąca wzdłuż z (udo), wtedy b liczy się w pionie.
+  loft(rings, n, c, along = false) {
+    const C = col(c), b = this.p.length / 3, m = rings.length; rings.forEach(([x, y, z, a, d], i) => {
+      const p = rings[Math.max(0, i - 1)], q = rings[Math.min(m - 1, i + 1)], dl = (along ? q[2] - p[2] : q[1] - p[1]) || 1e-3, sl = -((q[3] + q[4] - p[3] - p[4]) / 2) / dl; // nachylenie boku
+      for (let k = 0; k < n; k++) { const t = (k / n) * Math.PI * 2, u = Math.cos(t), v = Math.sin(t); this.p.push(x + u * a, along ? y + v * d : y, along ? z : z + v * d); const nx = u / Math.max(a, 0.02), nv = v / Math.max(d, 0.02), l = Math.hypot(nx, nv), e = Math.max(-3, Math.min(3, sl)), w = Math.hypot(1, e); this.n.push(nx / l / w, along ? nv / l / w : e / w, along ? e / w : nv / l / w); this.c.push(C.r, C.g, C.b); this.e.push(0, 0, 0); }
+    });
+    const up = !along || rings[m - 1][2] < rings[0][2]; for (let i = 1; i < m; i++) for (let k = 0; k < n; k++) { const a = b + (i - 1) * n + k, d = b + (i - 1) * n + ((k + 1) % n), A = a + n, D = d + n; if (up) this.i.push(a, A, d, d, A, D); else this.i.push(a, d, A, d, D, A); } // strona trójkąta zgodna z normalną: materiał jest dwustronny i odwraca normalne od tyłu
+  }
   geometry() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aCar', new THREE.Float32BufferAttribute(this.e, 3)); g.setIndex(this.i); return g; }
 }
 export const seeded = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const COATS = [0x2e3440, 0x4a5a6c, 0x7c6a55, 0x8c3b34, 0x3e5a45, 0xb8ad97, 0x5b4a6b, 0x20242b, 0xa7a9ac, 0x35507a], SKIN = [0xd2a184, 0xc18f70, 0xe0b79c, 0x9a6b4e], HAIR = [0x2a1e16, 0x4b3423, 0x7a5a36, 0x161414, 0xa58b5a];
-// Uproszczony pasażer: widać go tylko przez szybę.
+// Pasażer w wagonie, widziany przez szybę i w otwartych drzwiach: obłe ciało z kilku przekrojów. dir: strona, w którą patrzy (±z).
 export function person(k, x, z, dir, seated, r) {
-  const y = FLOOR + (seated ? 0.45 : 0.82), coat = COATS[Math.floor(r() * COATS.length)], leg = [0x23262e, 0x3b4656, 0x4a4138][Math.floor(r() * 3)], h = 0.94 + r() * 0.12, s = 0.21;
-  k.box(x - s, x + s, y, y + 0.58 * h, z - 0.13, z + 0.13, coat); k.box(x - s - 0.07, x - s, y + 0.08, y + 0.55 * h, z - 0.07, z + 0.07, coat); k.box(x + s, x + s + 0.07, y + 0.08, y + 0.55 * h, z - 0.07, z + 0.07, coat);
-  const q = y + 0.58 * h; k.box(x - 0.09, x + 0.09, q + 0.04, q + 0.25, z - 0.1, z + 0.1, SKIN[Math.floor(r() * 4)]); k.box(x - 0.1, x + 0.1, q + 0.18, q + 0.29, z - 0.11 - dir * 0.02, z + 0.11 - dir * 0.02, HAIR[Math.floor(r() * 5)]);
-  if (seated) { k.box(x - 0.17, x + 0.17, FLOOR + 0.42, FLOOR + 0.56, Math.min(z, z + dir * 0.45), Math.max(z, z + dir * 0.45), leg); k.box(x - 0.16, x + 0.16, FLOOR + 0.02, FLOOR + 0.44, Math.min(z + dir * 0.35, z + dir * 0.47), Math.max(z + dir * 0.35, z + dir * 0.47), leg); } else k.box(x - 0.15, x + 0.15, FLOOR, y, z - 0.09, z + 0.09, leg);
+  const pick = (l) => l[Math.floor(r() * l.length)], coat = pick(COATS), leg = pick([0x23262e, 0x3b4656, 0x4a4138]), skin = pick(SKIN), hair = pick(HAIR), h = 0.94 + r() * 0.1, long = r() < 0.45, w = (long ? 0.172 : 0.2) * (0.94 + r() * 0.14), hip = FLOOR + (seated ? 0.5 : 0.86 * h), T = 0.52 * h, lean = seated ? -0.05 : 0, Z = (d) => z + dir * d;
+  k.loft([[x, hip - 0.08, Z(0), w * 0.86, 0.12], [x, hip + 0.06, Z(0), w * 0.9, 0.125], [x, hip + T * 0.45, Z(lean * 0.5), w * 0.84, 0.115], [x, hip + T * 0.82, Z(lean), w * 1.02, 0.115], [x, hip + T * 0.97, Z(lean), w * 0.72, 0.085], [x, hip + T + 0.02, Z(lean), 0.06, 0.055]], 8, coat);
+  const y = hip + T, q = Z(lean + 0.02), look = (r() - 0.5) * 0.05; // szyja, głowa, włosy
+  k.loft([[x, y - 0.01, Z(lean), 0.052, 0.052], [x + look * 0.3, y + 0.075, q, 0.05, 0.055], [x + look, y + 0.1, Z(lean + 0.045), 0.058, 0.066], [x + look, y + 0.17, Z(lean + 0.03), 0.075, 0.092], [x + look, y + 0.24, Z(lean + 0.025), 0.072, 0.09], [x + look, y + 0.29, q, 0.03, 0.04]], 7, skin);
+  k.loft([[x + look, y + (long ? -0.03 : 0.12), Z(lean - 0.055), long ? 0.085 : 0.06, long ? 0.05 : 0.045], [x + look, y + 0.17, Z(lean - 0.03), 0.086, 0.075], [x + look, y + 0.235, Z(lean - 0.005), 0.088, 0.1], [x + look, y + 0.285, Z(lean), 0.064, 0.078], [x + look, y + 0.312, Z(lean), 0.012, 0.014]], 7, hair);
+  for (const o of [-1, 1]) { const X = x + o * (w + 0.018), sh = hip + T * 0.86, g = x + o * 0.095; // ręce: u siedzącego dłonie na kolanach
+    if (seated) { k.loft([[X - o * 0.03, hip + 0.09, Z(0.03), 0.042, 0.05], [X + o * 0.02, hip + 0.2, Z(0.01), 0.045, 0.05], [X, sh, Z(lean), 0.05, 0.055]], 5, coat); k.loft([[X - o * 0.03, hip + 0.1, Z(0.02), 0.04, 0.042], [X - o * 0.09, hip + 0.09, Z(0.27), 0.034, 0.032]], 5, coat, true); k.loft([[X - o * 0.09, hip + 0.09, Z(0.27), 0.034, 0.026], [X - o * 0.1, hip + 0.08, Z(0.36), 0.028, 0.018]], 5, skin, true);
+      k.loft([[g, hip, Z(-0.04), 0.082, 0.08], [g + o * 0.015, hip, Z(0.4), 0.062, 0.062], [g + o * 0.015, hip - 0.02, Z(0.45), 0.03, 0.035]], 5, leg, true); k.loft([[g + o * 0.015, FLOOR + 0.05, Z(0.4), 0.042, 0.046], [g + o * 0.015, hip + 0.03, Z(0.4), 0.058, 0.06]], 5, leg); k.loft([[g + o * 0.015, FLOOR + 0.045, Z(0.34), 0.042, 0.04], [g + o * 0.02, FLOOR + 0.035, Z(0.58), 0.036, 0.025]], 5, 0x1c1b1b, true); }
+    else { k.loft([[X + o * 0.01, hip - 0.02, Z(0.04), 0.036, 0.038], [X + o * 0.02, hip + 0.2, Z(-0.01), 0.044, 0.048], [X, sh, Z(0), 0.05, 0.055]], 5, coat); k.loft([[X, hip - 0.11, Z(0.05), 0.022, 0.03], [X + o * 0.01, hip - 0.02, Z(0.04), 0.032, 0.036]], 5, skin);
+      k.loft([[g, FLOOR + 0.05, Z(-0.01), 0.042, 0.048], [g, FLOOR + 0.45, Z(0.01), 0.056, 0.062], [g, hip, Z(0), 0.085, 0.09]], 5, leg); k.loft([[g, FLOOR + 0.045, Z(-0.06), 0.042, 0.04], [g + o * 0.01, FLOOR + 0.035, Z(0.17), 0.036, 0.025]], 5, 0x1c1b1b, true); } }
 }
 
 function build(type, cab, seed) {

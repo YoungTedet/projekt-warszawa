@@ -29,10 +29,10 @@ export function steps(runs = RUNS) { // jedna siatka instancji na wszystkie scho
 
 export function createStation(scene) {
   const group = new THREE.Group(); group.name = 'metro Centrum'; group.userData.place = 'below';
-  const { solid, glass, prints, boards } = buildStation(), sim = new MetroSim(), put = (o, name) => { o.name = name; o.matrixAutoUpdate = false; group.add(o); return o; };
+  const { solid, glass, prints, boards, shops } = buildStation(), sim = new MetroSim(), put = (o, name) => { o.name = name; o.matrixAutoUpdate = false; group.add(o); return o; };
   put(new THREE.Mesh(solid.build(), stationMaterial()), 'metro hala');
   const pane = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, shininess: 60, specular: 0x333333 }); put(new THREE.Mesh(glass.build(), pane), 'metro szkło').renderOrder = 4;
-  put(prints.mesh(print().t, 'metro druk'), 'metro druk'); const table = new Boards(), tb = put(boards.mesh(table.t, 'metro tablice'), 'metro tablice'); tb.material.customProgramCacheKey = () => 'metro druk';
+  put(prints.mesh(print().t, 'metro druk'), 'metro druk'); put(shops.mesh(), 'metro witryny'); const table = new Boards(), tb = put(boards.mesh(table.t, 'metro tablice'), 'metro tablice'); tb.material.customProgramCacheKey = () => 'metro druk';
   const esc = steps(); put(esc, esc.name); const deepOnly = new THREE.Group(); group.add(deepOnly); const trains = new Trains(deepOnly), M = new THREE.Matrix4();
   // Skrzydełka bramek: po dwa na przejście, chowają się w korpusy.
   const leaf = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.66, shininess: 60 }), FLAPS.length * 2); put(leaf, 'metro skrzydełka').renderOrder = 5; leaf.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -48,7 +48,7 @@ export function createStation(scene) {
     sim.lifts.forEach((q, i) => { const { l } = q, ds = l.s[1] - l.s[0] - 0.2, dt = l.t[1] - l.t[0] - 0.2, [s, t] = l.mid; place(cab, i * 3, s, t, q.y - 0.06, ds, 0.12, dt); place(cab, i * 3 + 1, s, t, q.y + 2.45, ds, 0.1, dt); place(cab, i * 3 + 2, s, l.t[0] + 0.14, q.y + 0.95, ds, 0.06, 0.05); });
     stops.forEach(({ l, q }, i) => { for (const k of [-1, 1]) place(door, i * 2 + (k + 1) / 2, q.s, l.mid[1] + k * (0.3 + (q.open ?? 0) * 0.56), q.y + 1.1, 0.04, 2.18, 0.59); }); cab.instanceMatrix.needsUpdate = door.instanceMatrix.needsUpdate = true;
   }; lifts();
-  const small = group.children.filter((o) => /szkło|druk|tablice|ruchome|skrzydełka|wind/.test(o.name)); // z ulicy widać je tylko tuż przy zejściach
+  const small = group.children.filter((o) => /szkło|druk|witryny|tablice|ruchome|skrzydełka|wind/.test(o.name)); // z ulicy widać je tylko tuż przy zejściach
   let deep = false, y0 = ''; const folk = scene && new Passengers(scene, sim); current.sim = sim;
   const update = (dt, me) => { // rusza także na powierzchni, żeby tablice i pociągi były zgodne po zejściu; siatki tylko gdy je widać
     sim.update(dt, me); esc.userData.time.value = (esc.userData.time.value + dt) % 3600; deep = me.y < -0.3 || group.visible; if (!deep) return; folk?.update(me); deepOnly.visible = me.y < -5; { const s = me.y < -0.5 ? 125 : ST(me.x, me.z)[0], near = Math.min(Math.abs(s - 125), Math.abs(s + 45), Math.abs(s - 40)) < 32; for (const o of small) o.visible = near; } // z ulicy i patelni peronu nie widać

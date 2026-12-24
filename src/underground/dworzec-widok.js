@@ -10,6 +10,7 @@ import { Plates, CELL, Screens, screen, HallBoard, HALL_CELL } from './dworzec-d
 import { StationTraffic } from './dworzec-ruch.js';
 import { Consists } from './dworzec-pociagi.js';
 import { Folk } from './dworzec-ludzie.js';
+import { hallSpots } from '../world/light.js';
 import { underground } from './plan.js';
 import { HALL, CORE, KASY, PYLONS } from '../landmarks/dworzec-hala.js';
 import { toWorld, toLocal, Y, PLATFORMS, TRACKS, at, FLIGHTS, HALF, GAL, BAY, ESC, BANKS, PILLARS, BENCHES, BINS, PIT, U0, U1 } from './dworzec-plan.js';
@@ -142,11 +143,14 @@ function hallBoards() {
   return pl;
 }
 
+// Nocą hala oświetla ludzi i posadzkę: światła co 8 m, każde w cztery strony (mapa lamp w light.js).
+for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) for (const n of [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]]) { const [x, z] = toWorld(-40 + i * 8, -16 + j * 8), [nx, , nz] = dir(n); hallSpots.push(x, z, nx, nz); }
+
 export function createDworzec(scene) {
   const group = new THREE.Group(), low = new THREE.Group(); group.name = 'dworzec podziemia'; group.add(low); const mat = stationMaterial(), put = (o, name, to = group) => { o.name = name; o.matrixAutoUpdate = false; o.receiveShadow = to === group; to.add(o); return o; };
   const g = gallery(), p = platforms(); put(new THREE.Mesh(g.m.build(), mat), 'dworzec galeria'); if (g.t.i.length) put(g.t.mesh(), 'dworzec szyldy'); put(g.shops.mesh(), 'dworzec witryny'); put(g.pl.mesh(), 'dworzec tablice galerii');
-  put(new THREE.Mesh(p.m.build(), mat), 'dworzec perony', low); put(p.pl.mesh(), 'dworzec tablice peronów', low); put(sleepers(), 'dworzec podkłady', low); const table = new Screens(), sim = new StationTraffic(), trains = new Consists(low); put(p.scr.mesh(table.t), 'dworzec ekrany', low); const board = new HallBoard(), folk = new Folk(scene, sim); put(hallBoards().mesh(board.t), 'dworzec tablica w hali'); let last = 0; const esc = [put(steps(FLIGHTS.filter((f) => f.sky)), 'dworzec schody z hali'), put(steps(FLIGHTS.filter((f) => !f.sky)), 'dworzec schody na perony', low)];
-  return { group, sim, folk, near: (me) => me.x < 40, update(dt, me) {
-    const now = performance.now() / 1000, gap = last ? now - last : 0; last = now; if (gap > 2 && !low.visible) { sim.clock += gap; sim.settle(true); } // rozkład biegnie także wtedy, gdy gracza tu nie ma
+  put(new THREE.Mesh(p.m.build(), mat), 'dworzec perony', low); put(p.pl.mesh(), 'dworzec tablice peronów', low); put(sleepers(), 'dworzec podkłady', low); const table = new Screens(), sim = new StationTraffic(), trains = new Consists(low); put(p.scr.mesh(table.t), 'dworzec ekrany', low); const board = new HallBoard(), folk = new Folk(scene, sim), tab = put(hallBoards().mesh(board.t), 'dworzec tablica w hali'); group.remove(tab); tab.userData.lod = { at: 1e4, near: tab.geometry, far: tab.geometry, gone: 1e5 }; tab.boundingSphere = tab.geometry.boundingSphere; let wait = 0; const esc = [put(steps(FLIGHTS.filter((f) => f.sky)), 'dworzec schody z hali'), put(steps(FLIGHTS.filter((f) => !f.sky)), 'dworzec schody na perony', low)];
+  // idle: co klatkę także wtedy, gdy podziemia są schowane. Rozkład biegnie, a tablica w hali (osobna siatka w scenie) jest aktualna z każdej odległości, z której widać ją przez szyby.
+  return { group, sim, folk, trains, board: tab, near: (me) => me.x < 40, idle(dt, me) { sim.clock += dt; if ((wait -= dt) > 0 || Math.hypot(me.x - HALL.x, me.z - HALL.z) > 300) return; wait = 1; sim.settle(true); board.update(sim, 1); }, update(dt, me) {
     sim.update(dt); folk.update(me); if (me.y > -5) board.update(sim, dt); low.visible = me.y < -1; if (low.visible) { trains.update(sim, me); table.update(sim); } for (const e of esc) e.userData.time.value = (e.userData.time.value + dt) % 3600; } }; // z hali peronów nie widać
 }

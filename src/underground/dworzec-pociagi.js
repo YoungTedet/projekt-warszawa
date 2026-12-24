@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Car, person, material, seeded } from './metro-trains.js';
 import { FLEET, WAY, BODY, SIDE, END, cars } from './dworzec-ruch.js';
-import { Y, toWorld } from './dworzec-plan.js';
+import { Y, toWorld, toLocal } from './dworzec-plan.js';
 import { HALL } from '../landmarks/dworzec-hala.js';
 
 const HALF = BODY.half, FLOOR = BODY.floor, DW = 0.55;
@@ -14,7 +14,9 @@ const LOOK = {
 };
 const ROOF = 3.95, WIN = [2.12, 2.92];
 
-function build(name, cab, seed) {
+// far = wersja dla wagonu dalej niż FAR metrów od gracza: te same burty, drzwi i dach, bez wnętrza i podwozia, a szyby są zwykłą ścianą w barwie oświetlonego wnętrza.
+const FAR = 48, INSIDE = 0x5c5f5e;
+function build(name, cab, seed, far = false) {
   const q = LOOK[name], k = new Car(), g = new Car(), r = seeded(seed), X = q.len / 2 - 0.35, x1 = cab ? X - q.nose : X, doors = WAY[cab ? `${name}Czolo` : name], gap = [], top = q.body.at(-1)[0];
   let a = -X; for (const d of doors) { gap.push([a, d - DW]); a = d + DW; } gap.push([a, x1]);
   for (const f of [-1, 1]) {
@@ -22,18 +24,18 @@ function build(name, cab, seed) {
     for (const [p, e] of gap) {
       if (e - p < 0.05) continue; const n = Math.max(0, Math.floor((e - p - 0.5) / 1.95)), w = (e - p) / Math.max(1, n), wins = n ? Array.from({ length: n }, (_, i) => [p + w * i + 0.28, p + w * (i + 1) - 0.28]) : []; let y = 0.85;
       for (const [h, c] of q.body) { if (n && h > WIN[0] && y < WIN[1]) { k.side(p, e, y, Math.min(h, WIN[0]), z, f, c); k.side(p, e, Math.max(y, WIN[1]), h, z, f, c); let b = p; for (const [s, t] of [...wins, [e, e]]) { k.side(b, s, Math.max(y, WIN[0]), Math.min(h, WIN[1]), z, f, c); b = t; } } else k.side(p, e, y, h, z, f, c); y = h; }
-      for (const [s, t] of wins) g.side(s, t, WIN[0], WIN[1], z - f * 0.02, f, 0x7f8c92);
+      for (const [s, t] of wins) if (far) k.side(s, t, WIN[0], WIN[1], z - f * 0.02, f, INSIDE, [0.35, 0, 0]); else g.side(s, t, WIN[0], WIN[1], z - f * 0.02, f, 0x7f8c92); if (far) continue;
       k.side(p, e, FLOOR, WIN[0], z - f * 0.1, -f, 0xc4c3bc); k.side(p, e, WIN[1], 3.3, z - f * 0.1, -f, 0xd8d6cc);
       if (n > 1) { k.box(p + 0.3, e - 0.3, 3.12, 3.24, Math.min(f * 1.28, f * 0.95), Math.max(f * 1.28, f * 0.95), 0x9a9c9c); for (let i = 0; i < n; i++) { const c = p + w * (i + 0.5); for (const o of [0.42, 0.95]) { k.box(c - 0.1, c + 0.02, FLOOR + 0.4, FLOOR + 1.15, Math.min(f * (o - 0.22), f * (o + 0.24)), Math.max(f * (o - 0.22), f * (o + 0.24)), q.seat); k.box(c - 0.02, c + 0.46, FLOOR + 0.34, FLOOR + 0.46, Math.min(f * (o - 0.22), f * (o + 0.24)), Math.max(f * (o - 0.22), f * (o + 0.24)), q.seat); if (r() < 0.3) person(k, c + 0.24, f * o, f, false, r); } } }
     }
     for (const d of doors) { k.side(d - DW, d + DW, 0.85, FLOOR, z, f, 0x35383b); k.side(d - DW, d + DW, 3.1, top, z, f, q.body.at(-1)[1]); k.box(d - 0.4, d + 0.4, 3.13, 3.17, Math.min(z, z + f * 0.03), Math.max(z, z + f * 0.03), 0xe8a33a, [0.8, 0, 0]);
-      for (const o of [-1, 1]) { const p = o < 0 ? d - DW : d + 0.01, e = o < 0 ? d - 0.01 : d + DW, s = [0, o, f], zz = z + f * 0.012, w = [p + 0.1, e - 0.1]; k.side(p, e, FLOOR, 1.9, zz, f, q.door, s); k.side(p, w[0], 1.9, 2.9, zz, f, q.door, s); k.side(w[1], e, 1.9, 2.9, zz, f, q.door, s); k.side(p, e, 2.9, 3.1, zz, f, q.door, s); g.side(w[0], w[1], 1.9, 2.9, zz - f * 0.01, f, 0x7f8c92, s); k.side(p, e, FLOOR, 1.9, zz - f * 0.05, -f, 0xb9b8b0, s); }
+      for (const o of [-1, 1]) { const p = o < 0 ? d - DW : d + 0.01, e = o < 0 ? d - 0.01 : d + DW, s = [0, o, f], zz = z + f * 0.012, w = [p + 0.1, e - 0.1]; k.side(p, e, FLOOR, 1.9, zz, f, q.door, s); k.side(p, w[0], 1.9, 2.9, zz, f, q.door, s); k.side(w[1], e, 1.9, 2.9, zz, f, q.door, s); k.side(p, e, 2.9, 3.1, zz, f, q.door, s); if (far) k.side(w[0], w[1], 1.9, 2.9, zz - f * 0.01, f, INSIDE, s); else { g.side(w[0], w[1], 1.9, 2.9, zz - f * 0.01, f, 0x7f8c92, s); k.side(p, e, FLOOR, 1.9, zz - f * 0.05, -f, 0xb9b8b0, s); } }
       k.box(d - DW, d + DW, 0.62, 0.7, Math.min(z, z + f * 0.17), Math.max(z, z + f * 0.17), 0x4b4e50); // stopień
     }
   }
   const arc = [[HALF, top], [1.32, top + 0.12], [1.0, ROOF - 0.04], [0.5, ROOF + 0.02], [0, ROOF + 0.03]]; for (const f of [-1, 1]) for (let i = 1; i < arc.length; i++) { const [z0, y0] = arc[i - 1], [z1, y1] = arc[i], l = Math.hypot(z1 - z0, y1 - y0); k.quad([[-X, y0, z0 * f], [x1, y0, z0 * f], [x1, y1, z1 * f], [-X, y1, z1 * f]], [0, (z0 - z1) / l, (f * (y1 - y0)) / l], q.roof); }
   for (const p of [-X * 0.55, X * 0.3]) k.box(p - 1.6, p + 1.6, ROOF - 0.05, ROOF + 0.2, -0.75, 0.75, 0x74787a);
-  k.flat(-X, x1, -HALF, HALF, 0.85, -1, 0x1b1c1e); k.box(-X * 0.42, X * 0.42, 0.35, 0.85, -1.2, 1.2, 0x26282b); for (const p of [-X * 0.72, X * 0.72]) bogie(k, p);
+  k.flat(-X, x1, -HALF, HALF, 0.85, -1, 0x1b1c1e); k.box(-X * 0.42, X * 0.42, 0.35, 0.85, -1.2, 1.2, 0x26282b); if (!far) for (const p of [-X * 0.72, X * 0.72]) bogie(k, p);
   k.flat(-X, x1, -1.3, 1.3, FLOOR, 1, 0x4c4f55); k.flat(-X, x1, -1.3, 1.3, 3.32, -1, 0xd8d6cc, [0.3, 0, 0]); k.flat(-X + 0.3, x1 - 0.3, -0.14, 0.14, 3.3, -1, 0xfff6e4, [2, 0, 0]);
   shut(k, -X, -1, q, top); if (!cab) shut(k, X, 1, q, top); else nose(k, g, name, q, x1, X, top); return [k.geometry(), g.geometry()];
 }
@@ -59,19 +61,22 @@ function loco(seed) {
   return [k.geometry(), g.geometry()];
 }
 
-const MODELS = { strzala: () => build('strzala', false, 41), strzalaCzolo: () => build('strzala', true, 97), wagon: () => build('wagon', false, 131), lokomotywa: () => loco(7), regio: () => build('regio', false, 171), regioCzolo: () => build('regio', true, 211) };
+// [bliski, daleki] model każdego wagonu; lokomotywa nie ma wnętrza, więc wystarcza jej jeden.
+const both = (...a) => [build(...a), build(...a, true)];
+const MODELS = { strzala: () => both('strzala', false, 41), strzalaCzolo: () => both('strzala', true, 97), wagon: () => both('wagon', false, 131), lokomotywa: () => [loco(7)], regio: () => both('regio', false, 171), regioCzolo: () => both('regio', true, 211) };
 
 export class Consists {
   constructor(group) {
     this.sets = {}; const solid = material(false), glass = material(true); const most = {}; for (const f of Object.values(FLEET)) for (const [n] of f.cars) most[n] = (most[n] ?? 0) + 1;
-    for (const name in MODELS) this.sets[name] = MODELS[name]().map((geo, i) => { const n = most[name] * 8, run = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); run.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aRun', run); const o = new THREE.InstancedMesh(geo, i ? glass : solid, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.count = 0; o.visible = false; o.renderOrder = i ? 3 : 0; o.name = `dworzec ${name}`; o.matrixAutoUpdate = false; group.add(o); return o; });
-    this.m = new THREE.Matrix4(); this.list = [];
+    for (const name in MODELS) MODELS[name]().forEach((geos, far) => { this.sets[far ? `${name} daleki` : name] = geos.map((geo, i) => { if (!geo.index.count) return null; const n = most[name] * 8, run = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); run.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aRun', run); const o = new THREE.InstancedMesh(geo, i ? glass : solid, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.count = 0; o.visible = false; o.renderOrder = i ? 3 : 0; o.name = `dworzec ${name}${far ? ' daleki' : ''}`; o.matrixAutoUpdate = false; group.add(o); return o; }).filter(Boolean); });
+    this.m = new THREE.Matrix4(); this.list = []; this.far = FAR;
   }
-  update(sim) {
-    const used = {}; for (const n in this.sets) used[n] = 0;
+  update(sim, me) {
+    const used = {}; for (const n in this.sets) used[n] = 0; const [mu, mv] = toLocal(me.x, me.z);
     for (const q of sim.trains) if (q.on) for (const c of cars(q, this.list)) {
       if (c.u + c.len / 2 < END[0] || c.u - c.len / 2 > END[1]) continue; // za ścianą tunelu
-      const [x, z] = toWorld(c.u, c.v), dx = c.du * HALL.c - c.dv * HALL.s, dz = c.du * HALL.s + c.dv * HALL.c, set = this.sets[c.model], j = used[c.model]++, plus = SIDE[q.tor] * c.f > 0; this.m.set(dx, 0, -dz, x, 0, 1, 0, Y.rail, dz, 0, dx, z, 0, 0, 0, 1);
+      const away = Math.hypot(Math.max(0, Math.abs(c.u - mu) - c.len / 2), c.v - mv) > this.far, name = away && this.sets[`${c.model} daleki`] ? `${c.model} daleki` : c.model;
+      const [x, z] = toWorld(c.u, c.v), dx = c.du * HALL.c - c.dv * HALL.s, dz = c.du * HALL.s + c.dv * HALL.c, set = this.sets[name], j = used[name]++, plus = SIDE[q.tor] * c.f > 0; this.m.set(dx, 0, -dz, x, 0, 1, 0, Y.rail, dz, 0, dx, z, 0, 0, 0, 1);
       for (const o of set) { o.setMatrixAt(j, this.m); o.geometry.attributes.aRun.setXYZ(j, plus ? 0 : q.door, plus ? q.door : 0, c.head ? 1 : -1); }
     }
     for (const n in this.sets) for (const o of this.sets[n]) { o.visible = used[n] > 0; if (!o.visible) continue; o.count = used[n]; o.instanceMatrix.needsUpdate = true; o.geometry.attributes.aRun.needsUpdate = true; }

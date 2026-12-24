@@ -5,7 +5,10 @@ import { P, ST, Y, along, across } from './metro-frame.js';
 import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE, WELL_ROOMS, RED_WALLS, PAVILION_WELLS } from './metro-plan.js';
 import { underground } from './plan.js';
 import { print, Prints } from './metro-print.js';
+import { Witryny } from './witryny.js';
 
+// Branże lokali 0–6 z `SHOPS` w metro-print.js: od słowa zależy towar za szybą.
+const LOKAL = ['Papiernia', 'Telefony', 'Księgarnia', 'Bank', 'Kwiaty', 'Krawiec', 'Optyk'];
 const A = Y.gallery, B = Y.platform, G = Y.grid, N = Y.navy, BED = Y.bed, UNDER = A - 0.4;
 // Barwy ze zdjęć z 2025 i 2026 r.
 const C = {
@@ -36,7 +39,7 @@ export function stairs(m, a, b, L, y0, y1, w, n, col = C.step) {
 }
 
 export function buildStation() {
-  const m = new Mesh3(), g = new Mesh3(), { at: U, ads } = print(), pr = new Prints(), bd = new Prints(), all = underground().levels.walls;
+  const m = new Mesh3(), g = new Mesh3(), { at: U, ads } = print(), pr = new Prints(), shops = new Witryny(), bd = new Prints(), all = underground().levels.walls;
   const mine = station.pieces.filter((p) => !p.lift), peron = (p) => /peron/.test(p.id), byId = (p) => p.id.startsWith('metro ');
 
   // ---------- posadzki i sufity kawałków ----------
@@ -170,8 +173,8 @@ export function buildStation() {
       const f = k > 0 ? 't0' : 't1', q = t - k * 0.02; if (s > 37 && s < 44) continue; m.slab(s - 2.3, s + 2.3, k > 0 ? 11.9 : -GAL.w, k > 0 ? GAL.e : -11.4, A + 0.003, C.dark, K.granite);
       if (k > 0 && s > 57 && s < 72) { m.box(s - 2.95, s + 2.95, q - 0.05, q + 0.05, A, A + 3.1, C.black); pr.sign(U.moda, s, q - k * 0.07, A + 1.55, f, 2.6, 0.55, 5.5); continue; } // długi czarny front (film 2026, 4:58)
       if ((i + (k > 0 ? 1 : 0)) % 5 === 4) { doubleDoor(s - 0.8, q, k, A, 1); pr.sign(U.wc, s + 0.9, q - k * 0.03, A + 1.95, f, 0.42, 0.2); continue; }
-      const j = k > 0 && s < 57 ? [1, 3][shop++ % 2] : [0, 2, 4, 5, 6][shop++ % 5]; for (const d of [-2.2, -0.75, 0.75, 2.2]) m.box(s + d - 0.05, s + d + 0.05, q - 0.06, q + 0.06, A, A + 2.2, C.door); m.box(s - 2.25, s + 2.25, q - 0.06, q + 0.06, A, A + 0.12, C.door); m.box(s - 2.25, s + 2.25, q - 0.06, q + 0.06, A + 2.12, A + 2.22, C.door);
-      pr.sign(U[`lokal${j}`], s, q - k * 0.03, A + 1.12, f, 2.05, 0.75, 4.4); m.box(s - 2.25, s + 2.25, q - 0.12, q + 0.12, A + 2.24, A + 2.84, C.black); pr.sign(U[`szyld${j}`], s, q - k * 0.13, A + 2.54, f, 0.56, 0.8, 4.46);
+      const j = k > 0 && s < 57 ? [1, 3][shop++ % 2] : [0, 2, 4, 5, 6][shop++ % 5];  m.box(s - 2.25, s + 2.25, q - 0.06, q + 0.06, A + 2.12, A + 2.22, C.door);
+      { const a = P(s - 2.25 * k, q - k * 0.03), b = P(s + 2.25 * k, q - k * 0.03); shops.add(a, b, A, A + 2.14, LOKAL[j], { parts: 3, door: 1, nr: i * 2 + (k > 0 ? 1 : 0), frame: C.door, closed: false }); } m.box(s - 2.25, s + 2.25, q - 0.12, q + 0.12, A + 2.24, A + 2.84, C.black); pr.sign(U[`szyld${j}`], s, q - k * 0.13, A + 2.54, f, 0.56, 0.8, 4.46);
     }
   });
   hang(24, -10.2, G - 0.45, 2.4, 0.5, 'jerozolimskie1', 'defilad-1', G); hang(24, 10.5, G - 0.45, 2.4, 0.5, 'jerozolimskie-1', 'defilad1', G); hang(92, -10.2, G - 0.45, 2.4, 0.5, 'jerozolimskie1', 'defilad-1', G); hang(92, 10.5, G - 0.45, 2.4, 0.5, 'jerozolimskie-1', 'defilad1', G);
@@ -271,5 +274,5 @@ export function buildStation() {
   for (const s of [-62, -56, -50, -44, -38]) m.box(s - 0.7, s + 0.7, 7.9, 8.1, Y.hall + 2.82, Y.hall + 2.88, 0xfff0d2, K.glow, 1.6, { bottom: true });
   for (const [s, t] of [[14.5, -15], [17, -19], [19, 15], [22, 19], [94, -15.4], [98, -15.4], [94, 16.2], [98, 16.2]]) m.box(s - 0.7, s + 0.7, t - 0.1, t + 0.1, UNDER - 0.08, UNDER, 0xfff0d2, K.glow, 1.7, { bottom: true });
   for (const q of SHAFTS) for (let i = 1; i < 5; i++) { const s = (q.a + q.b) / 2, t = q.k * (i % 2 ? q.near - 0.7 : q.far + 0.7), y = -i * 2.16 + (i === 1 ? 1.95 : 2.0); m.box(s - 0.5, s + 0.5, t - 0.06, t + 0.06, y - 0.05, y, 0xfff0d2, K.glow, 1.6, { bottom: true }); }
-  return { solid: m, glass: g, prints: pr, boards: bd };
+  return { solid: m, glass: g, prints: pr, boards: bd, shops };
 }
