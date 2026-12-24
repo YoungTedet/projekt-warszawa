@@ -5,7 +5,7 @@ import { rx, ry, rz, app, add, euler, solve } from '../people/rig.js';
 import { FLIPS } from './tricks.js';
 import { Fall } from './fall.js';
 import { flightOf, footwork } from './flight.js';
-import { airArms, cruise, grindPose, manualPose } from './pose.js';
+import { airArms, cruise, grindPose, manualPose, noise } from './pose.js';
 import { TUNE } from './skater.js';
 
 const DECK = 0.115, V = (x, y, z) => new THREE.Vector3(x, y, z), ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -131,7 +131,10 @@ export class Rider {
         const slide = ease(drag), off = 0.05 * Math.sin(clamp((air.f - 0.03) / 0.22) * Math.PI) * air.high, roll = 0.6 * Math.sin(drag * Math.PI); if (nl) { F.z = -0.315; K.z = lerp(0.12, 0.27, slide); K.roll = roll; F.up = off; } else { F.z = lerp(-0.09, -0.26, slide); K.z = lerp(0.315, 0.27, clamp(air.f / 0.35)); F.roll = roll; K.up = off; }
       }
       if (s.flip) { const w = footwork(s.flip.type, air.a); Object.assign(F, w.F); Object.assign(K, w.K); }
-      if (s.ramped) { hip[0] += 0.05; }
+      if (s.ramped) { // nad rampą tylna ręka zatacza łuk: w górę przy wyjściu, w bok na szczycie, w dół i za plecy przed powrotem; przednia odpowiada mniejszym ruchem
+        const u = air.f, top = Math.sin(clamp(u) * Math.PI), back = ease(clamp((u - 0.3) / 0.6)); hip[0] += 0.05;
+        hB[0] -= 0.16 * back; hB[1] += -0.3 * ease(clamp(u / 0.35)) - 0.2 * back + 0.05 * noise(T * 2.2, 6); hB[2] += 0.16 * top + 0.03 * noise(T * 1.9, 2); hF[1] += 0.22 * top + 0.04 * noise(T * 2, 4); hF[2] -= 0.08 * top;
+      }
       if (s.left && !s.popped) { const d = s.exitSlide ? clamp((s.exitGoal - s.body) * sg, -1.4, 1.4) : 0, w = 1 - ease(clamp((air.f - 0.35) / 0.5)); chest[0] += d * 0.42 * w; spine[0] += d * 0.16 * w; look[0] += d * 0.4 * w; hF[1] += 0.12 * w; hB[1] += 0.16 * w; } // zeskok: barki i wzrok obracają się przed deską, ręce w górze
     }
     if (!airborne) this.trick = null;
@@ -158,7 +161,7 @@ export class Rider {
     this.tilt.rotation.order = 'YXZ'; this.tilt.rotation.set(0, 0, -(airborne ? 0 : s.lean * clamp(s.v / 5) * 0.32) - (grind ? s.bal * 0.36 + this.G.sway * sg : 0)); this.tilt.position.set(0, 0, 0);
     this.turn.rotation.y = facing + turnOff;
 
-    hip = up(hip); hF = up(hF); hB = up(hB); const rise = -lay * 0.55; hF[1] += 0.16 * climb - 0.1 * this.pump; hB[1] += 0.24 * climb - 0.08 * this.pump; pelvis[2] += rise * 0.7; look[2] += rise * 0.8; if (roll0 && !s.charging) { const up = 1 - 0.35 * this.tran; pelvis[1] *= up; spine[1] *= up; } // na rampie tułów i głowa też wracają ku pionowi, nie tylko biodra
+    hip = up(hip); hF = up(hF); hB = up(hB); const rise = -lay * 0.55; hF[1] += 0.16 * climb - 0.1 * this.pump; hB[1] += 0.24 * climb - 0.08 * this.pump; pelvis[2] += rise * 0.7; look[1] -= rise * 0.9 * Math.sin(look[0]); look[2] += rise * 0.8 * Math.cos(look[0]); if (roll0 && !s.charging) { const up = 1 - 0.35 * this.tran; pelvis[1] *= up; spine[1] *= up; } // na rampie tułów i głowa też wracają ku pionowi, nie tylko biodra
 
     // Lustro dla ustawienia switch, potem sprężyny już w układzie postaci.
     const m3 = (p) => [p[0], p[1], p[2] * sg], e3 = (e) => [e[0] * sg, e[1], e[2] * sg], S = this.sp, fast = grabbed ? 30 : 0;

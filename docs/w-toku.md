@@ -25,6 +25,6 @@ Zasady dla agentów i podział plików: `robocze/brief2.md` (poza gitem). Kie.ai
 - Wersja w grze: klasyczna, czerwona buda i żółty szyld „Kebab Lessi”; rożen, zapiekanki, tablice menu z cenami, para, światło nocą, kolejka i ludzie przy ladzie także nocą. Reklamy napojów jako Boba Bola. Nie blokować przejścia, przystanku ani wejść na dworzec.
 - Inne źródła: architekturaibiznes.pl (29.02.2024), notesfrompoland.com (4.03.2024), se.pl (rozbiórka).
 
-## Triki na rampie: zostało (12:58)
+## Triki na rampie: zostało (13:01)
 
-Zadarta głowa pod krawędzią, nieruchoma tylna ręka w locie, obejrzenie banku, obrotu, chwytu i pochyłej poręczy po zmianie tułowia, sprawdzenie sylwetki na rampie w `ride-test.mjs`, źródła w docs. Potem chwyty, flipy, odpychanie i lipslide.
+Obejrzenie banku, obrotu, chwytu i pochyłej poręczy po zmianie tułowia, sprawdzenie sylwetki na rampie w `ride-test.mjs`, źródła w docs. Potem chwyty, flipy, odpychanie i lipslide.
