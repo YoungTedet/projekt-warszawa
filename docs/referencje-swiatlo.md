@@ -33,3 +33,14 @@ Przybliżone: natężenia i zasięgi lamp są dobrane na oko do zdjęć, nie zmi
 Przybliżone: progi światłomierza (`see` w `TIMES`) i wielkość chmur są dobrane na oko; kształty chmur są wymyślone.
 
 Noc: łuna miasta na elewacjach i jasne od spodu chmury są dobrane na oko. Mgiełka w dzień (zasięg 2700 m) zabiera około 14% kontrastu na 500 m i 27% na kilometr; to także ocena, nie pomiar.
+
+## Słoneczny dzień: zieleń, cienie i niebo
+
+Porównanie z „Ulica Marszałkowska w Warszawie 2024”, „Ulica Marszałkowska w Warszawie 2024d” i „Teatr Studio w Warszawie 2016” (Wikimedia Commons). Mediany z całych kadrów, więc są zgrubne: ujęcia są inne niż w grze.
+
+| Co | Zdjęcia | Gra przed | Gra po |
+|---|---|---|---|
+| zieleń (R/G/B) | 38/55/22, 52/65/28, 58/70/41 | 71–109 / 90–118 / 30–61 | 51–85 / 70–98 / 18–45 |
+| najciemniejsze 5% obrazu | 31–33 | 43–57 | 29–44 |
+
+Wniosek: `leaf` w `TIMES` przyciemnia zieleń w krzywej tonalnej, niebo daje w cieniu mniej światła, a kontrast dnia jest większy.

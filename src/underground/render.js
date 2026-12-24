@@ -101,8 +101,8 @@ function build() {
   for (const p of mine) {
     const m = M[zone(mid(p.ring)[1], p.ring[0][0])], wine = p.look === 'muzeum';
     if (!p.ramp) m.area(p.ring, p.y, wine ? 0x74716c : p.sky ? C.cobble : C.floor, p.sky ? K.tile : K.granite, p.sky ? 0.11 : 0.6);
-    if (p.sky) continue; if (p.id === 'tram-e-n' || p.id === 'tram-e-s') { m.area(p.ring, p.top, C.plaster, 0, 0, -1); continue; }
-    for (const r of subtract(p.ring, deep.filter((q) => q !== p && q.box[0] < p.box[2] && q.box[2] > p.box[0] && q.box[1] < p.box[3] && q.box[3] > p.box[1]).map((q) => q.ring))) m.area(r, p.top, wine || p.id === 'srod-peron-2' ? C.slats : C.plaster, wine || p.id === 'srod-peron-2' ? K.ribs : 0, 0, -1);
+    if (p.sky) continue; if (p.id === 'tram-e-n' || p.id === 'tram-e-s') { m.area(p.ring, p.top, C.plaster, K.plaster, 0, -1); continue; }
+    for (const r of subtract(p.ring, deep.filter((q) => q !== p && q.box[0] < p.box[2] && q.box[2] > p.box[0] && q.box[1] < p.box[3] && q.box[3] > p.box[1]).map((q) => q.ring))) m.area(r, p.top, wine || p.id === 'srod-peron-2' ? C.slats : C.plaster, wine || p.id === 'srod-peron-2' ? K.ribs : K.plaster, 0, -1);
   }
 
   // ---------- ściany ----------

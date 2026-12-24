@@ -28,7 +28,7 @@ export const light = {
   kwHaze: { value: v4(1, 1, 1, 6000) },     // barwa horyzontu (sRGB, jak na ekranie), zasięg mgiełki w metrach
   kwGlow: { value: v4(1, 1, 1, 0) },        // barwa i siła łuny przy słońcu
   kwMatA: { value: shared(new THREE.Matrix4()) }, kwMatB: { value: shared(new THREE.Matrix4()) }, // świat → okno cieni dalekie i bliskie (sky.js podstawia macierze świateł)
-  kwTone: { value: v4(1.2, 1.2, 0, 0) },    // kontrast, nasycenie i ocieplenie krzywej tonalnej
+  kwTone: { value: v4(1.2, 1.2, 0, 0) },    // kontrast, nasycenie, ocieplenie i przyciemnienie zieleni krzywej tonalnej
 };
 for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) Object.assign(s.uniforms, light, under);
 
@@ -70,6 +70,7 @@ vec3 CustomToneMapping(vec3 color){
   color = agxDefaultContrastApprox(clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0., 1.));
   color = pow(max(color, vec3(0.)), vec3(kwTone.x)); float l = dot(color, vec3(0.2126, 0.7152, 0.0722)); color = max(l + kwTone.y * (color - l), vec3(0.));
   { float g = max(0., color.g - max(color.r, color.b)); g = min(g, 0.22); color = color * (1. - 1.1 * g) + g * vec3(0.16, -0.16, 0.12); } // aparat oddaje zieleń roślin ciemniej, cieplej i mniej jaskrawo
+  { float leaf = smoothstep(-0.034, 0.016, color.g - color.r) * smoothstep(0.03, 0.16, color.g - color.b) * kwTone.w; color = mix(color, color * vec3(0.82, 0.835, 0.82), leaf); } // liście w słońcu wychodzą na zdjęciu ciemnozielone, a nie limonkowe; żółte ściany i skóra mają więcej czerwieni niż zieleni, więc zostają
   color = LINEAR_REC2020_TO_LINEAR_SRGB * pow(max(O * color, vec3(0.)), vec3(2.2)); return clamp(color, 0., 1.);
 }`);
 
@@ -151,9 +152,9 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
       if (close) return 0.5 * (kwTap(directionalShadowMap[1], b, vec2(0.05, 0.02), kwRight.w, slope, 0.08) + kwTap(directionalShadowMap[1], b, vec2(-0.04, -0.03), kwRight.w, slope, 0.08)); // trawa i krzewy: krawędź cienia i tak ginie między źdźbłami
     #endif
     if (min(min(a.x, a.y), min(1. - a.x, 1. - a.y)) < 0.) return 1.;
-    float texel = kwShade.w / kwUp.w, la = 0.22, lb = 0.05; // teksel mapy dalekiej w metrach i zapasy głębi
+    float texel = kwShade.w / kwUp.w, la = 0.22, lb = 0.05, wide = 0.8; // teksel mapy dalekiej w metrach i zapasy głębi
     #ifdef KW_WALL
-      { float tn = 1.9 * sqrt(max(1. - face * face, 0.)) / max(face, 0.06), tb = kwShade.z / kwRight.w; la += texel * min(tn, 9.); lb += tb * min(tn, 9.); } // ściana prawie równoległa do promieni zacieniałaby samą siebie w schodki
+      { float tn = 1.9 * sqrt(max(1. - face * face, 0.)) / max(face, 0.06), tb = kwShade.z / kwRight.w; la += texel * min(tn, 9.); lb += tb * min(tn, 9.) * mix(0.25, 1., smoothstep(2.5, 7., tn)); wide = 1.5; } // ściana prawie równoległa do promieni zacieniałaby samą siebie w schodki; przy zwykłym kącie duży zapas zostawiał jasną szczelinę pod parapetem, a wąski filtr ząbki
     #endif
     if (dot(vViewPosition, vViewPosition) > 6400.) { vec2 d = vec2(0.6, 0.35) * texel; return 0.5 * (kwTap(directionalShadowMap[0], a, d, kwUp.w, slope, la) + kwTap(directionalShadowMap[0], a, -d, kwUp.w, slope, la)); } // daleko półcień jest węższy niż piksel
     if (!close && t < 0.007) return kwThree(directionalShadowMap[0], a, texel * 1.1, kwUp.w, slope, la); // za oknem bliskim, przy wysokim słońcu, wystarcza jedno pasmo
@@ -162,7 +163,7 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
     if (hi < 0.01) return 0.;
     float mid = kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, close ? 4.5 : la); if (mid < 0.99 && hi < 0.99) mid = 1. - max(0., kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, 45.) - mid);
     if (!close) return hi * mid;
-    float w = max(3. * t, kwShade.z / kwRight.w * 0.8), lo = kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, lb); if (lo < 0.99) lo = 1. - max(0., kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, 4.5) - lo);
+    float w = max(3. * t, kwShade.z / kwRight.w * wide), lo = kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, lb); if (lo < 0.99) lo = 1. - max(0., kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, 4.5) - lo);
     return hi * mid * lo;
   }
   // Ściana prawie równoległa do promieni dostaje ułamek światła, a mapa cieni rysuje na niej pasy; dlatego słońce gaśnie tam płynnie.

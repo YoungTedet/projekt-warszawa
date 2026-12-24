@@ -32,7 +32,8 @@ vec3 kwDeep(vec3 p, vec3 n, vec3 sky){
   float deep, d = kwRim(p.xz + n.xz * 0.6, deep), h = max(-p.y, 0.3), o = d > 5.8 ? 1. : clamp((0.5 + 0.5 * d / sqrt(d * d + h * h * 0.6)) * smoothstep(-5.9, -3., d), 0., 1.) * smoothstep(deep - 2.5, deep - 0.4, p.y);
   o = mix(o, 1., smoothstep(-0.7, -0.06, p.y) * step(-0.3, d)); kwSky *= o;
   vec4 s = textureLod(kwLit4, kwUv(p.xz + n.xz * 0.4), 0.) * 4.; float e = p.x < kwUBox.x ? mix(s.y, s.x, smoothstep(-4.6, -4.1, p.y)) : mix(mix(mix(s.w, s.z, smoothstep(-11.5, -10.95, p.y)), s.y, smoothstep(-8., -7.4, p.y)), s.x, smoothstep(-4.7, -4.1, p.y));
-  float up = n.y > 0.5 ? 1. : n.y < -0.5 ? 0.78 : 0.80; // sufit dostaje światło odbite od posadzki
+  if (n.y < -0.5) return sky * o + kwUCol.rgb * kwUCol.w * (min(e * clamp(e * 4.4, 0.45, 1.7), max(0.56, e)) + 0.06); // sufit: jasna smuga wzdłuż opraw i ciemniej między rzędami, reszta to światło odbite od posadzki
+  float up = n.y > 0.5 ? 1. : 0.80;
   return sky * o + kwUCol.rgb * kwUCol.w * (e * up + 0.10);
 }
 `;
