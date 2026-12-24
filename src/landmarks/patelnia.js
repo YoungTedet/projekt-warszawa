@@ -122,5 +122,5 @@ export function digPatelnia(city) {
 const ring = (u, v, list) => list.map(([a, clip]) => [u + Math.cos(a) * 1.48, v + Math.sin(a) * 1.48, a - A * -1, clip]);
 export const PEOPLE = [
   ...ring(-6, 23, [[0.4, 'sitPhone'], [1.5, 'sitTalk'], [2.05, 'sitTalk'], [4.2, 'sit']]), ...ring(8, 27, [[0.9, 'sitDrink'], [2.9, 'sitPhone'], [4.6, 'sitLegs']]),
-  [-13, 18.5, 1.1, 'wait'], [11.6, 19, 2.2, 'phone'], [21.6, 14.4, -2.6, 'crossed'], [10.6, 38.5, -1.7, 'phone'], [-1, 36.6, -1.2, 'talk'], [-0.2, 35.6, 2.1, 'listen'], [-20.4, 23, -0.4, 'idle'], [3.2, 18, 0.2, 'bag'], [14.8, 24.6, 3, 'photo'],
+  [-13, 18.5, 1.1, 'wait'], [11.6, 19, 2.2, 'phone'], [21.6, 14.4, -2.6, 'crossed'], [10.6, 38.5, -1.7, 'phone'], [-20.4, 23, -0.4, 'idle'], [3.2, 18, 0.2, 'bag'], [14.8, 24.6, 3, 'photo'],
 ];

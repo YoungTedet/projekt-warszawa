@@ -6,6 +6,7 @@ import { CLIPS, rowOf } from './human.js';
 import { planScenes } from './scenes.js';
 import { buildProps } from './props.js';
 import { Birds } from './birds.js';
+import { Patelnia } from './patelnia-widok.js';
 import { worldUniforms } from '../world/shared.js';
 import { markGround } from '../world/grass.js';
 
@@ -19,7 +20,7 @@ export class Idlers {
     const pad = (x, z, ang, a, b) => { const c = Math.cos(ang), s = Math.sin(ang); return [[[-a, -b], [a, -b], [a, b], [-a, b]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c])]; };
     markGround({ grass: [], lines: [], beds: [], cover: [...plan.props.filter((p) => p.kind === 'blanket').map((p) => pad(p.x, p.z, p.ang, 1.3, 1.15)), ...plan.spots.filter((p) => /^(lotus|hug|lean|lie)/.test(p.clip)).map((p) => pad(p.x, p.z, p.ang, 0.55, 0.45))] });
     this.people = Array.from({ length: POOL }, () => this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, spot: null, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, dodge: null, open: 0, smile: 0, brow: 0 }));
-    this.pool.hooks.push((dt, t, C) => this.animate(dt, t, C)); this.birds = new Birds(scene, plan.flocks, this.pool);
+    this.pool.hooks.push((dt, t, C) => this.animate(dt, t, C)); this.birds = new Birds(scene, plan.flocks, this.pool); this.patelnia = plan.lowSolids.length ? new Patelnia(scene, this, plan.lowSolids) : null; // scena na patelni prowadzi osoby z `rola`
   }
   refresh(x, z) {
     const want = new Set(this.spots.map((s) => [Math.hypot(s.x - x, s.z - z) * (s.dog ? 0.5 : 1), s]).filter((q) => q[0] < RANGE).sort((a, b) => a[0] - b[0]).slice(0, POOL).map((q) => q[1])), free = []; for (const s of this.owners) s.shown = want.has(s); // pies pokazuje się tylko razem z panem
@@ -31,7 +32,7 @@ export class Idlers {
       if (/^sit/.test(s.clip)) p.y += seatLift(s.who);
     }
   }
-  awake(s) { return !!s && !(this.birds?.night && /^(lotus|hug|lean|lie)/.test(s.clip)); } // nocą nikt nie leży na trawnikach
+  awake(s) { return !!s && !(this.birds?.night && (s.rola || /^(lotus|hug|lean|lie)/.test(s.clip))); } // nocą nikt nie leży na trawnikach
   // Rozglądanie się stojących i siedzących; rozmówcy trzymają wzrok na grupie, a kto patrzy w telefon, podnosi go rzadko.
   glance(p, dt, t, C) {
     const d = Math.hypot(p.x - C.x, p.z - C.z); if (d > 45 || /^(lie|photo|lean|guitar|barista)/.test(p.clip)) return; const busy = /hone$/.test(p.clip), group = /^(talk|listen|sitTalk|clap)$/.test(p.clip);
@@ -39,5 +40,5 @@ export class Idlers {
     let want = p.eye; if (p.at) { const b = Math.atan2(C.z - p.z, C.x - p.x) - p.ang, w = -Math.atan2(Math.sin(b), Math.cos(b)); if (Math.abs(w) < 1.3) want = w; else p.at = false; }
     gaze(p, want, p.eyeY, dt, 0.22);
   }
-  animate(dt, t, C) { this.birds.night = worldUniforms.uNight.value > 0.5; if (this.dark !== this.birds.night) { this.dark = this.birds.night; for (const p of this.people) if (!p.talk) p.live = this.awake(p.spot); } for (const p of this.people) if (p.live) { if (p.dodge && p.dodge.stage !== 'wait') continue; if (p.talk || p.play) { const base = p.spot.clip; act(p, dt, t, null, { rest: base }); if (!p.talk && p.play.from === base && p.play.to === base) { p.play = null; p.clip = base; p.mix = 0; } continue; } p.rowA = rowOf(p.clip, t / (CLIPS[p.clip].dur * (0.9 + 0.2 * (p.shift % 1))) + p.shift); this.glance(p, dt, t, C); } }
+  animate(dt, t, C) { this.patelnia?.begin(dt, t, C); this.birds.night = worldUniforms.uNight.value > 0.5; if (this.dark !== this.birds.night) { this.dark = this.birds.night; for (const p of this.people) if (!p.talk) p.live = this.awake(p.spot); } for (const p of this.people) if (p.live) { if (p.dodge && p.dodge.stage !== 'wait') continue; if (p.spot.rola) { if (this.patelnia.on) this.patelnia.act(p, dt, t, C); continue; } if (p.talk || p.play) { const base = p.spot.clip; act(p, dt, t, null, { rest: base }); if (!p.talk && p.play.from === base && p.play.to === base) { p.play = null; p.clip = base; p.mix = 0; } continue; } p.rowA = rowOf(p.clip, t / (CLIPS[p.clip].dur * (0.9 + 0.2 * (p.shift % 1))) + p.shift); this.glance(p, dt, t, C); } this.patelnia?.end(dt, t); }
 }

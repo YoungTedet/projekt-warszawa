@@ -10,3 +10,19 @@ Zdjęcia służyły tylko do oglądania. W aplikacji nie ma żadnego z nich ani 
 Stan modelu: czerwiec 2026, czyli niebieskie tuby sprzed wymiany.
 
 Przybliżone: głębokość 4 m (z liczby stopni), wysokości murów, liczba przęseł, barwy, układ lokali, donice na środku, rabaty na rondzie, atrybuty i fałdy posągów. Wymyślone: murale, nazwy lokali, plakaty i billboard. Przejście pod Marszałkowską kończy się w przedsionku.
+
+## Życie na placu (zgromadzenie, muzyka, handel)
+
+Wyłącznie teksty; żadnego zdjęcia ani cytatu nie skopiowano.
+
+- Patelnia jako miejsce zgromadzeń: „czarny protest” 2016, ok. 100 osób (pap.pl, tvn24.pl, gazetaprawna.pl, wawalove.wp.pl); pikiety 2015–2016 (warszawa.naszemiasto.pl); pikieta we wrześniu 2025 (prawykalendarz.com); namiot przy wejściu do metra, który według radnego utrudniał ruch (onet.pl); inscenizacja „demonstracja ’89”, 4.06.2018 (dsh.waw.pl).
+- Handel: głównie kwiaty, trochę tekstyliów, kartony i stojaki między metrem a przejściem pod rondem; interwencje straży miejskiej 2016–2017 (warszawa.naszemiasto.pl); mandat za sprzedaż drożdżówek (wmeritum.pl).
+- Muzyka: uliczne orkiestry ze starymi szlagierami w okolicy Chmielnej i patelni (wp.pl, ok. 2012). Stąd akordeon.
+
+Nierozstrzygnięte: żadne źródło nie wskazuje „głównych” schodów. Grajek siedzi u stóp zachodnich, bo są najszersze (6,1 m).
+
+Wymyślone: całe zgromadzenie „Anti Peło” (satyra), jego sprzęt, hasła, osoby i ich ustawienie, ceny, dokładne miejsca stoisk i grajka. Nocą sceny nie ma.
+
+### Gotowe modele
+
+Poly Haven, licencja CC0 (polyhaven.com): „Flower Gazania” (warianty c, e, f), „Croissant”, „Plastic Monobloc Chair 01”. Przerobione skryptem `scripts/patelnia-modele.mjs` na jeden plik `public/data/patelnia.bin` z kolorem w wierzchołkach, bez tekstur; rogalik uproszczony z 1990 do 278 trójkątów. Sprawdzone i odrzucone: „Anthurium Botany 01” (liście wycięte przezroczystością, 8–16 tys. trójkątów na sztukę), „Plastic Crate 02” (5840 trójkątów). Tulipanów i kwiatów ciętych Poly Haven nie ma, są z kodu.

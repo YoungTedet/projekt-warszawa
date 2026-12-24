@@ -1,4 +1,5 @@
 // Ruchy postaci zapisane jako klatki macierzy kości. Chód jest liczony z toru stopy, więc stopa w podporze stoi w miejscu.
+import { PATELNIA_RUCHY } from './patelnia-ruchy.js';
 import { solve, cross, norm, BONES, ROW } from './rig.js';
 
 const PI = Math.PI, TAU = PI * 2, S = Math.sin, C = Math.cos, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t), ramp = (a, b, t) => ease(clamp((t - a) / (b - a))), lerp = (a, b, t) => a + (b - a) * t;
@@ -188,6 +189,7 @@ export const DEFS = {
     armL: { to: [0.78, 0.13, -0.1], pole: [0.3, -1, -0.4], handM: palm(L, [0.7, 0.3, 0.6], [-0.5, 0.8, 0]) }, armR: { to: [0.78, 0.15, 0.08], pole: [0.3, -1, 0.4], handM: palm(R, [0.7, 0.5, -0.45], [-0.7, 0.7, 0]) } })),
   lieSide: loop(10, 40, (t) => ({ hip: [0, 0.16, 0], pelvis: [0, 0, 1.38], spine: [0, 0.05, -0.25], chest: [0, 0.05, -0.4], head: [0, 0.12, -0.35], footL: { p: [0.1, 0.17, -0.8], yaw: 0, pitch: 0.7, pole: [1, 0.2, 0] }, footR: { p: [-0.05, 0.07, -0.8], yaw: 0, pitch: 0.7, pole: [1, 0, 0] }, // podparty na łokciu
     armR: { to: [0.2, 0.42, 0.62], pole: [0.1, -1, 0.3], hand: [0.4, 0.3] }, armL: { to: [0.32, 0.1, 0.22], pole: [0.5, 0.6, -0.6], handM: palm(L, [0.8, -0.1, 0.4], [0, -1, 0]) } })),
+  ...PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }),
 };
 
 // Wszystkie klatki w jednej tablicy; każda pętla ma na końcu powtórzony pierwszy wiersz, żeby filtr liniowy domykał cykl.

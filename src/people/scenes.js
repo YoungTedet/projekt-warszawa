@@ -1,9 +1,10 @@
 import { readProps, readSlabs, PROP } from '../data/props.js';
-import { benchSeat, CHAIR } from './siedziska.js';
 import { inPolygon } from '../geo/polygon.js';
 import { Ground, YARD } from './podloze.js';
 import { MEADOWS } from './dogs.js';
 import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
+import { benchSeat, CHAIR } from './siedziska.js';
+import { patelniaMiejsca, patelniaBryly } from './patelnia-scena.js';
 import { lessiPeople } from '../landmarks/lessi.js';
 import { toWorld, FRAME, BENCHES, SLAB, PITS, CANOPY, DOMES, PAVILION, hasZagroda } from '../skate/zagroda.js';
 
@@ -126,6 +127,9 @@ export function planScenes(city, collision, stops = []) {
   DOG_STOPS.forEach(([x, z, ang], k) => { const p = place(x, z, 0, 0.9, 0.9, true); if (!p) return; add(p[0], p[1], ang, 'leashStand', rnd(k, 93), { without: ['tote'] }); spots.at(-1).dog = { n: 1 }; taken.push([p[0], p[1], 1.6]); });
 
   if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, rnd(k, 61), {}, pitY(x, z) + (/^sit/.test(clip) ? 0.035 : 0)); }); // dno patelni
+  const lowSolids = []; if (collision.floor(...lower(0, 25), 0) < 0) { // zgromadzenie, grajek i handel
+    for (const s of patelniaBryly()) { collision.add(s); lowSolids.push(s); } for (const { x, z, y, ang, clip, seed, opt, ...who } of patelniaMiejsca()) { add(x, z, ang, clip, seed, opt, y); Object.assign(spots.at(-1), who); }
+  }
 
   // Stada gołębi: otwarte miejsca na placach z dala od jezdni.
   const flocks = []; for (const [x, z] of [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) flocks.push(p); }
@@ -136,5 +140,5 @@ export function planScenes(city, collision, stops = []) {
     for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (room.get(`${i + a},${j + b}`)?.some((q) => Math.hypot(q.x - s.x, q.z - s.z) < gap && Math.abs(q.y - s.y) < 1)) return false;
     const k = `${i},${j}`; room.has(k) ? room.get(k).push(s) : room.set(k, [s]); return true;
   });
-  return { spots: ok, seats: seats.filter((s) => { const k = ground.at(s.x + Math.cos(s.a) * 0.4, s.z + Math.sin(s.a) * 0.4, 0.2, false); return !k || k === YARD; }), props, flocks, sounds };
+  return { spots: ok, seats: seats.filter((s) => { const k = ground.at(s.x + Math.cos(s.a) * 0.4, s.z + Math.sin(s.a) * 0.4, 0.2, false); return !k || k === YARD; }), props, flocks, sounds, lowSolids };
 }
