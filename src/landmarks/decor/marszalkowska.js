@@ -20,16 +20,23 @@ export function marszalkowska({ propMaterial, facadeMaterial, lampMaterial }) {
   }
   for (const [, , ad, u, v] of EKRANY_DC) { c.box(u - 0.72, u + 0.72, v - 0.09, v, 3.16, 5.1, 0x16181a, { bottom: true }); for (const s of [-0.5, 0.5]) c.box(u + s - 0.025, u + s + 0.025, v - 0.07, v - 0.02, 5.1, 5.4, 0x6c706d); foto(fotoCrop(ad, 0.74, 0.5), u - 0.67, u + 0.67, 3.22, 5.03, v + 0.012, 1.1, LOOK.EKRAN); }
   for (const [u0, u1, p, high] of [[-98.3, -1.3, -315.7, 0], [25.4, 128.7, -315.8, 1], [148.7, 231.6, -315.8, 1]]) {
-    for (const [y0, y1, o] of [[5.2, 5.75, 0.35], [9.35, 9.55, 0.1], [13.35, 13.55, 0.1], [17.1, 17.75, 0.3]]) c.box(u0, u1, p - 0.1, p + o, y0, y1, WHITE, { bottom: true });
-    const n = Math.round((u1 - u0) / 3); for (let i = 0; i <= n; i++) { const t = u0 + ((u1 - u0) * i) / n; c.box(t - 0.05, t + 0.05, p - 0.1, p + 0.14, 5.75, 17.1, 0xd4dad7); }
+    for (const [y0, y1, o] of [[5.2, 5.75, 0.45], [17.1, 17.75, 0.45]]) c.box(u0, u1, p - 0.1, p + o, y0, y1, WHITE, { bottom: true });
     for (let t = u0 + 4; t < u1 - 4; t += 0.6) c.box(t - 0.09, t + 0.09, -321.95, -321.35, 17.75, high ? 23.4 : 20.4, 0xa39a8c);
     // Podcień: sufit z metalowych lameli, liniowe oprawy i ciemny pas płyt przy krawędzi.
-    for (let v = -321.7; v < p - 0.35; v += 0.2) c.box(u0 + 0.2, u1 - 0.2, v, v + 0.1, 5.36, 5.47, 0x9a9f9f, { bottom: true });
+    for (let v = -321.7; v < p - 0.35; v += 0.2) c.box(u0 + 0.2, u1 - 0.2, v, v + 0.1, 5.36, 5.47, 0xc6cac9, { bottom: true });
     for (let t = u0 + 2.4; t < u1 - 2; t += 4.5) for (const v of [-320.2, -317.4]) lm.box(t - 0.75, t + 0.75, v - 0.07, v + 0.07, 5.3, 5.38, [2.5, 2.5, 2.5], { bottom: true });
     if (u0 !== 148.7) { const e = u0 > 0 ? 231.6 : u1; c.face([[u0, 0.012, p - 0.3], [e, 0.012, p - 0.3], [e, 0.012, p + 0.3], [u0, 0.012, p + 0.3]], 0x5a5a5a, [0, 1, 0]); }
     if (high) c.box(u0 + 3.5, u1 - 3.5, -321.95, -321.4, 20.35, 20.6, 0x3c3833);
   }
-  for (let v = -339.5; v < -317.7; v += 0.2) c.box(128.9, 148.5, v, v + 0.1, 5.36, 5.47, 0x9a9f9f, { bottom: true }); // przejście między domami
+  // Cofnięty parter: aluminiowe słupki nad witrynami, a między lokalami także cokół i pas na wysokości szyldów. Wolne odcinki [od, do] odpowiadają lokalom z city.json.
+  for (const [u0, u1, v0, v1, gaps] of [[-94, -1.6, -321.43, -321.8, [[-64.2, -62.8], [-46.4, -42.6], [-30.7, -24.7], [-13.9, -1.6]]], [30, 128.4, -321.91, -321.91, [[71.7, 80.8], [99.2, 108.8]]], [149, 230.2, -321.91, -321.91, [[149, 164.8], [183.2, 207.3], [225.7, 230.2]]]]) {
+    const V = (u) => v0 + ((v1 - v0) * (u - u0)) / (u1 - u0), n = Math.round((u1 - u0) / 3), ALU = 0xaab0af, DARK = 0x565d5f;
+    for (let i = 0; i <= n; i++) { const t = u0 + ((u1 - u0) * i) / n, v = V(t); if (v0 !== v1 && t < -81) continue; c.box(t - 0.06, t + 0.06, v - 0.1, v + 0.26, 4.24, 5.36, ALU); }
+    for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n, v = V((a + b) / 2); if (v0 !== v1 && a < -81) continue; c.box(a, b, v - 0.1, v + 0.2, 5.2, 5.36, ALU, { bottom: true }); }
+    for (const [a, b] of gaps) { const v = V((a + b) / 2), m = Math.max(1, Math.round((b - a) / 2.4)); c.box(a, b, v - 0.1, v + 0.24, 0, 0.32, DARK); c.box(a, b, v - 0.1, v + 0.30, 3.66, 4.16, DARK, { bottom: true }); c.box(a, b, v - 0.1, v + 0.17, 2.5, 2.57, ALU, { bottom: true });
+      for (let i = 0; i <= m; i++) { const t = a + ((b - a) * i) / m; c.box(t - 0.06, t + 0.06, v - 0.1, v + 0.22, 0.32, 3.66, ALU); } }
+  }
+  for (let v = -339.5; v < -317.7; v += 0.2) c.box(128.9, 148.5, v, v + 0.1, 5.36, 5.47, 0xc6cac9, { bottom: true }); // przejście między domami
   for (let v = -338; v < -318; v += 4.5) for (const t of [131.5, 138.7, 146]) lm.box(t - 0.75, t + 0.75, v - 0.07, v + 0.07, 5.3, 5.38, [2.5, 2.5, 2.5], { bottom: true });
   // Centrum Marszałkowska: jasna podsufitka nad podcieniem narożnika przy Świętokrzyskiej, z rzędami opraw.
   for (const [a, b, v0, v1] of [[-269.7, -246, -332.3, -315.5], [-246, -214, -320.4, -315.5]]) { c.box(a, b, v0, v1, 6.3, 6.38, 0xb9bbb6, { bottom: true }); for (let t = a + 1.6; t < b - 0.6; t += 3.2) { c.box(t - 1.63, t - 1.57, v0, v1, 6.27, 6.31, 0x6c706d, { bottom: true }); for (let v = v0 + 1.6; v < v1 - 0.6; v += 3.2) lm.box(t - 0.5, t + 0.5, v - 0.06, v + 0.06, 6.25, 6.3, [2.5, 2.4, 2.2], { bottom: true }); } }

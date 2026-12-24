@@ -10,7 +10,7 @@ import { ATLAS, ATLAS2, GRID, BRANZE, KARTKI, MARKI, STRIP, shopAds, towarOf } f
 // Przyziemia handlowe. Otwór lokalu to jeden prostokąt: głębokość ościeża, podziały stolarki, drzwi, wystawę i wnętrze liczy shader,
 // a z geometrii są tylko rzeczy, które wystają ze ściany: portal, listwa z nazwą, kaseton, semafor, markiza, lampki.
 // Wszystko w kaflu leży w jednej siatce i jednym materiale; kod w aA.w mówi, co rysować.
-const CODE = { SOLID: 0, PANE: 1, PLATE: 2, LETTERS: 3, LAMP: 4, STRIPES: 5, FOTO: 6 };
+const CODE = { SOLID: 0, PANE: 1, PLATE: 2, LETTERS: 3, LAMP: 4, STRIPES: 5, FOTO: 6, FLAT: 7 }; // FLAT: szyba cofnięta naprawdę, bez udawanego ościeża
 const COLS = 10, CW = 384, CH = 72, GLYPHS = 5, FONT = ['600 40px Georgia, serif', '700 38px "Helvetica Neue", Arial, sans-serif', 'italic 600 41px Georgia, serif', '600 39px "Avenir Next", Futura, sans-serif'];
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUWXYZŁŚŻĆÓ';
 export const INSIDE = { SHELF: 0, CAFE: 1, SERVICE: 2, CLOTHES: 3, BAKERY: 4, GIFTS: 5 };
@@ -119,11 +119,11 @@ function shopMaterial() {
       ${NOISE} ${FOTO_GLSL}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP_FOTO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5);
+        int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5); bool sFlat = code == 7; if (sFlat) code = 1;
         vec2 sw = fwidth(vA.xy); gX = dFdx(vA.xy); gY = dFdy(vA.xy); gF1 = floor(vA.z + 0.5); gF3 = floor(gF1 / 16384.); gF1 -= 16384. * gF3; gF2 = floor(gF1 / 128.); gF1 -= 128. * gF2; // pochodne muszą być liczone poza gałęzią
         if (code == 1) {
           float W = vB.x, H = vB.y, dx = vB.z, pk = vB.w, lay = mod(pk, 8.), kind = mod(floor(pk / 8.), 8.), dbl = mod(floor(pk / 64.), 2.), s = mod(floor(pk / 128.), 4096.) / 4096.; gTw = floor(pk / 524288.); sdS = s;
-          vec3 D = vec3(dot(sV, vec3(-sN.z, 0., sN.x)), sV.y, max(-dot(sV, sN), 0.04)), fr = diffuseColor.rgb; vec2 p = vA.xy; float w = max(sw.x, sw.y), dw = dbl > 0.5 ? 0.86 : 0.48, R = 0.15, open = 1.; bool side = false;
+          vec3 D = vec3(dot(sV, vec3(-sN.z, 0., sN.x)), sV.y, max(-dot(sV, sN), 0.04)), fr = diffuseColor.rgb; vec2 p = vA.xy; float w = max(sw.x, sw.y), dw = dbl > 0.5 ? 0.86 : 0.48, R = sFlat ? 0.001 : 0.15, open = 1.; bool side = false;
           float zone = dw + 0.14; if (lay == 2. && abs(p.x - dx) < zone && p.y < 2.5) { R = 0.85; float tx = ((D.x > 0. ? zone : -zone) - (p.x - dx)) / (abs(D.x) < 1e-3 ? 1e-3 : D.x); // drzwi cofnięte w głąb: boki wnęki, sufit i próg
             if (tx < R / D.z) { side = true; vec3 h = vec3(p, 0.) + D * tx; diffuseColor.rgb = h.y < 0. ? vec3(0.30, 0.29, 0.27) : fr * (h.y < 0.5 ? 0.75 : 0.5) * (1. - 0.45 * h.z); if (h.y > 0.5 && h.y < 2.3) { inner = vec3(0.16, 0.14, 0.11) * mix(0.5, 2.4, uLamps); glassy = 0.7; } }
             else if (p.y + D.y * R / D.z > 2.5) { side = true; diffuseColor.rgb = vec3(0.55); extra = 1.4 * uLamps * (1. - smoothstep(0.05, 0.10, length(vec2(p.x - dx + D.x * (2.5 - p.y) / max(D.y, 1e-3), D.z * (2.5 - p.y) / max(D.y, 1e-3) - 0.45)))); } }
@@ -138,7 +138,7 @@ function shopMaterial() {
             vec3 wood = fr; if (q.y < rs && inD < 0.5) { vec2 m = vec2(min(f, len / n - f), min(q.y, rs - q.y)); wood *= 1. - 0.35 * sL(min(m.x, m.y) - 0.09, 0.008, w) * step(0.3, rs); }
             // zamknięte rolety i kraty: za dnia pojedyncze lokale, wieczorem połowa sklepów i usług
             float late = step(0.62, fract(s * 53.)) * step(0.5, uLamps) * step(0.5, abs(kind - 1.)), shut = step(0.965, fract(s * 19.)), grid = max(late, step(0.92, fract(s * 53.)) * step(abs(kind - 2.), 0.1));
-            float on = mix(0.27, kind == 1. ? 1.0 : 1.1, uLamps) * mix(1., 0.30, late);
+            float on = mix(0.36, kind == 1. ? 1.0 : 1.1, uLamps) * mix(1., 0.30, late);
             inner = sInside(q, D, W, H, kind, s, w, on, inD > 0.5 ? -9. : rs);
             if (inD < 0.5) { float hv = sH(vec2(id, s * 311.)); // folia i plakaty na szybie
               if (kind == 2. && fract(s * 97.) > 0.45) inner = mix(inner, vec3(0.42, 0.44, 0.44) * mix(0.8, 1.2, uLamps), 0.78 * (1. - gPl) * sIn(q.y, max(rs, 0.7), 1.62, w));
@@ -210,18 +210,32 @@ const openSeed = (n, open) => { if (open) while (frac((n / 4096) * 19) > 0.95 ||
 // Sieć z własnym plakatem ma go zawsze na wystawie i nigdy za drzwiami: szuka ziarna, przy którym plansza (miejsce liczy shader, 41.3) stoi w wolnym polu. W lokalu bez wolnego pola zostaje pierwsze ziarno.
 const posterSeed = (n, W, door, dw) => { const k = Math.max(1, Math.floor(2 * W / 1.05)), first = openSeed(n, true); for (let i = 0, m = first; i < 400; i++, m = openSeed((m + 1) % 4096, true)) { const x = ((Math.floor(frac((m / 4096) * 41.3) * k) + 0.5) / k * 2 - 1) * W; if (Math.abs(x - door) > dw + 0.4) return m; } return first; };
 
+// Wzorcowy odcinek Marszałkowskiej: witryny mają prawdziwą głębokość (szyba cofnięta o DEEP), a słupki, rygle i ościeżnice są bryłami w siatce drobnej.
+// Podziały są policzone tak samo jak w shaderze (l0, r0, pw, hw, rs, dt), więc po zniknięciu brył widać ten sam rysunek.
+const DEEP = 0.22, deepAt = (x, z) => { const c = 0.34202, k = 0.93969, u = x * c + z * k, v = -x * k + z * c; return u > -270 && u < 233 && v > -362 && v < -300; };
+function stolarka(m, W, H, door, dbl, lay, col) {
+  const dw = dbl ? 0.86 : 0.48, rs = [0.10, 0.48, 0.42, 0.22, 0.75, 0.10][lay], hw = lay === 0 || lay === 3 ? 0.022 : 0.036, pw = [2.3, 1.15, 1.7, 1.45, 0.95, 3.2][lay], dt = Math.min(2.28, H - 0.12), a = 0.035 - DEEP, o = a + 0.10, t = Math.max(0.026, hw), tr = Math.max(H > 2.7 ? H - 0.55 : 9, dt), high = (lay === 1 || lay === 3 || lay === 4) && tr < H - 0.15;
+  const V = (u, y0, y1, h, out = o) => m.box(u - h, u + h, y0, y1, a, out, col), G = (u0, u1, y, h, out = o) => u1 - u0 > 0.05 && m.box(u0, u1, y - h, y + h, a, out, col);
+  for (const k of [-1, 1]) m.box(k < 0 ? -W : W - 0.06, k < 0 ? -W + 0.06 : W, 0, H, a, o, col); m.box(-W, W, H - 0.07, H, a, o, col);
+  for (const [l, r] of [[-W, door - dw], [door + dw, W]]) { const len = r - l; if (len < 0.15) continue; const n = Math.max(1, Math.floor(len / pw + 0.5)); for (let i = 1; i < n; i++) V(l + (len * i) / n, rs, H - 0.07, t); m.box(l, r, 0, rs, a, o + 0.02, col); m.box(l, r, rs, rs + 0.025, a, o + 0.06, col); if (high) G(l, r, tr, t); }
+  if (lay === 2) return; // drzwi w głębokiej wnęce zostają w shaderze
+  for (const k of [-1, 1]) V(door + k * dw, 0, H - 0.07, 0.045, o + 0.03); G(door - dw, door + dw, dt, 0.045, o + 0.03);
+  for (const k of dbl ? [-1, 1] : [1]) { const u = dbl ? door + k * 0.11 : door + dw - 0.14; m.box(u - 0.016, u + 0.016, 0.72, 1.62, a + 0.07, a + 0.10, STEEL); for (const y of [0.82, 1.52]) m.box(u - 0.01, u + 0.01, y - 0.01, y + 0.01, a, a + 0.07, STEEL); }
+}
+
 // s: {x, z, a, name, W, d, H, F, base, era, wall, row} – środek otworu, pół szerokości, przesunięcie drzwi, wysokość otworu i pasa nad nim, epoka i barwa ściany, row: ciąg lokali w pawilonie.
 function shopFront(mb, fine, s, names) {
   const [text, look, icon, kind0] = names[s.name], kind = kind0 === INSIDE.SERVICE && /Rozmaz|Jubiler|Lombard|Zegarmistrz|Optyk|Szewc|Krawiec/.test(text) ? INSIDE.GIFTS : kind0, [ad1, ad2, note] = shopAds(text, s.x, s.z), r = (k) => frac(Math.sin(s.x * 12.9898 + s.z * 78.233 + k * 37.719) * 43758.5453), chain = icon === ICON.TOAD, [bg0, fg0] = TINT[look], light = (c) => c.getHSL({}, THREE.SRGBColorSpace).l;
   const logo = ZNAK[text]; // sieć ze znakiem z atlasu: szyld-listwa we własnym kolorze, zawsze ten sam
   const st = chain || logo ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
-  mb.at(s); fine.at(s); const bg = logo ? bg0 : tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
-  const frame = st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)];
+  const deep = deepAt(s.x, s.z) ? DEEP : 0; if (deep) s = { ...s, off: s.off + deep }; mb.at(s); fine.at(s); const bg = logo ? bg0 : tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
+  const frame0 = st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)], frame = deep ? frame0.clone().lerp(C('#7d8385'), 0.4) : frame0; // głębsza stolarka jest jaśniejsza, inaczej w podcieniu zlewa się w czarną plamę
   const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d)), seed0 = Math.floor(r(2) * 4096), seed = MARKI[text] ? posterSeed(seed0, W, door, dbl ? 0.86 : 0.48) : openSeed(seed0, logo);
-  const pk = lay + 8 * kind + 64 * dbl + 128 * seed + 524288 * towarOf(text, kind0); mb.front(-W, W, 0, H, 0.035, frame, CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 128 * ad2 + 16384 * note);
+  const pk = lay + 8 * kind + 64 * dbl + 128 * seed + 524288 * towarOf(text, kind0); mb.front(-W, W, 0, H, 0.035 - deep, frame, deep ? CODE.FLAT : CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 128 * ad2 + 16384 * note);
   // obramienie otworu
   const wall = s.wall, stone = wall.clone().lerp(C('#cfcac0'), 0.35), T = st === 2 ? 0.20 : loose ? 0.11 : 0.05, O = st === 2 ? 0.13 : loose ? 0.075 : 0.06, trim = st === 2 ? frame : loose ? stone : frame;
-  for (const k of [-1, 1]) mb.box(k < 0 ? -W - T : W, k < 0 ? -W : W + T, 0, H + (loose ? T : 0), 0, O, trim);
+  for (const k of [-1, 1]) mb.box(k < 0 ? -W - T : W, k < 0 ? -W : W + T, 0, H + (loose ? T : 0), -deep, O, trim);
+  if (deep) { mb.box(-W, W, H, top, -deep, 0, trim); stolarka(fine, W, H, door, dbl, lay, frame); }
   if (loose) mb.box(-W, W, H, H + T, 0, O, trim); if (st === 2) for (const k of [-1, 1]) { mb.box(k < 0 ? -W - T - 0.03 : W - 0.03, k < 0 ? -W + 0.03 : W + T + 0.03, 0, 0.38, 0, O + 0.04, trim); mb.box(k < 0 ? -W - T - 0.03 : W - 0.03, k < 0 ? -W + 0.03 : W + T + 0.03, H - 0.16, H, 0, O + 0.05, trim); }
   // nazwa
   const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B); };

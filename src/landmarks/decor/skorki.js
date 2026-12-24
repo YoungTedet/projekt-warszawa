@@ -4,6 +4,7 @@ import { NOISE } from '../../world/noise.js';
 import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from '../../world/glass.js';
 import { SKINS, MODE } from '../skorki.js';
 import { hallSpots } from '../../world/light.js';
+import { relief, dress, DEEP_AT } from './glebia.js';
 
 let shared;
 // Atrybuty: color = rama lub płyta, aGlass = (barwa szkła, rodzaj + 16·przęsło·20 + 4096·kondygnacja·20), aSkin = (u, v, tryb, ziarno), aSpec = (lo, hi, fx, gap).
@@ -23,6 +24,12 @@ export function skinMaterial() {
       float h21(vec2 p){ p = fract(p * vec2(0.1031, 0.1173)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
       float band(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
       float line(float x, float h, float w){ float d = abs(x - floor(x + 0.5)); return clamp((h + w - d) / (2. * w), 0., 1.) * min(1., h / w * 1.6); }
+      // Brud: zacieki pod oknem (mocniejsze przy jego bokach) i nierówne zszarzenie. x, y: metry na ścianie, dn: metry poniżej okna, in01: położenie w oknie 0…1.
+      float grime(float x, float y, float dn, float in01, float seed, float px) {
+        float k = nVal(vec2(x * 5.5, y * 0.35 + seed * 31.)), fine = nVal(vec2(x * 17., y * 0.8 + seed * 7.)), run = 0.35 + 1.1 * nVal(vec2(x * 1.9, seed * 13.)), e = exp(-pow(min(in01, 1. - in01) * 9., 2.));
+        float s = smoothstep(0.40, 0.85, mix(k, fine, 0.35 * (1. - smoothstep(0.02, 0.10, px))) + 0.30 * e) * exp(-max(dn, 0.) / run) * step(0., dn) * step(-0.02, in01) * step(in01, 1.02);
+        return 1. - 0.34 * s - 0.10 * smoothstep(0.45, 0.8, nFbm(vec2(x * 0.7, y * 0.22) + seed * 5.));
+      }
       float gGlassy, gLitUp, gIn, gRnd, gDet; vec2 gCell; vec3 gTilt, gRoom, gLamp;
       // Hol za szkłem: promień wzroku trafia w podłogę, sufit albo ścianę tylną; po drodze mija okrągłe słupy. q = (metry wzdłuż ściany, metry od ziemi).
       vec3 hall(vec2 q, vec3 d, float H, vec3 wall, float seed, float px) {
@@ -50,7 +57,10 @@ export function skinMaterial() {
       int gk = int(mod(vGlass.w, 16.) + 0.5); vec2 M = vec2(mod(floor(vGlass.w / 16.), 256.), floor(vGlass.w / 4096.)) / 20.; float kindOf = GK_B[gk].y, up0 = 0., up1 = 1.; // przęsło i kondygnacja w metrach, rodzaj wnętrza
       float lo = vSpec.x, hi = vSpec.y, fx = vSpec.z, gap = vSpec.w;
       panel *= 0.90 + 0.18 * nFbm(vec2(vP.x + vP.z, vP.y) * vec2(0.3, 0.12));
-      if (mode < 0.5) { // szkło kurtynowe
+      if (mode > 7.5) mode = gap > 0.5 ? 9. : 8.;
+      if ((mode > 7.5 && mode < 8.5) || (mode > 0.5 && mode < 2.5)) panel *= mix(1., grime(uv.x * M.x, vP.y, (f.y < lo ? lo - f.y : lo + 1. - f.y) * M.y, lo < 0.12 || (mode > 0.5 && mode < 1.5) ? 0.5 : (f.x - fx) / max(1. - 2. * fx, 0.05), seed, max(fw.x * M.x, fw.y * M.y)), det);
+      if (mode > 7.5) { if (mode < 8.5 && lo > 0.12) panel *= 1. - 0.16 * max(line(uv.x, 0.006, w.x), line(uv.y, 0.006, w.y)) * det; } // wysunięta część ściany (glebia.js): sam mur, bez szyb
+      else if (mode < 0.5) { // szkło kurtynowe
         rnd = h21(cell + seed * 917.); area = (hi - lo) * (1. - 2. * fx);
         win = mix(mix(area, band(f.y, lo, hi, w.y) * (1. - 2. * fx), detY), band(f.x, fx, 1. - fx, w.x) * band(f.y, lo, hi, w.y), det); up0 = lo; up1 = hi;
         if (gap > 0.) win *= 1. - line(f.y - gap, fx * 0.7 * M.x / M.y, w.y) * det; // poprzeczka w połowie kondygnacji
@@ -142,11 +152,11 @@ const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push(
 const OFF = 0.06;
 
 export default function skorki() {
-  const mat = skinMaterial(), meshes = new Map(), spot = new Map();
+  const mat = skinMaterial(), meshes = new Map(), spot = new Map(), deep = new Map(), wall = new SkinMesh();
   for (const s of SKINS) { // sąsiednie budynki trafiają do jednej siatki (pole 260 m), więc wywołań jest mniej niż budynków
     if (!spot.has(s.g)) spot.set(s.g, `${Math.floor(s.r[0][0] / 26000)},${Math.floor(s.r[0][1] / 26000)}`);
     const key = spot.get(s.g); if (!meshes.has(key)) meshes.set(key, new SkinMesh());
-    const mb = meshes.get(key), base = look({ seed: 0.37, ...s.o });
+    const mb = meshes.get(key), base = dress(look({ seed: 0.37, ...s.o }));
     s.r.map(pts).forEach((r, ri) => {
       const n = r.length, N = r.map((p, i) => { const q = r[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[1] - p[1]) / L, -(q[0] - p[0]) / L, L]; });
       const bend = (i) => N[(i + n - 1) % n][0] * N[i][0] + N[(i + n - 1) % n][1] * N[i][1];
@@ -158,7 +168,7 @@ export default function skorki() {
         const bays = Math.max(1, Math.round(L / (s.o.bay ?? 1.5))); let c = 0; u = Math.ceil(u) + 3;
         const u0 = u;
         for (; k < e; k++) {
-          const i = (start + k) % n, j = (i + 1) % n, l = N[i][2], ov = s.o.edge?.(l, (r[i][0] + r[j][0]) / 2, (r[i][1] + r[j][1]) / 2, i, L, N[i][0], N[i][1]), o = ov ? look({ ...base, ...ov }) : base;
+          const i = (start + k) % n, j = (i + 1) % n, l = N[i][2], ov = s.o.edge?.(l, (r[i][0] + r[j][0]) / 2, (r[i][1] + r[j][1]) / 2, i, L, N[i][0], N[i][1]), o = ov ? dress(look({ ...base, ...ov })) : base;
           const ua = u0 + (c / L) * bays, ub = u0 + ((c += l) / L) * bays, fl = o.floor ?? 3.6, b0 = o.base ?? 0, scale = ov?.bay ? (s.o.bay ?? 1.5) / ov.bay : 1;
           u = Math.max(u, ub);
           if (l < 0.05) continue;
@@ -171,12 +181,21 @@ export default function skorki() {
             const A = out[i], B = out[j], n = H ? L / H.hi : 0, v = (P, y, nn, uu) => (H ? mb.vert([P[0], y, P[1]], nn, ((uu - u0) / bays) * n, y, H) : mb.vert([P[0], y, P[1]], nn, uu * scale, (y - b0) / fl, o));
             const a0 = v(A, a, na, ua), a1 = v(A, b, na, ua), b1 = v(B, b, nb, ub), c0 = v(B, a, nb, ub);
             mb.tri(a0, a1, b1); mb.tri(a0, b1, c0);
+            if (!H && o.deep && o.mode < 2.5 && b - a > 0.6) { // blisko gracza prawdziwe filary, ościeża i ramy
+              const isDeep = (q) => { const m = N[q], g = s.o.edge?.(m[2], 0, 0, q, m[2], m[0], m[1]); return m[2] > 0.5 && ({ ...s.o, ...g }).deep && ({ ...s.o, ...g }).mode < 2.5; };
+              const conv = (q, other) => { const p = N[(q + r.length - 1) % r.length], c = N[q]; return !!isDeep(other) && bend(q) < 0.5 && p[0] * c[1] - p[1] * c[0] > 0; };
+              { const k = -0.35, q = [[A, a], [A, b], [B, b], [B, a]].map(([p, y]) => wall.vert([p[0] + N[i][0] * k, y, p[1] + N[i][1] * k], [N[i][0], 0, N[i][1]], 0, 0, o)); wall.tri(q[0], q[1], q[2]); wall.tri(q[0], q[2], q[3]); }
+              if (!deep.has(s.g)) deep.set(s.g, new SkinMesh()); relief(deep.get(s.g), { A, B, n: N[i], l: Math.hypot(B[0] - A[0], B[1] - A[1]), ua: ua * scale, ub: ub * scale, a, b, b0, fl, c0: conv(i, (i + r.length - 1) % r.length), c1: conv(j, j) }, o);
+            }
             if (H && b - a > 2.2) for (let t = 2; t < l - 0.5; t += 4) hallSpots.push(A[0] + ((B[0] - A[0]) * t) / l, A[1] + ((B[1] - A[1]) * t) / l, N[i][0], N[i][1]); // nocą hol świeci na chodnik
           }
         }
       }
     });
   }
-  return [...meshes].map(([g, mb]) => mb.build(mat, `skórki ${g}`));
+  const near = [...deep].filter(([, mb]) => mb.i.length).map(([g, mb]) => { const m = mb.build(mat, `głębia ${g}`); m.castShadow = true; m.userData.lod = { at: DEEP_AT, near: m.geometry, far: null }; return m; });
+  // Bryła miasta nie ma spodu, a głębi nie ma w dalekiej mapie cieni, więc słońce przechodziłoby przez piętro do podcienia. Zatrzymuje je ściana tuż za szybą, widoczna tylko dla cieni (warstwa 1).
+  if (wall.i.length) { const m = wall.build(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 'cień ścian głębokich'); m.castShadow = true; m.layers.set(1); near.push(m); }
+  return [...[...meshes].map(([g, mb]) => mb.build(mat, `skórki ${g}`)), ...near];
 }
 export { MODE };

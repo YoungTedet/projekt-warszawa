@@ -1,7 +1,7 @@
 // Skórki elewacji: wzór fasady nakładany 6 cm przed ścianą zwykłej bryły (szkło kurtynowe, wstęgi okien, płyty, rytm Złotej 44).
 // Bryła dalej odpowiada za kolizje i cień. Tu tylko dane, bez three.js; siatkę i shader buduje decor/skorki.js.
 import { GLASS } from '../world/glass-kinds.js';
-export const MODE = { CURTAIN: 0, RIBBON: 1, PUNCH: 2, SAIL: 3, STRIPES: 4, PANEL: 5, DIAGRID: 6, LOBBY: 7 };
+export const MODE = { CURTAIN: 0, RIBBON: 1, PUNCH: 2, SAIL: 3, STRIPES: 4, PANEL: 5, DIAGRID: 6, LOBBY: 7, DEEP: 8 };
 export const SKINS = [];
 
 // b – bryła kafla; o: mode, panel (kolor ramy/płyt), glass, kind (rodzaj szkła, world/glass-kinds.js), bay i floor (m), lo/hi (okno w kondygnacji 0…1; w PANEL lo = wysokość witryn w metrach),
