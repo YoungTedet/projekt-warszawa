@@ -1,7 +1,7 @@
 // Kto, co i kiedy mówi: kolejki zapowiedzi, dobór rozmówców z tłumu, przerwy i pamięć, żeby nic się nie powtarzało w kółko. Bez DOM i WebAudio.
 // Odtwarzanie dostaje z zewnątrz: play(zlecenie) → { done, stop() }. Zlecenie: { key, ch, ids, src(i), until, room }; src(i) daje { x, y, z, reach } dla głosu
 // w przestrzeni, { k } dla głośników stacji (głośność 0–1) albo null, gdy mówiącego już nie ma (wtedy głos kończy kwestię i milknie).
-import { TALKS, REACTIONS, line, variants, talkFiles, reactionFiles, pauseOf, station, stopAt, stopNext } from './glosy.js';
+import { TALKS, SPOTS, REACTIONS, line, variants, talkFiles, reactionFiles, pauseOf, station, stopAt, stopNext } from './glosy.js';
 import { ST, P as metroAt } from '../underground/metro-frame.js';
 import { TRAIN } from '../underground/metro-sim.js';
 import { DWELL, PLATFORM } from '../underground/dworzec-ruch.js';
@@ -86,6 +86,8 @@ export class Lektor {
 
   // ---------- rozmowy ----------
   files(r) { return talkFiles(r, this.has, this.mild); }
+  // Przełączenie „Bez przekleństw” działa od razu: w trwającej rozmowie podmienia kwestie, które jeszcze nie padły; bez łagodnych nagrań rozmowa się kończy.
+  soften(on) { this.mild = on; for (const q of [...this.live, ...this.queue]) if (q.scene) { const ids = this.files(q.talk), from = q.v ? (q.v.parts?.at(-1)?.i ?? q.v.i) + 1 : 0; if (!ids) { q.ids.length = Math.max(1, from); q.until = q.v ? q.until : 0; } else for (let i = from; i < ids.length; i++) q.ids[i] = ids[i]; } }
   // Następna scena w danym miejscu: najpierw niesłyszane, potem najdawniej słyszana, ale nie wcześniej niż po REST.same.
   pick(place, night) {
     const l = TALKS.filter((r) => r.gdzie === place && (!r.noc || night) && this.ago(r.id) > REST.same && this.files(r)).map((r) => [Math.min(this.ago(r.id), 1e8), this.rand() + (r.noc ? 1 : 0), r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]); return l[0]?.[2] ?? null;
@@ -109,7 +111,7 @@ export class Lektor {
     const free = TALKS.filter((r) => !r.gdzie && fit(r) && this.files(r)).sort((a, b) => this.ago(b.id) - this.ago(a.id)); if (!free.length) return; const l = near(); for (const r of free) if (begin(r, this.cast(r, l))) return;
   }
   scene(r, cast, first, wait) {
-    const who = cast.map((a) => a.who), ids = this.files(r); return !!ids && this.add({ key: r.id, ch: 'ludzie', scene: true, first, pri: 2, ids, cast, turn: (i) => r.kwestie[i].o, pause: (i) => pauseOf(r, i), until: this.t + wait, room: cast[0].y < -2, src: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? { x: a.x, y: a.y + 1.55 * (a.tall ?? 1), z: a.z, reach: 24 } : null; } });
+    const who = cast.map((a) => a.who), ids = this.files(r); return !!ids && this.add({ key: r.id, ch: 'ludzie', scene: true, talk: r, first, pri: 2, ids, cast, turn: (i) => r.kwestie[i].o, pause: (i) => pauseOf(r, i), mood: (i) => r.kwestie[i].gest, until: this.t + wait, room: SPOTS[r.gdzie]?.pod ?? cast[0].y < -2, src: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? { x: a.x, y: a.y + 1.55 * (a.tall ?? 1), z: a.z, reach: 24 } : null; } });
   }
   // Gracz wrócił do przerwanej rozmowy: leci dalej z tymi samymi osobami. Po dłuższej przerwie zacznie się od nowa.
   resume(near) {
@@ -133,11 +135,11 @@ export class Lektor {
     let b = this.bags.get(name); if (!b?.left.some((id) => ids.includes(id))) { b = { left: [...ids], last: b?.last }; this.bags.set(name, b); }
     const l = b.left.filter((id) => ids.includes(id)), m = l.length > 1 ? l.filter((id) => id !== b.last) : l, id = m[Math.floor(this.rand() * m.length)]; b.left.splice(b.left.indexOf(id), 1); b.last = id; return id;
   }
-  // Grupa patrzy na mówiącego, a on na tego, kto odezwie się po nim: a.talk = { mate, says } czyta ruch postaci; po rozmowie null.
+  // Grupa patrzy na mówiącego, a on na tego, kto odezwie się po nim: a.talk = { mate, says, open, mood } czyta ruch postaci (open = rozwarcie ust 0–1, mood = nastrój kwestii); po rozmowie null.
   look() {
     const on = new Set(); for (const q of this.live) if (q.scene && q.v && !q.v.done) {
       const now = q.v.i ?? 0, n = q.turn(now); let k = now; while (k < q.ids.length && q.turn(k) === n) k++; if (k === q.ids.length) for (k = now; k > 0 && q.turn(k) === n;) k--; const to = q.cast[q.turn(k)];
-      q.cast.forEach((a, i) => { on.add(a); const says = i === n && q.v.loud !== false, mate = i === n ? to : q.cast[n]; if (!a.talk) a.talk = { mate, says }; else { a.talk.mate = mate; a.talk.says = says; } }); // loud = false w przerwie między kwestiami
+      q.cast.forEach((a, i) => { on.add(a); const says = i === n && q.v.loud !== false, mate = i === n ? to : q.cast[n], t = (a.talk ??= { mate, says, open: 0, mood: undefined }); t.mate = mate; t.says = says; t.open = i === n ? q.v.open : 0; t.mood = q.mood(now); }); // loud = false w przerwie między kwestiami
     }
     for (const a of this.pairs) if (!on.has(a)) a.talk = null; this.pairs = on;
   }

@@ -1,6 +1,6 @@
 // Szyny głośności, zapis ustawień i ogranicznik na wyjściu. Pozycje menu: volumeItems().
 const KEY = 'warszawa3d.dzwiek';
-export const BUSES = ['deska', 'miasto', 'ludzie'];
+export const BUSES = ['deska', 'miasto', 'ludzie', 'glosy']; // glosy: zapowiedzi i rozmowy (src/audio/glosy.js)
 const NAMES = ['całość', ...BUSES], LEVEL = 0.7; // LEVEL: głośność całości przy suwaku na 100%
 const fine = (v) => typeof v === 'number' && v >= 0 && v <= 1;
 export const volume = {
@@ -15,7 +15,7 @@ const RANGE = 8; // obejmuje sumę źródeł do ±8
 export const bend = (v) => { const a = Math.abs(v); return a <= 0.6 ? v : Math.sign(v) * (0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35)); };
 
 export class Mixer {
-  constructor(vol = volume.load()) { this.vol = vol; this.on = true; this.bus = {}; }
+  constructor(vol = volume.load()) { this.vol = { ...Object.fromEntries(NAMES.map((n) => [n, 1])), ...vol }; this.on = true; this.bus = {}; this.voices = false; this._talk = 0; } // voices: true, gdy są pliki głosów
   // Szyny → głośność całości → kompresor → krzywa → głośniki.
   build(x) {
     this.ctx = x; const gain = (v) => { const g = x.createGain(); g.gain.value = v; return g; };
@@ -25,16 +25,21 @@ export class Mixer {
     this.main.connect(soft).connect(down).connect(clip).connect(x.destination); return this;
   }
   level() { return this.on ? LEVEL * curve(this.vol['całość']) : 0; }
-  apply(tc = 0.03) { if (!this.ctx) return; const t = this.ctx.currentTime; this.main.gain.setTargetAtTime(this.level(), t, tc); for (const n of BUSES) this.bus[n].gain.setTargetAtTime(curve(this.vol[n]), t, tc); }
+  // talk 0–1: ktoś mówi blisko gracza, więc miasto cichnie o najwyżej 4 dB, płynnie w ok. 0,5 s. Można ustawiać co klatkę.
+  get talk() { return this._talk; }
+  set talk(v) { v = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0; if (Math.abs(v - this._talk) < 0.02 && v !== 0 && v !== 1 || v === this._talk) return; this._talk = v; if (this.ctx) this.bus.miasto.gain.setTargetAtTime(this.busLevel('miasto'), this.ctx.currentTime, 0.17); }
+  busLevel(n) { return curve(this.vol[n]) * (n === 'miasto' ? 10 ** ((-4 * this._talk) / 20) : 1); }
+  apply(tc = 0.03) { if (!this.ctx) return; const t = this.ctx.currentTime; this.main.gain.setTargetAtTime(this.level(), t, tc); for (const n of BUSES) this.bus[n].gain.setTargetAtTime(this.busLevel(n), t, tc); }
   set(name, v) { if (!NAMES.includes(name) || !Number.isFinite(v)) return; this.vol[name] = Math.min(1, Math.max(0, v)); this.apply(); volume.save(this.vol); }
   mute(on = !this.on) { this.on = on; this.apply(); return on; }
 }
 
-// Cztery suwaki w Ustawieniach. sample(nazwa) odtwarza krótką próbkę danej szyny.
+// Suwaki w Ustawieniach; „Głosy” dopiero wtedy, gdy są pliki głosów. sample(nazwa) odtwarza krótką próbkę danej szyny.
 export function volumeItems(mixer, sample = () => {}) {
   const item = (name, label, sub, head) => { const v = Math.round(mixer.vol[name] * 10); return { label, sub, ...(head ? { head } : {}), value: `<span class="bar" style="--v:${v * 10}%"></span>${v * 10}%`, adjust: (d) => { mixer.set(name, Math.min(10, Math.max(0, v + d)) / 10); sample(name); } }; };
   return [
     item('całość', 'Głośność', mixer.on ? 'Klawisz M wycisza i włącza dźwięk.' : 'Teraz wyciszone. Klawisz M włącza dźwięk.', 'Dźwięk'),
     item('deska', 'Deska', 'Kółka, wybicia, lądowania, ślizgi i gleby.'), item('miasto', 'Miasto', 'Auta, tramwaje, metro, ptaki i woda.'), item('ludzie', 'Ludzie i kroki', 'Twoje kroki i oddech, rozmowy, grajek.'),
+    ...(mixer.voices ? [item('glosy', 'Głosy', 'Zapowiedzi, rozmowy i zaczepki przechodniów.')] : []),
   ];
 }

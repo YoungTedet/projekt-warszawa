@@ -1,5 +1,5 @@
 {
- "opis": "Rozmowy i reakcje przechodniów, zrobione skryptem z tekstów Tadeusza. „szkic” = niezatwierdzone, nie nagrywać. Scena: „gdzie” to klucz z „miejsca” (brak = gdziekolwiek), „kiedy” to rozmowa, telefon albo trik, „noc” = tylko nocą, „postawa”: siedzi. Osoba: „stala” to ktoś, kto już tam stoi (np. barista), „obcy” stoi z boku. Kwestia: „o” numer osoby, „pauza” cisza przed nią (s), „mowa” zapis dla syntezatora, „zamiast” wersja bez przekleństw (osobne nagranie).",
+ "opis": "Rozmowy i reakcje przechodniów, zrobione skryptem z tekstów Tadeusza. „szkic” = niezatwierdzone, nie nagrywać. Scena: „gdzie” to klucz z „miejsca” (brak = gdziekolwiek; „pod”: false = zagłębiony plac pod niebem), „kiedy” to rozmowa, telefon albo trik, „noc” = tylko nocą, „postawa”: siedzi. Osoba: „stala” to ktoś, kto już tam stoi (np. barista), „obcy” stoi z boku („dal” metrów od środka), „rzecz” to dodatki. Kwestia: „o” numer osoby, „pauza” cisza przed nią (s, ujemna = wchodzi w słowo), „mowa” zapis dla syntezatora, „gest” nastrój dla ruchu postaci, „zamiast” wersja bez przekleństw (osobne nagranie).",
  "miejsca": {
   "lessi": {
    "x": 116.49,
@@ -11,13 +11,20 @@
    "z": 72.9,
    "y": -14.5,
    "ang": -0.38
+  },
+  "metro-centrum": {
+   "x": 321.8,
+   "z": 167.4,
+   "y": -4,
+   "ang": -2.02,
+   "pod": false
   }
  },
  "rozmowy": [
   {
    "id": "19",
    "tytul": "Kolejka w Kebabie Lessi: dwóch starych kumpli",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "lessi",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -104,7 +111,7 @@
   {
    "id": "20",
    "tytul": "Ławka pod Pałacem: dwóch starszych panów",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "palac-lawka",
    "kiedy": "rozmowa",
    "postawa": "siedzi",
@@ -193,7 +200,7 @@
   {
    "id": "21",
    "tytul": "Peron metra: dwie studentki przed egzaminem",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "metro-peron",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -293,7 +300,7 @@
   {
    "id": "22",
    "tytul": "Przystanek tramwajowy: para",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "przystanek-tram",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -381,7 +388,7 @@
   {
    "id": "23",
    "tytul": "Pod wieżowcem: dwóch pracowników biura na papierosie",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "wiezowiec",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -471,7 +478,7 @@
   {
    "id": "24",
    "tytul": "Dworzec Centralny: rodzina w biegu",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "dworzec",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -566,7 +573,7 @@
   {
    "id": "25",
    "tytul": "Park: dwie mamy na ławce",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "park-lawka",
    "kiedy": "rozmowa",
    "postawa": "siedzi",
@@ -657,7 +664,7 @@
   {
    "id": "26",
    "tytul": "Pod Rotundą: ktoś szuka znajomego przez telefon",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "rotunda",
    "kiedy": "telefon",
    "jezyk": "pl",
@@ -712,7 +719,7 @@
   {
    "id": "27",
    "tytul": "Pod Pałacem: wnuczka i dziadek",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "palac",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -796,7 +803,7 @@
   {
    "id": "28",
    "tytul": "Kebab Lessi: klient i sprzedawca o trzeciej w nocy",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "lessi",
    "kiedy": "rozmowa",
    "noc": true,
@@ -885,7 +892,7 @@
   {
    "id": "29",
    "tytul": "Na ulicy: spóźniona kobieta przez telefon",
-   "stan": "szkic",
+   "stan": "gotowe",
    "kiedy": "telefon",
    "jezyk": "pl",
    "osoby": [
@@ -942,7 +949,7 @@
   {
    "id": "30",
    "tytul": "Nastolatkowie po Twoim udanym triku",
-   "stan": "szkic",
+   "stan": "gotowe",
    "kiedy": "trik",
    "jezyk": "pl",
    "osoby": [
@@ -1029,7 +1036,7 @@
   {
    "id": "31",
    "tytul": "Przejście przy metrze: zagubiony przyjezdny",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "przejscie",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -1110,7 +1117,7 @@
   {
    "id": "32",
    "tytul": "Kebab Lessi nocą: czwórka znajomych i sprzedawca",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "lessi",
    "kiedy": "rozmowa",
    "noc": true,
@@ -1233,7 +1240,7 @@
   {
    "id": "33",
    "tytul": "Pod Pałacem: przewodnik i wycieczka",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "palac",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -1347,7 +1354,7 @@
   {
    "id": "34",
    "tytul": "Peron metra: trzech kibiców i starsza pani",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "metro-peron",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -1451,7 +1458,7 @@
   {
    "id": "35",
    "tytul": "Skwer przy skateparku: czwórka skaterów ocenia Twoją jazdę",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "skatepark",
    "kiedy": "trik",
    "jezyk": "pl",
@@ -1560,7 +1567,7 @@
   {
    "id": "36",
    "tytul": "Przystanek przy Rondzie Dmowskiego: wszyscy czekają na autobus",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "przystanek-bus",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -1667,7 +1674,7 @@
   {
    "id": "37",
    "tytul": "Dworzec Centralny: rodzina i pan z informacji",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "dworzec",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -1784,7 +1791,7 @@
   {
    "id": "38",
    "tytul": "Pod Pałacem: Stalin pod tynkiem",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "palac",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -1876,7 +1883,7 @@
   {
    "id": "39",
    "tytul": "Przy bocznym wejściu Pałacu: ochroniarz na papierosie, kurierka i kolega z biura",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "palac-bok",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -1982,7 +1989,7 @@
   {
    "id": "40",
    "tytul": "Sala Kongresowa: dziadek, wnuk i jego dziewczyna",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "kongresowa",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -2073,7 +2080,7 @@
   {
    "id": "41",
    "tytul": "Dworzec Centralny: dwóch kolejarzy i podróżna",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "dworzec",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -2169,7 +2176,7 @@
   {
    "id": "42",
    "tytul": "Peron metra Centrum: trójka znajomych i stacje widmo",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "metro-peron",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -2266,7 +2273,7 @@
   {
    "id": "45",
    "tytul": "Śródmieście: para na randce i wieżowiec, który nie chciał upaść",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "srodmiescie",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -2358,7 +2365,7 @@
   {
    "id": "46",
    "tytul": "Postój taksówek: kościół, który pojechał",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "taxi",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -2450,7 +2457,7 @@
   {
    "id": "47",
    "tytul": "Ławka w parku: dwóch kolegów, piwo i Złota Kaczka",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "park-lawka",
    "kiedy": "rozmowa",
    "postawa": "siedzi",
@@ -2548,7 +2555,7 @@
   {
    "id": "48",
    "tytul": "Pod biurowcem: szukanie mieszkania i Dom Kereta",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "wiezowiec",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -2645,7 +2652,7 @@
   {
    "id": "49",
    "tytul": "Schody przy metrze, noc: dwóch kolegów odkrywa prawdę",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "metro-schody",
    "kiedy": "rozmowa",
    "noc": true,
@@ -2740,7 +2747,7 @@
   {
    "id": "50",
    "tytul": "Przy metrze Centrum: dziadek krzyczy, a ludzie odpowiadają",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "metro-centrum",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -2749,99 +2756,131 @@
      "kto": "Dziadek",
      "plec": "m",
      "wiek": 76,
-     "ton": "wykrzykujący, zacietrzewiony"
+     "ton": "wykrzykujący, zacietrzewiony",
+     "rzecz": [
+      "tote"
+     ]
     },
     {
      "kto": "Student",
      "plec": "m",
      "wiek": 22,
      "ton": "spokojny, ironiczny",
-     "obcy": true
+     "obcy": true,
+     "dal": 1.6
     },
     {
      "kto": "Pani z siatką",
      "plec": "k",
      "wiek": 60,
      "ton": "zmęczony, trzeźwy",
-     "obcy": true
+     "obcy": true,
+     "dal": 2.1,
+     "rzecz": [
+      "tote"
+     ]
     }
    ],
    "kwestie": [
     {
      "o": 0,
      "tekst": "Te kurwy z PeŁo znowu Polskę Niemcom sprzedają!",
-     "zamiast": "Te łobuzy z PeŁo znowu Polskę Niemcom sprzedają!"
+     "zamiast": "Te łobuzy z PeŁo znowu Polskę Niemcom sprzedają!",
+     "gest": "krzyk"
     },
     {
      "o": 1,
-     "tekst": "Dzień dobry."
+     "tekst": "Dzień dobry.",
+     "pauza": 0.55
     },
     {
      "o": 0,
-     "tekst": "Jaki dobry?! Sprzedali! Wszystko sprzedali!"
+     "tekst": "Jaki dobry?! Sprzedali! Wszystko sprzedali!",
+     "gest": "krzyk",
+     "pauza": -0.18
     },
     {
      "o": 2,
-     "tekst": "Panie, ciszej, ludzie idą."
+     "tekst": "Panie, ciszej, ludzie idą.",
+     "pauza": -0.22
     },
     {
      "o": 0,
-     "tekst": "A niech idą! Do Berlina niech idą!"
+     "tekst": "A niech idą! Do Berlina niech idą!",
+     "gest": "krzyk",
+     "pauza": -0.12
     },
     {
      "o": 1,
-     "tekst": "A za ile poszła?"
+     "tekst": "A za ile poszła?",
+     "gest": "smiech",
+     "pauza": 0.9
     },
     {
      "o": 0,
-     "tekst": "Kto?"
+     "tekst": "Kto?",
+     "pauza": 0.35
     },
     {
      "o": 1,
-     "tekst": "No, Polska."
+     "tekst": "No, Polska.",
+     "pauza": 0.6
     },
     {
      "o": 0,
      "tekst": "Za bezcen, gówniarzu!",
-     "zamiast": "Za bezcen, smarkaczu!"
+     "zamiast": "Za bezcen, smarkaczu!",
+     "gest": "krzyk",
+     "pauza": -0.15
     },
     {
      "o": 2,
-     "tekst": "A PiSk to niby święci?"
+     "tekst": "A PiSk to niby święci?",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "PiSk przynajmniej kradł po polsku!"
+     "tekst": "PiSk przynajmniej kradł po polsku!",
+     "gest": "krzyk",
+     "pauza": -0.28
     },
     {
      "o": 1,
-     "tekst": "Proszę pana, a ta reklamówka to nie z niemieckiego marketu?"
+     "tekst": "Proszę pana, a ta reklamówka to nie z niemieckiego marketu?",
+     "gest": "smiech",
+     "pauza": 0.75
     },
     {
      "o": 0,
      "tekst": "…Promocja była. Na masło.",
      "mowa": "Promocja była. Na masło.",
-     "pauza": 1.2
+     "gest": "wstyd",
+     "pauza": 1.7
     },
     {
      "o": 2,
-     "tekst": "Po ile?"
+     "tekst": "Po ile?",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "Trzy dziewięćdziesiąt dziewięć."
+     "tekst": "Trzy dziewięćdziesiąt dziewięć.",
+     "gest": "wstyd",
+     "pauza": 0.8
     },
     {
      "o": 2,
      "tekst": "O kurwa. Gdzie?!",
-     "zamiast": "O matko. Gdzie?!"
+     "zamiast": "O matko. Gdzie?!",
+     "gest": "krzyk",
+     "pauza": 0.12
     }
    ]
   },
   {
    "id": "51",
    "tytul": "Przystanek: Drzagowski musi wygrać znowu",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "przystanek-bus",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -2933,7 +2972,7 @@
   {
    "id": "52",
    "tytul": "Dworzec Centralny: brat i siostra jadą na Wigilię",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "dworzec",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -3027,7 +3066,7 @@
   {
    "id": "53",
    "tytul": "Przejście przy Marszałkowskiej: kierowca, rowerzysta i piesza",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "marszalkowska",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -3137,7 +3176,7 @@
   {
    "id": "54",
    "tytul": "Ławka przy Pałacu: warszawiak z dziada pradziada",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "palac-lawka",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -3231,7 +3270,7 @@
   {
    "id": "55",
    "tytul": "Przejście podziemne: pan Waldek zbiera na piwo",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "przejscie",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -3322,7 +3361,7 @@
   {
    "id": "56",
    "tytul": "Pasaż przy metrze: były chłopak na horyzoncie",
-   "stan": "szkic",
+   "stan": "gotowe",
    "gdzie": "metro-pasaz",
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -3424,7 +3463,7 @@
      99
     ],
     "ton": "karcący, z troską",
-    "stan": "szkic",
+    "stan": "gotowe",
     "teksty": [
      {
       "nr": "a",
@@ -3441,7 +3480,7 @@
      59
     ],
     "ton": "żywy, rozbawiony",
-    "stan": "szkic",
+    "stan": "gotowe",
     "teksty": [
      {
       "nr": "9",
@@ -3487,7 +3526,7 @@
      59
     ],
     "ton": "głośny, rozbawiony",
-    "stan": "szkic",
+    "stan": "gotowe",
     "teksty": [
      {
       "nr": "b",
@@ -3543,7 +3582,7 @@
      99
     ],
     "ton": "gawędziarski",
-    "stan": "szkic",
+    "stan": "gotowe",
     "teksty": [
      {
       "nr": "17",

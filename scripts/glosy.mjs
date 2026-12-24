@@ -8,8 +8,8 @@ const cell = (s) => String(s).replace(/\|/g, '\\|'), size = (l) => [...l.mowa].l
 export function table() {
   const groups = [...new Set(all.map((l) => l.grupa))], out = [];
   for (const g of groups) { const list = all.filter((l) => l.grupa === g); out.push(`### ${NAMES[g] ?? g}`, '', '| Plik | Tekst | Mówca | Wiek | Ton | Znaki |', '|---|---|---|---:|---|---:|', ...list.map((l) => `| \`${l.id}\` | ${cell(l.tekst)}${l.stan === 'szkic' ? ' (szkic)' : ''}${l.mowa !== l.tekst ? `<br>czytaj: ${cell(l.mowa)}` : ''}${l.pl ? `<br>${cell(l.pl)}` : ''} | ${l.kto} | ${[l.wiek].flat().join('–')} | ${l.ton} | ${size(l)} |`), '', `Razem: ${list.length} plików, ${fmt(count(list))} znaków.`, ''); }
-  const ready = all.filter((l) => l.stan !== 'szkic'), draft = all.filter((l) => l.stan === 'szkic'), sum = (name, f) => { const l = ready.filter((q) => f(q.grupa)); return `| ${name} | ${l.length} | ${fmt(count(l))} |`; };
-  out.push('### Suma znaków', '', '| Część | Pliki | Znaki |', '|---|---:|---:|', sum('Metro', (g) => g.startsWith('metro')), sum('Dworzec', (g) => g.startsWith('dworzec')), sum('Tramwaje i autobusy', (g) => g.startsWith('pojazd')), sum('Rozmowy i reakcje zatwierdzone', (g) => /^(rozmowa|reakcja)/.test(g)), `| Rozmowy i reakcje, szkice | ${draft.length} | ${fmt(count(draft))} |`, `| **Razem** | **${all.length}** | **${fmt(count(all))}** |`);
+  const draft = all.filter((l) => l.stan === 'szkic'), sum = (name, f) => { const l = all.filter((q) => f(q.grupa)); return `| ${name} | ${l.length} | ${fmt(count(l))} |`; };
+  out.push('### Suma znaków', '', '| Część | Pliki | Znaki |', '|---|---:|---:|', sum('Metro', (g) => g.startsWith('metro')), sum('Dworzec', (g) => g.startsWith('dworzec')), sum('Tramwaje i autobusy', (g) => g.startsWith('pojazd')), sum('Rozmowy i reakcje', (g) => /^(rozmowa|reakcja)/.test(g)), `| W tym niezatwierdzone szkice | ${draft.length} | ${fmt(count(draft))} |`, `| **Razem** | **${all.length}** | **${fmt(count(all))}** |`);
   return out.join('\n');
 }
 if (process.argv[1]?.endsWith('glosy.mjs')) {

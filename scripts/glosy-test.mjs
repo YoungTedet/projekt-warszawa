@@ -1,6 +1,6 @@
 // Test głosów: dane, zgodność z rozkładami i tablicami, decyzje lektora i odtwarzanie na atrapie WebAudio. Nie potrzebuje nagrań ani sieci.
 import { execFileSync } from 'node:child_process';
-import { LINES, TALKS, REACTIONS, SPOTS, STOPS, line, station, stopAt, stopNext, talkId, layout, count, slug } from '../src/audio/glosy.js';
+import { LINES, TALKS, REACTIONS, SPOTS, STOPS, line, station, stopAt, stopNext, talkId, layout, pauseOf, count, slug } from '../src/audio/glosy.js';
 import { Lektor, metroK, stationK, years, REST, VOICES } from '../src/audio/lektor.js';
 import { Voices, hear, names, caption } from '../src/audio/voices.js';
 import { BOARDS } from '../src/traffic/lines.js';
@@ -100,6 +100,9 @@ ok('głośniki słychać tylko na stacji', metroK(onMetro) === 1 && metroK({ ...
   ok('odejście gracza wycisza rozmowę bez urwania słowa', loud > 0.1 && quiet === 0 && alive && live.done && live.parts[0].s.cut === undefined, `${loud.toFixed(2)} → ${quiet}`);
   // Powrót: rozmowa leci dalej od następnej kwestii i dochodzi do końca; kwestie po kolei, bez nakładania.
   pos.x -= 60; for (let i = 0; i < 1200 && G.lektor.held.size + G.playing.size; i++) await run(G, 1, () => ({ me: pos, actors: st.used, stages: [st] })); const texts = made.filter((n) => n.kind === 'BufferSource').map((n) => n.at); ok('po powrocie rozmowa idzie dalej do końca, kwestie nie nachodzą na siebie', texts.length >= T19.kwestie.length && texts.length <= T19.kwestie.length + 2 && texts.every((t, i) => !i || t >= texts[i - 1] + 2), `${texts.length} z ${T19.kwestie.length}`);
+  // Rozmowa 50 z montażem: odstępy co do kilku setnych sekundy, także ujemne, czyli wchodzenie w słowo.
+  { const r = talk('50'), p = SPOTS['metro-centrum'], s50 = put(r, p), Q = new Voices(sound, names(urls), { rand: seeded(3), get: async () => ({}) }), at = { x: p.x + 3, y: p.y, z: p.z }; made.length = 0; for (let i = 0; i < 1600; i++) await run(Q, 1, () => ({ me: at, stages: [s50] })); const l = made.filter((n) => n.kind === 'BufferSource').slice(0, 16).map((n) => n.at), off = l.slice(1).map((t, i) => Math.abs(t - l[i] - 2 - pauseOf(r, i + 1))); ok('przerwy i wchodzenie w słowo jak w montażu', l.length === 16 && Math.max(...off) < 0.06 && r.kwestie.some((q) => q.pauza < 0), `najwięcej ${Math.max(...off).toFixed(3)} s`); }
+  { const s = put(talk('19'), L), Q = new Voices(sound, names(urls), { rand: seeded(3), get: async () => ({}) }), at = { x: L.x + 3, y: 0, z: L.z }, step = () => run(Q, 1, () => ({ me: at, stages: [s] })); while (![...Q.playing][0]?.parts.length) await step(); Q.lektor.soften(true); const job = [...Q.playing][0].job; ok('przełącznik działa w trwającej rozmowie', job.ids[0] === 'rozmowa.19.01' && job.ids[2] === 'rozmowa.19.03.czysta' && job.ids.length === talk('19').kwestie.length); }
   G.lektor.mild = true; ok('napis w wersji bez przekleństw', caption({ scene: true, ids: G.lektor.files(talk('50')) }, 0).tekst.includes(talk('50').kwestie[0].zamiast));
 }
 console.log(bad ? `\n${bad} błędów` : '\nGłosy: wszystko dobrze'); process.exit(bad ? 1 : 0);

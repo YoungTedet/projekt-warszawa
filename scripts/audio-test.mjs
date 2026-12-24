@@ -56,12 +56,14 @@ function recipes() {
 }
 
 function mixer() {
-  const store = {}, KEY = 'warszawa3d.dzwiek', works = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, use = (s) => Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true }), full = { całość: 1, deska: 1, miasto: 1, ludzie: 1 }, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const store = {}, KEY = 'warszawa3d.dzwiek', works = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, use = (s) => Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true }), full = { całość: 1, deska: 1, miasto: 1, ludzie: 1, glosy: 1 }, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   use(works); const junk = ['{', 'null', '[]', '5', '{"deska":"x","miasto":7,"ludzie":null}', '{"całość":-1}'].filter((v) => { store[KEY] = v; return !eq(volume.load(), full); }); ok('uszkodzony zapis daje 100%', !junk.length, junk.join(' '));
   store[KEY] = '{"deska":0.3,"miasto":"zło"}'; ok('dobra wartość przeżywa obok złej', eq(volume.load(), { ...full, deska: 0.3 }));
   use({ getItem() { throw new Error('zablokowane'); }, setItem() { throw new Error('zablokowane'); } }); const m = new Mixer().build(new Fake()); m.set('deska', 0.5); ok('działa bez dostępu do localStorage', m.vol.deska === 0.5); use(works);
   const push = (i, d, n) => { while (n--) volumeItems(m)[i].adjust(d); };
   push(1, -1, 14); ok('suwak zatrzymuje się na 0%', m.vol.deska === 0 && m.bus.deska.gain.value === 0); push(1, 1, 14); ok('suwak zatrzymuje się na 100% i zapisuje', m.vol.deska === 1 && m.bus.deska.gain.value === 1 && JSON.parse(store[KEY]).deska === 1);
+  const four = volumeItems(m).length; m.voices = true; ok('suwak głosów pojawia się dopiero z głosami', four === 4 && volumeItems(m).length === 5 && volumeItems(m)[4].label === 'Głosy' && m.bus.glosy.gain.value === 1);
+  m.set('miasto', 1); m.talk = 1; const low = m.bus.miasto.gain.value; m.set('miasto', 0.5); const both = m.bus.miasto.gain.value; m.talk = NaN; ok('rozmowa blisko ścisza miasto o 4 dB i nie psuje suwaka', Math.abs(20 * Math.log10(low) + 4) < 0.01 && Math.abs(both - 0.25 * low) < 1e-9 && m.bus.miasto.gain.value === 0.25); m.set('miasto', 1);
   push(0, -1, 1); const before = m.main.gain.value; m.mute(); const q = m.main.gain.value; push(2, -1, 1); const still = m.main.gain.value; m.mute(); ok('M wycisza, suwak nie włącza dźwięku, M przywraca poziom', q === 0 && still === 0 && Math.abs(m.main.gain.value - before) < 1e-9 && Math.abs(before - 0.7 * curve(0.9)) < 1e-9);
   let top = 0, grows = true, was = -9; for (let v = -8; v <= 8; v += 0.01) { const b = bend(v); top = Math.max(top, Math.abs(b)); if (b < was) grows = false; was = b; } ok('ogranicznik nie przekracza 0,95', top <= 0.9501 && grows && bend(0.5) === 0.5, top.toFixed(3));
 }

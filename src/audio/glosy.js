@@ -12,7 +12,7 @@ export const STOPS = stops, SPEAKERS = zap.mowcy, TALKS = roz.rozmowy, SPOTS = r
 export const LINES = new Map();
 const put = (l) => { if (LINES.has(l.id)) throw new Error(`Dwie kwestie o nazwie ${l.id}`); LINES.set(l.id, l); };
 for (const [grupa, { mowca, teksty }] of Object.entries(zap.grupy)) for (const [klucz, t] of Object.entries(teksty)) {
-  const tekst = t.tekst ?? t; put({ id: `${grupa}.${slug(klucz)}`, grupa, tekst, mowa: t.mowa ?? tekst, ...zap.mowcy[mowca], mowca, jezyk: 'pl', stan: 'gotowe' });
+  const tekst = t.tekst ?? t; put({ id: `${grupa}.${slug(klucz)}`, grupa, tekst, mowa: t.mowa ?? tekst, ...zap.mowcy[mowca], mowca, jezyk: 'pl', stan: zap.stan });
 }
 // Rozmowa: `rozmowa.<numer>.<kwestia>`, wersja bez przekleństw z końcówką `.czysta`. Reakcja: `reakcja.<chwila>.<numer>`.
 const nn = (i) => String(i + 1).padStart(2, '0');
@@ -55,7 +55,7 @@ export function station(what, k, at = '') {
 export function layout(r, p) {
   const ring = r.osoby.filter((o) => !o.stala && !o.obcy).length, side = r.osoby.filter((o) => o.obcy).length, gap = r.osoby.some((o) => o.stala || o.obcy) ? 1 : 0, n = ring + gap, R = n < 2 ? 0 : [0.46, 0.62, 0.72, 0.85, 1][n - 2]; let a = 0, b = 0; // gap: wolne miejsce w kręgu od strony obcego lub lady
   return r.osoby.map((o) => {
-    if (o.stala) return null; let t, d; if (o.obcy) { t = p.ang + (b++ - (side - 1) / 2) * 0.5; d = Math.max(R + 0.75, 1.3); } else { t = p.ang + (2 * Math.PI * (a++ + (gap ? 1 : 0.5))) / n; d = R; }
+    if (o.stala) return null; let t, d; if (o.obcy) { t = p.ang + (b++ - (side - 1) / 2) * 0.5; d = o.dal ?? Math.max(R + 0.75, 1.3); } else { t = p.ang + (2 * Math.PI * (a++ + (gap ? 1 : 0.5))) / n; d = R; }
     const x = p.x + Math.cos(t) * d, z = p.z + Math.sin(t) * d; return { x, z, ang: d ? Math.atan2(p.z - z, p.x - x) : p.ang };
   });
 }

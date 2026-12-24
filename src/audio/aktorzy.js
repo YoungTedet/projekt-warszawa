@@ -16,7 +16,7 @@ export class Aktorzy {
     for (const q of this.sets) q.cast = () => this.cast(q); this.pool.hooks.push((dt, t) => this.animate(dt, t));
   }
   // Czy punkt jest poza wzrokiem gracza; innego poziomu nie widać, a po skoku do miejsca (jump) można ustawiać od razu.
-  hidden(p) { const C = this.pool.cam, y = p.y ?? 0, dx = p.x - C.x, dz = p.z - C.z, d = Math.hypot(dx, dz); if (this.jump || Math.abs(C.y - 1.7 - y) > 6 || d > NEAR) return true; if (C.ready && dx * C.fx + dz * C.fz < -2 && d > 5) return true; return y > -2 && d > 45 && !this.seen(p.x, p.z); }
+  hidden(p) { const C = this.pool.cam, y = p.y ?? 0, dx = p.x - C.x, dz = p.z - C.z, d = Math.hypot(dx, dz); if (this.jump || Math.abs(C.y - 1.7 - y) > 6 && p.pod !== false || d > NEAR) return true; if (C.ready && dx * C.fx + dz * C.fz < -2 && d > 5) return true; return p.pod === false || y > -2 ? d > 45 && !this.seen(p.x, p.z) : false; }
   // Raz na klatkę; zwraca ustawione sceny dla lektora.
   update(dt, me, night) {
     this.t -= dt; if (this.t > 0) return this.sets; this.t = 0.25; this.jump = !this.at || Math.hypot(me.x - this.at.x, me.z - this.at.z) + Math.abs(me.y - this.at.y) > 25; this.at = { x: me.x, y: me.y, z: me.z };
@@ -33,8 +33,8 @@ export class Aktorzy {
   put(q, place, r) {
     this.clear(q); const p = SPOTS[place], spots = layout(r, p); Object.assign(q, { place, scene: r, x: p.x, y: p.y ?? 0, z: p.z }); let n = 0;
     q.used = r.osoby.map((o, i) => {
-      if (o.stala) return null; const a = q.all[n++], s = spots[i], call = r.kiedy === 'telefon', seed = hash(+r.id, i + 1);
-      this.pool.dress(a, person(seed, { woman: o.plec === 'k', age: AGE(o.wiek), with: call ? ['phone'] : [], without: call ? ['tote'] : [] }));
+      if (o.stala) return null; const a = q.all[n++], s = spots[i], call = r.kiedy === 'telefon', seed = hash(+r.id, i + 1), w = [...(call ? ['phone'] : []), ...(o.rzecz ?? [])];
+      this.pool.dress(a, person(seed, { woman: o.plec === 'k', age: AGE(o.wiek), with: w, without: call ? ['tote'] : [] }));
       return Object.assign(a, { live: true, x: s.x, y: q.y, z: s.z, ang: s.ang, base: call ? 'call' : 'listen', clip: call ? 'call' : 'listen', shift: seed * 7, mix: 0, turn: 0, nod: 0, twist: 0, eye: 0, until: 0, look: null, talk: null });
     });
     if (q.y > -2 && !this.posted.has(place)) { this.posted.add(place); this.post(p.x, p.z, 1.4); } // idący omijają grupę

@@ -1,4 +1,5 @@
 {
+ "stan": "szkic",
  "opis": "Zapowiedzi. Klucz w „teksty” musi zgadzać się z nazwą w grze (kierunek, numer linii, tor). „mowa” to zapis dla syntezatora, gdy różni się od napisu. Lista zamiast obiektu = warianty do losowania.",
  "mowcy": {
   "metro": {

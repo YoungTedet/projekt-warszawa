@@ -172,7 +172,7 @@ world.stream().then(async () => {
   const trial = import.meta.env.DEV && new URLSearchParams(location.search).get('glosy') === 'proba';
   (trial ? import('./audio/proba.js') : import('./audio/pliki.js')).then(async ({ URLS, get }) => {
     if (!Object.keys(URLS).length) return; const [{ Voices, names }, { Aktorzy }, { Napisy }] = await Promise.all([import('./audio/voices.js'), import('./audio/aktorzy.js'), import('./ui/napisy.js')]);
-    captions = new Napisy(hud.root); if (trial) captions.on = true; const v = new Voices(sound, names(URLS), { get, show: (q, job) => captions.show(q, job) }); v.lektor.mild = captions.mild; captions.onMild = (on) => { v.lektor.mild = on; };
+    captions = new Napisy(hud.root); if (trial) captions.on = true; const v = new Voices(sound, names(URLS), { get, show: (q, job) => captions.show(q, job) }); v.lektor.mild = captions.mild; captions.onMild = (on) => v.lektor.soften(on);
     v.stages = new Aktorzy(scene, v.lektor, { seen: (x, z) => traffic.sim.seen(x, z), post: (x, z, r) => traffic.sim.walkers.post(x, z, r) }); voices = v; if (import.meta.env.DEV) window.__app.voices = v;
   }).catch((e) => console.warn('Głosy:', e.message));
   const joined = world.decorate().then(() => world.joinGround());

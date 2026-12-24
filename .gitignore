@@ -7,5 +7,3 @@ data/raw/
 .env.*
 *.log
 
-# nagrania głosów (docs/glosy.md)
-/glosy/
