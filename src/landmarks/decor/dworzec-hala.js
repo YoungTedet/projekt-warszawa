@@ -13,6 +13,8 @@ import { Carver } from './rzezbiarz.js';
 import { print, uvOf, sign, ad, poster, portret, CELL } from './dworzec-druk.js';
 import { FOTO_GLSL, fotoUniforms, fotoFit } from '../../world/grafiki.js';
 import { MIEJSCA } from '../../data/grafiki.js';
+// Plakaty na ścianach pod antresolą: najpierw ściany patrzące na zachód, potem na wschód.
+const PLAKATY_HALI = ['tram', 'pa_odlot', 'pa_glodo', 'taras', 'pa_nieflix', 'metro', 'rotunda', 'pa_ikra', 'pa_boba', 'kartki', 'pa_outpost', 'pa_mbanan', 'palma', 'pa_calf', 'pa_tmeble', 'syrena'];
 import { HALL, toWorld, soffit, U0, U1, V1, GLASS0, UNDER, DECK, RAIL, DOORS, TRUNKS, CORE, KASY, BLOCKS, EDGES, deckPlan, rails, LIFT, liftY, STAIRS, PIT, PITWALLS, PYLONS, QUEUES, TAXI } from '../dworzec-hala.js';
 
 const F = (v) => v.toFixed(4), LOCAL = `mat2(${F(HALL.c)}, ${F(-HALL.s)}, ${F(HALL.s)}, ${F(HALL.c)}) * (p - vec2(${F(HALL.x)}, ${F(HALL.z)}))`;
@@ -167,7 +169,7 @@ export default function hala({ propMaterial }) {
   for (const s of [-1, 1]) {
     const P = (a, b, v) => (s < 0 ? [[a, v * s], [b, v * s]] : [[b, v * s], [a, v * s]]), Q = (u, a, b, f) => { const lo = Math.min(a * s, b * s), hi = Math.max(a * s, b * s); return f > 0 ? [[u, hi], [u, lo]] : [[u, lo], [u, hi]]; }, o = (a, b, v) => P(a, b, v).reverse();
     face(...P(-21, -14.4, 20.4), 7 + s); face(...P(-4.6, 5.5, 20.4), 5 + s); face(...P(15.3, 20.3, 20.4), 10 + s); face(...P(20.3, 29.4, 23.3)); face(...P(29.4, 33.6, 20.9)); face(...P(-25.6, -21, 22.6));
-    for (const [u, f, a, b] of [[-14.4, 1, 20.4, 23.6], [-4.6, -1, 20.4, 23.6], [5.5, 1, 20.4, 23.6], [15.3, -1, 20.4, 23.6], [20.3, 1, 20.4, 23.3], [-21, -1, 20.4, 22.6], [29.4, -1, 20.9, 23.3]]) { const [p, q] = Q(u, a, b, f); B.wall(p, q, 0, UNDER, CONC, K0, 0.1); if (b === 23.6) for (let i = 0; i < 2; i++) { const m = (x) => [u, p[1] + (q[1] - p[1]) * x]; B.print(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, poster(i + (f > 0 ? 0 : 3)), 0.75, 0.13); if (f < 0) B.foto(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, ['tram', 'palma', 'kartki', 'taras', 'stereo', 'metro', 'rotunda', 'syrena'][(p[1] > 0 ? 4 : 0) + (u > 0 ? 2 : 0) + i], 0.8, 0.145); } }
+    for (const [u, f, a, b] of [[-14.4, 1, 20.4, 23.6], [-4.6, -1, 20.4, 23.6], [5.5, 1, 20.4, 23.6], [15.3, -1, 20.4, 23.6], [20.3, 1, 20.4, 23.3], [-21, -1, 20.4, 22.6], [29.4, -1, 20.9, 23.3]]) { const [p, q] = Q(u, a, b, f); B.wall(p, q, 0, UNDER, CONC, K0, 0.1); if (b === 23.6) for (let i = 0; i < 2; i++) { const m = (x) => [u, p[1] + (q[1] - p[1]) * x]; B.print(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, poster(i + (f > 0 ? 0 : 3)), 0.75, 0.13); B.foto(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, PLAKATY_HALI[(f > 0 ? 8 : 0) + (p[1] > 0 ? 4 : 0) + (u > 0 ? 2 : 0) + i], 0.8, 0.145); } }
     B.shop(...o(15.4, 35, 23.6), 4 + s, 0, 0.12, 2.55, 3.28); B.shop(...o(-4.5, 5.4, 23.6), 6 + s, 0, 0.12, 2.55, 3.28); B.shop(...o(-38, -14.5, 23.6), 9 + s, 0, 0.12, 2.55, 3.28); // od strony podcienia
   }
   { // napisy na wschodniej elewacji

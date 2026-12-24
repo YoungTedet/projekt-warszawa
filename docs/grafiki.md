@@ -5,18 +5,18 @@
 - Modele w Kie.ai: `gpt-image-2-5-sunburst-text-to-image` (arkusze, 10 kredytów za 2K, 16 za 4K) i od 24.12.2026 `nano-banana-3` (pojedyncze zdjęcia bez napisów: 4 kredyty za 1K, 6 za 2K). 1 kredyt = 0,005 USD.
 - Koszt razem według `robocze/grafiki/dziennik.jsonl`: **554 kredytów = 2.77 USD** (80 prób, 2 nieudane i nieobciążone). Z tego `nano-banana-3`: 51 prób, 272 kredytów. Suma zgadza się ze spadkiem salda na koncie.
 - Do generatora nie trafiają cudze grafiki ani zdjęcia, a w poleceniach nie ma prawdziwych marek.
-- W atlasie jest 191 obrazów. Napisy i znaki sklepów zawsze składa kod.
+- W atlasie jest 198 obrazów. Napisy i znaki sklepów zawsze składa kod.
 
 ## Pliki
 
 | Plik | Co to jest |
 |---|---|
-| `public/img/grafiki-y.webp` | jasność, 4096 × 6656 (3,4 MB) |
-| `public/img/grafiki-c.webp` | barwa, 2048 × 6656, Cb w górnej połowie, Cr w dolnej (0,5 MB) |
+| `public/img/grafiki-y.webp` | jasność, 4096 × 7168 (3,4 MB) |
+| `public/img/grafiki-c.webp` | barwa, 2048 × 7168, Cb w górnej połowie, Cr w dolnej (0,5 MB) |
 | `src/data/grafiki.js` | **wynik generatora**: spis pól, dobór do branży, przypięcia. Nie edytuj ręcznie |
 | `src/data/domy-centrum.js` | najemcy, plansze i szyldy Domów Centrum |
 | `src/world/grafiki.js` | wczytanie, shader i narzędzia (`fotoUv`, `fotoFit`, `fotoCrop`, `fotoPatch`, `FotoBuilder`) |
-| `scripts/grafiki/reklamy.py`, `nowe.py`, `uklady.py`, `sklepy.py` | układy reklam w HTML; `baza.py` to wspólne narzędzia, `sklepy.py` parodie marek ze znakami |
+| `scripts/grafiki/reklamy.py`, `nowe.py`, `uklady.py`, `sklepy.py`, `parodie.py` | układy reklam w HTML; `baza.py` to wspólne narzędzia, `sklepy.py` parodie marek ze znakami |
 | `scripts/grafiki/skladaj.mjs` | zamienia układy na PNG (Chrome z CDP) |
 | `scripts/grafiki/spis.json`, `grafiki-dane.js`, `atlas.py` | co wchodzi do atlasu, szablon danych i budowanie |
 | `scripts/grafiki/nazwy.mjs` | sprawdza, czy każda nazwa ma pole w atlasie |
@@ -66,6 +66,28 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 | Żabka | Ropucha | oczy w literach | Wars i 30 sklepów w mieście: szyld, witryna, plansza, siatka przy Złotej |
 | Paytion | Kantor Pajton | wąż | pasaż: szyld, witryna |
 | Kołacz na Okrągło | Kołacz na Kwadrat | kwadratowy ślimak | pasaż: szyld, witryna |
+| Coca-Cola | Boba Bola | kulki tapioki zamiast kropki | plakaty w całym mieście (słupy, wiaty, metro, przejście, Dworzec); wysoki ekran na Złotych Tarasach |
+| T-Mobile | T-Meble | telefon na kanapie | jw. |
+| Apple | Ogryzek | ogryzek jako luksusowy gadżet | jw., ekran na Złotych Tarasach |
+| H&M | Hmm… | wahanie zamiast mody | jw. |
+| Zara | ZARAZ | kolekcja, na którą się czeka | jw. |
+| IKEA | IKRA | ziarenka ikry po nazwie | jw. |
+| LOT | ODLOT | lot z parasolem | jw. |
+| Glovo | Głodo | zupa w plecaku | jw. |
+| mBank | mBanan | banan zamiast telefonu | jw. |
+| Red Bull | Red Calf | jeszcze nie wół | jw. |
+| Netflix | NIEFLIX | ogląda tylko pies | jw. |
+| Wedel | Wróbel | ćwierć tabliczki | jw., duży ekran na rotundzie Złotych Tarasów |
+| InPost | OutPost | paczka odlatuje | jw. |
+| Orange | grapefruit | kwadratowy owoc | jw. |
+| Decathlon | Dekatlenek | wszystkie sporty naraz | jw. |
+| Starbucks | Starbąk | trzmiel na kubku | plakaty |
+| McDonald's | MakDonica | frytki w doniczce | plakaty |
+| Rossmann | Rozmaz | rozmazany tusz | plakaty |
+| Biedronka | Bożenka | kasjerka z kapustą | plakaty |
+| Carrefour | Kalafour | kalafior na głowie | plakaty |
+
+Nazwy tych dwudziestu plakatów są wstępne; zmienia się je w `NAZWY` w `scripts/grafiki/parodie.py`.
 
 ## Historie i źródła
 
@@ -104,9 +126,9 @@ Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (
 
 ## Pola atlasu
 
-- `PLAKATY` (40): `metro`, `kran`, `syreny`, `cegla`, `slon`, `marmury`, `palac`, `neon`, `marszalek`, `tram`, `stereo`, `kino`, `palma`, `syrena`, `bazyliszek`, `sodowa`, `mleczny`, `keret`, `kartki`, `henryk`, `rotunda`, `telewizja`, `dworzec`, `szyby`, `schody`, `taras`, `okienko`, `pietro`, `wesele`, `meble`, `gala`, `nocny`, `patrza`, `piwnica`, `krew`, `dzialka`, `karp`, `repertuar`, `szum`, `katar`
+- `PLAKATY` (47): `metro`, `kran`, `syreny`, `cegla`, `slon`, `marmury`, `palac`, `neon`, `marszalek`, `tram`, `stereo`, `kino`, `palma`, `syrena`, `bazyliszek`, `sodowa`, `mleczny`, `keret`, `kartki`, `henryk`, `rotunda`, `telewizja`, `dworzec`, `szyby`, `schody`, `taras`, `okienko`, `pa_boba`, `pa_tmeble`, `pa_ogryzek`, `pa_hmm`, `pa_zaraz`, `pa_ikra`, `pa_odlot`, `pa_glodo`, `pa_mbanan`, `pa_calf`, `pa_nieflix`, `pa_wrobel`, `pa_outpost`, `pa_grapefruit`, `pa_dekatlenek`, `pa_starbak`, `pa_makdonica`, `pa_rozmaz`, `pa_bozenka`, `pa_kalafour`
 - `BRANZE` (61): `moda`, `koszula`, `buty`, `szewc`, `optyk`, `kawa`, `chleb`, `pierscionek`, `apteka`, `krem`, `ksiazki`, `telefon`, `spadl`, `kwiaty`, `sport`, `rower`, `podroz`, `wlosy`, `lody`, `wuzetka`, `pyzy`, `fajrant`, `zegar`, `burger`, `pizza`, `warzywa`, `zegarek`, `mieszkanie`, `moda2`, `koszula2`, `buty2`, `optyk2`, `kawa2`, `chleb2`, `krem2`, `kwiaty2`, `wlosy2`, `gazetka`, `zegary`, `zloto`, `bank`, `winyle`, `kebab`, `pierogi`, `menu`, `wi_ccc`, `wi_ojo`, `wi_worbox`, `wi_lukier`, `wi_uniklo`, `wi_manko`, `wi_slon`, `wi_rutyna`, `wi_fullprice`, `wi_adi`, `wi_tkloww`, `wi_bobr`, `wi_popasy`, `wi_ropucha`, `wi_pajton`, `wi_kolacz`
-- `SZEROKIE` (14): `zielna`, `wieden`, `chmielna`, `sloik`, `korek`, `spij`, `noca`, `sdworzec`, `sszyby`, `opony`, `taxi`, `zwolnij`, `szynka`, `odwilz`
+- `SZEROKIE` (14): `zielna`, `wieden`, `chmielna`, `sloik`, `korek`, `spij`, `noca`, `sdworzec`, `sszyby`, `ps_ogryzek`, `taxi`, `zwolnij`, `ps_wrobel`, `odwilz`
 - `EKRANY` (12): `ekorek`, `epies`, `einfo`, `eogorki`, `equiz`, `edruzyna`, `eschody`, `etelewizja`, `esofa`, `ebasen`, `eciastko`, `efiolet`
 - `KARTKI` (14): `z1`, `z2`, `z3`, `z4`, `z5`, `z6`, `z7`, `z8`, `z9`, `z11`, `z13`, `z14`, `z15`, `z16`
 - `BANERY` (6): `sokol`, `piwnicznykot`, `pokoje`, `btaras`, `bzegar`, `lalki`
