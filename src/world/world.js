@@ -7,14 +7,16 @@ import { buildTrees } from './trees.js';
 import { propMaterial } from './parts.js';
 import { worldUniforms } from './shared.js';
 import { buildFurniture, lampMaterial } from './furniture.js';
+import { parkedCars } from './cars.js';
 import { buildGround, buildBasePlane } from './ground.js';
+import { buildStreet } from './street.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
   constructor(scene, city, { buildingMaterial, onTile = () => {} }) {
     this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles); this.lods = [];
-    scene.add(buildBasePlane());
+    scene.add(buildBasePlane(), parkedCars.group);
   }
   sortFrom(x, z) {
     const T = this.city.tileSize;
@@ -27,7 +29,7 @@ export class World {
   }
   // Daleki plan: uproszczone drzewa, ukryte auta. Zwraca true, gdy coś się zmieniło.
   updateLod(x, y, z) {
-    let changed = false;
+    let changed = parkedCars.update(x, y, z);
     for (const o of this.lods) {
       const { at, near, far, gone } = o.userData.lod, s = o.boundingSphere, d = Math.hypot(s.center.x - x, y, s.center.z - z) - s.radius;
       const close = d < at, g = close ? near : gone && d > gone ? null : far;
@@ -65,7 +67,7 @@ export class World {
     if (more.length) group.add(...more);
     if (balconies.length) group.add(...buildBalconies(balconies));
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
-    const extras = buildFurniture(tile);
+    const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
     if (extras.length) group.add(...extras);
     const trees = buildTrees(tile, key);
     if (trees) group.add(trees);

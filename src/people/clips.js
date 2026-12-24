@@ -1,0 +1,113 @@
+// Ruchy postaci zapisane jako klatki macierzy kości. Chód jest liczony z toru stopy, więc stopa w podporze stoi w miejscu.
+import { solve, cross, norm, BONES, ROW } from './rig.js';
+
+const PI = Math.PI, TAU = PI * 2, S = Math.sin, C = Math.cos, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t), ramp = (a, b, t) => ease(clamp((t - a) / (b - a))), lerp = (a, b, t) => a + (b - a) * t;
+const L = -1, R = 1;
+// Ustawienie dłoni: f = kierunek palców, n = dokąd patrzy wnętrze dłoni.
+const palm = (s, f, n) => { f = norm(f); const Y = [-f[0], -f[1], -f[2]], Z0 = s > 0 ? [-n[0], -n[1], -n[2]] : n, X = norm(cross(Y, Z0)); return [X, Y, cross(X, Y)]; };
+
+// ---------- chód ----------
+const HEEL = [-0.055, -0.085], BALL = [0.125, -0.085], OFF = 0.62;
+const rot = ([x, y], p) => [x * C(p) + y * S(p), -x * S(p) + y * C(p)]; // pitch dodatni: palce w dół
+function step(u, stride, xA, lift, toe) {
+  const flat = xA - stride * u;
+  if (u < 0.09) { const p = -toe * (1 - ease(u / 0.09)), h = rot([-HEEL[0], -HEEL[1]], p); return [flat + HEEL[0] + h[0], h[1], p]; }
+  if (u < OFF) { const p = 0.98 * clamp((u - 0.34) / (OFF - 0.34)) ** 1.9, b = rot([-BALL[0], -BALL[1]], p); return [flat + BALL[0] + b[0], b[1], p]; }
+  const t = (u - OFF) / (1 - OFF), a = step(OFF - 1e-6, stride, xA, lift, toe), b = step(0, stride, xA, lift, toe), v = -stride * (1 - OFF) * 0.8, t2 = t * t, t3 = t2 * t;
+  return [(2 * t3 - 3 * t2 + 1) * a[0] + (t3 - 2 * t2 + t) * v + (-2 * t3 + 3 * t2) * b[0] + (t3 - t2) * v, lerp(a[1], b[1], ease(t)) + lift * S(PI * t ** 0.72), lerp(a[2] + 0.25 * S(PI * clamp(t * 2.4)), b[2], ramp(0.12, 0.8, t))];
+}
+function walk({ stride = 1.42, swing = 0.34, sway = 1, width = 0.055, lean = 0.05, lift = 0.075, toe = 0.32, elbow = 0.28, bounce = 1, head = [0, 0.03, 0], stoop = 0, over = () => ({}) }) {
+  const xA = 0.275 * stride, dbl = Math.sqrt(0.828 ** 2 - (xA - 0.015) ** 2) + 0.098 - stoop * 0.03, top = Math.max(dbl + 0.012, 0.9 - stoop * 0.045);
+  return { stride, n: 32, pose(u) {
+    const uR = u, uL = (u + 0.5) % 1, c = C(TAU * uR), s = S(TAU * uR), foot = (q, k) => { const [x, y, p] = step(q, stride, xA, lift, toe); return { p: [x, y, k * width], pitch: p, yaw: k * -0.1 }; };
+    const y = (dbl + top) / 2 - ((top - dbl) / 2) * bounce * C(2 * TAU * (u - 0.055)), arm = (k) => { const w = -k * c; return { swing: 0.02 + swing * w - (w < 0 ? 0 : 0.02), out: 0.1, twist: 0.15, elbow: elbow + swing * 0.55 * (w + 0.4), hand: [0.1, 0.15] }; };
+    const P = { hip: [0.01 * S(2 * TAU * u), y, s * 0.02 * sway], pelvis: [0.1 * c, lean * 0.4, -0.055 * sway * s], spine: [-0.07 * c, lean * 0.3 + stoop * 0.16, 0.04 * sway * s], chest: [-0.1 * c, lean * 0.3 + stoop * 0.2, 0.02 * sway * s],
+      headAbs: [head[0] + 0.02 * c, head[1] + stoop * 0.12 + 0.012 * C(2 * TAU * u), head[2]], footR: foot(uR, R), footL: foot(uL, L), armR: arm(1), armL: arm(-1) };
+    return Object.assign(P, over(P, u, c, s));
+  } };
+}
+// Podstawowe układy rąk.
+const phoneR = (y = 1.2, x = 0.3) => ({ to: [x, y, 0.06], pole: [-0.35, -1, 0.35], handM: palm(R, [0.55, 0.62, -0.45], [-0.72, 0.6, 0.1]) });
+const pocket = (s) => ({ to: [0.03, 0.925, s * 0.205], pole: [-1, -0.1, s * 0.75], handM: palm(s, [0.42, -1, -s * 0.1], [0, 0.05, -s]) });
+const strapR = { to: [0.135, 1.3, 0.125], pole: [-0.3, -1, 0.5], handM: palm(R, [0.1, 0.75, -0.6], [-0.8, 0.1, -0.5]) };
+const ear = { to: [0.05, 1.555, 0.145], pole: [0.35, -1, 0.5], handM: palm(R, [0.05, 0.98, 0.0], [0.1, 0, -1]) };
+const cupR = (y, x = 0.3) => ({ to: [x, y, 0.1], pole: [-0.5, -1, 0.35], handM: palm(R, [0.75, 0.1, -0.55], [-0.5, 0, -0.85]) });
+
+// ---------- postoje ----------
+// t w obrębie pętli 0…1; ruchy to sumy całkowitych harmonicznych, żeby pętla się domykała.
+function stand(t, { shift = 1, weight = 0, width = 0.105, phase = 0 } = {}) {
+  const a = TAU * t + phase, w = clamp(weight + shift * (0.75 * S(a) + 0.35 * S(2 * a + 1.3)), -1, 1), b = S(5 * a);
+  return { hip: [-0.012, 0.917 - 0.008 * Math.abs(w), 0.042 * w], pelvis: [0.05 * S(a + 0.6), 0.015, -0.07 * w], spine: [0, 0.01, 0.06 * w], chest: [0.05 * S(2 * a), 0.008 * b, 0.025 * w], head: [0.25 * S(a + 1) + 0.12 * S(3 * a), 0.05 + 0.04 * S(2 * a), 0.03 * S(a)],
+    footL: { p: [0.02 + 0.03 * clamp(w), 0.085, -width], yaw: 0.2, pole: [1, 0, -0.18] }, footR: { p: [-0.01 + 0.03 * clamp(-w), 0.085, width], yaw: -0.24, pole: [1, 0, 0.2] },
+    armL: { swing: 0.03 + 0.02 * S(a), out: 0.1, elbow: 0.24, twist: 0.2, hand: [0.12, 0.2] }, armR: { swing: 0.0 + 0.02 * S(a + 2), out: 0.1, elbow: 0.2, twist: 0.2, hand: [0.12, 0.2] } };
+}
+// Siedzenie: biodro nad siedziskiem o wysokości `seat`.
+function sit(t, { seat = 0.45, lean = 0.06, spread = 0.12, feet = 0.42, phase = 0 } = {}) {
+  const a = TAU * t + phase, b = S(5 * a);
+  return { hip: [0, seat + 0.083, 0.008 * S(a)], pelvis: [0.02 * S(a), -0.1, 0], spine: [0.02 * S(a), 0.05 + lean, 0.02 * S(a)], chest: [0.05 * S(a + 1), 0.05 + 0.008 * b, 0], head: [0.3 * S(a + 0.4) + 0.12 * S(3 * a), 0.03 + 0.05 * S(2 * a), 0],
+    footL: { p: [feet, 0.085, -spread], yaw: 0.12, pole: [0.4, 1, -0.12] }, footR: { p: [feet - 0.05, 0.085, spread], yaw: -0.15, pole: [0.4, 1, 0.12] },
+    armL: { to: [0.3, seat + 0.2, -0.12], pole: [-0.8, -0.5, -0.45], handM: palm(L, [0.95, -0.25, 0.1], [0.1, -1, 0]) }, armR: { to: [0.28, seat + 0.2, 0.12], pole: [-0.8, -0.5, 0.45], handM: palm(R, [0.95, -0.25, -0.1], [0.1, -1, 0]) } };
+}
+const gesture = (t, k, y, s = 1, ph = 0) => { const a = TAU * t, on = clamp(0.5 + 0.8 * S(a * 2 + ph)); return { to: [0.24 + 0.12 * on + 0.03 * S(a * 7), y + 0.14 * on + 0.04 * S(a * 9 + 1), s * (0.17 + 0.1 * on + 0.04 * S(a * 6))], pole: [-0.5, -1, s * 0.5], handM: palm(s, [0.8, 0.25 + 0.3 * S(a * 8), -s * (0.35 - 0.4 * on)], [-0.1, 0.55 * on, -s]) }; };
+const hold = (t, a, b) => ramp(a, a + 0.05, t) - ramp(b, b + 0.05, t); // 1 pomiędzy a i b
+const mixArm = (A, B, k) => (k < 0.5 ? { ...A, to: A.to.map((v, i) => lerp(v, B.to[i], k)) } : { ...B, to: A.to.map((v, i) => lerp(v, B.to[i], k)) });
+
+const loop = (dur, n, pose) => ({ dur, n, pose });
+export const DEFS = {
+  // chód
+  walkM: walk({}), walkW: walk({ stride: 1.3, sway: 1.55, width: 0.03, swing: 0.3, elbow: 0.22, lean: 0.03 }), brisk: walk({ stride: 1.56, swing: 0.44, lean: 0.09, elbow: 0.5 }),
+  stroll: walk({ stride: 1.16, swing: 0.2, lean: 0.015, width: 0.07, elbow: 0.18 }), old: walk({ stride: 0.94, swing: 0.16, stoop: 1, width: 0.08, lift: 0.045, toe: 0.16, elbow: 0.4, head: [0, 0.12, 0] }),
+  kid: walk({ stride: 1.3, swing: 0.5, sway: 0.7, lift: 0.1, elbow: 0.5, bounce: 1.2 }),
+  walkPhone: walk({ stride: 1.18, swing: 0.24, head: [0.04, 0.46, 0], over: (P, u) => ({ armR: phoneR(1.17 + 0.006 * C(2 * TAU * u)) }) }),
+  walkCall: walk({ stride: 1.25, swing: 0.28, head: [0.1, 0.03, 0.08], over: () => ({ armR: ear }) }),
+  walkPocket: walk({ stride: 1.3, swing: 0.2, sway: 1.2, over: () => ({ armL: pocket(L), armR: pocket(R) }) }),
+  walkBag: walk({ stride: 1.32, swing: 0.3, sway: 1.45, width: 0.035, over: () => ({ armR: { ...strapR, local: true, handM: null, hand: [0.2, 0.6] } }) }),
+  walkCup: walk({ stride: 1.24, swing: 0.24, over: (P, u) => ({ armR: cupR(1.13 + 0.006 * C(2 * TAU * u)) }) }),
+  push: walk({ stride: 1.2, lean: 0.12, sway: 0.8, over: (P) => Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [0.4, 1.0, s * 0.17], pole: [-0.5, -1, s * 0.4], handM: palm(s, [0.5, -0.35, -s * 0.7], [0.2, -1, 0]) }])) }),
+  leash: walk({ stride: 1.24, swing: 0.24, over: () => ({ armR: { to: [0.24, 1.0, 0.26], pole: [-0.7, -1, 0.3], handM: palm(R, [0.9, -0.35, 0.1], [0, -0.2, -1]) } }) }),
+  hands: walk({ stride: 1.24, swing: 0.2, sway: 1.1, over: (P, u, c) => ({ armR: { swing: 0.06 - 0.12 * c, out: 0.24, elbow: 0.16, twist: -0.1, hand: [0.05, 0] } }) }), // para za ręce: prawa ręka do partnera
+  handsL: walk({ stride: 1.24, swing: 0.2, sway: 1.1, over: (P, u, c) => ({ armL: { swing: 0.06 - 0.12 * c, out: 0.24, elbow: 0.16, twist: -0.1, hand: [0.05, 0] } }) }),
+  // postoje
+  idle: loop(9, 48, (t) => stand(t)),
+  wait: loop(11, 48, (t) => ({ ...stand(t, { weight: 0.5, shift: 0.4 }), head: [0.75 * S(TAU * t) * ramp(0, 0.2, t), 0.04, 0], armL: pocket(L) })),
+  crossed: loop(10, 48, (t) => { const P = stand(t, { weight: -0.5, shift: 0.45 }); return { ...P, armL: { to: [0.2, 1.17, 0.08], pole: [-0.2, -1, -0.7], local: true, handM: null, hand: [0.05, 0.4] }, armR: { to: [0.245, 1.2, -0.07], pole: [-0.2, -1, 0.7], local: true, hand: [0.1, 0.4] } }; }),
+  phone: loop(8, 40, (t) => { const P = stand(t, { weight: 0.7, shift: 0.25 }); return { ...P, head: [0.05 * S(TAU * t), 0.42 + 0.04 * S(TAU * 2 * t), 0.03], spine: [0, 0.05, 0.04], armR: phoneR(1.22, 0.29), armL: hold(t, 0.5, 0.8) > 0.5 ? P.armL : P.armL }; }),
+  call: loop(9, 48, (t) => ({ ...stand(t, { shift: 1 }), armR: ear, head: [0.2 * S(TAU * t), 0.02, 0.06], armL: gesture(t, 0, 1.0, L, 1) })),
+  photo: loop(7, 40, (t) => { const P = stand(t, { shift: 0.3 }), y = 1.5 + 0.02 * S(TAU * t); return { ...P, spine: [0, -0.06, 0], chest: [0, -0.05, 0], head: [0, -0.03, 0], armR: { to: [0.4, y, 0.075], pole: [-0.1, -1, 0.55], handM: palm(R, [0.25, 0.9, -0.35], [-1, 0.2, -0.1]) }, armL: { to: [0.39, y - 0.01, -0.075], pole: [-0.1, -1, -0.55], handM: palm(L, [0.3, 0.85, 0.42], [-1, 0.2, 0.15]) } }; }),
+  talk: loop(7, 64, (t) => { const P = stand(t, { shift: 0.8 }); return { ...P, head: [0.14 * S(TAU * t), 0.03 + 0.06 * S(TAU * 6 * t) * clamp(S(TAU * 2 * t)), 0.05 * S(TAU * 2 * t)], armR: gesture(t, 0, 1.03, R), armL: gesture(t, 0, 1.0, L, 2.4) }; }),
+  listen: loop(9, 48, (t) => { const P = stand(t, { weight: 0.75, shift: 0.2 }), n = clamp(S(TAU * t)) * S(TAU * 8 * t); return { ...P, head: [0.06 * S(TAU * t), 0.05 + 0.06 * n, 0.08], armR: { to: [0.0, 1.03, 0.2], pole: [-0.4, -0.1, 1], handM: palm(R, [0.75, -0.35, -0.55], [0, 0.1, -1]) } }; }),
+  drink: loop(12, 64, (t) => { const P = stand(t, { shift: 0.6 }), k = hold(t, 0.35, 0.5); return { ...P, head: [0.2 * S(TAU * t) * (1 - k), 0.05 - 0.14 * k, 0], armR: { to: [lerp(0.27, 0.185, k), lerp(1.12, 1.45, k), lerp(0.13, 0.05, k)], pole: [-0.2, -1, 0.45], handM: palm(R, [0.75, 0.15 + 0.3 * k, -0.6], [-0.55, 0, -0.8]) } }; }),
+  bag: loop(10, 48, (t) => ({ ...stand(t, { weight: -0.6, shift: 0.3 }), armR: { ...strapR, local: true, handM: null, hand: [0.2, 0.6] } })),
+  guitar: loop(2.4, 32, (t) => { const P = stand(t, { shift: 0.8 }), k = S(TAU * 4 * t); return { ...P, spine: [-0.12, 0.05, 0], head: [-0.3 + 0.1 * S(TAU * t), 0.22 + 0.07 * S(TAU * 2 * t), 0.06], armR: { to: [0.2, 1.06 + 0.05 * k, 0.05], pole: [-0.2, -0.3, 1], handM: palm(R, [0.25, -0.55, -0.8], [-1, 0, -0.2]) }, armL: { to: [0.22 + 0.01 * S(TAU * t), 1.19, -0.43 + 0.05 * S(TAU * t)], pole: [-0.1, -1, -0.45], handM: palm(L, [0.45, 0.85, 0.15], [-0.75, 0.3, 0.6]) } }; }),
+  clap: loop(1.1, 24, (t) => { const P = stand(t, { shift: 0.3 }), g = 0.02 + 0.09 * (0.5 + 0.5 * C(TAU * 2 * t)); return { ...P, head: [0, 0.02, 0], ...Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [0.27, 1.17, s * (g + 0.02)], pole: [-0.4, -1, s * 0.7], handM: palm(s, [0.75, 0.65, -s * 0.12], [0, 0, -s]) }])) }; }),
+  board: loop(9, 48, (t) => { const P = stand(t, { weight: 0.55, shift: 0.3 }); return { ...P, footL: { p: [0.17, 0.185, -0.12], yaw: 0.1, pitch: 0, pole: [1, 0.2, -0.2] }, armL: pocket(L) }; }), // stopa na desce
+  barista: loop(8, 48, (t) => { const P = stand(t, { shift: 1 }); return { ...P, head: [0.3 * S(TAU * t), 0.15, 0], armR: { to: [0.38, 1.05 + 0.03 * S(TAU * 5 * t), 0.14 + 0.1 * S(TAU * 2 * t)], pole: [-0.4, -1, 0.4], handM: palm(R, [0.9, -0.2, -0.3], [0, -0.7, -0.7]) }, armL: { to: [0.38, 1.05, -0.16 + 0.1 * S(TAU * t)], pole: [-0.4, -1, -0.4], handM: palm(L, [0.9, -0.2, 0.3], [0, -0.7, 0.7]) } }; }),
+  // siedzenie na krześle, ławce i murku (siedzisko 45 cm)
+  sit: loop(11, 48, (t) => sit(t)),
+  sitTalk: loop(7, 64, (t) => ({ ...sit(t, { lean: 0.1 }), armR: gesture(t, 0, 0.72, R), head: [0.12 * S(TAU * t), 0.04 * S(TAU * 6 * t), 0.04 * S(TAU * 2 * t)] })),
+  sitPhone: loop(9, 40, (t) => ({ ...sit(t, { lean: 0.17, spread: 0.14 }), head: [0.04 * S(TAU * t), 0.45, 0], armR: { to: [0.33, 0.82, 0.05], pole: [-0.3, -1, 0.5], handM: palm(R, [0.55, 0.62, -0.45], [-0.72, 0.6, 0.1]) }, armL: { to: [0.32, 0.68, -0.1], pole: [-0.6, -0.8, -0.5], handM: palm(L, [0.9, -0.2, 0.35], [0, -1, 0]) } })),
+  sitLegs: loop(12, 48, (t) => { const P = sit(t, { lean: 0 }); return { ...P, pelvis: [0, -0.2, 0], footR: { p: [0.62, 0.36 + 0.015 * S(TAU * 3 * t), -0.03], yaw: 0.0, pitch: 0.5, pole: [0.2, 1, 0.1] }, footL: { p: [0.44, 0.085, -0.07], yaw: 0.05, pole: [0.4, 1, -0.1] }, armL: { to: [0.3, 0.68, 0.02], pole: [-0.6, -0.7, -0.6], handM: palm(L, [0.8, -0.1, 0.5], [0, -1, 0]) } }; }),
+  sitBack: loop(12, 48, (t) => ({ ...sit(t, { lean: -0.06, feet: 0.5, spread: 0.17 }), pelvis: [0, -0.24, 0], armR: { to: [-0.24, 0.8, 0.5], pole: [-0.5, -0.6, 0.6], hand: [0.2, 0.3] } })), // ręka na oparciu
+  sitDrink: loop(12, 64, (t) => { const k = hold(t, 0.4, 0.55), P = sit(t, { lean: 0.08 }); return { ...P, head: [0.25 * S(TAU * t) * (1 - k), 0.05 - 0.12 * k, 0], armR: { to: [lerp(0.36, 0.2, k), lerp(0.84, 1.07, k), lerp(0.14, 0.05, k)], pole: [-0.2, -1, 0.5], handM: palm(R, [0.75, 0.15, -0.6], [-0.55, 0, -0.8]) } }; }),
+  // na trawie
+  lotus: loop(10, 48, (t) => ({ ...sit(t, { seat: 0.03 }), pelvis: [0, -0.06, 0], spine: [0.02 * S(TAU * t), 0.16, 0], footL: { p: [0.27, 0.075, 0.1], yaw: -1.2, pitch: 0.35, pole: [0.5, 0.35, -1] }, footR: { p: [0.36, 0.075, -0.08], yaw: 1.2, pitch: 0.35, pole: [0.5, 0.35, 1] }, armL: { to: [0.3, 0.3, -0.24], pole: [-0.6, -0.4, -0.8], handM: palm(L, [0.9, -0.3, 0.2], [0, -1, 0]) }, armR: gesture(t, 0, 0.32, R) })),
+  lean: loop(13, 48, (t) => ({ ...sit(t, { seat: 0.02 }), pelvis: [0, -0.52, 0], spine: [0, 0.02, 0], head: [0.35 * S(TAU * t), 0.35, 0], footL: { p: [0.8, 0.075, -0.1], yaw: 0.3, pitch: -1.15, pole: [0.1, 1, -0.2] }, footR: { p: [0.5, 0.085, 0.13], yaw: -0.1, pole: [0.2, 1, 0.12] }, armL: { to: [-0.46, 0.06, -0.28], pole: [-1, 0, -0.5], handM: palm(L, [-0.8, -0.1, -0.4], [0, -1, 0]) }, armR: { to: [-0.46, 0.06, 0.28], pole: [-1, 0, 0.5], handM: palm(R, [-0.8, -0.1, 0.4], [0, -1, 0]) } })),
+  hug: loop(10, 48, (t) => ({ ...sit(t, { seat: 0.03 }), pelvis: [0, 0.1, 0], spine: [0, 0.2, 0], footL: { p: [0.42, 0.085, -0.11], yaw: 0.1, pole: [0.1, 1, -0.1] }, footR: { p: [0.4, 0.085, 0.11], yaw: -0.1, pole: [0.1, 1, 0.1] }, armL: { to: [0.42, 0.36, 0.0], pole: [-0.3, 0, -1], hand: [0.1, 0.4] }, armR: { to: [0.44, 0.33, 0.02], pole: [-0.3, 0, 1], hand: [0.1, 0.4] } })),
+  lieBack: loop(8, 32, (t) => ({ hip: [0, 0.115, 0], pelvis: [0, -PI / 2, 0], spine: [0, 0.03, 0], chest: [0, 0.03 + 0.012 * S(TAU * 2 * t), 0], head: [0.25, 0.32, 0], footL: { p: [0.82, 0.075, -0.12], pitch: -1.3, yaw: 0.3, pole: [0, 1, -0.3] }, footR: { p: [0.5, 0.085, 0.12], pitch: 0, yaw: -0.05, pole: [0.1, 1, 0.15] },
+    armL: { to: [-0.72, 0.1, -0.1], pole: [-0.5, 0.05, -1], handM: palm(L, [-0.3, 0, 1], [0, 1, 0]) }, armR: { to: [-0.22, 0.27, 0.06], pole: [0.2, 0.1, 1], handM: palm(R, [0.3, -0.1, -0.9], [0, -1, 0]) } })),
+  lieRead: loop(10, 40, (t) => ({ hip: [0, 0.115, 0], pelvis: [0, PI / 2 - 0.08, 0], spine: [0, -0.3, 0], chest: [0, -0.42, 0], headAbs: [0.08 * S(TAU * t), 0.52, 0], footL: { p: [-0.8, 0.09, -0.1], pitch: 1.4, yaw: 0, pole: [0, -1, -0.1] }, footR: { p: [-0.52, 0.4 + 0.06 * S(TAU * 2 * t), 0.1], pitch: 2.5, yaw: 0, pole: [0, -1, 0.1] },
+    armL: { to: [0.78, 0.13, -0.1], pole: [0.3, -1, -0.4], handM: palm(L, [0.7, 0.3, 0.6], [-0.5, 0.8, 0]) }, armR: { to: [0.78, 0.15, 0.08], pole: [0.3, -1, 0.4], handM: palm(R, [0.7, 0.5, -0.45], [-0.7, 0.7, 0]) } })),
+  lieSide: loop(10, 40, (t) => ({ hip: [0, 0.16, 0], pelvis: [0, 0, 1.38], spine: [0, 0.05, -0.25], chest: [0, 0.05, -0.4], head: [0, 0.12, -0.35], footL: { p: [0.1, 0.17, -0.8], yaw: 0, pitch: 0.7, pole: [1, 0.2, 0] }, footR: { p: [-0.05, 0.07, -0.8], yaw: 0, pitch: 0.7, pole: [1, 0, 0] }, // podparty na łokciu
+    armR: { to: [0.2, 0.42, 0.62], pole: [0.1, -1, 0.3], hand: [0.4, 0.3] }, armL: { to: [0.32, 0.1, 0.22], pole: [0.5, 0.6, -0.6], handM: palm(L, [0.8, -0.1, 0.4], [0, -1, 0]) } })),
+};
+
+// Wszystkie klatki w jednej tablicy; każda pętla ma na końcu powtórzony pierwszy wiersz, żeby filtr liniowy domykał cykl.
+export function bakeClips() {
+  const names = Object.keys(DEFS), H = names.reduce((s, k) => s + DEFS[k].n + 1, 0), data = new Float32Array(ROW * 4 * H), CLIPS = {}; let row = 0;
+  for (const k of names) {
+    const d = DEFS[k]; CLIPS[k] = { row, n: d.n, stride: d.stride ?? 0, dur: d.dur ?? 0 };
+    for (let i = 0; i <= d.n; i++) solve(d.pose((i % d.n) / d.n), data, (row + i) * ROW * 4);
+    row += d.n + 1;
+  }
+  return { data, width: ROW, height: H, CLIPS, BONES };
+}

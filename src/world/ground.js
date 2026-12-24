@@ -3,57 +3,77 @@ import earcut from 'earcut';
 import { MeshBuilder, ribbon, plate, polygon } from './geometry.js';
 import { surfaceMaterial } from './surface.js';
 import { unpack } from '../data/load.js';
+import { distToSegment, inPolygon } from '../geo/polygon.js';
 import { buildTufts, GRASS_COLOR, markGround } from './grass.js';
 import { buildBeds, plantBeds } from './flowers.js';
 
 // Cała nawierzchnia leży na y = 0 i nie zapisuje głębi. O tym, co jest na wierzchu,
 // decyduje wyłącznie kolejność rysowania, więc warstwy nie mogą migotać.
-const LAYERS = ['parking', 'grass', 'bed', 'plaza', 'path', 'minorCurb', 'minorSeam', 'minor', 'curb', 'seam', 'gutter', 'road', 'cycle', 'water', 'trackBed', 'rail', 'marks', 'zebra'];
+const LAYERS = ['parking', 'grass', 'bed', 'plaza', 'path', 'minorCurb', 'curb', 'minor', 'road', 'gutter', 'cycle', 'water', 'trackBed', 'rail', 'marks', 'zebra', 'iron'];
 const C = Object.fromEntries(Object.entries({
-  ground: '#a5a098', grass: GRASS_COLOR, bed: '#4a3c2e', pitch: '#a08a6a', plaza: '#a29b90', parking: '#7d7c7a', path: '#a9a59d', curb: '#c4bfb5', seam: '#4b4945', gutter: '#8b867d',
-  road: '#727170', cycle: '#8a6258', water: '#4f7f95', trackBed: '#8b8781', rail: '#3d3e42', mark: '#e2e1da',
+  ground: '#a5a098', grass: GRASS_COLOR, bed: '#4a3c2e', pitch: '#a08a6a', plaza: '#a29b90', parking: '#7d7c7a', path: '#a9a59d', curb: '#c4bfb5', kerbFlush: '#9d998f', gutter: '#8b867d',
+  road: '#727170', cycle: '#83817e', cycleRed: '#98443a', water: '#4f7f95', trackBed: '#8b8781', rail: '#3d3e42', mark: '#e2e1da',
 }).map(([k, v]) => [k, new THREE.Color(v)]));
 const AREA = { grass: ['grass', C.grass], pitch: ['grass', C.pitch], plaza: ['plaza', C.plaza], parking: ['parking', C.parking], water: ['water', C.water] };
 
-const KIND = { parking: 'asphalt', grass: 'grass', bed: 'soil', plaza: 'sett', path: 'slab', minorCurb: 'stone', minorSeam: 'stone', minor: 'asphalt', curb: 'stone', seam: 'stone', gutter: 'gutter', road: 'asphalt', cycle: 'asphalt', water: 'water', trackBed: 'sett', rail: 'stone', marks: 'paint', zebra: 'paint' };
+const KIND = { parking: 'asphalt', grass: 'grass', bed: 'soil', plaza: 'sett', path: 'slab', minorCurb: 'stone', minor: 'asphalt', curb: 'stone', gutter: 'gutter', road: 'asphalt', cycle: 'asphalt', water: 'water', trackBed: 'track', rail: 'rail', marks: 'paint', zebra: 'paint', iron: 'iron' };
 const MATERIAL = Object.fromEntries([...new Set(Object.values(KIND))].map((k) => [k, surfaceMaterial(k)]));
 const contactMaterial = new THREE.MeshBasicMaterial({ color: '#000', vertexColors: true, transparent: true, depthWrite: false });
 
+const KERB = surfaceMaterial('kerb', { depthWrite: true }); // jedyna nawierzchnia z wysokością, więc zapisuje głębię
+const BEHIND = [C.ground, C.path, C.plaza, C.grass, C.cycle]; // kolejność jak w GROUND (streetscape.js)
+const COVER_SIZE = [[0.5, 0.34], [0.76, 0.76], [1.2, 0.6], [0.22, 0.22]];
+const COORDS = new Set(['minor', 'road', 'cycle', 'gutter', 'iron', 'trackBed', 'rail']); // warstwy ze współrzędnymi wzdłuż i w poprzek ulicy (atrybut aRoad)
+
 let plants = null;
 export function buildGround(tile) {
-  const L = Object.fromEntries(LAYERS.map((k) => [k, new MeshBuilder()]));
+  const L = Object.fromEntries(LAYERS.map((k) => [k, new MeshBuilder(COORDS.has(k))]));
   const lawns = [], cover = [], lines = [];
   for (const a of tile.areas) { const [k, c] = AREA[a.k], r = a.r.map(unpack); polygon(L[k], earcut, r, 0, c); if (a.k === 'grass') lawns.push(r); else if (k !== 'parking') cover.push(r); }
   const beds = plantBeds(lawns);
   for (const r of beds) polygon(L.bed, earcut, r, 0, C.bed);
   for (const p of tile.paths) lines.push([unpack(p.p), p.w / 100]);
-  for (const p of tile.paths) ribbon(L[p.k === 'c' ? 'cycle' : 'path'], unpack(p.p), p.w / 100, p.k === 'c' ? C.cycle : C.path);
+  for (const p of tile.paths) if (p.k === 'c') cycleway(L, unpack(p.p), p.w / 100, tile.roads); else ribbon(L.path, unpack(p.p), p.w / 100, C.path);
+  const lots = tile.areas.filter((a) => a.k === 'parking').map((a) => a.r.map(unpack));
   for (const r of tile.roads) {
-    const pts = unpack(r.p), w = r.w / 100;
-    // Krawężnik widać dzięki warstwom: jasny kamień, ciemna spoina (cień uskoku), ściek z kostki, asfalt.
-    ribbon(L[r.m ? 'minorCurb' : 'curb'], pts, w + 0.5, C.curb);
-    ribbon(L[r.m ? 'minorSeam' : 'seam'], pts, w + 0.10, C.seam);
-    if (!r.m) ribbon(L.gutter, pts, w, C.gutter);
-    ribbon(L[r.m ? 'minor' : 'road'], pts, r.m ? w : w - 0.56, C.road);
+    const pts = unpack(r.p), w = r.w / 100, m = pts[pts.length >> 1], n = pts[(pts.length >> 1) - 1];
+    if (!lots.some((q) => inPolygon((m[0] + n[0]) / 2, (m[1] + n[1]) / 2, q))) ribbon(L[r.m ? 'minorCurb' : 'curb'], pts, w + 0.24, C.kerbFlush); // wtopiony opornik, pod asfaltem obu ulic, żeby nie przecinał wlotów; właściwy krawężnik buduje buildKerbs
+    roadRibbon(L[r.m ? 'minor' : 'road'], pts, w, C.road, w / Math.max(1, r.l || (r.o || r.m ? 1 : 2)));
     lines.push([pts, w + 0.5]);
   }
   for (const r of tile.rails) {
     const pts = unpack(r);
-    ribbon(L.trackBed, pts, 2.7, C.trackBed); lines.push([pts, 2.7]);
-    for (const s of [-0.7175, 0.7175]) ribbon(L.rail, offset(pts, s), 0.09, C.rail, false);
+    roadRibbon(L.trackBed, pts, 2.7, C.trackBed, 1); lines.push([pts, 2.7]);
+    for (const s of [-0.7175, 0.7175]) roadRibbon(L.rail, offset(pts, s), 0.15, C.rail, Math.sign(s));
   }
   for (let i = 0; i < tile.marks.length; i += 3) plate(L.marks, tile.marks[i] / 100, tile.marks[i + 1] / 100, tile.marks[i + 2] / 1000, 3, 0.14, C.mark);
+  // Linie miejsc postojowych na placach parkingowych: po obu stronach stanowiska, wspólne dla sąsiadów.
+  const drawn = new Set(), cars = tile.cars ?? [];
+  if (lots.length) for (let i = 0; i < cars.length; i += 3) {
+    const x = cars[i] / 100, z = cars[i + 1] / 100, a = cars[i + 2] / 1000, c = Math.cos(a), s = Math.sin(a); if (!lots.some((r) => inPolygon(x, z, r))) continue;
+    for (const k of [-1.3, 1.3]) { const X = x - s * k, Z = z + c * k, id = `${Math.round(X / 0.7)},${Math.round(Z / 0.7)}`; if (drawn.has(id)) continue; drawn.add(id); plate(L.marks, X, Z, a, 5, 0.1, C.mark); }
+  }
   for (let i = 0; i < tile.zebra.length; i += 3) plate(L.zebra, tile.zebra[i] / 100, tile.zebra[i + 1] / 100, tile.zebra[i + 2] / 1000, 0.5, 4, C.mark);
+  const flat = (k, x, z, a, len, wid, type, col) => { // prostokąt z własnym układem współrzędnych
+    const c = Math.cos(a), s = Math.sin(a), v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * len) / 2, t = (j * wid) / 2; return L[k].vert(x + u * c - t * s, 0, z + u * s + t * c, 0, 1, 0, col, u, t, type, 0); }); L[k].tri(v[0], v[2], v[1]); L[k].tri(v[0], v[3], v[2]);
+  };
+  const cov = tile.covers ?? [], tact = tile.tact ?? [], fills = tile.fills ?? [];
+  for (let i = 0; i < cov.length; i += 4) flat('iron', cov[i + 1] / 100, cov[i + 2] / 100, cov[i + 3] / 1000, ...COVER_SIZE[cov[i]], cov[i], C.curb);
+  for (let i = 0; i < tact.length; i += 4) flat('iron', tact[i] / 100, tact[i + 1] / 100, tact[i + 2] / 1000, tact[i + 3] / 100, 0.8, 4, C.curb);
+  for (let i = 0; i < fills.length; i += 6) corner(L.road, fills.slice(i, i + 6).map((v) => v / 100));
+  const kerbs = buildKerbs(tile.kerbs ?? [], L.gutter);
   for (const b of tile.buildings) if (b.y0 < 200) cover.push(b.r.map(unpack));
   markGround({ grass: lawns, cover, lines, beds });
   const out = plants ? [] : [...(plants = [buildTufts(), ...buildBeds()])]; // kępki i rośliny wokół gracza, jeden zestaw na świat
   LAYERS.forEach((k, i) => {
     const g = L[k].build();
     if (!g) return;
+    if (g.attributes.aWall) { g.setAttribute('aRoad', g.attributes.aWall); g.deleteAttribute('aWall'); }
     const m = new THREE.Mesh(g, MATERIAL[KIND[k]]);
     m.renderOrder = -50 + i; m.receiveShadow = true;
     out.push(m);
   });
+  if (kerbs) out.push(kerbs);
   const shade = contactShadow(tile);
   if (shade) out.push(shade);
   return out;
@@ -80,6 +100,68 @@ function contactShadow(tile) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(idx); g.computeBoundingSphere();
   const m = new THREE.Mesh(g, contactMaterial); m.renderOrder = 1;
   return m;
+}
+
+// Wstęga ze współrzędnymi ulicy: metry wzdłuż, w poprzek, pół szerokości, szerokość pasa (0: sama faktura).
+function roadRibbon(mb, pts, width, col, lane) {
+  const h = width / 2, half = lane ? h : -1, vert = (x, z, s, t) => mb.vert(x, 0, z, 0, 1, 0, col, s, t, half, lane);
+  let s = Math.abs((pts[0][0] * 7.31 + pts[0][1] * 3.77) % 600);
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], [bx, bz] = pts[i], L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue;
+    const ux = (bx - ax) / L, uz = (bz - az) / L, at = (x, z, u, t) => vert(x + ux * u - uz * t, z + uz * u + ux * t, s + u, t);
+    const a = at(ax, az, 0, h), b = at(ax, az, 0, -h), c = at(ax, az, L, -h), d = at(ax, az, L, h); mb.tri(a, c, b); mb.tri(a, d, c);
+    const seg = width > 5 ? 14 : 8; // okrągłe złącza na obu końcach odcinka, w tym samym układzie
+    for (const [u, turn] of [[0, Math.PI / 2], [L, -Math.PI / 2]]) { const o = at(ax, az, u, 0), first = mb.count; for (let k = 0; k <= seg / 2; k++) { const t = turn + (k / (seg / 2)) * Math.PI; at(ax, az, u + Math.cos(t) * h, Math.sin(t) * h); } for (let k = 0; k < seg / 2; k++) mb.tri(o, first + k + 1, first + k); }
+    s += L;
+  }
+}
+// Wyokrąglony narożnik skrzyżowania: asfalt między rogiem P a łukiem stycznym w A i B.
+function corner(mb, [px, pz, ax, az, bx, bz]) {
+  const cut = Math.hypot(ax - px, az - pz), ux = (px - ax) / cut, uz = (pz - az) / cut, vx = (bx - px) / cut, vz = (bz - pz) / cut, turn = Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz), r = cut / Math.tan(turn / 2), ox = ax - uz * r, oz = az + ux * r, a0 = Math.atan2(az - oz, ax - ox), n = Math.max(3, Math.ceil(turn / 0.24));
+  const put = (x, z) => mb.vert(x, 0, z, 0, 1, 0, C.road, 0, 0, -1, 0), o = put(px, pz), first = mb.count;
+  for (let k = 0; k <= n; k++) put(ox + Math.cos(a0 + (turn * k) / n) * r, oz + Math.sin(a0 + (turn * k) / n) * r);
+  for (let k = 0; k < n; k++) mb.tri(o, first + k + 1, first + k);
+}
+// Krawężnik: lico, wierzch 17 cm i łagodny spadek do poziomu chodnika. Kolizji nie ma, bo ziemia jest płaska.
+// Pas za kamieniem ma tę samą fakturę co nawierzchnia obok, więc chodnik wygląda, jakby leżał równo z krawężnikiem.
+function buildKerbs(list, gutter) {
+  const mb = new MeshBuilder(true), TOP = 0.17, SLOPE = 0.62;
+  for (const f of list) {
+    const v = []; let X = 0, Z = 0; for (let i = 1; i < f.length; i += 4) { X += f[i]; Z += f[i + 1]; v.push([X / 100, Z / 100, f[i + 2] / 100, f[i + 3]]); }
+    const n = v.length, N = v.map((p, i) => { // na zewnątrz jest prawa strona łamanej
+      const a = v[Math.max(0, i - 1)], b = v[Math.min(n - 1, i + 1)], d = (P, Q) => { const L = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1; return [-(Q[1] - P[1]) / L, (Q[0] - P[0]) / L]; }, p0 = i ? d(a, p) : d(p, b), p1 = i < n - 1 ? d(p, b) : p0, k = 1 / Math.max(0.45, 1 + p0[0] * p1[0] + p0[1] * p1[1]);
+      return [(p0[0] + p1[0]) * k, (p0[1] + p1[1]) * k];
+    });
+    let s = 0;
+    for (let i = 1; i < n; i++) {
+      const a = v[i - 1], b = v[i], p = N[i - 1], q = N[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.01) continue;
+      const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L, ends = [[a, p, s], [b, q, s + L]], cls = a[3], s1 = s;
+      const strip = (d0, y0, d1, y1, nr, col, e0, e1, code, m = mb) => { const o = ends.flatMap(([P, M, t]) => [m.vert(P[0] + M[0] * d0, y0 * P[2], P[1] + M[1] * d0, ...nr, col, t, e0, m === mb ? 0 : -1, code), m.vert(P[0] + M[0] * d1, y1 * P[2], P[1] + M[1] * d1, ...nr, col, t, e1, m === mb ? 0 : -1, code)]); m.tri(o[0], o[2], o[3]); m.tri(o[0], o[3], o[1]); };
+      strip(TOP, 1, SLOPE, 0, [0, 1, 0], BEHIND[cls], 0, 0, cls);
+      strip(0, 0, 0, 1, [nx * 0.8, 0.6, nz * 0.8], C.curb, 0, 0.5, 5); strip(0, 1, TOP, 1, [0, 1, 0], C.curb, 1, 1, 5);
+      if (!f[0]) strip(-0.28, 0, 0, 0, [0, 1, 0], C.gutter, 0, 0, 0, gutter);
+      s = s1 + L;
+    }
+  }
+  const g = mb.build(); if (!g) return null;
+  g.setAttribute('aRoad', g.attributes.aWall); g.deleteAttribute('aWall');
+  const m = new THREE.Mesh(g, KERB); m.renderOrder = -50 + LAYERS.length; m.receiveShadow = true; m.name = 'krawężniki';
+  return m;
+}
+// Droga rowerowa: szary asfalt, a na jezdni czerwony przejazd w białej przerywanej ramce.
+function cycleway(L, pts, w, roads) {
+  const segs = roads.flatMap((r) => { const p = unpack(r.p); return p.slice(1).map((q, i) => [...p[i], ...q, r.w / 200]); });
+  const over = (x, z) => segs.some((s) => distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4]);
+  roadRibbon(L.cycle, pts, w, C.cycle, 0);
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], dx = pts[i][0] - ax, dz = pts[i][1] - az, D = Math.hypot(dx, dz), n = Math.round(D / 0.5), at = (t, o = 0) => [ax + (dx * t) / n - (dz / D) * o, az + (dz * t) / n + (dx / D) * o];
+    if (n < 1) continue;
+    for (let k = 0, from = -1; k <= n; k++) {
+      const on = k < n && over(...at(k + 0.5)); if (on && from < 0) from = k;
+      if (!on && from >= 0) { roadRibbon(L.cycle, [at(from), at(k)], w, C.cycleRed, 0); from = -1; }
+      if (on && k % 2 === 0) for (const o of [-w / 2 - 0.15, w / 2 + 0.15]) { const [x, z] = at(k + 0.5, o); plate(L.marks, x, z, Math.atan2(dz, dx), 0.5, 0.25, C.mark); }
+    }
+  }
 }
 
 export function buildBasePlane() {

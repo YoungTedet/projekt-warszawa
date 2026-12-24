@@ -3,11 +3,12 @@ import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 
 // Pory dnia przełączane klawiszem N: Warszawa (52,2° N) w połowie czerwca. Azymut od północy zgodnie z zegarem.
+// fog: początek i koniec mgły w metrach; kończy się przed skrajem dalekiego tła (config/far.js), więc horyzont nie ma krawędzi.
 // top/mid/low: zenit, ok. 12° nad horyzontem, horyzont (= mgła). glow: łuna przy słońcu, w nocy jasny północny horyzont.
 export const TIMES = [
-  { id: 'day', label: 'Dzień', az: 200, el: 58, sun: '#fff1dc', sunI: 3.25, sky: '#bdd5f3', ground: '#a39b8a', hemiI: 1.75, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [420, 2900], cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
-  { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffc48c', sunI: 3.7, sky: '#c9cfe0', ground: '#b9a48c', hemiI: 1.95, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [360, 2600], cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
-  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0.95, sky: '#7d8cba', ground: '#8a6f55', hemiI: 1.9, top: '#0b1738', mid: '#1a2b58', low: '#37476e', glow: '#7f9cc0', glowI: 0.5, night: 1, disc: 0, fog: [250, 2300], cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
+  { id: 'day', label: 'Dzień', az: 200, el: 58, sun: '#fff1dc', sunI: 3.25, sky: '#bdd5f3', ground: '#a39b8a', hemiI: 1.75, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
+  { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffc48c', sunI: 3.7, sky: '#c9cfe0', ground: '#b9a48c', hemiI: 1.95, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
+  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0.95, sky: '#7d8cba', ground: '#8a6f55', hemiI: 1.9, top: '#0b1738', mid: '#1a2b58', low: '#37476e', glow: '#7f9cc0', glowI: 0.5, night: 1, disc: 0, fog: [200, 5200], cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
 ];
 const UP = 0.62; // tekstura chmur: v = (wysokość / 90°)^UP, gęściej przy horyzoncie
 

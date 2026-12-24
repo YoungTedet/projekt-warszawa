@@ -1,9 +1,11 @@
 import { pointGrid } from '../geo/grid.js';
 
 // Obiekty na placach: ławki, murki, poręcze, kosze. Zapis w kaflu: [typ, x, z, kąt·1000, długość] (cm).
-export const PROP = { BENCH: 0, LEDGE: 1, RAIL: 2, BIN: 3, BOLLARD: 4, COLUMN: 5, SHELTER: 6, SIGNAL: 7, RACK: 8, LOCKER: 9, KIOSK: 10, POST: 11, BILLBOARD: 12, CAFE: 13 };
+export const PROP = { BENCH: 0, LEDGE: 1, RAIL: 2, BIN: 3, BOLLARD: 4, COLUMN: 5, SHELTER: 6, SIGNAL: 7, RACK: 8, LOCKER: 9, KIOSK: 10, POST: 11, BILLBOARD: 12, CAFE: 13, HYDRANT: 14, CABINET: 15, PLANTER: 16, METRO: 17, UNDERPASS: 18, RENTAL: 19, PEDSIG: 20 };
+export const ENTRANCE_WIDTH = 3.2;
 const SIZE = { 0: { w: 0.5, h: 0.45 }, 1: { w: 0.7, h: 0.42 }, 2: { w: 0.06, h: 0.40 }, 3: { w: 0.42, h: 0.95 },
-  4: { w: 0.14, h: 0.95 }, 5: { w: 1.3, h: 3.4 }, 6: { w: 0.14, h: 2.4 }, 7: { w: 0.2, h: 3.2 }, 8: { w: 0.08, h: 0.8 }, 9: { w: 0.7, h: 2.1 }, 10: { w: 2.2, h: 2.7 }, 11: { w: 0.4, h: 1.3 }, 12: { w: 0.3, h: 4.2 }, 13: { w: 0.8, h: 0.76 } };
+  4: { w: 0.14, h: 0.95 }, 5: { w: 1.3, h: 3.4 }, 6: { w: 0.14, h: 2.4 }, 7: { w: 0.2, h: 3.2 }, 8: { w: 0.08, h: 0.8 }, 9: { w: 0.7, h: 2.1 }, 10: { w: 2.2, h: 2.7 }, 11: { w: 0.4, h: 1.3 }, 12: { w: 0.3, h: 4.2 }, 13: { w: 0.8, h: 0.76 },
+  14: { w: 0.3, h: 0.95 }, 15: { w: 0.4, h: 1.35 }, 16: { w: 1.1, h: 0.75 }, 17: { w: ENTRANCE_WIDTH, h: 3 }, 18: { w: ENTRANCE_WIDTH, h: 3 }, 19: { w: 0.5, h: 0.9 }, 20: { w: 0.2, h: 3 } };
 
 export function readProps(flat = []) {
   const out = [];
@@ -11,7 +13,7 @@ export function readProps(flat = []) {
   return out;
 }
 export function propSolid(p, id = 'mebel') {
-  const c = Math.cos(p.a), s = Math.sin(p.a), l = p.len / 2, w = p.w / 2;
+  const c = Math.cos(p.a), s = Math.sin(p.a), l = (p.type === PROP.SIGNAL ? 0.2 : p.len) / 2, w = p.w / 2; // długość sygnalizatora to wysięgnik nad jezdnią
   return { id, y0: 0, y1: p.h, rings: [[[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => [p.x + u * c - v * s, p.z + u * s + v * c])] };
 }
 // Krawędzie, po których można jechać: dwie długie krawędzie murka albo oś poręczy.
@@ -35,6 +37,13 @@ export function fenceSolids(f) {
     out.push({ id: 'płot', y0: 0, y1: f.h / 100, rings: [[[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]]] });
   }
   return out;
+}
+
+// Soczewki sygnalizatorów w układzie słupka: v w bok (−v nad jezdnią), y wysokość, r promień, s stan (0 zielone, 1 żółte, 2 czerwone).
+export function signalLenses(p) {
+  if (p.type === PROP.PEDSIG) return [{ v: 0, y: 2.62, r: 0.095, s: 2 }, { v: 0, y: 2.36, r: 0.095, s: 0 }];
+  const three = (v, y, r) => [2, 1, 0].map((s, i) => ({ v, y: y - i * r * 2.75, r, s }));
+  return p.len > 1 ? [...three(0.24, 3.28, 0.1), ...three(-p.len, 6.0, 0.14)] : three(0.24, 3.28, 0.1);
 }
 
 export function placeProps({ taken = [], paths, blocked, onRoad, trees, cars, zebra, skate, box }) {

@@ -2,7 +2,9 @@
 import { streetEquipment } from './street.js';
 import { boxGrid } from '../geo/grid.js';
 import { placeShops } from './shops.js';
+import { streetscape } from './streetscape.js';
 import { placeProps, placeCafes } from './props.js';
+import { describeFacades } from './facades.js';
 import { SKATE } from '../../config/skate.js';
 import { placeFurniture } from './furniture.js';
 import { separate } from './overlaps.js';
@@ -200,6 +202,8 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
     if (/^(pyramidal|dome|onion|cone|gabled|hipped|mansard|round|pitched)$/.test(shape) && s.rings.length === 1 && !s.canopy) {
       const rh = num(s.t['roof:height']) ?? Math.min(/^(g|h|m|r|pit)/.test(shape) ? 5 : 1e9, Math.sqrt(s.area) * 0.5, (s.top - s.base) * 0.6);
       s.roofH = Math.min(rh, s.top - s.base); s.roof = /^(gabled|hipped|mansard|round|pitched)$/.test(shape) ? (shape === 'gabled' || shape === 'round' ? 'g' : 'h') : shape === 'dome' || shape === 'onion' ? 'd' : 'p';
+      // Cienka, wysoka część z tagiem „dome” to w rzeczywistości iglica na kopule, a nie zaokrąglony słup.
+      { const r = s.rings[0], xs = r.map((q) => q[0]), zs = r.map((q) => q[1]), w = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)); if (s.roof === 'd' && w < 3 && s.top - s.base > 2.5 * w) { s.roof = 'p'; s.roofH = s.top - s.base; } }
     }
   }
   for (const [k, list] of edges) {
@@ -350,14 +354,18 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   const { shops, names, tables, stats } = placeShops({ pois, project: (lat, lon) => projection.toLocal(lat, lon), solids: ground, onRoad: nearRoad, box });
   const byId = new Map([...tiles.values()].flatMap((t) => t.buildings.map((b) => [b.id, b])));
   for (const s of shops) (byId.get(s.s.id).sh ??= []).push(cm(s.x), cm(s.z), Math.round(s.a * 1000), s.name);
+  for (const s of solids) s.has = (x, z) => inPolygon(x, z, s.rings);
+  const walks = [...tiles.values()].flatMap((t) => t.paths.filter((p) => p.n && p.k === 'f' && !p.x)).map((p) => ({ width: p.w / 100, line: p.p.reduce((o, v, i) => (i % 2 ? o.at(-1).push(v / 100) : o.push([v / 100]), o), []) }));
+  report.facades = describeFacades({ solids, out: byId, ownerTags, roads: roadSegs.lines, walks });
   report.shops = { ...stats, placed: shops.length, names: names.length };
   const inSkate = (x, z) => spot && Math.hypot(x - spot.x, z - spot.z) < 26;
   const cafes = placeCafes({ spots: tables, blocked, onRoad: nearRoad, paths: footways, others: [...standing, ...lamps, ...eq.parkLamps, ...fencePts, ...cars, ...props.map((p) => [p[1], p[2]])], box }).filter((c) => !inSkate(c[1], c[2]));
   props.push(...cafes); report.cafes = cafes.length;
   for (const [k, x, z, a, len] of props) tile(x, z).props.push(k, cm(x), cm(z), Math.round(a * 1000), cm(len));
   Object.assign(report, { lamps: lamps.length, cars: cars.length, props: props.length, spot, real: eq.props.length, parkLamps: eq.parkLamps.length, fences: eq.fences.length, slabs: eq.slabs.length, signals: eq.signals.length });
+  const scape = streetscape({ tiles, elements, nodes, blocked, box }); report.street = scape.report;
   Object.assign(report, { solids: solids.length, tiles: tiles.size, bars, trees: planted });
-  return { city: { version: 1, bounds: box, tileSize: T, skate: report.spot, names, signals: eq.signals.map(([x, z, a]) => [cm(x), cm(z), Math.round(a * 1000)]), tiles: Object.fromEntries(tiles) }, report };
+  return { city: { version: 1, bounds: box, tileSize: T, skate: report.spot, names, streets: scape.streets, signals: eq.signals.map(([x, z, a]) => [cm(x), cm(z), Math.round(a * 1000)]), tiles: Object.fromEntries(tiles) }, report };
 }
 
 function scatterRow(pts, add) {

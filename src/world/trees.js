@@ -17,10 +17,10 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // t0 początek korony, r promień, prof(t) obrys od dołu do góry, lobes liczba kęp, k ich wielkość, n kart w kępie, s bok karty.
 const SPECIES = [
-  { name: 'lipa', tile: TILE.lipa, h: [9, 14.5], t0: 0.17, r: 0.33, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.16 + 0.88 * t) ** 0.72) ** 0.6, lobes: 17, k: 0.44, n: 27, s: 0.125, trunk: 0.017, tint: '#778f42', bark: '#54483c' },
-  { name: 'klon', tile: TILE.klon, h: [9, 15], t0: 0.23, r: 0.29, prof: (t) => Math.sin(Math.PI * (0.10 + 0.86 * t)) ** 0.55, lobes: 17, k: 0.45, n: 26, s: 0.125, trunk: 0.016, tint: '#5b7f3c', bark: '#5d5348' },
-  { name: 'platan', tile: TILE.platan, h: [12, 18], t0: 0.24, r: 0.40, prof: (t) => Math.sin(Math.PI * (0.13 + 0.80 * t)) ** 0.7, lobes: 19, k: 0.36, n: 25, s: 0.115, trunk: 0.022, tint: '#748c47', bark: '#a39a84' },
-  { name: 'młode', tile: TILE.mlode, h: [6, 9.5], t0: 0.27, r: 0.19, prof: (t) => Math.sin(Math.PI * (0.12 + 0.80 * t)) ** 0.8, lobes: 15, k: 0.44, n: 13, s: 0.135, trunk: 0.0085, tint: '#86a350', bark: '#6d6256' },
+  { name: 'lipa', tile: TILE.lipa, h: [9, 14.5], t0: 0.25, r: 0.33, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.16 + 0.88 * t) ** 0.72) ** 0.6, lobes: 17, k: 0.44, n: 27, s: 0.125, trunk: 0.017, tint: '#778f42', bark: '#54483c' },
+  { name: 'klon', tile: TILE.klon, h: [9, 15], t0: 0.27, r: 0.29, prof: (t) => Math.sin(Math.PI * (0.10 + 0.86 * t)) ** 0.55, lobes: 17, k: 0.45, n: 26, s: 0.125, trunk: 0.016, tint: '#5b7f3c', bark: '#5d5348' },
+  { name: 'platan', tile: TILE.platan, h: [12, 18], t0: 0.25, r: 0.40, prof: (t) => Math.sin(Math.PI * (0.13 + 0.80 * t)) ** 0.7, lobes: 19, k: 0.36, n: 25, s: 0.115, trunk: 0.022, tint: '#748c47', bark: '#a39a84' },
+  { name: 'młode', tile: TILE.mlode, h: [6, 9.5], t0: 0.30, r: 0.19, prof: (t) => Math.sin(Math.PI * (0.12 + 0.80 * t)) ** 0.8, lobes: 15, k: 0.44, n: 13, s: 0.135, trunk: 0.0085, tint: '#86a350', bark: '#6d6256' },
   { name: 'świerk', tile: TILE.swierk, h: [9, 15], t0: 0.07, r: 0.21, prof: (t) => 1.02 - t, spruce: true, lobes: 24, k: 0, n: 17, s: 0.12, trunk: 0.015, tint: '#4c6b45', bark: '#4d4038' },
 ];
 
@@ -37,11 +37,11 @@ class Model {
     });
     for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < sides; k++) { const q = first + i * (sides + 1) + k, w = q + sides + 1; this.i.push(q, q + 1, w, q + 1, w + 1, w); }
   }
-  card(p, plane, normal, size, roll, uv, col, ao, hue) {
+  card(p, plane, normal, size, roll, uv, col, ao, hue, shake = 1) {
     const a = V(0, 1, 0).cross(plane); if (a.lengthSq() < 1e-4) a.set(1, 0, 0); a.normalize();
     const b = V().crossVectors(plane, a).normalize(), c = Math.cos(roll), s = Math.sin(roll);
     const x = a.clone().multiplyScalar(c).addScaledVector(b, s).multiplyScalar(size / 2), y = b.multiplyScalar(c).addScaledVector(a, -s).multiplyScalar(size / 2), id = [];
-    for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) id.push(this.vert(p.clone().addScaledVector(x, i).addScaledVector(y, j), normal, col, i < 0 ? uv[0] : uv[2], j < 0 ? uv[1] : uv[3], [ao, hue, 1, 1]));
+    for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) id.push(this.vert(p.clone().addScaledVector(x, i).addScaledVector(y, j), normal, col, i < 0 ? uv[0] : uv[2], j < 0 ? uv[1] : uv[3], [ao, hue, shake, 1]));
     this.i.push(id[0], id[1], id[2], id[0], id[2], id[3]);
   }
   build() {
@@ -74,12 +74,13 @@ function grow(S, order) {
         const out = L.c.clone().sub(mid).divide(rad);
         if (dir.dot(out) < -0.42) dir.multiplyScalar(-1); // karty od strony pnia przechodzą na zewnątrz
         p = L.c.clone().addScaledVector(dir, L.R * rr(0.62, 1.04)); p.y -= L.R * 0.12;
+        const lo = S.t0 + 0.03; if (p.y < lo) p.y = lo + (lo - p.y) * 0.35; // korona podkrzesana do skrajni nad chodnikiem
         const e = p.clone().sub(mid).divide(rad), depth = Math.min(1.05, e.length());
         plane = dir.clone().add(V(rr(-0.75, 0.75), rr(-0.75, 0.75), rr(-0.75, 0.75))).normalize();
         n = e.normalize().multiplyScalar(0.75).addScaledVector(dir, 0.6).add(V(rr(-0.16, 0.16), rr(-0.02, 0.24), rr(-0.16, 0.16))).normalize();
         ao = (0.22 + 0.78 * depth ** 1.7) * (0.80 + 0.20 * dir.y);
       }
-      m.card(p, plane, n, size * rr(0.82, 1.18), rand() * 6.283, uv, tint, ao, rand());
+      m.card(p, plane, n, size * rr(0.82, 1.18), rand() * 6.283, uv, tint, ao, rand(), S.spruce ? 0.7 : 1);
     }
   };
   for (const L of lobes) put(near, L, S.n, S.s);
@@ -110,6 +111,7 @@ const MODELS = SPECIES.map(grow);
 const uTreeLod = { value: new THREE.Vector4(0, 0, 0, -1) }; // środek i promień strefy pełnych modeli
 const WIND = `
   vec3 o = instanceMatrix[3].xyz; float ph = dot(o.xz, vec2(0.11, 0.17)), sw = sin(uTime * 0.9 + ph) + 0.5 * sin(uTime * 2.1 + ph * 1.7);
+  float tall = length(instanceMatrix[1].xyz), foot = transformed.y * tall; if (aLeaf.z > 0.9 && foot < 2.75) transformed.y = (2.75 - (2.75 - foot) * 0.12) / tall; // liście nie schodzą poniżej 2,5 m
   transformed.xz += vec2(0.75, 0.6) * sw * 0.0045 * position.y * position.y;
   transformed += vec3(0.7, 1., -0.6) * sin(uTime * (3.4 + aLeaf.y * 1.5) + position.x * 41. + position.z * 33. + ph * 9.) * 0.0022 * aLeaf.z;`;
 function makeMaterial(far) {
@@ -126,7 +128,14 @@ function makeMaterial(far) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; ${NOISE}`)
       .replace('#include <color_fragment>', `
-        vec4 lf = texture2D(tFoliage, tUv); bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x;
+        bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x;
+        ${far ? 'vec4 lf = texture2D(tFoliage, tUv);' : `// Z bliska pole atlasu powtarza się 2 × 2 w karcie (każda ćwiartka odbita inaczej), więc liść ma 7–10 cm. Karty tuż przy oku znikają.
+        vec2 au = tUv * vec2(4., 2.), cell = floor(au), sub = fract(au); vec4 lf;
+        if (cell.y > 0.5) lf = texture2D(tFoliage, tUv); else {
+          sub *= 2.; vec2 id = floor(sub); sub = fract(sub); float flip = nHash(id + floor(tLeaf.y * 97.)); if (flip > 0.5) sub.x = 1. - sub.x; if (fract(flip * 7.) > 0.5) sub = sub.yx;
+          lf = textureGrad(tFoliage, (cell + clamp(sub, 0.012, 0.988)) / vec2(4., 2.), dFdx(tUv) * 2., dFdy(tUv) * 2.);
+        }
+        if (leaf) lf.a *= smoothstep(0.8, 2.0, distance(tPos, cameraPosition));`}
         if (leaf) {
           vec3 fn = cross(dFdx(vViewPosition), dFdy(vViewPosition)); // karta widziana z boku zanika, zamiast rysować smugę
           lf.a *= smoothstep(0.10, 0.34, abs(dot(normalize(fn), normalize(vViewPosition))));

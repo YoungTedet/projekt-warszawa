@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "data": "node scripts/fetch-osm.mjs && node scripts/build-data.mjs",
+    "data": "node scripts/fetch-osm.mjs && node scripts/build-data.mjs && npm run data:far",
+    "data:far": "node scripts/fetch-far.mjs && node scripts/build-far.mjs",
     "data:fetch": "node scripts/fetch-osm.mjs",
     "data:build": "node scripts/build-data.mjs",
     "dev": "vite",

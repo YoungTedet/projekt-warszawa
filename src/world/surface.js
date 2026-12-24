@@ -11,27 +11,16 @@ const HELPERS = `
   vec2 bond(vec2 q, vec2 size, float joint, float freq){ q /= size; q.x += 0.5 * mod(floor(q.y), 2.); vec2 c = floor(q), f = (0.5 - abs(fract(q) - 0.5)) * size;
     float w = max(gpw, 1e-4); return vec2(nHash(c) - 0.5, 1. - smoothstep(joint * 0.5, joint * 0.5 + w, min(f.x, f.y))) * fade(freq); }
   vec3 warm(float t){ return mix(vec3(0.94, 0.985, 1.05), vec3(1.07, 1.01, 0.93), clamp(t + 0.5, 0., 1.)); }`;
-const PATTERN = {
-  asphalt: `
-    float big = nFbm(gp * 0.09), mid = nFbm(gp * 0.7);
-    k *= 0.88 + 0.24 * big; k *= 0.94 + 0.12 * mid;
-    k *= 1. + (nHash(floor(gp * 70.)) - 0.5) * 0.34 * fade(70.) + (nVal(gp * 22.) - 0.5) * 0.14 * fade(22.);
-    vec2 pq = ${CITY} * gp; float cut = step(0.80, nHash(floor(pq / vec2(9., 5.)) + 3.)) * fade(0.4); k *= 1. - 0.09 * cut; // łaty po wykopach
-    float crack = abs(nFbm(gp * 0.8 + 9.) - 0.5); k *= 1. - 0.30 * (1. - smoothstep(0.001, 0.006, crack)) * fade(9.) * smoothstep(0.50, 0.60, big);
-    float oil = smoothstep(0.74, 0.86, nFbm(gp * 1.1 + 31.)); k *= 1. - 0.18 * oil; diffuseColor.rgb *= warm(big - 0.6);`,
-  // Chodniki: duże płyty 60 × 90 cm z zaschniętymi gumami.
-  slab: `
+const SLAB = `
     vec2 q = ${CITY} * gp; vec2 b = bond(q, vec2(0.90, 0.60), 0.010, 1.8);
     k *= 1. + b.x * 0.17; diffuseColor.rgb *= warm(b.x * 0.9); k *= 1. - 0.42 * b.y;
     k *= 0.90 + 0.20 * nFbm(gp * 0.16); k *= 1. + (nHash(floor(gp * 90.)) - 0.5) * 0.13 * fade(90.);
-    k *= 1. - 0.13 * smoothstep(0.60, 0.80, nFbm(gp * 0.8 + 5.)); { vec2 g = gp * 4., c = floor(g); k *= 1. - 0.24 * step(0.93, nHash(c)) * (1. - smoothstep(0.07, 0.11, length(fract(g) - 0.5))) * fade(16.); }`,
-  // Place: prostokątna kostka granitowa 21 × 12 cm o mocno zróżnicowanych odcieniach.
-  sett: `
+    k *= 1. - 0.13 * smoothstep(0.60, 0.80, nFbm(gp * 0.8 + 5.)); { vec2 g = gp * 4., c = floor(g); k *= 1. - 0.24 * step(0.93, nHash(c)) * (1. - smoothstep(0.07, 0.11, length(fract(g) - 0.5))) * fade(16.); }`;
+const SETT = `
     vec2 q = ${CITY} * gp; vec2 b = bond(q, vec2(0.21, 0.12), 0.010, 6.);
     k *= 1. + b.x * 0.42; diffuseColor.rgb *= warm(b.x * 1.3); k *= 1. - 0.45 * b.y;
-    k *= 0.86 + 0.28 * nFbm(gp * 0.12); k *= 0.93 + 0.14 * nVal(gp * 1.7); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.12 * fade(80.);`,
-  // Tło miasta: przy Pałacu ciemne pola granitu w ramach z jasnej drobnej kostki, dalej zwykłe płyty.
-  base: `
+    k *= 0.86 + 0.28 * nFbm(gp * 0.12); k *= 0.93 + 0.14 * nVal(gp * 1.7); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.12 * fade(80.);`;
+const BASE = `
     vec2 q = ${CITY} * gp; float court = 1. - smoothstep(215., 235., distance(gp, vec2(40., 10.)));
     vec2 cell = vec2(3.2, 2.5), m = mod(q, cell); float w = max(gpw, 1e-4);
     float band = 1. - smoothstep(-w, w, min(m.x, m.y) - 0.42); band = mix(0.27, band, fade(0.55));
@@ -39,21 +28,97 @@ const PATTERN = {
     vec3 a = vec3(0.70, 0.70, 0.705) * (1. + slab.x * 0.16) * (1. - 0.4 * slab.y), c = vec3(1.12, 1.09, 1.03) * (1. + set.x * 0.30) * (1. - 0.42 * set.y);
     vec3 d = vec3(1. + plain.x * 0.15) * warm(plain.x) * (1. - 0.34 * plain.y);
     diffuseColor.rgb *= mix(d, mix(a, c, band), court);
-    k *= 0.89 + 0.22 * nFbm(gp * 0.13); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.11 * fade(80.); k *= 1. - 0.14 * smoothstep(0.60, 0.80, nFbm(gp * 0.8 + 5.));`,
-  grass: `
+    k *= 0.89 + 0.22 * nFbm(gp * 0.13); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.11 * fade(80.); k *= 1. - 0.14 * smoothstep(0.60, 0.80, nFbm(gp * 0.8 + 5.));`;
+const GRASS = `
     if (diffuseColor.g > diffuseColor.r * 1.15) {
       float wild = grassWild(gp); diffuseColor.rgb *= grassTone(gp, wild);
       vec2 q = ${CITY} * gp; k *= 1. + 0.05 * smoothstep(-0.3, 0.3, sin(q.x * 3.6)) * (1. - wild) * fade(0.9); // pasy koszenia
       float blade = nVal(gp * vec2(46., 37.)), fine = nVal(gp * 11.); k *= 1. + (fine - 0.5) * 0.42 * fade(11.); k *= 1. + (blade - 0.5) * 0.85 * fade(42.);
-      vec2 c = floor(gp * 3.3), f = fract(gp * 3.3) - 0.5 - (vec2(nHash(c + 5.), nHash(c + 9.)) - 0.5) * 0.7; float dot_ = 1. - smoothstep(0.05, 0.09, length(f)); // stokrotki i mlecze
+      vec2 c = floor(gp * 3.3), f = fract(gp * 3.3) - 0.5 - (vec2(nHash(c + 5.), nHash(c + 9.)) - 0.5) * 0.7; float dot_ = 1. - smoothstep(0.026, 0.05, length(f)); // stokrotki i mlecze
       float bloom = step(0.80, nHash(c)) * smoothstep(0.50, 0.66, nFbm(gp * 0.12 + 50.)) * dot_ * fade(14.);
       diffuseColor.rgb = mix(diffuseColor.rgb, nHash(c + 2.) > 0.3 ? vec3(0.80, 0.80, 0.74) : vec3(0.78, 0.60, 0.06), bloom);
-    } else { k *= 0.88 + 0.24 * nFbm(gp * 0.6); k *= 1. + (nHash(floor(gp * 60.)) - 0.5) * 0.2 * fade(60.); }`,
+    } else { k *= 0.88 + 0.24 * nFbm(gp * 0.6); k *= 1. + (nHash(floor(gp * 60.)) - 0.5) * 0.2 * fade(60.); }`;
+const PATTERN = {
+  asphalt: `
+    float big = nFbm(gp * 0.09), mid = nFbm(gp * 0.7);
+    k *= 0.88 + 0.24 * big; k *= 0.94 + 0.12 * mid;
+    k *= 1. + (nVal(gp * 150.) - 0.5) * 0.42 * fade(110.) + (nVal(gp * 61.) - 0.5) * 0.20 * fade(61.) + (nVal(gp * 17.) - 0.5) * 0.07 * fade(17.);
+    diffuseColor.rgb *= warm(big - 0.6);
+    // rd: metry wzdłuż ulicy, w poprzek od osi, pół szerokości (0 = parking, −1 = sama faktura), szerokość pasa.
+    if (rd.z > -0.5) {
+      bool lane = rd.z > 0.; float lw = lane ? rd.w : 2.6; vec2 q = lane ? vec2(rd.x, rd.y + rd.z) : ${CITY} * gp + 700.;
+      float n = floor(q.y / lw), v = (fract(q.y / lw) - 0.5) * lw, near = fade(7.), px = max(gpw, 1e-4);
+      if (lane) { // koleiny wygładzone kołami i ciemniejszy środek pasa
+        float rut = exp(-pow((abs(v) - 0.80) / 0.27, 2.)), mid2 = exp(-pow(v / 0.42, 2.)); k *= 1. + (0.045 * rut - 0.075 * mid2) * (0.5 + big) * fade(0.5);
+      }
+      { // łaty po wykopach: prostokąty równoległe do krawężnika, obwiedzione zalewą
+        vec2 c = vec2(floor(q.x / 21.), n); float h = nHash(c + 3.7), a = nHash(c + 11.3), b = nHash(c + 23.9);
+        vec2 d = abs(vec2(q.x - (c.x + 0.3 + 0.4 * a) * 21., v - (b - 0.5) * 0.7)) - vec2(0.7 + 2.6 * b * b, lw * (0.20 + 0.20 * a)); float e = max(d.x, d.y);
+        float on = step(lane ? 0.80 : 0.88, h), in_ = on * (1. - smoothstep(-px, px, e)); k *= 1. + in_ * (h > 0.92 ? 0.10 : -0.13) * fade(0.4);
+        k *= 1. - 0.30 * on * (1. - smoothstep(0.018, 0.018 + px, abs(e))) * near;
+      }
+      if (lane) {
+        // Szew technologiczny na styku pasów układania masy: prosty, miejscami zalany.
+        float w = q.y - lw * floor(q.y / lw + 0.5) - 0.17 - (nVal(vec2(q.x * 0.7, n)) - 0.5) * 0.025, on = step(0.30, nHash(vec2(floor(q.x / 37.), n + 2.)));
+        k *= 1. - on * near * (0.26 * (1. - smoothstep(0.006, 0.006 + px, abs(w))) + 0.13 * (1. - smoothstep(0.035, 0.045 + px, abs(w))) * step(0.45, nHash(vec2(floor(q.x / 11.), n))));
+      }
+      { // spękanie poprzeczne zalane masą bitumiczną: jedna linia przez pas albo całą jezdnię
+        float c = floor(q.x / 16.), h = nHash(vec2(c, 5.1)), l = nHash(vec2(c, 17.7)); float x = q.x - (c + 0.2 + 0.6 * l) * 16. - (nVal(vec2(q.y * 0.55, c * 5.3)) - 0.5) * 0.42 - (nVal(vec2(q.y * 4.5, c * 3.1)) - 0.5) * 0.05;
+        float on = step(0.56, h) * (l < 0.4 || n == floor(l * 9.) - 3. ? 1. : 0.); k *= 1. - 0.34 * on * near * (1. - smoothstep(0.022, 0.030 + px, abs(x) + 0.012 * nVal(q * 9.)));
+      }
+      { // plamy oleju: krople w środku pasa, większe na miejscach postoju
+        vec2 g = lane ? vec2(q.x / 1.9, n) : q / 2.6, c = floor(g), f = lane ? vec2(fract(g.x) * 1.9, v) : (fract(g) - 0.5) * 2.6; float h = nHash(c + 41.3), r = 0.05 + 0.20 * nHash(c + 5.5);
+        vec2 o = f - (lane ? vec2(0.95, 0.) : vec2(0.)) - (vec2(nHash(c + 1.1), nHash(c + 2.2)) - 0.5) * 0.7; float e = length(o) / r + (nVal(gp * 13.) - 0.5) * 0.7;
+        k *= 1. - 0.30 * step(lane ? 0.86 : 0.74, h) * (1. - smoothstep(0.5, 1.05, e)) * fade(3.);
+      }
+    }`,
+  // Chodniki: duże płyty 60 × 90 cm z zaschniętymi gumami.
+  slab: SLAB,
+  // Place: prostokątna kostka granitowa 21 × 12 cm o mocno zróżnicowanych odcieniach.
+  sett: SETT,
+  // Tło miasta: przy Pałacu ciemne pola granitu w ramach z jasnej drobnej kostki, dalej zwykłe płyty.
+  base: BASE,
+  grass: GRASS,
   soil: `float leafy = 1. - fade(2.2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.115, 0.150, 0.055), leafy * 0.85); // z daleka widać rośliny, nie ziemię
     k *= 0.75 + 0.5 * nFbm(gp * 1.3); k *= 1. + (nVal(gp * 24.) - 0.5) * 0.9 * fade(24.);`,
-  stone: `k *= 0.90 + 0.2 * nFbm(gp * 0.5); k *= 1. + (nHash(floor(gp * 40.)) - 0.5) * 0.14 * fade(40.);`,
+  stone: `k *= 0.90 + 0.2 * nFbm(gp * 0.5); k *= 1. + (nVal(gp * 90.) - 0.5) * 0.24 * fade(90.);`,
   // Ściek przy krawężniku z dwóch rzędów kostki i ciemna spoina.
   gutter: `vec2 b = bond(gp, vec2(0.14, 0.14), 0.016, 7.); k *= (1. + b.x * 0.35) * (1. - 0.4 * b.y) * (0.88 + 0.24 * nFbm(gp * 0.7));`,
+  // Torowisko: płyty betonowe (wąskie po bokach, szerokie między szynami), zalewane spoiny, rdza i brud przy szynach.
+  track: `float v = abs(rd.y), w = max(gpw, 1e-4), side = step(0.7175, v), len = 3.0 - 1.5 * side, s = rd.x / len + side * step(0., rd.y) * 0.5; vec2 id = vec2(floor(s), side * (1. + step(0., rd.y)));
+    float jt = (0.5 - abs(fract(s) - 0.5)) * len, joint = 1. - smoothstep(0.008, 0.008 + w * 1.5, jt), edge = 1. - smoothstep(0.012, 0.012 + w * 1.5, abs(v - 1.335));
+    k *= 1. + (nHash(id + 3.) - 0.5) * 0.24 * fade(0.5); k *= 0.88 + 0.24 * nFbm(gp * 0.8); k *= 1. + (nVal(gp * 70.) - 0.5) * 0.22 * fade(70.); k *= 1. - 0.5 * max(joint, edge) * fade(1.5);
+    float near = smoothstep(0.26, 0.05, abs(v - 0.7175)); diffuseColor.rgb *= mix(vec3(1.), vec3(0.66, 0.58, 0.51), near * (0.55 + 0.45 * nVal(gp * 1.7))); k *= 1. - 0.16 * smoothstep(0.5, 0.0, v) * nFbm(gp * vec2(1.1));
+    vec2 lift = vec2(abs(jt - 0.35), abs(v - 0.42)); k *= 1. - 0.6 * (1. - side) * (1. - smoothstep(0.022, 0.03, length(lift))) * fade(14.);`,
+  // Szyna rowkowa: masa zalewowa, wytarta główka, rowek po stronie środka toru. rd.w = strona.
+  rail: `float v = -rd.y * sign(rd.w), w = max(gpw, 1e-4) * 0.7; float head = smoothstep(-0.040 - w, -0.040 + w, v) * smoothstep(0.022 + w, 0.022 - w, v), groove = smoothstep(0.022 - w, 0.022 + w, v) * smoothstep(0.052 + w, 0.052 - w, v), lip = smoothstep(0.052 - w, 0.052 + w, v) * smoothstep(0.066 + w, 0.066 - w, v);
+    diffuseColor.rgb = vec3(0.045, 0.044, 0.043) + head * vec3(0.40, 0.405, 0.41) * (0.85 + 0.3 * nVal(vec2(rd.x * 0.7, 4.))) + lip * vec3(0.17, 0.15, 0.13) - groove * 0.03;`,
+  // Krawężnik i pas za nim: rd.w wybiera nawierzchnię chodnika (jak GROUND w streetscape.js), 5 to kamień.
+  kerb: `if (rd.w > 4.5) {
+      float j = abs(fract(rd.x) - 0.5) * 2., w = max(gpw, 1e-4); k *= 1. + (nHash(vec2(floor(rd.x), 3.)) - 0.5) * 0.20 * fade(1.); k *= 1. - 0.5 * smoothstep(0.988 - w * 2., 0.992, j) * fade(3.);
+      k *= 1. + (nVal(gp * 120. + rd.y * 90.) - 0.5) * 0.30 * fade(90.); k *= 0.90 + 0.20 * nFbm(gp * 0.9); k *= rd.y < 0.5 ? 0.80 - 0.28 * smoothstep(0.35, 0., rd.y) : 1.; // u dołu ślady opon i brud
+    } else if (rd.w > 3.5) { k *= 1. + (nVal(gp * 110.) - 0.5) * 0.34 * fade(110.); }
+    else if (rd.w > 2.5) { ${GRASS} } else if (rd.w > 1.5) { ${SETT} } else if (rd.w > 0.5) { ${SLAB} } else { ${BASE} }`,
+  // Żeliwo i pasy dotykowe: rd = położenie w elemencie (m), rodzaj (COVER; 4 pas dotykowy), los.
+  iron: `
+    float w = max(gpw, 1e-4), near = fade(14.); vec2 q = rd.xy; vec3 iron = vec3(0.135, 0.125, 0.118) * (0.8 + 0.5 * nVal(gp * 9.));
+    #define LN(d, h) (1. - smoothstep(h, h + w, abs(d)))
+    if (rd.z < 0.5) { // kratka ściekowa w żeliwnej ramie
+      vec2 e = vec2(0.25, 0.17) - abs(q); float bars = smoothstep(0.30, 0.30 + w * 24., abs(fract(q.x * 20.) - 0.5) * 2.); float mid = LN(q.y, 0.014);
+      diffuseColor.rgb = iron * mix(1.25, mix(mix(0.10, 1.35, bars), 1.35, mid), step(0.035, min(e.x, e.y)) * mix(0.6, 1., near));
+    } else if (rd.z < 1.5) {
+      float r = length(q); if (r > 0.37) discard; vec2 g = fract(mat2(0.707, 0.707, -0.707, 0.707) * q * 19.) - 0.5; float rib = smoothstep(0.30, 0.22, max(abs(g.x), abs(g.y)));
+      diffuseColor.rgb = r > 0.325 ? vec3(0.30, 0.295, 0.29) * (0.9 + 0.2 * nVal(gp * 40.)) : iron * mix(1.05, 0.75 + 0.75 * rib, near * step(r, 0.27)) * (1. - 0.75 * LN(r - 0.315, 0.007)) * (1. - 0.4 * LN(r - 0.275, 0.004) * near);
+      diffuseColor.rgb *= 1. - 0.7 * near * (1. - smoothstep(0.018, 0.024, length(vec2(abs(q.x) - 0.20, q.y))));
+    } else if (rd.z < 2.5) { // studnia teletechniczna: dwie betonowe pokrywy w stalowej ramie
+      vec2 e = vec2(0.60, 0.30) - abs(q); float frame = 1. - step(0.022, min(min(e.x, e.y), abs(q.x))); diffuseColor.rgb = mix(vec3(0.36, 0.35, 0.33) * (0.85 + 0.3 * nVal(gp * 26.) * near + 0.15 * nFbm(gp * 2.)), iron * 1.9, frame);
+      diffuseColor.rgb *= 1. - 0.6 * near * (1. - smoothstep(0.016, 0.022, length(vec2(abs(abs(q.x) - 0.30) - 0.2, q.y))));
+    } else if (rd.z < 3.5) { float r = length(q); if (r > 0.10) discard; diffuseColor.rgb = r > 0.082 ? vec3(0.32) : iron * (1.1 - 0.5 * LN(q.y, 0.006) * near); }
+    else { // żółte płyty ostrzegawcze 40 × 40 cm z wypustkami
+      vec2 t = q / 0.40, f = (fract(q / 0.0667) - 0.5) * 2.; float d = length(f), dome = 1. - smoothstep(0.62, 0.72, d), lit = dot(f, vec2(-0.5, -0.62)); vec2 c = floor(t + 0.001), jo = (0.5 - abs(fract(t) - 0.5)) * 0.40;
+      diffuseColor.rgb = vec3(0.60, 0.335, 0.045) * (0.88 + 0.24 * nHash(c + floor(gp * 0.1))) * (0.80 + 0.35 * nFbm(gp * 1.1));
+      diffuseColor.rgb *= mix(1., mix(0.86, 1.06 + 0.42 * lit, dome), fade(17.)); diffuseColor.rgb *= 1. - 0.45 * (1. - smoothstep(0.003, 0.003 + w, min(jo.x, jo.y))) * fade(4.);
+    }`,
   paint: `k *= 1. - 0.30 * smoothstep(0.48, 0.72, nFbm(gp * 2.2)) - 0.10 * nVal(gp * 14.) * fade(14.); k *= 1. - 0.35 * step(0.80, nVal(gp * 30.)) * fade(30.);`,
   water: `diffuseColor.rgb = mix(diffuseColor.rgb, uSkyTop, 0.35 + 0.25 * nFbm(gp * vec2(1.3, 2.1))); k *= 0.92 + 0.16 * nVal(gp * 3.);`,
 };
@@ -63,10 +128,10 @@ export function surfaceMaterial(kind, params = {}) {
   m.customProgramCacheKey = () => `surface-${kind}`;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSkyTop = worldUniforms.uSkyTop;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRoad; varying vec4 rd; varying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz; rd = aRoad;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 gp; uniform vec3 uSkyTop; ${NOISE}
-        float gpw; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' ? GRASS_TONE : ''} ${HELPERS}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop; ${NOISE}
+        float gpw; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { gpw = max(length(dFdx(gp)), length(dFdy(gp))); float k = 1.; ${PATTERN[kind]} diffuseColor.rgb *= k; }`);
   };

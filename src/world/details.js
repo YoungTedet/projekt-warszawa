@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import earcut from 'earcut';
 import { bounds } from '../geo/polygon.js';
 
-// Gzyms: pas wystający ze ściany na całym obwodzie, z przyciętymi narożnikami.
-export function moulding(mb, rings, y, h, out, col, e, skip = () => false) {
+// Gzyms: pas wystający ze ściany na całym obwodzie, z przyciętymi narożnikami. gaps zwraca przerwy [od, do] w metrach (drzwi w cokole).
+export function moulding(mb, rings, y, h, out, col, e, skip = () => false, gaps = () => null) {
   rings.forEach((r, ri) => {
     const n = r.length, N = r.map((p, i) => { const q = r[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[1] - p[1]) / L, -(q[0] - p[0]) / L]; });
     const O = r.map((p, i) => { const a = N[(i + n - 1) % n], b = N[i], k = out * Math.min(2, 1 / Math.max(0.3, 1 + a[0] * b[0] + a[1] * b[1])); return [p[0] + (a[0] + b[0]) * k, p[1] + (a[1] + b[1]) * k]; });
@@ -11,9 +11,19 @@ export function moulding(mb, rings, y, h, out, col, e, skip = () => false) {
       if (skip(ri, i)) return;
       const j = (i + 1) % n, q = r[j], a = O[i], b = O[j], [nx, nz] = N[i];
       const quad = (A, ya, B, yb, C, yc, D, yd, m) => { const v = (P, yy) => mb.vert(P[0], yy, P[1], ...m, col, ...e), i0 = v(A, ya), i1 = v(B, yb), i2 = v(C, yc), i3 = v(D, yd); mb.tri(i0, i1, i2); mb.tri(i0, i2, i3); };
-      quad(a, y, a, y + h, b, y + h, b, y, [nx, 0, nz]);
-      quad(a, y + h, p, y + h, q, y + h, b, y + h, [0, 1, 0]);
-      if (y > 1) quad(p, y, a, y, b, y, q, y, [0, -1, 0]);
+      const strip = (p, q, a, b) => {
+        quad(a, y, a, y + h, b, y + h, b, y, [nx, 0, nz]);
+        quad(a, y + h, p, y + h, q, y + h, b, y + h, [0, 1, 0]);
+        if (y > 1) quad(p, y, a, y, b, y, q, y, [0, -1, 0]);
+      };
+      const cuts = gaps(ri, i); if (!cuts?.length) { strip(p, q, a, b); return; }
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]), at = (t) => { const P = [p[0] + ((q[0] - p[0]) * t) / L, p[1] + ((q[1] - p[1]) * t) / L]; return [P, [P[0] + nx * out, P[1] + nz * out]]; };
+      const tx = (q[0] - p[0]) / L, tz = (q[1] - p[1]) / L; let P = p, A = a;
+      for (const [t0, t1] of [...cuts].sort((m, n) => m[0] - n[0])) {
+        const [e0, o0] = at(t0), [e1, o1] = at(t1); strip(P, e0, A, o0);
+        quad(o0, y, o0, y + h, e0, y + h, e0, y, [tx, 0, tz]); quad(e1, y, e1, y + h, o1, y + h, o1, y, [-tx, 0, -tz]); P = e1; A = o1;
+      }
+      strip(P, q, A, b);
     });
   });
 }

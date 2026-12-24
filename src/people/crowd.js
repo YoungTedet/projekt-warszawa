@@ -1,62 +1,85 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { worldUniforms } from '../world/shared.js';
+import { CLIPS, rowOf, clipTexture, lookTexture, humanMaterial, humanMesh, MAX_PEOPLE } from './human.js';
+import { person, writeLook } from './wardrobe.js';
+import { Extras } from './extras.js';
 
-// Tłum: jedna siatka instancjonowana, chód liczony w shaderze. Przód postaci w stronę +x, letnie ubrania.
-// aBody = (część: 0 skóra, 1 góra, 2 dół, 3 buty, 4 włosy, 5 torba, 6 oczy, 7 usta; wymach −1/0/1; wysokość osi obrotu; wysokość drugiego stawu)
-function part(g, kind, swing = 0, pivot = 0, joint = 0) {
-  g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, a = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) a.set([kind, swing, pivot, joint], i * 4);
-  g.setAttribute('aBody', new THREE.BufferAttribute(a, 4)); g.deleteAttribute('uv'); return g;
-}
-const tube = (r0, r1, y0, y1, x, z, n = 8, sx = 1) => new THREE.CylinderGeometry(r1, r0, y1 - y0, n, 1).scale(sx, 1, 1).translate(x, (y0 + y1) / 2, z);
-const ball = (r, x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, 9, 7).scale(sx, sy, sz).translate(x, y, z);
-function model(woman) {
-  const p = [part(ball(0.1, 0.01, 1.63, 0, 1, 1.22, 0.9), 0), part(tube(0.05, 0.05, 1.42, 1.54, 0, 0, 7), 0), part(new THREE.ConeGeometry(0.018, 0.04, 4).rotateZ(-Math.PI / 2).translate(0.118, 1.62, 0), 0),
-    part(ball(0.112, -0.018, 1.665, 0, 1.02, 1.12, 0.95), 4), part(tube(0.135, 0.185, 1.0, 1.36, 0, 0, 10, 0.68), 1), part(ball(0.185, 0, 1.36, 0, 0.66, 0.5, 1), 1), part(tube(0.15, 0.137, 0.86, 1.02, 0, 0, 10, 0.75), 2)];
-  for (const s of [-1, 1]) p.push(part(ball(0.013, 0.098, 1.65, s * 0.036, 0.6, 0.8, 1.2), 6), part(new THREE.BoxGeometry(0.012, 0.008, 0.034).translate(0.1, 1.678, s * 0.037), 4));
-  p.push(part(new THREE.BoxGeometry(0.01, 0.008, 0.04).translate(0.104, 1.578, 0), 7));
-  if (woman) p.push(part(ball(0.1, -0.075, 1.53, 0, 0.7, 1.5, 0.95), 4), part(tube(0.215, 0.15, 0.6, 0.92, 0, 0, 10, 0.85), 2));
-  else p.push(part(new THREE.BoxGeometry(0.15, 0.4, 0.27).translate(-0.17, 1.2, 0), 5));
-  for (const s of [-1, 1]) {
-    p.push(part(tube(woman ? 0.058 : 0.072, 0.085, 0.47, 0.9, 0, s * 0.085, 8), woman ? 0 : 2, s, 0.9, 0.47), part(tube(0.04, 0.056, 0.07, 0.48, 0, s * 0.085, 7), 0, s, 0.9, 0.47), part(new THREE.BoxGeometry(0.25, 0.075, 0.09).translate(0.05, 0.038, s * 0.085), 3, s, 0.9, 0.47),
-      part(tube(0.04, 0.05, 1.18, 1.4, 0, s * 0.215, 7), 1, -s * 0.8, 1.38, 0), part(tube(0.031, 0.039, 0.86, 1.19, 0.015, s * 0.22, 6), 0, -s * 0.8, 1.38, 0), part(ball(0.04, 0.02, 0.83, s * 0.22, 0.8, 1.2, 0.6), 0, -s * 0.8, 1.38, 0));
+// Tłum: wszyscy ludzie miasta w kilku siatkach instancjonowanych (płeć × dokładność). Szkielet i ubrania liczy shader (human.js).
+const NEAR = 11, MID = 46, CAP = [70, 420, 640];
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), hash = (s, k) => { const v = Math.sin(s * 9127.1 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+
+export class People {
+  static of(scene) { return (scene.userData.people ??= new People(scene)); }
+  constructor(scene) {
+    this.scene = scene; this.look = lookTexture(); this.free = 0; this.actors = new Set(); this.hooks = []; this.cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: false }; this.time = 0;
+    const near = humanMaterial(clipTexture(), this.look, clipTexture().image.height), far = humanMaterial(clipTexture(), this.look, clipTexture().image.height, true);
+    this.sets = [0, 1, 2].map((lod) => [false, true].map((w) => { const m = humanMesh(w, lod, lod === 2 ? far : near, CAP[lod]); scene.add(m); return m; }));
+    this.extras = new Extras(scene);
+    this.sets[2][0].onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements, L = Math.hypot(e[8], e[10]) || 1; Object.assign(this.cam, { x: e[12], y: e[13], z: e[14], fx: -e[8] / L, fz: -e[10] / L, flat: L, k: Math.tan((c.fov * Math.PI) / 360) * c.aspect, ready: true }); };
   }
-  return mergeGeometries(p);
+  add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
+  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, P); }
+  // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
+  update() {
+    const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; const C = this.cam; this.extras.begin();
+    for (const h of this.hooks) h(dt, t, C);
+    const n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1;
+    for (const a of this.actors) {
+      if (!a.live) continue; const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
+      if (d > 260) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) continue; } // poza kadrem (z zapasem na cień)
+      const w = a.woman ? 1 : 0; let l = d < NEAR ? 0 : d < MID ? 1 : 2; while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] >= CAP[l]) continue;
+      const i = n[l][w]++, m = this.sets[l][w], A = m.iA.array, B = m.iB.array; A[i * 4] = a.x; A[i * 4 + 1] = a.y; A[i * 4 + 2] = a.z; A[i * 4 + 3] = a.ang; B[i * 4] = a.rowA; B[i * 4 + 1] = a.rowB; B[i * 4 + 2] = a.mix; B[i * 4 + 3] = a.tall; m.iId.array[i] = a.row;
+    }
+    this.count = n; this.sets.forEach((s, l) => s.forEach((m, w) => { m.geometry.instanceCount = n[l][w]; m.visible = n[l][w] > 0 || (l === 2 && w === 0); if (!n[l][w]) return; for (const b of [m.iA, m.iB, m.iId]) { b.clearUpdateRanges(); b.addUpdateRange(0, n[l][w] * b.itemSize); b.needsUpdate = true; } }));
+    this.extras.end();
+  }
 }
-const TOPS = ['#f2efe8', '#e8e4d8', '#27303d', '#7d9bb5', '#b8433a', '#d9b04a', '#5f7a5a', '#d88f7a', '#1f2124', '#a9b8c4', '#6d4b63', '#f0d9c0'], LEGS = ['#2b3850', '#3c4a63', '#1f2125', '#b8a888', '#8b8574', '#d8d0c0', '#4f5b46'], SKINS = ['#e3b89a', '#d9a886', '#eac6ab', '#b98563', '#7a5138'], HAIR = ['#2a1d15', '#4b3322', '#7a5a38', '#b8925a', '#15120f', '#8d8a86', '#6b2f1c'], BAGS = ['#23262b', '#3d4a3a', '#6b4a33', '#8a2f2f'];
-const C = (l) => l.map((c) => new THREE.Color(c));
 
-const material = new THREE.MeshLambertMaterial();
-material.onBeforeCompile = (sh) => {
-  const common = `attribute vec4 aBody; attribute vec3 iTop, iLeg, iSkin, iHair, iBag; attribute vec2 iWalk; varying vec3 vCol;
-    vec3 bend(vec3 p, inout vec3 n){
-      bool sit = iWalk.y < -0.5; float a = sit ? (aBody.w > 0. ? 1.5 : 0.75) : aBody.y * sin(iWalk.x) * iWalk.y * (aBody.w > 0. ? 0.52 : 0.60);
-      if (aBody.w > 0. && p.y < aBody.w) { float k = sit ? 1.5 : iWalk.y * 1.05 * max(0., sin(iWalk.x * 1. + (aBody.y > 0. ? 4.2 : 1.05))); float c = cos(-k), s = sin(-k); vec2 q = vec2(p.x, p.y - aBody.w); p.xy = vec2(q.x * c - q.y * s, q.x * s + q.y * c) + vec2(0., aBody.w); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
-      if (aBody.y != 0.) { float c = cos(a), s = sin(a); vec2 q = vec2(p.x, p.y - aBody.z); p.xy = vec2(q.x * c - q.y * s, q.x * s + q.y * c) + vec2(0., aBody.z); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
-      if (sit) { if (aBody.y == 0. && aBody.x > 1.5 && aBody.x < 2.5) p.y = max(p.y, 0.84); p.y -= 0.36; return p; }
-      p.y += abs(cos(iWalk.x)) * 0.035 * iWalk.y - 0.02 * iWalk.y; return p; }`;
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${common}`)
-    .replace('#include <beginnormal_vertex>', `vec3 objectNormal = normal; vec3 bent = bend(position, objectNormal);`)
-    .replace('#include <begin_vertex>', `vec3 transformed = bent; vCol = aBody.x < 0.5 ? iSkin : aBody.x < 1.5 ? iTop : aBody.x < 2.5 ? iLeg : aBody.x < 3.5 ? vec3(0.62, 0.61, 0.59) : aBody.x < 4.5 ? iHair : aBody.x < 5.5 ? iBag : aBody.x < 6.5 ? vec3(0.03) : iSkin * vec3(0.62, 0.38, 0.38);`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCol;').replace('#include <color_fragment>', 'diffuseColor.rgb = vCol;');
-};
+// Krok zgodny z przebytą drogą: faza rośnie o przesunięcie podzielone przez długość kroku tej osoby.
+export function stride(a, dt) {
+  const c = CLIPS[a.clip], dx = a.x - a.px, dz = a.z - a.pz, d = Math.hypot(dx, dz); a.px = a.x; a.pz = a.z;
+  if (d < 2 && dt > 0) { const f = dx * Math.cos(a.ang) + dz * Math.sin(a.ang); a.f += Math.max(0, f) / (c.stride * a.tall); a.speed += (f / dt - a.speed) * Math.min(1, dt * 9); }
+  const still = 1 - THREE.MathUtils.smoothstep(a.speed, 0.12, 0.55); a.mix += (still - a.mix) * Math.min(1, dt * 5);
+  a.rowA = rowOf(a.clip, a.f); a.rowB = rowOf(a.rest, worldUniforms.uTime.value / CLIPS[a.rest].dur + a.shift);
+}
+const walker = (x) => ({ live: false, x: 0, y: 0, z: 0, ang: 0, f: x, shift: x, speed: 1, mix: 0, rowA: 1, rowB: 1, px: 0, pz: 0, rest: 'idle' });
 
 export class Crowd {
   constructor(scene, people) {
-    this.groups = [false, true].map((woman) => {
-      const list = people.filter((p) => p.seed > 0.5 === woman), g = model(woman), n = list.length, m = new THREE.InstancedMesh(g, material, n);
-      const col = (name, src, k) => { const a = new Float32Array(n * 3), P = C(src); list.forEach((p, i) => P[Math.floor(((p.seed * k) % 1) * P.length)].toArray(a, i * 3)); g.setAttribute(name, new THREE.InstancedBufferAttribute(a, 3)); };
-      col('iTop', TOPS, 97.3); col('iLeg', LEGS, 53.1); col('iSkin', SKINS, 31.7); col('iHair', HAIR, 71.9); col('iBag', BAGS, 19.3);
-      const walk = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); walk.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iWalk', walk);
-      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
-      return { list, m, walk };
+    this.pool = People.of(scene); this.walkers = people.map((p) => {
+      const s = p.seed, a = this.pool.add(walker(hash(s, 1))), slow = p.pace < 1.19, fast = p.pace > 1.47, k = hash(s, 2), kind = hash(s, 3); a.p = p;
+      const role = kind < 0.27 ? 'pair' : kind < 0.32 && !fast ? 'kid' : kind < 0.38 && !fast ? 'stroller' : kind < 0.47 ? 'dog' : null;
+      const opt = { age: slow && k < 0.5 && role !== 'kid' && role !== 'stroller' ? 0.75 + hash(s, 4) * 0.25 : 0.24 + hash(s, 5) * (role ? 0.25 : 0.46) }, old = opt.age > 0.72, w = (opt.woman = hash(s, 6) < 0.52);
+      let clip = old && slow ? 'old' : fast ? 'brisk' : w ? 'walkW' : 'walkM';
+      if (role === 'stroller') clip = 'push'; else if (role === 'dog') clip = 'leash'; else if (!old) { const q = hash(s, 7); if (slow) clip = q < 0.45 ? 'walkPhone' : q < 0.75 ? 'stroll' : 'walkCup'; else if (!fast) clip = q < 0.12 ? 'walkPhone' : q < 0.19 ? 'walkCall' : q < 0.27 ? 'walkCup' : q < 0.4 && !w ? 'walkPocket' : q < 0.4 ? 'walkBag' : clip; else if (q < 0.1) clip = 'walkCall'; }
+      if (role === 'pair' && !old) { a.hold = k > 0.62 && !fast; clip = a.hold ? 'hands' : fast ? 'brisk' : slow ? 'stroll' : w ? 'walkW' : 'walkM'; }
+      if (role === 'kid') clip = 'hands';
+      opt.with = clip === 'walkPhone' || clip === 'walkCall' ? ['phone'] : clip === 'walkCup' ? [hash(s, 8) < 0.45 ? 'ice' : 'cup'] : clip === 'walkBag' ? ['tote'] : []; opt.without = ['hands', 'push', 'leash', 'walkPocket'].includes(clip) ? ['tote'] : clip === 'walkBag' ? ['backpack', 'cross'] : [];
+      a.clip = clip; a.rest = clip === 'walkPhone' ? 'phone' : clip === 'walkCall' ? 'call' : 'idle'; this.pool.dress(a, person(hash(s, 9), opt)); a.role = role;
+      if (role === 'pair' || role === 'kid') {
+        const m = (a.mate = this.pool.add(walker(hash(s, 11) * 0.3 + a.f))), left = a.hold || role === 'kid'; m.right = left; m.clip = role === 'kid' ? 'kid' : a.hold ? 'handsL' : old && slow ? 'old' : fast ? 'brisk' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM';
+        this.pool.dress(m, person(hash(s, 13), role === 'kid' ? { age: 0.1, without: ['tote'] } : { age: Math.max(0.24, Math.min(1, opt.age + (hash(s, 14) - 0.5) * 0.08)), woman: hash(s, 15) < 0.8 ? !w : w, without: left ? ['tote', 'cross'] : [] }));
+      }
+      return a;
     });
-    this.o = new THREE.Object3D();
+    this.pool.hooks.push((dt, t, C) => this.step(dt, C));
   }
-  update() {
-    for (const { list, m, walk } of this.groups) {
-      list.forEach((p, i) => { const o = this.o; o.position.set(p.live ? p.x : 0, p.live ? p.y : -50, p.live ? p.z : 0); o.rotation.y = -p.ang; o.scale.setScalar(p.live ? p.tall : 0.001); o.updateMatrix(); m.setMatrixAt(i, o.matrix); walk.setXY(i, p.phase, p.v < 0 ? -1 : Math.min(1, p.v)); });
-      m.instanceMatrix.needsUpdate = true; walk.needsUpdate = true;
+  step(dt, C) {
+    const X = this.pool.extras;
+    for (const a of this.walkers) {
+      const p = a.p; a.live = p.live && p.x < 9e5; if (a.mate && !a.live) a.mate.live = false; if (!a.live) continue;
+      a.x = p.x; a.y = p.y || 0; a.z = p.z; a.ang = p.ang; if (Math.hypot(a.x - a.px, a.z - a.pz) > 2) { a.px = a.x; a.pz = a.z; a.speed = p.v; a.fresh = true; } else a.fresh = false; stride(a, dt);
+      const d = Math.hypot(a.x - C.x, a.z - C.z); if (!a.role || d > 170) { if (a.mate) a.mate.live = false; continue; }
+      const c = Math.cos(a.ang), s = Math.sin(a.ang);
+      if (a.mate) { // towarzysz idzie obok, po stronie osi chodnika, a na wąskim z tyłu
+        const m = a.mate, roomy = (p.edge?.w ?? 3) > 2.1 || p.edge?.crossing, side = m.right ? 1 : (p.off ?? 0) > 0 ? -1 : 1, gap = a.role === 'kid' ? 0.42 : a.hold ? 0.52 : 0.66, u = m.right || roomy ? 0.02 : -0.95, v = m.right || roomy ? side * gap : side * 0.2;
+        if (a.fresh || !m.live) { m.u = u; m.v = v; m.ang = a.ang; } const k = Math.min(1, dt * 1.6); m.u += (u - m.u) * k; m.v += (v - m.v) * k; m.ang += wrap(a.ang - m.ang) * Math.min(1, dt * 6);
+        m.x = a.x + m.u * c - m.v * s; m.z = a.z + m.u * s + m.v * c; m.y = a.y; if (a.fresh || !m.live) { m.px = m.x; m.pz = m.z; m.speed = a.speed; } m.live = true; stride(m, dt);
+      } else if (d < 90) {
+        if (a.role === 'stroller') { const r = 0.80 * a.tall; X.stroller(a.x + c * r, a.y, a.z + s * r, a.ang, p.seed); }
+        else { const g = (a.dog ??= { f: 0 }), q = p.seed * 50 + this.pool.time * 0.25, u = 1.15 + 0.35 * Math.sin(q), v = 0.42 + 0.22 * Math.sin(q * 1.7); g.f += Math.max(0, a.speed) * dt; const x = a.x + u * c - v * s, z = a.z + u * s + v * c, T = a.tall; X.dog(x, a.y, z, a.ang + 0.18 * Math.cos(q), g.f, p.seed, [a.x + (0.30 * c - 0.27 * s) * T, a.y + 0.97 * T, a.z + (0.30 * s + 0.27 * c) * T], a.speed); }
+      }
     }
   }
+  update() { this.pool.update(); }
 }

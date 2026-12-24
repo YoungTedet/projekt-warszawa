@@ -91,7 +91,7 @@ addEventListener('resize', resize); resize();
 world.sortFrom(mover.x, mover.z);
 world.step(6);
 
-let last = performance.now(), streets, minimap, traffic, n = 0, seen = [0, 0];
+let last = performance.now(), streets, minimap, traffic, far, n = 0, seen = [0, 0];
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
   mover.yaw = controls.yaw;
@@ -111,16 +111,17 @@ function frame(now) {
       if (board) me.bail('Potrącenie');
       collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
     }
-    if (n % 6 === 0) sound.traffic(mover.y > 80 ? 0 : traffic.loudness(me.x, me.z));
+    sound.world(dt, { city, traffic, x: me.x, y: me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying, night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
   }
   if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
   if ((n % 20 === 0 || Math.hypot(mover.x - seen[0], mover.z - seen[1]) > 20) && ((seen = [mover.x, mover.z]), true) && world.updateLod(mover.x, mover.y, mover.z)) sky.refresh();
   sky.update(mover.x, mover.y, mover.z);
+  if (far && n % 10 === 0) far.update(mover.x, mover.y, mover.z);
   post.render();
   quality.tick(ms);
   if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
-  if (streets && n % 10 === 0) { hud.setStreet(streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); sound.ambience(sky.current.id === 'night', mover.y); }
+  if (streets && n % 10 === 0) { hud.setStreet(streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
   n++;
 }
 // Pierwsza klatka od razu (można chodzić), reszta kafli, mapa i nazwy ulic dochodzą w tle.
@@ -133,5 +134,7 @@ world.stream().then(() => {
   stats.complete = performance.now();
   traffic = new TrafficView(scene, city, collision); if (import.meta.env.DEV) window.__app.traffic = traffic;
   world.decorate();
+  // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
+  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message));
 });
 if (import.meta.env.DEV) window.__app = { goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post };

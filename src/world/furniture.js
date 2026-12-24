@@ -3,31 +3,31 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import earcut from 'earcut';
 import { MeshBuilder, polygon } from './geometry.js';
 import { signedArea } from '../geo/polygon.js';
-import { readProps, readSlabs, FENCE_WIDTH, PROP } from '../data/props.js';
-import { CAR_MODELS, CAR_FAR, vehicleMaterial } from '../traffic/models.js';
+import { readProps, readSlabs, PROP } from '../data/props.js';
+import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { worldUniforms } from './shared.js';
 
-const CARS = [...CAR_MODELS.car, ...CAR_MODELS.suv, ...CAR_MODELS.van];
+// Latarnia uliczna: czarny maszt 10,5 m z krótkim wysięgnikiem i płaską oprawą LED.
+const MAST = [0.028, 0.03, 0.033], HEAD = { reach: 1.75, y: 10.42 };
 const LAMP = mergeGeometries([
-  paint(new THREE.CylinderGeometry(0.06, 0.11, 8.4, 6, 1, true).translate(0, 4.2, 0), 0.2, 0.21, 0.22),
-  paint(box(1.7, 0.07, 0.07, 0.8, 8.38, 0), 0.2, 0.21, 0.22), paint(box(0.7, 0.1, 0.24, 1.75, 8.36, 0), 0.2, 0.21, 0.22),
-  paint(box(0.56, 0.03, 0.18, 1.75, 8.295, 0), 3, 2.9, 2.6), // oprawa: wartości > 2 oznaczają powierzchnię świecącą
+  paint(new THREE.CylinderGeometry(0.055, 0.10, 9.5, 8, 1, true).translate(0, 5.65, 0), ...MAST), paint(cyl(0.125, 0.135, 1.05, 10, 0, 0.525, 0), ...MAST), paint(cyl(0.10, 0.125, 0.08, 10, 0, 1.09, 0), ...MAST), paint(box(0.02, 0.32, 0.1, 0.125, 0.62, 0), 0.07),
+  paint(new THREE.CylinderGeometry(0.035, 0.045, 1.62, 6, 1, true).rotateZ(-Math.PI / 2 + 0.06).translate(0.78, 10.42, 0), ...MAST), paint(cyl(0.065, 0.065, 0.22, 8, 0, 10.42, 0), ...MAST),
+  paint(box(0.66, 0.065, 0.26, HEAD.reach, 10.48, 0), ...MAST), paint(box(0.5, 0.02, 0.19, HEAD.reach, 10.44, 0), 3, 2.9, 2.6), // wartości > 2 oznaczają powierzchnię świecącą
 ]);
 // Ławki, murki, poręcze i kosze. Długość 1 m wzdłuż x, skalowana do długości obiektu.
-const steel = [0.42, 0.44, 0.46], WOOD = [0.42, 0.27, 0.16], STONE = [0.55, 0.54, 0.52];
+const steel = [0.42, 0.44, 0.46], WOOD = [0.40, 0.255, 0.14], IRON = [0.03, 0.032, 0.035], STONE = [0.55, 0.54, 0.52];
+const FRAME = [0.045, 0.048, 0.052];
 const PROPS = {
-  [PROP.BENCH]: mergeGeometries([...[-0.17, 0, 0.17].map((z) => paint(box(1, 0.05, 0.145, 0, 0.425, z), ...WOOD)), ...[-0.4, 0.4].map((x) => paint(box(0.05, 0.4, 0.44, x, 0.2, 0), 0.16, 0.17, 0.18))]),
+  [PROP.BENCH]: mergeGeometries([...[-0.2, -0.067, 0.067, 0.2].map((z) => paint(box(1, 0.042, 0.115, 0, 0.43, z), ...WOOD)), ...[-0.4, 0.4].flatMap((x) => [paint(box(0.03, 0.40, 0.05, x, 0.2, 0.19), ...IRON), paint(box(0.03, 0.40, 0.05, x, 0.2, -0.19), ...IRON), paint(box(0.03, 0.035, 0.46, x, 0.395, 0), ...IRON), paint(box(0.034, 0.03, 0.5, x, 0.015, 0), ...IRON)])]),
   [PROP.LEDGE]: mergeGeometries([paint(box(1, 0.40, 0.68, 0, 0.2, 0), ...STONE), paint(box(1, 0.025, 0.7, 0, 0.4075, 0), 0.48, 0.47, 0.46), ...[-0.34, 0.34].map((z) => paint(box(1, 0.035, 0.03, 0, 0.405, z), 0.75, 0.68, 0.45))]),
   [PROP.RAIL]: mergeGeometries([paint(box(1, 0.06, 0.06, 0, 0.37, 0), 0.72, 0.16, 0.1), ...[-0.46, 0, 0.46].map((x) => paint(box(0.008, 0.37, 0.05, x, 0.185, 0), 0.3, 0.3, 0.32)), ...[-0.46, 0, 0.46].map((x) => paint(box(0.03, 0.012, 0.3, x, 0.006, 0), 0.3, 0.3, 0.32))]),
   [PROP.BOLLARD]: mergeGeometries([paint(cyl(0.04, 0.055, 0.86, 8, 0, 0.43, 0), 0.05, 0.052, 0.055), paint(cyl(0.062, 0.062, 0.04, 8, 0, 0.7, 0), 0.05, 0.052, 0.055), paint(cyl(0.075, 0.085, 0.1, 8, 0, 0.05, 0), 0.05, 0.052, 0.055), paint(new THREE.SphereGeometry(0.075, 8, 6).translate(0, 0.92, 0), 0.82, 0.58, 0.08)]),
   [PROP.COLUMN]: mergeGeometries([paint(cyl(0.62, 0.66, 0.35, 20, 0, 0.175, 0), 0.25, 0.27, 0.26), paint(cyl(0.58, 0.58, 2.5, 20, 0, 1.6, 0), 0.9), paint(cyl(0.72, 0.64, 0.22, 20, 0, 2.95, 0), 0.14, 0.2, 0.17), paint(cyl(0.05, 0.66, 0.42, 20, 0, 3.27, 0), 0.14, 0.2, 0.17)]),
-  [PROP.SHELTER]: mergeGeometries([ // tył w osi x, dach w stronę +z
-    ...[-2, 0, 2].map((x) => paint(box(0.08, 2.4, 0.08, x, 1.2, 0), 0.16, 0.17, 0.19)), ...[-2, 2].map((x) => paint(box(0.07, 0.07, 1.5, x, 2.38, 0.7), 0.16, 0.17, 0.19)),
-    paint(box(4.3, 0.09, 1.7, 0, 2.45, 0.7), 0.24, 0.26, 0.29), paint(box(3.2, 0.03, 0.12, 0, 2.39, 0.8), 3, 2.9, 2.6), paint(box(3.9, 1.7, 0.02, 0, 1.3, 0), 0.42, 0.50, 0.53),
-    paint(box(0.06, 1.75, 1.15, 2, 1.2, 0.65), 0.75, 0.74, 0.7), paint(box(0.10, 1.95, 1.25, 2, 1.2, 0.65), 0.17, 0.18, 0.2), paint(box(2.2, 0.06, 0.4, -0.5, 0.48, 0.32), 0.42, 0.28, 0.17), ...[-1.4, 0.4].map((x) => paint(box(0.05, 0.46, 0.34, x, 0.23, 0.32), 0.16, 0.17, 0.19)),
-    paint(box(0.7, 0.45, 0.04, -1.2, 2.72, 1.45), 0.75, 0.06, 0.07)]),
-  [PROP.SIGNAL]: mergeGeometries([paint(cyl(0.05, 0.07, 3.3, 8, 0, 1.65, 0), 0.2, 0.21, 0.22), paint(box(0.2, 0.86, 0.3, 0, 3.0, 0), 0.05), paint(box(0.03, 1.02, 0.46, 0.05, 3.0, 0), 0.04)]),
+  [PROP.SHELTER]: mergeGeometries([ // tył w osi x, dach w stronę +z; szyby osobno (GLASS), plakaty i rozkład w street.js
+    ...[-2, -0.67, 0.67, 2].map((x) => paint(box(0.06, 2.42, 0.06, x, 1.21, 0), ...FRAME)), ...[-2, 0.67].map((x) => paint(box(0.05, 0.05, 1.5, x, 2.40, 0.7), ...FRAME)), ...[0.32, 2.05].map((y) => paint(box(4, 0.045, 0.045, 0, y, 0), ...FRAME)),
+    ...[[0, 1.56], [0, -0.13]].map(([x, z]) => paint(box(4.36, 0.13, 0.07, x, 2.46, z), ...FRAME)), ...[-2.16, 2.16].map((x) => paint(box(0.07, 0.13, 1.7, x, 2.46, 0.71), ...FRAME)), paint(box(3.6, 0.03, 0.09, 0, 2.40, 0.72), 3, 2.9, 2.6), paint(box(4.3, 0.04, 0.05, 0, 2.43, 0.72), ...FRAME),
+    paint(box(0.115, 1.98, 1.28, 2, 1.28, 0.65), ...FRAME), paint(box(0.13, 0.3, 1.2, 2, 0.15, 0.65), ...FRAME), ...[0.2, 0.33, 0.46].map((z) => paint(box(2.3, 0.04, 0.11, -0.55, 0.48, z), ...WOOD)), ...[-1.5, 0.4].map((x) => paint(box(0.05, 0.46, 0.34, x, 0.23, 0.32), ...FRAME))]),
   [PROP.RACK]: mergeGeometries([...[-0.4, 0.4].map((x) => paint(box(0.045, 0.78, 0.045, x, 0.39, 0), 0.5, 0.52, 0.54)), paint(box(0.845, 0.045, 0.045, 0, 0.79, 0), 0.5, 0.52, 0.54)]),
   [PROP.LOCKER]: mergeGeometries([paint(box(1, 2.05, 0.6, 0, 1.03, 0), 0.72, 0.62, 0.12), paint(box(1.02, 0.08, 0.72, 0, 2.1, 0.04), 0.1), ...Array.from({ length: 8 }, (_, i) => paint(box(0.105, 1.8, 0.01, -0.43 + i * 0.123, 1.05, 0.305), 0.52, 0.53, 0.54)), ...[0.45, 0.8, 1.15, 1.5].map((y) => paint(box(0.98, 0.012, 0.012, 0, y, 0.308), 0.2))]),
   [PROP.KIOSK]: mergeGeometries([paint(box(1, 2.4, 2.1, 0, 1.2, 0), 0.2, 0.3, 0.27), paint(box(1.08, 0.2, 2.5, 0, 2.55, 0.08), 0.14, 0.17, 0.17), paint(box(0.86, 1.15, 0.03, 0, 1.5, 1.05), 2.6, 2.3, 1.7), paint(box(0.94, 0.06, 0.35, 0, 0.9, 1.18), 0.5), paint(box(0.02, 1.2, 0.05, 0, 1.5, 1.07), 0.1)]),
@@ -37,13 +37,16 @@ const PROPS = {
     paint(cyl(0.38, 0.38, 0.03, 14, 0, 0.74, 0), 0.75, 0.73, 0.68), paint(cyl(0.03, 0.03, 2.5, 6, 0, 1.25, 0), 0.55, 0.42, 0.28), paint(cyl(0.22, 0.25, 0.06, 10, 0, 0.03, 0), 0.25),
     paint(new THREE.CylinderGeometry(0.04, 1.45, 0.5, 8, 1, true).rotateY(Math.PI / 8).translate(0, 2.55, 0), 1), paint(new THREE.CylinderGeometry(1.44, 0.03, 0.46, 8, 1, true).scale(1, -1, 1).rotateY(Math.PI / 8).translate(0, 2.52, 0), 0.55), paint(new THREE.CylinderGeometry(1.45, 1.45, 0.16, 8, 1, true).rotateY(Math.PI / 8).translate(0, 2.23, 0), 1),
     ...[0, 1, 2, 3].flatMap((k) => { const r = (g) => g.translate(0.72, 0, 0).rotateY((k * Math.PI) / 2 + Math.PI / 4); return [paint(r(box(0.4, 0.035, 0.4, 0, 0.45, 0)), 0.42, 0.29, 0.18), paint(r(box(0.03, 0.42, 0.4, 0.2, 0.68, 0)), 0.42, 0.29, 0.18), ...[[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].map(([x, z]) => paint(r(box(0.028, 0.44, 0.028, x, 0.22, z)), 0.2, 0.2, 0.21))]; })]),
-  [PROP.BIN]: mergeGeometries([paint(new THREE.CylinderGeometry(0.5, 0.45, 0.85, 12).translate(0, 0.425, 0), 0.16, 0.2, 0.18), paint(new THREE.CylinderGeometry(0.53, 0.53, 0.05, 12).translate(0, 0.9, 0), ...steel)]),
+  [PROP.BIN]: mergeGeometries([paint(new THREE.CylinderGeometry(0.48, 0.48, 0.76, 14).translate(0, 0.44, 0), 0.055, 0.06, 0.06), paint(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 12).translate(0, 0.04, 0), 0.03), ...[0.2, 0.68].map((y) => paint(new THREE.CylinderGeometry(0.492, 0.492, 0.03, 14, 1, true).translate(0, y, 0), ...steel)),
+    ...[0, 1, 2, 3].map((k) => paint(box(0.12, 0.17, 0.05, 0, 0.9, 0.44).rotateY(k * Math.PI / 2), 0.055, 0.06, 0.06)), paint(new THREE.CylinderGeometry(0.30, 0.51, 0.09, 14).translate(0, 1.02, 0), 0.055, 0.06, 0.06), paint(new THREE.CylinderGeometry(0.40, 0.40, 0.02, 12).translate(0, 0.83, 0), 0.008)]),
 };
+// Ławka z oparciem po stronie −z; bez kolizji oparcia, więc deskorolka dalej wjeżdża na siedzisko niskiej wersji.
+const BACKED = mergeGeometries([PROPS[PROP.BENCH], ...[0.60, 0.74].map((y, i) => paint(box(1, 0.105, 0.035, 0, 0, 0).rotateX(-0.2).translate(0, y, -0.265 - i * 0.03), ...WOOD)), ...[-0.4, 0.4].map((x) => paint(box(0.03, 0.44, 0.04, 0, 0, 0).rotateX(-0.2).translate(x, 0.61, -0.25), ...IRON)), ...[-0.4, 0.4].map((x) => paint(box(0.03, 0.03, 0.4, x, 0.64, -0.03), ...IRON))]);
+const GLASS = mergeGeometries([box(3.94, 1.70, 0.012, 0, 1.18, 0), box(4.26, 0.014, 1.66, 0, 2.49, 0.71), box(0.012, 1.70, 1.0, -2, 1.18, 0.55)]);
+const glassMaterial = new THREE.MeshLambertMaterial({ color: '#9fc0c4', transparent: true, opacity: 0.22, depthWrite: false });
 const CLOTH = ['#e9e2d0', '#e9e2d0', '#a63c34', '#3d6b57', '#d9a441'].map((c) => new THREE.Color(c));
 const POSTER = ['#d8cfae', '#b7c7cf', '#d3a79a', '#c9c3d6', '#b9cdb4', '#d9d9d6'].map((c) => new THREE.Color(c));
-const PAINT = ['#d9dadb', '#d9dadb', '#2e3034', '#3a3d42', '#8d9195', '#b4b8bc', '#5d6268', '#9a2a2c', '#2f4f86', '#4a6656', '#a08d70'].map((c) => new THREE.Color(c));
 
-const carMaterial = vehicleMaterial(false);
 export const lampMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
 lampMaterial.onBeforeCompile = (sh) => {
   sh.uniforms.uLamps = worldUniforms.uLamps;
@@ -77,17 +80,23 @@ const triples = (f) => { const out = []; for (let i = 0; i < (f?.length ?? 0); i
 // Latarnia parkowa: niski słup z kloszem.
 const PARK_LAMP = mergeGeometries([paint(cyl(0.04, 0.07, 3.7, 8, 0, 1.85, 0), 0.13, 0.15, 0.15), paint(cyl(0.2, 0.13, 0.34, 10, 0, 3.85, 0), 3, 2.9, 2.6), paint(cyl(0.06, 0.25, 0.1, 10, 0, 4.07, 0), 0.13, 0.15, 0.15)]);
 
-// Płoty, murki, żywopłoty i perony jako jedna siatka na kafel.
+// Płoty, murki i perony jako jedna siatka na kafel; żywopłoty buduje hedge.js.
 function buildBarriers(tile) {
-  const mb = new MeshBuilder(), C = { f: new THREE.Color('#3b4044'), w: new THREE.Color('#9d978b'), h: new THREE.Color('#4c6a33'), slab: new THREE.Color('#b9b4aa'), edge: new THREE.Color('#d8d2c2') };
+  const mb = new MeshBuilder(), C = { f: new THREE.Color('#3b4044'), w: new THREE.Color('#9d978b'), foot: new THREE.Color('#77736a'), cap: new THREE.Color('#b4aea1'), slab: new THREE.Color('#b9b4aa'), edge: new THREE.Color('#d8d2c2') };
   const prism = (r, y0, y1, col, topCol = col) => { // r przeciwnie do wskazówek w (x, z), jak obrysy budynków
     r.forEach((p, i) => { const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, n = [(q[1] - p[1]) / L, 0, -(q[0] - p[0]) / L], v = (P, y) => mb.vert(P[0], y, P[1], ...n, col), a = v(p, y0), b = v(p, y1), c = v(q, y1), d = v(q, y0); mb.tri(a, b, c); mb.tri(a, c, d); });
     polygon(mb, earcut, [r], y1, topCol, []);
   };
   const strip = (a, b, w, y0, y1, col) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (-(b[1] - a[1]) / L) * w / 2, nz = ((b[0] - a[0]) / L) * w / 2; prism([[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]], y0, y1, col); };
-  for (const f of tile.fences ?? []) for (let i = 2; i < f.p.length; i += 2) {
+  // Murek: trzon z cokołem i wystającą czapą, narożniki ścięte wspólnie, żeby nie było między odcinkami szpar.
+  const wall = (f) => {
+    const p = []; for (let i = 0; i < f.p.length; i += 2) { const q = [f.p[i] / 100, f.p[i + 1] / 100], l = p[p.length - 1]; if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) > 0.05) p.push(q); }
+    if (p.length < 2) return; const n = p.length, h = f.h / 100, shut = n > 3 && Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) < 0.06, dir = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; };
+    const N = p.map((q, i) => { const a = i ? dir(p[i - 1], q) : shut ? dir(p[n - 2], q) : dir(q, p[1]), b = i < n - 1 ? dir(q, p[i + 1]) : shut ? dir(q, p[1]) : a, k = 1 / Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]); return [(a[0] + b[0]) * k, (a[1] + b[1]) * k]; });
+    for (let i = 1; i < n; i++) for (const [w, y0, y1, c] of [[0.125, 0.07, h - 0.07, C.w], [0.14, 0, 0.07, C.foot], [0.165, h - 0.07, h, C.cap]]) { const at = (j, e) => [p[j][0] + N[j][0] * w * e, p[j][1] + N[j][1] * w * e]; prism([at(i - 1, -1), at(i, -1), at(i, 1), at(i - 1, 1)], y0, y1, c); }
+  };
+  for (const f of tile.fences ?? []) if (f.k === 'w') wall(f); else if (f.k !== 'h') for (let i = 2; i < f.p.length; i += 2) {
     const a = [f.p[i - 2] / 100, f.p[i - 1] / 100], b = [f.p[i] / 100, f.p[i + 1] / 100], h = f.h / 100, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (f.k !== 'f') { strip(a, b, FENCE_WIDTH[f.k], 0, h, C[f.k]); continue; }
     strip(a, b, 0.05, h - 0.05, h, C.f); strip(a, b, 0.05, 0.1, 0.15, C.f);
     const n = Math.max(1, Math.round(L / 0.32)), at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     for (let k = 0; k <= n; k++) { const w = k % 7 ? 0.011 : 0.03, m = at(k / n), e = [((b[0] - a[0]) / L) * w, ((b[1] - a[1]) / L) * w]; strip([m[0] - e[0], m[1] - e[1]], [m[0] + e[0], m[1] + e[1]], w * 2, 0, h, C.f); }
@@ -103,35 +112,33 @@ export function buildFurniture(tile) {
   if (barriers) out.push(barriers);
   if (park.length) {
     out.push(instances(PARK_LAMP, lampMaterial, park, true));
-    const p = instances(POOL, poolMaterial, park, false, () => o.scale.setScalar(9)); p.renderOrder = 5; out.push(p);
+    const p = instances(POOL, poolMaterial, park, false, () => { o.position.y = 0.13; o.scale.setScalar(9); }); p.renderOrder = 5; out.push(p);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(park.flatMap((l) => [l[0], 3.85, l[1]]), 3)); g.computeBoundingSphere();
     const glow = new THREE.Points(g, glowMaterial); glow.renderOrder = 6; out.push(glow);
   }
   const lamps = triples(tile.lamps), cars = triples(tile.cars);
   if (lamps.length) {
     out.push(instances(LAMP, lampMaterial, lamps, true));
-    const pools = instances(POOL, poolMaterial, lamps, false, (l) => { o.position.x += Math.cos(l[2]) * 2; o.position.z += Math.sin(l[2]) * 2; o.scale.setScalar(16); });
+    const pools = instances(POOL, poolMaterial, lamps, false, (l) => { o.position.x += Math.cos(l[2]) * 2; o.position.z += Math.sin(l[2]) * 2; o.position.y = 0.13; o.scale.setScalar(16); }); // nad krawężnikiem
     pools.renderOrder = 5; out.push(pools);
-    const p = new Float32Array(lamps.flatMap((l) => [l[0] + Math.cos(l[2]) * 1.75, 8.25, l[1] + Math.sin(l[2]) * 1.75])), g = new THREE.BufferGeometry();
+    const p = new Float32Array(lamps.flatMap((l) => [l[0] + Math.cos(l[2]) * HEAD.reach, HEAD.y, l[1] + Math.sin(l[2]) * HEAD.reach])), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.computeBoundingSphere();
     const glow = new THREE.Points(g, glowMaterial); glow.renderOrder = 6; out.push(glow);
   }
   const props = readProps(tile.props);
   for (const type of Object.values(PROP)) {
     const list = props.filter((p) => p.type === type).map((p) => [p.x, p.z, p.a, p.len]);
-    if (!list.length) continue;
+    if (!list.length || !PROPS[type]) continue; // pozostałe typy składa street.js
+    if (type === PROP.SHELTER) { const g = instances(GLASS, glassMaterial, list, false); g.userData.lod = { at: 160, near: GLASS, far: null }; g.renderOrder = 2; out.push(g); }
+    if (type === PROP.BENCH) { // część ławek ma oparcie; ławka miejscówki (2,4 m) zostaje niska, bo jeździ po niej deska
+      const tall = (p) => p[3] !== 2.4 && Math.abs(Math.round(p[0] * 7 + p[1] * 3)) % 5 < 3, backed = list.filter(tall), low = list.filter((p) => !tall(p));
+      for (const [G, l] of [[BACKED, backed], [PROPS[type], low]]) if (l.length) { const m = instances(G, propMaterial, l, true, (p) => o.scale.set(p[3], 1, 1)); m.userData.lod = { at: 220, near: G, far: null }; out.push(m); }
+      continue;
+    }
     const poster = type === PROP.COLUMN || type === PROP.BILLBOARD || type === PROP.CAFE, solid = type === PROP.BENCH || type === PROP.LEDGE || type === PROP.RAIL || type === PROP.LOCKER || type === PROP.KIOSK || type === PROP.BILLBOARD, lit = type === PROP.SHELTER || type === PROP.KIOSK;
     const m = instances(PROPS[type], lit ? lampMaterial : propMaterial, list, true, (p, i, mesh) => { o.scale.set(solid || type === PROP.BIN ? p[3] : 1, 1, type === PROP.BIN ? p[3] : 1); if (poster) mesh.setColorAt(i, type === PROP.CAFE ? CLOTH[Math.abs(Math.round((p[0] + p[1]) / 12)) % CLOTH.length] : POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]); });
     m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320, [PROP.CAFE]: 380 }[type] ?? 700, near: PROPS[type], far: null }; out.push(m);
   }
-  const pick = (c) => Math.abs(Math.round(c[0] * 7.3 + c[1] * 13.1));
-  const PICK = [0, 0, 0, 1, 1, 1, 2, 2, 3, 0, 1, 2]; // częstość typów
-  CARS.forEach((g, k) => {
-    const list = cars.filter((c) => PICK[pick(c) % PICK.length] === k);
-    if (!list.length) return;
-    // Mniejsze grupy (ćwiartki kafla), żeby dokładny model rysować tylko w pobliżu.
-    const parts = new Map(); for (const c of list) { const q = `${Math.floor(c[0] / 100)},${Math.floor(c[1] / 100)}`; if (!parts.has(q)) parts.set(q, []); parts.get(q).push(c); }
-    for (const l of parts.values()) { const m = instances(g, carMaterial, l, true, (c, i, q) => q.setColorAt(i, PAINT[(pick(c) >> 2) % PAINT.length])); m.userData.lod = { at: 90, near: g, far: CAR_FAR, gone: 650 }; out.push(m); }
-  });
+  if (cars.length) parkCars(cars, tile.trees); // rysuje je wspólne stado z poziomami szczegółów
   return out;
 }

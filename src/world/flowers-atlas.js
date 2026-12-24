@@ -40,7 +40,8 @@ function leaf(px, k, cx, cy, ang, len, shape, z, hue) {
 }
 function cluster(px, k, n, shape, l0, l1, spread) {
   for (let i = 0; i < n; i++) {
-    const t = rnd() * 6.283, r = Math.sqrt(rnd()) * spread * T, z = i / n, len = rr(l0, l1) * T, a = t + rr(-1.1, 1.1);
+    const t = rnd() * 6.283, r = Math.sqrt(rnd()) * spread * T * (0.80 + 0.22 * Math.sin(3 * t + k * 2) + 0.16 * Math.sin(7 * t + k)), // brzeg kępy nieregularny, nie kółko
+      z = i / n, len = rr(l0, l1) * T, a = t + rr(-1.1, 1.1);
     leaf(px, k, T / 2 + Math.cos(t) * r - Math.cos(a) * len * 0.35, T / 2 + Math.sin(t) * r - Math.sin(a) * len * 0.35, a, len, shape, z * 0.75 + 0.25 * rnd(), rr(0.2, 0.8));
   }
 }

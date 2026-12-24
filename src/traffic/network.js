@@ -17,6 +17,12 @@ export class Edge {
     return out;
   }
 }
+// Główny kwartał: al. Jana Pawła II, Świętokrzyska, Marszałkowska, Al. Jerozolimskie (przecięcia osi ulic) z zapasem na całe jezdnie.
+// Tu ruch jest najgęstszy.
+const CORE = [[-506, -180], [163, -378], [356, 204], [-306, 444]], MARGIN = 28;
+export const inCore = (x, z) => CORE.every(([ax, az], i) => { const [bx, bz] = CORE[(i + 1) % 4], L = Math.hypot(bx - ax, bz - az); return ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / L > -MARGIN; });
+// Same cztery ulice: pas wokół osi, a nie boczne uliczki w środku kwartału.
+export const onMain = (x, z) => CORE.some(([ax, az], i) => { const [bx, bz] = CORE[(i + 1) % 4], L = Math.hypot(bx - ax, bz - az), s = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L; return s > -30 && s < L + 30 && Math.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / L < 32; });
 export const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 // Tnie linie w węzłach wspólnych dla kilku dróg i łączy odcinki w graf.
@@ -35,6 +41,7 @@ export function buildGraph(lines) {
       run = [l.pts[i]];
     }
   }
+  for (const e of edges) { const m = e.point(e.length / 2); e.core = inCore(m.x, m.z); e.main = onMain(m.x, m.z); }
   const degree = new Map();
   for (const e of edges) { if (!degree.has(e.a)) degree.set(e.a, new Set()); if (!degree.has(e.b)) degree.set(e.b, new Set()); degree.get(e.a).add(e.b); degree.get(e.b).add(e.a); }
   for (const e of edges) { e.next = (from.get(e.b) || []).filter((n) => n !== e.twin); e.degree = degree.get(e.b).size; }
@@ -80,4 +87,19 @@ export function walkGraph(city) {
   const lines = [];
   for (const t of Object.values(city.tiles)) for (const p of t.paths) if (p.k === 'f') lines.push({ pts: pts(p.p), oneway: false, info: { w: p.w / 100, lanes: 1, crossing: !!p.x } });
   return buildGraph(lines);
+}
+
+// Drogi rowerowe. Odcinki, na których coś stoi (`blocked`), odpadają; `off` to przesunięcie w prawo, `cross` przedziały na jezdni.
+export function cycleGraph(city, roads, blocked) {
+  const lines = []; for (const t of Object.values(city.tiles)) for (const p of t.paths) if (p.k === 'c') lines.push({ pts: pts(p.p), oneway: false, info: { w: p.w / 100, lanes: 1 } });
+  const all = buildGraph(lines), cells = new Map(), C = 20, near = (x, z) => cells.get(`${Math.floor(x / C)},${Math.floor(z / C)}`) ?? [];
+  for (const e of roads) for (let d = 0; d <= e.length; d += 1.5) { const q = e.point(d), k = (i, j) => `${Math.floor(q.x / C) + i},${Math.floor(q.z / C) + j}`; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { if (!cells.has(k(i, j))) cells.set(k(i, j), []); cells.get(k(i, j)).push([q.x, q.z, e.w / 2]); } }
+  const clear = (e, off) => { for (let d = 0; d <= e.length; d += 0.4) { const q = e.point(d, off); if (blocked(q.x, q.z)) return false; } return true; };
+  const good = all.filter((e) => { e.off = [Math.min(0.6, e.w / 4), 0.25, 0].find((o) => clear(e, o)); return e.off !== undefined; }), keep = new Set(good);
+  for (const e of good) {
+    e.next = e.next.filter((n) => keep.has(n)); if (e.twin && !keep.has(e.twin)) e.twin = null; e.cross = []; let on = null;
+    for (let d = 0; d <= e.length + 0.99; d += 1) { const s = Math.min(d, e.length), q = e.point(s, e.off), hit = d <= e.length && near(q.x, q.z).some((r) => Math.hypot(r[0] - q.x, r[1] - q.z) < r[2] + 0.4); if (hit && on === null) on = s; if (!hit && on !== null) { e.cross.push([on, s]); on = null; } }
+    if (on !== null) e.cross.push([on, e.length]);
+  }
+  return good;
 }
