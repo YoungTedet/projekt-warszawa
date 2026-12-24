@@ -68,17 +68,19 @@ export class Rider {
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.turn = new THREE.Group(); this.board = boardModel();
     this.fig = new Solo(person(...SKATER), writeLook);
     this.pts = touchPoints(this.fig.mesh); this.turn.add(this.fig.mesh); this.tilt.add(this.turn); this.root.add(this.tilt, this.board); this.root.visible = false; scene.add(this.root);
-    this.time = 0; this.sp = new Springs(); this.bend = [{}, {}]; this.last = null; this.fall = new Fall(); this.snap = { roll: 0, yaw: 0, y: 0 }; this.back = null; this.sink = 0; this.spin = 0; this.feet = {}; this.face = 0; this.trucks = ['truckF', 'truckK'].map((n) => this.board.getObjectByName(n)); this.wheels = this.trucks.flatMap((q) => q.children.filter((o) => o.name === 'wheel')); this.rel = new THREE.Matrix4(); this.rq = new THREE.Quaternion(); this.tm = new THREE.Matrix4();
+    this.time = 0; this.sp = new Springs(); this.bend = [{}, {}]; this.last = null; this.fall = new Fall(); this.snap = { roll: 0, yaw: 0, y: 0 }; this.back = null; this.sink = 0; this.spin = 0; this.lag = [0, 0]; this.onKerb = 0; this.feet = {}; this.face = 0; this.trucks = ['truckF', 'truckK'].map((n) => this.board.getObjectByName(n)); this.wheels = this.trucks.flatMap((q) => q.children.filter((o) => o.name === 'wheel')); this.rel = new THREE.Matrix4(); this.rq = new THREE.Quaternion(); this.tm = new THREE.Matrix4();
   }
   update(s, dt) {
     if (s.state === 'off') { this.park(s.loose, null, dt); return; }
     this.time += dt; const T = this.time, sg = s.switched ? -1 : 1;
     const airborne = s.state === 'air', grind = s.state === 'grind', bail = s.state === 'bail', slideGrind = grind && s.grind.kind === 'slide';
-    this.root.position.set(s.x, s.y, s.z); const tip = s.tilt * (s.switched ? -1 : 1); this.root.position.y += Math.abs(s.tilt) * 0.27; this.root.rotation.set(s.pitch + (grind ? s.tilt : tip), s.dir, 0, 'YXZ');
+    this.root.position.set(s.x, s.y, s.z); this.root.position.y += Math.abs(s.tilt) * 0.27; this.root.rotation.set(s.pitch + s.tilt, s.dir, 0, 'YXZ');
     if (this.last && Math.hypot(this.last[0] - s.x, this.last[1] - s.z) > 3) { this.sp = new Springs(); this.back = null; } this.last = [s.x, s.z];
     if (bail) { if (!this.down) { this.thud = false; this.press = 0; this.fall.start(s); this.face = this.turn.rotation.y; for (const n of ['L', 'R']) if (this.feet[n]) for (const [k, v] of [['f', this.feet[n].p], ['a', this.feet[n].a]]) { this.sp.x[k + n] = [...v]; this.sp.v[k + n] = v.map(() => 0); } const o = this.board; this.off = { p: o.position.toArray(), r: [o.rotation.x, 0, 0], y: o.rotation.y, z: o.rotation.z, t: 0, first: true }; } this.down = true; this.updateFall(s, dt); return; }
     const facing = s.body + (s.switched ? Math.PI : 0), slide = s.slide || 0, wob = s.wob || 0, impact = s.impact || 0, man = s.man, wind = airborne ? 0 : s.wind * sg, lean = airborne ? 0 : s.lean * clamp(s.v / 3), toe = lean * sg;
-    if (impact > 0.05 && (this.hit ?? 0) < impact - 0.02 && this.sp.v.hip) this.jolt(impact * 7); this.hit = impact; if (grind && this.slideWas !== s.grind && this.sp.v.hip) this.jolt(s.grind.vin ?? 0); this.slideWas = grind ? s.grind : null; // ciało spada dalej, gdy deska już stoi: na ziemi i na krawędzi
+    if (impact > 0.05 && (this.hit ?? 0) < impact - 0.02 && this.sp.v.hip) this.jolt(impact * (this.onKerb > 0 ? 0.6 : 7)); this.hit = impact; if (grind && this.slideWas !== s.grind && this.sp.v.hip) this.jolt(s.grind.vin ?? 0); this.slideWas = grind ? s.grind : null;
+    if (this.sp.v.hip && s.state === 'roll') { if (this.manWas && !man) this.jolt(1.5); if (this.revWas && !s.rev) { this.jolt(1.3); if (this.sp.v.che) this.sp.v.che[0] += this.revWas * 2.6; } } this.manWas = !!man; this.revWas = s.rev ? s.rev.dir : 0; this.float(s, dt); // koniec manuala i revertu: ciężar wraca na cztery kółka, a barki lecą jeszcze za obrotem
+    // ciało spada dalej, gdy deska już stoi: na ziemi i na krawędzi
     // Amortyzacja: kolana uginają się przez ok. 0,1 s po dotknięciu ziemi i wolniej się prostują.
     const lt = s.landT / (0.12 * (1 + 0.8 * (s.deep || 0))), // z wysoka ugięcie jest głębsze i trwa dłużej
       absorb = s.state === 'roll' && lt < 6 ? (s.land0 || 0) * (1 + 0.15 * (s.deep || 0)) * lt * Math.exp(1 - lt) : 0;
@@ -98,7 +100,7 @@ export class Rider {
     b.position.set(0, DECK - 0.035 + sink - drop + lift, 0); b.rotation.order = 'YXZ';
     const br = roll + (airborne ? 0 : s.lean * -0.21 * clamp(s.v / 2)) - (grind ? s.bal * 0.1 : 0) + rough * 6 * Math.sin(T * 149);
     this.dist = (this.dist ?? 0) + s.v * dt; this.G = grind ? grindPose(T, { id: s.grind.id, bal: s.bal * sg, balV: s.balV * sg, time: s.grind.time, vin: s.grind.vin, v: s.v, left: s.slideLeft(), rail: s.grind.rail, kerb: s.grind.e.kerb, dist: this.dist }) : null; this.M = man ? manualPose(T, man.bal, man.balV, man.nose ? -1 : 1, man.t, s.v) : null;
-    const swell = clamp(((s.pitch - (this.pitchWas ?? s.pitch)) / Math.max(dt, 1e-3)) * s.v, -16, 22); this.pitchWas = s.pitch; this.load = (this.load ?? 0) + ((s.state === 'roll' ? swell : 0) - (this.load ?? 0)) * Math.min(1, dt * 14); // łuk rampy: siła odśrodkowa wciska w deskę, załamanie nachylenia odciąża
+    const swell = clamp(((s.pitch - (this.pitchWas ?? s.pitch)) / Math.max(dt, 1e-3)) * s.v, -16, 22); this.pitchWas = s.pitch; this.load = (this.load ?? 0) + ((s.state === 'roll' && !(this.onKerb > 0) ? swell : 0) - (this.load ?? 0)) * Math.min(1, dt * 14); // łuk rampy: siła odśrodkowa wciska w deskę, załamanie nachylenia odciąża
     const ledge = slideGrind && !s.grind.rail && !s.grind.across ? 0.13 * s.grind.over * Math.min(1, s.grind.time * 10) : 0; // na murku kółka od strony przeszkody stoją na jej wierzchu, więc deska się przechyla
     const live0 = grind ? Math.min(1, s.grind.time * 4) : man ? Math.min(1, man.t * 4) : 0, GB = this.G ?? this.M; b.rotation.set(pop * sg + ledge + (GB ? GB.rock * live0 * sg : 0), facing + yaw + (GB?.swing ? GB.swing * live0 * sg : 0), br + (GB ? GB.tip * live0 * sg : 0)); // w ślizgu deska kołysze się na krawędzi, a kostki idą za nią
     if (GR) { b.rotation.x += GR.deck[0] * tug * sg; b.rotation.y += GR.deck[1] * tug * sg; b.rotation.z += GR.deck[2] * tug; }
@@ -117,7 +119,7 @@ export class Rider {
     // Rampa: przysiad tuż przed łukiem (pump), wyprost razem z nim, a po zjeździe miękkie nogi zamiast głębokiego skłonu (tran wygasa po rampie).
     const roll0 = s.state === 'roll', dive = roll0 && s.v > 1.5 && Math.abs(s.pitch) < 0.3 ? this.ahead(s) : 0; this.pump = (this.pump ?? 0) + (dive - (this.pump ?? 0)) * Math.min(1, dt * (dive ? 9 : 6));
     const onRamp = clamp(Math.abs(s.pitch) / 0.5), climb = roll0 ? ease(clamp(s.pitch / 0.8)) : 0; this.tran = Math.max(onRamp, (this.tran ?? 0) - dt * 1.6);
-    let c = s.charging ? lerp(C.c, 0.96, ease(pre)) : airborne ? (0.905 - air.legs) / 0.44 : grind ? G.c : man ? this.M.c : s.rev ? 0.55 : Math.abs(slide) > 0.05 ? 0.27 + 0.42 * Math.abs(slide) : C.c;
+    let c = s.charging ? lerp(C.c, 0.96, ease(pre)) : airborne ? (0.905 - air.legs) / 0.44 : grind ? G.c : man ? this.M.c : s.rev ? lerp(0.3, 0.85, ease(clamp(s.rev.t / 0.34))) : Math.abs(slide) > 0.05 ? 0.27 + 0.42 * Math.abs(slide) : C.c;
     if (!airborne && !grind) { c += this.load > 0 ? Math.min(0.34, this.load * 0.022) : this.load * 0.012; if (s.pitch > 0.35 && s.v < 3.2) c -= 0.16 * clamp((3.2 - s.v) / 2) * clamp((s.pitch - 0.35) * 3); } // rampa: na łuku nisko, pod krawędzią wyprost
     if (roll0 && !s.charging) c += 0.44 * this.pump - 0.16 * climb * clamp(1 - this.load / 12);
     c = Math.max(c, absorb > 0.02 ? Math.min(1.08, 0.3 + absorb * 1.55) * (1 - 0.28 * this.tran) : 0, wob * 0.45); if (grabbed) c = 0.95;
@@ -147,6 +149,7 @@ export class Rider {
       if (s.left && !s.popped) { const d = s.exitSlide ? clamp((s.exitGoal - s.body) * sg, -1.4, 1.4) : 0, w = 1 - ease(clamp((air.f - 0.35) / 0.5)); chest[0] += d * 0.42 * w; spine[0] += d * 0.16 * w; look[0] += d * 0.4 * w; hF[1] += 0.12 * w; hB[1] += 0.16 * w; } // zeskok: barki i wzrok obracają się przed deską, ręce w górze
     }
     if (!airborne) this.trick = null;
+    { const q = this.lag, u = clamp(-q[1] * 0.16, -0.1, 0.16), dip = clamp(q[0] * -4); hF[1] += u; hB[1] += u * 1.2; pelvis[1] += 0.3 * dip; spine[1] += 0.18 * dip; } // krawężnik: nogi prostują się za opadającą deską, a potem uginają pod ciężarem
     if (man) { const M = this.M; hip[0] += M.hipX; hip[2] = M.hipZ; pelvis = [...M.pelvis]; spine = [...M.spine]; chest = [...M.chest]; look = [...M.look]; hF = [M.hF[0], hip[1] + M.hF[1], M.hF[2]]; hB = [M.hB[0], hip[1] + M.hB[1], M.hB[2]]; F.z = M.fz; K.z = M.kz; F.yaw = M.yawF; K.yaw = M.yawK; }
     if (Math.abs(slide) > 0.02 || slideGrind) { // ciało odchyla się przeciw kierunkowi jazdy, barki patrzą na wprost
       const a = s.body * sg, tr = [Math.sin(a), -Math.cos(a)], k = slideGrind ? 0.05 : 0.15 * Math.abs(slide); hip[0] -= tr[0] * k; hip[2] -= tr[1] * k; chest[0] -= clamp(a, -1.2, 1.2) * 0.45; look[0] = clamp(Math.PI / 2 - a, -1.3, slideGrind ? 2.45 : 1.9);
@@ -190,6 +193,7 @@ export class Rider {
       const Q = QI.clone().slerp(RQ, w), m = this.tm.makeRotationFromQuaternion(Q).elements, Rb = [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]], lead = k === 'F' ? -1 : 1, yaw = lerp(G[3], L[3], w), nose = -Math.sign(Z) * Math.min(0.34, bow * 5) * w;
       this.feet[n] = { p, a: [yaw, 0, 0, 0] }; return { p, R: dot(Rb, dot(rx(nose), dot(ry(yaw), dot(rz(-G[4] * (1 - w)), rx(L[4] * sg))))), pole: push !== null && f.on < 0.5 ? [0.75, 0, -0.65 * sg] : [1, 0.15, (lead < 0 ? -0.34 : 0.2) * sg], s1 };
     };
+    const lagY = 0.13 * Math.tanh(this.lag[0] / 0.13); P.hip = [P.hip[0], P.hip[1] + lagY + Math.min(1, this.onKerb * 6) * P.hip[2] * sg * Math.sin(this.root.rotation.x), P.hip[2]]; // już za sprężynami, żeby biodra nie szarpnęły razem z deską
     P.footL = legs('L', left); P.footR = legs('R', left === 'F' ? 'K' : 'F');
     // Trzymająca dłoń jedzie z deską tak samo sztywno jak stopy: nadgarstek nad krawędzią, palce zawinięte pod blat.
     const e = rel.elements, dir = (x, y, z) => [e[0] * x + e[4] * y + e[8] * z, e[1] * x + e[5] * y + e[9] * z, e[2] * x + e[6] * y + e[10] * z];
@@ -199,7 +203,7 @@ export class Rider {
         const [, x, y, z, ix, iz] = G, d = dir(0.5 * ix, -0.86, 0.5 * iz * sg), f = dir(0.86 * ix, 0.5, 0.86 * iz * sg), c = dir(x, y + 0.01, z * sg).map((v, i) => v + e[12 + i] - d[i] * 0.075); if (grabbed) goal = c; this.hold = { ...this.hold, [n]: c };
         const Y = d.map((v) => -v), Z = f.map((v) => -v * s1); if (this.grip > 0.6) M = [cross(Y, Z), Y, Z]; const to = q(`h${n}`, goal, grabbed ? 30 : 13.5, 0.7); return { to: to.map((v, i) => lerp(v, c[i], grabbed ? w * w : 0)), pole: [-0.4, -0.3, s1 * 0.8], ...(M ? { handM: M } : { hand: [0.6, 0.3] }) };
       }
-      return { to: q(`h${n}`, goal, grabbed ? 22 : 13.5, 0.62), pole: [-0.55, -0.75, s1 * 0.5], hand: [0.12 + 0.12 * Math.sin(T * 3 + s1), 0.5] };
+      const to = q(`h${n}`, goal, grabbed ? 22 : 13.5, 0.62); return { to: [to[0], to[1] + lagY, to[2]], pole: [-0.55, -0.75, s1 * 0.5], hand: [0.12 + 0.12 * Math.sin(T * 3 + s1), 0.5] };
     };
     P.armL = arm('L', left); P.armR = arm('R', left === 'F' ? 'K' : 'F');
     const B = limitTorso(P); B.armL = freeArm(P.armL, -1, B, this.bend[0], dt); B.armR = freeArm(P.armR, 1, B, this.bend[1], dt); this.fig.pose(B); // skręt rozłożony na biodra, pas i szyję, łokcie poza tułowiem
@@ -207,6 +211,12 @@ export class Rider {
 
   // Dotknięcie podłoża z prędkością vy: biodra zachowują większość prędkości opadania, tułów składa się za nimi, ręce dociąga w dół bezwładność.
   jolt(vy) { const V = this.sp.v, k = Math.min(3.7, 0.5 + vy * 0.72); V.hip[1] -= k; if (V.pel) V.pel[1] += k * 0.42; if (V.spi) V.spi[1] += k * 0.3; for (const n of ['hL', 'hR']) if (V[n]) V[n][1] -= k * 0.35; }
+
+  // Bezwładność ciała na krawężniku: lag = [o ile ciało jest wyżej niż wynika z deski (m), prędkość]. Rampy mają własną pracę nóg, więc liczy się tylko płaska ulica.
+  float(s, dt) {
+    const y = s.y, d = y - (this.yWas ?? y), on = s.state === 'roll' && this.rollWas && s.kerbs && y > -0.05 && y < 0.2, q = this.lag; this.yWas = y; this.rollWas = s.state === 'roll'; if (!on) { q[0] = q[1] = this.onKerb = 0; return; }
+    if (d && Math.abs(d) < 0.15 && !s.world.slope(s.x, s.z, y)) { q[0] -= d; this.onKerb = 0.35; } this.onKerb = Math.max(0, this.onKerb - dt); const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; for (let i = 0; i < n; i++) { q[1] += (-100 * q[0] - 4 * q[1]) * h; q[0] += q[1] * h; }
+  }
 
   // Jak blisko jest rampa pod górę na torze jazdy: 0…1 na 0,35 s przed łukiem. Krawężniki i schody się nie liczą.
   ahead(s) {
