@@ -1490,8 +1490,35 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.98.06` | I co ci powiedzieli? | Drugi | 74 | emeryt, dopytuje | 20 |
 | `rozmowa.98.07` | Żebym się nie denerwował. No to się, kurwa, wkurwiłem. | Pierwszy | 76 | emeryt po rejestracji | 54 |
 | `rozmowa.98.07.czysta` | Żebym się nie denerwował. No to się zdenerwowałem. | Pierwszy | 76 | emeryt po rejestracji | 50 |
+| `rozmowa.99.01` | How was the Polish exam?<br>Jak egzamin z polskiego? | Maya | 22 | studentka z Irlandii | 24 |
+| `rozmowa.99.02` | There are seven cases.<br>Jest siedem przypadków. | Daniel | 22 | student ze Stanów, uczy się polskiego | 22 |
+| `rozmowa.99.03` | I know.<br>Wiem. | Maya | 22 | studentka z Irlandii | 7 |
+| `rozmowa.99.04` | Seven, Maya! The word for “two” has, like, a million fucking forms!<br>Siedem, Maya! Słowo „dwa” ma z milion pierdolonych form! | Daniel | 22 | student ze Stanów, uczy się polskiego | 67 |
+| `rozmowa.99.04.czysta` | Seven, Maya! The word for “two” has, like, a million forms!<br>Siedem, Maya! Słowo „dwa” ma z milion form! | Daniel | 22 | student ze Stanów, uczy się polskiego | 59 |
+| `rozmowa.99.05` | So, did you pass?<br>To zdałeś? | Maya | 22 | studentka z Irlandii | 17 |
+| `rozmowa.99.06` | I ordered a coffee by mistake.<br>Przez pomyłkę zamówiłem kawę. | Daniel | 22 | student ze Stanów, uczy się polskiego | 30 |
+| `rozmowa.99.07` | In the exam?<br>Na egzaminie? | Maya | 22 | studentka z Irlandii | 12 |
+| `rozmowa.99.08` | She brought it, though.<br>Ale przyniosła. | Daniel | 22 | student ze Stanów, uczy się polskiego | 23 |
+| `rozmowa.100.01` | Okay, we need to get to... Sweeto... Swento...<br>Dobra, musimy dojechać na... Słito... Słento... | Chris | 31 | turysta ze Stanów | 46 |
+| `rozmowa.100.02` | Świętokrzyska. | Emma | 30 | turystka z Anglii | 14 |
+| `rozmowa.100.03` | How the hell did you do that?<br>Jak ty to, do cholery, zrobiłaś? | Chris | 31 | turysta ze Stanów | 29 |
+| `rozmowa.100.03.czysta` | How on earth did you do that?<br>Jak ty to zrobiłaś, na litość boską? | Chris | 31 | turysta ze Stanów | 29 |
+| `rozmowa.100.04` | I practised in the shower.<br>Ćwiczyłam pod prysznicem. | Emma | 30 | turystka z Anglii | 26 |
+| `rozmowa.100.05` | That’s what that was? I nearly called a doctor.<br>To było to? Prawie wezwałem lekarza. | Chris | 31 | turysta ze Stanów | 47 |
+| `rozmowa.100.06` | It’s one stop, Chris.<br>To jeden przystanek, Chris. | Emma | 30 | turystka z Anglii | 21 |
+| `rozmowa.100.07` | Then let’s walk. I’m not saying it to a driver.<br>To chodźmy pieszo. Kierowcy tego nie powiem. | Chris | 31 | turysta ze Stanów | 47 |
+| `rozmowa.101.01` | Three hours at the office. Three!<br>Trzy godziny w urzędzie. Trzy! | Grace | 36 | Irlandka po wizycie w urzędzie | 33 |
+| `rozmowa.101.02` | And?<br>I co? | Tom | 42 | Anglik, mieszka tu od lat | 4 |
+| `rozmowa.101.03` | Wrong form.<br>Zły formularz. | Grace | 36 | Irlandka po wizycie w urzędzie | 11 |
+| `rozmowa.101.04` | Which one did you need?<br>A jaki był potrzebny? | Leon | 38 | Amerykanin z biura | 23 |
+| `rozmowa.101.05` | The one you can only get with the other one.<br>Ten, który dostaniesz tylko z tamtym drugim. | Grace | 36 | Irlandka po wizycie w urzędzie | 44 |
+| `rozmowa.101.06` | Welcome to Warsaw. You’re basically Polish now.<br>Witaj w Warszawie. Jesteś już w zasadzie Polką. | Tom | 42 | Anglik, mieszka tu od lat | 47 |
+| `rozmowa.101.07` | I even said “kurwa” at the printer.<br>Powiedziałam nawet „kurwa” do drukarki. | Grace | 36 | Irlandka po wizycie w urzędzie | 35 |
+| `rozmowa.101.07.czysta` | I even said “kurde” at the printer.<br>Powiedziałam nawet „kurde” do drukarki. | Grace | 36 | Irlandka po wizycie w urzędzie | 35 |
+| `rozmowa.101.08` | And did it work?<br>I zadziałało? | Leon | 38 | Amerykanin z biura | 16 |
+| `rozmowa.101.09` | Immediately.<br>Od razu. | Grace | 36 | Irlandka po wizycie w urzędzie | 12 |
 
-Razem: 998 plików, 31 157 znaków.
+Razem: 1025 plików, 31 937 znaków.
 
 ### Reakcje na upadek deskorolkarza
 
@@ -1633,8 +1660,8 @@ Razem: 52 plików, 2563 znaków.
 | Metro | 10 | 678 |
 | Dworzec | 144 | 3523 |
 | Tramwaje i autobusy | 96 | 2356 |
-| Rozmowy i reakcje | 1024 | 32 089 |
+| Rozmowy i reakcje | 1051 | 32 869 |
 | W tym niezatwierdzone szkice | 250 | 6557 |
-| **Razem** | **1360** | **41 862** |
+| **Razem** | **1387** | **42 642** |
 
 <!-- spis: koniec -->

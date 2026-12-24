@@ -774,6 +774,7 @@
    "tytul": "Park: dwie mamy na ławce",
    "stan": "gotowe",
    "gdzie": "park-lawka",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "postawa": "siedzi",
    "jezyk": "pl",
@@ -1659,6 +1660,7 @@
    "tytul": "Peron metra: trzech kibiców i starsza pani",
    "stan": "gotowe",
    "gdzie": "metro-peron",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -3259,6 +3261,7 @@
    "tytul": "Przy metrze Centrum: dziadek krzyczy, a ludzie odpowiadają",
    "stan": "gotowe",
    "gdzie": "metro-centrum",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -3851,6 +3854,7 @@
    "tytul": "Przejście podziemne: pan Waldek zbiera na piwo",
    "stan": "gotowe",
    "gdzie": "przejscie",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -3954,6 +3958,7 @@
    "tytul": "Pasaż przy metrze: były chłopak na horyzoncie",
    "stan": "gotowe",
    "gdzie": "metro-pasaz",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -5072,50 +5077,60 @@
     },
     {
      "o": 1,
-     "tekst": "To zapytaj kogoś."
+     "tekst": "To zapytaj kogoś.",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "Nie będę pytał. Mam mapę."
+     "tekst": "Nie będę pytał. Mam mapę.",
+     "pauza": -0.12
     },
     {
      "o": 2,
-     "tekst": "Tato…"
+     "tekst": "Tato…",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "Czekaj, synek. Tata szuka."
+     "tekst": "Czekaj, synek. Tata szuka.",
+     "pauza": 0.1
     },
     {
      "o": 1,
-     "tekst": "Trzymasz ją do góry nogami."
+     "tekst": "Trzymasz ją do góry nogami.",
+     "pauza": 0.5
     },
     {
      "o": 0,
-     "tekst": "To mapa się obraca, nie ja!"
+     "tekst": "To mapa się obraca, nie ja!",
+     "pauza": -0.12
     },
     {
      "o": 2,
-     "tekst": "Tato, a to duże to co?"
+     "tekst": "Tato, a to duże to co?",
+     "pauza": 0.45
     },
     {
      "o": 0,
-     "tekst": "Gdzie?"
+     "tekst": "Gdzie?",
+     "pauza": 0.15
     },
     {
      "o": 2,
-     "tekst": "No tam. Za tobą."
+     "tekst": "No tam. Za tobą.",
+     "pauza": 0.2
     },
     {
      "o": 0,
      "tekst": "…O kurwa, jaki wielki.",
      "mowa": "O kurwa, jaki wielki.",
      "zamiast": "…O cholera, jaki wielki.",
-     "pauza": 1.2
+     "pauza": 1.3
     },
     {
      "o": 1,
-     "tekst": "Grzesiek! Przy dziecku!"
+     "tekst": "Grzesiek! Przy dziecku!",
+     "pauza": -0.18
     }
    ]
   },
@@ -5146,32 +5161,39 @@
     },
     {
      "o": 1,
-     "tekst": "Mówiłem: nie rób trzeciej serii."
+     "tekst": "Mówiłem: nie rób trzeciej serii.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "Bo ona patrzyła!"
+     "tekst": "Bo ona patrzyła!",
+     "pauza": -0.12
     },
     {
      "o": 1,
-     "tekst": "Ona czekała, aż zejdziesz z maszyny."
+     "tekst": "Ona czekała, aż zejdziesz z maszyny.",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "Serio?"
+     "tekst": "Serio?",
+     "pauza": 0.45
     },
     {
      "o": 1,
      "tekst": "Dwadzieścia minut, kurwa, czekała.",
-     "zamiast": "Dwadzieścia minut czekała, stary."
+     "zamiast": "Dwadzieścia minut czekała, stary.",
+     "pauza": 0.2
     },
     {
      "o": 0,
-     "tekst": "To czemu się uśmiechała?"
+     "tekst": "To czemu się uśmiechała?",
+     "pauza": 0.35
     },
     {
      "o": 1,
-     "tekst": "Bo założyłeś spodenki tył na przód."
+     "tekst": "Bo założyłeś spodenki tył na przód.",
+     "pauza": 0.4
     },
     {
      "o": 0,
@@ -5181,7 +5203,8 @@
     },
     {
      "o": 1,
-     "tekst": "Zmieniamy. Ale windą."
+     "tekst": "Zmieniamy. Ale windą.",
+     "pauza": 0.35
     }
    ]
   },
@@ -5709,25 +5732,29 @@
     },
     {
      "o": 1,
-     "tekst": "I jak?"
+     "tekst": "I jak?",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "Zasnęłam."
+     "tekst": "Zasnęłam.",
+     "pauza": 0.5
     },
     {
      "o": 1,
-     "tekst": "Na zajęciach?"
+     "tekst": "Na zajęciach?",
+     "pauza": 0.1
     },
     {
      "o": 0,
-     "tekst": "Obudził mnie pan od sprzątania. Najlepsze dwie godziny w tym roku."
+     "tekst": "Obudził mnie pan od sprzątania. Najlepsze dwie godziny w tym roku.",
+     "pauza": 0.3
     },
     {
      "o": 1,
      "tekst": "…Ile kosztuje karnet?",
      "mowa": "Ile kosztuje karnet?",
-     "pauza": 1.2
+     "pauza": 1.1
     }
    ]
   },
@@ -5758,28 +5785,34 @@
     },
     {
      "o": 1,
-     "tekst": "Na tydzień."
+     "tekst": "Na tydzień.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "Mówiłaś, że na weekend!"
+     "tekst": "Mówiłaś, że na weekend!",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "Mówiłam: „od weekendu”."
+     "tekst": "Mówiłam: „od weekendu”.",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "To ja może pojadę do swojej."
+     "tekst": "To ja może pojadę do swojej.",
+     "pauza": 0.7
     },
     {
      "o": 1,
-     "tekst": "Twoja przyjeżdża z nią."
+     "tekst": "Twoja przyjeżdża z nią.",
+     "pauza": 0.35
     },
     {
      "o": 0,
      "tekst": "No to, kurwa, pięknie.",
-     "zamiast": "No to pięknie."
+     "zamiast": "No to pięknie.",
+     "pauza": 0.8
     }
    ]
   },
@@ -5810,23 +5843,28 @@
     },
     {
      "o": 1,
-     "tekst": "No tak, dziadku."
+     "tekst": "No tak, dziadku.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "A co na nich jest?"
+     "tekst": "A co na nich jest?",
+     "pauza": 0.25
     },
     {
      "o": 1,
-     "tekst": "Jak gram w gry."
+     "tekst": "Jak gram w gry.",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "I ludzie patrzą, jak ty grasz?"
+     "tekst": "I ludzie patrzą, jak ty grasz?",
+     "pauza": 0.45
     },
     {
      "o": 1,
-     "tekst": "Dwadzieścia tysięcy."
+     "tekst": "Dwadzieścia tysięcy.",
+     "pauza": 0.35
     },
     {
      "o": 0,
@@ -5863,31 +5901,38 @@
     },
     {
      "o": 1,
-     "tekst": "Ma."
+     "tekst": "Ma.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "A ona wie, że on je z ziemi?"
+     "tekst": "A ona wie, że on je z ziemi?",
+     "pauza": 0.35
     },
     {
      "o": 1,
-     "tekst": "Pewnie wie."
+     "tekst": "Pewnie wie.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "I nic mu nie mówi?"
+     "tekst": "I nic mu nie mówi?",
+     "pauza": 0.2
     },
     {
      "o": 1,
-     "tekst": "Ona też je z ziemi."
+     "tekst": "Ona też je z ziemi.",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "To ja też mogę!"
+     "tekst": "To ja też mogę!",
+     "pauza": 0.2
     },
     {
      "o": 1,
-     "tekst": "Nie! Zostaw! Fuj!"
+     "tekst": "Nie! Zostaw! Fuj!",
+     "pauza": -0.3
     }
    ]
   },
@@ -5930,24 +5975,29 @@
     },
     {
      "o": 1,
-     "tekst": "Byle nie tam, gdzie Piotrek rezerwował."
+     "tekst": "Byle nie tam, gdzie Piotrek rezerwował.",
+     "pauza": 0.25
     },
     {
      "o": 2,
-     "tekst": "Hotel był w porządku!"
+     "tekst": "Hotel był w porządku!",
+     "pauza": -0.12
     },
     {
      "o": 3,
-     "tekst": "Kochanie, to była szkoła."
+     "tekst": "Kochanie, to była szkoła.",
+     "pauza": 0.3
     },
     {
      "o": 2,
-     "tekst": "Ale z widokiem!"
+     "tekst": "Ale z widokiem!",
+     "pauza": -0.05
     },
     {
      "o": 1,
      "tekst": "Na boisko, kurwa.",
-     "zamiast": "Na boisko, człowieku."
+     "zamiast": "Na boisko, człowieku.",
+     "pauza": 0.2
     }
    ]
   },
@@ -5978,32 +6028,39 @@
     },
     {
      "o": 1,
-     "tekst": "Na rok?"
+     "tekst": "Na rok?",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "Na rok, bo taniej."
+     "tekst": "Na rok, bo taniej.",
+     "pauza": 0.15
     },
     {
      "o": 1,
-     "tekst": "A w zeszłym roku?"
+     "tekst": "A w zeszłym roku?",
+     "pauza": 0.45
     },
     {
      "o": 0,
-     "tekst": "Też taniej."
+     "tekst": "Też taniej.",
+     "pauza": 0.4
     },
     {
      "o": 1,
-     "tekst": "I ile razy byłeś?"
+     "tekst": "I ile razy byłeś?",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "Raz. Po karnet."
+     "tekst": "Raz. Po karnet.",
+     "pauza": 1
     },
     {
      "o": 1,
      "tekst": "To był, kurwa, najdroższy spacer w twoim życiu.",
-     "zamiast": "To był najdroższy spacer w twoim życiu."
+     "zamiast": "To był najdroższy spacer w twoim życiu.",
+     "pauza": 0.3
     }
    ]
   },
@@ -6034,29 +6091,34 @@
     },
     {
      "o": 1,
-     "tekst": "Jestem dentystką."
+     "tekst": "Jestem dentystką.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "O. To ja się już nie uśmiecham."
+     "tekst": "O. To ja się już nie uśmiecham.",
+     "pauza": 0.5
     },
     {
      "o": 1,
-     "tekst": "Za późno. Górna szóstka."
+     "tekst": "Za późno. Górna szóstka.",
+     "pauza": 0.2
     },
     {
      "o": 0,
-     "tekst": "Aż tak widać?"
+     "tekst": "Aż tak widać?",
+     "pauza": 0.1
     },
     {
      "o": 1,
-     "tekst": "Z drugiej strony ulicy."
+     "tekst": "Z drugiej strony ulicy.",
+     "pauza": 0.3
     },
     {
      "o": 0,
      "tekst": "…A randka jest na fundusz?",
      "mowa": "A randka jest na fundusz?",
-     "pauza": 1.2
+     "pauza": 1.1
     }
    ]
   },
@@ -6087,24 +6149,29 @@
     },
     {
      "o": 1,
-     "tekst": "Miały być dwa tygodnie."
+     "tekst": "Miały być dwa tygodnie.",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "A ile jest?"
+     "tekst": "A ile jest?",
+     "pauza": 0.25
     },
     {
      "o": 1,
-     "tekst": "Pan Mietek był na chrzcinach mojej córki. Jako rodzina."
+     "tekst": "Pan Mietek był na chrzcinach mojej córki. Jako rodzina.",
+     "pauza": 0.5
     },
     {
      "o": 0,
-     "tekst": "A kuchnia?"
+     "tekst": "A kuchnia?",
+     "pauza": 0.3
     },
     {
      "o": 1,
      "tekst": "Kuchni nie ma. Ale pan Mietek zajebiście gotuje.",
-     "zamiast": "Kuchni nie ma. Ale pan Mietek świetnie gotuje."
+     "zamiast": "Kuchni nie ma. Ale pan Mietek świetnie gotuje.",
+     "pauza": 0.45
     }
    ]
   },
@@ -6135,32 +6202,39 @@
     },
     {
      "o": 1,
-     "tekst": "No i jestem."
+     "tekst": "No i jestem.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "Z wiertarką."
+     "tekst": "Z wiertarką.",
+     "pauza": 0.3
     },
     {
      "o": 1,
-     "tekst": "Była promocja."
+     "tekst": "Była promocja.",
+     "pauza": 0.12
     },
     {
      "o": 0,
-     "tekst": "A mleko?"
+     "tekst": "A mleko?",
+     "pauza": 0.45
     },
     {
      "o": 1,
-     "tekst": "Na mleko nie było promocji."
+     "tekst": "Na mleko nie było promocji.",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "Mamy już trzy wiertarki, Darek!"
+     "tekst": "Mamy już trzy wiertarki, Darek!",
+     "pauza": -0.1
     },
     {
      "o": 1,
      "tekst": "Ale żadnej nie mogę, kurwa, znaleźć.",
-     "zamiast": "Ale żadnej nie mogę znaleźć."
+     "zamiast": "Ale żadnej nie mogę znaleźć.",
+     "pauza": 0.1
     }
    ]
   },
@@ -6191,27 +6265,33 @@
     },
     {
      "o": 1,
-     "tekst": "Jasne."
+     "tekst": "Jasne.",
+     "pauza": 0.2
     },
     {
      "o": 0,
-     "tekst": "Tata jest za PiSkiem, mama za Peło."
+     "tekst": "Tata jest za PiSkiem, mama za Peło.",
+     "pauza": 0.35
     },
     {
      "o": 1,
-     "tekst": "To jak oni żyją?"
+     "tekst": "To jak oni żyją?",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "Mają dwa telewizory."
+     "tekst": "Mają dwa telewizory.",
+     "pauza": 0.35
     },
     {
      "o": 1,
-     "tekst": "A jak ktoś mnie zapyta?"
+     "tekst": "A jak ktoś mnie zapyta?",
+     "pauza": 0.45
     },
     {
      "o": 0,
-     "tekst": "Mów, że lubisz rosół."
+     "tekst": "Mów, że lubisz rosół.",
+     "pauza": 0.25
     }
    ]
   },
@@ -6242,36 +6322,44 @@
     },
     {
      "o": 1,
-     "tekst": "Trzy."
+     "tekst": "Trzy.",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "Z plusem?"
+     "tekst": "Z plusem?",
+     "pauza": 0.15
     },
     {
      "o": 1,
-     "tekst": "Z litości."
+     "tekst": "Z litości.",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "Ja napisałam o złej epoce."
+     "tekst": "Ja napisałam o złej epoce.",
+     "pauza": 0.7
     },
     {
      "o": 1,
-     "tekst": "Całe wypracowanie?"
+     "tekst": "Całe wypracowanie?",
+     "pauza": 0.1
     },
     {
      "o": 0,
      "tekst": "Cztery strony. Napisał: „ciekawe, ale, kurwa, nie na temat”.",
-     "zamiast": "Cztery strony. Napisał: „ciekawe, ale, na litość boską, nie na temat”."
+     "zamiast": "Cztery strony. Napisał: „ciekawe, ale, na litość boską, nie na temat”.",
+     "pauza": 0.35
     },
     {
      "o": 1,
-     "tekst": "Tak napisał?!"
+     "tekst": "Tak napisał?!",
+     "pauza": -0.1
     },
     {
      "o": 0,
-     "tekst": "To środkowe dodałam od siebie."
+     "tekst": "To środkowe dodałam od siebie.",
+     "pauza": 0.6
     }
    ]
   },
@@ -6302,29 +6390,34 @@
     },
     {
      "o": 1,
-     "tekst": "W niedzielę?"
+     "tekst": "W niedzielę?",
+     "pauza": 0.12
     },
     {
      "o": 0,
-     "tekst": "O siódmej rano!"
+     "tekst": "O siódmej rano!",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "To ja mu wieczorem puściłam disco polo."
+     "tekst": "To ja mu wieczorem puściłam disco polo.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "To pani była?! Ja do drugiej nie spałam!"
+     "tekst": "To pani była?! Ja do drugiej nie spałam!",
+     "pauza": -0.05
     },
     {
      "o": 1,
      "tekst": "…A ładne chociaż?",
      "mowa": "A ładne chociaż?",
-     "pauza": 1.2
+     "pauza": 1
     },
     {
      "o": 0,
-     "tekst": "No, tańczyliśmy z mężem."
+     "tekst": "No, tańczyliśmy z mężem.",
+     "pauza": 0.45
     }
    ]
   },
@@ -6355,19 +6448,23 @@
     },
     {
      "o": 1,
-     "tekst": "Proszę. Trzydzieści osiem lat, sportowiec."
+     "tekst": "Proszę. Trzydzieści osiem lat, sportowiec.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "On tu trzyma karpia."
+     "tekst": "On tu trzyma karpia.",
+     "pauza": 0.6
     },
     {
      "o": 1,
-     "tekst": "Na każdym zdjęciu."
+     "tekst": "Na każdym zdjęciu.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "Ten sam karp?"
+     "tekst": "Ten sam karp?",
+     "pauza": 0.5
     },
     {
      "o": 1,
@@ -6378,7 +6475,8 @@
     },
     {
      "o": 0,
-     "tekst": "To poważny związek. Nie wchodź między nich."
+     "tekst": "To poważny związek. Nie wchodź między nich.",
+     "pauza": 0.45
     }
    ]
   },
@@ -6409,19 +6507,23 @@
     },
     {
      "o": 1,
-     "tekst": "A co trzymasz?"
+     "tekst": "A co trzymasz?",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "Pączka."
+     "tekst": "Pączka.",
+     "pauza": 0.4
     },
     {
      "o": 1,
-     "tekst": "Dziś jest środa."
+     "tekst": "Dziś jest środa.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "Nie mówiłam, od którego poniedziałku."
+     "tekst": "Nie mówiłam, od którego poniedziałku.",
+     "pauza": 0.45
     }
    ]
   },
@@ -6452,24 +6554,29 @@
     },
     {
      "o": 1,
-     "tekst": "Hulajnoga."
+     "tekst": "Hulajnoga.",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "Wywaliłeś się?"
+     "tekst": "Wywaliłeś się?",
+     "pauza": 0.2
     },
     {
      "o": 1,
-     "tekst": "Nie. Stała. Potknąłem się o nią."
+     "tekst": "Nie. Stała. Potknąłem się o nią.",
+     "pauza": 0.5
     },
     {
      "o": 0,
-     "tekst": "To czemu mówiłeś wszystkim, że skakałeś?"
+     "tekst": "To czemu mówiłeś wszystkim, że skakałeś?",
+     "pauza": 0.2
     },
     {
      "o": 1,
      "tekst": "Bo tak, kurwa, lepiej brzmi.",
-     "zamiast": "Bo tak lepiej brzmi."
+     "zamiast": "Bo tak lepiej brzmi.",
+     "pauza": 0.15
     }
    ]
   },
@@ -6500,29 +6607,34 @@
     },
     {
      "o": 1,
-     "tekst": "Mama?"
+     "tekst": "Mama?",
+     "pauza": 0.15
     },
     {
      "o": 0,
-     "tekst": "Nie."
+     "tekst": "Nie.",
+     "pauza": 0.4
     },
     {
      "o": 1,
-     "tekst": "Tata?"
+     "tekst": "Tata?",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "Montowałem przy nim szafę."
+     "tekst": "Montowałem przy nim szafę.",
+     "pauza": 0.7
     },
     {
      "o": 1,
      "tekst": "…Aha.",
      "mowa": "Aha.",
-     "pauza": 1.2
+     "pauza": 1.1
     },
     {
      "o": 0,
-     "tekst": "Teściowa myśli, że powiedział „kurka”."
+     "tekst": "Teściowa myśli, że powiedział „kurka”.",
+     "pauza": 0.4
     }
    ]
   },
@@ -6553,28 +6665,255 @@
     },
     {
      "o": 1,
-     "tekst": "Na kiedy?"
+     "tekst": "Na kiedy?",
+     "pauza": 0.3
     },
     {
      "o": 0,
-     "tekst": "Na marzec."
+     "tekst": "Na marzec.",
+     "pauza": 0.35
     },
     {
      "o": 1,
-     "tekst": "To niedługo."
+     "tekst": "To niedługo.",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "Za dwa lata."
+     "tekst": "Za dwa lata.",
+     "pauza": 0.6
     },
     {
      "o": 1,
-     "tekst": "I co ci powiedzieli?"
+     "tekst": "I co ci powiedzieli?",
+     "pauza": 0.5
     },
     {
      "o": 0,
      "tekst": "Żebym się nie denerwował. No to się, kurwa, wkurwiłem.",
-     "zamiast": "Żebym się nie denerwował. No to się zdenerwowałem."
+     "zamiast": "Żebym się nie denerwował. No to się zdenerwowałem.",
+     "pauza": 0.4
+    }
+   ]
+  },
+  {
+   "id": "99",
+   "tytul": "Studenci: siedem przypadków",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "en",
+   "osoby": [
+    {
+     "kto": "Maya",
+     "plec": "k",
+     "wiek": 22,
+     "ton": "studentka z Irlandii"
+    },
+    {
+     "kto": "Daniel",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "student ze Stanów, uczy się polskiego"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "How was the Polish exam?",
+     "pl": "Jak egzamin z polskiego?"
+    },
+    {
+     "o": 1,
+     "tekst": "There are seven cases.",
+     "pl": "Jest siedem przypadków.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "I know.",
+     "pl": "Wiem.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Seven, Maya! The word for “two” has, like, a million fucking forms!",
+     "pl": "Siedem, Maya! Słowo „dwa” ma z milion pierdolonych form!",
+     "zamiast": "Seven, Maya! The word for “two” has, like, a million forms!",
+     "zamiastPl": "Siedem, Maya! Słowo „dwa” ma z milion form!",
+     "pauza": -0.12
+    },
+    {
+     "o": 0,
+     "tekst": "So, did you pass?",
+     "pl": "To zdałeś?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "I ordered a coffee by mistake.",
+     "pl": "Przez pomyłkę zamówiłem kawę.",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "In the exam?",
+     "pl": "Na egzaminie?",
+     "pauza": 0.1
+    },
+    {
+     "o": 1,
+     "tekst": "She brought it, though.",
+     "pl": "Ale przyniosła.",
+     "pauza": 0.35
+    }
+   ]
+  },
+  {
+   "id": "100",
+   "tytul": "Turyści: jak to się czyta",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "en",
+   "osoby": [
+    {
+     "kto": "Chris",
+     "plec": "m",
+     "wiek": 31,
+     "ton": "turysta ze Stanów"
+    },
+    {
+     "kto": "Emma",
+     "plec": "k",
+     "wiek": 30,
+     "ton": "turystka z Anglii"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Okay, we need to get to... Sweeto... Swento...",
+     "pl": "Dobra, musimy dojechać na... Słito... Słento..."
+    },
+    {
+     "o": 1,
+     "tekst": "Świętokrzyska.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "How the hell did you do that?",
+     "pl": "Jak ty to, do cholery, zrobiłaś?",
+     "zamiast": "How on earth did you do that?",
+     "zamiastPl": "Jak ty to zrobiłaś, na litość boską?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "I practised in the shower.",
+     "pl": "Ćwiczyłam pod prysznicem.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "That’s what that was? I nearly called a doctor.",
+     "pl": "To było to? Prawie wezwałem lekarza.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "It’s one stop, Chris.",
+     "pl": "To jeden przystanek, Chris.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Then let’s walk. I’m not saying it to a driver.",
+     "pl": "To chodźmy pieszo. Kierowcy tego nie powiem.",
+     "pauza": 0.3
+    }
+   ]
+  },
+  {
+   "id": "101",
+   "tytul": "Znajomi z pracy: urząd",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "en",
+   "osoby": [
+    {
+     "kto": "Grace",
+     "plec": "k",
+     "wiek": 36,
+     "ton": "Irlandka po wizycie w urzędzie"
+    },
+    {
+     "kto": "Tom",
+     "plec": "m",
+     "wiek": 42,
+     "ton": "Anglik, mieszka tu od lat"
+    },
+    {
+     "kto": "Leon",
+     "plec": "m",
+     "wiek": 38,
+     "ton": "Amerykanin z biura"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Three hours at the office. Three!",
+     "pl": "Trzy godziny w urzędzie. Trzy!"
+    },
+    {
+     "o": 1,
+     "tekst": "And?",
+     "pl": "I co?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Wrong form.",
+     "pl": "Zły formularz.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Which one did you need?",
+     "pl": "A jaki był potrzebny?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "The one you can only get with the other one.",
+     "pl": "Ten, który dostaniesz tylko z tamtym drugim.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Welcome to Warsaw. You’re basically Polish now.",
+     "pl": "Witaj w Warszawie. Jesteś już w zasadzie Polką.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "I even said “kurwa” at the printer.",
+     "pl": "Powiedziałam nawet „kurwa” do drukarki.",
+     "zamiast": "I even said “kurde” at the printer.",
+     "zamiastPl": "Powiedziałam nawet „kurde” do drukarki.",
+     "pauza": 0.5
+    },
+    {
+     "o": 2,
+     "tekst": "And did it work?",
+     "pl": "I zadziałało?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Immediately.",
+     "pl": "Od razu.",
+     "pauza": 0.5
     }
    ]
   }

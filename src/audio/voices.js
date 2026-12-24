@@ -1,6 +1,7 @@
 // Odtwarzanie głosów: wczytuje nagrania dopiero, gdy są potrzebne, i prowadzi głos za mówiącym. O tym, kto i kiedy mówi, decyduje lektor.js.
 // Nagrania leżą w katalogu glosy/ (poza gitem) pod nazwami z glosy.js, np. glosy/metro.wjazd.kabaty.mp3. Spis plików powstaje przy budowaniu,
 // więc gdy ich nie ma, gra o nic nie pyta serwera i działa jak bez tego modułu.
+import { Pamiec } from './pamiec.js';
 import { LINES } from './glosy.js';
 import { Lektor } from './lektor.js';
 import { current as metro } from '../underground/metro-sim.js';
@@ -29,9 +30,9 @@ export function envelope(b) {
 // Bez nagrań: cisza o długości czytania kwestii, żeby rozmowy szły na samych dymkach.
 const mute = (ctx, l) => ctx.createBuffer(1, Math.round(8000 * (0.7 + l.tekst.length / 15)), 8000);
 export class Voices {
-  constructor(sound, files, { rand, get = (u) => fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)), show = () => {}, say = () => {}, hush = () => {}, silent = false } = {}) {
+  constructor(sound, files, { rand, get = (u) => fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)), show = () => {}, say = () => {}, hush = () => {}, silent = false, memory = new Pamiec() } = {}) {
     this.sound = sound; this.files = files; this.get = get; this.show = show; this.say = say; this.hush = hush; this.silent = silent; this.cache = new Map(); this.playing = new Set(); this.me = { x: 0, y: 0, z: 0, yaw: 0 };
-    this.lektor = new Lektor({ has: (id) => files.has(id), play: (job) => this.play(job), rand }); if (files.size && !silent) sound.mixer.voices = true;
+    this.lektor = new Lektor({ has: (id) => files.has(id), play: (job) => this.play(job), rand, memory }); if (files.size && !silent) sound.mixer.voices = true;
   }
   load(id) {
     let q = this.cache.get(id); this.cache.delete(id);

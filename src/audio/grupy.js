@@ -34,12 +34,13 @@ export const touristy = (p) => TOUR.some(([x, z, r]) => Math.hypot(p.x - x, p.z 
 export const guest = (g) => luck(g.id, 1) < (touristy(g) ? EN.tour : EN.town);
 export const tongue = (g, who, talks) => (g.jezyk ??= talks.some((r) => r.jezyk === 'en' && match(r.osoby, who)) && (guest(g) || (who.some((w) => w?.guest) && luck(g.id, 2) < EN.guest)) ? 'en' : 'pl');
 // Skład grup jest losowy, więc dobieramy go do rozmów, które są: po równo i tak, żeby sąsiednie grupy różniły się tematem. Zwraca grupy ze zmienionym składem.
-export function castGroups(groups, talks) {
+// heard(r): rozmowa już słyszana; takie trafiają do składów rzadziej, żeby więcej grup miało coś nowego.
+export function castGroups(groups, talks, heard = () => false) {
   const uses = new Map(), near = [], changed = [], en = talks.filter((r) => r.jezyk === 'en'), pl = talks.filter((r) => r.jezyk !== 'en');
   for (const g of groups) {
     if (g.spots.some((s) => s.opt?.woman !== undefined || s.opt?.age !== undefined)) continue; let best = null, low = Infinity;
     const adult = g.spots.filter((s) => !/rink|crossed|hip|bag|wait/.test(s.clip)); // dziecko nie stoi z kubkiem ani założonymi rękami
-    const abroad = guest(g) && en.some((r) => r.osoby.length <= g.spots.length); for (const r of abroad ? en : pl) { const n = r.osoby.length, kids = r.osoby.filter((o) => o.wiek < 14).length; if (n > g.spots.length || kids > adult.length) continue; let c = (uses.get(r.id) ?? 0) + (g.spots.length - n) * 6 + (r.noc ? 1e3 : 0); for (const q of near) if (q.r === r && dist(q, g) < 70) c += 12; if (c < low) { low = c; best = r; } }
+    const abroad = guest(g) && en.some((r) => r.osoby.length <= g.spots.length); for (const r of abroad ? en : pl) { const n = r.osoby.length, kids = r.osoby.filter((o) => o.wiek < 14).length; if (n > g.spots.length || kids > adult.length) continue; let c = (uses.get(r.id) ?? 0) + (g.spots.length - n) * 6 + (r.noc ? 1e3 : 0) + (heard(r) ? 12 : 0); for (const q of near) if (q.r === r && dist(q, g) < 70) c += 12; if (c < low) { low = c; best = r; } }
     if (!best) continue; uses.set(best.id, (uses.get(best.id) ?? 0) + 1); near.push({ r: best, x: g.x, z: g.z });
     const pick = Math.floor(luck(g.id, 3) * best.osoby.length); let k = 0; const left = [...g.spots].sort((a, b) => adult.includes(a) - adult.includes(b)); for (const o of [...best.osoby].sort((a, b) => a.wiek - b.wiek)) { const s = o.wiek < 14 ? left.pop() : left.shift(); s.opt = { ...s.opt, woman: o.plec === 'k', age: looks(o.wiek), ...(abroad ? { guest: true, ...(k++ === pick ? { shade: 2 } : {}) } : {}) }; } if (abroad) g.jezyk = 'en'; changed.push(g);
   }
@@ -49,8 +50,8 @@ export function castGroups(groups, talks) {
 const HUM = 6, SEE = 24, LEAVE = 30;
 export class Grupy {
   // idlers: people/idlers.js; ready(r): czy rozmowa ma komplet nagrań.
-  constructor(idlers, ready, rand = Math.random) {
-    this.idlers = idlers; this.rand = rand; this.list = groupsOf(idlers.spots); this.of = new Map(); this.t = 0; this.live = []; this.hums = new Map(); const set = castGroups(this.list, TALKS.filter((r) => anywhere(r) && ready(r))), fresh = new Set(set.flatMap((g) => g.spots));
+  constructor(idlers, ready, rand = Math.random, heard = undefined) {
+    this.idlers = idlers; this.rand = rand; this.list = groupsOf(idlers.spots); this.of = new Map(); this.t = 0; this.live = []; this.hums = new Map(); const set = castGroups(this.list, TALKS.filter((r) => anywhere(r) && ready(r)), heard), fresh = new Set(set.flatMap((g) => g.spots));
     for (const r of TALKS) for (const o of r.osoby) if (o.stala && r.gdzie && SPOTS[r.gdzie]?.stala) { const p = SPOTS[r.gdzie], s = idlers.spots.filter((q) => q.clip === o.stala && dist(q, p) < 4)[0]; if (s && ready(r)) { s.opt = { ...s.opt, woman: o.plec === 'k', age: looks(o.wiek) }; fresh.add(s); } } // np. właściciel psa
     for (const g of this.list) for (const s of g.spots) this.of.set(s, g);
     for (const s of fresh) s.who = undefined; for (const p of idlers.people) if (fresh.has(p.spot)) { p.talk = null; p.live = false; p.spot = null; } // kto już stoi, ubiera się od nowa przy najbliższym odświeżeniu

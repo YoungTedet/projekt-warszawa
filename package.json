@@ -15,6 +15,7 @@
     "test:dzwiek": "node scripts/audio-test.mjs",
     "test:glosy": "node scripts/glosy-test.mjs",
     "test:dogs": "node scripts/dogs-test.mjs",
+    "test:spacer": "node scripts/spacer-test.mjs",
     "test:siedzacy": "node scripts/sit-test.mjs",
     "test:dworzec": "node scripts/dworzec-test.mjs",
     "test:gracz": "node scripts/player-test.mjs",

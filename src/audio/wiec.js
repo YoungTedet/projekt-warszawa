@@ -40,7 +40,7 @@ export class Wiec {
       const board = e.board && dist(F, me) < 4.5 && (e.v ?? 0) > 1.5 && L.ago('miejsce.75.05') > 60; if (board) { this.say('75.05', 'kwiaty', F, 'kwiaciarka', { pri: 3, mood: 'krzyk' }); this.wait('kwiaty', 14, 26); }
       else if (this.due('kwiaty', 1, 6)) { const don = ABOUT.has(this.last) && L.ago('miejsce.75.04') > 120; this.say(don ? '75.04' : this.draw(75, 1, 6, [4, 5]), 'kwiaty', F, 'kwiaciarka'); this.wait('kwiaty', 14, 28); }
     }
-    const A = near('grajek', 14); if (A && !this.busy('grajek')) { if (this.coin) this.say('76.01', 'grajek', A, 'grajek'); else if (this.due('grajek', 12, 30)) { this.say('76.02', 'grajek', A, 'grajek'); this.wait('grajek', 60, 110); } } this.coin = false;
+    const A = near('grajek', 14); if (A && !this.busy('grajek')) { if (this.coin) this.say('76.01', 'grajek', A, 'grajek'); else if (!P.gra && this.due('grajek', 12, 30)) { this.say('76.02', 'grajek', A, 'grajek'); this.wait('grajek', 60, 110); } } this.coin = false;
     if (this.due('metro', 25, 60)) { const a = this.passer(e, PLACE.get('74.04'), me, 5); if (a) this.say('74.04', 'przechodzien', a, null, { mood: 'spokój' }); this.wait('metro', a ? 240 : 4, a ? 420 : 8); }
   }
   // Przechodzień właściwej płci i wieku blisko punktu, niezajęty.
