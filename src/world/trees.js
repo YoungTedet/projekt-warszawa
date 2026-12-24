@@ -107,7 +107,7 @@ function grow(S, order) {
   const ys = [0, 0.008, 0.02, 0.042, S.t0 * 0.6], rs = [1.72, 1.36, 1.15, 1.04, 0.95], up = [S.t0 * 0.58, S.t0, S.t0 + (top - S.t0) * 0.35, S.t0 + (top - S.t0) * 0.7, top];
   m.tube(ys.map(axis), rs.map((r) => r * R), 18, S.conifer || R < 0.01 ? 0.10 : 0.42); // odziomek gęściej niż reszta pnia, bo stoi na wysokości oczu
   m.tube(up.map(axis), [0.945, 0.88, 0.64, 0.38, 0.12].map((r) => r * R), 9);
-  for (const l of limbs) m.tube([0, 0.25, 0.5, 0.75, 1].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1, 0.78, 0.58, 0.38, 0.14].map((r) => (S.conifer ? 0 : r * l.r)), 5);
+  for (const l of limbs) m.tube([0, 0.25, 0.5, 0.8, 1.14].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1, 0.78, 0.58, 0.32, 0.04].map((r) => (S.conifer ? 0 : r * l.r)), 5);
   for (const l of lobes) if (l.twig) { const a = S.conifer ? axis(0.1) : l.twig, b = S.conifer ? a : l.c, q = a.clone().lerp(b, 0.55); q.y += 0.012; m.tube([a, q, b], [0.26, 0.17, 0.05].map((r) => (S.conifer ? 0 : r * R)), 3); }
   index.near = m.i; m.i = [];
   m.tube([axis(0), axis(S.t0), axis(top * 0.85)], [R * 1.12, R * 0.9, R * 0.35], 4); for (let i = 0; i < LIMBS; i += 2) m.tube([limbs[i].at(0), limbs[i].at(0.6)], S.conifer ? [0, 0] : [limbs[i].r * 0.9, limbs[i].r * 0.4], 2);
@@ -220,7 +220,7 @@ function makeMaterial(far) {
       // Normalne kuliste: bez odwracania na tylnej stronie karty, inaczej korona migocze jasnym i ciemnym. Każdy liść jest odrobinę inaczej pochylony (B w atlasie).
       .replace('#include <normal_fragment_begin>', `vec3 normal = normalize(vNormal);
         if (leaf) normal = normalize(normal + (lf.b - 0.5) * 1.5 * vec3(tLeaf.y - 0.5, 0.75, 0.5 - tLeaf.y));
-        ${far ? '' : 'else' } ${far ? '' : `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), l = 1. - smoothstep(0.01, 0.04, length(sx) + length(sy)); normal = normalize(abs(det) * normal - sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2) * l); }`}
+        ${far ? '' : 'else' } ${far ? '' : `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), l = (1. - smoothstep(0.01, 0.04, length(sx) + length(sy))) * (1. - smoothstep(0.05, 0.16, length(fwidth(vec2(cos(tUv.x * 6.2832), sin(tUv.x * 6.2832)))))) * smoothstep(0.15, 0.50, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2) * l); }`}
         vec3 nonPerturbedNormal = normal;`)
       .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${LEAF_SUN}`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('kwLit = kwSun(kwN)', 'kwLit = leaf ? leafSun() : kwSun(kwN)').replace('= kwAmbient(kwP, kwN)', '= leaf ? kwFoliage(kwP) * vec3(1.04, 1.07, 0.90) : kwAmbient(kwP, kwN)'))

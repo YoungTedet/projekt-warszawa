@@ -5,6 +5,7 @@ Zdjęcia i artykuły służyły tylko do oglądania. W aplikacji nie ma żadnego
 ## Obejrzane zdjęcia (Wikimedia Commons)
 
 - „2021 Warszawa Park Świętokrzyski, fontanna, 1.jpg”: kamienna cembrowina, dysze przy brzegu, środkowy pióropusz, dojrzałe drzewa.
+- „2021 Warszawa Park Świętokrzyski, fontanna, 2.jpg” i „…, 3.jpg”: kamienne łby na cembrowinie, zwarta struga przy paszczy, oliwkowa woda z widocznym dnem, spoiny granitu. Liczba łbów (12) w modelu jest oszacowana.
 - „Park Świętokrzyski - panoramio (1).jpg”: jasny kamienny krąg, rzeźbione głowy tryskające do środka, wiele pni w cieniu.
 
 Nie udało się otworzyć: „2025 Warszawa widok z Varso na park Świętokrzyski, 1.jpg” i „Świętokrzyski Park Warszawa 01.jpg”.

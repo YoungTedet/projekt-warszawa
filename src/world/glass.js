@@ -117,8 +117,9 @@ export const GLASS_GLSL = `
       float w = 1. + floor(nHash(vec2(cell.y, seed * 91.)) * 3.), id = floor((cell.x + floor(nHash(vec2(cell.y, seed * 17.)) * 5.)) / w); float a = nHash(vec2(id, cell.y) + seed * 377.);
       return vec2(step(room > 1.5 ? 0.70 : 0.64, a) * (0.30 + 0.70 * fract(a * 91.7)), fract(a * 53.1)); }
     float tenant = floor((cell.y + floor(seed * 7.)) / (2. + floor(3. * nHash(vec2(floor(cell.y / 9.), seed * 41.))))), busy = nHash(vec2(tenant, seed * 77.)), w = 2. + floor(11. * nHash(vec2(cell.y, seed * 131.))), z = nHash(vec2(floor((cell.x + 40. * busy) / w), cell.y) + seed * 219.);
-    float on = step(1. - (0.05 + 0.62 * busy * busy), z); on = max(on * step(0.06, r), 0.35 * step(0.965, r)); // pojedyncze lampki na ciemnych piętrach
-    return vec2(on * (0.45 + 0.55 * fract(z * 57.)), fract(busy * 19. + step(0.85, fract(z * 7.)) * 0.4));
+    float on = step(1. - (0.09 + 0.60 * busy * busy), z); on = max(on * step(0.06, r), 0.35 * step(0.965, r)); // pojedyncze lampki na ciemnych piętrach
+    float dim = step(0.35, nHash(vec2(cell.y, seed * 23.))) * (0.03 + 0.065 * nHash(vec2(floor(cell.x / 5.), cell.y) + seed * 71.)); // korytarz albo światło awaryjne w głębi zgaszonego piętra
+    return vec2(max(on * (0.25 + 0.75 * fract(z * 57.)), dim), fract(busy * 19. + step(0.85, fract(z * 7.)) * 0.4));
   }
   vec3 gLampTone(float r, float room){
     if (room > 0.5 && room < 1.5) return r < 0.34 ? vec3(0.92, 0.96, 1.0) : r < 0.76 ? vec3(1.0, 0.84, 0.62) : r < 0.93 ? vec3(1.0, 0.93, 0.82) : vec3(0.80, 0.92, 1.0);
