@@ -11,8 +11,8 @@ import { RUNS, FLAPS, LIFTS } from './metro-plan.js';
 
 const STEP = 0.4; // głębokość stopnia schodów ruchomych
 
-function steps() { // jedna siatka instancji na wszystkie schody ruchome; przesuwa je shader
-  const box = new THREE.BoxGeometry(1, 1, 1).translate(0.5, -0.5, 0), list = RUNS.filter((r) => r.dir), mats = [], move = [], m = new THREE.Matrix4();
+export function steps(runs = RUNS) { // jedna siatka instancji na wszystkie schody ruchome (też dworca); przesuwa je shader
+  const box = new THREE.BoxGeometry(1, 1, 1).translate(0.5, -0.5, 0), list = runs.filter((r) => r.dir), mats = [], move = [], m = new THREE.Matrix4();
   for (const r of list) {
     const n = Math.ceil(r.L / STEP), ux = (r.b[0] - r.a[0]) / r.L, uz = (r.b[1] - r.a[1]) / r.L, rise = (r.y1 - r.y0) / n, d = r.L / n;
     for (let i = 0; i < n; i++) { m.set(ux * d, 0, -uz * (r.w - 0.02), r.a[0] + ux * d * i, 0, rise + 0.1, 0, r.y0 + rise * (i + 0.5), uz * d, 0, ux * (r.w - 0.02), r.a[1] + uz * d * i, 0, 0, 0, 1); mats.push(m.clone()); move.push(ux * d, rise, uz * d, (r.dir * 0.55) / d); }

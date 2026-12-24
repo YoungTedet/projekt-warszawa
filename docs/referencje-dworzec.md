@@ -57,7 +57,7 @@ Wysokość antresoli 5 m wynika z trzech proporcji: długości biegu schodów ru
 | Balustrady | szkło, gęste ciemne słupki, pochwyt | S1, S2, S3 | jest |
 | Trzony | trzy białe, rozszerzone u góry, z okrągłymi ladami | PLAN, C6, C9, F1 2:26 | jest; dwa boczne przesunięte o 3 m na zachód, żeby stały pod wyspą |
 | Świetlne płatki | dwie grupy po bokach schodów, w każdej wyższy i niższy | S2, C6, C10, F2 11:52 | jest |
-| Zejście na perony | szerokie czarne schody z poręczą pośrodku, po bokach schody ruchome, białe murki, tabliczka per. 1–2 i 3–4 | PLAN, S1, S2, C9, F1 2:34–2:56 | jest, ale głębia jest złudzeniem i nie da się zejść |
+| Zejście na perony | szerokie czarne schody z poręczą pośrodku, po bokach schody ruchome, białe murki, tabliczka per. 1–2 i 3–4 | PLAN, S1, S2, C9, F1 2:34–2:56 | jest i da się zejść; położenie biegów według OSM, dalej `referencje-dworzec-perony.md` |
 | Ściana z kantorem | podwójna tablica odjazdów, okienko z napisem KANTOR i EXCHANGE, okrągły zegar po lewej | S1, C8, F2 12:00 | jest |
 | Zachód na antresoli | market pod czarnym pasem z szyldem, nad nim szeroki ekran | S1, C7, F2 12:00 | jest |
 | Parter zachodni | niebieskie centrum obsługi od północy, drogeria od południa, korytarze po bokach kantoru | PLAN, S1, F2 12:16 i 13:22 | jest |

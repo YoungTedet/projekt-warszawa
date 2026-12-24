@@ -2,6 +2,7 @@
 //
 // DLA INNYCH MODUŁÓW
 //   underground.add({ group, update(dt, me) })  siatki pod ziemią: trafiają do sceny z place = 'below', update tylko wtedy, gdy podziemia są rysowane
+//                                               pole near(me): false wyłącza część daleko od gracza
 //   underground.keep(object…)                   obiekty widoczne na obu poziomach (gracz na desce, ludzie)
 //   underground.name(x, y, z)                   napis na tabliczce albo null
 // Trzy stany (world.setLevel): 'up' z dala od zejść, 'down' w głębi korytarzy, 'both' przy zejściach. Z korytarza miasto widać dopiero kilka metrów od
@@ -9,7 +10,9 @@
 import * as THREE from 'three';
 import { underground as plan, hasUnderground } from './plan.js';
 import { bakeLight } from './light.js';
-import { buildPassage, buildRailings, buildMask } from './render.js';
+import { buildPassage, buildRailings } from './render.js';
+import { buildMask } from './maska.js';
+import { createDworzec } from './dworzec-widok.js';
 import { distToSegment } from '../geo/polygon.js';
 import { createStation } from './metro-view.js';
 
@@ -31,7 +34,7 @@ export class Underground {
   }
   // Siatki przejścia, balustrady, maska i mapa światła. Wołać raz, po wczytaniu miasta.
   build() {
-    if (!this.on) return; const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); this.add(this.station = createStation(this.scene));
+    if (!this.on) return; const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); this.add(this.station = createStation(this.scene)); this.station.near = (me) => me.x > -40; this.add(createDworzec());
     const rail = buildRailings(); for (const o of [rail, buildMask()]) { o.matrixAutoUpdate = false; this.scene.add(o); } this.world.lods.push(rail); bakeLight();
   }
   add(part) { part.group.userData.place = 'below'; part.group.updateMatrixWorld(true); this.scene.add(part.group); this.parts.push(part); return part; }
@@ -46,7 +49,7 @@ export class Underground {
   }
   update(dt, me, cam) {
     if (!this.on) return; const { world, gates } = this, { x, y: h, z } = cam.position, y = (this.y = Math.min(me.y, h - 0.3)), was = world.level, at = y < -0.6 && this.levels.piece(x, y + 0.1, z); let level;
-    if (at?.sky) level = 'both';
+    if (at?.sky) level = 'both'; else if (at?.deep) { this.last = at.id; this.calm = 1; level = 'down'; } // z peronów dworca ulicy nie widać
     else if (at) {
       if (this.last !== at.id) for (const g of gates) g.seen = Math.abs(g.y - y) < 6 && this.sees([x, z], g); this.last = at.id;
       for (let k = 0; k < 3 && gates.length; k++) { const g = gates[this.i++ % gates.length]; g.seen = Math.abs(g.y - y) < 6 && this.sees([x, z], g); } // po trzy portale na klatkę
@@ -54,7 +57,7 @@ export class Underground {
     } else { const R = was === 'up' ? NEAR : KEEP; this.last = null; this.calm = 1; level = h < HIGH && this.holes.some((b) => { const dx = Math.max(b[0] - x, x - b[2], 0), dz = Math.max(b[1] - z, z - b[3], 0); return dx * dx + dz * dz < R * R; }) ? 'both' : 'up'; }
     // Naświetlenie: przy portalu w połowie między ulicą a korytarzem.
     this.depth = at && !at.sky ? 1 : at ? Math.min(0.6, Math.max(0, (-y - 1) / 5)) : 0;
-    world.setLevel(level); if (level !== 'up') for (const p of this.parts) p.update?.(dt, me);
+    world.setLevel(level); if (level !== 'up') for (const p of this.parts) { if (p.near) p.group.visible = p.near(me); if (p.group.visible) p.update?.(dt, me); } // near: część miasta, z której dany kawałek podziemi widać
   }
   // Mapa: korytarze na poziomie gracza zamiast ulic; k = piksele na metr, gracz w środku płótna. Zwraca false nad ziemią.
   map(ctx, x, z, k, y) {

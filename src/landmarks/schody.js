@@ -1,6 +1,6 @@
 // Otwarte zejścia do przejścia pod Marszałkowską przy Muzeum Sztuki Nowoczesnej. Położenie, kierunek i liczba stopni ze schodów w OSM, murki też z OSM.
 // Cztery zejścia przy muzeum (MUZEUM) są prawdziwe: bryły i siatki daje stacja metra (underground/metro-plan.js).
-// Pozostałe wpisy WELLS (hala dworca) to nadal złudzenie: głębię liczy shader (decor/schody.js), a kolizja nie wpuszcza gracza do środka.
+// Zejście w hali dworca też jest prawdziwe (underground/dworzec-plan.js). Inny wpis dodany do WELLS byłby złudzeniem: głębię liczy shader (decor/schody.js), a kolizja nie wpuszcza do środka.
 export const WELLS = [ // góra schodów, dół, szerokość w świetle murków, liczba stopni
   { a: [303.82, -74.93], b: [306.1, -66.0], w: 4.1, n: 23 }, { a: [263.92, -67.5], b: [267.28, -58.4], w: 4.1, n: 25 },
   { a: [312.71, -47.71], b: [309.45, -56.42], w: 4.3, n: 24 }, { a: [278.27, -28.14], b: [275.06, -37.04], w: 4.1, n: 23 },

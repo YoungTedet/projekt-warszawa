@@ -32,7 +32,7 @@ export function piece(p) {
 }
 const has = (p, x, z) => x >= p.box[0] && x <= p.box[2] && z >= p.box[1] && z <= p.box[3] && inRing(x, z, p.ring);
 
-const cuts = (p) => p.ramp || p.lift || p.base !== undefined, cutBy = (p, q) => (q.lift ? Math.abs(q.y - p.y) < OPEN : p.y >= Math.min(q.base ?? q.lo, q.lo) - 0.1 && p.y <= q.hi + 0.1); // bieg q wycina płaską podłogę p
+const cuts = (p) => p.ramp || p.lift || p.base !== undefined, cutBy = (p, q) => (q.lift ? Math.abs(q.y - p.y) < OPEN : p.y >= Math.min(q.base ?? q.lo, q.lo) - 0.1 && p.y <= q.hi + 0.1), under = (p, q, x, z) => !!q.ramp && !!q.clear && !q.sky && q.topAt(x, z) < p.y - 0.12; // bieg q wycina płaską podłogę p, ale nie tam, gdzie idzie głęboko pod nią
 
 export class Levels {
   constructor(pieces) {
@@ -44,7 +44,7 @@ export class Levels {
   at(x, z) {
     const c = this.cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))); if (!c) return NONE;
     const l = c.filter((p) => has(p, x, z)); if (l.length < 2) return l;
-    const cut = l.filter(cuts); return cut.length ? l.filter((p) => cuts(p) || !cut.some((q) => cutBy(p, q))) : l;
+    const cut = l.filter(cuts); return cut.length ? l.filter((p) => cuts(p) || !cut.some((q) => cutBy(p, q) && !under(p, q, x, z))) : l;
   }
   hole(x, z) { return this.at(x, z).some((p) => p.sky); }
   // Najwyższa podłoga nie wyżej niż y + step; −Infinity, gdy żadnej nie ma.
@@ -81,7 +81,7 @@ export function shell(pieces) {
       for (let k = 1; k < ts.length; k++) {
         if ((ts[k] - ts[k - 1]) * L < 0.004) continue;
         const m = (ts[k] + ts[k - 1]) / 2, x = a[0] + dx * m - n[0] * 0.04, z = a[1] + dz * m - n[1] * 0.04, y = p.floorAt(x, z);
-        if (!cuts(p)) { const X = x + n[0] * 0.08, Z = z + n[1] * 0.08; if (near.some((q) => cuts(q) && !q.lift && has(q, X, Z) && cutBy(p, q))) { last = null; continue; } } // tu podłogi nie ma, bo przechodzi bieg
+        if (!cuts(p)) { const X = x + n[0] * 0.08, Z = z + n[1] * 0.08; if (near.some((q) => cuts(q) && !q.lift && has(q, X, Z) && cutBy(p, q) && !under(p, q, X, Z))) { last = null; continue; } } // tu podłogi nie ma, bo przechodzi bieg
         const list = near.filter((q) => has(q, x, z)), q = list.find((q) => q.lift || Math.abs(q.floorAt(x, z) - y) < OPEN), street = p.sky && y > -OPEN;
         const A = [a[0] + dx * ts[k - 1], a[1] + dz * ts[k - 1]], B = [a[0] + dx * ts[k], a[1] + dz * ts[k]];
         if (last && last.q === q && last.open === !!(q || street)) { last.b = B; last.y0[1] = p.floorAt(...B); last.y1[1] = p.topAt(...B); continue; }

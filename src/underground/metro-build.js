@@ -2,7 +2,7 @@
 // Zwraca zwykłe zbiory wierzchołków: `solid` (wspólny materiał), `glass` (szkło), `prints` (atlas) i `boards` (tablice odjazdów).
 import { Mesh3, K } from './metro-mesh.js';
 import { P, ST, Y, along, across } from './metro-frame.js';
-import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE, WELL_ROOMS, RED_WALLS } from './metro-plan.js';
+import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE, WELL_ROOMS, RED_WALLS, PAVILION_WELLS } from './metro-plan.js';
 import { underground } from './plan.js';
 import { print, Prints } from './metro-print.js';
 
@@ -235,6 +235,7 @@ export function buildStation() {
   m.box(-4.68, -4.52, -8.85, 8.85, A + 2.4, A + 2.52, C.frame, 0, 0, { bottom: true });
 
   m.wallT(122.42, -3.6, 5, Y.pit, -1.1, 1, C.beige, K.tile, 0.3); // północna ściana pawilonu
+  for (const [a, b, c, d] of PAVILION_WELLS) for (const [p, q] of [[a, b], [a, d], [d, c]]) { for (const h of [0.35, 0.7, 1]) m.bar([p[0], Y.pit + h, p[1]], [q[0], Y.pit + h, q[1]], h === 1 ? 0.028 : 0.014, C.steel); for (const e of [p, q]) m.bar([e[0], Y.pit, e[1]], [e[0], Y.pit + 1, e[1]], 0.02, C.steel); } // barierki przy otworach nad schodami
   // Pawilon: balustrady wokół otworów w posadzce patelni. Tuby: czoło nad stropem z planem linii.
   for (const [a, b, c, d, y] of [[127, 133.4, 0.9, 4.1, Y.pit], [125.4, 130.2, -2, -0.4, Y.pit]]) { railing(P(a, c), P(b, c), y); railing(P(a, d), P(b, d), y); railing(P(a, c), P(a, d), y); }
   for (const [a, b] of [[-19.5, -12.1], [13, 20.6]]) { m.wallT(122.42, a, b, -1.1, -0.5, 1, 0xf2f0ea, K.plain); pr.sign(U.linia, 122.45, (a + b) / 2, -0.8, 's1', 0.5, 0.35, 3.6); }

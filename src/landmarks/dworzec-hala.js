@@ -1,6 +1,5 @@
 // Hala Dworca Centralnego: jeden plan dla kolizji (tu) i rysowania (decor/dworzec-hala.js). Bez three.js, działa w teście chodzenia.
 // Układ lokalny: u wzdłuż hali na wschód, v w poprzek na południe (ku Al. Jerozolimskim), metry. Kąt −19,2° ustawia słupy i ściany z OSM w prostych rzędach.
-import { WELLS } from './schody.js';
 import { PROP } from '../data/props.js';
 
 const A = (-19.2 * Math.PI) / 180;
@@ -44,10 +43,10 @@ export const deckPlan = (d = 0) => { const at = (e) => e.r.map(([u, v], i) => [u
 // Schody w kształcie L z pokładu wschodniego: bieg przy szybie, spocznik i krótki bieg do hali. mid = wysokość spocznika.
 export const STAIRS = [-1, 1].map((s) => ({ s, u0: 20.5, u1: 22.9, u2: 29.4, va: 17.5, vb: 21.1, vc: 23.3, mid: 2 }));
 export const liftY = (u) => Math.max(0, Math.min(DECK, ((u - LIFT.a) / (LIFT.b - LIFT.a)) * DECK));
-// Zejście do przejścia i na perony: szerokie schody z poręczą pośrodku, po bokach schody ruchome.
-export const PIT = { u0: -13.4, u1: -24.9, v: 1.5, w: 12.8, side: 7.75, sw: 1.3 };
-export const hallWells = [[PIT.v, PIT.w], [PIT.v - PIT.side, PIT.sw], [PIT.v + PIT.side, PIT.sw]].map(([v, w]) => ({ a: [PIT.u0, v], b: [PIT.u1, v], w, n: 26 }));
-export const PITWALLS = [-1, 1].flatMap((s) => [[6.4, 7.05], [8.45, 9.1]].map(([a, b]) => [PIT.u1, PIT.u0 + 0.7, PIT.v + Math.min(a * s, b * s), PIT.v + Math.max(a * s, b * s)])); // białe murki
+// Zejście do galerii i na perony: szerokie schody z poręczą pośrodku, po bokach schody ruchome. Położenie i długość biegów z OSM.
+// To prawdziwe otwory: kawałki podłogi, stopnie i kolizje w ziemi opisuje underground/dworzec-plan.js.
+export const PIT = { u0: -11.2, u1: -21.7, v: -0.1, w: 11.8, side: 6.95, sw: 1.1 };
+export const PITWALLS = [-1, 1].flatMap((s) => [[5.9, 6.4], [7.5, 8.0]].map(([a, b]) => [PIT.u1, PIT.u0 + 0.7, PIT.v + Math.min(a * s, b * s), PIT.v + Math.max(a * s, b * s)])); // białe murki
 export const PYLONS = [[-11, -9.6, 1], [-11.2, 12.6, -1], [13.6, -15.2, -1], [2, 15.4, 1]]; // białe słupki z ekranem odjazdów; trzecia liczba: ekran na wschód albo zachód
 // Kolejka przed kasami: słupki z pomarańczową taśmą równolegle do okienek.
 export const QUEUES = [{ u: 25.1, v0: -9.6, v1: 11 }, { u: 23.5, v0: -9.6, v1: 7.6 }];
@@ -76,7 +75,7 @@ export function hallSolids() {
     for (const u of [t.u0, t.u1]) slope(rect(u - 0.05, u + 0.05, t.va * s, t.vb * s), t.mid + 1.05, (a, v) => low(a, v) + 1.05, 'balustrada'); slope(rect(t.u1, t.u2, (t.vb - 0.05) * s, (t.vb + 0.05) * s), RAIL, (u) => high(u) + 1.05, 'balustrada'); add(rect(t.u0 - 0.05, t.u0 + 0.05, t.vb * s, t.vc * s), t.mid, t.mid + 1.05, 'balustrada'); add(rect(t.u0, t.u2, t.vc * s, (t.vc + 0.15) * s), 0, RAIL, 'balustrada');
   }
   for (const t of TRUNKS) { const disc = (r, n = 14) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [t.u + Math.cos(a) * r, t.v + Math.sin(a) * r]; }); add(disc(t.desk), 0, 1.12, 'lada'); add(disc(t.r), 1.1, UNDER, 'trzon'); if (t.v) add(disc(0.9, 8), DECK, 10, 'światła hali'); }
-  for (const w of PITWALLS) add(rect(...w), 0, 1.02, 'murek'); for (const [u, v] of PYLONS) add(rect(u - 0.18, u + 0.18, v - 0.55, v + 0.55), 0, 2.3, 'ekran');
+  for (const w of PITWALLS) add(rect(...w), 0, 1.02, 'murek'); add(rect(PIT.u1 - 0.3, PIT.u1, PIT.v - 8, PIT.v + 8), 0, 1.02, 'murek'); for (const [u, v] of PYLONS) add(rect(u - 0.18, u + 0.18, v - 0.55, v + 0.55), 0, 2.3, 'ekran');
   for (const q of QUEUES) add(rect(q.u - 0.05, q.u + 0.05, q.v0, q.v1), 0, 1, 'taśma kolejki');
   return out;
 }
@@ -95,7 +94,6 @@ export function furnishDworzec(city) {
     // Krótkie odcinki z OSM to schody ruchome na poziom niższy: bez nich piesi nie wchodzą w ladę informacji.
     t.paths = t.paths.filter((p) => { const q = p.p, n = q.length, a = toLocal(q[0] / 100, q[1] / 100), z = toLocal(q[n - 2] / 100, q[n - 1] / 100); return !(inside(...a) && inside(...z) && n <= 6 && Math.abs(a[1] - z[1]) < 1 && Math.abs(a[1]) < 11); });
   }
-  if (!WELLS.some((w) => w.hall)) for (const w of hallWells) { const a = toWorld(...w.a), e = toWorld(...w.b), L = Math.hypot(e[0] - a[0], e[1] - a[1]); WELLS.push({ a, b: e, w: w.w, n: w.n, L, ux: (e[0] - a[0]) / L, uz: (e[1] - a[1]) / L, hall: true }); }
   for (const [u, v] of SEATS) { const [x, z] = toWorld(u, v); at(x, z)?.props.push(PROP.BENCH, Math.round(x * 100), Math.round(z * 100), Math.round((A + (v > 0 ? Math.PI : 0)) * 1000), 200); }
   for (const [u, v] of [[-6, 18.4], [14, -18.6], [6.6, 18.4], [14, 18.6]]) { const [x, z] = toWorld(u, v); at(x, z)?.props.push(PROP.BIN, Math.round(x * 100), Math.round(z * 100), Math.round(A * 1000), 42); }
   // Betonowe donice wzdłuż podcieni; prześwity przy drzwiach zostają wolne.
