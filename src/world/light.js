@@ -24,11 +24,11 @@ export const light = {
   kwShade: { value: v4(0.005, 0, 0, 0) },   // tangens promienia tarczy słońca, okno bliskie włączone, teksel bliski i daleki (uv)
   kwSkyLight: { value: v4(1, 1, 1, 1) },    // światło nieba; w = albedo ziemi
   kwGround: { value: v4(0, 0, 0, 1) },      // światło odbite od nasłonecznionych powierzchni; w = udział odbić od ścian
-  kwLampCol: { value: v4(0.92, 0.72, 0.50, 1) },
+  kwLampCol: { value: v4(0.96, 0.71, 0.44, 1) },
   kwHaze: { value: v4(1, 1, 1, 6000) },     // barwa horyzontu (sRGB, jak na ekranie), zasięg mgiełki w metrach
   kwGlow: { value: v4(1, 1, 1, 0) },        // barwa i siła łuny przy słońcu
   kwMatA: { value: shared(new THREE.Matrix4()) }, kwMatB: { value: shared(new THREE.Matrix4()) }, // świat → okno cieni dalekie i bliskie (sky.js podstawia macierze świateł)
-  kwTone: { value: v4(1.2, 1.2, 0, 0) },    // kontrast i nasycenie krzywej tonalnej
+  kwTone: { value: v4(1.2, 1.2, 0, 0) },    // kontrast, nasycenie i ocieplenie krzywej tonalnej
 };
 for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) Object.assign(s.uniforms, light, under);
 
@@ -65,6 +65,7 @@ uniform vec4 kwTone;
 vec3 CustomToneMapping(vec3 color){
   const mat3 I = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
   const mat3 O = mat3(vec3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+  color *= 1. + kwTone.z * vec3(0.10, 0.01, -0.20); // balans bieli: o złotej godzinie aparat zostawia ciepło, a nie wyrównuje go do bieli
   color = I * (LINEAR_SRGB_TO_LINEAR_REC2020 * max(color * toneMappingExposure, vec3(0.)));
   color = agxDefaultContrastApprox(clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0., 1.));
   color = pow(max(color, vec3(0.)), vec3(kwTone.x)); float l = dot(color, vec3(0.2126, 0.7152, 0.0722)); color = max(l + kwTone.y * (color - l), vec3(0.));
@@ -116,7 +117,7 @@ vec3 kwFoliage(vec3 p){
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
-  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.10 * exp(-max(p.y, 0.) / 8.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.12 * exp(-max(p.y, 0.) / 20.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
   vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
   float gain = min((r2 + H * H) / (r2 + dy * dy), 3.2) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
@@ -207,12 +208,13 @@ const BOUNCE = `varying vec2 vUv; uniform sampler2D tS; uniform vec4 uSun; const
         if (s.g > 3. && r > 2.) { vec2 f = textureLod(tS, (q - d * 4. - B0) / BS, 0.).rg; float lit = clamp((s.g - f.r) / s.g, 0., 1.) * max(0., dot(-d, s2)), e = lit * s.g / (s.g + r * 0.7); wall += e; dir += d * e; break; }
         float w = r / (1. + r * r * 0.012); g += vec2(1. - smoothstep(0., 2.5, s.r), 1.) * w; r *= 1.27; } }
     gl_FragColor = vec4(g.x / max(g.y, 1e-3), dir / 24. * 2., wall / 24. * 2.); }`;
+// Oprawy uliczne świecą szeroko na boki, dlatego jezdnia między słupami i dół elewacji nie są czarne.
 // Jedna latarnia lub witryna = kwadrat dodawany do mapy; budynki rzucają cień (marsz po mapie wysokości).
 const LAMP_V = `attribute vec4 iAt; attribute vec4 iDir; varying vec2 w; varying vec4 vAt, vDir; void main(){ w = iAt.xz + position.xy * iAt.w; vAt = iAt; vDir = iDir; gl_Position = vec4((w - vec2(${BOX.x}., ${BOX.z}.)) / vec2(${BOX.w}., ${BOX.h}.) * 2. - 1., 0., 1.); }`;
 const LAMP_F = `varying vec2 w; varying vec4 vAt, vDir; ${HEAD.replace('varying vec2 vUv;', '')}
   void main(){ vec2 to = vAt.xz - w; float r = length(to), k = 1. - smoothstep(0.35, 1., r / vAt.w); if (k <= 0.) discard; float own = H(w), hidden = 0.;
     for (int i = 1; i < 10; i++) { float t = float(i) / 10.; if (H(w + to * t) > max(1.5, vAt.y * t + 0.6)) hidden = 1.; } if (vDir.z < 0.5 && (own > 2.5 || hidden > 0.5 && r > 1.5)) discard; // witryna świeci też pod podcień i markizę, których mapa z góry nie odróżnia od bryły
-    float front = vDir.z > 0.5 && vDir.z < 1.5 ? smoothstep(-0.15, 0.5, dot(-to / max(r, 0.01), vDir.xy) + (r < 0.6 ? 0.4 : 0.)) : 1., E = vDir.w * k * front / (r * r + vAt.y * vAt.y) * (vDir.z > 0.5 && vDir.z < 1.5 ? 1. : pow(vAt.y / sqrt(r * r + vAt.y * vAt.y), 2.4) * 1.25);
+    float front = vDir.z > 0.5 && vDir.z < 1.5 ? smoothstep(-0.15, 0.5, dot(-to / max(r, 0.01), vDir.xy) + (r < 0.6 ? 0.4 : 0.)) : 1., E = vDir.w * k * front / (r * r + vAt.y * vAt.y) * (vDir.z > 0.5 && vDir.z < 1.5 ? 1. : pow(vAt.y / sqrt(r * r + vAt.y * vAt.y), vAt.y > 6. ? 1.5 : 2.4) * 1.25);
     gl_FragColor = vec4(E, to * E, vAt.y * E); }`;
 
 // Szklane hole wieżowców i hoteli: czwórki x, z, nx, nz dopisuje decor/skorki.js.
@@ -267,7 +269,7 @@ export class LightMaps {
   }
   lamps(heads, shops, fixed = []) {
     const at = [], dir = [], M = new THREE.Matrix4();
-    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 24 : 21); dir.push(0, 0, 0, (y > 6 ? 390 : 120) * age); } }
+    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 36 : 21); dir.push(0, 0, 0, (y > 6 ? 430 : 120) * age); } }
     for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 11); dir.push(nx, nz, 1, 13); }
     for (let i = 0; i < hallSpots.length; i += 4) { const [x, z, nx, nz] = hallSpots.slice(i, i + 4); at.push(x + nx * 0.4, 2, z + nz * 0.4, 12); dir.push(nx, nz, 1, 9); }
     // Oprawy landmarków (maszty placu, podcienie, wejścia): ich świecące wierzchołki łączymy w źródła co 2,6 m.

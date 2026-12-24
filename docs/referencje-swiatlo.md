@@ -11,7 +11,7 @@ Zdjęcia z Wikimedia Commons, tylko oglądane; nic nie zostało odrysowane ani d
 | „Warszawa PKiN noca (1).jpg” i „(3).jpg” (29.08.2025) | plac Defilad z góry: kałuże światła pod masztami, jasne muzeum, barwy Pałacu |
 | „Green transformation of the square next to Rondo Dmowskiego … December 2026 (1).jpg” i „(4).jpg” | witryny i światło na chodniku |
 
-Przybliżone: natężenia i zasięgi lamp są dobrane na oko do zdjęć, nie zmierzone. Złota godzina (azymut 250°, wysokość 14°) i dzień (212°, 50°) to położenia słońca wybrane dla czytelnych cieni; nie znaleziono zdjęć porównawczych złotej godziny.
+Przybliżone: natężenia i zasięgi lamp są dobrane na oko do zdjęć, nie zmierzone. Złota godzina (azymut 278°, wysokość 20°, jak w Warszawie około 20 maja i 24 lipca, mniej więcej o 18:10) i dzień (212°, 50°) to położenia słońca wybrane dla czytelnych cieni; nie znaleziono zdjęć porównawczych złotej godziny.
 
 ## Nawierzchnie: barwa jezdni, płyt i torów (Wikimedia Commons, tylko do porównania wzrokowego i pomiaru barw)
 
