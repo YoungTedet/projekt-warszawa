@@ -3,7 +3,7 @@ import { Feet, SoftStick, GEST } from './gestures.js';
 import { B } from '../player/gamepad.js';
 
 const SIMPLE_KEYS = { KeyJ: 'kick', KeyK: 'heel', KeyL: 'shove', KeyU: 'varial', KeyO: 'tre', KeyE: 'grind', KeyI: 'grind', KeyQ: 'manual', KeyC: 'revert' };
-const CRUISE = 4; // W na klawiaturze rozpędza tylko do spokojnej jazdy, szybciej jeździ się odepchnięciami
+const CRUISE = 5.6; // samo W trzyma spokojną jazdę ok. 6 m/s; sprint to W z Shiftem, a w gestach także przytrzymana spacja
 
 export class SkateInput {
   constructor() { this.feet = new Feet(); this.stick = new SoftStick(); this.scheme = 'gesty'; this.sens = 1; this.device = 'klawiatura'; this.reset(); }
@@ -20,7 +20,7 @@ export class SkateInput {
     const k = (...c) => (c.some((x) => keys.has(x)) ? 1 : 0), press = this.press; this.press = {}; this.t += dt;
     if (!this.gest) {
       const w = k('KeyW', 'ArrowUp'); if (w && !this.wasW) press.skip = true; this.wasW = w; this.x = this.y = 0;
-      return { fwd: w, back: k('KeyS', 'ArrowDown'), side: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), crouch: k('Space'), grab: k('KeyG'), grindHold: k('KeyE', 'KeyI'), ...press };
+      return { fwd: w && (s.v < CRUISE || k('ShiftLeft', 'ShiftRight')) ? 1 : 0, back: k('KeyS', 'ArrowDown'), side: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), crouch: k('Space'), grab: k('KeyG'), grindHold: k('KeyE', 'KeyI'), ...press };
     }
     const air = s.state === 'air', m = s.switched ? -1 : 1, i = { gest: true, fwd: 0, back: 0, side: 0, over: 0, pump: 0, rock: 0 }; let x, y, gl, gr;
     if (this.device === 'pad') {
@@ -29,7 +29,7 @@ export class SkateInput {
     } else {
       const ax = k('ArrowRight') - k('ArrowLeft'), ay = k('ArrowUp') - k('ArrowDown'); if (ax || ay) { /* strzałki */ } else this.stick.mouse(mouse[0], mouse[1], this.sens / 150);
       this.stick.step(dt, { x: ax, y: ay, soft: k('ShiftLeft', 'ShiftRight') }, this.feet.crouch || this.feet.mode); x = this.stick.x; y = this.stick.y; gl = !!k('KeyQ'); gr = !!k('KeyE');
-      const w = k('KeyW'); i.side = k('KeyD') - k('KeyA'); i.back = k('KeyS'); i.over = w; i.mongo = !!k('KeyX') && !k('Space'); i.fwd = k('Space', 'KeyX') || (w && s.v < CRUISE) ? 1 : 0; if (s.man) i.rock = w - k('KeyS');
+      const w = k('KeyW'); i.side = k('KeyD') - k('KeyA'); i.back = k('KeyS'); i.over = w; i.mongo = !!k('KeyX') && !k('Space'); i.fwd = k('Space', 'KeyX') || (w && (s.v < CRUISE || k('ShiftLeft', 'ShiftRight'))) ? 1 : 0; if (s.man) i.rock = w - k('KeyS');
     }
     this.x = x; this.y = y; const grab = air && (gl || gr); i.grab = grab ? 1 : 0; i.pump = !air && (gl || gr || i.over) ? 1 : 0;
     if (grab) { const front = gl === (m > 0), toe = x * m; i.grabId = gl && gr ? 'double' : front ? (y > 0.5 ? 'nose' : toe > 0.5 ? 'mute' : 'melon') : y < -0.5 ? 'tail' : toe < -0.5 ? 'stale' : 'indy'; }

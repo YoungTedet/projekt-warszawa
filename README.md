@@ -55,7 +55,7 @@ Deską steruje się gestami stóp: przysiad w jedną stronę i szybki ruch w dru
 |---|---|---|
 | stopy i deska | prawa gałka | mysz albo strzałki |
 | skręt i balans, w locie obrót | lewa gałka | A D |
-| odepchnięcie, drugą nogą | A / ✕, X / □ | Spacja, X (samo W rozpędza do spokojnej jazdy) |
+| odepchnięcie, drugą nogą | A / ✕, X / □ | Spacja, X (przytrzymane: sprint; samo W trzyma spokojną jazdę, a W z Shiftem sprint) |
 | hamowanie, ze skrętem powerslide | B / ○ | S |
 | revert tuż po lądowaniu | lewa gałka w dół i na bok | C albo S z A lub D |
 | chwyt lewą i prawą ręką (na rampie pompowanie) | LT i RT / L2 i R2 | Q i E |

@@ -31,9 +31,9 @@ export function airArms(type, f, amp, spin, nollie, T) {
 
 // Zwykła jazda: ciężar na przedniej nodze, bark i wzrok w stronę jazdy, ręce luźne, kolana wybierają nierówności.
 export function cruise(T, v, toe, dist) {
-  const k = clamp(v / 7), w = 0.78 + 0.22 * Math.sin(T * 0.31), n = noise(T, 1), bump = clamp(v / 4) * (0.5 * Math.sin(dist * 5.1) + 0.5 * Math.sin(dist * 2.3 + 1)) * 0.009;
-  const c = 0.34 + 0.13 * k + 0.02 * n + Math.abs(toe) * 0.16 + bump * 2;
-  return { c, hipZ: 0.035 - 0.115 * w, pelvis: [0.3, 0, 0.09 * w], spine: [0.24, 0, -0.07 * w], chest: [0.3 + 0.04 * n, 0, -0.08 * w], look: [1.42 + 0.05 * n, 0.08, 0],
+  const k = clamp(v / 7), tuck = clamp((v - 6) / 5), w = 0.78 + 0.22 * Math.sin(T * 0.31), n = noise(T, 1), bump = clamp(v / 4) * (0.5 * Math.sin(dist * 5.1) + 0.5 * Math.sin(dist * 2.3 + 1)) * 0.009;
+  const c = 0.34 + 0.13 * k + 0.2 * tuck + 0.02 * n + Math.abs(toe) * 0.16 + bump * 2;
+  return { c, hipZ: 0.035 - 0.115 * w, pelvis: [0.3, 0.1 * tuck, 0.09 * w], spine: [0.24, 0.12 * tuck, -0.07 * w], chest: [0.3 + 0.04 * n, 0.1 * tuck, -0.08 * w], look: [1.42 + 0.05 * n, 0.08, 0],
     hF: [0.14 + 0.03 * n, -0.05 + 0.1 * k + 0.02 * noise(T, 5) + bump * 3, -0.3 - 0.1 * k], hB: [0.17 - 0.03 * n - 0.1 * k, 0.02 + 0.07 * k + 0.02 * noise(T, 8) + bump * 4, 0.27 + 0.13 * k], yawF: 0.52, yawK: 0.12 + 0.03 * n };
 }
 

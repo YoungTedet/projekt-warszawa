@@ -9,7 +9,8 @@ import { stairLeap, gain } from './leap.js';
 
 const PI = Math.PI, DEG = PI / 180;
 export const TUNE = {
-  gravity: 9.4, radius: 0.3, height: 1.75, step: 0.09, maxPush: 7.6,
+  gravity: 9.4, radius: 0.3, height: 1.75, step: 0.09,
+  maxPush: 9.7, push: 3.1, roll: 0.1, air: 0.004, rush: 12, // do tylu m/s da się odpychać, siła odepchnięcia z miejsca, opór toczenia (m/s²) i powietrza (razy v²); od rush opór rośnie szybciej, więc na zjazdach kończy się na ok. 14 m/s
   popMin: 2.5, popRange: 1.6, chargeFull: 0.42, chargeHold: 0.32, // idealne wybicie: 0,42–0,74 s ładowania
   flickMin: 1.7, flickRange: 2.4, // wybicie gestem: większa różnica między niedbałym a pełnym
   spinMax: 5.4, spinWind: 2.6, spinAccel: 17, windSpin: 3.0,
@@ -20,7 +21,7 @@ export const TUNE = {
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
   runOut: 5.2, // wolniejsza wpadka kończy się zbiegnięciem z deski, szybsza upadkiem
   rampLaunch: 1.1, // o tyle m/s musi urwać się wznoszenie, żeby deska wyskoczyła z krawędzi rampy
-  grindReach: 0.7, crash: 2.4, // klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
+  grindReach: 0.7, crash: 2.4, bump: 3.2, // strata prędkości na przeszkodzie, od której jest gleba (bump: tuż po pierwszym odepchnięciu przy ścianie); grindReach: klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
   skid: 6.2, // hamowanie ciała ślizgającego się po ziemi po glebie, m/s²
   swap: 0.3, turnHold: 0.2, exitHold: 0.18, // najkrótszy odstęp między zmianami rodzaju ślizgu, przytrzymanie gałki w bok
 };
@@ -54,7 +55,7 @@ export class Skater {
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
   place(x, z, yaw, y = 0) {
     if (this.tail) this.commit();
-    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
+    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, shock: 0, hitN: 0, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
       flip: null, flips: [], line: [], ids: [], points: 0, quality: 1, bal: 0, balV: 0, grind: null, grindT: 0, regrind: 0, exitGoal: 0, exitSlide: false, airT: 0, bailT: 0, popY: y, peak: y, popped: false, combo: 1, idle: 9, landT: 9, prevCrouch: false, from: [x, z] });
   }
   get yaw() { return this.dir + this.body; }
@@ -124,11 +125,13 @@ export class Skater {
     const [fx, fz] = this.fwd(), ox = this.x, oz = this.z;
     this.world.move(this, fx * this.v * k * dt, fz * this.v * k * dt, this.y, TUNE.radius, this.state === 'air' && this.vy < 0 && this.y < -0.3 ? TUNE.tuck : TUNE.height, TUNE.step); // spadając do przejścia, jeździec jest skulony i mieści się pod nadprożem
     const dx = (this.x - ox) / dt, dz = (this.z - oz) / dt, along = dx * fx + dz * fz, lost = this.v * k - along;
+    this.hitN--;
     if (lost > 0.02 * this.v + 0.01) {
+      this.shock = (this.hitN > 0 ? this.shock : 0) + lost; this.hitN = 4; // uderzenie w połowie kroku dzieli stratę na dwa kroki, więc liczy się suma
       const q = this.lock; if (q && this.state === 'air') { // bok murku zatrzymuje tylko ruch w poprzek: deska wznosi się tuż przy nim
         const push = (fx * q.ux + fz * q.uz) * this.v - (dx * q.ux + dz * q.uz); if (Math.abs(push) < 1.2 && this.y > this.lineY(q) - 0.75) { const sp = Math.hypot(dx, dz); if (sp > 0.2) this.face(Math.atan2(-dx, -dz)); this.v = sp; return; }
       }
-      if (lost > TUNE.crash) { if (this.riser()) return this.bail('Schody', { up: true }); this.bail('Uderzenie', { near: this.state === 'air' ? this.near : null }); return; }
+      if (this.shock > (this.state === 'roll' && this.sincePush < 0.6 && this.v < 4 ? TUNE.bump : TUNE.crash)) { if (this.riser()) return this.bail('Schody', { up: true }); this.bail('Uderzenie', { near: this.state === 'air' ? this.near : null }); return; }
       const sp = Math.hypot(dx, dz);
       if (sp > 0.3 && this.state === 'roll') this.dir = Math.atan2(-dx, -dz);
       this.v = Math.min(this.v, sp / k);
@@ -141,11 +144,11 @@ export class Skater {
     else if (this.man && inp.manual) this.endManual();
     const g = this.world.slope(this.x, this.z, this.y);
     this.more = !!inp.fwd && !inp.back && !g && this.v < TUNE.maxPush; // będzie następne odepchnięcie (tylko dla animacji)
-    if (inp.fwd && !inp.back && !g && !this.man && !this.rev && !this.charging && this.pushT <= 0 && this.v < TUNE.maxPush) { this.pushV = (this.v < 1.5 ? 2.3 : 1.75) * (1 - this.v / (TUNE.maxPush + 1.2)) * this.help.push * (inp.mongo ? 0.9 : 1); this.mongo = !!inp.mongo; this.pushT = 0.72; this.sincePush = 0; this.emit('push'); }
+    if (inp.fwd && !inp.back && !g && !this.man && !this.rev && !this.charging && this.pushT <= 0 && this.v < TUNE.maxPush) { this.pushV = TUNE.push * (1 - this.v / (TUNE.maxPush + 1.1)) * this.help.push * (inp.mongo ? 0.9 : 1); this.mongo = !!inp.mongo; this.pushT = 0.72; this.sincePush = 0; this.emit('push'); }
     // Prędkość rośnie wtedy, gdy stopa pcha ziemię, a nie skokiem na początku ruchu.
     if (this.pushV) { if (this.charging || this.man) this.pushV = 0; else if (this.sincePush > 0.1) { const k = Math.min(1, dt / 0.26); this.pushed = (this.pushed ?? 0) + k; this.v += this.pushV * Math.min(k, 1 - this.pushed + k); if (this.pushed >= 1) this.pushV = this.pushed = 0; } } else this.pushed = 0;
     if (this.surface && (this.dragT -= dt) <= 0) { this.dragT = 0.12; this.drag = this.surface(this.x, this.z) || 0; }
-    this.v = Math.max(0, this.v - (0.2 + this.drag * Math.min(1, this.v / 2) + 0.011 * this.v * this.v + (inp.back && !this.man && !this.slide ? 5.5 : 0) + Math.abs(this.lean) * this.v * 0.035 + Math.abs(this.slide) * TUNE.slideDrag) * dt);
+    this.v = Math.max(0, this.v - (TUNE.roll + this.drag * Math.min(1, this.v / 2) + TUNE.air * this.v * this.v + 0.4 * Math.max(0, this.v - TUNE.rush) ** 2 + (inp.back && !this.man && !this.slide ? 5.5 + 0.3 * this.v : 0) + Math.abs(this.lean) * this.v * 0.035 + Math.abs(this.slide) * TUNE.slideDrag) * dt);
     // Powerslide: hamowanie ze skrętem stawia deskę w poprzek i zdziera prędkość.
     const want = inp.back && inp.side && !this.man && !this.rev && !this.charging && this.v > (this.slide ? 1 : TUNE.slideMin) ? Math.max(-1, Math.min(1, inp.side * 1.4)) : 0;
     if (want && !this.slide) this.emit('slide');
@@ -158,13 +161,13 @@ export class Skater {
     if (this.man && !this.stepManual(inp, dt)) return;
     // Skręt wchodzi miękko, a puszczony klawisz szybko prostuje deskę.
     this.lean += (inp.side * (this.charging ? 0.22 : this.slide ? 0.45 : this.rev ? 0.35 : 1) - this.lean) * Math.min(1, dt * (inp.side ? 6.5 : 10));
-    this.dir -= this.lean * dt * (this.v < 0.4 ? 1.9 : 2.3 / (1 + this.v * 0.13));
+    this.dir -= this.lean * dt * (this.v < 0.4 ? 1.9 : 2.3 / (1 + this.v * 0.13 + 0.012 * Math.max(0, this.v - 6) ** 2)); // im szybciej, tym szerszy łuk
     // Rampa: grawitacja hamuje pod górę, rozpędza w dół i ściąga na bok przy jeździe skosem.
     let cos = 1;
     if (g) {
       let [fx, fz] = this.fwd(); const up = g[0] * fx + g[1] * fz, side = -g[0] * fz + g[1] * fx;
       cos = 1 / Math.sqrt(1 + up * up);
-      this.v -= TUNE.gravity * up * cos * dt; if (inp.pump && up < -0.05 && this.v < 9) this.v += 2.6 * Math.min(1, -up * 2) * dt; this.dir += (TUNE.gravity * side * cos * dt) / Math.max(1.2, this.v);
+      this.v -= TUNE.gravity * up * cos * dt; if (inp.pump && up < -0.05 && this.v < TUNE.rush) this.v += 2.6 * Math.min(1, -up * 2) * dt; this.dir += (TUNE.gravity * side * cos * dt) / Math.max(1.2, this.v);
       if (this.v < 0) { this.v = -this.v; this.dir = wrap(this.dir + PI); this.switched = !this.switched; this.pitch = -this.pitch; this.lean = 0; this.pushT = this.pushV = 0; this.emit('fakie'); }
     }
     if (this.kerbs && !g && this.y < 0.2 && this.y > -0.3 && !this.kerbAhead(inp, dt)) return;

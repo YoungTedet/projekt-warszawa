@@ -19,7 +19,7 @@ import { B, nameOf } from '../player/gamepad.js';
 import { PLACES } from '../../config/places.js';
 
 const KEY = 'warszawa3d.deska', calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DRAG = { trawa: 2.4, kostka: 0.3, szyna: 0.25, asfalt: 0.06, drewno: 0.05 }; // opór nawierzchni w m/s²
+const DRAG = { trawa: 3.8, kostka: 0.6, szyna: 0.25, asfalt: 0.06, drewno: 0.05 }; // opór nawierzchni w m/s²
 const SETTINGS = { scheme: 'gesty', level: 'normalny', goofy: false, rumble: true, sens: 1, stick: true };
 const NONE = { fwd: 0, back: 0, side: 0, crouch: 0 }, B_LB = B.LB, B_UP = B.UP;
 const cap = (t) => t[0].toUpperCase() + t.slice(1), num = (v, d = 0) => v.toFixed(d).replace('.', ',');

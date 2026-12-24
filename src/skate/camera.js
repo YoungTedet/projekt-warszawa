@@ -47,7 +47,7 @@ export class SkateCam {
     for (let k = 1; k <= 8 && W.hits(x, z, y - 0.12, 0.12, 0.24); k++) { const q = k / 8; x += (s.x - x) * q; z += (s.z - z) * q; y += (s.y + 1.75 - y) * q; }
     // Na schodach pod ziemię kamera schodzi za deską i zostaje pod stropem, a nad stopniami, które ma za sobą.
     const top = s.y < -0.3 && W.under ? Math.min(W.under.ceil(s.x, s.z, s.y), W.under.ceil(x, z, y - 0.6)) - 0.25 : Infinity;
-    y = Math.max(Math.min(0.25, s.y + 0.85), Math.min(y, top), W.floor(x, z, Math.max(s.y + 0.5, y)) + 0.3); this.fov += (C.fov + Math.min(15, s.v * 1.8) - this.fov) * near(dt, 4);
+    y = Math.max(Math.min(0.25, s.y + 0.85), Math.min(y, top), W.floor(x, z, Math.max(s.y + 0.5, y)) + 0.3); this.fov += (C.fov + Math.min(24, s.v * 1.85) - this.fov) * near(dt, 4);
     return { x, y, z, yaw: this.yaw, pitch: pitch - Math.atan2(this.up, Math.max(1, this.dist)) * 0.8, fov: this.fov };
   }
 }

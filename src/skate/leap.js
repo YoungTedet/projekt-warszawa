@@ -1,7 +1,7 @@
-// Pomoc przy skoku nad całymi schodami: po czystym wybiciu tuż przed krawędzią dodaje brakującą prędkość, i tylko tyle.
+// Pomoc przy skoku nad całymi schodami: po czystym wybiciu tuż przed krawędzią dodaje brakującą prędkość albo zdejmuje nadmiar, i tylko tyle.
 // Zakres dobrych prędkości wynika z próbnych lotów nad prawdziwą geometrią (długość, wysokość, nadproże), więc działa na każdych schodach. Bez DOM i three.js.
 import { onStairs } from './stand.js';
-const DT = 1 / 60, SPREAD = 0.45, LEAST = 0.55, ease = (t) => t * t * (3 - 2 * t); // przez tyle s prędkość narasta; LEAST: najmniejsza część potrzebnej prędkości, od której pomoc działa
+const DT = 1 / 60, SPREAD = 0.45, LEAST = 0.55, MOST = 0.62, ease = (t) => t * t * (3 - 2 * t); // przez tyle s prędkość narasta; LEAST: najmniejsza część potrzebnej prędkości, od której pomoc działa; MOST: do jakiej części pomoc zwalnia za szybki najazd, żeby nie uderzyć w nadproże ani ścianę za schodami
 export const gain = (t) => ease(Math.min(1, t / SPREAD));
 
 // Próbny lot z prędkością rosnącą od v0 do V: wysokość lądowania albo null (stopnie, ściana, nadproże, ten sam poziom).
@@ -23,6 +23,7 @@ export function stairLeap(world, s, power, T) {
   for (let d = 0.05; d <= reach && !near; d += 0.1) { const x = s.x + fx * d, z = s.z + fz * d, f = world.floor(x, z, s.popY, 0.02); near = f < s.popY - 0.02 && onStairs(world, x, z, f); }
   if (!near) return null;
   const own = fly(world, s, s.v, T); if (own !== null) return { add: 0, y: own };
+  for (let V = s.v - 0.1; V >= s.v * MOST; V -= 0.1) if (fly(world, s, V, T) !== null) { const W = V - 0.25, f = fly(world, s, W, T), U = f === null ? V : W; return { add: U - s.v, y: f ?? fly(world, s, V, T) }; } // za szybko: najmniejsze zwolnienie z małym zapasem
   let lo = 0, hi = 0, y = 0; for (let V = s.v + 0.1; V <= s.v / LEAST + 0.8; V += 0.1) { const f = fly(world, s, V, T); if (f !== null) { lo ||= V; hi = V; y = f; } else if (lo) break; }
   const V = Math.min((lo + hi) / 2, lo + 0.4); return lo && s.v >= V * LEAST ? { add: V - s.v, y } : null; // za wolny najazd: bez pomocy
 }
