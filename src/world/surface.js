@@ -81,6 +81,7 @@ const GRASS = `
 const PATTERN = {
   asphalt: `
     float worn = clamp(vColor.b / max(vColor.r, 1e-3) - 1., 0., 1.); if (worn > 0.) diffuseColor.b = diffuseColor.r * 0.965; // zużycie przed światłami (roadRibbon w ground.js)
+    if (diffuseColor.r < diffuseColor.b * 1.6) diffuseColor.rgb *= vec3(0.77, 0.87, 1.09); // bez czerwonych dróg rowerowych. // Marszałkowska na zdjęciu z 2024 r.: chłodna, ciemna szarość (92, 100, 105); barwa wierzchołka musi zostać ciepła, bo niesie zużycie
     float big = nFbm(gp * 0.09), mid = nFbm(gp * 0.7);
     k *= 0.88 + 0.24 * big; k *= 0.94 + 0.12 * mid;
     k *= 1. + (nVal(gp * 150.) - 0.5) * 0.42 * fade(110.) + (nVal(gp * 61.) - 0.5) * 0.20 * fade(61.) + (nVal(gp * 17.) - 0.5) * 0.07 * fade(17.);

@@ -19,13 +19,14 @@ const AO = (steps) => `${DEPTH} uniform vec2 uPx;
     vec3 r = ray(vUv); float g, z = far(vUv, r, g); if (z > 160.) { gl_FragColor = vec4(1.); return; }
     float R = 1.5 + z * 0.03; vec3 p = r * z, n = vec3(0., 1., 0.); // dalej większy promień, bo mniejszy byłby węższy niż piksel
     if (g < 0.5) { vec3 a = at(vUv + vec2(uPx.x, 0.)) - p, b = p - at(vUv - vec2(uPx.x, 0.)), c = at(vUv + vec2(0., uPx.y)) - p, d = p - at(vUv - vec2(0., uPx.y)); n = normalize(cross(dot(a, a) < dot(b, b) ? a : b, dot(c, c) < dot(d, d) ? c : d)); }
+    // Z bliska mocniej (potęga 1,7), żeby stopy i koła stały na ziemi.
     // Horyzont w czterech kierunkach po kilka próbek (4 w pełnym, 2 w oszczędnym), gęściej przy punkcie. Obrót powtarza się co 4 × 4 piksele, czyli tyle, ile wygładza BLUR, więc nie zostaje ziarno.
     vec2 q4 = mod(floor(gl_FragCoord.xy), 4.); float spin = (q4.x * 4. + mod(q4.y * 7. + q4.x * 2., 16.)) / 16., jump = fract(q4.x * 0.25 + q4.y * 0.5625 + 0.125), sum = 0.; vec2 s = min(R / z, 0.7) / (2. * uTan);
     for (int i = 0; i < 4; i++) { float t = (float(i) + spin) * 1.570796, top = 0.; vec2 d = vec2(cos(t), sin(t)) * s;
       for (int j = 0; j < ${steps}; j++) { float k = (float(j) + 0.35 + 0.65 * jump) / ${steps}.; vec2 uv = vUv + d * k * k; if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) break;
         vec3 v = at(uv) - p; float q = dot(v, v); top = max(top, max(0., 1. - q / (R * R)) * (dot(v, n) - 0.008 - z * 0.0012) / sqrt(q + 1e-4)); }
       sum += top; }
-    gl_FragColor = vec4(mix(max(0., 1. - sum * 0.50), 1., smoothstep(90., 160., z)));
+    gl_FragColor = vec4(mix(pow(max(0., 1. - sum * 0.50), 1.7 - 0.7 * smoothstep(5., 22., z)), 1., smoothstep(90., 160., z)));
   }`;
 const BLUR = `${DEPTH} uniform sampler2D tAo; uniform vec2 uPx;
   void main(){ float g, z = far(vUv, ray(vUv), g), s = 0., w = 0.;

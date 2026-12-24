@@ -101,7 +101,8 @@ vec3 kwAmbient(vec3 p, vec3 n){
 // To samo dla liści, taniej: kierunek liścia prawie się nie liczy, więc wystarczą dwa odczyty map. Liczyć w pikselach: drzewa mają 10 mln wierzchołków.
 vec3 kwFoliage(vec3 p){
   vec2 uv = (p.xz - kwBox.xy) * kwBox.zw; float o = kwSky = kwOpenness(p, vec3(0.)); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), kwEdge(uv));
-  return kwSkyLight.rgb * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w);
+  float low = pow(1. - clamp(kwSunDir.y, 0., 1.), 2.) * (1. - kwSunDir.w); // niskie słońce rozprasza się w koronach i ociepla też ich cień
+  return kwSkyLight.rgb * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.55 * o;
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
@@ -166,7 +167,7 @@ IncidentLight directLight; directLight.color = vec3(0.); directLight.direction =
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
     if (receiveShadow && kwSunDir.w < 0.5) { vDirectionalShadowCoord[0] = kwMatA * vec4(kwP + kwN * 0.10, 1.); vDirectionalShadowCoord[1] = kwMatB * vec4(kwP + kwN * 0.025, 1.); kwLit = kwSun(kwN); }
   #endif
-  if (dot(kwBump, kwBump) > 0.) { kwN = normalize(kwN + kwBump); geometryNormal = normalize(mat3(viewMatrix) * kwN); } // po cieniach: na nachyleniu z tekstury mapa cieni zacieniałaby samą siebie
+  if (dot(kwBump, kwBump) > 0.) { kwN = normalize(kwN + kwBump * mix(0.55, 1., max(kwSunDir.w, smoothstep(0.2, 0.6, kwSunDir.y)))); geometryNormal = normalize(mat3(viewMatrix) * kwN); } // po cieniach: na nachyleniu z tekstury mapa cieni zacieniałaby samą siebie
   bool kwU = kwBelow(kwP); if (kwU) kwLit *= kwShaft(kwP, kwSunDir.xyz); // pod ziemią: underground/light.js
   directLight.color *= kwLit; RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
 #endif
@@ -201,9 +202,11 @@ const LAMP_V = `attribute vec4 iAt; attribute vec4 iDir; varying vec2 w; varying
 const LAMP_F = `varying vec2 w; varying vec4 vAt, vDir; ${HEAD.replace('varying vec2 vUv;', '')}
   void main(){ vec2 to = vAt.xz - w; float r = length(to), k = 1. - smoothstep(0.35, 1., r / vAt.w); if (k <= 0.) discard; float own = H(w), hidden = 0.;
     for (int i = 1; i < 10; i++) { float t = float(i) / 10.; if (H(w + to * t) > max(1.5, vAt.y * t + 0.6)) hidden = 1.; } if (vDir.z < 0.5 && (own > 2.5 || hidden > 0.5 && r > 1.5)) discard; // witryna świeci też pod podcień i markizę, których mapa z góry nie odróżnia od bryły
-    float front = vDir.z > 0.5 && vDir.z < 1.5 ? smoothstep(-0.15, 0.5, dot(-to / max(r, 0.01), vDir.xy) + (r < 0.6 ? 0.4 : 0.)) : 1., E = vDir.w * k * front / (r * r + vAt.y * vAt.y) * (vDir.z > 0.5 && vDir.z < 1.5 ? 1. : pow(vAt.y / sqrt(r * r + vAt.y * vAt.y), 1.4) * 1.15);
+    float front = vDir.z > 0.5 && vDir.z < 1.5 ? smoothstep(-0.15, 0.5, dot(-to / max(r, 0.01), vDir.xy) + (r < 0.6 ? 0.4 : 0.)) : 1., E = vDir.w * k * front / (r * r + vAt.y * vAt.y) * (vDir.z > 0.5 && vDir.z < 1.5 ? 1. : pow(vAt.y / sqrt(r * r + vAt.y * vAt.y), 2.4) * 1.25);
     gl_FragColor = vec4(E, to * E, vAt.y * E); }`;
 
+// Szklane hole wieżowców i hoteli: czwórki x, z, nx, nz dopisuje decor/skorki.js.
+export const hallSpots = [];
 // Materiał opraw (lampMaterial w furniture.js) poznajemy po shaderze, bo import stamtąd zamknąłby pętlę modułów.
 const GLOWING = new WeakMap(), glowing = (m) => { if (!m?.isMaterial) return false; let g = GLOWING.get(m); if (g === undefined) GLOWING.set(m, g = String(m.onBeforeCompile).includes('bool head = vColor.r > 2.')); return g; };
 
@@ -239,7 +242,7 @@ export class LightMaps {
       else if (o.isPoints && o.renderOrder === 6) { heads.push(o); k += at.position.count; }
       else if (o.isInstancedMesh && at.iShop) { shops.push(o); k += o.count; }
     });
-    const sign = `${solid.length}|${heads.length}|${shops.length}|${k}`; if (!solid.length) return;
+    k += hallSpots.length; const sign = `${solid.length}|${heads.length}|${shops.length}|${k}`; if (!solid.length) return;
     if (sign === this.sign) { this.calm++; return; } this.calm = 0;
     if (sign !== this.seen) { this.seen = sign; return; } // czekamy, aż przestanie przybywać
     this.sign = sign;
@@ -254,8 +257,9 @@ export class LightMaps {
   }
   lamps(heads, shops, fixed = []) {
     const at = [], dir = [], M = new THREE.Matrix4();
-    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 25 : 16); dir.push(0, 0, 0, y > 6 ? 360 : 80); } }
+    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 24 : 16); dir.push(0, 0, 0, (y > 6 ? 390 : 80) * age); } }
     for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 11); dir.push(nx, nz, 1, 13); }
+    for (let i = 0; i < hallSpots.length; i += 4) { const [x, z, nx, nz] = hallSpots.slice(i, i + 4); at.push(x + nx * 0.4, 2, z + nz * 0.4, 12); dir.push(nx, nz, 1, 9); }
     // Oprawy landmarków (maszty placu, podcienie, wejścia): ich świecące wierzchołki łączymy w źródła co 2,6 m.
     for (const o of fixed) {
       const p = o.geometry.attributes.position, c = o.geometry.attributes.color; o.updateWorldMatrix(true, false); const v = new THREE.Vector3();

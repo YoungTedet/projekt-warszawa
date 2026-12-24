@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { NOISE } from '../../world/noise.js';
 import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from '../../world/glass.js';
 import { SKINS, MODE } from '../skorki.js';
+import { hallSpots } from '../../world/light.js';
 
 let shared;
 // Atrybuty: color = rama lub płyta, aGlass = (barwa szkła, rodzaj + 16·przęsło·20 + 4096·kondygnacja·20), aSkin = (u, v, tryb, ziarno), aSpec = (lo, hi, fx, gap).
@@ -167,6 +168,7 @@ export default function skorki() {
             const A = out[i], B = out[j], n = H ? L / H.hi : 0, v = (P, y, nn, uu) => (H ? mb.vert([P[0], y, P[1]], nn, ((uu - u0) / bays) * n, y, H) : mb.vert([P[0], y, P[1]], nn, uu * scale, (y - b0) / fl, o));
             const a0 = v(A, a, na, ua), a1 = v(A, b, na, ua), b1 = v(B, b, nb, ub), c0 = v(B, a, nb, ub);
             mb.tri(a0, a1, b1); mb.tri(a0, b1, c0);
+            if (H && b - a > 2.2) for (let t = 2; t < l - 0.5; t += 4) hallSpots.push(A[0] + ((B[0] - A[0]) * t) / l, A[1] + ((B[1] - A[1]) * t) / l, N[i][0], N[i][1]); // nocą hol świeci na chodnik
           }
         }
       }

@@ -87,11 +87,11 @@ vec3 mPaint(vec3 c) {
   int k = int(vTile.z + .5); vec2 p = vTile.xy, dx = dFdx(p), dy = dFdy(p); float a = vTile.w, tk = texOn(), px = max(length(dx), length(dy));
   if (k == 1) { // granit lastryko: ciemne i jasne ziarna, płyty 60 x 60; a = siła ziarna (0 = pełna)
     vec2 q = p * 62., r = p * 26.; float f = mFade(q), g = mFade(r);
-    float n = (mHash(floor(q)) - .5) * .5 * f + (mNoise(r) - .5) * .42 * g + (mNoise(p * .55) - .5) * .1;
+    float n = (mHash(floor(q)) - .5) * .26 * f + (mNoise(r) - .5) * .34 * g + (mNoise(p * .55) - .5) * .1;
     c *= 1. + n * (a > 0. ? a : 1.); c = mix(c, c * .72, max(mLine(p.x / .6, .004), mLine(p.y / .6, .004)) * .5);
     // Zdjęcie granitu (Poly Haven), osobne przesunięcie na płytę; płyty różnią się tonem, środek przejścia jest wytarty, przy fugach i plamami zostaje brud.
     vec2 id = floor(p / .6), e = abs(fract(p / .6) - .5); float s = 1. - smoothstep(.10, .5, px), wear = mNoise(p * .38 + 5.), spot = mNoise(p * 2.3 + 11.) * mNoise(p * .9);
-    if (tk > 0.) { vec4 t = texCell(${TEX.granit}, p, id, dx, dy); c *= mix(1., mix(1., t.x, .85), tk * (a > 0. ? .5 + .5 * a : 1.)); }
+    if (tk > 0.) { vec4 t = texCell(${TEX.granit}, p, id, dx, dy); c *= mix(1., mix(1., t.x, .85 * (1. - smoothstep(.006, .03, px))), tk * (a > 0. ? .5 + .5 * a : 1.)); }
     c *= mix(1., .90 + .20 * mHash(id + 3.), s); c *= 1. - .20 * smoothstep(.40, .5, max(e.x, e.y)) * s * (1. - .6 * wear); c *= .88 + .22 * wear; c = mix(c, c * vec3(.62, .58, .53), .45 * smoothstep(.40, .68, spot));
     mGloss = .55 * (.55 + .45 * wear) * (1. - .7 * smoothstep(.34, .62, spot));
   } else if (k == 2) { // kafle z ciemną fugą; a = bok kafla
