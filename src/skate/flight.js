@@ -23,7 +23,9 @@ export function flightOf(s, g, floor) {
   }
   if (s.grabbing) pitch *= 0.2;
   const legs = rise ? lerp(Math.max(0.62, LEGS(f)), LEGS(f), high) + (flip ? 0.13 * Math.sin(clamp(a) * Math.PI) : 0) : s.left ? lerp(0.6, 0.74, ease(clamp(f / 0.4))) - 0.1 * Math.sin(clamp((f - 0.3) / 0.7) * Math.PI) : lerp(0.66, 0.56, Math.sin(clamp(f) * Math.PI)); // po ślizgu: odepchnięcie od krawędzi, lekkie podciągnięcie kolan, nogi gotowe na ziemię
-  return { f, rise, high, near, a, pitch, legs: lerp(legs, 0.73, ease(near)), lift: 0.06 * Math.sin(f * Math.PI) * (1 - ease(near)), drop: flip ? 0.11 * Math.sin((a % 1) * Math.PI) : 0 };
+  // Lot poniżej miejsca wybicia: kolana zostają podciągnięte, a nogi prostują się dopiero w ostatniej ćwierci sekundy.
+  const low = s.leap?.y ?? floor, wait = s.vy < 0 && !s.lock && s.popY - low > 0.4 ? ease(clamp(((fallTime(s.y, s.vy, low, g) ?? 0) - 0.1) / 0.2)) : 0;
+  return { f, rise, high, near, a, pitch, legs: lerp(lerp(legs, 0.47, wait), 0.73, ease(near)), lift: 0.06 * Math.sin(f * Math.PI) * (1 - ease(near)), drop: flip ? 0.11 * Math.sin((a % 1) * Math.PI) : 0 };
 }
 
 // Praca stóp w trikach, w układzie jeźdźca (+x palce, −z nos). on: 1 na desce, 0 w powietrzu; x, y, z: miejsce nad blatem, gdy stopa jest w powietrzu.

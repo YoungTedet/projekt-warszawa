@@ -4,6 +4,7 @@ import { FLIPS, GRINDS, GRABS, describeAir, sideOf } from './tricks.js';
 import { findLock, bend, fallTime, CONTACT } from './lock.js';
 import { KERB } from './kerbs.js';
 import { stand, restart, onStairs } from './stand.js';
+import { stairLeap, gain } from './leap.js';
 
 const PI = Math.PI, DEG = PI / 180;
 export const TUNE = {
@@ -24,14 +25,14 @@ export const TUNE = {
 };
 // Poziomy różnią się pomocą: łapaniem deski, przyciąganiem do krawędzi, balansem i prostowaniem przed lądowaniem. Fizyka jest ta sama, tylko hardcore wybija niżej.
 //  catch: kto łapie deskę; reach: z jakiej odległości stopy trafiają na krawędź; bal: jak szybko ucieka balans; land i fix: dopuszczalny błąd kąta i ile z niego postać sama domyka;
-//  save: od jakiej części obrotu deski udaje się ją jeszcze zdeptać; floor: najsłabsze wybicie; push: siła odepchnięcia; points: mnożnik punktów.
+//  save: od jakiej części obrotu deski udaje się ją jeszcze zdeptać; floor: najsłabsze wybicie; push: siła odepchnięcia; points: mnożnik punktów; leap: pomoc przy skoku nad schodami [najdalej tyle m przed krawędzią, najsłabsze wybicie].
 export const LEVELS = {
-  latwy: { name: 'Łatwy', catch: 'auto', reach: 1.05, near: 0.36, lift: 0.32, steep: 68 * DEG, pull: 90, bal: 0.2, land: 66 * DEG, fix: 60 * DEG, save: 0.72, floor: 0.75, pop: 1, push: 1.12, points: 0.7 },
-  normalny: { name: 'Normalny', catch: 'auto', reach: 0.8, near: 0.25, lift: 0.17, steep: 62 * DEG, pull: 55, bal: 0.6, land: 50 * DEG, fix: 42 * DEG, save: 0.9, floor: 0.15, pop: 1, push: 1, points: 1 },
-  hardcore: { name: 'Hardcore', catch: 'self', reach: 0.38, near: 0.12, lift: 0.04, steep: 48 * DEG, pull: 22, bal: 1, land: 36 * DEG, fix: 16 * DEG, save: 2, floor: 0.1, pop: 0.86, push: 0.88, points: 1.5 },
+  latwy: { name: 'Łatwy', catch: 'auto', reach: 1.05, near: 0.36, lift: 0.32, steep: 68 * DEG, pull: 90, bal: 0.2, land: 66 * DEG, fix: 60 * DEG, save: 0.72, floor: 0.75, pop: 1, push: 1.12, points: 0.7, leap: [1.1, 0.75] },
+  normalny: { name: 'Normalny', catch: 'auto', reach: 0.8, near: 0.25, lift: 0.17, steep: 62 * DEG, pull: 55, bal: 0.6, land: 50 * DEG, fix: 42 * DEG, save: 0.9, floor: 0.15, pop: 1, push: 1, points: 1, leap: [0.8, 0.8] },
+  hardcore: { name: 'Hardcore', catch: 'self', reach: 0.38, near: 0.12, lift: 0.04, steep: 48 * DEG, pull: 22, bal: 1, land: 36 * DEG, fix: 16 * DEG, save: 2, floor: 0.1, pop: 0.86, push: 0.88, points: 1.5, leap: [0.45, 0.9] },
 };
 // Sterowanie proste (klawisze trików): deskę zawsze łapie się drugim naciśnięciem, chyba że poziom jest łatwy.
-export const SIMPLE = { name: 'Proste', catch: 'self', reach: 0.8, near: 0.25, lift: 0.17, steep: 62 * DEG, pull: 55, bal: 1, land: TUNE.landOk, fix: 42 * DEG, save: 2, floor: 0.15, pop: 1, push: 1, points: 1 };
+export const SIMPLE = { name: 'Proste', catch: 'self', reach: 0.8, near: 0.25, lift: 0.17, steep: 62 * DEG, pull: 55, bal: 1, land: TUNE.landOk, fix: 42 * DEG, save: 2, floor: 0.15, pop: 1, push: 1, points: 1, leap: [0.8, 0.8] };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const nearest = (a, p) => a - Math.round(a / p) * p, ease = (t) => t * t * (3 - 2 * t);
 const SOFT = new Set(['Deska niezłapana', 'Złapana bokiem', 'Utrata balansu', 'Za późno puszczona deska', 'Przez nos', 'Obrót niedokręcony', 'Obrót przekręcony']); // z tych wpadek da się zbiec
@@ -109,11 +110,12 @@ export class Skater {
     this.vy = (this.gest ? TUNE.flickMin + TUNE.flickRange * p : TUNE.popMin + TUNE.popRange * p) * this.help.pop * (nollie ? 0.95 : 1);
     if (g) { const up = g.grade * g.sgn, cos = 1 / Math.sqrt(1 + up * up); this.vy = this.vy * 0.85 + this.v * up * cos; this.v *= cos; this.leaveGrind(inp); } else { this.startAir(); this.quality = this.gest ? 0.7 + 0.3 * p : p > 0.97 ? 1 : 0.55 + 0.4 * p; }
     if (!g) this.vy += lift;
+    if (!g && !lift && !this.world.slope(this.x, this.z, this.y)) this.leapP = p;
     this.nollie = nollie; this.popped = true; this.spin = -this.wind * TUNE.windSpin;
     this.emit('pop', { power: p });
   }
   startAir() {
-    Object.assign(this, { state: 'air', lock: null, near: null, lockN: 0, left: null, takeSw: this.switched, slide: 0, coy: 0, airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, nollie: false, grabId: null, boost: false, backAir: false, man: null, rev: null, pushV: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, body: 0, spin: 0, quality: 1 });
+    Object.assign(this, { state: 'air', lock: null, leap: null, leapP: 0, near: null, lockN: 0, left: null, takeSw: this.switched, slide: 0, coy: 0, airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, nollie: false, grabId: null, boost: false, backAir: false, man: null, rev: null, pushV: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, body: 0, spin: 0, quality: 1 });
   }
 
   advance(dt, k = 1) { // ruch poziomy; k = cosinus nachylenia, bo v liczymy wzdłuż powierzchni
@@ -242,6 +244,8 @@ export class Skater {
     this.body += this.spin * dt; if (Math.abs(this.spin) > 1) this.lastTurn = Math.sign(this.spin);
     this.stepFlip(inp, dt);
     this.seek(dt);
+    if (this.lock) this.leap = null; else if (this.leapP) this.leap = stairLeap(this.world, this, this.leapP, TUNE); this.leapP = 0; // najazd na poręcz nie dostaje pomocy
+    if (this.leap?.add) this.v += this.leap.add * (gain(this.airT) - gain(this.airT - dt));
     this.advance(dt);
     if (this.state !== 'air' || this.touchEdge()) return;
     if (this.kerbs && this.y < 0.2 && this.y > -0.3 && this.vy < 0 && !this.kerbClip(dt)) return;
