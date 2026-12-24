@@ -53,10 +53,25 @@ const P_EYE = P.eye, stairs = (x, z) => Math.max(0, Math.floor(Math.max(0, -z - 
 legs('chód', zero, () => W); legs('bieg', zero, () => F); legs('ruszanie i stawanie', zero, (t) => (t % 2 < 1 ? F : N)); legs('chód bokiem', zero, () => ({ ...W, fwd: 0, side: 1 })); legs('bieg w zakręcie', zero, (t, m) => ((m.yaw = t * 0.8), F)); legs('obrót w miejscu', zero, (t, m) => ((m.yaw = t), N));
 legs('schody w górę', stairs, () => W); legs('schody w górę biegiem', stairs, () => F); legs('skoki w biegu', zero, (t) => ({ ...F, jump: t % 1.5 > 1.4 })); legs('10 kl./s', zero, () => F, 8, 0.1);
 
+// Ręce w biegu nie zbliżają się do oka na tyle, żeby przecięła je bliska płaszczyzna kamery (0,1 m).
+{ let close = 9; for (const pitch of [0, -0.6, -1.2, -1.55]) { const m = new Mover(flat), s = new Stride(), g = new Legs(m.world); for (let t = 0; t < 5; t += 1 / 60) { m.update({ ...F, jump: t % 1.3 > 1.25 }, 1 / 60); const o = s.update(m, 1 / 60); g.update(m, s, 1 / 60); solve(g.pose(m, s, 0.1 + 0.11 * Math.min(1, -pitch / 1.2)), out);
+    for (const k of [0, 1]) for (const [b, y] of [[6, 1.125], [6, 1], [8, 0.875], [8, 0.78], [8, 0.7]]) { const p = [0, y, (k ? 1 : -1) * 0.172], q = (r) => { const n = (b + k) * 12 + r * 4; return out[n] * p[0] + out[n + 1] * p[1] + out[n + 2] * p[2] + out[n + 3]; }; close = Math.min(close, Math.hypot(q(0), q(1) + m.y - (m.y + P.eye + o.y), q(2)) - 0.045); } } }
+  ok(`ręce najbliżej oka: ${(close * 100).toFixed(0)} cm`, close > 0.22); }
+
+// Prawdziwe schody podziemi: każda stojąca stopa jest na wierzchu stopnia, a środek podeszwy (6 cm przed kostką) blisko środka stopnia.
+function onStairs(world, pieces) {
+  let far = 0, count = 0, off = 0; for (const p of pieces) for (const up of [1, 0]) {
+    const r = p.ramp, a = up ? r.lo : r.hi, b = up ? r.hi : r.lo, L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = new Mover(world), s = new Stride(), g = new Legs(world), n = r.n; if (L < 2) continue;
+    m.teleport(a[0] + ((b[0] - a[0]) / L) * 0.5, a[1] + ((b[1] - a[1]) / L) * 0.5, Math.atan2(a[0] - b[0], a[1] - b[1]), (up ? p.y : r.y1) + 0.1); m.y = world.floor(m.x, m.z, (up ? p.y : r.y1) + 0.2); if (Math.hypot(m.x - a[0], m.z - a[1]) > 1) continue;
+    for (let t = 0; t < L / 1.5; t += 1 / 60) { m.update(W, 1 / 60); s.update(m, 1 / 60); g.update(m, s, 1 / 60); if (t < 0.6) continue; for (const f of g.feet) if (f.mode === 'stand') { const q = (((f.x - r.lo[0]) * (r.hi[0] - r.lo[0]) + (f.z - r.lo[1]) * (r.hi[1] - r.lo[1])) / L / L) * n; if (q < 0.5 || q > n - 0.5) continue; count++; const i = Math.floor(q), y = p.y + ((r.y1 - p.y) / n) * (i + 1); if (Math.abs(world.floor(f.x, f.z, m.y) - p.floorAt(f.x, f.z)) > 0.02) continue; off = Math.max(off, Math.abs(f.y - y)); far = Math.max(far, Math.abs((q - i - 0.5) * (L / n) + (up ? 0.06 : -0.06))); } }
+  }
+  ok(`stopy na schodach podziemi: ${count} próbek, od wierzchu stopnia ${(off * 100).toFixed(1)} cm, środek podeszwy od środka stopnia najwyżej ${(far * 100).toFixed(0)} cm`, count > 500 && off < 0.005 && far < 0.05);
+}
+
 // --- 4. miasto: bieg ze skokami po ulicach, schodach, przejściach i stacji ---
 const city = JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url))); applyLandmarks(city);
 const world = CollisionWorld.fromCity(city), { levels } = underground(), low = Math.min(...levels.pieces.map((p) => p.lo)) - 0.1, at = (m) => `(${m.x.toFixed(1)}, ${m.z.toFixed(1)}) y ${m.y.toFixed(1)}`;
-let seed = 4711; const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+onStairs(world, levels.pieces.filter((p) => p.ramp?.n)); let seed = 4711; const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
 function wander(m, dt, time) {
   for (let t = 0; t < time; t += dt) {
     if (rand() < dt / 2) m.yaw += (rand() - 0.5) * 3; m.update({ ...F, fast: rand() < 0.8, jump: rand() < dt * 1.2 }, dt);

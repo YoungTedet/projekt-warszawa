@@ -74,8 +74,15 @@ function onAction(type, v) {
   else if (/^(Key[WASD]|Arrow)/.test(v)) hud.help(false);
 }
 function toggleBoard() {
-  if (skate.active) { const { dir } = skate.skater, p = skate.leave(); view(); controls.yaw = dir; controls.pitch = 0; Object.assign(mover, p, { yaw: dir, vx: 0, vy: 0, vz: 0, flying: false }); mover.calm(); stride.reset(); body.reset(); glide = { t: 0, p: camera.position.clone(), q: camera.quaternion.clone() }; return; }
-  skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying); mover.flying = false; hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
+  const from = { t: 0, p: camera.position.clone(), q: camera.quaternion.clone() };
+  if (skate.active) { const { dir, v, state } = skate.skater, run = state === 'bail' ? 0 : Math.min(5.5, Math.max(0, v)), p = skate.leave(); /* zejście w ruchu: pęd zostaje, nogi go wybiegają */ view(); controls.yaw = dir; controls.pitch = 0; Object.assign(mover, p, { yaw: dir, vx: -Math.sin(dir) * run, vy: 0, vz: -Math.cos(dir) * run, flying: false }); mover.calm(); stride.reset(); body.reset(); glide = from; return; }
+  const run = mover.flying ? 0 : Math.max(0, -Math.sin(controls.yaw) * mover.vx - Math.cos(controls.yaw) * mover.vz), near = !mover.flying && body.root.visible;
+  skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying); skate.skater.v = Math.min(5.5, run); glide = near ? from : null; mover.flying = false; // z rozbiegu deska od razu jedzie
+  hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
+}
+// Przejazd kamery między oczami a widokiem zza deski; zwraca true, dopóki trwa.
+function slide(dt) {
+  if (!glide) return false; glide.t += dt / 0.45; const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; return true;
 }
 function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
 function nextTime() { hud.setTime(sky.next().label); }
@@ -84,8 +91,8 @@ function goPlace(i) { const p = PLACES[i];
   if (p) { if (skate.active) toggleBoard(); goTo(p.x, p.z, p.yaw, p.pitch); hud.help(false); } }
 // Start na końcu miejscówki, przodem do przeszkód.
 function goSkate([x, z, a] = PLACES.findLast((p) => p.skate).skate) {
-  if (skate.active) skate.leave();
-  mover.teleport(x, z); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard();
+  if (skate.active) skate.leave(); // przeskok w inne miejsce: na końcu glide = null, bez przejazdu kamery
+  mover.teleport(x, z); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
 }
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);
@@ -111,13 +118,14 @@ function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
   mover.yaw = controls.yaw;
   if (skate.active) {
-    skate.update(dt, camera); if (body.root.visible) body.update(mover, stride, dt, { show: false }); glide = null;
-    const s = skate.skater; mover.x = s.x; mover.y = s.y; mover.z = s.z;
+    skate.update(dt, camera); if (body.root.visible) body.update(mover, stride, dt, { show: false });
+    const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
+    mover.y = s.y; mover.z = s.z;
   } else {
     mover.update(controls.input(), dt); const o = stride.update(mover, dt), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
     camera.position.set(mover.x + c * o.x + stride.wx, mover.y + mover.profile.eye + o.y, mover.z - s * o.x + stride.wz);
     camera.rotation.set(controls.pitch + o.pitch, controls.yaw + o.yaw, o.roll);
-    if (glide) { glide.t += dt / 0.45; const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; } // z kamery deski do oczu
+    slide(dt);
     body.update(mover, stride, dt, { pitch: controls.pitch, show: !mover.flying, outside: !!glide && camera.position.distanceTo(eye.set(mover.x, mover.y + mover.profile.eye, mover.z)) > 0.45 });
   }
   const turned = aim(camera); // co jest w kadrze: pule kafli, aut i dalekich drzew
