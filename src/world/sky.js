@@ -16,8 +16,12 @@ export const TIMES = [
   { id: 'golden', label: 'Złota godzina', az: 278, el: 20, sun: '#ffa95c', sunI: 6.6, sky: '#d9cfcd', skyI: 1.50, disk: 0.008, ev: 2.55, tone: [1.28, 1.18, 0.5], leaf: 0.5, see: -2.3, bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f3d8b2', glow: '#ffc77f', glowI: 0.85, night: 0.14, disc: 1, fog: [250, 5200], haze: 3300, cover: -0.09, lit: '#ffdcae', dark: '#9d9fb4' },
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#0a0d19', mid: '#221f28', low: '#5a4b44', glow: '#978a88', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#574c49', dark: '#3b3534' },
 ];
-// Nowy wygląd (look.js): ciepłe słońce, chłodny cień, mocniejszy kontrast. Zmienia tylko dzień.
+// Nowy wygląd (look.js): ciepłe słońce, chłodny cień, mocniejszy kontrast.
 if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffd6a0', sunI: 6.3, disk: 0.0052, sky: '#c4d3f2', skyI: 2.2, ev: 1.45, see: -1.85, tone: [1.48, 0.97], leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
+if (NEW_LOOK) { // Złota godzina: ciepłe jest tylko słońce, cień zostaje chłodny. Noc: granatowe niebo i chłodny półmrok między ciepłymi plamami lamp.
+  Object.assign(TIMES[1], { sun: '#ffb678', sunI: 8.2, sky: '#b4c2e4', skyI: 1.75, tone: [1.42, 1.04, 0.15], leaf: 1, see: -2.2 });
+  Object.assign(TIMES[2], { sky: '#8a9ccc', skyI: 0.36, tone: [1.44, 1.06], leaf: 0.6, top: '#0a1024', mid: '#1c2542', low: '#4f4c5a', lit: '#4c4a58', dark: '#2a2e40' });
+}
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
 const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni
 // Niebo ze zdjęcia, osobno dla pory dnia: { file, az, gain }. file: górna połowa panoramy równoodległościowej (360° × 90°) w public/; az: azymut słońca na zdjęciu

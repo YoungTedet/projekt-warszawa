@@ -97,7 +97,7 @@ float kwOpenness(vec3 p, vec3 n){
   vec4 s = textureLod(kwOpen, uv, 0.); float o;
   if (s.w > 2. && p.y > s.w - 1.5) o = s.y;
   else o = p.y < 12. ? mix(s.x, s.y, p.y / 12.) : p.y < 35. ? mix(s.y, s.z, (p.y - 12.) / 23.) : mix(s.z, 1., smoothstep(35., 130., p.y));
-  o = max(o, s.w > 2. && s.w > p.y + 1.5 ? ${NEW_LOOK ? '0.40' : '0.12'} : 0.); // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
+  o = max(o, s.w > 2. && s.w > p.y + 1.5 ? ${NEW_LOOK ? 'mix(0.40, 0.13, smoothstep(0.3, 0.9, -n.y))' : '0.12'} : 0.); // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
   return mix(1., o / (1. - 0.55 * (1. - o)) * 0.94 + 0.06, e); // światło odbija się między ścianami kilka razy, więc wąska ulica nie jest czarna
 }
 // Światło pośrednie: niebo widoczne z punktu oraz ziemia i ściany oświetlone słońcem.
@@ -121,7 +121,7 @@ vec3 kwFoliage(vec3 p){
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
-  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.12 * mix(exp(-max(p.y, 0.) / 20.), 1., 0.38 * (1. - max(n.y, 0.))) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy; wyżej łuna miasta, która świeci od dołu i z boku, więc widać ją na ścianach, a nie na dachach
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * ${NEW_LOOK ? '0.085' : '0.12'} * mix(exp(-max(p.y, 0.) / 20.), 1., 0.38 * (1. - max(n.y, 0.))) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy; wyżej łuna miasta, która świeci od dołu i z boku, więc widać ją na ścianach, a nie na dachach
   vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
   float gain = min((r2 + H * H) / (r2 + dy * dy), 3.2) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno

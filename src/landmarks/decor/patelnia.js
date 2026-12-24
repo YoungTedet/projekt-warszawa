@@ -1,5 +1,6 @@
 // Patelnia i niebieskie tuby metra Centrum: wygląd. Kształt i kolizje: landmarks/patelnia.js. Źródła: docs/referencje-patelnia.md.
 import * as THREE from 'three';
+import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
 import earcut from 'earcut';
 import { NOISE } from '../../world/noise.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
@@ -23,9 +24,12 @@ function atlas() {
     for (let i = 0; i < 15; i++) { const x = (i + 0.5) * (PX / 15), r = 70 + rnd() * 110, cy = y + (kind ? 400 : 60 + rnd() * 300), c = set[i % set.length];
       for (const dx of [-PX, 0, PX]) { g.fillStyle = c; g.beginPath(); if (kind) g.ellipse(x + dx, cy, r * 0.95, r * 1.7, 0, Math.PI, 0); else g.arc(x + dx, cy, r, i, i + Math.PI * (i % 3 ? 1 : 2)); g.fill();
         g.strokeStyle = set[(i + 2) % set.length]; g.lineWidth = 16; for (let k = 1; k < 4; k++) { g.beginPath(); if (kind) g.ellipse(x + dx, cy, r * (0.95 - k * 0.22), r * (1.7 - k * 0.4), 0, Math.PI, 0); else g.arc(x + dx, cy, r * (1 - k * 0.24), i, i + Math.PI * (i % 3 ? 1 : 2)); g.stroke(); } } }
-    for (let i = 0; i < 260; i++) { g.globalAlpha = 0.05 + rnd() * 0.06; fill(rnd() < 0.6 ? '#3a3029' : '#ffffff', rnd() * PX, y + rnd() * 330, 2 + rnd() * 5, 30 + rnd() * 120); }
-    g.globalAlpha = 0.8; for (let i = 0; i < 13; i++) { g.strokeStyle = ['#1c1c20', '#f3f1ea', '#28509a', '#b8274a'][i % 4]; g.lineWidth = 4 + rnd() * 4; let x = rnd() * (PX - 260), q = y + 190 + rnd() * 150; g.beginPath(); g.moveTo(x, q); for (let k = 0; k < 7; k++) { g.quadraticCurveTo(x + 12 + rnd() * 18, q - 70 * rnd(), x + 26, q + 26 * (rnd() - 0.5)); x += 26; } g.stroke(); }
-    g.globalAlpha = 1; const d = g.createLinearGradient(0, y + 330, 0, y + 400); d.addColorStop(0, 'rgba(40,34,28,0)'); d.addColorStop(1, 'rgba(40,34,28,.55)'); g.fillStyle = d; g.fillRect(0, y + 330, PX, 70); g.restore();
+    for (let i = 0; i < 90; i++) { const x = rnd() * PX, h = 60 + rnd() * 190, w = 5 + rnd() * 16, L = g.createLinearGradient(0, y, 0, y + h); L.addColorStop(0, 'rgba(46,38,30,.30)'); L.addColorStop(1, 'rgba(46,38,30,0)'); g.globalAlpha = 0.35 + rnd() * 0.5; g.fillStyle = L; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.lineTo(x + w * 0.15, y + h); g.lineTo(x - w * 0.1, y + h); g.fill(); } // zacieki spod gzymsu
+    for (let i = 0; i < 7; i++) { g.globalAlpha = 0.5; fill(['#cdb98a', '#b9b4a8', '#d3c08a'][i % 3], rnd() * (PX - 200), y + 170 + rnd() * 150, 60 + rnd() * 120, 34 + rnd() * 60); } // zamalowane napisy
+    // Podpisy sprayem: zmyślone słowa jednym ruchem, a co czwarty to duży napis z obwódką.
+    for (let i = 0; i < 8; i++) { const big = i % 4 === 1, s = ['SOWA', 'zupa', 'MIGO', 'tram 0', 'KREM', 'jutro', 'ŻBIK', 'ola + ?', 'LATO', 'nie wiem', 'PYZA', 'halo', 'MGŁA', 'rondo', 'BUREK', 'kto?'][(i * 2 + kind * 5) % 16], x = (i + 0.1 + rnd() * 0.25) * ((PX - 120) / 8), q = y + (big ? 265 : 150 + (i % 3) * 65) + rnd() * 40; g.save(); g.translate(x, q); g.transform(1, (rnd() - 0.5) * 0.24, -0.12 - rnd() * 0.2, 1, 0, 0); g.globalAlpha = 0.86; g.lineJoin = 'round'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `${big ? 900 : 700} ${big ? 70 + rnd() * 16 : 24 + rnd() * 20}px "Marker Felt", "Segoe Print", "Comic Sans MS", cursive`;
+      const ink = ['#1c1c20', '#28509a', '#f3f1ea', '#8d1f3c'][(i >> 1) % 4]; if (big) { g.strokeStyle = '#1c1c20'; g.lineWidth = 11; g.strokeText(s, 0, 0); g.strokeStyle = '#f3f1ea'; g.lineWidth = 5; g.strokeText(s, 0, 0); g.fillStyle = ['#7fb3c9', '#d8d4ca', '#c65f7c', '#8fb07a'][(i >> 2) % 4]; } else g.fillStyle = ink; g.fillText(s, 0, 0); if (!big && i % 3 === 0) { g.fillRect(-4, 24, 90, 4); } g.restore(); }
+    g.globalAlpha = 1; const d = g.createLinearGradient(0, y + 330, 0, y + 400); d.addColorStop(0, 'rgba(40,34,28,0)'); d.addColorStop(1, 'rgba(40,34,28,.20)'); g.fillStyle = d; g.fillRect(0, y + 330, PX, 70); g.restore();
   };
   mural(0, '#d98fa6', ['#b6496f', '#f0c9c4', '#7c3357', '#e8b15c', '#f3e6d6'], 0); mural(400, '#dcb84c', ['#efe5c6', '#c9713a', '#3d6b78', '#e7cf7d', '#8f3f3b'], 1);
   const M = (x, y, r) => { g.fillStyle = '#f7c600'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#c8102e'; g.lineWidth = r * 0.24; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(x - r * 0.5, y + r * 0.48); g.lineTo(x - r * 0.38, y - r * 0.4); g.lineTo(x, y + r * 0.2); g.lineTo(x + r * 0.38, y - r * 0.4); g.lineTo(x + r * 0.5, y + r * 0.48); g.stroke(); };
@@ -69,8 +73,15 @@ class Print {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.t, 2)); g.setAttribute('glow', new THREE.Float32BufferAttribute(this.g, 1)); g.setIndex(this.i); g.computeBoundingSphere();
     const m = new THREE.MeshLambertMaterial({ map: atlas() }); m.customProgramCacheKey = () => 'patelnia-druk';
     m.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vGlow;');
+      Object.assign(sh.uniforms, texUniforms);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow; varying float vGlow; varying vec3 wP, wN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow; wP = position; wN = normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vGlow; varying vec3 wP, wN; ${NOISE} ${TEX_GLSL}`).replace('#include <map_fragment>', `#include <map_fragment>
+        if (vMapUv.y > ${(1 - 800 / PY).toFixed(5)}) { // murale leżą na lanym betonie: faktura, styki szalunku, przybrudzenia i wytarta farba
+          vec3 n = normalize(wN); vec2 q = vec2(dot(wP.xz, vec2(-n.z, n.x)), wP.y), tp = vec2(q.x, -q.y), dx = dFdx(tp), dy = dFdy(tp); float px = max(fwidth(q.x), fwidth(q.y)), mid = 1. - smoothstep(0.02, 0.12, px), tm = TEX_M[${TEX['beton-lany']}], on = texOn() * (1. - smoothstep(0.12, 0.25, px)); vec3 c = diffuseColor.rgb;
+          if (on > 0.) { vec4 t = texUnpack(textureGrad(tMat, vec3(tp * tm, ${TEX['beton-lany']}.), dx * tm, dy * tm)); c *= mix(1., 1. + (t.x - 1.) * 1.9, on); if (uTex > 1.5) kwBump = vec3(-n.z * t.y, -t.z, n.x * t.y) * on * 1.4; }
+          float s = abs(fract(q.x / 2.71 + 0.5) - 0.5) * 2.71; c *= 1. - 0.34 * mid * (1. - smoothstep(0.006, 0.006 + max(px, 0.006), s));
+          c *= 0.90 + 0.13 * nVal(q * vec2(0.5, 0.7) + 3.) + 0.09 * nVal(q * vec2(1.9, 2.3) + 7.); if (mid > 0. && wP.y < -2.1) c = mix(c, vec3(0.34, 0.33, 0.31), smoothstep(0.80, 0.86, nVal(q * 4.6 + 11.) * 0.7 + 0.3 * nVal(q * 13.)) * smoothstep(-2.1, -3.8, wP.y) * mid * 0.75);
+          diffuseColor.rgb = c; }`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vGlow;');
     };
     const o = new THREE.Mesh(g, m); o.receiveShadow = true; return o;
   }
