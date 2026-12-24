@@ -4,6 +4,7 @@ import { FLIPS, GOALS, howto, why } from './tricks.js';
 import { cityEdges } from './edges.js';
 import { Kerbs } from './kerbs.js';
 import { stand } from './stand.js';
+import { mount, canReach } from './parked.js';
 import { SkateInput } from './input.js';
 import { SkateCam, trunks } from './camera.js';
 import { labels, TABLE } from './labels.js';
@@ -20,6 +21,7 @@ import { PLACES } from '../../config/places.js';
 const KEY = 'warszawa3d.deska', calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DRAG = { trawa: 2.4, kostka: 0.3, szyna: 0.25, asfalt: 0.06, drewno: 0.05 }; // opór nawierzchni w m/s²
 const SETTINGS = { scheme: 'gesty', level: 'normalny', goofy: false, rumble: true, sens: 1, stick: true };
+const NONE = { fwd: 0, back: 0, side: 0, crouch: 0 }, B_LB = B.LB, B_UP = B.UP;
 const cap = (t) => t[0].toUpperCase() + t.slice(1), num = (v, d = 0) => v.toFixed(d).replace('.', ',');
 
 // Łączy fizykę deski z wejściem, kamerą, wskaźnikami, menu i dźwiękiem.
@@ -36,6 +38,7 @@ export class SkateSession {
     this.skater.done = new Set(saved.done || []);
     this.ui = createSkateHud(hudRoot, { onToggle }); this.menu = controls.menu = createMenu(hudRoot, { tabs: this.tabs(), onOpen: () => { document.exitPointerLock?.(); }, onClose: () => { this.input.feet.reset(); } });
     controls.pad.onChange = (what, kind) => { this.L = null; this.ui.toast({ 'podłączony': `Pad podłączony. Menu gry: ${nameOf(kind, B.MENU)}, deska: ${nameOf(kind, B.Y)}`, 'odłączony': 'Pad odłączony, gra przechodzi na klawiaturę', 'nieznany': 'Ten pad nie zgłasza standardowego układu przycisków, więc gra go nie obsłuży' }[what]); if (what === 'podłączony') this.input.device = 'pad'; else if (what === 'odłączony') this.input.device = 'klawiatura'; this.card(); this.menu.redraw(); };
+    this.falls = 0; /* licznik gleb, czytają go głosy przechodniów */ this.parked = null; this.onToggle = onToggle; this.tip = { t: 0 }; // parked = deska zostawiona w świecie
     this.apply(); this.ui.score(0, this.best, 1); this.ui.progress(this.skater.done.size, GOALS.length);
   }
   usesPad() { return !!this.controls.pad.raw && this.controls.pad.index !== null && (this.input.device === 'pad' || !this.active); }
@@ -45,18 +48,37 @@ export class SkateSession {
   // y = wysokość stóp pieszego; z lotu nisko nad podestem ląduje się na nim, z wysoka na ulicy.
   enter(x, z, yaw, y = 0, flying = false) {
     if (flying) { const f = this.world.floor(x, z, y); y = y - f < 4 ? f : 0; }
-    const p = stand(this.world, x, z, y); this.mark = [p.x, p.z, yaw, p.y]; this.active = true; this.skater.place(...this.mark); this.input.reset(); this.rider.root.visible = true; this.ui.toggle(true); this.cam.reset(this.skater); this.controls.pitch = this.cam.pitch; this.controls.takeMouse(); this.controls.lastLook = 0; this.apply(); this.card();
+    const B = this.parked, again = this.again && this.mark, p = again ? { x: this.mark[0], z: this.mark[1], dir: this.mark[2], y: this.mark[3], near: false } : B ? mount(this.world, { x, z, y }, B, yaw) : { ...stand(this.world, x, z, y), dir: yaw, near: false };
+    this.far = !!again || !!this.hop; this.again = this.hop = false; this.parked = null; this.ui.foot(null); if (!again && !(B?.fell && this.mark)) this.mark = [p.x, p.z, p.dir, p.y]; // po glebie znacznik zostaje; far: skok na inne miejsce, bez przejazdu kamery
+    this.active = true; this.skater.place(p.x, p.z, p.dir, p.y); this.rider.mount(this.skater, p.near ? B : null); this.input.reset(); this.rider.root.visible = true; this.ui.toggle(true); this.cam.reset(this.skater); this.controls.pitch = this.cam.pitch; this.controls.takeMouse(); this.controls.lastLook = 0; this.apply(); this.card();
   }
-  // Zwraca miejsce dla pieszego: ten sam poziom, a ze ślizgu lub spod ściany najbliższe wolne.
-  leave() { const s = this.skater, W = this.world, p = s.state === 'grind' || W.hits(s.x, s.z, s.y, 0.35, 1.8) ? stand(W, s.x, s.z, s.y, 0.36) : { x: s.x, y: s.y, z: s.z }; this.active = false; this.skater.paused = false; this.controls.steal = false; this.rider.root.visible = false; this.ui.toggle(false); this.sound.skate(null); return p; }
+  // Zwraca miejsce dla pieszego (ten sam poziom, poza stopniami i ścianą) i kierunek kamery. Deska zostaje w świecie.
+  leave() {
+    const s = this.skater; s.stepOff(); this.active = false; s.paused = false; this.controls.steal = false; this.parked = s.loose; this.tip = { t: 0 }; this.L = null; this.rider.park(this.parked, null, 1); this.ui.toggle(false, this.parked.fell); this.sound.skate(null);
+    return { x: s.x, y: s.y, z: s.z, yaw: this.controls.yaw, pitch: this.controls.pitch };
+  }
+  // Teleport w inne miejsce: deska nie zostaje w poprzednim.
+  forget() { if (this.active) return; this.parked = null; this.mark = null; this.rider.root.visible = false; this.ui.foot(null); }
+  // Powrót do znacznika pieszo, także tuż po glebie: od razu na desce.
+  retry() { if (!this.parked || !this.mark) return false; this.again = true; this.onToggle(); this.back(); return true; }
+  // Co klatkę, gdy gracz chodzi: deska dotacza się i leży, a podpowiedź mówi, czy da się na nią wejść.
+  walk(dt, me) {
+    const B = this.parked; if (!B) return; const s = this.skater, W = this.world, raw = this.controls.pad.raw, on = (i) => (raw?.buttons[i]?.value ?? 0) > 0.4, back = on(B_LB) && on(B_UP), dev = raw && (raw.buttons.some((b) => b.value > 0.4) || raw.axes.some((a) => Math.abs(a) > 0.4)) ? 'pad' : this.controls.keys.size ? 'klawiatura' : this.input.device;
+    if (dev !== this.input.device) { this.input.device = dev; this.L = null; this.tip.n = 0; } const hit = back && !this.backWas; this.backWas = back; if (hit && !this.menu.open && this.retry()) return;
+    if (!this.menu.open) s.update(NONE, dt); const d = Math.hypot(B.x - me.x, B.z - me.z); this.rider.park(B, W.slope(B.x, B.z, B.y), dt);
+    this.rider.root.visible = d < 120 && !(me.y - B.y > 2.5 && Number.isFinite(W.under?.ceil(B.x, B.z, B.y) ?? Infinity)); // przez ulicę nie widać deski leżącej w podziemiach
+    const q = this.tip; q.t += dt; if (q.t < (q.n ?? 0)) return; q.n = q.t + 0.15; const near = canReach(W, me, B), L = this.lab(); if (near !== q.near) { q.near = near; q.since = q.t; }
+    const show = !me.flying && (near || q.t - q.since < 9); this.ui.foot(show ? (near ? `${L.off}: wejdź na deskę` : `${L.off}: przywołaj deskę i jedź`) : null, show && B.fell ? `${L.back}: od znacznika` : '');
+  }
   back() { this.skater.place(...this.mark); this.input.reset(); this.cam.reset(this.skater); this.controls.yaw = this.mark[2]; this.ui.call('Od nowa', '', 'small'); this.event('wrocil', {}); }
   drop() { const s = this.skater; if (s.state !== 'roll') return; this.mark = [s.x, s.z, s.dir, s.y]; this.ui.call('Znacznik postawiony', `Powrót tutaj: ${this.lab().back}`, 'small'); }
   // Klawisz wciśnięty na desce; true, gdy nie ma trafić do reszty gry.
   key(code) {
+    if (!this.active) return code === 'KeyR' && this.retry();
     if (code === 'KeyR') { this.back(); return true; } if (code === 'KeyT') { this.drop(); return true; } if (code === 'KeyH') { this.menu.show(3); return true; }
     return this.input.key(code);
   }
-  goSpot(q) { if (!this.active) this.controls.onAction('key', 'KeyB'); if (!this.active) return; const [x, z, yaw] = q.start, f = this.world.findFree(x, z); this.mark = [f.x, f.z, yaw]; this.back(); this.spot = q; this.card(); }
+  goSpot(q) { if (!this.active) { this.hop = true; this.controls.onAction('key', 'KeyB'); } if (!this.active) return; const [x, z, yaw] = q.start, f = this.world.findFree(x, z); this.mark = [f.x, f.z, yaw]; this.back(); this.spot = q; this.card(); }
 
   // ---------- menu ----------
   tabs() {
@@ -77,7 +99,7 @@ export class SkateSession {
   }
 
   // ---------- podpowiedzi ----------
-  lab() { return (this.L ??= labels(this.input.device === 'pad' || (!this.active && this.controls.pad.index !== null) ? 'pad' : 'klawiatura', this.set.scheme, this.controls.pad.kind)); }
+  lab() { return (this.L ??= labels(this.input.device === 'pad' || (!this.active && !this.parked && this.controls.pad.index !== null) ? 'pad' : 'klawiatura', this.set.scheme, this.controls.pad.kind)); }
   feetSide() { return this.skater.switched ? -1 : 1; }
   card() {
     if (!this.active) return; const L = this.lab(), m = this.feetSide(), draw = (id) => (L.gest ? gestureSvg(shapePoints(id, m)) : ''), l = LESSONS[this.lesson];
@@ -96,7 +118,7 @@ export class SkateSession {
       this.best = Math.max(this.best, s.score); R.line = Math.max(R.line, d.points); for (const k of ['grind', 'air', 'man']) R[k] = Math.max(R[k], d.best[k]);
       for (const q of this.spots) if (Math.hypot(d.x - q.start[0], d.z - q.start[1]) < q.r + 15 && q.ok(d)) { const v = q.val[0](d), old = this.spotBest[q.id]; if (old === undefined || v > old) { this.spotBest[q.id] = v; ui.toast(old === undefined ? `Wyzwanie zaliczone: ${q.name}` : `Nowy rekord miejsca: ${num(v, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}`); } }
       ui.score(s.score, this.best, s.combo); ui.progress(GOALS.filter(([id]) => s.done.has(id)).length, GOALS.length); this.save(); this.card();
-    } else if (type === 'bail') { const tip = why(d.reason, d.why, this.lab()); ui.call(d.reason, `${tip}${d.points > 100 ? ` Stracone ${d.points} pkt.` : ''}`, 'bail'); ui.score(s.score, this.best, 1); }
+    } else if (type === 'bail') { this.falls++; const tip = why(d.reason, d.why, this.lab()); ui.call(d.reason, `${tip}${d.points > 100 ? ` Stracone ${d.points} pkt.` : ''}`, 'bail'); ui.score(s.score, this.best, 1); }
     else if (type === 'catch' && !d.auto) ui.call(d.perfect ? 'Złapana idealnie' : 'Złapana', '', 'small');
     else if (type === 'missCatch') ui.call(d.early ? 'Za wcześnie' : 'Za późno', `o ${num(d.off, 2)} s`, 'small bail');
     else if (type === 'grind') ui.call(d.name, '', 'small');
@@ -113,7 +135,9 @@ export class SkateSession {
     const side = this.feetSide(), inp = this.input.frame(dt, { keys: C.keys, mouse, pad, s }), gest = this.input.gest; C.steal = this.set.scheme === 'gesty';
     if (this.hand !== this.input.device) { this.hand = this.input.device; this.L = null; this.card(); } // podpowiedzi idą za urządzeniem, którego gracz użył ostatnio
     s.help = !gest && this.set.level === 'normalny' ? SIMPLE : LEVELS[this.set.level];
-    s.update(inp, dt); if (!this.active) return; if (side !== this.feetSide() && gest && s.state === 'roll') this.card();
+    if (s.fall && s.state === 'bail') s.fall.look = C.yaw;
+    s.update(inp, dt); if (!this.active) return; if (s.state === 'off') { this.view(camera, dt); this.onToggle(); return; } // postać wstała: dalej pieszo, na deskę wchodzi się klawiszem
+    if (side !== this.feetSide() && gest && s.state === 'roll') this.card();
     const l = LESSONS[this.lesson]; if (l?.ok?.(s, this.memo, dt)) this.learned();
     if (s.state === 'grind' && this.input.device === 'pad' && now - this.hum > 90) { this.hum = now; C.pad.rumble(s.grind.rail ? 0.05 : 0.18, s.grind.rail ? 0.3 : 0.2, 110); }
     this.rider.update(s, dt); this.sound.skate(s); this.meters(gest); this.view(camera, dt);

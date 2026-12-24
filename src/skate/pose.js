@@ -59,7 +59,7 @@ const STANCE = {
   board: [0.8, 0.0, 0.14, 0.3, 0.16, 0, [0.16, 0.2, -0.58], [-0.04, 0.3, 0.56], -0.235, 0.255], // rura między stopami, stopy szeroko, ręce szeroko
   lipslide: [0.88, 0.02, 0.06, 0.4, 0.12, 0.04, [0.3, 0.06, -0.52], [-0.16, 0.44, 0.5], -0.22, 0.285], // ogon przeszedł nad przeszkodą: siad głębiej, tylna noga dalej, tylna ręka wysoko
   noseslide: [0.78, -0.13, 0.2, 0.3, 0.12, -0.08, [0.24, 0.08, -0.54], [-0.14, 0.46, 0.42], -0.3, 0.2],
-  tailslide: [0.86, 0.14, 0.26, 0.34, 0.1, 0.08, [0.24, 0.24, -0.5], [-0.02, 0.1, 0.56], -0.18, 0.31],
+  tailslide: [0.84, 0.21, 0.24, 0.34, 0.07, 0.13, [0.24, 0.3, -0.52], [-0.04, 0.06, 0.56], -0.21, 0.31], // ciężar nad ogonem, przednia noga prawie prosta
 }; STANCE.boardslide = STANCE.board;
 const hump = (t, p) => (t <= 0 ? 0 : (t / p) * Math.exp(1 - t / p)); // szybko w górę, wolniej w dół, szczyt 1 w chwili p
 // id: rodzaj z GRINDS, time: s od wejścia, vin: prędkość opadania przy wejściu, left: s do końca krawędzi, balV: tempo zmiany balansu

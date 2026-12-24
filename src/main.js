@@ -64,7 +64,7 @@ graphics.on(view); graphics.on(() => skate.menu.redraw()); view();
 
 function onAction(type, v) {
   if (type === 'lock') { if (v) hud.help(false); return; }
-  if (skate.active && skate.key(v)) hud.help(false);
+  if (skate.key(v)) hud.help(false);
   else if (v === 'KeyB') toggleBoard();
   else if (v === 'KeyM') sound.toggle();
   else if (v === 'KeyF') toggleFly();
@@ -75,9 +75,9 @@ function onAction(type, v) {
 }
 function toggleBoard() {
   const from = { t: 0, p: camera.position.clone(), q: camera.quaternion.clone() };
-  if (skate.active) { const { dir, v, state } = skate.skater, run = state === 'bail' ? 0 : Math.min(5.5, Math.max(0, v)), p = skate.leave(); /* zejście w ruchu: pęd zostaje, nogi go wybiegają */ view(); controls.yaw = dir; controls.pitch = 0; Object.assign(mover, p, { yaw: dir, vx: -Math.sin(dir) * run, vy: 0, vz: -Math.cos(dir) * run, flying: false }); mover.calm(); stride.reset(); body.reset(); glide = from; return; }
+  if (skate.active) { const { dir, v, state } = skate.skater, run = state === 'bail' || state === 'off' ? 0 : Math.min(5.5, Math.max(0, v)), p = skate.leave(); /* zejście w ruchu: pęd zostaje, nogi go wybiegają; kamera patrzy dalej tam, gdzie patrzyła */ view(); controls.yaw = p.yaw; controls.pitch = p.pitch; Object.assign(mover, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, vx: -Math.sin(dir) * run, vy: 0, vz: -Math.cos(dir) * run, flying: false }); mover.calm(); mover.held = true; /* spacja skraca wstawanie i nie może od razu dać skoku */ stride.reset(); body.reset(); glide = from; return; }
   const run = mover.flying ? 0 : Math.max(0, -Math.sin(controls.yaw) * mover.vx - Math.cos(controls.yaw) * mover.vz), near = !mover.flying && body.root.visible;
-  skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying); skate.skater.v = Math.min(5.5, run); glide = near ? from : null; mover.flying = false; // z rozbiegu deska od razu jedzie
+  skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying); skate.skater.v = Math.min(5.5, run); glide = near && !skate.far ? from : null; mover.flying = false; // z rozbiegu deska od razu jedzie
   hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
 }
 // Przejazd kamery między oczami a widokiem zza deski; zwraca true, dopóki trwa.
@@ -91,12 +91,12 @@ function goPlace(i) { const p = PLACES[i];
   if (p) { if (skate.active) toggleBoard(); goTo(p.x, p.z, p.yaw, p.pitch); hud.help(false); } }
 // Start na końcu miejscówki, przodem do przeszkód.
 function goSkate([x, z, a] = PLACES.findLast((p) => p.skate).skate) {
-  if (skate.active) skate.leave(); // przeskok w inne miejsce: na końcu glide = null, bez przejazdu kamery
+  if (skate.active) skate.leave(); skate.forget(); // przeskok w inne miejsce: na końcu glide = null, bez przejazdu kamery
   mover.teleport(x, z); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
 }
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);
-  mover.teleport(x, z, controls.yaw, y); stride.reset(); body.reset(); glide = null;
+  skate.forget(); mover.teleport(x, z, controls.yaw, y); stride.reset(); body.reset(); glide = null;
 }
 
 // Widok z adresu: ?x=&z=&y=&yaw=&pitch=&pora=day|golden|night. Przydaje się do zrzutów i zgłaszania błędów.
@@ -129,18 +129,19 @@ function frame(now) {
     camera.rotation.set(controls.pitch + o.pitch, controls.yaw + o.yaw, o.roll);
     slide(dt);
     body.update(mover, stride, dt, { pitch: controls.pitch, show: !mover.flying, outside: !!glide && camera.position.distanceTo(eye.set(mover.x, mover.y + mover.profile.eye, mover.z)) > 0.45 });
+    skate.walk(dt, mover);
   }
   const turned = aim(camera); // co jest w kadrze: pule kafli, aut i dalekich drzew
   if (traffic) {
     const board = skate.active, me = board ? skate.skater : mover;
-    traffic.update(dt, { x: me.x, z: me.z, y: me.y, v: board ? me.v : 0 });
+    traffic.update(dt, { x: me.x, z: me.z, y: me.y, v: board ? me.v : 0, board, loose: board ? (me.state === 'bail' ? me.loose : null) : skate.parked }); // loose: deska tocząca się bez jeźdźca
     const h = me.y < 2.2 && me.y > -1 && traffic.sim.hit(me.x, me.z, board ? 0.3 : 0.35);
     if (h) { // zderzenie z pojazdem: na desce gleba, pieszo odepchnięcie
       if (board) me.bail('Potrącenie');
       collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
     }
     sound.world(dt, { city, traffic, x: me.x, y: me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying, ...(board || mover.flying ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
-    voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, traffic: traffic.sim, actors: scene.userData.people.actors, stages: voices.stages.update(dt, me, sky.current.id === 'night') });
+    voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, falls: skate.falls, traffic: traffic.sim, actors: scene.userData.people.actors, stages: voices.stages.update(dt, me, sky.current.id === 'night') });
   }
   if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
@@ -173,7 +174,7 @@ world.stream().then(async () => {
   (trial ? import('./audio/proba.js') : import('./audio/pliki.js')).then(async ({ URLS, get }) => {
     if (!Object.keys(URLS).length) return; const [{ Voices, names }, { Aktorzy }, { Napisy }] = await Promise.all([import('./audio/voices.js'), import('./audio/aktorzy.js'), import('./ui/napisy.js')]);
     captions = new Napisy(hud.root); if (trial) captions.on = true; const v = new Voices(sound, names(URLS), { get, show: (q, job) => captions.show(q, job) }); v.lektor.mild = captions.mild; captions.onMild = (on) => v.lektor.soften(on);
-    v.stages = new Aktorzy(scene, v.lektor, { seen: (x, z) => traffic.sim.seen(x, z), post: (x, z, r) => traffic.sim.walkers.post(x, z, r) }); voices = v; if (import.meta.env.DEV) window.__app.voices = v;
+    v.stages = new Aktorzy(scene, v.lektor, { seen: (x, z) => traffic.sim.seen(x, z), post: (x, z, r) => traffic.sim.walkers.post(x, z, r), seats: traffic.sim.walkers.seats }); voices = v; if (import.meta.env.DEV) window.__app.voices = v;
   }).catch((e) => console.warn('Głosy:', e.message));
   const joined = world.decorate().then(() => world.joinGround());
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.

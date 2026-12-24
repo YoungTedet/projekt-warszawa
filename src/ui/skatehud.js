@@ -15,12 +15,15 @@ export function createSkateHud(root, { onToggle }) {
     <div class="stick" hidden><i></i></div>`;
   root.append(el);
   const toast = document.createElement('div'); toast.className = 'toast'; toast.hidden = true; toast.setAttribute('role', 'status'); root.append(toast);
+  const foot = document.createElement('div'); foot.className = 'footboard'; foot.hidden = true; foot.append(document.createElement('b'), document.createElement('span')); root.append(foot);
   const btn = document.createElement('button'); btn.className = 'board'; btn.textContent = 'Deskorolka (B)'; btn.title = 'Wejdź na deskę lub zejdź (B)';
   btn.addEventListener('click', () => { btn.blur(); onToggle(); }); root.querySelector('.modes').prepend(btn);
   const $ = (q) => el.querySelector(q), pop = $('.pop'), flip = $('.flip'), bal = $('.bal'), live = $('.live'), stick = $('.stick'), dot = $('.stick i'); let timer, toastT, lastLive = '';
   const show = (m, on) => { if (m.classList.contains('on') !== on) m.classList.toggle('on', on); }, text = (n, t) => { if (n.textContent !== t) n.textContent = t; };
   return {
-    toggle(on) { el.hidden = !on; root.classList.toggle('skating', on); btn.classList.toggle('active', on); btn.textContent = on ? 'Zejdź z deski (B)' : 'Deskorolka (B)'; },
+    toggle(on, fell = false) { el.hidden = !on && !fell; el.classList.toggle('afoot', !on); if (on) foot.hidden = true; root.classList.toggle('skating', on); btn.classList.toggle('active', on); btn.textContent = on ? 'Zejdź z deski (B)' : 'Deskorolka (B)'; },
+    // Pieszo: podpowiedź przy zostawionej desce; null chowa
+    foot(t, sub = '') { if (foot.hidden !== !t) foot.hidden = !t; if (t) { text(foot.firstChild, t); text(foot.lastChild, sub); } },
     call(t, sub = '', kind = '') { const c = $('.call'); c.className = `call show ${kind}`; text($('.call strong'), t); text($('.call em'), sub); clearTimeout(timer); timer = setTimeout(() => c.classList.remove('show'), kind === 'bail' ? 3200 : 2100); },
     toast(t) { toast.textContent = t; toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toast.hidden = true; }, 3800); },
     score(n, best, combo) { text($('.score b'), n.toLocaleString('pl-PL')); text($('.score span'), `${combo > 1 ? `Seria ×${combo}. ` : ''}Rekord ${best.toLocaleString('pl-PL')}`); },

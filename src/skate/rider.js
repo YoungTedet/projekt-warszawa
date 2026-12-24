@@ -46,7 +46,7 @@ function touchPoints(mesh) {
 }
 const HARD = []; for (const z of [-1, 1]) HARD.push([-0.088, -0.081, 0.205 * z], [0.088, -0.081, 0.205 * z], [0, 0.065, 0.4 * z], [-0.07, 0.062, 0.37 * z], [0.07, 0.062, 0.37 * z]); // punkty blatu i kółek, które mogą dotknąć ziemi
 const lerp = (a, b, t) => a + (b - a) * t, TOP = DECK + 0.018; // wierzch blatu
-const QA = new THREE.Quaternion(), m4 = (M, R) => M.set(R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1);
+const UP = new THREE.Vector3(), AT = new THREE.Vector3(), QA = new THREE.Quaternion(), m4 = (M, R) => M.set(R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1);
 const QI = new THREE.Quaternion(), HALF = new THREE.Matrix4().makeRotationY(Math.PI), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const dot = (A, B) => B.map((c) => app(A, c)); // iloczyn macierzy zapisanych kolumnami
 
@@ -71,6 +71,7 @@ export class Rider {
     this.time = 0; this.sp = new Springs(); this.bend = [{}, {}]; this.last = null; this.fall = new Fall(); this.snap = { roll: 0, yaw: 0, y: 0 }; this.back = null; this.sink = 0; this.spin = 0; this.feet = {}; this.face = 0; this.trucks = ['truckF', 'truckK'].map((n) => this.board.getObjectByName(n)); this.wheels = this.trucks.flatMap((q) => q.children.filter((o) => o.name === 'wheel')); this.rel = new THREE.Matrix4(); this.rq = new THREE.Quaternion(); this.tm = new THREE.Matrix4();
   }
   update(s, dt) {
+    if (s.state === 'off') { this.park(s.loose, null, dt); return; }
     this.time += dt; const T = this.time, sg = s.switched ? -1 : 1;
     const airborne = s.state === 'air', grind = s.state === 'grind', bail = s.state === 'bail', slideGrind = grind && s.grind.kind === 'slide';
     this.root.position.set(s.x, s.y, s.z); const tip = s.tilt * (s.switched ? -1 : 1); this.root.position.y += Math.abs(s.tilt) * 0.27; this.root.rotation.set(s.pitch + (grind ? s.tilt : tip), s.dir, 0, 'YXZ');
@@ -211,6 +212,17 @@ export class Rider {
     const [fx, fz] = s.fwd(), sg = s.v < 0 ? -1 : 1, d = clamp(Math.abs(s.v) * 0.35, 0.5, 2.2), x = s.x + fx * d * sg, z = s.z + fz * d * sg, y = s.world.floor(x, z, s.y + 0.3), g = Number.isFinite(y) ? s.world.slope(x, z, y) : null;
     return g ? clamp((g[0] * fx + g[1] * fz) * sg / 0.25) : 0;
   }
+  // Deska bez jeźdźca, gdy gracz chodzi pieszo. Na skosie kładzie się wzdłuż niego.
+  park(B, slope, dt) {
+    const b = this.board, over = Math.cos(B.roll), h = (over > 0 ? 0.081 * over : -0.05 * over) + 0.095 * Math.abs(Math.sin(B.roll)), g = slope ?? [0, 0], k = 1 - Math.exp(-dt * 12); this.fig.mesh.visible = false; this.root.visible = true; this.last = null;
+    const n = (this.lie ??= [0, 0]); n[0] += (g[0] - n[0]) * k; n[1] += (g[1] - n[1]) * k; const l = Math.hypot(n[0], 1, n[1]);
+    this.root.position.set(B.x, B.y, B.z); this.root.quaternion.setFromUnitVectors(UP.set(0, 1, 0), AT.set(-n[0] / l, 1 / l, -n[1] / l)); b.position.set(0, h, 0); b.rotation.order = 'YXZ'; b.rotation.set(0, B.dir + B.yaw, B.roll); this.wheel(null, dt);
+  }
+  // Z powrotem na deskę: B = deska, na którą gracz wszedł (dosuwa się i odwraca pod stopami), null = przywołana.
+  mount(s, B) {
+    this.down = false; this.sp = new Springs(); this.off = null; this.lie = null; this.last = null; this.flipWas = null; this.bend = [{}, {}]; this.fig.mesh.visible = true; this.back = null; if (!B) return;
+    const c = Math.cos(s.dir), d = Math.sin(s.dir), dx = B.x - s.x, dz = B.z - s.z, facing = s.body + (s.switched ? Math.PI : 0), yaw = B.dir + B.yaw - s.dir - facing; this.back = { x: dx * c - dz * d, y: B.y - s.y, z: dx * d + dz * c, yaw: yaw - Math.round(yaw / Math.PI) * Math.PI, roll: B.roll - Math.round(B.roll / (2 * Math.PI)) * 2 * Math.PI, turn: 0, t: 0 };
+  }
   wheel(v, dt) { if (v !== null) this.spin = v / 0.029; else this.spin *= Math.exp(-dt * 0.9); for (const w of this.wheels) w.rotation.x -= Math.min(this.spin, 60) * dt; } // powyżej 60 rad/s koło na ekranie i tak migocze
 
   // Styk z podłożem przy glebie: tułów nie schodzi pod ziemię, a gdy ma na niej leżeć (P.roll), naprawdę jej dotyka; dłonie kładą się płasko, stopy stają na ziemi lub krawężniku.
@@ -232,30 +244,30 @@ export class Rider {
 
   // Gleba: postać obraca się w stronę jazdy i gra klatki z fall.js, deska leci osobno (s.loose), a na końcu obie znów się spotykają.
   updateFall(s, dt) {
-    const t = s.bailT, T = s.fall.time, B = s.loose, P = this.fall.pose(s, dt), S = this.sp, on = P.on, b = this.board, q = (k, v, w, z) => S.go(k, v, w, z, dt), L = (a, c) => a.map((v, i) => lerp(v, c[i], on));
-    const c = Math.cos(s.dir), d = Math.sin(s.dir), dx = B.x - s.x, dz = B.z - s.z, fix = ease(clamp((t - T + 0.3) / 0.26)), lx = dx * c - dz * d, lz = dx * d + dz * c, goal = (v, p) => Math.round(v / p) * p, roll = lerp(B.roll, goal(B.roll, 2 * Math.PI), fix), hop = 0.16 * Math.sin(fix * Math.PI) * clamp(Math.abs(B.roll - goal(B.roll, 2 * Math.PI))), far = Math.hypot(lx, lz);
-    // Ciało obraca się w stronę jazdy, po wstaniu w stronę deski, a na końcu do ustawienia na niej.
-    const aim = on > 0.05 ? s.fall.yaw : t > s.fall.walk && far > 0.4 ? Math.atan2(-lz, lx) : t > s.fall.walk ? this.face : Math.PI / 2, cap = (on > 0.05 ? 12 : t > s.fall.walk ? 6.5 : 20) * dt, step = clamp(wrap(aim - this.face) * (1 - Math.exp(-dt * (on > 0.05 ? 18 : 10))), -cap, cap); this.face += step; this.fall.spin = t > s.fall.walk ? Math.abs(step) / Math.max(dt, 1e-3) : 0; const turn = this.face; // obrót na nogach krokami, nie w miejscu
-    b.rotation.order = 'YXZ'; const over = Math.cos(roll), ly = Math.max(0, B.y - s.y) + (over > 0 ? 0.081 * over : -0.05 * over) + 0.095 * Math.abs(Math.sin(roll)) + hop, ry0 = lerp(B.yaw, goal(B.yaw, Math.PI), fix); // na kółkach, na boku albo na blacie: zawsze dotyka ziemi
+    const t = s.bailT, B = s.loose, P = this.fall.pose(s, dt), S = this.sp, b = this.board, q = (k, v, w, z) => S.go(k, v, w, z, dt);
+    const c = Math.cos(s.dir), d = Math.sin(s.dir), dx = B.x - s.x, dz = B.z - s.z, lx = dx * c - dz * d, lz = dx * d + dz * c, roll = B.roll, F = s.fall, sx = (F.spot?.x ?? s.x) - s.x, sz = (F.spot?.z ?? s.z) - s.z;
+    // Ciało obraca się w stronę jazdy, a po wstaniu tam, dokąd idzie albo dokąd patrzy kamera (F.look), żeby przejście do widoku pieszo nie przekręcało postaci.
+    const aim = t > F.walk && Math.hypot(sx, sz) > 0.3 ? Math.atan2(-(sx * d + sz * c), sx * c - sz * d) : Math.PI / 2 + (t > F.walk && F.look !== undefined ? F.look - s.dir : 0), cap = (t > F.walk ? 6.5 : 20) * dt, step = clamp(wrap(aim - this.face) * (1 - Math.exp(-dt * 10)), -cap, cap); this.face += step; this.fall.spin = t > s.fall.walk ? Math.abs(step) / Math.max(dt, 1e-3) : 0; const turn = this.face; // obrót na nogach krokami, nie w miejscu
+    b.rotation.order = 'YXZ'; const over = Math.cos(roll), ly = Math.max(0, B.y - s.y) + (over > 0 ? 0.081 * over : -0.05 * over) + 0.095 * Math.abs(Math.sin(roll)), ry0 = B.yaw; // na kółkach, na boku albo na blacie: zawsze dotyka ziemi
     b.position.set(lx, ly, lz); b.rotation.set(0, ry0, roll); const O = this.off; if (O) { // przejście z jazdy do upadku bez skoku
       if (O.first) { O.first = false; O.p = O.p.map((v, i) => v - [lx, ly, lz][i]); O.y = Math.round((O.y - ry0) / Math.PI) * -Math.PI + O.y - ry0; O.z = wrap(O.z - roll); } const k = Math.exp(-O.t * 14); O.t += dt; b.position.x += O.p[0] * k; b.position.y += O.p[1] * k; b.position.z += O.p[2] * k; b.rotation.x = O.r[0] * k; b.rotation.y += O.y * k; b.rotation.z += O.z * k; }
     this.wheel(null, dt);
     this.loose = { x: b.position.x, y: b.position.y - DECK + 0.035, z: b.position.z, yaw: b.rotation.y, roll, turn };
     this.root.rotation.x = 0; this.tilt.rotation.set(0, 0, 0); this.turn.rotation.y = turn;
     if (P.body) { // cały korpus obraca się swobodnie (bark, bok, siad): głowa względem klatki, kolana i łokcie zgodnie z miednicą
-      const st = S.x, go = L(P.o, [0.18, 0.12, 0]), w = this.fall.kind === 'bark' ? 46 : 24; if (!st.hed) { const h = st.hea ?? [1.2, 0.1, 0], sum = (i) => (st.pel?.[i] ?? 0) + (st.spi?.[i] ?? 0) + (st.che?.[i] ?? 0); st.hed = [h[0] - sum(0), h[1] - sum(1), 0]; S.v.hed = [0, 0, 0]; }
+      const st = S.x, go = P.o, w = this.fall.kind === 'bark' ? 46 : 24; if (!st.hed) { const h = st.hea ?? [1.2, 0.1, 0], sum = (i) => (st.pel?.[i] ?? 0) + (st.spi?.[i] ?? 0) + (st.che?.[i] ?? 0); st.hed = [h[0] - sum(0), h[1] - sum(1), 0]; S.v.hed = [0, 0, 0]; }
       if (st.pel && Math.abs(go[1] - st.pel[1]) > Math.PI) st.pel[1] += Math.round((go[1] - st.pel[1]) / (2 * Math.PI)) * 2 * Math.PI; // pełny obrót przez bark liczymy od nowa
-      const hip = q('hip', L(P.hip, [-0.06, TOP + 0.8, 0.03]), 26, 0.85), pel = q('pel', go, w, 0.9), R = euler(pel), up = R[1][1], flat = ease(clamp((up - 0.2) / 0.45)), QF = QI.clone().setFromRotationMatrix(m4(this.tm, R)), foot = (n, i) => {
-        const p = q(`f${n}`, L(P.feet[i], i === (Math.cos(s.fall.yaw) > 0 ? 0 : 1) ? [-0.055, DECK + 0.103, -0.2] : [-0.055, DECK + 0.103, 0.235]), t < 0.12 ? 30 : w + 10, 1), a = q(`a${n}`, [lerp(i ? -0.14 : 0.14, 0.2, on), P.pitch?.[i] ?? 0, 0, 0], 26, 1), m = this.tm.makeRotationFromQuaternion(QF.clone().slerp(QA.setFromRotationMatrix(m4(this.tm, dot(ry(a[0]), rz(-a[1])))), flat)).elements;
+      const hip = q('hip', P.hip, 26, 0.85), pel = q('pel', go, w, 0.9), R = euler(pel), up = R[1][1], flat = ease(clamp((up - 0.2) / 0.45)), QF = QI.clone().setFromRotationMatrix(m4(this.tm, R)), foot = (n, i) => {
+        const p = q(`f${n}`, P.feet[i], t < 0.12 ? 30 : w + 10, 1), a = q(`a${n}`, [i ? -0.14 : 0.14, P.pitch?.[i] ?? 0, 0, 0], 26, 1), m = this.tm.makeRotationFromQuaternion(QF.clone().slerp(QA.setFromRotationMatrix(m4(this.tm, dot(ry(a[0]), rz(-a[1])))), flat)).elements;
         p[1] = Math.max(p[1], 0.075); const sd = i ? 1 : -1; return { p: [...p], R: [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]], pole: kneeUp(add(hip, app(R, [0, 0, 0.088 * sd])), p, app(R, [1, 0, 0.24 * sd]), sd) };
       }, arm = (n, i) => ({ to: q(`h${n}`, P.hands[i], w, 0.85), pole: add(app(R, [-0.4, -0.5, i ? 0.8 : -0.8]), [0, 1.8 * P.low, 0]), hand: [0.15 + 0.85 * P.low, 0.4 * (1 - P.low)] });
-      const spi = q('spi', P.sp, 22, 0.85), che = q('che', P.ch, 20, 0.8), hed = q('hed', L(P.hd, [0.7, 0, 0]), 16, 0.9); st.hea = [pel[0] + spi[0] + che[0] + hed[0], pel[1] + spi[1] + che[1] + hed[1], 0]; S.v.hea = [0, 0, 0];
+      const spi = q('spi', P.sp, 22, 0.85), che = q('che', P.ch, 20, 0.8), hed = q('hed', P.hd, 16, 0.9); st.hea = [pel[0] + spi[0] + che[0] + hed[0], pel[1] + spi[1] + che[1] + hed[1], 0]; S.v.hea = [0, 0, 0];
       const pose = { hip: [...hip], pelvis: pel, spine: spi, chest: che, head: hed, footL: foot('L', 0), footR: foot('R', 1), armL: arm('L', 0), armR: arm('R', 1) };
       this.settle(s, dt, pose, P); return;
     }
-    const [p0, p1, p2, p3] = P.tilt, foot = (i, z, yaw) => { const f = P.feet[i]; return { p: L([f[0], f[1], f[2]], [-0.055, DECK + 0.103, z]), a: [lerp(i ? -0.14 : 0.14, yaw, on), f[3] * (1 - on), 0, 0] }; }, fL = foot(0, -0.2, 0.38), fR = foot(1, 0.235, 0.02), fast = t < 0.12 ? 26 : 40;
-    const hip = q('hip', L([P.hip[0], P.hip[1], P.hip[2]], [-0.06, TOP + 0.8, 0.03]), 20, 0.85), pel = q('pel', [P.yaw * (1 - on) + 0.18 * on, p0 * (1 - on) + 0.12 * on, P.roll * (1 - on)], 19, 0.9), pole = [Math.cos(pel[1]), -Math.sin(pel[1]), 0];
+    const [p0, p1, p2, p3] = P.tilt, foot = (i) => { const f = P.feet[i]; return { p: [f[0], f[1], f[2]], a: [i ? -0.14 : 0.14, f[3], 0, 0] }; }, fL = foot(0), fR = foot(1), fast = t < 0.12 ? 26 : 40;
+    const hip = q('hip', P.hip, 20, 0.85), pel = q('pel', [P.yaw, p0, P.roll], 19, 0.9), pole = [Math.cos(pel[1]), -Math.sin(pel[1]), 0];
     const leg = (n, f) => { const p = q(`f${n}`, f.p, fast, 1), a = q(`a${n}`, f.a, 26, 1); return { p, R: dot(ry(a[0]), rz(-a[1])), pole }; }, arm = (n, i) => { const s1 = i ? 1 : -1; return { to: q(`h${n}`, P.hands[i], 20, 0.8), pole: [-0.5, lerp(-0.7, 0.35, P.low), s1 * lerp(0.45, 0.9, P.low)], hand: [0.15 + 0.9 * P.low, 0.5 * (1 - P.low)] }; };
-    this.settle(s, dt, { hip, pelvis: pel, spine: q('spi', [0, p1, 0], 17, 0.85), chest: q('che', [0, p2, 0], 16, 0.8), headAbs: q('hea', [1.2 * on, p3, 0], 14, 0.95), footL: leg('L', fL), footR: leg('R', fR), armL: arm('L', 0), armR: arm('R', 1) }, P);
+    this.settle(s, dt, { hip, pelvis: pel, spine: q('spi', [0, p1, 0], 17, 0.85), chest: q('che', [0, p2, 0], 16, 0.8), headAbs: q('hea', [0, p3, 0], 14, 0.95), footL: leg('L', fL), footR: leg('R', fR), armL: arm('L', 0), armR: arm('R', 1) }, P);
   }
 }

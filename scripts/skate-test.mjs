@@ -66,7 +66,7 @@ const tell = (name, ok, info) => { if (!ok) failed++; console.log(`${ok ? 'OK  '
 { const q = all((s, t) => ({ crouch: (t % 1.4) < 0.5 ? 1 : 0, manual: s.state === 'air' && s.vy < -1 ? 1 : 0, ...(s.man ? hold(s) : {}) }), { time: 4 }); tell('powtórki trików w linii są warte mniej', q.s.fresh(['x']) === 1 && (() => { q.s.ids = ['ollie']; return q.s.fresh(['ollie']) === 0.5; })(), 'drugi raz połowa punktów'); }
 { const b = run({ plan: spinPlan(1, Math.PI / 2 - 0.05, 0) }).bail, c = run({ plan: flipPlan('kick', 0.3) }).bail; tell('każda gleba podaje przyczynę', !!why(b.reason, b.why) && !!why(c.reason, c.why), `„${why(b.reason, b.why)}” / „${why(c.reason, c.why)}”`); }
 { const q = all((s, t) => ({ fwd: 1 }), { v: 0, time: 6 }), g = all((s, t) => ({ fwd: 1 }), { v: 0, time: 6, surface: () => 2.4 }); tell('trawa hamuje', g.s.v < q.s.v * 0.65 && g.s.v > 0.5, `${q.s.v.toFixed(1)} m/s po betonie, ${g.s.v.toFixed(1)} m/s po trawie`); }
-{ let at = 0; const q = all((s, t) => ({ crouch: crouch(t), kick: s.state === 'air' && s.airT > 0.3 && !s.flip ? 1 : 0, skip: s.state === 'bail' && s.bailT > 0.8 && !at ? (at = t) : 0 }), { time: 4 }); tell('po glebie szybki powrót na deskę', q.bail && q.s.state === 'roll', `gleba „${q.bail?.reason}”, znów na desce`); }
+{ let at = 0; const q = all((s, t) => ({ crouch: crouch(t), kick: s.state === 'air' && s.airT > 0.3 && !s.flip ? 1 : 0, skip: s.state === 'bail' && s.bailT > 0.8 && !at ? (at = t) : 0 }), { time: 4 }); tell('po glebie skrót stawia na nogi, a na deskę nikt nie wchodzi sam', q.bail && q.s.state === 'off' && q.ev.filter((e) => e.type === 'recover').length === 1 && q.s.loose?.fell, `gleba „${q.bail?.reason}”, stan ${q.s.state}`); q.s.place(q.s.x, q.s.z, 0); tell('   place() stawia z powrotem na desce', q.s.state === 'roll' && !q.s.loose, q.s.state); }
 
 // Najazd na murek i poręcz: równolegle, z lekkim skosem. Przeszkoda po prawej (frontside dla regular).
 const balance = (s) => (s.bal + s.balV * 0.35 > 0.02 ? -1 : s.bal + s.balV * 0.35 < -0.02 ? 1 : 0);
@@ -124,8 +124,8 @@ const kerbs = new Kerbs(city.tiles), rider = (...a) => Object.assign(new Skater(
   const s = rider(world, edges); s.place(e.ax + ux * 0.2, e.az + uz * 0.2, Math.atan2(-ux, -uz)); s.v = 6; s.y = 0.6; s.startAir(); s.vy = 0; s.grindT = 0.3; let t = 0;
   for (; t < 3 && (s.state === 'grind' || t < 0.3); t += DT) { s.update({ ...none, side: s.bal > 0.03 ? -1 : s.bal < -0.03 ? 1 : 0 }, DT); if (s.grind) seen.add(s.grind.e); }
   const good = seen.size > 6; if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ślizg po cembrowinie fontanny: ${seen.size} krawędzi, ${t.toFixed(1)} s`);
-  let why = ''; const w = rider(world, edges, (k, d) => { if (k === 'bail') why = d.reason; }); w.place(f.x + 3, f.z + 3, 0); w.y = 1.2; w.startAir(); w.vy = 0; for (let i = 0; i < 180; i++) w.update(none, DT);
-  const wet = why === 'Kąpiel w fontannie' && !world.water(w.x, w.z); if (!wet) failed++; console.log(`${wet ? 'OK  ' : 'BŁĄD'} wpadnięcie do fontanny: „${why}”, potem powrót na brzeg`);
+  let why = ''; const w = rider(world, edges, (k, d) => { if (k === 'bail') why = d.reason; }); w.place(f.x + 3, f.z + 3, 0); w.y = 1.2; w.startAir(); w.vy = 0; for (let i = 0; i < 420 && w.state !== 'off'; i++) w.update(none, DT);
+  const wet = why === 'Kąpiel w fontannie' && w.state === 'off' && !world.water(w.x, w.z); if (!wet) failed++; console.log(`${wet ? 'OK  ' : 'BŁĄD'} wpadnięcie do fontanny: „${why}”, potem powrót na brzeg`);
 }
 // Wyzwania w terenie: start wolny, a bot potrafi z niego wejść w ślizg.
 {

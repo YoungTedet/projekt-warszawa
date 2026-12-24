@@ -71,11 +71,11 @@ const mix = (a, b, t) => (typeof a === 'number' ? lerp(a, b, t) : a.map((v, i) =
 export class Fall {
   constructor() { this.phase = 0; this.v = 0; this.was = null; }
   start(s) { this.phase = 0.1; this.v = s.fall.v0; this.was = null; this.kind = pickFall(s); const lead = Math.cos(s.fall.yaw) > 0 ? -1 : 1; this.side = this.kind === 'bok' || this.kind === 'bark' ? lead : s.fall.side; } // na bok i przez bark leci się tym ramieniem, które jechało z przodu
-  // Zwraca pozę: biodra, pochylenia, stopy i dłonie obu stron oraz `on`: ile postać stoi już z powrotem na desce.
+  // Zwraca pozę: biodra, pochylenia, stopy i dłonie obu stron. Na końcu postać stoi na ziemi obok deski.
   pose(s, dt) {
-    const F = s.fall, more = F.more ?? 0, t0 = s.bailT, t = t0 < 0.5 ? t0 : t0 < 0.85 + more ? 0.5 + ((t0 - 0.5) * 0.35) / (0.35 + more) : t0 - more, T = F.time - more, walk = F.walk - more, // leżenie trwa tak długo, jak poślizg
+    const F = s.fall, more = F.more ?? 0, t0 = s.bailT, t = t0 < 0.5 ? t0 : t0 < 0.85 + more ? 0.5 + ((t0 - 0.5) * 0.35) / (0.35 + more) : t0 - more, walk = F.walk - more, // leżenie trwa tak długo, jak poślizg
       sp = this.was ? Math.hypot(s.x - this.was[0], s.z - this.was[1]) / Math.max(dt, 1e-3) : F.v0; this.was = [s.x, s.z]; this.v += (Math.min(sp, 6) - this.v) * Math.min(1, dt * 10);
-    const run = this.run(dt), up = F.kind === 'zbieg' ? 1 : ease(clamp((t - walk - 0.13) / 0.24)), on = ease(clamp((t - (T - 0.26)) / 0.26)); let P = run;
+    const run = this.run(dt), up = F.kind === 'zbieg' ? 1 : ease(clamp((t - walk - 0.13) / 0.24)); let P = run;
     const V = FALLS[this.kind];
     if (up < 1 && V && F.kind !== 'zbieg') {
       let i = 1; while (i < V.length - 1 && V[i][0] < t) i++; const q = clamp((t - V[i - 1][0]) / (V[i][0] - V[i - 1][0])), a = V[i - 1], b = V[i], k = b.map((v, j) => mix(a[j], v, j === 2 && this.kind === 'bark' ? q : ease(q))), m = this.side < 0, low = clamp(1 - k[1][1] / 0.6), rub = Math.sin(t * 23) * 0.012 * clamp(this.v / 3) * low;
@@ -90,7 +90,7 @@ export class Fall {
       P = { hip: [k[1][0], k[1][1] + slip * 0.4, 0], tilt: k[2], yaw: flop, roll: flop * 0.7, feet: [k[3], k[4]], hands: [k[5], k[6]].map((h, j) => [h[0] + slip * (j ? 1 : -1), h[1], h[2]]), low: clamp(1 - k[1][1] / 0.6) };
       if (up > 0) P = { hip: mix(P.hip, run.hip, up), tilt: mix(P.tilt, run.tilt, up), yaw: P.yaw * (1 - up), roll: P.roll * (1 - up), feet: P.feet.map((f, j) => mix(f, run.feet[j], up)), hands: P.hands.map((h, j) => mix(h, run.hands[j], up)), low: P.low * (1 - up) };
     }
-    P.on = on; return P;
+    return P;
   }
   // Bieg w tempie ruchu: stopa na ziemi cofa się dokładnie tak szybko, jak postać jedzie do przodu, więc nie ślizga się.
   run(dt) {
