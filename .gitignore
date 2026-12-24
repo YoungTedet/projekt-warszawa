@@ -6,5 +6,6 @@ data/raw/
 .env
 .env.*
 *.log
-# nagrania rozmów: osobne prywatne repozytorium (npm run glosy:pobierz)
-/glosy/
+
+# „Czarna Mańka”: prawa autorskie do słów mogą trwać do końca 2026 r., dodać 1 stycznia 2027
+public/snd/grajek/czarna-manka.*
