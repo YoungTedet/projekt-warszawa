@@ -1,5 +1,5 @@
 // Rejestr landmarków. Ręczny model = jeden plik + jeden wpis w MODELS; zastępuje wskazane grupy z OSM.
-import palacKultury from './palac-kultury.js';
+import palacKultury, { clearPalac } from './palac-kultury.js';
 import muzeumSztuki from './muzeum-sztuki.js';
 import { rotunda, rotundaWall, cepelia, EAST, plantRondo } from './marszalkowska.js';
 import zlota44 from './zlota-44.js';
@@ -17,8 +17,10 @@ import { hasZagroda, LAMPS, toWorld, toLocal } from '../skate/zagroda.js';
 import { CANDELABRA } from './muzeum-sztuki.js';
 import { digPatelnia } from './patelnia.js';
 import { furnishPlac } from './plac-meble.js';
+import { KWARTAL } from './kwartal.js';
+import { furnishYards } from '../data/podworka.js';
 
-export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro];
+export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL];
 
 // Budynki, których bryła z OSM jest dobra i wymaga tylko materiału. s: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka.
 export const RESTYLE = {
@@ -43,7 +45,8 @@ export function applyLandmarks(city) {
     const [x, z] = solids[0].r[0], key = `${Math.floor(x / 100 / T)},${Math.floor(z / 100 / T)}`;
     (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] }).buildings.push(...solids);
   }
-  dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city);
+  if (byGroup.has(palacKultury.osm[0])) clearPalac(city);
+  dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city);
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.
   for (const t of Object.values(city.tiles)) { // przed wejściami wieżowców nie ma lokali ani ogródków

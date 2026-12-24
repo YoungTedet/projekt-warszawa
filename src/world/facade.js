@@ -99,6 +99,12 @@ const COMMON = `
         float th = 0.845 - 0.20 * exp(-y / 0.9) - 0.04 * step(0.7, look), m = smoothstep(th, th + 0.012, rough + (nVal(mt * 5.) - 0.5) * 0.06);
         if (m > 0.) wall = mix(mix(wall, vec3(0.30, 0.29, 0.27), smoothstep(0., 0.6, m)), bricks(vec3(0.235, 0.135, 0.10), mt, mw, s) * mix(0.72, 1., smoothstep(th + 0.01, th + 0.05, rough)), smoothstep(0.5, 1., m));
       }
+      if (era < 3.5 && (fin < 0.5 || abs(fin - 4.) < 0.5)) { // podwórko i ściana ślepa: łaty po naprawach, rysy, zielony nalot przy ziemi
+        vec2 q = mt / vec2(2.7, 1.7) + s * 13., e = abs(fract(q) - 0.5); float h = nHash(floor(q)), k = 0.16 + 0.26 * fract(h * 37.), patchy = step(0.86, h) * (1. - smoothstep(k, k + 0.02, max(e.x, e.y + (streak - 0.5) * 0.12)));
+        wall *= 1. + patchy * mix(-0.10, 0.13, fract(h * 91.)) * mid;
+        wall *= 1. - 0.17 * fine * step(nHash(floor(q * 0.5) + 5.), 0.22) * (1. - smoothstep(0.003, 0.006 + mw * 0.12, abs(rough - 0.47)));
+        wall = mix(wall, vec3(lum) * vec3(0.62, 0.72, 0.42), 0.42 * smoothstep(1.5, 0.05, y + (rough - 0.5) * 2.6) * smoothstep(0.35, 0.8, streak + 0.15));
+      }
       wall *= mix(0.80, 1., smoothstep(0.0, 0.9, y + (streak - 0.5) * 0.7));  // wilgoć przy ziemi
     } else wall *= 0.97 - 0.09 * smoothstep(0.55, 0.9, streak);
 

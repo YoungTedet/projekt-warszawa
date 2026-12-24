@@ -1,42 +1,66 @@
-// Detale Pałacu Kultury: siatka okien, lizeny, loggie, attyki z obeliskami, zegar, kapitele, posągi i nocna iluminacja.
-import { createFacadeMaterial } from '../../world/facade.js';
+// Detale Pałacu Kultury (wieża, pawilony, portyk główny; pozostałe strony w palac-boki.js): siatka okien, lizeny, loggie, attyki z obeliskami, zegar, kapitele, posągi i nocna iluminacja.
 import * as THREE from 'three';
+import { createFacadeMaterial } from '../../world/facade.js';
 import { buildBuildings } from '../../world/buildings.js';
 import { Carver } from './rzezbiarz.js';
 import { iglica } from './iglica.js';
-import { FRAME, U, V, Y, PORTICOS, SIDE, BUILT } from '../palac-kultury.js';
+import { FRAME, U, V, Y, PORTICOS, BUILT, GATES, ENDS, WINGS, DRUM } from '../palac-kultury.js';
+import { TAG, sweeper } from './palac-rzezba.js';
+import { boki } from './palac-boki.js';
+import { napisy } from './palac-napisy.js';
 
 const RIB = 0xd2c7b1, TRIM = 0xdad0bb, DARK = 0x2b2723, GOLD = 0xb8995a, GREY = 0xa79a82;
+const LOGGIA = Array(9).fill([0, 0, -1, TAG.LOGGIA]);
 const M = (d) => (d === 'S' || d === 'W' ? 1 : -1), alongU = (d) => d === 'E' || d === 'W', DIRS = ['E', 'N', 'W', 'S'];
 const AXIS = (d) => (alongU(d) ? U : V), PLANE = (d, r) => (alongU(d) ? V : U) + M(d) * r;
 
 // Fasada wieży z oświetleniem nocnym: fiolet na trzonie, ciepłe światło na dole i na koronie.
+// Kamień i iluminacja według zdjęć z 2026 r.: wieża fioletowa, kondygnacja zegarów i loggie jasne, iglica bursztynowa, dół oświetlają tylko latarnie i wnętrza portyków.
 function litFacade() {
-  const m = createFacadeMaterial(), base = m.onBeforeCompile;
-  m.customProgramCacheKey = () => 'pkin-iluminacja';
+  const m = createFacadeMaterial(), base = m.onBeforeCompile, A = (FRAME.angle * Math.PI) / 180, C = Math.cos(A), S = Math.sin(A);
+  const drum = [FRAME.x + DRUM.u * C - DRUM.v * S, FRAME.z + DRUM.u * S + DRUM.v * C].map((v) => v.toFixed(3)).join(', '), t = (k) => TAG[k].toFixed(2);
+  m.customProgramCacheKey = () => 'pkin-iluminacja-2';
   m.onBeforeCompile = (sh) => {
     base(sh);
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
-      { float h = vWPos.y; vec3 warmL = vec3(1.0, 0.72, 0.42), violet = vec3(0.50, 0.40, 1.0);
-        vec3 tint = mix(warmL * 0.55, violet, smoothstep(19., 30., h)); tint = mix(tint, warmL * 1.2, smoothstep(156., 164., h));
+      { float h = vWPos.y, tag = vKind.x < -0.5 ? vKind.y : 0., n3 = uNight * uNight * uNight; bool plainS = abs(tag - ${t('PLAIN')}) < 0.05, porch = abs(tag - ${t('PORCH')}) < 0.05, loggia = abs(tag - ${t('LOGGIA')}) < 0.05, globe = tag > 2.9;
+        vec3 amber = vec3(1.0, 0.66, 0.30), violet = vec3(0.30, 0.15, 0.92), white = vec3(0.86, 0.82, 1.0);
+        vec3 tint = mix(violet, white, smoothstep(155., 160., h)); tint = mix(tint, amber * 1.25, smoothstep(176., 179., h));
         // Reflektory stoją na dachach kolejnych pięter: jasno tuż nad nimi, ciemniej wyżej.
-        float up = 0.26 + 0.55 * exp(-max(0., h - 20.) / 28.) + 0.45 * smoothstep(64., 67., h) * exp(-max(0., h - 66.) / 26.) + 0.6 * smoothstep(104., 114., h);
+        float up = smoothstep(26., 40., h) * (0.16 + 0.42 * exp(-max(0., h - 32.) / 22.)) + 0.42 * smoothstep(62., 74., h) * exp(-max(0., h - 66.) / 26.) + 0.42 * smoothstep(104., 114., h) + 0.4 * smoothstep(156., 160., h);
         float side = 0.72 + 0.28 * abs(vWNor.x);
-        outgoingLight += uNight * uNight * uNight * tint * diffuseColor.rgb * up * side * (1. - 0.8 * gWin) * (vWNor.y > 0.6 ? 0.3 : 1.) * 0.62; }
-      // Spoiny okładziny: płyty 1,5 × 0,74 m, na kolumnach same poziome; zanikają z odległością.
-      if (gWin < 0.5 && abs(vWNor.y) < 0.4) { vec2 tn = normalize(vec2(-vWNor.z, vWNor.x) + 1e-5); float row = vWPos.y / 0.74, s = dot(vWPos.xz, tn) / 1.5 + 0.5 * mod(floor(row), 2.), wy = fwidth(row), ws = length(fwidth(vWPos.xz)) / 1.5, bend = length(fwidth(vWNor));
-        float jy = 1. - smoothstep(0.012, 0.012 + max(wy, 0.012), 0.5 - abs(fract(row) - 0.5)), jx = (1. - smoothstep(0.008, 0.008 + max(ws, 0.008), 0.5 - abs(fract(s) - 0.5))) * (1. - smoothstep(0., 0.002, bend));
-        float k = fract(sin(dot(vec2(floor(row), floor(s)), vec2(12.99, 78.23))) * 43758.5); outgoingLight *= 1. - 0.20 * max(jy * (1. - smoothstep(0.02, 0.16, wy)), jx * (1. - smoothstep(0.02, 0.16, ws))); if (bend < 0.002) outgoingLight *= 1. + (k - 0.5) * 0.07 * (1. - smoothstep(0.05, 0.3, max(wy, ws))); }
+        // Kamień: płyty 1,5 × 0,74 m różnej barwy, na kolumnach same poziome spoiny; sadza pod gzymsami i zacieki. Wszystko zanika z odległością.
+        if (gWin < 0.5 && h < 176. && !plainS && !globe && !loggia) {
+          vec2 rd = vWPos.xz - vec2(${drum}); float rl = length(rd), onD = step(37., rl) * step(rl, 42.6) * step(0.9, abs(dot(normalize(vWNor.xz + 1e-5), rd / rl)));
+          vec2 tn = normalize(vec2(-vWNor.z, vWNor.x) + 1e-5); float al = mix(dot(vWPos.xz, tn), atan(rd.y, rd.x) * 41., onD), row = h / 0.74, s = al / 1.5 + 0.5 * mod(floor(row), 2.), wy = fwidth(row), ws = length(fwidth(vWPos.xz)) / 1.5, bend = length(fwidth(vWNor)) * (1. - onD);
+          float wall = step(abs(vWNor.y), 0.4), flatS = 1. - smoothstep(0., 0.002, bend);
+          float jy = 1. - smoothstep(0.012, 0.012 + max(wy, 0.012), 0.5 - abs(fract(row) - 0.5)), jx = (1. - smoothstep(0.008, 0.008 + max(ws, 0.008), 0.5 - abs(fract(s) - 0.5))) * flatS;
+          float k = h21(vec2(floor(row), floor(s))), near = 1. - smoothstep(0.05, 0.3, max(wy, ws));
+          vec3 block = mix(vec3(1.05, 1.02, 0.96), vec3(0.86, 0.86, 0.87), k) * (0.95 + 0.10 * h21(vec2(floor(s), floor(row) + 7.)));
+          float hung = 0.; hung = max(hung, exp(-max(0., 11.9 - h) / 0.9) * step(h, 12.)); hung = max(hung, exp(-max(0., 17.0 - h) / 1.3) * step(h, 17.1)); hung = max(hung, exp(-max(0., 27.3 - h) / 1.5) * step(h, 27.5)); hung = max(hung, exp(-max(0., 65. - h) / 2.5) * step(h, 65.2)); hung = max(hung, exp(-max(0., 104.8 - h) / 3.) * step(h, 105.));
+          float streak = nVal(vec2(al * 2.4, h * 0.10)) * nVal(vec2(al * 0.55 + 3., h * 0.22)), patchy = nFbm(vec2(al, h) * 0.22);
+          float grime = wall * (0.34 * hung * (0.45 + streak) + 0.22 * smoothstep(0.28, 0.7, streak) + 0.16 * smoothstep(0.45, 0.8, patchy)) * (porch ? 0.3 : 1.);
+          outgoingLight *= mix(vec3(1.), vec3(0.62, 0.60, 0.57), clamp(grime * 1.6, 0., 0.85));
+          outgoingLight *= mix(vec3(1.), block, wall * flatS * near * (porch ? 0.4 : 1.));
+          outgoingLight *= 1. - 0.24 * wall * max(jy * (1. - smoothstep(0.02, 0.16, wy)), jx * (1. - smoothstep(0.02, 0.16, ws)));
+        }
+        outgoingLight += n3 * tint * diffuseColor.rgb * up * side * (1. - 0.8 * gWin) * (vWNor.y > 0.6 ? 0.3 : 1.) * 0.62;
+        if (loggia) outgoingLight += (1. - uNight) * vec3(0.036, 0.032, 0.025) * mix(0.35, 1., smoothstep(-0.25, 0.45, normalize(vWPos - cameraPosition).y)); // w dzień widać z dołu jaśniejszy strop
+        if (loggia) outgoingLight += n3 * mix(vec3(0.82, 0.74, 1.0), vec3(1.0, 0.93, 0.86), smoothstep(150., 160., h)) * (0.55 + 0.25 * vWNor.y);
+        if (porch) outgoingLight += n3 * diffuseColor.rgb * vec3(1.0, 0.68, 0.38) * (0.16 + 0.34 * smoothstep(1., 9., h));
+        vec2 hall = mat2(${C.toFixed(5)}, ${(-S).toFixed(5)}, ${S.toFixed(5)}, ${C.toFixed(5)}) * (vWPos.xz - vec2(${FRAME.x.toFixed(2)}, ${FRAME.z.toFixed(2)})); // wnętrze portyku głównego
+        if (h > 1. && h < 14.25 && abs(hall.x + 2.9) < 20.3 && hall.y > -50.3 && hall.y < -44.6) outgoingLight += n3 * diffuseColor.rgb * (1. - gWin) * vec3(1.0, 0.68, 0.38) * (0.14 + 0.28 * smoothstep(1., 13., h));
+        if (globe) outgoingLight += n3 * vec3(2.6, 2.15, 1.55); }
       #include <opaque_fragment>`);
   };
   return m;
 }
 
-export function palacKultury() {
+export function palacKultury({ worldUniforms }) {
   const c = new Carver(FRAME);
   const box = (d, r, t0, t1, y0, y1, out, col) => { const p = PLANE(d, r), q = p + M(d) * out, a = AXIS(d); alongU(d) ? c.box(a + t0, a + t1, p - M(d) * 0.3, q, y0, y1, col, { bottom: out > 0.5 }) : c.box(p - M(d) * 0.3, q, a + t0, a + t1, y0, y1, col, { bottom: out > 0.5 }); };
   const win = (d, r, t, y0, y1, w, o) => c.win(d, PLANE(d, r), AXIS(d) + t, y0, y1, w, { out: 0.12, ...o });
-  const dark = (d, r, t0, t1, y0, y1, out = 0.1) => c.panel(d, PLANE(d, r), AXIS(d) + t0, AXIS(d) + t1, y0, y1, DARK, null, out);
+  const dark = (d, r, t0, t1, y0, y1, out = 0.1) => c.panel(d, PLANE(d, r), AXIS(d) + t0, AXIS(d) + t1, y0, y1, DARK, LOGGIA, out);
   const obelisk = (u, v, y, h, r = 0.55) => { c.box(u - r * 1.5, u + r * 1.5, v - r * 1.5, v + r * 1.5, y, y + h * 0.2, TRIM); c.taper(u, v, r, r * 0.34, y + h * 0.2, y + h * 0.86, TRIM); c.taper(u, v, r * 0.6, 0, y + h * 0.86, y + h, TRIM); };
   // Kartusz w attyce: schodkowe półkole ze zwieńczeniem, równoległe do ściany d.
   const crest = (d, r, t, y, w, h) => {
@@ -81,12 +105,13 @@ export function palacKultury() {
     for (const t of [-9.83, -4.92, 0, 4.92, 9.83]) {
       dark(d, MID, t - 1.45, t + 1.45, 112.4, 119.6); dark(d, MID, t - 1.2, t + 1.2, 120.8, 123.6);
       box(d, MID, t - 1.45, t + 1.45, 112.4, 113.6, 0.22, TRIM);
+      for (let i = 0; i < 6; i++) box(d, MID, t - 1.27 + i * 0.5, t - 1.21 + i * 0.5, 113.6, 119.5, 0.16, 0x4a4640); for (const y of [115.1, 116.6, 118.1]) box(d, MID, t - 1.45, t + 1.45, y, y + 0.06, 0.15, 0x4a4640); // taras widokowy: krata w arkadach
     }
     for (const t of [-7.38, -2.46, 2.46, 7.38]) box(d, MID, t - 0.75, t + 0.75, 111.8, 125, 0.45, RIB);
     for (const t of [-16.6, 16.6]) { // okna arkadowe w narożach
       dark(d, H, t - 1.1, t + 1.1, 113, 118.4);
       const p = PLANE(d, H) + M(d) * 0.1, a = AXIS(d) + t;
-      c.face(Array.from({ length: 9 }, (_, i) => { const q = Math.PI * (i / 8), x = a - Math.cos(q) * 1.1, y = 118.4 + Math.sin(q) * 1.1; return alongU(d) ? [x, y, p] : [p, y, x]; }), DARK, alongU(d) ? [0, 0, M(d)] : [M(d), 0, 0]);
+      c.face(Array.from({ length: 9 }, (_, i) => { const q = Math.PI * (i / 8), x = a - Math.cos(q) * 1.1, y = 118.4 + Math.sin(q) * 1.1; return alongU(d) ? [x, y, p] : [p, y, x]; }), DARK, alongU(d) ? [0, 0, M(d)] : [M(d), 0, 0], LOGGIA);
       dark(d, H, t - 0.7, t + 0.7, 121.6, 123);
       for (const o of [-3.2, -1.9, 1.9, 3.2]) box(d, H, t + o - 0.35, t + o + 0.35, 111.8, 125, 0.28, RIB);
     }
@@ -109,7 +134,7 @@ export function palacKultury() {
         if (inner && t * (alongU(d) ? a : b) < 0) continue; // część schowana w trzonie
         for (let y = 22; y < 51; y += FL) { c.win(d, plane, mid + t, y, y + 2.45, 1.8, { cols: 2, out: 0.1 }); seg(t - 1.1, t + 1.1, y - 0.24, y, 0.2, TRIM); }
         c.win(d, plane, mid + t, 54, 55.3, 0.9, { out: 0.1 });
-        c.panel(d, plane, mid + t - 1.15, mid + t + 1.15, 57.6, 62.2, DARK, null, 0.1); seg(t - 1.15, t + 1.15, 57.6, 58.6, 0.2, TRIM);
+        c.panel(d, plane, mid + t - 1.15, mid + t + 1.15, 57.6, 62.2, DARK, LOGGIA, 0.1); seg(t - 1.15, t + 1.15, 57.6, 58.6, 0.2, TRIM);
       }
       for (const t of [-2.05, 2.05]) { seg(t - 0.6, t + 0.6, 20.9, 52.4, 0.25, RIB); seg(t - 0.55, t + 0.55, 57.4, 63, 0.3, RIB); }
       seg(-8.9, 8.9, 52.6, 53.3, 0.4, TRIM); seg(-8.9, 8.9, 56.4, 57.2, 0.45, TRIM); seg(-8.9, 8.9, 63, 63.6, 0.35, TRIM);
@@ -128,7 +153,7 @@ export function palacKultury() {
     for (const t of [-5.4, -2.7, 0, 2.7, 5.4]) {
       dark(d, r, t - 0.85, t + 0.85, 145.6, 150.4);
       const p = PLANE(d, r) + M(d) * 0.1, a = AXIS(d) + t;
-      c.face(Array.from({ length: 9 }, (_, i) => { const q = Math.PI * (i / 8), x = a - Math.cos(q) * 0.85, y = 150.4 + Math.sin(q) * 0.85; return alongU(d) ? [x, y, p] : [p, y, x]; }), DARK, alongU(d) ? [0, 0, M(d)] : [M(d), 0, 0]);
+      c.face(Array.from({ length: 9 }, (_, i) => { const q = Math.PI * (i / 8), x = a - Math.cos(q) * 0.85, y = 150.4 + Math.sin(q) * 0.85; return alongU(d) ? [x, y, p] : [p, y, x]; }), DARK, alongU(d) ? [0, 0, M(d)] : [M(d), 0, 0], LOGGIA);
       box(d, r, t - 0.85, t + 0.85, 145.6, 146.5, 0.3, TRIM);
       box(d, r, t - 0.55, t + 0.55, 133.5, 141.5, 0.14, RIB);
     }
@@ -150,31 +175,36 @@ export function palacKultury() {
   iglica(c, U, V);
 
   // --- niskie skrzydła i pawilony ---
-  const wall = (d, plane, t0, t1, pitch = 5.4) => { // dwie kondygnacje: wysokie okna i małe pod gzymsem
-    const n = t1 - t0 < 3.4 ? 0 : Math.max(1, Math.round((t1 - t0) / pitch));
+  const strip = (d, plane, t0, t1, y0, y1, o, e = o) => (alongU(d) ? c.box(t0 - e, t1 + e, plane - M(d) * 0.1, plane + M(d) * o, y0, y1, TRIM, { bottom: o > 0.25 }) : c.box(plane - M(d) * 0.1, plane + M(d) * o, t0 - e, t1 + e, y0, y1, TRIM, { bottom: o > 0.25 }));
+  // Dwie kondygnacje: wysokie okna w kamiennych ramach z płytami między częściami i małe okna pod gzymsem na konsolach. bare = za portykiem, sam gzyms.
+  const wall = (d, plane, t0, t1, { bare = false, top = true, pitch = 5.4 } = {}) => {
+    const n = bare || t1 - t0 < 3.4 ? 0 : Math.max(1, Math.round((t1 - t0) / pitch)), f = (x0, x1, y0, y1, o, e = 0) => strip(d, plane, x0, x1, y0, y1, o, e);
     for (let i = 0; i < n; i++) {
       const t = t0 + ((i + 0.5) * (t1 - t0)) / n;
-      c.win(d, plane, t, 3, 11.4, 2.1, { rows: 3, cols: 2, out: 0.12 }); c.win(d, plane, t, 13.8, 15.5, 1.5, { cols: 2, out: 0.12 });
-      const f = (x0, x1, y0, y1, o) => (alongU(d) ? c.box(x0, x1, plane - M(d) * 0.1, plane + M(d) * o, y0, y1, TRIM) : c.box(plane - M(d) * 0.1, plane + M(d) * o, x0, x1, y0, y1, TRIM));
-      f(t - 1.5, t + 1.5, 11.5, 12, 0.35); f(t - 1.4, t + 1.4, 2.6, 2.95, 0.25);
+      for (const [y0, y1] of [[2.7, 5.2], [6.1, 8.6], [9.5, 11.5]]) c.win(d, plane, t, y0, y1, 2.1, { cols: 2, out: 0.08 });
+      for (const y of [5.2, 8.6]) { f(t - 1.05, t + 1.05, y, y + 0.9, 0.14); f(t - 0.8, t + 0.8, y + 0.2, y + 0.7, 0.2); }
+      for (const s of [-1, 1]) { f(t + s * 1.25 - 0.2, t + s * 1.25 + 0.2, 2.5, 11.7, 0.3); f(t + s * 1.55 - 0.1, t + s * 1.55 + 0.1, 2.3, 11.8, 0.16); } f(t - 0.05, t + 0.05, 2.7, 11.5, 0.17);
+      f(t - 1.75, t + 1.75, 11.7, 12.1, 0.42); f(t - 1.7, t + 1.7, 2.15, 2.5, 0.34);
+      c.win(d, plane, t, 13.9, 15.2, 1.5, { cols: 2, out: 0.08 }); for (const s of [-1, 1]) f(t + s * 0.87 - 0.12, t + s * 0.87 + 0.12, 13.7, 15.35, 0.16);
     }
-    const f = (y0, y1, o) => (alongU(d) ? c.box(t0 - o, t1 + o, plane - M(d) * 0.1, plane + M(d) * o, y0, y1, TRIM) : c.box(plane - M(d) * 0.1, plane + M(d) * o, t0 - o, t1 + o, y0, y1, TRIM));
-    f(0, 0.9, 0.16); f(12.7, 13, 0.14); f(17.2, 18.35, 0.75);
-    for (let t = t0; t <= t1; t += 1.2) alongU(d) ? c.box(t - 0.22, t + 0.22, plane, plane + M(d) * 0.55, 16.6, 17.2, TRIM) : c.box(plane, plane + M(d) * 0.55, t - 0.22, t + 0.22, 16.6, 17.2, TRIM);
+    f(t0, t1, 0, 0.9, 0.2, 0.2); f(t0, t1, 0.9, 1.1, 0.12, 0.12); f(t0, t1, 12.7, 13.05, 0.24, 0.24); if (!top) return;
+    f(t0, t1, 17.2, 18.35, 1, 1); f(t0, t1, 16.95, 17.2, 0.3, 0.3); f(t0, t1, 18.35, 18.5, 0.85, 0.85);
+    const m = Math.max(1, Math.round((t1 - t0 + 0.6) / 1.25)); for (let i = 0; i < m; i++) { const t = t0 - 0.3 + ((i + 0.5) * (t1 - t0 + 0.6)) / m; f(t - 0.25, t + 0.25, 16.5, 17.2, 0.88); f(t - 0.25, t + 0.25, 15.95, 16.5, 0.5); f(t - 0.25, t + 0.25, 15.6, 15.95, 0.24); }
   };
   // Każdy prosty odcinek obrysu dostaje okna i gzyms; pominięte: portyki, kolumnady dziedzińca i łuk Sali Kongresowej.
   const ring = BUILT.find((b) => b.id === 'pkin/obrys')?.r[0], pts = []; for (let i = 0; i < (ring?.length ?? 0); i += 2) pts.push(c.local(ring[i] / 100, ring[i + 1] / 100));
   const area = pts.reduce((q, p, i) => { const n = pts[(i + 1) % pts.length]; return q + p[0] * n[1] - n[0] * p[1]; }, 0);
   pts.forEach((p, i) => {
     const q = pts[(i + 1) % pts.length], du = q[0] - p[0], dv = q[1] - p[1], L = Math.hypot(du, dv), mu = (p[0] + q[0]) / 2, mv = (p[1] + q[1]) / 2, flat = Math.abs(dv) < 0.25;
-    if (L < 1.4 || (!flat && Math.abs(du) > 0.25)) return;
-    if ((mv < -36.6 && Math.abs(mu) < 27) || (mv > 83 && Math.abs(mu) < 43) || PORTICOS.some(([u, v]) => Math.abs(u - mu) < 6.6 && Math.abs(v - mv) < 7 && L < 14) || (mv > -78.5 && mv < -56 && (Math.abs(mu + 60) < 5 || Math.abs(mu - 55) < 5))) return;
+    if (L < 1.4 || (!flat && Math.abs(du) > (L > 20 ? 0.6 : 0.3))) return;
+    // Pominięte: portyk główny, ściana za rotundą, przejazdy bram.
+    if ((mv < -36.6 && Math.abs(mu) < 27) || (mv > 83 && Math.abs(mu) < 42 && L > 20) || (mv > 68 && mv < 82.5 && GATES.some((g) => Math.abs(mu - g.u) < g.w + 1))) return;
+    const wing = WINGS.find((w) => Math.abs(mv - w.v) < 18.5 && (Math.abs(mu - w.wall) < 0.6 || Math.abs(mu - w.flank) < 0.6 || (flat && (mu - w.flank) * w.d > 0 && (mu - w.wall) * w.d < 0)));
+    const bare = !!wing || PORTICOS.some(([u, v]) => Math.abs(u - mu) < 6.6 && Math.abs(v - mv) < 7 && L < 14) || (mv > -78.5 && mv < -56 && (Math.abs(mu + 62) < 1 || Math.abs(mu - 57.2) < 1)) || ENDS.some(([, w, v]) => Math.abs(mu - w) < 1.5 && Math.abs(v - mv) < 3 && L > 18);
     const side = Math.sign(area) * (flat ? -du : dv), d = flat ? (side > 0 ? 'W' : 'E') : side > 0 ? 'S' : 'N', t0 = Math.min(flat ? p[0] : p[1], flat ? q[0] : q[1]), out = M(d) > 0 ? Math.max(flat ? p[1] : p[0], flat ? q[1] : q[0]) : Math.min(flat ? p[1] : p[0], flat ? q[1] : q[0]);
-    wall(d, out, t0, t0 + L);
+    wall(d, out, t0, t0 + L, { bare, top: !wing });
   });
   for (const [u0, u1] of [[-122, -73], [68, 118]]) for (const [v0, v1] of [[-81, -56], [53, 79]]) loop(u0, u1, v0, v1, 23.5);
-  loop(-70, -36, -16, 15, 30); loop(33, 64, -16, 15, 30);
-  for (const [t0, t1] of [[-66, -38], [37, 61]]) for (const d of ['E', 'W']) for (let t = t0; t <= t1; t += 4.6) { c.win(d, d === 'E' ? -16 : 15, t, 19.6, 22, 1.6, { cols: 2, out: 0.1 }); c.win(d, d === 'E' ? -16 : 15, t, 24, 26, 1.4, { cols: 2, out: 0.1 }); }
 
   // --- portyk główny, małe portyki, kapitele ---
   const capital = (u, v, r, y) => { c.lathe(u, v, [[r * 0.98, y - 1.5], [r * 1.02, y - 1.3], [r * 1.12, y - 0.9], [r * 1.38, y - 0.3]], 14, TRIM); c.box(u - r * 1.4, u + r * 1.4, v - r * 1.4, v + r * 1.4, y - 0.32, y, TRIM, { bottom: true }); };
@@ -188,23 +218,8 @@ export function palacKultury() {
     const y = 19.4, uu = -2.9, vv = -52.6; c.taper(uu, vv, 2.6, 1.4, y, y + 2.6, TRIM, 0.5, 0.35); c.taper(uu, vv, 1.4, 0.3, y + 2.6, y + 3.6, TRIM, 0.35, 0.2);
     for (const s of [-1, 1]) c.taper(uu + s * 3.6, vv, 1.4, 0.3, y, y + 1.4, TRIM, 0.4, 0.2);
   }
-  for (const [u, v, d] of PORTICOS) {
-    for (const o of [-4.7, -1.75, 1.75, 4.7]) { capital(u + o, v - d * 1.1, 0.6, 9.6); plinth(u + o, v - d * 1.1, 0.6, 0.36); }
-    for (const o of [-3.2, 0, 3.2]) c.win(d < 0 ? 'E' : 'W', v - d * 5, u + o, 0.4, 7.6, 2, { rows: 2, cols: 2, out: 0.14 });
-  }
-  for (const [u, d] of SIDE) for (let i = 0; i < 7; i++) {
-    const v = -76.4 + i * 3.1; capital(u - d, v, 0.62, 9.6); plinth(u - d, v, 0.62, 0.36);
-    if (i < 6) c.win(d > 0 ? 'S' : 'N', u - d * 4, v + 1.55, 0.4, 7.6, 1.7, { rows: 2, cols: 2, out: 0.14 });
-  }
   // Siedzące posągi po bokach schodów (Kopernik i Mickiewicz): bryły z gładkich przekrojów, fałdy płaszcza z modulacji promienia.
-  const sweep = (rings, col, n = 22, fold = 0, waves = 9) => { // pierścień: [u, y, v, ru, rv, nachylenie osi w stronę v]
-    const C = new THREE.Color(col), P = rings.map(([u, y, v, ru, rv, tilt = 0, f = 1], k) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, w = 1 + fold * f * Math.cos(a * waves + k * 0.35), x = Math.cos(a) * ru * w, z = Math.sin(a) * rv * w; return [u + x, y + z * Math.sin(tilt), v + z * Math.cos(tilt)]; }));
-    const at3 = (k, i) => P[Math.max(0, Math.min(P.length - 1, k))][(i + n) % n], first = c.mb.count;
-    P.forEach((row, k) => row.forEach((q, i) => { const a = at3(k, i - 1), b = at3(k, i + 1), d = at3(k - 1, i), e = at3(k + 1, i), s1 = b.map((x, j) => x - a[j]), s2 = e.map((x, j) => x - d[j]); let N = [s1[1] * s2[2] - s1[2] * s2[1], s1[2] * s2[0] - s1[0] * s2[2], s1[0] * s2[1] - s1[1] * s2[0]]; const m = rings[k], o = [q[0] - m[0], q[1] - m[1], q[2] - m[2]]; if (N[0] * o[0] + N[1] * o[1] + N[2] * o[2] < 0) N = N.map((x) => -x); const L = Math.hypot(...N) || 1, [x, z] = c.world(q[0], q[2]); c.mb.vert(x, q[1], z, (N[0] * c.c - N[2] * c.s) / L, N[1] / L, (N[0] * c.s + N[2] * c.c) / L, C, 0, 0, -1, 0.31); }));
-    const ax = [0, 1, 2].map((j) => rings.at(-1)[j] - rings[0][j]), cr = (() => { const a = at3(0, 0), b = at3(0, 1), d = at3(1, 0), s1 = b.map((x, j) => x - a[j]), s2 = d.map((x, j) => x - a[j]), N = [s1[1] * s2[2] - s1[2] * s2[1], s1[2] * s2[0] - s1[0] * s2[2], s1[0] * s2[1] - s1[1] * s2[0]], o = a.map((x, j) => x - rings[0][j]); return N[0] * o[0] + N[1] * o[1] + N[2] * o[2]; })(); void ax;
-    for (let k = 0; k < P.length - 1; k++) for (let i = 0; i < n; i++) { const a = first + k * n + i, b = first + k * n + ((i + 1) % n), d = a + n, e = b + n; if (cr > 0) { c.mb.tri(a, b, d); c.mb.tri(b, e, d); } else { c.mb.tri(a, d, b); c.mb.tri(b, d, e); } }
-  };
-  const limb = (a, b, r0, r1, col) => sweep([0, 0.02, 0.5, 0.98, 1].map((t, i) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, i % 4 ? r0 + (r1 - r0) * t : 0.02, i % 4 ? r0 + (r1 - r0) * t : 0.02, Math.abs(b[1] - a[1]) > 0.7 * Math.hypot(b[0] - a[0], b[2] - a[2]) ? 0 : 1.2]), col, 12);
+  const { sweep, limb } = sweeper(c);
   for (const [u, poet] of [[-26.2, false], [20.4, true]]) {
     const S = 0xa3967f, y = 2.2, v = -54.6; // twarzą do placu, czyli w stronę −v
     c.box(u - 1.25, u + 1.25, v - 1.7, v + 1.35, y, y + 0.22, S); c.box(u - 0.95, u + 0.95, v - 0.35, v + 1.05, y + 0.22, y + 1.75, S); c.box(u - 0.95, u + 0.95, v + 0.78, v + 1.08, y + 1.75, y + 2.9, S); for (const k of [-1, 1]) c.box(u + k * 0.98, u + k * 0.74, v - 0.3, v + 0.9, y + 1.75, y + 2.25, S);
@@ -224,7 +239,8 @@ export function palacKultury() {
   for (let i = 0; i < 9; i++) for (const v of [-49.6, -47.4]) { const u = -18.9 + i * 4; c.box(u - 1.75, u + 1.75, v - 0.98, v + 0.98, 13.96, 14.24, 0x8f8571, { bottom: true }); c.box(u - 1.45, u + 1.45, v - 0.7, v + 0.7, 13.9, 14.1, 0xb9ad96, { bottom: true }); }
   for (const u of [-14.9, -2.9, 9.1]) { c.bar([u, 14, -48.5], [u, 11.3, -48.5], 0.05, DARK); c.lathe(u, -48.5, [[0.1, 11.4], [0.42, 11.2], [0.46, 10.4], [0.34, 9.9], [0.05, 9.7]], 8, 0xcdb27a); }
   // Ściany brył jeszcze raz, w tych samych punktach, z materiałem iluminacji (LessEqual: wygrywa siatka rysowana później).
-  const mat = litFacade(), out = [c.mesh(mat)], skin = BUILT.length && buildBuildings({ buildings: BUILT }).geometry;
+  const mat = litFacade(), sign = napisy(worldUniforms), sides = boki(sign).map((k) => { const m = k.mesh(mat); m.name = 'boki Pałacu'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 300, near: m.geometry, far: null }; return m; }); // do 300 m: bez dalekiego cienia, bryły rzucają własny
+  const out = [c.mesh(mat), ...sides, sign.mesh()], skin = BUILT.length && buildBuildings({ buildings: BUILT }).geometry;
   if (skin) { const m = new THREE.Mesh(skin, mat); m.renderOrder = 1; m.receiveShadow = true; out.push(m); }
   return out;
 }

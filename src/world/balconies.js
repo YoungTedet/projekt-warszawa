@@ -38,7 +38,7 @@ export function buildBalconies(list) {
   }
   for (const [kind, l] of Object.entries(groups)) {
     const g = GEO[kind], m = new THREE.InstancedMesh(g, propMaterial, l.length);
-    l.forEach((b, i) => { o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.a, 0); if (kind === 'mast' || kind === 'shrub') o.scale.setScalar(b.w && kind === 'mast' ? b.w : 1); else o.scale.set(b.w, 1, b.deep ?? 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, kind === 'panel' ? TINT[b.tint % TINT.length] : kind === 'flowers' ? BLOOM[b.bloom % BLOOM.length] : WHITE); });
+    l.forEach((b, i) => { o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.a, 0); if (kind === 'mast' || kind === 'shrub') o.scale.setScalar(b.w && kind === 'mast' ? b.w : 1); else o.scale.set(b.w, 1, b.deep ?? 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, kind === 'panel' ? (b.col !== undefined ? new THREE.Color(b.col) : TINT[b.tint % TINT.length]) : kind === 'flowers' ? BLOOM[b.bloom % BLOOM.length] : WHITE); });
     m.castShadow = !/plants|flowers|shrub/.test(kind); m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at: RANGE[kind], near: g, far: null }; out.push(m);
   }
   return out;

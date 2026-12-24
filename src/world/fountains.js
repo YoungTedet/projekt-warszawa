@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { fountains, RIM, WATER, COPING } from '../data/fountains.js';
+import { fountains, RIM, WATER, COPING, BOWL_BASE, BOWL_TOP } from '../data/fountains.js';
+import { Carver } from '../landmarks/decor/rzezbiarz.js';
+import { sweeper } from '../landmarks/decor/palac-rzezba.js';
 import { propMaterial, paint } from './parts.js';
 import { worldUniforms } from './shared.js';
 
@@ -38,6 +40,25 @@ const spray = new THREE.ShaderMaterial({
     }`,
 });
 
+// Fontanna sprzed Pałacu Kultury (zdjęcie z 23.09.2026, docs/referencje-palac.md): cokół, cztery klęczące figury, żłobkowana czasza i trzon z mniejszą czaszą; szczyt ok. 5,4 m.
+function bowlFountain(f) {
+  const c = new Carver({ x: f.x, z: f.z, angle: 25 }), { sweep, limb } = sweeper(c), IRON = 0x343836, STONE = 0x9f9a8c, RING = 0xb0a996, Q = f.r, T = Math.PI * 2, B = BOWL_BASE, y0 = BOWL_TOP;
+  c.lathe(0, 0, [[Q + 0.1, 0], [Q + 0.1, 0.1], [Q + 0.02, 0.14], [Q + 0.02, 0.3], [Q + 0.09, 0.35], [Q + 0.12, 0.42], [Q + 0.09, 0.49], [Q, 0.53], [Q - 0.36, 0.53], [Q - 0.43, 0.49], [Q - 0.43, 0.24]], 72, RING); // profilowana cembrowina
+  c.box(-B * 0.92, B * 0.92, -B * 0.92, B * 0.92, 0.1, y0 - 0.32, STONE); c.box(-B * 0.8, B * 0.8, -B * 0.8, B * 0.8, y0 - 0.32, y0 - 0.12, STONE); c.box(-B * 0.64, B * 0.64, -B * 0.64, B * 0.64, y0 - 0.12, y0, IRON);
+  c.lathe(0, 0, [[0.42, y0], [0.3, y0 + 0.2], [0.24, y0 + 0.7], [0.3, y0 + 1.1], [0.62, y0 + 1.25]], 16, IRON);
+  sweep([[0.6, 2.2], [1.0, 2.36], [1.18, 2.62], [1.22, 2.8]].map(([r, y]) => [0, y, 0, r, r]), IRON, 96, 0.035, 24); // żłobkowany spód
+  c.lathe(0, 0, [[1.2, 2.78], [1.55, 2.86], [1.86, 2.98], [1.92, 3.04], [1.9, 3.1], [1.82, 3.1], [1.4, 3.02], [0.5, 2.96]], 48, IRON);
+  for (let i = 0; i < 64; i++) { const a = (i / 64) * T, b = a + 0.05; c.bar([Math.cos(a) * 1.8, 3.11, Math.sin(a) * 1.8], [Math.cos(b) * 1.94, 3.06, Math.sin(b) * 1.94], 0.05, IRON); }
+  c.lathe(0, 0, [[0.4, 2.96], [0.24, 3.15], [0.2, 3.5], [0.26, 3.65], [0.15, 3.8], [0.14, 4.35], [0.22, 4.55], [0.4, 4.66], [0.42, 4.74], [0.32, 4.74], [0.12, 4.78], [0.1, 5], [0.22, 5.08], [0.22, 5.13], [0.09, 5.16], [0.1, 5.28], [0, 5.36]], 18, IRON);
+  for (let i = 0; i < 4; i++) { // klęcząca postać z ogonem, podpiera czaszę uniesionymi ramionami
+    const a = (i / 4) * T + T / 8, x = Math.cos(a), z = Math.sin(a), at = (r, y, s = 0) => [x * r - z * s, y, z * r + x * s];
+    sweep([[0.72, y0, 0.12], [0.74, y0 + 0.12, 0.22], [0.66, y0 + 0.4, 0.17], [0.62, y0 + 0.62, 0.2], [0.6, y0 + 0.78, 0.15], [0.62, y0 + 0.86, 0.06], [0.63, y0 + 0.92, 0.1], [0.64, y0 + 1.04, 0.1], [0.63, y0 + 1.13, 0.02]].map(([r, y, q]) => { const [u, , v] = at(r, 0); return [u, y, v, q, q]; }), IRON, 14, 0.02, 5);
+    for (const s of [-1, 1]) { limb(at(0.62, y0 + 0.74, s * 0.15), at(0.78, y0 + 0.98, s * 0.3), 0.06, 0.05, IRON); limb(at(0.78, y0 + 0.98, s * 0.3), at(0.95, y0 + 1.32, s * 0.2), 0.05, 0.045, IRON); }
+    limb(at(0.74, y0 + 0.12), at(0.86, y0 + 0.1, 0.42), 0.15, 0.09, IRON); limb(at(0.86, y0 + 0.1, 0.42), at(0.98, y0 + 0.28, 0.66), 0.08, 0.03, IRON);
+  }
+  const g = c.mb.build().toNonIndexed(); g.deleteAttribute('aWall'); return g;
+}
+
 export function buildFountains(city) {
   const list = fountains(city); if (!list.length) return [];
   const stone = [], pools = [], P = [], V = [], T = [];
@@ -50,14 +71,19 @@ export function buildFountains(city) {
       quad(a, b, 0, RIM); quad(a, b, RIM, RIM, inner[i], inner[j]); quad(inner[j], inner[i], WATER - 0.1, RIM); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); stone.push(paint(g, 0.56, 0.54, 0.50));
     // dysza na środku i niski talerz przy większych basenach
-    const big = f.r > 3.5;
+    const big = f.r > 3.5 && !f.bowl; if (f.bowl) stone.push(bowlFountain(f));
     if (big) { const c = new THREE.CylinderGeometry(f.r * 0.16, f.r * 0.09, 0.5, 20).translate(f.x, WATER + 0.2, f.z).toNonIndexed(); c.deleteAttribute('uv'); stone.push(paint(c, 0.52, 0.50, 0.47)); }
     const flat = inner.flat(), idx = earcut(flat), w = []; for (let i = 0; i < idx.length; i += 3) for (const k of [idx[i], idx[i + 2], idx[i + 1]]) w.push(flat[k * 2], WATER, flat[k * 2 + 1]);
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(w, 3));
     // kolejność z earcut bywa różna: tafla ma patrzeć w górę
     if ((w[3] - w[0]) * (w[8] - w[2]) - (w[5] - w[2]) * (w[6] - w[0]) > 0) for (let i = 0; i < w.length; i += 9) for (let k = 0; k < 3; k++) { const q = wg.attributes.position.array, t = q[i + 3 + k]; q[i + 3 + k] = q[i + 6 + k]; q[i + 6 + k] = t; }
     wg.setAttribute('normal', new THREE.Float32BufferAttribute(w.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); wg.setAttribute('aPool', new THREE.Float32BufferAttribute(Array.from({ length: w.length }, (_, i) => [f.x, f.z, f.r][i % 3]), 3)); pools.push(wg);
-    const jet = (x, y, z, vx, vy, vz, m, spread) => { const life = (vy + Math.sqrt(vy * vy + 2 * G * (y - WATER))) / G; for (let i = 0; i < m; i++) { P.push(x, y, z); V.push(vx + (rnd() - 0.5) * spread, vy * (0.93 + rnd() * 0.1), vz + (rnd() - 0.5) * spread); T.push(rnd(), life * (0.96 + rnd() * 0.05)); } };
+    const jet = (x, y, z, vx, vy, vz, m, spread, low = WATER) => { const life = (vy + Math.sqrt(vy * vy + 2 * G * (y - low))) / G; for (let i = 0; i < m; i++) { P.push(x, y, z); V.push(vx + (rnd() - 0.5) * spread, vy * (0.93 + rnd() * 0.1), vz + (rnd() - 0.5) * spread); T.push(rnd(), life * (0.96 + rnd() * 0.05)); } };
+    if (f.bowl) { // woda spływa z krawędzi czasz, w dużej czaszy bije wieniec małych strug, a figury plują łukiem do basenu
+      const ring = (n, r, y, out, vy, m, spread, low) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + 0.2, x = Math.cos(a), z = Math.sin(a); jet(f.x + x * r, y, f.z + z * r, x * out, vy, z * out, m, spread, low); } };
+      ring(72, 1.93, 3.04, 0.12, 0.05, 26, 0.1); ring(12, 0.42, 4.7, 0.1, 0.05, 26, 0.1, 3.05); ring(10, 0.62, 3.1, 0, 4.1, 90, 0.18, 3.05); ring(4, 1, BOWL_TOP + 0.35, 1.9, 2.1, 120, 0.12);
+      continue;
+    }
     const up = Math.min(7.6, 3.2 + f.r * 0.45); jet(f.x, WATER + (big ? 0.5 : 0.1), f.z, 0, up, 0, big ? 1300 : 420, 0.75);
     const m = big ? Math.round(f.r * 2.2) + 4 : 0, R = f.r - 1.1; // wieniec strug od brzegu do środka
     for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2, vy = 4.1, life = (2 * vy) / G, v = (R * 0.62) / life; jet(f.x + Math.cos(a) * R, WATER + 0.05, f.z + Math.sin(a) * R, -Math.cos(a) * v, vy, -Math.sin(a) * v, 170, 0.16); }

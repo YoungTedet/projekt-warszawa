@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import earcut from 'earcut';
 import { MeshBuilder, polygon } from './geometry.js';
-import { signedArea } from '../geo/polygon.js';
 import { readProps, readSlabs, slabHeight, PROP } from '../data/props.js';
 import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
@@ -101,7 +100,6 @@ function buildBarriers(tile) {
     const n = Math.max(1, Math.round(L / 0.32)), at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     for (let k = 0; k <= n; k++) { const w = k % 7 ? 0.011 : 0.03, m = at(k / n), e = [((b[0] - a[0]) / L) * w, ((b[1] - a[1]) / L) * w]; strip([m[0] - e[0], m[1] - e[1]], [m[0] + e[0], m[1] + e[1]], w * 2, 0, h, C.f); }
   }
-  for (const { ring, h } of readSlabs(tile.slabs)) prism(signedArea(ring) > 0 ? ring : [...ring].reverse(), 0, h, C.edge, C.slab);
   const g = mb.build(); if (!g) return null;
   const m = new THREE.Mesh(g, propMaterial); m.castShadow = m.receiveShadow = true;
   return m;

@@ -3,6 +3,8 @@ import { streetEquipment } from './street.js';
 import { boxGrid } from '../geo/grid.js';
 import { placeShops } from './shops.js';
 import { streetscape } from './streetscape.js';
+import { markings } from './markings.js';
+import { isDeckRoad } from '../landmarks/wiadukt.js';
 import { placeProps, placeCafes } from './props.js';
 import { describeFacades } from './facades.js';
 import { SKATE } from '../../config/skate.js';
@@ -225,7 +227,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   const tiles = new Map(), T = area.tileSize;
   const tile = (x, z) => {
     const k = `${Math.floor(x / T)},${Math.floor(z / T)}`;
-    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] });
+    if (!tiles.has(k)) tiles.set(k, { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], paint: [], arrows: [], stops: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] });
     return tiles.get(k);
   };
   for (const s of solids) {
@@ -244,7 +246,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
 
   // ---------- linie: ulice, chodniki, tory ----------
   const grow = { minX: box.minX - 40, minZ: box.minZ - 40, maxX: box.maxX + 40, maxZ: box.maxZ + 40 };
-  const roadSegs = [], crossings = [], trees = [], lanesOf = [], parkings = [], aisles = [], footways = [], parks = [], alleys = [];
+  const roadSegs = [], crossings = [], trees = [], marked = [], parkings = [], aisles = [], footways = [], parks = [], alleys = [];
   roadSegs.lines = [];
   for (const e of elements) {
     const t = e.tags;
@@ -273,16 +275,16 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
       if (w) {
         const lanes = num(t.lanes), width = Math.min(18, num(t.width) ?? (lanes ? Math.max(lanes * LANE_WIDTH, t.highway === 'service' ? 3 : 4) : t.oneway === 'yes' ? Math.min(w, 7) : w));
         const minor = t.highway === 'service';
-        tl.roads.push({ w: cm(width), p: flat(line), ...(minor ? { m: 1 } : {}), ...(lanes > 1 ? { l: lanes } : {}), ...(t.oneway === 'yes' ? { o: 1 } : {}), ...(t.name ? { n: t.name } : {}) });
+        const road = { w: cm(width), p: flat(line), ...(minor ? { m: 1 } : {}), ...(lanes > 1 ? { l: lanes } : {}), ...(t.oneway === 'yes' ? { o: 1 } : {}), ...(t.name ? { n: t.name } : {}) }; tl.roads.push(road);
+        if (!minor) marked.push({ p: line, h: width / 2, l: lanes || 1, o: t.oneway === 'yes', n: t.name, t, up: isDeckRoad(road.p), out: road });
         roadSegs.lines.push({ line, width, minor });
         if (t.service === 'parking_aisle') aisles.push({ line, width });
         for (let i = 1; i < line.length; i++) roadSegs.push([...line[i - 1], ...line[i], width / 2, t.name || e.id]);
-        if (!minor && lanes > 1) lanesOf.push({ line, lanes, width, name: t.name || e.id, oneway: t.oneway === 'yes' });
       } else if (/^(footway|path|pedestrian|steps|cycleway|platform)$/.test(t.highway)) {
         const k = t.highway === 'cycleway' ? 'c' : 'f';
         const width = num(t.width) ?? (t.highway === 'pedestrian' ? 6 : k === 'c' ? 2.2 : 3);
         if (k === 'f' && !/^(steps|platform)$/.test(t.highway) && t.footway !== 'crossing') footways.push({ line, width: Math.min(width, 12) });
-        const mid = line[line.length >> 1], s = t.surface === 'asphalt' ? 'a' : /^(ground|dirt|earth|grass)$/.test(t.surface) ? 'g' : /^(paving_stones|sett|cobblestone)$/.test(t.surface) ? 'k' : null, path = { k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.footway === 'crossing' ? { x: 1 } : {}), ...(t.name ? { n: t.name } : {}) };
+        const mid = line[line.length >> 1], s = t.surface === 'asphalt' ? 'a' : /^(ground|dirt|earth|grass)$/.test(t.surface) ? 'g' : /^(paving_stones|sett|cobblestone)$/.test(t.surface) ? 'k' : null, path = { k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.footway === 'crossing' || t.cycleway === 'crossing' ? { x: 1 } : {}), ...(t.name ? { n: t.name } : {}) };
         tl.paths.push(path); if (k === 'f' && s) alleys.push([path, mid, s]);
       }
     }
@@ -290,6 +292,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
 
   // Pasy zebry: tylko tam, gdzie przejście faktycznie leży na jezdni.
   const onRoad = (x, z) => roadSegs.some((s) => Math.abs(s[0] - x) < 400 && distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4] - 0.15);
+  const trackSegs = [...tiles.values()].flatMap((t) => t.rails).flatMap((f) => { const o = []; for (let i = 2; i < f.length; i += 2) o.push([f[i - 2] / 100, f[i - 1] / 100, f[i] / 100, f[i + 1] / 100]); return o; }), onTrack = (x, z) => trackSegs.some((s) => Math.abs(s[0] - x) < 200 && distToSegment(x, z, ...s) < 1.3); // pasy biegną też przez torowisko
   let bars = 0;
   for (const pts of crossings) {
     let carry = 0.5;
@@ -297,32 +300,14 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
       const [ax, az] = pts[i - 1], dx = pts[i][0] - ax, dz = pts[i][1] - az, L = Math.hypot(dx, dz);
       for (; carry < L; carry += 1) {
         const x = ax + (dx * carry) / L, z = az + (dz * carry) / L;
-        if (x < box.minX || x > box.maxX || z < box.minZ || z > box.maxZ || !onRoad(x, z)) continue;
+        if (x < box.minX || x > box.maxX || z < box.minZ || z > box.maxZ || !onRoad(x, z) && !onTrack(x, z)) continue;
         tile(x, z).zebra.push(cm(x), cm(z), Math.round(Math.atan2(dz, dx) * 1000)); bars++;
       }
       carry -= L;
     }
   }
 
-  // Linie między pasami: kreska 3 m co 9 m, z pominięciem skrzyżowań i okolic zebr.
   const zebraPts = [...tiles.values()].flatMap((t) => { const o = []; for (let i = 0; i < t.zebra.length; i += 3) o.push([t.zebra[i] / 100, t.zebra[i + 1] / 100]); return o; });
-  for (const { line, lanes, width, name } of lanesOf) {
-    let carry = 4;
-    for (let i = 1; i < line.length; i++) {
-      const [ax, az] = line[i - 1], dx = line[i][0] - ax, dz = line[i][1] - az, L = Math.hypot(dx, dz);
-      for (; carry < L; carry += 9) {
-        const cx = ax + (dx * carry) / L, cz = az + (dz * carry) / L;
-        if (carry < 1.5 || carry > L - 1.5) continue;
-        if (roadSegs.some((s) => s[5] !== name && Math.abs(s[0] - cx) < 400 && distToSegment(cx, cz, s[0], s[1], s[2], s[3]) < s[4] + 2)) continue;
-        if (zebraPts.some(([x, z]) => Math.hypot(x - cx, z - cz) < 7)) continue;
-        for (let l = 1; l < lanes; l++) {
-          const o = -width / 2 + (width * l) / lanes, x = cx - (dz / L) * o, z = cz + (dx / L) * o;
-          tile(x, z).marks.push(cm(x), cm(z), Math.round(Math.atan2(dz, dx) * 1000));
-        }
-      }
-      carry -= L;
-    }
-  }
 
   // ---------- drzewa ----------
   for (const e of elements) if (e.type === 'node' && e.tags?.natural === 'tree') trees.push(nodes.get(e.id));
@@ -339,12 +324,20 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   const groundGrid = boxGrid(ground, (o) => o.bb), roadGrid = boxGrid(roadSegs, (o) => [Math.min(o[0], o[2]) - o[4], Math.min(o[1], o[3]) - o[4], Math.max(o[0], o[2]) + o[4], Math.max(o[1], o[3]) + o[4]]);
   const blocked = (x, z, m) => (m > groundGrid.margin ? ground : groundGrid.at(x, z)).some((s) => x > s.bb[0] - m && x < s.bb[2] + m && z > s.bb[1] - m && z < s.bb[3] + m && (inside(x, z, s)
     || s.rings.some((r) => r.some((p, i) => { const q = r[(i + 1) % r.length]; return distToSegment(x, z, p[0], p[1], q[0], q[1]) < m; }))));
+  const across = [...tiles.values()].flatMap((t) => t.paths.filter((p) => p.x)).map((p) => ({ x: 1, k: p.k, h: p.w / 200, p: p.p.reduce((o, v, i) => (i % 2 ? o.at(-1).push(v / 100) : o.push([v / 100]), o), []) }));
   const wiaty = solids.filter((o) => o.canopy);
   const canopyNear = (x, z, m) => wiaty.some((o) => x > o.bb[0] - m && x < o.bb[2] + m && z > o.bb[1] - m && z < o.bb[3] + m);
   const railLines = [...tiles.values()].flatMap((q) => q.rails).map((f) => f.reduce((o, v, i) => (i % 2 ? o.at(-1).push(v / 100) : o.push([v / 100]), o), []));
-  const eq = streetEquipment({ elements, nodes, polygons, roads: roadSegs, footways, rails: railLines, blocked, canopyNear, box, clip: (pts) => clipLine(pts, box) });
+  const eq = streetEquipment({ elements, nodes, polygons, roads: roadSegs, footways, rails: railLines, blocked, canopyNear, box, clip: (pts) => clipLine(pts, box), crossings: across.map((p) => ({ line: p.p, half: p.k === 'c' ? p.h + 0.5 : 2 })) });
+  // Oznakowanie poziome (linie, strzałki, linie zatrzymania) i ślady hamowania przed światłami.
+  const paint = markings({ roads: marked, paths: across, signals: eq.signals, onTrack: (x, z) => trackSegs.some((s) => Math.abs(s[0] - x) < 200 && distToSegment(x, z, ...s) < 1.45), inBox: (x, z, m) => x > box.minX + m && x < box.maxX - m && z > box.minZ + m && z < box.maxZ - m });
+  for (const l of paint.lines) tile(...l.p[l.p.length >> 1]).paint.push([l.k, ...flat(l.p)]);
+  for (const a of paint.arrows) tile(a.x, a.z).arrows.push(cm(a.x), cm(a.z), Math.round(a.a * 1000), a.k);
+  for (const l of paint.stops) tile(l.x, l.z).stops.push(cm(l.x), cm(l.z), Math.round(l.a * 1000), cm(l.w));
+  for (const [r, list] of paint.wear) r.out.wr = list.flat();
+  report.paint = { lines: paint.lines.length, arrows: paint.arrows.length, stops: paint.stops.length };
   for (const f of eq.fences) { const m = f.p[f.p.length >> 1]; tile(...m).fences.push({ k: f.k, h: cm(f.h), p: flat(f.p) }); }
-  for (const q of eq.slabs) tile(...innerPoint([q.r])).slabs.push({ h: cm(q.h), r: flat(q.r) });
+  for (const q of eq.slabs) tile(...innerPoint([q.r])).slabs.push({ h: cm(q.h), r: flat(q.r), ...(q.e.length ? { e: q.e } : {}) });
   for (const [x, z] of eq.parkLamps) tile(x, z).parkLamps.push(cm(x), cm(z), 0);
   const fencePts = eq.fences.flatMap((f) => f.p.slice(1).flatMap((q, i) => { const a = f.p[i], n = Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) / 2), o = []; for (let k = 0; k <= n; k++) o.push([a[0] + ((q[0] - a[0]) * k) / n, a[1] + ((q[1] - a[1]) * k) / n]); return o; }));
   const { lamps, cars } = placeFurniture({ realLamps: eq.lamps, obstacles: [...eq.props.map((p) => [p[1], p[2]]), ...eq.parkLamps, ...fencePts], roads: roadSegs, aisles, parkings, zebra: zebraPts, trees: standing, blocked, box });

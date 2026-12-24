@@ -4,6 +4,7 @@ import { fountains, fountainSolids, COPING } from '../data/fountains.js';
 import { readProps, propSolid, fenceSolids, readSlabs, slabHeight } from '../data/props.js';
 import { zagrodaSolids, hasZagroda } from '../skate/zagroda.js';
 import { patelniaSolids, hasPatelnia } from '../landmarks/patelnia.js';
+import { yardSolids } from '../data/podworka.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
 
 const CELL = 8;
@@ -32,6 +33,7 @@ export class CollisionWorld {
       for (const s of readSlabs(t.slabs)) w.add({ id: 'peron', rings: [s.ring], y0: 0, y1: s.h });
     }
     for (const s of fountainSolids(city)) w.add(s); w.pools = fountains(city);
+    for (const s of yardSolids(city)) w.add(s);
     for (const s of city.solids ?? []) w.add(s); // pomosty wiaduktów i inne bryły bez siatki
     if (hasZagroda(city.bounds)) for (const s of zagrodaSolids()) w.add(s);
     if (hasPatelnia(city.bounds)) for (const s of patelniaSolids()) w.add(s);

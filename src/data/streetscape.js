@@ -3,11 +3,13 @@
 import { PROP, ENTRANCE_WIDTH } from './props.js';
 import { distToSegment, inPolygon, bounds } from '../geo/polygon.js';
 import { boxGrid, pointGrid } from '../geo/grid.js';
+import { roadField, roundCorners, simplify, toRing } from './kerbs.js';
 
-export const COVER = { GRATE: 0, MANHOLE: 1, TELECOM: 2, VALVE: 3 };
+export const COVER = { GRATE: 0, MANHOLE: 1, TELECOM: 2, VALVE: 3, SWITCH: 5, DRAIN: 6 }; // 4 zajmuje pas dotykowy
 export const SIGNS = { CROSSING: 0, YIELD: 1, STOP: 2, PRIORITY: 3, ONEWAY: 4, NO_ENTRY: 5, NO_STOPPING: 6, PARKING: 7, LIMIT30: 8, BIKES: 9, PAID: 10, SUBWAY: 11 };
 export const GROUND = { BASE: 0, SLAB: 1, SETT: 2, GRASS: 3, CYCLE: 4 }; // nawierzchnia za krawężnikiem
 const KERB = { road: 0.12, minor: 0.06, low: 0.015 };
+const SEDUM = [[-492, -70], [-350, 300]]; // środek torowiska al. Jana Pawła II: rozchodnik ułożony w 2022 r. (docs/referencje-ulice.md)
 const METRO = [[321, 200], [157, -356], [-526, -133]]; // Centrum, Świętokrzyska, Rondo ONZ
 
 const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; };
@@ -16,81 +18,74 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const dir = (a, b) => { const L = dist(a, b) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
 
 export function streetscape({ tiles, elements, nodes, blocked, box }) {
-  const all = [...tiles.values()], roads = all.flatMap((t) => t.roads.map((r) => ({ ...r, p: pts(r.p), h: r.w / 200 }))), paths = all.flatMap((t) => t.paths.map((p) => ({ ...p, p: pts(p.p), h: p.w / 200 })));
+  const all = [...tiles.values()], roads = all.flatMap((t) => t.roads.map((r) => ({ ...r, p: pts(r.p), h: r.w / 200, out: r }))), paths = all.flatMap((t) => t.paths.map((p) => ({ ...p, p: pts(p.p), h: p.w / 200 })));
   const areas = all.flatMap((t) => t.areas.map((a) => ({ k: a.k, r: a.r.map(pts) }))).map((a) => ({ ...a, bb: bounds(a.r[0]) })), parks = areas.filter((a) => a.k === 'parking');
   const cut = (list) => list.flatMap((l) => l.p.slice(1).map((q, i) => ({ a: l.p[i], b: q, h: l.h, l })));
   const segBox = (s) => [Math.min(s.a[0], s.b[0]) - s.h, Math.min(s.a[1], s.b[1]) - s.h, Math.max(s.a[0], s.b[0]) + s.h, Math.max(s.a[1], s.b[1]) + s.h];
-  const roadSegs = cut(roads), roadGrid = boxGrid(roadSegs, segBox, 3, 20), pathGrid = boxGrid(cut(paths), segBox, 3, 20), areaGrid = boxGrid(areas, (a) => a.bb, 1, 20), parkGrid = boxGrid(parks, (a) => a.bb, 1, 20);
+  const roadSegs = cut(roads), roadGrid = boxGrid(roadSegs, segBox, 4, 20), pathGrid = boxGrid(cut(paths), segBox, 3, 20), areaGrid = boxGrid(areas, (a) => a.bb, 1, 20), parkGrid = boxGrid(parks, (a) => a.bb, 4, 20);
   const railGrid = boxGrid(cut(all.flatMap((t) => t.rails.map((r) => ({ p: pts(r), h: 1.6 })))), segBox, 1, 20);
   const away = (s, x, z) => distToSegment(x, z, s.a[0], s.a[1], s.b[0], s.b[1]);
-  const carriage = (x, z, m = 0) => roadGrid.at(x, z).some((s) => away(s, x, z) < s.h + m) || parkGrid.at(x, z).some((a) => inPolygon(x, z, a.r));
   const inBox = (x, z, m = 1) => x > box.minX + m && x < box.maxX - m && z > box.minZ + m && z < box.maxZ - m;
   const tile = (x, z) => { const k = `${Math.floor(x / T)},${Math.floor(z / T)}`; return tiles.get(k); }, T = 200;
-  for (const t of all) Object.assign(t, { kerbs: [], fills: [], covers: [], tact: [], signs: [], plates: [] });
+  for (const t of all) Object.assign(t, { kerbs: [], fills: [], fillers: [], sedum: [], covers: [], tact: [], signs: [], plates: [] });
   const cm = (v) => Math.round(v * 100), mrad = (v) => Math.round(v * 1000);
 
-  // ---------- 1. brzeg jezdni: suma dróg i parkingów ----------
-  const runs = [], good = (x, z, ox, oz) => inBox(x, z) && [0.05, 0.4, 0.8].every((d) => !carriage(x + ox * d, z + oz * d)) && !blocked(x + ox * 0.1, z + oz * 0.1, 0) && !railGrid.at(x, z).some((s) => away(s, x, z) < s.h);
-  // Odcinek a→b, chodnik po prawej stronie. Zostają fragmenty, które naprawdę są brzegiem.
-  const trace = (a, b, minor) => {
-    const L = dist(a, b); if (L < 0.02) return;
-    const [ux, uz] = dir(a, b), at = (s) => [a[0] + ux * s, a[1] + uz * s], ok = (s) => good(...at(s), -uz, ux), n = Math.max(1, Math.ceil(L / 0.3));
-    const edge = (p, q) => { const v = ok(p); for (let i = 0; i < 6; i++) { const m = (p + q) / 2; if (ok(m) === v) p = m; else q = m; } return (p + q) / 2; };
-    let from = -1, was = false;
-    for (let k = 0; k <= n; k++) {
-      const s = ((k + 0.5) / n) * L, now = k < n && ok(s);
-      if (now && !was) from = k ? edge(s - L / n, s) : 0;
-      if (!now && was) { const to = k < n ? edge(s - L / n, s) : L; if (to - from > 0.03) runs.push({ p: [at(from), at(to)], minor }); }
-      was = now;
-    }
-  };
-  for (const r of roads) {
-    const m = !!r.m;
-    r.p.forEach((a, i) => {
-      if (i) { const b = r.p[i - 1], [ux, uz] = dir(b, a), ox = -uz * r.h, oz = ux * r.h; trace([b[0] + ox, b[1] + oz], [a[0] + ox, a[1] + oz], m); trace([a[0] - ox, a[1] - oz], [b[0] - ox, b[1] - oz], m); }
-      for (let k = 0; k < 72; k++) { const t0 = -k * Math.PI / 36, t1 = t0 - Math.PI / 36; trace([a[0] + Math.cos(t0) * r.h, a[1] + Math.sin(t0) * r.h], [a[0] + Math.cos(t1) * r.h, a[1] + Math.sin(t1) * r.h], m); }
-    });
+  // ---------- 1. brzeg jezdni: suma dróg i parkingów, wygładzona w kerbs.js ----------
+  // Zmiana liczby pasów: zamiast okrągłego końca szerszej jezdni jest klin prowadzący do węższej.
+  const nodesAt = new Map(), at2 = (p) => `${cm(p[0])},${cm(p[1])}`, wedges = []; let tapers = 0;
+  for (const r of roads) if (!r.m) r.p.forEach((q, i) => { const k = at2(q); if (!nodesAt.has(k)) nodesAt.set(k, []); nodesAt.get(k).push({ r, e: i === 0 ? 0 : i === r.p.length - 1 ? 1 : -1 }); });
+  for (const list of nodesAt.values()) {
+    if (list.length !== 2 || list.some((q) => q.e < 0) || list[0].r === list[1].r) continue; const [A, B] = list[0].r.h >= list[1].r.h ? list : [list[1], list[0]], line = (q) => (q.e ? q.r.p.slice().reverse() : q.r.p), a = line(A), b = line(B), u = dir(a[1], a[0]), v = dir(b[0], b[1]);
+    if (A.r.h - B.r.h < 0.1 || u[0] * v[0] + u[1] * v[1] < 0.94) continue; const total = b.slice(1).reduce((s, q, i) => s + dist(b[i], q), 0), L = Math.min(total * 0.9, Math.max(3, 7 * (A.r.h - B.r.h))), left = [], right = []; if (L < 0.5) continue;
+    const put = (p, n, h) => { left.push([p[0] + n[0] * h, p[1] + n[1] * h]); right.unshift([p[0] - n[0] * h, p[1] - n[1] * h]); }; let s = 0;
+    for (let i = 1; i < b.length && s < L; i++) { const d = dir(b[i - 1], b[i]), n = [-d[1], d[0]], D = dist(b[i - 1], b[i]), h = (q) => B.r.h + (A.r.h - B.r.h) * (1 - q / L); if (i === 1) put(b[0], n, A.r.h); const e = Math.min(D, L - s); put([b[i - 1][0] + d[0] * e, b[i - 1][1] + d[1] * e], n, h(s + e)); s += D; }
+    const ring = [...left, ...right]; A.r.flat = (A.r.flat ?? 0) | (A.e ? 2 : 1); A.r.out.f = A.r.flat; wedges.push({ r: [ring], bb: bounds(ring) }); tile(...b[0])?.fillers.push(ring.flatMap((q) => [cm(q[0]), cm(q[1])])); tapers++;
   }
-  for (const a of parks) for (const r of a.r) r.forEach((p, i) => trace(r[(i + 1) % r.length], p, true));
+  const wedgeGrid = boxGrid(wedges, (a) => a.bb, 4, 20), greens = areas.filter((a) => a.k === 'grass' || a.k === 'pitch' || a.k === 'water'), greenGrid = boxGrid(greens, (a) => a.bb, 4, 20);
+  const slabs = all.flatMap((t) => t.slabs.map((q) => { const r = [pts(q.r)]; return { r, bb: bounds(r[0]) }; })), slabGrid = boxGrid(slabs, (a) => a.bb, 4, 20);
+  for (const s of roadSegs) { const i = s.l.p.indexOf(s.a); s.cut = [i === 0 && s.l.flat & 1, s.b === s.l.p.at(-1) && s.l.flat & 2]; }
+  const reach = (s, x, z) => { const L = dist(s.a, s.b) || 1e-6, ux = (s.b[0] - s.a[0]) / L, uz = (s.b[1] - s.a[1]) / L, u = (x - s.a[0]) * ux + (z - s.a[1]) * uz, over = u < 0 ? -u : u - L; if (over > 0 && s.cut[u < 0 ? 0 : 1]) return Math.hypot(over, Math.max(0, Math.abs((z - s.a[1]) * ux - (x - s.a[0]) * uz) - s.h)); return away(s, x, z) - s.h; };
+  const raw = (x, z) => { let d = 4; for (const s of roadGrid.at(x, z)) d = Math.min(d, reach(s, x, z)); for (const a of parkGrid.at(x, z)) d = Math.min(d, toRing(x, z, a.r)); for (const a of wedgeGrid.at(x, z)) d = Math.min(d, toRing(x, z, a.r)); return d; };
+  const field = roadField({ box, raw, busy: (x, z) => roadGrid.at(x, z).length > 0 || parkGrid.at(x, z).length > 0,
+    gap: (x, z) => (parkGrid.at(x, z).some((a) => x > a.bb[0] - 2 && x < a.bb[2] + 2 && z > a.bb[1] - 2 && z < a.bb[3] + 2 && toRing(x, z, a.r) < 1.9) ? 1.75 : 0.45), // szczelina między zatoką a jezdnią jest wąska, więc należy do jezdni
+    hold: (x, z) => greenGrid.at(x, z).some((a) => inPolygon(x, z, a.r)) || slabGrid.at(x, z).some((a) => inPolygon(x, z, a.r)) || railGrid.at(x, z).some((s) => away(s, x, z) < 1.6) || pathGrid.at(x, z).some((s) => s.l.x && away(s, x, z) < 1),
+    keep: (x, z) => { let d = 4; for (const g of [greenGrid, slabGrid]) for (const a of g.at(x, z)) if (x > a.bb[0] - 4 && x < a.bb[2] + 4 && z > a.bb[1] - 4 && z < a.bb[3] + 4) d = Math.min(d, toRing(x, z, a.r)); return d; } });
+  const carriage = (x, z, m = 0) => field.field(x, z) < m, patches = field.patches();
+  for (const r of patches) tile(...r[0])?.fillers.push(r.flatMap((q) => [cm(q[0]), cm(q[1])]));
+  // Podrzędna krawędź (niższy krawężnik, bez ścieku): bliżej drogi wewnętrznej lub parkingu niż ulicy.
+  const lesser = (x, z) => { let a = 9, b = 9; for (const s of roadGrid.at(x, z)) if (s.l.m) b = Math.min(b, reach(s, x, z)); else a = Math.min(a, reach(s, x, z)); for (const q of parkGrid.at(x, z)) b = Math.min(b, toRing(x, z, q.r)); return b < a - 0.05; };
 
-  // Łączenie w łamane.
-  const starts = new Map(), cell = (p) => `${Math.floor(p[0])},${Math.floor(p[1])}`;
-  for (const r of runs) { const k = cell(r.p[0]); if (!starts.has(k)) starts.set(k, []); starts.get(k).push(r); }
-  const follow = (r) => { const e = r.p.at(-1); let best = null, bd = 0.45; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of starts.get(`${Math.floor(e[0]) + i},${Math.floor(e[1]) + j}`) ?? []) { const d = dist(q.p[0], e); if (d < bd && q !== r && !q.prev) { bd = d; best = q; } } return best; };
-  for (const r of [...runs].sort((a, b) => dist(b.p[0], b.p[1]) - dist(a.p[0], a.p[1]))) { const q = follow(r); if (q) { r.next = q; q.prev = r; } }
-  const chains = [], seen = new Set();
-  const walk = (r, loop) => { const c = { p: [r.p[0]], minor: true, loop }; for (let q = r; q && !seen.has(q); q = q.next) { seen.add(q); c.minor &&= q.minor; const [a, b] = q.p, l = c.p.at(-1); if (c.p.length > 1) meet(c.p, a, b, l); c.p.push(b); } if (c.p.length > 1) chains.push(c); };
-  const meet = (p, a, b, l) => { // róg: przecięcie prostych, inaczej środek szczeliny
-    const u = dir(p.at(-2), l), v = dir(a, b), x = u[0] * v[1] - u[1] * v[0];
-    if (Math.abs(x) > 0.3) { const t = ((a[0] - l[0]) * v[1] - (a[1] - l[1]) * v[0]) / x; if (Math.abs(t) < 1) { p[p.length - 1] = [l[0] + u[0] * t, l[1] + u[1] * t]; return; } }
-    p[p.length - 1] = [(a[0] + l[0]) / 2, (a[1] + l[1]) / 2];
-  };
-  for (const r of runs) if (!r.prev) walk(r, false);
-  for (const r of runs) if (!seen.has(r)) walk(r, true);
-  // Upraszczanie łamanej (Douglas–Peucker, 4 cm), żeby nie mnożyć trójkątów.
-  const simplify = (p) => {
-    const keep = new Set([0, p.length - 1]), split = (a, b) => { let k = -1, m = 0.04; for (let i = a + 1; i < b; i++) { const d = distToSegment(...p[i], ...p[a], ...p[b]); if (d > m) { m = d; k = i; } } if (k > 0) { keep.add(k); split(a, k); split(k, b); } };
-    if (p.length > 3 && dist(p[0], p.at(-1)) < 0.5) { const k = p.length >> 1; keep.add(k); split(0, k); split(k, p.length - 1); } else split(0, p.length - 1);
-    return [...keep].sort((a, b) => a - b).map((i) => p[i]);
-  };
-
-  // ---------- 2. wyokrąglone narożniki skrzyżowań ----------
+  // ---------- 2. wyokrąglone narożniki i podział na odcinki ----------
   const things = pointGrid([...all.flatMap((t) => { const o = []; for (let i = 0; i < t.trees.length; i += 2) o.push([t.trees[i] / 100, t.trees[i + 1] / 100]); for (const k of ['lamps', 'parkLamps', 'cars']) for (let i = 0; i < t[k].length; i += 3) o.push([t[k][i] / 100, t[k][i + 1] / 100]); for (let i = 0; i < t.props.length; i += 5) o.push([t.props[i + 1] / 100, t.props[i + 2] / 100]); return o; })]);
-  let corners = 0;
-  for (const c of chains) {
-    const p = simplify(c.p), o = [p[0]];
-    for (let i = 1; i < p.length - 1; i++) {
-      const P = p[i], u = dir(p[i - 1], P), v = dir(P, p[i + 1]), turn = Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]);
-      if (turn < 0.6 || turn > 2.4) { o.push(P); continue; }
-      const k = Math.tan(turn / 2), room = Math.min(dist(o.at(-1), P) * 0.9, dist(P, p[i + 1]) * (i === p.length - 2 ? 0.9 : 0.48)), R = Math.min(c.minor ? 2.5 : 6, room / k);
-      let r = R; const mid = (q) => { const g = q * (1 / Math.cos(turn / 2) - 1), n = [v[0] - u[0], v[1] - u[1]], L = Math.hypot(...n); return [P[0] + (n[0] / L) * g, P[1] + (n[1] / L) * g, g]; };
-      for (; r > 0.7; r *= 0.7) { const m = mid(r); if (!blocked(m[0], m[1], 1.2) && !things((P[0] + m[0]) / 2, (P[1] + m[1]) / 2, m[2] * 0.7 + 0.6)) break; }
-      if (r <= 0.7) { o.push(P); continue; }
-      const A = [P[0] - u[0] * r * k, P[1] - u[1] * r * k], O = [A[0] - u[1] * r, A[1] + u[0] * r], a0 = Math.atan2(A[1] - O[1], A[0] - O[0]), n = Math.max(3, Math.ceil(turn / 0.24)), arc = [];
-      for (let q = 0; q <= n; q++) arc.push([O[0] + Math.cos(a0 + (turn * q) / n) * r, O[1] + Math.sin(a0 + (turn * q) / n) * r]);
-      o.push(...arc); corners++; tile(...P)?.fills.push(...[P, arc[0], arc.at(-1)].flatMap((q) => [cm(q[0]), cm(q[1])]));
+  const edge = (x, z, ux, uz) => inBox(x, z) && !blocked(x - uz * 0.1, z + ux * 0.1, 0) && !blocked(x + uz * 0.05, z - ux * 0.05, 0) && !railGrid.at(x, z).some((s) => away(s, x, z) < s.h);
+  const chains = [], steps = []; let corners = 0;
+  for (const line of field.lines()) {
+    if (line.length < 4) continue;
+    const { p, arcs } = roundCorners(simplify(line, 0.05), (P) => (lesser(...P) ? 2.5 : 6), (P, m, g) => !blocked(m[0], m[1], 1.2) && !things((P[0] + m[0]) / 2, (P[1] + m[1]) / 2, g * 0.7 + 0.6));
+    for (const { P, arc } of arcs) { const A = arc[0], B = arc.at(-1), t = Math.sign((P[0] - A[0]) * (B[1] - P[1]) - (P[1] - A[1]) * (B[0] - P[0])); if (t > 0 && inBox(...P)) { corners++; tile(...P)?.fills.push(...[P, A, B].flatMap((q) => [cm(q[0]), cm(q[1])])); } }
+    let run = null; const parts = [], start = (a) => { run = { p: [a], minor: 0, n: 0 }; parts.push(run); };
+    for (let i = 1; i < p.length; i++) {
+      const a = p[i - 1], b = p[i], L = dist(a, b); if (L < 0.005) continue; const [ux, uz] = dir(a, b), at = (s) => [a[0] + ux * s, a[1] + uz * s], n = Math.max(1, Math.ceil(L / 0.3)), ok = (s) => edge(...at(s), ux, uz);
+      const cutAt = (lo, hi) => { const v = ok(lo); for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (ok(m) === v) lo = m; else hi = m; } return (lo + hi) / 2; };
+      for (let k = 0; k < n; k++) {
+        const s = ((k + 0.5) / n) * L, prev = k ? s - L / n : 0, now = ok(s);
+        if (now && !run) start(at(k ? cutAt(prev, s) : 0)); if (!now && run) { if (k) run.p.push(at(cutAt(prev, s))); run = null; } if (!now) continue;
+        const less = lesser(...at(s)) ? 1 : 0; if (run.n && less !== run.minor && L / n > 0.1) { const q = at(k ? s - L / n / 2 : 0); if (dist(run.p.at(-1), q) > 0.01) run.p.push(q); steps.push(q); start(q); } run.minor = less; run.n++;
+      }
+      if (run) run.p.push(b);
     }
-    o.push(p.at(-1)); c.p = o;
+    if (parts.length > 1 && run && dist(parts[0].p[0], p[0]) < 0.01 && dist(run.p.at(-1), p.at(-1)) < 0.01 && dist(p[0], p.at(-1)) < 0.01 && run.minor === parts[0].minor) { parts[0].p.unshift(...run.p.slice(0, -1)); parts.pop(); } // obrys jest zamknięty, więc początek i koniec to ten sam krawężnik
+    for (const q of parts) { let L = 0; for (let i = 1; i < q.p.length; i++) L += dist(q.p[i - 1], q.p[i]); if (L > 0.6) chains.push({ p: q.p, minor: !!q.minor }); }
+  }
+  const stepGrid = boxGrid(steps, (q) => [q[0], q[1], q[0], q[1]], 2, 10);
+
+  // ---------- 2a. ścieżki przez trawnik i drogi rowerowe poza jezdnią (e), czerwone przejazdy między krawężnikami (r): przedziały wzdłuż linii w cm ----------
+  const lawn = (x, z) => areaGrid.at(x, z).some((a) => (a.k === 'grass' || a.k === 'pitch') && inPolygon(x, z, a.r)), rails = (x, z, m = 1.5) => railGrid.at(x, z).some((s) => away(s, x, z) < m);
+  for (const t of all) for (const w of t.paths) {
+    if (w.k === 'f' && (w.x || w.s)) continue; const p = pts(w.p), out = [], on = w.k === 'c' && !w.x ? (x, z) => !carriage(x, z, -0.1) : w.x ? (x, z) => carriage(x, z, 0.02) || rails(x, z) : lawn; let s0 = 0, from = -1, total = 0;
+    for (let i = 1; i < p.length; i++) { const L = dist(p[i - 1], p[i]), [ux, uz] = dir(p[i - 1], p[i]), n = Math.max(1, Math.ceil(L / 0.2)); for (let k = 0; k < n; k++) { const s = ((k + 0.5) * L) / n, now = on(p[i - 1][0] + ux * s, p[i - 1][1] + uz * s), at = s0 + (k * L) / n; if (now && from < 0) from = at; if (!now && from >= 0) { out.push([from, at]); from = -1; } } s0 += L; }
+    if (from >= 0) out.push([from, s0]); const joined = []; for (const o of out) if (joined.length && o[0] - joined.at(-1)[1] < 1.2) joined.at(-1)[1] = o[1]; else joined.push(o);
+    const list = joined.filter(([a, b]) => b - a > 0.6).flatMap(([a, b]) => [cm(a), cm(b)]); if (list.length || w.k === 'c') w[w.x ? 'r' : 'e'] = list;
   }
 
   // ---------- 3. przejścia przecinające krawężnik ----------
@@ -104,16 +99,18 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
       const e = [k.b[0] - k.a[0], k.b[1] - k.a[1]], x = d[0] * e[1] - d[1] * e[0]; if (Math.abs(x) < 1e-6) continue;
       const t = ((k.a[0] - a[0]) * e[1] - (k.a[1] - a[1]) * e[0]) / x, s = ((k.a[0] - a[0]) * d[1] - (k.a[1] - a[1]) * d[0]) / x; if (t < 0 || t > 1 || s < 0 || s > 1) continue;
       const u = dir(k.a, k.b), n = [-u[1], u[0]], walk = Math.sign(d[0] * n[0] + d[1] * n[1]) || 1;
-      gates.push({ x: a[0] + d[0] * t, z: a[1] + d[1] * t, half: w.x ? 2.1 : w.h + 0.1, n, u, w, steep: Math.abs(x) / (L * Math.hypot(...e)), into: Math.atan2(-d[1] * walk, -d[0] * walk) });
+      gates.push({ x: a[0] + d[0] * t, z: a[1] + d[1] * t, half: w.k === 'c' ? w.h + 0.2 : w.x ? 2.1 : w.h + 0.1, n, u, w, steep: Math.abs(x) / (L * Math.hypot(...e)), into: Math.atan2(-d[1] * walk, -d[0] * walk) });
     }
   }
   const gateGrid = boxGrid(gates, (g) => [g.x, g.z, g.x, g.z], 6, 10);
   const lowered = (x, z) => { let k = 1; for (const g of gateGrid.at(x, z)) { const d = Math.hypot(g.x - x, g.z - z) - g.half; k = Math.min(k, Math.max(0, Math.min(1, d / 1.1))); } return k; };
 
+  const rise = (x, z, H) => { if (H > KERB.minor) for (const q of stepGrid.at(x, z)) H = Math.min(H, KERB.minor + 0.06 * dist(q, [x, z])); return H; }; // wysoki krawężnik schodzi łagodnie do niskiego
+
   // ---------- 4. zapis: [podrzędna?, a potem czwórki dx, dz, wysokość, nawierzchnia za krawężnikiem] ----------
   const groundAt = (x, z) => {
-    let best = GROUND.BASE; for (const s of pathGrid.at(x, z)) if (away(s, x, z) < s.h) best = s.l.k === 'c' ? GROUND.CYCLE : Math.max(best, GROUND.SLAB); if (best) return best;
-    for (const a of areaGrid.at(x, z)) if (inPolygon(x, z, a.r)) { if (a.k === 'plaza') return GROUND.SETT; if (a.k === 'grass' || a.k === 'pitch') best = GROUND.GRASS; } return best;
+    let walk = false; for (const s of pathGrid.at(x, z)) if (away(s, x, z) < s.h) { if (s.l.k === 'c') return GROUND.CYCLE; walk = true; }
+    let lawn = false; for (const a of areaGrid.at(x, z)) if (inPolygon(x, z, a.r)) { if (a.k === 'plaza') return GROUND.SETT; if (a.k === 'grass' || a.k === 'pitch') lawn = true; } return lawn ? walk ? GROUND.SLAB : GROUND.GRASS : GROUND.BASE; // chodnik ma fakturę tła, płyty tylko przez trawnik
   };
   const pack = (list) => { let X = 0, Z = 0; return list.flatMap((v) => { const x = cm(v[0]), z = cm(v[1]), o = [x - X, z - Z, cm(v[2]), v[3]]; X = x; Z = z; return o; }); }; // x i z jako przyrosty
   let length = 0; const spots = []; // miejsca wzdłuż krawężnika do rozstawiania drobiazgów
@@ -126,7 +123,7 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     let s0 = 0;
     for (let i = 1; i < c.p.length; i++) {
       const a = c.p[i - 1], b = c.p[i], L = dist(a, b), [ux, uz] = dir(a, b), n = Math.max(1, Math.ceil(L / 0.55)), o = [];
-      for (let k = 0; k <= n; k++) { const s = (L * k) / n, x = a[0] + ux * s, z = a[1] + uz * s, m = Math.min(L, s + L / n / 2); o.push([x, z, KERB.low + (H - KERB.low) * lowered(x, z), groundAt(a[0] + ux * m - uz * 0.4, a[1] + uz * m + ux * 0.4), s0 + s, ux, uz]); if (!c.minor && s > 0 && k < n) spots.push({ x, z, ux, uz, s: s0 + s, h: o.at(-1)[2], g: o.at(-1)[3], c }); }
+      for (let k = 0; k <= n; k++) { const s = (L * k) / n, x = a[0] + ux * s, z = a[1] + uz * s, m = Math.min(L, s + L / n / 2); o.push([x, z, KERB.low + (rise(x, z, H) - KERB.low) * lowered(x, z), groundAt(a[0] + ux * m - uz * 0.4, a[1] + uz * m + ux * 0.4), s0 + s, ux, uz]); if (!c.minor && s > 0 && k < n) spots.push({ x, z, ux, uz, s: s0 + s, h: o.at(-1)[2], g: o.at(-1)[3], c }); }
       o.forEach((v, k) => { const p = o[k - 1], q = o[k + 1]; if (p && q && p[3] === v[3] && Math.abs(p[2] + q[2] - 2 * v[2]) < 0.012) return; if (k === 0 && out.length) { out.at(-1)[3] = v[3]; return; } out.push(v); });
       s0 += L; if (out.length > 60) flush();
     }
@@ -138,14 +135,14 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
   const old = pointGrid(all.flatMap((t) => { const o = []; for (let i = 0; i < t.props.length; i += 5) { const L = t.props[i + 4] / 200, a = t.props[i + 3] / 1000; for (let u = -L; u <= L + 0.01; u += Math.max(0.5, L)) o.push([t.props[i + 1] / 100 + Math.cos(a) * u, t.props[i + 2] / 100 + Math.sin(a) * u]); } for (const k of ['cars', 'lamps', 'parkLamps']) for (let i = 0; i < t[k].length; i += 3) o.push([t[k][i] / 100, t[k][i + 1] / 100]); for (const f of t.fences) for (const [i] of f.p.entries()) if (i % 2 === 0 && i) { const a = [f.p[i - 2] / 100, f.p[i - 1] / 100], b = [f.p[i] / 100, f.p[i + 1] / 100], n = Math.ceil(dist(a, b)); for (let k = 0; k <= n; k++) o.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); } return o; }));
   const trees = pointGrid(all.flatMap((t) => { const o = []; for (let i = 0; i < t.trees.length; i += 2) o.push([t.trees[i] / 100, t.trees[i + 1] / 100]); return o; }));
   // Wolne miejsce na przedmiot z kolizją: między nim a sąsiadami i ścianą musi zmieścić się człowiek.
-  const free = (x, z, r) => inBox(x, z, 4) && !carriage(x, z, r + 0.1) && !blocked(x, z, r + 1.1) && !old(x, z, r + 1.1) && fresh(x, z, r + 1.3) && !trees(x, z, r + 0.5) && !gateGrid.at(x, z).some((g) => Math.hypot(g.x - x, g.z - z) < g.half + 0.6);
+  const free = (x, z, r) => inBox(x, z, 4) && !rails(x, z, 1.8 + r) && !carriage(x, z, r + 0.1) && !blocked(x, z, r + 1.1) && !old(x, z, r + 1.1) && fresh(x, z, r + 1.3) && !trees(x, z, r + 0.5) && !gateGrid.at(x, z).some((g) => Math.hypot(g.x - x, g.z - z) < g.half + 0.6);
   const put = (type, x, z, a, len, r) => { props.push([type, x, z, a, len]); solid.push([x, z, r]); };
   const tact = [];
   for (const g of gates) {
     if (!g.w.x || g.w.k === 'c' || g.steep < 0.55) continue;
     const at = (d, s = 0) => [g.x + g.n[0] * d + g.u[0] * s, g.z + g.n[1] * d + g.u[1] * s];
     if (!noTact(g.x, g.z, 7) && !tact.some((q) => Math.hypot(q[0] - g.x, q[1] - g.z) < 2.5) && [-1.9, 0, 1.9].every((s) => !carriage(...at(0.6, s)) && !carriage(...at(1.3, s)) && !blocked(...at(0.92, s), 0.1))) { tact.push([g.x, g.z]); const q = at(0.92); tile(...q)?.tact.push(cm(q[0]), cm(q[1]), mrad(Math.atan2(g.u[1], g.u[0])), 400); }
-    if (lights(g.x, g.z, 11)) for (const s of [2.5, -2.5]) { const q = at(0.75, s); if (!inBox(...q, 3) || carriage(...q, 0.3) || blocked(...q, 0.7) || old(...q, 0.9) || !fresh(...q, 4)) continue; put(PROP.PEDSIG, ...q, g.into, 0.2, 0.1); break; }
+    if (lights(g.x, g.z, 11)) for (const s of [2.5, -2.5]) { const q = at(0.75, s); if (!inBox(...q, 3) || rails(...q, 1.7) || carriage(...q, 0.3) || blocked(...q, 0.7) || old(...q, 0.9) || !fresh(...q, 4)) continue; put(PROP.PEDSIG, ...q, g.into, 0.2, 0.1); break; }
   }
 
   // ---------- 6. kratki, włazy, hydranty, szafki ----------
@@ -163,13 +160,28 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], [ux, uz] = dir(a, r.p[i]), L = dist(a, r.p[i]); for (; carry < L; carry += 37) { const o = -r.h + (2 * r.h * (lane + 0.5)) / lanes + 0.25, x = a[0] + ux * carry - uz * o, z = a[1] + uz * carry + ux * o; if (inBox(x, z)) cover(COVER.MANHOLE, x, z, Math.atan2(uz, ux)); } carry -= L; }
   }
 
+  // ---------- 6a. tory: zwrotnice, odwodnienia i torowisko z rozchodnikiem ----------
+  const lines = all.flatMap((t) => t.rails.map(pts)), forks = new Map();
+  for (const l of lines) l.forEach((q, i) => { const k = at2(q); if (!forks.has(k)) forks.set(k, { p: q, in: [], out: [] }); if (i) forks.get(k).in.push(dir(l[i - 1], q)); if (i < l.length - 1) forks.get(k).out.push(dir(q, l[i + 1])); });
+  const spread = (list) => list.length > 1 && list.some((v) => list.some((w) => v[0] * w[0] + v[1] * w[1] < 0.9999)); let switches = 0;
+  for (const f of forks.values()) for (const [list, k] of [[f.out, -1], [f.in, 1]]) if (spread(list)) { const u = list[0], a = Math.atan2(u[1], u[0]); if (!inBox(...f.p, 6)) continue; cover(COVER.SWITCH, f.p[0] + u[0] * k * 1.4, f.p[1] + u[1] * k * 1.4, a); cover(COVER.DRAIN, f.p[0] + u[0] * k * 5, f.p[1] + u[1] * k * 5, a); switches++; }
+  // Zielone torowisko al. Jana Pawła II: od ronda ONZ do Dworca Centralnego; płyty zostają przy peronach, na przejściach i skrzyżowaniach.
+  const [GA, GB] = SEDUM, GL = dist(GA, GB), gu = dir(GA, GB); let green = 0;
+  const lush = (x, z) => { const s = (x - GA[0]) * gu[0] + (z - GA[1]) * gu[1], d = Math.abs((z - GA[1]) * gu[0] - (x - GA[0]) * gu[1]); return s > 0 && s < GL && d < 24 && field.raw(x, z) > 0.5 && !pathGrid.at(x, z).some((q) => away(q, x, z) < q.h + 1) && !slabGrid.at(x, z).some((q) => toRing(x, z, q.r) < 2.5); };
+  for (const t of all) for (const l of t.rails.map(pts)) { let run = []; // w kaflu szyn, bo inny kafel przykryłby ją swoimi płytami
+    const flush = () => { if (run.length > 6) { t.sedum.push({ w: 340, p: simplify(run, 0.02).flatMap((q) => [cm(q[0]), cm(q[1])]) }); green += run.length * 0.5; } run = []; }; for (let i = 1; i < l.length; i++) { const L = dist(l[i - 1], l[i]), [ux, uz] = dir(l[i - 1], l[i]), n = Math.max(1, Math.round(L / 0.5)); for (let k = i > 1 ? 1 : 0; k <= n; k++) { const q = [l[i - 1][0] + (ux * L * k) / n, l[i - 1][1] + (uz * L * k) / n]; if (lush(...q)) run.push(q); else flush(); } } flush(); }
+  for (const l of lines) { let carry = 20 + 30 * hash(...l[0]); for (let i = 1; i < l.length; i++) { const L = dist(l[i - 1], l[i]), [ux, uz] = dir(l[i - 1], l[i]); for (; carry < L; carry += 58) { const x = l[i - 1][0] + ux * carry, z = l[i - 1][1] + uz * carry; if (inBox(x, z, 4) && !lush(x, z)) cover(COVER.DRAIN, x, z, Math.atan2(uz, ux)); } carry -= L; } }
+
+  // Perony przy szynach kafla, choćby zapisane w sąsiednim: słupy trakcji (wires.js) mają je omijać.
+  for (const t of all) { const near = slabs.filter((q) => t.rails.some((r) => pts(r).some((p, i, l) => i && q.r[0].some((v) => distToSegment(...v, ...l[i - 1], ...p) < 4)))); if (near.length) t.guard = near.map((q) => q.r[0].flatMap((v) => [cm(v[0]), cm(v[1])])); }
+
   // ---------- 7. znaki ----------
   const posts = []; let signs = 0;
   // Słupek po prawej stronie jadącego w kierunku u, najbliżej jak się da od krawędzi jezdni.
   const sign = (kind, x, z, u, h, gap = 3) => {
     for (const extra of [0.55, 0.9, 1.4, 2.1]) {
       const px = x - u[1] * (h + extra), pz = z + u[0] * (h + extra);
-      if (!inBox(px, pz, 2) || carriage(px, pz, 0.35) || blocked(px, pz, 0.4) || old(px, pz, 0.5) || trees(px, pz, 0.7) || posts.some((q) => Math.hypot(q[0] - px, q[1] - pz) < gap)) continue;
+      if (!inBox(px, pz, 2) || rails(px, pz, 1.8) || carriage(px, pz, 0.35) || blocked(px, pz, 0.4) || old(px, pz, 0.5) || trees(px, pz, 0.7) || posts.some((q) => Math.hypot(q[0] - px, q[1] - pz) < gap)) continue;
       posts.push([px, pz]); tile(px, pz)?.signs.push(cm(px), cm(pz), mrad(Math.atan2(-u[1], -u[0])), kind); signs++; return true;
     }
     return false;
@@ -212,7 +224,7 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     const a = at(any), b = at(list.find((r) => r.n === names[1])); let n = 0, prev = null;
     for (let R = 4; R < 22 && n < 2; R += 0.7) for (let k = 0; k < 24 && n < 2; k++) {
       const t = (k / 24) * 6.283 + hash(...P) * 6, x = P[0] + Math.cos(t) * R, z = P[1] + Math.sin(t) * R;
-      if (!inBox(x, z, 3) || carriage(x, z, 0.55) || !carriage(x, z, 1.8) || blocked(x, z, 0.7) || old(x, z, 0.8) || trees(x, z, 1) || !fresh(x, z, 1) || posts.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1.6) || (prev && Math.hypot(prev[0] - x, prev[1] - z) < 14) || gateGrid.at(x, z).some((g) => Math.hypot(g.x - x, g.z - z) < g.half)) continue;
+      if (!inBox(x, z, 3) || rails(x, z, 2) || carriage(x, z, 0.55) || !carriage(x, z, 1.8) || blocked(x, z, 0.7) || old(x, z, 0.8) || trees(x, z, 1) || !fresh(x, z, 1) || posts.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1.6) || (prev && Math.hypot(prev[0] - x, prev[1] - z) < 14) || gateGrid.at(x, z).some((g) => Math.hypot(g.x - x, g.z - z) < g.half)) continue;
       prev = [x, z]; posts.push(prev); n++; tile(x, z)?.plates.push(cm(x), cm(z), mrad(a), id(names[0]), mrad(b), id(names[1]));
       const bin = [x - Math.cos(t) * -1.4, z - Math.sin(t) * -1.4]; if (hash(x, z) < 0.6 && free(...bin, 0.25)) put(PROP.BIN, ...bin, a, 0.42, 0.25);
     }
@@ -248,5 +260,5 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     for (let i = 1; i < w.p.length; i++) { const a = w.p[i - 1], L = dist(a, w.p[i]), [ux, uz] = dir(a, w.p[i]); for (; carry < L; carry += 13) { side = -side; const o = side * (w.h - 0.9), x = a[0] + ux * carry - uz * o, z = a[1] + uz * carry + ux * o; if (hash(x, z) < 0.75 && free(x, z, 0.6)) put(PROP.PLANTER, x, z, Math.atan2(uz, ux), hash(x, z, 1) < 0.5 ? 1.1 : 1.8, 0.6); } carry -= L; }
   }
   for (const [k, x, z, a, L] of props) tile(x, z)?.props.push(k, cm(x), cm(z), mrad(a), cm(L));
-  return { streets, report: { kerbs: Math.round(length), corners, tactile: tact.length, covers, signs, plates: posts.length - signs, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
+  return { streets, report: { kerbs: Math.round(length), corners, tapers, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
 }

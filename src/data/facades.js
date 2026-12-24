@@ -9,10 +9,24 @@ const MATERIAL = [[/tar|felt|bitum/, ROOF.FELT], [/copper/, ROOF.COPPER], [/tile
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : undefined; };
 const frac = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 99991; return h / 99991; };
 
-// Poprawki ze zdjęć dla budynków przy kwartale Pałacu, których tagi mylą: styl, epoka, mansarda (m), kolor tylko tam, gdzie OSM go nie podaje.
+// Poprawki ze zdjęć dla budynków przy kwartale Pałacu, których tagi mylą: styl (s), epoka (e), mansarda (m), kolor (c, tylko gdy OSM go nie podaje; over: 1 zastępuje),
+// materiał dachu (rm, gdy brak w OSM; roof: [materiał, kolor] zastępuje), wysokość w metrach (h) i kondygnacje (fl) najwyższej bryły,
+// blind – numery ślepych ścian obrysu, x – wygląd przepisany do bryły: cy kolor od podwórka, cb kolor ścian ślepych, sd ziarno wzoru okien, bal balkony (0 brak, 1 na każdej ścianie), bc kolor płyt balkonów.
+// Źródła zdjęć: docs/referencje-podworka.md.
 const KNOWN = {
   w28252464: { s: 1, e: 1, m: 1, c: 0xcfc3a4, over: 1 },            // Hotel Polonia Palace: tynkowana kamienica z mansardą, z wysokości wychodził biurowiec
   r1630491: { e: 1, c: 0xd3d2cb, rm: 3 },       // Al. Jerozolimskie 49: jasnoszary tynk, zielony dach
+  r71497: { e: 1, c: 0x7f7263, h: 21, fl: 6, m: 1, roof: [2, 0x98a4ad], blind: [14, 15, 20], x: { cy: 0xd6c9a8, cb: 0xc3d3d6, bal: 0 } }, // Sienna 45: brunatny tynk, wykusze (landmarks/kwartal.js), bladoniebieska ściana od al. Jana Pawła II, dach z szarej blachy
+  w30621657: { e: 1, c: 0x9a9079, h: 19.8, fl: 6, roof: [1, 0x4d5b49], blind: [21], x: { cy: 0xd8cdb0, cb: 0xd5caae } }, // Sienna 43A: przyziemie z okładziny, zielona papa, szczyt bez okien
+  w321008760: { e: 1, c: 0x9a9079, h: 19.8, fl: 6, roof: [1, 0x4d5b49], blind: [3], x: { cy: 0xd8cdb0, cb: 0xd5caae } }, // Sienna 43
+  r71498: { e: 1, c: 0xbfb294, h: 19.8, fl: 6, roof: [3, 0x5fa893], blind: [28, 37], x: { cy: 0xd8cdb0, cb: 0xd5caae } }, // Sienna 41: jasnozielona blacha miedziana
+  w30621991: { e: 1, c: 0xaea58f, over: 2, roof: [3, 0x74876a], x: { bal: 0 } }, // Mariańska 1, dawna Kasa Chorych: szarobeżowy tynk, dach z patyną, bez balkonów
+  w1149290745: { h: 2.8, fl: 1, e: 6, c: 0xc9c8c2 }, // budka przy parkingu na Śliskiej: bez wysokości w OSM wychodziła wieża 9 m
+  w30612854: { x: { sd: 0.21857, bal: 1, bc: 0xa98a55 } }, // Pańska 3: kremowy tynk, ochrowe balkony
+  w30612859: { c: 0xccd5da, over: 2, x: { sd: 0.0498, bal: 1, bc: 0x9fc0d8 } }, // Pańska 5: bladoniebieski tynk, błękitne balkony
+  w30612860: { c: 0xdbdbd6, over: 2, x: { sd: 0.14219, bal: 1, bc: 0xe6e6e2 } }, // Pańska 7: biały tynk i białe balkony
+  w30612855: { c: 0xcbc2b2, x: { sd: 0.31857, bal: 0 } }, // Śliska 3: beżowe płyty bez balkonów
+  w30612858: { c: 0xe2e1cd, x: { sd: 0.40338, bal: 0 } }, // Śliska 10: kremowy punktowiec bez balkonów
 };
 
 // solids: bryły z normalize.js; out: Map id → bryła w city.json; roads: {line, width, minor}; walks: {line, width} nazwane ciągi piesze.
@@ -33,7 +47,7 @@ export function describeFacades({ solids, out, ownerTags, roads, walks }) {
   for (const s of solids) {
     const b = out.get(s.id), t = { ...ownerTags.get(s.group), ...s.t }; if (!b || s.canopy) continue;
     const rm = MATERIAL.find(([re]) => re.test(s.t['roof:material'] ?? '')); if (rm) b.rm = rm[1];
-    const known = KNOWN[s.group]; if (known) { if (known.s !== undefined) b.s = known.s; if (known.m && s.top > 31) b.m = 1; if (known.c !== undefined && (known.over ? b.c !== undefined && s.top > 18 : b.c === undefined)) b.c = known.c; if (known.rm) b.rm ??= known.rm; }
+    const known = KNOWN[s.group]; if (known) { if (known.s !== undefined) b.s = known.s; if (known.m && (known.h || s.top > 31)) b.m = 1; if (known.c !== undefined && (known.over === 2 || (known.over ? b.c !== undefined && s.top > 18 : b.c === undefined))) b.c = known.c; if (known.rm) b.rm ??= known.rm; if (known.roof) [b.rm, b.rc] = known.roof; if (known.h) b.y1 = Math.round(known.h * 100); if (known.x) b.x = known.x; }
     if (b.s !== 1 && b.s !== 2) continue;
     let f = '', shared = 0, all = 0;
     for (const r of s.rings) r.forEach((p, i) => {
@@ -43,9 +57,10 @@ export function describeFacades({ solids, out, ownerTags, roads, walks }) {
       const c = next > 1 ? 'b' : (L < 1.2 ? [0.5] : [0.25, 0.5, 0.75]).some((k) => sees(...at(k, 0.5), nx, nz)) ? 's' : 'y';
       if (c === 'b') shared += L; stat[c]++; f += c;
     });
+    if (known?.blind) f = [...f].map((c, i) => (known.blind.includes(i) ? 'b' : c)).join('');
     b.f = f;
     const lv = num(s.t['building:levels']) ?? num(t['building:levels']), lo = num(s.t['building:min_level']) ?? 0, lh = (s.top - s.base - (s.roofH || 0)) / Math.max(1, Math.round((lv ?? 0) - lo));
-    if (lv && lh > 2.6 && lh < 5.2) b.fl = Math.max(1, Math.round(lv - lo));
+    if (lv && lh > 2.6 && lh < 5.2) b.fl = Math.max(1, Math.round(lv - lo)); if (known?.fl) b.fl = known.fl;
     const year = num((t.start_date ?? '').replace(/^[~A-Za-z ]+/, '')), levels = lv ?? (s.top / 3.3), street = t['addr:street'] ?? '', [x, z] = s.pt, h = frac(s.group);
     const kind = t.building, old = z > 300 || x > 345, joined = shared / all > 0.1 || s.rings.length > 1;
     if (known?.e && s.top >= 5.5) b.e = known.e;

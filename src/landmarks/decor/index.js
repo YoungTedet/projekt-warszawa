@@ -14,10 +14,11 @@ import rondo from './rondo.js';
 import placMeble from './plac-meble.js';
 import { patelnia } from './patelnia.js';
 import { zagroda } from './zagroda.js';
+import podworka from '../../world/podworka.js';
 // Detale landmarków, których nie da się zapisać bryłami z kit.js (faliste dachy, neony, kratownice, zieleń placu).
 // Każdy plik eksportuje funkcję ({ facadeMaterial, propMaterial, lampMaterial, worldUniforms }) → Object3D[]; tu dopisujemy tylko import i wpis.
 export const DECOR = [
   zloteTarasy, dworzec, zlota44, skorki, wieze, wiadukt, metro, wejscia,
   palacKultury,
-  muzeumSztuki, placCentralny, placMeble, marszalkowska, rondo, patelnia, zagroda,
+  muzeumSztuki, placCentralny, placMeble, marszalkowska, rondo, patelnia, zagroda, podworka,
 ];

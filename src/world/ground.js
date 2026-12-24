@@ -6,46 +6,49 @@ import { unpack } from '../data/load.js';
 import { distToSegment, inPolygon } from '../geo/polygon.js';
 import { buildTufts, GRASS_COLOR, markGround } from './grass.js';
 import { buildBeds, plantBeds } from './flowers.js';
+import { dashes, drawMarkings } from './markings.js';
 
 // Cała nawierzchnia leży na y = 0 i nie zapisuje głębi. O tym, co jest na wierzchu,
 // decyduje wyłącznie kolejność rysowania, więc warstwy nie mogą migotać.
-const LAYERS = ['parking', 'grass', 'bed', 'plaza', 'path', 'minorCurb', 'curb', 'minor', 'road', 'gutter', 'cycle', 'water', 'trackBed', 'rail', 'marks', 'zebra', 'iron'];
+const LAYERS = ['parking', 'grass', 'bed', 'path', 'plaza', 'minorCurb', 'curb', 'minor', 'road', 'gutter', 'cycle', 'water', 'trackBed', 'rail', 'marks', 'zebra', 'iron'];
 const C = Object.fromEntries(Object.entries({
-  alley: '#83817d', trail: '#8d7a5c', ground: '#a5a098', grass: GRASS_COLOR, bed: '#4a3c2e', pitch: '#a08a6a', plaza: '#a29b90', parking: '#7d7c7a', path: '#a9a59d', curb: '#c4bfb5', kerbFlush: '#9d998f', gutter: '#8b867d',
-  road: '#727170', cycle: '#83817e', cycleRed: '#98443a', water: '#4f7f95', trackBed: '#8b8781', rail: '#3d3e42', mark: '#e2e1da',
+  alley: '#83817d', trail: '#8d7a5c', ground: '#a5a098', grass: GRASS_COLOR, bed: '#4a3c2e', pitch: '#a08a6a', plaza: '#a29b90', parking: '#7d7c7a', curb: '#c4bfb5', kerbFlush: '#9d998f', gutter: '#8b867d',
+  road: '#5d5e5f', cycle: '#83817e', cycleRed: '#98443a', water: '#4f7f95', trackBed: '#8b8781', sedum: '#6f7f45', platform: '#a19d96', rail: '#3d3e42', mark: '#e2e1da',
 }).map(([k, v]) => [k, new THREE.Color(v)]));
 const AREA = { grass: ['grass', C.grass], pitch: ['grass', C.pitch], plaza: ['plaza', C.plaza], parking: ['parking', C.parking], water: ['water', C.water] };
 
-const KIND = { parking: 'asphalt', grass: 'grass', bed: 'soil', plaza: 'sett', path: 'slab', minorCurb: 'stone', minor: 'asphalt', curb: 'stone', gutter: 'gutter', road: 'asphalt', cycle: 'asphalt', water: 'water', trackBed: 'track', rail: 'rail', marks: 'paint', zebra: 'paint', iron: 'iron' };
+const KIND = { parking: 'asphalt', grass: 'grass', bed: 'soil', plaza: 'sett', path: 'walk', minorCurb: 'stone', minor: 'asphalt', curb: 'stone', gutter: 'gutter', road: 'asphalt', cycle: 'asphalt', water: 'water', trackBed: 'track', rail: 'rail', marks: 'paint', zebra: 'paint', iron: 'iron' };
 const MATERIAL = Object.fromEntries([...new Set(Object.values(KIND))].map((k) => [k, surfaceMaterial(k)]));
 const contactMaterial = new THREE.MeshBasicMaterial({ color: '#000', vertexColors: true, transparent: true, depthWrite: false });
 
 const KERB = surfaceMaterial('kerb', { depthWrite: true }); // jedyna nawierzchnia z wysokością, więc zapisuje głębię
-const BEHIND = [C.ground, C.path, C.plaza, C.grass, C.cycle]; // kolejność jak w GROUND (streetscape.js)
-const COVER_SIZE = [[0.5, 0.34], [0.76, 0.76], [1.2, 0.6], [0.22, 0.22]];
-const COORDS = new Set(['minor', 'road', 'cycle', 'gutter', 'iron', 'trackBed', 'rail']); // warstwy ze współrzędnymi wzdłuż i w poprzek ulicy (atrybut aRoad)
+const BEHIND = [C.ground, C.ground, C.plaza, C.grass, C.cycle]; // kolejność jak w GROUND (streetscape.js)
+const COVER_SIZE = [[0.5, 0.34], [0.76, 0.76], [1.2, 0.6], [0.22, 0.22], null, [0.95, 0.62], [0.30, 2.6]]; // jak COVER w streetscape.js; 4 to pas dotykowy
+const COORDS = new Set(['path', 'minor', 'road', 'cycle', 'gutter', 'iron', 'trackBed', 'rail']); // warstwy ze współrzędnymi wzdłuż i w poprzek ulicy (atrybut aRoad)
 
 let plants = null;
 export function buildGround(tile) {
   const L = Object.fromEntries(LAYERS.map((k) => [k, new MeshBuilder(COORDS.has(k))]));
   const lawns = [], cover = [], lines = [];
+  edging(L.path, tile.areas.filter((a) => a.k === 'grass').map((a) => a.r.map(unpack)));
   for (const a of tile.areas) { const [k, c] = AREA[a.k], r = a.r.map(unpack); polygon(L[k], earcut, r, 0, c); if (a.k === 'grass') lawns.push(r); else if (k !== 'parking') cover.push(r); }
   const beds = plantBeds(lawns);
   for (const r of beds) polygon(L.bed, earcut, r, 0, C.bed);
   for (const p of tile.paths) lines.push([unpack(p.p), p.w / 100]);
   for (const p of tile.paths) {
     const pts = unpack(p.p), w = p.w / 100;
-    if (p.k === 'c') cycleway(L, pts, w, tile.roads);
+    if (p.k === 'c') cycleway(L, pts, w, p);
     else if (p.s === 'a') { ribbon(L.minorCurb, pts, w + 0.16, C.curb); roadRibbon(L.minor, pts, w, C.alley, w); }
     else if (p.s === 'k') ribbon(L.plaza, pts, w, C.plaza); else if (p.s === 'g') ribbon(L.bed, pts, w * 0.5, C.trail);
-    else ribbon(L.path, pts, w, C.path);
+    else walkway(L.path, pts, w, p.e);
   }
   const lots = tile.areas.filter((a) => a.k === 'parking').map((a) => a.r.map(unpack));
+  for (const f of tile.fillers ?? []) polygon(L.road, earcut, [unpack(f)], 0, C.road, [0, 0, -1, 0]); // kliny przy zmianie liczby pasów i szczeliny między zatoką a jezdnią; pod wstęgami dróg
   for (const r of tile.roads) {
     if (r.up) continue; // jezdnia na wiadukcie
     const pts = unpack(r.p), w = r.w / 100, m = pts[pts.length >> 1], n = pts[(pts.length >> 1) - 1];
-    if (!lots.some((q) => inPolygon((m[0] + n[0]) / 2, (m[1] + n[1]) / 2, q))) ribbon(L[r.m ? 'minorCurb' : 'curb'], pts, w + 0.24, C.kerbFlush); // wtopiony opornik, pod asfaltem obu ulic, żeby nie przecinał wlotów; właściwy krawężnik buduje buildKerbs
-    roadRibbon(L[r.m ? 'minor' : 'road'], pts, w, C.road, w / Math.max(1, r.l || (r.o || r.m ? 1 : 2)));
+    if (!lots.some((q) => inPolygon((m[0] + n[0]) / 2, (m[1] + n[1]) / 2, q))) { const k = L[r.m ? 'minorCurb' : 'curb']; ribbon(k, pts, w + 0.24, C.kerbFlush, false); pts.forEach((q, i) => { if (!(i === 0 && r.f & 1) && !(i === pts.length - 1 && r.f & 2)) ribbon(k, [q], w + 0.24, C.kerbFlush); }); } // wtopiony opornik, pod asfaltem obu ulic, żeby nie przecinał wlotów; właściwy krawężnik buduje buildKerbs
+    roadRibbon(L[r.m ? 'minor' : 'road'], pts, w, C.road, w / Math.max(1, r.l || (r.o || r.m ? 1 : 2)), r.f, r.wr);
     lines.push([pts, w + 0.5]);
   }
   for (const r of tile.rails) {
@@ -53,7 +56,8 @@ export function buildGround(tile) {
     roadRibbon(L.trackBed, pts, 2.7, C.trackBed, 1); lines.push([pts, 2.7]);
     for (const s of [-0.7175, 0.7175]) roadRibbon(L.rail, offset(pts, s), 0.15, C.rail, Math.sign(s));
   }
-  for (let i = 0; i < tile.marks.length; i += 3) plate(L.marks, tile.marks[i] / 100, tile.marks[i + 1] / 100, tile.marks[i + 2] / 1000, 3, 0.14, C.mark);
+  for (const g of tile.sedum ?? []) { const p = unpack(g.p); roadRibbon(L.trackBed, p, g.w / 100, C.sedum, 2, 3); }
+  drawMarkings(L.marks, tile, C.mark);
   // Linie miejsc postojowych na placach parkingowych: po obu stronach stanowiska, wspólne dla sąsiadów.
   const drawn = new Set(), cars = tile.cars ?? [];
   if (lots.length) for (let i = 0; i < cars.length; i += 3) {
@@ -68,7 +72,7 @@ export function buildGround(tile) {
   for (let i = 0; i < cov.length; i += 4) flat('iron', cov[i + 1] / 100, cov[i + 2] / 100, cov[i + 3] / 1000, ...COVER_SIZE[cov[i]], cov[i], C.curb);
   for (let i = 0; i < tact.length; i += 4) flat('iron', tact[i] / 100, tact[i + 1] / 100, tact[i + 2] / 1000, tact[i + 3] / 100, 0.8, 4, C.curb);
   for (let i = 0; i < fills.length; i += 6) corner(L.road, fills.slice(i, i + 6).map((v) => v / 100));
-  const kerbs = buildKerbs(tile.kerbs ?? [], L.gutter);
+  const kerbs = buildKerbs(tile.kerbs ?? [], L.gutter, tile.slabs);
   for (const b of tile.buildings) if (b.y0 < 200) cover.push(b.r.map(unpack));
   markGround({ grass: lawns, cover, lines, beds });
   const out = plants ? [] : [...(plants = [...buildTufts(), ...buildBeds()])]; // kępki i rośliny wokół gracza, jeden zestaw na świat
@@ -110,17 +114,43 @@ function contactShadow(tile) {
 }
 
 // Wstęga ze współrzędnymi ulicy: metry wzdłuż, w poprzek, pół szerokości, szerokość pasa (0: sama faktura).
-function roadRibbon(mb, pts, width, col, lane) {
-  const h = width / 2, half = lane ? h : -1, vert = (x, z, s, t) => mb.vert(x, 0, z, 0, 1, 0, col, s, t, half, lane);
-  let s = Math.abs((pts[0][0] * 7.31 + pts[0][1] * 3.77) % 600);
+// `flat`: 1 płaski początek, 2 płaski koniec (dalej jest klin albo następna nawierzchnia). `wear`: czwórki [od, do, siła na początku, na końcu],
+// czyli zużycie przed światłami; siedzi w niebieskiej składowej koloru (b/r > 1), żeby nie mnożyć atrybutów.
+function roadRibbon(mb, pts, width, col, lane, flat = 0, wear) {
+  const h = width / 2, half = lane ? h : -1, worn = new THREE.Color(), cuts = [];
+  if (wear) for (let i = 0; i < wear.length; i += 4) cuts.push(wear[i] / 100, wear[i + 1] / 100);
+  const force = (s) => { let w = 0; for (let i = 0; wear && i < wear.length; i += 4) { const a = wear[i] / 100, b = wear[i + 1] / 100; if (s >= a - 0.01 && s <= b + 0.01 && b > a) w = Math.max(w, (wear[i + 2] + ((wear[i + 3] - wear[i + 2]) * (s - a)) / (b - a)) / 100); } return w; };
+  const s0 = Math.abs((pts[0][0] * 7.31 + pts[0][1] * 3.77) % 600); let run = 0;
   for (let i = 1; i < pts.length; i++) {
     const [ax, az] = pts[i - 1], [bx, bz] = pts[i], L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue;
-    const ux = (bx - ax) / L, uz = (bz - az) / L, at = (x, z, u, t) => vert(x + ux * u - uz * t, z + uz * u + ux * t, s + u, t);
-    const a = at(ax, az, 0, h), b = at(ax, az, 0, -h), c = at(ax, az, L, -h), d = at(ax, az, L, h); mb.tri(a, c, b); mb.tri(a, d, c);
+    const ux = (bx - ax) / L, uz = (bz - az) / L, at = (u, t) => { const w = wear ? force(run + Math.max(0, Math.min(L, u))) : 0; return mb.vert(ax + ux * u - uz * t, 0, az + uz * u + ux * t, 0, 1, 0, w ? worn.setRGB(col.r, col.g, col.r * (1 + w)) : col, s0 + run + u, t, half, lane); };
+    const stops = [0, ...cuts.map((c) => c - run).filter((c) => c > 0.05 && c < L - 0.05).sort((p, q) => p - q), L];
+    for (let k = 1; k < stops.length; k++) { const a = at(stops[k - 1], h), b = at(stops[k - 1], -h), c = at(stops[k], -h), d = at(stops[k], h); mb.tri(a, c, b); mb.tri(a, d, c); }
     const seg = width > 5 ? 14 : 8; // okrągłe złącza na obu końcach odcinka, w tym samym układzie
-    for (const [u, turn] of [[0, Math.PI / 2], [L, -Math.PI / 2]]) { const o = at(ax, az, u, 0), first = mb.count; for (let k = 0; k <= seg / 2; k++) { const t = turn + (k / (seg / 2)) * Math.PI; at(ax, az, u + Math.cos(t) * h, Math.sin(t) * h); } for (let k = 0; k < seg / 2; k++) mb.tri(o, first + k + 1, first + k); }
-    s += L;
+    for (const [u, turn, skip] of [[0, Math.PI / 2, i === 1 && flat & 1], [L, -Math.PI / 2, i === pts.length - 1 && flat & 2]]) { if (skip) continue; const o = at(u, 0), first = mb.count; for (let k = 0; k <= seg / 2; k++) { const t = turn + (k / (seg / 2)) * Math.PI; at(u + Math.cos(t) * h, Math.sin(t) * h); } for (let k = 0; k < seg / 2; k++) mb.tri(o, first + k + 1, first + k); }
+    run += L;
   }
+}
+// Chodnik: faktura tła (kod 0), więc łączy się z nim bez szwu; `runs` to odcinki przez trawnik, gdzie dostaje płyty (1) i obrzeże (5).
+function walkway(mb, pts, w, runs = []) {
+  const strip = (p, width, col, code, ends) => { let s = 0; for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, at = (u, t) => mb.vert(ax + ux * u - uz * t, 0, az + uz * u + ux * t, 0, 1, 0, col, s + u, 1, 0, code), h = width / 2, a = at(0, h), b = at(0, -h), c = at(L, -h), d = at(L, h); mb.tri(a, c, b); mb.tri(a, d, c); s += L;
+    for (const [u, turn, end] of [[0, Math.PI / 2, i === 1], [L, -Math.PI / 2, i === p.length - 1]]) { if (end && !ends) continue; const o = at(u, 0), first = mb.count; for (let k = 0; k <= 5; k++) { const t = turn + (k / 5) * Math.PI; at(u + Math.cos(t) * h, Math.sin(t) * h); } for (let k = 0; k < 5; k++) mb.tri(o, first + k + 1, first + k); } } };
+  strip(pts, w, C.ground, 0, true);
+  for (let i = 0; i < runs.length; i += 2) { const p = part(pts, runs[i] / 100, runs[i + 1] / 100); strip(p, w + 0.16, C.kerbFlush, 5, false); strip(p, w, C.ground, 1, false); }
+}
+// Kawałek łamanej między odległościami a i b od początku.
+export function part(pts, a, b) {
+  const out = []; let s = 0;
+  for (let i = 1; i < pts.length; i++) { const P = pts[i - 1], Q = pts[i], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]); if (L < 1e-6) continue; const at = (t) => [P[0] + ((Q[0] - P[0]) * t) / L, P[1] + ((Q[1] - P[1]) * t) / L]; if (s + L > a && s < b) { if (!out.length) out.push(at(Math.max(0, a - s))); out.push(at(Math.min(L, b - s))); } s += L; }
+  return out;
+}
+// Kamienne obrzeże trawników; wspólne granice dwóch trawników zostają bez niego.
+function edging(mb, lawns) {
+  const lawn = (x, z) => lawns.some((r) => inPolygon(x, z, r));
+  for (const rings of lawns) for (const r of rings) r.forEach((p, i) => {
+    const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.05) return;
+    const ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; if (lawn(mx - uz * 0.25, mz + ux * 0.25) && lawn(mx + uz * 0.25, mz - ux * 0.25)) return; const at = (u, t) => mb.vert(p[0] + ux * u - uz * t, 0, p[1] + uz * u + ux * t, 0, 1, 0, C.kerbFlush, u, 1, 0, 5), a = at(-0.05, 0.05), b = at(-0.05, -0.05), c = at(L + 0.05, -0.05), d = at(L + 0.05, 0.05); mb.tri(a, c, b); mb.tri(a, d, c);
+  });
 }
 // Wyokrąglony narożnik skrzyżowania: asfalt między rogiem P a łukiem stycznym w A i B.
 function corner(mb, [px, pz, ax, az, bx, bz]) {
@@ -131,7 +161,7 @@ function corner(mb, [px, pz, ax, az, bx, bz]) {
 }
 // Krawężnik: lico, wierzch 17 cm i łagodny spadek do poziomu chodnika. Kolizji nie ma, bo ziemia jest płaska.
 // Pas za kamieniem ma tę samą fakturę co nawierzchnia obok, więc chodnik wygląda, jakby leżał równo z krawężnikiem.
-function buildKerbs(list, gutter) {
+function buildKerbs(list, gutter, slabs = []) {
   const mb = new MeshBuilder(true), TOP = 0.17, SLOPE = 0.62;
   for (const f of list) {
     const v = []; let X = 0, Z = 0; for (let i = 1; i < f.length; i += 4) { X += f[i]; Z += f[i + 1]; v.push([X / 100, Z / 100, f[i + 2] / 100, f[i + 3]]); }
@@ -150,24 +180,29 @@ function buildKerbs(list, gutter) {
       s = s1 + L;
     }
   }
+  for (const q of slabs) platform(mb, unpack(q.r), q.h / 100, q.e ?? []);
   const g = mb.build(); if (!g) return null;
   g.setAttribute('aRoad', g.attributes.aWall); g.deleteAttribute('aWall');
   const m = new THREE.Mesh(g, KERB); m.renderOrder = -50 + LAYERS.length; m.receiveShadow = true; m.name = 'krawężniki';
   return m;
 }
+// Peron: lico z kamienia i wierzch z płyt. rd = [metry wzdłuż, odległość od pierwszej i drugiej krawędzi przy torach, 6].
+function platform(mb, ring, h, sides) {
+  const n = ring.length, line = (i) => { const p = ring[i], q = ring[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L; return { p, ux, uz, L }; };
+  let long = 0; for (let i = 1; i < n; i++) if (line(i).L > line(long).L) long = i; const main = line(sides[0] ?? long);
+  const off = (i, x, z) => { if (i === undefined) return 50; const { p, ux, uz } = line(i); return Math.abs((z - p[1]) * ux - (x - p[0]) * uz); }, first = mb.count;
+  for (const [x, z] of ring) mb.vert(x, h, z, 0, 1, 0, C.platform, (x - main.p[0]) * main.ux + (z - main.p[1]) * main.uz, off(sides[0], x, z), off(sides[1], x, z), 6);
+  const t = earcut(ring.flat()); for (let i = 0; i < t.length; i += 3) { const [a, b, c] = [ring[t[i]], ring[t[i + 1]], ring[t[i + 2]]], cr = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (cr > 0) mb.tri(first + t[i], first + t[i + 2], first + t[i + 1]); else mb.tri(first + t[i], first + t[i + 1], first + t[i + 2]); }
+  let area = 0; ring.forEach((p, i) => { const q = ring[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; });
+  for (let i = 0; i < n; i++) { const { p, ux, uz, L } = line(i), k = area > 0 ? 1 : -1, nx = uz * k, nz = -ux * k; if (L < 0.01) continue; const v = [[0, 0], [L, 0], [L, h], [0, h]].map(([u, y]) => mb.vert(p[0] + ux * u, y, p[1] + uz * u, nx, 0, nz, C.curb, u, y / h / 2, 0, 5)); if (k > 0) { mb.tri(v[0], v[2], v[1]); mb.tri(v[0], v[3], v[2]); } else { mb.tri(v[0], v[1], v[2]); mb.tri(v[0], v[2], v[3]); } }
+}
 // Droga rowerowa: szary asfalt, a na jezdni czerwony przejazd w białej przerywanej ramce.
-function cycleway(L, pts, w, roads) {
-  const segs = roads.flatMap((r) => { const p = unpack(r.p); return p.slice(1).map((q, i) => [...p[i], ...q, r.w / 200]); });
-  const over = (x, z) => segs.some((s) => distToSegment(x, z, s[0], s[1], s[2], s[3]) < s[4]);
-  roadRibbon(L.cycle, pts, w, C.cycle, 0);
-  for (let i = 1; i < pts.length; i++) {
-    const [ax, az] = pts[i - 1], dx = pts[i][0] - ax, dz = pts[i][1] - az, D = Math.hypot(dx, dz), n = Math.round(D / 0.5), at = (t, o = 0) => [ax + (dx * t) / n - (dz / D) * o, az + (dz * t) / n + (dx / D) * o];
-    if (n < 1) continue;
-    for (let k = 0, from = -1; k <= n; k++) {
-      const on = k < n && over(...at(k + 0.5)); if (on && from < 0) from = k;
-      if (!on && from >= 0) { roadRibbon(L.cycle, [at(from), at(k)], w, C.cycleRed, 0); from = -1; }
-      if (on && k % 2 === 0) for (const o of [-w / 2 - 0.15, w / 2 + 0.15]) { const [x, z] = at(k + 0.5, o); plate(L.marks, x, z, Math.atan2(dz, dx), 0.5, 0.25, C.mark); }
-    }
+function cycleway(L, pts, w, p) {
+  const long = pts.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0), runs = p.x || !p.e ? [0, long * 100] : p.e;
+  for (let i = 0; i < runs.length; i += 2) { const q = part(pts, runs[i] / 100, runs[i + 1] / 100); if (q.length > 1) roadRibbon(L.cycle, q, w, C.cycle, 0, p.x ? 3 : (runs[i] > 5 ? 1 : 0) | (runs[i + 1] / 100 < long - 0.05 ? 2 : 0)); } // odcinek wchodzący na jezdnię kończy się przy krawężniku
+  for (let i = 0; p.r && i < p.r.length; i += 2) { // przejazd między krawężnikami: płaskie końce, w poprzek jezdni i torów
+    const a = p.r[i] / 100, b = p.r[i + 1] / 100, q = part(pts, a, b); if (q.length < 2) continue; roadRibbon(L.cycle, q, w, C.cycleRed, 0, 3);
+    for (const o of [-w / 2 - 0.15, w / 2 + 0.15]) dashes(L.marks, q, 0.5, 0.5, 0.25, C.mark, o);
   }
 }
 

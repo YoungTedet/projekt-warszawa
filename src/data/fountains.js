@@ -2,6 +2,9 @@
 // Placem Centralnym zajmuje się landmark, a duże stawy zostają płaskie.
 export const RIM = 0.5, WATER = 0.34, COPING = 0.42;
 const SKIP = [[155.8, -88.2, 30], [38.6, -33.8, 8], [318.4, -101.9, 20], [389.7, -126.3, 14]]; // wodotryski i lustra wody bez cembrowiny
+// Cztery fontanny przy narożach Pałacu Kultury: żeliwna czasza na figurach pośrodku kamiennego basenu.
+const BOWL = [[132, 137], [6.3, 183.4], [-108.2, -129.8], [17.2, -176.4]];
+export const BOWL_BASE = 1.35, BOWL_TOP = 1.1; // połowa boku cokołu i jego wysokość
 let last, list;
 export function fountains(city) {
   if (last === city) return list;
@@ -20,6 +23,11 @@ export function fountains(city) {
     if (round) { const n = mean > 6 ? 64 : 40, q = r + 0.06; list.push({ x, z, r: q, ring: Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [x + Math.cos(a) * q, z + Math.sin(a) * q]; }) }); continue; }
     list.push({ x, z, r, ring: area > 0 ? ring : ring.reverse() });
   }
+  for (const f of list) f.bowl = BOWL.some((b) => Math.hypot(b[0] - f.x, b[1] - f.z) < 3);
   return list;
 }
-export const fountainSolids = (city) => fountains(city).map((f) => ({ id: 'fontanna', rings: [f.ring], y0: 0, y1: RIM }));
+export const fountainSolids = (city) => fountains(city).flatMap((f) => {
+  const out = [{ id: 'fontanna', rings: [f.ring], y0: 0, y1: RIM }], octagon = (r) => Array.from({ length: 8 }, (_, i) => { const a = ((i + 0.5) / 8) * Math.PI * 2; return [f.x + Math.cos(a) * r, f.z + Math.sin(a) * r]; });
+  if (f.bowl) out.push({ id: 'fontanna', rings: [octagon(BOWL_BASE)], y0: 0, y1: 2.6 });
+  return out;
+});

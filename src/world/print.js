@@ -75,8 +75,8 @@ const STAIRS = (x) => {
 
 const W = 2048; let atlas = null;
 function layout(streets) { // pola w pikselach
-  const rows = Math.ceil(streets.length / 4), y1 = 512, y2 = y1 + 384, y3 = y2 + rows * 104, H = Math.ceil(y3 / 4) * 4, uv = (X, Y, w, h, m = 1) => [(X + m) / W, 1 - (Y + h - m) / H, (X + w - m) / W, 1 - (Y + m) / H];
-  return { H, y1, y2, sign: SIGN_ART.map((_, i) => uv((i % 8) * 256, (i >> 3) * 256, 256, 256, 2)), poster: [...POSTERS, 0].map((_, i) => uv(i * 256, y1, 256, 384, 3)), stairs: uv(1536, y1, 512, 384, 3), plate: streets.map((_, i) => uv((i % 4) * 512, y2 + (i >> 2) * 104, 512, 100, 2)) };
+  const rows = Math.ceil(streets.length / 4), y1 = 512, y2 = y1 + 384, y3 = y2 + rows * 104, H = Math.ceil((y3 + 384) / 4) * 4, uv = (X, Y, w, h, m = 1) => [(X + m) / W, 1 - (Y + h - m) / H, (X + w - m) / W, 1 - (Y + m) / H];
+  return { H, y1, y2, y3, board: uv(0, y3, 512, 192, 2), totem: uv(512, y3, 192, 384, 2), sign: SIGN_ART.map((_, i) => uv((i % 8) * 256, (i >> 3) * 256, 256, 256, 2)), poster: [...POSTERS, 0].map((_, i) => uv(i * 256, y1, 256, 384, 3)), stairs: uv(1536, y1, 512, 384, 3), plate: streets.map((_, i) => uv((i % 4) * 512, y2 + (i >> 2) * 104, 512, 100, 2)) };
 }
 export const TIMETABLE_CELL = POSTERS.length; // ostatnie pole plakatowe to rozkład
 export function printAtlas(streets = []) {
@@ -89,6 +89,10 @@ export function printAtlas(streets = []) {
     x.save(); x.translate((i % 4) * 512, L.y2 + (i >> 2) * 104); x.fillStyle = '#10295c'; x.fillRect(0, 0, 512, 100); x.fillStyle = '#b5172b'; x.fillRect(0, 78, 512, 22);
     write(x, name, 20, 60, 41, { align: 0, max: 472, weight: 1.12 }); write(x, 'Śródmieście', 20, 95, 11.5, { align: 0, weight: 1.1 }); x.restore();
   });
+  x.save(); x.translate(0, L.y3); x.lineCap = 'butt'; x.fillStyle = '#0b0c0d'; x.fillRect(0, 0, 512, 192); // tablica odjazdów: kierunki przykładowe
+  [['15', 'Ochota', '2 min'], ['18', 'Praga', '4 min'], ['35', 'Wola', '9 min']].forEach(([l, to, t], i) => { const Y = 52 + i * 58, k = { color: '#ffb02e', weight: 1.25 }; write(x, l, 18, Y, 32, { ...k, align: 0 }); write(x, to, 100, Y, 32, { ...k, align: 0, max: 230 }); write(x, t, 494, Y, 32, { ...k, align: 1 }); }); x.restore();
+  x.save(); x.translate(512, L.y3); x.lineCap = 'butt'; x.fillStyle = '#0f6a63'; x.fillRect(0, 0, 192, 384); x.fillStyle = '#f2efe6'; x.fillRect(0, 262, 192, 122); x.strokeStyle = '#f2efe6'; x.lineWidth = 9; for (const u of [58, 134]) { x.beginPath(); x.arc(u, 132, 32, 0, 7); x.stroke(); } x.lineJoin = 'round'; x.lineWidth = 7; x.stroke(new Path2D('M58 132L82 84H122L134 132M82 84L102 132L122 84M102 132H58M122 84L117 64H134M72 72H92'));
+  write(x, 'Kółko', 96, 226, 40, { max: 164, weight: 1.35 }); write(x, 'rower miejski', 96, 304, 18, { color: '#0f6a63', max: 164, weight: 1.2 }); write(x, 'wypożycz i jedź', 96, 340, 14, { color: '#444', max: 164 }); x.restore(); // nazwa zmyślona
   const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const material = new THREE.MeshLambertMaterial({ map, alphaTest: 0.5 });
   material.onBeforeCompile = (sh) => { // plakaty w gablotach świecą po zmroku

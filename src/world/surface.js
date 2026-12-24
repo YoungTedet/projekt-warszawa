@@ -20,15 +20,28 @@ const SETT = `
     vec2 q = ${CITY} * gp; vec2 b = bond(q, vec2(0.21, 0.12), 0.010, 6.);
     k *= 1. + b.x * 0.42; diffuseColor.rgb *= warm(b.x * 1.3); k *= 1. - 0.45 * b.y;
     k *= 0.86 + 0.28 * nFbm(gp * 0.12); k *= 0.93 + 0.14 * nVal(gp * 1.7); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.12 * fade(80.);`;
+// Tło miasta: te same płyty co chodnik (ścieżki łączą się z nim bez szwu), a przy Pałacu pola granitu w ramach z kostki.
 const BASE = `
-    vec2 q = ${CITY} * gp; float court = 1. - smoothstep(215., 235., distance(gp, vec2(40., 10.)));
-    vec2 cell = vec2(3.2, 2.5), m = mod(q, cell); float w = max(gpw, 1e-4);
+    float court = 1. - smoothstep(215., 235., distance(gp, vec2(40., 10.))); vec3 tint0 = diffuseColor.rgb, walk = vec3(0.); float k0 = k;
+    if (court < 1.) { ${SLAB} walk = diffuseColor.rgb * k; diffuseColor.rgb = tint0; k = k0; }
+    if (court > 0.) {
+    vec2 q = ${CITY} * gp, cell = vec2(3.2, 2.5), m = mod(q, cell); float w = max(gpw, 1e-4);
     float band = 1. - smoothstep(-w, w, min(m.x, m.y) - 0.42); band = mix(0.27, band, fade(0.55));
-    vec2 slab = bond(m - 0.42, vec2(1.39, 1.04), 0.012, 1.6), set = bond(q, vec2(0.10, 0.10), 0.014, 9.), plain = bond(q, vec2(0.5, 0.5), 0.010, 2.2);
+    vec2 slab = bond(m - 0.42, vec2(1.39, 1.04), 0.012, 1.6), set = bond(q, vec2(0.10, 0.10), 0.014, 9.);
     vec3 a = vec3(0.70, 0.70, 0.705) * (1. + slab.x * 0.16) * (1. - 0.4 * slab.y), c = vec3(1.12, 1.09, 1.03) * (1. + set.x * 0.30) * (1. - 0.42 * set.y);
-    vec3 d = vec3(1. + plain.x * 0.15) * warm(plain.x) * (1. - 0.34 * plain.y);
-    diffuseColor.rgb *= mix(d, mix(a, c, band), court);
-    k *= 0.89 + 0.22 * nFbm(gp * 0.13); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.11 * fade(80.); k *= 1. - 0.14 * smoothstep(0.60, 0.80, nFbm(gp * 0.8 + 5.));`;
+    diffuseColor.rgb *= mix(a, c, band);
+    k *= 0.89 + 0.22 * nFbm(gp * 0.13); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.11 * fade(80.); k *= 1. - 0.14 * smoothstep(0.60, 0.80, nFbm(gp * 0.8 + 5.)); }
+    diffuseColor.rgb = mix(walk, diffuseColor.rgb * k, court); k = 1.;`;
+// Kamień: obrzeża, opornik. rd.x = metry wzdłuż.
+const EDGE = `float j = abs(fract(rd.x) - 0.5) * 2., w = max(gpw, 1e-4); k *= 1. + (nHash(vec2(floor(rd.x), 3.)) - 0.5) * 0.20 * fade(1.); k *= 1. - 0.5 * smoothstep(0.988 - w * 2., 0.992, j) * fade(3.); k *= 0.90 + 0.20 * nFbm(gp * 0.9);`;
+// Peron: rd = [wzdłuż, odległość od krawędzi przy torze, druga krawędź, 6]. Ciemny opornik, jasne płyty, żółty pas z wypustkami, dalej granit.
+const PLATFORM = `float w = max(gpw, 1e-4), d = min(rd.y, rd.z); vec2 q = vec2(rd.x, d);
+      if (d < 0.16) { diffuseColor.rgb *= vec3(0.36, 0.36, 0.37); k *= 1. - 0.5 * smoothstep(0.985 - w * 2., 0.99, abs(fract(rd.x) - 0.5) * 2.) * fade(3.); }
+      else if (d < 0.66) { vec2 b = bond(q - vec2(0., 0.16), vec2(0.50, 0.50), 0.010, 2.4); k *= (1.16 + b.x * 0.10) * (1. - 0.4 * b.y); }
+      else if (d < 1.06) { vec2 f = (fract((q - vec2(0., 0.66)) / 0.0667) - 0.5) * 2.; float dome = 1. - smoothstep(0.62, 0.72, length(f)), lit = dot(f, vec2(-0.5, -0.62)), j = (0.5 - abs(fract(rd.x / 0.4) - 0.5)) * 0.4;
+        diffuseColor.rgb = vec3(0.60, 0.335, 0.045) * (0.90 + 0.20 * nHash(vec2(floor(rd.x / 0.4), 7.))) * (0.80 + 0.35 * nFbm(gp * 1.1)) * mix(1., mix(0.86, 1.06 + 0.42 * lit, dome), fade(17.)) * (1. - 0.4 * (1. - smoothstep(0.003, 0.003 + w, j)) * fade(4.)); }
+      else { vec2 b = bond(q - vec2(0., 1.06), vec2(0.80, 0.40), 0.008, 2.2); k *= (1. + b.x * 0.16) * (1. - 0.42 * b.y); diffuseColor.rgb *= warm(b.x * 0.7); }
+      k *= 0.90 + 0.20 * nFbm(gp * 0.5); k *= 1. + (nVal(gp * 120.) - 0.5) * 0.18 * fade(90.); k *= 1. - 0.24 * step(0.95, nHash(floor(gp * 5.))) * (1. - smoothstep(0.10, 0.16, length(fract(gp * 5.) - 0.5))) * fade(20.);`;
 const GRASS = `
     if (diffuseColor.g > diffuseColor.r * 1.15) {
       float wild = grassWild(gp); diffuseColor.rgb *= grassTone(gp, wild);
@@ -40,6 +53,7 @@ const GRASS = `
     } else { k *= 0.88 + 0.24 * nFbm(gp * 0.6); k *= 1. + (nHash(floor(gp * 60.)) - 0.5) * 0.2 * fade(60.); }`;
 const PATTERN = {
   asphalt: `
+    float worn = clamp(vColor.b / max(vColor.r, 1e-3) - 1., 0., 1.); if (worn > 0.) diffuseColor.b = diffuseColor.r * 0.965; // zużycie przed światłami (roadRibbon w ground.js)
     float big = nFbm(gp * 0.09), mid = nFbm(gp * 0.7);
     k *= 0.88 + 0.24 * big; k *= 0.94 + 0.12 * mid;
     k *= 1. + (nVal(gp * 150.) - 0.5) * 0.42 * fade(110.) + (nVal(gp * 61.) - 0.5) * 0.20 * fade(61.) + (nVal(gp * 17.) - 0.5) * 0.07 * fade(17.);
@@ -50,6 +64,10 @@ const PATTERN = {
       float n = floor(q.y / lw), v = (fract(q.y / lw) - 0.5) * lw, near = fade(7.), px = max(gpw, 1e-4);
       if (lane) { // koleiny wygładzone kołami i ciemniejszy środek pasa
         float rut = exp(-pow((abs(v) - 0.80) / 0.27, 2.)), mid2 = exp(-pow(v / 0.42, 2.)); k *= 1. + (0.045 * rut - 0.075 * mid2) * (0.5 + big) * fade(0.5);
+        if (worn > 0.) { // koleiny z polerowanego kruszywa, smuga oleju środkiem pasa i krople tam, gdzie auta stoją w kolejce
+          float side = exp(-pow((abs(v) - 0.80) / 0.13, 2.)); k *= 1. - worn * (0.10 + 0.22 * mid2 * (0.55 + 0.9 * nVal(vec2(q.x * 0.35, n * 7.))) + 0.16 * side * (0.6 + 0.8 * nVal(vec2(q.x * 0.9, n * 3. + v)))) * fade(0.5);
+          vec2 g = vec2(q.x / 0.8, n), c = floor(g), f = vec2(fract(g.x) * 0.8 - 0.4, v) - (vec2(nHash(c + 71.), nHash(c + 73.)) - 0.5) * vec2(0.4, 0.8); float r = 0.03 + 0.13 * nHash(c + 77.) * nHash(c + 79.) * 2.; k *= 1. - 0.42 * worn * step(0.35, nHash(c + 75.)) * (1. - smoothstep(0.55, 1.05, length(f) / r + (nVal(gp * 21.) - 0.5) * 0.6)) * fade(4.);
+        }
       }
       { // łaty po wykopach: prostokąty równoległe do krawężnika, obwiedzione zalewą
         vec2 c = vec2(floor(q.x / 21.), n); float h = nHash(c + 3.7), a = nHash(c + 11.3), b = nHash(c + 23.9);
@@ -74,9 +92,10 @@ const PATTERN = {
     }`,
   // Chodniki: duże płyty 60 × 90 cm z zaschniętymi gumami.
   slab: SLAB,
+  // Ścieżki: 0 jak tło, 1 płyty (przez trawnik), 5 obrzeże.
+  walk: `if (rd.w > 4.5) { ${EDGE} } else if (rd.w > 0.5) { ${SLAB} } else { ${BASE} }`,
   // Place: prostokątna kostka granitowa 21 × 12 cm o mocno zróżnicowanych odcieniach.
   sett: SETT,
-  // Tło miasta: przy Pałacu ciemne pola granitu w ramach z jasnej drobnej kostki, dalej zwykłe płyty.
   base: BASE,
   grass: GRASS,
   soil: `float leafy = 1. - fade(2.2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.115, 0.150, 0.055), leafy * 0.85); // z daleka widać rośliny, nie ziemię
@@ -85,16 +104,19 @@ const PATTERN = {
   // Ściek przy krawężniku z dwóch rzędów kostki i ciemna spoina.
   gutter: `vec2 b = bond(gp, vec2(0.14, 0.14), 0.016, 7.); k *= (1. + b.x * 0.35) * (1. - 0.4 * b.y) * (0.88 + 0.24 * nFbm(gp * 0.7));`,
   // Torowisko: płyty betonowe (wąskie po bokach, szerokie między szynami), zalewane spoiny, rdza i brud przy szynach.
-  track: `float v = abs(rd.y), w = max(gpw, 1e-4), side = step(0.7175, v), len = 3.0 - 1.5 * side, s = rd.x / len + side * step(0., rd.y) * 0.5; vec2 id = vec2(floor(s), side * (1. + step(0., rd.y)));
+  track: `if (rd.w > 1.5) { // torowisko zielone: rozchodnik między betonowymi obrzeżami, przy szynach wkładki
+      float v = abs(rd.y), w = max(gpw, 1e-4), rail = 1. - smoothstep(0.13, 0.13 + w, abs(v - 0.7175)), rim = smoothstep(rd.z - 0.10 - w, rd.z - 0.10, v), big = nFbm(gp * 0.35), fine = nVal(gp * 13.), leaf = nVal(gp * 47.);
+      diffuseColor.rgb = mix(diffuseColor.rgb * mix(0.72, 1.25, big), vec3(0.20, 0.105, 0.055), smoothstep(0.52, 0.78, nFbm(gp * 0.9 + 9.)) * 0.5) * (1. + (fine - 0.5) * 0.6 * fade(13.)) * (1. + (leaf - 0.5) * 0.9 * fade(42.));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.054, 0.052), rail); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.29, 0.27) * (0.85 + 0.3 * fine), rim); } else { float v = abs(rd.y), w = max(gpw, 1e-4), side = step(0.7175, v), len = 3.0 - 1.5 * side, s = rd.x / len + side * step(0., rd.y) * 0.5; vec2 id = vec2(floor(s), side * (1. + step(0., rd.y)));
     float jt = (0.5 - abs(fract(s) - 0.5)) * len, joint = 1. - smoothstep(0.008, 0.008 + w * 1.5, jt), edge = 1. - smoothstep(0.012, 0.012 + w * 1.5, abs(v - 1.335));
     k *= 1. + (nHash(id + 3.) - 0.5) * 0.24 * fade(0.5); k *= 0.88 + 0.24 * nFbm(gp * 0.8); k *= 1. + (nVal(gp * 70.) - 0.5) * 0.22 * fade(70.); k *= 1. - 0.5 * max(joint, edge) * fade(1.5);
     float near = smoothstep(0.26, 0.05, abs(v - 0.7175)); diffuseColor.rgb *= mix(vec3(1.), vec3(0.66, 0.58, 0.51), near * (0.55 + 0.45 * nVal(gp * 1.7))); k *= 1. - 0.16 * smoothstep(0.5, 0.0, v) * nFbm(gp * vec2(1.1));
-    vec2 lift = vec2(abs(jt - 0.35), abs(v - 0.42)); k *= 1. - 0.6 * (1. - side) * (1. - smoothstep(0.022, 0.03, length(lift))) * fade(14.);`,
+    vec2 lift = vec2(abs(jt - 0.35), abs(v - 0.42)); k *= 1. - 0.6 * (1. - side) * (1. - smoothstep(0.022, 0.03, length(lift))) * fade(14.); }`,
   // Szyna rowkowa: masa zalewowa, wytarta główka, rowek po stronie środka toru. rd.w = strona.
   rail: `float v = -rd.y * sign(rd.w), w = max(gpw, 1e-4) * 0.7; float head = smoothstep(-0.040 - w, -0.040 + w, v) * smoothstep(0.022 + w, 0.022 - w, v), groove = smoothstep(0.022 - w, 0.022 + w, v) * smoothstep(0.052 + w, 0.052 - w, v), lip = smoothstep(0.052 - w, 0.052 + w, v) * smoothstep(0.066 + w, 0.066 - w, v);
     kGloss = head; diffuseColor.rgb = vec3(0.045, 0.044, 0.043) + head * vec3(0.40, 0.405, 0.41) * (0.85 + 0.3 * nVal(vec2(rd.x * 0.7, 4.))) + lip * vec3(0.17, 0.15, 0.13) - groove * 0.03;`,
   // Krawężnik i pas za nim: rd.w wybiera nawierzchnię chodnika (jak GROUND w streetscape.js), 5 to kamień.
-  kerb: `if (rd.w > 4.5) {
+  kerb: `if (rd.w > 5.5) { ${PLATFORM} } else if (rd.w > 4.5) {
       float j = abs(fract(rd.x) - 0.5) * 2., w = max(gpw, 1e-4); k *= 1. + (nHash(vec2(floor(rd.x), 3.)) - 0.5) * 0.20 * fade(1.); k *= 1. - 0.5 * smoothstep(0.988 - w * 2., 0.992, j) * fade(3.);
       k *= 1. + (nVal(gp * 120. + rd.y * 90.) - 0.5) * 0.30 * fade(90.); k *= 0.90 + 0.20 * nFbm(gp * 0.9); k *= rd.y < 0.5 ? 0.80 - 0.28 * smoothstep(0.35, 0., rd.y) : 1.; // u dołu ślady opon i brud
     } else if (rd.w > 3.5) { k *= 1. + (nVal(gp * 110.) - 0.5) * 0.34 * fade(110.); }
@@ -114,6 +136,8 @@ const PATTERN = {
       vec2 e = vec2(0.60, 0.30) - abs(q); float frame = 1. - step(0.022, min(min(e.x, e.y), abs(q.x))); diffuseColor.rgb = mix(vec3(0.36, 0.35, 0.33) * (0.85 + 0.3 * nVal(gp * 26.) * near + 0.15 * nFbm(gp * 2.)), iron * 1.9, frame);
       diffuseColor.rgb *= 1. - 0.6 * near * (1. - smoothstep(0.016, 0.022, length(vec2(abs(abs(q.x) - 0.30) - 0.2, q.y))));
     } else if (rd.z < 3.5) { float r = length(q); if (r > 0.10) discard; diffuseColor.rgb = r > 0.082 ? vec3(0.32) : iron * (1.1 - 0.5 * LN(q.y, 0.006) * near); }
+    else if (rd.z > 5.5) { if (abs(abs(q.y) - 0.7175) < 0.085) discard; float bars = smoothstep(0.25, 0.25 + w * 40., abs(fract(q.y * 22.) - 0.5) * 2.), e = min(0.15 - abs(q.x), 1.30 - abs(q.y)); diffuseColor.rgb = iron * mix(1.5, mix(0.12, 1.4, mix(0.6, bars, near)), step(0.03, e)); } // odwodnienie liniowe w poprzek toru
+    else if (rd.z > 4.5) { vec2 e = vec2(0.475, 0.31) - abs(q), g = fract(q * 13.) - 0.5; float rib = smoothstep(0.32, 0.2, max(abs(g.x), abs(g.y))); diffuseColor.rgb = iron * mix(1.9, 0.9 + 0.6 * rib * near, step(0.03, min(e.x, e.y))) * (1. - 0.6 * LN(q.x, 0.006) * near); } // skrzynka napędu zwrotnicy
     else { // żółte płyty ostrzegawcze 40 × 40 cm z wypustkami
       vec2 t = q / 0.40, f = (fract(q / 0.0667) - 0.5) * 2.; float d = length(f), dome = 1. - smoothstep(0.62, 0.72, d), lit = dot(f, vec2(-0.5, -0.62)); vec2 c = floor(t + 0.001), jo = (0.5 - abs(fract(t) - 0.5)) * 0.40;
       diffuseColor.rgb = vec3(0.60, 0.335, 0.045) * (0.88 + 0.24 * nHash(c + floor(gp * 0.1))) * (0.80 + 0.35 * nFbm(gp * 1.1));
@@ -125,7 +149,7 @@ const PATTERN = {
 
 // Połysk: [odbicie nieba pod małym kątem, siła odblasku słońca i lamp, wykładnik, ziarno]. Szorstki asfalt lśni dopiero pod niskie słońce,
 // a wytarta główka szyny (kGloss) jest prawie lustrem.
-const GLOSS = { asphalt: [0.13, 0.55, 22, 0.10], gutter: [0.10, 0.4, 20, 0.10], slab: [0.12, 0.45, 20, 0.08], sett: [0.16, 0.6, 24, 0.09], base: [0.14, 0.5, 22, 0.08], stone: [0.12, 0.4, 22, 0.08], track: [0.10, 0.35, 20, 0.10], paint: [0.14, 0.6, 26, 0.05], iron: [0.40, 1.4, 40, 0.10], rail: [0.75, 5, 160, 0.03], water: [0.95, 9, 300, 0.05] };
+const GLOSS = { asphalt: [0.13, 0.55, 22, 0.10], gutter: [0.10, 0.4, 20, 0.10], slab: [0.12, 0.45, 20, 0.08], walk: [0.13, 0.47, 21, 0.08], sett: [0.16, 0.6, 24, 0.09], base: [0.14, 0.5, 22, 0.08], stone: [0.12, 0.4, 22, 0.08], track: [0.10, 0.35, 20, 0.10], paint: [0.14, 0.6, 26, 0.05], iron: [0.40, 1.4, 40, 0.10], rail: [0.75, 5, 160, 0.03], water: [0.95, 9, 300, 0.05] };
 // Wysokie słońce nie daje na szorstkiej nawierzchni widocznego odblasku, więc wtedy zostaje samo odbicie nieba (reszta kosztowałaby pół milisekundy).
 const gloss = ([sky, sun, power, grain]) => `
   { vec3 V = normalize(cameraPosition - kwP), N = kwN; float g = kGloss, nv = clamp(dot(V, kwN), 0., 1.), q = 1. - nv, F = 0.03 + 0.97 * q * q * q * q * q; bool low = ${power > 100 ? 'true' : 'kwSunDir.y < 0.5 && kwSunDir.w < 0.5'}, lamp = kwSunDir.w > 0. && kwLampLight.r > 0.05;

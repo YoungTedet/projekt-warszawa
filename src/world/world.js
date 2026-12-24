@@ -4,6 +4,7 @@ import { buildBuildings } from './buildings.js';
 import { buildSigns } from './signs.js';
 import { buildWires } from './wires.js';
 import { buildBalconies } from './balconies.js';
+import { buildStuff } from './drobiazgi.js';
 import { buildTrees } from './trees.js';
 import { propMaterial } from './parts.js';
 import { worldUniforms } from './shared.js';
@@ -91,10 +92,11 @@ export class World {
     const tile = this.city.tiles[key], group = new THREE.Group();
     group.name = `kafel ${key}`;
     group.add(...buildGround(tile));
-    const { geometry: g, balconies, signs } = buildBuildings(tile);
+    const { geometry: g, balconies, signs, stuff } = buildBuildings(tile);
     const more = [...buildSigns(signs, this.city.names ?? []), ...buildWires(tile)];
     if (more.length) group.add(...more);
     if (balconies.length) group.add(...buildBalconies(balconies));
+    if (stuff.length) group.add(...buildStuff(stuff));
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
     const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
     if (extras.length) group.add(...extras);
