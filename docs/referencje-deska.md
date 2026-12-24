@@ -58,3 +58,28 @@ Model i czasy faz ollie z artykułu: J. T. Heinen i in., *Maximizing Ollie Heigh
 Wniosek dla gry: obrót deski we flipie ma mieć stałe tempo od kopnięcia do złapania, bo między nimi nic na nią nie działa. Dlatego okna łapania zostały takie same.
 
 W kodzie: fazy lotu i praca stóp są w `src/skate/flight.js` (krzywe `TILT`, `DIP`, `LEGS`, `ARMS`, funkcja `footwork`), poza w `src/skate/rider.js`, gleba w `src/skate/fall.js`. Warunki płynności mierzy `scripts/ride-test.mjs`.
+
+## Odpychanie i jazda: pomiary
+
+Pomiar własny z nagrań CMU 134 (prawdziwy deskorolkarz, 2–3 m/s, 120 klatek/s, siedem odepchnięć w jeździe). Źródło i warunki: `docs/ruch-zrodla.md`.
+
+| Wielkość | Pomiar |
+|---|---|
+| od uniesienia stopy do dotknięcia ziemi | 0,25–0,42 s |
+| kontakt stopy z ziemią | 0,17–0,30 s |
+| powrót stopy na deskę | 0,34–0,40 s |
+| obrót przedniej stopy w poprzek | 0,15–0,25 s, zawsze dopiero po powrocie tylnej |
+| przednia stopa podczas pchania | skręcona o 0,9–1,3 rad ku kierunkowi jazdy |
+| tylna stopa dotyka ziemi | 0,31–0,41 m za środkiem przedniej, ok. 0,17–0,20 m obok deski |
+| tylna stopa odrywa się | 0,80–0,92 m za środkiem przedniej |
+| wysokość stopy w powrocie | 0,20–0,26 m |
+| biodra nad kostką przedniej stopy | 0,78–0,80 m przed, 0,57–0,62 m w chwili oderwania, 0,70–0,73 m po powrocie |
+| miednica | skręca się o 0,9–1,17 rad ku kierunkowi jazdy, pochylenie 0,04–0,26 rad |
+
+Biodra są najniżej przy oderwaniu stopy, a nie przy jej dotknięciu.
+
+Częstość: Crockett i Jensen (ISBS 2007, ojs.ub.uni-konstanz.de/cpa/article/view/555) zmierzyli 40–62 odepchnięcia na minutę przy 8–14 km/h i małym nachyleniu, do ok. 70 na stromszym. W grze odstęp to 0,72–1,02 s, czyli 59–83 na minutę, bo rozpędzanie ma trwać tyle co dotąd.
+
+Opisy techniki (własnymi słowami): surfertoday.com, the-house.com, brailleskateboarding.com. Zgodnie mówią: przednia stopa nad śrubami i skręcona ku jeździe, ciężar na niej, tylna wraca na ogon, na końcu przednia obraca się w poprzek.
+
+W kodzie: `src/skate/ruch.js` (fazy, `PACE`), `src/skate/ruch-dane.js` (krzywe). Inne nagranie podmienia się przez `scripts/deska-ruch.mjs`.

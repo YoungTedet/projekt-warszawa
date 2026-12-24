@@ -58,19 +58,26 @@ const SIT = [ // deska ucieka do przodu: siad na jednym pośladku, łokieć w ty
   [1.22, [0.00, 0.54, 0], [0.00, 0.78, 0.05], [0.26, 0.14, 0.0, 0.2], [0.14, 0.09, -0.14], [0.00, 0.09, 0.16], [0.40, 0.50, -0.28], [0.14, 0.36, 0.40]],
   [1.44, [0.00, 0.87, 0], [0.00, 0.12, 0.00], [0.08, 0.05, 0.0, 0.2], [0.04, 0.09, -0.12], [0.00, 0.09, 0.12], [0.14, 0.88, -0.32], [0.08, 0.86, 0.32]],
 ];
-export const FALLS = { bark: ROLL, bok: SIDE, brzuch: DIVE, siad: SIT };
+const CRUSH = [ // z wysoka: nogi nie wytrzymują, siad do ziemi, dłonie i kolano, przetoczenie na bok; dalej jak SIDE, tylko z dłuższym leżeniem
+  [0.00, [0.00, 0.74, 0], [0.30, 0.25, 0.00], [0.15, 0.12, 0.0, 0.1], [0.06, 0.10, -0.16], [-0.06, 0.10, 0.16], [0.34, 1.00, -0.44], [0.22, 1.02, 0.46]],
+  [0.10, [0.02, 0.40, 0], [0.25, 0.72, 0.05], [0.34, 0.28, 0.0, 0.3], [0.08, 0.09, -0.19], [-0.08, 0.10, 0.19], [0.50, 0.46, -0.32], [0.42, 0.42, 0.34]],
+  [0.21, [0.10, 0.27, 0], [0.45, 0.95, 0.25], [0.30, 0.22, 0.1, 0.4], [0.00, 0.11, -0.20], [-0.26, 0.13, 0.16], [0.62, 0.14, -0.24], [0.58, 0.08, 0.24]],
+  [0.36, [0.20, 0.20, 0], [1.05, 0.62, 0.85], [0.24, 0.14, -0.2, 0.1], [-0.22, 0.24, -0.30], [-0.42, 0.11, 0.06], [0.58, 0.40, -0.30], [0.72, 0.07, -0.02]],
+  [0.50, [0.20, 0.155, 0], [1.62, 0.34, 1.42], [0.24, 0.14, -0.7, -0.1], [-0.30, 0.22, -0.34], [-0.56, 0.09, -0.02], [0.50, 0.22, -0.36], [0.68, 0.07, -0.26]],
+  ...SIDE.slice(4)];
+export const FALLS = { bark: ROLL, bok: SIDE, brzuch: DIVE, siad: SIT, zgniot: CRUSH };
 for (const K of Object.values(FALLS)) for (const k of K) if (k[8]) { const R = euler(k[2]); for (let i = 4; i < 8; i++) k[i] = add(k[1], app(R, k[i])); k.length = 8; } // wszystko do układu ziemi
 const flip = (v) => [v[0], v[1], -v[2]], turn = (e) => [-e[0], e[1], -e[2]];
 // Który wariant: z miejsca i prędkości, bez losowania fizyki, żeby wynik jazdy się nie zmieniał.
 export function pickFall(s) {
-  const F = s.fall; if (F.variant) return F.variant; if (F.kind === 'tył') return Math.abs(Math.sin(s.x * 12.9 + s.z * 78.2)) > 0.45 ? 'siad' : 'plecy';
+  const F = s.fall; if (F.variant) return F.variant; if (F.hard > 0.15) return 'zgniot'; if (F.kind === 'tył') return Math.abs(Math.sin(s.x * 12.9 + s.z * 78.2)) > 0.45 ? 'siad' : 'plecy';
   const h = Math.abs(Math.sin(s.x * 7.31 + s.z * 3.77 + F.v0 * 5.1)); return F.v0 > 3.6 ? (h > 0.62 ? 'bark' : h > 0.28 ? 'bok' : 'brzuch') : h > 0.5 ? 'brzuch' : 'bok';
 }
 const mix = (a, b, t) => (typeof a === 'number' ? lerp(a, b, t) : a.map((v, i) => lerp(v, b[i], t)));
 
 export class Fall {
   constructor() { this.phase = 0; this.v = 0; this.was = null; }
-  start(s) { this.phase = 0.1; this.v = s.fall.v0; this.was = null; this.kind = pickFall(s); const lead = Math.cos(s.fall.yaw) > 0 ? -1 : 1; this.side = this.kind === 'bok' || this.kind === 'bark' ? lead : s.fall.side; } // na bok i przez bark leci się tym ramieniem, które jechało z przodu
+  start(s) { this.phase = 0.1; this.v = s.fall.v0; this.was = null; this.kind = pickFall(s); const lead = Math.cos(s.fall.yaw) > 0 ? -1 : 1; this.side = ['bok', 'bark', 'zgniot'].includes(this.kind) ? lead : s.fall.side; } // na bok i przez bark leci się tym ramieniem, które jechało z przodu
   // Zwraca pozę: biodra, pochylenia, stopy i dłonie obu stron. Na końcu postać stoi na ziemi obok deski.
   pose(s, dt) {
     const F = s.fall, more = F.more ?? 0, t0 = s.bailT, t = t0 < 0.5 ? t0 : t0 < 0.85 + more ? 0.5 + ((t0 - 0.5) * 0.35) / (0.35 + more) : t0 - more, walk = F.walk - more, // leżenie trwa tak długo, jak poślizg

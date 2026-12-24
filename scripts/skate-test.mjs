@@ -118,9 +118,11 @@ z = park({ u: -3.5, v: -9.3, speed: 0 }); ride('postój obok', z.top === 0, z);
 
 // Człowiek na drodze: szybko gleba przed nim, wolno deska staje, a odjechać można.
 {
-  const go = (v, side = 0, frame = 1 / 60, dir = 0) => { const p = { x: side, z: -4 }, ev = [], s = new Skater(new CollisionWorld({ minX: -99, maxX: 99, minZ: -99, maxZ: 99 }), [], (t, d) => ev.push(d?.reason)); s.people = (x, z) => (Math.hypot(x - p.x, z - p.z) < 0.32 ? p : null); s.place(0, dir ? -3.75 : 0, dir); s.v = v; let near = 9; for (let t = 0; t < 4; t += frame) { s.update(none, frame); near = Math.min(near, Math.hypot(s.x - p.x, s.z - p.z)); } return { s, near, hit: ev.includes('Zderzenie z człowiekiem') }; };
+  const go = (v, side = 0, frame = 1 / 60, dir = 0) => { const p = { x: side, z: -4 }, ev = [], s = new Skater(new CollisionWorld({ minX: -99, maxX: 99, minZ: -99, maxZ: 99 }), [], (t, d) => ev.push(d?.reason ?? t)); s.people = (x, z) => (Math.hypot(x - p.x, z - p.z) < 0.32 ? p : null); s.place(0, dir ? -3.75 : 0, dir); s.v = v; let near = 9; for (let t = 0; t < 4; t += frame) { s.update(none, frame); near = Math.min(near, Math.hypot(s.x - p.x, s.z - p.z)); } return { s, near, hit: ev.includes('Zderzenie z człowiekiem'), rub: ev.filter((e) => e === 'brush').length }; };
   const fast = [2, 6, 9.7, 14].flatMap((v) => [1 / 60, 1 / 15].map((f) => go(v, 0, f))), slow = go(1.3), by = go(9.7, 0.6), away = go(1, 0, 1 / 60, Math.PI), good = fast.every((r) => r.hit && r.s.z > -4) && !slow.hit && slow.s.v === 0 && slow.near > 0.3 && !by.hit && by.s.state === 'roll' && !away.hit && away.s.z > -3.2; if (!good) failed++;
   console.log(`${good ? 'OK  ' : 'BŁĄD'} człowiek na drodze: ${fast.length} zderzeń z glebą, ciało najbliżej ${Math.min(...fast.map((r) => r.near)).toFixed(2)} m; przy 1,3 m/s staje ${slow.near.toFixed(2)} m przed nim; 60 cm obok przejeżdża`);
+  const rub = [2.5, 6, 9.7, 13].flatMap((v) => [-0.24, 0.24].flatMap((x) => [1 / 60, 1 / 15].map((f) => [v, x, go(v, x, f)]))), soft = rub.every(([v, x, r]) => !r.hit && r.rub === 1 && r.s.state === 'roll' && r.s.v < v * 0.85 && r.s.v > v * 0.4 && r.s.x * x < 0), full = [-0.08, 0.08].every((x) => go(6, x).hit); if (!soft || !full) failed++;
+  console.log(`${soft && full ? 'OK  ' : 'BŁĄD'} otarcie barkiem: ${rub.filter(([, , r]) => r.rub === 1 && !r.hit).length} z ${rub.length} tylko zwalnia (o ${Math.round(Math.max(...rub.map(([v, , r]) => 100 - (r.s.v / v) * 100)))}% najwyżej) i odpycha od człowieka; 8 cm od środka nadal gleba`);
 }
 
 // Losowa jazda po mieście: bez przenikania i bez zawieszeń.

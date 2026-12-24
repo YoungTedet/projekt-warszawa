@@ -22,8 +22,9 @@ export function stairLeap(world, s, power, T) {
   const [fx, fz] = s.fwd(); let near = false;
   for (let d = 0.05; d <= reach && !near; d += 0.1) { const x = s.x + fx * d, z = s.z + fz * d, f = world.floor(x, z, s.popY, 0.02); near = f < s.popY - 0.02 && onStairs(world, x, z, f); }
   if (!near) return null;
-  const own = fly(world, s, s.v, T); if (own !== null) return { add: 0, y: own };
+  const own = fly(world, s, s.v, T); if (own !== null && fly(world, s, s.v + 0.15, T) !== null) return { add: 0, y: own }; // lot na styk (odrobinę szybciej byłoby uderzenie) dostaje mały zapas niżej, bo prawdziwy skok różni się od próbnego o parę centymetrów
   for (let V = s.v - 0.1; V >= s.v * MOST; V -= 0.1) if (fly(world, s, V, T) !== null) { const W = V - 0.25, f = fly(world, s, W, T), U = f === null ? V : W; return { add: U - s.v, y: f ?? fly(world, s, V, T) }; } // za szybko: najmniejsze zwolnienie z małym zapasem
+  if (own !== null) return { add: 0, y: own };
   let lo = 0, hi = 0, y = 0; for (let V = s.v + 0.1; V <= s.v / LEAST + 0.8; V += 0.1) { const f = fly(world, s, V, T); if (f !== null) { lo ||= V; hi = V; y = f; } else if (lo) break; }
   const V = Math.min((lo + hi) / 2, lo + 0.4); return lo && s.v >= V * LEAST ? { add: V - s.v, y } : null; // za wolny najazd: bez pomocy
 }
