@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 import { foliageAtlas, tileUV, TILE, COLS, ROWS } from './flowers-atlas.js';
-import { trample } from './grass.js';
+import { trample, GRASS_UNIFORMS } from './grass.js';
 import { unpack } from '../data/load.js';
 import { PROP } from '../data/props.js';
 
@@ -38,7 +38,7 @@ const K = Object.fromEntries(SPECIES.map((s, i) => [s.name, i]));
 // ---------- modele ----------
 // Trzy teksele na wierzchołek: [położenie, cień], [normalna, odcień + numer kępy], [przesunięcie rogu karty w metrach, ważność karty].
 // W korze trzeci teksel to [kąt, wysokość, 0, −1], a w bryle rzucającej cień [0, 0, 0, −2].
-const LIMBS = 12, LOBES = 36, PER = CARDS / LOBES, BODIES = 14;
+const LIMBS = 12, LOBES = 36, PER = CARDS / LOBES, BODIES = 10;
 class Model {
   constructor() { this.d = []; this.i = []; }
   get n() { return this.d.length / 12; }
@@ -102,7 +102,7 @@ function grow(S, order) {
   m.tube([axis(0), axis(S.t0), axis(top * 0.85)], [R * 1.12, R * 0.9, R * 0.35], 4); for (let i = 0; i < LIMBS; i += 2) m.tube([limbs[i].at(0), limbs[i].at(0.6)], S.conifer ? [0, 0] : [limbs[i].r * 0.9, limbs[i].r * 0.4], 2);
   index.wood = m.i; m.i = []; const body = m.n; m.tube([axis(0), axis(top * 0.9)], [R * 0.9, R * 0.3], 4);
   for (let i = 0; i < BODIES; i++) {
-    const l = lobes[Math.floor((i * LOBES) / BODIES)], t = (i + 0.5) / BODIES, c = S.conifer ? axis(S.t0 + H * t * 0.9) : l.c.clone().lerp(axis(S.t0 + H * 0.45), 0.16), r = S.conifer ? S.r * (1.05 - t) * 0.8 : l.R * 1.28, first = m.n;
+    const l = lobes[Math.floor((i * LOBES) / BODIES)], t = (i + 0.5) / BODIES, c = S.conifer ? axis(S.t0 + H * t * 0.9) : l.c.clone().lerp(axis(S.t0 + H * 0.45), 0.16), r = S.conifer ? S.r * (1.05 - t) * 0.8 : l.R * 1.42, first = m.n;
     for (const q of icoP) m.vert(c.clone().add(V(q.x * r, q.y * (S.conifer ? 0.05 : r * 0.85), q.z * r)), 1, q, 0, V(0, 0, 0), -2); for (const k of icoI) m.i.push(first + k);
   }
   for (let i = body; i < m.n; i++) m.d[i * 12 + 11] = -2;
@@ -140,6 +140,7 @@ const HEAD = 'int kind = int(instanceColor.x * 0.25); vec3 org = instanceMatrix[
 const LEAF_SUN = `
   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1 && defined(SHADOWMAP_TYPE_PCF)
     float leafSun(){
+      if (kwSunDir.w > 0.5) return 1.; // nocą mapy cieni są wyłączone
       float phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2; vec2 d = vec2(cos(phi), sin(phi)); vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(b.xy - 0.5);
       if (kwShade.y > 0.5 && max(q.x, q.y) < 0.48) return 0.5 * (kwTap(directionalShadowMap[1], b, d * 0.30, kwRight.w, vec2(0.), 0.7) + kwTap(directionalShadowMap[1], b, -d * 0.12, kwRight.w, vec2(0.), 0.7));
       if (min(min(a.x, a.y), min(1. - a.x, 1. - a.y)) < 0.) return 1.;
@@ -160,7 +161,7 @@ function makeMaterial(far) {
         bool gone = ${far ? 'distance(org, uTreeLod.xyz) < uTreeLod.w || ' : ''}mid.z > rad || any(greaterThan(abs(mid.xy) * lens, vec2(max(-mid.z, 0.)) + rad * sqrt(1. + lens * lens))), card = q2.w > -0.5;
         if (card && !gone) { // ile kart zostaje w tej odległości i o ile rosną
           float n = ${CARDS}. * pow(${(FAR / CARDS).toFixed(4)}, clamp((D - 21.) / ${(NEAR - 8 - 21).toFixed(1)}, 0., 1.)) * pow(${(DIST / FAR).toFixed(4)}, clamp((D - 105.) / ${(DIST_AT - 8 - 105).toFixed(1)}, 0., 1.));
-          grow = clamp((n - q2.w) / (0.14 * n), 0., 1.) * pow(${CARDS}. / n, 0.42); gone = gone || grow <= 0.;
+          grow = clamp((n - q2.w) / (0.14 * n), 0., 1.) * pow(${CARDS}. / n, 0.45); gone = gone || grow <= 0.;
         }
         if (!gone) { q0 = model(kind, 0); q1 = model(kind, 1); if (card && tHash(vec2(floor(q1.w), floor(ph * 911.))) < 0.07) gone = true; } // brakujące kępy
         vec3 objectNormal = q1.xyz;`)
@@ -173,7 +174,7 @@ function makeMaterial(far) {
           float foot = transformed.y * size.y; if (kind != ${K.iglak} && foot < 2.7) transformed.y = (2.7 - (2.7 - foot) * 0.12) / size.y; // skrajnia nad chodnikiem
         } else tUv = vec2(q2.x, q2.y * size.y);
         tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), (D - 20.) / 28.); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
-      .replace('#include <project_vertex>', '#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; if (gone) gl_Position = vec4(2., 2., 2., 1.);');
+      .replace('#include <project_vertex>', `#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; if (gone) gl_Position = vec4(2., 2., 2., 1.);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}`)
       .replace('#include <color_fragment>', `
@@ -204,13 +205,10 @@ function makeMaterial(far) {
         ${far ? '' : 'else' } ${far ? '' : `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), l = 1. - smoothstep(0.01, 0.04, length(sx) + length(sy)); normal = normalize(abs(det) * normal - sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2) * l); }`}
         vec3 nonPerturbedNormal = normal;`)
       .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${LEAF_SUN}`)
-      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('kwLit = kwSun(kwN)', 'kwLit = leaf ? leafSun() : kwSun(kwN)'))
+      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('kwLit = kwSun(kwN)', 'kwLit = leaf ? leafSun() : kwSun(kwN)').replace('= kwAmbient(kwP, kwN)', '= leaf ? kwFoliage(kwP) * vec3(1.04, 1.07, 0.90) : kwAmbient(kwP, kwN)'))
       .replace('#include <lights_fragment_end>', `
-        #if defined(USE_FOG)
-          if (leaf) irradiance = max(irradiance, kwSkyLight.rgb * kwSky * 0.80) * vec3(1.04, 1.07, 0.90); // blaszka zbiera światło nieba z obu stron i przepuszcza zielone
-        #endif
         #include <lights_fragment_end>
-        reflectedLight.indirectDiffuse *= leaf ? 0.34 + 0.88 * ao : ao;
+        reflectedLight.indirectDiffuse *= leaf ? 0.25 + 0.93 * ao : ao;
         if (leaf) {
           float nl = dot(normal, directLight.direction), soft = saturate((nl + 0.45) / 1.45) - saturate(nl), back = saturate(dot(-geometryViewDir, directLight.direction));
           float thru = 0.16 * saturate(0.7 - nl) + 0.55 * pow(back, 3.) + 0.9 * pow(back, 14.); // słońce prześwitujące przez liście
@@ -226,12 +224,12 @@ const nearMaterial = makeMaterial(false), farMaterial = makeMaterial(true);
 const depthMaterial = new THREE.MeshDepthMaterial();
 depthMaterial.customProgramCacheKey = () => 'tree-shadow';
 depthMaterial.onBeforeCompile = (sh) => {
-  Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uTreeLod, tModel: { value: modelTexture } });
+  Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uTreeLod, tModel: { value: modelTexture }, tGrain: GRASS_UNIFORMS.tGrain });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${READ} varying vec4 dPos;`)
     .replace('#include <begin_vertex>', `${HEAD} float type = model(kind, 2).w; bool gone = type > -1.5; vec4 q0 = vec4(0.); if (!gone) q0 = model(kind, 0); vec3 transformed = shaped(q0.xyz, S_R[kind], ph, org.xz);`)
     .replace('#include <project_vertex>', '#include <project_vertex>\ndPos = vec4((instanceMatrix * vec4(transformed, 1.)).xyz, q0.w); if (gone) gl_Position = vec4(2., 2., 2., 1.);');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 dPos; ${NOISE}`)
-    .replace('void main() {', 'void main() {\nif (dPos.w > 0.999 && nVal3(dPos.xyz * 1.9) * 0.6 + nVal3(dPos.xyz * 4.7 + 9.) * 0.4 > 0.54) discard;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 dPos; uniform sampler2D tGrain;`)
+    .replace('void main() {', 'void main() {\nif (dPos.w > 0.999 && textureLod(tGrain, (dPos.xz + dPos.y * vec2(0.62, 0.38)) * 0.030, 0.).r > 0.54) discard;');
 };
 
 // ---------- egzemplarze ----------

@@ -35,14 +35,14 @@ const fill = (list, base) => (x, z, a, b, cap) => {
   return n;
 };
 // Od dołu ciemno, na wierzchu jasno: rośliny w grupie zacieniają się nawzajem.
-const SHADE = 'float up = fract(tUv.y * 3.), shade = mix(0.36, 1.10, smoothstep(0., 0.62, up)) * (0.40 + 1.05 * lf.r);';
+const SHADE = 'float up = fract(tUv.y * 3.), shade = mix(0.26, 1.10, smoothstep(0., 0.70, up)) * (0.24 + 1.20 * lf.r);';
 export function buildBeds() {
   const perennials = plantMaterial('byliny', { size: '', fade: [100, FAR - 6], sway: 0.03, color: `${SHADE}
-    vec3 pet = vI.x < 0.5 ? vec3(0.30, 0.20, 0.52) : vI.x < 1.5 ? vec3(0.62, 0.28, 0.36) : vI.x < 2.5 ? vec3(0.62, 0.50, 0.26) : vec3(0.74, 0.72, 0.64);
-    if (vI.y > 0.62) pet = mix(pet, vec3(0.60, 0.52, 0.32), 0.7);
+    vec3 pet = vI.x < 0.5 ? vec3(0.30, 0.20, 0.52) : vI.x < 1.5 ? vec3(0.62, 0.28, 0.36) : vI.x < 2.5 ? vec3(0.62, 0.50, 0.26) : vec3(0.56, 0.55, 0.47);
+    if (vI.y > 0.45) pet = mix(pet, vec3(0.60, 0.52, 0.32), 0.7);
     diffuseColor.rgb = mix(mix(vec3(0.090, 0.165, 0.042), vec3(0.17, 0.24, 0.07), vI.y), pet, step(0.7, lf.g)) * shade;` });
   const shrubs = plantMaterial('krzewy', { size: 'transformed.y *= 0.75 + 0.5 * fract(vI.y * 5.7);', fade: [100, FAR - 6], sway: 0.012, color: `${SHADE}
-    diffuseColor.rgb = mix(vec3(0.062, 0.115, 0.030), vec3(0.125, 0.185, 0.045), fract(vI.x * 0.37 + vI.y * 0.5)) * mix(vec3(0.85, 0.96, 1.08), vec3(1.14, 1.03, 0.84), lf.g) * shade * 1.2;
+    diffuseColor.rgb = mix(vec3(0.062, 0.115, 0.030), vec3(0.125, 0.185, 0.045), fract(vI.x * 0.37 + vI.y * 0.5)) * mix(vec3(0.85, 0.96, 1.08), vec3(1.14, 1.03, 0.84), lf.g) * shade * 0.86;
     if (vI.x < 1.5 && vI.y > 0.35 && lf.g > 0.72 && lf.r > 0.60 && up > 0.45) diffuseColor.rgb = (vI.x < 0.5 ? vec3(0.66, 0.30, 0.40) : vec3(0.76, 0.73, 0.66)) * (0.45 + 0.7 * lf.r);` });
   const grasses = plantMaterial('trawy', { size: 'transformed.y *= 0.8 + 0.4 * fract(vI.y * 7.3);', fade: [100, FAR - 6], sway: 0.05, color: `${SHADE}
     diffuseColor.rgb = mix(mix(vec3(0.105, 0.165, 0.060), vec3(0.20, 0.24, 0.085), vI.y), vec3(0.42, 0.36, 0.20), step(0.93, lf.g)) * shade * 1.15;` });

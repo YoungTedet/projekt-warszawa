@@ -2,20 +2,26 @@
 // Wspólny układ: (0, 0), kąt 70°, więc u rośnie na południe wzdłuż ulicy, a v na zachód (fronty mają v ≈ −316).
 import { createKit, STYLE } from './kit.js';
 import { inPolygon } from '../geo/polygon.js';
+import { skin, MODE } from './skorki.js';
 
 export const STREET = { x: 0, z: 0, angle: 70 };
-export const ROTUNDA = { u: 288.7, v: -356.4, r: 17.1, glass: 15.7, eave: 11.3, top: 14.2, hub: 5.5 };
+export const ROTUNDA = { u: 288.7, v: -356.4, r: 17.1, glass: 15.7, eave: 11.9, top: 13.9, hub: 5.5, core: 4.6, teeth: 28 };
 const same = (b, o) => ({ ...b, w: undefined, id: `${o}/${b.id}` });
 
 export const rotunda = {
   id: 'rotunda', name: 'Rotunda PKO', osm: ['w743253236'],
   build() {
-    const k = createKit(this.id, this.name, STREET), { u, v, glass, eave, hub, top } = ROTUNDA;
-    k.prism(k.ellipse(u, v, glass, glass, 48), 0, eave, { style: STYLE.GLASS, color: 0x9db5a8, roof: 0xb9bdbb });
+    // Szkło jest przezroczyste (decor/rondo.js), więc bryłami są tylko posadzka i drewniany trzon. Ściana walca: rotundaWall() w kolizjach.
+    const k = createKit(this.id, this.name, STREET), { u, v, glass, core, eave, hub, top } = ROTUNDA;
+    k.prism(k.ellipse(u, v, glass, glass, 56), 0, 0.12, { style: STYLE.BLANK, color: 0xbdb9b0, roof: 0xb9b4a8 });
+    k.prism(k.ellipse(u, v, core, core, 24), 0.12, eave - 0.4, { style: STYLE.BLANK, color: 0xb08c64, roof: 0x8f8b83 });
     k.prism(k.ellipse(u, v, hub, hub, 24), eave, top - 0.5, { style: STYLE.BLANK, color: 0xd9dcdb, roof: 0xc4c8c7 });
     return k.solids;
   },
 };
+
+// Kolizja szklanego walca Rotundy (bez siatki, bo szybę rysuje decor).
+export const rotundaWall = () => { const { u, v, glass, eave } = ROTUNDA, k = createKit('rotunda', '', STREET); k.prism(k.ellipse(u, v, glass, glass, 32), 0, eave); const f = k.solids[0].r[0], ring = []; for (let i = 0; i < f.length; i += 2) ring.push([f[i] / 100, f[i + 1] / 100]); return { id: 'rotunda', rings: [ring], y0: 0, y1: eave }; };
 
 export const cepelia = {
   id: 'cepelia', name: 'Pawilon Cepelii', osm: ['w28252466'],
@@ -29,11 +35,37 @@ export const cepelia = {
 
 // Domy Towarowe Centrum: ciemny przeszklony parter, mleczne szkło pięter, ciemna żaluzjowa nadbudowa.
 const stores = (b) => (b.y1 <= 550 ? { s: 0, c: 0x55605f, rc: 0x8b8f8c } : b.y0 >= 1750 ? { s: -1, c: 0x5f5a53, rc: 0x98968f } : { s: 0, c: 0xb4cfc8, rc: 0x9aa09d });
+// Skórki elewacji (wzór w shaderze, docs/referencje-wschod.md). Wieżowce Ściany Wschodniej: poziome pasy okien i balkonów w jasnych płytach.
+const TOWER = { mode: MODE.RIBBON, panel: 0xc9cccb, glass: 0x434e55, bay: 1.55, floor: 2.92, lo: 0.36, hi: 0.8, fx: 0.05, gap: 0.24, from: 7 };
+const tower = (b) => { if (b.y1 - b.y0 > 5000) skin(b, { ...TOWER, edge: (L, x, z, i, l) => (l < 7 ? { mode: MODE.PANEL, bay: 1.4, floor: 1.46, lo: 0 } : null) }); return { s: 2, c: 0xd9dbd9, rc: 0x9c9e9c }; };
+// Novotel: białe płyty z siatką fug, małe okna, ślepe szczyty; niski cokół ze szkła i brązowej blachy (gzyms: decor/rondo.js).
+const novotel = (b) => {
+  if (b.y1 === 9500) { b.y1 = 10600; skin(b, { mode: MODE.PUNCH, panel: 0xe6e5df, glass: 0x2b3339, bay: 3.5, floor: 3.27, lo: 0.34, hi: 0.7, fx: 0.29, base: 4.5, edge: (L, x, z, i, l) => (l < 30 ? { mode: MODE.PANEL, bay: 1.75, floor: 1.635, lo: 0 } : null) }); return { s: -1, c: 0xe6e5df, rc: 0x8d8f8e }; }
+  if (b.y0 === 0) skin(b, { mode: MODE.PANEL, panel: 0x6d6459, bay: 2.4, floor: 1.2, lo: 0, lobby: { h: 3.2, bay: 2.4, panel: 0x574d42, wall: 0x93795a, fx: 0.02, head: 0.18 } });
+  return b.y1 > 460 ? { s: -1, c: 0x77736c, rc: 0x6e6d69 } : { s: -1, c: 0x6d6459, rc: 0x5e5f5f };
+};
+// Metropol: głęboka krata z jasnego betonu od Marszałkowskiej, beżowe szczyty, w parterze szkło.
+const metropol = (b) => {
+  if (b.y0 === 0 && b.y1 === 350) skin(b, { mode: MODE.PANEL, panel: 0x4d4b47, bay: 3.2, floor: 1.2, lo: 0, lobby: { h: 3.4, bay: 3.2, panel: 0x43423f, wall: 0x9c8468, fx: 0.025, head: 0.35 } });
+  if (b.y0 === 350) skin(b, { mode: MODE.PUNCH, panel: 0xd3ccbf, glass: 0x363f45, bay: 3.3, floor: 3.44, lo: 0.2, hi: 0.86, fx: 0.13, base: 3.5, edge: (L, x, z, i, l) => (l < 19 ? { mode: MODE.PANEL, panel: 0xbfa994, bay: 1.2, floor: 0.6, lo: 0 } : null) });
+  return b.y0 === 0 && b.y1 === 350 ? { s: -1 } : { c: 0xd0c9bc, s: b.y0 >= 350 ? -1 : 1 };
+};
+// Marszałkowska 124: różowy granit, zielona stolarka, u góry wysokie okna między pilastrami, niżej dwa wysunięte pasy.
+const GRANITE = 0x7b625a, FRAME = 0x2b463d;
+const marsz124 = (b) => {
+  const rose = b.c === 0x694d4f, H = b.y1 - b.y0;
+  if (b.y0 === 0 && H > 200 && b.r[0].length > 60) { skin(b, { mode: MODE.PANEL, panel: GRANITE, bay: 1.2, floor: 0.75, lo: 0, lobby: { h: 3, bay: 2.6, panel: FRAME, wall: 0xa08a70, fx: 0.03, head: 0.2 } }); return { s: -1, c: GRANITE, rc: 0x77716c }; }
+  if (rose && H > 300) skin(b, { mode: MODE.PANEL, panel: GRANITE, bay: 1.2, floor: 0.75, lo: 0, edge: (L, x, z, i, l) => (l > 25 && H < 1200 ? { mode: MODE.RIBBON, bay: 1.6, floor: H < 700 ? 3.2 : 5, base: b.y0 / 100, lo: 0.3, hi: 0.86, fx: 0.035, glass: 0x33504a } : null) });
+  else if (H > 1500) skin(b, { mode: MODE.CURTAIN, panel: b.y0 === 1300 ? 0x70574e : FRAME, glass: 0x3a5450, bay: b.y0 === 1300 ? 3.15 : 1.5, floor: 1.75, lo: 0.035, hi: 0.965, fx: b.y0 === 1300 ? 0.14 : 0.04, base: b.y0 / 100 });
+  return rose ? { s: -1, c: GRANITE, rc: 0x77716c } : { s: 0, c: 0x66736e, rc: 0x7f817e };
+};
+// Centrum Marszałkowska: zielonkawe szkło z gęstymi pionowymi żyletkami, u dołu lokale z OSM.
+const sezam = (b) => { if (b.y0 >= 600 && b.y1 - b.y0 > 400) skin(b, { mode: MODE.CURTAIN, panel: 0x7f9a93, glass: 0x1f3f3d, bay: 0.95, floor: 3.8, lo: 0.05, hi: 0.95, fx: 0.085, base: 6.4 }); return b.y0 >= 600 ? { c: 0x3f5d58, rc: 0x8b8f8d } : { rc: 0x8b8f8d }; };
+const widok = (b) => { if (b.y1 >= 5700) { skin(b, { mode: MODE.CURTAIN, panel: 0xc3cacb, glass: 0x39525e, bay: 1.5, floor: 3.65, lo: 0.09, hi: 0.95, fx: 0.06, lobby: { h: 7, bay: 3, panel: 0xa9b1b3, wall: 0xa5937a, fx: 0.03, head: 0.5 } }); return { c: 0x8fa3a8 }; } return {}; };
+
 export const EAST = {
-  w963063721: stores, w25911176: stores,
-  w235884188: { s: 2, c: 0xd9dbd9, rc: 0x9c9e9c }, w235884187: { s: 2, c: 0xd9dbd9, rc: 0x9c9e9c }, // wieżowce mieszkalne; styl 2, bo ziarno stylu 1 daje im cegłę
-  w25911058: (b) => (b.y1 === 9500 ? { s: 1, c: 0xeae9e2, y1: 10600 } : { c: 0x59605f, rc: 0x84867f }), // Novotel: 106 m, OSM zaniża
-  w28759009: (b) => (b.y0 === 0 && b.y1 === 350 ? {} : { c: 0xc9c2b2 }), // Hotel Metropol
+  w963063721: stores, w25911176: stores, w235884188: tower, w235884187: tower, w32129912: (b) => { skin(b, { ...TOWER, from: 6 }); return { s: 3, c: 0xc4c6c4, rc: 0x9c9e9c }; },
+  w25911058: novotel, w28759009: metropol, w28486696: marsz124, w579369105: sezam, w774857072: widok,
 };
 
 // Rabaty na rondzie: kwiaty w obwódce z niskiego żywopłotu na czterech skrawkach zieleni z OSM. Układ przybliżony według zdjęć.

@@ -11,7 +11,7 @@ import { buildBeds, plantBeds } from './flowers.js';
 // decyduje wyłącznie kolejność rysowania, więc warstwy nie mogą migotać.
 const LAYERS = ['parking', 'grass', 'bed', 'plaza', 'path', 'minorCurb', 'curb', 'minor', 'road', 'gutter', 'cycle', 'water', 'trackBed', 'rail', 'marks', 'zebra', 'iron'];
 const C = Object.fromEntries(Object.entries({
-  ground: '#a5a098', grass: GRASS_COLOR, bed: '#4a3c2e', pitch: '#a08a6a', plaza: '#a29b90', parking: '#7d7c7a', path: '#a9a59d', curb: '#c4bfb5', kerbFlush: '#9d998f', gutter: '#8b867d',
+  alley: '#83817d', trail: '#8d7a5c', ground: '#a5a098', grass: GRASS_COLOR, bed: '#4a3c2e', pitch: '#a08a6a', plaza: '#a29b90', parking: '#7d7c7a', path: '#a9a59d', curb: '#c4bfb5', kerbFlush: '#9d998f', gutter: '#8b867d',
   road: '#727170', cycle: '#83817e', cycleRed: '#98443a', water: '#4f7f95', trackBed: '#8b8781', rail: '#3d3e42', mark: '#e2e1da',
 }).map(([k, v]) => [k, new THREE.Color(v)]));
 const AREA = { grass: ['grass', C.grass], pitch: ['grass', C.pitch], plaza: ['plaza', C.plaza], parking: ['parking', C.parking], water: ['water', C.water] };
@@ -33,7 +33,13 @@ export function buildGround(tile) {
   const beds = plantBeds(lawns);
   for (const r of beds) polygon(L.bed, earcut, r, 0, C.bed);
   for (const p of tile.paths) lines.push([unpack(p.p), p.w / 100]);
-  for (const p of tile.paths) if (p.k === 'c') cycleway(L, unpack(p.p), p.w / 100, tile.roads); else ribbon(L.path, unpack(p.p), p.w / 100, C.path);
+  for (const p of tile.paths) {
+    const pts = unpack(p.p), w = p.w / 100;
+    if (p.k === 'c') cycleway(L, pts, w, tile.roads);
+    else if (p.s === 'a') { ribbon(L.minorCurb, pts, w + 0.16, C.curb); roadRibbon(L.minor, pts, w, C.alley, w); }
+    else if (p.s === 'k') ribbon(L.plaza, pts, w, C.plaza); else if (p.s === 'g') ribbon(L.bed, pts, w * 0.5, C.trail);
+    else ribbon(L.path, pts, w, C.path);
+  }
   const lots = tile.areas.filter((a) => a.k === 'parking').map((a) => a.r.map(unpack));
   for (const r of tile.roads) {
     if (r.up) continue; // jezdnia na wiadukcie

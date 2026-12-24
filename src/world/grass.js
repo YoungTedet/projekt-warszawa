@@ -139,15 +139,15 @@ export function plantMaterial(key, { size, tone = '', color, fade, sway }) {
   m.customProgramCacheKey = () => `plant-${key}`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, GRASS_UNIFORMS, { uTime: worldUniforms.uTime, tFoliage: { value: foliageAtlas() } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iPos, iVar; uniform float uTime; varying vec4 vI; varying vec2 vP, tUv; varying float vH, vWild; varying vec3 vTone; ${NOISE} ${GRASS_TONE}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iPos, iVar; uniform float uTime; varying vec4 vI; varying vec2 vP, tUv; varying float vH, vWild; varying vec3 vTone; varying float vNear; ${NOISE} ${GRASS_TONE}`)
       .replace('#include <beginnormal_vertex>', 'float ca = cos(iPos.z), sa = sin(iPos.z); vec3 objectNormal = vec3(ca * normal.x - sa * normal.z, normal.y, sa * normal.x + ca * normal.z);')
       .replace('#include <begin_vertex>', `vI = iVar; vP = iPos.xy; tUv = uv; vH = uv.y; vWild = grassWild(vP); vH = step(0.001, position.y);
         vec3 transformed = position * iPos.w; ${size} ${tone}
         transformed *= 1. - smoothstep(${fade[0].toFixed(1)}, ${fade[1].toFixed(1)}, distance(iPos.xy, cameraPosition.xz));
         transformed = vec3(ca * transformed.x - sa * transformed.z, transformed.y, sa * transformed.x + ca * transformed.z);
-        transformed.xz += iPos.xy + vec2(0.8, 0.5) * vH * ${sway.toFixed(3)} * (sin(uTime * 1.7 + iPos.x * 0.6 + iPos.y * 0.4) + 0.5 * sin(uTime * 3.9 + iPos.x * 2.1));`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec4 vI; varying vec2 vP, tUv; varying float vH, vWild; varying vec3 vTone;`)
-      .replace('#include <color_fragment>', `vec4 lf = texture2D(tFoliage, tUv); if (lf.a < 0.02) discard; ${color} diffuseColor.a = lf.a;`)
+        transformed.xz += iPos.xy + vec2(0.8, 0.5) * vH * ${sway.toFixed(3)} * (sin(uTime * 1.7 + iPos.x * 0.6 + iPos.y * 0.4) + 0.5 * sin(uTime * 3.9 + iPos.x * 2.1)); vNear = distance(transformed, cameraPosition);`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec4 vI; varying vec2 vP, tUv; varying float vH, vWild; varying vec3 vTone; varying float vNear;`)
+      .replace('#include <color_fragment>', `vec4 lf = texture2D(tFoliage, tUv); lf.a *= smoothstep(0.5, 1.3, vNear); if (lf.a < 0.02) discard; ${color} diffuseColor.a = lf.a;`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
   return m;

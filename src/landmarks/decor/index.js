@@ -10,6 +10,8 @@ import { palacKultury } from './palac-kultury.js';
 import { muzeumSztuki } from './muzeum-sztuki.js';
 import { placCentralny } from './plac-centralny.js';
 import { marszalkowska } from './marszalkowska.js';
+import rondo from './rondo.js';
+import placMeble from './plac-meble.js';
 import { patelnia } from './patelnia.js';
 import { zagroda } from './zagroda.js';
 // Detale landmarków, których nie da się zapisać bryłami z kit.js (faliste dachy, neony, kratownice, zieleń placu).
@@ -17,5 +19,5 @@ import { zagroda } from './zagroda.js';
 export const DECOR = [
   zloteTarasy, dworzec, zlota44, skorki, wieze, wiadukt, metro, wejscia,
   palacKultury,
-  muzeumSztuki, placCentralny, marszalkowska, patelnia, zagroda,
+  muzeumSztuki, placCentralny, placMeble, marszalkowska, rondo, patelnia, zagroda,
 ];

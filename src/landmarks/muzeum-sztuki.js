@@ -1,8 +1,9 @@
 // Muzeum Sztuki Nowoczesnej oraz stałe bryły placu Centralnego: trybuna honorowa, kandelabry, ławki kręgowe, głazy, plac budowy TR.
 // u rośnie na południe (wzdłuż Marszałkowskiej), v na zachód (w stronę Pałacu). Nawierzchnie i detale: decor/plac-centralny.js, decor/muzeum-sztuki.js.
 import { createKit, STYLE } from './kit.js';
+import { skin, MODE } from './skorki.js';
 
-const WHITE = 0xf3f3ef, SHADE = 0xe3e3de, ROOF = 0xe9e9e4, GLASS = 0x5e6d74, CONCRETE = 0xd2d1cb, GRANITE = 0xaeaca6;
+const WHITE = 0xf3f3ef, SHADE = 0xe3e3de, ROOF = 0xe9e9e4, GLASS = 0x5e6d74, GRANITE = 0xaeaca6;
 export const MSN = { x: 204.8, z: -144.1, angle: 69.86, h: 52.1, w: 20 }; // połowy długości i szerokości
 export const Y = { under: 3.6, low: 12.4, up: 13.5, top: 26 };
 // Wnęki okienne odczytane ze zdjęć: [od, do] wzdłuż ściany, [dół, góra] w metrach.
@@ -22,6 +23,9 @@ export const BOULDERS = [[133, -73, 20], [161, -106, 100], [180, -77, 30], [116,
 export const SITE = [[98, -83.1], [83.6, -78.6], [79.9, -89.7], [57.1, -157.2], [52.4, -161.6], [46.2, -164], [42.4, -173.2], [47.2, -182.7], [55.6, -184.8], [62.9, -180.8], [69.1, -180.7], [71.4, -174.7], [77.1, -176.7], [78.1, -174.1], [126.9, -192], [128.7, -186.8], [141.4, -191.3], [168.2, -117.8], [173.6, -119.8], [178.1, -108.2], [162.7, -102.7], [142.7, -94.7], [128, -90.5], [116.3, -88.7]];
 export const CRANES = [{ x: 118, z: -98.5, h: 44, yaw: 25, jib: 48 }, { x: 92, z: -168, h: 52, yaw: 118, jib: 50 }];
 
+// Białe bryły muzeum; decor/muzeum-sztuki.js okłada je jaśniejszym betonem z fugami.
+export const SHELL = [];
+
 export default {
   id: 'msn',
   name: 'Muzeum Sztuki Nowoczesnej',
@@ -36,8 +40,12 @@ export default {
       return o;
     };
     const N = NOTCH, at = (q, d) => ({ t: q.t, d }), band = (y0, y1, n) => k.prism(ring(n), y0, y1, white);
-    // Parter: słupy i trzon z OSM, przycięte do spodu bryły.
-    for (const b of osm.filter((b) => b.g === 'w944207076' && b.y0 === 0)) k.raw({ ...b, id: `msn/${b.id}`, g: this.id, y1: b.r[0].length > 8 ? Y.under * 100 - 10 : Y.under * 100, w: undefined, n: this.name, s: b.r[0].length > 8 ? STYLE.GLASS : STYLE.BLANK }, { color: b.r[0].length > 8 ? GLASS : WHITE, roof: SHADE });
+    // Parter: słupy i trzon z OSM, przycięte do spodu bryły. Trzon to szklany hol z wnętrzem (opcja lobby).
+    for (const b of osm.filter((b) => b.g === 'w944207076' && b.y0 === 0)) {
+      if (b.r[0].length <= 8) { k.raw({ ...b, id: `msn/${b.id}`, g: this.id, y1: Y.under * 100, w: undefined, n: this.name, s: STYLE.BLANK }, { color: WHITE, roof: SHADE }); continue; }
+      const o = { ...b, id: `msn/${b.id}`, g: this.id, y1: Y.under * 100 - 10, w: undefined, n: this.name, s: STYLE.BLANK, c: 0x6b665e, rc: SHADE };
+      k.solids.push(skin(o, { mode: MODE.PANEL, panel: 0x4a4137, lo: 0, lobby: { h: Y.under - 0.1, bay: 2.6, panel: 0x463d33, wall: 0x9d958a, fx: 0.022, head: 0.16 } }));
+    }
     // Pełne białe ściany między szklanymi wejściami.
     for (const [a, b] of [[-38, -27], [-13, -1], [12, 24]]) { k.box(a, b, -14.6, -13.6, 0, Y.under - 0.04, white); k.box(a + 3, b + 2, 13.6, 14.6, 0, Y.under - 0.04, white); }
     k.box(40.3, 41.3, -6, 9, 0, Y.under - 0.04, white);
@@ -59,8 +67,10 @@ export default {
     const n = osm.find((b) => b.g === 'w1329680169');
     if (n) k.raw({ ...n, id: 'msn/wieza', g: this.id, y0: 0, y1: 2600, s: STYLE.BLANK, w: undefined, n: this.name }, { color: WHITE, roof: ROOF });
 
+    SHELL.length = 0; SHELL.push(...k.solids.filter((b) => (b.c === WHITE || b.c === SHADE) && !b.loft));
+
     // --- trybuna honorowa: ściana frontowa o pochyłych końcach, podest ze stopniami i donice ---
-    const t = createKit('trybuna', 'Trybuna honorowa', TRIBUNE), stone = { color: CONCRETE, roof: 0xc6c5bf, style: STYLE.BLANK };
+    const t = createKit('trybuna', 'Trybuna honorowa', TRIBUNE), stone = { color: 0x9b9992, roof: 0xb4b3ac, style: STYLE.BLANK };
     t.loft([[0, t.rect(-12.9, 12.9, -7.4, -5.2)], [2.5, t.rect(-12.1, 12.1, -7.05, -5.2)]], stone);
     t.loft([[2.5, t.rect(-11.2, 11.2, -6.75, -5.25)], [3.3, t.rect(-10.9, 10.9, -6.6, -5.25)]], stone);
     for (let i = 0; i < 6; i++) t.box(-10.6 + i * 0.03, 10.6 - i * 0.03, -5.2 - i * 0.01, 1.9 - i * 0.55, i * 0.3, (i + 1) * 0.3, stone);

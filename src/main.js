@@ -115,7 +115,7 @@ function frame(now) {
   }
   if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
-  if ((n % 20 === 0 || Math.hypot(mover.x - seen[0], mover.z - seen[1]) > 20) && ((seen = [mover.x, mover.z]), true) && world.updateLod(mover.x, mover.y, mover.z)) sky.refresh();
+  if ((n % 20 === 0 || Math.hypot(mover.x - seen[0], mover.z - seen[1]) > 20) && ((seen = [mover.x, mover.z]), true) && world.updateLod(mover.x, mover.y, mover.z)) sky.touch();
   sky.update(mover.x, mover.y, mover.z);
   if (far && n % 10 === 0) far.update(mover.x, mover.y, mover.z);
   post.render();

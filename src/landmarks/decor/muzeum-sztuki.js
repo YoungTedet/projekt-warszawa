@@ -1,18 +1,67 @@
-// Muzeum Sztuki Nowoczesnej: dylatacje białego betonu, podziały szyb, świetliki na dachu, wnętrza wejść.
-import { MSN, Y, NOTCH } from '../muzeum-sztuki.js';
+// Muzeum Sztuki Nowoczesnej: okładzina z białego betonu z fugami, podziały szyb, świetliki na dachu i drzwi techniczne w podcieniach.
+import * as THREE from 'three';
+import { NOISE } from '../../world/noise.js';
+import { MeshBuilder } from '../../world/geometry.js';
+import { MSN, Y, NOTCH, SHELL } from '../muzeum-sztuki.js';
 import { Carver } from './rzezbiarz.js';
 
+// Gładki biały beton lany w szalunku: ledwo widoczne styki arkuszy, otwory po ściągach, delikatne chmury i cień pod okapem.
+function whiteConcrete() {
+  const m = new THREE.MeshLambertMaterial();
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP, wN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwP = position; wN = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 wP, wN; ${NOISE}
+      float seam(float x, float h, float w){ float d = abs(x - floor(x + 0.5)); return clamp((h + w - d) / (2. * w), 0., 1.) * min(1., h / w * 1.6); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 n = normalize(wN); vec3 c = vec3(0.90, 0.895, 0.88);
+        if (abs(n.y) < 0.5) {
+          vec2 q = vec2(dot(wP.xz, vec2(-n.z, n.x)), wP.y), g = (q - vec2(0., 0.35)) / vec2(2.5, 1.25), w = max(fwidth(g) * 0.75, vec2(0.0006)); float px = max(fwidth(q.x), fwidth(q.y)), near = 1. - smoothstep(0.012, 0.05, px), mid = 1. - smoothstep(0.06, 0.3, px);
+          c *= 1. - 0.075 * max(seam(g.x, 0.0022, w.x), seam(g.y, 0.0040, w.y) * 0.6) * mid;             // styki arkuszy
+          c *= 1. + (nHash(floor(g)) - 0.5) * 0.028 * mid;                                                   // odcień kolejnych zalewek
+          vec2 t = abs(abs(fract(g) - 0.5) * vec2(2.5, 1.25) - vec2(0.68, 0.32)); c *= 1. - 0.22 * (1. - smoothstep(0.014, 0.02 + px, length(t))) * near; // zaślepki po ściągach
+          c *= 0.965 + 0.05 * nFbm(q * vec2(0.22, 0.13)) + 0.02 * nVal(q * vec2(3., 0.16)) * mid; c *= 1. + (nHash(floor(q * 90.)) - 0.5) * 0.035 * near;
+          c *= mix(0.90, 1., smoothstep(0., 0.7, wP.y));                                                      // przybrudzenie przy ziemi
+        } else if (n.y < 0.) c *= 1.08 * (0.97 + 0.05 * nFbm(wP.xz * 0.3)); else c *= 0.9 + 0.12 * nFbm(wP.xz * 0.25);
+        diffuseColor.rgb = c; }`);
+  };
+  return m;
+}
+
+// Ściany, spody i wierzchy brył odsunięte o 2,5 cm od siatki budynku.
+function cladding() {
+  const mb = new MeshBuilder(), w = new THREE.Color(1, 1, 1), OFF = 0.025;
+  for (const b of SHELL) {
+    const r = []; for (let i = 0; i < b.r[0].length; i += 2) r.push([b.r[0][i] / 100, b.r[0][i + 1] / 100]);
+    const n = r.length, N = r.map((p, i) => { const q = r[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[1] - p[1]) / L, -(q[0] - p[0]) / L]; });
+    const o = r.map((p, i) => { const a = N[(i + n - 1) % n], c = N[i], k = OFF / Math.max(0.35, 1 + a[0] * c[0] + a[1] * c[1]); return [p[0] + (a[0] + c[0]) * k, p[1] + (a[1] + c[1]) * k]; }), y0 = b.y0 / 100, y1 = b.y1 / 100;
+    for (let i = 0; i < n; i++) {
+      const p = o[i], q = o[(i + 1) % n]; if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.03) continue;
+      const v = [[p, y0], [p, y1], [q, y1], [q, y0]].map(([a, y]) => mb.vert(a[0], y, a[1], N[i][0], 0, N[i][1], w)); mb.tri(v[0], v[1], v[2]); mb.tri(v[0], v[2], v[3]);
+    }
+  }
+  // Spód dolnej bryły nad przyziemiem i spód górnej bryły w szczelinie.
+  const C = new Carver(MSN), flat = (h, v, y) => { const q = [[-h, -v], [h, -v], [h, v], [-h, v]].map(([a, c]) => { const [x, z] = C.world(a, c); return mb.vert(x, y, z, 0, -1, 0, w); }); mb.tri(q[0], q[1], q[2]); mb.tri(q[0], q[2], q[3]); };
+  flat(MSN.h, MSN.w, Y.under - 0.02); flat(MSN.h, MSN.w, Y.up - 0.02);
+  const m = new THREE.Mesh(mb.build(), whiteConcrete()); m.name = 'beton muzeum'; m.receiveShadow = true; return m;
+}
+
 export function muzeumSztuki({ facadeMaterial }) {
-  const c = new Carver(MSN), { h, w } = MSN, LINE = 0xb4b4ae, MET = 0xc9cbca;
+  const c = new Carver(MSN), { h, w } = MSN, LINE = 0xa9a9a3, MET = 0x54483a;
   const SIDES = { S: [h, 1], N: [-h, -1], W: [w, 1], E: [-w, -1] };
-  const line = (d, t, y0, y1) => c.panel(d, SIDES[d][0], t - 0.025, t + 0.025, y0, y1, LINE, null, 0.012);
+  const line = (d, t, y0, y1) => c.panel(d, SIDES[d][0], t - 0.02, t + 0.02, y0, y1, LINE, null, 0.036);
   const inside = (d, t, y) => Object.entries(NOTCH).some(([k, q]) => k.startsWith({ S: 'south', W: 'west', E: 'east' }[d] ?? '?') && t > q.t[0] - 0.05 && t < q.t[1] + 0.05 && y > q.y[0] - 0.1 && y < q.y[1] + 0.1);
   // Pionowe spoiny pól betonu, z pominięciem wnęk.
   for (const [d, ts] of [['S', [-15.6, 5.2]], ['N', [-6, 7]], ['W', [-40, -20, 16, 34]], ['E', [-41, -24, 12, 33]]]) for (const t of ts) for (const [a, b] of [[Y.under, Y.low], [Y.up, Y.top]]) for (let y = a; y < b - 0.4; y += 1.1) if (!inside(d, t, y + 0.5)) line(d, t, y, Math.min(b, y + 1.1));
-  // Szprosy: jasne słupki w dużych oknach.
-  const bars = (q, d, depth, n) => { const [p, s] = SIDES[d], at = p - s * depth + s * 0.06; for (let i = 0; i <= n; i++) { const t = q.t[0] + 0.05 + ((q.t[1] - q.t[0] - 0.1) * i) / n; d === 'S' ? c.box(at - 0.1, at + 0.12, t - 0.05, t + 0.05, q.y[0], q.y[1], MET) : c.box(t - 0.05, t + 0.05, at - 0.1, at + 0.12, q.y[0], q.y[1], MET); } };
-  bars(NOTCH.southUp, 'S', 1.05, 3); bars(NOTCH.southLow, 'S', 0.65, 2); bars(NOTCH.westUp, 'W', 1.55, 5); bars(NOTCH.westLow, 'W', 1.35, 4); bars(NOTCH.eastUp, 'E', 4.75, 5); bars(NOTCH.eastLow, 'E', 2.75, 4); bars(NOTCH.eastMid, 'E', 1.55, 4);
+  // Szprosy z brązowionej stali i ościeżnice dużych okien.
+  const bars = (q, d, depth, n) => {
+    const [p, s] = SIDES[d], at = p - s * depth + s * 0.06, B = (t0, t1, y0, y1, e = 0.12) => (d === 'S' ? c.box(at - 0.1, at + e, t0, t1, y0, y1, MET) : c.box(t0, t1, at - 0.1, at + e, y0, y1, MET));
+    for (let i = 0; i <= n; i++) { const t = q.t[0] + 0.05 + ((q.t[1] - q.t[0] - 0.1) * i) / n; B(t - 0.045, t + 0.045, q.y[0], q.y[1]); }
+    B(q.t[0], q.t[1], q.y[0], q.y[0] + 0.1); B(q.t[0], q.t[1], q.y[1] - 0.1, q.y[1]);
+  };
+  bars(NOTCH.southUp, 'S', 1.05, 3); bars(NOTCH.southLow, 'S', 0.65, 2); bars(NOTCH.westUp, 'W', 1.55, 5); bars(NOTCH.westLow, 'W', 1.35, 5); bars(NOTCH.eastUp, 'E', 4.75, 5); bars(NOTCH.eastLow, 'E', 2.75, 4); bars(NOTCH.eastMid, 'E', 1.55, 4);
   // Świetliki i niska attyka.
   for (const [a, b, u, v] of [[-22, -14, -6, 2], [-4, 6, 1, 8], [18, 25, -2, 5]]) { c.box(a, b, u, v, Y.top, Y.top + 0.5, 0xdadad5); c.face([[a + 0.4, Y.top + 0.53, u + 0.4], [b - 0.4, Y.top + 0.53, u + 0.4], [b - 0.4, Y.top + 0.53, v - 0.4], [a + 0.4, Y.top + 0.53, v - 0.4]], 0x59666c, [0, 1, 0]); }
-  return [c.mesh(facadeMaterial, { cast: false })];
+  // Drzwi techniczne w białych ścianach podcienia, brązowione jak na zdjęciach.
+  for (const [d, t] of [['E', -30], ['E', 20.5], ['E', -8], ['W', -30], ['W', 21], ['W', -5]]) { const s = d === 'E' ? -1 : 1, p = s * 14.6; c.box(t - 0.95, t + 0.95, p - 0.02, p + s * 0.045, 0.02, 2.45, 0x40382f); c.box(t - 0.86, t - 0.02, p, p + s * 0.07, 0.05, 2.37, MET); c.box(t + 0.02, t + 0.86, p, p + s * 0.07, 0.05, 2.37, MET); c.box(t + 0.08, t + 0.11, p, p + s * 0.12, 0.9, 1.35, 0xb9b3a6); }
+  return [cladding(), c.mesh(facadeMaterial, { cast: false })];
 }

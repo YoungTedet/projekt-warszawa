@@ -126,14 +126,16 @@ const PATTERN = {
 // Połysk: [odbicie nieba pod małym kątem, siła odblasku słońca i lamp, wykładnik, ziarno]. Szorstki asfalt lśni dopiero pod niskie słońce,
 // a wytarta główka szyny (kGloss) jest prawie lustrem.
 const GLOSS = { asphalt: [0.13, 0.55, 22, 0.10], gutter: [0.10, 0.4, 20, 0.10], slab: [0.12, 0.45, 20, 0.08], sett: [0.16, 0.6, 24, 0.09], base: [0.14, 0.5, 22, 0.08], stone: [0.12, 0.4, 22, 0.08], track: [0.10, 0.35, 20, 0.10], paint: [0.14, 0.6, 26, 0.05], iron: [0.40, 1.4, 40, 0.10], rail: [0.75, 5, 160, 0.03], water: [0.95, 9, 300, 0.05] };
+// Wysokie słońce nie daje na szorstkiej nawierzchni widocznego odblasku, więc wtedy zostaje samo odbicie nieba (reszta kosztowałaby pół milisekundy).
 const gloss = ([sky, sun, power, grain]) => `
-  { vec3 V = normalize(cameraPosition - kwP), N = normalize(kwN + vec3(nVal(gp * 130.) - 0.5, 0., nVal(gp * 130. + 31.) - 0.5) * ${grain.toFixed(3)} * fade(100.)), R = reflect(-V, N); float g = kGloss, nv = clamp(dot(V, kwN), 0., 1.), F = 0.03 + 0.97 * pow(1. - nv, 5.);
-    vec3 air = mix(uSkyLow, uSkyTop, smoothstep(0.05, 0.6, R.y)) * mix(0.35, 1., kwSky) * 0.75;
+  { vec3 V = normalize(cameraPosition - kwP), N = kwN; float g = kGloss, nv = clamp(dot(V, kwN), 0., 1.), q = 1. - nv, F = 0.03 + 0.97 * q * q * q * q * q; bool low = ${power > 100 ? 'true' : 'kwSunDir.y < 0.5 && kwSunDir.w < 0.5'}, lamp = kwSunDir.w > 0. && kwLampLight.r > 0.05;
+    if (low || lamp) { float gr = fade(100.); if (gr > 0.02) N = normalize(N + vec3(nVal(gp * 130.) - 0.5, 0., nVal(gp * 130. + 31.) - 0.5) * ${grain.toFixed(3)} * gr); }
+    vec3 air = mix(uSkyLow, uSkyTop, smoothstep(0.05, 0.6, 2. * dot(V, N) * N.y - V.y)) * mix(0.35, 1., kwSky) * 0.75;
     outgoingLight = mix(outgoingLight, air, clamp(F * ${sky.toFixed(2)} * g, 0., 0.9));
     #if NUM_DIR_LIGHTS > 0
-      vec3 L = kwSunDir.xyz, H = normalize(L + V); float fh = 0.04 + 0.96 * pow(1. - clamp(dot(L, H), 0., 1.), 5.); outgoingLight += directionalLights[0].color * kwLit * smoothstep(0., 0.08, dot(kwN, L)) * fh * pow(clamp(dot(N, H), 0., 1.), ${power.toFixed(1)}) * ${sun.toFixed(2)} * g;
+      if (low && kwLit > 0.) { vec3 L = kwSunDir.xyz, H = normalize(L + V); float fh = 0.04 + 0.96 * pow(1. - clamp(dot(L, H), 0., 1.), 5.); outgoingLight += directionalLights[0].color * kwLit * smoothstep(0., 0.08, dot(kwN, L)) * fh * pow(clamp(dot(N, H), 0., 1.), ${power.toFixed(1)}) * ${sun.toFixed(2)} * g; }
     #endif
-    if (kwSunDir.w > 0.) { vec3 H2 = normalize(kwLampDir + V); float f2 = 0.04 + 0.96 * pow(1. - clamp(dot(V, H2), 0., 1.), 5.); outgoingLight += kwLampLight * f2 * pow(clamp(dot(N, H2), 0., 1.), ${(power * 0.7).toFixed(1)}) * ${(sun * 1.2).toFixed(2)} * g; }
+    if (lamp) { vec3 H2 = normalize(kwLampDir + V); float f2 = 0.04 + 0.96 * pow(1. - clamp(dot(V, H2), 0., 1.), 5.); outgoingLight += kwLampLight * f2 * pow(clamp(dot(N, H2), 0., 1.), ${(power * 0.7).toFixed(1)}) * ${(sun * 1.2).toFixed(2)} * g; }
   }
   #include <opaque_fragment>`;
 

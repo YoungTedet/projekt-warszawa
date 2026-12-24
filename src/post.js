@@ -3,6 +3,7 @@ import { worldUniforms } from './world/shared.js';
 
 // Etap końcowy: zacienienie zakamarków (AO) z głębi, poświata jasnych punktów i lekka korekcja barw.
 // Scena trafia do bufora już po mapowaniu tonów i w sRGB (isXRRenderTarget), dokładnie tak jak na ekran, więc materiały się nie zmieniają.
+// Dlatego bufor ma 8 bitów na kanał: połówkowe liczby z czterema próbkami kosztowały pół milisekundy, a niczego nie dodawały.
 const VERT = 'varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0., 1.); }';
 // Odległość wzdłuż osi kamery. Nawierzchnie nie zapisują głębi, dlatego ziemię (y = 0) liczymy wprost z promienia.
 const DEPTH = `precision highp float; varying vec2 vUv; uniform highp sampler2D tDepth; uniform mat3 uCam; uniform vec2 uTan, uAB; uniform float uEye, uRev;
@@ -56,7 +57,7 @@ export class Post {
     this.w = w; this.h = h; [this.main, this.aoA, this.aoB, ...this.levels].forEach((t) => t?.dispose());
     const rt = (W, H, type = THREE.HalfFloatType, format = THREE.RGBAFormat) => new THREE.WebGLRenderTarget(Math.max(1, W), Math.max(1, H), { type, format, depthBuffer: false });
     const depthTexture = new THREE.DepthTexture(w, h, THREE.FloatType);
-    this.main = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthTexture, colorSpace: THREE.SRGBColorSpace }); this.main.isXRRenderTarget = true;
+    this.main = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, samples: 4, depthTexture, colorSpace: THREE.SRGBColorSpace }); this.main.isXRRenderTarget = true; this.main.texture.internalFormat = 'RGBA8'; // jawnie, bo three dałoby teksturze SRGB8, a próbkom RGBA8, i kopiowanie by zawiodło
     const W = w >> 1, H = h >> 1; this.aoA = rt(W, H, THREE.UnsignedByteType, THREE.RedFormat); this.aoB = rt(W, H, THREE.UnsignedByteType, THREE.RedFormat);
     this.levels = [1, 2, 3, 4, 5].map((k) => rt(w >> k, h >> k));
     this.eye.tDepth.value = depthTexture; this.mAo.uniforms.uPx.value.set(1 / W, 1 / H); this.mBlur.uniforms.tAo.value = this.aoA.texture;

@@ -11,13 +11,14 @@ import { buildFurniture, lampMaterial } from './furniture.js';
 import { parkedCars } from './cars.js';
 import { buildGround, buildBasePlane } from './ground.js';
 import { buildStreet } from './street.js';
+import { buildFountains } from './fountains.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
   constructor(scene, city, { buildingMaterial, onTile = () => {} }) {
     this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles); this.lods = [];
-    scene.add(buildBasePlane(), parkedCars.group);
+    scene.add(buildBasePlane(), parkedCars.group, ...buildFountains(city));
   }
   sortFrom(x, z) {
     const T = this.city.tileSize;
@@ -43,7 +44,7 @@ export class World {
     const { DECOR } = await import('../landmarks/decor/index.js');
     for (const make of DECOR) {
       const list = make({ facadeMaterial: this.material, propMaterial, lampMaterial, worldUniforms });
-      for (const o of list) { o.updateMatrixWorld(true); o.traverse((q) => { q.matrixAutoUpdate = false; }); this.scene.add(o); }
+      for (const o of list) { o.updateMatrixWorld(true); o.traverse((q) => { q.matrixAutoUpdate = false; if (q.userData.lod) { q.boundingSphere ??= q.geometry.boundingSphere; this.lods.push(q); } }); this.scene.add(o); }
       this.onTile();
       await new Promise((r) => setTimeout(r, 0));
     }

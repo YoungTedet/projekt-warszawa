@@ -1,5 +1,6 @@
 // Kolizje 2,5D: krawędzie brył w siatce przestrzennej. Bez three.js, działa też w Node (tester).
 import { carSolid } from '../data/furniture.js';
+import { fountainSolids } from '../data/fountains.js';
 import { readProps, propSolid, fenceSolids, readSlabs, slabHeight } from '../data/props.js';
 import { zagrodaSolids, hasZagroda } from '../skate/zagroda.js';
 import { patelniaSolids, hasPatelnia } from '../landmarks/patelnia.js';
@@ -30,6 +31,7 @@ export class CollisionWorld {
       for (const f of t.fences ?? []) for (const s of fenceSolids(f)) w.add(s);
       for (const s of readSlabs(t.slabs)) w.add({ id: 'peron', rings: [s.ring], y0: 0, y1: s.h });
     }
+    for (const s of fountainSolids(city)) w.add(s);
     for (const s of city.solids ?? []) w.add(s); // pomosty wiaduktów i inne bryły bez siatki
     if (hasZagroda(city.bounds)) for (const s of zagrodaSolids()) w.add(s);
     if (hasPatelnia(city.bounds)) for (const s of patelniaSolids()) w.add(s);

@@ -10,5 +10,12 @@ export const DOORS = [
   { x: -470.2, z: -229.1, n: [-0.95, 0.31], w: 8, roof: [2.8, 4.5, 'blacha'] }, { x: -436.8, z: -211.65, n: [0.31, 0.951], w: 8, roof: [2.8, 4.5, 'blacha'] }, // Skysawa
   { x: -368.7, z: 341, n: [0.35, 0.937], w: 8, roof: [2.6, 5, 'blacha'] }, // Varso Tower
   { x: -88, z: 429.46, n: [-0.33, -0.944], w: 10 }, { x: -140, z: 447.75, n: [-0.33, -0.944], w: 7 }, // LIM: hotel i biura, pod nadwieszeniem
+  // Wschodnia część: hotele przy rondzie, Widok Towers, Marszałkowska 124 i muzeum.
+  { x: 455.85, z: 291.68, n: [-0.9397, 0.342], w: 9, roof: [4.6, 3.55, 'blacha'], posts: true }, { x: 500.56, z: 239.23, n: [0.9397, -0.342], w: 6, roof: [2.6, 3.5, 'blacha'] }, // Novotel
+  { x: 352.73, z: 318.57, n: [0.9397, -0.342], w: 8, roof: [3.4, 3.7, 'szkło'] }, // Metropol
+  { x: 472.03, z: 156.6, n: [0.342, 0.9397], w: 8, roof: [2.6, 4.4, 'szkło'] }, // Widok Towers
+  { x: 425.56, z: 162.85, n: [-0.515, 0.857], w: 5, roof: [3, 3.3, 'blacha'] }, // Rotunda
+  { x: 251.96, z: -248.03, n: [-0.9397, 0.342], w: 7 }, // Marszałkowska 124
+  { x: 216.9, z: -99.49, n: [0.3443, 0.9389], w: 6 }, { x: 219.96, z: -143.27, n: [0.9389, -0.3443], w: 6 }, { x: 194.38, z: -131.76, n: [-0.9389, 0.3443], w: 6 }, // Muzeum Sztuki Nowoczesnej
 ];
 export const byDoor = (x, z, m = 1.5) => DOORS.some((d) => { const a = x - d.x, b = z - d.z, v = a * d.n[0] + b * d.n[1], u = -a * d.n[1] + b * d.n[0]; return Math.abs(u) < d.w / 2 + m && v > -2 && v < 7; });

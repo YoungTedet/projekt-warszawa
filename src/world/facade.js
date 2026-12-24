@@ -286,14 +286,7 @@ export function createFacadeMaterial() {
       .replace('#include <common>', `#include <common>
         attribute vec4 aWall, aFace; varying vec2 vBay; flat varying vec2 vKind; varying vec3 vWPos; varying vec3 vWNor; flat varying vec4 vFace;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vBay = aWall.xy; vKind = aWall.zw; vWPos = position; vWNor = normal; vFace = aFace;`)
-      // Ściana niemal równoległa do promieni słońca zajmuje w mapie cieni po kilka metrów na teksel i zacienia sama siebie w schodki.
-      // Odsunięcie w stronę słońca rośnie z nachyleniem, więc schodki znikają, a cienie na wprost zostają na miejscu.
-      .replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>
-        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-        for (int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i++) { mat4 S = directionalShadowMatrix[i]; vec3 L = vec3(S[0].z, S[1].z, S[2].z), X = vec3(S[0].x, S[1].x, S[2].x); L = normalize(L); float c = dot(normal, L); if (c < 0.) L = -L; c = abs(c);
-          float texel = 1. / (length(X) * directionalLightShadows[i].shadowMapSize.x); vDirectionalShadowCoord[i] += S * vec4(L * min(texel * 1.9 * sqrt(1. - c * c) / max(c, 0.06), 9. * texel), 0.); }
-        #endif`);
+        vBay = aWall.xy; vKind = aWall.zw; vWPos = position; vWNor = normal; vFace = aFace;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\n#define KW_WALL\n${COMMON}`)
       .replace('#include <color_fragment>', `#include <color_fragment>

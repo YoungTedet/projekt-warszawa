@@ -244,13 +244,14 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
 
   // ---------- linie: ulice, chodniki, tory ----------
   const grow = { minX: box.minX - 40, minZ: box.minZ - 40, maxX: box.maxX + 40, maxZ: box.maxZ + 40 };
-  const roadSegs = [], crossings = [], trees = [], lanesOf = [], parkings = [], aisles = [], footways = [];
+  const roadSegs = [], crossings = [], trees = [], lanesOf = [], parkings = [], aisles = [], footways = [], parks = [], alleys = [];
   roadSegs.lines = [];
   for (const e of elements) {
     const t = e.tags;
     if (!t || e.type === 'node' || underground(t)) continue;
     const isArea = t.area === 'yes' || e.type === 'relation' || (t.highway === 'platform' && e.nodes[0] === e.nodes.at(-1));
-    if (t.place === 'square' && t.name) for (const p of polygons(e)) tile(...innerPoint(p.rings)).squares.push({ n: t.name, r: flat(p.rings[0]) });
+    if (t.leisure === 'park') for (const p of polygons(e)) parks.push(p.rings);
+    if ((t.place === 'square' || t.leisure === 'park') && t.name) for (const p of polygons(e)) tile(...innerPoint(p.rings)).squares.push({ n: t.name, r: flat(p.rings[0]) });
     const surface = areaKind(t, isArea);
     if (surface) {
       for (const p of polygons(e)) {
@@ -281,7 +282,8 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
         const k = t.highway === 'cycleway' ? 'c' : 'f';
         const width = num(t.width) ?? (t.highway === 'pedestrian' ? 6 : k === 'c' ? 2.2 : 3);
         if (k === 'f' && !/^(steps|platform)$/.test(t.highway) && t.footway !== 'crossing') footways.push({ line, width: Math.min(width, 12) });
-        tl.paths.push({ k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.footway === 'crossing' ? { x: 1 } : {}), ...(t.name ? { n: t.name } : {}) });
+        const mid = line[line.length >> 1], s = t.surface === 'asphalt' ? 'a' : /^(ground|dirt|earth|grass)$/.test(t.surface) ? 'g' : /^(paving_stones|sett|cobblestone)$/.test(t.surface) ? 'k' : null, path = { k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.footway === 'crossing' ? { x: 1 } : {}), ...(t.name ? { n: t.name } : {}) };
+        tl.paths.push(path); if (k === 'f' && s) alleys.push([path, mid, s]);
       }
     }
   }
@@ -355,6 +357,8 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   const byId = new Map([...tiles.values()].flatMap((t) => t.buildings.map((b) => [b.id, b])));
   for (const s of shops) (byId.get(s.s.id).sh ??= []).push(cm(s.x), cm(s.z), Math.round(s.a * 1000), s.name);
   for (const s of solids) s.has = (x, z) => inPolygon(x, z, s.rings);
+  // Nawierzchnia alejek parkowych według tagu surface: asfalt, kostka, ziemia. Chodniki przy ulicach zostają z płyt.
+  for (const [path, mid, kind] of alleys) if (parks.some((r) => inPolygon(...mid, r))) path.s = kind;
   const walks = [...tiles.values()].flatMap((t) => t.paths.filter((p) => p.n && p.k === 'f' && !p.x)).map((p) => ({ width: p.w / 100, line: p.p.reduce((o, v, i) => (i % 2 ? o.at(-1).push(v / 100) : o.push([v / 100]), o), []) }));
   report.facades = describeFacades({ solids, out: byId, ownerTags, roads: roadSegs.lines, walks });
   report.shops = { ...stats, placed: shops.length, names: names.length };
