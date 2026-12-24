@@ -76,7 +76,9 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - **Meble przy peronach** mają kolizję liczoną od poziomu peronu (`slabHeight`), inaczej da się wejść na ławkę i wpaść w nią przy zejściu.
 - **Detale landmarków** dochodzą po kaflach: zrzuty rób dopiero, gdy `__app.far?.ready`.
 - **Pętle po długości ściany** muszą znieść ścianę zerowej długości (NaN zawiesza kartę).
-- **Cienie**: dwa okna, bliskie (`sky.near`, natężenie 0, służy tylko do cienia, wyłączone wysoko w locie) i dalekie (`sky.sun`). Oba przesuwają się skokami i odświeżają co kilka klatek, bo pojazdy i ludzie się ruszają (`sky.touch()`).
+- **Cienie**: dwa okna. Bliskie (`sky.near`, ±46 m, natężenie 0, służy tylko do cienia) odświeża się co drugą klatkę z ruchomymi obiektami. Dalekie (`sky.sun`, ±320 m, w locie ±900 m) co 40 m ruchu, bez pojazdów, ludzi i drobnych mebli (`thin()`). Nocą cieni słońca nie ma. Oba okna nigdy nie liczą się w jednej klatce. Siatka z `lod.at` ≤ 300 nie rzuca cienia w oknie dalekim, poza nazwami od `drzewa`.
+- **Obliczenia w wierzchołkach** są drogie, bo scena ma ich ponad 10 mln: współrzędne cienia liczy `light.js` w pikselach (`kwMatA`, `kwMatB`). `trees.js` podmienia dosłowne teksty `kwLit = kwSun(kwN)` i `= kwAmbient(kwP, kwN)`; zmieniaj oba pliki naraz.
+- **Bufor główny** w `post.js` jest 8-bitowy i musi mieć `internalFormat = 'RGBA8'`, inaczej kopiowanie z MSAA zawodzi.
 - **Wzory w shaderach** muszą zanikać z odległością (`fade()` w `surface.js`, `detail` w `facade.js`), inaczej migoczą.
 - **Daleki plan**: `userData.lod` na siatce i `World.updateLod()` podmieniają drzewa na prostsze i chowają auta.
 - **Auta** mają kolizje (`carSolid`), latarnie i drzewa nie.
