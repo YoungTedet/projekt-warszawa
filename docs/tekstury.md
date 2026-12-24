@@ -19,3 +19,7 @@ Pliki w `public/tex/` pochodzą z Poly Haven na licencji CC0 (<https://polyhaven
 ## Format
 
 Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden pod drugim: jasność względem średniej (0,5 = bez zmiany), normalna x, normalna y, czwarty kanał (chropowatość; w cegle 1 = cegła, 0 = spoina; w trawie 1 = zielona, 0 = sucha). Jasność to luminancja liniowa podzielona przez średnią; w `spekany.webp` ma złagodzony kontrast (potęga 0,62) i przytłumione plamy większe niż ćwierć kafla. Barwa z oryginałów nie jest używana, bo kolor daje miasto. Pliki rozpakowuje `src/world/textures-worker.js`, a w pamięci karty tworzą jedną tablicę 1024 × 1024 × 11, około 62 MB z mipmapami. Pobieranie: 12 MB, po starcie gry.
+
+## Niebo dnia
+
+`public/img/niebo-dzien.jpg`: „Kloofendal 48d Partly Cloudy (Pure Sky)”, Greg Zaal i Jarod Guest, Poly Haven, licencja CC0, <https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky>. Zmiany: z panoramy HDR 4096 × 2048 została górna połowa (4096 × 1024, JPG); słońce i poświata są wycięte i wypełnione barwą nieba wokół; jasności ściśnięte łagodną krzywą; błękit lekko odbarwiony. Słońce na zdjęciu: 34,26° od środka, wysokość 47,9°.

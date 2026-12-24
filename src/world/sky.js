@@ -7,15 +7,21 @@ import { light, LightMaps, HAZE, meter } from './light.js';
 // fog: początek i koniec mgły w metrach; kończy się przed skrajem dalekiego tła (config/far.js), więc horyzont nie ma krawędzi. haze: zasięg mgiełki powietrza.
 // top/mid/low: zenit, ok. 12° nad horyzontem, horyzont (= mgła). glow: łuna przy słońcu, w nocy jasny północny horyzont.
 // sunI i skyI: natężenie słońca i nieba na poziomej płaszczyźnie (w czerwcowe popołudnie słońce daje ok. 4 razy więcej światła niż niebo).
-// disk: tangens promienia tarczy (z mgiełką wokół), od niego zależy półcień. ev: ekspozycja, tone: kontrast, nasycenie i ocieplenie (balans bieli). see: jasność kadru (logarytm), przy której aparat naświetla zwyczajnie; bloom: poświata.
+// disk: tangens promienia tarczy (z mgiełką wokół), od niego zależy półcień. ev: ekspozycja, tone: kontrast, nasycenie i ocieplenie (balans bieli). see: jasność kadru (logarytm), przy której aparat naświetla zwyczajnie, roof: o ile jaśniej celuje pod dachem i w wąskich miejscach, lift: największe rozjaśnienie; bloom: poświata.
 const UNDER_EV = 1.9, UNDER_SEE = -1.95; // naświetlenie przy świetle opraw
 export const TIMES = [
-  { id: 'day', label: 'Dzień', az: 212, el: 50, sun: '#fff0d8', sunI: 5.2, sky: '#dbe5f1', skyI: 0.92, disk: 0.0055, ev: 2.04, tone: [1.42, 1.12], leaf: 1, see: -2.0, bloom: 0.06, top: '#2b66b2', mid: '#74a8d9', low: '#c6d9e9', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 3200, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
+  { id: 'day', label: 'Dzień', az: 212, el: 48, sun: '#fff0d8', sunI: 5.4, sky: '#cddcf8', skyI: 1.10, disk: 0.0055, ev: 1.45, lift: 2.6, tone: [1.38, 1.02], leaf: 0.8, see: -2.6, roof: 0.6, bloom: 0.06, top: '#2b5d9f', mid: '#6d9aca', low: '#c0cedb', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 2400, cover: 0.0, lit: '#e9ecef', dark: '#8596ac' },
   { id: 'golden', label: 'Złota godzina', az: 278, el: 20, sun: '#ffa95c', sunI: 6.6, sky: '#d9cfcd', skyI: 1.50, disk: 0.008, ev: 2.55, tone: [1.28, 1.18, 0.5], leaf: 0.5, see: -2.3, bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f3d8b2', glow: '#ffc77f', glowI: 0.85, night: 0.14, disc: 1, fog: [250, 5200], haze: 3300, cover: -0.09, lit: '#ffdcae', dark: '#9d9fb4' },
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#0a0d19', mid: '#221f28', low: '#5a4b44', glow: '#978a88', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#574c49', dark: '#3b3534' },
 ];
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
 const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni
+// Niebo ze zdjęcia, osobno dla pory dnia: { file, az, gain }. file: górna połowa panoramy równoodległościowej (360° × 90°) w public/; az: azymut słońca na zdjęciu
+// w stopniach, licząc od środka obrazu w prawo (obracamy zdjęcie do słońca z TIMES); gain: jasność. Tarczę i poświatę słońca rysuje kopuła, więc na zdjęciu słońca
+// ma nie być (inaczej świeciłoby podwójnie, też w szybach). Bez wpisu albo bez pliku zostaje niebo liczone poniżej. Źródło zdjęcia dnia: docs/tekstury.md.
+const PHOTOS = { day: { file: 'img/niebo-dzien.jpg', az: 34.26, gain: 1 } };
+const PHOTO = `varying vec2 vUv; uniform sampler2D tPhoto; uniform float turn, power;
+  void main(){ float e = pow(vUv.y, 1. / 0.62); vec3 c = textureLod(tPhoto, vec2(vUv.x + turn, e), 0.).rgb * power; gl_FragColor = vec4(sqrt(clamp(c, 0., 1.)), smoothstep(0., 0.075, e)); }`; // przy horyzoncie zdjęcie przechodzi w mgiełkę, z którą zlewa się daleki plan
 const UP = 0.62; // tekstura chmur: v = (wysokość / 90°)^UP, gęściej przy horyzoncie
 
 // Chmury kłębiaste: przejście promienia przez warstwę 1,5–2,4 km, liczone raz dla pory dnia do tekstury dookoła nieba.
@@ -69,12 +75,12 @@ export class Sky {
     this.maps = new LightMaps(renderer, scene); this.frames = 0; this.ev = 0;
     scene.fog = new THREE.Fog('#fff', 400, 3000);
     const col = () => ({ value: new THREE.Color() });
-    this.uniforms = { top: col(), mid: col(), low: col(), glow: col(), sunCol: col(), sunDir: { value: new THREE.Vector3() }, glowDir: { value: new THREE.Vector3() }, glowI: { value: 0 }, disc: { value: 1 }, night: { value: 0 }, tClouds: { value: null }, gain: { value: 1 } };
+    this.uniforms = { top: col(), mid: col(), low: col(), glow: col(), sunCol: col(), sunDir: { value: new THREE.Vector3() }, glowDir: { value: new THREE.Vector3() }, glowI: { value: 0 }, disc: { value: 1 }, night: { value: 0 }, tClouds: { value: null }, photo: { value: 0 }, gain: { value: 1 } };
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.ShaderMaterial({
       uniforms: this.uniforms, side: THREE.BackSide, toneMapped: false, // mgła też omija mapowanie tonów, więc horyzont się zgadza
       depthTest: false, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 100., 1.); gl_Position = p; }',
-      fragmentShader: `varying vec3 d; uniform vec3 top, mid, low, glow, sunDir, sunCol, glowDir; uniform float disc, night, glowI, gain; uniform sampler2D tClouds; ${NOISE} ${HAZE}
+      fragmentShader: `varying vec3 d; uniform vec3 top, mid, low, glow, sunDir, sunCol, glowDir; uniform float disc, night, glowI, gain, photo; uniform sampler2D tClouds; ${NOISE} ${HAZE}
         float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.5453); }
         void main(){ vec3 n = normalize(d); float y = max(n.y, 0.);
           vec3 c = mix(mix(kwHorizon(n, low, vec4(glow, glowI), glowDir), mid, smoothstep(0., 0.22, y)), top, smoothstep(0.10, 0.85, y));
@@ -86,17 +92,18 @@ export class Sky {
           float e = asin(min(y, 1.)) / 1.5708; vec4 cl = vec4(0.);
           if (n.y > 0.) {
             vec2 uv = vec2(atan(n.x, -n.z) / 6.28319 + 0.5, pow(e, ${UP.toFixed(2)}));
-            cl = textureLod(tClouds, uv, 0.); float r = nFbm(n.xz / (n.y + 0.08) * 26.); // drobne postrzępienie brzegów
+            cl = textureLod(tClouds, uv, 0.); float r = photo > 0.5 ? 0.5 : nFbm(n.xz / (n.y + 0.08) * 26.); // drobne postrzępienie brzegów
             cl.a = clamp(cl.a + (r - 0.5) * 1.1 * cl.a * (1. - cl.a) * 2., 0., 1.); cl.rgb *= cl.rgb * (0.95 + 0.1 * r);
           }
           c += sunCol * disc * smoothstep(0., 0.10, n.y) * smoothstep(0.99986, 0.99992, s) * 3.;
-          c = mix(c, cl.rgb, cl.a); if (gain != 1.) c = 1. - pow(max(1. - c, 0.), vec3(gain)); // dłuższe naświetlenie rozjaśnia też niebo, ale go nie wypala
+          c = mix(c, cl.rgb, cl.a); if (photo > 0.5) c = 1. - (1. - min(c, 1.)) * (1. - min(sunCol * disc * (pow(s, 1400.) * 0.55 + pow(s, 160.) * 0.28 + pow(s, 20.) * 0.12 + 3. * smoothstep(0.99986, 0.99992, s)), 1.)); // na zdjęciu słońce jest wycięte
+          if (gain != 1.) c = 1. - pow(max(1. - c, 0.), vec3(gain)); // dłuższe naświetlenie rozjaśnia też niebo, ale go nie wypala
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
           gl_FragColor.rgb += (h(vec3(gl_FragCoord.xy, 1.)) - 0.5) / 255.; // bez tego w 8 bitach widać stopnie na gładkim niebie
         }` }));
     this.dome.renderOrder = -200; this.dome.frustumCulled = false; scene.add(this.dome);
-    this.clouds = {}; this.baking = {}; this.at = new THREE.Vector3(Infinity, 0, 0); this.range = 0;
+    this.clouds = {}; this.baking = {}; this.photos = {}; this.blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.blank.needsUpdate = true; this.at = new THREE.Vector3(Infinity, 0, 0); this.range = 0;
     this.set(0);
   }
   get current() { return TIMES[this.index]; }
@@ -108,11 +115,11 @@ export class Sky {
     const j = this.baking[t.id] ?? this.begin(t);
     this.strip(t, j, j.rt.width); return this.clouds[t.id];
   }
-  begin(t) {
+  begin(t, material) {
     const c = (v) => ({ value: new THREE.Color(v) });
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      uniforms: { sunDir: { value: sunAt(t) }, lit: c(t.lit), dark: c(t.dark), low: c(t.low), cover: { value: t.cover } }, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: CLOUDS }));
+    material ??= new THREE.ShaderMaterial({ uniforms: { sunDir: { value: sunAt(t) }, lit: c(t.lit), dark: c(t.dark), low: c(t.low), cover: { value: t.cover } }, fragmentShader: CLOUDS });
+    Object.assign(material, { depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }' });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
     quad.frustumCulled = false; const j = (this.baking[t.id] = { quad, scene: new THREE.Scene(), x: 0, rt: new THREE.WebGLRenderTarget(4096, 1024, { depthBuffer: false, wrapS: THREE.RepeatWrapping }) }); j.scene.add(quad); return j;
   }
   strip(t, j, width) {
@@ -121,8 +128,18 @@ export class Sky {
     r.setRenderTarget(rt); r.render(j.scene, (this.flat ??= new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1))); r.setRenderTarget(old); r.shadowMap.needsUpdate = shadows;
     if (j.x >= rt.width) { rt.scissorTest = false; j.quad.geometry.dispose(); j.quad.material.dispose(); delete this.baking[t.id]; this.clouds[t.id] = rt.texture; }
   }
+  // Wczytuje panoramę i wpieka ją w miejsce chmur, więc kopuła i odbicia w szybach biorą ją tak samo. Do tego czasu niebo jest gładkie, a przy błędzie powstają chmury liczone.
+  photo(t) {
+    const p = PHOTOS[t.id]; if (!p || t.id in this.photos) return; this.photos[t.id] = 'czeka';
+    new THREE.TextureLoader().loadAsync(`${import.meta.env?.BASE_URL ?? '/'}${p.file}`).then((map) => {
+      map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.RepeatWrapping; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
+      const j = this.begin(t, new THREE.ShaderMaterial({ uniforms: { tPhoto: { value: map }, turn: { value: (p.az - t.az) / 360 }, power: { value: p.gain } }, fragmentShader: PHOTO }));
+      this.strip(t, j, j.rt.width); map.dispose(); this.photos[t.id] = 'jest';
+    }).catch((e) => { console.warn('Niebo ze zdjęcia nie wczytało się, zostaje liczone:', e?.message ?? p.file); this.photos[t.id] = 'brak'; delete this.baking[t.id]; }).finally(() => { if (this.tone === t) this.show(t); });
+  }
+  show(t) { const wait = this.photos[t.id] === 'czeka'; this.uniforms.tClouds.value = wait ? this.blank : this.bake(t); this.uniforms.photo.value = this.photos[t.id] === 'jest' ? 1 : 0; }
   prepare() {
-    const t = TIMES.find((q) => !this.clouds[q.id]); if (!t) { this.prepared = true; return; }
+    const t = TIMES.find((q) => !this.clouds[q.id] && this.photos[q.id] !== 'czeka' && !(PHOTOS[q.id] && !(q.id in this.photos))); if (!t) { this.prepared = true; return; }
     if (!this.baking[t.id]) { this.begin(t); return; }
     this.strip(t, this.baking[t.id], 16);
   }
@@ -136,7 +153,7 @@ export class Sky {
     for (const k of ['top', 'mid', 'low', 'glow']) u[k].value.set(t[k]);
     u.sunCol.value.set(t.sun); u.sunDir.value.copy(this.dir); u.disc.value = t.disc; u.night.value = t.id === 'night' ? 1 : 0; u.glowI.value = t.glowI;
     if (t.disc) u.glowDir.value.set(this.dir.x, 0, this.dir.z).normalize(); else u.glowDir.value.set(-0.17, 0, -0.985); // czerwcowa noc: jasno nad północą
-    u.tClouds.value = this.bake(t);
+    this.photo(t); this.show(t);
     this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = this.wide ? t.fog : [200, 1100]; // bez dalekiego tła mgła zakrywa skraj mapy
     // Wspólny model światła (light.js).
     const S = new THREE.Color(t.sky).multiplyScalar(t.skyI), G = new THREE.Color(t.sun).multiplyScalar(t.sunI * Math.sin(el) * GROUND_ALBEDO), right = new THREE.Vector3(0, 1, 0).cross(this.dir).normalize(), up = this.dir.clone().cross(right), srgb = (c) => new THREE.Color(c).convertLinearToSRGB();
@@ -217,7 +234,7 @@ export class Sky {
   update(x, y, z) {
     this.maps.step(this.frames++); if (!this.prepared && this.maps.ready && this.frames % 2) this.prepare();
     // Automat aparatu: w cieniu ulicy, pod drzewami i nocą naświetla dłużej. Wyrównuje tylko część różnicy, więc cień dalej jest cieniem. Bez pomiaru (wyłączony etap końcowy) wystarcza mapa z góry.
-    const t = this.tone, u = this.under ?? 0, see = t.see + (UNDER_SEE - t.see) * u, night = t.id === 'night', gain = meter.log === null ? 1 + (night ? 0.25 : 0.7) * (1 - Math.min(1, Math.max(0, (this.maps.openAt(x, y, z) - 0.2) / 0.55))) * (1 - u) : Math.min(1.8, Math.max(0.88, Math.exp((see - meter.log) * 0.58)));
+    const t = this.tone, u = this.under ?? 0, shut = 1 - Math.min(1, Math.max(0, (this.maps.openAt(x, y, z) - 0.2) / 0.55)), see = t.see + (t.roof ?? 0) * shut + (UNDER_SEE - t.see) * u, night = t.id === 'night', gain = meter.log === null ? 1 + (night ? 0.25 : 0.7) * shut * (1 - u) : Math.min(t.lift ?? 1.8, Math.max(0.88, Math.exp((see - meter.log) * 0.58)));
     const want = (t.ev + (UNDER_EV - t.ev) * u) * gain; // pod ziemią (underground/index.js) naświetlenie nie zależy od pory dnia
     this.ev = this.ev ? this.ev + (want - this.ev) * 0.04 : want; this.renderer.toneMappingExposure = this.ev; this.shine((this.ev / t.ev) ** 0.5);
     if (this.closed || !this.quality) return;
