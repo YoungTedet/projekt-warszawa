@@ -90,6 +90,7 @@ export const DEFS = {
   walkCup: walk({ stride: 1.24, swing: 0.24, over: (P, u) => ({ armR: cupR(1.13 + 0.006 * C(2 * TAU * u)) }) }),
   push: walk({ stride: 1.2, lean: 0.12, sway: 0.8, over: (P) => Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [0.4, 1.0, s * 0.17], pole: [-0.5, -1, s * 0.4], handM: palm(s, [0.5, -0.35, -s * 0.7], [0.2, -1, 0]) }])) }),
   leash: walk({ stride: 1.24, swing: 0.24, over: () => ({ armR: { to: [0.24, 1.0, 0.26], pole: [-0.7, -1, 0.3], handM: palm(R, [0.9, -0.35, 0.1], [0, -0.2, -1]) } }) }),
+  leashStand: loop(10, 48, (t) => { const P = stand(t, { weight: 0.4, shift: 0.5 }); return { ...P, armR: { to: [0.24, 1.0, 0.26], pole: [-0.7, -1, 0.3], handM: palm(R, [0.9, -0.35, 0.1], [0, -0.2, -1]) } }; }), // stoi ze smyczą w ręce; dłoń tam, gdzie HAND w dogs.js
   hands: walk({ stride: 1.24, swing: 0.2, sway: 1.1, over: (P, u, c) => ({ armR: { swing: 0.06 - 0.12 * c, out: 0.24, elbow: 0.16, twist: -0.1, hand: [0.05, 0] } }) }), // para za ręce: prawa ręka do partnera
   walkTalk: walk({ stride: 1.28, swing: 0.24, over: (P, u, c, s) => ({ headAbs: [0.3, 0.04 + 0.03 * s, 0.03], armR: { to: [0.27 + 0.03 * s, 1.1 + 0.05 * c, 0.19 + 0.05 * s], pole: [-0.5, -1, 0.5], handM: palm(R, [0.8, 0.3, -0.3 - 0.2 * c], [-0.1, 0.75, -0.7]) } }) }), // opowiada i gestykuluje
   walkSack: walk({ stride: 1.3, swing: 0.3, over: (P, u, c) => ({ armL: { swing: 0.02 - 0.1 * c, out: 0.13, elbow: 0.1, twist: 0.1, hand: [0.02, 0.1] } }) }),

@@ -1,6 +1,7 @@
 import { readProps, readSlabs, PROP } from '../data/props.js';
 import { inPolygon } from '../geo/polygon.js';
 import { Ground, YARD } from './podloze.js';
+import { MEADOWS } from './dogs.js';
 import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
 import { lessiPeople } from '../landmarks/lessi.js';
 import { toWorld, FRAME, BENCHES, SLAB, PITS, CANOPY, DOMES, PAVILION, hasZagroda } from '../skate/zagroda.js';
@@ -9,6 +10,7 @@ import { toWorld, FRAME, BENCHES, SLAB, PITS, CANOPY, DOMES, PAVILION, hasZagrod
 // Miejsce: { x, y, z, ang, clip, seed, opt } – opt trafia do person() w wardrobe.js.
 const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 const TAU = Math.PI * 2, HOLD = { phone: 'phone', call: 'phone', photo: 'phone', sitPhone: 'phone', lieRead: 'phone', drink: 'cup', sitDrink: 'cup', eat: 'wrap', guitar: 'guitar', bag: 'tote' };
+const DOG_STOPS = [[222, 62, 2.6], [300, 214, 0.5], [418, 196, 1.2], [-92, 240, -1.2], [30, -206, 0.4], [250, -66, 3], [120, 150, -0.6]]; // przystanęli z psem: x, z, dokąd patrzą
 const STILL = ['tote', 'backpack', 'cross'];
 
 // `stops`: przystanki obsługiwane przez boarding.js [{ cx, cz }]; tam czekają prawdziwi pasażerowie, więc pod wiatami nikt nie stoi na stałe.
@@ -112,6 +114,10 @@ export function planScenes(city, collision, stops = []) {
   const m = place(312, 204, 0, 2.6, 2.6), sounds = [];
   if (m) { const [x, z] = m, a = -2.1; add(x, z, a, 'guitar', 0.37, { woman: false, age: 0.36, fit: 'jeans', style: 'curly', without: [...STILL, 'sun', 'phones', 'cap'] }); props.push({ kind: 'case', x: x + Math.cos(a) * 1.15, z: z + Math.sin(a) * 1.15, ang: a + Math.PI / 2 }, { kind: 'amp', x: x - Math.sin(a) * 0.9 - Math.cos(a) * 0.3, z: z + Math.cos(a) * 0.9 - Math.sin(a) * 0.3, ang: a }); sounds.push({ kind: 'guitar', x, z });
     ['clap', 'photo', 'listen', 'crossed', 'drink', 'talk', 'clap', 'idle'].forEach((clip, k) => { const b = a - 0.95 + k * 0.27, r = 2.9 + (k % 2) * 0.55 + rnd(k, 51) * 0.3, X = x + Math.cos(b) * r, Z = z + Math.sin(b) * r; if (free(X, Z, 0.3)) add(X, Z, b + Math.PI, clip, rnd(k, 52), k === 2 ? { age: 0.12 } : {}); }); }
+
+  // Właściciele psów: na łące psy biegają luzem, a pan stoi z boku; dalej ludzie, którzy przystanęli z psem na smyczy.
+  MEADOWS.forEach(([X, Z, r, n], j) => { for (let k = 0; k < n; k++) for (let q = 0; q < 14; q++) { const a = j * 1.7 + (k / n) * 1.6 + q * 0.45, x = X + Math.cos(a) * (r + 0.6), z = Z + Math.sin(a) * (r + 0.6); if (!free(x, z, 0.5)) continue; add(x, z, a + Math.PI, 'leashStand', rnd(k + j * 7, 91), { without: ['tote'] }); spots.at(-1).dog = { n: 1, home: [X, Z, r] }; taken.push([x, z, 0.9]); break; } });
+  DOG_STOPS.forEach(([x, z, ang], k) => { const p = place(x, z, 0, 0.9, 0.9, true); if (!p) return; add(p[0], p[1], ang, 'leashStand', rnd(k, 93), { without: ['tote'] }); spots.at(-1).dog = { n: 1 }; taken.push([p[0], p[1], 1.6]); });
 
   if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, rnd(k, 61), {}, pitY(x, z)); }); // dno patelni
 

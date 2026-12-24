@@ -9,5 +9,5 @@ export function roleOf(seed) {
   // Prędkość swobodna w m/s: starsi 0,8–1,05, pary i rodziny wolniej niż samotni, kilka osób się spieszy.
   const pace = old ? 0.78 + u * 0.28 : role === 'kid' ? 0.92 + u * 0.2 : role === 'pair' ? 1.02 + v * 0.34 : role === 'stroller' ? 1.02 + v * 0.26 : u < 0.12 ? 1.62 + v * 0.2 : 1.12 + v * 0.44;
   const gap = role === 'pair' ? (hold ? 0.54 : 0.66) : role === 'kid' ? 0.46 : 0;
-  return { role, woman, age, old, hold, pace, gap, r: 0.27 + gap / 2 + (role === 'dog' ? 0.2 : role === 'trolley' ? 0.08 : 0), front: role === 'stroller' ? 0.9 : role === 'dog' ? 0.5 : 0 };
+  return { role, woman, age, old, hold, pace, gap, r: 0.27 + gap / 2 + (role === 'dog' ? 0.2 : role === 'trolley' ? 0.08 : 0), front: role === 'stroller' ? 0.9 : 0 };
 }

@@ -13,7 +13,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => M
 export class People {
   static of(scene) { return (scene.userData.people ??= new People(scene)); }
   constructor(scene) {
-    this.scene = scene; this.look = lookTexture(); this.free = 0; this.actors = new Set(); this.hooks = []; this.cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: false }; this.time = 0;
+    this.scene = scene; this.roof = Infinity; this.out = null; this.look = lookTexture(); this.free = 0; this.actors = new Set(); this.hooks = []; this.cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: false }; this.time = 0;
     const near = humanMaterial(clipTexture(), this.look, clipTexture().image.height), far = humanMaterial(clipTexture(), this.look, clipTexture().image.height, true);
     this.sets = [0, 1, 2].map((lod) => [false, true].map((w) => { const m = humanMesh(w, lod, lod === 2 ? far : near, CAP[lod]); scene.add(m); return m; }));
     for (const m of this.sets[0]) m.castShadow = false; for (const m of this.sets[1]) { m.onBeforeShadow = () => { m.geometry.instanceCount = m.own + m.extra; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.own; }; }
@@ -31,7 +31,7 @@ export class People {
     for (const h of this.hooks) h(dt, t, C);
     const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array; let g = 0;
     for (const a of this.actors) {
-      if (!a.live) continue; const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
+      if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) continue; /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
       if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) continue; } // poza kadrem (z zapasem na cień)
       const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] >= CAP[l]) continue;
       const i = n[l][w]++, m = this.sets[l][w], A = m.iA.array, B = m.iB.array, T = m.iTurn.array; A[i * 4] = a.x; A[i * 4 + 1] = a.y; A[i * 4 + 2] = a.z; A[i * 4 + 3] = a.ang; B[i * 4] = a.rowA; B[i * 4 + 1] = a.rowB; B[i * 4 + 2] = a.mix; B[i * 4 + 3] = a.tall; m.iId.array[i] = a.row; m.iFx.array[i * 2] = (a.inside ?? 0) + (a.grip ?? 0); m.iFx.array[i * 2 + 1] = a.lean ?? 0; T[i * 3] = a.turn ?? 0; T[i * 3 + 1] = a.nod ?? 0; T[i * 3 + 2] = a.twist ?? 0;
@@ -61,12 +61,12 @@ export function stride(a, dt) {
     if (v < 0.3 && Math.abs(a.swing ?? 0) > 0.7) { a.gait = Math.min(a.gait, 1.45); a.f += dt * 0.55; } } // obrót w miejscu: drobi nogami
   const full = rowOf(a.clip, a.f); if (a.gait <= 1) { a.rowA = full; a.rowB = full + c.low; a.mix = a.gait; } else { a.rowA = full + c.low; a.rowB = rowOf(a.rest, worldUniforms.uTime.value / CLIPS[a.rest].dur + a.shift); a.mix = a.gait - 1; }
 }
-const walker = (x) => ({ live: false, x: 0, y: 0, z: 0, ang: 0, f: x, shift: x, speed: 1, pace: 1.3, gait: 0, mix: 0, rowA: 1, rowB: 1, px: 0, pz: 0, rest: 'idle', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0 });
+const walker = (x) => ({ live: false, x: 0, y: 0, z: 0, ang: 0, f: x, shift: x, speed: 1, pace: 1.3, gait: 0, mix: 0, rowA: 1, rowB: 1, px: 0, pz: 0, rest: 'idle', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null });
 
 // Spojrzenie: głowa dochodzi do celu, a za dużym skrętem idzie kawałek tułowia. `want` w radianach, w lewo dodatnio.
 export function gaze(a, want, nod, dt, body = 0.3) { const k = Math.min(1, dt * 4.5), y = clamp(want, -1.15, 1.15); a.twist += (y * body - a.twist) * k * 0.7; a.turn += (y - a.twist - a.turn) * k; a.nod += (nod - a.nod) * k; }
 
-const GRIP = { push: 4, leash: 8, trolley: 8 }, CALM = { trolley: 'tow', walkPhone: 'phone', walkCall: 'call', walkBag: 'bag' };
+const GRIP = { push: 4, leash: 8, trolley: 8 }, CALM = { trolley: 'tow', leash: 'leashStand', walkPhone: 'phone', walkCall: 'call', walkBag: 'bag' };
 export class Crowd {
   constructor(scene, people) {
     this.pool = People.of(scene); this.walkers = people.map((p) => {
@@ -76,7 +76,7 @@ export class Crowd {
       else if (solo && !old) clip = fast ? (q < 0.12 ? 'walkCall' : clip) : q < 0.13 ? 'walkPhone' : q < 0.2 ? 'walkCall' : q < 0.28 ? 'walkCup' : q < 0.42 ? (w ? 'walkBag' : 'walkPocket') : clip; else if (role === 'pair' && !old && q < 0.4) clip = 'walkTalk';
       const opt = { age: p.age, woman: w }; opt.with = clip === 'walkPhone' || clip === 'walkCall' ? ['phone'] : clip === 'walkCup' ? [hash(s, 8) < 0.45 ? 'ice' : 'cup'] : clip === 'walkBag' ? ['tote'] : role === 'trolley' ? ['trolley'] : role === 'sack' ? ['sack'] : [];
       opt.without = ['hands', 'push', 'leash', 'walkPocket', 'trolley', 'walkTalk'].includes(clip) ? ['tote'] : clip === 'walkBag' ? ['backpack', 'cross'] : []; if (role === 'sack') opt.without = ['cross'];
-      a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'push', 'leash', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt));
+      a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'push', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt));
       if (p.gap) {
         const m = (a.mate = this.pool.add(walker(hash(s, 11)))), kid = role === 'kid', left = p.hold || kid; m.right = left || hash(s, 18) < 0.5; m.pace = p.pace; m.clip = kid ? 'kid' : p.hold ? 'handsL' : old ? 'old' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM'; m.calm = m.rest = 'idle';
         this.pool.dress(m, person(hash(s, 13), kid ? { age: 0.1, without: ['tote'] } : { age: clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), woman: hash(s, 15) < 0.75 ? !w : w, without: left ? ['tote', 'cross'] : [] }));
@@ -85,6 +85,7 @@ export class Crowd {
     });
     // Pasażer w pojeździe wygląda tak jak na przystanku: miejsca w pojazdach dostają numer wiersza wyglądu pieszego (crew.js).
     for (const a of this.walkers) { a.p.dress = { row: a.row, who: a.who }; if (a.mate) a.p.dress2 = { row: a.mate.row, who: a.mate.who }; }
+    this.pack = people.board?.W.pack; this.hand = [0, 0, 0];
     const S = people.board?.W.sim, buses = S?.cars.filter((c) => c.kind.big); if (S) people.board.crew = (v, unit) => { const l = this.pool.crew?.lists; return l?.get(v.kind ? `bus${buses.indexOf(v) + 32 * unit}` : `tram${S.trams.indexOf(v) + 31 * unit}`); };
     this.pool.hooks.push((dt, t, C) => this.step(dt, C));
   }
@@ -105,10 +106,16 @@ export class Crowd {
         if (d > 170) { m.live = false; continue; } m.swing = p.turn; m.ang = p.ang + a.face; m.x = p.x - s * h - c * a.back; m.z = p.z + c * h - s * a.back; m.y = a.y; if (deep) { m.px = m.x - c * p.v * dt; m.pz = m.z - s * p.v * dt; } m.rest = chat ? 'listen' : look ? 'hip' : m.calm; if (fresh || !m.live) { m.px = m.x; m.pz = m.z; m.speed = p.v; m.gait = 0; } m.live = true; m.fix = a.fix; m.glide = true; stride(m, dt); m.x += m.ox; m.z += m.oz;
       } else if (d < 90) {
         if (a.role === 'stroller') { const r = 0.80 * a.tall; X.stroller(a.x + c * r, a.y, a.z + s * r, a.ang, p.seed); }
-        else if (a.role === 'dog') { const g = (a.dog ??= { f: 0 }), q = p.seed * 50 + now * 0.25, u = 1.15 + 0.35 * Math.sin(q), v = 0.42 + 0.22 * Math.sin(q * 1.7); g.f += Math.max(0, a.speed) * dt; const x = a.x + u * c - v * s, z = a.z + u * s + v * c, T = a.tall; X.dog(x, a.y, z, a.ang + 0.18 * Math.cos(q), g.f, p.seed, [a.x + (0.30 * c - 0.27 * s) * T, a.y + 0.97 * T, a.z + (0.30 * s + 0.27 * c) * T], a.speed); }
+else if (p.pet) p.pet.tall = a.tall;
       }
       if (d < 50) { this.glance(a, m, p, C, d, now, dt, 1); if (m) this.glance(m, a, p, C, d, now, dt, -1); }
     }
+    this.walkDogs(dt, C, X);
+  }
+  // Psy pieszych i ludzi stojących w stałych miejscach (te zgłasza idlers.js przez `pool.dogs`).
+  walkDogs(dt, C, X) {
+    const K = this.pack; if (!K) return; if (this.pool.dogs) { K.settle(this.pool.dogs); this.pool.dogs = null; }
+    for (const d of K.list) { if (!d.live || d.y > this.pool.roof || this.pool.out?.(d.x, d.y, d.z)) continue; const h = d.host, r = Math.hypot(d.x - C.x, d.z - C.z); if (r > 90 || (r > 12 && (d.x - C.x) * C.fx + (d.z - C.z) * C.fz < -4)) continue; if (h.spot) d.tall = h.spot.who?.tall ?? 1; X.dog(d, K.hand(h, d.tall, this.hand), (x, z) => K.floor(h, x, z), dt, r > 30); }
   }
   // Siadanie na ławce i wstawanie: ruch `sitDown` tam i z powrotem, a pomiędzy nimi pętla `sit` od klatki zerowej. Po zejściu z ruchu postać stoi SEAT przed miejscem, więc nic nie przeskakuje.
   sitting(a, p, c, s, dt) {
