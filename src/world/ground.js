@@ -23,7 +23,7 @@ const contactMaterial = new THREE.MeshBasicMaterial({ color: '#000', vertexColor
 
 const KERB = surfaceMaterial('kerb', { depthWrite: true }); // jedyna nawierzchnia z wysokością, więc zapisuje głębię
 const BEHIND = [C.ground, C.ground, C.plaza, C.grass, C.cycle]; // kolejność jak w GROUND (streetscape.js)
-const COVER_SIZE = [[0.5, 0.34], [0.76, 0.76], [1.2, 0.6], [0.22, 0.22], null, [0.95, 0.62], [0.30, 2.6]]; // jak COVER w streetscape.js; 4 to pas dotykowy
+const COVER_SIZE = [[0.5, 0.34], [1.5, 1.5], [1.2, 0.6], [0.22, 0.22], null, [0.95, 0.62], [0.30, 2.6]]; // jak COVER w streetscape.js; 4 to pas dotykowy; właz ma wokół łatę asfaltu
 const COORDS = new Set(['path', 'minor', 'road', 'cycle', 'gutter', 'iron', 'trackBed', 'rail']); // warstwy ze współrzędnymi wzdłuż i w poprzek ulicy (atrybut aRoad)
 
 let plants = null;
@@ -65,11 +65,12 @@ export function buildGround(tile) {
     for (const k of [-1.3, 1.3]) { const X = x - s * k, Z = z + c * k, id = `${Math.round(X / 0.7)},${Math.round(Z / 0.7)}`; if (drawn.has(id)) continue; drawn.add(id); plate(L.marks, X, Z, a, 5, 0.1, C.mark); }
   }
   for (let i = 0; i < tile.zebra.length; i += 3) plate(L.zebra, tile.zebra[i] / 100, tile.zebra[i + 1] / 100, tile.zebra[i + 2] / 1000, 0.5, 4, C.mark);
-  const flat = (k, x, z, a, len, wid, type, col) => { // prostokąt z własnym układem współrzędnych
-    const c = Math.cos(a), s = Math.sin(a), v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * len) / 2, t = (j * wid) / 2; return L[k].vert(x + u * c - t * s, 0, z + u * s + t * c, 0, 1, 0, col, u, t, type, 0); }); L[k].tri(v[0], v[2], v[1]); L[k].tri(v[0], v[3], v[2]);
+  const flat = (k, x, z, a, len, wid, type, col, more = 0) => { // prostokąt z własnym układem współrzędnych
+    const c = Math.cos(a), s = Math.sin(a), v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * len) / 2, t = (j * wid) / 2; return L[k].vert(x + u * c - t * s, 0, z + u * s + t * c, 0, 1, 0, col, u, t, type, more); }); L[k].tri(v[0], v[2], v[1]); L[k].tri(v[0], v[3], v[2]);
   };
   const cov = tile.covers ?? [], tact = tile.tact ?? [], fills = tile.fills ?? [];
-  for (let i = 0; i < cov.length; i += 4) flat('iron', cov[i + 1] / 100, cov[i + 2] / 100, cov[i + 3] / 1000, ...COVER_SIZE[cov[i]], cov[i], C.curb);
+  const painted = (x, z) => [[tile.zebra, 3, 3.2], [tile.arrows ?? [], 4, 3.2], [tile.stops ?? [], 4, 2.6]].some(([l, n, d]) => { for (let i = 0; i < l.length; i += n) if (Math.hypot(l[i] / 100 - x, l[i + 1] / 100 - z) < d) return true; return false; });
+  for (let i = 0; i < cov.length; i += 4) flat('iron', cov[i + 1] / 100, cov[i + 2] / 100, cov[i + 3] / 1000, ...COVER_SIZE[cov[i]], cov[i], C.curb, painted(cov[i + 1] / 100, cov[i + 2] / 100) ? 0 : 1);
   for (let i = 0; i < tact.length; i += 4) flat('iron', tact[i] / 100, tact[i + 1] / 100, tact[i + 2] / 1000, tact[i + 3] / 100, 0.8, 4, C.curb);
   for (let i = 0; i < fills.length; i += 6) corner(L.road, fills.slice(i, i + 6).map((v) => v / 100));
   const kerbs = buildKerbs(tile.kerbs ?? [], L.gutter, tile.slabs);
