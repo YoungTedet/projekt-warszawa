@@ -55,7 +55,7 @@ const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.
 if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
 if (hasZagroda(city.bounds)) PLACES.push({ name: 'Skatepark Zagroda', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
 hud.setPlaces(PLACES);
-const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') });
+const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post;
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
 const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej

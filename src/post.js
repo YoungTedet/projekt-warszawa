@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ready } from './world/shaders.js';
 import { worldUniforms } from './world/shared.js';
 import { light, meter, toneBack } from './world/light.js';
 
@@ -72,7 +73,7 @@ const FINAL = `varying vec2 vUv; uniform sampler2D tMap, tAo, tBloom, tShaft; un
 
 export class Post {
   constructor(renderer, scene, camera) {
-    Object.assign(this, { r: renderer, scene, camera, enabled: true, samples: 4, ao: 2, bloom: true, shafts: true, sharp: 0.6, w: 0, h: 0, size: new THREE.Vector2(), levels: [] });
+    Object.assign(this, { r: renderer, scene, camera, enabled: true, lazy: true, samples: 4, ao: 2, bloom: true, shafts: true, sharp: 0.6, w: 0, h: 0, size: new THREE.Vector2(), levels: [] });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.quad.frustumCulled = false;
     const mat = (fragmentShader, uniforms, extra) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...extra }), v = (value) => ({ value });
@@ -95,6 +96,12 @@ export class Post {
     [this.rayA, this.rayB] = [0, 1].map(() => rt(w >> 2, h >> 2, THREE.UnsignedByteType, THREE.RedFormat)); this.mFinal.uniforms.uPx.value.set(1 / w, 1 / h); this.mFinal.uniforms.tShaft.value = this.rayB.texture;
     this.eye.tDepth.value = depthTexture; this.mAo[0].uniforms.uPx.value.set(1 / W, 1 / H); this.mBlur.uniforms.tAo.value = this.aoA.texture;
     Object.assign(this.mFinal.uniforms, { tMap: { value: this.main.texture }, tAo: { value: this.aoB.texture }, tBloom: { value: this.levels[0].texture } });
+  }
+  // Programy przejść wysłane razem, zanim któreś zostanie użyte. `lazy` gaśnie, gdy obraz jest już widoczny: wtedy przejścia rysują się zawsze.
+  prepare() {
+    this.hold = true; const { r } = this, old = r.getRenderTarget(), list = [[this.mAo[this.ao === 1 ? 0 : 1], this.aoA], [this.mBlur, this.aoB], [this.mDown, this.levels[0]], [this.mUp, this.levels[0]], [this.mShaft, this.rayA], [this.mMeter, this.tiles], [this.mTally, this.dot], [this.mFinal, null]];
+    try { for (const [m, target] of list) { this.quad.material = m; r.setRenderTarget(target); r.compile(this.quad, this.cam); } } catch (e) { console.warn('Shadery obrazu przygotują się przy użyciu:', e.message); } finally { r.setRenderTarget(old); }
+    ready(r, 15000).finally(() => { this.hold = false; });
   }
   pass(material, target) { this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.quad, this.cam); }
   // Siła smug: tylko za dnia, gdy słońce jest w kadrze lub tuż obok, najmocniej przy niskim słońcu; pod ziemią ich nie ma.
@@ -120,9 +127,9 @@ export class Post {
   }
   render() {
     const { r, camera, eye } = this;
-    if (!this.enabled) { r.setRenderTarget(null); r.render(this.scene, camera); return; }
+    if (!this.enabled) { this.hold = false; r.setRenderTarget(null); r.render(this.scene, camera); return; }
     r.getDrawingBufferSize(this.size); if (this.size.x !== this.w || this.size.y !== this.h || this.samples !== this.was) this.resize(this.size.x, this.size.y);
-    r.setRenderTarget(this.main); r.render(this.scene, camera);
+    if (this.hold === undefined) this.prepare(); r.setRenderTarget(this.main); r.render(this.scene, camera); if (this.hold && this.lazy) return; // płótno jest jeszcze zasłonięte (World.veil)
     const auto = r.autoClear, info = r.info.autoReset; r.autoClear = false; r.info.autoReset = false;
     const e = camera.projectionMatrix.elements; eye.uCam.value.setFromMatrix4(camera.matrixWorld); eye.uTan.value.set(1 / e[0], 1 / e[5]); eye.uAB.value.set(e[10], e[14]); eye.uEye.value = camera.matrixWorld.elements[13]; eye.uRev.value = camera.reversedDepth ? 1 : 0;
     this.measure();

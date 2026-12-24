@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ready } from './shaders.js';
 import { under, UNDER_GLSL } from '../underground/light.js';
 
 // Wspólny model światła dla wszystkich materiałów Lambert i Phong. Zamiast dopisywać go do każdego shadera osobno,
@@ -245,7 +246,7 @@ export class LightMaps {
   pass(material, rt) { this.quad.material = material; this.draw(this.quad, rt, false); }
   // Raz na kilkanaście klatek sprawdza, czy doszły budynki lub latarnie; jeśli tak, przelicza mapy, po jednym kroku na klatkę.
   step(n) {
-    if (this.jobs.length) { this.jobs.shift()(); return; }
+    if (this.wait) return; if (this.jobs.length) { this.jobs.shift()(); return; }
     if (n % (this.calm > 8 ? 300 : 30)) return; // po zbudowaniu miasta zagląda rzadko
     const solid = [], heads = [], shops = [], fixed = []; let k = 0;
     this.scene.traverse((o) => {
@@ -259,8 +260,16 @@ export class LightMaps {
     k += hallSpots.length; const sign = `${solid.length}|${heads.length}|${shops.length}|${k}`; if (!solid.length) return;
     if (sign === this.sign) { this.calm++; return; } this.calm = 0;
     if (sign !== this.seen) { this.seen = sign; return; } // czekamy, aż przestanie przybywać
-    this.sign = sign;
+    this.sign = sign; if (!this.fitted) this.fit(solid);
     this.jobs = [() => this.heights(solid), () => this.pass(this.mOpen, maps.open), () => this.lamps(heads, shops, fixed), ...this.bounceJobs(), () => this.readBack()];
+  }
+  // Shadery map kompilują się obok gry, a liczenie rusza, gdy są gotowe (najpóźniej po 15 s).
+  fit(solid) {
+    this.fitted = this.wait = true;
+    this.mCopy ??= new THREE.ShaderMaterial({ vertexShader: QUAD, fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(clamp(textureLod(t, vUv, 0.).xyz, 0., 1.), 1.); }', uniforms: { t: { value: maps.open.texture } }, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending });
+    const r = this.r, old = r.getRenderTarget(), { geometry } = solid[0], list = [[this.quad, this.mOpen, maps.open], [this.quad, this.mShade, this.s], [this.quad, this.mBounce, maps.bounce], [this.quad, this.mCopy, maps.open], [this.quad, this.mLamp, maps.lamp], [new THREE.Mesh(geometry), this.mHeight, this.h], [new THREE.InstancedMesh(geometry, this.mHeight, 1), this.mHeight, this.h]];
+    try { for (const [o, m, rt] of list) { o.material = m; r.setRenderTarget(rt); r.compile(o, this.cam); } } catch (e) { console.warn('Shadery map światła przygotują się przy użyciu:', e.message); } finally { r.setRenderTarget(old); }
+    ready(r, 15000).finally(() => { this.wait = false; });
   }
   bounceJobs() { return [() => this.pass(this.mShade, this.s), () => this.pass(this.mBounce, maps.bounce)]; }
   setSun(dir, lamps) { for (const m of this.glows) m.visible = lamps; this.sun.value.set(dir.x, dir.y, dir.z, 0); if (this.sign) this.jobs.push(...this.bounceJobs()); }
@@ -292,7 +301,6 @@ export class LightMaps {
   // Zgrubna kopia odsłonięcia nieba dla procesora: na jej podstawie sky.js dobiera ekspozycję jak automat aparatu.
   readBack() {
     const n = 128, rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.UnsignedByteType, depthBuffer: false }), buf = new Uint8Array(n * n * 4);
-    this.mCopy ??= new THREE.ShaderMaterial({ vertexShader: QUAD, fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(clamp(textureLod(t, vUv, 0.).xyz, 0., 1.), 1.); }', uniforms: { t: { value: maps.open.texture } }, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending });
     this.pass(this.mCopy, rt); this.r.readRenderTargetPixelsAsync(rt, 0, 0, n, n, buf).then(() => { this.cpu = { n, buf }; this.ready = true; rt.dispose(); }).catch(() => rt.dispose());
   }
   openAt(x, y, z) {

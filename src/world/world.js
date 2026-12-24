@@ -15,6 +15,7 @@ import { buildStreet } from './street.js';
 import { buildFountains } from './fountains.js';
 import { view, sees } from './view.js';
 import { layout } from './geometry.js';
+import { compile, submit, ready } from './shaders.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
@@ -34,23 +35,22 @@ export class World {
     try { render(); } finally { S.children = all; }
   }
   // Podczas wczytywania siatka z nowym rodzajem shadera czeka poza obrazem (warstwy = 0), aż przeglądarka skompiluje go obok. Rysowana od razu zatrzymywała grę:
-  // przy pierwszym uruchomieniu, bez zapamiętanych shaderów, razem na kilkanaście sekund. Kamerę i cel rysowania bierzemy z poprzedniej klatki; kończy się w gather().
+  // przy pierwszym uruchomieniu, bez zapamiętanych shaderów, razem na kilkanaście sekund. Kamerę i cel rysowania bierzemy z poprzedniej klatki; kończy się w warm(), a do tego czasu przepuszcza też pule i ludzi, którzy doszli po gather().
   // Zwraca false, dopóki nie jest gotowe wszystko, co stało w scenie na starcie (najwyżej 20 s): do tego czasu obraz czeka w całości, żeby nie było widać dziur w ziemi.
   admit() {
-    if (this.pools) return true; const S = this.scene; if (!this.gate) { this.gate = { kinds: new Map(), known: new WeakSet(), ctx: null }; const before = S.onBeforeRender; S.onBeforeRender = (r, s, camera, target) => { before.call(S, r, s, camera, target); if (!this.gate) return; if (!this.gate.ctx) this.veil(r, true); this.gate.ctx = { r, camera, target }; }; }
+    if (this.warmed) return true; const S = this.scene; if (!this.gate) { this.gate = { kinds: new Map(), known: new WeakMap(), ctx: null }; const before = S.onBeforeRender; S.onBeforeRender = (r, s, camera, target) => { before.call(S, r, s, camera, target); if (!this.gate) return; if (!this.gate.ctx) this.veil(r, true); this.gate.ctx = { r, camera, target }; }; }
     const { kinds, known, ctx } = this.gate, fresh = [];
     S.traverse((o) => {
-      if (known.has(o) || (!o.isMesh && !o.isPoints && !o.isLine)) return; known.add(o); const g = o.geometry, k = [[].concat(o.material).map((m) => m.uuid), !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, Object.keys(g.attributes).sort().join()].join('|');
+      if (known.get(o) === !!o.instanceColor || (!o.isMesh && !o.isPoints && !o.isLine)) return; known.set(o, !!o.instanceColor); /* barwy egzemplarzy dochodzą czasem później i zmieniają shader */ const g = o.geometry, k = [[].concat(o.material).map((m) => m.uuid), !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, o.castShadow && (o.customDepthMaterial?.uuid ?? true), Object.keys(g.attributes).sort().join()].join('|');
       let q = kinds.get(k); if (!q) { kinds.set(k, (q = { ready: false, wait: [] })); fresh.push([o, q]); } if (!q.ready) { q.wait.push([o, o.layers.mask]); o.layers.mask = 0; }
     });
     if (!ctx) { this.gate.first = [...(this.gate.first ?? []), ...fresh]; return true; } if (this.gate.first) { fresh.unshift(...this.gate.first); this.gate.first = null; this.gate.start = { all: fresh.map((f) => f[1]), at: performance.now() }; }
-    const { start } = this.gate; if (start?.all && (start.all.every((q) => q.ready) || performance.now() - start.at > 20000)) { start.all = null; this.veil(ctx.r, false); } if (!fresh.length) return !start?.all;
-    const { r, camera, target } = ctx, old = r.getRenderTarget(); r.setRenderTarget(target);
-    const jobs = fresh.map(([o]) => { const kids = o.children; o.children = []; try { return r.compileAsync(o, camera, S).catch(() => {}); } catch { return null; } finally { o.children = kids; } });
-    Promise.all(jobs).then(() => { for (const f of fresh) this.enter(f[1]); }); // co doszło razem, pokazuje się razem
-    r.setRenderTarget(old); return !start?.all;
+    const { start } = this.gate; if (start?.all && ((start.all.every((q) => q.ready) && !this.post?.hold) || performance.now() - start.at > 20000)) { start.all = null; this.veil(ctx.r, false); } if (!fresh.length) return !start?.all;
+    const { r, camera, target } = ctx;
+    compile(r, fresh.map((f) => f[0]), camera, S, target).catch((e) => console.warn('Shadery:', e.message)).then(() => { for (const f of fresh) this.enter(f[1]); }); // co doszło razem, pokazuje się razem; po błędzie też, zwykłą drogą three
+    return !start?.all;
   }
-  veil(r, on) { if (r.domElement?.style) r.domElement.style.visibility = on ? 'hidden' : ''; } // pierwsza klatka służy tylko poznaniu kamery i jest pusta, więc płótno czeka schowane
+  veil(r, on) { if (!on && this.post) this.post.lazy = false; if (r.domElement?.style) r.domElement.style.visibility = on ? 'hidden' : ''; } // pierwsza klatka służy tylko poznaniu kamery i jest pusta, więc płótno czeka schowane
   enter(q) { if (q.ready) return; q.ready = true; for (const [o, mask] of q.wait) if (!o.layers.mask) o.layers.mask = mask; q.wait = []; this.onTile(); } // maska zmieniona w międzyczasie (ciało gracza) zostaje
   sortFrom(x, z) {
     const T = this.city.tileSize;
@@ -125,7 +125,6 @@ export class World {
   // Ten sam model (latarnia, balkon, drzewo) stoi w kilkudziesięciu kaflach. Zamiast rysować każdy kafel osobno, zbieramy egzemplarze w jedną pulę na model,
   // wypełnianą tylko kaflami w kadrze i w zasięgu (visible i geometry ustawia updateLod). Siatki kafli zostają w scenie wyłącznie dla mapy cieni (warstwa 1).
   gather() {
-    if (this.gate) { for (const q of this.gate.kinds.values()) this.enter(q); if (this.gate.ctx) this.veil(this.gate.ctx.r, false); this.gate = null; }
     const found = new Map(); this.scene.updateMatrixWorld();
     this.scene.traverse((o) => {
       if (!o.isInstancedMesh || !o.count || o.children.length || o.instanceMatrix.usage === THREE.DynamicDrawUsage || !/^kafel|^dalekie/.test(o.parent?.name || o.parent?.parent?.name || '')) return;
@@ -151,13 +150,11 @@ export class World {
   // Przygotowuje na karcie shadery wszystkiego, co stoi w scenie, zanim gracz na to spojrzy. Bez tego pierwszy obrót kamery zatrzymywał grę nawet na sekundę.
   // Po kilka naraz, w tle; `target` = cel, do którego rysujemy miasto (od niego zależy wariant shadera), null = wprost na ekran.
   async warm(renderer, camera, target = null) {
-    const found = new Map(); this.scene.traverse((o) => { if (!o.isMesh && !o.isPoints && !o.isLine) return; for (const m of [].concat(o.material)) { const k = [m.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, Object.keys(o.geometry.attributes).sort().join()].join('|'); if (!found.has(k)) found.set(k, o); } });
+    const found = new Map(); this.scene.traverse((o) => { if (!o.isMesh && !o.isPoints && !o.isLine) return; for (const m of [].concat(o.material)) { const k = [m.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, o.castShadow && (o.customDepthMaterial?.uuid ?? true), Object.keys(o.geometry.attributes).sort().join()].join('|'); if (!found.has(k)) found.set(k, o); } });
     const list = [...new Set(found.values())];
-    for (let i = 0; i < list.length; i += 4) {
-      const old = renderer.getRenderTarget(), jobs = []; renderer.setRenderTarget(target);
-      for (const o of list.slice(i, i + 4)) { const kids = o.children; o.children = []; try { jobs.push(renderer.compileAsync(o, camera, this.scene)); } catch (e) { console.warn('Shader przygotuje się przy pierwszym użyciu:', o.name, e.message); } finally { o.children = kids; } }
-      renderer.setRenderTarget(old); await Promise.race([Promise.allSettled(jobs), new Promise((r) => setTimeout(r, 3000))]);
-    }
+    for (let i = 0; i < list.length; i += 4) { submit(renderer, list.slice(i, i + 4), camera, this.scene, target); await new Promise((r) => setTimeout(r, 8)); } // wysłanie jest krótkie, kompilują się wszystkie naraz
+    await ready(renderer, 30000);
+    if (this.gate) { for (const q of this.gate.kinds.values()) this.enter(q); this.gate = null; } this.warmed = true;
     await this.prime(renderer, camera, target);
   }
   // Gotowy shader to za mało: przy pierwszym użyciu three czyta jego opis, karta składa stan rysowania i dostaje wierzchołki, a to zatrzymywało obrót kamery na 50–100 ms.

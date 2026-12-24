@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 import { light, LightMaps, HAZE, meter } from './light.js';
+import { ready } from './shaders.js';
 
 // Pory dnia przełączane klawiszem N: Warszawa (52,2° N) w połowie czerwca. Azymut od północy zgodnie z zegarem.
 // fog: początek i koniec mgły w metrach; kończy się przed skrajem dalekiego tła (config/far.js), więc horyzont nie ma krawędzi. haze: zasięg mgiełki powietrza.
@@ -122,6 +123,11 @@ export class Sky {
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
     quad.frustumCulled = false; const j = (this.baking[t.id] = { quad, scene: new THREE.Scene(), x: 0, rt: new THREE.WebGLRenderTarget(4096, 1024, { depthBuffer: false, wrapS: THREE.RepeatWrapping }) }); j.scene.add(quad); return j;
   }
+  // Shader nieba kompiluje się obok gry; dopóki nie jest gotowy, paski czekają.
+  fit(j) {
+    const r = this.renderer, old = r.getRenderTarget(); try { r.setRenderTarget(j.rt); r.compile(j.scene, (this.flat ??= new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1))); } catch (e) { console.warn('Shader nieba przygotuje się przy użyciu:', e.message); } finally { r.setRenderTarget(old); }
+    return ready(r, 15000).finally(() => { j.fit = true; });
+  }
   strip(t, j, width) {
     const r = this.renderer, { rt } = j, old = r.getRenderTarget(), shadows = r.shadowMap.needsUpdate;
     rt.scissor.set(j.x, 0, Math.min(width, rt.width - j.x), rt.height); rt.scissorTest = true; j.x += width;
@@ -134,13 +140,13 @@ export class Sky {
     new THREE.TextureLoader().loadAsync(`${import.meta.env?.BASE_URL ?? '/'}${p.file}`).then((map) => {
       map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.RepeatWrapping; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
       const j = this.begin(t, new THREE.ShaderMaterial({ uniforms: { tPhoto: { value: map }, turn: { value: (p.az - t.az) / 360 }, power: { value: p.gain } }, fragmentShader: PHOTO }));
-      this.strip(t, j, j.rt.width); map.dispose(); this.photos[t.id] = 'jest';
+      return this.fit(j).then(() => { if (!this.clouds[t.id]) this.strip(t, j, j.rt.width); map.dispose(); this.photos[t.id] = 'jest'; });
     }).catch((e) => { console.warn('Niebo ze zdjęcia nie wczytało się, zostaje liczone:', e?.message ?? p.file); this.photos[t.id] = 'brak'; delete this.baking[t.id]; }).finally(() => { if (this.tone === t) this.show(t); });
   }
   show(t) { const wait = this.photos[t.id] === 'czeka'; this.uniforms.tClouds.value = wait ? this.blank : this.bake(t); this.uniforms.photo.value = this.photos[t.id] === 'jest' ? 1 : 0; }
   prepare() {
     const t = TIMES.find((q) => !this.clouds[q.id] && this.photos[q.id] !== 'czeka' && !(PHOTOS[q.id] && !(q.id in this.photos))); if (!t) { this.prepared = true; return; }
-    if (!this.baking[t.id]) { this.begin(t); return; }
+    if (!this.baking[t.id]) { this.fit(this.begin(t)); return; } if (!this.baking[t.id].fit) return;
     this.strip(t, this.baking[t.id], 16);
   }
   set(i) {
