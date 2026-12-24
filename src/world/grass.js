@@ -4,7 +4,7 @@ import { worldUniforms } from './shared.js';
 import { foliageAtlas, tileUV, TILE } from './flowers-atlas.js';
 
 const cellHash = (i, j, k) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-export const GRASS_COLOR = '#506e38';
+export const GRASS_COLOR = '#546c3a';
 
 // Mapa 0,5 m: gdzie jest trawa, a gdzie coś ją przykrywa. Obszary OSM wychodzą poza kafel, więc mapa jest jedna.
 const S = 0.5, W = 3600, H = 3000, X0 = -1000, Z0 = -720, GRASS = 1, COVER = 2, BED = 4;
@@ -162,7 +162,7 @@ export function plantMaterial(key, { size, tone = '', color, fade, sway }) {
 function lawnRing({ tile, r0, r1, step: gap, w, h, edge, fade, size, cap, move }) {
   const c = `vec3(${[base.r, base.g, base.b].map((v) => v.toFixed(4)).join(', ')})`;
   const material = plantMaterial(`trawa${r1}`, { size, fade, sway: 0.010, tone: 'vTone = grassTone(vP, vWild);',
-    color: `diffuseColor.rgb = ${c} * vTone * (0.50 + 1.0 * lf.r) * mix(vec3(1.), vec3(1.75, 1.32, 1.05), step(0.83, lf.g) * (0.25 + 0.6 * vWild));` });
+    color: `diffuseColor.rgb = ${c} * vTone * (0.42 + 1.05 * lf.r) * mix(0.82, 1.20, vH) * mix(vec3(1.), vec3(1.75, 1.32, 1.05), step(0.83, lf.g) * (0.25 + 0.6 * vWild));` });
   const m = followMesh(crossCards(tile, 2, w, h), material, {
     cap: Math.ceil(cap * 1.6), step: move, maxY: r1 < 20 ? 9 : 16,
     fill(x, z, a, b, cap) {

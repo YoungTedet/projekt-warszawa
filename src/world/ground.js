@@ -12,8 +12,8 @@ import { dashes, drawMarkings } from './markings.js';
 // decyduje wyłącznie kolejność rysowania, więc warstwy nie mogą migotać.
 const LAYERS = ['parking', 'grass', 'bed', 'path', 'plaza', 'minorCurb', 'curb', 'minor', 'road', 'gutter', 'cycle', 'water', 'trackBed', 'rail', 'marks', 'zebra', 'iron'];
 const C = Object.fromEntries(Object.entries({
-  alley: '#83817d', trail: '#8d7a5c', ground: '#a5a098', grass: GRASS_COLOR, bed: '#4a3c2e', pitch: '#a08a6a', plaza: '#a29b90', parking: '#7d7c7a', curb: '#c4bfb5', kerbFlush: '#9d998f', gutter: '#8b867d',
-  road: '#5d5e5f', cycle: '#83817e', cycleRed: '#98443a', water: '#4f7f95', trackBed: '#8b8781', sedum: '#6f7f45', platform: '#a19d96', rail: '#3d3e42', mark: '#e2e1da',
+  alley: '#767573', trail: '#8d7a5c', ground: '#94918c', grass: GRASS_COLOR, bed: '#4a3c2e', pitch: '#a08a6a', plaza: '#94908a', parking: '#6d6d6d', curb: '#b3afa8', kerbFlush: '#9d998f', gutter: '#8b867d',
+  road: '#5d5e5f', cycle: '#83817e', cycleRed: '#98443a', water: '#4f7f95', trackBed: '#878480', sedum: '#6f7f45', platform: '#a19d96', rail: '#3d3e42', mark: '#e2e1da',
 }).map(([k, v]) => [k, new THREE.Color(v)]));
 const AREA = { grass: ['grass', C.grass], pitch: ['grass', C.pitch], plaza: ['plaza', C.plaza], parking: ['parking', C.parking], water: ['water', C.water] };
 

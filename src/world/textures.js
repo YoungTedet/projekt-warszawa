@@ -5,7 +5,7 @@ import { worldUniforms } from './shared.js';
 // średniej (0,5 = bez zmiany), gb normalną, a czwarty kanał: chropowatość, w cegle 1 = cegła i 0 = spoina, w trawie 1 = zielona i 0 = sucha.
 // Kolor zostaje z danych i wzorów w kodzie, tekstura daje sam materiał, więc barwy budynków i układ płyt się nie zmieniają.
 // Pliki dochodzą po starcie; do tego czasu (uTexIn = 0) działa sam wzór z kodu, a potem faktura pojawia się płynnie.
-const LAYERS = [['asfalt', 4.04], ['granit', 2.4], ['beton', 2.12], ['tynk', 2.0], ['kamien', 2.0], ['cegla', 1.4], ['trawa', 2.0], ['ziemia', 2.07], ['kora', 2.15], ['papa', 2.2]]; // plik w public/tex i bok kafla w metrach
+const LAYERS = [['asfalt', 4.04], ['granit', 2.4], ['beton', 2.12], ['tynk', 2.0], ['kamien', 2.0], ['cegla', 1.4], ['trawa', 2.0], ['ziemia', 2.07], ['kora', 2.15], ['papa', 2.2], ['spekany', 3.0]]; // plik w public/tex i bok kafla w metrach
 export const TEX = Object.fromEntries(LAYERS.map(([k], i) => [k, i]));
 const SIZE = 1024;
 

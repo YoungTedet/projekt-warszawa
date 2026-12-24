@@ -14,7 +14,8 @@ Pliki w `public/tex/` pochodzą z Poly Haven na licencji CC0 (<https://polyhaven
 | `ziemia.webp` | ziemia, przedepty | <https://polyhaven.com/a/dirt_floor> | eye-candy.xyz | 2,07 m |
 | `kora.webp` | kora spękana | <https://polyhaven.com/a/bark_willow_02> | Charlotte Baglioni | 2,15 m |
 | `papa.webp` | papa na dachach | <https://polyhaven.com/a/tarred_gravel> | Dimitrios Savva | 2,20 m |
+| `spekany.webp` | stary, popękany asfalt (płatami na alejkach, parkingach i jezdniach) | <https://polyhaven.com/a/asphalt_02> | Rob Tuytel | 3,00 m |
 
 ## Format
 
-Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden pod drugim: jasność względem średniej (0,5 = bez zmiany), normalna x, normalna y, czwarty kanał (chropowatość; w cegle 1 = cegła, 0 = spoina; w trawie 1 = zielona, 0 = sucha). Barwa z oryginałów nie jest używana, bo kolor daje miasto. Pliki rozpakowuje `src/world/textures-worker.js`, a w pamięci karty tworzą jedną tablicę 1024 × 1024 × 10, około 56 MB z mipmapami. Pobieranie: 10,3 MB, po starcie gry.
+Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden pod drugim: jasność względem średniej (0,5 = bez zmiany), normalna x, normalna y, czwarty kanał (chropowatość; w cegle 1 = cegła, 0 = spoina; w trawie 1 = zielona, 0 = sucha). Jasność to luminancja liniowa podzielona przez średnią; w `spekany.webp` ma złagodzony kontrast (potęga 0,62) i przytłumione plamy większe niż ćwierć kafla. Barwa z oryginałów nie jest używana, bo kolor daje miasto. Pliki rozpakowuje `src/world/textures-worker.js`, a w pamięci karty tworzą jedną tablicę 1024 × 1024 × 11, około 62 MB z mipmapami. Pobieranie: 12 MB, po starcie gry.

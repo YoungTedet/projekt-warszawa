@@ -67,7 +67,8 @@ const COMMON = `
     { // manekiny na podeście metr za szybą
       vec2 m = at + vec2(tx, ty) * 0.9; float id = floor(m.x / 0.95), n = nHash(vec2(id, s * 37. + 1.)), x = abs((fract(m.x / 0.95) - 0.5) * 0.95 + (n - 0.5) * 0.25), y = m.y - 0.30, w = mw * 1.2 + 0.003, on = step(u1 > 0.62 ? 0.80 : 0.45, n) * fd;
       #define FIG(d_) (1. - smoothstep(-w, w, (d_)))
-      vec3 top = goods(fract(n * 13.)), low = goods(fract(n * 31. + 0.2)) * 0.8, skin = vec3(0.50, 0.46, 0.41); float dress = step(0.6, fract(n * 47.));
+      vec3 top = goods(fract(n * 13.)), low = goods(fract(n * 31. + 0.2)) * 0.8; top = mix(vec3(dot(top, vec3(0.33))), top, 0.45) * (0.72 + 0.4 * smoothstep(0.16, 0., x)); low = mix(vec3(dot(low, vec3(0.33))), low, 0.35) * 0.75; // ubrania stonowane i zaokrąglone cieniem
+      vec3 skin = vec3(0.50, 0.46, 0.41); float dress = step(0.6, fract(n * 47.));
       float torso = mix(mix(0.150, 0.118, smoothstep(0.86, 1.06, y)), 0.192, smoothstep(1.08, 1.36, y)) * (1. - 0.72 * smoothstep(1.37, 1.47, y)), arm = abs(x - 0.205 - 0.10 * (1.36 - y) * (0.6 + 0.8 * fract(n * 61.))) - 0.034;
       float legs = max(abs(x - 0.075) - mix(0.036, 0.068, smoothstep(0.05, 0.85, y)), max(-y, y - 0.90)), skirt = max(x - mix(0.25, 0.13, smoothstep(0.42, 0.98, y)), max(0.42 - y, y - 1.0));
       c = mix(c, dress > 0.5 ? skin : low, on * FIG(legs)); c = mix(c, skin, on * FIG(max(x - 0.042, max(1.42 - y, y - 1.58)))); c = mix(c, skin, on * FIG(length(vec2(x, (y - 1.65) * 0.74)) - 0.082));

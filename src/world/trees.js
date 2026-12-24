@@ -28,7 +28,7 @@ const SPECIES = [
   { name: 'klon', tile: TILE.klon, h: [10, 17], t0: 0.21, r: 0.32, prof: dome(0.13, 0.6), up: 0.7, k: 0.36, s: 1.5, dens: 1, trunk: 0.016, tint: '#4d7030', bark: ['#6b655c', 0] },
   { name: 'platan', tile: TILE.platan, h: [13, 20], t0: 0.24, r: 0.35, prof: dome(0.14, 0.72), up: 0.8, k: 0.32, s: 1.55, dens: 0.92, trunk: 0.019, tint: '#6b8240', bark: ['#a59c85', 1] },
   { name: 'jesion', tile: TILE.jesion, h: [14, 21], t0: 0.29, r: 0.27, prof: dome(0.12, 0.7), up: 1.3, k: 0.36, s: 1.7, dens: 0.95, trunk: 0.0145, tint: '#527238', bark: ['#6d675c', 0] },
-  { name: 'topola', tile: TILE.topola, h: [18, 26], t0: 0.22, r: 0.22, prof: dome(0.16, 0.6), up: 1.7, k: 0.40, s: 1.6, dens: 1, trunk: 0.017, tint: '#5f7c43', bark: ['#6d685f', 0] },
+  { name: 'topola', tile: TILE.topola, h: [18, 26], t0: 0.22, r: 0.22, prof: dome(0.16, 0.6), up: 1.7, k: 0.40, s: 1.6, dens: 1, trunk: 0.017, tint: '#57733d', bark: ['#6d685f', 0] },
   { name: 'kasztan', tile: TILE.kasztan, h: [11, 17], t0: 0.18, r: 0.34, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.17 + 0.83 * t) ** 0.85) ** 0.5, up: 0.7, k: 0.34, s: 1.7, dens: 1, trunk: 0.019, tint: '#43672a', bark: ['#625b53', 0] },
   { name: 'glediczja', tile: TILE.jesion, h: [6.5, 9], t0: 0.30, r: 0.30, prof: dome(0.20, 0.8), up: 0.8, k: 0.36, s: 1.35, dens: 0.40, trunk: 0.0095, tint: '#7f9f45', bark: ['#6a6157', 2] },
   { name: 'młode', tile: TILE.mlode, h: [6, 9.5], t0: 0.30, r: 0.19, prof: dome(0.14, 0.8), up: 1.4, k: 0.42, s: 1.0, dens: 0.55, trunk: 0.0085, tint: '#67883a', bark: ['#7b7264', 2] },
@@ -191,8 +191,8 @@ function makeMaterial(far) {
           ${far ? '' : 'lf.a *= smoothstep(0.7, 1.8, distance(tPos, cameraPosition)); // karty tuż przy oku znikają'}
           vec3 fn = cross(dFdx(vViewPosition), dFdy(vViewPosition)); // karta widziana z boku zanika, zamiast rysować smugę
           lf.a *= smoothstep(0.16, 0.46, abs(dot(normalize(fn), normalize(vViewPosition)))); if (lf.a < 0.02) discard;
-          diffuseColor = vec4(tTint * (0.30 + 1.30 * lf.r), lf.a); float pale = smoothstep(0.86, 0.95, lf.g);
-          diffuseColor.rgb *= mix(vec3(0.80, 0.95, 1.12), vec3(1.16, 1.04, 0.80), lf.g * 0.5 + tLeaf.y * 0.5); // liście chłodniejsze i żółtsze
+          diffuseColor = vec4(tTint * (0.27 + 1.14 * lf.r), lf.a); float pale = smoothstep(0.86, 0.95, lf.g);
+          diffuseColor.rgb *= mix(vec3(0.84, 0.95, 1.12), vec3(1.08, 1.02, 0.88), lf.g * 0.5 + tLeaf.y * 0.5); // liście chłodniejsze i żółtsze
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.31, 0.13) * lf.r, pale * 0.75); // kwiaty lipy
         } else {
           float near = 1. - smoothstep(0.010, 0.045, length(fwidth(tPos))), y = tUv.y; diffuseColor.rgb = tTint * mix(0.62, 1., smoothstep(0., 0.45, y)); diffuseColor.a = 1.; // u podstawy ciemniej i wilgotno
@@ -224,7 +224,7 @@ function makeMaterial(far) {
           float nl = dot(normal, directLight.direction), soft = saturate((nl + 0.45) / 1.45) - saturate(nl), back = saturate(dot(-geometryViewDir, directLight.direction));
           float thru = 0.16 * saturate(0.7 - nl) + 0.55 * pow(back, 3.) + 0.9 * pow(back, 14.); // słońce prześwitujące przez liście
           reflectedLight.directDiffuse *= mix(1., ao, 0.6);
-          reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(diffuseColor.rgb) * ao * (soft * 0.5 + thru * vec3(1.35, 1.45, 0.45));
+          reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(diffuseColor.rgb) * ao * (soft * 0.5 + thru * vec3(1.15, 1.25, 0.42));
           reflectedLight.directDiffuse += directLight.color * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 18.) * 0.020 * lf.r * ao; // połysk blaszek
         }`);
   };

@@ -24,7 +24,7 @@ export const light = {
   kwShade: { value: v4(0.005, 0, 0, 0) },   // tangens promienia tarczy słońca, okno bliskie włączone, teksel bliski i daleki (uv)
   kwSkyLight: { value: v4(1, 1, 1, 1) },    // światło nieba; w = albedo ziemi
   kwGround: { value: v4(0, 0, 0, 1) },      // światło odbite od nasłonecznionych powierzchni; w = udział odbić od ścian
-  kwLampCol: { value: v4(1, 0.7, 0.4, 1) },
+  kwLampCol: { value: v4(0.92, 0.72, 0.50, 1) },
   kwHaze: { value: v4(1, 1, 1, 6000) },     // barwa horyzontu (sRGB, jak na ekranie), zasięg mgiełki w metrach
   kwGlow: { value: v4(1, 1, 1, 0) },        // barwa i siła łuny przy słońcu
   kwMatA: { value: shared(new THREE.Matrix4()) }, kwMatB: { value: shared(new THREE.Matrix4()) }, // świat → okno cieni dalekie i bliskie (sky.js podstawia macierze świateł)
@@ -105,7 +105,7 @@ vec3 kwFoliage(vec3 p){
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
-  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.14 * exp(-max(p.y, 0.) / 16.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.09 * exp(-max(p.y, 0.) / 16.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
   vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
   float gain = min((r2 + H * H) / (r2 + dy * dy), 6.) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
@@ -130,7 +130,7 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
   // na trzy pasma: powyżej 45 m (rozmyty), 4,5–45 m i do 4,5 m (ostry, z okna bliskiego). Szerokie rozmycie czyta rzadką mapę daleką: jej duży teksel
   // sam wygładza przejście i wystarcza kilka stałych próbek.
   float kwThree(sampler2DShadow m, vec3 c, float r, float k, vec2 slope, float lift){ return (kwTap(m, c, vec2(0.26, 0.97) * r, k, slope, lift) + kwTap(m, c, vec2(0.71, -0.71) * r, k, slope, lift) + kwTap(m, c, vec2(-0.97, -0.26) * r, k, slope, lift)) / 3.; }
-  float kwSun(vec3 n){
+  float kwSunFull(vec3 n){
     if (kwSunDir.w > 0.5 || kwShade.y < -0.5) return 1.; // w nocy nie ma cieni słońca, a ustawienie „bez cieni” daje kwShade.y = −1
     float face = dot(n, kwSunDir.xyz); if (face < -0.02) return 0.; // powierzchnia odwrócona od słońca
     vec2 slope = clamp(-vec2(dot(n, kwRight.xyz), dot(n, kwUp.xyz)) / max(face, 0.12), -6., 6.); float t = kwShade.x;
@@ -153,6 +153,8 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
     float w = max(3. * t, kwShade.z / kwRight.w * 0.8), lo = kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, lb); if (lo < 0.99) lo = 1. - max(0., kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, 4.5) - lo);
     return hi * mid * lo;
   }
+  // Ściana prawie równoległa do promieni dostaje ułamek światła, a mapa cieni rysuje na niej pasy; dlatego słońce gaśnie tam płynnie.
+  float kwSun(vec3 n){ if (kwSunDir.w > 0.5 || kwShade.y < -0.5) return 1.; float graze = smoothstep(0.01, 0.12, dot(n, kwSunDir.xyz)); return graze > 0. ? graze * kwSunFull(n) : 0.; }
 #endif`;
 
 C.lights_fragment_begin = `#if defined( LAMBERT ) || defined( PHONG )
