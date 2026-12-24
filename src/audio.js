@@ -11,6 +11,8 @@ const DIAL = 160; // wysokość tarcz zegara Pałacu; wieża stoi w punkcie (0, 
 const STEP = { plyty: [420, 1.1, 1, 1700], chodnik: [440, 1.1, 1, 1800], kostka: [520, 1.2, 1.05, 2100], asfalt: [330, 0.9, 0.85, 1300], beton: [360, 1, 0.9, 1500], drewno: [190, 2.6, 1.3, 900], trawa: [900, 0.5, 0.5, 0], szyna: [700, 3, 1, 3200], schody: [430, 1.1, 1, 1700] };
 const ROLL = { beton: [0.16, 3.53, 0.35], plyty: [0.5, 0.5, 0.75], chodnik: [0.5, 0.5, 0.8], asfalt: [0.85, 0, 0], kostka: [1.1, 0.12, 0.42], drewno: [0.45, 0.145, 0.3], trawa: [0.3, 0, 0], szyna: [0.8, 0.7, 1] };
 
+// Mapa nawierzchni opisuje poziom ulicy. Pod ziemią, na schodach i podestach jest twarda posadzka; w locie słychać to, co pod deską. Zagroda (beton, drewno) ma własne dno i rampy.
+export const underfoot = (kind, y, air = false) => (kind !== 'beton' && kind !== 'drewno' && (y < -0.3 || (y > 0.15 && !air)) ? 'plyty' : kind);
 export class Sound {
   constructor() { this.on = true; this.loops = {}; this.t = 0; this.walked = 0; this.rolled = 0; this.cars = []; this.last = {}; }
   // ctx można podać z zewnątrz (OfflineAudioContext w testach).
@@ -164,7 +166,7 @@ export class Sound {
   world(dt, e) {
     if (e.city && !this.places) { this.places = new Places(e.city); this.pools = fountains(e.city); } if (!this.ctx || !this.places || dt <= 0) return;
     const p = this.me ?? { ...e, vx: 0, vz: 0 }, dx = e.x - p.x, dz = e.z - p.z, moved = Math.hypot(dx, dz), jump = moved > 4, k = Math.min(1, dt * 8); this.me = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, vx: jump ? 0 : p.vx + (dx / dt - p.vx) * k, vz: jump ? 0 : p.vz + (dz / dt - p.vz) * k };
-    this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = this.places.at(e.x, e.z); this.green = this.places.trees(e.x, e.z); }
+    this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = underfoot(this.places.at(e.x, e.z), e.y, e.board && this.rider?.state === 'air'); this.green = e.y < -1.5 ? 0 : this.places.trees(e.x, e.z); }
     if (!jump && !e.flying) { if (e.board) this.joints(moved); else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
     const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); if (T?.sim && this.voices && slow) this.pass(T.sim, 0.1);
     if (slow) {
