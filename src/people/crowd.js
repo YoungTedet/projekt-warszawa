@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { worldUniforms } from '../world/shared.js';
-import { CLIPS, rowOf, clipTexture, lookTexture, humanMaterial, humanMesh, MAX_PEOPLE } from './human.js';
+import { CLIPS, rowOf, clipTexture, lookTexture, humanMaterial, humanMesh, contactMesh, MAX_PEOPLE } from './human.js';
 import { SHORT, SEAT } from './clips.js';
 import { person, writeLook } from './wardrobe.js';
 import { hash } from './roles.js';
@@ -17,6 +17,7 @@ export class People {
     const near = humanMaterial(clipTexture(), this.look, clipTexture().image.height), far = humanMaterial(clipTexture(), this.look, clipTexture().image.height, true);
     this.sets = [0, 1, 2].map((lod) => [false, true].map((w) => { const m = humanMesh(w, lod, lod === 2 ? far : near, CAP[lod]); scene.add(m); return m; }));
     for (const m of this.sets[0]) m.castShadow = false; for (const m of this.sets[1]) { m.onBeforeShadow = () => { m.geometry.instanceCount = m.own + m.extra; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.own; }; }
+    this.contact = contactMesh(256); this.contact.userData.place = 'both'; scene.add(this.contact);
     this.extras = new Extras(scene);
     this.sets[2][0].onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements, L = Math.hypot(e[8], e[10]) || 1; Object.assign(this.cam, { x: e[12], y: e[13], z: e[14], fx: -e[8] / L, fz: -e[10] / L, flat: L, k: Math.tan((c.fov * Math.PI) / 360) * c.aspect, ready: true }); };
   }
@@ -28,15 +29,17 @@ export class People {
   update() {
     const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; const C = this.cam; this.extras.begin();
     for (const h of this.hooks) h(dt, t, C);
-    const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1;
+    const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array; let g = 0;
     for (const a of this.actors) {
       if (!a.live) continue; const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
       if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) continue; } // poza kadrem (z zapasem na cień)
       const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] >= CAP[l]) continue;
       const i = n[l][w]++, m = this.sets[l][w], A = m.iA.array, B = m.iB.array, T = m.iTurn.array; A[i * 4] = a.x; A[i * 4 + 1] = a.y; A[i * 4 + 2] = a.z; A[i * 4 + 3] = a.ang; B[i * 4] = a.rowA; B[i * 4 + 1] = a.rowB; B[i * 4 + 2] = a.mix; B[i * 4 + 3] = a.tall; m.iId.array[i] = a.row; m.iFx.array[i * 2] = (a.inside ?? 0) + (a.grip ?? 0); m.iFx.array[i * 2 + 1] = a.lean ?? 0; T[i * 3] = a.turn ?? 0; T[i * 3 + 1] = a.nod ?? 0; T[i * 3 + 2] = a.twist ?? 0;
+      if (d < 34 && g < 256 && !a.inside && !a.lean) { gA[g * 4] = a.x; gA[g * 4 + 1] = a.y; gA[g * 4 + 2] = a.z; gA[g * 4 + 3] = a.ang; gB[g * 4] = a.rowA; gB[g * 4 + 1] = a.rowB; gB[g * 4 + 2] = a.mix; gB[g * 4 + 3] = a.tall; g++; } // plamy pod stopami
     }
     // Cień z bliska rzuca siatka średnia: ma ósmą część wierzchołków, a w mapie cieni wygląda tak samo.
     for (const w of [0, 1]) { const a = this.sets[0][w], m = this.sets[1][w], k = Math.min(n[0][w], CAP[1] - n[1][w]), o = n[1][w]; m.extra = k; for (const b of ['iA', 'iB', 'iId', 'iFx', 'iTurn']) { const z = a[b].itemSize; m[b].array.set(a[b].array.subarray(0, k * z), o * z); } }
+    G.geometry.instanceCount = g; G.visible = g > 0; if (g) for (const b of [G.iA, G.iB]) { b.clearUpdateRanges(); b.addUpdateRange(0, g * 4); b.needsUpdate = true; }
     this.count = n; this.sets.forEach((s, l) => s.forEach((m, w) => { const all = n[l][w] + (m.extra ?? 0); m.geometry.instanceCount = m.own = n[l][w]; m.visible = all > 0 || (l === 2 && w === 0); if (!all) return; for (const b of [m.iA, m.iB, m.iId, m.iFx, m.iTurn]) { b.clearUpdateRanges(); b.addUpdateRange(0, all * b.itemSize); b.needsUpdate = true; } }));
     this.extras.end();
   }

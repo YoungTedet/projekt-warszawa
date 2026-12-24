@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { bakeClips } from './clips.js';
 import { buildBody, SLOT, MAT, CHIN } from './body.js';
-import { ROW, solve, J } from './rig.js';
+import { ROW, solve, J, BONE } from './rig.js';
 import { NOISE } from '../world/noise.js';
 import { worldUniforms } from '../world/shared.js';
 
 // Materiał postaci: kości z tekstury klatek, wygląd osoby z tekstury `tLook`, twarz i wzory tkanin liczone w shaderze.
-export const LOOK_W = 12, MAX_PEOPLE = 1024;
+export const LOOK_W = 13, MAX_PEOPLE = 1024;
 const baked = bakeClips();
 export const CLIPS = baked.CLIPS;
 export const rowOf = (clip, f) => { const c = CLIPS[clip]; return c.row + 0.5 + (f - Math.floor(f)) * c.n; };
@@ -27,15 +27,16 @@ const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying v
     vIn = mod(iFx.x, 4.); if (shade > 0.5 && vIn > 0.5) { sN = n; return vec3(0.); } // kto siedzi w pojeździe, nie rzuca własnego cienia
     vec4 m = look(8); float slot = aSkin.w, bits0 = ${far ? 'm.z' : 'm.x'}, bits = slot < 15.5 ? ${far ? 'm.z' : 'm.x'} : slot < 31.5 ? ${far ? 'm.w' : 'm.y'} : look(10).${far ? 'y' : 'x'}; if (((uint(bits + 0.5) >> uint(mod(slot + 0.5, 16.))) & 1u) == 0u) { sN = n; return vec3(0.); }
     if (aMat.x > 14.5 && (uint(look(10).z + 0.5) & 6u) != 0u) { sN = n; return vec3(0.); } // sandały i buty bez sznurówek
-    float girth = look(4).a - 1., hs = look(5).a; vec4 sec = look(6), cut = look(11); uint flag = uint(look(10).z + 0.5);
+    float girth = look(4).a - 1., hs = look(5).a; vec4 sec = look(6), cut = look(11), fig = look(12); uint flag = uint(look(10).z + 0.5);
     bool men = (slot > 10.5 && slot < 11.5) || slot > 39.5; if ((men || (slot > 11.5 && slot < 12.5)) && p.y > ${F(CHIN + 0.08)}) { float up = smoothstep(${F(CHIN + 0.165)}, ${F(CHIN + 0.21)}, p.y) * smoothstep(-0.05, 0.07, p.x); if (men) { p.y += (cut.w - 0.35) * 0.024 * up; p.x += (cut.w - 0.5) * 0.014 * up; p.z += (fract(cut.w * 7.) - 0.5) * 0.022 * up; } else { vec3 k = vec3(0.004, ${F(CHIN + 0.115)}, 0.); p = k + (p - k) * (1. + (cut.w - 0.45) * 0.32 * smoothstep(${F(CHIN + 0.08)}, ${F(CHIN + 0.13)}, p.y)); } } // objętość fryzury
     if (slot > 12.5 && slot < 15.5 && ((uint(m.${far ? 'w' : 'y'} + 0.5) & 6u) != 0u || (uint(look(10).${far ? 'y' : 'x'} + 0.5) & 1u) != 0u)) p.y = min(p.y, ${F(CHIN + 0.153)}); // długie włosy wychodzą spod ronda, nie przez kapelusz
-    if (slot > 29.5 && slot < 30.5 && (uint(m.${far ? 'z' : 'x'} + 0.5) & 24576u) != 0u) { float in_ = 0.10 * smoothstep(0.045, 0.0, p.x) * smoothstep(${F(CHIN + 0.175)}, ${F(CHIN + 0.145)}, p.y); p.xz *= 1. - in_; } // pod rozpuszczonymi włosami dolna warstwa chowa się przy skórze
+    if (slot > 29.5 && slot < 30.5 && (uint(m.${far ? 'z' : 'x'} + 0.5) & 24576u) != 0u) { float in_ = 0.12 * smoothstep(0.066, 0.04, p.x) * smoothstep(${F(CHIN + 0.198)}, ${F(CHIN + 0.172)}, p.y); p.xz *= 1. - in_; } // pod rozpuszczonymi włosami dolna warstwa chowa się przy skórze
     if (slot > 12.5 && slot < 15.5 && fract(sec.a * 97.) > 0.45) { float amp = 0.013 * (fract(sec.a * 97.) - 0.35) * smoothstep(${F(CHIN + 0.15)}, ${F(CHIN - 0.03)}, p.y), t = atan(p.z, p.x + 0.02), f = p.y * 95. + 1.7 * sin(t * 5.) + sec.a * 9.; p.x += amp * 1.5 * cos(t) * sin(f); p.z += amp * 1.5 * sin(t) * sin(f) + amp * 0.7 * cos(f); } // włosy falowane
     if (aSkin.x > 2.5 && aSkin.x < 3.5) { vec3 c = vec3(0., ${F(CHIN - 0.02)}, 0.); p = c + (p - c) * hs; float low = 1. - smoothstep(${F(CHIN)}, ${F(CHIN + 0.09)}, p.y); p.z *= 1. + (sec.a - 0.5) * 0.12 * (1. - 0.4 * low) + (fract(sec.a * 7.) - 0.5) * 0.18 * low + 0.05 * look(7).a * low; if (p.x > 0.1) p.x += (p.x - 0.1) * (fract(sec.a * 13.) - 0.45) * 0.8; p.x += (fract(sec.a * 19.) - 0.5) * 0.013 * low * smoothstep(0.03, 0.07, p.x); float hh = p.y - ${F(CHIN)}; if (slot < 0.5 && p.x > 0.02) { float nz = exp(-pow((hh - 0.082) / 0.016, 2.)) * smoothstep(0.024, 0.012, abs(p.z)) * smoothstep(0.075, 0.088, p.x), v1 = fract(sec.a * 53.) - 0.5, v2 = fract(sec.a * 67.) - 0.5, v3 = fract(sec.a * 79.) - 0.5;
         p.z *= 1. + 0.42 * v1 * nz + 0.08 * v2 * exp(-pow((hh - 0.12) / 0.022, 2.)) + 0.16 * v3 * exp(-pow((hh - 0.05) / 0.016, 2.)) * smoothstep(0.045, 0.025, abs(p.z)); p.x += 0.0035 * v2 * exp(-pow((hh - 0.104) / 0.009, 2.)) * smoothstep(0.012, 0.004, abs(p.z)) - 0.004 * v3 * exp(-pow((hh - 0.055) / 0.012, 2.)) * smoothstep(0.03, 0.01, abs(p.z)); p.y -= 0.007 * v1 * nz - 0.010 * v3 * (1. - smoothstep(0., 0.045, hh)); } // szerokość i garb nosa, rozstaw oczu, usta, długość brody
       p.z *= 1. + clamp(girth, -0.1, 0.25) * 0.75 * exp(-pow((hh - 0.045) / 0.04, 2.)); p.y += (p.y - ${F(CHIN + 0.11)}) * (fract(sec.a * 29.) - 0.5) * 0.09 - 0.034; }
     if (slot < 0.5 && aSkin.x > 0.5 && aSkin.x < 2.5 && abs(aMat.y) < 0.12 && (uint(bits0 + 0.5) & 16u) != 0u) p.xz *= 1. - 0.035 * smoothstep(1.41, 1.36, p.y); // skóra pod koszulką na ramiączkach nie przebija jej brzegu
+    else if (slot < 0.5 && aSkin.x > 0.5 && aSkin.x < 2.5 && abs(aMat.y) < 0.12) p.xz *= 1. - (0.10 + max(-girth, 0.)) * smoothstep(1.462, 1.438, p.y); // kark chowa się pod kołnierzykiem koszulki
     if (slot > 8.5 && slot < 9.5 && (uint(bits0 + 0.5) & 6u) != 0u) { float up = 0.42 * smoothstep(1.21, 1.28, p.y); p.x *= 1. - up; p.z -= (p.z - aMat.y) * up; p.y -= 0.055 * smoothstep(1.32, 1.42, p.y); } // ramię pod rękawem koszulki
     if ((flag & 1u) != 0u && slot > 1.5 && slot < 2.5 && abs(aMat.y) > 0.12 && p.y < 1.125) { float k = clamp((p.y - 0.88) / 0.245, 0., 1.), e = 0.010 * sin(k * 3.1416); p.y = 1.092 + 0.033 * k; vec2 q = vec2(p.x, p.z - aMat.y), g = q / max(length(q), 1e-3); q = g * (0.047 + e); p.x = q.x; p.z = aMat.y + q.y; } // podwinięty rękaw koszuli
     if (slot > 4.5 && slot < 5.5 && p.y < 0.86 && abs(aMat.y) > 0.05) { float k = cut.x * smoothstep(0.86, 0.56, p.y); p.x *= 1. + k; p.z += (p.z - aMat.y) * k; p.y -= 0.03 * max(cut.x, 0.) * smoothstep(0.3, 0.05, p.y); } // krój nogawki: wąska, prosta, szeroka
@@ -44,6 +45,12 @@ const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying v
     if (aMat.x > 3.5 && aMat.x < 4.5 && (flag & 2u) != 0u) { float k = smoothstep(-0.02, 0.1, p.x); p.y = p.y < 0.014 ? p.y : 0.014 + (p.y - 0.014) * mix(0.95, 0.52, k); p.z -= (p.z - aMat.y) * 0.08 * step(0.014, p.y); } // sandał: stopa bez cholewki
     bool tuck = (flag & 8u) != 0u; if ((tuck || (slot > 3.5 && (uint(bits0 + 0.5) & 256u) != 0u)) && slot > 0.5 && slot < 4.5 && (slot < 2.5 || slot > 3.5) && abs(aMat.y) < 0.12) { float in_ = 0.26 * smoothstep(1.072, 1.035, p.y) - 0.035 * exp(-pow((p.y - 1.085) / 0.022, 2.)); p.xz *= 1. - in_; p.y = max(p.y, 0.975); } // góra wpuszczona w spodnie albo spódnicę; w sukience schodzi pod dół w talii
     if (!tuck && slot > 4.5 && slot < 6.5) { float in_ = 0.13 * smoothstep(0.835, 0.9, p.y); p.x *= 1. - in_; p.z -= (p.z - aMat.y) * in_; } // spodnie chowają się pod górą ubrania
+    if (slot > 0.5 && slot < 1.5) { // koszulka: długość rękawa i dołu, luz
+      if (abs(aMat.y) > 0.12) { float k = smoothstep(1.35, 1.28, p.y); p.y = 1.33 - (1.33 - p.y) * (p.y < 1.33 ? 1. + fig.z : 1.); p.x *= 1. + 0.22 * max(fig.z, 0.) * k; p.z += (p.z - aMat.y) * 0.22 * max(fig.z, 0.) * k; }
+      else { p.xz *= 1. + 0.10 * max(fig.z, 0.) * smoothstep(1.40, 1.25, p.y); if (!tuck && p.y < 1.) p.y = 1. - (1. - p.y) * (1. + fig.w); } }
+    if (slot > 17.5 && slot < 18.5) { float r = length(p.xz), k = fract(sec.a * 89.) < 0.45 ? 0.45 : 0.; if (r > 0.105) { float e = (r - 0.105) * k; p.xz *= (r - e) / r; p.y -= 1.15 * e; } } // rondo szerokie albo krótkie, opuszczone
+    if (aSkin.x < 2.5 || abs(aMat.y) > 0.12) { float sh = fig.x * smoothstep(1.12, 1.32, p.y) * (abs(aMat.y) > 0.12 ? 1. : 1. - smoothstep(1.40, 1.46, p.y)); if (abs(aMat.y) > 0.12) p.z += sign(aMat.y) * 0.172 * fig.x; else p.z *= 1. + sh; }
+    if ((aSkin.x < 1.5 || (aSkin.x > 9.5 && aSkin.x < 11.5)) && abs(aMat.y) < 0.12) { float hp = fig.y * exp(-pow((p.y - 0.89) / 0.11, 2.)); p.z *= 1. + hp; if (p.x < 0.) p.x *= 1. + 1.2 * hp; } // barki i biodra
     if (aMat.z > 0.85 && p.x > 0.) p.x += cut.z * 0.075 * exp(-pow((p.y - 1.04) / 0.10, 2.)) * smoothstep(0., 0.08, p.x) * (1. - 0.4 * smoothstep(0.08, 0.17, abs(p.z))); // brzuch
     p.x += p.x * girth * aMat.z * (1. + 0.9 * step(0., p.x) * step(0., girth) * smoothstep(0.85, 1.0, p.y) * (1. - smoothstep(1.15, 1.3, p.y))); p.z += (p.z - aMat.y) * girth * aMat.z + sign(aMat.y) * step(0.12, abs(aMat.y)) * girth * 0.13;
     ${far ? '' : `if (slot < 0.5 && aSkin.y > 7.5 && aSkin.y < 9.5 && p.y < 0.785 && p.x < 0.041 && (iFx.x < 3.5 || (iFx.x > 7.5 && aSkin.y < 8.5)) && !(aSkin.y > 8.5 && (uint(m.y + 0.5) & 256u) != 0u)) { // rozluźniona dłoń: palce lekko zgięte, mały najmocniej
@@ -86,7 +93,7 @@ const FRAG_HEAD = `varying vec4 vCol, vSec; varying vec4 vBind; varying vec4 vMi
     float jaw = max(smoothstep(0.082, 0.046, h + 0.32 * (0.055 - min(az, 0.055))), smoothstep(0.108, 0.072, h) * smoothstep(0.050, 0.062, az)), mst = smoothstep(0.0085, 0.0035, abs(h - 0.0655 + 0.10 * az)) * smoothstep(0.034, 0.018, az) * fr, lipHole = smoothstep(0.0112, 0.0075, abs(h - 0.0515)) * smoothstep(0.026, 0.020, az) * fr;
     float grain = mix(1., 0.45 + 1.1 * nVal3(vec3(p.x * 900., p.y * 520., p.z * 900.)), on), bd = clamp(max(jaw * (1. - lipHole), mst), 0., 1.) * beard * smoothstep(-0.034, 0.012, p.x) * (0.35 + 0.65 * smoothstep(-0.012, 0.014, h)) * grain; c = mix(c, mix(hair, vec3(dot(hair, vec3(0.33))), 0.3) * 0.7, clamp(bd * mix(1., 0.45, smoothstep(0.25, 0.6, dot(hair, vec3(0.33)))), 0., 0.9));
     // usta
-    float lx = az / mix(0.0226, 0.0240, step(0.01, lipK)), up = (0.0056 + 0.0013 * step(0.01, lipK)) * (1. - lx * lx) * (0.82 + 0.35 * smoothstep(0., 0.25, lx) * (1. - smoothstep(0.3, 0.9, lx))), dn = (0.0076 + 0.0016 * step(0.01, lipK)) * (1. - lx * lx), lh = h - 0.052 - 0.0036 * lx * lx * (fract(seed * 5.) - 0.12), lip = fr * step(lx, 1.) * smoothstep(-dn - w - 0.0006, -dn + w + 0.0010, lh) * smoothstep(up + w + 0.0004, up - w - 0.0006, lh);
+    float lx = az / mix(0.0226, 0.0240, step(0.01, lipK)), up = (0.0056 + 0.0013 * step(0.01, lipK)) * (1. - lx * lx) * (0.82 + 0.35 * smoothstep(0., 0.25, lx) * (1. - smoothstep(0.3, 0.9, lx))), dn = (0.0076 + 0.0016 * step(0.01, lipK)) * (1. - lx * lx), lh = h - 0.052 - 0.0036 * lx * lx * (fract(seed * 5.) - 0.38), lip = fr * step(lx, 1.) * smoothstep(-dn - w - 0.0006, -dn + w + 0.0010, lh) * smoothstep(up + w + 0.0004, up - w - 0.0006, lh);
     c = mix(c, mix(skin * mix(vec3(0.68, 0.36, 0.34), vec3(0.84, 0.55, 0.53), step(0.01, lipK)), vec3(0.42, 0.06, 0.07), lipK), lip * (0.62 + 0.23 * lipK + 0.18 * nVal(vec2(p.z * 420., h * 150.)))); c *= 1. - 0.10 * lip * smoothstep(-0.001, 0.004, lh); c *= 1. - vec3(0.50, 0.62, 0.62) * fr * smoothstep(1.05, 0.9, lx) * smoothstep(0.0011 + w, 0.0002, abs(lh)); c *= 1. - 0.16 * fr * g2(h - 0.0405, 0.003) * g2(az, 0.013);
     c *= 1. - 0.78 * fr * smoothstep(0.0040 + w, 0.0014, length(vec2(az - 0.0068, (h - 0.0755) * 1.5))); // nozdrza
     // oczy
@@ -104,7 +111,7 @@ const FRAG_HEAD = `varying vec4 vCol, vSec; varying vec4 vBind; varying vec4 vMi
   float relief(vec3 p, float w){
     float h = p.y - ${F(CHIN)}, az = abs(p.z), age = vMisc.y, seed = vMisc.z, fr = smoothstep(0.03, 0.06, p.x), ex = (az - 0.0315) / 0.0158, k = max(0., 1. - ex * ex), e = h - 0.1195, lx = az / 0.0255, lk = max(0., 1. - lx * lx);
     float r = 0.0016 * smoothstep(0.0040, 0.0060, e) * smoothstep(0.0125, 0.0085, e) * k - 0.0011 * g2(e - 0.0108 * sqrt(k), 0.0010) * step(0.02, k) + 0.0008 * g2(e + 0.0062, 0.0016) * k - 0.0006 * g2(e + 0.0105 - 0.02 * abs(ex) * 0.1, 0.0014) * k * (0.5 + age);
-    r += 0.0013 * lk * (g2(h - 0.0560, 0.0026) + 1.2 * g2(h - 0.0470, 0.0032)) - 0.0018 * smoothstep(1.12, 0.8, lx) * g2(h - 0.052 - 0.0036 * lx * lx * (fract(seed * 5.) - 0.12), 0.0010) + 0.00010 * lk * (nVal(vec2(p.z * 1500., h * 160.)) - 0.5) * smoothstep(0.0095, 0.004, abs(h - 0.0515));
+    r += 0.0013 * lk * (g2(h - 0.0560, 0.0026) + 1.2 * g2(h - 0.0470, 0.0032)) - 0.0018 * smoothstep(1.12, 0.8, lx) * g2(h - 0.052 - 0.0036 * lx * lx * (fract(seed * 5.) - 0.38), 0.0010) + 0.00010 * lk * (nVal(vec2(p.z * 1500., h * 160.)) - 0.5) * smoothstep(0.0095, 0.004, abs(h - 0.0515));
     r -= 0.0022 * g2(length(vec2(az - 0.0072, (h - 0.0748) * 1.5)), 0.0021) + 0.0009 * g2(az - 0.0165 - 0.06 * max(0.082 - h, 0.), 0.0014) * g2(h - 0.0805, 0.0058); // nozdrza, bruzda skrzydełka
     r -= (0.0003 + 0.0016 * age) * g2(az - 0.021 - (0.083 - h) * 0.42, 0.0020) * smoothstep(0.045, 0.058, h) * smoothstep(0.086, 0.074, h);
     r += age * (0.00016 * (sin(h * 780. + 2.2 * sin(p.z * 42. + seed * 9.) + 5. * nVal(vec2(p.z * 34., h * 60.))) - 0.3) * smoothstep(0.045, 0.02, az) * smoothstep(0.145, 0.153, h) * smoothstep(0.186, 0.168, h) + 0.00016 * sin((e + 0.35 * (az - 0.05) * sign(e)) * 1300.) * smoothstep(0.045, 0.05, az) * smoothstep(0.062, 0.055, az) * g2(e, 0.010));
@@ -131,7 +138,7 @@ const FRAG_COLOR = `#include <color_fragment>
     if (m == 5 && vBind.w > 0.005 && vBind.w < 0.05) { // postrzępiona krawędź włosów: linia przy skórze albo końce kosmyków
       float h = p.y - ${F(CHIN)}, a = atan(p.z, p.x - 0.012), n = mix(0.5, nVal(vec2(a * 150., vMisc.z * 40.)) * 0.6 + nVal(vec2(a * 41., vMisc.z * 70.)) * 0.35, mid);
       if (vBind.w < 0.015) { float e = h - hairline(abs(a)) - vPlus.y * 0.034 * g2(abs(a) - 0.5, 0.3) + 0.010 - 0.012 * n - (vPlus.w > 29.5 && vPlus.w < 30.5 ? 0.030 * g2(abs(a) - 1.27, 0.15) : 0.), st = nVal(comb(p) * vec2(9., 0.6)); if (e < 0.) discard; if (e < 0.024) { float k = clamp((e / 0.024 * 1.5 - st) / 0.35 + 0.2, 0., 1.); if (k < 0.05) discard; diffuseColor.a = mix(diffuseColor.a, k, mid); c = mix(c, vSkin, 0.30 * (1. - e / 0.024) * mid); } } else { float tip = vBind.w < 0.025 ? ${F(1.335 - 1.53)} : vBind.w < 0.035 ? ${F(1.497 - 1.53)} : 0.156 + 0.010 * a * a; if (h < tip + (vBind.w < 0.025 ? 0.085 : 0.012) * n * n) discard; } }
-    if (m < 2) c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.10, 0.97, 0.90), 0.22); // skóra mniej pomarańczowa
+    if (m < 2) c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.10, 0.97, 0.90), 0.14); // skóra mniej pomarańczowa
     if (m == 1) { c = face(c, p, vSec.rgb, w); gloss = 0.10; }
     else if (m == 0) { gloss = 0.08; float az = abs(p.z); // dłonie: przerwy między palcami, paznokcie; szyja w cieniu brody
       if (p.y < 0.9 && p.y > 0.62 && az > 0.13) { c *= mix(vec3(1.), vec3(1.05, 0.90, 0.87), smoothstep(0.80, 0.72, p.y)); float o = (p.z - vBind.w) * sign(vBind.w), fx = p.x, tip = 0.697 + (fx > 0.004 ? 14. : 21.) * (fx - 0.004) * (fx - 0.004);
@@ -146,6 +153,12 @@ const FRAG_COLOR = `#include <color_fragment>
         else if (pat > 1.5 && pat < 2.5) { float s = atan(p.z - vBind.w, p.x) * (torso > 0.5 ? 0.17 : 0.06), a = smoothstep(0.35, 0.65, abs(fract(p.y * 17.) - 0.5) * 2.), b = smoothstep(0.35, 0.65, abs(fract(s * 17.) - 0.5) * 2.); c = mix(c, vSec.rgb, mix(0.5, 0.5 * (a + b), mid)); } // krata
         else if (pat > 2.5 && pat < 3.5) { vec2 q = vec2(p.z, p.y - 1.27); float d = torso * step(0.04, p.x), sh = fract(vMisc.z * 9.); float r = sh < 0.4 ? smoothstep(0.055 + w, 0.055 - w, length(q)) * step(0.35, fract(q.y * 60. + q.x * 14.)) : sh < 0.7 ? smoothstep(0.075 + w, 0.075 - w, abs(q.x)) * smoothstep(0.014 + w, 0.014 - w, abs(abs(q.y) - 0.016)) * step(0.28, nVal(vec2(q.x * 130., floor(q.y * 31.)))) : smoothstep(0.012 + w, 0.012 - w, length(q - vec2(-0.075, 0.045))); c = mix(c, vSec.rgb, d * r); } // nadruk
         else if (pat > 3.5 && pat < 4.5) { vec2 q = vec2(atan(p.z, p.x) * 0.17, p.y) * 21.; vec2 i = floor(q), f = fract(q) - 0.5 + (vec2(nHash(i), nHash(i + 7.)) - 0.5) * 0.45; float t = atan(f.y, f.x), r = length(f); c = mix(c, mix(vSec.rgb, vec3(0.75, 0.62, 0.18), smoothstep(0.1, 0.06, r)), mid * smoothstep(0.26 + w * 20., 0.24, r * (1.25 - 0.3 * cos(t * 5.))) * step(0.25, nHash(i + 3.))); } // kwiaty
+        else if (pat > 6.5 && pat < 7.5) { float y = p.y - 1.25; c = mix(c, vSec.rgb, smoothstep(0.052 + w, 0.052 - w, abs(y))); c = mix(c, vCol.rgb, smoothstep(0.005 + w, 0.005 - w, abs(abs(y) - 0.038)) * mid); } // szeroki pas
+        else if (pat > 7.5 && pat < 8.5) { vec2 q = vec2(atan(p.z - vBind.w, p.x) * (torso > 0.5 ? 0.17 : 0.055), p.y) * 30.; q.x += 0.5 * step(0.5, fract(q.y * 0.5)); c = mix(c, vSec.rgb, mix(0.12, smoothstep(0.20 + w * 25., 0.18, length(fract(q) - 0.5)), mid)); } // groszki
+        else if (pat > 8.5 && pat < 9.5) { float s = atan(p.z - vBind.w, p.x) * (torso > 0.5 ? 0.17 : 0.055); c = mix(c, vSec.rgb, mix(0.35, smoothstep(0.30 + w * 60., 0.24, abs(fract(s * 62.) - 0.5) * 1.0), mid) * 0.8); } // pionowe prążki
+        else if (pat > 9.5 && pat < 10.5) { float rg = max(1. - torso, smoothstep(-0.002 - w, 0.002 + w, abs(p.z) - 0.105 + 0.55 * max(p.y - 1.33, 0.) - 0.03 * step(p.y, 1.2))) * step(1.2, p.y + (1. - torso)); c = mix(c, vSec.rgb, rg); } // reglan
+        else if (pat > 10.5 && pat < 11.5) { float s = nVal3(p * vec3(26., 17., 26.) + vMisc.z * 40.), t = nVal3(p * vec3(41., 30., 41.) + 7.); c = mix(c, vSec.rgb, smoothstep(0.52, 0.58, s)); c = mix(c, vec3(dot(vSec.rgb, vec3(0.33))) * vec3(0.9, 0.5, 0.3), smoothstep(0.66, 0.70, t) * 0.7); } // plamy: liście, batik
+        else if (pat > 11.5) { float f = step(0.03, p.x) * torso, yk = p.y - 1.06; c *= 1. - 0.30 * f * mid * smoothstep(0.003 + w, 0.0005, abs(max(abs(p.z) - 0.10 + 0.5 * max(yk, 0.), abs(yk) - 0.075))); c = mix(c, vec3(0.75), f * near * smoothstep(0.0028 + w, 0.0016, abs(abs(p.z) - 0.028)) * step(1.29, p.y) * step(p.y, 1.42)); } // bluza: kieszeń i sznurki
         else if (pat > 4.5) { c = mix(c, vSec.rgb, 0.8 * mid * step(0.0, p.x) * torso * smoothstep(0.0055 + w, 0.0045, length(vec2(p.z * 1.0, (fract(p.y * 11.) - 0.5) / 11.)))); c *= 1. - 0.18 * near * step(0.03, p.x) * torso * smoothstep(0.0012 + w, 0., abs(p.z - 0.017)); } // guziki i plisa
         c *= 1. - 0.18 * near * smoothstep(0.0015 + w, 0., abs(p.y - (torso > 0.5 ? 0.874 : 1.215))); if (torso > 0.5 && vPlus.w < 1.5) { float yb = p.y - 1.4555 + 0.029 * smoothstep(0.01, 0.055, p.x); c *= 1. - 0.30 * near * smoothstep(0.0014 + w, 0., abs(yb)); c *= 1. - 0.10 * near * step(0., yb) * step(0.5, fract(atan(p.z, p.x) * 36.)); } // szwy, ściągacz
         if (torso > 0.5 && p.x > 0. && p.y > 1.30 && (flag & 48u) != 0u && vPlus.w < 2.5) { // rozpięta koszula albo dekolt w serek
@@ -153,6 +166,8 @@ const FRAG_COLOR = `#include <color_fragment>
         c *= 1. - 0.10 * smoothstep(0.05, 0.16, abs(p.z)) * torso * smoothstep(1.36, 1.2, p.y);
       } else if (m == 3) {
         if (pat > 0.5 && pat < 1.5) { float f = nVal(vec2(p.z * 900., p.y * 260.)) * near; c *= 0.86 + 0.22 * f; float fade = exp(-pow((p.y - 0.66) / 0.12, 2.)) * smoothstep(0.02, 0.08, p.x) + 0.5 * exp(-pow((p.y - 0.47) / 0.06, 2.)) * smoothstep(0.03, 0.07, p.x); c = mix(c, c * 1.7 + 0.03, 0.6 * fade); c *= 1. - 0.30 * near * smoothstep(0.0016 + w, 0., abs(p.x)) * step(p.y, 0.88); } // dżins
+        else if (pat > 1.5 && pat < 2.5) { float s = atan(p.z - vBind.w, p.x) * 0.075, a = smoothstep(0.40, 0.46, abs(fract(p.y * 13.) - 0.5)), b = smoothstep(0.40, 0.46, abs(fract(s * 13.) - 0.5)); c = mix(c, c * 0.55 + 0.05, 0.6 * max(a, b) * mid); } // drobna krata
+        else if (pat > 2.5) { float o = (p.z - vBind.w) * sign(vBind.w); c = mix(c, vec3(0.72), step(0.03, o) * step(0.05, abs(vBind.w)) * smoothstep(0.004 + w, 0.004 - w, abs(abs(p.x) - 0.010)) * step(p.y, 0.95)); } // lampasy
         c *= 1. - 0.24 * smoothstep(0.045, 0.012, abs(p.z)) * smoothstep(0.87, 0.80, p.y) * smoothstep(0.62, 0.8, p.y); // cień w kroku
         c = mix(c, vec3(0.03, 0.022, 0.018), step(vPlus.w, 6.5) * smoothstep(1.006 - w, 1.006, p.y) * smoothstep(1.036 + w, 1.036, p.y)); c = mix(c, vec3(0.42, 0.38, 0.30), near * step(vPlus.w, 6.5) * step(0.05, p.x) * step(abs(p.z), 0.019) * step(abs(p.y - 1.021), 0.017) * step(0.011, max(abs(p.z), abs(p.y - 1.021) * 1.2))); // pasek i klamra
       } else { // marynarka: klapy, koszula i krawat w wycięciu
@@ -207,6 +222,22 @@ export function humanMesh(woman, lod, mats, capacity) {
   const o = new THREE.Mesh(g, mats.material); o.iA = at('iA', 4); o.iB = at('iB', 4); o.iId = at('iId', 1); o.iFx = at('iFx', 2); o.iTurn = at('iTurn', 3); g.instanceCount = 0; o.customDepthMaterial = mats.depth; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.name = `ludzie ${woman ? 'k' : 'm'}${lod}`; return o;
 }
 export { SLOT, MAT };
+
+// Cienie kontaktowe: trzy miękkie plamy na osobę (lewa stopa, prawa stopa, tułów) na podłożu. Stopy biorą położenie z kości, więc plama znika, gdy but idzie w górę.
+export function contactMesh(capacity) {
+  const g = new THREE.InstancedBufferGeometry(), P = [], I = []; for (let k = 0; k < 3; k++) { for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.push(x, k, z); const o = k * 4; I.push(o, o + 2, o + 1, o, o + 3, o + 2); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const at = (n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+  const t = clipTexture(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { tBones: { value: t }, uRows: { value: t.image.height } },
+    vertexShader: `attribute vec4 iA, iB; uniform sampler2D tBones; uniform float uRows; varying vec3 vQ; varying float vK;
+      vec4 tx(float x, float row){ return textureLod(tBones, vec2((x + 0.5) / ${ROW}., row / uRows), 0.); }
+      vec3 at(float b, vec3 p){ vec4 q = vec4(p, 1.); vec3 u = vec3(dot(tx(b * 3., iB.x), q), dot(tx(b * 3. + 1., iB.x), q), dot(tx(b * 3. + 2., iB.x), q)); if (iB.z > 0.004) u = mix(u, vec3(dot(tx(b * 3., iB.y), q), dot(tx(b * 3. + 1., iB.y), q), dot(tx(b * 3. + 2., iB.y), q)), iB.z); return u * iB.w; }
+      void main(){ float k = position.y; vK = k; vec2 q = position.xz; vec3 c, h; vec2 d = vec2(1., 0.), r; float a;
+        if (k < 1.5) { float s = k < 0.5 ? -1. : 1., b = k < 0.5 ? ${BONE.footL}. : ${BONE.footR}.; c = at(b, vec3(-0.045, 0., s * ${F(J.hipZ)})); h = at(b, vec3(0.155, 0., s * ${F(J.hipZ)})); d = h.xz - c.xz; float L = max(length(d), 1e-3); d /= L; float lo = min(c.y, h.y), up = max(c.y, h.y); a = 0.88 * smoothstep(0.10, 0.0, lo) * (1. - 0.45 * smoothstep(0.02, 0.14, up)); c = mix(c, h, up == h.y ? 0.5 - min(up * 2.5, 0.35) : 0.5 + min(up * 2.5, 0.35)); r = vec2(0.10 + L * 0.52, 0.135); }
+        else { c = at(0., vec3(0.04, 0.95, 0.)); a = 0.50 * smoothstep(1.6, 0.5, c.y); r = vec2(0.46, 0.52); }
+        vec2 o = c.xz + d * q.x * r.x + vec2(-d.y, d.x) * q.y * r.y; float s = sin(iA.w), n = cos(iA.w); vec4 V = viewMatrix * vec4(o.x * n - o.y * s + iA.x, iA.y + 0.006, o.x * s + o.y * n + iA.z, 1.); vQ = vec3(q, a * smoothstep(34., 22., -V.z)); gl_Position = projectionMatrix * V; }`,
+    fragmentShader: `varying vec3 vQ; varying float vK; void main(){ float r = length(vQ.xy); if (r > 1.) discard; float f = 1. - r * r; gl_FragColor = vec4(0., 0., 0., vQ.z * f * (vK > 1.5 ? f : 0.35 + 0.65 * f)); }` });
+  const o = new THREE.Mesh(g, m); o.iA = at('iA'); o.iB = at('iB'); g.instanceCount = 0; o.frustumCulled = false; o.renderOrder = -1; o.name = 'ludzie cienie stóp'; return o;
+}
 
 // Pojedyncza postać sterowana pozą z kodu (jeździec), z tą samą siatką i shaderem co tłum.
 export class Solo {
