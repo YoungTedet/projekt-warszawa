@@ -81,19 +81,23 @@ const GRASS = `
 const PATTERN = {
   asphalt: `
     float worn = clamp(vColor.b / max(vColor.r, 1e-3) - 1., 0., 1.); if (worn > 0.) diffuseColor.b = diffuseColor.r * 0.965; // zużycie przed światłami (roadRibbon w ground.js)
-    if (diffuseColor.r < diffuseColor.b * 1.6) diffuseColor.rgb *= vec3(0.77, 0.87, 1.09); // bez czerwonych dróg rowerowych. // Marszałkowska na zdjęciu z 2024 r.: chłodna, ciemna szarość (92, 100, 105); barwa wierzchołka musi zostać ciepła, bo niesie zużycie
+    if (diffuseColor.r < diffuseColor.b * 1.6) diffuseColor.rgb *= rd.w < -0.5 ? vec3(0.61, 0.66, 0.72) : vec3(0.77, 0.87, 1.09); // bez czerwonych dróg rowerowych. // Marszałkowska na zdjęciu z 2024 r.: chłodna, ciemna szarość (92, 100, 105); barwa wierzchołka musi zostać ciepła, bo niesie zużycie
     float big = nFbm(gp * 0.09), mid = nFbm(gp * 0.7);
     k *= 0.88 + 0.24 * big; k *= 0.94 + 0.12 * mid;
     k *= 1. + (nVal(gp * 150.) - 0.5) * 0.42 * fade(110.) + (nVal(gp * 61.) - 0.5) * 0.20 * fade(61.) + (nVal(gp * 17.) - 0.5) * 0.07 * fade(17.);
     diffuseColor.rgb *= warm(big - 0.6); 
     { // starsza masa: grubsze kruszywo i prawdziwe spękania, płatami; na parkingach i alejkach częściej niż na jezdni
       float old = smoothstep(0.50, 0.54, nVal(gp * 0.043 + 3.) * 0.75 + nVal(gp * 0.19) * 0.25 + (rd.z > 0. ? -0.10 : rd.z < -0.5 ? -0.07 : 0.04)); if (old < 1.) matWide(k, 0, 1. - old, 1.5 * (1. - old)); if (old > 0.) { matWide(k, 10, mix(0.88, 0.6, smoothstep(0.008, 0.04, gpw)) * old, 1.3 * old); k *= 1. + 0.07 * old; } }
+    if (rd.w < -0.5) { // droga rowerowa: szczelina przy obrzeżu, a wzdłuż niej piach i liście
+      float d = -rd.w - abs(rd.y) + (nVal(gp * 9.) - 0.5) * 0.012, w = max(gpw, 1e-4), dirt = smoothstep(0.34, 0.02, d) * smoothstep(0.30, 0.65, nFbm(gp * vec2(1.7) + 5.));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.150, 0.130, 0.100), 0.55 * dirt * fade(2.)); k *= 1. - 0.62 * (1. - smoothstep(0.014, 0.022 + w, d)) * fade(7.);
+    }
     // rd: metry wzdłuż ulicy, w poprzek od osi, pół szerokości (0 = parking, −1 = sama faktura), szerokość pasa.
     if (rd.z > -0.5) {
       bool lane = rd.z > 0.; float lw = lane ? rd.w : 2.6; vec2 q = lane ? vec2(rd.x, rd.y + rd.z) : ${CITY} * gp + 700.;
       float n = floor(q.y / lw), v = (fract(q.y / lw) - 0.5) * lw, near = fade(7.), px = max(gpw, 1e-4);
       if (lane) { // koleiny wygładzone kołami i ciemniejszy środek pasa
-        float rut = exp(-pow((abs(v) - 0.80) / 0.27, 2.)), mid2 = exp(-pow(v / 0.42, 2.)); k *= 1. + (0.045 * rut - 0.075 * mid2) * (0.5 + big) * fade(0.5);
+        float rut = exp(-pow((abs(v) - 0.80) / 0.27, 2.)), mid2 = exp(-pow(v / 0.42, 2.)); float run = nVal(vec2(q.x * 0.055, n * 5.3)); float across = 1. - smoothstep(0.35, 1.1, fwidth(rd.y)); k *= 1. + (0.24 * rut * (0.45 + run) - 0.31 * mid2 * (0.45 + 1.0 * nVal(vec2(q.x * 0.11, n * 9.1 + 4.)))) * across; /* zanikanie według szerokości piksela w poprzek ulicy: wzdłuż wzór zmienia się wolno */ k *= 1. + (nHash(vec2(floor(q.x / 83. + n * 0.37), n + 31.)) - 0.5) * 0.22 * across;
         if (worn > 0.) { // koleiny z polerowanego kruszywa, smuga oleju środkiem pasa i krople tam, gdzie auta stoją w kolejce
           float side = exp(-pow((abs(v) - 0.80) / 0.13, 2.)); k *= 1. - worn * (0.10 + 0.22 * mid2 * (0.55 + 0.9 * nVal(vec2(q.x * 0.35, n * 7.))) + 0.16 * side * (0.6 + 0.8 * nVal(vec2(q.x * 0.9, n * 3. + v)))) * fade(0.5);
           vec2 g = vec2(q.x / 0.8, n), c = floor(g), f = vec2(fract(g.x) * 0.8 - 0.4, v) - (vec2(nHash(c + 71.), nHash(c + 73.)) - 0.5) * vec2(0.4, 0.8); float r = 0.03 + 0.13 * nHash(c + 77.) * nHash(c + 79.) * 2.; k *= 1. - 0.42 * worn * step(0.35, nHash(c + 75.)) * (1. - smoothstep(0.55, 1.05, length(f) / r + (nVal(gp * 21.) - 0.5) * 0.6)) * fade(4.);
@@ -102,7 +106,7 @@ const PATTERN = {
       { // łaty po wykopach: prostokąty równoległe do krawężnika, obwiedzione zalewą
         vec2 c = vec2(floor(q.x / 21.), n); float h = nHash(c + 3.7), a = nHash(c + 11.3), b = nHash(c + 23.9);
         vec2 d = abs(vec2(q.x - (c.x + 0.3 + 0.4 * a) * 21., v - (b - 0.5) * 0.7)) - vec2(0.7 + 2.6 * b * b, lw * (0.20 + 0.20 * a)); float e = max(d.x, d.y);
-        float on = step(lane ? 0.80 : 0.88, h), in_ = on * (1. - smoothstep(-px, px, e)); k *= 1. + in_ * (h > 0.92 ? 0.10 : -0.13) * fade(0.4);
+        float on = step(lane ? 0.70 : 0.84, h), in_ = on * (1. - smoothstep(-px, px, e)); k *= 1. + in_ * (h > 0.90 ? 0.16 : -0.26) * fade(0.25);
         k *= 1. - 0.30 * on * (1. - smoothstep(0.018, 0.018 + px, abs(e))) * near;
       }
       if (lane) {
@@ -131,8 +135,8 @@ const PATTERN = {
   soil: `float leafy = 1. - fade(2.2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.115, 0.150, 0.055), leafy * 0.85); // z daleka widać rośliny, nie ziemię
     k *= 0.75 + 0.5 * nFbm(gp * 1.3); k *= 1. + (nVal(gp * 24.) - 0.5) * 0.9 * fade(24.); matWide(k, 7, 0.9, 1.);`,
   stone: `matWide(k, 1, 0.9, 1.); k *= 0.90 + 0.2 * nFbm(gp * 0.5); k *= 1. + (nVal(gp * 90.) - 0.5) * 0.24 * fade(90.);`,
-  // Ściek przy krawężniku z dwóch rzędów kostki i ciemna spoina.
-  gutter: `vec2 b = bond(gp, vec2(0.14, 0.14), 0.016, 7.); k *= (1. + b.x * 0.35) * (1. - 0.4 * b.y) * (0.88 + 0.24 * nFbm(gp * 0.7));`,
+  // Ściek przy krawężniku z dwóch rzędów kostki i ciemna spoina; zbierają się w nim piach i liście.
+  gutter: `vec2 b = bond(gp, vec2(0.14, 0.14), 0.016, 7.); k *= (1. + b.x * 0.35) * (1. - 0.4 * b.y) * (0.88 + 0.24 * nFbm(gp * 0.7)); { float d = nFbm(gp * 1.1 + 21.); k *= 0.70 + 0.30 * smoothstep(0.30, 0.62, d); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.112, 0.085), 0.55 * smoothstep(0.52, 0.74, d) + 0.35 * step(0.80, nVal(gp * 23.)) * fade(23.) * smoothstep(0.4, 0.6, d)); }`,
   // Torowisko: płyty betonowe (wąskie po bokach, szerokie między szynami), zalewane spoiny, rdza i brud przy szynach.
   track: `if (rd.w > 1.5) { // torowisko zielone: rozchodnik między betonowymi obrzeżami, przy szynach wkładki
       float v = abs(rd.y), w = max(gpw, 1e-4), rail = 1. - smoothstep(0.13, 0.13 + w, abs(v - 0.7175)), rim = smoothstep(rd.z - 0.10 - w, rd.z - 0.10, v), big = nFbm(gp * 0.35), fine = nVal(gp * 13.), leaf = nVal(gp * 47.);
@@ -199,6 +203,22 @@ const gloss = ([sky, sun, power, grain, wet = 0.16]) => `
       if (e > 0.01) e *= smoothstep(9., 3., textureLod(kwOpen, c + to * 0.5 * kwBox.zw, 0.).w); e *= q * q * q * ${wet.toFixed(2)} * g; outgoingLight += kwLampCol.rgb * e / (1. + 5. * e); } /* miękki sufit: sucha jezdnia lśni, ale nie lustrzy jak kałuża */
   }
   #include <opaque_fragment>`;
+
+// Murki przy rabatach i placach: beton z fakturą, zacieki spod czapy, wilgotny i omszały dół. Płoty z tej samej siatki poznaje po ciemnym kolorze i zostawia.
+export const wallMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+wallMaterial.customProgramCacheKey = () => 'surface-murek';
+wallMaterial.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, texUniforms);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 mP, mN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nmP = position; mN = normal;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 mP, mN; ${NOISE} ${TEX_GLSL}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      { bool top = mN.y > 0.5; vec3 t = top ? vec3(1., 0., 0.) : vec3(-mN.z, 0., mN.x); vec2 p = top ? mP.xz : vec2(dot(mP, t), mP.y), dx = dFdx(p), dy = dFdy(p); float px = max(length(dx), length(dy));
+        if (vColor.r > 0.10) { float k = 0.84 + 0.32 * nFbm(p * 1.3 + 7.), near = 1. - smoothstep(0.02, 0.10, px), moss = 0.;
+          if (uTexIn > 0. && uTex > 0.) { vec4 m = texWide(2, p, dx, dy); k *= mix(1., m.x, 0.50 * texOn()); if (uTex > 1.5) { vec2 s = m.yz * 0.30 * near; kwBump = t * s.x + (top ? vec3(0., 0., 1.) : vec3(0., 1., 0.)) * s.y; } }
+          if (top) { moss = 0.35 * smoothstep(0.52, 0.72, nFbm(p * 2.3 + 40.)); k *= 1. - 0.22 * smoothstep(0.45, 0.7, nFbm(p * 0.8 + 3.)); }
+          else { float run = nVal(vec2(p.x * 7., p.y * 0.5)) * 0.6 + nVal(vec2(p.x * 19., p.y * 0.9)) * 0.4; k *= 1. - 0.30 * smoothstep(0.48, 0.80, run) * near; k *= 0.70 + 0.30 * smoothstep(0.02, 0.24 + 0.16 * nVal(p.xx * 1.7), p.y); moss = 0.6 * smoothstep(0.26, 0.03, p.y) * smoothstep(0.40, 0.66, nFbm(p * 1.9 + 11.)); }
+          diffuseColor.rgb = mix(diffuseColor.rgb * k, vec3(0.075, 0.085, 0.040), moss); } }`);
+};
 
 export function surfaceMaterial(kind, params = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, depthWrite: false, ...params });

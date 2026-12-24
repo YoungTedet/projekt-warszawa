@@ -57,6 +57,9 @@ export function skinMaterial() {
       } else if (mode < 1.5) { // wstęgi okien z pojedynczymi pełnymi polami
         rnd = h21(cell + seed * 917.); float full = step(rnd, gap); area = (hi - lo) * (1. - gap);
         win = mix(mix(area, band(f.y, lo, hi, w.y) * (1. - gap), detY), band(f.y, lo, hi, w.y) * band(f.x, fx, 1. - fx, w.x) * (1. - full), det); up0 = lo; up1 = hi;
+        if ((1. - hi + lo) * M.y > 2.2) { // wysoki pełny pas nad oknami: arkusze blachy 2 przęsła × 1,1 m, różne tonem, z zaciekami od góry
+          float ym = (f.y < lo ? f.y + 1. : f.y) * M.y, my = max(fw.y * M.y, 1e-3), dp = 1. - smoothstep(0.15, 0.6, my); vec2 pc = vec2(floor(uv.x * 0.5), floor(ym / 1.1)); float t = h21(pc + seed * 57.), st = nVal(vec2(vP.x + vP.z, seed * 9.) * vec2(1.7, 1.));
+          panel *= mix(1., 0.80 + 0.40 * t, dp * det) * (1. - 0.55 * line(ym / 1.1, 0.010, my / 1.1) * dp) * (1. - 0.24 * smoothstep(0.45, 0.85, st) * smoothstep(hi, 1., f.y)); }
         panel *= 1. - 0.18 * line(uv.x * 0.5, 0.012, w.x) * det - 0.16 * max(band(f.y, lo - 0.05, lo, w.y), band(f.y, hi, hi + 0.04, w.y)) * detY;
       } else if (mode < 2.5) { // pojedyncze okna w płytach
         rnd = h21(cell + seed * 917.); area = (hi - lo) * (1. - 2. * fx);

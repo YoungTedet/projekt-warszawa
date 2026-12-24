@@ -196,7 +196,7 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
     T.quad([[-0.7, m.spring + m.rise - 0.35, m.len * 0.3], [0.7, m.spring + m.rise - 0.35, m.len * 0.3], [0.7, m.spring + m.rise - 0.35, m.len * 0.3 + 0.12], [-0.7, m.spring + m.rise - 0.35, m.len * 0.3 + 0.12]], [0, -1, 0], CELL.white, 1.4);
   }
 
-  // Maskę głębi z otworami robi underground/render.js (buildMask).
+  // Maskę głębi z otworami robi src/underground/maska.js.
 
   const glass = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }); glass.customProgramCacheKey = () => 'patelnia-szklo';
   glass.onBeforeCompile = (sh) => { sh.uniforms.uLamps = worldUniforms.uLamps; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vec3(0.62, 0.70, 0.78) * uLamps * 0.35;'); };

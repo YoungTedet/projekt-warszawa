@@ -117,7 +117,7 @@ function contactShadow(tile) {
 // `flat`: 1 płaski początek, 2 płaski koniec (dalej jest klin albo następna nawierzchnia). `wear`: czwórki [od, do, siła na początku, na końcu],
 // czyli zużycie przed światłami; siedzi w niebieskiej składowej koloru (b/r > 1), żeby nie mnożyć atrybutów.
 function roadRibbon(mb, pts, width, col, lane, flat = 0, wear) {
-  const h = width / 2, half = lane ? h : -1, worn = new THREE.Color(), cuts = [];
+  const h = width / 2, half = lane > 0 ? h : -1, worn = new THREE.Color(), cuts = [];
   if (wear) for (let i = 0; i < wear.length; i += 4) cuts.push(wear[i] / 100, wear[i + 1] / 100);
   const force = (s) => { let w = 0; for (let i = 0; wear && i < wear.length; i += 4) { const a = wear[i] / 100, b = wear[i + 1] / 100; if (s >= a - 0.01 && s <= b + 0.01 && b > a) w = Math.max(w, (wear[i + 2] + ((wear[i + 3] - wear[i + 2]) * (s - a)) / (b - a)) / 100); } return w; };
   const s0 = Math.abs((pts[0][0] * 7.31 + pts[0][1] * 3.77) % 600); let run = 0;
@@ -195,10 +195,10 @@ function platform(mb, ring, h, sides) {
   let area = 0; ring.forEach((p, i) => { const q = ring[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; });
   for (let i = 0; i < n; i++) { const { p, ux, uz, L } = line(i), k = area > 0 ? 1 : -1, nx = uz * k, nz = -ux * k; if (L < 0.01) continue; const v = [[0, 0], [L, 0], [L, h], [0, h]].map(([u, y]) => mb.vert(p[0] + ux * u, y, p[1] + uz * u, nx, 0, nz, C.curb, u, y / h / 2, 0, 5)); if (k > 0) { mb.tri(v[0], v[2], v[1]); mb.tri(v[0], v[3], v[2]); } else { mb.tri(v[0], v[1], v[2]); mb.tri(v[0], v[2], v[3]); } }
 }
-// Droga rowerowa: szary asfalt, a na jezdni czerwony przejazd w białej przerywanej ramce.
+// Droga rowerowa (szerokość pasa ujemna = pół szerokości wstęgi, po niej shader poznaje brzeg): szary asfalt, a na jezdni czerwony przejazd w białej przerywanej ramce.
 function cycleway(L, pts, w, p) {
   const long = pts.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0), runs = p.x || !p.e ? [0, long * 100] : p.e;
-  for (let i = 0; i < runs.length; i += 2) { const q = part(pts, runs[i] / 100, runs[i + 1] / 100); if (q.length > 1) roadRibbon(L.cycle, q, w, C.cycle, 0, p.x ? 3 : (runs[i] > 5 ? 1 : 0) | (runs[i + 1] / 100 < long - 0.05 ? 2 : 0)); } // odcinek wchodzący na jezdnię kończy się przy krawężniku
+  for (let i = 0; i < runs.length; i += 2) { const q = part(pts, runs[i] / 100, runs[i + 1] / 100); if (q.length > 1) roadRibbon(L.cycle, q, w, C.cycle, -w / 2, p.x ? 3 : (runs[i] > 5 ? 1 : 0) | (runs[i + 1] / 100 < long - 0.05 ? 2 : 0)); } // odcinek wchodzący na jezdnię kończy się przy krawężniku
   for (let i = 0; p.r && i < p.r.length; i += 2) { // przejazd między krawężnikami: płaskie końce, w poprzek jezdni i torów
     const a = p.r[i] / 100, b = p.r[i + 1] / 100, q = part(pts, a, b); if (q.length < 2) continue; roadRibbon(L.cycle, q, w, C.cycleRed, 0, 3);
     for (const o of [-w / 2 - 0.15, w / 2 + 0.15]) dashes(L.marks, q, 0.5, 0.5, 0.25, C.mark, o);
