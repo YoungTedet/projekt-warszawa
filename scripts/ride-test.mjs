@@ -78,6 +78,14 @@ for (const [n, , r] of down) { let low = 1, at = ''; for (const f of r.F) if (f.
   }
   for (const n of ['ollie', 'ollie małe']) { const F = get(n)[2].F, i = F.findIndex((q, k) => k && q.state === 'roll' && F[k - 1].state === 'air'), l = F.slice(i, i + 60).map(leg), m = Math.min(...l), at = l.indexOf(m) * DT; ok(`${n}: ugięcie po lądowaniu z opóźnieniem i powrotem`, at > 0.08 && at < 0.35 && l.at(-1) > m + 0.12, `najniżej po ${at.toFixed(2)} s: ${cm(m)} cm, potem ${cm(l.at(-1))} cm`); }
 }
+// Wszystkie flipy: stopy omijają deskę, po złapaniu stoją na blacie, a każdy ma własny ruch ciała i deski.
+{ const all = Object.keys(FLIPS), runs = Object.fromEntries(all.map((id) => [id, play({ id })])), path = {}; let nearest = [9, ''], off = [0, ''], far = [0, ''], miss = [], bad = [];
+  for (const id of all) { const { F, ev } = runs[id], m = measure(F, 3), l = F.filter((f) => f.flip), up = l.filter((f) => { const q = f.flip.ang / FLIPS[id].period; return q > 0.3 && q < 0.8; }); if (!l.length || !ev.some((e) => e.type === 'land') || ev.some((e) => e.type === 'bail')) { bad.push(id); continue; }
+    if (FLIPS[id].axis === 'roll' && m.axis < nearest[0]) nearest = [m.axis, id]; if (m.foot > off[0]) off = [m.foot, id]; for (const f of up) for (const k of ['L', 'R']) { const d = f.feet[k].distanceTo(f.pos); if (d > far[0]) far = [d, id]; }
+    path[id] = [0.12, 0.25, 0.4, 0.6].map((q) => { const f = l.find((g) => g.flip.ang / FLIPS[id].period >= q); return { p: [...f.hands, f.feet.L, f.feet.R].map((v) => v.clone().sub(f.hip)), r: f.rot }; }); }
+  ok('wszystkie flipy lądują', !bad.length, bad.join(', ') || `${all.length} rodzajów`); ok('każdy flip: deska omija stopy', nearest[0] > 0.03, say([nearest[1], nearest[0] * 100])); ok('każdy flip: po złapaniu stopy na blacie', off[0] < 0.03, say([off[1], off[0] * 100])); ok('każdy flip: stopy blisko deski', far[0] < 0.62, say([far[1], far[0] * 100]));
+  const ids = Object.keys(path), pairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [`${a} i ${b}`, Math.max(...path[a].map((q, k) => Math.max(...q.p.map((v, n) => v.distanceTo(path[b][k].p[n])))))])).sort((p, q) => p[1] - q[1]); ok('każdy flip ma własny ruch ciała', pairs[0][1] > 0.1, `najbliżej: ${pairs.slice(0, 3).map(([n, d]) => `${n} ${cm(d)} cm`).join(', ')}`);
+}
 // Sylwetka na quarterze Zagrody: przysiad przed łukiem, tułów blisko pionu także po obrocie o 180°, kolana pod sobą, dłoń naprawdę na desce.
 { const w = new CollisionWorld({ minX: -500, maxX: 500, minZ: -500, maxZ: 500 }), fi = (FRAME.angle * Math.PI) / 180, B = (d, [b, q], M) => V(...[0, 4, 8].map((r) => d[b * 12 + r] * q[0] + d[b * 12 + r + 1] * q[1] + d[b * 12 + r + 2] * q[2] + d[b * 12 + r + 3])).applyMatrix4(M); zagrodaSolids().forEach((q) => w.add(q));
   const quarter = ({ goofy = false, turn = 0, grab = null } = {}) => {

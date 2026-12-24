@@ -27,6 +27,12 @@ Obejrzane klatka po klatce w przeglądarce (nic nie pobrano), przeliczone na uł
 | nose manual, manual | youtu.be/XBimbXnqJQE | Noga nad kółkami prawie prosta, druga mocno ugięta, tułów w pionie, ręce uniesione nad barki i ruchome. |
 | gleba | youtu.be/zW7U4l0Iq1o, 56–71 s i 112–143 s | Gdy deska staje, ciało leci dalej: dłonie na ziemi, biodra, bok lub plecy, nogi w górę. Gdy deska ucieka do przodu: siad z podparciem dłońmi za plecami, noga w górze. Deska odjeżdża osobno. |
 
+### Flipy łączone (opisy ze streszczeń wyszukiwarki, nie nagrania)
+
+- Hardflip: frontside pop shove-it z kickflipem; deska obraca się w poziomie o 180° i robi flip, a częstym błędem jest przednia noga na drodze deski (doseskateboarding.com, brailleskateboarding.com, skateboardhere.com/hardflip.html). Przejście deski pionowo między nogami to popularny styl, a nie warunek zaliczenia triku; w grze wybraliśmy go, bo odróżnia hardflip od varial kickflipa.
+- Inward heelflip: backside pop shove-it z heelflipem, łapie głównie tylna stopa (ivanksk8.blogspot.com, skateboardhere.com/inward-heelflip.html). Źródła nie są zgodne, która noga prowadzi trik.
+- Dobrane przez nas, bez źródła: wielkość zadarcia nosa (hardflip, inward), ruch rąk we flipach łączonych, odległości stóp od deski w hardflipie, inward heelflipie i laser flipie.
+
 ### Rampa i chwyty (opisy, nie nagrania)
 
 Informacje z opisów trików, czytanych w streszczeniach wyszukiwarki. Sylwetki (`GRAB`), krzywa nóg `FLOAT` i ruch rąk w locie są dobrane na oko i nie były mierzone z nagrań.

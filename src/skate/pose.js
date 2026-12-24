@@ -13,7 +13,12 @@ const ARMS = {
   heel: [LOW, [0.1, 0.1, 0.36, -0.46, 0.16, 0.18, 0.38, 0.12, 0.16, -0.06], [0.26, -0.14, 0.62, -0.46, 0.36, 0.08, 0.32, 0.34, 0.08, -0.1], [0.48, -0.12, 0.6, -0.48, 0.34, 0.14, 0.38, 0.28, -0.06, 0.02], [0.72, 0.12, 0.3, -0.52, 0.16, 0.2, 0.5, 0.1, -0.08, 0.08], END], // stopa wychodzi przed palce: ręce odwrotnie niż w kickflipie
   shove: [LOW, [0.1, 0.2, 0.1, -0.38, 0.2, 0.16, 0.34, 0.2, 0.14, 0], [0.26, 0.02, 0.12, -0.46, 0.4, 0.2, 0.16, 0.42, 0.06, 0.08], [0.48, 0.06, 0.26, -0.5, 0.3, 0.36, 0.3, 0.28, -0.06, 0.12], [0.72, 0.22, 0.1, -0.5, 0.06, 0.38, 0.5, 0.06, -0.06, 0.08], END], // barki skręcają się przeciw zgarnięciu ogona
   tre: [LOW, [0.1, 0.3, 0.14, -0.26, 0.12, 0.4, 0.4, 0.12, 0.24, 0.06], [0.26, 0.42, -0.06, -0.26, 0.26, 0.68, 0.28, 0.4, 0.22, 0.2], [0.48, 0.34, 0.04, -0.4, 0.12, 0.8, 0.34, 0.32, 0.04, 0.16], [0.72, 0.3, 0.06, -0.52, -0.04, 0.52, 0.52, 0.1, -0.08, 0.1], END],
-}; ARMS.varial = ARMS.kick.map((r, i) => mix(r, ARMS.shove[i], 0.5));
+}; 
+// Pozostałe flipy składają się z kopnięcia i zgarnięcia. Odwrotne zgarnięcie: dłonie zamieniają się wysunięciem, a barki skręcają w drugą stronę.
+const other = (l) => l.map((r, i) => (i && i < l.length - 1 ? [r[0], r[4], r[5] * 0.45 + 0.02, r[3], r[1], r[2] * 0.6 + 0.08, r[6], -r[7], -r[8] * 0.5, r[9]] : r)), both = (a, b, k = 0.5) => a.map((r, i) => mix(r, b[i], k));
+ARMS.fshove = other(ARMS.shove); ARMS.shove360 = both(ARMS.shove, ARMS.tre, 0.4); ARMS.fshove360 = other(ARMS.shove360);
+ARMS.varial = both(ARMS.kick, ARMS.shove); ARMS.hard = both(ARMS.kick, ARMS.fshove, 0.6); ARMS.hard360 = both(ARMS.kick, ARMS.fshove360, 0.7);
+ARMS.vheel = both(ARMS.heel, ARMS.fshove); ARMS.inward = both(ARMS.heel, ARMS.shove, 0.6); ARMS.laser = both(ARMS.heel, other(ARMS.tre), 0.6); ARMS.inward360 = both(ARMS.heel, ARMS.tre, 0.6);
 const at = (K, f) => { let i = 1; while (i < K.length - 1 && K[i][0] < f) i++; return mix(K[i - 1], K[i], ease(clamp((f - K[i - 1][0]) / (K[i][0] - K[i - 1][0])))); };
 
 // type: rodzaj flipa albo null, f: ułamek lotu, amp: siła wybicia 0…1, spin: obrót ciała (+ w stronę nosa), nollie: lustro nos–ogon.
