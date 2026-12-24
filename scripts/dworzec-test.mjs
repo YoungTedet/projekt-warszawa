@@ -7,6 +7,7 @@ import { underground } from '../src/underground/plan.js';
 import { Skater } from '../src/skate/skater.js';
 import { StationTraffic, cars, SIDE, HEADWAY, BODY, DWELL } from '../src/underground/dworzec-ruch.js';
 import { PLATFORMS, ESC, Y, PIT, HALF, GAL, U0, U1, toWorld, toLocal, TRACKS, at } from '../src/underground/dworzec-plan.js';
+import { Travellers, COUNT } from '../src/underground/dworzec-podrozni.js';
 
 const city = JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url))); applyLandmarks(city);
 const world = CollisionWorld.fromCity(city), { levels } = underground(), { radius: R, height: H } = PROFILES.walk;
@@ -75,4 +76,26 @@ for (const p of PLATFORMS) for (const k of [-1, 1]) ok(st((ESC.top + ESC.foot) /
   for (const p of PLATFORMS) for (const s of [-1, 1]) for (const v of [4, 8]) for (const a of [0, 0.5]) for (const pop of [0, 1]) { const u = 30, c = s < 0 ? p.north(u) : p.south(u), [x, z] = toWorld(u, c - s * 4), [X, Z] = toWorld(u + 4 * Math.tan(a), c), k = new Skater(world, [], () => {}); k.place(x, z, Math.atan2(-(X - x), -(Z - z)), Y.platform); k.v = v; n++;
     for (let i = 0; i < 240; i++) { if (pop && i === Math.round((3 / v) * 60) - 12) { k.charge = 0.42; k.update({ ...none, gest: true, crouch: 1 }, 1 / 60); k.charge = 0.42; k.update({ ...none, gest: true, flick: { k: 1 } }, 1 / 60); } else k.update(none, 1 / 60); const w = toLocal(k.x, k.z)[1]; if (k.y < Y.platform - 0.1 || (w - (s < 0 ? p.north(toLocal(k.x, k.z)[0]) : p.south(toLocal(k.x, k.z)[0]))) * s > 0.02) { off++; break; } } }
   ok(!off, `deska za krawędzią peronu: ${off} z ${n}`); console.log(`deska przy krawędzi: ${n} prób, za krawędzią ${off}`); }
+// 8. Tablica w hali: kolejne odjazdy po czasie, te same pociągi, godziny i perony co na ekranach, a godzina nie zmienia się w czasie.
+{ let now = 1e6; const sim = new StationTraffic(0, () => now), seen = new Map(); let wrong = 0, rows = 0;
+  for (let t = 0; t < 900; t += 0.5) { sim.update(0.5); now += 0.5; const l = sim.departures(18); if (l.length !== 18) wrong++; l.forEach((k, i) => { rows++; if (i && k.left - k.late * 60 < l[i - 1].left - l[i - 1].late * 60) wrong++; const id = `${k.tor}/${k.n}`; if (seen.has(id) && seen.get(id) !== k.at) wrong++; seen.set(id, k.at); }); for (let tor = 1; tor <= 8; tor++) { const a = sim.board(tor)[0], b = sim.departures(60).find((k) => k.tor === tor && k.n === a.n); if (!b || b.name !== a.name || b.at !== a.at || b.to !== a.to) wrong++; } }
+  ok(!wrong, `tablica w hali niezgodna z ekranami: ${wrong} razy`); console.log(`tablica w hali: ${rows} wierszy, niezgodności ${wrong}`); }
+// 9. Podróżni: idą po podłodze, nie wchodzą w ściany ani meble, wsiadają i wysiadają tylko przez otwarte drzwi, pojawiają się i znikają poza wzrokiem.
+{ const sim = new StationTraffic(), go = new Travellers(sim), dt = 0.1, was = go.list.map(() => ({ live: false })), n = { air: 0, wall: 0, track: 0, door: 0, pop: 0, jump: 0 }, first = {}, done = { board: 0, alight: 0, up: 0, down: 0 }; let slow = 0, few = 99, near = 0;
+  const views = [[-4, 10.5, Y.platform], [-60, 13, Y.platform], [30, -10, Y.platform], [-29, 0, Y.gallery], [6, 9, 0], [-80, -31, Y.platform], [-40, 31, Y.platform]], fail = (k, p, why = '') => { n[k]++; first[k] ??= `${p.mode} ${p.u.toFixed(1)}, ${p.v.toFixed(1)}, y ${p.y.toFixed(2)} ${why}`; };
+  for (let t = 0, f = 0; t < 1750; t += dt, f++) {
+    const [u, v, y] = views[Math.floor(t / 150) % views.length], a = t * 0.21, me = { u, v, y }, cam = { u, v, y: y + 1.7, fu: Math.cos(a), fv: Math.sin(a) }, switched = t % 150 < 0.35; sim.update(dt); go.update(dt, me, cam);
+    if (t > 60 && t % 150 > 60) { const c = go.crew(go.near); if (y < -6) few = Math.min(few, c); }
+    go.list.forEach((p, i) => {
+      const o = was[i], s = SIDE[p.tor], q = sim.trains[p.tor - 1], pl = PLATFORMS.find((w) => w.no === p.home), inside = pl && p.y > Y.platform - 0.01 && p.y < -9.05 && (p.v < pl.north(p.u) || p.v > pl.south(p.u));
+      if (p.live && !o.live) { if (p.mode === 'out') done.alight++; else if (p.mode === 'in') done.down++; if (!inside && !switched && !go.hidden(p.u, p.v, p.y)) fail('pop', p, 'pojawia się'); }
+      if (!p.live && o.live) { if (o.inside) done.board++; else if (o.mode === 'out') done.up++; if (!o.inside && !switched && !go.hidden(o.u, o.v, o.y) && o.t < 400) fail('pop', { ...o }, 'znika'); }
+      if (p.live && o.live && Math.hypot(p.u - o.u, p.v - o.v) > 2.2 * dt) fail('jump', p);
+      if (p.live && o.live && inside !== o.inside && (q.phase !== 'stoi' || q.door < 0.55)) fail('door', p, `drzwi ${q.door.toFixed(2)}`); if (p.live && !inside && p.mode === 'wait' && p.y < Y.platform - 0.05) fail('track', p);
+      if (p.live && !inside && (f + i) % 4 === 0) { const [x, z] = toWorld(p.u, p.v), h = levels.floor(x, z, p.y + 0.3); const nearSill = pl && p.y < -9.05 && Math.min(p.v - pl.north(p.u), pl.south(p.u) - p.v) < 0.9; if (p.y < -0.05 && Math.abs(h - p.y) > 0.3 && !nearSill) fail('air', p, `podłoga ${h.toFixed(2)}`); if (!nearSill && world.hits(x, z, p.y + 0.02, 0.2, 1.6)) fail('wall', p); }
+      if ((p.mode === 'in' || p.mode === 'out') && p.live) slow = Math.max(slow, p.t); was[i] = { live: p.live, mode: p.mode, u: p.u, v: p.v, y: p.y, inside, t: p.t };
+    });
+  }
+  for (const k in n) ok(!n[k], `podróżni, ${k}: ${n[k]} razy, np. ${first[k]}`); ok(done.board > 60 && done.alight > 60 && done.up > 40 && done.down > 40 && few > 5, `za mało ruchu: ${JSON.stringify(done)}`); ok(slow < 400, `ktoś utknął na ${slow.toFixed(0)} s`);
+  console.log(`podróżni (${COUNT}): wsiadło ${done.board}, wysiadło ${done.alight}, wyszło z dworca ${done.up}, przyszło ${done.down}, najdłuższa droga ${slow.toFixed(0)} s, najmniej na bliskim peronie ${few}`); }
 console.log(bad ? `BŁĄD: ${bad} usterek` : 'OK  dworzec: krawędzie peronów i stopnie dla deski'); process.exit(bad ? 1 : 0);

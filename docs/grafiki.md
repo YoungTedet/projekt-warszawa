@@ -5,7 +5,7 @@
 - Modele w Kie.ai: `gpt-image-2-5-sunburst-text-to-image` (arkusze, 10 kredytów za 2K, 16 za 4K) i od 24.12.2026 `nano-banana-3` (pojedyncze zdjęcia bez napisów: 4 kredyty za 1K, 6 za 2K). 1 kredyt = 0,005 USD.
 - Koszt razem według `robocze/grafiki/dziennik.jsonl`: **696 kredytów = 3.48 USD** (114 prób, 2 nieudane i nieobciążone). Z tego `nano-banana-3`: 85 prób, 414 kredytów. Suma zgadza się ze spadkiem salda na koncie.
 - Do generatora nie trafiają cudze grafiki ani zdjęcia, a w poleceniach nie ma prawdziwych marek.
-- W atlasie jest 283 obrazów. Napisy i znaki sklepów zawsze składa kod.
+- W atlasie jest 289 obrazów. Napisy i znaki sklepów zawsze składa kod.
 
 ## Pliki
 
@@ -53,27 +53,27 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 
 | Prawdziwa marka | W grze | Żart w znaku | Gdzie wisi |
 |---|---|---|---|
-| CCC | ĆĆĆ | litery coraz cichsze, kreski to kapcie | Junior: szyld, witryna, plansza |
+| CCC | ĆĆĆ | litery coraz cichsze, kreski to kapcie | Junior: szyld, witryna, plansza; elewacja Złotych Tarasów |
 | eobuwie | ojobuwie | litery „o" patrzą na siebie | Junior: szyld, witryna, ekran |
 | Worldbox | WÓRBOX | połowa w worku | Junior: szyld, witryna, plansza |
 | Luca | Lukier | pączek z polewą | Junior i Sawa: szyld, witryna |
 | Uniqlo | UNIKŁO | nazwa znika | Junior: szyld, witryna, plansza |
-| Mango | MANKO | „o" to moneta, która się potoczyła | Junior: szyld, witryna, plansza |
+| Mango | MANKO | „o" to moneta, która się potoczyła | Junior: szyld, witryna, plansza; elewacja Złotych Tarasów |
 | Flying Tiger | Swimming Elephant | słoń płynie, trąba jest rurką | Sawa, Złote Tarasy, al. Jana Pawła II: szyld, witryna |
-| Rituals | Rutyna | kropla zamiast kropki | Sawa: szyld, witryna, plansza |
+| Rituals | Rutyna | kropla zamiast kropki | Sawa: szyld, witryna, plansza; elewacja Złotych Tarasów |
 | HalfPrice | FullPrice | procent z pełnymi kółkami | Sawa: szyld, witryna, plansza |
 | adidas | adi | reszta nazwy odcięta nożyczkami | Sawa: szyld, witryna, plansza |
 | TK Maxx | TK Loww | litery schodzą w dół | Wars: szyld, witryna, dwie plansze, łącznik |
 | Boardriders | Bobrajders | ogon bobra jako deska | Wars: szyld, witryna, plansza, nadbudowa |
 | Popeyes | Popasy | grube litery z panierki | Wars: szyld, witryna, plansza, nadbudowa |
-| Żabka | Ropucha | oczy w literach | Wars i 30 sklepów w mieście: szyld, witryna, plansza, siatka przy Złotej |
+| Żabka | Ropucha | oczy w literach | Wars i 30 sklepów w mieście: szyld, witryna, plansza, siatka przy Złotej; elewacja Złotych Tarasów |
 | Paytion | Kantor Pajton | wąż | pasaż: szyld, witryna |
 | Kołacz na Okrągło | Kołacz na Kwadrat | kwadratowy ślimak | pasaż: szyld, witryna |
 | Coca-Cola | Boba Bola | kulki tapioki zamiast kropki | plakaty w całym mieście (słupy, wiaty, metro, przejście, Dworzec); wysoki ekran na Złotych Tarasach |
 | T-Mobile | T-Meble | telefon na kanapie | jw., salon przy Złotej: szyld, witryna |
 | Apple | Ogryzek | ogryzek jako luksusowy gadżet | jw., ekran na Złotych Tarasach |
-| H&M | Hmm… | wahanie zamiast mody | jw., jeden sklep: szyld, witryna |
-| Zara | ZARAZ | kolekcja, na którą się czeka | jw. |
+| H&M | Hmm… | wahanie zamiast mody | jw., jeden sklep: szyld, witryna; elewacja Złotych Tarasów |
+| Zara | ZARAZ | kolekcja, na którą się czeka | jw.; elewacja Złotych Tarasów |
 | IKEA | IKRA | ziarenka ikry po nazwie | jw., furgonetka |
 | LOT | ODLOT | lot z parasolem | jw. |
 | Glovo | Głodo | zupa w plecaku | jw. |
@@ -87,9 +87,9 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 | Decathlon | Dekatlenek | wszystkie sporty naraz | jw. |
 | Starbucks | Starbąk | trzmiel na kubku | plakaty, 4 kawiarnie: szyld, witryna |
 | McDonald's | MakDonica | frytki w doniczce | plakaty, 2 lokale i Dworzec: szyld, witryna |
-| Rossmann | Rozmaz | rozmazany tusz | plakaty, 6 drogerii, Dworzec i kiosk w przejściu: szyld, witryna |
+| Rossmann | Rozmaz | rozmazany tusz | plakaty, 6 drogerii, Dworzec i kiosk w przejściu: szyld, witryna; elewacja Złotych Tarasów |
 | Biedronka | Bożenka | kasjerka z kapustą | plakaty, sklep przy Chmielnej i Dworzec: szyld, witryna |
-| Carrefour | Kalafour | kalafior na głowie | plakaty, 6 sklepów: szyld, witryna |
+| Carrefour | Kalafour | kalafior na głowie | plakaty, 6 sklepów: szyld, witryna; elewacja Złotych Tarasów |
 | Caffè Nero | Caffè Zero | zero to pusta filiżanka z góry | 6 kawiarni |
 | Gorąco Polecam | Zimno Odradzam | śnieżynka | 6 piekarni, kiosk w przejściu |
 | Costa | Cośtam | znak zapytania | 2 kawiarnie, plakat „Na metro czekaliśmy" |
@@ -108,6 +108,15 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 | Pizza Hut | Pizza But | but z kawałka pizzy | 1 lokal |
 | Blikle | Pączki Blisko | pączek | gotowy znak, w danych nie ma teraz lokalu |
 | Empik | Epik | tom I | 1 księgarnia |
+| Media Markt | Media Mrok | zgaszona żarówka | elewacja Złotych Tarasów |
+| Reserved | REVERSED | koniec nazwy w lustrze | jw. |
+| Van Graaf | Pan Graf | cylinder i monokl | jw. |
+| Sephora | SFORA | łapa odbita szminką | jw. |
+| Intersport | Interspać | drzemka zamiast treningu | jw. |
+| Hard Rock Cafe | Soft Rock Cafe | poduszka | jw., także litery na dachu |
+| Multikino | MINIKINO | „mini” drobnym drukiem | litery na dachu Złotych Tarasów |
+
+Znaki najemców Złotych Tarasów wybrano z planu centrum (https://zlotetarasy.pl/plan-centrum, odczyt 24.12.2026); rozmieszczenie na ścianach jest zmyślone. Spis i miejsca: `NAMES` i `shop()` w `src/landmarks/decor/tarasy-szyldy.js`, znaki: grupa `TARASY` w `spis.json`. Narysowane kodem, bez kosztu.
 
 Nazwy tych dwudziestu plakatów są wstępne; zmienia się je w `NAZWY` w `scripts/grafiki/parodie.py`.
 Nazwy, kolory i wzorce sieci na szyldach są w `src/data/sieci.js` (potem `npm run data:build`), a znaki 4:1 w tym samym `parodie.py`. Zmiana nazwy z plakatu wymaga poprawki w obu plikach i w `MARKI` w `grafiki-dane.js`. Bez pary zostają żarty ogólne: Piekarnia Lubczyk (Lubaszka), Lombard Skarbiec.
@@ -666,3 +675,16 @@ Każde polecenie kończyło się tym samym opisem stylu: zwykli ludzie, prawdziw
 - `lu_2` (3:2, 2K, 6 kredytów): Six life-size shop window mannequins standing in one row, evenly spaced with wide gaps, on a perfectly uniform flat bright green chroma key background. Matte off-white headless mannequins on thin steel stands, dressed for a Warsaw high-street winter 2025 collection. From left: long camel wool coat over a black roll-neck and wide trousers; burgundy midi dress with a belt; men's navy overcoat with grey scarf and dark jeans; cream chunky knit jumper with a brown leather skirt; men's grey suit with a white shirt without tie; bright red short puffer jacket with blue jeans. All same scale, full length, soft even light, no shadows on the background, no text, no logos, photorealistic.
 
 Polecenia `tw_*` kończyły się tak samo: „The wall fills the entire frame edge to edge, camera exactly perpendicular, no perspective, shelves perfectly horizontal, floor and ceiling not visible. Ordinary small shop in Poland in 2025, slightly messy and really used, natural colors, even soft shop lighting, sharp focus everywhere. All packaging, labels and price tags are plain color blocks without any readable letters, no logos, no brand names, no signs, no people, no glass reflections. Photorealistic documentary photo.”
+
+## Polskie reklamy uliczne 2024–2026 jako inspiracja
+
+Bierzemy z nich zasady i formaty, a nie hasła, zdjęcia ani układy. Opisy kampanii pochodzą z podanych artykułów (odczyt 24.12.2026).
+
+| Co opisuje źródło | Czego się z tego uczymy | Źródło |
+|---|---|---|
+| Przegląd polskich kampanii: produkt, logo i hasło wystarczą, a reklama ma pasować do miejsca | mało słów, jeden przedmiot; historia wisi przy swoim miejscu | https://nowymarketing.pl/perelki-ooh-polskie-kampanie-outdoorowe-ktore-wyroznily-sie-kreacja-i-efektem/ |
+| Podsumowanie 2024: kwiaty w słupach na Krakowskim Przedmieściu, meble w pięciu słupach, przewrotne hasła muzeum czekolady | słup może być gablotą z przedmiotem; żart w haśle | https://nowymarketing.pl/dooh-i-ooh-na-przelomie-2024-2025/ |
+| Jesień 2026: różowe, celowo puste ramy na przystankach w Warszawie i Poznaniu | pustka przyciąga wzrok; mocny jeden kolor | https://www.wirtualnemedia.pl/zabka-z-niestandardowa-kampania-ooh-puste-ramy-pojawily-sie-na-przystankach,7336803976452512a |
+| Supermarket internetowy reklamował się na warszawskich autobusach dwuznacznym hasłem i wywołał spór | granica żartu: unikamy podtekstów | https://nowymarketing.pl/wymacalabym-twoja-bulke-kampania-delio-wywolala-dyskusje-o-granicach-reklamy-ooh/ |
+| Wiata sprzyja dłuższemu kontaktowi, nośnik przy arterii wymaga prostoty | drobny dopisek tylko na wiatach i słupach, na dużych tablicach samo hasło | https://www.wirtualnemedia.pl/creative-ooh-jako-element-strategii-marki-od-zasiegu-do-glebokiego-doswiadczenia-odbiorcy,7293642006723040a |
+| Nowe warszawskie wiaty: gablota 120 × 180 cm, podświetlona równo | proporcje 2:3 pola `PLAKATY` | https://www.wirtualnemedia.pl/warexpo-zamawia-nowe-wiaty-przystankowe-w-warszawie-z-gablotami-reklamowymi,7359807783340064a |

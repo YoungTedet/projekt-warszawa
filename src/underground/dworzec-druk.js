@@ -36,20 +36,38 @@ export class Plates {
   }
 }
 
+const clock = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 // Ekrany nad krawędziami: osiem pól, po jednym na tor; odrysowywane tylko po zmianie treści.
 export const screen = (tor) => [((tor - 1) % 4) * 512, tor > 4 ? 300 : 0, 512, 300];
 export class Screens {
   constructor() { this.cv = document.createElement('canvas'); this.cv.width = 2048; this.cv.height = 600; this.t = new THREE.CanvasTexture(this.cv); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.last = []; }
   update(sim) {
-    const now = new Date(), hm = (min) => { const m = (((now.getHours() * 60 + now.getMinutes() + min) % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }; let dirty = false;
+    const time = clock(); let dirty = false;
     for (let tor = 1; tor <= 8; tor++) {
-      const [a, b] = sim.board(tor), key = [a.name, a.state, a.min, b.name, b.min, hm(0)].join(); if (this.last[tor] === key) continue; this.last[tor] = key; dirty = true;
+      const [a, b] = sim.board(tor), key = [a.name, a.state, a.min, b.name, b.min, a.at, b.at, time].join(); if (this.last[tor] === key) continue; this.last[tor] = key; dirty = true;
       const g = this.cv.getContext('2d'), [x, y, w, h] = screen(tor), text = (s, u, v, px, c = '#fff', al = 'left', max = 480, wt = 700) => { g.font = `${wt} ${px}px "Helvetica Neue", Arial, sans-serif`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, x + u, y + v, max); };
       g.fillStyle = '#07133a'; g.fillRect(x, y, w, h); g.fillStyle = '#1458c8'; g.fillRect(x + 8, y + 8, w - 16, 184); g.fillStyle = '#0d2f7a'; g.fillRect(x + 8, y + 200, w - 16, 58);
-      text(hm(a.min), 22, 44, 54); text(a.name, w - 22, 32, 28, '#cfe0ff', 'right', 260); text(a.firm, w - 22, 62, 20, '#cfe0ff', 'right', 260, 500); text(a.to, 22, 104, 50); text(a.via, 22, 150, 25, '#dbe6ff', 'left', 468, 500);
-      text(hm(b.min), 22, 230, 30); text(b.to, 122, 230, 28, '#fff', 'left', 230); text(b.name, w - 22, 230, 22, '#cfe0ff', 'right', 130, 500);
-      text(a.state, 22, 279, 25, '#ffd24a'); text(hm(0), w - 22, 279, 26, '#fff', 'right');
+      text(a.at, 22, 44, 54); text(a.name, w - 22, 32, 28, '#cfe0ff', 'right', 260); text(a.firm, w - 22, 62, 20, '#cfe0ff', 'right', 260, 500); text(a.to, 22, 104, 50); text(a.via, 22, 150, 25, '#dbe6ff', 'left', 468, 500);
+      text(b.at, 22, 230, 30); text(b.to, 122, 230, 28, '#fff', 'left', 230); text(b.name, w - 22, 230, 22, '#cfe0ff', 'right', 130, 500);
+      text(a.late ? `${a.state} · opóźnienie ${a.late} min` : a.state, 22, 279, 25, '#ffd24a', 'left', 370); text(time, w - 22, 279, 26, '#fff', 'right');
     }
     if (dirty) this.t.needsUpdate = true;
+  }
+}
+
+// Tablica odjazdów w hali: 18 najbliższych pociągów w dwóch polach po 9 wierszy, z tego samego rozkładu co ekrany na peronach.
+export const HALL_CELL = [[0, 0, 1024, 512], [1024, 0, 1024, 512], [0, 516, 512, 744]];
+export class HallBoard {
+  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 2048; this.cv.height = 1264; this.t = new THREE.CanvasTexture(this.cv); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.wait = 0; }
+  update(sim, dt) {
+    if ((this.wait -= dt) > 0) return; this.wait = 0.5; const time = clock(), list = sim.departures(18), key = time + list.map((k) => k.name + k.at + k.here).join(); if (key === this.last) return; this.last = key;
+    const g = this.cv.getContext('2d'), fill = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, text = (s, x, y, px, c = '#fff', al = 'left', max = 400, wt = 700) => { g.font = `${wt} ${px}px "Avenir Next", "Helvetica Neue", Arial, sans-serif`; g.textAlign = al; g.fillStyle = c; g.fillText(s, x, y, max); }; g.textBaseline = 'middle';
+    HALL_CELL.slice(0, 2).forEach(([x, , w, h], b) => {
+      fill('#10141c', x, 0, w, h); text('Odjazdy', x + 26, 26, 38, '#f0b13c'); text('Departures', x + 200, 28, 30, '#f0b13c', 'left', 400, 500); text(time, x + w - 26, 26, 40, '#fff', 'right'); text('przez', x + 590, 52, 15, '#9fb2dc', 'left', 200, 500); text('peron', x + 853, 52, 15, '#9fb2dc', 'center', 80, 500); text('tor', x + 925, 52, 15, '#9fb2dc', 'center', 80, 500);
+      for (let i = 0; i < 9; i++) { const k = list[b * 9 + i], y = 62 + i * 49.5, q = y + 24; fill(k.here ? '#0d7a3e' : i % 2 ? '#1246c4' : '#1a58e0', x + 12, y, w - 24, 46.5); text(k.at, x + 26, q, 36); fill('#e8edf8', x + 138, y + 10, 104, 27); text(k.name, x + 190, q, 20, '#143a94', 'center', 98); text(k.to, x + 258, q, 33, '#fff', 'left', 320); text(k.via, x + 590, q, 20, '#dbe6ff', 'left', 228, 500); text(String(k.platform), x + 853, q, 34, '#fff', 'center'); text(String(k.tor), x + 925, q, 28, '#dbe6ff', 'center', 60, 500); if (k.here || k.late) text(k.here ? 'stoi' : `+${k.late}′`, x + w - 18, q, 22, '#ffe07a', 'right', 50); }
+    });
+    const [x, y, w, h] = HALL_CELL[2]; fill('#10141c', x, y, w, h); text('Odjazdy', x + 18, y + 30, 36, '#f0b13c'); text(time, x + w - 18, y + 30, 36, '#fff', 'right'); text('peron', x + w - 18, y + 62, 17, '#9fb2dc', 'right', 80, 500); // słupek: 12 najbliższych
+    for (let i = 0; i < 12; i++) { const k = list[i], v = y + 74 + i * 55.5, q = v + 27; fill(k.here ? '#0d7a3e' : i % 2 ? '#1246c4' : '#1a58e0', x + 8, v, w - 16, 52); text(k.at, x + 18, q, 33); text(k.to, x + 118, q - 8, 28, '#fff', 'left', 310); text(k.name, x + 118, q + 15, 15, '#dbe6ff', 'left', 150, 500); if (k.late) text(`opóźnienie ${k.late} min`, x + 270, q + 15, 15, '#ffe07a', 'left', 170); text(String(k.platform), x + w - 26, q, 34, '#fff', 'right'); }
+    this.t.needsUpdate = true;
   }
 }

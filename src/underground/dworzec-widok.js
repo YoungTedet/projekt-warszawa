@@ -4,12 +4,14 @@ import * as THREE from 'three';
 import earcut from 'earcut';
 import { Mesh3, K, stationMaterial } from './metro-mesh.js';
 import { steps } from './metro-view.js';
-import { Print, CELL as SHOP, SHOPS } from './druk.js';
-import { Plates, CELL, Screens, screen } from './dworzec-druk.js';
+import { Print, CELL as SHOP, LOKALE } from './druk.js';
+import { Witryny } from './witryny.js';
+import { Plates, CELL, Screens, screen, HallBoard, HALL_CELL } from './dworzec-druk.js';
 import { StationTraffic } from './dworzec-ruch.js';
 import { Consists } from './dworzec-pociagi.js';
+import { Folk } from './dworzec-ludzie.js';
 import { underground } from './plan.js';
-import { HALL } from '../landmarks/dworzec-hala.js';
+import { HALL, CORE, KASY, PYLONS } from '../landmarks/dworzec-hala.js';
 import { toWorld, toLocal, Y, PLATFORMS, TRACKS, at, FLIGHTS, HALF, GAL, BAY, ESC, BANKS, PILLARS, BENCHES, BINS, PIT, U0, U1 } from './dworzec-plan.js';
 
 const C = { floor: 0x9b978c, wall: 0xb5b1a7, white: 0xd6d5d0, band: 0x5a5854, stone: 0x8e8b84, step: 0x6a6865, nose: 0x9a9892, steel: 0xa7aaab, belt: 0x141516, slat: 0xc4c6c4, beam: 0xaaa79c, blue: 0x2b4674, conc: 0x8d897f, pebble: 0x8a8578, bed: 0x4a3f34, dark: 0x15171d, rail: 0x7d7266, yellow: 0xd99a12, lamp: 0xf4f7ff, dots: 0x8f8c84, black: 0x101113 };
@@ -32,7 +34,7 @@ class Hall3 extends Mesh3 {
 const span = (a, b, more = []) => [...new Set([a, b, ...more.filter((u) => u > a && u < b)])].sort((p, q) => p - q);
 
 function gallery() {
-  const m = new Hall3(), t = new Print(), pl = new Plates(), { levels } = underground(), G = Y.gallery, T = Y.gtop; let shop = 3;
+  const m = new Hall3(), t = new Print(), shops = new Witryny(), pl = new Plates(), { levels } = underground(), G = Y.gallery, T = Y.gtop; let shop = 3;
   const mine = levels.pieces.filter((p) => /^dworzec (galeria|wnęka)/.test(p.id));
   for (const p of mine) { const r = p.ring.map((q) => toLocal(...q)); m.poly(r, G, C.floor, K.granite, 0.55); m.poly(r, T, C.white, 0, 0, -1); }
   // Pas świetlnych płyt w osi i drugi w poprzek przy zejściu, po bokach okrągłe oprawy.
@@ -50,7 +52,8 @@ function gallery() {
     if (w.p.id !== 'dworzec galeria' || L < 3) continue;
     if (Math.abs(n[1]) > 0.7) { put([G + 0.1, G + 0.1], [T - 0.4, T - 0.4], 0x6d7072, K.ribs, 0, 0.05); continue; } // żaluzja na końcu galerii
     const cnt = Math.floor((L - 0.3) / 3.6), step = L / cnt, left = -(w.b[1] - w.a[1]) * w.n[0] + (w.b[0] - w.a[0]) * w.n[1] > 0, P = (d) => [w.a[0] + ((w.b[0] - w.a[0]) * d) / L, w.a[1] + ((w.b[1] - w.a[1]) * d) / L];
-    for (let i = 0; i < cnt; i++) { const s = (shop += 7) % SHOPS.length, [x, y, cw, ch] = SHOP.shop(s), d0 = i * step + 0.12, d1 = (i + 1) * step - 0.12, [p, q] = left ? [P(d0), P(d1)] : [P(d1), P(d0)]; t.wall(p, q, G + 0.12, G + 2.05, [x, y + 66, cw, ch - 66], 0.75, 0.04); t.wall(p, q, G + 2.07, G + 2.5, [x, y, cw, 63], 0.8, 0.09); }
+    for (let i = 0; i < cnt; i++) { const id = (shop += 7) % LOKALE.length, { name, znak } = LOKALE[id], d0 = i * step + 0.12, d1 = (i + 1) * step - 0.12, w = d1 - d0, [p, q] = left ? [P(d0), P(d1)] : [P(d1), P(d0)], at = (d) => [p[0] + (q[0] - p[0]) * d / w, p[1] + (q[1] - p[1]) * d / w];
+      shops.add(p, q, G + 0.12, G + 2.05, name, { parts: 3, door: id % 3, nr: id, frame: 0xd5d7d6, closed: false }); t.wall(p, q, G + 2.07, G + 2.5, SHOP.band(id), 0.5, 0.09); if (znak) t.wall(at(w / 2 - 0.42), at(w / 2 + 0.42), G + 2.075, G + 2.495, SHOP.white, 0.5, 0.096, 0, 1, znak); }
   }
   // Stopnie zejścia z hali, poręcze po bokach i podwójna pośrodku.
   const v0 = PIT.v - PIT.w / 2, v1 = PIT.v + PIT.w / 2; m.flat(HALF.u1, HALF.u0, v0, v1, HALF.y, C.step, K.granite, 0.6);
@@ -67,7 +70,7 @@ function gallery() {
   }
   for (const [v, w] of [[-20, 3.6], [20, 3.6]]) hang2(pl, m, -29.5, v, w, G + 2.3, 0.34, v < 0 ? CELL.hala : CELL.perony, v < 0 ? CELL.perony : CELL.hala, T);
   hang(pl, m, -24.2, PIT.v, 3.6, G + 2.3, 0.34, CELL.hala, CELL.perony, T);
-  return { m, t, pl };
+  return { m, t, pl, shops };
 }
 // Tablica w poprzek osi u; `west` czyta idący na zachód (patrzy od strony +u), `east` idący na wschód.
 function hang(pl, m, u, v, w, y, h, east, west, top) {
@@ -130,9 +133,20 @@ function sleepers() {
   const o = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.14, 2.5), new THREE.MeshLambertMaterial({ color: 0x5d564b }), list.length), M = new THREE.Matrix4(), base = Math.atan2(HALL.s, HALL.c); list.forEach(([u, v, a], i) => { const [x, z] = toWorld(u, v); M.makeRotationY(-(base + a)).setPosition(x, Y.bed + 0.06, z); o.setMatrixAt(i, M); }); o.computeBoundingSphere(); return o;
 }
 
-export function createDworzec() {
+// Tablice odjazdów w hali: 2 cm przed polami narysowanymi w atlasie hali (decor/dworzec-druk.js), które widać tylko z daleka od zejść.
+function hallBoards() {
+  const pl = new Plates(2048, 1264), c = (CORE.v0 + CORE.v1) / 2, west = CORE.u + 0.14 + 0.25, east = KASY.u - 0.12 - 0.05, k = 0.4;
+  for (const [i, a, b] of [[0, c + 3.2, c + 0.03], [1, c - 0.03, c - 3.2]]) pl.quad([[west, 3, a], [west, 3, b], [west, 4.97, b], [west, 4.97, a]].map(W3), dir([1, 0, 0]), HALL_CELL[i]);
+  for (const [i, a, b] of [[0, k - 3.7, k - 0.04], [1, k + 0.04, k + 3.7]]) pl.quad([[east, 3.47, a], [east, 3.47, b], [east, 5.95, b], [east, 5.95, a]].map(W3), dir([-1, 0, 0]), HALL_CELL[i]);
+  for (const [x, v, f] of PYLONS) { const u = x + f * 0.2; pl.quad([[u, 0.95, v + 0.38 * f], [u, 0.95, v - 0.38 * f], [u, 2.05, v - 0.38 * f], [u, 2.05, v + 0.38 * f]].map(W3), dir([f, 0, 0]), HALL_CELL[2]); } // słupki z ekranem
+  return pl;
+}
+
+export function createDworzec(scene) {
   const group = new THREE.Group(), low = new THREE.Group(); group.name = 'dworzec podziemia'; group.add(low); const mat = stationMaterial(), put = (o, name, to = group) => { o.name = name; o.matrixAutoUpdate = false; o.receiveShadow = to === group; to.add(o); return o; };
-  const g = gallery(), p = platforms(); put(new THREE.Mesh(g.m.build(), mat), 'dworzec galeria'); if (g.t.i.length) put(g.t.mesh(), 'dworzec witryny'); put(g.pl.mesh(), 'dworzec tablice galerii');
-  put(new THREE.Mesh(p.m.build(), mat), 'dworzec perony', low); put(p.pl.mesh(), 'dworzec tablice peronów', low); put(sleepers(), 'dworzec podkłady', low); const table = new Screens(), sim = new StationTraffic(), trains = new Consists(low); put(p.scr.mesh(table.t), 'dworzec ekrany', low); const esc = [put(steps(FLIGHTS.filter((f) => f.sky)), 'dworzec schody z hali'), put(steps(FLIGHTS.filter((f) => !f.sky)), 'dworzec schody na perony', low)];
-  return { group, sim, near: (me) => me.x < 40, update(dt, me) { sim.update(dt); low.visible = me.y < -1; if (low.visible) { trains.update(sim, me); table.update(sim); } for (const e of esc) e.userData.time.value = (e.userData.time.value + dt) % 3600; } }; // z hali peronów nie widać
+  const g = gallery(), p = platforms(); put(new THREE.Mesh(g.m.build(), mat), 'dworzec galeria'); if (g.t.i.length) put(g.t.mesh(), 'dworzec szyldy'); put(g.shops.mesh(), 'dworzec witryny'); put(g.pl.mesh(), 'dworzec tablice galerii');
+  put(new THREE.Mesh(p.m.build(), mat), 'dworzec perony', low); put(p.pl.mesh(), 'dworzec tablice peronów', low); put(sleepers(), 'dworzec podkłady', low); const table = new Screens(), sim = new StationTraffic(), trains = new Consists(low); put(p.scr.mesh(table.t), 'dworzec ekrany', low); const board = new HallBoard(), folk = new Folk(scene, sim); put(hallBoards().mesh(board.t), 'dworzec tablica w hali'); let last = 0; const esc = [put(steps(FLIGHTS.filter((f) => f.sky)), 'dworzec schody z hali'), put(steps(FLIGHTS.filter((f) => !f.sky)), 'dworzec schody na perony', low)];
+  return { group, sim, folk, near: (me) => me.x < 40, update(dt, me) {
+    const now = performance.now() / 1000, gap = last ? now - last : 0; last = now; if (gap > 2 && !low.visible) { sim.clock += gap; sim.settle(true); } // rozkład biegnie także wtedy, gdy gracza tu nie ma
+    sim.update(dt); folk.update(me); if (me.y > -5) board.update(sim, dt); low.visible = me.y < -1; if (low.visible) { trains.update(sim, me); table.update(sim); } for (const e of esc) e.userData.time.value = (e.userData.time.value + dt) % 3600; } }; // z hali peronów nie widać
 }

@@ -195,11 +195,3 @@ export function buildPassage() {
 export function buildRailings() {
   const { S, far, mat } = make(), near = S.build(), o = new THREE.Mesh(near, mat); o.userData.lod = { at: 130, near, far: far.build(), gone: 700 }; o.castShadow = o.receiveShadow = true; o.boundingSphere = near.boundingSphere; o.name = 'przejście-balustrady'; return o;
 }
-
-// Maska głębi: nawierzchnie nie zapisują głębi, więc bez niej podziemia byłoby widać przez jezdnię. Otwory: wszystkie kawałki pod gołym niebem.
-export function buildMask() {
-  const N = 72, O = [324, 118], ring = (r) => Array.from({ length: N }, (_, k) => [O[0] + Math.cos((k / N) * 2 * Math.PI) * r, O[1] + Math.sin((k / N) * 2 * Math.PI) * r]);
-  const pos = [], put = (p, y) => pos.push(p[0], y, p[1]); for (const poly of subtract(ring(270), underground().levels.holes.map((p) => p.ring))) for (let i = 1; i < poly.length - 1; i++) { put(poly[0], -0.008); put(poly[i], -0.008); put(poly[i + 1], -0.008); }
-  const step = [[270, -0.008], [380, -0.6], [460, -3], [1100, -3.95]]; for (let i = 1; i < step.length; i++) { const A = ring(step[i - 1][0]), B = ring(step[i][0]); for (let k = 0; k < N; k++) { const j = (k + 1) % N; put(A[k], step[i - 1][1]); put(A[j], step[i - 1][1]); put(B[j], step[i][1]); put(A[k], step[i - 1][1]); put(B[j], step[i][1]); put(B[k], step[i][1]); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeBoundingSphere(); const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })); o.renderOrder = -1; o.name = 'maska-ziemi'; return o;
-}

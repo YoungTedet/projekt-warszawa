@@ -1,21 +1,21 @@
 // Pociągi na Dworcu Centralnym: zespół ekspresowy, skład z lokomotywą i zespół regionalny. Sylwetki i barwy w ogólnych zarysach ze zdjęć, znaki zmyślone. Ruch: dworzec-ruch.js.
 import * as THREE from 'three';
 import { Car, person, material, seeded } from './metro-trains.js';
-import { FLEET, BODY, SIDE, END, cars } from './dworzec-ruch.js';
+import { FLEET, WAY, BODY, SIDE, END, cars } from './dworzec-ruch.js';
 import { Y, toWorld } from './dworzec-plan.js';
 import { HALL } from '../landmarks/dworzec-hala.js';
 
 const HALF = BODY.half, FLOOR = BODY.floor, DW = 0.55;
-// body: pasy ściany od dołu [górna krawędź, barwa]; doors: środki drzwi; nose: wysunięcie czoła; cut: pochylenie szyby czołowej.
+// body: pasy ściany od dołu [górna krawędź, barwa]; drzwi: WAY w dworzec-ruch.js; nose: wysunięcie czoła; cut: pochylenie szyby czołowej.
 const LOOK = {
-  strzala: { body: [[1.5, 0x22458f], [1.62, 0xd9dde0], [2.0, 0xe4e6e7], [3.0, 0x151a24], [3.7, 0xe4e6e7]], door: 0xd4d8db, roof: 0xb9bdc0, mask: 0xe4e6e7, stripe: 0x22458f, seat: 0x30466e, doors: [-11.2, 11.2], len: 26.2, nose: 3.4 },
-  wagon: { body: [[1.3, 0x3c4148], [1.75, 0xd5d8d9], [2.05, 0xd5d8d9], [3.0, 0x1d3f86], [3.2, 0xd5d8d9], [3.75, 0xc3c7c9]], door: 0xd9a21a, roof: 0x7e8387, mask: 0xd5d8d9, stripe: 0xc9402f, seat: 0x3a4d74, doors: [-11.9, 11.9], len: 26.2 },
-  regio: { body: [[1.45, 0x2f7d3f], [1.7, 0xf0c22e], [2.05, 0xeff0ea], [3.0, 0x1a1e20], [3.65, 0xeff0ea]], door: 0xf0c22e, roof: 0xa4a7a4, mask: 0xf0c22e, stripe: 0x2f7d3f, seat: 0x3e6a4a, doors: [-6.2, 0, 6.2], len: 21, nose: 1.5 },
+  strzala: { body: [[1.5, 0x22458f], [1.62, 0xd9dde0], [2.0, 0xe4e6e7], [3.0, 0x151a24], [3.7, 0xe4e6e7]], door: 0xd4d8db, roof: 0xb9bdc0, mask: 0xe4e6e7, stripe: 0x22458f, seat: 0x30466e, len: 26.2, nose: 3.4 },
+  wagon: { body: [[1.3, 0x3c4148], [1.75, 0xd5d8d9], [2.05, 0xd5d8d9], [3.0, 0x1d3f86], [3.2, 0xd5d8d9], [3.75, 0xc3c7c9]], door: 0xd9a21a, roof: 0x7e8387, mask: 0xd5d8d9, stripe: 0xc9402f, seat: 0x3a4d74, len: 26.2 },
+  regio: { body: [[1.45, 0x2f7d3f], [1.7, 0xf0c22e], [2.05, 0xeff0ea], [3.0, 0x1a1e20], [3.65, 0xeff0ea]], door: 0xf0c22e, roof: 0xa4a7a4, mask: 0xf0c22e, stripe: 0x2f7d3f, seat: 0x3e6a4a, len: 21, nose: 1.5 },
 };
 const ROOF = 3.95, WIN = [2.12, 2.92];
 
 function build(name, cab, seed) {
-  const q = LOOK[name], k = new Car(), g = new Car(), r = seeded(seed), X = q.len / 2 - 0.35, x1 = cab ? X - q.nose : X, doors = cab ? q.doors.filter((d) => d < x1 - 1).concat(name === 'strzala' ? [x1 - 1.6] : []) : q.doors, gap = [], top = q.body.at(-1)[0];
+  const q = LOOK[name], k = new Car(), g = new Car(), r = seeded(seed), X = q.len / 2 - 0.35, x1 = cab ? X - q.nose : X, doors = WAY[cab ? `${name}Czolo` : name], gap = [], top = q.body.at(-1)[0];
   let a = -X; for (const d of doors) { gap.push([a, d - DW]); a = d + DW; } gap.push([a, x1]);
   for (const f of [-1, 1]) {
     const z = f * HALF;

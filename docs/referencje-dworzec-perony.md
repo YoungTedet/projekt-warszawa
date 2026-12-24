@@ -39,3 +39,7 @@ Galerie wschodnia, zachodnia, północna i południowa, windy, schody stałe i p
 ## Pociągi (zmyślone)
 
 Trzy składy w `src/underground/dworzec-pociagi.js`: zespół ekspresowy z opływowym czołem, lokomotywa z siedmioma wagonami i czterowagonowy zespół regionalny. Przewoźnicy to parodie: PKaPe Interkicia i Koleje Mazowszanki. Tory nieparzyste prowadzą na wschód, parzyste na zachód (ruch prawostronny), kierunki relacji są prawdziwe, a numery, godziny i odstęp 5 minut na tor zmyślone.
+
+## Podróżni i tablice (zmyślone)
+
+Liczba osób, trasy, bagaż, godziny i opóźnienia (ok. co ósmy kurs, 5–20 min) są wymyślone. Tablice w hali, słupki i ekrany na peronach czytają ten sam rozkład z `src/underground/dworzec-ruch.js`. Podróżni wchodzą czterema wejściami hali, a na perony jadą środkowymi schodami ruchomymi, bo tylko te są zbudowane.

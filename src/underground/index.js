@@ -34,7 +34,7 @@ export class Underground {
   }
   // Siatki przejścia, balustrady, maska i mapa światła. Wołać raz, po wczytaniu miasta.
   build() {
-    if (!this.on) return; const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); this.add(this.station = createStation(this.scene)); this.station.near = (me) => me.x > -40; this.add(createDworzec());
+    if (!this.on) return; const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); this.add(this.station = createStation(this.scene)); this.station.near = (me) => me.x > -40; this.add(createDworzec(this.scene));
     const rail = buildRailings(); for (const o of [rail, buildMask()]) { o.matrixAutoUpdate = false; this.scene.add(o); } this.world.lods.push(rail); bakeLight();
   }
   add(part) { part.group.userData.place = 'below'; part.group.updateMatrixWorld(true); this.scene.add(part.group); this.parts.push(part); return part; }

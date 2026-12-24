@@ -1,4 +1,4 @@
-// Szyldy, ekrany i listwy na elewacjach Złotych Tarasów. Nazwy sklepów i reklamy są zmyślone; prawdziwa jest tylko nazwa budynku.
+// Szyldy, ekrany i listwy na elewacjach Złotych Tarasów. Nazwy sklepów i reklamy to parodie; prawdziwa jest tylko nazwa budynku.
 import * as THREE from 'three';
 import { Carver } from './rzezbiarz.js';
 import { WALLS } from '../zlote-tarasy.js';
@@ -6,14 +6,16 @@ import { fotoFit, fotoPatch, fotoOn, fotoAt, NO_FOTO, LOOK } from '../../world/g
 import { MIEJSCA } from '../../data/grafiki.js';
 
 const W = 2048, H = 1024;
-const NAMES = [['MODNA', '#ffffff'], ['Wieszak', '#ffffff'], ['ELEKTRON', '#e8372c'], ['KAPELUSZ I SYN', '#f0ece2'], ['Drogeria Lilia', '#ffffff'], ['SZPULA', '#f2c230'], ['Sport Zefir', '#ffffff'], ['ropucha', '#7ed957']];
-const SIGN = (i) => [(i % 4) * 512, 330 + Math.floor(i / 4) * 110, 512, 110], LOGO = [0, 0, 900, 330], KINO = [900, 0, 820, 160], KULA = [900, 160, 820, 160], SCREEN = [0, 560, 1024, 464], TEAL = [1024, 560, 512, 464], TALL = [1536, 560, 300, 464], ENTRY = [1720, 0, 328, 160];
+// Najemcy z planu centrum (źródło w docs/grafiki.md) jako parodie: [pole atlasu, napis, kolor napisu, kolor kasetonu]. Napis z tej listy widać tylko do wczytania atlasu.
+const NAMES = [['zn_pangraf', 'Pan Graf', '#f0ece2', 0x20262a], ['zn_reversed', 'REVERSED', '#111111', 0xf4f4f2], ['zn_mrok', 'Media Mrok', '#ffffff', 0x1c1c1f], ['zn_softrock', 'Soft Rock Cafe', '#ffe2b0', 0x5a2f6b], ['zn_sfora', 'SFORA', '#ffffff', 0x111111], ['zn_manko', 'MANKO', '#111111', 0xf3f1ec], ['zn_interspac', 'Interspać', '#ffffff', 0x1d3a5c], ['zn_ropucha', 'ropucha', '#f6edc4', 0x2f6b2c],
+  ['zn_ccc', 'ĆĆĆ', '#ffffff', 0x101010], ['zn_zaraz', 'ZARAZ', '#111111', 0xf3f3f1], ['zn_rutyna', 'Rutyna', '#efe7d6', 0x2b2d29], ['zn_kalafour', 'Kalafour', '#12408c', 0xf4f6f8], ['zn_hmm', 'Hmm…', '#c4152c', 0xefe8dc], ['zn_rozmaz', 'Rozmaz', '#c1121f', 0xf5f3f0]];
+const SIGN = (i) => [(i % 8) * 256, 334 + Math.floor(i / 8) * 66, 256, 64], LOGO = [0, 0, 900, 330], KINO = [900, 0, 820, 160], KULA = [900, 160, 820, 160], SCREEN = [0, 560, 1024, 464], TEAL = [1024, 560, 512, 464], TALL = [1536, 560, 300, 464], ENTRY = [1720, 0, 328, 160];
 function atlas() {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.clearRect(0, 0, W, H); g.textBaseline = 'middle';
   const text = (s, x, y, px, c, f = '700', al = 'center', max) => { g.font = `${f} ${px}px "Avenir Next", "Trebuchet MS", sans-serif`; g.fillStyle = c; g.textAlign = al; g.fillText(s, x, y, max); }, cut = ([x, y, w, h], fn) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); fn(x, y, w, h); g.restore(); };
-  for (const [[x, y, w, h], c] of [[LOGO, '154,111,20'], [KINO, '232,24,108'], [KULA, '240,68,74'], ...NAMES.map(([, c], i) => [SIGN(i), [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)).join()])]) { g.fillStyle = `rgba(${c},.03)`; g.fillRect(x, y, w, h); } // barwa także w przezroczystym tle, żeby pomniejszone litery nie szarzały
+  for (const [[x, y, w, h], c] of [[LOGO, '154,111,20'], [KINO, '232,24,108'], [KULA, '240,68,74'], ...NAMES.map(([, , c], i) => [SIGN(i), [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)).join()])]) { g.fillStyle = `rgba(${c},.03)`; g.fillRect(x, y, w, h); } // barwa także w przezroczystym tle, żeby pomniejszone litery nie szarzały
   text('Złote', 60, 200, 230, '#9a6f14', 'italic 700', 'left'); text('TARASY', 520, 80, 92, '#25282b', '600', 'left');
-  text('KINORAMA', KINO[0] + 410, KINO[1] + 84, 142, '#e8186c', '800', 'center', 790); text('KULA · KRĘGLE', KULA[0] + 410, KULA[1] + 84, 104, '#f0444a', '800', 'center', 790); NAMES.forEach(([s, c], i) => { const [x, y, w, h] = SIGN(i); text(s, x + w / 2, y + h / 2 + 4, 82, c, '700', 'center', w - 24); });
+  text('MINI', KINO[0] + 20, KINO[1] + 104, 84, '#e8186c', '800', 'left', 220); text('KINO', KINO[0] + 250, KINO[1] + 84, 150, '#e8186c', '800', 'left', 550); text('SOFT ROCK CAFE', KULA[0] + 410, KULA[1] + 84, 104, '#f0444a', '800', 'center', 790); NAMES.forEach(([, s, c], i) => { const [x, y, w, h] = SIGN(i); text(s, x + w / 2, y + h / 2 + 2, 42, c, '700', 'center', w - 24); });
   cut(SCREEN, (x, y, w, h) => { const L = g.createLinearGradient(x, y, x + w, y + h); L.addColorStop(0, '#1b2f6b'); L.addColorStop(0.55, '#c2447c'); L.addColorStop(1, '#f6b35a'); g.fillStyle = L; g.fillRect(x, y, w, h); g.fillStyle = '#ffd98a'; g.beginPath(); g.arc(x + 760, y + 230, 120, 0, 7); g.fill(); for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(20,24,64,${0.25 + i * 0.1})`; g.beginPath(); g.ellipse(x + i * 210, y + h + 30, 230, 190 - i * 14, 0, 0, 7); g.fill(); } text('Lato w mieście', x + 56, y + 130, 112, '#ffffff', '800', 'left', 660); text('koncerty na dachach · czerwiec', x + 60, y + 224, 44, '#ffe6c0', '500', 'left'); });
   cut(TEAL, (x, y, w, h) => { g.fillStyle = '#58c6c4'; g.fillRect(x, y, w, h); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + 256, y + 190, 110, 0, 7); g.fill(); text('EKRAN', x + 256, y + 190, 58, '#1d6f78', '800'); text('XXL', x + 256, y + 380, 120, '#ffffff', '800'); });
   cut(TALL, (x, y, w, h) => { g.fillStyle = '#e9e2d4'; g.fillRect(x, y, w, h); g.fillStyle = '#b4263c'; g.fillRect(x, y + 300, w, 164); g.fillStyle = '#2e4a6b'; g.beginPath(); g.ellipse(x + 150, y + 220, 74, 140, 0, 0, 7); g.fill(); g.fillStyle = '#d9a987'; g.beginPath(); g.arc(x + 150, y + 78, 40, 0, 7); g.fill(); text('Len', x + 150, y + 390, 96, '#ffffff', '800'); });
@@ -37,21 +39,22 @@ export function szyldy({ propMaterial, worldUniforms }) {
   // Poziome listwy i gzymsy wokół widocznej części ściany.
   const bands = (id, a, len, ys, c, d = 0.14, h = 0.16) => { const f = along(id, ...a); if (!f) return; const m = Math.ceil(len / 2.2); for (let i = 0; i < m; i++) { const A = f((len * i) / m), B = f((len * (i + 1)) / m), n = [(A.n[0] + B.n[0]) / 2, (A.n[1] + B.n[1]) / 2]; if (Math.hypot(...n) < 0.8) continue; const O = (q, o, y) => [q.x + q.n[0] * o, y, q.z + q.n[1] * o]; for (const y of ys) { X.face([O(A, d, y), O(B, d, y), O(B, d, y + h), O(A, d, y + h)], c, [n[0], 0, n[1]]); X.face([O(A, 0, y + h), O(B, 0, y + h), O(B, d, y + h), O(A, d, y + h)], c, [0, 1, 0]); X.face([O(A, 0, y), O(B, 0, y), O(B, d, y), O(A, d, y)], c, [0, -1, 0]); } } };
   const POD = 'w238317273', TOP = 'w238317271', SAND = 0xb3a274, SHADE = 0x7d6f4c, METAL = 0x8f9598, RED = 0x7c4a3e;
+  const shop = (id, at, width, y0, i) => sign(id, at, width, y0, SIGN(i), { box: NAMES[i][3], foto: NAMES[i][0] });
   // Podium od Emilii Plater i placu.
   bands(POD, [-140.2, 191], 82, [5.1, 7.4, 9.7, 12, 14.3], SAND, 0.10, 0.12); bands(POD, [-140.2, 191], 82, [16.5], SHADE, 0.3, 0.5); bands(TOP, [-140, 191.5], 60, [19.4, 21.9, 24.4], METAL, 0.08, 0.1);
   sign(TOP, [-152, 207], 17, 20.2, LOGO, { glow: 0.35, out: 0.35 }); sign(TOP, [-140.2, 199], 11, 21.4, LOGO, { glow: 0.35, out: 0.35 });
-  sign(POD, [-138, 216.5], 7, 12.4, SIGN(0), { box: 0x20262a }); sign(POD, [-148.5, 216.3], 8, 12.4, SIGN(2), { box: 0xe9e6de }); sign(POD, [-159, 214.2], 7.5, 12.4, SIGN(4), { box: 0x7a2a5c }); sign(POD, [-169, 210.2], 7, 12.4, SIGN(6), { box: 0x1d3a5c });
-  sign(POD, [-135.6, 204], 8, 11.6, SIGN(1), { box: 0x2b3034 }); sign(POD, [-137.6, 198], 5.4, 8.2, SIGN(5), { box: 0x23272b }); sign(POD, [-153.5, 216], 11, 6.1, SCREEN, { glow: 1.0, box: 0x15181b, foto: MIEJSCA.tarasy1 }); sign(POD, [-134.4, 209], 3.4, 5.9, TALL, { glow: 0.9, box: 0x15181b, foto: MIEJSCA.tarasy4 });
+  shop(POD, [-138, 216.5], 7, 12.4, 0); shop(POD, [-148.5, 216.3], 8, 12.4, 2); shop(POD, [-159, 214.2], 7.5, 12.4, 4); shop(POD, [-169, 210.2], 7, 12.4, 6);
+  shop(POD, [-135.6, 204], 8, 11.6, 1); shop(POD, [-137.6, 198], 5.4, 8.2, 5); sign(POD, [-153.5, 216], 11, 6.1, SCREEN, { glow: 1.0, box: 0x15181b, foto: MIEJSCA.tarasy1 }); sign(POD, [-134.4, 209], 3.4, 5.9, TALL, { glow: 0.9, box: 0x15181b, foto: MIEJSCA.tarasy4 });
   // Skrzydło kina: kamienny dół, turkusowe szkło, nad nim różowy napis.
   bands('w238317278', [-235, 248], 78, [5.1, 7.4, 9.7, 12, 14.3], SAND, 0.10, 0.12); bands('w238317278', [-235, 248], 78, [16.5], SHADE, 0.3, 0.5); bands('w239721518', [-226, 276], 100, [5.1, 7.4, 9.7, 12], SAND, 0.10, 0.12);
   sign('w238711087', [-210.2, 256], 12, 23.4, KINO); sign('w239721519', [-231, 262], 12, 31, KULA, { out: 0.3 }); sign('w239721532', [-247, 287], 18, 29.4, KINO); sign('w238317278', [-212, 256], 12, 5.8, TEAL, { high: 6.2, glow: 1, box: 0x15181b, foto: MIEJSCA.tarasy3 });
-  sign('w238317278', [-216, 244.6], 6.4, 11.4, SIGN(3), { box: 0x4a2620 }); sign('w238317278', [-208, 266.5], 5, 11.4, SIGN(7), { box: 0xf0f0ea }); sign('w239721518', [-252, 285.5], 8, 9.9, SIGN(2), { box: 0xe9e6de }); sign('w239721518', [-275, 286], 8, 9.9, SIGN(6), { box: 0x1d3a5c });
+  shop('w238317278', [-216, 244.6], 6.4, 11.4, 3); shop('w238317278', [-208, 266.5], 5, 11.4, 7); shop('w1451160863', [-252, 285.5], 8, 9.9, 12); shop('w1451160863', [-275, 286.5], 8, 9.9, 13);
   // Rotunda z zakrzywionym ekranem ku placowi.
   sign('w237541404', [-219.2, 236.5], 17, 16.4, SCREEN, { glow: 1.15, out: 0.45, box: 0x101315, foto: MIEJSCA.tarasy2 }); bands('w237541404', [-245, 235], 82, [13.6, 25.4, 29.4], 0xb9bdbd, 0.2, 0.3);
   // Strona Złotej i al. Jana Pawła II.
-  bands('w238317277', [-341, 158], 96, [5.1, 7.4, 9.7, 12, 14.3], RED, 0.08, 0.12); bands('w238317277', [-341, 158], 96, [16.5], 0x5d3a31, 0.3, 0.5); sign('w238317277', [-320, 142.6], 9, 12.6, SIGN(2), { box: 0xe9e6de }); sign('w238317277', [-285, 129], 8, 12.6, SIGN(0), { box: 0x20262a });
-  bands('w983268131', [-301, 135], 118, [16.5], 0x5d3a31, 0.3, 0.5); sign('w983268131', [-256, 117], 14, 10, LOGO, { glow: 0.7 }); sign('w983268131', [-222, 105], 8, 12.2, SIGN(4), { box: 0x7a2a5c });
-  bands('w983268132', [-172, 104], 82, [16.5], SHADE, 0.3, 0.5); sign('w983268132', [-166, 121], 8, 12.2, SIGN(6), { box: 0x1d3a5c });
+  bands('w238317277', [-341, 158], 96, [5.1, 7.4, 9.7, 12, 14.3], RED, 0.08, 0.12); bands('w238317277', [-341, 158], 96, [16.5], 0x5d3a31, 0.3, 0.5); shop('w983268131', [-321.4, 138.3], 9, 12.6, 9); shop('w983268131', [-285.7, 126.9], 8, 12.6, 8);
+  bands('w983268131', [-301, 135], 118, [16.5], 0x5d3a31, 0.3, 0.5); sign('w983268131', [-256, 117], 14, 10, LOGO, { glow: 0.7 }); shop('w983268131', [-222, 105], 8, 12.2, 10);
+  bands('w983268132', [-172, 104], 82, [16.5], SHADE, 0.3, 0.5); shop('w983268132', [-166, 121], 8, 12.2, 11);
   if (!p.length) return [];
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(gl, 1)); g.setAttribute('aFoto', new THREE.Float32BufferAttribute(ph, 4)); g.setIndex(idx); g.computeBoundingSphere();
   const m = new THREE.MeshLambertMaterial({ map: atlas(), alphaToCoverage: true, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'szyldy-tarasow';

@@ -11,6 +11,8 @@ export const FLEET = {
   wagony: { firm: 'PKaPe Interkicia', cat: 'DAL', cars: [['lokomotywa', 18.6], ...row(7, ['wagon', 26.2])] },
   regio: { firm: 'Koleje Mazowszanki', cat: 'KM', cars: [['regioCzolo', 21], ['regio', 21], ['regio', 21], ['regioCzolo', 21]] },
 };
+// Środki drzwi od środka wagonu, wspólne dla modeli i pasażerów; + to zwrot czoła.
+export const WAY = { strzala: [-11.2, 11.2], strzalaCzolo: [-11.2, 7.75], wagon: [-11.9, 11.9], lokomotywa: [], regio: [-6.2, 0, 6.2], regioCzolo: [-6.2, 0, 6.2] };
 for (const q of Object.values(FLEET)) q.length = q.cars.reduce((s, c) => s + c[1], 0);
 const EAST = [['Lublin Główny', 'Dęblin · Puławy'], ['Białystok', 'Małkinia · Łapy'], ['Terespol', 'Mińsk Maz. · Siedlce'], ['Gdynia Główna', 'Malbork · Gdańsk Gł.'], ['Olsztyn Główny', 'Działdowo'], ['Suwałki', 'Białystok · Augustów']];
 const WEST = [['Kraków Główny', 'Opoczno Płd.'], ['Wrocław Główny', 'Częstochowa · Opole'], ['Poznań Główny', 'Kutno · Konin'], ['Katowice', 'Zawiercie'], ['Łódź Fabryczna', 'Skierniewice'], ['Zakopane', 'Kraków Gł.']];
@@ -37,7 +39,8 @@ export function motion(tau, dir, L) {
 const SHIFT = { 1: 215, 2: 60, 3: 40, 4: 180, 5: 140, 6: 255, 7: 285, 8: 100 };
 export function service(tor, n) { // n-ty pociąg na torze
   const dir = tor % 2 ? 1 : -1, h = hash(tor * 37 + n), kind = tor === 7 || tor === 8 ? (h < 0.6 ? 'regio' : 'wagony') : h < 0.42 ? 'strzala' : 'wagony', f = FLEET[kind], l = kind === 'regio' ? REG[dir] : dir > 0 ? EAST : WEST, [to, via] = l[(((n * 5 + tor) % l.length) + l.length) % l.length];
-  return { tor, n, dir, kind, firm: f.firm, to, via, name: `${f.cat} ${1000 + Math.floor(hash(tor * 11 + n * 3) * 8900)}`, length: f.length };
+  const w = hash(tor * 53 + n * 7 + 0.5), late = w < 0.13 ? [5, 10, 15, 20][Math.floor(w * 30.7)] : 0; // co ósmy kurs ma opóźnienie (minuty), a pociąg i tak przyjeżdża według symulacji
+  return { tor, n, dir, kind, late, firm: f.firm, to, via, name: `${f.cat} ${1000 + Math.floor(hash(tor * 11 + n * 3) * 8900)}`, length: f.length };
 }
 // Strona peronu: +1 = peron leży na południe od toru.
 export const SIDE = Object.fromEntries(PLATFORMS.flatMap((p) => [[p.n, 1], [p.s, -1]]));
@@ -47,7 +50,7 @@ export { U0, U1 };
 export const current = { sim: null }; // dla dźwięku
 
 export class StationTraffic {
-  constructor(clock = 0) { this.clock = clock; this.events = []; this.trains = Array.from({ length: 8 }, (_, i) => ({ tor: i + 1, on: false, n: 0, service: null, dir: i % 2 ? -1 : 1, s: 0, v: 0, door: 0, phase: 'nie ma', closing: false })); current.sim = this; this.settle(true); }
+  constructor(clock = 0, now = () => Date.now() / 1000) { this.clock = clock; this.now = now; this.hours = new Map(); this.events = []; this.trains = Array.from({ length: 8 }, (_, i) => ({ tor: i + 1, on: false, n: 0, service: null, dir: i % 2 ? -1 : 1, s: 0, v: 0, door: 0, phase: 'nie ma', closing: false })); current.sim = this; this.settle(true); }
   settle(quiet) {
     for (const q of this.trains) {
       const t = this.clock + SHIFT[q.tor], n = Math.floor(t / HEADWAY); if (!q.service || q.n !== n) { q.n = n; q.service = service(q.tor, n); }
@@ -57,10 +60,22 @@ export class StationTraffic {
     }
   }
   update(dt) { this.clock += dt; if (this.events.length > 60) this.events.length = 0; this.settle(); }
-  // Dwa najbliższe odjazdy z toru: do tablic. min = pełne minuty do odjazdu.
+  left(k) { const m = motion(0, k.dir, k.length); return k.n * HEADWAY - SHIFT[k.tor] + m.arrive + DWELL - this.clock; } // sekundy do odjazdu
+  next(tor) { const q = this.trains[tor - 1], gone = q.phase === 'odjeżdża' || (q.phase === 'nie ma' && q.tau > q.arrive); return { q, gone, n: q.n + (gone ? 1 : 0) }; }
+  // Dwa najbliższe odjazdy z toru: do ekranów na peronach. min = pełne minuty do odjazdu, at = rozkładowa godzina odjazdu.
   board(tor) {
-    const q = this.trains[tor - 1], gone = q.phase === 'odjeżdża' || (q.phase === 'nie ma' && q.tau > q.arrive), a = service(tor, q.n + (gone ? 1 : 0)), b = service(tor, a.n + 1), left = (k) => { const m = motion(0, k.dir, k.length); return k.n * HEADWAY - SHIFT[tor] + m.arrive + DWELL - this.clock; };
-    const min = Math.max(0, Math.round(left(a) / 60)); return [{ ...a, min, state: gone || q.phase === 'nie ma' ? `za ${Math.max(1, min)} min` : q.phase === 'wjeżdża' ? 'pociąg wjeżdża na tor' : q.closing || q.door < 1 && q.tau > q.arrive + DWELL / 2 ? 'proszę odsunąć się od drzwi' : 'pociąg stoi, zapraszamy' }, { ...b, min: Math.max(1, Math.round(left(b) / 60)) }];
+    const { q, gone, n } = this.next(tor), a = service(tor, n), b = service(tor, n + 1), min = Math.max(0, Math.round(this.left(a) / 60));
+    return [{ ...a, min, at: this.hour(a, a.late), state: gone || q.phase === 'nie ma' ? `za ${Math.max(1, min)} min` : q.phase === 'wjeżdża' ? 'pociąg wjeżdża na tor' : q.closing || q.door < 1 && q.tau > q.arrive + DWELL / 2 ? 'proszę odsunąć się od drzwi' : 'pociąg stoi, zapraszamy' }, { ...b, min: Math.max(1, Math.round(this.left(b) / 60)), at: this.hour(b, b.late) }];
+  }
+  // Najbliższe odjazdy ze wszystkich torów po kolei według rozkładu: do tablicy w hali. here = pociąg stoi przy peronie.
+  departures(count) {
+    const out = []; for (let tor = 1; tor <= 8; tor++) { const { q, n } = this.next(tor); for (let k = 0; k < Math.ceil(count / 8) + 5; k++) { const a = service(tor, n + k); out.push({ ...a, left: this.left(a), at: this.hour(a, a.late), platform: PLATFORM[tor], here: k === 0 && q.n === n && q.phase === 'stoi' }); } }
+    return out.sort((a, b) => a.left - a.late * 60 - b.left + b.late * 60).slice(0, count);
+  }
+  // Godzina rzeczywistego odjazdu, z `late` rozkładowa. Liczona raz i pamiętana, żeby ta sama trafiła na wszystkie tablice i nie skakała o minutę; po dłuższej przerwie w grze liczy się od nowa.
+  hour(k, late = 0) {
+    const id = k.tor * 1e5 + k.n, now = this.now(), t = now + this.left(k); let h = this.hours.get(id); if (h === undefined || Math.abs(h - t) > 90) { if (this.hours.size > 200) this.hours.clear(); this.hours.set(id, (h = t)); }
+    const d = new Date((h - late * 60) * 1000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 }
 // Pudła wagonów składu: środek i kierunek w osiach dworca, z dwóch wózków na torze. f: zwrot czoła modelu.
@@ -68,4 +83,8 @@ export function cars(q, out = []) {
   out.length = 0; const F = FLEET[q.service.kind], L = F.length; let d = L / 2;
   F.cars.forEach(([model, len], i) => { const c = q.s + q.dir * (d - len / 2), k = len * 0.36; d -= len; const [u0, v0] = where(q.tor, c - k), [u1, v1] = where(q.tor, c + k), D = Math.hypot(u1 - u0, v1 - v0), f = q.dir * (i === F.cars.length - 1 && model.endsWith('Czolo') ? -1 : 1); out.push({ model, len, u: (u0 + u1) / 2, v: (v0 + v1) / 2, du: ((u1 - u0) / D) * f, dv: ((v1 - v0) / D) * f, f, head: i === 0, tail: i === F.cars.length - 1 }); });
   return out;
+}
+// Drzwi stojącego składu od strony peronu: [u, v] progu i v osi toru.
+export function doorsOf(q) {
+  const out = [], k = SIDE[q.tor] * BODY.half; for (const c of cars(q, [])) for (const d of WAY[c.model]) { const u = c.u + c.du * d, v = c.v + c.dv * d; if (u > U0 + 2 && u < U1 - 2) out.push([u, v + k, v]); } return out;
 }
