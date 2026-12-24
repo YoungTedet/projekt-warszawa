@@ -1,14 +1,13 @@
-# Co jest w toku (24.12.2026, 12:15)
+# Co jest w toku (24.12.2026, 12:30)
 
-Ostatni sprawdzony stan: commit `9f1102f` (deska, ludzie, płynność, światło etap 2, reklamy etap 1, menu grafiki). Zmiany po nim są w trakcie i mogą być niesprawdzone.
+Ostatni sprawdzony stan: commit `86485f7` (deska, ludzie, płynność, światło etap 2, reklamy etap 1, menu grafiki). Zmiany po nim są w trakcie i mogą być niesprawdzone.
 
 | Część | Co zostało | Pliki |
 |---|---|---|
 | Reklamy | parodie sieci w całym mieście (20 zdjęć już pobranych), przejście podziemne bez bliskich powtórek, witryny z bliska, źródła prawdziwych plakatów w `docs/grafiki.md` | `scripts/grafiki/`, `src/data/shops.js`, `src/underground/render.js` |
-| Triki: duży skok | decyzja Tadeusza: czyste lądowanie z różnicy poziomów do 6 m, wyżej „Za wysoko"; testy tuż pod i nad 6 m i na schodach do przejścia | `src/skate/` |
 | Triki, etap 2 | zeskok z krawędzi (nogi za proste), loty na rampie, siedem chwytów, przegląd flipów, lipslide | `src/skate/` |
 | Ludzie, etap 2 | twarze z bliska (zróżnicowanie, grzywki), tłok w autobusie, włosy falowane | `src/people/` |
-| Shadery, etap 3 | asfalt i płyty według zdjęć, korony od spodu, woda i fontanny, elewacje poza Pałacem | `src/world/` |
+| Shadery, etap 3 | płyty placu Defilad (najpierw ustalić, której części dotyczy zdjęcie spod Teatru Studio), korony od spodu, woda i fontanny, elewacje poza Pałacem | `src/world/` |
 | Płynność, etap 2 | zacięcia po skoku do miejsca, wczytywanie, liczba wywołań; pomiar w ciszy `robocze/plynnosc/pomiar.sh` | `src/traffic/`, `src/world/world.js` |
 
 ## Potem
