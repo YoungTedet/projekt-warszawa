@@ -32,10 +32,12 @@ const grainTexture = (() => {
 })();
 export const GRASS_UNIFORMS = { tGround: { value: groundTexture }, tGrain: { value: grainTexture } };
 const DX = (GX - X0) / S, DZ = (GZ - Z0) / S; // przesunięcie okna tekstury względem mapy, w komórkach
+// Małe kręgi (drzewa, ławki) mają kilka komórek po 0,5 m, więc ich wartość opada łagodnie: twardy próg dawał kanciasty brzeg ziemi.
 export function trample(x, z, r, amount) {
+  const soft = r < 3 ? 1.7 : 1, R = r; r *= soft;
   const i0 = Math.max(0, Math.floor((x - r - GX) / S)), i1 = Math.min(GW - 1, Math.floor((x + r - GX) / S)), j0 = Math.max(0, Math.floor((z - r - GZ) / S)), j1 = Math.min(GH - 1, Math.floor((z + r - GZ) / S));
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-    const d = Math.hypot(GX + (i + 0.5) * S - x, GZ + (j + 0.5) * S - z) / r, k = 2 * (j * GW + i) + 1; if (d < 1) ground[k] = Math.max(ground[k], 255 * amount * Math.min(1, 1.6 * (1 - d * d)));
+    const d = Math.hypot(GX + (i + 0.5) * S - x, GZ + (j + 0.5) * S - z) / R, k = 2 * (j * GW + i) + 1; if (d < soft) ground[k] = Math.max(ground[k], 255 * amount * (soft > 1 ? 0.5 + 0.5 * Math.cos((Math.PI * d) / soft) : Math.min(1, 1.6 * (1 - d * d))));
   }
 }
 // Przedept: łamana z zaokrąglonym łukiem, węższa i słabsza na końcach.
@@ -57,16 +59,17 @@ float grassFade(vec2 p, float freq){ vec2 d = p - cameraPosition.xz; float h = m
 float grassWild(vec2 p){ return smoothstep(0.56, 0.66, grain(p * 0.021 + 11.).r); }
 float grassRim(vec2 p){ return smoothstep(0.08, 0.50, grassMap(p, 1.).r); } // 1 przy samej alejce
 float grassBare(vec2 p){
-  float n = grain(p * 1.3 + 4.).g * 0.62 + grain(p * 6.1).b * 0.38, w = max(grassMap(p, 0.4).g, 0.62 * grassRim(p));
+  vec4 g = grain(p * 1.3 + 4.); float n = g.g * 0.62 + grain(p * 6.1).b * 0.38, w = max(grassMap(p + (g.ba - 0.5) * 0.55, 0.).g, // próbka przesunięta szumem: brzeg ziemi jest postrzępiony, a nie według siatki mapy
+    0.62 * grassRim(p));
   return smoothstep(0.50, 0.74, w + (n - 0.5) * 0.75) * smoothstep(0.05, 0.3, w);
 }
 vec3 grassTone(vec2 p, float wild){
   float big = grain(p * 0.045).r, mid = grain(p * 0.45 + 3.).g, clover = smoothstep(0.56, 0.66, grain(p * 0.8 + 21.).r), dry = smoothstep(0.50, 0.74, big + (mid - 0.5) * 0.35), thin = grassMap(p, 1.5).g;
-  vec3 c = vec3(0.80 + 0.40 * mid);
-  c *= mix(vec3(1.), vec3(1.50, 1.16, 1.02), dry * 0.70);
-  c *= mix(vec3(1.), vec3(0.66, 0.90, 0.98), clover * 0.60);
+  vec3 c = vec3(0.89 + 0.22 * mid);
+  c *= mix(vec3(1.), vec3(1.50, 1.16, 1.02), dry * 0.42);
+  c *= mix(vec3(1.), vec3(0.66, 0.90, 0.98), clover * 0.36);
   c *= mix(vec3(1.), vec3(1.40, 1.10, 1.05), wild * 0.65);
-  c *= 1. + (grain(p * 1.15 + 7.).b - 0.5) * 0.40 * grassFade(p, 1.15) + (grain(p * vec2(3.6, 2.9)).a - 0.5) * 0.46 * grassFade(p, 3.3); // kępy
+  c *= 1. + (grain(p * 1.15 + 7.).b - 0.5) * 0.24 * grassFade(p, 1.15) + (grain(p * vec2(3.6, 2.9)).a - 0.5) * 0.36 * grassFade(p, 3.3); // kępy
   c = mix(c, c * vec3(1.08, 0.94, 0.92), smoothstep(0.1, 0.4, thin)); // w cieniu koron trawa rzadsza
   vec3 earth = vec3(${ratio}) * (0.72 + 0.36 * mid + 0.25 * grain(p * 9.).b * grassFade(p, 9.));
   return mix(c, earth, 0.92 * grassBare(p));

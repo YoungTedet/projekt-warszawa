@@ -1,5 +1,7 @@
 // Sieć dróg, torów i chodników jako graf skierowanych odcinków. Bez three.js, działa w Node (scripts/traffic-test.mjs).
 import { onDeck } from '../landmarks/wiadukt.js';
+import { GATES } from '../data/bramy.js';
+import { BUS_STOPS } from './lines.js';
 
 const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; };
 const key = (p) => `${Math.round(p[0] * 100)},${Math.round(p[1] * 100)}`;
@@ -80,7 +82,7 @@ export function link(e, lane, f, into, wall) {
   const R = bend > 0.2 ? 7.5 * Math.tan(Math.min(bend, 2.2) / 2) : 1.5 + side * 3.2, a = Math.max(0.6, Math.min(e.length * 0.45, 24, R + ta)), b = Math.max(0.6, Math.min(f.length * 0.45, 24, R + tb));
   const p = at(A, e.length - a, {}), q = at(B, b, {}), n = Math.max(8, Math.ceil(a + b)), h = Math.hypot(q.x - p.x, q.z - p.z) * (bend > 2.2 ? 0.75 : 0.35 + 0.05 * bend), X = new Float32Array(n + 1), Z = new Float32Array(n + 1);
   for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t, k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t; X[i] = k0 * p.x + k1 * (p.x + p.ux * h) + k2 * (q.x - q.ux * h) + k3 * q.x; Z[i] = k0 * p.z + k1 * (p.z + p.uz * h) + k2 * (q.z - q.uz * h) + k3 * q.z; }
-  const L = finish({ X, Z, n, length: a + b, a, b, bend }); if (!all.has(f)) all.set(f, {}); all.get(f)[id] = L; return L;
+  const L = finish({ X, Z, n, length: a + b, a, b, bend, way: turn(e.headOut, f.headIn) }); if (!all.has(f)) all.set(f, {}); all.get(f)[id] = L; return L;
 }
 // Czy dwa łączniki wchodzą sobie w drogę (tory bliżej niż 2,3 m). Wynik zostaje w pamięci.
 export function crosses(p, q) {
@@ -120,7 +122,17 @@ export function roadGraph(city, wall = () => false) {
     if (best < 0.6 && deckY(e, x / 100, z / 100) < 1) e.stops.push({ s: at, ang: a / 1000 });
   }
   for (const e of edges) e.stops.sort((a, b) => a.s - b.s);
-  zebras(city, edges); return edges;
+  zebras(city, edges); halts(edges); return edges;
+}
+// Przystanki autobusowe: e.halts = [{ s }], miejsce czoła autobusu przy prawym krawężniku. Autobus ma się zmieścić na odcinku i nie stać na pasach.
+function halts(edges) {
+  for (const e of edges) e.halts = []; const BODY = 19;
+  for (const [x, z] of BUS_STOPS) { let best = null;
+    for (const e of edges) { if (e.w < 6) continue; for (let d = 0; d <= e.length; d += 1) { const q = e.point(d), D = Math.hypot(q.x - x, q.z - z); if (D < 15 && (!best || D < best.D) && (z - q.z) * Math.cos(q.ang) - (x - q.x) * Math.sin(q.ang) > 0) best = { e, d, D }; } }
+    if (!best || best.e.length < BODY + 3 || best.e.up) continue; let s = Math.min(best.e.length - 1.5, Math.max(best.d, BODY + 1));
+    for (const c of best.e.zebra) if (s > c.s - c.half - 1 && s - BODY < c.s + c.half) s = c.s - c.half - 1.5 > BODY ? c.s - c.half - 1.5 : c.s + c.half + BODY + 0.5;
+    if (s < best.e.length - 1 && !best.e.zebra.some((c) => s > c.s - c.half - 1 && s - BODY < c.s + c.half) && !best.e.halts.some((h) => Math.abs(h.s - s) < 10)) best.e.halts.push({ s }); }
+  for (const e of edges) e.halts.sort((a, b) => a.s - b.s);
 }
 // Przejścia dla pieszych na jezdniach: e.zebra = [{ s, half, x, z, ang, people, lit }]; `people` uzupełnia Traffic, `lit` = sygnalizator do 45 m wcześniej.
 function zebras(city, edges) {
@@ -157,7 +169,15 @@ export function walkGraph(city) {
   const lines = [];
   for (const t of Object.values(city.tiles)) for (const p of t.paths) if (p.k === 'f') lines.push({ pts: pts(p.p), oneway: false, info: { w: p.w / 100, lanes: 1, crossing: !!p.x } });
   for (const p of city.lowPaths ?? []) lines.push({ pts: pts(p.p), oneway: false, info: { w: p.w / 100, lanes: 1, crossing: false, low: true } }); // dolny poziom: landmarks/patelnia.js
+  for (const G of GATES) if (G.ends) gateWalk(lines, G); // otwarte bramy, których OSM nie łączy z chodnikiem
   return buildGraph(lines);
+}
+// Dopisuje przejście przez bramę i łączy oba jego końce z najbliższą ścieżką (do 9 m); tam, gdzie OSM już przez bramę prowadzi, nic nie robi.
+function gateWalk(lines, { line: [x0, z0, x1, z1], w }) {
+  const near = (x, z, max) => { let best = null; for (const l of lines) for (let i = 1; i < l.pts.length; i++) { const [a, b] = l.pts[i - 1], [c, d] = l.pts[i], L = (c - a) ** 2 + (d - b) ** 2; if (L < 1e-4 || l.info.crossing) continue; const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / L)), D = Math.hypot(a + (c - a) * t - x, b + (d - b) * t - z); if (D < max && (!best || D < best.D)) best = { l, i, t, D, p: [Math.round((a + (c - a) * t) * 100) / 100, Math.round((b + (d - b) * t) * 100) / 100] }; } return best; };
+  const m = near((x0 + x1) / 2, (z0 + z1) / 2, 0.8); if (m) return; const run = [[x0, z0], [x1, z1]];
+  for (const end of [0, 1]) { const [x, z] = run[end ? run.length - 1 : 0], q = near(x, z, 9); if (!q) continue; const E = q.l.pts, hit = E.find((p) => Math.hypot(p[0] - q.p[0], p[1] - q.p[1]) < 0.3), p = hit ?? q.p; if (!hit) E.splice(q.i, 0, p); if (Math.hypot(p[0] - x, p[1] - z) > 0.05) end ? run.push(p) : run.unshift(p); }
+  lines.push({ pts: run, oneway: false, info: { w, lanes: 1, crossing: false, gate: true } });
 }
 
 // Drogi rowerowe. Odcinki, na których coś stoi (`blocked`), odpadają; `off` to przesunięcie w prawo, `cross` przedziały na jezdni.

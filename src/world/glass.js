@@ -70,16 +70,17 @@ export const GLASS_GLSL = `
     float len = max(length(R.xz), 1e-3), k = R.y / len; vec2 d = R.xz / len; open = smoothstep(-0.02, 0.05, k);
     float lim = mix(0.035, 0.10, smoothstep(50., 220., dist)), on = smoothstep(lim, lim * 1.8, need) * kwEdge((P.xz - kwBox.xy) * kwBox.zw);
     if (on <= 0.) return gBack(R, k);
-    float t = 4., was = 1.5, tg = k < -1e-3 ? P.y / -k : 1e6; bool hit = false;
+    float t = 4., was = 1.5, e0 = -1., e1 = 1., tg = k < -1e-3 ? P.y / -k : 1e6; bool hit = false;
     for (int i = 0; i < 15; i++) { // krok rośnie z odległością: 4 m … 60 m, zasięg 350 m
       float y = P.y + k * t; if (y > 236. || was > tg) break;
       vec2 q = P.xz + d * t, uv = (q - kwBox.xy) * kwBox.zw; if (min(min(uv.x, uv.y), min(1. - uv.x, 1. - uv.y)) < 0.) break;
-      if (gRoofAt(q) > max(y, 2.5)) { hit = true; break; }
-      was = t; t = t * 1.2 + 5.;
+      e1 = gRoofAt(q) - max(y, 2.5); if (e1 > 0.) { hit = true; break; }
+      e0 = e1; was = t; t = t * 1.2 + 5.;
     }
     vec3 s = vec3(0.); float a = 0.;
     if (hit) {
-      int fine = gDark() > 0. ? 9 : 5; for (int i = 0; i < fine; i++) { float m = 0.5 * (was + t); if (gRoofAt(P.xz + d * m) > max(P.y + k * m, 2.5)) t = m; else was = m; }
+      for (int i = 0; i < 5; i++) { float m = 0.5 * (was + t), e = gRoofAt(P.xz + d * m) - max(P.y + k * m, 2.5); if (e > 0.) { t = m; e1 = e; } else { was = m; e0 = e; } } // stała liczba kroków: zmienna kosztowała kilka ms
+      t = mix(t, mix(was, t, clamp(e0 / min(e0 - e1, -1e-3), 0., 1.)), gDark()); // nocą dokładniej, z wysokości na końcach ostatniego odcinka
       if (t > tg) { hit = false; } else { s = gFacade(P.xz + d * t, d, k, P.y + k * t, pa * (dist + t * len)); a = 1.; open = 0.; }
     }
     if (!hit && tg < 340.) { s = gGround(P.xz + d * tg); a = 1. - smoothstep(200., 340., tg); t = tg; open = 0.; }
@@ -89,7 +90,7 @@ export const GLASS_GLSL = `
   // Szyba nie jest płaska: każda tafla ma własne odchylenie, lekko się wybrzusza (poduszka szyby zespolonej) i faluje. f położenie w tafli 0…1, at metry na ścianie.
   vec3 gBend(vec3 N, vec2 f, vec2 at, float r, float wave, float det, float fine){
     vec3 T = vec3(-N.z, 0., N.x); float r2 = fract(r * 71.3), r3 = fract(r * 317.7), calm = 1. - gDark(); // nocą jasne okna na czarnym tle zdradzają każde wygięcie, więc tafla jest prawie płaska
-    vec2 b = (vec2(r, r2) - 0.5) * 1.5 * wave * det + (f - 0.5) * (r3 * 1.6 - 0.4) * wave * 2.4 * det * mix(0.25, 1., calm);
+    vec2 b = (vec2(r, r2) - 0.5) * 1.5 * wave * det + (f - 0.5) * (r3 * 1.6 - 0.4) * wave * 2.4 * det * mix(0.08, 1., calm);
     b += wave * 0.55 * fine * mix(0.04, 1., calm) * vec2(sin(at.y * 2.3 + r * 40.) + 0.5 * sin(at.y * 5.1 + at.x * 1.3), sin(at.x * 1.7 + r2 * 40.) + 0.5 * sin(at.x * 4.3 - at.y));
     return normalize(N + T * b.x + vec3(0., b.y, 0.));
   }

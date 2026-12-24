@@ -16,7 +16,10 @@ function step(u, stride, xA, lift, toe) {
   const t = (u - OFF) / (1 - OFF), a = step(OFF - 1e-6, stride, xA, lift, toe), b = step(0, stride, xA, lift, toe), v = -stride * (1 - OFF) * 0.8, t2 = t * t, t3 = t2 * t;
   return [(2 * t3 - 3 * t2 + 1) * a[0] + (t3 - 2 * t2 + t) * v + (-2 * t3 + 3 * t2) * b[0] + (t3 - t2) * v, lerp(a[1], b[1], ease(t)) + lift * S(PI * t ** 0.72), lerp(a[2] + 0.25 * S(PI * clamp(t * 2.4)), b[2], ramp(0.12, 0.8, t))];
 }
-function walk({ stride = 1.42, swing = 0.34, sway = 1, width = 0.055, lean = 0.05, lift = 0.075, toe = 0.32, elbow = 0.28, bounce = 1, head = [0, 0.03, 0], stoop = 0, over = () => ({}) }) {
+// Każdy chód ma też wersję krótkim krokiem (`low`), między którymi widok miesza zależnie od prędkości.
+export const SHORT = 0.55;
+function walk(o) { return { ...gait(o), low: gait({ ...o, stride: (o.stride ?? 1.42) * SHORT, swing: (o.swing ?? 0.34) * 0.5, lift: (o.lift ?? 0.075) * 0.7, toe: (o.toe ?? 0.32) * 0.45, lean: (o.lean ?? 0.05) * 0.4, width: (o.width ?? 0.055) + 0.02, sway: (o.sway ?? 1) * 0.8 }).pose }; }
+function gait({ stride = 1.42, swing = 0.34, sway = 1, width = 0.055, lean = 0.05, lift = 0.075, toe = 0.32, elbow = 0.28, bounce = 1, head = [0, 0.03, 0], stoop = 0, over = () => ({}) }) {
   const xA = 0.275 * stride, dbl = Math.sqrt(0.828 ** 2 - (xA - 0.015) ** 2) + 0.098 - stoop * 0.03, top = Math.max(dbl + 0.012, 0.9 - stoop * 0.045);
   return { stride, n: 32, pose(u) {
     const uR = u, uL = (u + 0.5) % 1, c = C(TAU * uR), s = S(TAU * uR), foot = (q, k) => { const [x, y, p] = step(q, stride, xA, lift, toe); return { p: [x, y, k * width], pitch: p, yaw: k * -0.1 }; };
@@ -32,6 +35,8 @@ const pocket = (s) => ({ to: [0.03, 0.925, s * 0.205], pole: [-1, -0.1, s * 0.75
 const strapR = { to: [0.135, 1.3, 0.125], pole: [-0.3, -1, 0.5], handM: palm(R, [0.1, 0.75, -0.6], [-0.8, 0.1, -0.5]) };
 const ear = { to: [0.05, 1.555, 0.145], pole: [0.35, -1, 0.5], handM: palm(R, [0.05, 0.98, 0.0], [0.1, 0, -1]) };
 const cupR = (y, x = 0.3) => ({ to: [x, y, 0.1], pole: [-0.5, -1, 0.35], handM: palm(R, [0.75, 0.1, -0.55], [-0.5, 0, -0.85]) });
+
+const TOW = { to: [-0.205, 0.845, 0.235], pole: [-1, 0.1, 0.45], handM: palm(R, [-0.42, -0.9, 0], [-0.3, 0.1, -1]) };
 
 // ---------- postoje ----------
 // t w obrębie pętli 0…1; ruchy to sumy całkowitych harmonicznych, żeby pętla się domykała.
@@ -76,11 +81,17 @@ export const DEFS = {
   push: walk({ stride: 1.2, lean: 0.12, sway: 0.8, over: (P) => Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [0.4, 1.0, s * 0.17], pole: [-0.5, -1, s * 0.4], handM: palm(s, [0.5, -0.35, -s * 0.7], [0.2, -1, 0]) }])) }),
   leash: walk({ stride: 1.24, swing: 0.24, over: () => ({ armR: { to: [0.24, 1.0, 0.26], pole: [-0.7, -1, 0.3], handM: palm(R, [0.9, -0.35, 0.1], [0, -0.2, -1]) } }) }),
   hands: walk({ stride: 1.24, swing: 0.2, sway: 1.1, over: (P, u, c) => ({ armR: { swing: 0.06 - 0.12 * c, out: 0.24, elbow: 0.16, twist: -0.1, hand: [0.05, 0] } }) }), // para za ręce: prawa ręka do partnera
+  walkTalk: walk({ stride: 1.28, swing: 0.24, over: (P, u, c, s) => ({ headAbs: [0.3, 0.04 + 0.03 * s, 0.03], armR: { to: [0.27 + 0.03 * s, 1.1 + 0.05 * c, 0.19 + 0.05 * s], pole: [-0.5, -1, 0.5], handM: palm(R, [0.8, 0.3, -0.3 - 0.2 * c], [-0.1, 0.75, -0.7]) } }) }), // opowiada i gestykuluje
+  walkSack: walk({ stride: 1.3, swing: 0.3, over: (P, u, c) => ({ armL: { swing: 0.02 - 0.1 * c, out: 0.13, elbow: 0.1, twist: 0.1, hand: [0.02, 0.1] } }) }),
+  trolley: walk({ stride: 1.3, swing: 0.3, sway: 0.35, over: () => ({ armR: TOW }) }), // walizka w body.js jest ustawiona pod tę dłoń
   handsL: walk({ stride: 1.24, swing: 0.2, sway: 1.1, over: (P, u, c) => ({ armL: { swing: 0.06 - 0.12 * c, out: 0.24, elbow: 0.16, twist: -0.1, hand: [0.05, 0] } }) }),
   // postoje
   idle: loop(9, 48, (t) => stand(t)),
   wait: loop(11, 48, (t) => ({ ...stand(t, { weight: 0.5, shift: 0.4 }), head: [0.75 * S(TAU * t) * ramp(0, 0.2, t), 0.04, 0], armL: pocket(L) })),
   crossed: loop(10, 48, (t) => { const P = stand(t, { weight: -0.5, shift: 0.45 }); return { ...P, armL: { to: [0.2, 1.17, 0.08], pole: [-0.2, -1, -0.7], local: true, handM: null, hand: [0.05, 0.4] }, armR: { to: [0.245, 1.2, -0.07], pole: [-0.2, -1, 0.7], local: true, hand: [0.1, 0.4] } }; }),
+  window: loop(12, 48, (t) => { const P = stand(t, { weight: 0.35, shift: 0.6 }); return { ...P, head: [0.35 * S(TAU * t) + 0.1 * S(TAU * 3 * t), 0.16 + 0.08 * S(TAU * 2 * t), 0.03], armL: { to: [-0.15, 0.93, 0.03], pole: [-0.8, -0.2, -1], hand: [0.1, 0.5] }, armR: { to: [-0.165, 0.905, -0.02], pole: [-0.8, -0.2, 1], hand: [0.1, 0.5] } }; }), // ogląda witrynę z rękami z tyłu
+  hip: loop(10, 48, (t) => { const P = stand(t, { weight: -0.7, shift: 0.3 }); return { ...P, armL: { to: [0.0, 1.0, -0.19], pole: [-0.35, -0.1, -1], handM: palm(L, [0.7, -0.45, 0.5], [0, 0.1, 1]) } }; }),
+  tow: loop(10, 40, (t) => ({ ...stand(t, { weight: -0.3, shift: 0.3 }), armR: TOW })),
   phone: loop(8, 40, (t) => { const P = stand(t, { weight: 0.7, shift: 0.25 }); return { ...P, head: [0.05 * S(TAU * t), 0.42 + 0.04 * S(TAU * 2 * t), 0.03], spine: [0, 0.05, 0.04], armR: phoneR(1.22, 0.29), armL: hold(t, 0.5, 0.8) > 0.5 ? P.armL : P.armL }; }),
   call: loop(9, 48, (t) => ({ ...stand(t, { shift: 1 }), armR: ear, head: [0.2 * S(TAU * t), 0.02, 0.06], armL: gesture(t, 0, 1.0, L, 1) })),
   photo: loop(7, 40, (t) => { const P = stand(t, { shift: 0.3 }), y = 1.5 + 0.02 * S(TAU * t); return { ...P, spine: [0, -0.06, 0], chest: [0, -0.05, 0], head: [0, -0.03, 0], armR: { to: [0.4, y, 0.075], pole: [-0.1, -1, 0.55], handM: palm(R, [0.25, 0.9, -0.35], [-1, 0.2, -0.1]) }, armL: { to: [0.39, y - 0.01, -0.075], pole: [-0.1, -1, -0.55], handM: palm(L, [0.3, 0.85, 0.42], [-1, 0.2, 0.15]) } }; }),
@@ -124,11 +135,10 @@ export const DEFS = {
 
 // Wszystkie klatki w jednej tablicy; każda pętla ma na końcu powtórzony pierwszy wiersz, żeby filtr liniowy domykał cykl.
 export function bakeClips() {
-  const names = Object.keys(DEFS), H = names.reduce((s, k) => s + DEFS[k].n + 1, 0), data = new Float32Array(ROW * 4 * H), CLIPS = {}; let row = 0;
+  const names = Object.keys(DEFS), H = names.reduce((s, k) => s + (DEFS[k].n + 1) * (DEFS[k].low ? 2 : 1), 0), data = new Float32Array(ROW * 4 * H), CLIPS = {}; let row = 0;
   for (const k of names) {
-    const d = DEFS[k]; CLIPS[k] = { row, n: d.n, stride: d.stride ?? 0, dur: d.dur ?? 0 };
-    for (let i = 0; i <= d.n; i++) solve(d.pose((i % d.n) / d.n), data, (row + i) * ROW * 4);
-    row += d.n + 1;
+    const d = DEFS[k]; CLIPS[k] = { row, n: d.n, stride: d.stride ?? 0, dur: d.dur ?? 0, low: d.low ? d.n + 1 : 0 };
+    for (const pose of d.low ? [d.pose, d.low] : [d.pose]) { for (let i = 0; i <= d.n; i++) solve(pose((i % d.n) / d.n), data, (row + i) * ROW * 4); row += d.n + 1; }
   }
   return { data, width: ROW, height: H, CLIPS, BONES };
 }

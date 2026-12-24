@@ -29,7 +29,12 @@ const PROPS = {
     paint(box(0.115, 1.98, 1.28, 2, 1.28, 0.65), ...FRAME), paint(box(0.13, 0.3, 1.2, 2, 0.15, 0.65), ...FRAME), ...[0.2, 0.33, 0.46].map((z) => paint(box(2.3, 0.04, 0.11, -0.55, 0.48, z), ...WOOD)), ...[-1.5, 0.4].map((x) => paint(box(0.05, 0.46, 0.34, x, 0.23, 0.32), ...FRAME))]),
   [PROP.RACK]: mergeGeometries([...[-0.4, 0.4].map((x) => paint(box(0.045, 0.78, 0.045, x, 0.39, 0), 0.5, 0.52, 0.54)), paint(box(0.845, 0.045, 0.045, 0, 0.79, 0), 0.5, 0.52, 0.54)]),
   [PROP.LOCKER]: mergeGeometries([paint(box(1, 2.05, 0.6, 0, 1.03, 0), 0.72, 0.62, 0.12), paint(box(1.02, 0.08, 0.72, 0, 2.1, 0.04), 0.1), ...Array.from({ length: 8 }, (_, i) => paint(box(0.105, 1.8, 0.01, -0.43 + i * 0.123, 1.05, 0.305), 0.52, 0.53, 0.54)), ...[0.45, 0.8, 1.15, 1.5].map((y) => paint(box(0.98, 0.012, 0.012, 0, y, 0.308), 0.2))]),
-  [PROP.KIOSK]: mergeGeometries([paint(box(1, 2.4, 2.1, 0, 1.2, 0), 0.2, 0.3, 0.27), paint(box(1.08, 0.2, 2.5, 0, 2.55, 0.08), 0.14, 0.17, 0.17), paint(box(0.86, 1.15, 0.03, 0, 1.5, 1.05), 2.6, 2.3, 1.7), paint(box(0.94, 0.06, 0.35, 0, 0.9, 1.18), 0.5), paint(box(0.02, 1.2, 0.05, 0, 1.5, 1.07), 0.1)]),
+  [PROP.KIOSK]: mergeGeometries([ // przeszklony z trzech stron, z tyłu żaluzja i drzwi; x skaluje się do długości
+    paint(box(1, 0.55, 2.1, 0, 0.275, 0), 0.10, 0.12, 0.125), paint(box(0.98, 1.6, 2.04, 0, 1.35, 0), 0.035, 0.045, 0.05), paint(box(1.07, 0.34, 2.35, 0, 2.32, 0.06), 0.13, 0.16, 0.165), paint(box(1.09, 0.05, 2.41, 0, 2.52, 0.06), 0.30, 0.31, 0.31), paint(box(0.9, 0.16, 0.02, 0, 2.32, 1.24), 3, 2.9, 2.6),
+    ...[-0.485, 0.485].flatMap((x) => [-1.02, 1.02].map((z) => paint(box(0.035, 1.62, 0.09, x, 1.35, z), 0.13, 0.16, 0.165))), ...[-0.2, 0.2].map((x) => paint(box(0.016, 1.6, 0.05, x, 1.35, 1.03), 0.13, 0.16, 0.165)), paint(box(1.02, 0.05, 0.4, 0, 0.98, 1.16), 0.45, 0.46, 0.46),
+    ...Array.from({ length: 24 }, (_, i) => { const c = [[0.26, 0.05, 0.04], [0.32, 0.25, 0.09], [0.05, 0.12, 0.22], [0.40, 0.39, 0.35], [0.07, 0.15, 0.11], [0.20, 0.09, 0.14]][(i * 5 + (i >> 3)) % 6]; return paint(box(0.075, 0.27, 0.012, -0.42 + (i % 8) * 0.12, 1.20 + (i >> 3) * 0.33, 1.026), ...c); }),
+    ...[-1, 1].flatMap((k) => Array.from({ length: 10 }, (_, i) => paint(box(0.006, 0.27, 0.2, k * 0.493, 1.25 + (i >= 5 ? 0.42 : 0), -0.62 + (i % 5) * 0.31), ...[[0.36, 0.35, 0.31], [0.22, 0.06, 0.05], [0.07, 0.14, 0.21], [0.29, 0.22, 0.08]][(i * 3 + k + 1) % 4]))),
+    ...Array.from({ length: 7 }, (_, i) => paint(box(0.42, 0.05, 0.02, 0.22, 0.75 + i * 0.2, -1.03), 0.20, 0.23, 0.235)), paint(box(0.3, 1.95, 0.02, -0.25, 1.0, -1.055), 0.15, 0.18, 0.19), paint(box(0.012, 0.14, 0.05, -0.13, 1.05, -1.08), 0.5)]),
   [PROP.POST]: mergeGeometries([paint(box(0.45, 0.8, 0.36, 0, 0.9, 0), 0.62, 0.05, 0.06), paint(cyl(0.05, 0.05, 0.5, 6, 0, 0.25, 0), 0.2), paint(box(0.3, 0.03, 0.02, 0, 1.15, 0.185), 0.05)]),
   [PROP.BILLBOARD]: mergeGeometries([paint(box(1, 2.2, 0.16, 0, 3.0, 0), 0.9), paint(box(1.03, 0.1, 0.22, 0, 1.88, 0), 0.15), paint(box(1.03, 0.1, 0.22, 0, 4.1, 0), 0.15), paint(cyl(0.05, 0.09, 1.9, 8, 0, 0.95, 0), 0.2)]),
   [PROP.CAFE]: mergeGeometries([ // stolik, cztery krzesła, parasol (tkanina przyjmuje kolor instancji)
@@ -111,7 +116,7 @@ export function buildFurniture(tile) {
   if (barriers) out.push(barriers);
   if (park.length) {
     out.push(instances(PARK_LAMP, lampMaterial, park, true));
-    const p = instances(POOL, poolMaterial, park, false, () => { o.position.y = 0.13; o.scale.setScalar(9); }); p.renderOrder = 5; out.push(p);
+    const p = instances(POOL, poolMaterial, park, false, () => { o.position.y = 0.13; o.scale.setScalar(12); }); p.renderOrder = 5; out.push(p);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(park.flatMap((l) => [l[0], 3.85, l[1]]), 3)); g.computeBoundingSphere();
     const glow = new THREE.Points(g, glowMaterial); glow.renderOrder = 6; out.push(glow);
   }

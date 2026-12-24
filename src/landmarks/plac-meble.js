@@ -1,28 +1,57 @@
-// Ruchome wyposażenie placu Centralnego i placu Defilad, którego nie ma w OSM: fotele przy trawnikach, leżaki, poidełka, linowe ogrodzenia,
-// granitowe słupy z planem dawnych ulic i czerwony napis. Wygląd ze zdjęć z 2025 r., rozmieszczenie przybliżone (docs/referencje-wschod.md).
+// Ruchome wyposażenie placu Centralnego i placu Defilad, którego nie ma w OSM: długi stół, fotele, leżaki, poidełka, niskie ogrodzenia trawników,
+// granitowe słupy z planem dawnych ulic, misy z bylinami, poręcze, żółte siedziska przy muzeum i plenerowa wystawa.
+// Wygląd ze zdjęć z kwietnia i czerwca 2026 r., rozmieszczenie przybliżone (docs/referencje-plac-centralny.md).
 // Tu tylko dane i kolizje; siatki buduje decor/plac-meble.js.
 import { inPolygon } from '../geo/polygon.js';
-import { CANDELABRA, RING_BENCHES, BOULDERS, TRIBUNE } from './muzeum-sztuki.js';
+import { pomnikiSolids, NEON, HEAD, OBELISKS } from './pomniki.js';
+import { CANDELABRA, RING_BENCHES, BOULDERS, TRIBUNE, MASTS, SITE, MSN, hoarding, HOARD_H } from './muzeum-sztuki.js';
 
-export const MEBLE = { chairs: [], deck: [], taps: [], pillars: [], ropes: [], letters: null };
-const PILLARS = [[193.5, -51.5, 70], [137.5, -57, 70], [226, -62.5, 70]], TAPS = [[118, -60.5], [207.5, -37.5]], LETTERS = { x: 88.5, z: -47, a: 70 };
-const DECK = [[98, -46], [100.5, -44.5], [96.5, -42.4], [106, -50], [70, -28], [72.6, -27], [67.8, -25.4], [84, -22], [86.4, -21.2], [163.5, -40.4], [165.2, -40.9], [186, -86.5], [188.3, -85.6]];
+export const MEBLE = { chairs: [], deck: [], taps: [], pillars: [], ropes: [], bowls: [], rails: [], cubes: [], frames: [], beds: [], table: null };
+const PILLARS = [[193.5, -51.5, 70], [137.5, -57, 70], [226, -62.5, 70]], TAPS = [[118, -60.5], [207.5, -37.5]];
+// Układ trybuny: u na południe, v w stronę Pałacu. Stół stoi równolegle do trybuny, na wschód od stopni górnego placu.
+const A0 = (TRIBUNE.angle * Math.PI) / 180, C0 = Math.cos(A0), S0 = Math.sin(A0);
+export const onPlac = (u, v) => [TRIBUNE.x + u * C0 - v * S0, TRIBUNE.z + u * S0 + v * C0];
+export const TABLE = { u: [-19, 5], v: 48.5, n: 9 };
+const DECK = [[98, -46], [100.5, -44.5], [96.5, -42.4], [106, -50], [159, -45.4], [159.5, -44.2], [104.5, -48.6], [163.5, -40.4], [165.2, -40.9], [186, -86.5], [188.3, -85.6]];
 
 export function furnishPlac(city) {
-  for (const k of ['chairs', 'deck', 'taps', 'pillars', 'ropes']) MEBLE[k].length = 0; MEBLE.letters = null;
+  for (const k of ['chairs', 'deck', 'taps', 'pillars', 'ropes', 'bowls', 'rails', 'cubes', 'frames', 'beds']) MEBLE[k].length = 0; MEBLE.table = null;
   const T = city.tileSize, tiles = []; for (let i = Math.floor(40 / T) - 1; i <= Math.floor(262 / T); i++) for (let j = Math.floor(-125 / T); j <= Math.floor(45 / T); j++) if (city.tiles[`${i},${j}`]) tiles.push(city.tiles[`${i},${j}`]);
   if (!city.tiles[`${Math.floor(TRIBUNE.x / T)},${Math.floor(TRIBUNE.z / T)}`]) return; // plac poza pobranym obszarem
+  // Trybunę, maszty i ogrodzenie budowy rysujemy sami, więc znikają ich uproszczone odpowiedniki z OSM.
+  const near = (x, z) => { const a = x - TRIBUNE.x, b = z - TRIBUNE.z, u = a * C0 + b * S0, v = -a * S0 + b * C0; return Math.abs(u) < 14 && v > -6 && v < 10.5; };
+  const toSite = (x, z) => SITE.reduce((d, p, i) => { const q = SITE[(i + 1) % SITE.length], ex = q[0] - p[0], ez = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * ex + (z - p[1]) * ez) / (ex * ex + ez * ez))); return Math.min(d, Math.hypot(x - p[0] - ex * t, z - p[1] - ez * t)); }, 1e9);
+  for (const t of tiles) {
+    if (t.fences) t.fences = t.fences.filter((f) => { let all = true; for (let i = 0; i < f.p.length; i += 2) { const x = f.p[i] / 100, z = f.p[i + 1] / 100; if (!near(x, z) && !(f.k !== 'h' && toSite(x, z) < 1.2)) all = false; } return !all; });
+    // Rabaty górnego placu (w OSM leisure=garden, surface=gravel) to jasny żwir z niskimi bylinami, a nie trawnik.
+    t.areas = t.areas.filter((a) => { if (a.k !== 'grass') return true; const r = a.r[0]; let x = 0, z = 0; for (let i = 0; i < r.length; i += 2) { x += r[i] / 50 / r.length; z += r[i + 1] / 50 / r.length; } const e = x - TRIBUNE.x, f = z - TRIBUNE.z, u = e * C0 + f * S0, v = -e * S0 + f * C0; if (Math.abs(u) > 56 || v < 57 || v > 106) return true; MEBLE.beds.push(a.r.map((q) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i] / 100, q[i + 1] / 100]); return o; })); return false; });
+    if (t.parkLamps) { const keep = []; for (let i = 0; i < t.parkLamps.length; i += 3) if (!MASTS.some(([a, b]) => Math.hypot(a - t.parkLamps[i] / 100, b - t.parkLamps[i + 1] / 100) < 2)) keep.push(...t.parkLamps.slice(i, i + 3)); t.parkLamps = keep; }
+  }
   const ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; }, taken = [];
   const every = (list, n, r) => { for (let i = 0; i < (list?.length ?? 0); i += n) taken.push([list[i] / 100, list[i + 1] / 100, r]); };
   for (const t of tiles) { every(t.trees, 2, 0.9); every(t.parkLamps, 3, 0.8); for (let i = 0; i < (t.props?.length ?? 0); i += 5) taken.push([t.props[i + 1] / 100, t.props[i + 2] / 100, Math.max(1, t.props[i + 4] / 200)]); }
   for (const [x, z] of CANDELABRA) taken.push([x, z, 1.6]); for (const [x, z] of RING_BENCHES) taken.push([x, z, 2.2]); for (const [x, z] of BOULDERS) taken.push([x, z, 1.2]);
-  const free = (x, z, m) => !taken.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + m), lawns = tiles.flatMap((t) => t.areas.filter((a) => a.k === 'grass').map((a) => a.r.map(ring))), onLawn = (x, z) => lawns.some((r) => inPolygon(x, z, r));
+  const free = (x, z, m) => !taken.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + m), lawns = tiles.flatMap((t) => t.areas.filter((a) => a.k === 'grass').map((a) => a.r.map(ring))), onLawn = (x, z) => lawns.some((r) => inPolygon(x, z, r)) || MEBLE.beds.some((r) => inPolygon(x, z, r));
   const solids = (city.solids ??= []), box = (id, x, z, h, w) => solids.push({ id, y0: 0, y1: h, rings: [[[x - w, z - w], [x + w, z - w], [x + w, z + w], [x - w, z + w]]] });
+  const slab = (id, h, pts) => solids.push({ id, y0: 0, y1: h, rings: [pts] }), rect = (id, h, u0, u1, v0, v1) => slab(id, h, [onPlac(u0, v0), onPlac(u1, v0), onPlac(u1, v1), onPlac(u0, v1)]);
+  SITE.forEach((p, i) => { const q = SITE[(i + 1) % SITE.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [((q[1] - p[1]) / L) * 0.09, (-(q[0] - p[0]) / L) * 0.09]; slab('ogrodzenie budowy', HOARD_H[hoarding(i)], [[p[0] + n[0], p[1] + n[1]], [q[0] + n[0], q[1] + n[1]], [q[0] - n[0], q[1] - n[1]], [p[0] - n[0], p[1] - n[1]]]); });
+  for (const [x, z] of MASTS) taken.push([x, z, 0.8]);
+  solids.push(...pomnikiSolids(city)); for (const [x, z, r] of [[...NEON, 4.6], [...HEAD, 2.4], [...OBELISKS[0], 5]]) taken.push([x, z, r]);
+  { // długi stół z ławami
+    const { u: [a, b], v } = TABLE; MEBLE.table = TABLE; rect('stół', 0.76, a, b, v - 0.42, v + 0.42); for (const s of [-1, 1]) rect('ława', 0.46, a, b, v + s * 0.86 - 0.19, v + s * 0.86 + 0.19);
+    for (let u = a; u <= b; u += 1.5) taken.push([...onPlac(u, v), 1.5]);
+  }
+  // Misy z bylinami przy czterech kandelabrach nad stopniami i poręcze przy biegach z OSM.
+  for (const [i, s] of [[0, -1], [1, 1], [2, 1], [3, -1]]) for (const d of [1.95, 3.35]) { const [x, z] = CANDELABRA[i], p = [x + C0 * s * d - S0 * 0.3, z + S0 * s * d + C0 * 0.3]; if (!free(...p, 0.2)) continue; MEBLE.bowls.push(p); taken.push([...p, 0.8]); box('misa', ...p, 0.42, 0.42); }
+  for (const u of [-23.6, 3.6, 17.4, 23.5]) { MEBLE.rails.push(u); rect('poręcz', 0.95, u - 0.05, u + 0.05, 57.7, 60.4); taken.push([...onPlac(u, 59), 1.6]); }
   const spot = (x, z, m) => { for (let k = 0; k < 40; k++) { const a = k * 2.4, r = 0.35 * Math.sqrt(k), p = [x + Math.cos(a) * r, z + Math.sin(a) * r]; if (free(...p, m) && !onLawn(...p)) return p; } return null; };
 
   for (const [x, z, a] of PILLARS) { const p = spot(x, z, 0.8); if (!p) continue; MEBLE.pillars.push([...p, a]); taken.push([...p, 0.8]); box('słup', ...p, 3.1, 0.32); }
   for (const [x, z] of TAPS) { const p = spot(x, z, 0.6); if (!p) continue; MEBLE.taps.push(p); taken.push([...p, 0.6]); box('poidełko', ...p, 1, 0.24); }
-  { const p = spot(LETTERS.x, LETTERS.z, 1.2); if (p) { MEBLE.letters = { x: p[0], z: p[1], a: LETTERS.a }; const A = (LETTERS.a * Math.PI) / 180; for (const u of [-3.6, 0, 3.6]) { const q = [p[0] + Math.cos(A) * u, p[1] + Math.sin(A) * u]; taken.push([...q, 1.6]); box('napis', ...q, 1.6, 0.14); } } }
+  { // żółte siedziska pod południową ścianą muzeum i plenerowa wystawa na górnym placu
+    const a = (MSN.angle * Math.PI) / 180, c = Math.cos(a), q = Math.sin(a); for (const v of [15, 11.2, 5.4, 1.6, -5]) { const u = MSN.h + 4.2, p = [MSN.x + u * c - v * q, MSN.z + u * q + v * c]; if (!free(...p, 0.9) || onLawn(...p)) continue; MEBLE.cubes.push([...p, MSN.angle]); taken.push([...p, 1]); box('siedzisko', ...p, 0.44, 0.45); }
+    for (let i = 0; i < 12; i++) { const p = spot(...onPlac(19 + (i % 4) * 3.4 + (i > 3 && i < 8 ? 1.4 : 0), 71 + Math.floor(i / 4) * 4.8 + (i % 3) * 0.5), 0.9); if (!p) continue; MEBLE.frames.push([...p, 70 + ((i * 29) % 41) - 20]); taken.push([...p, 1]); box('wystawa', ...p, 2.1, 0.2); }
+  }
   DECK.forEach(([x, z], i) => { const p = spot(x, z, 0.7); if (!p) return; MEBLE.deck.push([...p, 1.9 + ((i * 37) % 11) * 0.12, i % 3]); taken.push([...p, 0.7]); box('leżak', ...p, 0.8, 0.35); });
 
   // Fotele po dwa, trzy przy krawędziach dużych trawników, zwrócone do zieleni; lina na słupkach przy trzech z nich.
@@ -38,9 +67,9 @@ export function furnishPlac(city) {
       }
       left -= L;
     });
-    if (k % 2 === 0 && MEBLE.ropes.length < 3) { // punkty liny co ok. 3 m, 0,35 m od krawędzi trawnika
+    if (k % 3 < 2 && MEBLE.ropes.length < 6) { // punkty liny co ok. 3 m, 0,35 m od krawędzi trawnika
       const pts = []; let run = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.01) return; const o = [((q[1] - p[1]) / L) * -sign, (-(q[0] - p[0]) / L) * -sign]; for (; run < L; run += 3) pts.push([p[0] + ((q[0] - p[0]) * run) / L + o[0] * 0.35, p[1] + ((q[1] - p[1]) * run) / L + o[1] * 0.35]); run -= L; });
-      if (pts.length > 6) MEBLE.ropes.push(pts);
+      if (pts.length > 6) { let run = []; for (const p of [...pts, null]) { if (p && Math.hypot(p[0] - HEAD[0], p[1] - HEAD[1]) > 2.3) run.push(p); else { if (run.length > 1) MEBLE.ropes.push(run); run = []; } } } // przerwa przy głowie z brązu
     }
   });
 }

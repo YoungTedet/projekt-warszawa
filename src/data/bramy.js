@@ -3,10 +3,10 @@
 // i b.gate = [indeks wlotu, indeks wylotu]. buildings.js nie rysuje tam ściany, collision.js dzieli bryłę (splitGate), wnętrze buduje world/bramy.js.
 // g – id bryły, line – oś przejścia od ulicy do podwórka (OSM, czasem przesunięta, żeby wlot nie wypadł na narożniku), w szerokość, h wysokość; reszta to wystrój.
 export const GATES = [
-  { id: 'w1537328018', g: 'w29021451', line: [473.7, -31.0, 469.5, -42.5], w: 3.0, h: 3.5, look: 'belki', wall: 0xe4e1d8, trim: 0x3a3029, dado: 0x8a8578, arch: 0.34, cases: 2, boxes: 12 }, // Chmielna 30
-  { id: 'w1537328012', g: 'w29021449', line: [490.5, -36.6, 486.8, -48.3], w: 2.9, h: 3.5, look: 'łuk', wall: 0xcfc4ac, trim: 0xb59a5e, dado: 0x6f7a62, arch: 0.5, cases: 1, boxes: 16 }, // Chmielna 28
-  { id: 'w832246635', g: 'w29021440', line: [547.0, -54.0, 542.5, -67.0], w: 3.4, h: 3.6, look: 'krata', wall: 0xd6cba6, trim: 0x9c9484, dado: 0x6d6f66, arch: 0.5, cases: 0, boxes: 16 }, // Chmielna 24
-  { id: 'w472427007', g: 'w983125346', line: [-240.0, -298.2, -251.2, -294.2], w: 3.6, h: 3.9, look: 'płaska', wall: 0xc4beb0, trim: 0x77736a, dado: 0xa09b8e, arch: 0, cases: 0, boxes: 0 }, // Emilii Plater 36
+  { id: 'w1537328018', g: 'w29021451', line: [473.7, -31.0, 469.5, -42.5], w: 3.0, h: 3.5, look: 'belki', wall: 0xe4e1d8, trim: 0x3a3029, dado: 0x8a8578, arch: 0.34, cases: 2, boxes: 12, ad: 'Chmielna|30' }, // Chmielna 30
+  { id: 'w1537328012', g: 'w29021449', line: [490.5, -36.6, 486.8, -48.3], w: 2.9, h: 3.5, look: 'łuk', wall: 0xcfc4ac, trim: 0xb59a5e, dado: 0x6f7a62, arch: 0.5, cases: 1, boxes: 16, ad: 'Chmielna|28' }, // Chmielna 28
+  { id: 'w832246635', g: 'w29021440', line: [547.0, -54.0, 542.5, -67.0], w: 3.4, h: 3.6, look: 'krata', wall: 0xd6cba6, trim: 0x9c9484, dado: 0x6d6f66, arch: 0.5, cases: 0, boxes: 16, ad: 'Chmielna|24' }, // Chmielna 24
+  { id: 'w472427007', g: 'w983125346', line: [-240.0, -298.2, -251.2, -294.2], w: 3.6, h: 3.9, look: 'płaska', wall: 0xc4beb0, trim: 0x77736a, dado: 0xa09b8e, arch: 0, cases: 0, boxes: 0, ad: 'Emilii Plater|36' }, // Emilii Plater 36
 ];
 const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; };
 

@@ -25,10 +25,10 @@ export function carCrew(seed, seats) {
   return out;
 }
 // Autobus i tramwaj: rzędy co 0,78 m, w każdym fotele po obu stronach i miejsce stojące w przejściu; przy drzwiach foteli nie ma.
-// cab = { front, rear, doors: [x…] po prawej, both: drzwi z obu stron, driver: [x, z] }. Zwraca też mapę foteli dla shadera.
-export const ROW = 0.78, FLOOR = 0.38;
+// cab = { front, rear, floor: wysokość podłogi, doors: [x…] po prawej, both: drzwi z obu stron, driver: [x, z] }. Zwraca też mapę foteli dla shadera.
+export const ROW = 0.78;
 export function busCrew(seed, cab, full = 0.5) {
-  const out = [], seats = new Map(); for (let k = -8; k < 8; k++) {
+  const FLOOR = cab.floor ?? 0.38, out = [], seats = new Map(); for (let k = -8; k < 8; k++) {
     const cx = (k + 0.5) * ROW; if (cx <= cab.rear + 0.4 || cx >= cab.front - 1.5) continue; const door = cab.doors.some((d) => Math.abs(d - cx) < 1.0);
     for (const j of [0, 1]) { const side = j ? 1 : -1, h = hash(seed * 3 + k, j + 1); if (door && (j || cab.both)) continue; const taken = h < full; seats.set((k + 8) * 3 + j, taken); if (!taken) continue;
       const c = hash(seed + k, j + 5); out.push({ slot: (k + 8) * 3 + j, x: cx - 0.1, y: FLOOR + 0.4, floor: true, z: side * (0.78 - (hash(seed + k, j + 9) > 0.55 ? 0.2 : -0.12)), clip: c < 0.5 ? 'sitPhone' : c < 0.6 ? 'sitTalk' : c < 0.72 ? 'sitLegs' : 'sit', who: sitter(hash(seed * 7 + k, j + 3)) }); }
@@ -37,7 +37,7 @@ export function busCrew(seed, cab, full = 0.5) {
       if (clip === 'pole' || clip === 'strap') { const [u, v] = clip === 'pole' ? [0.327, 0.067] : [0.16, 0.2]; x = (clip === 'pole' ? (k + 1) * ROW : cx) - (u * Math.cos(ang) - v * Math.sin(ang)) * T; z = side * 0.36 - (u * Math.sin(ang) + v * Math.cos(ang)) * T; }
       out.push({ slot: (k + 8) * 3 + 2, x, y: FLOOR, floor: true, z, ang, clip, who }); }
   }
-  if (cab.driver) out.push({ slot: 0, x: cab.driver[0] + 0.17, y: cab.driver[2], z: cab.driver[1], clip: 'drive', who: sitter(hash(seed, 77)), driver: true });
+  if (cab.driver) out.push({ slot: 0, x: cab.driver[0] + 0.17, y: cab.driver[2] + FLOOR - 0.38, z: cab.driver[1], clip: 'drive', who: sitter(hash(seed, 77)), driver: true });
   return { people: out, seats };
 }
 
@@ -80,7 +80,7 @@ export class Riders {
   constructor(scene, bikes) {
     this.pool = People.of(scene); this.list = bikes.map((b) => {
       const h = (k) => hash(b.seed * 97, k), courier = !b.scooter && h(1) < 0.22, helmet = h(2) < (b.scooter ? 0.22 : 0.58), woman = !courier && h(3) < 0.42, age = 0.24 + h(4) * (b.scooter ? 0.2 : 0.42);
-      const fit = woman ? ['jeans', 'shorts', 'tankshorts', 'tankjeans'][Math.floor(h(5) * 4)] : ['shorts', 'jeans', 'shorts', 'shirt', 'tankshorts', 'shirtshorts'][Math.floor(h(5) * 6)];
+      const fit = woman ? ['jeans', 'shorts', 'tankshorts', 'tankjeans'][Math.floor(h(5) * 4)] : ['shorts', 'jeans', 'shorts', 'shirt', 'polo', 'shirtshorts'][Math.floor(h(5) * 6)];
       const P = person(h(6), { woman, age, fit, ...(courier ? { bag: COURIER[Math.floor(h(7) * 4)], top: COURIER[Math.floor(h(7) * 4)] } : {}), ...(helmet ? { cap: SHELL[Math.floor(h(8) * 6)] } : {}), with: [...(helmet ? ['helmet'] : []), ...(courier ? ['box'] : h(9) < 0.4 ? ['backpack'] : [])], without: ['tote', 'cross', 'hat', 'phones', ...(h(9) < 0.4 ? [] : ['backpack'])] });
       P.tall = Math.min(1.07, Math.max(0.92, P.tall)); const a = this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 1, grip: 4, lean: 0, shift: h(10) }); this.pool.dress(a, P); a.b = b; b.size = P.tall; return a;
     });

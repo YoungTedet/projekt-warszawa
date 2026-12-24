@@ -11,8 +11,8 @@ const frac = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 
 
 // Poprawki ze zdjęć dla budynków przy kwartale Pałacu, których tagi mylą: styl (s), epoka (e), mansarda (m), kolor (c, tylko gdy OSM go nie podaje; over: 1 zastępuje),
 // materiał dachu (rm, gdy brak w OSM; roof: [materiał, kolor] zastępuje), wysokość w metrach (h) i kondygnacje (fl) najwyższej bryły,
-// blind – numery ślepych ścian obrysu, x – wygląd przepisany do bryły: cy kolor od podwórka, cb kolor ścian ślepych, sd ziarno wzoru okien, bal balkony (0 brak, 1 na każdej ścianie), bc kolor płyt balkonów.
-// Źródła zdjęć: docs/referencje-podworka.md i docs/referencje-zlota-chmielna.md.
+// flat – płaski dach zamiast spadzistego z OSM, blind – numery ślepych ścian obrysu, x – wygląd przepisany do bryły: cy kolor od podwórka, cb kolor ścian ślepych, sd ziarno wzoru okien, bal balkony (0 brak, 1 na każdej ścianie), bc kolor płyt balkonów.
+// Źródła zdjęć: docs/referencje-podworka.md, docs/referencje-zlota-chmielna.md i docs/referencje-obwod.md.
 const KNOWN = {
   w28252464: { s: 1, e: 1, m: 1, c: 0xcfc3a4, over: 1 },            // Hotel Polonia Palace: tynkowana kamienica z mansardą, z wysokości wychodził biurowiec
   r1630491: { e: 1, c: 0xd3d2cb, rm: 3 },       // Al. Jerozolimskie 49: jasnoszary tynk, zielony dach
@@ -49,6 +49,23 @@ const KNOWN = {
   w29021434: { e: 1, c: 0xdcd3bd, over: 2, h: 24.6, fl: 6, x: { cy: 0xe0d3a4 } }, // Chmielna 26: kremowy front, żółtawe podwórko
   w29021440: { e: 1, c: 0xd9cfb4, over: 2, h: 19, fl: 4, x: { cy: 0xe0d3a4 } }, // Chmielna 24
   w709565799: { s: 2, e: 1, c: 0xcdb27f, over: 2, h: 25, fl: 6 }, // Dom pod Orłami (Jasna 1): żółtawy piaskowiec, zaokrąglony narożnik
+  // Ulice okalające kwartał (źródła: docs/referencje-obwod.md). Ozdoby, wykusze, szczyty i wieżyczki dodaje landmarks/decor/obwod.js.
+  r1630490: { e: 1, c: 0xe3e1d9, over: 2, x: { cy: 0xd2cbb8, bal: 1 } }, w983726371: { e: 1, c: 0xe3e1d9, over: 2 }, w983726372: { e: 1, c: 0xe3e1d9, over: 2 }, // Al. Jerozolimskie 47: biała kamienica Rakmana
+  w1027411715: { e: 1, c: 0x77736d, over: 2, h: 19.6, fl: 5, roof: [4, 0x8a4a3a], x: { cy: 0xb8a98c, bal: 0 } }, // 51, kamienica Hoserów: ciemnoszary kamień, czerwona dachówka
+  w28513067: { e: 1, c: 0xe2e0d8, over: 2, h: 21.6, fl: 6, x: { bal: 1 } }, // 53: biała, klasycyzująca
+  w44190667: { s: 1, e: 1, c: 0xcfa95f, over: 2, h: 17.6, fl: 4, x: { cy: 0xcdb88c, bal: 1 } }, // 55: ugrowa, dwie wieżyczki
+  w44190665: { e: 1, c: 0x7b6d62, over: 2, h: 21.4, fl: 6, x: { cy: 0xa99a86, bal: 1 } }, // 57: ciemna, spłowiała
+  w44190669: { e: 1, c: 0xdcccb8, over: 2, h: 15.6, fl: 4, x: { cy: 0xc9bca4, bal: 0 } }, // 59: różowokremowa, niska
+  w28010955: { s: 1, e: 1, c: 0xcdbd9f, over: 2, h: 22, fl: 6, flat: 1, x: { bal: 1 } }, // 61, pasaż Lipińskiego: beżowa, płaski dach zamiast dwuspadowego
+  w28010954: { e: 1, c: 0xc9c8c3, over: 2, h: 20.8, fl: 5, m: 1, roof: [2, 0x6d7578], x: { cy: 0xc3b99f, bal: 1 } }, // 63: jasnoszara, mansarda
+  r74396: { e: 1, c: 0xe2d3a4, over: 2, h: 19.4, fl: 5, x: { bal: 1 } }, w240067840: { e: 1, c: 0xd2c19c, over: 2 }, // 85, kamienica Szelechowa, i 83
+  w28486884: { e: 2, c: 0xe4e2db, over: 2, x: { bal: 0 } }, // 87: biała
+  w28126643: { e: 2, c: 0xe5dcc6, over: 2, x: { bal: 1 } }, w341809521: { e: 2, c: 0xe1d8c3, over: 2 }, w295812265: { e: 2, c: 0xd9d3c4, over: 2 }, w28128492: { e: 1, c: 0xd8cdb4, over: 2 }, w27584339: { e: 2, c: 0xcfc8b8, over: 2 }, // 42, Widok 19, 33, 31, 29
+  w148466613: { e: 2, c: 0xe4e1d8, over: 2, x: { bal: 1, bc: 0xe0dcd0 } }, w28486695: { e: 2, c: 0xe2ded2, over: 2, x: { bal: 1 } }, w32676817: { e: 2, c: 0xe3e0d6, over: 2, x: { bal: 0 } }, // Marszałkowska 140, 138 i 136: jasny socrealizm
+  w338542425: { e: 3, c: 0xd8c5b2, over: 2, x: { bal: 1, bc: 0xc9b29c } }, w118254285: { e: 2, c: 0xd9ccb0, over: 2, x: { bal: 1 } }, w118255131: { e: 2, c: 0xd5c8ae, over: 2, x: { bal: 1 } }, w30241271: { c: 0xd3c4a8, over: 2, x: { bal: 1, bc: 0xc7b592 } }, // Marszałkowska 84/92, 87, 85, Wspólna 41
+  w28619383: { s: 2, e: 5, c: 0xb6b0a3, over: 2, h: 21, fl: 6, x: { bal: 0 } }, w28619382: { s: 2, e: 2, c: 0xbcb6a8, over: 2, x: { bal: 0 } }, w28067206: { e: 5, c: 0x86594a, over: 2, x: { bal: 0 } }, w30831997: { s: 2, e: 5, c: 0xb4b1a9, over: 2, x: { bal: 0 } }, // Świętokrzyska 20, 18, 16 i 14
+  w29090521: { s: 2, e: 2, c: 0xd9cfba, over: 2, x: { bal: 0 } }, w697649360: { s: 2, e: 5, c: 0xa7a49b, over: 2, x: { bal: 0 } }, // Poczta Główna: jasny kamień; Jasna 14/16
+  w141331346: { c: 0x9c9f88, over: 2, x: { cb: 0xe2e2dc, bal: 0 } }, // al. Jana Pawła II 18: oliwkowoszary blok, białe szczyty
 };
 
 // solids: bryły z normalize.js; out: Map id → bryła w city.json; roads: {line, width, minor}; walks: {line, width} nazwane ciągi piesze.
@@ -69,7 +86,7 @@ export function describeFacades({ solids, out, ownerTags, roads, walks }) {
   for (const s of solids) {
     const b = out.get(s.id), t = { ...ownerTags.get(s.group), ...s.t }; if (!b || s.canopy) continue;
     const rm = MATERIAL.find(([re]) => re.test(s.t['roof:material'] ?? '')); if (rm) b.rm = rm[1];
-    const known = KNOWN[s.group]; if (known) { if (known.s !== undefined) b.s = known.s; if (known.m && (known.h || s.top > 31)) b.m = 1; if (known.c !== undefined && (known.over === 2 || (known.over ? b.c !== undefined && s.top > 18 : b.c === undefined))) b.c = known.c; if (known.rm) b.rm ??= known.rm; if (known.roof) [b.rm, b.rc] = known.roof; if (known.h) b.y1 = Math.round(known.h * 100); if (known.x) b.x = known.x; }
+    const known = KNOWN[s.group]; if (known) { if (known.s !== undefined) b.s = known.s; if (known.m && (known.h || s.top > 31)) b.m = 1; if (known.c !== undefined && (known.over === 2 || (known.over ? b.c !== undefined && s.top > 18 : b.c === undefined))) b.c = known.c; if (known.rm) b.rm ??= known.rm; if (known.roof) [b.rm, b.rc] = known.roof; if (known.h) b.y1 = Math.round(known.h * 100); if (known.x) b.x = known.x; if (known.flat) { delete b.rs; delete b.rh; } }
     if (b.s !== 1 && b.s !== 2) continue;
     let f = '', shared = 0, all = 0;
     for (const r of s.rings) r.forEach((p, i) => {

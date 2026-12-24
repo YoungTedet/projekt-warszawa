@@ -1,7 +1,7 @@
 // OSM → zwarty opis miasta w metrach, podzielony na kafle. Czyste funkcje, bez I/O.
 import { streetEquipment } from './street.js';
 import { boxGrid } from '../geo/grid.js';
-import { placeShops } from './shops.js';
+import { placeShops, ROWS } from './shops.js';
 import { streetscape } from './streetscape.js';
 import { markings } from './markings.js';
 import { isDeckRoad } from '../landmarks/wiadukt.js';
@@ -203,6 +203,8 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
     const shape = s.t['roof:shape'];
     if (/^(pyramidal|dome|onion|cone|gabled|hipped|mansard|round|pitched)$/.test(shape) && s.rings.length === 1 && !s.canopy) {
       const rh = num(s.t['roof:height']) ?? Math.min(/^(g|h|m|r|pit)/.test(shape) ? 5 : 1e9, Math.sqrt(s.area) * 0.5, (s.top - s.base) * 0.6);
+      // building:levels w OSM nie liczy dachu, więc wysokość z pięter kończy się na okapie i dach dochodzi nad nią. Wcześniej zabierał miejsce piętrom.
+      if (s.source === 'levels') s.top += rh;
       s.roofH = Math.min(rh, s.top - s.base); s.roof = /^(gabled|hipped|mansard|round|pitched)$/.test(shape) ? (shape === 'gabled' || shape === 'round' ? 'g' : 'h') : shape === 'dome' || shape === 'onion' ? 'd' : 'p';
       // Cienka, wysoka część z tagiem „dome” to w rzeczywistości iglica na kopule, a nie zaokrąglony słup.
       { const r = s.rings[0], xs = r.map((q) => q[0]), zs = r.map((q) => q[1]), w = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)); if (s.roof === 'd' && w < 3 && s.top - s.base > 2.5 * w) { s.roof = 'p'; s.roofH = s.top - s.base; } }
@@ -348,7 +350,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   for (const o of ground) o.hit = (x, z) => inside(x, z, o);
   const { shops, names, tables, stats } = placeShops({ pois, project: (lat, lon) => projection.toLocal(lat, lon), solids: ground, onRoad: nearRoad, box });
   const byId = new Map([...tiles.values()].flatMap((t) => t.buildings.map((b) => [b.id, b])));
-  for (const s of shops) (byId.get(s.s.id).sh ??= []).push(cm(s.x), cm(s.z), Math.round(s.a * 1000), s.name);
+  for (const s of shops) { const b = byId.get(s.s.id); (b.sh ??= []).push(cm(s.x), cm(s.z), Math.round(s.a * 1000), s.name); if (ROWS[b.g]?.h) b.row = ROWS[b.g].h; } // row: wysokość ciągu witryn
   for (const s of solids) s.has = (x, z) => inPolygon(x, z, s.rings);
   // Nawierzchnia alejek parkowych według tagu surface: asfalt, kostka, ziemia. Chodniki przy ulicach zostają z płyt.
   for (const [path, mid, kind] of alleys) if (parks.some((r) => inPolygon(...mid, r))) path.s = kind;

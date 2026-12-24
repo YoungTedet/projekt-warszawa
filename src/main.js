@@ -3,6 +3,7 @@ import { loadCity } from './data/load.js';
 import { applyLandmarks, MODELS, RESTYLE } from './landmarks/registry.js';
 import { worldUniforms } from './world/shared.js';
 import { World } from './world/world.js';
+import { aim } from './world/view.js';
 import { createFacadeMaterial } from './world/facade.js';
 import { Sky, TIMES } from './world/sky.js';
 import { CollisionWorld } from './player/collision.js';
@@ -17,6 +18,7 @@ import { Sound } from './audio.js';
 import { SkateSession } from './skate/session.js';
 import { SKATE } from '../config/skate.js';
 import { TrafficView } from './traffic/render.js';
+import { Underground } from './underground/index.js';
 import { PLACES, START } from '../config/places.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
@@ -46,7 +48,8 @@ const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.
 if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
 if (hasZagroda(city.bounds)) PLACES.push({ name: 'Skatepark Zagroda', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
 hud.setPlaces(PLACES);
-const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh() });
+const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') });
+const underground = new Underground({ scene, world, city }); underground.keep(skate.rider.root); // przejścia i metro pod ulicą
 
 function onAction(type, v) {
   if (type === 'lock') { if (v) hud.help(false); return; }
@@ -103,10 +106,11 @@ function frame(now) {
     camera.position.set(mover.x, mover.y + mover.profile.eye, mover.z);
     camera.rotation.set(controls.pitch, controls.yaw, 0);
   }
+  const turned = aim(camera); // co jest w kadrze: pule kafli, aut i dalekich drzew
   if (traffic) {
     const board = skate.active, me = board ? skate.skater : mover;
     traffic.update(dt, { x: me.x, z: me.z, y: me.y, v: board ? me.v : 0 });
-    const h = me.y < 2.2 && traffic.sim.hit(me.x, me.z, board ? 0.3 : 0.35);
+    const h = me.y < 2.2 && me.y > -1 && traffic.sim.hit(me.x, me.z, board ? 0.3 : 0.35);
     if (h) { // zderzenie z pojazdem: na desce gleba, pieszo odepchnięcie
       if (board) me.bail('Potrącenie');
       collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
@@ -115,13 +119,15 @@ function frame(now) {
   }
   if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
-  if ((n % 20 === 0 || Math.hypot(mover.x - seen[0], mover.z - seen[1]) > 20) && ((seen = [mover.x, mover.z]), true) && world.updateLod(mover.x, mover.y, mover.z)) sky.touch();
+  if ((n % 20 === 0 || Math.hypot(mover.x - seen[0], mover.z - seen[1]) > 20) && ((seen = [mover.x, mover.z]), true) && world.updateLod(mover.x, mover.y, mover.z)) { sky.touch(); world.fill(); } else if (turned) world.turn(mover.x, mover.y, mover.z);
+  if (turned) far?.fill(mover.x, mover.y, mover.z);
+  underground.update(dt, mover, camera); sky.under = underground.depth;
   sky.update(mover.x, mover.y, mover.z);
   if (far && n % 10 === 0) far.update(mover.x, mover.y, mover.z);
-  post.render();
+  world.draw(() => post.render());
   quality.tick(ms);
   if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
-  if (streets && n % 10 === 0) { hud.setStreet(streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
+  if (streets && n % 10 === 0) { hud.setStreet(underground.name(mover.x, mover.y, mover.z) ?? streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
   n++;
 }
 // Pierwsza klatka od razu (można chodzić), reszta kafli, mapa i nazwy ulic dochodzą w tle.
@@ -130,11 +136,12 @@ const stats = { interactive: performance.now(), complete: 0 };
 renderer.setAnimationLoop(frame);
 world.stream().then(() => {
   streets = new StreetIndex(city);
-  minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]));
+  minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
   stats.complete = performance.now();
   traffic = new TrafficView(scene, city, collision); if (import.meta.env.DEV) window.__app.traffic = traffic;
-  world.decorate().then(() => world.joinGround());
+  underground.keep(traffic.crowd.pool.sets); underground.build();
+  const joined = world.decorate().then(() => world.joinGround());
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
-  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message));
+  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(() => { world.gather(); stats.joined = performance.now(); });
 });
-if (import.meta.env.DEV) window.__app = { goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post };
+if (import.meta.env.DEV) window.__app = { underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post };

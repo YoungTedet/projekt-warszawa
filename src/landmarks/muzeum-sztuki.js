@@ -5,22 +5,33 @@ import { skin, MODE } from './skorki.js';
 
 const WHITE = 0xf3f3ef, SHADE = 0xe3e3de, ROOF = 0xe9e9e4, GLASS = 0x5e6d74, GRANITE = 0xaeaca6;
 export const MSN = { x: 204.8, z: -144.1, angle: 69.86, h: 52.1, w: 20 }; // połowy długości i szerokości
-export const Y = { under: 3.6, low: 12.4, up: 13.5, top: 26 };
-// Wnęki okienne odczytane ze zdjęć: [od, do] wzdłuż ściany, [dół, góra] w metrach.
+export const Y = { under: 3, low: 12.4, up: 13.4, top: 26 };
+// Wnęki odczytane ze zdjęć (docs/referencje-plac-centralny.md): [od, do] wzdłuż ściany, [dół, góra] w metrach, d = głębokość wnęki, g = cofnięcie szyby.
 export const NOTCH = {
-  southUp: { t: [-8.2, 1.2], y: [16.2, 20.8] }, southLow: { t: [-3, 1.2], y: [7, 11.6] },
-  westUp: { t: [-11.5, 8], y: [16, 21.4] }, westLow: { t: [-6, 8], y: [5.6, 9.6] }, westSmall: { t: [-28, -25], y: [7.2, 10] },
-  eastUp: { t: [-14, 2], y: [16, 22.6] }, eastLow: { t: [24, 40], y: [5.2, 10.6] }, eastMid: { t: [-12, 4], y: [6.4, 10.8] },
+  southUp: { t: [-6.8, 1.2], y: [15.6, 20.6], d: 1.3 }, southLow: { t: [-3.3, 1.4], y: [6.6, 11.5], d: 0.9 },
+  westUp: { t: [-7.5, 11], y: [15.7, 20.9], d: 2.1 }, westLow: { t: [-8, 5.5], y: [6.8, 10.6], d: 1.4 }, westSmall: { t: [-24, -21.2], y: [6.4, 9.2], d: 0.6 },
+  eastUp: { t: [-18, 0], y: [16, 22.6], d: 5 }, eastLow: { t: [24, 40], y: [5.2, 10.6], d: 3 }, eastMid: { t: [-12, 4], y: [6.4, 10.8], d: 1.8 }, eastEnd: { t: [-39, -35.5], y: [15.8, 20], d: 0.8 },
 };
+// Cofnięte pola bez szyb: pas nad oknami do samej attyki i portal wejścia głównego od strony placu.
+export const FIELD = { southUp: { t: [-6.8, 1.2], y: [Y.up, Y.top], d: 0.75 }, westUp: { t: [-8.5, 12.6], y: [Y.up, Y.top], d: 0.9 } };
+export const PORTAL = { t: [15.3, 26], y: [Y.under, 11.1], d: 0.5 };
+// Szklane pasy w szczelinie między bryłami; pomiędzy nimi szczelinę zamyka biały beton.
+export const STRIPS = { W: [[-44, -22], [15, 50]], E: [[-30, -8], [8, 47]] };
 // Trybuna honorowa: środek i kierunek (oś długa równoległa do frontu Pałacu).
 export const TRIBUNE = { x: 151.6, z: -48.2, angle: 70 };
+export const TRYB = { h0: 0.39, h1: 1.215, h2: 2.04, beds: [[-5.4, 2.2, 0.7, 4.3, 2.4], [-11.4, -7.5, 3, 5.6, 1.5], [-11.4, -7.5, 1, 3, 2.3], [-12.05, -8.3, -2.6, -1.8, 2.5], [-8.1, -2.2, -3.4, -1.8, 2.5], [9, 12.05, -2.4, 2.2, 2.5], [9, 12.05, 2.2, 5.6, 1.8], [-10.1, 3.6, 8.6, 9.85, 0.5]] };
 // Pięcioramienne kandelabry z OSM (x, z): cztery przy schodach i cztery na górnym placu.
 export const CANDELABRA = [[98.4, -14.4], [89.3, -39.3], [83.3, -55.6], [104, 2.2], [63.4, 16.2], [71.6, 38.4], [43.2, -39.6], [35.2, -61.8]];
+// Dziesięciometrowe maszty z pięcioma oprawami (OSM: light:count=5).
+export const MASTS = [[231.5, -15.4], [166.1, -35.4], [184.8, -8.9], [134.4, 17.9], [229, -44.1], [154.1, -67.2], [217.8, -74.9]];
 // Drzewa placu objęte okrągłymi ławkami.
 export const RING_BENCHES = [[242.7, -75.3], [235.4, -74.3], [225.4, -71.6], [227.1, -77.6]];
 export const BOULDERS = [[133, -73, 20], [161, -106, 100], [180, -77, 30], [116, -58, 70], [185, -30, 10], [170, -7, 65], [125, 3, 15], [140, -9, 80], [186, -100, 40]];
 // Ogrodzenie budowy TR Warszawa (obrys z OSM) i dwa żurawie.
 export const SITE = [[98, -83.1], [83.6, -78.6], [79.9, -89.7], [57.1, -157.2], [52.4, -161.6], [46.2, -164], [42.4, -173.2], [47.2, -182.7], [55.6, -184.8], [62.9, -180.8], [69.1, -180.7], [71.4, -174.7], [77.1, -176.7], [78.1, -174.1], [126.9, -192], [128.7, -186.8], [141.4, -191.3], [168.2, -117.8], [173.6, -119.8], [178.1, -108.2], [162.7, -102.7], [142.7, -94.7], [128, -90.5], [116.3, -88.7]];
+// Rodzaj ogrodzenia kolejnych odcinków SITE: k = barwne panele od placu, c = niski czarny płot od strony Pałacu, n = niebieska blacha.
+export const hoarding = (i) => (i === 0 || i >= 18 ? 'k' : i <= 2 ? 'c' : 'n');
+export const HOARD_H = { k: 2.3, c: 1.05, n: 2.2 };
 export const CRANES = [{ x: 118, z: -98.5, h: 44, yaw: 25, jib: 48 }, { x: 92, z: -168, h: 52, yaw: 118, jib: 50 }];
 
 // Białe bryły muzeum; decor/muzeum-sztuki.js okłada je jaśniejszym betonem z fugami.
@@ -33,13 +44,21 @@ export default {
   build(osm) {
     const k = createKit(this.id, this.name, MSN), { h, w } = MSN;
     const white = { color: WHITE, roof: ROOF, style: STYLE.BLANK }, shade = { color: SHADE, roof: SHADE, style: STYLE.BLANK }, glass = { color: GLASS, roof: SHADE, style: STYLE.GLASS };
-    // Obrys z wnękami: S = +u, N = −u, W = +v, E = −v.
+    // Obrys z wnękami: S = +u, N = −u, W = +v, E = −v. Bryła powstaje z pasów między kolejnymi wysokościami, na których coś się zmienia.
     const ring = (n, e = 0) => {
-      const H = h - e, W = w - e, o = [], cut = (list, dir, f) => { if (list) for (const q of [list].flat(1).sort((a, b) => dir * (a.t[0] - b.t[0]))) for (const [t, d] of dir > 0 ? [[q.t[0], 0], [q.t[0], q.d], [q.t[1], q.d], [q.t[1], 0]] : [[q.t[1], 0], [q.t[1], q.d], [q.t[0], q.d], [q.t[0], 0]]) o.push(f(t, d)); };
+      const H = h - e, W = w - e, o = [], cut = (list, dir, f) => { for (const q of (list ?? []).slice().sort((a, b) => dir * (a.t[0] - b.t[0]))) for (const [t, d] of dir > 0 ? [[q.t[0], 0], [q.t[0], q.d], [q.t[1], q.d], [q.t[1], 0]] : [[q.t[1], 0], [q.t[1], q.d], [q.t[0], q.d], [q.t[0], 0]]) o.push(f(t, d)); };
       o.push([-H, -W]); cut(n.E, 1, (t, d) => [t, -W + d]); o.push([H, -W]); cut(n.S, 1, (t, d) => [H - d, t]); o.push([H, W]); cut(n.W, -1, (t, d) => [t, W - d]); o.push([-H, W]);
       return o;
     };
-    const N = NOTCH, at = (q, d) => ({ t: q.t, d }), band = (y0, y1, n) => k.prism(ring(n), y0, y1, white);
+    const N = NOTCH, side = (k) => ({ s: 'S', w: 'W', e: 'E' })[k[0]], all = [...Object.entries(N).map(([k, q]) => ({ ...q, s: side(k), pane: true })), ...Object.entries(FIELD).map(([k, q]) => ({ ...q, s: side(k), field: k })), { ...PORTAL, s: 'W' }];
+    const block = (y0, y1) => {
+      const ys = [...new Set([y0, y1, ...all.flatMap((q) => q.y)])].filter((y) => y >= y0 && y <= y1).sort((a, b) => a - b);
+      for (let i = 0; i < ys.length - 1; i++) {
+        const m = (ys[i] + ys[i + 1]) / 2, on = all.filter((q) => m > q.y[0] && m < q.y[1]), n = {};
+        for (const q of on) { if (q.pane && on.some((f) => f.field && N[f.field].t === q.t)) continue; (n[q.s] ??= []).push(q.field && on.some((p) => p.pane && p.t === N[q.field].t) ? { ...q, d: N[q.field].d } : q); }
+        k.prism(ring(n), ys[i], ys[i + 1], white);
+      }
+    };
     // Parter: słupy i trzon z OSM, przycięte do spodu bryły. Trzon to szklany hol z wnętrzem (opcja lobby).
     for (const b of osm.filter((b) => b.g === 'w944207076' && b.y0 === 0)) {
       if (b.r[0].length <= 8) { k.raw({ ...b, id: `msn/${b.id}`, g: this.id, y1: Y.under * 100, w: undefined, n: this.name, s: STYLE.BLANK }, { color: WHITE, roof: SHADE }); continue; }
@@ -47,36 +66,36 @@ export default {
       k.solids.push(skin(o, { mode: MODE.PANEL, panel: 0x4a4137, lo: 0, lobby: { h: Y.under - 0.1, bay: 2.6, panel: 0x463d33, wall: 0x9d958a, fx: 0.022, head: 0.16 } }));
     }
     // Pełne białe ściany między szklanymi wejściami.
-    for (const [a, b] of [[-38, -27], [-13, -1], [12, 24]]) { k.box(a, b, -14.6, -13.6, 0, Y.under - 0.04, white); k.box(a + 3, b + 2, 13.6, 14.6, 0, Y.under - 0.04, white); }
+    for (const [a, b] of [[-38, -27], [-13, -1], [12, 24]]) { k.box(a, b, -14.6, -13.6, 0, Y.under - 0.04, white); if (a < 12) k.box(a + 3, b + 2, 13.6, 14.6, 0, Y.under - 0.04, white); } // od zachodu, na wprost portalu, jest szklane wejście główne
     k.box(40.3, 41.3, -6, 9, 0, Y.under - 0.04, white);
     // Bryła dolna, cofnięta szczelina i bryła górna.
-    band(Y.under, 5.2, {}); band(5.2, 5.6, { E: [at(N.eastLow, 3)] }); band(5.6, 7, { W: [at(N.westLow, 1.6)], E: [at(N.eastLow, 3), at(N.eastMid, 1.8)] });
-    band(7, 9.6, { S: [at(N.southLow, 0.9)], W: [at(N.westLow, 1.6), at(N.westSmall, 0.9)], E: [at(N.eastLow, 3), at(N.eastMid, 1.8)] });
-    band(9.6, 10.6, { S: [at(N.southLow, 0.9)], E: [at(N.eastLow, 3), at(N.eastMid, 1.8)] }); band(10.6, 11.6, { S: [at(N.southLow, 0.9)] }); band(11.6, Y.low, {});
-    k.prism(ring({}, 1), Y.low, Y.up, { ...glass, color: 0x4c565b });
-    for (const [a, b] of [[-h + 0.98, -30], [-14, 8], [30, h - 0.98]]) { k.box(a, b, w - 1.4, w - 0.9, Y.low, Y.up + 0.03, shade); k.box(a, b, -w + 0.9, -w + 1.4, Y.low, Y.up + 0.03, shade); }
-    k.box(h - 1.4, h - 0.9, -w + 1.4, w - 1.4, Y.low, Y.up + 0.03, shade);
-    band(Y.up, 16, {}); band(16, 20.8, { S: [at(N.southUp, 1.3)], W: [at(N.westUp, 1.8)], E: [at(N.eastUp, 5)] });
-    band(20.8, 21.4, { S: [at(N.southUp, 1.3)], W: [at(N.westUp, 1.8)], E: [at(N.eastUp, 5)] }); band(21.4, 22.6, { S: [at(N.southUp, 1.3)], E: [at(N.eastUp, 5)] });
-    band(22.6, Y.top, { S: [at(N.southUp, 1.3)] });
-    // Szyby w głębi wnęk i cofnięte wypełnienie nad oknem południowym.
-    const pane = (q, dir, d) => { const [a, b] = q.t, [y0, y1] = q.y, e = 0.06, p = { S: [h - d - 0.4, h - d + 0.25, a + e, b - e], W: [a + e, b - e, w - d - 0.4, w - d + 0.25], E: [a + e, b - e, -w + d - 0.25, -w + d + 0.4] }[dir]; k.box(...p, y0 - 0.03, y1 + 0.03, glass); };
-    pane(N.southUp, 'S', 1.3); pane(N.southLow, 'S', 0.9); pane(N.westUp, 'W', 1.8); pane(N.westLow, 'W', 1.6); pane(N.westSmall, 'W', 0.9); pane(N.eastUp, 'E', 5); pane(N.eastLow, 'E', 3); pane(N.eastMid, 'E', 1.8);
-    k.box(h - 1.7, h - 0.75, N.southUp.t[0] + 0.05, N.southUp.t[1] - 0.05, 20.8, 25.3, white); k.box(h - 1.7, h - 0.75, N.southUp.t[0] + 0.05, N.southUp.t[1] - 0.05, 16, 16.2, white);
+    block(Y.under, Y.low); k.prism(ring({}, 1), Y.low, Y.up, { ...glass, color: 0x4c565b }); block(Y.up, Y.top);
+    const solid = (list, H) => { const o = []; let a = -H; for (const [p, q] of list) { o.push([a, p]); a = q; } o.push([a, H]); return o.filter(([p, q]) => q - p > 0.1); }; // odcinki poza szkłem
+    for (const [a, b] of solid(STRIPS.W, h - 0.4)) k.box(a, b, w - 1.4, w - 0.4, Y.low, Y.up + 0.03, white);
+    for (const [a, b] of solid(STRIPS.E, h - 0.4)) k.box(a, b, -w + 0.4, -w + 1.4, Y.low, Y.up + 0.03, white);
+    k.box(h - 1.4, h - 0.4, -w + 1.4, w - 1.4, Y.low, Y.up + 0.03, white); k.box(-h + 0.4, -h + 1.4, -w + 1.4, w - 1.4, Y.low, Y.up + 0.03, white);
+    // Szyby w głębi wnęk i ościeża okna zachodniego węższego niż jego pole.
+    for (const [key, q] of Object.entries(N)) { const [a, b] = q.t, [y0, y1] = q.y, e = 0.06, d = q.d, p = { S: [h - d - 0.4, h - d + 0.25, a + e, b - e], W: [a + e, b - e, w - d - 0.4, w - d + 0.25], E: [a + e, b - e, -w + d - 0.25, -w + d + 0.4] }[side(key)]; k.box(...p, y0 - 0.03, y1 + 0.03, glass); }
+    for (const [a, b] of [[FIELD.westUp.t[0] - 0.05, N.westUp.t[0]], [N.westUp.t[1], FIELD.westUp.t[1] + 0.05]]) k.box(a, b, w - N.westUp.d - 0.3, w - FIELD.westUp.d, N.westUp.y[0] - 0.02, N.westUp.y[1] + 0.02, white);
     // Osobna wieża północna.
     const n = osm.find((b) => b.g === 'w1329680169');
     if (n) k.raw({ ...n, id: 'msn/wieza', g: this.id, y0: 0, y1: 2600, s: STYLE.BLANK, w: undefined, n: this.name }, { color: WHITE, roof: ROOF });
 
     SHELL.length = 0; SHELL.push(...k.solids.filter((b) => (b.c === WHITE || b.c === SHADE) && !b.loft));
 
-    // --- trybuna honorowa: ściana frontowa o pochyłych końcach, podest ze stopniami i donice ---
-    const t = createKit('trybuna', 'Trybuna honorowa', TRIBUNE), stone = { color: 0x9b9992, roof: 0xb4b3ac, style: STYLE.BLANK };
-    t.loft([[0, t.rect(-12.9, 12.9, -7.4, -5.2)], [2.5, t.rect(-12.1, 12.1, -7.05, -5.2)]], stone);
-    t.loft([[2.5, t.rect(-11.2, 11.2, -6.75, -5.25)], [3.3, t.rect(-10.9, 10.9, -6.6, -5.25)]], stone);
-    for (let i = 0; i < 6; i++) t.box(-10.6 + i * 0.03, 10.6 - i * 0.03, -5.2 - i * 0.01, 1.9 - i * 0.55, i * 0.3, (i + 1) * 0.3, stone);
-    for (const s of [-1, 1]) t.box(...[s * 12.1, s * 10.7].sort((a, b) => a - b), -5.3, 2.6, 0, 2.3, stone);
-    for (const [a, b] of [[-9.8, -4.6], [4.2, 9.6]]) t.box(a, b, 2.2, 5, 0, 0.95, stone);
-    t.box(-3, 2.2, -4.7, -3, 1.8, 2.5, stone);
+    // --- trybuna honorowa według murków i schodów z OSM (w259909739 i sąsiednie); wysokości oszacowane ze zdjęć ---
+    const t = createKit('trybuna', 'Trybuna honorowa', TRIBUNE), stone = { color: 0x8f8d87, roof: 0xa9a7a0, style: STYLE.BLANK }, dark = { color: 0x7f7b75, roof: 0x8b8882, style: STYLE.BLANK };
+    const { h0, h1, h2 } = TRYB, rise = (h1 - h0) / 5;
+    t.loft([[0, t.rect(-12.95, 12.95, -4.72, -3.4)], [2.5, t.rect(-12.4, 12.4, -4.45, -3.4)]], stone); t.loft([[2.5, t.rect(-12.1, 12.1, -4.3, -3.42)], [3.1, t.rect(-12, 12, -4.22, -3.42)]], stone);
+    for (const s of [-1, 1]) for (const [a, b, y] of [[-3.9, 1, 3], [1, 2.7, 2.55], [2.7, 5.6, 2.2]]) t.box(...[s * 12.95, s * 12.05].sort((p, q) => p - q), a, b, 0, y, stone); // mury boczne; skos i zwieńczenie w decor/plac-centralny.js
+    t.box(-12.05, 12.05, -3.4, -0.1, 0, h2, dark); t.box(-5.4, 2.2, -0.1, 0.7, 0, h2, dark); t.box(-12.05, -5.4, -0.1, 1, 0, h2, dark); // taras
+    for (let i = 0; i < 5; i++) { // schody południowe (dwa biegi po pięć stopni), bieg i pochylnia od północy
+      t.box(2.2, 9, 3.1, 5.1 - i * 0.4, h0 + i * rise, h0 + (i + 1) * rise, dark); t.box(2.2, 9, -0.1, 1.5 - i * 0.32, h1 + i * rise, h1 + (i + 1) * rise, dark);
+      t.box(-7.5, -5.4, 3.9, 5.6 - i * 0.34, h0 + i * rise, h0 + (i + 1) * rise, dark); t.box(-7.5, -5.4, 1, 3.9 - i * 0.58, h1 + i * rise, h1 + (i + 1) * rise, dark);
+    }
+    t.box(2.2, 9, -0.1, 3.1, h0, h1, dark); t.box(-7.5, -5.4, 1, 3.9, h0, h1, dark); t.box(-7.5, 9.4, 0.7, 7.2, 0, h0, dark); // podest dolny
+    for (let i = 0; i < 3; i++) { const y = [(i * h0) / 3, ((i + 1) * h0) / 3]; t.box(3.6, 9.4 - i * 0.02, 7.2, 9.6 - i * 0.45, ...y, stone); t.box(-10.1 + i * 1.1, -7.5, 5.6, 7.2, ...y, stone); t.box(-10.1 + i * 4.5, 3.6, 7.24, 8.6, ...y.map((q) => q * 0.96), stone); }
+    TRYB.beds.forEach(([a, b, c, d, y], i) => t.box(a + 0.03, b - 0.03, c + 0.03, d - 0.03, i > 2 && i < 6 ? h2 : 0, y, dark)); // donice; te na tarasie zaczynają się od jego poziomu, żeby ściany się nie pokrywały
 
     // --- drobne bryły placu: cokoły kandelabrów, nogi ławek kręgowych, granitowe głazy ---
     const s = createKit('plac-centralny', 'Plac Centralny', { x: 0, z: 0, angle: 0 }), gran = { color: GRANITE, roof: 0xb6b4ae, style: STYLE.BLANK }, metal = { color: 0x4a4f52, roof: 0x4a4f52, style: STYLE.BLANK };

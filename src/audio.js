@@ -17,7 +17,7 @@ export class Sound {
     const K = globalThis.AudioContext || globalThis.webkitAudioContext; if (!ctx && !K) return;
     const x = (this.ctx = ctx ?? new K()), lim = x.createDynamicsCompressor(); this.out = x.createGain(); this.out.gain.value = this.on ? 0.7 : 0; lim.threshold.value = -14; lim.ratio.value = 5; lim.attack.value = 0.004; lim.release.value = 0.2; this.out.connect(lim).connect(x.destination);
     const b = (this.noise = x.createBuffer(1, x.sampleRate * 3, x.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
-    this.loop('roll', 'bandpass', 420, 0.7); this.loop('rattle', 'bandpass', 1900, 1.4); this.loop('grind', 'bandpass', 2900, 3.5); this.loop('slide', 'bandpass', 1250, 1.6); this.loop('squeak', 'bandpass', 2600, 9);
+    this.loop('roll', 'bandpass', 420, 0.7); this.loop('rattle', 'bandpass', 1900, 1.4); this.loop('grind', 'bandpass', 2900, 3.5); this.loop('slide', 'bandpass', 1250, 1.6); this.loop('squeak', 'bandpass', 2600, 9); this.loop('whir', 'bandpass', 3100, 6);
     this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5); this.loop('wind', 'bandpass', 700, 0.5); this.loop('leaves', 'bandpass', 3400, 0.4); this.loop('water', 'bandpass', 2300, 0.45); this.loop('splash', 'bandpass', 700, 0.6);
     this.voices = Array.from({ length: 5 }, () => this.vehicle()); this.tram = this.tramVoice();
     setTimeout(() => this.babble(), 50);
@@ -45,19 +45,27 @@ export class Sound {
 
   // ---------- deskorolka ----------
   event(type, d = {}) {
-    const S = this.rider ?? {}, k = S.impact ?? 0.4;
-    if (type === 'pop') { this.hit(1500, 0.06, 0.95 * (0.5 + d.power / 2), 1.3); this.hit(300, 0.09, 0.8, 2); this.tone(210, 0.05, 0.25, { bend: 0.6 }); }
-    else if (type === 'land') { this.hit(260 + 120 * (1 - k), 0.12 + 0.1 * k, 0.5 + 1.1 * k, 1.4); this.hit(1700, 0.045, 0.25 + 0.5 * k, 0.8); this.hit(420, 0.07, 0.3 + 0.4 * k, 2, 'bandpass', { delay: 0.018 + 0.02 * rnd() }); this.tone(95, 0.1, 0.35 * k, { bend: 0.6 }); }
-    else if (type === 'catch') this.hit(d.perfect ? 1050 : 800, 0.05, 0.6, 2.4); else if (type === 'grind') { this.hit(2400, 0.12, 0.7, 4); this.tone(1480, 0.18, 0.05, { type: 'triangle' }); }
-    else if (type === 'bail') { this.hit(180, 0.3, 1.2, 0.8); this.hit(800, 0.18, 0.5); for (let i = 0; i < 4; i++) this.hit(700 + rnd() * 900, 0.05, 0.4 / (i + 1), 2, 'bandpass', { delay: 0.16 + i * 0.13 + rnd() * 0.05 }); }
+    const S = this.rider ?? {}, k = S.impact ?? 0.4, wood = this.ground === 'drewno' ? 0.62 : 1, soft = this.ground === 'trawa'; // deski tarasu odpowiadają niżej, trawa tłumi stuk
+    if (type === 'pop') { const p = 0.45 + 0.55 * d.power, v = 0.94 + rnd() * 0.12; if (!soft) { this.hit(1500 * v * wood, 0.05 + 0.02 * p, p, 1.3); this.hit(3400 * v, 0.018, 0.4 * p, 0.9); } this.hit(300 * v * wood, 0.09, 0.8 * p, 2); this.tone(215 * v * wood, 0.05, 0.27 * p, { bend: 0.6 }); }
+    else if (type === 'touch') { const v = 0.95 + rnd() * 0.1; this.hit((260 + 120 * (1 - k)) * wood * v, 0.12 + 0.1 * k, 0.5 + 1.1 * k, 1.4); if (!soft) { this.hit(1700 * v, 0.045, 0.25 + 0.5 * k, 0.8); this.hit(2500 * v, 0.03, 0.12 + 0.2 * k, 1.5, 'bandpass', { delay: 0.012 + 0.016 * rnd() }); } this.hit(420 * wood, 0.07, 0.3 + 0.4 * k, 2, 'bandpass', { delay: 0.018 + 0.02 * rnd() }); this.tone(95 * wood, 0.1, 0.35 * k, { bend: 0.6 }); }
+    else if (type === 'catch') this.hit(d.perfect ? 1050 : 800, 0.05, 0.6, 2.4); else if (type === 'grind') this.clank(!!S.grind?.rail);
+    else if (type === 'revert') { this.hit(1300, 0.3, 0.34, 1.1, 'bandpass', { slide: 0.72 }); this.hit(2300, 0.22, 0.07, 6, 'bandpass', { slide: 1.15 }); } else if (type === 'clatter') { const g = d.k ?? 0.4; this.hit(900 + rnd() * 700, 0.05, 0.55 * g, 2); this.hit(330, 0.06, 0.4 * g, 2); if (rnd() < 0.5) this.hit(1900, 0.04, 0.3 * g, 3, 'bandpass', { delay: 0.05 }); } else if (type === 'link') this.hit(1200, 0.03, 0.12, 2);
+    else if (type === 'bail') { this.hit(180, 0.3, 1.2, 0.8); this.hit(800, 0.18, 0.5); this.hit(420, 0.35, 0.22, 0.6, 'bandpass', { delay: 0.12, slide: 0.6 }); }
     else if (type === 'push') { this.hit(620, 0.05, 0.22, 1); this.hit(1500, 0.2, 0.09, 0.6, 'bandpass', { delay: 0.05, slide: 0.6 }); } else if (type === 'step') this.step('plyty', 0.8);
     else if (type === 'slide') { this.hit(1700, 0.16, 0.5, 1.2, 'bandpass', { slide: 0.7 }); this.hit(500, 0.08, 0.4, 1.5); } else if (type === 'manual') { this.hit(900, 0.04, 0.3, 2); this.hit(2200, 0.03, 0.12, 1); } else if (type === 'fakie') this.hit(700, 0.12, 0.10, 0.8, 'bandpass', { slide: 1.4 });
+  }
+  // Wejście na krawędź: stal dzwoni długo i nieharmonicznie, beton i kamień tylko zgrzytają.
+  clank(rail) {
+    this.hit(rail ? 2400 : 1500, rail ? 0.1 : 0.07, 0.7, rail ? 4 : 1.6); this.hit(420, 0.05, 0.35, 2);
+    if (rail) [612, 1486, 2790, 4310].forEach((f, i) => this.tone(f * (0.99 + rnd() * 0.02), 0.55 - i * 0.1, 0.06 / (i + 1), { type: i ? 'sine' : 'triangle' })); else this.hit(3600, 0.12, 0.14, 0.8);
   }
   skate(s) {
     this.rider = s; if (!this.ctx) return; const roll = s && s.state === 'roll' ? Math.min(1, s.v / 7) : 0, [rough] = ROLL[this.ground] ?? ROLL.plyty, two = s?.man ? 0.6 : 1, sl = s?.state === 'roll' ? Math.abs(s.slide || 0) * clamp(s.v / 4) : 0;
     this.set('roll', roll * (0.10 + 0.24 * rough) * two, 230 + roll * 360 + rough * 60); this.set('rattle', roll * roll * (0.02 + 0.09 * rough) * two, 1500 + 900 * roll);
     this.set('slide', sl * (0.22 + 0.2 * rough), 950 + 90 * (s?.v ?? 0)); this.set('squeak', sl * sl * (this.ground === 'beton' ? 0.10 : 0.03), 2100 + 130 * (s?.v ?? 0));
-    this.set('grind', s?.state === 'grind' ? (s.grind.rail ? 0.32 : 0.2) * clamp(0.35 + s.v / 6) : 0, s?.state === 'grind' ? (s.grind.rail ? 3100 : 1300) : undefined);
+    const G = s?.state === 'grind' ? s.grind : null, wood = G && G.kind === 'slide', q = clamp(0.3 + (s?.v ?? 0) / 6); // osie po stali świszczą, po betonie chrzęszczą; blat ślizga się głuszej
+    this.set('grind', G ? (G.rail ? 0.32 : 0.24) * q * (wood ? 0.55 : 1) : 0, G ? (G.rail ? 2700 + 130 * s.v : 1150 + 60 * s.v) * (wood ? 0.6 : 1) : undefined);
+    this.set('whir', s?.state === 'air' ? 0.035 * clamp(s.v / 6) : 0, 2600 + 160 * (s?.v ?? 0), 0.08); // kółka kręcą się dalej w powietrzu
   }
   // Fugi pod kółkami: przednia oś, potem tylna.
   joints(d) { const s = this.rider; if (!s || s.state !== 'roll' || s.v < 0.4) return; const [, gap, k] = ROLL[this.ground] ?? ROLL.plyty; if (!gap) return; this.rolled += d; if (this.rolled < gap) return; this.rolled %= gap; const g = k * clamp(0.12 + s.v / 9) * 0.5, axle = 0.41 / Math.max(0.6, s.v), f = 780 + rnd() * 160; this.hit(f, 0.03, g, 2.2); if (gap > 0.3 && !s.man) this.hit(f * 0.86, 0.035, g * 0.85, 2.2, 'bandpass', { delay: axle }); }

@@ -8,6 +8,7 @@ import { buildHedges } from './hedge.js';
 import { unpack } from '../data/load.js';
 import { FENCE_WIDTH } from '../data/props.js';
 import { gateAt } from '../landmarks/metro.js';
+import { shedAt } from '../landmarks/metro-centrum.js';
 
 // Drobne wyposażenie ulicy złożone w jedną siatkę na kafel (znaki, sygnalizatory, hydranty, szafki, donice, wejścia pod ziemię),
 // druga siatka niesie nadruki. Pozycje: tile.signs, tile.plates i nowe typy PROP ze streetscape.js.
@@ -102,7 +103,7 @@ export function buildStreet(tile, streets = []) {
     else if (p.type === PROP.CABINET) { S.add(MODEL.cabinet, p.x, p.z, p.a, 0, p.len); for (const k of [-1, 1]) P.quad(...at(F(p, p.len * 0.3, k * 0.189), 0.95), p.a + k * Math.PI / 2, 0.16, 0.16, A.sign[ART.VOLTAGE]); }
     else if (p.type === PROP.PLANTER) { S.add(MODEL.planter, p.x, p.z, p.a, 0, p.len); for (const u of p.len > 1.5 ? [-0.42, 0.42] : [0]) { const [x, z] = F(p, u, 0); pots.push({ x, z, r: 0.42, h: 0.62, y: 0.7 }); } }
     else if (p.type === PROP.METRO || p.type === PROP.UNDERPASS) {
-      const L = p.len, metro = p.type === PROP.METRO, gate = metro && gateAt(p.x, p.z); S.add(once(`e${L}${gate ? 'g' : ''}`, () => entranceModel(L, !!gate)), p.x, p.z, p.a);
+      const L = p.len, metro = p.type === PROP.METRO, gate = metro && (gateAt(p.x, p.z) ?? shedAt(p.x, p.z)); S.add(once(`e${L}${gate ? 'g' : ''}`, () => entranceModel(L, !!gate)), p.x, p.z, p.a);
       P.quad(...at(F(p, -L / 2 + 1.32, 0), 1.35), p.a + Math.PI, ENTRANCE_WIDTH - 0.36, 2.66, A.stairs, 0.45);
       if (gate) { both(gate.x, 2.95, gate.z, p.a, 0.95, 0.95, A.sign[ART.METRO], 1, 0.16); continue; }
       const [x, z] = F(p, -L / 2 - 0.35, ENTRANCE_WIDTH / 2 + 0.12); S.add(MODEL.msi, x, z, 0, metro ? 0.35 : 0); if (metro) both(x, 3.55, z, p.a, 0.8, 0.8, A.sign[ART.METRO], 1, 0.06); else both(x, 2.7, z, p.a, 0.6, 0.6, A.sign[SIGNS.SUBWAY], 0, 0.05);

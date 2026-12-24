@@ -6,7 +6,7 @@ import { Glass } from './szklo.js';
 import { ARCADE } from '../skorki.js';
 import { DOORS } from '../wejscia.js';
 
-const STEEL = 0xa9aeb0, DARK = 0x474b4e, MAT = 0x232425;
+const STEEL = 0xa9aeb0, DARK = 0x474b4e, MAT = 0x5a5b5c;
 
 export default function wejscia({ propMaterial, lampMaterial }) {
   const body = new Carver(), lamp = new Carver(), glass = new Glass(), WARM = new THREE.Color(3, 2.8, 2.4);

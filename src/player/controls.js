@@ -1,11 +1,15 @@
-// Klawiatura i mysz → wejście dla Movera. Osobno, żeby fizyka nie znała DOM.
+// Klawiatura, mysz i pad → wejście dla Movera. Osobno, żeby fizyka nie znała DOM.
+import { Pad, B } from './gamepad.js';
+
 export class Controls {
   constructor(dom, { onAction = () => {} } = {}) {
     this.keys = new Set(); this.yaw = 0; this.pitch = 0; this.dom = dom; this.locked = false; this.drag = false; this.lastLook = 0;
+    this.onAction = onAction; this.pad = new Pad(); this.menu = null; this.steal = false; this.mouse = [0, 0]; this.sens = 1; this.padT = performance.now(); // menu i steal ustawia sesja deski: steal = mysz steruje stopami, a nie widokiem
     const look = (e) => {
       if (!this.locked && !this.drag) return;
       if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return; // skoki przy łapaniu kursora
       if (e.movementX || e.movementY) this.lastLook = performance.now();
+      if (this.steal) { this.mouse[0] += e.movementX; this.mouse[1] += e.movementY; return; }
       this.yaw -= e.movementX * 0.0022;
       this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - e.movementY * 0.0022));
     };
@@ -16,6 +20,8 @@ export class Controls {
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === dom; onAction('lock', this.locked); });
     addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (this.menu?.open) { if (/^(Arrow|Space|Tab|Enter)/.test(e.code)) e.preventDefault(); this.menu.key(e.code); return; }
+      if (e.code === 'Enter' && this.menu && !e.repeat && !/^(BUTTON|SUMMARY)$/.test(document.activeElement?.tagName)) { this.menu.show(); return; }
       if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
       if (!e.repeat) onAction('key', e.code);
       this.keys.add(e.code);
@@ -24,11 +30,23 @@ export class Controls {
     addEventListener('blur', () => this.keys.clear());
   }
   lock() { if (!this.locked) this.dom.requestPointerLock?.()?.catch?.(() => {}); }
+  takeMouse() { const m = this.mouse; this.mouse = [0, 0]; return m; }
+  // Pad pieszo i w locie: lewa gałka chodzi, prawa rozgląda, A biega, spusty w locie unoszą i opuszczają.
+  foot() {
+    const now = performance.now(), dt = Math.min(0.1, (now - this.padT) / 1000), p = this.pad.poll(); this.padT = now; if (!p) return null;
+    if (this.menu?.open) { this.menu.pad(p, now, B); return null; }
+    if (p.hit(B.MENU) || p.hit(B.VIEW)) { this.menu?.show(); return null; }
+    if (p.hit(B.Y)) { this.onAction('key', 'KeyB'); return null; }
+    if (p.any && !this.padUsed) { this.padUsed = true; this.onAction('key', 'KeyW'); } // chowa pomoc startową tak samo jak pierwszy krok z klawiatury
+    if (p.rx || p.ry) { const k = (v) => v * (0.35 + 0.65 * Math.abs(v)); this.yaw -= k(p.rx) * 2.9 * dt; this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch + k(p.ry) * 1.9 * dt)); this.lastLook = now; }
+    return { fwd: p.ly, side: p.lx, up: p.value(B.RT) - p.value(B.LT), fast: p.on(B.A) || p.on(B.L3) };
+  }
   input() {
+    const p = this.foot(); if (this.menu?.open) return { fwd: 0, side: 0, up: 0, fast: false };
     const k = (...c) => (c.some((x) => this.keys.has(x)) ? 1 : 0);
     return {
-      fwd: k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), side: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'),
-      up: k('Space', 'KeyE') - k('KeyQ', 'KeyC'), fast: !!k('ShiftLeft', 'ShiftRight'),
+      fwd: k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') || p?.fwd || 0, side: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') || p?.side || 0,
+      up: k('Space', 'KeyE') - k('KeyQ', 'KeyC') || p?.up || 0, fast: !!k('ShiftLeft', 'ShiftRight') || !!p?.fast,
     };
   }
 }

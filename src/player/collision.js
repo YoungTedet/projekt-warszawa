@@ -7,6 +7,8 @@ import { patelniaSolids, hasPatelnia } from '../landmarks/patelnia.js';
 import { yardSolids } from '../data/podworka.js';
 import { splitGate } from '../data/bramy.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
+import { underground, hasUnderground } from '../underground/plan.js';
+import { wallSolids } from '../underground/levels.js';
 
 const CELL = 8;
 const STEP_UP = 0.4; // na tyle niskie rzeczy po prostu się wchodzi
@@ -39,6 +41,7 @@ export class CollisionWorld {
     for (const s of city.solids ?? []) w.add(s); // pomosty wiaduktów i inne bryły bez siatki
     if (hasZagroda(city.bounds)) for (const s of zagrodaSolids()) w.add(s);
     if (hasPatelnia(city.bounds)) for (const s of patelniaSolids()) w.add(s);
+    if (hasUnderground(city.bounds)) { const u = underground(); w.under = u.levels; for (const s of [...wallSolids(u.levels), ...u.solids]) w.add(s); }
     return w;
   }
 
@@ -48,13 +51,15 @@ export class CollisionWorld {
     if (!c) this.cells.set(k, (c = { edges: [], solids: [] }));
     return c;
   }
-  // solid: { id, rings: [[x,z]…][], y0, y1, canopy?, ramp? }; ramp(x, z) = wysokość pochyłej powierzchni, y1 = jej szczyt
+  // solid: { id, rings: [[x,z]…][], y0, y1, canopy?, ramp?, line?, off? }; ramp(x, z) = wysokość pochyłej powierzchni, y1 = jej szczyt;
+  // line: ściana bez grubości, jeden odcinek; off: chwilowo bez kolizji (otwarte drzwi, bramka)
   add(s) {
     const [x0, z0, x1, z1] = bounds(s.rings[0]);
     this.solids.push(s);
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) this.cell(i, j).solids.push(s);
     if (s.canopy) return; // wiata nie ma ścian
     for (const r of s.rings) r.forEach((a, k) => {
+      if (s.line && k) return;
       const b = r[(k + 1) % r.length], e = { ax: a[0], az: a[1], bx: b[0], bz: b[1], s };
       const i0 = Math.floor((Math.min(a[0], b[0]) - 1) / CELL), i1 = Math.floor((Math.max(a[0], b[0]) + 1) / CELL);
       const j0 = Math.floor((Math.min(a[1], b[1]) - 1) / CELL), j1 = Math.floor((Math.max(a[1], b[1]) + 1) / CELL);
@@ -62,7 +67,7 @@ export class CollisionWorld {
     });
   }
   near(x, z) { return this.cells.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); }
-  static blocks(s, y, h, step = STEP_UP) { return s.y0 < y + h && s.y1 > y + step; }
+  static blocks(s, y, h, step = STEP_UP) { return !s.off && s.y0 < y + h && s.y1 > y + step; }
 
   // Rampa blokuje tylko z boku: krawędź jest ścianą, gdy środek stoi poza rampą, a powierzchnia w tym miejscu wystaje ponad krok.
   static wall(e, q, x, z, y, h, step) { return CollisionWorld.blocks(e.s, y, h, step) && (!e.s.ramp || (e.s.ramp(q.x, q.z) > y + step && !inPolygon(x, z, e.s.rings))); }
@@ -101,30 +106,34 @@ export class CollisionWorld {
     }
   }
 
-  // Najwyższa powierzchnia pod stopami (ziemia = 0, dachy po wylądowaniu z lotu).
+  // Najwyższa powierzchnia pod stopami, nie wyżej niż krok (ziemia = 0, dachy po wylądowaniu z lotu, podłogi podziemi).
+  // Ziemia nie liczy się w otworze ani komuś, kto już jest pod nią.
   floor(x, z, y, step = STEP_UP) {
-    const list = this.near(x, z)?.solids ?? []; let f = 0;
-    for (const s of list) if (s.pit && inPolygon(x, z, s.rings)) f = -s.pit; // niecka: jedyne miejsce poniżej zera
+    const list = this.near(x, z)?.solids ?? [], low = this.under?.at(x, z), top = y + Math.max(step, 0.3); let f = y > -0.6 && !low?.some((p) => p.sky) ? 0 : -Infinity;
+    for (const s of list) if (s.pit && inPolygon(x, z, s.rings)) f = -s.pit; // niecka skateparku
+    if (low?.length) f = Math.max(f, this.under.floor(x, z, y, Math.max(step, 0.3)));
     for (const s of list) {
-      if (s.pit || s.y1 <= f) continue;
-      if (s.ramp) { if (inPolygon(x, z, s.rings)) { const r = s.ramp(x, z); if (r > f && r <= y + Math.max(step, 0.3)) f = r; } } else if (s.y1 <= y + step && inPolygon(x, z, s.rings)) f = s.y1;
+      if (s.pit || s.off || s.y1 <= f || s.line) continue;
+      if (s.ramp) { if (s.y0 <= y + step && inPolygon(x, z, s.rings)) { const r = s.ramp(x, z); if (r > f && r <= top) f = r; } } else if (s.y1 <= y + step && inPolygon(x, z, s.rings)) f = s.y1;
     }
-    return f;
+    return f === -Infinity ? Math.min(y, 0) : f; // pod ziemią poza podłogą (nie powinno się zdarzyć): zostaje na swojej wysokości zamiast spadać
   }
   // Nachylenie rampy pod stopami [dh/dx, dh/dz]; null na płaskim.
   slope(x, z, y) {
     for (const s of this.near(x, z)?.solids ?? []) if (s.ramp && inPolygon(x, z, s.rings) && Math.abs(s.ramp(x, z) - y) < 0.12) { const e = 0.03; return [(s.ramp(x + e, z) - s.ramp(x - e, z)) / (2 * e), (s.ramp(x, z + e) - s.ramp(x, z - e)) / (2 * e), s.coping]; }
-    return null;
+    return this.under?.slope(x, z, y) ?? null;
   }
   // Woda w fontannie: wewnątrz cembrowiny.
   water(x, z) { return (this.pools ?? []).some((f) => Math.hypot(x - f.x, z - f.z) < f.r - COPING - 0.1 && inPolygon(x, z, [f.ring])); }
 
-  findFree(x, z, r = 0.4, h = 1.8) {
+  // y < 0: szuka miejsca na podłodze podziemi leżącej na tej wysokości.
+  findFree(x, z, r = 0.4, h = 1.8, y = 0) {
+    const stands = (a, b) => y > -0.5 || Math.abs((this.under?.floor(a, b, y, 0.6) ?? 0) - y) < 0.7;
     const B = this.box;
     x = Math.min(B.maxX - 1, Math.max(B.minX + 1, x)); z = Math.min(B.maxZ - 1, Math.max(B.minZ + 1, z));
     for (let d = 0; d < 80; d += 0.75) for (let k = 0, n = Math.max(1, Math.ceil(d * 4)); k < n; k++) {
       const t = (k / n) * Math.PI * 2, px = x + Math.cos(t) * d, pz = z + Math.sin(t) * d;
-      if (px > B.minX && px < B.maxX && pz > B.minZ && pz < B.maxZ && !this.hits(px, pz, 0, r, h)) return { x: px, z: pz };
+      if (px > B.minX && px < B.maxX && pz > B.minZ && pz < B.maxZ && stands(px, pz) && !this.hits(px, pz, Math.min(y, 0), r, h)) return { x: px, z: pz };
     }
     return { x, z };
   }

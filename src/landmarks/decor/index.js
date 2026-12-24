@@ -2,9 +2,12 @@ import skorki from './skorki.js';
 import zloteTarasy from './zlote-tarasy.js';
 import zlota44 from './zlota-44.js';
 import dworzec from './dworzec-centralny.js';
+import hala from './dworzec-hala.js';
 import wieze from './wieze-zachod.js';
 import wiadukt from './wiadukt.js';
 import metro from './metro.js';
+import metroCentrum from './metro-centrum.js';
+import schody from './schody.js';
 import wejscia from './wejscia-zachod.js';
 import { palacKultury } from './palac-kultury.js';
 import { muzeumSztuki } from './muzeum-sztuki.js';
@@ -12,16 +15,18 @@ import { placCentralny } from './plac-centralny.js';
 import { marszalkowska } from './marszalkowska.js';
 import rondo from './rondo.js';
 import placMeble from './plac-meble.js';
+import pomniki from './pomniki.js';
 import { patelnia } from './patelnia.js';
 import { zagroda } from './zagroda.js';
 import podworka from '../../world/podworka.js';
 import bramy from '../../world/bramy.js';
 import zielna from './zielna.js';
 import srodmiescie from './srodmiescie.js';
+import obwod from './obwod.js';
 // Detale landmarków, których nie da się zapisać bryłami z kit.js (faliste dachy, neony, kratownice, zieleń placu).
 // Każdy plik eksportuje funkcję ({ facadeMaterial, propMaterial, lampMaterial, worldUniforms }) → Object3D[]; tu dopisujemy tylko import i wpis.
 export const DECOR = [
-  zloteTarasy, dworzec, zlota44, skorki, wieze, wiadukt, metro, wejscia,
+  zloteTarasy, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
   palacKultury,
-  muzeumSztuki, placCentralny, placMeble, marszalkowska, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie,
+  muzeumSztuki, placCentralny, placMeble, pomniki, marszalkowska, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod,
 ];

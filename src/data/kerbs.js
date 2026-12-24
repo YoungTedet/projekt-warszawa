@@ -38,6 +38,8 @@ export function roadField({ box, busy, raw, gap, keep, hold }) {
   };
   const patches = () => { // asfalt, którego nie dają wstęgi dróg: zalane szczeliny
     const H = new Float32Array(nx * nz); for (let k = 0; k < H.length; k++) H[k] = Math.max(0.12 - (D[k] - F[k]), F[k] - 0.1);
+    // Klin węższy od oczka siatki rozpadałby się na okruchy, więc łata zachodzi o jedno oczko pod sąsiednie wstęgi.
+    for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (D[k] - F[k] > 0.02) for (const m of [-nx - 1, -nx, -nx + 1, -1, 0, 1, nx - 1, nx, nx + 1]) if (F[k + m] < 0.05) H[k + m] = Math.min(H[k + m], Math.max(-0.2, F[k + m] - 0.1)); }
     return contour(H).map((p) => simplify(p, 0.09).slice(0, -1)).filter((r) => r.length > 2 && signedArea(r) !== 0 && Math.abs(signedArea(r)) > 0.12);
   };
   return { raw: at(D), field: at(F), lines: () => contour(F), patches };

@@ -1,8 +1,10 @@
 // Wnętrza otwartych bram (data/bramy.js): ściany z lamperią i zaciekami, strop z belkami albo sklepienie, latarnia, skrzynki na listy, gabloty, odboje.
 // Układ przejść z OSM, wystrój ze zdjęć bram Chmielnej 26 i 30 uogólniony na pozostałe, więc w szczegółach wymyślony.
+import * as THREE from 'three';
 import { Carver } from '../landmarks/decor/rzezbiarz.js';
 import { Wall } from '../landmarks/decor/sciana.js';
 import { GATES } from '../data/bramy.js';
+import { worldUniforms } from './shared.js';
 
 const range = (n) => Array.from({ length: n }, (_, i) => i), IRON = 0x1d1f21, STEEL = 0x8b9092;
 const shade = (c, k) => [16, 8, 0].reduce((s, b) => s | (Math.min(255, Math.round(((c >> b) & 255) * k)) << b), 0);
@@ -51,8 +53,25 @@ function lantern(C, u, v, y) { // czworokątna latarnia: świecące szybki, słu
   C.taper(u, v, 0.18, 0.03, y + 0.34, y + 0.52, IRON); C.box(u - 0.1, u + 0.1, v - 0.1, v + 0.1, y - 0.03, y, IRON, { bottom: true });
 }
 
+// Tabliczki z numerem domu przy wlotach od ulicy. signs.js wiesza je przy drzwiach, a brama z otwartym przejściem drzwi nie ma.
+function plates() {
+  const list = GATES.filter((G) => G.ends && G.ad); if (!list.length || typeof document === 'undefined') return null;
+  const W = 224, H = 168, c = document.createElement('canvas'); c.width = W * list.length; c.height = H; const x = c.getContext('2d'), p = [], n = [], uv = []; x.textAlign = 'center'; x.textBaseline = 'middle';
+  list.forEach((G, i) => {
+    const [street, no] = G.ad.split('|'), X = W * i, put = (t, y, font) => { x.font = `${font} "Helvetica Neue", Arial, sans-serif`; const w = x.measureText(t).width, k = Math.min(1, (W - 26) / w); x.save(); x.translate(X + W / 2, y); x.scale(k, 1); x.fillText(t, 0, 0); x.restore(); };
+    x.fillStyle = '#16305f'; x.fillRect(X, 0, W, H); x.fillStyle = '#a3171c'; x.fillRect(X, H * 0.83, W, H * 0.17); x.fillStyle = '#f2f2ee'; put(street, 26, '600 28px'); put(no, 88, '700 92px'); put('Śródmieście', H * 0.92, '500 20px');
+    const [[ax, az], [bx, bz]] = [G.ends[0].p, G.ends[0].q], [lx, lz, mx, mz] = G.line, L = Math.hypot(bx - ax, bz - az); let nx = -(bz - az) / L, nz = (bx - ax) / L; if (nx * (mx - lx) + nz * (mz - lz) > 0) { nx = -nx; nz = -nz; } // na zewnątrz, na ulicę
+    const rx = nz, rz = -nx, cx = (ax + bx) / 2 + rx * (L / 2 + 0.62) + nx * 0.05, cz = (az + bz) / 2 + rz * (L / 2 + 0.62) + nz * 0.05, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (const k of [0, 1, 2, 0, 2, 3]) { const [u, v] = q[k]; p.push(cx + rx * u * 0.25, 2.2 + v * 0.1875, cz + rz * u * 0.25); n.push(nx, 0, nz); uv.push((i + (u + 1) / 2) / list.length, (v + 1) / 2); }
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshLambertMaterial({ map: t });
+  m.onBeforeCompile = (sh) => { sh.uniforms.uLamps = worldUniforms.uLamps; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uLamps * 0.35;\n#include <opaque_fragment>'); };
+  const g = new THREE.BufferGeometry(); for (const [k, d, s] of [['position', p, 3], ['normal', n, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(d, s)); g.computeBoundingSphere();
+  const mesh = new THREE.Mesh(g, m); mesh.name = 'numery bram'; mesh.receiveShadow = true; return mesh;
+}
+
 export default function bramy({ facadeMaterial }) {
-  const out = [];
+  const out = [], tab = plates(); if (tab) out.push(tab);
   for (const [name, on] of [['Chmielna', (G) => G.line[0] > 0], ['Emilii Plater', (G) => G.line[0] < 0]]) {
     const list = GATES.filter((G) => G.ends && on(G)); if (!list.length) continue;
     const C = new Carver(); for (const G of list) gate(C, G);

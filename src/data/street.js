@@ -20,6 +20,12 @@ export function streetEquipment({ elements, nodes, polygons, roads, footways, ra
   const facing = (n, x, z) => { const side = (x - n.s[0]) * -Math.sin(n.a) + (z - n.s[1]) * Math.cos(n.a); return side > 0 ? n.a + Math.PI : n.a; };
   const walk = footways.flatMap(({ line, width }) => line.slice(1).map((q, i) => [...line[i], ...q, width / 2]));
   const push = (type, x, z, a, len = LEN[type]) => props.push([type, x, z, a, len]);
+  const railSegs = rails.flatMap((l) => l.slice(1).map((q, i) => [...l[i], ...q, 1.4]));
+  // Węzeł z OSM bywa tuż przy torze albo na nim. Rzecz szersza niż prześwit odsuwamy prostopadle do toru, a gdy nie ma dokąd, pomijamy.
+  const offRails = (x, z, m) => {
+    const n = near(railSegs, x, z); if (!n || n.d >= m) return [x, z]; const u = [-Math.sin(n.a), Math.cos(n.a)], side = (x - n.s[0]) * u[0] + (z - n.s[1]) * u[1] < 0 ? -1 : 1;
+    for (const k of [side, -side]) for (let d = 0.1; d < 5; d += 0.2) { const q = [x + u[0] * k * d, z + u[1] * k * d]; if (near(railSegs, ...q).d >= m && !(near(roads, ...q)?.d < Math.max(0.3, m - 0.4)) && !blocked(...q, Math.max(0.3, m - 0.4))) return q; } return null;
+  };
 
   // Węzeł świateł bywa na samym przejściu albo za nim. Auto staje przed węzłem, więc cofamy go wzdłuż jezdni przed pasy i przejazd rowerowy.
   const cross = crossings.flatMap(({ line, half }) => line.slice(1).map((q, i) => [...line[i], ...q, half])), major = roads.lines.filter((l) => !l.minor);
@@ -40,8 +46,9 @@ export function streetEquipment({ elements, nodes, polygons, roads, footways, ra
   for (const e of elements) {
     const t = e.tags; if (!t || e.type !== 'node') continue;
     const p = nodes.get(e.id); if (!p || !inBox(p)) continue;
-    const [x, z] = p;
+    let [x, z] = p;
     if (t.highway === 'street_lamp') {
+      if (near(railSegs, x, z)?.d < 0.1) continue; // maszt w skrajni tramwaju
       if (blocked(x, z, 0)) continue;
       const n = near(roads, x, z);
       if (n && n.d < 0) continue;
@@ -60,22 +67,21 @@ export function streetEquipment({ elements, nodes, polygons, roads, footways, ra
       }
       continue;
     }
-    const type = NODE(t);
+    const type = NODE(t); if (type === null) continue; { const q = offRails(x, z, { [PROP.KIOSK]: 1.9, [PROP.BENCH]: 0.6, [PROP.LOCKER]: 1.2 }[type] ?? 0.4); if (!q) continue; [x, z] = q; }
     if (type === null || blocked(x, z, type === PROP.BOLLARD ? 0.05 : 0.3)) continue;
     const n = near(roads, x, z), w = near(walk, x, z);
     if (n && n.d < (type === PROP.BOLLARD ? 0 : 0.2)) continue;
     if (type === PROP.BENCH) { const dir = t.direction && Number(t.direction); push(type, x, z, Number.isFinite(dir) ? (dir * Math.PI) / 180 : w && w.d < 6 ? w.a : 0, Number(t.length) > 0.5 ? Math.min(6, Number(t.length)) : 2); }
     else if (type === PROP.RACK || type === PROP.RENTAL) { const k = type === PROP.RENTAL ? 12 : Math.min(12, Math.max(2, Math.round((Number(t.capacity) || 8) / 2))), a = n && n.d < 15 ? n.a : w?.a ?? 0; for (let i = 0; i < k; i++) { const u = (i - (k - 1) / 2) * 0.9, rx = x + Math.cos(a) * u, rz = z + Math.sin(a) * u; if (!blocked(rx, rz, 0.6) && !(near(roads, rx, rz)?.d < 0.6)) push(type, rx, rz, a + Math.PI / 2); } if (type === PROP.RENTAL) for (const q of [-1, 1]) { const u = q * (k / 2 + 0.9) * 0.9, rx = x + Math.cos(a) * u, rz = z + Math.sin(a) * u; if (!blocked(rx, rz, 0.8) && !(near(roads, rx, rz)?.d < 0.6)) { push(PROP.TOTEM, rx, rz, a, 0.6); break; } } }
     else if (type === PROP.SHELTER) { if (n && !canopyNear(x, z, 7) && !props.some((q) => q[0] === PROP.SHELTER && Math.hypot(q[1] - x, q[2] - z) < 9)) { const a = facing(n, x, z), k = Math.max(0, 2.4 - n.d), sx = x + Math.sin(a) * k, sz = z - Math.cos(a) * k; if (!blocked(sx, sz, 1)) push(type, sx, sz, a); } }
-    else push(type, x, z, n && n.d < 20 ? facing(n, x, z) : 0);
+    else { const q = n && n.d < 20 ? n : type === PROP.KIOSK && w && w.d < 25 ? w : null; push(type, x, z, q ? facing(q, x, z) : 0); } // kiosk w głębi placu patrzy na alejkę
   }
   // Wiaty na peronach tramwajowych oraz same perony (podniesione o 22 cm).
   // Peron z numerami krawędzi przy torze (`e`, najwyżej po jednej z każdej strony), bo tam idzie pas dla niewidomych.
   const slab = (r) => {
-    const e = r.map((p, i) => { const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = near(railSegs, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2), a = Math.atan2(q[1] - p[1], q[0] - p[0]); return { i, L, a, ok: L > 6 && n && n.d < 1.6 && Math.abs(Math.sin(a - n.a)) < 0.15 }; }).filter((q) => q.ok).sort((a, b) => b.L - a.L);
+    const e = r.map((p, i) => { const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = near(railSegs, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2), a = Math.atan2(q[1] - p[1], q[0] - p[0]); return { i, L, a, ok: L > 6 && n && n.d < 1.9 && Math.abs(Math.sin(a - n.a)) < 0.15 }; }).filter((q) => q.ok).sort((a, b) => b.L - a.L);
     const two = e[0] && e.find((q) => Math.cos(q.a - e[0].a) < -0.8); return { r, h: 0.22, e: [e[0], two].filter(Boolean).map((q) => q.i) };
   };
-  const railSegs = rails.flatMap((l) => l.slice(1).map((q, i) => [...l[i], ...q, 1.4]));
   // Wyposażenie peronu: tablica z odjazdami przy czole i barierka od strony jezdni, z przerwami na przejścia.
   const platform = ({ r, e }) => {
     const [i] = e; if (i === undefined) return; const A = r[i], B = r[(i + 1) % r.length], m = near(railSegs, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2).a, u = [Math.cos(m), Math.sin(m)], along = (p) => p[0] * u[0] + p[1] * u[1], front = along(A) > along(B) ? A : B, back = front === A ? B : A, L = Math.hypot(A[0] - B[0], A[1] - B[1]);

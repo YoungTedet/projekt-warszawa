@@ -111,5 +111,11 @@ export function planScenes(city, collision) {
 
   // Stada gołębi: otwarte miejsca na placach z dala od jezdni.
   const flocks = []; for (const [x, z] of [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) flocks.push(p); }
-  return { spots: spots.filter((s) => /^(sit|barista)/.test(s.clip) || !collision.hits(s.x, s.z, s.y, 0.14, 1.7)), props, flocks, sounds };
+  // Nikt nie stoi w ścianie ani w kimś innym: przy zbyt bliskich miejscach zostaje pierwsze z nich.
+  const room = new Map(), ok = spots.filter((s) => {
+    if (!/^(sit|barista)/.test(s.clip) && collision.hits(s.x, s.z, s.y, 0.14, 1.7)) return false; const i = Math.floor(s.x / 2), j = Math.floor(s.z / 2), gap = /^sit/.test(s.clip) ? 0.4 : 0.5;
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (room.get(`${i + a},${j + b}`)?.some((q) => Math.hypot(q.x - s.x, q.z - s.z) < gap && Math.abs(q.y - s.y) < 1)) return false;
+    const k = `${i},${j}`; room.has(k) ? room.get(k).push(s) : room.set(k, [s]); return true;
+  });
+  return { spots: ok, props, flocks, sounds };
 }

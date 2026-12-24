@@ -1,7 +1,8 @@
 // Falisty dach Złotych Tarasów: powłoka z trójkątnych szyb, rozwinięta od środka do krawędzi, plus wejścia, daszek nad witrynami i zwieńczenie rotundy.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { skinMaterial, SkinMesh, look, MODE } from './skorki.js';
+import { tarasyMaterial } from './tarasy-dach.js';
+import { szyldy } from './tarasy-szyldy.js';
 import { ATRIUM, roofTarget, edgeHeights } from '../zlote-tarasy.js';
 import { paint } from '../../world/parts.js';
 
@@ -19,8 +20,8 @@ export default function zloteTarasy({ propMaterial, lampMaterial, worldUniforms 
     const q = ring[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.max(1, Math.round(L / 1.6));
     for (let k = 0; k < m; k++) { const t = k / m; rays.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, hb[i] + (hb[(i + 1) % n] - hb[i]) * t]); }
   });
-  const mb = new SkinMesh(), glass = look({ mode: MODE.DIAGRID, panel: 0x59636a, glass: 0x2f5468, seed: 0.42 });
-  const O = mb.vert([cx, roofTarget(cx, cz), cz], [0, 1, 0], 0, 0, glass), idx = [];
+  const P = [], net = [], tris = [], mb = { i: tris, vert: (p, a, b) => { P.push(...p); net.push(a, b); return P.length / 3 - 1; }, tri: (a, b, c) => tris.push(a, b, c) };
+  const O = mb.vert([cx, roofTarget(cx, cz), cz], 0, 0), idx = [];
   for (const [x, z, h0] of rays) {
     const dx = x - cx, dz = z - cz, R = Math.hypot(dx, dz), ux = dx / R, uz = dz / R, W = h0 < 8 ? 15 : 9 + h0 * 0.1, col = [O];
     let arc = 0, pr = 0, py = roofTarget(cx, cz);
@@ -28,16 +29,15 @@ export default function zloteTarasy({ propMaterial, lampMaterial, worldUniforms 
       const s = k / STEPS, r = R * (1 - (1 - s) ** 1.9) , d = R - r, px = cx + ux * r, pz = cz + uz * r, t = Math.min(1, d / W);
       const y = h0 + (roofTarget(px, pz) - h0) * Math.sqrt(Math.max(0, 1 - (1 - t) ** 2)) ;
       arc += Math.hypot(r - pr, y - py); pr = r; py = y;
-      col.push(mb.vert([px, y, pz], [0, 1, 0], ux * arc, uz * arc, glass));
+      col.push(mb.vert([px, y, pz], ux * arc, uz * arc));
     }
     idx.push(col);
   }
   idx.forEach((a, i) => { const b = idx[(i + 1) % idx.length]; for (let k = 0; k < STEPS; k++) { if (k) mb.tri(a[k], b[k], b[k + 1]); mb.tri(a[k], b[k + 1], a[k + 1]); } });
-  const [p0, p1, p2] = mb.i.slice(0, 3).map((i) => mb.p.slice(i * 3, i * 3 + 3));
+  const [p0, p1, p2] = mb.i.slice(0, 3).map((i) => P.slice(i * 3, i * 3 + 3));
   if ((p1[2] - p0[2]) * (p2[0] - p0[0]) - (p1[0] - p0[0]) * (p2[2] - p0[2]) < 0) for (let i = 0; i < mb.i.length; i += 3) [mb.i[i + 1], mb.i[i + 2]] = [mb.i[i + 2], mb.i[i + 1]];
-  const roof = mb.build(skinMaterial(worldUniforms), 'dach Złotych Tarasów');
-  roof.geometry.computeVertexNormals();
-  roof.castShadow = true;
+  const skin = new THREE.BufferGeometry(); skin.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); skin.setAttribute('aNet', new THREE.Float32BufferAttribute(net, 2)); skin.setIndex(tris); skin.computeVertexNormals(); skin.computeBoundingSphere();
+  const roof = new THREE.Mesh(skin, tarasyMaterial()); roof.name = 'dach Złotych Tarasów'; roof.castShadow = roof.receiveShadow = true; roof.renderOrder = -0.5;
 
   const parts = [], glow = [];
   const place = (g, x, y, z, a) => g.rotateY(-a).translate(x, y, z), bx = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
@@ -77,5 +77,5 @@ export default function zloteTarasy({ propMaterial, lampMaterial, worldUniforms 
   for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; parts.push(paint(new THREE.BoxGeometry(R - 6.2, 0.05, 0.09).translate((R + 6.2) / 2, 30.7, 0).rotateY(a).translate(rx, 0, rz), 0.5)); }
   for (const r of [8.5, 11]) parts.push(paint(new THREE.TorusGeometry(r, 0.05, 3, 48).rotateX(Math.PI / 2).translate(rx, 30.7, rz), 0.5));
   const props = new THREE.Mesh(mergeGeometries(parts), propMaterial); props.castShadow = props.receiveShadow = true;
-  return [roof, props, new THREE.Mesh(mergeGeometries(glow), lampMaterial)];
+  return [roof, props, new THREE.Mesh(mergeGeometries(glow), lampMaterial), ...szyldy({ propMaterial, worldUniforms })];
 }

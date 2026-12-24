@@ -4,6 +4,7 @@ import { skin, MODE } from './skorki.js';
 
 // Obrys szklanego dachu (OSM w237574573) i wysokość krawędzi: 0 = szkło schodzi do chodnika od strony placu, dalej opiera się o budynki.
 export const ATRIUM = { center: [-232, 183], outline: null };
+export const WALLS = {}; // obrysy brył w metrach: po nich decor rozkłada szyldy i listwy
 // Wybrzuszenia dachu: środek i wysokość. Położenie według kopuł z OSM, wysokości oszacowane ze zdjęć z tarasu Varso i z placu.
 export const LOBES = [[-212, 153, 30], [-243, 151, 31], [-267, 170, 30], [-235, 182, 28.5], [-204, 177, 27], [-264, 201, 28], [-234, 207, 23.5], [-204, 204, 21]];
 export function roofTarget(x, z) {
@@ -35,9 +36,9 @@ const SKIN = {
   w89365021: { ...OFFICE, panel: 0xbcbfbe, glass: 0x35566e, gap: 0.24, lo: 0.34, hi: 0.84, base: 0 },
   w89365019: OFFICE, w89365020: OFFICE,
   w238317273: { ...YELLOW, edge: stone }, w983268132: { ...YELLOW, edge: stone }, w983268131: { ...YELLOW, lo: 0, edge: stone }, w238317277: { ...YELLOW, edge: stone }, w237566782: YELLOW,
-  w238317271: METAL, w983068953: METAL, w239721519: METAL, w238711087: METAL, w238317278: { ...METAL, lobby: { ...SHOPS, panel: 0x8d9395, fx: 0.03 } }, w1451160863: METAL,
-  w239721518: { ...METAL, lobby: { ...SHOPS, panel: 0x8d9395, fx: 0.03 } },
-  w239721532: { mode: MODE.CURTAIN, panel: 0x8d979b, glass: 0x33505f, bay: 1.8, floor: 3.5, lo: 0.08, hi: 0.96, fx: 0.03 },
+  w238317271: METAL, w983068953: METAL, w239721519: METAL, w238711087: METAL, w238317278: { ...YELLOW, edge: (L, x, z) => (z > 262 ? RED : null) }, w1451160863: METAL,
+  w239721518: { ...YELLOW, edge: (L, x) => (x < -290 || (x > -262 && x < -244) ? RED : null) },
+  w239721532: { mode: MODE.CURTAIN, panel: 0x8d979b, glass: 0x4fb3b4, bay: 1.8, floor: 3.5, lo: 0.08, hi: 0.96, fx: 0.03 },
   w237541404: { mode: MODE.RIBBON, panel: 0xc9cdcd, glass: 0x33505f, bay: 1.6, floor: 5, lo: 0.55, hi: 0.86, fx: 0.03 },
 };
 const MINT = new Set(['w239721520', 'w1451160844', 'w983068954', 'w1451160862']);
@@ -51,6 +52,7 @@ export default {
       const s = SKIN[b.id], o = { ...b, s: b.s === 3 && !s ? -1 : b.s, c: s?.panel ?? (MINT.has(b.id) ? 0x9cc9ba : 0xb2b6b8), rc: MINT.has(b.id) ? 0x9cd0bf : b.rc === 0x807e70 ? 0x8a8c8b : b.rc };
       if (b.s === 0) o.s = 0;
       if (s) skin(o, s);
+      const r = b.r[0], w = (WALLS[b.id] = []); for (let i = 0; i < r.length; i += 2) w.push([r[i] / 100, r[i + 1] / 100]);
       k.solids.push(o);
     }
     if (base) {

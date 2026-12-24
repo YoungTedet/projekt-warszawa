@@ -29,6 +29,10 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
   const tile = (x, z) => { const k = `${Math.floor(x / T)},${Math.floor(z / T)}`; return tiles.get(k); }, T = 200;
   for (const t of all) Object.assign(t, { kerbs: [], fills: [], fillers: [], sedum: [], covers: [], tact: [], signs: [], plates: [] });
   const cm = (v) => Math.round(v * 100), mrad = (v) => Math.round(v * 1000);
+  { // ławki i latarnie rozstawione wzdłuż chodników nie znają torów: ze skrajni tramwaju znikają
+    const onRail = (x, z, m) => railGrid.at(x, z).some((q) => away(q, x, z) < m), sift = (l, n, bad) => { const o = []; for (let i = 0; i < l.length; i += n) if (!bad(l, i)) o.push(...l.slice(i, i + n)); return o; };
+    for (const t of all) { t.props = sift(t.props, 5, (l, i) => l[i] === PROP.BENCH && onRail(l[i + 1] / 100, l[i + 2] / 100, 2)); t.lamps = sift(t.lamps, 3, (l, i) => onRail(l[i] / 100, l[i + 1] / 100, 1.5)); }
+  }
 
   // ---------- 1. brzeg jezdni: suma dróg i parkingów, wygładzona w kerbs.js ----------
   // Zmiana liczby pasów: zamiast okrągłego końca szerszej jezdni jest klin prowadzący do węższej.
@@ -259,6 +263,19 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     let carry = 8, side = 1;
     for (let i = 1; i < w.p.length; i++) { const a = w.p[i - 1], L = dist(a, w.p[i]), [ux, uz] = dir(a, w.p[i]); for (; carry < L; carry += 13) { side = -side; const o = side * (w.h - 0.9), x = a[0] + ux * carry - uz * o, z = a[1] + uz * carry + ux * o; if (hash(x, z) < 0.75 && free(x, z, 0.6)) put(PROP.PLANTER, x, z, Math.atan2(uz, ux), hash(x, z, 1) < 0.5 ? 1.1 : 1.8, 0.6); } carry -= L; }
   }
+  // ---------- 11. latarnie w parkach ----------
+  // OSM nie ma latarni w parku Świętokrzyskim ani na większości skwerów, a alejki są oświetlone: słup co 26 m po jednej stronie, tylko tam, gdzie obok jest trawa.
+  const lit = pointGrid(all.flatMap((t) => ['lamps', 'parkLamps'].flatMap((k) => { const o = []; for (let i = 0; i < t[k].length; i += 3) o.push([t[k][i] / 100, t[k][i + 1] / 100]); return o; })), 20), fresh2 = []; let parkLit = 0;
+  for (const w of paths) if (w.k === 'f' && w.h >= 0.9 && !w.x) {
+    let carry = 9;
+    for (let i = 1; i < w.p.length; i++) {
+      const a = w.p[i - 1], L = dist(a, w.p[i]); if (L < 0.01) continue; const [ux, uz] = dir(a, w.p[i]);
+      for (; carry < L; carry += 4) {
+        const at = (o) => [a[0] + ux * carry - uz * o, a[1] + uz * carry + ux * o], o = [w.h + 0.6, -w.h - 0.6].find((q) => lawn(...at(q)) && lawn(...at(q * 1.8)) && free(...at(q), 0.15)); if (o === undefined) continue; const [x, z] = at(o);
+        if (lit(x, z, 17) || fresh2.some((q) => Math.hypot(q[0] - x, q[1] - z) < 24)) continue; fresh2.push([x, z]); tile(x, z)?.parkLamps.push(cm(x), cm(z), 0); solid.push([x, z, 0.2]); parkLit++;
+      } carry -= L;
+    }
+  }
   for (const [k, x, z, a, L] of props) tile(x, z)?.props.push(k, cm(x), cm(z), mrad(a), cm(L));
-  return { streets, report: { kerbs: Math.round(length), corners, tapers, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
+  return { streets, report: { kerbs: Math.round(length), corners, tapers, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, parkLit, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
 }

@@ -12,6 +12,7 @@ const BAGS = ['#23262b', '#3a4337', '#5f4431', '#7b2d2d', '#2f425f', '#b8a88c', 
 
 export function person(seed, opt = {}) {
   let q = Math.floor(seed * 233280) + 7; const r = () => (q = (q * 9301 + 49297) % 233280) / 233280, pick = (l) => l[Math.floor(r() * l.length)]; r(); r();
+  const x = (k) => { const v = Math.sin(seed * 7919.7 + k * 57.31) * 43758.5453; return v - Math.floor(v); }, one = (l, k) => l[Math.floor(x(k) * l.length)]; // osobne losy dla szczegółów: dopisanie nowego nie zmienia reszty osoby
   const P = { woman: opt.woman ?? r() < 0.52, seed, ...opt }, W = P.woman, a = r(), slots = new Set([S.base]);
   P.age ??= a < 0.05 ? 0.1 : a < 0.62 ? 0.25 + r() * 0.2 : a < 0.86 ? 0.45 + r() * 0.2 : 0.75 + r() * 0.25; // 0,1 dziecko … 1 starość
   const kid = P.age < 0.2, old = P.age > 0.72, light = r();
@@ -21,35 +22,42 @@ export function person(seed, opt = {}) {
   const skin = col(P.skin ?? (light < 0.86 ? SKIN[Math.floor(r() * 6)] : SKIN[6 + Math.floor(r() * 3)])), dark = skin[0] < 0.35, hair = col(P.hair ?? (old ? pick(GREY) : P.age > 0.55 && r() < 0.35 ? GREY[0] : dark ? HAIR[6] : pick(HAIR)));
   // Fryzura.
   let paint = 1, h = W ? (old ? (r() < 0.6 ? 'curly' : 'bob') : kid ? 'tail' : pick(['long', 'long', 'long', 'tail', 'tail', 'bob', 'bun', 'bun', 'curly'])) : r() < (P.age > 0.5 ? 0.22 : 0.05) ? 'bald' : r() < 0.16 ? 'buzz' : r() < 0.14 ? 'curly' : r() < 0.05 ? 'bun' : 'short'; h = P.style ?? (kid && !W ? 'short' : h);
-  if (h === 'bald') paint = 0; else if (h === 'short') { if (P.age > 0.5 && r() < 0.4) paint = 0.6; slots.add(S.short); } else if (h === 'curly') slots.add(S.curly); else if (h !== 'buzz') { slots.add(S.crown); slots.add(S[h]); }
+  if (h === 'bald') paint = 0; else if (h === 'short') { if (P.age > 0.5 && r() < 0.4) paint = 0.6; slots.add(S.short); } else if (h === 'curly') slots.add(S.curly); else if (h !== 'buzz') { slots.add(S.crown); slots.add(S[h]); if (x(1) < (kid ? 0.5 : old ? 0.2 : 0.3)) slots.add(S.fringe); }
   // Ubranie.
-  const fit = P.fit ?? (kid ? pick(W ? ['dress', 'shorts', 'tankskirt', 'skirt', 'jeans'] : ['shorts', 'shorts', 'jeans']) : W ? (old ? pick(['dress', 'blouse', 'skirt', 'blouse']) : pick(['dress', 'dress', 'dress', 'jeans', 'jeans', 'tankjeans', 'tankshorts', 'shorts', 'skirt', 'skirt', 'tankskirt', 'blouse', 'blazer'])) : old ? pick(['shirt', 'shirt', 'shirtshorts', 'jeans']) : pick(['jeans', 'jeans', 'jeans', 'shorts', 'shorts', 'shorts', 'shirt', 'shirt', 'suit', 'tankshorts', 'shirtshorts']));
+  const fit = P.fit ?? (kid ? pick(W ? ['dress', 'shorts', 'tankskirt', 'skirt', 'jeans'] : ['shorts', 'shorts', 'jeans']) : W ? (old ? pick(['dress', 'blouse', 'skirt', 'blouse']) : pick(['dress', 'dress', 'dress', 'jeans', 'jeans', 'tankjeans', 'tankshorts', 'shorts', 'skirt', 'skirt', 'tankskirt', 'blouse', 'linen', 'camp', 'blazer'])) : old ? pick(['shirt', 'camp', 'polo', 'shirtshorts', 'jeans']) : pick(['jeans', 'jeans', 'jeans', 'shorts', 'shorts', 'shorts', 'shirt', 'shirt', 'suit', 'polo', 'shirtshorts', 'polo', 'camp', 'camp', 'linen']));
   let top = col(P.top ?? (W ? pick([...TOPS, ...SOFT]) : pick(TOPS))), bottom = col(pick(CHINO)), pat = 0, denim = 0, second = col(pick(['#f0ede4', '#2a2f3a', '#b04a3c', '#d6b45a', '#7d97ae'])), jacket = top;
   const sleeves = () => { slots.add(S.tee); slots.add(S.arms); }, bare = () => { slots.add(S.tank); slots.add(S.bust); slots.add(S.arms); }, jeans = () => { slots.add(S.trousers); bottom = col(pick(JEANS)); denim = 1; }, knees = () => { slots.add(S.shorts); slots.add(S.legs); bottom = col(pick(SHORT)); if (r() < 0.35) { bottom = col(pick(JEANS)); denim = 1; } };
-  const shirt = () => { slots.add(S.shirt); slots.add(S.collar); if (!P.top) top = col(pick(SHIRTS)); second = top; pat = 5; if (r() < 0.3) { pat = 2; second = col(pick(['#f0ede4', '#2a2f3a', '#a5534a', '#5f7a94'])); } };
-  if (fit === 'jeans') { sleeves(); jeans(); } else if (fit === 'shorts') { sleeves(); knees(); } else if (fit === 'tankjeans') { bare(); jeans(); } else if (fit === 'tankshorts') { bare(); knees(); }
+  const shirt = () => { slots.add(S.shirt); slots.add(S.collar); slots.add(S.open); if (x(2) < 0.68) { P.rolled = true; slots.add(S.arms); } if (!P.top) top = col(pick(SHIRTS)); second = top; pat = 5; if (r() < 0.3) { pat = 2; second = col(pick(['#f0ede4', '#2a2f3a', '#a5534a', '#5f7a94'])); } };
+  if (fit === 'polo') { sleeves(); slots.add(S.collar); slots.add(S.open); second = top; pat = 6; x(3) < 0.5 ? knees() : jeans(); }
+  else if (fit === 'camp') { shirt(); slots.delete(S.shirt); P.rolled = false; sleeves(); if (x(4) < 0.4) { pat = 4; second = col(one(['#f0ede4', '#2a4a42', '#d9b45c', '#23344f'], 5)); } x(3) < 0.6 ? knees() : (slots.add(S.trousers), (bottom = col(one([...CHINO, ...JEANS], 6)))); } // koszula z krótkim rękawem
+  else if (fit === 'linen') { x(3) < 0.5 ? sleeves() : W ? bare() : shirt(); slots.add(S.trousers); bottom = col(one(['#e4dccb', '#cdbfa4', '#8d9a86', '#3b4350', '#b98a6a', '#f0ebe0'], 6)); }
+  else if (fit === 'jeans') { sleeves(); jeans(); } else if (fit === 'shorts') { sleeves(); knees(); } else if (fit === 'tankjeans') { bare(); jeans(); } else if (fit === 'tankshorts') { bare(); knees(); }
   else if (fit === 'dress') { bare(); slots.add(S.dress); slots.add(S.legs); if (!P.top) top = col(pick(SOFT)); bottom = top; if (r() < 0.55) pat = r() < 0.75 ? 4 : 1; }
   else if (fit === 'skirt' || fit === 'tankskirt') { fit === 'skirt' ? sleeves() : bare(); slots.add(S.skirt); slots.add(S.legs); bottom = col(pick([...SOFT, ...JEANS])); }
   else if (fit === 'blouse') { shirt(); slots.add(S.trousers); bottom = col(pick([...CHINO, ...JEANS])); } else if (fit === 'shirt') { shirt(); slots.add(S.trousers); bottom = col(pick(r() < 0.5 ? CHINO : JEANS)); }
   else if (fit === 'shirtshorts') { shirt(); pat = r() < 0.5 ? 2 : 5; knees(); } else { slots.add(S.jacket); slots.add(S.collar); slots.add(S.trousers); jacket = col(pick(W ? [...SUITS, ...CHINO] : SUITS)); bottom = W && r() < 0.5 ? col(pick(JEANS)) : jacket; second = col(pick(SHIRTS.slice(0, 5))); }
   if (!pat && (slots.has(S.tee) || (slots.has(S.tank) && !slots.has(S.dress)))) { const t = r(); pat = t < 0.13 ? 1 : t < 0.42 ? 3 : 0; if (pat === 3) second = col(top[0] + top[1] + top[2] > 1 ? '#23262b' : '#efece4'); }
+  if (slots.has(S.tee) && !slots.has(S.collar) && x(7) < (W ? 0.42 : 0.12)) slots.add(S.vee);
   // Dodatki.
   const formal = slots.has(S.jacket), busy = P.clip && P.clip !== 'walkBag'; let shoes = col(formal ? pick(['#1d1a19', '#3a261b', '#1d1a19']) : pick(SHOES));
   if (!old && r() < (W ? 0.05 : 0.17) && !formal && ['short', 'buzz', 'bald', 'tail', 'long'].includes(h)) { slots.add(S.cap); slots.delete(S.short); } else if (r() < (old ? 0.22 : W ? 0.1 : 0.03) && !formal && h !== 'curly' && h !== 'bun') { slots.add(S.hat); slots.delete(S.short); }
   const g = r(); if (g < 0.17) slots.add(S.sun); else if (g < (old ? 0.6 : 0.31)) slots.add(S.glasses); if (!old && !kid && r() < 0.1 && !slots.has(S.cap) && !slots.has(S.hat)) slots.add(S.phones);
   const carry = r(); if (carry < (formal ? 0.12 : 0.24) && h !== 'long') slots.add(S.backpack); else if (W ? carry < 0.52 : carry < 0.3) slots.add(S.tote); else if (carry < 0.72 && W) slots.add(S.cross);
+  if (!kid && x(8) < 0.38) slots.add(S.watch); const bareLeg = slots.has(S.legs), sandals = !formal && bareLeg && x(9) < (W ? 0.5 : 0.16) || (W && fit === 'linen' && x(9) < 0.6); if (sandals) shoes = col(one(['#8a5f42', '#3a2a20', '#c9a878', '#1f1d1c', '#d9d0be'], 10));
   for (const k of P.with ?? []) slots.add(S[k]); for (const k of P.without ?? []) slots.delete(S[k]);
   // Porządki: nakrycie głowy zastępuje włosy na czubku, a na plecach i ramieniu wisi jedna rzecz.
   if (slots.has(S.box)) { slots.delete(S.backpack); slots.delete(S.tote); slots.delete(S.cross); } if (slots.has(S.helmet)) { slots.add(S.cap); slots.delete(S.hat); }
-  if (slots.has(S.cap) || slots.has(S.hat)) { for (const k of [S.short, S.crown, S.curly, S.phones]) slots.delete(k); if (slots.has(S.bun)) { slots.delete(S.bun); slots.add(S.tail); } if (slots.has(S.cap)) slots.delete(S.hat); } if (slots.has(S.helmet)) slots.delete(S.cap);
+  if (slots.has(S.cap) || slots.has(S.hat)) { for (const k of [S.short, S.crown, S.curly, S.phones, S.fringe]) slots.delete(k); if (slots.has(S.bun)) { slots.delete(S.bun); slots.add(S.tail); } if (slots.has(S.cap)) slots.delete(S.hat); } if (slots.has(S.helmet)) slots.delete(S.cap);
   if (slots.has(S.backpack)) { slots.delete(S.tote); slots.delete(S.cross); } else if (slots.has(S.tote)) slots.delete(S.cross);
   Object.assign(P, { slots, kid, old, fit });
-  P.look = { top, pat, bottom, denim, skin, beard: W || kid ? 0 : r() < 0.28 ? 0.75 + r() * 0.25 : r() < 0.4 ? 0.28 : 0.06, hair, paint, bag: col(P.bag ?? pick(BAGS)), girth: P.girth, shoes, head: P.head, second, seed: r(), cap: col(P.cap ?? pick(CAPS)), age: P.age > 0.5 ? (P.age - 0.45) * 1.7 : 0, jacket, lips: W && !kid ? 0.2 + r() * 0.5 : 0 };
+  P.look = { top, pat, bottom, denim, skin, beard: W || kid ? 0 : r() < 0.28 ? 0.75 + r() * 0.25 : r() < 0.4 ? 0.28 : 0.06, hair, paint, bag: col(P.bag ?? pick(BAGS)), girth: P.girth, shoes, head: P.head, second, seed: r(), cap: col(P.cap ?? pick(CAPS)), age: P.age > 0.5 ? (P.age - 0.45) * 1.7 : 0, jacket, lips: W && !kid ? 0.2 + r() * 0.5 : 0,
+    flags: (P.rolled ? 1 : 0) + (sandals ? 2 : 0), recede: W || kid ? 0 : Math.max(0, x(11) * 1.3 - 0.3) * Math.min(1, Math.max(0.15, (P.age - 0.25) * 2.2)), volume: x(12),
+    cut: fit === 'linen' ? (W ? 0.35 : 0.16) + x(13) * (W ? 0.3 : 0.16) : formal ? 0 : W ? one([-0.04, 0.1, 0.35, 0.55], 13) : one([-0.03, 0.02, 0.1, 0.24], 13), length: slots.has(S.dress) ? 0.82 + x(14) * 0.36 : 0.85 + x(14) ** 1.5 * 0.7 };
   return P;
 }
 
 const bitsOf = (slots) => { const o = [0, 0, 0]; for (const s of slots) o[s >> 4] += 2 ** (s & 15); return o; };
 export function writeLook(tex, row, { slots, look: L }) {
-  const far = new Set(slots); if (far.delete(S.shirt)) far.add(S.jacket); if (far.delete(S.tank)) far.add(S.tee); if (far.delete(S.curly)) far.add(S.short); if (far.delete(S.hat)) far.add(S.cap); for (const s of [S.bust, S.collar]) far.delete(s);
-  const a = bitsOf(slots), b = bitsOf(far); tex.image.data.set([...L.top, L.pat, ...L.bottom, L.denim, ...L.skin, L.beard, ...L.hair, L.paint, ...L.bag, L.girth, ...L.shoes, L.head, ...L.second, L.seed, ...L.cap, L.age, a[0], a[1], b[0], b[1], ...L.jacket, L.lips, a[2], b[2], 0, 0], row * LOOK_W * 4); tex.needsUpdate = true;
+  const far = new Set(slots); if (far.delete(S.shirt)) far.add(L.flags & 1 ? S.tee : S.jacket); if (far.delete(S.tank)) far.add(S.tee); if (far.delete(S.curly)) far.add(S.short); if (far.delete(S.hat)) far.add(S.cap); for (const s of [S.bust, S.collar]) far.delete(s);
+  const a = bitsOf(slots), b = bitsOf(far); tex.image.data.set([...L.top, L.pat, ...L.bottom, L.denim, ...L.skin, L.beard, ...L.hair, L.paint, ...L.bag, L.girth, ...L.shoes, L.head, ...L.second, L.seed, ...L.cap, L.age, a[0], a[1], b[0], b[1], ...L.jacket, L.lips, a[2], b[2], L.flags, L.recede, L.cut, L.length, 0, L.volume], row * LOOK_W * 4); tex.needsUpdate = true;
 }

@@ -6,7 +6,8 @@ import { NOISE } from '../../world/noise.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { inPolygon, bounds } from '../../geo/polygon.js';
 import { PAVING, FOUNTAIN, SLABS, BEDS } from './plac-centralny-dane.js';
-import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE } from '../muzeum-sztuki.js';
+import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS, hoarding, HOARD_H } from '../muzeum-sztuki.js';
+import { MEBLE } from '../plac-meble.js';
 import { Carver } from './rzezbiarz.js';
 
 const ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 10, f[i + 1] / 10]); return o; };
@@ -29,48 +30,63 @@ function groundMaterial(kind, body, uniforms) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSkyTop = uniforms.uSkyTop; sh.uniforms.uSkyLow = uniforms.uSkyLow;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}${kind === 'wykop' ? `\nconst float LV[56] = float[56](${LEVELS.map(F).join(', ')});` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n{ gpw = max(length(dFdx(gp)), length(dFdy(gp))); vec2 lp = mat2(0.342, -0.9397, 0.9397, 0.342) * gp; vec3 col = vec3(0.4); float d = 1e3; ${body} diffuseColor.rgb = col; }`)
-      .replace('#include <opaque_fragment>', kind === 'woda' ? `{ float wet = film(gp); vec3 VV = normalize(vec3(gp.x, 0., gp.y) - cameraPosition); float fr = 0.06 + 0.94 * pow(1. - clamp(-VV.y, 0., 1.), 4.);
-        vec3 sky = mix(uSkyLow, uSkyTop, clamp(-VV.y * 1.6 + 0.05 * nVal(gp * 2.), 0., 1.)); outgoingLight = mix(outgoingLight, outgoingLight * 0.42 + sky * (0.12 + 0.75 * fr), wet); }\n#include <opaque_fragment>` : '#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', kind === 'woda' ? `{ float wet = film(gp); vec3 VV = normalize(vec3(gp.x, 0., gp.y) - cameraPosition); float fr = 0.02 + 0.98 * pow(1. - clamp(-VV.y, 0., 1.), 5.);
+        vec3 sky = mix(uSkyLow, uSkyTop, clamp(-VV.y * 1.6 + 0.05 * nVal(gp * 2.), 0., 1.)); outgoingLight = mix(outgoingLight, outgoingLight * 0.62 + sky * (0.015 + 0.9 * fr), wet); }\n#include <opaque_fragment>` : '#include <opaque_fragment>');
   };
   return m;
 }
 // lp.x rośnie na południe, lp.y na zachód (jak u, v w modelach).
-const GREEN_SLABS = (joint) => `{ vec2 q = vec2(lp.y, lp.x); vec2 s = bricks(q, vec2(1.25, 0.62), 0.012, 0.37); float row = abs(fract(q.y / 0.62) - 0.5) * 0.62; float gap = 1. - smoothstep(${joint} - gpw * 0.7, ${joint} + gpw * 0.7, 0.31 - row);
+const GREEN_SLABS = (joint, wide = 0.62, long = 1.25) => `{ vec2 q = vec2(lp.y, lp.x); vec2 s = bricks(q, vec2(${F(long)}, ${F(wide)}), 0.012, 0.37); float row = abs(fract(q.y / ${F(wide)}) - 0.5) * ${F(wide)}; float gap = 1. - smoothstep(${joint} - gpw * 0.7, ${joint} + gpw * 0.7, ${F(wide / 2)} - row);
   col = vec3(0.195, 0.19, 0.185) * (0.74 + 0.55 * mix(0.5, s.x, fade(1.2))); col *= 1. - 0.35 * s.y * fade(4.); col = mix(col, vec3(0.13, 0.17, 0.06) * (0.7 + 0.7 * nVal(gp * 9.)), gap * fade(3.) + 0.12 * (1. - fade(3.))); }`;
 const PAVE = `
   ${streetGlsl}
   float big = nFbm(gp * 0.13), pal = dot(gp - vec2(12.5, 5.7), vec2(-0.9397, 0.342)); // pal: odległość od osi Pałacu (ujemna ku Marszałkowskiej)
-  if (pal > -88.) { // górny plac: jasne płyty i ciemna krata co 7,5 m
+  if (pal > -88. && d > 0.) { // górny plac: jasne płyty i ciemna krata co 7,5 m; Złota przecina go pasem kostki
     vec2 s = bricks(vec2(lp.y, lp.x), vec2(1.5, 0.75), 0.006, 0.5); col = vec3(0.475, 0.47, 0.455) * (0.88 + 0.24 * mix(0.5, s.x, fade(1.))) * (1. - 0.28 * s.y * fade(5.));
     vec2 g = abs(fract(vec2(lp.x + 1.2, pal) / 7.5) - 0.5) * 7.5; float w = gpw * 0.7, band = 1. - smoothstep(0.24 - w, 0.24 + w, 3.75 - max(g.x, g.y)); col = mix(col, vec3(0.17, 0.17, 0.175) * (0.9 + 0.2 * s.x), band * 0.9);
-  } else if (pal > -91.2) { // stopnie między placem górnym i dolnym
+  } else if (pal > -91.2 && pal < -88.) { // stopnie między placem górnym i dolnym
     float q = fract((pal + 91.2) / 0.64), w = gpw / 0.64; col = vec3(0.49, 0.485, 0.47) * mix(0.86, 1.12, smoothstep(0.1 - w, 0.1 + w, q)) * (0.95 + 0.1 * nVal(gp * 3.));
   } else if (d < 0.) { // jezdnie dawnych ulic: drobna kostka granitowa
     vec2 s = bricks(vec2(lp.y, lp.x), vec2(0.24, 0.13), 0.008, 0.5); col = vec3(0.475, 0.47, 0.455) * (0.78 + 0.44 * mix(0.5, s.x, fade(5.))) * (1. - 0.38 * s.y * fade(9.));
     col *= 0.90 + 0.2 * big; float w = gpw * 0.7; col = mix(col, vec3(0.55, 0.545, 0.53), 1. - smoothstep(0.32 - w, 0.32 + w, abs(d + 0.4)));
   } else { // pola między ulicami: płyty w kilku odcieniach szarości i różu
     vec2 s = bricks(vec2(lp.y, lp.x), vec2(1.05, 0.52), 0.007, 0.41); float t = mix(0.5, s.x, fade(1.4));
-    col = mix(vec3(0.135, 0.133, 0.132), vec3(0.212, 0.206, 0.202), t); col = mix(col, vec3(0.215, 0.176, 0.163), step(0.72, fract(s.x * 7.3)) * 0.6 * fade(1.4)); col = mix(col, vec3(0.165, 0.155, 0.150), 0.35 * (1. - fade(1.4))); col *= (1. - 0.32 * s.y * fade(5.)) * (0.92 + 0.16 * big);
+    col = mix(vec3(0.20, 0.196, 0.192), vec3(0.315, 0.308, 0.298), t); float pick = fract(s.x * 7.3), near = fade(1.4); col = mix(col, vec3(0.315, 0.262, 0.240), step(0.66, pick) * 0.8 * near); col = mix(col, vec3(0.115, 0.115, 0.118), step(pick, 0.16) * 0.85 * near); col = mix(col, vec3(0.245, 0.231, 0.223), 0.4 * (1. - near)); col *= (1. - 0.32 * s.y * fade(5.)) * (0.92 + 0.16 * big);
   }
   // Pole z płyt odzyskanych z placu Defilad, z trawą w fugach, na wschód od trybuny.
-  { vec2 t = mat2(0.342, -0.9397, 0.9397, 0.342) * (gp - vec2(${F(TRIBUNE.x)}, ${F(TRIBUNE.z)})); if (abs(t.x + 3.) < 6.6 && abs(t.y + 25.) < 13.) ${GREEN_SLABS('0.045')} }
+  { vec2 t = mat2(0.342, -0.9397, 0.9397, 0.342) * (gp - vec2(${F(TRIBUNE.x)}, ${F(TRIBUNE.z)})); if (abs(t.x + 3.) < 9.6 && abs(t.y + 24.) < 14.) { ${GREEN_SLABS('0.055', 1.2, 0.9)} col = mix(col * 1.5, vec3(0.30, 0.25, 0.23), 0.25); } }
   // Linia muru getta z 1940 r. (przebieg przybliżony).
   { float l = min(seg(gp, vec2(137.4, -68.6), vec2(161.8, -76.8)), seg(gp, vec2(161.8, -76.8), vec2(153., -103.))), w = gpw * 0.7; col = mix(col, vec3(0.10, 0.095, 0.09), (1. - smoothstep(0.2 - w, 0.2 + w, l)) * 0.85); }
   col *= 1. + (nHash(floor(gp * 55.)) - 0.5) * 0.10 * fade(55.); col *= 1. - 0.12 * smoothstep(0.62, 0.8, nFbm(gp * 0.7 + 5.));`;
 const WATER = `${GREEN_SLABS('0.02')} col *= 1.15; float wetness = film(gp); col *= 1. - 0.35 * smoothstep(0., 0.5, wetness);`;
 const EARTH = `float a = nFbm(gp * 0.09), b = nFbm(gp * 0.8); col = mix(vec3(0.30, 0.235, 0.16), vec3(0.42, 0.36, 0.27), a) * (0.72 + 0.5 * b); col *= 1. - 0.22 * smoothstep(0.42, 0.5, abs(fract(lp.x * 0.09 + nVal(gp * 0.2)) - 0.5)) * fade(1.);`;
-// Wykop pod teatr: ziemia nie zasłania, więc głębię liczymy promieniem w prostopadłościanie pod y = 0.
+// Wykop pod teatr: ziemia nie zasłania, więc widok w dół liczymy promieniem w siatce pól o różnej głębokości (stropy, płyta fundamentowa).
+// Dwa miesiące przed końcem robót podziemnych: narożniki dochodzą do poziomu terenu, środek jest jeszcze na dnie. Układ pól umowny.
+const PITBOX = { u: [-127, -66], v: [-23, 31], n: [8, 7] };
+const LEVELS = [9, 9, 6, 6, 4, 0.3, 0.3, 0.3, 9, 9, 9, 6, 4, 4, 0.3, 0.3, 9, 9, 9, 9, 6, 4, 4, 0.3, 6, 9, 9, 9, 9, 6, 4, 4, 4, 6, 9, 9, 9, 9, 6, 4, 0.3, 4, 6, 9, 9, 9, 9, 6, 0.3, 0.3, 4, 6, 6, 9, 9, 9];
 const PIT = `
-  vec2 o = mat2(0.342, -0.9397, 0.9397, 0.342) * (gp - vec2(${F(TRIBUNE.x - 0.6)}, ${F(TRIBUNE.z + 0.2)})); vec3 r3 = vec3(gp.x, 0., gp.y) - cameraPosition; vec2 rl = mat2(0.342, -0.9397, 0.9397, 0.342) * r3.xz; float ry = min(-0.02, r3.y);
-  vec2 lo = vec2(-127., -23.), hi = vec2(-66., 31.); float tf = 9. / -ry; vec2 tw = (mix(lo, hi, step(0., rl)) - o) / (rl + sign(rl) * 1e-5); float t = min(tf, min(tw.x, tw.y)); vec3 h = vec3(o + rl * t, ry * t); float px = gpw * (1. + t);
-  if (t >= tf - 1e-4) { // płyta fundamentowa z siatką zbrojenia i słupami
-    col = vec3(0.40, 0.39, 0.37) * (0.82 + 0.3 * nFbm(h.xy * 0.22)); vec2 g = abs(fract(h.xy / 7.8) - 0.5) * 7.8; col = mix(col, vec3(0.20, 0.12, 0.08), (1. - smoothstep(0.55, 0.65 + px, max(3.9 - g.x, 3.9 - g.y))) * 0.8);
-    float wall = min(abs(h.x + 95.), abs(h.y - 6.)); col = mix(col, vec3(0.56, 0.55, 0.52), 1. - smoothstep(0.3, 0.42 + px, wall)); col = mix(col, vec3(0.42, 0.33, 0.2), step(0.62, nFbm(h.xy * 0.12 + 7.)) * 0.7); col *= 0.62;
-  } else { // ściany szczelinowe, oczep i poziome rozpory
-    float s = tw.x < tw.y ? h.y : h.x, q = abs(fract(s / 5.2) - 0.5) * 5.2; col = vec3(0.47, 0.45, 0.41) * (0.75 + 0.35 * nFbm(vec2(s * 0.5, h.z * 0.8))); col *= 1. - 0.4 * (1. - smoothstep(0.04, 0.08 + px, 2.6 - q));
-    col = mix(col, vec3(0.32, 0.12, 0.08), 1. - smoothstep(0.22, 0.28 + px, abs(h.z + 3.2))); col = mix(col, vec3(0.62, 0.61, 0.58), step(-0.9, h.z)); col *= (tw.x < tw.y ? 0.55 : 0.75) * mix(0.6, 1., smoothstep(-9., 0., h.z));
+  vec2 lo = vec2(${F(PITBOX.u[0])}, ${F(PITBOX.v[0])}), cs = vec2(${F((PITBOX.u[1] - PITBOX.u[0]) / PITBOX.n[0])}, ${F((PITBOX.v[1] - PITBOX.v[0]) / PITBOX.n[1])});
+  vec2 o = mat2(0.342, -0.9397, 0.9397, 0.342) * (gp - vec2(${F(TRIBUNE.x - 0.6)}, ${F(TRIBUNE.z + 0.2)})) - lo; vec3 r3 = vec3(gp.x, 0., gp.y) - cameraPosition;
+  vec2 rl = mat2(0.342, -0.9397, 0.9397, 0.342) * r3.xz / max(0.02, -r3.y); rl += sign(rl) * 1e-4; vec2 cell = clamp(floor(o / cs), vec2(0.), vec2(7., 6.)); float s = 0., kind = 0., D = 9.; vec2 ax = vec2(0.);
+  for (int i = 0; i < 15; i++) {
+    if (cell.x < 0. || cell.y < 0. || cell.x > 7. || cell.y > 6.) { kind = 2.; break; }
+    D = LV[int(cell.y) * 8 + int(cell.x)]; if (s >= D) { kind = 1.; break; }
+    vec2 t = ((cell + step(0., rl)) * cs - o) / rl; float n = min(t.x, t.y); if (n >= D) { s = D; kind = 0.; break; }
+    s = max(s, n); ax = t.x < t.y ? vec2(1., 0.) : vec2(0., 1.); cell += ax * sign(rl); }
+  vec3 h = vec3(o + rl * s, -s); float px = gpw * (1. + s); vec2 f2 = fract(h.xy / cs); float along = dot(h.xy, ax.yx), vis = 1. - smoothstep(0.05, 0.5, px);
+  if (kind < 0.5) { // stropy: beton, zbrojenie albo żółte deskowanie, słupy z wystającymi prętami
+    float type = nHash(cell + 4.); col = vec3(0.42, 0.41, 0.39) * (0.8 + 0.35 * nFbm(h.xy * 0.4)); vec2 mesh = abs(fract(h.xy / 0.4) - 0.5) * 0.4;
+    if (type > 0.68) col = mix(col, vec3(0.24, 0.13, 0.08), mix(0.35, 1. - smoothstep(0.02, 0.03 + px, 0.2 - max(mesh.x, mesh.y)), vis)); else if (type > 0.42) { col = vec3(0.50, 0.34, 0.15) * (0.75 + 0.35 * nHash(floor(h.xy / vec2(2.5, 0.5)))); }
+    vec2 c4 = abs(f2 - 0.5) * cs; float col4 = max(abs(c4.x - cs.x * 0.5), abs(c4.y - cs.y * 0.5)); col = mix(col, vec3(0.22, 0.11, 0.07), 1. - smoothstep(0.3, 0.34 + px, col4)); col = mix(col, vec3(0.62, 0.42, 0.07), (1. - smoothstep(0.08, 0.1 + px, min(min(f2.x, 1. - f2.x) * cs.x, min(f2.y, 1. - f2.y) * cs.y))) * step(D, 6.5));
+    col *= mix(1., 0.55, D / 9.) * (0.72 + 0.28 * smoothstep(0., 2.2, min(min(f2.x, 1. - f2.x) * cs.x, min(f2.y, 1. - f2.y) * cs.y)));
+  } else if (kind < 1.5) { // czoła stropów i ściany w szalunku: żółte płyty, czerwone zastrzały
+    float q = abs(fract(along / 1.35) - 0.5) * 1.35; col = mix(vec3(0.46, 0.44, 0.40), vec3(0.52, 0.36, 0.13), step(0.45, nHash(vec2(floor(along / 5.4), cell.x + cell.y * 3.)))); col *= 1. - 0.45 * (1. - smoothstep(0.03, 0.05 + px, 0.675 - q));
+    col = mix(col, vec3(0.48, 0.06, 0.04), (1. - smoothstep(0.05, 0.08 + px, abs(abs(fract(along / 2.7 + s * 0.12) - 0.5) * 2.7 - 0.9))) * step(0.3, nHash(cell + 9.)) * vis); col = mix(col, vec3(0.60, 0.59, 0.56), 1. - smoothstep(0.28, 0.34, s - D)); col *= mix(0.85, 0.4, s / 9.);
+  } else { // ściany szczelinowe, oczep i stalowe rozpory
+    float q = abs(fract(along / 5.2) - 0.5) * 5.2; col = vec3(0.47, 0.45, 0.41) * (0.75 + 0.35 * nFbm(vec2(along * 0.5, s * 0.8))); col *= 1. - 0.4 * (1. - smoothstep(0.04, 0.08 + px, 2.6 - q));
+    col = mix(col, vec3(0.32, 0.12, 0.08), 1. - smoothstep(0.22, 0.28 + px, abs(s - 3.2))); col = mix(col, vec3(0.62, 0.61, 0.58), step(s, 0.9)); col *= mix(0.8, 0.45, s / 9.);
   }`;
 
 const flatMesh = (polys, material, order) => {
@@ -90,23 +106,31 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
   // Cienka warstwa wody pośrodku posadzki, o rozmytym brzegu.
   water.onBeforeCompile = (sh) => { wc(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', `float film(vec2 p){ vec2 q = mat2(0.342, -0.9397, 0.9397, 0.342) * (p - vec2(${fc.map(F)})); float e = length(max(abs(q) - vec2(3.2, 8.6), 0.)) - 1.9 + (nFbm(p * 0.35) - 0.5) * 1.6; return 1. - smoothstep(-0.15, 0.25, e); }\nvoid main() {`); };
   out.push(flatMesh([[fr]], water, -38.5));
+  const gravel = `col = vec3(0.50, 0.49, 0.465) * (0.72 + 0.5 * mix(0.5, nHash(floor(gp * 42.)), fade(42.))) * (0.9 + 0.2 * nFbm(gp * 0.8)); col = mix(col, vec3(0.20, 0.17, 0.12), 0.35 * smoothstep(0.52, 0.66, nFbm(gp * 0.55 + 3.)));`;
+  if (MEBLE.beds.length) out.push(flatMesh(MEBLE.beds, groundMaterial('żwir', gravel, worldUniforms), -45.75));
   // --- budowa TR: ziemia, wykop, parkan, żurawie ---
   out.push(flatMesh([[SITE]], groundMaterial('ziemia', EARTH, worldUniforms), -45.7));
   const T = new Carver({ ...TRIBUNE, x: 151, z: -48 });
   out.push(flatMesh([[[[-127, -23], [-66, -23], [-66, 31], [-127, 31]].map(([u, v]) => T.world(u, v))]], groundMaterial('wykop', PIT, worldUniforms), -45.6));
-  const HUE = [0x2a1f4d, 0x3b2a72, 0x1f3f7a, 0x2c1f45, 0x1c7f86, 0x4b2f86, 0xc4542e, 0x232040, 0x2f58a0, 0x8a2f6b];
+  const HUE = [0x2a1c63, 0x3f2a86, 0x23306f, 0x5a2b8c, 0x1c2050], DISC = [0xb3265e, 0xc8362f, 0x2b8f7f, 0x6a3fb0, 0x2c55a8, 0xd0567e, 0x1f7a86];
   let seed = 41; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  SITE.forEach((a, i) => { // parkan z pełnych paneli w ciemnych fioletach i granatach, bez napisów
-    const b = SITE[(i + 1) % SITE.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.5)), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], N = [d[1], -d[0]];
+  SITE.forEach((a, i) => { // trzy rodzaje ogrodzenia: barwne panele od placu, niska czarna płyta od Pałacu, niebieska blacha od północy
+    const kind = hoarding(i), H = HOARD_H[kind], b = SITE[(i + 1) % SITE.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / (kind === 'k' ? 2.5 : 2))), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], N = [d[1], -d[0]], M = l / n;
     for (let k = 0; k < n; k++) {
-      const P = (t, y, o) => [a[0] + d[0] * l * t + N[0] * o, y, a[1] + d[1] * l * t + N[1] * o], t0 = k / n, t1 = (k + 1) / n, base = HUE[Math.floor(rand() * 5)], c2 = HUE[Math.floor(rand() * HUE.length)], c3 = HUE[Math.floor(rand() * HUE.length)], m = t0 + (t1 - t0) * (0.25 + 0.5 * rand()), h = 0.6 + rand() * 1.1;
+      const P = (m, y, o) => [a[0] + d[0] * (k * M + m) + N[0] * o, y, a[1] + d[1] * (k * M + m) + N[1] * o], base = kind === 'k' ? HUE[Math.floor(rand() * 5)] : kind === 'c' ? 0x17181a : 0x1f4a94;
       for (const s of [1, -1]) {
-        const o = [N[0] * s, 0, N[1] * s], e = s * 0.07;
-        G.face([P(t0, 0.06, e), P(t1, 0.06, e), P(t1, 2.3, e), P(t0, 2.3, e)], s > 0 ? base : 0x8d9094, o);
-        if (s > 0 && k % 3) { G.face([P(t0, 0.06, 0.085), P(m, 0.06, 0.085), P(t0, h, 0.085)], c2, o); G.face([P(t1, 2.3, 0.085), P(m, 2.3, 0.085), P(t1, 2.3 - h, 0.085)], c3, o); }
+        const o = [N[0] * s, 0, N[1] * s], e = s * 0.07, quad = (m0, m1, y0, y1, c, k2 = 0) => G.face([P(m0, y0, e + s * k2), P(m1, y0, e + s * k2), P(m1, y1, e + s * k2), P(m0, y1, e + s * k2)], c, o);
+        quad(0, M, 0.05, H, kind === 'k' && s < 0 ? 0x8d9094 : base);
+        if (kind === 'n') { for (let r = 0; r < 5; r++) quad(r * M / 5 + 0.05, r * M / 5 + 0.17, 0.12, H - 0.08, 0x2b5cad, 0.012); quad(0, M, H - 0.1, H, 0x9aa0a6, 0.014); }
+        if (kind === 'c') quad(M - 0.03, M, 0.05, H, 0x2c2d30, 0.004);
+        if (kind === 'k' && s > 0) { // półkola po obu stronach styku paneli, biały znak i wiersze tekstu bez treści
+          const half = (m, dir, c, r) => { const pts = []; for (let q = 0; q <= 9; q++) { const w = (q / 9) * Math.PI - Math.PI / 2; pts.push(P(m + dir * Math.cos(w) * r, 1.17 + Math.sin(w) * r, 0.084)); } G.face(pts, c, o); };
+          half(0.02, 1, DISC[Math.floor(rand() * DISC.length)], 0.98); if (k % 3 !== 1) half(M - 0.02, -1, DISC[Math.floor(rand() * DISC.length)], 0.98);
+          if (k % 2) { quad(M / 2 - 0.12, M / 2 + 0.12, 1.55, 1.79, 0xe9e6ee, 0.02); for (let r = 0; r < 4; r++) quad(M / 2 - 0.42, M / 2 + 0.42 - (r % 3) * 0.17, 0.98 - r * 0.13, 1.03 - r * 0.13, 0xd9d4e2, 0.02); }
+        }
       }
-      G.face([P(t0, 2.3, 0.08), P(t1, 2.3, 0.08), P(t1, 2.3, -0.08), P(t0, 2.3, -0.08)], 0xb9bcc0, [0, 1, 0]);
-      G.box(...((p) => [p[0] - 0.05, p[0] + 0.05, p[2] - 0.05, p[2] + 0.05])(P(t0, 0, -0.12)), 0, 2.2, 0x777b80);
+      G.face([P(0, H, 0.08), P(M, H, 0.08), P(M, H, -0.08), P(0, H, -0.08)], kind === 'c' ? 0x2c2d30 : 0xb9bcc0, [0, 1, 0]);
+      if (kind !== 'c') { const p = P(0, 0, -0.14); G.box(p[0] - 0.05, p[0] + 0.05, p[2] - 0.05, p[2] + 0.05, 0, H - 0.1, 0x777b80); }
     }
   });
   for (const cr of CRANES) {
@@ -122,29 +146,57 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     for (const v of [-0.35, 0.35]) { c.bar([0, top + 8, v * 0.3], [cr.jib * 0.62, y0 + 1.3, v * 0.3], 0.05, 0x55585c); c.bar([0, top + 8, v], [-11.5, y0, v], 0.05, 0x55585c); }
     c.box(-13, -10, -0.65, 0.65, y0 - 1.9, y0 + 0.5, 0xa8a69f); c.box(-9.6, -7.6, -0.7, 0.7, y0, y0 + 1.1, 0x6d7175);
     const hk = cr.jib * 0.55; c.box(hk - 0.6, hk + 0.6, -0.5, 0.5, y0 - 0.4, y0 - 0.1, 0x55585c); for (const v of [-0.15, 0.15]) c.bar([hk, y0 - 0.3, v], [hk, 13, v], 0.035, 0x3a3d40); c.box(hk - 0.25, hk + 0.25, -0.2, 0.2, 12.2, 13, 0xd7b021);
-    c.box(-0.12 + w, 0.12 + w, -w, w, 12, 13.4, 0xe8e8e4); // tablica z numerem, bez cyfry
+    { // białe tablice z numerem żurawia na dwóch ścianach masztu i stos betonowych bloków balastu
+      const no = cr === CRANES[0] ? [[-0.28, 0.32, 0.05, 0.5], [0.05, 0.5, 0.28, 0.3], [0.28, 0.3, -0.3, -0.5], [-0.3, -0.5, 0.32, -0.5]] : [[-0.2, 0.25, 0.05, 0.5], [0.05, 0.5, 0.05, -0.5]], y0 = cr.h * 0.62;
+      for (const s of [-1, 1]) { c.box(s * (w + 0.06), s * (w + 0.12), -0.85, 0.85, y0 - 0.85, y0 + 0.85, 0xecece8); c.box(-0.85, 0.85, s * (w + 0.06), s * (w + 0.12), y0 - 0.85, y0 + 0.85, 0xecece8); for (const [p, q, r, t] of no) { c.bar([s * (w + 0.13), y0 + q, -s * p], [s * (w + 0.13), y0 + t, -s * r], 0.17, 0x16181a); c.bar([s * p, y0 + q, s * (w + 0.13)], [s * r, y0 + t, s * (w + 0.13)], 0.17, 0x16181a); } }
+      for (let k = 0; k < 3; k++) for (const s of [-1, 1]) (k % 2 ? c.box(s * 1.05, s * 2.45, -2.4, 2.4, 1.4 + k * 0.62, 2 + k * 0.62, 0xa39d92) : c.box(-2.4, 2.4, s * 1.05, s * 2.45, 1.4 + k * 0.62, 2 + k * 0.62, 0x9b958a));
+    }
   }
-  // Sprzęt i materiały wokół wykopu.
-  for (const [u, v, a, b, h, c] of [[-60, 22, 5, 2, 1.1, 0x7a5a3a], [-58, 32, 3.5, 1.4, 0.8, 0x8b3d2a], [-133, -8, 6, 2.2, 1.3, 0x8d8a83], [-134, 0, 5, 1.6, 0.9, 0x7a5a3a], [-59, 0, 4, 2.4, 1.2, 0xa8a69f], [-138, 20, 6, 2.4, 2.6, 0x3f6f9a]]) { const M = T.world(u, v), q = new Carver({ x: M[0], z: M[1], angle: 70 }); q.mb = G.mb; q.box(-a / 2, a / 2, -b / 2, b / 2, 0, h, c); }
+  // Sprzęt i materiały wokół wykopu; osobna siatka, bo z daleka znika.
+  const B = new Carver({ ...TRIBUNE, x: 151, z: -48 });
+  {
+    const [u0, u1] = [PITBOX.u[0] - 0.7, PITBOX.u[1] + 0.7], [v0, v1] = [PITBOX.v[0] - 0.7, PITBOX.v[1] + 0.7], YL = 0xe2b21c, RUST = 0x6b3d27, WOOD = 0xb58a52, SKIP = 0x1d4a86;
+    const rail = (a, b) => { // żółta siatkowa bariera z tabliczkami
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], p = (t, y) => [a[0] + d[0] * t, y, a[1] + d[1] * t]; for (const y of [0.12, 0.6, 1.12]) B.bar(p(0, y), p(L, y), 0.035, YL);
+      for (let t = 0; t <= L; t += 0.62) B.bar(p(t, 0.1), p(t, 1.12), 0.022, YL); for (let t = 1.2; t < L - 2.5; t += 5) for (const s of [-1, 1]) { const q = (m, y) => { const w = p(m, y); return [w[0] - d[1] * s * 0.03, y, w[2] + d[0] * s * 0.03]; }; B.face([q(t, 0.62), q(t + 2, 0.62), q(t + 2, 0.86), q(t, 0.86)], 0xf0c022, [-d[1] * s, 0, d[0] * s]); }
+    };
+    rail([u0, v0], [u1, v0]); rail([u1, v0], [u1, v1]); rail([u1, v1], [u0, v1]); rail([u0, v1], [u0, v0]);
+    // Kratowe rozpory nad wykopem.
+    for (const u of [-111.6, -81.2]) { for (const s of [-0.45, 0.45]) for (const y of [0.25, 1.15]) B.bar([u + s, y, PITBOX.v[0]], [u + s, y, PITBOX.v[1]], 0.11, 0x5e4a3f); for (let v = PITBOX.v[0], i = 0; v < PITBOX.v[1] - 2.9; v += 3, i++) for (const s of [-0.45, 0.45]) { B.bar([u + s, 0.25, v], [u + s, 1.15, v + 1.5], 0.06, 0x5e4a3f); B.bar([u + s, 1.15, v + 1.5], [u + s, 0.25, v + 3], 0.06, 0x5e4a3f); } }
+    // Pręty i czerwone szalunki słupów na stropach, które doszły do poziomu terenu.
+    LEVELS.forEach((lv, i) => {
+      if (lv > 1) return; const cu = PITBOX.u[0] + ((i % 8) + 0.5) * 7.625, cv = PITBOX.v[0] + (Math.floor(i / 8) + 0.5) * 7.714;
+      for (const [a, b] of [[-2.2, -2.4], [2.3, 1.9]]) { if ((i + a) % 3 > 1.2) B.box(cu + a - 0.35, cu + a + 0.35, cv + b - 0.35, cv + b + 0.35, 0, 2.6, 0xb8261d); for (let k = 0; k < 8; k++) B.bar([cu + a - 0.25 + (k % 3) * 0.25, 0, cv + b - 0.25 + Math.floor(k / 3) * 0.25], [cu + a - 0.25 + (k % 3) * 0.25, 1.5 + (k % 2) * 1.6, cv + b - 0.25 + Math.floor(k / 3) * 0.25], 0.03, RUST); }
+      for (let k = 0; k < 4; k++) B.box(cu - 1.5 + k * 0.05, cu + 1.2, cv - 0.6, cv + 0.7, k * 0.1, k * 0.1 + 0.08, WOOD);
+    });
+    const skip = (u, v, l, w, h, load) => { // otwarty kontener na gruz o skośnych końcach
+      const e = 0.6; for (const s of [-1, 1]) { B.face([[u - l / 2 + e, 0.12, v + s * w / 2], [u + l / 2 - e, 0.12, v + s * w / 2], [u + l / 2, h, v + s * w / 2], [u - l / 2, h, v + s * w / 2]], SKIP, [0, 0, s]); B.face([[u + s * (l / 2 - e), 0.12, v - w / 2], [u + s * (l / 2 - e), 0.12, v + w / 2], [u + s * l / 2, h, v + w / 2], [u + s * l / 2, h, v - w / 2]], SKIP, [s, -0.3, 0]); B.box(u - l / 2, u + l / 2, v + s * (w / 2 + 0.05), v + s * (w / 2 - 0.05), h - 0.1, h, 0x2f62a5); for (let k = -1; k <= 1; k++) B.box(u + k * l * 0.27 - 0.05, u + k * l * 0.27 + 0.05, v + s * w / 2, v + s * (w / 2 + 0.07), 0.2, h - 0.1, 0x173d70); }
+      B.box(u - l / 2 + 0.2, u + l / 2 - 0.2, v - w / 2 + 0.05, v + w / 2 - 0.05, 0.12, h - (load ? 0.15 : 0.55), load ? 0x7c705f : 0x15294a); if (load) for (let k = 0; k < 16; k++) { const a = u + (rand() - 0.5) * (l - 1.6), b = v + (rand() - 0.5) * (w - 0.7), r = rand() * 3; B.bar([a - Math.cos(r) * 0.8, h - 0.05 + rand() * 0.3, b - Math.sin(r) * 0.4], [a + Math.cos(r) * 0.8, h + rand() * 0.4, b + Math.sin(r) * 0.4], 0.1, k % 3 ? WOOD : 0xc2a070); }
+    };
+    skip(-103, 40, 5.4, 2.3, 1.5, true); skip(-110.5, 41, 2.6, 1.5, 1, false); skip(-94.5, 38.6, 2.4, 1.5, 1, false); skip(-118, 39, 5, 2.2, 1.4, true); skip(-60, -6, 5.4, 2.3, 1.5, false);
+    for (const [u, v, n, len] of [[-84, 43, 34, 7], [-78, 38, 26, 6], [-61.5, 24, 22, 6]]) for (let k = 0; k < n; k++) { const a = (rand() - 0.5) * 0.25, b = v + (rand() - 0.5) * 2.4, y = 0.05 + (k % 5) * 0.07; B.bar([u - len / 2 * Math.cos(a), y, b - len / 2 * Math.sin(a)], [u + len / 2 * Math.cos(a), y + rand() * 0.05, b + len / 2 * Math.sin(a)], 0.06, k % 4 ? 0x3d3a3a : RUST); }
+    for (const [u, v, a, b, h, c] of [[-58.5, 33, 3.5, 1.4, 0.8, 0x8b3d2a], [-133, -8, 6, 2.2, 1.3, 0x8d8a83], [-134, 0, 5, 1.6, 0.9, WOOD], [-138, 20, 6, 2.4, 2.6, 0x3f6f9a], [-122, 45.5, 6, 2.4, 2.5, 0xc9cbcc]]) B.box(u - a / 2, u + a / 2, v - b / 2, v + b / 2, 0, h, c);
+  }
   { // koparka
-    const M = T.world(-61, 10), q = new Carver({ x: M[0], z: M[1], angle: 118 }); q.mb = G.mb; const Yl = 0xd9a11c, Dk = 0x2a2c2e;
+    const M = T.world(-71, 41), q = new Carver({ x: M[0], z: M[1], angle: 262 }); q.mb = B.mb; const Yl = 0xd9b13a, Dk = 0x3a3d40;
     for (const v of [-1.1, 1.1]) q.box(-1.9, 1.9, v - 0.3, v + 0.3, 0, 0.85, Dk); q.box(-1.9, 1.3, -1.25, 1.25, 1, 2.1, Yl); q.box(0, 1.35, -1.2, -0.2, 2.1, 3, 0x33393d);
-    q.bar([1.1, 1.9, 0.3], [4, 4.6, 0.3], 0.5, Yl); q.bar([4, 4.6, 0.3], [6, 1.9, 0.3], 0.38, Yl); q.box(5.5, 6.6, -0.3, 0.9, 0.9, 1.9, Dk);
+    q.bar([1.1, 1.9, 0.3], [5.2, 7.2, 0.3], 0.5, Dk); q.bar([5.2, 7.2, 0.3], [7.4, 1.6, 0.3], 0.36, Dk); q.bar([2.2, 2.4, 0.3], [4.2, 5.2, 0.3], 0.16, 0xb9bcbe); q.box(6.9, 8, -0.3, 0.9, 0.5, 1.6, Dk);
   }
 
-  // --- kandelabry (pięć kloszy) i wysokie maszty z czterema oprawami ---
+  // --- kandelabry (pięć kloszy) i wysokie maszty z pięcioma oprawami ---
   const HOT = [3, 2.9, 2.6], IRON = [0.09, 0.10, 0.10], GRAPH = [0.13, 0.145, 0.15];
   for (const [x, z] of CANDELABRA) {
     L.lathe(x, z, [[0.5, 1.5], [0.42, 1.75], [0.36, 1.95], [0.33, 3.4], [0.28, 5.1], [0.33, 5.2], [0.3, 5.35], [0.46, 5.75], [0.5, 5.9], [0, 5.9]], 16, 0xb3b0a8);
+    { const q = new Carver({ x, z, angle: 70 }); q.mb = L.mb; for (const s of [-1, 1]) { q.box(s * 0.62, s * 0.645, -0.42, 0.42, 0.62, 1.3, IRON); q.box(-0.42, 0.42, s * 0.62, s * 0.645, 0.62, 1.3, IRON); q.box(s * 0.645, s * 0.655, -0.24, 0.24, 0.78, 1.14, [0.05, 0.055, 0.055]); q.box(-0.24, 0.24, s * 0.645, s * 0.655, 0.78, 1.14, [0.05, 0.055, 0.055]); } q.box(-0.7, 0.7, -0.7, 0.7, 1.46, 1.56, 0xb9b6ae); }
     L.lathe(x, z, [[0.12, 5.9], [0.2, 6.1], [0.07, 6.35], [0.06, 7.1]], 10, IRON);
     const bulb = (u, v, y) => { L.lathe(u, v, [[0.05, y - 0.12], [0.16, y]], 8, IRON); L.lathe(u, v, [[0.14, y], [0.23, y + 0.2], [0.2, y + 0.5], [0.09, y + 0.72]], 10, HOT); L.lathe(u, v, [[0.12, y + 0.7], [0.05, y + 0.85], [0, y + 0.98]], 8, IRON); };
     for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.2832 + 0.35, u = Math.cos(a), v = Math.sin(a); L.bar([x + u * 0.1, 6.15, z + v * 0.1], [x + u * 0.5, 6.05, z + v * 0.5], 0.07, IRON); L.bar([x + u * 0.5, 6.05, z + v * 0.5], [x + u * 0.68, 6.4, z + v * 0.68], 0.06, IRON); bulb(x + u * 0.68, z + v * 0.68, 6.5); }
     bulb(x, z, 7.2);
   }
-  for (const [x, z] of [[231, -15], [166.5, -35.5], [184.5, -8.4], [134.4, 17.4], [228.6, -44.4], [154.5, -67.3], [217, -74]]) {
+  for (const [x, z] of MASTS) {
     L.lathe(x, z, [[0.16, 0], [0.16, 0.7], [0.1, 0.75], [0.075, 9.6], [0, 9.7]], 10, GRAPH);
     L.lathe(x, z, [[0.1, 6.3], [0.36, 6.33], [0.36, 6.55], [0.1, 6.58]], 12, GRAPH);
-    for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.2832 + 0.35, u = x + Math.cos(a) * 0.62, v = z + Math.sin(a) * 0.62; L.bar([x, 9.35, z], [u, 9.5, v], 0.06, GRAPH); L.lathe(u, v, [[0.1, 9.62], [0.17, 9.55], [0.17, 9.3]], 10, GRAPH); L.lathe(u, v, [[0.155, 9.3], [0.15, 9.02], [0, 9.0]], 10, HOT); }
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.2832 + 0.35, u = x + Math.cos(a) * 0.62, v = z + Math.sin(a) * 0.62; L.bar([x, 9.35, z], [u, 9.5, v], 0.06, GRAPH); L.lathe(u, v, [[0.1, 9.62], [0.17, 9.55], [0.17, 9.3]], 10, GRAPH); L.lathe(u, v, [[0.155, 9.3], [0.15, 9.02], [0, 9.0]], 10, HOT); }
   }
 
   // --- ławki kręgowe z listew wokół drzew, żwir w środku ---
@@ -160,32 +212,46 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     const q = new Carver(TRIBUNE), J = 0.012, tone = () => { const g = 0.50 + rand() * 0.17; return [g, g * (0.985 + rand() * 0.01), g * (0.94 + rand() * 0.03)]; }; q.mb = G.mb;
     const course = (y0, y1, at, o, len) => { for (let t = -rand() * 0.7; t < 1 - 1e-6;) { const w = (0.75 + rand() * 0.75) / len, a = Math.max(0, t) + J / len, b = Math.min(1, t + w) - J / len; if (b - a > 0.02 / len) q.face([at(a, y0 + J), at(b, y0 + J), at(b, y1 - J), at(a, y1 - J)], tone(), o); t += w; } };
     const mix = (a, b, t) => a + (b - a) * t, e = 0.02;
-    for (let i = 0; i < 5; i++) { // ściana frontowa i skośne końce, pięć warstw
-      const Yc = [i * 0.5, i * 0.5 + 0.5], U = (y) => mix(12.9, 12.1, y / 2.5), V = (y) => mix(-7.4, -7.05, y / 2.5) - e;
-      course(...Yc, (t, y) => [mix(-U(y), U(y), t), y, V(y)], [0, 0.1, -1], 25); for (const s of [-1, 1]) course(...Yc, (t, y) => [s * (U(y) + e), y, mix(V(y), -5.2, t)], [s, 0.1, 0], 2.2);
-      if (i * 0.5 < 2.2) for (const s of [-1, 1]) course(Yc[0], Math.min(2.3, Yc[1]), (t, y) => [s * (12.1 + e), y, mix(-5.2, 2.6, t)], [s, 0, 0], 7.8);
+    const U = (y) => mix(12.95, 12.4, Math.min(1, y / 2.5)), V = (y) => mix(-4.72, -4.45, Math.min(1, y / 2.5)) - e;
+    for (let i = 0; i < 4; i++) { // ściana frontowa i skośne końce, cztery warstwy
+      const Yc = [i * 0.625, i * 0.625 + 0.625];
+      course(...Yc, (t, y) => [mix(-U(y), U(y), t), y, V(y)], [0, 0.1, -1], 25); for (const s of [-1, 1]) course(...Yc, (t, y) => [s * (U(y) + e), y, mix(V(y), -3.4, t)], [s, 0.1, 0], 1.3);
+      if (i < 3) for (const s of [-1, 1]) { const top = Math.min(2.2, Yc[1]); course(Yc[0], top, (t, y) => [s * (12.95 + e), y, mix(-4, 5.6, t)], [s, 0, 0], 9.6); course(Yc[0], top, (t, y) => [s * (12.5 + 0.45 * (2 * t - 1)), y, 5.6 + e], [0, 0, 1], 0.9); }
     }
-    for (const [a, b] of [[2.5, 2.9], [2.9, 3.3]]) course(a, b, (t, y) => { const k = (y - 2.5) / 0.8; return [mix(-11.2, 11.2, t) * mix(1, 0.973, k), y, mix(-6.75, -6.6, k) - e]; }, [0, 0.1, -1], 22);
-    q.box(-10.95, 10.95, -6.68, -5.2, 3.3, 3.42, 0xc9c8c1, { bottom: true }); q.box(-12.2, 12.2, -7.1, -6.62, 2.5, 2.56, 0xc4c3bc);
+    course(2.5, 3.1, (t, y) => { const k = (y - 2.5) / 0.6; return [mix(-12.1, 12.1, t) * mix(1, 0.992, k), y, mix(-4.3, -4.22, k) - e]; }, [0, 0.1, -1], 24);
+    q.box(-12.15, 12.15, -4.36, -3.36, 3.1, 3.24, 0xb7b5ad, { bottom: true }); for (const s of [-1, 1]) q.box(s * 12.1, s * 12.5, -4.5, -3.4, 2.5, 2.56, 0xb7b5ad);
+    // Mury boczne: skos od niskiego cokołu przy schodach do korony, gzyms i dwa równoległe pasy.
+    const PR = [[5.6, 2.2], [4.4, 2.2], [1, 3.02], [-3.9, 3.12]];
+    for (const s of [-1, 1]) {
+      const o = s * (12.95 + e), n = s * 12.03; for (const [x, k] of [[o, s], [n, -s]]) { q.face([[x, 2.2, 4.4], [x, 2.2, -3.9], [x, 3.12, -3.9], [x, 3.02, 1]], [0.57, 0.56, 0.54], [k, 0, 0]); }
+      for (let i = 0; i < 3; i++) { const [v0, y0] = PR[i], [v1, y1] = PR[i + 1]; q.face([[n - s * 0.05, y0 + 0.13, v0 + (i ? 0 : 0.06)], [o + s * 0.05, y0 + 0.13, v0 + (i ? 0 : 0.06)], [o + s * 0.05, y1 + 0.13, v1], [n - s * 0.05, y1 + 0.13, v1]], 0xb7b5ad, [0, 1, 0]); for (const [x, k] of [[o + s * 0.05, s], [n - s * 0.05, -s]]) q.face([[x, y0, v0 + (i ? 0 : 0.06)], [x, y1, v1], [x, y1 + 0.13, v1], [x, y0 + 0.13, v0 + (i ? 0 : 0.06)]], 0xaeaca4, [k, 0, 0]); for (const d of [0.42, 0.62]) q.bar([o, y0 - d, v0], [o, y1 - d, v1], 0.045, 0xb3b1a9); }
+      q.box(n - s * 0.05, o + s * 0.05, 5.62, 5.68, 2.2, 2.33, 0xaeaca4);
+    }
+    // Stalowa tablica z historią trybuny na czole południowego muru (treść umowna).
+    q.box(12.12, 12.9, 5.62, 5.65, 1.05, 2.05, 0x6f7173); q.box(12.18, 12.84, 5.65, 5.655, 1.68, 1.98, 0xb9bcbf); q.box(12.18, 12.84, 5.655, 5.658, 1.68, 1.78, 0x66696c); for (let k = 0; k < 9; k++) q.box(12.18, 12.48 - (k % 3) * 0.03, 5.65, 5.655, 1.13 + k * 0.055, 1.145 + k * 0.055, 0xa7aaac), q.box(12.54, 12.84 - ((k + 1) % 3) * 0.03, 5.65, 5.655, 1.13 + k * 0.055, 1.145 + k * 0.055, 0xa7aaac);
+    // Rurowe poręcze przy schodach (jeden bieg wzdłuż środkowej donicy, drugi przy południowej).
+    for (const u of [2.36, 8.84]) { const L = [[5.3, TRYB.h0], [3.1, TRYB.h1], [1.5, TRYB.h1], [-0.1, TRYB.h2], [-0.6, TRYB.h2]]; for (let i = 0; i < L.length - 1; i++) { q.bar([u, L[i][1] + 0.9, L[i][0]], [u, L[i + 1][1] + 0.9, L[i + 1][0]], 0.045, 0x3a3f42); q.bar([u, L[i][1], L[i][0]], [u, L[i][1] + 0.9, L[i][0]], 0.04, 0x3a3f42); } }
+    // Jaśniejsze czoła stopni i obrzeża donic.
+    for (const [a, b, v0, v1, y] of TRYB.beds) { const R = 0x9a978f, m = 0.28; q.box(a, b, v0, v0 + m, y, y + 0.05, R); q.box(a, b, v1 - m, v1, y, y + 0.05, R); q.box(a, a + m, v0 + m, v1 - m, y, y + 0.05, R); q.box(b - m, b, v0 + m, v1 - m, y, y + 0.05, R); q.box(a + m, b - m, v0 + m, v1 - m, y, y + 0.02, 0x4a4036); }
   }
-  // Drewniane siedziska na donicach trybuny.
-  { const q = new Carver(TRIBUNE); q.mb = G.mb; for (const [a, b] of [[-9.6, -4.8], [4.4, 9.4]]) for (let i = 0; i < 3; i++) q.box(a, b, 4.55 + i * 0.14, 4.66 + i * 0.14, 0.95, 1.0, 0x8a5a33); for (const s of [-1, 1]) for (const v of [2.2]) q.box(s * 11.4 - 0.75, s * 11.4 + 0.75, v - 7.5, v + 0.4, 2.3, 2.42, 0xc8c7c1); }
 
   // --- byliny: rabaty przy muzeum, w pasie przed trybuną i w donicach ---
   const spots = [], put = (x, z, s, y = 0) => spots.push([x, y, z, s]);
   for (const f of BEDS) { const r = ring(f), [x0, z0, x1, z1] = bounds(r); for (let x = x0; x < x1; x += 0.62) for (let z = z0; z < z1; z += 0.62) { const a = x + (rand() - 0.5) * 0.5, b = z + (rand() - 0.5) * 0.5; if (inPolygon(a, b, [r])) put(a, b, 0.75 + rand() * 0.7); } }
-  { const q = new Carver(TRIBUNE), W = (u, v, s, y) => put(...q.world(u, v), s, y); for (let u = -10.5; u < 10.6; u += 0.5) if (rand() > 0.62) W(u + rand() * 0.3, -7.75 - rand() * 0.3, 0.7 + rand() * 0.8, 0);
-    for (const [a, b] of [[-9.6, -4.8], [4.4, 9.4]]) for (let u = a; u < b; u += 0.5) for (const v of [2.6, 3.2, 3.9]) W(u, v + rand() * 0.3, 0.9 + rand() * 1.3, 0.95); for (let u = -2.7; u < 2; u += 0.45) W(u, -3.8, 1 + rand(), 2.5); }
+  for (const r of MEBLE.beds) { const [x0, z0, x1, z1] = bounds(r[0]); for (let x = x0 + 0.3; x < x1; x += 0.62) for (let z = z0 + 0.3; z < z1; z += 0.62) { const a = x + (rand() - 0.5) * 0.4, b = z + (rand() - 0.5) * 0.4; if (Math.sin(a * 0.9 + Math.sin(b * 0.7) * 2) + Math.sin(b * 1.1 + a * 0.3) > -0.35 && rand() > 0.25 && inPolygon(a, b, r)) put(a, b, 0.5 + rand() * 0.75); } }
+  { const q = new Carver(TRIBUNE), W = (u, v, s, y) => put(...q.world(u, v), s, y); for (let u = -9; u < 4.8; u += 0.45) if (rand() > 0.4) { W(u + rand() * 0.3, -4.95 - rand() * 0.3, 0.7 + rand() * 0.8, 0); if (rand() < 0.25) for (let k = 0; k < 4; k++) W(u + (rand() - 0.5) * 0.35, -4.78, 0.7 + rand() * 0.4, 0.35 + k * 0.32); } // pnącza na ścianie od Marszałkowskiej
+    for (const [a, b, c, d, y] of TRYB.beds) for (let u = a + 0.5; u < b - 0.4; u += 0.55) for (let v = c + 0.42; v < d - 0.35; v += 0.55) if (rand() > 0.18) W(u + (rand() - 0.5) * 0.3, v + (rand() - 0.5) * 0.2, 0.8 + rand() * (y > 2 ? 1.5 : 0.9), y); }
   const p = [], cl = [], tone = new THREE.Color(); // kępa: osiem dwustronnych źdźbeł i kilka kwiatów
   const tri = (a, b, c, k) => { p.push(...a, ...b, ...c, ...a, ...c, ...b); for (let i = 0; i < 6; i++) cl.push(k.r, k.g, k.b); };
   for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.10 + 0.24 * ((i * 0.37) % 1), h = 0.34 + 0.26 * ((i * 0.61) % 1), w = 0.075, cx = Math.cos(a), cz = Math.sin(a); tone.setHSL(0.23 + 0.05 * ((i * 0.7) % 1), 0.42, 0.20 + 0.10 * ((i * 0.43) % 1)); tri([cx * 0.05 - cz * w, 0, cz * 0.05 + cx * w], [cx * 0.05 + cz * w, 0, cz * 0.05 - cx * w], [cx * r * 1.7, h, cz * r * 1.7], tone); }
-  for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.4, x = Math.cos(a) * 0.2, z = Math.sin(a) * 0.2, y = 0.52 + i * 0.05; tone.setRGB(1, 1, 1); tri([x - 0.05, y, z], [x + 0.05, y, z + 0.03], [x, y + 0.11, z + 0.02], tone); tri([x, y, z - 0.05], [x + 0.02, y, z + 0.05], [x, y + 0.1, z], tone); }
+  for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.4, x = Math.cos(a) * 0.2, z = Math.sin(a) * 0.2, y = 0.52 + i * 0.05; tone.setRGB(0.62, 0.58, 0.54); if (i > 1) continue; tri([x - 0.035, y, z], [x + 0.035, y, z + 0.02], [x, y + 0.09, z + 0.02], tone); tri([x, y, z - 0.035], [x + 0.02, y, z + 0.035], [x, y + 0.08, z], tone); }
   const tuft = new THREE.BufferGeometry(); tuft.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); tuft.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); tuft.computeVertexNormals();
   { const N = tuft.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, N.getX(i) * 0.3, 0.95, N.getZ(i) * 0.3); }
   const beds = new THREE.InstancedMesh(tuft, propMaterial, spots.length), o = new THREE.Object3D(), TINT = [0xffffff, 0xd9c7f2, 0xf3e6b0, 0xe8c4d6, 0xe2f0d0].map((c) => new THREE.Color(c));
   spots.forEach(([x, y, z, s], i) => { o.position.set(x, y, z); o.rotation.y = rand() * 6.28; o.scale.setScalar(s); o.updateMatrix(); beds.setMatrixAt(i, o.matrix); beds.setColorAt(i, TINT[Math.floor(rand() * TINT.length)]); });
   beds.receiveShadow = true; beds.computeBoundingSphere(); out.push(beds);
 
-  out.push(G.mesh(propMaterial), L.mesh(lampMaterial));
+  const yard = B.mesh(propMaterial); yard.name = 'plac budowy'; yard.userData.lod = { at: 170, near: yard.geometry, far: null }; yard.boundingSphere = yard.geometry.boundingSphere;
+  out.push(yard, G.mesh(propMaterial), L.mesh(lampMaterial));
   return out;
 }

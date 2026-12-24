@@ -1,9 +1,10 @@
 // Siatki wyposażenia placu (dane i kolizje: ../plac-meble.js): fotele i leżaki jako instancje, reszta w jednej siatce. Znikają z daleka.
 import * as THREE from 'three';
-import { MEBLE } from '../plac-meble.js';
+import { MEBLE, onPlac } from '../plac-meble.js';
+import { TRIBUNE } from '../muzeum-sztuki.js';
 import { Carver } from './rzezbiarz.js';
 
-const PIPE = 0x3e4749, WOOD = [0x7d4a30, 0x885438, 0x70412a], ROPE = 0xc2a878, GRANITE = 0xb9b7b0;
+const PIPE = 0x3e4749, WOOD = [0x7d4a30, 0x885438, 0x70412a], ROPE = 0x26282a, GRANITE = 0xb9b7b0;
 
 // Fotel: rurowa rama ze skośnymi nogami i podłokietnikami, siedzisko i oparcie z listew. Przód w stronę +u.
 function chair() {
@@ -31,11 +32,8 @@ const instanced = (g, mat, list, name, at) => {
   m.name = name; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at, near: g, far: null }; return m;
 };
 
-// Litery z prostych pociągnięć w polu 0…1 × 0…1, szeryfowe zakończenia dodaje strokes().
-const GLYPH = { W: [0.95, [[0, 1, 0.24, 0], [0.24, 0, 0.47, 0.92], [0.47, 0.92, 0.71, 0], [0.71, 0, 0.95, 1]]], A: [0.8, [[0, 0, 0.4, 1], [0.4, 1, 0.8, 0], [0.17, 0.36, 0.63, 0.36]]], R: [0.62, [[0, 0, 0, 1], [0, 1, 0.38, 1], [0.38, 1, 0.55, 0.86], [0.55, 0.86, 0.55, 0.64], [0.55, 0.64, 0.38, 0.5], [0.38, 0.5, 0, 0.5], [0.3, 0.5, 0.62, 0]]], S: [0.55, [[0.53, 0.86, 0.38, 1], [0.38, 1, 0.16, 1], [0.16, 1, 0.02, 0.86], [0.02, 0.86, 0.04, 0.66], [0.04, 0.66, 0.5, 0.4], [0.5, 0.4, 0.54, 0.18], [0.54, 0.18, 0.4, 0], [0.4, 0, 0.14, 0], [0.14, 0, 0, 0.15]]], Z: [0.62, [[0.02, 1, 0.6, 1], [0.6, 1, 0, 0], [0, 0, 0.62, 0]]] };
-
 export default function placMeble({ propMaterial }) {
-  const out = [], c = new Carver(), { chairs, deck, taps, pillars, ropes, letters } = MEBLE;
+  const out = [], c = new Carver(), { chairs, deck, taps, pillars, ropes, bowls, rails, cubes, frames, table } = MEBLE;
   if (chairs.length) out.push(instanced(chair(), propMaterial, chairs, 'fotele placu', 90));
   if (deck.length) { const m = instanced(deckchair(), propMaterial, deck, 'leżaki', 110), T = [0x4fae6a, 0xf0efe9, 0x5b93c9].map((k) => new THREE.Color(k)); deck.forEach((d, i) => m.setColorAt(i, T[d[3]])); out.push(m); }
   for (const [x, z] of taps) { // poidełko: zielona karbowana misa na stalowej nodze
@@ -48,16 +46,36 @@ export default function placMeble({ propMaterial }) {
     for (let i = 0; i < 4; i++) { C.box(-0.27, 0.27, -0.27, 0.27, hs[i] + 0.04, hs[i + 1] - 0.03, i % 2 ? GRANITE : 0xc3c1ba, { bottom: true }); }
     for (const s of [-1, 1]) { C.box(-0.22, 0.22, s * 0.27, s * 0.282, 1.0 + 0.62, 2.26, 0x77797b); C.box(-0.18, 0.06, s * 0.282, s * 0.286, 1.86, 2.2, 0xc9cbd6); C.box(-0.12, -0.09, s * 0.286, s * 0.288, 1.88, 2.18, 0x86889a); C.box(-0.17, 0.05, s * 0.286, s * 0.288, 2.0, 2.03, 0x86889a); for (let k = 0; k < 5; k++) C.box(-0.18, 0.18 - (k % 3) * 0.05, s * 0.282, s * 0.286, 1.68 + k * 0.032, 1.69 + k * 0.032, 0xd4d5d6); }
   }
-  for (const pts of ropes) pts.forEach(([x, z], i) => { // cienkie słupki i lina ze zwisem
-    c.bar([x, 0, z], [x, 0.56, z], 0.035, 0x55595b); const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - x, q[1] - z); if (L > 4.5 || L < 0.3) return;
-    const P = (t) => [x + (q[0] - x) * t, 0.53 - 0.32 * t * (1 - t), z + (q[1] - z) * t]; for (let k = 0; k < 4; k++) c.bar(P(k / 4), P((k + 1) / 4), 0.024, ROPE);
+  for (const pts of ropes) pts.forEach(([x, z], i) => { // słupki i napięta czarna taśma, tak jak w czerwcu 2026 (rok wcześniej były tam liny)
+    c.bar([x, 0, z], [x, 0.6, z], 0.05, 0x6a5443); const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - x, q[1] - z); if (L > 4.5 || L < 0.3) return;
+    const n = [((q[1] - z) / L), 0, (-(q[0] - x)) / L]; for (const s of [1, -1]) c.face([[x, 0.53, z], [q[0], 0.53, q[1]], [q[0], 0.585, q[1]], [x, 0.585, z]].map((p) => [p[0] + n[0] * s * 0.028, p[1], p[2] + n[2] * s * 0.028]), ROPE, n.map((v) => v * s));
   });
-  if (letters) { // czerwony napis „WARSZAWA” na trzech stojakach
-    const C = new Carver({ x: letters.x, z: letters.z, angle: letters.a }), H = 1.15, RED = 0xc11f24, DARK = 0x33383a, text = 'WARSZAWA', gap = 0.16, wide = [...text].reduce((s, ch) => s + GLYPH[ch][0] * H + gap, -gap); C.mb = c.mb;
-    let u = wide / 2; // czytany od strony Marszałkowskiej (−v), więc biegnie w stronę −u
-    for (const ch of text) { const [w, st] = GLYPH[ch], f = (a, b, d) => [u - a * H, 1.25 + b * H, d]; for (const [a, b, p, q] of st) { const thick = Math.abs(p - a) < 0.02 || p > a === q < b ? 0.15 : 0.1; for (const d of [-0.05, 0.05]) C.bar(f(a, b, d), f(p, q, d), thick, RED); } if (ch !== 'S' && ch !== 'Z') for (const [a, b] of st.flatMap((s) => [[s[0], s[1]], [s[2], s[3]]]).filter(([, b]) => b === 0 || (b === 1 && ch === 'W'))) C.bar(f(a - 0.1, b, 0), f(a + 0.1, b, 0), 0.075, RED); u -= w * H + gap; }
-    for (const s of [-3.4, 0, 3.4]) { C.bar([s, 0.03, 0.12], [s, 2.35, 0.12], 0.09, DARK); C.bar([s, 0.04, -0.6], [s, 0.04, 0.7], 0.09, DARK); C.bar([s, 0.05, -0.5], [s, 0.8, 0.12], 0.06, DARK); C.bar([s, 0.05, 0.62], [s, 0.8, 0.12], 0.06, DARK); } C.bar([-wide / 2, 1.3, 0.12], [wide / 2, 1.3, 0.12], 0.06, DARK); C.bar([-wide / 2, 2.25, 0.12], [wide / 2, 2.25, 0.12], 0.06, DARK);
+  if (table) { // stół z jasnych belek na czarnych klockach, po obu stronach ławy
+    const C = new Carver(TRIBUNE), { u: [a, b], v, n } = table, L = (b - a) / n, OAK = [0xc79a5f, 0xbf9156, 0xcfa469], IRON = 0x1f2122; C.mb = c.mb;
+    for (let i = 0; i < n; i++) {
+      const u0 = a + i * L + 0.015, u1 = a + (i + 1) * L - 0.015;
+      for (let k = 0; k < 4; k++) C.box(u0, u1, v - 0.4 + k * 0.203, v - 0.4 + k * 0.203 + 0.19, 0.69, 0.76, OAK[(i + k) % 3], { bottom: true });
+      for (const s of [-1, 1]) for (let k = 0; k < 2; k++) C.box(u0, u1, v + s * 0.86 - 0.18 + k * 0.185, v + s * 0.86 - 0.18 + k * 0.185 + 0.172, 0.4, 0.46, OAK[(i + k + 1) % 3], { bottom: true });
+    }
+    for (let i = 0; i <= n; i++) { const u = a + Math.min((b - a) - 0.25, Math.max(0.25, i * L)); C.box(u - 0.16, u + 0.16, v - 0.3, v + 0.3, 0, 0.69, IRON); for (const s of [-1, 1]) C.box(u - 0.14, u + 0.14, v + s * 0.86 - 0.15, v + s * 0.86 + 0.15, 0, 0.4, IRON); C.box(u - 0.05, u + 0.05, v - 0.8, v + 0.8, 0.06, 0.14, IRON); }
   }
-  if (c.mb.count) { const m = c.mesh(propMaterial); m.name = 'wyposażenie placu'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 60, near: m.geometry, far: null }; out.push(m); }
+  for (const [x, z] of bowls) { // płytkie betonowe misy
+    c.lathe(x, z, [[0.24, 0], [0.26, 0.06], [0.52, 0.24], [0.66, 0.4], [0.68, 0.44], [0.62, 0.44], [0.58, 0.38], [0, 0.4]], 24, 0xb1aca1); c.lathe(x, z, [[0.58, 0.39], [0.3, 0.43], [0, 0.44]], 14, 0x43382b);
+    for (let i = 0; i < 44; i++) { // kępki wąskich liści i kilka kwiatów
+      const a = i * 2.4, r = 0.078 * Math.sqrt(i + 1), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, h = 0.13 + ((i * 37) % 11) * 0.013, C = i % 7 ? [0x47602c, 0x5b7436, 0x3c5327][i % 3] : 0x9a5a86;
+      for (let k = 0; k < 3; k++) { const t = a + k * 2.1, tip = [px + Math.cos(t) * 0.1, 0.42 + h, pz + Math.sin(t) * 0.1], w = [-Math.sin(t) * 0.03, Math.cos(t) * 0.03]; for (const q of [1, -1]) c.face([[px + w[0], 0.42, pz + w[1]], [px - w[0], 0.42, pz - w[1]], tip], C, [Math.cos(t) * -q * 0.5, q, Math.sin(t) * -q * 0.5]); }
+    }
+  }
+  { // poręcze przy stopniach: rząd czarnych słupków z pochwytem
+    const C = new Carver(TRIBUNE), K = 0x24272a; C.mb = c.mb; for (const u of rails) { for (let i = 0; i < 7; i++) C.bar([u, 0, 57.8 + i * 0.42], [u, 0.93, 57.8 + i * 0.42], 0.055, K); C.bar([u, 0.95, 57.62], [u, 0.95, 60.5], 0.075, K); }
+  }
+  for (const [x, z, a] of cubes) { const C = new Carver({ x, z, angle: a }); C.mb = c.mb; C.box(-0.42, 0.42, -0.95, 0.95, 0.03, 0.44, 0xe3b410, { top: 0xeec02a }); }
+  // Plenerowa wystawa: czarne ramy na okrągłych stopach, po obu stronach umowne czarno-białe kadry.
+  frames.forEach(([x, z, a], i) => {
+    const C = new Carver({ x, z, angle: a }), K = 0x17181a, g = (n) => { const v = 0.05 + 0.5 * (((i * 53 + n * 97) % 89) / 89); return [v, v, v * 0.98]; }; C.mb = c.mb;
+    for (const u of [-0.62, 0.62]) { C.lathe(u, 0, [[0.27, 0], [0.27, 0.07], [0, 0.09]], 14, K); C.bar([u, 0, 0], [u, 2.1, 0], 0.045, K); } for (const y of [1.18, 2.08]) C.bar([-0.62, y, 0], [0.62, y, 0], 0.035, K);
+    for (const s of [-1, 1]) { const f = (u0, u1, y0, y1, k, e) => C.face([[u0, y0, s * e], [u1, y0, s * e], [u1, y1, s * e], [u0, y1, s * e]], k, [0, 0, s]); f(-0.58, 0.58, 1.22, 2.04, 0xe8e6e0, 0.008); f(-0.52, 0.52, 1.28, 1.98, g(1), 0.011); f(-0.52, 0.52, 1.28, 1.28 + 0.2 + 0.1 * (i % 3), g(4), 0.014); for (let k = 0; k < 3; k++) { const u = -0.36 + k * 0.3 + (i % 2) * 0.06; f(u, u + 0.12 + 0.05 * (k % 2), 1.32, 1.6 + ((i * 7 + k * 5) % 5) * 0.06, g(6 + k), 0.017); } }
+  });
+  if (c.mb.count) { const m = c.mesh(propMaterial); m.name = 'wyposażenie placu'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 95, near: m.geometry, far: null }; out.push(m); }
   return out;
 }

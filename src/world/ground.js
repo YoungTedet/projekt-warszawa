@@ -30,7 +30,7 @@ let plants = null;
 export function buildGround(tile) {
   const L = Object.fromEntries(LAYERS.map((k) => [k, new MeshBuilder(COORDS.has(k))]));
   const lawns = [], cover = [], lines = [];
-  edging(L.path, tile.areas.filter((a) => a.k === 'grass').map((a) => a.r.map(unpack)));
+  edging(L.path, tile.edging ?? []);
   for (const a of tile.areas) { const [k, c] = AREA[a.k], r = a.r.map(unpack); polygon(L[k], earcut, r, 0, c); if (a.k === 'grass') lawns.push(r); else if (k !== 'parking') cover.push(r); }
   const beds = plantBeds(lawns);
   for (const r of beds) polygon(L.bed, earcut, r, 0, C.bed);
@@ -59,8 +59,8 @@ export function buildGround(tile) {
   for (const g of tile.sedum ?? []) { const p = unpack(g.p); roadRibbon(L.trackBed, p, g.w / 100, C.sedum, 2, 3); }
   drawMarkings(L.marks, tile, C.mark);
   // Linie miejsc postojowych na placach parkingowych: po obu stronach stanowiska, wspólne dla sąsiadów.
-  const drawn = new Set(), cars = tile.cars ?? [];
-  if (lots.length) for (let i = 0; i < cars.length; i += 3) {
+  const drawn = new Set();
+  if (lots.length) for (const cars of [tile.cars ?? [], tile.bays ?? []]) for (let i = 0; i < cars.length; i += 3) { // bays: puste stanowiska
     const x = cars[i] / 100, z = cars[i + 1] / 100, a = cars[i + 2] / 1000, c = Math.cos(a), s = Math.sin(a); if (!lots.some((r) => inPolygon(x, z, r))) continue;
     for (const k of [-1.3, 1.3]) { const X = x - s * k, Z = z + c * k, id = `${Math.round(X / 0.7)},${Math.round(Z / 0.7)}`; if (drawn.has(id)) continue; drawn.add(id); plate(L.marks, X, Z, a, 5, 0.1, C.mark); }
   }
@@ -131,12 +131,12 @@ function roadRibbon(mb, pts, width, col, lane, flat = 0, wear) {
     run += L;
   }
 }
-// Chodnik: faktura tła (kod 0), więc łączy się z nim bez szwu; `runs` to odcinki przez trawnik, gdzie dostaje płyty (1) i obrzeże (5).
+// Chodnik: faktura tła (kod 0), więc łączy się z nim bez szwu; `runs` to odcinki przez trawnik, gdzie dostaje płyty (1); obrzeże daje edging.
 function walkway(mb, pts, w, runs = []) {
   const strip = (p, width, col, code, ends) => { let s = 0; for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, at = (u, t) => mb.vert(ax + ux * u - uz * t, 0, az + uz * u + ux * t, 0, 1, 0, col, s + u, 1, 0, code), h = width / 2, a = at(0, h), b = at(0, -h), c = at(L, -h), d = at(L, h); mb.tri(a, c, b); mb.tri(a, d, c); s += L;
     for (const [u, turn, end] of [[0, Math.PI / 2, i === 1], [L, -Math.PI / 2, i === p.length - 1]]) { if (end && !ends) continue; const o = at(u, 0), first = mb.count; for (let k = 0; k <= 5; k++) { const t = turn + (k / 5) * Math.PI; at(u + Math.cos(t) * h, Math.sin(t) * h); } for (let k = 0; k < 5; k++) mb.tri(o, first + k + 1, first + k); } } };
   strip(pts, w, C.ground, 0, true);
-  for (let i = 0; i < runs.length; i += 2) { const p = part(pts, runs[i] / 100, runs[i + 1] / 100); strip(p, w + 0.16, C.kerbFlush, 5, false); strip(p, w, C.ground, 1, false); }
+  for (let i = 0; i < runs.length; i += 2) { const p = part(pts, runs[i] / 100, runs[i + 1] / 100); strip(p, w, C.ground, 1, false); }
 }
 // Kawałek łamanej między odległościami a i b od początku.
 export function part(pts, a, b) {
@@ -144,20 +144,19 @@ export function part(pts, a, b) {
   for (let i = 1; i < pts.length; i++) { const P = pts[i - 1], Q = pts[i], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]); if (L < 1e-6) continue; const at = (t) => [P[0] + ((Q[0] - P[0]) * t) / L, P[1] + ((Q[1] - P[1]) * t) / L]; if (s + L > a && s < b) { if (!out.length) out.push(at(Math.max(0, a - s))); out.push(at(Math.min(L, b - s))); } s += L; }
   return out;
 }
-// Kamienne obrzeże trawników; wspólne granice dwóch trawników zostają bez niego.
-function edging(mb, lawns) {
-  const lawn = (x, z) => lawns.some((r) => inPolygon(x, z, r));
-  for (const rings of lawns) for (const r of rings) r.forEach((p, i) => {
-    const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.05) return;
-    const ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; if (lawn(mx - uz * 0.25, mz + ux * 0.25) && lawn(mx + uz * 0.25, mz - ux * 0.25)) return; const at = (u, t) => mb.vert(p[0] + ux * u - uz * t, 0, p[1] + uz * u + ux * t, 0, 1, 0, C.kerbFlush, u, 1, 0, 5), a = at(-0.05, 0.05), b = at(-0.05, -0.05), c = at(L + 0.05, -0.05), d = at(L + 0.05, 0.05); mb.tri(a, c, b); mb.tri(a, d, c);
-  });
+// Kamienne obrzeże trawników (odcinki z data/lawns.js, liczone dla całego miasta).
+function edging(mb, e) {
+  for (let i = 0; i < e.length; i += 4) {
+    const px = e[i], pz = e[i + 1], L = Math.hypot(e[i + 2] - px, e[i + 3] - pz); if (!(L > 0.05)) continue;
+    const ux = (e[i + 2] - px) / L, uz = (e[i + 3] - pz) / L, at = (u, t) => mb.vert(px + ux * u - uz * t, 0, pz + uz * u + ux * t, 0, 1, 0, C.kerbFlush, u, 1, 0, 5), a = at(-0.05, 0.05), b = at(-0.05, -0.05), c = at(L + 0.05, -0.05), d = at(L + 0.05, 0.05); mb.tri(a, c, b); mb.tri(a, d, c);
+  }
 }
 // Wyokrąglony narożnik skrzyżowania: asfalt między rogiem P a łukiem stycznym w A i B.
 function corner(mb, [px, pz, ax, az, bx, bz]) {
   const cut = Math.hypot(ax - px, az - pz), ux = (px - ax) / cut, uz = (pz - az) / cut, vx = (bx - px) / cut, vz = (bz - pz) / cut, turn = Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz), r = cut / Math.tan(turn / 2), ox = ax - uz * r, oz = az + ux * r, a0 = Math.atan2(az - oz, ax - ox), n = Math.max(3, Math.ceil(turn / 0.24));
   const put = (x, z) => mb.vert(x, 0, z, 0, 1, 0, C.road, 0, 0, -1, 0), o = put(px, pz), first = mb.count;
   for (let k = 0; k <= n; k++) put(ox + Math.cos(a0 + (turn * k) / n) * r, oz + Math.sin(a0 + (turn * k) / n) * r);
-  for (let k = 0; k < n; k++) mb.tri(o, first + k + 1, first + k);
+  for (let k = 0; k < n; k++) mb.tri(o, first + k, first + k + 1); // ma patrzeć w górę
 }
 // Krawężnik: lico, wierzch 17 cm i łagodny spadek do poziomu chodnika. Kolizji nie ma, bo ziemia jest płaska.
 // Pas za kamieniem ma tę samą fakturę co nawierzchnia obok, więc chodnik wygląda, jakby leżał równo z krawężnikiem.
@@ -173,8 +172,8 @@ function buildKerbs(list, gutter, slabs = []) {
     for (let i = 1; i < n; i++) {
       const a = v[i - 1], b = v[i], p = N[i - 1], q = N[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.01) continue;
       const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L, ends = [[a, p, s], [b, q, s + L]], cls = a[3], s1 = s;
-      const strip = (d0, y0, d1, y1, nr, col, e0, e1, code, m = mb) => { const o = ends.flatMap(([P, M, t]) => [m.vert(P[0] + M[0] * d0, y0 * P[2], P[1] + M[1] * d0, ...nr, col, t, e0, m === mb ? 0 : -1, code), m.vert(P[0] + M[0] * d1, y1 * P[2], P[1] + M[1] * d1, ...nr, col, t, e1, m === mb ? 0 : -1, code)]); m.tri(o[0], o[2], o[3]); m.tri(o[0], o[3], o[1]); };
-      strip(TOP, 1, SLOPE, 0, [0, 1, 0], BEHIND[cls], 0, 0, cls);
+      const strip = (d0, y0, d1, y1, nr, col, e0, e1, code, m = mb) => { const o = ends.flatMap(([P, M, t]) => [m.vert(P[0] + M[0] * d0, y0 * P[2], P[1] + M[1] * d0, ...nr, col, t, e0, m === mb ? 0 : -1, code), m.vert(P[0] + M[0] * d1, y1 * P[2], P[1] + M[1] * d1, ...nr, col, t, e1, m === mb ? 0 : -1, code)]); m.tri(o[0], o[3], o[2]); m.tri(o[0], o[1], o[3]); }; // wierzch ma patrzeć w górę, a lico na jezdnię
+      { const band = !f[0] && cls < 2; strip(TOP, 1, SLOPE, 0, [0, 1, 0], BEHIND[cls], 0, band ? SLOPE - TOP : 0, band ? 7 : cls); } // przy ulicach opaska z kostki
       strip(0, 0, 0, 1, [nx * 0.8, 0.6, nz * 0.8], C.curb, 0, 0.5, 5); strip(0, 1, TOP, 1, [0, 1, 0], C.curb, 1, 1, 5);
       if (!f[0]) strip(-0.28, 0, 0, 0, [0, 1, 0], C.gutter, 0, 0, 0, gutter);
       s = s1 + L;

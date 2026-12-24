@@ -11,11 +11,26 @@ const HELPERS = `
   vec2 bond(vec2 q, vec2 size, float joint, float freq){ q /= size; q.x += 0.5 * mod(floor(q.y), 2.); vec2 c = floor(q), f = (0.5 - abs(fract(q) - 0.5)) * size;
     float w = max(gpw, 1e-4); return vec2(nHash(c) - 0.5, 1. - smoothstep(joint * 0.5, joint * 0.5 + w, min(f.x, f.y))) * fade(freq); }
   vec3 warm(float t){ return mix(vec3(0.94, 0.985, 1.05), vec3(1.07, 1.01, 0.93), clamp(t + 0.5, 0., 1.)); }`;
-const SLAB = `
-    vec2 q = ${CITY} * gp; vec2 b = bond(q, vec2(0.90, 0.60), 0.010, 1.8);
-    k *= 1. + b.x * 0.17; diffuseColor.rgb *= warm(b.x * 0.9); k *= 1. - 0.42 * b.y;
-    k *= 0.90 + 0.20 * nFbm(gp * 0.16); k *= 1. + (nHash(floor(gp * 90.)) - 0.5) * 0.13 * fade(90.);
-    k *= 1. - 0.13 * smoothstep(0.60, 0.80, nFbm(gp * 0.8 + 5.)); { vec2 g = gp * 4., c = floor(g); k *= 1. - 0.24 * step(0.93, nHash(c)) * (1. - smoothstep(0.07, 0.11, length(fract(g) - 0.5))) * fade(16.); }`;
+// Chodniki różnią się między ulicami (docs/referencje-film.md): granit 60 × 90 przy al. Jana Pawła II, Marszałkowskiej i Świętokrzyskiej,
+// kostka „cegiełka” na rondzie ONZ, beżowe 50 × 50 przy Al. Jerozolimskich, jasne 60 × 60 pod Domami Centrum, a w głębi kwartału zwykły beton 50 × 50.
+// Granice stref leżą na jezdniach i w bryłach. Układ (u, v): zgodny z siatką ulic, u rośnie na wschód, v na południe.
+const PAVING = `
+  void paving(inout vec3 col, inout float k){
+    vec2 q = ${CITY} * gp, size = vec2(0.50), c; float shift = 0., vary = 0.10, lines = 0.30; vec3 tone = vec3(0.90, 0.915, 0.93);
+    if (distance(gp, vec2(-535., -165.)) < 95.) { size = vec2(0.20, 0.10); shift = 0.5; vary = 0.24; lines = 0.36; tone = vec3(0.80, 0.80, 0.81); }
+    else if (q.y > 265.) { shift = 0.5; tone = vec3(1.0, 0.965, 0.91); }
+    else if (q.y < -262. || q.x > 235. && q.x < 312. || q.x < -396. && q.x > -470.) { size = vec2(0.90, 0.60); shift = 0.5; vary = 0.15; tone = vec3(0.75, 0.76, 0.785); }
+    else if (q.x > 311. && q.x < 380.) { size = vec2(0.60); tone = vec3(0.98, 0.98, 0.97); }
+    q /= size; q.x += shift * mod(floor(q.y), 2.); c = floor(q); vec2 f = (0.5 - abs(fract(q) - 0.5)) * size;
+    float w = max(gpw, 1e-4), near = fade(1.1 / size.y), h = nHash(c), old = step(0.955, nHash(c + 37.)) * near; // co dwudziesta płyta wymieniona, więc jaśniejsza
+    col *= tone * mix(vec3(0.985, 1., 1.02), vec3(1.02, 1., 0.975), h); k *= 1. + ((h - 0.5) * vary + 0.13 * old) * near;
+    k *= 1. - lines * near * (1. - smoothstep(0.004, 0.004 + w, min(f.x, f.y)));
+    k *= 0.89 + 0.22 * nFbm(gp * 0.16); k *= 1. - 0.12 * smoothstep(0.58, 0.80, nFbm(gp * 0.8 + 5.)); k *= 1. + (nHash(floor(gp * 90.)) - 0.5) * 0.13 * fade(90.);
+    { vec2 g = gp * 4., e = floor(g); k *= 1. - 0.13 * step(0.95, nHash(e)) * (1. - smoothstep(0.05, 0.09, length(fract(g) - 0.5))) * fade(16.); } // zaschnięte gumy
+  }`;
+const SLAB = 'paving(diffuseColor.rgb, k);';
+// Opaska z drobnej kostki granitowej między krawężnikiem a płytami. rd = [wzdłuż, w poprzek].
+const BAND = 'vec2 b = bond(rd.xy, vec2(0.105, 0.1125), 0.014, 7.); diffuseColor.rgb *= vec3(0.66, 0.665, 0.68) * warm(b.x * 0.8); k *= (1. + b.x * 0.36) * (1. - 0.42 * b.y) * (0.86 + 0.28 * nFbm(gp * 0.4));';
 const SETT = `
     vec2 q = ${CITY} * gp; vec2 b = bond(q, vec2(0.21, 0.12), 0.010, 6.);
     k *= 1. + b.x * 0.42; diffuseColor.rgb *= warm(b.x * 1.3); k *= 1. - 0.45 * b.y;
@@ -87,10 +102,10 @@ const PATTERN = {
       { // plamy oleju: krople w środku pasa, większe na miejscach postoju
         vec2 g = lane ? vec2(q.x / 1.9, n) : q / 2.6, c = floor(g), f = lane ? vec2(fract(g.x) * 1.9, v) : (fract(g) - 0.5) * 2.6; float h = nHash(c + 41.3), r = 0.05 + 0.20 * nHash(c + 5.5);
         vec2 o = f - (lane ? vec2(0.95, 0.) : vec2(0.)) - (vec2(nHash(c + 1.1), nHash(c + 2.2)) - 0.5) * 0.7; float e = length(o) / r + (nVal(gp * 13.) - 0.5) * 0.7;
-        k *= 1. - 0.30 * step(lane ? 0.86 : 0.74, h) * (1. - smoothstep(0.5, 1.05, e)) * fade(3.);
+        k *= 1. - 0.13 * step(lane ? 0.93 : 0.80, h) * (1. - smoothstep(0.1, 1.15, e)) * fade(3.);
       }
     }`,
-  // Chodniki: duże płyty 60 × 90 cm z zaschniętymi gumami.
+  // Chodniki: układ i kolor płyt zależą od ulicy (PAVING).
   slab: SLAB,
   // Ścieżki: 0 jak tło, 1 płyty (przez trawnik), 5 obrzeże.
   walk: `if (rd.w > 4.5) { ${EDGE} } else if (rd.w > 0.5) { ${SLAB} } else { ${BASE} }`,
@@ -116,7 +131,7 @@ const PATTERN = {
   rail: `float v = -rd.y * sign(rd.w), w = max(gpw, 1e-4) * 0.7; float head = smoothstep(-0.040 - w, -0.040 + w, v) * smoothstep(0.022 + w, 0.022 - w, v), groove = smoothstep(0.022 - w, 0.022 + w, v) * smoothstep(0.052 + w, 0.052 - w, v), lip = smoothstep(0.052 - w, 0.052 + w, v) * smoothstep(0.066 + w, 0.066 - w, v);
     kGloss = head; diffuseColor.rgb = vec3(0.045, 0.044, 0.043) + head * vec3(0.40, 0.405, 0.41) * (0.85 + 0.3 * nVal(vec2(rd.x * 0.7, 4.))) + lip * vec3(0.17, 0.15, 0.13) - groove * 0.03;`,
   // Krawężnik i pas za nim: rd.w wybiera nawierzchnię chodnika (jak GROUND w streetscape.js), 5 to kamień.
-  kerb: `if (rd.w > 5.5) { ${PLATFORM} } else if (rd.w > 4.5) {
+  kerb: `if (rd.w > 6.5) { ${BAND} } else if (rd.w > 5.5) { ${PLATFORM} } else if (rd.w > 4.5) {
       float j = abs(fract(rd.x) - 0.5) * 2., w = max(gpw, 1e-4); k *= 1. + (nHash(vec2(floor(rd.x), 3.)) - 0.5) * 0.20 * fade(1.); k *= 1. - 0.5 * smoothstep(0.988 - w * 2., 0.992, j) * fade(3.);
       k *= 1. + (nVal(gp * 120. + rd.y * 90.) - 0.5) * 0.30 * fade(90.); k *= 0.90 + 0.20 * nFbm(gp * 0.9); k *= rd.y < 0.5 ? 0.80 - 0.28 * smoothstep(0.35, 0., rd.y) : 1.; // u dołu ślady opon i brud
     } else if (rd.w > 3.5) { k *= 1. + (nVal(gp * 110.) - 0.5) * 0.34 * fade(110.); }
@@ -171,7 +186,7 @@ export function surfaceMaterial(kind, params = {}) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRoad; varying vec4 rd; varying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz; rd = aRoad;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.; ${NOISE}
-        float gpw; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS}`)
+        float gpw; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS} ${PATTERN[kind].includes('paving(') ? PAVING : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { gpw = max(length(dFdx(gp)), length(dFdy(gp))); float k = 1.; ${PATTERN[kind]} diffuseColor.rgb *= k; }`);
     if (GLOSS[kind]) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', gloss(GLOSS[kind]));

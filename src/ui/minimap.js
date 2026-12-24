@@ -27,10 +27,12 @@ export class Minimap {
   }
   draw(x, z, yaw, altitude) {
     const { ctx, canvas } = this, W = canvas.width, span = this.span * (altitude > 40 ? 2 : 1), k = W / span;
+    if (!this.low?.(ctx, x, z, W / 160, altitude)) { // pod ziemią mapę korytarzy rysuje underground/index.js
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = COLORS.ground; ctx.fillRect(0, 0, W, W);
     ctx.setTransform(k / this.scale, 0, 0, k / this.scale, W / 2 - (x - this.b.minX) * k, W / 2 - (z - this.b.minZ) * k);
     ctx.drawImage(this.map, 0, 0);
+    }
     ctx.setTransform(1, 0, 0, 1, W / 2, W / 2); ctx.rotate(-yaw);
     const s = W / 200;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 46 * s, -Math.PI / 2 - 0.6, -Math.PI / 2 + 0.6); ctx.closePath(); ctx.fillStyle = 'rgba(20,60,130,.16)'; ctx.fill();

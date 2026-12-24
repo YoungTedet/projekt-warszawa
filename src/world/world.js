@@ -13,13 +13,25 @@ import { parkedCars } from './cars.js';
 import { buildGround, buildBasePlane } from './ground.js';
 import { buildStreet } from './street.js';
 import { buildFountains } from './fountains.js';
+import { view, sees } from './view.js';
+import { layout } from './geometry.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
-  constructor(scene, city, { buildingMaterial, onTile = () => {} }) {
-    this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
+  constructor(scene, city, { buildingMaterial, onTile = () => {}, onLevel = () => {} }) {
+    this.level = 'up'; this.onLevel = onLevel; this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles); this.lods = [];
     scene.add(buildBasePlane(), parkedCars.group, ...buildFountains(city));
+  }
+  // Co rysujemy: 'up' = miasto bez podziemi, 'both' = jedno i drugie (przy wyjściach), 'down' = same podziemia, bez cieni słońca.
+  // O przynależności decyduje userData.place obiektu leżącego wprost w scenie: 'below' = podziemia, 'both' = zawsze (gracz, ludzie), brak = miasto.
+  setLevel(level) { if (level !== this.level) { this.level = level; this.onLevel(level); } }
+  // Na czas rysowania podmienia listę dzieci sceny, więc nie rusza `visible`, którym sterują LOD i pule. W trakcie render() nie wolno nic dodawać do sceny.
+  draw(render) {
+    if (this.level === 'both') return render();
+    const S = this.scene, all = S.children, down = this.level === 'down';
+    S.children = all.filter((o) => o.isLight || o.userData.place === 'both' || (o.userData.place === 'below') === down);
+    try { render(); } finally { S.children = all; }
   }
   sortFrom(x, z) {
     const T = this.city.tileSize;
@@ -61,31 +73,68 @@ export class World {
       run();
     });
   }
-  // Po zbudowaniu miasta łączy nawierzchnie sąsiednich kafli (n × n) w jedną siatkę na warstwę.
-  // Same nawierzchnie to ponad 700 wywołań rysowania; po połączeniu kilka razy mniej, a wygląd bez zmian.
-  async joinGround(n = 3) {
-    const blocks = new Map();
+  // Po zbudowaniu miasta łączy siatki sąsiednich kafli w większe bloki, po jednej na warstwę albo materiał; wygląd bez zmian, wywołań kilka razy mniej.
+  // Lekkie nawierzchnie idą w jedną siatkę na całe miasto, ciężkie w bloki 3 × 3, a bryły i słupy w bloki 2 × 2, żeby nie rysować tego, co poza kadrem.
+  async joinGround() {
+    const sets = new Map(), size = (m) => (m.geometry.index ?? m.geometry.attributes.position).count / 3;
     for (const group of this.scene.children) {
       const at = /^kafel (-?\d+),(-?\d+)$/.exec(group.name); if (!at) continue;
       for (const m of group.children) {
-        if (!m.isMesh || m.isInstancedMesh || m.userData.lod || !(m.renderOrder < 0 || m.renderOrder === 1)) continue;
-        const key = `${Math.floor(at[1] / n)},${Math.floor(at[2] / n)}`, layer = `${m.renderOrder}|${m.material.uuid}`;
-        if (!blocks.has(key)) blocks.set(key, new Map());
-        const layers = blocks.get(key); if (!layers.has(layer)) layers.set(layer, []);
-        layers.get(layer).push(m);
+        const ground = m.renderOrder < 0 || m.renderOrder === 1; if (!m.isMesh || m.isInstancedMesh || m.userData.lod || m.children.length || m.customDepthMaterial || !(ground || (m.renderOrder === 0 && !m.material.transparent))) continue;
+        const layer = [m.renderOrder, m.material.uuid, m.castShadow, m.receiveShadow, layout(m.geometry)].join('|');
+        if (!sets.has(layer)) sets.set(layer, { ground, tris: 0, list: [] }); const s = sets.get(layer); s.tris += size(m); s.list.push([+at[1], +at[2], m]);
       }
     }
-    for (const [key, layers] of blocks) {
-      const out = new THREE.Group(); out.name = `nawierzchnie ${key}`; const old = [];
-      for (const list of layers.values()) {
-        const g = list.length > 1 && mergeGeometries(list.map((m) => m.geometry)); if (!g) continue;
-        const m = new THREE.Mesh(g, list[0].material); m.name = list[0].name; m.renderOrder = list[0].renderOrder; m.receiveShadow = list[0].receiveShadow; m.matrixAutoUpdate = false;
-        out.add(m); old.push(...list);
+    for (const { ground, tris, list } of sets.values()) {
+      const n = ground ? (tris < 45000 ? 1e6 : 3) : 2, blocks = new Map();
+      for (const [i, j, m] of list) { const key = n > 1e3 ? 'miasto' : `${Math.floor(i / n)},${Math.floor(j / n)}`; if (!blocks.has(key)) blocks.set(key, []); blocks.get(key).push(m); }
+      for (const [key, part] of blocks) {
+        const g = part.length > 1 && mergeGeometries(part.map((m) => m.geometry)); if (!g) continue;
+        const [a] = part, m = new THREE.Mesh(g, a.material); m.name = a.name || `${ground ? 'nawierzchnie' : 'blok'} ${key}`; m.renderOrder = a.renderOrder; m.castShadow = a.castShadow; m.receiveShadow = a.receiveShadow; m.matrixAutoUpdate = false;
+        this.scene.add(m); for (const o of part) { o.removeFromParent(); o.geometry.dispose(); }
+        await new Promise((r) => setTimeout(r, 0));
       }
-      if (!old.length) continue;
-      out.matrixAutoUpdate = false; this.scene.add(out);
-      for (const m of old) { m.removeFromParent(); m.geometry.dispose(); }
-      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  // Ten sam model (latarnia, balkon, drzewo) stoi w kilkudziesięciu kaflach. Zamiast rysować każdy kafel osobno, zbieramy egzemplarze w jedną pulę na model,
+  // wypełnianą tylko kaflami w kadrze i w zasięgu (visible i geometry ustawia updateLod). Siatki kafli zostają w scenie wyłącznie dla mapy cieni (warstwa 1).
+  gather() {
+    const found = new Map(); this.scene.updateMatrixWorld();
+    this.scene.traverse((o) => {
+      if (!o.isInstancedMesh || !o.count || o.children.length || o.instanceMatrix.usage === THREE.DynamicDrawUsage || !/^kafel|^dalekie/.test(o.parent?.name || o.parent?.parent?.name || '')) return;
+      const t = o.material; if (Array.isArray(t) || (t.transparent && t.blending !== THREE.AdditiveBlending)) return;
+      for (const k in o.geometry.attributes) if (o.geometry.attributes[k].isInstancedBufferAttribute) return;
+      if (!o.boundingSphere) o.computeBoundingSphere(); const key = [o.geometry.uuid, t.uuid].join(); if (!found.has(key)) found.set(key, []); found.get(key).push(o);
+    });
+    const pools = new Map(); this.chunks = [];
+    const pool = (g, o) => { const key = [g.uuid, o.material.uuid, o.renderOrder, o.receiveShadow, !!o.instanceColor].join(); if (!pools.has(key)) pools.set(key, { g, o, room: 0, n: 0, sign: 0, was: -1 }); const p = pools.get(key); p.room += o.count; return p; };
+    for (const list of found.values()) if (list.length > 2) for (const o of list) {
+      const lod = o.userData.lod, at = new Map(); for (const g of new Set([o.geometry, lod?.near, lod?.far])) if (g) at.set(g, pool(g, o));
+      this.chunks.push({ o, at, s: o.boundingSphere, d: 0 });
+      if (o.castShadow) o.layers.set(1); else o.removeFromParent();
+    }
+    this.pools = [...pools.values()];
+    for (const p of this.pools) {
+      const m = (p.m = new THREE.InstancedMesh(p.g, p.o.material, p.room)); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      if (p.o.instanceColor) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(p.room * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); }
+      m.name = `pula ${p.o.name}`; m.renderOrder = p.o.renderOrder; m.receiveShadow = p.o.receiveShadow; m.frustumCulled = m.matrixAutoUpdate = false; m.count = 0; this.scene.add(m);
+    }
+    this.fill();
+  }
+  // Kamera obróciła się albo przesunęła o więcej, niż wynosi zapas stożka.
+  turn(x, y, z) { parkedCars.update(x, y, z, true); this.fill(); }
+  // Wypełnia pule od najbliższych kafli; pula o niezmienionym składzie nie jest wysyłana na kartę.
+  fill() {
+    if (!this.pools) return; for (const p of this.pools) { p.n = 0; p.sign = 0; p.list = []; }
+    for (const c of this.chunks) {
+      if (!c.o.visible) continue; const { center: q, radius } = c.s; if (!sees(q.x, q.y, q.z, radius)) continue;
+      const p = c.at.get(c.o.geometry); c.d = Math.hypot(q.x - view.x, q.z - view.z); p.list.push(c);
+    }
+    for (const p of this.pools) {
+      p.list.sort((a, b) => a.d - b.d); for (const c of p.list) p.sign = (Math.imul(p.sign, 31) + c.o.id) | 0; if (p.sign === p.was) continue; p.was = p.sign;
+      const { m } = p, M = m.instanceMatrix, C = m.instanceColor; let n = 0;
+      for (const { o } of p.list) { M.array.set(o.instanceMatrix.array.subarray(0, o.count * 16), n * 16); C?.array.set(o.instanceColor.array.subarray(0, o.count * 3), n * 3); n += o.count; }
+      m.count = n; m.visible = n > 0; for (const b of [M, C]) if (b) { b.clearUpdateRanges(); if (n) { b.addUpdateRange(0, n * b.itemSize); b.needsUpdate = true; } }
     }
   }
   buildTile(key) {

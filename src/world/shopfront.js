@@ -1,0 +1,228 @@
+import * as THREE from 'three';
+import { NOISE } from './noise.js';
+import { GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
+import { worldUniforms } from './shared.js';
+import { LOOK, ICON } from '../data/shops.js';
+
+// Przyziemia handlowe. Otwór lokalu to jeden prostokąt: głębokość ościeża, podziały stolarki, drzwi, wystawę i wnętrze liczy shader,
+// a z geometrii są tylko rzeczy, które wystają ze ściany: portal, listwa z nazwą, kaseton, semafor, markiza, lampki.
+// Wszystko w kaflu leży w jednej siatce i jednym materiale; kod w aA.w mówi, co rysować.
+const CODE = { SOLID: 0, PANE: 1, PLATE: 2, LETTERS: 3, LAMP: 4, STRIPES: 5 };
+const COLS = 10, CW = 384, CH = 72, GLYPHS = 5, FONT = ['600 40px Georgia, serif', '700 38px "Helvetica Neue", Arial, sans-serif', 'italic 600 41px Georgia, serif', '600 39px "Avenir Next", Futura, sans-serif'];
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUWXYZŁŚŻĆÓ';
+export const INSIDE = { SHELF: 0, CAFE: 1, SERVICE: 2, CLOTHES: 3, BAKERY: 4, GIFTS: 5 };
+
+const ICONS = { // rysowane kodem, bez cudzych znaków
+  [ICON.TOAD]: (x) => { x.beginPath(); x.ellipse(0, 6, 25, 17, 0, 0, 7); x.arc(-14, -10, 10, 0, 7); x.arc(14, -10, 10, 0, 7); x.fill(); x.fillStyle = '#000'; x.beginPath(); x.arc(-14, -11, 5, 0, 7); x.arc(14, -11, 5, 0, 7); x.fill(); x.lineWidth = 3; x.strokeStyle = '#000'; x.beginPath(); x.arc(0, 2, 13, 0.35, 2.8); x.stroke(); },
+  [ICON.CUP]: (x) => { x.beginPath(); x.moveTo(-18, -8); x.lineTo(12, -8); x.lineTo(7, 20); x.lineTo(-13, 20); x.fill(); x.lineWidth = 4; x.strokeStyle = '#fff'; x.beginPath(); x.arc(13, 3, 8, -1.4, 1.6); x.stroke(); x.lineWidth = 3; for (const k of [-10, 3]) { x.beginPath(); x.moveTo(k, -14); x.quadraticCurveTo(k + 6, -19, k, -25); x.stroke(); } },
+  [ICON.CROSS]: (x) => { x.fillRect(-7, -21, 14, 42); x.fillRect(-21, -7, 42, 14); },
+};
+let atlas = null;
+// Napisy w masce jednokanałowej; pod nazwami rząd znaków na okrągłe szyldy: ikony i litery.
+function makeAtlas(names) {
+  const rows = Math.ceil(names.length / COLS), all = rows + Math.ceil((ALPHA.length + 4) / (COLS * GLYPHS)), c = document.createElement('canvas'); c.width = COLS * CW; c.height = all * CH;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.textAlign = 'center'; x.textBaseline = 'middle'; const wide = [];
+  names.forEach(([n, look, icon], i) => {
+    const X = (i % COLS) * CW, Y = Math.floor(i / COLS) * CH, pad = icon ? 62 : 0; x.fillStyle = '#fff'; x.font = FONT[(i + look) % FONT.length];
+    const k = Math.min(1, (CW - 34 - pad) / x.measureText(n).width), w = x.measureText(n).width * k; wide.push(Math.min(1, (w + pad + 26) / CW));
+    x.save(); x.translate(X + CW / 2 + pad / 2, Y + CH / 2 + 2); x.scale(k, k); x.fillText(n, 0, 0); x.restore();
+    if (icon) { x.save(); x.translate(X + CW / 2 - w / 2 - 8, Y + CH / 2); ICONS[icon](x); x.restore(); }
+  });
+  const cell = CW / GLYPHS, at = (i, f) => { x.save(); x.translate((i % (COLS * GLYPHS)) * cell + cell / 2, (rows + Math.floor(i / (COLS * GLYPHS))) * CH + CH / 2); x.fillStyle = '#fff'; f(); x.restore(); };
+  for (const k of [1, 2, 3]) at(k, () => { x.scale(0.92, 0.92); ICONS[k](x); });
+  [...ALPHA].forEach((l, i) => at(i + 4, () => { x.font = FONT[i % 2 ? 0 : 3].replace(/\d\dpx/, '54px'); x.fillText(l, 0, 3); }));
+  const t = new THREE.CanvasTexture(c); t.format = THREE.RedFormat; t.anisotropy = 8;
+  return { t, all, rows, wide };
+}
+const nameUv = (i) => [(i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / atlas.all, (i % COLS + 1) / COLS, 1 - Math.floor(i / COLS) / atlas.all];
+const glyphUv = (g) => { const n = COLS * GLYPHS, r = atlas.rows + Math.floor(g / n); return [(g % n) / n, 1 - (r + 1) / atlas.all, ((g % n) + 1) / n, 1 - r / atlas.all]; };
+
+const SHOP = `
+  float sH(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float sL(float d, float h, float w){ return (1. - smoothstep(h - w * 0.5, h + w * 0.5, abs(d))) * min(1., 2. * h / max(w, 1e-4) + 0.1); }
+  float sIn(float x, float a, float b, float w){ return smoothstep(a - w * 0.5, a + w * 0.5, x) - smoothstep(b - w * 0.5, b + w * 0.5, x); }
+  vec3 sHue(float h){ return h < 0.16 ? vec3(0.44, 0.09, 0.07) : h < 0.30 ? vec3(0.62, 0.42, 0.10) : h < 0.44 ? vec3(0.13, 0.27, 0.13) : h < 0.58 ? vec3(0.10, 0.18, 0.34) : h < 0.80 ? vec3(0.66, 0.62, 0.54) : h < 0.90 ? vec3(0.30, 0.18, 0.10) : vec3(0.06, 0.06, 0.07); }
+  // Zmyślony plakat: jednolite tło, wielki kształt i dwa paski „tekstu”.
+  vec3 sPoster(vec2 q, float h, float w){ vec3 a = sHue(h), b = sHue(fract(h * 7.3)); if (dot(abs(a - b), vec3(1.)) < 0.25) b = vec3(0.75, 0.72, 0.64); vec2 c = vec2(0.3 + 0.4 * fract(h * 13.), 0.60); float d = fract(h * 5.) < 0.5 ? length((q - c) * vec2(1., 1.4)) - 0.27 : max(abs(q.x - c.x) * 1.2, abs(q.y - c.y)) - 0.20;
+    a = mix(a, b, 1. - smoothstep(-w, w, d)); float t = max(sIn(q.y, 0.17, 0.23, w) * step(abs(q.x - 0.5), 0.36), sIn(q.y, 0.09, 0.12, w) * step(abs(q.x - 0.4), 0.26)); return mix(a, vec3(0.80, 0.78, 0.72), t); }
+  vec3 sGoods(vec2 p, float s, float w){ float row = floor(p.y / 0.40), fy = fract(p.y / 0.40), u = p.x / 0.115 + row * 3.7; float h = sH(vec2(floor(u / 5.) + s * 53., row + s * 91.)), k = clamp(w * 9., 0., 1.); vec3 c = sHue(h) * 1.1;
+    float top = 0.12 + 0.45 + 0.30 * fract(h * 7.); vec3 item = mix(c, vec3(0.70), 0.5 * step(0.35, fy) * step(fy, 0.55)); item *= mix(0.55 + 0.45 * smoothstep(0., 0.15, min(fract(u), 1. - fract(u))), 0.85, clamp(w * 12., 0., 1.));
+    vec3 r = fy < 0.10 ? vec3(0.52, 0.50, 0.46) : fy < top ? item : vec3(0.10, 0.095, 0.09); return mix(r, vec3(0.30, 0.26, 0.21), k); }
+  vec3 sRail(vec2 p, float s, float w){ float u = p.x / 0.075, h = sH(vec2(floor(u / 4.) + s * 17., floor(p.y / 1.15))), y = mod(p.y, 1.15), len = 0.30 + 0.35 * fract(h * 9.); vec3 c = sHue(fract(h * 3.7)) * (0.75 + 0.5 * fract(floor(u) * 0.37)); return y > 1.02 && y < 1.05 ? vec3(0.35) : y < 1.0 && y > 1.0 - len ? mix(c * (0.65 + 0.35 * abs(sin(u * 3.14159))), c * 0.85, clamp(w * 14., 0., 1.)) : vec3(0.50, 0.48, 0.44); }
+  // Wnętrze: ściany prostopadłościanu, potem lada albo stoły w głębi i wystawa tuż za szybą. q punkt na szybie, D kierunek w głąb, on światło w środku.
+  vec3 sInside(vec2 q, vec3 D, float W, float H, float kind, float s, float w0, float on, float base){
+    float Z = 4.2 + 2.4 * fract(s * 7.7), T = H + 0.15, r2 = fract(s * 31.7), r3 = fract(s * 113.3); vec3 a = max(abs(D), vec3(2e-3)), wall = r2 < 0.42 ? vec3(0.62, 0.60, 0.56) : r2 < 0.60 ? vec3(0.42, 0.31, 0.22) : r2 < 0.74 ? vec3(0.16, 0.22, 0.19) : r2 < 0.86 ? vec3(0.13, 0.13, 0.14) : vec3(0.52, 0.42, 0.33), tone = kind == 1. || kind == 4. ? vec3(1.10, 0.86, 0.58) : r3 < 0.5 ? vec3(1.06, 0.96, 0.80) : vec3(0.98, 1.0, 1.02), e = vec3(0.), c;
+    float tx = (D.x > 0. ? W - q.x : W + q.x) / a.x, ty = (D.y > 0. ? T - q.y : q.y) / a.y, tz = Z / a.z, t = min(tx, min(ty, tz)); vec3 p = vec3(q, 0.) + D * t; float w = w0 * (1. + t * 0.4) + 0.003;
+    if (t == ty) { if (D.y > 0.) { bool dark = kind == 1. || kind == 3.; c = dark ? vec3(0.09) : vec3(0.52); vec2 g = dark || r3 > 0.6 ? vec2(1.1, 1.0) : vec2(2.4, 1.3), f = abs(fract(p.xz / g) - 0.5) * g; float m = dark || r3 > 0.6 ? 1. - smoothstep(0.07, 0.07 + w, length(f)) : sL(f.x, 0.62, w) * sL(f.y, 0.07, w); e = tone * 3.2 * m * on; }
+      else { vec2 g = r3 < 0.5 ? vec2(0.16, 1.3) : vec2(0.6); c = (r3 < 0.5 ? vec3(0.32, 0.20, 0.11) : vec3(0.36, 0.35, 0.33)) * (0.85 + 0.3 * mix(0.5, sH(floor(p.xz / g) + s * 9.), 1. - clamp(w * 5., 0., 1.))); } }
+    else { vec2 g = t == tz ? p.xy : vec2(p.z + 7., p.y); bool back = t == tz; c = wall;
+      if (kind == 0.) c = g.y < 2.2 ? sGoods(g, s, w) : wall; else if (kind == 5. || kind == 4.) c = g.y < 2.3 && (back || r2 > 0.5) ? mix(vec3(0.42, 0.30, 0.19), sGoods(g * vec2(0.55, 0.8), s, w), 0.75) : wall; else if (kind == 3.) c = g.y < 2.25 ? sRail(g, s, w) : wall;
+      else if (kind == 1. && back) { c = g.y < 1.08 ? vec3(0.24, 0.14, 0.08) * (0.85 + 0.3 * step(0.93, fract(g.x / 0.5))) : g.y < 1.13 ? vec3(0.55, 0.46, 0.35) : g.y < 2.1 && fract(g.y / 0.36) > 0.12 ? mix(wall, sHue(sH(vec2(floor(g.x / 0.09), floor(g.y / 0.36) + s * 9.))), 0.75 * step(fract(g.y / 0.36), 0.72) * (1. - clamp(w * 9., 0., 1.))) : wall; }
+      else { vec2 k = vec2(fract(g.x / 1.7 + s) - 0.5, (g.y - 1.65) / 1.7); if (max(abs(k.x) / 0.26, abs(k.y) / 0.24) < 1.) c = sPoster(vec2(k.x / 0.52, k.y / 0.48) + 0.5, sH(vec2(floor(g.x / 1.7 + s), s * 41.)), w); } }
+    vec3 L = tone * (1.08 - 0.10 * p.z) * (0.72 + 0.28 * smoothstep(0., 2.2, p.y));
+    float tm = (1.7 + 0.9 * r2) / a.z; if (tm < t) { vec2 g = q + D.xy * tm; float ww = w0 * (1. + tm * 0.4) + 0.004, m = 0.; vec3 k = vec3(0.);
+      if (abs(g.x) < W - 0.1) { float i = floor(g.x / 1.5 + r3), u = (fract(g.x / 1.5 + r3) - 0.5) * 1.5, h = sH(vec2(i, s * 71.));
+        if (kind == 0. || kind == 5.) { m = step(abs(u), 0.55) * step(g.y, 1.32) * step(0.25, h); k = sGoods(vec2(g.x, g.y + 0.02) * 1.15, s + 0.31, ww); }
+        else if (kind == 1.) { float leg = max(sL(u, 0.03, ww) * step(g.y, 0.74), sIn(g.y, 0.71, 0.75, ww) * step(abs(u), 0.42)), ch = step(abs(abs(u) - 0.52), 0.16) * step(g.y, 0.86) * step(0.42, max(g.y, step(0.13, abs(abs(u) - 0.52)))); m = max(leg, ch); k = mix(vec3(0.20, 0.12, 0.07), vec3(0.45, 0.32, 0.20), leg);
+          vec2 b = g - vec2(i * 1.5 + 0.75 - r3 * 1.5, 1.98); float d = length(b * vec2(1., 1.25)); e += tone * on * (2.8 * (1. - smoothstep(0.11, 0.11 + ww, d)) + 0.035 / (d * d + 0.05)); if (abs(b.x) < 0.008 + ww * 0.5 && b.y > 0.) { m = max(m, 0.6); k = vec3(0.05); } }
+        else if (kind == 3.) { m = step(abs(u), 0.60) * step(0.3, h) * step(g.y, 1.42) * step(0.45, g.y); k = sRail(vec2(g.x, g.y - 0.38), s + 0.7, ww); }
+        else { float top = kind == 4. ? 1.25 : 1.08; m = step(g.y, top) * step(abs(g.x - W * 0.2 * (r3 - 0.5)), W * 0.62); k = g.y > top - 0.05 ? vec3(0.60, 0.56, 0.50) : kind == 4. && g.y > 0.70 ? mix(vec3(0.55, 0.34, 0.13), vec3(0.76, 0.60, 0.36), sH(floor(vec2(g.x / 0.10, g.y / 0.16)))) * 1.25 : mix(vec3(0.46, 0.33, 0.21), vec3(0.58), step(0.5, r2)); }
+        // ludzie: co kilka metrów ktoś stoi lub siedzi
+        float hp = sH(vec2(i, s * 191.)); if (hp > 0.70) { float low = kind == 1. ? 0.38 : 0., x = u - (hp - 0.85) * 2.2; float body = sL(x, 0.20 - 0.05 * smoothstep(1.2, 1.45, g.y + low), ww) * step(g.y + low, 1.44) * step(kind == 1. ? 0.75 : 0., g.y) * (1. - sL(x, 0.022, ww) * step(g.y + low, 0.82)), head = 1. - smoothstep(0.10, 0.10 + ww, length(vec2(x, g.y + low - 1.60))); if (body + head > 0.01) { k = mix(k, head > body ? vec3(0.42, 0.28, 0.20) : sHue(fract(hp * 77.)) * 0.8, max(body, head)); m = max(m, max(body, head)); } } }
+      if (m > 0.) { c = mix(c, k, m); e *= 1. - m * step(g.y, 1.7); L = mix(L, tone * (0.80 + 0.25 * smoothstep(0.2, 1.4, g.y)), m); } }
+    float tf = 0.40 / a.z; if (tf < t) { vec2 g = q + D.xy * tf; float ww = w0 * 1.2 + 0.003, m = 0., y = g.y - base; vec3 k = vec3(0.);
+      if (abs(g.x) < W - 0.05 && y > -0.02) { float n = max(1., floor(2. * W / 1.05)), u = (g.x / (2. * W) + 0.5) * n, i = floor(u), h = sH(vec2(i, s * 29.)); u = (fract(u) - 0.5) * 2. * W / n;
+        if (kind == 3.) { float yy = y - 0.12; if (h > 0.18) { float hd = 1. - smoothstep(0.085, 0.085 + ww, length(vec2(u, yy - 1.62) * vec2(1., 0.8))), wd = yy > 1.42 ? 0.05 : yy > 0.95 ? mix(0.13, 0.21, smoothstep(0.98, 1.38, yy)) : h > 0.6 ? mix(0.30, 0.13, smoothstep(0.35, 0.95, yy)) : 0.13, bd = sL(u, wd, ww) * step(yy, 1.52) * step(h > 0.6 ? 0.35 : 0., yy); if (h <= 0.6 && yy < 0.85) bd *= 1. - sL(u, 0.02, ww); vec3 col = sHue(fract(h * 19. + step(0.95, yy) * 0.37)); m = max(hd, bd); k = hd > 0.5 || yy > 1.42 ? vec3(0.55, 0.50, 0.45) : col; } if (y < 0.12) { m = 1.; k = vec3(0.58); } }
+        else if (kind == 5. || (kind == 0. && r2 > 0.45)) { float hh = 0.25 + 0.55 * h, v = u / 0.26, j = floor(v), hi = hh * (0.5 + 0.5 * sH(vec2(j + i * 7., s * 13.))); m = step(abs(u), 0.44) * step(y, hi); k = y < 0.16 ? vec3(0.60, 0.57, 0.52) : sHue(sH(vec2(j + i * 3., floor(y / 0.17) + s * 5.))) * 1.25 * (0.7 + 0.3 * smoothstep(0., 0.12, min(fract(v), 1. - fract(v)))); if (h > 0.62 && abs(u) < 0.30 && y > 1.05 && y < 1.75) { m = 1.; k = sPoster(vec2(u / 0.6 + 0.5, (y - 1.05) / 0.70), h, ww); } }
+        else if (kind == 4.) { float sh = fract(y / 0.34); m = step(y, 0.98) * step(abs(u), 0.47); k = sh < 0.10 ? vec3(0.62, 0.58, 0.50) : sh < 0.55 ? mix(vec3(0.42, 0.22, 0.08), vec3(0.78, 0.56, 0.27), sH(vec2(floor(u / 0.11) + i * 9., floor(y / 0.34) + s * 3.))) : vec3(0.); m *= step(sh, 0.55); }
+        else if (kind == 1.) { float d = length((vec2(u, y - 0.62)) * vec2(1., 0.72)) + 0.05 * sin(u * 43. + y * 29.) + 0.03 * sin(y * 61.); if (h > 0.62) { m = max(1. - smoothstep(0.24, 0.26 + ww, d), step(abs(u), 0.14) * step(y, 0.34)); k = y < 0.33 ? vec3(0.42, 0.24, 0.15) : vec3(0.06, 0.16, 0.04) * (0.7 + 0.8 * sH(floor(vec2(u, y) / 0.05))); } }
+        else if (h > 0.55 && abs(u) < 0.33 && y > 0.75 && y < 1.72) { m = 1.; k = sPoster(vec2(u / 0.66 + 0.5, (y - 0.75) / 0.97), h, ww); } }
+      if (m > 0.) { c = mix(c, k, m); e *= 1. - m; L = mix(L, tone * 1.25, m); } }
+    return c * L * on + e;
+  }`;
+
+let shared;
+function shopMaterial() {
+  if (shared) return shared;
+  const m = shared = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true }));
+  m.onBeforeCompile = (sh) => {
+    glassUniforms(sh); Object.assign(sh.uniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aA, aB; varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vB = aB; vP = position; vNw = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw; uniform sampler2D tText; uniform float uLamps, uNight; uniform vec3 uSkyTop, uSkyLow;
+      ${NOISE}`)
+      .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5);
+        vec2 sw = fwidth(vA.xy); // pochodne muszą być liczone poza gałęzią
+        if (code == 1) {
+          float W = vB.x, H = vB.y, dx = vB.z, pk = vB.w, lay = mod(pk, 8.), kind = mod(floor(pk / 8.), 8.), dbl = mod(floor(pk / 64.), 2.), s = floor(pk / 128.) / 4096.; sdS = s;
+          vec3 D = vec3(dot(sV, vec3(-sN.z, 0., sN.x)), sV.y, max(-dot(sV, sN), 0.04)), fr = diffuseColor.rgb; vec2 p = vA.xy; float w = max(sw.x, sw.y), dw = dbl > 0.5 ? 0.86 : 0.48, R = 0.15, open = 1.; bool side = false;
+          float zone = dw + 0.14; if (lay == 2. && abs(p.x - dx) < zone && p.y < 2.5) { R = 0.85; float tx = ((D.x > 0. ? zone : -zone) - (p.x - dx)) / (abs(D.x) < 1e-3 ? 1e-3 : D.x); // drzwi cofnięte w głąb: boki wnęki, sufit i próg
+            if (tx < R / D.z) { side = true; vec3 h = vec3(p, 0.) + D * tx; diffuseColor.rgb = h.y < 0. ? vec3(0.30, 0.29, 0.27) : fr * (h.y < 0.5 ? 0.75 : 0.5) * (1. - 0.45 * h.z); if (h.y > 0.5 && h.y < 2.3) { inner = vec3(0.16, 0.14, 0.11) * mix(0.5, 2.4, uLamps); glassy = 0.7; } }
+            else if (p.y + D.y * R / D.z > 2.5) { side = true; diffuseColor.rgb = vec3(0.55); extra = 1.4 * uLamps * (1. - smoothstep(0.05, 0.10, length(vec2(p.x - dx + D.x * (2.5 - p.y) / max(D.y, 1e-3), D.z * (2.5 - p.y) / max(D.y, 1e-3) - 0.45)))); } }
+          vec2 q = p + D.xy * R / D.z;
+          if (!side && (abs(q.x) > W || q.y > H || q.y < 0.)) { diffuseColor.rgb = q.y < 0. ? vec3(0.34, 0.33, 0.31) : fr * mix(1.05, 0.60, smoothstep(0., 1., q.y > H ? (q.y - H) / max(q.y - p.y, 1e-3) : 0.5)); side = true; }
+          if (!side) {
+            float d = abs(q.x - dx), rs = lay == 0. ? 0.10 : lay == 1. ? 0.48 : lay == 2. ? 0.42 : lay == 3. ? 0.22 : lay == 4. ? 0.75 : 0.10, dt = min(2.28, H - 0.12), hw = lay == 3. || lay == 0. ? 0.022 : 0.036, pw = lay == 0. ? 2.3 : lay == 1. ? 1.15 : lay == 2. ? 1.7 : lay == 3. ? 1.45 : lay == 4. ? 0.95 : 3.2;
+            float l0 = -W, l1 = dx - dw, r0 = dx + dw, r1 = W, inD = step(d, dw), a0 = q.x < dx ? l0 : r0, len = max(q.x < dx ? l1 - l0 : r1 - r0, 0.05), n = max(1., floor(len / pw + 0.5)), k = (q.x - a0) / len * n, id = floor(k) + (q.x < dx ? 0. : 40.), f = fract(k) * len / n;
+            float bar = max(sL(W - abs(q.x), hw * 1.6, w), sL(H - q.y, hw * 1.6, w)); bar = max(bar, sL(d - dw, hw, w)); if (inD < 0.5) bar = max(bar, max(sL(min(f, len / n - f), hw * 0.7, w), 1. - smoothstep(rs - w * 0.5, rs + w * 0.5, q.y)));
+            float tr = H > 2.7 ? H - 0.55 : 9.; if (lay == 1. || lay == 3. || lay == 4.) bar = max(bar, sL(q.y - max(tr, dt), hw * 0.8, w)); else if (inD > 0.5) bar = max(bar, sL(q.y - dt, hw, w));
+            float steel = 0.; if (inD > 0.5 && q.y < dt) { bar = max(bar, max(sL(d - dw + 0.05, 0.035, w), max(1. - smoothstep(0.09, 0.09 + w, q.y), dbl > 0.5 ? sL(q.x - dx, 0.035, w) : 0.))); steel = (dbl > 0.5 ? sL(d - 0.11, 0.014, w) : sL(q.x - dx - dw + 0.14, 0.014, w)) * sIn(q.y, 0.75, 1.5, w); }
+            vec3 wood = fr; if (q.y < rs && inD < 0.5) { vec2 m = vec2(min(f, len / n - f), min(q.y, rs - q.y)); wood *= 1. - 0.35 * sL(min(m.x, m.y) - 0.09, 0.008, w) * step(0.3, rs); }
+            // zamknięte rolety i kraty: za dnia pojedyncze lokale, wieczorem połowa sklepów i usług
+            float late = step(0.62, fract(s * 53.)) * step(0.5, uLamps) * step(0.5, abs(kind - 1.)), shut = step(0.965, fract(s * 19.)), grid = max(late, step(0.92, fract(s * 53.)) * step(abs(kind - 2.), 0.1));
+            float on = mix(0.27, kind == 1. ? 1.0 : 1.1, uLamps) * mix(1., 0.30, late);
+            inner = sInside(q, D, W, H, kind, s, w, on, inD > 0.5 ? -9. : rs);
+            if (inD < 0.5) { float hv = sH(vec2(id, s * 311.)); // folia i plakaty na szybie
+              if (kind == 2. && fract(s * 97.) > 0.45) inner = mix(inner, vec3(0.42, 0.44, 0.44) * mix(0.8, 1.2, uLamps), 0.78 * sIn(q.y, max(rs, 0.7), 1.62, w));
+              else if (kind != 1. && kind != 3. && hv > 0.80 && q.y < 2.05 && q.y > rs + 0.05) { vec2 g = vec2(f / (len / n), (q.y - rs) / (2.05 - rs)); inner = mix(inner, sPoster(g, fract(hv * 9.), w) * mix(0.62, 0.95, uLamps), 0.94); } }
+            float card = sIn(q.x - dx - dw, 0.14, 0.34, w) * sIn(q.y, 1.38, 1.66, w); inner = mix(inner, vec3(0.62) * mix(0.8, 1., uLamps), card * (0.75 + 0.25 * step(0.4, fract(q.y / 0.045))));
+            float mesh = grid * max(sL(fract(q.x / 0.11) * 0.11 - 0.055, 0.005, w), sL(fract(q.y / 0.11) * 0.11 - 0.055, 0.005, w)) * (1. - clamp(w * 7., 0., 0.75)); bar = clamp(bar, 0., 1.); wood = mix(wood, vec3(0.62, 0.62, 0.60), steel); bar = max(bar, steel); wood = mix(wood, vec3(0.34), mesh * (1. - bar)); bar = max(bar, mesh);
+            if (shut > 0.5 || (late > 0.5 && fract(s * 61.) > 0.55)) { float rib = abs(fract(q.y / 0.09) - 0.5); wood = mix(vec3(0.40, 0.41, 0.41), vec3(0.24, 0.25, 0.26), step(0.5, fract(s * 71.))) * (0.78 + 0.34 * mix(smoothstep(0., 0.5, rib), 0.6, clamp(w * 12., 0., 1.))) * (0.88 + 0.2 * nFbm(vec2(q.x * 1.3, q.y * 0.6) + s * 40.)); bar = 1.; }
+            diffuseColor.rgb = wood; glassy = 1. - bar; sCell = vec2(fract(k), fract(q.y / H));
+            inner *= mix(1., 0.62, smoothstep(H - 0.5, H, q.y) * (1. - uLamps));
+          }
+          diffuseColor.rgb *= 1. - 0.35 * smoothstep(0.35, 0., H - p.y) * (1. - glassy);
+        } else if (code == 2 || code == 3) {
+          float ink = texture2D(tText, vA.xy).r, iw = clamp(fwidth(ink) * 0.8, 0.04, 0.5); ink = mix(smoothstep(0.5 - iw, 0.5 + iw, ink), ink, smoothstep(0.3, 0.5, iw));
+          if (code == 2) { vec3 fg = vec3(mod(floor(vB.y / 65536.), 256.), mod(floor(vB.y / 256.), 256.), mod(vB.y, 256.)) / 255.; fg *= fg; diffuseColor.rgb = mix(diffuseColor.rgb, fg, ink); extra = uLamps * mix(vB.z, vB.x, ink); } else { alpha = ink; extra = uLamps * vB.x; }
+          if (alpha < 0.02) discard;
+        } else if (code == 4) extra = 0.25 + uLamps * vB.x;
+        else if (code == 0) extra = uLamps * vB.x;
+        else if (code == 5) { float v = vA.x, wv = sw.x; diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb, mix(smoothstep(0.5 - wv, 0.5 + wv, abs(fract(v) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., wv))); extra = 0.10 * uLamps; }
+        diffuseColor.a = 1.;`)
+      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * extra;
+        if (glassy > 0.004) { outgoingLight = mix(outgoingLight, inner, glassy); float sDet = 1. - smoothstep(0.1, 0.5, max(sw.x, sw.y)); vec2 at = vec2(dot(vP.xz, vec2(-sN.z, sN.x)), vP.y);
+          outgoingLight = gReflect(outgoingLight, vP, sN, gBend(sN, sCell, at, sdS, 0.006, sDet, sDet), glassy, vec4(0.96, 0.98, 1., 0.10), length(fwidth(sV)) * 0.7, kwLit, sDet); }
+        diffuseColor.a = alpha;
+        #include <opaque_fragment>`);
+  };
+  return m;
+}
+
+// Bufor siatki lokali. Punkt (u, y, o): wzdłuż ściany od środka lokalu, wysokość, wysunięcie przed ścianę.
+class Mesh {
+  constructor() { this.p = []; this.n = []; this.c = []; this.a = []; this.b = []; this.i = []; }
+  at(s) { this.s = s; this.cx = Math.cos(s.a); this.cz = Math.sin(s.a); }
+  quad(q, n, col, code, uv, b = [0, 0, 0, 0], cols) {
+    const k = this.p.length / 3, { cx, cz, s } = this;
+    q.forEach(([u, y, o], i) => { const c = cols?.[i] ?? col; this.p.push(s.x + cx * u + cz * (o + s.off), y, s.z + cz * u - cx * (o + s.off)); this.n.push(cx * n[0] + cz * n[2], n[1], cz * n[0] - cx * n[2]); this.c.push(c.r, c.g, c.b); this.a.push(uv ? uv[i][0] : 0, uv ? uv[i][1] : 0, 0, code); this.b.push(...b); });
+    this.i.push(k, k + 2, k + 1, k, k + 3, k + 2); // (u, y, o) jest układem lewoskrętnym
+  }
+  // front: [lewy dół, lewa góra, prawa góra, prawy dół], patrząc z ulicy; u rośnie w prawo przeciwnie do widza, dlatego kolejność z u malejącym
+  front(u0, u1, y0, y1, o, col, code = 0, uv = null, b) { this.quad([[u1, y0, o], [u1, y1, o], [u0, y1, o], [u0, y0, o]], [0, 0, 1], col, code, uv, b); }
+  box(u0, u1, y0, y1, o0, o1, col, b, code = 0) {
+    this.front(u0, u1, y0, y1, o1, col, code, null, b); const dn = col.clone().multiplyScalar(0.8);
+    this.quad([[u1, y0, o0], [u1, y1, o0], [u1, y1, o1], [u1, y0, o1]], [1, 0, 0], col, code, null, b); this.quad([[u0, y0, o1], [u0, y1, o1], [u0, y1, o0], [u0, y0, o0]], [-1, 0, 0], col, code, null, b);
+    this.quad([[u1, y1, o1], [u1, y1, o0], [u0, y1, o0], [u0, y1, o1]], [0, 1, 0], col, code, null, b); if (y0 > 0.05) this.quad([[u0, y0, o1], [u0, y0, o0], [u1, y0, o0], [u1, y0, o1]], [0, -1, 0], dn, code, null, b);
+  }
+  // napis z atlasu na prostokącie; flip – druga strona semafora
+  text(u0, u1, y0, y1, o, col, [a, b, c, d], code, B) { this.front(u0, u1, y0, y1, o, col, code, [[a, b], [a, d], [c, d], [c, b]], B); }
+  build(name, at, shadow) {
+    if (!this.i.length) return null; const g = new THREE.BufferGeometry(), F = THREE.Float32BufferAttribute;
+    g.setAttribute('position', new F(this.p, 3)); g.setAttribute('normal', new F(this.n, 3)); g.setAttribute('color', new F(this.c, 3)); g.setAttribute('aA', new F(this.a, 4)); g.setAttribute('aB', new F(this.b, 4)); g.setIndex(this.i); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, shopMaterial()); m.name = name; m.receiveShadow = true; m.castShadow = shadow; m.boundingSphere = g.boundingSphere; m.userData.lod = { at, near: g, far: null }; return m;
+  }
+}
+
+const C = (h) => new THREE.Color(h), pack = (c) => { const v = [c.r, c.g, c.b].map((x) => Math.round(Math.sqrt(Math.max(0, Math.min(1, x))) * 255)); return v[0] * 65536 + v[1] * 256 + v[2]; };
+const frac = (v) => v - Math.floor(v), tame = (c, s = 0.8, l = 1) => { const h = {}; c.getHSL(h, THREE.SRGBColorSpace); return new THREE.Color().setHSL(h.h, h.s * s, h.l * l, THREE.SRGBColorSpace); };
+const TINT = LOOK.map((l) => l.map((c) => C(c))), FRAMES = ['#26282a', '#2f3133', '#3a3c3d', '#8b8f91', '#c9cac7', '#3b2a20', '#1f2a26'].map(C), CLOTH = ['#7d2f2c', '#2f5346', '#2b3f5c', '#8f6137', '#3f4345', '#b9ae97'].map(C), CREAM = C('#ddd8c8'), WARM = C('#ffdca8'), STEEL = C('#4a4d4f'), WHITE = C('#e9e7e0');
+// Wykończenie witryny zależy od budynku: [listwa z tłem, litery na murze, drewniany portal, ciemna listwa, markiza z nazwą, kaseton]
+const STYLE = { stone: [0.16, 0.44, 0.10, 0.18, 0.07, 0.05], old: [0.15, 0.27, 0.23, 0.17, 0.13, 0.05], block: [0.34, 0.13, 0, 0.35, 0.06, 0.12] };
+const draw = (list, r) => { for (let i = 0; i < list.length; i++) if ((r -= list[i]) < 0) return i; return 0; };
+
+// s: {x, z, a, name, W, d, H, F, base, era, wall, row} – środek otworu, pół szerokości, przesunięcie drzwi, wysokość otworu i pasa nad nim, epoka i barwa ściany, row: ciąg lokali w pawilonie.
+function shopFront(mb, fine, s, names) {
+  const [text, look, icon, kind] = names[s.name], r = (k) => frac(Math.sin(s.x * 12.9898 + s.z * 78.233 + k * 37.719) * 43758.5453), chain = icon === ICON.TOAD, [bg0, fg0] = TINT[look], light = (c) => c.getHSL({}, THREE.SRGBColorSpace).l;
+  const st = chain ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, seed = Math.floor(r(2) * 4096), dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
+  mb.at(s); fine.at(s); const bg = tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
+  const frame = st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)];
+  const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d));
+  const pk = lay + 8 * kind + 64 * dbl + 128 * seed; mb.front(-W, W, 0, H, 0.035, frame, CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk]);
+  // obramienie otworu
+  const wall = s.wall, stone = wall.clone().lerp(C('#cfcac0'), 0.35), T = st === 2 ? 0.20 : loose ? 0.11 : 0.05, O = st === 2 ? 0.13 : loose ? 0.075 : 0.06, trim = st === 2 ? frame : loose ? stone : frame;
+  for (const k of [-1, 1]) mb.box(k < 0 ? -W - T : W, k < 0 ? -W : W + T, 0, H + (loose ? T : 0), 0, O, trim);
+  if (loose) mb.box(-W, W, H, H + T, 0, O, trim); if (st === 2) for (const k of [-1, 1]) { mb.box(k < 0 ? -W - T - 0.03 : W - 0.03, k < 0 ? -W + 0.03 : W + T + 0.03, 0, 0.38, 0, O + 0.04, trim); mb.box(k < 0 ? -W - T - 0.03 : W - 0.03, k < 0 ? -W + 0.03 : W + T + 0.03, H - 0.16, H, 0, O + 0.05, trim); }
+  // nazwa
+  const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B); };
+  const shift = r(7) < 0.6 ? 0 : Math.max(0, W - tw(F * 0.92) * wide / 2 - 0.15) * (r(7) < 0.8 ? -1 : 1);
+  if (st === 0 || st === 2 || st === 3) {
+    const plate = st === 2 ? frame : st === 3 ? (r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = st === 0 && lit > 0.8 ? 0.45 : 0;
+    mb.box(-E, E, s.H, top, 0, st === 2 ? 0.16 : 0.12, plate, [glow, 0, 0, 0]); put(mb, shift, s.H + F / 2, F * 0.92, st === 2 ? 0.168 : 0.128, plate, CODE.PLATE, [st === 2 ? lit * 0.4 : Math.max(0.5, lit), pack(ink), glow, 0]);
+    if (st === 2) mb.box(-E - 0.07, E + 0.07, top, top + 0.09, 0, 0.27, frame);
+    if ((st === 2 || (st === 3 && lit === 0)) && W > 1.3) for (let k = 0, n = Math.max(2, Math.round(W * 1.1)); k < n; k++) { const u = -W + ((k + 0.5) / n) * 2 * W; fine.box(u - 0.012, u + 0.012, top + 0.02, top + 0.045, 0.1, 0.46, STEEL); fine.box(u - 0.05, u + 0.05, top - 0.06, top + 0.03, 0.38, 0.50, STEEL); fine.quad([[u - 0.04, top - 0.062, 0.49], [u - 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.49]], [0, -1, 0], WARM, CODE.LAMP, null, [3, 0, 0, 0]); }
+  } else if (st === 1) { // litery przestrzenne na murze, czasem podświetlone
+    const h = Math.min(0.5, F * 0.85) * (0.8 + 0.35 * r(8)), deep = light(wall) > 0.42 ? (r(9) < 0.5 ? C('#2c2a28') : tame(dark, 0.8, 0.8)) : WHITE, y = top - 0.12;
+    put(fine, shift, y, h, 0.055, deep.clone().multiplyScalar(0.55), CODE.LETTERS, [0, 0, 0, 0]); put(fine, shift, y, h, 0.085, deep, CODE.LETTERS, [lit * 1.4, 0, 0, 0]);
+  } else if (st === 5) { const w = Math.min(W, tw(F) * wide / 2 + 0.12); mb.box(-W - 0.05, W + 0.05, s.H, s.H + 0.09, 0, 0.09, frame); mb.box(-w, w, s.H + 0.06, top, 0, 0.24, bg, [0.7, 0, 0, 0]); mb.text(-w, w, s.H + 0.06, top, 0.247, bg, [uv[0] + (uv[2] - uv[0]) * (0.5 - wide / 2), uv[1], uv[0] + (uv[2] - uv[0]) * (0.5 + wide / 2), uv[3]], CODE.PLATE, [1.1, pack(fg), 0.7, 0]); }
+  // markiza: skośne płótno i frędzla z nazwą
+  if (st === 4 || (kind === INSIDE.CAFE && st !== 5 && r(10) < 0.42) || (kind !== INSIDE.SERVICE && !chain && s.era === 1 && r(10) < 0.10)) {
+    const y = st === 4 ? H + 0.05 : s.H - 0.02, out = 1.15 + 0.35 * r(11), dn = 0.42 + 0.2 * r(12), v = 0.20, E = W + 0.03, cloth = st === 4 ? tame(dark, 0.75) : CLOTH[Math.floor(r(13) * CLOTH.length)], two = r(14) < 0.45 && st !== 4, k = E * 2 / 0.44, b = two ? [0.62, 0.59, 0.50, 0] : [cloth.r, cloth.g, cloth.b, 0], q = [[E, y - dn, out], [E, y, 0.1], [-E, y, 0.1], [-E, y - dn, out]], sl = Math.hypot(out, dn), un = [[k, 0], [k, 1], [0, 1], [0, 0]];
+    mb.quad(q, [0, out / sl, dn / sl], cloth, CODE.STRIPES, un, b); mb.quad([...q].reverse(), [0, -out / sl, -dn / sl], cloth.clone().multiplyScalar(0.6), CODE.STRIPES, [...un].reverse(), b.map((x) => x * 0.6));
+    mb.front(-E, E, y - dn - v, y - dn, out, cloth, CODE.STRIPES, un, b); mb.quad([[-E, y - dn - v, out - 0.01], [-E, y - dn, out - 0.01], [E, y - dn, out - 0.01], [E, y - dn - v, out - 0.01]], [0, 0, -1], cloth.clone().multiplyScalar(0.7), CODE.STRIPES, un, b);
+    for (const k2 of [-1, 1]) fine.box(k2 * E - 0.015, k2 * E + 0.015, y - dn - 0.03, y - dn, 0.05, out, STEEL); if (st === 4) put(fine, 0, y - dn - v / 2, v * 1.05, out + 0.012, cloth, CODE.PLATE, [0.25, pack(CREAM), 0.1, 0]);
+  }
+  // semafor na wysięgniku, prostopadle do ściany
+  if (r(15) < (chain ? 0.9 : s.era ? 0.42 : 0.22)) {
+    const k = r(16) < 0.5 ? -1 : 1, u = k * (W + T * 0.5), y = Math.min(top + 0.05, s.lid ?? 9) - 0.42, round = icon || r(17) < 0.55, w = round ? 0.56 : 0.8, h = round ? 0.56 : 0.30, col = st === 0 || chain ? bg : dark, ink = pack(light(col) > 0.5 ? C('#2b2622') : CREAM);
+    fine.box(u - 0.012, u + 0.012, y + h / 2 + 0.03, y + h / 2 + 0.055, 0, 0.22 + w, STEEL);
+    const first = [...text.replace(/^.*\s(?=\S+$)/, '').toUpperCase()][0], g = icon || Math.max(4, ALPHA.indexOf(first) + 4), U = round ? glyphUv(g) : uv; // litera albo znak na okrągłej tarczy
+    for (const f of [-1, 1]) { // dwie strony tarczy
+      const x = u + f * 0.03, n = [f, 0, 0], c0 = 0.2 + w / 2;
+      if (round) { const N = 14; for (let i = 0; i < N; i += 2) { const P = [i, i + 1, i + 2].map((j) => { const t = (j / N) * Math.PI * 2; return [Math.cos(t), Math.sin(t)]; }), uvOf = ([p, q]) => [(U[0] + U[2]) / 2 + (-f * p) * (U[2] - U[0]) / 2 * -1 * 0.98, (U[1] + U[3]) / 2 + q * (U[3] - U[1]) / 2 * 0.98], Q = [[0, 0], ...(f > 0 ? P : [...P].reverse())]; fine.quad(Q.map(([p, q]) => [x, y + q * h / 2, c0 + p * w / 2]), n, col, CODE.PLATE, Q.map(uvOf), [0.8, ink, 0.35, 0]); } }
+      else { const L = [x, y - h / 2, c0 - w / 2], Rr = [x, y + h / 2, c0 + w / 2], q = [[x, L[1], Rr[2]], [x, Rr[1], Rr[2]], [x, Rr[1], L[2]], [x, L[1], L[2]]], t = [[U[0], U[1]], [U[0], U[3]], [U[2], U[3]], [U[2], U[1]]]; fine.quad(f > 0 ? [q[3], q[2], q[1], q[0]] : q, n, col, CODE.PLATE, t, [0.8, ink, 0.35, 0]); }
+    }
+    if (!round) for (const f of [0, 1]) fine.box(u - 0.03, u + 0.03, y - h / 2 - 0.02 + f * (h + 0.02), y - h / 2 + f * (h + 0.02), 0.2, 0.2 + w, STEEL);
+  }
+}
+
+// Dwie siatki na kafel: otwory z listwami (do 300 m) i drobiazgi (do 110 m).
+export function buildShops(list, names) {
+  if (!list.length || typeof document === 'undefined') return [];
+  atlas ||= makeAtlas(names); const mb = new Mesh(), fine = new Mesh();
+  for (const s of list) shopFront(mb, fine, s, names);
+  return [mb.build('lokale', 300, true), fine.build('lokale drobne', 110, false)].filter(Boolean);
+}

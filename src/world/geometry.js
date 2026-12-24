@@ -61,3 +61,5 @@ export function polygon(mb, earcut, rings, y, col, e = [0, 0, 0, 0], down = fals
     if (cr > 0 !== down) mb.tri(first + a, first + c, first + b); else mb.tri(first + a, first + b, first + c);
   }
 }
+// Opis bufora: siatki o tym samym opisie da się połączyć przez mergeGeometries.
+export const layout = (g) => [!!g.index, ...Object.keys(g.attributes).sort().map((k) => { const a = g.attributes[k]; return `${k}:${a.array.constructor.name}${a.itemSize}${a.normalized}`; })].join();

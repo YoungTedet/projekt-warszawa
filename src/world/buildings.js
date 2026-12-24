@@ -6,7 +6,6 @@ import { detailRoof } from './roofs.js';
 import { unpack } from '../data/load.js';
 import { centroid, inPolygon, bounds, signedArea } from '../geo/polygon.js';
 import { ERA, ROOF } from '../data/facades.js';
-import { SIGN } from '../data/shops.js';
 import { RESTYLE } from '../landmarks/registry.js';
 import { SURFACE } from './facade.js';
 import { inQuarter } from '../data/podworka.js';
@@ -53,7 +52,6 @@ const rnd = (seed, k) => { const v = Math.sin(seed * 9973.7 + k * 78.233) * 4375
 const pick = (l, r) => l[Math.floor(r * l.length) % l.length];
 
 function addSolid(mb, b, tile) {
-  for (let i = 0; b.sh && i < b.sh.length; i += 4) mb.signs.push({ x: b.sh[i] / 100, z: b.sh[i + 1] / 100, a: b.sh[i + 2] / 1000, name: b.sh[i + 3] });
   const seed = b.x?.sd ?? hash(b.g), pal = PALETTE[Math.max(0, b.s)], osm = /^[wr]\d/.test(b.g), hand = HAND.has(b.g);
   const era = osm && !hand && !b.k && !b.loft && (b.s === 1 || b.s === 2) && b.f ? b.e ?? 0 : 0, E = ERAS[era];
   const finish = b.c !== undefined ? (b.s === 2 ? 3 : 4) : !E ? 0 : b.s === 2 ? (era === ERA.MDM ? 2 : 3) : era === ERA.TENEMENT && rnd(seed, 1) > 0.88 && !/^(Aleje Jer|Marsz|Świętok)/.test(b.ad ?? '') ? 1 : era === ERA.MDM && rnd(seed, 1) > 0.45 ? 2 : 0;
@@ -78,7 +76,9 @@ function addSolid(mb, b, tile) {
   // Mansarda: ostatnie piętro od ulicy pochylone, kryte blachą, z lukarnami.
   const attic = era === ERA.TENEMENT && !b.rs && y0 < 0.5 && floors >= 5 && (b.m || rnd(seed, 20) < 0.36) ? lean(rings, 0.95, (ri, i) => side(ri, i) === 's' && foot(ri, i) < top - 1.8) : null, eaves = attic ? top - fh : top;
   const slate = attic && (roof.kind === ROOF.COPPER || roof.kind === ROOF.TILES ? roofCol.clone() : new THREE.Color(pick(['#46494c', '#55595c', '#3f4143'], rnd(seed, 21))));
-  const marks = era ? planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors: attic ? floors - 1 : floors, fh, side }) : null;
+  const spans = shopSpans(b, tile, rings, { era, wall: col, top, fh });
+  for (const s of spans) mb.signs.push(s);
+  const marks = era ? planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors: attic ? floors - 1 : floors, fh, side, spans }) : null;
   rings.forEach((r, ri) => {
     const bays = fitBays(r, size);
     r.forEach((p, i) => {
@@ -199,8 +199,31 @@ function steepRoof(b, rings, seed, kind, tile) {
   return { rise: Math.min(4.2, W * (kind === ROOF.TILES ? 0.27 : 0.17)), kind: rnd(seed, 10) > 0.6 ? 'h' : 'g', half: W / 2 };
 }
 
+// Każdy lokal dostaje tyle szerokości, ile wylosuje i ile pozwala ściana: do sąsiedniego lokalu, narożnika, bramy i przybudówki.
+// Zwraca środek otworu (x, z), pół szerokości W, przesunięcie drzwi d względem środka oraz wysokość otworu H i pasa z nazwą F.
+const HALVES = { 1: [1.45, 1.6, 1.8, 2.2, 2.7], 0: [1.6, 2.0, 2.6, 3.2, 3.9] };
+function shopSpans(b, tile, rings, { era, wall, top, fh }) {
+  const out = []; if (!b.sh || b.y0 > 50) return out;
+  const spots = []; for (let i = 0; i < b.sh.length; i += 4) spots.push([b.sh[i] / 100, b.sh[i + 1] / 100, b.sh[i + 3], b.sh[i + 2] / 1000]);
+  rings.forEach((r, ri) => r.forEach((p, i) => {
+    const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 3) return; const dx = (q[0] - p[0]) / L, dz = (q[1] - p[1]) / L, on = [];
+    for (const s of spots) { const x = s[0] - p[0], z = s[1] - p[1], t = x * dx + z * dz; if (!s.done && Math.abs(x * dz - z * dx) < 0.3 && t > 0 && t < L) { s.done = true; on.push([t, s]); } }
+    on.sort((a, c) => a[0] - c[0]);
+    const free = (t) => { const x = p[0] + dx * t + dz * 0.5, z = p[1] + dz * t - dx * 0.5; return !tile.buildings.some((o) => o !== b && !o.k && o.y0 < 250 && near(o, x, z)); };
+    on.forEach(([t, s], k) => {
+      const v = Math.sin(s[0] * 12.9 + s[1] * 78.2) * 43758.5453, r1 = v - Math.floor(v), want = b.row ? 9 : HALVES[era === ERA.TENEMENT ? 1 : 0][Math.floor(r1 * 5)];
+      let a = Math.max(0.3, k ? (on[k - 1][0] + t) / 2 + 0.14 : 0), c = Math.min(L - 0.3, k < on.length - 1 ? (on[k + 1][0] + t) / 2 - 0.14 : L);
+      for (const g of ri ? [] : b.gaps ?? []) if (g.i === i) { if (g.b <= t) a = Math.max(a, g.b + 0.35); else if (g.a >= t) c = Math.min(c, g.a - 0.35); }
+      a = Math.max(a, t - want); c = Math.min(c, t + want); while (a < t - 1.5 && !free(a)) a += 0.4; while (c > t + 1.5 && !free(c)) c -= 0.4;
+      if (!(c - a > 1.6)) return; const m = (a + c) / 2, all = b.row ? Math.min(top - 0.05, b.row / 100) : Math.min(top - 0.12, Math.max(2.95, Math.min(4.2, fh * (era === ERA.TENEMENT ? 0.86 : 0.93)))), F = Math.min(0.66, Math.max(0.42, all * 0.16));
+      out.push({ key: `${ri}:${i}`, t: m, x: p[0] + dx * m, z: p[1] + dz * m, a: s[3], name: s[2], W: (c - a) / 2, d: t - m, H: all - F, F, lid: Math.max(all + 0.1, fh + 0.75), era, wall, row: b.row, off: era ? 0 : 0.07 }); // off: przed skórką elewacji (decor/skorki.js)
+    });
+  }));
+  return out;
+}
+
 // Rozmieszcza lokale, drzwi, klatki i balkony. Zwraca dla każdej ściany mapę przęsło → rodzaj (patrz aFace w facade.js).
-function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, side }) {
+function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, side, spans }) {
   const marks = new Map(), at = (k) => { if (!marks.has(k)) marks.set(k, new Map()); return marks.get(k); }, walls = [];
   rings.forEach((r, ri) => { const bays = fitBays(r, size); r.forEach((p, i) => {
     const q = r[(i + 1) % r.length], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), [ua, ub] = bays[i]; if (L < 1.5 || ub - ua < 0.8) return;
@@ -208,11 +231,10 @@ function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, 
     const first = Math.ceil(ua - 0.01), last = Math.floor(ub + 0.01) - 1; w.bays = Array.from({ length: Math.max(0, last - first + 1) }, (_, k) => first + k);
     w.spot = (k, o = 0) => { const t = (k + 0.5 - ua) * w.bw; return [p[0] + w.dx * t + w.nx * o, p[1] + w.dz * t + w.nz * o]; };
     for (const g of ri ? [] : b.gaps ?? []) if (g.i === i) { const m = at(w.key); for (let k = Math.floor(ua + g.a / w.bw - 0.12); k <= Math.floor(ua + g.b / w.bw + 0.12); k++) m.set(k, 1); (m.holes ??= []).push([g.a, g.b]); } // brama zajmuje całe przęsła
-    if (y0 < 0.5) for (let n = 0; b.sh && n < b.sh.length; n += 4) { // przęsła zasłonięte witryną lokalu i sąsiednie okna tego samego lokalu
-      const x = b.sh[n] / 100 - p[0], z = b.sh[n + 1] / 100 - p[1], t = x * w.dx + z * w.dz; if (Math.abs(x * w.nx + z * w.nz) > 0.3 || t < 0 || t > L) continue;
-      const lo = ua + (t - SIGN.w / 2) / w.bw, hi = ua + (t + SIGN.w / 2) / w.bw, m = at(w.key);
-      for (let k = Math.floor(lo + 0.12); k <= Math.floor(hi - 0.12); k++) m.set(k, 1);
-      for (const k of [Math.floor(lo + 0.12) - 1, Math.floor(hi - 0.12) + 1]) if (!m.has(k) && k >= first && k <= last && rnd(seed + k * 0.13, 11) > 0.45 && size > 2.3) m.set(k, 2);
+    for (const o of spans) if (o.key === w.key) { // przęsła zasłonięte witryną i sąsiednie okna tego samego lokalu
+      const lo = ua + (o.t - o.W - 0.12) / w.bw, hi = ua + (o.t + o.W + 0.12) / w.bw, m = at(w.key); (m.holes ??= []).push([o.t - o.W - 0.12, o.t + o.W + 0.12]);
+      for (let k = Math.floor(lo + 0.06); k <= Math.floor(hi - 0.06); k++) m.set(k, 1);
+      for (const k of [Math.floor(lo + 0.06) - 1, Math.floor(hi - 0.06) + 1]) if (!m.has(k) && k >= first && k <= last && rnd(seed + k * 0.13, 11) > 0.45 && size > 2.3) m.set(k, 2);
     }
   }); });
   const clear = ([x, z]) => !tile.buildings.some((o) => o !== b && o.y0 < 250 && !o.k && near(o, x, z));

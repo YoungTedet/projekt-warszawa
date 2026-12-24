@@ -1,91 +1,129 @@
-import * as THREE from 'three';
-import { Skater, TUNE } from './skater.js';
+import { Skater, TUNE, LEVELS, SIMPLE } from './skater.js';
 import { Rider } from './rider.js';
-import { FLIPS } from './tricks.js';
+import { FLIPS, GOALS, howto, why } from './tricks.js';
 import { cityEdges } from './edges.js';
+import { SkateInput } from './input.js';
+import { SkateCam, trunks } from './camera.js';
+import { labels, TABLE } from './labels.js';
+import { LESSONS, placeSpots } from './spots.js';
+import { SHAPES, shapePoints } from './gestures.js';
+import { hasZagroda, toWorld, FRAME } from './zagroda.js';
 import { createSkateHud } from '../ui/skatehud.js';
+import { createMenu } from '../ui/menu.js';
+import { gestureSvg } from '../ui/stick.js';
+import { B, nameOf } from '../player/gamepad.js';
+import { PLACES } from '../../config/places.js';
 
-const PRESS = { KeyJ: 'kick', KeyK: 'heel', KeyL: 'shove', KeyU: 'varial', KeyO: 'tre', KeyE: 'grind', KeyI: 'grind', KeyQ: 'manual' };
-const KEY = 'warszawa3d.deska';
-// Pad w układzie standardowym: A wybicie, X kickflip, B heelflip, Y ślizg, LB shove-it, RB manual, krzyżak: varial, 360 flip, grab; RT i LT to jazda i hamowanie.
-const PAD = { 2: 'kick', 1: 'heel', 4: 'shove', 14: 'varial', 12: 'tre', 3: 'grind', 5: 'manual' };
-const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const KEY = 'warszawa3d.deska', calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DRAG = { trawa: 2.4, kostka: 0.3, szyna: 0.25, asfalt: 0.06, drewno: 0.05 }; // opór nawierzchni w m/s²
+const SETTINGS = { scheme: 'gesty', level: 'normalny', goofy: false, rumble: true, sens: 1, stick: true };
+const cap = (t) => t[0].toUpperCase() + t.slice(1), num = (v, d = 0) => v.toFixed(d).replace('.', ',');
 
-// Łączy fizykę deski z klawiszami, kamerą, wskaźnikami i dźwiękiem.
+// Łączy fizykę deski z wejściem, kamerą, wskaźnikami, menu i dźwiękiem.
 export class SkateSession {
   constructor({ scene, city, collision, controls, hudRoot, sound, onToggle }) {
     const edges = cityEdges(city, collision);
-    this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.pressed = {}; this.padWas = []; this.face = 0; this.hold = 0; this.lookX = 0; this.dist = 4; this.camY = 0;
-    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d)); this.rider = new Rider(scene);
-    this.ui = createSkateHud(hudRoot, { onToggle });
+    this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.hum = 0; this.memo = {};
+    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.rider = new Rider(scene); this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles));
+    this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[this.sound.places?.at(x, z)] ?? 0);
+    this.spots = placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* brak dostępu do pamięci */ }
-    this.best = saved.best || 0; this.skater.done = new Set(saved.done || []); this.ui.done(this.skater.done); this.ui.score(0, this.best, 1);
+    this.best = saved.best || 0; this.rec = { line: 0, grind: 0, air: 0, man: 0, ...saved.rec }; this.spotBest = saved.spots ?? {}; this.lesson = saved.lesson ?? 0; this.set = { ...SETTINGS, ...saved.set }; if (!LEVELS[this.set.level]) this.set.level = 'normalny'; if (this.set.scheme !== 'proste') this.set.scheme = 'gesty';
+    this.skater.done = new Set(saved.done || []);
+    this.ui = createSkateHud(hudRoot, { onToggle }); this.menu = controls.menu = createMenu(hudRoot, { tabs: this.tabs(), onOpen: () => { document.exitPointerLock?.(); this.menu.setHint(() => (this.usesPad() ? `Krzyżak: wybór, ${this.lab().push}: zatwierdź, ${this.lab().brake}: wróć, ${nameOf(this.controls.pad.kind, B.LB)} i ${nameOf(this.controls.pad.kind, B.RB)}: zakładki` : 'Strzałki: wybór, Enter: zatwierdź, Esc: wróć, Tab: zakładki')); }, onClose: () => { this.input.feet.reset(); } });
+    controls.pad.onChange = (what, kind) => { this.L = null; this.ui.toast({ 'podłączony': `Pad podłączony. Menu gry: ${nameOf(kind, B.MENU)}, deska: ${nameOf(kind, B.Y)}`, 'odłączony': 'Pad odłączony, gra przechodzi na klawiaturę', 'nieznany': 'Ten pad nie zgłasza standardowego układu przycisków, więc gra go nie obsłuży' }[what]); if (what === 'podłączony') this.input.device = 'pad'; else if (what === 'odłączony') this.input.device = 'klawiatura'; this.card(); this.menu.redraw(); };
+    this.apply(); this.ui.score(0, this.best, 1); this.ui.progress(this.skater.done.size, GOALS.length);
   }
+  usesPad() { return !!this.controls.pad.raw && this.controls.pad.index !== null && (this.input.device === 'pad' || !this.active); }
+  apply() { const S = this.set; this.input.scheme = S.scheme; this.input.sens = S.sens; this.controls.pad.rumbleOn = S.rumble; if (this.skater.goofy !== S.goofy) { this.skater.goofy = S.goofy; this.skater.switched = !this.skater.switched; } this.L = null; if (this.active) this.controls.steal = S.scheme === 'gesty'; }
+  save() { try { localStorage.setItem(KEY, JSON.stringify({ best: this.best, done: [...this.skater.done], rec: this.rec, spots: this.spotBest, lesson: this.lesson, set: this.set })); } catch { /* jw. */ } }
+
   enter(x, z, yaw) {
-    this.mark = [x, z, yaw]; this.face = yaw; this.active = true; this.skater.place(x, z, yaw); this.rider.root.visible = true; this.ui.toggle(true); this.camY = 0; this.dist = 2; this.controls.pitch = -0.16; }
-  leave() { this.active = false; this.rider.root.visible = false; this.ui.toggle(false); this.sound.skate(null); }
-  // R wraca do znacznika, T stawia go tu, gdzie stoisz.
-  key(code) {
-    if (code === 'KeyR') { this.skater.place(...this.mark); this.controls.yaw = this.mark[2]; this.ui.call('Powrót na start', '', 'small'); return true; }
-    if (code === 'KeyT') { const s = this.skater; if (s.state === 'roll') { this.mark = [s.x, s.z, s.dir, s.y]; this.ui.call('Nowy punkt startu', 'R wraca tutaj', 'small'); } return true; }
-    if (PRESS[code]) { this.pressed[PRESS[code]] = true; return true; } return code === 'Space' || code === 'KeyG';
+    this.mark = [x, z, yaw]; this.active = true; this.skater.place(x, z, yaw); this.input.reset(); this.rider.root.visible = true; this.ui.toggle(true); this.cam.reset(this.skater); this.controls.pitch = this.cam.pitch; this.controls.takeMouse(); this.controls.lastLook = 0; this.apply(); this.card();
   }
+  leave() { this.active = false; this.skater.paused = false; this.controls.steal = false; this.rider.root.visible = false; this.ui.toggle(false); this.sound.skate(null); }
+  back() { this.skater.place(...this.mark); this.input.reset(); this.cam.reset(this.skater); this.controls.yaw = this.mark[2]; this.ui.call('Od nowa', '', 'small'); this.event('wrocil', {}); }
+  drop() { const s = this.skater; if (s.state !== 'roll') return; this.mark = [s.x, s.z, s.dir, s.y]; this.ui.call('Znacznik postawiony', `Powrót tutaj: ${this.lab().back}`, 'small'); }
+  // Klawisz wciśnięty na desce; true, gdy nie ma trafić do reszty gry.
+  key(code) {
+    if (code === 'KeyR') { this.back(); return true; } if (code === 'KeyT') { this.drop(); return true; } if (code === 'KeyH') { this.menu.show(3); return true; }
+    return this.input.key(code);
+  }
+  goSpot(q) { if (!this.active) this.controls.onAction('key', 'KeyB'); if (!this.active) return; const [x, z, yaw] = q.start, f = this.world.findFree(x, z); this.mark = [f.x, f.z, yaw]; this.back(); this.spot = q; this.card(); }
+
+  // ---------- menu ----------
+  tabs() {
+    const S = () => this.set, change = (k, list) => (d) => { const i = list.findIndex((v) => v === S()[k]); S()[k] = list[(i + d + list.length) % list.length]; this.apply(); this.save(); this.card(); }, on = (v) => (v ? 'tak' : 'nie'), key = (c) => () => { this.controls.onAction('key', c); };
+    return [
+      { name: 'Miejsca', items: () => [{ label: this.active ? 'Zejdź z deski' : 'Wejdź na deskę', act: key('KeyB') }, ...PLACES.map((p, i) => ({ label: p.name, sub: p.skate ? 'od razu na desce' : '', act: key(`Digit${i + 1}`) })), { label: 'Pora dnia', sub: 'dzień, złota godzina, noc', act: key('KeyN') }, { label: 'Lot', sub: 'włącz lub wyłącz', act: key('KeyF') }, { label: 'Dźwięk', sub: 'włącz lub wycisz', act: key('KeyM') }] },
+      { name: 'Wyzwania', items: () => this.spots.map((q) => { const b = this.spotBest[q.id]; return { label: q.name, sub: q.text, on: b !== undefined, value: b === undefined ? 'jedź' : num(b, q.val[1] === ' m' ? 1 : 0) + q.val[1], act: () => this.goSpot(q) }; }) },
+      { name: 'Triki', html: () => { const m = this.feetSide(), names = { ollie: 'Ollie', nollie: 'Nollie', ...Object.fromEntries(Object.entries(FLIPS).map(([k, f]) => [k, f.name])) }, R = this.rec; return `<h3>Gesty stopami (${this.lab().pad ? 'prawa gałka' : 'mysz lub strzałki'})</h3><div class="shapes">${Object.keys(SHAPES).map((k) => `<div>${gestureSvg(shapePoints(k, m), 60)}<br>${cap(names[k])}</div>`).join('')}</div><p>Czerwona kropka to przysiad. Rysunki są dla ustawienia ${m > 0 ? 'z lewą' : 'z prawą'} stopą z przodu; po obrocie na switch strony się odwracają.</p><h3>Rekordy</h3><table><tr><td>Punkty bez resetu</td><td>${this.best.toLocaleString('pl-PL')}</td></tr><tr><td>Najlepsza linia</td><td>${R.line.toLocaleString('pl-PL')} pkt</td></tr><tr><td>Najdłuższy ślizg</td><td>${num(R.grind, 1)} m</td></tr><tr><td>Najdłuższy manual</td><td>${num(R.man, 1)} m</td></tr><tr><td>Najwyższy lot</td><td>${num(R.air, 2)} m</td></tr></table><h3>Do zaliczenia: ${GOALS.filter(([id]) => this.skater.done.has(id)).length} z ${GOALS.length}</h3><table>${GOALS.map(([id, n]) => `<tr><td>${n}${this.skater.done.has(id) ? ' (zaliczony)' : ''}</td><td>${howto(id, this.lab(), m)}</td></tr>`).join('')}</table>`; } },
+      { name: 'Sterowanie', html: () => { const k = this.controls.pad.kind, P = labels('pad', S().scheme, k), G = labels('klawiatura', 'gesty'), row = (a, b) => `<tr><td>${cap(a)}</td><td>${b}</td></tr>`, t = (L) => TABLE.gesty.map(([id, x]) => row(L[id], x)).join(''); return `<h3>Pad na desce</h3><table>${t(P)}</table><h3>Pad pieszo i w locie</h3><table>${TABLE.pieszo.map(([a, x]) => row(typeof a === 'number' ? nameOf(k, a) : a, x)).join('')}</table><h3>Klawiatura i mysz, gesty${S().scheme === 'gesty' ? ' (włączone)' : ''}</h3><table>${t(G)}</table><h3>Klawiatura, sterowanie proste${S().scheme === 'proste' ? ' (włączone)' : ''}</h3><table>${TABLE.proste.map(([a, x]) => row(a, x)).join('')}</table>`; } },
+      { name: 'Ustawienia', items: () => [
+        { label: 'Klawiatura', sub: 'Gesty: mysz lub strzałki poruszają stopami. Proste: każdy trik ma swój klawisz.', value: S().scheme, adjust: change('scheme', ['gesty', 'proste']) },
+        { label: 'Poziom', sub: { latwy: 'Deska zawsze wybija wysoko, trafia na krawędzie i łatwiej o balans.', normalny: 'O wysokości i triku decyduje gest. Łapanie deski jest automatyczne.', hardcore: 'Niższe wybicie, słabsze odepchnięcie, bez pomocy. Deskę łapiesz osobnym pchnięciem.' }[S().level], value: LEVELS[S().level].name, adjust: change('level', Object.keys(LEVELS)) },
+        { label: 'Ustawienie', sub: 'Która stopa jedzie z przodu.', value: S().goofy ? 'goofy (prawa)' : 'regular (lewa)', adjust: change('goofy', [false, true]) },
+        { label: 'Wibracje pada', value: on(S().rumble), adjust: change('rumble', [true, false]) }, { label: 'Czułość myszy', value: num(S().sens * 100) + '%', adjust: change('sens', [0.6, 0.8, 1, 1.3, 1.7]) }, { label: 'Podgląd gałki', value: on(S().stick), adjust: change('stick', [true, false]) },
+        { label: 'Lekcje od początku', act: () => { this.lesson = 0; this.memo = {}; this.save(); this.card(); } }, { label: 'Pomiń lekcje', act: () => { this.lesson = LESSONS.length; this.save(); this.card(); } }] },
+    ];
+  }
+
+  // ---------- podpowiedzi ----------
+  lab() { return (this.L ??= labels(this.input.device === 'pad' || (!this.active && this.controls.pad.index !== null) ? 'pad' : 'klawiatura', this.set.scheme, this.controls.pad.kind)); }
+  feetSide() { return this.skater.switched ? -1 : 1; }
+  card() {
+    if (!this.active) return; const L = this.lab(), m = this.feetSide(), draw = (id) => (L.gest ? gestureSvg(shapePoints(id, m)) : ''), l = LESSONS[this.lesson];
+    if (this.spot) { const q = this.spot, b = this.spotBest[q.id]; return this.ui.card(`Wyzwanie: ${q.name}`, q.text + (b !== undefined ? ` Zaliczone, rekord ${num(b, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}.` : ''), '', `Od nowa: ${L.back}`); }
+    if (l) return this.ui.card(`Lekcja ${this.lesson + 1} z ${LESSONS.length}: ${l.name}`, l.text ? l.text(L) : howto(l.goal, L, m), l.shape ? draw(l.shape) : '', `Menu i pomijanie lekcji: ${L.menu}`);
+    const next = GOALS.find(([id]) => !this.skater.done.has(id)); this.ui.card(next ? `Następny trik: ${next[1]}` : 'Wszystkie triki zaliczone', next ? howto(next[0], L, m) : 'Teraz łącz je w długie linie i popraw rekordy w wyzwaniach.', next ? draw(next[0]) : '', `Wyzwania, triki, sterowanie: ${L.menu}`);
+  }
+  learned() { this.ui.call(`${LESSONS[this.lesson].name}: gotowe`, '', 'small clean'); this.lesson++; this.memo = {}; this.save(); this.card(); }
 
   event(type, d) {
-    this.sound.event(type, d);
-    const s = this.skater, ui = this.ui;
+    this.sound.event(type, d); const s = this.skater, ui = this.ui, pad = this.input.device === 'pad' ? this.controls.pad : null; if (!this.active && type !== 'wrocil') return;
+    if (LESSONS[this.lesson]?.ev?.(type, d)) this.learned();
+    if (type === 'pop') pad?.rumble(0.12, 0.35 * d.power, 45); else if (type === 'touch') pad?.rumble(0.2 + s.impact * 0.7, 0.3, 90); else if (type === 'bail') pad?.rumble(1, 0.8, 260); else if (type === 'catch') pad?.rumble(0, 0.4, 40); else if (type === 'grind' || type === 'revert') pad?.rumble(0.3, 0.5, 80);
     if (type === 'land' && d.points) {
-      ui.call(d.names.join(' + '), `${d.points} pkt${d.combo > 1 ? `, seria ×${d.combo}` : ''}${d.clean ? ', czysto' : d.sketchy ? ', krzywo' : ''}`, d.clean ? 'clean' : '');
-      if (s.score > this.best) this.best = s.score;
-      ui.score(s.score, this.best, s.combo); ui.done(s.done);
-      try { localStorage.setItem(KEY, JSON.stringify({ best: this.best, done: [...s.done] })); } catch { /* jw. */ }
-    } else if (type === 'bail') { ui.call(d.reason, d.lost.length ? `Stracone: ${d.lost.join(' + ')}` : '', 'bail'); ui.score(s.score, this.best, 1); }
-    else if (type === 'catch') ui.call(d.perfect ? 'Złapana idealnie' : 'Złapana', '', 'small');
-    else if (type === 'missCatch') ui.call(d.early ? 'Za wcześnie' : 'Za późno', '', 'small bail');
+      const R = this.rec; ui.call(d.names.join(' + '), `${d.points} pkt${d.combo > 1 ? `, seria ×${d.combo}` : ''}${d.clean ? ', czysto' : d.sketchy ? ', krzywo' : ''}`, d.clean ? 'clean' : '');
+      this.best = Math.max(this.best, s.score); R.line = Math.max(R.line, d.points); for (const k of ['grind', 'air', 'man']) R[k] = Math.max(R[k], d.best[k]);
+      for (const q of this.spots) if (Math.hypot(d.x - q.start[0], d.z - q.start[1]) < q.r + 15 && q.ok(d)) { const v = q.val[0](d), old = this.spotBest[q.id]; if (old === undefined || v > old) { this.spotBest[q.id] = v; ui.toast(old === undefined ? `Wyzwanie zaliczone: ${q.name}` : `Nowy rekord miejsca: ${num(v, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}`); } }
+      ui.score(s.score, this.best, s.combo); ui.progress(GOALS.filter(([id]) => s.done.has(id)).length, GOALS.length); this.save(); this.card();
+    } else if (type === 'bail') { const tip = why(d.reason, d.why, this.lab()); ui.call(d.reason, `${tip}${d.points > 100 ? ` Stracone ${d.points} pkt.` : ''}`, 'bail'); ui.score(s.score, this.best, 1); }
+    else if (type === 'catch' && !d.auto) ui.call(d.perfect ? 'Złapana idealnie' : 'Złapana', '', 'small');
+    else if (type === 'missCatch') ui.call(d.early ? 'Za wcześnie' : 'Za późno', `o ${num(d.off, 2)} s`, 'small bail');
     else if (type === 'badAngle') ui.call('Ustaw deskę wzdłuż albo w poprzek', '', 'small');
-    else if (type === 'grind' || type === 'manual') ui.call(d.name, '', 'small');
-  }
-
-  readPad(dt) {
-    const p = navigator.getGamepads?.().find((g) => g?.connected && g.mapping === 'standard');
-    if (!p) return null;
-    const on = (i) => p.buttons[i]?.value > 0.35, dead = (v) => (Math.abs(v) < 0.18 ? 0 : v), was = this.padWas;
-    for (const [i, name] of Object.entries(PAD)) if (on(i) && !was[i]) this.pressed[name] = true;
-    if (on(9) && !was[9]) this.key('KeyR'); if (on(8) && !was[8]) this.key('KeyT');
-    if (on(0) && !was[0]) this.pressed.skip = true;
-    this.padWas = p.buttons.map((b) => b.value > 0.35);
-    const lx = dead(p.axes[2] ?? 0), ly = dead(p.axes[3] ?? 0);
-    if (lx || ly) { this.controls.yaw -= lx * dt * 2.6; this.controls.pitch = Math.max(-1.2, Math.min(0.35, this.controls.pitch - ly * dt * 1.8)); this.controls.lastLook = performance.now(); }
-    const y = dead(p.axes[1]);
-    return { side: dead(p.axes[0]), fwd: on(7) || y < -0.5 ? 1 : 0, back: on(6) || y > 0.5 ? 1 : 0, crouch: on(0) ? 1 : 0, grab: on(13) ? 1 : 0, grindHold: on(3) };
+    else if (type === 'fakie') this.card();
   }
 
   update(dt, camera) {
-    const s = this.skater, C = this.controls, k = (...c) => (c.some((x) => C.keys.has(x)) ? 1 : 0);
-    const P = this.readPad(dt), w = k('KeyW', 'ArrowUp');
-    if (w && !this.wasW) this.pressed.skip = true; this.wasW = w;
-    s.update({ fwd: w || P?.fwd || 0, back: k('KeyS', 'ArrowDown') || P?.back || 0, side: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') || P?.side || 0, crouch: k('Space') || P?.crouch || 0, grab: k('KeyG') || P?.grab || 0, grindHold: k('KeyE', 'KeyI') || P?.grindHold, ...this.pressed }, dt);
-    this.pressed = {};
-    this.rider.update(s, dt); this.sound.skate(s);
-    const f = s.flip && FLIPS[s.flip.type], span = 1.1;
+    const s = this.skater, C = this.controls, now = performance.now(), pad = C.pad.poll(), mouse = C.takeMouse();
+    s.paused = this.menu.open; if (s.paused) { if (pad) this.menu.pad(pad, now, B); this.sound.skate(null); this.view(camera, 1e-3); return; }
+    if (pad) {
+      if (pad.hit(B.MENU) || pad.hit(B.VIEW)) { this.input.device = 'pad'; this.L = null; this.menu.show(); this.view(camera, 1e-3); return; }
+      if (pad.hit(B.Y)) { C.onAction('key', 'KeyB'); return; } if (pad.on(B.LB)) { if (pad.hit(B.DOWN)) this.drop(); if (pad.hit(B.UP)) this.back(); }
+    }
+    const side = this.feetSide(), inp = this.input.frame(dt, { keys: C.keys, mouse, pad, s }), gest = this.input.gest; C.steal = this.set.scheme === 'gesty';
+    if (this.hand !== this.input.device) { this.hand = this.input.device; this.L = null; this.card(); } // podpowiedzi idą za urządzeniem, którego gracz użył ostatnio
+    s.help = !gest && this.set.level === 'normalny' ? SIMPLE : LEVELS[this.set.level];
+    s.update(inp, dt); if (!this.active) return; if (side !== this.feetSide() && gest && s.state === 'roll') this.card();
+    const l = LESSONS[this.lesson]; if (l?.ok?.(s, this.memo, dt)) this.learned();
+    if (s.state === 'grind' && this.input.device === 'pad' && now - this.hum > 90) { this.hum = now; C.pad.rumble(s.grind.rail ? 0.05 : 0.18, s.grind.rail ? 0.3 : 0.2, 110); }
+    this.rider.update(s, dt); this.sound.skate(s); this.meters(gest); this.view(camera, dt);
+  }
+  meters(gest) {
+    const s = this.skater, f = s.flip && s.help.catch === 'self' ? FLIPS[s.flip.type] : null, span = 1.1, L = this.lab(), own = s.state === 'grind' ? s.bal : s.man ? s.man.bal : null;
     this.ui.meters({
-      charge: s.charging ? Math.min(1, s.charge / span) : null, zone: [TUNE.chargeFull / span, (TUNE.chargeFull + TUNE.chargeHold) / span],
-      flipT: f ? (() => { const t = (s.flip.ang / f.period) % 1; return t < 0.15 && s.flip.ang > f.period * 0.9 ? 1 : t; })() : null, flipZone: TUNE.catchOk / (Math.PI * 2), flipName: f ? `Złap: ${{ kick: 'J', heel: 'K', shove: 'L', varial: 'U', tre: 'O' }[s.flip.type]}` : '',
-      balance: s.state === 'grind' ? s.bal : s.man ? s.man.bal : null, balanceKeys: s.man ? 'S W' : 'A D',
+      charge: s.charging ? Math.min(1, s.charge / span) : null, zone: [TUNE.chargeFull / span, gest ? 1 : (TUNE.chargeFull + TUNE.chargeHold) / span], chargeName: gest ? 'Pełny przysiad, wybij szybko' : 'Puść w polu',
+      flipT: f ? (() => { const t = (s.flip.ang / f.period) % 1; return t < 0.15 && s.flip.ang > f.period * 0.9 ? 1 : t; })() : null, flipZone: TUNE.catchOk / (Math.PI * 2), flipName: f ? (gest ? 'Pchnij, żeby złapać' : `Złap: ${{ kick: 'J', heel: 'K', shove: 'L', varial: 'U', tre: 'O' }[s.flip.type]}`) : '',
+      balance: own, balanceKeys: s.man ? (gest ? (L.pad ? 'prawa gałka' : 'W S') : 'S W') : L.body,
     });
-    // Kamera z tyłu, nisko i lekko z boku, żeby było widać deskę. Sama wraca za plecy, gdy mysz odpoczywa.
-    // Nagłe odwrócenie kierunku (zjazd tyłem, lot z quartera) śledzi z opóźnieniem, a nie szarpnięciem.
-    if (Math.abs(wrap(s.dir - this.face)) > 2) { this.hold += dt; if (this.hold > (s.state === 'air' ? 9 : 0.35)) { this.face = s.dir; this.hold = 0; } } else { this.hold = 0; this.face = s.dir; }
-    const calm = performance.now() - C.lastLook > 900, ramp = Math.max(-0.3, Math.min(0.3, s.pitch)) * 0.4;
-    if (calm) { C.yaw += wrap(this.face - s.lean * 0.1 - C.yaw) * (1 - Math.exp(-dt * (0.8 + Math.min(3.4, s.v * 0.6)))); C.pitch += (-0.19 + ramp - C.pitch) * (1 - Math.exp(-dt * 1.8)); }
-    this.camY += (s.y - this.camY) * (1 - Math.exp(-dt * (s.state === 'air' ? 4.5 : 9)));
-    const side = s.state === 'grind' ? 0.62 : 0.34; this.lookX += (side - this.lookX) * (1 - Math.exp(-dt * 3));
-    const shake = calmMotion ? 0 : s.impact * 0.1, pitch = Math.min(0.35, C.pitch), hx = s.x + Math.cos(C.yaw) * this.lookX, hy = this.camY + 1.12 - shake, hz = s.z - Math.sin(C.yaw) * this.lookX, cp = Math.cos(pitch), dx = Math.sin(C.yaw) * cp, dy = -Math.sin(pitch), dz = Math.cos(C.yaw) * cp;
-    let free = 0.5; const want = 3.3 + Math.min(1.5, s.v * 0.17) + Math.min(0.7, Math.max(0, s.y - this.camY) * 0.7);
-    while (free < want && !this.world.hits(hx + dx * (free + 0.3), hz + dz * (free + 0.3), Math.max(0, hy + dy * free - 0.2), 0.2, 0.4)) free += 0.2;
-    this.dist += (Math.min(free, want) - this.dist) * (free < this.dist ? 1 : 1 - Math.exp(-dt * 4));
-    camera.position.set(hx + dx * this.dist, Math.max(0.25, hy + dy * this.dist, this.world.floor(hx + dx * this.dist, hz + dz * this.dist, s.y + 0.5) + 0.3), hz + dz * this.dist); camera.rotation.set(pitch, C.yaw, calmMotion ? 0 : -s.lean * Math.min(1, s.v / 6) * 0.022);
-    const fov = 64 + Math.min(14, s.v * 1.7); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+    const line = s.line.length ? s.line : s.tail?.line ?? [], now = s.flip ? [FLIPS[s.flip.type].name] : [], pts = s.line.length ? Math.round(s.points * s.combo * s.mult * s.help.points) : s.tail?.total ?? 0;
+    this.ui.live([...line, ...now], pts, s.line.length ? s.mult : 1, !s.line.length && !!s.tail);
+    this.ui.stick(gest && this.set.stick ? this.input.x : null, this.input.y, this.input.feet.crouch);
+  }
+  view(camera, dt) {
+    const s = this.skater, C = this.controls, look = !this.input.gest, c = this.cam.update(s, dt, look ? { yaw: C.yaw, pitch: C.pitch, calm: performance.now() - C.lastLook > 900 } : null);
+    C.yaw = c.yaw; if (!look || performance.now() - C.lastLook > 900) C.pitch = this.cam.pitch;
+    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.07), c.z); camera.rotation.set(c.pitch, c.yaw, calmMotion ? 0 : -s.lean * Math.min(1, s.v / 6) * 0.02); if (Math.abs(camera.fov - c.fov) > 0.05) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
   }
 }

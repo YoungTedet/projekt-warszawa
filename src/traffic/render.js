@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Traffic, signalState, carBodies } from './traffic.js';
-import { buildBus, buildTram, buildBikes } from './models.js';
-import { CarFleet, PAINTS } from '../world/cars.js';
-import { pool, glaze, contactPool } from '../world/vehicle.js';
+import { buildBus, buildSolo, buildTram, buildSwing, buildOld, buildBikes } from './models.js';
+import { CarFleet, carLook } from '../world/cars.js';
+import { pool, glaze, contactPool, flags } from '../world/vehicle.js';
 import { Crowd } from '../people/crowd.js';
 import { Idlers } from '../people/idlers.js';
 import { Crew, Riders, busCrew } from '../people/crew.js';
@@ -11,7 +11,7 @@ import { worldUniforms } from '../world/shared.js';
 import { inPolygon } from '../geo/polygon.js';
 import { onDeck } from '../landmarks/wiadukt.js';
 
-const BIKE_PAINT = ['#1c1d1f', '#23466e', '#8d1f1c', '#c9cbc8', '#2e5a43'].map((c) => new THREE.Color(c)), SCOOTER_PAINT = ['#3f9d3a', '#d8c21a', '#1f8f8a', '#2b2d30'].map((c) => new THREE.Color(c)), FAR = 420, CLOSE = 42; // do CLOSE metrów pasażerowie autobusów i tramwajów są prawdziwymi postaciami
+const BIKE_PAINT = ['#dfe3e5', '#dfe3e5', '#1c1d1f', '#23466e', '#8d1f1c', '#c9cbc8', '#2e5a43'].map((c) => new THREE.Color(c)), SCOOTER_PAINT = ['#3f9d3a', '#d8c21a', '#1f8f8a', '#2b2d30'].map((c) => new THREE.Color(c)), FAR = 420, CLOSE = 42; // do CLOSE metrów pasażerowie autobusów i tramwajów są prawdziwymi postaciami
 const OFF = [['#123d1c', '#2dff74'], ['#4a3a08', '#ffc02e'], ['#4a0f0c', '#ff3526']].map((l) => l.map((c) => new THREE.Color(c)));
 
 // Pokazuje stan z Traffic: pojazdy, plamy reflektorów, sygnalizatory i tłum.
@@ -20,13 +20,18 @@ export class TrafficView {
     this.sim = new Traffic(city, { blocked: (x, z, y = 0) => collision.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => collision.hits(x, z, y + 0.4, r, 1) }); this.sim.seen = (x, z) => this.visible(x, z, collision);
     this.o = new THREE.Object3D(); this.group = new THREE.Group(); scene.add(this.group);
     // Auta korzystają z tego samego stada co zaparkowane; autobusy, tramwaje i rowery mają własne pule.
-    const S = this.sim; this.buses = S.cars.filter((c) => c.kind.id === 'bus'); this.crew = new Crew(scene); this.fleet = new CarFleet(this.group, this.crew);
-    this.fleet.add(S.cars.filter((c) => c.kind.id !== 'bus').map((c) => ({ sim: c, type: c.kind.id, color: c.kind.id === 'taxi' ? PAINTS[[0, 0, 25, 60, 45][c.id % 5]] : PAINTS[(c.tint * 13) % PAINTS.length], seed: (c.tint * 5) % 1024, x: 1e6, z: 0, a: 0, lit: 1 })));
+    const S = this.sim; this.buses = S.cars.filter((c) => c.kind.big); this.crew = new Crew(scene); this.fleet = new CarFleet(this.group, this.crew);
+    this.fleet.add(S.cars.filter((c) => !c.kind.big).map((c) => ({ sim: c, ...carLook(c.kind.id, c.tint * 13, (c.id * 37 + 11) % 1024), taxi: c.taxi, x: 1e6, z: 0, a: 0, lit: 1 })));
     // Każdy człon autobusu i tramwaju ma dwie pule: bliską (odsłonięte wnętrze, osobna szyba) i zwykłą. `seed` niesie numer tablicy i wiersz załogi.
     const set = (M, n) => { const o = { far: this.pool(M.geometry, M.material, n), near: this.pool(M.geometry, M.material.near, n) }; o.glass = glaze(o.near, M.material.glass); this.group.add(o.glass); o.reset = () => { o.far.count = o.near.count = 0; }; o.flush = () => { o.far.flush(); o.near.flush(); o.glass.sync(); }; return o; };
-    this.busSeed = (i, k) => 16 * (2 * i + k) + 8 + ((i * 2) % 8) + (i % 2); this.tramSeed = (i, k) => 16 * (5 * i + k) + (i % 8);
-    this.later = [() => { const B = buildBus(); this.busCrews = this.buses.map((c, i) => B.map((b, k) => this.crew.list('bus', this.busSeed(i, k), () => busCrew(this.busSeed(i, k), b.cab, 0.3 + 0.35 * ((i * 0.618) % 1))))); this.busParts = B.map((b) => set(b, this.buses.length)); },
-      () => { const T = buildTram(), n = S.trams.length; this.tramCrews = S.trams.map((t, i) => [0, 1, 2, 3, 4].map((k) => this.crew.list('tram', this.tramSeed(i, k), () => { const c = (k % 4 ? T.mid : T.nose).cab; return busCrew(this.tramSeed(i, k), k === 4 ? { ...c, driver: null } : c, 0.35 + 0.4 * ((i * 0.618) % 1)); }))); this.mid = set(T.mid, n * 3); this.panto = this.pool(T.panto, T.mid.material, n); this.nose = set(T.nose, n * 2); },
+    // Numer wybiera wiersz załogi, tablicę rejestracyjną (co 32) i numer boczny (co 31), więc człony jednego pojazdu różnią się o wielokrotność.
+    this.busSeed = (i, k) => i + 32 * k; this.tramSeed = (i, k) => i + 31 * k; const full = (i, a, b) => a + b * ((i * 0.618) % 1), list = (kind, seed, cab, f) => this.crew.list(kind, seed, () => busCrew(seed, cab, f)), num = (type) => S.trams.filter((t) => t.type === type).length;
+    this.busParts = {}; this.tramParts = {}; this.crews = new Map();
+    const buses = (id, B) => { const L = this.buses.filter((c) => c.kind.id === id); this.buses.forEach((c, i) => { if (c.kind.id === id) this.crews.set(c, B.map((b, k) => list('bus', this.busSeed(i, k), b.cab, full(i, 0.3, 0.35)))); }); this.busParts[id] = B.map((b) => set(b, L.length)); };
+    const trams = (type, ends, mid) => { S.trams.forEach((t, i) => { if (t.type !== type) return; const n = t.set.units; this.crews.set(t, t.poses.map((q, k) => { const c = (mid && k && k < n - 1 ? mid : ends).cab; return list('tram', this.tramSeed(i, k), k ? { ...c, driver: null } : c, full(i, 0.35, 0.4)); })); }); this.tramParts[type] = set(ends, Math.max(1, num(type) * 2)); };
+    this.later = [() => buses('bus', buildBus()), () => buses('solo', [buildSolo()]),
+      () => { const T = this.lowTram = buildTram(); trams('rotem', T.nose, T.mid); this.mid = set(T.mid, (num('rotem') + num('swing')) * 3); this.panto = this.pool(T.panto, T.mid.material, S.trams.length * 2); },
+      () => trams('swing', buildSwing(), this.lowTram.mid), () => trams('old', buildOld()),
       () => { const B = buildBikes(), n = S.bikes.length; if (!n) return; this.cycle = this.pool(B.bike, B.material, n, { colors: true }); this.scoot = this.pool(B.scooter, B.material, n, { colors: true }); this.riders = new Riders(scene, S.bikes); }];
     this.under = contactPool(this.buses.length * 2 + S.trams.length * 5 + S.bikes.length); this.group.add(this.under);
     this.beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -36,7 +41,8 @@ export class TrafficView {
         float u = p.x + 0.45, s = 0.; for (int i = -1; i < 2; i += 2) { float v = p.y - float(i) * 0.26; s += exp(-v * v / (0.02 + 0.10 * max(u, 0.))) * smoothstep(0.0, 0.18, u) * smoothstep(1.45, 0.25, u); }
         vec3 c = vec3(1., 0.95, 0.84) * s * 0.42 + vec3(1., 0.06, 0.03) * exp(-pow((p.x + 0.86) / 0.07, 2.) - p.y * p.y * 7.) * 0.30; gl_FragColor = vec4(c * uLamps * smoothstep(1., 0.8, abs(p.y)), 1.); }` }), this.sim.cars.length);
     this.beam.frustumCulled = false; this.beam.renderOrder = 5; this.group.add(this.beam);
-    this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city, collision); this.near = [1e9, 1e9];
+    this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city, collision); for (const s of this.idlers.spots) if (!/^(lie|sit)/.test(s.clip)) this.sim.walkers.post(s.x, s.z, 0.55); // idący omijają stojących
+    this.near = [1e9, 1e9];
     // Soczewki sygnalizatorów: czerwona, żółta, zielona od góry.
     this.lights = Object.values(city.tiles).flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.SIGNAL || p.type === PROP.PEDSIG).flatMap((p) => signalLenses(p).map((l) => ({ ...l, p, walk: p.type === PROP.PEDSIG })));
     this.lens = new THREE.InstancedMesh(new THREE.CircleGeometry(0.095, 14).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({ toneMapped: false }), this.lights.length);
@@ -47,16 +53,20 @@ export class TrafficView {
   update(dt, player) {
     const S = this.sim, o = this.o; S.update(Math.min(dt, 0.1), player); this.later.shift()?.(); // modele powstają po jednym na klatkę
     const px = player?.x ?? 0, py = player?.y ?? 0, pz = player?.z ?? 0; let b = 0; this.beam.visible = worldUniforms.uLamps.value > 0; this.under.count = 0;
-    for (const f of this.fleet.cars) { const c = f.sim, h = c.kind.length / 2; f.x = c.fx - Math.cos(c.ang) * h; f.z = c.fz - Math.sin(c.ang) * h; f.a = c.ang; f.roll = c.roll; f.steer = c.steer; f.lit = 1 + c.brake; f.y = c.y; f.tilt = c.tilt; f.fade = c.fade; }
+    for (const f of this.fleet.cars) { const c = f.sim, h = c.kind.length / 2; f.x = c.fx - Math.cos(c.ang) * h; f.z = c.fz - Math.sin(c.ang) * h; f.a = c.ang; f.roll = c.roll; f.steer = c.steer; f.lit = 1 + c.brake; f.turn = c.turn; f.pitch = c.pitch; f.sway = c.sway; f.y = c.y; f.tilt = c.tilt; f.fade = c.fade; }
     this.crew.begin(); this.fleet.refresh(px, py, pz);
     if (this.beam.visible) { for (const c of S.cars) { if (c.y || c.fade > 0.4 || Math.hypot(c.fx - px, c.fz - pz) > FAR) continue; const L = c.kind.length, ca = Math.cos(c.ang), sa = Math.sin(c.ang), half = (L + 9) / 1.27, m = (half * 0.45 - 0.2); o.position.set(c.fx + ca * m, 0, c.fz + sa * m); o.rotation.set(0, -c.ang, 0); o.scale.set(half, 1, 2.6); o.updateMatrix(); this.beam.setMatrixAt(b++, o.matrix); } this.beam.count = b; this.beam.instanceMatrix.needsUpdate = true; }
     // Człon autobusu lub tramwaju trafia do puli bliskiej albo dalekiej; bliski dostaje pasażerów. `up` = wiadukt.
-    const place = (set, q, roll, steer, seed, lit, fade, crew, up) => { const d = Math.hypot(q.x - px, q.z - pz, py); if (fade >= 1 || d > 900) return; const close = d < CLOSE, P = set[close ? 'near' : 'far']; P.put(q.x, q.z, q.ang, roll, steer, seed + fade * 0.98, lit); if (up) P.raise(up.y, up.tilt); if (close) this.crew.seat(crew, q.x, q.z, q.ang, steer, 2, up?.y, up?.tilt); };
-    if (this.busParts) { for (const m of this.busParts) m.reset(); this.buses.forEach((c, i) => { if (!c.away) carBodies(c).forEach((q, k) => { const up = c.y ? onDeck(q.x, q.z, q.ang) : null; place(this.busParts[k], q, c.roll * 0.667, k ? 0 : c.steer, this.busSeed(i, k), 1 + c.brake, c.fade, this.busCrews[i][k], up); if (c.fade < 0.5 && !up) this.under.put(q.x, q.z, q.ang, q.L, q.W); }); }); for (const m of this.busParts) m.flush(); }
-    if (this.nose) {
-      this.nose.reset(); this.mid.reset(); this.panto.count = 0;
-      S.trams.forEach((t, i) => t.poses.forEach((q, k) => { const end = k === 0 || k === 4, p = k === 4 ? { x: q.x, z: q.z, ang: q.ang + Math.PI } : q; place(end ? this.nose : this.mid, p, t.s / 0.3, 0, this.tramSeed(i, k), k === 4 ? 0.4 : 1, q.fade, this.tramCrews[i][k]); if (q.fade > 0.5) return; if (k === 2) this.panto.put(q.x, q.z, q.ang, 0, 0, 0, 0); this.under.put(q.x, q.z, q.ang, 6.2, 2.4); }));
-      this.nose.flush(); this.mid.flush(); this.panto.flush();
+    const place = (set, q, roll, steer, seed, lit, fade, crew, up, pitch = 0, sway = 0) => { const d = Math.hypot(q.x - px, q.z - pz, py); if (fade >= 1 || d > 900) return; const close = d < CLOSE, P = set[close ? 'near' : 'far']; P.put(q.x, q.z, q.ang, roll, steer, seed + fade * 0.98, lit, null, 0, 1, pitch, sway); if (up) P.raise(up.y, up.tilt); if (close) this.crew.seat(crew, q.x, q.z, q.ang, steer, 2, up?.y, up?.tilt); };
+    for (const id in this.busParts) for (const m of this.busParts[id]) m.reset();
+    this.buses.forEach((c, i) => { const parts = this.busParts[c.kind.id]; if (!parts || c.away) return; const lit = flags(1 + c.brake, c); carBodies(c).forEach((q, k) => { const up = c.y ? onDeck(q.x, q.z, q.ang) : null; place(parts[k], q, c.roll * 0.667, k ? 0 : c.steer, this.busSeed(i, k), lit, c.fade, this.crews.get(c)[k], up, k ? 0 : c.pitch, c.sway); if (c.fade < 0.5 && !up) this.under.put(q.x, q.z, q.ang, q.L, q.W); }); });
+    for (const id in this.busParts) for (const m of this.busParts[id]) m.flush();
+    if (this.panto) {
+      for (const k in this.tramParts) this.tramParts[k].reset(); this.mid.reset(); this.panto.count = 0;
+      // Ostatni człon tramwaju niskopodłogowego to odwrócone czoło, dlatego jego drzwi otwierają się po lewej (skręt −1), a świecą tylko lampy tylne.
+      S.trams.forEach((t, i) => { const ends = this.tramParts[t.type], n = t.poses.length, old = !!t.set.axles, stop = t.acc < -0.3 || t.wait > 0 ? 1 : 0; if (ends) t.poses.forEach((q, k) => { const last = k === n - 1, flip = last && !old, p = flip ? { x: q.x, z: q.z, ang: q.ang + Math.PI } : q;
+        place(old || !k || last ? ends : this.mid, p, (flip ? -1 : 1) * t.s / 0.33, flip ? -1 : 0, this.tramSeed(i, k), flags(last ? 3 + stop : 1 + stop, t), q.fade, this.crews.get(t)[k]); if (q.fade > 0.5) return; if (old || k === 2) this.panto.put(q.x + (old ? Math.cos(q.ang) * 1.6 : 0), q.z + (old ? Math.sin(q.ang) * 1.6 : 0), q.ang, 0, 0, 0, 0); this.under.put(q.x, q.z, q.ang, q.L - 0.1, 2.4); }); });
+      for (const k in this.tramParts) this.tramParts[k].flush(); this.mid.flush(); this.panto.flush();
     }
     this.crew.end();
     if (this.riders) {

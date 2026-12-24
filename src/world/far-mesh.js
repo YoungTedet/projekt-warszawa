@@ -76,3 +76,16 @@ export class SolidBuilder {
     return g;
   }
 }
+// Łączy bufory kilku kafli w jeden, przesunięty o (x, z) metrów; wysokie bryły (pierwsze `tall` indeksów każdego kafla) zostają na początku.
+export function joinSolids(parts) {
+  if (!parts.length) return null; const out = new THREE.BufferGeometry(), first = []; let count = 0, total = 0, tall = 0;
+  for (const { g, tall: t } of parts) { first.push(count); count += g.attributes.position.count; total += g.index.count; tall += t; }
+  for (const k in parts[0].g.attributes) { const a = parts[0].g.attributes[k], d = new a.array.constructor(count * a.itemSize); parts.forEach(({ g }, i) => d.set(g.attributes[k].array, first[i] * a.itemSize)); out.setAttribute(k, new THREE.BufferAttribute(d, a.itemSize, a.normalized)); }
+  const p = out.attributes.position.array, idx = new (count < 65536 ? Uint16Array : Uint32Array)(total); let n = 0, m = tall;
+  parts.forEach(({ g, x, z, tall: t }, i) => {
+    const dx = Math.round(x / UNIT), dz = Math.round(z / UNIT), end = first[i] + g.attributes.position.count; for (let k = first[i] * 4; k < end * 4; k += 4) { p[k] += dx; p[k + 2] += dz; }
+    const s = g.index.array; for (let k = 0; k < s.length; k++) idx[k < t ? n++ : m++] = s[k] + first[i];
+    const b = g.boundingSphere.clone(); b.center.x += dx; b.center.z += dz; out.boundingSphere = out.boundingSphere ? out.boundingSphere.union(b) : b;
+  });
+  out.setIndex(new THREE.BufferAttribute(idx, 1)); return { g: out, tall };
+}

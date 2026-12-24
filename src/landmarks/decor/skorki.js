@@ -100,7 +100,8 @@ export function skinMaterial() {
         vec2 li = gLights(office ? cell : vec2(ux, cell.y), seed, kindOf); gLamp = gLampTone(li.y, kindOf); vec3 dayLamp = vec3(office ? 0.16 : 0.), lamp = gLamp * li.x * mix(dayLamp, vec3(1.), min(1., uNight * 1.6));
         float ck = fract(rnd * 7.7), down = 0.12 + 0.7 * fract(rnd * 23.1), veil = office ? step(0.74, ck) * step(1. - down, gCell.y) : ck < 0.30 ? 1. - smoothstep(down * 0.5, down * 0.5 + 0.05, abs(f.x - step(0.5, fract(rnd * 3.)))) : step(0.80, ck) * step(1. - down, gCell.y);
         vec3 cloth = office ? vec3(0.40, 0.41, 0.41) : vec3(0.50, 0.48, 0.44) * (0.75 + 0.4 * fract(rnd * 11.)) * (0.88 + 0.12 * sin(f.x * M.x * 40.) * (1. - smoothstep(0.02, 0.06, mw))); veil *= 0.85 * det;
-        vec3 tint = mix(vec3(1.), vGlass.rgb / max(max(vGlass.r, vGlass.g), max(vGlass.b, 0.01)), 0.55); pane = mix(pane, cloth * tint * (office ? 0.26 : 0.50), veil); // zasłonę widać przez barwioną szybę gRoom = mix(gRoomMean(kindOf, gLamp * 0.13 * mix(dayLamp, vec3(1.), uNight), 0.5), gRoomMean(kindOf, lamp, gCell.y), det);
+        vec3 tint = mix(vec3(1.), vGlass.rgb / max(max(vGlass.r, vGlass.g), max(vGlass.b, 0.01)), 0.55); pane = mix(pane, cloth * tint * (office ? 0.26 : 0.50), veil); // zasłonę widać przez barwioną szybę
+        gRoom = gDark() * mix(gRoomMean(kindOf, gLamp * 0.13 * mix(dayLamp, vec3(1.), uNight), 0.5), gRoomMean(kindOf, lamp, gCell.y), det); // światło pokoi widziane z daleka; w dzień szyba zostaje ciemna
         if (near > 0. && win > 0.) { vec3 Nr = normalize(vN), Dr = normalize(vP - cameraPosition); if (dot(Nr, Dr) > 0.) Nr = -Nr; vec3 Tr = normalize(vec3(-Nr.z, 0., Nr.x));
           gRoom = mix(gRoom, gRoomView(vec2((uv.x - ux * n) * M.x, f.y * M.y), vec2(M.x * n, max(M.y - 0.35, 2.5)), vec3(dot(Dr, Tr), Dr.y, max(-dot(Dr, Nr), 0.05)), kindOf, vec2(ux, cell.y) + seed * 443., lamp, mw), near); }
         gRoom *= tint; gIn = 1. - veil; gLitUp = veil * li.x * 0.55;

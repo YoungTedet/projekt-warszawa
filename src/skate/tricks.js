@@ -1,11 +1,11 @@
 // Nazwy trików, punkty i lista wyzwań. Strony liczone względem klatki piersiowej jadącego (regular: lewa stopa z przodu).
+const flip = (name, dir, spin, time, points) => ({ name, axis: 'roll', dir, spin, period: Math.PI * 2, time, points }), shuv = (name, spin, time, points) => ({ name, axis: 'yaw', dir: Math.sign(spin), spin, period: Math.abs(spin) * Math.PI, time, points });
+// dir: 1 kickflip, −1 heelflip; spin: obrót deski w poziomie w połówkach (dodatni backside, ujemny frontside); time: czas pełnego obrotu.
 export const FLIPS = {
-  kick: { name: 'kickflip', axis: 'roll', dir: 1, period: Math.PI * 2, time: 0.46, points: 300 },
-  heel: { name: 'heelflip', axis: 'roll', dir: -1, period: Math.PI * 2, time: 0.46, points: 320 },
-  shove: { name: 'pop shove-it', axis: 'yaw', dir: 1, period: Math.PI, time: 0.36, points: 220 },
-  // spin: ile obrotów deski w poziomie przypada na jeden obrót wokół osi podłużnej
-  varial: { name: 'varial kickflip', axis: 'roll', dir: 1, spin: 0.5, period: Math.PI * 2, time: 0.5, points: 480 },
-  tre: { name: '360 flip', axis: 'roll', dir: 1, spin: 1, period: Math.PI * 2, time: 0.62, points: 720 },
+  kick: flip('kickflip', 1, 0, 0.46, 300), heel: flip('heelflip', -1, 0, 0.46, 320),
+  shove: shuv('pop shove-it', 1, 0.36, 220), fshove: shuv('FS pop shove-it', -1, 0.36, 240), shove360: shuv('360 shove-it', 2, 0.54, 460), fshove360: shuv('FS 360 shove-it', -2, 0.54, 480),
+  varial: flip('varial kickflip', 1, 1, 0.5, 480), tre: flip('360 flip', 1, 2, 0.62, 720), hard: flip('hardflip', 1, -1, 0.54, 620), hard360: flip('360 hardflip', 1, -2, 0.64, 900),
+  vheel: flip('varial heelflip', -1, -1, 0.5, 500), laser: flip('laser flip', -1, -2, 0.62, 840), inward: flip('inward heelflip', -1, 1, 0.54, 600), inward360: flip('360 inward heelflip', -1, 2, 0.64, 880),
 };
 // Ślizgi: tilt = pochylenie deski (nos w górę dodatnio), off = przesunięcie na bok przeszkody, hard = jak szybko ucieka balans.
 export const GRINDS = {
@@ -13,34 +13,56 @@ export const GRINDS = {
   boardslide: { name: 'boardslide', points: 280, hard: 1 }, lipslide: { name: 'lipslide', points: 340, hard: 1.1 },
   noseslide: { name: 'noseslide', points: 260, hard: 1.2, off: 0.27 }, tailslide: { name: 'tailslide', points: 360, hard: 1.4, off: 0.27 },
 };
+// Chwyty: która ręka i która krawędź deski.
+export const GRABS = { indy: 'Indy', melon: 'Melon', nose: 'Nose', tail: 'Tail', mute: 'Mute', stale: 'Stalefish', double: 'Double' };
 export const GOALS = [
   ['ollie', 'Ollie'], ['fs180', 'Frontside 180'], ['bs180', 'Backside 180'], ['spin360', '360'], ['kick', 'Kickflip'],
-  ['air', 'Wyskok z rampy'], ['5050', '50-50'], ['boardslide', 'Boardslide'], ['heel', 'Heelflip'], ['shove', 'Pop shove-it'],
+  ['air', 'Wyskok z rampy'], ['5050', '50-50'], ['boardslide', 'Boardslide'], ['heel', 'Heelflip'], ['shove', 'Pop shove-it'], ['nollie', 'Nollie'], ['hard', 'Hardflip'],
   ['varial', 'Varial kickflip'], ['tre', '360 flip'], ['manual', 'Manual'], ['nosemanual', 'Nose manual'], ['grab', 'Grab'],
   ['50', '5-0'], ['nosegrind', 'Nosegrind'], ['noseslide', 'Noseslide'], ['tailslide', 'Tailslide'], ['curve', 'Ślizg po łuku'],
+  ['revert', 'Revert w linii'], ['line3', 'Linia z trzech trików'],
 ];
 
-// Jak zrobić trik: podpowiedź pokazywana dla pierwszego niezaliczonego.
+// Jak zrobić trik. L = nazwy klawiszy albo przycisków dla używanego urządzenia (labels.js), m = 1 regular, −1 goofy lub switch.
 export const HOWTO = {
   ollie: 'Rozpędź się (W). Przytrzymaj spację i puść, gdy pasek dojdzie do jasnego pola.',
   fs180: 'Trzymając spację, wciśnij A. Puść spację i trzymaj A, aż obrócisz się tyłem.', bs180: 'To samo co frontside, ale z D.',
   spin360: 'Najpierw zamach: ze spacją trzymaj D przez pół sekundy. Po wybiciu dalej trzymaj D.',
   kick: 'Po wybiciu naciśnij J. Naciśnij J drugi raz, gdy znacznik wejdzie w jasne pole.', heel: 'Jak kickflip, ale z K.', shove: 'Jak kickflip, ale z L. Deska obraca się szybciej.',
+  nollie: 'Tylko gestami: przełącz sterowanie w menu (Enter).', hard: 'Tylko gestami: przełącz sterowanie w menu (Enter).',
   air: 'Najedź szybko na rampę. Na quarterze bez W wrócisz na rampę, z W wylądujesz na podeście.',
   5050: 'Jedź prawie równolegle do murka. Wybij się i trzymaj E. Balansuj A i D.', boardslide: 'Najedź jak na 50-50, obróć się w locie o 90° i trzymaj E.',
   varial: 'Po wybiciu U, potem U w jasnym polu.', tre: 'Pełne wybicie, od razu O, potem O w jasnym polu.',
   manual: 'W czasie jazdy naciśnij Q. S przechyla na ogon, W na nos. Q kończy.', nosemanual: 'Trzymaj W i naciśnij Q.', grab: 'Po wysokim wybiciu przytrzymaj G i puść przed ziemią.',
   50: 'Jak 50-50, ale w locie naciśnij jeszcze S.', nosegrind: 'Jak 50-50, ale w locie naciśnij jeszcze W.', noseslide: 'Jak boardslide, z W naciśniętym w locie.', tailslide: 'Jak boardslide, z S naciśniętym w locie.',
+  revert: 'Wyląduj czysto obrót albo wyskok z rampy i od razu naciśnij C. Deska obróci się na ziemi, a linia trwa dalej.',
+  line3: 'Połącz trzy różne triki: po czystym lądowaniu masz chwilę na Q (manual) albo C (revert), a z manuala wybijasz się spacją.',
   curve: 'Wskocz na cembrowinę fontanny jak na 50-50 i jedź po niej dalej. Na łuku mocniej balansuj A i D.',
 };
+const GESTURE = {
+  ollie: (L) => `${L.feet} w dół, przytrzymaj pół sekundy i szybko w górę. Im dłuższy przysiad i szybszy ruch, tym wyżej.`, nollie: (L) => `Odwrotnie niż ollie: ${L.feet.toLowerCase()} w górę, przytrzymaj, szybko w dół.`,
+  fs180: (L, a) => `W przysiadzie skieruj ${L.bodyAcc} w ${a[0]}, wybij się i trzymaj, aż obrócisz się tyłem.`, bs180: (L, a) => `Jak frontside 180, ale w ${a[1]}.`,
+  spin360: (L) => `Zamach: w przysiadzie trzymaj ${L.bodyAcc} w bok przez pół sekundy. Wybij się mocno i trzymaj dalej.`,
+  kick: (L, a) => `Jak ollie, ale w górę i na skos w ${a[0]}.`, heel: (L, a) => `Jak ollie, ale w górę i na skos w ${a[1]}.`, shove: (L, a) => `Z dołu szybkim łukiem po obwodzie w ${a[0]}. Nie przechodź przez środek.`,
+  varial: (L, a) => `Przysiad na dole i w ${a[1]}, potem prosto w górę i w ${a[0]}.`, hard: (L, a) => `Przysiad na dole i w ${a[0]}, potem w górę i w ${a[0]}.`, tre: (L, a) => `Zacznij w ${a[1]}, szybko przez dół i w górę na skos w ${a[0]}. Wybij się wysoko, deska potrzebuje czasu.`,
+  air: (L) => `Najedź szybko na rampę. ${L.over} na krawędzi przenosi na podest, bez tego wracasz na rampę.`,
+  5050: (L) => `Jedź prawie równolegle do krawędzi i zrób ollie nad nią. Deska siada sama. Balans: ${L.body}.`, boardslide: (L) => `Najedź jak na 50-50 i w locie obróć się o 90° (${L.body}).`,
+  50: (L) => `Jak 50-50, a w locie lekko przytrzymaj ${L.feetAcc} w dół.`, nosegrind: (L) => `Jak 50-50, a w locie lekko przytrzymaj ${L.feetAcc} w górę.`, noseslide: (L) => `Jak boardslide, z lekkim ruchem w górę w locie.`, tailslide: () => `Jak boardslide, z lekkim ruchem w dół w locie.`,
+  manual: (L) => `W czasie jazdy lekko w dół i przytrzymaj: ${L.soft}. Wychyleniem łapiesz balans.`, nosemanual: (L) => `Lekko w górę i przytrzymaj: ${L.soft}.`,
+  grab: (L) => `Wybij się wysoko i w locie przytrzymaj ${L.gl} albo ${L.gr}. Kierunek ${L.feetGen} wybiera chwyt. Puść przed ziemią.`,
+  revert: (L) => `Wyląduj czysto obrót i od razu ${L.revert}. Deska obróci się na ziemi, a linia trwa dalej.`,
+  line3: () => 'Połącz trzy różne triki. Po czystym lądowaniu masz chwilę na manual albo revert, a z manuala możesz się znów wybić.',
+  curve: (L) => `Wskocz na cembrowinę fontanny jak na 50-50 i jedź dalej. Na łuku mocniej balansuj (${L.body}).`,
+};
+export const howto = (id, L, m = 1) => (L.gest ? GESTURE[id]?.(L, m > 0 ? ['lewo', 'prawo'] : ['prawo', 'lewo']) : HOWTO[id]) ?? '';
 
 // Skręt w lewo (dodatni) to frontside dla regular, a po obrocie o 180° (switch) odwrotnie.
 export const sideOf = (sign, sw) => ((sign > 0) !== sw ? 'Frontside' : 'Backside');
 
-export function describeAir({ half, sw, flips, height, popped, ramped, grab = 0, grabName = 'Indy' }) {
+export function describeAir({ half, sw, flips, height, popped, ramped, nollie = false, other = false, grab = 0, grabName = 'Indy' }) {
   const ids = [], names = [];
   let points = 0;
-  const flipName = flips.map((f) => (f.turns > 1 ? (f.turns === 2 ? 'double ' : `${f.turns}× `) : '') + (f.type === 'shove' && f.turns > 1 ? `${f.turns * 180} shove-it`.replace(/^/, '') : FLIPS[f.type].name));
+  const flipName = flips.map((f) => (f.turns > 1 ? (f.turns === 2 ? 'double ' : `${f.turns}× `) : '') + FLIPS[f.type].name);
   flips.forEach((f) => { ids.push(f.type); points += FLIPS[f.type].points * f.turns; });
   if (half) {
     const deg = Math.abs(half) * 180, side = sideOf(half, sw);
@@ -51,6 +73,27 @@ export function describeAir({ half, sw, flips, height, popped, ramped, grab = 0,
   else if (ramped) { if (height > 0.15) { names.push('Wyskok z rampy'); points += 90 + Math.round(height * 160); } }
   else if (popped && height > 0.22) { names.push('Ollie'); ids.push('ollie'); points += 60 + Math.round(height * 80); }
   if (grab > 0.16) { if (names[0] === 'Ollie' || names[0] === 'Wyskok z rampy') names.shift(); names.push(`${grabName} grab`); ids.push('grab'); points += 120 + Math.round(grab * 420); }
+  if (nollie && names.length && !ramped) { names[0] = names[0] === 'Ollie' ? 'Nollie' : `Nollie ${names[0][0].toLowerCase()}${names[0].slice(1)}`; ids.push('nollie'); points = Math.round(points * 1.2); }
   if (ramped && height > 0.15) { ids.push('air'); if (names[0] !== 'Wyskok z rampy') points += 120; }
+  if (other && names.length && !ramped) { names[0] = `Switch ${names[0][0].toLowerCase()}${names[0].slice(1)}`; points = Math.round(points * 1.15); }
   return { ids, names, points };
+}
+
+// Krótka przyczyna gleby: co poszło nie tak i co zrobić następnym razem. w = szczegóły z fizyki.
+const s2 = (v) => v.toFixed(2).replace('.', ','), CATCH = { kick: 'J', heel: 'K', shove: 'L', varial: 'U', tre: 'O' };
+export function why(reason, w = {}, L = {}) {
+  const k = CATCH[w.flip] ?? 'J', g = L.gest, turn = w.body > 0 ? L.left ?? 'A' : L.right ?? 'D';
+  switch (reason) {
+    case 'Deska niezłapana': return !w.flip ? 'Deska musi skończyć obrót, zanim dotkniesz krawędzi.' : g ? (w.self ? 'Złap deskę: pchnij jeszcze raz, gdy znacznik wejdzie w jasne pole.' : 'Za nisko na ten trik. Dłuższy przysiad i szybsze wybicie dają więcej czasu.') : w.turn < 0.8 ? `Obrót zaczęty za późno. Naciśnij ${k} zaraz po wybiciu.` : `Naciśnij ${k} drugi raz, gdy znacznik wejdzie w jasne pole.`;
+    case 'Złapana bokiem': return `Złapana ${w.off < 0 ? 'za wcześnie' : 'za późno'} o ${s2(Math.abs(w.off))} s. Łap w jasnym polu.`;
+    case 'Obrót niedokręcony': return `Zabrakło ${w.deg}°. Weź większy zamach przed wybiciem i trzymaj ${turn} dłużej.`;
+    case 'Obrót przekręcony': return `O ${w.deg}° za dużo. Puść ${turn} wcześniej.`;
+    case 'Utrata balansu': return `Kontruj wcześniej: wskaźnik uciekł w ${w.bal > 0 ? `prawo, trzeba było ${L.left ?? 'A'}` : `lewo, trzeba było ${L.right ?? 'D'}`}.`;
+    case 'Za mocno na ogon': return g ? 'Za duże wychylenie. Manual trzyma się na lekkim ruchu.' : 'Naciśnij W, zanim wskaźnik dojdzie do końca.';
+    case 'Przez nos': return g ? 'Za duże wychylenie. Nose manual trzyma się na lekkim ruchu.' : 'Naciśnij S, zanim wskaźnik dojdzie do końca.';
+    case 'Za późno puszczona deska': return `Puść ${L.gl ? 'chwyt' : 'G'}, gdy zaczynasz opadać.`;
+    case 'Za wysoko': return `Lądowanie na płaskie z ${s2(w.height ?? 0).slice(0, -1)} m. Celuj w rampę.`;
+    case 'Uderzenie': return 'Przeszkoda jest wyższa niż krawężnik. Przeskocz ją albo omiń.';
+    default: return '';
+  }
 }

@@ -4,7 +4,7 @@ import earcut from 'earcut';
 import { NOISE } from '../../world/noise.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { Carver } from './rzezbiarz.js';
-import { FRAME, DEPTH as D, EAST, SOUTH, WEST, RAMPWALL, FRONT, GATE, HOLES, HALL, STAIRS, SIDES, TUBES, PAVILION, LIFTS, CABIN, BOARD, METROS, at, shaft, toWorld } from '../patelnia.js';
+import { FRAME, DEPTH as D, EAST, SOUTH, WEST, RAMPWALL, FRONT, GATE, HOLES, STAIRS, SIDES, TUBES, PAVILION, LIFTS, CABIN, BOARD, METROS, shaft, toWorld } from '../patelnia.js';
 
 const BLUE = 0x2b4a88, NAVY = 0x1a2c5c, STONE = 0xc9b9ab, WHITE = 0xdedcd4, GREY = 0x8d8f90, STEP = 0x9a978f, DARK = 0x33353a, STEEL = 0xa9adb0;
 const PX = 2048, PY = 2300, CELL = { east: [0, 0, 2048, 400], south: [0, 400, 2048, 400], portal: [0, 802, 1024, 128], under: [1026, 802, 1020, 128], m: [0, 934, 252, 252], back: [0, 1590, 900, 256], white: [2004, 2260, 30, 30], tile: [1500, 1592, 480, 250], gate: [904, 1592, 590, 250] };
@@ -113,9 +113,6 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
   // Nadproża nad wejściami do przejścia, przedsionek i jego ściany.
   const lintel = (a, b, t) => { wood(a, b, -1.15, 0.42, t, WHITE); }; lintel(GATE.a, GATE.b, -0.35); T.wall(GATE.a, GATE.b, -1.1, -0.2, CELL.under, 0.25);
   lintel([17.55, 33.75], [22.5, 34.7], 0.25); lintel([17.8, 50.6], [12.8, 47.6], 0.25); rail([[17.55, 33.75], [22.5, 34.7]], 0.12, 0.42, 1.1); rail([[17.8, 50.6], [12.8, 47.6]], 0.12, 0.42, 1.1); T.wall([22.4, 34.65], [17.6, 33.72], -1.05, -0.35, CELL.under, 0.2, 0.03, 0.02, 0.6); T.wall([12.9, 47.65], [17.7, 50.55], -1.05, -0.35, CELL.under, 0.2, 0.03, 0.02, 0.6);
-  { const Y = -0.45, R = HALL.map(([u, v]) => [u, Y, v]), mb = c.mb, W = HALL.map(([u, v]) => toWorld(u, v)); polygon(mb, earcut, [W], Y, new THREE.Color(0.42, 0.42, 0.4), [0, 0, -1, 0.31], true); polygon(mb, earcut, [W], -0.02, new THREE.Color(0.3, 0.3, 0.3), [0, 0, -1, 0.31]);
-    lines([[22.5, 34.7], [25.5, 36.5], [24.4, 42.5], [17.8, 50.6]], (a, b) => { wood(a, b, -D, Y, -0.2, 0x8f897c); T.wall(a, b, -D, Y, CELL.tile, 0.22, 0.02); }); T.wall([25.4, 37.1], [24.5, 41.9], -D + 0.05, -0.75, shop(2), 0.75, 0.06); T.wall([21, 46.7], [18.6, 49.6], -D + 0.05, -0.85, shop(0), 0.75, 0.06); T.wall([23.8, 43.2], [21.4, 46.2], -D + 0.05, -0.85, shop(5), 0.75, 0.06);
-    for (const [u, v] of [[18.5, 38], [22.5, 38.5], [18.5, 42], [22, 42.5], [17, 45.5], [19, 46]]) T.quad([[u - 0.6, Y - 0.02, v - 0.1], [u + 0.6, Y - 0.02, v - 0.1], [u + 0.6, Y - 0.02, v + 0.1], [u - 0.6, Y - 0.02, v + 0.1]], [0, -1, 0], CELL.white, 1.6); void R; }
 
   // Schody: pełne stopnie z ciemnym noskiem, poręcze; pochylnia techniczna to jedna płyta.
   for (const s of STAIRS) {
@@ -181,12 +178,11 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
   { let s = 3; for (const [line, y, t] of [[SOUTH, 0.5, 0.18], [WEST.slice(4), 0.5, 0.18]]) lines(line, (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; for (; s < L; s += 7.5) globe(a[0] + ((b[0] - a[0]) * s) / L + n[0] * t, a[1] + ((b[1] - a[1]) * s) / L + n[1] * t, y); s -= L; }); }
 
   // Posadzka na dnie; w przedsionku i tubach ciemniejsza.
-  const fl = new MeshBuilder(), W = (r) => r.map(([u, v]) => toWorld(u, v)); polygon(fl, earcut, [W(HOLES[0])], -D, new THREE.Color(1, 1, 1)); polygon(fl, earcut, [W(HALL)], -D + 0.001, new THREE.Color(0.62, 0.62, 0.62)); for (const t of TUBES) polygon(fl, earcut, [W([[t.u0, t.v0], [t.u1, t.v0], [t.u1, t.v1], [t.u0, t.v1]])], -D + 0.004, new THREE.Color(0.8, 0.8, 0.8));
+  const fl = new MeshBuilder(), W = (r) => r.map(([u, v]) => toWorld(u, v)); polygon(fl, earcut, [W(HOLES[0])], -D, new THREE.Color(1, 1, 1)); for (const t of TUBES) polygon(fl, earcut, [W([[t.u0, t.v0], [t.u1, t.v0], [t.u1, t.v1], [t.u0, t.v1]])], -D + 0.004, new THREE.Color(0.8, 0.8, 0.8));
 
   // Tuby po północnej stronie stacji: ta sama konstrukcja, w środku prawdziwe schody w dół.
-  const cut = [];
   for (const m of METROS) {
-    const A = (m.angle * PI) / 180, h = m.w / 2 - 0.12, q = shaft(m), n = 26; for (const k of [c, gl]) Object.assign(k, { x: m.x, z: m.z, c: Math.cos(A), s: Math.sin(A) }); cut.push([[-q.u, q.v0], [q.u, q.v0], [q.u, q.top], [-q.u, q.top]].map(([u, v]) => at(m, u, v)));
+    const A = (m.angle * PI) / 180, h = m.w / 2 - 0.12, q = shaft(m), n = 26; for (const k of [c, gl]) Object.assign(k, { x: m.x, z: m.z, c: Math.cos(A), s: Math.sin(A) });
     vault(0, h, m.rise, m.spring, 0.1, m.len, m.len > 12 ? 8 : 5, m.w > 5 ? 0.11 : 0.085);
     for (const k of [-1, 1]) { c.box(k * (h + 0.1), k * (h - 0.2), 0, m.len, 0, 0.55, STONE); if (m.spring > 0.6) { gl.face([[k * h, 0.55, 0], [k * h, 0.55, m.len], [k * h, m.spring, m.len], [k * h, m.spring, 0]], 0xb7cbdd, [k, 0, 0]); for (let i = 0; i <= 5; i++) c.bar([k * h, 0.5, (m.len * i) / 5 + (i ? 0 : 0.1)], [k * h, m.spring, (m.len * i) / 5 + (i ? 0 : 0.1)], 0.09, BLUE); } c.face([[k * q.u, -D, q.v0], [k * q.u, -D, q.top], [k * q.u, 0.02, q.top], [k * q.u, 0.02, q.v0]], 0xa89f92, [-k, 0, 0]); c.bar([k * (q.u - 0.12), 0.95, q.top], [k * (q.u - 0.12), -D + 0.95, q.foot], 0.05, STEEL); }
     c.box(-h, h, 0, 0.12, 0, m.spring + 0.4, 0xb9b0a3); c.face([[-q.u, 0.02, q.v0], [q.u, 0.02, q.v0], [q.u, 0.02, 0.1], [-q.u, 0.02, 0.1]], 0x8f8b82, [0, 1, 0]); T.wall([-q.u, q.v0], [q.u, q.v0], -D, -D + 2.6, CELL.gate, 0.6, 0.02); c.face([[-q.u, -D + 2.6, q.v0], [q.u, -D + 2.6, q.v0], [q.u, 0.02, q.v0], [-q.u, 0.02, q.v0]], 0xa89f92, [0, 0, 1]);
@@ -196,14 +192,10 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
     T.quad([[-0.7, m.spring + m.rise - 0.35, m.len * 0.3], [0.7, m.spring + m.rise - 0.35, m.len * 0.3], [0.7, m.spring + m.rise - 0.35, m.len * 0.3 + 0.12], [-0.7, m.spring + m.rise - 0.35, m.len * 0.3 + 0.12]], [0, -1, 0], CELL.white, 1.4);
   }
 
-  // Maska głębi: ziemia nie zapisuje głębi, więc wszystko pod nią byłoby widać z daleka. Maska opada na zewnątrz, żeby nie migotać z przedmiotami przy ziemi.
-  const mask = new MeshBuilder(), one = new THREE.Color(1, 1, 1), O = [292, 78], N = 72, ring = (r) => Array.from({ length: N }, (_, k) => [O[0] + Math.cos((k / N) * 2 * PI) * r, O[1] + Math.sin((k / N) * 2 * PI) * r]);
-  polygon(mask, earcut, [ring(125), ...HOLES.map(W), ...cut], -0.008, one);
-  const steps = [[125, -0.008], [260, -0.6], [330, -3], [1000, -3.95]].map(([r, y]) => ring(r).map(([x, z]) => mask.vert(x, y, z, 0, 1, 0, one))); for (let i = 1; i < steps.length; i++) for (let k = 0; k < N; k++) { const j = (k + 1) % N, [a, b, d, e] = [steps[i - 1][k], steps[i - 1][j], steps[i][j], steps[i][k]]; mask.tri(a, b, d); mask.tri(a, d, e); }
-  const cover = new THREE.Mesh(mask.build(), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })); cover.renderOrder = -1;
+  // Maskę głębi z otworami robi underground/render.js (buildMask).
 
   const glass = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }); glass.customProgramCacheKey = () => 'patelnia-szklo';
   glass.onBeforeCompile = (sh) => { sh.uniforms.uLamps = worldUniforms.uLamps; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vec3(0.62, 0.70, 0.78) * uLamps * 0.35;'); };
   const floor = new THREE.Mesh(fl.build(), paving(worldUniforms)); floor.receiveShadow = true; const pane = gl.mesh(glass, { cast: false }); pane.renderOrder = 3;
-  const out = [cover, floor, c.mesh(propMaterial), T.mesh(), lm.mesh(lampMaterial), pane]; for (const m of out) m.name = 'patelnia'; return out;
+  const out = [floor, c.mesh(propMaterial), T.mesh(), lm.mesh(lampMaterial), pane]; for (const m of out) m.name = 'patelnia'; return out;
 }

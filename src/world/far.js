@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FAR, WALLS, ROOFS, KINDS } from '../../config/far.js';
-import { SolidBuilder, UNIT } from './far-mesh.js';
+import { SolidBuilder, UNIT, joinSolids } from './far-mesh.js';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 import { GRASS_COLOR } from './grass.js';
@@ -10,9 +11,12 @@ import { buildBuildings } from './buildings.js';
 import { buildTrees } from './trees.js';
 import { inRing } from '../geo/polygon.js';
 import { buildFarLandmarks } from './far-landmarks.js';
+import { sees } from './view.js';
+import { layout } from './geometry.js';
 
 // Dalekie tło: uproszczone miasto za granicą mapy szczegółowej, z pliku public/data/far.bin (scripts/build-far.mjs).
 // Nie rzuca cieni do mapy cieni i nie ma kolizji. Cienie na ziemi to te same bryły rozpłaszczone wzdłuż promieni słońca.
+const CELL = 250; // bok komórki drzew
 const color = (l) => l.map((c) => new THREE.Color(c));
 const WALL = color(WALLS), ROOF = color(ROOFS), BAY = [3.2, 2.7, 3.0, 5], FLOOR = [3.6, 3.1, 3.7, 4.5];
 const GROUND = Object.fromEntries(Object.entries({ water: '#59655c', forest: '#38492a', park: GRASS_COLOR, grass: GRASS_COLOR, yard: '#4d5f39', sand: '#b7a988', pitch: '#7d7a5c', plaza: '#a29b90', road: '#727170', curb: '#b4afa5', rail: '#6f6a63', tram: '#8b8781' }).map(([k, v]) => [k, new THREE.Color(v)]));
@@ -183,7 +187,7 @@ async function load(url) {
 // ---------- budowa ----------
 export class FarCity {
   constructor(scene, { sky, facadeMaterial, bounds, lods = [] }) {
-    Object.assign(this, { scene, sky, facade: facadeMaterial, bounds, lods, tiles: [], ready: false }); this.group = new THREE.Group(); this.group.name = 'dalekie tło'; scene.add(this.group);
+    Object.assign(this, { scene, sky, facade: facadeMaterial, bounds, lods, tiles: [], cells: new Map(), ready: false }); this.group = new THREE.Group(); this.group.name = 'dalekie tło'; scene.add(this.group);
     uniforms.uBox.value.set(bounds.minX, bounds.minZ, bounds.maxX, bounds.maxZ); uniforms.sunDir = sky.uniforms.sunDir; uniforms.sunCol = sky.uniforms.sunCol; uniforms.uDisc = sky.uniforms.disc;
   }
   add(o, order = 0, shadow = false) { o.renderOrder = order; o.receiveShadow = shadow; o.matrixAutoUpdate = false; o.updateMatrix(); this.group.add(o); o.updateMatrixWorld(true); return o; }
@@ -199,11 +203,11 @@ export class FarCity {
     yield* this.areas(head, S);
     const near = new Map();
     for (const [i, j, nb, nr, nt] of head.tiles) {
-      const T = head.tile, ox = (i + 0.5) * T, oz = (j + 0.5) * T, tile = { x: ox, z: oz };
-      yield* this.solids(S, nb, ox, oz, tile, near); yield* this.roads(S, nr, ox, oz, tile); this.trees(S, nt, i * T, j * T, tile, near);
+      const T = head.tile, ox = (i + 0.5) * T, oz = (j + 0.5) * T, tile = { at: [[ox, oz]], key: `${Math.floor(i / 2)},${Math.floor(j / 2)}` };
+      yield* this.solids(S, nb, ox, oz, tile, near); yield* this.roads(S, nr, ox, oz, tile); this.trees(S, nt, i * T, j * T, near);
       this.tiles.push(tile); yield;
     }
-    yield* this.ring(near);
+    this.plant(); yield; yield* this.join(); yield* this.ring(near);
     this.add(new THREE.Group()).add(...buildFarLandmarks().map(({ geometry, x, z, road }) => { const m = new THREE.Mesh(geometry, solidMaterial); m.position.set(x, 0, z); m.scale.setScalar(UNIT); m.updateMatrix(); m.matrixAutoUpdate = false; m.updateMatrixWorld(true); return m; }));
   }
   *solids(S, n, ox, oz, tile, near) {
@@ -246,19 +250,46 @@ export class FarCity {
     for (let i = 0; i < idx.length; i += 3) { const [A, B, C] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3]; if ((p[B] - p[A]) * (p[C + 2] - p[A + 2]) - (p[C] - p[A]) * (p[B + 2] - p[A + 2]) > 0) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } }
     g.setIndex(idx); tile.road = this.add(new THREE.Mesh(g, roadMaterial), -97, true);
   }
-  trees(S, n, x0, z0, tile, near) {
-    const d = new Float32Array(n * 4); let px = 0, pz = 0, m = 0; const B = this.bounds;
+  // Drzewa trafiają do komórek po 250 m; rysują je trzy wspólne pule, wypełniane przez fill().
+  trees(S, n, x0, z0, near) {
+    let px = 0, pz = 0; const B = this.bounds;
     for (let k = 0; k < n; k++) {
-      px += S.tx.s(); pz += S.tz.s(); const x = x0 + px, z = z0 + pz, s = S.ts.byte(), q = Math.sin(x * 12.99 + z * 78.23) * 43758.5453;
+      px += S.tx.s(); pz += S.tz.s(); const x = x0 + px, z = z0 + pz, s = S.ts.byte(), q = Math.sin(x * 12.99 + z * 78.23) * 43758.5453, u = q - Math.floor(q);
       if (Math.hypot(Math.max(B.minX - x, x - B.maxX, 0), Math.max(B.minZ - z, z - B.maxZ, 0)) < 60) { this.cell(near, x, z).trees.push(x * 100, z * 100); continue; }
-      d[m++] = x + (q - Math.floor(q) - 0.5); d[m++] = z; d[m++] = s; d[m++] = q - Math.floor(q);
+      const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; if (!this.cells.has(key)) this.cells.set(key, { x: (Math.floor(x / CELL) + 0.5) * CELL, z: (Math.floor(z / CELL) + 0.5) * CELL, list: [] }); this.cells.get(key).list.push(x + (u - 0.5), z, s, u);
     }
-    if (!m) return;
-    // Przeplot: pierwsza połowa bufora to równomierna próbka, więc daleko wystarczy ją narysować.
-    const mixed = new Float32Array(m), count = m / 4; for (let w = 0, half = Math.ceil(count / 2); w < count; w++) { const k = w < half ? 2 * w : 2 * (w - half) + 1; mixed.set(d.subarray(k * 4, k * 4 + 4), w * 4); } tile.count = count;
-    const at = new THREE.InstancedBufferAttribute(mixed, 4), sphere = new THREE.Sphere(new THREE.Vector3(tile.x, 8, tile.z), 730);
-    const make = (shape, material, order) => { const g = new THREE.InstancedBufferGeometry(); g.index = shape.index; for (const k in shape.attributes) g.setAttribute(k, shape.attributes[k]); g.setAttribute('iT', at); g.instanceCount = m / 4; g.boundingSphere = sphere; return this.add(new THREE.Mesh(g, material), order); };
-    tile.crown = SHAPES.slice(0, 2).map((s) => make(s, treeMaterial, 0.3)); tile.crownShade = make(SHAPES[2], treeShade, 0.4);
+  }
+  plant() {
+    let total = 0; this.cells = [...this.cells.values()];
+    // Przeplot: pierwsza połowa komórki to równomierna próbka, więc daleko wystarczy ją narysować.
+    for (const c of this.cells) { const n = c.list.length / 4, half = Math.ceil(n / 2), d = new Float32Array(n * 4); for (let w = 0; w < n; w++) { const k = w < half ? 2 * w : 2 * (w - half) + 1; for (let q = 0; q < 4; q++) d[w * 4 + q] = c.list[k * 4 + q]; } Object.assign(c, { d, n, list: null }); total += n; }
+    if (!total) return;
+    const make = (shape, material, order) => { const g = new THREE.InstancedBufferGeometry(), at = new THREE.InstancedBufferAttribute(new Float32Array(total * 4), 4); at.setUsage(THREE.DynamicDrawUsage); g.index = shape.index; for (const k in shape.attributes) g.setAttribute(k, shape.attributes[k]); g.setAttribute('iT', at); g.instanceCount = 0; const m = this.add(new THREE.Mesh(g, material), order); m.frustumCulled = false; return m; };
+    this.crowns = [make(SHAPES[0], treeMaterial, 0.3), make(SHAPES[1], treeMaterial, 0.3), make(SHAPES[2], treeShade, 0.4)]; this.fill(...this.last ?? [0, 0, 0]);
+  }
+  // Drzewa w kadrze: bliżej pełniejsza korona i plama cienia, dalej prostsza, a za 2800 m co drugie. Z ulicy dalsze giną za domami.
+  fill(x, y, z) {
+    if (!this.crowns) return; const low = y < 25, day = !!this.sky.current.disc, n = [0, 0, 0], at = this.crowns.map((m) => m.geometry.attributes.iT);
+    const put = (k, c, m) => { at[k].array.set(m < c.n ? c.d.subarray(0, m * 4) : c.d, n[k] * 4); n[k] += m; };
+    for (const c of this.cells) {
+      const D = Math.hypot(c.x - x, c.z - z); if ((low && D > 950) || !sees(c.x, 8, c.z, CELL * 0.71 + 12)) continue;
+      put(!low && D < 1000 ? 0 : 1, c, D > 2800 ? Math.ceil(c.n / 2) : c.n); if (day && !low && D < 900 + y) put(2, c, c.n);
+    }
+    this.crowns.forEach((m, k) => { m.geometry.instanceCount = n[k]; m.visible = n[k] > 0; at[k].clearUpdateRanges(); if (n[k]) { at[k].addUpdateRange(0, n[k] * 4); at[k].needsUpdate = true; } }); this.was = low + 2 * day;
+  }
+  // Łączy gotowe kafle po cztery: mniej wywołań rysowania, a kadr i tak rzadko obejmuje mniejszy wycinek. Cienie widać tylko z bliska, więc zostają po kaflu.
+  *join() {
+    const sets = new Map(); for (const t of this.tiles) { if (!sets.has(t.key)) sets.set(t.key, []); sets.get(t.key).push(t); } this.tiles = [];
+    for (const list of sets.values()) {
+      if (list.length < 2) { this.tiles.push(...list); continue; } for (const q of list) if (q.shade) this.tiles.push({ at: q.at, shade: q.shade }); const t = { at: list.flatMap((q) => q.at) }, [ox, oz] = [0, 1].map((k) => (Math.min(...t.at.map((p) => p[k])) + Math.max(...t.at.map((p) => p[k]))) / 2), old = [];
+      const mesh = (g, m, order) => { const o = new THREE.Mesh(g, m); o.position.set(ox, 0, oz); o.scale.setScalar(UNIT); return this.add(o, order); };
+      const parts = list.filter((q) => q.solid).map((q) => ({ g: q.solid.geometry, x: q.solid.position.x - ox, z: q.solid.position.z - oz, tall: q.tall }));
+      const S = joinSolids(parts), R = list.filter((q) => q.road); if (S) { t.solid = mesh(S.g, solidMaterial, 0.2); t.tall = S.tall; }
+      if (R.length) t.road = this.add(new THREE.Mesh(mergeGeometries(R.map((q) => q.road.geometry)), roadMaterial), -97, true);
+      for (const q of list) old.push(q.solid, q.road); for (const o of old) if (o) { o.removeFromParent(); o.geometry.dispose(); }
+      this.tiles.push(t); yield;
+    }
+    this.update(...this.last ?? [0, 0, 0]);
   }
   *areas(head, S) {
     const sets = [0, 1].map(() => ({ p: [], c: [], i: [] })); let px = 0, pz = 0;
@@ -274,27 +305,31 @@ export class FarCity {
   // Pierwszy pas za granicą: te same elewacje i drzewa co na mapie szczegółowej, więc z krawędzi nie widać szwu.
   cell(near, x, z) { const k = `${Math.floor(x / 200)},${Math.floor(z / 200)}`; if (!near.has(k)) near.set(k, { buildings: [], trees: [] }); return near.get(k); }
   *ring(near) {
+    const blocks = new Map();
     for (const [k, t] of near) {
-      const { geometry } = buildBuildings(t); if (geometry) this.add(new THREE.Mesh(geometry, this.facade), 0, true);
+      const { geometry } = buildBuildings(t); if (geometry) { const b = k.split(',').map((v) => Math.floor(v / 3)).join(); if (!blocks.has(b)) blocks.set(b, []); blocks.get(b).push(geometry); }
       yield;
       const trees = buildTrees(t, `far${k}`); if (trees) { this.add(trees); trees.traverse((o) => { o.castShadow = false; o.matrixAutoUpdate = false; if (o.userData.lod) this.lods.push(o); }); }
       yield;
     }
+    for (const list of blocks.values()) { for (const g of fuse(list)) this.add(new THREE.Mesh(g, this.facade), 0, true); yield; }
   }
   // Co widać z danej wysokości: z ulicy daleki teren, drzewa i niska zabudowa giną za bliższymi domami.
   update(x, y, z) {
     this.last = [x, y, z]; const low = y < 25, sky = this.sky, day = sky.current.disc;
     uniforms.uShade.value.copy(sky.hemi.color).multiplyScalar((sky.hemi.intensity / Math.PI) * 0.20);
     for (const t of this.tiles) {
-      const d = Math.max(0, Math.hypot(t.x - x, t.z - z) - 600);
+      let d = 1e9; for (const [a, b] of t.at) d = Math.min(d, Math.max(0, Math.hypot(a - x, b - z) - 600));
       if (t.solid) { const full = !low || d < 800; t.solid.geometry.setDrawRange(0, Infinity); if (!full) t.solid.geometry.setDrawRange(0, t.tall); t.solid.visible = full || t.tall > 0; }
       for (const s of t.shade ?? []) s.visible = d < (low ? 1 : 500 + y * 2) && !!day;
       if (t.road) t.road.visible = !low || d < 800;
-      if (t.crown) { const near = !low && d < 1; t.crown[0].visible = near; t.crown[1].visible = !near && (!low || d < 450); t.crown[1].geometry.instanceCount = Math.ceil(t.count * (d > 2200 ? 0.5 : 1)); t.crownShade.visible = !!day && !low && d < 500 + y; }
     }
+    if (this.was !== low + 2 * !!day) this.fill(x, y, z);
   }
 }
 
+// Siatki o tych samych atrybutach w jedną; pozostałe bez zmian.
+function fuse(list) { const sets = new Map(); for (const g of list) { const k = layout(g); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(g); } return [...sets.values()].map((l) => (l.length > 1 ? mergeGeometries(l) : l[0])); }
 // Te same bufory, większa sfera: cień wystaje poza bryły.
 function longer(g) { const o = new THREE.BufferGeometry(); for (const k of ['position']) o.setAttribute(k, g.attributes[k]); o.setIndex(g.index); o.boundingSphere = g.boundingSphere.clone(); o.boundingSphere.radius += 250 / UNIT; return o; }
 const BRICK = new THREE.Color('#8a6a5a');

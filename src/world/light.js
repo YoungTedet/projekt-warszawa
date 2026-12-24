@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { under, UNDER_GLSL } from '../underground/light.js';
 
 // Wspólny model światła dla wszystkich materiałów Lambert i Phong. Zamiast dopisywać go do każdego shadera osobno,
 // podmieniamy tu fragmenty three.js (ShaderChunk), więc moduł musi zostać wczytany przed pierwszym renderowaniem (robi to sky.js).
@@ -29,7 +30,7 @@ export const light = {
   kwMatA: { value: shared(new THREE.Matrix4()) }, kwMatB: { value: shared(new THREE.Matrix4()) }, // świat → okno cieni dalekie i bliskie (sky.js podstawia macierze świateł)
   kwTone: { value: v4(1.2, 1.2, 0, 0) },    // kontrast i nasycenie krzywej tonalnej
 };
-for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) Object.assign(s.uniforms, light);
+for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) Object.assign(s.uniforms, light, under);
 
 const C = THREE.ShaderChunk;
 // ---------- mgiełka ----------
@@ -94,7 +95,8 @@ vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
   float gain = min((r2 + H * H) / (r2 + dy * dy), 6.) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
   return stray + kwLampCol.rgb * s.x * gain * (0.16 + 0.84 * max(dot(n, dir), 0.)) * kwSunDir.w;
-}`;
+}
+${UNDER_GLSL}`;
 
 // Współrzędne cienia liczymy w pikselach: scena ma ponad 10 mln wierzchołków, więc dwie macierze i dwa interpolowane wektory na wierzchołek kosztowały więcej niż same cienie.
 const VARY = 'varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];';
@@ -147,11 +149,12 @@ IncidentLight directLight; directLight.color = vec3(0.); directLight.direction =
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
     if (receiveShadow && kwSunDir.w < 0.5) { vDirectionalShadowCoord[0] = kwMatA * vec4(kwP + kwN * 0.10, 1.); vDirectionalShadowCoord[1] = kwMatB * vec4(kwP + kwN * 0.025, 1.); kwLit = kwSun(kwN); }
   #endif
+  bool kwU = kwBelow(kwP); if (kwU) kwLit *= kwShaft(kwP, kwSunDir.xyz); // pod ziemią: underground/light.js
   directLight.color *= kwLit; RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
 #endif
 vec3 kwLampDir; 
 vec3 irradiance = kwAmbient(kwP, kwN); if (kwSunDir.w < 0.5) irradiance *= 0.80 + 0.20 * kwLit; // co zasłania słońce, zasłania też najjaśniejszą część nieba wokół niego
-vec3 kwLampLight = kwLamps(kwP, kwN, kwLampDir); irradiance += kwLampLight;
+vec3 kwLampLight = kwLamps(kwP, kwN, kwLampDir); irradiance += kwLampLight; if (kwBelow(kwP)) irradiance = kwDeep(kwP, kwN, irradiance);
 #else
 ${C.lights_fragment_begin}
 #endif`;
@@ -228,7 +231,7 @@ export class LightMaps {
   }
   lamps(heads, shops) {
     const at = [], dir = [], M = new THREE.Matrix4();
-    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 34 : 16); dir.push(0, 0, 0, y > 6 ? 290 : 42); } }
+    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 34 : 24); dir.push(0, 0, 0, y > 6 ? 290 : 66); } }
     for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 9); dir.push(nx, nz, 1, 6.5); }
     if (!at.length) return;
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.instanceCount = at.length / 4;

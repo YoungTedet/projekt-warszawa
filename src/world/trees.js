@@ -23,12 +23,12 @@ const dome = (lo, pow) => (t) => Math.sin(Math.PI * Math.min(1, lo + (0.97 - lo)
 // h wysokość (m), t0 początek korony, r promień, prof(t) obrys od dołu do góry, up wzniesienie konarów, k wielkość kęp, s bok karty (m), dens ułamek kart.
 // bark: 0 spękana, 1 platan (łuszcząca się), 2 gładka młoda, 3 iglak. tint to barwa liścia w czerwcu.
 const SPECIES = [
-  { name: 'lipa', tile: TILE.lipa, h: [10, 17], t0: 0.20, r: 0.30, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.15 + 0.85 * t) ** 0.72) ** 0.62, up: 0.9, k: 0.36, s: 1.45, dens: 1, trunk: 0.0165, tint: '#5a7a33', bark: ['#5a5047', 0] },
-  { name: 'klon', tile: TILE.klon, h: [10, 17], t0: 0.21, r: 0.32, prof: dome(0.13, 0.6), up: 0.7, k: 0.36, s: 1.5, dens: 1, trunk: 0.016, tint: '#4d7030', bark: ['#5f574d', 0] },
+  { name: 'lipa', tile: TILE.lipa, h: [10, 17], t0: 0.20, r: 0.30, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.15 + 0.85 * t) ** 0.72) ** 0.62, up: 0.9, k: 0.36, s: 1.45, dens: 1, trunk: 0.0165, tint: '#5a7a33', bark: ['#676159', 0] },
+  { name: 'klon', tile: TILE.klon, h: [10, 17], t0: 0.21, r: 0.32, prof: dome(0.13, 0.6), up: 0.7, k: 0.36, s: 1.5, dens: 1, trunk: 0.016, tint: '#4d7030', bark: ['#6b655c', 0] },
   { name: 'platan', tile: TILE.platan, h: [13, 20], t0: 0.24, r: 0.35, prof: dome(0.14, 0.72), up: 0.8, k: 0.32, s: 1.55, dens: 0.92, trunk: 0.019, tint: '#6b8240', bark: ['#a59c85', 1] },
   { name: 'jesion', tile: TILE.jesion, h: [14, 21], t0: 0.29, r: 0.27, prof: dome(0.12, 0.7), up: 1.3, k: 0.36, s: 1.7, dens: 0.95, trunk: 0.0145, tint: '#527238', bark: ['#6d675c', 0] },
-  { name: 'topola', tile: TILE.topola, h: [18, 26], t0: 0.22, r: 0.22, prof: dome(0.16, 0.6), up: 1.7, k: 0.40, s: 1.6, dens: 1, trunk: 0.017, tint: '#5f7c43', bark: ['#635c52', 0] },
-  { name: 'kasztan', tile: TILE.kasztan, h: [11, 17], t0: 0.18, r: 0.34, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.17 + 0.83 * t) ** 0.85) ** 0.5, up: 0.7, k: 0.34, s: 1.7, dens: 1, trunk: 0.019, tint: '#43672a', bark: ['#584e45', 0] },
+  { name: 'topola', tile: TILE.topola, h: [18, 26], t0: 0.22, r: 0.22, prof: dome(0.16, 0.6), up: 1.7, k: 0.40, s: 1.6, dens: 1, trunk: 0.017, tint: '#5f7c43', bark: ['#6d685f', 0] },
+  { name: 'kasztan', tile: TILE.kasztan, h: [11, 17], t0: 0.18, r: 0.34, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.17 + 0.83 * t) ** 0.85) ** 0.5, up: 0.7, k: 0.34, s: 1.7, dens: 1, trunk: 0.019, tint: '#43672a', bark: ['#625b53', 0] },
   { name: 'glediczja', tile: TILE.jesion, h: [6.5, 9], t0: 0.30, r: 0.30, prof: dome(0.20, 0.8), up: 0.8, k: 0.36, s: 1.35, dens: 0.40, trunk: 0.0095, tint: '#7f9f45', bark: ['#6a6157', 2] },
   { name: 'młode', tile: TILE.mlode, h: [6, 9.5], t0: 0.30, r: 0.19, prof: dome(0.14, 0.8), up: 1.4, k: 0.42, s: 1.0, dens: 0.55, trunk: 0.0085, tint: '#67883a', bark: ['#7b7264', 2] },
   { name: 'iglak', tile: TILE.swierk, h: [6, 11], t0: 0.02, r: 0.23, prof: (t) => 1.02 - t, conifer: true, up: 0, k: 0, s: 1.5, dens: 1, trunk: 0.015, tint: '#3f5c3c', bark: ['#5a4738', 3] },
@@ -38,6 +38,8 @@ const K = Object.fromEntries(SPECIES.map((s, i) => [s.name, i]));
 // ---------- modele ----------
 // Trzy teksele na wierzchołek: [położenie, cień], [normalna, odcień + numer kępy], [przesunięcie rogu karty w metrach, ważność karty].
 // W korze trzeci teksel to [kąt, wysokość, 0, −1], a w bryle rzucającej cień [0, 0, 0, −2].
+// Nabiegi korzeniowe: nierówne garby wokół podstawy pnia (−0,4…1), gasnące ku górze według lobe.
+const nabieg = (t) => 0.42 * Math.cos(3 * t + 0.6) + 0.33 * Math.cos(5 * t + 2.1) + 0.25 * Math.cos(2 * t + 4.0), lobe = [1, 0.62, 0.34, 0.12, 0, 0, 0, 0, 0];
 const LIMBS = 12, LOBES = 36, PER = CARDS / LOBES, BODIES = 10;
 class Model {
   constructor() { this.d = []; this.i = []; }
@@ -49,7 +51,7 @@ class Model {
       const d = pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(); if (d.lengthSq() < 0.5) d.set(0, 1, 0);
       a = a.clone().addScaledVector(d, -a.dot(d)); if (a.lengthSq() < 1e-4) a.set(0, 0, 1); a.normalize(); const b = V().crossVectors(d, a);
       if (i) run += p.distanceTo(pts[i - 1]);
-      for (let k = 0; k <= sides; k++) { const t = (k / sides) * 6.2832, n = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t)), root = i < 2 ? 1 + flare * (1 - i * 0.7) * Math.max(0, Math.cos(t * 5)) : 1; this.vert(p.clone().addScaledVector(n, radii[i] * root), 0.30 + 0.70 * Math.min(1, 1.5 - 1.7 * p.y), n, 0, V(k / sides, run + pts[0].y, 0), -1); }
+      for (let k = 0; k <= sides; k++) { const t = (k / sides) * 6.2832, n = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t)), f = flare * lobe[i], root = 1 + f * nabieg(t), q = n.clone(); if (f) { const o = a.clone().multiplyScalar(-Math.sin(t)).addScaledVector(b, Math.cos(t)); q.addScaledVector(o, (-f * (nabieg(t + 0.05) - nabieg(t - 0.05))) / 0.1 / root).addScaledVector(d, Math.min(0.9, f * 1.6)).normalize(); } this.vert(p.clone().addScaledVector(n, radii[i] * root), 0.30 + 0.70 * Math.min(1, 1.5 - 1.7 * p.y), q, 0, V(k / sides, run + pts[0].y, 0), -1); }
     });
     for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < sides; k++) { const q = first + i * (sides + 1) + k, w = q + sides + 1; this.i.push(q, w, q + 1, q + 1, w, w + 1); }
   }
@@ -94,8 +96,9 @@ function grow(S, order) {
     for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) m.vert(c.p, c.ao, c.n, hue + c.L, x.clone().multiplyScalar(i * co - j * si).addScaledVector(y, i * si + j * co), on ? rank / S.dens : 1e6);
   });
   // Drewno bliskie, dalekie i bryły cienia. Każdy model ma ten sam zestaw rur, więc wspólny indeks pasuje do wszystkich.
-  const ys = [0, 0.012, 0.05, S.t0 * 0.6, S.t0, S.t0 + (top - S.t0) * 0.35, S.t0 + (top - S.t0) * 0.7, top], rs = [1.75, 1.32, 1.05, 0.95, 0.88, 0.64, 0.38, 0.12];
-  m.tube(ys.map(axis), rs.map((r) => r * R), 10, S.conifer || R < 0.01 ? 0.06 : 0.22);
+  const ys = [0, 0.008, 0.02, 0.042, S.t0 * 0.6], rs = [1.72, 1.36, 1.15, 1.04, 0.95], up = [S.t0 * 0.58, S.t0, S.t0 + (top - S.t0) * 0.35, S.t0 + (top - S.t0) * 0.7, top];
+  m.tube(ys.map(axis), rs.map((r) => r * R), 18, S.conifer || R < 0.01 ? 0.10 : 0.42); // odziomek gęściej niż reszta pnia, bo stoi na wysokości oczu
+  m.tube(up.map(axis), [0.945, 0.88, 0.64, 0.38, 0.12].map((r) => r * R), 9);
   for (const l of limbs) m.tube([0, 0.25, 0.5, 0.75, 1].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1, 0.78, 0.58, 0.38, 0.14].map((r) => (S.conifer ? 0 : r * l.r)), 5);
   for (const l of lobes) if (l.twig) { const a = S.conifer ? axis(0.1) : l.twig, b = S.conifer ? a : l.c, q = a.clone().lerp(b, 0.55); q.y += 0.012; m.tube([a, q, b], [0.26, 0.17, 0.05].map((r) => (S.conifer ? 0 : r * R)), 3); }
   index.near = m.i; m.i = [];
@@ -192,7 +195,9 @@ function makeMaterial(far) {
           float near = 1. - smoothstep(0.010, 0.045, length(fwidth(tPos))), y = tUv.y; diffuseColor.rgb = tTint * mix(0.62, 1., smoothstep(0., 0.45, y)); diffuseColor.a = 1.; // u podstawy ciemniej i wilgotno
           ${far ? '' : `if (near > 0.) { // faktura kory tylko tam, gdzie ją widać
             float a = tUv.x * 6.2832, tone = 1.; vec2 c = vec2(cos(a), sin(a)); vec3 col = vec3(1.); float big = nVal3(vec3(c * 0.9, y * 0.8 + ao * 3.));
-            if (tLeaf.z < 0.5) { float w = nVal3(vec3(c * 2.2, y * 2.)) * 1.3, f = nVal3(vec3(c * 4.6 + w, y * 2.6 + w)); bump = smoothstep(0.35, 0.95, 1. - abs(f * 2. - 1.)); tone = (1.28 - 0.80 * bump) * (0.80 + 0.40 * big); bump *= -0.020; col = mix(col, vec3(0.75, 1.1, 0.6), 0.6 * smoothstep(0.45, 0.75, big) * smoothstep(3.2, 0.3, y)); } // podłużne bruzdy i glony
+            if (tLeaf.z < 0.5) { // drobne, poprzerywane bruzdy; szara kora, u dołu trochę glonów
+              float w = nVal3(vec3(c * 3., y * 3.)) * 1.6, f = nVal3(vec3(c * 8.5 + w, y * 3.4 + w * 1.3)) * 0.68 + nVal3(vec3(c * 19., y * 11. + w)) * 0.32; bump = smoothstep(0.42, 0.98, 1. - abs(f * 2. - 1.));
+              tone = (1.12 - 0.40 * bump) * (0.84 + 0.32 * big) * (0.93 + 0.14 * nVal3(vec3(c * 34., y * 30.))); bump *= -0.007; col = mix(col, vec3(0.80, 1.02, 0.66), 0.45 * smoothstep(0.50, 0.80, big) * smoothstep(2.6, 0.2, y)); } // podłużne bruzdy i glony
             else if (tLeaf.z < 1.5) { float f = nVal3(vec3(c * 1.8, y * 2.4)) * 0.65 + nVal3(vec3(c * 4., y * 5.)) * 0.35; col = f > 0.56 ? vec3(1.18, 1.15, 0.98) : f > 0.43 ? vec3(0.80, 0.83, 0.70) : vec3(0.50, 0.49, 0.42); bump = floor(f * 7.) * 0.0012; } // łaty platana
             else if (tLeaf.z < 2.5) tone = 0.82 + 0.30 * big + 0.14 * nVal3(vec3(c * 1.5, y * 26.));
             else { float f = nVal3(vec3(c * 3.4, y * 9.)); tone = 0.62 + 0.75 * f; bump = f * 0.010; }
@@ -315,7 +320,7 @@ export function buildTrees(tile, key) {
     if (w > most) { w = Math.max(3.5, most, h * 0.5); h = Math.min(h, w * 1.9); if (w * S.r > room + 0.8) { w = Math.max(3.5, (room + 0.4) / (S.r * 1.15)); h = Math.min(h, w * 1.7); } }
     o.position.set(x, 0, z); o.rotation.y = rand() * 6.283; o.scale.set(w, h, w * rr(0.92, 1.08)); o.updateMatrix(); box.expandByPoint(o.position.clone().setY(h)).expandByPoint(o.position);
     const l = rr(0.84, 1.14) * (0.94 + 0.12 * hash(Math.floor(x / 46), Math.floor(z / 46) + 3)); c.setRGB(rr(0.90, 1.12) * l, l, rr(0.84, 1.1) * l);
-    if (k === K.klon && rand() < 0.035) c.setRGB(1.05 * l, 0.36 * l, 0.72 * l); // pojedyncze klony purpurowe
+    if (k === K.klon && rand() < 0.035) c.setRGB(0.62 * l, 0.17 * l, 0.72 * l); // pojedyncze klony purpurowe: w czerwcu ciemnobordowe, nie rude
     c.r += 4 * k + 0.001; m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); all.m.push(...o.matrix.elements); all.c.push(c.r, c.g, c.b);
     trample(x, z, Math.min(2.2, 0.35 + h * 0.075), 0.95); if (w * S.r > 3) trample(x, z, w * S.r * 0.9, 0.34); // goła ziemia przy pniu, rzadsza trawa w cieniu
   });

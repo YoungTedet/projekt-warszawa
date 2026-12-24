@@ -5,17 +5,23 @@ import { rotunda, rotundaWall, cepelia, EAST, plantRondo } from './marszalkowska
 import zlota44 from './zlota-44.js';
 import intercontinental from './intercontinental.js';
 import zloteTarasy from './zlote-tarasy.js';
-import dworzecCentralny from './dworzec-centralny.js';
+import dworzecCentralny, { furnishDworzec, taxiRank } from './dworzec-centralny.js';
 import { WEST, arcadeSolids } from './skorki.js';
 import metro from './metro.js';
+import { furnishMetro } from './metro-centrum.js';
+import { edgeLawns } from '../data/lawns.js';
+import { digStairs } from './schody.js';
+import { settle } from '../data/placement.js';
 import { byDoor } from './wejscia.js';
 import { PROP } from '../data/props.js';
 import ilmet from './ilmet.js';
+import { OBWOD, trimObwod } from './obwod.js';
 import wiadukt, { deckSolids, isDeckRoad } from './wiadukt.js';
 
 import { hasZagroda, LAMPS, toWorld, toLocal } from '../skate/zagroda.js';
 import { CANDELABRA } from './muzeum-sztuki.js';
 import { digPatelnia } from './patelnia.js';
+import { digUnderground } from '../underground/dig.js';
 import { furnishPlac } from './plac-meble.js';
 import { KWARTAL } from './kwartal.js';
 import { furnishYards } from '../data/podworka.js';
@@ -29,11 +35,12 @@ export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, in
 export const RESTYLE = {
   ...EAST, // Marszałkowska: marszalkowska.js
   ...WEST, // wieże na zachód od Pałacu: skorki.js
+  ...OBWOD, // ulice okalające kwartał: obwod.js
 };
 
 // Podmienia w danych miasta bryły z OSM na modele. Wywoływane raz, przed kolizjami i siatkami.
 export function applyLandmarks(city) {
-  const T = city.tileSize, byGroup = new Map();
+  const T = city.tileSize, byGroup = new Map(); trimObwod(city);
   for (const t of Object.values(city.tiles)) for (const b of t.buildings) {
     if (!byGroup.has(b.g)) byGroup.set(b.g, []);
     byGroup.get(b.g).push(b);
@@ -50,7 +57,7 @@ export function applyLandmarks(city) {
   }
   if (byGroup.has(palacKultury.osm[0])) clearPalac(city);
   openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids());
-  dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city);
+  dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city); furnishMetro(city); furnishDworzec(city); digStairs(city);
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.
   for (const t of Object.values(city.tiles)) { // przed wejściami wieżowców nie ma lokali ani ogródków
@@ -59,6 +66,10 @@ export function applyLandmarks(city) {
   }
   let deck = false; for (const t of Object.values(city.tiles)) for (const r of t.roads) if (isDeckRoad(r.p)) deck = r.up = true;
   if (deck) (city.solids ??= []).push(...deckSolids(), ...arcadeSolids());
+  digUnderground(city); // usuwa to, co stanęło nad zejściami do przejścia podziemnego
+  settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
+  taxiRank(city);
+  edgeLawns(city); // na końcu, bo landmarki usuwają trawniki i alejki
   return city;
 }
 
@@ -66,11 +77,11 @@ export function applyLandmarks(city) {
 function dress(city) {
   const T = city.tileSize, zag = hasZagroda(city.bounds);
   const inside = (x, z) => { const [u, v] = toLocal(x, z); return zag && Math.abs(u) < 40 && v > -10.5 && v < 8.8; };
-  const keep = (list, bad) => { const out = []; for (let i = 0; i < (list?.length ?? 0); i += 3) if (!bad(list[i] / 100, list[i + 1] / 100)) out.push(list[i], list[i + 1], list[i + 2]); return out; };
+  const keep = (list, bad, gone = []) => { const out = []; for (let i = 0; i < (list?.length ?? 0); i += 3) (bad(list[i] / 100, list[i + 1] / 100) ? gone : out).push(list[i], list[i + 1], list[i + 2]); return out; };
   for (const t of Object.values(city.tiles)) t.parkLamps = keep(t.parkLamps, (x, z) => inside(x, z) || CANDELABRA.some(([a, b]) => Math.hypot(a - x, b - z) < 3));
   // Parking na południu placu Defilad jest dziś prawie pusty (zdjęcie z tarasu PKiN, lipiec 2025): zostaje co siódme auto.
   let n = 0;
-  for (const t of Object.values(city.tiles)) t.cars = keep(t.cars, (x, z) => x > 195 && x < 300 && z > 5 && z < 135 && x * 0.342 + z * 0.94 < 200 && n++ % 7 !== 0);
+  for (const t of Object.values(city.tiles)) { const bays = t.bays = []; t.cars = keep(t.cars, (x, z) => x > 195 && x < 300 && z > 5 && z < 135 && x * 0.342 + z * 0.94 < 200 && n++ % 7 !== 0, bays); } // puste stanowiska zachowują linie
   // Murek z OSM biegnie dokładnie tam, gdzie stoi drewniany płot skateparku.
   if (zag) for (const t of Object.values(city.tiles)) t.fences = (t.fences ?? []).filter((f) => { for (let i = 0; i < f.p.length; i += 2) { const [u, v] = toLocal(f.p[i] / 100, f.p[i + 1] / 100); if (Math.abs(u) > 42 || v < 7 || v > 10) return true; } return false; });
   if (zag) for (const [u, v] of LAMPS) { const [x, z] = toWorld(u, v); city.tiles[`${Math.floor(x / T)},${Math.floor(z / T)}`]?.parkLamps.push(Math.round(x * 100), Math.round(z * 100), 0); }
