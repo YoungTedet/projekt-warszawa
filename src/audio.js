@@ -28,7 +28,7 @@ export class Sound {
     this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5); this.loop('wind', 'bandpass', 700, 0.5); this.loop('leaves', 'bandpass', 3400, 0.4); this.loop('water', 'bandpass', 2300, 0.45); this.loop('splash', 'bandpass', 700, 0.6);
     this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6); this.loop('breath', 'bandpass', 1300, 0.8, ludzie);
     this.voices = Array.from({ length: 5 }, () => this.vehicle()); this.tram = this.tramVoice();
-    setTimeout(() => this.babble(), 50); this.bank.prepare(); setTimeout(() => this.bank.load(), 1500);
+    this.bank.prepare(); setTimeout(() => this.bank.load(), 1500);
   }
   loop(name, type, f, q, to = this.out) {
     const x = this.ctx, s = x.createBufferSource(), fl = x.createBiquadFilter(), g = x.createGain();
@@ -109,21 +109,7 @@ export class Sound {
     }
   }
 
-  // ---------- ludzie, ptaki, grajek, zegar ----------
-  // Gwar: kilkanaście głosów z formantami i losowym rytmem sylab, policzone raz do zapętlonego bufora.
-  babble() {
-    const x = this.ctx, sr = 16000, N = sr * 7, b = x.createBuffer(2, N, sr); const F = [[700, 1150], [420, 2000], [320, 2350], [520, 950], [380, 820], [610, 1700]];
-    for (let v = 0; v < 14; v++) {
-      const d = b.getChannelData(v % 2), e = b.getChannelData((v + 1) % 2), f0 = v % 2 ? 185 + rnd() * 50 : 98 + rnd() * 38, own = 0.5 + rnd() * 0.5; let ph = 0, i = Math.floor(rnd() * sr), y = [0, 0, 0, 0], talk = rnd() < 0.6;
-      while (i < N) {
-        if (!talk) { i += Math.floor(sr * (0.4 + rnd() * 1.3)); talk = true; continue; } const n = 5 + Math.floor(rnd() * 12);
-        for (let k = 0; k < n && i < N; k++) { const len = Math.floor(sr * (0.09 + rnd() * 0.13)), [a, c] = F[Math.floor(rnd() * F.length)], p = f0 * (1.12 - 0.25 * (k / n) + (rnd() - 0.5) * 0.18), hiss = rnd() < 0.3 ? 0.2 : 0.02, r1 = Math.exp((-Math.PI * 90) / sr), r2 = Math.exp((-Math.PI * 130) / sr), a1 = 2 * r1 * Math.cos((TAU * a) / sr), a2 = 2 * r2 * Math.cos((TAU * c) / sr);
-          for (let j = 0; j < len && i < N; j++, i++) { ph += p / sr; const src = (ph % 1 < 0.12 ? 1 : -0.13) + (rnd() - 0.5) * hiss * 4, s0 = src * 0.05 + a1 * y[0] - r1 * r1 * y[1]; y[1] = y[0]; y[0] = s0; const s1 = src * 0.04 + a2 * y[2] - r2 * r2 * y[3]; y[3] = y[2]; y[2] = s1; const w = Math.sin((Math.PI * j) / len) ** 0.7, o = (s0 + s1 * 0.8) * w * own * 0.16, fade = Math.min(1, i / 2000, (N - i) / 2000); d[i] += o * fade; e[i] += o * 0.45 * fade; } }
-        talk = false;
-      }
-    }
-    const s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 2600; g.gain.value = 0; s.connect(f).connect(g).connect(this.bus.ludzie); s.start(); this.loops.people = { g: g.gain, f: f.frequency, s };
-  }
+  // ---------- ptaki, grajek, zegar ----------
   bird(green, night, golden) {
     const L = this.me, a = rnd() * TAU, d = 6 + rnd() * 26, o = this.at(L.x + Math.cos(a) * d, L.z + Math.sin(a) * d, 60, 7); if (!o) return; const k = 0.10 * (0.5 + green), kind = rnd();
     if (night) { if (kind < 0.6) for (let i = 0, n = 3 + rnd() * 5, f = 2200 + rnd() * 1500; i < n; i++) this.tone(f, 0.11, k * 0.8, { to: o.to, delay: i * 0.14, bend: 0.92 }); return; } // słowik: powtarzane nuty
@@ -156,7 +142,7 @@ export class Sound {
     if (slow) {
       const near = T ? T.loudness(e.x, e.z) : 0, day = (e.night ? 0.45 : e.golden ? 0.9 : 1) * (1 - 0.92 * deep); this.metro(e, deep); this.set('city', (0.46 + 0.56 * near) * day * (0.45 + 0.55 / (1 + e.y / 200)) * (1 - 0.35 * this.green), 170 + 80 * near, 0.4); this.set('hum', (0.036 + 0.1 * near) * day * (1 - 0.4 * this.green), 430, 0.4); this.set('wind', Math.min(0.14, e.y / 800), 500 + Math.min(500, e.y * 2), 0.4); this.set('leaves', 0.028 * this.green * (0.6 + 0.4 * Math.sin(this.t * 0.4)) * low, 3200, 0.5);
       let wet = 0; for (const f of this.pools) { const d = Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - f.r); if (d < 70) wet += Math.min(1, f.r / 6) / (1 + (d / 5) ** 1.7); } this.set('water', Math.min(0.24, wet * 0.2) * low, 2300, 0.3); this.set('splash', Math.min(0.2, wet * 0.16) * low, 700, 0.3); // fontanny
-      if (T?.idlers) { const I = T.idlers; let q = 0; for (const a of I.people) if (a.live && /[tT]alk|Drink|listen/.test(a.clip)) { const d = Math.hypot(a.x - e.x, a.z - e.z); if (d < 40) q += 1 / (2 + (d / 3) ** 2); } this.set('people', Math.min(0.75, q * 0.42) * low, 1500 + 1500 * Math.min(1, q), 0.3); for (const s of I.sounds) if (e.y < 30) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.flap(f); } }
+      if (T?.idlers) { const I = T.idlers; for (const s of I.sounds) if (e.y < 30) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.flap(f); } }
       if (e.y < 40 && deep < 0.5 && rnd() < 0.1 * (e.night ? 0.12 : 0.55) * this.green * (e.golden ? 1.7 : 1)) this.bird(this.green, e.night, e.golden); if (!e.night && deep < 0.5 && rnd() < 0.1 * (e.golden ? 0.16 : 0.07)) this.swift();
       const now = new Date(), h = now.getHours(); if (this.last.hour === undefined) this.last.hour = h; if (h !== this.last.hour) { this.last.hour = h; this.strike(h % 12 || 12); }
     }
