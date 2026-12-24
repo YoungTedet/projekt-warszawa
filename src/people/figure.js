@@ -2,21 +2,25 @@ import * as THREE from 'three';
 
 // Postać z brył rozpiętych między stawami. Układ lokalny: +x to przód klatki piersiowej, −z to kierunek jazdy.
 const UNIT = new THREE.CapsuleGeometry(0.5, 1, 4, 10); // promień skalowany osobno od długości
+// Kończyny zwężają się ku końcom: profil mnoży promień w zależności od położenia na kości (−1 początek, 1 koniec).
+const bump = (y, at, w) => Math.exp(-(((y - at) / w) ** 2)), shaped = (f, flat = 1) => { const g = UNIT.clone(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = f(p.getY(i)); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k * flat); } g.computeVertexNormals(); return g; };
+const THIGH = shaped((y) => 1.02 - 0.2 * y), SHIN = shaped((y) => 0.86 - 0.16 * y + 0.24 * bump(y, -0.35, 0.45)), UPPER = shaped((y) => 1.0 - 0.1 * y + 0.08 * bump(y, -0.6, 0.4)), FORE = shaped((y) => 0.92 - 0.2 * y + 0.12 * bump(y, -0.45, 0.4)), PALM = shaped((y) => 0.95 - 0.1 * y, 0.62);
 const v = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
 
 export class Figure {
   constructor({ skin = '#c99775', top = '#8f2f2b', legs = '#2f3a4c', shoes = '#e8e4da', cap = '#1f2a3a' } = {}) {
     this.root = new THREE.Group();
-    const M = { skin: mat(skin), top: mat(top), legs: mat(legs), shoes: mat(shoes), cap: mat(cap) }, limb = (m, r) => { const o = new THREE.Mesh(UNIT, m); o.castShadow = true; o.userData.r = r; this.root.add(o); return o; };
+    const M = { skin: mat(skin), top: mat(top), legs: mat(legs), shoes: mat(shoes), cap: mat(cap) }, limb = (m, r, g = UNIT) => { const o = new THREE.Mesh(g, m); o.castShadow = true; o.userData.r = r; this.root.add(o); return o; };
     this.parts = {
       torso: limb(M.top, 0.165), belly: limb(M.top, 0.15), neck: limb(M.skin, 0.05), pelvis: limb(M.legs, 0.145),
-      thighF: limb(M.legs, 0.085), thighB: limb(M.legs, 0.085), shinF: limb(M.legs, 0.066), shinB: limb(M.legs, 0.066),
-      upF: limb(M.top, 0.058), upB: limb(M.top, 0.058), loF: limb(M.skin, 0.042), loB: limb(M.skin, 0.042),
-      footF: limb(M.shoes, 0.05), footB: limb(M.shoes, 0.05), handF: limb(M.skin, 0.045), handB: limb(M.skin, 0.045),
+      thighF: limb(M.legs, 0.085, THIGH), thighB: limb(M.legs, 0.085, THIGH), shinF: limb(M.legs, 0.066, SHIN), shinB: limb(M.legs, 0.066, SHIN),
+      upF: limb(M.top, 0.058, UPPER), upB: limb(M.top, 0.058, UPPER), loF: limb(M.skin, 0.042, FORE), loB: limb(M.skin, 0.042, FORE),
+      footF: limb(M.shoes, 0.05), footB: limb(M.shoes, 0.05), handF: limb(M.skin, 0.045, PALM), handB: limb(M.skin, 0.045, PALM),
     };
     this.head = new THREE.Group();
     const skull = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 12), M.skin); skull.scale.set(1.02, 1.2, 0.92);
+    { const p = skull.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const low = Math.max(0, -p.getY(i) / 0.105); p.setZ(i, p.getZ(i) * (1 - 0.3 * low * low)); p.setX(i, p.getX(i) * (p.getX(i) < 0 ? 1 - 0.45 * low * low : 1)); } skull.geometry.computeVertexNormals(); } // węższa żuchwa
     const hat = new THREE.Mesh(new THREE.SphereGeometry(0.118, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), M.cap); hat.position.y = 0.03;
     const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.012, 14), M.cap); brim.position.set(0.1, 0.035, 0); brim.scale.z = 0.85;
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), M.skin); nose.position.set(0.108, -0.02, 0);

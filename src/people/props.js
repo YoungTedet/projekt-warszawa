@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, cyl, propMaterial } from '../world/parts.js';
 
+import { worldUniforms } from '../world/shared.js';
+
 // Rekwizyty scen: koce, deskorolki, lodziarnia, foodtruck, futerał i wzmacniacz grajka.
 const C = (h) => new THREE.Color(h).toArray(), P = (g, h) => paint(g, ...C(h));
 const place = (g, p, y = 0) => g.rotateY(-p.ang).translate(p.x, y, p.z);
@@ -20,7 +22,7 @@ function board(p) {
 // Napis na aucie: rysowany w kodzie, nazwy zmyślone.
 function sign(text, sub, bg, fg) {
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 192; const g = cv.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, 1024, 192); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 104px "Avenir Next", "Trebuchet MS", sans-serif'; g.fillText(text, 512, 78); g.font = '600 40px "Avenir Next", "Trebuchet MS", sans-serif'; g.fillText(sub, 512, 158);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshLambertMaterial({ map: t });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t }); m.onBeforeCompile = (sh) => { sh.uniforms.uNight = worldUniforms.uNight; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= uNight * 0.55;'); }; return m;
 }
 function truck(p) {
   const ice = p.kind === 'lody', body = ice ? '#e9dcc6' : '#2f3b3a', trim = ice ? '#c65f57' : '#d9a441', out = [], wall = (w, h, d, x, y, z, c = body) => out.push(P(box(w, h, d, x, y, z), c));
@@ -31,8 +33,12 @@ function truck(p) {
   for (const x of [-1.5, 1.5]) for (const z of [-0.95, 0.95]) out.push(P(new THREE.CylinderGeometry(0.33, 0.33, 0.2, 20).rotateX(Math.PI / 2).translate(x, 0.33, z), '#1d1e20'), P(new THREE.CylinderGeometry(0.18, 0.18, 0.21, 14).rotateX(Math.PI / 2).translate(x, 0.33, z), '#b4b7ba')); wall(0.7, 0.08, 0.08, -2.6, 0.5, 0, '#3a3c3f');
   if (ice) { const g = new THREE.SphereGeometry(0.3, 18, 14); out.push(P(g.clone().translate(1.55, 3.35, 0), '#f0d9b8'), P(g.clone().translate(1.38, 3.62, 0.05), '#c98c9a'), P(new THREE.ConeGeometry(0.3, 0.8, 16).rotateX(Math.PI).translate(1.5, 2.95, 0), '#b98448')); } // lód na dachu
   wall(0.62, 0.95, 0.05, -2.0, 0.5, 2.1, '#26282b'); wall(0.54, 0.82, 0.055, -2.0, 0.52, 2.103, ice ? '#40513f' : '#3a2d28'); // stojak z menu
-  const m = new THREE.Mesh(place(mergeGeometries(out), p), propMaterial), s = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.56).translate(0.2, 2.44, 1.056).scale(1, 1, 1), ice ? sign('LODY BOLEK', 'rzemieślnicze · od 1987 · dwie gałki 14 zł', '#c65f57', '#fff6e6') : sign('BUŁA I SPÓŁKA', 'burgery · frytki · lemoniada', '#d9a441', '#23211d')); place(s.geometry, p);
-  const b = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.56).rotateY(Math.PI).translate(0, 1.95, -1.056), s.material); place(b.geometry, p); return [m, s, b];
+  wall(3.06, 0.6, 0.05, 0.2, 2.94, 1.0, trim);
+  const m = new THREE.Mesh(place(mergeGeometries(out), p), propMaterial), s = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.56).translate(0.2, 2.94, 1.03), ice ? sign('LODY BOLEK', 'rzemieślnicze · od 1987 · dwie gałki 14 zł', '#c65f57', '#fff6e6') : sign('BUŁA I SPÓŁKA', 'burgery · frytki · lemoniada', '#d9a441', '#23211d')); place(s.geometry, p);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.56).rotateY(Math.PI).translate(0, 1.95, -1.056), s.material); place(b.geometry, p);
+  // Nocą wnętrze świeci: panele za ladą i pod sufitem dostają własne światło.
+  const lit = new THREE.MeshLambertMaterial({ color: '#d8cdb8', emissive: '#ffd9a0' }); lit.onBeforeCompile = (sh) => { sh.uniforms.uNight = worldUniforms.uNight; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= uNight * 1.1;'); };
+  const w = new THREE.Mesh(mergeGeometries([box(3.6, 0.55, 0.02, 0.2, 2.25, -0.97), box(3.4, 0.02, 1.5, 0.2, 2.56, 0)]), lit); place(w.geometry, p); return [m, s, b, w];
 }
 export function buildProps(list) {
   const small = [], out = []; for (const p of list) {

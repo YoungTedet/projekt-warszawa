@@ -24,10 +24,10 @@ const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat; attribute vec4
   vec4 look(int k){ return texelFetch(tLook, ivec2(k, int(iId + 0.5)), 0); }
   void addBone(float b, float row, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < 0.004) return; float y = row / uRows, x = b * 3. + 0.5; r0 += w * textureLod(tBones, vec2(x / ${ROW}., y), 0.); r1 += w * textureLod(tBones, vec2((x + 1.) / ${ROW}., y), 0.); r2 += w * textureLod(tBones, vec2((x + 2.) / ${ROW}., y), 0.); }
   vec3 human(vec3 p, vec3 n){
-    vec4 m = look(8); float slot = aSkin.w, bits0 = ${far ? 'm.z' : 'm.x'}, bits = slot < 15.5 ? ${far ? 'm.z' : 'm.x'} : ${far ? 'm.w' : 'm.y'}; if (mod(floor(bits / exp2(mod(slot, 16.))), 2.) < 0.5) { sN = n; return vec3(0.); }
+    vec4 m = look(8); float slot = aSkin.w, bits0 = ${far ? 'm.z' : 'm.x'}, bits = slot < 15.5 ? ${far ? 'm.z' : 'm.x'} : ${far ? 'm.w' : 'm.y'}; if (((uint(bits + 0.5) >> uint(mod(slot + 0.5, 16.))) & 1u) == 0u) { sN = n; return vec3(0.); }
     float girth = look(4).a - 1., hs = look(5).a; vec4 sec = look(6);
     if (aSkin.x > 2.5 && aSkin.x < 3.5) { vec3 c = vec3(0., ${F(CHIN - 0.02)}, 0.); p = c + (p - c) * hs; float low = 1. - smoothstep(${F(CHIN)}, ${F(CHIN + 0.09)}, p.y); p.z *= 1. + (sec.a - 0.5) * 0.12 * (1. - 0.4 * low) + (fract(sec.a * 7.) - 0.5) * 0.14 * low; if (p.x > 0.1) p.x += (p.x - 0.1) * (fract(sec.a * 13.) - 0.45) * 0.6; }
-    if (slot > 8.5 && slot < 9.5 && mod(floor(bits0 / 2.), 2.) > 0.5) { float up = 0.42 * smoothstep(1.22, 1.29, p.y); p.x *= 1. - up; p.z -= (p.z - aMat.y) * up; } // ramię pod rękawem koszulki
+    if (slot > 8.5 && slot < 9.5 && mod(floor(bits0 / 2.), 2.) > 0.5) { float up = 0.42 * smoothstep(1.22, 1.29, p.y); p.x *= 1. - up; p.z -= (p.z - aMat.y) * up; p.y -= 0.055 * smoothstep(1.34, 1.438, p.y); } // ramię pod rękawem koszulki
     if (slot > 4.5 && slot < 6.5) { float in_ = 0.13 * smoothstep(0.835, 0.9, p.y); p.x *= 1. - in_; p.z -= (p.z - aMat.y) * in_; } // spodnie chowają się pod górą ubrania
     p.x += p.x * girth * aMat.z * (1. + 0.9 * step(0., p.x) * step(0., girth) * smoothstep(0.85, 1.0, p.y) * (1. - smoothstep(1.15, 1.3, p.y))); p.z += (p.z - aMat.y) * girth * aMat.z + sign(aMat.y) * step(0.12, abs(aMat.y)) * girth * 0.13;
     vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); float k = iB.z;

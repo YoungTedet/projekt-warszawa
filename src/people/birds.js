@@ -45,7 +45,7 @@ export class Birds {
     const o = this.o, m = this.pigeons, F = m.geometry.f; let i = 0; const v = this.last && dt > 0 ? Math.hypot(C.x - this.last[0], C.z - this.last[1]) / dt : 0; this.last = [C.x, C.z];
     for (const f of this.flocks) {
       const D = Math.hypot(f.x - C.x, f.z - C.z); if (D > 150 && !f.birds.some((b) => b.mode)) continue;
-      if (C.y < 5 && !f.birds[0].mode && v < 60 && f.birds.some((b) => Math.hypot(b.x - C.x, b.z - C.z) < 2.9 + Math.min(4, v * 0.55))) this.scare(f, C);
+      if (!this.night && C.y < 5 && !f.birds[0].mode && v < 60 && f.birds.some((b) => Math.hypot(b.x - C.x, b.z - C.z) < 2.9 + Math.min(4, v * 0.55))) this.scare(f, C);
       for (const b of f.birds) {
         let flap = 0, open = 0, head = 0, pitch = 0; b.t += dt;
         if (b.mode) { // lot po krzywej Béziera: ostre wybicie, przelot, lądowanie z hamowaniem
@@ -60,7 +60,7 @@ export class Birds {
         o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.ang, pitch, 'YXZ'); o.scale.setScalar(1.12); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, this.col.setScalar(b.tone)); F.setXYZ(i++, flap, open, head);
       }
     }
-    m.count = i; m.visible = i > 0; m.instanceMatrix.needsUpdate = F.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.count = i; m.visible = i > 0 && !this.night; m.instanceMatrix.needsUpdate = F.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
     // Jerzyki: trzy stada nad najbliższymi otwartymi miejscami.
     const S = this.swifts, G = S.geometry.f, near = this.sky.map((p) => [Math.hypot(p[0] - C.x, p[1] - C.z), p]).sort((a, b) => a[0] - b[0]);
     this.sw.forEach((b, k) => { const c = near[b.g][1], at = (q) => { const a = b.p + q * b.w, r = b.r * (1 + 0.45 * Math.sin(q * b.k + b.q)); return [c[0] + Math.cos(a) * r + 22 * Math.sin(q * 0.11 + b.g * 2), b.h + 6 * Math.sin(q * b.k * 1.3 + b.q), c[1] + Math.sin(a) * r * 0.8 + 18 * Math.cos(q * 0.09 + b.g)]; }, [x, y, z] = at(t), [X, Y, Z] = at(t + 0.1), burst = Math.sin(t * 0.9 + b.q * 3) > 0.1;
