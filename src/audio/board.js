@@ -9,8 +9,10 @@ const SURF = {
 };
 // Fugi: [odstęp w metrach, siła]. Kostka i deski pomostu mają je w samej pętli.
 const JOINT = { beton: [3.53, 0.35], plyty: [0.5, 0.7], chodnik: [0.5, 0.75], granit: [0.6, 0.3], szyna: [0.7, 0.9] };
+// Siła toczenia względem jazdy 5 m/s; rośnie aż do najszybszych zjazdów (14 m/s).
+export const pace = (v) => (v < 5 ? (v / 5) ** 1.15 : (Math.min(v, 15) / 5) ** 0.8);
 export class Board {
-  constructor(bank, out) { this.bank = bank; this.out = out; this.roll = new Track(bank, out); this.edge = new Track(bank, out); this.skid = new Track(bank, out); this.ground = 'plyty'; this.s = null; this.far = 0; this.held = false; }
+  constructor(bank, out) { this.bank = bank; this.out = out; this.roll = new Track(bank, out); this.edge = new Track(bank, out); this.skid = new Track(bank, out); this.wind = new Track(bank, out); this.ground = 'plyty'; this.s = null; this.far = 0; this.held = false; }
   get surf() { return SURF[this.ground] ?? SURF.plyty; }
   // hard: dźwięk samej deski lub krawędzi, niezależny od nawierzchni
   play(name, gain, o = {}) { const S = this.surf; return this.bank.play(name, { to: this.out, gain, ...o, rate: (o.rate ?? 1) * (o.hard ? 1 : S.rate), cut: o.hard ? o.cut ?? 0 : Math.min(o.cut ?? 20000, S.cut) }); }
@@ -48,19 +50,21 @@ export class Board {
   // Raz na klatkę; null = nie jedziemy.
   frame(s) {
     this.s = s; const S = this.surf;
-    if (!s) { for (const t of [this.roll, this.edge, this.skid]) { t.use(null); t.set(0, 1, 2000); } this.held = false; return; }
-    const v = Number.isFinite(s.v) ? Math.abs(s.v) : 0, on = s.state === 'roll' && v > 0.05, k = clamp(v / 5, 0, 1.7), side = on ? Math.abs(s.slide || 0) * clamp(v / 4) : 0;
+    if (!s) { for (const t of [this.roll, this.edge, this.skid, this.wind]) { t.use(null); t.set(0, 1, 2000); } this.held = false; return; }
+    const v = Number.isFinite(s.v) ? Math.abs(s.v) : 0, on = s.state === 'roll' && v > 0.05, k = pace(v), side = on ? Math.abs(s.slide || 0) * clamp(v / 4) : 0;
     if (on) this.roll.use(`toczenie:${S.as ?? (SURF[this.ground] ? this.ground : 'plyty')}`);
     // Skręt dociska kółka, na dwóch kółkach jest ciszej.
-    this.roll.set(on ? S.roll * k ** 1.15 * (s.man ? 0.6 : 1) * (1 + 0.25 * Math.abs(s.lean || 0)) * (1 - 0.45 * side) : 0, Math.max(0.4, v), Math.min(S.cut, 700 + 1250 * v), on ? 0.05 : 0.02);
+    this.roll.set(on ? S.roll * k * (s.man ? 0.6 : 1) * (1 + 0.25 * Math.abs(s.lean || 0)) * (1 - 0.45 * side) : 0, Math.max(0.4, v), Math.min(S.cut, 700 + S.cut * (1 - Math.exp(-v / 6.5))), on ? 0.05 : 0.02);
     if (side > 0.02) this.skid.use('poslizg'); this.skid.set(side * 0.5 * (this.ground === 'trawa' ? 0.4 : 1), Math.max(2, v), 2200 + 700 * v);
+    // Pęd powietrza w uszach: od 5 m/s, wyraźny przy 9, mocny przy 12–14; w locie zostaje, choć kółka milkną.
+    const rush = s.state === 'bail' ? 0 : clamp((v - 4.5) / 9.5); if (rush > 0) this.wind.use('wiatr'); this.wind.set(0.85 * rush ** 1.5, 0.8 + 0.5 * rush, 500 + 420 * v, 0.18);
     const g = s.state === 'grind' ? s.grind : null; if (g) this.edge.use(`${g.kind === 'slide' ? 'blat' : 'osie'}:${g.rail ? 'metal' : 'kamien'}`);
     this.edge.set(g ? (g.rail ? 0.52 : g.e?.kerb ? 0.62 : 0.56) * (g.kind === 'slide' ? 0.75 : 1) * clamp(0.25 + v / 6, 0, 1.15) : 0, 2.2 + 0.55 * v, 2500 + 1100 * v, g ? 0.03 : 0.025);
     const grab = !!s.grabbing; if (grab && !this.held) this.play('grab', 0.4, { hard: true }); else if (!grab && this.held && s.state === 'air') this.play('flick', 0.16, { hard: true, rate: 0.8 }); this.held = grab;
   }
-  // Fugi pod kółkami: przednia oś, potem tylna.
+  // Fugi pod kółkami: przednia oś, potem tylna. Szybciej niż 11 fug na sekundę ucho słyszy terkot, więc wtedy gra co druga lub trzecia i bez tylnej osi.
   joints(d) {
-    const s = this.s, J = JOINT[this.ground]; if (!J || s?.state !== 'roll' || s.v < 0.4) return; const [gap, k] = J; this.far += d; if (this.far < gap) return; this.far %= gap;
-    const g = k * clamp(0.12 + s.v / 9) * 0.62, rate = 0.92 + 0.03 * Math.min(8, s.v); this.play('joint', g, { rate }); if (!s.man) this.play('joint', g * (0.7 + 0.2 * rnd()), { rate: rate * 0.93, delay: 0.41 / Math.max(0.6, s.v) });
+    const s = this.s, J = JOINT[this.ground]; if (!J || s?.state !== 'roll' || s.v < 0.4) return; const [one, k] = J, skip = Math.ceil(s.v / one / 11), gap = one * skip; this.far += d; if (this.far < gap) return; this.far %= gap;
+    const g = k * clamp(0.12 + s.v / 9) * 0.62, rate = 0.92 + 0.03 * Math.min(8, s.v); this.play('joint', g, { rate }); if (!s.man && skip === 1) this.play('joint', g * (0.7 + 0.2 * rnd()), { rate: rate * 0.93, delay: 0.41 / Math.max(0.6, s.v) });
   }
 }

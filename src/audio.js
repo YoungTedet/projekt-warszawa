@@ -5,15 +5,15 @@ import { P as metroAt, ST as metroST } from './underground/metro-frame.js';
 import { Mixer, volumeItems } from './audio/mixer.js';
 import { Bank } from './audio/bank.js';
 import { Board } from './audio/board.js';
+import { Body } from './audio/body.js';
+import { Street, mood, watchMenu } from './audio/street.js';
+import { Station } from './audio/station.js';
 
 // Dźwięki syntezowane w WebAudio, bez plików. Startują po pierwszym geście użytkownika, klawisz M je wycisza.
 // Pętle szumu mają stałe węzły i zmieniane głośności; krótkie zdarzenia (kroki, dzwonki, ptaki) powstają na bieżąco.
-// Suwaki i ogranicznik: audio/mixer.js. Deska: audio/board.js z przepisami w audio/recipes.js albo nagraniami (audio/files.js).
+// Suwaki i ogranicznik: audio/mixer.js. Deska: audio/board.js, kroki i ciało: audio/body.js; przepisy w audio/recipes.js albo nagrania (audio/files.js).
 const C = 343, TAU = Math.PI * 2, rnd = Math.random, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const DIAL = 160; // wysokość tarcz zegara Pałacu; wieża stoi w punkcie (0, 0)
-// Kroki: [pasmo, dobroć, głośność, drugi stuk].
-const STEP = { plyty: [420, 1.1, 1, 1700], chodnik: [440, 1.1, 1, 1800], kostka: [520, 1.2, 1.05, 2100], asfalt: [330, 0.9, 0.85, 1300], beton: [360, 1, 0.9, 1500], drewno: [190, 2.6, 1.3, 900], trawa: [900, 0.5, 0.5, 0], szyna: [700, 3, 1, 3200], schody: [430, 1.1, 1, 1700], granit: [470, 1.2, 1, 2100] };
-
 // Mapa nawierzchni opisuje poziom ulicy. Pod ziemią, na schodach i podestach jest twarda, gładka posadzka (granit); w locie słychać to, co pod deską. Zagroda (beton, drewno) ma własne dno i rampy.
 export const underfoot = (kind, y, air = false) => (kind !== 'beton' && kind !== 'drewno' && (y < -0.3 || (y > 0.15 && !air)) ? 'granit' : kind);
 export class Sound {
@@ -24,10 +24,10 @@ export class Sound {
     const K = globalThis.AudioContext || globalThis.webkitAudioContext; if (!ctx && !K) return;
     const x = (this.ctx = ctx ?? new K()); this.mixer.build(x); const { deska, miasto, ludzie } = (this.bus = this.mixer.bus); this.out = miasto; // out: szyna domyślna
     const b = (this.noise = x.createBuffer(1, x.sampleRate * 3, x.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
-    this.bank = new Bank(x); this.board = new Board(this.bank, deska); this.loop('whir', 'bandpass', 3100, 6, deska);
-    this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5); this.loop('wind', 'bandpass', 700, 0.5); this.loop('leaves', 'bandpass', 3400, 0.4); this.loop('water', 'bandpass', 2300, 0.45); this.loop('splash', 'bandpass', 700, 0.6);
-    this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6); this.loop('breath', 'bandpass', 1300, 0.8, ludzie);
-    this.voices = Array.from({ length: 5 }, () => this.vehicle()); this.tram = this.tramVoice();
+    this.bank = new Bank(x); this.board = new Board(this.bank, deska); this.body = new Body(this.bank, ludzie); this.loop('whir', 'bandpass', 3100, 6, deska);
+    this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5);
+    this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6);
+    this.voices = Array.from({ length: 5 }, () => this.vehicle()); this.tram = this.tramVoice(); this.street = new Street(this); this.station = new Station(this); if (!ctx) watchMenu(this);
     this.bank.prepare(); setTimeout(() => this.bank.load(), 1500);
   }
   loop(name, type, f, q, to = this.out) {
@@ -36,6 +36,8 @@ export class Sound {
     return (this.loops[name] = { g: g.gain, f: fl.frequency, s });
   }
   set(name, gain, freq, tc = 0.05) { const l = this.loops[name]; if (!l) return; l.g.setTargetAtTime(gain, this.ctx.currentTime, tc); if (freq) l.f.setTargetAtTime(freq, this.ctx.currentTime, tc); }
+  // Strona, z której dochodzi dźwięk: −0,85 z lewej, 0,85 z prawej.
+  side(x, z) { const L = this.me, dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz); return clamp(((Math.cos(L.yaw) * dx - Math.sin(L.yaw) * dz) / (d + 1.5)) * 0.85, -0.85, 0.85); }
   // Wyjście z panoramą i ściszeniem dla zdarzeń w przestrzeni; null, gdy za daleko.
   at(x, z, reach, y = 1.5, bus = this.out) {
     const L = this.me; if (!L) return null; const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz, y - L.y - 1.6); if (d > reach) return null;
@@ -54,10 +56,7 @@ export class Sound {
   // ---------- deskorolka ----------
   event(type, d = {}) { if (!this.ctx) return; if (type === 'step') this.step('plyty', 0.8); else this.board.event(type, d); }
   skate(s) { if (!this.ctx) return; this.rider = s; this.board.frame(s); this.set('whir', s?.state === 'air' ? 0.05 * clamp(s.v / 6) : 0, 2600 + 160 * (s?.v ?? 0), 0.08); } // kółka kręcą się dalej w powietrzu
-  step(ground, k = 1) { k *= 2.1; const to = this.bus.ludzie; const [f, q, g, tick] = STEP[ground] ?? STEP.plyty, v = 0.85 + rnd() * 0.3; if (ground === 'trawa') { this.hit(1500 * v, 0.13, 0.06 * k, 0.5, 'bandpass', { to }); this.hit(300 * v, 0.09, 0.07 * k, 0.8, 'bandpass', { to, delay: 0.02 }); return; } this.hit(f * v, 0.07, 0.15 * g * k, q, 'bandpass', { to }); if (tick) this.hit(tick * v, 0.025, 0.05 * k, 1.5, 'bandpass', { to }); this.hit(f * 0.8 * v, 0.06, 0.08 * k, q, 'bandpass', { to, delay: 0.055 + rnd() * 0.02 }); if (tick) this.hit(2600, 0.09, 0.012 * k, 0.5, 'bandpass', { to, delay: 0.03 }); }
-
-  // Oddech biegnącego: pierwsza połowa fazy to wdech (wyższy, krótszy), druga wydech; słychać go od zmęczenia ok. 0,35.
-  breathe(effort, phase) { const k = clamp((effort - 0.35) / 0.65); if (!k && !this.breathed) return; this.breathed = k > 0; const p = phase - Math.floor(phase), w = Math.sin(((p * 2) % 1) * Math.PI), out = p >= 0.5; this.set('breath', k * (0.3 + 0.7 * k) * w * w * (out ? 0.07 : 0.045), out ? 900 : 1700, 0.04); }
+  step(ground, k = 1) { this.body.step(ground, k); }
 
   // ---------- pojazdy ----------
   vehicle() { // szum opon + pomruk silnika; efekt Dopplera przez tempo odtwarzania i wysokość tonu
@@ -118,7 +117,6 @@ export class Sound {
     else for (let i = 0, f = 5200 + rnd() * 700; i < 6; i++) this.tone(i % 2 ? f : f * 0.8, 0.08, k * 0.6, { to: o.to, delay: i * 0.13 }); // bogatka
   }
   swift() { const L = this.me, a = rnd() * TAU, o = this.at(L.x + Math.cos(a) * 22, L.z + Math.sin(a) * 22, 90, 34); if (!o) return; const n = 1 + rnd() * 3; for (let i = 0; i < n; i++) { const t = i * (0.12 + rnd() * 0.3), f = 4500 + rnd() * 500; this.tone(f, 0.55, 0.07, { to: o.to, delay: t, bend: 1.38, attack: 0.05, type: 'triangle', fm: 330, fmRate: 74 }); } }
-  flap(f) { const o = this.at(f.x, f.z, 45, 1.5); if (!o) return; for (let i = 0; i < 26; i++) { const t = i * 0.055 + rnd() * 0.05; this.hit(700 + rnd() * 900, 0.05, 0.5 * (1 - i / 28), 0.9, 'bandpass', { to: o.to, delay: t }); } }
   pluck(freq) { // struna Karplusa–Stronga, każda wysokość liczona raz
     this.strings ??= new Map(); if (this.strings.has(freq)) return this.strings.get(freq); const sr = this.ctx.sampleRate, n = Math.floor(sr * 2.2), b = this.ctx.createBuffer(1, n, sr), d = b.getChannelData(0), p = Math.round(sr / freq), q = Float32Array.from({ length: p }, () => rnd() * 2 - 1); for (let k = 0; k < 2; k++) for (let i = 0; i < p; i++) q[i] = 0.5 * (q[i] + q[(i + 1) % p]);
     for (let i = 0; i < n; i++) { const j = i % p; d[i] = q[j] * (1 - i / n); q[j] = 0.4985 * (q[j] + q[(j + 1) % p]); } this.strings.set(freq, b); return b;
@@ -135,14 +133,11 @@ export class Sound {
     if (e.city && !this.places) { this.places = new Places(e.city); this.pools = fountains(e.city); } if (!this.ctx || !this.places || dt <= 0) return;
     const p = this.me ?? { ...e, vx: 0, vz: 0 }, dx = e.x - p.x, dz = e.z - p.z, moved = Math.hypot(dx, dz), jump = moved > 4, k = Math.min(1, dt * 8); this.me = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, vx: jump ? 0 : p.vx + (dx / dt - p.vx) * k, vz: jump ? 0 : p.vz + (dz / dt - p.vz) * k };
     this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = underfoot(this.places.at(e.x, e.z), e.y, e.board && this.rider?.state === 'air'); this.board.ground = this.ground; this.green = e.y < -1.5 ? 0 : this.places.trees(e.x, e.z); }
-    if (!jump && !e.flying) { if (e.board) this.board.joints(moved); else if (e.step !== undefined) { if (e.step) this.step(this.ground, e.step); } else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
-    if (e.land > 3 && !e.board && !e.flying) { const k = clamp((e.land - 3) / 6); const to = this.bus.ludzie; this.hit(95, 0.16, 0.5 + 0.9 * k, 0.9, 'lowpass', { to }); this.hit(240, 0.09, 0.25 + 0.4 * k, 1, 'bandpass', { to }); } // zeskok pieszo: głuche uderzenie całym ciałem
-    this.breathe(e.board || e.flying ? 0 : e.effort ?? 0, e.breath ?? 0);
+    if (!jump && !e.flying) { if (e.board) this.board.joints(moved); else if (e.step !== undefined) this.body.frame(e, this.ground); else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
     const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); if (T?.sim && this.voices && slow) this.pass(T.sim, 0.1);
     if (slow) {
-      const near = T ? T.loudness(e.x, e.z) : 0, day = (e.night ? 0.45 : e.golden ? 0.9 : 1) * (1 - 0.92 * deep); this.metro(e, deep); this.set('city', (0.46 + 0.56 * near) * day * (0.45 + 0.55 / (1 + e.y / 200)) * (1 - 0.35 * this.green), 170 + 80 * near, 0.4); this.set('hum', (0.036 + 0.1 * near) * day * (1 - 0.4 * this.green), 430, 0.4); this.set('wind', Math.min(0.14, e.y / 800), 500 + Math.min(500, e.y * 2), 0.4); this.set('leaves', 0.028 * this.green * (0.6 + 0.4 * Math.sin(this.t * 0.4)) * low, 3200, 0.5);
-      let wet = 0; for (const f of this.pools) { const d = Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - f.r); if (d < 70) wet += Math.min(1, f.r / 6) / (1 + (d / 5) ** 1.7); } this.set('water', Math.min(0.24, wet * 0.2) * low, 2300, 0.3); this.set('splash', Math.min(0.2, wet * 0.16) * low, 700, 0.3); // fontanny
-      if (T?.idlers) { const I = T.idlers; for (const s of I.sounds) if (e.y < 30) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.flap(f); } }
+      const near = T ? T.loudness(e.x, e.z) : 0, m = mood({ ...e, near, green: this.green, deep }); this.metro(e, deep); this.station.frame(e, deep, 0.1); this.street.frame(e, 0.1, low, this.pools, this.green); this.set('city', m.city, m.cityF, 0.4); this.set('hum', m.hum, m.humF, 0.4);
+      if (T?.idlers) { const I = T.idlers; for (const s of I.sounds) if (e.y < 30) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.street.flap(f); } }
       if (e.y < 40 && deep < 0.5 && rnd() < 0.1 * (e.night ? 0.12 : 0.55) * this.green * (e.golden ? 1.7 : 1)) this.bird(this.green, e.night, e.golden); if (!e.night && deep < 0.5 && rnd() < 0.1 * (e.golden ? 0.16 : 0.07)) this.swift();
       const now = new Date(), h = now.getHours(); if (this.last.hour === undefined) this.last.hour = h; if (h !== this.last.hour) { this.last.hour = h; this.strike(h % 12 || 12); }
     }
@@ -150,5 +145,5 @@ export class Sound {
   toggle() { return this.mixer.mute(); }
   get on() { return this.mixer.on; }
   // Pozycje do menu Ustawienia; po zmianie suwaka słychać krótką próbkę z tej szyny.
-  settings() { return volumeItems(this.mixer, (n) => { if (!this.ctx) return; if (n === 'deska') this.bank.play('pop', { to: this.bus.deska, gain: 0.6 }); else if (n === 'ludzie') this.step('plyty', 1.4); else this.tone(1180, 0.7, 0.14, { to: n === 'miasto' ? this.bus.miasto : this.mixer.main, attack: 0.002 }); }); }
+  settings() { return volumeItems(this.mixer, (n) => { if (!this.ctx || n === 'glosy') return; if (n === 'deska') this.bank.play('pop', { to: this.bus.deska, gain: 0.6 }); else if (n === 'ludzie') this.step('plyty', 1.4); else this.tone(1180, 0.7, 0.14, { to: n === 'miasto' ? this.bus.miasto : this.mixer.main, attack: 0.002 }); }); }
 }

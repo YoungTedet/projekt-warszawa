@@ -17,10 +17,10 @@ export class Bank {
   variant(name, i) { const l = this.hit(name).list; i %= l.length; return (l[i] ??= this.buffer(makeHit(name, HIT_RATE), HIT_RATE)); }
   // Losowy wariant, nigdy dwa razy z rzędu ten sam.
   pick(name) { const n = this.hit(name).list.length; let i = Math.floor(Math.random() * n); if (n > 1 && i === this.last[name]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; this.last[name] = i; return this.variant(name, i); }
-  // cut: górna granica pasma w Hz (miękkie podłoże, ściana); rate: wysokość.
-  play(name, { to, gain = 1, rate = 1, delay = 0, cut = 0 } = {}) {
-    if (!(gain > 0.002) || this.live >= MAX) return false;
-    const x = this.ctx, s = x.createBufferSource(), g = x.createGain(); s.buffer = this.pick(name); s.playbackRate.value = rate * (0.97 + Math.random() * 0.06); g.gain.value = gain * (0.9 + Math.random() * 0.2) * this.hit(name).gain;
+  // cut: górna granica pasma w Hz (miękkie podłoże, ściana); rate: wysokość; exact: bez losowej zmiany wysokości i siły; far: dźwięk tła, zostawia miejsce desce i krokom.
+  play(name, { to, gain = 1, rate = 1, delay = 0, cut = 0, exact = false, far = false } = {}) {
+    if (!(gain > 0.002) || this.live >= (far ? MAX - 14 : MAX)) return false;
+    const x = this.ctx, s = x.createBufferSource(), g = x.createGain(); s.buffer = this.pick(name); s.playbackRate.value = rate * (exact ? 1 : 0.97 + Math.random() * 0.06); g.gain.value = gain * (exact ? 1 : 0.9 + Math.random() * 0.2) * this.hit(name).gain;
     if (cut) { const f = x.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 0.5; s.connect(f).connect(g); } else s.connect(g);
     g.connect(to); this.live++; s.onended = () => { this.live--; g.disconnect(); }; s.start(x.currentTime + delay); return true;
   }
@@ -46,5 +46,5 @@ export class Track {
     const L = this.bank.loop(name), s = x.createBufferSource(), g = x.createGain(); s.buffer = L.buffer; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(L.gain, t, 0.03); s.connect(g).connect(this.cut); s.start(t, Math.random() * L.buffer.duration * 0.9); this.now = { s, g, v: L.v };
   }
   // v: prędkość w m/s; tempo pętli idzie za nią
-  set(gain, v, cut, tc = 0.05) { const t = this.ctx.currentTime; this.g.gain.setTargetAtTime(gain, t, tc); if (!this.now) return; this.now.s.playbackRate.setTargetAtTime(Math.min(2.4, Math.max(0.12, v / this.now.v)), t, tc); this.cut.frequency.setTargetAtTime(cut, t, tc); }
+  set(gain, v, cut, tc = 0.05) { const t = this.ctx.currentTime; this.g.gain.setTargetAtTime(gain, t, tc); if (!this.now) return; this.now.s.playbackRate.setTargetAtTime(Math.min(3, Math.max(0.12, v / this.now.v)), t, tc); this.cut.frequency.setTargetAtTime(cut, t, tc); }
 }

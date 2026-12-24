@@ -4,7 +4,7 @@ Wszystko jest syntezowane w przeglądarce, bez plików. Dźwięk rusza po pierws
 
 ## Droga sygnału
 
-źródła → szyna (`deska`, `miasto`, `ludzie`) → głośność całości i klawisz M → kompresor → krzywa ograniczająca (najwyżej 0,95) → głośniki
+źródła → szyna (`deska`, `miasto`, `ludzie`, `glosy`) → głośność całości i klawisz M → kompresor → krzywa ograniczająca (najwyżej 0,95) → głośniki
 
 - `src/audio.js`: klasa `Sound`, dźwięki miasta, ludzi i kroków, wywołanie raz na klatkę (`world`).
 - `src/audio/mixer.js`: szyny, suwaki w Ustawieniach, zapis `warszawa3d.dzwiek` w przeglądarce. Wartość spoza 0–1 wraca do 100%.
@@ -17,7 +17,8 @@ Wszystko jest syntezowane w przeglądarce, bez plików. Dźwięk rusza po pierws
 
 - Pętla toczenia opisuje nawierzchnię przy 5 m/s. Tempo odtwarzania idzie za prędkością, więc ton rośnie sam.
 - Osiem pętli toczenia: asfalt, beton, granit, płyty (także chodnik), kostka, drewno, trawa, szyna. „Granit” to posadzka pod ziemią, schody i podesty. Place mają kostkę.
-- Fugi płyt, betonu, granitu i szyn to osobne stuki przedniej i tylnej osi. Kostka i deski mają je w pętli.
+- Głośność i jasność toczenia rosną aż do 14 m/s (`pace` w `board.js`). Od ok. 5 m/s dochodzi wiatr w uszach, także w locie.
+- Fugi płyt, betonu, granitu i szyn to osobne stuki przedniej i tylnej osi. Powyżej 11 na sekundę gra tylko część, żeby nie terkotały. Kostka i deski mają je w pętli.
 - Lądowanie: siła wynika z prędkości spadania od najwyższego punktu lotu.
 - Ślizg: osobno osie i blat, osobno metal i kamień. Wejście na metal dzwoni ok. sekundy.
 
@@ -25,7 +26,25 @@ Wszystko jest syntezowane w przeglądarce, bez plików. Dźwięk rusza po pierws
 
 W `files.js` wpisz `nazwa: { list: ['plik.m4a'], gain, v }`, a pliki włóż do `public/snd/`. Wczytują się 1,5 s po starcie dźwięku. Brak pliku lub błąd odczytu zostawia syntezę. Każde nagranie musi mieć tu wpis: nazwa, autor, adres, licencja, data, użycie. Na razie nie ma żadnych.
 
-BigSoundBank (CC0) prosi, żeby programy i asystenci AI nie pobierali plików audio, więc pliki stamtąd pobiera człowiek.
+Nagrań z BigSoundBank nie używamy: serwis prosi, żeby programy i asystenci AI nie pobierali stamtąd audio.
+
+## Dźwięki wygenerowane modelem
+
+Stan: próba do odsłuchu. W grze i w repozytorium nie ma żadnego takiego pliku. Gdy jakiś trafi do gry, dopisz tu jego nazwę, opis, ziarno i datę.
+
+- Dźwięki z tej grupy wygenerował model, nie są nagraniami ani dziełem człowieka. Tak trzeba je opisywać.
+- Model: Stable Audio 3 Small SFX (Stability AI), wersja MLX z `huggingface.co/stabilityai/stable-audio-3-optimized`, wagi `30cb2644da54bfa63275d1bc7f1fa67fc718680f`. Kod: `github.com/Stability-AI/stable-audio-3`, `4007b6f2987bcb760626c2b4ae3e3541753984e9` (MIT).
+- Licencja modelu: [Stability AI Community License](https://stability.ai/community-license-agreement) z 5.07.2024. Między użytkownikiem a Stability AI wyniki należą do użytkownika, w zakresie dopuszczonym przez prawo. Licencja jest darmowa poniżej 1 mln USD rocznego przychodu.
+- **Przed użyciem komercyjnym trzeba się zarejestrować w Stability AI.**
+- **Wynikami nie wolno trenować ani ulepszać modeli bazowych generatywnej AI.** To ograniczenie z licencji modelu; kto udostępnia pliki dalej, powinien o nim napisać.
+- Koder tekstu to T5Gemma, więc obowiązują też [Gemma Terms of Use](https://ai.google.dev/gemma/terms) z 1.04.2024. Google nie rości sobie praw do wyników.
+- Wag i kodu modelu nie wkładamy do repozytorium: ich rozpowszechnianie ma dodatkowe warunki (kopia licencji, plik Notice, „Powered by Stability AI”).
+
+## Rozmowy i gwar
+
+- `mixer.talk` (0–1) ścisza szynę „miasto” o najwyżej 4 dB, gdy ktoś mówi blisko gracza.
+- Sztucznego gwaru nie ma: syntetyczne głosy brzmiały źle i nie wracają. Gwar powstaje z nagranych rozmów pociętych na kawałki, z których nie da się odczytać zdań.
+- `src/audio/gwar.js` liczy głośność gwaru z liczby ludzi w pobliżu. Nie jest podłączony, dopóki nie wybierzemy wariantów.
 
 ## Sprawdzanie
 

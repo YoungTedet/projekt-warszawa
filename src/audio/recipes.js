@@ -73,6 +73,59 @@ export const HITS = {
   scrub: [5, (sr, r) => new Hit(sr, 0.36, r).dust(near(r, 1200, 1700), 0.9, 0.7, near(r, 0.18, 0.28), { up: 0.012, grit: 0.45 }).dust(460, 0.9, 0.45, 0.09).ring([[near(r, 1050, 1450), 0.09, 0.2]], { bend: 0.86 }).done()],
 };
 
+// ---------- kroki i ciało ----------
+// Podeszwa sportowego buta na nawierzchni: low = głuche tąpnięcie [Hz, siła, T], f = barwa stuku [Hz, dobroć], tick = jasny styk [Hz, siła],
+// grit = szurnięcie [Hz, siła, ziarnistość], ring = tony samej nawierzchni.
+const SOLE = {
+  plyty: { low: [115, 0.35, 0.07], f: [480, 0.9], tick: [1900, 0.3], grit: [2300, 0.13, 0.7] },
+  kostka: { low: [120, 0.3, 0.06], f: [600, 0.9], tick: [2300, 0.36], grit: [2000, 0.2, 0.8] },
+  asfalt: { low: [105, 0.35, 0.06], f: [400, 0.8], tick: [1500, 0.2], grit: [2900, 0.3, 0.85] },
+  granit: { low: [125, 0.25, 0.06], f: [560, 1.1], tick: [2700, 0.45], grit: [3600, 0.07, 0.4], ring: [[1280, 0.1, 0.05]] },
+  drewno: { low: [105, 0.5, 0.11], f: [380, 1.1], tick: [1500, 0.28], grit: [1700, 0.08, 0.6], ring: [[205, 0.55, 0.12], [415, 0.3, 0.08]] },
+  trawa: { low: [95, 0.25, 0.07], f: [380, 0.5], tick: [900, 0.08], grit: [3300, 0.5, 0.9] },
+  metal: { low: [140, 0.3, 0.08], f: [720, 1.4], tick: [3100, 0.4], grit: [2700, 0.08, 0.5], ring: [[640, 0.3, 0.22], [1510, 0.24, 0.18], [2890, 0.14, 0.12]] },
+};
+const stamp = (h, S, at, k, soft = 1) => { const r = h.r; h.ring([S.low], { at, bend: 0.75, tune: near(r, 0.9, 1.1) }).dust(S.f[0] * near(r, 0.88, 1.12), S.f[1], 0.8 * k, 0.05 * soft, { at, up: 0.0015 * soft }).dust(S.tick[0], 0.8, S.tick[1] * k, 0.022, { at }); if (S.ring) h.ring(S.ring.map(([f, a, T]) => [f, a * k, T]), { at, tune: near(r, 0.92, 1.08) }); return h; };
+// Chód: pięta, przetoczenie stopy, palce. Bieg: jedno uderzenie śródstopiem i krótkie szurnięcie przy odbiciu.
+const walk = (S) => (sr, r) => { const t = near(r, 0.07, 0.115), h = stamp(new Hit(sr, 0.36, r), S, 0, 1); h.dust(S.grit[0], 0.5, S.grit[1], near(r, 0.07, 0.12), { at: 0.02, up: 0.04, grit: S.grit[2] }).dust(S.f[0] * near(r, 1.2, 1.5), 0.8, near(r, 0.28, 0.45), 0.045, { at: t, up: 0.004 }).dust(S.tick[0] * 1.1, 0.7, S.tick[1] * 0.35, 0.03, { at: t + 0.01, up: 0.003 }); return h.done(); };
+const run = (S) => (sr, r) => stamp(new Hit(sr, 0.32, r), { ...S, low: [S.low[0] * 0.88, S.low[1] * 1.05, S.low[2] * 1.2] }, 0, 1, 1.25).dust(S.grit[0], 0.5, S.grit[1] * near(r, 1, 1.6), near(r, 0.05, 0.09), { at: near(r, 0.07, 0.11), up: 0.02, grit: S.grit[2] }).done();
+for (const [n, S] of Object.entries(SOLE)) { HITS[`krok:${n}`] = [8, walk(S)]; HITS[`bieg:${n}`] = [8, run(S)]; }
+Object.assign(HITS, {
+  // Odbicie do skoku: palce szurają, materiał napina się na kolanach.
+  odbicie: [5, (sr, r) => new Hit(sr, 0.3, r).dust(520, 0.8, 0.7, 0.05).dust(1900, 0.5, 0.4, near(r, 0.06, 0.1), { at: 0.015, up: 0.02, grit: 0.7 }).dust(near(r, 2600, 3400), 0.5, 0.18, 0.12, { at: 0.04, up: 0.05, grit: 0.4 }).done()],
+  // Zeskok na obie nogi: stopy nigdy nie siadają równo, pod spodem masa ciała.
+  zeskok: [6, (sr, r) => { const h = new Hit(sr, 0.45, r), t = near(r, 0.008, 0.035); for (const [at, k] of [[0, 1], [t, near(r, 0.6, 0.95)]]) stamp(h, SOLE.plyty, at, k, 1.3); return h.ring([[72, 0.8, 0.2], [118, 0.4, 0.13]], { bend: 0.7, off: 0.08 }).dust(2700, 0.45, 0.12, 0.16, { at: 0.03, up: 0.04, grit: 0.4 }).done(); }],
+  // Szelest kurtki i spodni.
+  ubranie: [8, (sr, r) => new Hit(sr, 0.34, r).dust(near(r, 1700, 2600), 0.45, 0.8, near(r, 0.1, 0.18), { up: near(r, 0.05, 0.1), grit: 0.35 }).dust(near(r, 4200, 5600), 0.6, 0.35, 0.09, { at: near(r, 0.02, 0.07), up: 0.05, grit: 0.5 }).done()],
+  // Oddech ustami: wdech jaśniejszy, wydech z formantami samogłoski „h”.
+  wdech: [5, (sr, r) => air(sr, near(r, 0.5, 0.62), [[1500, 1.2, 0.5], [2600, 1.4, 0.8], [4300, 1, 0.35]], r, 0.65)],
+  wydech: [5, (sr, r) => air(sr, near(r, 0.6, 0.75), [[560, 1.6, 0.8], [1150, 2, 0.7], [2450, 1.6, 0.35]], r, 0.25)],
+});
+// Podmuch: pasma szumu [Hz, dobroć, siła] z łagodnym narastaniem; top = chwila szczytu jako ułamek długości.
+function air(sr, time, bands, r, top) { const h = new Hit(sr, time, r), n = h.x.length, tune = near(r, 0.93, 1.07); for (const [f, q, a] of bands) { const y = band(white(n, r), sr, f * tune, q), k = a / (rms(y) || 1); for (let i = 0; i < n; i++) h.x[i] += y[i] * k; } for (let i = 0; i < n; i++) { const t = i / n, u = t < top ? t / top : (1 - t) / (1 - top); h.x[i] *= Math.sin((u * Math.PI) / 2) ** 2; } return h.done(); }
+
+// ---------- miasto ----------
+Object.assign(HITS, {
+  // Powietrze z siłowników: przyklęk autobusu, zwolnienie hamulca.
+  syk: [5, (sr, r) => new Hit(sr, 1, r).dust(near(r, 3800, 4800), 0.5, 0.7, near(r, 0.45, 0.8), { up: 0.03 }).dust(1500, 0.6, 0.4, near(r, 0.25, 0.4), { up: 0.02 }).dust(320, 1, 0.35, 0.05).done()],
+  // Skrzydło drzwi: zwolnienie zamka, sunięcie i dobicie na końcu.
+  drzwi: [6, (sr, r) => new Hit(sr, 1.45, r).dust(1100, 0.9, 0.5, 0.05).dust(near(r, 480, 640), 0.6, 0.4, near(r, 1.2, 1.5), { at: 0.05, up: 0.25, grit: 0.3 }).dust(2900, 0.6, 0.13, 1, { at: 0.08, up: 0.2 }).dust(230, 1, 0.8, 0.09, { at: near(r, 1.08, 1.18) }).ring([[165, 0.4, 0.12], [390, 0.25, 0.08]], { at: 1.15 }).done()],
+  // Neutralne trzy piknięcia przed zamknięciem drzwi.
+  sygnalDrzwi: [4, (sr, r) => { const h = new Hit(sr, 1, r), f = near(r, 950, 1010); for (let i = 0; i < 3; i++) h.dust(f, 25, 0.02, 0.1, { at: i * 0.3 }).ring([[f, 0.7, 0.42], [f * 2, 0.16, 0.3], [f * 3, 0.07, 0.2]], { at: i * 0.3, off: 0.004 }); return h.done(); }],
+  // Sygnalizator dla niewidomych: suche tyknięcie.
+  tyk: [4, (sr, r) => new Hit(sr, 0.06, r).ring([[1020, 0.7, 0.035], [2040, 0.35, 0.025], [3070, 0.18, 0.015]], { off: 0.01 }).dust(2600, 0.8, 0.7, 0.009).done()],
+  klakson: [6, (sr, r) => { const h = new Hit(sr, 0.62, r), n = h.x.length, len = near(r, 0.16, 0.5), f = near(r, 370, 440), g = f * near(r, 1.18, 1.27); let a = r(), b = r(); for (let i = 0; i < n; i++) { const t = i / sr, e = Math.min(1, t / 0.012) * (t < len ? 1 : Math.exp(-(t - len) * 60)); a += f / sr; b += g / sr; const saw = (p) => Math.tanh(3 * Math.sin(TAU * p)) + 0.4 * Math.sin(TAU * p * 3 + 0.6) + 0.2 * Math.sin(TAU * p * 6); h.x[i] = (saw(a) + saw(b)) * e; } h.x.set(band(h.x, sr, 1150, 0.35)); return h.done(); }],
+  dzwonek: [5, (sr, r) => { const h = new Hit(sr, 1.1, r), f = near(r, 2050, 2450), n = 1 + Math.floor(r() * 2); for (let k = 0; k <= n; k++) { const at = k * near(r, 0.11, 0.15); h.dust(5200, 0.8, 0.2, 0.01, { at }).ring([[f, 0.8, 0.8], [f * 1.007, 0.5, 0.75], [f * 2.63, 0.4, 0.35], [f * 4.9, 0.15, 0.15]], { at, off: 0.003 }); } return h.done(); }],
+  // Jedno uderzenie skrzydeł gołębia i gruchanie z wibracją.
+  skrzydla: [8, (sr, r) => new Hit(sr, 0.12, r).dust(near(r, 650, 1000), 0.7, 0.9, 0.045, { up: 0.008 }).dust(near(r, 2300, 3200), 0.7, 0.35, 0.02, { at: 0.01 }).done()],
+  gruchanie: [6, (sr, r) => { const h = new Hit(sr, 1.3, r), n = h.x.length, parts = [[0, 0.22, 1], [0.27, near(r, 0.42, 0.6), 1.12], [0.92, 0.2, 0.92]], f0 = near(r, 270, 330), roll = near(r, 20, 26); let ph = 0; for (let i = 0; i < n; i++) { const t = i / sr; let e = 0, m = 1; for (const [a, d, k] of parts) if (t > a && t < a + d) { e = Math.sin((Math.PI * (t - a)) / d) ** 0.7; m = k; } ph += (TAU * f0 * m * (1 + 0.02 * Math.sin(TAU * roll * t))) / sr; h.x[i] = e * (0.65 + 0.35 * Math.sin(TAU * roll * t)) * (Math.sin(ph) + 0.18 * Math.sin(2 * ph) + 0.05 * (r() * 2 - 1)); } return h.done(); }],
+  // Filiżanka na spodku, sztuciec o talerz.
+  naczynia: [8, (sr, r) => { const h = new Hit(sr, 0.5, r); for (let k = 0, at = 0; k < 1 + r() * 2.5; k++, at += near(r, 0.05, 0.14)) { const f = near(r, 2100, 3900), a = k ? near(r, 0.3, 0.7) : 1; h.dust(4500, 0.8, 0.25 * a, 0.008, { at }).ring([[f, 0.6 * a, 0.22], [f * 1.58, 0.4 * a, 0.15], [f * 2.41, 0.2 * a, 0.09]], { at }); } return h.done(); }],
+  // Menu: przejście po pozycjach i zatwierdzenie.
+  menu: [4, (sr, r) => new Hit(sr, 0.07, r).ring([[near(r, 1150, 1230), 0.6, 0.035], [2350, 0.2, 0.02]]).dust(2800, 0.8, 0.25, 0.008).done()],
+  menuOk: [4, (sr, r) => new Hit(sr, 0.14, r).ring([[near(r, 760, 800), 0.6, 0.08], [1560, 0.2, 0.05]]).ring([[near(r, 1150, 1200), 0.5, 0.09]], { at: 0.035 }).dust(2400, 0.8, 0.2, 0.01).done()],
+});
+
 // ---------- pętle ----------
 // Pętla toczenia to profil nawierzchni przy prędkości `v` (m/s). Odtwarzana szybciej lub wolniej, sama zmienia ton i gęstość jak prawdziwe kółka.
 const crackle = (n, sr, rate, r) => { const x = new Float32Array(n), p = rate / sr; for (let i = 0; i < n; i++) if (r() < p) x[i] = (r() < 0.5 ? -1 : 1) * (0.2 + 0.8 * r() ** 2); return x; };
@@ -102,6 +155,11 @@ export const LOOPS = {
   // Sam blat: gładszy, głuchy szum drewna.
   'blat:metal': [4, [[1, sway(hiss(760, 1.1), 18, 0.35)], [0.45, sway(hiss(1950, 5), 25, 0.6)], [0.4, hiss(260, 1)], [0.2, hiss(3400, 0.7)]]],
   'blat:kamien': [4, [[1, sway(hiss(640, 0.7), 22, 0.5)], [0.6, grains(800, 1250, 0.8)], [0.45, hiss(230, 0.9)], [0.2, hiss(2700, 0.6)]]],
+  // Miasto; tempo stałe, więc prędkość wzorcowa to 1.
+  skwierczenie: [1, [[1, sway(grains(900, 5200, 0.6), 9, 0.7)], [0.8, sway(hiss(6500, 0.5), 4, 0.5)], [0.35, grains(60, 2600, 1)], [0.2, hiss(700, 0.6)]]],
+  liscie: [1, [[1, sway(hiss(4200, 0.5), 2.5, 0.8)], [0.6, sway(grains(500, 5600, 0.7), 3, 0.8)], [0.35, sway(hiss(1700, 0.5), 1.5, 0.6)]]],
+  wiatr: [1, [[1, sway(hiss(360, 0.6), 1.3, 0.7)], [0.45, sway(hiss(820, 2.2), 2, 0.8)], [0.5, hiss(150, 0.6)]]],
+  woda: [1, [[1, hiss(2400, 0.45)], [0.8, sway(grains(700, 1500, 1.6), 6, 0.5)], [0.5, grains(160, 760, 2.4)], [0.4, hiss(5200, 0.6)]]],
   // Kółka w poprzek: szum i drżenie zrywanej przyczepności.
   poslizg: [5, [[1, sway(hiss(1250, 0.8), 35, 0.5)], [0.55, (n, sr, r) => band(rows(n, sr, 0.05, 5, r, 0.3), sr, 1700, 2.5)], [0.5, hiss(480, 0.8)], [0.25, hiss(3300, 0.7)]]],
 };
