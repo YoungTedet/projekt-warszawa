@@ -102,6 +102,7 @@ function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
 // Widok z adresu: ?x=&z=&y=&yaw=&pitch=&pora=day|golden|night. Przydaje się do zrzutów i zgłaszania błędów.
 const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
 stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem(stride)]);
+skate.menu.extend('Ustawienia', () => sound.settings()); // suwaki głośności: src/audio/mixer.js
 goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 if (q.has('pora')) sky.set(Math.max(0, TIMES.findIndex((t) => t.id === q.get('pora'))));
 hud.setTime(sky.current.label);

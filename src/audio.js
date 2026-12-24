@@ -2,30 +2,33 @@ import { fountains } from './data/fountains.js';
 import { Places } from './audio-places.js';
 import { current as metro, TRAIN } from './underground/metro-sim.js';
 import { P as metroAt, ST as metroST } from './underground/metro-frame.js';
+import { Mixer, volumeItems } from './audio/mixer.js';
+import { Bank } from './audio/bank.js';
+import { Board } from './audio/board.js';
 
 // Dźwięki syntezowane w WebAudio, bez plików. Startują po pierwszym geście użytkownika, klawisz M je wycisza.
 // Pętle szumu mają stałe węzły i zmieniane głośności; krótkie zdarzenia (kroki, dzwonki, ptaki) powstają na bieżąco.
+// Suwaki i ogranicznik: audio/mixer.js. Deska: audio/board.js z przepisami w audio/recipes.js albo nagraniami (audio/files.js).
 const C = 343, TAU = Math.PI * 2, rnd = Math.random, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const DIAL = 160; // wysokość tarcz zegara Pałacu; wieża stoi w punkcie (0, 0)
-// Kroki i kółka deski: [pasmo, dobroć, głośność kroku, drugi stuk] oraz [szorstkość, odstęp fug w metrach, siła stuku].
-const STEP = { plyty: [420, 1.1, 1, 1700], chodnik: [440, 1.1, 1, 1800], kostka: [520, 1.2, 1.05, 2100], asfalt: [330, 0.9, 0.85, 1300], beton: [360, 1, 0.9, 1500], drewno: [190, 2.6, 1.3, 900], trawa: [900, 0.5, 0.5, 0], szyna: [700, 3, 1, 3200], schody: [430, 1.1, 1, 1700] };
-const ROLL = { beton: [0.16, 3.53, 0.35], plyty: [0.5, 0.5, 0.75], chodnik: [0.5, 0.5, 0.8], asfalt: [0.85, 0, 0], kostka: [1.1, 0.12, 0.42], drewno: [0.45, 0.145, 0.3], trawa: [0.3, 0, 0], szyna: [0.8, 0.7, 1] };
+// Kroki: [pasmo, dobroć, głośność, drugi stuk].
+const STEP = { plyty: [420, 1.1, 1, 1700], chodnik: [440, 1.1, 1, 1800], kostka: [520, 1.2, 1.05, 2100], asfalt: [330, 0.9, 0.85, 1300], beton: [360, 1, 0.9, 1500], drewno: [190, 2.6, 1.3, 900], trawa: [900, 0.5, 0.5, 0], szyna: [700, 3, 1, 3200], schody: [430, 1.1, 1, 1700], granit: [470, 1.2, 1, 2100] };
 
-// Mapa nawierzchni opisuje poziom ulicy. Pod ziemią, na schodach i podestach jest twarda posadzka; w locie słychać to, co pod deską. Zagroda (beton, drewno) ma własne dno i rampy.
-export const underfoot = (kind, y, air = false) => (kind !== 'beton' && kind !== 'drewno' && (y < -0.3 || (y > 0.15 && !air)) ? 'plyty' : kind);
+// Mapa nawierzchni opisuje poziom ulicy. Pod ziemią, na schodach i podestach jest twarda, gładka posadzka (granit); w locie słychać to, co pod deską. Zagroda (beton, drewno) ma własne dno i rampy.
+export const underfoot = (kind, y, air = false) => (kind !== 'beton' && kind !== 'drewno' && (y < -0.3 || (y > 0.15 && !air)) ? 'granit' : kind);
 export class Sound {
-  constructor() { this.on = true; this.loops = {}; this.t = 0; this.walked = 0; this.rolled = 0; this.cars = []; this.last = {}; }
+  constructor() { this.mixer = new Mixer(); this.loops = {}; this.t = 0; this.walked = 0; this.cars = []; this.last = {}; }
   // ctx można podać z zewnątrz (OfflineAudioContext w testach).
   start(ctx) {
     if (this.ctx) { this.ctx.resume?.(); return; }
     const K = globalThis.AudioContext || globalThis.webkitAudioContext; if (!ctx && !K) return;
-    const x = (this.ctx = ctx ?? new K()), lim = x.createDynamicsCompressor(); this.out = x.createGain(); this.out.gain.value = this.on ? 0.7 : 0; lim.threshold.value = -14; lim.ratio.value = 5; lim.attack.value = 0.004; lim.release.value = 0.2; this.out.connect(lim).connect(x.destination);
+    const x = (this.ctx = ctx ?? new K()); this.mixer.build(x); const { deska, miasto, ludzie } = (this.bus = this.mixer.bus); this.out = miasto; // out: szyna domyślna
     const b = (this.noise = x.createBuffer(1, x.sampleRate * 3, x.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
-    this.loop('roll', 'bandpass', 420, 0.7); this.loop('rattle', 'bandpass', 1900, 1.4); this.loop('grind', 'bandpass', 2900, 3.5); this.loop('slide', 'bandpass', 1250, 1.6); this.loop('squeak', 'bandpass', 2600, 9); this.loop('whir', 'bandpass', 3100, 6);
+    this.bank = new Bank(x); this.board = new Board(this.bank, deska); this.loop('whir', 'bandpass', 3100, 6, deska);
     this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5); this.loop('wind', 'bandpass', 700, 0.5); this.loop('leaves', 'bandpass', 3400, 0.4); this.loop('water', 'bandpass', 2300, 0.45); this.loop('splash', 'bandpass', 700, 0.6);
-    this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6); this.loop('breath', 'bandpass', 1300, 0.8);
+    this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6); this.loop('breath', 'bandpass', 1300, 0.8, ludzie);
     this.voices = Array.from({ length: 5 }, () => this.vehicle()); this.tram = this.tramVoice();
-    setTimeout(() => this.babble(), 50);
+    setTimeout(() => this.babble(), 50); this.bank.prepare(); setTimeout(() => this.bank.load(), 1500);
   }
   loop(name, type, f, q, to = this.out) {
     const x = this.ctx, s = x.createBufferSource(), fl = x.createBiquadFilter(), g = x.createGain();
@@ -34,9 +37,9 @@ export class Sound {
   }
   set(name, gain, freq, tc = 0.05) { const l = this.loops[name]; if (!l) return; l.g.setTargetAtTime(gain, this.ctx.currentTime, tc); if (freq) l.f.setTargetAtTime(freq, this.ctx.currentTime, tc); }
   // Wyjście z panoramą i ściszeniem dla zdarzeń w przestrzeni; null, gdy za daleko.
-  at(x, z, reach, y = 1.5) {
+  at(x, z, reach, y = 1.5, bus = this.out) {
     const L = this.me; if (!L) return null; const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz, y - L.y - 1.6); if (d > reach) return null;
-    const p = this.ctx.createStereoPanner(), g = this.ctx.createGain(), side = Math.cos(L.yaw) * dx - Math.sin(L.yaw) * dz; p.pan.value = clamp((side / (d + 1.5)) * 0.85, -0.85, 0.85); g.gain.value = (1 / (1 + (d / 6) ** 1.35)) * (1 - d / reach); p.connect(g).connect(this.out); return { to: p, d, delay: d / C };
+    const p = this.ctx.createStereoPanner(), g = this.ctx.createGain(), side = Math.cos(L.yaw) * dx - Math.sin(L.yaw) * dz; p.pan.value = clamp((side / (d + 1.5)) * 0.85, -0.85, 0.85); g.gain.value = (1 / (1 + (d / 6) ** 1.35)) * (1 - d / reach); p.connect(g).connect(bus); return { to: p, d, delay: d / C };
   }
   hit(freq, time, gain, q = 1, type = 'bandpass', { to = this.out, delay = 0, slide = 1 } = {}) {
     if (!this.ctx) return; const x = this.ctx, t = x.currentTime + delay, s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain();
@@ -49,33 +52,9 @@ export class Sound {
   }
 
   // ---------- deskorolka ----------
-  event(type, d = {}) {
-    const S = this.rider ?? {}, k = S.impact ?? 0.4, wood = this.ground === 'drewno' ? 0.62 : 1, soft = this.ground === 'trawa'; // deski tarasu odpowiadają niżej, trawa tłumi stuk
-    if (type === 'pop') { const p = 0.45 + 0.55 * d.power, v = 0.94 + rnd() * 0.12; if (!soft) { this.hit(1500 * v * wood, 0.05 + 0.02 * p, p, 1.3); this.hit(3400 * v, 0.018, 0.4 * p, 0.9); } this.hit(300 * v * wood, 0.09, 0.8 * p, 2); this.tone(215 * v * wood, 0.05, 0.27 * p, { bend: 0.6 }); }
-    else if (type === 'touch') { const v = 0.95 + rnd() * 0.1; this.hit((260 + 120 * (1 - k)) * wood * v, 0.12 + 0.1 * k, 0.5 + 1.1 * k, 1.4); if (!soft) { this.hit(1700 * v, 0.045, 0.25 + 0.5 * k, 0.8); this.hit(2500 * v, 0.03, 0.12 + 0.2 * k, 1.5, 'bandpass', { delay: 0.012 + 0.016 * rnd() }); } this.hit(420 * wood, 0.07, 0.3 + 0.4 * k, 2, 'bandpass', { delay: 0.018 + 0.02 * rnd() }); this.tone(95 * wood, 0.1, 0.35 * k, { bend: 0.6 }); }
-    else if (type === 'kerb') { const g = d.scrape ? 0.35 : 0.35 + (d.k ?? 0.3); this.hit(950, 0.04, g, 1.8); this.hit(330, 0.07, g * 0.9, 1.6); if (d.scrape) this.hit(1500, 0.22, 0.2, 0.9, 'bandpass', { slide: 0.75 }); else this.hit(880, 0.04, g * 0.8, 1.8, 'bandpass', { delay: 0.41 / Math.max(1.2, S.v ?? 2) }); } // koło o kamień; przy zjeździe druga oś chwilę później
-    else if (type === 'catch') this.hit(d.perfect ? 1050 : 800, 0.05, 0.6, 2.4); else if (type === 'grind') { if (d.swap) this.hit(S.grind?.rail ? 2100 : 1300, 0.05, 0.35, 3); else this.clank(!!S.grind?.rail); }
-    else if (type === 'revert') { this.hit(1300, 0.3, 0.34, 1.1, 'bandpass', { slide: 0.72 }); this.hit(2300, 0.22, 0.07, 6, 'bandpass', { slide: 1.15 }); } else if (type === 'clatter') { const g = d.k ?? 0.4; this.hit(900 + rnd() * 700, 0.05, 0.55 * g, 2); this.hit(330, 0.06, 0.4 * g, 2); if (rnd() < 0.5) this.hit(1900, 0.04, 0.3 * g, 3, 'bandpass', { delay: 0.05 }); } else if (type === 'link') this.hit(1200, 0.03, 0.12, 2);
-    else if (type === 'bail') { this.hit(180, 0.3, 1.2, 0.8); this.hit(800, 0.18, 0.5); this.hit(420, 0.35, 0.22, 0.6, 'bandpass', { delay: 0.12, slide: 0.6 }); }
-    else if (type === 'push') { this.hit(620, 0.05, 0.22, 1); this.hit(1500, 0.2, 0.09, 0.6, 'bandpass', { delay: 0.05, slide: 0.6 }); } else if (type === 'step') this.step('plyty', 0.8);
-    else if (type === 'slide') { this.hit(1700, 0.16, 0.5, 1.2, 'bandpass', { slide: 0.7 }); this.hit(500, 0.08, 0.4, 1.5); } else if (type === 'manual') { this.hit(900, 0.04, 0.3, 2); this.hit(2200, 0.03, 0.12, 1); } else if (type === 'fakie') this.hit(700, 0.12, 0.10, 0.8, 'bandpass', { slide: 1.4 });
-  }
-  // Wejście na krawędź: stal dzwoni długo i nieharmonicznie, beton i kamień tylko zgrzytają.
-  clank(rail) {
-    this.hit(rail ? 2400 : 1500, rail ? 0.1 : 0.07, 0.7, rail ? 4 : 1.6); this.hit(420, 0.05, 0.35, 2);
-    if (rail) [612, 1486, 2790, 4310].forEach((f, i) => this.tone(f * (0.99 + rnd() * 0.02), 0.55 - i * 0.1, 0.06 / (i + 1), { type: i ? 'sine' : 'triangle' })); else this.hit(3600, 0.12, 0.14, 0.8);
-  }
-  skate(s) {
-    this.rider = s; if (!this.ctx) return; const roll = s && s.state === 'roll' ? Math.min(1, s.v / 7) : 0, [rough] = ROLL[this.ground] ?? ROLL.plyty, two = s?.man ? 0.6 : 1, sl = s?.state === 'roll' ? Math.abs(s.slide || 0) * clamp(s.v / 4) : 0;
-    this.set('roll', roll * (0.10 + 0.24 * rough) * two, 230 + roll * 360 + rough * 60); this.set('rattle', roll * roll * (0.02 + 0.09 * rough) * two, 1500 + 900 * roll);
-    this.set('slide', sl * (0.22 + 0.2 * rough), 950 + 90 * (s?.v ?? 0)); this.set('squeak', sl * sl * (this.ground === 'beton' ? 0.10 : 0.03), 2100 + 130 * (s?.v ?? 0));
-    const G = s?.state === 'grind' ? s.grind : null, wood = G && G.kind === 'slide', q = clamp(0.3 + (s?.v ?? 0) / 6); // osie po stali świszczą, po betonie chrzęszczą; blat ślizga się głuszej
-    this.set('grind', G ? (G.rail ? 0.32 : G.e.kerb ? 0.4 : 0.24) * q * (wood ? 0.55 : 1) : 0, G ? (G.rail ? 2700 + 130 * s.v : (G.e.kerb ? 880 : 1150) + 60 * s.v) * (wood ? 0.6 : 1) : undefined);
-    this.set('whir', s?.state === 'air' ? 0.035 * clamp(s.v / 6) : 0, 2600 + 160 * (s?.v ?? 0), 0.08); // kółka kręcą się dalej w powietrzu
-  }
-  // Fugi pod kółkami: przednia oś, potem tylna.
-  joints(d) { const s = this.rider; if (!s || s.state !== 'roll' || s.v < 0.4) return; const [, gap, k] = ROLL[this.ground] ?? ROLL.plyty; if (!gap) return; this.rolled += d; if (this.rolled < gap) return; this.rolled %= gap; const g = k * clamp(0.12 + s.v / 9) * 0.5, axle = 0.41 / Math.max(0.6, s.v), f = 780 + rnd() * 160; this.hit(f, 0.03, g, 2.2); if (gap > 0.3 && !s.man) this.hit(f * 0.86, 0.035, g * 0.85, 2.2, 'bandpass', { delay: axle }); }
-  step(ground, k = 1) { k *= 2.1; const [f, q, g, tick] = STEP[ground] ?? STEP.plyty, v = 0.85 + rnd() * 0.3; if (ground === 'trawa') { this.hit(1500 * v, 0.13, 0.06 * k, 0.5); this.hit(300 * v, 0.09, 0.07 * k, 0.8, 'bandpass', { delay: 0.02 }); return; } this.hit(f * v, 0.07, 0.15 * g * k, q); if (tick) this.hit(tick * v, 0.025, 0.05 * k, 1.5); this.hit(f * 0.8 * v, 0.06, 0.08 * k, q, 'bandpass', { delay: 0.055 + rnd() * 0.02 }); if (tick) this.hit(2600, 0.09, 0.012 * k, 0.5, 'bandpass', { delay: 0.03 }); }
+  event(type, d = {}) { if (!this.ctx) return; if (type === 'step') this.step('plyty', 0.8); else this.board.event(type, d); }
+  skate(s) { if (!this.ctx) return; this.rider = s; this.board.frame(s); this.set('whir', s?.state === 'air' ? 0.05 * clamp(s.v / 6) : 0, 2600 + 160 * (s?.v ?? 0), 0.08); } // kółka kręcą się dalej w powietrzu
+  step(ground, k = 1) { k *= 2.1; const to = this.bus.ludzie; const [f, q, g, tick] = STEP[ground] ?? STEP.plyty, v = 0.85 + rnd() * 0.3; if (ground === 'trawa') { this.hit(1500 * v, 0.13, 0.06 * k, 0.5, 'bandpass', { to }); this.hit(300 * v, 0.09, 0.07 * k, 0.8, 'bandpass', { to, delay: 0.02 }); return; } this.hit(f * v, 0.07, 0.15 * g * k, q, 'bandpass', { to }); if (tick) this.hit(tick * v, 0.025, 0.05 * k, 1.5, 'bandpass', { to }); this.hit(f * 0.8 * v, 0.06, 0.08 * k, q, 'bandpass', { to, delay: 0.055 + rnd() * 0.02 }); if (tick) this.hit(2600, 0.09, 0.012 * k, 0.5, 'bandpass', { to, delay: 0.03 }); }
 
   // Oddech biegnącego: pierwsza połowa fazy to wdech (wyższy, krótszy), druga wydech; słychać go od zmęczenia ok. 0,35.
   breathe(effort, phase) { const k = clamp((effort - 0.35) / 0.65); if (!k && !this.breathed) return; this.breathed = k > 0; const p = phase - Math.floor(phase), w = Math.sin(((p * 2) % 1) * Math.PI), out = p >= 0.5; this.set('breath', k * (0.3 + 0.7 * k) * w * w * (out ? 0.07 : 0.045), out ? 900 : 1700, 0.04); }
@@ -143,7 +122,7 @@ export class Sound {
         talk = false;
       }
     }
-    const s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 2600; g.gain.value = 0; s.connect(f).connect(g).connect(this.out); s.start(); this.loops.people = { g: g.gain, f: f.frequency, s };
+    const s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 2600; g.gain.value = 0; s.connect(f).connect(g).connect(this.bus.ludzie); s.start(); this.loops.people = { g: g.gain, f: f.frequency, s };
   }
   bird(green, night, golden) {
     const L = this.me, a = rnd() * TAU, d = 6 + rnd() * 26, o = this.at(L.x + Math.cos(a) * d, L.z + Math.sin(a) * d, 60, 7); if (!o) return; const k = 0.10 * (0.5 + green), kind = rnd();
@@ -160,7 +139,7 @@ export class Sound {
   }
   play(x, z) { // cztery akordy rozłożone na palce, 100 uderzeń na minutę
     const now = this.ctx.currentTime, beat = 0.3; this.nextNote ??= now; if (this.nextNote < now - 1) this.nextNote = now; const CH = [[110, 164.81, 220, 261.63, 329.63], [87.31, 174.61, 220, 261.63, 349.23], [130.81, 196, 261.63, 329.63, 392], [98, 146.83, 196, 246.94, 392]], PAT = [0, 2, 3, 4, 1, 3, 4, 2]; let o = null;
-    while (this.nextNote < now + 0.25) { o ??= this.at(x, z, 48, 1); if (!o) { this.nextNote = now; return; } const i = (this.beat = (this.beat ?? 0) + 1), ch = CH[Math.floor(i / 8) % 4]; for (const [n, g] of i % 8 === 0 ? [[0, 0.8], [3, 0.4]] : [[PAT[i % 8], 0.45 + rnd() * 0.15]]) { const s = this.ctx.createBufferSource(), v = this.ctx.createGain(); s.buffer = this.pluck(ch[n]); v.gain.value = g; s.connect(v).connect(o.to); s.start(Math.max(now, this.nextNote + rnd() * 0.012)); } this.nextNote += beat; }
+    while (this.nextNote < now + 0.25) { o ??= this.at(x, z, 48, 1, this.bus.ludzie); if (!o) { this.nextNote = now; return; } const i = (this.beat = (this.beat ?? 0) + 1), ch = CH[Math.floor(i / 8) % 4]; for (const [n, g] of i % 8 === 0 ? [[0, 0.8], [3, 0.4]] : [[PAT[i % 8], 0.45 + rnd() * 0.15]]) { const s = this.ctx.createBufferSource(), v = this.ctx.createGain(); s.buffer = this.pluck(ch[n]); v.gain.value = g; s.connect(v).connect(o.to); s.start(Math.max(now, this.nextNote + rnd() * 0.012)); } this.nextNote += beat; }
   }
   // Wybijanie pełnej godziny według zegara komputera; dźwięk dociera z opóźnieniem zależnym od odległości.
   strike(n) { const L = this.me, d = Math.hypot(L.x, L.z, DIAL - L.y), k = 0.5 / (1 + (d / 170) ** 1.6), o = { to: this.out }; for (let i = 0; i < n; i++) { const t = d / C + i * 2.4; for (const [r, a, len] of [[0.5, 0.5, 5], [1, 0.8, 3.8], [1.19, 0.45, 3], [1.5, 0.3, 2.4], [2, 0.5, 2], [2.74, 0.2, 1.1], [3.76, 0.1, 0.6]]) this.tone(196 * r, len, a * k, { ...o, delay: t, attack: 0.004 }); this.hit(1200, 0.05, 0.2 * k, 1, 'bandpass', { delay: t }); } }
@@ -169,9 +148,9 @@ export class Sound {
   world(dt, e) {
     if (e.city && !this.places) { this.places = new Places(e.city); this.pools = fountains(e.city); } if (!this.ctx || !this.places || dt <= 0) return;
     const p = this.me ?? { ...e, vx: 0, vz: 0 }, dx = e.x - p.x, dz = e.z - p.z, moved = Math.hypot(dx, dz), jump = moved > 4, k = Math.min(1, dt * 8); this.me = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, vx: jump ? 0 : p.vx + (dx / dt - p.vx) * k, vz: jump ? 0 : p.vz + (dz / dt - p.vz) * k };
-    this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = underfoot(this.places.at(e.x, e.z), e.y, e.board && this.rider?.state === 'air'); this.green = e.y < -1.5 ? 0 : this.places.trees(e.x, e.z); }
-    if (!jump && !e.flying) { if (e.board) this.joints(moved); else if (e.step !== undefined) { if (e.step) this.step(this.ground, e.step); } else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
-    if (e.land > 3 && !e.board && !e.flying) { const k = clamp((e.land - 3) / 6); this.hit(95, 0.16, 0.5 + 0.9 * k, 0.9, 'lowpass'); this.hit(240, 0.09, 0.25 + 0.4 * k, 1); } // zeskok pieszo: głuche uderzenie całym ciałem
+    this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = underfoot(this.places.at(e.x, e.z), e.y, e.board && this.rider?.state === 'air'); this.board.ground = this.ground; this.green = e.y < -1.5 ? 0 : this.places.trees(e.x, e.z); }
+    if (!jump && !e.flying) { if (e.board) this.board.joints(moved); else if (e.step !== undefined) { if (e.step) this.step(this.ground, e.step); } else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
+    if (e.land > 3 && !e.board && !e.flying) { const k = clamp((e.land - 3) / 6); const to = this.bus.ludzie; this.hit(95, 0.16, 0.5 + 0.9 * k, 0.9, 'lowpass', { to }); this.hit(240, 0.09, 0.25 + 0.4 * k, 1, 'bandpass', { to }); } // zeskok pieszo: głuche uderzenie całym ciałem
     this.breathe(e.board || e.flying ? 0 : e.effort ?? 0, e.breath ?? 0);
     const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); if (T?.sim && this.voices && slow) this.pass(T.sim, 0.1);
     if (slow) {
@@ -182,5 +161,8 @@ export class Sound {
       const now = new Date(), h = now.getHours(); if (this.last.hour === undefined) this.last.hour = h; if (h !== this.last.hour) { this.last.hour = h; this.strike(h % 12 || 12); }
     }
   }
-  toggle() { this.on = !this.on; if (this.ctx) this.out.gain.setTargetAtTime(this.on ? 0.7 : 0, this.ctx.currentTime, 0.03); return this.on; }
+  toggle() { return this.mixer.mute(); }
+  get on() { return this.mixer.on; }
+  // Pozycje do menu Ustawienia; po zmianie suwaka słychać krótką próbkę z tej szyny.
+  settings() { return volumeItems(this.mixer, (n) => { if (!this.ctx) return; if (n === 'deska') this.bank.play('pop', { to: this.bus.deska, gain: 0.6 }); else if (n === 'ludzie') this.step('plyty', 1.4); else this.tone(1180, 0.7, 0.14, { to: n === 'miasto' ? this.bus.miasto : this.mixer.main, attack: 0.002 }); }); }
 }
