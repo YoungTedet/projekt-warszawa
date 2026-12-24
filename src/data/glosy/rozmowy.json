@@ -1,0 +1,3561 @@
+{
+ "opis": "Rozmowy i reakcje przechodniów, zrobione skryptem z tekstów Tadeusza. „szkic” = niezatwierdzone, nie nagrywać. Scena: „gdzie” to klucz z „miejsca” (brak = gdziekolwiek), „kiedy” to rozmowa, telefon albo trik, „noc” = tylko nocą, „postawa”: siedzi. Osoba: „stala” to ktoś, kto już tam stoi (np. barista), „obcy” stoi z boku. Kwestia: „o” numer osoby, „pauza” cisza przed nią (s), „mowa” zapis dla syntezatora, „zamiast” wersja bez przekleństw (osobne nagranie).",
+ "miejsca": {
+  "lessi": {
+   "x": 116.49,
+   "z": 287.77,
+   "ang": -1.91
+  },
+  "metro-peron": {
+   "x": 270.17,
+   "z": 72.9,
+   "y": -14.5,
+   "ang": -0.38
+  }
+ },
+ "rozmowy": [
+  {
+   "id": "19",
+   "tytul": "Kolejka w Kebabie Lessi: dwóch starych kumpli",
+   "stan": "szkic",
+   "gdzie": "lessi",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Zbychu",
+     "plec": "m",
+     "wiek": 58,
+     "ton": "oburzony"
+    },
+    {
+     "kto": "Jarek",
+     "plec": "m",
+     "wiek": 58,
+     "ton": "spokojny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ile?! Za kebaba?!"
+    },
+    {
+     "o": 1,
+     "tekst": "Ciszej, wstyd robisz."
+    },
+    {
+     "o": 0,
+     "tekst": "Ja za tyle to się kiedyś najadłem, najebałem i na taksówkę było.",
+     "zamiast": "Ja za tyle to się kiedyś najadłem, napiłem i na taksówkę było."
+    },
+    {
+     "o": 1,
+     "tekst": "Kiedyś to ty włosy miałeś."
+    },
+    {
+     "o": 0,
+     "tekst": "Weź mnie nie denerwuj."
+    },
+    {
+     "o": 1,
+     "tekst": "Pamiętasz, jak tu po studniówce staliśmy?"
+    },
+    {
+     "o": 0,
+     "tekst": "Pamiętam. Lało. Rzygałeś za tą budką."
+    },
+    {
+     "o": 1,
+     "tekst": "To ty rzygałeś."
+    },
+    {
+     "o": 0,
+     "tekst": "Obaj rzygaliśmy. A Beata trzymała nam marynarki."
+    },
+    {
+     "o": 1,
+     "tekst": "Beata… Co u niej?"
+    },
+    {
+     "o": 0,
+     "tekst": "Jarek. To jest moja żona."
+    },
+    {
+     "o": 1,
+     "tekst": "No wiem, kurwa, pytam grzecznie!",
+     "zamiast": "No wiem przecież, pytam grzecznie!"
+    },
+    {
+     "o": 0,
+     "tekst": "A, dobrze. Kolano jej robią."
+    },
+    {
+     "o": 1,
+     "tekst": "Widzisz. Studniówka, a zaraz kolano."
+    },
+    {
+     "o": 0,
+     "tekst": "Bierzemy duże. Pierdolić to.",
+     "zamiast": "Bierzemy duże. A co tam."
+    }
+   ]
+  },
+  {
+   "id": "20",
+   "tytul": "Ławka pod Pałacem: dwóch starszych panów",
+   "stan": "szkic",
+   "gdzie": "palac-lawka",
+   "kiedy": "rozmowa",
+   "postawa": "siedzi",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Heniek",
+     "plec": "m",
+     "wiek": 74,
+     "ton": "zrzędliwy"
+    },
+    {
+     "kto": "Staszek",
+     "plec": "m",
+     "wiek": 75,
+     "ton": "ciepły"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Znowu gadają, że zburzą."
+    },
+    {
+     "o": 1,
+     "tekst": "Od trzydziestu lat, kurwa, burzą.",
+     "zamiast": "Od trzydziestu lat burzą."
+    },
+    {
+     "o": 0,
+     "tekst": "Ja bym zburzył. Ruski prezent."
+    },
+    {
+     "o": 1,
+     "tekst": "A gdzie byś na randki chodził, jak nie tu? Basen, kino, wódka w bufecie."
+    },
+    {
+     "o": 0,
+     "tekst": "To akurat prawda."
+    },
+    {
+     "o": 1,
+     "tekst": "Dankę tu poznałeś."
+    },
+    {
+     "o": 0,
+     "tekst": "Na basenie. Miała czepek w kwiatki."
+    },
+    {
+     "o": 1,
+     "tekst": "I byś zburzył?"
+    },
+    {
+     "o": 0,
+     "tekst": "…Basen bym zostawił.",
+     "mowa": "Basen bym zostawił.",
+     "pauza": 1.2
+    },
+    {
+     "o": 1,
+     "tekst": "Ile to już, bez niej?"
+    },
+    {
+     "o": 0,
+     "tekst": "Sześć lat w marcu."
+    },
+    {
+     "o": 1,
+     "tekst": "No."
+    },
+    {
+     "o": 0,
+     "tekst": "No. Brzydki jest, skurwysyn.",
+     "zamiast": "No. Brzydki jest, drań."
+    },
+    {
+     "o": 1,
+     "tekst": "Brzydki. Ale wieczorem, jak zaświecą…"
+    },
+    {
+     "o": 0,
+     "tekst": "Wieczorem to i ty ujdziesz."
+    }
+   ]
+  },
+  {
+   "id": "21",
+   "tytul": "Peron metra: dwie studentki przed egzaminem",
+   "stan": "szkic",
+   "gdzie": "metro-peron",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Kaja",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "spanikowany"
+    },
+    {
+     "kto": "Wera",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "zrezygnowany"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Umiesz coś?"
+    },
+    {
+     "o": 1,
+     "tekst": "Nic. Kompletnie, kurwa, nic.",
+     "zamiast": "Nic. Kompletnie nic."
+    },
+    {
+     "o": 0,
+     "tekst": "Jezu, dobrze, bo ja też."
+    },
+    {
+     "o": 1,
+     "tekst": "Trzy godziny robiłam fiszki. Wiesz, co pamiętam? Że mam ładne pismo."
+    },
+    {
+     "o": 0,
+     "tekst": "Marta mówiła, że zawsze daje to samo."
+    },
+    {
+     "o": 1,
+     "tekst": "Co?"
+    },
+    {
+     "o": 0,
+     "tekst": "No nie wiem, bo oblała."
+    },
+    {
+     "o": 1,
+     "tekst": "Zajebiście. Dzięki, Marta.",
+     "zamiast": "No pięknie. Dzięki, Marta."
+    },
+    {
+     "o": 0,
+     "tekst": "Ej, a jak po prostu nie wysiądziemy?"
+    },
+    {
+     "o": 1,
+     "tekst": "W sensie?"
+    },
+    {
+     "o": 0,
+     "tekst": "W sensie jedziemy do końca. Kabaty. Las. Nowe życie."
+    },
+    {
+     "o": 1,
+     "tekst": "Matka mnie zabije."
+    },
+    {
+     "o": 0,
+     "tekst": "W lesie nas nie znajdzie."
+    },
+    {
+     "o": 1,
+     "tekst": "…Mam bułkę i pół Hamstera.",
+     "mowa": "Mam bułkę i pół Hamstera.",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "To ze dwa dni przeżyjemy."
+    },
+    {
+     "o": 1,
+     "tekst": "Dobra, nie, chodź. Siadamy z tyłu i ściągamy od Michała."
+    },
+    {
+     "o": 0,
+     "tekst": "Michał też nic nie umie."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale wygląda, jakby umiał."
+    }
+   ]
+  },
+  {
+   "id": "22",
+   "tytul": "Przystanek tramwajowy: para",
+   "stan": "szkic",
+   "gdzie": "przystanek-tram",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 28,
+     "ton": "zmarznięty, zły"
+    },
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 29,
+     "ton": "optymistyczny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Mówiłam, chodźmy z buta."
+    },
+    {
+     "o": 1,
+     "tekst": "Zaraz będzie."
+    },
+    {
+     "o": 0,
+     "tekst": "Dziesięć minut temu też było zaraz."
+    },
+    {
+     "o": 1,
+     "tekst": "No to teraz jest bliżej."
+    },
+    {
+     "o": 0,
+     "tekst": "Nogi mi odpadają, zimno mi i chce mi się sikać."
+    },
+    {
+     "o": 1,
+     "tekst": "To po co z buta, jak ci nogi odpadają?"
+    },
+    {
+     "o": 0,
+     "tekst": "Nie bądź teraz logiczny, dobra?"
+    },
+    {
+     "o": 1,
+     "tekst": "A kto na trzygodzinny spacer zakłada nowe buty?"
+    },
+    {
+     "o": 0,
+     "tekst": "A kto powiedział „wyskoczymy na chwilę”?! Kto, Adrian?!"
+    },
+    {
+     "o": 1,
+     "tekst": "O, jedzie."
+    },
+    {
+     "o": 0,
+     "tekst": "To nie nasz."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale w dobrą stronę."
+    },
+    {
+     "o": 0,
+     "tekst": "Ostatnio „w dobrą stronę” to wylądowaliśmy na Okęciu. O drugiej w nocy."
+    },
+    {
+     "o": 1,
+     "tekst": "I było zajebiście.",
+     "zamiast": "I było super."
+    },
+    {
+     "o": 0,
+     "tekst": "…No było. Dobra, wsiadaj, kurwa.",
+     "mowa": "No było. Dobra, wsiadaj, kurwa.",
+     "zamiast": "…No było. Dobra, wsiadaj już.",
+     "pauza": 1.2
+    }
+   ]
+  },
+  {
+   "id": "23",
+   "tytul": "Pod wieżowcem: dwóch pracowników biura na papierosie",
+   "stan": "szkic",
+   "gdzie": "wiezowiec",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Marcin",
+     "plec": "m",
+     "wiek": 34,
+     "ton": "suchy"
+    },
+    {
+     "kto": "Przemek",
+     "plec": "m",
+     "wiek": 33,
+     "ton": "zmęczony"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ile dziś calli?"
+    },
+    {
+     "o": 1,
+     "tekst": "Sześć. Sześć, kurwa. Na dwóch miałem wyłączoną kamerę i jadłem ryż.",
+     "zamiast": "Sześć. Sześć, rozumiesz? Na dwóch miałem wyłączoną kamerę i jadłem ryż."
+    },
+    {
+     "o": 0,
+     "tekst": "A na czwartym byłem ja."
+    },
+    {
+     "o": 1,
+     "tekst": "Byłeś? Co mówiłeś?"
+    },
+    {
+     "o": 0,
+     "tekst": "„Tak, zgadzam się z przedmówcą.”"
+    },
+    {
+     "o": 1,
+     "tekst": "A kto był przedmówcą?"
+    },
+    {
+     "o": 0,
+     "tekst": "Ty."
+    },
+    {
+     "o": 1,
+     "tekst": "Ja nic nie mówiłem."
+    },
+    {
+     "o": 0,
+     "tekst": "No właśnie się zorientowałem."
+    },
+    {
+     "o": 1,
+     "tekst": "Stary, ja nie wiem, co my tu robimy. Mama mnie pyta, a ja mówię „w IT”."
+    },
+    {
+     "o": 0,
+     "tekst": "Ty jesteś w HR."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale ona się cieszy."
+    },
+    {
+     "o": 0,
+     "tekst": "Słyszałeś, że mają zwalniać?"
+    },
+    {
+     "o": 1,
+     "tekst": "Skąd wiesz?"
+    },
+    {
+     "o": 0,
+     "tekst": "Owoce zabrali z kuchni."
+    },
+    {
+     "o": 1,
+     "tekst": "O kurwa. To poważnie.",
+     "zamiast": "O kurde. To poważnie."
+    }
+   ]
+  },
+  {
+   "id": "24",
+   "tytul": "Dworzec Centralny: rodzina w biegu",
+   "stan": "szkic",
+   "gdzie": "dworzec",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Mama",
+     "plec": "k",
+     "wiek": 40,
+     "ton": "wściekły"
+    },
+    {
+     "kto": "Tata",
+     "plec": "m",
+     "wiek": 42,
+     "ton": "spanikowany"
+    },
+    {
+     "kto": "Syn",
+     "plec": "m",
+     "wiek": 10,
+     "ton": "rzeczowy"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Który peron?!"
+    },
+    {
+     "o": 1,
+     "tekst": "Trzeci!"
+    },
+    {
+     "o": 2,
+     "tekst": "Na tablicy jest drugi!"
+    },
+    {
+     "o": 1,
+     "tekst": "Cholera jasna, drugi! Nawrót!"
+    },
+    {
+     "o": 0,
+     "tekst": "Grzesiek, ja cię zabiję, ja cię normalnie zabiję!"
+    },
+    {
+     "o": 1,
+     "tekst": "Zmienili!"
+    },
+    {
+     "o": 0,
+     "tekst": "Nie zmienili, tylko nie czytasz!"
+    },
+    {
+     "o": 2,
+     "tekst": "Tato, on ma opóźnienie. Czemu biegniemy?"
+    },
+    {
+     "o": 1,
+     "tekst": "Bo jak nie będziemy biec, to przyjedzie!"
+    },
+    {
+     "o": 0,
+     "tekst": "Kto ma bilety?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ty."
+    },
+    {
+     "o": 0,
+     "tekst": "Ja mam psa i kanapki!"
+    },
+    {
+     "o": 1,
+     "tekst": "To kto, kurwa, ma bilety?!",
+     "zamiast": "To kto w końcu ma bilety?!"
+    },
+    {
+     "o": 2,
+     "tekst": "Babcia."
+    },
+    {
+     "o": 0,
+     "tekst": "A gdzie jest babcia?"
+    },
+    {
+     "o": 2,
+     "tekst": "Została przy pączkach."
+    }
+   ]
+  },
+  {
+   "id": "25",
+   "tytul": "Park: dwie mamy na ławce",
+   "stan": "szkic",
+   "gdzie": "park-lawka",
+   "kiedy": "rozmowa",
+   "postawa": "siedzi",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Karolina",
+     "plec": "k",
+     "wiek": 32,
+     "ton": "niewyspany"
+    },
+    {
+     "kto": "Ewelina",
+     "plec": "k",
+     "wiek": 33,
+     "ton": "niewyspany, rozbawiony"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Śpi ci?"
+    },
+    {
+     "o": 1,
+     "tekst": "Śpi. W dzień. W nocy ma, kurwa, festiwal.",
+     "zamiast": "Śpi. W dzień. W nocy ma festiwal."
+    },
+    {
+     "o": 0,
+     "tekst": "Mój wstaje o czwartej i mówi „koparka”. Tylko tyle. „Koparka.” I patrzy."
+    },
+    {
+     "o": 1,
+     "tekst": "Boże, jak z horroru."
+    },
+    {
+     "o": 0,
+     "tekst": "A Paweł udaje, że śpi. Ja wiem, że udaje. On wie, że ja wiem."
+    },
+    {
+     "o": 1,
+     "tekst": "Mój to samo! „Nie słyszałem.” Człowieku, sąsiedzi słyszeli!"
+    },
+    {
+     "o": 0,
+     "tekst": "Wiesz, że ja wczoraj płakałam, bo mi się jogurt skończył?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ja na reklamie banku."
+    },
+    {
+     "o": 0,
+     "tekst": "Na której?"
+    },
+    {
+     "o": 1,
+     "tekst": "Z tym pieskiem."
+    },
+    {
+     "o": 0,
+     "tekst": "O kurde, też na niej płakałam."
+    },
+    {
+     "o": 1,
+     "tekst": "Stasiu, nie jemy piachu! Stasiu! …A, dobra, chuj, niech je.",
+     "zamiast": "Stasiu, nie jemy piachu! Stasiu! …A, dobra, niech je."
+    },
+    {
+     "o": 0,
+     "tekst": "Podobno na odporność."
+    },
+    {
+     "o": 1,
+     "tekst": "Masz może wino?"
+    },
+    {
+     "o": 0,
+     "tekst": "Mam w bidonie."
+    },
+    {
+     "o": 1,
+     "tekst": "Kocham cię."
+    }
+   ]
+  },
+  {
+   "id": "26",
+   "tytul": "Pod Rotundą: ktoś szuka znajomego przez telefon",
+   "stan": "szkic",
+   "gdzie": "rotunda",
+   "kiedy": "telefon",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Telefon",
+     "plec": "m",
+     "wiek": 28,
+     "ton": "zniecierpliwiony"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "No jestem. Pod Rotundą. Ty też? To gdzie, kurwa?",
+     "zamiast": "No jestem. Pod Rotundą. Ty też? To gdzie?"
+    },
+    {
+     "o": 0,
+     "tekst": "Pomachaj. Nie, to jakiś dziadek macha. Teraz mu, kurwa, odmachałem.",
+     "zamiast": "Pomachaj. Nie, to jakiś dziadek macha. No i mu odmachałem.",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "W czarnej kurtce. Stary, tu jest ze sto osób w czarnej kurtce, jak na pogrzebie.",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "To krzyknij coś. No krzyknij! Co się wstydzisz, i tak cię tu nikt nie zna.",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "O, ktoś krzyczy! To ty? A, nie, typ się z laską kłóci.",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "Czekaj. Jaka Rotunda? Co masz przed sobą?",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "Jaki, kurwa, Wawel?",
+     "zamiast": "Jaki znowu Wawel?",
+     "pauza": 2.6
+    }
+   ]
+  },
+  {
+   "id": "27",
+   "tytul": "Pod Pałacem: wnuczka i dziadek",
+   "stan": "szkic",
+   "gdzie": "palac",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Wnuczka",
+     "plec": "k",
+     "wiek": 7,
+     "ton": "ciekawy"
+    },
+    {
+     "kto": "Dziadek",
+     "plec": "m",
+     "wiek": 70,
+     "ton": "żartobliwy"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Dziadku, a na samej górze ktoś mieszka?"
+    },
+    {
+     "o": 1,
+     "tekst": "Sokoły."
+    },
+    {
+     "o": 0,
+     "tekst": "Takie prawdziwe?"
+    },
+    {
+     "o": 1,
+     "tekst": "Prawdziwe. Gniazdo mają na czterdziestym którymś piętrze. Jednego małego nazwali Wuzetka."
+    },
+    {
+     "o": 0,
+     "tekst": "Jak ciastko!"
+    },
+    {
+     "o": 1,
+     "tekst": "Jak ciastko. A drugi był Prezes."
+    },
+    {
+     "o": 0,
+     "tekst": "A co one jedzą?"
+    },
+    {
+     "o": 1,
+     "tekst": "No… gołębie."
+    },
+    {
+     "o": 0,
+     "tekst": "TE gołębie?!"
+    },
+    {
+     "o": 1,
+     "tekst": "Nie no, te to nie. Te są nasze."
+    },
+    {
+     "o": 0,
+     "tekst": "Dziadku, a ty kłamiesz?"
+    },
+    {
+     "o": 1,
+     "tekst": "Trochę."
+    },
+    {
+     "o": 0,
+     "tekst": "Mama mówi, że ty też jesteś stary sokół."
+    },
+    {
+     "o": 1,
+     "tekst": "Tak powiedziała?"
+    },
+    {
+     "o": 0,
+     "tekst": "Powiedziała „stary cap”. Ale ja wolę sokół."
+    }
+   ]
+  },
+  {
+   "id": "28",
+   "tytul": "Kebab Lessi: klient i sprzedawca o trzeciej w nocy",
+   "stan": "szkic",
+   "gdzie": "lessi",
+   "kiedy": "rozmowa",
+   "noc": true,
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Sprzedawca",
+     "plec": "m",
+     "wiek": 50,
+     "ton": "stoicki, ciepły",
+     "stala": "barista"
+    },
+    {
+     "kto": "Klient",
+     "plec": "m",
+     "wiek": 27,
+     "ton": "zrozpaczony"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Łagodny, ostry, mieszany?"
+    },
+    {
+     "o": 1,
+     "tekst": "Szefie. Ostry. Żeby bolało."
+    },
+    {
+     "o": 0,
+     "tekst": "Ciężki dzień?"
+    },
+    {
+     "o": 1,
+     "tekst": "Rzuciła mnie."
+    },
+    {
+     "o": 0,
+     "tekst": "Uuu. To mieszany."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale ja chcę ostry!"
+    },
+    {
+     "o": 0,
+     "tekst": "Panie, ja tu stoję trzydzieści lat. Rzuceni biorą ostry, a rano mają dwa problemy."
+    },
+    {
+     "o": 1,
+     "tekst": "…Kurwa, mądre.",
+     "mowa": "Kurwa, mądre.",
+     "zamiast": "…Kurde, mądre.",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "Długo byliście?"
+    },
+    {
+     "o": 1,
+     "tekst": "Cztery miesiące."
+    },
+    {
+     "o": 0,
+     "tekst": "Cztery miesiące?! Człowieku, ja mam starszy olej!"
+    },
+    {
+     "o": 1,
+     "tekst": "Ale to była ona, szefie. Ta jedyna."
+    },
+    {
+     "o": 0,
+     "tekst": "We wtorek był tu jeden. Też jedyna. Wczoraj przyszedł z następną."
+    },
+    {
+     "o": 1,
+     "tekst": "Tak?"
+    },
+    {
+     "o": 0,
+     "tekst": "Tak. Jedz pan, stygnie. Frytki gratis."
+    }
+   ]
+  },
+  {
+   "id": "29",
+   "tytul": "Na ulicy: spóźniona kobieta przez telefon",
+   "stan": "szkic",
+   "kiedy": "telefon",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Telefon",
+     "plec": "k",
+     "wiek": 32,
+     "ton": "zdyszany, bezczelny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "No już dojeżdżam, pięć minut!"
+    },
+    {
+     "o": 0,
+     "tekst": "Jaki wiatr? Nie, to… klima. W taksówce.",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "Jakie sapanie? Kierowca sapie. No gruby jest, co ci poradzę.",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "Przepraszam pana, nie pan! …Nie, nie do ciebie, do kierowcy.",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "Dobra, kurwa, idę. Idę z buta. Zaspałam, okej?",
+     "zamiast": "Dobra, no idę. Idę z buta. Zaspałam, okej?",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "Nie, nie w południe. O szesnastej zaspałam. Położyłam się na chwilę!",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "To zamów mi wino. Nie kieliszek. No jak to jakie? Mokre!",
+     "pauza": 2.6
+    },
+    {
+     "o": 0,
+     "tekst": "Pół godziny. Ale naprawdę pół, nie moje pół.",
+     "pauza": 2.6
+    }
+   ]
+  },
+  {
+   "id": "30",
+   "tytul": "Nastolatkowie po Twoim udanym triku",
+   "stan": "szkic",
+   "kiedy": "trik",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Oskar",
+     "plec": "m",
+     "wiek": 16,
+     "ton": "zachwycony"
+    },
+    {
+     "kto": "Dominik",
+     "plec": "m",
+     "wiek": 16,
+     "ton": "obronny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ja pierdolę, widziałeś?!",
+     "zamiast": "O ja cię, widziałeś?!"
+    },
+    {
+     "o": 1,
+     "tekst": "No i co. Też bym tak umiał."
+    },
+    {
+     "o": 0,
+     "tekst": "Typie, ty się wyjebałeś na płaskim. Bez deski.",
+     "zamiast": "Typie, ty się wywaliłeś na płaskim. Bez deski."
+    },
+    {
+     "o": 1,
+     "tekst": "Ślisko było!"
+    },
+    {
+     "o": 0,
+     "tekst": "W lipcu?"
+    },
+    {
+     "o": 1,
+     "tekst": "Miałem złe buty."
+    },
+    {
+     "o": 0,
+     "tekst": "To podejdź i zapytaj go, jak to robi."
+    },
+    {
+     "o": 1,
+     "tekst": "Sam podejdź."
+    },
+    {
+     "o": 0,
+     "tekst": "Ty chcesz się uczyć!"
+    },
+    {
+     "o": 1,
+     "tekst": "Ale co mam powiedzieć? „Dzień dobry, jest pan zajebisty”?",
+     "zamiast": "Ale co mam powiedzieć? „Dzień dobry, jest pan mega”?"
+    },
+    {
+     "o": 0,
+     "tekst": "No, na przykład."
+    },
+    {
+     "o": 1,
+     "tekst": "Wyjdę na debila."
+    },
+    {
+     "o": 0,
+     "tekst": "Już wyszedłeś, on tu patrzy od minuty."
+    },
+    {
+     "o": 1,
+     "tekst": "Patrzy?! O kurwa. Udawaj, że gadamy.",
+     "zamiast": "Patrzy?! O nie. Udawaj, że gadamy."
+    },
+    {
+     "o": 0,
+     "tekst": "Przecież gadamy."
+    }
+   ]
+  },
+  {
+   "id": "31",
+   "tytul": "Przejście przy metrze: zagubiony przyjezdny",
+   "stan": "szkic",
+   "gdzie": "przejscie",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Przyjezdny",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "zagubiony"
+    },
+    {
+     "kto": "Miejscowy",
+     "plec": "m",
+     "wiek": 50,
+     "ton": "życzliwy"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Przepraszam, jak ja stąd wyjdę?"
+    },
+    {
+     "o": 1,
+     "tekst": "Gdzie pan chce?"
+    },
+    {
+     "o": 0,
+     "tekst": "Już mi wszystko jedno. Na powietrze."
+    },
+    {
+     "o": 1,
+     "tekst": "A gdzie pan miał być?"
+    },
+    {
+     "o": 0,
+     "tekst": "Pod Pałacem. Czterdzieści minut temu. Trzy razy wyszedłem i trzy razy po złej stronie."
+    },
+    {
+     "o": 1,
+     "tekst": "Klasyk. Ja tu mieszkam od urodzenia i też, kurwa, czasem loteria.",
+     "zamiast": "Klasyk. Ja tu mieszkam od urodzenia i też czasem loteria."
+    },
+    {
+     "o": 0,
+     "tekst": "Tę panią z kwiatami mijałem z pięć razy. Zaczęła mi machać."
+    },
+    {
+     "o": 1,
+     "tekst": "Pani Jadzia. Kupił pan coś?"
+    },
+    {
+     "o": 0,
+     "tekst": "Dwa bukiety. Z litości."
+    },
+    {
+     "o": 1,
+     "tekst": "Czyjej?"
+    },
+    {
+     "o": 0,
+     "tekst": "Jej. Do mnie."
+    },
+    {
+     "o": 1,
+     "tekst": "Dobra, chodź pan. Te schody, potem w lewo, nie patrzeć na pączki."
+    },
+    {
+     "o": 0,
+     "tekst": "A co z pączkami?"
+    },
+    {
+     "o": 1,
+     "tekst": "Pączki są w trzech miejscach. Na pączki się wszyscy nacinają."
+    }
+   ]
+  },
+  {
+   "id": "32",
+   "tytul": "Kebab Lessi nocą: czwórka znajomych i sprzedawca",
+   "stan": "szkic",
+   "gdzie": "lessi",
+   "kiedy": "rozmowa",
+   "noc": true,
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Kuba",
+     "plec": "m",
+     "wiek": 24,
+     "ton": "głośny"
+    },
+    {
+     "kto": "Ola",
+     "plec": "k",
+     "wiek": 23,
+     "ton": "niewinny"
+    },
+    {
+     "kto": "Michał",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "oburzony"
+    },
+    {
+     "kto": "Sprzedawca",
+     "plec": "m",
+     "wiek": 50,
+     "ton": "stoicki",
+     "stala": "barista"
+    },
+    {
+     "kto": "Bartek",
+     "plec": "m",
+     "wiek": 24,
+     "ton": "pojednawczy"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Dobra, kto co? Szybko, bo zamarzam."
+    },
+    {
+     "o": 1,
+     "tekst": "Ja nic."
+    },
+    {
+     "o": 2,
+     "tekst": "Nie, kurwa. Nie. Nie robimy tego znowu.",
+     "zamiast": "Nie. Nie, nie, nie. Nie robimy tego znowu."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale co?"
+    },
+    {
+     "o": 2,
+     "tekst": "„Ja nic”, a potem mi pół kebaba wpierdalasz.",
+     "zamiast": "„Ja nic”, a potem mi pół kebaba wcinasz."
+    },
+    {
+     "o": 1,
+     "tekst": "Gryza wzięłam!"
+    },
+    {
+     "o": 2,
+     "tekst": "Mięso wzięłaś! Zostawiłaś mi kapustę!"
+    },
+    {
+     "o": 3,
+     "tekst": "To trzy czy cztery?"
+    },
+    {
+     "o": 0,
+     "tekst": "Trzy."
+    },
+    {
+     "o": 2,
+     "tekst": "Cztery."
+    },
+    {
+     "o": 4,
+     "tekst": "Szefie, cztery, ja płacę, niech oni się już zamkną."
+    },
+    {
+     "o": 3,
+     "tekst": "Sos?"
+    },
+    {
+     "o": 0,
+     "tekst": "Ostry. Najostrzejszy, jaki pan ma."
+    },
+    {
+     "o": 4,
+     "tekst": "Typie, ty po ostrym ostatnio ryczałeś w Unterze."
+    },
+    {
+     "o": 0,
+     "tekst": "Bo Kaśka napisała!"
+    },
+    {
+     "o": 4,
+     "tekst": "Kaśka ci napisała „wszystkiego najlepszego”."
+    },
+    {
+     "o": 0,
+     "tekst": "No właśnie. Z kropką."
+    },
+    {
+     "o": 1,
+     "tekst": "Z kropką? O kurwa, stary. To przytul się.",
+     "zamiast": "Z kropką? O matko, stary. To przytul się."
+    },
+    {
+     "o": 3,
+     "tekst": "Cztery razy, proszę. Kolega ma podwójne mięso. Za tę kropkę."
+    }
+   ]
+  },
+  {
+   "id": "33",
+   "tytul": "Pod Pałacem: przewodnik i wycieczka",
+   "stan": "szkic",
+   "gdzie": "palac",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Przewodnik",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "recytujący"
+    },
+    {
+     "kto": "Pan z aparatem",
+     "plec": "m",
+     "wiek": 55,
+     "ton": "głośny"
+    },
+    {
+     "kto": "Pani w kapeluszu",
+     "plec": "k",
+     "wiek": 68,
+     "ton": "z przekąsem"
+    },
+    {
+     "kto": "Chłopiec",
+     "plec": "m",
+     "wiek": 8,
+     "ton": "oburzony"
+    },
+    {
+     "kto": "Mama chłopca",
+     "plec": "k",
+     "wiek": 35,
+     "ton": "opanowany"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Dwieście trzydzieści siedem metrów, proszę państwa, ponad trzy tysiące pomieszczeń…"
+    },
+    {
+     "o": 1,
+     "tekst": "A taras ile kosztuje?"
+    },
+    {
+     "o": 0,
+     "tekst": "Zaraz do tego dojdziemy. W sześćdziesiątym piątym był tu pokaz Diora…"
+    },
+    {
+     "o": 2,
+     "tekst": "Tego Diora?"
+    },
+    {
+     "o": 0,
+     "tekst": "Tego. Za Gomułki."
+    },
+    {
+     "o": 2,
+     "tekst": "A ja wtedy w kolejce po rajstopy stałam. No szlag by to."
+    },
+    {
+     "o": 0,
+     "tekst": "A na dwudziestym siódmym piętrze pierwsze biuro w Polsce miała Boba Bola."
+    },
+    {
+     "o": 1,
+     "tekst": "Za komuny? Boba Bola?"
+    },
+    {
+     "o": 0,
+     "tekst": "Od siedemdziesiątego drugiego."
+    },
+    {
+     "o": 1,
+     "tekst": "To był, kurna, ustrój. Człowieka zamykali, a na górze bąbelki."
+    },
+    {
+     "o": 3,
+     "tekst": "Mamo, ten pan powiedział „kurna”."
+    },
+    {
+     "o": 4,
+     "tekst": "Słyszałam. Nie powtarzaj."
+    },
+    {
+     "o": 3,
+     "tekst": "Tata mówi gorzej."
+    },
+    {
+     "o": 4,
+     "tekst": "Tata prowadzi samochód."
+    },
+    {
+     "o": 0,
+     "tekst": "Idziemy. Są wszyscy?"
+    },
+    {
+     "o": 2,
+     "tekst": "Leszka nie ma."
+    },
+    {
+     "o": 0,
+     "tekst": "Znowu? Ja pierniczę, trzeci dzień. Zapiekanka?"
+    },
+    {
+     "o": 2,
+     "tekst": "Zapiekanka."
+    }
+   ]
+  },
+  {
+   "id": "34",
+   "tytul": "Peron metra: trzech kibiców i starsza pani",
+   "stan": "szkic",
+   "gdzie": "metro-peron",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Darek",
+     "plec": "m",
+     "wiek": 35,
+     "ton": "obrażony"
+    },
+    {
+     "kto": "Łysy",
+     "plec": "m",
+     "wiek": 38,
+     "ton": "wzburzony"
+    },
+    {
+     "kto": "Młody",
+     "plec": "m",
+     "wiek": 20,
+     "ton": "nieśmiały"
+    },
+    {
+     "kto": "Starsza pani",
+     "plec": "k",
+     "wiek": 74,
+     "ton": "pogodny, stanowczy",
+     "obcy": true
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Karny był. Koniec. Nie gadam."
+    },
+    {
+     "o": 1,
+     "tekst": "Jaki, kurwa, karny?! On się sam wyjebał!",
+     "zamiast": "Jaki karny?! On się sam wywalił!"
+    },
+    {
+     "o": 0,
+     "tekst": "Kopnął go!"
+    },
+    {
+     "o": 1,
+     "tekst": "W co go kopnął? W dumę?"
+    },
+    {
+     "o": 2,
+     "tekst": "Chłopaki, ciszej, pani stoi."
+    },
+    {
+     "o": 1,
+     "tekst": "O, przepraszam panią."
+    },
+    {
+     "o": 3,
+     "tekst": "A nic, nic. Ja z Woli jestem."
+    },
+    {
+     "o": 0,
+     "tekst": "To niech pani powie. Wchodzi gość w pole karne, dostaje w kostkę. Co jest?"
+    },
+    {
+     "o": 3,
+     "tekst": "A piłkę miał?"
+    },
+    {
+     "o": 0,
+     "tekst": "Miał!"
+    },
+    {
+     "o": 1,
+     "tekst": "Nie miał! Wypuścił!"
+    },
+    {
+     "o": 3,
+     "tekst": "To jak wypuścił, to chuja, nie karny.",
+     "zamiast": "To jak wypuścił, to figę, nie karny."
+    },
+    {
+     "o": 1,
+     "tekst": "Kocham panią.",
+     "pauza": 1.8
+    },
+    {
+     "o": 3,
+     "tekst": "Czterdzieści lat z mężem na mecze jeździłam. Sędzia też był ślepy, tylko inny."
+    },
+    {
+     "o": 0,
+     "tekst": "Pani się na pewno zna?"
+    },
+    {
+     "o": 3,
+     "tekst": "Synku, ja spalonego tłumaczyłam, jak twój ojciec robił w pieluchę."
+    }
+   ]
+  },
+  {
+   "id": "35",
+   "tytul": "Skwer przy skateparku: czwórka skaterów ocenia Twoją jazdę",
+   "stan": "szkic",
+   "gdzie": "skatepark",
+   "kiedy": "trik",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Igor",
+     "plec": "m",
+     "wiek": 18,
+     "ton": "podekscytowany"
+    },
+    {
+     "kto": "Lena",
+     "plec": "k",
+     "wiek": 18,
+     "ton": "pewny siebie"
+    },
+    {
+     "kto": "Szymon",
+     "plec": "m",
+     "wiek": 17,
+     "ton": "obrażony"
+    },
+    {
+     "kto": "Tymek",
+     "plec": "m",
+     "wiek": 18,
+     "ton": "spokojny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ej, ej, ej, patrz na tego."
+    },
+    {
+     "o": 1,
+     "tekst": "O kurwa. Czyste to było.",
+     "zamiast": "O rany. Czyste to było."
+    },
+    {
+     "o": 2,
+     "tekst": "Fart."
+    },
+    {
+     "o": 1,
+     "tekst": "Trzeci raz?"
+    },
+    {
+     "o": 2,
+     "tekst": "Duży fart."
+    },
+    {
+     "o": 0,
+     "tekst": "Szymon, ty od miesiąca kickflipa nie ustałeś."
+    },
+    {
+     "o": 2,
+     "tekst": "Bo mam kolano zjebane!",
+     "zamiast": "Bo mam kolano rozwalone!"
+    },
+    {
+     "o": 3,
+     "tekst": "Wczoraj był nadgarstek."
+    },
+    {
+     "o": 2,
+     "tekst": "Też zjebany. Cały jestem zjebany, zadowolony?",
+     "zamiast": "Też rozwalony. Cały jestem rozwalony, zadowolony?"
+    },
+    {
+     "o": 1,
+     "tekst": "A pamiętasz, jak wjechałeś w tego pana z tortem?"
+    },
+    {
+     "o": 2,
+     "tekst": "On wyszedł mi na linię!"
+    },
+    {
+     "o": 0,
+     "tekst": "Typ niósł tort dla córki, Szymon. Dla córki."
+    },
+    {
+     "o": 2,
+     "tekst": "Oddałem mu za ten tort!"
+    },
+    {
+     "o": 3,
+     "tekst": "Ja oddałem. Dalej mi wisisz sześć dych."
+    },
+    {
+     "o": 1,
+     "tekst": "Dobra, pierdolę was, idę ja.",
+     "zamiast": "Dobra, mam was dość, idę ja."
+    },
+    {
+     "o": 0,
+     "tekst": "Dawaj, Lena! Jak ustoisz, Szymon stawia kebsa!"
+    },
+    {
+     "o": 2,
+     "tekst": "Czemu, kurwa, ja?!",
+     "zamiast": "Czemu znowu ja?!"
+    }
+   ]
+  },
+  {
+   "id": "36",
+   "tytul": "Przystanek przy Rondzie Dmowskiego: wszyscy czekają na autobus",
+   "stan": "szkic",
+   "gdzie": "przystanek-bus",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pani z zakupami",
+     "plec": "k",
+     "wiek": 52,
+     "ton": "zmęczony"
+    },
+    {
+     "kto": "Student",
+     "plec": "m",
+     "wiek": 21,
+     "ton": "spokojny"
+    },
+    {
+     "kto": "Pan w garniturze",
+     "plec": "m",
+     "wiek": 42,
+     "ton": "wściekły"
+    },
+    {
+     "kto": "Starszy pan",
+     "plec": "m",
+     "wiek": 75,
+     "ton": "łagodny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Siedem minut temu miał być."
+    },
+    {
+     "o": 1,
+     "tekst": "W apce jest, że odjechał."
+    },
+    {
+     "o": 2,
+     "tekst": "Jak odjechał? Ja tu stoję od kwadransa! Co, niewidzialny był?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ja tylko czytam."
+    },
+    {
+     "o": 2,
+     "tekst": "O dziewiątej mam spotkanie. No zajebią mnie.",
+     "zamiast": "O dziewiątej mam spotkanie. No zabiją mnie."
+    },
+    {
+     "o": 0,
+     "tekst": "Mnie się mrożonki rozmrażają, a pan o spotkaniu."
+    },
+    {
+     "o": 3,
+     "tekst": "A kiedyś to człowiek stał i nie wiedział nic. I spokojniejszy był."
+    },
+    {
+     "o": 2,
+     "tekst": "Niech pan mnie nie wkurwia, dobrze? Z całym szacunkiem.",
+     "zamiast": "Niech pan mnie nie denerwuje, dobrze? Z całym szacunkiem."
+    },
+    {
+     "o": 3,
+     "tekst": "Z całym szacunkiem to ja mam dziś wolne."
+    },
+    {
+     "o": 1,
+     "tekst": "O, jedzie!"
+    },
+    {
+     "o": 0,
+     "tekst": "No nareszcie!"
+    },
+    {
+     "o": 1,
+     "tekst": "…Zjazd do zajezdni.",
+     "mowa": "Zjazd do zajezdni.",
+     "pauza": 1.2
+    },
+    {
+     "o": 2,
+     "tekst": "Ja pierdolę.",
+     "zamiast": "No nie wierzę."
+    },
+    {
+     "o": 0,
+     "tekst": "Ja też."
+    },
+    {
+     "o": 3,
+     "tekst": "Chce ktoś cukierka? Miętowe mam."
+    },
+    {
+     "o": 2,
+     "tekst": "…Dawaj pan.",
+     "mowa": "Dawaj pan.",
+     "pauza": 1.2
+    }
+   ]
+  },
+  {
+   "id": "37",
+   "tytul": "Dworzec Centralny: rodzina i pan z informacji",
+   "stan": "szkic",
+   "gdzie": "dworzec",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Mama",
+     "plec": "k",
+     "wiek": 42,
+     "ton": "zdenerwowany"
+    },
+    {
+     "kto": "Pan z informacji",
+     "plec": "m",
+     "wiek": 50,
+     "ton": "urzędowy",
+     "obcy": true
+    },
+    {
+     "kto": "Tata",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "zrezygnowany"
+    },
+    {
+     "kto": "Córka",
+     "plec": "k",
+     "wiek": 14,
+     "ton": "zawstydzony"
+    },
+    {
+     "kto": "Syn",
+     "plec": "m",
+     "wiek": 7,
+     "ton": "marudny"
+    },
+    {
+     "kto": "Babcia",
+     "plec": "k",
+     "wiek": 72,
+     "ton": "stanowczy"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Dzień dobry, Gdańsk, który peron?"
+    },
+    {
+     "o": 1,
+     "tekst": "Trzeci. Ale on ma czterdzieści minut."
+    },
+    {
+     "o": 0,
+     "tekst": "Do odjazdu?"
+    },
+    {
+     "o": 1,
+     "tekst": "Opóźnienia."
+    },
+    {
+     "o": 2,
+     "tekst": "No i po co mnie, kur… czę, budziłaś o piątej?"
+    },
+    {
+     "o": 3,
+     "tekst": "Tata prawie powiedział."
+    },
+    {
+     "o": 2,
+     "tekst": "Prawie się nie liczy."
+    },
+    {
+     "o": 0,
+     "tekst": "Bo jak cię obudzę o szóstej, to wychodzimy o ósmej, Robert! Co roku to samo!"
+    },
+    {
+     "o": 4,
+     "tekst": "Ja muszę siku."
+    },
+    {
+     "o": 0,
+     "tekst": "Pytałam w domu!"
+    },
+    {
+     "o": 4,
+     "tekst": "W domu nie musiałem."
+    },
+    {
+     "o": 5,
+     "tekst": "Zjedzcie coś. Mam jajka."
+    },
+    {
+     "o": 3,
+     "tekst": "Babciu, nie, błagam, wali na cały wagon."
+    },
+    {
+     "o": 5,
+     "tekst": "Wali! W osiemdziesiątym pierwszym by ci nie waliło!"
+    },
+    {
+     "o": 2,
+     "tekst": "Mamo, dawaj to jajko."
+    },
+    {
+     "o": 0,
+     "tekst": "Robert, nie tu."
+    },
+    {
+     "o": 2,
+     "tekst": "Czterdzieści minut, Beata. Czterdzieści minut. Daj mi zjeść jajko."
+    }
+   ]
+  },
+  {
+   "id": "38",
+   "tytul": "Pod Pałacem: Stalin pod tynkiem",
+   "stan": "szkic",
+   "gdzie": "palac",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Bartek",
+     "plec": "m",
+     "wiek": 30,
+     "ton": "przekorny"
+    },
+    {
+     "kto": "Magda",
+     "plec": "k",
+     "wiek": 29,
+     "ton": "sceptyczny, potem zaskoczony"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Chodź, coś ci pokażę. Widzisz tego typa z książką?"
+    },
+    {
+     "o": 1,
+     "tekst": "Którego? Tu jest z dziesięciu kamiennych typów."
+    },
+    {
+     "o": 0,
+     "tekst": "No tego. Czytaj, co ma na okładce."
+    },
+    {
+     "o": 1,
+     "tekst": "Marks… Engels… Lenin. No i?"
+    },
+    {
+     "o": 0,
+     "tekst": "A pod Leninem?"
+    },
+    {
+     "o": 1,
+     "tekst": "Nic. Tynk."
+    },
+    {
+     "o": 0,
+     "tekst": "Przypatrz się."
+    },
+    {
+     "o": 1,
+     "tekst": "…O ty w dupę. Tam jest Stalin.",
+     "mowa": "O ty w dupę. Tam jest Stalin.",
+     "zamiast": "…No nie gadaj. Tam jest Stalin.",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "No! Zatynkowali dziada, jak przestał być modny."
+    },
+    {
+     "o": 1,
+     "tekst": "I tak go widać."
+    },
+    {
+     "o": 0,
+     "tekst": "Bo to po polsku zrobione. Szpachla i do domu."
+    },
+    {
+     "o": 1,
+     "tekst": "Czekaj, to cały Pałac był jego?"
+    },
+    {
+     "o": 0,
+     "tekst": "Imienia Józefa Stalina, oficjalnie. Potem zdjęli napisy i udawali, że nie było tematu."
+    },
+    {
+     "o": 1,
+     "tekst": "Jak ja z tatuażem po Marcinie."
+    },
+    {
+     "o": 0,
+     "tekst": "Też widać, jak się człowiek przypatrzy."
+    },
+    {
+     "o": 1,
+     "tekst": "Spierdalaj, Bartek.",
+     "zamiast": "Spadaj, Bartek."
+    }
+   ]
+  },
+  {
+   "id": "39",
+   "tytul": "Przy bocznym wejściu Pałacu: ochroniarz na papierosie, kurierka i kolega z biura",
+   "stan": "szkic",
+   "gdzie": "palac-bok",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Kurierka",
+     "plec": "k",
+     "wiek": 26,
+     "ton": "ciekawski"
+    },
+    {
+     "kto": "Ochroniarz",
+     "plec": "m",
+     "wiek": 55,
+     "ton": "zmęczony, suchy"
+    },
+    {
+     "kto": "Kolega",
+     "plec": "m",
+     "wiek": 35,
+     "ton": "podekscytowany"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Panie, a to prawda, że tam na dole jest schron atomowy?"
+    },
+    {
+     "o": 1,
+     "tekst": "Każdy o to pyta. Każdy, kurwa, jeden.",
+     "zamiast": "Każdy o to pyta. Każdy jeden."
+    },
+    {
+     "o": 2,
+     "tekst": "Ja słyszałem, że pięć pięter w dół i kolejka do Komitetu."
+    },
+    {
+     "o": 1,
+     "tekst": "Dwa piętra. Dwa. I rury."
+    },
+    {
+     "o": 0,
+     "tekst": "No ale pan by przecież nie powiedział, jakby był."
+    },
+    {
+     "o": 1,
+     "tekst": "Pani, jakby tam był schron, to ja bym w nim spał, a nie tu marzł."
+    },
+    {
+     "o": 2,
+     "tekst": "Czyli nic tam nie ma?"
+    },
+    {
+     "o": 1,
+     "tekst": "Koty są."
+    },
+    {
+     "o": 0,
+     "tekst": "Jakie koty?"
+    },
+    {
+     "o": 1,
+     "tekst": "Normalne. Od myszy. Kiedyś ich było kilkadziesiąt, teraz mniej."
+    },
+    {
+     "o": 0,
+     "tekst": "Boże, jak słodko! Można zobaczyć?"
+    },
+    {
+     "o": 1,
+     "tekst": "Nie można."
+    },
+    {
+     "o": 2,
+     "tekst": "To co pan tam na dole robi całą noc?"
+    },
+    {
+     "o": 1,
+     "tekst": "Mówię do kota."
+    },
+    {
+     "o": 0,
+     "tekst": "A on?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ma mnie w dupie. Jak kierownik.",
+     "zamiast": "Ma mnie w nosie. Jak kierownik."
+    },
+    {
+     "o": 2,
+     "tekst": "Aha! Czyli jest kierownik schronu!"
+    },
+    {
+     "o": 1,
+     "tekst": "…Idźcie wy już, dobra?",
+     "mowa": "Idźcie wy już, dobra?",
+     "pauza": 1.2
+    }
+   ]
+  },
+  {
+   "id": "40",
+   "tytul": "Sala Kongresowa: dziadek, wnuk i jego dziewczyna",
+   "stan": "szkic",
+   "gdzie": "kongresowa",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Dziadek",
+     "plec": "m",
+     "wiek": 78,
+     "ton": "gawędziarski"
+    },
+    {
+     "kto": "Zuza",
+     "plec": "k",
+     "wiek": 22,
+     "ton": "życzliwy"
+    },
+    {
+     "kto": "Olek",
+     "plec": "m",
+     "wiek": 23,
+     "ton": "przekorny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Tu, dziecko, w sześćdziesiątym siódmym grali Rolling Stonesi."
+    },
+    {
+     "o": 1,
+     "tekst": "Ci Rolling Stonesi? Serio? Za komuny?"
+    },
+    {
+     "o": 0,
+     "tekst": "Trzynastego kwietnia. Dwa koncerty jednego dnia."
+    },
+    {
+     "o": 2,
+     "tekst": "Dziadek nie był w środku."
+    },
+    {
+     "o": 0,
+     "tekst": "Byłem obok!"
+    },
+    {
+     "o": 2,
+     "tekst": "No mówię."
+    },
+    {
+     "o": 0,
+     "tekst": "Bo bilety poszły dla swoich. Siedział jeden z drugim w krawacie i nie wiedział, na co patrzy. A my na mrozie."
+    },
+    {
+     "o": 2,
+     "tekst": "W kwietniu."
+    },
+    {
+     "o": 0,
+     "tekst": "Zimny był kwiecień! I milicja nas pałami, gazem. Ja takie bydlę z wodą, armatkę, pierwszy raz w życiu widziałem."
+    },
+    {
+     "o": 1,
+     "tekst": "Jezu. I co dziadek zrobił?"
+    },
+    {
+     "o": 0,
+     "tekst": "Spierdalałem, dziecko. Jak wszyscy.",
+     "zamiast": "Wiałem, dziecko. Jak wszyscy."
+    },
+    {
+     "o": 2,
+     "tekst": "Dziadek!"
+    },
+    {
+     "o": 0,
+     "tekst": "No co? Miałem dziewiętnaście lat i nowe buty."
+    },
+    {
+     "o": 1,
+     "tekst": "A słyszał dziadek chociaż coś?"
+    },
+    {
+     "o": 0,
+     "tekst": "Bas. Przez ścianę. I powiem ci, że to był najlepszy koncert w moim życiu."
+    }
+   ]
+  },
+  {
+   "id": "41",
+   "tytul": "Dworzec Centralny: dwóch kolejarzy i podróżna",
+   "stan": "szkic",
+   "gdzie": "dworzec",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Podróżna",
+     "plec": "k",
+     "wiek": 35,
+     "ton": "uprzejmy, zdziwiony",
+     "obcy": true
+    },
+    {
+     "kto": "Mirek",
+     "plec": "m",
+     "wiek": 56,
+     "ton": "zrzędliwy"
+    },
+    {
+     "kto": "Rysiu",
+     "plec": "m",
+     "wiek": 60,
+     "ton": "jowialny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Przepraszam, te schody znowu nie działają?"
+    },
+    {
+     "o": 1,
+     "tekst": "Działają. Tylko nie jadą."
+    },
+    {
+     "o": 2,
+     "tekst": "Niech pani nie narzeka, one pamiętają Breżniewa."
+    },
+    {
+     "o": 0,
+     "tekst": "Kogo?"
+    },
+    {
+     "o": 2,
+     "tekst": "No, Leonida. Przecież to dla niego ten dworzec cisnęli. Siedemdziesiąty piąty, grudzień. Miał przyjechać, to musiało stać."
+    },
+    {
+     "o": 1,
+     "tekst": "Trzy lata, od dziury w ziemi do otwarcia. Dziś w trzy lata to by przetarg unieważnili."
+    },
+    {
+     "o": 0,
+     "tekst": "To chyba dobrze, że szybko?"
+    },
+    {
+     "o": 2,
+     "tekst": "Szybko, szybko. A potem odpadało, ciekło i poprawiali latami."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale marmur był! Zegary z Włoch, schody z zagranicy!"
+    },
+    {
+     "o": 2,
+     "tekst": "I drzwi, co się same otwierały. Ludzie przyjeżdżali, żeby przez te drzwi przejść. Bez kitu."
+    },
+    {
+     "o": 0,
+     "tekst": "I co, spodobało mu się?"
+    },
+    {
+     "o": 2,
+     "tekst": "Komu?"
+    },
+    {
+     "o": 0,
+     "tekst": "No Breżniewowi."
+    },
+    {
+     "o": 1,
+     "tekst": "A chuj go wie. Ważne, że nic mu na łeb nie spadło.",
+     "zamiast": "A kto go tam wie. Ważne, że nic mu na łeb nie spadło."
+    },
+    {
+     "o": 0,
+     "tekst": "To ja jednak pójdę po tych schodach."
+    },
+    {
+     "o": 2,
+     "tekst": "O, i to jest zdrowe podejście."
+    }
+   ]
+  },
+  {
+   "id": "42",
+   "tytul": "Peron metra Centrum: trójka znajomych i stacje widmo",
+   "stan": "szkic",
+   "gdzie": "metro-peron",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Wojtek",
+     "plec": "m",
+     "wiek": 28,
+     "ton": "tajemniczy"
+    },
+    {
+     "kto": "Iga",
+     "plec": "k",
+     "wiek": 27,
+     "ton": "ironiczny"
+    },
+    {
+     "kto": "Kamil",
+     "plec": "m",
+     "wiek": 29,
+     "ton": "zbulwersowany"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Jak ruszy, to patrzcie w okno. Między Centrum a Politechniką."
+    },
+    {
+     "o": 1,
+     "tekst": "Po co? Tam jest tunel, Wojtek. Czarno."
+    },
+    {
+     "o": 0,
+     "tekst": "Właśnie nie. Tam jest stacja."
+    },
+    {
+     "o": 2,
+     "tekst": "Jaka, kurwa, stacja?",
+     "zamiast": "Jaka znowu stacja?"
+    },
+    {
+     "o": 0,
+     "tekst": "Plac Konstytucji. Zrobili miejsce i nigdy nie dokończyli. Stoją słupy i pusto."
+    },
+    {
+     "o": 1,
+     "tekst": "Pierdolisz.",
+     "zamiast": "Ściemniasz."
+    },
+    {
+     "o": 0,
+     "tekst": "Przysięgam. I druga taka jest na Muranowie."
+    },
+    {
+     "o": 2,
+     "tekst": "Czyli codziennie jeżdżę przez stację widmo i nikt mi, kurwa, nie powiedział?",
+     "zamiast": "Czyli codziennie jeżdżę przez stację widmo i nikt mi nie powiedział?"
+    },
+    {
+     "o": 0,
+     "tekst": "Bo patrzysz w telefon."
+    },
+    {
+     "o": 1,
+     "tekst": "A czemu nie dokończyli?"
+    },
+    {
+     "o": 0,
+     "tekst": "Kasa. Osiemdziesiąty dziewiąty, inflacja, wiadomo."
+    },
+    {
+     "o": 2,
+     "tekst": "Czyli jak zwykle."
+    },
+    {
+     "o": 0,
+     "tekst": "To jest nic. Za Stalina kopali metro na pięćdziesiąt metrów w dół. Rzucili to w cholerę i na Targówku do dziś został zalany tunel."
+    },
+    {
+     "o": 1,
+     "tekst": "Zalany? Tak pod ludźmi?"
+    },
+    {
+     "o": 0,
+     "tekst": "Pod blokami. Ludzie śpią, a pod nimi czarna woda."
+    },
+    {
+     "o": 1,
+     "tekst": "Dzięki, Wojtek. Ja mieszkam na Targówku."
+    }
+   ]
+  },
+  {
+   "id": "45",
+   "tytul": "Śródmieście: para na randce i wieżowiec, który nie chciał upaść",
+   "stan": "szkic",
+   "gdzie": "srodmiescie",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Dawid",
+     "plec": "m",
+     "wiek": 28,
+     "ton": "przejęty, zakłopotany"
+    },
+    {
+     "kto": "Julka",
+     "plec": "k",
+     "wiek": 27,
+     "ton": "zaczepny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Widzisz tamten hotel? Ten wysoki, stary?"
+    },
+    {
+     "o": 1,
+     "tekst": "Dawid, jak to jest zaproszenie, to za wcześnie."
+    },
+    {
+     "o": 0,
+     "tekst": "Co? Nie! Boże. Chodzi mi o historię."
+    },
+    {
+     "o": 1,
+     "tekst": "Aha. Szkoda."
+    },
+    {
+     "o": 0,
+     "tekst": "…Dobra, zgubiłem wątek.",
+     "mowa": "Dobra, zgubiłem wątek.",
+     "pauza": 1.2
+    },
+    {
+     "o": 1,
+     "tekst": "Hotel."
+    },
+    {
+     "o": 0,
+     "tekst": "No. Prudential. Przed wojną najwyższy w Warszawie. I w Powstaniu Niemcy przyjebali w niego pociskiem, dwie tony. Dwie tony, rozumiesz? Jak samochód.",
+     "zamiast": "No. Prudential. Przed wojną najwyższy w Warszawie. I w Powstaniu Niemcy przywalili w niego pociskiem, dwie tony. Dwie tony, rozumiesz? Jak samochód."
+    },
+    {
+     "o": 1,
+     "tekst": "I stoi?"
+    },
+    {
+     "o": 0,
+     "tekst": "Stoi! Sam szkielet został, ale się nie przewrócił. A na Kopernika jeden gość siedział na dachu z aparatem i to złapał. Dokładnie moment uderzenia."
+    },
+    {
+     "o": 1,
+     "tekst": "Czekaj, to jest to zdjęcie z tym wielkim dymem?"
+    },
+    {
+     "o": 0,
+     "tekst": "To jest to zdjęcie."
+    },
+    {
+     "o": 1,
+     "tekst": "Ja je miałam w podręczniku. Myślałam, że to gdzieś… nie wiem, dalej."
+    },
+    {
+     "o": 0,
+     "tekst": "No właśnie. A to jest dwa przystanki od kebaba."
+    },
+    {
+     "o": 1,
+     "tekst": "Dobra, to było lepsze niż twój opis na Cinderze."
+    },
+    {
+     "o": 0,
+     "tekst": "Co było nie tak z moim opisem?"
+    },
+    {
+     "o": 1,
+     "tekst": "„Lubię podróże i śmiech.” Kurwa, Dawid.",
+     "zamiast": "„Lubię podróże i śmiech.” No błagam, Dawid."
+    }
+   ]
+  },
+  {
+   "id": "46",
+   "tytul": "Postój taksówek: kościół, który pojechał",
+   "stan": "szkic",
+   "gdzie": "taxi",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Taksówkarz",
+     "plec": "m",
+     "wiek": 58,
+     "ton": "gawędziarski"
+    },
+    {
+     "kto": "Pasażer",
+     "plec": "m",
+     "wiek": 32,
+     "ton": "niedowierzający"
+    },
+    {
+     "kto": "Pasażerka",
+     "plec": "k",
+     "wiek": 30,
+     "ton": "rozbawiony"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Gdzie jedziemy?"
+    },
+    {
+     "o": 1,
+     "tekst": "Solidarności, przy tym kościele, co wystaje."
+    },
+    {
+     "o": 0,
+     "tekst": "On nie wystaje. On się odsunął."
+    },
+    {
+     "o": 1,
+     "tekst": "Ta, jasne."
+    },
+    {
+     "o": 0,
+     "tekst": "Bez jaj! W sześćdziesiątym drugim. Poszerzali ulicę, a on stał na drodze. To go na szyny, na rolki i dwadzieścia jeden metrów do tyłu."
+    },
+    {
+     "o": 2,
+     "tekst": "Cały kościół?"
+    },
+    {
+     "o": 0,
+     "tekst": "Cały. Prawie siedem tysięcy ton. W nocy, niby w tajemnicy."
+    },
+    {
+     "o": 1,
+     "tekst": "I nic nie pękło?"
+    },
+    {
+     "o": 0,
+     "tekst": "Stoi, nie? Niecałe cztery godziny jechał. Jak dziś Wisłostradą w piątek."
+    },
+    {
+     "o": 2,
+     "tekst": "Weź sobie wyobraź, wracasz najebany do domu, a tu kościół jedzie.",
+     "zamiast": "Weź sobie wyobraź, wracasz nawalony do domu, a tu kościół jedzie."
+    },
+    {
+     "o": 0,
+     "tekst": "Mój wujek!"
+    },
+    {
+     "o": 1,
+     "tekst": "Co wujek?"
+    },
+    {
+     "o": 0,
+     "tekst": "No wracał! Przyszedł do domu i mówi do ciotki: Halina, kościół się rusza. Wpierdol dostał taki, że trzy dni nie pił.",
+     "zamiast": "No wracał! Przyszedł do domu i mówi do ciotki: Halina, kościół się rusza. Łomot dostał taki, że trzy dni nie pił."
+    },
+    {
+     "o": 2,
+     "tekst": "A rano?"
+    },
+    {
+     "o": 0,
+     "tekst": "A rano ciotka idzie na mszę i patrzy. No i co? Przepraszać musiała. Jedyny raz w życiu."
+    }
+   ]
+  },
+  {
+   "id": "47",
+   "tytul": "Ławka w parku: dwóch kolegów, piwo i Złota Kaczka",
+   "stan": "szkic",
+   "gdzie": "park-lawka",
+   "kiedy": "rozmowa",
+   "postawa": "siedzi",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Seba",
+     "plec": "m",
+     "wiek": 31,
+     "ton": "przejęty"
+    },
+    {
+     "kto": "Grucha",
+     "plec": "m",
+     "wiek": 32,
+     "ton": "flegmatyczny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ty, a tę o kaczce znasz?"
+    },
+    {
+     "o": 1,
+     "tekst": "Jakiej kaczce?"
+    },
+    {
+     "o": 0,
+     "tekst": "Złotej. Pod zamkiem na Tamce, w piwnicy, jezioro. I pływa kaczka, co jest królewną."
+    },
+    {
+     "o": 1,
+     "tekst": "Co ty bierzesz?"
+    },
+    {
+     "o": 0,
+     "tekst": "To legenda jest, debilu! Warszawska! I ona mówi: masz sto dukatów dziennie, przez trzy dni. Musisz wszystko przepierdolić, co do grosza. Ale tylko na siebie.",
+     "zamiast": "To legenda jest, głąbie! Warszawska! I ona mówi: masz sto dukatów dziennie, przez trzy dni. Musisz wszystko przepuścić, co do grosza. Ale tylko na siebie."
+    },
+    {
+     "o": 1,
+     "tekst": "I to jest zadanie? To jest moje życie po wypłacie."
+    },
+    {
+     "o": 0,
+     "tekst": "Czekaj. Nie wolno ci się z nikim podzielić."
+    },
+    {
+     "o": 1,
+     "tekst": "I co, udało się któremuś?"
+    },
+    {
+     "o": 0,
+     "tekst": "Żołnierz jeden, prawie. Ostatniego dnia, ostatni grosz mu został. I dał żebrakowi."
+    },
+    {
+     "o": 1,
+     "tekst": "No i dobrze zrobił."
+    },
+    {
+     "o": 0,
+     "tekst": "No i chuj, kaczka zniknęła, zamek zniknął. Wszystko.",
+     "zamiast": "No i klops, kaczka zniknęła, zamek zniknął. Wszystko."
+    },
+    {
+     "o": 1,
+     "tekst": "Bo się podzielił? To jest pojebana kaczka.",
+     "zamiast": "Bo się podzielił? To jest porąbana kaczka."
+    },
+    {
+     "o": 0,
+     "tekst": "No trochę jest."
+    },
+    {
+     "o": 1,
+     "tekst": "Masz jeszcze to piwo?"
+    },
+    {
+     "o": 0,
+     "tekst": "Ostatnie."
+    },
+    {
+     "o": 1,
+     "tekst": "Dasz łyka?"
+    },
+    {
+     "o": 0,
+     "tekst": "…Kaczka patrzy.",
+     "mowa": "Kaczka patrzy.",
+     "pauza": 1.2
+    }
+   ]
+  },
+  {
+   "id": "48",
+   "tytul": "Pod biurowcem: szukanie mieszkania i Dom Kereta",
+   "stan": "szkic",
+   "gdzie": "wiezowiec",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Natalia",
+     "plec": "k",
+     "wiek": 28,
+     "ton": "rozgoryczony"
+    },
+    {
+     "kto": "Tomek",
+     "plec": "m",
+     "wiek": 30,
+     "ton": "suchy"
+    },
+    {
+     "kto": "Gosia",
+     "plec": "k",
+     "wiek": 29,
+     "ton": "pogodny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Osiemnaście metrów. Trzy tysiące. Plus czynsz. Kurwa, plus czynsz!",
+     "zamiast": "Osiemnaście metrów. Trzy tysiące. Plus czynsz. Rozumiesz? Plus czynsz!"
+    },
+    {
+     "o": 1,
+     "tekst": "A okno ma?"
+    },
+    {
+     "o": 0,
+     "tekst": "Ma. Na inne okno."
+    },
+    {
+     "o": 2,
+     "tekst": "To weźcie ten najwęższy dom, na Woli."
+    },
+    {
+     "o": 0,
+     "tekst": "Jaki najwęższy dom?"
+    },
+    {
+     "o": 2,
+     "tekst": "No między blokami, Chłodna róg Żelaznej. Dom Kereta. W najwęższym miejscu siedemdziesiąt dwa centymetry."
+    },
+    {
+     "o": 1,
+     "tekst": "Ja mam więcej w pasie."
+    },
+    {
+     "o": 2,
+     "tekst": "Czternaście metrów całość. Łóżko na górze, po drabinie. I kibel z prysznicem w jednym."
+    },
+    {
+     "o": 0,
+     "tekst": "I ktoś tam mieszka?"
+    },
+    {
+     "o": 2,
+     "tekst": "Zrobili to dla pisarza, z Izraela. Jego mama była z Warszawy, przeżyła wojnę. To jest w ogóle miejsce, gdzie było getto. Zaraz obok szła kładka."
+    },
+    {
+     "o": 0,
+     "tekst": "O. To już mi głupio, że się śmiałam."
+    },
+    {
+     "o": 2,
+     "tekst": "Nie no, on sam jest śmieszny. Zajebiste opowiadania pisze.",
+     "zamiast": "Nie no, on sam jest śmieszny. Świetne opowiadania pisze."
+    },
+    {
+     "o": 1,
+     "tekst": "Czyli dom wielkości szafy i jest dziełem sztuki."
+    },
+    {
+     "o": 0,
+     "tekst": "A moja kawalerka wielkości szafy i jest „przytulna, dla singla”."
+    },
+    {
+     "o": 1,
+     "tekst": "Napisz do nich, że też jesteś artystką."
+    },
+    {
+     "o": 0,
+     "tekst": "Jestem. Żyję, kurwa, z warszawskiej pensji.",
+     "zamiast": "Jestem. Żyję z warszawskiej pensji."
+    }
+   ]
+  },
+  {
+   "id": "49",
+   "tytul": "Schody przy metrze, noc: dwóch kolegów odkrywa prawdę",
+   "stan": "szkic",
+   "gdzie": "metro-schody",
+   "kiedy": "rozmowa",
+   "noc": true,
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Maks",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "konspiracyjny"
+    },
+    {
+     "kto": "Filip",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "coraz bardziej przestraszony"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ty. Ten typ w czarnej kurtce."
+    },
+    {
+     "o": 1,
+     "tekst": "No?"
+    },
+    {
+     "o": 0,
+     "tekst": "Trzeci raz nas mija."
+    },
+    {
+     "o": 1,
+     "tekst": "Bo jest zima i wszyscy mają czarne kurtki."
+    },
+    {
+     "o": 0,
+     "tekst": "Ale on idzie tak samo. Identycznie, kurwa. Patrz na rękę.",
+     "zamiast": "Ale on idzie tak samo. Identycznie, mówię ci. Patrz na rękę."
+    },
+    {
+     "o": 1,
+     "tekst": "…O chuj.",
+     "mowa": "O chuj.",
+     "zamiast": "…O kurde.",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "I ten na desce. Wczoraj skoczył ze schodów. Z sześciu metrów. I pojechał dalej."
+    },
+    {
+     "o": 1,
+     "tekst": "Z sześciu?"
+    },
+    {
+     "o": 0,
+     "tekst": "No. A z sześciu i dziesięciu centymetrów się wyjebał. Jakby ktoś granicę ustawił.",
+     "zamiast": "No. A z sześciu i dziesięciu centymetrów się wywalił. Jakby ktoś granicę ustawił."
+    },
+    {
+     "o": 1,
+     "tekst": "Stary, przerażasz mnie."
+    },
+    {
+     "o": 0,
+     "tekst": "A pamiętasz, żeby coś było za Wisłą?"
+    },
+    {
+     "o": 1,
+     "tekst": "Praga jest za Wisłą."
+    },
+    {
+     "o": 0,
+     "tekst": "Ale byłeś tam? Tak naprawdę?"
+    },
+    {
+     "o": 0,
+     "tekst": "No właśnie.",
+     "pauza": 1.8
+    },
+    {
+     "o": 1,
+     "tekst": "Dobra, koniec. Idziemy do Lessiego. Kebab jest prawdziwy."
+    },
+    {
+     "o": 0,
+     "tekst": "Na pewno? Zawsze smakuje dokładnie tak samo."
+    }
+   ]
+  },
+  {
+   "id": "50",
+   "tytul": "Przy metrze Centrum: dziadek krzyczy, a ludzie odpowiadają",
+   "stan": "szkic",
+   "gdzie": "metro-centrum",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Dziadek",
+     "plec": "m",
+     "wiek": 76,
+     "ton": "wykrzykujący, zacietrzewiony"
+    },
+    {
+     "kto": "Student",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "spokojny, ironiczny",
+     "obcy": true
+    },
+    {
+     "kto": "Pani z siatką",
+     "plec": "k",
+     "wiek": 60,
+     "ton": "zmęczony, trzeźwy",
+     "obcy": true
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Te kurwy z PeŁo znowu Polskę Niemcom sprzedają!",
+     "zamiast": "Te łobuzy z PeŁo znowu Polskę Niemcom sprzedają!"
+    },
+    {
+     "o": 1,
+     "tekst": "Dzień dobry."
+    },
+    {
+     "o": 0,
+     "tekst": "Jaki dobry?! Sprzedali! Wszystko sprzedali!"
+    },
+    {
+     "o": 2,
+     "tekst": "Panie, ciszej, ludzie idą."
+    },
+    {
+     "o": 0,
+     "tekst": "A niech idą! Do Berlina niech idą!"
+    },
+    {
+     "o": 1,
+     "tekst": "A za ile poszła?"
+    },
+    {
+     "o": 0,
+     "tekst": "Kto?"
+    },
+    {
+     "o": 1,
+     "tekst": "No, Polska."
+    },
+    {
+     "o": 0,
+     "tekst": "Za bezcen, gówniarzu!",
+     "zamiast": "Za bezcen, smarkaczu!"
+    },
+    {
+     "o": 2,
+     "tekst": "A PiSk to niby święci?"
+    },
+    {
+     "o": 0,
+     "tekst": "PiSk przynajmniej kradł po polsku!"
+    },
+    {
+     "o": 1,
+     "tekst": "Proszę pana, a ta reklamówka to nie z niemieckiego marketu?"
+    },
+    {
+     "o": 0,
+     "tekst": "…Promocja była. Na masło.",
+     "mowa": "Promocja była. Na masło.",
+     "pauza": 1.2
+    },
+    {
+     "o": 2,
+     "tekst": "Po ile?"
+    },
+    {
+     "o": 0,
+     "tekst": "Trzy dziewięćdziesiąt dziewięć."
+    },
+    {
+     "o": 2,
+     "tekst": "O kurwa. Gdzie?!",
+     "zamiast": "O matko. Gdzie?!"
+    }
+   ]
+  },
+  {
+   "id": "51",
+   "tytul": "Przystanek: Drzagowski musi wygrać znowu",
+   "stan": "szkic",
+   "gdzie": "przystanek-bus",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Martyna",
+     "plec": "k",
+     "wiek": 45,
+     "ton": "przejęty"
+    },
+    {
+     "kto": "Leszek",
+     "plec": "m",
+     "wiek": 52,
+     "ton": "suchy"
+    },
+    {
+     "kto": "Grażyna",
+     "plec": "k",
+     "wiek": 50,
+     "ton": "kpiący"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Drzagowski musi wygrać. Musi i koniec."
+    },
+    {
+     "o": 1,
+     "tekst": "Który raz już musi?"
+    },
+    {
+     "o": 0,
+     "tekst": "No, znowu."
+    },
+    {
+     "o": 2,
+     "tekst": "Przecież on już jest prezydentem."
+    },
+    {
+     "o": 0,
+     "tekst": "Warszawy! A ma być Polski!"
+    },
+    {
+     "o": 1,
+     "tekst": "Ostatnio też wygrał. Na dwie godziny."
+    },
+    {
+     "o": 0,
+     "tekst": "Nie przypominaj mi. Ja już, kurwa, szampana otworzyłam.",
+     "zamiast": "Nie przypominaj mi. Ja już szampana otworzyłam."
+    },
+    {
+     "o": 2,
+     "tekst": "I co z nim zrobiłaś?"
+    },
+    {
+     "o": 0,
+     "tekst": "Wypiłam. Pół ze szczęścia, pół z rozpaczy."
+    },
+    {
+     "o": 1,
+     "tekst": "A mój szwagier odwrotnie. O dziewiątej płakał, a w nocy tańczył na stole."
+    },
+    {
+     "o": 2,
+     "tekst": "I jak wy razem święta robicie?"
+    },
+    {
+     "o": 1,
+     "tekst": "Osobno."
+    },
+    {
+     "o": 0,
+     "tekst": "Teraz wygra. Do trzech razy sztuka."
+    },
+    {
+     "o": 2,
+     "tekst": "Ja na niego zagłosuję, jak ten autobus przyjedzie o czasie."
+    },
+    {
+     "o": 1,
+     "tekst": "No to chłop ma przejebane.",
+     "zamiast": "No to chłop ma przechlapane."
+    }
+   ]
+  },
+  {
+   "id": "52",
+   "tytul": "Dworzec Centralny: brat i siostra jadą na Wigilię",
+   "stan": "szkic",
+   "gdzie": "dworzec",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ewa",
+     "plec": "k",
+     "wiek": 34,
+     "ton": "zorganizowany"
+    },
+    {
+     "kto": "Piotrek",
+     "plec": "m",
+     "wiek": 30,
+     "ton": "zrezygnowany"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Zasady są takie. Nie gadamy o polityce, o księdzu i o tym, czemu nie mam dzieci."
+    },
+    {
+     "o": 1,
+     "tekst": "To o czym, kurwa?",
+     "zamiast": "To o czym niby?"
+    },
+    {
+     "o": 0,
+     "tekst": "O karpiu."
+    },
+    {
+     "o": 1,
+     "tekst": "O karpia pokłóciliśmy się rok temu."
+    },
+    {
+     "o": 0,
+     "tekst": "Bo go wypuściłeś do Wisły!"
+    },
+    {
+     "o": 1,
+     "tekst": "Patrzył na mnie!"
+    },
+    {
+     "o": 0,
+     "tekst": "Dobra. Wujek Zenek zaczyna o PeŁo, a ty mówisz: „podaj barszcz”."
+    },
+    {
+     "o": 1,
+     "tekst": "A jak ciocia zacznie o PiSku?"
+    },
+    {
+     "o": 0,
+     "tekst": "„Podaj uszka.”"
+    },
+    {
+     "o": 1,
+     "tekst": "A jak zaczną oboje naraz?"
+    },
+    {
+     "o": 0,
+     "tekst": "To wychodzimy na pasterkę."
+    },
+    {
+     "o": 1,
+     "tekst": "O osiemnastej?"
+    },
+    {
+     "o": 0,
+     "tekst": "Będziemy pierwsi."
+    },
+    {
+     "o": 1,
+     "tekst": "A jak zapytają, czy ja dalej z Kamilem?"
+    },
+    {
+     "o": 0,
+     "tekst": "To mówisz, że tak. I niech się udławią."
+    },
+    {
+     "o": 1,
+     "tekst": "Babcia wczoraj dzwoniła. Pytała, czy Kamil lubi makowiec."
+    },
+    {
+     "o": 0,
+     "tekst": "Serio? …Kurwa, zaraz się popłaczę.",
+     "zamiast": "Serio? …Kurde, zaraz się popłaczę."
+    }
+   ]
+  },
+  {
+   "id": "53",
+   "tytul": "Przejście przy Marszałkowskiej: kierowca, rowerzysta i piesza",
+   "stan": "szkic",
+   "gdzie": "marszalkowska",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Kierowca",
+     "plec": "m",
+     "wiek": 48,
+     "ton": "wściekły"
+    },
+    {
+     "kto": "Rowerzysta",
+     "plec": "m",
+     "wiek": 33,
+     "ton": "oburzony"
+    },
+    {
+     "kto": "Piesza",
+     "plec": "k",
+     "wiek": 40,
+     "ton": "stanowczy"
+    },
+    {
+     "kto": "Chłopak na hulajnodze",
+     "plec": "m",
+     "wiek": 17,
+     "ton": "zdyszany",
+     "obcy": true
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Jak jedziesz, baranie?!"
+    },
+    {
+     "o": 1,
+     "tekst": "Ścieżką jadę! To jest ścieżka!"
+    },
+    {
+     "o": 0,
+     "tekst": "A to jest mój skręt!"
+    },
+    {
+     "o": 1,
+     "tekst": "Twój? Kupiłeś go?!"
+    },
+    {
+     "o": 2,
+     "tekst": "Panowie, ja mam zielone."
+    },
+    {
+     "o": 0,
+     "tekst": "Chwila, kurwa!",
+     "zamiast": "Chwila, no!"
+    },
+    {
+     "o": 2,
+     "tekst": "Jaka chwila? Zielone mam!"
+    },
+    {
+     "o": 0,
+     "tekst": "Bo oni jeżdżą jak święte krowy!"
+    },
+    {
+     "o": 1,
+     "tekst": "A ty stoisz na pasach, geniuszu!"
+    },
+    {
+     "o": 3,
+     "tekst": "Sorry, sorry, sorry, przepraszam!"
+    },
+    {
+     "o": 0,
+     "tekst": "…Widziałeś to?",
+     "mowa": "Widziałeś to?",
+     "pauza": 1.2
+    },
+    {
+     "o": 1,
+     "tekst": "Widziałem. We dwóch na jednej. Z pizzą."
+    },
+    {
+     "o": 0,
+     "tekst": "Ja pierdolę, co za debile.",
+     "zamiast": "No nie wierzę, co za debile."
+    },
+    {
+     "o": 1,
+     "tekst": "No debile."
+    },
+    {
+     "o": 0,
+     "tekst": "Dobra, jedź pan."
+    },
+    {
+     "o": 1,
+     "tekst": "Nie, nie, pan pierwszy."
+    },
+    {
+     "o": 2,
+     "tekst": "Ja, kurwa, idę pierwsza!",
+     "zamiast": "Ja idę pierwsza!"
+    }
+   ]
+  },
+  {
+   "id": "54",
+   "tytul": "Ławka przy Pałacu: warszawiak z dziada pradziada",
+   "stan": "szkic",
+   "gdzie": "palac-lawka",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Krystian",
+     "plec": "m",
+     "wiek": 31,
+     "ton": "dumny"
+    },
+    {
+     "kto": "Aneta",
+     "plec": "k",
+     "wiek": 30,
+     "ton": "kpiący"
+    },
+    {
+     "kto": "Olek",
+     "plec": "m",
+     "wiek": 31,
+     "ton": "spokojny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ja to jestem warszawiak. Z dziada pradziada."
+    },
+    {
+     "o": 1,
+     "tekst": "Krystian, ty jesteś z Radomia."
+    },
+    {
+     "o": 0,
+     "tekst": "Dziadek był z Warszawy!"
+    },
+    {
+     "o": 1,
+     "tekst": "Dziadek był w Warszawie. Raz. W wojsku."
+    },
+    {
+     "o": 2,
+     "tekst": "A ty skąd, Aneta?"
+    },
+    {
+     "o": 1,
+     "tekst": "Siedlce. I się, kurwa, nie wstydzę.",
+     "zamiast": "Siedlce. I się nie wstydzę."
+    },
+    {
+     "o": 2,
+     "tekst": "A ja z Ursynowa."
+    },
+    {
+     "o": 0,
+     "tekst": "Ursynów się nie liczy, tam pola były."
+    },
+    {
+     "o": 2,
+     "tekst": "Stary, ja mam trzy minuty do metra."
+    },
+    {
+     "o": 1,
+     "tekst": "Co niedzielę wraca z torbą słoików i mówi „u nas na Mokotowie”."
+    },
+    {
+     "o": 0,
+     "tekst": "Bo mieszkam na Mokotowie!"
+    },
+    {
+     "o": 1,
+     "tekst": "W pokoju bez okna. Z trzema informatykami."
+    },
+    {
+     "o": 2,
+     "tekst": "A co dziś przywiozłeś?"
+    },
+    {
+     "o": 0,
+     "tekst": "…Gołąbki. Od mamy.",
+     "mowa": "Gołąbki. Od mamy.",
+     "pauza": 1.2
+    },
+    {
+     "o": 2,
+     "tekst": "To przestań pierdolić i dawaj gołąbki.",
+     "zamiast": "To przestań chrzanić i dawaj gołąbki."
+    }
+   ]
+  },
+  {
+   "id": "55",
+   "tytul": "Przejście podziemne: pan Waldek zbiera na piwo",
+   "stan": "szkic",
+   "gdzie": "przejscie",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Waldek",
+     "plec": "m",
+     "wiek": 57,
+     "ton": "szczery, pogodny",
+     "obcy": true
+    },
+    {
+     "kto": "Łukasz",
+     "plec": "m",
+     "wiek": 33,
+     "ton": "niepewny"
+    },
+    {
+     "kto": "Magda",
+     "plec": "k",
+     "wiek": 31,
+     "ton": "życzliwy"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Kierowniku, nie będę ściemniał. Na piwo zbieram."
+    },
+    {
+     "o": 1,
+     "tekst": "Szanuję. Ale nie mam gotówki."
+    },
+    {
+     "o": 0,
+     "tekst": "Przelew na telefon przyjmuję."
+    },
+    {
+     "o": 1,
+     "tekst": "Serio?"
+    },
+    {
+     "o": 0,
+     "tekst": "Panie, dwudziesty pierwszy wiek! Nikt już, kurwa, drobnych nie nosi. Trzeba się dostosować.",
+     "zamiast": "Panie, dwudziesty pierwszy wiek! Nikt już drobnych nie nosi. Trzeba się dostosować."
+    },
+    {
+     "o": 2,
+     "tekst": "A może panu bułkę kupię?"
+    },
+    {
+     "o": 0,
+     "tekst": "Pani, ja dziś trzy bułki dostałem. Chce pani jedną?"
+    },
+    {
+     "o": 2,
+     "tekst": "…A z czym?",
+     "mowa": "A z czym?",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "Z serem. I jedna z tym, no, z hummusem. Tego nie ruszam."
+    },
+    {
+     "o": 2,
+     "tekst": "Tę z hummusem bym wzięła."
+    },
+    {
+     "o": 1,
+     "tekst": "Magda, ty właśnie bierzesz jedzenie od bezdomnego."
+    },
+    {
+     "o": 0,
+     "tekst": "Jakiego, kurwa, bezdomnego? Ja na Pradze mieszkam!",
+     "zamiast": "Jakiego bezdomnego? Ja na Pradze mieszkam!"
+    },
+    {
+     "o": 1,
+     "tekst": "To czemu pan zbiera?"
+    },
+    {
+     "o": 0,
+     "tekst": "Bo mi żona na piwo nie daje!"
+    }
+   ]
+  },
+  {
+   "id": "56",
+   "tytul": "Pasaż przy metrze: były chłopak na horyzoncie",
+   "stan": "szkic",
+   "gdzie": "metro-pasaz",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Patrycja",
+     "plec": "k",
+     "wiek": 26,
+     "ton": "szeptany, podekscytowany"
+    },
+    {
+     "kto": "Sandra",
+     "plec": "k",
+     "wiek": 26,
+     "ton": "spanikowany, udający spokój"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Nie odwracaj się. Norbert stoi przy bankomacie."
+    },
+    {
+     "o": 1,
+     "tekst": "Gdzie?"
+    },
+    {
+     "o": 0,
+     "tekst": "Mówiłam, nie odwracaj się, kurwa!",
+     "zamiast": "Mówiłam, nie odwracaj się!"
+    },
+    {
+     "o": 1,
+     "tekst": "Z kim jest?"
+    },
+    {
+     "o": 0,
+     "tekst": "Z jakąś w beżowym płaszczu."
+    },
+    {
+     "o": 1,
+     "tekst": "Ładna?"
+    },
+    {
+     "o": 0,
+     "tekst": "…Nie.",
+     "mowa": "Nie.",
+     "pauza": 1.2
+    },
+    {
+     "o": 1,
+     "tekst": "Pati."
+    },
+    {
+     "o": 0,
+     "tekst": "No ładna, no. Przykro mi."
+    },
+    {
+     "o": 1,
+     "tekst": "Czekaj. On ma moją czapkę. On ma, kurwa, moją czapkę!",
+     "zamiast": "Czekaj. On ma moją czapkę. On ma moją czapkę!"
+    },
+    {
+     "o": 0,
+     "tekst": "Mam iść i mu ją zdjąć?"
+    },
+    {
+     "o": 1,
+     "tekst": "Nie. Jestem ponad to."
+    },
+    {
+     "o": 0,
+     "tekst": "Idzie tu."
+    },
+    {
+     "o": 1,
+     "tekst": "O Boże. Jak wyglądam?"
+    },
+    {
+     "o": 0,
+     "tekst": "Masz sos na brodzie. Od Lessiego."
+    },
+    {
+     "o": 1,
+     "tekst": "No i chuj. …Norbert! Hej! Jak miło! Oddawaj czapkę.",
+     "zamiast": "No i trudno. …Norbert! Hej! Jak miło! Oddawaj czapkę."
+    }
+   ]
+  }
+ ],
+ "reakcje": {
+  "gleba": [
+   {
+    "id": "starsza-pani",
+    "kto": "Starsza pani",
+    "plec": "k",
+    "wiek": [
+     60,
+     99
+    ],
+    "ton": "karcący, z troską",
+    "stan": "szkic",
+    "teksty": [
+     {
+      "nr": "a",
+      "tekst": "No i po co było ci to? Taki młody, a taki głupi."
+     }
+    ]
+   },
+   {
+    "id": "kobieta",
+    "kto": "Kobieta",
+    "plec": "k",
+    "wiek": [
+     15,
+     59
+    ],
+    "ton": "żywy, rozbawiony",
+    "stan": "szkic",
+    "teksty": [
+     {
+      "nr": "9",
+      "tekst": "Jezus Maria! Nic ci nie jest?"
+     },
+     {
+      "nr": "10",
+      "tekst": "Kask, człowieku! Kask!"
+     },
+     {
+      "nr": "11",
+      "tekst": "Dawaj, wstawaj, prawie to miałeś!"
+     },
+     {
+      "nr": "12",
+      "tekst": "Widzisz, Antek? I dlatego nie dostaniesz deski."
+     },
+     {
+      "nr": "13",
+      "tekst": "Uuu. To będzie siniak na pół dupy.",
+      "zamiast": "Uuu. To będzie siniak na pół tyłka."
+     },
+     {
+      "nr": "14",
+      "tekst": "Mój były też tak jeździł. Też debil."
+     },
+     {
+      "nr": "15",
+      "tekst": "Krew ci leci. Nie no, tu, na łokciu. Masz chusteczkę."
+     },
+     {
+      "nr": "16",
+      "tekst": "Przepraszam, ja się nie śmieję… Dobra, śmieję się."
+     }
+    ]
+   },
+   {
+    "id": "mezczyzna",
+    "kto": "Mężczyzna",
+    "plec": "m",
+    "wiek": [
+     15,
+     59
+    ],
+    "ton": "głośny, rozbawiony",
+    "stan": "szkic",
+    "teksty": [
+     {
+      "nr": "b",
+      "tekst": "Jooo, dobre!"
+     },
+     {
+      "nr": "c",
+      "tekst": "Widziałeś to?!"
+     },
+     {
+      "nr": "1",
+      "tekst": "O kurwa. Aż mnie zabolało.",
+      "zamiast": "O kurde. Aż mnie zabolało."
+     },
+     {
+      "nr": "2",
+      "tekst": "Chodnik jeden, ty zero."
+     },
+     {
+      "nr": "3",
+      "tekst": "Stary, wstawaj, nikt nie widział."
+     },
+     {
+      "nr": "4",
+      "tekst": "Ja pierdolę, ale wyjebał!",
+      "zamiast": "O matko, ale wyrżnął!"
+     },
+     {
+      "nr": "5",
+      "tekst": "Ej, żyjesz? Deska cała?"
+     },
+     {
+      "nr": "6",
+      "tekst": "I chuj, i cały misterny plan…",
+      "zamiast": "No i cały misterny plan…"
+     },
+     {
+      "nr": "7",
+      "tekst": "No i dlatego ja jeżdżę tramwajem."
+     },
+     {
+      "nr": "8",
+      "tekst": "Czekaj, czekaj, jeszcze raz, bo nie nagrałem!"
+     }
+    ]
+   },
+   {
+    "id": "starszy-pan",
+    "kto": "Starszy pan",
+    "plec": "m",
+    "wiek": [
+     60,
+     99
+    ],
+    "ton": "gawędziarski",
+    "stan": "szkic",
+    "teksty": [
+     {
+      "nr": "17",
+      "tekst": "Panie, ja w siedemdziesiątym ósmym z tych schodów na sankach, na bani. I nic!"
+     },
+     {
+      "nr": "18",
+      "tekst": "Do wesela się zagoi. A jak nie, to chuj, i tak się pan rozwiedzie.",
+      "zamiast": "Do wesela się zagoi. A jak nie, to trudno, i tak się pan rozwiedzie."
+     }
+    ]
+   }
+  ]
+ }
+}

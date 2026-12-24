@@ -103,6 +103,7 @@ function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
 const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
 stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem(stride)]);
 skate.menu.extend('Ustawienia', () => sound.settings()); // suwaki głośności: src/audio/mixer.js
+let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (captions ? captions.items() : [])); // głosy: docs/glosy.md
 goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 if (q.has('pora')) sky.set(Math.max(0, TIMES.findIndex((t) => t.id === q.get('pora'))));
 hud.setTime(sky.current.label);
@@ -139,6 +140,7 @@ function frame(now) {
       collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
     }
     sound.world(dt, { city, traffic, x: me.x, y: me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying, ...(board || mover.flying ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
+    voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, traffic: traffic.sim, actors: scene.userData.people.actors, stages: voices.stages.update(dt, me, sky.current.id === 'night') });
   }
   if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
@@ -166,6 +168,13 @@ world.stream().then(async () => {
   traffic = parts.traffic = new TrafficView(scene, city, collision); applied.all(); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
   underground.keep(traffic.crowd.pool.sets); underground.build();
+  // Głosy dochodzą po starcie i tylko wtedy, gdy są nagrania; bez nich gra nie wczytuje tego kodu. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.
+  const trial = import.meta.env.DEV && new URLSearchParams(location.search).get('glosy') === 'proba';
+  (trial ? import('./audio/proba.js') : import('./audio/pliki.js')).then(async ({ URLS, get }) => {
+    if (!Object.keys(URLS).length) return; const [{ Voices, names }, { Aktorzy }, { Napisy }] = await Promise.all([import('./audio/voices.js'), import('./audio/aktorzy.js'), import('./ui/napisy.js')]);
+    captions = new Napisy(hud.root); if (trial) captions.on = true; const v = new Voices(sound, names(URLS), { get, show: (q, job) => captions.show(q, job) }); v.lektor.mild = captions.mild; captions.onMild = (on) => { v.lektor.mild = on; };
+    v.stages = new Aktorzy(scene, v.lektor, { seen: (x, z) => traffic.sim.seen(x, z), post: (x, z, r) => traffic.sim.walkers.post(x, z, r) }); voices = v; if (import.meta.env.DEV) window.__app.voices = v;
+  }).catch((e) => console.warn('Głosy:', e.message));
   const joined = world.decorate().then(() => world.joinGround());
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
   import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; });

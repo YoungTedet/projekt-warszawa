@@ -1,0 +1,586 @@
+{
+ "opis": "Zapowiedzi. Klucz w „teksty” musi zgadzać się z nazwą w grze (kierunek, numer linii, tor). „mowa” to zapis dla syntezatora, gdy różni się od napisu. Lista zamiast obiektu = warianty do losowania.",
+ "mowcy": {
+  "metro": {
+   "kto": "Zapowiedź w metrze",
+   "plec": "k",
+   "wiek": 40,
+   "ton": "spokojny, wyraźny"
+  },
+  "pociag": {
+   "kto": "Głos w pociągu metra",
+   "plec": "m",
+   "wiek": 35,
+   "ton": "krótko, uprzejmie"
+  },
+  "dworzec": {
+   "kto": "Zapowiedź na Dworcu",
+   "plec": "k",
+   "wiek": 50,
+   "ton": "rzeczowy, równe tempo"
+  },
+  "pojazd": {
+   "kto": "Głos w tramwaju i autobusie",
+   "plec": "m",
+   "wiek": 45,
+   "ton": "ciepły, spokojny"
+  }
+ },
+ "grupy": {
+  "metro.wjazd": {
+   "mowca": "metro",
+   "teksty": {
+    "KABATY": "Pociąg w kierunku Kabaty wjeżdża na peron zachodni. Prosimy odsunąć się od krawędzi.",
+    "MŁOCINY": "Pociąg w kierunku Młociny wjeżdża na peron wschodni. Prosimy odsunąć się od krawędzi."
+   }
+  },
+  "metro.stacja": {
+   "mowca": "pociag",
+   "teksty": [
+    "Stacja Centrum. Wyjście po prawej stronie."
+   ]
+  },
+  "metro.nastepna": {
+   "mowca": "pociag",
+   "teksty": {
+    "KABATY": "Kierunek Kabaty. Następna stacja: Politechnika. Wyjście po lewej stronie.",
+    "MŁOCINY": "Kierunek Młociny. Następna stacja: Świętokrzyska. Wyjście po lewej stronie."
+   }
+  },
+  "metro.ogolne": {
+   "mowca": "metro",
+   "teksty": [
+    "Prosimy nie biegać po schodach ruchomych. One i tak jadą.",
+    "Prosimy nie zostawiać bagażu bez opieki. Sam do domu nie trafi.",
+    "Prosimy stać po prawej stronie schodów ruchomych. Lewa jest dla spóźnionych.",
+    "Zanim wsiądziesz, pozwól innym wysiąść. Będzie luźniej."
+   ]
+  },
+  "metro.deska": {
+   "mowca": "metro",
+   "teksty": [
+    "Na stacji nie jeździmy na deskorolce. Tak, mówimy właśnie do ciebie."
+   ]
+  },
+  "dworzec.pociag": {
+   "mowca": "dworzec",
+   "teksty": {
+    "strzala": {
+     "tekst": "Pociąg ekspresowy PKaPe Interkicia",
+     "mowa": "Pociąg ekspresowy pe-ka-pe Interkicia"
+    },
+    "wagony": {
+     "tekst": "Pociąg dalekobieżny PKaPe Interkicia",
+     "mowa": "Pociąg dalekobieżny pe-ka-pe Interkicia"
+    },
+    "regio": "Pociąg osobowy Kolei Mazowszanek"
+   }
+  },
+  "dworzec.do": {
+   "mowca": "dworzec",
+   "teksty": {
+    "Lublin Główny": "do stacji Lublin Główny,",
+    "Białystok": "do stacji Białystok,",
+    "Terespol": "do stacji Terespol,",
+    "Gdynia Główna": "do stacji Gdynia Główna,",
+    "Olsztyn Główny": "do stacji Olsztyn Główny,",
+    "Suwałki": "do stacji Suwałki,",
+    "Kraków Główny": "do stacji Kraków Główny,",
+    "Wrocław Główny": "do stacji Wrocław Główny,",
+    "Poznań Główny": "do stacji Poznań Główny,",
+    "Katowice": "do stacji Katowice,",
+    "Łódź Fabryczna": "do stacji Łódź Fabryczna,",
+    "Zakopane": "do stacji Zakopane,",
+    "Mińsk Mazowiecki": "do stacji Mińsk Mazowiecki,",
+    "Dęblin": "do stacji Dęblin,",
+    "Skierniewice": "do stacji Skierniewice,",
+    "Radom Główny": "do stacji Radom Główny,"
+   }
+  },
+  "dworzec.przez": {
+   "mowca": "dworzec",
+   "teksty": {
+    "Dęblin · Puławy": "przez stacje Dęblin i Puławy,",
+    "Małkinia · Łapy": "przez stacje Małkinia i Łapy,",
+    "Mińsk Maz. · Siedlce": "przez stacje Mińsk Mazowiecki i Siedlce,",
+    "Malbork · Gdańsk Gł.": "przez stacje Malbork i Gdańsk Główny,",
+    "Działdowo": "przez stację Działdowo,",
+    "Białystok · Augustów": "przez stacje Białystok i Augustów,",
+    "Opoczno Płd.": "przez stację Opoczno Południe,",
+    "Częstochowa · Opole": "przez stacje Częstochowa i Opole,",
+    "Kutno · Konin": "przez stacje Kutno i Konin,",
+    "Zawiercie": "przez stację Zawiercie,",
+    "Skierniewice": "przez stację Skierniewice,",
+    "Kraków Gł.": "przez stację Kraków Główny,",
+    "Wschodnia · Sulejówek": "przez stacje Warszawa Wschodnia i Sulejówek,",
+    "Otwock · Pilawa": "przez stacje Otwock i Pilawa,",
+    "Zachodnia · Żyrardów": "przez stacje Warszawa Zachodnia i Żyrardów,",
+    "Piaseczno · Warka": "przez stacje Piaseczno i Warka,"
+   }
+  },
+  "dworzec.wjezdza": {
+   "mowca": "dworzec",
+   "teksty": {
+    "1": {
+     "tekst": "wjeżdża na tor 1 przy peronie 2.",
+     "mowa": "wjeżdża na tor pierwszy przy peronie drugim."
+    },
+    "2": {
+     "tekst": "wjeżdża na tor 2 przy peronie 3.",
+     "mowa": "wjeżdża na tor drugi przy peronie trzecim."
+    },
+    "3": {
+     "tekst": "wjeżdża na tor 3 przy peronie 2.",
+     "mowa": "wjeżdża na tor trzeci przy peronie drugim."
+    },
+    "4": {
+     "tekst": "wjeżdża na tor 4 przy peronie 3.",
+     "mowa": "wjeżdża na tor czwarty przy peronie trzecim."
+    },
+    "5": {
+     "tekst": "wjeżdża na tor 5 przy peronie 1.",
+     "mowa": "wjeżdża na tor piąty przy peronie pierwszym."
+    },
+    "6": {
+     "tekst": "wjeżdża na tor 6 przy peronie 4.",
+     "mowa": "wjeżdża na tor szósty przy peronie czwartym."
+    },
+    "7": {
+     "tekst": "wjeżdża na tor 7 przy peronie 1.",
+     "mowa": "wjeżdża na tor siódmy przy peronie pierwszym."
+    },
+    "8": {
+     "tekst": "wjeżdża na tor 8 przy peronie 4.",
+     "mowa": "wjeżdża na tor ósmy przy peronie czwartym."
+    }
+   }
+  },
+  "dworzec.odjedzie": {
+   "mowca": "dworzec",
+   "teksty": {
+    "1": {
+     "tekst": "odjedzie z toru 1 przy peronie 2",
+     "mowa": "odjedzie z toru pierwszego przy peronie drugim"
+    },
+    "2": {
+     "tekst": "odjedzie z toru 2 przy peronie 3",
+     "mowa": "odjedzie z toru drugiego przy peronie trzecim"
+    },
+    "3": {
+     "tekst": "odjedzie z toru 3 przy peronie 2",
+     "mowa": "odjedzie z toru trzeciego przy peronie drugim"
+    },
+    "4": {
+     "tekst": "odjedzie z toru 4 przy peronie 3",
+     "mowa": "odjedzie z toru czwartego przy peronie trzecim"
+    },
+    "5": {
+     "tekst": "odjedzie z toru 5 przy peronie 1",
+     "mowa": "odjedzie z toru piątego przy peronie pierwszym"
+    },
+    "6": {
+     "tekst": "odjedzie z toru 6 przy peronie 4",
+     "mowa": "odjedzie z toru szóstego przy peronie czwartym"
+    },
+    "7": {
+     "tekst": "odjedzie z toru 7 przy peronie 1",
+     "mowa": "odjedzie z toru siódmego przy peronie pierwszym"
+    },
+    "8": {
+     "tekst": "odjedzie z toru 8 przy peronie 4",
+     "mowa": "odjedzie z toru ósmego przy peronie czwartym"
+    }
+   }
+  },
+  "dworzec.godzina": {
+   "mowca": "dworzec",
+   "teksty": {
+    "00:": "o godzinie zerowej",
+    "01:": "o godzinie pierwszej",
+    "02:": "o godzinie drugiej",
+    "03:": "o godzinie trzeciej",
+    "04:": "o godzinie czwartej",
+    "05:": "o godzinie piątej",
+    "06:": "o godzinie szóstej",
+    "07:": "o godzinie siódmej",
+    "08:": "o godzinie ósmej",
+    "09:": "o godzinie dziewiątej",
+    "10:": "o godzinie dziesiątej",
+    "11:": "o godzinie jedenastej",
+    "12:": "o godzinie dwunastej",
+    "13:": "o godzinie trzynastej",
+    "14:": "o godzinie czternastej",
+    "15:": "o godzinie piętnastej",
+    "16:": "o godzinie szesnastej",
+    "17:": "o godzinie siedemnastej",
+    "18:": "o godzinie osiemnastej",
+    "19:": "o godzinie dziewiętnastej",
+    "20:": "o godzinie dwudziestej",
+    "21:": "o godzinie dwudziestej pierwszej",
+    "22:": "o godzinie dwudziestej drugiej",
+    "23:": "o godzinie dwudziestej trzeciej"
+   }
+  },
+  "dworzec.minuta": {
+   "mowca": "dworzec",
+   "teksty": {
+    ":01": "zero jeden",
+    ":02": "zero dwa",
+    ":03": "zero trzy",
+    ":04": "zero cztery",
+    ":05": "zero pięć",
+    ":06": "zero sześć",
+    ":07": "zero siedem",
+    ":08": "zero osiem",
+    ":09": "zero dziewięć",
+    ":10": "dziesięć",
+    ":11": "jedenaście",
+    ":12": "dwanaście",
+    ":13": "trzynaście",
+    ":14": "czternaście",
+    ":15": "piętnaście",
+    ":16": "szesnaście",
+    ":17": "siedemnaście",
+    ":18": "osiemnaście",
+    ":19": "dziewiętnaście",
+    ":20": "dwadzieścia",
+    ":21": "dwadzieścia jeden",
+    ":22": "dwadzieścia dwa",
+    ":23": "dwadzieścia trzy",
+    ":24": "dwadzieścia cztery",
+    ":25": "dwadzieścia pięć",
+    ":26": "dwadzieścia sześć",
+    ":27": "dwadzieścia siedem",
+    ":28": "dwadzieścia osiem",
+    ":29": "dwadzieścia dziewięć",
+    ":30": "trzydzieści",
+    ":31": "trzydzieści jeden",
+    ":32": "trzydzieści dwa",
+    ":33": "trzydzieści trzy",
+    ":34": "trzydzieści cztery",
+    ":35": "trzydzieści pięć",
+    ":36": "trzydzieści sześć",
+    ":37": "trzydzieści siedem",
+    ":38": "trzydzieści osiem",
+    ":39": "trzydzieści dziewięć",
+    ":40": "czterdzieści",
+    ":41": "czterdzieści jeden",
+    ":42": "czterdzieści dwa",
+    ":43": "czterdzieści trzy",
+    ":44": "czterdzieści cztery",
+    ":45": "czterdzieści pięć",
+    ":46": "czterdzieści sześć",
+    ":47": "czterdzieści siedem",
+    ":48": "czterdzieści osiem",
+    ":49": "czterdzieści dziewięć",
+    ":50": "pięćdziesiąt",
+    ":51": "pięćdziesiąt jeden",
+    ":52": "pięćdziesiąt dwa",
+    ":53": "pięćdziesiąt trzy",
+    ":54": "pięćdziesiąt cztery",
+    ":55": "pięćdziesiąt pięć",
+    ":56": "pięćdziesiąt sześć",
+    ":57": "pięćdziesiąt siedem",
+    ":58": "pięćdziesiąt osiem",
+    ":59": "pięćdziesiąt dziewięć"
+   }
+  },
+  "dworzec.krawedz": {
+   "mowca": "dworzec",
+   "teksty": [
+    "Prosimy odsunąć się od krawędzi peronu."
+   ]
+  },
+  "dworzec.wsiadac": {
+   "mowca": "dworzec",
+   "teksty": [
+    "Prosimy wsiadać. Życzymy przyjemnej podróży."
+   ]
+  },
+  "dworzec.planowo": {
+   "mowca": "dworzec",
+   "teksty": [
+    "planowy odjazd"
+   ]
+  },
+  "dworzec.opozniony": {
+   "mowca": "dworzec",
+   "teksty": {
+    "5": {
+     "tekst": "jest opóźniony o około 5 minut.",
+     "mowa": "jest opóźniony o około pięć minut."
+    },
+    "10": {
+     "tekst": "jest opóźniony o około 10 minut.",
+     "mowa": "jest opóźniony o około dziesięć minut."
+    },
+    "15": {
+     "tekst": "jest opóźniony o około 15 minut.",
+     "mowa": "jest opóźniony o około piętnaście minut."
+    },
+    "20": {
+     "tekst": "jest opóźniony o około 20 minut.",
+     "mowa": "jest opóźniony o około dwadzieścia minut."
+    }
+   }
+  },
+  "dworzec.przepraszamy": {
+   "mowca": "dworzec",
+   "teksty": [
+    "Opóźnienie może się zmienić. Przepraszamy."
+   ]
+  },
+  "dworzec.ogolne": {
+   "mowca": "dworzec",
+   "teksty": [
+    "Prosimy nie zostawiać bagażu bez opieki. Walizka na kółkach daleko nie zajdzie, ale próbuje.",
+    "Przypominamy: numer toru to nie numer peronu. Warto sprawdzić oba."
+   ]
+  },
+  "pojazd.linia": {
+   "mowca": "pojazd",
+   "teksty": {
+    "4": {
+     "tekst": "Linia 4,",
+     "mowa": "Linia cztery,"
+    },
+    "7": {
+     "tekst": "Linia 7,",
+     "mowa": "Linia siedem,"
+    },
+    "9": {
+     "tekst": "Linia 9,",
+     "mowa": "Linia dziewięć,"
+    },
+    "10": {
+     "tekst": "Linia 10,",
+     "mowa": "Linia dziesięć,"
+    },
+    "11": {
+     "tekst": "Linia 11,",
+     "mowa": "Linia jedenaście,"
+    },
+    "15": {
+     "tekst": "Linia 15,",
+     "mowa": "Linia piętnaście,"
+    },
+    "16": {
+     "tekst": "Linia 16,",
+     "mowa": "Linia szesnaście,"
+    },
+    "17": {
+     "tekst": "Linia 17,",
+     "mowa": "Linia siedemnaście,"
+    },
+    "18": {
+     "tekst": "Linia 18,",
+     "mowa": "Linia osiemnaście,"
+    },
+    "19": {
+     "tekst": "Linia 19,",
+     "mowa": "Linia dziewiętnaście,"
+    },
+    "22": {
+     "tekst": "Linia 22,",
+     "mowa": "Linia dwadzieścia dwa,"
+    },
+    "24": {
+     "tekst": "Linia 24,",
+     "mowa": "Linia dwadzieścia cztery,"
+    },
+    "25": {
+     "tekst": "Linia 25,",
+     "mowa": "Linia dwadzieścia pięć,"
+    },
+    "33": {
+     "tekst": "Linia 33,",
+     "mowa": "Linia trzydzieści trzy,"
+    },
+    "106": {
+     "tekst": "Linia 106,",
+     "mowa": "Linia sto sześć,"
+    },
+    "117": {
+     "tekst": "Linia 117,",
+     "mowa": "Linia sto siedemnaście,"
+    },
+    "127": {
+     "tekst": "Linia 127,",
+     "mowa": "Linia sto dwadzieścia siedem,"
+    },
+    "128": {
+     "tekst": "Linia 128,",
+     "mowa": "Linia sto dwadzieścia osiem,"
+    },
+    "131": {
+     "tekst": "Linia 131,",
+     "mowa": "Linia sto trzydzieści jeden,"
+    },
+    "158": {
+     "tekst": "Linia 158,",
+     "mowa": "Linia sto pięćdziesiąt osiem,"
+    },
+    "160": {
+     "tekst": "Linia 160,",
+     "mowa": "Linia sto sześćdziesiąt,"
+    },
+    "171": {
+     "tekst": "Linia 171,",
+     "mowa": "Linia sto siedemdziesiąt jeden,"
+    },
+    "174": {
+     "tekst": "Linia 174,",
+     "mowa": "Linia sto siedemdziesiąt cztery,"
+    },
+    "175": {
+     "tekst": "Linia 175,",
+     "mowa": "Linia sto siedemdziesiąt pięć,"
+    },
+    "178": {
+     "tekst": "Linia 178,",
+     "mowa": "Linia sto siedemdziesiąt osiem,"
+    },
+    "504": {
+     "tekst": "Linia 504,",
+     "mowa": "Linia pięćset cztery,"
+    },
+    "507": {
+     "tekst": "Linia 507,",
+     "mowa": "Linia pięćset siedem,"
+    },
+    "517": {
+     "tekst": "Linia 517,",
+     "mowa": "Linia pięćset siedemnaście,"
+    },
+    "520": {
+     "tekst": "Linia 520,",
+     "mowa": "Linia pięćset dwadzieścia,"
+    },
+    "521": {
+     "tekst": "Linia 521,",
+     "mowa": "Linia pięćset dwadzieścia jeden,"
+    },
+    "525": {
+     "tekst": "Linia 525,",
+     "mowa": "Linia pięćset dwadzieścia pięć,"
+    }
+   }
+  },
+  "pojazd.kierunek": {
+   "mowca": "pojazd",
+   "teksty": {
+    "Annopol": "kierunek Annopol.",
+    "Banacha": "kierunek Banacha.",
+    "Bokserska": "kierunek Bokserska.",
+    "Browarna": "kierunek Browarna.",
+    "CH Reduta": {
+     "tekst": "kierunek CH Reduta.",
+     "mowa": "kierunek Centrum Handlowe Reduta."
+    },
+    "Chomiczówka": "kierunek Chomiczówka.",
+    "Dworzec Centralny": "kierunek Dworzec Centralny.",
+    "Falenica": "kierunek Falenica.",
+    "Gocław": "kierunek Gocław.",
+    "Gocławek": "kierunek Gocławek.",
+    "Grodzisk": "kierunek Grodzisk.",
+    "Kawęczyńska-Bazylika": "kierunek Kawęczyńska-Bazylika.",
+    "Kielecka": "kierunek Kielecka.",
+    "Konwiktorska": "kierunek Konwiktorska.",
+    "Mariensztat": "kierunek Mariensztat.",
+    "Marymont-Potok": "kierunek Marymont-Potok.",
+    "Marysin": "kierunek Marysin.",
+    "Metro Młociny": "kierunek Metro Młociny.",
+    "Miasteczko Wilanów": "kierunek Miasteczko Wilanów.",
+    "Międzylesie": "kierunek Międzylesie.",
+    "Nowe Bemowo": "kierunek Nowe Bemowo.",
+    "Nowe Włochy": "kierunek Nowe Włochy.",
+    "Osiedle Kabaty": "kierunek Osiedle Kabaty.",
+    "Ostroroga": "kierunek Ostroroga.",
+    "P+R Al. Krakowska": {
+     "tekst": "kierunek P+R Al. Krakowska.",
+     "mowa": "kierunek pe plus er, Aleja Krakowska."
+    },
+    "Piaski": "kierunek Piaski.",
+    "PKP Służewiec": {
+     "tekst": "kierunek PKP Służewiec.",
+     "mowa": "kierunek pe-ka-pe Służewiec."
+    },
+    "Pl. Narutowicza": {
+     "tekst": "kierunek Pl. Narutowicza.",
+     "mowa": "kierunek Plac Narutowicza."
+    },
+    "Pl. Piłsudskiego": {
+     "tekst": "kierunek Pl. Piłsudskiego.",
+     "mowa": "kierunek Plac Piłsudskiego."
+    },
+    "Pl. Trzech Krzyży": {
+     "tekst": "kierunek Pl. Trzech Krzyży.",
+     "mowa": "kierunek Plac Trzech Krzyży."
+    },
+    "Rondo ONZ": {
+     "tekst": "kierunek Rondo ONZ.",
+     "mowa": "kierunek Rondo o-en-zet."
+    },
+    "Sadyba": "kierunek Sadyba.",
+    "Sielce": "kierunek Sielce.",
+    "Skorosze": "kierunek Skorosze.",
+    "Stegny": "kierunek Stegny.",
+    "Szczęśliwice": "kierunek Szczęśliwice.",
+    "Terminal Autokarowy": "kierunek Terminal Autokarowy.",
+    "Torwar": "kierunek Torwar.",
+    "Ursus-Niedźwiadek": "kierunek Ursus-Niedźwiadek.",
+    "Wiatraczna": "kierunek Wiatraczna.",
+    "Winnica": "kierunek Winnica.",
+    "Witolin": "kierunek Witolin.",
+    "Wyścigi": "kierunek Wyścigi.",
+    "Żerań FSO": {
+     "tekst": "kierunek Żerań FSO.",
+     "mowa": "kierunek Żerań ef-es-o."
+    },
+    "Żerań Wschodni": "kierunek Żerań Wschodni."
+   }
+  },
+  "pojazd.przystanek": {
+   "mowca": "pojazd",
+   "teksty": {
+    "Aleja Jana Pawła II": {
+     "tekst": "Przystanek: Aleja Jana Pawła II.",
+     "mowa": "Przystanek: Aleja Jana Pawła Drugiego."
+    },
+    "Centrum": "Przystanek: Centrum.",
+    "Dworzec Centralny": "Przystanek: Dworzec Centralny.",
+    "Emilii Plater": "Przystanek: Emilii Plater.",
+    "Hoża": "Przystanek: Hoża.",
+    "Metro Świętokrzyska": "Przystanek: Metro Świętokrzyska.",
+    "Plac Grzybowski": "Przystanek: Plac Grzybowski.",
+    "Plac Powstańców Warszawy": "Przystanek: Plac Powstańców Warszawy.",
+    "Plac Starynkiewicza": "Przystanek: Plac Starynkiewicza.",
+    "Rondo ONZ": {
+     "tekst": "Przystanek: Rondo ONZ.",
+     "mowa": "Przystanek: Rondo o-en-zet."
+    }
+   }
+  },
+  "pojazd.nastepny": {
+   "mowca": "pojazd",
+   "teksty": {
+    "Aleja Jana Pawła II": {
+     "tekst": "Następny przystanek: Aleja Jana Pawła II.",
+     "mowa": "Następny przystanek: Aleja Jana Pawła Drugiego."
+    },
+    "Centrum": "Następny przystanek: Centrum.",
+    "Dworzec Centralny": "Następny przystanek: Dworzec Centralny.",
+    "Emilii Plater": "Następny przystanek: Emilii Plater.",
+    "Hoża": "Następny przystanek: Hoża.",
+    "Metro Świętokrzyska": "Następny przystanek: Metro Świętokrzyska.",
+    "Plac Grzybowski": "Następny przystanek: Plac Grzybowski.",
+    "Plac Powstańców Warszawy": "Następny przystanek: Plac Powstańców Warszawy.",
+    "Plac Starynkiewicza": "Następny przystanek: Plac Starynkiewicza.",
+    "Rondo ONZ": {
+     "tekst": "Następny przystanek: Rondo ONZ.",
+     "mowa": "Następny przystanek: Rondo o-en-zet."
+    }
+   }
+  }
+ }
+}
