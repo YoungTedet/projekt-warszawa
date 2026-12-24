@@ -10,6 +10,7 @@ export const SIGNS = { CROSSING: 0, YIELD: 1, STOP: 2, PRIORITY: 3, ONEWAY: 4, N
 export const GROUND = { BASE: 0, SLAB: 1, SETT: 2, GRASS: 3, CYCLE: 4 }; // nawierzchnia za krawężnikiem
 const KERB = { road: 0.12, minor: 0.06, low: 0.015 };
 const SEDUM = [[-492, -70], [-350, 300]]; // środek torowiska al. Jana Pawła II: rozchodnik ułożony w 2022 r. (docs/referencje-ulice.md)
+const MARSZ = [[172, -354], [240, -165], [302, 0], [350, 185]]; // oś Marszałkowskiej między Świętokrzyską a rondem Dmowskiego
 const METRO = [[321, 200], [157, -356], [-526, -133]]; // Centrum, Świętokrzyska, Rondo ONZ
 
 const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; };
@@ -263,6 +264,31 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     let carry = 8, side = 1;
     for (let i = 1; i < w.p.length; i++) { const a = w.p[i - 1], L = dist(a, w.p[i]), [ux, uz] = dir(a, w.p[i]); for (; carry < L; carry += 13) { side = -side; const o = side * (w.h - 0.9), x = a[0] + ux * carry - uz * o, z = a[1] + uz * carry + ux * o; if (hash(x, z) < 0.75 && free(x, z, 0.6)) put(PROP.PLANTER, x, z, Math.atan2(uz, ux), hash(x, z, 1) < 0.5 ? 1.1 : 1.8, 0.6); } carry -= L; }
   }
+  // ---------- 10a. Marszałkowska od Świętokrzyskiej do ronda Dmowskiego: zwykłe wyposażenie pasa przy krawężniku ----------
+  // OSM nie zna tu większości koszy, stojaków i słupków. Rozstawienie jest wymyślone, ale trzyma się pasa 0,5–1,3 m od jezdni, z dala od osi chodników i przejść.
+  let avenue = 0; const near = (x, z) => MARSZ.some((q, i) => i && distToSegment(x, z, ...MARSZ[i - 1], ...q) < 34) && z > MARSZ[0][1] && z < MARSZ.at(-1)[1];
+  const soil = (x, z, m) => greenGrid.at(x, z).some((a) => toRing(x, z, a.r) < m), track = boxGrid(cut(all.flatMap((t) => t.rails.map((r) => ({ p: pts(r), h: 1.6 })))), segBox, 9, 20); // trawniki, z których flowers.js robi rabaty; torowisko z pasem dzielącym
+  const clear = (x, z, r) => free(x, z, r) && !soil(x, z, r + 0.05) && !track.at(x, z).some((s) => away(s, x, z) < (r < 0.3 ? 4 : 8)) && !pathGrid.at(x, z).some((s) => !s.l.x && away(s, x, z) < Math.min(s.h, r + 0.75));
+  const strips = new Map(); for (const q of spots) if (q.h >= 0.1 && q.g !== GROUND.GRASS && q.g !== GROUND.CYCLE && near(q.x, q.z)) { if (!strips.has(q.c)) strips.set(q.c, []); strips.get(q.c).push(q); }
+  for (const [kind, gap, first] of [['stojaki', 120, 40], ['ławka', 62, 18], ['donica', 84, 60], ['kosz', 38, 6]]) for (const [c, list] of strips) {
+    let next = first * (0.5 + hash(...c.p[0], 6));
+    for (const q of list) {
+      if (q.s < next) continue;
+      const a = Math.atan2(q.uz, q.ux), at = (d, u = 0) => [q.x - q.uz * d + q.ux * u, q.z + q.ux * d + q.uz * u];
+      if (kind === 'stojaki') { // pięć pałąków w rzędzie, prostopadle do jezdni
+        const row = [-1.8, -0.9, 0, 0.9, 1.8].map((u) => at(1.15, u)); if (!row.every((w) => clear(...w, 0.35))) continue; for (const w of row) put(PROP.RACK, ...w, a + Math.PI / 2, 0.9, 0.3); avenue += 5;
+      } else {
+        const [type, d, len, r] = kind === 'ławka' ? [PROP.BENCH, 1.0, 2, 0.4] : kind === 'donica' ? [PROP.PLANTER, 1.15, 1.8, 0.6] : [PROP.BIN, 0.75, 0.42, 0.25], w = at(d); // ławka stoi tyłem do jezdni
+        if (!(r > 0.3 ? [-0.7, 0, 0.7] : [0]).every((u) => clear(...at(d, u), r))) continue; put(type, ...w, a, len, r); if (r > 0.3) for (const u of [-0.8, 0.8]) solid.push([...at(d, u), r]); avenue++;
+      }
+      next = q.s + gap * (0.85 + 0.3 * hash(q.x, q.z, 7));
+    }
+  }
+  for (const g of gates) if (near(g.x, g.z) && g.w.x && g.w.k !== 'c' && g.steep > 0.55) for (const side of [-1, 1]) for (const k of [0, 1, 2]) { // słupki przeciw parkowaniu po obu stronach przejścia, co 1,5 m
+    const u = side * (g.half + 0.9 + 1.5 * k), x = g.x + g.n[0] * 0.5 + g.u[0] * u, z = g.z + g.n[1] * 0.5 + g.u[1] * u;
+    if (!inBox(x, z, 4) || rails(x, z, 2) || carriage(x, z, 0.3) || !carriage(x, z, 0.95) || blocked(x, z, 0.9) || old(x, z, 0.9) || trees(x, z, 0.6) || solid.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + 1.05) || pathGrid.at(x, z).some((s) => away(s, x, z) < Math.min(s.h, 0.9)) || gateGrid.at(x, z).some((q) => Math.hypot(q.x - x, q.z - z) < q.half + 0.5)) continue;
+    put(PROP.BOLLARD, x, z, Math.atan2(g.u[1], g.u[0]), 0.14, 0.1); avenue++;
+  }
   // ---------- 11. latarnie w parkach ----------
   // OSM nie ma latarni w parku Świętokrzyskim ani na większości skwerów, a alejki są oświetlone: słup co 26 m po jednej stronie, tylko tam, gdzie obok jest trawa.
   const lit = pointGrid(all.flatMap((t) => ['lamps', 'parkLamps'].flatMap((k) => { const o = []; for (let i = 0; i < t[k].length; i += 3) o.push([t[k][i] / 100, t[k][i + 1] / 100]); return o; })), 20), fresh2 = []; let parkLit = 0;
@@ -277,5 +303,5 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     }
   }
   for (const [k, x, z, a, L] of props) tile(x, z)?.props.push(k, cm(x), cm(z), mrad(a), cm(L));
-  return { streets, report: { kerbs: Math.round(length), corners, tapers, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, parkLit, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
+  return { streets, report: { kerbs: Math.round(length), corners, tapers, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, parkLit, avenue, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
 }
