@@ -28,3 +28,7 @@ Zasady dla agentów i podział plików: `robocze/brief2.md` (poza gitem). Kie.ai
 ## Triki na rampie: zostało (13:01)
 
 Obejrzenie banku, obrotu, chwytu i pochyłej poręczy po zmianie tułowia, sprawdzenie sylwetki na rampie w `ride-test.mjs`, źródła w docs. Potem chwyty, flipy, odpychanie i lipslide.
+
+## Od 13:11 pracują równolegle
+
+Kebab Lessi; chwyty i obroty na desce; zejście na perony Dworca; twarze i włosy ludzi; zacięcie przy obrocie kamery; plac Defilad, drzewa i woda; ogólnie lepsza grafika (12 stałych widoków przed i po); gracz pieszo: kamera w rytm biegu, dłuższe rozpędzanie, widoczne ciało w pierwszej osobie.
