@@ -19,4 +19,4 @@ Ostatni sprawdzony stan: commit `e6836f9` (deska, nawierzchnie i światło, rekl
 2. Zejście na perony Dworca Centralnego (dziś się nie da), według zdjęć i danych OSM.
 3. Kolejne porównania ze zdjęciami: otoczenie Pałacu, metro Centrum, Dworzec.
 
-Zasady dla agentów i podział plików: `robocze/brief2.md` (poza gitem). Kie.ai: łącznie najwyżej 2 USD, prawdziwy dziennik w `robocze/grafiki/dziennik.jsonl`.
+Zasady dla agentów i podział plików: `robocze/brief2.md` (poza gitem). Kie.ai: decyzją Tadeusza z 24.12.2026 reklamy generuje `nano-banana-3` do wyczerpania salda (11:47: 1201,96 kredytu), bez doładowań; dziennik w `robocze/grafiki/dziennik.jsonl`.
