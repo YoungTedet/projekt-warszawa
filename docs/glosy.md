@@ -1637,6 +1637,76 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.106.21` | Ostatnio też mieliśmy wracać pierwszym. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 39 |
 | `rozmowa.106.22` | No i wróciliśmy. | Michał | 28 | ma wódkę zamiast prezentu | 16 |
 | `rozmowa.106.23` | W poniedziałek, kurwa. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 22 |
+| `rozmowa.107.01` | O nie. | Paweł | 28 | dopada go kac | 6 |
+| `rozmowa.107.02` | Co? | Kaśka | 28 | ma wodę | 3 |
+| `rozmowa.107.03` | Nic. Już jest. | Paweł | 28 | dopada go kac | 14 |
+| `rozmowa.107.04` | Kto? | Kaśka | 28 | ma wodę | 4 |
+| `rozmowa.107.05` | Kac. Jak wsiadaliśmy na Wawrzyszewie, to jeszcze było dobrze. | Paweł | 28 | dopada go kac | 61 |
+| `rozmowa.107.06` | Bo na Wawrzyszewie byłeś pijany. | Kaśka | 28 | ma wodę | 32 |
+| `rozmowa.107.07` | Może trzeba było tam zostać. | Paweł | 28 | dopada go kac | 28 |
+| `rozmowa.107.08` | Chcesz wodę? | Kaśka | 28 | ma wodę | 12 |
+| `rozmowa.107.09` | Nie mów do mnie „chcesz”. | Paweł | 28 | dopada go kac | 25 |
+| `rozmowa.107.10` | Masz wodę. | Kaśka | 28 | ma wodę | 10 |
+| `rozmowa.107.11` | Gazowana? | Paweł | 28 | dopada go kac | 9 |
+| `rozmowa.107.12` | Paweł, pij. | Kaśka | 28 | ma wodę | 11 |
+| `rozmowa.107.13` | Ile stąd jest stacji do domu? | Paweł | 28 | dopada go kac | 29 |
+| `rozmowa.107.14` | Pięć. | Kaśka | 28 | ma wodę | 5 |
+| `rozmowa.107.15` | To nie ma szans. | Paweł | 28 | dopada go kac | 16 |
+| `rozmowa.110.01` | Nie wsiadajmy jeszcze. Poczekajmy na następne. | Magda | 31 | jest jej duszno | 46 |
+| `rozmowa.110.02` | Ale czemu? | Grzesiek | 33 | boi się spóźnić na film | 10 |
+| `rozmowa.110.03` | Duszno mi. Już na Marymoncie było mi duszno. | Magda | 31 | jest jej duszno | 44 |
+| `rozmowa.110.04` | Następne jest za cztery minuty, czyli na Politechnice jesteśmy dwanaście po. | Grzesiek | 33 | boi się spóźnić na film | 76 |
+| `rozmowa.110.05` | Grzesiek. | Magda | 31 | jest jej duszno | 9 |
+| `rozmowa.110.06` | A film jest o piętnaście po. | Grzesiek | 33 | boi się spóźnić na film | 28 |
+| `rozmowa.110.07` | Będą reklamy. | Magda | 31 | jest jej duszno | 13 |
+| `rozmowa.110.08` | No ja lubię reklamy. | Grzesiek | 33 | boi się spóźnić na film | 20 |
+| `rozmowa.110.09` | Ja zaraz tu zemdleję, a ty lubisz reklamy. | Magda | 31 | jest jej duszno | 42 |
+| `rozmowa.110.10` | Nie no, czekamy, jasne. Tylko mówię, jak to czasowo wygląda. | Grzesiek | 33 | boi się spóźnić na film | 60 |
+| `rozmowa.110.11` | Dobra, już mi lepiej. Wsiadajmy. | Magda | 31 | jest jej duszno | 32 |
+| `rozmowa.110.12` | Odjechało. | Grzesiek | 33 | boi się spóźnić na film | 10 |
+| `rozmowa.110.13` | …Bo ty mi opowiadałeś o reklamach.<br>czytaj: Bo ty mi opowiadałeś o reklamach. | Magda | 31 | jest jej duszno | 33 |
+| `rozmowa.113.01` | Słyszałaś kiedyś, jak on mówi „Ratusz Arsenał”? | Wojtek | 30 | słucha zapowiedzi w metrze | 47 |
+| `rozmowa.113.02` | No i co? | Beata | 30 | próbuje powtórzyć | 8 |
+| `rozmowa.113.03` | On to mówi, jakby był obrażony. | Wojtek | 30 | słucha zapowiedzi w metrze | 31 |
+| `rozmowa.113.04` | Normalnie mówi. „Ratusz Arsenał”. | Beata | 30 | próbuje powtórzyć | 33 |
+| `rozmowa.113.05` | Nie, ty mówisz miło. On mówi: „Ratusz. Arsenał.” Jakby ci wypominał. | Wojtek | 30 | słucha zapowiedzi w metrze | 68 |
+| `rozmowa.113.06` | „Ratusz… Arsenał”. | Beata | 30 | próbuje powtórzyć | 18 |
+| `rozmowa.113.07` | O, bliżej. Ale jeszcze za bardzo ci zależy. | Wojtek | 30 | słucha zapowiedzi w metrze | 43 |
+| `rozmowa.113.08` | Ludzie się patrzą. | Beata | 30 | próbuje powtórzyć | 18 |
+| `rozmowa.113.09` | A wyobraź sobie, że to jest twój głos. Jedziesz do pracy i sam sobie mówisz, gdzie masz wysiąść. | Wojtek | 30 | słucha zapowiedzi w metrze | 96 |
+| `rozmowa.113.10` | Ja i tak bym przegapiła. | Beata | 30 | próbuje powtórzyć | 24 |
+| `rozmowa.113.11` | Czekaj. A my dokąd w ogóle jedziemy? | Wojtek | 30 | słucha zapowiedzi w metrze | 36 |
+| `rozmowa.113.12` | …Na Ratusz.<br>czytaj: Na Ratusz. | Beata | 30 | próbuje powtórzyć | 10 |
+| `rozmowa.114.01` | Trzymaj prosto, bo cieknie. | Damian | 24 | wiezie kebaby | 27 |
+| `rozmowa.114.02` | Trzymam prosto. To kebab jest krzywy. | Olek | 23 | wyrównuje kebab | 37 |
+| `rozmowa.114.03` | Przepraszam, tu się nie je. | Pani | 55 | pilnuje porządku | 27 |
+| `rozmowa.114.04` | My nie jemy, proszę pani, my je wieziemy. Na Świętokrzyską. | Damian | 24 | wiezie kebaby | 59 |
+| `rozmowa.114.05` | Kolega je. | Pani | 55 | pilnuje porządku | 10 |
+| `rozmowa.114.06` | Ja tylko wyrównuję. | Olek | 23 | wyrównuje kebab | 19 |
+| `rozmowa.114.07` | Boże, przepraszam panią za nich. | Natalia | 23 | przeprasza za kolegów | 32 |
+| `rozmowa.114.08` | Pani też ma sos na szaliku. | Pani | 55 | pilnuje porządku | 27 |
+| `rozmowa.114.09` | Gdzie? O kurwa. Przepraszam. | Natalia | 23 | przeprasza za kolegów | 28 |
+| `rozmowa.114.10` | A skąd to, jeśli można spytać? | Pan | 50 | głodny pasażer | 30 |
+| `rozmowa.114.11` | Od Lessiego. | Damian | 24 | wiezie kebaby | 12 |
+| `rozmowa.114.12` | Mieszany? | Pan | 50 | głodny pasażer | 9 |
+| `rozmowa.114.13` | Mieszany, na cienkim. | Damian | 24 | wiezie kebaby | 21 |
+| `rozmowa.114.14` | Pan ich jeszcze zachęca! | Pani | 55 | pilnuje porządku | 24 |
+| `rozmowa.114.15` | Ja tylko pytam. Od rana nic nie jadłem. | Pan | 50 | głodny pasażer | 39 |
+| `rozmowa.125.01` | Bardzo ładna była ta osiemnastka. | Mama | 52 | zachwycona osiemnastką | 33 |
+| `rozmowa.125.02` | Mamo, ciszej. Strasznie boli mnie głowa, a my jeszcze musimy dojechać na Natolin. | Syn | 23 | boli go głowa | 81 |
+| `rozmowa.125.03` | Ja mówię normalnie. | Mama | 52 | zachwycona osiemnastką | 19 |
+| `rozmowa.125.04` | Wiem. | Syn | 23 | boli go głowa | 5 |
+| `rozmowa.125.05` | Wujek Leszek tak ładnie śpiewał. | Mama | 52 | zachwycona osiemnastką | 32 |
+| `rozmowa.125.06` | Mhm. | Syn | 23 | boli go głowa | 4 |
+| `rozmowa.125.07` | Ty też śpiewałeś. | Mama | 52 | zachwycona osiemnastką | 17 |
+| `rozmowa.125.08` | Co ja śpiewałem? | Syn | 23 | boli go głowa | 16 |
+| `rozmowa.125.09` | Z wujkiem. Na krześle. | Mama | 52 | zachwycona osiemnastką | 22 |
+| `rozmowa.125.10` | Na krześle siedziałem? | Syn | 23 | boli go głowa | 22 |
+| `rozmowa.125.11` | Stałeś. | Mama | 52 | zachwycona osiemnastką | 7 |
+| `rozmowa.125.12` | O Boże. | Syn | 23 | boli go głowa | 7 |
+| `rozmowa.125.13` | Ciocia ma wszystko nagrane. Wyśle na grupę. | Mama | 52 | zachwycona osiemnastką | 43 |
+| `rozmowa.125.14` | Na którą grupę? | Syn | 23 | boli go głowa | 15 |
+| `rozmowa.125.15` | Na rodzinną. Babcia już dała serduszko. | Mama | 52 | zachwycona osiemnastką | 39 |
 | `rozmowa.183.01` | No i gdzie mi się otworzyło? | Halina | 67 | starsza pani przy paczkomacie | 28 |
 | `rozmowa.183.02` | Na górze, proszę pani. O, tam. | Bartosz | 30 | pomaga, zwraca garnek | 30 |
 | `rozmowa.183.03` | No oczywiście. | Halina | 67 | starsza pani przy paczkomacie | 14 |
@@ -1707,8 +1777,162 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.204.15` | To chuj. | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 8 |
 | `rozmowa.204.16` | Dziadek! | Wnuczka | 23 | wnuczka | 8 |
 | `rozmowa.204.17` | Też by mogło wygrać. | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 20 |
+| `rozmowa.205.01` | Z kim on gada? | Szymon | 29 | zna kolegę z magazynu | 14 |
+| `rozmowa.205.02` | Z nikim. On larpuje. | Ala | 28 | wie, co to larpowanie | 20 |
+| `rozmowa.205.03` | Co robi? | Szymon | 29 | zna kolegę z magazynu | 8 |
+| `rozmowa.205.04` | Udaje, że ma firmę. | Ala | 28 | wie, co to larpowanie | 19 |
+| `rozmowa.205.05` | Tak, dopnijmy to do piątku. Nie, budżet jest elastyczny. | Kolega | 33 | udaje prezesa przez telefon | 56 |
+| `rozmowa.205.06` | On u nas na magazynie robi. | Szymon | 29 | zna kolegę z magazynu | 27 |
+| `rozmowa.205.07` | No robi. Ale tu przychodzi jako prezes. | Ala | 28 | wie, co to larpowanie | 39 |
+| `rozmowa.205.08` | A po co? | Szymon | 29 | zna kolegę z magazynu | 8 |
+| `rozmowa.205.09` | Podobno przy sąsiednim stoliku kiedyś usiadł inwestor. | Ala | 28 | wie, co to larpowanie | 54 |
+| `rozmowa.205.10` | I co? | Szymon | 29 | zna kolegę z magazynu | 5 |
+| `rozmowa.205.11` | Też larpował. | Ala | 28 | wie, co to larpowanie | 13 |
+| `rozmowa.206.01` | Przepraszam, za czym państwo stoją? | Marta | 38 | je tu od ośmiu lat | 35 |
+| `rozmowa.206.02` | Książunio tu był. | Bartek | 25 | nagrywa kolejkę | 17 |
+| `rozmowa.206.03` | Jest w środku? | Marta | 38 | je tu od ośmiu lat | 14 |
+| `rozmowa.206.04` | Nie, we wtorek był. Powiedział, że dobre. | Bartek | 25 | nagrywa kolejkę | 41 |
+| `rozmowa.206.05` | A co? | Marta | 38 | je tu od ośmiu lat | 5 |
+| `rozmowa.206.06` | Schabowy. | Bartek | 25 | nagrywa kolejkę | 9 |
+| `rozmowa.206.07` | Ja tu jem od ośmiu lat. Nikogo nigdy nie było. | Marta | 38 | je tu od ośmiu lat | 46 |
+| `rozmowa.206.08` | I jaki jest? | Bartek | 25 | nagrywa kolejkę | 12 |
+| `rozmowa.206.09` | Dobry. | Marta | 38 | je tu od ośmiu lat | 6 |
+| `rozmowa.206.10` | No widzi pani. To się zgadza. | Bartek | 25 | nagrywa kolejkę | 29 |
+| `rozmowa.206.11` | Ile pan stoi? | Marta | 38 | je tu od ośmiu lat | 13 |
+| `rozmowa.206.12` | Dwie godziny. | Bartek | 25 | nagrywa kolejkę | 13 |
+| `rozmowa.206.13` | Za schabowym? | Marta | 38 | je tu od ośmiu lat | 13 |
+| `rozmowa.206.14` | Ja w sumie nie jem mięsa. Ja nagrywam. | Bartek | 25 | nagrywa kolejkę | 38 |
+| `rozmowa.206.15` | A ja mam tylko pół godziny przerwy. | Marta | 38 | je tu od ośmiu lat | 35 |
+| `rozmowa.206.16` | To niech pani pójdzie naprzeciwko. Tam też jest dobrze i nikt nie wie. | Bartek | 25 | nagrywa kolejkę | 70 |
+| `rozmowa.206.17` | Gdzie naprzeciwko? | Pani z kolejki | 55 | słyszy o innym barze | 18 |
+| `rozmowa.206.18` | O nie. | Bartek | 25 | nagrywa kolejkę | 6 |
+| `rozmowa.207.01` | U was też Misia Krysia? | Konrad | 34 | zmęczony ojciec z wózkiem | 23 |
+| `rozmowa.207.02` | Czternaście razy wczoraj. | Tomek | 33 | drugi zmęczony ojciec | 25 |
+| `rozmowa.207.03` | Która? | Konrad | 34 | zmęczony ojciec z wózkiem | 6 |
+| `rozmowa.207.04` | Ta z nocnikiem. | Tomek | 33 | drugi zmęczony ojciec | 15 |
+| `rozmowa.207.05` | O, ta z nocnikiem jest akurat niezła. | Konrad | 34 | zmęczony ojciec z wózkiem | 37 |
+| `rozmowa.207.06` | No najlepsza z tych wszystkich. | Tomek | 33 | drugi zmęczony ojciec | 31 |
+| `rozmowa.207.07` | Bo ta na basenie to jest naciągana. | Konrad | 34 | zmęczony ojciec z wózkiem | 35 |
+| `rozmowa.207.08` | Mnie denerwuje, że ona ma zawsze posprzątane. | Tomek | 33 | drugi zmęczony ojciec | 45 |
+| `rozmowa.207.09` | I rodzice tacy spokojni. | Konrad | 34 | zmęczony ojciec z wózkiem | 24 |
+| `rozmowa.207.10` | Oni coś biorą. | Tomek | 33 | drugi zmęczony ojciec | 14 |
+| `rozmowa.207.11` | Żona pyta, co ostatnio obejrzałem. Ja mówię: „Misia Krysia u dentysty”. | Konrad | 34 | zmęczony ojciec z wózkiem | 71 |
+| `rozmowa.207.12` | I co ona? | Tomek | 33 | drugi zmęczony ojciec | 9 |
+| `rozmowa.207.13` | Mówi, że bez niej oglądam. | Konrad | 34 | zmęczony ojciec z wózkiem | 26 |
+| `rozmowa.207.14` | A twój gdzie jest? | Tomek | 33 | drugi zmęczony ojciec | 18 |
+| `rozmowa.207.15` | Śpi. Już od godziny. | Konrad | 34 | zmęczony ojciec z wózkiem | 20 |
+| `rozmowa.207.16` | To co ty masz włączone w telefonie? | Tomek | 33 | drugi zmęczony ojciec | 35 |
+| `rozmowa.207.17` | …Chcę zobaczyć, jak się skończy.<br>czytaj: Chcę zobaczyć, jak się skończy. | Konrad | 34 | zmęczony ojciec z wózkiem | 31 |
+| `rozmowa.209.01` | Ty jeszcze to nosisz? | Nikola | 20 | śmieje się z maskotki | 21 |
+| `rozmowa.209.02` | Co? | Wiktoria | 21 | ma potworka przy torebce | 3 |
+| `rozmowa.209.03` | Tego potworka. | Nikola | 20 | śmieje się z maskotki | 14 |
+| `rozmowa.209.04` | Dałam za niego trzysta złotych. | Wiktoria | 21 | ma potworka przy torebce | 31 |
+| `rozmowa.209.05` | Kiedy? | Nikola | 20 | śmieje się z maskotki | 6 |
+| `rozmowa.209.06` | Wtedy, kiedy wszyscy. | Wiktoria | 21 | ma potworka przy torebce | 21 |
+| `rozmowa.209.07` | Moja babcia ma już takiego przy kluczach. | Nikola | 20 | śmieje się z maskotki | 41 |
+| `rozmowa.209.08` | Oryginalnego? | Wiktoria | 21 | ma potworka przy torebce | 13 |
+| `rozmowa.209.09` | Z bazaru. Ma jedno oko wyżej. | Nikola | 20 | śmieje się z maskotki | 29 |
+| `rozmowa.209.10` | …Mój też ma jedno wyżej.<br>czytaj: Mój też ma jedno wyżej. | Wiktoria | 21 | ma potworka przy torebce | 23 |
+| `rozmowa.209.11` | Pokaż. Wiktoria, on ma sześć palców. | Nikola | 20 | śmieje się z maskotki | 36 |
+| `rozmowa.209.12` | Ile powinien mieć? | Wiktoria | 21 | ma potworka przy torebce | 18 |
+| `rozmowa.209.13` | Nie wiem, ale nie tyle. | Nikola | 20 | śmieje się z maskotki | 23 |
+| `rozmowa.209.14` | Ja go i tak lubię. | Wiktoria | 21 | ma potworka przy torebce | 18 |
+| `rozmowa.209.15` | Babcia swojego też. | Nikola | 20 | śmieje się z maskotki | 19 |
+| `rozmowa.210.01` | Który masz numer w kolejce? | Ola | 24 | chce bilety | 27 |
+| `rozmowa.210.02` | Osiemdziesiąt cztery tysiące trzysta dwanaście. | Franek | 24 | daleko w kolejce | 47 |
+| `rozmowa.210.03` | Ja sto dziesięć tysięcy. | Ola | 24 | chce bilety | 24 |
+| `rozmowa.210.04` | Ja mam cztery. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 14 |
+| `rozmowa.210.05` | Tysiące? | Ola | 24 | chce bilety | 8 |
+| `rozmowa.210.06` | Nie. Cztery. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 12 |
+| `rozmowa.210.07` | Stary, nie dotykaj niczego. | Franek | 24 | daleko w kolejce | 27 |
+| `rozmowa.210.08` | Nie odświeżaj! | Hela | 25 | panikuje | 14 |
+| `rozmowa.210.09` | Nie odświeżam. O, wpuściło mnie. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 32 |
+| `rozmowa.210.10` | Bierz cztery. Płyta. | Ola | 24 | chce bilety | 20 |
+| `rozmowa.210.11` | Ile kosztuje płyta? | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 19 |
+| `rozmowa.210.12` | Nieważne, bierz! | Franek | 24 | daleko w kolejce | 16 |
+| `rozmowa.210.13` | Pisze, żebym się zalogował. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 27 |
+| `rozmowa.210.14` | To się zaloguj. | Hela | 25 | panikuje | 15 |
+| `rozmowa.210.15` | Nie pamiętam hasła. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 19 |
+| `rozmowa.210.16` | Julek, kurwa. | Ola | 24 | chce bilety | 13 |
+| `rozmowa.210.17` | Mam „przypomnij hasło”. Wysłali na maila. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 41 |
+| `rozmowa.210.18` | No to wejdź na maila. | Franek | 24 | daleko w kolejce | 21 |
+| `rozmowa.210.19` | …Do maila też nie pamiętam.<br>czytaj: Do maila też nie pamiętam. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 26 |
+| `rozmowa.210.20` | Ile jest teraz? | Hela | 25 | panikuje | 15 |
+| `rozmowa.210.21` | Sto sześćdziesiąt tysięcy. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 26 |
+| `rozmowa.210.22` | A ty w ogóle lubisz Burrito? | Ola | 24 | chce bilety | 28 |
+| `rozmowa.210.23` | Znam dwie piosenki. | Julek | 23 | czwarty w kolejce, nie pamięta hasła | 19 |
+| `rozmowa.211.01` | O dwudziestej jest Kevin. | Mama | 46 | czeka na Kevina | 25 |
+| `rozmowa.211.02` | Mamo, my to mamy na dysku. Bez reklam. | Syn | 17 | nastoletni syn | 38 |
+| `rozmowa.211.03` | Ale to nie to samo. | Mama | 46 | czeka na Kevina | 19 |
+| `rozmowa.211.04` | To jest dokładnie to samo. | Syn | 17 | nastoletni syn | 26 |
+| `rozmowa.211.05` | Ale z telewizji to wszyscy oglądają naraz. | Mama | 46 | czeka na Kevina | 42 |
+| `rozmowa.211.06` | Ja w tym roku nie oglądam. | Tata | 48 | tylko przechodzi | 26 |
+| `rozmowa.211.07` | Co roku tak mówisz. | Mama | 46 | czeka na Kevina | 19 |
+| `rozmowa.211.08` | Bo co roku nie oglądam. | Tata | 48 | tylko przechodzi | 23 |
+| `rozmowa.211.09` | Tata, ty stoisz w drzwiach i oglądasz. | Syn | 17 | nastoletni syn | 38 |
+| `rozmowa.211.10` | Ja tylko przechodzę. | Tata | 48 | tylko przechodzi | 20 |
+| `rozmowa.211.11` | Dwie godziny przechodzisz. | Mama | 46 | czeka na Kevina | 26 |
+| `rozmowa.211.12` | Czekam na żelazko. | Tata | 48 | tylko przechodzi | 18 |
+| `rozmowa.211.13` | Na to, jak dostaje żelazkiem? | Syn | 17 | nastoletni syn | 29 |
+| `rozmowa.211.14` | To jest akurat dobrze zrobione. | Tata | 48 | tylko przechodzi | 31 |
+| `rozmowa.212.01` | Długo pani czeka? | Pan | 55 | pasażer, zna internet | 17 |
+| `rozmowa.212.02` | Piętnaście minut. Coś jest z szynami. | Pani | 45 | czeka na tramwaj | 37 |
+| `rozmowa.212.03` | Szyny były złe? | Chłopak | 20 | żartuje z szyn | 15 |
+| `rozmowa.212.04` | Słucham? | Pani | 45 | czeka na tramwaj | 8 |
+| `rozmowa.212.05` | Nic, nic. | Chłopak | 20 | żartuje z szyn | 9 |
+| `rozmowa.212.06` | A podwozie? | Pan | 55 | pasażer, zna internet | 11 |
+| `rozmowa.212.07` | …Podwozie też było złe.<br>czytaj: Podwozie też było złe. | Chłopak | 20 | żartuje z szyn | 22 |
+| `rozmowa.212.08` | No właśnie. | Pan | 55 | pasażer, zna internet | 11 |
+| `rozmowa.212.09` | Panowie są z Tramwajów? | Pani | 45 | czeka na tramwaj | 23 |
+| `rozmowa.212.10` | Nie, proszę pani. My z internetu. | Pan | 55 | pasażer, zna internet | 33 |
+| `rozmowa.212.11` | To kiedy przyjedzie? | Pani | 45 | czeka na tramwaj | 20 |
+| `rozmowa.212.12` | Tego w internecie nie ma. | Chłopak | 20 | żartuje z szyn | 25 |
+| `rozmowa.213.01` | Po co tacie sześć pęczków koperku? | Asia | 22 | córka, dziwi się koperkowi | 34 |
+| `rozmowa.213.02` | Bo ogląda Makowicza. | Paweł | 24 | syn, mieszka z tatą kucharzem | 20 |
+| `rozmowa.213.03` | Znowu? | Asia | 22 | córka, dziwi się koperkowi | 6 |
+| `rozmowa.213.04` | On już tak mówi. Wczoraj wszedł do kuchni i powiedział „drodzy państwo”. | Paweł | 24 | syn, mieszka z tatą kucharzem | 72 |
+| `rozmowa.213.05` | Do kogo? | Asia | 22 | córka, dziwi się koperkowi | 8 |
+| `rozmowa.213.06` | Do kota. | Paweł | 24 | syn, mieszka z tatą kucharzem | 8 |
+| `rozmowa.213.07` | A co ugotował? | Asia | 22 | córka, dziwi się koperkowi | 14 |
+| `rozmowa.213.08` | Jajecznicę. Ale dwadzieścia minut opowiadał o Austro-Węgrzech. | Paweł | 24 | syn, mieszka z tatą kucharzem | 62 |
+| `rozmowa.213.09` | I dobra? | Asia | 22 | córka, dziwi się koperkowi | 8 |
+| `rozmowa.213.10` | Zimna. | Paweł | 24 | syn, mieszka z tatą kucharzem | 6 |
+| `rozmowa.213.11` | Mama co na to? | Asia | 22 | córka, dziwi się koperkowi | 14 |
+| `rozmowa.213.12` | Kupiła mu koszulę w papugi. | Paweł | 24 | syn, mieszka z tatą kucharzem | 27 |
+| `rozmowa.213.13` | To już nie ma powrotu. | Asia | 22 | córka, dziwi się koperkowi | 22 |
+| `rozmowa.214.01` | Niemcy nam nie dali. | Bożena | 62 | obrażona o punkty | 20 |
+| `rozmowa.214.02` | Niemcy dali. | Irek | 64 | jej mąż | 12 |
+| `rozmowa.214.03` | Trzy. | Bożena | 62 | obrażona o punkty | 5 |
+| `rozmowa.214.04` | No to dali. | Irek | 64 | jej mąż | 11 |
+| `rozmowa.214.05` | Trzy to tak, jakby nie dali. A ile tam naszych mieszka! | Bożena | 62 | obrażona o punkty | 55 |
+| `rozmowa.214.06` | Mamo, bo na siebie nie można głosować. | Kasia | 32 | dorosła córka | 38 |
+| `rozmowa.214.07` | Oni nie na siebie, oni na nas. | Bożena | 62 | obrażona o punkty | 30 |
+| `rozmowa.214.08` | A my komu daliśmy? | Irek | 64 | jej mąż | 18 |
+| `rozmowa.214.09` | Ukrainie. | Kasia | 32 | dorosła córka | 9 |
+| `rozmowa.214.10` | A Ukraina nam? | Irek | 64 | jej mąż | 14 |
+| `rozmowa.214.11` | Też. | Kasia | 32 | dorosła córka | 4 |
+| `rozmowa.214.12` | No i to są ludzie. A Szwecja? | Bożena | 62 | obrażona o punkty | 29 |
+| `rozmowa.214.13` | Szwecja to je pizzę z kebabem, czego ty od nich chcesz. | Irek | 64 | jej mąż | 55 |
+| `rozmowa.214.14` | A sama piosenka wam się podobała? | Kasia | 32 | dorosła córka | 33 |
+| `rozmowa.214.15` | Która? | Bożena | 62 | obrażona o punkty | 6 |
+| `rozmowa.214.16` | Nasza. | Kasia | 32 | dorosła córka | 6 |
+| `rozmowa.214.17` | …Sukienkę miała ładną.<br>czytaj: Sukienkę miała ładną. | Bożena | 62 | obrażona o punkty | 21 |
+| `rozmowa.215.01` | Prawdziwy jest z książki. | Leszek | 32 | wierzy tylko książce | 25 |
+| `rozmowa.215.02` | Prawdziwy jest z gry. | Oskar | 29 | gracz | 21 |
+| `rozmowa.215.03` | Ja lubię tego z serialu. | Mikołaj | 27 | wrażliwy, ogląda serial | 24 |
+| `rozmowa.215.04` | Którego? | Leszek | 32 | wierzy tylko książce | 8 |
+| `rozmowa.215.05` | Pierwszego. | Mikołaj | 27 | wrażliwy, ogląda serial | 11 |
+| `rozmowa.215.06` | A tego drugiego? | Oskar | 29 | gracz | 16 |
+| `rozmowa.215.07` | Drugiego nie widziałem. Nie jestem gotowy. | Mikołaj | 27 | wrażliwy, ogląda serial | 42 |
+| `rozmowa.215.08` | A ten polski? Z telewizji? | Leszek | 32 | wierzy tylko książce | 26 |
+| `rozmowa.215.09` | Ze smokiem? | Oskar | 29 | gracz | 11 |
+| `rozmowa.215.10` | Jakim smokiem? | Mikołaj | 27 | wrażliwy, ogląda serial | 14 |
+| `rozmowa.215.11` | Nie pokazuj mu. On jest wrażliwy. | Leszek | 32 | wierzy tylko książce | 33 |
+| `rozmowa.215.12` | Ja wam powiem tak: ja w trójce spędziłem czterysta godzin. | Oskar | 29 | gracz | 58 |
+| `rozmowa.215.13` | I uratowałeś Ciri? | Mikołaj | 27 | wrażliwy, ogląda serial | 18 |
+| `rozmowa.215.14` | Nie. Grałem w karty. | Oskar | 29 | gracz | 20 |
 
-Razem: 1215 plików, 37 234 znaków.
+Razem: 1439 plików, 42 696 znaków.
 
 ### Reakcje na upadek deskorolkarza
 
@@ -1850,8 +2074,8 @@ Razem: 52 plików, 2563 znaków.
 | Metro | 10 | 678 |
 | Dworzec | 144 | 3523 |
 | Tramwaje i autobusy | 96 | 2356 |
-| Rozmowy i reakcje | 1241 | 38 166 |
+| Rozmowy i reakcje | 1465 | 43 628 |
 | W tym niezatwierdzone szkice | 250 | 6557 |
-| **Razem** | **1577** | **47 939** |
+| **Razem** | **1801** | **53 401** |
 
 <!-- spis: koniec -->

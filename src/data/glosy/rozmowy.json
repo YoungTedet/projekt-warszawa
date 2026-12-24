@@ -7822,6 +7822,493 @@
    ]
   },
   {
+   "id": "107",
+   "tytul": "Peron metra: kac od Wawrzyszewa",
+   "stan": "gotowe",
+   "metro": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Paweł",
+     "plec": "m",
+     "wiek": 28,
+     "ton": "dopada go kac"
+    },
+    {
+     "kto": "Kaśka",
+     "plec": "k",
+     "wiek": 28,
+     "ton": "ma wodę"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "O nie."
+    },
+    {
+     "o": 1,
+     "tekst": "Co?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Nic. Już jest.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Kto?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Kac. Jak wsiadaliśmy na Wawrzyszewie, to jeszcze było dobrze.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "Bo na Wawrzyszewie byłeś pijany.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Może trzeba było tam zostać.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "Chcesz wodę?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Nie mów do mnie „chcesz”.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Masz wodę.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Gazowana?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Paweł, pij.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Ile stąd jest stacji do domu?",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "Pięć.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "To nie ma szans.",
+     "pauza": 0.45
+    }
+   ]
+  },
+  {
+   "id": "110",
+   "tytul": "Peron metra: duszno",
+   "stan": "gotowe",
+   "metro": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Magda",
+     "plec": "k",
+     "wiek": 31,
+     "ton": "jest jej duszno"
+    },
+    {
+     "kto": "Grzesiek",
+     "plec": "m",
+     "wiek": 33,
+     "ton": "boi się spóźnić na film"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Nie wsiadajmy jeszcze. Poczekajmy na następne."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale czemu?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Duszno mi. Już na Marymoncie było mi duszno.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Następne jest za cztery minuty, czyli na Politechnice jesteśmy dwanaście po.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Grzesiek.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "A film jest o piętnaście po.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Będą reklamy.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "No ja lubię reklamy.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Ja zaraz tu zemdleję, a ty lubisz reklamy.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Nie no, czekamy, jasne. Tylko mówię, jak to czasowo wygląda.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Dobra, już mi lepiej. Wsiadajmy.",
+     "pauza": 0.7
+    },
+    {
+     "o": 1,
+     "tekst": "Odjechało.",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "…Bo ty mi opowiadałeś o reklamach.",
+     "mowa": "Bo ty mi opowiadałeś o reklamach.",
+     "pauza": 1
+    }
+   ]
+  },
+  {
+   "id": "113",
+   "tytul": "Peron metra: jak on to mówi",
+   "stan": "gotowe",
+   "metro": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Wojtek",
+     "plec": "m",
+     "wiek": 30,
+     "ton": "słucha zapowiedzi w metrze"
+    },
+    {
+     "kto": "Beata",
+     "plec": "k",
+     "wiek": 30,
+     "ton": "próbuje powtórzyć"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Słyszałaś kiedyś, jak on mówi „Ratusz Arsenał”?"
+    },
+    {
+     "o": 1,
+     "tekst": "No i co?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "On to mówi, jakby był obrażony.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Normalnie mówi. „Ratusz Arsenał”.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Nie, ty mówisz miło. On mówi: „Ratusz. Arsenał.” Jakby ci wypominał.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "„Ratusz… Arsenał”.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "O, bliżej. Ale jeszcze za bardzo ci zależy.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Ludzie się patrzą.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "A wyobraź sobie, że to jest twój głos. Jedziesz do pracy i sam sobie mówisz, gdzie masz wysiąść.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Ja i tak bym przegapiła.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Czekaj. A my dokąd w ogóle jedziemy?",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "…Na Ratusz.",
+     "mowa": "Na Ratusz.",
+     "pauza": 1
+    }
+   ]
+  },
+  {
+   "id": "114",
+   "tytul": "Hala metra: trzy kebaby",
+   "stan": "gotowe",
+   "gdzie": "metro-centrum",
+   "metro": true,
+   "ostra": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Damian",
+     "plec": "m",
+     "wiek": 24,
+     "ton": "wiezie kebaby"
+    },
+    {
+     "kto": "Olek",
+     "plec": "m",
+     "wiek": 23,
+     "ton": "wyrównuje kebab"
+    },
+    {
+     "kto": "Pani",
+     "plec": "k",
+     "wiek": 55,
+     "ton": "pilnuje porządku"
+    },
+    {
+     "kto": "Natalia",
+     "plec": "k",
+     "wiek": 23,
+     "ton": "przeprasza za kolegów"
+    },
+    {
+     "kto": "Pan",
+     "plec": "m",
+     "wiek": 50,
+     "ton": "głodny pasażer"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Trzymaj prosto, bo cieknie."
+    },
+    {
+     "o": 1,
+     "tekst": "Trzymam prosto. To kebab jest krzywy.",
+     "pauza": 0.2
+    },
+    {
+     "o": 2,
+     "tekst": "Przepraszam, tu się nie je.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "My nie jemy, proszę pani, my je wieziemy. Na Świętokrzyską.",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "Kolega je.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Ja tylko wyrównuję.",
+     "pauza": 0.3
+    },
+    {
+     "o": 3,
+     "tekst": "Boże, przepraszam panią za nich.",
+     "pauza": 0.2
+    },
+    {
+     "o": 2,
+     "tekst": "Pani też ma sos na szaliku.",
+     "pauza": 0.35
+    },
+    {
+     "o": 3,
+     "tekst": "Gdzie? O kurwa. Przepraszam.",
+     "pauza": 0.25
+    },
+    {
+     "o": 4,
+     "tekst": "A skąd to, jeśli można spytać?",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "Od Lessiego.",
+     "pauza": 0.3
+    },
+    {
+     "o": 4,
+     "tekst": "Mieszany?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Mieszany, na cienkim.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Pan ich jeszcze zachęca!",
+     "pauza": 0.15
+    },
+    {
+     "o": 4,
+     "tekst": "Ja tylko pytam. Od rana nic nie jadłem.",
+     "pauza": 0.25
+    }
+   ]
+  },
+  {
+   "id": "125",
+   "tytul": "Peron metra: ból głowy i Natolin",
+   "stan": "gotowe",
+   "metro": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Mama",
+     "plec": "k",
+     "wiek": 52,
+     "ton": "zachwycona osiemnastką"
+    },
+    {
+     "kto": "Syn",
+     "plec": "m",
+     "wiek": 23,
+     "ton": "boli go głowa"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Bardzo ładna była ta osiemnastka."
+    },
+    {
+     "o": 1,
+     "tekst": "Mamo, ciszej. Strasznie boli mnie głowa, a my jeszcze musimy dojechać na Natolin.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "Ja mówię normalnie.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Wiem.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Wujek Leszek tak ładnie śpiewał.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Mhm.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Ty też śpiewałeś.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Co ja śpiewałem?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Z wujkiem. Na krześle.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Na krześle siedziałem?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Stałeś.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "O Boże.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Ciocia ma wszystko nagrane. Wyśle na grupę.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Na którą grupę?",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "Na rodzinną. Babcia już dała serduszko.",
+     "pauza": 0.35
+    }
+   ]
+  },
+  {
    "id": "183",
    "tytul": "Paczkomat: skrytka na samej górze",
    "stan": "gotowe",
@@ -8254,6 +8741,1060 @@
      "o": 1,
      "tekst": "Też by mogło wygrać.",
      "pauza": 0.45
+    }
+   ]
+  },
+  {
+   "id": "205",
+   "tytul": "Larpuje prezesa",
+   "stan": "gotowe",
+   "strefy": [
+    "stolik"
+   ],
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Szymon",
+     "plec": "m",
+     "wiek": 29,
+     "ton": "zna kolegę z magazynu"
+    },
+    {
+     "kto": "Ala",
+     "plec": "k",
+     "wiek": 28,
+     "ton": "wie, co to larpowanie"
+    },
+    {
+     "kto": "Kolega",
+     "plec": "m",
+     "wiek": 33,
+     "ton": "udaje prezesa przez telefon"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Z kim on gada?"
+    },
+    {
+     "o": 1,
+     "tekst": "Z nikim. On larpuje.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Co robi?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Udaje, że ma firmę.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Tak, dopnijmy to do piątku. Nie, budżet jest elastyczny.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "On u nas na magazynie robi.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "No robi. Ale tu przychodzi jako prezes.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "A po co?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Podobno przy sąsiednim stoliku kiedyś usiadł inwestor.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "I co?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Też larpował.",
+     "pauza": 0.5
+    }
+   ]
+  },
+  {
+   "id": "206",
+   "tytul": "Książunio tu jadł",
+   "stan": "gotowe",
+   "strefy": [
+    "kolejka"
+   ],
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Marta",
+     "plec": "k",
+     "wiek": 38,
+     "ton": "je tu od ośmiu lat"
+    },
+    {
+     "kto": "Bartek",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "nagrywa kolejkę"
+    },
+    {
+     "kto": "Pani z kolejki",
+     "plec": "k",
+     "wiek": 55,
+     "ton": "słyszy o innym barze"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Przepraszam, za czym państwo stoją?"
+    },
+    {
+     "o": 1,
+     "tekst": "Książunio tu był.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Jest w środku?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Nie, we wtorek był. Powiedział, że dobre.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "A co?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Schabowy.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Ja tu jem od ośmiu lat. Nikogo nigdy nie było.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "I jaki jest?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Dobry.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "No widzi pani. To się zgadza.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Ile pan stoi?",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Dwie godziny.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Za schabowym?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Ja w sumie nie jem mięsa. Ja nagrywam.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "A ja mam tylko pół godziny przerwy.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "To niech pani pójdzie naprzeciwko. Tam też jest dobrze i nikt nie wie.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Gdzie naprzeciwko?",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "O nie.",
+     "pauza": 0.5
+    }
+   ]
+  },
+  {
+   "id": "207",
+   "tytul": "Dwóch ojców i „Misia Krysia”",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Konrad",
+     "plec": "m",
+     "wiek": 34,
+     "ton": "zmęczony ojciec z wózkiem"
+    },
+    {
+     "kto": "Tomek",
+     "plec": "m",
+     "wiek": 33,
+     "ton": "drugi zmęczony ojciec"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "U was też Misia Krysia?"
+    },
+    {
+     "o": 1,
+     "tekst": "Czternaście razy wczoraj.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Która?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Ta z nocnikiem.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "O, ta z nocnikiem jest akurat niezła.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "No najlepsza z tych wszystkich.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Bo ta na basenie to jest naciągana.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Mnie denerwuje, że ona ma zawsze posprzątane.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "I rodzice tacy spokojni.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Oni coś biorą.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Żona pyta, co ostatnio obejrzałem. Ja mówię: „Misia Krysia u dentysty”.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "I co ona?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Mówi, że bez niej oglądam.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "A twój gdzie jest?",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "Śpi. Już od godziny.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "To co ty masz włączone w telefonie?",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "…Chcę zobaczyć, jak się skończy.",
+     "mowa": "Chcę zobaczyć, jak się skończy.",
+     "pauza": 1
+    }
+   ]
+  },
+  {
+   "id": "209",
+   "tytul": "Potworek przy torebce",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Nikola",
+     "plec": "k",
+     "wiek": 20,
+     "ton": "śmieje się z maskotki"
+    },
+    {
+     "kto": "Wiktoria",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "ma potworka przy torebce"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ty jeszcze to nosisz?"
+    },
+    {
+     "o": 1,
+     "tekst": "Co?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Tego potworka.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Dałam za niego trzysta złotych.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Kiedy?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Wtedy, kiedy wszyscy.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Moja babcia ma już takiego przy kluczach.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Oryginalnego?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Z bazaru. Ma jedno oko wyżej.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "…Mój też ma jedno wyżej.",
+     "mowa": "Mój też ma jedno wyżej.",
+     "pauza": 1
+    },
+    {
+     "o": 0,
+     "tekst": "Pokaż. Wiktoria, on ma sześć palców.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Ile powinien mieć?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Nie wiem, ale nie tyle.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Ja go i tak lubię.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Babcia swojego też.",
+     "pauza": 0.35
+    }
+   ]
+  },
+  {
+   "id": "210",
+   "tytul": "Bilety na Burrito Hemingwaya",
+   "stan": "gotowe",
+   "ostra": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ola",
+     "plec": "k",
+     "wiek": 24,
+     "ton": "chce bilety"
+    },
+    {
+     "kto": "Franek",
+     "plec": "m",
+     "wiek": 24,
+     "ton": "daleko w kolejce"
+    },
+    {
+     "kto": "Julek",
+     "plec": "m",
+     "wiek": 23,
+     "ton": "czwarty w kolejce, nie pamięta hasła"
+    },
+    {
+     "kto": "Hela",
+     "plec": "k",
+     "wiek": 25,
+     "ton": "panikuje"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Który masz numer w kolejce?"
+    },
+    {
+     "o": 1,
+     "tekst": "Osiemdziesiąt cztery tysiące trzysta dwanaście.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Ja sto dziesięć tysięcy.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Ja mam cztery.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Tysiące?",
+     "pauza": 0.2
+    },
+    {
+     "o": 2,
+     "tekst": "Nie. Cztery.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Stary, nie dotykaj niczego.",
+     "pauza": 0.6
+    },
+    {
+     "o": 3,
+     "tekst": "Nie odświeżaj!",
+     "pauza": -0.1
+    },
+    {
+     "o": 2,
+     "tekst": "Nie odświeżam. O, wpuściło mnie.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Bierz cztery. Płyta.",
+     "pauza": 0.05
+    },
+    {
+     "o": 2,
+     "tekst": "Ile kosztuje płyta?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Nieważne, bierz!",
+     "pauza": 0.05
+    },
+    {
+     "o": 2,
+     "tekst": "Pisze, żebym się zalogował.",
+     "pauza": 0.35
+    },
+    {
+     "o": 3,
+     "tekst": "To się zaloguj.",
+     "pauza": 0.15
+    },
+    {
+     "o": 2,
+     "tekst": "Nie pamiętam hasła.",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "Julek, kurwa.",
+     "pauza": 0.45
+    },
+    {
+     "o": 2,
+     "tekst": "Mam „przypomnij hasło”. Wysłali na maila.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "No to wejdź na maila.",
+     "pauza": 0.1
+    },
+    {
+     "o": 2,
+     "tekst": "…Do maila też nie pamiętam.",
+     "mowa": "Do maila też nie pamiętam.",
+     "pauza": 1
+    },
+    {
+     "o": 3,
+     "tekst": "Ile jest teraz?",
+     "pauza": 0.6
+    },
+    {
+     "o": 2,
+     "tekst": "Sto sześćdziesiąt tysięcy.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "A ty w ogóle lubisz Burrito?",
+     "pauza": 0.7
+    },
+    {
+     "o": 2,
+     "tekst": "Znam dwie piosenki.",
+     "pauza": 0.45
+    }
+   ]
+  },
+  {
+   "id": "211",
+   "tytul": "Znowu Kevin",
+   "stan": "gotowe",
+   "miesiac": 12,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Mama",
+     "plec": "k",
+     "wiek": 46,
+     "ton": "czeka na Kevina"
+    },
+    {
+     "kto": "Syn",
+     "plec": "m",
+     "wiek": 17,
+     "ton": "nastoletni syn"
+    },
+    {
+     "kto": "Tata",
+     "plec": "m",
+     "wiek": 48,
+     "ton": "tylko przechodzi"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "O dwudziestej jest Kevin."
+    },
+    {
+     "o": 1,
+     "tekst": "Mamo, my to mamy na dysku. Bez reklam.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Ale to nie to samo.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "To jest dokładnie to samo.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Ale z telewizji to wszyscy oglądają naraz.",
+     "pauza": 0.2
+    },
+    {
+     "o": 2,
+     "tekst": "Ja w tym roku nie oglądam.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Co roku tak mówisz.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Bo co roku nie oglądam.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Tata, ty stoisz w drzwiach i oglądasz.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Ja tylko przechodzę.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Dwie godziny przechodzisz.",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "Czekam na żelazko.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "Na to, jak dostaje żelazkiem?",
+     "pauza": 0.2
+    },
+    {
+     "o": 2,
+     "tekst": "To jest akurat dobrze zrobione.",
+     "pauza": 0.6
+    }
+   ]
+  },
+  {
+   "id": "212",
+   "tytul": "Szyny były złe",
+   "stan": "gotowe",
+   "strefy": [
+    "przystanek"
+   ],
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pan",
+     "plec": "m",
+     "wiek": 55,
+     "ton": "pasażer, zna internet"
+    },
+    {
+     "kto": "Pani",
+     "plec": "k",
+     "wiek": 45,
+     "ton": "czeka na tramwaj"
+    },
+    {
+     "kto": "Chłopak",
+     "plec": "m",
+     "wiek": 20,
+     "ton": "żartuje z szyn"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Długo pani czeka?"
+    },
+    {
+     "o": 1,
+     "tekst": "Piętnaście minut. Coś jest z szynami.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Szyny były złe?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Słucham?",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Nic, nic.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "A podwozie?",
+     "pauza": 0.7
+    },
+    {
+     "o": 2,
+     "tekst": "…Podwozie też było złe.",
+     "mowa": "Podwozie też było złe.",
+     "pauza": 1
+    },
+    {
+     "o": 0,
+     "tekst": "No właśnie.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Panowie są z Tramwajów?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Nie, proszę pani. My z internetu.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "To kiedy przyjedzie?",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Tego w internecie nie ma.",
+     "pauza": 0.45
+    }
+   ]
+  },
+  {
+   "id": "213",
+   "tytul": "Tata gotuje jak Makowicz",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Asia",
+     "plec": "k",
+     "wiek": 22,
+     "ton": "córka, dziwi się koperkowi"
+    },
+    {
+     "kto": "Paweł",
+     "plec": "m",
+     "wiek": 24,
+     "ton": "syn, mieszka z tatą kucharzem"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Po co tacie sześć pęczków koperku?"
+    },
+    {
+     "o": 1,
+     "tekst": "Bo ogląda Makowicza.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Znowu?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "On już tak mówi. Wczoraj wszedł do kuchni i powiedział „drodzy państwo”.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Do kogo?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Do kota.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "A co ugotował?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Jajecznicę. Ale dwadzieścia minut opowiadał o Austro-Węgrzech.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "I dobra?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Zimna.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Mama co na to?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Kupiła mu koszulę w papugi.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "To już nie ma powrotu.",
+     "pauza": 0.5
+    }
+   ]
+  },
+  {
+   "id": "214",
+   "tytul": "Eurowizja: kto nam nie dał punktów",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Bożena",
+     "plec": "k",
+     "wiek": 62,
+     "ton": "obrażona o punkty"
+    },
+    {
+     "kto": "Irek",
+     "plec": "m",
+     "wiek": 64,
+     "ton": "jej mąż"
+    },
+    {
+     "kto": "Kasia",
+     "plec": "k",
+     "wiek": 32,
+     "ton": "dorosła córka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Niemcy nam nie dali."
+    },
+    {
+     "o": 1,
+     "tekst": "Niemcy dali.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Trzy.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "No to dali.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Trzy to tak, jakby nie dali. A ile tam naszych mieszka!",
+     "pauza": 0.15
+    },
+    {
+     "o": 2,
+     "tekst": "Mamo, bo na siebie nie można głosować.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Oni nie na siebie, oni na nas.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "A my komu daliśmy?",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Ukrainie.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "A Ukraina nam?",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "Też.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "No i to są ludzie. A Szwecja?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Szwecja to je pizzę z kebabem, czego ty od nich chcesz.",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "A sama piosenka wam się podobała?",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Która?",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Nasza.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "…Sukienkę miała ładną.",
+     "mowa": "Sukienkę miała ładną.",
+     "pauza": 1.1
+    }
+   ]
+  },
+  {
+   "id": "215",
+   "tytul": "Który Wiedźmin jest prawdziwy",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Leszek",
+     "plec": "m",
+     "wiek": 32,
+     "ton": "wierzy tylko książce"
+    },
+    {
+     "kto": "Oskar",
+     "plec": "m",
+     "wiek": 29,
+     "ton": "gracz"
+    },
+    {
+     "kto": "Mikołaj",
+     "plec": "m",
+     "wiek": 27,
+     "ton": "wrażliwy, ogląda serial"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Prawdziwy jest z książki."
+    },
+    {
+     "o": 1,
+     "tekst": "Prawdziwy jest z gry.",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "Ja lubię tego z serialu.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Którego?",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Pierwszego.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "A tego drugiego?",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Drugiego nie widziałem. Nie jestem gotowy.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "A ten polski? Z telewizji?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Ze smokiem?",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "Jakim smokiem?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Nie pokazuj mu. On jest wrażliwy.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Ja wam powiem tak: ja w trójce spędziłem czterysta godzin.",
+     "pauza": 0.45
+    },
+    {
+     "o": 2,
+     "tekst": "I uratowałeś Ciri?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Nie. Grałem w karty.",
+     "pauza": 0.5
     }
    ]
   }
