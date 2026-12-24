@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { P, along, across } from './metro-frame.js';
 
-const W = 2048, H = 2048, NAVY = '#1b3a73', PAPER = '#ecebe4', INK = '#16264d';
+const W = 2048, H = 3072, NAVY = '#1b3a73', PAPER = '#ecebe4', INK = '#16264d';
 const F = (px, w = 500) => `${w} ${px}px "Helvetica Neue", Arial, sans-serif`;
 const STOPS = ['Kabaty', 'Natolin', 'Imielin', 'Stokłosy', 'Ursynów', 'Służew', 'Wilanowska', 'Wierzbno', 'Racławicka', 'Pole Mokotowskie', 'Politechnika', 'Centrum', 'Świętokrzyska', 'Ratusz Arsenał', 'Dworzec Gdański', 'Plac Wilsona', 'Marymont', 'Słodowiec', 'Stare Bielany', 'Wawrzyszew', 'Młociny'];
 const SHOPS = [['KSERO PASAŻ', '#e9c51f', '#1a1a1a', 'papier'], ['TELEFONY · SERWIS', '#d8362f', '#ffffff', 'szkło'], ['KSIĘGARNIA POD PERONEM', '#7c1f2d', '#fff3da', 'książki'], ['PUNKT INFORMACJI', '#c8202b', '#ffffff', 'biuro'], ['KWIATY STOKROTKA', '#2f7d4a', '#ffffff', 'kwiaty'], ['KRAWCOWA OD RĘKI', '#3a3f55', '#ffffff', 'ubrania'], ['OPTYK SOCZEWKA', '#1f6d8c', '#ffffff', 'szkło'], ['ODZIEŻ MODNA NITKA', '#17171a', '#f3efe6', 'ubrania']];
@@ -14,7 +14,8 @@ export function print() {
   if (atlas) return atlas;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), at = {}; let x = 0, y = 0, row = 0;
   g.fillStyle = '#888'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
-  const put = (key, w, h, draw) => { if (x + w + 4 > W) { x = 0; y += row + 4; row = 0; } g.save(); g.translate(x + 2, y + 2); g.beginPath(); g.rect(-1, -1, w + 2, h + 2); g.clip(); draw(w, h); g.restore(); at[key] = [(x + 3) / W, 1 - (y + 1 + h) / H, (x + 1 + w) / W, 1 - (y + 3) / H, w / h]; x += w + 4; row = Math.max(row, h); };
+  const queue = [], put = (...q) => queue.push(q); // układane na końcu od najwyższych, żeby nie marnować wierszy
+  const place = (key, w, h, draw) => { if (x + w + 4 > W) { x = 0; y += row + 4; row = 0; } g.save(); g.translate(x + 2, y + 2); g.beginPath(); g.rect(-1, -1, w + 2, h + 2); g.clip(); draw(w, h); g.restore(); at[key] = [(x + 3) / W, 1 - (y + 1 + h) / H, (x + 1 + w) / W, 1 - (y + 3) / H, w / h]; x += w + 4; row = Math.max(row, h); };
   const fill = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(a, b, w, h); }, text = (s, a, b, c, f, al = 'left', max) => { g.font = f; g.fillStyle = c; g.textAlign = al; g.fillText(s, a, b, max); };
   const arrow = (a, b, r, dir, c) => { g.strokeStyle = c; g.lineWidth = r * 0.24; g.beginPath(); g.moveTo(a - dir * r, b); g.lineTo(a + dir * r, b); g.moveTo(a + dir * r * 0.25, b - r * 0.7); g.lineTo(a + dir * r, b); g.lineTo(a + dir * r * 0.25, b + r * 0.7); g.stroke(); };
   // Długa tablica na licu galerii: nazwa stacji, niżej sąsiednie i kierunek jazdy. d = 1: jazda w prawo.
@@ -49,6 +50,11 @@ export function print() {
     if (i % 3 === 0) { g.beginPath(); g.arc(w * 0.8, h * 0.34, 44, 0, 7); g.fill(); g.globalAlpha = 0.35; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(w * 0.6, h * (0.75 + k * 0.08), 190, 9, 0, 0, 7); g.fill(); } } else if (i % 3 === 1) { g.beginPath(); g.moveTo(300, 200); g.lineTo(312, 60); g.lineTo(352, 60); g.lineTo(364, 200); g.fill(); g.fillRect(314, 34, 36, 22); } else { g.globalAlpha = 0.5; for (let k = 0; k < 9; k++) g.fillRect(250 + k * 15, h / 2 - 20 - ((k * 29) % 50), 9, 40 + ((k * 58) % 100)); }
     g.globalAlpha = 1; text(a, 22, 84, fg, F(44, 800), 'left', 330); text(b, 22, 134, fg, F(25, 500));
   }));
+  // Ekrany pionowe (po trzy nad wylotami schodów) i czarny front na galerii.
+  ADS.forEach(([a, b, bg, fg], i) => put(`ekran${i}`, 200, 346, (w, h) => { const v = g.createLinearGradient(0, 0, w * 0.4, h); v.addColorStop(0, bg); v.addColorStop(1, i % 2 ? '#101528' : bg); g.fillStyle = v; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.globalAlpha = 0.85; if (i % 2) { g.beginPath(); g.arc(w / 2, 220, 62, 0, 7); g.fill(); } else for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(30 + k * 36, 300 - k * 26, 26, 70, 0.5, 0, 7); g.globalAlpha = 0.25 + k * 0.13; g.fill(); } g.globalAlpha = 1; text(a, w / 2, 52, fg, F(32, 800), 'center', w - 20); text(b, w / 2, 94, fg, F(19), 'center', w - 20); }));
+  put('pasaż', 620, 200, (w, h) => { fill('#f3f1ea', 0, 0, w, h); text('PASAŻ HANDLOWY', w / 2, 46, '#c01f2a', F(56, 800), 'center', w - 30); SHOPS.slice(0, 6).forEach(([n, c], i) => { fill(c, 30 + i * 96, 96, 80, 80); g.fillStyle = '#fff'; g.beginPath(); g.arc(70 + i * 96, 136, 20, 0, 7); g.fill(); }); });
+  put('moda', 700, 330, (w, h) => { fill('#0b0b0d', 0, 0, w, h); text('ULICA MODY', w / 2, 92, '#e9e6df', '500 74px Georgia, serif', 'center'); for (let i = 0; i < 5; i++) { const a = 90 + i * 130, c = ['#b3202c', '#d9d4c8', '#b3202c', '#5d6a86', '#b3202c'][i]; g.fillStyle = '#c99c7f'; g.beginPath(); g.arc(a, 168, 11, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(a - 9, 180); g.lineTo(a + 9, 180); g.lineTo(a + 32, 268); g.lineTo(a - 32, 268); g.fill(); g.fillStyle = '#c99c7f'; g.fillRect(a - 9, 268, 5, 40); g.fillRect(a + 4, 268, 5, 40); } });
+  queue.sort((a, b) => b[2] - a[2]).forEach((q) => place(...q)); if (y + row > H) console.warn('metro-print: atlas za mały', y + row);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (atlas = { t, at, ads: ADS.length, shops: SHOPS.length });
 }
 

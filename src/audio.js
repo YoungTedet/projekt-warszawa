@@ -1,5 +1,7 @@
 import { fountains } from './data/fountains.js';
 import { Places } from './audio-places.js';
+import { current as metro, TRAIN } from './underground/metro-sim.js';
+import { P as metroAt, ST as metroST } from './underground/metro-frame.js';
 
 // Dźwięki syntezowane w WebAudio, bez plików. Startują po pierwszym geście użytkownika, klawisz M je wycisza.
 // Pętle szumu mają stałe węzły i zmieniane głośności; krótkie zdarzenia (kroki, dzwonki, ptaki) powstają na bieżąco.
@@ -19,6 +21,7 @@ export class Sound {
     const b = (this.noise = x.createBuffer(1, x.sampleRate * 3, x.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
     this.loop('roll', 'bandpass', 420, 0.7); this.loop('rattle', 'bandpass', 1900, 1.4); this.loop('grind', 'bandpass', 2900, 3.5); this.loop('slide', 'bandpass', 1250, 1.6); this.loop('squeak', 'bandpass', 2600, 9); this.loop('whir', 'bandpass', 3100, 6);
     this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5); this.loop('wind', 'bandpass', 700, 0.5); this.loop('leaves', 'bandpass', 3400, 0.4); this.loop('water', 'bandpass', 2300, 0.45); this.loop('splash', 'bandpass', 700, 0.6);
+    this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6);
     this.voices = Array.from({ length: 5 }, () => this.vehicle()); this.tram = this.tramVoice();
     setTimeout(() => this.babble(), 50);
   }
@@ -48,7 +51,8 @@ export class Sound {
     const S = this.rider ?? {}, k = S.impact ?? 0.4, wood = this.ground === 'drewno' ? 0.62 : 1, soft = this.ground === 'trawa'; // deski tarasu odpowiadają niżej, trawa tłumi stuk
     if (type === 'pop') { const p = 0.45 + 0.55 * d.power, v = 0.94 + rnd() * 0.12; if (!soft) { this.hit(1500 * v * wood, 0.05 + 0.02 * p, p, 1.3); this.hit(3400 * v, 0.018, 0.4 * p, 0.9); } this.hit(300 * v * wood, 0.09, 0.8 * p, 2); this.tone(215 * v * wood, 0.05, 0.27 * p, { bend: 0.6 }); }
     else if (type === 'touch') { const v = 0.95 + rnd() * 0.1; this.hit((260 + 120 * (1 - k)) * wood * v, 0.12 + 0.1 * k, 0.5 + 1.1 * k, 1.4); if (!soft) { this.hit(1700 * v, 0.045, 0.25 + 0.5 * k, 0.8); this.hit(2500 * v, 0.03, 0.12 + 0.2 * k, 1.5, 'bandpass', { delay: 0.012 + 0.016 * rnd() }); } this.hit(420 * wood, 0.07, 0.3 + 0.4 * k, 2, 'bandpass', { delay: 0.018 + 0.02 * rnd() }); this.tone(95 * wood, 0.1, 0.35 * k, { bend: 0.6 }); }
-    else if (type === 'catch') this.hit(d.perfect ? 1050 : 800, 0.05, 0.6, 2.4); else if (type === 'grind') this.clank(!!S.grind?.rail);
+    else if (type === 'kerb') { const g = d.scrape ? 0.35 : 0.35 + (d.k ?? 0.3); this.hit(950, 0.04, g, 1.8); this.hit(330, 0.07, g * 0.9, 1.6); if (d.scrape) this.hit(1500, 0.22, 0.2, 0.9, 'bandpass', { slide: 0.75 }); else this.hit(880, 0.04, g * 0.8, 1.8, 'bandpass', { delay: 0.41 / Math.max(1.2, S.v ?? 2) }); } // koło o kamień; przy zjeździe druga oś chwilę później
+    else if (type === 'catch') this.hit(d.perfect ? 1050 : 800, 0.05, 0.6, 2.4); else if (type === 'grind') { if (d.swap) this.hit(S.grind?.rail ? 2100 : 1300, 0.05, 0.35, 3); else this.clank(!!S.grind?.rail); }
     else if (type === 'revert') { this.hit(1300, 0.3, 0.34, 1.1, 'bandpass', { slide: 0.72 }); this.hit(2300, 0.22, 0.07, 6, 'bandpass', { slide: 1.15 }); } else if (type === 'clatter') { const g = d.k ?? 0.4; this.hit(900 + rnd() * 700, 0.05, 0.55 * g, 2); this.hit(330, 0.06, 0.4 * g, 2); if (rnd() < 0.5) this.hit(1900, 0.04, 0.3 * g, 3, 'bandpass', { delay: 0.05 }); } else if (type === 'link') this.hit(1200, 0.03, 0.12, 2);
     else if (type === 'bail') { this.hit(180, 0.3, 1.2, 0.8); this.hit(800, 0.18, 0.5); this.hit(420, 0.35, 0.22, 0.6, 'bandpass', { delay: 0.12, slide: 0.6 }); }
     else if (type === 'push') { this.hit(620, 0.05, 0.22, 1); this.hit(1500, 0.2, 0.09, 0.6, 'bandpass', { delay: 0.05, slide: 0.6 }); } else if (type === 'step') this.step('plyty', 0.8);
@@ -64,7 +68,7 @@ export class Sound {
     this.set('roll', roll * (0.10 + 0.24 * rough) * two, 230 + roll * 360 + rough * 60); this.set('rattle', roll * roll * (0.02 + 0.09 * rough) * two, 1500 + 900 * roll);
     this.set('slide', sl * (0.22 + 0.2 * rough), 950 + 90 * (s?.v ?? 0)); this.set('squeak', sl * sl * (this.ground === 'beton' ? 0.10 : 0.03), 2100 + 130 * (s?.v ?? 0));
     const G = s?.state === 'grind' ? s.grind : null, wood = G && G.kind === 'slide', q = clamp(0.3 + (s?.v ?? 0) / 6); // osie po stali świszczą, po betonie chrzęszczą; blat ślizga się głuszej
-    this.set('grind', G ? (G.rail ? 0.32 : 0.24) * q * (wood ? 0.55 : 1) : 0, G ? (G.rail ? 2700 + 130 * s.v : 1150 + 60 * s.v) * (wood ? 0.6 : 1) : undefined);
+    this.set('grind', G ? (G.rail ? 0.32 : G.e.kerb ? 0.4 : 0.24) * q * (wood ? 0.55 : 1) : 0, G ? (G.rail ? 2700 + 130 * s.v : (G.e.kerb ? 880 : 1150) + 60 * s.v) * (wood ? 0.6 : 1) : undefined);
     this.set('whir', s?.state === 'air' ? 0.035 * clamp(s.v / 6) : 0, 2600 + 160 * (s?.v ?? 0), 0.08); // kółka kręcą się dalej w powietrzu
   }
   // Fugi pod kółkami: przednia oś, potem tylna.
@@ -85,7 +89,7 @@ export class Sound {
   bell(x, z, n = 2) { const o = this.at(x, z, 130, 3); if (!o) return; for (let i = 0; i < n; i++) for (const [r, a, t] of [[1, 0.30, 0.9], [2.76, 0.18, 0.5], [5.4, 0.10, 0.25], [8.9, 0.05, 0.12]]) this.tone(1180 * r, t, a, { to: o.to, delay: o.delay + i * 0.19, attack: 0.001 }); }
   pass(sim, dt) {
     const L = this.me, now = this.ctx.currentTime, hear = (x, z, vx, vz) => { const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz, L.y) + 0.5, vr = ((vx - L.vx) * dx + (vz - L.vz) * dz) / d, side = Math.cos(L.yaw) * dx - Math.sin(L.yaw) * dz; return { d, dop: C / (C + vr), pan: clamp((side / (d + 2)) * 0.9, -0.9, 0.9) }; };
-    if (L.y < 60) {
+    if (L.y < 60 && L.y > -6) {
       const near = sim.cars.filter((c) => Math.abs(c.fx - L.x) < 75 && Math.abs(c.fz - L.z) < 75).map((c) => [Math.hypot(c.fx - L.x, c.fz - L.z) - c.v * 1.5, c]).sort((a, b) => a[0] - b[0]).slice(0, this.voices.length).map((q) => q[1]), idle = this.voices.filter((v) => !near.includes(v.car)); for (const c of near) if (!this.voices.some((v) => v.car === c)) { const v = idle.pop(); if (v) { v.car = c; v.fresh = true; } }
       for (const v of this.voices) {
         const c = v.car; if (!c || !near.includes(c)) { v.g.setTargetAtTime(0, now, 0.12); if (c && !near.includes(c)) v.car = null; continue; }
@@ -93,13 +97,32 @@ export class Sound {
         v.pan.setTargetAtTime(q.pan, now, tc); v.g.setTargetAtTime(((0.045 + 1.5 * (c.v / 13) ** 1.4) * big) / (1 + (q.d / 5) ** 1.5), now, v.fresh ? 0.15 : 0.08); v.rate.setTargetAtTime(q.dop, now, 0.04); v.tf.setTargetAtTime((520 + c.v * 55) * q.dop, now, tc); v.e.setTargetAtTime(rpm * 1.9 * q.dop, now, 0.07); v.ef.setTargetAtTime((130 + 16 * c.v) * q.dop, now, tc); v.eg.setTargetAtTime(elec ? 0.02 : 0.42 / (1 + c.v * 0.16), now, 0.1);
       }
     } else for (const v of this.voices) v.g.setTargetAtTime(0, now, 0.2);
-    let t = null, best = 95; for (const q of sim.trams) for (const p of q.poses) { const d = Math.hypot(p.x - L.x, p.z - L.z, L.y); if (d < best) { best = d; t = q; this.tp = p; } }
+    let t = null, best = L.y > -6 ? 95 : 0; for (const q of sim.trams) for (const p of q.poses) { const d = Math.hypot(p.x - L.x, p.z - L.z, L.y); if (d < best) { best = d; t = q; this.tp = p; } }
     const T = this.tram; if (!t) { T.g.setTargetAtTime(0, now, 0.2); return; }
     const q = hear(this.tp.x, this.tp.z, Math.cos(this.tp.ang) * t.v, Math.sin(this.tp.ang) * t.v), a = Math.abs(wrap(t.poses[0].ang - t.poses.at(-1).ang)), v = clamp(t.v / 11);
     T.pan.setTargetAtTime(q.pan * 0.8, now, 0.08); T.g.setTargetAtTime(1 / (1 + (q.d / 8) ** 1.45), now, 0.1); T.low.g.setTargetAtTime(0.9 * v ** 0.7, now, 0.1); T.low.f.setTargetAtTime((110 + 120 * v) * q.dop, now, 0.1); T.rail.g.setTargetAtTime(0.34 * v, now, 0.1); T.hg.setTargetAtTime(t.v > 0.2 ? 0.035 : 0.012, now, 0.1); T.hum.setTargetAtTime((190 + 62 * t.v) * q.dop, now, 0.12);
     T.sq.setTargetAtTime(a > 0.16 && t.v > 1.2 ? clamp((a - 0.16) * 0.35) * (0.4 + 0.6 * clamp(t.v / 5)) * 0.6 : 0, now, 0.25);
     const was = this.last.tram; if (was?.t === t && was.v < 0.02 && t.v > 0.02) this.bell(t.x, t.z, 2); // odjazd z przystanku
     const ahead = (L.x - t.x) * Math.cos(t.ang) + (L.z - t.z) * Math.sin(t.ang), aside = Math.abs(-(L.x - t.x) * Math.sin(t.ang) + (L.z - t.z) * Math.cos(t.ang)); this.warn = (this.warn ?? 0) - dt; if (ahead > 0 && ahead < 26 && aside < 2.2 && L.y < 3 && t.v > 1 && this.warn < 0) { this.warn = 1.6; this.bell(t.x, t.z, 4); } this.last.tram = { t, v: t.v };
+  }
+
+  // ---------- metro ----------
+  // Pociąg (dudnienie, szum szyn, hamulce), podmuch z tunelu, szum hali i schodów ruchomych oraz drzwi, sygnał, bramki i windy z MetroSim.events.
+  metro(e, deep) {
+    const S = metro.sim; if (!S || !this.loops.metroLow) return; const [s, t] = metroST(e.x, e.z), off = Math.hypot(Math.max(0, -60 - s, s - 145), Math.max(0, Math.abs(t) - 26)), k = off > 40 ? 0 : deep * (1 - off / 40); let low = 0, rail = 0, brake = 0;
+    if (k) for (const q of S.trains) if (q.on) { const d = Math.max(0, Math.abs(q.s - s) - TRAIN.length / 2), g = 1 / (1 + (Math.hypot(d, (e.y + 14.5) * 1.6, (t - q.t) * 0.6) / 14) ** 1.4), v = clamp(q.v / 14); low += g * v ** 0.8; rail += g * v; brake += q.a < 0 && q.v > 0.4 && q.v < 5 ? g * (1 - q.v / 5) : 0; }
+    this.set('metroLow', 1.5 * k * clamp(low), 70 + 70 * clamp(low), 0.12); this.set('metroRail', 0.32 * k * clamp(rail), 420 + 500 * clamp(rail), 0.12); this.set('metroBrake', 0.10 * k * clamp(brake), 2300 + 700 * clamp(brake), 0.1); this.set('metroGust', 0.35 * k * S.wind, 300 + 380 * S.wind, 0.2); this.set('metroAir', 0.10 * k, 240, 0.5);
+    for (const q of S.events.splice(0)) {
+      if (!k) continue; const tr = q.i === undefined ? null : S.trains[q.i];
+      for (const at of tr ? [-2, 0, 2].map((c) => tr.s + c * TRAIN.car) : [q.s]) {
+        const [x, z] = metroAt(at, tr ? tr.t : q.t), o = this.at(x, z, tr ? 60 : 22, (tr ? -14.5 : q.y) + 1.4); if (!o) continue; const w = { to: o.to, delay: o.delay };
+        if (q.kind === 'sygnał') for (let i = 0; i < 6; i++) this.tone(i % 2 ? 880 : 1175, 0.2, 0.16, { ...w, delay: o.delay + i * 0.32, type: 'triangle', attack: 0.01 });
+        else if (q.kind === 'drzwi') { this.hit(2600, 0.5, 0.35, 0.6, 'bandpass', { ...w, slide: 0.5 }); this.hit(240, 0.16, 0.7, 1.2, 'lowpass', { ...w, delay: o.delay + 1.5 }); }
+        else if (q.kind === 'stop') this.hit(3400, 0.9, 0.4, 0.5, 'highpass', { ...w, slide: 0.6 });
+        else if (q.kind === 'bramka') { this.tone(1760, 0.09, 0.14, w); this.hit(900, 0.12, 0.35, 1.5, 'bandpass', { ...w, delay: o.delay + 0.08 }); }
+        else if (q.kind === 'winda') { this.tone(988, 0.5, 0.16, w); this.tone(784, 0.7, 0.14, { ...w, delay: o.delay + 0.22 }); }
+      }
+    }
   }
 
   // ---------- ludzie, ptaki, grajek, zegar ----------
@@ -143,12 +166,12 @@ export class Sound {
     const p = this.me ?? { ...e, vx: 0, vz: 0 }, dx = e.x - p.x, dz = e.z - p.z, moved = Math.hypot(dx, dz), jump = moved > 4, k = Math.min(1, dt * 8); this.me = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, vx: jump ? 0 : p.vx + (dx / dt - p.vx) * k, vz: jump ? 0 : p.vz + (dz / dt - p.vz) * k };
     this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = this.places.at(e.x, e.z); this.green = this.places.trees(e.x, e.z); }
     if (!jump && !e.flying) { if (e.board) this.joints(moved); else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
-    const T = e.traffic, low = 1 / (1 + e.y / 45); if (T?.sim && this.voices && slow) this.pass(T.sim, 0.1);
+    const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); if (T?.sim && this.voices && slow) this.pass(T.sim, 0.1);
     if (slow) {
-      const near = T ? T.loudness(e.x, e.z) : 0, day = e.night ? 0.45 : e.golden ? 0.9 : 1; this.set('city', (0.46 + 0.56 * near) * day * (0.45 + 0.55 / (1 + e.y / 200)) * (1 - 0.35 * this.green), 170 + 80 * near, 0.4); this.set('hum', (0.036 + 0.1 * near) * day * (1 - 0.4 * this.green), 430, 0.4); this.set('wind', Math.min(0.14, e.y / 800), 500 + Math.min(500, e.y * 2), 0.4); this.set('leaves', 0.028 * this.green * (0.6 + 0.4 * Math.sin(this.t * 0.4)) * low, 3200, 0.5);
+      const near = T ? T.loudness(e.x, e.z) : 0, day = (e.night ? 0.45 : e.golden ? 0.9 : 1) * (1 - 0.92 * deep); this.metro(e, deep); this.set('city', (0.46 + 0.56 * near) * day * (0.45 + 0.55 / (1 + e.y / 200)) * (1 - 0.35 * this.green), 170 + 80 * near, 0.4); this.set('hum', (0.036 + 0.1 * near) * day * (1 - 0.4 * this.green), 430, 0.4); this.set('wind', Math.min(0.14, e.y / 800), 500 + Math.min(500, e.y * 2), 0.4); this.set('leaves', 0.028 * this.green * (0.6 + 0.4 * Math.sin(this.t * 0.4)) * low, 3200, 0.5);
       let wet = 0; for (const f of this.pools) { const d = Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - f.r); if (d < 70) wet += Math.min(1, f.r / 6) / (1 + (d / 5) ** 1.7); } this.set('water', Math.min(0.24, wet * 0.2) * low, 2300, 0.3); this.set('splash', Math.min(0.2, wet * 0.16) * low, 700, 0.3); // fontanny
       if (T?.idlers) { const I = T.idlers; let q = 0; for (const a of I.people) if (a.live && /[tT]alk|Drink|listen/.test(a.clip)) { const d = Math.hypot(a.x - e.x, a.z - e.z); if (d < 40) q += 1 / (2 + (d / 3) ** 2); } this.set('people', Math.min(0.75, q * 0.42) * low, 1500 + 1500 * Math.min(1, q), 0.3); for (const s of I.sounds) if (e.y < 30) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.flap(f); } }
-      if (e.y < 40 && rnd() < 0.1 * (e.night ? 0.12 : 0.55) * this.green * (e.golden ? 1.7 : 1)) this.bird(this.green, e.night, e.golden); if (!e.night && rnd() < 0.1 * (e.golden ? 0.16 : 0.07)) this.swift();
+      if (e.y < 40 && deep < 0.5 && rnd() < 0.1 * (e.night ? 0.12 : 0.55) * this.green * (e.golden ? 1.7 : 1)) this.bird(this.green, e.night, e.golden); if (!e.night && deep < 0.5 && rnd() < 0.1 * (e.golden ? 0.16 : 0.07)) this.swift();
       const now = new Date(), h = now.getHours(); if (this.last.hour === undefined) this.last.hour = h; if (h !== this.last.hour) { this.last.hour = h; this.strike(h % 12 || 12); }
     }
   }

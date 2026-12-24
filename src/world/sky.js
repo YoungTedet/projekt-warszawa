@@ -14,7 +14,8 @@ export const TIMES = [
   { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffa257', sunI: 5.6, sky: '#bccbe8', skyI: 1.30, disk: 0.008, ev: 2.40, tone: [1.30, 1.24], bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], haze: 4200, cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#8c97bd', skyI: 0.85, disk: 0.02, ev: 2.1, tone: [1.22, 1.08], bloom: 0.32, top: '#0b1738', mid: '#1a2b58', low: '#37476e', glow: '#7f9cc0', glowI: 0.5, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
 ];
-const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46, NEAR_SIZE = 3072, FAR_SIZE = 4096;
+const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
+const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni
 const UP = 0.62; // tekstura chmur: v = (wysokość / 90°)^UP, gęściej przy horyzoncie
 
 // Chmury kłębiaste: przejście promienia przez warstwę 1,2–1,9 km, liczone raz dla pory dnia do tekstury dookoła nieba.
@@ -55,7 +56,8 @@ export class Sky {
     // Dwa okna cieni jednego słońca: dalekie na całą okolicę i bliskie, gęste, wokół gracza. Świeci tylko pierwsze światło (light.js),
     // drugie niesie samą mapę cieni. Kolejność ma znaczenie: shader bierze okna po numerach.
     this.sun = new THREE.DirectionalLight(); this.near = new THREE.DirectionalLight('#000', 0);
-    for (const [l, size, bias] of [[this.sun, FAR_SIZE, 0.10], [this.near, NEAR_SIZE, 0.025]]) { l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.normalBias = bias; l.shadow.bias = 0; l.shadow.autoUpdate = false; l.shadow.camera.layers.enable(1); scene.add(l, l.target); } // warstwa 1: siatki kafli rysowane tylko do cieni (World.gather)
+    this.quality = 3; this.reach = 320; this.sizes = SHADOWS[3]; this.wide = true; // opcje graficzne: setShadows() i setFar()
+    for (const [l, size, bias] of [[this.sun, this.sizes[0], 0.10], [this.near, this.sizes[1], 0.025]]) { l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.normalBias = bias; l.shadow.bias = 0; l.shadow.autoUpdate = false; l.shadow.camera.layers.enable(1); scene.add(l, l.target); } // warstwa 1: siatki kafli rysowane tylko do cieni (World.gather)
     for (const [k, l] of [['kwMatA', this.sun], ['kwMatB', this.near]]) { const m = l.shadow.matrix; m.clone = () => m; light[k].value = m; }
     const sm = renderer.shadowMap, draw = sm.render.bind(sm); sm.render = (lights, s, camera) => { if (sm.needsUpdate && s === scene) this.castShadows(draw, camera); else draw(lights, s, camera); };
     this.kinds = new WeakMap(); this.stage = new THREE.Object3D(); this.cache = new Map();
@@ -119,22 +121,30 @@ export class Sky {
     u.sunCol.value.set(t.sun); u.sunDir.value.copy(this.dir); u.disc.value = t.disc; u.night.value = t.id === 'night' ? 1 : 0; u.glowI.value = t.glowI;
     if (t.disc) u.glowDir.value.set(this.dir.x, 0, this.dir.z).normalize(); else u.glowDir.value.set(-0.17, 0, -0.985); // czerwcowa noc: jasno nad północą
     u.tClouds.value = this.bake(t);
-    this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = t.fog;
+    this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = this.wide ? t.fog : [200, 1100]; // bez dalekiego tła mgła zakrywa skraj mapy
     // Wspólny model światła (light.js).
     const S = new THREE.Color(t.sky).multiplyScalar(t.skyI), G = new THREE.Color(t.sun).multiplyScalar(t.sunI * Math.sin(el) * GROUND_ALBEDO), right = new THREE.Vector3(0, 1, 0).cross(this.dir).normalize(), up = this.dir.clone().cross(right), srgb = (c) => new THREE.Color(c).convertLinearToSRGB();
     this.right = right; this.up = up; this.tone = t; this.ev = 0;
     light.kwSunDir.value.set(this.dir.x, this.dir.y, this.dir.z, t.id === 'night' ? 1 : 0); light.kwSkyLight.value.set(S.r, S.g, S.b, GROUND_ALBEDO); light.kwGround.value.set(G.r, G.g, G.b, WALL_ALBEDO / (GROUND_ALBEDO * Math.sin(el)));
-    const h = srgb(t.low), g = srgb(t.glow); light.kwHaze.value.set(h.r, h.g, h.b, t.haze); light.kwGlow.value.set(g.r, g.g, g.b, t.glowI); light.kwTone.value.set(t.tone[0], t.tone[1], 0, 0);
-    light.kwRight.value.set(right.x, right.y, right.z, 1 / (2 * NEAR)); light.kwUp.value.set(up.x, up.y, up.z, 1 / 640); light.kwShade.value.set(t.disk, 1, 1 / NEAR_SIZE, 1 / FAR_SIZE);
+    const h = srgb(t.low), g = srgb(t.glow); light.kwHaze.value.set(h.r, h.g, h.b, this.wide ? t.haze : Math.min(t.haze, 3000)); light.kwGlow.value.set(g.r, g.g, g.b, t.glowI); light.kwTone.value.set(t.tone[0], t.tone[1], 0, 0);
+    light.kwRight.value.set(right.x, right.y, right.z, 1 / (2 * NEAR)); light.kwUp.value.set(up.x, up.y, up.z, 1 / (2 * this.reach)); light.kwShade.value.set(t.disk, this.quality ? 1 : -1, 1 / this.sizes[1], 1 / this.sizes[0]);
     this.maps.setSun(this.dir, t.id === 'night');
     worldUniforms.uBloom.value = t.bloom; worldUniforms.uNight.value = t.night; worldUniforms.uLamps.value = t.id === 'night' ? 1 : 0; worldUniforms.uSkyTop.value.set(t.top); worldUniforms.uSkyLow.value.set(t.low);
     this.refresh();
   }
   refresh() { this.at.x = Infinity; this.nearAt = null; }
+  // Opcje graficzne. quality 0 = bez cieni (kwShade.y = −1 mówi o tym shaderom), range = zasięg okna dalekiego nad ziemią w metrach.
+  setShadows({ quality = this.quality, range = this.reach }) {
+    const sizes = SHADOWS[quality].map((n) => Math.min(n, this.renderer.capabilities.maxTextureSize)), other = sizes.join() !== this.sizes.join(); Object.assign(this, { quality, reach: range, sizes });
+    if (other) for (const [l, n] of [[this.sun, sizes[0]], [this.near, sizes[1]]]) { // mapy o nowym boku powstaną przy najbliższym rysowaniu
+      const S = l.shadow, c = this.cache.get(l); for (const rt of [S.map, c?.rt]) if (rt) { rt.depthTexture?.dispose(); rt.dispose(); } S.map = null; this.cache.delete(l); S.mapSize.set(n, n); }
+    const k = light.kwShade.value; k.y = quality ? 1 : -1; k.z = 1 / sizes[1]; k.w = 1 / sizes[0]; this.range = 0; for (const l of [this.sun, this.near]) l.shadow.needsUpdate = false; this.nearDue = false; this.refresh();
+  }
+  setFar(on) { if (on === this.wide) return; this.wide = on; const t = this.tone; [this.scene.fog.near, this.scene.fog.far] = on ? t.fog : [200, 1100]; light.kwHaze.value.w = on ? t.haze : Math.min(t.haze, 3000); }
   // Pod ziemią (World.setLevel('down')) map cieni słońca nie liczymy; po wyjściu oba okna powstają od nowa.
   close(on) { if (on === !!this.closed) return; this.closed = on; if (on) this.nearDue = this.sun.shadow.needsUpdate = this.near.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = false; else this.refresh(); }
   // Ruchome obiekty są tylko w oknie bliskim, liczonym co drugą klatkę. Z lotu bliskiego nie ma, więc wtedy odświeża się dalekie. W nocy cieni nie liczymy.
-  touch() { if (this.tone.id !== 'night' && !this.closed) (light.kwShade.value.y > 0 ? this.near : this.sun).shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true; }
+  touch() { if (this.quality && this.tone.id !== 'night' && !this.closed) (light.kwShade.value.y > 0 ? this.near : this.sun).shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true; }
   // Rodzaj obiektu rzucającego cień: ruchomy (postacie, pojazdy, deska, ptaki), drzewo, zaparkowane auto, drobiazg albo zwykła bryła.
   kind(o) {
     let k = this.kinds.get(o); if (k) return k; const lod = o.userData.lod, g = o.geometry;
@@ -188,11 +198,11 @@ export class Sky {
     const open = this.maps.openAt(x, y, z); let want = this.tone.ev * (1 + (this.tone.id === 'night' ? 0.25 : 0.7) * (1 - Math.min(1, Math.max(0, (open - 0.2) / 0.55)))); // w wąskiej ulicy aparat otwiera przysłonę
     if (this.under) want += (UNDER_EV - want) * this.under; // pod ziemią (underground/index.js) naświetlenie nie zależy od pory dnia
     this.ev = this.ev ? this.ev + (want - this.ev) * 0.04 : want; this.renderer.toneMappingExposure = this.ev;
-    if (this.closed) return;
-    const range = y > 60 ? 900 : 320, step = range / 8, p = this.p ??= new THREE.Vector3(), k = light.kwShade.value, close = y < 25 ? 1 : 0;
+    if (this.closed || !this.quality) return;
+    const range = y > 60 ? 900 : this.reach, step = range / 8, p = this.p ??= new THREE.Vector3(), k = light.kwShade.value, close = y < 25 ? 1 : 0;
     if (close !== k.y) { k.y = close; this.nearAt = null; this.at.x = Infinity; } // dalekie okno po lądowaniu nie może zatrzymać cieni pojazdów
-    if (range !== this.range || Math.hypot(x - this.at.x, z - this.at.z) >= step) { this.range = range; this.at.set(x, 0, z); light.kwUp.value.w = 1 / (2 * range); if (this.tone.id !== 'night') this.frame(this.sun, range, step, FAR_SIZE, this.at); }
-    if (close && this.tone.id !== 'night' && (!this.nearAt || Math.hypot(x - this.nearAt.x, y - this.nearAt.y, z - this.nearAt.z) > 5)) { this.nearAt ??= new THREE.Vector3(); this.nearAt.set(x, y, z); this.frame(this.near, NEAR, 5, NEAR_SIZE, p.copy(this.nearAt)); }
+    if (range !== this.range || Math.hypot(x - this.at.x, z - this.at.z) >= step) { this.range = range; this.at.set(x, 0, z); light.kwUp.value.w = 1 / (2 * range); if (this.tone.id !== 'night') this.frame(this.sun, range, step, this.sizes[0], this.at); }
+    if (close && this.tone.id !== 'night' && (!this.nearAt || Math.hypot(x - this.nearAt.x, y - this.nearAt.y, z - this.nearAt.z) > 5)) { this.nearAt ??= new THREE.Vector3(); this.nearAt.set(x, y, z); this.frame(this.near, NEAR, 5, this.sizes[1], p.copy(this.nearAt)); }
     if (this.nearDue) { this.nearDue = false; this.near.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true; }
     if (this.sun.shadow.needsUpdate) { this.nearDue = this.near.shadow.needsUpdate; this.near.shadow.needsUpdate = false; } // oba okna nigdy w jednej klatce
   }

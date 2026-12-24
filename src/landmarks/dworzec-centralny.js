@@ -6,8 +6,8 @@ export { HALL, toWorld, toLocal, soffit, roofTop, furnishDworzec, taxiRank } fro
 
 export const PLATFORMS = []; // długie wiaty pętli autobusowej (obrysy OSM), rysowane w decor
 
-const DARK = { mode: MODE.RIBBON, panel: 0x5c6366, glass: 0x46606c, bay: 1.7, floor: 4.1, lo: 0.36, hi: 0.76, fx: 0.05, gap: 0.03, base: 3.3 };
-const SHOP = { mode: MODE.PANEL, panel: 0x4a5054, bay: 2, floor: 1.1, lo: 0, lobby: { h: 3.3, bay: 2.5, panel: 0x3f4548, wall: 0xc2b498, fx: 0.025, head: 0.42 } };
+const DARK = { mode: MODE.RIBBON, panel: 0x777d7f, glass: 0x5f86a0, bay: 1.35, floor: 8.2, lo: 0.09, hi: 0.47, fx: 0.05, gap: 0.03, base: 3.3 };
+const SHOP = { mode: MODE.PANEL, panel: 0x6c7274, bay: 2, floor: 1.1, lo: 0, lobby: { h: 3.3, bay: 2.5, panel: 0x3f4548, wall: 0xc2b498, fx: 0.025, head: 0.42 } };
 const LID = 14.3; // strop ukryty w grubości dachu: domyka halę od góry i opiera się na skrajnych filarach
 export default {
   id: 'w367491792', name: 'Warszawa Centralna', osm: ['w367491792', 'w239993879', 'w239993880'],

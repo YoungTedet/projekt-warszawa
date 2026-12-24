@@ -5,9 +5,10 @@ import { HOLES, HALL, STAIRS, DEPTH, toWorld } from '../landmarks/patelnia.js';
 import { station } from './metro-plan.js';
 
 // Obrys, w którym obowiązuje światło podziemi (mapa w light.js) i maska ziemi.
-export const AREA = { x: 188, z: -92, w: 272, h: 420 };
+export const AREA = { x: 4, z: -92, w: 456, h: 420 };
 export const hasUnderground = (b) => b.minX < 230 && b.maxX > 455 && b.minZ < -80 && b.maxZ > 290;
 export const hasStation = () => station.pieces.length > 0;
+export const STATION_DRAWN = true; // true, gdy index.js dodaje createStation(): wtedy decor/patelnia.js zdejmuje atrapy w tubach i pawilonie
 
 let made = null;
 export function underground() {

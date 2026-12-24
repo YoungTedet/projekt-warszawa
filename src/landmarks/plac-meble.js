@@ -3,7 +3,7 @@
 // Wygląd ze zdjęć z kwietnia i czerwca 2026 r., rozmieszczenie przybliżone (docs/referencje-plac-centralny.md).
 // Tu tylko dane i kolizje; siatki buduje decor/plac-meble.js.
 import { inPolygon } from '../geo/polygon.js';
-import { pomnikiSolids, NEON, HEAD, OBELISKS } from './pomniki.js';
+import { pomnikiSolids, SHOW_NEON, NEON, HEAD, OBELISKS } from './pomniki.js';
 import { CANDELABRA, RING_BENCHES, BOULDERS, TRIBUNE, MASTS, SITE, MSN, hoarding, HOARD_H } from './muzeum-sztuki.js';
 
 export const MEBLE = { chairs: [], deck: [], taps: [], pillars: [], ropes: [], bowls: [], rails: [], cubes: [], frames: [], beds: [], table: null };
@@ -36,7 +36,7 @@ export function furnishPlac(city) {
   const slab = (id, h, pts) => solids.push({ id, y0: 0, y1: h, rings: [pts] }), rect = (id, h, u0, u1, v0, v1) => slab(id, h, [onPlac(u0, v0), onPlac(u1, v0), onPlac(u1, v1), onPlac(u0, v1)]);
   SITE.forEach((p, i) => { const q = SITE[(i + 1) % SITE.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [((q[1] - p[1]) / L) * 0.09, (-(q[0] - p[0]) / L) * 0.09]; slab('ogrodzenie budowy', HOARD_H[hoarding(i)], [[p[0] + n[0], p[1] + n[1]], [q[0] + n[0], q[1] + n[1]], [q[0] - n[0], q[1] - n[1]], [p[0] - n[0], p[1] - n[1]]]); });
   for (const [x, z] of MASTS) taken.push([x, z, 0.8]);
-  solids.push(...pomnikiSolids(city)); for (const [x, z, r] of [[...NEON, 4.6], [...HEAD, 2.4], [...OBELISKS[0], 5]]) taken.push([x, z, r]);
+  solids.push(...pomnikiSolids(city)); for (const [x, z, r] of [...(SHOW_NEON ? [[...NEON, 4.6]] : []), [...HEAD, 2.4], [...OBELISKS[0], 5]]) taken.push([x, z, r]);
   { // długi stół z ławami
     const { u: [a, b], v } = TABLE; MEBLE.table = TABLE; rect('stół', 0.76, a, b, v - 0.42, v + 0.42); for (const s of [-1, 1]) rect('ława', 0.46, a, b, v + s * 0.86 - 0.19, v + s * 0.86 + 0.19);
     for (let u = a; u <= b; u += 1.5) taken.push([...onPlac(u, v), 1.5]);

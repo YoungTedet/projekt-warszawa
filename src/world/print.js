@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { worldUniforms } from './shared.js';
+import { fotoPatch } from './grafiki.js';
 
 // Wszystko, co na ulicy jest zadrukowane: znaki drogowe, tablice z nazwami ulic, plakaty, rozkłady jazdy. Jeden atlas rysowany w kodzie.
 // Własny krój kreskowy w duchu warszawskiego systemu informacji: linia bazowa y = 0, litera x ma wysokość 5, wersalik 7,2.
@@ -95,32 +96,34 @@ export function printAtlas(streets = []) {
   write(x, 'Kółko', 96, 226, 40, { max: 164, weight: 1.35 }); write(x, 'rower miejski', 96, 304, 18, { color: '#0f6a63', max: 164, weight: 1.2 }); write(x, 'wypożycz i jedź', 96, 340, 14, { color: '#444', max: 164 }); x.restore(); // nazwa zmyślona
   const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const material = new THREE.MeshLambertMaterial({ map, alphaTest: 0.5 });
-  material.onBeforeCompile = (sh) => { // plakaty w gablotach świecą po zmroku
+  material.onBeforeCompile = (sh) => { fotoPatch(sh); // plakaty w gablotach świecą po zmroku
     sh.uniforms.uLamps = worldUniforms.uLamps;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps; varying float vGlow;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vGlow * (0.12 + 0.95 * uLamps);\n#include <opaque_fragment>');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vGlow * (0.12 + 0.95 * uLamps);\n#include <opaque_fragment>');
   };
   return (atlas = { ...L, material });
 }
 
 // Zbiera zadrukowane prostokąty jednego kafla. n = kierunek, w który patrzy tablica (kąt w płaszczyźnie x, z).
 export class PrintBuilder {
-  constructor() { this.p = []; this.n = []; this.uv = []; this.g = []; }
-  quad(x, y, z, ang, w, h, [u0, v0, u1, v1], glow = 0) {
+  constructor() { this.p = []; this.n = []; this.uv = []; this.g = []; this.f = []; }
+  // foto = pole z fotoUv(): zdjęcie, które po wczytaniu atlasu zastąpi obraz z kodu
+  quad(x, y, z, ang, w, h, [u0, v0, u1, v1], glow = 0, foto = null) {
     const nx = Math.cos(ang), nz = Math.sin(ang), rx = (nz * w) / 2, rz = (-nx * w) / 2, P = [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]];
-    for (const i of [0, 1, 2, 0, 2, 3]) { const [s0, t, u, v] = P[i]; this.p.push(x + rx * s0, y + (t * h) / 2, z + rz * s0); this.n.push(nx, 0, nz); this.uv.push(u, v); this.g.push(glow); }
+    for (const i of [0, 1, 2, 0, 2, 3]) { const [s0, t, u, v] = P[i]; this.p.push(x + rx * s0, y + (t * h) / 2, z + rz * s0); this.n.push(nx, 0, nz); this.uv.push(u, v); this.g.push(glow); if (foto) this.f.push(s0 < 0 ? foto[0] : foto[2], t < 0 ? foto[1] : foto[3]); else this.f.push(-1, -1); }
   }
   // Plakaty oklejone wokół słupa ogłoszeniowego.
-  wrap(x, z, r, y0, y1, cells, glow) {
+  // fill = jaką część swojego odcinka obwodu zajmuje plakat, turn = obrót całego rzędu
+  wrap(x, z, r, y0, y1, cells, glow, { fotos = null, fill = 0.96, turn = 0 } = {}) {
     const seg = 7, N = cells.length;
     cells.forEach(([u0, v0, u1, v1], k) => { for (let i = 0; i < seg; i++) {
-      const A = (t) => -((k + 0.02 + 0.96 * t) / N) * 6.28319, q = [i / seg, (i + 1) / seg].map((t) => ({ c: Math.cos(A(t)), s: Math.sin(A(t)), u: u0 + (u1 - u0) * t }));
-      for (const [j, top] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const e1 = q[j]; this.p.push(x + e1.c * r, top ? y1 : y0, z + e1.s * r); this.n.push(e1.c, 0, e1.s); this.uv.push(e1.u, top ? v1 : v0); this.g.push(glow); }
+      const F = fotos?.[k], A = (t) => turn - ((k + (1 - fill) / 2 + fill * t) / N) * 6.28319, q = [i / seg, (i + 1) / seg].map((t) => ({ c: Math.cos(A(t)), s: Math.sin(A(t)), u: u0 + (u1 - u0) * t, f: F ? F[0] + (F[2] - F[0]) * t : -1 }));
+      for (const [j, top] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const e1 = q[j]; this.p.push(x + e1.c * r, top ? y1 : y0, z + e1.s * r); this.n.push(e1.c, 0, e1.s); this.uv.push(e1.u, top ? v1 : v0); this.g.push(glow); this.f.push(e1.f, F ? F[top ? 3 : 1] : -1); }
     } });
   }
   build() {
     if (!this.p.length) return null;
-    const g = new THREE.BufferGeometry(), set = (k, d, m) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, m)); set('position', this.p, 3); set('normal', this.n, 3); set('uv', this.uv, 2); set('aGlow', this.g, 1); g.computeBoundingSphere();
+    const g = new THREE.BufferGeometry(), set = (k, d, m) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, m)); set('position', this.p, 3); set('normal', this.n, 3); set('uv', this.uv, 2); set('aGlow', this.g, 1); set('aFoto', this.f, 2); g.computeBoundingSphere();
     return g;
   }
 }

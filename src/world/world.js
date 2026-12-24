@@ -19,7 +19,7 @@ import { layout } from './geometry.js';
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
   constructor(scene, city, { buildingMaterial, onTile = () => {}, onLevel = () => {} }) {
-    this.level = 'up'; this.onLevel = onLevel; this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
+    this.detail = 1; this.wide = true; /* opcje graficzne: mnożnik zasięgów lod i dalekie tło */ this.level = 'up'; this.onLevel = onLevel; this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles); this.lods = [];
     scene.add(buildBasePlane(), parkedCars.group, ...buildFountains(city));
   }
@@ -45,9 +45,10 @@ export class World {
   // Daleki plan: uproszczone drzewa, ukryte auta. Zwraca true, gdy coś się zmieniło.
   updateLod(x, y, z) {
     let changed = parkedCars.update(x, y, z);
-    for (const o of this.lods) {
-      const { at, near, far, gone } = o.userData.lod, s = o.boundingSphere, d = Math.hypot(s.center.x - x, y, s.center.z - z) - s.radius;
-      const close = d < at, g = close ? near : gone && d > gone ? null : far;
+    const K = this.detail; for (const o of this.lods) {
+      const { at, near, far, gone, own } = o.userData.lod, k = own ? 1 : K, // drzewa mają własny mnożnik (setTrees)
+        s = o.boundingSphere, d = Math.hypot(s.center.x - x, y, s.center.z - z) - s.radius;
+      const close = d < at * k, g = close ? near : gone && d > gone * k ? null : far;
       if (o.visible !== !!g || (g && o.geometry !== g)) { o.visible = !!g; if (g) o.geometry = g; changed = true; }
     }
     return changed;
@@ -110,7 +111,7 @@ export class World {
     const pool = (g, o) => { const key = [g.uuid, o.material.uuid, o.renderOrder, o.receiveShadow, !!o.instanceColor].join(); if (!pools.has(key)) pools.set(key, { g, o, room: 0, n: 0, sign: 0, was: -1 }); const p = pools.get(key); p.room += o.count; return p; };
     for (const list of found.values()) if (list.length > 2) for (const o of list) {
       const lod = o.userData.lod, at = new Map(); for (const g of new Set([o.geometry, lod?.near, lod?.far])) if (g) at.set(g, pool(g, o));
-      this.chunks.push({ o, at, s: o.boundingSphere, d: 0 });
+      this.chunks.push({ o, at, s: o.boundingSphere, d: 0, far: /^dalekie/.test(o.parent?.name || o.parent?.parent?.name || '') });
       if (o.castShadow) o.layers.set(1); else o.removeFromParent();
     }
     this.pools = [...pools.values()];
@@ -127,7 +128,7 @@ export class World {
   fill() {
     if (!this.pools) return; for (const p of this.pools) { p.n = 0; p.sign = 0; p.list = []; }
     for (const c of this.chunks) {
-      if (!c.o.visible) continue; const { center: q, radius } = c.s; if (!sees(q.x, q.y, q.z, radius)) continue;
+      if (!c.o.visible || (c.far && !this.wide)) continue; const { center: q, radius } = c.s; if (!sees(q.x, q.y, q.z, radius)) continue;
       const p = c.at.get(c.o.geometry); c.d = Math.hypot(q.x - view.x, q.z - view.z); p.list.push(c);
     }
     for (const p of this.pools) {

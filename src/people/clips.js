@@ -23,8 +23,9 @@ function gait({ stride = 1.42, swing = 0.34, sway = 1, width = 0.055, lean = 0.0
   const xA = 0.275 * stride, dbl = Math.sqrt(0.828 ** 2 - (xA - 0.015) ** 2) + 0.098 - stoop * 0.03, top = Math.max(dbl + 0.012, 0.9 - stoop * 0.045);
   return { stride, n: 32, pose(u) {
     const uR = u, uL = (u + 0.5) % 1, c = C(TAU * uR), s = S(TAU * uR), foot = (q, k) => { const [x, y, p] = step(q, stride, xA, lift, toe); return { p: [x, y, k * width], pitch: p, yaw: k * -0.1 }; };
-    const y = (dbl + top) / 2 - ((top - dbl) / 2) * bounce * C(2 * TAU * (u - 0.055)), arm = (k) => { const w = -k * c; return { swing: 0.02 + swing * w - (w < 0 ? 0 : 0.02), out: 0.1, twist: 0.15, elbow: elbow + swing * 0.55 * (w + 0.4), hand: [0.1, 0.15] }; };
-    const P = { hip: [0.01 * S(2 * TAU * u), y, s * 0.02 * sway], pelvis: [0.1 * c, lean * 0.4, -0.055 * sway * s], spine: [-0.07 * c, lean * 0.3 + stoop * 0.16, 0.04 * sway * s], chest: [-0.1 * c, lean * 0.3 + stoop * 0.2, 0.02 * sway * s],
+    const y = (dbl + top) / 2 - ((top - dbl) / 2) * bounce * C(2 * TAU * (u - 0.055)), arm = (k) => { const w = -k * C(TAU * (u - 0.015)), late = -k * C(TAU * (u - 0.085)); return { swing: 0.02 + swing * 1.06 * w - (w < 0 ? 0 : 0.02), out: 0.1 + 0.035 * clamp(-w), twist: 0.15 + 0.12 * late, elbow: elbow + swing * 0.75 * (late + 0.35), hand: [0.1 - swing * (late - w), 0.15], fwd: 0.012 * w, up: -0.004 * C(2 * TAU * u) }; }; // przedramię i dłoń spóźniają się za ramieniem
+    const P = { // miednica opada po stronie nogi w powietrzu, klatka skręca się przeciwnie
+      hip: [0.012 * S(2 * TAU * u), y, S(TAU * (u - 0.02)) * 0.026 * sway], pelvis: [0.13 * c, lean * 0.4 + 0.018 * C(2 * TAU * (u - 0.06)), -0.072 * sway * S(TAU * (u + 0.03))], spine: [-0.10 * c, lean * 0.3 + stoop * 0.16, 0.062 * sway * s], chest: [-0.15 * c, lean * 0.3 + stoop * 0.2 - 0.014 * C(2 * TAU * (u - 0.1)), 0.034 * sway * s],
       headAbs: [head[0] + 0.02 * c, head[1] + stoop * 0.12 + 0.012 * C(2 * TAU * u), head[2]], footR: foot(uR, R), footL: foot(uL, L), armR: arm(1), armL: arm(-1) };
     return Object.assign(P, over(P, u, c, s));
   } };
@@ -41,10 +42,11 @@ const TOW = { to: [-0.205, 0.845, 0.235], pole: [-1, 0.1, 0.45], handM: palm(R, 
 // ---------- postoje ----------
 // t w obrębie pętli 0…1; ruchy to sumy całkowitych harmonicznych, żeby pętla się domykała.
 function stand(t, { shift = 1, weight = 0, width = 0.105, phase = 0 } = {}) {
-  const a = TAU * t + phase, w = clamp(weight + shift * (0.75 * S(a) + 0.35 * S(2 * a + 1.3)), -1, 1), b = S(5 * a);
-  return { hip: [-0.012, 0.917 - 0.008 * Math.abs(w), 0.042 * w], pelvis: [0.05 * S(a + 0.6), 0.015, -0.07 * w], spine: [0, 0.01, 0.06 * w], chest: [0.05 * S(2 * a), 0.008 * b, 0.025 * w], head: [0.25 * S(a + 1) + 0.12 * S(3 * a), 0.05 + 0.04 * S(2 * a), 0.03 * S(a)],
-    footL: { p: [0.02 + 0.03 * clamp(w), 0.085, -width], yaw: 0.2, pole: [1, 0, -0.18] }, footR: { p: [-0.01 + 0.03 * clamp(-w), 0.085, width], yaw: -0.24, pole: [1, 0, 0.2] },
-    armL: { swing: 0.03 + 0.02 * S(a), out: 0.1, elbow: 0.24, twist: 0.2, hand: [0.12, 0.2] }, armR: { swing: 0.0 + 0.02 * S(a + 2), out: 0.1, elbow: 0.2, twist: 0.2, hand: [0.12, 0.2] } };
+  // Ciężar spoczywa chwilę na jednej nodze, po czym przechodzi na drugą; stopy się przy tym nie ruszają, zgina się tylko odciążone kolano.
+  const a = TAU * t + phase, q = clamp(1.7 * S(a) + 0.25 * S(3 * a + 0.8), -1, 1), w = clamp(weight + shift * 0.95 * (1.5 * q - 0.5 * q ** 3), -1, 1), b = S(4 * a), n = Math.abs(w), look = 0.7 * S(a + 1) + 0.45 * S(2 * a + 0.4) + 0.3 * S(5 * a);
+  return { hip: [-0.014 + 0.006 * S(2 * a), 0.913 - 0.013 * n, 0.054 * w], pelvis: [0.06 * S(a + 0.6) + 0.05 * w, 0.02, -0.105 * w], spine: [-0.03 * w, 0.012, 0.105 * w], chest: [0.05 * S(2 * a) - 0.02 * w, 0.012 * b, 0.035 * w], head: [0.26 * look, 0.045 + 0.05 * S(2 * a + 0.5), 0.05 * S(a) - 0.03 * w],
+    footL: { p: [0.035, 0.085, -width], yaw: 0.2, pole: [1, 0, -0.18 + 0.14 * clamp(w)] }, footR: { p: [-0.02, 0.085, width], yaw: -0.24, pole: [1, 0, 0.2 - 0.14 * clamp(-w)] },
+    armL: { swing: 0.02 + 0.03 * S(a) + 0.02 * w, out: 0.09 + 0.045 * clamp(-w), elbow: 0.24 + 0.05 * S(2 * a), twist: 0.22, hand: [0.12, 0.2], up: 0.005 * b }, armR: { swing: 0.02 * S(a + 2) - 0.02 * w, out: 0.09 + 0.045 * clamp(w), elbow: 0.2 + 0.05 * S(2 * a + 2), twist: 0.22, hand: [0.12, 0.2], up: 0.005 * b } };
 }
 // Siedzenie: biodro nad siedziskiem o wysokości `seat`.
 function sit(t, { seat = 0.45, lean = 0.06, spread = 0.12, feet = 0.42, phase = 0 } = {}) {
@@ -66,6 +68,14 @@ const wheelArm = (s, k) => { const f = s * 1.15 + k * 1.1, u = 0.18 * C(f), z = 
 const gesture = (t, k, y, s = 1, ph = 0) => { const a = TAU * t, on = clamp(0.5 + 0.8 * S(a * 2 + ph)); return { to: [0.24 + 0.12 * on + 0.03 * S(a * 7), y + 0.14 * on + 0.04 * S(a * 9 + 1), s * (0.17 + 0.1 * on + 0.04 * S(a * 6))], pole: [-0.5, -1, s * 0.5], handM: palm(s, [0.8, 0.25 + 0.3 * S(a * 8), -s * (0.35 - 0.4 * on)], [-0.1, 0.55 * on, -s]) }; };
 const hold = (t, a, b) => ramp(a, a + 0.05, t) - ramp(b, b + 0.05, t); // 1 pomiędzy a i b
 const mixArm = (A, B, k) => (k < 0.5 ? { ...A, to: A.to.map((v, i) => lerp(v, B.to[i], k)) } : { ...B, to: A.to.map((v, i) => lerp(v, B.to[i], k)) });
+
+// Siadanie (0 = stoi tyłem do ławki, 1 = siedzi): stopy się nie ruszają, tułów pochyla się w przód, biodra cofają o SEAT.
+export const SEAT = 0.4;
+function sitDown(t) {
+  const A = stand(0, { shift: 0.2 }), B = sit(0), k = ease(t), low = ease(clamp(t * 1.15 - 0.15)), bow = S(PI * clamp(t * 1.05)) ** 1.2, v3 = (a, b, q) => [0, 1, 2].map((i) => lerp(a?.[i] ?? 0, b?.[i] ?? 0, q)), foot = (a, b) => ({ p: v3(a.p, [b.p[0] - SEAT, b.p[1], b.p[2]], ramp(0, 0.35, t)), yaw: lerp(a.yaw, b.yaw, k), pole: v3(a.pole, b.pole, k) });
+  const hand = (s) => { const b = s < 0 ? B.armL : B.armR, r = ramp(0.05, 0.6, t); return { to: v3([0.05, 0.86, s * 0.23], [b.to[0] - SEAT, b.to[1], b.to[2]], r).map((v, i) => v + (i === 0 ? 0.12 : i === 1 ? 0.06 : 0) * bow), pole: v3([-1, -0.2, s * 0.4], b.pole, r), handM: palm(s, v3([0.25, -1, 0], [0.95, -0.25, -s * 0.1], r), v3([0, 0, -s], [0.1, -1, 0], r)) }; };
+  return { hip: [lerp(A.hip[0], -SEAT, ramp(0, 0.85, t)), lerp(A.hip[1], B.hip[1], low), lerp(A.hip[2], B.hip[2], k)], pelvis: v3(A.pelvis, B.pelvis, k).map((v, i) => v + (i === 1 ? 0.42 * bow : 0)), spine: v3(A.spine, B.spine, k).map((v, i) => v + (i === 1 ? 0.16 * bow : 0)), chest: v3(A.chest, B.chest, k).map((v, i) => v + (i === 1 ? 0.1 * bow : 0)), head: v3(A.head, B.head, k).map((v, i) => v - (i === 1 ? 0.3 * bow : 0)), footL: foot(A.footL, B.footL), footR: foot(A.footR, B.footR), armL: hand(L), armR: hand(R) };
+}
 
 const loop = (dur, n, pose) => ({ dur, n, pose });
 export const DEFS = {
@@ -116,6 +126,7 @@ export const DEFS = {
   strap: loop(11, 40, (t) => { const P = stand(t, { weight: -0.3, shift: 0.6, width: 0.13 }); return { ...P, armR: { to: [0.13, 1.83, 0.2], pole: [0.5, -0.4, 0.8], handM: palm(R, [0.15, 1, 0], [1, 0, 0]) } }; }),
   // siedzenie na krześle, ławce i murku (siedzisko 45 cm)
   sit: loop(11, 48, (t) => sit(t)),
+  sitDown: { ...loop(1.5, 28, sitDown), once: true },
   sitTalk: loop(7, 64, (t) => ({ ...sit(t, { lean: 0.1 }), armR: gesture(t, 0, 0.72, R), head: [0.12 * S(TAU * t), 0.04 * S(TAU * 6 * t), 0.04 * S(TAU * 2 * t)] })),
   sitPhone: loop(9, 40, (t) => ({ ...sit(t, { lean: 0.17, spread: 0.14 }), head: [0.04 * S(TAU * t), 0.45, 0], armR: { to: [0.33, 0.82, 0.05], pole: [-0.3, -1, 0.5], handM: palm(R, [0.55, 0.62, -0.45], [-0.72, 0.6, 0.1]) }, armL: { to: [0.32, 0.68, -0.1], pole: [-0.6, -0.8, -0.5], handM: palm(L, [0.9, -0.2, 0.35], [0, -1, 0]) } })),
   sitLegs: loop(12, 48, (t) => { const P = sit(t, { lean: 0 }); return { ...P, pelvis: [0, -0.2, 0], footR: { p: [0.62, 0.36 + 0.015 * S(TAU * 3 * t), -0.03], yaw: 0.0, pitch: 0.5, pole: [0.2, 1, 0.1] }, footL: { p: [0.44, 0.085, -0.07], yaw: 0.05, pole: [0.4, 1, -0.1] }, armL: { to: [0.3, 0.68, 0.02], pole: [-0.6, -0.7, -0.6], handM: palm(L, [0.8, -0.1, 0.5], [0, -1, 0]) } }; }),
@@ -138,7 +149,7 @@ export function bakeClips() {
   const names = Object.keys(DEFS), H = names.reduce((s, k) => s + (DEFS[k].n + 1) * (DEFS[k].low ? 2 : 1), 0), data = new Float32Array(ROW * 4 * H), CLIPS = {}; let row = 0;
   for (const k of names) {
     const d = DEFS[k]; CLIPS[k] = { row, n: d.n, stride: d.stride ?? 0, dur: d.dur ?? 0, low: d.low ? d.n + 1 : 0 };
-    for (const pose of d.low ? [d.pose, d.low] : [d.pose]) { for (let i = 0; i <= d.n; i++) solve(pose((i % d.n) / d.n), data, (row + i) * ROW * 4); row += d.n + 1; }
+    for (const pose of d.low ? [d.pose, d.low] : [d.pose]) { for (let i = 0; i <= d.n; i++) solve(pose((d.once ? i : i % d.n) / d.n), data, (row + i) * ROW * 4); row += d.n + 1; }
   }
   return { data, width: ROW, height: H, CLIPS, BONES };
 }

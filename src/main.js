@@ -12,7 +12,10 @@ import { Controls } from './player/controls.js';
 import { createHud } from './ui/hud.js';
 import { StreetIndex } from './ui/streets.js';
 import { Minimap } from './ui/minimap.js';
-import { Quality } from './quality.js';
+import { Graphics } from './graphics.js';
+import { applyGraphics } from './graphics-apply.js';
+import { Quality, Pace } from './quality.js';
+import { frameCounter } from './ui/graphics-menu.js';
 import { Post } from './post.js';
 import { Sound } from './audio.js';
 import { SkateSession } from './skate/session.js';
@@ -20,20 +23,20 @@ import { SKATE } from '../config/skate.js';
 import { TrafficView } from './traffic/render.js';
 import { Underground } from './underground/index.js';
 import { PLACES, START } from '../config/places.js';
+import { loadFoto } from './world/grafiki.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
 const renderer = new THREE.WebGLRenderer({ antialias: false, reversedDepthBuffer: true, powerPreference: 'high-performance' });
-const quality = new Quality(renderer);
+const graphics = new Graphics(), quality = new Quality(graphics), pace = new Pace(); // ustawienia grafiki, tryb automatyczny, limit klatek
 document.getElementById('app').append(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
+const camera = new THREE.PerspectiveCamera(graphics.get('fov'), 1, 0.1, 6000);
 camera.rotation.order = 'YXZ';
 const sky = new Sky(scene, renderer);
 const post = new Post(renderer, scene, camera);
-quality.onChange = (ratio) => { post.ao = ratio > 0.8; };
 
-const hud = createHud({ places: PLACES, onPlace: goPlace, onTime: nextTime, onFly: toggleFly, onStart: () => { sound.start(); controls.lock(); } });
+const hud = createHud({ places: PLACES, onPlace: goPlace, onTime: nextTime, onFly: toggleFly, onGraphics: () => skate.menu.show('Grafika'), onStart: () => { sound.start(); controls.lock(); } });
 const sound = new Sound();
 addEventListener('pointerdown', () => sound.start()); addEventListener('keydown', () => sound.start(), { once: true });
 let city;
@@ -44,12 +47,16 @@ try { city = applyLandmarks(await cityPromise); } catch (e) {
 const collision = CollisionWorld.fromCity(city);
 const mover = new Mover(collision);
 const controls = new Controls(renderer.domElement, { onAction });
-const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.root, sound, onToggle: toggleBoard });
+const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.root, sound, onToggle: toggleBoard, graphics });
 if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
 if (hasZagroda(city.bounds)) PLACES.push({ name: 'Skatepark Zagroda', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
 hud.setPlaces(PLACES);
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') });
 const underground = new Underground({ scene, world, city }); underground.keep(skate.rider.root); // przejścia i metro pod ulicą
+
+const parts = { renderer, post, sky, world }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
+const view = () => { skate.wide = graphics.get('fov') - 70; if (!skate.active) { camera.fov = graphics.get('fov'); camera.updateProjectionMatrix(); } counter.show(!!graphics.get('counter')); };
+graphics.on(view); graphics.on(() => skate.menu.redraw()); view();
 
 function onAction(type, v) {
   if (type === 'lock') { if (v) hud.help(false); return; }
@@ -63,7 +70,7 @@ function onAction(type, v) {
   else if (/^(Key[WASD]|Arrow)/.test(v)) hud.help(false);
 }
 function toggleBoard() {
-  if (skate.active) { const { x, z, dir } = skate.skater; skate.leave(); camera.fov = 70; camera.updateProjectionMatrix(); controls.yaw = dir; controls.pitch = 0; mover.teleport(x, z, dir); return; }
+  if (skate.active) { const { x, z, dir } = skate.skater; skate.leave(); view(); controls.yaw = dir; controls.pitch = 0; mover.teleport(x, z, dir); return; }
   mover.flying = false; mover.teleport(mover.x, mover.z, controls.yaw); skate.enter(mover.x, mover.z, controls.yaw); hud.help(false);
 }
 function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
@@ -89,12 +96,12 @@ hud.setTime(sky.current.label);
 hud.help(!q.has('x') && !q.has('deska'));
 if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
 
-function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function resize() { renderer.setPixelRatio(Math.min(graphics.dpr(), 2) * graphics.get('res')); /* okno mogło trafić na inny ekran */ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); graphics.emit(); }
 addEventListener('resize', resize); resize();
 world.sortFrom(mover.x, mover.z);
 world.step(6);
 
-let last = performance.now(), streets, minimap, traffic, far, n = 0, seen = [0, 0];
+let last = performance.now(), streets, minimap, traffic, far, n = 0, seen = [0, 0], settled = false; // settled: miasto wczytane, więc czas klatki coś mówi o jakości
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
   mover.yaw = controls.yaw;
@@ -125,7 +132,7 @@ function frame(now) {
   sky.update(mover.x, mover.y, mover.z);
   if (far && n % 10 === 0) far.update(mover.x, mover.y, mover.z);
   world.draw(() => post.render());
-  quality.tick(ms);
+  if (settled) quality.tick(ms); counter.tick(ms, now, graphics.title);
   if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
   if (streets && n % 10 === 0) { hud.setStreet(underground.name(mover.x, mover.y, mover.z) ?? streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
   n++;
@@ -133,15 +140,15 @@ function frame(now) {
 // Pierwsza klatka od razu (można chodzić), reszta kafli, mapa i nazwy ulic dochodzą w tle.
 frame(last);
 const stats = { interactive: performance.now(), complete: 0 };
-renderer.setAnimationLoop(frame);
+renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
 world.stream().then(() => {
   streets = new StreetIndex(city);
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
-  stats.complete = performance.now();
-  traffic = new TrafficView(scene, city, collision); if (import.meta.env.DEV) window.__app.traffic = traffic;
+  stats.complete = performance.now(); loadFoto(renderer); // zdjęcia reklam i witryn dochodzą na końcu
+  traffic = parts.traffic = new TrafficView(scene, city, collision); applied.all(); if (import.meta.env.DEV) window.__app.traffic = traffic;
   underground.keep(traffic.crowd.pool.sets); underground.build();
   const joined = world.decorate().then(() => world.joinGround());
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
-  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(() => { world.gather(); stats.joined = performance.now(); });
+  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(() => { world.gather(); stats.joined = performance.now(); settled = true; });
 });
-if (import.meta.env.DEV) window.__app = { underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post };
+if (import.meta.env.DEV) window.__app = { underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics };

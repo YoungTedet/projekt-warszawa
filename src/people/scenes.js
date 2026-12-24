@@ -1,5 +1,6 @@
 import { readProps, readSlabs, PROP } from '../data/props.js';
 import { inPolygon } from '../geo/polygon.js';
+import { Ground, YARD } from './podloze.js';
 import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
 import { toWorld, FRAME, BENCHES, SLAB, PITS, CANOPY, DOMES, PAVILION, hasZagroda } from '../skate/zagroda.js';
 
@@ -9,8 +10,9 @@ const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.545
 const TAU = Math.PI * 2, HOLD = { phone: 'phone', call: 'phone', photo: 'phone', sitPhone: 'phone', lieRead: 'phone', drink: 'cup', sitDrink: 'cup', guitar: 'guitar', bag: 'tote' };
 const STILL = ['tote', 'backpack', 'cross'];
 
-export function planScenes(city, collision) {
-  const spots = [], props = [], tiles = Object.values(city.tiles), B = city.bounds;
+// `stops`: przystanki obsługiwane przez boarding.js [{ cx, cz }]; tam czekają prawdziwi pasażerowie, więc pod wiatami nikt nie stoi na stałe.
+export function planScenes(city, collision, stops = []) {
+  const spots = [], seats = [], props = [], tiles = Object.values(city.tiles), B = city.bounds;
   // Siatka linii: czy punkt leży na jezdni (r), torach albo na osi chodnika (p).
   const cells = new Map(), put = (p, w, k) => { for (let i = 2; i < p.length; i += 2) { const s = [p[i - 2] / 100, p[i - 1] / 100, p[i] / 100, p[i + 1] / 100, w, k], n = Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 8) + 1; for (let q = 0, last = ''; q <= n; q++) for (const dx of [-8, 0, 8]) for (const dz of [-8, 0, 8]) { const c = `${Math.floor((s[0] + ((s[2] - s[0]) * q) / n + dx) / 16)},${Math.floor((s[1] + ((s[3] - s[1]) * q) / n + dz) / 16)}`; if (c === last) continue; last = c; if (!cells.has(c)) cells.set(c, new Set()); cells.get(c).add(s); } } };
   for (const t of tiles) { for (const r of t.roads) put(r.p, r.w / 200 + 0.4, 'r'); for (const r of t.rails) put(r, 1.6, 'r'); for (const p of t.paths) put(p.p, p.w / 200, p.k === 'c' ? 'r' : 'p'); }
@@ -26,11 +28,11 @@ export function planScenes(city, collision) {
   for (const t of tiles) for (const p of readProps(t.props)) {
     const s0 = rnd(p.x, p.z);
     if (p.type === PROP.CAFE) { const n = s0 < 0.2 ? 0 : s0 < 0.45 ? 1 : s0 < 0.85 ? 2 : 3; for (let k = 0; k < n; k++) { const f = p.a - (((k * 2) % 4 + (k > 1 ? 1 : 0)) * Math.PI) / 2 - Math.PI / 4, s = rnd(p.x + k, p.z); add(p.x + Math.cos(f) * 0.76, p.z + Math.sin(f) * 0.76, f + Math.PI, n > 1 ? some(['sitTalk', 'sitDrink', 'sitTalk', 'sit'], s * 7) : some(['sitPhone', 'sitDrink', 'sitPhone'], s * 5), s, { fit: undefined }); } }
-    if (p.type === PROP.SHELTER) for (let k = 0, n = 2 + Math.floor(s0 * 4); k < n; k++) {
+    if (p.type === PROP.SHELTER && !stops.some((q) => Math.hypot(q.cx - p.x, q.cz - p.z) < 24)) for (let k = 0, n = 2 + Math.floor(s0 * 4); k < n; k++) {
       const base = floor(p.x, p.z), u = (rnd(p.x + k, 3) - 0.5) * 6, v = 0.7 + rnd(p.z + k, 5) * 1.1, c = Math.cos(p.a), s = Math.sin(p.a), x = p.x + u * c - v * s, z = p.z + u * s + v * c, q = rnd(p.x + k, p.z + 2); // przód wiaty to lokalna oś +z
       if (floor(x + Math.sign(-s) * 0.2, z + Math.sign(c) * 0.2) === base) add(x, z, p.a + Math.PI / 2 + (rnd(k, p.x) - 0.5) * 2.2, some(['wait', 'phone', 'phone', 'wait', 'bag', 'crossed', 'idle', 'call'], q * 3), q, {}, base);
     }
-    if (p.type === PROP.BENCH) { const side = (rnd(p.z, 1) > 0.5 ? 1 : -1) * Math.PI / 2, n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2; for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(p.x + Math.cos(p.a) * u - Math.cos(p.a + side) * 0.06, p.z + Math.sin(p.a) * u - Math.sin(p.a + side) * 0.06, p.a + side + (n > 1 ? (k ? -0.3 : 0.3) * Math.sign(side) : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s); } }
+    if (p.type === PROP.BENCH) { const side = (rnd(p.z, 1) > 0.5 ? 1 : -1) * Math.PI / 2, n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2; if (!n) seats.push({ x: p.x - Math.cos(p.a + side) * 0.06, z: p.z - Math.sin(p.a + side) * 0.06, a: p.a + side }); /* wolna ławka: może na niej usiąść przechodzień */ for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(p.x + Math.cos(p.a) * u - Math.cos(p.a + side) * 0.06, p.z + Math.sin(p.a) * u - Math.sin(p.a + side) * 0.06, p.a + side + (n > 1 ? (k ? -0.3 : 0.3) * Math.sign(side) : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s); } }
   }
 
   // Rozmowy w grupkach obok chodników i na placach.
@@ -111,11 +113,12 @@ export function planScenes(city, collision) {
 
   // Stada gołębi: otwarte miejsca na placach z dala od jezdni.
   const flocks = []; for (const [x, z] of [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) flocks.push(p); }
-  // Nikt nie stoi w ścianie ani w kimś innym: przy zbyt bliskich miejscach zostaje pierwsze z nich.
-  const room = new Map(), ok = spots.filter((s) => {
+  // Nikt nie stoi na jezdni, w ścianie ani w kimś innym: przy zbyt bliskich miejscach zostaje pierwsze z nich.
+  const room = new Map(), ground = Ground.of(city), ok = spots.filter((s) => {
+    { const k = s.y > -0.5 ? ground.at(s.x, s.z, 0.25, false) : 0; if (k && k !== YARD) return false; }
     if (!/^(sit|barista)/.test(s.clip) && collision.hits(s.x, s.z, s.y, 0.14, 1.7)) return false; const i = Math.floor(s.x / 2), j = Math.floor(s.z / 2), gap = /^sit/.test(s.clip) ? 0.4 : 0.5;
     for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (room.get(`${i + a},${j + b}`)?.some((q) => Math.hypot(q.x - s.x, q.z - s.z) < gap && Math.abs(q.y - s.y) < 1)) return false;
     const k = `${i},${j}`; room.has(k) ? room.get(k).push(s) : room.set(k, [s]); return true;
   });
-  return { spots: ok, props, flocks, sounds };
+  return { spots: ok, seats: seats.filter((s) => { const k = ground.at(s.x + Math.cos(s.a) * 0.4, s.z + Math.sin(s.a) * 0.4, 0.2, false); return !k || k === YARD; }), props, flocks, sounds };
 }

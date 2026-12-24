@@ -8,9 +8,9 @@ export const SPOTS = [
   { id: 'platforma', name: 'Zielna, płyty', at: [203.3, -13.7, 109], r: 50, text: 'Kickflip albo heelflip, a po nim manual, w jednej linii.', ok: (d) => has(d, ['kick', 'heel']) && has(d, ['manual', 'nosemanual']), val: pts },
   { id: 'palac', name: 'Pod ścianą Pałacu', at: [-64, 145.7, 20], r: 50, text: 'Jeden ślizg na co najmniej 9 m.', ok: (d) => d.best.grind >= 9, val: metres('grind') },
   { id: 'tarasy', name: 'Za Złotymi Tarasami', at: [-111.5, 221.4, -162], r: 45, text: 'Wskocz w ślizg z flipa i wyląduj.', ok: (d) => has(d, FLIP) && has(d, grindIds), val: pts },
-  { id: 'park', name: 'Aleja przy parku', at: [50.1, -201.7, 111], r: 50, text: 'Boardslide albo lipslide, min. 5 m.', ok: (d) => has(d, ['boardslide', 'lipslide']) && d.best.grind >= 5, val: metres('grind') },
+  { id: 'park', name: 'Za Pałacem, od Emilii Plater', at: [-118.9, -35.2, -160], r: 50, text: 'Boardslide albo lipslide, min. 5 m.', ok: (d) => has(d, ['boardslide', 'lipslide']) && d.best.grind >= 5, val: metres('grind') },
   { id: 'fontanna', name: 'Fontanna w parku', at: [-53.6, -211.5, 0], r: 40, text: 'Ślizg po okrągłej cembrowinie.', ok: (d) => d.ids.includes('curve'), val: metres('grind') },
-  { id: 'jerozolimskie', name: 'Rondo Dmowskiego', at: [251, 236.2, 19], r: 40, text: '5-0 albo nosegrind na murku.', ok: (d) => has(d, ['50', 'nosegrind']), val: pts },
+  { id: 'jerozolimskie', name: 'Rondo Dmowskiego', at: [248.1, 252.7, 19], r: 40, text: '5-0 albo nosegrind na murku.', ok: (d) => has(d, ['50', 'nosegrind']), val: pts },
   { id: 'fangora', name: 'Przy Muzeum', at: [124.1, -209.1, -70], r: 40, text: 'Linia za 1500 pkt.', ok: (d) => d.points >= 1500, val: pts },
   { id: 'quarter', name: 'Zagroda, quarter', zagroda: [-31, -7.2], r: 30, text: 'Wyskocz nad krawędź quartera i zrób 180.', ok: (d) => d.ids.includes('air') && has(d, ['fs180', 'bs180']), val: metres('air') },
   { id: 'linia', name: 'Zagroda, linia', zagroda: [-33.6, -7.1], r: 45, text: 'Trzy różne triki w jednej linii.', ok: (d) => d.ids.includes('line3'), val: pts },
@@ -30,4 +30,5 @@ export const LESSONS = [
   { id: 'manual', name: 'Manual', shape: 'manual', goal: 'manual', ev: (t, d) => t === 'land' && d.best.man > 4 },
   { id: 'slizg', name: 'Ślizg', goal: '5050', ev: (t, d) => t === 'land' && has(d, grindIds) },
   { id: 'znacznik', name: 'Znacznik', text: (L) => `Postaw znacznik (${L.mark}), odjedź i wróć do niego (${L.back}). Tak ćwiczy się jeden trik wiele razy.`, ev: (t) => t === 'wrocil' },
+  { id: 'kraweznik', name: 'Krawężnik', text: (L) => `Wysoki krawężnik zatrzymuje kółka i kończy się glebą. Zjedź na jezdnię, a potem ${L.gest ? 'ollie' : 'spacją'} wskocz na chodnik. Pod małym kątem deska sama wejdzie w ślizg po krawężniku. Przy przejściach krawężnik jest obniżony i przejedziesz bez skoku.`, ev: (t, d) => (t === 'land' && d.kerb) || (t === 'grind' && d.kerb) },
 ];

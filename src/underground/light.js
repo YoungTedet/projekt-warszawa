@@ -11,7 +11,7 @@ export const under = {
   kwLit4: { value: tex(THREE.RGBAFormat, 4) },  // natężenie z opraw na czterech poziomach: −4, −7,2, −10,8, −14,5
   kwHole: { value: tex(THREE.RGFormat, 2) },    // r: odległość od brzegu otworu (wewnątrz > 0,5), g: głębokość jego dna
   kwUBox: { value: shared(new THREE.Vector4(AREA.x, AREA.z, 1 / AREA.w, 1 / AREA.h)) },
-  kwUCol: { value: shared(new THREE.Vector4(1.0, 0.97, 0.90, 3.0)) }, // barwa opraw, w = natężenie
+  kwUCol: { value: shared(new THREE.Vector4(1.0, 0.97, 0.90, 3.8)) }, // barwa opraw, w = natężenie
 };
 export const UNDER_GLSL = `
 uniform sampler2D kwLit4, kwHole; uniform vec4 kwUBox, kwUCol;
@@ -23,7 +23,7 @@ vec3 kwDeep(vec3 p, vec3 n, vec3 sky){
   float deep, d = kwRim(p.xz + n.xz * 0.6, deep), h = max(-p.y, 0.3), o = d > 5.8 ? 1. : clamp((0.5 + 0.5 * d / sqrt(d * d + h * h * 0.6)) * smoothstep(-5.9, -3., d), 0., 1.) * smoothstep(deep - 2.5, deep - 0.4, p.y);
   o = mix(o, 1., smoothstep(-0.7, -0.06, p.y) * step(-0.3, d)); kwSky *= o;
   vec4 s = textureLod(kwLit4, (p.xz + n.xz * 0.4 - kwUBox.xy) * kwUBox.zw, 0.) * 4.; float e = mix(mix(mix(s.w, s.z, smoothstep(-11.5, -10.95, p.y)), s.y, smoothstep(-8., -7.4, p.y)), s.x, smoothstep(-4.7, -4.1, p.y));
-  float up = n.y > 0.5 ? 1. : n.y < -0.5 ? 0.42 : 0.72; // sufit dostaje światło odbite od posadzki
+  float up = n.y > 0.5 ? 1. : n.y < -0.5 ? 0.78 : 0.80; // sufit dostaje światło odbite od posadzki
   return sky * o + kwUCol.rgb * kwUCol.w * (e * up + 0.10);
 }
 `;

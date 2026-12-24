@@ -106,13 +106,15 @@ export function markGround({ grass, cover, lines, beds }) {
 }
 
 // Siatka z danymi instancji (x, z, obrót, skala), którą wypełnia `fill` po przejściu paru metrów.
+let dense = 1; const lawns = [];
+export function setGrass(k) { dense = k; for (const m of lawns) m.redo(); } // gęstość kępek z opcji graficznych: 0 = bez kępek
 export function followMesh(geometry, material, { cap, step, maxY, fill }) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geometry.index;
   for (const k in geometry.attributes) g.setAttribute(k, geometry.attributes[k]);
   const data = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage), extra = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('iPos', data); g.setAttribute('iVar', extra); g.instanceCount = 0;
   const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.receiveShadow = true;
-  let px = 1e9, pz = 0, seen = -1, next = -1;
+  let px = 1e9, pz = 0, seen = -1, next = -1; m.redo = () => { seen = -1; };
   m.onBeforeRender = (r, s, camera) => {
     if (next >= 0) { g.instanceCount = next; next = -1; }
     const e = camera.matrixWorld.elements, x = e[12], z = e[14];
@@ -157,13 +159,14 @@ export function plantMaterial(key, { size, tone = '', color, fade, sway }) {
 }
 
 // Kępki trawy: drobne tuż przy graczu, dalej rzadsze i szersze, żeby trawnik nie był płaskim dywanem. Zapas `edge` od krawędzi w metrach.
-function lawnRing({ tile, r0, r1, step, w, h, edge, fade, size, cap, move }) {
+function lawnRing({ tile, r0, r1, step: gap, w, h, edge, fade, size, cap, move }) {
   const c = `vec3(${[base.r, base.g, base.b].map((v) => v.toFixed(4)).join(', ')})`;
   const material = plantMaterial(`trawa${r1}`, { size, fade, sway: 0.010, tone: 'vTone = grassTone(vP, vWild);',
     color: `diffuseColor.rgb = ${c} * vTone * (0.50 + 1.0 * lf.r) * mix(vec3(1.), vec3(1.75, 1.32, 1.05), step(0.83, lf.g) * (0.25 + 0.6 * vWild));` });
-  return followMesh(crossCards(tile, 2, w, h), material, {
-    cap, step: move, maxY: r1 < 20 ? 9 : 16,
+  const m = followMesh(crossCards(tile, 2, w, h), material, {
+    cap: Math.ceil(cap * 1.6), step: move, maxY: r1 < 20 ? 9 : 16,
     fill(x, z, a, b, cap) {
+      if (!dense) return 0; const step = gap / Math.sqrt(dense);
       let n = 0; const i0 = Math.floor((x - r1) / step), i1 = Math.floor((x + r1) / step), j0 = Math.floor((z - r1) / step), j1 = Math.floor((z + r1) / step);
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1 && n < cap; i++) {
         const px = (i + cellHash(i, j, 1)) * step, pz = (j + cellHash(i, j, 2)) * step, d = (px - x) ** 2 + (pz - z) ** 2;
@@ -173,6 +176,7 @@ function lawnRing({ tile, r0, r1, step, w, h, edge, fade, size, cap, move }) {
       return n;
     },
   });
+  lawns.push(m); return m;
 }
 export function buildTufts() {
   for (const t of TREADS) treadPath(t, 0.95, 0.80);

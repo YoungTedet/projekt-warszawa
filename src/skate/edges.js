@@ -21,9 +21,9 @@ function wallEdges(city) {
   return out;
 }
 
-export function cityEdges(city, world) {
+export function cityEdges(city, world, kerbs = null) {
   const base = [...Object.values(city.tiles).flatMap((t) => [...readProps(t.props).flatMap(propEdges), ...readSlabs(t.slabs).flatMap(slabEdges)]), ...(hasZagroda(city.bounds) ? zagrodaEdges() : [])];
   // Krawędź przy ścianie albo pod inną bryłą odpada, bo w ślizgu nie liczymy kolizji.
   const free = (e) => [0.02, 0.25, 0.5, 0.75, 0.98].every((k) => !world.hits(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, e.y, 0.16, 1.7, 0, 0.5));
-  return [...base.flatMap(cut), ...wallEdges(city).flatMap(cut).filter((e) => !world || free(e))];
+  return [...base.flatMap(cut), ...wallEdges(city).flatMap(cut).filter((e) => !world || free(e)), ...(kerbs?.edges().flatMap(cut) ?? [])];
 }

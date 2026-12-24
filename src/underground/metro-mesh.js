@@ -15,9 +15,9 @@ export class Mesh3 {
   vert(x, y, z, n, c, u, v, k, a) { this.p.push(x, y, z); this.n.push(...n); this.c.push(c.r, c.g, c.b); this.e.push(u, v, k, a); return this.count - 1; }
   // Czworokąt o wierzchołkach w metrach świata; n = normalna, uv = cztery pary.
   quad(q, n, c, uv, k = 0, a = 0) {
-    const C = col(c), b = this.count, [A, B, D] = [q[0], q[1], q[2]];
+    const C = col(c), b = this.count;
     q.forEach((p, i) => this.vert(p[0], p[1], p[2], n, C, uv[i][0], uv[i][1], k, a));
-    const e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], f = [D[0] - A[0], D[1] - A[1], D[2] - A[2]];
+    const e = [0, 1, 2].map((i) => q[2][i] - q[0][i]), f = [0, 1, 2].map((i) => q[3][i] - q[1][i]); // przekątne: działają też dla trójkąta
     const w = (e[1] * f[2] - e[2] * f[1]) * n[0] + (e[2] * f[0] - e[0] * f[2]) * n[1] + (e[0] * f[1] - e[1] * f[0]) * n[2];
     if (w > 0) this.i.push(b, b + 1, b + 2, b, b + 2, b + 3); else this.i.push(b, b + 2, b + 1, b, b + 3, b + 2);
   }
@@ -55,7 +55,7 @@ export class Mesh3 {
   }
   // Walec pionowy; u = długość łuku, więc pasy i kafle zawijają się bez szwu, gdy obwód jest wielokrotnością wzoru.
   cyl(s, t, r, y0, y1, c, k = 0, a = 0, n = 20, cap = false) {
-    const [x, z] = P(s, t), C = col(c), b = this.count, U = Math.round((2 * Math.PI * r) / 0.3) * 0.3;
+    const [x, z] = P(s, t), C = col(c), b = this.count, U = Math.round((2 * Math.PI * r) / 0.4) * 0.4; // parzysta liczba kafli po 20 cm, żeby pasy się zamykały
     for (let i = 0; i <= n; i++) { const q = (i / n) * Math.PI * 2, X = Math.cos(q), Z = Math.sin(q); for (const y of [y0, y1]) this.vert(x + X * r, y, z + Z * r, [X, 0, Z], C, (i / n) * U, y, k, a); }
     for (let i = 0; i < n; i++) { const p = b + i * 2; this.i.push(p, p + 1, p + 2, p + 1, p + 3, p + 2); }
     if (cap) this.area(Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * 6.28319) * r, z + Math.sin((i / n) * 6.28319) * r]), y1, c, 0, 0);
@@ -83,29 +83,29 @@ float mFade(vec2 p) { vec2 w = fwidth(p); return 1. - smoothstep(.3, .9, max(w.x
 vec3 mGlow = vec3(0.);
 vec3 mPaint(vec3 c) {
   int k = int(vTile.z + .5); vec2 p = vTile.xy; float a = vTile.w;
-  if (k == 1) { // granit lastryko: ciemne i jasne ziarna, płyty 60 x 60
+  if (k == 1) { // granit lastryko: ciemne i jasne ziarna, płyty 60 x 60; a = siła ziarna (0 = pełna)
     vec2 q = p * 62., r = p * 26.; float f = mFade(q), g = mFade(r);
     float n = (mHash(floor(q)) - .5) * .5 * f + (mNoise(r) - .5) * .42 * g + (mNoise(p * .55) - .5) * .1;
-    c *= 1. + n; c = mix(c, c * .72, max(mLine(p.x / .6, .004), mLine(p.y / .6, .004)) * .5);
+    c *= 1. + n * (a > 0. ? a : 1.); c = mix(c, c * .72, max(mLine(p.x / .6, .004), mLine(p.y / .6, .004)) * .5);
   } else if (k == 2) { // kafle z ciemną fugą; a = bok kafla
     vec2 q = p / a; c *= 1. + (mHash(floor(q)) - .5) * .1 * mFade(q) + (mNoise(p * 34.) - .5) * .1 * mFade(p * 34.);
     c = mix(c, vec3(.16, .11, .08), max(mLine(q.x, .011), mLine(q.y, .011)) * .8);
   } else if (k == 3) { // słup: pionowe pasy z kafli o dwóch barwach; a = 0 piaskowe, 1 ceglane, 2 żółtobrązowe
-    vec2 q = p / .3; float s = smoothstep(.3, .7, abs(fract(q.x * .5) - .5) * 2.);
-    float m = mod(floor(q.x), 2.); vec3 d = a < .5 ? vec3(.30, .165, .075) : a < 1.5 ? vec3(.255, .098, .052) : vec3(.40, .20, .085);
+    vec2 q = p / vec2(.2, .3); float s = smoothstep(.3, .7, abs(fract(q.x * .5) - .5) * 2.);
+    float m = mod(floor(q.x), 2.); vec3 d = a < .5 ? vec3(.30, .165, .075) : a < 1.5 ? vec3(.255, .098, .052) : vec3(.33, .135, .045);
     c = mix(mix(c, d, m), mix(c, d, .5), smoothstep(.4, 1.2, fwidth(q.x))); c *= 1. + (mHash(floor(q)) - .5) * .09 * mFade(q);
     c = mix(c, vec3(.13, .08, .05), max(mLine(q.x, .012), mLine(q.y, .012)) * .8);
   } else if (k == 4) { // raster sufitowy: kratownica 12 cm głęboka na 10 cm, nad nią świetlówki co a metrów
     vec3 v = normalize(vAt - cameraPosition); vec2 d = vec2(dot(v.xz, uAxis.xy), dot(v.xz, uAxis.zw)) / max(v.y, .05);
-    vec2 q = p / .12, e = d * .1 / .12, h = fract(q) + e; float f = mFade(q * 1.4);
+    vec2 q = p / .16, e = d * .12 / .16, h = fract(q) + e; float f = mFade(q * 1.4);
     vec2 cross = abs(floor(h)); float side = clamp(cross.x + cross.y, 0., 1.);
     float open = clamp(1. - abs(e.x) , 0., 1.) * clamp(1. - abs(e.y), 0., 1.); side = mix(1. - open, side, f);
     vec2 l = p + d * .35; vec2 g = vec2((fract(l.x / a + .5) - .5) * a, (fract(l.y / 2.4 + .5) - .5) * 2.4);
-    float lamp = exp(-g.x * g.x * 1.6 - g.y * g.y * .9), rib = max(mLine(q.x, .035), mLine(q.y, .035));
-    vec3 blade = c * (.35 + .9 * lamp), top = vec3(.02) + c * lamp * 1.0;
-    c = mix(mix(top, blade * .75, side), blade, rib); mGlow += vec3(1., .93, .80) * lamp * (mix(.95, .34, side) * (1. - rib) + .16);
+    float lamp = smoothstep(1.45, .35, abs(g.x)) * smoothstep(1.2, .25, abs(g.y)), rib = max(mLine(q.x, .035), mLine(q.y, .035));
+    vec3 blade = c * (.40 + .62 * lamp), top = vec3(.02) + c * lamp * 1.0;
+    c = mix(mix(top, blade * .75, side), blade, rib); mGlow += vec3(1., .93, .80) * lamp * (mix(1.7, .42, side) * (1. - rib) + .12);
   } else if (k == 5) { // granatowa farba na betonie, łuszcząca się
-    float n = mNoise(p * vec2(1.7, .8)) * .6 + mNoise(p * vec2(7., 3.)) * .3 + mNoise(p * 23.) * .1 * mFade(p * 23.); c *= .55 + n * .95; c = mix(c, vec3(.055, .06, .085), smoothstep(.66, .8, n) * .6);
+    float n = mNoise(p * vec2(1.7, .8)) * .6 + mNoise(p * vec2(7., 3.)) * .3 + mNoise(p * 23.) * .1 * mFade(p * 23.); c *= .3 + n * 1.15; c = mix(c, vec3(.055, .06, .085), smoothstep(.66, .8, n) * .6);
   } else if (k == 6) { float n = mNoise(p * 1.3) * .5 + mNoise(p * 7.) * .3 + mNoise(p * 40.) * .2 * mFade(p * 40.); c *= .82 + n * .36; c *= 1. - mLine(p.x / 1.2, .008) * .25; }
   else if (k == 7) { float n = mNoise(vec2(p.x * 3., p.y * 90.)); c *= .92 + .16 * n; }
   else if (k == 8) { mGlow += c * a; }

@@ -1,0 +1,33 @@
+# Referencje: Plac Centralny, muzeum i trybuna (stan na czerwiec 2026)
+
+Zdjęcia służyły wyłącznie do oglądania; nic nie zostało pobrane do aplikacji ani odrysowane. Wszystkie pliki pochodzą z Wikimedia Commons. Położenie i obrysy: © współtwórcy OpenStreetMap (ODbL).
+
+## Co było otwarte, a co było budową
+
+- Plac Centralny: otwarty od początku czerwca 2025 r. (źródło w `referencje-centrum.md`).
+- Muzeum Sztuki Nowoczesnej: otwarte; zdjęcie z 2.06.2026.
+- TR Warszawa: **plac budowy**. Według whitemad.pl z 6.04.2026 umowa z wykonawcą z czerwca 2025 r., wykop ok. 11 m, prace podziemne do sierpnia 2026 r., stan surowy w 2027 r., oddanie w 2029 r. Według warbud.pl drugi etap wznowiono 15.12.2025.
+- Festiwal „Centralny Plac Muzyki” przed głównym wejściem do Pałacu (eBilet: 19.06–7.07.2026; PIK podaje inne daty) i boiska koszykówki 3×3 na południowym parkingu (zdjęcie z 4.06.2026): imprezy czasowe, pominięte.
+
+## Zdjęcia
+
+- Muzeum: „Muzeum Sztuki Nowoczesnej w Warszawie 2026” (2.06.2026), „Museum of Modern Art, 103 Marszałkowska street…” (7.04.2026), „Muzeum Sztuki Nowoczesnej w Warszawie 2025” (16.08.2025).
+- Plac: „Defilad Square in Warsaw, 2026 (1)”–„(4)” (12.04.2026), „2025 Warszawa plac Centralny, 1/4/5/7/9/11/13”, „…kandelabr, 1/2”, „…latarnia, 1”, „Warszawa PKiN noca (3)” (29.08.2025).
+- Z góry: „Warszawa, widziane z Pałacu Kultury i Nauki - 4 VI 2026 MW”, „Msn i plac budowy teatru rozmaitości z pkin” (20.07.2025), „Widok z Pałacu Kultury i Nauki w Warszawie” (11.06.2025).
+- Trybuna: „Honorary Grandstand at Defilad Square in Warsaw, 2026 (1)”–„(4)” (12.04.2026), „2025 Warszawa plac Centralny, trybuna honorowa, 2/4/5”.
+- Budowa: „Construction of TR Warszawa, 2026 (1), (3), (4), (5), (6), (8), (9)” (12.04.2026), „Construction of TR Warszawa, 8-2026 (1), (4)” (16.08.2026).
+- Obeliski: „2024 Warszawa obelisk pod PKiN, 1”, „Północny obelisk pod pkin i central point”, „Świętokrzyski Park, Warsaw, Obelisk outside the Palace of Culture and Science”, „Obelisk przy świętokrzyskiej z pkin”.
+- Kamień milowy: „Słup kilometrowy Marszłkowska Aleje Jerozolimskie”, „Kilometer pole in Warsaw 2014-02-09 01”.
+
+## Obiekty z OSM spoza pobranego zestawu
+
+Odczytane osobnym zapytaniem 24.12.2026 i wpisane ręcznie w `src/landmarks/pomniki.js`: obeliski w350942771 i w350942772, kamień milowy w334125802, neon „Warszawa” n12888514668 (na placu od 4.06.2025), rzeźba „Tindaro” n13309323085 (węzeł edytowany 23.06.2026), tablica n5235882556.
+
+## Przybliżone lub wymyślone
+
+- Obeliski: wysokość 21 m, podziały i girlandy oszacowane ze zdjęć.
+- Rzeźba: tylko położenie z OSM. Wysokość ok. 4 m za opisami w prasie (PAP: 407 cm); twarz jest ogólną maską, a nie kopią dzieła, kierunek patrzenia zmyślony. Nie znaleziono zdjęcia rzeźby na placu; dla czerwca 2026 r. świadczy o niej tylko wpis w OSM.
+- Neon „Warszawa”: wyłączony (`SHOW_NEON` w `pomniki.js`). Widać go na „2025 Warszawa plac Centralny, 11”, a na „Defilad Square in Warsaw, 2026” (12.04.2026) już nie; OSM nadal go podaje. Krój liter, wysokość i stelaż wymyślone. Napisy na kamieniu milowym to rzędy bez treści, tablica w posadzce też.
+- Wykop: siatka głębokości 8 × 7 pól, sprzęt i kontenery ustawione orientacyjnie. Wzór parkanu to własna grafika.
+- Wnętrze parteru muzeum, treść wystawy na stojakach, rośliny w misach i na żwirowych rabatach.
+- Napis „MUZEUM”: własne proste litery, bez logo.

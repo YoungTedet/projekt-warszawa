@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { worldUniforms } from '../world/shared.js';
 import { CLIPS, rowOf, clipTexture, lookTexture, humanMaterial, humanMesh, MAX_PEOPLE } from './human.js';
-import { SHORT } from './clips.js';
+import { SHORT, SEAT } from './clips.js';
 import { person, writeLook } from './wardrobe.js';
 import { hash } from './roles.js';
 import { Extras } from './extras.js';
@@ -27,11 +27,11 @@ export class People {
   update() {
     const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; const C = this.cam; this.extras.begin();
     for (const h of this.hooks) h(dt, t, C);
-    const n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1;
+    const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1;
     for (const a of this.actors) {
       if (!a.live) continue; const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
-      if (d > 260) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) continue; } // poza kadrem (z zapasem na cień)
-      const w = a.woman ? 1 : 0; let l = d < NEAR ? 0 : d < MID ? 1 : 2; while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] >= CAP[l]) continue;
+      if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) continue; } // poza kadrem (z zapasem na cień)
+      const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] >= CAP[l]) continue;
       const i = n[l][w]++, m = this.sets[l][w], A = m.iA.array, B = m.iB.array, T = m.iTurn.array; A[i * 4] = a.x; A[i * 4 + 1] = a.y; A[i * 4 + 2] = a.z; A[i * 4 + 3] = a.ang; B[i * 4] = a.rowA; B[i * 4 + 1] = a.rowB; B[i * 4 + 2] = a.mix; B[i * 4 + 3] = a.tall; m.iId.array[i] = a.row; m.iFx.array[i * 2] = (a.inside ?? 0) + (a.grip ?? 0); m.iFx.array[i * 2 + 1] = a.lean ?? 0; T[i * 3] = a.turn ?? 0; T[i * 3 + 1] = a.nod ?? 0; T[i * 3 + 2] = a.twist ?? 0;
     }
     this.count = n; this.sets.forEach((s, l) => s.forEach((m, w) => { m.geometry.instanceCount = n[l][w]; m.visible = n[l][w] > 0 || (l === 2 && w === 0); if (!n[l][w]) return; for (const b of [m.iA, m.iB, m.iId, m.iFx, m.iTurn]) { b.clearUpdateRanges(); b.addUpdateRange(0, n[l][w] * b.itemSize); b.needsUpdate = true; } }));
@@ -62,7 +62,7 @@ export class Crowd {
       else if (solo && !old) clip = fast ? (q < 0.12 ? 'walkCall' : clip) : q < 0.13 ? 'walkPhone' : q < 0.2 ? 'walkCall' : q < 0.28 ? 'walkCup' : q < 0.42 ? (w ? 'walkBag' : 'walkPocket') : clip; else if (role === 'pair' && !old && q < 0.4) clip = 'walkTalk';
       const opt = { age: p.age, woman: w }; opt.with = clip === 'walkPhone' || clip === 'walkCall' ? ['phone'] : clip === 'walkCup' ? [hash(s, 8) < 0.45 ? 'ice' : 'cup'] : clip === 'walkBag' ? ['tote'] : role === 'trolley' ? ['trolley'] : role === 'sack' ? ['sack'] : [];
       opt.without = ['hands', 'push', 'leash', 'walkPocket', 'trolley', 'walkTalk'].includes(clip) ? ['tote'] : clip === 'walkBag' ? ['backpack', 'cross'] : []; if (role === 'sack') opt.without = ['cross'];
-      a.clip = clip; a.calm = a.rest = CALM[clip] ?? (hash(s, 17) < 0.25 ? 'hip' : 'idle'); a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt));
+      a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'push', 'leash', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt));
       if (p.gap) {
         const m = (a.mate = this.pool.add(walker(hash(s, 11)))), kid = role === 'kid', left = p.hold || kid; m.right = left || hash(s, 18) < 0.5; m.pace = p.pace; m.clip = kid ? 'kid' : p.hold ? 'handsL' : old ? 'old' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM'; m.calm = m.rest = 'idle';
         this.pool.dress(m, person(hash(s, 13), kid ? { age: 0.1, without: ['tote'] } : { age: clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), woman: hash(s, 15) < 0.75 ? !w : w, without: left ? ['tote', 'cross'] : [] }));
@@ -77,11 +77,12 @@ export class Crowd {
       const p = a.p; a.live = p.live && p.x < 9e5; if (a.mate && !a.live) a.mate.live = false; if (!a.live) continue;
       const c = Math.cos(p.ang), s = Math.sin(p.ang), m = a.mate; a.swing = p.turn;
       // Lider i towarzysz idą po obu stronach punktu z symulacji; w ciasnym miejscu jedno chowa się za drugim. Na pogawędkę obracają się do siebie.
-      const chat = p.mode === 'go' && p.arrived && p.goal?.what === 'chat', look = p.mode === 'go' && p.arrived && p.goal?.what === 'window', half = p.gap / 2, side = m?.right === false ? -1 : 1;
-      if (m) { const k = Math.min(1, dt * 1.8), file = p.tight && p.v > 0.3; a.half = a.half === undefined || !m.live ? half : a.half + ((file ? 0.12 : half) - a.half) * k; a.back = a.back === undefined ? 0 : a.back + ((file ? 0.85 : 0) - a.back) * k; }
+      const chat = p.mode === 'go' && p.arrived && p.goal?.what === 'chat', look = p.mode === 'go' && p.arrived && p.goal?.what === 'window', half = p.wide / 2, side = m?.right === false ? -1 : 1;
+      if (m) { a.half = half; a.back = 0.85 * (1 - (p.wide - 0.2) / Math.max(0.05, p.gap - 0.2)); } // gęsiego, gdy brakuje miejsca
       const h = m ? a.half * side : 0, face = m && chat ? side * 1.05 : 0; a.face = (a.face ?? 0) + (face - (a.face ?? 0)) * Math.min(1, dt * 2.5);
       a.x = p.x + s * h; a.z = p.z - c * h; a.y = p.y || 0; a.ang = p.ang - a.face; const fresh = Math.hypot(a.x - a.px, a.z - a.pz) > 2; if (fresh) { a.px = a.x; a.pz = a.z; a.speed = p.v; a.gait = 0; }
       a.rest = chat && m ? 'talk' : look && a.calm === 'idle' ? 'window' : a.calm; stride(a, dt); const d = Math.hypot(a.x - C.x, a.z - C.z);
+      if (p.goal?.seat || a.sit) this.sitting(a, p, c, s, dt);
       if (m) {
         if (d > 170) { m.live = false; continue; } m.swing = p.turn; m.ang = p.ang + a.face; m.x = p.x - s * h - c * a.back; m.z = p.z + c * h - s * a.back; m.y = a.y; m.rest = chat ? 'listen' : look ? 'hip' : m.calm; if (fresh || !m.live) { m.px = m.x; m.pz = m.z; m.speed = p.v; m.gait = 0; } m.live = true; stride(m, dt);
       } else if (d < 90) {
@@ -90,6 +91,13 @@ export class Crowd {
       }
       if (d < 50) { this.glance(a, m, p, C, d, now, dt, 1); if (m) this.glance(m, a, p, C, d, now, dt, -1); }
     }
+  }
+  // Siadanie na ławce i wstawanie: ruch `sitDown` tam i z powrotem, a pomiędzy nimi pętla `sit` od klatki zerowej. Po zejściu z ruchu postać stoi SEAT przed miejscem, więc nic nie przeskakuje.
+  sitting(a, p, c, s, dt) {
+    const down = p.arrived && p.goal?.what === 'sit' && Math.abs(wrap(p.goal.ang - p.ang)) < 0.2, q = (a.sit ??= { k: 0, f: 0, out: 0 }), D = CLIPS.sitDown, Z = CLIPS.sit, rest = a.mix > 0.5 ? a.rowB : a.rowA;
+    if (down || (q.k >= 1 && q.out < 1)) { q.k = Math.min(1, q.k + dt / D.dur); if (q.k >= 1) { q.f += dt / Z.dur; q.out = down ? Math.max(0, q.out - dt * 2) : Math.min(1, q.out + dt * 3); } } else { q.k -= dt / D.dur; q.f = 0; if (q.k <= 0) { a.sit = null; return; } }
+    if (q.k >= 1) { const o = SEAT * a.tall; a.x -= c * o; a.z -= s * o; a.rowA = Z.row + 0.5 + (q.f % 1) * Z.n; a.rowB = Z.row + 0.5; a.mix = q.out; } else { a.rowA = D.row + 0.5 + q.k * D.n; a.rowB = rest; a.mix = Math.max(0, 1 - q.k * 7); }
+    a.y += 0.45 * (1 - a.tall) * q.k; a.shifted = q.k >= 1;
   }
   // Dokąd patrzy idący: przed siebie, w bok, na rozmówcę, na jezdnię przed przejściem, w stronę skrętu, a z bliska czasem na gracza.
   glance(a, mate, p, C, d, now, dt, lead) {

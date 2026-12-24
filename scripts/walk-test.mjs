@@ -1,9 +1,11 @@
 // Automatyczny tester chodzenia: ta sama fizyka co w grze, bez przeglądarki.
-// 1) trasa Rondo ONZ → Rondo Dmowskiego, 2) losowi piechurzy, 3) chodniki zasłonięte bryłami.
+// 1) trasa Rondo ONZ → Rondo Dmowskiego, 2) losowi piechurzy, 3) podziemia: wyjścia, korytarze, piechurzy, 4) chodniki zasłonięte bryłami.
 import { readFile } from 'node:fs/promises';
 import { CollisionWorld } from '../src/player/collision.js';
 import { applyLandmarks } from '../src/landmarks/registry.js';
 import { Mover, PROFILES } from '../src/player/movement.js';
+import { underground } from '../src/underground/plan.js';
+import { EXITS, LOW } from '../src/underground/przejscie.js';
 
 const city = JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)));
 applyLandmarks(city);
@@ -82,7 +84,48 @@ console.log(`${through.length || stuck.length ? 'BŁĄD' : 'OK '} 600 piechurów
 if (through.length) fail('przenikanie: ' + through.slice(0, 10).join(' '));
 if (stuck.length) fail('zablokowani: ' + stuck.slice(0, 10).join(' '));
 
-// --- 3. chodniki i jezdnie przecięte bryłami (do przejrzenia, nie błąd) ---
+// --- 3. podziemia ---
+{
+  const { levels } = underground(), low = Math.min(...levels.pieces.map((p) => p.lo)) - 0.1;
+  // Idzie po punktach; zwraca opis błędu albo null i wysokość końcową.
+  const walk = (pts, y0) => {
+    const m = new Mover(world); m.teleport(pts[0][0], pts[0][1], 0, Math.min(0, y0)); // dodatnia wysokość włączyłaby lot
+    let best = Infinity, since = 0;
+    for (let k = 1; k < pts.length;) {
+      const [gx, gz] = pts[k], d = Math.hypot(gx - m.x, gz - m.z); if (d < 0.6) { k++; best = Infinity; since = 0; continue; }
+      if (d < best - 0.01) { best = d; since = 0; } else if ((since += 1 / 60) > 2.5) return { why: `zablokowany ${at(m.x, m.z)} y ${m.y.toFixed(1)}`, y: m.y };
+      m.yaw = Math.atan2(-(gx - m.x), -(gz - m.z)); m.update({ fwd: 1, side: 0, up: 0, fast: false }, 1 / 60);
+      if (world.hits(m.x, m.z, m.y, R, H, 0.05)) return { why: `w ścianie ${at(m.x, m.z)} y ${m.y.toFixed(1)}`, y: m.y };
+      if (!(m.y > low)) return { why: `spadł pod mapę ${at(m.x, m.z)}`, y: m.y };
+    }
+    return { why: null, y: m.y };
+  };
+  const under = (x, z) => Math.max(...levels.at(x, z).map((p) => (p.ramp ? p.lo : p.y)).filter((y) => y < -1.5), -99); let good = 0, n = 0;
+  const both = (name, pts, y0, y1, e0, e1) => { for (const [l, a, b, w] of [[pts, y0, e1, 'w dół'], [[...pts].reverse(), y1, e0, 'w górę']]) { n++; const r = walk(l, a); if (r.why) fail(`podziemia, ${name} ${w}: ${r.why}`); else if (Math.abs(r.y - b) > 0.7) fail(`podziemia, ${name} ${w}: koniec na wysokości ${r.y.toFixed(2)} zamiast ${b.toFixed(2)}`); else good++; } };
+  for (const e of [...EXITS, { id: 'tram-e', lo: [432.8, 196.4], hi: [438, 195.6] }]) {
+    const L = Math.hypot(e.hi[0] - e.lo[0], e.hi[1] - e.lo[1]), out = [e.hi[0] + ((e.hi[0] - e.lo[0]) / L) * 1.5, e.hi[1] + ((e.hi[1] - e.lo[1]) / L) * 1.5], y = under(...e.lo); both(`wyjście ${e.id}`, [out, e.hi, e.lo], 0, y, 0, y);
+  }
+  for (const l of LOW) { const y = (p) => { const list = levels.at(...p).map((q) => (q.ramp ? world.under.floor(...p, 0.3) : q.y)); return list.length ? Math.max(...list) : 0; }, a = y(l[0]), b = y(l.at(-1)); both(`trasa ${l[0]} → ${l.at(-1)}`, l, a, b, a, b); }
+  // Losowi piechurzy: start na posadzkach, skręty, bieg, także przy 10 kl./s.
+  // Murki przy otworach: idący prosto na otwór z boku nie może do niego wpaść.
+  for (const e of EXITS) { const mx = (e.lo[0] + e.hi[0]) / 2, mz = (e.lo[1] + e.hi[1]) / 2, L = Math.hypot(e.hi[0] - e.lo[0], e.hi[1] - e.lo[1]), n = [-(e.hi[1] - e.lo[1]) / L, (e.hi[0] - e.lo[0]) / L]; for (const k of [-1, 1]) { const m = new Mover(world); Object.assign(m, { x: mx + n[0] * k * (e.w / 2 + 1), z: mz + n[1] * k * (e.w / 2 + 1), y: 0, yaw: Math.atan2(n[0] * k, n[1] * k) }); for (let i = 0; i < 180; i++) m.update({ fwd: 1, side: 0, up: 0, fast: true }, 1 / 60); if (m.y < -0.3) fail(`podziemia, ${e.id}: da się wpaść przez balustradę ${at(m.x, m.z)}`); } }
+  const flat = levels.pieces.filter((p) => !p.ramp && !p.lift), bad = [], size = (p) => (p.box[2] - p.box[0]) * (p.box[3] - p.box[1]), sum = flat.reduce((s, p) => s + size(p), 0); let km = 0, up = 0, N = 0;
+  for (let i = 0; N < 300 && i < 20000; i++) {
+    let q = rand() * sum, p = flat[0]; for (const f of flat) if ((q -= size(f)) < 0) { p = f; break; }
+    const x = p.box[0] + rand() * (p.box[2] - p.box[0]), z = p.box[1] + rand() * (p.box[3] - p.box[1]); if (levels.piece(x, p.y + 0.1, z) !== p || world.hits(x, z, p.y, R + 0.05, H)) continue; N++;
+    const m = new Mover(world), dt = i % 3 === 0 ? 0.1 : 1 / 60; m.teleport(x, z, rand() * 6.283, p.y);
+    for (let t = 0; t < 60; t += dt) {
+      if (rand() < dt / 2) m.yaw += (rand() - 0.5) * 3; const ox = m.x, oz = m.z; m.update({ fwd: 1, side: 0, up: 0, fast: i % 2 === 0 }, dt); km += Math.hypot(m.x - ox, m.z - oz) / 1000;
+      if (world.hits(m.x, m.z, m.y, R, H, 0.05)) { bad.push(`przenikanie ${at(m.x, m.z)} y ${m.y.toFixed(1)}`); break; } if (!(m.y > low)) { bad.push(`pod mapą ${at(m.x, m.z)}`); break; }
+      if (m.y < -0.3 && !levels.piece(m.x, m.y + 0.1, m.z)) { bad.push(`poza korytarzem ${at(m.x, m.z)} y ${m.y.toFixed(1)}`); break; }
+    }
+    if (m.y > -0.1) up++;
+  }
+  if (bad.length) fail('podziemia, piechurzy: ' + bad.slice(0, 8).join('; '));
+  console.log(`${bad.length || good < n ? 'BŁĄD' : 'OK '} podziemia: ${good}/${n} przejść w dół i w górę, ${N} piechurów, ${km.toFixed(0)} km, ${up} wyszło na ulicę, błędów ${bad.length}`);
+}
+
+// --- 4. chodniki i jezdnie przecięte bryłami (do przejrzenia, nie błąd) ---
 const spots = [];
 for (const l of lines) for (let i = 2; i < l.length; i += 2) {
   const ax = l[i - 2] / 100, az = l[i - 1] / 100, dx = l[i] / 100 - ax, dz = l[i + 1] / 100 - az, L = Math.hypot(dx, dz);

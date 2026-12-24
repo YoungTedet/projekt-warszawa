@@ -6,6 +6,7 @@ import { Mover, PROFILES } from '../src/player/movement.js';
 import { P, ST, Y } from '../src/underground/metro-frame.js';
 import { FLAPS, LIFTS, SHAFTS, EDGE } from '../src/underground/metro-plan.js';
 import { MetroSim, motion, HEADWAY } from '../src/underground/metro-sim.js';
+import { IN, OUT } from '../src/underground/metro-routes.js';
 import { MUZEUM } from '../src/landmarks/schody.js';
 
 const city = JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url))); applyLandmarks(city);
@@ -50,6 +51,7 @@ walk('antresola dookoła', [[0.5, 0], [0.5, 9.9], [58, 9.9], [59, 0], [59, -9.8]
 MUZEUM.forEach((q, i) => { const out = [q.a[0] - q.ux * 2, q.a[1] - q.uz * 2], inn = [q.b[0] + q.ux * 2, q.b[1] + q.uz * 2]; walk(`muzeum ${i + 1} w dół`, [{ w: out }, { w: inn }], U, Y.museum); walk(`muzeum ${i + 1} w górę`, [{ w: inn }, { w: out }], Y.museum, U); });
 walk('przejście przy muzeum → hala północna', [{ w: [269.5, -47.2] }, [-73.4, 26.2], [-70.6, 19.6], [-66.2, 8.6], [-34, 8.2], [-28, 13]], Y.museum, Y.hall); walk('hala północna → przejście przy muzeum', [[-28, 13], [-34, 8.2], [-66.2, 8.6], [-70.6, 19.6], [-73.4, 26.2], { w: [269.5, -47.2] }], Y.hall, Y.museum);
 // Krawędzie peronów i antresoli: bot pcha się na tory co 3 m
+for (const [name, list] of [['podróżny na peron', IN], ['podróżny z peronu', OUT]]) list.forEach((q, i) => walk(`${name} ${i + 1}`, q.p, q.y, q.y === B ? (i < 2 ? D : U) : B));
 let fell = 0; for (const [y, e] of [[B, EDGE], [A, 8.6]]) for (let s = 8; s < 104; s += 3) for (const k of [-1, 1]) { if (y === A && s > 55 && s < 63) continue; const m = new Mover(world); m.teleport(...P(s, k * (e + 1.2)), 0, y); for (let i = 0; i < 90; i++) { const [gx, gz] = P(s, 0); m.yaw = Math.atan2(-(gx - m.x), -(gz - m.z)); m.update({ fwd: 1, side: 0, up: 0, fast: i % 2 === 0 }, 1 / 60); } if (Math.abs(ST(m.x, m.z)[1]) < e || Math.abs(m.y - y) > 0.1) { fell++; say(false, 'krawędź', where(m)); } }
 say(!fell, 'krawędzie peronów i galerii');
 // Windy: gracz wsiada na dole i ma wyjechać na każdy przystanek

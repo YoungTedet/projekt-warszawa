@@ -60,12 +60,14 @@ export class Crew {
   }
   look(i) { return (this.rows[i] ??= (() => { const row = this.pool.free++; writeLook(this.pool.look, row, wardrobe()[i]); return row; })()); }
   // Załoga pojazdu; liczona raz i zapisywana do tekstury dla dalszych planów.
-  list(kind, seed, make) { const k = `${kind}${seed}`; let l = this.lists.get(k); if (!l) { const r = make(); l = r.people ?? r; paint(kind, seed, l, r.seats); this.lists.set(k, l); } return l; }
+  list(kind, seed, make) { const k = `${kind}${seed}`; let l = this.lists.get(k); if (!l) { const r = make(); l = r.people ?? r; if (r.seats) { l.sort((a, b) => (b.driver ? 1 : 0) - (a.driver ? 1 : 0) || hash(seed, a.slot) - hash(seed, b.slot)); l.seats = [...r.seats.keys()].map((s) => [s, false]); } paint(kind, seed, l, l.seats); this.lists.set(k, l); } return l; }
+  // Widoczna liczba pasażerów członu: pierwszych n z listy (kierowca zawsze). Bez zmian nic nie kosztuje.
+  show(kind, seed, l, n) { if (l.on === n) return; l.on = n; l.shown = l.slice(0, n + (l[0]?.driver ? 1 : 0)); paint(kind, seed, l.shown, l.seats); }
   begin() { this.n = 0; }
   // Pojazd o środku (x, z) i kącie a; steer = skręt kół, up i tilt = wysokość i pochylenie na wiadukcie.
   seat(list, x, z, a, steer, inside, up = 0, tilt = 0) {
     const c = Math.cos(a), s = Math.sin(a), t = worldUniforms.uTime.value;
-    for (const p of list) {
+    for (const p of list.shown ?? list) {
       if (this.n >= this.actors.length) return; const o = this.actors[this.n++], P = wardrobe()[p.who], T = P.tall; o.live = true; o.row = this.look(p.who); o.woman = P.woman; o.tall = T; o.inside = inside; o.grip = p.clip === 'drive' ? 4 : p.clip === 'pole' || p.clip === 'strap' ? 8 : 0;
       o.x = x + p.x * c - p.z * s; o.z = z + p.x * s + p.z * c; o.ang = a + (p.ang ?? 0); o.y = p.clip === 'drive' || p.clip.startsWith('car') ? p.y - 0.54 * T : p.y + (p.clip.startsWith('sit') ? 0.45 * (1 - T) : 0); if (up) o.y += up + p.x * Math.sin(tilt);
       o.rowA = p.clip === 'drive' ? rowOf('drive', 0.5 + 0.45 * Math.max(-1, Math.min(1, steer * 2))) : rowOf(p.clip, t / CLIPS[p.clip].dur + p.who * 0.37 + p.x);

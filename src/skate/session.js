@@ -2,6 +2,7 @@ import { Skater, TUNE, LEVELS, SIMPLE } from './skater.js';
 import { Rider } from './rider.js';
 import { FLIPS, GOALS, howto, why } from './tricks.js';
 import { cityEdges } from './edges.js';
+import { Kerbs } from './kerbs.js';
 import { SkateInput } from './input.js';
 import { SkateCam, trunks } from './camera.js';
 import { labels, TABLE } from './labels.js';
@@ -10,6 +11,7 @@ import { SHAPES, shapePoints } from './gestures.js';
 import { hasZagroda, toWorld, FRAME } from './zagroda.js';
 import { createSkateHud } from '../ui/skatehud.js';
 import { createMenu } from '../ui/menu.js';
+import { graphicsTab } from '../ui/graphics-menu.js';
 import { gestureSvg } from '../ui/stick.js';
 import { B, nameOf } from '../player/gamepad.js';
 import { PLACES } from '../../config/places.js';
@@ -21,10 +23,11 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1), num = (v, d = 0) => v.toFixe
 
 // Łączy fizykę deski z wejściem, kamerą, wskaźnikami, menu i dźwiękiem.
 export class SkateSession {
-  constructor({ scene, city, collision, controls, hudRoot, sound, onToggle }) {
-    const edges = cityEdges(city, collision);
+  constructor({ scene, city, collision, controls, hudRoot, sound, onToggle, graphics = null }) {
+    this.graphics = graphics; this.wide = 0; // wide: stopnie dodane do pola widzenia kamery w ustawieniach grafiki
+    const kerbs = new Kerbs(city.tiles), edges = cityEdges(city, collision, kerbs);
     this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.hum = 0; this.memo = {};
-    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.rider = new Rider(scene); this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles));
+    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.rider = new Rider(scene); this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles));
     this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[this.sound.places?.at(x, z)] ?? 0);
     this.spots = placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* brak dostępu do pamięci */ }
@@ -65,6 +68,7 @@ export class SkateSession {
         { label: 'Ustawienie', sub: 'Która stopa jedzie z przodu.', value: S().goofy ? 'goofy (prawa)' : 'regular (lewa)', adjust: change('goofy', [false, true]) },
         { label: 'Wibracje pada', value: on(S().rumble), adjust: change('rumble', [true, false]) }, { label: 'Czułość myszy', value: num(S().sens * 100) + '%', adjust: change('sens', [0.6, 0.8, 1, 1.3, 1.7]) }, { label: 'Podgląd gałki', value: on(S().stick), adjust: change('stick', [true, false]) },
         { label: 'Lekcje od początku', act: () => { this.lesson = 0; this.memo = {}; this.save(); this.card(); } }, { label: 'Pomiń lekcje', act: () => { this.lesson = LESSONS.length; this.save(); this.card(); } }] },
+      ...(this.graphics ? [graphicsTab(this.graphics, { pixels: () => { const c = this.controls.dom; return `${c.width} × ${c.height}`; } })] : []),
     ];
   }
 
@@ -82,7 +86,7 @@ export class SkateSession {
   event(type, d) {
     this.sound.event(type, d); const s = this.skater, ui = this.ui, pad = this.input.device === 'pad' ? this.controls.pad : null; if (!this.active && type !== 'wrocil') return;
     if (LESSONS[this.lesson]?.ev?.(type, d)) this.learned();
-    if (type === 'pop') pad?.rumble(0.12, 0.35 * d.power, 45); else if (type === 'touch') pad?.rumble(0.2 + s.impact * 0.7, 0.3, 90); else if (type === 'bail') pad?.rumble(1, 0.8, 260); else if (type === 'catch') pad?.rumble(0, 0.4, 40); else if (type === 'grind' || type === 'revert') pad?.rumble(0.3, 0.5, 80);
+    if (type === 'pop') pad?.rumble(0.12, 0.35 * d.power, 45); else if (type === 'touch') pad?.rumble(0.2 + s.impact * 0.7, 0.3, 90); else if (type === 'bail') pad?.rumble(1, 0.8, 260); else if (type === 'catch') pad?.rumble(0, 0.4, 40); else if (type === 'grind' || type === 'revert') pad?.rumble(0.3, 0.5, 80); else if (type === 'kerb') pad?.rumble(0.3 * (d.k ?? 0.3) + 0.15, 0.25, 60);
     if (type === 'land' && d.points) {
       const R = this.rec; ui.call(d.names.join(' + '), `${d.points} pkt${d.combo > 1 ? `, seria ×${d.combo}` : ''}${d.clean ? ', czysto' : d.sketchy ? ', krzywo' : ''}`, d.clean ? 'clean' : '');
       this.best = Math.max(this.best, s.score); R.line = Math.max(R.line, d.points); for (const k of ['grind', 'air', 'man']) R[k] = Math.max(R[k], d.best[k]);
@@ -91,7 +95,7 @@ export class SkateSession {
     } else if (type === 'bail') { const tip = why(d.reason, d.why, this.lab()); ui.call(d.reason, `${tip}${d.points > 100 ? ` Stracone ${d.points} pkt.` : ''}`, 'bail'); ui.score(s.score, this.best, 1); }
     else if (type === 'catch' && !d.auto) ui.call(d.perfect ? 'Złapana idealnie' : 'Złapana', '', 'small');
     else if (type === 'missCatch') ui.call(d.early ? 'Za wcześnie' : 'Za późno', `o ${num(d.off, 2)} s`, 'small bail');
-    else if (type === 'badAngle') ui.call('Ustaw deskę wzdłuż albo w poprzek', '', 'small');
+    else if (type === 'grind') ui.call(d.name, '', 'small');
     else if (type === 'fakie') this.card();
   }
 
@@ -124,6 +128,6 @@ export class SkateSession {
   view(camera, dt) {
     const s = this.skater, C = this.controls, look = !this.input.gest, c = this.cam.update(s, dt, look ? { yaw: C.yaw, pitch: C.pitch, calm: performance.now() - C.lastLook > 900 } : null);
     C.yaw = c.yaw; if (!look || performance.now() - C.lastLook > 900) C.pitch = this.cam.pitch;
-    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.07), c.z); camera.rotation.set(c.pitch, c.yaw, calmMotion ? 0 : -s.lean * Math.min(1, s.v / 6) * 0.02); if (Math.abs(camera.fov - c.fov) > 0.05) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
+    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.07), c.z); camera.rotation.set(c.pitch, c.yaw, calmMotion ? 0 : -s.lean * Math.min(1, s.v / 6) * 0.02); const fov = c.fov + this.wide; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 }

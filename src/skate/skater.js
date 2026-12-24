@@ -1,6 +1,8 @@
 // Fizyka deskorolki. Bez DOM i three.js, więc triki da się testować w Node (scripts/skate-test.mjs).
 // Umiejętność siedzi w pięciu rzeczach: naładowanie ollie, złapanie deski, domknięcie obrotu, balans i łączenie trików w jedną linię.
 import { FLIPS, GRINDS, GRABS, describeAir, sideOf } from './tricks.js';
+import { findLock, bend, fallTime, CONTACT } from './lock.js';
+import { KERB } from './kerbs.js';
 
 const PI = Math.PI, DEG = PI / 180;
 export const TUNE = {
@@ -15,18 +17,20 @@ export const TUNE = {
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
   runOut: 5.2, // wolniejsza wpadka kończy się zbiegnięciem z deski, szybsza upadkiem
   rampLaunch: 1.1, // o tyle m/s musi urwać się wznoszenie, żeby deska wyskoczyła z krawędzi rampy
-  grindReach: 0.58, grindAlign: 34 * DEG, slideAlign: 56 * DEG, crash: 2.4,
+  grindReach: 0.7, crash: 2.4, // klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
+  skid: 8.5, // hamowanie ciała ślizgającego się po ziemi po glebie, m/s²
+  swap: 0.3, turnHold: 0.2, // najkrótszy odstęp między zmianami rodzaju ślizgu, przytrzymanie gałki w bok
 };
 // Poziomy różnią się pomocą: łapaniem deski, przyciąganiem do krawędzi, balansem i prostowaniem przed lądowaniem. Fizyka jest ta sama, tylko hardcore wybija niżej.
 //  catch: kto łapie deskę; reach: z jakiej odległości stopy trafiają na krawędź; bal: jak szybko ucieka balans; land i fix: dopuszczalny błąd kąta i ile z niego postać sama domyka;
 //  save: od jakiej części obrotu deski udaje się ją jeszcze zdeptać; floor: najsłabsze wybicie; push: siła odepchnięcia; points: mnożnik punktów.
 export const LEVELS = {
-  latwy: { name: 'Łatwy', catch: 'auto', reach: 0.75, bal: 0.2, land: 66 * DEG, fix: 60 * DEG, save: 0.72, floor: 0.75, pop: 1, push: 1.12, points: 0.7 },
-  normalny: { name: 'Normalny', catch: 'auto', reach: 0.46, bal: 0.6, land: 50 * DEG, fix: 42 * DEG, save: 0.9, floor: 0.15, pop: 1, push: 1, points: 1 },
-  hardcore: { name: 'Hardcore', catch: 'self', reach: 0.28, bal: 1, land: 36 * DEG, fix: 16 * DEG, save: 2, floor: 0.1, pop: 0.86, push: 0.88, points: 1.5 },
+  latwy: { name: 'Łatwy', catch: 'auto', reach: 1.05, near: 0.36, lift: 0.32, steep: 68 * DEG, pull: 90, bal: 0.2, land: 66 * DEG, fix: 60 * DEG, save: 0.72, floor: 0.75, pop: 1, push: 1.12, points: 0.7 },
+  normalny: { name: 'Normalny', catch: 'auto', reach: 0.8, near: 0.25, lift: 0.17, steep: 62 * DEG, pull: 55, bal: 0.6, land: 50 * DEG, fix: 42 * DEG, save: 0.9, floor: 0.15, pop: 1, push: 1, points: 1 },
+  hardcore: { name: 'Hardcore', catch: 'self', reach: 0.38, near: 0.12, lift: 0.04, steep: 48 * DEG, pull: 22, bal: 1, land: 36 * DEG, fix: 16 * DEG, save: 2, floor: 0.1, pop: 0.86, push: 0.88, points: 1.5 },
 };
 // Sterowanie proste (klawisze trików): deskę zawsze łapie się drugim naciśnięciem, chyba że poziom jest łatwy.
-export const SIMPLE = { name: 'Proste', catch: 'self', reach: TUNE.grindReach, bal: 1, land: TUNE.landOk, fix: 42 * DEG, save: 2, floor: 0.15, pop: 1, push: 1, points: 1 };
+export const SIMPLE = { name: 'Proste', catch: 'self', reach: 0.8, near: 0.25, lift: 0.17, steep: 62 * DEG, pull: 55, bal: 1, land: TUNE.landOk, fix: 42 * DEG, save: 2, floor: 0.15, pop: 1, push: 1, points: 1 };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const nearest = (a, p) => a - Math.round(a / p) * p, ease = (t) => t * t * (3 - 2 * t);
 const SOFT = new Set(['Deska niezłapana', 'Złapana bokiem', 'Utrata balansu', 'Za późno puszczona deska', 'Przez nos', 'Obrót niedokręcony', 'Obrót przekręcony']); // z tych wpadek da się zbiec
@@ -41,16 +45,18 @@ export class Skater {
       this.grid.get(k).push(e);
       for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (!this.ends.has(q)) this.ends.set(q, []); this.ends.get(q).push(e); }
     }
-    this.score = 0; this.done = new Set(); this.rng = 1; this.surface = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
+    this.score = 0; this.done = new Set(); this.rng = 1; this.surface = null; this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
     this.place(0, 0, 0);
   }
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
   place(x, z, yaw, y = 0) {
     if (this.tail) this.commit();
-    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, best: { grind: 0, air: 0, man: 0 },
+    Object.assign(this, { x, y, z, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
       flip: null, flips: [], line: [], ids: [], points: 0, quality: 1, bal: 0, balV: 0, grind: null, grindT: 0, regrind: 0, exitGoal: 0, exitSlide: false, airT: 0, bailT: 0, popY: y, peak: y, popped: false, combo: 1, idle: 9, landT: 9, prevCrouch: false, from: [x, z] });
   }
   get yaw() { return this.dir + this.body; }
+  // Podłoże dla deski: posadzka świata, a na poziomie ulicy jeszcze profil krawężnika.
+  ground(x, z, y, step) { const f = this.world.floor(x, z, y, step); return this.kerbs && Math.abs(f) < 0.01 ? f + this.kerbs.height(x, z) : f; }
   fwd(a = this.dir) { return [-Math.sin(a), -Math.cos(a)]; }
 
   // input: fwd, back, side (−1 lewo … 1 prawo), crouch, grab (trzymane); kick, heel, shove, varial, tre, grind, manual, revert (naciśnięte w tej klatce)
@@ -106,7 +112,7 @@ export class Skater {
     this.emit('pop', { power: p });
   }
   startAir() {
-    Object.assign(this, { state: 'air', takeSw: this.switched, slide: 0, coy: 0, airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, nollie: false, grabId: null, boost: false, backAir: false, man: null, rev: null, pushV: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, body: 0, spin: 0, quality: 1 });
+    Object.assign(this, { state: 'air', lock: null, near: null, lockN: 0, left: null, takeSw: this.switched, slide: 0, coy: 0, airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, nollie: false, grabId: null, boost: false, backAir: false, man: null, rev: null, pushV: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, body: 0, spin: 0, quality: 1 });
   }
 
   advance(dt, k = 1) { // ruch poziomy; k = cosinus nachylenia, bo v liczymy wzdłuż powierzchni
@@ -114,7 +120,10 @@ export class Skater {
     this.world.move(this, fx * this.v * k * dt, fz * this.v * k * dt, this.y, TUNE.radius, TUNE.height, TUNE.step);
     const dx = (this.x - ox) / dt, dz = (this.z - oz) / dt, along = dx * fx + dz * fz, lost = this.v * k - along;
     if (lost > 0.02 * this.v + 0.01) {
-      if (lost > TUNE.crash) { this.bail('Uderzenie'); return; }
+      const q = this.lock; if (q && this.state === 'air') { // bok murku zatrzymuje tylko ruch w poprzek: deska wznosi się tuż przy nim
+        const push = (fx * q.ux + fz * q.uz) * this.v - (dx * q.ux + dz * q.uz); if (Math.abs(push) < 1.2 && this.y > q.e.y - 0.75) { const sp = Math.hypot(dx, dz); if (sp > 0.2) this.face(Math.atan2(-dx, -dz)); this.v = sp; return; }
+      }
+      if (lost > TUNE.crash) { this.bail('Uderzenie', { near: this.state === 'air' ? this.near : null }); return; }
       const sp = Math.hypot(dx, dz);
       if (sp > 0.3 && this.state === 'roll') this.dir = Math.atan2(-dx, -dz);
       this.v = Math.min(this.v, sp / k);
@@ -152,9 +161,14 @@ export class Skater {
       this.v -= TUNE.gravity * up * cos * dt; if (inp.pump && up < -0.05 && this.v < 9) this.v += 2.6 * Math.min(1, -up * 2) * dt; this.dir += (TUNE.gravity * side * cos * dt) / Math.max(1.2, this.v);
       if (this.v < 0) { this.v = -this.v; this.dir = wrap(this.dir + PI); this.switched = !this.switched; this.pitch = -this.pitch; this.lean = 0; this.pushT = this.pushV = 0; this.emit('fakie'); }
     }
+    if (this.kerbs && !g && this.y < 0.2 && !this.kerbAhead(inp, dt)) return;
     this.advance(dt, cos);
     if (this.state !== 'roll') return;
     const f = this.world.floor(this.x, this.z, this.y, TUNE.step), was = this.climb, climb = (f - this.y) / dt;
+    if (this.kerbs && !g && Math.abs(f) < 0.01 && this.y < 0.2) { // krawężnik: łagodnie pod górę po skosie, a z kamienia deska spada na jezdnię
+      const k = this.kerbs.height(this.x, this.z), [fx, fz] = this.fwd(); if (this.y > k + 0.004) { this.sink -= TUNE.gravity * dt; this.y = Math.max(k, this.y + this.sink * dt); if (this.y === k) { if (this.sink < -0.5) { this.impact = Math.min(0.45, -this.sink / 5); this.emit('kerb', { k: this.impact }); } this.sink = 0; } } else { this.y = Math.min(k, this.y + dt * Math.max(0.8, this.v * 0.6)); this.sink = 0; } // koła wtaczają się na niski próg, zamiast przeskakiwać
+      const tip = Math.atan((this.kerbs.height(this.x + fx * 0.2, this.z + fz * 0.2) - this.kerbs.height(this.x - fx * 0.2, this.z - fz * 0.2)) / 0.4); this.climb = 0; this.pitch += (Math.max(-0.3, Math.min(0.3, tip)) - this.pitch) * Math.min(1, dt * 20); return;
+    }
     if (was > 0.4 && was - climb > TUNE.rampLaunch) { // koniec rampy: rozpęd niesie dalej w górę
       // Puszczenie spacji na samej krawędzi dokłada wybicie. Na quarterze bez W lot wraca na rampę, z W ląduje na podeście.
       const p = this.charging && !inp.gest ? this.power() : 0, back = g?.[2] && !(inp.gest ? inp.over : inp.fwd), c = this.charging ? this.charge : 0;
@@ -164,6 +178,28 @@ export class Skater {
     } else if (this.y > f + 0.05) { const c = this.charging ? this.charge + 1e-6 : 0, s = this.spin; this.charging = false; this.charge = c; this.climb = 0; this.startAir(); this.vy = 0; this.coy = c; this.spin = s; } else { this.climb = Math.max(-8, Math.min(8, climb)); this.y = f; }
     this.pitch += (Math.atan(g ? (() => { const [fx, fz] = this.fwd(); return g[0] * fx + g[1] * fz; })() : 0) - this.pitch) * Math.min(1, dt * 22);
   }
+
+  // Lico krawężnika przed przednimi kółkami. Zwraca false, gdy krok jazdy jest skończony (gleba, zatrzymanie, wejście w ślizg).
+  kerbAhead(inp, dt) {
+    const [fx, fz] = this.fwd(), n = 0.24, m = n + this.v * dt + 0.01, q = this.kerbs.cross(this.x + fx * 0.05, this.z + fz * 0.05, this.x + fx * m, this.z + fz * m); this.scrapeT -= dt;
+    if (!q || q.h < KERB.trip || this.y > q.h - 0.045) return true;
+    const along = fx * q.ux + fz * q.uz, sgn = Math.sign(along) || 1, ang = Math.acos(Math.min(1, Math.abs(along))) / DEG, hit = this.v * Math.sin(ang * DEG);
+    if (this.man && !this.man.nose && ang > 12) return true; // nos w górze: przednie kółka już są nad kamieniem
+    // Slappy: przysiad przy płytkim najeździe wciąga osie na kamień bez wyskoku.
+    if (this.charging && this.charge > 0.12 && q.h >= KERB.grind && ang > 5 && ang < KERB.slappy && this.v > 2.6) { const e = this.kerbEdge(this.x + fx * n, this.z + fz * n); if (e) { this.charging = false; this.from = [this.x, this.z]; this.lateF = this.lateB = false; this.flips = []; this.popped = false; this.takeSw = this.switched; this.quality = 0.9; this.startGrind({ ...e, sgn: Math.sign(fx * e.ux + fz * e.uz) || 1, miss: 0.3, slappy: true }); return false; } }
+    if (ang < KERB.scrape || (hit < KERB.soft && ang < 50)) { // koła ocierają się o kamień i deska zsuwa się wzdłuż niego
+      this.dir = Math.atan2(-q.ux * sgn, -q.uz * sgn) + sgn * 0.02; this.v *= Math.cos(ang * DEG) * 0.99; this.lean *= 0.4; this.x += q.uz * 0.012; this.z -= q.ux * 0.012; if (this.scrapeT <= 0 && ang > 3) { this.scrapeT = 0.35; this.wob = Math.max(this.wob, 0.35); this.emit('kerb', { k: 0.2, scrape: true }); } return true;
+    }
+    if (hit < KERB.soft) { if (this.v > 0.25) { this.wob = 1; this.emit('kerb', { k: 0.3, stop: true }); } this.v = 0; this.pushV = 0; this.x -= fx * 0.02; this.z -= fz * 0.02; return true; }
+    this.bail('Krawężnik'); return false;
+  }
+  // Opadanie na lico krawężnika z za krótkiego skoku.
+  kerbClip(dt) {
+    const [fx, fz] = this.fwd(), m = 0.2 + this.v * dt, q = this.kerbs.cross(this.x + fx * 0.05, this.z + fz * 0.05, this.x + fx * m, this.z + fz * m); if (!q || q.h < KERB.trip || this.y > q.h - 0.05 || this.lock) return true;
+    const hit = this.v * Math.abs(fx * q.uz - fz * q.ux); if (hit < KERB.soft) return true; this.bail('Krawężnik', { short: true }); return false;
+  }
+  hopped() { const f = this.from, q = f && this.kerbs?.cross(f[0], f[1], this.x, this.z); return !!q && q.h >= KERB.trip; } // skok z jezdni na chodnik
+  kerbEdge(x, z) { let best = null, bd = 0.35; for (const e of this.around()) { if (!e.kerb) continue; const L = Math.hypot(e.bx - e.ax, e.bz - e.az), ux = (e.bx - e.ax) / L, uz = (e.bz - e.az) / L, t = (x - e.ax) * ux + (z - e.az) * uz, d = Math.abs((x - e.ax) * uz - (z - e.az) * ux); if (t > -0.05 && t < L + 0.05 && d < bd) { bd = d; best = { e, L, ux, uz, t: Math.min(L - 0.01, Math.max(0.01, t)) }; } } return best; }
 
   stepAir(inp, dt) {
     this.airT += dt;
@@ -192,11 +228,11 @@ export class Skater {
         }
     this.body += this.spin * dt; if (Math.abs(this.spin) > 1) this.lastTurn = Math.sign(this.spin);
     this.stepFlip(inp, dt);
+    this.seek(dt);
     this.advance(dt);
-    if (this.state !== 'air') return;
-    const auto = inp.gest && !this.flip && !this.grabbing && this.popped && this.vy < 0.4; // gestami ślizg nie ma przycisku: wystarczy trafić na krawędź
-    if ((this.grindT > 0 || auto) && this.regrind <= 0 && this.vy < 1.2 && this.tryGrind(auto)) return;
-    const f = this.world.floor(this.x, this.z, this.y - this.vy * dt, 0.02);
+    if (this.state !== 'air' || this.touchEdge()) return;
+    if (this.kerbs && this.y < 0.2 && this.vy < 0 && !this.kerbClip(dt)) return;
+    const f = this.ground(this.x, this.z, this.y - this.vy * dt, 0.02);
     if (this.y <= f) { this.y = f; if (f > 0.3 && this.world.water?.(this.x, this.z)) this.bail('Kąpiel w fontannie'); else this.land(); }
   }
   stepFlip(inp, dt) {
@@ -257,7 +293,7 @@ export class Skater {
       this.score += total; this.ids.forEach((i) => this.done.add(i));
       if (total > 80) this.combo = Math.min(5, this.combo + 1);
       this.idle = 0; this.tail = { line: this.line, ids: this.ids, points: this.points, total, combo: was, best: this.best }; this.linkT = clean ? TUNE.link : 0;
-      this.emit('land', { names: this.line, ids: this.ids, points: total, clean: clean && this.quality > 0.85, sketchy: !clean, combo: was, mult: this.mult, switched: this.switched, best: this.best, x: this.x, z: this.z });
+      this.emit('land', { names: this.line, ids: this.ids, points: total, clean: clean && this.quality > 0.85, sketchy: !clean, combo: was, mult: this.mult, switched: this.switched, best: this.best, x: this.x, z: this.z, kerb: this.hopped() });
       if (!clean) this.commit();
     }
     this.line = []; this.ids = []; this.points = 0; this.best = { grind: 0, air: 0, man: 0 };
@@ -283,7 +319,7 @@ export class Skater {
   stepManual(inp, dt) {
     const m = this.man; m.t += dt;
     if (inp.gest) { m.off = this.charging || inp.soft === (m.nose ? 'nose' : 'manual') ? 0 : (m.off ?? 0) + dt; if (m.off > 0.13) { this.endManual(); return true; } }
-    const H = this.help.bal, push = inp.gest ? inp.tip * (m.nose ? 1 : -1) + (inp.rock || 0) : inp.fwd - inp.back;
+    const H = this.help.bal, push = inp.gest ? (inp.tip || 0) * (m.nose ? 1 : -1) + (inp.rock || 0) : inp.fwd - inp.back;
     const wobble = Math.sin(m.t * 4.1) * 0.5 + (this.rand() - 0.5) * 1.5;
     m.balV += ((m.bal * (TUNE.manualPull + TUNE.manualGrow * m.t) + wobble) * H + push * TUNE.manualKick - m.balV * (1.2 + 2.4 * (1 - H))) * dt; m.bal += m.balV * dt;
     m.len = (m.len ?? 0) + this.v * dt; this.best.man = Math.max(this.best.man, m.len); this.points += (m.nose ? 150 : 120) * m.k * dt;
@@ -293,48 +329,73 @@ export class Skater {
   }
   endManual() { if (!this.man) return; if (this.man.t < 0.45) { this.line.pop(); this.ids.pop(); } this.man = null; this.manT = 0; this.bank(true); }
 
-  tryGrind(auto = false) {
-    const T = TUNE, reach = auto || this.gest ? this.help.reach : T.grindReach, [fx, fz] = this.fwd(), ci = Math.floor((this.x * 2) / 40), cj = Math.floor((this.z * 2) / 40);
-    let best = null, bd = reach;
-    for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const e of this.grid.get(`${i},${j}`) ?? []) {
-      const dx = e.bx - e.ax, dz = e.bz - e.az, L = Math.hypot(dx, dz), t = ((this.x - e.ax) * dx + (this.z - e.az) * dz) / L;
-      const h = this.y - e.y;
-      if (t < -0.35 || t > L - 0.35 || h < -0.14 || h > 0.32) continue;
-      const lat = Math.abs(((this.x - e.ax) * dz - (this.z - e.az) * dx) / L);
-      if (lat < bd) { bd = lat; best = { e, L, t: Math.max(0.05, t), ux: dx / L, uz: dz / L }; }
+  // Zmienia kierunek lotu. Deska prosta skręca razem z torem, a obrócona przez gracza zachowuje swoje ustawienie.
+  face(dir) { const d = wrap(dir - this.dir), k = Math.min(1, Math.max(0, (Math.abs(this.body) - 15 * DEG) / (25 * DEG))); this.dir = wrap(dir); this.body -= d * k; }
+  *around() { const ci = Math.floor((this.x * 2) / 40), cj = Math.floor((this.z * 2) / 40); for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const e of this.grid.get(`${i},${j}`) ?? []) if (!e.kerb || this.open(e)) yield e; }
+  // Słupek, znak lub auto na krawężniku zamyka ten kawałek; sprawdzane dopiero, gdy deska jest w pobliżu, bo krawężników jest 60 km.
+  open(e) { return (e.free ??= [0.15, 0.5, 0.85].every((k) => !this.world.hits(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, e.y, 0.12, 1.2, 0, 0.3))); }
+  // Po wybiciu gra sama rozpoznaje, na którą krawędź leci deska, i dociąga ją łagodnym łukiem. Działa tak samo dla pada, myszy i klawiszy.
+  seek(dt) {
+    if (!(this.popped || this.grindT > 0) || this.backAir || this.regrind > 0) return; const H = this.help, G = TUNE.gravity;
+    if (!this.lock && this.lockN-- <= 0) {
+      this.lockN = 2; const wide = this.grindT > 0 ? TUNE.grindReach : 0, q = findLock(this, this.around(), H, { gravity: G, fresh: this.airT < 0.1, wide, skip: (e) => this.just(e) });
+      this.near = q?.near ?? null; if (q?.lock) { this.lock = q.lock; this.vy = Math.max(this.vy, q.lock.vy); }
     }
-    if (!best) return false;
-    const along = fx * best.ux + fz * best.uz, sgn = Math.sign(along) || 1;
-    if (Math.abs(along) < 0.6) return false; // zbyt stromy najazd
-    if (this.flip) { this.bail('Deska niezłapana'); return true; }
-    const edgeYaw = Math.atan2(-best.ux * sgn, -best.uz * sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI));
-    let kind;
-    if (acute < (auto ? 45 * DEG : T.grindAlign)) kind = '5050'; else if (acute > (auto ? 45 * DEG : T.slideAlign)) kind = 'slide'; else { this.emit('badAngle'); this.grindT = 0; return false; }
+    const q = this.lock; if (!q) return; const T = fallTime(this.y, this.vy, q.e.y, G); if (T === null) return;
+    const b = bend(this, q, T, H.pull, dt); this.v = b.v; this.face(b.dir);
+  }
+  // Krawędź, z której gracz właśnie zeskoczył, i druga strona tego samego murku nie łapią go z powrotem.
+  just(e) {
+    const g = this.left; if (!g) return false; if (e === g.e) return true; const o = g.e; if (Math.abs(e.y - o.y) > 0.06) return false;
+    const off = (x, z) => Math.abs((x - o.ax) * g.uz - (z - o.az) * g.ux); if (off(e.ax, e.az) < 0.5 && off(e.bx, e.bz) < 0.5) { const at = (x, z) => (x - o.ax) * g.ux + (z - o.az) * g.uz, a = at(e.ax, e.az), b = at(e.bx, e.bz); return Math.min(a, b) < g.L + 0.2 && Math.max(a, b) > -0.2; }
+    return [[e.ax, e.az], [e.bx, e.bz]].some(([x, z]) => Math.min(Math.hypot(x - o.ax, z - o.az), Math.hypot(x - o.bx, z - o.bz)) < 0.12);
+  }
+  // Chwila kontaktu. Zwraca true, gdy krok lotu jest skończony (ślizg, gleba albo deska jeszcze się dokręca).
+  touchEdge() {
+    const q = this.lock; if (!q || this.vy > 0.4) return false; const h = this.y - q.e.y; if (h > CONTACT.above) return false;
+    const t = (this.x - q.e.ax) * q.ux + (this.z - q.e.az) * q.uz, lat = Math.abs((this.x - q.e.ax) * q.uz - (this.z - q.e.az) * q.ux);
+    if (lat > CONTACT.side || t < -CONTACT.first - 0.1 || t > q.L + 0.1 || h < CONTACT.below - 0.05) { this.lock = null; return false; }
+    if (this.flip) { const k = this.flip.ang / FLIPS[this.flip.type].period; if (this.help.save < 1 && k > Math.min(0.8, this.help.save)) { this.flips.push({ type: this.flip.type, turns: 1 }); this.quality *= 0.8; this.flip = null; this.emit('catch', { perfect: false, auto: true }); } else if (h > CONTACT.below) return true; else { this.bail('Deska niezłapana', { flip: this.flip.type, turn: k, self: this.help.catch === 'self' }); return true; } }
+    if (this.grabbing) { this.bail('Za późno puszczona deska'); return true; }
+    this.startGrind({ ...q, t: Math.min(q.L - 0.02, Math.max(0.02, t)) }); return true;
+  }
+  // Rodzaj wynika z ustawienia deski względem krawędzi: do 45° wzdłuż, powyżej w poprzek. Resztę kąta postać domyka już w ślizgu.
+  startGrind(best) {
+    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI)), kind = acute < 45 * DEG ? '5050' : 'slide';
     // Strona: czy przeszkoda była po stronie klatki piersiowej przy najeździe.
-    const [ox, oz] = this.from, cx = best.e.ax + best.ux * best.t - ox, cz = best.e.az + best.uz * best.t - oz, right = cx * Math.cos(edgeYaw) - cz * Math.sin(edgeYaw);
-    const front = right > 0 !== this.switched, sideName = front ? 'Frontside' : 'Backside';
-    const half = kind === '5050' ? Math.round(rel / PI) : 0, air = this.airTrick(half);
-    if (half || this.flips.length) this.record(air, this.quality);
-    const [nx, nz] = this.fwd(this.yaw), noseOver = (nx * Math.cos(edgeYaw) - nz * Math.sin(edgeYaw)) * right * (this.switched ? -1 : 1) > 0;
-    const id = kind === '5050' ? (this.lateF ? 'nosegrind' : this.lateB ? '50' : '5050') : this.lateF ? 'noseslide' : this.lateB ? 'tailslide' : noseOver ? 'boardslide' : 'lipslide', G = GRINDS[id], name = `${sideName} ${G.name}`;
-    const away = -Math.sign(right) || 1, shift = G.off ? [Math.cos(edgeYaw) * away * G.off, -Math.sin(edgeYaw) * away * G.off] : [0, 0];
-    this.v *= Math.abs(along); this.dir = edgeYaw;
-    if (half % 2) this.switched = !this.switched;
-    this.body = kind === '5050' ? 0 : Math.sign(rel) * PI / 2;
-    const off = kind === '5050' ? acute / T.grindAlign : (PI / 2 - acute) / (PI / 2 - T.slideAlign);
-    this.bal = (this.rand() < 0.5 ? -1 : 1) * (0.08 + 0.22 * off + 0.15 * (bd / reach)) * this.help.bal; this.balV = 0;
-    Object.assign(this, { state: 'grind', grind: { ...best, sgn, kind, id, name, shift, side: away * (G.off ?? 0), over: noseOver ? 1 : -1, right: Math.sign(right) || 1, len: 0, from: [this.x, this.z, this.y], hard: G.hard, time: 0, rail: best.e.rail }, y: best.e.y, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0 });
-    this.grind.k = this.fresh([id]); this.points += G.points * this.grind.k; this.line.push(name); this.ids.push(id);
-    this.emit('grind', { name });
-    return true;
+    const [ox, oz] = this.from, cx = best.e.ax + best.ux * best.t - ox, cz = best.e.az + best.uz * best.t - oz, right = Math.sign(cx * Math.cos(edgeYaw) - cz * Math.sin(edgeYaw)) || 1;
+    const front = right > 0 !== this.switched, half = kind === '5050' ? Math.round(rel / PI) : 0, air = this.airTrick(half); if (half || this.flips.length) this.record(air, this.quality);
+    const along = Math.abs(wrap(this.dir - edgeYaw)); this.v *= Math.max(0.6, Math.cos(along)); this.dir = edgeYaw; if (half % 2) this.switched = !this.switched;
+    const g = { ...best, kind, right, front, len: 0, from: [this.x, this.z, this.y], time: 0, rail: best.e.rail, side: 0, sideTo: 0, bodyTo: kind === '5050' ? 0 : (Math.sign(rel) * PI) / 2, wait: 0, softOff: 0 };
+    this.body = rel - half * PI; const off = (kind === '5050' ? acute : PI / 2 - acute) / (45 * DEG);
+    this.bal = (this.rand() < 0.5 ? -1 : 1) * (0.12 + 0.2 * off + 0.16 * best.miss) * this.help.bal; this.balV = 0;
+    Object.assign(this, { state: 'grind', grind: g, y: best.e.y, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0, lock: null, near: null, turnT: 0, grindKey: 3 });
+    this.setGrind(this.lateF ? 'nose' : this.lateB ? 'tail' : null, true); g.side = g.sideTo;
+  }
+  // Nazwa, trudność i punkty dla obecnego ustawienia: end = 'nose' | 'tail' | null (obie osie albo środek deski).
+  setGrind(end, first = false, quiet = false) {
+    const g = this.grind, yaw = this.dir + g.bodyTo, [nx, nz] = this.fwd(yaw), noseOver = (nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * g.right * (this.switched ? -1 : 1) > 0;
+    const id = g.kind === '5050' ? (end === 'nose' ? 'nosegrind' : end === 'tail' ? '50' : '5050') : end === 'nose' ? 'noseslide' : end === 'tail' ? 'tailslide' : noseOver ? 'boardslide' : 'lipslide', G = GRINDS[id], known = g.seen?.includes(id);
+    const slap = first && g.slappy, name = `${g.front ? 'Frontside' : 'Backside'} ${slap ? 'slappy ' : ''}${G.name}`; if (slap) this.ids.push('slappy'); Object.assign(g, { id, end, name, over: noseOver ? 1 : -1, hard: G.hard, sideTo: (-g.right || 1) * (G.off ?? 0), wait: TUNE.swap, seen: [...(g.seen ?? []), id] });
+    if (known || quiet) return; // powrót do wcześniejszego ustawienia nie daje nowych punktów
+    g.k = this.fresh([id]); this.points += G.points * g.k * (first ? 1 : 0.6); this.line.push(first ? name : G.name); this.ids.push(id); if (!first) this.balV += (this.rand() < 0.5 ? -1 : 1) * 0.5 * this.help.bal; // zmiana ustawienia wytrąca z równowagi
+    this.emit('grind', { name, swap: !first, kerb: !!g.e.kerb });
+  }
+  // Zmiana rodzaju ślizgu w trakcie: gałka stóp lekko w dół lub w górę obciąża ogon albo nos, przytrzymana w bok obraca deskę o 90°.
+  steerGrind(inp, dt) {
+    const g = this.grind; g.wait -= dt; let end = g.end, turn = 0;
+    if (inp.gest) { if (inp.soft) { end = inp.soft === 'nose' ? 'nose' : 'tail'; g.softOff = 0; } else if (end && (g.softOff += dt) > 0.25 && !this.charging) { if (g.wait <= 0) this.setGrind(null, false, true); return; } this.turnT = inp.turn ? this.turnT + dt : 0; if (this.turnT > TUNE.turnHold && !g.turned90) { turn = inp.turn; g.turned90 = true; } if (!inp.turn) g.turned90 = false; }
+    else { const now = (inp.fwd ? 1 : 0) + (inp.back ? 2 : 0), hit = now & ~this.grindKey; this.grindKey = now; if (hit & 1) end = end === 'nose' ? null : 'nose'; else if (hit & 2) end = end === 'tail' ? null : 'tail'; if (inp.grind && g.time > 0.25) turn = this.bal > 0 ? -1 : 1; }
+    if (g.wait > 0) return; if (turn) { this.charging = false; if (g.kind === '5050') { g.kind = 'slide'; g.bodyTo = (-turn * PI) / 2; } else { g.kind = '5050'; g.bodyTo = 0; } this.setGrind(null); } else if (end !== g.end) this.setGrind(end);
   }
   stepGrind(inp, dt) {
-    const g = this.grind, px = this.x, pz = this.z;
+    const g = this.grind, px = this.x, pz = this.z; this.steerGrind(inp, dt);
     g.time += dt; g.t += g.sgn * this.v * dt; g.len += this.v * dt; this.best.grind = Math.max(this.best.grind, g.len);
-    this.v = Math.max(0, this.v - (g.rail ? 0.45 : 0.9) * dt);
-    this.x = g.e.ax + g.ux * g.t + g.shift[0]; this.z = g.e.az + g.uz * g.t + g.shift[1];
-    // Deska wsuwa się na krawędź przez ułamek sekundy zamiast przeskakiwać.
-    if (!g.gap) g.gap = [g.from[0] - this.x, g.from[1] - this.z, g.from[2] - g.e.y]; const near = Math.exp(-g.time * 16);
+    this.v = Math.max(0, this.v - (g.rail ? 0.45 : g.e.kerb ? 1.3 : 0.9) * dt);
+    this.body += (g.bodyTo - this.body) * Math.min(1, dt * 13); g.side += (g.sideTo - g.side) * Math.min(1, dt * 12); // deska dokręca się i przesuwa płynnie
+    this.x = g.e.ax + g.ux * g.t + Math.cos(this.dir) * g.side; this.z = g.e.az + g.uz * g.t - Math.sin(this.dir) * g.side;
+    // Resztkę odległości od krawędzi deska pokonuje przez ułamek sekundy zamiast przeskakiwać.
+    if (!g.gap) g.gap = [g.from[0] - this.x, g.from[1] - this.z, g.from[2] - g.e.y]; const near = Math.exp(-g.time * 14);
     this.x += g.gap[0] * near; this.z += g.gap[1] * near; this.y = g.e.y + Math.max(0, g.gap[2]) * near;
     if (this.world.hits(this.x, this.z, this.y, 0.14, 1.7, 0, 0.5)) { this.x = px; this.z = pz; this.v *= 0.3; return this.bail('Uderzenie'); } // na krawędzi coś stoi: słup, kosz, donica
     // Odwrócone wahadło: samo ucieka coraz szybciej, A/D kontruje.
@@ -351,25 +412,24 @@ export class Skater {
     const g = this.grind, end = g.t > g.L, x = end ? g.e.bx : g.e.ax, z = end ? g.e.bz : g.e.az, over = end ? g.t - g.L : -g.t, hx = g.ux * g.sgn, hz = g.uz * g.sgn;
     let best = null, bc = Math.cos(34 * DEG); const ci = Math.round(x * 5), cj = Math.round(z * 5);
     for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const e of this.ends.get(`${i},${j}`) ?? []) {
-      if (e === g.e || Math.abs(e.y - g.e.y) > 0.05) continue;
+      if (e === g.e || Math.abs(e.y - g.e.y) > 0.05 || (e.kerb && !this.open(e))) continue;
       const L = Math.hypot(e.bx - e.ax, e.bz - e.az), ux = (e.bx - e.ax) / L, uz = (e.bz - e.az) / L;
       for (const sgn of [1, -1]) { const sx = sgn > 0 ? e.ax : e.bx, sz = sgn > 0 ? e.az : e.bz, c = (ux * hx + uz * hz) * sgn; if (Math.hypot(sx - x, sz - z) < 0.12 && c > bc) { bc = c; best = { e, L, ux, uz, sgn, t: sgn > 0 ? Math.min(over, L) : Math.max(0, L - over) }; } }
     }
     if (!best) return false;
     const yaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), turn = wrap(yaw - this.dir);
-    Object.assign(g, best, { rail: best.e.rail, shift: [Math.cos(yaw) * g.side, -Math.sin(yaw) * g.side] });
+    Object.assign(g, best, { rail: best.e.rail });
     this.dir = yaw; this.balV += turn * 0.9; // zakręt wytrąca z równowagi
     g.turned = (g.turned ?? 0) + Math.abs(turn); if (g.turned > 45 * DEG && !g.curve) { g.curve = true; this.line.push('po łuku'); this.ids.push('curve'); this.points += 250 * g.k; this.emit('grind', { name: `${g.name} po łuku` }); }
     return true;
   }
   leaveGrind(inp) {
-    const g = this.grind, body = this.body;
-    this.dir -= inp.side * 0.16;
-    // Zejście z krawędzi: przesunięcie na bok, żeby nie wylądować z powrotem na niej.
-    const s = inp.side || (this.bal > 0 ? 1 : -1), rx = Math.cos(this.dir), rz = -Math.sin(this.dir);
-    if (g.t > 0 && g.t < g.L) { this.x += rx * s * 0.12; this.z += rz * s * 0.12; }
+    const g = this.grind, body = this.body, mid = g.t > 0.05 && g.t < g.L - 0.05, rx = Math.cos(this.dir), rz = -Math.sin(this.dir);
+    // Zejście w połowie krawędzi: lekko w bok, tam gdzie jest niżej, a przy poręczy na stronę, z której był najazd. Gałka w bok zmienia stronę.
+    const free = [-1, 1].filter((k) => this.world.floor(g.e.ax + g.ux * g.t + rx * k * 0.45, g.e.az + g.uz * g.t + rz * k * 0.45, g.e.y) < g.e.y - 0.12), s = Math.abs(inp.side) > 0.3 && (free.length !== 1 ) ? Math.sign(inp.side) : free.length === 1 ? free[0] : -g.right;
+    if (mid) { this.dir -= s * Math.min(0.3, Math.max(0.11, 0.6 / Math.max(1, this.v))); this.x += rx * s * 0.12; this.z += rz * s * 0.12; } else this.dir -= inp.side * 0.12;
     const q = this.quality;
-    this.startAir(); this.quality = q; this.body = body; this.exitSlide = g.kind === 'slide'; this.regrind = 0.3;
+    this.startAir(); this.quality = q; this.body = body; this.exitSlide = g.kind === 'slide'; this.regrind = 0.12; this.left = { e: g.e, L: g.L, ux: g.ux, uz: g.uz };
     // Zejście z boardslide'a: domyślnie do jazdy przodem; kierunek przytrzymany zgodnie z obrotem kończy tyłem (switch).
     this.exitGoal = inp.side && -Math.sign(inp.side) === Math.sign(body) && !(this.bal * inp.side < -0.25) ? Math.sign(body) * PI : 0; this.grind = null; this.charging = false;
   }
@@ -377,18 +437,19 @@ export class Skater {
   bail(reason, why = {}) {
     if (this.state === 'bail' || this.paused) return;
     const v0 = this.v, turned = this.body + (this.switched ? PI : 0), kind = SOFT.has(reason) && v0 < TUNE.runOut && this.y - this.world.floor(this.x, this.z, this.y, 0.02) < 0.7 ? 'zbieg' : reason === 'Za mocno na ogon' || (reason.startsWith('Obrót') && v0 >= 3) || (reason === 'Utrata balansu' && this.bal < 0) ? 'tył' : 'przód';
-    this.emit('bail', { reason, why, kind, lost: this.line, points: Math.round(this.points * this.combo * this.mult * this.help.points) });
+    if (reason === 'Krawężnik' && this.state === 'roll') this.vy = 0.9 + 0.12 * v0; this.emit('bail', { reason, why, kind, lost: this.line, points: Math.round(this.points * this.combo * this.mult * this.help.points) });
     // Deska po wpadce żyje własnym życiem: leci dalej, koziołkuje i zostaje na kółkach albo do góry nogami.
-    const [fx, fz] = this.fwd(), q = kind === 'tył' ? 1.25 : kind === 'zbieg' ? 0.9 : 0.55, s = this.rand() < 0.5 ? -1 : 1, hit = reason === 'Uderzenie' || reason === 'Potrącenie';
-    this.loose = { x: this.x, y: this.y, z: this.z, vx: fx * v0 * (hit ? -0.25 : q) + fz * s * 0.7, vz: fz * v0 * (hit ? -0.25 : q) - fx * s * 0.7, vy: hit ? 1.2 : this.state === 'roll' ? 0.5 : 1.3, yaw: turned, roll: this.flip ? this.flip.ang : 0, wy: s * (1.2 + 2.6 * this.rand()), wr: this.flip ? 7 : s * (reason.startsWith('Obrót') ? 5 : 2.5 + this.rand() * 4), rest: false };
-    Object.assign(this, { state: 'bail', bailT: 0, fall: { kind, v0, yaw: turned, side: s, time: kind === 'zbieg' ? 1.15 : 1.75, skip: kind === 'zbieg' ? 0.5 : 0.65 }, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0, slide: 0, body: 0, rev: null, pushV: 0, land0: 0, man: null, manT: 0, revT: 0, grabbing: false, grabT: 0, best: { grind: 0, air: 0, man: 0 } });
+    const [fx, fz] = this.fwd(), q = kind === 'tył' ? 1.25 : kind === 'zbieg' ? 0.9 : 0.55, s = this.rand() < 0.5 ? -1 : 1, hit = reason === 'Uderzenie' || reason === 'Potrącenie' || reason === 'Krawężnik';
+    this.loose = { x: this.x, y: this.y, z: this.z, vx: fx * v0 * (hit ? -0.12 : q) + fz * s * 0.7, vz: fz * v0 * (hit ? -0.12 : q) - fx * s * 0.7, vy: hit ? 1.2 : this.state === 'roll' ? 0.5 : 1.3, yaw: turned, roll: this.flip ? this.flip.ang : 0, wy: s * (1.2 + 2.6 * this.rand()), wr: this.flip ? 7 : s * (reason.startsWith('Obrót') ? 5 : 2.5 + this.rand() * 4), rest: false };
+    Object.assign(this, { state: 'bail', bailT: 0, fall: { kind, v0, yaw: turned, side: s, time: kind === 'zbieg' ? 1.15 : 1.75, walk: kind === 'zbieg' ? 0.55 : 1.2, near: false, skip: kind === 'zbieg' ? 0.5 : 0.65 }, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0, slide: 0, body: 0, rev: null, pushV: 0, land0: 0, man: null, manT: 0, revT: 0, grabbing: false, grabT: 0, best: { grind: 0, air: 0, man: 0 } });
   }
   stepBail(dt, inp) {
-    const F = this.fall; this.bailT += dt; this.v *= Math.exp(-dt * (F.kind === 'zbieg' ? 2.4 : 3.2)); this.vy -= TUNE.gravity * dt; this.y += this.vy * dt;
-    const [fx, fz] = this.fwd(), up = F.time - this.bailT, B = this.loose; let mx = fx * this.v, mz = fz * this.v;
+    const F = this.fall; this.bailT += dt; if (F.kind === 'zbieg') this.v *= Math.exp(-dt * 2.4); else if (this.y > 0.02 + this.world.floor(this.x, this.z, this.y, 0.02) || this.bailT < 0.24) this.v *= Math.exp(-dt * 0.5); else this.v = Math.max(0, this.v - TUNE.skid * dt); // w powietrzu pęd zostaje, a ciało na ziemi hamuje tarcie
+    this.vy -= TUNE.gravity * dt; this.y += this.vy * dt;
+    const [fx, fz] = this.fwd(), B = this.loose, back = this.bailT > F.walk; if (back && !F.near) { F.near = true; F.time = F.walk + Math.min(1.5, Math.max(0.55, 0.16 + Math.hypot(B.x - this.x, B.z - this.z) / 3.3)); } const up = F.time - this.bailT; let mx = fx * this.v, mz = fz * this.v;
     this.stepLoose(dt);
-    if (up < 0.6) { const dx = B.x - this.x, dz = B.z - this.z, d = Math.hypot(dx, dz); if (d > 0.04) { const v = Math.min(2.6, d / Math.max(0.12, up)); mx = (dx / d) * v; mz = (dz / d) * v; } else mx = mz = 0; } // ostatnie pół sekundy: kroki do deski
-    this.world.move(this, mx * dt, mz * dt, this.y, TUNE.radius, TUNE.height, TUNE.step);
+    if (back) { const dx = B.x - this.x, dz = B.z - this.z, d = Math.hypot(dx, dz); if (d > 0.04) { const v = Math.min(3.8, d / Math.max(0.1, up - 0.04)); mx = (dx / d) * v; mz = (dz / d) * v; } else mx = mz = 0; } // kroki do deski, tym dłużej, im dalej odjechała
+    const ox = this.x, oz = this.z; this.world.move(this, mx * dt, mz * dt, this.y, TUNE.radius, TUNE.height, TUNE.step); if (!back) this.v = Math.min(this.v, Math.hypot(this.x - ox, this.z - oz) / dt + 0.05); // ściana zabiera pęd
     const f = this.world.floor(this.x, this.z, this.y, TUNE.step); if (this.y <= f) { this.y = f; this.vy = 0; }
     if (this.bailT > F.time || (this.bailT > F.skip && (inp.skip || inp.crouch))) { // spacja lub W skraca zbieranie się
       const flat = [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].every(([a, b]) => this.world.floor(this.x + a, this.z + b, this.y, 0.05) === this.y), stay = flat && !this.world.water?.(this.x, this.z) && !this.world.hits(this.x, this.z, this.y, 0.4, 1.8);
@@ -401,14 +462,14 @@ export class Skater {
     B.y += B.vy * dt; B.yaw += B.wy * dt; B.roll += B.wr * dt;
     const f = this.world.floor(B.x, B.z, B.y, 0.12); if (B.y > f) return;
     B.y = f; const over = Math.round(B.roll / PI) * PI, up = Math.cos(over) > 0; if (B.vy < -0.9) { this.emit('clatter', { k: Math.min(1, -B.vy / 4) }); B.vy *= -0.28; } else B.vy = 0;
-    B.wr = (over - B.roll) * 14; const h = Math.exp(-dt * (up ? 1.5 : 4.5)); B.vx *= h; B.vz *= h; B.wy *= Math.exp(-dt * 5);
+    B.wr = (over - B.roll) * 14; const h = Math.exp(-dt * (up ? 2.2 : 4.5)); B.vx *= h; B.vz *= h; B.wy *= Math.exp(-dt * 5);
     if (B.vy === 0 && Math.hypot(B.vx, B.vz) < 0.06 && Math.abs(B.wr) < 0.1) { B.rest = true; B.roll = over; }
   }
   // Najbliższa krawędź przed deską, do ustawienia kamery i podpowiedzi: { d, side (+ po prawej), y, reach }.
   ahead(far = 11) {
     const [fx, fz] = this.fwd(), ci = Math.floor((this.x * 2) / 40), cj = Math.floor((this.z * 2) / 40); let best = null, bs = Infinity;
     for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const e of this.grid.get(`${i},${j}`) ?? []) {
-      const dx = e.bx - e.ax, dz = e.bz - e.az, L = Math.hypot(dx, dz) || 1; if (Math.abs((fx * dx + fz * dz) / L) < 0.75) continue;
+      if (e.kerb) continue; const dx = e.bx - e.ax, dz = e.bz - e.az, L = Math.hypot(dx, dz) || 1; if (Math.abs((fx * dx + fz * dz) / L) < 0.75) continue;
       for (const t of [0, 0.25, 0.5, 0.75, 1]) { const px = e.ax + dx * t - this.x, pz = e.az + dz * t - this.z, d = px * fx + pz * fz, side = -px * fz + pz * fx; if (d < 0.5 || d > far || Math.abs(side) > 1 + d * 0.28) continue; const c = d + Math.abs(side) * 2.5; if (c < bs) { bs = c; best = { d, side, y: e.y }; } }
     }
     return best;

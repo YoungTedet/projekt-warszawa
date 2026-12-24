@@ -38,7 +38,7 @@ export function tarasyMaterial() {
         float bars = max(max(net1(t.x, 0.021, tw.x), net1(t.y, 0.021, tw.y)), net1(t.x + t.y, 0.021, sw)), rnd = nHash(tc * 1.31 + up * 17.), win = 1. - bars * mix(0.55, 1., det);
         vec3 V = vP - cameraPosition; float dist = length(V); V /= dist; vec3 N = normalize(vNo); if (dot(N, V) > 0.) N = -N;
         vec3 tilt = (vec3(rnd, nHash(tc + up * 5. + 9.), nHash(tc * 2.3 + up)) - 0.5) * 0.06 * mix(0.35, 1., det);
-        vec3 room = inside(vP, normalize(V + tilt * 0.12), dist) * mix(vec3(0.34, 0.60, 0.82), vec3(0.86, 0.94, 0.96), uNight) * (0.92 + 0.16 * rnd);
+        vec3 room = inside(vP, normalize(V + tilt * 0.12), dist) * mix(vec3(0.27, 0.48, 0.67), vec3(0.86, 0.94, 0.96), uNight) * (0.92 + 0.16 * rnd);
         outgoingLight = mix(outgoingLight * 0.9 + vec3(0.30, 0.20, 0.10) * uNight * 0.10, room, win);
         outgoingLight = gReflect(outgoingLight, vP, N, normalize(N + tilt), win, vec4(0.40, 0.66, 0.90, 0.13), length(fwidth(V)) * 0.7, kwLit, det); }
       #include <opaque_fragment>`);

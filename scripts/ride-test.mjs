@@ -1,0 +1,70 @@
+// Płynność i fizyczność animacji: postać i deska liczone w Node, bez rysowania. Mierzy skoki między klatkami, stopy na desce, przenikanie i odbicia lustrzane.
+// `node scripts/ride-test.mjs <folder ze starym src>` mierzy starszą wersję tym samym miernikiem.
+import * as THREE from 'three';
+import { pathToFileURL } from 'node:url';
+import { CollisionWorld } from '../src/player/collision.js';
+import { propSolid, propEdges, PROP } from '../src/data/props.js';
+
+const base = process.argv[2] ? pathToFileURL(`${process.argv[2]}/`).href : new URL('../src/', import.meta.url).href;
+const { Rider } = await import(`${base}skate/rider.js`), { Skater, LEVELS } = await import(`${base}skate/skater.js`), { FLIPS } = await import(`${base}skate/tricks.js`), { solve } = await import(`${base}people/rig.js`);
+const DT = 1 / 60, DEG = Math.PI / 180, none = { fwd: 0, back: 0, side: 0, crouch: 0, gest: true }, V = (...a) => new THREE.Vector3(...a);
+const HALF = new THREE.Quaternion(0, 1, 0, 0); let failed = 0; const ok = (name, good, info = '') => { if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ${name}${info !== '' ? `: ${info}` : ''}`); };
+const HARD = []; for (const x of [-0.088, 0.088]) for (const z of [-0.205, 0.205]) HARD.push(V(x, -0.081, z)); for (const z of [-0.4, 0.4]) HARD.push(V(0, 0.065, z)); // spód kółek, nos i ogon w układzie deski
+
+export function play({ flick = 'ollie', id = null, v = 5, k = 1, hold = 0.5, sw = false, nollie = false, time = 2.2, level = 'normalny', plan = () => ({}), prop = null, goofy = false, bail = null, z0 = 0, x0 = 0, dir = 0 } = {}) {
+  const w = new CollisionWorld({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }), ev = [], s = new Skater(w, prop ? propEdges(prop) : [], (type, d) => ev.push({ type, t: s.clock, ...d })), r = new Rider({ add() {} }), data = new Float32Array(4000); let joints; if (prop) w.add(propSolid(prop));
+  s.help = LEVELS[level]; s.goofy = goofy; s.place(x0, z0, dir); if (goofy) sw = !sw; s.v = v; s.switched = sw; s.clock = 0; r.fig.pose = (P) => { joints = solve(P, data); joints.hip = P.hip; return joints; };
+  const F = []; let flicked = false;
+  for (let t = 0; t < time; t += DT) {
+    s.clock = t; const inp = { ...none }; if (flick) { if (t < hold) inp.crouch = 1; else if (!flicked) { flicked = true; inp.flick = { k, nollie }; if (id) inp.trick = { id, q: 1 }; } }
+    Object.assign(inp, plan(s, t) ?? {}); if (bail && t >= bail.t && !s.told) { s.told = true; s.bail(bail.reason); }
+    s.update(inp, DT); r.update(s, DT); r.root.updateMatrixWorld(true);
+    const M = r.board.matrixWorld, inv = M.clone().invert(), W = r.fig.mesh.parent.matrixWorld, at = (p) => V(...p).applyMatrix4(W), feet = { L: at(joints.footL), R: at(joints.footR) };
+    F.push({ t, state: s.state, y: s.y, x: s.x, z: s.z, v: s.v, vy: s.vy, airT: s.airT, flip: s.flip && { ...s.flip }, flips: s.flips.length, landT: s.landT, sincePush: s.sincePush, pushT: s.pushT, bailT: s.bailT, rev: !!s.rev, pos: V().setFromMatrixPosition(M), spin: r.spin, body: s.body, rot: new THREE.Quaternion().setFromRotationMatrix(M), hip: at(joints.hip), feet, loc: { L: feet.L.clone().applyMatrix4(inv), R: feet.R.clone().applyMatrix4(inv) }, low: Math.min(...HARD.map((p) => p.clone().applyMatrix4(M).y)), nose: V(0, 0, -0.4).applyMatrix4(M), hands: [at(joints.handL), at(joints.handR)] });
+  }
+  return { F, ev, s, r };
+}
+// Skok = zmiana ruchu względem punktu, który prowadzi fizyka.
+export function measure(F, from = 1) {
+  const o = { pos: 0, ang: 0, hip: 0, foot: 0, footPos: 0, low: 1, axis: 1 }; let caught = 0;
+  for (let i = Math.max(1, from); i < F.length; i++) {
+    const a = F[i - 1], b = F[i], d = V(b.x - a.x, b.y - a.y, b.z - a.z), up = (k, v) => { if (!Number.isFinite(v)) v = Infinity; if (v > o[k]) { o[k] = v; o[`${k}At`] = `${b.t.toFixed(2)} ${b.state}`; } };
+    const c = F[Math.max(0, i - 2)]; up('pos', b.state === 'bail' ? b.pos.clone().sub(a.pos).sub(a.pos.clone().sub(c.pos)).length() : b.pos.clone().sub(a.pos).sub(d).length()); up('ang', (2 * Math.acos(Math.min(1, Math.max(Math.abs(a.rot.dot(b.rot)), Math.abs(a.rot.dot(b.rot.clone().multiply(HALF))))))) / DEG); up('hip', b.hip.clone().sub(a.hip).sub(d).length()); for (const k of ['L', 'R']) up('footPos', b.feet[k].clone().sub(a.feet[k]).sub(d).length());
+    if (!(b.low >= o.low)) { o.low = b.low; o.lowAt = b.t.toFixed(2); }
+    if (b.flip) { caught = 0; const q = b.flip.ang / FLIPS[b.flip.type].period; if (FLIPS[b.flip.type].axis === 'roll' && q > 0.12 && q < 0.88) for (const k of ['L', 'R']) { const p = b.loc[k]; if (Math.abs(p.z) < 0.4) { const g = Math.hypot(p.x, p.y) - 0.085; if (g < o.axis) { o.axis = g; o.axisAt = `${b.t.toFixed(2)} ${k}`; } } } } else caught += DT;
+    if (b.state !== 'bail' && !b.flip && caught > 0.1 && !(b.pushT > 0 && b.sincePush < 0.8) && (b.state !== 'air' || b.airT > 0.22)) for (const k of ['L', 'R']) { const p = b.loc[k], rise = Math.max(0, Math.abs(p.z) - 0.215) * 0.36; up('foot', Math.max(0, Math.abs(p.y - 0.012 - rise - 0.085) , Math.abs(p.x) - 0.12)); }
+  }
+  return o;
+}
+const cm = (v) => (v * 100).toFixed(1), rows = [];
+const cases = { ollie: {}, 'ollie małe': { hold: 0.12, k: 0.8 }, nollie: { nollie: true }, 'ollie switch': { sw: true }, kickflip: { id: 'kick' }, heelflip: { id: 'heel' }, 'pop shove-it': { id: 'shove' }, 'varial kickflip': { id: 'varial' }, '360 flip': { id: 'tre' }, 'kickflip switch': { id: 'kick', sw: true }, 'frontside 180': { plan: (s, t) => (t > 0.1 && Math.abs(s.body) + Math.abs(s.spin) / 5.5 < Math.PI && s.state !== 'roll' || t < 0.5 ? { side: -1 } : {}) } };
+console.log(`${'trik'.padEnd(18)}skok deski  obrót/kl.  biodra  stopa   stopa–deska  prześwit  stopa–oś flipa`);
+const line = (n, m, r) => console.log(`${n.padEnd(18)}${cm(m.pos).padStart(6)} cm ${m.ang.toFixed(0).padStart(7)}° ${cm(m.hip).padStart(8)} ${cm(m.footPos).padStart(7)} ${cm(m.foot).padStart(9)} ${cm(m.low).padStart(10)} ${(m.axis < 1 ? cm(m.axis) : '–').padStart(9)}   ${r.ev.filter((e) => ['bail', 'land', 'grind'].includes(e.type)).map((e) => e.name ?? e.reason ?? e.names?.join('+')).join(', ')}  [${m.posAt} | ${m.angAt} | ${m.hipAt} | ${m.footPosAt} | ${m.footAt} | ${m.lowAt}]`);
+for (const [n, o] of Object.entries(cases)) { const r = play(o), m = measure(r.F, 3); rows.push([n, m, r]); line(n, m, r); }
+// Ślizgi: ławka i poręcz wzdłuż jazdy, start tak dobrany, żeby lot kończył się na krawędzi. Balans trzyma prosty regulator.
+const ledge = { type: PROP.LEDGE, x: 0, z: -5, a: Math.PI / 2, len: 10, w: 0.7, h: 0.42 }, rail = { type: PROP.RAIL, x: 0, z: -5, a: Math.PI / 2, len: 10, w: 0.06, h: 0.4 }, hold = (s) => ({ side: s.bal + s.balV * 0.35 > 0.02 ? -1 : s.bal + s.balV * 0.35 < -0.02 ? 1 : 0 });
+const slide = (prop, x0, turn = 0, soft = null) => ({ prop, x0, z0: 4.6, time: 3.4, plan: (s, t) => (s.state === 'grind' ? { ...hold(s), soft } : turn && t > 0.3 && s.state !== 'roll' && !s.left && Math.abs(s.body) + Math.abs(s.spin) / 6 < Math.PI / 2 ? { side: turn } : s.state === 'air' && s.airT > 0.2 && !s.left ? { soft } : {}) });
+const ONE = { '50-50 na ławce': [slide(ledge, 0.42), '50-50'], '50-50 na poręczy': [slide(rail, 0.05), '50-50'], '5-0 na ławce': [slide(ledge, 0.42, 0, 'manual'), '5-0'], 'nosegrind': [slide(ledge, 0.42, 0, 'nose'), 'nosegrind'], 'boardslide na poręczy': [slide(rail, 0.05, 1), 'boardslide|lipslide'], 'boardslide na ławce': [slide(ledge, 0.42, -1), 'boardslide|lipslide'] };
+for (const [n, [o]] of Object.entries(ONE)) { const r = play(o), m = measure(r.F, 3); rows.push([n, m, r]); line(n, m, r); }
+{ const o = { flick: null, v: 4, time: 2, plan: (s, t) => (t > 0.4 && t < 1.4 ? { soft: 'manual', tip: s.man ? Math.sign(s.man.bal + s.man.balV * 0.3) * 0.6 : 0 } : {}) }, r = play(o), m = measure(r.F, 3); rows.push(['manual', m, r]); line('manual', m, r); }
+for (const [n, reason, v] of [['gleba przód', 'Krawężnik', 5], ['gleba tył', 'Za mocno na ogon', 5], ['zbiegnięcie', 'Deska niezłapana', 3]]) { const r = play({ flick: null, v, bail: { t: 0.3, reason }, time: 3.2 }), m = measure(r.F, 3); rows.push([n, m, r]); line(n, m, r); }
+export { rows };
+if (process.argv[2]) process.exit(0);
+
+const get = (n) => rows.find((q) => q[0] === n), worst = (list, k, f = (v) => v) => { const q = list.map(([n, m]) => [n, f(m[k])]).sort((a, b) => b[1] - a[1])[0]; return q; };
+const fly = rows.filter(([n]) => cases[n]), grind = rows.filter(([n]) => ONE[n]), down = rows.filter(([n]) => /gleba|zbieg/.test(n)), stand = [...fly, ...grind, get('manual')], say = ([n, v], u = 'cm') => `${v.toFixed(1)} ${u} (${n})`;
+const lim = (name, list, k, max, u = 'cm', f = (v) => v * 100) => { const w = worst(list, k, f); ok(name, w[1] <= max, `${say(w, u)}, granica ${max}`); };
+console.log(); lim('deska nie skacze w trikach', fly, 'pos', 2.5); lim('deska nie skacze przy wejściu w ślizg i zejściu', [...grind, get('manual')], 'pos', 9); lim('deska nie skacze przy glebie', down, 'pos', 13);
+lim('obrót deski bez przeskoku', stand, 'ang', 28, '°', (v) => v); lim('biodra idą płynnie', stand, 'hip', 7.5); lim('po złapaniu stopy trzymają się blatu', stand, 'foot', 3); lim('deska nie wchodzi w ziemię', [...fly, ...down, get('manual')], 'low', 2, 'cm', (v) => -v * 100);
+{ const l = fly.filter(([, m]) => m.axis < 1).map(([n, m]) => [n, m.axis * 100]).sort((a, b) => a[1] - b[1])[0]; ok('obracająca się deska omija stopy', l[1] > 3, say(l)); }
+for (const [n, [, id]] of Object.entries(ONE)) { const g = get(n)[2].ev.find((e) => e.type === 'grind'); ok(`ślizg w próbie: ${n}`, new RegExp(id, 'i').test(g?.name ?? ''), g?.name ?? 'brak'); }
+ok('manual w próbie', get('manual')[2].ev.some((e) => e.type === 'manual'));
+{ const f = get('ollie')[2].F, i = f.findIndex((q) => q.state === 'air'), hit = Math.min(...f.slice(i, i + 5).map((q) => q.low)), nose = Math.max(...f.slice(i, i + 9).map((q) => q.nose.y - q.pos.y)); ok('ogon uderza w ziemię, a nos idzie w górę', Math.abs(hit) < 0.02 && nose > 0.2, `ogon ${cm(hit)} cm, nos +${cm(nose)} cm`); const g = get('nollie')[2].F, k = g.findIndex((q) => q.state === 'air'), low = Math.min(...g.slice(k, k + 9).map((q) => q.nose.y - q.pos.y)); ok('nollie: odbija się nos', low < -0.2, `nos ${cm(low)} cm`); }
+{ const f = get('ollie')[2].F.filter((q) => q.state === 'air'), dv = f.slice(1).map((q, i) => (q.vy - f[i].vy) / DT), hv = f.map((q) => q.v); ok('lot po paraboli, pęd w poziomie zostaje', Math.max(...dv) - Math.min(...dv) < 0.2 && Math.max(...hv) - Math.min(...hv) < 0.02, `przyspieszenie ${Math.min(...dv).toFixed(2)}…${Math.max(...dv).toFixed(2)} m/s²`); ok('kółka w locie zwalniają', f.at(-1).spin < f[0].spin * 0.75 && f.at(-1).spin > 0, `${f[0].spin.toFixed(0)} → ${f.at(-1).spin.toFixed(0)} rad/s`); }
+{ const dip = (n) => { const f = get(n)[2].F, i = f.findIndex((q, k) => k && q.state === 'roll' && f[k - 1].state === 'air'); return Math.min(...f.slice(i, i + 24).map((q) => q.hip.y - q.y)); }; ok('wyższy skok = głębsza amortyzacja', dip('ollie') < dip('ollie małe') - 0.02, `biodra ${cm(dip('ollie'))} i ${cm(dip('ollie małe'))} cm nad ziemią`); }
+{ const f = get('gleba przód')[2].F, at = (t) => f.find((q) => q.t >= t); ok('gleba: pęd najpierw zostaje, potem zabiera go tarcie', at(0.45).v > 0.8 * at(0.28).v && at(1.4).v < 0.3, `${at(0.28).v.toFixed(1)} → ${at(0.45).v.toFixed(1)} → ${at(1.4).v.toFixed(1)} m/s`); const gap = Math.max(...f.filter((q) => q.state === 'bail').map((q) => Math.hypot(q.pos.x - q.x, q.pos.z - q.z))); ok('gleba: deska odjeżdża osobno', gap > 0.6, `${gap.toFixed(1)} m`); }
+// Goofy ma być lustrzanym odbiciem regular: lewa stopa i ręka po jednej stronie = prawa po drugiej. Switch to ten sam układ co goofy.
+for (const [n, o] of Object.entries({ ollie: {}, kickflip: { id: 'kick' }, heelflip: { id: 'heel' }, '360 flip': { id: 'tre' } })) {
+  const a = play(o).F, b = play({ ...o, goofy: true }).F; let w = 0, at = ''; for (let i = 5; i < a.length; i++) for (const [p, q, k] of [[a[i].feet.L, b[i].feet.R, 'stopa'], [a[i].feet.R, b[i].feet.L, 'stopa'], [a[i].hands[0], b[i].hands[1], 'ręka'], [a[i].hands[1], b[i].hands[0], 'ręka'], [a[i].hip, b[i].hip, 'biodra']]) { const d = Math.hypot(p.x - a[i].x + q.x - b[i].x, p.y - q.y, p.z - a[i].z - q.z + b[i].z); if (d > w) { w = d; at = `${k} ${a[i].t.toFixed(2)} s`; } } ok(`goofy to lustro regular: ${n}`, w < 0.04, `${cm(w)} cm (${at})`);
+}
+console.log(failed ? `\nBłędy: ${failed}` : '\nAnimacja jest płynna.'); process.exit(failed ? 1 : 0);

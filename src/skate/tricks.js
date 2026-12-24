@@ -20,7 +20,7 @@ export const GOALS = [
   ['air', 'Wyskok z rampy'], ['5050', '50-50'], ['boardslide', 'Boardslide'], ['heel', 'Heelflip'], ['shove', 'Pop shove-it'], ['nollie', 'Nollie'], ['hard', 'Hardflip'],
   ['varial', 'Varial kickflip'], ['tre', '360 flip'], ['manual', 'Manual'], ['nosemanual', 'Nose manual'], ['grab', 'Grab'],
   ['50', '5-0'], ['nosegrind', 'Nosegrind'], ['noseslide', 'Noseslide'], ['tailslide', 'Tailslide'], ['curve', 'Ślizg po łuku'],
-  ['revert', 'Revert w linii'], ['line3', 'Linia z trzech trików'],
+  ['revert', 'Revert w linii'], ['slappy', 'Slappy na krawężniku'], ['line3', 'Linia z trzech trików'],
 ];
 
 // Jak zrobić trik. L = nazwy klawiszy albo przycisków dla używanego urządzenia (labels.js), m = 1 regular, −1 goofy lub switch.
@@ -31,10 +31,11 @@ export const HOWTO = {
   kick: 'Po wybiciu naciśnij J. Naciśnij J drugi raz, gdy znacznik wejdzie w jasne pole.', heel: 'Jak kickflip, ale z K.', shove: 'Jak kickflip, ale z L. Deska obraca się szybciej.',
   nollie: 'Tylko gestami: przełącz sterowanie w menu (Enter).', hard: 'Tylko gestami: przełącz sterowanie w menu (Enter).',
   air: 'Najedź szybko na rampę. Na quarterze bez W wrócisz na rampę, z W wylądujesz na podeście.',
-  5050: 'Jedź prawie równolegle do murka. Wybij się i trzymaj E. Balansuj A i D.', boardslide: 'Najedź jak na 50-50, obróć się w locie o 90° i trzymaj E.',
+  5050: 'Najedź na murek lub poręcz pod skosem i wyskocz w ich stronę. Deska sama siada na krawędzi. Balansuj A i D, a spacją zeskoczysz.', boardslide: 'Wyskocz na krawędź i w locie obróć się bokiem (A lub D). W czasie ślizgu to samo robi E.',
   varial: 'Po wybiciu U, potem U w jasnym polu.', tre: 'Pełne wybicie, od razu O, potem O w jasnym polu.',
   manual: 'W czasie jazdy naciśnij Q. S przechyla na ogon, W na nos. Q kończy.', nosemanual: 'Trzymaj W i naciśnij Q.', grab: 'Po wysokim wybiciu przytrzymaj G i puść przed ziemią.',
-  50: 'Jak 50-50, ale w locie naciśnij jeszcze S.', nosegrind: 'Jak 50-50, ale w locie naciśnij jeszcze W.', noseslide: 'Jak boardslide, z W naciśniętym w locie.', tailslide: 'Jak boardslide, z S naciśniętym w locie.',
+  50: 'Jak 50-50, ale naciśnij jeszcze S: w locie albo już na krawędzi.', nosegrind: 'Jak 50-50, ale naciśnij jeszcze W: w locie albo już na krawędzi.', noseslide: 'Jak boardslide, z W naciśniętym w locie.', tailslide: 'Jak boardslide, z S naciśniętym w locie.',
+  slappy: 'Jedź jezdnią prawie wzdłuż krawężnika, przytrzymaj spację i skręć na niego pod małym kątem. Bez przysiadu deska się tylko zsunie.',
   revert: 'Wyląduj czysto obrót albo wyskok z rampy i od razu naciśnij C. Deska obróci się na ziemi, a linia trwa dalej.',
   line3: 'Połącz trzy różne triki: po czystym lądowaniu masz chwilę na Q (manual) albo C (revert), a z manuala wybijasz się spacją.',
   curve: 'Wskocz na cembrowinę fontanny jak na 50-50 i jedź po niej dalej. Na łuku mocniej balansuj A i D.',
@@ -46,10 +47,11 @@ const GESTURE = {
   kick: (L, a) => `Jak ollie, ale w górę i na skos w ${a[0]}.`, heel: (L, a) => `Jak ollie, ale w górę i na skos w ${a[1]}.`, shove: (L, a) => `Z dołu szybkim łukiem po obwodzie w ${a[0]}. Nie przechodź przez środek.`,
   varial: (L, a) => `Przysiad na dole i w ${a[1]}, potem prosto w górę i w ${a[0]}.`, hard: (L, a) => `Przysiad na dole i w ${a[0]}, potem w górę i w ${a[0]}.`, tre: (L, a) => `Zacznij w ${a[1]}, szybko przez dół i w górę na skos w ${a[0]}. Wybij się wysoko, deska potrzebuje czasu.`,
   air: (L) => `Najedź szybko na rampę. ${L.over} na krawędzi przenosi na podest, bez tego wracasz na rampę.`,
-  5050: (L) => `Jedź prawie równolegle do krawędzi i zrób ollie nad nią. Deska siada sama. Balans: ${L.body}.`, boardslide: (L) => `Najedź jak na 50-50 i w locie obróć się o 90° (${L.body}).`,
-  50: (L) => `Jak 50-50, a w locie lekko przytrzymaj ${L.feetAcc} w dół.`, nosegrind: (L) => `Jak 50-50, a w locie lekko przytrzymaj ${L.feetAcc} w górę.`, noseslide: (L) => `Jak boardslide, z lekkim ruchem w górę w locie.`, tailslide: () => `Jak boardslide, z lekkim ruchem w dół w locie.`,
+  5050: (L) => `Najedź na murek lub poręcz pod skosem i zrób ollie w ich stronę. Deska sama siada na krawędzi. Balans: ${L.body}, zeskok: kolejne ollie.`, boardslide: (L) => `Zrób ollie na krawędź i w locie obróć się bokiem (${L.body}). Możesz też już w ślizgu przytrzymać ${L.feetAcc} w bok.`,
+  50: (L) => `Jak 50-50, a w locie albo już na krawędzi lekko przytrzymaj ${L.feetAcc} w dół.`, nosegrind: (L) => `Jak 50-50, a w locie albo już na krawędzi lekko przytrzymaj ${L.feetAcc} w górę.`, noseslide: (L) => `Jak boardslide, z lekkim ruchem w górę w locie.`, tailslide: () => `Jak boardslide, z lekkim ruchem w dół w locie.`,
   manual: (L) => `W czasie jazdy lekko w dół i przytrzymaj: ${L.soft}. Wychyleniem łapiesz balans.`, nosemanual: (L) => `Lekko w górę i przytrzymaj: ${L.soft}.`,
   grab: (L) => `Wybij się wysoko i w locie przytrzymaj ${L.gl} albo ${L.gr}. Kierunek ${L.feetGen} wybiera chwyt. Puść przed ziemią.`,
+  slappy: (L) => `Jedź jezdnią prawie wzdłuż krawężnika, zrób przysiad (${L.feetAcc} w dół) i skręć na niego pod małym kątem. Bez przysiadu deska się tylko zsunie.`,
   revert: (L) => `Wyląduj czysto obrót i od razu ${L.revert}. Deska obróci się na ziemi, a linia trwa dalej.`,
   line3: () => 'Połącz trzy różne triki. Po czystym lądowaniu masz chwilę na manual albo revert, a z manuala możesz się znów wybić.',
   curve: (L) => `Wskocz na cembrowinę fontanny jak na 50-50 i jedź dalej. Na łuku mocniej balansuj (${L.body}).`,
@@ -93,7 +95,8 @@ export function why(reason, w = {}, L = {}) {
     case 'Przez nos': return g ? 'Za duże wychylenie. Nose manual trzyma się na lekkim ruchu.' : 'Naciśnij S, zanim wskaźnik dojdzie do końca.';
     case 'Za późno puszczona deska': return `Puść ${L.gl ? 'chwyt' : 'G'}, gdy zaczynasz opadać.`;
     case 'Za wysoko': return `Lądowanie na płaskie z ${s2(w.height ?? 0).slice(0, -1)} m. Celuj w rampę.`;
-    case 'Uderzenie': return 'Przeszkoda jest wyższa niż krawężnik. Przeskocz ją albo omiń.';
+    case 'Uderzenie': return w.near === 'nisko' ? `Za niskie wybicie na tę krawędź. ${g ? 'Dłuższy przysiad i szybszy ruch dają więcej wysokości.' : 'Puść spację dopiero w jasnym polu.'}` : w.near === 'stromo' ? 'Za stromy najazd na ślizg. Podjedź bardziej wzdłuż krawędzi.' : 'Przeszkoda jest wyższa niż krawężnik. Przeskocz ją albo omiń.';
+    case 'Krawężnik': return w.short ? 'Za krótki skok. Wybij się bliżej krawężnika albo mocniej.' : `Przeskocz go ollie, najedź w manualu z nosem w górze albo użyj obniżenia przy przejściu.`;
     default: return '';
   }
 }

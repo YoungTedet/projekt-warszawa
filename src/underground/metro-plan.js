@@ -83,7 +83,7 @@ bank('pawilon ruchome', 118.8, 130.2, A, D, [[-1.2, 1]]);
 run('hala schody 1', [-21.1, 13.9], [-25, 13.9], H - 1.8, H, 2.8, { n: 13 }); flat('hala spocznik', rect(-21.2, -19.4, 12.5, 15.3), H - 1.8, H + 0.9); run('hala schody 2', [-14.7, 13.9], [-19.5, 13.9], A, H - 1.8, 2.8, { n: 13 });
 bank('hala ruchome', -15.6, -22.1, A, H, [[17.4, -1], [19.2, 1]]);
 // Północna tuba: trzy biegi po 15 stopni i dwoje schodów ruchomych.
-run('ulica 3', [-35, 13.5], [-39.6, 13.5], H, -4.8, 2.8, { n: 15 }); flat('ulica spocznik 2', rect(-41, -39.5, 12.1, 14.9), -4.8, undefined, { sky: true });
+run('ulica 3', [-35, 13.5], [-37.45, 13.5], H, -5.92, 2.8, { n: 8, clear: 2.2 }); run('ulica 3 góra', [-37.4, 13.5], [-39.6, 13.5], -5.92, -4.8, 2.8, { n: 7, sky: true }); flat('ulica spocznik 2', rect(-41, -39.5, 12.1, 14.9), -4.8, undefined, { sky: true });
 run('ulica 2', [-40.9, 13.5], [-45.5, 13.5], -4.8, -2.4, 2.8, { n: 15, sky: true }); flat('ulica spocznik 1', rect(-46.9, -45.4, 12.1, 14.9), -2.4, undefined, { sky: true });
 run('ulica 1', [-46.8, 13.5], [-51.5, 13.5], -2.4, 0, 2.8, { n: 15, sky: true });
 bank('ulica ruchome', -37.2, -49.9, H, 0, [[16.6, -1], [18.3, 1]], { sky: true });
@@ -108,6 +108,25 @@ MUZEUM.forEach((q, i) => { // góra na poziomie chodnika, dół w korytarzu −3
   const h = q.w / 2 - 0.05; RUNS.push({ id: `muzeum ${i + 1}`, a: q.b, b: q.a, L: q.L, y0: Y.museum, y1: 0, w: q.w - 0.1, n: q.n });
   pieces.push({ id: `metro zejście muzeum ${i + 1}`, ring: [wellAt(q, 0, -h), wellAt(q, q.L, -h), wellAt(q, q.L, h), wellAt(q, 0, h)], y: Y.museum, sky: true, name: 'Przejście pod Marszałkowską', look: null, ramp: { lo: q.b, hi: q.a, y1: 0, n: q.n } });
 });
+
+// ---------- szyby schodów: wspólne wnętrze biegu stałego i ruchomych (film „WARSZAWA 2026: Metro Centrum”, 0:56–1:50) ----------
+// t = ściany boczne, park = murek z płytek między schodami stałymi a ruchomymi, steps = odcinki stropu [s od, s do, wysokość], heads = czoła stropu [s, dół, góra, strona, ekrany]
+const PZ = (y) => y + 2.45, seg = (n, at) => PZ(D - ((D - B) * (n - at)) / n);
+export const WELL_ROOMS = [
+  { id: 'nw', bank: 'nw ruchome', runs: ['nw dolne', 'nw spocznik', 'nw górne'], t: [-21.3, -16.2], park: [-18.3, -17.8], steps: [[3.9, 12, G], [12, 13.5, UNDER]], heads: [[12, UNDER, G, -1, 0]] },
+  { id: 'ne', bank: 'ne ruchome', runs: ['ne dolne', 'ne spocznik', 'ne górne'], t: [16.4, 21.4], park: [19.4, 19.8], steps: [[8.6, 16.6, G], [16.6, 18.2, UNDER]], heads: [[16.6, UNDER, G, -1, 0]] },
+  { id: 'hala', bank: 'hala ruchome', runs: ['hala schody 1', 'hala spocznik', 'hala schody 2'], t: [12.5, 20], park: [15.3, 16.6], steps: [[-24.9, -16.4, HT], [-16.4, -14.7, G]], heads: [[-16.4, G, HT, -1, 3]] },
+  { id: 'ulica', bank: 'ulica ruchome', runs: ['ulica 3', 'ulica 3 góra', 'ulica spocznik 2', 'ulica 2', 'ulica spocznik 1', 'ulica 1'], t: [12.1, 19.1], park: [14.9, 15.8], steps: [[-37.42, -35, -3.7]], heads: [[-37.42, -3.7, 0, -1, 3], [-35.05, HT, -3.7, 1, 0]] },
+  { id: 'pawilon', bank: null, runs: ['pawilon schody'], t: [0.9, 4.1], floor: D, steps: [[118.9, 122.8, -6.1], [122.8, 127, D - 0.3]], heads: [[122.8, -6.1, D - 0.3, 1, 0, 'pasaż'], [127, D - 0.3, D, 1, 0]] },
+  { id: 'pawilon ruchome', bank: 'pawilon ruchome', runs: [], t: [-2, -0.4], floor: D, steps: [[118.8, 122, -6.4], [122, 125.4, D - 0.35]], heads: [[122, -6.4, D - 0.35, 1, 0], [125.4, D - 0.35, D, 1, 0]] },
+  ...[['patelnia zachód', -18, -13.1], ['patelnia wschód', 14.3, 19.4]].map(([bank, a, b]) => ({ id: bank, bank, runs: [], t: [a, b], steps: [[111.3, 117, seg(3, 3)], [105.6, 111.3, seg(3, 2)], [99.9, 105.6, seg(3, 1)]], heads: [[117, seg(3, 3), -1.1, 1, 0], [111.3, seg(3, 2), seg(3, 3), 1, 3], [105.6, seg(3, 1), seg(3, 2), 1, 3], [99.9, UNDER, seg(3, 1), 1, 3]] })),
+];
+for (const q of WELL_ROOMS) { const v = RUNS.filter((r) => q.runs.includes(r.id) || r.id.startsWith(q.bank)).flatMap((r) => [r.lo[0], r.hi[0]]); q.span = [Math.min(...v), Math.max(...v)]; }
+// Otwory w posadzce patelni nad schodami pawilonu, [s od, s do, t od, t do]; wycina je decor/patelnia.js.
+export const PAVILION_WELLS = [[127, 133.4, 0.9, 4.1], [125.4, 130.2, -2, -0.4]].map(([a, b, c, d]) => rect(a, b, c, d));
+// Czerwone przeszklone ścianki z drzwiami między słupami dolnej hali północnej (ten sam film, 1:46–2:00): [s, t od, t do]; drzwi stoją otwarte
+export const RED_WALLS = [[-4.6, -8.8, -7.3], [-4.6, -5.4, -4], [-4.6, -2.4, -1.4], [-4.6, 1.4, 2.4], [-4.6, 4, 5.4], [-4.6, 7.3, 8.8]];
+for (const [s, a, b] of RED_WALLS) box(s - 0.06, s + 0.06, a, b, A, A + 2.4);
 
 // ---------- słupy ----------
 export const COLS = Array.from({ length: 17 }, (_, i) => 7.5 + i * 6); // rytm przęseł: słupy przy ścianach i między torami
@@ -190,12 +209,14 @@ for (const [s, t] of [[-12, 13.6], [-12, 18.4], [6, 18], [6, -14.5], [12, 15]]) 
 for (const t of [-9, -3, 3, 9]) for (const s of [110, 115.5]) lamp(s, t, G, 0.9);
 for (const t of [-5, 0, 5]) lamp(59, t, G, 0.8);
 for (const [s, t] of [[14.5, -15], [17, -19], [19, 15], [22, 19], [94, -15.4], [98, -15.4], [94, 16.2], [98, 16.2]]) lamp(s, t, UNDER, 0.9);
-for (const t of [-15.5, 16.8]) { for (const s of [103, 107, 111, 115]) lamp(s, t, B + ((s - 99.9) / 17.1) * 10.5 + 2.7, 0.9); lamp(120, t, -1.2, 0.9); }
+for (const q of WELL_ROOMS) for (const [s, y0, , side] of q.heads) for (const t of [q.t[0] + 1, q.t[1] - 1]) lamp(s + side * 0.9, t, y0 + 1.6, 0.6);
+for (const t of [-15.5, 16.8]) { for (const s of [101.5, 104, 106.5, 109, 111.5, 114, 116.5]) for (const d of [-2.2, 2.2]) lamp(s, t + d, B + ((s - 99.9) / 17.1) * 10.5 + 2.2, 0.85); lamp(120, t, -1.2, 0.9); }
 for (const s of [121, 125, 129, 133]) lamp(s, 0.8, A + 0.6 + ((s - 118.9) / 14.5) * 6.2 + 2.6, 0.8);
 for (const s of [-33, -29, -25]) for (const t of [9, 14, 18]) lamp(s, t, HT, 0.9);
 for (const s of [-62, -56, -50, -44, -38]) lamp(s, 8, HT, 0.8);
 lamp(-68.5, 15, HT, 0.8); lamp(-72, 23, -2.5, 0.8);
-for (const s of [-20, -16.5]) lamp(s, 16.5, H + 0.6, 0.7);
+for (const s of [-24, -21, -18, -15.5]) for (const t of [12.8, 19.7]) lamp(s, t, A + ((-15 - s) / 9) * 3.6 + 2.3, 0.7);
+for (const s of [-36, -39, -42, -45, -48]) for (const t of [12.4, 18.8]) lamp(s, t, H + ((-36 - s) / 14) * 7.2 + 2.3, 0.7);
 for (const q of SHAFTS) for (let i = 1; i < 5; i++) lamp((q.a + q.b) / 2, q.k * (i % 2 ? q.near - 0.7 : q.far + 0.7), -i * FL + 1.9, 0.6);
 
 export const station = { pieces, solids, lamps };

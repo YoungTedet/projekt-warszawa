@@ -11,6 +11,7 @@ import { underground as plan, hasUnderground } from './plan.js';
 import { bakeLight } from './light.js';
 import { buildPassage, buildRailings, buildMask } from './render.js';
 import { distToSegment } from '../geo/polygon.js';
+import { createStation } from './metro-view.js';
 
 const NEAR = 75, KEEP = 82, HIGH = 70; // z ulicy: odległość od otworu, przy której podziemia pojawiają się i znikają, oraz najwyższy lot
 const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]), cross = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
@@ -21,15 +22,16 @@ export class Underground {
     const { levels } = plan(); this.levels = levels; this.holes = levels.holes.map((p) => p.box); this.gates = [];
     // Portale: przejścia z otworu w ziemi do zadaszonego korytarza. `far`: z tej odległości widać przez nie ulicę.
     for (const w of levels.walls) {
-      if (!w.open || !w.p.sky || !w.q || w.q.sky || w.q.lift || Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) < 0.8) continue;
-      const eye = w.y0[0] + 1.65, top = w.q.topAt(...w.a), r = w.p.ramp, run = r ? Math.hypot(r.hi[0] - r.lo[0], r.hi[1] - r.lo[1]) : 0, k = Math.min(0.9, (top - eye) / Math.max(0.3, -eye));
+      if (!w.open || !w.q || Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) < 0.8) continue;
+      const [o, c] = w.p.sky ? [w.p, w.q] : [w.q, w.p]; if (!o.sky || c.sky || c.lift || (o === w.q && o.walls !== false)) continue; // otwór i korytarz; otwory bez własnych ścian (patelnia) znajdujemy od strony korytarza
+      const eye = w.y0[0] + 1.65, top = c.topAt(...w.a), r = o.ramp, run = r ? Math.hypot(r.hi[0] - r.lo[0], r.hi[1] - r.lo[1]) : 0, k = Math.min(0.9, (top - eye) / Math.max(0.3, -eye));
       this.gates.push({ a: w.a, b: w.b, y: w.y0[0], far: r ? Math.min(40, Math.max(8, (k * run) / (1 - k)) + 4) : 70, seen: false });
     }
     this.blind = levels.walls.filter((w) => !w.open && !w.p.sky);
   }
   // Siatki przejścia, balustrady, maska i mapa światła. Wołać raz, po wczytaniu miasta.
   build() {
-    if (!this.on) return; const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group });
+    if (!this.on) return; const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); this.add(this.station = createStation(this.scene));
     const rail = buildRailings(); for (const o of [rail, buildMask()]) { o.matrixAutoUpdate = false; this.scene.add(o); } this.world.lods.push(rail); bakeLight();
   }
   add(part) { part.group.userData.place = 'below'; part.group.updateMatrixWorld(true); this.scene.add(part.group); this.parts.push(part); return part; }

@@ -122,18 +122,23 @@ export function roadGraph(city, wall = () => false) {
     if (best < 0.6 && deckY(e, x / 100, z / 100) < 1) e.stops.push({ s: at, ang: a / 1000 });
   }
   for (const e of edges) e.stops.sort((a, b) => a.s - b.s);
-  zebras(city, edges); halts(edges); return edges;
+  zebras(city, edges); halts(edges, wall); return edges;
 }
-// Przystanki autobusowe: e.halts = [{ s }], miejsce czoła autobusu przy prawym krawężniku. Autobus ma się zmieścić na odcinku i nie stać na pasach.
-function halts(edges) {
-  for (const e of edges) e.halts = []; const BODY = 19;
+// Przystanki autobusowe: e.halts = [{ s, pull }], s = miejsce czoła autobusu, pull = o ile metrów w prawo dociąga do krawężnika.
+// Szuka do 14 m od słupka miejsca, w którym autobus mieści się na odcinku, nie stoi na pasach, a wszystkie drzwi wychodzą na chodnik, a nie na jezdnię, ścianę czy ogrodzenie.
+function halts(edges, wall) {
+  for (const e of edges) e.halts = []; const BODY = 19, OUT = 1.275, DOORS_AT = [1.35, 5, 9.7, 15.65]; // odległości drzwi od czoła
   for (const [x, z] of BUS_STOPS) { let best = null;
     for (const e of edges) { if (e.w < 6) continue; for (let d = 0; d <= e.length; d += 1) { const q = e.point(d), D = Math.hypot(q.x - x, q.z - z); if (D < 15 && (!best || D < best.D) && (z - q.z) * Math.cos(q.ang) - (x - q.x) * Math.sin(q.ang) > 0) best = { e, d, D }; } }
-    if (!best || best.e.length < BODY + 3 || best.e.up) continue; let s = Math.min(best.e.length - 1.5, Math.max(best.d, BODY + 1));
-    for (const c of best.e.zebra) if (s > c.s - c.half - 1 && s - BODY < c.s + c.half) s = c.s - c.half - 1.5 > BODY ? c.s - c.half - 1.5 : c.s + c.half + BODY + 0.5;
-    if (s < best.e.length - 1 && !best.e.zebra.some((c) => s > c.s - c.half - 1 && s - BODY < c.s + c.half) && !best.e.halts.some((h) => Math.abs(h.s - s) < 10)) best.e.halts.push({ s }); }
+    if (!best || best.e.length < BODY + 3 || best.e.up) continue; const { e, d } = best, off = laneOffset(e, 0), close = edges.filter((f) => f.p.some((p, i) => Math.hypot(p[0] - x, p[1] - z) < 40 || (i && near(f.p[i - 1], p, x, z) < 40)));
+    const road = (px, pz) => close.some((f) => f.p.some((p, i) => i && near(f.p[i - 1], p, px, pz) < f.w / 2 - 0.05)), kerb = (s) => { const q = e.point(s, off), nx = -Math.sin(q.ang), nz = Math.cos(q.ang); let k = OUT; while (k < 3.6 && road(q.x + nx * k, q.z + nz * k)) k += 0.1; return { q, nx, nz, k }; };
+    let pick = null; for (let s = BODY + 1; s < e.length - 1; s += 1) { const far = Math.abs(s - Math.max(d, BODY + 1)); if (far > 14 || e.zebra.some((c) => s > c.s - c.half - 1 && s - BODY < c.s + c.half) || e.halts.some((h) => Math.abs(h.s - s) < 21)) continue;
+      const K = DOORS_AT.map((u) => kerb(s - u)), pull = Math.max(0, Math.min(0.9, Math.min(...K.map((q) => q.k)) - OUT - 0.2)); let bad = 0; for (const { q, nx, nz, k } of K) { const o = OUT + pull + 0.55; if (k > OUT + pull + 0.6) bad += 1; if (wall(q.x + nx * o, q.z + nz * o, 0.25)) bad += 1; if (wall(q.x + nx * (OUT + pull - 0.15), q.z + nz * (OUT + pull - 0.15), 0.12)) bad += 3; }
+      const cost = bad * 6 + far; if (!pick || cost < pick.cost) pick = { s, pull, bad, cost }; }
+    if (pick && pick.bad < 4) e.halts.push(pick); }
   for (const e of edges) e.halts.sort((a, b) => a.s - b.s);
 }
+const near = (a, b, x, z) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 // Przejścia dla pieszych na jezdniach: e.zebra = [{ s, half, x, z, ang, people, lit }]; `people` uzupełnia Traffic, `lit` = sygnalizator do 45 m wcześniej.
 function zebras(city, edges) {
   const cells = new Map(), C = 16, k = (x, z) => `${Math.floor(x / C)},${Math.floor(z / C)}`, back = new Map(); for (const e of edges) { e.zebra = []; for (const f of e.next) { if (!back.has(f)) back.set(f, []); back.get(f).push(e); } }
@@ -159,7 +164,8 @@ export function railGraph(city) {
   for (const t of Object.values(city.tiles)) for (const s of t.slabs ?? []) {
     const r = pts(s.r), cx = r.reduce((a, p) => a + p[0], 0) / r.length, cz = r.reduce((a, p) => a + p[1], 0) / r.length, half = Math.max(...r.map((p) => Math.hypot(p[0] - cx, p[1] - cz)));
     if (half < 12) continue;
-    for (const e of edges) { let best = 5.5, at = null; for (let d = 0; d < e.length; d += 1) { const q = e.point(d), l = Math.hypot(q.x - cx, q.z - cz); if (l < best) { best = l; at = d; } } if (at !== null) e.stops.push({ s: Math.min(e.length - 0.5, at + Math.min(half - 2, 15)), halt: true }); }
+    const fit = edges.map((e) => { let best = 5.5, at = null; for (let d = 0; d < e.length; d += 1) { const q = e.point(d), l = Math.hypot(q.x - cx, q.z - cz); if (l < best) { best = l; at = d; } } return { e, best, at }; }).filter((f) => f.at !== null), first = Math.min(...fit.map((f) => f.best));
+    for (const { e, best, at } of fit) if (best < first + 1) { const q = e.point(at); e.stops.push({ s: Math.min(e.length - 0.5, at + Math.min(half - 2, 15)), halt: true, side: (cz - q.z) * Math.cos(q.ang) - (cx - q.x) * Math.sin(q.ang) >= 0 ? 1 : -1 }); } // dalszy tor ma między sobą a peronem drugi tor
   }
   for (const e of edges) e.stops.sort((a, b) => a.s - b.s);
   return edges;

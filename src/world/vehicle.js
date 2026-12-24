@@ -280,14 +280,14 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
         #endif
         diffuseColor.rgb = mix(base, vec3(0.), kGlass);
         ${glass ? 'if (kGlass < 0.02 || kHole > 0.5) discard; kPaint = kLight = kGloss = 0.; diffuseColor.rgb = vec3(0.);' : ''}`)
-      .replace('#include <specularmap_fragment>', `float specularStrength = clamp(kPaint + ${mode === 'near' ? '' : 'kGlass * (1. - kHole) +'} kLight + kGloss * 0.5, 0., 1.);`)
+      .replace('#include <specularmap_fragment>', `float specularStrength = clamp(kPaint + ${mode === 'near' ? '' : 'kGlass * (1. - kHole) +'} kLight + kGloss * 0.5, 0., 1.) * (uBus > 0.2 ? 0.3 : 0.6);`)
       .replace('#include <opaque_fragment>', `vec3 dir = normalize(vW - cameraPosition), wn = normalize(vRot * vN), R = reflect(dir, wn); float fr = pow(1. - clamp(dot(-dir, wn), 0., 1.), 5.), gl = max(max(kPaint, ${mode === 'near' ? '0.' : 'kGlass * (1. - kHole)'}), max(kLight, kGloss * 0.4)); cabinT = 0.;
         if (kGlass > 0.01 && ${!glass}) { vec3 od = normalize(vP - vEye), inside = vec3(0.05, 0.055, 0.06) * uSkyLow; float near = 1. - smoothstep(uBus > 0.2 ? 60. : 26., uBus > 0.2 ? 90. : 38., eyeD);
           if (near > 0.) inside = mix(inside, cabin(vP, od, vD.z, vD.w, envAt(vRot * od, vW) * 0.85), near); else if (uBus > 0.2) inside += vec3(0.5, 0.45, 0.36) * uLamps * vD.w;
           outgoingLight += inside * ${mode === 'near' ? '1.' : 'mix(0.62, 1., kHole)'} * kGlass; }
-        outgoingLight *= 1. - 0.1 * kPaint; outgoingLight += envAt(R, vW) * gl * mix(mix(0.05, 0.11, kPaint), 1., fr * 0.85);
+        outgoingLight *= 1. - 0.1 * kPaint; outgoingLight += envAt(R, vW) * gl * mix(mix(0.05, uBus > 0.2 ? 0.045 : 0.11, kPaint), 1., fr * (uBus > 0.2 ? 0.6 : 0.85));
         if (kLight > 0.01) { bool amber = base.r > base.g * 2. && base.g > base.r * 0.12, red = !amber && base.r > base.g * 2.; float side = vX.x > 2.5 ? 1. : vX.x > 1.5 ? step(vP.z, 0.) : vX.x > 0.5 ? step(0., vP.z) : 0.;
-          outgoingLight += kLight * base * (amber ? side * step(fract(uTime * 1.45 + vD.z * 0.37), 0.52) * 6. : red ? vD.w * uLamps * 1.6 + step(1.5, vD.w) * 3.2 : vD.w > 0.5 && vD.w < 2.2 ? 0.9 + 4.2 * uLamps : 0.); }
+          outgoingLight += kLight * base * (amber ? side * step(fract(uTime * 1.45 + vD.z * 0.37), 0.52) * 7. : red ? vD.w * uLamps * 1.6 + step(1.5, vD.w) * 3.2 : vD.w > 0.5 && vD.w < 2.2 ? (uBus > 0.2 ? 0.45 : 0.9) + 4.2 * uLamps : 0.); }
         if (kind == 6) outgoingLight += texture2D(tSign, vS).rgb * (1.1 + 0.6 * uLamps);
         if (kind == 9 && vMat.r > 1.5) outgoingLight += base * uLamps * step(0.5, vD.w); if (kind == 7) outgoingLight += vMat.rgb * step(0.5, vD.w) * (0.8 + 3. * uLamps); if (kind == 8) outgoingLight += vMat.rgb * step(0.5, vD.w) * (0.4 + 2. * uLamps);
         #include <opaque_fragment>

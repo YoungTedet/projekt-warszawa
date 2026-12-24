@@ -1,5 +1,7 @@
 // Napisy i banery Pałacu: jeden atlas i jedna siatka. Nazwy są opisowe (teatr, kino, muzeum), afisze zmyślone.
 import * as THREE from 'three';
+import { fotoUv, fotoPatch } from '../../world/grafiki.js';
+import { BANERY } from '../../data/grafiki.js';
 
 const W = 1024, ROW = 80, SIGNS = {
   sala: ['SALA  KONGRESOWA', '#64221e', 9], restauracja: ['RESTAURACJA', '#26221d', 6], klub: ['KLUB MUZYCZNY', '#26221d', 6], teatr: ['TEATR', '#2f2a24', 14], lalki: ['TEATR LALEK', '#2f2a24', 10],
@@ -35,12 +37,12 @@ function atlas() {
 }
 
 export function napisy(worldUniforms) {
-  const { t, fit } = atlas(), p = [], n = [], uv = [], idx = [];
+  const { t, fit } = atlas(), p = [], n = [], uv = [], ph = [], idx = [];
   // Afisze (dolna część atlasu) są podświetlone z portyku, litery nocą ledwie widać, tylko „KINO” świeci.
   const mat = new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false });
   const kino = fit.kino.v;
-  mat.onBeforeCompile = (sh) => { sh.uniforms.uLamps = worldUniforms.uLamps; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;').replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uLamps * (vMapUv.y > ${kino[0].toFixed(4)} && vMapUv.y < ${kino[1].toFixed(4)} ? 1.8 : vMapUv.y < ${(PH / H).toFixed(4)} ? 0.35 : 0.10);\n#include <opaque_fragment>`); };
-  const strip = (at, N, u0, u1, v0, v1, seg) => { const b = p.length / 3; for (let i = 0; i <= seg; i++) { const q = i / seg, k = N(q); for (const [s, v] of [[0, v0], [1, v1]]) { p.push(...at(q, s)); n.push(...k); uv.push(u0 + (u1 - u0) * q, v); } } for (let i = 0; i < seg; i++) { const a = b + i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } };
+  mat.onBeforeCompile = (sh) => { fotoPatch(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * uLamps * (vMapUv.y > ${kino[0].toFixed(4)} && vMapUv.y < ${kino[1].toFixed(4)} ? 1.8 : vMapUv.y < ${(PH / H).toFixed(4)} ? 0.35 : 0.10);\n#include <opaque_fragment>`); };
+  const strip = (at, N, u0, u1, v0, v1, seg, F) => { const b = p.length / 3; for (let i = 0; i <= seg; i++) { const q = i / seg, k = N(q); for (const [s, v] of [[0, v0], [1, v1]]) { p.push(...at(q, s)); n.push(...k); uv.push(u0 + (u1 - u0) * q, v); if (F) ph.push(F[0] + (F[2] - F[0]) * q, F[s ? 3 : 1]); else ph.push(-1, -1); } } for (let i = 0; i < seg; i++) { const a = b + i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } };
   const normal = (c, a, b) => [a * c.c - b * c.s, 0, a * c.s + b * c.c];
   return {
     // Napis na ścianie: c = Carver, dir = strona, z której się go czyta, t = środek wzdłuż ściany, plane = lico, y = środek, h = wysokość wiersza (litera ma ok. 0,55 h).
@@ -56,10 +58,10 @@ export function napisy(worldUniforms) {
     },
     poster(c, i, dir, plane, t0, y0, y1, w) {
       const s = dir === 'S' || dir === 'W' ? 1 : -1, ns = dir === 'S' || dir === 'N', way = dir === 'W' || dir === 'N' ? 1 : -1, u0 = ((i % POSTERS) * PW + 1) / W;
-      strip((q, v) => { const [x, z] = ns ? c.world(plane, t0 + way * (q - 0.5) * w) : c.world(t0 + way * (q - 0.5) * w, plane); return [x, v ? y1 : y0, z]; }, () => (ns ? normal(c, s, 0) : normal(c, 0, s)), u0, u0 + (PW - 2) / W, 0.002, PH / H - 0.002, 1);
+      strip((q, v) => { const [x, z] = ns ? c.world(plane, t0 + way * (q - 0.5) * w) : c.world(t0 + way * (q - 0.5) * w, plane); return [x, v ? y1 : y0, z]; }, () => (ns ? normal(c, s, 0) : normal(c, 0, s)), u0, u0 + (PW - 2) / W, 0.002, PH / H - 0.002, 1, fotoUv(BANERY[i % POSTERS]));
     },
     mesh() {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aFoto', new THREE.Float32BufferAttribute(ph, 2)); g.setIndex(idx); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = 'napisy Pałacu'; m.renderOrder = 6; m.receiveShadow = true; m.userData.lod = { at: 260, near: g, far: null }; return m;
     },
   };

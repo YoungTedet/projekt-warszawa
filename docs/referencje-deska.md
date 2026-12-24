@@ -9,3 +9,25 @@ Potwierdzone w źródłach:
 - poziomy trudności (łatwy wybija wysoko i pomaga, hardcore jest niższy, cięższy i dokładniejszy): engadget.com, 28 marca 2010; giantbomb.com.
 
 Niepotwierdzone dla tej gry, dobrane przez nas tak, żeby układ był spójny: łuki shove-itów, gesty variali, hardflipów, 360 flipa i laser flipa, próg lekkiego wychylenia dla manuala, kierunki chwytów, revert lewą gałką w dół i na bok. Poradniki podają je sprzecznie albo tylko dla gry z 2025 roku.
+
+## Ruch deski i ciała w trikach
+
+Obejrzane klatka po klatce w przeglądarce (nic nie pobrano), przeliczone na ułamek lotu: 0 = uderzenie ogona, 1 = dotknięcie ziemi. Kąty odczytane z obrazu, z dokładnością ok. 5°. Filmy Shomsky'ego nagrano z szybkością 1000 kl./s; jedno ujęcie trwa w nich 12–17 s, czyli przy odtwarzaniu 30 kl./s ok. 0,4–0,6 s lotu.
+
+| Trik | Źródło | Co widać |
+|---|---|---|
+| ollie | youtu.be/339k4XEvbxY, 122–147 s | Przysiad, nos unosi się jeszcze na tylnych kółkach, w 0 ogon bije w ziemię, deska stoi pod ok. 50°. Tylna stopa odrywa się od ogona na kilka centymetrów. Przednia sunie bokiem buta do nosa: 0,07–0,17. Kąt ok. 45° do 0,17, 33° w 0,25, poziom w ok. 0,42. Potem nos opada: ok. −30° w 0,5–0,6 (kolano tylnej nogi wyżej), a przed ziemią deska wraca do poziomu (0,9). Nogi są prawie proste przy dotknięciu, potem przysiad, tułów pochylony, ręce szeroko i nisko. |
+| kickflip | youtu.be/wfCgCXvw50A, 36–50 s | Wybicie jak w ollie. Kopnięcie krawędzi w ok. 0,08, obrót zaczyna się przy ok. 55° i trwa **stałym tempem**; deska wyrównuje się w pionie dopiero w ok. 0,45. Stopy są wysoko, 15–30 cm nad deską, przednia po kopnięciu wysunięta w przód i na bok. Łapanie w ok. 0,7: najpierw tylna stopa, zaraz po niej przednia, i obrót się urywa. |
+| heelflip | youtu.be/ggvnTbBPh-E, 0–55 s | Jak kickflip, stopa wychodzi nad przeciwną krawędzią (pięta), obrót kończy się mniej więcej w połowie lotu. |
+| pop shove-it | youtu.be/xvaNfjEY2hc, 154–178 s | Tylna stopa zgarnia ogon i odchodzi w tył. Deska obraca się, będąc nadal zadarta (45–50°), 90° w ok. 0,25, 180° w ok. 0,58, razem z wyrównaniem. Przednia stopa unosi się nad deską, obie wracają w ok. 0,65. |
+| 360 flip | youtu.be/QuOcEBS8Qfk, 60–70 s | Głębszy i dłuższy przysiad. Zgarnięcie i kopnięcie prawie naraz, nogi rozchodzą się, deska leci pod nimi. Łapanie późno, ok. 0,85–0,9, tylną stopą. |
+| 50-50 | youtu.be/lkL3ux3ZlCU, 11–100 s | Na krawędzi nogi prawie wyprostowane, lekko ugięte, biodra nad osiami, ręce rozłożone poniżej barków, wzrok w kierunku jazdy. |
+| boardslide | youtu.be/7tX7C2r2o0Q | Rura pod środkiem deski, stopy szeroko nad osiami, kolana ugięte miękko, biodra nad rurą, barki skręcone w stronę jazdy. |
+| nose manual, manual | youtu.be/XBimbXnqJQE | Noga nad kółkami prawie prosta, druga mocno ugięta, tułów w pionie, ręce uniesione nad barki i ruchome. |
+| gleba | youtu.be/zW7U4l0Iq1o, 56–71 s i 112–143 s | Gdy deska staje, ciało leci dalej: dłonie na ziemi, biodra, bok lub plecy, nogi w górę. Gdy deska ucieka do przodu: siad z podparciem dłońmi za plecami, noga w górze. Deska odjeżdża osobno. |
+
+Model i czasy faz ollie z artykułu: J. T. Heinen i in., *Maximizing Ollie Height by Optimizing Control Strategy and Skateboard Geometry Using Direct Collocation*, engrxiv.org/preprint/view/3171. Ten sam film (inne ujęcie, start liczony od przysiadu): uderzenie ogona 0,181 s, przednia stopa przy nosie 0,303, tylna wraca na deskę 0,431, deska w poziomie 0,543, szczyt 0,676, kółka na ziemi 1,097 s. W modelu prędkość kątowa deski spada przy uderzeniu z 1082 do 286 °/s, a pionowa rośnie z 3 do 5 m/s.
+
+Wniosek dla gry: obrót deski we flipie ma mieć stałe tempo od kopnięcia do złapania, bo między nimi nic na nią nie działa. Dlatego okna łapania zostały takie same.
+
+W kodzie: fazy lotu i praca stóp są w `src/skate/flight.js` (krzywe `TILT`, `DIP`, `LEGS`, `ARMS`, funkcja `footwork`), poza w `src/skate/rider.js`, gleba w `src/skate/fall.js`. Warunki płynności mierzy `scripts/ride-test.mjs`.

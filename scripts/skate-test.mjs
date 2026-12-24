@@ -5,6 +5,7 @@ import { applyLandmarks } from '../src/landmarks/registry.js';
 import { propSolid, propEdges, PROP } from '../src/data/props.js';
 import { fountains } from '../src/data/fountains.js';
 import { cityEdges } from '../src/skate/edges.js';
+import { Kerbs } from '../src/skate/kerbs.js';
 import { zagrodaSolids, zagrodaEdges, toWorld, toLocal, FRAME } from '../src/skate/zagroda.js';
 import { Skater, TUNE } from '../src/skate/skater.js';
 import { FLIPS, why } from '../src/skate/tricks.js';
@@ -116,14 +117,14 @@ z = park({ u: -3.5, v: -9.3, speed: 0 }); ride('postój obok', z.top === 0, z);
 
 // Losowa jazda po mieście: bez przenikania i bez zawieszeń.
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), world = CollisionWorld.fromCity(city);
-const edges = cityEdges(city, world), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
+const kerbs = new Kerbs(city.tiles), rider = (...a) => Object.assign(new Skater(...a), { kerbs }), edges = cityEdges(city, world, kerbs), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
 // Ślizg po okrągłej cembrowinie: przejście przez wiele krótkich krawędzi bez zeskoku, i lądowanie w wodzie.
 {
   const f = fountains(city).reduce((a, b) => (Math.hypot(b.x + 71, b.z + 220) < Math.hypot(a.x + 71, a.z + 220) ? b : a)), ring = f.ring, e = edges.find((q) => q.y === 0.5 && Math.hypot(q.ax - ring[0][0], q.az - ring[0][1]) < 0.01), L = Math.hypot(e.bx - e.ax, e.bz - e.az), ux = (e.bx - e.ax) / L, uz = (e.bz - e.az) / L, seen = new Set();
-  const s = new Skater(world, edges); s.place(e.ax + ux * 0.2, e.az + uz * 0.2, Math.atan2(-ux, -uz)); s.v = 6; s.y = 0.6; s.startAir(); s.vy = 0; s.grindT = 0.3; let t = 0;
+  const s = rider(world, edges); s.place(e.ax + ux * 0.2, e.az + uz * 0.2, Math.atan2(-ux, -uz)); s.v = 6; s.y = 0.6; s.startAir(); s.vy = 0; s.grindT = 0.3; let t = 0;
   for (; t < 3 && (s.state === 'grind' || t < 0.3); t += DT) { s.update({ ...none, side: s.bal > 0.03 ? -1 : s.bal < -0.03 ? 1 : 0 }, DT); if (s.grind) seen.add(s.grind.e); }
   const good = seen.size > 6; if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ślizg po cembrowinie fontanny: ${seen.size} krawędzi, ${t.toFixed(1)} s`);
-  let why = ''; const w = new Skater(world, edges, (k, d) => { if (k === 'bail') why = d.reason; }); w.place(f.x + 3, f.z + 3, 0); w.y = 1.2; w.startAir(); w.vy = 0; for (let i = 0; i < 180; i++) w.update(none, DT);
+  let why = ''; const w = rider(world, edges, (k, d) => { if (k === 'bail') why = d.reason; }); w.place(f.x + 3, f.z + 3, 0); w.y = 1.2; w.startAir(); w.vy = 0; for (let i = 0; i < 180; i++) w.update(none, DT);
   const wet = why === 'Kąpiel w fontannie' && !world.water(w.x, w.z); if (!wet) failed++; console.log(`${wet ? 'OK  ' : 'BŁĄD'} wpadnięcie do fontanny: „${why}”, potem powrót na brzeg`);
 }
 // Wyzwania w terenie: start wolny, a bot potrafi z niego wejść w ślizg.
@@ -132,7 +133,7 @@ const edges = cityEdges(city, world), paths = Object.values(city.tiles).flatMap(
   for (const q of spots) {
     const [x, z, yaw] = q.start; if (world.hits(x, z, 0, 0.34, 1.75)) bad.push(`${q.id}: start w przeszkodzie`);
     if (q.zagroda || q.id === 'fontanna') continue; let best = 0, why2 = '';
-    for (const at of [9.5, 10.5, 11.5, 12.5]) for (const turn of [-0.26, -0.2, -0.14, 0.14, 0.2, 0.26]) { if (best) break; let went = 0; const s = new Skater(world, edges, (k, d) => { if (k === 'land' && d.best?.grind > best) best = d.best.grind; if (k === 'bail') why2 = d.reason; }); s.place(x, z, yaw); s.v = 6; for (let t = 0; t < 9; t += DT) { const d = Math.hypot(s.x - x, s.z - z); if (d > at - 0.4 && !went) { went = 1; s.dir += turn; } s.update({ ...none, crouch: d > at - 3.4 && d < at ? 1 : 0, grindHold: s.state === 'air', side: s.state === 'grind' ? balance(s) : 0 }, DT); } }
+    for (const at of [9.5, 10.5, 11.5, 12.5]) for (const turn of [-0.26, -0.2, -0.14, 0.14, 0.2, 0.26]) { if (best) break; let went = 0; const s = rider(world, edges, (k, d) => { if (k === 'land' && d.best?.grind > best) best = d.best.grind; if (k === 'bail') why2 = d.reason; }); s.place(x, z, yaw); s.v = 6; for (let t = 0; t < 9; t += DT) { const d = Math.hypot(s.x - x, s.z - z); if (d > at - 0.4 && !went) { went = 1; s.dir += turn; } s.update({ ...none, crouch: d > at - 3.4 && d < at ? 1 : 0, grindHold: s.state === 'air', side: s.state === 'grind' ? balance(s) : 0 }, DT); } }
     if (!best) bad.push(`${q.id}: brak ślizgu (${why2})`); else info.push(`${q.id} ${best.toFixed(1)} m`);
   }
   if (bad.length) failed++; console.log(`${bad.length ? 'BŁĄD' : 'OK  '} ${spots.length} wyzwań w terenie: ${bad.join('; ') || info.join(', ')}`);
@@ -141,7 +142,7 @@ const edges = cityEdges(city, world), paths = Object.values(city.tiles).flatMap(
 {
   const trees = trunks(city.tiles); let inside = 0, wood = 0, jerk = 0, turn = 0, n = 0, sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, W0 = [];
   for (let i = 0; i < 60; i++) {
-    const p = paths[Math.floor(rnd() * paths.length)], q = i % 4 ? [p[0] / 100, p[1] / 100] : toWorld(-31, -7.2), f = i % 4 ? world.findFree(q[0], q[1]) : { x: q[0], z: q[1] }, s = new Skater(world, edges), cam = new SkateCam(world, trees), a = (FRAME.angle * Math.PI) / 180; s.place(f.x, f.z, i % 4 ? rnd() * 6.28 : Math.atan2(-Math.cos(a), -Math.sin(a))); s.v = 6; cam.reset(s); let side = 0, last = null, py = cam.yaw;
+    const p = paths[Math.floor(rnd() * paths.length)], q = i % 4 ? [p[0] / 100, p[1] / 100] : toWorld(-31, -7.2), f = i % 4 ? world.findFree(q[0], q[1]) : { x: q[0], z: q[1] }, s = rider(world, edges), cam = new SkateCam(world, trees), a = (FRAME.angle * Math.PI) / 180; s.place(f.x, f.z, i % 4 ? rnd() * 6.28 : Math.atan2(-Math.cos(a), -Math.sin(a))); s.v = 6; cam.reset(s); let side = 0, last = null, py = cam.yaw;
     for (let t = 0; t < 20; t += DT) {
       if (rnd() < 0.03) side = Math.floor(rnd() * 3) - 1; const ox = s.x, oz = s.z; s.update({ ...none, fwd: 1, side: i % 4 ? side : 0, crouch: t % 2 < 0.5 ? 1 : 0 }, DT); const c = cam.update(s, DT), jump = Math.hypot(s.x - ox, s.z - oz) > 1; n++;
       if (world.hits(c.x, c.z, c.y - 0.05, 0.06, 0.1)) { inside++; if (W0.length < 4) W0.push(`(${c.x.toFixed(1)}, ${c.z.toFixed(1)})`); }
@@ -157,7 +158,7 @@ if (world.under) {
   for (const p of world.under.pieces) if (p.ramp && p.sky && Math.max(p.y, p.ramp.y1) > -0.5) {
     const up = p.ramp.y1 > p.y ? p.ramp.hi : p.ramp.lo, down = p.ramp.y1 > p.y ? p.ramp.lo : p.ramp.hi, L = Math.hypot(down[0] - up[0], down[1] - up[1]), dx = (down[0] - up[0]) / L, dz = (down[1] - up[1]) / L;
     const x = up[0] - dx * 1.5, z = up[1] - dz * 1.5; if (world.hits(x, z, 0, 0.34, 1.75)) continue; runs++;
-    const s = new Skater(world, edges), cam = new SkateCam(world); s.place(x, z, Math.atan2(-dx, -dz)); s.v = 3; cam.reset(s);
+    const s = rider(world, edges), cam = new SkateCam(world); s.place(x, z, Math.atan2(-dx, -dz)); s.v = 3; cam.reset(s);
     for (let t = 0; t < 8; t += DT) { s.update(none, DT); const c = cam.update(s, DT); n++; deep = Math.min(deep, s.y); if (world.hits(c.x, c.z, c.y - 0.05, 0.06, 0.1) || c.y > world.under.ceil(c.x, c.z, c.y - 0.6)) { const k = p.id ?? p.name; wall[k] = (wall[k] ?? 0) + 1; first ||= `(${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)}) deska ${s.y.toFixed(1)}`; } }
   }
   const good = !Object.keys(wall).length; if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} kamera na ${runs} zejściach pod ziemię, ${n} klatek, najniżej ${deep.toFixed(1)} m: w ścianie ${JSON.stringify(wall)} ${first}`);
@@ -166,7 +167,7 @@ console.log(`krawędzie do ślizgu: ${edges.length}, razem ${(edges.reduce((a, q
 let seed = 99; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const bad = [], count = {}; let km = 0;
 for (let i = 0; i < 300; i++) {
-  const p = paths[Math.floor(rand() * paths.length)], q = i % 5 ? [p[0] / 100, p[1] / 100] : toWorld(rand() * 60 - 36, rand() * 14 - 8), f = world.findFree(q[0], q[1]), s = new Skater(world, edges, (e) => { count[e] = (count[e] || 0) + 1; });
+  const p = paths[Math.floor(rand() * paths.length)], q = i % 5 ? [p[0] / 100, p[1] / 100] : toWorld(rand() * 60 - 36, rand() * 14 - 8), f = world.findFree(q[0], q[1]), s = rider(world, edges, (e) => { count[e] = (count[e] || 0) + 1; });
   s.place(f.x, f.z, rand() * 6.28);
   let side = 0, cr = 0;
   for (let t = 0; t < 40; t += DT) {

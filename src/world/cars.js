@@ -57,7 +57,7 @@ export const CAR_TYPES = ['mini', 'hatch', 'kompakt', 'kombi', 'sedan', 'suv', '
 const SHARE = [{ mini: ['hatch', 0.9], kompakt: ['hatch', 1.05], combo: ['van', 0.82] }, { mini: ['hatch', 0.9], kompakt: ['hatch', 1.05], combo: ['van', 0.82], kombi: ['suv', 0.98] }];
 // Co jeździ i parkuje w centrum: dużo SUV-ów, kompaktów i miejskich, kombi co ósme. Udziały oszacowane.
 const SHAREOF = { suv: 27, kompakt: 21, hatch: 14, sedan: 13, kombi: 12, mini: 6, combo: 4, van: 3 };
-const DECK = Object.entries(SHAREOF).flatMap(([t, n]) => Array(n).fill(t));
+const CABBY = ['kompakt', 'kombi', 'sedan'], DECK = Object.entries(SHAREOF).flatMap(([t, n]) => Array(n).fill(t));
 // Barwy polskich ulic: biel, czerń, srebro i szarości, do tego granat, błękit, czerwień i kilka rzadszych.
 export const PAINTS = [['#eceded', 25], ['#17181a', 16], ['#6a6e72', 13], ['#b3b7ba', 14], ['#3b3f43', 5], ['#1f3354', 6], ['#8c1319', 6], ['#2f69a8', 4], ['#8a8577', 3], ['#5f7f97', 2], ['#46584a', 2], ['#b5461b', 2], ['#d9d3c3', 1], ['#c79a1c', 1]].flatMap(([c, n]) => Array(n).fill(new THREE.Color(c)));
 const VANS = ['#eceded', '#eceded', '#eceded', '#eceded', '#b3b7ba', '#3b3f43', '#1f3354'].map((c) => new THREE.Color(c)), FIRM_PAINT = FIRMS.map((f) => new THREE.Color(f[4]));
@@ -100,7 +100,7 @@ function paintSkin(S, sh) {
   if (S.clad) for (const x of S.wheels) k.run('S', 'dark', (g, m) => { const [a, b] = k.px('S', [x, S.r, 0]); g.fillStyle = m ?? '#17181a'; g.beginPath(); g.ellipse(a, b, (S.arch + 0.055) * k.v.S[2] / S.L, (S.arch + 0.055) * k.scale('S'), 0, 0, 7); g.fill(); });
   if (S.clad) side([[rear, S.yb], [S.wheels[1], S.yb], [S.wheels[1], S.yb + 0.15], [rear, S.yb + 0.15]], 'dark', '#17181a');
   for (const x of [dB + 0.17, ...(S.van ? [dB - 0.16] : [dC + 0.2])]) { const y = (S.van ? 1.02 : sh.beltAt(x) - 0.105); side([[x - 0.12, y - 0.028], [x + 0.12, y - 0.028], [x + 0.12, y + 0.022], [x - 0.12, y + 0.022]], 'paint', 'rgba(0,0,0,.42)', { round: 0.024 }); side([[x - 0.115, y - 0.002], [x + 0.115, y - 0.002], [x + 0.115, y + 0.024], [x - 0.115, y + 0.024]], 'paint', '#fff', { round: 0.012 }); side([[x - 0.11, y - 0.006], [x + 0.11, y - 0.006]], 'dark', '#1a1b1c', { open: true, line: 0.006 }); }
-  side([[dA + 0.1, S.clad ? 0.8 : 0.68], [dA + 0.17, S.clad ? 0.81 : 0.69]], 'light', '#c26a10', { open: true, line: 0.018 }); // kierunkowskaz
+  side([[dA + 0.1, S.clad ? 0.8 : 0.68], [dA + 0.17, S.clad ? 0.81 : 0.69]], 'light', '#8a4c12', { open: true, line: 0.018 }); // kierunkowskaz
   for (const x of S.wheels) k.run('S', 'dark', (g, m) => { const [a, b] = k.px('S', [x, S.r, 0]); g.fillStyle = m ?? '#040404'; g.beginPath(); g.ellipse(a, b, S.arch * k.v.S[2] / S.L, S.arch * k.scale('S'), 0, 0, 7); g.fill(); }); // nadkole dla dalekiego modelu
 
   // ----- szyba przednia, dach, maska (rzut z góry) -----
@@ -130,7 +130,7 @@ function paintSkin(S, sh) {
   { const m = c(S.head), h = Math.min(0.045, (S.head[2][1] - S.head[4][1]) * 0.36); for (const s of [1, -1]) for (const [dz, r] of [[-0.05, h], [0.09, h * 0.92]]) for (const [q, mat, col] of [[1, 'dark', '#0c0d0e'], [0.86, 'dark', '#b9c0c6'], [0.66, 'light', '#f4f6f4']]) k.run('F', mat, (g, mk) => { const [a, b] = k.px('F', [0, m[1] + dz * 0.12, s * (m[0] + dz)]); g.fillStyle = mk ?? col; g.beginPath(); g.ellipse(a, b, r * q * k.v.F[2] / S.W, r * q * k.scale('F'), 0, 0, 7); g.fill(); }); }
   wrap('F', S.head.slice(1, 4).map(([z, y]) => [z, y - 0.013]), 'light', '#eef2f4', { open: true, line: 0.014, flat: true }); // światła dzienne
 
-  wrap('F', [S.head[3], S.head[4]].map(([z, y], i) => [z - 0.012, y + (i ? 0.012 : -0.012)]), 'light', '#c26a10', { open: true, line: 0.02, flat: true }); // kierunkowskaz w narożniku reflektora
+  wrap('F', [S.head[3], S.head[4]].map(([z, y], i) => [z - 0.012, y + (i ? 0.012 : -0.012)]), 'light', '#8a4c12', { open: true, line: 0.02, flat: true }); // kierunkowskaz w narożniku reflektora
 
   // ----- tył -----
   if (!S.van) {
@@ -154,7 +154,7 @@ function paintSkin(S, sh) {
 // ---------- koła i drobiazgi ----------
 const lathe = (p, n, x, y, z, s, kind, col, hub) => { const g = new THREE.LatheGeometry(p.map(([r, w]) => new THREE.Vector2(r, w)), n).rotateX(Math.PI / 2); if (s < 0) g.rotateY(Math.PI); return part(g.translate(x, y, z), kind, col, hub); };
 function wheel(x, r, z, s, front, spokes, near) { // z: zewnętrzna płaszczyzna opony
-  const hub = [x, r, z - s * 0.1, front ? 2 : 1], R = r * 0.70, n = near ? 30 : 12;
+  const hub = [x, r, z - s * 0.1, front ? 2 : 1], R = r * 0.70, n = near ? 27 : 12;
   const tire = lathe(near ? [[R * 0.98, -0.2], [r * 0.93, -0.205], [r, -0.175], [r, -0.03], [r * 0.985, -0.012], [r * 0.93, 0], [R * 1.05, -0.004], [R, -0.012]] : [[r, -0.2], [r, -0.01], [R, 0]], n, x, r, z, s, MATTE, [0.022, 0.022, 0.023], hub);
   if (!near) return [tire, lathe([[R, -0.002], [0, 0.004]], 12, x, r, z, s, GLOSS, [0.26, 0.265, 0.275], hub)];
   const out = [tire, lathe([[R, -0.012], [R * 0.95, -0.03], [R * 0.93, -0.16], [0, -0.165]], n, x, r, z, s, GLOSS, [0.09, 0.09, 0.095], hub), lathe([[r * 0.46, -0.10], [r * 0.46, -0.085], [0, -0.085]], 20, x, r, z, s, MATTE, [0.2, 0.19, 0.18], hub), lathe([[R * 0.99, -0.02], [R * 0.97, -0.006], [R * 0.9, -0.03]], n, x, r, z, s, GLOSS, ALLOY, hub), lathe([[r * 0.2, -0.05], [r * 0.18, -0.02], [r * 0.12, -0.016], [0, -0.016]], 14, x, r, z, s, GLOSS, ALLOY, hub)];
@@ -204,7 +204,7 @@ export const carModel = (id) => (cache[id] ??= buildCar(id));
 const NEAR = 26, MID = 85, FEW = 220, GONE = 650;
 export class CarFleet {
   // `crew` (Crew) dostają auta w ruchu: z bliska widać w nich prawdziwe postacie za szybami.
-  constructor(parent, crew = null) { this.group = parent; this.crew = crew; this.sets = {}; this.wide = {}; this.cars = []; this.at = [1e9, 0, 0]; this.under = contactPool(500); parent.add(this.under); }
+  constructor(parent, crew = null) { this.group = parent; this.crew = crew; this.sets = {}; this.wide = {}; this.cars = []; this.at = [1e9, 0, 0]; this.detail = this.was = 1; /* mnożnik zasięgu poziomów szczegółów (opcje graficzne) */ this.under = contactPool(500); parent.add(this.under); }
   add(cars) { for (const c of cars) this.cars.push(c); this.dirty = true; }
   // Tworzy pule dla brakujących typów, najwyżej jedną na wywołanie, żeby nie było przestoju.
   prepare() {
@@ -222,7 +222,7 @@ export class CarFleet {
     }
   }
   refresh(x, y, z) {
-    this.prepare(); const N2 = NEAR * NEAR, M2 = MID * MID, F2 = FEW * FEW, G2 = GONE * GONE, rest = []; for (const id in this.sets) for (const m of this.sets[id].m) m.count = 0; this.under.count = 0;
+    this.prepare(); const D2 = this.detail ** 2, N2 = NEAR * NEAR * D2, M2 = MID * MID * D2, F2 = FEW * FEW * D2, G2 = GONE * GONE * D2, rest = []; for (const id in this.sets) for (const m of this.sets[id].m) m.count = 0; this.under.count = 0;
     const put = (c, s, d) => { const k = d < N2 ? 0 : d < M2 ? 1 : d < F2 ? 2 : 3, P = s.m[k]; P.put(c.x, c.z, c.a, c.roll || 0, c.steer || 0, c.seed + (c.fade || 0) * 0.98, flags(c.lit || 0, c), c.color, 0, (c.size || 1) * s.scale[k], c.pitch || 0, c.sway || 0); if (c.y) P.raise(c.y, c.tilt); };
     for (const c of this.cars) {
       const s = this.sets[c.type]; if (!s) continue; const d = (c.x - x) ** 2 + (c.z - z) ** 2 + y * y; if (d > G2 * (c.lit ? 4 : 1) || c.fade >= 1) continue;
@@ -236,7 +236,7 @@ export class CarFleet {
   // Dla aut stojących: przelicza dopiero po ruchu gracza albo dołożeniu kafla. Zwraca true, gdy coś się zmieniło.
   // Po samym obrocie kamery (turned) zmienia się tylko kolejność w pulach, nie skład, więc cienie zostają.
   update(x, y, z, turned = false) {
-    const wait = this.cars.some((c) => !this.sets[c.type]), moved = this.dirty || wait || Math.hypot(x - this.at[0], y - this.at[1], z - this.at[2]) >= 4; if (!moved && !turned) return false;
+    if (this.detail !== this.was) { this.was = this.detail; this.dirty = true; } const wait = this.cars.some((c) => !this.sets[c.type]), moved = this.dirty || wait || Math.hypot(x - this.at[0], y - this.at[1], z - this.at[2]) >= 4; if (!moved && !turned) return false;
     if (moved) { this.at = [x, y, z]; this.dirty = false; this.group.userData.stamp = (this.group.userData.stamp ?? 0) + 1; } this.refresh(...this.at); return moved;
   }
 }
@@ -245,8 +245,8 @@ export const parkedCars = new CarFleet(new THREE.Group()); parkedCars.group.name
 // Drzewo stojące w obrysie odsuwa auto wzdłuż miejsca albo zmienia je na najkrótsze (trees: x, z w centymetrach, jak w kaflu).
 export function parkCars(list, trees = []) {
   parkedCars.add(list.map(([x, z, a]) => {
-    const h = Math.abs(Math.round(x * 7.3 + z * 13.1)), k = (h * 2654435761) >>> 0, ca = Math.cos(a), sa = Math.sin(a); let type = DECK[(k >>> 8) % DECK.length];
+    const h = Math.abs(Math.round(x * 7.3 + z * 13.1)), k = (h * 2654435761) >>> 0, ca = Math.cos(a), sa = Math.sin(a); const taxi = (k >>> 8) % 19 === 18; let type = taxi ? CABBY[(k >>> 17) % 3] : DECK[Math.floor((k >>> 8) / 19) % DECK.length]; // ten sam warunek ma postój przy dworcu (dworzec-hala.js)
     for (let i = 0; i < trees.length; i += 2) { const dx = trees[i] / 100 - x, dz = trees[i + 1] / 100 - z; if (Math.abs(dx) > 4 || Math.abs(dz) > 4) continue; const u = dx * ca + dz * sa, v = Math.abs(dz * ca - dx * sa); if (v > 1.3) continue; let need = TYPES[type].L / 2 + 0.4 - Math.abs(u); if (need > 0.5) { type = 'mini'; need = TYPES.mini.L / 2 + 0.4 - Math.abs(u); } if (need > 0) { const m = -Math.sign(u) * Math.min(need, 0.8); x += ca * m; z += sa * m; } }
-    return { x, z, a, ...carLook(type, k >>> 13, (k >>> 5) % 1024), taxi: !!TYPES[type].cab_ && (k >>> 17) % 16 === 0, steer: ((k >>> 20) % 9) < 2 ? 0.35 : 0 };
+    return { x, z, a, ...carLook(type, k >>> 13, (k >>> 5) % 1024), taxi: taxi && !!TYPES[type].cab_, steer: ((k >>> 20) % 9) < 2 ? 0.35 : 0 };
   }));
 }

@@ -8,8 +8,8 @@ const HALF = 1.34, FLOOR = TRAIN.floor, ROOF = 3.62, L = TRAIN.car, X = L / 2 - 
 // Pasy ściany od dołu: [górna krawędź, barwa]; `door` barwa skrzydeł, `band` barwa słupków między oknami, `mask` barwa czoła.
 const LOOK = {
   varsovia: { body: [[1.35, 0xb51f27], [1.62, 0xb51f27], [1.86, 0xe0b32a], [3.02, 0x0e0f12], [3.3, 0xd8d8d4], [3.5, 0xc9c9c6]], band: 0x0e0f12, door: 0x121317, doorLow: 0x121317, roof: 0x55585c, mask: 0x0c0d10, low: 0xb51f27, slope: 0.55, seat: 0x7a2330, lamp: 'slupki' },
-  metropolis: { body: [[1.5, 0xb21c22], [1.72, 0xe0b32a], [1.98, 0xdcdad2], [3.0, 0x17181b], [3.5, 0xdcdad2]], band: 0x17181b, door: 0xb21c22, doorLow: 0xb21c22, roof: 0x9a9b9a, mask: 0x15161a, low: 0xb21c22, slope: 0.75, seat: 0x2c4a78, lamp: 'okragle' },
-  inspiro: { body: [[1.45, 0xb8bcbe], [1.62, 0xe0b32a], [1.9, 0xb5202a], [2.98, 0x1a1b1f], [3.5, 0xc3c6c8]], band: 0x1a1b1f, door: 0xb5202a, doorLow: 0xb5202a, roof: 0x6b6e71, mask: 0x101114, low: 0xb5202a, slope: 0.65, seat: 0x97312c, lamp: 'pasy' },
+  metropolis: { body: [[1.42, 0xc01a22], [1.56, 0xe6b81f], [1.8, 0xe2e2de], [3.02, 0x1b1c20], [3.5, 0xdcdcd8]], band: 0x1b1c20, door: 0xb21c22, doorLow: 0xb21c22, roof: 0x9a9b9a, mask: 0x15161a, low: 0xb21c22, front: 0xdcdad2, centre: 0xb21c22, slope: 0.45, seat: 0x2c4a78, lamp: 'okragle' },
+  inspiro: { body: [[1.5, 0xb5202a], [1.74, 0xe0b32a], [3.02, 0x1a1b1f], [3.5, 0xd6d6d1]], band: 0x1a1b1f, door: 0xb5202a, doorLow: 0xb5202a, roof: 0x6b6e71, mask: 0x101114, low: 0xb5202a, slope: 0.65, seat: 0x97312c, lamp: 'pasy' },
   seria81: { body: [[1.95, 0xa61d20], [2.08, 0xe0b32a], [3.0, 0xd9d6cc], [3.5, 0xd9d6cc]], band: 0xd9d6cc, door: 0xa61d20, doorLow: 0xa61d20, roof: 0xa9a69d, mask: 0xa61d20, low: 0xa61d20, slope: 0.12, seat: 0x6a4a2e, lamp: 'okragle' },
 };
 const DOORS = [-7.2, -2.4, 2.4, 7.2], DW = 0.66, WIN = [2.02, 2.9]; // środki drzwi, szerokość skrzydła, okna
@@ -77,15 +77,15 @@ function build(type, cab, seed) {
   // końce: przegub albo czoło
   const bellows = (x, f) => { k.end(x, -HALF, HALF, 0.95, 3.5, f, q.body.at(-1)[1]); k.box(Math.min(x, x + f * 0.3), Math.max(x, x + f * 0.3), 1.0, 3.42, -1.12, 1.12, 0x1d1d20); };
   bellows(-X, -1); if (!cab) bellows(X, 1); else {
-    const rows = [[0.55, 0, 1.22], [0.95, 0.05, 1.3], [1.75, 0, 1.32], [2.0, -0.04, 1.3], [3.05, -q.slope, 1.2], [3.5, -q.slope - 0.28, 1.02], [3.7, -q.slope - 0.6, 0.6]], base = X + 0.2, cols = [q.low, q.low, old ? q.low : q.mask, old ? 0xd9d6cc : q.mask, old ? 0xd9d6cc : q.mask, q.roof], R = 0.42;
+    const rows = [[0.55, 0, 1.22], [0.95, 0.05, 1.3], [1.75, 0, 1.32], [2.0, -0.04, 1.3], [3.05, -q.slope, 1.2], [3.5, -q.slope - 0.28, 1.02], [3.7, -q.slope - 0.6, 0.6]], base = X + 0.2, cols = [q.low, q.low, q.front ?? (old ? q.low : q.mask), old ? 0xd9d6cc : q.front ?? q.mask, old ? 0xd9d6cc : q.front ?? q.mask, q.roof], R = 0.42;
     for (let i = 1; i < rows.length; i++) {
       const [y0, d0, w0] = rows[i - 1], [y1, d1, w1] = rows[i], c = cols[i - 1], n = [y1 - y0, d0 - d1], l = Math.hypot(...n), N = [n[0] / l, n[1] / l]; k.quad([[base + d0, y0, -w0 + R], [base + d0, y0, w0 - R], [base + d1, y1, w1 - R], [base + d1, y1, -w1 + R]], [N[0], N[1], 0], c);
-      for (const f of [-1, 1]) { const b0 = Math.min(HALF, w0 + 0.02), b1 = Math.min(HALF, w1 + 0.02); k.quad([[base + d0, y0, f * (w0 - R)], [base + d0 - 0.32, y0, f * b0], [base + d1 - 0.32, y1, f * b1], [base + d1, y1, f * (w1 - R)]], [0.72 * N[0], N[1], f * 0.69], c); k.quad([[base + d0 - 0.32, y0, f * b0], [x1, y0, f * HALF], [x1, y1, f * (y1 > 3.55 ? 1.0 : HALF)], [base + d1 - 0.32, y1, f * b1]], [0.1, 0, f], y0 >= 2 && !old ? q.mask : i === 1 ? q.low : q.body.find((v) => v[0] >= y1)?.[1] ?? q.roof); }
+      for (const f of [-1, 1]) { const b0 = Math.min(HALF, w0 + 0.02), b1 = Math.min(HALF, w1 + 0.02); k.quad([[base + d0, y0, f * (w0 - R)], [base + d0 - 0.32, y0, f * b0], [base + d1 - 0.32, y1, f * b1], [base + d1, y1, f * (w1 - R)]], [0.72 * N[0], N[1], f * 0.69], c); k.quad([[base + d0 - 0.32, y0, f * b0], [x1, y0, f * HALF], [x1, y1, f * (y1 > 3.55 ? 1.0 : HALF)], [base + d1 - 0.32, y1, f * b1]], [0.1, 0, f], y0 >= 2 && !old ? q.front ?? q.mask : i === 1 ? q.low : q.body.find((v) => v[0] >= y1)?.[1] ?? q.roof); }
     }
     const at = (y) => { let i = 1; while (i < rows.length - 1 && rows[i][0] < y) i++; const t = (y - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0]); return base + rows[i - 1][1] + (rows[i][1] - rows[i - 1][1]) * t + 0.012; };
-    const face = (z0, z1, y0, y1, c, e) => k.quad([[at(y0), y0, z0], [at(y0), y0, z1], [at(y1), y1, z1], [at(y1), y1, z0]], [0.96, 0.2, 0], c, e), lamp = [-1, 0, 0];
-    if (old) { for (const [a, b] of [[-0.88, -0.36], [-0.3, 0.3], [0.36, 0.88]]) face(a, b, 2.12, 2.98, 0x14181b); face(-0.3, 0.3, 1.0, 2.05, 0x941a1d); } else face(-0.86, 0.86, 2.05, 3.0, 0x171c21);
-    face(-0.5, 0.5, 3.08, 3.26, 0x0c0c0e); face(-0.34, 0.34, 3.12, 3.22, 0xf0a53a, [1.6, 0, 0]);
+    const face = (z0, z1, y0, y1, c, e, o = 0) => k.quad([[at(y0) + o, y0, z0], [at(y0) + o, y0, z1], [at(y1) + o, y1, z1], [at(y1) + o, y1, z0]], [0.96, 0.2, 0], c, e), lamp = [-1, 0, 0];
+    if (old) { for (const [a, b] of [[-0.88, -0.36], [-0.3, 0.3], [0.36, 0.88]]) face(a, b, 2.12, 2.98, 0x14181b); face(-0.3, 0.3, 1.0, 2.05, 0x941a1d); } else if (q.centre) { for (const [a, b] of [[-1.0, -0.4], [0.4, 1.0]]) face(a, b, 1.95, 3.0, 0x14181b); face(-0.36, 0.36, 1.05, 3.02, q.centre); face(-0.24, 0.24, 2.1, 2.9, 0x14181b, undefined, 0.02); face(-1.0, 1.0, 1.46, 1.64, 0xe0b32a); } else face(-0.86, 0.86, 2.05, 3.0, 0x171c21);
+    face(-0.5, 0.5, 3.08, 3.26, 0x0c0c0e); face(-0.34, 0.34, 3.12, 3.22, 0xf0a53a, [1.6, 0, 0], 0.03);
     if (q.lamp === 'okragle') for (const f of [-1, 1]) for (const d of [0.62, 0.84]) face(Math.min(f * d - 0.08, f * d + 0.08), Math.max(f * d - 0.08, f * d + 0.08), 1.32, 1.48, 0xffffff, lamp); else if (q.lamp === 'slupki') for (const f of [-1, 1]) face(Math.min(f * 0.8, f * 0.88), Math.max(f * 0.8, f * 0.88), 1.2, 1.95, 0xffffff, lamp); else for (const f of [-1, 1]) face(Math.min(f * 0.5, f * 0.9), Math.max(f * 0.5, f * 0.9), 1.5, 1.6, 0xffffff, lamp);
     face(-0.14, 0.14, 1.18, 1.46, old ? 0xd9d6cc : q.low); k.box(base - 0.1, base + 0.22, 0.6, 0.8, -0.18, 0.18, 0x1a1a1c); k.end(x1 - 0.05, -1.24, 1.24, FLOOR, 3.3, -1, 0xbab6aa);
   }

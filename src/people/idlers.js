@@ -11,8 +11,8 @@ const POOL = 190, RANGE = 150;
 
 // Ludzie, którzy nie idą: goście ogródków, czekający, leżący na trawie, kolejki, widzowie. Stała pula postaci obsadza miejsca najbliższe graczowi.
 export class Idlers {
-  constructor(scene, city, collision) {
-    const plan = planScenes(city, collision); this.spots = plan.spots; this.sounds = plan.sounds; this.pool = People.of(scene); scene.add(...buildProps(plan.props));
+  constructor(scene, city, collision, stops) {
+    const plan = planScenes(city, collision, stops); this.spots = plan.spots; this.seats = plan.seats; this.sounds = plan.sounds; this.pool = People.of(scene); scene.add(...buildProps(plan.props));
     // Trawa nie przebija przez koce ani siedzących: te miejsca trafiają do mapy trawnika jako przykryte.
     const pad = (x, z, ang, a, b) => { const c = Math.cos(ang), s = Math.sin(ang); return [[[-a, -b], [a, -b], [a, b], [-a, b]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c])]; };
     markGround({ grass: [], lines: [], beds: [], cover: [...plan.props.filter((p) => p.kind === 'blanket').map((p) => pad(p.x, p.z, p.ang, 1.3, 1.15)), ...plan.spots.filter((p) => /^(lotus|hug|lean|lie)/.test(p.clip)).map((p) => pad(p.x, p.z, p.ang, 0.55, 0.45))] });

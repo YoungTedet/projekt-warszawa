@@ -56,7 +56,7 @@ const RISE = STAIRS.map(climb);
 // Wysokość dna w punkcie świata; 0 poza placem. `under`: także zadaszony przedsionek (nad nim jest chodnik).
 // Obejmuje też całe przejście podziemne (src/underground): z `under` najwyższa podłoga pod ulicą, bez niego tylko otwory w ziemi.
 export function pitY(x, z, under = false) {
-  if (x < 188 || x > 460 || z < -92 || z > 328) return 0;
+  if (x < 4 || x > 460 || z < -92 || z > 328) return 0;
   const l = underground().levels; if (!under && !l.hole(x, z)) return 0;
   const f = l.floor(x, z, 0.3); return f === -Infinity ? 0 : f;
 }

@@ -44,15 +44,30 @@ export const liftBox = (l) => quad(l.c, l.a, 0.95, 1.0);
 
 // Wyspy z lokalami pośrodku szerokich ramion i słupy.
 export const ISLANDS = [
-  { id: 'wyspa-w1', line: [[358.1, 196.5], [358.2, 206.5]], w: 2.6 }, { id: 'wyspa-w2', line: [[358.6, 211], [359.6, 221.5]], w: 2.6 },
-  { id: 'wyspa-e1', line: [[427.0, 204.6], [428.9, 218.4]], w: 2.4 },
+  { id: 'wyspa-w', line: [[358.05, 195.0], [358.35, 207], [359.35, 221.0]], w: 1.3 }, { id: 'wyspa-e', line: [[427.9, 205.4], [429.6, 217.6]], w: 2.6 },
 ];
-export const COLUMNS = [ // okrągłe słupy reklamowe na skrzyżowaniach i kwadratowe słupy z granitu
-  { c: [360.6, 185.6], r: 0.55 }, { c: [421.6, 189.6], r: 0.55 }, { c: [434.4, 234.0], r: 0.55 }, { c: [375.7, 263.5], r: 0.5 },
-  ...[[428.0, 223.6], [433.4, 223.2], [364.4, 235.5]].map((c) => ({ c, s: 0.35 })),
+export const COLUMNS = [ // okrągłe słupy reklamowe na skrzyżowaniach i kwadratowe filary (filmy z 2025 i 2026 r.)
+  { c: [360.6, 185.6], r: 0.6, rings: 6 }, { c: [421.6, 189.6], r: 0.75, rings: 6 }, { c: [425.7, 186.7], r: 0.75, rings: 0 }, { c: [434.4, 234.0], r: 0.6, rings: 5.6 }, { c: [375.7, 263.5], r: 0.55, rings: 4.6 },
+  ...[[430.0, 220.2], [430.4, 223.4], [364.4, 235.5]].map((c) => ({ c, s: 0.35 })),
 ];
 
 export const BINS = [[351.35, 173.9], [371.9, 182.4], [406.0, 181.2], [416.75, 178.55], [437.6, 226.4], [367.8, 252.6], [386.5, 257.1], [377.3, 266.0]]; // kosze przy ścianach
+export const ATM = [437.72, 228.8]; // bankomat przy końcu ramienia wschodniego
+
+// Dworzec Śródmieście, wejście wschodnie: brukowany dziedziniec −2 pod gołym niebem (obrys z murków w OSM), hol −4, spocznik −4,9 i peron 2 na −7,1.
+export const PERON = -7.1, SROD = 'Warszawa Śródmieście';
+export const YARD = [[238.95, 219.85], [243.25, 218.71], [243.95, 218.48], [246.25, 225.15], [245.55, 225.38], [241.35, 226.9]];
+export const HOL = [[234.2, 221.95], [236.4, 228.4], [221.9, 232.0], [220.6, 224.9]];
+export const PERON2 = [[190, 229.85], [192.9, 228.9], [202.8, 225.7], [207.76, 225.79], [208.84, 229.21], [210.37, 233.6], [211.63, 237.0], [208.9, 240.4], [198.3, 243.8], [186.4, 247.8], [39, 299.1], [13.2, 308.4], [9.1, 296.8], [22.1, 290.7], [41.7, 282.2], [60.6, 274.8], [167.1, 237.7]];
+export const PILLARS = Array.from({ length: 24 }, (_, i) => [196 - i * 7.5, 236.4 + i * 2.6]); // słupy w osi peronu
+const rail = { name: SROD, look: 'srod' };
+const srodmiescie = () => [
+  { id: 'srod-dziedziniec', ring: YARD, y: -2, sky: true, ...rail }, flight('srod-s', [243.48, 226.1], [245.03, 230.76], 4.4, -2, 0, 13, { sky: true, to: 'Śródmieście', ...rail }), flight('srod-n', [241.12, 219.4], [239.5, 214.45], 4.4, -2, 0, 13, { sky: true, ...rail }),
+  flight('srod-hol-schody', [235.35, 225.2], [240.25, 223.5], 6.9, Y, -2, 13, { sky: true, ...rail }), { id: 'srod-hol', ring: HOL, y: Y, top: -0.9, ...rail }, flight('srod-6', [219.45, 228.7], [221.3, 228.35], 6.9, -4.9, Y, 6, { top: -0.9, ...rail }),
+  { id: 'srod-spocznik', ring: [[211.8, 224.55], [218.6, 223.9], [218.9, 225.3], [220.15, 232.1], [219.6, 234.4], [215.65, 235.55], [214.4, 232.1], [212.95, 227.9]], y: -4.9, top: -0.9, ...rail },
+  ...[['a', [208.3, 227.5], [212.45, 226.2]], ['b', [211.0, 235.3], [215.05, 233.8]]].map(([k, lo, hi]) => flight(`srod-peron-${k}`, lo, hi, 3.6, PERON, -4.9, 14, { top: -0.9, ...rail })),
+  { id: 'srod-peron-2', ring: PERON2, y: PERON, top: PERON + 4.2, ...rail },
+];
 
 // Osie ruchu pieszych (z OSM; w szerokich ramionach omijają wyspy). Końce przy ulicy trafiają w wierzchołki chodników.
 export const LOW = [
@@ -63,6 +78,7 @@ export const LOW = [
   [[431.1, 196.7], [432.8, 196.4], [436.6, 195.8]], [[420.9, 184.3], [421.1, 176.4], [416.0, 176.5], [414.4, 174.3], [408.9, 167.2]], [[421.1, 176.4], [428.1, 176.0], [436.7, 175.8]],
   [[430.7, 235.5], [437.2, 238.5], [443.2, 234.4], [450.4, 229.3]], [[437.2, 238.5], [437.5, 245.0], [437.8, 252.9]], [[412.5, 244.3], [415.9, 253.5], [416.7, 261.6]],
   [[375.9, 253.5], [373.3, 263.3], [367.2, 262.8], [359.5, 262.0]], [[373.3, 263.3], [375.5, 268.9], [378.4, 276.5]], [[363.3, 242.6], [355.2, 242.9], [346.6, 243.0]], [[363.8, 185.4], [365.3, 178.1], [365.2, 168.4]],
+  [[245.1, 231.0], [243.5, 226.1], [242.2, 222.8], [240.2, 223.5], [235.35, 225.2], [221.3, 228.35], [219.45, 228.7], [212.45, 226.2], [208.3, 227.5], [200, 235], [170, 245.6]], [[239.5, 214.5], [241.1, 219.4], [242.2, 222.8]],
   [[306.1, -66.0], [307.8, -61.2], [309.4, -56.4]], [[307.8, -61.2], [271.2, -47.7]], [[267.3, -58.4], [271.2, -47.7], [275.1, -37.0]], [[271.2, -47.7], [268.4, -46.7], [265.2, -44.2]],
 ];
 
@@ -82,14 +98,17 @@ export function przejscie() {
     { id: 'tram-e-podest', ring: LANDING, y: MID, base: Y, sky: true, name: NAME, look: 'rondo' },
     flight('tram-e', E4.lo, E4.hi, 3.8, MID, 0.22, 18, { sky: true, base: Y }),
     { ...flight('tram-e-n', [430.45, 191.7], [430.75, 194.0], 3.4, Y, MID, 8, { top: -0.5, base: Y }) }, { ...flight('tram-e-s', [431.75, 202.0], [431.45, 199.6], 3.4, Y, MID, 8, { top: -0.5, base: Y }) },
-    ...EXITS.map((e) => flight(e.id, e.lo, e.hi, e.w, Y, e.h ?? 0, e.n, { sky: true, to: e.to })),
+    ...EXITS.map((e) => flight(e.id, e.lo, e.hi, e.w, Y, e.h ?? 0, e.n, { sky: true, to: e.to, gutter: !e.id.startsWith('tram') })), // gutter: rynna dla rowerów (tag ramp:bicycle)
     // Pod Marszałkowską przy Muzeum Sztuki Nowoczesnej; zejścia z ulicy i schody do hali metra opisuje plan stacji.
     ...[['muzeum', [[309.6, -61.9], [268.6, -46.8], [265.1, -44.1]], 6.6], ['muzeum-e', [[309.5, -56.25], [306.05, -66.15]], 4.4], ['muzeum-w', [[275.15, -36.85], [267.2, -58.6]], 4.3]].map(([id, line, w]) => ({ id, ring: strip(line, w), y: MUZEUM, top: MUZEUM + 2.75, name: 'Przejście pod Marszałkowską', look: 'muzeum' })),
   ];
+  pieces.push(...srodmiescie());
   const solids = [], full = (id, ring, y0 = Y - 0.2, y1 = TOP + 0.2) => solids.push({ id, rings: [signedArea(ring) > 0 ? ring : [...ring].reverse()], y0, y1 });
   for (const l of LIFTS) full('winda', liftBox(l), Y - 0.2, -0.1);
   for (const s of ISLANDS) full('lokale', strip(s.line, s.w));
   for (const s of COLUMNS) full('słup', s.r ? Array.from({ length: 10 }, (_, k) => [s.c[0] + Math.cos(k * 0.628) * s.r, s.c[1] + Math.sin(k * 0.628) * s.r]) : quad(s.c, -8, s.s, s.s));
+  for (const c of PILLARS) full('słup', quad(c, 0, 0.32, 0.32), PERON - 0.2, PERON + 4.4);
+  full('bankomat', quad(ATM, 0, 0.36, 0.42), Y, Y + 1.9);
   for (const c of BINS) full('kosz', quad(c, 0, 0.17, 0.17), Y - 0.2, Y + 0.85);
   return { pieces, solids, lamps: [] };
 }

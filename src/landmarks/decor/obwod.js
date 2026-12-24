@@ -2,7 +2,9 @@
 // Okna, balkony i gzymsy rysuje zwykła elewacja; tu jest tylko to, po czym budynek się poznaje. Wymiary ocenione ze zdjęć: docs/referencje-obwod.md.
 import { Carver } from './rzezbiarz.js';
 import { Wall } from './sciana.js';
+import { FotoBuilder, fotoCrop } from '../../world/grafiki.js';
 
+const FOTO = new FotoBuilder(); // zdjęcia na tablicach reklamowych
 const range = (n) => Array.from({ length: n }, (_, i) => i), PANE = 0x59656d, IRON = 0x2b2d2f, TILE = 0x8a4a3a, COPPER = 0x6f9384, ZINC = 0x6d7578;
 
 // S – to, co widać z daleka (bryły), D – drobiazg z bliska (okna, poręcze).
@@ -92,7 +94,7 @@ function jerozolimskie(site) {
   { // 59: portal w osi z balkonem, na dachu tablica reklamowa na kratownicy (treść zmyślona)
     const c = 0xdcccb8, t = 0xb9ab98, m = site.walls([13.32, 374.91], [45.62, 363.34]), u = 17.1; m.F.block(u - 2.5, u - 1.55, 0, 4.5, 0, 0.55, t); m.F.block(u + 1.55, u + 2.5, 0, 4.5, 0, 0.55, t); m.F.block(u - 2.7, u + 2.7, 4.5, 4.9, 0, 1.15, t); m.F.quad(u - 1.55, u + 1.55, 0, 4.5, 0.1, t); m.G.archWindow(u, 2.5, 0.05, 2.7, { frame: 0x3a2c22, glass: 0x33302c, d: 0.12, stone: t, rim: 0.3 }); m.G.rail(u - 2.6, u + 2.6, 4.9, 1, 1.1, IRON);
     const y = 17.4, w = 7.2; for (const i of range(6)) { const x = u - w + (i * 2 * w) / 5; m.F.block(x - 0.05, x + 0.05, 15.6, y + 6.2, -1.6, -1.5, 0x4b4e50); m.F.C.bar(m.F.at(x, 15.7, -4), m.F.at(x, y + 5, -1.6), 0.09, 0x4b4e50); } m.F.block(u - w, u + w, y, y + 6, -1.5, -1.35, 0x3a3d3f);
-    m.F.glow(u - w + 0.12, u + w - 0.12, y + 0.12, y + 5.88, -1.34, 0x1f4a5f); m.F.half(u + 2.6, y + 0.8, 3.4, -1.33, 0xe0a63c, null, 16); m.F.quad(u - 6.1, u - 1.2, y + 3.6, y + 4.4, -1.33, 0xe9e2cf); m.F.quad(u - 6.1, u - 2.6, y + 2.7, y + 3.1, -1.33, 0xe9e2cf); for (const i of range(4)) m.F.block(u - w + 1.8 + i * 3.6, u - w + 2 + i * 3.6, y + 6.05, y + 6.15, -1.5, -0.5, 0x4b4e50);
+    m.F.glow(u - w + 0.12, u + w - 0.12, y + 0.12, y + 5.88, -1.34, 0x1f4a5f); FOTO.quad([m.F.at(u + w - 0.12, y + 0.12, -1.31), m.F.at(u - w + 0.12, y + 0.12, -1.31), m.F.at(u - w + 0.12, y + 5.88, -1.31), m.F.at(u + w - 0.12, y + 5.88, -1.31)], [m.F.nu, 0, m.F.nv], fotoCrop('urlop', 14.16 / 5.76, 0.42), 0.6); m.F.half(u + 2.6, y + 0.8, 3.4, -1.33, 0xe0a63c, null, 16); m.F.quad(u - 6.1, u - 1.2, y + 3.6, y + 4.4, -1.33, 0xe9e2cf); m.F.quad(u - 6.1, u - 2.6, y + 2.7, y + 3.1, -1.33, 0xe9e2cf); for (const i of range(4)) m.F.block(u - w + 1.8 + i * 3.6, u - w + 2 + i * 3.6, y + 6.05, y + 6.15, -1.5, -0.5, 0x4b4e50);
   }
   { // 61, pasaż Lipińskiego: arkadowe okna czwartego piętra, pas pilastrów, attyka
     const c = 0xcdbd9f, t = 0xdfd2b8, m = site.walls([-5.35, 381.34], [12.35, 375.25]); for (const i of range(5)) m.F.block(18.7 * i / 4 - (i ? 0.3 : 0), 18.7 * i / 4 + (i < 4 ? 0.3 : 0), 4.2, 21, 0, 0.18, t); for (const i of range(4)) { const u = 18.7 * (i + 0.5) / 4; m.G.archWindow(u, 2.7, 11.6, 13.2, { stone: t, d: 0.05, rim: 0.22, nx: 4 }); m.F.block(u - 1.8, u + 1.8, 11.2, 11.38, 0, 0.8, t); m.G.rail(u - 1.75, u + 1.75, 11.38, 0.95, 0.74, IRON); } m.F.block(6, 12.7, 22, 24.1, -0.6, 0, c); m.F.block(5.8, 12.9, 24.1, 24.35, -0.7, 0.2, t);
@@ -135,5 +137,5 @@ function sienna(site) { // na dachu ciemna ściana od zachodu, za nią przeszklo
 }
 
 export default function obwod({ facadeMaterial }) {
-  return [['Al. Jerozolimskie 47–63', jerozolimskie], ['Al. Jerozolimskie 83–93', zachod], ['Marszałkowska i Świętokrzyska', polnoc], ['Żyletkowiec', poludnie], ['Sienna 39', sienna]].flatMap(([name, f]) => { const s = new Site(); f(s); return s.build(name, facadeMaterial); });
+  return [['Al. Jerozolimskie 47–63', jerozolimskie], ['Al. Jerozolimskie 83–93', zachod], ['Marszałkowska i Świętokrzyska', polnoc], ['Żyletkowiec', poludnie], ['Sienna 39', sienna]].flatMap(([name, f]) => { const s = new Site(); f(s); return s.build(name, facadeMaterial); }).concat(FOTO.mesh('tablica reklamowa na dachu', 900));
 }

@@ -37,6 +37,7 @@ export class SkateInput {
     const pull = i.back && Math.abs(i.side) > 0.35; if (!pull) this.backLock = this.pulled = false; else if (!this.pulled) { this.pulled = true; if (s.state === 'roll' && s.landT < 0.5 && s.tail) { press.revert = true; this.backLock = true; } } if (this.backLock) i.back = 0;
     this.feet.sample(this.t, x, y, { mirror: m, flip: !!s.flip, busy: grab, settle: this.device !== 'pad' && this.stick.keys ? GEST.keys : undefined });
     for (const e of this.feet.take()) { if (e.type === 'pop') i.flick = { k: e.k, nollie: e.nollie }; else if (e.type === 'trick') i.trick = { id: e.id, q: e.q }; else if (e.type === 'catch' && s.help.catch === 'self') i.catch = true; }
+    i.turn = Math.abs(x) > 0.75 && Math.abs(y) < 0.35 ? Math.sign(x) : 0; // w ślizgu: deska wzdłuż albo w poprzek
     i.crouch = this.feet.state === 'load' || this.feet.state === 'fly' ? 1 : 0; i.soft = this.feet.mode; i.tip = this.feet.tip; if (s.state === 'bail' && i.crouch && !this.wasC) press.skip = true; this.wasC = i.crouch;
     return { ...i, ...press };
   }

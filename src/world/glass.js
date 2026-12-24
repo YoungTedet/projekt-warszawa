@@ -37,6 +37,7 @@ export const GLASS_GLSL = `
     vec4 k = textureLod(tClouds, vec2(atan(d.x, -d.z) / 6.28319 + 0.5, pow(asin(min(y, 1.)) / 1.5708, 0.62)), 0.);
     return mix(c, k.rgb * k.rgb, k.a) * 0.72; // kopuła omija krzywą tonalną, a szyba nie: mnożnik zrównuje ich jasność na ekranie
   }
+  uniform float uGlass; // opcje graficzne: 0 odbicie samego nieba, 1 także pokoje, 2 pełne odbicia
   float gRoofAt(vec2 p){ return textureLod(kwOpen, (p - kwBox.xy) * kwBox.zw, 0.).w; }
   // Ściana trafiona przez odbity promień: barwa z wysokości bryły, światło słońca i nieba, okna.
   vec3 gFacade(vec2 q, vec2 dir, float slope, float y, float px){
@@ -68,6 +69,7 @@ export const GLASS_GLSL = `
   // P punkt na szybie, R kierunek odbicia, pa kąt piksela, dist odległość od oka, need waga odbicia w obrazie (słabe odbicie nie dostaje zabudowy).
   vec3 gMirror(vec3 P, vec3 R, float pa, float dist, float need, out float open){
     float len = max(length(R.xz), 1e-3), k = R.y / len; vec2 d = R.xz / len; open = smoothstep(-0.02, 0.05, k);
+    if (uGlass < 1.5) return gBack(R, k);
     float lim = mix(0.035, 0.10, smoothstep(50., 220., dist)), on = smoothstep(lim, lim * 1.8, need) * kwEdge((P.xz - kwBox.xy) * kwBox.zw);
     if (on <= 0.) return gBack(R, k);
     float t = 4., was = 1.5, e0 = -1., e1 = 1., tg = k < -1e-3 ? P.y / -k : 1e6; bool hit = false;
@@ -124,9 +126,12 @@ export const GLASS_GLSL = `
   }
 
   // ---------- wnętrza ----------
+  // Średnia z wnętrza, gdy pokoi już nie widać; f.y w kondygnacji, bo z dołu widać przede wszystkim sufit.
+  vec3 gRoomMean(float room, vec3 lamp, float y){ return kwSkyLight.rgb * 0.022 * (1. - uNight) + lamp * (room > 0.5 && room < 1.5 ? 0.34 + 0.30 * y : 0.30 + 0.12 * y); }
   // at: metry od lewej ściany pokoju i od podłogi, S: szerokość i wysokość pokoju, D: kierunek wzroku (wzdłuż ściany, w górę, w głąb), id: losy pokoju,
   // lamp: barwa · natężenie światła w środku, px: piksel w metrach na szybie. Zwraca luminancję.
   vec3 gRoomView(vec2 at, vec2 S, vec3 D, float room, vec2 id, vec3 lamp, float px){
+    if (uGlass < 0.5) return gRoomMean(room, lamp, clamp(at.y / S.y, 0., 1.));
     float r1 = nHash(id), r2 = fract(r1 * 57.3), r3 = fract(r1 * 171.7), r4 = fract(r1 * 913.1); bool office = room > 0.5 && room < 1.5;
     float Z = office ? 6. + 5. * r2 : 3.4 + 1.8 * r2; vec3 a = max(abs(D), vec3(2e-3)); at = clamp(at, vec2(0.01), S - 0.01);
     float tx = (D.x > 0. ? S.x - at.x : at.x) / a.x, ty = (D.y > 0. ? S.y - at.y : at.y) / a.y, tz = Z / a.z, t = min(tx, min(ty, tz));
@@ -160,6 +165,4 @@ export const GLASS_GLSL = `
       vec3 O = vec3(S.x * 0.5, S.y - 0.55 - 0.25 * r2, Z * (0.40 + 0.15 * r4)); vec3 v = p - O; k = 0.30 + 0.85 / (1. + 0.45 * dot(v, v)); vec3 s = O - vec3(at, 0.); float tl = dot(s, D); if (tl > 0. && tl < t + 0.1) { float d = length(s - D * tl), rr = 0.13 + 0.10 * r3; e += lamp * (2.6 * (1. - smoothstep(rr, rr + w, d)) * min(1., rr / w) + 0.05 / (d * d + 0.09)); } }
     vec3 day = kwSkyLight.rgb * (0.11 * exp(-p.z * 0.30) + 0.008) * (1. - uNight); // w głębi pokoju dzień szybko gaśnie
     return c * (day + lamp * k * 0.62) + e + light * mix(0.7, 1., uNight);
-  }
-  // Średnia z wnętrza, gdy pokoi już nie widać; f.y w kondygnacji, bo z dołu widać przede wszystkim sufit.
-  vec3 gRoomMean(float room, vec3 lamp, float y){ return kwSkyLight.rgb * 0.022 * (1. - uNight) + lamp * (room > 0.5 && room < 1.5 ? 0.34 + 0.30 * y : 0.30 + 0.12 * y); }`;
+  }`;

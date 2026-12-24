@@ -25,6 +25,8 @@ const hash = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return 
 // dir 1 = na południe (Kabaty, tor przy peronie zachodnim), −1 = na północ (Młociny, peron wschodni).
 export const TRACKS = [{ dir: 1, t: -TRAIN.track, to: 'KABATY', shift: 128 }, { dir: -1, t: TRAIN.track, to: 'MŁOCINY', shift: 60 }];
 
+export const current = { sim: null }; // stacja w scenie; czyta ją dźwięk (src/audio.js)
+
 export class MetroSim {
   constructor() {
     this.clock = 0; this.events = []; this.wind = 0;
@@ -47,7 +49,7 @@ export class MetroSim {
   }
   // me: { x, y, z } – gracz; can be null w testach. Zwracane zdarzenia zbiera dźwięk.
   update(dt, me) {
-    this.clock += dt; this.settle();
+    this.clock += dt; if (this.events.length > 40) this.events.length = 0; this.settle(); // zdarzenia odbiera dźwięk
     const [s, t] = me ? ST(me.x, me.z) : [1e6, 0], y = me?.y ?? 0;
     this.gates(dt, s, t, y); for (const q of this.lifts) this.lift(q, dt, s, t, y);
     // Podmuch: czoło jadącego składu w pobliżu gracza stojącego na peronie albo antresoli.
@@ -55,8 +57,9 @@ export class MetroSim {
     this.wind += (w - this.wind) * (1 - Math.exp(-dt * 2));
   }
   gates(dt, s, t, y) {
+    const folk = this.folk ?? []; // podróżni [s, t, y] też otwierają bramki
     for (const f of FLAPS) {
-      const a = f.axis === 's' ? s - f.s : t - f.t, c = f.axis === 's' ? t - f.t : s - f.s, near = Math.abs(y - f.y) < 1 && Math.abs(a) < 1.7 && Math.abs(c) < f.w / 2 + 0.24, was = f.open;
+      const a = f.axis === 's' ? s - f.s : t - f.t, c = f.axis === 's' ? t - f.t : s - f.s, near = Math.abs(y - f.y) < 1 && Math.abs(a) < 1.7 && Math.abs(c) < f.w / 2 + 0.24 || folk.some((q) => Math.abs(q[2] - f.y) < 1 && Math.abs(f.axis === 's' ? q[0] - f.s : q[1] - f.t) < 1.2 && Math.abs(f.axis === 's' ? q[1] - f.t : q[0] - f.s) < f.w / 2), was = f.open;
       f.open = Math.max(0, Math.min(1, f.open + (near ? 6 : -2.5) * dt)); if (near && was === 0) this.events.push({ kind: 'bramka', s: f.s, t: f.t, y: f.y });
       f.solid.off = f.open > 0.25;
     }

@@ -1,23 +1,26 @@
 // Wszystko, co w przejściu jest drukiem: witryny, szyldy, tablice kierunkowe, reklamy. Jedna tekstura rysowana kodem; nazwy lokali i marki są zmyślone.
 import * as THREE from 'three';
+import { fotoFit, fotoPatch } from '../world/grafiki.js';
 
-const PX = 2048, PY = 2560, SW = 408, SH = 344, BH = 62;
+const PX = 2048, PY = 2640, SW = 408, SH = 344, BH = 62;
 export const SHOPS = [
   ['PRZELEWY GLOBUS', '#111317', '#ffe14a', 'przelewy'], ['PRASA · BILETY · PAPIEROSY', '#16181c', '#ffd21f', 'prasa'], ['KANTOR TALAR', '#0d3b2a', '#ffffff', 'kantor'], ['TELEFONY · SERWIS GSM', '#1b5e20', '#e8ff5a', 'gsm'], ['KEBAB ZŁOTY RUSZT', '#7a1010', '#ffd98a', 'bar'],
   ['PIEKARNIA ROGALIK', '#5a3218', '#ffe9c4', 'pieczywo'], ['KWIATY MALWA', '#7b2a5a', '#ffffff', 'kwiaty'], ['OKULARY ZERKO', '#0f3c63', '#ffffff', 'optyk'], ['TANIA KSIĄŻKA', '#23303a', '#f4e7c8', 'ksiazki'], ['ZEGARKI · BATERIE', '#2b2b30', '#ffffff', 'zegarki'],
   ['TOREBKI GALANT', '#3b2430', '#f2c9b8', 'torebki'], ['ROPUCHA', '#1f7a3a', '#ffffff', 'spozywczy'], ['KSERO · WYDRUKI', '#184a8c', '#ffffff', 'ksero'], ['BIELIZNA OLA', '#a63d62', '#ffffff', 'odziez'], ['PIEROGARNIA U ZOSI', '#8c2f1d', '#fff0c9', 'bar'],
   ['LOMBARD SKARBIEC', '#101010', '#f0b429', 'kantor'], ['UPOMINKI SYRENKA', '#0c4a6e', '#ffe08a', 'pamiatki'], ['KOSMETYKI LILA', '#5b3a86', '#ffffff', 'kosmetyki'], ['DO WYNAJĘCIA', '#6d6f70', '#e9e9e6', 'zamkniete'], ['ODZIEŻ MODNA PANI', '#22262b', '#ffffff', 'odziez'],
 ];
+// Zdjęcie branży na szybie każdego lokalu, w kolejności SHOPS (null = bez plakatu).
+export const SHOP_FOTO = ['podroz', 'ksiazki', 'podroz', 'telefon', 'burger', 'chleb', 'kwiaty', 'optyk', 'ksiazki', 'zegarek', 'moda', 'warzywa', 'telefon', 'moda', 'bistro', 'pierscionek', 'rzeczy', 'krem', null, 'koszula'];
 export const SIGNS = [ // [strzałka z lewej, treść, strzałka z prawej]; pola [T] tramwaj, [A] autobus, [M] metro, [K] kolej, [W] winda
   ['', '[M] Metro Centrum   [K] Warszawa Śródmieście', '↑'], ['', '[T] Ochota   [T] Muranów   Rotunda', '↑'], ['←', '[T] Muranów   [W]', ''], ['', '[T] Mokotów   [A] Novotel', '→'], ['←', 'Rotunda   Pasaż Wiecha', ''], ['', 'al. Jerozolimskie   Nowy Świat', '→'],
-  ['', '[A] Marszałkowska   Hoża', '↑'], ['←', '[T] Ochota   [W]', ''], ['', 'Hotel Metropol   al. Jerozolimskie', '→'], ['←', '[M] Metro Centrum', ''], ['', '[T] Praga   [W]', '↑'], ['', '[M] Metro Centrum', '↑'], ['', 'plac Centralny   Muzeum Sztuki', '↑'], ['', 'Marszałkowska   Złota', '↑'],
+  ['', '[A] Marszałkowska   Hoża', '↑'], ['←', '[T] Ochota   [W]', ''], ['', 'Hotel Metropol   al. Jerozolimskie', '→'], ['←', '[M] Metro Centrum', ''], ['', '[T] Praga   [W]', '↑'], ['', '[M] Metro Centrum', '↑'], ['', 'plac Centralny   Muzeum Sztuki', '↑'], ['', 'Marszałkowska   Złota', '↑'], ['', '[T] Ochota   Hotel Metropol', '↑'], ['', '[A] Novotel   Marszałkowska', '↑'],
 ];
 const ADS = [['KEFIR ŁĄKA', 'prosto z chłodni', '#2f7fc4', '#ffffff', '#5fb35a'], ['SKOK NA WAKACJE', 'loty od jutra', '#ff7a2f', '#fff4d6', '#ffd23f'], ['TEATR POD MOSTEM', 'premiera w czerwcu', '#22133a', '#ffd6f0', '#c2437f'], ['RADIO PERON', 'gramy pod ziemią', '#0f6b5c', '#ffffff', '#f2c14e'], ['LODY SZRON', 'trzy gałki, dwie łyżki', '#f28cab', '#5b1230', '#fff1f5'], ['ZOO NOCĄ', 'soboty do 23', '#1c3b2b', '#f6e27a', '#6da34d']];
 
 const shopCell = (i) => [(i % 5) * (SW + 1.6), Math.floor(i / 5) * (SH + 2), SW, SH], Y1 = 4 * (SH + 2);
 const signCell = (i) => [(i % 2) * 1024, Y1 + Math.floor(i / 2) * (BH + 2), 1020, BH], Y2 = Y1 + Math.ceil(SIGNS.length / 2) * (BH + 2);
 const wideCell = (i) => [(i % 3) * 682, Y2 + Math.floor(i / 3) * 172, 678, 168], Y3 = Y2 + 344, tallCell = (i) => [i * 250, Y3, 246, 340];
-export const CELL = { shop: shopCell, sign: signCell, wide: wideCell, tall: tallCell, plan: [1502, Y3, 270, 340], machine: [1776, Y3, 120, 270], exit: [1900, Y3, 146, 60], lift: [1900, Y3 + 64, 146, 200], white: [1902, Y3 + 270, 40, 40] };
+export const CELL = { shop: shopCell, sign: signCell, wide: wideCell, half: (i) => { const [x, y, w, h] = wideCell(i); return [x + w * 0.19, y, w * 0.62, h]; }, tall: tallCell, plan: [1502, Y3, 270, 340], machine: [1776, Y3, 120, 270], exit: [1900, Y3, 146, 60], lift: [1900, Y3 + 64, 146, 200], white: [1902, Y3 + 270, 40, 40] };
 
 export function atlas() {
   const cv = document.createElement('canvas'); cv.width = PX; cv.height = PY; const g = cv.getContext('2d'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (l) => l[Math.floor(rnd() * l.length)];
@@ -56,7 +59,7 @@ export function atlas() {
   });
   const ICON = { T: ['#b3202a', 'tram'], A: ['#6a2a7c', 'bus'], M: ['#d22630', 'M'], K: ['#1d3f8f', 'kolej'], W: ['#1d4f9c', '⇅'] };
   SIGNS.forEach(([l, s, r], i) => {
-    const [X, Y, w, h] = signCell(i); fill('#f4f5f3', X, Y, w, h); fill('#c9ccce', X, Y + h - 3, w, 3); font(46, 800); if (l) text(l, X + 36, Y + h / 2, '#20368a'); if (r) text(r, X + w - 36, Y + h / 2, '#20368a');
+    const [X, Y, w, h] = signCell(i); fill('#fbf3dc', X, Y, w, h); fill('#c9ccce', X, Y + h - 3, w, 3); font(46, 800); if (l) text(l, X + 36, Y + h / 2, '#20368a'); if (r) text(r, X + w - 36, Y + h / 2, '#20368a');
     const parts = s.split(/(\[\w\])/).filter(Boolean); font(34, 600); const W = parts.map((p) => (/^\[/.test(p) ? 50 : g.measureText(p).width)), sum = W.reduce((a, b) => a + b, 0), k = Math.min(1, (w - 150) / sum); let x = X + w / 2 - (sum * k) / 2;
     parts.forEach((p, j) => { const q = W[j] * k, m = /^\[(\w)\]/.exec(p); if (m) { const [c, t] = ICON[m[1]]; fill(c, x + 3, Y + 11, 42, 40); font(t.length > 2 ? 16 : 30, 800); text(t, x + 24, Y + 32, '#fff'); font(34, 600); } else text(p, x, Y + h / 2 + 2, '#2a3450', q, 'left'); x += q; });
   });
@@ -69,8 +72,8 @@ export function atlas() {
   { // plan okolicy: uproszczony schemat ramion przejścia
     const [X, Y, w, h] = CELL.plan; fill('#f6f5ef', X, Y, w, h); fill('#20368a', X, Y, w, 40); font(19); text('PLAN PRZEJŚCIA', X + w / 2, Y + 21, '#fff', w - 20); g.strokeStyle = '#d0922e'; g.lineWidth = 15; g.lineJoin = 'round'; g.beginPath(); [[0.12, 0.28], [0.3, 0.34], [0.78, 0.34], [0.84, 0.66], [0.62, 0.74], [0.38, 0.8], [0.26, 0.64], [0.28, 0.36]].forEach(([a, b], i) => (i ? g.lineTo(X + a * w, Y + b * h) : g.moveTo(X + a * w, Y + b * h))); g.stroke();
     for (const [a, b] of [[0.3, 0.25], [0.7, 0.24], [0.84, 0.25], [0.93, 0.6], [0.9, 0.78], [0.66, 0.86], [0.36, 0.92], [0.22, 0.87], [0.13, 0.67]]) fill('#1f7a3a', X + a * w - 6, Y + b * h - 6, 12, 12); dot('#d22630', X + 0.12 * w, Y + 0.28 * h, 13); font(17, 800); text('M', X + 0.12 * w, Y + 0.28 * h + 1, '#fff'); }
-  { const [X, Y, w, h] = CELL.machine; fill('#f0b90f', X, Y, w, h); fill('#1a1c20', X + 14, Y + 40, w - 28, 80); fill('#5aa0d8', X + 19, Y + 45, w - 38, 70); font(17, 800); text('BILETY', X + w / 2, Y + 20, '#111'); fill('#222', X + 20, Y + 136, 34, 26); fill('#222', X + 66, Y + 136, 34, 46); fill('#3b3b3b', X + 20, Y + 206, w - 40, 34); }
-  { const [X, Y, w, h] = CELL.exit; fill('#0f8a45', X, Y, w, h); font(24, 800); text('WYJŚCIE →', X + w / 2, Y + h / 2, '#fff', w - 14); }
+  { const [X, Y, w, h] = CELL.machine; fill('#f0b90f', X, Y, w, h); fill('#1a1c20', X + 14, Y + 40, w - 28, 80); fill('#5aa0d8', X + 19, Y + 45, w - 38, 70); font(17, 800); text('BANKOMAT', X + w / 2, Y + 20, '#111'); fill('#222', X + 20, Y + 136, 34, 26); fill('#222', X + 66, Y + 136, 34, 46); fill('#3b3b3b', X + 20, Y + 206, w - 40, 34); }
+  { const [X, Y, w, h] = CELL.exit; fill('#1c3f94', X, Y, w, h); font(24, 800); text('Toalety WC', X + w / 2, Y + h / 2, '#fff', w - 14); }
   { const [X, Y, w, h] = CELL.lift; fill('#a9afb3', X, Y, w, h); fill('#6e757a', X + w / 2 - 1, Y, 2, h); for (let k = 0; k < 2; k++) fill('#39424a', X + 12 + (k * w) / 2, Y + 22, w / 2 - 24, h * 0.62); }
   fill('#fff', CELL.white[0] - 2, CELL.white[1] - 2, 44, 44);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -78,23 +81,25 @@ export function atlas() {
 
 // Siatka z atlasu: prostokąty na ścianach (patrząc na ścianę, a jest po lewej) i świecące tablice.
 export class Print {
-  constructor() { this.p = []; this.n = []; this.t = []; this.g = []; this.i = []; }
-  quad(P, n, [cx, cy, cw, ch], glow, f0 = 0, f1 = 1) {
+  constructor() { this.p = []; this.n = []; this.t = []; this.g = []; this.f = []; this.i = []; }
+  // foto = pole zdjęcia z fotoUv(); po wczytaniu atlasu grafik zastępuje rysunek z kodu.
+  quad(P, n, [cx, cy, cw, ch], glow, f0 = 0, f1 = 1, foto = null) {
     const k = this.p.length / 3, e = 1.5, u = (f) => (cx + e + (cw - 2 * e) * f) / PX, v0 = 1 - (cy + ch - e) / PY, v1 = 1 - (cy + e) / PY, U = [[u(f0), v0], [u(f1), v0], [u(f1), v1], [u(f0), v1]];
-    P.forEach((q, i) => { this.p.push(...q); this.n.push(...n); this.t.push(...U[i]); this.g.push(glow); }); this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    P.forEach((q, i) => { this.p.push(...q); this.n.push(...n); this.t.push(...U[i]); this.g.push(glow); if (foto) this.f.push(foto[0] + (foto[2] - foto[0]) * (i % 3 ? f1 : f0), foto[i > 1 ? 3 : 1]); else this.f.push(-1, -1); }); this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
-  wall([ax, az], [bx, bz], y0, y1, cell, glow = 0, out = 0.02, f0, f1) {
+  wall([ax, az], [bx, bz], y0, y1, cell, glow = 0, out = 0.02, f0, f1, foto) {
     const L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) return; const n = [-(bz - az) / L, 0, (bx - ax) / L], o = (x, y, z) => [x + n[0] * out, y, z + n[2] * out];
-    this.quad([o(ax, y0, az), o(bx, y0, bz), o(bx, y1, bz), o(ax, y1, az)], n, cell, glow, f0, f1);
+    this.quad([o(ax, y0, az), o(bx, y0, bz), o(bx, y1, bz), o(ax, y1, az)], n, cell, glow, f0, f1, foto && fotoFit(foto, L / (y1 - y0)));
   }
   mesh() {
-    const g = new THREE.BufferGeometry(), A = (l, n) => new THREE.Float32BufferAttribute(l, n); g.setAttribute('position', A(this.p, 3)); g.setAttribute('normal', A(this.n, 3)); g.setAttribute('uv', A(this.t, 2)); g.setAttribute('glow', A(this.g, 1)); g.setIndex(this.i); g.computeBoundingSphere();
+    const g = new THREE.BufferGeometry(), A = (l, n) => new THREE.Float32BufferAttribute(l, n); g.setAttribute('position', A(this.p, 3)); g.setAttribute('normal', A(this.n, 3)); g.setAttribute('uv', A(this.t, 2)); g.setAttribute('glow', A(this.g, 1)); g.setAttribute('aFoto', A(this.f, 2)); g.setIndex(this.i); g.computeBoundingSphere();
     return new THREE.Mesh(g, (Print.material ??= material()));
   }
 }
 function material() {
   const m = new THREE.MeshLambertMaterial({ map: atlas() }); m.customProgramCacheKey = () => 'podziemia-druk';
   m.onBeforeCompile = (sh) => {
+    fotoPatch(sh);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vGlow;');
   };

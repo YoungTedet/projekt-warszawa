@@ -31,7 +31,7 @@ export class Fall {
   // Zwraca pozę: biodra, pochylenia, stopy i dłonie obu stron oraz `on`: ile postać stoi już z powrotem na desce.
   pose(s, dt) {
     const t = s.bailT, F = s.fall, T = F.time, sp = this.was ? Math.hypot(s.x - this.was[0], s.z - this.was[1]) / Math.max(dt, 1e-3) : F.v0; this.was = [s.x, s.z]; this.v += (Math.min(sp, 6) - this.v) * Math.min(1, dt * 10);
-    const run = this.run(dt), up = F.kind === 'zbieg' ? 1 : ease(clamp((t - (T - 0.42)) / 0.2)), on = ease(clamp((t - (T - 0.26)) / 0.26)); let P = run;
+    const run = this.run(dt), up = F.kind === 'zbieg' ? 1 : ease(clamp((t - F.walk - 0.13) / 0.2)), on = ease(clamp((t - (T - 0.26)) / 0.26)); let P = run;
     if (up < 1) {
       const K = F.kind === 'tył' ? BACK : FRONT; let i = 1; while (i < K.length - 1 && K[i][0] < t) i++; const q = ease(clamp((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))), k = K[i].map((v, j) => mix(K[i - 1][j], v, q)), slip = Math.sin(t * 21) * 0.02 * clamp(this.v / 3);
       const flop = F.side * (F.kind === 'tył' ? 0.32 : 0.16) * clamp(t / 0.2) * (1 - clamp((t - 0.95) / 0.3)); // lekko na bok, żeby każda gleba nie była symetryczna

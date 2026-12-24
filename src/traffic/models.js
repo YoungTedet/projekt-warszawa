@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial } from '../world/vehicle.js';
+import { DOORS } from './doors.js';
 import { crewRow } from '../people/crew.js';
 
 // Tabor warszawski: autobus przegubowy i krótki elektryczny, dwa pięcioczłonowe tramwaje niskopodłogowe i wysokopodłogowy skład dwuwagonowy,
 // w barwach miasta, bez znaków przewoźnika i producenta,
 // oraz rower i hulajnoga. Wnętrza i dalekich pasażerów rysuje shader z vehicle.js, bliskich i rowerzystów src/people/crew.js.
 const { MATTE, GLOSS, PAINT, BODY, FAR, BOARD, HEAD, DECAL } = MAT, BLACK = [0.012, 0.012, 0.013], GREY = [0.16, 0.165, 0.17];
-const YELLOW = '#ffb800', LEMON = '#ffcc00', RED = '#cc141a', INK = '#08090a', PANE = '#12161a';
+const YELLOW = '#f0a200', LEMON = '#f2b800', RED = '#c40f16', INK = '#08090a', PANE = '#12161a';
 const rect = (x0, x1, y0, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], front = (z0, z1, y0, y1) => [[0, y0, z0], [0, y0, z1], [0, y1, z1], [0, y1, z0]];
 // Okna rzędem; `doors` to środki drzwi dwuskrzydłowych.
 function glazing(k, v, x0, x1, y0, y1, step, doors, sill) {
@@ -21,6 +22,8 @@ const wheelSet = (xs, r, z, front) => xs.flatMap((x) => [1, -1].flatMap((s) => {
 const bellows = (x, len, W, y0, y1, col = [0.05, 0.052, 0.055]) => Array.from({ length: 9 }, (_, i) => block(len / 9, y1 - y0 - (i % 2) * 0.1, W - (i % 2) * 0.1, x - len / 2 + ((i + 0.5) * len) / 9, (y0 + y1) / 2, 0, MATTE, i % 2 ? col.map((c) => c * 0.4) : col));
 // Tablica kierunkowa; `short` pokazuje sam numer linii (lewa część komórki atlasu).
 const board = (x, y, z, w, h, turn, short = false) => { const g = new THREE.PlaneGeometry(w, h); if (short) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 0.228); } return part(g.rotateY(turn).translate(x, y, z), BOARD); };
+// Tablica nad przednią szybą, wygięta tak jak czoło bryły.
+const brow = (sh, y, w, h) => { const g = new THREE.PlaneGeometry(w, h, 6, 1).rotateY(Math.PI / 2).translate(0, y, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, sh.bow(sh.slopeX(1, p.getY(i)), p.getZ(i)) + 0.02); g.computeVertexNormals(); return part(g, BOARD); };
 const number = (x, y, z, w, turn) => part(new THREE.PlaneGeometry(w, w / 4).rotateY(turn).translate(x, y, z), DECAL, [1, 0, 0]);
 // Skrzydła drzwi: leżą tuż pod poszyciem, a po otwarciu wysuwają się i odjeżdżają (kod 4 w aHub). Rysunek biorą z tego samego miejsca burty.
 const leaves = (doors, hw, y0, y1, both) => doors.flatMap((d) => (both ? [1, -1] : [1]).flatMap((s) => [-1, 1].map((q) => part(new THREE.PlaneGeometry(0.64, y1 - y0).rotateY(s > 0 ? 0 : Math.PI).translate(d + q * 0.32, (y0 + y1) / 2, s * (hw - 0.012)), FAR, [1, 1, 1], [q, 0, s, 4]))));
@@ -36,7 +39,7 @@ function busPart(first, solo = false) {
   const sh = new Shell({ L, W, H, yb: 0.28, r, arch: 0.58, wheels, flare: 0, lift: 0.02, tumble: 0.035, ledge: 0, edge: 0.17, power: 4, bowF: first ? 0.2 : 0, bowR: last ? 0.06 : 0, prof: [...tail, [0, 3.08], ...nose.reverse()], side: [[0, 0.98], [0.2, 1], [1, 1]],
     plan: [...(last ? [[-h, 1.12], [-h + 0.1, 1.23], [-h + 0.5, 1.275]] : [[-h, 1.27]]), ...(first ? [[h - 0.8, 1.275], [h - 0.3, 1.24], [h - 0.08, 1.14], [h, 0.98]] : [[h, 1.27]])], belt: [[-h, 1.0], [h, 1.0]] });
   const k = new Skin({ L, W, H: 3.12, both: true, side: 512, end: 512 });
-  const y0 = 1.02, y1 = 2.52, doorsR = solo ? [h - 1.35, 0.35, -4.35] : first ? [h - 1.35, 0.35, -4.35] : [1.75];
+  const y0 = 1.02, y1 = 2.52, doorsR = solo ? DOORS.solo.units[0] : DOORS.bus.units[first ? 0 : 1];
   k.fillAll([0, 0, 0], 0); for (const v of ['S', 'S2', 'F', 'R', 'T']) k.run(v, 'dark', (g, m) => { if (m) { g.fillStyle = '#f00'; g.fillRect(...k.v[v]); return; } const [x, y, w, hh] = k.v[v]; g.fillStyle = YELLOW; g.fillRect(x, y, w, hh); });
   // Barwa miejska jest w rysunku, a „lakier” w masce daje tylko połysk (kolor instancji jest biały).
   for (const v of ['S', 'S2']) {
@@ -58,7 +61,7 @@ function busPart(first, solo = false) {
     k.poly('R', front(-1.3, 1.3, 0.2, 0.62), 'paint', RED); k.poly('R', front(-1.0, 1.0, 1.75, 2.62), 'dark', INK, { round: 0.1 }); k.poly('R', front(-0.94, 0.94, 1.81, 2.56), 'glass', PANE, { round: 0.08 }); k.gap('R', front(-0.95, 0.95, 0.68, 1.62)); for (let i = 0; i < 9; i++) k.poly('R', [[0, 0.78 + i * 0.05, -0.7], [0, 0.78 + i * 0.05, 0.7]], 'dark', '#15100a', { open: true, line: 0.018 });
     for (const s of [-1, 1]) for (const [y, c] of [[1.42, '#a80d0a'], [1.18, '#a80d0a'], [0.94, '#b05a08']]) k.poly('R', front(s * 1.02, s * 1.17, y - 0.09, y + 0.09), 'light', c, { round: 0.07 });
   }
-  const skin = { ...k.textures(), rects: k.rects(), L, W, H: 3.12 }, parts = [sh.mesh(first ? 30 : 26, 5, 4, 6, BODY), ...leaves(doorsR, 1.275, 0.33, 2.57), ...wheelSet(wheels, r, 1.24, first ? [wheels[1]] : []), block(L - 0.3, 0.12, 1.5, 0, 0.34, 0, MATTE, BLACK), solo ? hood(L * 0.8, 2.3, 3.0, 3.32, -0.5, [0.9, 0.56, 0.0]) : hood(L * 0.52, 1.95, 3.02, 3.26, first ? -1.1 : 0.2, [0.9, 0.56, 0.0])];
+  const skin = { ...k.textures(), rects: k.rects(), L, W, H: 3.12 }, parts = [sh.mesh(first ? 30 : 26, 5, 4, 6, BODY), ...leaves(doorsR, 1.275, 0.33, 2.57), ...wheelSet(wheels, r, 1.24, first ? [wheels[1]] : []), block(L - 0.3, 0.12, 1.5, 0, 0.34, 0, MATTE, BLACK), solo ? hood(L * 0.8, 2.3, 3.0, 3.32, -0.5, [0.82, 0.44, 0.0]) : hood(L * 0.52, 1.95, 3.02, 3.26, first ? -1.1 : 0.2, [0.82, 0.44, 0.0])];
   for (const x of wheels) for (const s of [1, -1]) { const g = new THREE.CylinderGeometry(0.575, 0.575, 0.5, 24, 1, true, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2).translate(x, r, s * 0.99); g.setIndex([...g.index.array].reverse()); parts.push(part(g, MATTE, [0.006, 0.006, 0.006]), block(1.1, 0.6, 0.03, x, r + 0.28, s * 0.74, MATTE, [0.006, 0.006, 0.006])); }
   if (first) { const x = h - 0.1; parts.push(board(h - 0.10, 2.66, 0, 1.9, 0.215, Math.PI / 2), board(h - 2.75, 2.38, 1.279, 1.25, 0.14, 0), number(h + 0.008, 0.9, 0.86, 0.36, Math.PI / 2), part(new THREE.PlaneGeometry(0.52, 0.114).rotateY(Math.PI / 2).translate(h + 0.02, 0.42, 0), MAT.PLATE));
     for (const s of [1, -1]) parts.push(pipe([x - 0.35, 2.75, s * 1.15], [x + 0.18, 2.62, s * 1.36], 0.025, MATTE, BLACK), blob(0.09, 0.24, 0.12, x + 0.18, 2.34, s * 1.38, GLOSS, BLACK, 12)); }
@@ -94,13 +97,13 @@ function tramPart(nose, swing = false) {
   }
   const skin = { ...k.textures(), rects: k.rects(), ...D }, parts = [sh.mesh(nose ? 40 : 10, 5, 4, 7, BODY), ...leaves([nose ? -0.55 : 0], 1.2, 0.4, 2.65, true), block(L * 0.5, 0.26, 1.7, -0.2, 0.2, 0, MATTE, BLACK), ...bellows(-h - 0.21, 0.6, 2.22, 0.45, 3.1, GREY.map((c) => c * 0.5)), block(L * 0.62, 0.2, 1.5, -0.3, 3.39, 0, GLOSS, [0.24, 0.245, 0.25]), block(L * 0.3, 0.16, 1.2, 1.0 - (nose ? 1 : 0), 3.42, 0, MATTE, GREY)];
   for (const x of nose ? [-1.1, 0.8] : [-0.9, 0.9]) for (const s of [1, -1]) parts.push(part(new THREE.CylinderGeometry(r, r, 0.1, 20).rotateX(Math.PI / 2).translate(x, r, s * 0.72), GLOSS, [0.2, 0.19, 0.18]));
-  if (nose) { parts.push(board(swing ? f - 0.92 : f - 0.63, 2.62, 0, 1.4, 0.17, Math.PI / 2), board(h - 2.35, 2.48, 1.204, 1.1, 0.125, 0), board(h - 2.35, 2.48, -1.204, 1.1, 0.125, Math.PI), number(f + 0.005, swing ? 0.93 : 0.7, 0, 0.34, Math.PI / 2)); for (const s of [1, -1]) parts.push(pipe([f - 1.1, 2.5, s * 1.1], [f - 0.85, 2.45, s * 1.38], 0.02, MATTE, BLACK), blob(0.07, 0.22, 0.09, f - 0.85, 2.25, s * 1.4, GLOSS, BLACK, 10)); }
+  if (nose) { parts.push(brow(sh, 2.62, 1.3, 0.17), board(h - 2.35, 2.48, 1.204, 1.1, 0.125, 0), board(h - 2.35, 2.48, -1.204, 1.1, 0.125, Math.PI), number(f + 0.005, swing ? 0.93 : 0.7, 0, 0.34, Math.PI / 2)); for (const s of [1, -1]) parts.push(pipe([f - 1.1, 2.5, s * 1.1], [f - 0.85, 2.45, s * 1.38], 0.02, MATTE, BLACK), blob(0.07, 0.22, 0.09, f - 0.85, 2.25, s * 1.4, GLOSS, BLACK, 10)); }
   const cab = { belt: 1.04, roof: 2.7, front: nose ? f - 0.35 : h + 0.4, rear: -h - 0.4, z: 1.13, seats: [nose ? f - 1.75 : 99, 0, 1.15], pillar: 0, doors: [nose ? -0.55 : 0], doorY: [0.4, 2.64] };
   return { geometry: merge(parts), L: 6.2, cab: { ...cab, both: true, driver: nose ? cab.seats : null }, material: vehicleMaterial({ skin, bus: true, crew: crewRow.tram, top: 0.75, cab }) };
 }
 // Wysokopodłogowy wagon z lat 80. (13,5 m, dwa wózki, czworo drzwi po prawej); w składzie jadą dwa takie same.
 function carPart() {
-  const L = 13.5, W = 2.4, H = 3.06, h = L / 2, y0 = 1.5, y1 = 2.66, doors = [5.35, 1.8, -1.8, -5.35], r = 0.33, floor = 0.9;
+  const L = 13.5, W = 2.4, H = 3.06, h = L / 2, y0 = 1.5, y1 = 2.66, doors = DOORS.old.units[0], r = 0.33, floor = DOORS.old.y;
   const end = [[h - 0.16, 0.34], [h - 0.02, 0.62], [h, 0.95], [h - 0.02, 1.38], [h - 0.16, 1.95], [h - 0.34, 2.68], [h - 0.44, 2.9], [h - 0.72, 3.03]];
   const sh = new Shell({ L, W, H, yb: 0.36, r, arch: 0.01, wheels: [], flare: 0, lift: 0, tumble: 0.05, ledge: 0, edge: 0.14, power: 4, bowF: 0.07, bowR: 0.07, prof: [...end.map(([x, y]) => [-x, y]), [0, H], ...end.reverse()], side: [[0, 0.99], [0.2, 1], [1, 1]], plan: [[-h, 0.98], [-h + 0.45, 1.12], [-h + 1.2, 1.2], [h - 1.2, 1.2], [h - 0.45, 1.12], [h, 0.98]], belt: [[-h, 1.42], [h, 1.42]] });
   const k = new Skin({ L, W, H: 3.1, both: true, side: 512, end: 512 });

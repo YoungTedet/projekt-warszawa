@@ -2,7 +2,7 @@
 // Zwraca zwykłe zbiory wierzchołków: `solid` (wspólny materiał), `glass` (szkło), `prints` (atlas) i `boards` (tablice odjazdów).
 import { Mesh3, K } from './metro-mesh.js';
 import { P, ST, Y, along, across } from './metro-frame.js';
-import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE } from './metro-plan.js';
+import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE, WELL_ROOMS, RED_WALLS } from './metro-plan.js';
 import { underground } from './plan.js';
 import { print, Prints } from './metro-print.js';
 
@@ -10,7 +10,7 @@ const A = Y.gallery, B = Y.platform, G = Y.grid, N = Y.navy, BED = Y.bed, UNDER 
 // Barwy ze zdjęć z 2025 i 2026 r.
 const C = {
   granite: 0xa39c8f, dark: 0x35312c, yellow: 0xc79a34, brown: 0x7a4632, beige: 0xb7a48c, pink: 0xb59a86, sand: 0xae9368, tan: 0xae8038, brick: 0xab8a76, white: 0xcdc8bb, navy: 0x14205c, black: 0x0b0b14,
-  steel: 0xa3a6a8, panel: 0x9a9da3, door: 0xd9a21a, orange: 0xc2481c, rail: 0x8a7f76, bed: 0x2b2420, line: 0xd9a92c, tactile: 0xb4ab9a, concrete: 0xa8a293, step: 0x9b958a, rubber: 0x18181a, red: 0xb3242c,
+  steel: 0xa3a6a8, panel: 0x9a9da3, door: 0xd9a21a, ochre: 0x9c7444, band: 0x9a6b52, frame: 0xa3282c, orange: 0xc2481c, rail: 0x8a7f76, bed: 0x2b2420, line: 0xd9a92c, tactile: 0xb4ab9a, concrete: 0xa8a293, step: 0x9b958a, rubber: 0x18181a, red: 0xb3242c,
 };
 const E = 107.5, HB = 8.6; // koniec pustki nad torami i krawędź galerii
 // Pustka nad torami: między galeriami, bez łącznika, ze ściętymi narożnikami.
@@ -36,14 +36,14 @@ export function stairs(m, a, b, L, y0, y1, w, n, col = C.step) {
 }
 
 export function buildStation() {
-  const m = new Mesh3(), g = new Mesh3(), { at: U, ads, shops } = print(), pr = new Prints(), bd = new Prints(), all = underground().levels.walls;
+  const m = new Mesh3(), g = new Mesh3(), { at: U, ads } = print(), pr = new Prints(), bd = new Prints(), all = underground().levels.walls;
   const mine = station.pieces.filter((p) => !p.lift), peron = (p) => /peron/.test(p.id), byId = (p) => p.id.startsWith('metro ');
 
   // ---------- posadzki i sufity kawałków ----------
   for (const p of mine) {
     if (p.ramp) continue;
     m.area(p.ring, p.y, /spocznik/.test(p.id) ? C.step : C.granite, K.granite);
-    if (p.sky || peron(p)) continue; const grid = p.y === A || /hala górna|tuba|pawilon$/.test(p.id);
+    if (p.sky || peron(p)) continue; const grid = p.y === A || /hala górna/.test(p.id);
     m.area(p.ring, p.top, grid ? 0xd8cdb4 : C.white, grid ? K.grid : K.concrete, 3, -1);
   }
 
@@ -54,22 +54,30 @@ export function buildStation() {
     for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.05, Math.max(0.05, (L * i) / n)); m.bar(pt(u, 0), pt(u, h), 0.026, C.steel); if (i % 2 && u + 0.14 < L) m.bar(pt(u + 0.13, 0), pt(u + 0.13, h), 0.026, C.steel); }
     g.quad([pt(0, 0.12), pt(L, 0.12), pt(L, high ? 2.25 : 0.98), pt(0, high ? 2.25 : 0.98)], nn, 0xbfd2d2, [[0, 0], [0, 0], [0, 0], [0, 0]]);
   };
+  const inRoom = new Set(WELL_ROOMS.flatMap((r) => r.runs.map((q) => `metro ${q}`))), stairOf = (p) => inRoom.has(p.id);
+  // Ściana hal i szybów: różowawe kafle z ceglastym pasem (północ, tuby), ugrowe w hali południowej.
+  const clad = (w, y, top, s) => {
+    const L = (q) => [y[0] + q, y[1] + q], seg2 = (a, b, c) => m.wall(w.a, w.b, w.n, [Math.min(a[0], top[0]), Math.min(a[1], top[1])], [Math.min(b[0], top[0]), Math.min(b[1], top[1])], c, K.tile, 0.3);
+    if (s > 108 && !/tuba/.test(w.p.id)) return seg2(L(0), top, C.ochre); if (s > 3 && s < 108) return m.wall(w.a, w.b, w.n, y, top, C.beige, K.tile, 0.62); seg2(L(0), L(1.15), C.beige); seg2(L(1.15), L(2.05), C.band); seg2(L(2.05), top, C.beige);
+  };
   const bank = (s, t) => BANKS.some((q) => s > Math.min(q.s0, q.s1) - 0.4 && s < Math.max(q.s0, q.s1) + 0.4 && t > q.gaps[0][0] - 0.05 && t < q.gaps.at(-1)[1] + 0.05);
   for (const w of all) {
     if (!byId(w.p) || w.p.look !== null) continue;
     const mx = (w.a[0] + w.b[0]) / 2, mz = (w.a[1] + w.b[1]) / 2, [s, t] = ST(mx, mz), [so, to] = ST(mx - w.n[0] * 0.25, mz - w.n[1] * 0.25), y = w.y0[0], p = w.p;
     if (w.open) { // nadproże między różnymi sufitami
-      if (!w.q || w.q.lift || p.sky || w.q.sky || peron(p)) continue; const a = [w.q.topAt(...w.a), w.q.topAt(...w.b)], b = [Math.min(w.y1[0], 0), Math.min(w.y1[1], 0)]; if (a[0] < b[0] - 0.05 || a[1] < b[1] - 0.05) m.wall(w.a, w.b, w.n, [Math.min(a[0], b[0]), Math.min(a[1], b[1])], b, C.white, K.concrete); continue;
+      if (!w.q || w.q.lift || p.sky || w.q.sky || peron(p) || stairOf(p) || stairOf(w.q)) continue; const a = [w.q.topAt(...w.a), w.q.topAt(...w.b)], b = [Math.min(w.y1[0], 0), Math.min(w.y1[1], 0)]; if (a[0] < b[0] - 0.05 || a[1] < b[1] - 0.05) m.wall(w.a, w.b, w.n, [Math.min(a[0], b[0]), Math.min(a[1], b[1])], b, C.white, K.concrete); continue;
     }
     if (peron(p) && Math.abs(t) < 5.4) continue; // krawędź peronu
+    { const R = WELL_ROOMS.find((q) => q.park && to > q.park[0] - 0.35 && to < q.park[1] + 0.35 && so > q.span[0] - 0.6 && so < q.span[1] + 0.6); if (R && !p.ramp && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) < 1.7) { m.wall(w.a, w.b, w.n, w.y0, [y + 0.95, y + 0.95], C.beige, K.tile, 0.3); continue; } } // koniec murka, nie filar
     if (!p.ramp && p.y === A && inVoid(so, to)) { railing(w.a, w.b, A, Math.abs(s - 59) < 2.2 && Math.abs(t) < 6.2); continue; }
     if (!p.ramp && bank(so, to)) continue; // nad szybem schodów ruchomych
+    if (stairOf(p)) continue; // rysuje je szyb
     const top = p.sky ? [0, 0] : peron(p) ? [UNDER, UNDER] : w.y1, put = (h0, h1, c, k, a) => m.wall(w.a, w.b, w.n, h0, h1, c, k, a);
     if (p.ramp || p.sky || /spocznik/.test(p.id)) put(w.y0, top, p.id.includes('muzeum') ? C.concrete : C.beige, p.id.includes('muzeum') ? K.concrete : K.tile, 0.3);
     else if (p.y === B) { // peron: żółte kafle z brązowym pasem, w dojściach do schodów różowawe
       const lo = [y, y], v = (q) => [y + q, y + q]; put(lo, v(0.14), C.dark, K.plain);
       if (peron(p) && Math.abs(t) > 6) { put(v(0.14), v(1.05), C.yellow, K.tile, 0.15); put(v(1.05), v(1.65), C.brown, K.tile, 0.15); put(v(1.65), top, C.yellow, K.tile, 0.15); } else put(v(0.14), top, C.pink, K.tile, 0.3);
-    } else { put([y, y], [y + 0.14, y + 0.14], C.dark, K.plain); put([y + 0.14, y + 0.14], top, C.beige, K.tile, 0.3); }
+    } else { put([y, y], [y + 0.14, y + 0.14], C.dark, K.plain); clad(w, [y + 0.14, y + 0.14], top, s); }
   }
 
   // ---------- pustka nad torami ----------
@@ -90,6 +98,9 @@ export function buildStation() {
   ceil(-1, 3, -12.6, 13.3); ceil(3, E, -12.6, -HB); ceil(3, E, HB, 13.3); ceil(BRIDGE[0], BRIDGE[1], -HB, HB); ceil(E, 129, -12.6, 13.3);
   tri([[3, -HB], [6.4, -HB], [3, -5.2]]); tri([[3, HB], [6.4, HB], [3, 5.2]]); tri([[E, -HB], [E, -5.2], [104.1, -HB]]); tri([[E, HB], [E, 5.2], [104.1, HB]]);
   for (let s = 9; s < 105; s += 3) for (const [a, b] of [[-12.4, -HB - 0.3], [HB + 0.3, 13]]) m.box(s - 0.12, s + 0.12, a, b, UNDER - 0.3, UNDER, C.white, K.concrete, 0, { bottom: true, top: false });
+
+  // Betonowa belka przed południowym końcem pustki (zdjęcia 13 i 14 z 2026 r.) i żebra stropu hali.
+  m.box(103.2, 104.4, -12.5, 13, G - 0.75, G + 0.4, 0x8d7550, K.concrete, 0, { bottom: true, top: false });
 
   // ---------- tory ----------
   m.slab(-1, 129, -5.35, 5.35, BED, C.bed, K.bed);
@@ -116,10 +127,10 @@ export function buildStation() {
 
   // ---------- słupy ----------
   for (const s of COLS) {
-    const hole = inVoid(s, 0); m.cyl(s, 0, 0.5, BED, hole ? N : UNDER, C.black, K.navy, 0, 18);
+    const hole = inVoid(s, 0); m.cyl(s, 0, 0.5, BED, hole ? N : UNDER, 0x0c1030, K.navy, 0, 18);
     for (const t of [COL_T.w, COL_T.e]) { m.cyl(s, t, COL_R, B, UNDER, C.tan, K.stripes, 2, 22); m.cyl(s, t, COL_R, A, G, C.sand, K.stripes, 0, 22); m.slab(s - 0.85, s + 0.85, t - 0.75, t + 0.75, B + 0.003, C.dark, K.granite); }
   }
-  for (const s of [-0.2, 113.5, 119.5, 125.5]) m.cyl(s, 0, 0.5, BED, UNDER, C.black, K.navy, 0, 18);
+  for (const s of [-0.2, 113.5, 119.5, 125.5]) m.cyl(s, 0, 0.5, BED, UNDER, 0x0c1030, K.navy, 0, 18);
   for (const [s, t] of HALL_COLS) { m.cyl(s, t, 0.75, A, G - 0.02, C.brick, K.stripes, 1, 26); m.slab(s - 1, s + 1, t - 1, t + 1, A + 0.003, C.dark, K.granite); m.cyl(s, t, 1.05, G - 0.1, G, C.white, 0, 0, 20); }
 
   // ---------- peron: lampy na wysięgnikach, drzwi, tablice ----------
@@ -157,8 +168,9 @@ export function buildStation() {
   let shop = 0; COLS.forEach((c, i) => {
     const s = c + 3; for (const [t, k] of [[-GAL.w, -1], [GAL.e, 1]]) {
       const f = k > 0 ? 't0' : 't1', q = t - k * 0.02; if (s > 37 && s < 44) continue; m.slab(s - 2.3, s + 2.3, k > 0 ? 11.9 : -GAL.w, k > 0 ? GAL.e : -11.4, A + 0.003, C.dark, K.granite);
+      if (k > 0 && s > 57 && s < 72) { m.box(s - 2.95, s + 2.95, q - 0.05, q + 0.05, A, A + 3.1, C.black); pr.sign(U.moda, s, q - k * 0.07, A + 1.55, f, 2.6, 0.55, 5.5); continue; } // długi czarny front (film 2026, 4:58)
       if ((i + (k > 0 ? 1 : 0)) % 5 === 4) { doubleDoor(s - 0.8, q, k, A, 1); pr.sign(U.wc, s + 0.9, q - k * 0.03, A + 1.95, f, 0.42, 0.2); continue; }
-      const j = shop++ % shops; for (const d of [-2.2, -0.75, 0.75, 2.2]) m.box(s + d - 0.05, s + d + 0.05, q - 0.06, q + 0.06, A, A + 2.2, C.door); m.box(s - 2.25, s + 2.25, q - 0.06, q + 0.06, A, A + 0.12, C.door); m.box(s - 2.25, s + 2.25, q - 0.06, q + 0.06, A + 2.12, A + 2.22, C.door);
+      const j = k > 0 && s < 57 ? [1, 3][shop++ % 2] : [0, 2, 4, 5, 6][shop++ % 5]; for (const d of [-2.2, -0.75, 0.75, 2.2]) m.box(s + d - 0.05, s + d + 0.05, q - 0.06, q + 0.06, A, A + 2.2, C.door); m.box(s - 2.25, s + 2.25, q - 0.06, q + 0.06, A, A + 0.12, C.door); m.box(s - 2.25, s + 2.25, q - 0.06, q + 0.06, A + 2.12, A + 2.22, C.door);
       pr.sign(U[`lokal${j}`], s, q - k * 0.03, A + 1.12, f, 2.05, 0.75, 4.4); m.box(s - 2.25, s + 2.25, q - 0.12, q + 0.12, A + 2.24, A + 2.84, C.black); pr.sign(U[`szyld${j}`], s, q - k * 0.13, A + 2.54, f, 0.56, 0.8, 4.46);
     }
   });
@@ -171,22 +183,35 @@ export function buildStation() {
 
   // ---------- schody ----------
   for (const r of RUNS) if (r.n) stairs(m, r.a, r.b, r.L, r.y0, r.y1, r.w, r.n, r.id.startsWith('muzeum') ? C.concrete : C.step);
-  for (const p of mine) if (p.ramp && !p.sky && !p.ramp.carry) { // pochyły sufit nad biegiem
+  for (const p of mine) if (p.ramp && !p.sky && !p.ramp.carry && !stairOf(p)) { // pochyły sufit nad biegiem
     const { lo, hi, y1 } = p.ramp, r = RUNS.find((q) => q.a === lo && q.b === hi); if (!r) continue; const L = r.L, ux = (hi[0] - lo[0]) / L, uz = (hi[1] - lo[1]) / L, h = r.w / 2, q = p.clear, at = (u, v, y) => [lo[0] + ux * u - uz * v, y, lo[1] + uz * u + ux * v];
     m.quad([at(0, -h, p.y + q), at(L, -h, y1 + q), at(L, h, y1 + q), at(0, h, p.y + q)], [0, -1, 0], C.white, [[0, -h], [L, -h], [L, h], [0, h]], K.concrete);
   }
-  // Szyby schodów ruchomych: ściany z kafli, sufit, balustrady ze szkła; stopnie rusza metro-view.js.
-  for (const b of BANKS) {
-    const up = b.s1 > b.s0, s0 = Math.min(b.s0, b.s1), s1 = Math.max(b.s0, b.s1), ya = up ? b.y0 : b.y1, yb = up ? b.y1 : b.y0, t0 = b.gaps[0][0], t1 = b.gaps.at(-1)[1], top = (y) => (b.sky ? Math.min(0, y + 2.9) : y + 2.6);
-    if (b.sky) { for (const [t, f] of [[t0, 1], [t1, -1]]) m.wallS(t, s0, s1, ya, 0, f, C.beige, K.tile, 0.3, yb, 0); } else {
-      for (const [t, f] of [[t0, 1], [t1, -1]]) m.wallS(t, s0, s1, ya, top(ya), f, C.beige, K.tile, 0.3, yb, top(yb)); m.slab(s0, s1, t0, t1, top(ya), C.white, K.concrete, 0, -1, top(yb));
-      const n = Math.max(2, Math.round((s1 - s0) / 3.5)); for (let i = 0; i < n; i++) { const s = s0 + ((s1 - s0) * (i + 0.5)) / n, y = top(ya + ((yb - ya) * (s - s0)) / (s1 - s0)) - 0.06; m.box(s - 0.6, s + 0.6, (t0 + t1) / 2 - 0.1, (t0 + t1) / 2 + 0.1, y - 0.05, y, 0xfff0d2, K.glow, 1.6, { bottom: true }); }
+  // Szyby: strop schodkowy z białym czołem i trzema ekranami, ściany po obu stronach, linia świetlówek wzdłuż biegu, murek z płytek.
+  const screens = (s, t, y, side) => { const f = side > 0 ? 's1' : 's0', d = side * 0.05; for (const i of [-1, 0, 1]) { m.box(s, s + d * 1.6, t + i * 0.86 - 0.4, t + i * 0.86 + 0.4, y - 0.68, y + 0.68, C.black, 0, 0, { bottom: true }); pr.sign(U[`ekran${(i + 7 + Math.round(Math.abs(s))) % ads}`], s + d * 1.8, t + i * 0.86, y, f, 1.28, 1.2, 0.74); } };
+  for (const R of WELL_ROOMS) {
+    const b = BANKS.find((q) => q.id === R.bank), rs = R.runs.map((id) => RUNS.find((q) => q.id === id)).filter(Boolean), [ta, tb] = R.t, ks = [], ceil2 = (s) => { const q = R.steps.find(([p, e]) => s >= p - 1e-6 && s <= e + 1e-6); return q ? q[2] : R.floor ?? 0; };
+    const ey = (s) => { if (!b) return sy(s); const f = Math.max(0, Math.min(1, (s - b.s0) / (b.s1 - b.s0))); return b.y0 + (b.y1 - b.y0) * f; }, sy = (s) => { if (!rs.length) return ey(s); const o = rs.map((q) => ({ lo: q.lo[0], hi: q.hi[0], y0: q.y0, y1: q.y1 })).sort((p, q) => p.y0 - q.y0), dir = Math.sign(o[0].hi - o[0].lo); let y = o[0].y0; for (const q of o) { const f = ((s - q.lo) * dir) / Math.abs(q.hi - q.lo); if (f >= 0) y = q.y0 + (q.y1 - q.y0) * Math.min(1, f); } return y; };
+    const bs = b ? [b.s0, b.s1] : [], all2 = [...bs, ...rs.flatMap((q) => [q.lo[0], q.hi[0]])], lo = Math.min(...all2), hi = Math.max(...all2); ks.push(lo, hi, ...bs, ...rs.flatMap((q) => [q.lo[0], q.hi[0]]), ...R.steps.flatMap((q) => [q[0], q[1]])); const S = [...new Set(ks.map((v) => +v.toFixed(3)))].filter((v) => v >= lo - 1e-3 && v <= hi + 1e-3).sort((p, q) => p - q);
+    const leftStairs = rs.length && (!b || rs[0].lo[1] < b.list[0][0]);
+    for (let i = 1; i < S.length; i++) {
+      const p = S[i - 1], q = S[i]; if (q - p < 0.02) continue; const c = ceil2((p + q) / 2), fa = leftStairs || !rs.length ? sy : ey, fb = leftStairs ? ey : rs.length ? sy : ey;
+      for (const [t, f, y] of [[ta, 1, fa], [tb, -1, fb]]) { const yp = y(p + 1e-3), yq = y(q - 1e-3), cap = (v, h) => Math.min(v + h, c); m.wallS(t, p, q, yp, cap(yp, 1.15), f, C.beige, K.tile, 0.3, yq, cap(yq, 1.15)); m.wallS(t, p, q, cap(yp, 1.15), cap(yp, 2.05), f, C.band, K.tile, 0.3, cap(yq, 1.15), cap(yq, 2.05)); m.wallS(t, p, q, cap(yp, 2.05), c, f, C.beige, K.tile, 0.3, cap(yq, 2.05), c); }
+      if (R.park) for (const [t, f, y] of [[R.park[0], -1, leftStairs ? sy : ey], [R.park[1], 1, leftStairs ? ey : sy]]) { const top = (s) => Math.min(c || 0.95, Math.max(sy(s), ey(s)) + 0.95); m.wallS(t, p, q, y(p + 1e-3) - 0.3, top(p + 1e-3), f, C.beige, K.tile, 0.3, y(q - 1e-3) - 0.3, top(q - 1e-3)); if (f < 0) m.slab(p, q, R.park[0], R.park[1], top(p + 1e-3), C.white, K.granite, 0, 1, top(q - 1e-3)); }
     }
+    for (const [p, q, y] of R.steps) m.slab(p, q, ta, tb, y, C.white, y === G ? K.grid : K.concrete, y === G ? 3 : 0, -1);
+    for (const [s, y0, y1, side, n, sign] of R.heads) { if (sign) pr.sign(U[sign], s + side * 0.03, (ta + tb) / 2, (y0 + y1) / 2, side > 0 ? 's1' : 's0', 0.9, 0.5, 2.8); m.wallT(s, ta, tb, y0, y1, side, 0xf6f3ec, K.plain); if (n) screens(s, R.park && b ? (b.gaps[0][0] + b.gaps.at(-1)[1]) / 2 : (ta + tb) / 2, Math.min(y1 - 0.85, y0 + 1.05), side); }
+    // świetlówki na ścianach, równolegle do biegu
+    for (const [t, k, y] of [[ta, 1, leftStairs || !rs.length ? sy : ey], [tb, -1, leftStairs ? ey : rs.length ? sy : ey]]) { const n = Math.max(1, Math.round((hi - lo) / 1.7)); for (let i = 0; i < n; i++) { const p = lo + ((hi - lo) * (i + 0.06)) / n, q = lo + ((hi - lo) * (i + 0.94)) / n, c = ceil2((p + q) / 2), h = (s) => Math.min(y(s) + 2.3, (c || 9) - 0.12); if (R.floor && c === R.floor) continue; m.slab(p, q, ...(k > 0 ? [t, t + 0.16] : [t - 0.16, t]), h(p), 0xfff0d2, K.glow, 1.7, -1, h(q)); m.slab(p, q, ...(k > 0 ? [t, t + 0.16] : [t - 0.16, t]), h(p) + 0.05, C.steel, K.plain, 0, 1, h(q) + 0.05); m.wallS(t + k * 0.16, p, q, h(p), h(p) + 0.05, k, 0xfff0d2, K.glow, 1.2, h(q), h(q) + 0.05); } }
+  }
+  // Schody ruchome: balustrady ze stali; stopnie rusza metro-view.js.
+  for (const b of BANKS) {
+    const up = b.s1 > b.s0, s0 = Math.min(b.s0, b.s1), s1 = Math.max(b.s0, b.s1), ya = up ? b.y0 : b.y1, yb = up ? b.y1 : b.y0, t0 = b.gaps[0][0], t1 = b.gaps.at(-1)[1];
     m.slab(s0, s1, t0, t1, ya - 0.28, C.black, 0, 0, 1, yb - 0.28); // podstawa pod stopniami
     for (const [p, q] of b.gaps) {
       m.slab(s0 - 0.45, s1 + 0.45, p, q, ya + 0.16 - (0.45 * (yb - ya)) / (s1 - s0), C.steel, K.steel, 0, 1, yb + 0.16 + (0.45 * (yb - ya)) / (s1 - s0));
       for (const [t, f] of [[p, -1], [q, 1]]) m.wallS(t, s0, s1, ya - 0.3, ya + 0.16, f, C.steel, K.steel, 0, yb - 0.3, yb + 0.16);
-      const c = (p + q) / 2, dy = (0.45 * (yb - ya)) / (s1 - s0); g.wallS(c, s0 - 0.3, s1 + 0.3, ya + 0.16, ya + 0.9, 1, 0xaebfc0, 0, 0, yb + 0.16, yb + 0.9);
+      const c = (p + q) / 2, dy = (0.45 * (yb - ya)) / (s1 - s0); for (const [t, f] of [[p + 0.02, -1], [q - 0.02, 1]]) m.wallS(t, s0 - 0.3, s1 + 0.3, ya + 0.16, ya + 0.88, f, C.steel, K.steel, 0, yb + 0.16, yb + 0.88); m.slab(s0 - 0.3, s1 + 0.3, p + 0.02, q - 0.02, ya + 0.88, C.steel, K.steel, 0, 1, yb + 0.88);
       m.bar(m.at(s0 - 0.45, c, ya + 0.94 - dy * 0.4), m.at(s1 + 0.45, c, yb + 0.94 + dy * 0.4), 0.045, C.rubber, 0);
       for (const [s, y] of [[s0 - 0.45, ya], [s1 + 0.45, yb]]) m.box(s - 0.12, s + 0.12, p, q, y, y + 0.96, 0x55585a, K.steel);
     }
@@ -195,16 +220,40 @@ export function buildStation() {
   const low = (a, b, c, d) => m.box(a, b, c, d, 0, 0.95, C.beige, K.tile, 0.3); low(-51.5, -37.75, 14.92, 16.05); low(-49.9, -37.75, 17.15, 17.75);
   for (const q of SHAFTS) { const w = 0.79, a = q.b - w, b = q.b + w; railing(P(a, q.k * (q.far + 0.04)), P(b, q.k * (q.far + 0.04)), 0); }
 
+  // Spody wyższych biegów nad niższymi i czoła nad spocznikami w klatkach małych tub.
+  for (const r of RUNS.filter((q) => /^[EW] [345]$/.test(q.id))) {
+    const ux = (r.b[0] - r.a[0]) / r.L, uz = (r.b[1] - r.a[1]) / r.L, h = r.w / 2 + 0.02, at = (e, k, y) => [e[0] - uz * h * k, y, e[1] + ux * h * k], [lo, hi, up, top] = [r.y0 + 2.3, r.y1 + 2.3, r.y0 + 4.02, r.y1 + 4.02];
+    m.quad([at(r.a, -1, lo), at(r.b, -1, hi), at(r.b, 1, hi), at(r.a, 1, lo)], [ux * 0.4, -1, uz * 0.4], C.white, [[0, 0], [r.L, 0], [r.L, r.w], [0, r.w]], K.plain);
+    for (const [e, y0, y1, f] of [[r.a, lo, up, -1], [r.b, hi, top, 1]]) m.quad([at(e, -1, y0), at(e, 1, y0), at(e, 1, y1), at(e, -1, y1)], [ux * f, 0, uz * f], C.white, [[0, y0], [r.w, y0], [r.w, y1], [0, y1]], K.plain);
+  }
+
+  // Czerwone ścianki w hali północnej: ramy, szyby z żółtą naklejką, skrzydła drzwi otwarte na bok.
+  for (const [s, a, b] of RED_WALLS) {
+    const post = (S, T, h = 2.4, w = 0.045) => m.box(S - w, S + w, T - w, T + w, A, A + h, C.frame); post(s, a); post(s, b); for (const y of [0.05, 1.0, 2.34]) m.box(s - 0.035, s + 0.035, a, b, A + y, A + y + 0.07, C.frame, 0, 0, { bottom: true }); g.wallT(s, a, b, A + 0.1, A + 2.34, 1, 0xc9d6d4); m.box(s - 0.012, s + 0.012, a + 0.1, b - 0.1, A + 1.42, A + 1.52, C.line, 0, 0, { bottom: true });
+    for (const t of [a, b]) { m.box(s + 0.05, s + 0.95, t - 0.03, t + 0.03, A + 0.04, A + 0.12, C.frame); m.box(s + 0.05, s + 0.95, t - 0.03, t + 0.03, A + 2.1, A + 2.2, C.frame, 0, 0, { bottom: true }); post(s + 0.95, t, 2.2, 0.035); g.wallS(t, s + 0.05, s + 0.93, A + 0.12, A + 2.1, 1, 0xc9d6d4); m.box(s + 0.12, s + 0.9, t - 0.034, t + 0.034, A + 1.42, A + 1.52, C.line, 0, 0, { bottom: true }); }
+  }
+  m.box(-4.68, -4.52, -8.85, 8.85, A + 2.4, A + 2.52, C.frame, 0, 0, { bottom: true });
+
+  m.wallT(122.42, -3.6, 5, Y.pit, -1.1, 1, C.beige, K.tile, 0.3); // północna ściana pawilonu
+  // Pawilon: balustrady wokół otworów w posadzce patelni. Tuby: czoło nad stropem z planem linii.
+  for (const [a, b, c, d, y] of [[127, 133.4, 0.9, 4.1, Y.pit], [125.4, 130.2, -2, -0.4, Y.pit]]) { railing(P(a, c), P(b, c), y); railing(P(a, d), P(b, d), y); railing(P(a, c), P(a, d), y); }
+  for (const [a, b] of [[-19.5, -12.1], [13, 20.6]]) { m.wallT(122.42, a, b, -1.1, -0.5, 1, 0xf2f0ea, K.plain); pr.sign(U.linia, 122.45, (a + b) / 2, -0.8, 's1', 0.5, 0.35, 3.6); }
+
   // ---------- bramki biletowe ----------
   for (const q of GATES) {
     const put = (l0, l1, h, y0, y1, c, k = 0) => (q.axis === 's' ? m.box(q.at - h, q.at + h, l0, l1, q.y + y0, q.y + y1, c, k, 0, { bottom: true }) : m.box(l0, l1, q.at - h, q.at + h, q.y + y0, q.y + y1, c, k, 0, { bottom: true })), h = GATE.half, d = GATE.body / 2;
-    for (const c of q.bodies) { put(c - d, c + d, h, 0, 0.94, C.steel, K.steel); put(c - d - 0.01, c + d + 0.01, h + 0.02, 0.94, GATE.h, 0x3a3d40); for (const e of [-1, 1]) { const u = q.at + e * (h - 0.16), box = q.axis === 's' ? [u - 0.09, u + 0.09, c - 0.07, c + 0.07] : [c - 0.07, c + 0.07, u - 0.09, u + 0.09]; m.box(...box, q.y + GATE.h, q.y + GATE.h + 0.02, 0xc0202a); const v = q.at + e * (h + 0.005); m.box(...(q.axis === 's' ? [v - 0.004, v + 0.004, c - 0.05, c + 0.05] : [c - 0.05, c + 0.05, v - 0.004, v + 0.004]), q.y + 0.7, q.y + 0.8, 0x35d06a, K.glow, 0.9); } }
+    for (const c of q.bodies) { put(c - d, c + d, h, 0, 0.94, C.steel, K.steel); put(c - d - 0.01, c + d + 0.01, h + 0.02, 0.94, GATE.h, q.y === Y.pit ? C.steel : 0x3a3d40, q.y === Y.pit ? K.steel : 0); if (q.y === Y.pit) for (const k of [-1, 1]) { const p = (l, u) => (q.axis === 's' ? P(u, l) : P(l, u)), [x, z] = p(c + k * d, q.at), [x2, z2] = p(c + k * (d + 0.2), q.at + 0.14); m.bar([x, q.y + 0.93, z], [x2, q.y + 0.5, z2], 0.018, 0x26282a); } /* ramiona kołowrotu */ for (const e of [-1, 1]) { const u = q.at + e * (h - 0.16), box = q.axis === 's' ? [u - 0.09, u + 0.09, c - 0.07, c + 0.07] : [c - 0.07, c + 0.07, u - 0.09, u + 0.09]; m.box(...box, q.y + GATE.h, q.y + GATE.h + 0.02, 0xc0202a); const v = q.at + e * (h + 0.005); m.box(...(q.axis === 's' ? [v - 0.004, v + 0.004, c - 0.05, c + 0.05] : [c - 0.05, c + 0.05, v - 0.004, v + 0.004]), q.y + 0.7, q.y + 0.8, 0x35d06a, K.glow, 0.9); } }
     for (const [a, b] of q.glass) { const A0 = q.axis === 's' ? P(q.at, a) : P(a, q.at), B0 = q.axis === 's' ? P(q.at, b) : P(b, q.at); railing(A0, B0, q.y); }
   }
 
   // ---------- windy ----------
   for (const l of LIFTS) {
     const [s0, s1] = l.s, [t0, t1] = l.t, lo = l.stops[0].y, hi = l.stops.at(-1).y + 2.7;
+    // Za szybą, gdzie nie ma sąsiedniej posadzki, jest obudowa szybu z płytek, a nie pustka.
+    { const cut = [...new Set(l.stops.map((q) => q.y))], L = underground().levels, near = (S, T, y) => { const [x, z] = P(S, T); return !!L.piece(x, y + 0.1, z) || inVoid(S, T); };
+      cut.forEach((y, i) => { const end = cut[i + 1] ?? y + (y === Y.pit ? 2.8 : 3.6); for (const [y0, y1, slab] of [[y, Math.min(end, y + 2.7), 0], [y + 2.7, end, 1]]) if (y1 - y0 > 0.05) { const o = 0.09;
+        for (const [t, f] of [[t0 - o, 1], [t1 + o, -1]]) if (slab ? !inVoid((s0 + s1) / 2, t) : ![0.25, 0.75].some((k) => near(s0 + (s1 - s0) * k, t - f * 0.35, y))) m.wallS(t, s0 - o, s1 + o, y0, y1, f, C.beige, K.tile, 0.3);
+        for (const [s, f] of [[s0 - o, 1], [s1 + o, -1]]) if (slab ? !inVoid(s, (t0 + t1) / 2) : ![0.25, 0.75].some((k) => near(s - f * 0.35, t0 + (t1 - t0) * k, y))) m.wallT(s, t0 - o, t1 + o, y0, y1, f, C.beige, K.tile, 0.3); } }); }
     for (const s of [s0, s1]) for (const t of [t0, t1]) m.box(s - 0.06, s + 0.06, t - 0.06, t + 0.06, lo, hi, C.steel, K.steel);
     for (const t of [t0, t1]) g.wallS(t, s0, s1, lo, hi, 1, 0xa9bcbe); for (const [side, s] of [['s0', s0], ['s1', s1]]) for (const q of l.stops) {
       const has = q.door === side, md = (t0 + t1) / 2; if (has) { for (const [a, b] of [[t0, md - 0.6], [md + 0.6, t1]]) g.wallT(s, a, b, q.y, q.y + 2.7, 1, 0xa9bcbe); m.box(s - 0.07, s + 0.07, md - 0.66, md + 0.66, q.y + 2.2, q.y + 2.32, C.steel, K.steel, 0, { bottom: true }); const f = side === 's1' ? 1 : -1; m.box(s + f * 0.08 - 0.02, s + f * 0.08 + 0.02, md + 0.72, md + 0.84, q.y + 1, q.y + 1.22, 0x2f3235); pr.sign(U.winda, s + f * 0.1, md + 0.95, q.y + 2.45, side, 0.36, 0.3); } else g.wallT(s, t0, t1, q.y, q.y + 2.7, 1, 0xa9bcbe);

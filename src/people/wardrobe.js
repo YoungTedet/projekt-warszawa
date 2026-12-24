@@ -51,7 +51,7 @@ export function person(seed, opt = {}) {
   if (slots.has(S.backpack)) { slots.delete(S.tote); slots.delete(S.cross); } else if (slots.has(S.tote)) slots.delete(S.cross);
   Object.assign(P, { slots, kid, old, fit });
   P.look = { top, pat, bottom, denim, skin, beard: W || kid ? 0 : r() < 0.28 ? 0.75 + r() * 0.25 : r() < 0.4 ? 0.28 : 0.06, hair, paint, bag: col(P.bag ?? pick(BAGS)), girth: P.girth, shoes, head: P.head, second, seed: r(), cap: col(P.cap ?? pick(CAPS)), age: P.age > 0.5 ? (P.age - 0.45) * 1.7 : 0, jacket, lips: W && !kid ? 0.2 + r() * 0.5 : 0,
-    flags: (P.rolled ? 1 : 0) + (sandals ? 2 : 0), recede: W || kid ? 0 : Math.max(0, x(11) * 1.3 - 0.3) * Math.min(1, Math.max(0.15, (P.age - 0.25) * 2.2)), volume: x(12),
+    flags: (P.rolled ? 1 : 0) + (sandals ? 2 : 0) + (formal || x(15) < (W ? 0.4 : 0.16) ? 4 : 0), belly: kid ? 0 : P.belly ?? Math.max(0, x(16) * (0.35 + P.age) - 0.42) * (W ? 0.75 : 1.25), recede: W || kid ? 0 : Math.max(0, x(11) * 1.3 - 0.3) * Math.min(1, Math.max(0.15, (P.age - 0.25) * 2.2)), volume: x(12),
     cut: fit === 'linen' ? (W ? 0.35 : 0.16) + x(13) * (W ? 0.3 : 0.16) : formal ? 0 : W ? one([-0.04, 0.1, 0.35, 0.55], 13) : one([-0.03, 0.02, 0.1, 0.24], 13), length: slots.has(S.dress) ? 0.82 + x(14) * 0.36 : 0.85 + x(14) ** 1.5 * 0.7 };
   return P;
 }
@@ -59,5 +59,5 @@ export function person(seed, opt = {}) {
 const bitsOf = (slots) => { const o = [0, 0, 0]; for (const s of slots) o[s >> 4] += 2 ** (s & 15); return o; };
 export function writeLook(tex, row, { slots, look: L }) {
   const far = new Set(slots); if (far.delete(S.shirt)) far.add(L.flags & 1 ? S.tee : S.jacket); if (far.delete(S.tank)) far.add(S.tee); if (far.delete(S.curly)) far.add(S.short); if (far.delete(S.hat)) far.add(S.cap); for (const s of [S.bust, S.collar]) far.delete(s);
-  const a = bitsOf(slots), b = bitsOf(far); tex.image.data.set([...L.top, L.pat, ...L.bottom, L.denim, ...L.skin, L.beard, ...L.hair, L.paint, ...L.bag, L.girth, ...L.shoes, L.head, ...L.second, L.seed, ...L.cap, L.age, a[0], a[1], b[0], b[1], ...L.jacket, L.lips, a[2], b[2], L.flags, L.recede, L.cut, L.length, 0, L.volume], row * LOOK_W * 4); tex.needsUpdate = true;
+  const a = bitsOf(slots), b = bitsOf(far); tex.image.data.set([...L.top, L.pat, ...L.bottom, L.denim, ...L.skin, L.beard, ...L.hair, L.paint, ...L.bag, L.girth, ...L.shoes, L.head, ...L.second, L.seed, ...L.cap, L.age, a[0], a[1], b[0], b[1], ...L.jacket, L.lips, a[2], b[2], L.flags, L.recede, L.cut, L.length, L.belly ?? 0, L.volume], row * LOOK_W * 4); tex.needsUpdate = true;
 }

@@ -1,6 +1,6 @@
 // Obeliski, kamień milowy, neon „Warszawa”, brązowa głowa i tablica. Miejsca i kolizje: ../pomniki.js, zdjęcia: docs/referencje-plac-centralny.md.
 import * as THREE from 'three';
-import { OBELISKS, MILESTONE, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
+import { OBELISKS, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
 import { Carver } from './rzezbiarz.js';
 
 const at = ([x, z], angle = AXIS) => new Carver({ x, z, angle });
@@ -34,7 +34,7 @@ function neon(frame, tubes) { // czytany od strony Marszałkowskiej (−v), wię
 // Brązowy fragment głowy, ok. 4 m: uproszczona maska z nosem, oczami i ustami, urwana u góry i z tyłu. Nie jest kopią konkretnej rzeźby.
 const FACE = 40; // w którą stronę patrzy (przybliżone)
 function head(material) {
-  const H = 3.9, A = 56, B = 72, g = (x, w) => Math.exp(-(x * x) / (w * w)), st = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const H = 3.9, A = 40, B = 54, g = (x, w) => Math.exp(-(x * x) / (w * w)), st = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   const W = [[0, 0.30], [0.06, 0.52], [0.16, 0.72], [0.32, 0.87], [0.5, 0.97], [0.7, 1], [0.88, 0.86], [1, 0.62]], wide = (t) => { for (let i = 1; i < W.length; i++) if (t <= W[i][0]) { const [a, p] = W[i - 1], [b, q] = W[i]; return p + (q - p) * st(a, b, t); } return W.at(-1)[1]; };
   const P = (i, j, inner) => {
     const s = -1.08 + (2.16 * i) / A, top = 0.92 + 0.05 * Math.sin(s * 6) - 0.2 * st(0.1, 0.9, s), t = (j / B) * top, th = (s * Math.PI) / 2, r = wide(t), y = Math.sin(th) * r, e = Math.abs(y);
@@ -59,12 +59,12 @@ export default function pomniki({ propMaterial, worldUniforms }) {
     const c = at(MILESTONE); c.mb = stone.mb; const G = 0x86857f; c.box(-0.68, 0.68, -0.68, 0.68, 0, 2.78, G); c.box(-0.62, 0.62, -0.62, 0.62, 2.78, 3, 0x908f89);
     for (const [d, s] of [['S', 1], ['W', 1], ['N', -1], ['E', -1]]) for (let i = 0; i < 9; i++) { const y = 2.45 - i * 0.125; for (let k = 0, t = -0.55; t < 0.5; k++) { const w = 0.05 + 0.03 * ((i * 5 + k * 3) % 3); if (!(k > 7 - (i % 3) && t < 0.25)) c.panel(d, s * 0.68, t, Math.min(0.56, t + w), y, y + 0.075, 0x5e4326, null, 0.02); t += w + 0.022; } }
   }
-  { const c = at(NEON); c.mb = art.mb; neon(c, tubes); }
+  if (SHOW_NEON) { const c = at(NEON); c.mb = art.mb; neon(c, tubes); }
   { const c = at(HEAD, FACE); c.mb = art.mb; c.box(-1.2, 1.2, -1.3, 1.3, 0, 0.14, 0x8d8b85); }
   { const c = at(PLAQUE); c.mb = art.mb; c.box(-0.45, 0.45, -0.3, 0.3, 0.002, 0.015, 0x4b4d4f); for (let i = 0; i < 3; i++) c.box(-0.32 + i * 0.05, 0.3 - i * 0.04, -0.16 + i * 0.13, -0.11 + i * 0.13, 0.015, 0.018, 0xb0b2b4); }
   const glow = new THREE.MeshLambertMaterial({ vertexColors: true }); // rurki neonu świecą, gdy świecą latarnie
   glow.onBeforeCompile = (sh) => { sh.uniforms.uLamps = worldUniforms.uLamps; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;').replace('#include <opaque_fragment>', 'outgoingLight += vec3(2.3, 0.12, 0.07) * uLamps;\n#include <opaque_fragment>'); };
-  const h = head(propMaterial), a = stone.mesh(propMaterial), b = art.mesh(propMaterial), n = tubes.mesh(glow, { cast: false }); a.name = 'obeliski'; b.name = 'rzeźby placu'; n.name = 'neon placu';
-  for (const [m, d] of [[b, 220], [n, 260], [h, 160]]) { m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: d, near: m.geometry, far: null }; }
-  return [a, b, n, h];
+  const h = head(propMaterial), a = stone.mesh(propMaterial), b = art.mesh(propMaterial), n = SHOW_NEON ? tubes.mesh(glow, { cast: false }) : null; a.name = 'obeliski'; b.name = 'rzeźby placu'; if (n) n.name = 'neon placu';
+  for (const [m, d] of [[b, 220], [n, 260], [h, 160]]) { if (!m) continue; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: d, near: m.geometry, far: null }; }
+  return SHOW_NEON ? [a, b, n, h] : [a, b, h];
 }

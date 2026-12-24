@@ -27,7 +27,7 @@ function roofMaterial(worldUniforms) {
         else if (k == 2) { vec2 g = vec2(vR.x / 1.33, vR.y / 5.4), i = floor(g); diffuseColor.rgb *= 0.92 + 0.15 * rh(i) + 0.05 * rh(floor(g * vec2(1., 0.25)) + 7.); diffuseColor.rgb *= 1. - 0.42 * seam(g.x, 0.022, w.x / 1.33) - 0.30 * seam(g.y, 0.007, w.y / 5.4); vec2 q = (fract(g + 0.5) - 0.5) * vec2(1.33, 5.4); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62), (1. - smoothstep(0.06, 0.09 + w.x, length(q))) * (1. - smoothstep(0.08, 0.3, w.x))); }
         else if (k == 3) diffuseColor.rgb *= (0.95 + 0.09 * rh(vec2(floor(vR.y / 0.72), 3.))) * (1. - 0.45 * seam(vR.y / 0.72, 0.02, w.y / 0.72));
         else if (k == 4) { vec2 q = fract(vR.xy / 0.42) - 0.5; diffuseColor.rgb *= 1. - 0.35 * (1. - smoothstep(0.10, 0.14 + w.y * 2., length(q))) * (1. - smoothstep(0.05, 0.2, w.y)); } }`)
-      .replace('#include <opaque_fragment>', `if (vR.z > 0.5 && vR.z < 1.5) outgoingLight += diffuseColor.rgb * vec3(1., 0.86, 0.66) * uNight * (0.10 + 0.42 * exp(-max(0., abs(vR.y) - 25.) / 7.) * step(abs(vR.x), 60.));\n#include <opaque_fragment>`); };
+      .replace('#include <opaque_fragment>', `if (vR.z > 0.5 && vR.z < 1.5) outgoingLight += diffuseColor.rgb * vec3(1., 0.86, 0.66) * uNight * (0.09 + 0.30 * exp(-max(0., abs(vR.y) - 25.) / 7.) * step(abs(vR.x), 60.));\n#include <opaque_fragment>`); };
   return m;
 }
 
@@ -44,7 +44,7 @@ export default function dworzec({ propMaterial, lampMaterial, worldUniforms }) {
   // Dwustronny czworokąt: spód dachu widać z ziemi, wierzch z lotu.
   const strip = (pa, pb, k) => { for (let i = 0; i < pa.length - 1; i++) { quad(pa[i], pb[i], pb[i + 1], pa[i + 1], k); } };
   const S = Array.from({ length: 41 }, (_, i) => { const q = i / 20 - 1; return q * V; }), N = 33;
-  const TOPC = [0.175, 0.195, 0.225], SOFF = [0.62, 0.61, 0.58], FACE = [0.50, 0.50, 0.485], WHITE = [0.84, 0.84, 0.82], RIB = [0.33, 0.34, 0.34];
+  const TOPC = [0.175, 0.195, 0.225], SOFF = [0.62, 0.61, 0.58], FACE = [0.60, 0.595, 0.575], WHITE = [0.84, 0.84, 0.82], RIB = [0.33, 0.34, 0.34];
   const us = Array.from({ length: N + 1 }, (_, i) => -U + (2 * U * i) / N);
   for (let i = 0; i < N; i++) {
     const a = us[i], b = us[i + 1], sh = 1 - 0.05 * (i % 2);
@@ -65,7 +65,7 @@ export default function dworzec({ propMaterial, lampMaterial, worldUniforms }) {
     const lip = (v) => roofTop(v) + 0.75 * Math.max(0, (Math.abs(v) - 30) / 13), o = 1.5, pa = S.map((v) => [s * U, soffit(v), v]), pb = S.map((v) => [s * (U + o), lip(v), v]);
     kind = 3; s > 0 ? strip(pa, pb, FACE) : strip(pb, pa, FACE); kind = 0;
     const inn = S.map((v) => [s * (U - 0.5), roofTop(v) - 0.03, v]); s > 0 ? strip(pb, inn, TOPC) : strip(inn, pb, TOPC);
-    for (const pv of [-PV, PV]) { const g = Math.sign(pv), f = 0.05, lo = soffit(pv), q = [[s * (U + f), lo, pv + g * -1.1], [s * (U + f), lo, pv + g * 1.1], [s * (U + o + f), lip(pv + g * 5.2) - 0.05, pv + g * 5.2], [s * (U + o + f), lip(pv + g * 2.4) - 0.05, pv + g * 2.4]]; kind = 4; (s * g > 0 ? quad(...q, [0.62, 0.62, 0.60]) : quad(q[3], q[2], q[1], q[0], [0.62, 0.62, 0.60])); kind = 0; }
+    for (const pv of [-PV, PV]) { const g = Math.sign(pv), f = 0.05, lo = soffit(pv), q = [[s * (U + f), lo, pv + g * -1.1], [s * (U + f), lo, pv + g * 1.1], [s * (U + o + f), lip(pv + g * 5.2) - 0.05, pv + g * 5.2], [s * (U + o + f), lip(pv + g * 2.4) - 0.05, pv + g * 2.4]]; kind = 4; (s * g > 0 ? quad(...q, [0.70, 0.695, 0.67]) : quad(q[3], q[2], q[1], q[0], [0.70, 0.695, 0.67])); kind = 0; }
   }
   const roof = new THREE.BufferGeometry(); roof.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); roof.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); roof.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   roof.setAttribute('aRoof', new THREE.Float32BufferAttribute(ref, 3));

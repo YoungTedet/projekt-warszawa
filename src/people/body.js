@@ -3,7 +3,7 @@ import { BONE as B, J } from './rig.js';
 
 // Siatki ciała, ubrań, fryzur i dodatków dla jednej płci. Wszystkie warianty są w jednej geometrii; shader zwija te, których dana osoba nie nosi.
 export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33, fringe: 34, open: 35, watch: 36, sack: 37, trolley: 38, vee: 39 };
-export const MAT = { skin: 0, head: 1, top: 2, bottom: 3, shoe: 4, hair: 5, bag: 6, dark: 7, second: 8, cap: 9, screen: 10, jacket: 11, cream: 12, wood: 13, cone: 14 };
+export const MAT = { skin: 0, head: 1, top: 2, bottom: 3, shoe: 4, hair: 5, bag: 6, dark: 7, second: 8, cap: 9, screen: 10, jacket: 11, cream: 12, wood: 13, cone: 14, lace: 15 };
 export const CHIN = 1.53;
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, G = (x, s) => Math.exp(-(x * x) / (2 * s * s));
@@ -61,7 +61,7 @@ const spline = (P, n) => { const o = []; for (let i = 0; i < P.length - 1; i++) 
 
 // ---------- wagi kości ----------
 const fix = (b) => () => [b, b, 0];
-const torso = ([, y, z]) => (y < 0.985 ? [B.pelvis, z < 0 ? B.thighL : B.thighR, 0.66 * (1 - smooth(0.81, 0.985, y)) * smooth(-0.02, 0.13, Math.abs(z))] : y < 1.09 ? [B.pelvis, B.spine, smooth(0.985, 1.085, y)] : y < 1.4 ? [B.spine, B.chest, smooth(1.1, 1.26, y)] : [B.chest, B.head, smooth(1.462, 1.545, y)]);
+const torso = ([, y, z]) => (y < 0.985 ? [B.pelvis, z < 0 ? B.thighL : B.thighR, 0.9 * (1 - smooth(0.835, 1.0, y)) * smooth(-0.015, 0.075, Math.abs(z))] : y < 1.09 ? [B.pelvis, B.spine, smooth(0.985, 1.085, y)] : y < 1.4 ? [B.spine, B.chest, smooth(1.1, 1.26, y)] : [B.chest, B.head, smooth(1.462, 1.545, y)]);
 const hips = ([, y]) => [B.pelvis, B.spine, smooth(0.97, 1.09, y)];
 const arm = (s) => { const u = s < 0 ? B.uarmL : B.uarmR, f = u + 2, h = u + 4; return ([, y]) => (y > 1.3 ? [u, B.chest, smooth(1.372, 1.475, y) * 0.92] : y > 1.0 ? [u, f, 1 - smooth(J.elbowY - 0.055, J.elbowY + 0.055, y)] : [f, h, 1 - smooth(J.wristY - 0.025, J.wristY + 0.03, y)]); };
 const leg = (s) => { const t = s < 0 ? B.thighL : B.thighR, k = t + 2; return ([, y]) => (y > 0.7 ? [t, B.pelvis, smooth(0.84, 1.0, y)] : [t, k, 1 - smooth(J.kneeY - 0.07, J.kneeY + 0.07, y)]); };
@@ -70,12 +70,16 @@ const skirtBind = ([, y, z]) => (y > 0.93 ? hips([0, y]) : [B.thighL, B.thighR, 
 // ---------- głowa ----------
 const HEAD = [[-0.014, 0.018, 0.034, 0.012], [-0.006, 0.03, 0.06, 0.03], [0.008, 0.04, 0.0765, 0.046], [0.025, 0.0485, 0.0825, 0.061], [0.045, 0.056, 0.0835, 0.073], [0.065, 0.0615, 0.0838, 0.083], [0.085, 0.066, 0.0842, 0.091], [0.105, 0.0695, 0.0842, 0.097], [0.125, 0.072, 0.0835, 0.101], [0.145, 0.074, 0.087, 0.1025], [0.165, 0.0748, 0.0875, 0.102], [0.185, 0.0725, 0.0825, 0.0975], [0.205, 0.0635, 0.0695, 0.086], [0.22, 0.046, 0.05, 0.064], [0.229, 0.023, 0.026, 0.034], [0.232, 0.001, 0.002, 0.002]].map(([y, w, f, b]) => [y + CHIN, w, f, b, 2.15, 0.012]);
 function features(woman) {
-  return (p, a) => { // rysy twarzy na siatce zagęszczonej z przodu
-    let [x, y, z] = p; const h = y - CHIN, az = Math.abs(z), front = smooth(0.3, 0.75, Math.cos(a)); if (front > 0) {
-      const tip = woman ? 0.0185 : 0.022, n = h < 0.089 ? smooth(0.073, 0.089, h) * tip : tip * (1 - 0.78 * smooth(0.089, 0.132, h)), wd = h < 0.1 ? 0.0088 + 0.0035 * G(h - 0.083, 0.007) : 0.0068;
-      x += front * (n * G(z, wd) - 0.0075 * G(h - 0.121, 0.0095) * G(az - 0.031, 0.013) + (woman ? 0.0018 : 0.0035) * G(h - 0.139, 0.0065) * G(az - 0.028, 0.02) + 0.0035 * G(h - 0.093, 0.014) * G(az - 0.043, 0.013) + 0.0055 * G(h - 0.052, 0.0085) * G(z, 0.019) - 0.0035 * G(h - 0.036, 0.0055) * G(z, 0.018) + 0.0055 * G(h - 0.016, 0.01) * G(z, 0.015));
+  const m = woman ? 0 : 1; return (p, a) => { // rysy twarzy na siatce zagęszczonej z przodu; najdrobniejsze (powieki, usta, zmarszczki) dokłada `relief` w shaderze
+    let [x, y, z] = p; const h = y - CHIN, az = Math.abs(z), front = smooth(0.25, 0.7, Math.cos(a)); if (front > 0) {
+      const tip = woman ? 0.0205 : 0.0245, n = h < 0.0875 ? smooth(0.0705, 0.0815, h) * (tip - 0.002 * smooth(0.083, 0.076, h)) : tip * (1 - 0.86 * smooth(0.0875, 0.1265, h)), wd = h < 0.1 ? 0.0072 + 0.0022 * G(h - 0.082, 0.007) : 0.0056 + 0.0022 * smooth(0.112, 0.135, h), lx = clamp(1 - (az / 0.026) ** 2);
+      x += front * (n * G(z, wd) + (0.0072 + 0.001 * m) * G(az - 0.0122, 0.0038) * G(h - 0.0792, 0.0052) // nos i skrzydełka
+        - 0.0118 * G(h - 0.1205, 0.0095) * G(az - 0.029, 0.0125) - 0.003 * G(h - 0.112, 0.01) * G(az - 0.0165, 0.006) + 0.0062 * G(h - 0.1192, 0.0068) * G(az - 0.0318, 0.0102) // oczodół, kącik i gałka pod powiekami
+        + (0.0022 + 0.0034 * m) * G(h - 0.1385, 0.0062) * G(az - 0.027, 0.017) + 0.0045 * G(h - 0.0955, 0.0125) * G(az - 0.045, 0.012) - 0.003 * G(h - 0.066, 0.014) * G(az - 0.05, 0.012) // łuk brwiowy, kość i zapadnięcie policzka
+        + (0.0046 + 0.0012 * (1 - m)) * G(h - 0.0563, 0.0036) * lx + 0.0060 * G(h - 0.0468, 0.0042) * lx ** 0.7 - 0.0042 * G(h - 0.0520, 0.0014) * lx ** 0.4 + 0.0028 * G(h - 0.0535, 0.012) * G(z, 0.024) - 0.0018 * G(z, 0.0028) * G(h - 0.0645, 0.005) // usta i rynienka
+        - 0.0046 * G(h - 0.0365, 0.0052) * G(z, 0.02) + 0.0066 * G(h - 0.0165, 0.0098) * G(z, 0.0135 + 0.005 * m) - 0.0025 * G(h - 0.155, 0.02) * G(az - 0.056, 0.012)); // dołek pod wargą, broda, skronie
     }
-    if (woman) z *= 1 - 0.06 * (1 - smooth(0.02, 0.09, h)); // drobniejsza żuchwa
+    z *= woman ? 1 - 0.075 * (1 - smooth(0.015, 0.09, h)) : 1 + 0.035 * G(h - 0.034, 0.018); // drobniejsza albo szersza żuchwa
     return [x, y, z];
   };
 }
@@ -83,13 +87,17 @@ function features(woman) {
 export const hairline = (a) => { a = Math.abs(a); return 0.178 - 0.05 * smooth(0.55, 1.12, a) - 0.034 * smooth(1.12, 1.42, a) - 0.024 * smooth(1.75, 2.1, a) - 0.03 * smooth(2.1, 3.0, a); };
 
 function head(b, woman) {
-  const q = b.q, shape = features(woman), seg = [40, 14, 8][q], warp = (k) => { const a = (k / seg) * Math.PI * 2; return a - (q ? 0.25 : 0.42) * Math.sin(a); };
+  const q = b.q, shape = features(woman), seg = [54, 14, 8][q], warp = (k) => { const a = (k / seg) * Math.PI * 2; return a - (q ? 0.25 : 0.58) * Math.sin(a); };
   // Pierścienie zagęszczone w pasie twarzy.
-  const ys = q === 0 ? Array.from({ length: 34 }, (_, i) => -0.014 + 0.246 * (i / 33)) : q === 1 ? [-0.014, 0.004, 0.03, 0.055, 0.078, 0.09, 0.112, 0.14, 0.17, 0.2, 0.222, 0.232] : [-0.012, 0.03, 0.1, 0.17, 0.215, 0.232];
+  const ys = q === 0 ? [...Array.from({ length: 9 }, (_, i) => -0.014 + 0.052 * (i / 9)), ...Array.from({ length: 38 }, (_, i) => 0.038 + 0.104 * (i / 38)), ...Array.from({ length: 13 }, (_, i) => 0.142 + 0.09 * (i / 12))] : q === 1 ? [-0.014, 0.004, 0.03, 0.055, 0.078, 0.09, 0.112, 0.14, 0.17, 0.2, 0.222, 0.232] : [-0.012, 0.03, 0.1, 0.17, 0.215, 0.232];
   const at = (h, k) => { let i = 0; while (i < HEAD.length - 2 && HEAD[i + 1][0] < h + CHIN) i++; const t = clamp((h + CHIN - HEAD[i][0]) / (HEAD[i + 1][0] - HEAD[i][0])), a = HEAD[Math.max(0, i - 1)][k], c = HEAD[i][k], d = HEAD[i + 1][k], e = HEAD[Math.min(HEAD.length - 1, i + 2)][k]; return Math.max(0.001, c + 0.5 * t * (d - a + t * (2 * a - 5 * c + 4 * d - e + t * (3 * (c - d) + e - a)))); };
   const point = (h, a) => { const c = Math.cos(a), s = Math.sin(a); return [0.012 + sp(c, 2.15) * at(h, c > 0 ? 2 : 3), h + CHIN, sp(s, 2.15) * at(h, 1)]; };
   b.grid(ys.map((h) => Array.from({ length: seg }, (_, k) => shape(point(h, warp(k)), warp(k)))), { slot: SLOT.base, mat: MAT.head, bind: fix(B.head), capA: true });
-  if (q < 2) for (const s of [-1, 1]) { const g = new THREE.SphereGeometry(1, q ? 6 : 10, q ? 5 : 8).scale(0.0165, 0.031, 0.0085).rotateX(s * 0.12).rotateY(s * -0.35).rotateZ(-0.12).translate(-0.004, CHIN + 0.104, s * 0.0755); g.computeVertexNormals(); b.solid(g, { slot: SLOT.base, mat: MAT.skin, bind: fix(B.head) }); }
+  // Ucho: małżowina z obrąbkiem, zagłębieniem i płatkiem; z daleka elipsoida.
+  if (q === 0) for (const s of [-1, 1]) { const n = 22, R = [[0.03, -0.0035], [0.3, -0.005], [0.46, -0.002], [0.58, 0.0036], [0.7, 0.0018], [0.82, 0.0052], [0.93, 0.0075], [1, 0.0045], [0.97, -0.0005], [0.78, -0.006]].map(([r, up], i) => Array.from({ length: n }, (_, k) => {
+      const t = (k / n) * Math.PI * 2 * s, c = Math.cos(t), v = Math.sin(t), low = smooth(-0.35, -0.95, v), X = c * 0.0155 * (1 + 0.22 * v) * (1 - 0.18 * low) * r, Y = v * (v > 0 ? 0.0285 : 0.0295) * r, o = i < 7 ? up * (1 - low * 0.75) * (c > 0.55 && i > 3 ? 0.35 : 1) + 0.0035 * G(c - 0.9, 0.35) * G(r - 0.5, 0.18) : up;
+      return [-0.004 + X - 0.10 * Y, CHIN + 0.106 + Y + 0.05 * X, s * (0.0745 + o - 0.34 * X)]; })); b.grid(R, { slot: SLOT.base, mat: MAT.skin, bind: fix(B.head), capA: true }); }
+  else if (q < 2) for (const s of [-1, 1]) { const g = new THREE.SphereGeometry(1, q ? 6 : 10, q ? 5 : 8).scale(0.0165, 0.031, 0.0085).rotateX(s * 0.12).rotateY(s * -0.35).rotateZ(-0.12).translate(-0.004, CHIN + 0.104, s * 0.0755); g.computeVertexNormals(); b.solid(g, { slot: SLOT.base, mat: MAT.skin, bind: fix(B.head) }); }
 
   // Włosy: powłoka nad głową. `kind` (w kanale axis) mówi shaderowi, którą krawędź ma postrzępić w kosmyki: 0,01 linia włosów, 0,02 i 0,03 końce długich, 0,04 grzywka.
   const curl = (a, h, n) => 1 - Math.abs(Math.sin(a * n + 1.7 * Math.sin(h * 31) + 0.9 * Math.sin(a * 3.1))); // kosmyki: ostre grzbiety, które biegną z góry na dół
@@ -99,9 +107,19 @@ function head(b, woman) {
       const o = (m * (thick(h, wa, p) + rough * wob(p[0] * 1.6, p[1] * 1.6, p[2] * 1.6)) + (1 - m) * (kind ? 0.0015 : -0.008)) / L; return [p[0] + d[0] * o, p[1] + d[1] * o, p[2] + d[2] * o]; })); }
     b.grid(R, { slot, mat, bind: fix(B.head), axis: kind });
   };
+  // Kosmyki: wstążki o trójkątnym przekroju prowadzone po czaszce, dzięki nim fryzura ma pasma i nierówny brzeg (tylko z bliska).
+  const mid = [0.004, CHIN + 0.115, 0], rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const project = (v) => { const d = norm3(v, mid); let lo = 0.03, hi = 0.17; for (let i = 0; i < 13; i++) { const t = (lo + hi) / 2, h = mid[1] + d[1] * t - CHIN, x = mid[0] + d[0] * t - 0.012, inside = h < 0.2318 && (Math.abs(x) / at(h, x > 0 ? 2 : 3)) ** 2.15 + (Math.abs(d[2] * t) / at(h, 1)) ** 2.15 < 1; if (inside) lo = t; else hi = t; } return [mid.map((c, i) => c + d[i] * lo), d]; };
+  const lock = (P, N, wd, slot, bind = fix(B.head)) => { const n = P.length; b.grid(P.map((p, i) => { const a = P[Math.max(0, i - 1)], c = P[Math.min(n - 1, i + 1)], d = norm3(c, a), m = N[i], L = norm3([m[1] * d[2] - m[2] * d[1], m[2] * d[0] - m[0] * d[2], m[0] * d[1] - m[1] * d[0]], [0, 0, 0]), u = i / (n - 1), w = wd * (0.45 + 0.55 * smooth(0, 0.3, u)) * (1 - 0.93 * smooth(0.45, 1, u)); return [-1, 0, 1].map((k) => p.map((v, j) => v + L[j] * w * k + (k ? -0.0008 : w * 0.42) * m[j])); }), { slot, mat: MAT.hair, bind }); };
+  // Strzyżenie: korzenie rozłożone równo po czaszce, `flow` daje kierunek czesania, `up` odstawanie nad powłoką.
+  const comb = (slot, count, { flow, up, len, wide, floor = 0 }) => { if (q) return; for (let i = 0; i < count; i++) { const y = 1 - 1.12 * ((i + 0.5) / count), r = Math.sqrt(Math.max(0, 1 - y * y)), g = i * 2.39996, d0 = [r * Math.cos(g), y, r * Math.sin(g)]; let [p, d] = project(mid.map((c, j) => c + d0[j] * 0.1)); const h = p[1] - CHIN, wa = Math.atan2(p[2], p[0] - 0.012); if (h < hairline(wa) + 0.004 + floor) continue; const n = 4, P = [], N = [], j1 = rnd() - 0.5, j2 = rnd() - 0.5, L = len(h, wa) * (0.75 + 0.5 * rnd());
+      for (let k = 0; k < n; k++) { const u = k / (n - 1), hh = p[1] - CHIN, a = Math.atan2(p[2], p[0] - 0.012), o = up(Math.max(hh, h - 0.02), a, p, u) + 0.0012 * j1; P.push(p.map((v, j) => v + d[j] * o)); N.push(d); const f = norm3(flow(p, d, j1, j2, u), [0, 0, 0]), dn = f[0] * d[0] + f[1] * d[1] + f[2] * d[2]; [p, d] = project(p.map((v, j) => v + (f[j] - d[j] * dn) * (L / (n - 1)))); } lock(P, N, wide * (0.7 + 0.6 * rnd()), slot); } };
   const flat = (th, top) => (h) => th + (top - th) * smooth(0.13, 0.225, h);
   // Męska krótka: boki przy skórze, góra dłuższa, przód uniesiony. Damska pod upięcie: gładka z przedziałkiem.
   cap(SLOT.short, (h, a) => 0.0035 + 0.0065 * smooth(0.11, 0.17, h) + 0.012 * smooth(0.165, 0.215, h) + 0.009 * smooth(1.1, 0.35, Math.abs(a)) * smooth(0.168, 0.2, h) + 0.0055 * (curl(a, h, 6) - 0.4) * smooth(0.12, 0.19, h), { rough: 0.002, kind: 0.01 });
+  comb(SLOT.short, 210, { len: (h) => 0.024 + 0.03 * smooth(0.15, 0.2, h), wide: 0.0078, flow: (p, d, a, c) => { const t = smooth(0.45, 0.85, d[1]); return [0.85 * t - 0.35 * (1 - t) + a * 0.5, -(1 - t) + 0.05, 0.38 * t + c * 0.6]; }, up: (h, a, p, u) => 0.0035 + 0.0065 * smooth(0.11, 0.17, h) + 0.012 * smooth(0.165, 0.215, h) + 0.009 * smooth(1.1, 0.35, Math.abs(a)) * smooth(0.168, 0.2, h) + 0.0035 + 0.018 * u * u * smooth(0.125, 0.18, h) });
+  comb(SLOT.curly, 200, { len: () => 0.03, wide: 0.0068, flow: (p, d, a, c, u) => [Math.sin(a * 12 + u * 2) * 0.45 + d[0] * 0.8, -0.8, Math.sin(c * 14 + u * 2.2) * 0.5 + d[2] * 0.8], up: (h, a, p, u) => 0.0205 + 0.016 * smooth(0.12, 0.22, h) + 0.005 * Math.sin(u * Math.PI) - 0.007 * u * u });
+  comb(SLOT.crown, 90, { len: (h) => 0.05, wide: 0.0062, floor: 0.006, flow: (p, d, a) => [-0.45 + a * 0.3, -0.5, Math.sign(p[2] - 0.014) * smooth(0.3, 0.95, d[1]) + 0.12 * a], up: (h, a, p) => 0.0095 + 0.008 * smooth(0.13, 0.2, h) - 0.0065 * G(p[2] - 0.014, 0.006) * smooth(0.185, 0.215, h) });
   if (q < 2) cap(SLOT.curly, (h, a, p) => 0.02 + 0.016 * smooth(0.12, 0.22, h) + 0.010 * Math.sin(p[0] * 150 + Math.sin(p[2] * 90) * 1.5) * Math.sin(p[1] * 140 + p[0] * 60) * Math.sin(p[2] * 150 + p[1] * 50), { rough: 0.006, kind: 0.01 });
   cap(SLOT.crown, (h, a, p) => 0.008 + 0.008 * smooth(0.13, 0.2, h) - 0.0075 * G(p[2] - 0.014, 0.006) * smooth(0.185, 0.215, h) * smooth(-0.05, 0.02, p[0]) + 0.003 * (curl(a, h, 5) - 0.4), { kind: 0.01 });
   // Długie włosy: płaszcz kosmyków od skroni przez kark; dół każdego kosmyka kończy się na innej wysokości.
@@ -112,11 +130,13 @@ function head(b, woman) {
         const p = point(Math.max(0.045, h), a), g = 1 + spread * smooth(0.07, -0.1, h) + 0.012 * Math.sin(h * 46 + a * 2), T = thick * (0.3 + 0.7 * smooth(0, 0.12, u)) * (1 - 0.75 * edge ** 5) * (1 - 0.35 * smooth(0.75, 1, u)) + 0.006 * (lock - 0.4), k0 = Math.cos(a), k1 = Math.sin(a), back = h < 0.05 ? (0.05 - h) * -0.1 : 0;
         const x = p[0] * g + back; out.push([x + k0 * (0.0085 + Math.max(0.002, T)), CHIN + h, p[2] * g + k1 * (0.0085 + Math.max(0.002, T))]); inn.push([x + k0 * 0.001, CHIN + h, p[2] * g + k1 * 0.001]);
       } R.push([...out, ...inn.reverse()]); }
-    b.grid(R, { slot, mat: MAT.hair, bind: ([, y]) => [B.head, B.chest, 0.75 * (1 - smooth(1.37, 1.53, y))], capA: true, axis: kind });
+    const hang = ([, y]) => [B.head, B.chest, 0.75 * (1 - smooth(1.37, 1.53, y))]; b.grid(R, { slot, mat: MAT.hair, bind: hang, capA: true, axis: kind });
+    if (!q) for (let i = 0; i < 58; i++) { const a0 = Math.PI + (((i + 0.5) / 58) * 2 - 1) * 1.62, w = rnd(), wave = 0.05 + 0.07 * rnd(), end = bottom - CHIN + 0.05 * w * w * (kind > 0.025 ? 0.35 : 1) - 0.004, P = [], N = [], n = kind > 0.025 ? 5 : 7; for (let k = 0; k < n; k++) { const u = k / (n - 1), h = 0.178 - 0.02 * w - u * (0.178 - 0.02 * w - end), a = a0 + wave * Math.sin(u * 5 + w * 6) - 0.12 * Math.sin(a0) * smooth(0.05, -0.1, h), p = point(Math.max(0.045, h), a), g = 1 + spread * smooth(0.07, -0.1, h) + 0.012 * Math.sin(h * 46 + a * 2), c = Math.cos(a), s = Math.sin(a), o = 0.0115 + thick * (0.35 + 0.65 * smooth(0, 0.12, 1 - u)) * (1 - 0.6 * (Math.abs(a0 - Math.PI) / 1.62) ** 5); P.push([p[0] * g + (h < 0.05 ? (0.05 - h) * -0.1 : 0) + c * o, CHIN + h, p[2] * g + s * o]); N.push([c, 0, s]); } lock(P, N, 0.0058 + 0.004 * w, slot, hang); }
   };
   fall(SLOT.long, 1.335, 0.12, 0.017, 0.02); fall(SLOT.bob, 1.497, 0.07, 0.022, 0.03);
   // Grzywka zaczesana na bok.
-  if (q < 2) { const n = q ? 3 : 6, sg = q ? 8 : 20, R = []; for (let i = 0; i <= n; i++) { const u = i / n, out = [], inn = []; for (let k = 0; k <= sg; k++) { const t = (k / sg) * 2 - 1, a = t, h = 0.138 + 0.01 * t * t + 0.008 * t + u * 0.062, p = point(Math.min(0.225, h), a), c = [0.004, CHIN + 0.115, 0], d = norm3(p, c), T = 0.006 + 0.008 * u + 0.004 * curl(a, h, 7); out.push(p.map((v, j) => v + d[j] * T)); inn.push(p.map((v, j) => v + d[j] * 0.002)); } R.push([...out, ...inn.reverse()]); } b.grid(R, { slot: SLOT.fringe, mat: MAT.hair, bind: fix(B.head), axis: 0.04 }); }
+  if (q < 2) { const n = q ? 3 : 6, sg = q ? 8 : 20, R = []; for (let i = 0; i <= n; i++) { const u = i / n, out = [], inn = []; for (let k = 0; k <= sg; k++) { const t = (k / sg) * 2 - 1, a = t, h = 0.138 + 0.01 * t * t + 0.008 * t + u * 0.062, p = point(Math.min(0.225, h), a), c = [0.004, CHIN + 0.115, 0], d = norm3(p, c), T = 0.006 + 0.008 * u + 0.004 * curl(a, h, 7); out.push(p.map((v, j) => v + d[j] * T)); inn.push(p.map((v, j) => v + d[j] * 0.002)); } R.push([...out, ...inn.reverse()]); } b.grid(R, { slot: SLOT.fringe, mat: MAT.hair, bind: fix(B.head), axis: 0.04 });
+    if (!q) for (let i = 0; i < 34; i++) { const t = ((i + 0.5) / 34) * 2 - 1, w = rnd(), P = [], N = []; for (let k = 0; k < 5; k++) { const u = k / 4, h = 0.203 - u * (0.203 - 0.138 - 0.014 * t * t - 0.009 * t - 0.013 * w), a = t * (0.86 + 0.16 * u) + 0.05 * u, p = point(Math.min(0.225, h), a), d = norm3(p, mid), T = 0.0165 - 0.007 * u + 0.002 * w; P.push(p.map((v, j) => v + d[j] * T)); N.push(d); } lock(P, N, 0.0088 + 0.005 * w, SLOT.fringe); } }
   if (q < 2) {
     b.tube([[-0.1, 1.7, 0], [-0.135, 1.695, 0], [-0.155, 1.65, 0], [-0.15, 1.58, 0], [-0.14, 1.5, 0], [-0.135, 1.42, 0], [-0.13, 1.37, 0]], [[0.012, 0.012], [0.017, 0.016], [0.024, 0.023], [0.029, 0.026], [0.027, 0.022], [0.018, 0.014], [0.004, 0.004]], 10, { soft: 3, slot: SLOT.tail, mat: MAT.hair, bind: ([, y]) => [B.head, B.chest, 0.6 * (1 - smooth(1.38, 1.6, y))] });
     b.solid(new THREE.SphereGeometry(0.041, q ? 7 : 12, q ? 5 : 9).scale(0.85, 0.95, 1.05).translate(-0.088, 1.722, 0), { slot: SLOT.bun, mat: MAT.hair, bind: fix(B.head) });
@@ -148,7 +168,7 @@ function head(b, woman) {
 export function buildBody(woman, q) {
   const b = new Builder(q), T = SLOT, M = MAT, near = q === 0, k = woman ? 0.9 : 1;
   head(b, woman);
-  b.loft([[1.395, 0.07, 0.05, 0.06, 2, -0.018], [1.43, 0.08, 0.055, 0.064, 2, -0.017], [1.455, 0.069, 0.054, 0.061, 2, -0.014], [1.485, 0.058, 0.052, 0.058, 2, -0.01], [1.53, 0.0545, 0.055, 0.057, 2, -0.004], [1.565, 0.055, 0.056, 0.059, 2, 0]].map((r) => r.map((v, i) => (i > 0 && i < 4 ? v * (woman ? 0.86 : 1.02) : v))), 18, { slot: T.base, mat: M.skin, bind: torso });
+  b.loft([[1.395, 0.07, 0.05, 0.06, 2, -0.018], [1.43, 0.08, 0.055, 0.064, 2, -0.017], [1.455, 0.069, 0.054, 0.061, 2, -0.014], [1.485, 0.058, 0.052, 0.058, 2, -0.01], [1.53, 0.0545, 0.055, 0.057, 2, -0.004], [1.565, 0.055, 0.056, 0.059, 2, 0]].map((r) => r.map((v, i) => (i > 0 && i < 4 ? v * (woman ? (i === 1 ? 0.76 : 0.84) : i === 1 ? 0.87 : 0.98) : v))), 18, { slot: T.base, mat: M.skin, bind: torso });
 
   // Tułów: luźna góra (koszulka/koszula), marynarka, bluzka bez rękawów.
   const bust = (p, a) => { if (!woman || Math.cos(a) <= 0) return p; const e = 0.021 * G(p[1] - 1.262, 0.042) * G(Math.abs(p[2]) - 0.066, 0.04); return [p[0] + e, p[1], p[2]]; };
@@ -158,10 +178,10 @@ export function buildBody(woman, q) {
   const grow = (d, o = 0) => (r) => [r[0] + o, r[1] + d, r[2] + d, r[3] + d, ...r.slice(4)];
   // Dekolt schodzi z przodu niżej niż na karku; ściągacz i podwinięty dół mają grubość.
   const crew = (p, a) => { const u = bust(p, a), c = Math.cos(a); return [u[0], u[1] - smooth(1.4, 1.458, u[1]) * (c > 0 ? 0.03 * c * c : 0), u[2]]; }, neck = trunk.at(-1), band = near ? [[neck[0] + 0.0045, neck[1] - 0.0025, neck[2] - 0.001, neck[3] - 0.001, 2, neck[5]], [neck[0] + 0.0065, neck[1] - 0.006, neck[2] - 0.004, neck[3] - 0.004, 2, neck[5]], [neck[0] + 0.002, neck[1] - 0.009, neck[2] - 0.008, neck[3] - 0.008, 2, neck[5]]] : [];
-  const drape = (p, a) => { const u = crew(p, a), y = p[1], f = smooth(1.36, 1.2, y) * (0.0045 * Math.sin(a * 3 + y * 9 + 1) * Math.sin(a * 5 - y * 6) + 0.005 * Math.sin(y * 52 + 2.2 * Math.sin(a * 2 + 0.6)) * G(y - 1.0, 0.075)); return [u[0] + f * Math.cos(a), u[1] - 0.006 * smooth(0.92, 0.86, y) * Math.sin(a * 3 + 1), u[2] + f * Math.sin(a)]; };
+  const drape = (p, a) => { const u = crew(p, a), y = p[1], f = smooth(1.36, 1.2, y) * (0.0045 * Math.sin(a * 3 + y * 9 + 1) * Math.sin(a * 5 - y * 6) + 0.0075 * Math.sin(y * 52 + 2.2 * Math.sin(a * 2 + 0.6)) * G(y - 1.0, 0.075) + 0.0042 * smooth(1.2, 0.92, y) * Math.sin(a * 7 + 1.4 * Math.sin(y * 7) + 0.8)); return [u[0] + f * Math.cos(a), u[1] - 0.006 * smooth(0.92, 0.86, y) * Math.sin(a * 3 + 1), u[2] + f * Math.sin(a)]; };
   const under = near ? [[trunk[0][0] + 0.014, trunk[0][1] - 0.007, trunk[0][2] - 0.007, trunk[0][3] - 0.007, trunk[0][4]]] : [];
-  b.loft([...under, ...trunk, ...band], 28, { slot: T.tee, mat: M.top, bind: torso, girth: 1, shape: near ? drape : crew });
-  if (q < 2) b.loft([...under, ...trunk].map(grow(0.003)), 28, { slot: T.shirt, mat: M.top, bind: torso, girth: 1, shape: near ? drape : crew });
+  b.loft([...under, ...trunk, ...band], near ? 40 : 28, { slot: T.tee, mat: M.top, bind: torso, girth: 1, shape: near ? drape : crew });
+  if (q < 2) b.loft([...under, ...trunk].map(grow(0.003)), near ? 40 : 28, { slot: T.shirt, mat: M.top, bind: torso, girth: 1, shape: near ? drape : crew });
   b.loft([[0.79, 0.186, 0.127, 0.14, 2.5], ...trunk.map(grow(0.011)).map((r) => (r[0] > 1 && r[0] < 1.2 ? [r[0], r[1] + (woman ? 0.008 : 0.003), ...r.slice(2)] : r))], 26, { slot: T.jacket, mat: M.jacket, bind: torso, girth: 1, shape: bust });
   if (q < 2) { // odsłonięte ramiona i dekolt
     b.loft(trunk.filter((r) => r[0] > 1.2 && r[0] < 1.462).map(grow(-0.006)), 24, { slot: T.bust, mat: M.skin, bind: torso, girth: 1, shape: bust });
@@ -187,8 +207,9 @@ export function buildBody(woman, q) {
     b.loft([...(near ? [[hem + 0.012, 0.072 + wide, 0.073 + wide, 0.077 + wide]] : []), [hem, 0.079 + wide, 0.08 + wide, 0.084 + wide], [hem + 0.08, 0.08 + wide * 0.8, 0.083 + wide * 0.8, 0.09 + wide * 0.8], [0.8, 0.086 + wide / 2, 0.092 + wide / 2, 0.106 + wide / 2], [0.9, 0.079, 0.086, 0.108], [0.98, 0.038, 0.045, 0.062]].map((r) => [...r, 2.1]), 16, { slot: T.shorts, mat: M.bottom, ...o });
     b.loft(calf.map((r) => [r[0], r[1] * k * 1.0, r[2] * k, r[3] * k, 2]), 14, { slot: T.legs, mat: M.skin, ...o });
     // But: przekroje wzdłuż stopy.
-    const st = [[-0.079, 0.018, 0.05], [-0.068, 0.034, 0.078], [-0.035, 0.0385, 0.1], [0.0, 0.038, 0.102], [0.035, 0.0395, 0.086], [0.075, 0.045, 0.066], [0.115, 0.0485, 0.055], [0.15, 0.045, 0.049], [0.178, 0.034, 0.04], [0.192, 0.014, 0.03]].filter((_, i) => q < 2 || i % 3 === 0 || i === 9), sg = [20, 8, 5][q];
-    b.grid(st.map(([x, w, h]) => Array.from({ length: sg }, (_, i) => { const a = (i / sg) * Math.PI * 2, c = Math.cos(a), t = Math.sin(a); const y = Math.max(0.001, h * (0.46 + 0.54 * sp(t, 2.9))), lip = 0.0028 * smooth(0.027, 0.02, y); return [x * (woman ? 0.92 : 1), y, side + s * 0.006 * smooth(0, 0.15, x) + sp(c, 2.6) * (w + lip) * (woman ? 0.88 : 1)]; })), { slot: T.base, mat: M.shoe, bind: fix(s < 0 ? B.footL : B.footR), axis: side, capA: true, capB: true });
+    const st = [[-0.079, 0.018, 0.05], [-0.068, 0.034, 0.078], [-0.035, 0.0385, 0.1], [0.0, 0.038, 0.102], [0.035, 0.0395, 0.086], [0.075, 0.045, 0.066], [0.115, 0.0485, 0.055], [0.15, 0.045, 0.049], [0.178, 0.034, 0.04], [0.192, 0.014, 0.03]].filter((_, i) => q < 2 || i % 3 === 0 || i === 9), sg = [28, 8, 5][q];
+    if (near) for (let i = 0; i < 5; i++) { const u = i / 4, x = (0.022 + 0.066 * u) * (woman ? 0.92 : 1), y = 0.0925 - 0.031 * u - 0.004 * u * u, w = 0.021 - 0.002 * u, e = i % 2 ? 1 : -1; b.tube([[x, y - 0.006, side - w], [x + 0.003 * e, y + 0.0025, side - w * 0.4], [x - 0.003 * e, y + 0.0025, side + w * 0.4], [x, y - 0.006, side + w]], [0.0034, 0.0022], 5, { slot: T.base, mat: M.lace, bind: fix(s < 0 ? B.footL : B.footR), axis: side }); } // sznurówki
+    b.grid(st.map(([x, w, h]) => Array.from({ length: sg }, (_, i) => { const a = (i / sg) * Math.PI * 2, c = Math.cos(a), t = Math.sin(a); const y = Math.max(0.001, h * (0.46 + 0.54 * sp(t, 2.9))), lip = 0.0045 * smooth(0.024, 0.0195, y) - 0.0015 * G(y - 0.0245, 0.003); return [x * (woman ? 0.92 : 1), y, side + s * 0.006 * smooth(0, 0.15, x) + sp(c, 2.6) * (w + lip) * (woman ? 0.88 : 1)]; })), { slot: T.base, mat: M.shoe, bind: fix(s < 0 ? B.footL : B.footR), axis: side, capA: true, capB: true });
 
     // Ręka: rękawy, skóra, dłoń.
     const sh = s * J.shoulderZ, a = { bind: arm(s), side: sh, girth: 0.8 }, top = [[1.335, 0.051, 0.057, 0.059, 2, 0, -s * 0.004], [1.375, 0.046, 0.051, 0.055, 2, 0, -s * 0.012], [1.402, 0.035, 0.04, 0.046, 2, 0, -s * 0.024], [1.418, 0.014, 0.02, 0.026, 2, 0, -s * 0.036]], kk = woman ? 0.88 : 1, thin = (r) => [r[0], r[1] * kk, r[2] * kk, r[3] * kk, ...r.slice(4)];
@@ -199,8 +220,8 @@ export function buildBody(woman, q) {
     b.loft([[0.868, 0.0205, 0.027, 0.026], [0.93, 0.0255, 0.031, 0.031], [1.02, 0.035, 0.039, 0.039], [1.075, 0.0375, 0.04, 0.041], [1.125, 0.036, 0.037, 0.039], [1.2, 0.04, 0.044, 0.043], [1.29, 0.044, 0.05, 0.05], [1.345, 0.0475, 0.054, 0.055, 2, 0, -s * 0.003], [1.38, 0.045, 0.051, 0.055, 2, 0, -s * 0.011], [1.408, 0.034, 0.04, 0.045, 2, 0, -s * 0.024], [1.421, 0.012, 0.017, 0.02, 2, 0, -s * 0.036]].map((r) => [r[0], r[1] * (woman ? 0.82 : 0.97), r[2] * (woman ? 0.82 : 0.97), r[3] * (woman ? 0.82 : 0.97), ...r.slice(4)]), 12, { slot: T.arms, mat: M.skin, ...a, capB: true });
     const hb = { slot: T.base, mat: M.skin, bind: arm(s), axis: sh, girth: 0.3 }, hk = woman ? 0.88 : 1, at = (x, y, z) => [x * hk, 0.875 + (y - 0.875) * (woman ? 0.94 : 1), sh + s * z * hk];
     b.loft([[near ? 0.765 : 0.7, near ? 0.0125 : 0.009, near ? 0.041 : 0.022, near ? 0.037 : 0.024, 2.6], [0.8, 0.0145, 0.043, 0.036, 2.6], [0.835, 0.0165, 0.036, 0.032, 2.4], [0.862, 0.0185, 0.028, 0.027, 2.1], [0.885, 0.0205, 0.027, 0.026, 2]].map((r) => [0.875 + (r[0] - 0.875) * (woman ? 0.94 : 1), r[1] * hk, r[2] * hk, r[3] * hk, r[4]]), 12, { ...hb, side: sh, sub: near ? 2 : 1, capA: true });
-    if (near) for (const [x, len, r] of [[0.031, 0.068, 0.0088], [0.0108, 0.078, 0.0092], [-0.0095, 0.073, 0.0088], [-0.0285, 0.056, 0.0078]]) b.tube([at(x, 0.775, 0), at(x * 0.98, 0.775 - len * 0.45, 0.0015), at(x * 0.95, 0.775 - len * 0.82, -0.006), at(x * 0.93, 0.775 - len, -0.012)], [[r, r], [r * 0.98, r * 0.98], [r * 0.88, r * 0.88], [r * 0.5, r * 0.5]], 7, hb);
-    if (q < 2) b.tube([at(0.024, 0.848, -0.004), at(0.046, 0.82, -0.012), at(0.056, 0.79, -0.019), at(0.058, 0.764, -0.023)], [[0.012, 0.012], [0.0125, 0.0115], [0.0102, 0.0098], [0.005, 0.005]], 7, hb);
+    if (near) for (const [x, len, r] of [[0.031, 0.068, 0.0088], [0.0108, 0.078, 0.0092], [-0.0095, 0.073, 0.0088], [-0.0285, 0.056, 0.0078]]) b.tube([at(x, 0.775, 0), at(x * 0.98, 0.775 - len * 0.45, 0.0015), at(x * 0.95, 0.775 - len * 0.82, -0.006), at(x * 0.93, 0.775 - len, -0.012)], [[r * 1.02, r * 1.06], [r * 0.95, r * 0.96], [r * 0.9, r * 0.88], [r * 0.52, r * 0.45]], 8, { ...hb, soft: 3 });
+    if (q < 2) b.tube([at(0.014, 0.853, -0.004), at(0.033, 0.826, -0.012), at(0.0455, 0.799, -0.019), at(0.0485, 0.776, -0.023), at(0.0475, 0.763, -0.0245)], [[0.0125, 0.0135], [0.0135, 0.0135], [0.0108, 0.0102], [0.0098, 0.0088], [0.0052, 0.0045]], 8, { ...hb, soft: 3 });
   }
   // Spódnice: krótka i sukienka za kolano. Fałdy w dole.
   const flare = (n, amt, y0) => (p, a) => { const w = smooth(0.86, y0, p[1]) * amt, r = 1 + w * Math.cos(a * n + 0.7); return [p[0] * r, p[1], p[2] * r]; };

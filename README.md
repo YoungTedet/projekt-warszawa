@@ -23,10 +23,23 @@ Otwórz adres wypisany w terminalu. `npm run data` można pominąć, bo gotowy p
 | N | dzień, złota godzina, noc |
 | 1–8 | szybkie przejście do miejsc (7 to miejscówka na deskę, 8 to skatepark Zagroda) |
 | B | wejście na deskorolkę i zejście z niej |
-| Enter | menu: miejsca, wyzwania, triki, sterowanie, ustawienia |
+| Enter | menu: miejsca, wyzwania, triki, sterowanie, ustawienia, grafika |
 | M | dźwięk |
 | H | pomoc |
 | Esc | uwolnienie kursora |
+
+## Grafika
+
+Przycisk „Grafika” u góry po prawej albo ostatnia zakładka menu (Enter, na padzie Menu / Options). Zmiany widać od razu i zapisują się w przeglądarce.
+
+| Zestaw | Dla kogo |
+|---|---|
+| Automatyczna (domyślna) | obniża jakość, gdy klatki trwają za długo, i ostrożnie ją przywraca |
+| Niska, Średnia | słabsze komputery, praca na baterii |
+| Wysoka | pełny wygląd miasta |
+| Ultra | pełna rozdzielczość ekranu i największe zasięgi |
+
+Zmiana pojedynczej opcji przełącza zestaw na „Własne”. Pole widzenia, limit klatek i licznik klatek nie należą do zestawów, więc działają z każdym. „Przywróć domyślne” wraca do trybu automatycznego. Paski przy opcjach pokazują zmierzony wpływ na płynność; najwięcej daje niższa rozdzielczość.
 
 ## Deskorolka
 
@@ -55,9 +68,15 @@ Deską steruje się gestami stóp: przysiad w jedną stronę i szybki ruch w dru
 | 360 flip, laser flip | start z prawej, przez dół, w górę w lewo; lustrzanie |
 | manual, nose manual | lekko w dół; lekko w górę; ze strzałkami trzymaj Shift, balans W i S |
 
-Ślizg nie ma przycisku: trzeba wskoczyć na krawędź. Wzdłuż wychodzi 50-50, w poprzek boardslide, a lekki ruch w dół lub w górę w locie zmienia je w 5-0 i tailslide albo nosegrind i noseslide. Po czystym lądowaniu przez chwilę można przedłużyć linię manualem albo revertem. Różne triki podnoszą mnożnik, powtórki dają połowę punktów.
+**Ślizgi.** Wystarczy wyskoczyć w stronę murka, ławki lub poręczy: gra sama wyczuwa krawędź i dociąga do niej deskę, w każdym sterowaniu i bez przycisku. Rodzaj wynika z ustawienia deski: wzdłuż wychodzi 50-50, w poprzek boardslide lub lipslide, a z lekkim ruchem gałki stóp w dół lub w górę 5-0 i tailslide albo nosegrind i noseslide. Najlepszy jest skos do 45°; skok wzdłuż w odległości ponad metra, od krawędzi albo wysoko nad nią kończy się zwykłym lądowaniem.
 
-Poziomy trudności (Ustawienia): **łatwy** wybija wysoko, przyciąga do krawędzi i pomaga w balansie, **normalny** sam łapie deskę, a **hardcore** wybija niżej, nie pomaga, a deskę łapie się osobnym pchnięciem gałki. Zapisują się: poziom, sterowanie, ustawienie stóp, rekordy i zaliczone wyzwania (dziesięć miejsc w kwartale).
+W ślizgu balansuje lewa gałka albo A i D. Lekki ruch stopami w dół lub w górę przenosi ciężar na ogon albo nos, a przytrzymanie w bok obraca deskę o 90°. Zeskok to zwykłe ollie albo flip, także z obrotem.
+
+**Krawężniki.** Wjazd z jezdni w wysoki krawężnik zatrzymuje kółka i kończy się glebą; przy prędkości spacerowej deska tylko staje, a pod bardzo małym kątem zsuwa się wzdłuż kamienia. Na chodnik wskakuje się ollie, wjeżdża w manualu z nosem w górze albo obniżeniem przy przejściu lub bramie. Zjazd na jezdnię nie wymaga niczego. Po wysokich krawężnikach da się ślizgać jak po murkach: ollie pod skosem do 45° albo slappy, czyli najazd w przysiadzie pod małym kątem bez wyskoku. Kamień hamuje mocniej niż stal.
+
+ Po czystym lądowaniu przez chwilę można przedłużyć linię manualem albo revertem. Różne triki podnoszą mnożnik, powtórki dają połowę punktów.
+
+Poziomy trudności (Ustawienia): **łatwy** wybija wysoko, mocno przyciąga do krawędzi i pomaga w balansie, **normalny** sam łapie deskę i wyraźnie dociąga do krawędzi, a **hardcore** wybija niżej, nie pomaga, a deskę łapie się osobnym pchnięciem gałki. Zapisują się: poziom, sterowanie, ustawienie stóp, rekordy i zaliczone wyzwania (dziesięć miejsc w kwartale).
 
 ### Sterowanie proste
 
@@ -70,7 +89,8 @@ Do wyboru w ustawieniach. Każdy trik ma własny klawisz, a mysz obraca kamerę.
 | Spacja | przytrzymaj i puść w odpowiednim momencie: ollie |
 | J, K, L, U, O | w powietrzu: kickflip, heelflip, shove-it, varial kickflip, 360 flip; drugie naciśnięcie łapie deskę |
 | G | przytrzymaj w powietrzu: grab; puść, zanim dotkniesz ziemi |
-| E | ślizg; W lub S naciśnięte dopiero w locie: nosegrind i noseslide albo 5-0 i tailslide |
+| W / S nad krawędzią lub w ślizgu | nosegrind i noseslide albo 5-0 i tailslide |
+| E w ślizgu | obraca deskę wzdłuż lub w poprzek; samo wejście w ślizg klawisza nie potrzebuje |
 | Q | manual (z W: nose manual), balans W / S |
 | C | revert tuż po lądowaniu |
 
@@ -84,7 +104,7 @@ Po poręczach, ławkach, peronach, niskich murkach, cokołach i cembrowinach fon
 
 W Zagrodzie rampy działają jak prawdziwe: pod górę tracisz prędkość, a rozpęd wyrzuca z krawędzi w powietrze.
 
-Liczy się wyczucie: za niskie wybicie, niedokręcony obrót albo utrata balansu kończą się glebą, a gra pisze, co poszło nie tak.
+Liczy się wyczucie: za niskie wybicie, niedokręcony obrót albo utrata balansu kończą się glebą, a gra pisze, co poszło nie tak. Po upadku deska odjeżdża osobno, postać wstaje i dobiega do niej; ten sam przycisk co przysiad skraca zbieranie się.
 
 ## Testy
 
@@ -92,7 +112,7 @@ Liczy się wyczucie: za niskie wybicie, niedokręcony obrót albo utrata balansu
 npm test
 ```
 
-Automatyczny tester przechodzi z Ronda ONZ na Rondo Dmowskiego i z powrotem, wypuszcza 600 losowych piechurów i wypisuje współrzędne miejsc, w których gracz się blokuje lub przenika przez ściany. Pozostałe testy szukają pokrywających się powierzchni i brył bez podparcia, sprawdzają triki botem oraz pilnują ruchu ulicznego (kolizje, czerwone światła, korki).
+Automatyczny tester przechodzi z Ronda ONZ na Rondo Dmowskiego i z powrotem, wypuszcza 600 losowych piechurów i wypisuje współrzędne miejsc, w których gracz się blokuje lub przenika przez ściany. Pozostałe testy szukają pokrywających się powierzchni i brył bez podparcia, sprawdzają triki botem, pilnują ruchu ulicznego (kolizje, czerwone światła, korki) oraz ustawień grafiki (zapis, zestawy, tryb automatyczny).
 
 Architektura, układ współrzędnych oraz instrukcje dodania landmarku i powiększenia mapy są w [CLAUDE.md](CLAUDE.md).
 

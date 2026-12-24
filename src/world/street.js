@@ -5,6 +5,8 @@ import { SIGNS } from '../data/streetscape.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { printAtlas, PrintBuilder, ART, TIMETABLE_CELL } from './print.js';
 import { buildHedges } from './hedge.js';
+import { fotoUv, fotoCrop } from './grafiki.js';
+import { PLAKATY, SZEROKIE, posterAt } from '../data/grafiki.js';
 import { unpack } from '../data/load.js';
 import { FENCE_WIDTH } from '../data/props.js';
 import { gateAt } from '../landmarks/metro.js';
@@ -83,7 +85,7 @@ const pick = (x, z, n) => Math.abs(Math.round(x * 13.7 + z * 7.9)) % n;
 export function buildStreet(tile, streets = []) {
   if (typeof document === 'undefined') return [];
   const A = printAtlas(streets), S = new Stamp(), P = new PrintBuilder(), props = readProps(tile.props), out = [], bikes = [], pots = [], F = (p, u, v) => [p.x + u * Math.cos(p.a) - v * Math.sin(p.a), p.z + u * Math.sin(p.a) + v * Math.cos(p.a)];
-  const both = (x, y, z, a, w, h, cell, glow, off) => { for (const q of [0, Math.PI]) P.quad(x + Math.cos(a + q) * off, y, z + Math.sin(a + q) * off, a + q, w, h, cell, glow); };
+  const both = (x, y, z, a, w, h, cell, glow, off, foto) => { for (const q of [0, Math.PI]) P.quad(x + Math.cos(a + q) * off, y, z + Math.sin(a + q) * off, a + q, w, h, cell, glow, foto); };
 
   const signs = tile.signs ?? [], plates = tile.plates ?? [];
   for (let i = 0; i < signs.length; i += 4) {
@@ -109,10 +111,13 @@ export function buildStreet(tile, streets = []) {
       const [x, z] = F(p, -L / 2 - 0.35, ENTRANCE_WIDTH / 2 + 0.12); S.add(MODEL.msi, x, z, 0, metro ? 0.35 : 0); if (metro) both(x, 3.55, z, p.a, 0.8, 0.8, A.sign[ART.METRO], 1, 0.06); else both(x, 2.7, z, p.a, 0.6, 0.6, A.sign[SIGNS.SUBWAY], 0, 0.05);
     } else if (p.type === PROP.RACK) { if (pick(p.x, p.z, 100) < 34) { const [x, z] = F(p, 0.1, 0.17); bikes.push([x, z, p.a + (pick(p.z, p.x, 2) ? Math.PI : 0) + 0.05, FRAMES[pick(p.x + 3, p.z, FRAMES.length)]]); } }
     else if (p.type === PROP.RENTAL) { S.add(MODEL.dock, p.x, p.z, p.a); if (pick(p.x, p.z, 10) < 7) { const [x, z] = F(p, -0.62, 0); bikes.push([x, z, p.a, RENT]); } }
-    else if (p.type === PROP.COLUMN) P.wrap(p.x, p.z, 0.592, 0.42, 2.78, [0, 1, 2].map((k) => A.poster[(k + pick(p.x, p.z, 5)) % 5]), 0.25);
-    else if (p.type === PROP.BILLBOARD) both(p.x, 3, p.z, p.a + Math.PI / 2, p.len * 0.98, 2.1, A.poster[pick(p.x, p.z, 5)], 0.3, 0.09);
+    else if (p.type === PROP.COLUMN) { // dwa rzędy plakatów: cztery duże u góry, pięć mniejszych pod nimi
+      const s = posterAt(p.x, p.z), row = (y0, y1, n, from, fill, turn) => P.wrap(p.x, p.z, 0.592, y0, y1, Array.from({ length: n }, (_, k) => A.poster[(k + from + pick(p.x, p.z, 5)) % 5]), 0.25, { fill, turn, fotos: Array.from({ length: n }, (_, k) => fotoUv(PLAKATY[(s + (from + k) * 5) % PLAKATY.length])) });
+      row(1.44, 2.77, 4, 0, 0.95, 0); row(0.42, 1.41, 5, 4, 0.885, 0.4);
+    }
+    else if (p.type === PROP.BILLBOARD) both(p.x, 3, p.z, p.a + Math.PI / 2, p.len * 0.98, 2.1, A.poster[pick(p.x, p.z, 5)], 0.3, 0.09, fotoCrop(SZEROKIE[pick(p.x, p.z, SZEROKIE.length)], (p.len * 0.98) / 2.1));
     else if (p.type === PROP.SHELTER) {
-      for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.65), 1.28), p.a + k, 1.1, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1);
+      for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.65), 1.28), p.a + k, 1.1, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1, fotoUv(PLAKATY[(posterAt(p.x, p.z) + (k ? 7 : 0)) % PLAKATY.length]));
       P.quad(...at(F(p, -1.2, 0.03), 1.5), p.a + Math.PI / 2, 0.62, 0.93, A.poster[TIMETABLE_CELL]); const [x, z] = F(p, -2.55, 1.45); S.add(POST, x, z, 0); both(x, 2.68, z, p.a, 0.55, 0.55, A.sign[ART.STOP], 0, 0.035);
     }
   }

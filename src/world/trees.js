@@ -127,9 +127,11 @@ const GEOMETRY = (() => { // [bliski, daleki, najdalszy]
 
 // ---------- materiały ----------
 const uTreeLod = { value: new THREE.Vector4(0, 0, 0, -1) }; // środek i promień strefy pełnych modeli
+let reach = 1; const uTreeK = { value: 1 }; // mnożnik wszystkich zasięgów drzew (opcje graficzne) i jego odwrotność w shaderze
+export function setTrees(k) { reach = k; uTreeK.value = 1 / k; dirty = true; }
 const lin = (c) => { const q = new THREE.Color(c); return `vec3(${q.r.toFixed(4)}, ${q.g.toFixed(4)}, ${q.b.toFixed(4)})`; }, N = SPECIES.length, arr = (type, f) => `const ${type} ${f[0]}[${N}] = ${type}[${N}](${SPECIES.map(f[1]).join(', ')});`;
 const READ = `
-  uniform highp sampler2D tModel; uniform float uTime; uniform vec4 uTreeLod;
+  uniform highp sampler2D tModel; uniform float uTime, uTreeK; uniform vec4 uTreeLod;
   ${arr('float', ['S_R', (s) => s.r.toFixed(3)])}
   float tHash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   vec4 model(int k, int row){ return texelFetch(tModel, ivec2(gl_VertexID, 3 * k + row), 0); }
@@ -143,7 +145,7 @@ const HEAD = 'int kind = int(instanceColor.x * 0.25); vec3 org = instanceMatrix[
 const LEAF_SUN = `
   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1 && defined(SHADOWMAP_TYPE_PCF)
     float leafSun(){
-      if (kwSunDir.w > 0.5) return 1.; // nocą mapy cieni są wyłączone
+      if (kwSunDir.w > 0.5 || kwShade.y < -0.5) return 1.; // nocą i przy wyłączonych cieniach map nie ma
       float phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2; vec2 d = vec2(cos(phi), sin(phi)); vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(b.xy - 0.5);
       if (kwShade.y > 0.5 && max(q.x, q.y) < 0.48) return 0.5 * (kwTap(directionalShadowMap[1], b, d * 0.30, kwRight.w, vec2(0.), 0.7) + kwTap(directionalShadowMap[1], b, -d * 0.12, kwRight.w, vec2(0.), 0.7));
       if (min(min(a.x, a.y), min(1. - a.x, 1. - a.y)) < 0.) return 1.;
@@ -154,13 +156,13 @@ function makeMaterial(far) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: 0.5, alphaToCoverage: true });
   m.customProgramCacheKey = () => `tree-${far}`;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uTreeLod, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
+    Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${READ} varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine;
         ${arr('vec3', ['S_TINT', (s) => lin(s.tint)])} ${arr('vec3', ['S_BARK', (s) => lin(s.bark[0])])} ${arr('vec4', ['S_UV', (s) => `vec4(${tileUV(s.tile).map((v) => v.toFixed(5)).join(', ')})`])} ${arr('float', ['S_KIND', (s) => `${s.bark[1]}.`])}`)
       .replace('#include <beginnormal_vertex>', `${HEAD}
-        vec4 q2 = model(kind, 2), q0 = vec4(0.), q1 = vec4(0., 1., 0., 0.); float D = distance(org, cameraPosition), grow = 0.; vec4 mid = viewMatrix * vec4(org + vec3(0., 0.55 * length(instanceMatrix[1].xyz), 0.), 1.); float rad = 0.62 * length(instanceMatrix[1].xyz) + 1.; vec2 lens = vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
+        vec4 q2 = model(kind, 2), q0 = vec4(0.), q1 = vec4(0., 1., 0., 0.); float D = distance(org, cameraPosition) * uTreeK, grow = 0.; vec4 mid = viewMatrix * vec4(org + vec3(0., 0.55 * length(instanceMatrix[1].xyz), 0.), 1.); float rad = 0.62 * length(instanceMatrix[1].xyz) + 1.; vec2 lens = vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
         bool gone = ${far ? 'distance(org, uTreeLod.xyz) < uTreeLod.w || ' : ''}mid.z > rad || any(greaterThan(abs(mid.xy) * lens, vec2(max(-mid.z, 0.)) + rad * sqrt(1. + lens * lens))), card = q2.w > -0.5;
         if (card && !gone) { // ile kart zostaje w tej odległości i o ile rosną
           float n = ${CARDS}. * pow(${(FAR / CARDS).toFixed(4)}, clamp((D - 21.) / ${(NEAR - 8 - 21).toFixed(1)}, 0., 1.)) * pow(${(DIST / FAR).toFixed(4)}, clamp((D - 105.) / ${(DIST_AT - 8 - 105).toFixed(1)}, 0., 1.));
@@ -229,7 +231,7 @@ const nearMaterial = makeMaterial(false), farMaterial = makeMaterial(true);
 const depthMaterial = new THREE.MeshDepthMaterial();
 depthMaterial.customProgramCacheKey = () => 'tree-shadow';
 depthMaterial.onBeforeCompile = (sh) => {
-  Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uTreeLod, tModel: { value: modelTexture }, tGrain: GRASS_UNIFORMS.tGrain });
+  Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tModel: { value: modelTexture }, tGrain: GRASS_UNIFORMS.tGrain });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${READ} varying vec4 dPos;`)
     .replace('#include <begin_vertex>', `${HEAD} float type = model(kind, 2).w; bool gone = type > -1.5; vec4 q0 = vec4(0.); if (!gone) q0 = model(kind, 0); vec3 transformed = shaped(q0.xyz, S_R[kind], ph, org.xz);`)
     .replace('#include <project_vertex>', '#include <project_vertex>\ndPos = vec4((instanceMatrix * vec4(transformed, 1.)).xyz, q0.w); if (gone) gl_Position = vec4(2., 2., 2., 1.);');
@@ -248,8 +250,8 @@ function refill(camera) {
   const e = camera.matrixWorld.elements, x = e[12], y = e[13], z = e[14];
   if (!dirty && Math.hypot(x - last.x, y - last.y, z - last.z) < 5) return;
   dirty = false; last.set(x, y, z);
-  const { m, c } = all, M = nearMesh.instanceMatrix, C = nearMesh.instanceColor, cap = M.count, near = []; let n = 0;
-  for (let i = 0; i < m.length; i += 16) { const d = Math.hypot(m[i + 12] - x, y, m[i + 14] - z); if (d < NEAR) near.push([d, i]); }
+  const { m, c } = all, M = nearMesh.instanceMatrix, C = nearMesh.instanceColor, cap = M.count, near = [], R = NEAR * reach; let n = 0;
+  for (let i = 0; i < m.length; i += 16) { const d = Math.hypot(m[i + 12] - x, y, m[i + 14] - z); if (d < R) near.push([d, i]); }
   near.sort((a, b) => a[0] - b[0]); // od najbliższych: zasłonięte liście odpadają na teście głębi
   for (const [, i] of near) { if (n >= cap) break; const t = (i / 16) * 3;
     for (let q = 0; q < 16; q++) M.array[n * 16 + q] = m[i + q];
@@ -257,7 +259,7 @@ function refill(camera) {
     n++;
   }
   M.clearUpdateRanges(); C.clearUpdateRanges(); M.addUpdateRange(0, n * 16); C.addUpdateRange(0, n * 3); M.needsUpdate = C.needsUpdate = true;
-  pending = { n, zone: new THREE.Vector4(x, 0, z, Math.sqrt(Math.max(0, NEAR * NEAR - y * y))) };
+  pending = { n, zone: new THREE.Vector4(x, 0, z, Math.sqrt(Math.max(0, R * R - y * y))) };
 }
 function makeNear() {
   const m = nearMesh = new THREE.InstancedMesh(GEOMETRY[0], nearMaterial, 900);
@@ -277,14 +279,14 @@ const KNOWN = [
   [K.iglak, list('-28,-387 -284,645 -621,360 -544,283 -544,282 -545,281 -546,279 -546,278 -547,277 -547,276 -635,165 -636,167 -638,166 -637,168 -639,168 -642,168 -632,161 -633,159 -634,158 -634,156 -635,155 -635,153 -639,142 -639,140 -640,139 -641,137 -641,134 -644,128 -641,127 -639,127 -640,124 -651,119 -652,118 -654,119 -658,120 -661,121 -662,121 -59,-378 -62,-375 -59,-375 -89,-405 -86,-402 -89,-402 -31,-390 -32,-386 -75,-419 -62,-362 311,502 -56,-108 -55,-104 -54,-100 -51,-94 -50,-90 -9,-127 -7,-123 -6,-119 -4,-116 -2,-109 -1,-106 1,-101')],
 ];
 const known = new Map(KNOWN.flatMap(([k, pts]) => pts.map((p) => [`${p[0]},${p[1]}`, k])));
-const YOUNG = { x: 215, z: -65, r: 150 }; // nowe nasadzenia placu Centralnego i okolic muzeum
+const YOUNG = { x: 215, z: -65, all: 95, r: 150 }; // nowe nasadzenia placu Centralnego i okolic muzeum: na samym placu wyłącznie młode, dalej przewaga
 const pick = (one, ...table) => { for (const [k, p] of table) if ((one -= p) < 0) return K[k]; return K[table[0][0]]; };
 // Dobór gatunku: ulice kwartału mają szpalery jednego lub dwóch gatunków, park starodrzew, reszta miasta skupiska po ok. 46 m.
 // Al. Jana Pawła II: platany i klony według opisu przebudowy; pozostałe szpalery przyjęte (docs/referencje-zielen.md).
 function pickSpecies(x, z) {
   const hit = known.get(`${Math.round(x)},${Math.round(z)}`); if (hit !== undefined) return hit;
   const u = x * 0.9455 - z * 0.3256, v = x * 0.3256 + z * 0.9455, one = rand(), g = hash(Math.floor(x / 46), Math.floor(z / 46)), inU = u > -430 && u < 290, inV = v > -345 && v < 405;
-  if (Math.hypot(x - YOUNG.x, z - YOUNG.z) < YOUNG.r && one < 0.7) return K.młode;
+  const young = Math.hypot(x - YOUNG.x, z - YOUNG.z); if (young < YOUNG.all || (young < YOUNG.r && one < 0.7)) return K.młode;
   if (inV && Math.abs(u + 391) < 36) return pick(one, [g < 0.55 ? 'platan' : 'klon', 0.72], ['młode', 0.2], ['klon', 0.08]);
   if (inV && Math.abs(u - 247) < 36) return pick(one, ['lipa', 0.68], ['młode', 0.24], ['klon', 0.08]);
   if (inU && Math.abs(v + 309) < 30) return pick(one, ['lipa', 0.62], ['klon', 0.18], ['młode', 0.2]);
@@ -327,7 +329,7 @@ export function buildTrees(tile, key) {
   m.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); m.boundingSphere.radius += 7;
   m.customDepthMaterial = depthMaterial; m.castShadow = m.receiveShadow = true; m.name = 'drzewa';
   m.onBeforeShadow = (r, q, cam, light, g) => g.setDrawRange(0, BODY); m.onAfterShadow = (r, q, cam, light, g) => g.setDrawRange(BODY, Infinity);
-  m.userData.lod = { at: DIST_AT, near: GEOMETRY[1], far: GEOMETRY[2] };
+  m.userData.lod = { get at() { return DIST_AT * reach; }, own: true, near: GEOMETRY[1], far: GEOMETRY[2] };
   group.add(m); dirty = true;
   if (!nearMesh) group.add(makeNear());
   return group;

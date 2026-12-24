@@ -1,0 +1,32 @@
+// Ustawienia grafiki bez przeglądarki: zapis, uszkodzone dane, zestawy, „Własne” oraz tryb automatyczny na udawanym komputerze.
+import { Graphics, OPTIONS, PRESETS, LADDER } from '../src/graphics.js';
+import { Quality, Pace } from '../src/quality.js';
+let bad = 0; const ok = (name, v) => { if (!v) bad++; console.log(`${v ? 'ok ' : 'BŁĄD'} ${name}`); };
+const memory = (start) => { let v = start ?? null; return { getItem: () => v, setItem: (_, x) => { v = x; }, get raw() { return v; } }; }, make = (store = memory(), dpr = 2) => new Graphics({ store, dpr: () => dpr });
+
+{ const g = make(); ok('start: automatyczna, wartości ze szczebla Wysoka', g.auto && g.get('res') === 0.75 && g.get('ao') === 2); }
+for (const junk of ['', '{', 'null', '7', '"x"', '[]', '{"preset":"kosmos"}', '{"preset":"wlasne","set":{"aa":99,"res":"NaN","glass":0},"own":{"fov":5,"limit":60}}', '{"set":null,"own":3}']) {
+  const g = make(memory(junk)); ok(`uszkodzony zapis ${junk.slice(0, 24)}`, OPTIONS.every((o) => o.v.includes(g.get(o.id)))); }
+{ const g = new Graphics({ store: { getItem() { throw new Error('zakaz'); }, setItem() { throw new Error('zakaz'); } }, dpr: () => 2 }); g.set('aa', 0); ok('brak dostępu do pamięci nie zatrzymuje gry', g.get('aa') === 0); }
+{ const s = memory(), g = make(s); g.use('niska'); g.set('fov', 85); ok('pole widzenia nie zmienia zestawu', g.preset === 'niska'); g.set('ao', 2);
+  ok('pojedyncza opcja przełącza na Własne i zachowuje resztę', g.preset === 'wlasne' && g.get('trees') === 0 && g.get('ao') === 2);
+  const h = make(s); ok('zapis wraca po ponownym starcie', h.preset === 'wlasne' && h.get('ao') === 2 && h.get('trees') === 0 && h.get('fov') === 85); h.reset(); ok('przywrócenie domyślnych', h.auto && h.get('fov') === 70 && make(s).auto); }
+{ let n = 0; const g = make(); g.on((_, d) => { n += d.length; }); g.use('wysoka'); ok('przejście z automatycznej na Wysoką nic nie przebudowuje', n === 0); for (const p of PRESETS) g.use(p.id); for (const o of OPTIONS) for (const v of o.v) g.set(o.id, v); ok('każda opcja przyjmuje każdą wartość', OPTIONS.every((o) => g.get(o.id) === o.v.at(-1))); }
+ok('ekran zwykłej gęstości nie schodzi poniżej 75%', LADDER.every((_, i) => { const g = make(memory(), 1); g.step(i); return g.get('res') >= 0.75; }));
+
+// Udawany komputer: czas pracy klatki zależy od szczebla, a ekran pokazuje ją co pełny okres odświeżania.
+const COST = [0.45, 0.55, 0.62, 0.72, 0.85, 1];
+function play(full, seconds, { hz = 60, limit = 0, floor = 0, later = null } = {}) {
+  const g = make(); if (limit) g.set('limit', limit); const q = new Quality(g), step = 1000 / hz; let t = 0, turns = 0, up = 0, was = g.rung;
+  while (t < seconds * 1000) { const work = Math.max(floor, (later && t > later[0] * 1000 ? later[1] : full) * COST[g.rung]) * (0.96 + 0.08 * Math.abs(Math.sin(t))); let ms = Math.ceil(work / step - 0.02) * step; if (limit) ms = Math.max(ms, 1000 / limit); t += ms; q.tick(ms); if (g.rung !== was) { turns++; if (g.rung > was) up++; was = g.rung; } }
+  return { rung: g.rung, turns, up };
+}
+{ const r = play(12, 600); ok(`szybki komputer zostaje na górze (${r.turns} zmian)`, r.rung === 5 && r.turns === 0); }
+{ const r = play(22, 1800); ok(`średni komputer: szczebel ${r.rung}, ${r.turns} zmian w 30 minut`, r.rung >= 2 && r.rung <= 3 && r.turns <= 16); }
+{ const r = play(60, 600); ok(`słaby komputer schodzi na dół (szczebel ${r.rung})`, r.rung <= 1); }
+{ const r = play(30, 900, { floor: 30 }); ok(`spowolnienie niezależne od grafiki nie psuje obrazu (szczebel ${r.rung}, ${r.turns} zmian)`, r.rung === 5 && r.turns <= 6); }
+{ const r = play(22, 600, { limit: 30 }); ok('limit 30 klatek nie obniża jakości', r.rung === 5 && r.turns === 0); }
+{ const r = play(30, 900, { later: [120, 10] }); ok(`po ustąpieniu obciążenia jakość wraca (szczebel ${r.rung})`, r.rung === 5); }
+{ const g = make(); g.use('ultra'); const q = new Quality(g); for (let i = 0; i < 9000; i++) q.tick(50); ok('ręczny zestaw zostaje nietknięty', g.preset === 'ultra' && g.get('res') === 1); }
+for (const [hz, limit] of [[60, 30], [60, 60], [120, 60], [120, 30], [144, 60], [120, 120], [60, 120], [120, 0]]) { const p = new Pace(); let n = 0; for (let i = 0; i < hz * 20; i++) if (p.due((i * 1000) / hz + 0.6 * Math.sin(i * 7), limit)) n++; const fps = n / 20, want = Math.min(hz, limit || hz); ok(`ekran ${hz} Hz, limit ${limit || 'brak'}: ${fps} klatek`, Math.abs(fps - want) < 1); }
+console.log(bad ? `Błędy: ${bad}` : 'Ustawienia grafiki: wszystko w porządku'); process.exit(bad ? 1 : 0);
