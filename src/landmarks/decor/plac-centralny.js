@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { NOISE } from '../../world/noise.js';
+import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { inPolygon, bounds } from '../../geo/polygon.js';
 import { PAVING, FOUNTAIN, SLABS, BEDS } from './plac-centralny-dane.js';
@@ -17,7 +18,7 @@ const HALF = [7.4, 6.6, 6.4], F = (v) => v.toFixed(2);
 const streetGlsl = STREETS.map((s, i) => s.slice(1).map((p, k) => `d = min(d, seg(gp, vec2(${s[k].map(F)}), vec2(${p.map(F)})) - ${F(HALF[i])});`).join('\n')).join('\n');
 
 const COMMON = `
-  varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; ${NOISE}
+  varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; ${NOISE} ${TEX_GLSL}
   float gpw; float fade(float q){ return 1. - smoothstep(0.25, 0.9, gpw * q); }
   float seg(vec2 p, vec2 a, vec2 b){ vec2 e = b - a, w = p - a; return length(w - e * clamp(dot(w, e) / dot(e, e), 0., 1.)); }
   // Układ cegiełkowy: x = odcień płyty 0…1, y = fuga 0…1.
@@ -28,7 +29,7 @@ function groundMaterial(kind, body, uniforms) {
   const m = new THREE.MeshLambertMaterial({ depthWrite: false });
   m.customProgramCacheKey = () => `plac-${kind}`;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uSkyTop = uniforms.uSkyTop; sh.uniforms.uSkyLow = uniforms.uSkyLow;
+    Object.assign(sh.uniforms, texUniforms); sh.uniforms.uSkyTop = uniforms.uSkyTop; sh.uniforms.uSkyLow = uniforms.uSkyLow;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}${kind === 'wykop' ? `\nconst float LV[56] = float[56](${LEVELS.map(F).join(', ')});` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n{ gpw = max(length(dFdx(gp)), length(dFdy(gp))); vec2 lp = mat2(0.342, -0.9397, 0.9397, 0.342) * gp; vec3 col = vec3(0.4); float d = 1e3; ${body} diffuseColor.rgb = col; }`)
@@ -43,17 +44,25 @@ const GREEN_SLABS = (joint, wide = 0.62, long = 1.25) => `{ vec2 q = vec2(lp.y, 
 const PAVE = `
   ${streetGlsl}
   float big = nFbm(gp * 0.13), pal = dot(gp - vec2(12.5, 5.7), vec2(-0.9397, 0.342)); // pal: odległość od osi Pałacu (ujemna ku Marszałkowskiej)
-  if (pal > -88. && d > 0.) { // górny plac: jasne płyty i ciemna krata co 7,5 m; Złota przecina go pasem kostki
-    vec2 s = bricks(vec2(lp.y, lp.x), vec2(1.5, 0.75), 0.006, 0.5); col = vec3(0.475, 0.47, 0.455) * (0.88 + 0.24 * mix(0.5, s.x, fade(1.))) * (1. - 0.28 * s.y * fade(5.));
-    vec2 g = abs(fract(vec2(lp.x + 1.2, pal) / 7.5) - 0.5) * 7.5; float w = gpw * 0.7, band = 1. - smoothstep(0.24 - w, 0.24 + w, 3.75 - max(g.x, g.y)); col = mix(col, vec3(0.17, 0.17, 0.175) * (0.9 + 0.2 * s.x), band * 0.9);
+  float tex = texOn(); vec2 tp = vec2(lp.x + 1.2, pal), tx = dFdx(tp), ty = dFdy(tp);
+  if (pal > -88. && d > 0.) { // górny plac: sześć jasnych płyt 0,75 m między ciemnymi pasami 0,30 m, fugi na wprost (zdjęcia z 12.04.2026 w docs/referencje-plac-centralny.md)
+    vec2 q = mod(tp, 4.8) - 0.30, n = floor(tp / 4.8); float w = gpw * 0.7, tone;
+    vec2 on = smoothstep(vec2(-w), vec2(w), min(q, 4.5 - q)); float slab = on.x * on.y; // 0 = pas, 1 = pole z płytami
+    vec2 c = floor(q / 0.75) + n * 7., e = (0.5 - abs(fract(q / 0.75) - 0.5)) * 0.75; float h = nHash(c + 3.7), h2 = nHash(c + 19.1), near = fade(1.6);
+    col = vec3(0.475, 0.468, 0.452) * (1. + near * (0.20 * (h - 0.5))) * mix(vec3(1.), mix(vec3(0.95, 0.99, 1.05), vec3(1.06, 1., 0.90), h2), 0.75 * near); // szare i ciepłe płyty na przemian
+    float grit = nVal(gp * 5.3), j = 1. - smoothstep(0.003 - w, 0.003 + w, min(e.x, e.y)), rim = 1. - smoothstep(0., 0.05 + 0.05 * grit, min(e.x, e.y));
+    col *= (1. - 0.42 * j * fade(5.)) * (1. - 0.12 * rim * grit * fade(5.)) * (0.92 + 0.16 * big) * (1. - 0.10 * smoothstep(0.55, 0.75, nFbm(gp * 1.7)) * fade(2.));
+    vec2 bq = q.x < 0. ? vec2(tp.y, q.x + 0.30) : vec2(tp.x, q.y + 0.30); float bl = (0.5 - abs(fract(bq.x / 0.6) - 0.5)) * 0.6; tone = nHash(vec2(floor(bq.x / 0.6), q.x < 0. ? 5. : 9.) + n);
+    vec3 dark = vec3(0.150, 0.152, 0.155) * (0.88 + 0.24 * mix(0.5, tone, fade(2.))) * (1. - 0.4 * (1. - smoothstep(0.003 - w, 0.003 + w, bl)) * fade(5.));
+    col = mix(dark, col, slab); if (tex > 0.) col *= mix(1., texCell(${TEX.granit}, tp, slab > 0.5 ? c : n, tx, ty).x, 0.60 * tex * (1. - smoothstep(0.006, 0.03, gpw)));
   } else if (pal > -91.2 && pal < -88.) { // stopnie między placem górnym i dolnym
     float q = fract((pal + 91.2) / 0.64), w = gpw / 0.64; col = vec3(0.49, 0.485, 0.47) * mix(0.86, 1.12, smoothstep(0.1 - w, 0.1 + w, q)) * (0.95 + 0.1 * nVal(gp * 3.));
   } else if (d < 0.) { // jezdnie dawnych ulic: drobna kostka granitowa
-    vec2 s = bricks(vec2(lp.y, lp.x), vec2(0.24, 0.13), 0.008, 0.5); col = vec3(0.475, 0.47, 0.455) * (0.78 + 0.44 * mix(0.5, s.x, fade(5.))) * (1. - 0.38 * s.y * fade(9.));
-    col *= 0.90 + 0.2 * big; float w = gpw * 0.7; col = mix(col, vec3(0.55, 0.545, 0.53), 1. - smoothstep(0.32 - w, 0.32 + w, abs(d + 0.4)));
+    vec2 s = bricks(vec2(lp.y, lp.x), vec2(0.24, 0.13), 0.008, 0.5); col = vec3(0.475, 0.47, 0.455) * (0.78 + 0.44 * mix(0.5, s.x, fade(5.))) * (1. - 0.50 * s.y * fade(9.));
+    col *= 0.90 + 0.2 * big; if (tex > 0.) col *= mix(1., texWide(${TEX.granit}, tp, tx, ty).x, 0.50 * tex * (1. - smoothstep(0.006, 0.03, gpw))); float w = gpw * 0.7; col = mix(col, vec3(0.55, 0.545, 0.53), 1. - smoothstep(0.32 - w, 0.32 + w, abs(d + 0.4)));
   } else { // pola między ulicami: płyty w kilku odcieniach szarości i różu
     vec2 s = bricks(vec2(lp.y, lp.x), vec2(1.05, 0.52), 0.007, 0.41); float t = mix(0.5, s.x, fade(1.4));
-    col = mix(vec3(0.20, 0.196, 0.192), vec3(0.315, 0.308, 0.298), t); float pick = fract(s.x * 7.3), near = fade(1.4); col = mix(col, vec3(0.315, 0.262, 0.240), step(0.66, pick) * 0.8 * near); col = mix(col, vec3(0.115, 0.115, 0.118), step(pick, 0.16) * 0.85 * near); col = mix(col, vec3(0.245, 0.231, 0.223), 0.4 * (1. - near)); col *= (1. - 0.32 * s.y * fade(5.)) * (0.92 + 0.16 * big);
+    col = mix(vec3(0.20, 0.196, 0.192), vec3(0.315, 0.308, 0.298), t); float pick = fract(s.x * 7.3), near = fade(1.4); col = mix(col, vec3(0.315, 0.262, 0.240), step(0.66, pick) * 0.8 * near); col = mix(col, vec3(0.115, 0.115, 0.118), step(pick, 0.16) * 0.85 * near); col = mix(col, vec3(0.245, 0.231, 0.223), 0.4 * (1. - near)); col *= (1. - 0.32 * s.y * fade(5.)) * (0.92 + 0.16 * big); if (tex > 0.) col *= mix(1., texWide(${TEX.granit}, tp, tx, ty).x, 0.60 * tex * (1. - smoothstep(0.006, 0.03, gpw)));
   }
   // Pole z płyt odzyskanych z placu Defilad, z trawą w fugach, na wschód od trybuny.
   { vec2 t = mat2(0.342, -0.9397, 0.9397, 0.342) * (gp - vec2(${F(TRIBUNE.x)}, ${F(TRIBUNE.z)})); if (abs(t.x + 3.) < 9.6 && abs(t.y + 24.) < 14.) { ${GREEN_SLABS('0.055', 1.2, 0.9)} col = mix(col * 1.5, vec3(0.30, 0.25, 0.23), 0.25); } }

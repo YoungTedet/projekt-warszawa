@@ -31,3 +31,10 @@ Odczytane osobnym zapytaniem 24.12.2026 i wpisane ręcznie w `src/landmarks/pomn
 - Wykop: siatka głębokości 8 × 7 pól, sprzęt i kontenery ustawione orientacyjnie. Wzór parkanu to własna grafika.
 - Wnętrze parteru muzeum, treść wystawy na stojakach, rośliny w misach i na żwirowych rabatach.
 - Napis „MUZEUM”: własne proste litery, bez logo.
+
+## Płyty górnego placu (dziedziniec przed głównym wejściem)
+
+- „Teatr Studio w Warszawie 2016.jpg” pokazuje ten sam dziedziniec: portyk skrzydła północnego, korpus Pałacu po lewej, Marszałkowska po prawej. „Defilad Square in Warsaw, 2026 (1)” i „(2)” (12.04.2026) potwierdzają, że krata przetrwała przebudowę.
+- Ze zdjęć: płyty prawie kwadratowe, fugi na wprost, sześć płyt między ciemnymi pasami w obu kierunkach, odcienie szare i ciepłe na przemian, pas także z płyt.
+- Oszacowane według wzrostu ludzi na zdjęciu: płyta 0,75 m, pas 0,30 m, krata co 4,8 m. Położenie kraty względem Pałacu jest przybliżone.
+- Duże płyty z pasami jasnej kostki na alei od strony Dworca Śródmieście to osobna nawierzchnia (`referencje-film.md`).

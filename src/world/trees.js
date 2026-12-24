@@ -72,9 +72,11 @@ function grow(S, order) {
     limbs.push({ at, r: R * (0.50 - 0.25 * t) });
     const size = S.r * S.k * (0.75 + 0.35 * S.prof(t)), side = V(-Math.sin(a), 0, Math.cos(a));
     lobes.push({ c: end, R: size * rr(0.88, 1.2), twig: null });
-    for (const q of [-1, 1]) { const u = rr(0.50, 0.78), p = at(u), c = p.clone().addScaledVector(side, q * reach * rr(0.42, 0.72)); c.y += rr(-0.02, 0.05) * (S.up > 1 ? 1.6 : 1); lobes.push({ c, R: size * rr(0.72, 1.12), twig: at(u - 0.12), limb: i }); }
+    for (const q of [-1, 1]) { const u = rr(0.50, 0.78), p = at(u), c = p.clone().addScaledVector(side, q * reach * rr(0.42, 0.72)); c.y += rr(-0.02, 0.05) * (S.up > 1 ? 1.6 : 1); lobes.push({ c, R: size * rr(0.72, 1.12), twig: at(u - 0.12), from: () => at(u - 0.12), limb: i }); }
   }
-  for (const { c } of lobes) { const e = env(c); if (e > 0.82) { c.x *= 0.82 / e; c.z *= 0.82 / e; } }
+  const inner = (y) => { const t = Math.max(0, (y - S.t0) / H); return S.r * Math.max(0.12, S.prof(Math.min(1, t))) * 0.52 * (1 - THREE.MathUtils.smoothstep(t, 0.40, 0.80)); }; // promień pustego wnętrza korony
+  for (const { c } of lobes) { const e = env(c), low = inner(c.y) * 1.25, d = Math.hypot(c.x, c.z) || 1e-3; if (e > 0.82) { c.x *= 0.82 / e; c.z *= 0.82 / e; } else if (d < low) { c.x *= low / d; c.z *= low / d; } c.y = Math.max(c.y, S.t0 + 0.05 + H * 0.13 * (1 - Math.min(1, Math.hypot(c.x, c.z) / (S.r * 0.85)))); }
+  for (const l of lobes) if (l.from) l.twig = l.from(); // konary sięgają przesuniętych kęp
   // Karty: w każdej kępie rozłożone po kuli; ważność przeplata kępy, żeby korona rzedła równomiernie.
   const cards = [];
   for (let L = 0; L < LOBES; L++) for (let j = 0; j < PER; j++) {
@@ -85,6 +87,11 @@ function grow(S, order) {
     } else {
       const lobe = lobes[L]; p = lobe.c.clone().addScaledVector(dir, lobe.R * rr(0.45, 1.05)); p.y -= lobe.R * 0.10; const lo = S.t0 + 0.02; if (p.y < lo) p.y = lo + (lo - p.y) * 0.3;
       { const over = env(p); if (over > 0.98) { const f = (0.98 + (over - 0.98) * 0.25) / over; p.x *= f; p.z *= f; } if (p.y > 0.985) p.y = 0.985; } // pojedyncze karty nie odstają od korony
+      { // przy pniu i od spodu korona jest pusta: liście rosną na obrzeżu, więc z dołu widać konary
+        const hollow = inner(p.y), rad = Math.hypot(p.x, p.z) || 1e-3;
+        if (rad < hollow) { const f = (hollow * (0.80 + 0.30 * (rad / hollow))) / rad; p.x *= f; p.z *= f; }
+        const arch = S.t0 + 0.02 + H * 0.13 * (1 - Math.min(1, Math.hypot(p.x, p.z) / (S.r * 0.85))); if (p.y < arch) p.y = arch + (arch - p.y) * 0.3;
+      }
       const e = env(p), q = p.clone().sub(axis(S.t0 + H * 0.42)); q.set(q.x / S.r, q.y / (H * 0.56), q.z / S.r); const depth = Math.min(1.1, Math.max(e * 0.9, q.length()));
       plane = dir.clone().multiplyScalar(0.7).add(V(rr(-0.7, 0.7), rr(-0.35, 0.95), rr(-0.7, 0.7))); // gałązki układają się raczej płasko
       n = q.normalize().multiplyScalar(0.62).addScaledVector(dir, 0.62).add(V(rr(-0.14, 0.14), 0.10, rr(-0.14, 0.14)));
@@ -147,7 +154,7 @@ const LEAF_SUN = `
   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1 && defined(SHADOWMAP_TYPE_PCF)
     float leafSun(){
       if (kwSunDir.w > 0.5 || kwShade.y < -0.5) return 1.; // nocą i przy wyłączonych cieniach map nie ma
-      float phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2; vec2 d = vec2(cos(phi), sin(phi)); vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(b.xy - 0.5);
+      vec2 d = vec2(0.80, 0.60); vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(b.xy - 0.5);
       if (kwShade.y > 0.5 && max(q.x, q.y) < 0.48) return 0.5 * (kwTap(directionalShadowMap[1], b, d * 0.30, kwRight.w, vec2(0.), 0.7) + kwTap(directionalShadowMap[1], b, -d * 0.12, kwRight.w, vec2(0.), 0.7));
       if (min(min(a.x, a.y), min(1. - a.x, 1. - a.y)) < 0.) return 1.;
       return 0.5 * (kwTap(directionalShadowMap[0], a, d * 0.60, kwUp.w, vec2(0.), 0.7) + kwTap(directionalShadowMap[0], a, -d * 0.25, kwUp.w, vec2(0.), 0.7));
@@ -179,7 +186,7 @@ function makeMaterial(far) {
           transformed += (q2.xyz * grow * sqrt(size.y / 12.) + vec3(0.7, 1., -0.6) * w * 0.022 + vec3(0.5, 0.3, 0.4) * sin(uTime * 5. + float(c) * 1.6 + hue * 50.) * 0.010) / size;
           float foot = transformed.y * size.y; if (kind != ${K.iglak} && foot < 2.7) transformed.y = (2.7 - (2.7 - foot) * 0.12) / size.y; // skrajnia nad chodnikiem
         } else tUv = vec2(q2.x, q2.y * size.y);
-        tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), (D - 20.) / 28.); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
+        tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), max(0.6, (D - 20.) / 28.)); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
       .replace('#include <project_vertex>', `#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; if (gone) gl_Position = vec4(2., 2., 2., 1.);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}${far ? '' : TEX_GLSL}`)
@@ -223,7 +230,10 @@ function makeMaterial(far) {
         if (leaf) {
           float nl = dot(normal, directLight.direction), soft = saturate((nl + 0.45) / 1.45) - saturate(nl), back = saturate(dot(-geometryViewDir, directLight.direction));
           float thru = 0.16 * saturate(0.7 - nl) + 0.55 * pow(back, 3.) + 0.9 * pow(back, 14.); // słońce prześwitujące przez liście
+          float under = smoothstep(0.05, 0.75, normalize(tPos - cameraPosition).y); // patrząc w górę widać światło nieba i słońca przechodzące przez blaszki
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * kwSkyLight.rgb * vec3(0.85, 1., 0.42) * under * (0.05 + 0.30 * ao) * (0.35 + 0.9 * lf.r);
           reflectedLight.directDiffuse *= mix(1., ao, 0.6);
+          thru += 0.30 * under;
           reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(diffuseColor.rgb) * ao * (soft * 0.5 + thru * vec3(1.15, 1.25, 0.42));
           reflectedLight.directDiffuse += directLight.color * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 18.) * 0.020 * lf.r * ao; // połysk blaszek
         }`);
