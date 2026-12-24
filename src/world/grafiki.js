@@ -4,9 +4,10 @@ import { ATLAS, CELLS, GRID, PLAKATY, SIDE, MID } from '../data/grafiki.js';
 
 // Zdjęcia i plakaty reklamowe (obrazy z AI, spis w docs/grafiki.md) w jednym atlasie dla całej gry.
 // Atlas leży w dwóch teksturach jednokanałowych: jasność 4096 × 8192 i barwa 2048 × 8192 (Cb nad Cr), więc zajmuje 67 MB zamiast 179 MB. Kolor składa fotoTex() w shaderze.
+// Drugi atlas (towary-*.webp: ściany z towarem i sylwetki do wnętrz lokali) dochodzi po pierwszym; uTowar rośnie wtedy od 0 do 1, a do tego czasu wnętrza są ciemne.
 // Do czasu wczytania uFoto = 0 i wszędzie widać dawną grafikę rysowaną kodem.
 const blank = () => { const t = new THREE.DataTexture(new Uint8Array([128]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t; };
-export const fotoUniforms = { tFotoY: { value: blank() }, tFotoC: { value: blank() }, uFoto: { value: 0 }, uFotoTime: worldUniforms.uTime, uFotoSky: worldUniforms.uSkyLow };
+export const fotoUniforms = { tFotoY: { value: blank() }, tFotoC: { value: blank() }, uFoto: { value: 0 }, tTowarY: { value: blank() }, tTowarC: { value: blank() }, uTowar: { value: 0 }, uFotoTime: worldUniforms.uTime, uFotoSky: worldUniforms.uSkyLow };
 const E = GRID.EKRANY, f1 = (v) => v.toFixed(1);
 export const FOTO_GLSL = `
   uniform sampler2D tFotoY, tFotoC; uniform float uFoto, uFotoTime; uniform vec3 uFotoSky;
@@ -37,8 +38,9 @@ export const FOTO_GLSL = `
   vec3 fotoCap(vec3 o, float night){ float m = max(o.r, max(o.g, o.b)), k = 0.30 + 0.20 * (1. - exp(-(m - 0.30) / 0.24)); return m > 0.30 ? o * mix(1., k / m, night) : o; }
   // Odbicie w szybie gabloty: niebo pod ostrym kątem i ukośna smuga, która przesuwa się z widzem.
   vec3 fotoGlass(vec3 o, vec2 zw, vec3 v, vec3 n){ float k = floor(zw.x * 0.5 + 0.002); if (k != 1. && k != 9.) return o; vec2 q = zw - 2. * floor(zw * 0.5 + 0.002); v = normalize(v); float a = 1. - abs(dot(v, n)), F = 0.045 + 0.55 * a * a * a * a, b = fract(q.x * 0.55 + q.y * 0.30 + v.x * 1.3 + 0.2), t = smoothstep(0.30, 0.34, b) * smoothstep(0.52, 0.46, b) + 0.6 * smoothstep(0.58, 0.60, b) * smoothstep(0.66, 0.64, b); return mix(o, k == 9. ? vec3(0.34, 0.31, 0.26) : uFotoSky, clamp(F * (0.55 + 0.75 * t) + 0.035 * t, 0., 1.)); }
-  vec3 fotoTex(vec2 uv, vec2 dx, vec2 dy){ uv = fotoRoll(uv); float y = textureGrad(tFotoY, uv, dx, dy).r; vec2 q = uv * vec2(1., 0.5), a = dx * vec2(1., 0.5), b = dy * vec2(1., 0.5), c = vec2(textureGrad(tFotoC, q + vec2(0., 0.5), a, b).r, textureGrad(tFotoC, q, a, b).r) - 0.50196;
-    vec3 g = clamp(vec3(y + 1.402 * c.y, y - 0.344136 * c.x - 0.714136 * c.y, y + 1.772 * c.x), 0., 1.); return g * (g * (g * 0.305306011 + 0.682171111) + 0.012522878); }`;
+  vec3 fotoKolor(sampler2D tY, sampler2D tC, vec2 uv, vec2 dx, vec2 dy){ float y = textureGrad(tY, uv, dx, dy).r; vec2 q = uv * vec2(1., 0.5), a = dx * vec2(1., 0.5), b = dy * vec2(1., 0.5), c = vec2(textureGrad(tC, q + vec2(0., 0.5), a, b).r, textureGrad(tC, q, a, b).r) - 0.50196;
+    vec3 g = clamp(vec3(y + 1.402 * c.y, y - 0.344136 * c.x - 0.714136 * c.y, y + 1.772 * c.x), 0., 1.); return g * (g * (g * 0.305306011 + 0.682171111) + 0.012522878); }
+  vec3 fotoTex(vec2 uv, vec2 dx, vec2 dy){ return fotoKolor(tFotoY, tFotoC, fotoRoll(uv), dx, dy); }`;
 
 // Pole atlasu w uv: [lewo, dół, prawo, góra] z marginesem 1 px.
 // Nieznana nazwa dostaje któryś plakat, żeby zmiana spisu nie psuła budowania miasta.
@@ -106,5 +108,7 @@ export async function loadFoto(renderer) {
   try {
     const y = await load('grafiki-y.webp'), c = await load('grafiki-c.webp');
     fotoUniforms.tFotoY.value = y; fotoUniforms.tFotoC.value = c; fotoUniforms.uFoto.value = 1;
+    const ty = await load('towary-y.webp'), tc = await load('towary-c.webp'); fotoUniforms.tTowarY.value = ty; fotoUniforms.tTowarC.value = tc;
+    const t0 = performance.now(), rise = () => { const k = Math.min(1, (performance.now() - t0) / 700); fotoUniforms.uTowar.value = k; if (k < 1) requestAnimationFrame(rise); }; rise(); // łagodnie, żeby wnętrza nie mignęły
   } catch (e) { console.warn('Grafiki:', e.message); }
 }

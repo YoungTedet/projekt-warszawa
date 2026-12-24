@@ -5,7 +5,7 @@ import { worldUniforms } from './shared.js';
 import { LOOK, ICON } from '../data/shops.js';
 import { FOTO_GLSL, fotoUniforms, fotoCrop } from './grafiki.js';
 import { ZNAK } from '../data/domy-centrum.js';
-import { ATLAS, GRID, BRANZE, KARTKI, STRIP, shopAds, towarOf } from '../data/grafiki.js';
+import { ATLAS, ATLAS2, GRID, BRANZE, KARTKI, STRIP, shopAds, towarOf } from '../data/grafiki.js';
 
 // Przyziemia handlowe. Otwór lokalu to jeden prostokąt: głębokość ościeża, podziały stolarki, drzwi, wystawę i wnętrze liczy shader,
 // a z geometrii są tylko rzeczy, które wystają ze ściany: portal, listwa z nazwą, kaseton, semafor, markiza, lampki.
@@ -52,19 +52,20 @@ const SHOP = `
   vec2 gX, gY; float gF1, gF2, gF3, gTw = 31., gDeep = 0.; // gTw: numer zdjęcia towaru, gDeep: głębokość wnętrza (0 = z ziarna)
   vec3 sFoto(vec2 st, float id, vec2 m){ const vec2 c = vec2(FOTO_CELL); vec2 o = vec2(FOTO_ORG) + vec2(mod(id, FOTO_COLS), -floor(id / FOTO_COLS)) * vec2(FOTO_STEP); return fotoTex(o + st * c, gX * c / m, gY * c / m); }
   vec3 sKartka(vec2 st, float id, vec2 m){ const vec2 c = vec2(KARTKA_CELL); vec2 o = vec2(KARTKA_ORG) + vec2(mod(id, KARTKA_COLS), -floor(id / KARTKA_COLS)) * vec2(KARTKA_STEP); return fotoTex(o + clamp(st, 0., 1.) * c, gX * c / m, gY * c / m); }
+  uniform sampler2D tTowarY, tTowarC; uniform float uTowar; // drugi atlas; przed wczytaniem uTowar = 0: ciemne regały, bez ludzi
   // Ściana z towarem: zdjęcie z grupy TOWARY, 3,3 × 2,2 m; co drugie powtórzenie jest odbiciem, więc regały łączą się bez szwu.
-  vec3 sTowar(vec2 p, float w){ const vec2 c = vec2(TOWAR_CELL), m = vec2(3.3, 2.2); float u = p.x / m.x, i = floor(u); u -= i; if (mod(i, 2.) > 0.5) u = 1. - u; vec2 o = vec2(TOWAR_ORG) + vec2(mod(gTw, TOWAR_COLS), -floor(gTw / TOWAR_COLS)) * vec2(TOWAR_STEP);
-    return fotoTex(o + vec2(u, clamp(p.y / m.y, 0.004, 0.996)) * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m) * 0.95; }
+  vec3 sTowar(vec2 p, float w){ vec3 dim = vec3(0.115, 0.105, 0.092) * (0.8 + 0.4 * sL(fract(p.y / 0.44) - 0.5, 0.04, w * 2.3)); if (uTowar <= 0.) return dim; const vec2 c = vec2(TOWAR_CELL), m = vec2(3.3, 2.2); float u = p.x / m.x, i = floor(u); u -= i; if (mod(i, 2.) > 0.5) u = 1. - u; vec2 o = vec2(TOWAR_ORG) + vec2(mod(gTw, TOWAR_COLS), -floor(gTw / TOWAR_COLS)) * vec2(TOWAR_STEP);
+    return mix(dim, fotoKolor(tTowarY, tTowarC, o + vec2(u, clamp(p.y / m.y, 0.004, 0.996)) * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m) * 0.95, uTowar); }
   // Sylwetka ze zdjęcia (grupa SYLWETKI, pole 0,8 × 1,82 m, zielone tło): 0–5 ludzie (0, 1, 5 sprzedawcy), 6–11 manekiny. p.x od osi, p.y od podłogi; w = krycie.
-  vec4 sSylwetka(vec2 p, float id, float w){ const vec2 c = vec2(SYLW_CELL), m = vec2(0.8, 1.82); vec2 st = p / m + vec2(0.5, 0.); if (st.x < 0.01 || st.x > 0.99 || st.y < 0.005 || st.y > 0.995) return vec4(0.); vec2 o = vec2(SYLW_ORG) + vec2(mod(id, SYLW_COLS), -floor(id / SYLW_COLS)) * vec2(SYLW_STEP);
-    vec3 k = fotoTex(o + st * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m); float e = max(k.r, k.b); return vec4(k.r, min(k.g, e), k.b, 1. - smoothstep(0.06, 0.30, k.g - e)); }
+  vec4 sSylwetka(vec2 p, float id, float w){ if (uTowar <= 0.) return vec4(0.); const vec2 c = vec2(SYLW_CELL), m = vec2(0.8, 1.82); vec2 st = p / m + vec2(0.5, 0.); if (st.x < 0.01 || st.x > 0.99 || st.y < 0.005 || st.y > 0.995) return vec4(0.); vec2 o = vec2(SYLW_ORG) + vec2(mod(id, SYLW_COLS), -floor(id / SYLW_COLS)) * vec2(SYLW_STEP);
+    vec3 k = fotoKolor(tTowarY, tTowarC, o + st * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m); float e = max(k.r, k.b); return vec4(k.r, min(k.g, e), k.b, uTowar * (1. - smoothstep(0.06, 0.30, k.g - e))); }
   vec3 sGoods(vec2 p, float s, float w){ float row = floor(p.y / 0.40), fy = fract(p.y / 0.40), u = p.x / 0.115 + row * 3.7; float h = sH(vec2(floor(u / 5.) + s * 53., row + s * 91.)), k = clamp(w * 9., 0., 1.); vec3 c = sHue(h) * 1.1;
     float top = 0.12 + 0.45 + 0.30 * fract(h * 7.); vec3 item = mix(c, vec3(0.70), 0.5 * step(0.35, fy) * step(fy, 0.55)); item *= mix(0.55 + 0.45 * smoothstep(0., 0.15, min(fract(u), 1. - fract(u))), 0.85, clamp(w * 12., 0., 1.));
     vec3 r = fy < 0.10 ? vec3(0.52, 0.50, 0.46) : fy < top ? item : vec3(0.10, 0.095, 0.09); return mix(r, vec3(0.30, 0.26, 0.21), k); }
   vec3 sRail(vec2 p, float s, float w){ float u = p.x / 0.075, h = sH(vec2(floor(u / 4.) + s * 17., floor(p.y / 1.15))), y = mod(p.y, 1.15), len = 0.30 + 0.35 * fract(h * 9.); vec3 c = sHue(fract(h * 3.7)) * (0.75 + 0.5 * fract(floor(u) * 0.37)); return y > 1.02 && y < 1.05 ? vec3(0.35) : y < 1.0 && y > 1.0 - len ? mix(c * (0.65 + 0.35 * abs(sin(u * 3.14159))), c * 0.85, clamp(w * 14., 0., 1.)) : vec3(0.50, 0.48, 0.44); }
   // Wnętrze: ściany prostopadłościanu, potem lada albo stoły w głębi i wystawa tuż za szybą. q punkt na szybie, D kierunek w głąb, on światło w środku.
   vec3 sInside(vec2 q, vec3 D, float W, float H, float kind, float s, float w0, float on, float base){
-    bool fo = uFoto > 0.5 && gTw < 30.5; float Z = gDeep > 0. ? gDeep : 4.2 + 2.4 * fract(s * 7.7), shift = floor(s * 97.) * 0.61, T = H + 0.15, r2 = fract(s * 31.7), r3 = fract(s * 113.3); vec3 a = max(abs(D), vec3(2e-3)), wall = r2 < 0.42 ? vec3(0.62, 0.60, 0.56) : r2 < 0.60 ? vec3(0.42, 0.31, 0.22) : r2 < 0.74 ? vec3(0.16, 0.22, 0.19) : r2 < 0.86 ? vec3(0.13, 0.13, 0.14) : vec3(0.52, 0.42, 0.33), tone = kind == 1. || kind == 4. ? vec3(1.10, 0.86, 0.58) : r3 < 0.5 ? vec3(1.06, 0.96, 0.80) : vec3(0.98, 1.0, 1.02), e = vec3(0.), c;
+    bool fo = gTw < 30.5; float Z = gDeep > 0. ? gDeep : 4.2 + 2.4 * fract(s * 7.7), shift = floor(s * 97.) * 0.61, T = H + 0.15, r2 = fract(s * 31.7), r3 = fract(s * 113.3); vec3 a = max(abs(D), vec3(2e-3)), wall = r2 < 0.42 ? vec3(0.62, 0.60, 0.56) : r2 < 0.60 ? vec3(0.42, 0.31, 0.22) : r2 < 0.74 ? vec3(0.16, 0.22, 0.19) : r2 < 0.86 ? vec3(0.13, 0.13, 0.14) : vec3(0.52, 0.42, 0.33), tone = kind == 1. || kind == 4. ? vec3(1.10, 0.86, 0.58) : r3 < 0.5 ? vec3(1.06, 0.96, 0.80) : vec3(0.98, 1.0, 1.02), e = vec3(0.), c;
     float tx = (D.x > 0. ? W - q.x : W + q.x) / a.x, ty = (D.y > 0. ? T - q.y : q.y) / a.y, tz = Z / a.z, t = min(tx, min(ty, tz)); vec3 p = vec3(q, 0.) + D * t; float w = w0 * (1. + t * 0.4) + 0.003;
     if (t == ty) { if (D.y > 0.) { bool dark = kind == 1. || kind == 3.; c = dark ? vec3(0.09) : vec3(0.52); vec2 g = dark || r3 > 0.6 ? vec2(1.1, 1.0) : vec2(2.4, 1.3), f = abs(fract(p.xz / g) - 0.5) * g; float m = dark || r3 > 0.6 ? 1. - smoothstep(0.07, 0.07 + w, length(f)) : sL(f.x, 0.62, w) * sL(f.y, 0.07, w); e = tone * 3.2 * m * on; }
       else { vec2 g = r3 < 0.5 ? vec2(0.16, 1.3) : vec2(0.6); c = (r3 < 0.5 ? vec3(0.32, 0.20, 0.11) : vec3(0.36, 0.35, 0.33)) * (0.85 + 0.3 * mix(0.5, sH(floor(p.xz / g) + s * 9.), 1. - clamp(w * 5., 0., 1.))); } }
@@ -103,7 +104,7 @@ const SHOP = `
   }`;
 
 // Siatka zdjęć branż w atlasie: kolumny, lewy dół pierwszego pola, krok i rozmiar pola (uv).
-const uv2 = (a, b) => `${(a / ATLAS.w).toFixed(7)}, ${(b / ATLAS.h).toFixed(7)}`, grid = (text, key, g = { x: 0, y: 0, w: 1, h: 1, dx: 1, dy: 1, cols: 1 }) => text.replaceAll(`${key}_CELL`, uv2(g.w, g.h)).replaceAll(`${key}_ORG`, uv2(g.x, ATLAS.h - g.y - g.h)).replaceAll(`${key}_STEP`, uv2(g.dx, g.dy)).replaceAll(`${key}_COLS`, `${g.cols}.`), SHOP_FOTO = grid(grid(grid(grid(SHOP, 'FOTO', GRID.BRANZE), 'KARTKA', GRID.KARTKI), 'TOWAR', GRID.TOWARY), 'SYLW', GRID.SYLWETKI);
+const grid = (text, key, g = { x: 0, y: 0, w: 1, h: 1, dx: 1, dy: 1, cols: 1 }, A = ATLAS, uv2 = (a, b) => `${(a / A.w).toFixed(7)}, ${(b / A.h).toFixed(7)}`) => text.replaceAll(`${key}_CELL`, uv2(g.w, g.h)).replaceAll(`${key}_ORG`, uv2(g.x, A.h - g.y - g.h)).replaceAll(`${key}_STEP`, uv2(g.dx, g.dy)).replaceAll(`${key}_COLS`, `${g.cols}.`), SHOP_FOTO = grid(grid(grid(grid(SHOP, 'FOTO', GRID.BRANZE), 'KARTKA', GRID.KARTKI), 'TOWAR', GRID.TOWARY, ATLAS2), 'SYLW', GRID.SYLWETKI, ATLAS2);
 export { SHOP_FOTO as WNETRZE_GLSL }; // wnętrza lokali dla przejść podziemnych (underground/witryny.js)
 let shared;
 function shopMaterial() {

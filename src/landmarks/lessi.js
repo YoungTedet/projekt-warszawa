@@ -30,7 +30,7 @@ export const lessiPeople = () => {
   const N = -Math.PI / 2, at = (u, v, a, clip, opt) => [...toWorld(u, v), a + (FRAME.angle * Math.PI) / 180, clip, opt];
   const eat = ([u, v], a, clip, r = 0.66) => at(u + Math.cos(a) * r, v + Math.sin(a) * r, a + Math.PI, clip);
   return [
-    at(2.55, 1.95, -N, 'barista', { without: ['hat'] }), at(1.75, 1.1, -N + 0.5, 'barista', { without: ['hat'] }),
+    at(2.55, 1.95, -N, 'barista', { woman: false, age: 0.55, without: ['hat'] }), at(1.75, 1.1, -N + 0.5, 'barista', { without: ['hat'] }),
     at(2.35, 3.85, N, 'listen'), at(2.1, 4.8, N + 0.15, 'phone'), at(2.3, 5.75, N - 0.1, 'wait'), at(2.0, 6.7, N + 0.5, 'talk'), at(2.75, 6.75, N - 1.1, 'listen'),
     eat(TABLES[0], 0.4, 'eat'), eat(TABLES[0], 2.4, 'eat'), eat(TABLES[1], 1.2, 'eat'),
   ];
