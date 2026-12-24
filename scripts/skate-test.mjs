@@ -11,6 +11,7 @@ import { Skater, TUNE } from '../src/skate/skater.js';
 import { FLIPS, why } from '../src/skate/tricks.js';
 import { SkateCam, CAM, trunks } from '../src/skate/camera.js';
 import { placeSpots } from '../src/skate/spots.js';
+import { Odskok } from '../src/people/odskok.js';
 
 const DT = 1 / 60, none = { fwd: 0, back: 0, side: 0, crouch: 0 };
 let failed = 0;
@@ -115,6 +116,13 @@ z = park({ u: -3.5, v: 2, speed: 5, time: 2.2, plan: (s, t, [u]) => ({ crouch: s
 z = park({ u: -14.5, v: -6, east: false, speed: 6, time: 2.6, plan: (s, t, [u]) => (s.state === 'grind' ? { side: s.bal > 0.03 ? -1 : s.bal < -0.03 ? 1 : 0 } : { crouch: s.state === 'roll' && u > -19.2 ? 1 : 0, grindHold: s.state === 'air' }) }); ride('ślizg po padzie, przytrzymane E', z.ev.some((e) => e.type === 'grind') && !z.bail, z);
 z = park({ u: -3.5, v: -9.3, speed: 0 }); ride('postój obok', z.top === 0, z);
 
+// Człowiek na drodze: szybko gleba przed nim, wolno deska staje, a odjechać można.
+{
+  const go = (v, side = 0, frame = 1 / 60, dir = 0) => { const p = { x: side, z: -4 }, ev = [], s = new Skater(new CollisionWorld({ minX: -99, maxX: 99, minZ: -99, maxZ: 99 }), [], (t, d) => ev.push(d?.reason)); s.people = (x, z) => (Math.hypot(x - p.x, z - p.z) < 0.32 ? p : null); s.place(0, dir ? -3.75 : 0, dir); s.v = v; let near = 9; for (let t = 0; t < 4; t += frame) { s.update(none, frame); near = Math.min(near, Math.hypot(s.x - p.x, s.z - p.z)); } return { s, near, hit: ev.includes('Zderzenie z człowiekiem') }; };
+  const fast = [2, 6, 9.7, 14].flatMap((v) => [1 / 60, 1 / 15].map((f) => go(v, 0, f))), slow = go(1.3), by = go(9.7, 0.6), away = go(1, 0, 1 / 60, Math.PI), good = fast.every((r) => r.hit && r.s.z > -4) && !slow.hit && slow.s.v === 0 && slow.near > 0.3 && !by.hit && by.s.state === 'roll' && !away.hit && away.s.z > -3.2; if (!good) failed++;
+  console.log(`${good ? 'OK  ' : 'BŁĄD'} człowiek na drodze: ${fast.length} zderzeń z glebą, ciało najbliżej ${Math.min(...fast.map((r) => r.near)).toFixed(2)} m; przy 1,3 m/s staje ${slow.near.toFixed(2)} m przed nim; 60 cm obok przejeżdża`);
+}
+
 // Losowa jazda po mieście: bez przenikania i bez zawieszeń.
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), world = CollisionWorld.fromCity(city);
 const kerbs = new Kerbs(city.tiles), rider = (...a) => Object.assign(new Skater(...a), { kerbs }), edges = cityEdges(city, world, kerbs), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
@@ -181,4 +189,8 @@ for (let i = 0; i < 300; i++) {
 }
 if (bad.length) failed++;
 console.log(`${bad.length ? 'BŁĄD' : 'OK  '} 300 losowych przejazdów, ${km.toFixed(0)} km: przenikania ${bad.length}`, bad.slice(0, 6).join(' '), JSON.stringify(count));
+// Deska pyta pieszych o zderzenie przez `walkers.fright.touch()` (session.js): brak metody zatrzymuje grę zaraz po wejściu na deskę.
+const linked = typeof Odskok.prototype.touch === 'function';
+if (!linked) failed++;
+console.log(`${linked ? 'OK  ' : 'BŁĄD'} deska i piesi: odskok.js ma metodę touch()`);
 process.exit(failed ? 1 : 0);

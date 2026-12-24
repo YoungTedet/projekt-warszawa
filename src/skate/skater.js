@@ -21,7 +21,7 @@ export const TUNE = {
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
   runOut: 5.2, // wolniejsza wpadka kończy się zbiegnięciem z deski, szybsza upadkiem
   rampLaunch: 1.1, // o tyle m/s musi urwać się wznoszenie, żeby deska wyskoczyła z krawędzi rampy
-  grindReach: 0.7, crash: 2.4, bump: 3.2, // strata prędkości na przeszkodzie, od której jest gleba (bump: tuż po pierwszym odepchnięciu przy ścianie); grindReach: klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
+  grindReach: 0.7, crash: 2.4, bump: 3.2, soft: 1.5, // strata prędkości na przeszkodzie, od której jest gleba (bump: tuż po pierwszym odepchnięciu przy ścianie); grindReach: klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
   skid: 6.2, // hamowanie ciała ślizgającego się po ziemi po glebie, m/s²
   swap: 0.3, turnHold: 0.2, exitHold: 0.18, // najkrótszy odstęp między zmianami rodzaju ślizgu, przytrzymanie gałki w bok
 };
@@ -81,7 +81,7 @@ export class Skater {
     if (inp.revert) this.revT = 0.3; else this.revT -= dt;
     if (this.tail && (this.linkT -= dt) <= 0 && !this.rev) this.commit();
     if (this.state === 'off') { this.stepLoose(dt); return; }
-    if (this.state === 'bail') { this.stepBail(dt, inp); this.prevCrouch = inp.crouch; return; }
+    if (this.state === 'bail') { this.stepBail(dt, inp); if (this.people && this.bailT < this.fall.walk) this.meet(); this.prevCrouch = inp.crouch; return; }
     if (this.idle > 2.2 && this.state === 'roll') this.combo = 1;
     // Ładowanie wybicia działa na ziemi i na krawędzi.
     if (this.state !== 'air') {
@@ -97,6 +97,13 @@ export class Skater {
     const lean = this.state === 'grind' ? GRINDS[this.grind.id].tilt ?? 0 : this.man ? (this.man.nose ? -0.24 : 0.24) + this.man.bal * -0.08 : 0;
     this.tilt += (lean - this.tilt) * Math.min(1, dt * 14);
     if (this.state === 'roll') this.stepRoll(inp, dt); else if (this.state === 'air') this.stepAir(inp, dt); else this.stepGrind(inp, dt);
+    if (this.people) this.meet();
+  }
+  // Człowiek, który nie zdążył odskoczyć: people(x, z, y) zwraca osobę w tym miejscu albo null. Szybko – gleba, wolno – deska staje. Odjechać od niego zawsze wolno.
+  meet() {
+    if (this.v < 0.05 || this.state === 'off') return; const down = this.state === 'bail', [fx, fz] = this.fwd(), d = down ? 0.15 : this.v > TUNE.soft ? 0.1 : 0.3, p = this.people(this.x + fx * d, this.z + fz * d, this.y);
+    if (!p || (p.x - this.x) * fx + (p.z - this.z) * fz <= 0) return;
+    if (down) this.v = 0; else if (this.v > TUNE.soft || this.state !== 'roll') { this.bail('Zderzenie z człowiekiem'); this.v *= 0.1; } else { this.v = 0; this.pushV = 0; }
   }
 
   // Siła wybicia: rośnie do pełnej, chwilę trzyma, po przetrzymaniu spada.
@@ -488,7 +495,7 @@ export class Skater {
     const v0 = this.v, turned = this.body + (this.switched ? PI : 0), kind = SOFT.has(reason) && v0 < TUNE.runOut && this.y - this.world.floor(this.x, this.z, this.y, 0.02) < 0.7 ? 'zbieg' : reason === 'Za mocno na ogon' || (reason.startsWith('Obrót') && v0 >= 3) || (reason === 'Utrata balansu' && this.bal < 0) ? 'tył' : 'przód';
     if ((reason === 'Krawężnik' || (reason === 'Schody' && why.up)) && this.state === 'roll') this.vy = 0.9 + 0.12 * v0; this.emit('bail', { reason, why, kind, lost: this.line, points: Math.round(this.points * this.combo * this.mult * this.help.points) });
     // Deska po wpadce żyje własnym życiem: leci dalej, koziołkuje i zostaje na kółkach albo do góry nogami.
-    const [fx, fz] = this.fwd(), q = kind === 'tył' ? 1.5 : kind === 'zbieg' ? 0.9 : 0.55, s = this.rand() < 0.5 ? -1 : 1, hit = reason === 'Uderzenie' || reason === 'Potrącenie' || reason === 'Krawężnik' || !!why.up;
+    const [fx, fz] = this.fwd(), q = kind === 'tył' ? 1.5 : kind === 'zbieg' ? 0.9 : 0.55, s = this.rand() < 0.5 ? -1 : 1, hit = reason === 'Uderzenie' || reason === 'Potrącenie' || reason === 'Zderzenie z człowiekiem' || reason === 'Krawężnik' || !!why.up;
     this.loose = { x: this.x, y: this.y, z: this.z, vx: fx * v0 * (hit ? -0.12 : q) + fz * s * 0.7, vz: fz * v0 * (hit ? -0.12 : q) - fx * s * 0.7, vy: hit ? 1.2 : this.state === 'roll' ? 0.5 : 1.3, yaw: turned, roll: this.flip ? this.flip.ang : 0, wy: s * (1.2 + 2.6 * this.rand()), wr: this.flip ? 7 : s * (reason.startsWith('Obrót') ? 5 : 2.5 + this.rand() * 4), rest: false };
     const more = kind === 'zbieg' ? 0 : Math.min(0.7, Math.max(0, 0.24 + (v0 * 0.89) / TUNE.skid - 0.85)); // szybsza gleba: dłuższy poślizg, zanim postać zacznie wstawać
     Object.assign(this, { state: 'bail', bailT: 0, fall: { kind, stairs: reason === 'Schody', v0, more, vy: this.vy, yaw: turned, side: s, time: (kind === 'zbieg' ? 1.15 : 1.85) + more, walk: (kind === 'zbieg' ? 0.55 : 1.3) + more, skip: kind === 'zbieg' ? 0.5 : 0.65 }, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0, slide: 0, body: 0, rev: null, pushV: 0, land0: 0, man: null, manT: 0, revT: 0, grabbing: false, grabT: 0, best: { grind: 0, air: 0, man: 0 } });

@@ -30,7 +30,7 @@ export class SkateSession {
     this.graphics = graphics; this.wide = 0; // wide: stopnie dodane do pola widzenia kamery w ustawieniach grafiki
     const kerbs = new Kerbs(city.tiles), edges = cityEdges(city, collision, kerbs);
     this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.hum = 0; this.memo = {};
-    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.rider = new Rider(scene); this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles));
+    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles));
     this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[this.sound.places?.at(x, z)] ?? 0);
     this.spots = placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* brak dostępu do pamięci */ }
