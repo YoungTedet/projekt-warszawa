@@ -12,7 +12,7 @@ export const TUNE = {
   flickMin: 1.7, flickRange: 2.4, // wybicie gestem: większa różnica między niedbałym a pełnym
   spinMax: 5.4, spinWind: 2.6, spinAccel: 17, windSpin: 3.0,
   catchOk: 68 * DEG, catchPerfect: 25 * DEG, catchLock: 0.16, // po chybionym łapaniu tyle s nie da się złapać ponownie
-  buffer: 0.18, coyote: 0.13, slideMin: 2.4, slideDrag: 6.2, hardLanding: 8.2, // bufor klawiszy, wybicie tuż za krawędzią, powerslide, zabójcza prędkość spadania
+  buffer: 0.18, coyote: 0.13, slideMin: 2.4, slideDrag: 6.2, hardLanding: 8.2, maxDrop: 6, tuck: 1.35, // bufor klawiszy, wybicie tuż za krawędzią, powerslide, prędkość spadania, od której lądowanie jest coraz trudniejsze, największa różnica poziomów do ustania (m), wzrost skulonego
   landOk: 50 * DEG, landClean: 22 * DEG,
   manualPull: 3.4, manualGrow: 1.1, manualKick: 6.2, grabRelease: 0.12, // manual: ucieczka balansu, jej wzrost, siła W/S; grab puść najpóźniej tyle s przed ziemią
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
@@ -118,7 +118,7 @@ export class Skater {
 
   advance(dt, k = 1) { // ruch poziomy; k = cosinus nachylenia, bo v liczymy wzdłuż powierzchni
     const [fx, fz] = this.fwd(), ox = this.x, oz = this.z;
-    this.world.move(this, fx * this.v * k * dt, fz * this.v * k * dt, this.y, TUNE.radius, TUNE.height, TUNE.step);
+    this.world.move(this, fx * this.v * k * dt, fz * this.v * k * dt, this.y, TUNE.radius, this.state === 'air' && this.vy < 0 && this.y < -0.3 ? TUNE.tuck : TUNE.height, TUNE.step); // spadając do przejścia, jeździec jest skulony i mieści się pod nadprożem
     const dx = (this.x - ox) / dt, dz = (this.z - oz) / dt, along = dx * fx + dz * fz, lost = this.v * k - along;
     if (lost > 0.02 * this.v + 0.01) {
       const q = this.lock; if (q && this.state === 'air') { // bok murku zatrzymuje tylko ruch w poprzek: deska wznosi się tuż przy nim
@@ -207,7 +207,7 @@ export class Skater {
   }
   // Opadanie na lico krawężnika z za krótkiego skoku.
   kerbClip(dt) {
-    const [fx, fz] = this.fwd(), m = 0.2 + this.v * dt, q = this.kerbs.cross(this.x + fx * 0.05, this.z + fz * 0.05, this.x + fx * m, this.z + fz * m); if (!q || q.h < KERB.trip || this.y > q.h - 0.05 || this.lock) return true;
+    const [fx, fz] = this.fwd(), m = 0.2 + this.v * dt, q = this.kerbs.cross(this.x + fx * 0.05, this.z + fz * 0.05, this.x + fx * m, this.z + fz * m); if (!q || q.h < KERB.trip || this.y > q.h - 0.05 || this.lock || this.world.floor(this.x + fx * m, this.z + fz * m, this.y, 0.02) < -0.15) return true; // nad otworem schodów krawężnika nie ma
     const hit = this.v * Math.abs(fx * q.uz - fz * q.ux); if (hit < KERB.soft) return true; this.bail('Krawężnik', { short: true }); return false;
   }
   hopped() { const f = this.from, q = f && this.kerbs?.cross(f[0], f[1], this.x, this.z); return !!q && q.h >= KERB.trip; } // skok z jezdni na chodnik
@@ -281,11 +281,15 @@ export class Skater {
     if (this.flip && this.flip.ang / FLIPS[this.flip.type].period > this.help.save) { this.flips.push({ type: this.flip.type, turns: 1 }); this.quality *= 0.6; this.flip = null; }
     if (this.flip) return this.bail(this.flip.bad ? 'Złapana bokiem' : 'Deska niezłapana', { flip: this.flip.type, turn: this.flip.ang / FLIPS[this.flip.type].period, off: this.miss, self: this.help.catch === 'self' });
     this.impact = this.land0 = Math.min(1, -this.vy / 7); this.prevCrouch = false; // przytrzymana spacja od razu ładuje następne wybicie
-    if (this.vy < -TUNE.hardLanding && !this.world.slope(this.x, this.z, this.y)) return this.bail('Za wysoko', { height: this.peak - this.y });
+    // Wysokość liczy się od miejsca wybicia do ziemi; po wylocie z rampy od szczytu lotu bez zwykłego ollie. deep: 0 do ok. 3,6 m spadania od szczytu, 1 przy 6 m różnicy poziomów.
+    const [hx, hz] = this.fwd(), foot = [-0.35, -0.2, -0.08, 0, 0.08, 0.2, 0.35].some((k) => { const X = this.x + hx * k, Z = this.z + hz * k; return onStairs(this.world, X, Z, this.world.floor(X, Z, this.y, 0.25)); }), slope = foot ? null : this.world.slope(this.x, this.z, this.y); // tuż przy stopniach podłoga jest płaska, choć bryła schodów ma nachylenie
+    const flat = !slope, drop = Math.max(this.popY - this.y, this.peak - this.y - 1.3), v6 = Math.sqrt(2 * TUNE.gravity * (TUNE.maxDrop + 0.9));
+    if (flat && drop > TUNE.maxDrop) return this.bail('Za wysoko', { height: drop });
+    const deep = (this.deep = flat ? Math.min(1, Math.max(0, (-this.vy - TUNE.hardLanding) / (v6 - TUNE.hardLanding))) : 0), limit = this.help.land * (1 - 0.5 * deep);
     if (this.grabT > 0.16 && this.letGo < TUNE.grabRelease) return this.bail('Za późno puszczona deska');
     const half = Math.round(this.body / PI), exit = this.exitSlide, err = Math.abs(this.body - half * PI);
-    if (err > this.help.land) return this.bail(half === 0 || Math.abs(this.body) < Math.abs(half) * PI ? 'Obrót niedokręcony' : 'Obrót przekręcony', { deg: Math.round(err / DEG), body: this.body });
-    const clean = err < TUNE.landClean, g = this.world.slope(this.x, this.z, this.y);
+    if (err > limit) return this.bail(half === 0 || Math.abs(this.body) < Math.abs(half) * PI ? 'Obrót niedokręcony' : 'Obrót przekręcony', { deg: Math.round(err / DEG), body: this.body, deep });
+    const clean = err < TUNE.landClean * (1 - 0.4 * deep), g = slope;
     if (g) { // lądowanie na pochyłości: liczy się tylko ruch wzdłuż powierzchni
       const [fx, fz] = this.fwd(), up = g[0] * fx + g[1] * fz, cos = 1 / Math.sqrt(1 + up * up);
       this.v = Math.max(0.3, this.v * cos + this.vy * up * cos);

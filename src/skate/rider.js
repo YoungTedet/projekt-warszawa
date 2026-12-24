@@ -75,7 +75,8 @@ export class Rider {
     const facing = s.body + (s.switched ? Math.PI : 0), slide = s.slide || 0, wob = s.wob || 0, impact = s.impact || 0, man = s.man, wind = airborne ? 0 : s.wind * sg, lean = airborne ? 0 : s.lean * clamp(s.v / 3), toe = lean * sg;
     if (impact > 0.05 && (this.hit ?? 0) < impact - 0.02 && this.sp.v.hip) this.jolt(impact * 7); this.hit = impact; if (grind && this.slideWas !== s.grind && this.sp.v.hip) this.jolt(s.grind.vin ?? 0); this.slideWas = grind ? s.grind : null; // ciało spada dalej, gdy deska już stoi: na ziemi i na krawędzi
     // Amortyzacja: kolana uginają się przez ok. 0,1 s po dotknięciu ziemi i wolniej się prostują.
-    const lt = s.landT / 0.12, absorb = s.state === 'roll' && lt < 6 ? (s.land0 || 0) * lt * Math.exp(1 - lt) : 0;
+    const lt = s.landT / (0.12 * (1 + 0.8 * (s.deep || 0))), // z wysoka ugięcie jest głębsze i trwa dłużej
+      absorb = s.state === 'roll' && lt < 6 ? (s.land0 || 0) * (1 + 0.15 * (s.deep || 0)) * lt * Math.exp(1 - lt) : 0;
 
     // ---------- deska ----------
     const b = this.board; let roll = 0, yaw = 0, drop = 0;
