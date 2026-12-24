@@ -4,7 +4,7 @@ Ostatni sprawdzony stan: commit `9f1102f` (deska, ludzie, płynność, światło
 
 | Część | Co zostało | Pliki |
 |---|---|---|
-| Domy Centrum, **pierwsze w kolejce** | nazwy wybrane przez Tadeusza: HalfPrice → FullPrice, adidas → adi, TK Maxx → TK Loww, Flying Tiger → Swimming Elephant (nowy motyw: pływający słoń), wszędzie w mieście; rolety, witryny, noc, przeniesienie dawnych plansz, `scripts/domy-test.mjs`, tabela marek | `src/data/{shops,grafiki}.js`, `src/landmarks/decor/marszalkowska.js` |
+| Reklamy | parodie sieci w całym mieście (20 zdjęć już pobranych), przejście podziemne bez bliskich powtórek, witryny z bliska, źródła prawdziwych plakatów w `docs/grafiki.md` | `scripts/grafiki/`, `src/data/shops.js`, `src/underground/render.js` |
 | Triki: duży skok | decyzja Tadeusza: czyste lądowanie z różnicy poziomów do 6 m, wyżej „Za wysoko"; testy tuż pod i nad 6 m i na schodach do przejścia | `src/skate/` |
 | Triki, etap 2 | zeskok z krawędzi (nogi za proste), loty na rampie, siedem chwytów, przegląd flipów, lipslide | `src/skate/` |
 | Ludzie, etap 2 | twarze z bliska (zróżnicowanie, grzywki), tłok w autobusie, włosy falowane | `src/people/` |
