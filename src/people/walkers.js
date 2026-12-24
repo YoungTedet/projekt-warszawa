@@ -6,6 +6,7 @@ import { GATES } from '../data/bramy.js';
 import { roleOf, hash } from './roles.js';
 import { Ground, YARD } from './podloze.js';
 import { Boarding } from './boarding.js';
+import { Odskok } from './odskok.js';
 import { Dogs } from './dogs.js';
 
 const LEAD = 1.3, STEP = 0.75, BINS = 13, BIN = 0.3, HALF = 6, CELL = 4, REACH = 190; // wysunięcie, siatka wolnego miejsca: co 0,75 m wzdłuż i 0,3 m w poprzek
@@ -16,7 +17,7 @@ const key = (x, z) => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 // Wszystkie pola osoby od razu (jeden kształt obiektu = szybki odczyt); nowe pole dopisz tutaj.
 const BLANK = { id: 0, seed: 0.5, role: '', woman: false, age: 0.5, old: false, hold: 0.5, pace: 0.5, gap: 0.5, r: 0.5, front: 0.5, pad: 0.5, tall: 1, x: 0.5, z: 0.5, y: 0.5, ang: 0.5, v: 0.5, turn: 0.5, slow: 0.5, lost: 0.5, rest: 0.5, off: 0.5, base: undefined, wide: 0.5, file: 0.5, live: false, mode: 'walk', lat: 0.5, spare: undefined, owe: 0, look: 0, sight: false,
-  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null };
+  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0 };
 
 export class Walkers {
   constructor(sim, city, n) {
@@ -32,6 +33,7 @@ export class Walkers {
     { let n = 0; for (const p of this.people) if (n < 14 && !['dog', 'stroller'].includes(p.role)) { p.spare = true; n++; } } // rezerwa: chodzą po mieście dopiero po wyjściu z autobusu albo tramwaju
     this.dt = 0; this.people.board = this.board = new Boarding(this); // przystanki, wsiadanie i wysiadanie
     this.pack = new Dogs(this); // psy: dogs.js; `heel` (0…1,1) to wpływ smyczy na tempo pana
+    this.fright = new Odskok(this); // odskakiwanie przed deską; stan osoby w `leap`
     sim.share ??= {}; sim.share.people ??= 1; // opcje graficzne: jaka część pieszych chodzi (0,3…1)
   }
   post(x, z, r) { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(x + i * CELL, z + j * CELL); if (!this.posts.has(k)) this.posts.set(k, []); this.posts.get(k).push([x, z, r]); } }
@@ -116,9 +118,9 @@ export class Walkers {
       else if (!go && p.passed !== p.next) { p.hold = 0.5; this.queueUp(p); }
     } else if (p.hold) { p.hold = 0; this.leave(p); }
     if (!p.next?.crossing && !e.crossing) p.passed = null;
-    if (p.hold || p.mode !== 'walk') { p.slow = 1; return; }
+    if (p.hold || p.mode !== 'walk' || p.talks === 2) { p.slow = 1; return; }
     // Witryna albo krótki postój z boku ścieżki.
-    if ((p.rest -= 6 / 60) < 0 && !e.crossing && rest > 3 && p.s > 1 && !e.low) { p.rest = 14 + sim.rand() * 40; this.pause(p); if (p.mode !== 'walk') return; }
+    if ((p.rest -= 6 / 60) < 0 && !p.talks && !e.crossing && rest > 3 && p.s > 1 && !e.low) { p.rest = 14 + sim.rand() * 40; this.pause(p); if (p.mode !== 'walk') return; }
     // Boczne położenie: własny pas, a przy przeszkodzie najtańszy z kilku sąsiednich.
     const lim = this.wide(e), mid = clamp(p.lat * lim, -lim, lim), base = e.kerb ? this.lane(e, p.s + STEP, mid, p.pad) ?? this.lane(e, p.s + STEP, mid) ?? mid : mid, now = this.side(p), ca = Math.cos(p.ang), sa = Math.sin(p.ang), N = (this.nb ??= []); let nn = 0, slow = 1, best = base, cost = 1e9;
     // Sąsiad: położenie w bok, prędkość w bok, czas do minięcia, suma promieni, prędkość wzdłuż i część tempa, poniżej której nie zwalnia (z dwojga naprzeciw siebie jedno idzie śmielej).
@@ -168,9 +170,10 @@ export class Walkers {
         if (!v) { const first = !p.arrived; p.arrived = true; face = goal.ang ?? goal.a ?? null; if (first && p.trip) { this.board.arrive(p); if (!p.live || p.mode === 'walk' || p.goal !== goal) return; } }
       }
       if (p.trip && v) { if (d > 0.6 && p.dodge) { const a = Math.atan2(tz - p.z, tx - p.x) + p.dodge; tx = p.x + Math.cos(a) * d; tz = p.z + Math.sin(a) * d; } if ((p.lost += dt * (p.v < 0.15 ? 3 : 0.25)) > 10) { p.lost = 0; this.board.arrive(p, true); if (!p.live || p.mode === 'walk' || p.goal !== goal) return; } }
-      if (p.mode === 'go' && ((v && (p.lost += dt) > 9) || (!v && (goal.t -= dt) < 0))) { if (goal.what === 'sit' && p.arrived && !v) { goal.what = 'rise'; goal.t = 2; return; } p.mode = 'walk'; p.goal = null; p.lost = 0; }
+      if (p.mode === 'go' && ((v && (p.lost += dt) > 9) || (!v && !p.talks && (goal.t -= dt) < 0))) { if (goal.what === 'sit' && p.arrived && !v) { goal.what = 'rise'; goal.t = 2; return; } p.mode = 'walk'; p.goal = null; p.lost = 0; }
     } else {
-      p.arrived = false; if (p.hold) v = 0; if (!p.next) p.next = this.choose(e);
+      p.arrived = false; if (p.hold) v = 0; if (p.talks === 2 && !e.crossing) { v = 0; face = p.face; p.lost = 0; } // stoi w rozmowie z kimś obcym; na pasach nie staje
+      if (!p.next) p.next = this.choose(e);
       const n = p.next, over = p.s + LEAD - e.length, back = n && Math.abs(turn(e.headOut, n.headIn)) > 2.3, q = over > 0 && n && !back ? /* zawracając, najpierw dochodzi do końca */ n.point(Math.min(over, n.length), clamp(p.off, -this.wide(n), this.wide(n)), this.q1 ??= {}) : e.point(Math.min(p.s + LEAD, e.length), p.off, this.q1 ??= {}); tx = q.x; tz = q.z; if (!n && over > 0 && over > LEAD - 0.2) { p.live = false; return; }
     }
     // Skręt najwyżej 160° na sekundę; w ostrym zakręcie zwalnia, zamiast sunąć bokiem.
@@ -201,6 +204,12 @@ export class Walkers {
   }
   may(p, w) { return !(w.lit && this.sim.greenFor(w) <= 0) && this.sim.mayCross(p, w); } // także krótkie przejście tylko na zielonym
   hurry(e) { return this.sim.greenFor(e) < 3; }
+  // Odskok przed deską: dopóki trwa, zastępuje zwykły krok. W drzwiach pojazdu i w środku nikt nie skacze, a siedzący tylko się odchyla.
+  dodge(p, dt, P) {
+    if (!p.live || p.free || p.trip?.state === 'inside') { p.leap = null; return false; } if (!p.leap && !this.fright.near(p)) return false;
+    const had = p.leap, sits = p.arrived && p.goal?.what === 'sit', on = this.fright.step(p, 'leap', dt, 0.27 + p.gap / 2, { sits }); if (on && p.leap?.stage !== 'wait') { p.v = 0; p.turn = 0; p.lost = 0; return true; }
+    if (had && !p.leap && p.edge && !sits) { const e = p.edge, q = e.point(clamp(p.s, 0, e.length), 0, this.q0 ??= {}); p.s = clamp(p.s + (p.x - q.x) * Math.cos(q.ang) + (p.z - q.z) * Math.sin(q.ang), 0, e.length); p.off = this.side(p); } return false;
+  }
   update(dt, player) {
     this.tick++; this.looks = 10; const P = player ?? this.sim.player, sim = this.sim; this.survey(); this.scout(P);
     // Prędkość gracza z jego ruchu, żeby ustępowali mu z wyprzedzeniem.
@@ -208,12 +217,13 @@ export class Walkers {
     m.X = P.x; m.Z = P.z; m.x = P.y > 2 ? 1e6 : P.x; m.z = P.z; // w locie nikt gracza nie omija
     if (!this.around || this.tick % 30 === 0) { this.around = []; this.total = 0; for (const c of this.cells.values()) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d > REACH) continue; const w = c.sum / (1 + (d / 60) ** 2); this.around.push({ c, w }); this.total += w; } this.quota = Math.round(Math.min(this.people.length, this.total * 0.075) * sim.share.people); }
     for (const l of this.used) l.length = 0; this.used.length = 0; this.dt = dt; this.board.update(); if (this.grid.size > 6000) this.grid.clear(); for (const p of this.people) if (p.live && p.trip?.state !== 'inside') { const k = key(p.x, p.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(p); }
+    const F = this.fright; F.begin(Math.min(dt, 0.1), P);
     this.pack.crowd((d) => { const k = key(d.x, d.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(d); });
     // Bliscy i widoczni co klatkę, dalecy co drugą, niewidoczni ok. 20 razy na sekundę, rozłożeni po numerze osoby; `owe` zbiera pominięty czas. Dzielniki 6, bo plan() działa co 6 klatek.
     const slowest = dt <= 0.0088 ? 6 : dt <= 0.0175 ? 3 : dt <= 0.034 ? 2 : 1;
     for (const p of this.people) {
       const far = Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 110, k = p.live && Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 45 && !sim.sighted(p, p.x, p.z) ? Math.max(slowest, far ? 2 : 1) : far ? 2 : 1;
-      p.owe = (p.owe || 0) + dt; if ((this.tick + 600 - p.id) % k) continue; const d = k > 1 ? Math.min(0.1, p.owe) : Math.min(p.owe, dt + 0.05); p.owe = 0; this.rare = k > 1; this.move(p, d);
+      p.owe = (p.owe || 0) + dt; if ((this.tick + 600 - p.id) % k) continue; const d = k > 1 ? Math.min(0.1, p.owe) : Math.min(p.owe, dt + 0.05); p.owe = 0; this.rare = k > 1; if ((p.leap || F.list.length) && this.dodge(p, d, P)) continue; this.move(p, d);
     }
     this.pack.update(Math.min(dt, 0.1));
   }

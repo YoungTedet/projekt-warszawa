@@ -44,8 +44,8 @@ export class Travellers {
   update(dt, me, cam) {
     this.me = me; this.gate -= dt; if (cam) this.cam = cam; const { list, sim } = this; let best = Infinity; for (const p of PLATFORMS) { const d = Math.abs(p.c - me.v); if (d < best - (p.no === this.near ? 0 : 3)) { best = d; this.next = p.no; } } this.near = this.next;
     for (const q of sim.trains) { if (q.door > 0.6 && this.doors[q.tor] <= 0.6) this.alight(q); this.doors[q.tor] = q.door; }
-    const w = list[(this.i = (this.i + 1) % COUNT)]; if (w.mode === 'wait' && w.home !== this.near && this.crew(w.home) > this.need(w.home) && this.hidden(w.u, w.v, w.y)) this.off(w, 0.5); this.fill(false);
-    for (const p of list) { if (p.mode === 'off') { p.t -= dt; continue; } p.t += dt; const goal = this.think(p, dt); if (p.mode !== 'off') this.walk(p, goal, dt); }
+    const w = list[(this.i = (this.i + 1) % COUNT)]; if (!w.hold && w.mode === 'wait' && w.home !== this.near && this.crew(w.home) > this.need(w.home) && this.hidden(w.u, w.v, w.y)) this.off(w, 0.5); this.fill(false);
+    for (const p of list) { if (p.hold) continue; /* odskakuje przed deską (dworzec-ludzie.js) */ if (p.mode === 'off') { p.t -= dt; continue; } p.t += dt; const goal = this.think(p, dt); if (p.mode !== 'off') this.walk(p, goal, dt); }
   }
   alight(q) {
     const no = PLATFORMS.find((p) => p.n === q.tor || p.s === q.tor).no, D = doorsOf(q).filter((d) => d[0] > -122 && d[0] < 46); if (!D.length) return; let n = no === this.near ? 9 + Math.floor(this.r() * 5) : 3; const late = {};

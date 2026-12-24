@@ -35,7 +35,11 @@ export class Passengers {
       const side = q.t > 0 ? 1 : -1; if (q.door > 0.6 && this.was[i] <= 0.6) { let n = 5 + Math.floor(r() * 5); for (const p of list) if (n && p.mode === 'off' && p.side === side) { n--; const d = DOORS[Math.floor(r() * DOORS.length)], o = OUT.filter((e) => e.side === side)[d > 58 ? 0 : 1]; this.put(p, d, side * 3.7, B); p.mode = 'out'; p.path = [[d, side * 5.7], [d, side * 7.4], ...o.p]; p.i = 0; p.t = -r() * 2.5; } } this.was[i] = q.door;
     });
     for (const p of list) {
-      const a = p.a, train = sim.trains[p.side > 0 ? 1 : 0]; p.t += p.mode === 'off' ? -dt : dt;
+      const a = p.a, train = sim.trains[p.side > 0 ? 1 : 0], up = M.y > -5 && p.y < -9;
+      if (a.dodge && a.dodge.stage !== 'wait') { // odskakuje przed deską (people/odskok-widok.js): do powrotu na miejsce stoi pod jego opieką
+        a.live = !up; if (a.live) { folk.push([...ST(a.x, a.z), p.y]); continue; } a.x = a.px; a.z = a.pz;
+      }
+      if (up) a.dodge = undefined; if (p.walk) a.clip = p.walk; p.t += p.mode === 'off' ? -dt : dt;
       if (p.mode === 'off') { a.live = false; if (p.t > 0) continue; const o = IN.filter((e) => e.side === p.side)[r() < 0.6 ? 0 : 1]; if (!this.hidden(...o.p[0], o.y)) { p.t = 3; continue; } this.put(p, ...o.p[0], o.y); p.path = [...o.p, this.seat(p)]; p.i = 1; p.mode = 'in'; }
       a.live = true; let [s, t] = ST(a.x, a.z), goal = null, pace = a.pace;
       if (p.mode === 'wait') {
@@ -62,6 +66,7 @@ export class Passengers {
       } else a.swing = 0;
       if (ride) { a.px = a.x; a.pz = a.z; } stride(a, dt); folk.push([s, t, p.y]);
       if (this.pool.time > a.until) { a.until = this.pool.time + 1.5 + r() * 4; a.eye = r() < 0.5 ? 0 : (r() - 0.5) * 1.8; } if (M.y > -5 && p.y < -9) a.live = false; gaze(a, a.rest === 'phone' && !goal ? 0 : a.eye, a.rest === 'phone' ? -0.2 : 0, dt);
+      p.walk = a.clip; if (a.live && !goal && (p.mode === 'wait' || p.mode === 'queue') && a.gait >= 2 && Math.abs(a.speed) < 0.05) { a.dodge ??= null; a.clip = a.rest; } else a.dodge = undefined; // stojący odskakują, a ruch, do którego wracają, biorą z a.clip
     }
   }
   update(me) { this.awake = true; this.me = me; }

@@ -150,6 +150,7 @@ function frame(now) {
   underground.update(dt, mover, camera); sky.under = underground.depth;
   sky.update(mover.x, mover.y, mover.z);
   if (far && n % 10 === 0) far.update(mover.x, mover.y, mover.z);
+  captions?.frame(dt, camera);
   world.draw(() => post.render());
   if (settled && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
   if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
@@ -169,11 +170,11 @@ world.stream().then(async () => {
   traffic = parts.traffic = new TrafficView(scene, city, collision); applied.all(); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
   underground.keep(traffic.crowd.pool.sets); underground.build();
-  // Głosy dochodzą po starcie i tylko wtedy, gdy są nagrania; bez nich gra nie wczytuje tego kodu. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.
+  // Głosy dochodzą po starcie; bez nagrań (bare) rozmowy idą na samych dymkach. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.
   const trial = import.meta.env.DEV && new URLSearchParams(location.search).get('glosy') === 'proba';
   (trial ? import('./audio/proba.js') : import('./audio/pliki.js')).then(async ({ URLS, get }) => {
-    if (!Object.keys(URLS).length) return; const [{ Voices, names }, { Aktorzy }, { Napisy }] = await Promise.all([import('./audio/voices.js'), import('./audio/aktorzy.js'), import('./ui/napisy.js')]);
-    captions = new Napisy(hud.root); if (trial) captions.on = true; const v = new Voices(sound, names(URLS), { get, show: (q, job) => captions.show(q, job) }); v.lektor.mild = captions.mild; captions.onMild = (on) => v.lektor.soften(on);
+    const bare = !Object.keys(URLS).length, [{ Voices, names, spoken }, { Aktorzy }, { Napisy }] = await Promise.all([import('./audio/voices.js'), import('./audio/aktorzy.js'), import('./ui/napisy.js')]);
+    captions = new Napisy(hud.root, (x, y, z) => collision.hits(x, z, y, 0.06, 0.05, 0, 0)); const v = new Voices(sound, bare ? spoken() : names(URLS), { get, silent: bare, show: (q, job, person) => captions.show(q, job, person), say: (q) => captions.say(q), hush: (job) => captions.hush(job) }); v.lektor.mild = captions.mild; captions.onMild = (on) => v.lektor.soften(on);
     v.stages = new Aktorzy(scene, v.lektor, { seen: (x, z) => traffic.sim.seen(x, z), post: (x, z, r) => traffic.sim.walkers.post(x, z, r), seats: traffic.sim.walkers.seats }); voices = v; if (import.meta.env.DEV) window.__app.voices = v;
   }).catch((e) => console.warn('Głosy:', e.message));
   const joined = world.decorate().then(() => world.joinGround());

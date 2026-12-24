@@ -1,3 +1,16 @@
 .napisy { position: fixed; left: 50%; bottom: 13vh; transform: translateX(-50%); width: min(680px, 78vw); display: grid; gap: 6px; justify-items: center; pointer-events: none; z-index: 4; }
 .napisy p { margin: 0; padding: 6px 12px; border-radius: 6px; background: rgba(16, 18, 20, 0.78); color: #fff; font: inherit; font-size: 17px; line-height: 1.4; text-align: center; text-wrap: balance; }
 .napisy b { font-weight: 600; color: #ffd977; }
+.dymki { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.dymek { position: absolute; left: 0; top: 0; width: max-content; will-change: transform, opacity; }
+.dymek p { margin: 0; padding: 8px 13px 9px; border-radius: 14px; border: 1.5px solid #1d2126; background: #fbfaf6; color: #14171a; font-size: 16px; line-height: 1.32; font-weight: 500; text-align: center; text-wrap: balance; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); }
+.dymek b { display: none; font-weight: 700; color: #133a8a; }
+.dymek i { position: absolute; top: calc(100% - 1.5px); width: 16px; height: 12px; margin-left: -8px; background: #1d2126; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.dymek i::after { content: ''; position: absolute; inset: 0 2px 3px; background: #fbfaf6; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.dymek.krzyk p { border-width: 3px; border-radius: 3px; font-size: 19px; font-weight: 800; line-height: 1.22; }
+.dymek.krzyk i { top: calc(100% - 3px); width: 22px; margin-left: -11px; }
+.dymek.bok { max-width: 230px !important; }
+.dymek.bok p { font-size: 14px; padding: 6px 11px; text-align: left; border-left: 5px solid #133a8a; border-radius: 4px 10px 10px 4px; }
+.dymek.bok.prawo p { border-left: 1.5px solid #1d2126; border-right: 5px solid #133a8a; border-radius: 10px 4px 4px 10px; }
+.dymek.bok b { display: inline; }
+.dymek.bok i { display: none; }

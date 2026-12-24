@@ -18,6 +18,98 @@
    "y": -4,
    "ang": -2.02,
    "pod": false
+  },
+  "palac": {
+   "x": 99.5,
+   "z": -27,
+   "ang": -0.35
+  },
+  "palac-bok": {
+   "x": 39.1,
+   "z": 75.8,
+   "ang": 1.22
+  },
+  "kongresowa": {
+   "x": -115.6,
+   "z": 51.3,
+   "ang": 2.79
+  },
+  "palac-lawka": {
+   "x": 63.18,
+   "z": 112.53,
+   "ang": 1.213,
+   "lawka": true
+  },
+  "park-lawka": {
+   "x": -71.11,
+   "z": -192.48,
+   "ang": 1.571,
+   "lawka": true
+  },
+  "przystanek-bus": {
+   "x": 472.7,
+   "z": 211.4,
+   "ang": 4.23
+  },
+  "przystanek-tram": {
+   "x": 428.2,
+   "z": 201.8,
+   "y": 0.22,
+   "ang": 1.45
+  },
+  "rotunda": {
+   "x": 446.3,
+   "z": 161.8,
+   "ang": 0.8
+  },
+  "dworzec": {
+   "x": -180.8,
+   "z": 342.5,
+   "ang": 2.8
+  },
+  "taxi": {
+   "x": -135.9,
+   "z": 312,
+   "ang": -0.35
+  },
+  "marszalkowska": {
+   "x": 330,
+   "z": 112,
+   "ang": -1.57
+  },
+  "przejscie": {
+   "x": 424.7,
+   "z": 204.5,
+   "y": -4,
+   "ang": 1.4
+  },
+  "metro-pasaz": {
+   "x": 433.7,
+   "z": 231.5,
+   "y": -4,
+   "ang": 2.55
+  },
+  "metro-schody": {
+   "x": 292.6,
+   "z": 178.6,
+   "y": -4,
+   "ang": 0,
+   "pod": false
+  },
+  "skatepark": {
+   "x": 131.5,
+   "z": -244.7,
+   "ang": -2.9
+  },
+  "wiezowiec": {
+   "x": -216,
+   "z": -62,
+   "ang": -0.33
+  },
+  "srodmiescie": {
+   "x": 299.4,
+   "z": -301,
+   "ang": -0.88
   }
  },
  "rozmowy": [
@@ -49,62 +141,76 @@
     },
     {
      "o": 1,
-     "tekst": "Ciszej, wstyd robisz."
+     "tekst": "Ciszej, wstyd robisz.",
+     "pauza": -0.2
     },
     {
      "o": 0,
      "tekst": "Ja za tyle to się kiedyś najadłem, najebałem i na taksówkę było.",
-     "zamiast": "Ja za tyle to się kiedyś najadłem, napiłem i na taksówkę było."
+     "zamiast": "Ja za tyle to się kiedyś najadłem, napiłem i na taksówkę było.",
+     "pauza": 0.25
     },
     {
      "o": 1,
-     "tekst": "Kiedyś to ty włosy miałeś."
+     "tekst": "Kiedyś to ty włosy miałeś.",
+     "pauza": 0.2
     },
     {
      "o": 0,
-     "tekst": "Weź mnie nie denerwuj."
+     "tekst": "Weź mnie nie denerwuj.",
+     "pauza": -0.12
     },
     {
      "o": 1,
-     "tekst": "Pamiętasz, jak tu po studniówce staliśmy?"
+     "tekst": "Pamiętasz, jak tu po studniówce staliśmy?",
+     "pauza": 0.22
     },
     {
      "o": 0,
-     "tekst": "Pamiętam. Lało. Rzygałeś za tą budką."
+     "tekst": "Pamiętam. Lało. Rzygałeś za tą budką.",
+     "pauza": 0.24
     },
     {
      "o": 1,
-     "tekst": "To ty rzygałeś."
+     "tekst": "To ty rzygałeś.",
+     "pauza": -0.15
     },
     {
      "o": 0,
-     "tekst": "Obaj rzygaliśmy. A Beata trzymała nam marynarki."
+     "tekst": "Obaj rzygaliśmy. A Beata trzymała nam marynarki.",
+     "pauza": 0.2
     },
     {
      "o": 1,
-     "tekst": "Beata… Co u niej?"
+     "tekst": "Beata… Co u niej?",
+     "pauza": 0.7
     },
     {
      "o": 0,
-     "tekst": "Jarek. To jest moja żona."
+     "tekst": "Jarek. To jest moja żona.",
+     "pauza": 1.3
     },
     {
      "o": 1,
      "tekst": "No wiem, kurwa, pytam grzecznie!",
-     "zamiast": "No wiem przecież, pytam grzecznie!"
+     "zamiast": "No wiem przecież, pytam grzecznie!",
+     "pauza": -0.1
     },
     {
      "o": 0,
-     "tekst": "A, dobrze. Kolano jej robią."
+     "tekst": "A, dobrze. Kolano jej robią.",
+     "pauza": 0.6
     },
     {
      "o": 1,
-     "tekst": "Widzisz. Studniówka, a zaraz kolano."
+     "tekst": "Widzisz. Studniówka, a zaraz kolano.",
+     "pauza": 0.46
     },
     {
      "o": 0,
      "tekst": "Bierzemy duże. Pierdolić to.",
-     "zamiast": "Bierzemy duże. A co tam."
+     "zamiast": "Bierzemy duże. A co tam.",
+     "pauza": 0.5
     }
    ]
   },
@@ -138,62 +244,75 @@
     {
      "o": 1,
      "tekst": "Od trzydziestu lat, kurwa, burzą.",
-     "zamiast": "Od trzydziestu lat burzą."
+     "zamiast": "Od trzydziestu lat burzą.",
+     "pauza": 0.11
     },
     {
      "o": 0,
-     "tekst": "Ja bym zburzył. Ruski prezent."
+     "tekst": "Ja bym zburzył. Ruski prezent.",
+     "pauza": 0.61
     },
     {
      "o": 1,
-     "tekst": "A gdzie byś na randki chodził, jak nie tu? Basen, kino, wódka w bufecie."
+     "tekst": "A gdzie byś na randki chodził, jak nie tu? Basen, kino, wódka w bufecie.",
+     "pauza": 0.33
     },
     {
      "o": 0,
-     "tekst": "To akurat prawda."
+     "tekst": "To akurat prawda.",
+     "pauza": 0.8
     },
     {
      "o": 1,
-     "tekst": "Dankę tu poznałeś."
+     "tekst": "Dankę tu poznałeś.",
+     "pauza": 0.59
     },
     {
      "o": 0,
-     "tekst": "Na basenie. Miała czepek w kwiatki."
+     "tekst": "Na basenie. Miała czepek w kwiatki.",
+     "pauza": 0.7
     },
     {
      "o": 1,
-     "tekst": "I byś zburzył?"
+     "tekst": "I byś zburzył?",
+     "pauza": 0.49
     },
     {
      "o": 0,
      "tekst": "…Basen bym zostawił.",
      "mowa": "Basen bym zostawił.",
-     "pauza": 1.2
+     "pauza": 1.4
     },
     {
      "o": 1,
-     "tekst": "Ile to już, bez niej?"
+     "tekst": "Ile to już, bez niej?",
+     "pauza": 1
     },
     {
      "o": 0,
-     "tekst": "Sześć lat w marcu."
+     "tekst": "Sześć lat w marcu.",
+     "pauza": 0.9
     },
     {
      "o": 1,
-     "tekst": "No."
+     "tekst": "No.",
+     "pauza": 0.8
     },
     {
      "o": 0,
      "tekst": "No. Brzydki jest, skurwysyn.",
-     "zamiast": "No. Brzydki jest, drań."
+     "zamiast": "No. Brzydki jest, drań.",
+     "pauza": 1.2
     },
     {
      "o": 1,
-     "tekst": "Brzydki. Ale wieczorem, jak zaświecą…"
+     "tekst": "Brzydki. Ale wieczorem, jak zaświecą…",
+     "pauza": 0.41
     },
     {
      "o": 0,
-     "tekst": "Wieczorem to i ty ujdziesz."
+     "tekst": "Wieczorem to i ty ujdziesz.",
+     "pauza": 0.18
     }
    ]
   },
@@ -226,74 +345,90 @@
     {
      "o": 1,
      "tekst": "Nic. Kompletnie, kurwa, nic.",
-     "zamiast": "Nic. Kompletnie nic."
+     "zamiast": "Nic. Kompletnie nic.",
+     "pauza": 0.78
     },
     {
      "o": 0,
-     "tekst": "Jezu, dobrze, bo ja też."
+     "tekst": "Jezu, dobrze, bo ja też.",
+     "pauza": -0.15
     },
     {
      "o": 1,
-     "tekst": "Trzy godziny robiłam fiszki. Wiesz, co pamiętam? Że mam ładne pismo."
+     "tekst": "Trzy godziny robiłam fiszki. Wiesz, co pamiętam? Że mam ładne pismo.",
+     "pauza": 0.14
     },
     {
      "o": 0,
-     "tekst": "Marta mówiła, że zawsze daje to samo."
+     "tekst": "Marta mówiła, że zawsze daje to samo.",
+     "pauza": 0.57
     },
     {
      "o": 1,
-     "tekst": "Co?"
+     "tekst": "Co?",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "No nie wiem, bo oblała."
+     "tekst": "No nie wiem, bo oblała.",
+     "pauza": 0.6
     },
     {
      "o": 1,
      "tekst": "Zajebiście. Dzięki, Marta.",
-     "zamiast": "No pięknie. Dzięki, Marta."
+     "zamiast": "No pięknie. Dzięki, Marta.",
+     "pauza": 0.13
     },
     {
      "o": 0,
-     "tekst": "Ej, a jak po prostu nie wysiądziemy?"
+     "tekst": "Ej, a jak po prostu nie wysiądziemy?",
+     "pauza": 0.8
     },
     {
      "o": 1,
-     "tekst": "W sensie?"
+     "tekst": "W sensie?",
+     "pauza": 0.43
     },
     {
      "o": 0,
-     "tekst": "W sensie jedziemy do końca. Kabaty. Las. Nowe życie."
+     "tekst": "W sensie jedziemy do końca. Kabaty. Las. Nowe życie.",
+     "pauza": 0.82
     },
     {
      "o": 1,
-     "tekst": "Matka mnie zabije."
+     "tekst": "Matka mnie zabije.",
+     "pauza": 0.17
     },
     {
      "o": 0,
-     "tekst": "W lesie nas nie znajdzie."
+     "tekst": "W lesie nas nie znajdzie.",
+     "pauza": 0.11
     },
     {
      "o": 1,
      "tekst": "…Mam bułkę i pół Hamstera.",
      "mowa": "Mam bułkę i pół Hamstera.",
-     "pauza": 1.2
+     "pauza": 1.1
     },
     {
      "o": 0,
-     "tekst": "To ze dwa dni przeżyjemy."
+     "tekst": "To ze dwa dni przeżyjemy.",
+     "pauza": 0.59
     },
     {
      "o": 1,
-     "tekst": "Dobra, nie, chodź. Siadamy z tyłu i ściągamy od Michała."
+     "tekst": "Dobra, nie, chodź. Siadamy z tyłu i ściągamy od Michała.",
+     "pauza": 0.7
     },
     {
      "o": 0,
-     "tekst": "Michał też nic nie umie."
+     "tekst": "Michał też nic nie umie.",
+     "pauza": -0.12
     },
     {
      "o": 1,
-     "tekst": "Ale wygląda, jakby umiał."
+     "tekst": "Ale wygląda, jakby umiał.",
+     "pauza": 0.27
     }
    ]
   },
@@ -325,63 +460,76 @@
     },
     {
      "o": 1,
-     "tekst": "Zaraz będzie."
+     "tekst": "Zaraz będzie.",
+     "pauza": 0.11
     },
     {
      "o": 0,
-     "tekst": "Dziesięć minut temu też było zaraz."
+     "tekst": "Dziesięć minut temu też było zaraz.",
+     "pauza": 0.29
     },
     {
      "o": 1,
-     "tekst": "No to teraz jest bliżej."
+     "tekst": "No to teraz jest bliżej.",
+     "pauza": 0.49
     },
     {
      "o": 0,
-     "tekst": "Nogi mi odpadają, zimno mi i chce mi się sikać."
+     "tekst": "Nogi mi odpadają, zimno mi i chce mi się sikać.",
+     "pauza": 0.13
     },
     {
      "o": 1,
-     "tekst": "To po co z buta, jak ci nogi odpadają?"
+     "tekst": "To po co z buta, jak ci nogi odpadają?",
+     "pauza": 0.18
     },
     {
      "o": 0,
-     "tekst": "Nie bądź teraz logiczny, dobra?"
+     "tekst": "Nie bądź teraz logiczny, dobra?",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "A kto na trzygodzinny spacer zakłada nowe buty?"
+     "tekst": "A kto na trzygodzinny spacer zakłada nowe buty?",
+     "pauza": 0.23
     },
     {
      "o": 0,
-     "tekst": "A kto powiedział „wyskoczymy na chwilę”?! Kto, Adrian?!"
+     "tekst": "A kto powiedział „wyskoczymy na chwilę”?! Kto, Adrian?!",
+     "pauza": -0.2
     },
     {
      "o": 1,
-     "tekst": "O, jedzie."
+     "tekst": "O, jedzie.",
+     "pauza": -0.1
     },
     {
      "o": 0,
-     "tekst": "To nie nasz."
+     "tekst": "To nie nasz.",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "Ale w dobrą stronę."
+     "tekst": "Ale w dobrą stronę.",
+     "pauza": 0.15
     },
     {
      "o": 0,
-     "tekst": "Ostatnio „w dobrą stronę” to wylądowaliśmy na Okęciu. O drugiej w nocy."
+     "tekst": "Ostatnio „w dobrą stronę” to wylądowaliśmy na Okęciu. O drugiej w nocy.",
+     "pauza": 0.81
     },
     {
      "o": 1,
      "tekst": "I było zajebiście.",
-     "zamiast": "I było super."
+     "zamiast": "I było super.",
+     "pauza": 0.21
     },
     {
      "o": 0,
      "tekst": "…No było. Dobra, wsiadaj, kurwa.",
      "mowa": "No było. Dobra, wsiadaj, kurwa.",
      "zamiast": "…No było. Dobra, wsiadaj już.",
-     "pauza": 1.2
+     "pauza": 0.9
     }
    ]
   },
@@ -414,64 +562,79 @@
     {
      "o": 1,
      "tekst": "Sześć. Sześć, kurwa. Na dwóch miałem wyłączoną kamerę i jadłem ryż.",
-     "zamiast": "Sześć. Sześć, rozumiesz? Na dwóch miałem wyłączoną kamerę i jadłem ryż."
+     "zamiast": "Sześć. Sześć, rozumiesz? Na dwóch miałem wyłączoną kamerę i jadłem ryż.",
+     "pauza": 0.43
     },
     {
      "o": 0,
-     "tekst": "A na czwartym byłem ja."
+     "tekst": "A na czwartym byłem ja.",
+     "pauza": 0.7
     },
     {
      "o": 1,
-     "tekst": "Byłeś? Co mówiłeś?"
+     "tekst": "Byłeś? Co mówiłeś?",
+     "pauza": 0.17
     },
     {
      "o": 0,
-     "tekst": "„Tak, zgadzam się z przedmówcą.”"
+     "tekst": "„Tak, zgadzam się z przedmówcą.”",
+     "pauza": 0.53
     },
     {
      "o": 1,
-     "tekst": "A kto był przedmówcą?"
+     "tekst": "A kto był przedmówcą?",
+     "pauza": 0.65
     },
     {
      "o": 0,
-     "tekst": "Ty."
+     "tekst": "Ty.",
+     "pauza": 0.25
     },
     {
      "o": 1,
-     "tekst": "Ja nic nie mówiłem."
+     "tekst": "Ja nic nie mówiłem.",
+     "pauza": 0.39
     },
     {
      "o": 0,
-     "tekst": "No właśnie się zorientowałem."
+     "tekst": "No właśnie się zorientowałem.",
+     "pauza": 0.45
     },
     {
      "o": 1,
-     "tekst": "Stary, ja nie wiem, co my tu robimy. Mama mnie pyta, a ja mówię „w IT”."
+     "tekst": "Stary, ja nie wiem, co my tu robimy. Mama mnie pyta, a ja mówię „w IT”.",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "Ty jesteś w HR."
+     "tekst": "Ty jesteś w HR.",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "Ale ona się cieszy."
+     "tekst": "Ale ona się cieszy.",
+     "pauza": 0.17
     },
     {
      "o": 0,
-     "tekst": "Słyszałeś, że mają zwalniać?"
+     "tekst": "Słyszałeś, że mają zwalniać?",
+     "pauza": 0.85
     },
     {
      "o": 1,
-     "tekst": "Skąd wiesz?"
+     "tekst": "Skąd wiesz?",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "Owoce zabrali z kuchni."
+     "tekst": "Owoce zabrali z kuchni.",
+     "pauza": 0.6
     },
     {
      "o": 1,
      "tekst": "O kurwa. To poważnie.",
-     "zamiast": "O kurde. To poważnie."
+     "zamiast": "O kurde. To poważnie.",
+     "pauza": 0.9
     }
    ]
   },
@@ -509,64 +672,79 @@
     },
     {
      "o": 1,
-     "tekst": "Trzeci!"
+     "tekst": "Trzeci!",
+     "pauza": 0.22
     },
     {
      "o": 2,
-     "tekst": "Na tablicy jest drugi!"
+     "tekst": "Na tablicy jest drugi!",
+     "pauza": -0.15
     },
     {
      "o": 1,
-     "tekst": "Cholera jasna, drugi! Nawrót!"
+     "tekst": "Cholera jasna, drugi! Nawrót!",
+     "pauza": -0.1
     },
     {
      "o": 0,
-     "tekst": "Grzesiek, ja cię zabiję, ja cię normalnie zabiję!"
+     "tekst": "Grzesiek, ja cię zabiję, ja cię normalnie zabiję!",
+     "pauza": 0.19
     },
     {
      "o": 1,
-     "tekst": "Zmienili!"
+     "tekst": "Zmienili!",
+     "pauza": -0.25
     },
     {
      "o": 0,
-     "tekst": "Nie zmienili, tylko nie czytasz!"
+     "tekst": "Nie zmienili, tylko nie czytasz!",
+     "pauza": -0.2
     },
     {
      "o": 2,
-     "tekst": "Tato, on ma opóźnienie. Czemu biegniemy?"
+     "tekst": "Tato, on ma opóźnienie. Czemu biegniemy?",
+     "pauza": 0.42
     },
     {
      "o": 1,
-     "tekst": "Bo jak nie będziemy biec, to przyjedzie!"
+     "tekst": "Bo jak nie będziemy biec, to przyjedzie!",
+     "pauza": 0.85
     },
     {
      "o": 0,
-     "tekst": "Kto ma bilety?"
+     "tekst": "Kto ma bilety?",
+     "pauza": 0.26
     },
     {
      "o": 1,
-     "tekst": "Ty."
+     "tekst": "Ty.",
+     "pauza": 0.5
     },
     {
      "o": 0,
-     "tekst": "Ja mam psa i kanapki!"
+     "tekst": "Ja mam psa i kanapki!",
+     "pauza": -0.12
     },
     {
      "o": 1,
      "tekst": "To kto, kurwa, ma bilety?!",
-     "zamiast": "To kto w końcu ma bilety?!"
+     "zamiast": "To kto w końcu ma bilety?!",
+     "pauza": -0.15
     },
     {
      "o": 2,
-     "tekst": "Babcia."
+     "tekst": "Babcia.",
+     "pauza": 0.5
     },
     {
      "o": 0,
-     "tekst": "A gdzie jest babcia?"
+     "tekst": "A gdzie jest babcia?",
+     "pauza": 0.28
     },
     {
      "o": 2,
-     "tekst": "Została przy pączkach."
+     "tekst": "Została przy pączkach.",
+     "pauza": 0.6
     }
    ]
   },
@@ -600,64 +778,79 @@
     {
      "o": 1,
      "tekst": "Śpi. W dzień. W nocy ma, kurwa, festiwal.",
-     "zamiast": "Śpi. W dzień. W nocy ma festiwal."
+     "zamiast": "Śpi. W dzień. W nocy ma festiwal.",
+     "pauza": 0.45
     },
     {
      "o": 0,
-     "tekst": "Mój wstaje o czwartej i mówi „koparka”. Tylko tyle. „Koparka.” I patrzy."
+     "tekst": "Mój wstaje o czwartej i mówi „koparka”. Tylko tyle. „Koparka.” I patrzy.",
+     "pauza": 0.31
     },
     {
      "o": 1,
-     "tekst": "Boże, jak z horroru."
+     "tekst": "Boże, jak z horroru.",
+     "pauza": 0.84
     },
     {
      "o": 0,
-     "tekst": "A Paweł udaje, że śpi. Ja wiem, że udaje. On wie, że ja wiem."
+     "tekst": "A Paweł udaje, że śpi. Ja wiem, że udaje. On wie, że ja wiem.",
+     "pauza": 0.13
     },
     {
      "o": 1,
-     "tekst": "Mój to samo! „Nie słyszałem.” Człowieku, sąsiedzi słyszeli!"
+     "tekst": "Mój to samo! „Nie słyszałem.” Człowieku, sąsiedzi słyszeli!",
+     "pauza": -0.2
     },
     {
      "o": 0,
-     "tekst": "Wiesz, że ja wczoraj płakałam, bo mi się jogurt skończył?"
+     "tekst": "Wiesz, że ja wczoraj płakałam, bo mi się jogurt skończył?",
+     "pauza": 0.5
     },
     {
      "o": 1,
-     "tekst": "Ja na reklamie banku."
+     "tekst": "Ja na reklamie banku.",
+     "pauza": 0.12
     },
     {
      "o": 0,
-     "tekst": "Na której?"
+     "tekst": "Na której?",
+     "pauza": 0.82
     },
     {
      "o": 1,
-     "tekst": "Z tym pieskiem."
+     "tekst": "Z tym pieskiem.",
+     "pauza": 0.6
     },
     {
      "o": 0,
-     "tekst": "O kurde, też na niej płakałam."
+     "tekst": "O kurde, też na niej płakałam.",
+     "pauza": -0.1
     },
     {
      "o": 1,
      "tekst": "Stasiu, nie jemy piachu! Stasiu! …A, dobra, chuj, niech je.",
-     "zamiast": "Stasiu, nie jemy piachu! Stasiu! …A, dobra, niech je."
+     "zamiast": "Stasiu, nie jemy piachu! Stasiu! …A, dobra, niech je.",
+     "pauza": 0.26
     },
     {
      "o": 0,
-     "tekst": "Podobno na odporność."
+     "tekst": "Podobno na odporność.",
+     "pauza": 0.24
     },
     {
      "o": 1,
-     "tekst": "Masz może wino?"
+     "tekst": "Masz może wino?",
+     "pauza": 0.8
     },
     {
      "o": 0,
-     "tekst": "Mam w bidonie."
+     "tekst": "Mam w bidonie.",
+     "pauza": 0.3
     },
     {
      "o": 1,
-     "tekst": "Kocham cię."
+     "tekst": "Kocham cię.",
+     "pauza": 0.5
     }
    ]
   },
@@ -686,33 +879,33 @@
      "o": 0,
      "tekst": "Pomachaj. Nie, to jakiś dziadek macha. Teraz mu, kurwa, odmachałem.",
      "zamiast": "Pomachaj. Nie, to jakiś dziadek macha. No i mu odmachałem.",
-     "pauza": 2.6
+     "pauza": 1.8
     },
     {
      "o": 0,
      "tekst": "W czarnej kurtce. Stary, tu jest ze sto osób w czarnej kurtce, jak na pogrzebie.",
-     "pauza": 2.6
+     "pauza": 1.6
     },
     {
      "o": 0,
      "tekst": "To krzyknij coś. No krzyknij! Co się wstydzisz, i tak cię tu nikt nie zna.",
-     "pauza": 2.6
+     "pauza": 1.5
     },
     {
      "o": 0,
      "tekst": "O, ktoś krzyczy! To ty? A, nie, typ się z laską kłóci.",
-     "pauza": 2.6
+     "pauza": 1.9
     },
     {
      "o": 0,
      "tekst": "Czekaj. Jaka Rotunda? Co masz przed sobą?",
-     "pauza": 2.6
+     "pauza": 1.7
     },
     {
      "o": 0,
      "tekst": "Jaki, kurwa, Wawel?",
      "zamiast": "Jaki znowu Wawel?",
-     "pauza": 2.6
+     "pauza": 2
     }
    ]
   },
@@ -744,59 +937,73 @@
     },
     {
      "o": 1,
-     "tekst": "Sokoły."
+     "tekst": "Sokoły.",
+     "pauza": 0.29
     },
     {
      "o": 0,
-     "tekst": "Takie prawdziwe?"
+     "tekst": "Takie prawdziwe?",
+     "pauza": 0.24
     },
     {
      "o": 1,
-     "tekst": "Prawdziwe. Gniazdo mają na czterdziestym którymś piętrze. Jednego małego nazwali Wuzetka."
+     "tekst": "Prawdziwe. Gniazdo mają na czterdziestym którymś piętrze. Jednego małego nazwali Wuzetka.",
+     "pauza": 0.39
     },
     {
      "o": 0,
-     "tekst": "Jak ciastko!"
+     "tekst": "Jak ciastko!",
+     "pauza": -0.15
     },
     {
      "o": 1,
-     "tekst": "Jak ciastko. A drugi był Prezes."
+     "tekst": "Jak ciastko. A drugi był Prezes.",
+     "pauza": 0.14
     },
     {
      "o": 0,
-     "tekst": "A co one jedzą?"
+     "tekst": "A co one jedzą?",
+     "pauza": 0.15
     },
     {
      "o": 1,
-     "tekst": "No… gołębie."
+     "tekst": "No… gołębie.",
+     "pauza": 0.9
     },
     {
      "o": 0,
-     "tekst": "TE gołębie?!"
+     "tekst": "TE gołębie?!",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "Nie no, te to nie. Te są nasze."
+     "tekst": "Nie no, te to nie. Te są nasze.",
+     "pauza": -0.12
     },
     {
      "o": 0,
-     "tekst": "Dziadku, a ty kłamiesz?"
+     "tekst": "Dziadku, a ty kłamiesz?",
+     "pauza": 0.68
     },
     {
      "o": 1,
-     "tekst": "Trochę."
+     "tekst": "Trochę.",
+     "pauza": 0.8
     },
     {
      "o": 0,
-     "tekst": "Mama mówi, że ty też jesteś stary sokół."
+     "tekst": "Mama mówi, że ty też jesteś stary sokół.",
+     "pauza": 0.37
     },
     {
      "o": 1,
-     "tekst": "Tak powiedziała?"
+     "tekst": "Tak powiedziała?",
+     "pauza": 0.2
     },
     {
      "o": 0,
-     "tekst": "Powiedziała „stary cap”. Ale ja wolę sokół."
+     "tekst": "Powiedziała „stary cap”. Ale ja wolę sokół.",
+     "pauza": 0.6
     }
    ]
   },
@@ -830,62 +1037,75 @@
     },
     {
      "o": 1,
-     "tekst": "Szefie. Ostry. Żeby bolało."
+     "tekst": "Szefie. Ostry. Żeby bolało.",
+     "pauza": 0.8
     },
     {
      "o": 0,
-     "tekst": "Ciężki dzień?"
+     "tekst": "Ciężki dzień?",
+     "pauza": 0.75
     },
     {
      "o": 1,
-     "tekst": "Rzuciła mnie."
+     "tekst": "Rzuciła mnie.",
+     "pauza": 0.9
     },
     {
      "o": 0,
-     "tekst": "Uuu. To mieszany."
+     "tekst": "Uuu. To mieszany.",
+     "pauza": 0.24
     },
     {
      "o": 1,
-     "tekst": "Ale ja chcę ostry!"
+     "tekst": "Ale ja chcę ostry!",
+     "pauza": -0.15
     },
     {
      "o": 0,
-     "tekst": "Panie, ja tu stoję trzydzieści lat. Rzuceni biorą ostry, a rano mają dwa problemy."
+     "tekst": "Panie, ja tu stoję trzydzieści lat. Rzuceni biorą ostry, a rano mają dwa problemy.",
+     "pauza": 0.43
     },
     {
      "o": 1,
      "tekst": "…Kurwa, mądre.",
      "mowa": "Kurwa, mądre.",
      "zamiast": "…Kurde, mądre.",
-     "pauza": 1.2
+     "pauza": 1
     },
     {
      "o": 0,
-     "tekst": "Długo byliście?"
+     "tekst": "Długo byliście?",
+     "pauza": 0.22
     },
     {
      "o": 1,
-     "tekst": "Cztery miesiące."
+     "tekst": "Cztery miesiące.",
+     "pauza": 0.24
     },
     {
      "o": 0,
-     "tekst": "Cztery miesiące?! Człowieku, ja mam starszy olej!"
+     "tekst": "Cztery miesiące?! Człowieku, ja mam starszy olej!",
+     "pauza": -0.15
     },
     {
      "o": 1,
-     "tekst": "Ale to była ona, szefie. Ta jedyna."
+     "tekst": "Ale to była ona, szefie. Ta jedyna.",
+     "pauza": 0.18
     },
     {
      "o": 0,
-     "tekst": "We wtorek był tu jeden. Też jedyna. Wczoraj przyszedł z następną."
+     "tekst": "We wtorek był tu jeden. Też jedyna. Wczoraj przyszedł z następną.",
+     "pauza": 0.25
     },
     {
      "o": 1,
-     "tekst": "Tak?"
+     "tekst": "Tak?",
+     "pauza": 0.64
     },
     {
      "o": 0,
-     "tekst": "Tak. Jedz pan, stygnie. Frytki gratis."
+     "tekst": "Tak. Jedz pan, stygnie. Frytki gratis.",
+     "pauza": 0.48
     }
    ]
   },
@@ -911,38 +1131,38 @@
     {
      "o": 0,
      "tekst": "Jaki wiatr? Nie, to… klima. W taksówce.",
-     "pauza": 2.6
+     "pauza": 1.4
     },
     {
      "o": 0,
      "tekst": "Jakie sapanie? Kierowca sapie. No gruby jest, co ci poradzę.",
-     "pauza": 2.6
+     "pauza": 1.5
     },
     {
      "o": 0,
      "tekst": "Przepraszam pana, nie pan! …Nie, nie do ciebie, do kierowcy.",
-     "pauza": 2.6
+     "pauza": 1.6
     },
     {
      "o": 0,
      "tekst": "Dobra, kurwa, idę. Idę z buta. Zaspałam, okej?",
      "zamiast": "Dobra, no idę. Idę z buta. Zaspałam, okej?",
-     "pauza": 2.6
+     "pauza": 1.5
     },
     {
      "o": 0,
      "tekst": "Nie, nie w południe. O szesnastej zaspałam. Położyłam się na chwilę!",
-     "pauza": 2.6
+     "pauza": 1.6
     },
     {
      "o": 0,
      "tekst": "To zamów mi wino. Nie kieliszek. No jak to jakie? Mokre!",
-     "pauza": 2.6
+     "pauza": 1.5
     },
     {
      "o": 0,
      "tekst": "Pół godziny. Ale naprawdę pół, nie moje pół.",
-     "pauza": 2.6
+     "pauza": 1.4
     }
    ]
   },
@@ -974,62 +1194,76 @@
     },
     {
      "o": 1,
-     "tekst": "No i co. Też bym tak umiał."
+     "tekst": "No i co. Też bym tak umiał.",
+     "pauza": 0.72
     },
     {
      "o": 0,
      "tekst": "Typie, ty się wyjebałeś na płaskim. Bez deski.",
-     "zamiast": "Typie, ty się wywaliłeś na płaskim. Bez deski."
+     "zamiast": "Typie, ty się wywaliłeś na płaskim. Bez deski.",
+     "pauza": 0.15
     },
     {
      "o": 1,
-     "tekst": "Ślisko było!"
+     "tekst": "Ślisko było!",
+     "pauza": -0.2
     },
     {
      "o": 0,
-     "tekst": "W lipcu?"
+     "tekst": "W lipcu?",
+     "pauza": 0.75
     },
     {
      "o": 1,
-     "tekst": "Miałem złe buty."
+     "tekst": "Miałem złe buty.",
+     "pauza": 0.26
     },
     {
      "o": 0,
-     "tekst": "To podejdź i zapytaj go, jak to robi."
+     "tekst": "To podejdź i zapytaj go, jak to robi.",
+     "pauza": 0.26
     },
     {
      "o": 1,
-     "tekst": "Sam podejdź."
+     "tekst": "Sam podejdź.",
+     "pauza": -0.12
     },
     {
      "o": 0,
-     "tekst": "Ty chcesz się uczyć!"
+     "tekst": "Ty chcesz się uczyć!",
+     "pauza": -0.15
     },
     {
      "o": 1,
      "tekst": "Ale co mam powiedzieć? „Dzień dobry, jest pan zajebisty”?",
-     "zamiast": "Ale co mam powiedzieć? „Dzień dobry, jest pan mega”?"
+     "zamiast": "Ale co mam powiedzieć? „Dzień dobry, jest pan mega”?",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "No, na przykład."
+     "tekst": "No, na przykład.",
+     "pauza": 0.27
     },
     {
      "o": 1,
-     "tekst": "Wyjdę na debila."
+     "tekst": "Wyjdę na debila.",
+     "pauza": 0.12
     },
     {
      "o": 0,
-     "tekst": "Już wyszedłeś, on tu patrzy od minuty."
+     "tekst": "Już wyszedłeś, on tu patrzy od minuty.",
+     "pauza": 0.31
     },
     {
      "o": 1,
      "tekst": "Patrzy?! O kurwa. Udawaj, że gadamy.",
-     "zamiast": "Patrzy?! O nie. Udawaj, że gadamy."
+     "zamiast": "Patrzy?! O nie. Udawaj, że gadamy.",
+     "pauza": -0.15
     },
     {
      "o": 0,
-     "tekst": "Przecież gadamy."
+     "tekst": "Przecież gadamy.",
+     "pauza": 0.36
     }
    ]
   },
@@ -1061,56 +1295,69 @@
     },
     {
      "o": 1,
-     "tekst": "Gdzie pan chce?"
+     "tekst": "Gdzie pan chce?",
+     "pauza": 0.16
     },
     {
      "o": 0,
-     "tekst": "Już mi wszystko jedno. Na powietrze."
+     "tekst": "Już mi wszystko jedno. Na powietrze.",
+     "pauza": 0.74
     },
     {
      "o": 1,
-     "tekst": "A gdzie pan miał być?"
+     "tekst": "A gdzie pan miał być?",
+     "pauza": 0.14
     },
     {
      "o": 0,
-     "tekst": "Pod Pałacem. Czterdzieści minut temu. Trzy razy wyszedłem i trzy razy po złej stronie."
+     "tekst": "Pod Pałacem. Czterdzieści minut temu. Trzy razy wyszedłem i trzy razy po złej stronie.",
+     "pauza": 0.18
     },
     {
      "o": 1,
      "tekst": "Klasyk. Ja tu mieszkam od urodzenia i też, kurwa, czasem loteria.",
-     "zamiast": "Klasyk. Ja tu mieszkam od urodzenia i też czasem loteria."
+     "zamiast": "Klasyk. Ja tu mieszkam od urodzenia i też czasem loteria.",
+     "pauza": 0.38
     },
     {
      "o": 0,
-     "tekst": "Tę panią z kwiatami mijałem z pięć razy. Zaczęła mi machać."
+     "tekst": "Tę panią z kwiatami mijałem z pięć razy. Zaczęła mi machać.",
+     "pauza": 0.14
     },
     {
      "o": 1,
-     "tekst": "Pani Jadzia. Kupił pan coś?"
+     "tekst": "Pani Jadzia. Kupił pan coś?",
+     "pauza": 0.36
     },
     {
      "o": 0,
-     "tekst": "Dwa bukiety. Z litości."
+     "tekst": "Dwa bukiety. Z litości.",
+     "pauza": 0.77
     },
     {
      "o": 1,
-     "tekst": "Czyjej?"
+     "tekst": "Czyjej?",
+     "pauza": 0.11
     },
     {
      "o": 0,
-     "tekst": "Jej. Do mnie."
+     "tekst": "Jej. Do mnie.",
+     "pauza": 0.4
     },
     {
      "o": 1,
-     "tekst": "Dobra, chodź pan. Te schody, potem w lewo, nie patrzeć na pączki."
+     "tekst": "Dobra, chodź pan. Te schody, potem w lewo, nie patrzeć na pączki.",
+     "pauza": 0.33
     },
     {
      "o": 0,
-     "tekst": "A co z pączkami?"
+     "tekst": "A co z pączkami?",
+     "pauza": 0.21
     },
     {
      "o": 1,
-     "tekst": "Pączki są w trzech miejscach. Na pączki się wszyscy nacinają."
+     "tekst": "Pączki są w trzech miejscach. Na pączki się wszyscy nacinają.",
+     "pauza": 0.28
     }
    ]
   },
@@ -1162,78 +1409,96 @@
     },
     {
      "o": 1,
-     "tekst": "Ja nic."
+     "tekst": "Ja nic.",
+     "pauza": 0.44
     },
     {
      "o": 2,
      "tekst": "Nie, kurwa. Nie. Nie robimy tego znowu.",
-     "zamiast": "Nie. Nie, nie, nie. Nie robimy tego znowu."
+     "zamiast": "Nie. Nie, nie, nie. Nie robimy tego znowu.",
+     "pauza": -0.2
     },
     {
      "o": 1,
-     "tekst": "Ale co?"
+     "tekst": "Ale co?",
+     "pauza": 0.26
     },
     {
      "o": 2,
      "tekst": "„Ja nic”, a potem mi pół kebaba wpierdalasz.",
-     "zamiast": "„Ja nic”, a potem mi pół kebaba wcinasz."
+     "zamiast": "„Ja nic”, a potem mi pół kebaba wcinasz.",
+     "pauza": 0.4
     },
     {
      "o": 1,
-     "tekst": "Gryza wzięłam!"
+     "tekst": "Gryza wzięłam!",
+     "pauza": -0.2
     },
     {
      "o": 2,
-     "tekst": "Mięso wzięłaś! Zostawiłaś mi kapustę!"
+     "tekst": "Mięso wzięłaś! Zostawiłaś mi kapustę!",
+     "pauza": -0.15
     },
     {
      "o": 3,
-     "tekst": "To trzy czy cztery?"
+     "tekst": "To trzy czy cztery?",
+     "pauza": 0.12
     },
     {
      "o": 0,
-     "tekst": "Trzy."
+     "tekst": "Trzy.",
+     "pauza": 0.21
     },
     {
      "o": 2,
-     "tekst": "Cztery."
+     "tekst": "Cztery.",
+     "pauza": -0.1
     },
     {
      "o": 4,
-     "tekst": "Szefie, cztery, ja płacę, niech oni się już zamkną."
+     "tekst": "Szefie, cztery, ja płacę, niech oni się już zamkną.",
+     "pauza": 0.14
     },
     {
      "o": 3,
-     "tekst": "Sos?"
+     "tekst": "Sos?",
+     "pauza": 0.66
     },
     {
      "o": 0,
-     "tekst": "Ostry. Najostrzejszy, jaki pan ma."
+     "tekst": "Ostry. Najostrzejszy, jaki pan ma.",
+     "pauza": 0.16
     },
     {
      "o": 4,
-     "tekst": "Typie, ty po ostrym ostatnio ryczałeś w Unterze."
+     "tekst": "Typie, ty po ostrym ostatnio ryczałeś w Unterze.",
+     "pauza": 0.77
     },
     {
      "o": 0,
-     "tekst": "Bo Kaśka napisała!"
+     "tekst": "Bo Kaśka napisała!",
+     "pauza": -0.18
     },
     {
      "o": 4,
-     "tekst": "Kaśka ci napisała „wszystkiego najlepszego”."
+     "tekst": "Kaśka ci napisała „wszystkiego najlepszego”.",
+     "pauza": 0.73
     },
     {
      "o": 0,
-     "tekst": "No właśnie. Z kropką."
+     "tekst": "No właśnie. Z kropką.",
+     "pauza": 0.7
     },
     {
      "o": 1,
      "tekst": "Z kropką? O kurwa, stary. To przytul się.",
-     "zamiast": "Z kropką? O matko, stary. To przytul się."
+     "zamiast": "Z kropką? O matko, stary. To przytul się.",
+     "pauza": -0.1
     },
     {
      "o": 3,
-     "tekst": "Cztery razy, proszę. Kolega ma podwójne mięso. Za tę kropkę."
+     "tekst": "Cztery razy, proszę. Kolega ma podwójne mięso. Za tę kropkę.",
+     "pauza": 0.8
     }
    ]
   },
@@ -1283,71 +1548,88 @@
     },
     {
      "o": 1,
-     "tekst": "A taras ile kosztuje?"
+     "tekst": "A taras ile kosztuje?",
+     "pauza": -0.25
     },
     {
      "o": 0,
-     "tekst": "Zaraz do tego dojdziemy. W sześćdziesiątym piątym był tu pokaz Diora…"
+     "tekst": "Zaraz do tego dojdziemy. W sześćdziesiątym piątym był tu pokaz Diora…",
+     "pauza": 0.53
     },
     {
      "o": 2,
-     "tekst": "Tego Diora?"
+     "tekst": "Tego Diora?",
+     "pauza": 0.68
     },
     {
      "o": 0,
-     "tekst": "Tego. Za Gomułki."
+     "tekst": "Tego. Za Gomułki.",
+     "pauza": 0.46
     },
     {
      "o": 2,
-     "tekst": "A ja wtedy w kolejce po rajstopy stałam. No szlag by to."
+     "tekst": "A ja wtedy w kolejce po rajstopy stałam. No szlag by to.",
+     "pauza": 0.43
     },
     {
      "o": 0,
-     "tekst": "A na dwudziestym siódmym piętrze pierwsze biuro w Polsce miała Boba Bola."
+     "tekst": "A na dwudziestym siódmym piętrze pierwsze biuro w Polsce miała Boba Bola.",
+     "pauza": 0.15
     },
     {
      "o": 1,
-     "tekst": "Za komuny? Boba Bola?"
+     "tekst": "Za komuny? Boba Bola?",
+     "pauza": 0.12
     },
     {
      "o": 0,
-     "tekst": "Od siedemdziesiątego drugiego."
+     "tekst": "Od siedemdziesiątego drugiego.",
+     "pauza": 0.34
     },
     {
      "o": 1,
-     "tekst": "To był, kurna, ustrój. Człowieka zamykali, a na górze bąbelki."
+     "tekst": "To był, kurna, ustrój. Człowieka zamykali, a na górze bąbelki.",
+     "pauza": 0.24
     },
     {
      "o": 3,
-     "tekst": "Mamo, ten pan powiedział „kurna”."
+     "tekst": "Mamo, ten pan powiedział „kurna”.",
+     "pauza": 0.45
     },
     {
      "o": 4,
-     "tekst": "Słyszałam. Nie powtarzaj."
+     "tekst": "Słyszałam. Nie powtarzaj.",
+     "pauza": 0.5
     },
     {
      "o": 3,
-     "tekst": "Tata mówi gorzej."
+     "tekst": "Tata mówi gorzej.",
+     "pauza": 0.26
     },
     {
      "o": 4,
-     "tekst": "Tata prowadzi samochód."
+     "tekst": "Tata prowadzi samochód.",
+     "pauza": 0.18
     },
     {
      "o": 0,
-     "tekst": "Idziemy. Są wszyscy?"
+     "tekst": "Idziemy. Są wszyscy?",
+     "pauza": 0.28
     },
     {
      "o": 2,
-     "tekst": "Leszka nie ma."
+     "tekst": "Leszka nie ma.",
+     "pauza": 0.67
     },
     {
      "o": 0,
-     "tekst": "Znowu? Ja pierniczę, trzeci dzień. Zapiekanka?"
+     "tekst": "Znowu? Ja pierniczę, trzeci dzień. Zapiekanka?",
+     "pauza": 0.11
     },
     {
      "o": 2,
-     "tekst": "Zapiekanka."
+     "tekst": "Zapiekanka.",
+     "pauza": 0.6
     }
    ]
   },
@@ -1393,65 +1675,79 @@
     {
      "o": 1,
      "tekst": "Jaki, kurwa, karny?! On się sam wyjebał!",
-     "zamiast": "Jaki karny?! On się sam wywalił!"
+     "zamiast": "Jaki karny?! On się sam wywalił!",
+     "pauza": -0.2
     },
     {
      "o": 0,
-     "tekst": "Kopnął go!"
+     "tekst": "Kopnął go!",
+     "pauza": -0.25
     },
     {
      "o": 1,
-     "tekst": "W co go kopnął? W dumę?"
+     "tekst": "W co go kopnął? W dumę?",
+     "pauza": -0.1
     },
     {
      "o": 2,
-     "tekst": "Chłopaki, ciszej, pani stoi."
+     "tekst": "Chłopaki, ciszej, pani stoi.",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "O, przepraszam panią."
+     "tekst": "O, przepraszam panią.",
+     "pauza": 0.74
     },
     {
      "o": 3,
-     "tekst": "A nic, nic. Ja z Woli jestem."
+     "tekst": "A nic, nic. Ja z Woli jestem.",
+     "pauza": 0.46
     },
     {
      "o": 0,
-     "tekst": "To niech pani powie. Wchodzi gość w pole karne, dostaje w kostkę. Co jest?"
+     "tekst": "To niech pani powie. Wchodzi gość w pole karne, dostaje w kostkę. Co jest?",
+     "pauza": 0.16
     },
     {
      "o": 3,
-     "tekst": "A piłkę miał?"
+     "tekst": "A piłkę miał?",
+     "pauza": 0.38
     },
     {
      "o": 0,
-     "tekst": "Miał!"
+     "tekst": "Miał!",
+     "pauza": -0.12
     },
     {
      "o": 1,
-     "tekst": "Nie miał! Wypuścił!"
+     "tekst": "Nie miał! Wypuścił!",
+     "pauza": -0.28
     },
     {
      "o": 3,
      "tekst": "To jak wypuścił, to chuja, nie karny.",
-     "zamiast": "To jak wypuścił, to figę, nie karny."
+     "zamiast": "To jak wypuścił, to figę, nie karny.",
+     "pauza": 0.5
     },
     {
      "o": 1,
      "tekst": "Kocham panią.",
-     "pauza": 1.8
+     "pauza": 1.6
     },
     {
      "o": 3,
-     "tekst": "Czterdzieści lat z mężem na mecze jeździłam. Sędzia też był ślepy, tylko inny."
+     "tekst": "Czterdzieści lat z mężem na mecze jeździłam. Sędzia też był ślepy, tylko inny.",
+     "pauza": 0.26
     },
     {
      "o": 0,
-     "tekst": "Pani się na pewno zna?"
+     "tekst": "Pani się na pewno zna?",
+     "pauza": 0.32
     },
     {
      "o": 3,
-     "tekst": "Synku, ja spalonego tłumaczyłam, jak twój ojciec robił w pieluchę."
+     "tekst": "Synku, ja spalonego tłumaczyłam, jak twój ojciec robił w pieluchę.",
+     "pauza": 0.24
     }
    ]
   },
@@ -1496,71 +1792,87 @@
     {
      "o": 1,
      "tekst": "O kurwa. Czyste to było.",
-     "zamiast": "O rany. Czyste to było."
+     "zamiast": "O rany. Czyste to było.",
+     "pauza": 0.27
     },
     {
      "o": 2,
-     "tekst": "Fart."
+     "tekst": "Fart.",
+     "pauza": 0.34
     },
     {
      "o": 1,
-     "tekst": "Trzeci raz?"
+     "tekst": "Trzeci raz?",
+     "pauza": 0.14
     },
     {
      "o": 2,
-     "tekst": "Duży fart."
+     "tekst": "Duży fart.",
+     "pauza": 0.36
     },
     {
      "o": 0,
-     "tekst": "Szymon, ty od miesiąca kickflipa nie ustałeś."
+     "tekst": "Szymon, ty od miesiąca kickflipa nie ustałeś.",
+     "pauza": 0.73
     },
     {
      "o": 2,
      "tekst": "Bo mam kolano zjebane!",
-     "zamiast": "Bo mam kolano rozwalone!"
+     "zamiast": "Bo mam kolano rozwalone!",
+     "pauza": -0.2
     },
     {
      "o": 3,
-     "tekst": "Wczoraj był nadgarstek."
+     "tekst": "Wczoraj był nadgarstek.",
+     "pauza": 0.19
     },
     {
      "o": 2,
      "tekst": "Też zjebany. Cały jestem zjebany, zadowolony?",
-     "zamiast": "Też rozwalony. Cały jestem rozwalony, zadowolony?"
+     "zamiast": "Też rozwalony. Cały jestem rozwalony, zadowolony?",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "A pamiętasz, jak wjechałeś w tego pana z tortem?"
+     "tekst": "A pamiętasz, jak wjechałeś w tego pana z tortem?",
+     "pauza": 0.52
     },
     {
      "o": 2,
-     "tekst": "On wyszedł mi na linię!"
+     "tekst": "On wyszedł mi na linię!",
+     "pauza": -0.18
     },
     {
      "o": 0,
-     "tekst": "Typ niósł tort dla córki, Szymon. Dla córki."
+     "tekst": "Typ niósł tort dla córki, Szymon. Dla córki.",
+     "pauza": 0.51
     },
     {
      "o": 2,
-     "tekst": "Oddałem mu za ten tort!"
+     "tekst": "Oddałem mu za ten tort!",
+     "pauza": 0.22
     },
     {
      "o": 3,
-     "tekst": "Ja oddałem. Dalej mi wisisz sześć dych."
+     "tekst": "Ja oddałem. Dalej mi wisisz sześć dych.",
+     "pauza": -0.1
     },
     {
      "o": 1,
      "tekst": "Dobra, pierdolę was, idę ja.",
-     "zamiast": "Dobra, mam was dość, idę ja."
+     "zamiast": "Dobra, mam was dość, idę ja.",
+     "pauza": 0.22
     },
     {
      "o": 0,
-     "tekst": "Dawaj, Lena! Jak ustoisz, Szymon stawia kebsa!"
+     "tekst": "Dawaj, Lena! Jak ustoisz, Szymon stawia kebsa!",
+     "pauza": -0.1
     },
     {
      "o": 2,
      "tekst": "Czemu, kurwa, ja?!",
-     "zamiast": "Czemu znowu ja?!"
+     "zamiast": "Czemu znowu ja?!",
+     "pauza": -0.12
     }
    ]
   },
@@ -1604,70 +1916,83 @@
     },
     {
      "o": 1,
-     "tekst": "W apce jest, że odjechał."
+     "tekst": "W apce jest, że odjechał.",
+     "pauza": 0.58
     },
     {
      "o": 2,
-     "tekst": "Jak odjechał? Ja tu stoję od kwadransa! Co, niewidzialny był?"
+     "tekst": "Jak odjechał? Ja tu stoję od kwadransa! Co, niewidzialny był?",
+     "pauza": 0.34
     },
     {
      "o": 1,
-     "tekst": "Ja tylko czytam."
+     "tekst": "Ja tylko czytam.",
+     "pauza": 0.18
     },
     {
      "o": 2,
      "tekst": "O dziewiątej mam spotkanie. No zajebią mnie.",
-     "zamiast": "O dziewiątej mam spotkanie. No zabiją mnie."
+     "zamiast": "O dziewiątej mam spotkanie. No zabiją mnie.",
+     "pauza": 0.24
     },
     {
      "o": 0,
-     "tekst": "Mnie się mrożonki rozmrażają, a pan o spotkaniu."
+     "tekst": "Mnie się mrożonki rozmrażają, a pan o spotkaniu.",
+     "pauza": -0.15
     },
     {
      "o": 3,
-     "tekst": "A kiedyś to człowiek stał i nie wiedział nic. I spokojniejszy był."
+     "tekst": "A kiedyś to człowiek stał i nie wiedział nic. I spokojniejszy był.",
+     "pauza": 0.35
     },
     {
      "o": 2,
      "tekst": "Niech pan mnie nie wkurwia, dobrze? Z całym szacunkiem.",
-     "zamiast": "Niech pan mnie nie denerwuje, dobrze? Z całym szacunkiem."
+     "zamiast": "Niech pan mnie nie denerwuje, dobrze? Z całym szacunkiem.",
+     "pauza": 0.36
     },
     {
      "o": 3,
-     "tekst": "Z całym szacunkiem to ja mam dziś wolne."
+     "tekst": "Z całym szacunkiem to ja mam dziś wolne.",
+     "pauza": 0.22
     },
     {
      "o": 1,
-     "tekst": "O, jedzie!"
+     "tekst": "O, jedzie!",
+     "pauza": 0.8
     },
     {
      "o": 0,
-     "tekst": "No nareszcie!"
+     "tekst": "No nareszcie!",
+     "pauza": -0.12
     },
     {
      "o": 1,
      "tekst": "…Zjazd do zajezdni.",
      "mowa": "Zjazd do zajezdni.",
-     "pauza": 1.2
+     "pauza": 1
     },
     {
      "o": 2,
      "tekst": "Ja pierdolę.",
-     "zamiast": "No nie wierzę."
+     "zamiast": "No nie wierzę.",
+     "pauza": 0.2
     },
     {
      "o": 0,
-     "tekst": "Ja też."
+     "tekst": "Ja też.",
+     "pauza": 0.22
     },
     {
      "o": 3,
-     "tekst": "Chce ktoś cukierka? Miętowe mam."
+     "tekst": "Chce ktoś cukierka? Miętowe mam.",
+     "pauza": 0.7
     },
     {
      "o": 2,
      "tekst": "…Dawaj pan.",
      "mowa": "Dawaj pan.",
-     "pauza": 1.2
+     "pauza": 1
     }
    ]
   },
@@ -1724,67 +2049,83 @@
     },
     {
      "o": 1,
-     "tekst": "Trzeci. Ale on ma czterdzieści minut."
+     "tekst": "Trzeci. Ale on ma czterdzieści minut.",
+     "pauza": 0.49
     },
     {
      "o": 0,
-     "tekst": "Do odjazdu?"
+     "tekst": "Do odjazdu?",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "Opóźnienia."
+     "tekst": "Opóźnienia.",
+     "pauza": 0.7
     },
     {
      "o": 2,
-     "tekst": "No i po co mnie, kur… czę, budziłaś o piątej?"
+     "tekst": "No i po co mnie, kur… czę, budziłaś o piątej?",
+     "pauza": 0.78
     },
     {
      "o": 3,
-     "tekst": "Tata prawie powiedział."
+     "tekst": "Tata prawie powiedział.",
+     "pauza": 0.16
     },
     {
      "o": 2,
-     "tekst": "Prawie się nie liczy."
+     "tekst": "Prawie się nie liczy.",
+     "pauza": -0.1
     },
     {
      "o": 0,
-     "tekst": "Bo jak cię obudzę o szóstej, to wychodzimy o ósmej, Robert! Co roku to samo!"
+     "tekst": "Bo jak cię obudzę o szóstej, to wychodzimy o ósmej, Robert! Co roku to samo!",
+     "pauza": -0.12
     },
     {
      "o": 4,
-     "tekst": "Ja muszę siku."
+     "tekst": "Ja muszę siku.",
+     "pauza": 0.18
     },
     {
      "o": 0,
-     "tekst": "Pytałam w domu!"
+     "tekst": "Pytałam w domu!",
+     "pauza": -0.1
     },
     {
      "o": 4,
-     "tekst": "W domu nie musiałem."
+     "tekst": "W domu nie musiałem.",
+     "pauza": 0.38
     },
     {
      "o": 5,
-     "tekst": "Zjedzcie coś. Mam jajka."
+     "tekst": "Zjedzcie coś. Mam jajka.",
+     "pauza": 0.32
     },
     {
      "o": 3,
-     "tekst": "Babciu, nie, błagam, wali na cały wagon."
+     "tekst": "Babciu, nie, błagam, wali na cały wagon.",
+     "pauza": 0.51
     },
     {
      "o": 5,
-     "tekst": "Wali! W osiemdziesiątym pierwszym by ci nie waliło!"
+     "tekst": "Wali! W osiemdziesiątym pierwszym by ci nie waliło!",
+     "pauza": -0.15
     },
     {
      "o": 2,
-     "tekst": "Mamo, dawaj to jajko."
+     "tekst": "Mamo, dawaj to jajko.",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "Robert, nie tu."
+     "tekst": "Robert, nie tu.",
+     "pauza": -0.2
     },
     {
      "o": 2,
-     "tekst": "Czterdzieści minut, Beata. Czterdzieści minut. Daj mi zjeść jajko."
+     "tekst": "Czterdzieści minut, Beata. Czterdzieści minut. Daj mi zjeść jajko.",
+     "pauza": 0.6
     }
    ]
   },
@@ -1816,67 +2157,81 @@
     },
     {
      "o": 1,
-     "tekst": "Którego? Tu jest z dziesięciu kamiennych typów."
+     "tekst": "Którego? Tu jest z dziesięciu kamiennych typów.",
+     "pauza": 0.35
     },
     {
      "o": 0,
-     "tekst": "No tego. Czytaj, co ma na okładce."
+     "tekst": "No tego. Czytaj, co ma na okładce.",
+     "pauza": -0.12
     },
     {
      "o": 1,
-     "tekst": "Marks… Engels… Lenin. No i?"
+     "tekst": "Marks… Engels… Lenin. No i?",
+     "pauza": 0.31
     },
     {
      "o": 0,
-     "tekst": "A pod Leninem?"
+     "tekst": "A pod Leninem?",
+     "pauza": 0.37
     },
     {
      "o": 1,
-     "tekst": "Nic. Tynk."
+     "tekst": "Nic. Tynk.",
+     "pauza": 0.6
     },
     {
      "o": 0,
-     "tekst": "Przypatrz się."
+     "tekst": "Przypatrz się.",
+     "pauza": 0.51
     },
     {
      "o": 1,
      "tekst": "…O ty w dupę. Tam jest Stalin.",
      "mowa": "O ty w dupę. Tam jest Stalin.",
      "zamiast": "…No nie gadaj. Tam jest Stalin.",
-     "pauza": 1.2
+     "pauza": 1.3
     },
     {
      "o": 0,
-     "tekst": "No! Zatynkowali dziada, jak przestał być modny."
+     "tekst": "No! Zatynkowali dziada, jak przestał być modny.",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "I tak go widać."
+     "tekst": "I tak go widać.",
+     "pauza": 0.18
     },
     {
      "o": 0,
-     "tekst": "Bo to po polsku zrobione. Szpachla i do domu."
+     "tekst": "Bo to po polsku zrobione. Szpachla i do domu.",
+     "pauza": 0.52
     },
     {
      "o": 1,
-     "tekst": "Czekaj, to cały Pałac był jego?"
+     "tekst": "Czekaj, to cały Pałac był jego?",
+     "pauza": 0.51
     },
     {
      "o": 0,
-     "tekst": "Imienia Józefa Stalina, oficjalnie. Potem zdjęli napisy i udawali, że nie było tematu."
+     "tekst": "Imienia Józefa Stalina, oficjalnie. Potem zdjęli napisy i udawali, że nie było tematu.",
+     "pauza": 0.37
     },
     {
      "o": 1,
-     "tekst": "Jak ja z tatuażem po Marcinie."
+     "tekst": "Jak ja z tatuażem po Marcinie.",
+     "pauza": 0.6
     },
     {
      "o": 0,
-     "tekst": "Też widać, jak się człowiek przypatrzy."
+     "tekst": "Też widać, jak się człowiek przypatrzy.",
+     "pauza": 0.63
     },
     {
      "o": 1,
      "tekst": "Spierdalaj, Bartek.",
-     "zamiast": "Spadaj, Bartek."
+     "zamiast": "Spadaj, Bartek.",
+     "pauza": -0.1
     }
    ]
   },
@@ -1915,74 +2270,90 @@
     {
      "o": 1,
      "tekst": "Każdy o to pyta. Każdy, kurwa, jeden.",
-     "zamiast": "Każdy o to pyta. Każdy jeden."
+     "zamiast": "Każdy o to pyta. Każdy jeden.",
+     "pauza": 0.28
     },
     {
      "o": 2,
-     "tekst": "Ja słyszałem, że pięć pięter w dół i kolejka do Komitetu."
+     "tekst": "Ja słyszałem, że pięć pięter w dół i kolejka do Komitetu.",
+     "pauza": 0.16
     },
     {
      "o": 1,
-     "tekst": "Dwa piętra. Dwa. I rury."
+     "tekst": "Dwa piętra. Dwa. I rury.",
+     "pauza": 0.45
     },
     {
      "o": 0,
-     "tekst": "No ale pan by przecież nie powiedział, jakby był."
+     "tekst": "No ale pan by przecież nie powiedział, jakby był.",
+     "pauza": 0.16
     },
     {
      "o": 1,
-     "tekst": "Pani, jakby tam był schron, to ja bym w nim spał, a nie tu marzł."
+     "tekst": "Pani, jakby tam był schron, to ja bym w nim spał, a nie tu marzł.",
+     "pauza": 0.46
     },
     {
      "o": 2,
-     "tekst": "Czyli nic tam nie ma?"
+     "tekst": "Czyli nic tam nie ma?",
+     "pauza": 0.34
     },
     {
      "o": 1,
-     "tekst": "Koty są."
+     "tekst": "Koty są.",
+     "pauza": 0.8
     },
     {
      "o": 0,
-     "tekst": "Jakie koty?"
+     "tekst": "Jakie koty?",
+     "pauza": 0.42
     },
     {
      "o": 1,
-     "tekst": "Normalne. Od myszy. Kiedyś ich było kilkadziesiąt, teraz mniej."
+     "tekst": "Normalne. Od myszy. Kiedyś ich było kilkadziesiąt, teraz mniej.",
+     "pauza": 0.15
     },
     {
      "o": 0,
-     "tekst": "Boże, jak słodko! Można zobaczyć?"
+     "tekst": "Boże, jak słodko! Można zobaczyć?",
+     "pauza": 0.39
     },
     {
      "o": 1,
-     "tekst": "Nie można."
+     "tekst": "Nie można.",
+     "pauza": -0.1
     },
     {
      "o": 2,
-     "tekst": "To co pan tam na dole robi całą noc?"
+     "tekst": "To co pan tam na dole robi całą noc?",
+     "pauza": 0.38
     },
     {
      "o": 1,
-     "tekst": "Mówię do kota."
+     "tekst": "Mówię do kota.",
+     "pauza": 0.9
     },
     {
      "o": 0,
-     "tekst": "A on?"
+     "tekst": "A on?",
+     "pauza": 0.52
     },
     {
      "o": 1,
      "tekst": "Ma mnie w dupie. Jak kierownik.",
-     "zamiast": "Ma mnie w nosie. Jak kierownik."
+     "zamiast": "Ma mnie w nosie. Jak kierownik.",
+     "pauza": 0.27
     },
     {
      "o": 2,
-     "tekst": "Aha! Czyli jest kierownik schronu!"
+     "tekst": "Aha! Czyli jest kierownik schronu!",
+     "pauza": -0.15
     },
     {
      "o": 1,
      "tekst": "…Idźcie wy już, dobra?",
      "mowa": "Idźcie wy już, dobra?",
-     "pauza": 1.2
+     "pauza": 0.9
     }
    ]
   },
@@ -2020,60 +2391,74 @@
     },
     {
      "o": 1,
-     "tekst": "Ci Rolling Stonesi? Serio? Za komuny?"
+     "tekst": "Ci Rolling Stonesi? Serio? Za komuny?",
+     "pauza": 0.24
     },
     {
      "o": 0,
-     "tekst": "Trzynastego kwietnia. Dwa koncerty jednego dnia."
+     "tekst": "Trzynastego kwietnia. Dwa koncerty jednego dnia.",
+     "pauza": 0.14
     },
     {
      "o": 2,
-     "tekst": "Dziadek nie był w środku."
+     "tekst": "Dziadek nie był w środku.",
+     "pauza": 0.37
     },
     {
      "o": 0,
-     "tekst": "Byłem obok!"
+     "tekst": "Byłem obok!",
+     "pauza": -0.15
     },
     {
      "o": 2,
-     "tekst": "No mówię."
+     "tekst": "No mówię.",
+     "pauza": 0.39
     },
     {
      "o": 0,
-     "tekst": "Bo bilety poszły dla swoich. Siedział jeden z drugim w krawacie i nie wiedział, na co patrzy. A my na mrozie."
+     "tekst": "Bo bilety poszły dla swoich. Siedział jeden z drugim w krawacie i nie wiedział, na co patrzy. A my na mrozie.",
+     "pauza": 0.34
     },
     {
      "o": 2,
-     "tekst": "W kwietniu."
+     "tekst": "W kwietniu.",
+     "pauza": -0.12
     },
     {
      "o": 0,
-     "tekst": "Zimny był kwiecień! I milicja nas pałami, gazem. Ja takie bydlę z wodą, armatkę, pierwszy raz w życiu widziałem."
+     "tekst": "Zimny był kwiecień! I milicja nas pałami, gazem. Ja takie bydlę z wodą, armatkę, pierwszy raz w życiu widziałem.",
+     "pauza": 0.12
     },
     {
      "o": 1,
-     "tekst": "Jezu. I co dziadek zrobił?"
+     "tekst": "Jezu. I co dziadek zrobił?",
+     "pauza": 0.37
     },
     {
      "o": 0,
      "tekst": "Spierdalałem, dziecko. Jak wszyscy.",
-     "zamiast": "Wiałem, dziecko. Jak wszyscy."
+     "zamiast": "Wiałem, dziecko. Jak wszyscy.",
+     "pauza": 0.19
     },
     {
      "o": 2,
-     "tekst": "Dziadek!"
+     "tekst": "Dziadek!",
+     "pauza": -0.12
     },
     {
      "o": 0,
-     "tekst": "No co? Miałem dziewiętnaście lat i nowe buty."
+     "tekst": "No co? Miałem dziewiętnaście lat i nowe buty.",
+     "pauza": 0.47
     },
     {
      "o": 1,
-     "tekst": "A słyszał dziadek chociaż coś?"
+     "tekst": "A słyszał dziadek chociaż coś?",
+     "pauza": 0.23
     },
     {
      "o": 0,
-     "tekst": "Bas. Przez ścianę. I powiem ci, że to był najlepszy koncert w moim życiu."
+     "tekst": "Bas. Przez ścianę. I powiem ci, że to był najlepszy koncert w moim życiu.",
+     "pauza": 1
     }
    ]
   },
@@ -2112,64 +2497,79 @@
     },
     {
      "o": 1,
-     "tekst": "Działają. Tylko nie jadą."
+     "tekst": "Działają. Tylko nie jadą.",
+     "pauza": 0.14
     },
     {
      "o": 2,
-     "tekst": "Niech pani nie narzeka, one pamiętają Breżniewa."
+     "tekst": "Niech pani nie narzeka, one pamiętają Breżniewa.",
+     "pauza": 0.29
     },
     {
      "o": 0,
-     "tekst": "Kogo?"
+     "tekst": "Kogo?",
+     "pauza": 0.7
     },
     {
      "o": 2,
-     "tekst": "No, Leonida. Przecież to dla niego ten dworzec cisnęli. Siedemdziesiąty piąty, grudzień. Miał przyjechać, to musiało stać."
+     "tekst": "No, Leonida. Przecież to dla niego ten dworzec cisnęli. Siedemdziesiąty piąty, grudzień. Miał przyjechać, to musiało stać.",
+     "pauza": 0.26
     },
     {
      "o": 1,
-     "tekst": "Trzy lata, od dziury w ziemi do otwarcia. Dziś w trzy lata to by przetarg unieważnili."
+     "tekst": "Trzy lata, od dziury w ziemi do otwarcia. Dziś w trzy lata to by przetarg unieważnili.",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "To chyba dobrze, że szybko?"
+     "tekst": "To chyba dobrze, że szybko?",
+     "pauza": 0.33
     },
     {
      "o": 2,
-     "tekst": "Szybko, szybko. A potem odpadało, ciekło i poprawiali latami."
+     "tekst": "Szybko, szybko. A potem odpadało, ciekło i poprawiali latami.",
+     "pauza": 0.44
     },
     {
      "o": 1,
-     "tekst": "Ale marmur był! Zegary z Włoch, schody z zagranicy!"
+     "tekst": "Ale marmur był! Zegary z Włoch, schody z zagranicy!",
+     "pauza": -0.15
     },
     {
      "o": 2,
-     "tekst": "I drzwi, co się same otwierały. Ludzie przyjeżdżali, żeby przez te drzwi przejść. Bez kitu."
+     "tekst": "I drzwi, co się same otwierały. Ludzie przyjeżdżali, żeby przez te drzwi przejść. Bez kitu.",
+     "pauza": 0.45
     },
     {
      "o": 0,
-     "tekst": "I co, spodobało mu się?"
+     "tekst": "I co, spodobało mu się?",
+     "pauza": 0.26
     },
     {
      "o": 2,
-     "tekst": "Komu?"
+     "tekst": "Komu?",
+     "pauza": -0.1
     },
     {
      "o": 0,
-     "tekst": "No Breżniewowi."
+     "tekst": "No Breżniewowi.",
+     "pauza": 0.17
     },
     {
      "o": 1,
      "tekst": "A chuj go wie. Ważne, że nic mu na łeb nie spadło.",
-     "zamiast": "A kto go tam wie. Ważne, że nic mu na łeb nie spadło."
+     "zamiast": "A kto go tam wie. Ważne, że nic mu na łeb nie spadło.",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "To ja jednak pójdę po tych schodach."
+     "tekst": "To ja jednak pójdę po tych schodach.",
+     "pauza": 0.48
     },
     {
      "o": 2,
-     "tekst": "O, i to jest zdrowe podejście."
+     "tekst": "O, i to jest zdrowe podejście.",
+     "pauza": 0.3
     }
    ]
   },
@@ -2207,66 +2607,81 @@
     },
     {
      "o": 1,
-     "tekst": "Po co? Tam jest tunel, Wojtek. Czarno."
+     "tekst": "Po co? Tam jest tunel, Wojtek. Czarno.",
+     "pauza": 0.23
     },
     {
      "o": 0,
-     "tekst": "Właśnie nie. Tam jest stacja."
+     "tekst": "Właśnie nie. Tam jest stacja.",
+     "pauza": -0.12
     },
     {
      "o": 2,
      "tekst": "Jaka, kurwa, stacja?",
-     "zamiast": "Jaka znowu stacja?"
+     "zamiast": "Jaka znowu stacja?",
+     "pauza": 0.27
     },
     {
      "o": 0,
-     "tekst": "Plac Konstytucji. Zrobili miejsce i nigdy nie dokończyli. Stoją słupy i pusto."
+     "tekst": "Plac Konstytucji. Zrobili miejsce i nigdy nie dokończyli. Stoją słupy i pusto.",
+     "pauza": 0.3
     },
     {
      "o": 1,
      "tekst": "Pierdolisz.",
-     "zamiast": "Ściemniasz."
+     "zamiast": "Ściemniasz.",
+     "pauza": 0.21
     },
     {
      "o": 0,
-     "tekst": "Przysięgam. I druga taka jest na Muranowie."
+     "tekst": "Przysięgam. I druga taka jest na Muranowie.",
+     "pauza": 0.16
     },
     {
      "o": 2,
      "tekst": "Czyli codziennie jeżdżę przez stację widmo i nikt mi, kurwa, nie powiedział?",
-     "zamiast": "Czyli codziennie jeżdżę przez stację widmo i nikt mi nie powiedział?"
+     "zamiast": "Czyli codziennie jeżdżę przez stację widmo i nikt mi nie powiedział?",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "Bo patrzysz w telefon."
+     "tekst": "Bo patrzysz w telefon.",
+     "pauza": 0.15
     },
     {
      "o": 1,
-     "tekst": "A czemu nie dokończyli?"
+     "tekst": "A czemu nie dokończyli?",
+     "pauza": 0.29
     },
     {
      "o": 0,
-     "tekst": "Kasa. Osiemdziesiąty dziewiąty, inflacja, wiadomo."
+     "tekst": "Kasa. Osiemdziesiąty dziewiąty, inflacja, wiadomo.",
+     "pauza": 0.11
     },
     {
      "o": 2,
-     "tekst": "Czyli jak zwykle."
+     "tekst": "Czyli jak zwykle.",
+     "pauza": 0.26
     },
     {
      "o": 0,
-     "tekst": "To jest nic. Za Stalina kopali metro na pięćdziesiąt metrów w dół. Rzucili to w cholerę i na Targówku do dziś został zalany tunel."
+     "tekst": "To jest nic. Za Stalina kopali metro na pięćdziesiąt metrów w dół. Rzucili to w cholerę i na Targówku do dziś został zalany tunel.",
+     "pauza": 0.16
     },
     {
      "o": 1,
-     "tekst": "Zalany? Tak pod ludźmi?"
+     "tekst": "Zalany? Tak pod ludźmi?",
+     "pauza": 0.81
     },
     {
      "o": 0,
-     "tekst": "Pod blokami. Ludzie śpią, a pod nimi czarna woda."
+     "tekst": "Pod blokami. Ludzie śpią, a pod nimi czarna woda.",
+     "pauza": 0.6
     },
     {
      "o": 1,
-     "tekst": "Dzięki, Wojtek. Ja mieszkam na Targówku."
+     "tekst": "Dzięki, Wojtek. Ja mieszkam na Targówku.",
+     "pauza": 0.9
     }
    ]
   },
@@ -2298,67 +2713,81 @@
     },
     {
      "o": 1,
-     "tekst": "Dawid, jak to jest zaproszenie, to za wcześnie."
+     "tekst": "Dawid, jak to jest zaproszenie, to za wcześnie.",
+     "pauza": 0.11
     },
     {
      "o": 0,
-     "tekst": "Co? Nie! Boże. Chodzi mi o historię."
+     "tekst": "Co? Nie! Boże. Chodzi mi o historię.",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "Aha. Szkoda."
+     "tekst": "Aha. Szkoda.",
+     "pauza": 0.37
     },
     {
      "o": 0,
      "tekst": "…Dobra, zgubiłem wątek.",
      "mowa": "Dobra, zgubiłem wątek.",
-     "pauza": 1.2
+     "pauza": 1.1
     },
     {
      "o": 1,
-     "tekst": "Hotel."
+     "tekst": "Hotel.",
+     "pauza": 0.25
     },
     {
      "o": 0,
      "tekst": "No. Prudential. Przed wojną najwyższy w Warszawie. I w Powstaniu Niemcy przyjebali w niego pociskiem, dwie tony. Dwie tony, rozumiesz? Jak samochód.",
-     "zamiast": "No. Prudential. Przed wojną najwyższy w Warszawie. I w Powstaniu Niemcy przywalili w niego pociskiem, dwie tony. Dwie tony, rozumiesz? Jak samochód."
+     "zamiast": "No. Prudential. Przed wojną najwyższy w Warszawie. I w Powstaniu Niemcy przywalili w niego pociskiem, dwie tony. Dwie tony, rozumiesz? Jak samochód.",
+     "pauza": 0.48
     },
     {
      "o": 1,
-     "tekst": "I stoi?"
+     "tekst": "I stoi?",
+     "pauza": 0.4
     },
     {
      "o": 0,
-     "tekst": "Stoi! Sam szkielet został, ale się nie przewrócił. A na Kopernika jeden gość siedział na dachu z aparatem i to złapał. Dokładnie moment uderzenia."
+     "tekst": "Stoi! Sam szkielet został, ale się nie przewrócił. A na Kopernika jeden gość siedział na dachu z aparatem i to złapał. Dokładnie moment uderzenia.",
+     "pauza": 0.26
     },
     {
      "o": 1,
-     "tekst": "Czekaj, to jest to zdjęcie z tym wielkim dymem?"
+     "tekst": "Czekaj, to jest to zdjęcie z tym wielkim dymem?",
+     "pauza": 0.16
     },
     {
      "o": 0,
-     "tekst": "To jest to zdjęcie."
+     "tekst": "To jest to zdjęcie.",
+     "pauza": 0.46
     },
     {
      "o": 1,
-     "tekst": "Ja je miałam w podręczniku. Myślałam, że to gdzieś… nie wiem, dalej."
+     "tekst": "Ja je miałam w podręczniku. Myślałam, że to gdzieś… nie wiem, dalej.",
+     "pauza": 0.7
     },
     {
      "o": 0,
-     "tekst": "No właśnie. A to jest dwa przystanki od kebaba."
+     "tekst": "No właśnie. A to jest dwa przystanki od kebaba.",
+     "pauza": 0.5
     },
     {
      "o": 1,
-     "tekst": "Dobra, to było lepsze niż twój opis na Cinderze."
+     "tekst": "Dobra, to było lepsze niż twój opis na Cinderze.",
+     "pauza": 0.8
     },
     {
      "o": 0,
-     "tekst": "Co było nie tak z moim opisem?"
+     "tekst": "Co było nie tak z moim opisem?",
+     "pauza": 0.85
     },
     {
      "o": 1,
      "tekst": "„Lubię podróże i śmiech.” Kurwa, Dawid.",
-     "zamiast": "„Lubię podróże i śmiech.” No błagam, Dawid."
+     "zamiast": "„Lubię podróże i śmiech.” No błagam, Dawid.",
+     "pauza": 0.48
     }
    ]
   },
@@ -2396,61 +2825,75 @@
     },
     {
      "o": 1,
-     "tekst": "Solidarności, przy tym kościele, co wystaje."
+     "tekst": "Solidarności, przy tym kościele, co wystaje.",
+     "pauza": 0.33
     },
     {
      "o": 0,
-     "tekst": "On nie wystaje. On się odsunął."
+     "tekst": "On nie wystaje. On się odsunął.",
+     "pauza": 0.21
     },
     {
      "o": 1,
-     "tekst": "Ta, jasne."
+     "tekst": "Ta, jasne.",
+     "pauza": 0.18
     },
     {
      "o": 0,
-     "tekst": "Bez jaj! W sześćdziesiątym drugim. Poszerzali ulicę, a on stał na drodze. To go na szyny, na rolki i dwadzieścia jeden metrów do tyłu."
+     "tekst": "Bez jaj! W sześćdziesiątym drugim. Poszerzali ulicę, a on stał na drodze. To go na szyny, na rolki i dwadzieścia jeden metrów do tyłu.",
+     "pauza": 0.47
     },
     {
      "o": 2,
-     "tekst": "Cały kościół?"
+     "tekst": "Cały kościół?",
+     "pauza": 0.59
     },
     {
      "o": 0,
-     "tekst": "Cały. Prawie siedem tysięcy ton. W nocy, niby w tajemnicy."
+     "tekst": "Cały. Prawie siedem tysięcy ton. W nocy, niby w tajemnicy.",
+     "pauza": 0.26
     },
     {
      "o": 1,
-     "tekst": "I nic nie pękło?"
+     "tekst": "I nic nie pękło?",
+     "pauza": 0.42
     },
     {
      "o": 0,
-     "tekst": "Stoi, nie? Niecałe cztery godziny jechał. Jak dziś Wisłostradą w piątek."
+     "tekst": "Stoi, nie? Niecałe cztery godziny jechał. Jak dziś Wisłostradą w piątek.",
+     "pauza": 0.1
     },
     {
      "o": 2,
      "tekst": "Weź sobie wyobraź, wracasz najebany do domu, a tu kościół jedzie.",
-     "zamiast": "Weź sobie wyobraź, wracasz nawalony do domu, a tu kościół jedzie."
+     "zamiast": "Weź sobie wyobraź, wracasz nawalony do domu, a tu kościół jedzie.",
+     "pauza": 0.1
     },
     {
      "o": 0,
-     "tekst": "Mój wujek!"
+     "tekst": "Mój wujek!",
+     "pauza": -0.2
     },
     {
      "o": 1,
-     "tekst": "Co wujek?"
+     "tekst": "Co wujek?",
+     "pauza": 0.77
     },
     {
      "o": 0,
      "tekst": "No wracał! Przyszedł do domu i mówi do ciotki: Halina, kościół się rusza. Wpierdol dostał taki, że trzy dni nie pił.",
-     "zamiast": "No wracał! Przyszedł do domu i mówi do ciotki: Halina, kościół się rusza. Łomot dostał taki, że trzy dni nie pił."
+     "zamiast": "No wracał! Przyszedł do domu i mówi do ciotki: Halina, kościół się rusza. Łomot dostał taki, że trzy dni nie pił.",
+     "pauza": 0.77
     },
     {
      "o": 2,
-     "tekst": "A rano?"
+     "tekst": "A rano?",
+     "pauza": 0.7
     },
     {
      "o": 0,
-     "tekst": "A rano ciotka idzie na mszę i patrzy. No i co? Przepraszać musiała. Jedyny raz w życiu."
+     "tekst": "A rano ciotka idzie na mszę i patrzy. No i co? Przepraszać musiała. Jedyny raz w życiu.",
+     "pauza": 0.72
     }
    ]
   },
@@ -2483,72 +2926,87 @@
     },
     {
      "o": 1,
-     "tekst": "Jakiej kaczce?"
+     "tekst": "Jakiej kaczce?",
+     "pauza": 0.17
     },
     {
      "o": 0,
-     "tekst": "Złotej. Pod zamkiem na Tamce, w piwnicy, jezioro. I pływa kaczka, co jest królewną."
+     "tekst": "Złotej. Pod zamkiem na Tamce, w piwnicy, jezioro. I pływa kaczka, co jest królewną.",
+     "pauza": 0.23
     },
     {
      "o": 1,
-     "tekst": "Co ty bierzesz?"
+     "tekst": "Co ty bierzesz?",
+     "pauza": 0.17
     },
     {
      "o": 0,
      "tekst": "To legenda jest, debilu! Warszawska! I ona mówi: masz sto dukatów dziennie, przez trzy dni. Musisz wszystko przepierdolić, co do grosza. Ale tylko na siebie.",
-     "zamiast": "To legenda jest, głąbie! Warszawska! I ona mówi: masz sto dukatów dziennie, przez trzy dni. Musisz wszystko przepuścić, co do grosza. Ale tylko na siebie."
+     "zamiast": "To legenda jest, głąbie! Warszawska! I ona mówi: masz sto dukatów dziennie, przez trzy dni. Musisz wszystko przepuścić, co do grosza. Ale tylko na siebie.",
+     "pauza": 0.22
     },
     {
      "o": 1,
-     "tekst": "I to jest zadanie? To jest moje życie po wypłacie."
+     "tekst": "I to jest zadanie? To jest moje życie po wypłacie.",
+     "pauza": 0.83
     },
     {
      "o": 0,
-     "tekst": "Czekaj. Nie wolno ci się z nikim podzielić."
+     "tekst": "Czekaj. Nie wolno ci się z nikim podzielić.",
+     "pauza": -0.12
     },
     {
      "o": 1,
-     "tekst": "I co, udało się któremuś?"
+     "tekst": "I co, udało się któremuś?",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "Żołnierz jeden, prawie. Ostatniego dnia, ostatni grosz mu został. I dał żebrakowi."
+     "tekst": "Żołnierz jeden, prawie. Ostatniego dnia, ostatni grosz mu został. I dał żebrakowi.",
+     "pauza": 0.41
     },
     {
      "o": 1,
-     "tekst": "No i dobrze zrobił."
+     "tekst": "No i dobrze zrobił.",
+     "pauza": 0.3
     },
     {
      "o": 0,
      "tekst": "No i chuj, kaczka zniknęła, zamek zniknął. Wszystko.",
-     "zamiast": "No i klops, kaczka zniknęła, zamek zniknął. Wszystko."
+     "zamiast": "No i klops, kaczka zniknęła, zamek zniknął. Wszystko.",
+     "pauza": 0.76
     },
     {
      "o": 1,
      "tekst": "Bo się podzielił? To jest pojebana kaczka.",
-     "zamiast": "Bo się podzielił? To jest porąbana kaczka."
+     "zamiast": "Bo się podzielił? To jest porąbana kaczka.",
+     "pauza": 0.15
     },
     {
      "o": 0,
-     "tekst": "No trochę jest."
+     "tekst": "No trochę jest.",
+     "pauza": 0.8
     },
     {
      "o": 1,
-     "tekst": "Masz jeszcze to piwo?"
+     "tekst": "Masz jeszcze to piwo?",
+     "pauza": 0.7
     },
     {
      "o": 0,
-     "tekst": "Ostatnie."
+     "tekst": "Ostatnie.",
+     "pauza": 0.11
     },
     {
      "o": 1,
-     "tekst": "Dasz łyka?"
+     "tekst": "Dasz łyka?",
+     "pauza": 0.24
     },
     {
      "o": 0,
      "tekst": "…Kaczka patrzy.",
      "mowa": "Kaczka patrzy.",
-     "pauza": 1.2
+     "pauza": 1.3
     }
    ]
   },
@@ -2587,65 +3045,80 @@
     },
     {
      "o": 1,
-     "tekst": "A okno ma?"
+     "tekst": "A okno ma?",
+     "pauza": 0.48
     },
     {
      "o": 0,
-     "tekst": "Ma. Na inne okno."
+     "tekst": "Ma. Na inne okno.",
+     "pauza": 0.6
     },
     {
      "o": 2,
-     "tekst": "To weźcie ten najwęższy dom, na Woli."
+     "tekst": "To weźcie ten najwęższy dom, na Woli.",
+     "pauza": 0.45
     },
     {
      "o": 0,
-     "tekst": "Jaki najwęższy dom?"
+     "tekst": "Jaki najwęższy dom?",
+     "pauza": 0.28
     },
     {
      "o": 2,
-     "tekst": "No między blokami, Chłodna róg Żelaznej. Dom Kereta. W najwęższym miejscu siedemdziesiąt dwa centymetry."
+     "tekst": "No między blokami, Chłodna róg Żelaznej. Dom Kereta. W najwęższym miejscu siedemdziesiąt dwa centymetry.",
+     "pauza": 0.14
     },
     {
      "o": 1,
-     "tekst": "Ja mam więcej w pasie."
+     "tekst": "Ja mam więcej w pasie.",
+     "pauza": -0.1
     },
     {
      "o": 2,
-     "tekst": "Czternaście metrów całość. Łóżko na górze, po drabinie. I kibel z prysznicem w jednym."
+     "tekst": "Czternaście metrów całość. Łóżko na górze, po drabinie. I kibel z prysznicem w jednym.",
+     "pauza": 0.18
     },
     {
      "o": 0,
-     "tekst": "I ktoś tam mieszka?"
+     "tekst": "I ktoś tam mieszka?",
+     "pauza": 0.7
     },
     {
      "o": 2,
-     "tekst": "Zrobili to dla pisarza, z Izraela. Jego mama była z Warszawy, przeżyła wojnę. To jest w ogóle miejsce, gdzie było getto. Zaraz obok szła kładka."
+     "tekst": "Zrobili to dla pisarza, z Izraela. Jego mama była z Warszawy, przeżyła wojnę. To jest w ogóle miejsce, gdzie było getto. Zaraz obok szła kładka.",
+     "pauza": 0.15
     },
     {
      "o": 0,
-     "tekst": "O. To już mi głupio, że się śmiałam."
+     "tekst": "O. To już mi głupio, że się śmiałam.",
+     "pauza": 0.8
     },
     {
      "o": 2,
      "tekst": "Nie no, on sam jest śmieszny. Zajebiste opowiadania pisze.",
-     "zamiast": "Nie no, on sam jest śmieszny. Świetne opowiadania pisze."
+     "zamiast": "Nie no, on sam jest śmieszny. Świetne opowiadania pisze.",
+     "pauza": 0.15
     },
     {
      "o": 1,
-     "tekst": "Czyli dom wielkości szafy i jest dziełem sztuki."
+     "tekst": "Czyli dom wielkości szafy i jest dziełem sztuki.",
+     "pauza": 0.65
     },
     {
      "o": 0,
-     "tekst": "A moja kawalerka wielkości szafy i jest „przytulna, dla singla”."
+     "tekst": "A moja kawalerka wielkości szafy i jest „przytulna, dla singla”.",
+     "pauza": 0.45
     },
     {
      "o": 1,
-     "tekst": "Napisz do nich, że też jesteś artystką."
+     "tekst": "Napisz do nich, że też jesteś artystką.",
+     "pauza": 0.85
     },
     {
      "o": 0,
      "tekst": "Jestem. Żyję, kurwa, z warszawskiej pensji.",
-     "zamiast": "Jestem. Żyję z warszawskiej pensji."
+     "zamiast": "Jestem. Żyję z warszawskiej pensji.",
+     "pauza": 0.38
     }
    ]
   },
@@ -2678,69 +3151,82 @@
     },
     {
      "o": 1,
-     "tekst": "No?"
+     "tekst": "No?",
+     "pauza": 0.23
     },
     {
      "o": 0,
-     "tekst": "Trzeci raz nas mija."
+     "tekst": "Trzeci raz nas mija.",
+     "pauza": 0.42
     },
     {
      "o": 1,
-     "tekst": "Bo jest zima i wszyscy mają czarne kurtki."
+     "tekst": "Bo jest zima i wszyscy mają czarne kurtki.",
+     "pauza": 0.85
     },
     {
      "o": 0,
      "tekst": "Ale on idzie tak samo. Identycznie, kurwa. Patrz na rękę.",
-     "zamiast": "Ale on idzie tak samo. Identycznie, mówię ci. Patrz na rękę."
+     "zamiast": "Ale on idzie tak samo. Identycznie, mówię ci. Patrz na rękę.",
+     "pauza": 0.83
     },
     {
      "o": 1,
      "tekst": "…O chuj.",
      "mowa": "O chuj.",
      "zamiast": "…O kurde.",
-     "pauza": 1.2
+     "pauza": 1.4
     },
     {
      "o": 0,
-     "tekst": "I ten na desce. Wczoraj skoczył ze schodów. Z sześciu metrów. I pojechał dalej."
+     "tekst": "I ten na desce. Wczoraj skoczył ze schodów. Z sześciu metrów. I pojechał dalej.",
+     "pauza": 0.15
     },
     {
      "o": 1,
-     "tekst": "Z sześciu?"
+     "tekst": "Z sześciu?",
+     "pauza": 0.34
     },
     {
      "o": 0,
      "tekst": "No. A z sześciu i dziesięciu centymetrów się wyjebał. Jakby ktoś granicę ustawił.",
-     "zamiast": "No. A z sześciu i dziesięciu centymetrów się wywalił. Jakby ktoś granicę ustawił."
+     "zamiast": "No. A z sześciu i dziesięciu centymetrów się wywalił. Jakby ktoś granicę ustawił.",
+     "pauza": 0.27
     },
     {
      "o": 1,
-     "tekst": "Stary, przerażasz mnie."
+     "tekst": "Stary, przerażasz mnie.",
+     "pauza": 0.12
     },
     {
      "o": 0,
-     "tekst": "A pamiętasz, żeby coś było za Wisłą?"
+     "tekst": "A pamiętasz, żeby coś było za Wisłą?",
+     "pauza": 0.41
     },
     {
      "o": 1,
-     "tekst": "Praga jest za Wisłą."
+     "tekst": "Praga jest za Wisłą.",
+     "pauza": 0.31
     },
     {
      "o": 0,
-     "tekst": "Ale byłeś tam? Tak naprawdę?"
+     "tekst": "Ale byłeś tam? Tak naprawdę?",
+     "pauza": 0.12
     },
     {
      "o": 0,
      "tekst": "No właśnie.",
-     "pauza": 1.8
+     "pauza": 2.4
     },
     {
      "o": 1,
-     "tekst": "Dobra, koniec. Idziemy do Lessiego. Kebab jest prawdziwy."
+     "tekst": "Dobra, koniec. Idziemy do Lessiego. Kebab jest prawdziwy.",
+     "pauza": 0.16
     },
     {
      "o": 0,
-     "tekst": "Na pewno? Zawsze smakuje dokładnie tak samo."
+     "tekst": "Na pewno? Zawsze smakuje dokładnie tak samo.",
+     "pauza": 1
     }
    ]
   },
@@ -2911,61 +3397,75 @@
     },
     {
      "o": 1,
-     "tekst": "Który raz już musi?"
+     "tekst": "Który raz już musi?",
+     "pauza": 0.15
     },
     {
      "o": 0,
-     "tekst": "No, znowu."
+     "tekst": "No, znowu.",
+     "pauza": 0.22
     },
     {
      "o": 2,
-     "tekst": "Przecież on już jest prezydentem."
+     "tekst": "Przecież on już jest prezydentem.",
+     "pauza": 0.17
     },
     {
      "o": 0,
-     "tekst": "Warszawy! A ma być Polski!"
+     "tekst": "Warszawy! A ma być Polski!",
+     "pauza": -0.18
     },
     {
      "o": 1,
-     "tekst": "Ostatnio też wygrał. Na dwie godziny."
+     "tekst": "Ostatnio też wygrał. Na dwie godziny.",
+     "pauza": 0.16
     },
     {
      "o": 0,
      "tekst": "Nie przypominaj mi. Ja już, kurwa, szampana otworzyłam.",
-     "zamiast": "Nie przypominaj mi. Ja już szampana otworzyłam."
+     "zamiast": "Nie przypominaj mi. Ja już szampana otworzyłam.",
+     "pauza": 0.51
     },
     {
      "o": 2,
-     "tekst": "I co z nim zrobiłaś?"
+     "tekst": "I co z nim zrobiłaś?",
+     "pauza": 0.54
     },
     {
      "o": 0,
-     "tekst": "Wypiłam. Pół ze szczęścia, pół z rozpaczy."
+     "tekst": "Wypiłam. Pół ze szczęścia, pół z rozpaczy.",
+     "pauza": 0.8
     },
     {
      "o": 1,
-     "tekst": "A mój szwagier odwrotnie. O dziewiątej płakał, a w nocy tańczył na stole."
+     "tekst": "A mój szwagier odwrotnie. O dziewiątej płakał, a w nocy tańczył na stole.",
+     "pauza": 0.54
     },
     {
      "o": 2,
-     "tekst": "I jak wy razem święta robicie?"
+     "tekst": "I jak wy razem święta robicie?",
+     "pauza": 0.28
     },
     {
      "o": 1,
-     "tekst": "Osobno."
+     "tekst": "Osobno.",
+     "pauza": 0.7
     },
     {
      "o": 0,
-     "tekst": "Teraz wygra. Do trzech razy sztuka."
+     "tekst": "Teraz wygra. Do trzech razy sztuka.",
+     "pauza": 0.11
     },
     {
      "o": 2,
-     "tekst": "Ja na niego zagłosuję, jak ten autobus przyjedzie o czasie."
+     "tekst": "Ja na niego zagłosuję, jak ten autobus przyjedzie o czasie.",
+     "pauza": 0.46
     },
     {
      "o": 1,
      "tekst": "No to chłop ma przejebane.",
-     "zamiast": "No to chłop ma przechlapane."
+     "zamiast": "No to chłop ma przechlapane.",
+     "pauza": 0.57
     }
    ]
   },
@@ -2998,68 +3498,84 @@
     {
      "o": 1,
      "tekst": "To o czym, kurwa?",
-     "zamiast": "To o czym niby?"
+     "zamiast": "To o czym niby?",
+     "pauza": 0.53
     },
     {
      "o": 0,
-     "tekst": "O karpiu."
+     "tekst": "O karpiu.",
+     "pauza": 0.5
     },
     {
      "o": 1,
-     "tekst": "O karpia pokłóciliśmy się rok temu."
+     "tekst": "O karpia pokłóciliśmy się rok temu.",
+     "pauza": 0.37
     },
     {
      "o": 0,
-     "tekst": "Bo go wypuściłeś do Wisły!"
+     "tekst": "Bo go wypuściłeś do Wisły!",
+     "pauza": -0.15
     },
     {
      "o": 1,
-     "tekst": "Patrzył na mnie!"
+     "tekst": "Patrzył na mnie!",
+     "pauza": -0.2
     },
     {
      "o": 0,
-     "tekst": "Dobra. Wujek Zenek zaczyna o PeŁo, a ty mówisz: „podaj barszcz”."
+     "tekst": "Dobra. Wujek Zenek zaczyna o PeŁo, a ty mówisz: „podaj barszcz”.",
+     "pauza": 0.28
     },
     {
      "o": 1,
-     "tekst": "A jak ciocia zacznie o PiSku?"
+     "tekst": "A jak ciocia zacznie o PiSku?",
+     "pauza": 0.55
     },
     {
      "o": 0,
-     "tekst": "„Podaj uszka.”"
+     "tekst": "„Podaj uszka.”",
+     "pauza": 0.45
     },
     {
      "o": 1,
-     "tekst": "A jak zaczną oboje naraz?"
+     "tekst": "A jak zaczną oboje naraz?",
+     "pauza": 0.32
     },
     {
      "o": 0,
-     "tekst": "To wychodzimy na pasterkę."
+     "tekst": "To wychodzimy na pasterkę.",
+     "pauza": 0.6
     },
     {
      "o": 1,
-     "tekst": "O osiemnastej?"
+     "tekst": "O osiemnastej?",
+     "pauza": 0.25
     },
     {
      "o": 0,
-     "tekst": "Będziemy pierwsi."
+     "tekst": "Będziemy pierwsi.",
+     "pauza": 0.23
     },
     {
      "o": 1,
-     "tekst": "A jak zapytają, czy ja dalej z Kamilem?"
+     "tekst": "A jak zapytają, czy ja dalej z Kamilem?",
+     "pauza": 0.9
     },
     {
      "o": 0,
-     "tekst": "To mówisz, że tak. I niech się udławią."
+     "tekst": "To mówisz, że tak. I niech się udławią.",
+     "pauza": 0.14
     },
     {
      "o": 1,
-     "tekst": "Babcia wczoraj dzwoniła. Pytała, czy Kamil lubi makowiec."
+     "tekst": "Babcia wczoraj dzwoniła. Pytała, czy Kamil lubi makowiec.",
+     "pauza": 0.8
     },
     {
      "o": 0,
      "tekst": "Serio? …Kurwa, zaraz się popłaczę.",
-     "zamiast": "Serio? …Kurde, zaraz się popłaczę."
+     "zamiast": "Serio? …Kurde, zaraz się popłaczę.",
+     "pauza": 0.9
     }
    ]
   },
@@ -3100,44 +3616,60 @@
    "kwestie": [
     {
      "o": 0,
-     "tekst": "Jak jedziesz, baranie?!"
+     "tekst": "Jak jedziesz, baranie?!",
+     "gest": "krzyk"
     },
     {
      "o": 1,
-     "tekst": "Ścieżką jadę! To jest ścieżka!"
+     "tekst": "Ścieżką jadę! To jest ścieżka!",
+     "gest": "krzyk",
+     "pauza": -0.2
     },
     {
      "o": 0,
-     "tekst": "A to jest mój skręt!"
+     "tekst": "A to jest mój skręt!",
+     "gest": "krzyk",
+     "pauza": -0.25
     },
     {
      "o": 1,
-     "tekst": "Twój? Kupiłeś go?!"
+     "tekst": "Twój? Kupiłeś go?!",
+     "gest": "krzyk",
+     "pauza": -0.2
     },
     {
      "o": 2,
-     "tekst": "Panowie, ja mam zielone."
+     "tekst": "Panowie, ja mam zielone.",
+     "pauza": 0.5
     },
     {
      "o": 0,
      "tekst": "Chwila, kurwa!",
-     "zamiast": "Chwila, no!"
+     "zamiast": "Chwila, no!",
+     "gest": "krzyk",
+     "pauza": -0.15
     },
     {
      "o": 2,
-     "tekst": "Jaka chwila? Zielone mam!"
+     "tekst": "Jaka chwila? Zielone mam!",
+     "pauza": -0.1
     },
     {
      "o": 0,
-     "tekst": "Bo oni jeżdżą jak święte krowy!"
+     "tekst": "Bo oni jeżdżą jak święte krowy!",
+     "gest": "krzyk",
+     "pauza": 0.13
     },
     {
      "o": 1,
-     "tekst": "A ty stoisz na pasach, geniuszu!"
+     "tekst": "A ty stoisz na pasach, geniuszu!",
+     "gest": "krzyk",
+     "pauza": -0.22
     },
     {
      "o": 3,
-     "tekst": "Sorry, sorry, sorry, przepraszam!"
+     "tekst": "Sorry, sorry, sorry, przepraszam!",
+     "pauza": -0.1
     },
     {
      "o": 0,
@@ -3147,29 +3679,36 @@
     },
     {
      "o": 1,
-     "tekst": "Widziałem. We dwóch na jednej. Z pizzą."
+     "tekst": "Widziałem. We dwóch na jednej. Z pizzą.",
+     "pauza": 0.41
     },
     {
      "o": 0,
      "tekst": "Ja pierdolę, co za debile.",
-     "zamiast": "No nie wierzę, co za debile."
+     "zamiast": "No nie wierzę, co za debile.",
+     "pauza": 0.2
     },
     {
      "o": 1,
-     "tekst": "No debile."
+     "tekst": "No debile.",
+     "pauza": 0.65
     },
     {
      "o": 0,
-     "tekst": "Dobra, jedź pan."
+     "tekst": "Dobra, jedź pan.",
+     "pauza": 0.8
     },
     {
      "o": 1,
-     "tekst": "Nie, nie, pan pierwszy."
+     "tekst": "Nie, nie, pan pierwszy.",
+     "pauza": 0.22
     },
     {
      "o": 2,
      "tekst": "Ja, kurwa, idę pierwsza!",
-     "zamiast": "Ja idę pierwsza!"
+     "zamiast": "Ja idę pierwsza!",
+     "gest": "krzyk",
+     "pauza": -0.2
     }
    ]
   },
@@ -3179,6 +3718,7 @@
    "stan": "gotowe",
    "gdzie": "palac-lawka",
    "kiedy": "rozmowa",
+   "postawa": "siedzi",
    "jezyk": "pl",
    "osoby": [
     {
@@ -3207,63 +3747,76 @@
     },
     {
      "o": 1,
-     "tekst": "Krystian, ty jesteś z Radomia."
+     "tekst": "Krystian, ty jesteś z Radomia.",
+     "pauza": 0.2
     },
     {
      "o": 0,
-     "tekst": "Dziadek był z Warszawy!"
+     "tekst": "Dziadek był z Warszawy!",
+     "pauza": -0.18
     },
     {
      "o": 1,
-     "tekst": "Dziadek był w Warszawie. Raz. W wojsku."
+     "tekst": "Dziadek był w Warszawie. Raz. W wojsku.",
+     "pauza": 0.48
     },
     {
      "o": 2,
-     "tekst": "A ty skąd, Aneta?"
+     "tekst": "A ty skąd, Aneta?",
+     "pauza": 0.34
     },
     {
      "o": 1,
      "tekst": "Siedlce. I się, kurwa, nie wstydzę.",
-     "zamiast": "Siedlce. I się nie wstydzę."
+     "zamiast": "Siedlce. I się nie wstydzę.",
+     "pauza": 0.17
     },
     {
      "o": 2,
-     "tekst": "A ja z Ursynowa."
+     "tekst": "A ja z Ursynowa.",
+     "pauza": 0.21
     },
     {
      "o": 0,
-     "tekst": "Ursynów się nie liczy, tam pola były."
+     "tekst": "Ursynów się nie liczy, tam pola były.",
+     "pauza": -0.12
     },
     {
      "o": 2,
-     "tekst": "Stary, ja mam trzy minuty do metra."
+     "tekst": "Stary, ja mam trzy minuty do metra.",
+     "pauza": 0.44
     },
     {
      "o": 1,
-     "tekst": "Co niedzielę wraca z torbą słoików i mówi „u nas na Mokotowie”."
+     "tekst": "Co niedzielę wraca z torbą słoików i mówi „u nas na Mokotowie”.",
+     "pauza": 0.51
     },
     {
      "o": 0,
-     "tekst": "Bo mieszkam na Mokotowie!"
+     "tekst": "Bo mieszkam na Mokotowie!",
+     "pauza": -0.2
     },
     {
      "o": 1,
-     "tekst": "W pokoju bez okna. Z trzema informatykami."
+     "tekst": "W pokoju bez okna. Z trzema informatykami.",
+     "pauza": 0.29
     },
     {
      "o": 2,
-     "tekst": "A co dziś przywiozłeś?"
+     "tekst": "A co dziś przywiozłeś?",
+     "pauza": 0.6
     },
     {
      "o": 0,
      "tekst": "…Gołąbki. Od mamy.",
      "mowa": "Gołąbki. Od mamy.",
-     "pauza": 1.2
+     "pauza": 1.1
     },
     {
      "o": 2,
      "tekst": "To przestań pierdolić i dawaj gołąbki.",
-     "zamiast": "To przestań chrzanić i dawaj gołąbki."
+     "zamiast": "To przestań chrzanić i dawaj gołąbki.",
+     "pauza": 0.53
     }
    ]
   },
@@ -3302,59 +3855,71 @@
     },
     {
      "o": 1,
-     "tekst": "Szanuję. Ale nie mam gotówki."
+     "tekst": "Szanuję. Ale nie mam gotówki.",
+     "pauza": 0.54
     },
     {
      "o": 0,
-     "tekst": "Przelew na telefon przyjmuję."
+     "tekst": "Przelew na telefon przyjmuję.",
+     "pauza": -0.1
     },
     {
      "o": 1,
-     "tekst": "Serio?"
+     "tekst": "Serio?",
+     "pauza": 0.57
     },
     {
      "o": 0,
      "tekst": "Panie, dwudziesty pierwszy wiek! Nikt już, kurwa, drobnych nie nosi. Trzeba się dostosować.",
-     "zamiast": "Panie, dwudziesty pierwszy wiek! Nikt już drobnych nie nosi. Trzeba się dostosować."
+     "zamiast": "Panie, dwudziesty pierwszy wiek! Nikt już drobnych nie nosi. Trzeba się dostosować.",
+     "pauza": 0.13
     },
     {
      "o": 2,
-     "tekst": "A może panu bułkę kupię?"
+     "tekst": "A może panu bułkę kupię?",
+     "pauza": 0.18
     },
     {
      "o": 0,
-     "tekst": "Pani, ja dziś trzy bułki dostałem. Chce pani jedną?"
+     "tekst": "Pani, ja dziś trzy bułki dostałem. Chce pani jedną?",
+     "pauza": 0.52
     },
     {
      "o": 2,
      "tekst": "…A z czym?",
      "mowa": "A z czym?",
-     "pauza": 1.2
+     "pauza": 1
     },
     {
      "o": 0,
-     "tekst": "Z serem. I jedna z tym, no, z hummusem. Tego nie ruszam."
+     "tekst": "Z serem. I jedna z tym, no, z hummusem. Tego nie ruszam.",
+     "pauza": 0.64
     },
     {
      "o": 2,
-     "tekst": "Tę z hummusem bym wzięła."
+     "tekst": "Tę z hummusem bym wzięła.",
+     "pauza": 0.43
     },
     {
      "o": 1,
-     "tekst": "Magda, ty właśnie bierzesz jedzenie od bezdomnego."
+     "tekst": "Magda, ty właśnie bierzesz jedzenie od bezdomnego.",
+     "pauza": 0.45
     },
     {
      "o": 0,
      "tekst": "Jakiego, kurwa, bezdomnego? Ja na Pradze mieszkam!",
-     "zamiast": "Jakiego bezdomnego? Ja na Pradze mieszkam!"
+     "zamiast": "Jakiego bezdomnego? Ja na Pradze mieszkam!",
+     "pauza": -0.15
     },
     {
      "o": 1,
-     "tekst": "To czemu pan zbiera?"
+     "tekst": "To czemu pan zbiera?",
+     "pauza": 0.11
     },
     {
      "o": 0,
-     "tekst": "Bo mi żona na piwo nie daje!"
+     "tekst": "Bo mi żona na piwo nie daje!",
+     "pauza": 0.12
     }
    ]
   },
@@ -3386,68 +3951,82 @@
     },
     {
      "o": 1,
-     "tekst": "Gdzie?"
+     "tekst": "Gdzie?",
+     "pauza": -0.15
     },
     {
      "o": 0,
      "tekst": "Mówiłam, nie odwracaj się, kurwa!",
-     "zamiast": "Mówiłam, nie odwracaj się!"
+     "zamiast": "Mówiłam, nie odwracaj się!",
+     "pauza": -0.25
     },
     {
      "o": 1,
-     "tekst": "Z kim jest?"
+     "tekst": "Z kim jest?",
+     "pauza": 0.34
     },
     {
      "o": 0,
-     "tekst": "Z jakąś w beżowym płaszczu."
+     "tekst": "Z jakąś w beżowym płaszczu.",
+     "pauza": 0.49
     },
     {
      "o": 1,
-     "tekst": "Ładna?"
+     "tekst": "Ładna?",
+     "pauza": 0.14
     },
     {
      "o": 0,
      "tekst": "…Nie.",
      "mowa": "Nie.",
-     "pauza": 1.2
+     "pauza": 1
     },
     {
      "o": 1,
-     "tekst": "Pati."
+     "tekst": "Pati.",
+     "pauza": 0.5
     },
     {
      "o": 0,
-     "tekst": "No ładna, no. Przykro mi."
+     "tekst": "No ładna, no. Przykro mi.",
+     "pauza": 0.15
     },
     {
      "o": 1,
      "tekst": "Czekaj. On ma moją czapkę. On ma, kurwa, moją czapkę!",
-     "zamiast": "Czekaj. On ma moją czapkę. On ma moją czapkę!"
+     "zamiast": "Czekaj. On ma moją czapkę. On ma moją czapkę!",
+     "pauza": 0.34
     },
     {
      "o": 0,
-     "tekst": "Mam iść i mu ją zdjąć?"
+     "tekst": "Mam iść i mu ją zdjąć?",
+     "pauza": 0.21
     },
     {
      "o": 1,
-     "tekst": "Nie. Jestem ponad to."
+     "tekst": "Nie. Jestem ponad to.",
+     "pauza": 0.5
     },
     {
      "o": 0,
-     "tekst": "Idzie tu."
+     "tekst": "Idzie tu.",
+     "pauza": -0.12
     },
     {
      "o": 1,
-     "tekst": "O Boże. Jak wyglądam?"
+     "tekst": "O Boże. Jak wyglądam?",
+     "pauza": -0.1
     },
     {
      "o": 0,
-     "tekst": "Masz sos na brodzie. Od Lessiego."
+     "tekst": "Masz sos na brodzie. Od Lessiego.",
+     "pauza": 0.4
     },
     {
      "o": 1,
      "tekst": "No i chuj. …Norbert! Hej! Jak miło! Oddawaj czapkę.",
-     "zamiast": "No i trudno. …Norbert! Hej! Jak miło! Oddawaj czapkę."
+     "zamiast": "No i trudno. …Norbert! Hej! Jak miło! Oddawaj czapkę.",
+     "pauza": 0.12
     }
    ]
   }

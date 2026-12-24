@@ -23,6 +23,9 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), onCall = (a) => /^(walk
 export function metroK(me) { if (me.y > -6) return 0; const [s, t] = ST(me.x, me.z); return clamp(1 - Math.hypot(beyond(s, -60, 145), beyond(t, -26, 26)) / 30); }
 export function stationK(me) { const [u, v] = toLocal(me.x, me.z); if (me.y < -2.5) return clamp(1 - Math.hypot(beyond(u, U0, U1), beyond(v, -42, 42)) / 30); return me.y > 9 ? 0 : 0.6 * clamp(1 - Math.hypot(beyond(u, -37, 33.7), beyond(v, -25, 25)) / 10); }
 
+// Usta (źródło głosu) i głowa (dymek: `top` = tuż nad włosami); siedzący jest niżej.
+const low = (a) => (/^sit/.test(a.clip ?? '') ? 0.43 : 0), mouthOf = (a) => ({ x: a.x, y: a.y + (1.55 - low(a)) * (a.tall ?? 1), z: a.z, reach: 24 });
+const head = (a) => { const y = a.y + (1.62 - low(a)) * (a.tall ?? 1); return { x: a.x, y, z: a.z, top: y + 0.26 }; };
 export class Lektor {
   constructor({ play, has, rand = Math.random }) { this.play = play; this.has = has; this.rand = rand; this.t = 0; this.tick = 0; this.queue = []; this.live = []; this.said = new Map(); this.seen = new Map(); this.free = {}; this.calm = 6; this.react = 0; this.old = null; this.bags = new Map(); this.pairs = new Set(); this.held = new Map(); this.mild = false; }
   ago(key) { return this.t - (this.said.get(key) ?? -1e9); }
@@ -101,7 +104,8 @@ export class Lektor {
   people(e) {
     const s = e.board ? e.skater : null, was = this.old, now = s && { bail: s.state === 'bail', score: s.score, v: s.v }; this.old = now; this.react -= 0.1; this.calm -= 0.1;
     let what = null; const me = e.me, near = () => { const out = []; for (const a of e.actors) if (a.live && a.who && !a.inside && Math.abs(a.y - me.y) < 3 && dist(a, me) < 16) out.push(a); return out.sort((a, b) => dist(a, me) - dist(b, me)); };
-    if (now && was) { if (now.bail && !was.bail) what = 'gleba'; else if (now.score - was.score >= 150) what = 'trik'; }
+    const falls = e.falls ?? this.falls, fell = this.falls !== undefined && falls > this.falls; this.falls = falls;
+    if (fell || (e.falls === undefined && now?.bail && was && !was.bail)) what = 'gleba'; else if (now && was) { if (now.score - was.score >= 150) what = 'trik'; }
     const live = [...this.live, ...this.queue].filter((q) => q.scene);
     if (what && this.react <= 0 && this.witness(what, near())) { this.react = REST.react; return; }
     if (what === 'gleba' || live.length || (!what && this.resume(near))) return;
@@ -111,7 +115,7 @@ export class Lektor {
     const free = TALKS.filter((r) => !r.gdzie && fit(r) && this.files(r)).sort((a, b) => this.ago(b.id) - this.ago(a.id)); if (!free.length) return; const l = near(); for (const r of free) if (begin(r, this.cast(r, l))) return;
   }
   scene(r, cast, first, wait) {
-    const who = cast.map((a) => a.who), ids = this.files(r); return !!ids && this.add({ key: r.id, ch: 'ludzie', scene: true, talk: r, first, pri: 2, ids, cast, turn: (i) => r.kwestie[i].o, pause: (i) => pauseOf(r, i), mood: (i) => r.kwestie[i].gest, until: this.t + wait, room: SPOTS[r.gdzie]?.pod ?? cast[0].y < -2, src: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? { x: a.x, y: a.y + 1.55 * (a.tall ?? 1), z: a.z, reach: 24 } : null; } });
+    const who = cast.map((a) => a.who), ids = this.files(r); return !!ids && this.add({ key: r.id, ch: 'ludzie', scene: true, talk: r, first, pri: 2, ids, cast, turn: (i) => r.kwestie[i].o, pause: (i) => pauseOf(r, i), mood: (i) => r.kwestie[i].gest, busy: () => cast.some((a) => a.dodge), until: this.t + wait, room: SPOTS[r.gdzie]?.pod ?? cast[0].y < -2, person: true, head: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? head(a) : null; }, src: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? mouthOf(a) : null; } });
   }
   // Gracz wrócił do przerwanej rozmowy: leci dalej z tymi samymi osobami. Po dłuższej przerwie zacznie się od nowa.
   resume(near) {
@@ -127,7 +131,7 @@ export class Lektor {
     const type = (a) => { const y = years(a.who.age ?? 0.4); return types.find((q) => (q.plec === 'k') === !!a.who.woman && y >= q.wiek[0] && y <= q.wiek[1] && reactionFiles(what, q, this.has, this.mild).length); };
     for (const a of near) {
       if (n && this.rand() > REST.second) break; const q = !onCall(a) && !a.talk && dist(a, me) < 14 && sees(a, me) && type(a); if (!q || used.has(q.id)) continue; used.add(q.id); const who = a.who;
-      if (this.add({ key: `reakcja${n}`, ch: `swiadek${n}`, pri: 4, ids: [this.draw(`${what}.${q.id}`, reactionFiles(what, q, this.has, this.mild))], from: this.t + 0.5 + this.rand() + n * 1.6, until: this.t + 4 + n * 1.6, room: a.y < -2, src: () => (a.live && a.who === who ? { x: a.x, y: a.y + 1.55, z: a.z, reach: 24 } : null) })) n++; if (n === 2) break;
+      if (this.add({ key: `reakcja${n}`, ch: `swiadek${n}`, pri: 4, ids: [this.draw(`${what}.${q.id}`, reactionFiles(what, q, this.has, this.mild))], from: this.t + 0.5 + this.rand() + n * 1.6, until: this.t + 4 + n * 1.6, room: a.y < -2, person: true, head: () => (a.live && a.who === who ? head(a) : null), src: () => (a.live && a.who === who ? mouthOf(a) : null) })) n++; if (n === 2) break;
     }
     return n > 0;
   }

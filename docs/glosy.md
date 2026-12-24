@@ -47,8 +47,9 @@ Miejsce ma `x`, `z`, opcjonalnie `y` (poziom posadzki pod ziemią) i `ang`: kier
 - `src/audio/lektor.js`: kto i kiedy mówi; działa w Node.
 - `src/audio/voices.js`: wczytywanie i odtwarzanie, szyna `glosy` i pogłos `room` z `mixer.js`.
 - `src/audio/aktorzy.js`: postacie rozmówców. `src/audio/proba.js`: dźwięki zastępcze, adres `?glosy=proba` na serwerze deweloperskim.
-- `src/audio/pliki.js`: spis nagrań. `src/ui/napisy.js`: napisy, domyślnie wyłączone.
-- Suwak „Głosy” oraz opcje „Napisy” i „Bez przekleństw” pojawiają się w Ustawieniach dopiero, gdy są nagrania.
+- `src/audio/pliki.js`: spis nagrań. `src/ui/dymki.js`: dymki nad głowami mówiących (zasięg `NEAR`, `FAR`, `SIDE`), `src/ui/napisy.js`: napisy na dole i wybór w Ustawieniach.
+- Suwak „Głosy” pojawia się w Ustawieniach dopiero, gdy są nagrania. „Treść rozmów” (dymki, napisy na dole, wyłączone) i „Bez przekleństw” są zawsze.
+- Bez nagrań (pusty katalog `glosy/`) zatwierdzone rozmowy i reakcje idą na samych dymkach, z czasem liczonym z długości tekstu.
 
 ## Nagrania
 
