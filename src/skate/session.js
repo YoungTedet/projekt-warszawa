@@ -3,6 +3,7 @@ import { Rider } from './rider.js';
 import { FLIPS, GOALS, howto, why } from './tricks.js';
 import { cityEdges } from './edges.js';
 import { Kerbs } from './kerbs.js';
+import { stand } from './stand.js';
 import { SkateInput } from './input.js';
 import { SkateCam, trunks } from './camera.js';
 import { labels, TABLE } from './labels.js';
@@ -33,7 +34,7 @@ export class SkateSession {
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* brak dostępu do pamięci */ }
     this.best = saved.best || 0; this.rec = { line: 0, grind: 0, air: 0, man: 0, ...saved.rec }; this.spotBest = saved.spots ?? {}; this.lesson = saved.lesson ?? 0; this.set = { ...SETTINGS, ...saved.set }; if (!LEVELS[this.set.level]) this.set.level = 'normalny'; if (this.set.scheme !== 'proste') this.set.scheme = 'gesty';
     this.skater.done = new Set(saved.done || []);
-    this.ui = createSkateHud(hudRoot, { onToggle }); this.menu = controls.menu = createMenu(hudRoot, { tabs: this.tabs(), onOpen: () => { document.exitPointerLock?.(); this.menu.setHint(() => (this.usesPad() ? `Krzyżak: wybór, ${this.lab().push}: zatwierdź, ${this.lab().brake}: wróć, ${nameOf(this.controls.pad.kind, B.LB)} i ${nameOf(this.controls.pad.kind, B.RB)}: zakładki` : 'Strzałki: wybór, Enter: zatwierdź, Esc: wróć, Tab: zakładki')); }, onClose: () => { this.input.feet.reset(); } });
+    this.ui = createSkateHud(hudRoot, { onToggle }); this.menu = controls.menu = createMenu(hudRoot, { tabs: this.tabs(), onOpen: () => { document.exitPointerLock?.(); }, onClose: () => { this.input.feet.reset(); } });
     controls.pad.onChange = (what, kind) => { this.L = null; this.ui.toast({ 'podłączony': `Pad podłączony. Menu gry: ${nameOf(kind, B.MENU)}, deska: ${nameOf(kind, B.Y)}`, 'odłączony': 'Pad odłączony, gra przechodzi na klawiaturę', 'nieznany': 'Ten pad nie zgłasza standardowego układu przycisków, więc gra go nie obsłuży' }[what]); if (what === 'podłączony') this.input.device = 'pad'; else if (what === 'odłączony') this.input.device = 'klawiatura'; this.card(); this.menu.redraw(); };
     this.apply(); this.ui.score(0, this.best, 1); this.ui.progress(this.skater.done.size, GOALS.length);
   }
@@ -41,10 +42,13 @@ export class SkateSession {
   apply() { const S = this.set; this.input.scheme = S.scheme; this.input.sens = S.sens; this.controls.pad.rumbleOn = S.rumble; if (this.skater.goofy !== S.goofy) { this.skater.goofy = S.goofy; this.skater.switched = !this.skater.switched; } this.L = null; if (this.active) this.controls.steal = S.scheme === 'gesty'; }
   save() { try { localStorage.setItem(KEY, JSON.stringify({ best: this.best, done: [...this.skater.done], rec: this.rec, spots: this.spotBest, lesson: this.lesson, set: this.set })); } catch { /* jw. */ } }
 
-  enter(x, z, yaw) {
-    this.mark = [x, z, yaw]; this.active = true; this.skater.place(x, z, yaw); this.input.reset(); this.rider.root.visible = true; this.ui.toggle(true); this.cam.reset(this.skater); this.controls.pitch = this.cam.pitch; this.controls.takeMouse(); this.controls.lastLook = 0; this.apply(); this.card();
+  // y = wysokość stóp pieszego; z lotu nisko nad podestem ląduje się na nim, z wysoka na ulicy.
+  enter(x, z, yaw, y = 0, flying = false) {
+    if (flying) { const f = this.world.floor(x, z, y); y = y - f < 4 ? f : 0; }
+    const p = stand(this.world, x, z, y); this.mark = [p.x, p.z, yaw, p.y]; this.active = true; this.skater.place(...this.mark); this.input.reset(); this.rider.root.visible = true; this.ui.toggle(true); this.cam.reset(this.skater); this.controls.pitch = this.cam.pitch; this.controls.takeMouse(); this.controls.lastLook = 0; this.apply(); this.card();
   }
-  leave() { this.active = false; this.skater.paused = false; this.controls.steal = false; this.rider.root.visible = false; this.ui.toggle(false); this.sound.skate(null); }
+  // Zwraca miejsce dla pieszego: ten sam poziom, a ze ślizgu lub spod ściany najbliższe wolne.
+  leave() { const s = this.skater, W = this.world, p = s.state === 'grind' || W.hits(s.x, s.z, s.y, 0.35, 1.8) ? stand(W, s.x, s.z, s.y, 0.36) : { x: s.x, y: s.y, z: s.z }; this.active = false; this.skater.paused = false; this.controls.steal = false; this.rider.root.visible = false; this.ui.toggle(false); this.sound.skate(null); return p; }
   back() { this.skater.place(...this.mark); this.input.reset(); this.cam.reset(this.skater); this.controls.yaw = this.mark[2]; this.ui.call('Od nowa', '', 'small'); this.event('wrocil', {}); }
   drop() { const s = this.skater; if (s.state !== 'roll') return; this.mark = [s.x, s.z, s.dir, s.y]; this.ui.call('Znacznik postawiony', `Powrót tutaj: ${this.lab().back}`, 'small'); }
   // Klawisz wciśnięty na desce; true, gdy nie ma trafić do reszty gry.

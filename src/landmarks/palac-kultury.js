@@ -58,7 +58,7 @@ export default {
   osm: ['r1319250'],
   build(osmSolids) {
     const k = createKit(this.id, this.name, FRAME), A = (FRAME.angle * Math.PI) / 180, c = Math.cos(A), s = Math.sin(A);
-    const st = { color: STONE, roof: ROOF, style: STYLE.BLANK }, trim = { color: TRIM, roof: TRIM, style: STYLE.BLANK };
+    const st = { color: STONE, roof: ROOF, style: STYLE.BLANK }, trim = { color: TRIM, roof: TRIM, style: STYLE.BLANK }, step = { ...trim, stairs: true };
     const block = (u0, u1, v0, v1, y0, y1, e = 0.6, h = 1) => { k.box(u0, u1, v0, v1, y0, y1, st); k.box(u0 - e, u1 + e, v0 - e, v1 + e, y1, y1 + h, trim); };
     const tower = (r, y0, y1, e, h) => block(U - r, U + r, V - r, V + r, y0, y1, e, h);
 
@@ -84,7 +84,7 @@ export default {
     } else k.box(-123, 119, -83, 80, 0, 18, st);
 
     // Portyk główny: stylobat ze schodami, dziesięć kolumn, belkowanie i attyka.
-    for (let i = 0; i < 5; i++) k.box(-23.3 + i * 0.02, 17.5 - i * 0.02, -55.2 + i * 0.5, -45 - i * 0.02, i ? i * 0.22 : 0, (i + 1) * 0.22, trim);
+    for (let i = 0; i < 5; i++) k.box(-23.3 + i * 0.02, 17.5 - i * 0.02, -55.2 + i * 0.5, -45 - i * 0.02, i ? i * 0.22 : 0, (i + 1) * 0.22, i < 4 ? step : trim);
     for (let i = 0; i < 10; i++) k.prism(k.ellipse(-20.9 + i * 4, -51.2, 0.78, 0.78, 16), 1.1, 14.2, trim);
     k.box(-23.3, 17.5, -52.9, -45, 14.2, 18.6, st); k.box(-24, 18.2, -53.6, -45, 18.6, 19.4, trim);
     block(-13.5, 10.6, -46.5, -29.5, 18, 24.2);
@@ -96,7 +96,7 @@ export default {
     const cheek = (u0, u1, v0, v1, top) => k.box(u0, u1, v0, v1, 0, top + CHEEK, trim), run = (n, w = 0.36) => n * w - 0.12;
     const stairs = (u0, u1, v0, v1, top, axis, sign, run = 0.36) => {
       k.box(u0, u1, v0, v1, 0, top, trim); // niższe stopnie to wąskie listwy przy krawędzi; boki i tyły rozsunięte, żeby nie leżały w jednej płaszczyźnie
-      for (let i = 1, y = top - 0.2; y > 0.05; i++, y -= 0.2) { const e = run * i, w = 0.03 * i, b = 0.5 + w; if (axis === 'u') k.box(sign > 0 ? u1 - b : u0 - e, sign > 0 ? u1 + e : u0 + b, v0 + w, v1 - w, 0, y, trim); else k.box(u0 + w, u1 - w, sign > 0 ? v1 - b : v0 - e, sign > 0 ? v1 + e : v0 + b, 0, y, trim); }
+      for (let i = 1, y = top - 0.2; y > 0.05; i++, y -= 0.2) { const e = run * i, w = 0.03 * i, b = 0.5 + w; if (axis === 'u') k.box(sign > 0 ? u1 - b : u0 - e, sign > 0 ? u1 + e : u0 + b, v0 + w, v1 - w, 0, y, step); else k.box(u0 + w, u1 - w, sign > 0 ? v1 - b : v0 - e, sign > 0 ? v1 + e : v0 + b, 0, y, step); }
     };
     // Małe portyki pawilonów i kolumnady od dziedzińca.
     for (const [u, v, d] of PORTICOS) {
@@ -147,7 +147,7 @@ export default {
     const portal = D.portals.map((a) => [a, 6.6, 5.2]), bay = D.windows.map((a) => [a, 1.5, 0.45]), niche = D.niches.map((a) => [a, 0.85, 0.8]);
     k.prism(drumRing(D.terrace, -84, 84, [], 35), 0, F, { ...trim, color: 0xaea898, roof: 0xb3ac9c });
     for (const a of D.portals) {
-      for (let i = 1; i < 7; i++) k.prism(drumRing(D.terrace + 0.42 * i, a - 11.4 + i * 0.05, a + 11.4 - i * 0.05, [], D.terrace - 0.7 + 0.07 * i), 0, F - 0.2 * i, trim);
+      for (let i = 1; i < 7; i++) k.prism(drumRing(D.terrace + 0.42 * i, a - 11.4 + i * 0.05, a + 11.4 - i * 0.05, [], D.terrace - 0.7 + 0.07 * i), 0, F - 0.2 * i, step);
       for (const e of [-12.6, 12.6]) k.prism([[-0.95, -1.4], [0.95, -1.4], [0.95, 1.4], [-0.95, 1.4]].map(([t, n]) => onDrum(a + e, t, D.terrace + 0.9 + n)), 0, F + CHEEK + 0.02, { ...trim, color: 0xaea898 });
       for (const t of D.cols) { const [u, v] = onDrum(a, t, 39.6); k.prism(k.ellipse(u, v, 0.72, 0.72, 18), F, 10.7, trim); }
     }

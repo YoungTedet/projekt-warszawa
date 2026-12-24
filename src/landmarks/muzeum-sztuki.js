@@ -90,11 +90,11 @@ export default {
     for (const s of [-1, 1]) for (const [a, b, y] of [[-3.9, 1, 3], [1, 2.7, 2.55], [2.7, 5.6, 2.2]]) t.box(...[s * 12.95, s * 12.05].sort((p, q) => p - q), a, b, 0, y, stone); // mury boczne; skos i zwieńczenie w decor/plac-centralny.js
     t.box(-12.05, 12.05, -3.4, -0.1, 0, h2, dark); t.box(-5.4, 2.2, -0.1, 0.7, 0, h2, dark); t.box(-12.05, -5.4, -0.1, 1, 0, h2, dark); // taras
     for (let i = 0; i < 5; i++) { // schody południowe (dwa biegi po pięć stopni), bieg i pochylnia od północy
-      t.box(2.2, 9, 3.1, 5.1 - i * 0.4, h0 + i * rise, h0 + (i + 1) * rise, dark); t.box(2.2, 9, -0.1, 1.5 - i * 0.32, h1 + i * rise, h1 + (i + 1) * rise, dark);
-      t.box(-7.5, -5.4, 3.9, 5.6 - i * 0.34, h0 + i * rise, h0 + (i + 1) * rise, dark); t.box(-7.5, -5.4, 1, 3.9 - i * 0.58, h1 + i * rise, h1 + (i + 1) * rise, dark);
+      t.box(2.2, 9, 3.1, 5.1 - i * 0.4, h0 + i * rise, h0 + (i + 1) * rise, i < 4 ? { ...dark, stairs: true } : dark); t.box(2.2, 9, -0.1, 1.5 - i * 0.32, h1 + i * rise, h1 + (i + 1) * rise, i < 4 ? { ...dark, stairs: true } : dark);
+      t.box(-7.5, -5.4, 3.9, 5.6 - i * 0.34, h0 + i * rise, h0 + (i + 1) * rise, i < 4 ? { ...dark, stairs: true } : dark); t.box(-7.5, -5.4, 1, 3.9 - i * 0.58, h1 + i * rise, h1 + (i + 1) * rise, i < 4 ? { ...dark, stairs: true } : dark);
     }
     t.box(2.2, 9, -0.1, 3.1, h0, h1, dark); t.box(-7.5, -5.4, 1, 3.9, h0, h1, dark); t.box(-7.5, 9.4, 0.7, 7.2, 0, h0, dark); // podest dolny
-    for (let i = 0; i < 3; i++) { const y = [(i * h0) / 3, ((i + 1) * h0) / 3]; t.box(3.6, 9.4 - i * 0.02, 7.2, 9.6 - i * 0.45, ...y, stone); t.box(-10.1 + i * 1.1, -7.5, 5.6, 7.2, ...y, stone); t.box(-10.1 + i * 4.5, 3.6, 7.24, 8.6, ...y.map((q) => q * 0.96), stone); }
+    for (let i = 0; i < 3; i++) { const y = [(i * h0) / 3, ((i + 1) * h0) / 3]; t.box(3.6, 9.4 - i * 0.02, 7.2, 9.6 - i * 0.45, ...y, i < 2 ? { ...stone, stairs: true } : stone); t.box(-10.1 + i * 1.1, -7.5, 5.6, 7.2, ...y, i < 2 ? { ...stone, stairs: true } : stone); t.box(-10.1 + i * 4.5, 3.6, 7.24, 8.6, ...y.map((q) => q * 0.96), i < 2 ? { ...stone, stairs: true } : stone); }
     TRYB.beds.forEach(([a, b, c, d, y], i) => t.box(a + 0.03, b - 0.03, c + 0.03, d - 0.03, i > 2 && i < 6 ? h2 : 0, y, dark)); // donice; te na tarasie zaczynają się od jego poziomu, żeby ściany się nie pokrywały
 
     // --- drobne bryły placu: cokoły kandelabrów, nogi ławek kręgowych, granitowe głazy ---

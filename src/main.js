@@ -71,8 +71,8 @@ function onAction(type, v) {
   else if (/^(Key[WASD]|Arrow)/.test(v)) hud.help(false);
 }
 function toggleBoard() {
-  if (skate.active) { const { x, z, dir } = skate.skater; skate.leave(); view(); controls.yaw = dir; controls.pitch = 0; mover.teleport(x, z, dir); return; }
-  mover.flying = false; mover.teleport(mover.x, mover.z, controls.yaw); skate.enter(mover.x, mover.z, controls.yaw); hud.help(false);
+  if (skate.active) { const { dir } = skate.skater, p = skate.leave(); view(); controls.yaw = dir; controls.pitch = 0; Object.assign(mover, p, { yaw: dir, vx: 0, vy: 0, vz: 0, flying: false }); return; }
+  skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying); mover.flying = false; hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
 }
 function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
 function nextTime() { hud.setTime(sky.next().label); }

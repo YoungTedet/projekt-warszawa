@@ -11,7 +11,8 @@ import { underground, hasUnderground } from '../underground/plan.js';
 import { wallSolids } from '../underground/levels.js';
 
 const CELL = 8;
-const STEP_UP = 0.4; // na tyle niskie rzeczy po prostu się wchodzi
+const FINE = 0.5, NF = CELL / FINE, HALFD = FINE * Math.SQRT1_2; // drobna siatka z zapamiętanym wolnym miejscem
+const NONE = [], STEP_UP = 0.4; // na tyle niskie rzeczy po prostu się wchodzi
 
 export class CollisionWorld {
   constructor(box) { this.box = box; this.cells = new Map(); this.solids = []; }
@@ -21,7 +22,7 @@ export class CollisionWorld {
     for (const t of Object.values(city.tiles)) for (const b of t.buildings) {
       const rings = b.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; });
       if (b.gaps) { for (const s of splitGate(b, rings[0])) w.add(s); continue; } // otwarta brama
-      w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k });
+      w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k, stairs: !!b.st });
     }
     for (const t of Object.values(city.tiles)) for (let i = 0; i < (t.cars?.length ?? 0); i += 3) w.add(carSolid(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000, 'auto'));
     const slabs = Object.values(city.tiles).flatMap((t) => readSlabs(t.slabs));
@@ -48,14 +49,14 @@ export class CollisionWorld {
   cell(i, j) {
     const k = i * 100003 + j;
     let c = this.cells.get(k);
-    if (!c) this.cells.set(k, (c = { edges: [], solids: [] }));
-    return c;
+    if (!c) this.cells.set(k, (c = { edges: [], solids: [], room: null, tall: null }));
+    c.room = c.tall = null; return c; // `cell` woła tylko `add`: nowa bryła unieważnia zapamiętane miejsce
   }
-  // solid: { id, rings: [[x,z]…][], y0, y1, canopy?, ramp?, line?, off? }; ramp(x, z) = wysokość pochyłej powierzchni, y1 = jej szczyt;
+  // solid: { id, rings: [[x,z]…][], y0, y1, canopy?, ramp?, line?, off?, stairs? }; stairs: stopnie, po których się chodzi, ale nie jeździ; ramp(x, z) = wysokość pochyłej powierzchni, y1 = jej szczyt;
   // line: ściana bez grubości, jeden odcinek; off: chwilowo bez kolizji (otwarte drzwi, bramka)
   add(s) {
     const [x0, z0, x1, z1] = bounds(s.rings[0]);
-    this.solids.push(s);
+    this.solids.push(s); s.x0 = x0; s.z0 = z0; s.x1 = x1; s.z1 = z1; // obrys do szybkiego odrzucenia
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) this.cell(i, j).solids.push(s);
     if (s.canopy) return; // wiata nie ma ścian
     for (const r of s.rings) r.forEach((a, k) => {
@@ -72,13 +73,34 @@ export class CollisionWorld {
   // Rampa blokuje tylko z boku: krawędź jest ścianą, gdy środek stoi poza rampą, a powierzchnia w tym miejscu wystaje ponad krok.
   static wall(e, q, x, z, y, h, step) { return CollisionWorld.blocks(e.s, y, h, step) && (!e.s.ramp || (e.s.ramp(q.x, q.z) > y + step && !inPolygon(x, z, e.s.rings))); }
 
+  // Ile miejsca jest na pewno wokół punktu, bez względu na wysokość: odległość środka pola 0,5 m od najbliższej ściany minus pół przekątnej pola,
+  // 0 = blisko ściany albo wewnątrz bryły (trzeba sprawdzić dokładnie). Liczone raz na pole; w 1/200 m, najwyżej 0,64 m, bo dalej siatka nie widzi krawędzi.
+  room(c, x, z) {
+    const i = Math.floor((x - Math.floor(x / CELL) * CELL) / FINE), j = Math.floor((z - Math.floor(z / CELL) * CELL) / FINE), k = Math.min(NF - 1, j) * NF + Math.min(NF - 1, i), R = (c.room ??= new Uint8Array(NF * NF)); // 0 = jeszcze nie liczone
+    if (R[k]) return (R[k] - 1) / 200;
+    const X = (Math.floor(x / FINE) + 0.5) * FINE, Z = (Math.floor(z / FINE) + 0.5) * FINE; let d2 = 1; for (const e of c.edges) { const q = closest(e, X, Z, Q2).d2; if (q < d2) d2 = q; }
+    let d = Math.max(0, Math.sqrt(d2) - HALFD - 0.001); if (d) for (const s of c.solids) if (!s.canopy && X >= s.x0 && X <= s.x1 && Z >= s.z0 && Z <= s.z1 && inPolygon(X, Z, s.rings)) { d = 0; break; }
+    R[k] = 1 + Math.floor(d * 200); return (R[k] - 1) / 200;
+  }
+
+  // Czy między a i b (poziomo) stoi coś wyższego niż `top`; próbki co ok. 2,5 m. Dla oczu i kamery: niskie rzeczy i wiaty nie zasłaniają.
+  hidden(ax, az, bx, bz, top) {
+    const dx = bx - ax, dz = bz - az, n = Math.ceil(Math.hypot(dx, dz) / 2.5), lim = Math.max(4, top); let ci = NaN, cj = NaN, T = NONE, c;
+    for (let i = 1; i < n; i++) {
+      const x = ax + (dx * i) / n, z = az + (dz * i) / n, a = Math.floor(x / CELL), b = Math.floor(z / CELL); if (a !== ci || b !== cj) { ci = a; cj = b; c = this.cells.get(a * 100003 + b); T = c ? (c.tall ??= c.solids.filter((s) => !s.canopy && s.y0 < 1 && s.y1 > 4)) : NONE; }
+      if (!T.length || this.room(c, x, z) > 0) continue; // pole bez żadnej bryły
+      for (let k = 0; k < T.length; k++) { const s = T[k]; if (s.y1 > lim && x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && inPolygon(x, z, s.rings)) return true; }
+    }
+    return false;
+  }
+
   // Czy walec (środek x,z, stopy y) w coś wchodzi? margin > 0 łagodzi test.
   hits(x, z, y, r, h, margin = 0, step = STEP_UP) {
     const c = this.near(x, z);
-    if (!c) return false;
-    for (const s of c.solids) if (!s.canopy && CollisionWorld.blocks(s, y, h, step) && inPolygon(x, z, s.rings) && (!s.ramp || s.ramp(x, z) > y + Math.max(step, 0.35))) return true;
+    if (!c || r - margin < this.room(c, x, z)) return false;
+    for (const s of c.solids) if (!s.canopy && x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && CollisionWorld.blocks(s, y, h, step) && inPolygon(x, z, s.rings) && (!s.ramp || s.ramp(x, z) > y + Math.max(step, 0.35))) return true;
     const lim = (r - margin) ** 2;
-    for (const e of c.edges) { if (!CollisionWorld.blocks(e.s, y, h, step)) continue; const q = closest(e, x, z); if (q.d2 < lim && CollisionWorld.wall(e, q, x, z, y, h, step)) return true; }
+    for (const e of c.edges) { if (!CollisionWorld.blocks(e.s, y, h, step)) continue; const q = closest(e, x, z, Q1); if (q.d2 < lim && CollisionWorld.wall(e, q, x, z, y, h, step)) return true; }
     return false;
   }
 
@@ -92,8 +114,8 @@ export class CollisionWorld {
         let best = null, bd = r * r - 1e-6;
         if (c) for (const e of c.edges) {
           if (!CollisionWorld.blocks(e.s, y, h, step)) continue;
-          const q = closest(e, x, z);
-          if (q.d2 < bd && CollisionWorld.wall(e, q, x, z, y, h, step)) { bd = q.d2; best = q; }
+          const q = closest(e, x, z, Q1);
+          if (q.d2 < bd && CollisionWorld.wall(e, q, x, z, y, h, step)) { bd = q.d2; best = Q3; Q3.x = q.x; Q3.z = q.z; Q3.d2 = q.d2; }
         }
         if (!best) break;
         const d = Math.sqrt(best.d2) || 1e-6, push = (r - d + 1e-4) / d;
@@ -110,13 +132,21 @@ export class CollisionWorld {
   // Ziemia nie liczy się w otworze ani komuś, kto już jest pod nią.
   floor(x, z, y, step = STEP_UP) {
     const list = this.near(x, z)?.solids ?? [], low = this.under?.at(x, z), top = y + Math.max(step, 0.3); let f = y > -0.6 && !low?.some((p) => p.sky) ? 0 : -Infinity;
-    for (const s of list) if (s.pit && inPolygon(x, z, s.rings)) f = -s.pit; // niecka skateparku
+    for (const s of list) if (s.pit && x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && inPolygon(x, z, s.rings)) f = -s.pit; // niecka skateparku
     if (low?.length) f = Math.max(f, this.under.floor(x, z, y, Math.max(step, 0.3)));
     for (const s of list) {
-      if (s.pit || s.off || s.y1 <= f || s.line) continue;
+      if (s.pit || s.off || s.y1 <= f || s.line || x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
       if (s.ramp) { if (s.y0 <= y + step && inPolygon(x, z, s.rings)) { const r = s.ramp(x, z); if (r > f && r <= top) f = r; } } else if (s.y1 <= y + step && inPolygon(x, z, s.rings)) f = s.y1;
     }
     return f === -Infinity ? Math.min(y, 0) : f; // pod ziemią poza podłogą (nie powinno się zdarzyć): zostaje na swojej wysokości zamiast spadać
+  }
+  // Czy podłoga na wysokości y to stopnie (także schody ruchome). Pochylnie i podesty: false. Końce biegu nie liczą się, bo leżą równo z podłogą.
+  stairs(x, z, y) {
+    for (const s of this.near(x, z)?.solids ?? []) {
+      if (!s.stairs || s.off || x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1 || !inPolygon(x, z, s.rings)) continue;
+      const h = s.ramp ? s.ramp(x, z) : s.y1; if (Math.abs(h - y) < 0.12 && (!s.ramp || (h > s.y0 + 0.04 && h < s.y1 - 0.04))) return true;
+    }
+    return this.under?.stairs?.(x, z, y) ?? false;
   }
   // Nachylenie rampy pod stopami [dh/dx, dh/dz]; null na płaskim.
   slope(x, z, y) {
@@ -139,8 +169,9 @@ export class CollisionWorld {
   }
 }
 
-function closest(e, x, z) {
+const Q1 = { x: 0, z: 0, d2: 0 }, Q2 = { x: 0, z: 0, d2: 0 }, Q3 = { x: 0, z: 0, d2: 0 };
+function closest(e, x, z, out) {
   const dx = e.bx - e.ax, dz = e.bz - e.az, t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / (dx * dx + dz * dz)));
   const qx = e.ax + dx * t, qz = e.az + dz * t;
-  return { x: qx, z: qz, d2: (x - qx) ** 2 + (z - qz) ** 2 };
+  out.x = qx; out.z = qz; out.d2 = (x - qx) ** 2 + (z - qz) ** 2; return out;
 }

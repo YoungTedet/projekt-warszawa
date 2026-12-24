@@ -1,0 +1,27 @@
+// Pochyłe poręcze i balustrady przy schodach: te same linie, które rysują render.js i metro-build.js (podziemia) oraz decor/{patelnia,dworzec-hala}.js. Bez three.js.
+// Krawędź: { ax, az, y } na dole, { bx, bz, y2 } na górze. Te, które wiszą tuż przy ścianie, odsiewa cityEdges(): nie ma tam miejsca na ciało.
+import { underground, hasUnderground } from '../underground/plan.js';
+import { STAIRS, DEPTH, toWorld } from '../landmarks/patelnia.js';
+import { BANKS, RUNS } from '../underground/metro-plan.js';
+import { P } from '../underground/metro-frame.js';
+import { STAIRS as HALL_STAIRS, LIFT, DECK, HALL, toWorld as hallWorld } from '../landmarks/dworzec-hala.js';
+
+const line = (place, a, b, y, y2) => ({ place, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, y2, rail: true, stair: true });
+const beside = (a, b, o) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (-(b[1] - a[1]) / L) * o, z = ((b[0] - a[0]) / L) * o; return [[a[0] + x, a[1] + z], [b[0] + x, b[1] + z]]; };
+
+export function stairRails(city) {
+  const out = [], B = city.bounds;
+  if (hasUnderground(B)) {
+    for (const p of underground().pieces) if (p.ramp?.n && p.w && (p.look === 'rondo' || p.look === 'srod')) { const { lo, hi, y1 } = p.ramp, h = p.w / 2; for (const o of p.w > 5.8 ? [-h + 0.09, 0, h - 0.09] : [-h + 0.09, h - 0.09]) out.push(line(p.look === 'srod' ? 'Dworzec Śródmieście' : 'przejście pod Rondem', ...beside(lo, hi, o), p.y + 0.92, y1 + 0.92)); }
+    for (const s of STAIRS) if (s.n) { const h = s.w / 2 + 0.12; for (const q of s.w > 5.5 ? [-h + 0.2, 0, h - 0.2] : [-h + 0.2, h - 0.2]) { const [a, b] = beside(s.lo, s.hi, q); out.push(line('patelnia', toWorld(...a), toWorld(...b), -DEPTH + 0.94, 0.94)); } }
+    for (const r of RUNS) if (r.n) for (const k of [-1, 1]) out.push(line('metro, schody', ...beside(r.a, r.b, k * (r.w / 2 - 0.08)), r.y0 + 0.96, r.y1 + 0.96));
+    for (const b of BANKS) for (const [p, q] of b.gaps) out.push(line('metro, schody ruchome', P(b.s0, (p + q) / 2), P(b.s1, (p + q) / 2), b.y0 + 0.97, b.y1 + 0.97));
+  }
+  if (HALL.x > B.minX && HALL.x < B.maxX && HALL.z > B.minZ && HALL.z < B.maxZ) {
+    const put = (a, b, y, y2) => out.push(line('hala Dworca', hallWorld(...a), hallWorld(...b), y, y2)), g = LIFT.lanes;
+    for (const v of [g[0][0] - 0.12, (g[0][1] + g[1][0]) / 2, (g[1][1] + g[2][0]) / 2, g[2][1] + 0.12]) { put([LIFT.a - 1.4, v], [LIFT.a, v], 1, 1); put([LIFT.a, v], [LIFT.b, v], 1, DECK + 1); put([LIFT.b, v], [LIFT.b + 1.4, v], DECK + 1, DECK + 1); }
+    for (const t of HALL_STAIRS) { for (const u of [t.u0, t.u1]) put([u, t.va * t.s], [u, t.vb * t.s], 1.06, t.mid + 1.06); for (const v of [t.vb, t.vc + 0.06]) put([t.u1, v * t.s], [t.u2, v * t.s], t.mid + 1.06, DECK + 1.06); }
+  }
+  for (const s of city.solids ?? []) if (s.id === 'poręcz') { const [a, b, c, d] = s.rings[0], m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; out.push(line('stopnie placu Centralnego', m(a, b), m(c, d), s.y1, s.y1)); }
+  return out;
+}

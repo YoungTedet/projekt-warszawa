@@ -7,7 +7,7 @@ export function trunks(tiles) { const g = new Map(); for (const t of Object.valu
 
 export class SkateCam {
   constructor(world, trees = new Map()) { this.world = world; this.trees = trees; this.yaw = 0; this.reset({ x: 0, y: 0, z: 0, dir: 0 }); }
-  reset(s) { this.face = this.yaw = s.dir; this.rate = 0; this.y = s.y; this.dist = 2.2; this.side = CAM.side; this.want = 1; this.hold = 0; this.pitch = CAM.pitch; this.push = [0, 0]; this.fov = CAM.fov; this.look = 0; this.up = 0; }
+  reset(s) { this.face = this.yaw = s.dir; this.rate = 0; this.y = s.y; this.dist = 2.2; this.side = CAM.side; this.want = 1; this.hold = 0; this.pitch = CAM.pitch; this.push = [0, 0]; this.fov = CAM.fov; this.look = 0; this.up = 0; this.see = 1; this.lift = 0; this.esc = 0; }
   // user = { yaw, pitch, calm }: rozglądanie myszą w sterowaniu prostym; calm = mysz odpoczywa
   update(s, dt, user = null) {
     const W = this.world, C = CAM; if (dt <= 0) dt = 1e-3;
@@ -21,7 +21,7 @@ export class SkateCam {
     // Jeździec schodzi z osi ekranu na drugą stronę niż przeszkoda, żeby jej nie zasłaniał.
     if ((this.look -= dt) <= 0) { this.look = 0.12; const o = s.state === 'roll' ? s.ahead() : null; this.gap = o ? C.clear : C.side; if (o && Math.abs(o.side) > 0.3) this.want = Math.sign(o.side); else if (s.state === 'grind') this.gap = 0.5; }
     const pitch = Math.min(0.35, this.pitch), rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw); let hy = this.y + C.height, sd = this.want * this.gap;
-    while (Math.abs(sd) > 0.05 && W.hits(s.x + rx * sd * 1.3, s.z + rz * sd * 1.3, hy - 0.25, C.radius, 0.5)) sd *= 0.6; this.side += (sd - this.side) * near(dt, 3.2);
+    while (Math.abs(sd) > 0.05 && [0.5, 1].some((q) => W.hits(s.x + rx * sd * 1.3 * q, s.z + rz * sd * 1.3 * q, hy - 0.25, C.radius, 0.5))) sd *= 0.6; this.side += (sd - this.side) * near(dt, 3.2);
     if (W.hits(s.x + rx * this.side, s.z + rz * this.side, hy - 0.2, C.radius, 0.4)) this.side = sd;
     const hx = s.x + rx * this.side, hz = s.z + rz * this.side, cp = Math.cos(pitch), dx = Math.sin(this.yaw) * cp, dy = -Math.sin(pitch), dz = Math.cos(this.yaw) * cp, want = C.dist + Math.min(1.5, s.v * C.perSpeed) + Math.min(0.8, Math.max(0, s.y - this.y) * 0.7);
     let free = 0.3; const bad = (d) => W.hits(hx + dx * d, hz + dz * d, Math.max(0, hy + dy * d - 0.2), C.radius, 0.4); while (free < want && !bad(free + 0.2)) free += 0.15; free = Math.min(free, want);
@@ -30,6 +30,15 @@ export class SkateCam {
     let x = hx + dx * this.dist, z = hz + dz * this.dist, px = 0, pz = 0;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = this.trees.get((Math.floor(x / 8) + i) * 4099 + Math.floor(z / 8) + j); if (l) for (let q = 0; q < l.length; q += 2) { const ex = x - l[q], ez = z - l[q + 1], d = Math.hypot(ex, ez); if (d < 1.1) { const along = ex * rx + ez * rz, k = (1.1 - d) * (Math.sign(along) || 1); px += rx * k; pz += rz * k; } } }
     this.push[0] += (px - this.push[0]) * near(dt, 9); this.push[1] += (pz - this.push[1]) * near(dt, 9); const nx = x + this.push[0], nz = z + this.push[1]; let y = hy + dy * this.dist + this.up; if (!W.hits(nx, nz, y - 0.2, C.radius, 0.4)) { x = nx; z = nz; }
+    // Jeźdźca musi być widać: murek, balustrada albo ściana między nim a kamerą przyciąga ją bliżej i wyżej, a w ciasnym zejściu obraca w stronę wolnego miejsca.
+    const free2 = (a) => { // jaka część drogi do kamery (obróconej o kąt a) jest wolna; próbki gęściej niż dwa promienie, żeby nie przeskoczyć cienkiej ściany
+      const ex = (x - s.x) * Math.cos(a) + (z - s.z) * Math.sin(a), ez = (z - s.z) * Math.cos(a) - (x - s.x) * Math.sin(a), Y = s.y + 1.1, n = Math.min(40, Math.ceil(Math.hypot(ex, ez) / 0.15)) || 1;
+      for (let k = 1; k <= n; k++) if (W.hits(s.x + (ex * k) / n, s.z + (ez * k) / n, Y + ((y - Y) * k) / n - 0.06, 0.08, 0.12, 0, 0)) return (k - 1) / n; return 1;
+    };
+    const see = free2(0); let esc = 0; if (see < 1 && (!user || user.calm)) { const l = free2(0.6), r = free2(-0.6); if (Math.max(l, r) > see + 0.1) esc = l > r ? 1.6 : -1.6; }
+    this.esc += (esc - this.esc) * near(dt, 4); this.yaw += (clamp(this.rate + this.esc, -C.turn, C.turn) - this.rate) * dt; // wygładzone, żeby kamera nie drgała na granicy zasłonięcia
+    this.see += (Math.max(0.12, see) - this.see) * near(dt, see < this.see ? 14 : 3); x = s.x + (x - s.x) * this.see; z = s.z + (z - s.z) * this.see;
+    this.lift += ((1 - this.see) * 0.9 - this.lift) * near(dt, 6); y += this.lift;
     // Ostatnia straż: gdyby punkt i tak wypadł w bryle, kamera podjeżdża po promieniu do głowy jeźdźca.
     for (let k = 1; k <= 8 && W.hits(x, z, y - 0.12, 0.12, 0.24); k++) { const q = k / 8; x += (s.x - x) * q; z += (s.z - z) * q; y += (s.y + 1.75 - y) * q; }
     // Na schodach pod ziemię kamera schodzi za deską i zostaje pod stropem, a nad stopniami, które ma za sobą.

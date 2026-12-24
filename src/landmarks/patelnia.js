@@ -69,7 +69,7 @@ const slab = (a, b, t) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = 
 const box = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 export function patelniaSolids() {
   const out = [], D = DEPTH, W = (ring) => ring.map(([u, v]) => toWorld(u, v)), add = (ring, y0, y1, more = {}) => out.push({ id: 'patelnia', rings: [W(ring)], y0, y1, ...more });
-  STAIRS.forEach((s, i) => { add(s.ring, -D, 0, { ramp: (x, z) => RISE[i](...toLocal(x, z)) }); });
+  STAIRS.forEach((s, i) => { add(s.ring, -D, 0, { stairs: s.n > 0, ramp: (x, z) => RISE[i](...toLocal(x, z)) }); });
   const wall = (line, t, y0 = -D, y1 = 1.05) => { for (let i = 1; i < line.length; i++) add(slab(line[i - 1], line[i], t), y0, y1); };
   wall(EAST, -0.35); wall(SOUTH, -0.35); wall(WEST, -0.35); wall(RAMPWALL, 0.25);
   const open = hasStation(); // wnętrza tub, pawilonu, wind i północnych zejść daje plan stacji (src/underground/metro-plan.js)

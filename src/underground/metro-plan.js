@@ -122,6 +122,11 @@ export const WELL_ROOMS = [
   ...[['patelnia zachód', -18, -13.1], ['patelnia wschód', 14.3, 19.4]].map(([bank, a, b]) => ({ id: bank, bank, runs: [], t: [a, b], steps: [[111.3, 117, seg(3, 3)], [105.6, 111.3, seg(3, 2)], [99.9, 105.6, seg(3, 1)]], heads: [[117, seg(3, 3), -1.1, 1, 0], [111.3, seg(3, 2), seg(3, 3), 1, 3], [105.6, seg(3, 1), seg(3, 2), 1, 3], [99.9, UNDER, seg(3, 1), 1, 3]] })),
 ];
 for (const q of WELL_ROOMS) { const v = RUNS.filter((r) => q.runs.includes(r.id) || r.id.startsWith(q.bank)).flatMap((r) => [r.lo[0], r.hi[0]]); q.span = [Math.min(...v), Math.max(...v)]; }
+// Ściana boczna szybu sięga do końca dłuższego z biegów, więc przy krótszym wystaje w halę albo dojście. Bez tej kolizji przechodziło się przez narysowaną ścianę.
+for (const q of WELL_ROOMS) {
+  const b = BANKS.find((r) => r.id === q.bank), rs = RUNS.filter((r) => q.runs.includes(r.id)); if (!b || !rs.length) continue; const first = rs[0].lo[1] < b.list[0][0], runs = rs.flatMap((r) => [[r.lo[0], r.y0], [r.hi[0], r.y1]]), esc = [[b.s0, b.y0], [b.s1, b.y1]];
+  for (const [t, own] of [[q.t[0], first ? runs : esc], [q.t[1], first ? esc : runs]]) { const o = [...own].sort((c, d) => c[0] - d[0]); for (const [s0, s1, y] of [[q.span[0], o[0][0], o[0][1]], [o.at(-1)[0], q.span[1], o.at(-1)[1]]]) if (s1 - s0 > 0.1) solids.push({ id: 'metro ściana szybu', line: true, rings: [[P(s0, t), P(s1, t)]], y0: y - 0.2, y1: y + 2.4 }); }
+}
 // Otwory w posadzce patelni nad schodami pawilonu, [s od, s do, t od, t do]; wycina je decor/patelnia.js.
 export const PAVILION_WELLS = [[127, 133.4, 0.9, 4.1], [125.4, 130.2, -2, -0.4]].map(([a, b, c, d]) => rect(a, b, c, d));
 // Czerwone przeszklone ścianki z drzwiami między słupami dolnej hali północnej (ten sam film, 1:46–2:00): [s, t od, t do]; drzwi stoją otwarte

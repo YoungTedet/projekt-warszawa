@@ -17,6 +17,7 @@ export function createKit(group, name, { x, z, angle }) {
     const b = { id: `${group}/${solids.length}`, g: group, n: name, s: o.style ?? STYLE.STONE, y0: cm(y0), y1: cm(y1), r: rings, c: o.color, rc: o.roof };
     if (o.cap) { b.rs = o.cap; b.rh = cm(o.capHeight); }
     if (o.loft) b.loft = o.loft;
+    if (o.stairs) b.st = 1; // stopień: chodzi się po nim, deska nie przejedzie
     solids.push(b);
     return b;
   };

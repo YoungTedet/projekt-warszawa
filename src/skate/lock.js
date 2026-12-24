@@ -8,15 +8,16 @@ export const fallTime = (y, vy, Y, g) => { const d = vy * vy - 2 * g * (Y - y); 
 
 // s: { x, y, z, vy, v, dir }, edges: krawędzie w pobliżu, H: poziom, o: { gravity, fresh (tuż po wybiciu, można dołożyć wysokości), wide (klawisz ślizgu), skip(e) }
 // Zwraca { lock } albo { near: 'nisko' | 'stromo' }, gdy zabrakło tylko wysokości lub kąta; null = w pobliżu nie ma celu.
-export function findLock(s, edges, H, { gravity: g, fresh = false, wide = 0, skip = () => false }) {
+export function findLock(s, edges, H, { gravity: g, fresh = false, wide = 0, skip = () => false, open = () => true }) {
   const fx = -Math.sin(s.dir), fz = -Math.cos(s.dir), steep = Math.cos(H.steep), low50 = Math.max(steep, Math.cos(0.8)); let best = null, bc = Infinity, near = null;
   for (const e of edges) {
     const dx = e.bx - e.ax, dz = e.bz - e.az, L = Math.hypot(dx, dz); if (L < 0.05 || skip(e)) continue;
     const ux = dx / L, uz = dz / L, lat = (s.x - e.ax) * uz - (s.z - e.az) * ux, vl = (fx * uz - fz * ux) * s.v; if (Math.abs(lat) > 6) continue;
     const along = fx * ux + fz * uz, t0 = (s.x - e.ax) * ux + (s.z - e.az) * uz;
-    let vy = s.vy, low = false, T = fallTime(s.y, vy, e.y, g);
-    if (T === null || s.y + (vy * vy) / (2 * g) < e.y + 0.05) { // za niskie wybicie: poziom decyduje, ile gra dołoży
-      const need = Math.sqrt(Math.max(0, 2 * g * (e.y + 0.05 - s.y))), miss = e.y + 0.05 - s.y - (vy * vy) / (2 * g); low = !(fresh && vy > 0 && miss <= H.lift); vy = need; T = fallTime(s.y, vy, e.y, g); if (T === null || s.vy <= 0) continue;
+    const k = ((e.y2 ?? e.y) - e.y) / L, ku = k * along * s.v, Y = e.y + k * t0; if (Y - s.y > 2) continue; // pochyła krawędź: liczymy lot względem niej
+    let vy = s.vy - ku, low = false, T = fallTime(s.y, vy, Y, g);
+    if (T === null || s.y + (vy * vy) / (2 * g) < Y + 0.05) { // za niskie wybicie: poziom decyduje, ile gra dołoży
+      const need = Math.sqrt(Math.max(0, 2 * g * (Y + 0.05 - s.y))), miss = Y + 0.05 - s.y - (vy * vy) / (2 * g); low = !(fresh && vy > 0 && miss <= H.lift); vy = need; T = fallTime(s.y, vy, Y, g); if (T === null || s.vy <= 0) continue;
     }
     if (T < 0 || T > 1.3) continue;
     const end = lat + vl * T, at = t0 + along * s.v * T; if (at < -CONTACT.first || at > L + (Math.abs(along) > 0.9 ? -0.1 : 0.1)) continue;
@@ -24,10 +25,10 @@ export function findLock(s, edges, H, { gravity: g, fresh = false, wide = 0, ski
     const toward = Math.abs(lat) < 0.08 ? 0.12 : (-vl * Math.sign(lat)) / Math.max(0.5, s.v), short = end * lat > 0 && toward > 0.08 ? 1.35 : 1, // lot kończy się przed krawędzią: bez pomocy byłoby zderzenie, więc można naprawić więcej
       reach = Math.max(wide, Math.min(1.15, H.reach * short) * (e.kerb ? 0.7 : 1) * Math.min(1, Math.max(0, 0.42 + toward * 4)));
     let miss = Math.abs(end); if (miss > reach) { // tor przecina krawędź trochę za wysoko: jeszcze do ściągnięcia
-      const tx = lat * vl < 0 ? -lat / vl : -1, h = s.y + vy * tx - (g * tx * tx) / 2 - e.y; if (tx < 0 || tx > T || h > H.near * (e.kerb ? 0.5 : 1) || vy - g * tx > 0.4 || reach <= 0) continue; miss = reach * (0.6 + 0.4 * Math.min(1, h / H.near));
+      const tx = lat * vl < 0 ? -lat / vl : -1, h = s.y + vy * tx - (g * tx * tx) / 2 - Y; if (tx < 0 || tx > T || h > H.near * (e.kerb ? 0.5 : 1) || vy - g * tx > 0.4 || reach <= 0) continue; miss = reach * (0.6 + 0.4 * Math.min(1, h / H.near));
     }
     if (Math.abs(along) < (e.kerb ? low50 : steep)) { if (Math.abs(along) > 0.3 && !e.kerb) near ??= 'stromo'; continue; } if (low) { if (!e.kerb) near = 'nisko'; continue; } // na krawężnik pod większym kątem się wskakuje, a nie ślizga
-    const cost = miss / Math.max(0.05, reach) + (1 - Math.abs(along)) * 0.4 + T * 0.1; if (cost < bc) { bc = cost; best = { e, L, ux, uz, sgn: Math.sign(along) || 1, miss: Math.min(1, miss / Math.max(0.05, reach)), vy }; }
+    const cost = miss / Math.max(0.05, reach) + (1 - Math.abs(along)) * 0.4 + T * 0.1; if (cost < bc && open(e, Math.min(1, Math.max(0, at / L)))) { bc = cost; best = { e, L, ux, uz, sgn: Math.sign(along) || 1, miss: Math.min(1, miss / Math.max(0.05, reach)), vy: vy + ku, grade: k }; }
   }
   return best ? { lock: best } : near ? { near } : null;
 }

@@ -67,7 +67,7 @@ export function hallSolids() {
     for (const k of [-1, 1]) { add(rect(d.u + k * d.w - m, d.u + k * d.w + m, v0, v1), 0, 3); add(rect(Math.min(d.u + k * d.open, d.u + k * d.w), Math.max(d.u + k * d.open, d.u + k * d.w), v1 - m, v1 + m), 0, 3); }
     add(rect(d.u - d.w, d.u + d.w, v1, V1 * d.s), 3, 3.25);
   }
-  const slope = (r, y1, y, id, y0 = 0) => out.push({ id, rings: [ring(r)], y0, y1, ramp: (x, z) => y(...toLocal(x, z)) });
+  const slope = (r, y1, y, id, y0 = 0) => out.push({ id, rings: [ring(r)], y0, y1, stairs: id !== 'balustrada' && y1 !== RAIL, ramp: (x, z) => y(...toLocal(x, z)) });
   for (const [v0, v1] of LIFT.lanes) slope(rect(LIFT.a, LIFT.b, v0, v1), DECK, liftY, 'schody ruchome');
   for (const v of [LIFT.lanes[0][0] - 0.12, (LIFT.lanes[0][1] + LIFT.lanes[1][0]) / 2, (LIFT.lanes[1][1] + LIFT.lanes[2][0]) / 2, LIFT.lanes[2][1] + 0.12]) { slope(rect(LIFT.a - 1.4, LIFT.b, v - 0.1, v + 0.1), RAIL, (u) => liftY(u) + 1, 'schody ruchome'); add(rect(LIFT.b, LIFT.b + 1.4, v - 0.1, v + 0.1), DECK, RAIL, 'schody ruchome'); }
   for (const t of STAIRS) {

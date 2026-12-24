@@ -96,6 +96,7 @@ export function why(reason, w = {}, L = {}) {
     case 'Za późno puszczona deska': return `Puść ${L.gl ? 'chwyt' : 'G'}, gdy zaczynasz opadać.`;
     case 'Za wysoko': return `Lądowanie na płaskie z ${s2(w.height ?? 0).slice(0, -1)} m. Celuj w rampę.`;
     case 'Uderzenie': return w.near === 'nisko' ? `Za niskie wybicie na tę krawędź. ${g ? 'Dłuższy przysiad i szybszy ruch dają więcej wysokości.' : 'Puść spację dopiero w jasnym polu.'}` : w.near === 'stromo' ? 'Za stromy najazd na ślizg. Podjedź bardziej wzdłuż krawędzi.' : 'Przeszkoda jest wyższa niż krawężnik. Przeskocz ją albo omiń.';
+    case 'Schody': return w.up ? 'Schodów nie da się podjechać. Wnieś deskę pieszo albo znajdź pochylnię.' : w.land ? 'Lądowanie na stopniach. Przeskocz całe schody albo zjedź po poręczy.' : 'Deska nie zjedzie po stopniach. Przeskocz całe schody, zjedź po poręczy albo zejdź z deski.';
     case 'Krawężnik': return w.short ? 'Za krótki skok. Wybij się bliżej krawężnika albo mocniej.' : `Przeskocz go ollie, najedź w manualu z nosem w górze albo użyj obniżenia przy przejściu.`;
     default: return '';
   }

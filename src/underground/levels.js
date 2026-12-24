@@ -53,6 +53,8 @@ export class Levels {
   piece(x, y, z) { let b = null, f = -Infinity; for (const p of this.at(x, z)) { const h = p.floorAt(x, z); if (h <= y + 0.5 && h > f && y < p.topAt(x, z)) { f = h; b = p; } } return b; }
   ceil(x, z, y) { const p = this.piece(x, y, z); return p ? p.topAt(x, z) : Infinity; }
   slope(x, z, y) { for (const p of this.at(x, z)) if (p.ramp && Math.abs(p.floorAt(x, z) - y) < 0.12) { const e = 0.03; return [(p.floorAt(x + e, z) - p.floorAt(x - e, z)) / (2 * e), (p.floorAt(x, z + e) - p.floorAt(x, z - e)) / (2 * e)]; } return null; }
+  // Stopnie, także ruchome; pochylnie bez n nie. Same końce biegu leżą równo z podłogą, więc się nie liczą.
+  stairs(x, z, y) { for (const p of this.at(x, z)) if (p.ramp && (p.ramp.n || p.ramp.carry)) { const h = p.floorAt(x, z); if (Math.abs(h - y) < 0.12 && h > p.lo + 0.04 && h < p.hi - 0.04) return true; } return false; }
   carry(x, z, y) { for (const p of this.at(x, z)) if (p.ramp?.carry && Math.abs(p.floorAt(x, z) - y) < 0.15) return p.ramp.carry; return null; }
   get walls() { return (this.list ??= shell(this.pieces)); }
 }
@@ -96,6 +98,11 @@ export function wallSolids(levels) {
   const out = [], put = (w, y0, y1) => out.push({ id: `podziemia ${w.p.id}`, line: true, rings: [[w.a, w.b]], y0, y1 });
   for (const w of levels.walls) {
     const rail = w.p.rail ?? PARAPET;
+    if (!w.open && levels.gaps?.length) { // odcinek w obrysie balustrady schodów ruchomych nie jest ścianą do stropu; reszta odcinka zostaje
+      const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = Math.max(1, Math.ceil(L / 0.08)), at = (k) => [w.a[0] + ((w.b[0] - w.a[0]) * k) / n, w.a[1] + ((w.b[1] - w.a[1]) * k) / n];
+      const bar = Array.from({ length: n }, (_, k) => { const [x, z] = at(k + 0.5); return levels.gaps.some((s) => [-0.05, 0.05].some((d) => inRing(x + w.n[0] * d, z + w.n[1] * d, s.rings[0]))); });
+      if (bar.includes(true)) { for (let k = 0; k < n; k++) if (!bar[k]) { let e = k; while (e < n && !bar[e]) e++; if (((e - k) * L) / n > 0.12) put({ ...w, a: at(k), b: at(e) }, Math.min(...w.y0, w.p.base ?? Infinity) - 0.3, w.p.sky ? rail : Math.max(...w.y1)); k = e; } continue; }
+    }
     if (!w.open) put(w, Math.min(...w.y0, w.p.base ?? Infinity) - 0.3, w.p.sky ? rail : Math.max(...w.y1));
     else if (w.p.sky && w.q && !w.q.sky && !w.q.lift) put(w, w.q.topAt(...w.a), rail); // nadproże i murek nad wejściem z otworu do korytarza
   }

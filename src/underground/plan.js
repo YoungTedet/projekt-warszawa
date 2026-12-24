@@ -16,5 +16,6 @@ export function underground() {
   const W = (ring) => ring.map(([u, v]) => toWorld(u, v)), own = { y: -DEPTH, walls: false, look: null, name: 'Metro Centrum' }, a = przejscie();
   const patelnia = [{ ...own, id: 'patelnia', ring: W(HOLES[0]), sky: true }, ...STAIRS.map((s, i) => ({ ...own, id: `patelnia-schody-${i}`, ring: W(s.ring), sky: true, ramp: { lo: toWorld(...s.lo), hi: toWorld(...s.hi), y1: 0, n: s.n } })), { id: 'patelnia-przedsionek', ring: W(HALL), y: -DEPTH, top: -0.45, name: 'Metro Centrum', look: 'rondo' }];
   const pieces = [...patelnia, ...a.pieces, ...station.pieces];
-  return (made = { pieces, solids: [...a.solids, ...(station.solids ?? [])], lamps: [...a.lamps, ...(station.lamps ?? [])], levels: new Levels(pieces) });
+  const levels = new Levels(pieces); levels.gaps = (station.solids ?? []).filter((s) => s.ramp);
+  return (made = { pieces, solids: [...a.solids, ...(station.solids ?? [])], lamps: [...a.lamps, ...(station.lamps ?? [])], levels });
 }
