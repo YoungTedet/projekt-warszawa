@@ -10,7 +10,7 @@ import { MAX_PEOPLE, CLIPS, rowOf } from '../../people/human.js';
 import { person } from '../../people/wardrobe.js';
 import { worldUniforms } from '../../world/shared.js';
 import { Carver } from './rzezbiarz.js';
-import { print, uvOf, sign, ad, poster, portret, CELL } from './dworzec-druk.js';
+import { print, uvOf, sign, ad, poster, portret, znakLokalu, CELL } from './dworzec-druk.js';
 import { FOTO_GLSL, fotoUniforms, fotoFit } from '../../world/grafiki.js';
 import { MIEJSCA } from '../../data/grafiki.js';
 // Plakaty na ścianach pod antresolą: najpierw ściany patrzące na zachód, potem na wschód.
@@ -124,11 +124,11 @@ class Build {
   // Witryna lokalu z szyldem; seed wybiera towar i nazwę.
   shop(a, b, seed, y = 0, out = 0.12, h = 2.75, top = y + UNDER, name) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 6)), HUE = [[0.55, 0.34, 0.16], [0.16, 0.30, 0.42], [0.18, 0.46, 0.22], [0.55, 0.28, 0.46], [0.42, 0.40, 0.36], [0.62, 0.24, 0.16], [0.24, 0.50, 0.46], [0.30, 0.28, 0.26], [0.30, 0.52, 0.28], [0.38, 0.24, 0.14], [0.62, 0.42, 0.18], [0.58, 0.18, 0.15]];
-    for (let i = 0; i < n; i++) { const at = (s) => [a[0] + ((b[0] - a[0]) * s) / n, a[1] + ((b[1] - a[1]) * s) / n], A = at(i), B = at(i + 1), w = L / n, id = name ?? (seed + i * 5) % 12; this.wall(A, B, y, y + h, HUE[id], (s, t) => [T.SHOP, s * w, (1 - t) * h, seed + i + 1 + w / 100], out); this.wall(A, B, y + h, top, [0.10, 0.105, 0.11], [0, 0, 0, 0], out + 0.02); const m = (w - Math.min(w - 0.6, 3.4)) / 2 / w, q = (s) => [A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s]; this.print(q(m), q(1 - m), y + h + 0.18, y + h + 0.18 + (Math.min(w - 0.6, 3.4) * 96) / 512, sign(id), 1.05, out + 0.05); if (w > 2.4) { const f = 0.62 / w; this.foto(q(0.12 / w + 0.02), q(0.12 / w + 0.02 + f), y + 0.95, y + 1.88, WINDOW[id], 0.95, out + 0.02); } } }
+    for (let i = 0; i < n; i++) { const at = (s) => [a[0] + ((b[0] - a[0]) * s) / n, a[1] + ((b[1] - a[1]) * s) / n], A = at(i), B = at(i + 1), w = L / n, id = name ?? (seed + i * 5) % 12; this.wall(A, B, y, y + h, HUE[id], (s, t) => [T.SHOP, s * w, (1 - t) * h, seed + i + 1 + w / 100], out); this.wall(A, B, y + h, top, [0.10, 0.105, 0.11], [0, 0, 0, 0], out + 0.02); const m = (w - Math.min(w - 0.6, 3.4)) / 2 / w, q = (s) => [A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s]; this.print(q(m), q(1 - m), y + h + 0.18, y + h + 0.18 + (Math.min(w - 0.6, 3.4) * 96) / 512, sign(id), 1.05, out + 0.05); const zn = znakLokalu(id), sh = (Math.min(w - 0.6, 3.4) * 96) / 512, hw = (sh * 2) / w; if (zn) this.foto(q(0.5 - hw), q(0.5 + hw), y + h + 0.18, y + h + 0.18 + sh, zn, 1.05, out + 0.065); if (w > 2.4) { const f = 0.62 / w; this.foto(q(0.12 / w + 0.02), q(0.12 / w + 0.02 + f), y + 0.95, y + 1.88, WINDOW[id], 0.95, out + 0.02); } } }
   mesh(mat, name) { const g = new THREE.BufferGeometry(); for (const [k, d, n] of [['position', this.p, 3], ['normal', this.n, 3], ['color', this.c, 3], ['aK', this.k, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(d, n)); g.setIndex(this.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = name; return m; }
 }
 
-const WINDOW = ['chleb', 'ksiazki', 'warzywa', 'krem', 'burger', 'pyzy', 'apteka', 'podroz', 'kwiaty', 'kawa', 'menu', 'winyle']; // zdjęcie na szybie lokalu, w kolejności szyldów z dworzec-druk.js
+const WINDOW = ['chleb', 'ksiazki', 'wi_bozenka', 'wi_rozmaz', 'wi_makdonica', 'pyzy', 'apteka', 'podroz', 'kwiaty', 'kawa', 'menu', 'winyle']; // zdjęcie na szybie lokalu, w kolejności szyldów z dworzec-druk.js
 const WHITE = [0.74, 0.74, 0.73], STEEL = [0.46, 0.47, 0.48], DARK = [0.075, 0.08, 0.085], GOLD = [1.35, 0.95, 0.50];
 export default function hala({ propMaterial }) {
   const B = new Build(), D = new Build(), G = new Build(), X = new Carver(HALL), ceil = (v) => soffit(v) - 0.3, CLEAR = [0, 0, 0], FACADE = [1, 0, 0], K0 = [0, 0, 0, 0], GLOW = [T.GLOW, 0, 0, 0], BLACK = [0.045, 0.047, 0.05], CONC = [0.52, 0.52, 0.51];
@@ -169,7 +169,9 @@ export default function hala({ propMaterial }) {
   for (const s of [-1, 1]) {
     const P = (a, b, v) => (s < 0 ? [[a, v * s], [b, v * s]] : [[b, v * s], [a, v * s]]), Q = (u, a, b, f) => { const lo = Math.min(a * s, b * s), hi = Math.max(a * s, b * s); return f > 0 ? [[u, hi], [u, lo]] : [[u, lo], [u, hi]]; }, o = (a, b, v) => P(a, b, v).reverse();
     face(...P(-21, -14.4, 20.4), 7 + s); face(...P(-4.6, 5.5, 20.4), 5 + s); face(...P(15.3, 20.3, 20.4), 10 + s); face(...P(20.3, 29.4, 23.3)); face(...P(29.4, 33.6, 20.9)); face(...P(-25.6, -21, 22.6));
-    for (const [u, f, a, b] of [[-14.4, 1, 20.4, 23.6], [-4.6, -1, 20.4, 23.6], [5.5, 1, 20.4, 23.6], [15.3, -1, 20.4, 23.6], [20.3, 1, 20.4, 23.3], [-21, -1, 20.4, 22.6], [29.4, -1, 20.9, 23.3]]) { const [p, q] = Q(u, a, b, f); B.wall(p, q, 0, UNDER, CONC, K0, 0.1); if (b === 23.6) for (let i = 0; i < 2; i++) { const m = (x) => [u, p[1] + (q[1] - p[1]) * x]; B.print(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, poster(i + (f > 0 ? 0 : 3)), 0.75, 0.13); B.foto(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, PLAKATY_HALI[(f > 0 ? 8 : 0) + (p[1] > 0 ? 4 : 0) + (u > 0 ? 2 : 0) + i], 0.8, 0.145); } }
+    for (const [u, f, a, b] of [[-14.4, 1, 20.4, 23.6], [-4.6, -1, 20.4, 23.6], [5.5, 1, 20.4, 23.6], [15.3, -1, 20.4, 23.6], [20.3, 1, 20.4, 23.3], [-21, -1, 20.4, 22.6], [29.4, -1, 20.9, 23.3]]) { const [p, q] = Q(u, a, b, f); B.wall(p, q, 0, UNDER, CONC, K0, 0.1); if (b === 23.6) { // dwie podświetlane gabloty w ciemnej ramie na całą szerokość ściany
+      const m = (x) => [u, p[1] + (q[1] - p[1]) * x]; B.wall(m(0.03), m(0.97), 0.62, 2.86, BLACK, K0, 0.125);
+      for (let i = 0; i < 2; i++) { const c = 0.265 + i * 0.47; B.wall(m(c - 0.219), m(c + 0.219), 0.69, 2.79, [0.42, 0.43, 0.44], K0, 0.135); B.foto(m(c - 0.206), m(c + 0.206), 0.75, 2.73, PLAKATY_HALI[(f > 0 ? 8 : 0) + (p[1] > 0 ? 4 : 0) + (u > 0 ? 2 : 0) + i], 1.05, 0.15); } } }
     B.shop(...o(15.4, 35, 23.6), 4 + s, 0, 0.12, 2.55, 3.28); B.shop(...o(-4.5, 5.4, 23.6), 6 + s, 0, 0.12, 2.55, 3.28); B.shop(...o(-38, -14.5, 23.6), 9 + s, 0, 0.12, 2.55, 3.28); // od strony podcienia
   }
   { // napisy na wschodniej elewacji

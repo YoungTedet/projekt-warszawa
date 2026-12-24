@@ -14,7 +14,7 @@ export const MAT = { MATTE: 0, GLOSS: 1, PAINT: 2, BODY: 3, FAR: 4, PLATE: 5, BO
 // board: numer z BOARDS; door: 0 zamknięte … 1 otwarte.
 export const flags = (lit, { turn = 0, taxi = false, board = 0, door = 0 } = {}) => lit + 8 * turn + (taxi ? 32 : 0) + 64 * board + Math.min(0.98, Math.max(0, door));
 // Firmy na dostawczych (zmyślone): nazwa, dopisek, barwa napisu, barwa pasa, lakier. Które auto i która firma, wynika z numeru: patrz FIRM w shaderze.
-export const FIRMS = [['SÓJKA', 'kurier miejski', '#14509e', '#f08a1c', '#e9eaea'], ['PACZKOLOT', 'przesyłki w jeden dzień', '#0b7a4b', '#0b7a4b', '#e9eaea'], ['RAZ-DWA', 'dostawy', '#ffffff', '#ffffff', '#d2560f'], ['PIEKARNIA KŁOS', 'od 1987 roku', '#6b3a14', '#c98a2b', '#e6dcc4'],
+export const FIRMS = [['SÓJKA', 'kurier miejski', '#14509e', '#f08a1c', '#e9eaea'], ['OutPost', 'odbierz, zanim odleci', '#17191c', '#17191c', '#ffcc14'], ['IKRA', 'złożysz jutro', '#ffd21f', '#ffd21f', '#0d3f73'], ['PIEKARNIA KŁOS', 'od 1987 roku', '#6b3a14', '#c98a2b', '#e6dcc4'],
   ['MALWA', 'kwiaciarnia', '#a81e5c', '#3d8a45', '#e9eaea'], ['HYDRO-SERWIS', 'awarie 24 h', '#1b6fb5', '#c4161c', '#e9eaea'], ['ZIELNIK', 'warzywa i owoce', '#ffffff', '#c9d94a', '#2f6b34'], ['DŹWIG-LIFT', 'konserwacja wind', '#1d2126', '#e2a90c', '#a7abae']];
 export const firm = (seed) => (seed % 10 < 6 ? Math.floor(seed / 10) % 8 : -1);
 

@@ -4,7 +4,7 @@ import { Carver } from './rzezbiarz.js';
 
 const W = 1024, H = 128;
 const ROWS = {
-  kompas: ['HOTEL KOMPAS', '#2c5a86', '700', 6], metronom: ['HOTEL METRONOM', '#1f6b52', '700', 8], skarbonka: ['Bank Skarbonka', '#1c2f5c', '600', 1],
+  kompas: ['HOTEL KOMPAS', '#2c5a86', '700', 6], metronom: ['HOTEL METRONOM', '#1f6b52', '700', 8], skarbonka: ['Bank OKO', '#1c2f5c', '600', 1],
 };
 const KEYS = Object.keys(ROWS);
 function atlas() {

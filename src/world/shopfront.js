@@ -108,7 +108,7 @@ function shopMaterial() {
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP_FOTO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5);
-        vec2 sw = fwidth(vA.xy); gX = dFdx(vA.xy); gY = dFdy(vA.xy); gF1 = floor(vA.z + 0.5); gF3 = floor(gF1 / 4096.); gF1 -= 4096. * gF3; gF2 = floor(gF1 / 64.); gF1 -= 64. * gF2; // pochodne muszą być liczone poza gałęzią
+        vec2 sw = fwidth(vA.xy); gX = dFdx(vA.xy); gY = dFdy(vA.xy); gF1 = floor(vA.z + 0.5); gF3 = floor(gF1 / 16384.); gF1 -= 16384. * gF3; gF2 = floor(gF1 / 128.); gF1 -= 128. * gF2; // pochodne muszą być liczone poza gałęzią
         if (code == 1) {
           float W = vB.x, H = vB.y, dx = vB.z, pk = vB.w, lay = mod(pk, 8.), kind = mod(floor(pk / 8.), 8.), dbl = mod(floor(pk / 64.), 2.), s = floor(pk / 128.) / 4096.; sdS = s;
           vec3 D = vec3(dot(sV, vec3(-sN.z, 0., sN.x)), sV.y, max(-dot(sV, sN), 0.04)), fr = diffuseColor.rgb; vec2 p = vA.xy; float w = max(sw.x, sw.y), dw = dbl > 0.5 ? 0.86 : 0.48, R = 0.15, open = 1.; bool side = false;
@@ -204,7 +204,7 @@ function shopFront(mb, fine, s, names) {
   mb.at(s); fine.at(s); const bg = logo ? bg0 : tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
   const frame = st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)];
   const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d));
-  const pk = lay + 8 * kind + 64 * dbl + 128 * seed; mb.front(-W, W, 0, H, 0.035, frame, CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 64 * ad2 + 4096 * note);
+  const pk = lay + 8 * kind + 64 * dbl + 128 * seed; mb.front(-W, W, 0, H, 0.035, frame, CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 128 * ad2 + 16384 * note);
   // obramienie otworu
   const wall = s.wall, stone = wall.clone().lerp(C('#cfcac0'), 0.35), T = st === 2 ? 0.20 : loose ? 0.11 : 0.05, O = st === 2 ? 0.13 : loose ? 0.075 : 0.06, trim = st === 2 ? frame : loose ? stone : frame;
   for (const k of [-1, 1]) mb.box(k < 0 ? -W - T : W, k < 0 ? -W : W + T, 0, H + (loose ? T : 0), 0, O, trim);

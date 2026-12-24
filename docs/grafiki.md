@@ -5,7 +5,7 @@
 - Modele w Kie.ai: `gpt-image-2-5-sunburst-text-to-image` (arkusze, 10 kredytów za 2K, 16 za 4K) i od 24.12.2026 `nano-banana-3` (pojedyncze zdjęcia bez napisów: 4 kredyty za 1K, 6 za 2K). 1 kredyt = 0,005 USD.
 - Koszt razem według `robocze/grafiki/dziennik.jsonl`: **554 kredytów = 2.77 USD** (80 prób, 2 nieudane i nieobciążone). Z tego `nano-banana-3`: 51 prób, 272 kredytów. Suma zgadza się ze spadkiem salda na koncie.
 - Do generatora nie trafiają cudze grafiki ani zdjęcia, a w poleceniach nie ma prawdziwych marek.
-- W atlasie jest 198 obrazów. Napisy i znaki sklepów zawsze składa kod.
+- W atlasie jest 235 obrazów. Napisy i znaki sklepów zawsze składa kod.
 
 ## Pliki
 
@@ -67,27 +67,46 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 | Paytion | Kantor Pajton | wąż | pasaż: szyld, witryna |
 | Kołacz na Okrągło | Kołacz na Kwadrat | kwadratowy ślimak | pasaż: szyld, witryna |
 | Coca-Cola | Boba Bola | kulki tapioki zamiast kropki | plakaty w całym mieście (słupy, wiaty, metro, przejście, Dworzec); wysoki ekran na Złotych Tarasach |
-| T-Mobile | T-Meble | telefon na kanapie | jw. |
+| T-Mobile | T-Meble | telefon na kanapie | jw., salon przy Złotej: szyld, witryna |
 | Apple | Ogryzek | ogryzek jako luksusowy gadżet | jw., ekran na Złotych Tarasach |
-| H&M | Hmm… | wahanie zamiast mody | jw. |
+| H&M | Hmm… | wahanie zamiast mody | jw., jeden sklep: szyld, witryna |
 | Zara | ZARAZ | kolekcja, na którą się czeka | jw. |
-| IKEA | IKRA | ziarenka ikry po nazwie | jw. |
+| IKEA | IKRA | ziarenka ikry po nazwie | jw., furgonetka |
 | LOT | ODLOT | lot z parasolem | jw. |
 | Glovo | Głodo | zupa w plecaku | jw. |
-| mBank | mBanan | banan zamiast telefonu | jw. |
+| mBank | mBanan | banan zamiast telefonu | jw., 2 oddziały: szyld, witryna |
 | Red Bull | Red Calf | jeszcze nie wół | jw. |
 | Netflix | NIEFLIX | ogląda tylko pies | jw. |
 | Wedel | Wróbel | ćwierć tabliczki | jw., duży ekran na rotundzie Złotych Tarasów |
-| InPost | OutPost | paczka odlatuje | jw. |
-| Orange | grapefruit | kwadratowy owoc | jw. |
+| InPost | OutPost | paczka odlatuje | jw., furgonetka |
+| Orange | grapefruit | kwadratowy owoc | jw., salon przy Marszałkowskiej i kiosk w przejściu: szyld, witryna |
 | Decathlon | Dekatlenek | wszystkie sporty naraz | jw. |
-| Starbucks | Starbąk | trzmiel na kubku | plakaty |
-| McDonald's | MakDonica | frytki w doniczce | plakaty |
-| Rossmann | Rozmaz | rozmazany tusz | plakaty |
-| Biedronka | Bożenka | kasjerka z kapustą | plakaty |
-| Carrefour | Kalafour | kalafior na głowie | plakaty |
+| Starbucks | Starbąk | trzmiel na kubku | plakaty, 4 kawiarnie: szyld, witryna |
+| McDonald's | MakDonica | frytki w doniczce | plakaty, 2 lokale i Dworzec: szyld, witryna |
+| Rossmann | Rozmaz | rozmazany tusz | plakaty, 6 drogerii, Dworzec i kiosk w przejściu: szyld, witryna |
+| Biedronka | Bożenka | kasjerka z kapustą | plakaty, sklep przy Chmielnej i Dworzec: szyld, witryna |
+| Carrefour | Kalafour | kalafior na głowie | plakaty, 6 sklepów: szyld, witryna |
+| Caffè Nero | Caffè Zero | zero to pusta filiżanka z góry | 6 kawiarni |
+| Gorąco Polecam | Zimno Odradzam | śnieżynka | 6 piekarni, kiosk w przejściu |
+| Costa | Cośtam | znak zapytania | 2 kawiarnie, plakat „Na metro czekaliśmy" |
+| Relay | Delay | klapki tablicy odjazdów, +5 minut | 1 kiosk, kiosk w przejściu |
+| Inmedio | Outmedio | strzałka na zewnątrz | gotowy znak, w danych nie ma teraz lokalu |
+| DOZ | Apteka Doza | kapsułka | 2 apteki, Dworzec |
+| Alior Bank | Aligator Bank | szczęki | 4 oddziały, napis na Dworcu |
+| Poczta Polska | Poczta Wolska | koperta; od Woli | 2 placówki |
+| Lotto | Motto | cudzysłów | gotowy znak, w danych nie ma teraz lokalu |
+| Bank Millennium | Bank Minimum | minus | 2 oddziały |
+| Pekao | Bank Kakao | kubek z parą | 3 oddziały |
+| PKO | Bank OKO | litery O to oczy | szyld na dachu, reklama „Sto dukatów" |
+| Subway | Upway | strzałka w górę | 1 lokal |
+| Burger King | Burger Queen | bułka w koronie | 1 lokal |
+| KFC | KFK | pisklę | 1 lokal |
+| Pizza Hut | Pizza But | but z kawałka pizzy | 1 lokal |
+| Blikle | Pączki Blisko | pączek | gotowy znak, w danych nie ma teraz lokalu |
+| Empik | Epik | tom I | 1 księgarnia |
 
 Nazwy tych dwudziestu plakatów są wstępne; zmienia się je w `NAZWY` w `scripts/grafiki/parodie.py`.
+Nazwy, kolory i wzorce sieci na szyldach są w `src/data/sieci.js` (potem `npm run data:build`), a znaki 4:1 w tym samym `parodie.py`. Zmiana nazwy z plakatu wymaga poprawki w obu plikach i w `MARKI` w `grafiki-dane.js`. Bez pary zostają żarty ogólne: Piekarnia Lubczyk (Lubaszka), Lombard Skarbiec.
 
 ## Historie i źródła
 
@@ -127,7 +146,7 @@ Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (
 ## Pola atlasu
 
 - `PLAKATY` (47): `metro`, `kran`, `syreny`, `cegla`, `slon`, `marmury`, `palac`, `neon`, `marszalek`, `tram`, `stereo`, `kino`, `palma`, `syrena`, `bazyliszek`, `sodowa`, `mleczny`, `keret`, `kartki`, `henryk`, `rotunda`, `telewizja`, `dworzec`, `szyby`, `schody`, `taras`, `okienko`, `pa_boba`, `pa_tmeble`, `pa_ogryzek`, `pa_hmm`, `pa_zaraz`, `pa_ikra`, `pa_odlot`, `pa_glodo`, `pa_mbanan`, `pa_calf`, `pa_nieflix`, `pa_wrobel`, `pa_outpost`, `pa_grapefruit`, `pa_dekatlenek`, `pa_starbak`, `pa_makdonica`, `pa_rozmaz`, `pa_bozenka`, `pa_kalafour`
-- `BRANZE` (61): `moda`, `koszula`, `buty`, `szewc`, `optyk`, `kawa`, `chleb`, `pierscionek`, `apteka`, `krem`, `ksiazki`, `telefon`, `spadl`, `kwiaty`, `sport`, `rower`, `podroz`, `wlosy`, `lody`, `wuzetka`, `pyzy`, `fajrant`, `zegar`, `burger`, `pizza`, `warzywa`, `zegarek`, `mieszkanie`, `moda2`, `koszula2`, `buty2`, `optyk2`, `kawa2`, `chleb2`, `krem2`, `kwiaty2`, `wlosy2`, `gazetka`, `zegary`, `zloto`, `bank`, `winyle`, `kebab`, `pierogi`, `menu`, `wi_ccc`, `wi_ojo`, `wi_worbox`, `wi_lukier`, `wi_uniklo`, `wi_manko`, `wi_slon`, `wi_rutyna`, `wi_fullprice`, `wi_adi`, `wi_tkloww`, `wi_bobr`, `wi_popasy`, `wi_ropucha`, `wi_pajton`, `wi_kolacz`
+- `BRANZE` (70): `moda`, `koszula`, `buty`, `szewc`, `optyk`, `kawa`, `chleb`, `pierscionek`, `apteka`, `krem`, `ksiazki`, `telefon`, `spadl`, `kwiaty`, `sport`, `rower`, `podroz`, `wlosy`, `lody`, `wuzetka`, `pyzy`, `fajrant`, `zegar`, `burger`, `pizza`, `warzywa`, `zegarek`, `mieszkanie`, `moda2`, `koszula2`, `buty2`, `optyk2`, `kawa2`, `chleb2`, `krem2`, `kwiaty2`, `wlosy2`, `gazetka`, `zegary`, `zloto`, `bank`, `winyle`, `kebab`, `pierogi`, `menu`, `wi_ccc`, `wi_ojo`, `wi_worbox`, `wi_lukier`, `wi_uniklo`, `wi_manko`, `wi_slon`, `wi_rutyna`, `wi_fullprice`, `wi_adi`, `wi_tkloww`, `wi_bobr`, `wi_popasy`, `wi_ropucha`, `wi_pajton`, `wi_kolacz`, `wi_starbak`, `wi_makdonica`, `wi_rozmaz`, `wi_bozenka`, `wi_kalafour`, `wi_mbanan`, `wi_tmeble`, `wi_grapefruit`, `wi_hmm`
 - `SZEROKIE` (14): `zielna`, `wieden`, `chmielna`, `sloik`, `korek`, `spij`, `noca`, `sdworzec`, `sszyby`, `ps_ogryzek`, `taxi`, `zwolnij`, `ps_wrobel`, `odwilz`
 - `EKRANY` (12): `ekorek`, `epies`, `einfo`, `eogorki`, `equiz`, `edruzyna`, `eschody`, `etelewizja`, `esofa`, `ebasen`, `eciastko`, `efiolet`
 - `KARTKI` (14): `z1`, `z2`, `z3`, `z4`, `z5`, `z6`, `z7`, `z8`, `z9`, `z11`, `z13`, `z14`, `z15`, `z16`
@@ -135,7 +154,7 @@ Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (
 - `WIELKIE` (12): `karton`, `sawa`, `plaza`, `pianino`, `wieje`, `wniesiemy`, `rodzina`, `tydzien`, `obronione`, `sezon`, `wladek`, `pogoda`
 - `SCIANY` (3): `rocznik`, `kaczka`, `bociany`
 - `DOMOWE` (13): `dc_ccc`, `dc_worbox`, `dc_uniklo`, `dc_manko`, `dc_rutyna`, `dc_fullprice`, `dc_adi`, `dc_tkloww`, `dc_bobr`, `dc_popasy`, `dc_tkloww2`, `dc_ropucha2`, `dc_ojo`
-- `ZNAKI` (16): `zn_ccc`, `zn_ojo`, `zn_worbox`, `zn_lukier`, `zn_uniklo`, `zn_manko`, `zn_slon`, `zn_rutyna`, `zn_fullprice`, `zn_adi`, `zn_tkloww`, `zn_bobr`, `zn_popasy`, `zn_ropucha`, `zn_pajton`, `zn_kolacz`
+- `ZNAKI` (44): `zn_ccc`, `zn_ojo`, `zn_worbox`, `zn_lukier`, `zn_uniklo`, `zn_manko`, `zn_slon`, `zn_rutyna`, `zn_fullprice`, `zn_adi`, `zn_tkloww`, `zn_bobr`, `zn_popasy`, `zn_ropucha`, `zn_pajton`, `zn_kolacz`, `zn_starbak`, `zn_makdonica`, `zn_rozmaz`, `zn_bozenka`, `zn_kalafour`, `zn_mbanan`, `zn_tmeble`, `zn_grapefruit`, `zn_hmm`, `zn_zaraz`, `zn_zero`, `zn_zimno`, `zn_delay`, `zn_outmedio`, `zn_costam`, `zn_doza`, `zn_aligator`, `zn_poczta`, `zn_motto`, `zn_minimum`, `zn_upway`, `zn_queen`, `zn_kakao`, `zn_oko`, `zn_blisko`, `zn_kfk`, `zn_but`, `zn_epik`
 
 ## Arkusze i polecenia
 
@@ -258,7 +277,7 @@ Each is a different large-format campaign for a department store facade in a Pol
 A contact sheet of 6 separate, finished, roadside billboard advertisements, laid out in a strict grid of 2 columns by 3 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
 Each is a different large-format campaign for roadside billboards in a Polish city, June 2026: high-end commercial photography, bold simple composition readable from 100 metres, one clear hero, plenty of calm space, consistent bright summer light. All people are adults aged 25 to 60, not anyone famous, fully and tastefully dressed, with natural correct hands and faces. Products are generic and unbranded. Large confident professional typography. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no small filler text, no logos, no real brands, no QR codes.
 
-1. Coffee: a row of four coffee cups seen from above on a warm terracotta background, strong shadows. Text: "Dzień dobry, Warszawo" and small "Kawa Riviera".
+1. Coffee: a row of four coffee cups seen from above on a warm terracotta background, strong shadows. Text: "Dzień dobry, Warszawo" and small "Cośtam".
 2. Travel: an empty coastal road along a turquoise sea at golden hour. Text: "Urlop zaczyna się tutaj" and small "Biuro Podróży Mewa".
 3. Bakery: a basket of golden rolls and poppy-seed bagels on a linen cloth, morning sunlight on the left, calm space on the right. Text: "Codziennie od szóstej" and small "Piekarnia Lubczyk".
 4. Phone network repair and electronics: a smiling woman around thirty in a yellow raincoat talking on a generic phone against a flat violet background. Text: "Słychać Cię" and small "Telefony Impuls".

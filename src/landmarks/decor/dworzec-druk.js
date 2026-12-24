@@ -1,11 +1,14 @@
 // Druk i ekrany w hali Dworca Centralnego: tablice odjazdów, pas nad kasami, tabliczki peronów, szyldy, reklamy, zegar. Jeden atlas rysowany w kodzie.
 // Rodzaj, miejsce i kolory napisów są ze zdjęć (docs/referencje-dworzec.md). Godziny, numery pociągów, nazwy lokali i reklamy są zmyślone; znak przewoźnika zastępuje neutralny emblemat.
+import { SIEC_ZNAK } from '../../data/sieci.js';
 import * as THREE from 'three';
 
 const W = 2048, H = 2048;
 export const CELL = { board0: [0, 0, 1024, 512], board1: [1024, 0, 1024, 512], tickets: [0, 512, 2048, 96], kasa: [0, 608, 1024, 224], perony: [1024, 608, 1024, 110], logo: [1024, 720, 640, 110], emblem: [1664, 720, 220, 110], clock: [0, 1610, 256, 256], kawa: [256, 1610, 512, 110], kantor: [256, 1722, 512, 110], taxi: [0, 1880, 256, 128], ekran: [1312, 1882, 110, 160], bank: [1430, 1882, 500, 72], bar: [1430, 1962, 500, 72], white: [2000, 2000, 40, 40] };
 export const portret = (i) => [256 + (i % 8) * 131, 1882, 128, 160];
-const SIGNS = [['Piekarnia Semafor', '#5a2f1c', '#f6e3bf'], ['KSIĘGARNIA PERON', '#1d3a4c', '#f1eee4'], ['Ważka', '#101214', '#ffffff'], ['Drogeria Rozmaryn', '#140c0c', '#ff4a3c'], ['Bułka i Spółka', '#17191b', '#ffffff'], ['Pierogi na tor', '#8c2f25', '#fff1dc'], ['Apteka Rumianek', '#1c6a62', '#f2fbf6'], ['BAGAŻ I SPÓŁKA', '#26292d', '#f5b940'],
+// Szyld i-tego lokalu, który należy do sieci ze znakiem w atlasie grafik (sieci.js).
+export const znakLokalu = (i) => SIEC_ZNAK[SIGNS[i][0]];
+const SIGNS = [['Piekarnia Semafor', '#5a2f1c', '#f6e3bf'], ['KSIĘGARNIA PERON', '#1d3a4c', '#f1eee4'], ['Bożenka', '#f2c230', '#c1121f'], ['Rozmaz', '#f5f3f0', '#c1121f'], ['MakDonica', '#b3121c', '#ffcf4a'], ['Pierogi na tor', '#8c2f25', '#fff1dc'], ['Apteka Doza', '#1c6a62', '#f2fbf6'], ['BAGAŻ I SPÓŁKA', '#26292d', '#f5b940'],
   ['Kwiaty Halszka', '#2c5a42', '#f3f0e2'], ['Mała Czarna', '#17191b', '#ffffff'], ['Zupa za rogiem', '#b5651d', '#fff4e0'], ['Prasa · Bilety ZTM', '#b3342d', '#fff4e8']];
 export const sign = (i) => [(i % 4) * 512, 832 + Math.floor((i % 12) / 4) * 96, 512, 96];
 export const ad = (i) => [(i % 2) * 1024, 1120 + Math.floor((i % 4) / 2) * 245, 1024, 243];
@@ -40,8 +43,8 @@ export function print() {
   // Kolorowe portrety na ścianie antresoli nad kasami: twarze umowne, nikogo nie przedstawiają.
   [['#d8432f', '#f1d9b8', '#22304d'], ['#2f66b0', '#f2c9a0', '#141619'], ['#e2b62c', '#3a3d42', '#f3efe4'], ['#ececea', '#2a2c30', '#d8432f'], ['#3a8f8a', '#f1d9b8', '#23252a'], ['#e07a2a', '#f7e7cf', '#1c2f5a'], ['#f0efe9', '#4a4e55', '#e2b62c'], ['#b9283c', '#f0cfae', '#1d2a4a']].forEach(([a, f, c], i) => { const [x, y, w, h] = portret(i); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); fill(a, x, y, w, h); g.fillStyle = c; g.beginPath(); g.ellipse(x + 64, y + 168, 60, 52, 0, 0, 7); g.fill(); g.fillStyle = f; g.fillRect(x + 52, y + 96, 24, 34); g.beginPath(); g.ellipse(x + 64, y + 74, 29, 38, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(x + 64 + (i % 2 ? 4 : -4), y + 46, 33, 22, 0, 0, 7); g.fill(); g.fillRect(x + 48, y + 70, 10, 4); g.fillRect(x + 71, y + 70, 10, 4); g.fillRect(x + 56, y + 94, 17, 3); if (i % 3 === 0) { g.beginPath(); g.ellipse(x + 64, y + 104, 20, 13, 0, 0, 7); g.fill(); } g.restore(); });
   { const [x, y, w, h] = CELL.taxi; fill('#f2f4f6', x, y, w, h); fill('#1746a8', x + 7, y + 7, w - 14, h - 14); font(84, 800); text('TAXI', x + w / 2, y + h / 2 + 4, '#ffffff', 'center'); }
-  { const [x, y, w, h] = CELL.bank; fill('#5b6164', x, y, w, h); font(50, 700); text('Bank Latawiec', x + w / 2, y + h / 2 + 2, '#f4f5f5', 'center'); }
-  { const [x, y, w, h] = CELL.bar; fill('#5b6164', x, y, w, h); font(50, 700); text('Bułka i Spółka', x + w / 2, y + h / 2 + 2, '#f4f5f5', 'center'); }
+  { const [x, y, w, h] = CELL.bank; fill('#5b6164', x, y, w, h); font(50, 700); text('Aligator Bank', x + w / 2, y + h / 2 + 2, '#f4f5f5', 'center'); }
+  { const [x, y, w, h] = CELL.bar; fill('#5b6164', x, y, w, h); font(50, 700); text('MakDonica', x + w / 2, y + h / 2 + 2, '#f4f5f5', 'center'); }
   SIGNS.forEach(([s, bg, fg], i) => { const [x, y, w, h] = sign(i); fill(bg, x, y, w, h); font(54, 700); text(s, x + w / 2, y + h / 2 + 3, fg, 'center', w - 40); });
   // Duże ekrany.
   [['Lato zaczyna się', 'na dworcu', ['#0c5b8f', '#39b6c8', '#f7d774']], ['Mazury', 'trzy godziny stąd', ['#174a3a', '#3f9a6b', '#dff0d2']], ['Teatr Lalka', 'Smok i Syrena · premiera', ['#4b1750', '#c23a6b', '#ffd9a0']], ['Noc Muzeów', 'całe miasto do rana', ['#0b1238', '#3a3fae', '#f3c24b']]].forEach(([a, b, c], i) => {

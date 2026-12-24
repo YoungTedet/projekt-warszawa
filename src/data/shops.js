@@ -1,11 +1,13 @@
 // Lokale w prawdziwych miejscach i branżach (OSM), ale pod zmyślonymi nazwami. Prawdziwe nazwy nie trafiają do city.json.
 import { distToSegment } from '../geo/polygon.js';
 import { AXIS, DOMY_GRUPY, LOKALE, NAJEMCY } from './domy-centrum.js';
+import { SIECI } from './sieci.js';
 
 // Kolory szyldów: [tło, napis]. Pierwszy należy do Ropuchy.
 export const LOOK = [['#2f6b2c', '#f6edc4'], ['#17352b', '#f4ead2'], ['#f3efe6', '#23262b'], ['#7a1f24', '#fff3df'], ['#1f2b45', '#ffffff'], ['#26282c', '#ffd98a'], ['#e9dcc0', '#7a3b1f'], ['#2f5d50', '#ffffff'], ['#b5652a', '#fff8ea'], ['#3f3a63', '#f3e9ff'], ['#f2c14a', '#2b2622'], ['#e7eef0', '#1f5f7a']];
 const LOOKS = LOOK.length - 1; // tyle barw losują zwykłe lokale; dalej są barwy najemców Domów Centrum
 const OWN = new Map(Object.entries(NAJEMCY).map(([n, [bg, ink]]) => [n, LOOK.push([bg, ink]) - 1]));
+const SIEC_LOOK = new Map(SIECI.map(({ name, bg, ink }) => [name, LOOK.push([bg, ink]) - 1]));
 // Ciągi lokali, których OSM nie opisuje, a które widać na zdjęciach: nazwy, branże i podział są wymyślone. step – odstęp drzwi w metrach,
 // h – wysokość przeszklonego przyziemia w centymetrach (pawilon: witryny stykają się ze sobą); bez h są to zwykłe lokale w murze.
 export const ROWS = {
@@ -20,13 +22,12 @@ export const ICON = { NONE: 0, TOAD: 1, CUP: 2, CROSS: 3 };
 export const SIGN = { w: 3.2, h: 0.6, front: 2.75 };
 const SHELF = 0, CAFE = 1, OFFICE = 2, CLOTHES = 3, BAKERY = 4, GIFTS = 5; // wnętrze za szybą (INSIDE w world/shopfront.js)
 
-// Prawdziwa sieć → jedna zmyślona sieć: [wzorzec, nazwa, kolor, znak]
+// Prawdziwa sieć → jedna zmyślona sieć: [wzorzec, nazwa, kolor, znak]. Sieci z własnym znakiem i kolorami: sieci.js.
 const CHAINS = [
-  [/żabka/i, 'Ropucha', 0, 1], [/caff[eè] nero/i, 'Zielony Cezar', 1, 2], [/gorąco polecam/i, 'Ciepło z Pieca', 8, 0], [/rossmann/i, 'Drogeria Rozmaryn', 3, 0], [/^relay|inmedio/i, 'Kiosk Peron', 4, 0], [/lubaszka/i, 'Piekarnia Lubczyk', 6, 0],
-  [/^costa/i, 'Kawa Riviera', 3, 2], [/starbucks/i, 'Kosmiczny Kubek', 7, 2], [/carrefour/i, 'Koszyk Ekspres', 4, 0], [/mcdonald/i, 'Bułka i Spółka', 10, 0], [/biedronka/i, 'Ważka', 11, 0], [/dbam o zdrowie|doz/i, 'Apteka Rumianek', 7, 3],
-  [/alior/i, 'Bank Latawiec', 8, 0], [/poczta polska/i, 'Poczta Gołębia', 3, 0], [/^lotto/i, 'Szczęśliwy Traf', 10, 0], [/millennium/i, 'Bank Stulecie', 3, 0], [/subway/i, 'Długa Buła', 7, 0], [/burger king/i, 'Burger Książę', 8, 0], [/loombard|lombard/i, 'Lombard Skarbiec', 5, 0],
-  [/flying tiger/i, 'Swimming Elephant', 2, 0], [/pekao/i, 'Bank Bizon', 3, 0], [/pko/i, 'Bank Skarbonka', 4, 0], [/mbank/i, 'Bank Migotka', 9, 0], [/blikle/i, 'Pączki Pod Różą', 6, 0], [/kfc|popeyes/i, 'Chrupiący Kogut', 3, 0], [/pizza hut/i, 'Chata Placka', 3, 0], [/empik/i, 'Kartka i Nuta', 5, 0],
+  [/żabka/i, 'Ropucha', 0, 1], ...SIECI.filter((s) => !s.nowa).map(({ re, name, icon }) => [re, name, SIEC_LOOK.get(name), icon]),
+  [/lubaszka/i, 'Piekarnia Lubczyk', 6, 0], [/loombard|lombard/i, 'Lombard Skarbiec', 5, 0], [/flying tiger/i, 'Swimming Elephant', 2, 0], [/popeyes/i, 'Popasy', OWN.get('Popasy'), 0],
 ];
+const NOWE = SIECI.filter((s) => s.nowa);
 const W = (s) => s.split('|');
 const PEOPLE = W('u Zosi|u Romana|Malwina|u Wandy|Pod Lipą|Stokrotka|u Kazia|Jaskółka|Pod Zegarem|Balbina|u Heleny|Wrzos|Pod Kasztanem|Iskra|u Franka|Kalina|Sroka');
 // Branża: [znak, wnętrze, człony początkowe, człony końcowe]. Kolejne lokale dostają kolejne pary, więc nazwy rzadko się powtarzają.
@@ -68,6 +69,7 @@ export function placeShops({ pois, project, solids, onRoad, box }) {
     const chain = CHAINS.find((c) => c[0].test(t.brand ?? '') || c[0].test(t.name ?? '')), k = KINDS[kind];
     let text, look, icon;
     if (chain) [, text, look, icon] = chain; else { const n = (used[kind] = (used[kind] ?? -1) + 1), A = k[2], B = k[3]; text = `${A[n % A.length]} ${B[(n + Math.floor(n / A.length)) % B.length]}`; look = 1 + ((n * 7 + kind.length * 3) % LOOKS); icon = k[0]; }
+    const extra = !chain && NOWE.find((c) => c.re.test(t.brand ?? '')); if (extra) { text = extra.name; look = SIEC_LOOK.get(text); icon = extra.icon; }
     if (!index.has(text)) { index.set(text, names.length); names.push([text, look, icon, k[1]]); }
     return index.get(text);
   };

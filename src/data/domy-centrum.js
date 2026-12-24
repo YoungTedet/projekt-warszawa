@@ -3,6 +3,7 @@
 // Osie jak STREET w landmarks/marszalkowska.js: u na południe wzdłuż Marszałkowskiej, v na zachód (front v ≈ −316, przyziemie −321,9).
 export const DOMY_GRUPY = ['w25911176', 'w963063721'];
 export const AXIS = 70; // kąt osi w stopniach
+import { SIEC_ZNAK } from './sieci.js';
 // Najemcy: nazwa → [tło szyldu, napis, znak (ICON w shops.js), wnętrze za szybą (INSIDE w shopfront.js)].
 export const NAJEMCY = {
   'ĆĆĆ': ['#101010', '#ffffff', 0, 5], ojobuwie: ['#14213d', '#8ff0c4', 0, 5], WÓRBOX: ['#111111', '#d6ff3a', 0, 3], Lukier: ['#17181a', '#f2a51c', 0, 4], UNIKŁO: ['#d9261c', '#ffffff', 0, 3], MANKO: ['#f3f1ec', '#111111', 0, 3],
@@ -10,7 +11,7 @@ export const NAJEMCY = {
   'TK Loww': ['#d3151d', '#ffffff', 0, 3], Bobrajders: ['#0f3d56', '#f4c95d', 0, 3], Popasy: ['#f47a1f', '#fff4e0', 0, 1], Ropucha: ['#2f6b2c', '#f6edc4', 1, 0], 'Kantor Pajton': ['#1d3b34', '#f1e27a', 0, 2], 'Kołacz na Kwadrat': ['#e9dcc0', '#7a3b1f', 0, 4],
 };
 // Pole atlasu ze znakiem najemcy (grupa ZNAKI).
-export const ZNAK = { 'ĆĆĆ': 'zn_ccc', 'ojobuwie': 'zn_ojo', 'WÓRBOX': 'zn_worbox', 'Lukier': 'zn_lukier', 'UNIKŁO': 'zn_uniklo', 'MANKO': 'zn_manko', 'Swimming Elephant': 'zn_slon', 'Rutyna': 'zn_rutyna', 'FullPrice': 'zn_fullprice', 'adi': 'zn_adi', 'TK Loww': 'zn_tkloww', 'Bobrajders': 'zn_bobr', 'Popasy': 'zn_popasy', 'Ropucha': 'zn_ropucha', 'Kantor Pajton': 'zn_pajton', 'Kołacz na Kwadrat': 'zn_kolacz' };
+export const ZNAK = { ...SIEC_ZNAK, 'ĆĆĆ': 'zn_ccc', 'ojobuwie': 'zn_ojo', 'WÓRBOX': 'zn_worbox', 'Lukier': 'zn_lukier', 'UNIKŁO': 'zn_uniklo', 'MANKO': 'zn_manko', 'Swimming Elephant': 'zn_slon', 'Rutyna': 'zn_rutyna', 'FullPrice': 'zn_fullprice', 'adi': 'zn_adi', 'TK Loww': 'zn_tkloww', 'Bobrajders': 'zn_bobr', 'Popasy': 'zn_popasy', 'Ropucha': 'zn_ropucha', 'Kantor Pajton': 'zn_pajton', 'Kołacz na Kwadrat': 'zn_kolacz' };
 // Lokale: [budynek, nazwa, u, v] – środek frontu; punkt trafia na najbliższą ścianę budynku.
 export const LOKALE = [
   ['Junior', 'ĆĆĆ', -92.5, -321.7], ['Junior', 'ojobuwie', -84.5, -321.7], ['Junior', 'WÓRBOX', -73.5, -321.7], ['Junior', 'Lukier', -53.5, -321.7], ['Junior', 'UNIKŁO', -40, -321.7], ['Junior', 'MANKO', -13, -321.7],

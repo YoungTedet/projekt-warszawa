@@ -10,4 +10,4 @@ Zdjęcia służyły tylko do oglądania. W aplikacji nie ma żadnego z nich ani 
 
 Przybliżone: podziały elewacji, liczba zębów dachu Rotundy (28), wysokość antresoli, profil gzymsu Novotelu, miejsca wejść, wymiary ciosów trybuny, barwy posadzki, położenie foteli, leżaków, poidełek, słupów, lin i czerwonego napisu.
 
-Wymyślone: nazwy „Hotel Kompas”, „Hotel Metronom” i „Bank Skarbonka”, wnętrza za szybami, wyposażenie Rotundy, grafiki na szkle domów towarowych.
+Wymyślone: nazwy „Hotel Kompas”, „Hotel Metronom” i „Bank OKO”, wnętrza za szybami, wyposażenie Rotundy, grafiki na szkle domów towarowych.

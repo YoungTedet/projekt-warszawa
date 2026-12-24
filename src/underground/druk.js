@@ -4,13 +4,13 @@ import { fotoFit, fotoPatch, fotoOn, fotoAt, NO_FOTO, LOOK } from '../world/graf
 
 const PX = 2048, PY = 2640, SW = 408, SH = 344, BH = 62;
 export const SHOPS = [
-  ['PRZELEWY GLOBUS', '#111317', '#ffe14a', 'przelewy'], ['PRASA · BILETY · PAPIEROSY', '#16181c', '#ffd21f', 'prasa'], ['KANTOR TALAR', '#0d3b2a', '#ffffff', 'kantor'], ['TELEFONY · SERWIS GSM', '#1b5e20', '#e8ff5a', 'gsm'], ['KEBAB ZŁOTY RUSZT', '#7a1010', '#ffd98a', 'bar'],
-  ['PIEKARNIA ROGALIK', '#5a3218', '#ffe9c4', 'pieczywo'], ['KWIATY MALWA', '#7b2a5a', '#ffffff', 'kwiaty'], ['OKULARY ZERKO', '#0f3c63', '#ffffff', 'optyk'], ['TANIA KSIĄŻKA', '#23303a', '#f4e7c8', 'ksiazki'], ['ZEGARKI · BATERIE', '#2b2b30', '#ffffff', 'zegarki'],
+  ['PRZELEWY GLOBUS', '#111317', '#ffe14a', 'przelewy'], ['DELAY · PRASA · BILETY', '#17202e', '#ffb52e', 'prasa'], ['KANTOR TALAR', '#0d3b2a', '#ffffff', 'kantor'], ['grapefruit', '#0b0b0b', '#ff6b3d', 'gsm'], ['KEBAB ZŁOTY RUSZT', '#7a1010', '#ffd98a', 'bar'],
+  ['ZIMNO ODRADZAM', '#dceef5', '#175a7a', 'pieczywo'], ['KWIATY MALWA', '#7b2a5a', '#ffffff', 'kwiaty'], ['OKULARY ZERKO', '#0f3c63', '#ffffff', 'optyk'], ['TANIA KSIĄŻKA', '#23303a', '#f4e7c8', 'ksiazki'], ['ZEGARKI · BATERIE', '#2b2b30', '#ffffff', 'zegarki'],
   ['TOREBKI GALANT', '#3b2430', '#f2c9b8', 'torebki'], ['ROPUCHA', '#1f7a3a', '#ffffff', 'spozywczy'], ['KSERO · WYDRUKI', '#184a8c', '#ffffff', 'ksero'], ['BIELIZNA OLA', '#a63d62', '#ffffff', 'odziez'], ['PIEROGARNIA U ZOSI', '#8c2f1d', '#fff0c9', 'bar'],
-  ['LOMBARD SKARBIEC', '#101010', '#f0b429', 'kantor'], ['UPOMINKI SYRENKA', '#0c4a6e', '#ffe08a', 'pamiatki'], ['KOSMETYKI LILA', '#5b3a86', '#ffffff', 'kosmetyki'], ['DO WYNAJĘCIA', '#6d6f70', '#e9e9e6', 'zamkniete'], ['ODZIEŻ MODNA PANI', '#22262b', '#ffffff', 'odziez'],
+  ['LOMBARD SKARBIEC', '#101010', '#f0b429', 'kantor'], ['UPOMINKI SYRENKA', '#0c4a6e', '#ffe08a', 'pamiatki'], ['ROZMAZ', '#f5f3f0', '#c1121f', 'kosmetyki'], ['DO WYNAJĘCIA', '#6d6f70', '#e9e9e6', 'zamkniete'], ['ODZIEŻ MODNA PANI', '#22262b', '#ffffff', 'odziez'],
 ];
 // Zdjęcie branży na szybie każdego lokalu, w kolejności SHOPS (null = bez plakatu).
-export const SHOP_FOTO = ['podroz', 'kawa2', 'zloto', 'telefon', 'kebab', 'chleb', 'kwiaty', 'optyk', 'ksiazki', 'zegarek', 'moda', 'gazetka', 'spadl', 'moda2', 'pierogi', 'pierscionek', 'winyle', 'krem', null, 'koszula'];
+export const SHOP_FOTO = ['podroz', 'kawa2', 'zloto', 'wi_grapefruit', 'kebab', 'chleb', 'kwiaty', 'optyk', 'ksiazki', 'zegarek', 'moda', 'gazetka', 'spadl', 'moda2', 'pierogi', 'pierscionek', 'winyle', 'wi_rozmaz', null, 'koszula'];
 export const SIGNS = [ // [strzałka z lewej, treść, strzałka z prawej]; pola [T] tramwaj, [A] autobus, [M] metro, [K] kolej, [W] winda
   ['', '[M] Metro Centrum   [K] Warszawa Śródmieście', '↑'], ['', '[T] Ochota   [T] Muranów   Rotunda', '↑'], ['←', '[T] Muranów   [W]', ''], ['', '[T] Mokotów   [A] Novotel', '→'], ['←', 'Rotunda   Pasaż Wiecha', ''], ['', 'al. Jerozolimskie   Nowy Świat', '→'],
   ['', '[A] Marszałkowska   Hoża', '↑'], ['←', '[T] Ochota   [W]', ''], ['', 'Hotel Metropol   al. Jerozolimskie', '→'], ['←', '[M] Metro Centrum', ''], ['', '[T] Praga   [W]', '↑'], ['', '[M] Metro Centrum', '↑'], ['', 'plac Centralny   Muzeum Sztuki', '↑'], ['', 'Marszałkowska   Złota', '↑'], ['', '[T] Ochota   Hotel Metropol', '↑'], ['', '[A] Novotel   Marszałkowska', '↑'],
