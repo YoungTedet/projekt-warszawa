@@ -1,9 +1,10 @@
 // Muzeum Sztuki Nowoczesnej oraz stałe bryły placu Centralnego: trybuna honorowa, kandelabry, ławki kręgowe, głazy, plac budowy TR.
 // u rośnie na południe (wzdłuż Marszałkowskiej), v na zachód (w stronę Pałacu). Nawierzchnie i detale: decor/plac-centralny.js, decor/muzeum-sztuki.js.
+import { NEW_LOOK } from '../look.js';
 import { createKit, STYLE } from './kit.js';
 import { skin, MODE } from './skorki.js';
 
-const WHITE = 0xf3f3ef, SHADE = 0xe3e3de, ROOF = 0xe9e9e4, GLASS = 0x5e6d74, GRANITE = 0xaeaca6;
+const WHITE = NEW_LOOK ? 0xd3d1ca : 0xf3f3ef, SHADE = NEW_LOOK ? 0xc4c2bb : 0xe3e3de, ROOF = NEW_LOOK ? 0xcac9c3 : 0xe9e9e4, /* biały beton odbija ok. 65% światła, a nie 90%, inaczej w słońcu ginie rysunek ściany */ GLASS = 0x5e6d74, GRANITE = 0xaeaca6;
 export const MSN = { x: 204.8, z: -144.1, angle: 69.86, h: 52.1, w: 20 }; // połowy długości i szerokości
 export const Y = { under: 3, low: 12.4, up: 13.4, top: 26 };
 // Wnęki odczytane ze zdjęć (docs/referencje-plac-centralny.md): [od, do] wzdłuż ściany, [dół, góra] w metrach, d = głębokość wnęki, g = cofnięcie szyby.

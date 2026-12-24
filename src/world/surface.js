@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { NEW_LOOK } from '../look.js';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 import { GRASS_TONE, GRASS_UNIFORMS } from './grass.js';
@@ -28,7 +29,29 @@ const HELPERS = `
 // Chodniki różnią się między ulicami (docs/referencje-film.md): granit 60 × 90 przy al. Jana Pawła II, Marszałkowskiej i Świętokrzyskiej,
 // kostka „cegiełka” na rondzie ONZ, beżowe 50 × 50 przy Al. Jerozolimskich, jasne 60 × 60 pod Domami Centrum, a w głębi kwartału zwykły beton 50 × 50.
 // Granice stref leżą na jezdniach i w bryłach. Układ (u, v): zgodny z siatką ulic, u rośnie na wschód, v na południe.
-const PAVING = `
+// Nowy wygląd (look.js): płyty jednej partii, bez wzorka na każdej, za to z kilkoma dużymi plamami; asfalt ciemny i chłodny, bez rozmytych smug.
+// Zamieniamy dosłowne fragmenty wzorów; brak któregoś to błąd od razu przy wczytaniu, a nie cichy powrót starego wyglądu.
+const calm = (text, swaps) => { if (NEW_LOOK) for (const [from, to] of swaps) { if (!text.includes(from)) throw new Error(`surface.js: brak fragmentu do nowego wyglądu: ${from.slice(0, 60)}`); text = text.replace(from, () => to); } return text; };
+const CALM_SLABS = [
+  ['(1. - lines * (0.75 + 0.6 * grit) * line) * (1. - 0.20 * halo)', '(1. - lines * (0.50 + 0.4 * grit) * line) * (1. - 0.10 * halo)'],
+  ['mix(vec3(0.985, 1., 1.02), vec3(1.02, 1., 0.975), h); k *= 1. + ((h - 0.5) * vary + 0.13 * old) * near;', 'vec3(1.); k *= 1. + ((h - 0.5) * vary * 0.34 + 0.08 * old) * near;'],
+  ['(o > 0.92 ? 0.34 : o > 0.84 ? 0.16 : o < 0.07 ? -0.40 : o < 0.15 ? -0.20 : 0.)', '(o > 0.985 ? 0.20 : o < 0.02 ? -0.26 : 0.)'],
+  ['c, 0.9, 1.); gSlope', 'c, 0.45, 0.7); gSlope'],
+  ['k *= 0.84 + 0.32 * nFbm(gp * 0.16); k *= 1. - 0.32 * smoothstep(0.50, 0.72, d); k *= 1. - 0.16 * smoothstep(0.55, 0.75, nVal(gp * 3.1 + 17.)) * fade(3.1);',
+   `k *= 0.93 + 0.14 * nFbm(gp * 0.16);
+      { vec2 g = gp / 2.7, i = floor(g), o = (fract(g) - 0.5) * 2.7 - (vec2(nHash(i + 3.), nHash(i + 8.)) - 0.5) * 1.2; float hh = nHash(i + 21.), r = 0.22 + 0.5 * nHash(i + 15.); // wyraźna plama po rozlaniu: ciemniejszy brzeg, nierówny obrys
+        float edge = length(o * vec2(1., 1.5)) / r + (nFbm(gp * 2.6) - 0.5) * 1.1; k *= 1. - step(0.62, hh) * (0.24 + 0.16 * nHash(i + 2.)) * (1. - smoothstep(0.72, 0.98, edge)) * fade(1.2); }`],
+  ['k *= 1. - 0.30 * step(0.91, nHash(e))', 'k *= 1. - 0.24 * step(0.955, nHash(e))'],
+  ['.x, 0.70 * texOn()); // zacieki', '.x, 0.16 * texOn()); // zacieki'],
+];
+const CALM_ASPHALT = [
+  ['vec3(0.775, 0.825, 0.905);', 'vec3(0.68, 0.70, 0.74);'],
+  ['k *= 0.88 + 0.24 * big; k *= 0.94 + 0.12 * mid;', 'k *= 0.94 + 0.12 * big; k *= 0.97 + 0.06 * mid;'],
+  ['(nVal(gp * 17.) - 0.5) * 0.24 * fade(17.) + (nVal(gp * 6.7) - 0.5) * 0.15 * fade(6.7) + (nVal(gp * 2.4) - 0.5) * 0.10 * fade(2.4)', '(nVal(gp * 17.) - 0.5) * 0.10 * fade(17.)'],
+  ['(rd.z > 0. ? 0.75 : 1.) * texOn())', '0.30 * texOn())'],
+  ['k *= 1. + (0.24 * rut * (0.45 + run) - 0.31 * mid2 *', 'k *= 1. + (0.12 * rut * (0.45 + run) - 0.17 * mid2 *'],
+];
+const PAVING = calm(`
   void paving(inout vec3 col, inout float k){
     vec2 q = ${CITY} * gp, size = vec2(0.50), c; float shift = 0., vary = 0.17, lines = 0.40; vec3 tone = vec3(0.90, 0.915, 0.93);
     if (distance(gp, vec2(-535., -165.)) < 95.) { size = vec2(0.20, 0.10); shift = 0.5; vary = 0.30; lines = 0.42; tone = vec3(0.80, 0.80, 0.81); }
@@ -48,7 +71,7 @@ const PAVING = `
     { vec2 g = gp * 4., e = floor(g); k *= 1. - 0.30 * step(0.91, nHash(e)) * (1. - smoothstep(0.05, 0.09, length(fract(g) - 0.5))) * fade(16.); } // zaschnięte gumy
     if (uTexIn > 0. && uTex > 0.) k *= mix(1., texWide(11, gp * 2.7 + 9., gdx * 2.7, gdy * 2.7).x, 0.70 * texOn()); // zacieki i plamy: to samo zdjęcie co na jezdni, w mniejszej skali
     { vec3 lc; float l = litter(gp, 2.3, 0.075 * smoothstep(0.35, 0.65, nFbm(gp * 0.21 + 70.)), lc); col = mix(col * k, lc, l); k = 1.; }
-  }`;
+  }`, CALM_SLABS);
 const SLAB = 'paving(diffuseColor.rgb, k);';
 // Opaska z drobnej kostki granitowej między krawężnikiem a płytami. rd = [wzdłuż, w poprzek].
 const BAND = 'vec2 b = bond(rd.xy, vec2(0.105, 0.1125), 0.014, 7.); diffuseColor.rgb *= vec3(0.66, 0.665, 0.68) * warm(b.x * 0.8); k *= (1. + b.x * 0.36) * (1. - 0.42 * b.y) * (0.86 + 0.28 * nFbm(gp * 0.4)); matWide(k, 1, 0.8, 1.);';
@@ -89,7 +112,7 @@ const GRASS = `
       if (uTexIn > 0. && uTex > 0. && gpw < 0.30) { vec4 t = texWide(6, gp, gdx, gdy); float g = (1. - smoothstep(0.15, 0.30, gpw)); mat(k, vec4(mix(t.x, t.x * t.x * 0.92, 0.6 * (1. - smoothstep(0.006, 0.025, gpw))), t.yzw), mix(1., 0.6, smoothstep(0.008, 0.05, gpw)) * g, 1.1); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(1.16, 0.98, 0.86), vec3(0.93, 1.03, 0.94), t.w), 0.8 * g * texOn()); }
     } else { matWide(k, 7, 1., 1.2); k *= 0.88 + 0.24 * nFbm(gp * 0.6); k *= 1. + (nHash(floor(gp * 60.)) - 0.5) * 0.2 * fade(60.); }`;
 const PATTERN = {
-  asphalt: `
+  asphalt: calm(`
     float worn = clamp(vColor.b / max(vColor.r, 1e-3) - 1., 0., 1.); if (worn > 0.) diffuseColor.b = diffuseColor.r * 0.965; // zużycie przed światłami (roadRibbon w ground.js)
     if (diffuseColor.r < diffuseColor.b * 1.6) diffuseColor.rgb *= rd.w < -0.5 ? vec3(0.61, 0.66, 0.72) : vec3(0.775, 0.825, 0.905); // bez czerwonych dróg rowerowych. // Marszałkowska na zdjęciu z 2024 r.: chłodna, ciemna szarość (92, 100, 105); barwa wierzchołka musi zostać ciepła, bo niesie zużycie
     float big = nFbm(gp * 0.09), mid = nFbm(gp * 0.7);
@@ -140,7 +163,7 @@ const PATTERN = {
         vec2 o = f - (lane ? vec2(0.95, 0.) : vec2(0.)) - (vec2(nHash(c + 1.1), nHash(c + 2.2)) - 0.5) * 0.7; float e = length(o) / r + (nVal(gp * 13.) - 0.5) * 0.7;
         k *= 1. - 0.34 * step(lane ? 0.84 : 0.74, h) * (1. - smoothstep(0.1, 1.15, e)) * fade(3.);
       }
-    }`,
+    }`, CALM_ASPHALT),
   // Chodniki: układ i kolor płyt zależą od ulicy (PAVING).
   slab: SLAB,
   // Ścieżki: 0 jak tło, 1 płyty (przez trawnik), 5 obrzeże.

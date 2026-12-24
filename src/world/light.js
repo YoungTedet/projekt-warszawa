@@ -1,3 +1,4 @@
+import { NEW_LOOK } from '../look.js';
 import * as THREE from 'three';
 import { ready } from './shaders.js';
 import { under, UNDER_GLSL } from '../underground/light.js';
@@ -71,7 +72,7 @@ vec3 CustomToneMapping(vec3 color){
   color = agxDefaultContrastApprox(clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0., 1.));
   color = pow(max(color, vec3(0.)), vec3(kwTone.x)); float l = dot(color, vec3(0.2126, 0.7152, 0.0722)); color = max(l + kwTone.y * (color - l), vec3(0.));
   { float g = max(0., color.g - max(color.r, color.b)); g = min(g, 0.22); color = color * (1. - 1.1 * g) + g * vec3(0.16, -0.16, 0.12); } // aparat oddaje zieleń roślin ciemniej, cieplej i mniej jaskrawo
-  { float leaf = smoothstep(-0.034, 0.016, color.g - color.r) * smoothstep(0.03, 0.16, color.g - color.b) * kwTone.w; color = mix(color, color * vec3(0.82, 0.835, 0.82), leaf); } // liście w słońcu wychodzą na zdjęciu ciemnozielone, a nie limonkowe; żółte ściany i skóra mają więcej czerwieni niż zieleni, więc zostają
+  { float leaf = smoothstep(-0.034, 0.016, color.g - color.r) * smoothstep(0.03, 0.16, color.g - color.b) * kwTone.w; color = mix(color, color * ${NEW_LOOK ? 'vec3(0.83, 0.85, 0.815)' : 'vec3(0.82, 0.835, 0.82)'}, leaf); } // liście w słońcu wychodzą na zdjęciu ciemnozielone, a nie limonkowe; żółte ściany i skóra mają więcej czerwieni niż zieleni, więc zostają
   color = LINEAR_REC2020_TO_LINEAR_SRGB * pow(max(O * color, vec3(0.)), vec3(2.2)); return clamp(color, 0., 1.);
 }`);
 
@@ -96,7 +97,7 @@ float kwOpenness(vec3 p, vec3 n){
   vec4 s = textureLod(kwOpen, uv, 0.); float o;
   if (s.w > 2. && p.y > s.w - 1.5) o = s.y;
   else o = p.y < 12. ? mix(s.x, s.y, p.y / 12.) : p.y < 35. ? mix(s.y, s.z, (p.y - 12.) / 23.) : mix(s.z, 1., smoothstep(35., 130., p.y));
-  o = max(o, s.w > 2. && s.w > p.y + 1.5 ? 0.12 : 0.); // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
+  o = max(o, s.w > 2. && s.w > p.y + 1.5 ? ${NEW_LOOK ? '0.40' : '0.12'} : 0.); // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
   return mix(1., o / (1. - 0.55 * (1. - o)) * 0.94 + 0.06, e); // światło odbija się między ścianami kilka razy, więc wąska ulica nie jest czarna
 }
 // Światło pośrednie: niebo widoczne z punktu oraz ziemia i ściany oświetlone słońcem.
@@ -115,7 +116,7 @@ vec3 kwAmbient(vec3 p, vec3 n){
 vec3 kwFoliage(vec3 p){
   vec2 uv = (p.xz - kwBox.xy) * kwBox.zw; float o = kwSky = kwOpenness(p, vec3(0.)); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), kwEdge(uv));
   float low = pow(1. - clamp(kwSunDir.y, 0., 1.), 2.) * (1. - kwSunDir.w); // niskie słońce rozprasza się w koronach i ociepla też ich cień
-  o *= 1. - (0.42 - 0.42 * kwSunDir.w) * (1. - smoothstep(2.5, 11., p.y)); // spód korony widzi już tylko liście nad sobą
+  o *= 1. - ${NEW_LOOK ? '0.62' : '0.42'} * (1. - kwSunDir.w) * (1. - smoothstep(2.5, 11., p.y)); // spód korony widzi już tylko liście nad sobą
   return kwSkyLight.rgb * (1.5 - 0.5 * kwSunDir.w) * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.32 * o * o;
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
@@ -160,7 +161,7 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
     #endif
     if (dot(vViewPosition, vViewPosition) > 6400.) { vec2 d = vec2(0.6, 0.35) * texel; return 0.5 * (kwTap(directionalShadowMap[0], a, d, kwUp.w, slope, la) + kwTap(directionalShadowMap[0], a, -d, kwUp.w, slope, la)); } // daleko półcień jest węższy niż piksel
     if (!close && t < 0.007) return kwThree(directionalShadowMap[0], a, texel * 1.1, kwUp.w, slope, la); // za oknem bliskim, przy wysokim słońcu, wystarcza jedno pasmo
-    float R = max(65. * t, texel * 0.7), r = max(18. * t, texel * (t > 0.007 ? 1.35 : 0.55)), hi = kwThree(directionalShadowMap[0], a, R, kwUp.w, slope, 45.);
+    float R = max(${NEW_LOOK ? '115.' : '65.'} * t, texel * 0.7), r = max(18. * t, texel * (t > 0.007 ? 1.35 : 0.55)), hi = kwThree(directionalShadowMap[0], a, R, kwUp.w, slope, 45.);
     if (t > 0.007) hi = 0.5 * (hi + kwThree(directionalShadowMap[0], a, -R * 0.9, kwUp.w, slope, 45.)); // szeroki półcień niskiego słońca
     if (hi < 0.01) return 0.;
     float mid = kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, close ? 4.5 : la); if (mid < 0.99 && hi < 0.99) mid = 1. - max(0., kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, 45.) - mid);

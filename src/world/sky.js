@@ -1,3 +1,4 @@
+import { NEW_LOOK } from '../look.js';
 import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
@@ -15,14 +16,16 @@ export const TIMES = [
   { id: 'golden', label: 'Złota godzina', az: 278, el: 20, sun: '#ffa95c', sunI: 6.6, sky: '#d9cfcd', skyI: 1.50, disk: 0.008, ev: 2.55, tone: [1.28, 1.18, 0.5], leaf: 0.5, see: -2.3, bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f3d8b2', glow: '#ffc77f', glowI: 0.85, night: 0.14, disc: 1, fog: [250, 5200], haze: 3300, cover: -0.09, lit: '#ffdcae', dark: '#9d9fb4' },
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#0a0d19', mid: '#221f28', low: '#5a4b44', glow: '#978a88', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#574c49', dark: '#3b3534' },
 ];
+// Nowy wygląd (look.js): ciepłe słońce, chłodny cień, mocniejszy kontrast. Zmienia tylko dzień.
+if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffd6a0', sunI: 6.3, disk: 0.0052, sky: '#c4d3f2', skyI: 2.2, ev: 1.45, see: -1.85, tone: [1.48, 0.97], leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
 const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni
 // Niebo ze zdjęcia, osobno dla pory dnia: { file, az, gain }. file: górna połowa panoramy równoodległościowej (360° × 90°) w public/; az: azymut słońca na zdjęciu
 // w stopniach, licząc od środka obrazu w prawo (obracamy zdjęcie do słońca z TIMES); gain: jasność. Tarczę i poświatę słońca rysuje kopuła, więc na zdjęciu słońca
 // ma nie być (inaczej świeciłoby podwójnie, też w szybach). Bez wpisu albo bez pliku zostaje niebo liczone poniżej. Źródło zdjęcia dnia: docs/tekstury.md.
-const PHOTOS = { day: { file: 'img/niebo-dzien.jpg', az: 34.26, gain: 1 } };
-const PHOTO = `varying vec2 vUv; uniform sampler2D tPhoto; uniform float turn, power;
-  void main(){ float e = pow(vUv.y, 1. / 0.62); vec3 c = textureLod(tPhoto, vec2(vUv.x + turn, e), 0.).rgb * power; gl_FragColor = vec4(sqrt(clamp(c, 0., 1.)), smoothstep(0., 0.075, e)); }`; // przy horyzoncie zdjęcie przechodzi w mgiełkę, z którą zlewa się daleki plan
+const PHOTOS = { day: { file: 'img/niebo-dzien.jpg', az: 34.26, gain: NEW_LOOK ? 1.12 : 1, vivid: NEW_LOOK ? 1.28 : 1 } };
+const PHOTO = `varying vec2 vUv; uniform sampler2D tPhoto; uniform float turn, power, vivid;
+  void main(){ float e = pow(vUv.y, 1. / 0.62); vec3 c = textureLod(tPhoto, vec2(vUv.x + turn, e), 0.).rgb * power; c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, vivid), 0.); gl_FragColor = vec4(sqrt(clamp(c, 0., 1.)), smoothstep(0., 0.075, e)); }`; // przy horyzoncie zdjęcie przechodzi w mgiełkę, z którą zlewa się daleki plan
 const UP = 0.62; // tekstura chmur: v = (wysokość / 90°)^UP, gęściej przy horyzoncie
 
 // Chmury kłębiaste: przejście promienia przez warstwę 1,5–2,4 km, liczone raz dla pory dnia do tekstury dookoła nieba.
@@ -139,7 +142,7 @@ export class Sky {
     const p = PHOTOS[t.id]; if (!p || t.id in this.photos) return; this.photos[t.id] = 'czeka';
     new THREE.TextureLoader().loadAsync(`${import.meta.env?.BASE_URL ?? '/'}${p.file}`).then((map) => {
       map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.RepeatWrapping; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
-      const j = this.begin(t, new THREE.ShaderMaterial({ uniforms: { tPhoto: { value: map }, turn: { value: (p.az - t.az) / 360 }, power: { value: p.gain } }, fragmentShader: PHOTO }));
+      const j = this.begin(t, new THREE.ShaderMaterial({ uniforms: { tPhoto: { value: map }, turn: { value: (p.az - t.az) / 360 }, power: { value: p.gain }, vivid: { value: p.vivid } }, fragmentShader: PHOTO }));
       return this.fit(j).then(() => { if (!this.clouds[t.id]) this.strip(t, j, j.rt.width); map.dispose(); this.photos[t.id] = 'jest'; });
     }).catch((e) => { console.warn('Niebo ze zdjęcia nie wczytało się, zostaje liczone:', e?.message ?? p.file); this.photos[t.id] = 'brak'; delete this.baking[t.id]; }).finally(() => { if (this.tone === t) this.show(t); });
   }
