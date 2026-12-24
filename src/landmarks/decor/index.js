@@ -13,6 +13,7 @@ import { palacKultury } from './palac-kultury.js';
 import { muzeumSztuki } from './muzeum-sztuki.js';
 import { placCentralny } from './plac-centralny.js';
 import { marszalkowska } from './marszalkowska.js';
+import { siatki } from './siatki.js';
 import rondo from './rondo.js';
 import placMeble from './plac-meble.js';
 import pomniki from './pomniki.js';
@@ -28,5 +29,5 @@ import obwod from './obwod.js';
 export const DECOR = [
   zloteTarasy, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
   palacKultury,
-  muzeumSztuki, placCentralny, placMeble, pomniki, marszalkowska, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod,
+  muzeumSztuki, placCentralny, placMeble, pomniki, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod,
 ];

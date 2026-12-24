@@ -1,0 +1,13 @@
+// Składa układy (HTML z reklamy.py, nowe.py, uklady.py) do PNG. Wymaga własnego Chrome z CDP, domyślnie port 9713 (robocze/narzedzia/chrome.mjs 9613), inny w zmiennej CDP.
+// node scripts/grafiki/skladaj.mjs <reklamy|nowe|uklady> [nazwy pól…]; bez nazw składa wszystkie
+import fs from 'fs'; import { fileURLToPath } from 'url'; const [uklad, ...only] = process.argv.slice(2), OBR = process.env.GRAFIKI ?? fileURLToPath(new URL('../../robocze/grafiki', import.meta.url)), page = `${OBR}/sztuka/${uklad}.html`, map = `${OBR}/sztuka/${uklad}.json`, out = `${OBR}/ciecie`, CDP = `http://127.0.0.1:${process.env.CDP ?? 9713}`;
+const t = await (await fetch(`${CDP}/json/new?about:blank`, { method: 'PUT' })).json(), ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r)); let id = 0; const W = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); W.get(d.id)?.(d.result ?? d); };
+const send = (method, params = {}) => new Promise((r) => { const k = ++id; W.set(k, r); ws.send(JSON.stringify({ id: k, method, params })); });
+const ev = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true })).result?.value;
+await send('Page.enable'); await send('Runtime.enable'); await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 2200, deviceScaleFactor: 1, mobile: false }); await send('Page.navigate', { url: 'file://' + page });
+let ok; for (let i = 0; i < 80 && !ok; i++) { await new Promise((r) => setTimeout(r, 500)); ok = await ev('window.GOTOWE'); }
+console.log('gotowe', ok, await ev('window.UWAGI || ""'));
+let n = 0; for (const [name, [, , width, height]] of Object.entries(JSON.parse(fs.readFileSync(map)))) { if (only.length && !only.includes(name)) continue;
+  await ev(`(async()=>{document.body.style.height='2200px';document.querySelectorAll('.k').forEach(k=>{const v=k.dataset.n==='${name}';k.style.display=v?'':'none';k.style.top='0'});await Promise.all([...document.querySelectorAll('.k')].filter(k=>k.style.display!=='none').flatMap(k=>[...k.querySelectorAll('div')]).map(e=>(e.style.backgroundImage||'').match(/url\\("?([^")]+)/)?.[1]).filter(Boolean).map(u=>{const i=new Image();i.src=u;return i.decode().catch(()=>console.log('brak',u))}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`);
+  const s = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale: 1 } }); if (!s.data) { console.log('BŁĄD', name, JSON.stringify(s).slice(0, 200)); continue; } fs.writeFileSync(`${out}/${name}.png`, Buffer.from(s.data, 'base64')); n++; }
+console.log('zapisane', n); await fetch(`${CDP}/json/close/${t.id}`); process.exit(0);

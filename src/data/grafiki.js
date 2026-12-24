@@ -2,33 +2,38 @@
 // Pole: [x, y, szerokość, wysokość] w pikselach od lewego górnego rogu.
 // PLAKATY 2:3 (słupy, wiaty, podziemia), BRANZE 2:3 (witryny), WIELKIE 1:1 (fasady), SZEROKIE 2,1:1 (tablice), BANERY 2:5 (Pałac),
 // SCIANY: rocznik i kaczka (ściany szczytowe), bociany (mural 1:4).
-export const ATLAS = { w: 4096, h: 6144 };
+export const ATLAS = { w: 4096, h: 6656 };
 export const PLAKATY = ['metro', 'kran', 'syreny', 'cegla', 'slon', 'marmury', 'palac', 'neon', 'marszalek', 'tram', 'stereo', 'kino', 'palma', 'syrena', 'bazyliszek', 'sodowa', 'mleczny', 'keret', 'kartki', 'henryk', 'rotunda', 'telewizja', 'dworzec', 'szyby', 'schody', 'taras', 'okienko', 'pietro', 'wesele', 'meble', 'gala', 'nocny', 'patrza', 'piwnica', 'krew', 'dzialka', 'karp', 'repertuar', 'szum', 'katar'];
-export const BRANZE = ['moda', 'koszula', 'buty', 'szewc', 'optyk', 'kawa', 'chleb', 'pierscionek', 'apteka', 'krem', 'ksiazki', 'telefon', 'spadl', 'kwiaty', 'sport', 'rower', 'podroz', 'wlosy', 'lody', 'wuzetka', 'pyzy', 'fajrant', 'zegar', 'burger', 'pizza', 'warzywa', 'zegarek', 'mieszkanie', 'moda2', 'koszula2', 'buty2', 'optyk2', 'kawa2', 'chleb2', 'krem2', 'kwiaty2', 'wlosy2', 'gazetka', 'zegary', 'zloto', 'bank', 'winyle', 'kebab', 'pierogi', 'menu'];
+export const BRANZE = ['moda', 'koszula', 'buty', 'szewc', 'optyk', 'kawa', 'chleb', 'pierscionek', 'apteka', 'krem', 'ksiazki', 'telefon', 'spadl', 'kwiaty', 'sport', 'rower', 'podroz', 'wlosy', 'lody', 'wuzetka', 'pyzy', 'fajrant', 'zegar', 'burger', 'pizza', 'warzywa', 'zegarek', 'mieszkanie', 'moda2', 'koszula2', 'buty2', 'optyk2', 'kawa2', 'chleb2', 'krem2', 'kwiaty2', 'wlosy2', 'gazetka', 'zegary', 'zloto', 'bank', 'winyle', 'kebab', 'pierogi', 'menu', 'wi_ccc', 'wi_ojo', 'wi_worbox', 'wi_lukier', 'wi_uniklo', 'wi_manko', 'wi_slon', 'wi_rutyna', 'wi_fullprice', 'wi_adi', 'wi_tkloww', 'wi_bobr', 'wi_popasy', 'wi_ropucha', 'wi_pajton', 'wi_kolacz'];
 export const SZEROKIE = ['zielna', 'wieden', 'chmielna', 'sloik', 'korek', 'spij', 'noca', 'sdworzec', 'sszyby', 'opony', 'taxi', 'zwolnij', 'szynka', 'odwilz'];
-export const EKRANY = ['ekorek', 'epies', 'einfo', 'eogorki', 'equiz', 'edruzyna', 'eschody', 'etelewizja', 'esofa'];
+export const EKRANY = ['ekorek', 'epies', 'einfo', 'eogorki', 'equiz', 'edruzyna', 'eschody', 'etelewizja', 'esofa', 'ebasen', 'eciastko', 'efiolet'];
 export const KARTKI = ['z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7', 'z8', 'z9', 'z11', 'z13', 'z14', 'z15', 'z16'];
 export const BANERY = ['sokol', 'piwnicznykot', 'pokoje', 'btaras', 'bzegar', 'lalki'];
 export const WIELKIE = ['karton', 'sawa', 'plaza', 'pianino', 'wieje', 'wniesiemy', 'rodzina', 'tydzien', 'obronione', 'sezon', 'wladek', 'pogoda'];
 export const SCIANY = ['rocznik', 'kaczka', 'bociany'];
+export const DOMOWE = ['dc_ccc', 'dc_worbox', 'dc_uniklo', 'dc_manko', 'dc_rutyna', 'dc_fullprice', 'dc_adi', 'dc_tkloww', 'dc_bobr', 'dc_popasy', 'dc_tkloww2', 'dc_ropucha2', 'dc_ojo'];
+export const ZNAKI = ['zn_ccc', 'zn_ojo', 'zn_worbox', 'zn_lukier', 'zn_uniklo', 'zn_manko', 'zn_slon', 'zn_rutyna', 'zn_fullprice', 'zn_adi', 'zn_tkloww', 'zn_bobr', 'zn_popasy', 'zn_ropucha', 'zn_pajton', 'zn_kolacz'];
 // Równe siatki pól: shader liczy położenie zdjęcia z numeru.
 export const GRID = {
-  PLAKATY: { x: 4, y: 4, w: 358, h: 538, dx: 366, dy: 546, cols: 8, n: 40 },
-  BRANZE: { x: 4, y: 2734, w: 312, h: 468, dx: 320, dy: 476, cols: 9, n: 45 },
-  SZEROKIE: { x: 2884, y: 2734, w: 588, h: 282, dx: 596, dy: 290, cols: 2, n: 14 },
-  EKRANY: { x: 4, y: 5114, w: 492, h: 328, dx: 500, dy: 336, cols: 3, n: 9 },
-  KARTKI: { x: 2932, y: 4, w: 156, h: 218, dx: 164, dy: 226, cols: 7, n: 14 },
-  BANERY: { x: 3380, y: 4764, w: 154, h: 376, dx: 162, dy: 384, cols: 3, n: 6 },
+  PLAKATY: { x: 4, y: 4, w: 328, h: 492, dx: 336, dy: 500, cols: 10, n: 40 },
+  BRANZE: { x: 4, y: 2004, w: 284, h: 428, dx: 292, dy: 436, cols: 9, n: 61 },
+  SZEROKIE: { x: 2632, y: 2004, w: 538, h: 258, dx: 546, dy: 266, cols: 2, n: 14 },
+  EKRANY: { x: 4, y: 5056, w: 448, h: 300, dx: 456, dy: 308, cols: 4, n: 12 },
+  KARTKI: { x: 4, y: 5980, w: 142, h: 200, dx: 150, dy: 208, cols: 7, n: 14 },
+  BANERY: { x: 1054, y: 5980, w: 140, h: 344, dx: 148, dy: 352, cols: 6, n: 6 },
+  ZNAKI: { x: 2632, y: 3866, w: 342, h: 86, dx: 350, dy: 94, cols: 4, n: 16 },
 };
 export const CELLS = {
-  metro: [4, 4, 358, 538], kran: [370, 4, 358, 538], syreny: [736, 4, 358, 538], cegla: [1102, 4, 358, 538], slon: [1468, 4, 358, 538], marmury: [1834, 4, 358, 538], palac: [2200, 4, 358, 538], neon: [2566, 4, 358, 538], marszalek: [4, 550, 358, 538], tram: [370, 550, 358, 538], stereo: [736, 550, 358, 538], kino: [1102, 550, 358, 538], palma: [1468, 550, 358, 538], syrena: [1834, 550, 358, 538], bazyliszek: [2200, 550, 358, 538], sodowa: [2566, 550, 358, 538], mleczny: [4, 1096, 358, 538], keret: [370, 1096, 358, 538], kartki: [736, 1096, 358, 538], henryk: [1102, 1096, 358, 538], rotunda: [1468, 1096, 358, 538], telewizja: [1834, 1096, 358, 538], dworzec: [2200, 1096, 358, 538], szyby: [2566, 1096, 358, 538], schody: [4, 1642, 358, 538], taras: [370, 1642, 358, 538], okienko: [736, 1642, 358, 538], pietro: [1102, 1642, 358, 538], wesele: [1468, 1642, 358, 538], meble: [1834, 1642, 358, 538], gala: [2200, 1642, 358, 538], nocny: [2566, 1642, 358, 538], patrza: [4, 2188, 358, 538], piwnica: [370, 2188, 358, 538], krew: [736, 2188, 358, 538], dzialka: [1102, 2188, 358, 538], karp: [1468, 2188, 358, 538], repertuar: [1834, 2188, 358, 538], szum: [2200, 2188, 358, 538], katar: [2566, 2188, 358, 538],
-  moda: [4, 2734, 312, 468], koszula: [324, 2734, 312, 468], buty: [644, 2734, 312, 468], szewc: [964, 2734, 312, 468], optyk: [1284, 2734, 312, 468], kawa: [1604, 2734, 312, 468], chleb: [1924, 2734, 312, 468], pierscionek: [2244, 2734, 312, 468], apteka: [2564, 2734, 312, 468], krem: [4, 3210, 312, 468], ksiazki: [324, 3210, 312, 468], telefon: [644, 3210, 312, 468], spadl: [964, 3210, 312, 468], kwiaty: [1284, 3210, 312, 468], sport: [1604, 3210, 312, 468], rower: [1924, 3210, 312, 468], podroz: [2244, 3210, 312, 468], wlosy: [2564, 3210, 312, 468], lody: [4, 3686, 312, 468], wuzetka: [324, 3686, 312, 468], pyzy: [644, 3686, 312, 468], fajrant: [964, 3686, 312, 468], zegar: [1284, 3686, 312, 468], burger: [1604, 3686, 312, 468], pizza: [1924, 3686, 312, 468], warzywa: [2244, 3686, 312, 468], zegarek: [2564, 3686, 312, 468], mieszkanie: [4, 4162, 312, 468], moda2: [324, 4162, 312, 468], koszula2: [644, 4162, 312, 468], buty2: [964, 4162, 312, 468], optyk2: [1284, 4162, 312, 468], kawa2: [1604, 4162, 312, 468], chleb2: [1924, 4162, 312, 468], krem2: [2244, 4162, 312, 468], kwiaty2: [2564, 4162, 312, 468], wlosy2: [4, 4638, 312, 468], gazetka: [324, 4638, 312, 468], zegary: [644, 4638, 312, 468], zloto: [964, 4638, 312, 468], bank: [1284, 4638, 312, 468], winyle: [1604, 4638, 312, 468], kebab: [1924, 4638, 312, 468], pierogi: [2244, 4638, 312, 468], menu: [2564, 4638, 312, 468],
-  zielna: [2884, 2734, 588, 282], wieden: [3480, 2734, 588, 282], chmielna: [2884, 3024, 588, 282], sloik: [3480, 3024, 588, 282], korek: [2884, 3314, 588, 282], spij: [3480, 3314, 588, 282], noca: [2884, 3604, 588, 282], sdworzec: [3480, 3604, 588, 282], sszyby: [2884, 3894, 588, 282], opony: [3480, 3894, 588, 282], taxi: [2884, 4184, 588, 282], zwolnij: [3480, 4184, 588, 282], szynka: [2884, 4474, 588, 282], odwilz: [3480, 4474, 588, 282],
-  ekorek: [4, 5114, 492, 328], epies: [504, 5114, 492, 328], einfo: [1004, 5114, 492, 328], eogorki: [4, 5450, 492, 328], equiz: [504, 5450, 492, 328], edruzyna: [1004, 5450, 492, 328], eschody: [4, 5786, 492, 328], etelewizja: [504, 5786, 492, 328], esofa: [1004, 5786, 492, 328],
-  z1: [2932, 4, 156, 218], z2: [3096, 4, 156, 218], z3: [3260, 4, 156, 218], z4: [3424, 4, 156, 218], z5: [3588, 4, 156, 218], z6: [3752, 4, 156, 218], z7: [3916, 4, 156, 218], z8: [2932, 230, 156, 218], z9: [3096, 230, 156, 218], z11: [3260, 230, 156, 218], z13: [3424, 230, 156, 218], z14: [3588, 230, 156, 218], z15: [3752, 230, 156, 218], z16: [3916, 230, 156, 218],
-  sokol: [3380, 4764, 154, 376], piwnicznykot: [3542, 4764, 154, 376], pokoje: [3704, 4764, 154, 376], btaras: [3380, 5148, 154, 376], bzegar: [3542, 5148, 154, 376], lalki: [3704, 5148, 154, 376],
-  karton: [3428, 1448, 426, 488], sawa: [1742, 5114, 488, 488], plaza: [3352, 1944, 404, 488], pianino: [2932, 1944, 412, 488], wieje: [1742, 5610, 488, 488], wniesiemy: [2238, 5114, 488, 488], rodzina: [2238, 5610, 488, 488], tydzien: [2932, 456, 488, 488], obronione: [3428, 456, 488, 488], sezon: [2932, 952, 488, 488], wladek: [3428, 952, 488, 488], pogoda: [2932, 1448, 488, 488],
-  rocznik: [2884, 4764, 488, 1030], kaczka: [3380, 5532, 390, 546], bociany: [1504, 5114, 230, 916],
+  metro: [4, 4, 328, 492], kran: [340, 4, 328, 492], syreny: [676, 4, 328, 492], cegla: [1012, 4, 328, 492], slon: [1348, 4, 328, 492], marmury: [1684, 4, 328, 492], palac: [2020, 4, 328, 492], neon: [2356, 4, 328, 492], marszalek: [2692, 4, 328, 492], tram: [3028, 4, 328, 492], stereo: [4, 504, 328, 492], kino: [340, 504, 328, 492], palma: [676, 504, 328, 492], syrena: [1012, 504, 328, 492], bazyliszek: [1348, 504, 328, 492], sodowa: [1684, 504, 328, 492], mleczny: [2020, 504, 328, 492], keret: [2356, 504, 328, 492], kartki: [2692, 504, 328, 492], henryk: [3028, 504, 328, 492], rotunda: [4, 1004, 328, 492], telewizja: [340, 1004, 328, 492], dworzec: [676, 1004, 328, 492], szyby: [1012, 1004, 328, 492], schody: [1348, 1004, 328, 492], taras: [1684, 1004, 328, 492], okienko: [2020, 1004, 328, 492], pietro: [2356, 1004, 328, 492], wesele: [2692, 1004, 328, 492], meble: [3028, 1004, 328, 492], gala: [4, 1504, 328, 492], nocny: [340, 1504, 328, 492], patrza: [676, 1504, 328, 492], piwnica: [1012, 1504, 328, 492], krew: [1348, 1504, 328, 492], dzialka: [1684, 1504, 328, 492], karp: [2020, 1504, 328, 492], repertuar: [2356, 1504, 328, 492], szum: [2692, 1504, 328, 492], katar: [3028, 1504, 328, 492],
+  moda: [4, 2004, 284, 428], koszula: [296, 2004, 284, 428], buty: [588, 2004, 284, 428], szewc: [880, 2004, 284, 428], optyk: [1172, 2004, 284, 428], kawa: [1464, 2004, 284, 428], chleb: [1756, 2004, 284, 428], pierscionek: [2048, 2004, 284, 428], apteka: [2340, 2004, 284, 428], krem: [4, 2440, 284, 428], ksiazki: [296, 2440, 284, 428], telefon: [588, 2440, 284, 428], spadl: [880, 2440, 284, 428], kwiaty: [1172, 2440, 284, 428], sport: [1464, 2440, 284, 428], rower: [1756, 2440, 284, 428], podroz: [2048, 2440, 284, 428], wlosy: [2340, 2440, 284, 428], lody: [4, 2876, 284, 428], wuzetka: [296, 2876, 284, 428], pyzy: [588, 2876, 284, 428], fajrant: [880, 2876, 284, 428], zegar: [1172, 2876, 284, 428], burger: [1464, 2876, 284, 428], pizza: [1756, 2876, 284, 428], warzywa: [2048, 2876, 284, 428], zegarek: [2340, 2876, 284, 428], mieszkanie: [4, 3312, 284, 428], moda2: [296, 3312, 284, 428], koszula2: [588, 3312, 284, 428], buty2: [880, 3312, 284, 428], optyk2: [1172, 3312, 284, 428], kawa2: [1464, 3312, 284, 428], chleb2: [1756, 3312, 284, 428], krem2: [2048, 3312, 284, 428], kwiaty2: [2340, 3312, 284, 428], wlosy2: [4, 3748, 284, 428], gazetka: [296, 3748, 284, 428], zegary: [588, 3748, 284, 428], zloto: [880, 3748, 284, 428], bank: [1172, 3748, 284, 428], winyle: [1464, 3748, 284, 428], kebab: [1756, 3748, 284, 428], pierogi: [2048, 3748, 284, 428], menu: [2340, 3748, 284, 428], wi_ccc: [4, 4184, 284, 428], wi_ojo: [296, 4184, 284, 428], wi_worbox: [588, 4184, 284, 428], wi_lukier: [880, 4184, 284, 428], wi_uniklo: [1172, 4184, 284, 428], wi_manko: [1464, 4184, 284, 428], wi_slon: [1756, 4184, 284, 428], wi_rutyna: [2048, 4184, 284, 428], wi_fullprice: [2340, 4184, 284, 428], wi_adi: [4, 4620, 284, 428], wi_tkloww: [296, 4620, 284, 428], wi_bobr: [588, 4620, 284, 428], wi_popasy: [880, 4620, 284, 428], wi_ropucha: [1172, 4620, 284, 428], wi_pajton: [1464, 4620, 284, 428], wi_kolacz: [1756, 4620, 284, 428],
+  zielna: [2632, 2004, 538, 258], wieden: [3178, 2004, 538, 258], chmielna: [2632, 2270, 538, 258], sloik: [3178, 2270, 538, 258], korek: [2632, 2536, 538, 258], spij: [3178, 2536, 538, 258], noca: [2632, 2802, 538, 258], sdworzec: [3178, 2802, 538, 258], sszyby: [2632, 3068, 538, 258], opony: [3178, 3068, 538, 258], taxi: [2632, 3334, 538, 258], zwolnij: [3178, 3334, 538, 258], szynka: [2632, 3600, 538, 258], odwilz: [3178, 3600, 538, 258],
+  ekorek: [4, 5056, 448, 300], epies: [460, 5056, 448, 300], einfo: [916, 5056, 448, 300], eogorki: [1372, 5056, 448, 300], equiz: [4, 5364, 448, 300], edruzyna: [460, 5364, 448, 300], eschody: [916, 5364, 448, 300], etelewizja: [1372, 5364, 448, 300], esofa: [4, 5672, 448, 300], ebasen: [460, 5672, 448, 300], eciastko: [916, 5672, 448, 300], efiolet: [1372, 5672, 448, 300],
+  z1: [4, 5980, 142, 200], z2: [154, 5980, 142, 200], z3: [304, 5980, 142, 200], z4: [454, 5980, 142, 200], z5: [604, 5980, 142, 200], z6: [754, 5980, 142, 200], z7: [904, 5980, 142, 200], z8: [4, 6188, 142, 200], z9: [154, 6188, 142, 200], z11: [304, 6188, 142, 200], z13: [454, 6188, 142, 200], z14: [604, 6188, 142, 200], z15: [754, 6188, 142, 200], z16: [904, 6188, 142, 200],
+  sokol: [1054, 5980, 140, 344], piwnicznykot: [1202, 5980, 140, 344], pokoje: [1350, 5980, 140, 344], btaras: [1498, 5980, 140, 344], bzegar: [1646, 5980, 140, 344], lalki: [1794, 5980, 140, 344],
+  karton: [2954, 6118, 310, 356], sawa: [3724, 2032, 356, 356], plaza: [3272, 6118, 294, 356], pianino: [3178, 5754, 300, 356], wieje: [3724, 2396, 356, 356], wniesiemy: [3724, 2760, 356, 356], rodzina: [3724, 3124, 356, 356], tydzien: [3724, 3488, 356, 356], obronione: [3572, 4816, 356, 356], sezon: [3572, 5180, 356, 356], wladek: [2954, 5390, 356, 356], pogoda: [2814, 5754, 356, 356],
+  rocznik: [3364, 4, 446, 940], kaczka: [3724, 1526, 356, 498], bociany: [3818, 4, 210, 836],
+  dc_ccc: [3364, 952, 428, 566], dc_worbox: [1828, 5056, 428, 566], dc_uniklo: [1942, 5630, 428, 566], dc_manko: [2264, 5056, 428, 566], dc_rutyna: [2632, 4242, 428, 566], dc_fullprice: [2378, 5630, 428, 566], dc_adi: [2700, 4816, 428, 566], dc_tkloww: [3068, 4242, 428, 566], dc_bobr: [3504, 4242, 428, 566], dc_popasy: [3136, 4816, 428, 566], dc_tkloww2: [1942, 6204, 498, 440], dc_ropucha2: [2448, 6204, 498, 440], dc_ojo: [3364, 1526, 294, 390],
+  zn_ccc: [2632, 3866, 342, 86], zn_ojo: [2982, 3866, 342, 86], zn_worbox: [3332, 3866, 342, 86], zn_lukier: [3682, 3866, 342, 86], zn_uniklo: [2632, 3960, 342, 86], zn_manko: [2982, 3960, 342, 86], zn_slon: [3332, 3960, 342, 86], zn_rutyna: [3682, 3960, 342, 86], zn_fullprice: [2632, 4054, 342, 86], zn_adi: [2982, 4054, 342, 86], zn_tkloww: [3332, 4054, 342, 86], zn_bobr: [3682, 4054, 342, 86], zn_popasy: [2632, 4148, 342, 86], zn_ropucha: [2982, 4148, 342, 86], zn_pajton: [3332, 4148, 342, 86], zn_kolacz: [3682, 4148, 342, 86],
 };
 
 // Branża lokalu z jego nazwy: obrazy, spośród których witryna dostaje dwa różne (najlepiej 3–5 kandydatów).
@@ -41,8 +46,10 @@ const KINDS = [
   [/Księgarnia|Antykwariat|Papiernia|Kartka/, ['ksiazki', 'winyle', 'optyk2']], [/Telefony|Serwis|Foto|Ksero/, ['spadl', 'telefon', 'podroz']], [/Kwia/, ['kwiaty', 'kwiaty2', 'kawa2']], [/Delikatesy|Sklepik|Spiżarnia|Warzywniak|Market|Super|Ropucha|Koszyk|Ważka/, ['warzywa', 'gazetka', 'chleb2']],
   [/Impuls|Latawiec|Kuferek|Strych/, ['sport', 'rower', 'koszula2']],
 ];
+// Sieci z własną reklamą: w ich witrynach wisi tylko ona.
+export const MARKI = { 'ĆĆĆ': 'wi_ccc', 'ojobuwie': 'wi_ojo', 'WÓRBOX': 'wi_worbox', 'Lukier': 'wi_lukier', 'UNIKŁO': 'wi_uniklo', 'MANKO': 'wi_manko', 'Swimming Elephant': 'wi_slon', 'Rutyna': 'wi_rutyna', 'FullPrice': 'wi_fullprice', 'adi': 'wi_adi', 'TK Loww': 'wi_tkloww', 'Bobrajders': 'wi_bobr', 'Popasy': 'wi_popasy', 'Ropucha': 'wi_ropucha', 'Kantor Pajton': 'wi_pajton', 'Kołacz na Kwadrat': 'wi_kolacz' };
 const OTHER = ['ksiazki', 'kwiaty2', 'winyle', 'rower'];
-export const tradeOf = (name) => (KINDS.find(([re]) => re.test(name)) ?? [0, OTHER])[1];
+export const tradeOf = (name) => MARKI[name] ? [MARKI[name]] : (KINDS.find(([re]) => re.test(name)) ?? [0, OTHER])[1];
 // Kartki na drzwiach pasujące tylko do niektórych lokali; pozostałe z KARTKI trafiają wszędzie.
 const KARTKI_TYLKO = { z1: /Kuchnia|Restauracja|Bistro|Bar |Pizzeria|Trattoria|Burger|Pierogarnia|Ramen/, z4: /Butik|Moda|Obuwie|Buty/, z15: /Kaw|Bistro|Piekarnia|Café|Bułka|Kubek/, z14: /Księgarnia|Antykwariat|Papiernia|Sklepik|Kuferek|Strych/ };
 
@@ -65,12 +72,39 @@ export const PINS = [
   [305, 410, 'zielna', 0], [305, 410, 'odwilz', 1], [-341, 508, 'opony', 0], [-341, 508, 'zwolnij', 1],
 ];
 // Przejścia podziemne: [x, z, nazwa] nośnika, promień 1,5 m; bierze ją nośnik o pasującym kształcie, reszta dobiera się sama.
-export const DOL = [];
+export const DOL = [
+  [367.8, 189.5, 'zwolnij'], [352.3, 195.4, 'noca'], [352.4, 204.8, 'sloik'], [363.9, 198.1, 'opony'], [365, 192.2, 'szynka'], [422.7, 210.1, 'odwilz'], [430.7, 193.9, 'zielna'], [431.4, 199.5, 'sloik'],
+  [365.4, 178, 'korek'], [414.5, 174.3, 'chmielna'], [428.1, 175.6, 'noca'], [357.4, 197.1, 'zielna'], [357.6, 205, 'wieden'], [357.8, 209.4, 'sszyby'], [358.5, 218.7, 'korek'], [358.9, 201, 'taxi'],
+  [426.9, 207.7, 'sszyby'], [428, 215.7, 'taxi'], [352.6, 209.4, 'spij'], [353.3, 217.6, 'chmielna'], [365.2, 220.1, 'zwolnij'], [364.2, 209.7, 'odwilz'], [435.4, 202.5, 'sdworzec'], [436.5, 210.5, 'wieden'],
+  [437.5, 218.6, 'zwolnij'], [443.1, 234.4, 'szynka'], [437.5, 245, 'korek'], [415.6, 253.5, 'sdworzec'], [375.4, 268.9, 'wieden'], [367.3, 262.9, 'sdworzec'], [355.2, 242.9, 'spij'], [359.5, 214, 'sdworzec'],
+  [430.1, 211.3, 'chmielna'], [348, 166.8, 'edruzyna'], [350.1, 168.3, 'etelewizja'], [350.9, 182.3, 'epies'], [370.7, 189.7, 'einfo'], [417.4, 188.3, 'eogorki'], [400, 181.1, 'ekorek'], [389, 181.5, 'ebasen'],
+  [359.6, 178.4, 'efiolet'], [354.7, 187.1, 'eciastko'], [427, 180.5, 'equiz'], [433.1, 182, 'etelewizja'], [434.2, 192.4, 'esofa'], [424.2, 219.1, 'efiolet'], [419, 172.5, 'efiolet'], [426.5, 178.2, 'ebasen'],
+  [370.2, 179.3, 'esofa'], [353.9, 221.6, 'esofa'], [357.7, 232.2, 'equiz'], [362.3, 246.7, 'epies'], [365, 250.5, 'eciastko'], [368.1, 253.1, 'einfo'], [381.5, 257.6, 'ebasen'], [424.4, 235.9, 'esofa'],
+  [382.9, 250.2, 'ekorek'], [375.6, 248.9, 'efiolet'], [368.6, 242.8, 'eschody'], [365.9, 236.6, 'edruzyna'], [437.9, 222.2, 'eciastko'], [438, 225.8, 'epies'], [426.2, 233.2, 'etelewizja'], [424.8, 222.8, 'edruzyna'],
+  [439.8, 231.7, 'eschody'], [443.6, 238.5, 'ebasen'], [433.8, 243.4, 'ekorek'], [371.6, 257.7, 'etelewizja'], [377.5, 259.5, 'esofa'], [369.2, 260.1, 'eogorki'], [377.2, 263.2, 'equiz'], [369.4, 268.6, 'eschody'],
+  [356.6, 244.7, 'ekorek'], [357.1, 241.1, 'ebasen'],
+];
 // Pojedyncze wielkie nośniki. DOMY: plansze na Domach Centrum od północy na południe; czego brakuje, dobiera się samo z WIELKIE.
 export const MIEJSCA = { szczyt: 'rocznik', mural: 'bociany', czerwona: 'kaczka', dach: 'chmielna', hala1: 'wieden', hala2: 'sdworzec', tarasy1: 'sszyby', tarasy2: 'sloik', tarasy3: 'korek', tarasy4: 'fajrant' };
+// Siatki wielkoformatowe na ścianach domów (landmarks/decor/siatki.js): [obraz, x0, z0, x1, z1 ściany w kolejności obrysu, dół, wysokość, odstęp rusztowania przy balkonach].
+export const SIATKI = [
+  ['sawa', 440.91, -35.88, 451.67, -39.89, 11.5, 10.3, 1.35],
+  ['wieje', 452.13, 468.99, 456.89, 481.84, 11.5, 12.5],
+  ['plaza', 436.4, -510.34, 449.17, -514.66, 8.7, 12.5],
+  ['karton', 266.47, 286.88, 280.01, 282.22, 11.5, 12.5, 1.35],
+  ['rodzina', 278.45, -356.5, 283.02, -343.89, 11.8, 12.2],
+  ['wladek', 45.62, 363.34, 76.96, 352.17, 7.5, 12.5],
+  ['pogoda', 129.81, 333.87, 144.66, 328.93, 7.7, 12.5],
+  ['obronione', -34.68, -445.71, -63.44, -437.52, 11.5, 12.5, 1.35],
+  ['wniesiemy', -383.22, -74.26, -387.48, -86.55, 12.2, 11.8, 1.35],
+  ['pianino', 248.36, 459.28, 241.74, 439.86, 8.7, 12.5],
+  ['tydzien', -458.49, 202.82, -454.28, 217.53, 11.5, 12.5, 1.35],
+  ['sezon', 453.51, -381.51, 440.41, -376.15, 8.5, 12.5],
+];
+// Obrazy, które wisiały na Domach Centrum: wracać tam nie mogą (domy-test.mjs), bo wiszą tam reklamy najemców.
 export const DOMY = ['sawa', 'karton', 'wniesiemy', 'wieje', 'rodzina', 'pianino', 'obronione', 'plaza', 'pogoda', 'tydzien', 'wladek', 'sezon'];
 // Pary o podobnym układzie albo z tym samym zdjęciem: nie zawisną obok siebie.
-export const PODOBNE = [['kran', 'rocznik'], ['palac', 'sokol'], ['stereo', 'zielna'], ['mleczny', 'okienko'], ['mleczny', 'menu'], ['taras', 'palac'], ['dworzec', 'sdworzec'], ['szyby', 'sszyby'], ['schody', 'eschody'], ['telewizja', 'etelewizja'], ['korek', 'ekorek'], ['warzywa', 'gazetka'], ['zegar', 'zegarek'], ['zegarek', 'zegary'], ['rotunda', 'zielna'], ['telefon', 'zielna'], ['pyzy', 'pierogi']];
+export const PODOBNE = [['kran', 'rocznik'], ['palac', 'sokol'], ['stereo', 'zielna'], ['mleczny', 'okienko'], ['mleczny', 'menu'], ['taras', 'palac'], ['dworzec', 'sdworzec'], ['szyby', 'sszyby'], ['schody', 'eschody'], ['telewizja', 'etelewizja'], ['korek', 'ekorek'], ['warzywa', 'gazetka'], ['zegar', 'zegarek'], ['zegarek', 'zegary'], ['rotunda', 'zielna'], ['telefon', 'zielna'], ['pyzy', 'pierogi'], ['syreny', 'ebasen'], ['wuzetka', 'eciastko'], ['wieje', 'efiolet']];
 
 // Wysokość (0 góra, 1 dół), na której zdjęcie branży ma motyw bez napisu; stąd bierze się poziomy wycinek na szyld. Bez wpisu obraz nie trafia na szyldy.
 export const STRIP = { kwiaty2: 0.40, chleb2: 0.55, chleb: 0.40, burger: 0.60, zegarek: 0.32, pierscionek: 0.52, krem: 0.30, optyk: 0.36, kawa: 0.62, wlosy: 0.35, buty: 0.35, szewc: 0.55, koszula: 0.35, apteka: 0.42, moda: 0.25, sport: 0.40, wuzetka: 0.42, pyzy: 0.56, fajrant: 0.40, spadl: 0.50, ksiazki: 0.88, winyle: 0.62 };

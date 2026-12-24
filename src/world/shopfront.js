@@ -4,6 +4,7 @@ import { GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
 import { worldUniforms } from './shared.js';
 import { LOOK, ICON } from '../data/shops.js';
 import { FOTO_GLSL, fotoUniforms, fotoCrop } from './grafiki.js';
+import { ZNAK } from '../data/domy-centrum.js';
 import { ATLAS, GRID, BRANZE, KARTKI, STRIP, shopAds } from '../data/grafiki.js';
 
 // Przyziemia handlowe. Otwór lokalu to jeden prostokąt: głębokość ościeża, podziały stolarki, drzwi, wystawę i wnętrze liczy shader,
@@ -76,9 +77,10 @@ const SHOP = `
         // ludzie: co kilka metrów ktoś stoi lub siedzi
         float hp = sH(vec2(i, s * 191.)); if (hp > 0.70) { float low = kind == 1. ? 0.38 : 0., x = u - (hp - 0.85) * 2.2; float body = sL(x, 0.20 - 0.05 * smoothstep(1.2, 1.45, g.y + low), ww) * step(g.y + low, 1.44) * step(kind == 1. ? 0.75 : 0., g.y) * (1. - sL(x, 0.022, ww) * step(g.y + low, 0.82)), head = 1. - smoothstep(0.10, 0.10 + ww, length(vec2(x, g.y + low - 1.60))); if (body + head > 0.01) { k = mix(k, head > body ? vec3(0.42, 0.28, 0.20) : sHue(fract(hp * 77.)) * 0.8, max(body, head)); m = max(m, max(body, head)); } } }
       if (m > 0.) { c = mix(c, k, m); e *= 1. - m * step(g.y, 1.7); L = mix(L, tone * (0.80 + 0.25 * smoothstep(0.2, 1.4, g.y)), m); } }
+    // Manekiny (kind 3): przygaszone ubrania, sylwetka ciemniejsza przy brzegach.
     float tf = 0.40 / a.z; if (tf < t) { vec2 g = q + D.xy * tf; float ww = w0 * 1.2 + 0.003, m = 0., y = g.y - base; vec3 k = vec3(0.), lit = vec3(0.);
       if (abs(g.x) < W - 0.05 && y > -0.02) { float n = max(1., floor(2. * W / 1.05)), u = (g.x / (2. * W) + 0.5) * n, i = floor(u), h = sH(vec2(i, s * 29.)); u = (fract(u) - 0.5) * 2. * W / n;
-        if (kind == 3.) { float yy = y - 0.12; if (h > 0.18) { float hd = 1. - smoothstep(0.085, 0.085 + ww, length(vec2(u, yy - 1.62) * vec2(1., 0.8))), wd = yy > 1.42 ? 0.05 : yy > 0.95 ? mix(0.13, 0.21, smoothstep(0.98, 1.38, yy)) : h > 0.6 ? mix(0.30, 0.13, smoothstep(0.35, 0.95, yy)) : 0.13, bd = sL(u, wd, ww) * step(yy, 1.52) * step(h > 0.6 ? 0.35 : 0., yy); if (h <= 0.6 && yy < 0.85) bd *= 1. - sL(u, 0.02, ww); vec3 col = sHue(fract(h * 19. + step(0.95, yy) * 0.37)); m = max(hd, bd); k = hd > 0.5 || yy > 1.42 ? vec3(0.55, 0.50, 0.45) : col; } if (y < 0.12) { m = 1.; k = vec3(0.58); } }
+        if (kind == 3.) { float yy = y - 0.12; if (h > 0.34) { float hd = 1. - smoothstep(0.085, 0.085 + ww, length(vec2(u, yy - 1.62) * vec2(1., 0.8))), wd = yy > 1.42 ? 0.05 : yy > 0.95 ? mix(0.13, 0.21, smoothstep(0.98, 1.38, yy)) : h > 0.6 ? mix(0.30, 0.13, smoothstep(0.35, 0.95, yy)) : 0.13, bd = sL(u, wd, ww) * step(yy, 1.52) * step(h > 0.6 ? 0.35 : 0., yy); if (h <= 0.6 && yy < 0.85) bd *= 1. - sL(u, 0.02, ww); vec3 col = sHue(fract(h * 19. + step(0.95, yy) * 0.37)); col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 0.45) * 0.85 * (1. - 0.45 * smoothstep(0.35, 1., abs(u) / wd)); m = max(hd, bd); k = hd > 0.5 || yy > 1.42 ? vec3(0.55, 0.50, 0.45) : col; } if (y < 0.12) { m = 1.; k = vec3(0.58); } }
         else if (kind == 5. || (kind == 0. && r2 > 0.45)) { float hh = 0.25 + 0.55 * h, v = u / 0.26, j = floor(v), hi = hh * (0.5 + 0.5 * sH(vec2(j + i * 7., s * 13.))); m = step(abs(u), 0.44) * step(y, hi); k = y < 0.16 ? vec3(0.60, 0.57, 0.52) : sHue(sH(vec2(j + i * 3., floor(y / 0.17) + s * 5.))) * 1.25 * (0.7 + 0.3 * smoothstep(0., 0.12, min(fract(v), 1. - fract(v)))); if (uFoto < 0.5 && h > 0.62 && abs(u) < 0.30 && y > 1.05 && y < 1.75) { m = 1.; k = sPoster(vec2(u / 0.6 + 0.5, (y - 1.05) / 0.70), h, ww); } }
         else if (kind == 4.) { float sh = fract(y / 0.34); m = step(y, 0.98) * step(abs(u), 0.47); k = sh < 0.10 ? vec3(0.62, 0.58, 0.50) : sh < 0.55 ? mix(vec3(0.42, 0.22, 0.08), vec3(0.78, 0.56, 0.27), sH(vec2(floor(u / 0.11) + i * 9., floor(y / 0.34) + s * 3.))) : vec3(0.); m *= step(sh, 0.55); }
         else if (kind == 1.) { float d = length((vec2(u, y - 0.62)) * vec2(1., 0.72)) + 0.05 * sin(u * 43. + y * 29.) + 0.03 * sin(y * 61.); if (h > 0.62) { m = max(1. - smoothstep(0.24, 0.26 + ww, d), step(abs(u), 0.14) * step(y, 0.34)); k = y < 0.33 ? vec3(0.42, 0.24, 0.15) : vec3(0.06, 0.16, 0.04) * (0.7 + 0.8 * sH(floor(vec2(u, y) / 0.05))); } }
@@ -191,11 +193,15 @@ const TINT = LOOK.map((l) => l.map((c) => C(c))), FRAMES = ['#26282a', '#2f3133'
 const STYLE = { stone: [0.16, 0.44, 0.10, 0.18, 0.07, 0.05], old: [0.15, 0.27, 0.23, 0.17, 0.13, 0.05], block: [0.34, 0.13, 0, 0.35, 0.06, 0.12] };
 const draw = (list, r) => { for (let i = 0; i < list.length; i++) if ((r -= list[i]) < 0) return i; return 0; };
 
+// Ziarno witryny decyduje też o rolecie (patrz `shut` i `late` w shaderze); lokale sieci ze znakiem są zawsze otwarte.
+const openSeed = (n, open) => { if (open) while (frac((n / 4096) * 19) > 0.95 || frac((n / 4096) * 53) > 0.6 || frac((n / 4096) * 23.3) > 0.7) n = (n + 1) % 4096; return n; };
+
 // s: {x, z, a, name, W, d, H, F, base, era, wall, row} – środek otworu, pół szerokości, przesunięcie drzwi, wysokość otworu i pasa nad nim, epoka i barwa ściany, row: ciąg lokali w pawilonie.
 function shopFront(mb, fine, s, names) {
   const [text, look, icon, kind] = names[s.name], [ad1, ad2, note] = shopAds(text, s.x, s.z), r = (k) => frac(Math.sin(s.x * 12.9898 + s.z * 78.233 + k * 37.719) * 43758.5453), chain = icon === ICON.TOAD, [bg0, fg0] = TINT[look], light = (c) => c.getHSL({}, THREE.SRGBColorSpace).l;
-  const st = chain ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, seed = Math.floor(r(2) * 4096), dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
-  mb.at(s); fine.at(s); const bg = tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
+  const logo = ZNAK[text]; // sieć ze znakiem z atlasu: szyld-listwa we własnym kolorze, zawsze ten sam
+  const st = chain || logo ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, seed = openSeed(Math.floor(r(2) * 4096), logo), dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
+  mb.at(s); fine.at(s); const bg = logo ? bg0 : tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
   const frame = st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)];
   const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d));
   const pk = lay + 8 * kind + 64 * dbl + 128 * seed; mb.front(-W, W, 0, H, 0.035, frame, CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 64 * ad2 + 4096 * note);
@@ -207,10 +213,12 @@ function shopFront(mb, fine, s, names) {
   const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B); };
   const shift = r(7) < 0.6 ? 0 : Math.max(0, W - tw(F * 0.92) * wide / 2 - 0.15) * (r(7) < 0.8 ? -1 : 1);
   if (st === 0 || st === 2 || st === 3) {
-    const plate = st === 2 ? frame : st === 3 ? (r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = st === 0 && lit > 0.8 ? 0.45 : 0;
-    mb.box(-E, E, s.H, top, 0, st === 2 ? 0.16 : 0.12, plate, [glow, 0, 0, 0]); put(mb, shift, s.H + F / 2, F * 0.92, st === 2 ? 0.168 : 0.128, plate, CODE.PLATE, [st === 2 ? lit * 0.4 : Math.max(0.5, lit), pack(ink), glow, 0]);
+    const plate = st === 2 ? frame : st === 3 ? (r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = logo ? 0.06 : st === 0 && lit > 0.8 ? 0.45 : 0;
+    mb.box(-E, E, s.H, top, 0, st === 2 ? 0.16 : 0.12, plate, [glow, 0, 0, 0]); const tall = /ccc|slon/.test(logo) ? 4 : 5, zw = Math.min(W, (F - 0.03) * tall / 2);
+    if (logo) mb.text(-zw, zw, s.H + F / 2 - zw / tall, s.H + F / 2 + zw / tall, 0.128, plate, fotoCrop(logo, tall), CODE.FOTO, [0.3, 0, 0, 0]);
+    else put(mb, shift, s.H + F / 2, F * 0.92, st === 2 ? 0.168 : 0.128, plate, CODE.PLATE, [st === 2 ? lit * 0.4 : Math.max(0.5, lit), pack(ink), glow, 0]);
     // Zdjęcie na szyldzie obok nazwy, gdy zostaje na nie miejsce.
-    if (st !== 2 && F > 0.42 && r(18) < 0.62) { const half = tw(F * 0.92) * wide / 2 + 0.12; [-1, 1].forEach((k) => { const from = shift + k * half, room = k > 0 ? W - from : from + W, w = Math.min(room, F * 2.3); if (room < F * 1.3 || (shift === 0 && k > 0 && r(19) < 0.5)) return; const a = k > 0 ? W - w : -W, id = k > 0 ? ad2 : ad1; if (!STRIP[BRANZE[id]]) return; mb.text(a, a + w, s.H + 0.03, top - 0.03, 0.128, plate, fotoCrop(BRANZE[id], w / (F - 0.06), STRIP[BRANZE[id]]), CODE.FOTO, [glow + 0.35, 0, 0, 0]); }); }
+    if (!logo && st !== 2 && F > 0.42 && r(18) < 0.62) { const half = tw(F * 0.92) * wide / 2 + 0.12; [-1, 1].forEach((k) => { const from = shift + k * half, room = k > 0 ? W - from : from + W, w = Math.min(room, F * 2.3); if (room < F * 1.3 || (shift === 0 && k > 0 && r(19) < 0.5)) return; const a = k > 0 ? W - w : -W, id = k > 0 ? ad2 : ad1; if (!STRIP[BRANZE[id]]) return; mb.text(a, a + w, s.H + 0.03, top - 0.03, 0.128, plate, fotoCrop(BRANZE[id], w / (F - 0.06), STRIP[BRANZE[id]]), CODE.FOTO, [glow + 0.35, 0, 0, 0]); }); }
     if (st === 2) mb.box(-E - 0.07, E + 0.07, top, top + 0.09, 0, 0.27, frame);
     if ((st === 2 || (st === 3 && lit === 0)) && W > 1.3) for (let k = 0, n = Math.max(2, Math.round(W * 1.1)); k < n; k++) { const u = -W + ((k + 0.5) / n) * 2 * W; fine.box(u - 0.012, u + 0.012, top + 0.02, top + 0.045, 0.1, 0.46, STEEL); fine.box(u - 0.05, u + 0.05, top - 0.06, top + 0.03, 0.38, 0.50, STEEL); fine.quad([[u - 0.04, top - 0.062, 0.49], [u - 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.49]], [0, -1, 0], WARM, CODE.LAMP, null, [3, 0, 0, 0]); }
   } else if (st === 1) { // litery przestrzenne na murze, czasem podświetlone
@@ -225,7 +233,7 @@ function shopFront(mb, fine, s, names) {
     for (const k2 of [-1, 1]) fine.box(k2 * E - 0.015, k2 * E + 0.015, y - dn - 0.03, y - dn, 0.05, out, STEEL); if (st === 4) put(fine, 0, y - dn - v / 2, v * 1.05, out + 0.012, cloth, CODE.PLATE, [0.25, pack(CREAM), 0.1, 0]);
   }
   // semafor na wysięgniku, prostopadle do ściany
-  if (r(15) < (chain ? 0.9 : s.era ? 0.42 : 0.22)) {
+  if (!(logo && s.row) && r(15) < (chain ? 0.9 : s.era ? 0.42 : 0.22)) {
     const k = r(16) < 0.5 ? -1 : 1, u = k * (W + T * 0.5), y = Math.min(top + 0.05, s.lid ?? 9) - 0.42, round = icon || r(17) < 0.55, w = round ? 0.56 : 0.8, h = round ? 0.56 : 0.30, col = st === 0 || chain ? bg : dark, ink = pack(light(col) > 0.5 ? C('#2b2622') : CREAM);
     fine.box(u - 0.012, u + 0.012, y + h / 2 + 0.03, y + h / 2 + 0.055, 0, 0.22 + w, STEEL);
     const first = [...text.replace(/^.*\s(?=\S+$)/, '').toUpperCase()][0], g = icon || Math.max(4, ALPHA.indexOf(first) + 4), U = round ? glyphUv(g) : uv; // litera albo znak na okrągłej tarczy

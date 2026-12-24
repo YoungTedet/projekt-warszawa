@@ -1,8 +1,11 @@
 // Lokale w prawdziwych miejscach i branżach (OSM), ale pod zmyślonymi nazwami. Prawdziwe nazwy nie trafiają do city.json.
 import { distToSegment } from '../geo/polygon.js';
+import { AXIS, DOMY_GRUPY, LOKALE, NAJEMCY } from './domy-centrum.js';
 
 // Kolory szyldów: [tło, napis]. Pierwszy należy do Ropuchy.
 export const LOOK = [['#2f6b2c', '#f6edc4'], ['#17352b', '#f4ead2'], ['#f3efe6', '#23262b'], ['#7a1f24', '#fff3df'], ['#1f2b45', '#ffffff'], ['#26282c', '#ffd98a'], ['#e9dcc0', '#7a3b1f'], ['#2f5d50', '#ffffff'], ['#b5652a', '#fff8ea'], ['#3f3a63', '#f3e9ff'], ['#f2c14a', '#2b2622'], ['#e7eef0', '#1f5f7a']];
+const LOOKS = LOOK.length - 1; // tyle barw losują zwykłe lokale; dalej są barwy najemców Domów Centrum
+const OWN = new Map(Object.entries(NAJEMCY).map(([n, [bg, ink]]) => [n, LOOK.push([bg, ink]) - 1]));
 // Ciągi lokali, których OSM nie opisuje, a które widać na zdjęciach: nazwy, branże i podział są wymyślone. step – odstęp drzwi w metrach,
 // h – wysokość przeszklonego przyziemia w centymetrach (pawilon: witryny stykają się ze sobą); bez h są to zwykłe lokale w murze.
 export const ROWS = {
@@ -22,7 +25,7 @@ const CHAINS = [
   [/żabka/i, 'Ropucha', 0, 1], [/caff[eè] nero/i, 'Zielony Cezar', 1, 2], [/gorąco polecam/i, 'Ciepło z Pieca', 8, 0], [/rossmann/i, 'Drogeria Rozmaryn', 3, 0], [/^relay|inmedio/i, 'Kiosk Peron', 4, 0], [/lubaszka/i, 'Piekarnia Lubczyk', 6, 0],
   [/^costa/i, 'Kawa Riviera', 3, 2], [/starbucks/i, 'Kosmiczny Kubek', 7, 2], [/carrefour/i, 'Koszyk Ekspres', 4, 0], [/mcdonald/i, 'Bułka i Spółka', 10, 0], [/biedronka/i, 'Ważka', 11, 0], [/dbam o zdrowie|doz/i, 'Apteka Rumianek', 7, 3],
   [/alior/i, 'Bank Latawiec', 8, 0], [/poczta polska/i, 'Poczta Gołębia', 3, 0], [/^lotto/i, 'Szczęśliwy Traf', 10, 0], [/millennium/i, 'Bank Stulecie', 3, 0], [/subway/i, 'Długa Buła', 7, 0], [/burger king/i, 'Burger Książę', 8, 0], [/loombard|lombard/i, 'Lombard Skarbiec', 5, 0],
-  [/flying tiger/i, 'Skaczący Ryś', 2, 0], [/pekao/i, 'Bank Bizon', 3, 0], [/pko/i, 'Bank Skarbonka', 4, 0], [/mbank/i, 'Bank Migotka', 9, 0], [/blikle/i, 'Pączki Pod Różą', 6, 0], [/kfc|popeyes/i, 'Chrupiący Kogut', 3, 0], [/pizza hut/i, 'Chata Placka', 3, 0], [/empik/i, 'Kartka i Nuta', 5, 0],
+  [/flying tiger/i, 'Swimming Elephant', 2, 0], [/pekao/i, 'Bank Bizon', 3, 0], [/pko/i, 'Bank Skarbonka', 4, 0], [/mbank/i, 'Bank Migotka', 9, 0], [/blikle/i, 'Pączki Pod Różą', 6, 0], [/kfc|popeyes/i, 'Chrupiący Kogut', 3, 0], [/pizza hut/i, 'Chata Placka', 3, 0], [/empik/i, 'Kartka i Nuta', 5, 0],
 ];
 const W = (s) => s.split('|');
 const PEOPLE = W('u Zosi|u Romana|Malwina|u Wandy|Pod Lipą|Stokrotka|u Kazia|Jaskółka|Pod Zegarem|Balbina|u Heleny|Wrzos|Pod Kasztanem|Iskra|u Franka|Kalina|Sroka');
@@ -64,7 +67,7 @@ export function placeShops({ pois, project, solids, onRoad, box }) {
   const nameOf = (t, kind) => {
     const chain = CHAINS.find((c) => c[0].test(t.brand ?? '') || c[0].test(t.name ?? '')), k = KINDS[kind];
     let text, look, icon;
-    if (chain) [, text, look, icon] = chain; else { const n = (used[kind] = (used[kind] ?? -1) + 1), A = k[2], B = k[3]; text = `${A[n % A.length]} ${B[(n + Math.floor(n / A.length)) % B.length]}`; look = 1 + ((n * 7 + kind.length * 3) % (LOOK.length - 1)); icon = k[0]; }
+    if (chain) [, text, look, icon] = chain; else { const n = (used[kind] = (used[kind] ?? -1) + 1), A = k[2], B = k[3]; text = `${A[n % A.length]} ${B[(n + Math.floor(n / A.length)) % B.length]}`; look = 1 + ((n * 7 + kind.length * 3) % LOOKS); icon = k[0]; }
     if (!index.has(text)) { index.set(text, names.length); names.push([text, look, icon, k[1]]); }
     return index.get(text);
   };
@@ -92,6 +95,7 @@ export function placeShops({ pois, project, solids, onRoad, box }) {
     }
     if (!spot) { stats.full++; continue; }
     const kind = OF[raw] ?? 'shop', { w, v } = spot, X = w.p[0] + w.dx * v, Z = w.p[1] + w.dz * v, a = Math.atan2(w.dz, w.dx), name = nameOf(t, kind);
+    if (DOMY_GRUPY.includes(w.s.group)) continue; // Domy Centrum mają własną listę najemców
     out.push({ s: w.s, x: X, z: Z, a, name }); if (toad) stats.toads++;
     if (names[name][3] === CAFE && t.outdoor_seating !== 'no' && (t.outdoor_seating || e.id % 5 < 3)) tables.push({ x: X, z: Z, a });
   }
@@ -102,10 +106,19 @@ export function placeShops({ pois, project, solids, onRoad, box }) {
     const m = SIGN.w / 2 + 0.25, n = Math.max(1, Math.round(w.L / row.step)), busy = taken.get(w.key) ?? [];
     for (let k = 0; k < n; k++) {
       const v = Math.max(m, Math.min(w.L - m, ((k + 0.5) / n) * w.L)); if (v < m - 0.01 || v > w.L - m + 0.01 || busy.some((b) => Math.abs(b - v) < Math.max(SIGN.w + 0.35, row.step * 0.62)) || !free(w, v)) continue;
-      const name = nameOf({}, MIXED[(extra * 7 + Math.floor(extra / 18)) % MIXED.length]); busy.push(v); extra++; out.push({ s: w.s, x: w.p[0] + w.dx * v, z: w.p[1] + w.dz * v, a: Math.atan2(w.dz, w.dx), name });
+      const name = nameOf({}, MIXED[(extra * 7 + Math.floor(extra / 18)) % MIXED.length]); busy.push(v); extra++; if (DOMY_GRUPY.includes(w.s.group)) continue; out.push({ s: w.s, x: w.p[0] + w.dx * v, z: w.p[1] + w.dz * v, a: Math.atan2(w.dz, w.dx), name });
     }
     taken.set(w.key, busy);
   }
   stats.extra = extra;
+  // Domy Centrum: prawdziwy układ najemców pod nazwami z NAJEMCY.
+  const ca = Math.cos((AXIS * Math.PI) / 180), sa = Math.sin((AXIS * Math.PI) / 180);
+  for (const [dom, name, u, v] of LOKALE) {
+    const x = u * ca - v * sa, z = u * sa + v * ca; let best = null;
+    for (const w of walls) { if (!DOMY_GRUPY.includes(w.s.group) || w.L < 3) continue; const t = Math.max(1.5, Math.min(w.L - 1.5, (x - w.p[0]) * w.dx + (z - w.p[1]) * w.dz)), X = w.p[0] + w.dx * t, Z = w.p[1] + w.dz * t, d = Math.hypot(X - x, Z - z); if (d < (best?.d ?? 2.5)) best = { w, X, Z, d }; }
+    if (!best) { (stats.domy ??= []).push(`${dom}: ${name}`); continue; }
+    if (!index.has(name)) { const [, , icon, inside] = NAJEMCY[name]; index.set(name, names.length); names.push([name, OWN.get(name), icon, inside]); }
+    const n = index.get(name); names[n][1] = OWN.get(name); out.push({ s: best.w.s, x: best.X, z: best.Z, a: Math.atan2(best.w.dz, best.w.dx), name: n });
+  }
   return { shops: out, names, tables, stats };
 }

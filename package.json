@@ -12,10 +12,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "inspect": "node scripts/inspect-osm.mjs",
-    "test": "npm run test:geometry && npm run test:walk && npm run test:skate && npm run test:traffic && npm run test:metro && npm run test:graphics",
+    "test": "npm run test:geometry && npm run test:walk && npm run test:skate && npm run test:traffic && npm run test:metro && npm run test:graphics && npm run test:domy",
     "test:geometry": "node scripts/geometry-test.mjs",
     "test:walk": "node scripts/walk-test.mjs",
     "test:skate": "node scripts/gesture-test.mjs && node scripts/grind-test.mjs && node scripts/kerb-test.mjs && node scripts/ride-test.mjs && node scripts/skate-test.mjs",
+    "test:domy": "node scripts/domy-test.mjs",
     "test:metro": "node scripts/metro-test.mjs",
     "test:traffic": "node scripts/traffic-test.mjs",
     "test:graphics": "node scripts/graphics-test.mjs"

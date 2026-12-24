@@ -3,7 +3,7 @@ import { worldUniforms } from './shared.js';
 import { ATLAS, CELLS, GRID, PLAKATY, SIDE, MID } from '../data/grafiki.js';
 
 // Zdjęcia i plakaty reklamowe (obrazy z AI, spis w docs/grafiki.md) w jednym atlasie dla całej gry.
-// Atlas leży w dwóch teksturach jednokanałowych: jasność 4096 × 6144 i barwa 2048 × 6144 (Cb nad Cr), więc zajmuje 50 MB zamiast 134 MB. Kolor składa fotoTex() w shaderze.
+// Atlas leży w dwóch teksturach jednokanałowych: jasność 4096 × 6656 i barwa 2048 × 6656 (Cb nad Cr), więc zajmuje 55 MB zamiast 145 MB. Kolor składa fotoTex() w shaderze.
 // Do czasu wczytania uFoto = 0 i wszędzie widać dawną grafikę rysowaną kodem.
 const blank = () => { const t = new THREE.DataTexture(new Uint8Array([128]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t; };
 export const fotoUniforms = { tFotoY: { value: blank() }, tFotoC: { value: blank() }, uFoto: { value: 0 }, uFotoTime: worldUniforms.uTime, uFotoSky: worldUniforms.uSkyLow };
@@ -12,7 +12,7 @@ export const FOTO_GLSL = `
   uniform sampler2D tFotoY, tFotoC; uniform float uFoto, uFotoTime; uniform vec3 uFotoSky;
   // Ekrany: obraz z siatki EKRANY co 8 s zmienia się na następny, część przewija się z dołu do góry, reszta przeskakuje.
   vec2 fotoRoll(vec2 uv){ ${E.n < 2 ? 'return uv;' : `const vec2 A = vec2(${f1(ATLAS.w)}, ${f1(ATLAS.h)}), O = vec2(${f1(E.x)}, ${f1(E.y)}), S = vec2(${f1(E.dx)}, ${f1(E.dy)}), C = vec2(${f1(E.w)}, ${f1(E.h)}); vec2 p = vec2(uv.x, 1. - uv.y) * A - O, c = floor(p / S); float i = c.x + c.y * ${f1(E.cols)};
-    if (p.x < 0. || p.y < 0. || c.x > ${f1(E.cols - 0.5)} || i > ${f1(E.n - 0.5)}) return uv; vec2 l = p - c * S; float T = uFotoTime / 8. + i * 0.37, e = fract(T), y = l.y / C.y + (mod(i, 2.) < 0.5 ? smoothstep(0., 0.09, e) : 1.) - 1., j = mod(i + floor(T) - (y < 0. ? 1. : 0.), ${f1(E.n)});
+    if (p.x < 0. || p.y < 0. || c.x > ${f1(E.cols - 0.5)} || i > ${f1(E.n - 0.5)}) return uv; vec2 l = p - c * S; float T = uFotoTime / 8. + i * 0.02, e = fract(T), y = l.y / C.y + (mod(i, 2.) < 0.5 ? smoothstep(0., 0.09, e) : 1.) - 1., j = mod(i + floor(T) - (y < 0. ? 1. : 0.), ${f1(E.n)});
     p = O + vec2(mod(j, ${f1(E.cols)}), floor(j / ${f1(E.cols)})) * S + vec2(l.x, clamp(fract(y) * C.y, 1., C.y - 1.)); return vec2(p.x / A.x, 1. - p.y / A.y);`} }
   float kfH(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   float kfN(vec2 p){ vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(kfH(i), kfH(i + vec2(1., 0.)), f.x), mix(kfH(i + vec2(0., 1.)), kfH(i + 1.), f.x), f.y); }

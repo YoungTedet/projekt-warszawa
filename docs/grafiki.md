@@ -2,37 +2,70 @@
 
 **Zdjęcia i ilustracje na reklamach powstały w AI** (generator obrazów w Kie.ai) 24.12.2026. Nie przedstawiają prawdziwych osób ani wydarzeń. Napisy, układ i proste rysunki (Rotunda, Dworzec, mozaika dachu, plansza telewizyjna) składa kod HTML, więc polskie znaki są poprawne. Marki, ceny, sklepy, terminy imprez i oferty są zmyślone; prawdziwe są tylko historie Warszawy z tabeli niżej.
 
-- Model: `gpt-image-2-5-sunburst-text-to-image` w Kie.ai. Cena: 10 kredytów za arkusz 2K, 16 za 4K (1 kredyt = 0,005 USD).
-- Koszt razem według `robocze/grafiki/dziennik.jsonl`: **282 kredytów = 1.41 USD** (29 prób, w tym 2 nieudane po stronie serwisu, nieobciążone). Limit: 2,00 USD łącznie z nieudanymi, więc zostaje 118 kredytów. Druga partia układów (`nowe.py`) nie wymagała żadnego nowego obrazu.
-- W atlasie jest 143 obrazów.
+- Modele w Kie.ai: `gpt-image-2-5-sunburst-text-to-image` (arkusze, 10 kredytów za 2K, 16 za 4K) i od 24.12.2026 `nano-banana-3` (pojedyncze zdjęcia bez napisów: 4 kredyty za 1K, 6 za 2K). 1 kredyt = 0,005 USD.
+- Koszt razem według `robocze/grafiki/dziennik.jsonl`: **554 kredytów = 2.77 USD** (80 prób, 2 nieudane i nieobciążone). Z tego `nano-banana-3`: 51 prób, 272 kredytów. Suma zgadza się ze spadkiem salda na koncie.
+- Do generatora nie trafiają cudze grafiki ani zdjęcia, a w poleceniach nie ma prawdziwych marek.
+- W atlasie jest 191 obrazów. Napisy i znaki sklepów zawsze składa kod.
 
 ## Pliki
 
 | Plik | Co to jest |
 |---|---|
-| `public/img/grafiki-y.webp` | jasność, 4096 × 6144 (3,4 MB) |
-| `public/img/grafiki-c.webp` | barwa, 2048 × 6144, Cb w górnej połowie, Cr w dolnej (0,5 MB) |
-| `src/data/grafiki.js` | spis pól, dobór do branży (`tradeOf`), przypięcia (`PINS`, `DOL`, `MIEJSCA`, `DOMY`), rozdział bez powtórek (`hang`) |
+| `public/img/grafiki-y.webp` | jasność, 4096 × 6656 (3,4 MB) |
+| `public/img/grafiki-c.webp` | barwa, 2048 × 6656, Cb w górnej połowie, Cr w dolnej (0,5 MB) |
+| `src/data/grafiki.js` | **wynik generatora**: spis pól, dobór do branży, przypięcia. Nie edytuj ręcznie |
+| `src/data/domy-centrum.js` | najemcy, plansze i szyldy Domów Centrum |
 | `src/world/grafiki.js` | wczytanie, shader i narzędzia (`fotoUv`, `fotoFit`, `fotoCrop`, `fotoPatch`, `FotoBuilder`) |
-| `robocze/grafiki/sztuka/reklamy.py`, `nowe.py`; `robocze/grafiki/uklady.py` | układy reklam (HTML) |
-| `robocze/grafiki/spis.json`, `grafiki-dane.js`, `atlas.py` | co wchodzi do atlasu, szablon danych i budowanie obu plików webp razem z `src/data/grafiki.js` |
+| `scripts/grafiki/reklamy.py`, `nowe.py`, `uklady.py`, `sklepy.py` | układy reklam w HTML; `baza.py` to wspólne narzędzia, `sklepy.py` parodie marek ze znakami |
+| `scripts/grafiki/skladaj.mjs` | zamienia układy na PNG (Chrome z CDP) |
+| `scripts/grafiki/spis.json`, `grafiki-dane.js`, `atlas.py` | co wchodzi do atlasu, szablon danych i budowanie |
+| `scripts/grafiki/nazwy.mjs` | sprawdza, czy każda nazwa ma pole w atlasie |
 
-Zmiana reklamy: popraw układ, złóż go do PNG (`skladaj2.mjs` w `robocze/grafiki/sztuka`, wymaga Chrome z CDP), potem `python3 atlas.py ../..` w `robocze/grafiki`. `src/data/grafiki.js` jest wynikiem, więc przypięcia zmienia się w szablonie `grafiki-dane.js`.
+Surowe zdjęcia i wycinki leżą poza gitem w `robocze/grafiki/raw` i `ciecie` (inny katalog podaje zmienna `GRAFIKI`). Bez nich atlasu nie da się przebudować od zera.
+
+Zmiana reklamy: popraw układ, `python3 scripts/grafiki/sklepy.py`, `node scripts/grafiki/skladaj.mjs sklepy nazwa_pola`, `python3 scripts/grafiki/atlas.py`, `node scripts/grafiki/nazwy.mjs`, `npm run test:domy`.
 
 ## Gdzie są
 
 | Grupa | Miejsce w grze |
 |---|---|
 | `PLAKATY` 2:3 | słupy ogłoszeniowe, wiaty, gabloty i kolumny w przejściu podziemnym, ekrany nad schodami metra, filary w hali Dworca Centralnego |
-| `BRANZE` 2:3 | witryny i szyldy lokali według branży, lokale w przejściu i na Dworcu, małe plansze Domów Centrum |
+| `BRANZE` 2:3 | witryny i szyldy lokali według branży, lokale w przejściu i na Dworcu; `wi_*` tylko w witrynach własnej sieci (`MARKI`) |
 | `KARTKI` | kartki na drzwiach lokali |
 | `SZEROKIE` 2,1:1 | wolnostojące tablice, ściany przejścia, tablice na peronach i nad torami metra, antresola Dworca, Złote Tarasy, dach w Al. Jerozolimskich |
-| `EKRANY` 3:2 | ekrany w przejściu, zmiana co 8 s |
-| `WIELKIE` | plansze na Domach Centrum |
+| `EKRANY` 3:2 | ekrany w przejściu, zmiana co 8 s; wszystkie zmieniają się prawie naraz, więc sąsiednie nie pokazują tego samego |
+| `WIELKIE` | siatki reklamowe na ścianach domów (`SIATKI`, `decor/siatki.js`); wcześniej wisiały na Domach Centrum |
+| `DOMOWE` | plansze najemców na Domach Centrum |
+| `ZNAKI` 4:1 | znaki sieci na szyldach (`ZNAK` w `domy-centrum.js`) |
 | `BANERY` 2:5 | banery między kolumnami Pałacu Kultury |
 | `SCIANY` | ściany szczytowe (`rocznik`, `kaczka`) i mural (`bociany`) |
 
 Plakat `kino` („Kino było tutaj") jest prawdziwy tylko przy Złotej, więc `TYLKO_TU` nie pozwala mu zawisnąć dalej niż 140 m od miejsca dawnego Relaksu. Pod ziemią `hang` liczy odległości osobno (z + 10 000).
+
+## Parodie marek
+
+Zasada (wskazówki Tadeusza z 24.12.2026): nazwa jest bliska brzmieniu oryginału, najlepiej przez odwrócenie sensu albo prostą zamianę w tym samym języku. Znak, krój i hasło są własne, z żartem; nie kopiujemy logo, haseł, maskotek ani kampanii. Ta sama marka ma wszędzie tę samą nazwę i znak. Prawdziwe nazwy występują tylko w dokumentach i we wzorcach wyszukiwania w `shops.js`.
+
+Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim tle, duży znak, jedno krótkie hasło, cena w polu.
+
+| Prawdziwa marka | W grze | Żart w znaku | Gdzie wisi |
+|---|---|---|---|
+| CCC | ĆĆĆ | litery coraz cichsze, kreski to kapcie | Junior: szyld, witryna, plansza |
+| eobuwie | ojobuwie | litery „o" patrzą na siebie | Junior: szyld, witryna, ekran |
+| Worldbox | WÓRBOX | połowa w worku | Junior: szyld, witryna, plansza |
+| Luca | Lukier | pączek z polewą | Junior i Sawa: szyld, witryna |
+| Uniqlo | UNIKŁO | nazwa znika | Junior: szyld, witryna, plansza |
+| Mango | MANKO | „o" to moneta, która się potoczyła | Junior: szyld, witryna, plansza |
+| Flying Tiger | Swimming Elephant | słoń płynie, trąba jest rurką | Sawa, Złote Tarasy, al. Jana Pawła II: szyld, witryna |
+| Rituals | Rutyna | kropla zamiast kropki | Sawa: szyld, witryna, plansza |
+| HalfPrice | FullPrice | procent z pełnymi kółkami | Sawa: szyld, witryna, plansza |
+| adidas | adi | reszta nazwy odcięta nożyczkami | Sawa: szyld, witryna, plansza |
+| TK Maxx | TK Loww | litery schodzą w dół | Wars: szyld, witryna, dwie plansze, łącznik |
+| Boardriders | Bobrajders | ogon bobra jako deska | Wars: szyld, witryna, plansza, nadbudowa |
+| Popeyes | Popasy | grube litery z panierki | Wars: szyld, witryna, plansza, nadbudowa |
+| Żabka | Ropucha | oczy w literach | Wars i 30 sklepów w mieście: szyld, witryna, plansza, siatka przy Złotej |
+| Paytion | Kantor Pajton | wąż | pasaż: szyld, witryna |
+| Kołacz na Okrągło | Kołacz na Kwadrat | kwadratowy ślimak | pasaż: szyld, witryna |
 
 ## Historie i źródła
 
@@ -44,13 +77,13 @@ Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (
 | `kran`, `rocznik` | wodociąg ruszył 3.07.1886 | dzieje.pl; mpwik.com.pl |
 | `slon` | kości słonicy leśnej, 115–132 tys. lat, znalezione na budowie metra Płocka | pl.wikipedia: Płocka (stacja metra) |
 | `tram` | pierwszy tramwaj elektryczny 26.03.1908, pl. Krasińskich – pl. Unii Lubelskiej, 25 minut | pl.wikipedia: Tramwaje w Warszawie |
-| `stereo` | Fotoplastikon, Al. Jerozolimskie 51, od 1905 r.; 24 stanowiska. Część źródeł podaje rok 1901 | dzieje.pl; en.wikipedia |
+| `stereo` | Fotoplastikon, Al. Jerozolimskie 51, od 1905 r.; 24 stanowiska. Część źródeł podaje rok 1901 | https://www.1944.pl/en/article/the-photoplasticon,5272.html (1905); Wikipedia (1901); reklama mówi „ponad sto lat" |
 | `kino` | kino Relax 24.10.1970 – 10.2006 | pl.wikipedia: Kino Relax |
 | `neon` | pierwszy neon 1926, róg Marszałkowskiej i Al. Jerozolimskich; źródła różnią się co do reklamowanej firmy, więc jej nie podajemy | dzieje.pl; Culture Trip |
 | `marszalek` | ulica nazwana od marszałka wielkiego koronnego Franciszka Bielińskiego, 1757 | en.wikipedia; Muzeum Warszawy |
 | `marmury` | marmury z szwedzkiego łupu z 1656 r. wydobyte z Wisły | culture.pl; tvn24.pl; Przegląd Historyczny (Kowalski) |
 | `cegla` | cegły na odbudowę wożono z Wrocławia i Szczecina | muzeumwarszawy.pl; wroclaw.pl |
-| `palac`, `sokol`, `piwnicznykot`, `pokoje`, `bzegar` | 3288 pomieszczeń, koty na poziomie −2, tarcze zegara 6 m; gniazdo sokołów na 45. piętrze według PAP (Wikipedia: 43., National Geographic: 42.) | pl.wikipedia: PKiN; PAP; Super Express |
+| `palac`, `sokol`, `piwnicznykot`, `pokoje`, `bzegar` | 3288 pomieszczeń, koty na poziomie −2, tarcze zegara 6 m; gniazdo sokołów wysoko na wieży; źródła podają różne piętra (42., 43., 45.), więc reklama nie podaje żadnego | pl.wikipedia: PKiN; PAP; Super Express |
 | `taras`, `btaras` | taras widokowy na 30. piętrze, 114 m | pkin.pl; PAP |
 | `keret` | najwęższy dom w szczelinie: 92 cm w najwęższym i 152 cm w najszerszym miejscu | culture.pl; competitionline.com |
 | `mleczny`, `okienko` | pierwszy bar mleczny: Stanisław Dłużewski, 1896, Nowy Świat | pl.wikipedia: Bar mleczny |
@@ -60,25 +93,27 @@ Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (
 | `szyby`, `sszyby` | 4780 szyb w dachu Złotych Tarasów | nbi.com.pl (Skanska), 2007 |
 | `schody`, `eschody` | pierwsze ruchome schody: Trasa W-Z, 1949 | IPN; culture.pl; en.wikipedia |
 | `rotunda` | Rotunda ukończona w 1966 r., umówione miejsce spotkań | en.wikipedia: PKO Rotunda; notesfrompoland.com; bankomania.pkobp.pl |
-| `telewizja`, `etelewizja` | próbna emisja z Prudentialu 5.10.1938, odbiorników było niewiele („kilka" jest przybliżeniem) | dzieje.pl; National Geographic |
+| `telewizja`, `etelewizja` | próbna emisja z Prudentialu 5.10.1938, odbiorników było niewiele (pięć, kilkanaście albo ok. 30 zależnie od źródła, więc reklama mówi „mało kto") | https://dzieje.pl/node/13564; https://www.parkiet.com/100-lat-gospodarki/art20472581-radary-z-warszawskiej-pragi |
 | `wuzetka` | nazwa ciastka najpewniej od Trasy W-Z (są też inne teorie) | pl.wikipedia: Wuzetka |
 | `kaczka` | legenda o złotej kaczce: sto dukatów do wydania w jeden dzień | pl.wikipedia: legenda |
 | `szewc` | tradycja szewska Chmielnej, pracownia Kielmana od 1883 | Muzeum Warszawy |
-| `karton` | bazar na placu Defilad w latach 90.; przymierzanie na kartonie to scena obyczajowa bez osobnego źródła | pl.wikipedia; rp.pl |
-| `noca` | nocne linie z literą N spod Dworca Centralnego | potwierdzone wyszukiwaniem, adresu źródła nie zapisano |
-| `plaza` | dwa przystanki metra M2: Świętokrzyska – Centrum Nauki Kopernik | układ linii M2, bez osobnego źródła |
+| `karton` | bazar na placu Defilad w latach 90.; przymierzanie na kartonie to scena obyczajowa bez źródła, więc reklama nie podaje jej jako faktu | pl.wikipedia; rp.pl |
+| `noca` | nocne linie z literą N spod Dworca Centralnego | https://transitapp.com/en/region/warszawa/ztm-warszawa/autobus-n14 i …/autobus-n16 |
+| `plaza` | dwa przystanki metra M2: Świętokrzyska – Centrum Nauki Kopernik | en.wikipedia: List of Warsaw Metro stations (C11, C12, C13) |
 | `syrena`, `bazyliszek`, `optyk` | legendy warszawskie, żart bez twierdzenia o faktach | nie dotyczy |
 
 ## Pola atlasu
 
 - `PLAKATY` (40): `metro`, `kran`, `syreny`, `cegla`, `slon`, `marmury`, `palac`, `neon`, `marszalek`, `tram`, `stereo`, `kino`, `palma`, `syrena`, `bazyliszek`, `sodowa`, `mleczny`, `keret`, `kartki`, `henryk`, `rotunda`, `telewizja`, `dworzec`, `szyby`, `schody`, `taras`, `okienko`, `pietro`, `wesele`, `meble`, `gala`, `nocny`, `patrza`, `piwnica`, `krew`, `dzialka`, `karp`, `repertuar`, `szum`, `katar`
-- `BRANZE` (45): `moda`, `koszula`, `buty`, `szewc`, `optyk`, `kawa`, `chleb`, `pierscionek`, `apteka`, `krem`, `ksiazki`, `telefon`, `spadl`, `kwiaty`, `sport`, `rower`, `podroz`, `wlosy`, `lody`, `wuzetka`, `pyzy`, `fajrant`, `zegar`, `burger`, `pizza`, `warzywa`, `zegarek`, `mieszkanie`, `moda2`, `koszula2`, `buty2`, `optyk2`, `kawa2`, `chleb2`, `krem2`, `kwiaty2`, `wlosy2`, `gazetka`, `zegary`, `zloto`, `bank`, `winyle`, `kebab`, `pierogi`, `menu`
+- `BRANZE` (61): `moda`, `koszula`, `buty`, `szewc`, `optyk`, `kawa`, `chleb`, `pierscionek`, `apteka`, `krem`, `ksiazki`, `telefon`, `spadl`, `kwiaty`, `sport`, `rower`, `podroz`, `wlosy`, `lody`, `wuzetka`, `pyzy`, `fajrant`, `zegar`, `burger`, `pizza`, `warzywa`, `zegarek`, `mieszkanie`, `moda2`, `koszula2`, `buty2`, `optyk2`, `kawa2`, `chleb2`, `krem2`, `kwiaty2`, `wlosy2`, `gazetka`, `zegary`, `zloto`, `bank`, `winyle`, `kebab`, `pierogi`, `menu`, `wi_ccc`, `wi_ojo`, `wi_worbox`, `wi_lukier`, `wi_uniklo`, `wi_manko`, `wi_slon`, `wi_rutyna`, `wi_fullprice`, `wi_adi`, `wi_tkloww`, `wi_bobr`, `wi_popasy`, `wi_ropucha`, `wi_pajton`, `wi_kolacz`
 - `SZEROKIE` (14): `zielna`, `wieden`, `chmielna`, `sloik`, `korek`, `spij`, `noca`, `sdworzec`, `sszyby`, `opony`, `taxi`, `zwolnij`, `szynka`, `odwilz`
-- `EKRANY` (9): `ekorek`, `epies`, `einfo`, `eogorki`, `equiz`, `edruzyna`, `eschody`, `etelewizja`, `esofa`
+- `EKRANY` (12): `ekorek`, `epies`, `einfo`, `eogorki`, `equiz`, `edruzyna`, `eschody`, `etelewizja`, `esofa`, `ebasen`, `eciastko`, `efiolet`
 - `KARTKI` (14): `z1`, `z2`, `z3`, `z4`, `z5`, `z6`, `z7`, `z8`, `z9`, `z11`, `z13`, `z14`, `z15`, `z16`
 - `BANERY` (6): `sokol`, `piwnicznykot`, `pokoje`, `btaras`, `bzegar`, `lalki`
 - `WIELKIE` (12): `karton`, `sawa`, `plaza`, `pianino`, `wieje`, `wniesiemy`, `rodzina`, `tydzien`, `obronione`, `sezon`, `wladek`, `pogoda`
 - `SCIANY` (3): `rocznik`, `kaczka`, `bociany`
+- `DOMOWE` (13): `dc_ccc`, `dc_worbox`, `dc_uniklo`, `dc_manko`, `dc_rutyna`, `dc_fullprice`, `dc_adi`, `dc_tkloww`, `dc_bobr`, `dc_popasy`, `dc_tkloww2`, `dc_ropucha2`, `dc_ojo`
+- `ZNAKI` (16): `zn_ccc`, `zn_ojo`, `zn_worbox`, `zn_lukier`, `zn_uniklo`, `zn_manko`, `zn_slon`, `zn_rutyna`, `zn_fullprice`, `zn_adi`, `zn_tkloww`, `zn_bobr`, `zn_popasy`, `zn_ropucha`, `zn_pajton`, `zn_kolacz`
 
 ## Arkusze i polecenia
 
@@ -474,3 +509,59 @@ These are real photographs taken by 6 different working photographers in Warsaw,
 5. Removal of an upright piano: four sweating men of different ages rest on the pavement around a black upright piano in front of an old tenement gate, one of them, a huge man in a work shirt, sits and plays it with total concentration; summer noon light. Upper quarter grey plaster wall.
 6. Close portrait: an old hairdresser of about seventy in a pink nylon smock with perfectly blown-up lilac-white hair, tired amused face, holds a comb like a conductor's baton, 1980s dryer hoods behind her, direct flash. Left third plain wall.
 ```
+
+### Zdjęcia nano-banana-3
+
+- `nb_lowisko` (3:4, 2K, 6 kredytów): Real advertising photograph for an off-price department store, shot by a working commercial photographer on medium format with a sense of deadpan humour. A stocky man in his fifties with a grey moustache, wearing olive fishing waders, a knitted cap and a checked flannel shirt, sits on a small folding stool on the edge of an enormous knee-high heap of folded and tangled clothes, shoes, handbags and lampshades, as if on a river bank. He holds a fishing rod and has just hooked an elegant camel wool coat, which dangles from the line at his eye level; he looks at it with quiet professional satisfaction. Seamless plain emerald green studio backdrop (#0c5b49), floor the same colour. The man and the heap fill only the lower 60 percent of the picture, the coat hangs at the centre right; the top 30 percent is completely empty plain green backdrop. Soft directional key light from the left, real shadows, natural skin with pores, slightly imperfect clothes, no gloss, no digital smoothness. Absolutely no text, letters, logos, labels, brand marks or watermarks anywhere, no patterns resembling known brands. Vertical 3:4, full frame, no borders.
+- `nb_dreptak` (3:4, 2K, 6 kredytów): Shoe shop campaign. Seen only from the knees down: a tight queue of seven very different people standing in profile in a row, all in brand-new shoes (red patent pumps, chunky brown lace-ups, yellow rain boots, white plain sneakers, burgundy loafers, green suede ankle boots, tiny children's sandals), a small dachshund at the end of the queue wearing no shoes and looking at them. Plain pale sky-blue backdrop (#bfe0ee) and floor. The legs fill the lower 45 percent, everything above is empty plain pale blue.
+- `nb_butonet` (3:4, 2K, 6 kredytów): Shoe delivery campaign. A person carries an absurdly tall leaning tower of about fourteen plain unprinted cardboard shoeboxes, so that only the hands and the legs in rolled-up trousers and mint green sneakers are visible; one box in the middle is open and a cat looks out of it. Plain dark navy backdrop (#14213d). The figure stands in the right half, the left third is empty plain navy.
+- `nb_kanciapa` (3:4, 2K, 6 kredytów): Streetwear campaign. A tiny grandmother aged about eighty with white hair and large glasses, wearing a hugely oversized plain black hoodie, wide cargo trousers and chunky trainers, sits on concrete basement steps with a classic checked shopping trolley beside her, elbows on her knees, looking straight into the camera with total confidence. Direct on-camera flash, dark concrete stairwell around her, a little acid yellow-green light from the side. She fills the lower 65 percent, the top is dark empty concrete wall.
+- `nb_zwykle` (3:4, 2K, 6 kredytów): Campaign for plain basic clothing. Three men of the same family standing shoulder to shoulder, seen from the thighs up: a grandfather of eighty, a father of fifty and a son of eighteen, all wearing exactly the same plain heavy grey marl crew-neck sweatshirt, all with the same sceptical expression and the same big ears. Plain warm off-white backdrop (#efece4), flat soft daylight. They fill the lower 62 percent, the upper part is empty off-white.
+- `nb_figa` (3:4, 2K, 6 kredytów): Women's fashion campaign. A striking woman aged about forty-eight with short silver-streaked dark hair in a long plum-coloured wool coat, seen in full length, standing in strong wind that blows the coat sideways like a sail; she calmly eats a fresh fig and looks away. Plain white-grey backdrop (#f1efec), hard sunlight with a crisp shadow. She stands slightly left of centre and fills 75 percent of the height, the right side is empty.
+- `nb_laznia` (3:4, 2K, 6 kredytów): Bath and body cosmetics campaign. A large serious man of about sixty with a big belly and hairy shoulders sits in an old freestanding enamel bathtub far too small for him, a white towel wrapped as a turban on his head, eyes closed in complete bliss, foam up to his chest, one foot sticking out; light steam. Plain sage green backdrop (#6d7f6b). The bathtub fills the lower 55 percent, the top is empty plain sage green.
+- `nb_metka` (3:4, 2K, 6 kredytów): Off-price fashion campaign. A woman of about thirty-five in a beautifully cut long coat which is completely covered with hundreds of small blank white paper swing tags on strings, fluttering like feathers as she spins around, laughing with her mouth open, motion slightly blurred at the hem. Plain strong raspberry pink backdrop (#d81e5b). She fills the lower 72 percent and stands in the right two thirds, the top left is empty backdrop.
+- `nb_zryw` (3:4, 2K, 6 kredytów): Sports shop campaign. A slightly overweight man of about forty-five in plain royal-blue running shorts and a plain white top is being pulled off the ground by an enormous happy Bernese mountain dog on a tight leash, both frozen in mid-air mid-stride, his face full of panic and joy, plain white running shoes. Plain cobalt blue backdrop (#1546ff). The pair fills the lower 55 percent running to the right, the top is empty cobalt.
+- `nb_deska` (3:4, 2K, 6 kredytów): Surf, skate and snow shop campaign. A tanned man of about fifty with long grey-blond hair in a black wetsuit stands perfectly still holding a plain cream longboard surfboard upright, up to his ankles in a small street puddle on wet cobblestones, snowflakes falling on his shoulders, looking at the horizon as if waiting for a wave. Behind him a plain deep petrol blue backdrop (#0f3d56). He stands in the right half and fills 80 percent of the height, the left half is empty petrol blue.
+- `nb_takmaks` (3:4, 2K, 6 kredytów): Real advertising photograph for an off-price department store, shot by a working commercial photographer on medium format with a sense of deadpan humour. A stocky man in his fifties with a grey moustache, wearing olive fishing waders, a knitted cap and a checked flannel shirt, sits on a small folding stool on the edge of an enormous knee-high heap of folded and tangled clothes, shoes, handbags and lampshades, as if on a river bank. He holds a fishing rod and has just hooked an elegant camel wool coat, which dangles from the line at his eye level; he looks at it with quiet professional satisfaction. Seamless plain bright signal red studio backdrop (#d3151d), floor the same colour. The man and the heap fill only the lower 60 percent of the picture, the coat hangs at the centre right; the top 30 percent is completely empty plain red backdrop. Soft directional key light from the left, real shadows, natural skin with pores, slightly imperfect clothes, no gloss, no digital smoothness. Absolutely no text, letters, logos, labels, brand marks or watermarks anywhere, no patterns resembling known brands. Vertical 3:4, full frame, no borders.
+- `nb_popasy` (3:4, 2K, 6 kredytów): Fried chicken restaurant campaign. A bride of about thirty in a white lace dress and a groom in a slightly too large grey suit stand side by side after the ceremony; instead of a bouquet she proudly holds a big paper bucket (plain, unprinted, cream white) full of very crispy golden fried chicken pieces, the groom has just taken a huge bite of a drumstick and has crumbs on his lapel. Plain strong orange backdrop (#f47a1f). They are seen from the knees up and fill the lower 65 percent, the top is empty orange.
+- `nb_ropucha_szer` (4:3, 2K, 6 kredytów): Convenience shop campaign. Six in the morning: a sleepy man of about fifty in striped flannel pyjamas, a winter coat thrown over them and bath slippers walks across a wet empty city crossing carrying a baguette under his arm, a bottle of milk and a pineapple; behind him, out of focus, dark tenement houses and one warmly lit green shop window without any sign. Blue dawn light, real street, wet asphalt. He walks in the right half, the left half is dark and calm.
+- `nb_takmaks_szer` (4:3, 2K, 6 kredytów): Off-price department store campaign. A woman of about sixty in an elegant evening gown and hiking boots stands triumphantly on top of a small mountain of folded clothes, lamps, pots and suitcases like a mountaineer on a summit, holding up a ridiculous golden table lamp in the shape of a pineapple. Plain bright signal red backdrop (#d3151d). She stands in the left half, the right half is empty red.
+- `w_ccc` (2:3, 1K, 4 kredytów): A single pair of red patent women's pumps and one lonely brown men's slipper standing next to them on a white plinth, plain bright yellow backdrop. Objects in the lower half, top half empty.
+- `w_ojo` (2:3, 1K, 4 kredytów): One mint green sneaker flying out of a plain cardboard box, laces in the air, plain dark navy backdrop. Lower two thirds, top empty navy.
+- `w_worbox` (2:3, 1K, 4 kredytów): A folded plain black heavy hoodie lying on a concrete cellar shelf between jars of pickled cucumbers without labels, hard flash. Lower two thirds, top dark empty concrete.
+- `w_lukier` (2:3, 1K, 4 kredytów): A huge bun with thick white icing slowly dripping over a black marble edge, macro, warm bakery light, near black background. Lower half, top empty black.
+- `w_uniklo` (2:3, 1K, 4 kredytów): A perfectly folded stack of plain T-shirts in twelve colours of a rainbow, one single sock lying on top, plain white backdrop. Lower two thirds, top empty white.
+- `w_manko` (2:3, 1K, 4 kredytów): A small elegant plum leather handbag hanging by its handle on a bent bare branch, hard sunlight and crisp shadow, plain light grey backdrop. Centre, top quarter empty.
+- `w_rys` (2:3, 1K, 4 kredytów): A pile of absurd cheap colourful gifts: a cactus-shaped lamp, a rubber duck in glasses, a pineapple mug, striped candles, a wooden toy lynx jumping over them, plain light mint backdrop. Lower half, top empty.
+- `w_rutyna` (2:3, 1K, 4 kredytów): A plain cream ceramic jar of body cream without label, a folded linen towel, a sprig of rosemary, morning steam, plain sage green backdrop. Lower half, top empty.
+- `w_bieda` (2:3, 1K, 4 kredytów): An elegant designer-looking red armchair cut exactly in half with a clean saw cut, sawdust on the floor, plain raspberry pink backdrop. Lower half, top empty.
+- `w_zadyszka` (2:3, 1K, 4 kredytów): A plain white running shoe without any markings lying on its side, completely exhausted, tongue hanging out like a dog's tongue, small puddle of sweat, plain cobalt blue backdrop. Lower half, top empty.
+- `w_takmaks` (2:3, 1K, 4 kredytów): A shopping basket overflowing with a trumpet, a silk scarf, a frying pan, one ski boot and a crystal vase, plain signal red backdrop. Lower half, top empty.
+- `w_bobr` (2:3, 1K, 4 kredytów): A skateboard deck of plain light wood with a neat semicircular bite gnawed out of its edge by a beaver, wood chips around it, plain petrol blue backdrop. Lower two thirds, top empty.
+- `w_popasy` (2:3, 1K, 4 kredytów): One gigantic extremely crispy piece of golden fried chicken on a small silver pedestal like a trophy, plain strong orange backdrop. Lower half, top empty.
+- `w_ropucha` (2:3, 1K, 4 kredytów): A hot dog in a bun lying in a paper tray, next to a small green porcelain toad figurine looking at it with desire, plain dark green backdrop. Lower half, top empty.
+- `w_pajton` (2:3, 1K, 4 kredytów): Neat stacks of plain coins without readable faces and a rolled up green toy snake made of felt wrapped around them, plain dark green backdrop. Lower half, top empty.
+- `w_kolacz` (2:3, 1K, 4 kredytów): A big square spiral-shaped traditional Moravian-style cake with crumble and plum jam, cut into perfect squares, on brown paper, cream backdrop. Seen from slightly above. Lower two thirds, top empty.
+- `p_boba` (2:3, 2K, 6 kredytów): Soft drink campaign. A huge glass of very fizzy dark cola with big ice cubes AND large black tapioca pearls at the bottom, a fat straw, water drops on the glass, standing in snow, low angle. Plain bright red backdrop. The glass is in the lower 65 percent, top empty red.
+- `p_tmeble` (2:3, 2K, 6 kredytów): A man in his sixties sits on a hot-pink sofa in the middle of an empty mountain meadow, holding an old corded telephone receiver, cord leading nowhere, enjoying himself. Sky is a plain pale pink. Lower 60 percent, top empty.
+- `p_ogryzek` (2:3, 2K, 6 kredytów): Minimal technology launch photograph. A single neatly eaten green apple core standing upright on a thin aluminium slab, perfectly lit from the side like a luxury gadget, plain light grey backdrop. Small in the centre, lots of empty space above.
+- `p_hmm` (2:3, 2K, 6 kredytów): Fashion chain campaign. A stylish young woman and her grandmother wear the same loud floral shirt and look at each other with deep doubt, hand on chin. Plain warm white backdrop. Lower 65 percent, top empty.
+- `p_zaraz` (2:3, 2K, 6 kredytów): Minimalist fashion campaign. A tall thin man in an oversized black suit lies asleep across three plain metal waiting-room chairs, elegant pose, plain grey backdrop, hard light. Lower 50 percent, top empty.
+- `p_ikra` (2:3, 2K, 6 kredytów): Furniture store campaign. A plain wooden table with only one leg mounted; a couple in their thirties sit on the floor among wooden boards and screws, calmly eating red caviar from a tiny jar with an Allen key. Plain strong blue backdrop, the woman wears a yellow sweater. Lower 60 percent, top empty blue.
+- `p_odlot` (2:3, 2K, 6 kredytów): Airline campaign. A smiling pensioner in a brown coat floats horizontally in the clear blue sky above white clouds, holding an ordinary open umbrella and a leather suitcase, socks visible. In the middle, top quarter empty sky.
+- `p_glodo` (2:3, 2K, 6 kredytów): Food delivery campaign. A courier cyclist seen from behind riding in heavy rain at night with a gigantic plain yellow cube backpack three times too big, from which a steaming soup tureen peeks out. Wet street bokeh. Lower 65 percent, top dark empty.
+- `p_mbanan` (2:3, 2K, 6 kredytów): Banking campaign. A serious bank adviser in a grey suit at a plain white desk holds a ripe banana to his ear as a telephone and takes notes; the customer opposite waits patiently. Plain light backdrop. Lower 60 percent, top empty.
+- `p_rudy` (2:3, 2K, 6 kredytów): Energy drink campaign. A small chubby ginger bull calf stands on the edge of a swimming-pool diving board wearing tiny swimming goggles, very determined, plain light silver-blue sky. Lower 60 percent, top empty.
+- `p_nieflix` (2:3, 2K, 6 kredytów): Streaming campaign. A family of four and a dog on a worn sofa in a dark living room, faces lit by the red glow of a screen we do not see, all people asleep with mouths open, only the dog watches with great interest. Lower 60 percent, top black and empty.
+- `p_wrobel` (2:3, 2K, 6 kredytów): Chocolate campaign. A plump sparrow stands on a broken bar of plain dark chocolate and holds a crumb in its beak, chocolate shavings, warm dark brown backdrop. Lower 55 percent, top empty brown.
+- `p_wypost` (2:3, 2K, 6 kredytów): A yellow and dark grey outdoor parcel locker wall without any markings stands alone in the middle of a rye field at sunset, one open door reveals a surprised goose sitting on a parcel. Lower 60 percent, top empty sky.
+- `p_grejfrut` (2:3, 2K, 6 kredytów): Telecom campaign. A ripe grapefruit cut into a perfect cube, juicy pink-orange flesh on the front face, on a plain black backdrop, juice drop falling, strong orange light. Centre, top 35 percent empty black.
+- `p_dekat` (2:3, 2K, 6 kredytów): Sports superstore campaign. A calm elderly couple in mismatched sports gear all at once: ski goggles, swimming ring, tennis racket, hiking boots, bicycle helmet, fishing vest, standing proudly like a family portrait. Plain medium blue backdrop. Lower 70 percent, top empty blue.
+- `p_starbak` (2:3, 2K, 6 kredytów): Coffee chain campaign. A fat fluffy bumblebee sits on the rim of a plain white takeaway coffee cup, with a moustache of milk foam, plain deep green backdrop. Lower 60 percent, top empty green.
+- `p_makdonica` (2:3, 2K, 6 kredytów): Fast food campaign. A terracotta flower pot filled with golden French fries growing like a plant, a small watering can pouring ketchup next to it, plain warm yellow backdrop. Lower 60 percent, top empty yellow.
+- `p_rozmaz` (2:3, 2K, 6 kredytów): Drugstore campaign. Portrait of a woman of about sixty laughing until tears, mascara hopelessly smeared under both eyes, red lipstick slightly outside the lips, plain white backdrop. Lower 70 percent, top empty white.
+- `p_bozenka` (2:3, 2K, 6 kredytów): Supermarket campaign. A cheerful cashier of about fifty in a plain red apron with black dots holds a huge savoy cabbage like a newborn baby, plain yellow backdrop. Lower 65 percent, top empty yellow.
+- `p_kalafiur` (2:3, 2K, 6 kredytów): Supermarket campaign. A gentleman in an elegant dark blue coat wears a whole cauliflower on his head as if it were a fur hat, haughty profile, plain pale blue backdrop. Lower 65 percent, top empty.
+- `w_slon` (2:3, 1K, 4 kredytów): A pile of absurd cheap colourful gifts: a cactus-shaped lamp, a rubber duck in glasses, a pineapple mug, striped candles, a small painted wooden toy elephant wearing swimming goggles and an inflatable ring, floating in a tiny blue paddling pool in the middle of them, plain light mint backdrop. Lower half, top empty.
+
+Każde polecenie kończyło się tym samym opisem stylu: zwykli ludzie, prawdziwe cienie, bez napisów, logo i cech znanych marek.
