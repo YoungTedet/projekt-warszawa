@@ -1,7 +1,7 @@
 // Pałac Kultury i Nauki, 237 m: bryły (kolizje, cienie). Okna, attyki, zegar i kapitele: decor/palac-kultury.js.
 // u rośnie na południe, v na zachód (Sala Kongresowa); fasada z portykiem patrzy na −v, czyli na plac Centralny.
 import { createKit, STYLE } from './kit.js';
-import { inPolygon } from '../geo/polygon.js';
+import { bounds, inPolygon } from '../geo/polygon.js';
 
 const STONE = 0xcdc1aa, TRIM = 0xdad0bb, ROOF = 0x8d8a80, GOLD = 0xd9b13c;
 export const FRAME = { x: 12.5, z: 5.7, angle: 70 };
@@ -178,9 +178,10 @@ export function clearPalac(city) {
   const A = (FRAME.angle * Math.PI) / 180, c = Math.cos(A), s = Math.sin(A), local = (x, z) => { const a = x / 100 - FRAME.x, b = z / 100 - FRAME.z; return [a * c + b * s, -a * s + b * c]; };
   const site = (u, v) => { let on = false; const P = [[-20, 90], ...HOARDING]; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > v !== P[j][1] > v && u < ((P[j][0] - P[i][0]) * (v - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) on = !on; return on; };
   const f = BUILT.find((b) => b.id === 'pkin/obrys')?.r[0], hull = f && Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2] / 100, f[i * 2 + 1] / 100]);
+  const box0 = hull && bounds(hull), inHull = (x, z) => x >= box0[0] && x <= box0[2] && z >= box0[1] && z <= box0[3] && inPolygon(x, z, [hull]); // prostokąt najpierw, bo sprawdzamy każdy metr ścieżek całego miasta
   const inside = (u, v) => (v > 83 && Math.hypot(u - DRUM.u, v - DRUM.v) < DRUM.terrace + 4) || site(u, v) || site(u - 1.2, v - 1.2) || ENDS.some(([d, wall, w, front]) => Math.abs(v - w) < 13 && (u - wall) * d > -1 && (u - front) * d < 3.6)
     || WINGS.some((w) => Math.abs(v - w.v) < 10.5 && (u - w.wall) * w.d > -1 && (u - w.front) * w.d < 3.6) || PORTICOS.some(([a, w, d]) => Math.abs(u - a) < 7.5 && (v - w) * d > -6 && (v - w) * d < 2.8)
-    || SIDE.some(([a, d]) => v > -79.5 && v < -54.8 && (u - a) * d > -5 && (u - a) * d < 2.4) || (Math.abs(u + 2) < 21 && v > -56 && v < -37) || (hull && inPolygon(FRAME.x + u * c - v * s, FRAME.z + u * s + v * c, [hull]));
+    || SIDE.some(([a, d]) => v > -79.5 && v < -54.8 && (u - a) * d > -5 && (u - a) * d < 2.4) || (Math.abs(u + 2) < 21 && v > -56 && v < -37) || (hull && inHull(FRAME.x + u * c - v * s, FRAME.z + u * s + v * c));
   const parked = (u, v) => CABINS.some(([u0, u1, v0, v1]) => u > u0 - 1.4 && u < u1 + 1.4 && v > v0 - 2.8 && v < v1 + 2.8);
   for (const t of Object.values(city.tiles)) {
     if (t.cars) t.cars = t.cars.filter((_, i) => { const k = i - (i % 3); return !parked(...local(t.cars[k], t.cars[k + 1])); }); // kontenery stoją na miejscach postojowych

@@ -96,6 +96,12 @@ export class World {
         await new Promise((r) => setTimeout(r, 0));
       }
     }
+    // Skórki elewacji: kilkanaście pól po kilkaset trójkątów, taniej w jednym wywołaniu.
+    const skins = new Map(); for (const m of this.scene.children) if (m.isMesh && /^skórki /.test(m.name) && !m.userData.lod && !m.children.length) { const k = [m.material.uuid, m.renderOrder, m.castShadow, m.receiveShadow, layout(m.geometry)].join('|'); if (!skins.has(k)) skins.set(k, []); skins.get(k).push(m); }
+    for (const part of skins.values()) {
+      const g = part.length > 1 && mergeGeometries(part.map((m) => m.geometry)); if (!g) continue; const [a] = part, m = new THREE.Mesh(g, a.material); m.name = 'skórki miasto'; m.renderOrder = a.renderOrder; m.castShadow = a.castShadow; m.receiveShadow = a.receiveShadow; m.matrixAutoUpdate = false;
+      this.scene.add(m); for (const o of part) { o.removeFromParent(); o.geometry.dispose(); }
+    }
   }
   // Ten sam model (latarnia, balkon, drzewo) stoi w kilkudziesięciu kaflach. Zamiast rysować każdy kafel osobno, zbieramy egzemplarze w jedną pulę na model,
   // wypełnianą tylko kaflami w kadrze i w zasięgu (visible i geometry ustawia updateLod). Siatki kafli zostają w scenie wyłącznie dla mapy cieni (warstwa 1).

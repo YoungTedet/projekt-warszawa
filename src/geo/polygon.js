@@ -7,8 +7,8 @@ export function signedArea(r) {
 export function inRing(x, z, r) {
   let c = false;
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const [xi, zi] = r[i], [xj, zj] = r[j];
-    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+    const a = r[i], b = r[j], zi = a[1], zj = b[1]; // bez rozpakowywania tablic: to najczęściej wołana funkcja przy wczytywaniu
+    if (zi > z !== zj > z && x < ((b[0] - a[0]) * (z - zi)) / (zj - zi) + a[0]) c = !c;
   }
   return c;
 }

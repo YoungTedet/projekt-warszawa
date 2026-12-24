@@ -18,6 +18,7 @@ export class TrafficView {
   constructor(scene, city, collision) {
     this.sim = new Traffic(city, { blocked: (x, z, y = 0) => collision.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => collision.hits(x, z, y + 0.4, r, 1) }); this.sim.seen = (x, z) => this.visible(x, z, collision);
     this.o = new THREE.Object3D(); this.group = new THREE.Group(); scene.add(this.group);
+    const ahead = () => { if (this.sim.prepare()) setTimeout(ahead, 10); }; setTimeout(ahead, 300); // chodniki całego miasta, po trochu w tle
     // Auta korzystają z tego samego stada co zaparkowane; autobusy, tramwaje i rowery mają własne pule.
     const S = this.sim; this.buses = S.cars.filter((c) => c.kind.big); this.crew = new Crew(scene); this.fleet = new CarFleet(this.group, this.crew);
     this.fleet.add(S.cars.filter((c) => !c.kind.big).map((c) => ({ sim: c, ...carLook(c.kind.id, c.tint * 13, (c.id * 37 + 11) % 1024), taxi: c.taxi, x: 1e6, z: 0, a: 0, lit: 1 })));
