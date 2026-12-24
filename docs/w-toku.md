@@ -1,6 +1,6 @@
 # Co jest w toku (24.12.2026, 12:42)
 
-Ostatni sprawdzony stan: commit `86485f7` (deska, ludzie, płynność, światło etap 2, reklamy etap 1, menu grafiki). Zmiany po nim są w trakcie i mogą być niesprawdzone.
+Ostatni sprawdzony stan: commit `e8ceeab` (deska, ludzie, płynność, światło etap 2, reklamy etap 1, menu grafiki). Zmiany po nim są w trakcie i mogą być niesprawdzone.
 
 | Część | Co zostało | Pliki |
 |---|---|---|
