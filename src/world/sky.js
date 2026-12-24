@@ -157,7 +157,7 @@ export class Sky {
     this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = this.wide ? t.fog : [200, 1100]; // bez dalekiego tła mgła zakrywa skraj mapy
     // Wspólny model światła (light.js).
     const S = new THREE.Color(t.sky).multiplyScalar(t.skyI), G = new THREE.Color(t.sun).multiplyScalar(t.sunI * Math.sin(el) * GROUND_ALBEDO), right = new THREE.Vector3(0, 1, 0).cross(this.dir).normalize(), up = this.dir.clone().cross(right), srgb = (c) => new THREE.Color(c).convertLinearToSRGB();
-    this.right = right; this.up = up; this.tone = t; this.ev = 0; u.gain.value = 1; meter.log = null;
+    this.right = right; this.up = up; this.tone = t; this.ev = 0; u.gain.value = 1; meter.log = null; meter.stale = true;
     light.kwSunDir.value.set(this.dir.x, this.dir.y, this.dir.z, t.id === 'night' ? 1 : 0); light.kwSkyLight.value.set(S.r, S.g, S.b, GROUND_ALBEDO); light.kwGround.value.set(G.r, G.g, G.b, WALL_ALBEDO / (GROUND_ALBEDO * Math.sin(el)));
     const h = srgb(t.low), g = srgb(t.glow); light.kwHaze.value.set(h.r, h.g, h.b, this.wide ? t.haze : Math.min(t.haze, 3000)); light.kwGlow.value.set(g.r, g.g, g.b, t.glowI); light.kwTone.value.set(t.tone[0], t.tone[1], t.tone[2] ?? 0, t.leaf ?? 0);
     light.kwRight.value.set(right.x, right.y, right.z, 1 / (2 * NEAR)); light.kwUp.value.set(up.x, up.y, up.z, 1 / (2 * this.reach)); light.kwShade.value.set(t.disk, this.quality ? 1 : -1, 1 / this.sizes[1], 1 / this.sizes[0]);

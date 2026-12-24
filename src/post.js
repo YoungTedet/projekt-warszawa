@@ -49,6 +49,12 @@ const SHAFT = `${DEPTH} uniform sampler2D tMap; uniform vec3 uSun; uniform float
 const METER = `${DEPTH} uniform sampler2D tMap;
   void main(){ float s = 0., n = 0.; for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) { vec2 uv = vUv + (vec2(float(x), float(y)) - 1.5) / vec2(64., 36.); float g; if (far(uv, ray(uv), g) > 1e5) continue; s += dot(textureLod(tMap, uv, 0.).rgb, vec3(0.3, 0.6, 0.1)); n++; }
     gl_FragColor = vec4(s / max(n, 1.), n / 16., 0., 1.); }`;
+// Średni logarytm jasności z tych pól, liczony na karcie. Odczyt pikseli zatrzymywał grę na kilkadziesiąt milisekund (karta musi najpierw dokończyć kolejkę),
+// a odpowiedź na pytanie „czy coś się narysowało” przychodzi bez czekania. Shader zostawia więc piksel tylko wtedy, gdy bit nr uBit wyniku jest zapalony.
+const BITS = 11, LOG0 = -9, LOG1 = 3.5; // 10 bitów wyniku i jeden: czy w kadrze jest dość czegoś poza niebem
+const TALLY = `precision highp float; uniform highp sampler2D tMap, tBack; uniform float uBit;
+  void main(){ float s = 0., w = 0.; for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++) { vec2 t = texelFetch(tMap, ivec2(i, j), 0).rg; float q = t.g * (1. - 0.6 * abs(float(i) - 7.5) / 8.) * (j < 6 ? 1. : 0.6); s += q * texelFetch(tBack, ivec2(int(t.r * 255. + 0.5), 0), 0).r; w += q; }
+    int n = int(uBit + 0.5), v = int(clamp((s / max(w, 1e-3) - (${LOG0.toFixed(1)})) / ${(LOG1 - LOG0).toFixed(1)}, 0., 1.) * 1023. + 0.5), on = n == 10 ? (w > 4. ? 1 : 0) : (v >> n) & 1; if (on == 0) discard; gl_FragColor = vec4(1.); }`;
 const FINAL = `varying vec2 vUv; uniform sampler2D tMap, tAo, tBloom, tShaft; uniform float uAo, uBloom, uLamps, uT, uSharp; uniform vec2 uPx; uniform vec4 uRays;
   void main(){
     vec4 m = texture2D(tMap, vUv); vec3 c = m.rgb;
@@ -76,6 +82,7 @@ export class Post {
     this.mUp = mat(UP, { tMap: v(null), uPx: v(new THREE.Vector2()) }, { blending: THREE.AdditiveBlending, transparent: true });
     this.mShaft = mat(SHAFT, { ...eye, tMap: v(null), uSun: v(new THREE.Vector3()), uStep: v(0), uAspect: v(1) }); this.sun = new THREE.Vector4();
     this.mMeter = mat(METER, { ...eye, tMap: v(null) }); this.tiles = new THREE.WebGLRenderTarget(16, 9, { depthBuffer: false }); this.tick = 0;
+    this.back = new THREE.DataTexture(new Float32Array(256), 256, 1, THREE.RedFormat, THREE.FloatType); this.mTally = mat(TALLY, { tMap: v(this.tiles.texture), tBack: v(this.back), uBit: v(0) }); this.dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }); this.asked = [];
     this.mFinal = mat(FINAL, { tShaft: v(null), uRays: v(new THREE.Vector4()), uSharp: v(0), uPx: v(new THREE.Vector2()), tMap: v(null), tAo: v(null), tBloom: v(null), uAo: v(1), uBloom: v(0), uLamps: worldUniforms.uLamps, uT: v(0) });
   }
   resize(w, h) {
@@ -96,13 +103,20 @@ export class Post {
     p.set(d.x, d.y, d.z, 0).applyMatrix4(this.camera.matrixWorldInverse); if (p.z > -0.05) return 0; p.applyMatrix4(this.camera.projectionMatrix); const x = p.x / p.w, v = p.y / p.w;
     this.mShaft.uniforms.uSun.value.set(x * 0.5 + 0.5, v * 0.5 + 0.5, 0); const out = Math.max(Math.abs(x), Math.abs(v)); return (0.25 + light.kwGlow.value.w) * 0.55 * (1 - THREE.MathUtils.smoothstep(out, 1, 1.8));
   }
-  // Co 12 klatek mierzy jasność kadru. Odczyt jest asynchroniczny, więc nie wstrzymuje karty; liczy się środek i dół obrazu, jak w aparacie.
+  // Co 18 klatek mierzy jasność kadru. Pytania o wszystkie bity idą w jednej klatce (rozłożone na kilka kosztowały więcej), a odpowiedzi czyta 6 klatek później,
+  // gdy już czekają. Liczy się środek i dół obrazu, jak w aparacie.
   measure() {
-    if (this.busy || this.tick++ % 12) return; const n = 16 * 9, buf = (this.buf ??= new Uint8Array(n * 4)), ev = this.r.toneMappingExposure, k = light.kwTone.value.x; if (this.backOf !== k) { this.backOf = k; this.back = toneBack(k); }
-    this.mMeter.uniforms.tMap.value = this.main.texture; this.pass(this.mMeter, this.tiles); this.busy = true;
-    this.r.readRenderTargetPixelsAsync(this.tiles, 0, 0, 16, 9, buf).then(() => {
-      let s = 0, w = 0; for (let j = 0; j < 9; j++) for (let i = 0; i < 16; i++) { const o = (j * 16 + i) * 4, q = (buf[o + 1] / 255) * (1 - 0.6 * Math.abs(i - 7.5) / 8) * (j < 6 ? 1 : 0.6); s += q * Math.log(this.back[buf[o]] / ev); w += q; }
-      meter.log = w > 4 ? s / w : null; }).catch(() => {}).finally(() => { this.busy = false; });
+    const gl = this.r.getContext(), A = this.asked, n = this.tick;
+    if (!n) {
+      const k = light.kwTone.value.x; if (this.backOf !== k) { this.backOf = k; toneBack(k).forEach((x, i) => { this.back.image.data[i] = Math.log(x); }); this.back.needsUpdate = true; }
+      this.mMeter.uniforms.tMap.value = this.main.texture; this.pass(this.mMeter, this.tiles); this.evAt = Math.log(this.r.toneMappingExposure); meter.stale = false; this.wait = true;
+      for (let i = 0; i < BITS; i++) { const q = (A[i] ??= gl.createQuery()); this.mTally.uniforms.uBit.value = i; gl.beginQuery(gl.ANY_SAMPLES_PASSED, q); this.pass(this.mTally, this.dot); gl.endQuery(gl.ANY_SAMPLES_PASSED); }
+    } else if (this.wait && n >= 6 && gl.getQueryParameter(A[BITS - 1], gl.QUERY_RESULT_AVAILABLE)) {
+      let v = 0; for (let i = 0; i < BITS - 1; i++) if (gl.getQueryParameter(A[i], gl.QUERY_RESULT)) v += 2 ** i;
+      if (!meter.stale) meter.log = gl.getQueryParameter(A[BITS - 1], gl.QUERY_RESULT) ? LOG0 + (v / 1023) * (LOG1 - LOG0) - this.evAt : null; // stale: w trakcie pomiaru zmieniła się pora dnia
+      this.wait = false;
+    }
+    this.tick = this.wait || n < 17 ? n + 1 : 0;
   }
   render() {
     const { r, camera, eye } = this;
