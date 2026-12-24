@@ -122,6 +122,17 @@ export class World {
     }
     this.fill();
   }
+  // Przygotowuje na karcie shadery wszystkiego, co stoi w scenie, zanim gracz na to spojrzy. Bez tego pierwszy obrót kamery zatrzymywał grę nawet na sekundę.
+  // Po kilka naraz, w tle; `target` = cel, do którego rysujemy miasto (od niego zależy wariant shadera), null = wprost na ekran.
+  async warm(renderer, camera, target = null) {
+    const found = new Map(); this.scene.traverse((o) => { if (!o.isMesh && !o.isPoints && !o.isLine) return; for (const m of [].concat(o.material)) { const k = [m.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, Object.keys(o.geometry.attributes).sort().join()].join('|'); if (!found.has(k)) found.set(k, o); } });
+    const list = [...new Set(found.values())];
+    for (let i = 0; i < list.length; i += 4) {
+      const old = renderer.getRenderTarget(), jobs = []; renderer.setRenderTarget(target);
+      for (const o of list.slice(i, i + 4)) { const kids = o.children; o.children = []; try { jobs.push(renderer.compileAsync(o, camera, this.scene)); } catch (e) { console.warn('Shader przygotuje się przy pierwszym użyciu:', o.name, e.message); } finally { o.children = kids; } }
+      renderer.setRenderTarget(old); await Promise.race([Promise.allSettled(jobs), new Promise((r) => setTimeout(r, 3000))]);
+    }
+  }
   // Kamera obróciła się albo przesunęła o więcej, niż wynosi zapas stożka.
   turn(x, y, z) { parkedCars.update(x, y, z, true); this.fill(); }
   // Wypełnia pule od najbliższych kafli; pula o niezmienionym składzie nie jest wysyłana na kartę.

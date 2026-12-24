@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BONE as B, J } from './rig.js';
 
 // Siatki ciała, ubrań, fryzur i dodatków dla jednej płci. Wszystkie warianty są w jednej geometrii; shader zwija te, których dana osoba nie nosi.
-export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33, fringe: 34, open: 35, watch: 36, sack: 37, trolley: 38, vee: 39 };
+export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33, fringe: 34, open: 35, watch: 36, sack: 37, trolley: 38, vee: 39, side: 40, crop: 41 };
 export const MAT = { skin: 0, head: 1, top: 2, bottom: 3, shoe: 4, hair: 5, bag: 6, dark: 7, second: 8, cap: 9, screen: 10, jacket: 11, cream: 12, wood: 13, cone: 14, lace: 15 };
 export const CHIN = 1.53;
 
@@ -12,11 +12,11 @@ const norm3 = (p, c) => { const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]], L =
 const sp = (v, n) => Math.sign(v) * Math.abs(v) ** (2 / n);
 
 class Builder {
-  constructor(q) { this.q = q; this.p = []; this.s = []; this.m = []; this.i = []; }
+  constructor(q) { this.q = q; this.p = []; this.s = []; this.m = []; this.i = []; this.u = []; this.soft = []; }
   // rows: tablica pierścieni punktów (kolejność taka, by normalna = kierunek kolejnych wierszy × kierunek w pierścieniu)
   grid(rows, { slot, mat, bind, axis = 0, girth = 0, capA = false, capB = false }) {
     const n = rows[0].length, base = this.p.length / 3;
-    const vert = (p) => { const [a, b, w] = bind(p); this.p.push(...p); this.s.push(a, b, w, slot); this.m.push(mat, axis, girth); return this.p.length / 3 - 1; };
+    const vert = (p) => { const [a, b, w] = bind(p); this.p.push(...p); this.s.push(a, b, w, slot); this.m.push(mat, axis, girth); this.u.push(0, 0, 0); return this.p.length / 3 - 1; };
     for (const r of rows) for (const p of r) vert(p);
     for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < n; k++) { const a = base + i * n + k, b = base + i * n + ((k + 1) % n), c = a + n, d = b + n; this.i.push(a, c, b, b, c, d); }
     for (const [on, i, f] of [[capA, 0, 1], [capB, rows.length - 1, 0]]) if (on) { const r = rows[i], c = vert([0, 1, 2].map((q) => r.reduce((s, p) => s + p[q], 0) / n)); for (let k = 0; k < n; k++) { const a = base + i * n + k, b = base + i * n + ((k + 1) % n); this.i.push(...(f ? [a, b, c] : [b, a, c])); } }
@@ -42,17 +42,25 @@ class Builder {
     });
     this.grid(rows, { capA: true, capB: true, ...o });
   }
+  // Pasmo włosów: wygięta wstążka widoczna z obu stron; włoski i postrzępione końce wycina shader z `aUv` (w poprzek −1…1, wzdłuż 0…1, 1 + los). Normalne są jak na czaszce, więc fryzura cieniuje się jako całość.
+  ribbon(P, N, wd, rand, { slot, mat, bind }) {
+    const base = this.p.length / 3, n = P.length, C = [-1, -0.36, 0.36, 1];
+    for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], c = P[Math.min(n - 1, i + 1)], d = norm3(c, a), m = N[i], L = norm3([m[1] * d[2] - m[2] * d[1], m[2] * d[0] - m[0] * d[2], m[0] * d[1] - m[1] * d[0]], [0, 0, 0]), u = i / (n - 1), w = wd * (0.7 + 0.3 * smooth(0, 0.3, u)) * (1 - 0.35 * smooth(0.5, 1, u));
+      for (const k of C) { const p = P[i].map((v, j) => v + L[j] * w * k + m[j] * w * 0.22 * (1 - k * k)), [x, y, q] = bind(p), g = norm3(m.map((v, j) => v + L[j] * k * 0.4), [0, 0, 0]); this.p.push(...p); this.s.push(x, y, q, slot); this.m.push(mat, 0, 0); this.u.push(k, u, 1 + rand); this.soft.push([this.p.length / 3 - 1, g]); } }
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < 3; k++) { const a = base + i * 4 + k, b = a + 1, c = a + 4, d = c + 1; this.i.push(a, c, b, b, c, d, a, b, c, b, d, c); }
+  }
   // Bryła three.js (dodatki): zachowuje jej wierzchołki.
   solid(g, o) {
     const base = this.p.length / 3, a = g.attributes.position, idx = g.index?.array ?? Array.from({ length: a.count }, (_, i) => i);
-    for (let i = 0; i < a.count; i++) { const p = [a.getX(i), a.getY(i), a.getZ(i)], [x, y, w] = o.bind(p); this.p.push(...p); this.s.push(x, y, w, o.slot); this.m.push(o.mat, o.axis ?? 0, o.girth ?? 0); }
+    for (let i = 0; i < a.count; i++) { const p = [a.getX(i), a.getY(i), a.getZ(i)], [x, y, w] = o.bind(p); this.p.push(...p); this.s.push(x, y, w, o.slot); this.m.push(o.mat, o.axis ?? 0, o.girth ?? 0); this.u.push(0, 0, 0); }
     for (const i of idx) this.i.push(base + i);
     (this.sharp ??= []).push([base, a.count, g.attributes.normal]);
   }
   build() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setIndex(this.i); g.computeVertexNormals();
     for (const [base, n, src] of this.sharp ?? []) for (let i = 0; i < n; i++) g.attributes.normal.setXYZ(base + i, src.getX(i), src.getY(i), src.getZ(i));
-    g.setAttribute('aSkin', new THREE.Float32BufferAttribute(this.s, 4)); g.setAttribute('aMat', new THREE.Float32BufferAttribute(this.m, 3)); return g;
+    for (const [i, n] of this.soft) g.attributes.normal.setXYZ(i, ...n);
+    g.setAttribute('aUv', new THREE.Float32BufferAttribute(this.u, 3)); g.setAttribute('aSkin', new THREE.Float32BufferAttribute(this.s, 4)); g.setAttribute('aMat', new THREE.Float32BufferAttribute(this.m, 3)); return g;
   }
 }
 
@@ -66,21 +74,21 @@ const torso = ([x, y, z]) => (y < 0.985 ? [B.pelvis, z < 0 ? B.thighL : B.thighR
 const hips = ([, y]) => [B.pelvis, B.spine, smooth(0.97, 1.09, y)];
 const arm = (s) => { const u = s < 0 ? B.uarmL : B.uarmR, f = u + 2, h = u + 4; return ([, y]) => (y > 1.3 ? [u, B.chest, smooth(1.372, 1.475, y) * 0.92] : y > 1.0 ? [u, f, 1 - smooth(J.elbowY - 0.055, J.elbowY + 0.055, y)] : [f, h, 1 - smooth(J.wristY - 0.025, J.wristY + 0.03, y)]); };
 const leg = (s) => { const t = s < 0 ? B.thighL : B.thighR, k = t + 2; return ([, y]) => (y > 0.7 ? [t, B.pelvis, smooth(0.84, 1.0, y)] : [t, k, 1 - smooth(J.kneeY - 0.07, J.kneeY + 0.07, y)]); };
-const skirtBind = ([, y, z]) => (y > 0.93 ? hips([0, y]) : [B.thighL, B.thighR, smooth(-0.13, 0.13, z)]);
+const skirtBind = ([x, y, z]) => (y > 0.955 ? hips([0, y]) : [B.pelvis, z < 0 ? B.thighL : B.thighR, smooth(0.955, 0.78, y) * (0.74 + 0.2 * smooth(-0.03, 0.09, x)) * (1 - 0.45 * smooth(0.11, 0.21, Math.abs(z)))]);
 
 // ---------- głowa ----------
 const HEAD = [[-0.014, 0.018, 0.034, 0.012], [-0.006, 0.03, 0.06, 0.03], [0.008, 0.04, 0.0765, 0.046], [0.025, 0.0485, 0.0825, 0.061], [0.045, 0.056, 0.0835, 0.073], [0.065, 0.0615, 0.0838, 0.083], [0.085, 0.066, 0.0842, 0.091], [0.105, 0.0695, 0.0842, 0.097], [0.125, 0.072, 0.0835, 0.101], [0.145, 0.074, 0.087, 0.1025], [0.165, 0.0748, 0.0875, 0.102], [0.185, 0.0725, 0.0825, 0.0975], [0.205, 0.0635, 0.0695, 0.086], [0.22, 0.046, 0.05, 0.064], [0.229, 0.023, 0.026, 0.034], [0.232, 0.001, 0.002, 0.002]].map(([y, w, f, b]) => [y + CHIN, w, f, b, 2.15, 0.012]);
 function features(woman) {
   const m = woman ? 0 : 1; return (p, a) => { // rysy twarzy na siatce zagęszczonej z przodu; najdrobniejsze (powieki, usta, zmarszczki) dokłada `relief` w shaderze
     let [x, y, z] = p; const h = y - CHIN, az = Math.abs(z), front = smooth(0.25, 0.7, Math.cos(a)); if (front > 0) {
-      const tip = woman ? 0.0205 : 0.0245, n = h < 0.0875 ? smooth(0.0705, 0.0815, h) * (tip - 0.002 * smooth(0.083, 0.076, h)) : tip * (1 - 0.86 * smooth(0.0875, 0.1265, h)), wd = h < 0.1 ? 0.0072 + 0.0022 * G(h - 0.082, 0.007) : 0.0056 + 0.0022 * smooth(0.112, 0.135, h), lx = clamp(1 - (az / 0.026) ** 2);
+      const tip = woman ? 0.0182 : 0.0242, n = h < 0.0875 ? (1 - (1 - clamp((h - 0.0695) / 0.017)) ** 2.6) * tip : tip * (1 - 0.86 * smooth(0.0875, 0.1265, h)), wd = h < 0.1 ? 0.0082 + 0.0022 * G(h - 0.082, 0.007) : 0.0068 + 0.0022 * smooth(0.112, 0.135, h), lx = clamp(1 - (az / 0.026) ** 2);
       x += front * (n * G(z, wd) + (0.0072 + 0.001 * m) * G(az - 0.0122, 0.0038) * G(h - 0.0792, 0.0052) // nos i skrzydełka
         - 0.0118 * G(h - 0.1205, 0.0095) * G(az - 0.029, 0.0125) - 0.003 * G(h - 0.112, 0.01) * G(az - 0.0165, 0.006) + 0.0062 * G(h - 0.1192, 0.0068) * G(az - 0.0318, 0.0102) // oczodół, kącik i gałka pod powiekami
         + (0.0022 + 0.0034 * m) * G(h - 0.1385, 0.0062) * G(az - 0.027, 0.017) + 0.0045 * G(h - 0.0955, 0.0125) * G(az - 0.045, 0.012) - 0.003 * G(h - 0.066, 0.014) * G(az - 0.05, 0.012) // łuk brwiowy, kość i zapadnięcie policzka
         + (0.0046 + 0.0012 * (1 - m)) * G(h - 0.0563, 0.0036) * lx + 0.0060 * G(h - 0.0468, 0.0042) * lx ** 0.7 - 0.0042 * G(h - 0.0520, 0.0014) * lx ** 0.4 + 0.0028 * G(h - 0.0535, 0.012) * G(z, 0.024) - 0.0018 * G(z, 0.0028) * G(h - 0.0645, 0.005) // usta i rynienka
         - 0.0046 * G(h - 0.0365, 0.0052) * G(z, 0.02) + 0.0066 * G(h - 0.0165, 0.0098) * G(z, 0.0135 + 0.005 * m) - 0.0025 * G(h - 0.155, 0.02) * G(az - 0.056, 0.012)); // dołek pod wargą, broda, skronie
     }
-    z *= woman ? 1 - 0.075 * (1 - smooth(0.015, 0.09, h)) : 1 + 0.035 * G(h - 0.034, 0.018); // drobniejsza albo szersza żuchwa
+    z *= woman ? 1 - 0.125 * (1 - smooth(0.012, 0.092, h)) + 0.025 * G(h - 0.092, 0.014) * front : 1 + 0.035 * G(h - 0.034, 0.018); // drobniejsza albo szersza żuchwa
     return [x, y, z];
   };
 }
@@ -111,18 +119,28 @@ function head(b, woman) {
   // Kosmyki: wstążki o trójkątnym przekroju prowadzone po czaszce, dzięki nim fryzura ma pasma i nierówny brzeg (tylko z bliska).
   const mid = [0.004, CHIN + 0.115, 0], rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const project = (v) => { const d = norm3(v, mid); let lo = 0.03, hi = 0.17; for (let i = 0; i < 13; i++) { const t = (lo + hi) / 2, h = mid[1] + d[1] * t - CHIN, x = mid[0] + d[0] * t - 0.012, inside = h < 0.2318 && (Math.abs(x) / at(h, x > 0 ? 2 : 3)) ** 2.15 + (Math.abs(d[2] * t) / at(h, 1)) ** 2.15 < 1; if (inside) lo = t; else hi = t; } return [mid.map((c, i) => c + d[i] * lo), d]; };
-  const lock = (P, N, wd, slot, bind = fix(B.head)) => { const n = P.length; b.grid(P.map((p, i) => { const a = P[Math.max(0, i - 1)], c = P[Math.min(n - 1, i + 1)], d = norm3(c, a), m = N[i], L = norm3([m[1] * d[2] - m[2] * d[1], m[2] * d[0] - m[0] * d[2], m[0] * d[1] - m[1] * d[0]], [0, 0, 0]), u = i / (n - 1), w = wd * (0.45 + 0.55 * smooth(0, 0.3, u)) * (1 - 0.93 * smooth(0.45, 1, u)); return [-1, 0, 1].map((k) => p.map((v, j) => v + L[j] * w * k + (k ? -0.0008 : w * 0.42) * m[j])); }), { slot, mat: MAT.hair, bind }); };
-  // Strzyżenie: korzenie rozłożone równo po czaszce, `flow` daje kierunek czesania, `up` odstawanie nad powłoką.
-  const comb = (slot, count, { flow, up, len, wide, floor = 0 }) => { if (q) return; for (let i = 0; i < count; i++) { const y = 1 - 1.12 * ((i + 0.5) / count), r = Math.sqrt(Math.max(0, 1 - y * y)), g = i * 2.39996, d0 = [r * Math.cos(g), y, r * Math.sin(g)]; let [p, d] = project(mid.map((c, j) => c + d0[j] * 0.1)); const h = p[1] - CHIN, wa = Math.atan2(p[2], p[0] - 0.012); if (h < hairline(wa) + 0.004 + floor) continue; const n = 4, P = [], N = [], j1 = rnd() - 0.5, j2 = rnd() - 0.5, L = len(h, wa) * (0.75 + 0.5 * rnd());
-      for (let k = 0; k < n; k++) { const u = k / (n - 1), hh = p[1] - CHIN, a = Math.atan2(p[2], p[0] - 0.012), o = up(Math.max(hh, h - 0.02), a, p, u) + 0.0012 * j1; P.push(p.map((v, j) => v + d[j] * o)); N.push(d); const f = norm3(flow(p, d, j1, j2, u), [0, 0, 0]), dn = f[0] * d[0] + f[1] * d[1] + f[2] * d[2]; [p, d] = project(p.map((v, j) => v + (f[j] - d[j] * dn) * (L / (n - 1)))); } lock(P, N, wide * (0.7 + 0.6 * rnd()), slot); } };
+  const lock = (P, N, wd, slot, bind = fix(B.head)) => b.ribbon(P, N, wd, rnd(), { slot, mat: MAT.hair, bind });
+  // Strzyżenie: korzenie rozłożone równo po czaszce, `flow` daje kierunek czesania, `up` odstawanie nad skórą, `skip` pomija miejsca.
+  const comb = (slot, count, { flow, up, len, wide, floor = 0, skip = () => false, n = 5 }) => { if (q) return; for (let i = 0; i < count; i++) { const y = 1 - 1.12 * ((i + 0.5) / count), r = Math.sqrt(Math.max(0, 1 - y * y)), g = i * 2.39996, d0 = [r * Math.cos(g), y, r * Math.sin(g)]; let [p, d] = project(mid.map((c, j) => c + d0[j] * 0.1)); const h = p[1] - CHIN, wa = Math.atan2(p[2], p[0] - 0.012); if (h < hairline(wa) + 0.003 + floor || skip(h, wa, p)) continue; const P = [], N = [], j1 = rnd() - 0.5, j2 = rnd() - 0.5, L = len(h, wa) * (0.75 + 0.5 * rnd());
+      for (let k = 0; k < n; k++) { const u = k / (n - 1), hh = p[1] - CHIN, a = Math.atan2(p[2], p[0] - 0.012), o = up(Math.max(hh, h - 0.02), a, p, u) + 0.0018 * j1; P.push(p.map((v, j) => v + d[j] * o)); N.push(d); const f = norm3(flow(p, d, j1, j2, u), [0, 0, 0]), dn = f[0] * d[0] + f[1] * d[1] + f[2] * d[2]; [p, d] = project(p.map((v, j) => v + (f[j] - d[j] * dn) * (L / (n - 1)))); } lock(P, N, wide * (0.75 + 0.5 * rnd()), slot); } };
   const flat = (th, top) => (h) => th + (top - th) * smooth(0.13, 0.225, h);
-  // Męska krótka: boki przy skórze, góra dłuższa, przód uniesiony. Damska pod upięcie: gładka z przedziałkiem.
-  cap(SLOT.short, (h, a) => 0.0035 + 0.0065 * smooth(0.11, 0.17, h) + 0.012 * smooth(0.165, 0.215, h) + 0.009 * smooth(1.1, 0.35, Math.abs(a)) * smooth(0.168, 0.2, h) + 0.0055 * (curl(a, h, 6) - 0.4) * smooth(0.12, 0.19, h), { rough: 0.002, kind: 0.01 });
-  comb(SLOT.short, 210, { len: (h) => 0.024 + 0.03 * smooth(0.15, 0.2, h), wide: 0.0078, flow: (p, d, a, c) => { const t = smooth(0.45, 0.85, d[1]); return [0.85 * t - 0.35 * (1 - t) + a * 0.5, -(1 - t) + 0.05, 0.38 * t + c * 0.6]; }, up: (h, a, p, u) => 0.0035 + 0.0065 * smooth(0.11, 0.17, h) + 0.012 * smooth(0.165, 0.215, h) + 0.009 * smooth(1.1, 0.35, Math.abs(a)) * smooth(0.168, 0.2, h) + 0.0035 + 0.018 * u * u * smooth(0.125, 0.18, h) });
-  comb(SLOT.curly, 200, { len: () => 0.03, wide: 0.0068, flow: (p, d, a, c, u) => [Math.sin(a * 12 + u * 2) * 0.45 + d[0] * 0.8, -0.8, Math.sin(c * 14 + u * 2.2) * 0.5 + d[2] * 0.8], up: (h, a, p, u) => 0.0205 + 0.016 * smooth(0.12, 0.22, h) + 0.005 * Math.sin(u * Math.PI) - 0.007 * u * u });
-  comb(SLOT.crown, 90, { len: (h) => 0.05, wide: 0.0062, floor: 0.006, flow: (p, d, a) => [-0.45 + a * 0.3, -0.5, Math.sign(p[2] - 0.014) * smooth(0.3, 0.95, d[1]) + 0.12 * a], up: (h, a, p) => 0.0095 + 0.008 * smooth(0.13, 0.2, h) - 0.0065 * G(p[2] - 0.014, 0.006) * smooth(0.185, 0.215, h) });
-  if (q < 2) cap(SLOT.curly, (h, a, p) => 0.02 + 0.016 * smooth(0.12, 0.22, h) + 0.010 * Math.sin(p[0] * 150 + Math.sin(p[2] * 90) * 1.5) * Math.sin(p[1] * 140 + p[0] * 60) * Math.sin(p[2] * 150 + p[1] * 50), { rough: 0.006, kind: 0.01 });
-  cap(SLOT.crown, (h, a, p) => 0.008 + 0.008 * smooth(0.13, 0.2, h) - 0.0075 * G(p[2] - 0.014, 0.006) * smooth(0.185, 0.215, h) * smooth(-0.05, 0.02, p[0]) + 0.003 * (curl(a, h, 5) - 0.4), { kind: 0.01 });
+  // Męskie: krótka z grzywką w bok, z przedziałkiem i mocno podgolona. Pasma leżą, tylko lekko się unoszą w połowie długości.
+  const top = (h) => smooth(0.165, 0.212, h), rise = (u, k) => k * Math.sin(Math.PI * Math.min(1, u * 0.95 + 0.08));
+  const shortT = (h, a) => 0.0032 + 0.005 * smooth(0.115, 0.17, h) + 0.0085 * top(h) + 0.006 * smooth(1.1, 0.3, Math.abs(a)) * smooth(0.168, 0.2, h);
+  cap(SLOT.short, (h, a) => shortT(h, a) - 0.001, { rough: 0.0012, kind: 0.01 });
+  comb(SLOT.short, 270, { len: (h) => 0.026 + 0.032 * top(h), wide: 0.0095, flow: (p, d, a, c) => { const t = smooth(0.45, 0.85, d[1]); return [0.75 * t - 0.3 * (1 - t) + a * 0.45, -(1 - t) + 0.05, 0.55 * t + c * 0.5]; }, up: (h, a, p, u) => shortT(h, a) + 0.001 + rise(u, 0.0025 + 0.0055 * top(h)) });
+  const part = 0.034, sideT = (h, a, p) => 0.0035 + 0.005 * smooth(0.11, 0.165, h) + 0.0095 * top(h) * (1 - 0.8 * G(p[2] - part, 0.007)) + 0.0065 * smooth(0.9, 0.2, Math.abs(a + 0.15)) * smooth(0.168, 0.2, h);
+  cap(SLOT.side, (h, a, p) => sideT(h, a, p) - 0.001, { rough: 0.001, kind: 0.01 });
+  comb(SLOT.side, 270, { len: (h) => 0.028 + 0.044 * top(h), wide: 0.0098, flow: (p, d, a, c) => { const t = smooth(0.4, 0.8, d[1]), s = p[2] < part ? -1 : 1; return [(p[0] > 0.02 ? 0.28 : -0.25) * t - 0.45 * (1 - t) + a * 0.22, -(1 - t) * 0.9 - 0.02, s * t + c * 0.2]; }, up: (h, a, p, u) => sideT(h, a, p) + 0.001 + rise(u, 0.0015 + 0.004 * top(h)) });
+  const cropT = (h, a) => 0.0018 + 0.0022 * smooth(0.13, 0.172, h) + 0.0075 * smooth(0.17, 0.205, h);
+  cap(SLOT.crop, (h, a) => cropT(h, a) - 0.0005, { rough: 0.0008, kind: 0.01 });
+  comb(SLOT.crop, 300, { len: () => 0.03, wide: 0.0082, skip: (h) => h < 0.168, flow: (p, d, a, c) => [1, -0.1, c * 0.7 + p[2] * 2], up: (h, a, p, u) => cropT(h, a) + 0.001 + rise(u, 0.005) });
+  comb(SLOT.curly, 230, { len: () => 0.034, wide: 0.0105, n: 6, flow: (p, d, a, c, u) => [Math.sin(a * 12 + u * 5) * 0.75 + d[0] * 0.6, -0.7, Math.sin(c * 14 + u * 5.2) * 0.8 + d[2] * 0.6], up: (h, a, p, u) => 0.0165 + 0.014 * smooth(0.12, 0.22, h) + rise(u, 0.0065) - 0.004 * u });
+  // Damska gładka z przedziałkiem (pod długie, kok i kucyk).
+  const crownT = (h, p) => 0.0055 + 0.0075 * smooth(0.13, 0.2, h) - 0.0068 * G(p[2] - 0.014, 0.0055) * smooth(0.185, 0.215, h) * smooth(-0.06, 0.0, p[0]);
+  comb(SLOT.crown, 190, { len: () => 0.075, wide: 0.0105, floor: 0.002, flow: (p, d, a) => [-0.5 + a * 0.2, -0.55, Math.sign(p[2] - 0.014) * smooth(0.3, 0.95, d[1]) + 0.08 * a], up: (h, a, p, u) => crownT(h, p) + 0.0012 + rise(u, 0.0014) });
+  if (q < 2) cap(SLOT.curly, (h, a, p) => 0.017 + 0.014 * smooth(0.12, 0.22, h) + 0.006 * Math.sin(p[0] * 150 + Math.sin(p[2] * 90) * 1.5) * Math.sin(p[1] * 140 + p[0] * 60) * Math.sin(p[2] * 150 + p[1] * 50), { rough: 0.004, kind: 0.01 });
+  cap(SLOT.crown, (h, a, p) => crownT(h, p), { kind: 0.01 });
   // Długie włosy: płaszcz kosmyków od skroni przez kark; dół każdego kosmyka kończy się na innej wysokości.
   const fall = (slot, bottom, spread, thick, kind) => {
     const n = [13, 6, 3][q], sg = [30, 9, 5][q], R = [], top = 0.186; for (let i = 0; i <= n; i++) {
@@ -132,14 +150,16 @@ function head(b, woman) {
         const x = p[0] * g + back; out.push([x + k0 * (0.0085 + Math.max(0.002, T)), CHIN + h, p[2] * g + k1 * (0.0085 + Math.max(0.002, T))]); inn.push([x + k0 * 0.001, CHIN + h, p[2] * g + k1 * 0.001]);
       } R.push([...out, ...inn.reverse()]); }
     const hang = ([, y]) => [B.head, B.chest, 0.75 * (1 - smooth(1.37, 1.53, y))]; b.grid(R, { slot, mat: MAT.hair, bind: hang, capA: true, axis: kind });
-    if (!q) for (let i = 0; i < 58; i++) { const a0 = Math.PI + (((i + 0.5) / 58) * 2 - 1) * 1.62, w = rnd(), wave = 0.05 + 0.07 * rnd(), end = bottom - CHIN + 0.05 * w * w * (kind > 0.025 ? 0.35 : 1) - 0.004, P = [], N = [], n = kind > 0.025 ? 5 : 7; for (let k = 0; k < n; k++) { const u = k / (n - 1), h = 0.178 - 0.02 * w - u * (0.178 - 0.02 * w - end), a = a0 + wave * Math.sin(u * 5 + w * 6) - 0.12 * Math.sin(a0) * smooth(0.05, -0.1, h), p = point(Math.max(0.045, h), a), g = 1 + spread * smooth(0.07, -0.1, h) + 0.012 * Math.sin(h * 46 + a * 2), c = Math.cos(a), s = Math.sin(a), o = 0.0115 + thick * (0.35 + 0.65 * smooth(0, 0.12, 1 - u)) * (1 - 0.6 * (Math.abs(a0 - Math.PI) / 1.62) ** 5); P.push([p[0] * g + (h < 0.05 ? (0.05 - h) * -0.1 : 0) + c * o, CHIN + h, p[2] * g + s * o]); N.push([c, 0, s]); } lock(P, N, 0.0058 + 0.004 * w, slot, hang); }
+    if (!q) for (let i = 0; i < 84; i++) { const lay = i % 2, a0 = Math.PI + (((i + 0.5) / 84) * 2 - 1) * 1.7, w = rnd(), wave = (0.03 + 0.05 * rnd()) * (kind > 0.025 ? 0.6 : 1), h0 = 0.224 - 0.045 * w, end = bottom - CHIN + (0.045 * w * w + 0.03 * lay) * (kind > 0.025 ? 0.3 : 1) - 0.012, P = [], N = [], n = kind > 0.025 ? 6 : 9; for (let k = 0; k < n; k++) { const u = k / (n - 1), h = h0 - u * (h0 - end), a = a0 + wave * Math.sin(u * 6 + w * 6) - 0.10 * Math.sin(a0) * smooth(0.05, -0.1, h), p = point(Math.max(0.045, h), a), g = 1 + spread * smooth(0.07, -0.1, h) + 0.012 * Math.sin(h * 46 + a * 2), c = Math.cos(a), s = Math.sin(a), o = 0.0105 + 0.003 * lay + 0.002 * w + thick * (0.25 + 0.75 * smooth(0, 0.4, u)) * (1 - 0.6 * (Math.abs(a0 - Math.PI) / 1.7) ** 5) * (1 - 0.25 * smooth(0.8, 1, u)); P.push([p[0] * g + (h < 0.05 ? (0.05 - h) * -0.1 : 0) + c * o, CHIN + h, p[2] * g + s * o]); N.push([c, 0.12, s]); } lock(P, N, 0.0125 + 0.005 * w, slot, hang); }
   };
   fall(SLOT.long, 1.335, 0.12, 0.017, 0.02); fall(SLOT.bob, 1.497, 0.07, 0.022, 0.03);
   // Grzywka zaczesana na bok.
   if (q < 2) { const n = q ? 3 : 6, sg = q ? 8 : 20, R = []; for (let i = 0; i <= n; i++) { const u = i / n, out = [], inn = []; for (let k = 0; k <= sg; k++) { const t = (k / sg) * 2 - 1, a = t, h = 0.138 + 0.01 * t * t + 0.008 * t + u * 0.062, p = point(Math.min(0.225, h), a), c = [0.004, CHIN + 0.115, 0], d = norm3(p, c), T = 0.006 + 0.008 * u + 0.004 * curl(a, h, 7); out.push(p.map((v, j) => v + d[j] * T)); inn.push(p.map((v, j) => v + d[j] * 0.002)); } R.push([...out, ...inn.reverse()]); } b.grid(R, { slot: SLOT.fringe, mat: MAT.hair, bind: fix(B.head), axis: 0.04 });
-    if (!q) for (let i = 0; i < 34; i++) { const t = ((i + 0.5) / 34) * 2 - 1, w = rnd(), P = [], N = []; for (let k = 0; k < 5; k++) { const u = k / 4, h = 0.203 - u * (0.203 - 0.138 - 0.014 * t * t - 0.009 * t - 0.013 * w), a = t * (0.86 + 0.16 * u) + 0.05 * u, p = point(Math.min(0.225, h), a), d = norm3(p, mid), T = 0.0165 - 0.007 * u + 0.002 * w; P.push(p.map((v, j) => v + d[j] * T)); N.push(d); } lock(P, N, 0.0088 + 0.005 * w, SLOT.fringe); } }
+    if (!q) for (let i = 0; i < 40; i++) { const t = ((i + 0.5) / 40) * 2 - 1, w = rnd(), P = [], N = []; for (let k = 0; k < 5; k++) { const u = k / 4, h = 0.206 - u * (0.206 - 0.136 - 0.014 * t * t - 0.009 * t - 0.010 * w), a = t * (0.84 + 0.18 * u) + 0.09 * u * (w - 0.3), p = point(Math.min(0.225, h), a), d = norm3(p, mid), T = 0.0135 - 0.005 * u + 0.003 * w; P.push(p.map((v, j) => v + d[j] * T)); N.push(d); } lock(P, N, 0.0115 + 0.004 * w, SLOT.fringe); } }
   if (q < 2) {
     b.tube([[-0.1, 1.7, 0], [-0.135, 1.695, 0], [-0.155, 1.65, 0], [-0.15, 1.58, 0], [-0.14, 1.5, 0], [-0.135, 1.42, 0], [-0.13, 1.37, 0]], [[0.012, 0.012], [0.017, 0.016], [0.024, 0.023], [0.029, 0.026], [0.027, 0.022], [0.018, 0.014], [0.004, 0.004]], 10, { soft: 3, slot: SLOT.tail, mat: MAT.hair, bind: ([, y]) => [B.head, B.chest, 0.6 * (1 - smooth(1.38, 1.6, y))] });
+    if (!q) { for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2 * 5, w = rnd(), c = Math.cos(a), s = Math.sin(a), Q = [[-0.098, 1.7], [-0.137, 1.7], [-0.16, 1.655], [-0.156, 1.58], [-0.146, 1.5], [-0.14, 1.42], [-0.136, 1.345 + 0.05 * w * w]], P = [], N = []; Q.forEach(([x, y], k) => { const r = [0.013, 0.017, 0.024, 0.029, 0.027, 0.02, 0.011][k], t = k < 2 ? 1 : 0; P.push([x + (t ? 0 : c * r), y + (t ? c * r : 0), s * r + 0.006 * Math.sin(k * 1.1 + w * 6)]); N.push(t ? [0, c, s] : [c, 0.05, s]); }); lock(P, N, 0.0125, SLOT.tail, ([, y]) => [B.head, B.chest, 0.6 * (1 - smooth(1.38, 1.6, y))]); }
+      for (let i = 0; i < 30; i++) { const w = rnd(), a0 = rnd() * 6.3, tilt = (rnd() - 0.5) * 1.5, P = [], N = []; for (let k = 0; k < 6; k++) { const a = a0 + k * 0.42, e = Math.sin(tilt) * 0.9, n = norm3([Math.cos(a) * Math.cos(tilt), Math.sin(a) * Math.cos(tilt) + 0.15 * Math.sin(k + w * 6), e], [0, 0, 0]), r = 0.0405 + 0.004 * Math.sin((k / 5) * Math.PI); P.push([-0.088 + n[0] * r * 0.88, 1.722 + n[1] * r * 0.97, n[2] * r * 1.06]); N.push(n); } lock(P, N, 0.0095, SLOT.bun); } }
     b.solid(new THREE.SphereGeometry(0.041, q ? 7 : 12, q ? 5 : 9).scale(0.85, 0.95, 1.05).translate(-0.088, 1.722, 0), { slot: SLOT.bun, mat: MAT.hair, bind: fix(B.head) });
   }
   // Czapka z daszkiem, kapelusz, okulary, słuchawki.
@@ -148,9 +168,11 @@ function head(b, woman) {
   if (q < 2) { for (const [z, len] of [[0, 0.075], [0.036, 0.062], [-0.036, 0.062]]) for (const t of [-0.55, 0.25, 0.95]) b.solid(new THREE.SphereGeometry(1, 8, 5).scale(len * 0.42, 0.006, 0.0085).rotateZ(-t * 0.75).translate(0.0 + Math.sin(t * 0.75) * 0.128, CHIN + 0.132 + Math.cos(t * 0.75) * 0.147 - Math.abs(z) * 0.35, z), { slot: SLOT.helmet, mat: MAT.dark, bind: fix(B.head) });
     for (const s of [-1, 1]) for (const x of [0.045, -0.03]) b.tube([[x, CHIN + 0.15, s * 0.081], [x * 0.5 + 0.012, CHIN + 0.055, s * 0.071], [0.03, CHIN - 0.004, s * 0.038], [0.036, CHIN - 0.017, 0]], [0.0065, 0.002], 4, { slot: SLOT.helmet, mat: MAT.dark, bind: fix(B.head) }); }
   const brimLine = () => 0.158; cap(SLOT.cap, (h, a) => 0.0115 + 0.0075 * smooth(0.15, 0.215, h) + 0.008 * smooth(1.3, 0.2, Math.abs(a)) * smooth(0.165, 0.2, h) * smooth(0.232, 0.21, h), { line: brimLine, from: 0.14, mat: MAT.cap, cut: 0.003, rows: [9, 5, 3][q] });
-  { const n = q ? 5 : 10, R = [0, 1].map((e) => Array.from({ length: (n + 1) * 2 }, (_, k) => { const top = k <= n, i = top ? k : 2 * n + 1 - k, t = (i / n - 0.5) * 2, x = 0.062 + (1 - t * t) * 0.042 + e * (0.066 * Math.sqrt(1 - 0.72 * t * t)); return [x, CHIN + 0.162 - e * 0.017 - t * t * 0.012 + (top ? 0.003 : -0.003), t * 0.074]; })); b.grid(R, { slot: SLOT.cap, mat: MAT.cap, bind: fix(B.head), capB: true }); b.grid([...R].reverse(), { slot: SLOT.cap, mat: MAT.cap, bind: fix(B.head) }); }
+  { const n = q ? 5 : 10, R = [0, 1].map((e) => Array.from({ length: (n + 1) * 2 }, (_, k) => { const top = k <= n, i = top ? k : 2 * n + 1 - k, t = (i / n - 0.5) * 2, x = 0.062 + (1 - t * t) * 0.042 + e * (0.066 * Math.sqrt(1 - 0.72 * t * t)); return [x, CHIN + 0.162 - e * 0.017 - t * t * 0.012 + (top ? 0.003 : -0.003) - t * t * t * t * 0.006, t * 0.069]; })); b.grid(R, { slot: SLOT.cap, mat: MAT.cap, bind: fix(B.head), capB: true }); b.grid([...R].reverse(), { slot: SLOT.cap, mat: MAT.cap, bind: fix(B.head) }); }
   if (q < 2) {
-    cap(SLOT.hat, flat(0.0135, 0.032), { line: brimLine, from: 0.14, mat: MAT.cap, cut: 0.003, rows: 5 });
+    const crown = [[0.152, 0.084, 0.0985, 0.108], [0.178, 0.0835, 0.0975, 0.107], [0.205, 0.0805, 0.0900, 0.103], [0.226, 0.0755, 0.0815, 0.097], [0.240, 0.0675, 0.0725, 0.087], [0.2475, 0.0540, 0.0580, 0.071], [0.2500, 0.0340, 0.0360, 0.046], [0.2490, 0.002, 0.002, 0.003]].map(([y, w, f, k]) => [y + CHIN, w, f, k, 2.15, 0.010]);
+    b.loft(crown, q ? 12 : 30, { slot: SLOT.hat, mat: MAT.cap, bind: fix(B.head) }); // główka kapelusza: proste boki, zaokrąglona góra
+    if (!q) b.loft([[0.1605, 0.0856, 0.1000, 0.1096], [0.162, 0.0864, 0.1010, 0.1104], [0.179, 0.0856, 0.0998, 0.1094], [0.1805, 0.084, 0.098, 0.1078]].map(([y, w, f, k]) => [y + CHIN, w, f, k, 2.15, 0.010]), 30, { slot: SLOT.hat, mat: MAT.dark, bind: fix(B.head) }); // wstążka
     const brim = new THREE.LatheGeometry([[0.07, 0.165], [0.12, 0.158], [0.17, 0.146], [0.172, 0.142], [0.12, 0.152], [0.07, 0.158]].map(([r, y]) => new THREE.Vector2(r, y)), q ? 12 : 26).scale(1.05, 1, 0.98).translate(0.0, CHIN, 0); b.solid(brim, { slot: SLOT.hat, mat: MAT.cap, bind: fix(B.head) });
     for (const s of [-1, 1]) {
       // Oprawa i soczewka: zaokrąglony prostokąt lekko wygięty wokół twarzy.
@@ -169,7 +191,7 @@ function head(b, woman) {
 export function buildBody(woman, q) {
   const b = new Builder(q), T = SLOT, M = MAT, near = q === 0, k = woman ? 0.9 : 1;
   head(b, woman);
-  b.loft([[1.395, 0.07, 0.05, 0.06, 2, -0.018], [1.43, 0.08, 0.055, 0.064, 2, -0.017], [1.455, 0.069, 0.054, 0.061, 2, -0.014], [1.485, 0.058, 0.052, 0.058, 2, -0.01], [1.53, 0.0545, 0.055, 0.057, 2, -0.004], [1.565, 0.055, 0.056, 0.059, 2, 0]].map((r) => r.map((v, i) => (i > 0 && i < 4 ? v * (woman ? (i === 1 ? 0.76 : 0.84) : i === 1 ? 0.87 : 0.98) : v))), 18, { slot: T.base, mat: M.skin, bind: torso });
+  b.loft([[1.395, 0.07, 0.05, 0.06, 2, -0.018], [1.43, 0.08, 0.055, 0.064, 2, -0.017], [1.455, 0.069, 0.054, 0.061, 2, -0.014], [1.485, 0.058, 0.052, 0.058, 2, -0.01], [1.53, 0.0545, 0.055, 0.057, 2, -0.004], [1.565, 0.055, 0.056, 0.059, 2, 0]].map((r) => r.map((v, i) => (i > 0 && i < 4 ? v * (woman ? (i === 1 ? 0.91 : 0.92) : i === 1 ? 1.06 : 1.04) : v))), 18, { slot: T.base, mat: M.skin, bind: torso });
 
   // Tułów: luźna góra (koszulka/koszula), marynarka, bluzka bez rękawów.
   const bust = (p, a) => { if (!woman || Math.cos(a) <= 0) return p; const e = 0.021 * G(p[1] - 1.262, 0.042) * G(Math.abs(p[2]) - 0.066, 0.04); return [p[0] + e, p[1], p[2]]; };
@@ -185,21 +207,17 @@ export function buildBody(woman, q) {
   if (q < 2) b.loft([...under, ...trunk].map(grow(0.003)), near ? 40 : 28, { slot: T.shirt, mat: M.top, bind: torso, girth: 1, shape: near ? drape : crew });
   b.loft([[0.79, 0.186, 0.127, 0.14, 2.5], ...trunk.map(grow(0.011)).map((r) => (r[0] > 1 && r[0] < 1.2 ? [r[0], r[1] + (woman ? 0.008 : 0.003), ...r.slice(2)] : r))], 26, { slot: T.jacket, mat: M.jacket, bind: torso, girth: 1, shape: bust });
   if (q < 2) { // odsłonięte ramiona i dekolt
-    b.loft(trunk.filter((r) => r[0] > 1.2 && r[0] < 1.462).map(grow(-0.006)), 24, { slot: T.bust, mat: M.skin, bind: torso, girth: 1, shape: bust });
+    b.loft(trunk.filter((r) => r[0] > 1.2 && r[0] < 1.462).map(grow(-0.0115)), 24, { slot: T.bust, mat: M.skin, bind: torso, girth: 1, shape: bust });
     b.loft([...(near ? [[trunk[0][0] + 0.014, ...trunk[0].slice(1).map((v, i) => (i < 3 ? v - 0.007 : v))]] : []), ...trunk.filter((r) => r[0] < 1.45)].map(grow(-0.001)), 28, { slot: T.tank, mat: M.top, bind: torso, girth: 1, shape: near ? drape : bust, sub: near ? 4 : 1 }); // dekolt i pachy wycina shader (`tank` w human.js)
     // Kołnierzyk rozpięty pod szyją: stójka i wyłożone skrzydła z rogami, przekrój prowadzony wokół karku.
     const ck = woman ? 0.9 : 1.03, cn = q ? 9 : 25, open = 0.42, rows = Array.from({ length: cn }, (_, i) => { const t = (i / (cn - 1)) * 2 - 1, a = Math.PI + t * (Math.PI - open), c = Math.cos(a), z = Math.sin(a), f = smooth(0.55, 1, Math.abs(t)), y = 1.462 - 0.03 * f, R = (r, dy) => [-0.012 + c * r * (c > 0 ? 0.93 : 1.0) * ck + 0.012 * f, y + dy, z * r * ck]; const pt = smooth(0.8, 1, Math.abs(t)); return [R(0.064, -0.004), R(0.0615, 0.03), R(0.066, 0.036), R(0.073 + 0.004 * f, 0.026), R(0.087 + 0.006 * f, -0.01 - 0.026 * pt), R(0.083 + 0.006 * f, -0.012 - 0.026 * pt), R(0.069, 0.018)]; });
     b.grid(rows, { slot: T.collar, mat: M.second, bind: torso, capA: true, capB: true });
-    // Skóra w rozpięciu koszuli i dekolt w serek: łaty tuż nad materiałem.
-    for (const [slot, y0, wd, mat] of [[T.open, 1.36, 0.36, M.skin], [T.vee, 1.352, 0.52, M.skin]]) { const n = q ? 3 : 7, m = q ? 4 : 9, R = [], at = (y) => { let i = 0; while (i < trunk.length - 2 && trunk[i + 1][0] < y) i++; const t = clamp((y - trunk[i][0]) / (trunk[i + 1][0] - trunk[i][0])), k = (j, d = 0) => (trunk[i][j] ?? d) + ((trunk[i + 1][j] ?? d) - (trunk[i][j] ?? d)) * t; return { w: k(1), f: k(2), cx: k(5, 0), e: k(4, 2) }; };
-      for (let i = 0; i <= n; i++) { const y = y0 + (trunk.at(-1)[0] + 0.004 - y0) * (i / n), S = at(y), hw = Math.min(0.047, (y - y0) * wd + 0.0008), row = []; for (const e of [0, 1]) for (let j = 0; j <= m; j++) { const z = ((e ? m - j : j) / m * 2 - 1) * hw, x = S.cx + S.f * Math.max(0, 1 - Math.abs(z / S.w) ** S.e) ** (1 / S.e), u = bust([x, y, z], 0), dy = -smooth(1.4, 1.458, y) * 0.03; row.push([u[0] + (e ? -0.006 : 0.0048), y + dy, z]); } R.push(row); }
-      b.grid(R, { slot, mat, bind: torso, girth: 1 }); }
   }
 
   // Miednica i nogi.
   const pel = woman ? [[0.795, 0.05, 0.036, 0.05], [0.825, 0.128, 0.064, 0.1], [0.87, 0.169, 0.09, 0.126], [0.92, 0.17, 0.096, 0.126], [0.985, 0.152, 0.094, 0.106], [1.04, 0.134, 0.09, 0.09]] : [[0.79, 0.05, 0.04, 0.05], [0.82, 0.13, 0.074, 0.092], [0.87, 0.166, 0.1, 0.12], [0.93, 0.168, 0.104, 0.121], [1.0, 0.159, 0.103, 0.106], [1.045, 0.154, 0.102, 0.1]];
   for (const slot of [T.trousers, T.shorts]) b.loft(pel.map((r) => [...r, 2.3]), 22, { slot, mat: M.bottom, bind: hips, girth: 0.9, capA: true });
-  const cuff = woman ? 0.1 : 0.052, pants = [[cuff, 0.056, 0.058, 0.067], [cuff + 0.06, 0.053, 0.055, 0.066], [0.3, 0.056, 0.058, 0.07], [0.42, 0.058, 0.063, 0.064], [0.5, 0.062, 0.067, 0.064], [0.62, 0.071, 0.076, 0.078], [0.74, 0.08, 0.085, 0.092], [0.84, 0.086, 0.091, 0.11], [0.92, 0.078, 0.084, 0.107], [0.98, 0.038, 0.045, 0.062]];
+  const cuff = woman ? 0.1 : 0.052, pants = [[cuff, 0.053, 0.056, 0.064], [cuff + 0.05, 0.05, 0.052, 0.062], [0.3, 0.054, 0.054, 0.068], [0.42, 0.057, 0.061, 0.062], [0.5, 0.061, 0.067, 0.061], [0.62, 0.071, 0.076, 0.078], [0.74, 0.08, 0.085, 0.092], [0.84, 0.086, 0.091, 0.11], [0.92, 0.078, 0.084, 0.107], [0.98, 0.038, 0.045, 0.062]];
   const calf = [[0.075, 0.031, 0.034, 0.043], [0.12, 0.031, 0.034, 0.041], [0.2, 0.038, 0.039, 0.052], [0.31, 0.049, 0.044, 0.067], [0.4, 0.047, 0.045, 0.057], [0.47, 0.048, 0.053, 0.047], [0.53, 0.05, 0.054, 0.05], [0.62, 0.059, 0.062, 0.066], [0.74, 0.072, 0.075, 0.083], [0.86, 0.08, 0.085, 0.1]];
   const hem = woman ? 0.665 : 0.525, wide = woman ? 0.008 : 0.016;
   for (const s of [-1, 1]) {
@@ -241,7 +259,7 @@ export function buildBody(woman, q) {
     const bx = (w, h, d, x, y, z, o, r = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (r) g.rotateX(r); b.solid(g.translate(x, y, z), o); }, chest = { bind: torso, mat: M.bag };
     b.loft([[0.985, 0.1, 0.045, 0.052, 3.4, -0.175], [1.0, 0.135, 0.06, 0.075, 3.4, -0.175], [1.1, 0.142, 0.064, 0.085, 3.4, -0.175], [1.25, 0.138, 0.062, 0.07, 3.4, -0.172], [1.37, 0.115, 0.05, 0.045, 3, -0.165], [1.405, 0.07, 0.03, 0.025, 2.6, -0.16]], 20, { slot: T.backpack, ...chest, bind: fix(B.chest), capA: true, capB: true });
     b.loft([[1.01, 0.1, 0.02, 0.026, 3.2, -0.255], [1.08, 0.108, 0.02, 0.034, 3.2, -0.255], [1.19, 0.1, 0.02, 0.022, 3, -0.25]], 14, { slot: T.backpack, ...chest, bind: fix(B.chest), capA: true, capB: true });
-    for (const s of [-1, 1]) b.tube([[-0.13, 1.06, s * 0.13], [-0.03, 1.1, s * 0.184], [0.075, 1.18, s * 0.143], [0.117, 1.28, s * 0.112], [0.094, 1.38, s * 0.102], [0.02, 1.437, s * 0.099], [-0.07, 1.42, s * 0.097], [-0.125, 1.36, s * 0.09]], [0.024, 0.005], 6, { slot: T.backpack, ...chest, girth: 1, soft: 4 });
+    { const f = woman ? 0.8 : 1; for (const s of [-1, 1]) b.tube([[-0.12, 1.06, s * 0.125 * f], [-0.03, 1.1, s * 0.181 * f], [0.075 * (woman ? 0.86 : 1), 1.18, s * 0.143 * f], [woman ? 0.112 : 0.117, 1.28, s * 0.108], [0.094, 1.38, s * 0.102], [0.02, 1.437, s * 0.099], [-0.07, 1.42, s * 0.097], [-0.125, 1.36, s * 0.09]], [0.022, 0.005], 6, { slot: T.backpack, ...chest, girth: 1, soft: 4 }); }
     // Torba na ramię (po prawej) i mała torebka na ukos.
     b.loft([[0.78, 0.045, 0.14, 0.14, 3.5, -0.03, 0.235], [0.8, 0.055, 0.155, 0.155, 3.6, -0.03, 0.238], [0.95, 0.048, 0.165, 0.165, 3.6, -0.03, 0.24], [1.06, 0.018, 0.16, 0.16, 3, -0.03, 0.238]], 18, { slot: T.tote, mat: M.bag, bind: ([, y]) => [B.pelvis, B.spine, smooth(0.85, 1.1, y)], capA: true, capB: true });
     for (const x of [-0.1, 0.05]) b.tube([[x, 1.05, 0.238], [x * 0.9 + 0.005, 1.2, 0.236], [x * 0.55, 1.4, 0.205], [x * 0.4, 1.46, 0.15], [x * 0.3 - 0.01, 1.462, 0.12]], [0.011, 0.003], 5, { soft: 3, slot: T.tote, mat: M.bag, bind: ([, y]) => (y < 1.2 ? [B.spine, B.chest, smooth(1.05, 1.2, y)] : [B.chest, B.chest, 0]) });

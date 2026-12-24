@@ -8,7 +8,6 @@ import { Idlers } from '../people/idlers.js';
 import { Crew, Riders, busCrew } from '../people/crew.js';
 import { readProps, signalLenses, PROP } from '../data/props.js';
 import { worldUniforms } from '../world/shared.js';
-import { inPolygon } from '../geo/polygon.js';
 import { onDeck } from '../landmarks/wiadukt.js';
 
 const BIKE_PAINT = ['#dfe3e5', '#dfe3e5', '#1c1d1f', '#23466e', '#8d1f1c', '#c9cbc8', '#2e5a43'].map((c) => new THREE.Color(c)), SCOOTER_PAINT = ['#3f9d3a', '#d8c21a', '#1f8f8a', '#2b2d30'].map((c) => new THREE.Color(c)), FAR = 420, CLOSE = 42; // do CLOSE metrów pasażerowie autobusów i tramwajów są prawdziwymi postaciami
@@ -87,9 +86,7 @@ export class TrafficView {
   visible(x, z, collision) {
     const C = this.crowd.pool.cam, dx = x - C.x, dz = z - C.z, d = Math.hypot(dx, dz); if (d < 45) return true; if (d > 1400) return false;
     if (C.ready && C.flat > 0.6) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * (C.k * 1.25 + 0.15) + 25) return false; }
-    if (C.y > 14) return true; const n = Math.ceil(d / 2.5), top = C.y;
-    for (let i = 1; i < n; i++) { const X = C.x + (dx * i) / n, Z = C.z + (dz * i) / n, c = collision.near(X, Z); if (c) for (const s of c.solids) if (!s.canopy && s.y0 < 1 && s.y1 > Math.max(4, top + 1.5) && inPolygon(X, Z, s.rings)) return false; }
-    return true;
+    return C.y > 14 || !collision.hidden(C.x, C.z, x, z, C.y + 1.5);
   }
   // Głośność najbliższego ruchu, 0…1.
   loudness(x, z) { let s = 0; for (const c of this.sim.cars) { const d = Math.hypot(c.fx - x, c.fz - z); if (d < 60) s += (0.15 + c.v / 14) * (1 - d / 60) ** 2; } for (const t of this.sim.trams) { const d = Math.hypot(t.x - x, t.z - z); if (d < 80) s += (t.v / 10) * 1.6 * (1 - d / 80) ** 2; } return Math.min(1, s * 0.45); }

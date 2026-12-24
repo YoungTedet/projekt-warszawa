@@ -15,9 +15,9 @@ export class Edge {
   }
   // Punkt w odległości s od początku, przesunięty o `off` w prawo od kierunku jazdy.
   point(s, off = 0, out = {}) {
-    const A = this.at; let i = 1; while (i < A.length - 1 && A[i] < s) i++;
+    const A = this.at; let i = 1; while (i < A.length - 1 && A[i] < s) i++; const D = (this.dirs ??= []);
     const a = this.p[i - 1], b = this.p[i], L = A[i] - A[i - 1] || 1, t = (s - A[i - 1]) / L, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
-    out.x = a[0] + (b[0] - a[0]) * t - uz * off; out.z = a[1] + (b[1] - a[1]) * t + ux * off; out.ang = Math.atan2(uz, ux);
+    out.x = a[0] + (b[0] - a[0]) * t - uz * off; out.z = a[1] + (b[1] - a[1]) * t + ux * off; out.ang = D[i] ??= Math.atan2(uz, ux); // kierunek kawałka linii liczy się raz
     return out;
   }
 }
@@ -115,6 +115,9 @@ export function roadGraph(city, wall = () => false) {
   const B = city.bounds, leaves = (e) => { const [x, z] = e.p.at(-1); return x < B.minX - 5 || x > B.maxX + 5 || z < B.minZ - 5 || z > B.maxZ + 5; };
   for (let n = -1; n !== shut.size; ) { n = shut.size; for (const e of edges) if (!shut.has(e) && !leaves(e) && !e.next.some((f) => !shut.has(f))) shut.add(e); }
   edges = edges.filter((e) => !shut.has(e)); for (const e of edges) { e.next = e.next.filter((f) => !shut.has(f)); if (shut.has(e.twin)) e.twin = null; }
+  // Jezdnia urwana tuż za skrajem mapy biegnie dalej prosto, aż auto całkiem się rozpłynie (30 m, `faded` w traffic.js), a nie znika w połowie.
+  const over = (x, z) => Math.max(B.minX - x, x - B.maxX, B.minZ - z, z - B.maxZ);
+  for (const e of edges) { const [x, z] = e.p.at(-1), c = Math.cos(e.headOut), q = Math.sin(e.headOut); if (e.next.length || over(x, z) < 0) continue; let k = 0; while (k < 90 && over(x + c * k, z + q * k) < 34) k += 3; if (!k) continue; e.p.push([x + c * k, z + q * k]); e.at.push(e.length + k); e.length = e.at.at(-1); e.dirs = null; }
   // Sygnalizatory przypisane do odcinka zgodnego z ich kierunkiem.
   for (const [x, z, a] of city.signals ?? []) for (const e of edges) {
     let best = 2, at = 0;
@@ -157,7 +160,7 @@ export function railGraph(city) {
   const lines = Object.values(city.tiles).flatMap((t) => t.rails.map((r) => ({ pts: pts(r), oneway: true, info: { w: 3, lanes: 1, oneway: true, laneWidth: 3 } })));
   const edges = buildGraph(lines), B = city.bounds, out = ([x, z]) => x < B.minX || x > B.maxX || z < B.minZ || z > B.maxZ, into = new Set(edges.flatMap((e) => e.next));
   // Tory wybiegają 45 m dalej za skraj mapy, żeby cały skład zdążył zniknąć za nim, a nie na nim.
-  for (const e of edges) { const n = e.p.length, end = !e.next.length && out(e.p[n - 1]), start = !into.has(e) && out(e.p[0]); if (!end && !start) continue; if (end) e.p.push([e.p[n - 1][0] + Math.cos(e.headOut) * 45, e.p[n - 1][1] + Math.sin(e.headOut) * 45]); if (start) e.p.unshift([e.p[0][0] - Math.cos(e.headIn) * 45, e.p[0][1] - Math.sin(e.headIn) * 45]); e.at = [0]; for (let i = 1; i < e.p.length; i++) e.at.push(e.at[i - 1] + Math.hypot(e.p[i][0] - e.p[i - 1][0], e.p[i][1] - e.p[i - 1][1])); e.length = e.at.at(-1); }
+  for (const e of edges) { const n = e.p.length, end = !e.next.length && out(e.p[n - 1]), start = !into.has(e) && out(e.p[0]); if (!end && !start) continue; if (end) e.p.push([e.p[n - 1][0] + Math.cos(e.headOut) * 45, e.p[n - 1][1] + Math.sin(e.headOut) * 45]); if (start) e.p.unshift([e.p[0][0] - Math.cos(e.headIn) * 45, e.p[0][1] - Math.sin(e.headIn) * 45]); e.dirs = null; e.at = [0]; for (let i = 1; i < e.p.length; i++) e.at.push(e.at[i - 1] + Math.hypot(e.p[i][0] - e.p[i - 1][0], e.p[i][1] - e.p[i - 1][1])); e.length = e.at.at(-1); }
   // Światła drogowe obowiązują też tramwaj jadący środkiem tej samej ulicy.
   for (const e of edges) { e.lights = []; for (const [x, z, a] of city.signals ?? []) { let best = 15, s = 0; for (let d = 0; d <= e.length; d += 1) { const q = e.point(d), dx = x / 100 - q.x, dz = z / 100 - q.z, u = Math.abs(dx * Math.cos(q.ang) + dz * Math.sin(q.ang)), v = Math.abs(dz * Math.cos(q.ang) - dx * Math.sin(q.ang)); if (u < 0.6 && v < best && Math.cos(turn(a / 1000, q.ang)) > 0.95) { best = v; s = d; } } if (best < 15 && !e.lights.some((l) => Math.abs(l.s - s) < 12)) e.lights.push({ s, ang: a / 1000 }); } e.lights.sort((p, q) => p.s - q.s); }
   // Przystanki: rzut środka peronu na najbliższy tor po obu stronach.

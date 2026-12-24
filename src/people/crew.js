@@ -48,14 +48,14 @@ export const crewTexture = () => { if (!texture) { texture = new THREE.DataTextu
 function paint(kind, seed, people, seats = []) {
   const row = (crewRow[kind] + seed) * W * 4, q = (v) => Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, v)))); data.fill(0, row, row + W * 4);
   for (const [slot, taken] of seats) if (!taken) data[row + slot * 8 + 3] = 85;
-  for (const p of people) { const P = wardrobe()[p.who], L = P.look, top = P.slots.has(S.jacket) ? L.jacket : L.top, hair = P.slots.has(S.cap) || P.slots.has(S.helmet) ? L.cap : L.paint < 0.5 ? L.skin : L.hair, o = row + p.slot * 8; data.set([q(top[0]), q(top[1]), q(top[2]), 255, q(hair[0]), q(hair[1]), q(hair[2]), Math.round(255 * Math.min(1, L.skin[0] / 0.8))], o); }
+  for (const p of people) { const P = p.guest?.who ?? wardrobe()[p.who], L = P.look, top = P.slots.has(S.jacket) ? L.jacket : L.top, hair = P.slots.has(S.cap) || P.slots.has(S.helmet) ? L.cap : L.paint < 0.5 ? L.skin : L.hair, o = row + p.slot * 8; data.set([q(top[0]), q(top[1]), q(top[2]), 255, q(hair[0]), q(hair[1]), q(hair[2]), Math.round(255 * Math.min(1, L.skin[0] / 0.8))], o); }
   crewTexture().needsUpdate = true;
 }
 
 // Postacie w pojazdach blisko kamery. Co klatkę: begin(), seat(...) dla każdego bliskiego pojazdu, end().
 export class Crew {
   constructor(scene, size = 230) {
-    this.pool = People.of(scene); this.rows = []; this.lists = new Map(); this.n = 0;
+    this.pool = People.of(scene); this.pool.crew = this; this.rows = []; this.lists = new Map(); this.n = 0;
     this.actors = Array.from({ length: size }, () => this.pool.borrow({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, row: 0, inside: 1 }));
   }
   look(i) { return (this.rows[i] ??= (() => { const row = this.pool.free++; writeLook(this.pool.look, row, wardrobe()[i]); return row; })()); }
@@ -68,9 +68,10 @@ export class Crew {
   seat(list, x, z, a, steer, inside, up = 0, tilt = 0) {
     const c = Math.cos(a), s = Math.sin(a), t = worldUniforms.uTime.value;
     for (const p of list.shown ?? list) {
-      if (this.n >= this.actors.length) return; const o = this.actors[this.n++], P = wardrobe()[p.who], T = P.tall; o.live = true; o.row = this.look(p.who); o.woman = P.woman; o.tall = T; o.inside = inside; o.grip = p.clip === 'drive' ? 4 : p.clip === 'pole' || p.clip === 'strap' ? 8 : 0;
+      if (p.hold) continue; if (this.n >= this.actors.length) return; const o = this.actors[this.n++], G = p.guest, P = G?.who ?? wardrobe()[p.who], T = Math.min(1.08, P.tall); o.live = true; o.row = G ? G.row : this.look(p.who); o.mix = 0; o.woman = P.woman; o.tall = T; o.inside = inside; o.grip = p.clip === 'drive' ? 4 : p.clip === 'pole' || p.clip === 'strap' ? 8 : 0;
       o.x = x + p.x * c - p.z * s; o.z = z + p.x * s + p.z * c; o.ang = a + (p.ang ?? 0); o.y = p.clip === 'drive' || p.clip.startsWith('car') ? p.y - 0.54 * T : p.y + (p.clip.startsWith('sit') ? 0.45 * (1 - T) : 0); if (up) o.y += up + p.x * Math.sin(tilt);
       o.rowA = p.clip === 'drive' ? rowOf('drive', 0.5 + 0.45 * Math.max(-1, Math.min(1, steer * 2))) : rowOf(p.clip, t / CLIPS[p.clip].dur + p.who * 0.37 + p.x);
+      if (p.fresh) { p.fresh = false; p.since = t; } if (p.since) { const k = (t - p.since) / 0.7; if (k >= 1) p.since = null; else { const e = 1 - k * k * (3 - 2 * k); o.rowB = rowOf('idle', t / CLIPS.idle.dur); o.mix = e; if (p.clip.startsWith('sit')) o.y -= 0.4 * e; } } // siada albo chwyta poręcz
     }
   }
   end() { for (let i = this.n; i < this.actors.length; i++) this.actors[i].live = false; }

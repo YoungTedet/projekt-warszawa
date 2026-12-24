@@ -12,6 +12,11 @@ const LEAD = 1.3, STEP = 0.75, BINS = 13, BIN = 0.3, HALF = 6, CELL = 4, REACH =
 const BUSY = [[-95, 285, 70, 1.7], [330, 215, 85, 2.1], [165, -350, 60, 1.6], [-480, -170, 60, 1.2], [-110, 235, 60, 1.4], [425, -10, 95, 1.7], [240, 60, 110, 0.7], [262, -70, 60, 0.9], [60, -240, 120, 0.4]];
 const key = (x, z) => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL) + 4096, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+const RING = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
+// Wszystkie pola osoby od razu (jeden kształt obiektu = szybki odczyt); nowe pole dopisz tutaj.
+const BLANK = { id: 0, seed: 0.5, role: '', woman: false, age: 0.5, old: false, hold: 0.5, pace: 0.5, gap: 0.5, r: 0.5, front: 0.5, pad: 0.5, tall: 1, x: 0.5, z: 0.5, y: 0.5, ang: 0.5, v: 0.5, turn: 0.5, slow: 0.5, lost: 0.5, rest: 0.5, off: 0.5, base: undefined, wide: 0.5, file: 0.5, live: false, mode: 'walk', lat: 0.5, spare: undefined, owe: 0, look: 0, sight: false,
+  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null };
+
 export class Walkers {
   constructor(sim, city, n) {
     this.sim = sim; this.edges = sim.walks; this.ground = Ground.of(city); this.posts = new Map(); this.grid = new Map(); this.queue = []; this.tick = 0; this.near = []; this.used = [];
@@ -22,9 +27,9 @@ export class Walkers {
       const m = e.point(e.length / 2), shops = this.shopsNear(m.x, m.z).filter((s) => Math.hypot(s.x - m.x, s.z - m.z) < 22).length; e.busy = 0.3 + (e.main ? 0.95 : 0) + Math.min(1.1, shops * 0.28); for (const [x, z, r, k] of BUSY) e.busy += k * Math.exp(-((m.x - x) ** 2 + (m.z - z) ** 2) / (r * r)); for (const G of GATES) { const [a, b, c, d] = G.line, L = Math.hypot(c - a, d - b), u = ((m.x - a) * (c - a) + (m.z - b) * (d - b)) / L; if (u > 1 && u < L + 32 && Math.hypot(m.x - c, m.z - d) < 34) e.busy = u < L ? 1.1 : 0.6; } // brama i podwórko: pojedyncze osoby
       if (e.crossing || e.length < 1.5) continue; const c = `${Math.floor(m.x / 60)},${Math.floor(m.z / 60)}`; if (!this.cells.has(c)) this.cells.set(c, { x: (Math.floor(m.x / 60) + 0.5) * 60, z: (Math.floor(m.z / 60) + 0.5) * 60, list: [], sum: 0 }); const C = this.cells.get(c); C.list.push(e); C.sum += e.length * e.busy;
     }
-    this.people = Array.from({ length: n }, (_, id) => { const seed = sim.rand(), R = roleOf(seed); return { id, seed, ...R, pad: R.gap || R.role === 'dog' ? BIN : 0, tall: 1, x: 1e6, z: 1e6, y: 0, ang: 0, v: 0, turn: 0, hold: 0, slow: 1, lost: 0, rest: 9, off: 0, wide: R.gap, file: 0, live: false, mode: 'walk', lat: hash(seed, 24) * 2 - 1 }; });
+    this.people = Array.from({ length: n }, (_, id) => { const seed = sim.rand(), R = roleOf(seed); return { ...BLANK, id, seed, ...R, pad: R.gap || R.role === 'dog' ? BIN : 0, tall: 1, x: 1e6, z: 1e6, y: 0, ang: 0, v: 0, turn: 0, hold: 0, slow: 1, lost: 0, rest: 9, off: 0, wide: R.gap, file: 0, live: false, mode: 'walk', lat: hash(seed, 24) * 2 - 1 }; });
     { let n = 0; for (const p of this.people) if (n < 14 && !['dog', 'stroller'].includes(p.role)) { p.spare = true; n++; } } // rezerwa: chodzą po mieście dopiero po wyjściu z autobusu albo tramwaju
-    this.dt = 0; this.board = new Boarding(this); // przystanki, wsiadanie i wysiadanie
+    this.dt = 0; this.people.board = this.board = new Boarding(this); // przystanki, wsiadanie i wysiadanie
     sim.share ??= {}; sim.share.people ??= 1; // opcje graficzne: jaka część pieszych chodzi (0,3…1)
   }
   post(x, z, r) { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(x + i * CELL, z + j * CELL); if (!this.posts.has(k)) this.posts.set(k, []); this.posts.get(k).push([x, z, r]); } }
@@ -34,13 +39,25 @@ export class Walkers {
   // Dla każdego przekroju co 0,75 m maska 13 pasów po 30 cm. Liczona po trochu, gdy ktoś ma na odcinek wejść; `shut` = ściana w poprzek.
   want(e) { if (!e.dry) this.kerb(e); if (!e.room && !e.asked) { e.asked = true; this.queue.push(e); } }
   // Pasy, które leżą na jezdni albo torach, odpadają od razu. `e.kerb` = jezdnia jest w zasięgu, więc każdy krok trzeba sprawdzać; przekrój bez chodnika (ścieżka z OSM w obrysie ulicy) zamyka odcinek.
-  kerb(e) {
-    const n = Math.floor(e.length / STEP) + 1, q = {}; e.dry = new Uint16Array(n); if (e.crossing || e.low) { e.dry.fill(8191); return; }
-    for (let i = 0; i < n; i++) { let m = 0; for (let b = 0; b < BINS; b++) { const o = (b - HALF) * BIN; let ok = true; for (let k = -1; k < 2 && ok; k++) { e.point(clamp((i + k / 3) * STEP, 0, e.length), o, q); ok = !this.wet(q.x, q.z, 0.2); } if (ok) m |= 1 << b; } e.dry[i] = m; if (m !== 8191) e.kerb = true; if (!m && i && i < n - 1) e.shut = true; }
-    if (e.kerb && e.twin) e.twin.kerb = true; if (e.shut && e.twin) e.twin.shut = true;
+  // Z `rows` liczy tylko tyle przekrojów i wraca (reszta następnym razem); zwraca, ile policzył. `dry` pojawia się dopiero, gdy odcinek jest gotowy.
+  kerb(e, rows = Infinity) {
+    const n = Math.floor(e.length / STEP) + 1, q = (this.q4 ??= {}); if (e.crossing || e.low) { e.dry = new Uint16Array(n).fill(8191); return 1; }
+    const D = (e.draft ??= { i: 0, dry: new Uint16Array(n) }), from = D.i, to = Math.min(n, from + rows); D.i = to;
+    for (let i = from; i < to; i++) { let m = 0; for (let b = 0; b < BINS; b++) { const o = (b - HALF) * BIN; let ok = true; for (let k = -1; k < 2 && ok; k++) { e.point(clamp((i + k / 3) * STEP, 0, e.length), o, q); ok = !this.wet(q.x, q.z, 0.2); } if (ok) m |= 1 << b; } D.dry[i] = m; if (m !== 8191) e.kerb = true; if (!m && i && i < n - 1) e.shut = true; }
+    if (to < n) return to - from; e.dry = D.dry; e.draft = null;
+    if (e.kerb && e.twin) e.twin.kerb = true; if (e.shut && e.twin) e.twin.shut = true; return to - from;
+  }
+  // Zwiad: krawężniki odcinków do 320 m od gracza, od najbliższych, po trochu w każdej klatce, więc przed idącym (i jadącym na desce) są już gotowe.
+  scout(P, rows = 40) {
+    const A = this.ahead; if (!A || Math.abs(P.x - A.x) + Math.abs(P.z - A.z) > 70) { const l = []; for (const e of this.edges) if (!e.dry) { const d = Math.hypot(e.p[0][0] - P.x, e.p[0][1] - P.z); if (d < 320) l.push([d, e]); } this.ahead = { x: P.x, z: P.z, list: l.sort((a, b) => b[0] - a[0]) }; }
+    const l = this.ahead.list; while (rows > 0 && l.length) { const e = l.at(-1)[1]; if (!e.dry) rows -= this.kerb(e, rows); if (e.dry) l.pop(); }
   }
   // Jezdnia lub torowisko poza przejściem. Drogi wewnętrzne bez chodnika są dozwolone, bo tam piesi i auta dzielą przestrzeń.
-  wet(x, z, m = 0.05) { const k = this.ground.at(x, z, m); return k !== 0 && k !== YARD; }
+  // Peron i pasy są suche aż po krawędź, więc zapas `m` liczy się tam osobno: czy w tej odległości nie zaczyna się jezdnia albo tor.
+  wet(x, z, m = 0.05) {
+    const G = this.ground, k = G.at(x, z, m); if (k !== 0) return k !== YARD; if (m < 0.1 || !(G.height(x, z) > 0 || G.at(x, z, m, false) !== 0)) return false;
+    for (let i = 0; i < 16; i++) { const r = i < 8 ? m : m / 2, n = G.at(x + RING[i & 7][0] * r, z + RING[i & 7][1] * r); if (n !== 0 && n !== YARD) return true; } return false;
+  }
   // To samo dla całej osoby; para to koło, bo przy obrocie jedno z dwojga wychodzi na bok.
   // Para idzie obok siebie, dopóki oboje mają chodnik; w wąskim miejscu schodzą się gęsiego (`wide` = odstęp w tej chwili).
   soaked(p, x, z) { if (this.wet(x, z, 0.12)) return true; if (!p.gap) return false; const h = p.wide / 2, c = Math.cos(p.ang) * h, q = Math.sin(p.ang) * h; if (!this.wet(x - q, z + c, 0.2) && !this.wet(x + q, z - c, 0.2)) return false; p.file = 1.5; return p.wide > 0.26; }
@@ -66,7 +83,7 @@ export class Walkers {
     const sim = this.sim, P = sim.player, l = this.around; if (!l.length || p.id >= this.quota) { p.live = false; p.x = 1e6; return false; }
     for (let k = 0; k < 6; k++) {
       let r = sim.rand() * this.total, c = l[0]; for (c of l) if ((r -= c.w) <= 0) break; r = sim.rand() * c.c.sum; let e = c.c.list[0]; for (e of c.c.list) if ((r -= e.length * e.busy) <= 0) break;
-      this.want(e); if (e.shut) continue; const s = sim.rand() * e.length, off = this.lane(e, s, p.lat * this.wide(e), e.kerb ? p.pad : 0); if (off === null) continue; const q = e.point(s, off), d = Math.hypot(q.x - P.x, q.z - P.z); if (e.kerb && this.wet(q.x, q.z, 0.2 + p.gap / 2)) continue;
+      this.want(e); if (e.shut || (e.crossing && this.blind(e))) continue; const s = sim.rand() * e.length, off = this.lane(e, s, p.lat * this.wide(e), e.kerb ? p.pad : 0); if (off === null) continue; const q = e.point(s, off), d = Math.hypot(q.x - P.x, q.z - P.z); if (e.kerb && this.wet(q.x, q.z, 0.2 + p.gap / 2)) continue;
       if (e.shut || d < rMin * 0.8 || d > rMax || sim.blocked(q.x, q.z, e.low ? pitY(q.x, q.z, true) : 0) || this.people.some((o) => o.live && o !== p && Math.abs(o.x - q.x) < 1.2 && Math.abs(o.z - q.z) < 1.2) || (rMin > 10 && d < 160 && (--this.looks < 0 || sim.seen(q.x, q.z)))) continue;
       this.board.quit(p); this.leave(p); Object.assign(p, { edge: e, next: null, s, off, base: off, x: q.x, z: q.z, ang: q.ang, v: p.pace, hold: 0, slow: 1, mode: 'walk', live: true, lost: 0, wide: p.gap, file: 0, rest: 4 + sim.rand() * 20 }); this.want(e); return true;
     }
@@ -79,8 +96,10 @@ export class Walkers {
   busyAt(x, z) { let w = 0.3; for (const [X, Z, r, k] of BUSY) w += k * Math.exp(-((x - X) ** 2 + (z - Z) ** 2) / (r * r)); return w; }
   leave(p) { if (p.slot) { p.slot.q[p.slot.i] = null; p.slot = null; } }
   // Następny odcinek: raczej prosto i tam, gdzie jest ruch; ślepe i zagrodzone tylko z konieczności.
+  // Przejście, za którym nie ma chodnika (tylko powrót tymi samymi pasami): nikt na nie nie wchodzi.
+  blind(e, deep = 3) { for (const n of e.next) { if (n === e.twin) continue; this.want(n); if (!n.shut && (!n.crossing || (deep && !this.blind(n, deep - 1)))) return false; } return true; }
   choose(e) {
-    let sum = 0; const l = []; for (const n of e.next) { this.want(n); if (n.shut) continue; const w = Math.exp(-Math.abs(turn(e.headOut, n.headIn)) * 1.1) * n.busy ** 0.7 * (n.next.length ? 1 : 0.25) * (n.length < 1 ? 0.4 : 1); sum += w; l.push([n, w]); }
+    let sum = 0; const l = []; for (const n of e.next) { this.want(n); if (n.shut || (n.crossing && this.blind(n))) continue; const w = Math.exp(-Math.abs(turn(e.headOut, n.headIn)) * 1.1) * n.busy ** 0.7 * (n.next.length ? 1 : 0.25) * (n.length < 1 ? 0.4 : 1); sum += w; l.push([n, w]); }
     let r = this.sim.rand() * sum; for (const [n, w] of l) if ((r -= w) <= 0) return n; return l[0]?.[0] ?? e.twin ?? null;
   }
 
@@ -88,8 +107,9 @@ export class Walkers {
   plan(p) {
     if (p.trip) return this.yield(p); const sim = this.sim, e = p.edge, rest = e.length - p.s; if (!p.next) p.next = this.choose(e);
     // Przejście: czeka na swoim miejscu przy krawężniku i rusza chwilę po zmianie świateł, każdy w swoim tempie.
+    if (!e.crossing && !p.hold && rest < 6 && p.next?.crossing && this.blind(p.next)) p.next = this.choose(e);
     if (!e.crossing && p.next?.crossing && rest < 3.2 && p.mode === 'walk') {
-      const go = sim.mayCross(p, p.next); if (p.hold) { if (go) { p.hold -= 6 / 60; if (p.hold <= 0) { p.hold = 0; this.leave(p); p.passed = p.next; } } else p.hold = 0.15 + hash(p.seed, this.tick) * 1.1; }
+      const go = this.may(p, p.next); if (p.hold) { if (go) { p.hold -= 6 / 60; if (p.hold <= 0) { p.hold = 0; this.leave(p); p.passed = p.next; } } else p.hold = 0.15 + hash(p.seed, this.tick) * 1.1; }
       else if (!go && p.passed !== p.next) { p.hold = 0.5; this.queueUp(p); }
     } else if (p.hold) { p.hold = 0; this.leave(p); }
     if (!p.next?.crossing && !e.crossing) p.passed = null;
@@ -97,13 +117,13 @@ export class Walkers {
     // Witryna albo krótki postój z boku ścieżki.
     if ((p.rest -= 6 / 60) < 0 && !e.crossing && rest > 3 && p.s > 1 && !e.low) { p.rest = 14 + sim.rand() * 40; this.pause(p); if (p.mode !== 'walk') return; }
     // Boczne położenie: własny pas, a przy przeszkodzie najtańszy z kilku sąsiednich.
-    const lim = this.wide(e), mid = clamp(p.lat * lim, -lim, lim), base = e.kerb ? this.lane(e, p.s + STEP, mid, p.pad) ?? this.lane(e, p.s + STEP, mid) ?? mid : mid, now = this.side(p), ca = Math.cos(p.ang), sa = Math.sin(p.ang), N = []; let slow = 1, best = base, cost = 1e9;
+    const lim = this.wide(e), mid = clamp(p.lat * lim, -lim, lim), base = e.kerb ? this.lane(e, p.s + STEP, mid, p.pad) ?? this.lane(e, p.s + STEP, mid) ?? mid : mid, now = this.side(p), ca = Math.cos(p.ang), sa = Math.sin(p.ang), N = (this.nb ??= []); let nn = 0, slow = 1, best = base, cost = 1e9;
     // Sąsiad: położenie w bok, prędkość w bok, czas do minięcia, suma promieni, prędkość wzdłuż i część tempa, poniżej której nie zwalnia (z dwojga naprzeciw siebie jedno idzie śmielej).
-    for (const o of this.close(p.x, p.z)) { if (o === p) continue; const dx = o.x - p.x, dz = o.z - p.z, u = dx * ca + dz * sa - (p.front || 0), v = dz * ca - dx * sa, vo = o.v || 0, c = Math.cos((o.ang ?? 0) - p.ang), s = Math.sin((o.ang ?? 0) - p.ang); if (u < -0.4 || u > 6.5 || Math.abs(v) > 3) continue; const cs = p.pace - vo * c, t = Math.max(0, u - 0.35) / Math.max(0.05, cs); if ((cs < 0.06 && u > 0.9) || t > 4.5) continue; N.push([v, vo * s, t, p.r + (o.r ?? 0.3) + 0.14, vo * c, c > 0.5 && vo > 0.3 ? 0 : p.id < (o.id ?? -1) ? 0.75 : 0.4]); }
+    for (const o of this.close(p.x, p.z)) { if (o === p) continue; const dx = o.x - p.x, dz = o.z - p.z, u = dx * ca + dz * sa - (p.front || 0), v = dz * ca - dx * sa, vo = o.v || 0, c = Math.cos((o.ang ?? 0) - p.ang), s = Math.sin((o.ang ?? 0) - p.ang); if (u < -0.4 || u > 6.5 || Math.abs(v) > 3) continue; const cs = p.pace - vo * c, t = Math.max(0, u - 0.35) / Math.max(0.05, cs); if ((cs < 0.06 && u > 0.9) || t > 4.5) continue; const b = (N[nn] ??= new Float64Array(6)); nn++; b[0] = v; b[1] = vo * s; b[2] = t; b[3] = p.r + (o.r ?? 0.3) + 0.14; b[4] = vo * c; b[5] = c > 0.5 && vo > 0.3 ? 0 : p.id < (o.id ?? -1) ? 0.75 : 0.4; }
     for (let i = -4; i <= 4; i++) {
       const o = i === 0 ? base : clamp(now + i * 0.32, Math.min(base, -lim) - 0.1, Math.max(base, lim) + 0.1); let c = Math.abs(o - base) * 0.3 + Math.abs(o - p.off) * 0.45 - 0.05 * (o - now), hit = 1;
       for (let k = 1; k <= 4; k++) if (!this.open(e, p.s + k * STEP, o) || (e.kerb && p.pad && !(this.open(e, p.s + k * STEP, o - p.pad) && this.open(e, p.s + k * STEP, o + p.pad)))) c += 9 / k;
-      for (const [v, dv, t, R, along, min] of N) { const g = Math.abs(v + dv * t - (o - now) * Math.min(1, t / 0.7)); if (g < R) { c += (1 - g / R) * (4.6 - t) * 1.3 + 0.3; if (t < 1.1) hit = Math.min(hit, clamp((Math.max(0, along) + (t - 0.25) * 0.9) / p.pace, min, 1)); } }
+      for (let j = 0; j < nn; j++) { const b = N[j], v = b[0], dv = b[1], t = b[2], R = b[3], along = b[4], min = b[5], g = Math.abs(v + dv * t - (o - now) * Math.min(1, t / 0.7)); if (g < R) { c += (1 - g / R) * (4.6 - t) * 1.3 + 0.3; if (t < 1.1) hit = Math.min(hit, clamp((Math.max(0, along) + (t - 0.25) * 0.9) / p.pace, min, 1)); } }
       if (c < cost) { cost = c; best = o; slow = hit; }
     }
     p.off = best; p.slow = slow; p.tight = !this.open(e, p.s + 1, best - 0.45) || !this.open(e, p.s + 1, best + 0.45);
@@ -131,13 +151,13 @@ export class Walkers {
 
   // ---------- krok ----------
   move(p, dt) {
-    const sim = this.sim, P = sim.player; if (!p.live || Math.hypot(p.x - P.x, p.z - P.z) > REACH) { if (p.trip) { this.board.quit(p); p.live = false; } if (p.spare) { p.live = false; return; } if (this.fresh > 0 || (p.id + (this.tick >> 1)) % 4 === 0) this.put(p, this.fresh > 0 ? 6 : 45, REACH - 12); return; }
+    const sim = this.sim, P = sim.player; if (p.trip?.state === 'inside') return this.board.ride(p, dt); if (!p.live || Math.hypot(p.x - P.x, p.z - P.z) > REACH) { if (p.trip) { this.board.quit(p); p.live = false; } if (p.spare) { p.live = false; return; } if (this.fresh > 0 || (p.id + (this.tick >> 1)) % 4 === 0) this.put(p, this.fresh > 0 ? 6 : 45, REACH - 12); return; }
     // Daleki i niewidoczny czasem przenosi się bliżej, bo inaczej tłum z czasem rozchodzi się na boki.
     if (p.id >= this.quota && !p.trip && (p.id + this.tick) % 40 === 0 && !sim.seen(p.x, p.z)) { this.leave(p); p.live = false; p.x = 1e6; return; }
-    if (!p.trip && (p.id * 7 + this.tick) % 600 === 0 && Math.hypot(p.x - P.x, p.z - P.z) > 105 && !sim.seen(p.x, p.z)) { const o = { ...p }; if (!this.put(p, 45, 95)) Object.assign(p, o); return; }
+    if (!p.trip && this.tick % 6 === p.id % 6 && (p.id * 7 + Math.floor(this.tick / 6)) % 100 === 0 && Math.hypot(p.x - P.x, p.z - P.z) > 105 && !sim.seen(p.x, p.z)) { const o = { ...p }; if (!this.put(p, 45, 95)) Object.assign(p, o); return; }
     if (this.tick % 6 === p.id % 6) this.plan(p);
     if (p.gap) { if (p.tight && p.v > 0.3) p.file = Math.max(p.file, 0.3); p.file -= dt; p.wide += clamp((p.file > 0 ? 0.2 : p.gap) - p.wide, -1.1 * dt, 0.5 * dt); }
-    let e = p.edge, tx, tz, v = p.pace * p.slow * (e.crossing && e.lit && this.hurry(e) ? 1.4 : 1), face = null; const goal = p.mode !== 'walk' ? p.goal : p.hold ? p.slot : null;
+    let e = p.edge, tx, tz, v = p.pace * p.slow * (e.crossing && e.lit && this.hurry(e) ? 1.4 : 1) * (p.hold && !p.slot ? 0 : 1), face = null; const goal = p.mode !== 'walk' ? p.goal : p.hold ? p.slot : null;
     if (goal) { // dojście w konkretne miejsce i postój
       const via = goal.via?.[0]; tx = via ? via[0] : goal.x; tz = via ? via[1] : goal.z; const d = Math.hypot(tx - p.x, tz - p.z), near = p.trip && p.trip.state !== 'come' ? 0.3 : 0.14;
       if (via) { v = p.pace * 0.92 * p.slow; if (d < 0.45) goal.via.shift(); } else {
@@ -154,7 +174,7 @@ export class Walkers {
     const da = face !== null ? turn(p.ang, face) : v > 0.01 ? turn(p.ang, Math.atan2(tz - p.z, tx - p.x)) : 0, spin = clamp(da * 4.5, -2.8, 2.8); p.ang += spin * dt; p.turn = spin; if (v) v *= clamp(Math.cos(da) * 1.15, 0.12, 1); const a = v > p.v ? 1.6 : 2.8; p.v = clamp(v, p.v - a * dt, p.v + a * dt);
     let x = p.x + Math.cos(p.ang) * p.v * dt, z = p.z + Math.sin(p.ang) * p.v * dt;
     // Nikt w nikim nie stoi: łagodne rozsunięcie, gdy obrysy na siebie zachodzą. Para to odcinek w poprzek kierunku marszu, reszta to koła.
-    if (!p.free && !(p.arrived && goal?.seat) && this.tick % 2 && Math.abs(p.x - P.x) < 70 && Math.abs(p.z - P.z) < 70) { const L = this.close(p.x, p.z), px = -Math.sin(p.ang), pz = Math.cos(p.ang); for (let i = 0; i < L.length; i++) { const o = L[i]; let dx = p.x - o.x, dz = p.z - o.z; if (o === p || dx * dx + dz * dz > 2.6) continue; if (o.gap) { const c = Math.cos(o.ang), q = -Math.sin(o.ang), a = clamp(dx * q + dz * c, -o.gap / 2, o.gap / 2); dx -= a * q; dz -= a * c; } if (p.gap) { const a = clamp(-(dx * px + dz * pz), -p.gap / 2, p.gap / 2); dx += a * px; dz += a * pz; } const d = Math.hypot(dx, dz), R = 0.27 + (o.r ?? 0.3) - (o.gap || 0) / 2; if (d < R && d > 1e-3) { const k = Math.min(1.1, (R - d) * 5) * dt * 2; x += (dx / d) * k; z += (dz / d) * k; } } }
+    if (!p.free && !(p.arrived && goal?.seat) && (this.rare || this.tick % 2) && Math.abs(p.x - P.x) < 70 && Math.abs(p.z - P.z) < 70) { const L = this.close(p.x, p.z), px = -Math.sin(p.ang), pz = Math.cos(p.ang); for (let i = 0; i < L.length; i++) { const o = L[i]; let dx = p.x - o.x, dz = p.z - o.z; if (o === p || dx * dx + dz * dz > 2.6) continue; if (o.gap) { const c = Math.cos(o.ang), q = -Math.sin(o.ang), a = clamp(dx * q + dz * c, -o.gap / 2, o.gap / 2); dx -= a * q; dz -= a * c; } if (p.gap) { const a = clamp(-(dx * px + dz * pz), -p.gap / 2, p.gap / 2); dx += a * px; dz += a * pz; } const d = Math.hypot(dx, dz), R = 0.27 + (o.r ?? 0.3) - (o.gap || 0) / 2; if (d < R && d > 1e-3) { const k = Math.min(1.1, (R - d) * 5) * dt * (this.rare ? 1 : 2); x += (dx / d) * k; z += (dz / d) * k; } } }
     // Nikt nie schodzi z krawężnika poza pasami: krok na jezdnię zamienia się w krok wzdłuż niej.
     // Utknął w zwężeniu: zawraca, jak ktoś, kto pomylił drogę.
     if (p.mode === 'walk' && !p.trip) { if (p.v > 0.6) p.lost = Math.max(0, p.lost - dt); if (p.lost > 5) { p.lost = 0; if (e.twin && !p.hold) { p.edge = e.twin; p.s = e.length - p.s; p.off = -p.off; p.base = -(p.base ?? 0); p.next = null; return; } } }
@@ -167,22 +187,29 @@ export class Walkers {
     // Na narożniku obrót pary wynosi jedną osobę nad jezdnię: szybciej schodzi się do środka.
     if (p.gap && !p.free && !e.low && p.wide > 0.21) { const h = p.wide / 2 + 0.05, c = Math.cos(p.ang) * h, q = Math.sin(p.ang) * h; if (this.wet(x - q, z + c, 0.06) || this.wet(x + q, z - c, 0.06)) { p.file = 1.5; p.wide = Math.max(0.2, p.wide - 3.5 * dt); } }
     // Peron i podłoga pojazdu: wysokość zmienia się płynnie, jak na krawężniku albo stopniu.
-    const floor = e.low && !p.trip ? pitY(x, z, true) : p.free && p.goal?.y ? p.goal.y : this.ground.height(x, z), y = e.low && !p.trip ? floor : p.y + clamp(floor - p.y, -1.3 * dt, 1.3 * dt); if (!p.free && sim.blocked(x, z, floor) && !sim.blocked(p.x, p.z, p.y)) { x = p.x; z = p.z; p.lost += dt * 2; } p.x = x; p.z = z; p.y = y; if (goal) { if (p.mode === 'walk' && !p.hold) return; }
+    const floor = e.low && !p.trip ? pitY(x, z, true) : p.free && p.trip?.sill ? this.board.floor(p, x, z) : this.ground.height(x, z), y = e.low && !p.trip ? floor : p.y + clamp(floor - p.y, -1.3 * dt, 1.3 * dt); if (!p.free && sim.blocked(x, z, floor) && !sim.blocked(p.x, p.z, p.y)) { x = p.x; z = p.z; p.lost += dt * 2; } p.x = x; p.z = z; p.y = y; if (goal) { if (p.mode === 'walk' && !p.hold) return; }
     // Postęp na ścieżce z rzutu położenia; na zakręcie przechodzi dalej, gdy jest już za węzłem.
     const q = e.point(clamp(p.s, 0, e.length), p.off, this.q2 ??= {}), along = (x - q.x) * Math.cos(q.ang) + (z - q.z) * Math.sin(q.ang); if (!goal || p.mode === 'go') p.s = clamp(p.s + clamp(along, -0.1, 0.25) + p.v * dt * 0.1, 0, e.length + 0.01);
     if (goal || !p.next || p.trip) return; const n = p.next, sharp = Math.abs(turn(e.headOut, n.headIn)) > 2.3, dn = (x - n.p[0][0]) * Math.cos(n.headIn) + (z - n.p[0][1]) * Math.sin(n.headIn);
+    if (n.crossing && !e.crossing && p.passed !== n && p.s >= e.length - 1.6 && !this.may(p, n)) { if (!p.hold) { p.hold = 0.5; this.queueUp(p); } return; } // plan() działa co 6 klatek, a na jezdnię nikt nie wchodzi bez sprawdzenia
     if (p.s >= e.length - (sharp ? 0.35 : 0.02) || (!sharp && e.length - p.s < 1.6 && dn > 0.1)) { p.edge = n; p.s = clamp(dn, 0, Math.min(n.length, 1.5)); p.next = null; p.off = clamp(p.off, -this.wide(n), this.wide(n)); e = n; if (sharp) p.off = -p.off; this.want(n); if (n.room && n.shut) p.lost += 1; }
     // Kto utknął, zawraca; znika dopiero wtedy, gdy nikt nie patrzy.
     p.lost = p.v < 0.12 && !p.hold ? p.lost + dt : Math.max(0, p.lost - dt * 0.5); if (p.lost > 5) { p.lost = 0; if (e.twin && !e.crossing) { p.edge = e.twin; p.s = Math.max(0, e.length - p.s); p.off = -p.off; p.next = null; } if ((p.stuck = (p.stuck || 0) + 1) > 3 && !sim.seen(p.x, p.z)) { p.stuck = 0; p.live = false; p.x = 1e6; } }
   }
+  may(p, w) { return !(w.lit && this.sim.greenFor(w) <= 0) && this.sim.mayCross(p, w); } // także krótkie przejście tylko na zielonym
   hurry(e) { return this.sim.greenFor(e) < 3; }
   update(dt, player) {
-    this.tick++; this.looks = 10; const P = player ?? this.sim.player, sim = this.sim; this.survey();
+    this.tick++; this.looks = 10; const P = player ?? this.sim.player, sim = this.sim; this.survey(); this.scout(P);
     // Prędkość gracza z jego ruchu, żeby ustępowali mu z wyprzedzeniem.
     const m = (this.me ??= { x: P.x, z: P.z, X: P.x, Z: P.z, v: 0, ang: 0, r: 0.34 }), dx = P.x - m.X, dz = P.z - m.Z, sp = dt > 0 ? Math.hypot(dx, dz) / dt : 0; if (sp > 0.1 && sp < 14) m.ang = Math.atan2(dz, dx); m.v += ((sp < 14 ? sp : 0) - m.v) * 0.3; if (this.tick === 1 || sp * dt > 60) { this.fresh = 30; this.around = null; } else this.fresh--; // start albo skok w inne miejsce: od razu zapełnia okolicę
     m.X = P.x; m.Z = P.z; m.x = P.y > 2 ? 1e6 : P.x; m.z = P.z; // w locie nikt gracza nie omija
     if (!this.around || this.tick % 30 === 0) { this.around = []; this.total = 0; for (const c of this.cells.values()) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d > REACH) continue; const w = c.sum / (1 + (d / 60) ** 2); this.around.push({ c, w }); this.total += w; } this.quota = Math.round(Math.min(this.people.length, this.total * 0.075) * sim.share.people); }
-    for (const l of this.used) l.length = 0; this.used.length = 0; this.dt = dt; this.board.update(); if (this.grid.size > 6000) this.grid.clear(); for (const p of this.people) if (p.live) { const k = key(p.x, p.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(p); }
-    for (const p of this.people) { const far = Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 110; if (!far) this.move(p, dt); else if ((p.id + this.tick) % 2 === 0) this.move(p, Math.min(0.1, dt * 2)); } // dalecy co drugą klatkę
+    for (const l of this.used) l.length = 0; this.used.length = 0; this.dt = dt; this.board.update(); if (this.grid.size > 6000) this.grid.clear(); for (const p of this.people) if (p.live && p.trip?.state !== 'inside') { const k = key(p.x, p.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(p); }
+    // Bliscy i widoczni co klatkę, dalecy co drugą, niewidoczni ok. 20 razy na sekundę, rozłożeni po numerze osoby; `owe` zbiera pominięty czas. Dzielniki 6, bo plan() działa co 6 klatek.
+    const slowest = dt <= 0.0088 ? 6 : dt <= 0.0175 ? 3 : dt <= 0.034 ? 2 : 1;
+    for (const p of this.people) {
+      const far = Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 110, k = p.live && Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 45 && !sim.sighted(p, p.x, p.z) ? Math.max(slowest, far ? 2 : 1) : far ? 2 : 1;
+      p.owe = (p.owe || 0) + dt; if ((this.tick + 600 - p.id) % k) continue; const d = k > 1 ? Math.min(0.1, p.owe) : Math.min(p.owe, dt + 0.05); p.owe = 0; this.rare = k > 1; this.move(p, d);
+    }
   }
 }

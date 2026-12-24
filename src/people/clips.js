@@ -34,7 +34,7 @@ function gait({ stride = 1.42, swing = 0.34, sway = 1, width = 0.055, lean = 0.0
 const phoneR = (y = 1.2, x = 0.3) => ({ to: [x, y, 0.06], pole: [-0.35, -1, 0.35], handM: palm(R, [0.55, 0.62, -0.45], [-0.72, 0.6, 0.1]) });
 const pocket = (s) => ({ to: [0.03, 0.925, s * 0.205], pole: [-1, -0.1, s * 0.75], handM: palm(s, [0.42, -1, -s * 0.1], [0, 0.05, -s]) });
 const strapR = { to: [0.135, 1.3, 0.125], pole: [-0.3, -1, 0.5], handM: palm(R, [0.1, 0.75, -0.6], [-0.8, 0.1, -0.5]) };
-const ear = { to: [0.05, 1.555, 0.145], pole: [0.35, -1, 0.5], handM: palm(R, [0.05, 0.98, 0.0], [0.1, 0, -1]) };
+const ear = { to: [0.095, 1.455, 0.147], pole: [0.15, -1, 0.35], handM: palm(R, [-0.38, 0.92, -0.05], [0.1, 0, -1]) };
 const cupR = (y, x = 0.3) => ({ to: [x, y, 0.1], pole: [-0.5, -1, 0.35], handM: palm(R, [0.75, 0.1, -0.55], [-0.5, 0, -0.85]) });
 
 const TOW = { to: [-0.205, 0.845, 0.235], pole: [-1, 0.1, 0.45], handM: palm(R, [-0.42, -0.9, 0], [-0.3, 0.1, -1]) };
@@ -98,7 +98,7 @@ export const DEFS = {
   // postoje
   idle: loop(9, 48, (t) => stand(t)),
   wait: loop(11, 48, (t) => ({ ...stand(t, { weight: 0.5, shift: 0.4 }), head: [0.75 * S(TAU * t) * ramp(0, 0.2, t), 0.04, 0], armL: pocket(L) })),
-  crossed: loop(10, 48, (t) => { const P = stand(t, { weight: -0.5, shift: 0.45 }); return { ...P, armL: { to: [0.2, 1.17, 0.08], pole: [-0.2, -1, -0.7], local: true, handM: null, hand: [0.05, 0.4] }, armR: { to: [0.245, 1.2, -0.07], pole: [-0.2, -1, 0.7], local: true, hand: [0.1, 0.4] } }; }),
+  crossed: loop(10, 48, (t) => { const P = stand(t, { weight: -0.5, shift: 0.45 }); return { ...P, armL: { to: [0.185, 1.165, 0.075], pole: [-0.35, -1, -0.75], local: true, handM: palm(L, [-0.45, 0.12, 1], [-1, 0, -0.35]) }, armR: { to: [0.215, 1.185, -0.05], pole: [-0.35, -1, 0.75], local: true, handM: palm(R, [-0.45, 0.35, -1], [-1, 0, 0.35]) } }; }),
   window: loop(12, 48, (t) => { const P = stand(t, { weight: 0.35, shift: 0.6 }); return { ...P, head: [0.35 * S(TAU * t) + 0.1 * S(TAU * 3 * t), 0.16 + 0.08 * S(TAU * 2 * t), 0.03], armL: { to: [-0.15, 0.93, 0.03], pole: [-0.8, -0.2, -1], hand: [0.1, 0.5] }, armR: { to: [-0.165, 0.905, -0.02], pole: [-0.8, -0.2, 1], hand: [0.1, 0.5] } }; }), // ogląda witrynę z rękami z tyłu
   hip: loop(10, 48, (t) => { const P = stand(t, { weight: -0.7, shift: 0.3 }); return { ...P, armL: { to: [0.0, 1.0, -0.19], pole: [-0.35, -0.1, -1], handM: palm(L, [0.7, -0.45, 0.5], [0, 0.1, 1]) } }; }),
   tow: loop(10, 40, (t) => ({ ...stand(t, { weight: -0.3, shift: 0.3 }), armR: TOW })),
