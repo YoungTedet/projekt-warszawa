@@ -45,6 +45,8 @@ Otwórz adres wypisany w terminalu. `npm run data` można pominąć, bo gotowy p
 | Spacja lub W po glebie | szybsze wstanie |
 | R / T | powrót na start / ustawienie startu w tym miejscu |
 
+Jeździć da się po poręczach, ławkach, peronach, a także po niskich murkach, cokołach i cembrowinach fontann. Ślizg sam przechodzi przez łagodne załamania krawędzi, więc fontannę można objechać dookoła. Wpadnięcie do wody to gleba.
+
 Spację można przytrzymać jeszcze przed lądowaniem, żeby od razu naładować następne ollie. E można trzymać wcześniej, zanim deska dotknie krawędzi.
 
 Pad (układ Xbox): lewa gałka skręca, RT odpycha, LT hamuje, A to ollie, X kickflip, B heelflip, LB shove-it, Y ślizg, RB manual, krzyżak w górę 360 flip, w lewo varial kickflip, w dół grab. Prawa gałka obraca kamerę, Start wraca na start, Back go ustawia.

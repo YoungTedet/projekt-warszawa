@@ -17,7 +17,7 @@ export const GOALS = [
   ['ollie', 'Ollie'], ['fs180', 'Frontside 180'], ['bs180', 'Backside 180'], ['spin360', '360'], ['kick', 'Kickflip'],
   ['air', 'Wyskok z rampy'], ['5050', '50-50'], ['boardslide', 'Boardslide'], ['heel', 'Heelflip'], ['shove', 'Pop shove-it'],
   ['varial', 'Varial kickflip'], ['tre', '360 flip'], ['manual', 'Manual'], ['nosemanual', 'Nose manual'], ['grab', 'Grab'],
-  ['50', '5-0'], ['nosegrind', 'Nosegrind'], ['noseslide', 'Noseslide'], ['tailslide', 'Tailslide'],
+  ['50', '5-0'], ['nosegrind', 'Nosegrind'], ['noseslide', 'Noseslide'], ['tailslide', 'Tailslide'], ['curve', 'Ślizg po łuku'],
 ];
 
 // Jak zrobić trik: podpowiedź pokazywana dla pierwszego niezaliczonego.
@@ -31,6 +31,7 @@ export const HOWTO = {
   varial: 'Po wybiciu U, potem U w jasnym polu.', tre: 'Pełne wybicie, od razu O, potem O w jasnym polu.',
   manual: 'W czasie jazdy naciśnij Q. S przechyla na ogon, W na nos. Q kończy.', nosemanual: 'Trzymaj W i naciśnij Q.', grab: 'Po wysokim wybiciu przytrzymaj G i puść przed ziemią.',
   50: 'Jak 50-50, ale w locie naciśnij jeszcze S.', nosegrind: 'Jak 50-50, ale w locie naciśnij jeszcze W.', noseslide: 'Jak boardslide, z W naciśniętym w locie.', tailslide: 'Jak boardslide, z S naciśniętym w locie.',
+  curve: 'Wskocz na cembrowinę fontanny jak na 50-50 i jedź po niej dalej. Na łuku mocniej balansuj A i D.',
 };
 
 // Skręt w lewo (dodatni) to frontside dla regular, a po obrocie o 180° (switch) odwrotnie.

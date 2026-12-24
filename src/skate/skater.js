@@ -20,11 +20,12 @@ const nearest = (a, p) => a - Math.round(a / p) * p;
 export class Skater {
   constructor(world, edges, onEvent = () => {}) {
     this.world = world; this.emit = onEvent;
-    this.grid = new Map();
+    this.grid = new Map(); this.ends = new Map(); // krawędzie według końców, do przejścia ślizgu na następną
     for (const e of edges) {
       const k = `${Math.floor((e.ax + e.bx) / 40)},${Math.floor((e.az + e.bz) / 40)}`;
       if (!this.grid.has(k)) this.grid.set(k, []);
       this.grid.get(k).push(e);
+      for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (!this.ends.has(q)) this.ends.set(q, []); this.ends.get(q).push(e); }
     }
     this.score = 0; this.done = new Set(); this.rng = 1;
     this.place(0, 0, 0);
@@ -158,7 +159,7 @@ export class Skater {
     if (this.state !== 'air') return;
     if (this.grindT > 0 && this.regrind <= 0 && this.vy < 1.2 && this.tryGrind()) return;
     const f = this.world.floor(this.x, this.z, this.y - this.vy * dt, 0.02);
-    if (this.y <= f) { this.y = f; this.land(); }
+    if (this.y <= f) { this.y = f; if (f > 0.3 && this.world.water?.(this.x, this.z)) this.bail('Kąpiel w fontannie'); else this.land(); }
   }
   stepFlip(inp, dt) {
     if (this.bufT > 0 && this.buf && !this.flip && this.popped && this.airT > 0.02) { this.flip = { type: this.buf, ang: 0, lock: 0 }; this.emit('flip', { type: this.buf }); this.buf = null; return; }
@@ -263,7 +264,7 @@ export class Skater {
     this.body = kind === '5050' ? 0 : Math.sign(rel) * PI / 2;
     const off = kind === '5050' ? acute / T.grindAlign : (PI / 2 - acute) / (PI / 2 - T.slideAlign);
     this.bal = (this.rand() < 0.5 ? -1 : 1) * (0.08 + 0.22 * off + 0.15 * (bd / T.grindReach)); this.balV = 0;
-    Object.assign(this, { state: 'grind', grind: { ...best, sgn, kind, id, name, shift, from: [this.x, this.z, this.y], hard: G.hard, time: 0, rail: best.e.rail }, y: best.e.y, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0 });
+    Object.assign(this, { state: 'grind', grind: { ...best, sgn, kind, id, name, shift, side: away * (G.off ?? 0), from: [this.x, this.z, this.y], hard: G.hard, time: 0, rail: best.e.rail }, y: best.e.y, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0 });
     this.line.push(name); this.ids.push(id); this.points += G.points;
     this.emit('grind', { name });
     return true;
@@ -283,7 +284,23 @@ export class Skater {
     this.points += 160 * g.hard * dt;
     if (Math.abs(this.bal) > 1) return this.bail('Utrata balansu');
     if (this.v < 0.5) { this.vy = 0.4; this.leaveGrind(inp); return; }
-    if (g.t < 0 || g.t > g.L) { this.vy = 0.55; this.leaveGrind(inp); }
+    if ((g.t < 0 || g.t > g.L) && !this.follow()) { this.vy = 0.55; this.leaveGrind(inp); }
+  }
+  // Koniec krawędzi: jeśli następna zaczyna się w tym samym miejscu i skręca łagodnie, ślizg trwa dalej (łuki, cembrowiny, długie murki).
+  follow() {
+    const g = this.grind, end = g.t > g.L, x = end ? g.e.bx : g.e.ax, z = end ? g.e.bz : g.e.az, over = end ? g.t - g.L : -g.t, hx = g.ux * g.sgn, hz = g.uz * g.sgn;
+    let best = null, bc = Math.cos(34 * DEG); const ci = Math.round(x * 5), cj = Math.round(z * 5);
+    for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const e of this.ends.get(`${i},${j}`) ?? []) {
+      if (e === g.e || Math.abs(e.y - g.e.y) > 0.05) continue;
+      const L = Math.hypot(e.bx - e.ax, e.bz - e.az), ux = (e.bx - e.ax) / L, uz = (e.bz - e.az) / L;
+      for (const sgn of [1, -1]) { const sx = sgn > 0 ? e.ax : e.bx, sz = sgn > 0 ? e.az : e.bz, c = (ux * hx + uz * hz) * sgn; if (Math.hypot(sx - x, sz - z) < 0.12 && c > bc) { bc = c; best = { e, L, ux, uz, sgn, t: sgn > 0 ? Math.min(over, L) : Math.max(0, L - over) }; } }
+    }
+    if (!best) return false;
+    const yaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), turn = wrap(yaw - this.dir);
+    Object.assign(g, best, { rail: best.e.rail, shift: [Math.cos(yaw) * g.side, -Math.sin(yaw) * g.side] });
+    this.dir = yaw; this.balV += turn * 0.9; // zakręt wytrąca z równowagi
+    g.turned = (g.turned ?? 0) + Math.abs(turn); if (g.turned > 45 * DEG && !g.curve) { g.curve = true; this.line.push('po łuku'); this.ids.push('curve'); this.points += 250; this.emit('grind', { name: `${g.name} po łuku` }); }
+    return true;
   }
   leaveGrind(inp) {
     const g = this.grind, body = this.body;

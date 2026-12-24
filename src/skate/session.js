@@ -15,7 +15,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // Łączy fizykę deski z klawiszami, kamerą, wskaźnikami i dźwiękiem.
 export class SkateSession {
   constructor({ scene, city, collision, controls, hudRoot, sound, onToggle }) {
-    const edges = cityEdges(city);
+    const edges = cityEdges(city, collision);
     this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.pressed = {}; this.padWas = []; this.face = 0; this.hold = 0; this.lookX = 0; this.dist = 4; this.camY = 0;
     this.skater = new Skater(collision, edges, (t, d) => this.event(t, d)); this.rider = new Rider(scene);
     this.ui = createSkateHud(hudRoot, { onToggle });

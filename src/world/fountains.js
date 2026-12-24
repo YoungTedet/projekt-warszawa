@@ -30,7 +30,7 @@ const spray = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: { uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps, uSkyLow: worldUniforms.uSkyLow, uPx: { value: 760 } },
   vertexShader: `attribute vec3 aV; attribute vec2 aT; uniform float uTime, uPx; varying float vA;
     void main(){ float t = fract(uTime / aT.y + aT.x) * aT.y, k = t / aT.y; vec3 p = position + aV * t - vec3(0., ${(G / 2).toFixed(3)} * t * t, 0.); p.xz += vec2(sin(uTime * 0.7), cos(uTime * 0.5)) * 0.05 * t * t;
-      vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; float s = uPx * (0.045 + 0.13 * k) / max(0.5, -v.z); gl_PointSize = clamp(s, 1.4, 30.); vA = mix(0.62, 0.20, k) * min(1., s / 1.2) * smoothstep(90., 60., -v.z); }`,
+      vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; float s = uPx * (0.045 + 0.13 * k) / max(0.5, -v.z); gl_PointSize = clamp(s, 1.4, 15.); vA = mix(0.62, 0.20, k) * min(1., s / 1.2) * smoothstep(90., 60., -v.z); }`,
   fragmentShader: `uniform float uLamps; uniform vec3 uSkyLow; varying float vA;
     void main(){ float d = length(gl_PointCoord - 0.5) * 2.; if (d > 1.) discard; gl_FragColor = vec4(mix(mix(vec3(1.), uSkyLow, 0.35) * 0.95, vec3(0.62, 0.74, 0.80), uLamps), vA * (1. - d * d)); 
       #include <tonemapping_fragment>

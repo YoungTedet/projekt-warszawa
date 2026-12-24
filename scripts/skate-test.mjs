@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { CollisionWorld } from '../src/player/collision.js';
 import { applyLandmarks } from '../src/landmarks/registry.js';
 import { propSolid, propEdges, PROP } from '../src/data/props.js';
+import { fountains } from '../src/data/fountains.js';
 import { cityEdges } from '../src/skate/edges.js';
 import { zagrodaSolids, zagrodaEdges, toWorld, toLocal, FRAME } from '../src/skate/zagroda.js';
 import { Skater, TUNE } from '../src/skate/skater.js';
@@ -103,7 +104,17 @@ z = park({ u: -3.5, v: -9.3, speed: 0 }); ride('postój obok', z.top === 0, z);
 
 // Losowa jazda po mieście: bez przenikania i bez zawieszeń.
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), world = CollisionWorld.fromCity(city);
-const edges = cityEdges(city), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
+const edges = cityEdges(city, world), paths = Object.values(city.tiles).flatMap((t) => t.paths.map((p) => p.p));
+// Ślizg po okrągłej cembrowinie: przejście przez wiele krótkich krawędzi bez zeskoku, i lądowanie w wodzie.
+{
+  const f = fountains(city).reduce((a, b) => (Math.hypot(b.x + 71, b.z + 220) < Math.hypot(a.x + 71, a.z + 220) ? b : a)), ring = f.ring, e = edges.find((q) => q.y === 0.5 && Math.hypot(q.ax - ring[0][0], q.az - ring[0][1]) < 0.01), L = Math.hypot(e.bx - e.ax, e.bz - e.az), ux = (e.bx - e.ax) / L, uz = (e.bz - e.az) / L, seen = new Set();
+  const s = new Skater(world, edges); s.place(e.ax + ux * 0.2, e.az + uz * 0.2, Math.atan2(-ux, -uz)); s.v = 6; s.y = 0.6; s.startAir(); s.vy = 0; s.grindT = 0.3; let t = 0;
+  for (; t < 3 && (s.state === 'grind' || t < 0.3); t += DT) { s.update({ ...none, side: s.bal > 0.03 ? -1 : s.bal < -0.03 ? 1 : 0 }, DT); if (s.grind) seen.add(s.grind.e); }
+  const good = seen.size > 6; if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ślizg po cembrowinie fontanny: ${seen.size} krawędzi, ${t.toFixed(1)} s`);
+  let why = ''; const w = new Skater(world, edges, (k, d) => { if (k === 'bail') why = d.reason; }); w.place(f.x + 3, f.z + 3, 0); w.y = 1.2; w.startAir(); w.vy = 0; for (let i = 0; i < 180; i++) w.update(none, DT);
+  const wet = why === 'Kąpiel w fontannie' && !world.water(w.x, w.z); if (!wet) failed++; console.log(`${wet ? 'OK  ' : 'BŁĄD'} wpadnięcie do fontanny: „${why}”, potem powrót na brzeg`);
+}
+console.log(`krawędzie do ślizgu: ${edges.length}, razem ${(edges.reduce((a, q) => a + Math.hypot(q.bx - q.ax, q.bz - q.az), 0) / 1000).toFixed(1)} km`);
 let seed = 99; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const bad = [], count = {}; let km = 0;
 for (let i = 0; i < 300; i++) {
