@@ -287,9 +287,14 @@ export class Traffic {
     for (const p of this.people) if (p.live) { const w = p.edge.crossing ? p.edge : p.hold && !p.next?.lit ? p.next : null; if (w?.zebra) for (const q of w.zebra) q.z.people.push({ wait: w !== p.edge, rest: q.s - p.s, dir: q.dir }); }
     for (let i = 0; i < n; i++) {
       const h = dt / n; this.time += h; this.crossers = this.people.filter((p) => p.live && p.edge.crossing); for (const b of this.bikes) if (b.onRoad) this.crossers.push(b);
-      for (const c of this.cars) this.stepCar(c, h); for (const t of this.trams) this.stepTram(t, h);
+      for (const c of this.cars) { const d = this.owed(c, c.fx, c.fz, h); if (d) this.stepCar(c, d); } for (const t of this.trams) this.stepTram(t, h);
     }
-    this.walkers.update(dt); for (const b of this.bikes) this.stepBike(b, Math.min(dt, 0.1));
+    this.walkers.update(dt); for (const b of this.bikes) { const d = this.owed(b, b.x, b.z, Math.min(dt, 0.1)); if (d) this.stepBike(b, d); }
+  }
+  // Pojazd daleko i poza kadrem liczy się 20 razy na sekundę (tym samym krokiem jeździ tester): zbiera czas w `debt` i oddaje go naraz. Zwraca czas do policzenia, 0 = jeszcze nie teraz.
+  owed(c, x, z, h) {
+    const d = (c.debt || 0) + h; if (d + h <= 0.051 && (c.debt || Math.hypot(x - this.player.x, z - this.player.z) > 60 && !this.seen(x, z))) { c.debt = d; return 0; }
+    c.debt = 0; return d;
   }
   // Pojazd, którego obrys obejmuje okrąg (x, z, r); null, gdy wolno.
   hit(x, z, r) {

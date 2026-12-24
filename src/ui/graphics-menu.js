@@ -8,7 +8,7 @@ export function graphicsTab(graphics, { pixels }) {
     const P = PRESETS.findIndex((p) => p.id === graphics.preset), p = PRESETS[P]; let group = '';
     return [
       { label: 'Jakość', sub: p?.sub ?? 'Twoje ustawienia. Wybierz zestaw, żeby je zastąpić.', value: graphics.title, adjust: (d) => graphics.use(PRESETS[P < 0 ? (d > 0 ? 0 : PRESETS.length - 1) : (P + d + PRESETS.length) % PRESETS.length].id) },
-      ...OPTIONS.filter((o) => graphics.choices(o.id).length > 1).map((o) => { const v = graphics.get(o.id), head = o.group !== group ? (group = o.group) : ''; return { head, label: `${o.label}${o.cost ? meter(o.cost) : ''}`, sub: o.sub, value: o.id === 'res' ? `${pixels()} (${nameOf(o.id, v)})` : nameOf(o.id, v), adjust: (d) => graphics.cycle(o.id, d) }; }),
+      ...OPTIONS.map((o) => { const v = graphics.get(o.id), head = o.group !== group ? (group = o.group) : ''; return { head, label: `${o.label}${o.cost ? meter(o.cost) : ''}`, sub: o.sub, value: o.id === 'res' ? `${pixels()} (${nameOf(o.id, v)})` : nameOf(o.id, v), adjust: (d) => graphics.cycle(o.id, d) }; }),
       { head: 'Od nowa', label: 'Przywróć domyślne', sub: 'Tryb automatyczny i początkowe ustawienia ekranu.', act: () => { graphics.reset(); return true; } },
     ];
   } };

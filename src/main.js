@@ -16,6 +16,7 @@ import { Graphics } from './graphics.js';
 import { applyGraphics } from './graphics-apply.js';
 import { Quality, Pace } from './quality.js';
 import { frameCounter } from './ui/graphics-menu.js';
+import { textures } from './world/textures.js';
 import { Post } from './post.js';
 import { Sound } from './audio.js';
 import { SkateSession } from './skate/session.js';
@@ -54,7 +55,7 @@ hud.setPlaces(PLACES);
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') });
 const underground = new Underground({ scene, world, city }); underground.keep(skate.rider.root); // przejścia i metro pod ulicą
 
-const parts = { renderer, post, sky, world }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
+const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
 const view = () => { skate.wide = graphics.get('fov') - 70; if (!skate.active) { camera.fov = graphics.get('fov'); camera.updateProjectionMatrix(); } counter.show(!!graphics.get('counter')); };
 graphics.on(view); graphics.on(() => skate.menu.redraw()); view();
 
@@ -144,11 +145,11 @@ renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) f
 world.stream().then(() => {
   streets = new StreetIndex(city);
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
-  stats.complete = performance.now(); loadFoto(renderer); // zdjęcia reklam i witryn dochodzą na końcu
+  stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer); // zdjęcia reklam i witryn dochodzą na końcu
   traffic = parts.traffic = new TrafficView(scene, city, collision); applied.all(); if (import.meta.env.DEV) window.__app.traffic = traffic;
   underground.keep(traffic.crowd.pool.sets); underground.build();
   const joined = world.decorate().then(() => world.joinGround());
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
   import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(() => { world.gather(); stats.joined = performance.now(); settled = true; });
 });
-if (import.meta.env.DEV) window.__app = { underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics };
+if (import.meta.env.DEV) window.__app = { underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };

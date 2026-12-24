@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { Carver } from './rzezbiarz.js';
 import { Wall } from './sciana.js';
 import { MASTS, RELAX } from '../srodmiescie.js';
-import { fotoUv, fotoPatch } from '../../world/grafiki.js';
+import { fotoUv, fotoPatch, fotoOn, fotoAt, NO_FOTO, LOOK } from '../../world/grafiki.js';
+import { MIEJSCA } from '../../data/grafiki.js';
 
 const range = (n) => Array.from({ length: n }, (_, i) => i), WHITE = 0xe9ebea;
 const lod = (m, name, at) => { m.name = name; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at, near: m.geometry, far: null }; return m; };
@@ -76,18 +77,18 @@ const P98 = [-391, 276.55], ADS = [
   ...range(9).map((i) => [`b${i}`, P98, [-425.56, 289.39], 1 + i * 3.9, 4.55 + i * 3.9, 3.75 + (i % 2) * 0.12, 5.6 - (i % 3) * 0.1, 0.16]),
   ...range(5).map((i) => [`b${(i + 7) % 12}`, [-393.51, 252.64], [-385.5, 274.5], 1.2 + i * 4.3, 4.9 + i * 4.3, 3.8, 5.65, 0.16]),
 ];
-const FOTO = { gable: 'wisla', mural: 'bociany', red: 'teatr' }; // komórki, które po wczytaniu atlasu grafik zastępuje zdjęcie
+const FOTO = { gable: MIEJSCA.szczyt, mural: MIEJSCA.mural, red: MIEJSCA.czerwona }; // komórki, które po wczytaniu atlasu grafik zastępuje zdjęcie
 function ads(C) {
   const out = [], mat = new THREE.MeshLambertMaterial({ map: atlas() }); mat.onBeforeCompile = (sh) => fotoPatch(sh, 0.3);
   for (const [name, on] of [['zachód', (a) => a[1][0] < 0], ['wschód', (a) => a[1][0] > 0]]) {
     const p = [], n = [], uv = [], f = [];
     for (const [cell, a, b, t0, t1, y0, y1, d] of ADS.filter(on)) {
-      const W = new Wall(C, a, b, 1), [cx, cy, cw, ch] = CELL[cell], F = FOTO[cell] && fotoUv(FOTO[cell]); W.block(t0 - 0.06, t1 + 0.06, y0 - 0.06, y1 + 0.06, d > 0.1 ? 0 : d - 0.02, d - 0.012, 0x55585a);
+      const W = new Wall(C, a, b, 1), [cx, cy, cw, ch] = CELL[cell], F = FOTO[cell] && fotoOn(fotoUv(FOTO[cell]), cell === 'mural' ? 0 : LOOK.SIATKA, t0, y0); W.block(t0 - 0.06, t1 + 0.06, y0 - 0.06, y1 + 0.06, d > 0.1 ? 0 : d - 0.02, d - 0.012, 0x55585a);
       // Widz stoi na zewnątrz, więc t rośnie dla niego w lewo: tekst biegnie od t1 do t0.
-      for (const [i, j] of [[1, 0], [0, 0], [0, 1], [1, 0], [0, 1], [1, 1]]) { p.push(...W.at(i ? t1 : t0, j ? y1 : y0, d)); n.push(W.nu, 0, W.nv); uv.push((cx + (i ? 1.5 : cw - 1.5)) / 2048, 1 - (cy + (j ? 1.5 : ch - 1.5)) / 1024); if (F) f.push(F[i ? 0 : 2], F[j ? 3 : 1]); else f.push(-1, -1); }
+      for (const [i, j] of [[1, 0], [0, 0], [0, 1], [1, 0], [0, 1], [1, 1]]) { p.push(...W.at(i ? t1 : t0, j ? y1 : y0, d)); n.push(W.nu, 0, W.nv); uv.push((cx + (i ? 1.5 : cw - 1.5)) / 2048, 1 - (cy + (j ? 1.5 : ch - 1.5)) / 1024); f.push(...(F ? fotoAt(F, i ? 0 : 1, j) : NO_FOTO)); }
       if (d > 0.3) for (const k of range(6)) { const t = t0 + ((t1 - t0) * (k + 0.5)) / 6; C.bar(W.at(t, y1 + 0.1, d), W.at(t, y1 + 0.35, d + 0.9), 0.05, 0x3a3c3d); }
     }
-    const g = new THREE.BufferGeometry(); for (const [k, v, s] of [['position', p, 3], ['normal', n, 3], ['uv', uv, 2], ['aFoto', f, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, s)); g.computeBoundingSphere();
+    const g = new THREE.BufferGeometry(); for (const [k, v, s] of [['position', p, 3], ['normal', n, 3], ['uv', uv, 2], ['aFoto', f, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, s)); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; out.push(lod(m, `reklamy ${name}`, 420));
   }
   return out;

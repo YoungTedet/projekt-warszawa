@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
+import { TEX, TEX_GLSL, texUniforms } from './textures.js';
 import { foliageAtlas, tileUV, TILE, COLS, ROWS } from './flowers-atlas.js';
 import { trample, GRASS_UNIFORMS } from './grass.js';
 import { unpack } from '../data/load.js';
@@ -156,7 +157,7 @@ function makeMaterial(far) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: 0.5, alphaToCoverage: true });
   m.customProgramCacheKey = () => `tree-${far}`;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
+    Object.assign(sh.uniforms, texUniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${READ} varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine;
@@ -181,7 +182,7 @@ function makeMaterial(far) {
         tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), (D - 20.) / 28.); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
       .replace('#include <project_vertex>', `#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; if (gone) gl_Position = vec4(2., 2., 2., 1.);`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}`)
+      .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}${far ? '' : TEX_GLSL}`)
       .replace('#include <color_fragment>', `
         bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x, bump = 0.; vec2 au = tUv * vec2(${COLS}., ${ROWS}.), ac = floor(au), as = au - ac;
         if (tFine > 0.5) as = clamp(abs(mod(as * 2., 2.) - 1.), 0.012, 0.988); // odbicie lustrzane 2 × 2, bez szwów
@@ -203,6 +204,9 @@ function makeMaterial(far) {
             else if (tLeaf.z < 1.5) { float f = nVal3(vec3(c * 1.8, y * 2.4)) * 0.65 + nVal3(vec3(c * 4., y * 5.)) * 0.35; col = f > 0.56 ? vec3(1.18, 1.15, 0.98) : f > 0.43 ? vec3(0.80, 0.83, 0.70) : vec3(0.50, 0.49, 0.42); bump = floor(f * 7.) * 0.0012; } // łaty platana
             else if (tLeaf.z < 2.5) tone = 0.82 + 0.30 * big + 0.14 * nVal3(vec3(c * 1.5, y * 26.));
             else { float f = nVal3(vec3(c * 3.4, y * 9.)); tone = 0.62 + 0.75 * f; bump = f * 0.010; }
+            if (tLeaf.z < 0.5 && uTexIn > 0. && uTex > 0.) { // spękana kora z tekstury: jeden kafel na obwód pnia
+              vec2 dx = dFdx(tUv), dy = dFdy(tUv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5); vec4 t = texUnpack(textureGrad(tMat, vec3(vec2(tUv.x + ao * 3., -y * TEX_M[${TEX.kora}]), ${TEX.kora}.), vec2(dx.x, -dx.y * TEX_M[${TEX.kora}]), vec2(dy.x, -dy.y * TEX_M[${TEX.kora}])));
+              tone = mix(tone, mix(1., t.x, 0.8) * (0.84 + 0.32 * big), texOn()); bump = mix(bump, (t.x - 1.) * 0.012, texOn()); }
             diffuseColor.rgb *= mix(vec3(0.94), col * tone, near);
           }`}
         }`)

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { worldUniforms } from './shared.js';
-import { fotoPatch } from './grafiki.js';
+import { fotoPatch, fotoAt, NO_FOTO } from './grafiki.js';
 
 // Wszystko, co na ulicy jest zadrukowane: znaki drogowe, tablice z nazwami ulic, plakaty, rozkłady jazdy. Jeden atlas rysowany w kodzie.
 // Własny krój kreskowy w duchu warszawskiego systemu informacji: linia bazowa y = 0, litera x ma wysokość 5, wersalik 7,2.
@@ -110,20 +110,25 @@ export class PrintBuilder {
   // foto = pole z fotoUv(): zdjęcie, które po wczytaniu atlasu zastąpi obraz z kodu
   quad(x, y, z, ang, w, h, [u0, v0, u1, v1], glow = 0, foto = null) {
     const nx = Math.cos(ang), nz = Math.sin(ang), rx = (nz * w) / 2, rz = (-nx * w) / 2, P = [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]];
-    for (const i of [0, 1, 2, 0, 2, 3]) { const [s0, t, u, v] = P[i]; this.p.push(x + rx * s0, y + (t * h) / 2, z + rz * s0); this.n.push(nx, 0, nz); this.uv.push(u, v); this.g.push(glow); if (foto) this.f.push(s0 < 0 ? foto[0] : foto[2], t < 0 ? foto[1] : foto[3]); else this.f.push(-1, -1); }
+    for (const i of [0, 1, 2, 0, 2, 3]) { const [s0, t, u, v] = P[i]; this.p.push(x + rx * s0, y + (t * h) / 2, z + rz * s0); this.n.push(nx, 0, nz); this.uv.push(u, v); this.g.push(glow); this.f.push(...(foto ? fotoAt(foto, s0 < 0 ? 0 : 1, t < 0 ? 0 : 1) : NO_FOTO)); }
+  }
+  // Jeden plakat na walcu: a0–a1 to kąty lewej i prawej krawędzi, dy podnosi prawą stronę (krzywo naklejony).
+  bill(x, z, r, y0, y1, a0, a1, [u0, v0, u1, v1], glow, foto, dy = 0) {
+    const seg = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.24)), at = (s, t) => { const a = a0 + (a1 - a0) * s, c = Math.cos(a), n = Math.sin(a); this.p.push(x + c * r, (t ? y1 : y0) + dy * s, z + n * r); this.n.push(c, 0, n); this.uv.push(u0 + (u1 - u0) * s, t ? v1 : v0); this.g.push(glow); this.f.push(...(foto ? fotoAt(foto, s, t) : NO_FOTO)); };
+    for (let i = 0; i < seg; i++) for (const [j, t] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) at((i + j) / seg, t);
   }
   // Plakaty oklejone wokół słupa ogłoszeniowego.
   // fill = jaką część swojego odcinka obwodu zajmuje plakat, turn = obrót całego rzędu
   wrap(x, z, r, y0, y1, cells, glow, { fotos = null, fill = 0.96, turn = 0 } = {}) {
     const seg = 7, N = cells.length;
     cells.forEach(([u0, v0, u1, v1], k) => { for (let i = 0; i < seg; i++) {
-      const F = fotos?.[k], A = (t) => turn - ((k + (1 - fill) / 2 + fill * t) / N) * 6.28319, q = [i / seg, (i + 1) / seg].map((t) => ({ c: Math.cos(A(t)), s: Math.sin(A(t)), u: u0 + (u1 - u0) * t, f: F ? F[0] + (F[2] - F[0]) * t : -1 }));
-      for (const [j, top] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const e1 = q[j]; this.p.push(x + e1.c * r, top ? y1 : y0, z + e1.s * r); this.n.push(e1.c, 0, e1.s); this.uv.push(e1.u, top ? v1 : v0); this.g.push(glow); this.f.push(e1.f, F ? F[top ? 3 : 1] : -1); }
+      const F = fotos?.[k], A = (t) => turn - ((k + (1 - fill) / 2 + fill * t) / N) * 6.28319, q = [i / seg, (i + 1) / seg].map((t) => ({ c: Math.cos(A(t)), s: Math.sin(A(t)), u: u0 + (u1 - u0) * t, t }));
+      for (const [j, top] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const e1 = q[j]; this.p.push(x + e1.c * r, top ? y1 : y0, z + e1.s * r); this.n.push(e1.c, 0, e1.s); this.uv.push(e1.u, top ? v1 : v0); this.g.push(glow); this.f.push(...(F ? fotoAt(F, e1.t, top) : NO_FOTO)); }
     } });
   }
   build() {
     if (!this.p.length) return null;
-    const g = new THREE.BufferGeometry(), set = (k, d, m) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, m)); set('position', this.p, 3); set('normal', this.n, 3); set('uv', this.uv, 2); set('aGlow', this.g, 1); set('aFoto', this.f, 2); g.computeBoundingSphere();
+    const g = new THREE.BufferGeometry(), set = (k, d, m) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, m)); set('position', this.p, 3); set('normal', this.n, 3); set('uv', this.uv, 2); set('aGlow', this.g, 1); set('aFoto', this.f, 4); g.computeBoundingSphere();
     return g;
   }
 }

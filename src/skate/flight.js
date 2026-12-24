@@ -5,9 +5,9 @@ import { FLIPS } from './tricks.js';
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
 const track = (k) => (f) => { if (f <= k[0][0]) return k[0][1]; for (let i = 1; i < k.length; i++) if (f <= k[i][0]) { const [a, p] = k[i - 1], [b, q] = k[i]; return lerp(p, q, ease((f - a) / (b - a))); } return k.at(-1)[1]; };
-// Kąt deski względem największego (a), nos w dół w drugiej połowie (b), odległość bioder od stóp przy pełnym wybiciu (legs), wznoszenie rąk (arms).
+// Kąt deski względem największego (a), nos w dół w drugiej połowie (b), odległość bioder od stóp przy pełnym wybiciu (legs).
 const TILT = track([[0, 1], [0.1, 0.98], [0.17, 0.88], [0.25, 0.62], [0.34, 0.26], [0.43, 0], [1, 0]]), DIP = track([[0.38, 0], [0.54, 1], [0.64, 0.95], [0.88, 0], [1, 0]]);
-const LEGS = track([[0, 0.66], [0.08, 0.76], [0.24, 0.62], [0.42, 0.52], [0.6, 0.53], [0.84, 0.74], [1, 0.8]]), ARMS = track([[0, 0], [0.14, 1], [0.45, 0.62], [0.8, 0.45], [1, 0.3]]);
+const LEGS = track([[0, 0.62], [0.08, 0.76], [0.22, 0.6], [0.38, 0.45], [0.58, 0.45], [0.82, 0.66], [1, 0.74]]);
 const TAIL = { r: Math.hypot(0.4, 0.065), a: Math.atan2(0.065, 0.4), y: 0.08 }; // spód ogona w układzie deski
 export const RISE = 18; // rad/s: tak szybko nos idzie w górę przy wybiciu (ok. 1000 °/s w modelu ollie)
 
@@ -22,8 +22,8 @@ export function flightOf(s, g, floor) {
     if (s.nollie) pitch = -pitch;
   }
   if (s.grabbing) pitch *= 0.2;
-  const legs = rise ? lerp(Math.max(0.64, LEGS(f)), LEGS(f), high) + (flip ? 0.1 * Math.sin(clamp(a) * Math.PI) : 0) : lerp(0.66, 0.56, Math.sin(clamp(f) * Math.PI));
-  return { f, rise, high, near, a, pitch, legs: lerp(legs, 0.79, ease(near)), arms: ARMS(f), lift: 0.06 * Math.sin(f * Math.PI) * (1 - ease(near)), drop: flip ? 0.11 * Math.sin((a % 1) * Math.PI) : 0 };
+  const legs = rise ? lerp(Math.max(0.62, LEGS(f)), LEGS(f), high) + (flip ? 0.13 * Math.sin(clamp(a) * Math.PI) : 0) : lerp(0.66, 0.56, Math.sin(clamp(f) * Math.PI));
+  return { f, rise, high, near, a, pitch, legs: lerp(legs, 0.73, ease(near)), lift: 0.06 * Math.sin(f * Math.PI) * (1 - ease(near)), drop: flip ? 0.11 * Math.sin((a % 1) * Math.PI) : 0 };
 }
 
 // Praca stóp w trikach, w układzie jeźdźca (+x palce, −z nos). on: 1 na desce, 0 w powietrzu; x, y, z: miejsce nad blatem, gdy stopa jest w powietrzu.

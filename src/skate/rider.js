@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { Solo } from '../people/human.js';
 import { person, writeLook } from '../people/wardrobe.js';
-import { rx, ry, rz, app } from '../people/rig.js';
+import { rx, ry, rz, app, add, euler } from '../people/rig.js';
 import { FLIPS } from './tricks.js';
 import { Fall } from './fall.js';
 import { flightOf, footwork } from './flight.js';
+import { airArms, cruise, grindPose, noise } from './pose.js';
 import { TUNE } from './skater.js';
 
 const DECK = 0.115, V = (x, y, z) => new THREE.Vector3(x, y, z), ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -30,7 +31,16 @@ function boardModel() {
   return g;
 }
 
+// Kierunek kolana odchylany w bok i w górę, aż kolano znajdzie się nad ziemią.
+const kneeUp = (h, f, pole, side) => {
+  const d = [f[0] - h[0], f[1] - h[1], f[2] - h[2]], l = Math.min(0.834, Math.hypot(...d)) || 1, u = d.map((v) => v / Math.hypot(...d)), x = (0.0125 + l * l) / (2 * l), r = Math.sqrt(Math.max(0, 0.1806 - x * x));
+  for (let i = 0; i < 12; i++) { const k = pole[0] * u[0] + pole[1] * u[1] + pole[2] * u[2], q = pole.map((v, j) => v - u[j] * k), n = Math.hypot(...q) || 1; if (h[1] + u[1] * x + (q[1] / n) * r > 0.07) break; pole = [pole[0], pole[1] + 0.16, pole[2] + 0.13 * side]; }
+  return pole;
+};
+const TRUNK = [[0, 0.02, 0.92, 0.11], [0, -0.08, 0.88, 0.05], [2, 0, 1.3, 0.12], [2, -0.02, 1.42, 0.1], [3, 0.02, 1.62, 0.12]]; // kość, x, y w pozycji wyjściowej i promień: biodra, pośladki, klatka, kark, głowa
+const HARD = []; for (const z of [-1, 1]) HARD.push([-0.088, -0.081, 0.205 * z], [0.088, -0.081, 0.205 * z], [0, 0.065, 0.4 * z], [-0.07, 0.062, 0.37 * z], [0.07, 0.062, 0.37 * z]); // punkty blatu i kółek, które mogą dotknąć ziemi
 const lerp = (a, b, t) => a + (b - a) * t, TOP = DECK + 0.018; // wierzch blatu
+const QA = new THREE.Quaternion(), m4 = (M, R) => M.set(R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1);
 const QI = new THREE.Quaternion(), HALF = new THREE.Matrix4().makeRotationY(Math.PI), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const dot = (A, B) => B.map((c) => app(A, c)); // iloczyn macierzy zapisanych kolumnami
 
@@ -69,43 +79,50 @@ export class Rider {
     // Po złapaniu deska w kilka klatek domyka resztę obrotu pod stopami, zamiast przeskoczyć na miejsce.
     if (!s.flip) { const h = Math.exp(-dt * 26), q = this.snap; q.roll *= h; q.yaw *= h; q.y *= h; roll = q.roll; yaw = q.yaw; drop = q.y; }
     // Lot: kąt deski, wysokość bioder i praca stóp idą według faz z nagrań (flight.js).
-    const air = airborne ? flightOf(s, TUNE.gravity, s.world.floor(s.x, s.z, s.y, 0.02)) : null, pop = air?.pitch ?? 0, lift = air?.lift ?? 0; if (air && s.flip) drop = air.drop;
+    const floor = airborne ? s.world.floor(s.x, s.z, s.y, 0.02) : 0, air = airborne ? flightOf(s, TUNE.gravity, floor) : null, pop = air?.pitch ?? 0, lift = air?.lift ?? 0; if (air && s.flip) drop = air.drop;
     const pre = s.charging ? clamp(s.charge / 0.42) : 0, grabbed = s.grabbing ? 1 : 0, low = grind ? (s.grind.rail || slideGrind ? -0.055 : -0.03) : 0; this.sink += (low - this.sink) * Math.min(1, dt * 22); // osie osiadają na krawędzi w kilka klatek
     const rough = grind ? (s.grind.rail ? 0.0007 : s.grind.e.kerb ? 0.0022 : 0.0014) * clamp(s.v / 5) : 0, buzz = rough * Math.sin(T * 173), sink = this.sink + buzz; // drgania od tarcia o krawędź
     b.position.set(0, DECK - 0.035 + sink - drop + lift, 0); b.rotation.order = 'YXZ';
     const br = roll + (airborne ? 0 : s.lean * -0.16 * clamp(s.v / 2)) - (grind ? s.bal * 0.1 : 0) + rough * 6 * Math.sin(T * 149);
     const ledge = slideGrind && !s.grind.rail ? 0.13 * s.grind.over * Math.min(1, s.grind.time * 10) : 0; // na murku kółka od strony przeszkody stoją na jej wierzchu, więc deska się przechyla
     b.rotation.set(pop * sg + ledge, facing + yaw, br);
-    if (this.down) { this.down = false; for (const n of ['L', 'R']) { const f = this.sp.x[`f${n}`]; if (f) { this.sp.x[`g${n}`] = [...f, 0, 0]; this.sp.v[`g${n}`] = [0, 0, 0, 0, 0]; this.sp.x[`n${n}`] = [0]; this.sp.v[`n${n}`] = [0]; } } const q = this.loose; this.back = q && { x: q.x, y: q.y, z: q.z, yaw: q.yaw - facing - Math.round((q.yaw - facing) / Math.PI) * Math.PI, roll: q.roll - Math.round(q.roll / (2 * Math.PI)) * 2 * Math.PI, turn: q.turn - facing, t: 0 }; }
+    if (this.down) { this.down = false; delete this.sp.x.hed; delete this.sp.v.hed; for (const n of ['L', 'R']) { const f = this.sp.x[`f${n}`]; if (f) { this.sp.x[`g${n}`] = [...f, 0, 0]; this.sp.v[`g${n}`] = [0, 0, 0, 0, 0]; this.sp.x[`n${n}`] = [0]; this.sp.v[`n${n}`] = [0]; } } const q = this.loose; this.back = q && { x: q.x, y: q.y, z: q.z, yaw: q.yaw - facing - Math.round((q.yaw - facing) / Math.PI) * Math.PI, roll: q.roll - Math.round(q.roll / (2 * Math.PI)) * 2 * Math.PI, turn: q.turn - facing, t: 0 }; }
     let turnOff = 0; if (this.back) { const q = this.back, k = Math.exp(-q.t * 13); q.t += dt; b.position.x += q.x * k; b.position.y += q.y * k + 0.12 * Math.sin(Math.min(1, q.t / 0.2) * Math.PI) * Math.min(1, Math.abs(q.roll)); b.position.z += q.z * k; b.rotation.y += q.yaw * k; b.rotation.z += q.roll * k; turnOff = Math.atan2(Math.sin(q.turn), Math.cos(q.turn)) * k; if (k < 0.01) this.back = null; }
+    if (airborne) { // kółka i końce blatu nigdy pod ziemią: brakujące centymetry podnoszą całą deskę
+      this.root.updateMatrix(); b.updateMatrix(); const M = this.rel.multiplyMatrices(this.root.matrix, b.matrix).elements; let low = 0; for (const [x, y, z] of HARD) low = Math.min(low, M[1] * x + M[5] * y + M[9] * z + M[13] - floor); b.position.y -= low;
+    }
     // Kółka: na ziemi toczą się z prędkością jazdy, w locie i na krawędzi tylko zwalniają. Wózki skręcają zgodnie z przechyłem.
     this.wheel(airborne || grind ? null : s.v, dt); const steer = airborne ? 0 : s.lean * 0.2 * clamp(s.v / 2); this.trucks[0].rotation.y = -steer; this.trucks[1].rotation.y = steer;
 
     // ---------- poza w układzie jeźdźca regular: +x klatka piersiowa, −z nos deski ----------
     const push = s.state === 'roll' && s.pushT > 0 && s.sincePush < 0.73 && !s.charging && !s.rev ? clamp(1 - s.pushT / 0.72) : null, breathe = Math.sin(T * 1.7) * 0.006;
     const falling = airborne && s.vy < -0.4 ? clamp((-s.vy - 0.4) / 2) : 0;
-    let c = s.charging ? 0.30 + 0.62 * ease(pre) : airborne ? (0.905 - air.legs) / 0.44 : grind ? 0.43 + 0.03 * Math.sin(T * 5) : man ? 0.36 : s.rev ? 0.5 : Math.abs(slide) > 0.05 ? 0.2 + 0.42 * Math.abs(slide) : 0.12 + 0.12 * clamp(s.v / 7) + Math.abs(lean) * 0.13;
-    c = Math.max(c, absorb > 0.02 ? Math.min(1.02, 0.2 + absorb * 1.5) : 0, wob * 0.4); if (grabbed) c = 0.95;
-    let hip = [-0.045 - c * 0.15, TOP + 0.905 - c * 0.44 + breathe, 0.03], pelvis = [0.18, 0.05 + c * 0.42, 0], spine = [0.18, 0.05 + c * 0.24, 0], chest = [0.2, 0.05 + c * 0.16, 0], look = [1.32, 0.12, 0];
-    let F = { x: -0.055, y: 0, z: lerp(-0.2, -0.09, pre), yaw: 0.38, on: 1 }, K = { x: -0.055, y: 0, z: lerp(0.235, 0.315, pre), yaw: 0.02, on: 1 };
-    let hF = [0.19, hip[1] + 0.09 - c * 0.04, -0.40 - c * 0.06], hB = [0.1, hip[1] + 0.08, 0.39 + c * 0.05], swing = Math.sin(T * 2.1) * 0.02; hF[1] += swing; hB[1] -= swing;
+    this.dist = (this.dist ?? 0) + s.v * dt; const C = cruise(T, s.v, toe, this.dist), G = grind ? grindPose(T, s.bal * sg, s.tilt * sg, slideGrind, s.grind.time) : null, A = G ?? C, live = s.charging ? 1 - pre : 1;
+    let c = s.charging ? lerp(C.c, 0.96, ease(pre)) : airborne ? (0.905 - air.legs) / 0.44 : grind ? G.c : man ? 0.44 + 0.04 * noise(T * 2, 4) : s.rev ? 0.55 : Math.abs(slide) > 0.05 ? 0.27 + 0.42 * Math.abs(slide) : C.c;
+    c = Math.max(c, absorb > 0.02 ? Math.min(1.08, 0.3 + absorb * 1.55) : 0, wob * 0.45); if (grabbed) c = 0.95;
+    let hip = [-0.045 - c * 0.15 + (G?.hipX ?? 0), TOP + 0.905 - c * 0.44 + breathe, airborne ? 0.02 : lerp(0.03, A.hipZ, live)], pelvis = [0.18, 0.05 + c * 0.42, 0], spine = [0.18, 0.05 + c * 0.24, 0], chest = [0.2, 0.05 + c * 0.16, 0], look = airborne ? [1.32, 0.12, 0] : [...A.look];
+    if (!airborne) for (const [to, k] of [[pelvis, 'pelvis'], [spine, 'spine'], [chest, 'chest']]) { to[0] = lerp(to[0], A[k][0], live); to[1] += A[k][1]; to[2] += A[k][2] * live; }
+    let F = { x: -0.055, y: 0, z: lerp(-0.2, -0.09, pre), yaw: airborne ? 0.42 : A.yawF, on: 1, up: G?.upF ?? 0 }, K = { x: -0.055, y: 0, z: lerp(0.235, 0.315, pre), yaw: airborne ? 0.04 : A.yawK, on: 1, up: G?.upK ?? 0 };
+    let hF = [A.hF[0], hip[1] + A.hF[1], A.hF[2]], hB = [A.hB[0], hip[1] + A.hB[1], A.hB[2]];
     // Skręt: palce (toe) – kolana i biodra nad krawędź, pięty – siad do tyłu; barki prowadzą skręt, zewnętrzna ręka idzie w górę.
-    if (absorb > 0.02) { pelvis[1] += absorb * 0.3; spine[1] += absorb * 0.16; hF[1] -= absorb * 0.24; hB[1] -= absorb * 0.2; look[1] += absorb * 0.2; } // tułów składa się do przodu, ręce opadają z opóźnieniem
+    if (absorb > 0.02) { pelvis[1] += absorb * 0.42; spine[1] += absorb * 0.24; hF[1] -= absorb * 0.34; hB[1] -= absorb * 0.1; hF[0] += absorb * 0.14; hB[2] += absorb * 0.16; chest[2] -= absorb * 0.16; look[1] += absorb * 0.3; hip[2] += absorb * 0.04; } // tułów składa się do przodu, ręce opadają z opóźnieniem
     hip[0] += toe > 0 ? toe * 0.05 : toe * 0.11; pelvis[1] += toe > 0 ? -toe * 0.12 : -toe * 0.22; chest[0] -= toe * 0.34; pelvis[0] -= toe * 0.14; hF[1] += Math.abs(toe) * 0.07; hB[1] += Math.abs(toe) * 0.12; hF[0] += toe * 0.12; hB[0] -= toe * 0.14; look[0] -= toe * 0.25;
     // Ładowanie: skręt barków przed obrotem, ręce w dół i do tyłu.
-    if (s.charging) { chest[0] -= wind * 0.85; spine[0] -= wind * 0.35; pelvis[0] -= wind * 0.2; hF = [lerp(hF[0], 0.20, pre), lerp(hF[1], hip[1] - 0.02, pre), lerp(hF[2], -0.36, pre)]; hB = [lerp(hB[0], -0.02, pre), lerp(hB[1], hip[1] - 0.05, pre), lerp(hB[2], 0.40, pre)]; hF[0] -= wind * 0.3; hB[0] += wind * 0.3; hF[2] += wind * 0.12; hB[2] += wind * 0.12; }
+    if (s.charging) { chest[0] -= wind * 0.85; spine[0] -= wind * 0.35; pelvis[0] -= wind * 0.2; hF = [lerp(hF[0], 0.20, pre), lerp(hF[1], hip[1] - 0.06, pre), lerp(hF[2], -0.32, pre)]; hB = [lerp(hB[0], -0.12, pre), lerp(hB[1], hip[1] - 0.02, pre), lerp(hB[2], 0.42, pre)]; chest[2] += 0.1 * pre; hF[0] -= wind * 0.3; hB[0] += wind * 0.3; hF[2] += wind * 0.12; hB[2] += wind * 0.12; }
     if (airborne) {
-      // Przy wybiciu tylna ręka idzie w górę, przednia w przód; w szczycie obie szeroko, przed ziemią niżej. Wzrok: deska, potem miejsce lądowania.
-      const A = air.arms, see = s.popped ? 1 - ease(clamp((air.f - 0.5) / 0.3)) : 0; hF = [lerp(0.26, 0.2, A) + 0.08 * falling, hip[1] + 0.12 + 0.2 * A, -0.46 - 0.08 * A]; hB = [lerp(0.08, -0.06, A), hip[1] + 0.12 + 0.44 * A, 0.44 + 0.1 * A];
-      const sp = clamp(s.spin * sg / 6, -1, 1); chest[0] += sp * 0.42; look[0] += sp * 0.5; hF[0] -= sp * 0.22; hB[0] += sp * 0.22; hF[2] += Math.abs(sp) * 0.12; hB[2] -= Math.abs(sp) * 0.12; look[0] -= 0.3 * see; look[1] = 0.38 + 0.3 * see; hip[2] = 0.03 - clamp(pop, -0.6, 0.6) * 0.05;
+      // Ręce i barki pracują według trika (pose.js). Wzrok: deska, potem miejsce lądowania.
+      if (s.flip) this.trick = s.flip.type; const sp = clamp(s.spin * sg / 5, -1, 1), a = airArms(this.trick, s.popped ? air.f : clamp(0.35 + air.f * 0.65), s.popped ? Math.max(0.35, air.high) : 0.55, sp, s.nollie, T), see = s.popped ? 1 - ease(clamp((air.f - 0.5) / 0.3)) : 0, tuck = Math.sin(clamp((air.f - 0.08) / 0.84) * Math.PI) * air.high;
+      hF = [a.hF[0], hip[1] + a.hF[1], a.hF[2]]; hB = [a.hB[0], hip[1] + a.hB[1], a.hB[2]]; chest[0] += a.yaw; chest[2] += a.roll; spine[2] += a.roll * 0.6; pelvis[1] += a.lean * 0.5 + tuck * 0.1; spine[1] += a.lean * 0.6 + tuck * 0.14; pelvis[0] += a.yaw * 0.25;
+      look[0] += a.look - 0.34 * see; look[1] = 0.38 + 0.36 * see; hip[2] = 0.03 - clamp(pop, -0.6, 0.6) * 0.09;
       const drag = clamp((air.f - 0.02) / 0.15), nl = s.nollie; if (s.popped && !s.ramped) { // przednia stopa ciągnie blat bokiem buta do nosa, tylna na chwilę odrywa się od ogona; w nollie role są odwrócone
         const slide = ease(drag), off = 0.05 * Math.sin(clamp((air.f - 0.03) / 0.22) * Math.PI) * air.high, roll = 0.6 * Math.sin(drag * Math.PI); if (nl) { F.z = -0.315; K.z = lerp(0.12, 0.27, slide); K.roll = roll; F.up = off; } else { F.z = lerp(-0.09, -0.26, slide); K.z = lerp(0.315, 0.27, clamp(air.f / 0.35)); F.roll = roll; K.up = off; }
       }
-      if (s.flip) { const w = footwork(s.flip.type, air.a); Object.assign(F, w.F); Object.assign(K, w.K); chest[0] += (FLIPS[s.flip.type].dir < 0 ? -0.12 : 0.12) * Math.sin(clamp(air.a) * Math.PI); }
+      if (s.flip) { const w = footwork(s.flip.type, air.a); Object.assign(F, w.F); Object.assign(K, w.K); }
       if (s.ramped) { hip[0] += 0.05; }
     }
-    if (man) { const q = man.nose ? -1 : 1, w = man.bal; hip[2] += 0.11 * q; chest[2] = -0.05 * q; const f = -w * q, e = 0.012 * Math.sin(T * 9); hip[2] += 0.07 * f; chest[2] += 0.16 * f; spine[2] = 0.1 * f; pelvis[1] += 0.06; hF = [0.22, hip[1] + 0.42 + 0.22 * f + e, -0.5 - 0.06 * f]; hB = [0.0, hip[1] + 0.4 - 0.22 * f - e, 0.54 - 0.06 * f]; K.z = man.nose ? 0.2 : 0.31; F.z = man.nose ? -0.3 : -0.16; look[1] = 0.2; }
-    if (grind) { const w = s.bal * sg; hip[0] += -0.05 * w; chest[2] += 0; const e = 0.012 * Math.sin(T * 11); hF = [0.2 + 0.1 * w, hip[1] + 0.22 + 0.26 * w + e, -0.54]; hB = [-0.04 - 0.08 * w, hip[1] + 0.26 - 0.28 * w - e, 0.5]; pelvis[1] += 0.08; spine[1] += 0.06 * Math.abs(w); look[1] = 0.32; if (slideGrind) { hip[1] -= 0.09; pelvis[1] += 0.1; spine[1] += 0.08; hF[1] -= 0.2; hB[1] -= 0.14; hF[2] += 0.06; } }
+    if (!airborne) this.trick = null;
+    if (man) { const q = man.nose ? -1 : 1, w = man.bal; hip[2] += 0.11 * q; chest[2] = -0.05 * q; const f = -w * q, e = 0.012 * Math.sin(T * 9); hip[2] += 0.07 * f; chest[2] += 0.16 * f; spine[2] = 0.1 * f; pelvis[1] += 0.06; const m = 0.06 * noise(T * 2.3, 7); hF = [0.26 + m, hip[1] + 0.3 + 0.3 * f + e, -0.5 - 0.06 * f]; hB = [-0.08 - m, hip[1] + 0.52 - 0.3 * f - e, 0.46 - 0.06 * f]; hip[0] += m * 0.4; chest[0] += m; K.z = man.nose ? 0.2 : 0.31; F.z = man.nose ? -0.3 : -0.16; look[1] = 0.2; }
+    if (slideGrind) { hip[1] -= 0.04; pelvis[1] += 0.08; hF[1] -= 0.04; hB[1] -= 0.06; }
     if (Math.abs(slide) > 0.02 || slideGrind) { // ciało odchyla się przeciw kierunkowi jazdy, barki patrzą na wprost
       const a = s.body * sg, tr = [Math.sin(a), -Math.cos(a)], k = slideGrind ? 0.05 : 0.15 * Math.abs(slide); hip[0] -= tr[0] * k; hip[2] -= tr[1] * k; chest[0] -= clamp(a, -1.2, 1.2) * 0.45; look[0] = clamp(Math.PI / 2 - a, -1.3, 1.9); if (!slideGrind) { const m = Math.abs(slide); hF = [lerp(hF[0], 0.34, m), hip[1] + 0.3, lerp(hF[2], -0.5, m)]; hB = [lerp(hB[0], -0.05, m), hip[1] + lerp(0.1, 0.34, m), lerp(hB[2], 0.55, m)]; }
     }
@@ -162,6 +179,19 @@ export class Rider {
     this.wheel(null, dt);
     this.loose = { x: b.position.x, y: b.position.y - DECK + 0.035, z: b.position.z, yaw: b.rotation.y, roll, turn };
     this.root.rotation.x = 0; this.tilt.rotation.set(0, 0, 0); this.turn.rotation.y = turn;
+    if (P.body) { // cały korpus obraca się swobodnie (bark, bok, siad): głowa względem klatki, kolana i łokcie zgodnie z miednicą
+      const st = S.x, go = L(P.o, [0.18, 0.12, 0]), w = this.fall.kind === 'bark' ? 46 : 24; if (!st.hed) { const h = st.hea ?? [1.2, 0.1, 0], sum = (i) => (st.pel?.[i] ?? 0) + (st.spi?.[i] ?? 0) + (st.che?.[i] ?? 0); st.hed = [h[0] - sum(0), h[1] - sum(1), 0]; S.v.hed = [0, 0, 0]; }
+      if (st.pel && Math.abs(go[1] - st.pel[1]) > Math.PI) st.pel[1] += Math.round((go[1] - st.pel[1]) / (2 * Math.PI)) * 2 * Math.PI; // pełny obrót przez bark liczymy od nowa
+      const hip = q('hip', L(P.hip, [-0.06, TOP + 0.8, 0.03]), 26, 0.85), pel = q('pel', go, w, 0.9), R = euler(pel), up = R[1][1], flat = ease(clamp((up - 0.2) / 0.45)), QF = QI.clone().setFromRotationMatrix(m4(this.tm, R)), foot = (n, i) => {
+        const p = q(`f${n}`, L(P.feet[i], i === (Math.cos(s.fall.yaw) > 0 ? 0 : 1) ? [-0.055, DECK + 0.103, -0.2] : [-0.055, DECK + 0.103, 0.235]), t < 0.12 ? 30 : w + 10, 1), a = q(`a${n}`, [lerp(i ? -0.14 : 0.14, 0.2, on), P.pitch?.[i] ?? 0, 0, 0], 26, 1), m = this.tm.makeRotationFromQuaternion(QF.clone().slerp(QA.setFromRotationMatrix(m4(this.tm, dot(ry(a[0]), rz(-a[1])))), flat)).elements;
+        p[1] = Math.max(p[1], 0.075); const sd = i ? 1 : -1; return { p: [...p], R: [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]], pole: kneeUp(add(hip, app(R, [0, 0, 0.088 * sd])), p, app(R, [1, 0, 0.24 * sd]), sd) };
+      }, arm = (n, i) => ({ to: q(`h${n}`, P.hands[i], w, 0.85), pole: add(app(R, [-0.4, -0.5, i ? 0.8 : -0.8]), [0, 1.8 * P.low, 0]), hand: [0.15 + 0.85 * P.low, 0.4 * (1 - P.low)] });
+      const spi = q('spi', P.sp, 22, 0.85), che = q('che', P.ch, 20, 0.8), hed = q('hed', L(P.hd, [0.7, 0, 0]), 16, 0.9); st.hea = [pel[0] + spi[0] + che[0] + hed[0], pel[1] + spi[1] + che[1] + hed[1], 0]; S.v.hea = [0, 0, 0];
+      const pose = { hip: [...hip], pelvis: pel, spine: spi, chest: che, head: hed, footL: foot('L', 0), footR: foot('R', 1), armL: arm('L', 0), armR: arm('R', 1) };
+      // Styk z ziemią: najniższy punkt korpusu nie schodzi pod nią, a przy przetoczeniu stale jej dotyka.
+      this.fig.pose(pose); const M = this.fig.data; let low = 1; for (const [k, x, y, r] of TRUNK) { const o = k * 12; low = Math.min(low, M[o + 4] * x + M[o + 5] * y + M[o + 7] - r); }
+      const lift = low < 0 ? -low : -low * (P.roll ?? 0); this.press = lift < 0 ? (this.press ?? 0) + (lift - (this.press ?? 0)) * Math.min(1, dt * 30) : lift; if (Math.abs(this.press) > 0.002) { const air = clamp(P.roll ?? 0); pose.hip[1] += this.press; for (const f of [pose.footL, pose.footR]) f.p[1] = Math.max(0.075, f.p[1] + this.press * air); for (const a of [pose.armL, pose.armR]) a.to = [a.to[0], Math.max(0.05, a.to[1] + this.press * air), a.to[2]]; this.fig.pose(pose); } return;
+    }
     const [p0, p1, p2, p3] = P.tilt, foot = (i, z, yaw) => { const f = P.feet[i]; return { p: L([f[0], f[1], f[2]], [-0.055, DECK + 0.103, z]), a: [lerp(i ? -0.14 : 0.14, yaw, on), f[3] * (1 - on), 0, 0] }; }, fL = foot(0, -0.2, 0.38), fR = foot(1, 0.235, 0.02), fast = t < 0.12 ? 26 : 40;
     const hip = q('hip', L([P.hip[0], P.hip[1], P.hip[2]], [-0.06, TOP + 0.8, 0.03]), 20, 0.85), pel = q('pel', [P.yaw * (1 - on) + 0.18 * on, p0 * (1 - on) + 0.12 * on, P.roll * (1 - on)], 19, 0.9), pole = [Math.cos(pel[1]), -Math.sin(pel[1]), 0];
     const leg = (n, f) => { const p = q(`f${n}`, f.p, fast, 1), a = q(`a${n}`, f.a, 26, 1); return { p, R: dot(ry(a[0]), rz(-a[1])), pole }; }, arm = (n, i) => { const s1 = i ? 1 : -1; return { to: q(`h${n}`, P.hands[i], 20, 0.8), pole: [-0.5, lerp(-0.7, 0.35, P.low), s1 * lerp(0.45, 0.9, P.low)], hand: [0.15 + 0.9 * P.low, 0.5 * (1 - P.low)] }; };

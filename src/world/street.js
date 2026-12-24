@@ -5,8 +5,8 @@ import { SIGNS } from '../data/streetscape.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { printAtlas, PrintBuilder, ART, TIMETABLE_CELL } from './print.js';
 import { buildHedges } from './hedge.js';
-import { fotoUv, fotoCrop } from './grafiki.js';
-import { PLAKATY, SZEROKIE, posterAt } from '../data/grafiki.js';
+import { fotoUv, fotoCrop, fotoOn, LOOK } from './grafiki.js';
+import { PLAKATY, SZEROKIE, hang } from '../data/grafiki.js';
 import { unpack } from '../data/load.js';
 import { FENCE_WIDTH } from '../data/props.js';
 import { gateAt } from '../landmarks/metro.js';
@@ -111,13 +111,14 @@ export function buildStreet(tile, streets = []) {
       const [x, z] = F(p, -L / 2 - 0.35, ENTRANCE_WIDTH / 2 + 0.12); S.add(MODEL.msi, x, z, 0, metro ? 0.35 : 0); if (metro) both(x, 3.55, z, p.a, 0.8, 0.8, A.sign[ART.METRO], 1, 0.06); else both(x, 2.7, z, p.a, 0.6, 0.6, A.sign[SIGNS.SUBWAY], 0, 0.05);
     } else if (p.type === PROP.RACK) { if (pick(p.x, p.z, 100) < 34) { const [x, z] = F(p, 0.1, 0.17); bikes.push([x, z, p.a + (pick(p.z, p.x, 2) ? Math.PI : 0) + 0.05, FRAMES[pick(p.x + 3, p.z, FRAMES.length)]]); } }
     else if (p.type === PROP.RENTAL) { S.add(MODEL.dock, p.x, p.z, p.a); if (pick(p.x, p.z, 10) < 7) { const [x, z] = F(p, -0.62, 0); bikes.push([x, z, p.a, RENT]); } }
-    else if (p.type === PROP.COLUMN) { // dwa rzędy plakatów: cztery duże u góry, pięć mniejszych pod nimi
-      const s = posterAt(p.x, p.z), row = (y0, y1, n, from, fill, turn) => P.wrap(p.x, p.z, 0.592, y0, y1, Array.from({ length: n }, (_, k) => A.poster[(k + from + pick(p.x, p.z, 5)) % 5]), 0.25, { fill, turn, fotos: Array.from({ length: n }, (_, k) => fotoUv(PLAKATY[(s + (from + k) * 5) % PLAKATY.length])) });
-      row(1.44, 2.77, 4, 0, 0.95, 0); row(0.42, 1.41, 5, 4, 0.885, 0.4);
+    else if (p.type === PROP.COLUMN) { // resztki starych plakatów, na nich cztery duże i pięć mniejszych, naklejone nierówno i na zakładkę
+      const T = 6.28319, q = (k) => pick(p.x + k * 7, p.z - k * 3, 97) / 96 - 0.5, on = (n, k, kind) => fotoOn(fotoUv(n), kind, p.x + k * 5, p.z + k), old = pick(p.x, p.z, PLAKATY.length);
+      for (const [n, y0, y1, k0] of [[3, 0.38, 1.46, 0], [3, 1.42, 2.82, 3]]) for (let k = 0; k < n; k++) P.bill(p.x, p.z, 0.587 + k0 * 0.001, y0, y1, -((k + 0.4) / n) * T, -((k + 1.4) / n) * T, A.poster[(k + k0) % 5], 0.1, on(PLAKATY[(old + k * 7 + k0) % PLAKATY.length], k + k0 + 20, LOOK.RESZTKI));
+      for (const [n, y0, y1, k0, w, turn] of [[5, 0.42, 1.38, 4, 0.64, 0.4], [4, 1.43, 2.77, 0, 0.89, 0]]) for (let k = 0; k < n; k++) { const i = k0 + k, c = turn - ((k + 0.5) / n) * T + q(i) * 0.16, h = w / 0.6 / 2, d = q(i + 9) * 0.07; P.bill(p.x, p.z, 0.595 + (i % 3) * 0.004, y0 + d, y1 + d, c + h, c - h, A.poster[(i + pick(p.x, p.z, 5)) % 5], 0.2, on(hang(PLAKATY, p.x, p.z, i), i, LOOK.PAPIER), q(i + 17) * 0.05); }
     }
-    else if (p.type === PROP.BILLBOARD) both(p.x, 3, p.z, p.a + Math.PI / 2, p.len * 0.98, 2.1, A.poster[pick(p.x, p.z, 5)], 0.3, 0.09, fotoCrop(SZEROKIE[pick(p.x, p.z, SZEROKIE.length)], (p.len * 0.98) / 2.1));
+    else if (p.type === PROP.BILLBOARD) for (const k of [0, 1]) P.quad(p.x + Math.cos(p.a + Math.PI * (k + 0.5)) * 0.09, 3, p.z + Math.sin(p.a + Math.PI * (k + 0.5)) * 0.09, p.a + Math.PI * (k + 0.5), p.len * 0.98, 2.1, A.poster[(pick(p.x, p.z, 5) + k) % 5], 0.3, fotoOn(fotoCrop(hang(SZEROKIE, p.x, p.z, k), (p.len * 0.98) / 2.1), LOOK.TABLICA, p.x + k * 3, p.z));
     else if (p.type === PROP.SHELTER) {
-      for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.65), 1.28), p.a + k, 1.1, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1, fotoUv(PLAKATY[(posterAt(p.x, p.z) + (k ? 7 : 0)) % PLAKATY.length]));
+      for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.65), 1.28), p.a + k, 1.1, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1, fotoOn(fotoUv(hang(PLAKATY, p.x, p.z, k ? 1 : 0)), LOOK.GABLOTA, p.x + k, p.z));
       P.quad(...at(F(p, -1.2, 0.03), 1.5), p.a + Math.PI / 2, 0.62, 0.93, A.poster[TIMETABLE_CELL]); const [x, z] = F(p, -2.55, 1.45); S.add(POST, x, z, 0); both(x, 2.68, z, p.a, 0.55, 0.55, A.sign[ART.STOP], 0, 0.035);
     }
   }

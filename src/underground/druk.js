@@ -1,6 +1,6 @@
 // Wszystko, co w przejściu jest drukiem: witryny, szyldy, tablice kierunkowe, reklamy. Jedna tekstura rysowana kodem; nazwy lokali i marki są zmyślone.
 import * as THREE from 'three';
-import { fotoFit, fotoPatch } from '../world/grafiki.js';
+import { fotoFit, fotoPatch, fotoOn, fotoAt, NO_FOTO, LOOK } from '../world/grafiki.js';
 
 const PX = 2048, PY = 2640, SW = 408, SH = 344, BH = 62;
 export const SHOPS = [
@@ -85,14 +85,14 @@ export class Print {
   // foto = pole zdjęcia z fotoUv(); po wczytaniu atlasu grafik zastępuje rysunek z kodu.
   quad(P, n, [cx, cy, cw, ch], glow, f0 = 0, f1 = 1, foto = null) {
     const k = this.p.length / 3, e = 1.5, u = (f) => (cx + e + (cw - 2 * e) * f) / PX, v0 = 1 - (cy + ch - e) / PY, v1 = 1 - (cy + e) / PY, U = [[u(f0), v0], [u(f1), v0], [u(f1), v1], [u(f0), v1]];
-    P.forEach((q, i) => { this.p.push(...q); this.n.push(...n); this.t.push(...U[i]); this.g.push(glow); if (foto) this.f.push(foto[0] + (foto[2] - foto[0]) * (i % 3 ? f1 : f0), foto[i > 1 ? 3 : 1]); else this.f.push(-1, -1); }); this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    P.forEach((q, i) => { this.p.push(...q); this.n.push(...n); this.t.push(...U[i]); this.g.push(glow); this.f.push(...(foto ? fotoAt(foto, i % 3 ? f1 : f0, i > 1 ? 1 : 0) : NO_FOTO)); }); this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
   wall([ax, az], [bx, bz], y0, y1, cell, glow = 0, out = 0.02, f0, f1, foto) {
     const L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) return; const n = [-(bz - az) / L, 0, (bx - ax) / L], o = (x, y, z) => [x + n[0] * out, y, z + n[2] * out];
-    this.quad([o(ax, y0, az), o(bx, y0, bz), o(bx, y1, bz), o(ax, y1, az)], n, cell, glow, f0, f1, foto && fotoFit(foto, L / (y1 - y0)));
+    this.quad([o(ax, y0, az), o(bx, y0, bz), o(bx, y1, bz), o(ax, y1, az)], n, cell, glow, f0, f1, foto && fotoOn(fotoFit(foto, L / (y1 - y0)), glow > 0.75 ? (L > 2 ? LOOK.EKRAN : LOOK.GABLOTA_DOL) : LOOK.FOLIA, ax, az));
   }
   mesh() {
-    const g = new THREE.BufferGeometry(), A = (l, n) => new THREE.Float32BufferAttribute(l, n); g.setAttribute('position', A(this.p, 3)); g.setAttribute('normal', A(this.n, 3)); g.setAttribute('uv', A(this.t, 2)); g.setAttribute('glow', A(this.g, 1)); g.setAttribute('aFoto', A(this.f, 2)); g.setIndex(this.i); g.computeBoundingSphere();
+    const g = new THREE.BufferGeometry(), A = (l, n) => new THREE.Float32BufferAttribute(l, n); g.setAttribute('position', A(this.p, 3)); g.setAttribute('normal', A(this.n, 3)); g.setAttribute('uv', A(this.t, 2)); g.setAttribute('glow', A(this.g, 1)); g.setAttribute('aFoto', A(this.f, 4)); g.setIndex(this.i); g.computeBoundingSphere();
     return new THREE.Mesh(g, (Print.material ??= material()));
   }
 }

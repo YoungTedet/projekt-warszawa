@@ -8,7 +8,6 @@ import { parkedCars } from './world/cars.js';
 const TREES = [0.4, 0.7, 1];
 export function applyGraphics(graphics, parts) {
   const { renderer, post, sky, world } = parts;
-  if (!('samples' in post)) graphics.idle.aa = [0, 2]; if (!('bloom' in post)) graphics.idle.bloom = [0]; if (post.ao === true) graphics.idle.ao = [1]; // post.js bez tych przełączników
   const A = {
     res: (v) => { const r = Math.min(graphics.dpr(), 2) * v; if (renderer.getPixelRatio() !== r) renderer.setPixelRatio(r); },
     aa: (v) => { post.samples = v; }, ao: (v) => { post.ao = v; }, bloom: (v) => { post.bloom = !!v; }, shafts: (v) => { post.shafts = !!v; },

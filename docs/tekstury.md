@@ -1,0 +1,20 @@
+# Tekstury materiałów
+
+Pliki w `public/tex/` pochodzą z Poly Haven na licencji CC0 (<https://polyhaven.com/license>): wolno ich używać, zmieniać i rozpowszechniać bez podawania autora. Autorów wymieniamy z grzeczności. Pobrano 24.12.2026, rozdzielczość 1K. Niczego nie wygenerowano w Kie.ai i niczego nie wzięto z Google Maps ani Street View.
+
+| Plik | Materiał w mieście | Źródło | Autorzy | Bok kafla |
+|---|---|---|---|---|
+| `asfalt.webp` | jezdnie, parkingi, alejki asfaltowe | <https://polyhaven.com/a/asphalt_04> | Jenelle van Heerden, Sergej Majboroda | 4,04 m |
+| `granit.webp` | duże płyty, kostka, krawężniki, okładziny | <https://polyhaven.com/a/granular_concrete> | Dario Barresi, Michael Jenkins | 2,40 m |
+| `beton.webp` | płyty chodnikowe, bloki, dachy betonowe | <https://polyhaven.com/a/gravel_concrete> | Dario Barresi, Charlotte Baglioni | 2,12 m |
+| `tynk.webp` | tynki | <https://polyhaven.com/a/painted_plaster_wall> | Amal Kumar | 2,00 m |
+| `kamien.webp` | bloki kamienne | <https://polyhaven.com/a/concrete_floor_02> | Rob Tuytel | 2,00 m |
+| `cegla.webp` | cegła | <https://polyhaven.com/a/red_brick> | Rob Tuytel | 1,40 m |
+| `trawa.webp` | trawniki, dachy zielone | <https://polyhaven.com/a/leafy_grass> | Charlotte Baglioni | 2,00 m |
+| `ziemia.webp` | ziemia, przedepty | <https://polyhaven.com/a/dirt_floor> | eye-candy.xyz | 2,07 m |
+| `kora.webp` | kora spękana | <https://polyhaven.com/a/bark_willow_02> | Charlotte Baglioni | 2,15 m |
+| `papa.webp` | papa na dachach | <https://polyhaven.com/a/tarred_gravel> | Dimitrios Savva | 2,20 m |
+
+## Format
+
+Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden pod drugim: jasność względem średniej (0,5 = bez zmiany), normalna x, normalna y, czwarty kanał (chropowatość; w cegle 1 = cegła, 0 = spoina; w trawie 1 = zielona, 0 = sucha). Barwa z oryginałów nie jest używana, bo kolor daje miasto. Pliki rozpakowuje `src/world/textures-worker.js`, a w pamięci karty tworzą jedną tablicę 1024 × 1024 × 10, około 56 MB z mipmapami. Pobieranie: 10,3 MB, po starcie gry.

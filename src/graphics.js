@@ -12,6 +12,8 @@ export const OPTIONS = [
   { id: 'ao', group: 'Światło', label: 'Cieniowanie zakamarków', sub: 'Miękkie zacienienie pod autami, we wnękach i przy ścianach.', cost: 'średni', v: [0, 1, 2], name: ['wyłączone', 'oszczędne', 'pełne'] },
   { id: 'glass', group: 'Światło', label: 'Szyby', sub: 'Odbicia sąsiednich budynków i pokoje za oknami.', cost: 'średni', v: [0, 1, 2], name: ['samo niebo', 'niebo i pokoje', 'pełne odbicia'] },
   { id: 'bloom', group: 'Światło', label: 'Poświata', sub: 'Rozjaśnia okolice lamp, okien i słońca.', cost: 'mały', v: [0, 1], name: ['wyłączona', 'włączona'] },
+  { id: 'shafts', group: 'Światło', label: 'Smugi światła', sub: 'Promienie słońca między budynkami i drzewami, gdy patrzysz w stronę słońca.', cost: 'mały', v: [0, 1], name: ['wyłączone', 'włączone'] },
+  { id: 'tex', group: 'Szczegóły', label: 'Tekstury', sub: 'Zdjęciowe faktury nawierzchni, ścian i kory oraz ich wypukłość.', cost: 'mały', v: [0, 1, 2], name: ['proste wzory', 'płaskie', 'pełne'] },
   { id: 'grass', group: 'Szczegóły', label: 'Trawa', sub: 'Gęstość kępek na trawnikach wokół Ciebie.', cost: 'mały', v: [0, 0.5, 1, 1.5], name: ['wyłączona', 'rzadka', 'gęsta', 'bardzo gęsta'] },
   { id: 'trees', group: 'Szczegóły', label: 'Drzewa', sub: 'Jak daleko drzewa mają pełne korony.', cost: 'średni', v: [0, 1, 2], name: ['proste', 'średnie', 'pełne'] },
   { id: 'detail', group: 'Szczegóły', label: 'Zasięg szczegółów', sub: 'Z jakiej odległości widać balkony, szyldy, ławki i dokładne auta.', cost: 'średni', v: [0.5, 0.75, 1, 1.4], name: ['mały', 'średni', 'duży', 'bardzo duży'] },
@@ -27,10 +29,10 @@ export const nameOf = (id, v) => { const o = BY_ID[id]; return typeof o.name ===
 
 // Rozdzielczość ma dwie wartości: dla ekranów gęstych (Retina) i zwykłych, na których 50% byłoby nieczytelne.
 const SETS = {
-  niska: { res: [0.5, 0.75], aa: 0, shadows: 1, range: 200, ao: 0, glass: 0, bloom: 0, grass: 0.5, trees: 0, detail: 0.5, far: 1, people: 0.35, cars: 0.35 },
-  srednia: { res: [0.6, 0.85], aa: 2, shadows: 2, range: 320, ao: 1, glass: 1, bloom: 1, grass: 1, trees: 1, detail: 0.75, far: 1, people: 0.65, cars: 0.65 },
-  wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
-  ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
+  niska: { res: [0.5, 0.75], aa: 0, shadows: 1, range: 200, ao: 0, glass: 0, bloom: 0, shafts: 0, tex: 0, grass: 0.5, trees: 0, detail: 0.5, far: 1, people: 0.35, cars: 0.35 },
+  srednia: { res: [0.6, 0.85], aa: 2, shadows: 2, range: 320, ao: 1, glass: 1, bloom: 1, shafts: 0, tex: 1, grass: 1, trees: 1, detail: 0.75, far: 1, people: 0.65, cars: 0.65 },
+  wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
+  ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
 };
 const OWN = { fov: 70, limit: 0, counter: 0 };
 export const PRESETS = [
@@ -43,7 +45,7 @@ export const LADDER = [['niska', 0.5], ['niska', null], ['srednia', 0.5], ['sred
 
 export class Graphics {
   constructor({ store = globalThis.localStorage, dpr = () => globalThis.devicePixelRatio || 1 } = {}) {
-    this.dpr = dpr; this.hooks = new Set(); this.rung = LADDER.length - 1; this.preset = 'auto'; this.custom = {}; this.own = { ...OWN }; this.store = store; this.idle = {}; this.load(); this.now = this.values();
+    this.dpr = dpr; this.hooks = new Set(); this.rung = LADDER.length - 1; this.preset = 'auto'; this.custom = {}; this.own = { ...OWN }; this.store = store; this.load(); this.now = this.values();
   }
   // Każde pole sprawdzamy osobno: uszkodzony albo stary zapis daje wartości domyślne tylko tam, gdzie jest zły.
   load() {
@@ -74,10 +76,8 @@ export class Graphics {
     if (o.own) this.own[id] = v; else { if (this.preset !== 'wlasne') this.keep(); this.custom[id] = v; this.preset = 'wlasne'; }
     this.save(); this.emit();
   }
-  // idle: wartości, których scena jeszcze nie rozróżnia (wpisuje je graphics-apply.js). Menu ich nie pokazuje, a opcja bez wyboru znika cała.
-  choices(id) { return BY_ID[id].v.filter((v) => !this.idle[id]?.includes(v)); }
   // Sąsiednia wartość; na końcach zawija, żeby jeden klawisz lub klik obszedł wszystkie.
-  cycle(id, d) { const L = this.choices(id); this.set(id, L[(L.indexOf(this.now[id]) + d + L.length) % L.length]); }
+  cycle(id, d) { const L = BY_ID[id].v; this.set(id, L[(L.indexOf(this.now[id]) + d + L.length) % L.length]); }
   // Szczebel trybu automatycznego (quality.js). Nie zapisujemy go, bo zależy od chwili.
   step(rung) { if (!this.auto) return false; const r = Math.max(0, Math.min(LADDER.length - 1, rung)); if (r === this.rung) return false; this.rung = r; this.emit(); return true; }
   reset() { this.preset = 'auto'; this.custom = {}; this.own = { ...OWN }; this.rung = LADDER.length - 1; this.save(); this.emit(); }

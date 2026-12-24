@@ -12,6 +12,7 @@ import { worldUniforms } from '../../world/shared.js';
 import { Carver } from './rzezbiarz.js';
 import { print, uvOf, sign, ad, poster, portret, CELL } from './dworzec-druk.js';
 import { FOTO_GLSL, fotoUniforms, fotoFit } from '../../world/grafiki.js';
+import { MIEJSCA } from '../../data/grafiki.js';
 import { HALL, toWorld, soffit, U0, U1, V1, GLASS0, UNDER, DECK, RAIL, DOORS, TRUNKS, CORE, KASY, BLOCKS, EDGES, deckPlan, rails, LIFT, liftY, STAIRS, PIT, PITWALLS, PYLONS, QUEUES, TAXI } from '../dworzec-hala.js';
 
 const F = (v) => v.toFixed(4), LOCAL = `mat2(${F(HALL.c)}, ${F(-HALL.s)}, ${F(HALL.s)}, ${F(HALL.c)}) * (p - vec2(${F(HALL.x)}, ${F(HALL.z)}))`;
@@ -135,7 +136,7 @@ export default function hala({ propMaterial }) {
     for (const [u, s] of [[U0 + 0.13, 1], [U1 - 0.13, -1]]) { B.quad([[u, GLASS0, a], [u, GLASS0, b], [u, 7.9, b], [u, 7.9, a]], [s, 0, 0], s > 0 ? [0.50, 0.505, 0.51] : [0.66, 0.67, 0.67]); B.quad([[u, 7.9, a], [u, 7.9, b], [u, ceil(b), b], [u, ceil(a), a]], [s, 0, 0], [0.085, 0.09, 0.095]); }
   }
   { // zachód: market na antresoli, czarny pas z szyldem i duży ekran nad nim
-    const u = U0 + 0.13; B.shop([u, 5], [u, -5], 2, DECK, 0.05, 2.75, DECK + 2.9, 2); B.wall([u, 8.4], [u, -8.4], 7.9, 8.75, BLACK, K0, 0.1); B.print([u, 2.2], [u, -2.2], 7.92, 8.74, sign(2), 1.15, 0.13); B.box(u, u + 0.25, 8.85, 13, -8.7, 8.7, BLACK); B.print([u, 8.6], [u, -8.6], 8.93, 12.92, ad(0), 1.2, 0.28); B.foto([u, 8.6], [u, 0.03], 8.93, 12.92, 'tramwaj', 1.15, 0.295); B.foto([u, -0.03], [u, -8.6], 8.93, 12.92, 'filizanki', 1.15, 0.295);
+    const u = U0 + 0.13; B.shop([u, 5], [u, -5], 2, DECK, 0.05, 2.75, DECK + 2.9, 2); B.wall([u, 8.4], [u, -8.4], 7.9, 8.75, BLACK, K0, 0.1); B.print([u, 2.2], [u, -2.2], 7.92, 8.74, sign(2), 1.15, 0.13); B.box(u, u + 0.25, 8.85, 13, -8.7, 8.7, BLACK); B.print([u, 8.6], [u, -8.6], 8.93, 12.92, ad(0), 1.2, 0.28); B.foto([u, 8.6], [u, 0.03], 8.93, 12.92, MIEJSCA.hala1, 1.15, 0.295); B.foto([u, -0.03], [u, -8.6], 8.93, 12.92, MIEJSCA.hala2, 1.15, 0.295);
     for (const v of [-13.4, 13.4]) for (let y = DECK; y < 12; y += 2.3) B.wall([u, v + 3.6], [u, v - 3.6], y + 0.05, y + 2.2, [0.30, 0.34, 0.36], K0, 0.05); // przeszklone klatki po bokach
   }
   { // wschód: ażurowa biała ściana z portretami, nad nią ciemny pas z szyldami i lampami baru

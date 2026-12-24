@@ -7,7 +7,7 @@ import { hash } from './roles.js';
 import { Extras } from './extras.js';
 
 // Tłum: wszyscy ludzie miasta w kilku siatkach instancjonowanych (płeć × dokładność). Szkielet i ubrania liczy shader (human.js).
-const NEAR = 9.5, MID = 36, CAP = [70, 420, 640];
+const NEAR = 8.5, MID = 36, CAP = [70, 420, 640];
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class People {

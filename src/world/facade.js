@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
+import { TEX, TEX_GLSL, texUniforms } from './textures.js';
 
 // Jeden materiał na wszystkie budynki. Okna i materiały powstają w shaderze z atrybutów wierzchołków:
 // aWall: x numer przęsła, y numer kondygnacji, z styl (0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka, −2 świeci), w ziarno budynku.
@@ -23,7 +24,17 @@ const COMMON = `
   float rect(vec2 p, vec2 c, vec2 h, vec2 w){ vec2 d = (abs(p - c) - h) / w; return (1. - smoothstep(-0.5, 0.5, d.x)) * (1. - smoothstep(-0.5, 0.5, d.y)); }
   float gWin, gLit, gGlass, gKind, gRnd, gDet, gIn; vec2 gCell; vec3 gLamp, gRoom;
 
+  // Faktura z plików: gRel to nachylenie wzdłuż ściany i w górę, gdx i gdy pochodne położenia na ścianie.
+  vec2 gRel, gdx, gdy;
+  bool texNear(float mw){ return uTexIn > 0. && uTex > 0. && mw < 0.25; }
+  void texAdd(inout vec3 c, vec4 t, float mw, float str, float rel){ float on = texOn() * (1. - smoothstep(0.12, 0.25, mw)); c *= mix(1., t.x, str * on); gRel += vec2(t.y, -t.z) * rel * on; }
+  void texWall(inout vec3 c, int layer, vec2 at, float mw, float str, float rel){ if (texNear(mw)) texAdd(c, texWide(layer, vec2(at.x, -at.y), gdx, gdy), mw, str, rel); }
+  void texBlock(inout vec3 c, int layer, vec2 at, vec2 id, float mw, float str, float rel){ if (texNear(mw)) texAdd(c, texCell(layer, vec2(at.x, -at.y), id, gdx, gdy), mw, str, rel); }
   vec3 bricks(vec3 c, vec2 mt, float mw, float s){
+    if (texNear(mw)) { // cegła z tekstury ma własny układ, więc wzór z kodu ustępuje jej w całości
+      float m = TEX_M[5], on = texOn() * (1. - smoothstep(0.12, 0.25, mw)); vec4 t = texUnpack(textureGrad(tMat, vec3(vec2(mt.x, -mt.y) * m, 5.), gdx * m, gdy * m)); gRel += vec2(t.y, -t.z) * 1.3 * on;
+      c *= 1. + (nVal(mt * 0.45 + s * 53.) - 0.5) * 0.30; return mix(c * 0.93, mix(vec3(0.36, 0.33, 0.29) * (0.5 + 0.5 * t.x), c * t.x, t.w), on);
+    }
     vec2 q = mt / vec2(0.26, 0.075); q.x += 0.5 * mod(floor(q.y), 2.); vec2 bf = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.008, 0.035, mw);
     c *= 1. + (nVal(mt * 0.45 + s * 53.) - 0.5) * 0.30 + (nHash(floor(q)) - 0.5) * 0.36 * fd;
     return mix(c, vec3(0.36, 0.33, 0.29), max(step(0.44, bf.y), step(0.475, bf.x)) * 0.55 * fd);
@@ -78,13 +89,14 @@ const COMMON = `
     vec3 light = min(wall * 1.20 + 0.03, vec3(0.86)), dark = wall * 0.62;
 
     // --- wykończenie ściany ---
+    if (fin < 0.5 || abs(fin - 4.) < 0.5) texWall(wall, era > 2.5 && era < 3.5 ? ${TEX.beton} : ${TEX.tynk}, mt + s * 37., mw, era > 2.5 ? 0.8 : 1., 1.4);
     if (fin > 0.5 && fin < 1.5) wall = bricks(wall, mt, mw, s);
     else if (fin > 1.5 && fin < 2.5) { // płyty piaskowca
       vec2 q = mt / vec2(0.92, 0.46); q.x += 0.5 * mod(floor(q.y), 2.); vec2 b = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.06, 0.30, mw), h = nHash(floor(q) + s * 7.);
-      wall *= 1. + ((h - 0.5) * 0.20 * vec3(0.8, 1., 1.25) + (nFbm(mt * vec2(0.8, 3.)) - 0.5) * 0.10) * fd; wall *= 1. - 0.30 * max(smoothstep(0.475, 0.49, b.y), smoothstep(0.488, 0.494, b.x)) * fine;
+      wall *= 1. + ((h - 0.5) * 0.20 * vec3(0.8, 1., 1.25) + (nFbm(mt * vec2(0.8, 3.)) - 0.5) * 0.10) * fd; wall *= 1. - 0.30 * max(smoothstep(0.475, 0.49, b.y), smoothstep(0.488, 0.494, b.x)) * fine; texBlock(wall, ${TEX.kamien}, mt, floor(q), mw, 0.35, 1.2);
       wall = mix(wall, wall * vec3(0.72, 0.70, 0.68), smoothstep(0.52, 0.80, nFbm(vec2(mt.x * 0.5, mt.y * 0.16) + s * 31.)) * 0.5);
     } else if (fin > 2.5 && fin < 3.5) {
-      vec2 q = vec2(mt.x / 1.25, mt.y / 0.62), b = abs(fract(q) - 0.5); wall *= 1. + (nHash(floor(q)) - 0.5) * 0.07 * mid; wall *= 1. - 0.35 * max(smoothstep(0.482, 0.49, b.y), smoothstep(0.491, 0.496, b.x)) * fine;
+      vec2 q = vec2(mt.x / 1.25, mt.y / 0.62), b = abs(fract(q) - 0.5); wall *= 1. + (nHash(floor(q)) - 0.5) * 0.07 * mid; wall *= 1. - 0.35 * max(smoothstep(0.482, 0.49, b.y), smoothstep(0.491, 0.496, b.x)) * fine; texBlock(wall, ${TEX.granit}, mt, floor(q), mw, 0.6, 0.8);
     }
     else if (fin > 4.5) { // mansarda: blacha na rąbek
       float g = fract(mt.x / 0.52); wall *= 1. + (nHash(vec2(floor(mt.x / 0.52), floor(y / 1.6) + s * 9.)) - 0.5) * 0.14 * mid; wall *= 1. + fine * (0.45 * band(g, 0., 0.06, mw / 0.52) - 0.4 * band(g, 0.06, 0.13, mw / 0.52)); }
@@ -247,6 +259,7 @@ const COMMON = `
       return col; }
     if (vWNor.y < 0.985) { vec2 d = normalize(vWNor.xz); P = vec2(dot(vWPos.xz, vec2(-d.y, d.x)), dot(vWPos.xz, d) / max(vWNor.y, 0.2)); }
     float w = max(fwidth(P.x), fwidth(P.y)), fine = 1. - smoothstep(0.04, 0.20, w), mid = 1. - smoothstep(0.3, 1.4, w), big = nFbm(P * 0.13 + s * 71.);
+    if (texNear(w)) { int l = m < 1.5 || m > 4.5 && m < 5.5 ? ${TEX.papa} : m > 5.5 && m < 6.5 ? ${TEX.trawa} : m > 7.5 && m < 8.5 ? ${TEX.beton} : -1; if (l >= 0) texWall(col, l, vec2(P.x, -P.y), w, 0.7, 1.2); }
     if (m < 1.5) { // papa: pasy metrowej szerokości, zakłady, łaty i ślady po kałużach
       float row = floor(P.y), off = nHash(vec2(row, s * 50.)) * 7.; vec2 roll = vec2(floor((P.x + off) / 7.5), row); float fy = fract(P.y), fx = fract((P.x + off) / 7.5) * 7.5;
       col *= 1. + (nHash(roll + s * 9.) - 0.5) * 0.24 * mid; col *= 1. - 0.32 * fine * max(1. - smoothstep(0.015, 0.05, fy), 1. - smoothstep(0.015, 0.05, fx)); col *= 1. + 0.16 * mid * band(fy, 0.05, 0.16, w);
@@ -272,20 +285,20 @@ const COMMON = `
 export function createFacadeMaterial() {
   const m = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh);
+    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec4 aWall, aFace; varying vec2 vBay; flat varying vec2 vKind; varying vec3 vWPos; varying vec3 vWNor; flat varying vec4 vFace;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vBay = aWall.xy; vKind = aWall.zw; vWPos = position; vWNor = normal; vFace = aFace;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n#define KW_WALL\n${HEAD}`)
+      .replace('#include <common>', `#include <common>\n#define KW_WALL\n${HEAD}\n${TEX_GLSL}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${COMMON}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         gWin = gLit = gIn = gKind = gDet = 0.; gGlass = 1.; gRnd = 0.5; gCell = vec2(0.5); gRoom = vec3(0.); gLamp = mix(vec3(1.0, 0.56, 0.22), vec3(0.95, 0.82, 0.62), step(0.6, fract(vKind.y * 13.7)));
         float style = floor(vKind.x + 0.5);
         // Zacieki i nierówności tynku; przy ziemi ściana ciemnieje.
-        vec2 wp = vec2(vWPos.x + vWPos.z, vWPos.y), mt = vec2(dot(vWPos.xz, vec2(-vWNor.z, vWNor.x)), vWPos.y);
+        vec2 wp = vec2(vWPos.x + vWPos.z, vWPos.y), mt = vec2(dot(vWPos.xz, vec2(-vWNor.z, vWNor.x)), vWPos.y); gRel = vec2(0.); bool flat_ = vWNor.y > 0.5; vec2 tp = flat_ ? vWPos.xz : vec2(mt.x, -mt.y); gdx = dFdx(tp); gdy = dFdy(tp);
         if (vFace.x < 0.5) diffuseColor.rgb *= 0.86 + 0.20 * nFbm(wp * vec2(0.35, 0.12)) + 0.06 * nVal(wp * vec2(2.2, 0.10)); // zwykła zabudowa ma własne zacieki w cityWall
         else diffuseColor.rgb *= 0.99;
         if (vWNor.y < 0.5) diffuseColor.rgb *= mix(0.72, 1., smoothstep(0., 5., vWPos.y));
@@ -305,7 +318,8 @@ export function createFacadeMaterial() {
           if (style > 1.5 && style < 2.5) {
             vec2 q = mt / (vWPos.y < 4.2 ? vec2(1.1, 0.52) : vec2(1.5, 0.75)); q.x += 0.5 * mod(floor(q.y), 2.); vec2 bf = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.02, 0.10, mw);
             wall *= 1. + (nHash(floor(q)) - 0.5) * 0.10 * fd; wall *= 1. - (vWPos.y < 4.2 ? 0.34 : 0.16) * max(smoothstep(0.465, 0.485, bf.y), smoothstep(0.48, 0.49, bf.x)) * fd;
-          }
+            texBlock(wall, ${TEX.kamien}, mt, floor(q), mw, 0.35, 1.2);
+          } else if (!sheer) texWall(wall, ${TEX.tynk}, mt, mw, 0.9, 1.2);
           if (style > 0.5 && style < 1.5) wall *= mix(1., 0.94, band(f.y, 0., 0.05, w.y) * detail);        // gzyms między piętrami
           if (style > 1.5 && style < 2.5) wall *= mix(1., 1.07, band(f.x, 0.86, 1.14, w.x) * detail);       // lizeny
           if (vWPos.y < 4.0 && style > 0.5) wall *= 0.88;
@@ -342,7 +356,9 @@ export function createFacadeMaterial() {
             gIn = gWin * (1. - frame) * (1. - veil);
           }
           gLit = (1. - frame) * veil * li.x * 0.6 * gWin;
-        } else if (style < -1.5) { gLit = 1.; }`)
+        } else if (style < -1.5) { gLit = 1.; }
+        else if (abs(vWNor.y) < 0.3) texWall(diffuseColor.rgb, ${TEX.tynk}, mt, max(fwidth(mt.x), fwidth(mt.y)), 0.7, 1.);
+        if (uTex > 1.5 && dot(gRel, gRel) > 0.) { gRel *= 1. - gWin; if (!flat_) kwBump = vec3(-vWNor.z * gRel.x, gRel.y, vWNor.x * gRel.x); else { float ca = cos(vFace.y), sa = sin(vFace.y); kwBump = vec3(gRel.x * ca + gRel.y * sa, 0., gRel.x * sa - gRel.y * ca); } }`)
       .replace('#include <opaque_fragment>', `
         vec3 kwEye = normalize(vWPos - cameraPosition); float pa = length(fwidth(kwEye)) * 0.7; // kąt piksela
         outgoingLight = mix(outgoingLight, gRoom, gIn) + gLit * uNight * gLamp * 0.80;

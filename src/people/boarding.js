@@ -12,10 +12,11 @@ class Stop {
   }
   at(u, v) { return [this.x + this.ux * u + this.vx * v, this.z + this.uz * u + this.vz * v]; }
   uv(x, z) { const a = x - this.x, b = z - this.z; return [a * this.ux + b * this.uz, a * this.vx + b * this.vz]; }
-  // Wolne pola, miejsca do czekania i połączenia ze ścieżkami; liczone raz, gdy gracz jest blisko.
-  prepare() {
-    if (this.free) return; const W = this.W, sim = W.sim, F = (this.free = new Uint8Array(NU * NV)); this.spots = []; this.links = [];
-    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const [x, z] = this.at(U0 + (i + 0.5) * G, V0 + (j + 0.5) * G), h = W.ground.height(x, z); if (!W.wet(x, z, 0.15) && !sim.blocked(x, z, h) && !W.posted(x, z, 0)) F[j * NU + i] = 1; }
+  // Wolne pola, miejsca do czekania i połączenia ze ścieżkami; liczone raz, gdy gracz jest blisko, po `n` rzędów na klatkę, żeby nic nie przycięło.
+  prepare(n) {
+    const W = this.W, sim = W.sim, F = (this.draft ??= new Uint8Array(NU * NV)), from = this.row ?? 0; this.row = Math.min(NV, from + n);
+    for (let j = from; j < this.row; j++) for (let i = 0; i < NU; i++) { const [x, z] = this.at(U0 + (i + 0.5) * G, V0 + (j + 0.5) * G), h = W.ground.height(x, z); if (!W.wet(x, z, 0.15) && !sim.blocked(x, z, h) && !W.posted(x, z, 0)) F[j * NU + i] = 1; }
+    if (this.row < NV) return; if (!this.half) { this.half = true; return; } this.free = F; this.spots = []; this.links = [];
     // Pierwszy wolny rząd to krawędź przystanku; czeka się od 0,6 do 4 m od niej, rzadziej z przodu i z tyłu.
     const spots = []; for (let u = -17; u < 0; u += 1.05) { let v = V0 + G / 2; while (v < 14 && !this.ok(u, v)) v += G; if (v >= 14) continue; for (let k = 0; k < 4; k++) { const a = hash(this.id * 0.137 + u, k), U = u + (a - 0.5) * 0.5, D = v + 0.55 + k * 1.05 + (hash(this.id + u, k + 9) - 0.5) * 0.4; const [x, z] = this.at(U, D); if (this.ok(U, D) && this.ok(U + 0.4, D) && this.ok(U - 0.4, D) && !W.wet(x, z, 0.45)) spots.push({ x, z, w: Math.abs(U + 8) * 0.14 + k * 0.35 + a * 1.6 }); } }
     this.spots = spots.sort((a, b) => a.w - b.w).slice(0, 16).map((s) => ({ ...s, who: null }));
@@ -69,7 +70,7 @@ export class Boarding {
   update() {
     const W = this.W, S = W.sim, P = S.player; if (W.tick % 30 === 1 || W.fresh === 30) this.active = this.stops.filter((s) => Math.hypot(s.cx - P.x, s.cz - P.z) < ACTIVE).sort((a, b) => Math.hypot(a.cx - P.x, a.cz - P.z) - Math.hypot(b.cx - P.x, b.cz - P.z)); let made = 0;
     for (const s of this.active) {
-      if (!s.free) { if (made++) continue; s.prepare(); } /* jeden na klatkę */ if (!s.links.length) continue;
+      if (!s.free) { if (made++) continue; s.prepare(W.fresh > 0 ? 12 : 3); if (!s.free) continue; } if (!s.links.length) continue;
       const need = this.crowd(s) - s.wait.length; if (need <= 0) continue;
       if (W.fresh > 0 || (Math.hypot(s.cx - P.x, s.cz - P.z) > 60 && !S.seen(s.cx, s.cz) && W.tick % 20 === s.id % 20)) { const p = W.fresh > 0 ? W.people.find((q) => !q.trip && q.role !== 'dog' && (!q.live || Math.hypot(q.x - P.x, q.z - P.z) > 90)) : this.spare(); if (p && this.come(s, p, true)) Object.assign(p, { live: true, edge: s.links[0].e, next: null, s: s.links[0].s, off: 0, lost: 0, slow: 1 }); continue; }
       if (S.time < s.next) continue; s.next = S.time + 1.2 + 3 * S.rand(); let best = null, bd = 30; for (const p of W.people) { if (!p.live || p.trip || p.mode !== 'walk' || p.hold || p.edge.crossing || p.edge.low || p.role === 'dog' || (p.been === s && S.time - p.when < 90)) continue; const k = s.cell(p.x, p.z); if (k < 0 || s.flood[k] > 1e8) continue; const d = s.flood[k] * G * 0.5 + 6 * S.rand(); if (d < bd) { bd = d; best = p; } } if (best) this.come(s, best, false);

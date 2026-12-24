@@ -11,7 +11,7 @@ import { light, LightMaps, HAZE } from './light.js';
 const UNDER_EV = 1.9; // naświetlenie przy świetle opraw
 export const TIMES = [
   { id: 'day', label: 'Dzień', az: 200, el: 58, sun: '#fff0da', sunI: 4.3, sky: '#e4e8ec', skyI: 1.20, disk: 0.0055, ev: 2.20, tone: [1.34, 1.13], bloom: 0.06, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 7500, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
-  { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffa257', sunI: 5.6, sky: '#bccbe8', skyI: 1.30, disk: 0.008, ev: 2.40, tone: [1.30, 1.24], bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], haze: 4200, cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
+  { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffa257', sunI: 5.6, sky: '#bccbe8', skyI: 1.42, disk: 0.008, ev: 2.65, tone: [1.27, 1.20], bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], haze: 4200, cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#8c97bd', skyI: 0.85, disk: 0.02, ev: 2.1, tone: [1.22, 1.08], bloom: 0.32, top: '#0b1738', mid: '#1a2b58', low: '#37476e', glow: '#7f9cc0', glowI: 0.5, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
 ];
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;

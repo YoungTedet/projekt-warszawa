@@ -4,7 +4,7 @@ import { GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
 import { worldUniforms } from './shared.js';
 import { LOOK, ICON } from '../data/shops.js';
 import { FOTO_GLSL, fotoUniforms, fotoCrop } from './grafiki.js';
-import { SIZE, GRID, BRANZE, STRIP, tradeOf } from '../data/grafiki.js';
+import { ATLAS, GRID, BRANZE, KARTKI, STRIP, shopAds } from '../data/grafiki.js';
 
 // Przyziemia handlowe. Otwór lokalu to jeden prostokąt: głębokość ościeża, podziały stolarki, drzwi, wystawę i wnętrze liczy shader,
 // a z geometrii są tylko rzeczy, które wystają ze ściany: portal, listwa z nazwą, kaseton, semafor, markiza, lampki.
@@ -48,8 +48,9 @@ const SHOP = `
   vec3 sPoster(vec2 q, float h, float w){ vec3 a = sHue(h), b = sHue(fract(h * 7.3)); if (dot(abs(a - b), vec3(1.)) < 0.25) b = vec3(0.75, 0.72, 0.64); vec2 c = vec2(0.3 + 0.4 * fract(h * 13.), 0.60); float d = fract(h * 5.) < 0.5 ? length((q - c) * vec2(1., 1.4)) - 0.27 : max(abs(q.x - c.x) * 1.2, abs(q.y - c.y)) - 0.20;
     a = mix(a, b, 1. - smoothstep(-w, w, d)); float t = max(sIn(q.y, 0.17, 0.23, w) * step(abs(q.x - 0.5), 0.36), sIn(q.y, 0.09, 0.12, w) * step(abs(q.x - 0.4), 0.26)); return mix(a, vec3(0.80, 0.78, 0.72), t); }
   // Zdjęcie branży z atlasu grafik: st = 0–1 od lewego dołu, m = wymiary plakatu w metrach. gX, gY = pochodne położenia na szybie.
-  vec2 gX, gY; float gF1, gF2;
+  vec2 gX, gY; float gF1, gF2, gF3;
   vec3 sFoto(vec2 st, float id, vec2 m){ const vec2 c = vec2(FOTO_CELL); vec2 o = vec2(FOTO_ORG) + vec2(mod(id, FOTO_COLS), -floor(id / FOTO_COLS)) * vec2(FOTO_STEP); return fotoTex(o + st * c, gX * c / m, gY * c / m); }
+  vec3 sKartka(vec2 st, float id, vec2 m){ const vec2 c = vec2(KARTKA_CELL); vec2 o = vec2(KARTKA_ORG) + vec2(mod(id, KARTKA_COLS), -floor(id / KARTKA_COLS)) * vec2(KARTKA_STEP); return fotoTex(o + clamp(st, 0., 1.) * c, gX * c / m, gY * c / m); }
   vec3 sGoods(vec2 p, float s, float w){ float row = floor(p.y / 0.40), fy = fract(p.y / 0.40), u = p.x / 0.115 + row * 3.7; float h = sH(vec2(floor(u / 5.) + s * 53., row + s * 91.)), k = clamp(w * 9., 0., 1.); vec3 c = sHue(h) * 1.1;
     float top = 0.12 + 0.45 + 0.30 * fract(h * 7.); vec3 item = mix(c, vec3(0.70), 0.5 * step(0.35, fy) * step(fy, 0.55)); item *= mix(0.55 + 0.45 * smoothstep(0., 0.15, min(fract(u), 1. - fract(u))), 0.85, clamp(w * 12., 0., 1.));
     vec3 r = fy < 0.10 ? vec3(0.52, 0.50, 0.46) : fy < top ? item : vec3(0.10, 0.095, 0.09); return mix(r, vec3(0.30, 0.26, 0.21), k); }
@@ -90,7 +91,7 @@ const SHOP = `
   }`;
 
 // Siatka zdjęć branż w atlasie: kolumny, lewy dół pierwszego pola, krok i rozmiar pola (uv).
-const uv2 = (a, b) => `${(a / SIZE).toFixed(7)}, ${(b / SIZE).toFixed(7)}`, SHOP_FOTO = SHOP.replaceAll('FOTO_CELL', uv2(GRID.w, GRID.h)).replaceAll('FOTO_ORG', uv2(GRID.x, SIZE - GRID.y - GRID.h)).replaceAll('FOTO_STEP', uv2(GRID.dx, GRID.dy)).replaceAll('FOTO_COLS', `${GRID.cols}.`);
+const uv2 = (a, b) => `${(a / ATLAS.w).toFixed(7)}, ${(b / ATLAS.h).toFixed(7)}`, grid = (text, key, g) => text.replaceAll(`${key}_CELL`, uv2(g.w, g.h)).replaceAll(`${key}_ORG`, uv2(g.x, ATLAS.h - g.y - g.h)).replaceAll(`${key}_STEP`, uv2(g.dx, g.dy)).replaceAll(`${key}_COLS`, `${g.cols}.`), SHOP_FOTO = grid(grid(SHOP, 'FOTO', GRID.BRANZE), 'KARTKA', GRID.KARTKI);
 let shared;
 function shopMaterial() {
   if (shared) return shared;
@@ -105,7 +106,7 @@ function shopMaterial() {
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP_FOTO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5);
-        vec2 sw = fwidth(vA.xy); gX = dFdx(vA.xy); gY = dFdy(vA.xy); gF2 = floor((vA.z + 0.5) / 32.); gF1 = floor(vA.z + 0.5) - 32. * gF2; // pochodne muszą być liczone poza gałęzią
+        vec2 sw = fwidth(vA.xy); gX = dFdx(vA.xy); gY = dFdy(vA.xy); gF1 = floor(vA.z + 0.5); gF3 = floor(gF1 / 4096.); gF1 -= 4096. * gF3; gF2 = floor(gF1 / 64.); gF1 -= 64. * gF2; // pochodne muszą być liczone poza gałęzią
         if (code == 1) {
           float W = vB.x, H = vB.y, dx = vB.z, pk = vB.w, lay = mod(pk, 8.), kind = mod(floor(pk / 8.), 8.), dbl = mod(floor(pk / 64.), 2.), s = floor(pk / 128.) / 4096.; sdS = s;
           vec3 D = vec3(dot(sV, vec3(-sN.z, 0., sN.x)), sV.y, max(-dot(sV, sN), 0.04)), fr = diffuseColor.rgb; vec2 p = vA.xy; float w = max(sw.x, sw.y), dw = dbl > 0.5 ? 0.86 : 0.48, R = 0.15, open = 1.; bool side = false;
@@ -130,8 +131,10 @@ function shopMaterial() {
               else if (uFoto < 0.5 && kind != 1. && kind != 3. && hv > 0.80 && q.y < 2.05 && q.y > rs + 0.05) { vec2 g = vec2(f / (len / n), (q.y - rs) / (2.05 - rs)); inner = mix(inner, sPoster(g, fract(hv * 9.), w) * mix(0.62, 0.95, uLamps), 0.94); }
               // Drugie zdjęcie na szybie: jeden plakat w jednej kwaterze, co drugi lokal.
               float tx = (fract(s * 67.1) * 2. - 1.) * (W - 0.5), pw2 = len / n, c0 = a0 + floor(k) * pw2; if (uFoto > 0.5 && fract(s * 83.9) < (kind == 1. ? 0.34 : 0.56) && tx >= c0 && tx < c0 + pw2) { vec2 m = vec2(1., 1.5) * min((kind == 1. ? 0.80 : 1.38) / 1.5, pw2 - 0.14), st = vec2(0.5 - (q.x - c0 - pw2 * 0.5) / m.x, (q.y - max(rs + 0.08, 1.42 - m.y * 0.5)) / m.y);
-                if (max(abs(st.x - 0.5), abs(st.y - 0.5)) < 0.5) inner = sFoto(st, gF2, m) * mix(0.62, 0.80, uLamps); } }
-            float card = sIn(q.x - dx - dw, 0.14, 0.34, w) * sIn(q.y, 1.38, 1.66, w); inner = mix(inner, vec3(0.62) * mix(0.8, 1., uLamps), card * (0.75 + 0.25 * step(0.4, fract(q.y / 0.045))));
+                if (max(abs(st.x - 0.5), abs(st.y - 0.5)) < 0.5) { // folia z pęcherzami, przez którą trochę widać wnętrze, albo papier; stare egzemplarze są wyblakłe
+                  float old = fract(s * 47.3), foil = step(old, 0.45); vec3 ad = sFoto(st, gF2, m); ad = mix(ad, vec3(dot(ad, vec3(0.3, 0.59, 0.11))) * vec3(0.94, 1.02, 1.10) + 0.04, 0.55 * smoothstep(0.6, 1., old)) * (0.90 + 0.16 * kfN(st * vec2(5., 9.) + s * 90.)); vec2 em = min(st, 1. - st) * m; ad *= 1. - 0.25 * (1. - smoothstep(0., 0.012 + w, min(em.x, em.y))) * (1. - foil); inner = mix(inner, ad * mix(0.62, 0.80, uLamps), mix(0.98, 0.86, foil)); } } }
+            float card = sIn(q.x - dx - dw, 0.14, 0.34, w) * sIn(q.y, 1.38, 1.66, w); if (uFoto < 0.5 || gF3 > 62.5) inner = mix(inner, vec3(0.62) * mix(0.8, 1., uLamps), card * (0.75 + 0.25 * step(0.4, fract(q.y / 0.045))));
+            else { float tl = (fract(s * 37.7) - 0.5) * 0.16; vec2 kd = vec2(0.24, 0.336), kc = q - (inD > 0.5 ? vec2(dx + (dbl > 0.5 ? 0.42 : 0.02), 1.52) : vec2(dx + dw + 0.24, 1.50)); kc = vec2(kc.x + kc.y * tl, kc.y - kc.x * tl); if (max(abs(kc.x) - kd.x * 0.5, abs(kc.y) - kd.y * 0.5) < 0. && (inD > 0.5) == (fract(s * 59.3) < 0.55)) inner = sKartka(vec2(0.5 - kc.x / kd.x, 0.5 + kc.y / kd.y), gF3, kd) * mix(0.60, 0.85, uLamps); }
             float mesh = grid * max(sL(fract(q.x / 0.11) * 0.11 - 0.055, 0.005, w), sL(fract(q.y / 0.11) * 0.11 - 0.055, 0.005, w)) * (1. - clamp(w * 7., 0., 0.75)); bar = clamp(bar, 0., 1.); wood = mix(wood, vec3(0.62, 0.62, 0.60), steel); bar = max(bar, steel); wood = mix(wood, vec3(0.34), mesh * (1. - bar)); bar = max(bar, mesh);
             if (shut > 0.5 || (late > 0.5 && fract(s * 61.) > 0.55)) { float rib = abs(fract(q.y / 0.09) - 0.5); wood = mix(vec3(0.40, 0.41, 0.41), vec3(0.24, 0.25, 0.26), step(0.5, fract(s * 71.))) * (0.78 + 0.34 * mix(smoothstep(0., 0.5, rib), 0.6, clamp(w * 12., 0., 1.))) * (0.88 + 0.2 * nFbm(vec2(q.x * 1.3, q.y * 0.6) + s * 40.)); bar = 1.; }
             diffuseColor.rgb = wood; glassy = 1. - bar; sCell = vec2(fract(k), fract(q.y / H));
@@ -190,12 +193,12 @@ const draw = (list, r) => { for (let i = 0; i < list.length; i++) if ((r -= list
 
 // s: {x, z, a, name, W, d, H, F, base, era, wall, row} – środek otworu, pół szerokości, przesunięcie drzwi, wysokość otworu i pasa nad nim, epoka i barwa ściany, row: ciąg lokali w pawilonie.
 function shopFront(mb, fine, s, names) {
-  const [text, look, icon, kind] = names[s.name], [ad1, ad2] = tradeOf(text), r = (k) => frac(Math.sin(s.x * 12.9898 + s.z * 78.233 + k * 37.719) * 43758.5453), chain = icon === ICON.TOAD, [bg0, fg0] = TINT[look], light = (c) => c.getHSL({}, THREE.SRGBColorSpace).l;
+  const [text, look, icon, kind] = names[s.name], [ad1, ad2, note] = shopAds(text, s.x, s.z), r = (k) => frac(Math.sin(s.x * 12.9898 + s.z * 78.233 + k * 37.719) * 43758.5453), chain = icon === ICON.TOAD, [bg0, fg0] = TINT[look], light = (c) => c.getHSL({}, THREE.SRGBColorSpace).l;
   const st = chain ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, seed = Math.floor(r(2) * 4096), dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
   mb.at(s); fine.at(s); const bg = tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
   const frame = st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)];
   const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d));
-  const pk = lay + 8 * kind + 64 * dbl + 128 * seed; mb.front(-W, W, 0, H, 0.035, frame, CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 32 * ad2);
+  const pk = lay + 8 * kind + 64 * dbl + 128 * seed; mb.front(-W, W, 0, H, 0.035, frame, CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 64 * ad2 + 4096 * note);
   // obramienie otworu
   const wall = s.wall, stone = wall.clone().lerp(C('#cfcac0'), 0.35), T = st === 2 ? 0.20 : loose ? 0.11 : 0.05, O = st === 2 ? 0.13 : loose ? 0.075 : 0.06, trim = st === 2 ? frame : loose ? stone : frame;
   for (const k of [-1, 1]) mb.box(k < 0 ? -W - T : W, k < 0 ? -W : W + T, 0, H + (loose ? T : 0), 0, O, trim);
@@ -207,7 +210,7 @@ function shopFront(mb, fine, s, names) {
     const plate = st === 2 ? frame : st === 3 ? (r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = st === 0 && lit > 0.8 ? 0.45 : 0;
     mb.box(-E, E, s.H, top, 0, st === 2 ? 0.16 : 0.12, plate, [glow, 0, 0, 0]); put(mb, shift, s.H + F / 2, F * 0.92, st === 2 ? 0.168 : 0.128, plate, CODE.PLATE, [st === 2 ? lit * 0.4 : Math.max(0.5, lit), pack(ink), glow, 0]);
     // Zdjęcie na szyldzie obok nazwy, gdy zostaje na nie miejsce.
-    if (st !== 2 && F > 0.42 && r(18) < 0.62) { const half = tw(F * 0.92) * wide / 2 + 0.12; [-1, 1].forEach((k) => { const from = shift + k * half, room = k > 0 ? W - from : from + W, w = Math.min(room, F * 2.3); if (room < F * 1.3 || (shift === 0 && k > 0 && r(19) < 0.5)) return; const a = k > 0 ? W - w : -W, id = k > 0 ? ad2 : ad1; mb.text(a, a + w, s.H + 0.03, top - 0.03, 0.128, plate, fotoCrop(BRANZE[id], w / (F - 0.06), STRIP[BRANZE[id]] ?? 0.62), CODE.FOTO, [glow + 0.35, 0, 0, 0]); }); }
+    if (st !== 2 && F > 0.42 && r(18) < 0.62) { const half = tw(F * 0.92) * wide / 2 + 0.12; [-1, 1].forEach((k) => { const from = shift + k * half, room = k > 0 ? W - from : from + W, w = Math.min(room, F * 2.3); if (room < F * 1.3 || (shift === 0 && k > 0 && r(19) < 0.5)) return; const a = k > 0 ? W - w : -W, id = k > 0 ? ad2 : ad1; if (!STRIP[BRANZE[id]]) return; mb.text(a, a + w, s.H + 0.03, top - 0.03, 0.128, plate, fotoCrop(BRANZE[id], w / (F - 0.06), STRIP[BRANZE[id]]), CODE.FOTO, [glow + 0.35, 0, 0, 0]); }); }
     if (st === 2) mb.box(-E - 0.07, E + 0.07, top, top + 0.09, 0, 0.27, frame);
     if ((st === 2 || (st === 3 && lit === 0)) && W > 1.3) for (let k = 0, n = Math.max(2, Math.round(W * 1.1)); k < n; k++) { const u = -W + ((k + 0.5) / n) * 2 * W; fine.box(u - 0.012, u + 0.012, top + 0.02, top + 0.045, 0.1, 0.46, STEEL); fine.box(u - 0.05, u + 0.05, top - 0.06, top + 0.03, 0.38, 0.50, STEEL); fine.quad([[u - 0.04, top - 0.062, 0.49], [u - 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.49]], [0, -1, 0], WARM, CODE.LAMP, null, [3, 0, 0, 0]); }
   } else if (st === 1) { // litery przestrzenne na murze, czasem podświetlone

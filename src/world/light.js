@@ -34,6 +34,8 @@ for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) Object
 
 const C = THREE.ShaderChunk;
 // ---------- mgiełka ----------
+// Nachylenie z tekstury w osiach świata; wpisuje je materiał w <color_fragment> (surface.js, facade.js).
+C.common += '\nvec3 kwBump = vec3(0.);';
 C.fog_pars_vertex += '\n#ifdef USE_FOG\nvarying vec3 kwRay;\n#endif';
 C.fog_vertex += '\n#ifdef USE_FOG\nkwRay = mvPosition.xyz * mat3(viewMatrix);\n#endif';
 // Barwa horyzontu w danym kierunku; ta sama funkcja maluje dół kopuły nieba, więc daleki plan wtapia się w niebo.
@@ -41,10 +43,20 @@ export const HAZE = `vec3 kwHorizon(vec3 d, vec3 low, vec4 glow, vec3 sun){ floa
 C.fog_pars_fragment += `\n#ifdef USE_FOG\nvarying vec3 kwRay; uniform vec4 kwHaze, kwGlow;\n${HAZE}\n#endif`;
 C.fog_fragment = `#ifdef USE_FOG
   { float d = length(kwRay); vec3 r = kwRay / max(d, 1e-3);
-    float thin = 1. - exp(-pow(d / kwHaze.w, 1.15)), k = max(thin * mix(1., 0.55, clamp(r.y * 3., 0., 1.)), smoothstep(fogFar * 0.45, fogFar, d)); // wyżej powietrze jest czystsze
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, kwHorizon(r, kwHaze.rgb, kwGlow, kwSunDir.xyz), k); }
+    float s = max(dot(r, kwSunDir.xyz), 0.) * (1. - kwSunDir.w), thin = 1. - exp(-pow(d / (kwHaze.w * mix(1., 0.22, s * s * s * kwGlow.w)), 1.15)), // pod niskie słońce powietrze świeci już po kilkuset metrach
+      k = max(thin * mix(1., 0.55, clamp(r.y * 3., 0., 1.)), smoothstep(fogFar * 0.45, fogFar, d)); // wyżej powietrze jest czystsze
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, kwHorizon(r, kwHaze.rgb, kwGlow, kwSunDir.xyz), k);
+    #ifdef OPAQUE
+      gl_FragColor.a = mix(gl_FragColor.a, 1., k);
+    #endif
+  }
 #endif`;
 C.fog_pars_fragment = `uniform vec4 kwSunDir;\n${C.fog_pars_fragment}`;
+
+C.opaque_fragment += `
+#if defined( OPAQUE ) && ( defined( LAMBERT ) || defined( PHONG ) )
+  gl_FragColor.a = kwShare;
+#endif`;
 
 // ---------- krzywa tonalna ----------
 // AgX: jasne miejsca tracą nasycenie jak na matrycy, zamiast się wypalać; kontrast i nasycenie dobiera pora dnia.
@@ -56,12 +68,14 @@ vec3 CustomToneMapping(vec3 color){
   color = I * (LINEAR_SRGB_TO_LINEAR_REC2020 * max(color * toneMappingExposure, vec3(0.)));
   color = agxDefaultContrastApprox(clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0., 1.));
   color = pow(max(color, vec3(0.)), vec3(kwTone.x)); float l = dot(color, vec3(0.2126, 0.7152, 0.0722)); color = max(l + kwTone.y * (color - l), vec3(0.));
+  { float g = max(0., color.g - max(color.r, color.b)); color += g * vec3(0.16, -0.10, 0.03); } // aparat oddaje zieleń roślin cieplej i mniej jaskrawo
   color = LINEAR_REC2020_TO_LINEAR_SRGB * pow(max(O * color, vec3(0.)), vec3(2.2)); return clamp(color, 0., 1.);
 }`);
 
 // ---------- słońce, niebo, odbicia, latarnie ----------
 C.lights_pars_begin += `
-uniform sampler2D kwOpen, kwBounce, kwLamp; float kwSky = 1.; // odsłonięcie nieba policzone przez kwAmbient, do użycia w odblaskach
+uniform sampler2D kwOpen, kwBounce, kwLamp; float kwShare = 1.; // udział światła bezpośredniego w jasności piksela; trafia do alfy, bo zacienienie zakamarków (post.js) dotyczy tylko reszty
+float kwSky = 1.; // odsłonięcie nieba policzone przez kwAmbient, do użycia w odblaskach
 uniform vec4 kwBox, kwRight, kwUp, kwShade, kwSkyLight, kwGround, kwLampCol;
 float kwEdge(vec2 uv){ vec2 e = min(uv, 1. - uv); return smoothstep(0., 0.03, min(e.x, e.y)); }
 // Odsłonięcie nieba nad punktem: x, y, z – udział nieba na 0, 12 i 35 m, w – wysokość dachu w tym miejscu.
@@ -79,7 +93,8 @@ vec3 kwAmbient(vec3 p, vec3 n){
   if (abs(n.y) < 0.7) { // ściana (i wszystko, co na niej wisi) sama zasłania pół nieba, które już odjęła mapa, więc nie liczymy tego drugi raz
     float behind = textureLod(kwOpen, (p.xz - n.xz * 2.5 - kwBox.xy) * kwBox.zw, 0.).w; o = mix(o, min(1., 1.75 * o), smoothstep(-1., 1.5, behind - p.y) * (1. - abs(n.y))); }
   vec2 uv = (p.xz + n.xz * 3.5 - kwBox.xy) * kwBox.zw; float e = kwEdge(uv); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), e);
-  vec3 sky = kwSkyLight.rgb * o * up, ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x) * (1. - up);
+  float az = dot(n.xz, kwSunDir.xz) * (1. - kwSunDir.w); vec3 sky = kwSkyLight.rgb * (1. + az * vec3(0.42, 0.26, 0.05)) * o * up, // niebo wokół słońca jest jaśniejsze i cieplejsze, więc bryły mają kształt także w cieniu
+    ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x) * (1. - up);
   float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
   return sky + ground + kwGround.rgb * vec3(1.04, 1., 0.93) * side;
 }
@@ -116,7 +131,7 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
   // sam wygładza przejście i wystarcza kilka stałych próbek.
   float kwThree(sampler2DShadow m, vec3 c, float r, float k, vec2 slope, float lift){ return (kwTap(m, c, vec2(0.26, 0.97) * r, k, slope, lift) + kwTap(m, c, vec2(0.71, -0.71) * r, k, slope, lift) + kwTap(m, c, vec2(-0.97, -0.26) * r, k, slope, lift)) / 3.; }
   float kwSun(vec3 n){
-    if (kwSunDir.w > 0.5) return 1.; // w nocy nie ma cieni słońca
+    if (kwSunDir.w > 0.5 || kwShade.y < -0.5) return 1.; // w nocy nie ma cieni słońca, a ustawienie „bez cieni” daje kwShade.y = −1
     float face = dot(n, kwSunDir.xyz); if (face < -0.02) return 0.; // powierzchnia odwrócona od słońca
     vec2 slope = clamp(-vec2(dot(n, kwRight.xyz), dot(n, kwUp.xyz)) / max(face, 0.12), -6., 6.); float t = kwShade.x;
     vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(b.xy - 0.5); bool close = kwShade.y > 0.5 && max(q.x, q.y) < 0.48;
@@ -130,7 +145,7 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
     #endif
     if (dot(vViewPosition, vViewPosition) > 6400.) { vec2 d = vec2(0.6, 0.35) * texel; return 0.5 * (kwTap(directionalShadowMap[0], a, d, kwUp.w, slope, la) + kwTap(directionalShadowMap[0], a, -d, kwUp.w, slope, la)); } // daleko półcień jest węższy niż piksel
     if (!close && t < 0.007) return kwThree(directionalShadowMap[0], a, texel * 1.1, kwUp.w, slope, la); // za oknem bliskim, przy wysokim słońcu, wystarcza jedno pasmo
-    float R = max(65. * t, texel * 0.7), r = max(18. * t, texel * 0.55), hi = kwThree(directionalShadowMap[0], a, R, kwUp.w, slope, 45.);
+    float R = max(65. * t, texel * 0.7), r = max(18. * t, texel * (t > 0.007 ? 1.35 : 0.55)), hi = kwThree(directionalShadowMap[0], a, R, kwUp.w, slope, 45.);
     if (t > 0.007) hi = 0.5 * (hi + kwThree(directionalShadowMap[0], a, -R * 0.9, kwUp.w, slope, 45.)); // szeroki półcień niskiego słońca
     if (hi < 0.01) return 0.;
     float mid = kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, close ? 4.5 : la); if (mid < 0.99 && hi < 0.99) mid = 1. - max(0., kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, 45.) - mid);
@@ -149,12 +164,14 @@ IncidentLight directLight; directLight.color = vec3(0.); directLight.direction =
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
     if (receiveShadow && kwSunDir.w < 0.5) { vDirectionalShadowCoord[0] = kwMatA * vec4(kwP + kwN * 0.10, 1.); vDirectionalShadowCoord[1] = kwMatB * vec4(kwP + kwN * 0.025, 1.); kwLit = kwSun(kwN); }
   #endif
+  if (dot(kwBump, kwBump) > 0.) { kwN = normalize(kwN + kwBump); geometryNormal = normalize(mat3(viewMatrix) * kwN); } // po cieniach: na nachyleniu z tekstury mapa cieni zacieniałaby samą siebie
   bool kwU = kwBelow(kwP); if (kwU) kwLit *= kwShaft(kwP, kwSunDir.xyz); // pod ziemią: underground/light.js
   directLight.color *= kwLit; RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
 #endif
 vec3 kwLampDir; 
 vec3 irradiance = kwAmbient(kwP, kwN); if (kwSunDir.w < 0.5) irradiance *= 0.80 + 0.20 * kwLit; // co zasłania słońce, zasłania też najjaśniejszą część nieba wokół niego
 vec3 kwLampLight = kwLamps(kwP, kwN, kwLampDir); irradiance += kwLampLight; if (kwBelow(kwP)) irradiance = kwDeep(kwP, kwN, irradiance);
+{ const vec3 lum = vec3(0.3, 0.6, 0.1); float sun = dot(directLight.color, lum) * max(dot(geometryNormal, directLight.direction), 0.), lamp = 0.5 * dot(kwLampLight, lum); kwShare = clamp((sun + lamp) / (sun + dot(irradiance, lum) + 1e-4), 0., 1.); }
 #else
 ${C.lights_fragment_begin}
 #endif`;
