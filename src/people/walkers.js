@@ -124,7 +124,7 @@ export class Walkers {
     // Boczne położenie: własny pas, a przy przeszkodzie najtańszy z kilku sąsiednich.
     const lim = this.wide(e), mid = clamp(p.lat * lim, -lim, lim), base = e.kerb ? this.lane(e, p.s + STEP, mid, p.pad) ?? this.lane(e, p.s + STEP, mid) ?? mid : mid, now = this.side(p), ca = Math.cos(p.ang), sa = Math.sin(p.ang), N = (this.nb ??= []); let nn = 0, slow = 1, best = base, cost = 1e9;
     // Sąsiad: położenie w bok, prędkość w bok, czas do minięcia, suma promieni, prędkość wzdłuż i część tempa, poniżej której nie zwalnia (z dwojga naprzeciw siebie jedno idzie śmielej).
-    for (const o of this.close(p.x, p.z)) { if (o === p || (o.host === p)) continue; const dx = o.x - p.x, dz = o.z - p.z, u = dx * ca + dz * sa - (p.front || 0), v = dz * ca - dx * sa, vo = o.v || 0, c = Math.cos((o.ang ?? 0) - p.ang), s = Math.sin((o.ang ?? 0) - p.ang); if (u < -0.4 || u > 6.5 || Math.abs(v) > 3) continue; const cs = p.pace - vo * c, t = Math.max(0, u - 0.35) / Math.max(0.05, cs); if ((cs < 0.06 && u > 0.9) || t > 4.5) continue; const b = (N[nn] ??= new Float64Array(6)); nn++; b[0] = v; b[1] = vo * s; b[2] = t; b[3] = p.r + (o.r ?? 0.3) + 0.14; b[4] = vo * c; b[5] = c > 0.5 && vo > 0.3 ? 0 : p.id < (o.id ?? -1) ? 0.75 : 0.4; }
+    for (const o of this.close(p.x, p.z)) { if (o === p || (o.host === p)) continue; const dx = o.x - p.x, dz = o.z - p.z, u = dx * ca + dz * sa - (p.front || 0), v = dz * ca - dx * sa, vo = o.v || 0, c = Math.cos((o.ang ?? 0) - p.ang), s = Math.sin((o.ang ?? 0) - p.ang); if (u < -0.4 || u > 6.5 || Math.abs(v) > 3) continue; const cs = p.pace - vo * c, t = Math.max(0, u - 0.35) / Math.max(0.05, cs); if ((cs < 0.06 && u > 0.9) || t > 4.5) continue; const b = (N[nn] ??= new Float64Array(6)); nn++; b[0] = v; b[1] = vo * s; b[2] = t; b[3] = p.r + (o.r ?? 0.3) + 0.14; b[4] = vo * c; b[5] = o.go || (c > 0.5 && vo > 0.3) ? 0 : p.id < (o.id ?? -1) ? 0.75 : 0.4; }
     for (let i = -4; i <= 4; i++) {
       const o = i === 0 ? base : clamp(now + i * 0.32, Math.min(base, -lim) - 0.1, Math.max(base, lim) + 0.1); let c = Math.abs(o - base) * 0.3 + Math.abs(o - p.off) * 0.45 - 0.05 * (o - now), hit = 1;
       for (let k = 1; k <= 4; k++) if (!this.open(e, p.s + k * STEP, o) || (e.kerb && p.pad && !(this.open(e, p.s + k * STEP, o - p.pad) && this.open(e, p.s + k * STEP, o + p.pad)))) c += 9 / k;
@@ -137,6 +137,7 @@ export class Walkers {
   yield(p) { p.slow = 1; p.dodge = 0; if (p.arrived || p.free) return; const c = Math.cos(p.ang), s = Math.sin(p.ang); for (const o of this.close(p.x, p.z)) { if (o === p) continue; const dx = o.x - p.x, dz = o.z - p.z, u = dx * c + dz * s, v = dz * c - dx * s, R = p.r + (o.r ?? 0.3); if (u < 0.1 || u > 1.7 || Math.abs(v) > R) continue; p.dodge = v > 0 ? -0.6 : 0.6; if (u < R + 0.25) p.slow = 0.45; } }
   side(p) { const q = p.edge.point(clamp(p.s, 0, p.edge.length), 0, this.q0 ??= {}); return (p.z - q.z) * Math.cos(q.ang) - (p.x - q.x) * Math.sin(q.ang); }
   // Ludzie z sąsiednich pól siatki i gracz; tablica jest jedna, wspólna dla kolejnych wywołań.
+  mark(o) { const k = key(o.x, o.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(o); }
   close(x, z) { const G = this.grid, out = this.near; let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = G.get(key(x + i * CELL, z + j * CELL)); if (l) for (let k = 0; k < l.length; k++) out[n++] = l[k]; } const P = this.me; if (P && Math.abs(P.x - x) < 8 && Math.abs(P.z - z) < 8) out[n++] = P; out.length = n; return out; }
   // Miejsca przed pasami: rzędy po pięć osób, wypełniane od środka.
   queueUp(p) {
@@ -217,7 +218,7 @@ export class Walkers {
     m.X = P.x; m.Z = P.z; m.x = P.y > 2 ? 1e6 : P.x; m.z = P.z; // w locie nikt gracza nie omija
     if (!this.around || this.tick % 30 === 0) { this.around = []; this.total = 0; for (const c of this.cells.values()) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d > REACH) continue; const w = c.sum / (1 + (d / 60) ** 2); this.around.push({ c, w }); this.total += w; } this.quota = Math.round(Math.min(this.people.length, this.total * 0.075) * sim.share.people); }
     for (const l of this.used) l.length = 0; this.used.length = 0; this.dt = dt; this.board.update(); if (this.grid.size > 6000) this.grid.clear(); for (const p of this.people) if (p.live && p.trip?.state !== 'inside') { const k = key(p.x, p.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(p); }
-    const F = this.fright; F.begin(Math.min(dt, 0.1), P);
+    const F = this.fright; F.begin(Math.min(dt, 0.1), P); F.holds();
     this.pack.crowd((d) => { const k = key(d.x, d.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(d); });
     // Bliscy i widoczni co klatkę, dalecy co drugą, niewidoczni ok. 20 razy na sekundę, rozłożeni po numerze osoby; `owe` zbiera pominięty czas. Dzielniki 6, bo plan() działa co 6 klatek.
     const slowest = dt <= 0.0088 ? 6 : dt <= 0.0175 ? 3 : dt <= 0.034 ? 2 : 1;

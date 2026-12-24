@@ -8,13 +8,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2
 export const FEAR = { slow: 1.7, time: 1.25, side: 0.34, far: 20, fast: 3.4, wild: 6 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; zasięg; od tych prędkości skok i skok z zachwianiem
 
 export class Odskok {
-  constructor(W) { this.W = W; let q = 7919; this.rand = () => (q = (q * 16807) % 2147483647) / 2147483647; /* własne losy, żeby odskoki nie zmieniały ruchu miasta */ this.list = []; this.still = []; this.t = 0; this.was = new Map(); this.stat = { leaps: 0, duck: 0 }; }
+  constructor(W) { this.W = W; let q = 7919; this.rand = () => (q = (q * 16807) % 2147483647) / 2147483647; /* własne losy, żeby odskoki nie zmieniały ruchu miasta */ this.list = []; this.still = []; this.spots = []; this.t = 0; this.was = new Map(); this.stat = { leaps: 0, duck: 0 }; }
   // ---------- co jedzie ----------
   // Gracz na desce i deska tocząca się sama (`player.loose`); prędkość z przebytej drogi, więc działa tak samo w locie, na ślizgu i na rampie.
   track(dt, P) {
     this.list.length = 0; if (!(dt > 0)) return; const put = (k, x, y, z, on, r) => {
       const m = this.was.get(k); if (!m) { this.was.set(k, { x, y, z, vx: 0, vz: 0, vy: 0, n: 0 }); return; } const dx = x - m.x, dz = z - m.z, dy = y - m.y, d = Math.hypot(dx, dz); m.x = x; m.y = y; m.z = z; if (!on || d > 25 * dt + 0.6) { m.vx = m.vz = m.vy = 0; m.n = 0; return; } // teleport albo wejście na deskę
-      const q = Math.min(1, dt * 14); m.vx += (dx / dt - m.vx) * q; m.vz += (dz / dt - m.vz) * q; m.vy += (dy / dt - m.vy) * q; const v = Math.hypot(m.vx, m.vz); if (++m.n < 4 || v < FEAR.slow) return; this.list.push({ x, y, z, v, ux: m.vx / v, uz: m.vz / v, vy: m.vy, r });
+      if (m.n >= 4 && !m.odd && Math.hypot(dx / dt - m.vx, dz / dt - m.vz) > 6) { m.odd = true; if (Math.hypot(m.vx, m.vz) < FEAR.slow) return; } else { m.odd = false; // jednorazowe przestawienie deski to nie prędkość; dwie takie klatki z rzędu już tak
+      const q = Math.min(1, dt * 14); m.vx += (dx / dt - m.vx) * q; m.vz += (dz / dt - m.vz) * q; m.vy += (dy / dt - m.vy) * q; } const v = Math.hypot(m.vx, m.vz); if (++m.n < 4 || v < FEAR.slow) return; this.list.push({ x, y, z, v, ux: m.vx / v, uz: m.vz / v, vy: m.vy, r });
     };
     put('gracz', P.x, P.y || 0, P.z, P.board ?? P.v > 0, 0.3); const B = P.loose; if (B) put('deska', B.x, B.y || 0, B.z, !B.rest, 0.1); else this.was.delete('deska');
   }
@@ -38,9 +39,26 @@ export class Odskok {
     if (deep && d > 0.05) { const k = 1 + 0.35 / d; if (Math.abs(this.floor(p, p.x + (x - p.x) * k, p.z + (z - p.z) * k) - this.floor(p, p.x, p.z)) > 0.06) return false; } // peron: zapas do krawędzi
     for (const s of [0.24, -0.24]) if (W.sim.blocked(x + px * s, z + pz * s, y)) return false;
     for (const q of L) { const a = Math.hypot(q[0] - x, q[1] - z), b = Math.hypot(q[0] - p.x, q[1] - p.z); if (a < q[2] + g && a < b + 0.05 && !(this.own && b < 0.35)) return false; }
-    const near = (o, X, Z) => { if (o === p || o === W.me || !o.live && o.live !== undefined || Math.abs((o.y || 0) - y) > 1.2) return false; const a = Math.hypot(X - x, Z - z), R = r + (o.r ?? 0.27) + 0.03; if (a >= R) return false; const b = Math.hypot(o.x - p.x, o.z - p.z); return a < Math.max(0.42, Math.min(R, b)); };
-    for (const o of W.close(x, z)) { if (o.host === p) continue; const l = o.leap; if (near(o, o.x, o.z) || (l && l.d && near(o, l.x1, l.z1))) return false; } for (const o of this.still) { const l = o.dodge; if (near(o, o.x, o.z) || (l?.d && near(o, l.x1, l.z1)) || (l && near(o, l.x0, l.z0))) return false; } return true;
+    return !this.taken(p, x, z, r - (p.gap || 0) / 2);
   }
+  // Odstęp między osobami; para i ktoś z wózkiem obok to odcinek w poprzek kierunku, a nie punkt w środku.
+  apart(p, x, z, o, X, Z) {
+    const g = p.gap ? (p.wide ?? p.gap) / 2 : 0, h = o.gap ? (o.wide ?? o.gap) / 2 : 0, dx = X - x, dz = Z - z; if (!g && !h) return Math.hypot(dx, dz); const ux = -Math.sin(p.ang) * g, uz = Math.cos(p.ang) * g, vx = -Math.sin(o.ang) * h, vz = Math.cos(o.ang) * h, D = ux * vz - uz * vx;
+    if (Math.abs(D) > 1e-6) { const a = (dx * vz - dz * vx) / D, b = (dx * uz - dz * ux) / D; if (Math.abs(a) <= 1 && Math.abs(b) <= 1) return 0; } // odcinki się przecinają
+    const to = (px, pz, wx, wz) => { const q = wx * wx + wz * wz, k = q ? clamp((px * wx + pz * wz) / q, -1, 1) : 0; return Math.hypot(px - wx * k, pz - wz * k); }; let m = 9; for (const e of [-1, 1]) m = Math.min(m, to(dx + vx * e, dz + vz * e, ux, uz), to(ux * e - dx, uz * e - dz, vx, vz)); return m;
+  }
+  // Czy w punkcie (x, z) ktoś stoi, ląduje albo zaraz przejdzie. Kto już stoi ciasno, może się oddalać.
+  taken(p, x, z, r) {
+    const W = this.W, y = p.y || 0, near = (o, X, Z) => { const a = this.apart(p, x, z, o, X, Z), R = r + (o.r ?? 0.27) - (o.gap || 0) / 2 + 0.03; return a < R && a < Math.max(0.42, Math.min(R, this.apart(p, p.x, p.z, o, o.x, o.z))); }, skip = (o) => o === p || o === W.me || o.host === p || o.live === false || Math.abs((o.y || 0) - y) > 1.2;
+    for (const o of W.close(x, z)) { if (skip(o)) continue; if (near(o, o.x, o.z) || (o.leap?.d && near(o, o.leap.x1, o.leap.z1)) || (o.role && this.passes(p, x, z, o, 0.45))) return true; }
+    for (const o of this.still) { if (skip(o)) continue; const l = o.dodge; if (near(o, o.x, o.z) || (l && (near(o, l.hx ?? l.x0, l.hz ?? l.z0) || (l.d && near(o, l.x1, l.z1))))) return true; } return false;
+  }
+  // Idący będzie tu w ciągu sekundy: tyle trwa skok, a potem omija już zajęte miejsce.
+  passes(p, x, z, o, m) { if (!(o.v > 0.2) || (o.leap && o.leap.stage !== 'wait')) return false; const c = Math.cos(o.ang) * o.v, s = Math.sin(o.ang) * o.v; for (const t of [0.25, 0.5, 0.75, 1]) if (this.apart(p, x, z, o, o.x + c * t, o.z + s * t) < m) return true; return false; }
+  // Zajęte miejsce widzą w siatce sąsiadów wszyscy: piesi, psy i kolejni skaczący. Dotyczy to też postaci stałych, których walkers.js nie zna.
+  hold(p, key) { let s = this.spots.find((q) => q.host === p); if (!s) this.spots.push(s = { host: p, key, spot: true, id: -1, v: 0 }); this.mark(s); }
+  mark(s) { const p = s.host, L = p[s.key], go = L.stage === 'go' && L.d; s.x = go ? L.x1 : p.x; s.z = go ? L.z1 : p.z; s.y = p.y || 0; s.ang = L.ang1; s.gap = p.gap || 0; s.wide = p.wide ?? s.gap; s.r = 0.27 + s.gap / 2; s.go = !!go; this.W.mark(s); }
+  holds() { this.spots = this.spots.filter((s) => { const L = s.host[s.key]; if (!L || s.host.live === false || (s.key === 'leap' && L.stage !== 'go')) return false; this.mark(s); return true; }); }
   plan(p, q, r, L) {
     const { T, lat } = q, side = Math.abs(lat) < 0.06 ? (hash(p.seed ?? 0.5, 91) < 0.5 ? 1 : -1) : Math.sign(lat), out = Math.atan2(side * T.ux, -side * T.uz), need = r + T.r + 0.5 + Math.min(0.25, T.v * 0.025), cap = LEAP * (p.tall ?? 1) * (p.old ? 0.75 : 1), free = L.kind === 'hop' || L.kind === 'stum', opts = [];
     if (free && !p.gap) for (const a of [0, 0.5, -0.5, 1, -1]) opts.push([out + a, a]); else for (let i = 0; i < 4; i++) opts.push([p.ang + i * HALF, 0, i]);
@@ -59,7 +77,7 @@ export class Odskok {
   launch(p, L, r) {
     const T = this.list.find((q) => this.risk(q, p, r, 0.6)), q = T && this.risk(T, p, r, 0.6); if (!q) return false; if (L.sits) { Object.assign(L, { stage: 'go', t: 0, name: 'sitFlinch', dur: 1.2 / L.rate, d: 0, T: { ...T } }); this.stat.duck++; return true; }
     this.own = L.home; const b = this.plan(p, q, r, L); L.T = { ...T }; L.t = 0; L.stage = 'go'; L.x0 = p.x; L.z0 = p.z; L.ang0 = L.ang1 = p.ang; if (!b) { L.name = ['step', 'hop', 'stum'].includes(L.kind) ? 'flinch' : ''; L.dur = 1 / L.rate; L.d = 0; L.x1 = p.x; L.z1 = p.z; this.stat.duck++; return true; }
-    this.aim(p, L, b); this.stat.leaps++; return true;
+    this.aim(p, L, b); this.hold(p, L === p.leap ? 'leap' : 'dodge'); this.stat.leaps++; return true;
   }
   aim(p, L, b) { const i = b.axis ?? ((Math.round(wrap(b.dir - p.ang) / HALF) % 4) + 4) % 4, turn = b.axis === undefined ? wrap(b.dir - p.ang - i * HALF) : 0; Object.assign(L, { d: b.d, dir: b.dir, x1: b.x, z1: b.z, ang1: p.ang + turn, axis: i, name: L.kind + NAMES[i], full: b.d / (LEAP * (p.tall ?? 1)), dur: LEAPS[L.kind].dur / L.rate }); }
   // Ciało: początek układu postaci (ox, oz) stoi, dopóki stopy są na ziemi, a przesuwa się i obraca tylko w locie; klatka sama niesie biodra o s·d.
@@ -79,10 +97,16 @@ export class Odskok {
     L.hx ??= L.x0; L.hz ??= L.z0; L.ha ??= L.ang0; const dx = L.hx - p.x, dz = L.hz - p.z, d = Math.hypot(dx, dz), gone = Math.abs(p.x - this.at.x) + Math.abs(p.z - this.at.z) > 150; if (gone) { p.x = L.hx; p.z = L.hz; p.ang = L.ha; p[key] = null; return true; }
     if (d > 0.05) {
       if (this.list.some((T) => this.risk(T, { x: L.hx, z: L.hz, y: p.y, ang: 0, v: 0 }, r, 0.8)) || Math.hypot(this.at.x - L.hx, this.at.z - L.hz) < 0.75) { L.t = L.calm + 0.5; return true; } // droga zajęta: czeka
-      const c = Math.cos(p.ang), s = Math.sin(p.ang), f = dx * c + dz * s, g = dz * c - dx * s, along = Math.abs(f) > Math.abs(g), q = along ? f : g, i = (along ? 0 : 1) + (q < 0 ? 2 : 0), m = Math.min(Math.abs(q), LEAP * (p.tall ?? 1)), dir = p.ang + i * HALF, kind = ['tow', 'led', 'cart'].includes(L.kind) ? L.kind : 'step';
-      Object.assign(L, { stage: 'go', kind, back: true, t: 0, x0: p.x, z0: p.z, x1: p.x + Math.cos(dir) * m, z1: p.z + Math.sin(dir) * m, ang0: p.ang, ang1: p.ang, act: null, d: m, dir, axis: i, name: kind + NAMES[i], full: m / (LEAP * (p.tall ?? 1)), dur: LEAPS[kind].dur / 0.8 }); return true;
+      const c = Math.cos(p.ang), s = Math.sin(p.ang), f = dx * c + dz * s, g = dz * c - dx * s, along = Math.abs(f) > Math.abs(g), q = along ? f : g, i = (along ? 0 : 1) + (q < 0 ? 2 : 0), m = Math.min(Math.abs(q), LEAP * (p.tall ?? 1)), dir = p.ang + i * HALF, X = p.x + Math.cos(dir) * m, Z = p.z + Math.sin(dir) * m, kind = ['tow', 'led', 'cart'].includes(L.kind) ? L.kind : 'step';
+      if (this.W.close(X, Z).some((o) => o !== p && o.role && o.live !== false && Math.abs((o.y || 0) - (p.y || 0)) < 1.2 && (this.apart(p, X, Z, o, o.x, o.z) < 0.42 || this.passes(p, X, Z, o, 0.42)))) { L.t = L.calm + 0.5; return true; } // ktoś właśnie tędy idzie: przepuszcza go
+      Object.assign(L, { stage: 'go', kind, back: true, t: 0, x0: p.x, z0: p.z, x1: X, z1: Z, ang0: p.ang, ang1: p.ang, act: null, d: m, dir, axis: i, name: kind + NAMES[i], full: m / (LEAP * (p.tall ?? 1)), dur: LEAPS[kind].dur / 0.8 }); return true;
     }
     const k = Math.min(1, dt * 4), a = wrap(L.ha - p.ang), v = clamp(a, -1.4 * dt, 1.4 * dt); L.back = true; p.ang += v; p.x += dx * k; p.z += dz * k; if (Math.abs(a) < 0.02) { p.x = L.hx; p.z = L.hz; p.ang = L.ha; p[key] = null; } return true;
+  }
+  // Kogo dotyka punkt (x, z, y) o promieniu r: deska może się o niego zatrzymać. Zwraca osobę albo null.
+  touch(x, z, y = 0, r = 0.12) {
+    const hit = (p) => { if (p === this.W.me || p.spot || p.live === false || p.ghost || p.size || Math.abs((p.y || 0) - y) > 1) return false; let dx = x - p.x, dz = z - p.z; if (p.gap) { const s = Math.sin(p.ang), c = Math.cos(p.ang), g = (p.wide ?? p.gap) / 2, k = clamp(-dx * s + dz * c, -g, g); dx += k * s; dz -= k * c; } return dx * dx + dz * dz < (0.2 + r) ** 2; };
+    for (const p of this.W.close(x, z)) if (p.trip?.state !== 'inside' && hit(p)) return p; for (const p of this.still) if (hit(p)) return p; return null;
   }
   // Raz na krok symulacji.
   begin(dt, P) { this.t += dt; this.at = P; this.track(dt, P); }
