@@ -218,7 +218,7 @@ export class Traffic {
   // inaczej wyłania się za skrajem mapy. Gdy nigdzie nie ma miejsca, czeka poza światem.
   retire(c, must = false) {
     if (must && this.spare(c)) { this.park(c); return; }
-    const spot = (e, f) => { const q = e.point(e.length * f), l = c.kind.length; return !this.seen(q.x, q.z) && !this.seen(q.x - Math.cos(q.ang) * l, q.z - Math.sin(q.ang) * l); };
+    const spot = (e, f) => { const l = c.kind.length; for (const o of [0, -e.w / 2, e.w / 2]) { const q = e.point(e.length * f, o); if (this.seen(q.x, q.z) || this.seen(q.x - Math.cos(q.ang) * l, q.z - Math.sin(q.ang) * l)) return false; } return true; }; // oś i obie krawędzie, bo pas leży z boku osi
     if (this.rand() < 0.6) for (let i = 0; i < 6; i++) { const e = this.pick(this.mains), q = e.point(e.length * 0.3); if (Math.hypot(q.x - this.player.x, q.z - this.player.z) > 90 && spot(e, 0.3) && this.putCar(c, e, 0.3)) return; }
     for (let i = 0; i < 8; i++) { const e = this.pick(this.sources); if (this.putCar(c, e, 1 / e.length)) return; }
     if (must || c.away) this.park(c);
