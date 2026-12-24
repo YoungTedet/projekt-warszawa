@@ -3,7 +3,7 @@
 **Zdjęcia i ilustracje na reklamach powstały w AI** (generator obrazów w Kie.ai) 24.12.2026. Nie przedstawiają prawdziwych osób ani wydarzeń. Napisy, układ i proste rysunki (Rotunda, Dworzec, mozaika dachu, plansza telewizyjna) składa kod HTML, więc polskie znaki są poprawne. Marki, ceny, sklepy, terminy imprez i oferty są zmyślone; prawdziwe są tylko historie Warszawy z tabeli niżej.
 
 - Modele w Kie.ai: `gpt-image-2-5-sunburst-text-to-image` (arkusze, 10 kredytów za 2K, 16 za 4K) i od 24.12.2026 `nano-banana-3` (pojedyncze zdjęcia bez napisów: 4 kredyty za 1K, 6 za 2K). 1 kredyt = 0,005 USD.
-- Koszt razem według `robocze/grafiki/dziennik.jsonl`: **554 kredytów = 2.77 USD** (80 prób, 2 nieudane i nieobciążone). Z tego `nano-banana-3`: 51 prób, 272 kredytów. Suma zgadza się ze spadkiem salda na koncie.
+- Koszt razem według `robocze/grafiki/dziennik.jsonl`: **560 kredytów = 2.80 USD** (81 prób, 2 nieudane i nieobciążone). Z tego `nano-banana-3`: 52 prób, 278 kredytów. Suma zgadza się ze spadkiem salda na koncie.
 - Do generatora nie trafiają cudze grafiki ani zdjęcia, a w poleceniach nie ma prawdziwych marek.
 - W atlasie jest 235 obrazów. Napisy i znaki sklepów zawsze składa kod.
 
@@ -11,8 +11,8 @@
 
 | Plik | Co to jest |
 |---|---|
-| `public/img/grafiki-y.webp` | jasność, 4096 × 7168 (3,4 MB) |
-| `public/img/grafiki-c.webp` | barwa, 2048 × 7168, Cb w górnej połowie, Cr w dolnej (0,5 MB) |
+| `public/img/grafiki-y.webp` | jasność, 4096 × 7424 (3,4 MB) |
+| `public/img/grafiki-c.webp` | barwa, 2048 × 7424, Cb w górnej połowie, Cr w dolnej (0,5 MB) |
 | `src/data/grafiki.js` | **wynik generatora**: spis pól, dobór do branży, przypięcia. Nie edytuj ręcznie |
 | `src/data/domy-centrum.js` | najemcy, plansze i szyldy Domów Centrum |
 | `src/world/grafiki.js` | wczytanie, shader i narzędzia (`fotoUv`, `fotoFit`, `fotoCrop`, `fotoPatch`, `FotoBuilder`) |
@@ -35,6 +35,7 @@ Zmiana reklamy: popraw układ, `python3 scripts/grafiki/sklepy.py`, `node script
 | `SZEROKIE` 2,1:1 | wolnostojące tablice, ściany przejścia, tablice na peronach i nad torami metra, antresola Dworca, Złote Tarasy, dach w Al. Jerozolimskich |
 | `EKRANY` 3:2 | ekrany w przejściu, zmiana co 8 s; wszystkie zmieniają się prawie naraz, więc sąsiednie nie pokazują tego samego |
 | `WIELKIE` | siatki reklamowe na ścianach domów (`SIATKI`, `decor/siatki.js`); wcześniej wisiały na Domach Centrum |
+| `LESSI` 4:1 | szyld, menu, kwadraty i pasy budki Kebab Lessi; wycinki wskazuje `part()` w `decor/lessi.js` |
 | `DOMOWE` | plansze najemców na Domach Centrum |
 | `ZNAKI` 4:1 | znaki sieci na szyldach (`ZNAK` w `domy-centrum.js`) |
 | `BANERY` 2:5 | banery między kolumnami Pałacu Kultury |
@@ -78,6 +79,7 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 | Red Bull | Red Calf | jeszcze nie wół | jw. |
 | Netflix | NIEFLIX | ogląda tylko pies | jw. |
 | Wedel | Wróbel | ćwierć tabliczki | jw., duży ekran na rotundzie Złotych Tarasów |
+| Lussi Kebab & Bar | Kebab Lessi | „less” znaczy mniej: „Kebab i nic więcej”; litera I to rożen | cała budka przy al. Jerozolimskich |
 | InPost | OutPost | paczka odlatuje | jw., furgonetka |
 | Orange | grapefruit | kwadratowy owoc | jw., salon przy Marszałkowskiej i kiosk w przejściu: szyld, witryna |
 | Decathlon | Dekatlenek | wszystkie sporty naraz | jw. |
@@ -143,16 +145,22 @@ Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (
 | `plaza` | dwa przystanki metra M2: Świętokrzyska – Centrum Nauki Kopernik | en.wikipedia: List of Warsaw Metro stations (C11, C12, C13) |
 | `syrena`, `bazyliszek`, `optyk` | legendy warszawskie, żart bez twierdzenia o faktach | nie dotyczy |
 
+## Kebab Lessi
+
+Budka stoi na obrysie OSM `w237839064`: `src/landmarks/lessi.js` (bryły, stoliki, ludzie) i `decor/lessi.js` (szyldy, wnętrze, światło, para). Układy: `scripts/grafiki/lessi.py`. Prawdziwą nazwę z OSM zamienia `INNA_NAZWA` w `src/data/sieci.js`.
+Układ budki (ciemna attyka, kasetony na narożach, daszek, okno od Alej, lodówka obok) według zdjęcia obejrzanego jako wzór, nieużytego w grze: Wikimedia Commons, „Bar lussi i wschodni pawilon.jpg”, Panek, 11.04.2024, CC BY-SA 4.0. Ceny, hasła i znak są zmyślone, podobnie wnętrze, tył i wschodnia ściana.
+
 ## Pola atlasu
 
 - `PLAKATY` (47): `metro`, `kran`, `syreny`, `cegla`, `slon`, `marmury`, `palac`, `neon`, `marszalek`, `tram`, `stereo`, `kino`, `palma`, `syrena`, `bazyliszek`, `sodowa`, `mleczny`, `keret`, `kartki`, `henryk`, `rotunda`, `telewizja`, `dworzec`, `szyby`, `schody`, `taras`, `okienko`, `pa_boba`, `pa_tmeble`, `pa_ogryzek`, `pa_hmm`, `pa_zaraz`, `pa_ikra`, `pa_odlot`, `pa_glodo`, `pa_mbanan`, `pa_calf`, `pa_nieflix`, `pa_wrobel`, `pa_outpost`, `pa_grapefruit`, `pa_dekatlenek`, `pa_starbak`, `pa_makdonica`, `pa_rozmaz`, `pa_bozenka`, `pa_kalafour`
-- `BRANZE` (70): `moda`, `koszula`, `buty`, `szewc`, `optyk`, `kawa`, `chleb`, `pierscionek`, `apteka`, `krem`, `ksiazki`, `telefon`, `spadl`, `kwiaty`, `sport`, `rower`, `podroz`, `wlosy`, `lody`, `wuzetka`, `pyzy`, `fajrant`, `zegar`, `burger`, `pizza`, `warzywa`, `zegarek`, `mieszkanie`, `moda2`, `koszula2`, `buty2`, `optyk2`, `kawa2`, `chleb2`, `krem2`, `kwiaty2`, `wlosy2`, `gazetka`, `zegary`, `zloto`, `bank`, `winyle`, `kebab`, `pierogi`, `menu`, `wi_ccc`, `wi_ojo`, `wi_worbox`, `wi_lukier`, `wi_uniklo`, `wi_manko`, `wi_slon`, `wi_rutyna`, `wi_fullprice`, `wi_adi`, `wi_tkloww`, `wi_bobr`, `wi_popasy`, `wi_ropucha`, `wi_pajton`, `wi_kolacz`, `wi_starbak`, `wi_makdonica`, `wi_rozmaz`, `wi_bozenka`, `wi_kalafour`, `wi_mbanan`, `wi_tmeble`, `wi_grapefruit`, `wi_hmm`
+- `BRANZE` (71): `moda`, `koszula`, `buty`, `szewc`, `optyk`, `kawa`, `chleb`, `pierscionek`, `apteka`, `krem`, `ksiazki`, `telefon`, `spadl`, `kwiaty`, `sport`, `rower`, `podroz`, `wlosy`, `lody`, `wuzetka`, `pyzy`, `fajrant`, `zegar`, `burger`, `pizza`, `warzywa`, `zegarek`, `mieszkanie`, `moda2`, `koszula2`, `buty2`, `optyk2`, `kawa2`, `chleb2`, `krem2`, `kwiaty2`, `wlosy2`, `gazetka`, `zegary`, `zloto`, `bank`, `winyle`, `kebab`, `pierogi`, `menu`, `wi_ccc`, `wi_ojo`, `wi_worbox`, `wi_lukier`, `wi_uniklo`, `wi_manko`, `wi_slon`, `wi_rutyna`, `wi_fullprice`, `wi_adi`, `wi_tkloww`, `wi_bobr`, `wi_popasy`, `wi_ropucha`, `wi_pajton`, `wi_kolacz`, `wi_starbak`, `wi_makdonica`, `wi_rozmaz`, `wi_bozenka`, `wi_kalafour`, `wi_mbanan`, `wi_tmeble`, `wi_grapefruit`, `wi_hmm`, `wi_zapiekanka`
 - `SZEROKIE` (14): `zielna`, `wieden`, `chmielna`, `sloik`, `korek`, `spij`, `noca`, `sdworzec`, `sszyby`, `ps_ogryzek`, `taxi`, `zwolnij`, `ps_wrobel`, `odwilz`
 - `EKRANY` (12): `ekorek`, `epies`, `einfo`, `eogorki`, `equiz`, `edruzyna`, `eschody`, `etelewizja`, `esofa`, `ebasen`, `eciastko`, `efiolet`
 - `KARTKI` (14): `z1`, `z2`, `z3`, `z4`, `z5`, `z6`, `z7`, `z8`, `z9`, `z11`, `z13`, `z14`, `z15`, `z16`
 - `BANERY` (6): `sokol`, `piwnicznykot`, `pokoje`, `btaras`, `bzegar`, `lalki`
 - `WIELKIE` (12): `karton`, `sawa`, `plaza`, `pianino`, `wieje`, `wniesiemy`, `rodzina`, `tydzien`, `obronione`, `sezon`, `wladek`, `pogoda`
 - `SCIANY` (3): `rocznik`, `kaczka`, `bociany`
+- `LESSI` (4): `le_szyld`, `le_menu`, `le_kwadraty`, `le_pasy`
 - `DOMOWE` (13): `dc_ccc`, `dc_worbox`, `dc_uniklo`, `dc_manko`, `dc_rutyna`, `dc_fullprice`, `dc_adi`, `dc_tkloww`, `dc_bobr`, `dc_popasy`, `dc_tkloww2`, `dc_ropucha2`, `dc_ojo`
 - `ZNAKI` (44): `zn_ccc`, `zn_ojo`, `zn_worbox`, `zn_lukier`, `zn_uniklo`, `zn_manko`, `zn_slon`, `zn_rutyna`, `zn_fullprice`, `zn_adi`, `zn_tkloww`, `zn_bobr`, `zn_popasy`, `zn_ropucha`, `zn_pajton`, `zn_kolacz`, `zn_starbak`, `zn_makdonica`, `zn_rozmaz`, `zn_bozenka`, `zn_kalafour`, `zn_mbanan`, `zn_tmeble`, `zn_grapefruit`, `zn_hmm`, `zn_zaraz`, `zn_zero`, `zn_zimno`, `zn_delay`, `zn_outmedio`, `zn_costam`, `zn_doza`, `zn_aligator`, `zn_poczta`, `zn_motto`, `zn_minimum`, `zn_upway`, `zn_queen`, `zn_kakao`, `zn_oko`, `zn_blisko`, `zn_kfk`, `zn_but`, `zn_epik`
 
@@ -604,5 +612,6 @@ These are real photographs taken by 6 different working photographers in Warsaw,
 - `p_bozenka` (2:3, 2K, 6 kredytów): Supermarket campaign. A cheerful cashier of about fifty in a plain red apron with black dots holds a huge savoy cabbage like a newborn baby, plain yellow backdrop. Lower 65 percent, top empty yellow.
 - `p_kalafiur` (2:3, 2K, 6 kredytów): Supermarket campaign. A gentleman in an elegant dark blue coat wears a whole cauliflower on his head as if it were a fur hat, haughty profile, plain pale blue backdrop. Lower 65 percent, top empty.
 - `w_slon` (2:3, 1K, 4 kredytów): A pile of absurd cheap colourful gifts: a cactus-shaped lamp, a rubber duck in glasses, a pineapple mug, striped candles, a small painted wooden toy elephant wearing swimming goggles and an inflatable ring, floating in a tiny blue paddling pool in the middle of them, plain light mint backdrop. Lower half, top empty.
+- `lessi_zap` (2:3, 2K, 6 kredytów): Photorealistic advertising photograph for a street food kiosk. One very long toasted baguette half with melted golden cheese, sliced mushrooms, zigzag of ketchup and fresh chives, lying diagonally from the lower left corner to the right edge on a plain deep red background, so long that its end leaves the frame. Hard direct flash light, real food texture, crumbs, slight steam, honest and slightly imperfect, not glossy. The upper 40 percent of the picture is empty plain red background. No text, no letters, no logos, no people.
 
 Każde polecenie kończyło się tym samym opisem stylu: zwykli ludzie, prawdziwe cienie, bez napisów, logo i cech znanych marek.

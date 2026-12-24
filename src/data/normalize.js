@@ -2,6 +2,7 @@
 import { streetEquipment } from './street.js';
 import { boxGrid } from '../geo/grid.js';
 import { placeShops, ROWS } from './shops.js';
+import { INNA_NAZWA } from './sieci.js';
 import { streetscape } from './streetscape.js';
 import { markings } from './markings.js';
 import { isDeckRoad } from '../landmarks/wiadukt.js';
@@ -235,7 +236,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   for (const s of solids) {
     const ot = { ...ownerTags.get(s.group), ...s.t, building: ownerTags.get(s.group)?.building ?? s.t.building };
     const b = { id: s.id, g: s.group, s: styleOf(ot, groupTop.get(s.group)), y0: cm(s.base), y1: cm(s.top), r: s.rings.map(flat) };
-    if (ot.name) b.n = ot.name;
+    if (ot.name) b.n = INNA_NAZWA[ot.name] ?? ot.name;
     const c = colorOf(s.t) ?? colorOf(ot); if (c !== undefined) b.c = c;
     const rc = colorOf(s.t, 'roof:colour'); if (rc !== undefined) b.rc = rc;
     if (s.canopy) b.k = 1;

@@ -24,7 +24,7 @@ export class Idlers {
     for (const p of this.people) if (p.spot && want.has(p.spot)) want.delete(p.spot); else free.push(p);
     for (const p of free) {
       const s = want.values().next().value; p.spot = s ?? null; p.live = this.awake(s); if (!s) continue; want.delete(s);
-      Object.assign(p, { x: s.x, y: s.y, z: s.z, ang: s.ang, clip: s.clip, shift: s.seed * 7, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0 }); this.pool.dress(p, (s.who ??= person(s.seed, s.opt)));
+      Object.assign(p, { inside: s.opt.inside ?? 0, x: s.x, y: s.y, z: s.z, ang: s.ang, clip: s.clip, shift: s.seed * 7, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0 }); this.pool.dress(p, (s.who ??= person(s.seed, s.opt)));
       const seat = /^sit/.test(s.clip) ? 0.45 : 0; if (seat) p.y += seat * (1 - p.tall); // niska osoba siada na tej samej wysokości, wysoka też
     }
   }

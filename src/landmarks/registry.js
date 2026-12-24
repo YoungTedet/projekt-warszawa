@@ -27,9 +27,10 @@ import { KWARTAL } from './kwartal.js';
 import { furnishYards } from '../data/podworka.js';
 import { zielna, vaultSolids } from './zielna.js';
 import { SRODMIESCIE, mastSolids } from './srodmiescie.js';
+import { lessi, lessiSolids } from './lessi.js';
 import { openGates } from '../data/bramy.js';
 
-export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE];
+export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE, lessi];
 
 // Budynki, których bryła z OSM jest dobra i wymaga tylko materiału. s: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka.
 export const RESTYLE = {
@@ -58,6 +59,7 @@ export function applyLandmarks(city) {
   if (byGroup.has(palacKultury.osm[0])) clearPalac(city);
   openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids());
   dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city); furnishMetro(city); furnishDworzec(city); digStairs(city);
+  if (byGroup.has(lessi.osm[0])) (city.solids ??= []).push(...lessiSolids());
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.
   for (const t of Object.values(city.tiles)) { // przed wejściami wieżowców nie ma lokali ani ogródków

@@ -2,12 +2,13 @@ import { readProps, readSlabs, PROP } from '../data/props.js';
 import { inPolygon } from '../geo/polygon.js';
 import { Ground, YARD } from './podloze.js';
 import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
+import { lessiPeople } from '../landmarks/lessi.js';
 import { toWorld, FRAME, BENCHES, SLAB, PITS, CANOPY, DOMES, PAVILION, hasZagroda } from '../skate/zagroda.js';
 
 // Gdzie i kto stoi, siedzi albo leży. Bez three.js: zwraca opisy miejsc, a rysują je idlers.js i props.js.
 // Miejsce: { x, y, z, ang, clip, seed, opt } – opt trafia do person() w wardrobe.js.
 const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
-const TAU = Math.PI * 2, HOLD = { phone: 'phone', call: 'phone', photo: 'phone', sitPhone: 'phone', lieRead: 'phone', drink: 'cup', sitDrink: 'cup', guitar: 'guitar', bag: 'tote' };
+const TAU = Math.PI * 2, HOLD = { phone: 'phone', call: 'phone', photo: 'phone', sitPhone: 'phone', lieRead: 'phone', drink: 'cup', sitDrink: 'cup', eat: 'wrap', guitar: 'guitar', bag: 'tote' };
 const STILL = ['tote', 'backpack', 'cross'];
 
 // `stops`: przystanki obsługiwane przez boarding.js [{ cx, cz }]; tam czekają prawdziwi pasażerowie, więc pod wiatami nikt nie stoi na stałe.
@@ -20,7 +21,7 @@ export function planScenes(city, collision, stops = []) {
   const trees = new Map(); for (const t of tiles) for (let i = 0; i < t.trees.length; i += 2) { const x = t.trees[i] / 100, z = t.trees[i + 1] / 100, k = `${Math.floor(x / 8)},${Math.floor(z / 8)}`; if (!trees.has(k)) trees.set(k, []); trees.get(k).push([x, z]); }
   const tree = (x, z, r) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of trees.get(`${Math.floor(x / 8) + i},${Math.floor(z / 8) + j}`) ?? []) if (Math.hypot(t[0] - x, t[1] - z) < r) return true; return false; };
   const taken = [], free = (x, z, r = 0.35) => x > B.minX + 4 && x < B.maxX - 4 && z > B.minZ + 4 && z < B.maxZ - 4 && !collision.hits(x, z, 0, r, 1.7) && !pitY(x, z) && !tree(x, z, r + 0.35) && !on(x, z, r, 'r') && !taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r);
-  const add = (x, z, ang, clip, seed, opt = {}, y = 0) => { const hold = HOLD[clip], sits = /^(sit|lotus|lean|hug|lie)/.test(clip); spots.push({ x, z, y, ang, clip, seed, opt: { ...opt, clip, with: [...(hold ? [hold] : []), ...(opt.with ?? [])], without: [...(sits || clip === 'crossed' || clip === 'guitar' ? STILL : []), ...(opt.without ?? [])] } }); };
+  const add = (x, z, ang, clip, seed, opt = {}, y = 0) => { const hold = HOLD[clip], sits = /^(sit|lotus|lean|hug|lie)/.test(clip); spots.push({ x, z, y, ang, clip, seed, opt: { ...opt, clip, with: [...(hold ? [hold] : []), ...(opt.with ?? [])], without: [...(sits || clip === 'crossed' || clip === 'eat' || clip === 'guitar' ? STILL : []), ...(opt.without ?? [])] } }); };
   const some = (l, u) => l[Math.floor(u * l.length) % l.length];
 
   // Ogródki, przystanki i ławki z danych miasta.
@@ -34,6 +35,9 @@ export function planScenes(city, collision, stops = []) {
     }
     if (p.type === PROP.BENCH) { const side = (rnd(p.z, 1) > 0.5 ? 1 : -1) * Math.PI / 2, n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2; if (!n) seats.push({ x: p.x - Math.cos(p.a + side) * 0.06, z: p.z - Math.sin(p.a + side) * 0.06, a: p.a + side }); /* wolna ławka: może na niej usiąść przechodzień */ for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(p.x + Math.cos(p.a) * u - Math.cos(p.a + side) * 0.06, p.z + Math.sin(p.a) * u - Math.sin(p.a + side) * 0.06, p.a + side + (n > 1 ? (k ? -0.3 : 0.3) * Math.sign(side) : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s); } }
   }
+
+  // Budka z kebabem: obsługa, kolejka i jedzący przy stolikach, także nocą.
+  lessiPeople().forEach(([x, z, a, clip, opt], k) => { add(x, z, a, clip, rnd(k, 71), clip === 'barista' ? { ...opt, inside: 2 } : opt ?? {}); taken.push([x, z, 0.6]); });
 
   // Rozmowy w grupkach obok chodników i na placach.
   const group = (x, z, n, seed, clips = ['talk', 'listen', 'listen', 'drink', 'idle', 'crossed']) => { const r = 0.42 + n * 0.09, a0 = seed * 40; for (let k = 0; k < n; k++) { const a = a0 + (k / n) * TAU * (n === 2 ? 1 : 0.92) + (rnd(seed, k) - 0.5) * 0.25, s = rnd(seed + k, x); add(x + Math.cos(a) * r, z + Math.sin(a) * r, a + Math.PI + (rnd(k, seed) - 0.5) * 0.3, k === 0 ? 'talk' : some(clips, s * 9), s); } taken.push([x, z, r + 0.5]); };

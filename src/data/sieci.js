@@ -9,3 +9,5 @@ export const SIECI = [
   [/^t-mobile/i, 'T-Meble', '#d4006e', '#ffffff', 'zn_tmeble', 0, 1], [/^orange/i, 'grapefruit', '#0b0b0b', '#ff6b3d', 'zn_grapefruit', 0, 1], [/^h&m/i, 'Hmm…', '#efe8dc', '#c4152c', 'zn_hmm', 0, 1], [/^zara/i, 'ZARAZ', '#f3f3f1', '#111111', 'zn_zaraz', 0, 1],
 ].map(([re, name, bg, ink, znak, icon, nowa]) => ({ re, name, bg, ink, znak, icon, nowa }));
 export const SIEC_ZNAK = Object.fromEntries(SIECI.map((s) => [s.name, s.znak]));
+// Nazwy budynków z OSM, które są markami: zamieniane przy budowaniu danych (normalize.js).
+export const INNA_NAZWA = { Lussi: 'Kebab Lessi' };

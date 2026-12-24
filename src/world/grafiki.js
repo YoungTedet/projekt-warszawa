@@ -3,7 +3,7 @@ import { worldUniforms } from './shared.js';
 import { ATLAS, CELLS, GRID, PLAKATY, SIDE, MID } from '../data/grafiki.js';
 
 // Zdjęcia i plakaty reklamowe (obrazy z AI, spis w docs/grafiki.md) w jednym atlasie dla całej gry.
-// Atlas leży w dwóch teksturach jednokanałowych: jasność 4096 × 7168 i barwa 2048 × 7168 (Cb nad Cr), więc zajmuje 59 MB zamiast 156 MB. Kolor składa fotoTex() w shaderze.
+// Atlas leży w dwóch teksturach jednokanałowych: jasność 4096 × 7424 i barwa 2048 × 7424 (Cb nad Cr), więc zajmuje 61 MB zamiast 162 MB. Kolor składa fotoTex() w shaderze.
 // Do czasu wczytania uFoto = 0 i wszędzie widać dawną grafikę rysowaną kodem.
 const blank = () => { const t = new THREE.DataTexture(new Uint8Array([128]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t; };
 export const fotoUniforms = { tFotoY: { value: blank() }, tFotoC: { value: blank() }, uFoto: { value: 0 }, uFotoTime: worldUniforms.uTime, uFotoSky: worldUniforms.uSkyLow };

@@ -52,7 +52,7 @@ export function person(seed, opt = {}) {
   if (slots.has(S.backpack)) { slots.delete(S.tote); slots.delete(S.cross); } else if (slots.has(S.tote)) slots.delete(S.cross);
   Object.assign(P, { slots, kid, old, fit });
   P.look = { top, pat, bottom, denim, skin, beard: W || kid ? 0 : r() < 0.28 ? 0.75 + r() * 0.25 : r() < 0.4 ? 0.28 : 0.06, hair, paint, bag: col(P.bag ?? pick(BAGS)), girth: P.girth, shoes, head: P.head, second, seed: r(), cap: col(P.cap ?? pick(CAPS)), age: P.age > 0.5 ? (P.age - 0.45) * 1.7 : 0, jacket, lips: W && !kid ? 0.2 + r() * 0.5 : 0,
-    flags: (P.rolled ? 1 : 0) + (sandals ? 2 : 0) + (slots.has(S.vee) ? 16 : 0) + (slots.has(S.open) ? 32 : 0) + (P.tuck || (kid && slots.has(S.skirt)) ? 8 : 0) + (formal || x(15) < (W ? 0.4 : 0.16) ? 4 : 0), belly: kid ? 0 : P.belly ?? Math.max(0, x(16) * (0.35 + P.age) - 0.42) * (W ? 0.75 : 1.25), recede: W || kid ? 0 : Math.max(0, x(11) * 1.3 - 0.3) * Math.min(1, Math.max(0.15, (P.age - 0.25) * 2.2)), volume: x(12),
+    flags: (P.rolled ? 1 : 0) + (sandals ? 2 : 0) + (slots.has(S.vee) ? 16 : 0) + (slots.has(S.open) ? 32 : 0) + (P.tuck || (kid && slots.has(S.skirt)) ? 8 : 0) + (formal || x(15) < (W ? 0.4 : 0.16) ? 4 : 0), belly: kid ? 0 : P.belly ?? Math.max(0, x(16) * (0.35 + P.age) - 0.42) * (W ? 0.75 : 1.25), recede: W || kid || slots.has(S.curly) ? 0 : Math.max(0, x(11) * 1.3 - 0.3) * Math.min(1, Math.max(0.15, (P.age - 0.25) * 2.2)), volume: x(12),
     cut: fit === 'linen' ? (W ? 0.35 : 0.16) + x(13) * (W ? 0.3 : 0.16) : formal ? 0 : W ? one([-0.08, 0.04, 0.26, 0.5], 13) : one([-0.1, -0.03, 0.04, 0.15], 13), length: slots.has(S.dress) ? 0.82 + x(14) * 0.36 : 0.85 + x(14) ** 1.5 * 0.7 };
   return P;
 }
