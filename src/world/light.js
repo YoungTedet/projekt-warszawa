@@ -106,6 +106,7 @@ vec3 kwAmbient(vec3 p, vec3 n){
   vec2 uv = (p.xz + n.xz * 3.5 - kwBox.xy) * kwBox.zw; float e = kwEdge(uv); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), e);
   float az = dot(n.xz, kwSunDir.xz) * (1. - kwSunDir.w); vec3 sky = kwSkyLight.rgb * (1. + az * vec3(0.42, 0.26, 0.05)) * o * up, // niebo wokół słońca jest jaśniejsze i cieplejsze, więc bryły mają kształt także w cieniu
     ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x * mix(0.85, 1.9, exp(-max(p.y, 0.) / 5.))) * (1. - up); // słoneczny chodnik rozjaśnia przede wszystkim dół ścian, spody markiz i podcienie
+  sky *= 1. + 0.6 * smoothstep(0.35, 0.8, o) * max(n.y, 0.) * smoothstep(0.4, 0.7, kwSunDir.y) * (1. - kwSunDir.w); // przy wysokim słońcu otwarty plac w cieniu dostaje więcej nieba, zakamarki zostają ciemne
   float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
   return sky + ground + kwGround.rgb * vec3(1.45, 1.36, 1.20) * side;
 }

@@ -22,4 +22,4 @@ Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden p
 
 ## Niebo dnia
 
-`public/img/niebo-dzien.jpg`: „Kloofendal 48d Partly Cloudy (Pure Sky)”, Greg Zaal i Jarod Guest, Poly Haven, licencja CC0, <https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky>. Zmiany: z panoramy HDR 4096 × 2048 została górna połowa (4096 × 1024, JPG); słońce i poświata są wycięte i wypełnione barwą nieba wokół; jasności ściśnięte łagodną krzywą; błękit lekko odbarwiony. Słońce na zdjęciu: 34,26° od środka, wysokość 47,9°.
+`public/img/niebo-dzien.jpg`: „Kloofendal 48d Partly Cloudy (Pure Sky)”, Greg Zaal i Jarod Guest, Poly Haven, licencja CC0, <https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky>. Zmiany: z panoramy HDR 4096 × 2048 została górna połowa (4096 × 1024, JPG); słońce i poświata są wycięte i wypełnione barwą nieba wokół; jasności ściśnięte łagodną krzywą; zdjęcie jest odbarwione do połowy i rozjaśnione, a chmury nad horyzontem mają usunięty różowy odcień. Słońce na zdjęciu: 34,26° od środka, wysokość 47,9°.

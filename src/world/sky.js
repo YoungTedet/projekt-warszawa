@@ -10,7 +10,7 @@ import { light, LightMaps, HAZE, meter } from './light.js';
 // disk: tangens promienia tarczy (z mgiełką wokół), od niego zależy półcień. ev: ekspozycja, tone: kontrast, nasycenie i ocieplenie (balans bieli). see: jasność kadru (logarytm), przy której aparat naświetla zwyczajnie, roof: o ile jaśniej celuje pod dachem i w wąskich miejscach, lift: największe rozjaśnienie; bloom: poświata.
 const UNDER_EV = 1.9, UNDER_SEE = -1.95; // naświetlenie przy świetle opraw
 export const TIMES = [
-  { id: 'day', label: 'Dzień', az: 212, el: 48, sun: '#fff0d8', sunI: 5.4, sky: '#cddcf8', skyI: 1.10, disk: 0.0055, ev: 1.45, lift: 2.6, tone: [1.38, 1.02], leaf: 0.8, see: -2.6, roof: 0.6, bloom: 0.06, top: '#2b5d9f', mid: '#6d9aca', low: '#c0cedb', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 2400, cover: 0.0, lit: '#e9ecef', dark: '#8596ac' },
+  { id: 'day', label: 'Dzień', az: 212, el: 48, sun: '#fff0d8', sunI: 5.4, sky: '#d0ddf6', skyI: 1.72, disk: 0.0055, ev: 1.45, lift: 2.6, tone: [1.38, 1.02], leaf: 0.8, see: -2.6, roof: 0.6, bloom: 0.06, top: '#2b5d9f', mid: '#6d9aca', low: '#c0cedb', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 2400, cover: 0.0, lit: '#e9ecef', dark: '#8596ac' },
   { id: 'golden', label: 'Złota godzina', az: 278, el: 20, sun: '#ffa95c', sunI: 6.6, sky: '#d9cfcd', skyI: 1.50, disk: 0.008, ev: 2.55, tone: [1.28, 1.18, 0.5], leaf: 0.5, see: -2.3, bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f3d8b2', glow: '#ffc77f', glowI: 0.85, night: 0.14, disc: 1, fog: [250, 5200], haze: 3300, cover: -0.09, lit: '#ffdcae', dark: '#9d9fb4' },
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#0a0d19', mid: '#221f28', low: '#5a4b44', glow: '#978a88', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#574c49', dark: '#3b3534' },
 ];
@@ -96,7 +96,7 @@ export class Sky {
             cl.a = clamp(cl.a + (r - 0.5) * 1.1 * cl.a * (1. - cl.a) * 2., 0., 1.); cl.rgb *= cl.rgb * (0.95 + 0.1 * r);
           }
           c += sunCol * disc * smoothstep(0., 0.10, n.y) * smoothstep(0.99986, 0.99992, s) * 3.;
-          c = mix(c, cl.rgb, cl.a); if (photo > 0.5) c = 1. - (1. - min(c, 1.)) * (1. - min(sunCol * disc * (pow(s, 1400.) * 0.55 + pow(s, 160.) * 0.28 + pow(s, 20.) * 0.12 + 3. * smoothstep(0.99986, 0.99992, s)), 1.)); // na zdjęciu słońce jest wycięte
+          c = mix(c, cl.rgb, cl.a); if (photo > 0.5) c = 1. - (1. - min(c, 1.)) * (1. - min(sunCol * disc * (pow(s, 3000.) * 1.2 + pow(s, 300.) * 0.45 + pow(s, 30.) * 0.16 + 3. * smoothstep(0.99986, 0.99992, s)), 1.)); // na zdjęciu słońce jest wycięte
           if (gain != 1.) c = 1. - pow(max(1. - c, 0.), vec3(gain)); // dłuższe naświetlenie rozjaśnia też niebo, ale go nie wypala
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
