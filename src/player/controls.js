@@ -31,7 +31,7 @@ export class Controls {
   }
   lock() { if (!this.locked) this.dom.requestPointerLock?.()?.catch?.(() => {}); }
   takeMouse() { const m = this.mouse; this.mouse = [0, 0]; return m; }
-  // Pad pieszo i w locie: lewa gałka chodzi, prawa rozgląda, A biega, spusty w locie unoszą i opuszczają.
+  // Pad pieszo i w locie: lewa gałka chodzi, prawa rozgląda, A biega, X skacze, spusty w locie unoszą i opuszczają.
   foot() {
     const now = performance.now(), dt = Math.min(0.1, (now - this.padT) / 1000), p = this.pad.poll(); this.padT = now; if (!p) return null;
     if (this.menu?.open) { this.menu.pad(p, now, B); return null; }
@@ -39,14 +39,14 @@ export class Controls {
     if (p.hit(B.Y)) { this.onAction('key', 'KeyB'); return null; }
     if (p.any && !this.padUsed) { this.padUsed = true; this.onAction('key', 'KeyW'); } // chowa pomoc startową tak samo jak pierwszy krok z klawiatury
     if (p.rx || p.ry) { const k = (v) => v * (0.35 + 0.65 * Math.abs(v)); this.yaw -= k(p.rx) * 2.9 * dt; this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch + k(p.ry) * 1.9 * dt)); this.lastLook = now; }
-    return { fwd: p.ly, side: p.lx, up: p.value(B.RT) - p.value(B.LT), fast: p.on(B.A) || p.on(B.L3) };
+    return { fwd: p.ly, side: p.lx, up: p.value(B.RT) - p.value(B.LT), jump: p.on(B.X), fast: p.on(B.A) || p.on(B.L3) };
   }
   input() {
-    const p = this.foot(); if (this.menu?.open) return { fwd: 0, side: 0, up: 0, fast: false };
+    const p = this.foot(); if (this.menu?.open) return { fwd: 0, side: 0, up: 0, fast: false, jump: false };
     const k = (...c) => (c.some((x) => this.keys.has(x)) ? 1 : 0);
     return {
       fwd: k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') || p?.fwd || 0, side: k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') || p?.side || 0,
-      up: k('Space', 'KeyE') - k('KeyQ', 'KeyC') || p?.up || 0, fast: !!k('ShiftLeft', 'ShiftRight') || !!p?.fast,
+      up: k('Space', 'KeyE') - k('KeyQ', 'KeyC') || p?.up || 0, fast: !!k('ShiftLeft', 'ShiftRight') || !!p?.fast, jump: !!k('Space') || !!p?.jump,
     };
   }
 }

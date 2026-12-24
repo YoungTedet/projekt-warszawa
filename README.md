@@ -20,6 +20,7 @@ Otwórz adres wypisany w terminalu (zwykle http://localhost:5173). Dane miasta s
 | WASD lub strzałki + mysz | chodzenie i rozglądanie się |
 | Shift | bieg |
 | F | lot i lądowanie (także na dachach) |
+| Spacja | skok, wyższy i dalszy z rozbiegu (pad: X / □) |
 | Spacja / Q | w górę / w dół w locie |
 | N | dzień, złota godzina, noc |
 | 1–8 | szybkie przejście do miejsc (7 to miejscówka na deskę, 8 to skatepark Zagroda) |

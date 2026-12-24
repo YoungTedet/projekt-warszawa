@@ -9,6 +9,9 @@ import { Sky, TIMES } from './world/sky.js';
 import { CollisionWorld } from './player/collision.js';
 import { Mover } from './player/movement.js';
 import { Controls } from './player/controls.js';
+import { Stride } from './player/stride.js';
+import { Body } from './player/body.js';
+import { motion, motionItem } from './player/motion.js';
 import { createHud } from './ui/hud.js';
 import { StreetIndex } from './ui/streets.js';
 import { Minimap } from './ui/minimap.js';
@@ -46,14 +49,14 @@ try { city = applyLandmarks(await cityPromise); } catch (e) {
   throw e;
 }
 const collision = CollisionWorld.fromCity(city);
-const mover = new Mover(collision);
+const mover = new Mover(collision), stride = new Stride(); // stride: rytm kroku, z niego kamera, dźwięk i nogi
 const controls = new Controls(renderer.domElement, { onAction });
 const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.root, sound, onToggle: toggleBoard, graphics });
 if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
 if (hasZagroda(city.bounds)) PLACES.push({ name: 'Skatepark Zagroda', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
 hud.setPlaces(PLACES);
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') });
-const underground = new Underground({ scene, world, city }); underground.keep(skate.rider.root); // przejścia i metro pod ulicą
+const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
 const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
 const view = () => { skate.wide = graphics.get('fov') - 70; if (!skate.active) { camera.fov = graphics.get('fov'); camera.updateProjectionMatrix(); } counter.show(!!graphics.get('counter')); };
@@ -71,7 +74,7 @@ function onAction(type, v) {
   else if (/^(Key[WASD]|Arrow)/.test(v)) hud.help(false);
 }
 function toggleBoard() {
-  if (skate.active) { const { dir } = skate.skater, p = skate.leave(); view(); controls.yaw = dir; controls.pitch = 0; Object.assign(mover, p, { yaw: dir, vx: 0, vy: 0, vz: 0, flying: false }); return; }
+  if (skate.active) { const { dir } = skate.skater, p = skate.leave(); view(); controls.yaw = dir; controls.pitch = 0; Object.assign(mover, p, { yaw: dir, vx: 0, vy: 0, vz: 0, flying: false }); mover.calm(); stride.reset(); body.reset(); glide = { t: 0, p: camera.position.clone(), q: camera.quaternion.clone() }; return; }
   skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying); mover.flying = false; hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
 }
 function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
@@ -86,11 +89,12 @@ function goSkate([x, z, a] = PLACES.findLast((p) => p.skate).skate) {
 }
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);
-  mover.teleport(x, z, controls.yaw, y);
+  mover.teleport(x, z, controls.yaw, y); stride.reset(); body.reset(); glide = null;
 }
 
 // Widok z adresu: ?x=&z=&y=&yaw=&pitch=&pora=day|golden|night. Przydaje się do zrzutów i zgłaszania błędów.
 const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem(stride)]);
 goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 if (q.has('pora')) sky.set(Math.max(0, TIMES.findIndex((t) => t.id === q.get('pora'))));
 hud.setTime(sky.current.label);
@@ -107,12 +111,14 @@ function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
   mover.yaw = controls.yaw;
   if (skate.active) {
-    skate.update(dt, camera);
+    skate.update(dt, camera); if (body.root.visible) body.update(mover, stride, dt, { show: false }); glide = null;
     const s = skate.skater; mover.x = s.x; mover.y = s.y; mover.z = s.z;
   } else {
-    mover.update(controls.input(), dt);
-    camera.position.set(mover.x, mover.y + mover.profile.eye, mover.z);
-    camera.rotation.set(controls.pitch, controls.yaw, 0);
+    mover.update(controls.input(), dt); const o = stride.update(mover, dt), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
+    camera.position.set(mover.x + c * o.x + stride.wx, mover.y + mover.profile.eye + o.y, mover.z - s * o.x + stride.wz);
+    camera.rotation.set(controls.pitch + o.pitch, controls.yaw + o.yaw, o.roll);
+    if (glide) { glide.t += dt / 0.45; const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; } // z kamery deski do oczu
+    body.update(mover, stride, dt, { pitch: controls.pitch, show: !mover.flying, outside: !!glide && camera.position.distanceTo(eye.set(mover.x, mover.y + mover.profile.eye, mover.z)) > 0.45 });
   }
   const turned = aim(camera); // co jest w kadrze: pule kafli, aut i dalekich drzew
   if (traffic) {
@@ -123,7 +129,7 @@ function frame(now) {
       if (board) me.bail('Potrącenie');
       collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
     }
-    sound.world(dt, { city, traffic, x: me.x, y: me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying, night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
+    sound.world(dt, { city, traffic, x: me.x, y: me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying, ...(board || mover.flying ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
   }
   if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
@@ -152,4 +158,4 @@ world.stream().then(() => {
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
   import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; });
 });
-if (import.meta.env.DEV) window.__app = { underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };
+if (import.meta.env.DEV) window.__app = { stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };

@@ -16,7 +16,7 @@ export function createMenu(root, { tabs, onOpen = () => {}, onClose = () => {} }
   // Podmienia tylko to, co się zmieniło: przyciski zostają te same, więc odświeżenie w tle (tryb automatyczny) nie gubi kliknięcia ani przewinięcia.
   // show: dosuń listę do zaznaczonej pozycji (ruch klawiszami lub padem).
   const draw = (show = false) => {
-    const T = tabs[tab]; items = T.items?.() ?? []; row = Math.max(0, Math.min(items.length - 1, row)); el.classList.toggle('side', !!T.side); [...nav.children].forEach((b, i) => b.classList.toggle('on', i === tab));
+    const T = tabs[tab]; items = [...(T.items?.() ?? []), ...(T.more ?? []).flatMap((f) => f())]; row = Math.max(0, Math.min(items.length - 1, row)); el.classList.toggle('side', !!T.side); [...nav.children].forEach((b, i) => b.classList.toggle('on', i === tab));
     const html = T.html?.() ?? '', frame = `${tab}|${html}|${items.map((q) => q.head ?? '').join('|')}`;
     if (frame !== top) { top = frame; list.innerHTML = html + items.map((q, i) => `${q.head ? `<h3>${q.head}</h3>` : ''}<button class="row" data-i="${i}"></button>`).join(''); rows = [...list.querySelectorAll('.row')].map((r) => ({ r, was: '' })); }
     items.forEach((q, i) => { const o = rows[i], h = inner(q); if (h !== o.was) o.r.innerHTML = o.was = h; o.r.classList.toggle('sel', i === row); o.r.classList.toggle('ok', !!q.on); });
@@ -30,7 +30,8 @@ export function createMenu(root, { tabs, onOpen = () => {}, onClose = () => {} }
   const act = (i, d = 1) => { const q = items[i]; if (!q) return; row = i; if (q.act) { if (q.act() !== true) return M.close(); } else q.adjust?.(d); draw(); };
   el.addEventListener('click', (e) => { const t = e.target.closest('[data-t]'), r = e.target.closest('[data-i]'); if (t) M.tab(Number(t.dataset.t)); else if (r) act(Number(r.dataset.i), Number(e.target.closest('[data-d]')?.dataset.d ?? 1)); else if (e.target === el) M.close(); });
   const M = {
-    get open() { return !el.hidden; }, setHint() {},
+    get open() { return !el.hidden; }, extend(name, items) { const T = tabs.find((t) => t.name === name); (T.more ??= []).push(items); }, // dodatkowe pozycje z innego modułu
+    setHint() {},
     show(i = tab) { if (typeof i === 'string') i = Math.max(0, tabs.findIndex((t) => t.name === i)); if (el.hidden) { el.hidden = false; onOpen(); } M.tab(i); }, close() { if (el.hidden) return; el.hidden = true; document.activeElement?.blur?.(); onClose(); }, toggle() { M.open ? M.close() : M.show(); }, redraw() { if (M.open) draw(); },
     tab(i) { tab = (i + tabs.length) % tabs.length; row = 0; list.scrollTop = 0; draw(true); },
     move(d) { if (items.length) { row = (row + d + items.length) % items.length; draw(true); } if (!items.length || tabs[tab].html) list.scrollTop += d * 60; },
