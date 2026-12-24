@@ -15,5 +15,5 @@ const ads = [...PLANSZE, ...BOK, ...EKRANY_DC], seen = new Set();
 for (const [dom, name, ad] of [...ads, ...SZYLDY]) { if (!shops.some((l) => l[0] === dom && l[1] === name)) bad(`reklama bez lokalu w tym budynku: ${dom} ${name} (${ad})`); if (!CELLS[ad]) bad(`brak obrazu: ${ad}`); }
 for (const [, , ad] of ads) { if (seen.has(ad)) bad(`powtórzona plansza: ${ad}`); seen.add(ad); if (DOMY.includes(ad)) bad(`dawna plansza na Domach: ${ad}`); }
 for (const [dom, , ad, a, b] of PLANSZE) if (a < EXT[dom][0] || b > EXT[dom][1]) bad(`plansza poza budynkiem: ${ad}`);
-for (const [, name, , x, z] of shops) for (const i of shopAds(name, x, z).slice(0, 2)) if (BRANZE[i] !== MARKI[name]) bad(`w witrynie ${name} obca reklama: ${BRANZE[i]}`);
+for (const [, name, , x, z] of shops) for (const i of shopAds(name, x, z).slice(0, 2)) if (![].concat(MARKI[name]).includes(BRANZE[i])) bad(`w witrynie ${name} obca reklama: ${BRANZE[i]}`);
 console.log(`Domy Centrum: ${shops.length} lokali, ${ads.length} reklam, ${SZYLDY.length} szyldów; błędów: ${err.length}`); if (err.length) { console.error(err.join('\n')); process.exit(1); }

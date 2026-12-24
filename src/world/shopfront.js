@@ -5,7 +5,7 @@ import { worldUniforms } from './shared.js';
 import { LOOK, ICON } from '../data/shops.js';
 import { FOTO_GLSL, fotoUniforms, fotoCrop } from './grafiki.js';
 import { ZNAK } from '../data/domy-centrum.js';
-import { ATLAS, ATLAS2, GRID, BRANZE, KARTKI, STRIP, shopAds, towarOf } from '../data/grafiki.js';
+import { ATLAS, ATLAS2, GRID, BRANZE, KARTKI, MARKI, STRIP, shopAds, towarOf } from '../data/grafiki.js';
 
 // Przyziemia handlowe. Otwór lokalu to jeden prostokąt: głębokość ościeża, podziały stolarki, drzwi, wystawę i wnętrze liczy shader,
 // a z geometrii są tylko rzeczy, które wystają ze ściany: portal, listwa z nazwą, kaseton, semafor, markiza, lampki.
@@ -207,15 +207,17 @@ const draw = (list, r) => { for (let i = 0; i < list.length; i++) if ((r -= list
 
 // Ziarno witryny decyduje też o rolecie (patrz `shut` i `late` w shaderze); lokale sieci ze znakiem są zawsze otwarte.
 const openSeed = (n, open) => { if (open) while (frac((n / 4096) * 19) > 0.95 || frac((n / 4096) * 53) > 0.6 || frac((n / 4096) * 23.3) > 0.7) n = (n + 1) % 4096; return n; };
+// Sieć z własnym plakatem ma go zawsze na wystawie i nigdy za drzwiami: szuka ziarna, przy którym plansza (miejsce liczy shader, 41.3) stoi w wolnym polu. W lokalu bez wolnego pola zostaje pierwsze ziarno.
+const posterSeed = (n, W, door, dw) => { const k = Math.max(1, Math.floor(2 * W / 1.05)), first = openSeed(n, true); for (let i = 0, m = first; i < 400; i++, m = openSeed((m + 1) % 4096, true)) { const x = ((Math.floor(frac((m / 4096) * 41.3) * k) + 0.5) / k * 2 - 1) * W; if (Math.abs(x - door) > dw + 0.4) return m; } return first; };
 
 // s: {x, z, a, name, W, d, H, F, base, era, wall, row} – środek otworu, pół szerokości, przesunięcie drzwi, wysokość otworu i pasa nad nim, epoka i barwa ściany, row: ciąg lokali w pawilonie.
 function shopFront(mb, fine, s, names) {
   const [text, look, icon, kind0] = names[s.name], kind = kind0 === INSIDE.SERVICE && /Rozmaz|Jubiler|Lombard|Zegarmistrz|Optyk|Szewc|Krawiec/.test(text) ? INSIDE.GIFTS : kind0, [ad1, ad2, note] = shopAds(text, s.x, s.z), r = (k) => frac(Math.sin(s.x * 12.9898 + s.z * 78.233 + k * 37.719) * 43758.5453), chain = icon === ICON.TOAD, [bg0, fg0] = TINT[look], light = (c) => c.getHSL({}, THREE.SRGBColorSpace).l;
   const logo = ZNAK[text]; // sieć ze znakiem z atlasu: szyld-listwa we własnym kolorze, zawsze ten sam
-  const st = chain || logo ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, seed = openSeed(Math.floor(r(2) * 4096), logo), dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
+  const st = chain || logo ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
   mb.at(s); fine.at(s); const bg = logo ? bg0 : tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
   const frame = st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)];
-  const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d));
+  const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d)), seed0 = Math.floor(r(2) * 4096), seed = MARKI[text] ? posterSeed(seed0, W, door, dbl ? 0.86 : 0.48) : openSeed(seed0, logo);
   const pk = lay + 8 * kind + 64 * dbl + 128 * seed + 524288 * towarOf(text, kind0); mb.front(-W, W, 0, H, 0.035, frame, CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 128 * ad2 + 16384 * note);
   // obramienie otworu
   const wall = s.wall, stone = wall.clone().lerp(C('#cfcac0'), 0.35), T = st === 2 ? 0.20 : loose ? 0.11 : 0.05, O = st === 2 ? 0.13 : loose ? 0.075 : 0.06, trim = st === 2 ? frame : loose ? stone : frame;

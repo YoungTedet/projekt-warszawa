@@ -63,12 +63,12 @@ export function budka({ propMaterial, lampMaterial, worldUniforms }) {
   const CANS = [0xc4161c, 0xe8782a, 0x2f8a3f, 0xc4161c, 0xf1efe8, 0x2b5fb0]; for (let r = 0; r < 5; r++) { const y = 0.22 + r * 0.345; C.box(f0 + 0.05, f1 - 0.05, V + 0.06, fz - 0.06, y, y + 0.02, 0xd6dada); for (let i = 0; i < 7; i++) { const u = f0 + 0.1 + i * 0.093, c = CANS[(r * 2 + (i >> 1)) % 6], tall = r < 2; C.lathe(u, fz - 0.12, tall ? [[0.034, y + 0.02], [0.034, y + 0.2], [0.012, y + 0.26], [0.012, y + 0.29]] : [[0.033, y + 0.02], [0.033, y + 0.15], [0.02, y + 0.16], [0, y + 0.16]], 7, c); } }
   C.box(f1 - 0.1, f1 - 0.07, fz, fz + 0.04, 0.9, 1.3, STEEL); pic('S', fz, f0 + 0.03, f1 - 0.03, 1.96, 2.14, part('pa_boba', 0.02, 0.02, 1, 0.18), 0.9);
 
-  // Pozostałe ściany: Boba Bola i kebab od zachodu, drzwi z kartką od Pałacu, plakaty na wschodnim skrzydle.
+  // Pozostałe ściany: plakaty i kebab od zachodu (Boba Bola została tylko na lodówce), drzwi z kartką od Pałacu, plakaty na wschodnim skrzydle.
   pic('W', 0, 0.2, 1.42, 0.3, 2.13, fotoUv('kebab'), 0.4); pic('W', 0, 1.7, 2.57, 1.26, 2.13, sq(1), 0.4); pic('W', 0, 1.7, 2.57, 0.3, 1.17, sq(2), 0.4);
   pic('E', w1, 2.02, 1.22, 0.62, 1.82, fotoUv('wi_zapiekanka'), 0.35, LOOK.PAPIER); C.box(w1, w1 + 0.03, 0.62, 1.05, 1.2, 1.75, 0x55595b);
-  pic('S', wz1, U + 0.35, U + 1.6, 0.36, 2.23, fotoUv('pa_boba'), 0.4); 
+  pic('S', wz1, U + 0.35, U + 1.6, 0.36, 2.23, fotoUv('bz_tymczasem'), 0.4); 
   C.box(0.5, 1.42, -0.05, 0, 0.05, 2.08, 0x8f1217); C.box(0.56, 1.36, -0.06, -0.05, 0.12, 2.02, 0xa9171d); C.box(0.64, 0.69, -0.12, -0.06, 0.98, 1.14, STEEL); pic('N', -0.062, 1.12, 0.84, 1.42, 1.7, sq(3), 0.1, LOOK.TABLICA);
-  pic('N', 0, 3.75, 2.55, 0.34, 2.14, fotoUv('pa_boba'), 0.4); C.box(1.72, 2.3, -0.3, -0.02, 1.5, 1.95, 0xcfd2d2, { bottom: true }); C.lathe(5, 1.6, [[0.14, top], [0.14, top + 0.55], [0.22, top + 0.56], [0.2, top + 0.68], [0, top + 0.72]], 12, 0x8d9294); C.box(2.4, 3.3, 0.9, 1.7, top, top + 0.42, 0x9ea3a4); // drzwi, klimatyzator, komin
+  pic('N', 0, 3.75, 2.55, 0.34, 2.14, fotoUv('bz_adagio'), 0.4); C.box(1.72, 2.3, -0.3, -0.02, 1.5, 1.95, 0xcfd2d2, { bottom: true }); C.lathe(5, 1.6, [[0.14, top], [0.14, top + 0.55], [0.22, top + 0.56], [0.2, top + 0.68], [0, top + 0.72]], 12, 0x8d9294); C.box(2.4, 3.3, 0.9, 1.7, top, top + 0.42, 0x9ea3a4); // drzwi, klimatyzator, komin
   C.box(-0.03, U + 0.03, -0.03, 0, 0, 0.1, DARK); C.box(-0.03, 0, 0, V, 0, 0.1, DARK); C.box(-0.03, U + 0.03, V, V + 0.03, 0, 0.1, DARK); C.box(U, w1 + 0.03, wz1, wz1 + 0.03, 0, 0.1, DARK); C.box(w1, w1 + 0.03, wz0, wz1, 0, 0.1, DARK);
 
   // Stoliki do jedzenia na stojąco i kosz.

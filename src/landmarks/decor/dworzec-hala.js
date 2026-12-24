@@ -128,7 +128,7 @@ class Build {
   mesh(mat, name) { const g = new THREE.BufferGeometry(); for (const [k, d, n] of [['position', this.p, 3], ['normal', this.n, 3], ['color', this.c, 3], ['aK', this.k, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(d, n)); g.setIndex(this.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = name; return m; }
 }
 
-const WINDOW = ['chleb', 'ksiazki', 'wi_bozenka', 'wi_rozmaz', 'wi_makdonica', 'pyzy', 'apteka', 'podroz', 'kwiaty', 'kawa', 'menu', 'winyle']; // zdjęcie na szybie lokalu, w kolejności szyldów z dworzec-druk.js
+const WINDOW = ['chleb', 'hi_zaluski', 'wi_bozenka', 'wi_rozmaz', 'wi_makdonica', 'pyzy', 'apteka', 'podroz', 'kwiaty', 'kawa', 'hi_obiady', 'winyle']; // zdjęcie na szybie lokalu, w kolejności szyldów z dworzec-druk.js
 const WHITE = [0.74, 0.74, 0.73], STEEL = [0.46, 0.47, 0.48], DARK = [0.075, 0.08, 0.085], GOLD = [1.35, 0.95, 0.50];
 export default function hala({ propMaterial }) {
   const B = new Build(), D = new Build(), G = new Build(), X = new Carver(HALL), ceil = (v) => soffit(v) - 0.3, CLEAR = [0, 0, 0], FACADE = [1, 0, 0], K0 = [0, 0, 0, 0], GLOW = [T.GLOW, 0, 0, 0], BLACK = [0.045, 0.047, 0.05], CONC = [0.52, 0.52, 0.51];

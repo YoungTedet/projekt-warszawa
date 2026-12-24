@@ -12,14 +12,14 @@ export const SHOPS = [
 ];
 // Szyldy lokali: 20 pierwszych to nazwy z SHOPS, [nazwa, tło, napis, zdjęcie na szybie]. Towar za szybą wynika z nazwy: towarOf() w grafiki-dane.js. Sieci mają znak z atlasu grafik (ZNAK).
 const WIECEJ = [
-  ['Outmedio', '#d9261c', '#ffffff', null], ['KLUCZE · FLEKI · NOŻE', '#2a2c2e', '#ffd23f', 'szewc'], ['Epik', '#111111', '#ffffff', 'winyle'], ['RAJSTOPY IRENA', '#5a2147', '#f7dfe9', null], ['Pączki Blisko', '#e9dcc0', '#7a3b1f', 'wuzetka'],
-  ['ETUI I KABLE', '#143c5a', '#ffffff', 'telefon'], ['Apteka Doza', '#1c6a62', '#f2fbf6', 'apteka'], ['CZAPKI I SZALE', '#3a3f2a', '#f3ecd2', 'moda2'], ['Motto', '#ffd21f', '#1d3f8a', null], ['SKUP ZŁOTA', '#3a2708', '#ffd76a', 'pierscionek'],
-  ['T-Meble', '#d4006e', '#ffffff', 'wi_tmeble'], ['HOT DOG 2 MINUTY', '#c8461c', '#fff3d0', 'burger'], ['Bank OKO', '#1c2f5c', '#ffffff', 'bank'], ['KWIATY DO PÓŁNOCY', '#27452f', '#ffe3ee', 'kwiaty2'], ['PARASOLE', '#22334d', '#d9ecff', null],
-  ['Upway', '#0f6b3a', '#ffd21f', 'burger'], ['KOSMETYKI WERA', '#e9d3cf', '#7a2340', 'krem'], ['DRUGI OBIEG KSIĄŻKI', '#4a2f1d', '#f1e3c4', 'ksiazki'], ['Cośtam', '#6d1a2a', '#fff3df', 'kawa'], ['NAPRAWA TELEFONÓW', '#f2f2ee', '#16324a', 'spadl'],
-  ['TYTOŃ · DOŁADOWANIA', '#33261c', '#f0d9a8', null], ['SOK Z POMARAŃCZY', '#ef8a1f', '#ffffff', null], ['BIŻUTERIA BŁYSK', '#1b1a24', '#e7d9ff', 'zegary'], ['PLECAKI · WALIZKI', '#6b3a1c', '#fff0d8', 'podroz'], ['OKULARY OD RĘKI', '#d7e6ee', '#17415e', 'optyk2'],
+  ['Outmedio', '#d9261c', '#ffffff', null], ['KLUCZE · FLEKI · NOŻE', '#2a2c2e', '#ffd23f', 'szewc'], ['Epik', '#111111', '#ffffff', 'wi_epik'], ['RAJSTOPY IRENA', '#5a2147', '#f7dfe9', null], ['Pączki Blisko', '#e9dcc0', '#7a3b1f', 'wuzetka'],
+  ['ETUI I KABLE', '#143c5a', '#ffffff', 'telefon'], ['Apteka Doza', '#1c6a62', '#f2fbf6', 'wi_doza'], ['CZAPKI I SZALE', '#3a3f2a', '#f3ecd2', 'hi_syrena'], ['Motto', '#ffd21f', '#1d3f8a', null], ['SKUP ZŁOTA', '#3a2708', '#ffd76a', 'pierscionek'],
+  ['T-Meble', '#d4006e', '#ffffff', 'wi_tmeble'], ['HOT DOG 2 MINUTY', '#c8461c', '#fff3d0', 'burger'], ['Bank OKO', '#1c2f5c', '#ffffff', 'bank'], ['KWIATY DO PÓŁNOCY', '#27452f', '#ffe3ee', 'hi_saski'], ['PARASOLE', '#22334d', '#d9ecff', null],
+  ['Upway', '#0f6b3a', '#ffd21f', 'wi_upway'], ['KOSMETYKI WERA', '#e9d3cf', '#7a2340', 'krem'], ['DRUGI OBIEG KSIĄŻKI', '#4a2f1d', '#f1e3c4', 'hi_zaluski'], ['Cośtam', '#6d1a2a', '#fff3df', 'wi_costam'], ['NAPRAWA TELEFONÓW', '#f2f2ee', '#16324a', 'spadl'],
+  ['TYTOŃ · DOŁADOWANIA', '#33261c', '#f0d9a8', null], ['SOK Z POMARAŃCZY', '#ef8a1f', '#ffffff', null], ['BIŻUTERIA BŁYSK', '#1b1a24', '#e7d9ff', 'hi_slonce'], ['PLECAKI · WALIZKI', '#6b3a1c', '#fff0d8', 'podroz'], ['OKULARY OD RĘKI', '#d7e6ee', '#17415e', 'optyk2'],
 ];
 // Zdjęcie branży na szybie każdego lokalu, w kolejności SHOPS (null = bez plakatu).
-export const SHOP_FOTO = ['podroz', 'kawa2', 'zloto', 'wi_grapefruit', 'kebab', 'chleb', 'kwiaty', 'optyk', 'ksiazki', 'zegarek', 'moda', 'gazetka', 'spadl', 'moda2', 'pierogi', 'pierscionek', null, 'wi_rozmaz', null, 'koszula'];
+export const SHOP_FOTO = ['podroz', 'hi_kawa', 'zloto', 'wi_grapefruit', 'kebab', 'chleb', 'kwiaty', 'optyk', 'hi_zaluski', 'zegarek', 'moda', 'hi_hala', 'spadl', 'hi_syrena', 'pierogi', 'pierscionek', null, 'wi_rozmaz', null, 'koszula'];
 const TABLICA = { 'PRZELEWY GLOBUS': 0, 'KANTOR TALAR': 1 }; // tablica na szybie: pole CELL.board
 export const LOKALE = [...SHOPS.map(([n], i) => ({ name: n, foto: SHOP_FOTO[i], znak: ZNAK[n], tablica: TABLICA[n] })), ...WIECEJ.map(([n, , , foto]) => ({ name: n, foto, znak: ZNAK[n] }))];
 export const SIGNS = [ // [strzałka z lewej, treść, strzałka z prawej]; pola [T] tramwaj, [A] autobus, [M] metro, [K] kolej, [W] winda
