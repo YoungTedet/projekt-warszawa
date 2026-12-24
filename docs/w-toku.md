@@ -1,10 +1,10 @@
-# Co jest w toku (24.12.2026, 12:30)
+# Co jest w toku (24.12.2026, 12:42)
 
 Ostatni sprawdzony stan: commit `86485f7` (deska, ludzie, płynność, światło etap 2, reklamy etap 1, menu grafiki). Zmiany po nim są w trakcie i mogą być niesprawdzone.
 
 | Część | Co zostało | Pliki |
 |---|---|---|
-| Reklamy | parodie sieci w całym mieście (20 zdjęć już pobranych), przejście podziemne bez bliskich powtórek, witryny z bliska, źródła prawdziwych plakatów w `docs/grafiki.md` | `scripts/grafiki/`, `src/data/shops.js`, `src/underground/render.js` |
+| Reklamy | przepalone jasne plakaty i prostokąt pod znakiem nocą, znaki na kioskach w przejściu, przejście wzdłuż bez bliskich powtórek, witryny z bliska, źródła prawdziwych plakatów w `docs/grafiki.md` | `scripts/grafiki/`, `src/data/shops.js`, `src/underground/render.js` |
 | Triki, etap 2 | zeskok z krawędzi (nogi za proste), loty na rampie, siedem chwytów, przegląd flipów, lipslide | `src/skate/` |
 | Ludzie, etap 2 | twarze z bliska (zróżnicowanie, grzywki), tłok w autobusie, włosy falowane | `src/people/` |
 | Shadery, etap 3 | płyty placu Defilad (najpierw ustalić, której części dotyczy zdjęcie spod Teatru Studio), korony od spodu, woda i fontanny, elewacje poza Pałacem | `src/world/` |
