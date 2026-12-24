@@ -24,7 +24,7 @@ const contactMaterial = new THREE.MeshBasicMaterial({ color: '#000', vertexColor
 const KERB = surfaceMaterial('kerb', { depthWrite: true }); // jedyna nawierzchnia z wysokością, więc zapisuje głębię
 const BEHIND = [C.ground, C.ground, C.plaza, C.grass, C.cycle]; // kolejność jak w GROUND (streetscape.js)
 const COVER_SIZE = [[0.5, 0.34], [1.5, 1.5], [1.2, 0.6], [0.22, 0.22], null, [0.95, 0.62], [0.30, 2.6]]; // jak COVER w streetscape.js; 4 to pas dotykowy; właz ma wokół łatę asfaltu
-const COORDS = new Set(['path', 'minor', 'road', 'cycle', 'gutter', 'iron', 'trackBed', 'rail']); // warstwy ze współrzędnymi wzdłuż i w poprzek ulicy (atrybut aRoad)
+const COORDS = new Set(['path', 'minor', 'road', 'cycle', 'gutter', 'iron', 'trackBed', 'rail', 'marks', 'zebra']); // warstwy ze współrzędnymi wzdłuż i w poprzek ulicy (atrybut aRoad)
 
 let plants = null;
 export function buildGround(tile) {
@@ -57,14 +57,14 @@ export function buildGround(tile) {
     for (const s of [-0.7175, 0.7175]) roadRibbon(L.rail, offset(pts, s), 0.15, C.rail, Math.sign(s));
   }
   for (const g of tile.sedum ?? []) { const p = unpack(g.p); roadRibbon(L.trackBed, p, g.w / 100, C.sedum, 2, 3); }
-  drawMarkings(L.marks, tile, C.mark);
+  const axis = laneFinder(tile.roads); drawMarkings(L.marks, tile, C.mark, (x, z, a, len) => across(L.marks, x, z, a, len, 0.5, axis));
   // Linie miejsc postojowych na placach parkingowych: po obu stronach stanowiska, wspólne dla sąsiadów.
   const drawn = new Set();
   if (lots.length) for (const cars of [tile.cars ?? [], tile.bays ?? []]) for (let i = 0; i < cars.length; i += 3) { // bays: puste stanowiska
     const x = cars[i] / 100, z = cars[i + 1] / 100, a = cars[i + 2] / 1000, c = Math.cos(a), s = Math.sin(a); if (!lots.some((r) => inPolygon(x, z, r))) continue;
     for (const k of [-1.3, 1.3]) { const X = x - s * k, Z = z + c * k, id = `${Math.round(X / 0.7)},${Math.round(Z / 0.7)}`; if (drawn.has(id)) continue; drawn.add(id); plate(L.marks, X, Z, a, 5, 0.1, C.mark); }
   }
-  for (let i = 0; i < tile.zebra.length; i += 3) plate(L.zebra, tile.zebra[i] / 100, tile.zebra[i + 1] / 100, tile.zebra[i + 2] / 1000, 0.5, 4, C.mark);
+  for (let i = 0; i < tile.zebra.length; i += 3) across(L.zebra, tile.zebra[i] / 100, tile.zebra[i + 1] / 100, tile.zebra[i + 2] / 1000, 0.5, 4, axis);
   const flat = (k, x, z, a, len, wid, type, col, more = 0) => { // prostokąt z własnym układem współrzędnych
     const c = Math.cos(a), s = Math.sin(a), v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * len) / 2, t = (j * wid) / 2; return L[k].vert(x + u * c - t * s, 0, z + u * s + t * c, 0, 1, 0, col, u, t, type, more); }); L[k].tri(v[0], v[2], v[1]); L[k].tri(v[0], v[3], v[2]);
   };
@@ -159,6 +159,16 @@ function corner(mb, [px, pz, ax, az, bx, bz]) {
   for (let k = 0; k <= n; k++) put(ox + Math.cos(a0 + (turn * k) / n) * r, oz + Math.sin(a0 + (turn * k) / n) * r);
   for (let k = 0; k < n; k++) mb.tri(o, first + k, first + k + 1); // ma patrzeć w górę
 }
+// Najbliższa jezdnia: położenie w poprzek, pół szerokości i szerokość pasa, żeby farba na zebrze i linii zatrzymania ścierała się w śladach kół.
+function laneFinder(roads) {
+  const segs = []; for (const r of roads) { if (r.up || r.m) continue; const p = unpack(r.p), h = r.w / 200, lw = (h * 2) / Math.max(1, r.l || (r.o ? 1 : 2)); for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], L = Math.hypot(bx - ax, bz - az); if (L > 0.01) segs.push([ax, az, (bx - ax) / L, (bz - az) / L, L, h, lw]); } }
+  return (x, z, a) => { let best = null, d = 1e9; const c = Math.cos(a), s = Math.sin(a);
+    for (const g of segs) { const u = (x - g[0]) * g[2] + (z - g[1]) * g[3], t = (z - g[1]) * g[2] - (x - g[0]) * g[3]; if (u < -3 || u > g[4] + 3 || Math.abs(t) > g[5] + 0.3) continue; const k = s * g[2] - c * g[3]; if (Math.abs(k) > 0.7 && Math.abs(t) < d) { d = Math.abs(t); best = [t, k, g[5], g[6]]; } } return best; };
+}
+function across(mb, x, z, a, len, wid, axis) {
+  const f = axis(x, z, a), c = Math.cos(a), s = Math.sin(a), v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * len) / 2, t = (j * wid) / 2; return mb.vert(x + u * c - t * s, 0, z + u * s + t * c, 0, 1, 0, C.mark, 0, f ? f[0] + u * f[1] : 0, f ? f[2] : 0, f ? f[3] : 1); });
+  mb.tri(v[0], v[2], v[1]); mb.tri(v[0], v[3], v[2]);
+}
 // Krawężnik: lico, wierzch 17 cm i łagodny spadek do poziomu chodnika. Kolizji nie ma, bo ziemia jest płaska.
 // Pas za kamieniem ma tę samą fakturę co nawierzchnia obok, więc chodnik wygląda, jakby leżał równo z krawężnikiem.
 function buildKerbs(list, gutter, slabs = []) {
@@ -176,7 +186,7 @@ function buildKerbs(list, gutter, slabs = []) {
       const strip = (d0, y0, d1, y1, nr, col, e0, e1, code, m = mb) => { const o = ends.flatMap(([P, M, t]) => [m.vert(P[0] + M[0] * d0, y0 * P[2], P[1] + M[1] * d0, ...nr, col, t, e0, m === mb ? 0 : -1, code), m.vert(P[0] + M[0] * d1, y1 * P[2], P[1] + M[1] * d1, ...nr, col, t, e1, m === mb ? 0 : -1, code)]); m.tri(o[0], o[3], o[2]); m.tri(o[0], o[1], o[3]); }; // wierzch ma patrzeć w górę, a lico na jezdnię
       { const band = !f[0] && cls < 2; strip(TOP, 1, SLOPE, 0, [0, 1, 0], BEHIND[cls], 0, band ? SLOPE - TOP : 0, band ? 7 : cls); } // przy ulicach opaska z kostki
       strip(0, 0, 0, 1, [nx * 0.8, 0.6, nz * 0.8], C.curb, 0, 0.5, 5); strip(0, 1, TOP, 1, [0, 1, 0], C.curb, 1, 1, 5);
-      if (!f[0]) strip(-0.28, 0, 0, 0, [0, 1, 0], C.gutter, 0, 0, 0, gutter);
+      if (!f[0]) { strip(-0.75, 0, -0.27, 0, [0, 1, 0], C.gutter, 0.75, 0.27, 1, gutter); strip(-0.28, 0, 0, 0, [0, 1, 0], C.gutter, 0.28, 0, 0, gutter); } // najpierw piach na asfalcie, na nim ściek
       s = s1 + L;
     }
   }

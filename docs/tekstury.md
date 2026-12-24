@@ -1,6 +1,6 @@
 # Tekstury materiałów
 
-Pliki w `public/tex/` pochodzą z Poly Haven na licencji CC0 (<https://polyhaven.com/license>): wolno ich używać, zmieniać i rozpowszechniać bez podawania autora. Autorów wymieniamy z grzeczności. Pobrano 24.12.2026, rozdzielczość 1K (cztery ostatnie 2K, zmniejszone). Niczego nie wygenerowano w Kie.ai i niczego nie wzięto z Google Maps ani Street View.
+Pliki w `public/tex/` pochodzą z Poly Haven na licencji CC0 (<https://polyhaven.com/license>): wolno ich używać, zmieniać i rozpowszechniać bez podawania autora. Autorów wymieniamy z grzeczności. Pobrano 24.12.2026, rozdzielczość 1K (trzy ostatnie 2K, zmniejszone). Niczego nie wygenerowano w Kie.ai i niczego nie wzięto z Google Maps ani Street View.
 
 | Plik | Materiał w mieście | Źródło | Autorzy | Bok kafla |
 |---|---|---|---|---|
@@ -18,11 +18,10 @@ Pliki w `public/tex/` pochodzą z Poly Haven na licencji CC0 (<https://polyhaven
 | `plamy.webp` | duże plamy, ślady opon i pęknięcia na jezdniach i parkingach; w mniejszej skali zacieki na płytach i torowisku | <https://polyhaven.com/a/aerial_asphalt_01> | Rob Tuytel | 30,00 m |
 | `beton-lany.webp` | beton z odciskiem szalunku (warstwa dla elewacji) | <https://polyhaven.com/a/concrete_wall_008> | Dario Barresi, Charlotte Baglioni | 2,71 m |
 | `tynk-stary.webp` | stary tynk (warstwa dla elewacji) | <https://polyhaven.com/a/grey_plaster_03> | Rob Tuytel | 1,00 m |
-| `cegla-stara.webp` | stara cegła (warstwa dla elewacji) | <https://polyhaven.com/a/brick_wall_006> | Jan Burghardt | 3,00 m |
 
 ## Format
 
-Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden pod drugim: jasność względem średniej (0,5 = bez zmiany), normalna x, normalna y, czwarty kanał (chropowatość; w obu cegłach 1 = cegła, 0 = spoina; w trawie 1 = zielona, 0 = sucha). Jasność to luminancja liniowa podzielona przez średnią; w `spekany.webp` ma złagodzony kontrast (potęga 0,62) i przytłumione plamy większe niż ćwierć kafla. `plamy.webp` niesie tylko jasność: ziarno drobniejsze od ok. 15 cm jest usunięte, bo przy tej skali wyglądało jak żwir, a normalne są płaskie. Barwa z oryginałów nie jest używana, bo kolor daje miasto. Pliki rozpakowuje `src/world/textures-worker.js`, a w pamięci karty tworzą jedną tablicę 1024 × 1024 × 15, około 84 MB z mipmapami. Pobieranie: 15 MB, po starcie gry.
+Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden pod drugim: jasność względem średniej (0,5 = bez zmiany), normalna x, normalna y, czwarty kanał (chropowatość; w cegle 1 = cegła, 0 = spoina; w trawie 1 = zielona, 0 = sucha). Jasność to luminancja liniowa podzielona przez średnią; w `spekany.webp` ma złagodzony kontrast (potęga 0,62) i przytłumione plamy większe niż ćwierć kafla. `plamy.webp` niesie tylko jasność: ziarno drobniejsze od ok. 15 cm jest usunięte, bo przy tej skali wyglądało jak żwir, a normalne są płaskie. Barwa z oryginałów nie jest używana, bo kolor daje miasto. Pliki rozpakowuje `src/world/textures-worker.js`, a w pamięci karty tworzą jedną tablicę 1024 × 1024 × 14, około 78 MB z mipmapami. Pobieranie: 14 MB, po starcie gry.
 
 ## Niebo dnia
 

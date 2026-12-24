@@ -1,6 +1,6 @@
 // Rysowanie oznakowania poziomego: linie, strzałki, linie zatrzymania. Rozmieszczenie: src/data/markings.js. Wszystko trafia do jednej siatki „marks”.
 import earcut from 'earcut';
-import { ribbon, plate, polygon } from './geometry.js';
+import { ribbon, polygon } from './geometry.js';
 import { unpack } from '../data/load.js';
 import { LINE, ARROW } from '../data/markings.js';
 
@@ -19,7 +19,7 @@ HEAD[ARROW.LEFT] = side(-1); HEAD[ARROW.RIGHT] = side(1);
 HEAD[ARROW.REVERSE] = [[[-2, 0.17], [0.9, 0.17], [0.9, 0.33], [-2, 0.33]], [[0.9, 0.33], [1.25, 0.2], [1.25, -0.4], [0.9, -0.53], [0.4, -0.53], [0.4, -0.37], [0.85, -0.37], [1.0, -0.27], [1.0, 0.1], [0.9, 0.17]], [[0.5, -0.8], [0.5, -0.1], [-0.5, -0.45]]];
 const LETTERS = [[[0, 0], [0, 1], [0.8, 1], [1, 0.88], [1, 0.62], [0.8, 0.5], [0, 0.5], [0.8, 0.5], [1, 0.38], [1, 0.12], [0.8, 0], [0, 0]], [[0, 1], [0, 0.15], [0.2, 0], [0.8, 0], [1, 0.15], [1, 1]], [[1, 0.88], [0.8, 1], [0.2, 1], [0, 0.88], [0, 0.62], [0.2, 0.5], [0.8, 0.5], [1, 0.38], [1, 0.12], [0.8, 0], [0.2, 0], [0, 0.12]]]; // B U S: x w prawo, y w górę
 
-export function drawMarkings(mb, tile, col) {
+export function drawMarkings(mb, tile, col, stop) { // stop(x, z, kąt, długość) rysuje linię zatrzymania
   for (const l of tile.paint ?? []) {
     const p = unpack(l.slice(1));
     if (l[0] === LINE.DOUBLE) for (const o of [-0.13, 0.13]) dashes(mb, p, 1, 0, W, col, o);
@@ -27,7 +27,7 @@ export function drawMarkings(mb, tile, col) {
     else dashes(mb, p, ...{ [LINE.DASH]: [2, 4], [LINE.WARN]: [4, 2], [LINE.GUIDE]: [1, 1] }[l[0]], W, col, 0, l[0] === LINE.DASH ? 1 : 0);
   }
   const A = tile.arrows ?? [], S = tile.stops ?? [];
-  for (let i = 0; i < S.length; i += 4) plate(mb, S[i] / 100, S[i + 1] / 100, S[i + 2] / 1000, S[i + 3] / 100, 0.5, col);
+  for (let i = 0; i < S.length; i += 4) stop(S[i] / 100, S[i + 1] / 100, S[i + 2] / 1000, S[i + 3] / 100);
   for (let i = 0; i < A.length; i += 4) {
     const x = A[i] / 100, z = A[i + 1] / 100, a = A[i + 2] / 1000, c = Math.cos(a), s = Math.sin(a), at = ([u, v]) => [x + u * c - v * s, z + u * s + v * c];
     for (const k of [ARROW.LEFT, ARROW.THROUGH, ARROW.RIGHT, ARROW.REVERSE]) if (A[i + 3] & k) for (const f of HEAD[k]) polygon(mb, earcut, [f.map(at)], 0, col);

@@ -16,6 +16,8 @@ const HELPERS = `
   // Liście i drobne śmieci: jedna elipsa na część pól siatki. Zwraca krycie, a w c barwę.
   float litter(vec2 p, float freq, float share, out vec3 c){ vec2 q = p * freq, i = floor(q), f = fract(q) - 0.5 - (vec2(nHash(i + 5.), nHash(i + 9.)) - 0.5) * 0.5; float h = nHash(i + 31.), a = nHash(i + 13.) * 6.28, s = sin(a), o = cos(a); f = vec2(f.x * o + f.y * s, (f.y * o - f.x * s) * 2.1) / freq;
     c = h < 0.45 * share ? vec3(0.15, 0.105, 0.035) : h < 0.75 * share ? vec3(0.085, 0.105, 0.030) : vec3(0.22, 0.17, 0.07); return step(h, share) * (1. - smoothstep(0.024, 0.034, length(f))) * fade(13.); }
+  // Niedopałki: biała bibułka i pomarańczowy filtr, 5 × 1 cm.
+  float butt(vec2 p, float freq, float share, out vec3 c){ vec2 q = p * freq, i = floor(q), f = fract(q) - 0.5 - (vec2(nHash(i + 71.), nHash(i + 73.)) - 0.5) * 0.6; float a = nHash(i + 79.) * 6.28, s = sin(a), o = cos(a); f = vec2(f.x * o + f.y * s, f.y * o - f.x * s) / freq; c = f.x > 0.008 ? vec3(0.42, 0.20, 0.06) : vec3(0.60, 0.57, 0.50); return step(nHash(i + 83.), share) * step(abs(f.x), 0.026) * crk(f.y, 0.005, gpw) * fade(30.); }
   vec3 warm(float t){ return mix(vec3(0.94, 0.985, 1.05), vec3(1.07, 1.01, 0.93), clamp(t + 0.5, 0., 1.)); }
   // Faktura z plików (textures.js): mnoży jasność, dodaje nachylenie (gSlope, osie świata x i z) i zmienia połysk. str i rel: siła jasności i wypukłości.
   vec2 gSlope = vec2(0.);
@@ -36,10 +38,11 @@ const PAVING = `
     q /= size; q.x += shift * mod(floor(q.y), 2.); c = floor(q); vec2 m0 = q * size, f = (0.5 - abs(fract(q) - 0.5)) * size;
     float w = max(gpw, 1e-4), near = fade(1.1 / size.y), h = nHash(c), old = step(0.955, nHash(c + 37.)) * near; // co dwudziesta płyta wymieniona, więc jaśniejsza
     col *= tone * mix(vec3(0.985, 1., 1.02), vec3(1.02, 1., 0.975), h); k *= 1. + ((h - 0.5) * vary + 0.13 * old) * near;
+    if (size.x > 0.85) { float o = nHash(c + 71.3); k *= 1. + near * (o > 0.92 ? 0.34 : o > 0.84 ? 0.16 : o < 0.07 ? -0.40 : o < 0.15 ? -0.20 : 0.); } // płyty z innej dostawy, wymienione i zabrudzone olejem
     // Fuga ma nierówną szerokość i miejscami porasta mchem, a brud z niej wychodzi na brzegi płyt; co kilkudziesiąta płyta jest pęknięta.
     float grit = nVal(gp * 5.3), e = min(f.x, f.y), gap = 0.003 + 0.005 * grit, line = near * (1. - smoothstep(gap, gap + w, e)), halo = near * (1. - smoothstep(0., 0.030 + 0.060 * grit, e)) * grit;
     k *= (1. - lines * (0.75 + 0.6 * grit) * line) * (1. - 0.20 * halo); col *= mix(vec3(1.), vec3(0.93, 1., 0.80), min(1., line + 0.5 * halo) * smoothstep(0.55, 0.80, grit));
-    if (h > 0.972 && near > 0.) { vec2 g = m0 - (c + 0.5) * size; float a = h * 900., x = dot(g, vec2(cos(a), sin(a))) + (nVal(gp * 11.) - 0.5) * 0.06 + (nVal(gp * 43.) - 0.5) * 0.012; k *= 1. - 0.45 * near * (1. - smoothstep(0.002, 0.002 + w, abs(x))); }
+    if (h > (size.x > 0.85 ? 0.91 : 0.972) && near > 0.) { vec2 g = m0 - (c + 0.5) * size; float a = h * 900., x = dot(g, vec2(cos(a), sin(a))) + (nVal(gp * 11.) - 0.5) * 0.06 + (nVal(gp * 43.) - 0.5) * 0.012; float r = dot(g, vec2(-sin(a), cos(a))) + (nVal(gp * 9. + 5.) - 0.5) * 0.09; k *= 1. - 0.60 * near * max(crk(x, 0.0055, w), step(0., x) * crk(r, 0.0045, w)); k *= 1. - 0.10 * near * step(0., x) * step(0., r); }
     matCell(k, size.x > 0.85 ? 1 : 2, m0, c, 0.9, 1.); gSlope += (vec2(h, nHash(c + 5.)) - 0.5) * 0.030 * near * texOn();
     { float d = nFbm(gp * 0.8 + 5.); k *= 0.84 + 0.32 * nFbm(gp * 0.16); k *= 1. - 0.32 * smoothstep(0.50, 0.72, d); k *= 1. - 0.16 * smoothstep(0.55, 0.75, nVal(gp * 3.1 + 17.)) * fade(3.1); kGloss *= 1.25 - 0.7 * d; } k *= 1. + (nHash(floor(gp * 90.)) - 0.5) * 0.07 * fade(140.);
     { vec2 g = gp * 4., e = floor(g); k *= 1. - 0.30 * step(0.91, nHash(e)) * (1. - smoothstep(0.05, 0.09, length(fract(g) - 0.5))) * fade(16.); } // zaschnięte gumy
@@ -150,7 +153,12 @@ const PATTERN = {
     k *= 0.75 + 0.5 * nFbm(gp * 1.3); k *= 1. + (nVal(gp * 24.) - 0.5) * 0.9 * fade(24.); matWide(k, 7, 0.9, 1.);`,
   stone: `matWide(k, 1, 0.9, 1.); k *= 0.90 + 0.2 * nFbm(gp * 0.5); k *= 1. + (nVal(gp * 90.) - 0.5) * 0.24 * fade(90.);`,
   // Ściek przy krawężniku z dwóch rzędów kostki i ciemna spoina; zbierają się w nim piach i liście.
-  gutter: `vec2 b = bond(gp, vec2(0.14, 0.14), 0.016, 7.); k *= (1. + b.x * 0.35) * (1. - 0.4 * b.y) * (0.88 + 0.24 * nFbm(gp * 0.7)); { float d = nFbm(gp * 1.1 + 21.); k *= 0.70 + 0.30 * smoothstep(0.30, 0.62, d); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.112, 0.085), 0.55 * smoothstep(0.52, 0.74, d) + 0.35 * step(0.80, nVal(gp * 23.)) * fade(23.) * smoothstep(0.4, 0.6, d)); vec3 lc; float l = litter(gp, 7.0, 0.30 * smoothstep(0.42, 0.68, d), lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc / max(k, 0.3), l); }`,
+  // rd = [wzdłuż, odległość od kamienia, −1, 0 ściek z kostki, 1 piach wychodzący na asfalt]. Brud zbiera się przy samym kamieniu, kępami.
+  gutter: `float heap = nFbm(vec2(gp * 0.55 + 21.)), edge = nVal(gp * 6.3) * 0.6 + nVal(gp * 21.) * 0.4, reach = min(0.05 + 0.50 * smoothstep(0.34, 0.74, heap) * (0.30 + 1.3 * edge), 0.70), dirt = smoothstep(0.04, -0.16, rd.y - reach); vec3 lc;
+    if (rd.w > 0.5 && dirt < 0.15 + 0.75 * mix(0.5, nVal(gp * 60.), fade(90.))) discard;
+    vec2 b = bond(gp, vec2(0.14, 0.14), 0.016, 7.); if (rd.w < 0.5) { k *= (1. + b.x * 0.35) * (1. - 0.4 * b.y) * (0.76 + 0.30 * nFbm(gp * 0.7)); k *= 1. - 0.35 * smoothstep(0.10, 0., rd.y); } else { diffuseColor.rgb = vec3(0.100, 0.096, 0.088); }
+    { vec3 soil = mix(vec3(0.070, 0.061, 0.049), vec3(0.200, 0.172, 0.130), smoothstep(0.35, 0.70, nVal(gp * 4.1 + 9.) * 0.7 + 0.3 * edge)); soil *= 1. + (nVal(gp * 90.) - 0.5) * 0.5 * fade(120.) + (nVal(gp * 31.) - 0.5) * 0.5 * fade(31.); diffuseColor.rgb = mix(diffuseColor.rgb, soil, dirt * (rd.w > 0.5 ? 0.70 : 0.72 - 0.35 * b.y)); }
+    { float l = litter(gp, 8.0, 0.62 * smoothstep(0.42, 0.62, heap) * smoothstep(0.62, 0.10, rd.y), lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc / max(k, 0.3), l); l = butt(gp, 3.1, 0.30, lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc / max(k, 0.3), l); }`,
   // Torowisko: płyty betonowe (wąskie po bokach, szerokie między szynami), zalewane spoiny, rdza i brud przy szynach.
   track: `if (rd.w > 1.5) { // torowisko zielone: rozchodnik między betonowymi obrzeżami, przy szynach wkładki
       float v = abs(rd.y), w = max(gpw, 1e-4), rail = 1. - smoothstep(0.13, 0.13 + w, abs(v - 0.7175)), rim = smoothstep(rd.z - 0.10 - w, rd.z - 0.10, v), big = nFbm(gp * 0.35), fine = nVal(gp * 13.), leaf = nVal(gp * 47.);
@@ -167,7 +175,7 @@ const PATTERN = {
   kerb: `vec2 kp = gp + vec2(0.11, -0.09) * rd.y, kx = dFdx(kp), ky = dFdy(kp); // na boku kamienia faktura idzie też w górę, inaczej zostają pionowe smugi
     if (rd.w > 6.5) { ${BAND} } else if (rd.w > 5.5) { ${PLATFORM} } else if (rd.w > 4.5) {
       float j = abs(fract(rd.x) - 0.5) * 2., w = max(gpw, 1e-4); k *= 1. + (nHash(vec2(floor(rd.x), 3.)) - 0.5) * 0.20 * fade(1.); k *= 1. - 0.5 * smoothstep(0.988 - w * 2., 0.992, j) * fade(3.);
-      k *= 1. + (nVal(kp * 120.) - 0.5) * 0.30 * fade(90.); k *= 0.90 + 0.20 * nFbm(gp * 0.9); k *= rd.y < 0.5 ? 0.72 - 0.34 * smoothstep(0.40, 0., rd.y) : 1.10 - 0.16 * smoothstep(0.55, 0.8, nVal(gp * 2.7)); // u dołu ślady opon i brud
+      k *= 1. + (nVal(kp * 120.) - 0.5) * 0.30 * fade(90.); k *= 0.90 + 0.20 * nFbm(gp * 0.9); k *= 1. + (nHash(vec2(floor(rd.x), 11.)) - 0.5) * 0.18 * fade(1.); k *= rd.y < 0.5 ? (0.68 - 0.42 * smoothstep(0.34, 0., rd.y)) * (1. - 0.40 * smoothstep(0.52, 0.70, nVal(vec2(rd.x * 1.7, rd.y * 5.)))) : 1.10 - 0.16 * smoothstep(0.55, 0.8, nVal(gp * 2.7)); // u dołu ślady opon i brud
       if (uTexIn > 0. && uTex > 0. && gpw < 0.30) mat(k, texWide(1, kp, kx, ky), 0.8 * (1. - smoothstep(0.15, 0.30, gpw)), 1.);
     } else if (rd.w > 3.5) { k *= 1. + (nVal(gp * 110.) - 0.5) * 0.34 * fade(110.); }
     else if (rd.w > 2.5) { ${GRASS} } else if (rd.w > 1.5) { ${SETT} } else if (rd.w > 0.5) { ${SLAB} } else { ${BASE} }`,
@@ -197,8 +205,12 @@ const PATTERN = {
       diffuseColor.rgb *= mix(1., mix(0.86, 1.06 + 0.42 * lit, dome), fade(17.)); diffuseColor.rgb *= 1. - 0.45 * (1. - smoothstep(0.003, 0.003 + w, min(jo.x, jo.y))) * fade(4.);
     }`,
   // Farba: starta do asfaltu płatami i w drobne ubytki, przybrudzona. Z daleka zostaje średnia barwa.
-  paint: `float wide = nFbm(gp * 0.9 + 3.), t = 0.42 * mix(0.5, nVal(gp * 43.), fade(43.)) + 0.40 * mix(0.5, nVal(gp * 15.), fade(15.)) + 0.55 * wide, soft = 0.05 + 0.16 * (1. - fade(15.)), bare = smoothstep(0.70 - soft, 0.70 + soft, t);
-    k *= 0.86 + 0.16 * wide - 0.16 * nVal(gp * 6.) * fade(6.); diffuseColor.rgb = mix(diffuseColor.rgb * k, vec3(0.088, 0.091, 0.097) * (0.8 + 0.4 * mix(0.5, nVal(gp * 61.), fade(61.))), bare * 0.92); k = 1.;`,
+  // rd (tylko zebra i linie zatrzymania) = [0, w poprzek jezdni od osi, pół jezdni, szerokość pasa]: w śladach kół farba jest starta i czarna od gumy.
+  paint: `float wide = nFbm(gp * 0.9 + 3.), tr = 0.; if (rd.z > 1.) { float v = abs((fract((rd.y + rd.z) / rd.w) - 0.5) * rd.w); tr = smoothstep(0.50, 0.12, abs(v - 0.80)) * (0.55 + 0.9 * nFbm(gp * 0.55 + 60.)); }
+    float t = 0.42 * mix(0.5, nVal(gp * 43.), fade(43.)) + 0.40 * mix(0.5, nVal(gp * 15.), fade(15.)) + 0.55 * wide + 0.13 * tr, soft = 0.05 + 0.16 * (1. - fade(15.)), bare = smoothstep(0.70 - soft, 0.70 + soft, t);
+    { vec2 g = gp + (vec2(nVal(gp * 11.), nVal(gp * 11. + 47.)) - 0.5) * 0.10; float a = abs(nVal(g * 5.3 + 7.) - 0.5) / 8., b = abs(nVal(g * 9.7 + 31.) - 0.5) / 15.; bare = max(bare, 0.90 * max(crk(a, 0.0045, gpw), 0.7 * crk(b, 0.0028, gpw)) * smoothstep(0.30, 0.55, wide + 0.15 * tr)); } // siatka pęknięć farby
+    if (bare > 0.85 && gpw < 0.03) discard; // farba starta do końca: widać prawdziwą nawierzchnię pod spodem
+    k *= 0.86 + 0.16 * wide - 0.16 * nVal(gp * 6.) * fade(6.); k *= 1. - 0.30 * min(tr, 1.); diffuseColor.rgb = mix(diffuseColor.rgb * k, vec3(0.070, 0.073, 0.078) * (0.8 + 0.4 * mix(0.5, nVal(gp * 61.), fade(61.))), bare * 0.92); k = 1.;`,
   water: `diffuseColor.rgb = mix(diffuseColor.rgb, uSkyTop, 0.35 + 0.25 * nFbm(gp * vec2(1.3, 2.1))); k *= 0.92 + 0.16 * nVal(gp * 3.);`,
 };
 
