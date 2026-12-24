@@ -13,6 +13,8 @@ import { bakeLight } from './light.js';
 import { buildPassage, buildRailings } from './render.js';
 import { buildMask } from './maska.js';
 import { createDworzec } from './dworzec-widok.js';
+import { Windows } from './okna.js';
+import { through } from '../world/view.js';
 import { distToSegment } from '../geo/polygon.js';
 import { createStation } from './metro-view.js';
 
@@ -58,6 +60,8 @@ export class Underground {
     // Naświetlenie: przy portalu w połowie między ulicą a korytarzem.
     this.depth = at && !at.sky ? 1 : at ? Math.min(0.6, Math.max(0, (-y - 1) / 5)) : 0;
     world.setLevel(level); if (this.scene.userData.people) this.scene.userData.people.roof = level === 'down' ? -1 : Infinity; // ludzi z ulicy nie rysujemy pod stropem
+    // Z hali dworca i z galerii pod nią rysujemy z miasta tylko to, co widać przez szyby, drzwi i otwór schodów (okna.js).
+    if (world.pools) { const w = (this.windows ??= new Windows(this.scene)); if (w.update(cam, !!at && !at.sky && !at.deep && at.id.startsWith('dworzec'))) { const P = this.scene.userData.people; if (P) P.out = w.on ? (px, py, pz) => !w.ball(px, py + 1, pz, w.at.where === 'hala' ? 6 : 1.3) : null; through(w.on ? w.ball.bind(w) : null, w.at); } }
     for (const p of this.parts) { if (level !== 'up' && p.near) p.group.visible = p.near(me); if (level !== 'up' && p.group.visible) p.update?.(dt, me); else p.idle?.(dt, me); } // near: część miasta, z której dany kawałek podziemi widać
   }
   // Mapa: korytarze na poziomie gracza zamiast ulic; k = piksele na metr, gracz w środku płótna. Zwraca false nad ziemią.

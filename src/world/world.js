@@ -28,11 +28,30 @@ export class World {
   setLevel(level) { if (level !== this.level) { this.level = level; this.onLevel(level); } }
   // Na czas rysowania podmienia listę dzieci sceny, więc nie rusza `visible`, którym sterują LOD i pule. W trakcie render() nie wolno nic dodawać do sceny.
   draw(render) {
-    if (this.level === 'both') return render();
+    if (!this.admit()) return; if (this.level === 'both') return render();
     const S = this.scene, all = S.children, down = this.level === 'down';
     S.children = all.filter((o) => o.isLight || o.userData.place === 'both' || (o.userData.place === 'below') === down);
     try { render(); } finally { S.children = all; }
   }
+  // Podczas wczytywania siatka z nowym rodzajem shadera czeka poza obrazem (warstwy = 0), aż przeglądarka skompiluje go obok. Rysowana od razu zatrzymywała grę:
+  // przy pierwszym uruchomieniu, bez zapamiętanych shaderów, razem na kilkanaście sekund. Kamerę i cel rysowania bierzemy z poprzedniej klatki; kończy się w gather().
+  // Zwraca false, dopóki nie jest gotowe wszystko, co stało w scenie na starcie (najwyżej 20 s): do tego czasu obraz czeka w całości, żeby nie było widać dziur w ziemi.
+  admit() {
+    if (this.pools) return true; const S = this.scene; if (!this.gate) { this.gate = { kinds: new Map(), known: new WeakSet(), ctx: null }; const before = S.onBeforeRender; S.onBeforeRender = (r, s, camera, target) => { before.call(S, r, s, camera, target); if (!this.gate) return; if (!this.gate.ctx) this.veil(r, true); this.gate.ctx = { r, camera, target }; }; }
+    const { kinds, known, ctx } = this.gate, fresh = [];
+    S.traverse((o) => {
+      if (known.has(o) || (!o.isMesh && !o.isPoints && !o.isLine)) return; known.add(o); const g = o.geometry, k = [[].concat(o.material).map((m) => m.uuid), !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, Object.keys(g.attributes).sort().join()].join('|');
+      let q = kinds.get(k); if (!q) { kinds.set(k, (q = { ready: false, wait: [] })); fresh.push([o, q]); } if (!q.ready) { q.wait.push([o, o.layers.mask]); o.layers.mask = 0; }
+    });
+    if (!ctx) { this.gate.first = [...(this.gate.first ?? []), ...fresh]; return true; } if (this.gate.first) { fresh.unshift(...this.gate.first); this.gate.first = null; this.gate.start = { all: fresh.map((f) => f[1]), at: performance.now() }; }
+    const { start } = this.gate; if (start?.all && (start.all.every((q) => q.ready) || performance.now() - start.at > 20000)) { start.all = null; this.veil(ctx.r, false); } if (!fresh.length) return !start?.all;
+    const { r, camera, target } = ctx, old = r.getRenderTarget(); r.setRenderTarget(target);
+    const jobs = fresh.map(([o]) => { const kids = o.children; o.children = []; try { return r.compileAsync(o, camera, S).catch(() => {}); } catch { return null; } finally { o.children = kids; } });
+    Promise.all(jobs).then(() => { for (const f of fresh) this.enter(f[1]); }); // co doszło razem, pokazuje się razem
+    r.setRenderTarget(old); return !start?.all;
+  }
+  veil(r, on) { if (r.domElement?.style) r.domElement.style.visibility = on ? 'hidden' : ''; } // pierwsza klatka służy tylko poznaniu kamery i jest pusta, więc płótno czeka schowane
+  enter(q) { if (q.ready) return; q.ready = true; for (const [o, mask] of q.wait) if (!o.layers.mask) o.layers.mask = mask; q.wait = []; this.onTile(); } // maska zmieniona w międzyczasie (ciało gracza) zostaje
   sortFrom(x, z) {
     const T = this.city.tileSize;
     const d = (k) => { const [i, j] = k.split(',').map(Number); return Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z); };
@@ -106,6 +125,7 @@ export class World {
   // Ten sam model (latarnia, balkon, drzewo) stoi w kilkudziesięciu kaflach. Zamiast rysować każdy kafel osobno, zbieramy egzemplarze w jedną pulę na model,
   // wypełnianą tylko kaflami w kadrze i w zasięgu (visible i geometry ustawia updateLod). Siatki kafli zostają w scenie wyłącznie dla mapy cieni (warstwa 1).
   gather() {
+    if (this.gate) { for (const q of this.gate.kinds.values()) this.enter(q); if (this.gate.ctx) this.veil(this.gate.ctx.r, false); this.gate = null; }
     const found = new Map(); this.scene.updateMatrixWorld();
     this.scene.traverse((o) => {
       if (!o.isInstancedMesh || !o.count || o.children.length || o.instanceMatrix.usage === THREE.DynamicDrawUsage || !/^kafel|^dalekie/.test(o.parent?.name || o.parent?.parent?.name || '')) return;

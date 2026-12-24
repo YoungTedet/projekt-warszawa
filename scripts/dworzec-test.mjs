@@ -7,6 +7,7 @@ import { underground } from '../src/underground/plan.js';
 import { Skater } from '../src/skate/skater.js';
 import { StationTraffic, cars, SIDE, HEADWAY, BODY, DWELL } from '../src/underground/dworzec-ruch.js';
 import { PLATFORMS, ESC, Y, PIT, HALF, GAL, U0, U1, toWorld, toLocal, TRACKS, at } from '../src/underground/dworzec-plan.js';
+import { cone, SLACK } from '../src/underground/okna.js';
 import { Travellers, COUNT } from '../src/underground/dworzec-podrozni.js';
 
 const city = JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url))); applyLandmarks(city);
@@ -98,4 +99,12 @@ for (const p of PLATFORMS) for (const k of [-1, 1]) ok(st((ESC.top + ESC.foot) /
   }
   for (const k in n) ok(!n[k], `podróżni, ${k}: ${n[k]} razy, np. ${first[k]}`); ok(done.board > 60 && done.alight > 60 && done.up > 40 && done.down > 40 && few > 5, `za mało ruchu: ${JSON.stringify(done)}`); ok(slow < 400, `ktoś utknął na ${slow.toFixed(0)} s`);
   console.log(`podróżni (${COUNT}): wsiadło ${done.board}, wysiadło ${done.alight}, wyszło z dworca ${done.up}, przyszło ${done.down}, najdłuższa droga ${slow.toFixed(0)} s, najmniej na bliskim peronie ${few}`); }
+// 10. Okna hali: punkt widziany przez okno z dowolnego miejsca w promieniu SLACK od oka zawsze leży w ostrosłupie, a to, co daleko z boku, odpada.
+{ let seed = 7, lost = 0, n = 0, cut = 0; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, win = [[-5, 0, 0], [5, 0, 0], [5, 3, 0], [-5, 3, 0]];
+  for (let k = 0; k < 4000; k++) {
+    const eye = [R() * 30 - 15, R() * 10 - 5, R() * 21 - 22], c = cone(eye, win), has = (q) => c.every((a) => a[0] * q[0] + a[1] * q[1] + a[2] * q[2] + a[3] >= -1e-6);
+    for (let i = 0; i < 20; i++) { let d; do d = [R() * 2 - 1, R() * 2 - 1, R() * 2 - 1]; while (Math.hypot(...d) > 1); const e = eye.map((q, j) => q + d[j] * SLACK * 0.99), p = [R() * 10 - 5, R() * 3, 0], t = 1 + R() * 200; if (e[2] >= -1e-3) continue; n++; if (!has(e.map((q, j) => q + (p[j] - q) * t))) lost++; }
+    if (eye[2] < -4 && !has([0, 400, 20])) cut++;
+  }
+  ok(!lost, `okna hali: ${lost} z ${n} widocznych punktów poza ostrosłupem`); ok(cut > 2000, `okna hali niczego nie odcinają: ${cut}`); console.log(`okna hali: ${n} promieni, zgubionych ${lost}`); }
 console.log(bad ? `BŁĄD: ${bad} usterek` : 'OK  dworzec: krawędzie peronów i stopnie dla deski'); process.exit(bad ? 1 : 0);
