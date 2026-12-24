@@ -33,6 +33,8 @@ export const FOTO_GLSL = `
     if (k == 5.) { vec2 r = vec2(240., 150.), d = fract(q * r) - 0.5; float on = 1. - smoothstep(0.25, 0.6, max(p.x * r.x, p.y * r.y)); return c * c * 0.25 + c * 0.88 * mix(1., 1.7 * smoothstep(0.52, 0.18, length(d)), on); }
     if (k == 6.) return c * (0.90 + 0.09 * sin(q.x * 17. + 1.6 * sin(q.y * 4. + s)) + 0.06 * kfN(q * vec2(6., 3.) + s));
     c *= 0.93 + 0.10 * kfN(q * vec2(9., 5.) + s); return c * (1. - 0.18 * kfL(q.x - 0.5, 0.0015, p.x)); }
+  // Górna granica jasności nocą: przygasza całą barwę naraz, więc czerwień zostaje czerwienią, a biel nie zalewa napisu.
+  vec3 fotoCap(vec3 o, float night){ float m = max(o.r, max(o.g, o.b)), k = 0.30 + 0.20 * (1. - exp(-(m - 0.30) / 0.24)); return m > 0.30 ? o * mix(1., k / m, night) : o; }
   // Odbicie w szybie gabloty: niebo pod ostrym kątem i ukośna smuga, która przesuwa się z widzem.
   vec3 fotoGlass(vec3 o, vec2 zw, vec3 v, vec3 n){ float k = floor(zw.x * 0.5 + 0.002); if (k != 1. && k != 9.) return o; vec2 q = zw - 2. * floor(zw * 0.5 + 0.002); v = normalize(v); float a = 1. - abs(dot(v, n)), F = 0.045 + 0.55 * a * a * a * a, b = fract(q.x * 0.55 + q.y * 0.30 + v.x * 1.3 + 0.2), t = smoothstep(0.30, 0.34, b) * smoothstep(0.52, 0.46, b) + 0.6 * smoothstep(0.58, 0.60, b) * smoothstep(0.66, 0.64, b); return mix(o, k == 9. ? vec3(0.34, 0.31, 0.26) : uFotoSky, clamp(F * (0.55 + 0.75 * t) + 0.035 * t, 0., 1.)); }
   vec3 fotoTex(vec2 uv, vec2 dx, vec2 dy){ uv = fotoRoll(uv); float y = textureGrad(tFotoY, uv, dx, dy).r; vec2 q = uv * vec2(1., 0.5), a = dx * vec2(1., 0.5), b = dy * vec2(1., 0.5), c = vec2(textureGrad(tFotoC, q + vec2(0., 0.5), a, b).r, textureGrad(tFotoC, q, a, b).r) - 0.50196;
@@ -77,7 +79,7 @@ export function fotoMaterial() {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aFoto; attribute float aBlask; varying vec4 vFoto; varying float vBlask;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoto = aFoto; vBlask = aBlask;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vFoto; varying float vBlask; uniform float uLamps; ${FOTO_GLSL}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\nif (uFoto < 0.5) discard; diffuseColor.rgb = fotoLook(fotoTex(vFoto.xy, dFdx(vFoto.xy), dFdy(vFoto.xy)), vFoto.zw, fwidth(vFoto.zw));')
-      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * (vBlask > 1.5 ? vBlask - 2. : vBlask * (0.06 + uLamps)); outgoingLight = fotoGlass(outgoingLight, vFoto.zw, vViewPosition, normal);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * (vBlask > 1.5 ? vBlask - 2. : vBlask * (0.06 + uLamps)); if (vBlask < 1.5 && vBlask > 0.01) outgoingLight = fotoCap(outgoingLight, uLamps); outgoingLight = fotoGlass(outgoingLight, vFoto.zw, vViewPosition, normal);\n#include <opaque_fragment>');
   };
   return shared;
 }

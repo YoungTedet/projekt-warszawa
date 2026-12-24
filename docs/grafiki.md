@@ -79,7 +79,7 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 | Red Bull | Red Calf | jeszcze nie wół | jw. |
 | Netflix | NIEFLIX | ogląda tylko pies | jw. |
 | Wedel | Wróbel | ćwierć tabliczki | jw., duży ekran na rotundzie Złotych Tarasów |
-| Lussi Kebab & Bar | Kebab Lessi | „less” znaczy mniej: „Kebab i nic więcej”; litera I to rożen | cała budka przy al. Jerozolimskich |
+| Lussi Kebab & Bar | Kebab Lessi | „less” znaczy mniej: „Kebab i nic więcej”; obok nazwy mały rożen | cała budka przy al. Jerozolimskich |
 | InPost | OutPost | paczka odlatuje | jw., furgonetka |
 | Orange | grapefruit | kwadratowy owoc | jw., salon przy Marszałkowskiej i kiosk w przejściu: szyld, witryna |
 | Decathlon | Dekatlenek | wszystkie sporty naraz | jw. |
@@ -149,6 +149,11 @@ Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (
 
 Budka stoi na obrysie OSM `w237839064`: `src/landmarks/lessi.js` (bryły, stoliki, ludzie) i `decor/lessi.js` (szyldy, wnętrze, światło, para). Układy: `scripts/grafiki/lessi.py`. Prawdziwą nazwę z OSM zamienia `INNA_NAZWA` w `src/data/sieci.js`.
 Układ budki (ciemna attyka, kasetony na narożach, daszek, okno od Alej, lodówka obok) według zdjęcia obejrzanego jako wzór, nieużytego w grze: Wikimedia Commons, „Bar lussi i wschodni pawilon.jpg”, Panek, 11.04.2024, CC BY-SA 4.0. Ceny, hasła i znak są zmyślone, podobnie wnętrze, tył i wschodnia ściana.
+
+## Przejścia podziemne i jasność nocą
+
+Lokale w przejściach to lista `LOKALE` w `src/underground/druk.js`: 45 nazw na 81 lokali. Sieci biorą znak z atlasu (`ZNAK`), reszta to zmyślone kioski z napisem rysowanym kodem.
+Nocą świecące szyldy, plakaty i ekrany na ulicy przechodzą przez `fotoCap()` w `src/world/grafiki.js`: jasność ma granicę wspólną dla wszystkich barw, więc czerwień nie różowieje.
 
 ## Pola atlasu
 

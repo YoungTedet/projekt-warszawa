@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import earcut from 'earcut';
 import { Mesh3, K, stationMaterial } from './metro-mesh.js';
 import { ST } from './metro-frame.js';
-import { Print, CELL, SHOPS, SHOP_FOTO } from './druk.js';
+import { Print, CELL, LOKALE } from './druk.js';
 import { fotoFit, fotoOn, LOOK } from '../world/grafiki.js';
 import { PLAKATY, SZEROKIE, EKRANY, DOL, hang } from '../data/grafiki.js';
 import { underground, AREA } from './plan.js';
@@ -42,7 +42,7 @@ const BOARDS = [
 
 function build() {
   const { levels, pieces, lamps } = underground(), mine = pieces.filter((p) => p.look && p.look !== 'metro');
-  const zone = (z, x = 400) => (x < 255 ? 3 : z < 0 ? 0 : z < 212 ? 1 : 2), M = [0, 1, 2, 3].map(() => new Mesh3()), T = [0, 1, 2, 3].map(() => new Print()), S = new Mesh3(), far = new Mesh3(); let shopNo = 0;
+  const zone = (z, x = 400) => (x < 255 ? 3 : z < 0 ? 0 : z < 212 ? 1 : 2), M = [0, 1, 2, 3].map(() => new Mesh3()), T = [0, 1, 2, 3].map(() => new Print()), S = new Mesh3(), far = new Mesh3(); let shopNo = 0, lokal = 0;
   const mid = (r) => r.reduce((s, p) => [s[0] + p[0] / r.length, s[1] + p[1] / r.length], [0, 0]);
   const put = (m, a, b, n, y0, y1, c, k = 0, p = 0, out = 0) => { const L = len(a, b); if (L < 0.005) return; const s = ST(...a)[0] + ST(...a)[1], P = (q, y) => [q[0] + n[0] * out, y, q[1] + n[1] * out], A = Array.isArray(y0) ? y0 : [y0, y0], B = Array.isArray(y1) ? y1 : [y1, y1]; m.quad([P(a, A[0]), P(b, A[1]), P(b, B[1]), P(a, B[0])], [n[0], 0, n[1]], c, [[s, A[0]], [s + L, A[1]], [s + L, B[1]], [s, B[0]]], k, p); };
   const flatQ = (m, a, b, c, d, y, col, up = 1, k = 0, p = 0) => m.quad([a, b, c, d].map(([x, z]) => [x, y, z]), [0, up, 0], col, [a, b, c, d], k, p);
@@ -69,15 +69,15 @@ function build() {
     return 'granite';
   };
   const shop = (m, t, u, w, n, y, h, wine) => {
-    const s = (shopNo++ * 7) % SHOPS.length, [x, cy, cw, ch] = CELL.shop(s), f = 66 / ch, yb = y + h * (1 - f); // szyld wystaje przed witrynę
-    print(t, u(0.06), u(w - 0.06), n, y + 0.03, yb, [x, cy + 66, cw, ch - 66], 0.75, 0.03); ledge(m, u(0.03), u(w - 0.03), n, 0.16, yb, y + h, C.black); print(t, u(0.05), u(w - 0.05), n, yb + 0.01, y + h - 0.01, [x, cy, cw, 63], 0.8, 0.17);
-    if (SHOP_FOTO[s]) { // plakat na szybie obok drzwi
-      const [p, q] = left(u(0.06), u(w - 0.06), n), N = 3 + (s % 2), k = s % N ? 0 : N - 1, W = w - 0.12, c = (7 + ((k + 0.5) * (cw - 14)) / N - 3.5) / cw, pw = Math.min(0.78, (W / N) * 0.82), mid = y + 0.03 + (yb - y) * 0.52, e = pw / 2 / W; t.wall(lerp(p, q, c - e), lerp(p, q, c + e), mid - pw * 0.75, mid + pw * 0.75, CELL.tall(s % 6), 0.7, 0.045, 0, 1, SHOP_FOTO[s]);
+    shopNo++; const id = (lokal++ * 17) % LOKALE.length, { in: s, foto, znak } = LOKALE[id], [x, cy, cw, ch] = CELL.shop(s), f = 66 / ch, yb = y + h * (1 - f); // szyld wystaje przed witrynę
+    print(t, u(0.06), u(w - 0.06), n, y + 0.03, yb, [x, cy + 66, cw, ch - 66], 0.5, 0.03); ledge(m, u(0.03), u(w - 0.03), n, 0.16, yb, y + h, C.black); print(t, u(0.05), u(w - 0.05), n, yb + 0.01, y + h - 0.01, CELL.band(id), 0.5, 0.17); if (znak) { const [p, q] = left(u(0), u(w), n), e = Math.min(0.44, ((h * f - 0.03) * 2) / w); t.wall(lerp(p, q, 0.5 - e), lerp(p, q, 0.5 + e), yb + 0.015, y + h - 0.015, CELL.white, 0.5, 0.176, 0, 1, znak); }
+    if (foto) { // plakat na szybie obok drzwi
+      const [p, q] = left(u(0.06), u(w - 0.06), n), N = 3 + (s % 2), k = s % N ? 0 : N - 1, W = w - 0.12, c = (7 + ((k + 0.5) * (cw - 14)) / N - 3.5) / cw, pw = Math.min(0.78, (W / N) * 0.82), mid = y + 0.03 + (yb - y) * 0.52, e = pw / 2 / W; t.wall(lerp(p, q, c - e), lerp(p, q, c + e), mid - pw * 0.75, mid + pw * 0.75, CELL.tall(s % 6), 0.5, 0.045, 0, 1, foto);
     }
     for (const e of [0.06, w - 0.06]) ledge(m, u(e - 0.05), u(e + 0.05), n, 0.1, y, yb, wine ? C.wine : 0xd5d7d6, K.steel); if (wine) ledge(m, u(0), u(w), n, 0.12, y, y + 0.28, C.wine);
   };
-  const front = (m, t, a, b, n, y, top, look) => {
-    const L = len(a, b), h = Math.min(2.45, top - y - 0.22), cnt = Math.max(1, Math.round((L - 0.2) / 3.6)), w = (L - 0.2) / cnt, runs = []; let k = 0;
+  const front = (m, t, a, b, n, y, top, look) => { // przy muzeum lokale stoją między filarami
+    const L = len(a, b), h = Math.min(2.45, top - y - 0.22), cnt = look === 'muzeum' && L > 8 ? Math.round(L / 4.4) : Math.max(1, Math.round((L - 0.2) / 3.6)), w = (L - 0.2) / cnt, runs = []; let k = 0;
     for (let i = 0; i < cnt; i++) { const c = lerp(a, b, (0.1 + (i + 0.5) * w) / L), kind = what(c[0], c[1], n, look), last = runs.at(-1); if (last?.kind === kind) last.n++; else runs.push({ kind, i, n: 1 }); }
     for (const run of runs) {
       const from = 0.1 + run.i * w, W = run.n * w, u = (d) => lerp(a, b, (from + d) / L);
@@ -139,7 +139,7 @@ function build() {
   for (const [x, y] of BINS) { const m = M[zone(y)], [u, v] = ST(x, y); m.cyl(u, v, 0.2, Y, Y + 0.85, 0x4b5055, K.steel, 0, 14, true); m.cyl(u, v, 0.215, Y + 0.72, Y + 0.8, C.steel, K.steel, 0, 14); }
   for (const [i, back, c, d, W = 4.2] of BOARDS) { // tablica podwieszona pod sufitem, czytana przez idącego w stronę d
     const z = zone(c[1]), L = Math.hypot(...d), n = [-d[0] / L, -d[1] / L], s = [n[1], -n[0]], top = z ? TOP : -0.85, A = [c[0] - (s[0] * W) / 2, c[1] - (s[1] * W) / 2], B = [c[0] + (s[0] * W) / 2, c[1] + (s[1] * W) / 2], y0 = top - 0.52, y1 = top - 0.17;
-    ledge(M[z], A, B, [-n[0], -n[1]], 0.09, y0, y1, 0xd9dbda); print(T[z], A, B, n, y0, y1, CELL.sign(i), 1, 0.01); print(T[z], A, B, [-n[0], -n[1]], y0, y1, CELL.sign(back), 1, 0.1); for (const k of [0.12, 0.88]) { const p = lerp(A, B, k); M[z].bar([p[0], y1, p[1]], [p[0], top, p[1]], 0.012, C.steel, K.steel, 4); }
+    ledge(M[z], A, B, [-n[0], -n[1]], 0.09, y0, y1, 0xd9dbda); print(T[z], A, B, n, y0, y1, CELL.sign(i), 0.7, 0.01); print(T[z], A, B, [-n[0], -n[1]], y0, y1, CELL.sign(back), 0.7, 0.1); for (const k of [0.12, 0.88]) { const p = lerp(A, B, k); M[z].bar([p[0], y1, p[1]], [p[0], top, p[1]], 0.012, C.steel, K.steel, 4); }
   }
   { const a = [442.7, 241.0], b = [442.7, 243.4], n = [-1, 0]; put(M[2], a, b, n, Y, Y + 2.1, 0x141517, 0, 0, 0.02); ledge(M[2], a, b, n, 0.12, Y + 2.15, Y + 2.6, 0x1c3f94); print(T[2], a, b, n, Y + 2.16, Y + 2.59, CELL.exit, 1, 0.13); // toalety: drzwi i szyld, wnętrza nie ma
     for (const z of [241.0, 242.2, 243.4]) M[2].bar([442.66, Y, z], [442.66, Y + 2.12, z], 0.03, C.steel, K.steel, 4); lamps.push([442.4, TOP - 0.1, 242.2, 0.6]); }

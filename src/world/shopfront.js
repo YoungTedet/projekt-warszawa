@@ -152,7 +152,7 @@ function shopMaterial() {
         else if (code == 0) extra = uLamps * vB.x;
         else if (code == 5) { float v = vA.x, wv = sw.x; diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb, mix(smoothstep(0.5 - wv, 0.5 + wv, abs(fract(v) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., wv))); extra = 0.10 * uLamps; }
         diffuseColor.a = 1.;`)
-      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * extra;
+      .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * extra; if (extra > 0. && code != 1 && code != 4) outgoingLight = fotoCap(outgoingLight, uLamps);
         if (glassy > 0.004) { outgoingLight = mix(outgoingLight, inner, glassy); float sDet = 1. - smoothstep(0.1, 0.5, max(sw.x, sw.y)); vec2 at = vec2(dot(vP.xz, vec2(-sN.z, sN.x)), vP.y);
           outgoingLight = gReflect(outgoingLight, vP, sN, gBend(sN, sCell, at, sdS, 0.006, sDet, sDet), glassy, vec4(0.96, 0.98, 1., 0.10), length(fwidth(sV)) * 0.7, kwLit, sDet); }
         diffuseColor.a = alpha;
@@ -213,7 +213,7 @@ function shopFront(mb, fine, s, names) {
   const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B); };
   const shift = r(7) < 0.6 ? 0 : Math.max(0, W - tw(F * 0.92) * wide / 2 - 0.15) * (r(7) < 0.8 ? -1 : 1);
   if (st === 0 || st === 2 || st === 3) {
-    const plate = st === 2 ? frame : st === 3 ? (r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = logo ? 0.06 : st === 0 && lit > 0.8 ? 0.45 : 0;
+    const plate = st === 2 ? frame : st === 3 ? (r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = logo ? 0.3 : st === 0 && lit > 0.8 ? 0.45 : 0;
     mb.box(-E, E, s.H, top, 0, st === 2 ? 0.16 : 0.12, plate, [glow, 0, 0, 0]); const tall = /ccc|slon/.test(logo) ? 4 : 5, zw = Math.min(W, (F - 0.03) * tall / 2);
     if (logo) mb.text(-zw, zw, s.H + F / 2 - zw / tall, s.H + F / 2 + zw / tall, 0.128, plate, fotoCrop(logo, tall), CODE.FOTO, [0.3, 0, 0, 0]);
     else put(mb, shift, s.H + F / 2, F * 0.92, st === 2 ? 0.168 : 0.128, plate, CODE.PLATE, [st === 2 ? lit * 0.4 : Math.max(0.5, lit), pack(ink), glow, 0]);
