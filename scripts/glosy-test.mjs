@@ -89,12 +89,26 @@ ok('głośniki słychać tylko na stacji', metroK(onMetro) === 1 && metroK({ ...
 
 // ---------- dymki ----------
 {
-  const { arrange, linger, project, Dymki } = await import('../src/ui/dymki.js'), W = 1280, H = 720; let clash = 0, off = 0, n = 0; const rnd = seeded(5);
+  const { arrange, linger, project, away, watched, Dymki } = await import('../src/ui/dymki.js'), W = 1280, H = 720; let clash = 0, off = 0, n = 0; const rnd = seeded(5);
   for (let i = 0; i < 4000; i++) { const l = [0, 1].map(() => ({ ax: rnd() * W, ay: 150 + rnd() * 450, w: 170 + rnd() * 190, h: 40 + rnd() * 70, d: 2 + rnd() * 18 })); arrange(l, W, H); const [a, b] = l; n++; if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1) clash++; if (l.some((q) => q.x < 0 || q.x + q.w > W || q.y < 0 || q.y + q.h > H)) off++; }
   ok('dwa dymki się nie zasłaniają i mieszczą na ekranie', !clash && !off, `${clash} zderzeń, ${off} poza ekranem z ${n}`);
   ok('zapas na doczytanie jest krótki i dłuższy dla szybkich kwestii', linger(20, 3) === 0.6 && linger(120, 5) > 1.5 && linger(157, 3) <= 1.8);
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], cam = { matrixWorldInverse: { elements: I }, projectionMatrix: { elements: [1, 0, 0, 0, 0, 1.78] } }, p = project(cam, { x: 1, y: 1, z: -5 }, W, H), q = project(cam, { x: -1, y: 0, z: 5 }, W, H); ok('rzut głowy: w prawo i w górę, za plecami poza kadrem', p.x > W / 2 && p.y < H / 2 && p.front && !q.front && !q.right);
+  { let seen = true, flips = 0; for (let i = 0; i < 400; i++) { const now = watched(seen, 0.56 + 0.1 * Math.sin(i * 0.7), 18 + 1.8 * Math.sin(i * 0.31)); if (now !== seen) flips++; seen = now; } ok('dymek nie miga na granicy patrzenia i odległości', flips <= 1, `${flips} zmian`); ok('dymek tylko, gdy patrzymy na rozmówców', watched(false, away(p, W, H), 5) && !watched(true, away(q, W, H), 5) && !watched(false, 0.1, 30) && !watched(true, 0.9, 5)); }
   const hid = (x, z) => Dymki.prototype.hidden.call({ blocked: (a) => Math.abs(a - 5) < 0.25 }, { x: 0, y: 1.6, z: 0 }, { x, y: 1.6, z }); ok('ściana chowa dymek, a brak ściany nie', hid(9, 0) && !hid(4, 0) && Dymki.prototype.hidden.call({ blocked: () => false }, { x: 0, y: 1.6, z: 0 }, { x: 1, y: -12, z: 0 }));
+}
+
+// ---------- okrzyki ----------
+{
+  const run = (mild, spec, after = () => 0) => {
+    const said = [], rnd = seeded(11); let live = null, over = 0; const L = new Lektor({ has: (id) => LINES.has(id), rand: rnd, play: (job) => { if (job.shout) { if (live && !live.done) over++; live = { done: false, end: L.t + 1.4, open: 0.5 }; said.push([job.ids[0], job.shout, L.t]); return live; } return { done: true }; } }); L.mild = mild; let leaps = 0;
+    for (let i = 0; i < 6000; i++) { if (live && L.t >= live.end) live.done = true; const who = spec(i, rnd), actors = []; if (i % 30 === 0) for (const w of who) { leaps++; actors.push({ live: true, x: 2, y: 0, z: 0, ang: 0, clip: 'idle', talk: null, who: w, dodge: { stage: 'go', T: { v: 6 } } }); } L.update(0.1, { me: { x: 0, y: 0, z: 0 }, board: true, v: 6, actors, skater: { state: 'ride', score: after(i), v: 6 }, falls: 0 }); }
+    return { said, over, leaps };
+  }, crowd = (i, r) => [{ woman: r() < 0.5, age: 0.24 + r() * 0.76 }], A = run(false, crowd), M = run(true, crowd), kid = run(false, () => [{ woman: false, age: 0.1 }]), F = run(false, (i, r) => [{ woman: r() < 0.5, age: 0.28 }], (i) => i * 50), nr = (id) => +id.split('.')[1];
+  ok('okrzyki: woła większość odskakujących blisko, nigdy dwie osoby naraz', !A.over && A.said.length > 0.5 * A.leaps, `${A.said.length} z ${A.leaps}`); ok('okrzyk nie wraca od razu', A.said.every(([id, , t], i) => !A.said.slice(0, i).some(([b, , u]) => nr(b) === nr(id) && t - u < 13)));
+  ok('okrzyk pasuje do płci, a „zawał” wołają tylko starsze kobiety', A.said.every(([id, a]) => { const l = LINES.get(id); return (l.plec === 'k') === a.who.woman && (nr(id) !== 4 || (a.who.woman && a.who.age > 0.7)) && (nr(id) !== 7 || a.who.woman); })); ok('dzieci nie wołają, bez triku nikt nie chwali', !kid.said.length && !A.said.some(([id]) => nr(id) === 8) && F.said.some(([id]) => nr(id) === 8));
+  ok('„Bez przekleństw” podmienia okrzyki', M.said.length > 60 && M.said.every(([id]) => !/kurwa|pierdol|debil/i.test(LINES.get(id).tekst)) && A.said.some(([id]) => /kurwa/i.test(LINES.get(id).tekst)));
+  const T = TALKS.find((r) => r.id === '57'); ok('ukraińska kwestia ma osobno tekst i tłumaczenie', caption({ scene: true, ids: ['rozmowa.57.01'] }, 0).pl === T.kwestie[0].pl && caption({ scene: true, ids: ['rozmowa.57.01.czysta'] }, 0).pl === T.kwestie[0].zamiastPl);
 }
 
 // ---------- odtwarzanie ----------

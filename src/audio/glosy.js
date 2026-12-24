@@ -6,7 +6,7 @@ import stops from '../data/glosy/przystanki.json' with { type: 'json' };
 
 const PL = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z' };
 export const slug = (s) => String(s).toLowerCase().replace(/[ąćęłńóśźż]/g, (c) => PL[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const STOPS = stops, SPEAKERS = zap.mowcy, TALKS = roz.rozmowy, SPOTS = roz.miejsca, REACTIONS = roz.reakcje; // reakcje: chwila → [{ id, kto, plec, wiek: [od, do], teksty }]
+export const STOPS = stops, SPEAKERS = zap.mowcy, TALKS = roz.rozmowy, SPOTS = roz.miejsca, REACTIONS = roz.reakcje, SHOUTS = roz.okrzyki ?? []; // reakcje: chwila → [{ id, kto, plec, wiek: [od, do], teksty }]
 
 // Wszystkie kwestie pod nazwą pliku: { id, grupa, tekst, mowa, kto, plec, wiek, ton, jezyk, stan, pl }. mowa = zapis dla syntezatora.
 export const LINES = new Map();
@@ -18,14 +18,19 @@ for (const [grupa, { mowca, teksty }] of Object.entries(zap.grupy)) for (const [
 const nn = (i) => String(i + 1).padStart(2, '0');
 export const talkId = (r, i) => `rozmowa.${r.id}.${nn(i)}`;
 export const reactionId = (chwila, t) => `reakcja.${chwila}.${t.nr}`;
-const clean = (id, q, l) => { put({ id, tekst: q.tekst, mowa: q.mowa ?? q.tekst, ...l }); if (q.zamiast) put({ id: `${id}.czysta`, tekst: q.zamiast, mowa: q.zamiast.replace(/^…\s*/, ''), ...l }); };
+const clean = (id, q, l) => { put({ id, tekst: q.tekst, mowa: q.mowa ?? q.tekst, pl: q.pl, ...l }); if (q.zamiast) put({ id: `${id}.czysta`, tekst: q.zamiast, pl: q.zamiastPl, mowa: q.zamiast.replace(/^…\s*/, ''), ...l }); };
 export const addTalk = (r) => r.kwestie.forEach((q, i) => clean(talkId(r, i), q, { grupa: 'rozmowa', ...r.osoby[q.o], mowca: `${r.id}/${q.o}`, jezyk: r.jezyk ?? 'pl', stan: r.stan }));
 TALKS.forEach(addTalk);
 for (const [chwila, typy] of Object.entries(REACTIONS)) for (const q of typy) for (const t of q.teksty) clean(reactionId(chwila, t), t, { grupa: `reakcja.${chwila}`, kto: q.kto, plec: q.plec, wiek: q.wiek, ton: q.ton, mowca: `reakcja/${q.id}`, jezyk: 'pl', stan: q.stan });
 
+// Okrzyk przed deską: `okrzyk.<numer>.<głos>`; ten sam tekst ma kilka głosów.
+export const shoutId = (q, g) => `okrzyk.${q.nr}.${g.id}`;
+for (const q of SHOUTS) for (const g of q.glosy) clean(shoutId(q, g), q, { grupa: 'okrzyk', kto: g.wiek[0] >= 60 ? (g.plec === 'k' ? 'Starsza pani' : 'Starszy pan') : g.plec === 'k' ? 'Kobieta' : 'Mężczyzna', plec: g.plec, wiek: g.wiek, ton: 'przestraszony, głośny', mowca: `okrzyk/${g.id}`, jezyk: 'pl', stan: q.stan });
+
 // Pliki całej rozmowy; null, gdy któregoś brakuje. mild: kwestie z wersją bez przekleństw podmienia na nią, reszta rozmowy jest wspólna.
 const file = (id, q, mild, has) => { const f = mild && q.zamiast ? `${id}.czysta` : id; return has(f) ? f : null; };
 export function talkFiles(r, has, mild = false) { const out = r.kwestie.map((q, i) => file(talkId(r, i), q, mild, has)); return out.includes(null) ? null : out; }
+export const shoutFile = (q, g, has, mild = false) => file(shoutId(q, g), q, mild, has);
 export const reactionFiles = (chwila, q, has, mild = false) => q.teksty.map((t) => file(reactionId(chwila, t), t, mild, has)).filter(Boolean);
 // Cisza przed kwestią i (s): z danych albo z końca poprzedniej. Po pytaniu odpowiedź pada po chwili, po wykrzykniku od razu.
 export function pauseOf(r, i) { const q = r.kwestie[i], w = r.kwestie[i - 1]; if (q.pauza !== undefined) return q.pauza; if (!w) return 0.05; return (w.o === q.o ? 0.55 : /!$/.test(w.tekst) ? 0.16 : /\?$/.test(w.tekst) ? 0.42 : 0.3) + ((i * 7) % 5) * 0.04; }
@@ -53,7 +58,7 @@ export function station(what, k, at = '') {
 
 // Ustawienie rozmówców [{ x, z, ang }] w miejscu p: krąg twarzami do środka, wolny od strony p.ang; obcy stoi krok dalej. null = ktoś, kto już tam jest (`stala`).
 export function layout(r, p) {
-  const ring = r.osoby.filter((o) => !o.stala && !o.obcy).length, side = r.osoby.filter((o) => o.obcy).length, gap = r.osoby.some((o) => o.stala || o.obcy) ? 1 : 0, n = ring + gap, R = n < 2 ? 0 : [0.46, 0.62, 0.72, 0.85, 1][n - 2]; let a = 0, b = 0; // gap: wolne miejsce w kręgu od strony obcego lub lady
+  const ring = r.osoby.filter((o) => !o.stala && !o.obcy).length, side = r.osoby.filter((o) => o.obcy).length, gap = r.osoby.some((o) => o.stala || o.obcy) ? 1 : 0, n = ring + gap, R = r.krag ?? (n < 2 ? 0 : [0.46, 0.62, 0.72, 0.85, 1][n - 2]); let a = 0, b = 0; // gap: wolne miejsce w kręgu od strony obcego lub lady
   if (p.lawka && r.postawa === 'siedzi') { let k = 0, s = 0; const n = r.osoby.length, c = Math.cos(p.ang), q = Math.sin(p.ang); return r.osoby.map(() => { const i = k++; if (i < 2) { const u = i ? 0.38 : -0.38; return { x: p.x - q * u, z: p.z + c * u, ang: p.ang + (i ? -0.3 : 0.3), sit: true }; } const u = (s++ - (n - 3) / 2) * 0.7; return { x: p.x + c * 1.45 - q * u, z: p.z + q * 1.45 + c * u, ang: p.ang + Math.PI }; }); } // dwie osoby na ławce, kolejne stoją przed nią
   return r.osoby.map((o) => {
     if (o.stala) return null; let t, d; if (o.obcy) { t = p.ang + (b++ - (side - 1) / 2) * 0.5; d = o.dal ?? Math.max(R + 0.75, 1.3); } else { t = p.ang + (2 * Math.PI * (a++ + (gap ? 1 : 0.5))) / n; d = R; }

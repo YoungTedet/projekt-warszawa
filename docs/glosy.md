@@ -14,6 +14,10 @@ O czym rozmawiają przechodnie, decyduje Tadeusz. Wpisów ze stanem `szkic` nie 
 
 Pola rozmowy: `kiedy` to `rozmowa`, `telefon` albo `trik`; `gdzie` to nazwa z `miejsca` (brak pola oznacza dowolne miejsce, z przechodniami z tłumu); `noc` ogranicza scenę do nocy. Osoby mają płeć (`k`, `m`) i wiek w latach. `obcy` stoi krok dalej, a `stala` to ktoś, kto już jest na miejscu, np. sprzedawca. `pauza` przy kwestii to cisza przed nią w sekundach. Kwestia z samym wielokropkiem jest pauzą i nie ma nagrania.
 
+Rozmowa w innym języku ma `jezyk`, a przy kwestiach `pl` i `zamiastPl` (polskie tłumaczenie, mniejszym drukiem pod tekstem). `krag` to promień grupy, `deska` osoby: `obok` (leży przy nogach) albo `stoi` (osoba stoi na niej), a `trik` przy kwestii wskazuje osobę, która rusza na desce i ląduje kickflipa na początku następnej kwestii.
+
+Okrzyki (`okrzyki`) mają tekst i listę głosów z płcią i wiekiem; plik to `okrzyk.<numer>.<głos>.mp3`.
+
 `zamiast` to wersja bez przekleństw. Ma osobne nagranie z końcówką `.czysta`, a opcja „Bez przekleństw” podmienia tylko takie kwestie i ich napisy.
 
 Miejsce ma `x`, `z`, opcjonalnie `y` (poziom posadzki pod ziemią) i `ang`: kierunek, z którego podchodzi obcy albo gdzie jest lada. Rozmowa bez wpisu miejsca w `miejsca` czeka i nie jest odtwarzana.
@@ -29,6 +33,7 @@ Miejsce ma `x`, `z`, opcjonalnie `y` (poziom posadzki pod ziemią) i `ang`: kier
 | Dworzec Centralny | opóźnienie | gdy kurs ma `late` w `dworzec-ruch.js` |
 | Tramwaje i autobusy | linia, kierunek, przystanek, następny przystanek | otwarcie drzwi |
 | Obok gracza na desce | reakcja na glebę, w ok. 65% przypadków | 0,5–1,5 s po upadku; mówi świadek zwrócony w stronę gracza, czasem także drugi |
+| Obok gracza na desce | okrzyk odskakującego, w większości bliskich lub szybkich przejazdów | w chwili odskoku; nigdy dwa naraz, ten sam tekst najwcześniej po 14 s; „O, ładnie!” tylko młodzi i tylko tuż po triku; dzieci nie wołają |
 
 - Najwięcej trzy głosy naraz, po jednym na każde głośniki i jedna rozmowa.
 - Ta sama rozmowa lub ogólny komunikat wraca najwcześniej po 15 minutach, a wcześniej lecą inne rozmowy z tego miejsca. Między rozmowami jest 8–20 s przerwy.
@@ -47,8 +52,8 @@ Miejsce ma `x`, `z`, opcjonalnie `y` (poziom posadzki pod ziemią) i `ang`: kier
 - `src/audio/lektor.js`: kto i kiedy mówi; działa w Node.
 - `src/audio/voices.js`: wczytywanie i odtwarzanie, szyna `glosy` i pogłos `room` z `mixer.js`.
 - `src/audio/aktorzy.js`: postacie rozmówców. `src/audio/proba.js`: dźwięki zastępcze, adres `?glosy=proba` na serwerze deweloperskim.
-- `src/audio/pliki.js`: spis nagrań. `src/ui/dymki.js`: dymki nad głowami mówiących (zasięg `NEAR`, `FAR`, `SIDE`), `src/ui/napisy.js`: napisy na dole i wybór w Ustawieniach.
-- Suwak „Głosy” pojawia się w Ustawieniach dopiero, gdy są nagrania. „Treść rozmów” (dymki, napisy na dole, wyłączone) i „Bez przekleństw” są zawsze.
+- `src/audio/pliki.js`: spis nagrań. `src/ui/dymki.js`: dymki nad głowami mówiących (widać je tylko, gdy gracz patrzy na grupę: `NEAR`, `IN` pojawienie, `FAR`, `OUT` zniknięcie), `src/ui/napisy.js`: napisy na dole i wybór w Ustawieniach.
+- Suwak „Głosy” pojawia się w Ustawieniach dopiero, gdy są nagrania. „Treść rozmów” (dymki, napisy na dole, wyłączone), „Bez przekleństw” i „Tłumaczenie” są zawsze.
 - Bez nagrań (pusty katalog `glosy/`) zatwierdzone rozmowy i reakcje idą na samych dymkach, z czasem liczonym z długości tekstu.
 
 ## Nagrania
@@ -1122,8 +1127,44 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.56.15` | Masz sos na brodzie. Od Lessiego. | Patrycja | 26 | szeptany, podekscytowany | 33 |
 | `rozmowa.56.16` | No i chuj. …Norbert! Hej! Jak miło! Oddawaj czapkę. | Sandra | 26 | spanikowany, udający spokój | 51 |
 | `rozmowa.56.16.czysta` | No i trudno. …Norbert! Hej! Jak miło! Oddawaj czapkę. | Sandra | 26 | spanikowany, udający spokój | 53 |
+| `rozmowa.57.01` | Бля, ну майже!<br>Kurwa, no prawie! | Назар | 19 | uparty, zadyszany | 14 |
+| `rozmowa.57.01.czysta` | Блін, ну майже!<br>Kurde, no prawie! | Назар | 19 | uparty, zadyszany | 15 |
+| `rozmowa.57.02` | Ти це «майже» вже третій тиждень кажеш.<br>Od trzech tygodni mówisz to „prawie”. | Соня | 19 | ironiczny | 39 |
+| `rozmowa.57.03` | Бо дошка крива!<br>Bo deska jest krzywa! | Назар | 19 | uparty, zadyszany | 15 |
+| `rozmowa.57.04` | Дошка крива? Це ти кривий, бро.<br>Deska krzywa? To ty jesteś krzywy, bro. | Тьома | 20 | żartobliwy | 31 |
+| `rozmowa.57.05` | Ногу далі став. І не дивися на тих дівчат.<br>Dalej stawiaj nogę. I nie patrz na te dziewczyny. | Соня | 19 | ironiczny | 42 |
+| `rozmowa.57.06` | Я не дивлюся!<br>Nie patrzę! | Назар | 19 | uparty, zadyszany | 13 |
+| `rozmowa.57.07` | Дивишся. Ти вже двічі через них наїбнувся.<br>Patrzysz. Już dwa razy się przez nie wyjebałeś. | Тьома | 20 | żartobliwy | 42 |
+| `rozmowa.57.07.czysta` | Дивишся. Ти вже двічі через них гепнувся.<br>Patrzysz. Już dwa razy się przez nie wywaliłeś. | Тьома | 20 | żartobliwy | 41 |
+| `rozmowa.57.08` | Знімай давай. Зараз буде.<br>Nagrywaj. Zaraz będzie. | Назар | 19 | uparty, zadyszany | 25 |
+| `rozmowa.57.09` | У мене чотири відсотки.<br>Mam cztery procent baterii. | Соня | 19 | ironiczny | 23 |
+| `rozmowa.57.10` | Вистачить!<br>Wystarczy! | Назар | 19 | uparty, zadyszany | 10 |
+| `rozmowa.57.11` | На твій кікфліп? Тут павербанк треба.<br>Na twojego kickflipa? Tu trzeba powerbanku. | Соня | 19 | ironiczny | 37 |
+| `rozmowa.57.12` | О-о-о! Поїхав, поїхав!<br>Ooo! Pojechał, pojechał! | Тьома | 20 | żartobliwy | 22 |
+| `rozmowa.57.13` | Є-е-е! Бачили?! Бачили, бля?!<br>Jeeest! Widzieliście?! Widzieliście, kurwa?! | Назар | 19 | uparty, zadyszany | 29 |
+| `rozmowa.57.13.czysta` | Є-е-е! Бачили?! Ви це бачили?!<br>Jeeest! Widzieliście?! Widzieliście to?! | Назар | 19 | uparty, zadyszany | 30 |
+| `rozmowa.57.14` | …Телефон сів.<br>czytaj: Телефон сів.<br>…Telefon padł. | Соня | 19 | ironiczny | 12 |
+| `rozmowa.57.15` | Та ну нахуй!<br>No nie pierdol! | Назар | 19 | uparty, zadyszany | 12 |
+| `rozmowa.57.15.czysta` | Та ну ні!<br>No nie! | Назар | 19 | uparty, zadyszany | 9 |
+| `rozmowa.58.01` | Народ, я вчора диван купив. За тридцять злотих!<br>Ludzie, kupiłem wczoraj kanapę. Za trzydzieści złotych! | Даня | 20 | przejęty | 47 |
+| `rozmowa.58.02` | Який диван за тридцять злотих?<br>Jaka kanapa za trzydzieści złotych? | Ліза | 20 | rozbawiony | 30 |
+| `rozmowa.58.03` | Там було написано: «dywan, stan dobry».<br>Tam było napisane: „dywan, stan dobry”. | Даня | 20 | przejęty | 39 |
+| `rozmowa.58.04` | Даню… «Dywan» польською — це килим.<br>Dania… „Dywan” po polsku to nie kanapa. | Марк | 21 | spokojny, ciepły | 35 |
+| `rozmowa.58.05` | Та я вже, бля, зрозумів! Я з візком приїхав!<br>No już, kurwa, zrozumiałem! Przyjechałem z wózkiem! | Даня | 20 | przejęty | 44 |
+| `rozmowa.58.05.czysta` | Та я вже, блін, зрозумів! Я з візком приїхав!<br>No już, kurde, zrozumiałem! Przyjechałem z wózkiem! | Даня | 20 | przejęty | 45 |
+| `rozmowa.58.06` | І що ти зробив?<br>I co zrobiłeś? | Ліза | 20 | rozbawiony | 15 |
+| `rozmowa.58.07` | Забрав. Незручно ж було.<br>Wziąłem. Głupio mi było. | Даня | 20 | przejęty | 24 |
+| `rozmowa.58.08` | Тобто ти спиш на килимі?<br>Czyli śpisz na dywanie? | Марк | 21 | spokojny, ciepły | 24 |
+| `rozmowa.58.09` | Він м’який, до речі.<br>Miękki jest, tak w ogóle. | Даня | 20 | przejęty | 20 |
+| `rozmowa.58.10` | Я не можу, я зараз здохну.<br>Nie mogę, zaraz zdechnę. | Ліза | 20 | rozbawiony | 26 |
+| `rozmowa.58.11` | А я бабусі сказав, що тут на обід дають «owoce». Вона тепер думає, що нас годують капустою.<br>A ja powiedziałem babci, że tu na obiad dają owoce. Teraz myśli, że karmią nas kapustą. | Марк | 21 | spokojny, ciepły | 91 |
+| `rozmowa.58.12` | А як вона взагалі?<br>A jak ona się w ogóle ma? | Даня | 20 | przejęty | 18 |
+| `rozmowa.58.13` | Нормально. Питає, коли приїду.<br>W porządku. Pyta, kiedy przyjadę. | Марк | 21 | spokojny, ciepły | 30 |
+| `rozmowa.58.14` | А ти що?<br>A ty co? | Ліза | 20 | rozbawiony | 8 |
+| `rozmowa.58.15` | Кажу, що скоро. …Добре, погнали кататися.<br>Mówię, że niedługo. …Dobra, jedziemy pojeździć. | Марк | 21 | spokojny, ciepły | 41 |
+| `rozmowa.58.16` | Хто останній, той купує кебаб!<br>Kto ostatni, ten stawia kebaba! | Даня | 20 | przejęty | 30 |
 
-Razem: 635 plików, 21 768 znaków.
+Razem: 671 plików, 22 796 znaków.
 
 ### Reakcje na upadek deskorolkarza
 
@@ -1158,6 +1199,47 @@ Razem: 635 plików, 21 768 znaków.
 
 Razem: 26 plików, 932 znaków.
 
+### okrzyk
+
+| Plik | Tekst | Mówca | Wiek | Ton | Znaki |
+|---|---|---|---:|---|---:|
+| `okrzyk.1.radek` | Kurwa, uważaj! | Mężczyzna | 30–45 | przestraszony, głośny | 14 |
+| `okrzyk.1.radek.czysta` | Ej, uważaj! | Mężczyzna | 30–45 | przestraszony, głośny | 11 |
+| `okrzyk.1.klaudia` | Kurwa, uważaj! | Kobieta | 20–30 | przestraszony, głośny | 14 |
+| `okrzyk.1.klaudia.czysta` | Ej, uważaj! | Kobieta | 20–30 | przestraszony, głośny | 11 |
+| `okrzyk.1.gloss` | Kurwa, uważaj! | Mężczyzna | 18–28 | przestraszony, głośny | 14 |
+| `okrzyk.1.gloss.czysta` | Ej, uważaj! | Mężczyzna | 18–28 | przestraszony, głośny | 11 |
+| `okrzyk.2.maciejs` | Jak jedziesz, debilu?! | Mężczyzna | 35–50 | przestraszony, głośny | 22 |
+| `okrzyk.2.maciejs.czysta` | Jak jeździsz?! | Mężczyzna | 35–50 | przestraszony, głośny | 14 |
+| `okrzyk.2.anita` | Jak jedziesz, debilu?! | Kobieta | 40–55 | przestraszony, głośny | 22 |
+| `okrzyk.2.anita.czysta` | Jak jeździsz?! | Kobieta | 40–55 | przestraszony, głośny | 14 |
+| `okrzyk.2.oskar` | Jak jedziesz, debilu?! | Mężczyzna | 20–30 | przestraszony, głośny | 22 |
+| `okrzyk.2.oskar.czysta` | Jak jeździsz?! | Mężczyzna | 20–30 | przestraszony, głośny | 14 |
+| `okrzyk.3.adam` | Gdzie się, kurwa, pchasz?! | Mężczyzna | 40–55 | przestraszony, głośny | 26 |
+| `okrzyk.3.adam.czysta` | Gdzie się pchasz?! | Mężczyzna | 40–55 | przestraszony, głośny | 18 |
+| `okrzyk.3.julia` | Gdzie się, kurwa, pchasz?! | Kobieta | 35–50 | przestraszony, głośny | 26 |
+| `okrzyk.3.julia.czysta` | Gdzie się pchasz?! | Kobieta | 35–50 | przestraszony, głośny | 18 |
+| `okrzyk.3.bartosz` | Gdzie się, kurwa, pchasz?! | Mężczyzna | 20–35 | przestraszony, głośny | 26 |
+| `okrzyk.3.bartosz.czysta` | Gdzie się pchasz?! | Mężczyzna | 20–35 | przestraszony, głośny | 18 |
+| `okrzyk.4.babcia1` | Ja pierdolę, mało zawału nie dostałam! | Starsza pani | 65–99 | przestraszony, głośny | 38 |
+| `okrzyk.4.babcia1.czysta` | Matko, mało zawału nie dostałam! | Starsza pani | 65–99 | przestraszony, głośny | 32 |
+| `okrzyk.4.babcia2` | Ja pierdolę, mało zawału nie dostałam! | Starsza pani | 65–99 | przestraszony, głośny | 38 |
+| `okrzyk.4.babcia2.czysta` | Matko, mało zawału nie dostałam! | Starsza pani | 65–99 | przestraszony, głośny | 32 |
+| `okrzyk.5.babcia1` | Chodnik jest dla ludzi! | Starsza pani | 65–99 | przestraszony, głośny | 23 |
+| `okrzyk.5.edmund` | Chodnik jest dla ludzi! | Starszy pan | 65–99 | przestraszony, głośny | 23 |
+| `okrzyk.5.rachela` | Chodnik jest dla ludzi! | Kobieta | 35–50 | przestraszony, głośny | 23 |
+| `okrzyk.6.stary1` | Panie, tu się chodzi! | Starszy pan | 65–99 | przestraszony, głośny | 21 |
+| `okrzyk.6.irek` | Panie, tu się chodzi! | Mężczyzna | 40–55 | przestraszony, głośny | 21 |
+| `okrzyk.6.maja` | Panie, tu się chodzi! | Kobieta | 35–50 | przestraszony, głośny | 21 |
+| `okrzyk.7.babcia2` | Jezus Maria! | Starsza pani | 65–99 | przestraszony, głośny | 12 |
+| `okrzyk.7.jagna` | Jezus Maria! | Kobieta | 40–55 | przestraszony, głośny | 12 |
+| `okrzyk.7.zosia` | Jezus Maria! | Kobieta | 20–30 | przestraszony, głośny | 12 |
+| `okrzyk.8.kacper` | O, ładnie! | Mężczyzna | 18–28 | przestraszony, głośny | 10 |
+| `okrzyk.8.lidia` | O, ładnie! | Kobieta | 18–28 | przestraszony, głośny | 10 |
+| `okrzyk.8.patryk` | O, ładnie! | Mężczyzna | 18–28 | przestraszony, głośny | 10 |
+
+Razem: 34 plików, 653 znaków.
+
 ### Suma znaków
 
 | Część | Pliki | Znaki |
@@ -1165,8 +1247,8 @@ Razem: 26 plików, 932 znaków.
 | Metro | 10 | 678 |
 | Dworzec | 144 | 3523 |
 | Tramwaje i autobusy | 96 | 2356 |
-| Rozmowy i reakcje | 661 | 22 700 |
+| Rozmowy i reakcje | 697 | 23 728 |
 | W tym niezatwierdzone szkice | 250 | 6557 |
-| **Razem** | **911** | **29 257** |
+| **Razem** | **981** | **30 938** |
 
 <!-- spis: koniec -->

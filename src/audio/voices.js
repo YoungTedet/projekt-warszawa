@@ -11,7 +11,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const names = (urls) => new Map(Object.entries(urls).map(([p, url]) => [p.split('/').pop().replace(/\.\w+$/, ''), url]).filter(([id]) => LINES.has(id)));
 
 // Kwestie do pokazania bez nagrań: zatwierdzone rozmowy i reakcje, bez zapowiedzi.
-export const spoken = () => new Map([...LINES.values()].filter((l) => l.stan === 'gotowe' && /^(rozmowa|reakcja)/.test(l.id)).map((l) => [l.id, l.id]));
+export const spoken = () => new Map([...LINES.values()].filter((l) => l.stan === 'gotowe' && /^(rozmowa|reakcja|okrzyk)/.test(l.id)).map((l) => [l.id, l.id]));
 
 // Głośność i strona głosu względem słuchacza (yaw jak w grze).
 export function hear(p, me) {
@@ -43,7 +43,7 @@ export class Voices {
     if (job.scene) this.turn(v, v.i, 0); else Promise.all(job.ids.map((id) => this.load(id))).then((list) => { if (v.done) return; if (list.some((b) => !b) || this.late(v)) { this.end(v); return; } let t = this.sound.ctx.currentTime + 0.05; list.forEach((b, i) => { t = this.part(v, i, b, t) + GAP; }); });
     return v;
   }
-  late(v) { return this.lektor.t > v.job.until + 3; } // nagrania doszły za późno
+  late(v) { return this.lektor.t > v.job.until + (v.job.slack ?? 3); } // nagrania doszły za późno
   // Kwestia i ma zacząć się w chwili t; następna wczytuje się od razu.
   turn(v, i, t) {
     const { ids, first = 0 } = v.job; v.wait = true; if (ids[i + 1]) this.load(ids[i + 1]);
@@ -53,7 +53,7 @@ export class Voices {
     const x = this.sound.ctx, { mixer } = this.sound, s = x.createBufferSource(), g = x.createGain(), p = x.createStereoPanner(), from = v.job.src(i) ?? v.last[i], q = hear(from, this.me); s.buffer = buffer; let head = s;
     if (from?.k !== undefined || from?.train !== undefined) for (const [type, f] of [['highpass', 320], ['lowpass', 4600]]) { const e = x.createBiquadFilter(); e.type = type; e.frequency.value = f; head = head.connect(e); } // głośnik stacyjny
     g.gain.value = q.g; p.pan.value = q.pan; head.connect(g).connect(p).connect(mixer.bus.glosy); if (v.job.room && mixer.room) p.connect(mixer.room);
-    s.onended = () => { g.disconnect(); p.disconnect(); }; s.start(t); v.parts.push({ i, s, g, p, mouth: v.job.scene ? buffer.mouth ?? null : null, silent: true, t0: t, t1: t + buffer.duration }); return t + buffer.duration;
+    s.onended = () => { g.disconnect(); p.disconnect(); }; s.start(t); v.parts.push({ i, s, g, p, mouth: v.job.scene || v.job.shout ? buffer.mouth ?? null : null, silent: true, t0: t, t1: t + buffer.duration }); return t + buffer.duration;
   }
   end(v, fade = 0) {
     if (v.done) return; v.done = true; this.playing.delete(v); const t = this.sound.ctx.currentTime; if (v.job.person && v.parts.some((q) => q.t1 > t)) this.hush(v.job);
@@ -69,7 +69,7 @@ export class Voices {
         if (now > t - 0.3) this.turn(v, last.i + 1, t); } // pauza ujemna: następny wchodzi w słowo
       if (v.parts.length > 2 && job.scene) v.parts = v.parts.filter((p) => p === last || now < p.t1); let q = null; for (const p of v.parts) if (now >= p.t0) q = p;
       for (const p of v.parts) {
-        if (now > p.t1) continue; const src = job.src(p.i); if (src) v.last[p.i] = src; else v.over = true; const h = hear(src ?? v.last[p.i], this.me); if (h.g > 0.01 && now >= p.t0) p.silent = false; if (now >= p.t0 && !p.said) { p.said = true; if (job.person) this.say({ group: job, ...caption(job, p.i), mood: job.mood?.(p.i), dur: p.t1 - now, src: () => job.head(p.i) }); } // mówiący zniknął: kończy kwestię tam, gdzie był
+        if (now > p.t1) continue; const src = job.src(p.i); if (src) v.last[p.i] = src; else v.over = true; const h = hear(src ?? v.last[p.i], this.me); if (h.g > 0.01 && now >= p.t0) p.silent = false; if (now >= p.t0 && !p.said) { p.said = true; if (job.person) this.say({ group: job, ...caption(job, p.i), mood: job.mood?.(p.i), dur: p.t1 - now, src: () => job.head(p.i), all: job.heads }); } // mówiący zniknął: kończy kwestię tam, gdzie był
         p.g.gain.setTargetAtTime(h.g, now, src?.k !== undefined ? 0.4 : 0.12); p.p.pan.setTargetAtTime(h.pan, now, 0.06); if (p === q) p.level = h.g;
       }
       v.loud = !!q && now < q.t1; v.open = !v.loud ? 0 : q.mouth ? (q.mouth[((now - q.t0) * 50) | 0] ?? 0) / 255 : undefined; if (v.loud) near = Math.max(near, q.level); if (!q) continue; v.i = q.i; if (!v.loud) continue;
@@ -81,5 +81,5 @@ export class Voices {
 // Napis: rozmowa po jednej kwestii, zapowiedź w całości.
 export function caption(job, i) {
   const l = LINES.get(job.ids[i]); if (!job.scene) return { kto: l.kto, tekst: job.ids.map((id) => LINES.get(id).tekst).join(' ').replace(/^./, (c) => c.toUpperCase()) };
-  return { kto: l.kto, tekst: l.pl ? `${l.tekst} (${l.pl})` : l.tekst };
+  return { kto: l.kto, tekst: l.tekst, pl: l.pl };
 }

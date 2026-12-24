@@ -1,5 +1,5 @@
 {
- "opis": "Rozmowy i reakcje przechodniów, zrobione skryptem z tekstów Tadeusza. „szkic” = niezatwierdzone, nie nagrywać. Scena: „gdzie” to klucz z „miejsca” (brak = gdziekolwiek; „pod”: false = zagłębiony plac pod niebem), „kiedy” to rozmowa, telefon albo trik, „noc” = tylko nocą, „postawa”: siedzi. Osoba: „stala” to ktoś, kto już tam stoi (np. barista), „obcy” stoi z boku („dal” metrów od środka), „rzecz” to dodatki. Kwestia: „o” numer osoby, „pauza” cisza przed nią (s, ujemna = wchodzi w słowo), „mowa” zapis dla syntezatora, „gest” nastrój dla ruchu postaci, „zamiast” wersja bez przekleństw (osobne nagranie).",
+ "opis": "Rozmowy i reakcje przechodniów, zrobione skryptem z tekstów Tadeusza. „szkic” = niezatwierdzone, nie nagrywać. Scena: „gdzie” to klucz z „miejsca” (brak = gdziekolwiek; „pod”: false = zagłębiony plac pod niebem), „kiedy” to rozmowa, telefon albo trik, „noc” = tylko nocą, „postawa”: siedzi. Osoba: „stala” to ktoś, kto już tam stoi (np. barista), „obcy” stoi z boku („dal” metrów od środka), „rzecz” to dodatki. Kwestia: „o” numer osoby, „pauza” cisza przed nią (s, ujemna = wchodzi w słowo), „mowa” zapis dla syntezatora, „gest” nastrój dla ruchu postaci, „zamiast” wersja bez przekleństw (osobne nagranie), „pl” i „zamiastPl” polskie tłumaczenie, „trik” numer osoby (od 1), która w tej kwestii rusza na desce i ląduje kickflipa. „okrzyki”: co wołają ludzie odskakujący przed deską, z głosami dla płci i wieku.",
  "miejsca": {
   "lessi": {
    "x": 116.49,
@@ -110,6 +110,16 @@
    "x": 299.4,
    "z": -301,
    "ang": -0.88
+  },
+  "zagroda-niecka": {
+   "x": 135.2,
+   "z": -255.59,
+   "ang": -1.9
+  },
+  "zagroda-lawka": {
+   "x": 108.95,
+   "z": -245.8,
+   "ang": -1.9
   }
  },
  "rozmowy": [
@@ -4029,6 +4039,274 @@
      "pauza": 0.12
     }
    ]
+  },
+  {
+   "id": "57",
+   "tytul": "Zagroda: kickflip Nazara",
+   "stan": "gotowe",
+   "gdzie": "zagroda-niecka",
+   "kiedy": "rozmowa",
+   "krag": 1.05,
+   "jezyk": "uk",
+   "osoby": [
+    {
+     "kto": "Назар",
+     "plec": "m",
+     "wiek": 19,
+     "ton": "uparty, zadyszany",
+     "deska": "stoi"
+    },
+    {
+     "kto": "Соня",
+     "plec": "k",
+     "wiek": 19,
+     "ton": "ironiczny",
+     "deska": "obok"
+    },
+    {
+     "kto": "Тьома",
+     "plec": "m",
+     "wiek": 20,
+     "ton": "żartobliwy",
+     "deska": "obok"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Бля, ну майже!",
+     "pl": "Kurwa, no prawie!",
+     "zamiast": "Блін, ну майже!",
+     "zamiastPl": "Kurde, no prawie!"
+    },
+    {
+     "o": 1,
+     "tekst": "Ти це «майже» вже третій тиждень кажеш.",
+     "pl": "Od trzech tygodni mówisz to „prawie”.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Бо дошка крива!",
+     "pl": "Bo deska jest krzywa!",
+     "pauza": -0.15
+    },
+    {
+     "o": 2,
+     "tekst": "Дошка крива? Це ти кривий, бро.",
+     "pl": "Deska krzywa? To ty jesteś krzywy, bro.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Ногу далі став. І не дивися на тих дівчат.",
+     "pl": "Dalej stawiaj nogę. I nie patrz na te dziewczyny.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Я не дивлюся!",
+     "pl": "Nie patrzę!",
+     "pauza": -0.2
+    },
+    {
+     "o": 2,
+     "tekst": "Дивишся. Ти вже двічі через них наїбнувся.",
+     "pl": "Patrzysz. Już dwa razy się przez nie wyjebałeś.",
+     "zamiast": "Дивишся. Ти вже двічі через них гепнувся.",
+     "zamiastPl": "Patrzysz. Już dwa razy się przez nie wywaliłeś.",
+     "pauza": 0.12
+    },
+    {
+     "o": 0,
+     "tekst": "Знімай давай. Зараз буде.",
+     "pl": "Nagrywaj. Zaraz będzie.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "У мене чотири відсотки.",
+     "pl": "Mam cztery procent baterii.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Вистачить!",
+     "pl": "Wystarczy!",
+     "pauza": -0.1
+    },
+    {
+     "o": 1,
+     "tekst": "На твій кікфліп? Тут павербанк треба.",
+     "pl": "Na twojego kickflipa? Tu trzeba powerbanku.",
+     "pauza": 0.15
+    },
+    {
+     "o": 2,
+     "tekst": "О-о-о! Поїхав, поїхав!",
+     "pl": "Ooo! Pojechał, pojechał!",
+     "gest": "krzyk",
+     "pauza": 1.1,
+     "trik": 1
+    },
+    {
+     "o": 0,
+     "tekst": "Є-е-е! Бачили?! Бачили, бля?!",
+     "pl": "Jeeest! Widzieliście?! Widzieliście, kurwa?!",
+     "zamiast": "Є-е-е! Бачили?! Ви це бачили?!",
+     "zamiastPl": "Jeeest! Widzieliście?! Widzieliście to?!",
+     "gest": "krzyk",
+     "pauza": 1.6
+    },
+    {
+     "o": 1,
+     "tekst": "…Телефон сів.",
+     "mowa": "Телефон сів.",
+     "pl": "…Telefon padł.",
+     "gest": "smiech",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "Та ну нахуй!",
+     "pl": "No nie pierdol!",
+     "zamiast": "Та ну ні!",
+     "zamiastPl": "No nie!",
+     "pauza": 0.8
+    }
+   ]
+  },
+  {
+   "id": "58",
+   "tytul": "Zagroda: kanapa za trzydzieści złotych",
+   "stan": "gotowe",
+   "gdzie": "zagroda-lawka",
+   "kiedy": "rozmowa",
+   "krag": 0.8,
+   "jezyk": "uk",
+   "osoby": [
+    {
+     "kto": "Даня",
+     "plec": "m",
+     "wiek": 20,
+     "ton": "przejęty",
+     "deska": "obok"
+    },
+    {
+     "kto": "Ліза",
+     "plec": "k",
+     "wiek": 20,
+     "ton": "rozbawiony",
+     "deska": "obok"
+    },
+    {
+     "kto": "Марк",
+     "plec": "m",
+     "wiek": 21,
+     "ton": "spokojny, ciepły",
+     "deska": "obok"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Народ, я вчора диван купив. За тридцять злотих!",
+     "pl": "Ludzie, kupiłem wczoraj kanapę. Za trzydzieści złotych!"
+    },
+    {
+     "o": 1,
+     "tekst": "Який диван за тридцять злотих?",
+     "pl": "Jaka kanapa za trzydzieści złotych?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Там було написано: «dywan, stan dobry».",
+     "pl": "Tam było napisane: „dywan, stan dobry”.",
+     "pauza": 0.12
+    },
+    {
+     "o": 2,
+     "tekst": "Даню… «Dywan» польською — це килим.",
+     "pl": "Dania… „Dywan” po polsku to nie kanapa.",
+     "pauza": 0.8
+    },
+    {
+     "o": 0,
+     "tekst": "Та я вже, бля, зрозумів! Я з візком приїхав!",
+     "pl": "No już, kurwa, zrozumiałem! Przyjechałem z wózkiem!",
+     "zamiast": "Та я вже, блін, зрозумів! Я з візком приїхав!",
+     "zamiastPl": "No już, kurde, zrozumiałem! Przyjechałem z wózkiem!",
+     "pauza": -0.15
+    },
+    {
+     "o": 1,
+     "tekst": "І що ти зробив?",
+     "pl": "I co zrobiłeś?",
+     "pauza": -0.1
+    },
+    {
+     "o": 0,
+     "tekst": "Забрав. Незручно ж було.",
+     "pl": "Wziąłem. Głupio mi było.",
+     "pauza": 0.7
+    },
+    {
+     "o": 2,
+     "tekst": "Тобто ти спиш на килимі?",
+     "pl": "Czyli śpisz na dywanie?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Він м’який, до речі.",
+     "pl": "Miękki jest, tak w ogóle.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Я не можу, я зараз здохну.",
+     "pl": "Nie mogę, zaraz zdechnę.",
+     "gest": "smiech",
+     "pauza": -0.25
+    },
+    {
+     "o": 2,
+     "tekst": "А я бабусі сказав, що тут на обід дають «owoce». Вона тепер думає, що нас годують капустою.",
+     "pl": "A ja powiedziałem babci, że tu na obiad dają owoce. Teraz myśli, że karmią nas kapustą.",
+     "pauza": 0.9
+    },
+    {
+     "o": 0,
+     "tekst": "А як вона взагалі?",
+     "pl": "A jak ona się w ogóle ma?",
+     "pauza": 0.45
+    },
+    {
+     "o": 2,
+     "tekst": "Нормально. Питає, коли приїду.",
+     "pl": "W porządku. Pyta, kiedy przyjadę.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "А ти що?",
+     "pl": "A ty co?",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Кажу, що скоро. …Добре, погнали кататися.",
+     "pl": "Mówię, że niedługo. …Dobra, jedziemy pojeździć.",
+     "pauza": 0.7
+    },
+    {
+     "o": 0,
+     "tekst": "Хто останній, той купує кебаб!",
+     "pl": "Kto ostatni, ten stawia kebaba!",
+     "pauza": -0.05
+    }
+   ]
   }
  ],
  "reakcje": {
@@ -4175,5 +4453,251 @@
     ]
    }
   ]
- }
+ },
+ "okrzyki": [
+  {
+   "nr": 1,
+   "tekst": "Kurwa, uważaj!",
+   "zamiast": "Ej, uważaj!",
+   "stan": "gotowe",
+   "glosy": [
+    {
+     "id": "radek",
+     "plec": "m",
+     "wiek": [
+      30,
+      45
+     ]
+    },
+    {
+     "id": "klaudia",
+     "plec": "k",
+     "wiek": [
+      20,
+      30
+     ]
+    },
+    {
+     "id": "gloss",
+     "plec": "m",
+     "wiek": [
+      18,
+      28
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 2,
+   "tekst": "Jak jedziesz, debilu?!",
+   "zamiast": "Jak jeździsz?!",
+   "stan": "gotowe",
+   "glosy": [
+    {
+     "id": "maciejs",
+     "plec": "m",
+     "wiek": [
+      35,
+      50
+     ]
+    },
+    {
+     "id": "anita",
+     "plec": "k",
+     "wiek": [
+      40,
+      55
+     ]
+    },
+    {
+     "id": "oskar",
+     "plec": "m",
+     "wiek": [
+      20,
+      30
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 3,
+   "tekst": "Gdzie się, kurwa, pchasz?!",
+   "zamiast": "Gdzie się pchasz?!",
+   "stan": "gotowe",
+   "glosy": [
+    {
+     "id": "adam",
+     "plec": "m",
+     "wiek": [
+      40,
+      55
+     ]
+    },
+    {
+     "id": "julia",
+     "plec": "k",
+     "wiek": [
+      35,
+      50
+     ]
+    },
+    {
+     "id": "bartosz",
+     "plec": "m",
+     "wiek": [
+      20,
+      35
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 4,
+   "tekst": "Ja pierdolę, mało zawału nie dostałam!",
+   "zamiast": "Matko, mało zawału nie dostałam!",
+   "stan": "gotowe",
+   "glosy": [
+    {
+     "id": "babcia1",
+     "plec": "k",
+     "wiek": [
+      65,
+      99
+     ]
+    },
+    {
+     "id": "babcia2",
+     "plec": "k",
+     "wiek": [
+      65,
+      99
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 5,
+   "tekst": "Chodnik jest dla ludzi!",
+   "stan": "gotowe",
+   "glosy": [
+    {
+     "id": "babcia1",
+     "plec": "k",
+     "wiek": [
+      65,
+      99
+     ]
+    },
+    {
+     "id": "edmund",
+     "plec": "m",
+     "wiek": [
+      65,
+      99
+     ]
+    },
+    {
+     "id": "rachela",
+     "plec": "k",
+     "wiek": [
+      35,
+      50
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 6,
+   "tekst": "Panie, tu się chodzi!",
+   "stan": "gotowe",
+   "glosy": [
+    {
+     "id": "stary1",
+     "plec": "m",
+     "wiek": [
+      65,
+      99
+     ]
+    },
+    {
+     "id": "irek",
+     "plec": "m",
+     "wiek": [
+      40,
+      55
+     ]
+    },
+    {
+     "id": "maja",
+     "plec": "k",
+     "wiek": [
+      35,
+      50
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 7,
+   "tekst": "Jezus Maria!",
+   "stan": "gotowe",
+   "glosy": [
+    {
+     "id": "babcia2",
+     "plec": "k",
+     "wiek": [
+      65,
+      99
+     ]
+    },
+    {
+     "id": "jagna",
+     "plec": "k",
+     "wiek": [
+      40,
+      55
+     ]
+    },
+    {
+     "id": "zosia",
+     "plec": "k",
+     "wiek": [
+      20,
+      30
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 8,
+   "tekst": "O, ładnie!",
+   "stan": "gotowe",
+   "glosy": [
+    {
+     "id": "kacper",
+     "plec": "m",
+     "wiek": [
+      18,
+      28
+     ]
+    },
+    {
+     "id": "lidia",
+     "plec": "k",
+     "wiek": [
+      18,
+      28
+     ]
+    },
+    {
+     "id": "patryk",
+     "plec": "m",
+     "wiek": [
+      18,
+      28
+     ]
+    }
+   ]
+  }
+ ]
 }
