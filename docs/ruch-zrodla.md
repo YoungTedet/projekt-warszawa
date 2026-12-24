@@ -29,3 +29,7 @@ Pełna lista (nagranie i nazwa ruchu): `scripts/ruch-spis.txt`; wiersze „odpad
 Przeróbka: przeniesienie na szkielet gry (`scripts/bvh.mjs`), wycięcie pętli o podobnym początku i końcu, przyklejenie stóp, ustawienie kolan przy prawie prostych nogach, odsunięcie dłoni od ciała, zapis po 51 liczb na klatkę.
 
 Sprawdzone gotowe narzędzia: `BVHLoader` z three.js czyta te pliki, ale nie zastępuje przeniesienia, a `SkeletonUtils.retargetClip` wymaga siatki ze szkieletem three.js. Nasi ludzie mają kości w teksturze i nogi liczone od stóp, więc zostaje własny skrypt.
+
+### Przejścia między ruchami deskorolkarza
+
+Wygaszanie różnicy zamiast sprężyn (inertialization): wzór na tłumienie krytyczne z `spring.h`, Daniel Holden, github.com/orangeduck/Motion-Matching, licencja MIT. Zapisany na nowo w `Springs.follow` w `src/skate/rider.js`; plików projektu nie dołączamy.

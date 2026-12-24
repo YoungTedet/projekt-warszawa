@@ -53,11 +53,23 @@ const dot = (A, B) => B.map((c) => app(A, c)); // iloczyn macierzy zapisanych ko
 
 // Sprężyny: każda liczba pozy goni cel z własną częstością i tłumieniem, dzięki czemu przejścia są miękkie, a ręce lekko się spóźniają.
 class Springs {
-  constructor() { this.x = {}; this.v = {}; }
+  constructor() { this.x = {}; this.v = {}; this.g = {}; this.n = 0; }
   go(key, goal, w, z, dt) {
     const x = (this.x[key] ??= [...goal]), v = (this.v[key] ??= goal.map(() => 0)), n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
     for (let k = 0; k < n; k++) for (let i = 0; i < goal.length; i++) { v[i] += (w * w * (goal[i] - x[i]) - 2 * z * w * v[i]) * h; x[i] += v[i] * h; }
     return x;
+  }
+  // Ruch z nagrania bez opóźnienia (inertialization): poza jest dokładnie celem, a skok celu lub wejście z innego stanu zostaje jako różnica, która sama wygasa.
+  // Wygaszanie według D. Holdena, github.com/orangeduck/Motion-Matching (spring.h, MIT). half: czas połowicznego zaniku (s).
+  follow(key, goal, half, dt) {
+    const x = (this.x[key] ??= [...goal]), v = (this.v[key] ??= goal.map(() => 0)); if (dt <= 0) return x;
+    const old = this.g[key], m = old && old.n === this.n - 1 ? old : { g: [...goal], v: goal.map(() => 0), j: true, n: 0 }, y = 1.386 / half, e = Math.exp(-y * dt), most = 90 * dt; let cut = false;
+    for (let i = 0; i < goal.length; i++) {
+      let o = x[i] - m.g[i], w = v[i] - m.v[i], d = goal[i] - m.g[i], gv = d / dt; const off = d - m.v[i] * dt;
+      if (Math.abs(off) > 0.012 + most * dt) { o -= off; gv = m.v[i]; cut = true; } else { const a = gv - m.v[i]; w -= m.j ? a : a - Math.max(-most, Math.min(most, a)); } // skok pozy albo nagła zmiana prędkości przechodzi do różnicy
+      const j = w + o * y; o = e * (o + j * dt); w = e * (w - j * y * dt); x[i] = goal[i] + o; v[i] = gv + w; m.g[i] = goal[i]; m.v[i] = gv;
+    }
+    m.j = cut; m.n = this.n; this.g[key] = m; return x;
   }
 }
 
@@ -171,8 +183,8 @@ export class Rider {
       const { body: q, W: w, foot, deck } = push, stay = s.mongo ? K : F, move = s.mongo ? F : K, z0 = s.mongo ? 0.06 : -0.16, amp = lerp(1.1, 0.92, clamp(s.v / 8)), y = TOP + 0.085 + 0.72 + (q[1] - 0.72) * amp;
       stay.yaw = lerp(stay.yaw, push.yaw, w); stay.z = lerp(stay.z, z0, w); stay.x = lerp(stay.x, -0.03, w); stay.roll = lerp(stay.roll ?? 0, 0.06 * (q[2] - 0.15) / 0.15, w);
       const at = [0.17 + foot[0] - 0.18, -TOP + foot[1], z0 + foot[2]]; Object.assign(move, { on: deck, fx: at[0], fy: at[1], fz: at[2], fyaw: foot[3], pitch: foot[4], down: push.down });
-      const Hp = [q[0] * 0.6, y - 0.045 * push.load, z0 + q[2]]; { const ax = at[0], ay = at[1] + TOP + 0.085, d = Math.hypot(ax - Hp[0], at[2] - Hp[2]), m = (1 - deck) * Math.max(0, Hp[1] - ay - Math.sqrt(Math.max(0.05, 0.84 ** 2 - d * d))); Hp[1] -= Math.min(0.09, m); } // noga sięga ziemi: brakujące centymetry daje niższe biodro, a nie rozciągnięta noga
-      hip = mixv(hip, Hp, w); pelvis = mixv(pelvis, [q[3], q[4] * amp, q[5]], w); spine = mixv(spine, [q[6], q[7], q[8]], w); chest = mixv(chest, [q[9], q[10], q[11]], w); look = mixv(look, [lerp(q[12], 1.45, 0.4), 0.14 + q[13] * 0.6, q[14] * 0.5], w);
+      const Hp = [q[0] * 0.6, y - 0.045 * push.load, z0 + q[2]]; { const ax = at[0], ay = at[1] + TOP + 0.085, d = Math.hypot(ax - Hp[0], at[2] - Hp[2]), m = (1 - deck) * Math.max(0, Hp[1] - ay - Math.sqrt(Math.max(0.05, 0.84 ** 2 - d * d))); this.reach = Math.max(m, (this.reach ?? 0) - dt * 0.35); Hp[1] -= Math.min(0.09, this.reach); } // noga sięga ziemi: brakujące centymetry daje niższe biodro, a nie rozciągnięta noga
+      hip = mixv(hip, Hp, w); pelvis = mixv(pelvis, [q[3], q[4] * amp, q[5]], w); spine = mixv(spine, [q[6], q[7], q[8]], w); chest = mixv(chest, [q[9], q[10], q[11]], w); look = mixv(look, [lerp(q[12], 1.45, 0.12), 0.06 + q[13] * 0.9, q[14] * 0.9], w);
       hF = mixv(hF, [q[15], hip[1] + q[16], z0 + q[17]], w); hB = mixv(hB, [q[18], hip[1] + q[19], z0 + q[20]], w);
     }
     this.plant = push?.down ?? false; this.board1 = [F.on, K.on]; this.yawF = (s.mongo && push ? K : F).yaw; // do testów
@@ -189,11 +201,11 @@ export class Rider {
 
     // Lustro dla ustawienia switch, potem sprężyny już w układzie postaci.
     const m3 = (p) => [p[0], p[1], p[2] * sg], e3 = (e) => [e[0] * sg, e[1], e[2] * sg], S = this.sp, fast = grabbed ? 30 : 0;
-    const left = sg > 0 ? 'F' : 'K', q = (k, v, w, z) => S.go(k, v, w, z, dt), tw = airborne ? 28 : 19, P = { hip: q('hip', m3(hip), Math.max(tw, fast), 0.72), pelvis: q('pel', e3(pelvis), 17, 0.85), spine: q('spi', e3(spine), 15, 0.8), chest: q('che', e3(chest), 14, 0.72), headAbs: q('hea', e3(look), 13, 0.95) };
+    S.n++; const left = sg > 0 ? 'F' : 'K', flow = roll0 && !s.charging && !s.rev && !man && !grabbed && !this.step && Math.abs(slide) < 0.05 && wob < 0.02 && (this.tran ?? 0) < 0.05 && (!!push || s.landT > 0.7), soft = { hip: 0.07, pel: 0.09, spi: 0.1, che: 0.1, hea: 0.13, hL: 0.12, hR: 0.12, gL: 0.05, gR: 0.05 }, q = (k, v, w, z) => (flow && soft[k] ? S.follow(k, v, soft[k], dt) : S.go(k, v, w, z, dt)), tw = airborne ? 28 : 19, P = { hip: q('hip', m3(hip), Math.max(tw, fast), 0.72), pelvis: q('pel', e3(pelvis), 17, 0.85), spine: q('spi', e3(spine), 15, 0.8), chest: q('che', e3(chest), 14, 0.72), headAbs: q('hea', e3(look), 13, 0.95) };
     // Stopy: miejsce na blacie jest liczone w układzie deski i jedzie z nią sztywno, więc stopa nie ślizga się ani nie przenika; w powietrzu ma własny tor.
     b.updateMatrix(); this.tilt.updateMatrix(); this.turn.updateMatrix(); const rel = this.rel.multiplyMatrices(this.tilt.matrix, this.turn.matrix).invert().multiply(b.matrix); if (Math.round(yaw / Math.PI) % 2) rel.multiply(HALF); // blat jest symetryczny, więc po obrocie o 180° nos i ogon zamieniają się rolami
     const RQ = this.rq.setFromRotationMatrix(rel);
-    const rigid = (k, x) => { const o = S.x[k] ?? x; S.v[k] = x.map((v, i) => (dt > 0 ? (v - o[i]) / dt : 0)); return (S.x[k] = [...x]); }; // stopa na ziemi: dokładnie tam, gdzie każe droga, bez opóźnienia sprężyny
+    const rigid = (k, x) => { const o = S.x[k] ?? x; S.v[k] = x.map((v, i) => (dt > 0 ? (v - o[i]) / dt : 0)); S.g[k] = { g: [...x], v: [...S.v[k]], j: false, n: S.n }; return (S.x[k] = [...x]); }; // stopa na ziemi: dokładnie tam, gdzie każe droga, bez opóźnienia sprężyny
     const hands = { F: m3(hF), K: m3(hB) }, legs = (n, k) => {
       const f = k === 'F' ? F : K, s1 = n === 'L' ? -1 : 1, L = q(`l${n}`, [f.x, f.up ?? 0, f.z * sg, f.yaw * sg, f.roll ?? 0], airborne ? 60 : 42, 1), on = q(`n${n}`, [f.on], 70, 1)[0], w = clamp(on), G = (f.down ? rigid : q)(`g${n}`, [f.fx ?? f.x, TOP + (f.fy ?? 0.02) + 0.085, (f.fz ?? f.z) * sg, (f.fyaw ?? f.yaw) * sg, f.pitch ?? 0], push ? 75 : 60, 1), bow = Math.max(0, Math.abs(L[2]) - 0.215), e = rel.elements;
       const X = L[0], Y = 0.097 + bow * 0.36 + L[1], Z = L[2], on3 = [e[0] * X + e[4] * Y + e[8] * Z + e[12], e[1] * X + e[5] * Y + e[9] * Z + e[13], e[2] * X + e[6] * Y + e[10] * Z + e[14]], p = on3.map((v, i) => lerp(G[i], v, w));
@@ -210,7 +222,7 @@ export class Rider {
         const [, x, y, z, ix, iz] = G, d = dir(0.5 * ix, -0.86, 0.5 * iz * sg), f = dir(0.86 * ix, 0.5, 0.86 * iz * sg), c = dir(x, y + 0.01, z * sg).map((v, i) => v + e[12 + i] - d[i] * 0.075); if (grabbed) goal = c; this.hold = { ...this.hold, [n]: c };
         const Y = d.map((v) => -v), Z = f.map((v) => -v * s1); if (this.grip > 0.6) M = [cross(Y, Z), Y, Z]; const to = q(`h${n}`, goal, grabbed ? 30 : 13.5, 0.7); return { to: to.map((v, i) => lerp(v, c[i], grabbed ? w * w : 0)), pole: [-0.4, -0.3, s1 * 0.8], ...(M ? { handM: M } : { hand: [0.6, 0.3] }) };
       }
-      const to = q(`h${n}`, goal, grabbed ? 22 : 13.5, 0.62); return { to: [to[0], to[1] + lagY, to[2]], pole: [-0.55, -0.75, s1 * 0.5], hand: [0.12 + 0.12 * Math.sin(T * 3 + s1), 0.5] };
+      const to = q(`h${n}`, goal, grabbed ? 22 : 13.5, 0.62); return { to: [to[0], to[1] + lagY, to[2]], pole: [-0.55, -0.75, s1 * 0.5], hand: airborne || grind ? [0.12 + 0.12 * Math.sin(T * 3 + s1), 0.5] : [(this.wrist ??= [0.26, 0.26])[s1 < 0 ? 0 : 1] += (0.26 + 0.05 * noise(T * 0.9, 9 + s1) + clamp((S.v[`h${n}`][2] * -0.12 * sg + S.v[`h${n}`][1] * -0.16), -0.3, 0.38) - this.wrist[s1 < 0 ? 0 : 1]) * Math.min(1, dt * 9), 0.32 + 0.1 * noise(T * 0.5, 4 + s1)] }; // luźny nadgarstek: dłoń zostaje za ruchem ręki
     };
     P.armL = arm('L', left); P.armR = arm('R', left === 'F' ? 'K' : 'F');
     const B = limitTorso(P); B.armL = freeArm(P.armL, -1, B, this.bend[0], dt); B.armR = freeArm(P.armR, 1, B, this.bend[1], dt); this.fig.pose(B); // skręt rozłożony na biodra, pas i szyję, łokcie poza tułowiem

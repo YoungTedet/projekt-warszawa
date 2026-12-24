@@ -11,7 +11,9 @@ export const strideOf = (v) => lerp(0.6, 0.9, clamp((v - 1.5) / 5)); // droga st
 export const contactOf = (v) => Math.min(0.34, strideOf(v) / Math.max(1.6, v)); // jak długo stopa pcha (s)
 
 // Klip odepchnięcia w chwili u: 0 stopa rusza z deski, 1 dotyka ziemi, 2 odrywa się, 3 wraca na deskę, 4 ciało stoi bokiem.
-export function pushAt(clip, u) { const q = clamp(u, 0, 3.9999), p = Math.floor(q); return row(clip.rows, START[p] + (q - p) * NODES[p]); }
+// Między próbkami idzie krzywa Catmulla i Roma, więc prędkość nie zmienia się skokiem na każdej z nich.
+const curve = (R, x) => { const i = Math.min(R.length - 2, Math.max(0, Math.floor(x))), t = clamp(x - i), a = R[Math.max(0, i - 1)], b = R[i], c = R[i + 1], d = R[Math.min(R.length - 1, i + 2)]; return b.map((v, j) => (v + 0.5 * t * (c[j] - a[j] + t * (2 * a[j] - 5 * v + 4 * c[j] - d[j] + t * (3 * (v - c[j]) + d[j] - a[j])))) / 1000); };
+export function pushAt(clip, u) { const q = clamp(u, 0, 3.9999), p = Math.floor(q); return curve(clip.rows, START[p] + (q - p) * NODES[p]); }
 export const pickPush = (n, v) => (v < 0.7 ? PUSH.find((c) => c.n === 14) : PUSH[[0, 3, 1, 4, 2, 0, 4, 3, 2, 1][n % 10]]); // z miejsca osobne nagranie, potem na zmianę pięć innych
 
 // Zwykła jazda: krótkie nagrania przechodzą jedno w drugie i idą tam i z powrotem, każde w innym tempie, więc nie widać pętli.
@@ -38,17 +40,20 @@ export const BALL = 0.13; const rise = (p) => BALL * Math.sin(p) - 0.085 * (1 - 
 // Przebieg odpychania. Stan prowadzi fizyka (sincePush, more, v), a tu powstaje faza, poza ciała i miejsce tylnej stopy (początek układu pod przednią stopą).
 export class Push {
   constructor() { this.on = false; this.n = 0; this.was = 9; this.W = 0; }
+  // Następne nagranie jest znane już w czasie lotu nogi, więc ciało płynnie do niego dochodzi, a nie przeskakuje przy zetknięciu z ziemią.
+  get after() { return (this.then ??= pickPush(this.n++, 5)); }
+  take(v) { const c = v < 0.7 ? pickPush(0, v) : this.after; this.then = null; return c; }
   stop() { this.on = this.join = false; this.W = 0; }
   // s: Skater, ok: czy wolno (jazda bez ładowania, reverta i manuala). Zwraca { body, W, foot, deck, yaw, down, next } albo null.
   step(s, dt, ok) {
     const fresh = s.sincePush < this.was && s.pushT > 0 && s.sincePush < PACE.lead; this.was = s.sincePush; if (!ok || s.sincePush > 3) { this.stop(); return null; }
     if (fresh) { // nowe odepchnięcie: z jazdy od początku, a w serii noga jest już w powietrzu
-      if (this.on && this.end > 0 && this.next > 0.4) this.join = true; else Object.assign(this, { W0: this.W, on: true, join: false, next: 0, end: 0, p: 0, back: 0, g: 0, chain: false, t: 0, clip: pickPush(this.n++, s.v) });
+      if (this.on && this.end > 0 && this.next > 0.4) this.join = true; else Object.assign(this, { W0: this.W, on: true, join: false, next: 0, end: 0, p: 0, back: 0, g: 0, chain: false, t: 0, clip: this.take(s.v) });
       this.at = 0;
     }
     if (!this.on) return null;
     const lead = s.lead ?? PACE.lead; this.t += dt; this.at += dt;
-    if (this.join && this.at >= lead) Object.assign(this, { join: false, end: 0, p: 0, g: 0, back: 0, next: 0, chain: true, t: lead, clip: pickPush(this.n++, s.v) }); // seria: stopa znów na ziemi
+    if (this.join && this.at >= lead) Object.assign(this, { join: false, end: 0, p: 0, g: 0, back: 0, next: 0, chain: true, t: lead, clip: this.take(s.v) }); // seria: stopa znów na ziemi
     if (this.t < lead || !this.stride) this.stride = strideOf(s.v); if (!this.end && this.t >= lead) { this.p = Math.min(1, this.p + Math.max((s.v * dt) / this.stride, dt / 0.42)); if (this.p >= 1) this.end = this.t; }
     const z0 = PACE.reach - this.stride; let body, W = 1, foot, deck = 0, yaw;
     if (!this.end) {
@@ -60,12 +65,12 @@ export class Push {
       if (!this.back) this.set = 0; this.back += dt; const go = (s.more && s.pushT > -0.05) || this.join ? 1 : 0; this.next += (go - this.next) * Math.min(1, dt * 11);
       const left = this.join ? Math.max(0, lead - this.at) : Math.max(0, s.pushT) + lead, total = this.back + left, g = (this.g = Math.max(this.g, this.back / total)); // g: jaka część lotu nogi do następnego dotknięcia ziemi minęła
       const r = this.back, uR = r < 0.36 ? 2 + r / 0.36 : 3 + (r - 0.36) / 0.5; if (uR >= 4 && !this.join && this.set > 0.3) { this.stop(); return null; }
-      const home = pushAt(this.clip, uR), swing = mix(pushAt(this.clip, 2 + 0.7 * g), pushAt(this.clip, 0.4 + 0.6 * g), ease(g)); body = mix(home, swing, this.next); W = lerp(1 - ease(clamp((uR - 3) / 0.9)), 1, this.next);
+      const home = pushAt(this.clip, uR), swing = mix(pushAt(this.clip, 2 + 0.7 * g), pushAt(this.after, 0.4 + 0.6 * g), ease(g)); body = mix(home, swing, this.next); W = lerp(1 - ease(clamp((uR - 3) / 0.9)), 1, this.next);
       const off = rise(OFF), far = PACE.reach - ahead(OFF) + Math.sin(clamp(r / 0.3) * Math.PI) * 0.09, S = (a, b) => ease(clamp((uR - a) / b)); // noga jeszcze chwilę leci w tył, potem wraca luźnym łukiem
       const A = [lerp(0.18, -0.03, S(2.35, 0.6)), off + 0.2 * Math.sin(Math.PI * clamp((uR - 2) * 0.92)) + (0.15 - off) * S(2.4, 0.5), lerp(far, 0.42, S(2.12, 0.8)), lerp(1.46, 0.35, S(2.4, 0.6)), lerp(OFF, 0, clamp((uR - 2.3) / 0.6)) + 0.35 * Math.sin(Math.PI * clamp(uR - 2))];
       const B = [0.18 + 0.02 * Math.sin(g * Math.PI), (off * (1 - g) + 0.17 * Math.sin(Math.PI * g)) * (1 - ease(clamp((g - 0.72) / 0.28))), lerp(far, PACE.reach - strideOf(s.v), ease(clamp((g - 0.1) / 0.9))) + pull(g, s.v, total), 1.44, OFF * (1 - ease(clamp(g / 0.45))) + 0.45 * Math.sin(Math.PI * clamp(g / 0.6)) - 0.12 * Math.sin(Math.PI * clamp((g - 0.6) / 0.4))];
       foot = mix(A, B, this.next); deck = S(2.78, 0.22) * (1 - this.next); if (deck > 0.95) this.set += dt; yaw = lerp(0.88, 0.3, ease(clamp((this.set - 0.04) / 0.25))); // najpierw tylna stopa staje na desce, dopiero potem przednia obraca się w poprzek
     }
-    this.W = W; return { body, W, foot, deck, yaw, load: this.load = (this.load ?? 0) + ((this.end ? 0 : 1) - (this.load ?? 0)) * Math.min(1, dt * 9), down: !this.end && this.t >= lead, next: this.next };
+    this.W = W; return { body, W, foot, deck, yaw, load: this.load = (this.load ?? 0) + (((this.end ? this.next * clamp((this.g - 0.7) / 0.2) : 1)) - (this.load ?? 0)) * Math.min(1, dt * 12), down: !this.end && this.t >= lead, next: this.next };
   }
 }
