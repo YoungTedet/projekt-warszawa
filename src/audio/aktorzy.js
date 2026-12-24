@@ -7,11 +7,11 @@ import { buildProps } from '../people/props.js';
 import { CLIPS, rowOf } from '../people/human.js';
 import { seatLift } from '../people/siedziska.js';
 import { SPOTS, layout, pauseOf } from './glosy.js';
+import { looks as AGE } from './grupy.js';
 
 const DECK = 0.1, RIDE = 1.7, AIR = 0.62, POP = 0.42; // deska rozmówcy: wysokość blatu (m), odjazd przed trikiem (m), czas (s) i wysokość kickflipa (m)
 const ease = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v));
 const SETS = 3, EACH = 6, NEAR = 85, FAR = 110;
-const AGE = (y) => (y < 14 ? 0.1 : y < 60 ? 0.24 + ((y - 16) / 44) * 0.44 : 0.78 + ((Math.min(y, 85) - 60) / 25) * 0.2); // lata → wiek postaci z garderoby
 const hash = (s, k) => { const v = Math.sin(s * 91.7 + k * 47.3) * 43758.5453; return v - Math.floor(v); };
 
 export class Aktorzy {

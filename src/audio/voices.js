@@ -16,8 +16,9 @@ export const spoken = () => new Map([...LINES.values()].filter((l) => l.stan ===
 // Głośność i strona głosu względem słuchacza (yaw jak w grze).
 export function hear(p, me) {
   if (!p) return { g: 0, pan: 0 }; if (p.k !== undefined) return { g: 0.55 * p.k, pan: 0 }; const dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz, p.y - me.y - 1.6);
-  if (d >= p.reach || (Math.abs(p.y - me.y - 1.6) > 3.5 && Math.min(p.y, me.y) < -2)) return { g: 0, pan: 0 }; // strop między poziomami
-  return { g: (1 / (1 + (d / 4) ** 1.35)) * (1 - d / p.reach), pan: clamp(((Math.cos(me.yaw) * dx - Math.sin(me.yaw) * dz) / (d + 1.5)) * 0.85, -0.85, 0.85) };
+  if (d >= p.reach || (!p.open && Math.abs(p.y - me.y - 1.6) > 3.5 && Math.min(p.y, me.y) < -2)) return { g: 0, pan: 0 }; // strop między poziomami; open = miejsce pod gołym niebem
+  // wide: jak daleko niesie się głos (głośnik, tłum)
+  return { g: (1 / (1 + (d / (p.wide ?? 4)) ** 1.35)) * (1 - d / p.reach), pan: clamp(((Math.cos(me.yaw) * dx - Math.sin(me.yaw) * dz) / (d + 1.5)) * 0.85, -0.85, 0.85) };
 }
 
 // Rozwarcie ust z nagrania: głośność co 20 ms względem 95. percentyla, 0–255.
@@ -53,10 +54,10 @@ export class Voices {
     const x = this.sound.ctx, { mixer } = this.sound, s = x.createBufferSource(), g = x.createGain(), p = x.createStereoPanner(), from = v.job.src(i) ?? v.last[i], q = hear(from, this.me); s.buffer = buffer; let head = s;
     if (from?.k !== undefined || from?.train !== undefined) for (const [type, f] of [['highpass', 320], ['lowpass', 4600]]) { const e = x.createBiquadFilter(); e.type = type; e.frequency.value = f; head = head.connect(e); } // głośnik stacyjny
     g.gain.value = q.g; p.pan.value = q.pan; head.connect(g).connect(p).connect(mixer.bus.glosy); if (v.job.room && mixer.room) p.connect(mixer.room);
-    s.onended = () => { g.disconnect(); p.disconnect(); }; s.start(t); v.parts.push({ i, s, g, p, mouth: v.job.scene || v.job.shout ? buffer.mouth ?? null : null, silent: true, t0: t, t1: t + buffer.duration }); return t + buffer.duration;
+    s.onended = () => { g.disconnect(); p.disconnect(); }; s.start(t); v.parts.push({ i, s, g, p, mouth: v.job.scene || v.job.mouth ? buffer.mouth ?? null : null, silent: true, t0: t, t1: t + buffer.duration }); return t + buffer.duration;
   }
   end(v, fade = 0) {
-    if (v.done) return; v.done = true; this.playing.delete(v); const t = this.sound.ctx.currentTime; if (v.job.person && v.parts.some((q) => q.t1 > t)) this.hush(v.job);
+    if (v.done) return; v.done = true; this.playing.delete(v); v.job.end?.(); const t = this.sound.ctx.currentTime; if (v.job.person && v.parts.some((q) => q.t1 > t)) this.hush(v.job);
     for (const q of v.parts) if (q.t1 > t) { q.g.gain.setTargetAtTime(0, t, fade / 3 + 0.01); q.s.stop(t + fade + 0.05); } if (v.text) this.show(null, v.job, v.job.person);
   }
   // Raz na klatkę; e jak w Lektor.update, z yaw.
@@ -69,10 +70,10 @@ export class Voices {
         if (now > t - 0.3) this.turn(v, last.i + 1, t); } // pauza ujemna: następny wchodzi w słowo
       if (v.parts.length > 2 && job.scene) v.parts = v.parts.filter((p) => p === last || now < p.t1); let q = null; for (const p of v.parts) if (now >= p.t0) q = p;
       for (const p of v.parts) {
-        if (now > p.t1) continue; const src = job.src(p.i); if (src) v.last[p.i] = src; else v.over = true; const h = hear(src ?? v.last[p.i], this.me); if (h.g > 0.01 && now >= p.t0) p.silent = false; if (now >= p.t0 && !p.said) { p.said = true; if (job.person) this.say({ group: job, ...caption(job, p.i), mood: job.mood?.(p.i), dur: p.t1 - now, src: () => job.head(p.i), all: job.heads }); } // mówiący zniknął: kończy kwestię tam, gdzie był
-        p.g.gain.setTargetAtTime(h.g, now, src?.k !== undefined ? 0.4 : 0.12); p.p.pan.setTargetAtTime(h.pan, now, 0.06); if (p === q) p.level = h.g;
+        if (now > p.t1) continue; const src = job.src(p.i); if (src) v.last[p.i] = src; else v.over = true; const h = hear(src ?? v.last[p.i], this.me); if (h.g > 0.01 && now >= p.t0) p.silent = false; if (now >= p.t0 && !p.said) { p.said = true; job.begin?.(p.t1 - now); if (job.person) this.say({ group: job, ...caption(job, p.i), mood: job.mood?.(p.i), dur: p.t1 - now, src: () => job.head(p.i), all: job.heads }); } // mówiący zniknął: kończy kwestię tam, gdzie był
+        p.g.gain.setTargetAtTime(h.g * (job.vol?.() ?? 1), now, src?.k !== undefined || job.scene ? 0.3 : 0.12); p.p.pan.setTargetAtTime(h.pan, now, 0.06); if (p === q) p.level = h.g;
       }
-      v.loud = !!q && now < q.t1; v.open = !v.loud ? 0 : q.mouth ? (q.mouth[((now - q.t0) * 50) | 0] ?? 0) / 255 : undefined; if (v.loud) near = Math.max(near, q.level); if (!q) continue; v.i = q.i; if (!v.loud) continue;
+      v.loud = !!q && now < q.t1; v.open = !v.loud ? 0 : q.mouth ? (q.mouth[((now - q.t0) * 50) | 0] ?? 0) / 255 : undefined; job.mouthed?.(v.open); if (v.loud) near = Math.max(near, q.level); if (!q) continue; v.i = q.i; if (!v.loud) continue;
       const n = job.scene ? q.i : 0, loud = q.level > 0.03; if (loud && (v.shown !== n || !v.text)) { v.shown = n; v.text = true; this.show(caption(job, n), job, job.person); } else if (!loud && v.text) { v.text = false; this.show(null, job, job.person); }
     }
     this.sound.mixer.talk = this.silent ? 0 : Math.min(1, near / 0.25); // 0–1: ktoś mówi blisko; mikser lekko ścisza wtedy miasto

@@ -1163,8 +1163,335 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.58.14` | А ти що?<br>A ty co? | Ліза | 20 | rozbawiony | 8 |
 | `rozmowa.58.15` | Кажу, що скоро. …Добре, погнали кататися.<br>Mówię, że niedługo. …Dobra, jedziemy pojeździć. | Марк | 21 | spokojny, ciepły | 41 |
 | `rozmowa.58.16` | Хто останній, той купує кебаб!<br>Kto ostatni, ten stawia kebaba! | Даня | 20 | przejęty | 30 |
+| `rozmowa.59.01` | Dobra, kto mi jeszcze nie oddał za pizzę? | Kuba | 22 | student, zapłacił za wszystkich | 41 |
+| `rozmowa.59.02` | Ja oddałam. | Ola | 21 | studentka, wykręca się | 11 |
+| `rozmowa.59.03` | Oddałaś dwanaście złotych. | Kuba | 22 | student, zapłacił za wszystkich | 26 |
+| `rozmowa.59.04` | Bo zjadłam jeden kawałek! | Ola | 21 | studentka, wykręca się | 25 |
+| `rozmowa.59.05` | Zjadłaś cztery. Liczyłem, bo mi, kurwa, nie starczyło. | Bartek | 22 | student, liczy kawałki | 54 |
+| `rozmowa.59.05.czysta` | Zjadłaś cztery. Liczyłem, bo dla mnie nie starczyło. | Bartek | 22 | student, liczy kawałki | 52 |
+| `rozmowa.59.06` | Ty liczysz ludziom kawałki? Jesteś chory. | Ola | 21 | studentka, wykręca się | 41 |
+| `rozmowa.59.07` | Bartek, a ty mi oddałeś? | Kuba | 22 | student, zapłacił za wszystkich | 24 |
+| `rozmowa.59.08` | …Patrzcie, jaki fajny pies.<br>czytaj: Patrzcie, jaki fajny pies. | Bartek | 22 | student, liczy kawałki | 26 |
+| `rozmowa.59.09` | Nie ma żadnego psa, Bartek. | Ola | 21 | studentka, wykręca się | 27 |
+| `rozmowa.59.10` | Czyli zapłaciłem za wszystkich. Znowu. Zajebiście. | Kuba | 22 | student, zapłacił za wszystkich | 50 |
+| `rozmowa.59.10.czysta` | Czyli zapłaciłem za wszystkich. Znowu. No świetnie. | Kuba | 22 | student, zapłacił za wszystkich | 51 |
+| `rozmowa.59.11` | Ale za to jak cię lubimy! | Bartek | 22 | student, liczy kawałki | 25 |
+| `rozmowa.60.01` | Widzieliście maila od nowego? | Magda | 33 | pracownica biura, wróciła do palenia | 29 |
+| `rozmowa.60.02` | Którego? Wysłał dziś jedenaście. | Paweł | 40 | pracownik biura, suchy żart | 32 |
+| `rozmowa.60.03` | Ten, że mamy być „jedną rodziną”. | Magda | 33 | pracownica biura, wróciła do palenia | 33 |
+| `rozmowa.60.04` | O, to premii nie będzie. | Iwona | 58 | starsza pracownica biura, chory kręgosłup | 24 |
+| `rozmowa.60.05` | W mojej rodzinie też nikt nikomu nie płaci. | Paweł | 40 | pracownik biura, suchy żart | 43 |
+| `rozmowa.60.06` | I w piątek integracja. Kajaki. | Magda | 33 | pracownica biura, wróciła do palenia | 30 |
+| `rozmowa.60.07` | Ja mam pięćdziesiąt osiem lat i chory kręgosłup. Jakie, kurwa, kajaki? | Iwona | 58 | starsza pracownica biura, chory kręgosłup | 70 |
+| `rozmowa.60.07.czysta` | Ja mam pięćdziesiąt osiem lat i chory kręgosłup. Jakie znowu kajaki? | Iwona | 58 | starsza pracownica biura, chory kręgosłup | 68 |
+| `rozmowa.60.08` | Powiedz mu to. | Paweł | 40 | pracownik biura, suchy żart | 14 |
+| `rozmowa.60.09` | Powiedziałam. Zapytał, czy wolę ściankę wspinaczkową. | Iwona | 58 | starsza pracownica biura, chory kręgosłup | 53 |
+| `rozmowa.60.10` | Boże. Kto ma ogień? | Magda | 33 | pracownica biura, wróciła do palenia | 19 |
+| `rozmowa.60.11` | Ty przecież rzuciłaś. | Paweł | 40 | pracownik biura, suchy żart | 21 |
+| `rozmowa.60.12` | Rzuciłam przed tym mailem. | Magda | 33 | pracownica biura, wróciła do palenia | 26 |
+| `rozmowa.61.01` | Mówiłam: zrób zdjęcie, gdzie parkujesz. | Mama | 42 | mama, wściekła | 39 |
+| `rozmowa.61.02` | Pamiętam, gdzie zaparkowałem. Koło takiego szarego budynku. | Tata | 45 | tata, zgubił auto | 59 |
+| `rozmowa.61.03` | Tato. Tu wszystko jest szare. | Córka | 14 | nastoletnia córka | 29 |
+| `rozmowa.61.04` | Był tam jeszcze taki biały dostawczak. | Tata | 45 | tata, zgubił auto | 38 |
+| `rozmowa.61.05` | Dostawczak! No to na pewno dalej stoi i na nas czeka. | Mama | 42 | mama, wściekła | 53 |
+| `rozmowa.61.06` | Nie denerwuj mnie, Beata. | Tata | 45 | tata, zgubił auto | 25 |
+| `rozmowa.61.07` | Ja cię denerwuję? Godzinę chodzimy! Nogi mi wchodzą w dupę! | Mama | 42 | mama, wściekła | 59 |
+| `rozmowa.61.07.czysta` | Ja cię denerwuję? Godzinę chodzimy! Nóg już nie czuję! | Mama | 42 | mama, wściekła | 54 |
+| `rozmowa.61.08` | A może nas odholowali? | Córka | 14 | nastoletnia córka | 22 |
+| `rozmowa.61.09` | Nikt nas nie odholował. Zapłaciłem za parking. | Tata | 45 | tata, zgubił auto | 46 |
+| `rozmowa.61.10` | Do której? | Mama | 42 | mama, wściekła | 10 |
+| `rozmowa.61.11` | …Do szesnastej.<br>czytaj: Do szesnastej. | Tata | 45 | tata, zgubił auto | 14 |
+| `rozmowa.61.12` | No to pięknie. | Córka | 14 | nastoletnia córka | 14 |
+| `rozmowa.62.01` | Ten twój Drzagowski to nawet krawężnik otwiera z orkiestrą! | Zbyszek | 66 | starszy pan, za PiSkiem | 59 |
+| `rozmowa.62.02` | A twoi z PiSku to by ten krawężnik najpierw poświęcili, a potem ukradli! | Heniek | 74 | starszy pan, za PeŁo | 72 |
+| `rozmowa.62.03` | Przynajmniej nasi dawali ludziom! | Zbyszek | 66 | starszy pan, za PiSkiem | 33 |
+| `rozmowa.62.04` | Szwagrom dawali! Szwagrom, Zbyszek! | Heniek | 74 | starszy pan, za PeŁo | 35 |
+| `rozmowa.62.05` | A PeŁo to niby komu? Kolegom z zarządu! | Zbyszek | 66 | starszy pan, za PiSkiem | 39 |
+| `rozmowa.62.06` | Chłopaki, wy się o to samo kłócicie od dwudziestu lat. | Lucyna | 68 | starsza pani, ma ich dość | 54 |
+| `rozmowa.62.07` | Bo on dalej nic nie rozumie! | Heniek | 74 | starszy pan, za PeŁo | 28 |
+| `rozmowa.62.08` | Bo ty masz łeb wyprany przez telewizor! | Zbyszek | 66 | starszy pan, za PiSkiem | 39 |
+| `rozmowa.62.09` | A jedni i drudzy mają was w dupie. | Lucyna | 68 | starsza pani, ma ich dość | 34 |
+| `rozmowa.62.09.czysta` | A jedni i drudzy mają was w nosie. | Lucyna | 68 | starsza pani, ma ich dość | 34 |
+| `rozmowa.62.10` | …No, tu akurat ma rację.<br>czytaj: No, tu akurat ma rację. | Heniek | 74 | starszy pan, za PeŁo | 23 |
+| `rozmowa.62.11` | Ma. Idziemy na to piwo? | Zbyszek | 66 | starszy pan, za PiSkiem | 23 |
+| `rozmowa.62.12` | Idziemy. Ale ty stawiasz, złodzieju. | Heniek | 74 | starszy pan, za PeŁo | 36 |
+| `rozmowa.63.01` | Odpisał. | Zuza | 24 | czeka na wiadomość | 8 |
+| `rozmowa.63.02` | No i? Dawaj! | Kinga | 24 | przyjaciółka, ciekawska | 12 |
+| `rozmowa.63.03` | „Ok”. | Zuza | 24 | czeka na wiadomość | 5 |
+| `rozmowa.63.04` | Samo „ok”? Z kropką czy bez? | Kinga | 24 | przyjaciółka, ciekawska | 28 |
+| `rozmowa.63.05` | Z kropką. | Zuza | 24 | czeka na wiadomość | 9 |
+| `rozmowa.63.06` | O kurwa. Z kropką. | Nina | 26 | przyjaciółka, zabiera telefon | 18 |
+| `rozmowa.63.06.czysta` | O nie. Z kropką. | Nina | 26 | przyjaciółka, zabiera telefon | 16 |
+| `rozmowa.63.07` | A ja mu napisałam trzy ekrany. O uczuciach! | Zuza | 24 | czeka na wiadomość | 43 |
+| `rozmowa.63.08` | Pokaż. …Zuza, tu jest przypis. | Kinga | 24 | przyjaciółka, ciekawska | 30 |
+| `rozmowa.63.09` | Bo chciałam być precyzyjna! | Zuza | 24 | czeka na wiadomość | 27 |
+| `rozmowa.63.10` | Dobra, telefon. Oddawaj. Nic już dzisiaj nie piszesz. | Nina | 26 | przyjaciółka, zabiera telefon | 53 |
+| `rozmowa.63.11` | Czekaj, pisze coś! Pisze! | Zuza | 24 | czeka na wiadomość | 25 |
+| `rozmowa.63.12` | I co? | Kinga | 24 | przyjaciółka, ciekawska | 5 |
+| `rozmowa.63.13` | …Wysłał kciuk.<br>czytaj: Wysłał kciuk. | Zuza | 24 | czeka na wiadomość | 13 |
+| `rozmowa.64.01` | Kto kładł te płytki w łazience? | Mirek | 54 | budowlaniec, szef | 31 |
+| `rozmowa.64.02` | A co? | Seba | 31 | budowlaniec, kładł płytki | 5 |
+| `rozmowa.64.03` | Położyłem kulkę na podłodze i sama wyszła z mieszkania. | Mirek | 54 | budowlaniec, szef | 55 |
+| `rozmowa.64.04` | To spadek jest. Do odpływu. | Seba | 31 | budowlaniec, kładł płytki | 27 |
+| `rozmowa.64.05` | Odpływ jest po drugiej stronie, kurwa! | Mirek | 54 | budowlaniec, szef | 38 |
+| `rozmowa.64.05.czysta` | Odpływ jest po drugiej stronie, człowieku! | Mirek | 54 | budowlaniec, szef | 42 |
+| `rozmowa.64.06` | Spokojnie. Dywanik się położy. | Wiesiek | 60 | budowlaniec, na wszystko ma radę | 30 |
+| `rozmowa.64.07` | Na ścianie też? | Mirek | 54 | budowlaniec, szef | 15 |
+| `rozmowa.64.08` | Na ścianie da się szafkę. | Seba | 31 | budowlaniec, kładł płytki | 25 |
+| `rozmowa.64.09` | Klientka przychodzi o czwartej. | Mirek | 54 | budowlaniec, szef | 31 |
+| `rozmowa.64.10` | To mówimy, że włoski styl. | Wiesiek | 60 | budowlaniec, na wszystko ma radę | 26 |
+| `rozmowa.64.11` | Jak ta wieża. | Seba | 31 | budowlaniec, kładł płytki | 13 |
+| `rozmowa.64.12` | Z kim ja, kurwa, robię. | Mirek | 54 | budowlaniec, szef | 23 |
+| `rozmowa.64.12.czysta` | Z kim ja robię. | Mirek | 54 | budowlaniec, szef | 15 |
+| `rozmowa.65.01` | Byliśmy oglądać tę kawalerkę. | Asia | 29 | z chłopakiem szuka mieszkania | 29 |
+| `rozmowa.65.02` | Czternaście metrów. Trzy tysiące plus opłaty. | Tomek | 30 | chłopak Asi | 45 |
+| `rozmowa.65.03` | Za czternaście metrów? Pojebało ich? | Gosia | 29 | koleżanka | 36 |
+| `rozmowa.65.03.czysta` | Za czternaście metrów? Pogięło ich? | Gosia | 29 | koleżanka | 35 |
+| `rozmowa.65.04` | Pan powiedział, że ma potencjał. | Asia | 29 | z chłopakiem szuka mieszkania | 32 |
+| `rozmowa.65.05` | Prysznic jest w kuchni. | Tomek | 30 | chłopak Asi | 23 |
+| `rozmowa.65.06` | Jak to w kuchni? | Gosia | 29 | koleżanka | 16 |
+| `rozmowa.65.07` | No, myjesz się i mieszasz zupę. | Tomek | 30 | chłopak Asi | 31 |
+| `rozmowa.65.08` | I jeszcze był casting. Dwanaście par. | Asia | 29 | z chłopakiem szuka mieszkania | 37 |
+| `rozmowa.65.09` | I co, odpuściliście? | Gosia | 29 | koleżanka | 20 |
+| `rozmowa.65.10` | …Wzięliśmy.<br>czytaj: Wzięliśmy. | Asia | 29 | z chłopakiem szuka mieszkania | 10 |
+| `rozmowa.65.11` | Co?! | Gosia | 29 | koleżanka | 4 |
+| `rozmowa.65.12` | Ma balkon! Znaczy, okno się otwiera. | Tomek | 30 | chłopak Asi | 36 |
+| `rozmowa.66.01` | I jak tam w sanatorium, pani Krysiu? | Pani Hela | 73 | emerytka, dopytuje | 36 |
+| `rozmowa.66.02` | Zabiegi do kitu. Ale tańce codziennie! | Pani Krysia | 71 | emerytka, wróciła z sanatorium | 38 |
+| `rozmowa.66.03` | Z tym kolanem? | Pan Staszek | 75 | emeryt, zazdrosny | 14 |
+| `rozmowa.66.04` | Kolano boli tylko w domu, przy zmywaniu. | Pani Krysia | 71 | emerytka, wróciła z sanatorium | 40 |
+| `rozmowa.66.05` | A kawalerowie byli? | Pani Hela | 73 | emerytka, dopytuje | 19 |
+| `rozmowa.66.06` | Jeden. Siedemdziesiąt dziewięć lat, własne zęby. | Pani Krysia | 71 | emerytka, wróciła z sanatorium | 48 |
+| `rozmowa.66.07` | Też mi osiągnięcie. | Pan Staszek | 75 | emeryt, zazdrosny | 19 |
+| `rozmowa.66.08` | A pan ma? | Pani Krysia | 71 | emerytka, wróciła z sanatorium | 9 |
+| `rozmowa.66.09` | …Mam. W szklance.<br>czytaj: Mam. W szklance. | Pan Staszek | 75 | emeryt, zazdrosny | 16 |
+| `rozmowa.66.10` | I co z nim? | Pani Hela | 73 | emerytka, dopytuje | 11 |
+| `rozmowa.66.11` | A gówno. Okazało się, że żonaty. Żona była piętro niżej! | Pani Krysia | 71 | emerytka, wróciła z sanatorium | 56 |
+| `rozmowa.66.11.czysta` | A nic. Okazało się, że żonaty. Żona była piętro niżej! | Pani Krysia | 71 | emerytka, wróciła z sanatorium | 54 |
+| `rozmowa.67.01` | Dobra, według mapy Pałac Kultury powinien być gdzieś tutaj. | Grzesiek | 42 | tata z mapą | 59 |
+| `rozmowa.67.02` | To zapytaj kogoś. | Renata | 40 | mama | 17 |
+| `rozmowa.67.03` | Nie będę pytał. Mam mapę. | Grzesiek | 42 | tata z mapą | 25 |
+| `rozmowa.67.04` | Tato… | Syn | 8 | mały syn | 5 |
+| `rozmowa.67.05` | Czekaj, synek. Tata szuka. | Grzesiek | 42 | tata z mapą | 26 |
+| `rozmowa.67.06` | Trzymasz ją do góry nogami. | Renata | 40 | mama | 27 |
+| `rozmowa.67.07` | To mapa się obraca, nie ja! | Grzesiek | 42 | tata z mapą | 27 |
+| `rozmowa.67.08` | Tato, a to duże to co? | Syn | 8 | mały syn | 22 |
+| `rozmowa.67.09` | Gdzie? | Grzesiek | 42 | tata z mapą | 6 |
+| `rozmowa.67.10` | No tam. Za tobą. | Syn | 8 | mały syn | 16 |
+| `rozmowa.67.11` | …O kurwa, jaki wielki.<br>czytaj: O kurwa, jaki wielki. | Grzesiek | 42 | tata z mapą | 21 |
+| `rozmowa.67.11.czysta` | …O cholera, jaki wielki.<br>czytaj: O cholera, jaki wielki. | Grzesiek | 42 | tata z mapą | 23 |
+| `rozmowa.67.12` | Grzesiek! Przy dziecku! | Renata | 40 | mama | 23 |
+| `rozmowa.68.01` | Stary, ja nie wejdę po tych schodach. | Damian | 23 | po treningu nóg, ledwo stoi | 37 |
+| `rozmowa.68.02` | Mówiłem: nie rób trzeciej serii. | Oskar | 24 | kolega z siłowni | 32 |
+| `rozmowa.68.03` | Bo ona patrzyła! | Damian | 23 | po treningu nóg, ledwo stoi | 16 |
+| `rozmowa.68.04` | Ona czekała, aż zejdziesz z maszyny. | Oskar | 24 | kolega z siłowni | 36 |
+| `rozmowa.68.05` | Serio? | Damian | 23 | po treningu nóg, ledwo stoi | 6 |
+| `rozmowa.68.06` | Dwadzieścia minut, kurwa, czekała. | Oskar | 24 | kolega z siłowni | 34 |
+| `rozmowa.68.06.czysta` | Dwadzieścia minut czekała, stary. | Oskar | 24 | kolega z siłowni | 33 |
+| `rozmowa.68.07` | To czemu się uśmiechała? | Damian | 23 | po treningu nóg, ledwo stoi | 24 |
+| `rozmowa.68.08` | Bo założyłeś spodenki tył na przód. | Oskar | 24 | kolega z siłowni | 35 |
+| `rozmowa.68.09` | …Zmieniamy siłownię.<br>czytaj: Zmieniamy siłownię. | Damian | 23 | po treningu nóg, ledwo stoi | 19 |
+| `rozmowa.68.10` | Zmieniamy. Ale windą. | Oskar | 24 | kolega z siłowni | 21 |
+| `rozmowa.69.01` | Gdzie ta taksówka? | Łukasz | 27 | wraca z imprezy | 18 |
+| `rozmowa.69.02` | Pisze, że za dwie minuty. | Patrycja | 26 | ma aplikację taksówek | 25 |
+| `rozmowa.69.03` | Pół godziny temu też były dwie minuty. | Łukasz | 27 | wraca z imprezy | 38 |
+| `rozmowa.69.04` | Ja nie czuję stóp. Oddam wam te szpilki. Za darmo. | Marta | 25 | w szpilkach | 50 |
+| `rozmowa.69.05` | Ej, a gdzie jest Wojtek? | Łukasz | 27 | wraca z imprezy | 24 |
+| `rozmowa.69.06` | Poszedł po kebaba. | Patrycja | 26 | ma aplikację taksówek | 18 |
+| `rozmowa.69.07` | Kiedy? | Marta | 25 | w szpilkach | 6 |
+| `rozmowa.69.08` | …W poprzednim lokalu.<br>czytaj: W poprzednim lokalu. | Patrycja | 26 | ma aplikację taksówek | 20 |
+| `rozmowa.69.09` | Ja pierdolę, zostawiliśmy Wojtka. | Łukasz | 27 | wraca z imprezy | 33 |
+| `rozmowa.69.09.czysta` | O matko, zostawiliśmy Wojtka. | Łukasz | 27 | wraca z imprezy | 29 |
+| `rozmowa.69.10` | Dzwoni! Halo, Wojtek? Gdzie jesteś? | Marta | 25 | w szpilkach | 35 |
+| `rozmowa.69.11` | I co mówi? | Patrycja | 26 | ma aplikację taksówek | 10 |
+| `rozmowa.69.12` | Że siedzi w naszej taksówce. | Marta | 25 | w szpilkach | 28 |
+| `rozmowa.70.01` | O, a co on taki okrągły? | Ewa | 44 | sąsiadka | 24 |
+| `rozmowa.70.02` | Jest na diecie. | Jacek | 45 | właściciel psa | 15 |
+| `rozmowa.70.03` | Od kiedy? | Ewa | 44 | sąsiadka | 9 |
+| `rozmowa.70.04` | Od marca. Przytył trzy kilo. | Jacek | 45 | właściciel psa | 28 |
+| `rozmowa.70.05` | To co on je? | Ewa | 44 | sąsiadka | 12 |
+| `rozmowa.70.06` | Nic! Karmę specjalną. Osiemdziesiąt złotych za worek! | Jacek | 45 | właściciel psa | 53 |
+| `rozmowa.70.07` | A teściowa dalej z wami mieszka? | Ewa | 44 | sąsiadka | 32 |
+| `rozmowa.70.08` | No mieszka. A co? | Jacek | 45 | właściciel psa | 17 |
+| `rozmowa.70.09` | Bo widziałam ją wczoraj na ławce. Dawała mu parówkę. | Ewa | 44 | sąsiadka | 52 |
+| `rozmowa.70.10` | Jedną? | Jacek | 45 | właściciel psa | 6 |
+| `rozmowa.70.11` | Całe opakowanie. | Ewa | 44 | sąsiadka | 16 |
+| `rozmowa.70.12` | No kurwa mać, wiedziałem! | Jacek | 45 | właściciel psa | 25 |
+| `rozmowa.70.12.czysta` | No ja nie mogę, wiedziałem! | Jacek | 45 | właściciel psa | 27 |
+| `rozmowa.77.01` | To co jemy? | Ona | 25 | głodna dziewczyna | 11 |
+| `rozmowa.77.02` | Obojętnie. | On | 25 | chłopak, któremu jest obojętnie | 10 |
+| `rozmowa.77.03` | Sushi? | Ona | 25 | głodna dziewczyna | 6 |
+| `rozmowa.77.04` | No, sushi nie. | On | 25 | chłopak, któremu jest obojętnie | 14 |
+| `rozmowa.77.05` | Pizza? | Ona | 25 | głodna dziewczyna | 6 |
+| `rozmowa.77.06` | Wczoraj była. | On | 25 | chłopak, któremu jest obojętnie | 13 |
+| `rozmowa.77.07` | To mówisz, że obojętnie, czy, kurwa, nie obojętnie? | Ona | 25 | głodna dziewczyna | 51 |
+| `rozmowa.77.07.czysta` | To mówisz, że obojętnie, czy jednak nie obojętnie? | Ona | 25 | głodna dziewczyna | 50 |
+| `rozmowa.77.08` | Obojętnie, byle dobre. | On | 25 | chłopak, któremu jest obojętnie | 22 |
+| `rozmowa.77.09` | Ja cię kiedyś zostawię przy tej budce. | Ona | 25 | głodna dziewczyna | 38 |
+| `rozmowa.77.10` | …Ale przy kebabie?<br>czytaj: Ale przy kebabie? | On | 25 | chłopak, któremu jest obojętnie | 17 |
+| `rozmowa.78.01` | Zepsułeś drukarkę? | Ona | 34 | koleżanka z biura, rozbawiona | 18 |
+| `rozmowa.78.02` | Ja? Ona już taka była. | On | 36 | kolega z biura, szuka pracy | 22 |
+| `rozmowa.78.03` | Wydrukowała czterysta razy twoje CV. | Ona | 34 | koleżanka z biura, rozbawiona | 36 |
+| `rozmowa.78.04` | …Szef widział?<br>czytaj: Szef widział? | On | 36 | kolega z biura, szuka pracy | 13 |
+| `rozmowa.78.05` | Szef ma jedno na biurku. Poprawił ci przecinki. | Ona | 34 | koleżanka z biura, rozbawiona | 47 |
+| `rozmowa.78.06` | O ja pierdolę. | On | 36 | kolega z biura, szuka pracy | 14 |
+| `rozmowa.78.06.czysta` | O matko. | On | 36 | kolega z biura, szuka pracy | 8 |
+| `rozmowa.78.07` | I dopisał: „powodzenia”. | Ona | 34 | koleżanka z biura, rozbawiona | 24 |
+| `rozmowa.79.01` | Nie odwracaj się. Mój były. | Pierwsza | 23 | zobaczyła byłego | 27 |
+| `rozmowa.79.02` | Gdzie? | Druga | 23 | niedyskretna przyjaciółka | 6 |
+| `rozmowa.79.03` | Mówiłam, nie odwracaj się! | Pierwsza | 23 | zobaczyła byłego | 26 |
+| `rozmowa.79.04` | Ten w kapeluszu? Od kiedy on nosi kapelusz? | Druga | 23 | niedyskretna przyjaciółka | 43 |
+| `rozmowa.79.05` | Odkąd łysieje. | Pierwsza | 23 | zobaczyła byłego | 14 |
+| `rozmowa.79.06` | O kurwa, macha do nas. | Druga | 23 | niedyskretna przyjaciółka | 22 |
+| `rozmowa.79.06.czysta` | O nie, macha do nas. | Druga | 23 | niedyskretna przyjaciółka | 20 |
+| `rozmowa.79.07` | Uśmiechaj się i idź. | Pierwsza | 23 | zobaczyła byłego | 20 |
+| `rozmowa.79.08` | Ale my stoimy. | Druga | 23 | niedyskretna przyjaciółka | 14 |
+| `rozmowa.80.01` | Coś mi w aucie stuka. | Pierwszy | 45 | coś mu stuka w aucie | 21 |
+| `rozmowa.80.02` | Z przodu czy z tyłu? | Drugi | 50 | spokojny kolega | 20 |
+| `rozmowa.80.03` | Zależy, gdzie siedzi żona. | Pierwszy | 45 | coś mu stuka w aucie | 26 |
+| `rozmowa.80.04` | A byłeś u mechanika? | Drugi | 50 | spokojny kolega | 20 |
+| `rozmowa.80.05` | Byłem. Zrobił radio głośniej. | Pierwszy | 45 | coś mu stuka w aucie | 29 |
+| `rozmowa.80.06` | I pomogło? | Drugi | 50 | spokojny kolega | 10 |
+| `rozmowa.80.07` | No, kurwa, nic nie słychać. | Pierwszy | 45 | coś mu stuka w aucie | 27 |
+| `rozmowa.80.07.czysta` | No, nic nie słychać. | Pierwszy | 45 | coś mu stuka w aucie | 20 |
+| `rozmowa.81.01` | Schudłaś. | Matka | 65 | troskliwa matka | 9 |
+| `rozmowa.81.02` | Mamo, przytyłam. | Córka | 35 | dorosła córka | 16 |
+| `rozmowa.81.03` | No właśnie widzę, że coś inaczej. | Matka | 65 | troskliwa matka | 33 |
+| `rozmowa.81.04` | Dzięki. | Córka | 35 | dorosła córka | 7 |
+| `rozmowa.81.05` | Dałam ci do torby bigos. | Matka | 65 | troskliwa matka | 24 |
+| `rozmowa.81.06` | Kiedy?! | Córka | 35 | dorosła córka | 7 |
+| `rozmowa.81.07` | Jak płaciłaś. I kotlety. | Matka | 65 | troskliwa matka | 24 |
+| `rozmowa.81.08` | Mamo, ja mam tam laptopa! | Córka | 35 | dorosła córka | 25 |
+| `rozmowa.81.09` | To niech się dziecko naje. | Matka | 65 | troskliwa matka | 26 |
+| `rozmowa.82.01` | Zapisałam się na jogę. | Pierwsza | 45 | zapisała się na jogę | 22 |
+| `rozmowa.82.02` | I jak? | Druga | 46 | zmęczona koleżanka | 6 |
+| `rozmowa.82.03` | Zasnęłam. | Pierwsza | 45 | zapisała się na jogę | 9 |
+| `rozmowa.82.04` | Na zajęciach? | Druga | 46 | zmęczona koleżanka | 13 |
+| `rozmowa.82.05` | Obudził mnie pan od sprzątania. Najlepsze dwie godziny w tym roku. | Pierwsza | 45 | zapisała się na jogę | 66 |
+| `rozmowa.82.06` | …Ile kosztuje karnet?<br>czytaj: Ile kosztuje karnet? | Druga | 46 | zmęczona koleżanka | 20 |
+| `rozmowa.83.01` | Twoja matka przyjeżdża na weekend? | On | 45 | mąż | 34 |
+| `rozmowa.83.02` | Na tydzień. | Ona | 43 | żona | 11 |
+| `rozmowa.83.03` | Mówiłaś, że na weekend! | On | 45 | mąż | 23 |
+| `rozmowa.83.04` | Mówiłam: „od weekendu”. | Ona | 43 | żona | 23 |
+| `rozmowa.83.05` | To ja może pojadę do swojej. | On | 45 | mąż | 28 |
+| `rozmowa.83.06` | Twoja przyjeżdża z nią. | Ona | 43 | żona | 23 |
+| `rozmowa.83.07` | No to, kurwa, pięknie. | On | 45 | mąż | 22 |
+| `rozmowa.83.07.czysta` | No to pięknie. | On | 45 | mąż | 14 |
+| `rozmowa.84.01` | I ty z tego żyjesz? Z tych filmików? | Dziadek | 74 | dziadek | 36 |
+| `rozmowa.84.02` | No tak, dziadku. | Wnuk | 20 | wnuk, nagrywa filmiki | 16 |
+| `rozmowa.84.03` | A co na nich jest? | Dziadek | 74 | dziadek | 18 |
+| `rozmowa.84.04` | Jak gram w gry. | Wnuk | 20 | wnuk, nagrywa filmiki | 15 |
+| `rozmowa.84.05` | I ludzie patrzą, jak ty grasz? | Dziadek | 74 | dziadek | 30 |
+| `rozmowa.84.06` | Dwadzieścia tysięcy. | Wnuk | 20 | wnuk, nagrywa filmiki | 20 |
+| `rozmowa.84.07` | …A jak ja śpię, to by patrzyli?<br>czytaj: A jak ja śpię, to by patrzyli? | Dziadek | 74 | dziadek | 30 |
+| `rozmowa.85.01` | Tato, a gołąb ma mamę? | Dziecko | 5 | małe dziecko | 22 |
+| `rozmowa.85.02` | Ma. | Tata | 35 | tata | 3 |
+| `rozmowa.85.03` | A ona wie, że on je z ziemi? | Dziecko | 5 | małe dziecko | 28 |
+| `rozmowa.85.04` | Pewnie wie. | Tata | 35 | tata | 11 |
+| `rozmowa.85.05` | I nic mu nie mówi? | Dziecko | 5 | małe dziecko | 18 |
+| `rozmowa.85.06` | Ona też je z ziemi. | Tata | 35 | tata | 19 |
+| `rozmowa.85.07` | To ja też mogę! | Dziecko | 5 | małe dziecko | 15 |
+| `rozmowa.85.08` | Nie! Zostaw! Fuj! | Tata | 35 | tata | 17 |
+| `rozmowa.86.01` | To gdzie jedziemy w tym roku? | Ania | 34 | planuje wakacje | 29 |
+| `rozmowa.86.02` | Byle nie tam, gdzie Piotrek rezerwował. | Marcin | 36 | mąż Ani, złośliwy | 39 |
+| `rozmowa.86.03` | Hotel był w porządku! | Piotrek | 35 | rezerwował hotel | 21 |
+| `rozmowa.86.04` | Kochanie, to była szkoła. | Kasia | 34 | żona Piotrka | 25 |
+| `rozmowa.86.05` | Ale z widokiem! | Piotrek | 35 | rezerwował hotel | 15 |
+| `rozmowa.86.06` | Na boisko, kurwa. | Marcin | 36 | mąż Ani, złośliwy | 17 |
+| `rozmowa.86.06.czysta` | Na boisko, człowieku. | Marcin | 36 | mąż Ani, złośliwy | 21 |
+| `rozmowa.87.01` | Kupiłem karnet na siłownię. | On | 36 | kupił karnet | 27 |
+| `rozmowa.87.02` | Na rok? | Ona | 35 | jego żona, liczy pieniądze | 7 |
+| `rozmowa.87.03` | Na rok, bo taniej. | On | 36 | kupił karnet | 18 |
+| `rozmowa.87.04` | A w zeszłym roku? | Ona | 35 | jego żona, liczy pieniądze | 17 |
+| `rozmowa.87.05` | Też taniej. | On | 36 | kupił karnet | 11 |
+| `rozmowa.87.06` | I ile razy byłeś? | Ona | 35 | jego żona, liczy pieniądze | 17 |
+| `rozmowa.87.07` | Raz. Po karnet. | On | 36 | kupił karnet | 15 |
+| `rozmowa.87.08` | To był, kurwa, najdroższy spacer w twoim życiu. | Ona | 35 | jego żona, liczy pieniądze | 47 |
+| `rozmowa.87.08.czysta` | To był najdroższy spacer w twoim życiu. | Ona | 35 | jego żona, liczy pieniądze | 39 |
+| `rozmowa.88.01` | To czym się zajmujesz? | On | 31 | na pierwszej randce | 22 |
+| `rozmowa.88.02` | Jestem dentystką. | Ona | 30 | dentystka na randce | 17 |
+| `rozmowa.88.03` | O. To ja się już nie uśmiecham. | On | 31 | na pierwszej randce | 31 |
+| `rozmowa.88.04` | Za późno. Górna szóstka. | Ona | 30 | dentystka na randce | 24 |
+| `rozmowa.88.05` | Aż tak widać? | On | 31 | na pierwszej randce | 13 |
+| `rozmowa.88.06` | Z drugiej strony ulicy. | Ona | 30 | dentystka na randce | 23 |
+| `rozmowa.88.07` | …A randka jest na fundusz?<br>czytaj: A randka jest na fundusz? | On | 31 | na pierwszej randce | 25 |
+| `rozmowa.89.01` | I jak remont? | Ona | 42 | znajoma | 13 |
+| `rozmowa.89.02` | Miały być dwa tygodnie. | On | 44 | ma remont | 23 |
+| `rozmowa.89.03` | A ile jest? | Ona | 42 | znajoma | 11 |
+| `rozmowa.89.04` | Pan Mietek był na chrzcinach mojej córki. Jako rodzina. | On | 44 | ma remont | 55 |
+| `rozmowa.89.05` | A kuchnia? | Ona | 42 | znajoma | 10 |
+| `rozmowa.89.06` | Kuchni nie ma. Ale pan Mietek zajebiście gotuje. | On | 44 | ma remont | 48 |
+| `rozmowa.89.06.czysta` | Kuchni nie ma. Ale pan Mietek świetnie gotuje. | On | 44 | ma remont | 46 |
+| `rozmowa.90.01` | Wysłałam cię po mleko. | Ona | 52 | żona | 22 |
+| `rozmowa.90.02` | No i jestem. | On | 55 | mąż z wiertarką | 12 |
+| `rozmowa.90.03` | Z wiertarką. | Ona | 52 | żona | 12 |
+| `rozmowa.90.04` | Była promocja. | On | 55 | mąż z wiertarką | 14 |
+| `rozmowa.90.05` | A mleko? | Ona | 52 | żona | 8 |
+| `rozmowa.90.06` | Na mleko nie było promocji. | On | 55 | mąż z wiertarką | 27 |
+| `rozmowa.90.07` | Mamy już trzy wiertarki, Darek! | Ona | 52 | żona | 31 |
+| `rozmowa.90.08` | Ale żadnej nie mogę, kurwa, znaleźć. | On | 55 | mąż z wiertarką | 36 |
+| `rozmowa.90.08.czysta` | Ale żadnej nie mogę znaleźć. | On | 55 | mąż z wiertarką | 28 |
+| `rozmowa.91.01` | Tylko błagam, u moich rodziców ani słowa o polityce. | Ona | 28 | jedzie z chłopakiem do rodziców | 52 |
+| `rozmowa.91.02` | Jasne. | On | 30 | jej chłopak | 6 |
+| `rozmowa.91.03` | Tata jest za PiSkiem, mama za Peło. | Ona | 28 | jedzie z chłopakiem do rodziców | 35 |
+| `rozmowa.91.04` | To jak oni żyją? | On | 30 | jej chłopak | 16 |
+| `rozmowa.91.05` | Mają dwa telewizory. | Ona | 28 | jedzie z chłopakiem do rodziców | 20 |
+| `rozmowa.91.06` | A jak ktoś mnie zapyta? | On | 30 | jej chłopak | 23 |
+| `rozmowa.91.07` | Mów, że lubisz rosół. | Ona | 28 | jedzie z chłopakiem do rodziców | 21 |
+| `rozmowa.92.01` | Ile dostałaś? | Pierwsza | 21 | studentka, pomyliła epoki | 13 |
+| `rozmowa.92.02` | Trzy. | Druga | 22 | studentka, ma trójkę | 5 |
+| `rozmowa.92.03` | Z plusem? | Pierwsza | 21 | studentka, pomyliła epoki | 9 |
+| `rozmowa.92.04` | Z litości. | Druga | 22 | studentka, ma trójkę | 10 |
+| `rozmowa.92.05` | Ja napisałam o złej epoce. | Pierwsza | 21 | studentka, pomyliła epoki | 26 |
+| `rozmowa.92.06` | Całe wypracowanie? | Druga | 22 | studentka, ma trójkę | 18 |
+| `rozmowa.92.07` | Cztery strony. Napisał: „ciekawe, ale, kurwa, nie na temat”. | Pierwsza | 21 | studentka, pomyliła epoki | 60 |
+| `rozmowa.92.07.czysta` | Cztery strony. Napisał: „ciekawe, ale, na litość boską, nie na temat”. | Pierwsza | 21 | studentka, pomyliła epoki | 70 |
+| `rozmowa.92.08` | Tak napisał?! | Druga | 22 | studentka, ma trójkę | 13 |
+| `rozmowa.92.09` | To środkowe dodałam od siebie. | Pierwsza | 21 | studentka, pomyliła epoki | 30 |
+| `rozmowa.93.01` | Ten spod czwórki znowu wiercił. | Pierwsza | 58 | niewyspana sąsiadka | 31 |
+| `rozmowa.93.02` | W niedzielę? | Druga | 70 | sąsiadka od disco polo | 12 |
+| `rozmowa.93.03` | O siódmej rano! | Pierwsza | 58 | niewyspana sąsiadka | 15 |
+| `rozmowa.93.04` | To ja mu wieczorem puściłam disco polo. | Druga | 70 | sąsiadka od disco polo | 39 |
+| `rozmowa.93.05` | To pani była?! Ja do drugiej nie spałam! | Pierwsza | 58 | niewyspana sąsiadka | 40 |
+| `rozmowa.93.06` | …A ładne chociaż?<br>czytaj: A ładne chociaż? | Druga | 70 | sąsiadka od disco polo | 16 |
+| `rozmowa.93.07` | No, tańczyliśmy z mężem. | Pierwsza | 58 | niewyspana sąsiadka | 24 |
+| `rozmowa.94.01` | Pokaż go. | Pierwsza | 36 | doradza przyjaciółce | 9 |
+| `rozmowa.94.02` | Proszę. Trzydzieści osiem lat, sportowiec. | Druga | 37 | pokazuje aplikację | 42 |
+| `rozmowa.94.03` | On tu trzyma karpia. | Pierwsza | 36 | doradza przyjaciółce | 20 |
+| `rozmowa.94.04` | Na każdym zdjęciu. | Druga | 37 | pokazuje aplikację | 18 |
+| `rozmowa.94.05` | Ten sam karp? | Pierwsza | 36 | doradza przyjaciółce | 13 |
+| `rozmowa.94.06` | …O kurwa. Ten sam.<br>czytaj: O kurwa. Ten sam. | Druga | 37 | pokazuje aplikację | 17 |
+| `rozmowa.94.06.czysta` | …O nie. Ten sam.<br>czytaj: O nie. Ten sam. | Druga | 37 | pokazuje aplikację | 15 |
+| `rozmowa.94.07` | To poważny związek. Nie wchodź między nich. | Pierwsza | 36 | doradza przyjaciółce | 43 |
+| `rozmowa.95.01` | Od poniedziałku nie jem cukru. | Pierwsza | 32 | na diecie z pączkiem | 30 |
+| `rozmowa.95.02` | A co trzymasz? | Druga | 38 | dociekliwa koleżanka | 14 |
+| `rozmowa.95.03` | Pączka. | Pierwsza | 32 | na diecie z pączkiem | 7 |
+| `rozmowa.95.04` | Dziś jest środa. | Druga | 38 | dociekliwa koleżanka | 16 |
+| `rozmowa.95.05` | Nie mówiłam, od którego poniedziałku. | Pierwsza | 32 | na diecie z pączkiem | 37 |
+| `rozmowa.96.01` | Co ci się stało w rękę? | Pierwszy | 25 | kolega | 23 |
+| `rozmowa.96.02` | Hulajnoga. | Drugi | 26 | ma rękę w gipsie | 10 |
+| `rozmowa.96.03` | Wywaliłeś się? | Pierwszy | 25 | kolega | 14 |
+| `rozmowa.96.04` | Nie. Stała. Potknąłem się o nią. | Drugi | 26 | ma rękę w gipsie | 32 |
+| `rozmowa.96.05` | To czemu mówiłeś wszystkim, że skakałeś? | Pierwszy | 25 | kolega | 40 |
+| `rozmowa.96.06` | Bo tak, kurwa, lepiej brzmi. | Drugi | 26 | ma rękę w gipsie | 28 |
+| `rozmowa.96.06.czysta` | Bo tak lepiej brzmi. | Drugi | 26 | ma rękę w gipsie | 20 |
+| `rozmowa.97.01` | Mój wczoraj powiedział pierwsze słowo. | Pierwszy | 34 | młody ojciec | 38 |
+| `rozmowa.97.02` | Mama? | Drugi | 36 | drugi ojciec | 5 |
+| `rozmowa.97.03` | Nie. | Pierwszy | 34 | młody ojciec | 4 |
+| `rozmowa.97.04` | Tata? | Drugi | 36 | drugi ojciec | 5 |
+| `rozmowa.97.05` | Montowałem przy nim szafę. | Pierwszy | 34 | młody ojciec | 26 |
+| `rozmowa.97.06` | …Aha.<br>czytaj: Aha. | Drugi | 36 | drugi ojciec | 4 |
+| `rozmowa.97.07` | Teściowa myśli, że powiedział „kurka”. | Pierwszy | 34 | młody ojciec | 38 |
+| `rozmowa.98.01` | Dostałem termin do kardiologa. | Pierwszy | 76 | emeryt po rejestracji | 30 |
+| `rozmowa.98.02` | Na kiedy? | Drugi | 74 | emeryt, dopytuje | 9 |
+| `rozmowa.98.03` | Na marzec. | Pierwszy | 76 | emeryt po rejestracji | 10 |
+| `rozmowa.98.04` | To niedługo. | Drugi | 74 | emeryt, dopytuje | 12 |
+| `rozmowa.98.05` | Za dwa lata. | Pierwszy | 76 | emeryt po rejestracji | 12 |
+| `rozmowa.98.06` | I co ci powiedzieli? | Drugi | 74 | emeryt, dopytuje | 20 |
+| `rozmowa.98.07` | Żebym się nie denerwował. No to się, kurwa, wkurwiłem. | Pierwszy | 76 | emeryt po rejestracji | 54 |
+| `rozmowa.98.07.czysta` | Żebym się nie denerwował. No to się zdenerwowałem. | Pierwszy | 76 | emeryt po rejestracji | 50 |
 
-Razem: 671 plików, 22 796 znaków.
+Razem: 998 plików, 31 157 znaków.
 
 ### Reakcje na upadek deskorolkarza
 
@@ -1240,6 +1567,65 @@ Razem: 26 plików, 932 znaków.
 
 Razem: 34 plików, 653 znaków.
 
+### patelnia
+
+| Plik | Tekst | Mówca | Wiek | Ton | Znaki |
+|---|---|---|---:|---|---:|
+| `rozmowa.71.01` | Raz, raz. Słychać mnie? Grażynka, słychać? | Mówca | 72 | zachrypnięty mówca z mikrofonem | 42 |
+| `rozmowa.71.02` | Warszawo! Ja was pytam: kto to wszystko rozkopał? Peło! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 55 |
+| `rozmowa.71.03` | Obiecali sto konkretów. Ja naliczyłem trzy. I to razem z podpisem! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 66 |
+| `rozmowa.71.04` | Donald mówi, że będzie lepiej. Od kiedy, Donald? Podaj godzinę! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 63 |
+| `rozmowa.71.05` | Za Peło to nawet gołębie są jakieś chudsze! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 43 |
+| `rozmowa.71.06` | Parówka za osiem złotych! Osiem! Donald, ty widziałeś kiedyś parówkę? | Mówca | 72 | zachrypnięty mówca z mikrofonem | 69 |
+| `rozmowa.71.07` | Tramwaj mi wczoraj uciekł sprzed nosa. Przypadek? Nie sądzę! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 60 |
+| `rozmowa.71.08` | Mój szwagier głosował na Peło. I co? Rozwód! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 44 |
+| `rozmowa.71.09` | Oni w tej Brukseli piją kawę z ekspresu, a ja mam, kurwa, rozpuszczalną! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 72 |
+| `rozmowa.71.09.czysta` | Oni w tej Brukseli piją kawę z ekspresu, a ja mam rozpuszczalną! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 64 |
+| `rozmowa.71.10` | Ja nie krzyczę, bo jestem zły. Ja krzyczę, bo mi głośnik pierdzi! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 65 |
+| `rozmowa.71.10.czysta` | Ja nie krzyczę, bo jestem zły. Ja krzyczę, bo mi głośnik trzeszczy! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 67 |
+| `rozmowa.71.11` | Donald, oddaj lato! W lipcu padało trzy tygodnie! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 49 |
+| `rozmowa.71.12` | Ja nie jestem z PiSku! Ja jestem z Grochowa! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 44 |
+| `rozmowa.71.13` | A PiSk wcale nie był lepszy! …Grażynka, czemu mi machasz? | Mówca | 72 | zachrypnięty mówca z mikrofonem | 57 |
+| `rozmowa.71.14` | Pan w garniturze niech się nie śmieje! Pana też to czeka! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 57 |
+| `rozmowa.71.15` | Winda nie działa od wtorku. A kto rządził we wtorek? Peło! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 58 |
+| `rozmowa.71.16` | Proszę państwa, ja mam na to dokumenty! …Zostały w domu. | Mówca | 72 | zachrypnięty mówca z mikrofonem | 56 |
+| `rozmowa.71.17` | Dzwoniłem do ministerstwa. Czterdzieści minut grała mi muzyczka. Ładna, nie powiem. | Mówca | 72 | zachrypnięty mówca z mikrofonem | 83 |
+| `rozmowa.71.18` | Donald się uśmiecha. A z czego on się tak, do cholery, uśmiecha?! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 65 |
+| `rozmowa.71.18.czysta` | Donald się uśmiecha. A z czego on się tak uśmiecha?! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 52 |
+| `rozmowa.71.19` | Młodzi, odłóżcie te telefony! …Chyba że nagrywacie. To nagrywajcie! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 67 |
+| `rozmowa.71.20` | Nie rozejdziemy się! …Znaczy, o szesnastej się rozejdziemy, bo mamy zgłoszone do szesnastej. | Mówca | 72 | zachrypnięty mówca z mikrofonem | 92 |
+| `rozmowa.71.21` | Będziemy tu stać co tydzień, aż ten rząd się, kurwa, opamięta! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 62 |
+| `rozmowa.71.21.czysta` | Będziemy tu stać co tydzień, aż ten rząd się opamięta! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 54 |
+| `rozmowa.71.22` | Kto zabrał mój termos? Bez termosu nie ma demokracji! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 53 |
+| `rozmowa.71.23` | Do jakiej roboty, panie? Ja jestem na emeryturze! | Mówca | 72 | zachrypnięty mówca z mikrofonem | 49 |
+| `rozmowa.72.01` | Precz z Peło! | Tłum | 55 | uczestnicy zgromadzenia | 13 |
+| `rozmowa.72.02` | Donald do domu! | Tłum | 55 | uczestnicy zgromadzenia | 15 |
+| `rozmowa.72.03` | Hańba! Hańba! | Tłum | 55 | uczestnicy zgromadzenia | 13 |
+| `rozmowa.72.04` | Gdzie są konkrety?! | Tłum | 55 | uczestnicy zgromadzenia | 19 |
+| `rozmowa.72.05` | Dobrze mówi! Polać mu! | Tłum | 55 | uczestnicy zgromadzenia | 22 |
+| `rozmowa.72.06` | Głośniej, bo z tyłu nic nie słychać! | Tłum | 55 | uczestnicy zgromadzenia | 36 |
+| `rozmowa.72.07` | A co on powiedział? | Tłum | 55 | uczestnicy zgromadzenia | 19 |
+| `rozmowa.73.01` | Proszę, ulotka. Cała prawda o Peło, dwie strony. | Pani z ulotkami | 64 | rozdaje ulotki | 48 |
+| `rozmowa.73.02` | Pani weźmie. Z tyłu jest przepis na sernik. | Pani z ulotkami | 64 | rozdaje ulotki | 43 |
+| `rozmowa.73.03` | Weź pan dwie, bo mam tego cały karton. | Pan z ulotkami | 62 | rozdaje ulotki | 38 |
+| `rozmowa.73.04` | Nie trzeba czytać. Wystarczy wziąć. | Pan z ulotkami | 62 | rozdaje ulotki | 35 |
+| `rozmowa.74.01` | A PiSk to niby co, święci?! | Przechodzień | 34 | mija zgromadzenie | 27 |
+| `rozmowa.74.02` | Panie, idź pan do roboty! | Przechodzień | 45 | mija zgromadzenie | 25 |
+| `rozmowa.74.03` | Tydzień temu stali tu przeciwko PiSkowi. Ten sam głośnik, kurwa! | Przechodzień | 32 | mija zgromadzenie | 64 |
+| `rozmowa.74.03.czysta` | Tydzień temu stali tu przeciwko PiSkowi. Ten sam głośnik! | Przechodzień | 32 | mija zgromadzenie | 57 |
+| `rozmowa.74.04` | Przepraszam, którędy do metra? | Przechodzień | 28 | szuka metra | 30 |
+| `rozmowa.75.01` | Tulipany, świeże tulipany! Po piętnaście! | Kwiaciarka | 70 | sprzedaje kwiaty | 41 |
+| `rozmowa.75.02` | Dla żony czy na przeprosiny? Na przeprosiny to większy bukiet. | Kwiaciarka | 70 | sprzedaje kwiaty | 62 |
+| `rozmowa.75.03` | Weź pan różę. Z taką miną bez kwiatów do domu się nie wraca. | Kwiaciarka | 70 | sprzedaje kwiaty | 60 |
+| `rozmowa.75.04` | Ciszej tam z tym Donaldem, bo mi goździki więdną! | Kwiaciarka | 70 | sprzedaje kwiaty | 49 |
+| `rozmowa.75.05` | Uważaj z tą deską, bo mi, kurwa, wiadro wywrócisz! | Kwiaciarka | 70 | sprzedaje kwiaty | 50 |
+| `rozmowa.75.05.czysta` | Uważaj z tą deską, bo mi wiadro wywrócisz! | Kwiaciarka | 70 | sprzedaje kwiaty | 42 |
+| `rozmowa.75.06` | Te wczorajsze oddam za dychę. Postoją do jutra, jak pan będzie dla nich miły. | Kwiaciarka | 70 | sprzedaje kwiaty | 77 |
+| `rozmowa.76.01` | Dziękuję, kierowniku! | Grajek | 45 | gra na gitarze | 21 |
+| `rozmowa.76.02` | Co łaska, na nowe struny. Bo te pamiętają Gierka. | Grajek | 45 | gra na gitarze | 49 |
+
+Razem: 52 plików, 2563 znaków.
+
 ### Suma znaków
 
 | Część | Pliki | Znaki |
@@ -1247,8 +1633,8 @@ Razem: 34 plików, 653 znaków.
 | Metro | 10 | 678 |
 | Dworzec | 144 | 3523 |
 | Tramwaje i autobusy | 96 | 2356 |
-| Rozmowy i reakcje | 697 | 23 728 |
+| Rozmowy i reakcje | 1024 | 32 089 |
 | W tym niezatwierdzone szkice | 250 | 6557 |
-| **Razem** | **981** | **30 938** |
+| **Razem** | **1360** | **41 862** |
 
 <!-- spis: koniec -->

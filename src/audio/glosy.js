@@ -27,9 +27,14 @@ for (const [chwila, typy] of Object.entries(REACTIONS)) for (const q of typy) fo
 export const shoutId = (q, g) => `okrzyk.${q.nr}.${g.id}`;
 for (const q of SHOUTS) for (const g of q.glosy) clean(shoutId(q, g), q, { grupa: 'okrzyk', kto: g.wiek[0] >= 60 ? (g.plec === 'k' ? 'Starsza pani' : 'Starszy pan') : g.plec === 'k' ? 'Kobieta' : 'Mężczyzna', plec: g.plec, wiek: g.wiek, ton: 'przestraszony, głośny', mowca: `okrzyk/${g.id}`, jezyk: 'pl', stan: q.stan });
 
+// Kwestie jednego miejsca (patelnia), mówione pojedynczo: `rozmowa.<numer>.<kwestia>`; kolejność układa wiec.js.
+export const PLACE = new Map((roz.patelnia ?? []).map((q) => [q.id, { ...q, rozmowa: +q.id.split('.')[0], nr: +q.id.split('.')[1] }]));
+for (const q of PLACE.values()) clean(`rozmowa.${q.id}`, q, { grupa: 'patelnia', kto: q.kto, plec: q.plec, wiek: q.wiek, ton: q.ton, mowca: `patelnia/${q.kto}`, jezyk: 'pl', stan: q.stan });
+
 // Pliki całej rozmowy; null, gdy któregoś brakuje. mild: kwestie z wersją bez przekleństw podmienia na nią, reszta rozmowy jest wspólna.
 const file = (id, q, mild, has) => { const f = mild && q.zamiast ? `${id}.czysta` : id; return has(f) ? f : null; };
 export function talkFiles(r, has, mild = false) { const out = r.kwestie.map((q, i) => file(talkId(r, i), q, mild, has)); return out.includes(null) ? null : out; }
+export const placeFile = (n, has, mild = false) => { const q = PLACE.get(n); return q ? file(`rozmowa.${n}`, q, mild, has) : null; };
 export const shoutFile = (q, g, has, mild = false) => file(shoutId(q, g), q, mild, has);
 export const reactionFiles = (chwila, q, has, mild = false) => q.teksty.map((t) => file(reactionId(chwila, t), t, mild, has)).filter(Boolean);
 // Cisza przed kwestią i (s): z danych albo z końca poprzedniej. Po pytaniu odpowiedź pada po chwili, po wykrzykniku od razu.

@@ -124,6 +124,12 @@
    "x": 108.95,
    "z": -245.8,
    "ang": -1.9
+  },
+  "pies": {
+   "x": 221.62,
+   "z": 62.23,
+   "ang": -0.54,
+   "stala": true
   }
  },
  "rozmowy": [
@@ -552,6 +558,7 @@
    "tytul": "Pod wieżowcem: dwóch pracowników biura na papierosie",
    "stan": "gotowe",
    "gdzie": "wiezowiec",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -2916,6 +2923,7 @@
    "tytul": "Ławka w parku: dwóch kolegów, piwo i Złota Kaczka",
    "stan": "gotowe",
    "gdzie": "park-lawka",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "postawa": "siedzi",
    "jezyk": "pl",
@@ -3029,6 +3037,7 @@
    "tytul": "Pod biurowcem: szukanie mieszkania i Dom Kereta",
    "stan": "gotowe",
    "gdzie": "wiezowiec",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -3141,6 +3150,7 @@
    "tytul": "Schody przy metrze, noc: dwóch kolegów odkrywa prawdę",
    "stan": "gotowe",
    "gdzie": "metro-schody",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "noc": true,
    "jezyk": "pl",
@@ -3488,6 +3498,7 @@
    "tytul": "Dworzec Centralny: brat i siostra jadą na Wigilię",
    "stan": "gotowe",
    "gdzie": "dworzec",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -3731,6 +3742,7 @@
    "tytul": "Ławka przy Pałacu: warszawiak z dziada pradziada",
    "stan": "gotowe",
    "gdzie": "palac-lawka",
+   "wszedzie": true,
    "kiedy": "rozmowa",
    "postawa": "siedzi",
    "jezyk": "pl",
@@ -4311,6 +4323,2260 @@
      "pauza": -0.05
     }
    ]
+  },
+  {
+   "id": "59",
+   "tytul": "Kto nie oddał za pizzę",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Kuba",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "student, zapłacił za wszystkich"
+    },
+    {
+     "kto": "Ola",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "studentka, wykręca się"
+    },
+    {
+     "kto": "Bartek",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "student, liczy kawałki"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Dobra, kto mi jeszcze nie oddał za pizzę?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ja oddałam.",
+     "pauza": 0.12
+    },
+    {
+     "o": 0,
+     "tekst": "Oddałaś dwanaście złotych.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Bo zjadłam jeden kawałek!",
+     "pauza": -0.15
+    },
+    {
+     "o": 2,
+     "tekst": "Zjadłaś cztery. Liczyłem, bo mi, kurwa, nie starczyło.",
+     "zamiast": "Zjadłaś cztery. Liczyłem, bo dla mnie nie starczyło.",
+     "pauza": -0.1
+    },
+    {
+     "o": 1,
+     "tekst": "Ty liczysz ludziom kawałki? Jesteś chory.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "Bartek, a ty mi oddałeś?",
+     "pauza": 0.45
+    },
+    {
+     "o": 2,
+     "tekst": "…Patrzcie, jaki fajny pies.",
+     "mowa": "Patrzcie, jaki fajny pies.",
+     "pauza": 1.1
+    },
+    {
+     "o": 1,
+     "tekst": "Nie ma żadnego psa, Bartek.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Czyli zapłaciłem za wszystkich. Znowu. Zajebiście.",
+     "zamiast": "Czyli zapłaciłem za wszystkich. Znowu. No świetnie.",
+     "pauza": 0.6
+    },
+    {
+     "o": 2,
+     "tekst": "Ale za to jak cię lubimy!",
+     "pauza": -0.12
+    }
+   ]
+  },
+  {
+   "id": "60",
+   "tytul": "Nowy szef",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Magda",
+     "plec": "k",
+     "wiek": 33,
+     "ton": "pracownica biura, wróciła do palenia"
+    },
+    {
+     "kto": "Paweł",
+     "plec": "m",
+     "wiek": 40,
+     "ton": "pracownik biura, suchy żart"
+    },
+    {
+     "kto": "Iwona",
+     "plec": "k",
+     "wiek": 58,
+     "ton": "starsza pracownica biura, chory kręgosłup"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Widzieliście maila od nowego?"
+    },
+    {
+     "o": 1,
+     "tekst": "Którego? Wysłał dziś jedenaście.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Ten, że mamy być „jedną rodziną”.",
+     "pauza": 0.15
+    },
+    {
+     "o": 2,
+     "tekst": "O, to premii nie będzie.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "W mojej rodzinie też nikt nikomu nie płaci.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "I w piątek integracja. Kajaki.",
+     "pauza": 0.55
+    },
+    {
+     "o": 2,
+     "tekst": "Ja mam pięćdziesiąt osiem lat i chory kręgosłup. Jakie, kurwa, kajaki?",
+     "zamiast": "Ja mam pięćdziesiąt osiem lat i chory kręgosłup. Jakie znowu kajaki?",
+     "pauza": -0.12
+    },
+    {
+     "o": 1,
+     "tekst": "Powiedz mu to.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Powiedziałam. Zapytał, czy wolę ściankę wspinaczkową.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Boże. Kto ma ogień?",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "Ty przecież rzuciłaś.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Rzuciłam przed tym mailem.",
+     "pauza": 0.45
+    }
+   ]
+  },
+  {
+   "id": "61",
+   "tytul": "Gdzie stoi auto",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Mama",
+     "plec": "k",
+     "wiek": 42,
+     "ton": "mama, wściekła"
+    },
+    {
+     "kto": "Tata",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "tata, zgubił auto"
+    },
+    {
+     "kto": "Córka",
+     "plec": "k",
+     "wiek": 14,
+     "ton": "nastoletnia córka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Mówiłam: zrób zdjęcie, gdzie parkujesz."
+    },
+    {
+     "o": 1,
+     "tekst": "Pamiętam, gdzie zaparkowałem. Koło takiego szarego budynku.",
+     "pauza": -0.1
+    },
+    {
+     "o": 2,
+     "tekst": "Tato. Tu wszystko jest szare.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Był tam jeszcze taki biały dostawczak.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Dostawczak! No to na pewno dalej stoi i na nas czeka.",
+     "pauza": -0.15
+    },
+    {
+     "o": 1,
+     "tekst": "Nie denerwuj mnie, Beata.",
+     "pauza": 0.1
+    },
+    {
+     "o": 0,
+     "tekst": "Ja cię denerwuję? Godzinę chodzimy! Nogi mi wchodzą w dupę!",
+     "zamiast": "Ja cię denerwuję? Godzinę chodzimy! Nóg już nie czuję!",
+     "pauza": -0.25
+    },
+    {
+     "o": 2,
+     "tekst": "A może nas odholowali?",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "Nikt nas nie odholował. Zapłaciłem za parking.",
+     "pauza": 0.12
+    },
+    {
+     "o": 0,
+     "tekst": "Do której?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "…Do szesnastej.",
+     "mowa": "Do szesnastej.",
+     "pauza": 1.2
+    },
+    {
+     "o": 2,
+     "tekst": "No to pięknie.",
+     "pauza": 0.7
+    }
+   ]
+  },
+  {
+   "id": "62",
+   "tytul": "PeŁo, PiSk i piwo",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Zbyszek",
+     "plec": "m",
+     "wiek": 66,
+     "ton": "starszy pan, za PiSkiem"
+    },
+    {
+     "kto": "Heniek",
+     "plec": "m",
+     "wiek": 74,
+     "ton": "starszy pan, za PeŁo"
+    },
+    {
+     "kto": "Lucyna",
+     "plec": "k",
+     "wiek": 68,
+     "ton": "starsza pani, ma ich dość"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ten twój Drzagowski to nawet krawężnik otwiera z orkiestrą!"
+    },
+    {
+     "o": 1,
+     "tekst": "A twoi z PiSku to by ten krawężnik najpierw poświęcili, a potem ukradli!",
+     "pauza": -0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Przynajmniej nasi dawali ludziom!",
+     "pauza": -0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Szwagrom dawali! Szwagrom, Zbyszek!",
+     "pauza": -0.3
+    },
+    {
+     "o": 0,
+     "tekst": "A PeŁo to niby komu? Kolegom z zarządu!",
+     "pauza": -0.28
+    },
+    {
+     "o": 2,
+     "tekst": "Chłopaki, wy się o to samo kłócicie od dwudziestu lat.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Bo on dalej nic nie rozumie!",
+     "pauza": -0.1
+    },
+    {
+     "o": 0,
+     "tekst": "Bo ty masz łeb wyprany przez telewizor!",
+     "pauza": -0.3
+    },
+    {
+     "o": 2,
+     "tekst": "A jedni i drudzy mają was w dupie.",
+     "zamiast": "A jedni i drudzy mają was w nosie.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "…No, tu akurat ma rację.",
+     "mowa": "No, tu akurat ma rację.",
+     "pauza": 1.1
+    },
+    {
+     "o": 0,
+     "tekst": "Ma. Idziemy na to piwo?",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Idziemy. Ale ty stawiasz, złodzieju.",
+     "pauza": 0.3
+    }
+   ]
+  },
+  {
+   "id": "63",
+   "tytul": "Odpisał „ok”",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Zuza",
+     "plec": "k",
+     "wiek": 24,
+     "ton": "czeka na wiadomość"
+    },
+    {
+     "kto": "Kinga",
+     "plec": "k",
+     "wiek": 24,
+     "ton": "przyjaciółka, ciekawska"
+    },
+    {
+     "kto": "Nina",
+     "plec": "k",
+     "wiek": 26,
+     "ton": "przyjaciółka, zabiera telefon"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Odpisał."
+    },
+    {
+     "o": 1,
+     "tekst": "No i? Dawaj!",
+     "pauza": -0.1
+    },
+    {
+     "o": 0,
+     "tekst": "„Ok”.",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "Samo „ok”? Z kropką czy bez?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Z kropką.",
+     "pauza": 0.45
+    },
+    {
+     "o": 2,
+     "tekst": "O kurwa. Z kropką.",
+     "zamiast": "O nie. Z kropką.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "A ja mu napisałam trzy ekrany. O uczuciach!",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Pokaż. …Zuza, tu jest przypis.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Bo chciałam być precyzyjna!",
+     "pauza": -0.18
+    },
+    {
+     "o": 2,
+     "tekst": "Dobra, telefon. Oddawaj. Nic już dzisiaj nie piszesz.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Czekaj, pisze coś! Pisze!",
+     "pauza": -0.25
+    },
+    {
+     "o": 1,
+     "tekst": "I co?",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "…Wysłał kciuk.",
+     "mowa": "Wysłał kciuk.",
+     "pauza": 1.3
+    }
+   ]
+  },
+  {
+   "id": "64",
+   "tytul": "Kafelki prawie proste",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Mirek",
+     "plec": "m",
+     "wiek": 54,
+     "ton": "budowlaniec, szef"
+    },
+    {
+     "kto": "Seba",
+     "plec": "m",
+     "wiek": 31,
+     "ton": "budowlaniec, kładł płytki"
+    },
+    {
+     "kto": "Wiesiek",
+     "plec": "m",
+     "wiek": 60,
+     "ton": "budowlaniec, na wszystko ma radę"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Kto kładł te płytki w łazience?"
+    },
+    {
+     "o": 1,
+     "tekst": "A co?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Położyłem kulkę na podłodze i sama wyszła z mieszkania.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "To spadek jest. Do odpływu.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Odpływ jest po drugiej stronie, kurwa!",
+     "zamiast": "Odpływ jest po drugiej stronie, człowieku!",
+     "pauza": -0.12
+    },
+    {
+     "o": 2,
+     "tekst": "Spokojnie. Dywanik się położy.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Na ścianie też?",
+     "pauza": 0.12
+    },
+    {
+     "o": 1,
+     "tekst": "Na ścianie da się szafkę.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Klientka przychodzi o czwartej.",
+     "pauza": 0.5
+    },
+    {
+     "o": 2,
+     "tekst": "To mówimy, że włoski styl.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Jak ta wieża.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "Z kim ja, kurwa, robię.",
+     "zamiast": "Z kim ja robię.",
+     "pauza": 0.7
+    }
+   ]
+  },
+  {
+   "id": "65",
+   "tytul": "Kawalerka z potencjałem",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Asia",
+     "plec": "k",
+     "wiek": 29,
+     "ton": "z chłopakiem szuka mieszkania"
+    },
+    {
+     "kto": "Tomek",
+     "plec": "m",
+     "wiek": 30,
+     "ton": "chłopak Asi"
+    },
+    {
+     "kto": "Gosia",
+     "plec": "k",
+     "wiek": 29,
+     "ton": "koleżanka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Byliśmy oglądać tę kawalerkę."
+    },
+    {
+     "o": 1,
+     "tekst": "Czternaście metrów. Trzy tysiące plus opłaty.",
+     "pauza": 0.12
+    },
+    {
+     "o": 2,
+     "tekst": "Za czternaście metrów? Pojebało ich?",
+     "zamiast": "Za czternaście metrów? Pogięło ich?",
+     "pauza": -0.12
+    },
+    {
+     "o": 0,
+     "tekst": "Pan powiedział, że ma potencjał.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Prysznic jest w kuchni.",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Jak to w kuchni?",
+     "pauza": -0.05
+    },
+    {
+     "o": 1,
+     "tekst": "No, myjesz się i mieszasz zupę.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "I jeszcze był casting. Dwanaście par.",
+     "pauza": 0.15
+    },
+    {
+     "o": 2,
+     "tekst": "I co, odpuściliście?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "…Wzięliśmy.",
+     "mowa": "Wzięliśmy.",
+     "pauza": 1.2
+    },
+    {
+     "o": 2,
+     "tekst": "Co?!",
+     "pauza": -0.05
+    },
+    {
+     "o": 1,
+     "tekst": "Ma balkon! Znaczy, okno się otwiera.",
+     "pauza": -0.12
+    }
+   ]
+  },
+  {
+   "id": "66",
+   "tytul": "Turnus w Ciechocinku",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pani Hela",
+     "plec": "k",
+     "wiek": 73,
+     "ton": "emerytka, dopytuje"
+    },
+    {
+     "kto": "Pani Krysia",
+     "plec": "k",
+     "wiek": 71,
+     "ton": "emerytka, wróciła z sanatorium"
+    },
+    {
+     "kto": "Pan Staszek",
+     "plec": "m",
+     "wiek": 75,
+     "ton": "emeryt, zazdrosny"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "I jak tam w sanatorium, pani Krysiu?"
+    },
+    {
+     "o": 1,
+     "tekst": "Zabiegi do kitu. Ale tańce codziennie!",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "Z tym kolanem?",
+     "pauza": -0.08
+    },
+    {
+     "o": 1,
+     "tekst": "Kolano boli tylko w domu, przy zmywaniu.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "A kawalerowie byli?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Jeden. Siedemdziesiąt dziewięć lat, własne zęby.",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Też mi osiągnięcie.",
+     "pauza": -0.05
+    },
+    {
+     "o": 1,
+     "tekst": "A pan ma?",
+     "pauza": 0.12
+    },
+    {
+     "o": 2,
+     "tekst": "…Mam. W szklance.",
+     "mowa": "Mam. W szklance.",
+     "pauza": 1.1
+    },
+    {
+     "o": 0,
+     "tekst": "I co z nim?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "A gówno. Okazało się, że żonaty. Żona była piętro niżej!",
+     "zamiast": "A nic. Okazało się, że żonaty. Żona była piętro niżej!",
+     "pauza": 0.15
+    }
+   ]
+  },
+  {
+   "id": "67",
+   "tytul": "Wycieczka szuka Pałacu",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Grzesiek",
+     "plec": "m",
+     "wiek": 42,
+     "ton": "tata z mapą"
+    },
+    {
+     "kto": "Renata",
+     "plec": "k",
+     "wiek": 40,
+     "ton": "mama"
+    },
+    {
+     "kto": "Syn",
+     "plec": "m",
+     "wiek": 8,
+     "ton": "mały syn"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Dobra, według mapy Pałac Kultury powinien być gdzieś tutaj."
+    },
+    {
+     "o": 1,
+     "tekst": "To zapytaj kogoś."
+    },
+    {
+     "o": 0,
+     "tekst": "Nie będę pytał. Mam mapę."
+    },
+    {
+     "o": 2,
+     "tekst": "Tato…"
+    },
+    {
+     "o": 0,
+     "tekst": "Czekaj, synek. Tata szuka."
+    },
+    {
+     "o": 1,
+     "tekst": "Trzymasz ją do góry nogami."
+    },
+    {
+     "o": 0,
+     "tekst": "To mapa się obraca, nie ja!"
+    },
+    {
+     "o": 2,
+     "tekst": "Tato, a to duże to co?"
+    },
+    {
+     "o": 0,
+     "tekst": "Gdzie?"
+    },
+    {
+     "o": 2,
+     "tekst": "No tam. Za tobą."
+    },
+    {
+     "o": 0,
+     "tekst": "…O kurwa, jaki wielki.",
+     "mowa": "O kurwa, jaki wielki.",
+     "zamiast": "…O cholera, jaki wielki.",
+     "pauza": 1.2
+    },
+    {
+     "o": 1,
+     "tekst": "Grzesiek! Przy dziecku!"
+    }
+   ]
+  },
+  {
+   "id": "68",
+   "tytul": "Dzień nóg",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Damian",
+     "plec": "m",
+     "wiek": 23,
+     "ton": "po treningu nóg, ledwo stoi"
+    },
+    {
+     "kto": "Oskar",
+     "plec": "m",
+     "wiek": 24,
+     "ton": "kolega z siłowni"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Stary, ja nie wejdę po tych schodach."
+    },
+    {
+     "o": 1,
+     "tekst": "Mówiłem: nie rób trzeciej serii."
+    },
+    {
+     "o": 0,
+     "tekst": "Bo ona patrzyła!"
+    },
+    {
+     "o": 1,
+     "tekst": "Ona czekała, aż zejdziesz z maszyny."
+    },
+    {
+     "o": 0,
+     "tekst": "Serio?"
+    },
+    {
+     "o": 1,
+     "tekst": "Dwadzieścia minut, kurwa, czekała.",
+     "zamiast": "Dwadzieścia minut czekała, stary."
+    },
+    {
+     "o": 0,
+     "tekst": "To czemu się uśmiechała?"
+    },
+    {
+     "o": 1,
+     "tekst": "Bo założyłeś spodenki tył na przód."
+    },
+    {
+     "o": 0,
+     "tekst": "…Zmieniamy siłownię.",
+     "mowa": "Zmieniamy siłownię.",
+     "pauza": 1.2
+    },
+    {
+     "o": 1,
+     "tekst": "Zmieniamy. Ale windą."
+    }
+   ]
+  },
+  {
+   "id": "69",
+   "tytul": "Ostatnia taksówka",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "noc": true,
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Łukasz",
+     "plec": "m",
+     "wiek": 27,
+     "ton": "wraca z imprezy"
+    },
+    {
+     "kto": "Patrycja",
+     "plec": "k",
+     "wiek": 26,
+     "ton": "ma aplikację taksówek"
+    },
+    {
+     "kto": "Marta",
+     "plec": "k",
+     "wiek": 25,
+     "ton": "w szpilkach"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Gdzie ta taksówka?"
+    },
+    {
+     "o": 1,
+     "tekst": "Pisze, że za dwie minuty.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Pół godziny temu też były dwie minuty.",
+     "pauza": 0.1
+    },
+    {
+     "o": 2,
+     "tekst": "Ja nie czuję stóp. Oddam wam te szpilki. Za darmo.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Ej, a gdzie jest Wojtek?",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "Poszedł po kebaba.",
+     "pauza": 0.2
+    },
+    {
+     "o": 2,
+     "tekst": "Kiedy?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "…W poprzednim lokalu.",
+     "mowa": "W poprzednim lokalu.",
+     "pauza": 1.1
+    },
+    {
+     "o": 0,
+     "tekst": "Ja pierdolę, zostawiliśmy Wojtka.",
+     "zamiast": "O matko, zostawiliśmy Wojtka.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Dzwoni! Halo, Wojtek? Gdzie jesteś?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "I co mówi?",
+     "pauza": 0.7
+    },
+    {
+     "o": 2,
+     "tekst": "Że siedzi w naszej taksówce.",
+     "pauza": 0.6
+    }
+   ]
+  },
+  {
+   "id": "70",
+   "tytul": "Pies na diecie",
+   "stan": "gotowe",
+   "gdzie": "pies",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ewa",
+     "plec": "k",
+     "wiek": 44,
+     "ton": "sąsiadka"
+    },
+    {
+     "kto": "Jacek",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "właściciel psa",
+     "stala": "leashStand"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "O, a co on taki okrągły?"
+    },
+    {
+     "o": 1,
+     "tekst": "Jest na diecie.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Od kiedy?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Od marca. Przytył trzy kilo.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "To co on je?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Nic! Karmę specjalną. Osiemdziesiąt złotych za worek!",
+     "pauza": -0.1
+    },
+    {
+     "o": 0,
+     "tekst": "A teściowa dalej z wami mieszka?",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "No mieszka. A co?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Bo widziałam ją wczoraj na ławce. Dawała mu parówkę.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Jedną?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Całe opakowanie.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "No kurwa mać, wiedziałem!",
+     "zamiast": "No ja nie mogę, wiedziałem!",
+     "pauza": 0.12
+    }
+   ]
+  },
+  {
+   "id": "77",
+   "tytul": "Młoda para: co jemy",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 25,
+     "ton": "głodna dziewczyna"
+    },
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "chłopak, któremu jest obojętnie"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "To co jemy?"
+    },
+    {
+     "o": 1,
+     "tekst": "Obojętnie.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Sushi?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "No, sushi nie.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Pizza?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Wczoraj była.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "To mówisz, że obojętnie, czy, kurwa, nie obojętnie?",
+     "zamiast": "To mówisz, że obojętnie, czy jednak nie obojętnie?",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Obojętnie, byle dobre.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Ja cię kiedyś zostawię przy tej budce.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "…Ale przy kebabie?",
+     "mowa": "Ale przy kebabie?",
+     "pauza": 1
+    }
+   ]
+  },
+  {
+   "id": "78",
+   "tytul": "Znajomi z pracy: drukarka",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 34,
+     "ton": "koleżanka z biura, rozbawiona"
+    },
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 36,
+     "ton": "kolega z biura, szuka pracy"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Zepsułeś drukarkę?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ja? Ona już taka była.",
+     "pauza": 0.12
+    },
+    {
+     "o": 0,
+     "tekst": "Wydrukowała czterysta razy twoje CV.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "…Szef widział?",
+     "mowa": "Szef widział?",
+     "pauza": 1.1
+    },
+    {
+     "o": 0,
+     "tekst": "Szef ma jedno na biurku. Poprawił ci przecinki.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "O ja pierdolę.",
+     "zamiast": "O matko.",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "I dopisał: „powodzenia”.",
+     "pauza": 0.2
+    }
+   ]
+  },
+  {
+   "id": "79",
+   "tytul": "Dwie dwudziestki: były",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwsza",
+     "plec": "k",
+     "wiek": 23,
+     "ton": "zobaczyła byłego"
+    },
+    {
+     "kto": "Druga",
+     "plec": "k",
+     "wiek": 23,
+     "ton": "niedyskretna przyjaciółka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Nie odwracaj się. Mój były."
+    },
+    {
+     "o": 1,
+     "tekst": "Gdzie?",
+     "pauza": 0.05
+    },
+    {
+     "o": 0,
+     "tekst": "Mówiłam, nie odwracaj się!",
+     "pauza": -0.15
+    },
+    {
+     "o": 1,
+     "tekst": "Ten w kapeluszu? Od kiedy on nosi kapelusz?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Odkąd łysieje.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "O kurwa, macha do nas.",
+     "zamiast": "O nie, macha do nas.",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "Uśmiechaj się i idź.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "Ale my stoimy.",
+     "pauza": 0.4
+    }
+   ]
+  },
+  {
+   "id": "80",
+   "tytul": "Dwóch facetów: samo przejdzie",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwszy",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "coś mu stuka w aucie"
+    },
+    {
+     "kto": "Drugi",
+     "plec": "m",
+     "wiek": 50,
+     "ton": "spokojny kolega"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Coś mi w aucie stuka."
+    },
+    {
+     "o": 1,
+     "tekst": "Z przodu czy z tyłu?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Zależy, gdzie siedzi żona.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "A byłeś u mechanika?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Byłem. Zrobił radio głośniej.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "I pomogło?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "No, kurwa, nic nie słychać.",
+     "zamiast": "No, nic nie słychać.",
+     "pauza": 0.35
+    }
+   ]
+  },
+  {
+   "id": "81",
+   "tytul": "Matka i dorosła córka",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Matka",
+     "plec": "k",
+     "wiek": 65,
+     "ton": "troskliwa matka"
+    },
+    {
+     "kto": "Córka",
+     "plec": "k",
+     "wiek": 35,
+     "ton": "dorosła córka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Schudłaś."
+    },
+    {
+     "o": 1,
+     "tekst": "Mamo, przytyłam.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "No właśnie widzę, że coś inaczej.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Dzięki.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Dałam ci do torby bigos.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Kiedy?!",
+     "pauza": -0.1
+    },
+    {
+     "o": 0,
+     "tekst": "Jak płaciłaś. I kotlety.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Mamo, ja mam tam laptopa!",
+     "pauza": -0.1
+    },
+    {
+     "o": 0,
+     "tekst": "To niech się dziecko naje.",
+     "pauza": 0.15
+    }
+   ]
+  },
+  {
+   "id": "82",
+   "tytul": "Dwie koleżanki po czterdziestce",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwsza",
+     "plec": "k",
+     "wiek": 45,
+     "ton": "zapisała się na jogę"
+    },
+    {
+     "kto": "Druga",
+     "plec": "k",
+     "wiek": 46,
+     "ton": "zmęczona koleżanka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Zapisałam się na jogę."
+    },
+    {
+     "o": 1,
+     "tekst": "I jak?"
+    },
+    {
+     "o": 0,
+     "tekst": "Zasnęłam."
+    },
+    {
+     "o": 1,
+     "tekst": "Na zajęciach?"
+    },
+    {
+     "o": 0,
+     "tekst": "Obudził mnie pan od sprzątania. Najlepsze dwie godziny w tym roku."
+    },
+    {
+     "o": 1,
+     "tekst": "…Ile kosztuje karnet?",
+     "mowa": "Ile kosztuje karnet?",
+     "pauza": 1.2
+    }
+   ]
+  },
+  {
+   "id": "83",
+   "tytul": "Para: teściowie",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "mąż"
+    },
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 43,
+     "ton": "żona"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Twoja matka przyjeżdża na weekend?"
+    },
+    {
+     "o": 1,
+     "tekst": "Na tydzień."
+    },
+    {
+     "o": 0,
+     "tekst": "Mówiłaś, że na weekend!"
+    },
+    {
+     "o": 1,
+     "tekst": "Mówiłam: „od weekendu”."
+    },
+    {
+     "o": 0,
+     "tekst": "To ja może pojadę do swojej."
+    },
+    {
+     "o": 1,
+     "tekst": "Twoja przyjeżdża z nią."
+    },
+    {
+     "o": 0,
+     "tekst": "No to, kurwa, pięknie.",
+     "zamiast": "No to pięknie."
+    }
+   ]
+  },
+  {
+   "id": "84",
+   "tytul": "Dziadek i wnuk",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Dziadek",
+     "plec": "m",
+     "wiek": 74,
+     "ton": "dziadek"
+    },
+    {
+     "kto": "Wnuk",
+     "plec": "m",
+     "wiek": 20,
+     "ton": "wnuk, nagrywa filmiki"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "I ty z tego żyjesz? Z tych filmików?"
+    },
+    {
+     "o": 1,
+     "tekst": "No tak, dziadku."
+    },
+    {
+     "o": 0,
+     "tekst": "A co na nich jest?"
+    },
+    {
+     "o": 1,
+     "tekst": "Jak gram w gry."
+    },
+    {
+     "o": 0,
+     "tekst": "I ludzie patrzą, jak ty grasz?"
+    },
+    {
+     "o": 1,
+     "tekst": "Dwadzieścia tysięcy."
+    },
+    {
+     "o": 0,
+     "tekst": "…A jak ja śpię, to by patrzyli?",
+     "mowa": "A jak ja śpię, to by patrzyli?",
+     "pauza": 1.2
+    }
+   ]
+  },
+  {
+   "id": "85",
+   "tytul": "Tata i dziecko",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Dziecko",
+     "plec": "m",
+     "wiek": 5,
+     "ton": "małe dziecko"
+    },
+    {
+     "kto": "Tata",
+     "plec": "m",
+     "wiek": 35,
+     "ton": "tata"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Tato, a gołąb ma mamę?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ma."
+    },
+    {
+     "o": 0,
+     "tekst": "A ona wie, że on je z ziemi?"
+    },
+    {
+     "o": 1,
+     "tekst": "Pewnie wie."
+    },
+    {
+     "o": 0,
+     "tekst": "I nic mu nie mówi?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ona też je z ziemi."
+    },
+    {
+     "o": 0,
+     "tekst": "To ja też mogę!"
+    },
+    {
+     "o": 1,
+     "tekst": "Nie! Zostaw! Fuj!"
+    }
+   ]
+  },
+  {
+   "id": "86",
+   "tytul": "Dwie pary: wspólne wakacje",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ania",
+     "plec": "k",
+     "wiek": 34,
+     "ton": "planuje wakacje"
+    },
+    {
+     "kto": "Marcin",
+     "plec": "m",
+     "wiek": 36,
+     "ton": "mąż Ani, złośliwy"
+    },
+    {
+     "kto": "Piotrek",
+     "plec": "m",
+     "wiek": 35,
+     "ton": "rezerwował hotel"
+    },
+    {
+     "kto": "Kasia",
+     "plec": "k",
+     "wiek": 34,
+     "ton": "żona Piotrka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "To gdzie jedziemy w tym roku?"
+    },
+    {
+     "o": 1,
+     "tekst": "Byle nie tam, gdzie Piotrek rezerwował."
+    },
+    {
+     "o": 2,
+     "tekst": "Hotel był w porządku!"
+    },
+    {
+     "o": 3,
+     "tekst": "Kochanie, to była szkoła."
+    },
+    {
+     "o": 2,
+     "tekst": "Ale z widokiem!"
+    },
+    {
+     "o": 1,
+     "tekst": "Na boisko, kurwa.",
+     "zamiast": "Na boisko, człowieku."
+    }
+   ]
+  },
+  {
+   "id": "87",
+   "tytul": "Para: siłownia",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 36,
+     "ton": "kupił karnet"
+    },
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 35,
+     "ton": "jego żona, liczy pieniądze"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Kupiłem karnet na siłownię."
+    },
+    {
+     "o": 1,
+     "tekst": "Na rok?"
+    },
+    {
+     "o": 0,
+     "tekst": "Na rok, bo taniej."
+    },
+    {
+     "o": 1,
+     "tekst": "A w zeszłym roku?"
+    },
+    {
+     "o": 0,
+     "tekst": "Też taniej."
+    },
+    {
+     "o": 1,
+     "tekst": "I ile razy byłeś?"
+    },
+    {
+     "o": 0,
+     "tekst": "Raz. Po karnet."
+    },
+    {
+     "o": 1,
+     "tekst": "To był, kurwa, najdroższy spacer w twoim życiu.",
+     "zamiast": "To był najdroższy spacer w twoim życiu."
+    }
+   ]
+  },
+  {
+   "id": "88",
+   "tytul": "Pierwsza randka",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 31,
+     "ton": "na pierwszej randce"
+    },
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 30,
+     "ton": "dentystka na randce"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "To czym się zajmujesz?"
+    },
+    {
+     "o": 1,
+     "tekst": "Jestem dentystką."
+    },
+    {
+     "o": 0,
+     "tekst": "O. To ja się już nie uśmiecham."
+    },
+    {
+     "o": 1,
+     "tekst": "Za późno. Górna szóstka."
+    },
+    {
+     "o": 0,
+     "tekst": "Aż tak widać?"
+    },
+    {
+     "o": 1,
+     "tekst": "Z drugiej strony ulicy."
+    },
+    {
+     "o": 0,
+     "tekst": "…A randka jest na fundusz?",
+     "mowa": "A randka jest na fundusz?",
+     "pauza": 1.2
+    }
+   ]
+  },
+  {
+   "id": "89",
+   "tytul": "Znajomi: remont",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 42,
+     "ton": "znajoma"
+    },
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 44,
+     "ton": "ma remont"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "I jak remont?"
+    },
+    {
+     "o": 1,
+     "tekst": "Miały być dwa tygodnie."
+    },
+    {
+     "o": 0,
+     "tekst": "A ile jest?"
+    },
+    {
+     "o": 1,
+     "tekst": "Pan Mietek był na chrzcinach mojej córki. Jako rodzina."
+    },
+    {
+     "o": 0,
+     "tekst": "A kuchnia?"
+    },
+    {
+     "o": 1,
+     "tekst": "Kuchni nie ma. Ale pan Mietek zajebiście gotuje.",
+     "zamiast": "Kuchni nie ma. Ale pan Mietek świetnie gotuje."
+    }
+   ]
+  },
+  {
+   "id": "90",
+   "tytul": "Małżeństwo: lista zakupów",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 52,
+     "ton": "żona"
+    },
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 55,
+     "ton": "mąż z wiertarką"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Wysłałam cię po mleko."
+    },
+    {
+     "o": 1,
+     "tekst": "No i jestem."
+    },
+    {
+     "o": 0,
+     "tekst": "Z wiertarką."
+    },
+    {
+     "o": 1,
+     "tekst": "Była promocja."
+    },
+    {
+     "o": 0,
+     "tekst": "A mleko?"
+    },
+    {
+     "o": 1,
+     "tekst": "Na mleko nie było promocji."
+    },
+    {
+     "o": 0,
+     "tekst": "Mamy już trzy wiertarki, Darek!"
+    },
+    {
+     "o": 1,
+     "tekst": "Ale żadnej nie mogę, kurwa, znaleźć.",
+     "zamiast": "Ale żadnej nie mogę znaleźć."
+    }
+   ]
+  },
+  {
+   "id": "91",
+   "tytul": "Para: polityka przy obiedzie",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 28,
+     "ton": "jedzie z chłopakiem do rodziców"
+    },
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 30,
+     "ton": "jej chłopak"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Tylko błagam, u moich rodziców ani słowa o polityce."
+    },
+    {
+     "o": 1,
+     "tekst": "Jasne."
+    },
+    {
+     "o": 0,
+     "tekst": "Tata jest za PiSkiem, mama za Peło."
+    },
+    {
+     "o": 1,
+     "tekst": "To jak oni żyją?"
+    },
+    {
+     "o": 0,
+     "tekst": "Mają dwa telewizory."
+    },
+    {
+     "o": 1,
+     "tekst": "A jak ktoś mnie zapyta?"
+    },
+    {
+     "o": 0,
+     "tekst": "Mów, że lubisz rosół."
+    }
+   ]
+  },
+  {
+   "id": "92",
+   "tytul": "Dwie dwudziestki: egzamin",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwsza",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "studentka, pomyliła epoki"
+    },
+    {
+     "kto": "Druga",
+     "plec": "k",
+     "wiek": 22,
+     "ton": "studentka, ma trójkę"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ile dostałaś?"
+    },
+    {
+     "o": 1,
+     "tekst": "Trzy."
+    },
+    {
+     "o": 0,
+     "tekst": "Z plusem?"
+    },
+    {
+     "o": 1,
+     "tekst": "Z litości."
+    },
+    {
+     "o": 0,
+     "tekst": "Ja napisałam o złej epoce."
+    },
+    {
+     "o": 1,
+     "tekst": "Całe wypracowanie?"
+    },
+    {
+     "o": 0,
+     "tekst": "Cztery strony. Napisał: „ciekawe, ale, kurwa, nie na temat”.",
+     "zamiast": "Cztery strony. Napisał: „ciekawe, ale, na litość boską, nie na temat”."
+    },
+    {
+     "o": 1,
+     "tekst": "Tak napisał?!"
+    },
+    {
+     "o": 0,
+     "tekst": "To środkowe dodałam od siebie."
+    }
+   ]
+  },
+  {
+   "id": "93",
+   "tytul": "Dwie sąsiadki",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwsza",
+     "plec": "k",
+     "wiek": 58,
+     "ton": "niewyspana sąsiadka"
+    },
+    {
+     "kto": "Druga",
+     "plec": "k",
+     "wiek": 70,
+     "ton": "sąsiadka od disco polo"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ten spod czwórki znowu wiercił."
+    },
+    {
+     "o": 1,
+     "tekst": "W niedzielę?"
+    },
+    {
+     "o": 0,
+     "tekst": "O siódmej rano!"
+    },
+    {
+     "o": 1,
+     "tekst": "To ja mu wieczorem puściłam disco polo."
+    },
+    {
+     "o": 0,
+     "tekst": "To pani była?! Ja do drugiej nie spałam!"
+    },
+    {
+     "o": 1,
+     "tekst": "…A ładne chociaż?",
+     "mowa": "A ładne chociaż?",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "No, tańczyliśmy z mężem."
+    }
+   ]
+  },
+  {
+   "id": "94",
+   "tytul": "Przyjaciółki: aplikacja randkowa",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwsza",
+     "plec": "k",
+     "wiek": 36,
+     "ton": "doradza przyjaciółce"
+    },
+    {
+     "kto": "Druga",
+     "plec": "k",
+     "wiek": 37,
+     "ton": "pokazuje aplikację"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Pokaż go."
+    },
+    {
+     "o": 1,
+     "tekst": "Proszę. Trzydzieści osiem lat, sportowiec."
+    },
+    {
+     "o": 0,
+     "tekst": "On tu trzyma karpia."
+    },
+    {
+     "o": 1,
+     "tekst": "Na każdym zdjęciu."
+    },
+    {
+     "o": 0,
+     "tekst": "Ten sam karp?"
+    },
+    {
+     "o": 1,
+     "tekst": "…O kurwa. Ten sam.",
+     "mowa": "O kurwa. Ten sam.",
+     "zamiast": "…O nie. Ten sam.",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "To poważny związek. Nie wchodź między nich."
+    }
+   ]
+  },
+  {
+   "id": "95",
+   "tytul": "Dwie koleżanki: dieta",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwsza",
+     "plec": "k",
+     "wiek": 32,
+     "ton": "na diecie z pączkiem"
+    },
+    {
+     "kto": "Druga",
+     "plec": "k",
+     "wiek": 38,
+     "ton": "dociekliwa koleżanka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Od poniedziałku nie jem cukru."
+    },
+    {
+     "o": 1,
+     "tekst": "A co trzymasz?"
+    },
+    {
+     "o": 0,
+     "tekst": "Pączka."
+    },
+    {
+     "o": 1,
+     "tekst": "Dziś jest środa."
+    },
+    {
+     "o": 0,
+     "tekst": "Nie mówiłam, od którego poniedziałku."
+    }
+   ]
+  },
+  {
+   "id": "96",
+   "tytul": "Dwóch kumpli: hulajnoga",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwszy",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "kolega"
+    },
+    {
+     "kto": "Drugi",
+     "plec": "m",
+     "wiek": 26,
+     "ton": "ma rękę w gipsie"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Co ci się stało w rękę?"
+    },
+    {
+     "o": 1,
+     "tekst": "Hulajnoga."
+    },
+    {
+     "o": 0,
+     "tekst": "Wywaliłeś się?"
+    },
+    {
+     "o": 1,
+     "tekst": "Nie. Stała. Potknąłem się o nią."
+    },
+    {
+     "o": 0,
+     "tekst": "To czemu mówiłeś wszystkim, że skakałeś?"
+    },
+    {
+     "o": 1,
+     "tekst": "Bo tak, kurwa, lepiej brzmi.",
+     "zamiast": "Bo tak lepiej brzmi."
+    }
+   ]
+  },
+  {
+   "id": "97",
+   "tytul": "Dwóch ojców",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwszy",
+     "plec": "m",
+     "wiek": 34,
+     "ton": "młody ojciec"
+    },
+    {
+     "kto": "Drugi",
+     "plec": "m",
+     "wiek": 36,
+     "ton": "drugi ojciec"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Mój wczoraj powiedział pierwsze słowo."
+    },
+    {
+     "o": 1,
+     "tekst": "Mama?"
+    },
+    {
+     "o": 0,
+     "tekst": "Nie."
+    },
+    {
+     "o": 1,
+     "tekst": "Tata?"
+    },
+    {
+     "o": 0,
+     "tekst": "Montowałem przy nim szafę."
+    },
+    {
+     "o": 1,
+     "tekst": "…Aha.",
+     "mowa": "Aha.",
+     "pauza": 1.2
+    },
+    {
+     "o": 0,
+     "tekst": "Teściowa myśli, że powiedział „kurka”."
+    }
+   ]
+  },
+  {
+   "id": "98",
+   "tytul": "Dwóch emerytów: lekarz",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pierwszy",
+     "plec": "m",
+     "wiek": 76,
+     "ton": "emeryt po rejestracji"
+    },
+    {
+     "kto": "Drugi",
+     "plec": "m",
+     "wiek": 74,
+     "ton": "emeryt, dopytuje"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Dostałem termin do kardiologa."
+    },
+    {
+     "o": 1,
+     "tekst": "Na kiedy?"
+    },
+    {
+     "o": 0,
+     "tekst": "Na marzec."
+    },
+    {
+     "o": 1,
+     "tekst": "To niedługo."
+    },
+    {
+     "o": 0,
+     "tekst": "Za dwa lata."
+    },
+    {
+     "o": 1,
+     "tekst": "I co ci powiedzieli?"
+    },
+    {
+     "o": 0,
+     "tekst": "Żebym się nie denerwował. No to się, kurwa, wkurwiłem.",
+     "zamiast": "Żebym się nie denerwował. No to się zdenerwowałem."
+    }
+   ]
   }
  ],
  "reakcje": {
@@ -4702,6 +6968,428 @@
      ]
     }
    ]
+  }
+ ],
+ "patelnia": [
+  {
+   "id": "71.01",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Raz, raz. Słychać mnie? Grażynka, słychać?",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.02",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Warszawo! Ja was pytam: kto to wszystko rozkopał? Peło!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.03",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Obiecali sto konkretów. Ja naliczyłem trzy. I to razem z podpisem!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.04",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Donald mówi, że będzie lepiej. Od kiedy, Donald? Podaj godzinę!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.05",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Za Peło to nawet gołębie są jakieś chudsze!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.06",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Parówka za osiem złotych! Osiem! Donald, ty widziałeś kiedyś parówkę?",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.07",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Tramwaj mi wczoraj uciekł sprzed nosa. Przypadek? Nie sądzę!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.08",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Mój szwagier głosował na Peło. I co? Rozwód!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.09",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Oni w tej Brukseli piją kawę z ekspresu, a ja mam, kurwa, rozpuszczalną!",
+   "zamiast": "Oni w tej Brukseli piją kawę z ekspresu, a ja mam rozpuszczalną!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.10",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Ja nie krzyczę, bo jestem zły. Ja krzyczę, bo mi głośnik pierdzi!",
+   "zamiast": "Ja nie krzyczę, bo jestem zły. Ja krzyczę, bo mi głośnik trzeszczy!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.11",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Donald, oddaj lato! W lipcu padało trzy tygodnie!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.12",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Ja nie jestem z PiSku! Ja jestem z Grochowa!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.13",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "A PiSk wcale nie był lepszy! …Grażynka, czemu mi machasz?",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.14",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Pan w garniturze niech się nie śmieje! Pana też to czeka!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.15",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Winda nie działa od wtorku. A kto rządził we wtorek? Peło!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.16",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Proszę państwa, ja mam na to dokumenty! …Zostały w domu.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.17",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Dzwoniłem do ministerstwa. Czterdzieści minut grała mi muzyczka. Ładna, nie powiem.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.18",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Donald się uśmiecha. A z czego on się tak, do cholery, uśmiecha?!",
+   "zamiast": "Donald się uśmiecha. A z czego on się tak uśmiecha?!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.19",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Młodzi, odłóżcie te telefony! …Chyba że nagrywacie. To nagrywajcie!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.20",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Nie rozejdziemy się! …Znaczy, o szesnastej się rozejdziemy, bo mamy zgłoszone do szesnastej.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.21",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Będziemy tu stać co tydzień, aż ten rząd się, kurwa, opamięta!",
+   "zamiast": "Będziemy tu stać co tydzień, aż ten rząd się opamięta!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.22",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Kto zabrał mój termos? Bez termosu nie ma demokracji!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "71.23",
+   "kto": "Mówca",
+   "plec": "m",
+   "wiek": 72,
+   "ton": "zachrypnięty mówca z mikrofonem",
+   "tekst": "Do jakiej roboty, panie? Ja jestem na emeryturze!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "72.01",
+   "kto": "Tłum",
+   "plec": "k",
+   "wiek": 55,
+   "ton": "uczestnicy zgromadzenia",
+   "tekst": "Precz z Peło!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "72.02",
+   "kto": "Tłum",
+   "plec": "k",
+   "wiek": 55,
+   "ton": "uczestnicy zgromadzenia",
+   "tekst": "Donald do domu!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "72.03",
+   "kto": "Tłum",
+   "plec": "k",
+   "wiek": 55,
+   "ton": "uczestnicy zgromadzenia",
+   "tekst": "Hańba! Hańba!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "72.04",
+   "kto": "Tłum",
+   "plec": "k",
+   "wiek": 55,
+   "ton": "uczestnicy zgromadzenia",
+   "tekst": "Gdzie są konkrety?!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "72.05",
+   "kto": "Tłum",
+   "plec": "k",
+   "wiek": 55,
+   "ton": "uczestnicy zgromadzenia",
+   "tekst": "Dobrze mówi! Polać mu!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "72.06",
+   "kto": "Tłum",
+   "plec": "k",
+   "wiek": 55,
+   "ton": "uczestnicy zgromadzenia",
+   "tekst": "Głośniej, bo z tyłu nic nie słychać!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "72.07",
+   "kto": "Tłum",
+   "plec": "k",
+   "wiek": 55,
+   "ton": "uczestnicy zgromadzenia",
+   "tekst": "A co on powiedział?",
+   "stan": "gotowe"
+  },
+  {
+   "id": "73.01",
+   "kto": "Pani z ulotkami",
+   "plec": "k",
+   "wiek": 64,
+   "ton": "rozdaje ulotki",
+   "tekst": "Proszę, ulotka. Cała prawda o Peło, dwie strony.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "73.02",
+   "kto": "Pani z ulotkami",
+   "plec": "k",
+   "wiek": 64,
+   "ton": "rozdaje ulotki",
+   "tekst": "Pani weźmie. Z tyłu jest przepis na sernik.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "73.03",
+   "kto": "Pan z ulotkami",
+   "plec": "m",
+   "wiek": 62,
+   "ton": "rozdaje ulotki",
+   "tekst": "Weź pan dwie, bo mam tego cały karton.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "73.04",
+   "kto": "Pan z ulotkami",
+   "plec": "m",
+   "wiek": 62,
+   "ton": "rozdaje ulotki",
+   "tekst": "Nie trzeba czytać. Wystarczy wziąć.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "74.01",
+   "kto": "Przechodzień",
+   "plec": "k",
+   "wiek": 34,
+   "ton": "mija zgromadzenie",
+   "tekst": "A PiSk to niby co, święci?!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "74.02",
+   "kto": "Przechodzień",
+   "plec": "m",
+   "wiek": 45,
+   "ton": "mija zgromadzenie",
+   "tekst": "Panie, idź pan do roboty!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "74.03",
+   "kto": "Przechodzień",
+   "plec": "m",
+   "wiek": 32,
+   "ton": "mija zgromadzenie",
+   "tekst": "Tydzień temu stali tu przeciwko PiSkowi. Ten sam głośnik, kurwa!",
+   "zamiast": "Tydzień temu stali tu przeciwko PiSkowi. Ten sam głośnik!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "74.04",
+   "kto": "Przechodzień",
+   "plec": "k",
+   "wiek": 28,
+   "ton": "szuka metra",
+   "tekst": "Przepraszam, którędy do metra?",
+   "stan": "gotowe"
+  },
+  {
+   "id": "75.01",
+   "kto": "Kwiaciarka",
+   "plec": "k",
+   "wiek": 70,
+   "ton": "sprzedaje kwiaty",
+   "tekst": "Tulipany, świeże tulipany! Po piętnaście!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "75.02",
+   "kto": "Kwiaciarka",
+   "plec": "k",
+   "wiek": 70,
+   "ton": "sprzedaje kwiaty",
+   "tekst": "Dla żony czy na przeprosiny? Na przeprosiny to większy bukiet.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "75.03",
+   "kto": "Kwiaciarka",
+   "plec": "k",
+   "wiek": 70,
+   "ton": "sprzedaje kwiaty",
+   "tekst": "Weź pan różę. Z taką miną bez kwiatów do domu się nie wraca.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "75.04",
+   "kto": "Kwiaciarka",
+   "plec": "k",
+   "wiek": 70,
+   "ton": "sprzedaje kwiaty",
+   "tekst": "Ciszej tam z tym Donaldem, bo mi goździki więdną!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "75.05",
+   "kto": "Kwiaciarka",
+   "plec": "k",
+   "wiek": 70,
+   "ton": "sprzedaje kwiaty",
+   "tekst": "Uważaj z tą deską, bo mi, kurwa, wiadro wywrócisz!",
+   "zamiast": "Uważaj z tą deską, bo mi wiadro wywrócisz!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "75.06",
+   "kto": "Kwiaciarka",
+   "plec": "k",
+   "wiek": 70,
+   "ton": "sprzedaje kwiaty",
+   "tekst": "Te wczorajsze oddam za dychę. Postoją do jutra, jak pan będzie dla nich miły.",
+   "stan": "gotowe"
+  },
+  {
+   "id": "76.01",
+   "kto": "Grajek",
+   "plec": "m",
+   "wiek": 45,
+   "ton": "gra na gitarze",
+   "tekst": "Dziękuję, kierowniku!",
+   "stan": "gotowe"
+  },
+  {
+   "id": "76.02",
+   "kto": "Grajek",
+   "plec": "m",
+   "wiek": 45,
+   "ton": "gra na gitarze",
+   "tekst": "Co łaska, na nowe struny. Bo te pamiętają Gierka.",
+   "stan": "gotowe"
   }
  ]
 }
