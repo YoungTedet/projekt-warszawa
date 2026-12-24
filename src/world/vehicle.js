@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { worldUniforms } from './shared.js';
 import { NOISE } from './noise.js';
+import { bindGlass, glassUniforms } from './glass.js';
 import { crewTexture } from '../people/crew.js';
 import { BOARDS } from '../traffic/lines.js';
 
@@ -51,7 +52,7 @@ export const ramp = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (
 // Przekrój: bok od progu do pasa, półka pasa, pochylona kabina, dach z zaokrągloną krawędzią.
 export class Shell {
   constructor(S) {
-    Object.assign(this, { ledge: 0.035, tumble: 0.42, edge: 0.055, power: 3.4, bowF: 0.12, bowR: 0.06, flare: 0.016, ...S });
+    Object.assign(this, { scoop: 0, ledge: 0.035, tumble: 0.42, edge: 0.055, power: 3.4, bowF: 0.12, bowR: 0.06, flare: 0.016, ...S });
     const c = new THREE.CatmullRomCurve3(this.prof.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
     this.line = c.getSpacedPoints(600).map((p) => [p.x, p.y]); this.planAt = smooth(this.plan); this.beltAt = smooth(this.belt); this.hw = this.W / 2;
     this.sideAt = smooth(this.side ?? [[0, 0.9], [0.1, 0.955], [0.32, 0.985], [0.6, 1], [0.78, 0.996], [0.84, 0.984], [0.95, 0.965], [1, 0.945]]);
@@ -62,7 +63,8 @@ export class Shell {
   // Przekrój w punkcie zarysu (x, H): wysokości i szerokości.
   sec(x, H) { const yb = Math.min(this.yb + (this.lift ?? 0.05) * (ramp(this.hw * 1.7, this.L / 2, x) + ramp(-this.hw * 1.7, -this.L / 2, x)), H - 0.02), ys = Math.max(yb + 0.005, Math.min(this.beltAt(x), H - 0.03)), w = this.planAt(x), g = Math.max(0, H - ys); return { x, H, yb, ys, w, z0: w * 0.945 - Math.min(this.ledge, g), z1: Math.max(0.05, w * 0.945 - Math.min(this.ledge, g) - this.tumble * Math.max(0, g - 0.05)), g }; }
   bow(x, z) { const q = (z / this.hw) ** 2; return x - (this.bowF * ramp(0, this.L * 0.4, x) - this.bowR * ramp(0, -this.L * 0.4, x)) * q; }
-  sideZ(s, y) { const t = (y - s.yb) / (s.ys - s.yb); let z = s.w * this.sideAt(Math.max(0, Math.min(1, t))); for (const wx of this.wheels) { const d = Math.hypot(s.x - wx, y - this.r) - this.arch; if (d > -0.12) z += this.flare * Math.exp(-((d / 0.07) ** 2)) * ramp(0, 0.2, y - 0.1); } return z; }
+  // scoop: wklęśnięcie dołu drzwi między kołami, razem z ostrą krawędzią w `side` łamie odbicie na boku auta. Tylko dla aut z dwiema osiami: człony autobusów i tramwajów mają jedno koło albo żadnego, więc wzór dałby tam NaN.
+  sideZ(s, y) { const t = (y - s.yb) / (s.ys - s.yb); let z = s.w * this.sideAt(Math.max(0, Math.min(1, t))); if (this.scoop) z -= this.scoop * Math.exp(-(((t - 0.34) / 0.15) ** 2)) * ramp(this.wheels[0] + this.arch, this.wheels[0] + this.arch + 0.35, s.x) * ramp(this.wheels[1] - this.arch, this.wheels[1] - this.arch - 0.35, s.x); for (const wx of this.wheels) { const d = Math.hypot(s.x - wx, y - this.r) - this.arch; if (d > -0.12) z += this.flare * Math.exp(-((d / 0.07) ** 2)) * ramp(0, 0.2, y - 0.1); } return z; }
   // u: 0…1 bok, 1…2 kabina, 2…3 dach do osi.
   point(s, u) {
     let y, z;
@@ -71,9 +73,9 @@ export class Shell {
     return [this.bow(s.x, z), y, z];
   }
   // Powierzchnia: n przekrojów zagęszczonych na łukach, a/b/c podziały boku, kabiny i dachu.
-  mesh(n, a, b, c, kind) {
+  mesh(n, a, b, c, kind, rows = null) {
     const L = this.line, acc = [0]; for (let i = 1; i < L.length; i++) { const p = L[Math.max(0, i - 6)], q = L[i], r = L[Math.min(L.length - 1, i + 6)]; let t = Math.atan2(r[1] - q[1], r[0] - q[0]) - Math.atan2(q[1] - p[1], q[0] - p[0]); t = Math.abs(Math.atan2(Math.sin(t), Math.cos(t))); acc.push(acc[i - 1] + 0.35 + Math.min(1, t) * 5 + (Math.abs(q[1] - L[i - 1][1]) > 0.7 * Math.abs(q[0] - L[i - 1][0]) ? 0.6 : 0)); }
-    const us = [...Array(a).keys()].map((i) => i / a).concat([1], [...Array(b).keys()].map((i) => 1 + (i + 0.35) / b), [...Array(c + 1).keys()].map((i) => 2 + i / c)), m = us.length * 2 - 1, pos = [], idx = [];
+    const us = (rows ?? [...Array(a).keys()].map((i) => i / a)).concat([1], [...Array(b).keys()].map((i) => 1 + (i + 0.35) / b), [...Array(c + 1).keys()].map((i) => 2 + i / c)), m = us.length * 2 - 1, pos = [], idx = [];
     for (let i = 0, j = 0; i < n; i++) { const g = (acc.at(-1) * i) / (n - 1); while (j < acc.length - 1 && acc[j] < g) j++; const s = this.sec(...L[j]), half = us.map((u) => this.point(s, u)); half.forEach((p) => pos.push(...p)); for (let k = us.length - 2; k >= 0; k--) pos.push(half[k][0], half[k][1], -half[k][2]); }
     for (let i = 0; i < n - 1; i++) for (let k = 0; k < m - 1; k++) { const p = i * m + k, q = p + m; idx.push(p, q, q + 1, p, q + 1, p + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
@@ -124,7 +126,7 @@ export class Skin {
     });
   }
   // Szczelina: ciemna linia z miękkim cieniem obok.
-  gap(v, pts, w = 0.006) { this.poly(v, pts, 'paint', '#777', { open: true, line: w * 2.4, alpha: 0.45 }); this.poly(v, pts, 'dark', '#0b0c0d', { open: true, line: w }); }
+  gap(v, pts, w = 0.0028) { this.poly(v, pts, 'paint', '#777', { open: true, line: w * 5, alpha: 0.4 }); this.poly(v, pts, 'dark', '#0e0f10', { open: true, line: w }); }
   textures() {
     const t = (g, srgb) => { const x = new THREE.CanvasTexture(g.canvas); x.flipY = false; x.anisotropy = 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
     return { map: t(this.c, true), mask: t(this.m, false) };
@@ -151,9 +153,10 @@ function signs() {
 // Otoczenie odbite w lakierze i szybach: niebo z barw pory dnia, pas zabudowy, jezdnia.
 // Zarys domów bierze z mapy wysokości światła (kwOpen.w), więc w karoserii widać prawdziwą ulicę. Wstawiać po <lights_pars_begin>.
 const ENV_IN = `${NOISE}
-  uniform vec3 uSkyTop, uSkyLow; uniform float uLamps, uTime;`, ENV = `
+  uniform vec3 uSkyTop, uSkyLow, gsMid; uniform float uLamps, uTime; uniform sampler2D tClouds;`, ENV = `
   vec3 envAt(vec3 R, vec3 w){
-    vec3 s = mix(uSkyLow * 1.05, uSkyTop, smoothstep(0.1, 0.85, R.y)); s = mix(s, uSkyLow * 1.1, smoothstep(0.45, 0.8, nVal(R.xz / (abs(R.y) + 0.25) * 1.6 + 5.)) * 0.6);
+    float up = max(R.y, 0.); vec3 s = mix(mix(uSkyLow, gsMid, smoothstep(0., 0.22, up)), uSkyTop, smoothstep(0.10, 0.85, up)); // te same chmury co na niebie (sky.js, glass.js)
+    vec4 cl = textureLod(tClouds, vec2(atan(R.x, -R.z) / 6.28319 + 0.5, pow(asin(min(up, 1.)) / 1.5708, 0.62)), 2.); s = mix(s, cl.rgb * cl.rgb, cl.a) * 0.9;
     float len = max(length(R.xz), 0.05), k = R.y / len, t = 9., far = 0., hit = 0.; vec2 d = R.xz / len;
     if (k > -0.03 && k < 4.) for (int i = 0; i < 5; i++) { vec2 uv = (w.xz + d * t - kwBox.xy) * kwBox.zw; float r = textureLod(kwOpen, uv, 0.).w * kwEdge(uv), c = smoothstep(-1.5, 1.5, r - w.y - k * t) * step(3., r); if (c > hit) { hit = c; far = t; } t = t * 1.7 + 4.; }
     float y = w.y + k * far, f = fract(y / 3.4), id = nHash(floor((w.xz + d * far) / 26.));
@@ -225,18 +228,18 @@ const CABIN = `
     cabinT = max(t, 0.);
     if (pane) return c;
     vec3 p = o + d * t; float g = (0.30 + 0.30 * max(n.y, 0.) + 0.18 * abs(n.z)) * smoothstep(0.1, 1.15, p.y); // światło wpada przez szyby
-    return c * (uSkyLow * g * 1.7 + (uBus > 0.2 ? vec3(1., 0.93, 0.8) * (0.12 + 0.75 * uLamps * lit) : vec3(0.))); }`;
+    return c * (uSkyLow * g * (uBus > 0.2 ? 1.7 : 2.6) + (uBus > 0.2 ? vec3(1., 0.93, 0.8) * (0.12 + 0.75 * uLamps * lit) : vec3(0.))); }`;
 
 // Materiał jednego typu pojazdu. skin = { map, mask, rects, L, W, H }, cab = { belt, roof, front, rear, z, seats, pillar }.
 // `crew` = pierwszy wiersz załogi w crewTexture. Wariant `near` odsłania wnętrze dla prawdziwych postaci, a `glass` dokłada na to szybę.
-export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0, taxi = [0, 0, 0], duo = 99, green = 0 }, mode = '') {
-  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `pojazd4${mode}`;
+export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0, taxi = [0, 0, 0], duo = 99, green = 0, lamp = [0, 0, 0, 0] }, mode = '') {
+  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `pojazd5${mode}`; bindGlass(m);
   if (mode) m.defines = { REAL_FOLK: '' }; if (glass) Object.assign(m, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, forceSinglePass: true });
   const r = skin?.rects ?? Array(5).fill(new THREE.Vector4()), v = (value) => ({ value });
-  const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? cab.floor ?? 0.38 : 0), uTaxi: v(new THREE.Vector4(...taxi, duo)), uDoor: v(new THREE.Vector4(...[0, 1, 2, 3].map((i) => (bus ? cab.doors?.[i] : null) ?? 1e3))), uDoorY: v(new THREE.Vector4(...(cab?.doorY ?? [0, 0]), green, 0)), uCrew: v(crew), tCrew: v(crewTexture()),
+  const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? cab.floor ?? 0.38 : 0), uTaxi: v(new THREE.Vector4(...taxi, duo)), uDoor: v(new THREE.Vector4(...[0, 1, 2, 3].map((i) => (bus ? cab.doors?.[i] : null) ?? 1e3))), uDoorY: v(new THREE.Vector4(...(cab?.doorY ?? [0, 0]), green, 0)), uLamp: v(new THREE.Vector4(...lamp)), uCrew: v(crew), tCrew: v(crewTexture()),
     uCab: v(new THREE.Vector4(cab?.belt ?? 1, cab?.roof ?? 1, cab?.front ?? 1, cab?.rear ?? -1)), uCabZ: v(cab?.z ?? 1), uSeat: v(new THREE.Vector4(...(cab?.seats ?? [0, -1, 1]), cab?.pillar ?? 0)) };
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, own, { uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
+    glassUniforms(sh); Object.assign(sh.uniforms, own, { uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aMat, aHub, iData; attribute vec2 aUv, iTilt; uniform vec4 uDoorY; flat varying vec4 vX; varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade;
       vec2 turn2(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(p.x * c + p.y * s, p.y * c - p.x * s); }`)
@@ -255,7 +258,7 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
         else if (aMat.w > 5.5) cell = vec4(mod(vX.z, 2.) * 512., 512. + floor(vX.z / 2.) * 48., 512., 48.);
         vS = vec2(cell.x + aUv.x * cell.z, 2048. - cell.y - (1. - aUv.y) * cell.w) / 2048.;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade; flat varying vec4 vX; uniform mat4 projectionMatrix; uniform vec4 uTaxi, uDoor, uDoorY; float kHole = 0.;
+      varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade; flat varying vec4 vX; uniform mat4 projectionMatrix; uniform vec4 uLamp, uTaxi, uDoor, uDoorY; float kHole = 0.;
       uniform sampler2D tMap, tMask, tSign; uniform vec4 uV[5], uDim, uArch; float kGlass, kPaint, kLight, kGloss; ${ENV_IN} ${CABIN}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>${ENV}`)
       .replace('#include <color_fragment>', `
@@ -269,7 +272,10 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
           else if (a.y > a.x) { q = uV[4]; uv = vec2(0.5 + vP.x * D.x, 0.5 + vP.z * D.z); gx = dx.xz * D.xz; gy = dy.xz * D.xz; }
           else { float s = n.x > 0. ? -1. : 1.; q = n.x > 0. ? uV[2] : uV[3]; uv = vec2(0.5 + s * vP.z * D.z, 1. - vP.y * D.y); gx = vec2(s * dx.z * D.z, -dx.y * D.y); gy = vec2(s * dy.z * D.z, -dy.y * D.y); }
           uv = q.xy + clamp(uv, 0.002, 0.998) * q.zw; gx *= q.zw; gy *= q.zw;
-          vec3 k = textureGrad(tMask, uv, gx, gy).rgb; base = textureGrad(tMap, uv, gx, gy).rgb; kPaint = k.r; kGlass = k.g; kLight = k.b; kGloss = 0.35;
+          vec3 k = textureGrad(tMask, uv, gx, gy).rgb; base = textureGrad(tMap, uv, gx, gy).rgb;
+          // Reflektor: odbłyśnik leży 5 cm za kloszem, więc rysunek lampy przesuwa się względem krawędzi.
+          if (kind == 3 && n.x > 0. && a.x >= a.z && a.x >= a.y && k.r < 0.3 && k.g < 0.3 && eyeD < 14. && abs(vP.z) > uLamp.x && abs(vP.z) < uLamp.y && vP.y > uLamp.z && vP.y < uLamp.w) { vec3 e = vP - vEye; vec2 o = clamp(e.zy / min(e.x, -0.3) * -0.05, -0.04, 0.04) * D.zy * -q.zw; vec3 k2 = textureGrad(tMask, uv + o, gx, gy).rgb; if (k2.r > 0.3 || k2.g > 0.3) base *= 0.35; else { base = textureGrad(tMap, uv + o, gx, gy).rgb; k = k2; } }
+          kPaint = k.r; kGlass = k.g; kLight = k.b; kGloss = 0.35;
           if (a.z > a.x && a.z > a.y) {
             if (vX.y > 0.5 && kPaint > 0.5 && vP.x > uTaxi.x && vP.x < uTaxi.y && abs(vP.y - uTaxi.z) < 0.05) { base = vP.y > uTaxi.z ? vec3(0.87, 0.52, 0.01) : vec3(0.55, 0.012, 0.015); kPaint = 0.; kGloss = 0.6; } // pas taksówki
             float open = abs(vX.w); if (open > 0.01 && vP.z * vX.w > 0. && vP.y > uDoorY.x && vP.y < uDoorY.y && kind == 3) { vec4 dd = abs(uDoor - vP.x); if (min(min(dd.x, dd.y), min(dd.z, dd.w)) < 0.64 * smoothstep(0.12, 1., open)) { kHole = 1.; kPaint = kLight = kGloss = 0.; kGlass = 1.; base = vec3(0.);
@@ -277,6 +283,10 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
         } else if (kind == 9) { vec4 t = texture2D(tSign, vS); if (t.a < 0.45) discard; base = t.rgb / t.a; kGloss = 0.3; } else if (kind == 2) kPaint = 1.; else if (kind == 5) { base = texture2D(tSign, vS).rgb; kGloss = 0.3; } else if (kind == 6) base = vec3(0.02);
         #ifdef USE_COLOR
           base *= mix(vec3(1.), vColor.rgb, kPaint); if (vP.y > uTaxi.w && kPaint > 0.5 && fract(vD.z * 0.6180339) < 0.3) base = vec3(0.012); // czarny dach
+          if (uBus < 0.2 && kPaint > 0.01) { // lakier metaliczny ciemnieje ku krawędziom; kurz osiada przy progach i za kołami
+            float lum = dot(vColor.rgb, vec3(0.3, 0.6, 0.1)), nv = clamp(dot(normalize(vN), normalize(vEye - vP)), 0., 1.); base *= mix(1., mix(0.62, 1.12, nv), kPaint * step(0.35, fract(vD.z * 0.7320508)) * smoothstep(0.9, 0.6, lum));
+            float dirt = fract(vD.z * 0.4142136), low = smoothstep(0.62, 0.2, vP.y), arc = min(distance(vP.xy, uArch.xz + vec2(-0.12, 0.)), distance(vP.xy, uArch.yz + vec2(-0.12, 0.))) - uArch.w, dust = (low * low * 0.75 + 0.4 * smoothstep(0.22, 0., arc) * smoothstep(0.75, 0.35, vP.y)) * (0.35 + 0.65 * dirt);
+            if (eyeD < 30.) dust *= 0.55 + 0.9 * nVal(vP.xy * vec2(9., 14.) + vD.z); base = mix(base, vec3(0.17, 0.15, 0.125), clamp(dust, 0., 0.7) * kPaint); kPaint *= 1. - 0.7 * clamp(dust, 0., 1.); }
         #endif
         diffuseColor.rgb = mix(base, vec3(0.), kGlass);
         ${glass ? 'if (kGlass < 0.02 || kHole > 0.5) discard; kPaint = kLight = kGloss = 0.; diffuseColor.rgb = vec3(0.);' : ''}`)
@@ -333,7 +343,7 @@ export function pool(geometry, material, n, { colors = false, shadow = true } = 
 // Miękki cień pod pojazdem: ziemia pod podwoziem prawie nie widzi nieba.
 const contact = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: {},
   vertexShader: 'varying vec2 p; varying vec2 h; void main(){ h = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz)); p = position.xz * h; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
-  fragmentShader: 'varying vec2 p; varying vec2 h; void main(){ vec2 q = abs(p) - (h - 0.55); float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - 0.25; gl_FragColor = vec4(0., 0., 0., 0.85 * (1. - smoothstep(-0.45, 0.30, d))); }' });
+  fragmentShader: 'varying vec2 p; varying vec2 h; void main(){ vec2 q = abs(p) - (h - 0.55); float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - 0.25; gl_FragColor = vec4(0., 0., 0., 0.92 * (1. - smoothstep(-0.42, 0.28, d))); }' });
 export function contactPool(n) {
   const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), contact, n), o = new THREE.Object3D(); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.renderOrder = 4; m.count = 0; m.matrixAutoUpdate = false;
   m.put = (x, z, a, L, W) => { if (m.count >= n) return; o.position.set(x, 0, z); o.rotation.y = -a; o.scale.set(L / 2 + 0.3, 1, W / 2 + 0.3); o.updateMatrix(); m.setMatrixAt(m.count++, o.matrix); };

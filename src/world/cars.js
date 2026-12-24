@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial, pool, glaze, contactPool, flags, firm, FIRMS } from './vehicle.js';
+import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial, ramp, pool, glaze, contactPool, flags, firm, FIRMS } from './vehicle.js';
 import { carCrew } from '../people/crew.js';
 import { sees } from './view.js';
 
 // Samochody: osiem typów nadwozi, wspólnych dla aut zaparkowanych i jadących. Taksówka to nie typ, tylko flaga (`taxi`). Zarysy wymyślone, proporcje jak w prawdziwych klasach aut.
 // prof: linia boczna [x, y] od dołu tyłu do dołu przodu; plan: połowa szerokości; belt: dolna krawędź okien.
-const { MATTE, GLOSS, PAINT, BODY, FAR, PLATE, DECAL } = MAT, INK = '#08090a', BLACK = [0.012, 0.012, 0.013], ALLOY = [0.52, 0.53, 0.55];
+const { MATTE, GLOSS, PAINT, BODY, FAR, PLATE, DECAL } = MAT, INK = '#08090a', BLACK = [0.012, 0.012, 0.013], ALLOY = [0.62, 0.63, 0.65];
 const TYPES = {
   hatch: { L: 4.05, W: 1.76, H: 1.5, yb: 0.19, r: 0.31, arch: 0.365, wheels: [-1.24, 1.32], tumble: 0.4,
     prof: [[-1.93, 0.27], [-2.0, 0.37], [-2.02, 0.52], [-1.99, 0.72], [-1.93, 0.92], [-1.8, 1.14], [-1.64, 1.33], [-1.5, 1.425], [-1.1, 1.468], [-0.4, 1.48], [0.08, 1.45], [0.4, 1.365], [0.76, 1.165], [1.06, 0.995], [1.2, 0.95], [1.55, 0.89], [1.8, 0.80], [1.94, 0.69], [2.0, 0.54], [2.01, 0.4], [1.96, 0.27]],
@@ -51,6 +51,14 @@ const TYPES = {
     glass: { rear: -0.12, lean: 0, b: -0.12, c: -0.12, front: 1.06 }, doors: [1.08, -0.16, -1.12], cab: { front: 1.1, rear: -0.5, seats: [0, -8, 1.3] },
     head: [[0.46, 0.76], [0.52, 0.86], [0.74, 0.95], [0.83, 0.91], [0.79, 0.78], [0.66, 0.73]], tail: [[0.75, 1.42], [0.85, 1.42], [0.85, 0.92], [0.75, 0.92]], grille: [[0.52, 0.47], [0.6, 0.34]], slot: [0.77, 0.55, 0.42], back: [1.1, 1.55] },
 };
+// Proporcje aut osobowych: podstawa przedniej szyby cofnięta za koło, dłuższa i wyższa maska z pionowym przodem, wyższa linia okien, niższy dach, większe koła.
+// Fotele, długość i szerokość bez zmian.
+const lift = (H) => (y) => y + 0.04 * ramp(0.72, 0.9, y) - 0.07 * ramp(1, H, y);
+for (const id of ['hatch', 'kombi', 'sedan', 'suv', 'mini', 'kompakt']) { const S = TYPES[id], f = lift(S.H), e = S.L / 2, back = id === 'mini' ? 0.08 : id === 'suv' ? 0.12 : 0.15, a = S.glass.front;
+  S.prof = S.prof.map(([x, y]) => [y > 0.8 ? x - back * ramp(0, 0.5, x) * (1 - ramp(a + 0.1, e - 0.35, x)) : x, f(y) + (y > 0.6 ? 0.05 * ramp(a, a + 0.4, x) * (1 - ramp(e - 0.22, e - 0.03, x)) : 0)]);
+  S.glass.front -= back; S.doors[0] -= back; S.cab.front -= back; S.belt = S.belt.map(([x, y]) => [x, y + 0.055 * ramp(0.6, 0.85, y) + 0.03 * ramp(a, a + 0.4, x)]); S.back = [S.back[0] + 0.035, f(S.back[1])]; S.H = f(S.H); S.r += 0.02; S.arch += 0.014; S.scoop = 0.026; S.flare = 0.024;
+  S.side = [[0, 0.9], [0.1, 0.955], [0.3, 0.982], [0.55, 0.986], [0.69, 0.99], [0.755, 1.002], [0.80, 0.984], [0.9, 0.967], [1, 0.945]]; } // ostra krawędź pod oknami
+const ROWS = [0, 0.05, 0.12, 0.2, 0.28, 0.36, 0.45, 0.55, 0.65, 0.71, 0.755, 0.79, 0.84, 0.92];
 TYPES.suv.duo = 1.12; for (const t of ['kompakt', 'kombi', 'sedan']) TYPES[t].cab_ = true; // cab_: bywa taksówką
 export const CAR_TYPES = ['mini', 'hatch', 'kompakt', 'kombi', 'sedan', 'suv', 'combo', 'van'];
 // Podobne nadwozia dzielą dalekie modele (typ, skala): powyżej 85 i 220 m różnica to ułamek piksela, a każda pula to osobne wywołanie rysowania.
@@ -68,7 +76,7 @@ export function carLook(type, k, seed) {
 
 // ---------- rysunek nadwozia ----------
 function paintSkin(S, sh) {
-  const k = new Skin({ L: S.L, W: S.W, H: S.H }), G = S.glass, ends = { F: 1, R: -1 }, hood = sh.slopeX(1, sh.beltAt(G.front) + 0.06);
+  const k = new Skin({ L: S.L, W: S.W, H: S.H }), G = S.glass, ends = { F: 1, R: -1 }, base = S.van ? sh.beltAt(G.front) + 0.075 : Math.max(...sh.line.filter((p) => p[0] > G.front + 0.02).map((p) => p[1])) + 0.012, hood = sh.slopeX(1, base - 0.015); // base: dolna krawędź przedniej szyby
   // Wielokąt zadany w rzucie przodu lub tyłu (z, y) trafia też na bok i górę, więc światła zawijają się na narożnik.
   const wrap = (end, pts, mat, col, o = {}, both = true) => { const fine = pts.flatMap((p, i) => { const q = pts[(i + 1) % pts.length]; return o.open && i === pts.length - 1 ? [p] : [0, 1, 2, 3].map((t) => [p[0] + ((q[0] - p[0]) * t) / 4, p[1] + ((q[1] - p[1]) * t) / 4]); });
     for (const s of both ? [1, -1] : [1]) { const P = fine.map(([z, y]) => [sh.endX(ends[end], z, y), y, z * s]), high = Math.min(...pts.map((p) => p[1])) > (end === 'F' ? S.head[4][1] - 0.06 : S.tail[3][1] - 0.02); for (const v of [end, ...(high && !o.flat ? ['T'] : []), ...(s > 0 ? ['S'] : [])]) k.poly(v, P, mat, col, v === end ? o : { ...o, round: 0 }); } };
@@ -99,13 +107,13 @@ function paintSkin(S, sh) {
   { const y = S.yb + (S.van ? 0.26 : 0.16), a = rear - S.arch, b = S.wheels[1] + S.arch; side([[-S.L / 2, y], [a, S.yb + 0.09], [a, S.yb - 0.1], [-S.L / 2, S.yb - 0.1]], 'dark', '#121314'); side([[S.L / 2, S.yb + 0.09], [b, S.yb + 0.07], [b, S.yb - 0.1], [S.L / 2, S.yb - 0.1]], 'dark', '#121314'); }
   if (S.clad) for (const x of S.wheels) k.run('S', 'dark', (g, m) => { const [a, b] = k.px('S', [x, S.r, 0]); g.fillStyle = m ?? '#17181a'; g.beginPath(); g.ellipse(a, b, (S.arch + 0.055) * k.v.S[2] / S.L, (S.arch + 0.055) * k.scale('S'), 0, 0, 7); g.fill(); });
   if (S.clad) side([[rear, S.yb], [S.wheels[1], S.yb], [S.wheels[1], S.yb + 0.15], [rear, S.yb + 0.15]], 'dark', '#17181a');
-  for (const x of [dB + 0.17, ...(S.van ? [dB - 0.16] : [dC + 0.2])]) { const y = (S.van ? 1.02 : sh.beltAt(x) - 0.105); side([[x - 0.12, y - 0.028], [x + 0.12, y - 0.028], [x + 0.12, y + 0.022], [x - 0.12, y + 0.022]], 'paint', 'rgba(0,0,0,.42)', { round: 0.024 }); side([[x - 0.115, y - 0.002], [x + 0.115, y - 0.002], [x + 0.115, y + 0.024], [x - 0.115, y + 0.024]], 'paint', '#fff', { round: 0.012 }); side([[x - 0.11, y - 0.006], [x + 0.11, y - 0.006]], 'dark', '#1a1b1c', { open: true, line: 0.006 }); }
+  for (const x of [dB + 0.17, ...(S.van ? [dB - 0.16] : [dC + 0.2])]) { const y = (S.van ? 1.02 : sh.beltAt(x) - 0.105); side([[x - 0.07, y - 0.034], [x + 0.07, y - 0.034], [x + 0.07, y + 0.026], [x - 0.07, y + 0.026]], 'paint', 'rgba(0,0,0,.55)', { round: 0.03 }); side([[x - 0.12, y - 0.012], [x + 0.12, y - 0.012]], 'paint', 'rgba(0,0,0,.4)', { open: true, line: 0.014 }); }
   side([[dA + 0.1, S.clad ? 0.8 : 0.68], [dA + 0.17, S.clad ? 0.81 : 0.69]], 'light', '#8a4c12', { open: true, line: 0.018 }); // kierunkowskaz
   for (const x of S.wheels) k.run('S', 'dark', (g, m) => { const [a, b] = k.px('S', [x, S.r, 0]); g.fillStyle = m ?? '#040404'; g.beginPath(); g.ellipse(a, b, S.arch * k.v.S[2] / S.L, S.arch * k.scale('S'), 0, 0, 7); g.fill(); }); // nadkole dla dalekiego modelu
 
   // ----- szyba przednia, dach, maska (rzut z góry) -----
   const band = (dir, y0, y1, inset, n = 10) => { const row = (y) => { const x = sh.slopeX(dir, y), s = sh.sec(x, y), w = (s.g > 0.12 ? s.z1 : s.w * 0.86) - inset; return [...Array(n + 1).keys()].map((i) => { const z = w * (1 - (2 * i) / n); return [sh.bow(x, z), y, z]; }); }, out = [], a = row(y0), b = row(y1); out.push(...a); for (let t = 1; t < 8; t++) out.push(row(y0 + ((y1 - y0) * t) / 8).at(-1)); out.push(...b.reverse()); for (let t = 7; t > 0; t--) out.push(row(y0 + ((y1 - y0) * t) / 8)[0]); return out; };
-  const cowl = sh.beltAt(G.front) + 0.075, roof = S.H - (S.van ? 0.17 : 0.125);
+  const cowl = base, roof = S.H - (S.van ? 0.17 : 0.125);
   const wind = (o, mat, col, r) => { const p = band(1, cowl - o, roof + o * 0.7, 0.035 - o); k.poly('T', p, mat, col, { round: r }); k.poly('F', p, mat, col); };
   wind(0.022, 'dark', INK, 0); wind(0, 'glass', '#101316', 0.03);
   for (const [z0, z1] of [[0.55, -0.02], [-0.05, -0.62]]) k.poly('T', [z0, (z0 + z1) / 2, z1].map((z, i) => [sh.bow(sh.slopeX(1, cowl + 0.015 + i * 0.012), z), 1, z]), 'dark', '#060606', { open: true, line: 0.02 }); // wycieraczki
@@ -154,12 +162,13 @@ function paintSkin(S, sh) {
 // ---------- koła i drobiazgi ----------
 const lathe = (p, n, x, y, z, s, kind, col, hub) => { const g = new THREE.LatheGeometry(p.map(([r, w]) => new THREE.Vector2(r, w)), n).rotateX(Math.PI / 2); if (s < 0) g.rotateY(Math.PI); return part(g.translate(x, y, z), kind, col, hub); };
 function wheel(x, r, z, s, front, spokes, near) { // z: zewnętrzna płaszczyzna opony
-  const hub = [x, r, z - s * 0.1, front ? 2 : 1], R = r * 0.70, n = near ? 27 : 12;
-  const tire = lathe(near ? [[R * 0.98, -0.2], [r * 0.93, -0.205], [r, -0.175], [r, -0.03], [r * 0.985, -0.012], [r * 0.93, 0], [R * 1.05, -0.004], [R, -0.012]] : [[r, -0.2], [r, -0.01], [R, 0]], n, x, r, z, s, MATTE, [0.022, 0.022, 0.023], hub);
+  const hub = [x, r, z - s * 0.1, front ? 2 : 1], R = r * 0.74, n = near ? 30 : 12, g = 0.965; // g: głębokość rowków bieżnika
+  const tire = lathe(near ? [[R * 0.98, -0.2], [r * 0.93, -0.205], [r, -0.18], [r, -0.142], [r * g, -0.138], [r * g, -0.128], [r, -0.124], [r, -0.084], [r * g, -0.08], [r * g, -0.07], [r, -0.066], [r, -0.03], [r * 0.985, -0.014], [r * 0.95, 0.001], [r * 0.90, 0.005], [r * 0.885, 0.001], [R * 1.04, -0.002], [R, -0.012]] : [[r, -0.2], [r, -0.01], [R, 0]], n, x, r, z, s, MATTE, [0.022, 0.022, 0.023], hub);
   if (!near) return [tire, lathe([[R, -0.002], [0, 0.004]], 12, x, r, z, s, GLOSS, [0.26, 0.265, 0.275], hub)];
-  const out = [tire, lathe([[R, -0.012], [R * 0.95, -0.03], [R * 0.93, -0.16], [0, -0.165]], n, x, r, z, s, GLOSS, [0.09, 0.09, 0.095], hub), lathe([[r * 0.46, -0.10], [r * 0.46, -0.085], [0, -0.085]], 20, x, r, z, s, MATTE, [0.2, 0.19, 0.18], hub), lathe([[R * 0.99, -0.02], [R * 0.97, -0.006], [R * 0.9, -0.03]], n, x, r, z, s, GLOSS, ALLOY, hub), lathe([[r * 0.2, -0.05], [r * 0.18, -0.02], [r * 0.12, -0.016], [0, -0.016]], 14, x, r, z, s, GLOSS, ALLOY, hub)];
-  for (let i = 0; i < spokes; i++) for (const t of spokes < 7 ? [-0.13, 0.13] : [0]) { const a = (i / spokes) * Math.PI * 2, g = new THREE.BufferGeometry(), w0 = 0.026, w1 = spokes < 7 ? 0.017 : 0.02, r0 = r * 0.13, r1 = R * 0.96, P = (rr, w, d, tt) => { const b = a + tt; return [x + Math.cos(b) * rr - Math.sin(b) * w, r + Math.sin(b) * rr + Math.cos(b) * w, z + s * d]; };
-    const p = [P(r0, w0, -0.05, t * 0.4), P(r0, 0, -0.018, t * 0.4), P(r0, -w0, -0.05, t * 0.4), P(r1, w1, -0.045, t), P(r1, 0, -0.016, t), P(r1, -w1, -0.045, t)], q = s > 0 ? [0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4] : [0, 4, 1, 0, 3, 4, 1, 5, 2, 1, 4, 5];
+  const out = [tire, lathe([[R, -0.012], [R * 0.95, -0.03], [R * 0.93, -0.16], [0, -0.165]], n, x, r, z, s, MATTE, [0.03, 0.03, 0.032], hub), lathe([[r * 0.46, -0.10], [r * 0.46, -0.085], [0, -0.085]], 20, x, r, z, s, MATTE, [0.2, 0.19, 0.18], hub), lathe([[R * 0.99, -0.02], [R * 0.97, -0.006], [R * 0.9, -0.03]], n, x, r, z, s, GLOSS, ALLOY, hub), lathe([[r * 0.2, -0.05], [r * 0.18, -0.02], [r * 0.12, -0.016], [0, -0.016]], 14, x, r, z, s, GLOSS, ALLOY, hub)];
+  // Ramię: płaskie lico i skośne boki; przy pięciu ramionach podwójne.
+  for (let i = 0; i < spokes; i++) for (const t of spokes < 7 ? [-0.15, 0.15] : [0]) { const a = (i / spokes) * Math.PI * 2, g = new THREE.BufferGeometry(), w0 = 0.03, w1 = spokes < 7 ? 0.021 : 0.022, r0 = r * 0.12, r1 = R * 0.965, P = (rr, w, d, tt) => { const b = a + tt; return [x + Math.cos(b) * rr - Math.sin(b) * w, r + Math.sin(b) * rr + Math.cos(b) * w, z + s * d]; };
+    const row = (rr, w, d, tt) => [P(rr, w, d - 0.045, tt), P(rr, w * 0.72, d, tt), P(rr, -w * 0.72, d, tt), P(rr, -w, d - 0.045, tt)], p = [...row(r0, w0, -0.03, t * 0.35), ...row(r1, w1, -0.012, t)], q = [0, 1, 2].flatMap((k) => (s > 0 ? [k, k + 1, k + 5, k, k + 5, k + 4] : [k, k + 5, k + 1, k, k + 4, k + 5]));
     g.setAttribute('position', new THREE.Float32BufferAttribute(q.flatMap((j) => p[j]), 3)); g.computeVertexNormals(); out.push(part(g, GLOSS, ALLOY, hub)); }
   return out;
 }
@@ -187,14 +196,15 @@ export function buildCar(id) {
       extra.push(mk(pos, ix, MATTE, [0.006, 0.006, 0.006]), mk(pos, [...ix].reverse(), MATTE, [0.006, 0.006, 0.006]), mk(lip, li, S.clad ? GLOSS : PAINT, S.clad ? BLACK : undefined), part(floor(new THREE.CircleGeometry(S.arch, 20).rotateY(s > 0 ? 0 : Math.PI).translate(x, S.r, s * (z - 0.3))), MATTE, [0.004, 0.004, 0.004]));
     }
   }
+  for (const x of [S.doors[1] + 0.17, S.van ? S.doors[1] - 0.16 : S.doors[2] + 0.2]) { const y = S.van ? 1.02 : sh.beltAt(x) - 0.105; for (const s of [1, -1]) { const z = Math.max(sh.zAt(x - 0.1, y), sh.zAt(x + 0.1, y)); extra.push(blob(0.112, 0.013, 0.012, x, y + 0.004, s * (z + 0.021), S.van ? GLOSS : PAINT, S.van ? BLACK : undefined, 8), block(0.02, 0.018, 0.03, x + 0.085, y + 0.004, s * (z + 0.006), GLOSS, BLACK), block(0.02, 0.018, 0.03, x - 0.085, y + 0.004, s * (z + 0.006), GLOSS, BLACK)); } } // klamki
   const pf = S.van ? 0.62 : (S.slot[1] + S.grille[0][1]) / 2 + 0.01, pr = S.van ? S.H * 0.333 : S.hatch ? (S.clad ? 0.80 : 0.70) : 0.55;
   extra.push(plate(sh.endX(1, 0, pf) + 0.012, pf, 1), block(0.02, 0.13, 0.54, sh.endX(1, 0, pf) + 0.0, pf, 0, MATTE, BLACK), plate(sh.endX(-1, 0, pr) - 0.012, pr, -1), block(0.02, 0.13, 0.54, sh.endX(-1, 0, pr) - 0.0, pr, 0, MATTE, BLACK));
   if (!S.van) { const x = S.van || S.hatch ? -S.L * 0.33 : -0.85, y = sh.line.reduce((a, p) => (Math.abs(p[0] - x) < 0.02 ? Math.max(a, p[1]) : a), 0); extra.push(blob(0.09, 0.045, 0.016, x, y + 0.004, 0, PAINT)); }
-  const near = merge([sh.mesh(66, 11, 6, 8, BODY), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo]);
+  const near = merge([sh.mesh(66, 11, 5, 7, BODY, S.van ? null : ROWS), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo]);
   const mid = merge([sh.mesh(26, 5, 3, 4, FAR), ...wheels(false), under(), ...taxi, ...logo, plate(sh.endX(1, 0, pf) + 0.02, pf, 1), plate(sh.endX(-1, 0, pr) - 0.02, pr, -1), ...[1, -1].map((s) => block(0.1, 0.12, 0.2, mx, my + 0.02, s * (mz + 0.13), S.van ? MATTE : PAINT, S.van ? BLACK : undefined))]);
   const far = merge([sh.mesh(12, 2, 2, 2, FAR), ...S.wheels.map((x) => block(S.r * 1.7, S.r * 1.5, S.W * 0.97, x, S.r * 0.78, 0, MATTE, BLACK))]);
   const dot = sh.mesh(10, 1, 1, 2, FAR); // kilkanaście pikseli: sam zarys, koła i szyby są na rysunku nadwozia
-  return { S, lods: [near, mid, far, dot], material: vehicleMaterial({ skin, duo: S.duo, taxi: [S.doors[S.van ? 1 : 2] + 0.16, S.doors[0] - 0.06, 0.735], arch: [...S.wheels, S.r, S.arch], cab: { belt: sh.beltAt(-0.3) + 0.02, roof: S.H - 0.05, z: S.W / 2 - 0.12, pillar: S.glass.b, ...S.cab } }) };
+  return { S, lods: [near, mid, far, dot], material: vehicleMaterial({ skin, duo: S.duo, lamp: [Math.min(...S.head.map((p) => p[0])), S.W / 2, Math.min(...S.head.map((p) => p[1])), Math.max(...S.head.map((p) => p[1]))], taxi: [S.doors[S.van ? 1 : 2] + 0.16, S.doors[0] - 0.06, 0.735], arch: [...S.wheels, S.r, S.arch], cab: { belt: sh.beltAt(-0.3) + 0.02, roof: S.H - 0.05, z: S.W / 2 - 0.12, pillar: S.glass.b, ...S.cab } }) };
 }
 const cache = {};
 export const carModel = (id) => (cache[id] ??= buildCar(id));

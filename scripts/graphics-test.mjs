@@ -32,4 +32,17 @@ function play(full, seconds, { hz = 60, limit = 0, floor = 0, later = null } = {
 { const g = make(); g.use('ultra'); const q = new Quality(g); for (let i = 0; i < 9000; i++) q.tick(50); ok('ręczny zestaw zostaje nietknięty', g.preset === 'ultra' && g.get('res') === 1); }
 { const g = { index: 0, id: 'DualSense (054c)', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: [{ value: 0 }] }, p = new Pad(() => [g]); const a = p.poll().kind; g.id = 'Pro Controller (057e)'; ok('zamiana pada w tym samym gnieździe zmienia nazwy przycisków', a === 'ps' && p.poll().kind === 'nintendo'); }
 for (const [hz, limit] of [[60, 30], [60, 60], [120, 60], [120, 30], [144, 60], [120, 120], [60, 120], [120, 0]]) { const p = new Pace(); let n = 0; for (let i = 0; i < hz * 20; i++) if (p.due((i * 1000) / hz + 0.6 * Math.sin(i * 7), limit)) n++; const fps = n / 20, want = Math.min(hz, limit || hz); ok(`ekran ${hz} Hz, limit ${limit || 'brak'}: ${fps} klatek`, Math.abs(fps - want) < 1); }
+// Modele pojazdów: żadnych NaN, nieskończoności ani zerowych normalnych, w każdym typie i na każdym poziomie szczegółów. Płótna są udawane i też pilnują liczb.
+{ let wild = 0; const ctx = () => new Proxy({ canvas: {} }, { get: (o, k) => o[k] ?? ((...v) => { if (v.some((n) => typeof n === 'number' && !Number.isFinite(n))) wild++; return { addColorStop() {}, width: 1 }; }) });
+  globalThis.document ??= { createElement: () => { const g = ctx(), c = { width: 1, height: 1, getContext: () => g }; g.canvas = c; return c; } };
+  const { CAR_TYPES, carModel } = await import('../src/world/cars.js'), M = await import('../src/traffic/models.js'), seen = new Set(); let count = 0;
+  const check = (name, g) => { if (seen.has(g)) return; seen.add(g); count++; const faults = [], P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array;
+    for (const k in g.attributes) { const n = g.attributes[k].array.reduce((a, v) => a + !Number.isFinite(v), 0); if (n) faults.push(`${k}: ${n} złych liczb`); }
+    let out = 0, zero = 0; for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; if (Math.max(a, b, c) >= P.length) { out++; continue; }
+      const u = [0, 1, 2].map((k) => P[b + k] - P[a + k]), v = [0, 1, 2].map((k) => P[c + k] - P[a + k]), S = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+      if (S > 1e-7) for (const q of [a, b, c]) if (Math.hypot(N[q], N[q + 1], N[q + 2]) < 0.1) zero++; } // zerowa normalna daje NaN dopiero w shaderze
+    if (out) faults.push(`${out} trójkątów poza siatką`); if (zero) faults.push(`${zero} zerowych normalnych`); g.computeBoundingSphere(); if (!(g.boundingSphere.radius > 0.05)) faults.push('zły promień'); if (faults.length) ok(`siatka ${name}: ${faults.join(', ')}`, false); };
+  const walk = (name, v) => { if (v?.isBufferGeometry) check(name, v); else if (v && typeof v === 'object' && !v.isMaterial && !v.isTexture) for (const k in v) walk(`${name}.${k}`, v[k]); };
+  for (const id of CAR_TYPES) walk(id, carModel(id).lods); for (const k of ['buildBus', 'buildSolo', 'buildTram', 'buildSwing', 'buildOld', 'buildBikes']) walk(k, M[k]());
+  ok(`modele pojazdów: ${count} siatek, w rysunkach ${wild} złych liczb`, count >= 40 && wild === 0); }
 console.log(bad ? `Błędy: ${bad}` : 'Ustawienia grafiki: wszystko w porządku'); process.exit(bad ? 1 : 0);
