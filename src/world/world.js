@@ -132,6 +132,41 @@ export class World {
       for (const o of list.slice(i, i + 4)) { const kids = o.children; o.children = []; try { jobs.push(renderer.compileAsync(o, camera, this.scene)); } catch (e) { console.warn('Shader przygotuje się przy pierwszym użyciu:', o.name, e.message); } finally { o.children = kids; } }
       renderer.setRenderTarget(old); await Promise.race([Promise.allSettled(jobs), new Promise((r) => setTimeout(r, 3000))]);
     }
+    await this.prime(renderer, camera, target);
+  }
+  // Gotowy shader to za mało: przy pierwszym użyciu three czyta jego opis, karta składa stan rysowania i dostaje wierzchołki, a to zatrzymywało obrót kamery na 50–100 ms.
+  // Dlatego każda siatka rysuje się raz na próbę, po jednym trójkącie, partiami po kilka MB, do `target`, który następna klatka i tak czyści.
+  async prime(renderer, camera, target, budget = 5) {
+    const rest = () => new Promise((r) => setTimeout(r, 8)), { scene } = this, sm = renderer.shadowMap;
+    let t0 = performance.now(); for (const p of [...renderer.info.programs]) { p.getUniforms(); if (performance.now() - t0 > budget) { await rest(); t0 = performance.now(); } }
+    if (!target) return; // rysowanie próbne wprost na ekran by mignęło
+    // Osobno próbny cień (własne światło i mapa 16 × 16), bo cienie mają swoje shadery i siatki kafli na warstwie 1.
+    const jobs = [], had = new Set(), lamps = [], stage = new THREE.Object3D(), probe = new THREE.DirectionalLight(); probe.castShadow = true; probe.shadow.mapSize.set(16, 16); probe.shadow.camera.layers.mask = -1; scene.updateMatrixWorld();
+    scene.traverse((o) => {
+      if (o.isLight) lamps.push(o); if ((!o.isMesh && !o.isPoints && !o.isLine) || o.isSkinnedMesh) return; const hidden = !o.layers.test(camera.layers);
+      for (const g of new Set([o.geometry, o.userData.lod?.near, o.userData.lod?.far])) for (const cast of [false, true]) {
+        if (!g?.attributes?.position || (cast ? !o.castShadow || !o.isMesh : hidden)) continue; const k = [cast, g.uuid, [].concat(o.material).map((m) => m.uuid), !!o.isInstancedMesh, cast ? hidden && o.uuid : o.receiveShadow].join(); if (!had.has(k)) { had.add(k); jobs.push([o, g, cast]); }
+      }
+    });
+    // Cienie bez własnego shadera dzielą w three jeden materiał, a jego wariant zależy od tego, co rysowało się tuż przed: próbujemy każdego rodzaju siatki po każdym innym.
+    const kinds = new Map(); for (const [o, , cast] of jobs) { const m = o.material; if (cast && !o.customDepthMaterial && !Array.isArray(m) && !(m.alphaTest > 0)) { const k = [!!o.isInstancedMesh, !!o.instanceColor, m.shadowSide ?? m.side].join(); if (!kinds.has(k)) kinds.set(k, o); } }
+    const pairs = [...kinds.values()].flatMap((a) => [...kinds.values()].flatMap((b) => (a === b ? [] : [a, b]))); if (pairs.length) jobs.push(...[...kinds.values()].map((o) => [o, o.geometry, 2]));
+    jobs.sort((a, b) => a[2] - b[2]); const sent = new Set(), bytes = (g) => { if (sent.has(g)) return 0; sent.add(g); let n = g.index?.array.byteLength ?? 0; for (const k in g.attributes) n += (g.attributes[k].data ?? g.attributes[k]).array?.byteLength ?? 0; return n; };
+    for (let i = 0; i < jobs.length;) {
+      const cast = +jobs[i][2], part = new Set(), used = new Set(), back = [];
+      for (let n = 0; i < jobs.length && +jobs[i][2] === cast && part.size < (cast ? 40 : 12) && n < 4e6; i++) { const [o, g] = jobs[i]; if (part.has(o)) break; n += bytes(g); part.add(o); back.push([o, o.geometry, o.children, o.visible, o.frustumCulled, o.count, g]); used.add(g); }
+      const all = scene.children, auto = scene.matrixWorldAutoUpdate, old = renderer.getRenderTarget(), dirty = sm.needsUpdate, self = sm.autoUpdate, shade = sm.render, range = [...used].map((g) => [g, g.drawRange.start, g.drawRange.count]);
+      try {
+        for (const [o, , , , , n, g] of back) { o.geometry = g; o.children = []; o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh) o.count = Math.min(1, o.instanceMatrix.count) || n; if (!Array.isArray(o.material)) g.setDrawRange(0, 3); }
+        stage.children = cast === 2 ? pairs : cast ? [...part] : []; scene.children = cast ? lamps : [...lamps, ...part]; scene.matrixWorldAutoUpdate = sm.autoUpdate = false;
+        sm.render = (l, s, c) => { if (cast) { sm.needsUpdate = true; shade.call(sm, [probe], stage, c); } }; renderer.setRenderTarget(target); renderer.render(scene, camera);
+      } finally {
+        scene.children = all; scene.matrixWorldAutoUpdate = auto; sm.render = shade; sm.needsUpdate = dirty; sm.autoUpdate = self; renderer.setRenderTarget(old);
+        for (const [o, geo, kids, seen, cull, n] of back) { o.geometry = geo; o.children = kids; o.visible = seen; o.frustumCulled = cull; if (o.isInstancedMesh) o.count = n; } for (const [g, from, count] of range) g.setDrawRange(from, count);
+      }
+      await rest();
+    }
+    stage.children = []; probe.shadow.dispose();
   }
   // Kamera obróciła się albo przesunęła o więcej, niż wynosi zapas stożka.
   turn(x, y, z) { parkedCars.update(x, y, z, true); this.fill(); }
