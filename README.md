@@ -1,16 +1,17 @@
 # Warszawa 3D
 
-Spacer po centrum Warszawy w przeglądarce: kwartał między al. Jana Pawła II, Marszałkowską, Świętokrzyską i Al. Jerozolimskimi z najbliższym otoczeniem. Miasto powstaje w całości z kodu i danych OpenStreetMap, bez gotowych modeli i zdjęć.
+Spacer po centrum Warszawy w przeglądarce: kwartał między al. Jana Pawła II, Marszałkowską, Świętokrzyską i Al. Jerozolimskimi z najbliższym otoczeniem. Miasto powstaje z kodu i danych OpenStreetMap, bez gotowych modeli 3D.
 
 ## Uruchomienie
 
 Potrzebny jest Node.js 22.12 lub nowszy.
 
 ```bash
-npm install && npm run data && npm run dev
+npm install
+npm run dev
 ```
 
-Otwórz adres wypisany w terminalu. `npm run data` można pominąć, bo gotowy plik jest w repozytorium. Uruchom je, żeby odświeżyć dane.
+Otwórz adres wypisany w terminalu (zwykle http://localhost:5173). Dane miasta są w repozytorium, więc niczego więcej nie trzeba pobierać; `npm run data` odświeża je z OpenStreetMap. Wersję produkcyjną tworzy `npm run build`, a pokazuje `npx vite preview`.
 
 ## Sterowanie
 
@@ -118,8 +119,24 @@ Automatyczny tester przechodzi z Ronda ONZ na Rondo Dmowskiego i z powrotem, wyp
 
 Architektura, układ współrzędnych oraz instrukcje dodania landmarku i powiększenia mapy są w [CLAUDE.md](CLAUDE.md).
 
-## Dane
+## Mapa folderów
 
-Sklepy i lokale stoją tam, gdzie w rzeczywistości, i mają prawdziwą branżę, ale wszystkie nazwy na szyldach są zmyślone.
+| Folder | Co zawiera |
+|---|---|
+| `src/` | gra: `world/` miasto, `landmarks/` ręczne modele, `skate/` deskorolka, `people/` ludzie, `traffic/` ruch, `underground/` metro i przejścia, `ui/` interfejs |
+| `config/` | zasięg mapy, miejsca startowe, miejscówki na deskę |
+| `scripts/` | pobieranie i budowanie danych, testy, składanie reklam (`grafiki/`) |
+| `public/` | gotowe dane miasta, tekstury i atlas reklam |
+| `docs/` | źródła, z których odtworzone są miejsca, opis tekstur i reklam, lista prac w toku |
 
-© OpenStreetMap contributors, licencja [ODbL](https://www.openstreetmap.org/copyright).
+## Wspólna praca
+
+Zasady są w [CONTRIBUTING.md](CONTRIBUTING.md), a lista tego, co jest w toku i co dalej, w [docs/w-toku.md](docs/w-toku.md).
+
+## Źródła i licencje
+
+- **Mapa:** © OpenStreetMap contributors, licencja [ODbL](https://www.openstreetmap.org/copyright). Podpis na mapie musi zostać. Sklepy stoją tam, gdzie w rzeczywistości, i mają prawdziwą branżę, ale nazwy na szyldach są zmyślone.
+- **Tekstury:** [Poly Haven](https://polyhaven.com/license), licencja CC0. Lista plików i autorów: [docs/tekstury.md](docs/tekstury.md).
+- **Reklamy i szyldy:** parodie. Zdjęcia do nich wygenerował model obrazów, napisy i znaki składa kod. Szczegóły: [docs/grafiki.md](docs/grafiki.md).
+- **Zdjęcia miejsc:** służyły tylko jako wzór, nie ma ich w repozytorium. Źródła wymieniają pliki `docs/referencje-*.md`. Nie korzystamy z Google Maps ani Street View.
+- Projekt jest prywatny i nie ma jeszcze licencji na kod.

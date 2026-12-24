@@ -3,3 +3,6 @@ dist/
 data/raw/
 .DS_Store
 .claude/
+.env
+.env.*
+*.log
