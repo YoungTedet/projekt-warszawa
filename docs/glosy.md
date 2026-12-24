@@ -1517,8 +1517,198 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.101.07.czysta` | I even said “kurde” at the printer.<br>Powiedziałam nawet „kurde” do drukarki. | Grace | 36 | Irlandka po wizycie w urzędzie | 35 |
 | `rozmowa.101.08` | And did it work?<br>I zadziałało? | Leon | 38 | Amerykanin z biura | 16 |
 | `rozmowa.101.09` | Immediately.<br>Od razu. | Grace | 36 | Irlandka po wizycie w urzędzie | 12 |
+| `rozmowa.102.01` | No i tata mówi, że do końca miesiąca mam się zdecydować. | Maja | 21 | studentka, dostaje od rodziców auto | 56 |
+| `rozmowa.102.02` | Ale na co? | Ola | 21 | studentka, dojeżdża z Piaseczna | 10 |
+| `rozmowa.102.03` | No na kolor. Bo Mini to już wiadomo, że Mini. | Maja | 21 | studentka, dostaje od rodziców auto | 45 |
+| `rozmowa.102.04` | A, czyli oni ci kupują samochód. | Ola | 21 | studentka, dojeżdża z Piaseczna | 32 |
+| `rozmowa.102.05` | No nie, że kupują… No kupują. Ale to jest w sumie bardziej praktyczne, bo ja mam na Koźmiński naprawdę słaby dojazd. | Maja | 21 | studentka, dostaje od rodziców auto | 116 |
+| `rozmowa.102.06` | Ty mieszkasz na Żoliborzu. | Ola | 21 | studentka, dojeżdża z Piaseczna | 26 |
+| `rozmowa.102.07` | No właśnie. Z przesiadką. | Maja | 21 | studentka, dostaje od rodziców auto | 25 |
+| `rozmowa.102.08` | Ja jeżdżę z Piaseczna. | Ola | 21 | studentka, dojeżdża z Piaseczna | 22 |
+| `rozmowa.102.09` | Boże, no to ty mnie rozumiesz. | Maja | 21 | studentka, dostaje od rodziców auto | 30 |
+| `rozmowa.102.10` | I teraz tak: zielony jest piękny, ale wszyscy mają zielony. Dosłownie na parkingu stoją trzy. I potem wychodzisz z wykładu i klikasz, i nie wiesz, który to twój. | Maja | 21 | studentka, dostaje od rodziców auto | 161 |
+| `rozmowa.102.11` | Straszne. | Ola | 21 | studentka, dojeżdża z Piaseczna | 9 |
+| `rozmowa.102.12` | Śmiejesz się, a Zuzka wsiadła kiedyś do cudzego. | Maja | 21 | studentka, dostaje od rodziców auto | 48 |
+| `rozmowa.102.13` | A ty masz w ogóle prawko? | Ola | 21 | studentka, dojeżdża z Piaseczna | 25 |
+| `rozmowa.102.14` | W lutym mam egzamin. | Maja | 21 | studentka, dostaje od rodziców auto | 20 |
+| `rozmowa.102.15` | Który? | Ola | 21 | studentka, dojeżdża z Piaseczna | 6 |
+| `rozmowa.102.16` | No… czwarty. Ale ten trzeci to był facet, który się po prostu na mnie uwziął. | Maja | 21 | studentka, dostaje od rodziców auto | 77 |
+| `rozmowa.102.17` | Co zrobiłaś? | Ola | 21 | studentka, dojeżdża z Piaseczna | 12 |
+| `rozmowa.102.18` | Nic. Krawężnik. Taki malutki. | Maja | 21 | studentka, dostaje od rodziców auto | 29 |
+| `rozmowa.102.19` | Czyli to auto będzie stało. | Ola | 21 | studentka, dojeżdża z Piaseczna | 27 |
+| `rozmowa.102.20` | Na razie będzie nim jeździł brat. I to mnie właśnie wkurwia, bo on chce czarny. | Maja | 21 | studentka, dostaje od rodziców auto | 79 |
+| `rozmowa.103.01` | A wiesz, jaka jest najpopularniejsza pizza w Szwecji? | On | 28 | na randce, mówi tylko o pizzy | 53 |
+| `rozmowa.103.02` | Nie wiem. Margherita? | Ona | 27 | na randce, coraz bardziej znudzona | 21 |
+| `rozmowa.103.03` | Z kebabem. | On | 28 | na randce, mówi tylko o pizzy | 10 |
+| `rozmowa.103.04` | Naprawdę? | Ona | 27 | na randce, coraz bardziej znudzona | 9 |
+| `rozmowa.103.05` | Z kebabem. Najpopularniejsza. | On | 28 | na randce, mówi tylko o pizzy | 29 |
+| `rozmowa.103.06` | Mhm. No proszę. | Ona | 27 | na randce, coraz bardziej znudzona | 15 |
+| `rozmowa.103.07` | W całej Szwecji. | On | 28 | na randce, mówi tylko o pizzy | 16 |
+| `rozmowa.103.08` | A byłeś w Szwecji? | Ona | 27 | na randce, coraz bardziej znudzona | 18 |
+| `rozmowa.103.09` | Nie. Ale jadłem. | On | 28 | na randce, mówi tylko o pizzy | 16 |
+| `rozmowa.103.10` | W Szwecji? | Ona | 27 | na randce, coraz bardziej znudzona | 10 |
+| `rozmowa.103.11` | W Radomiu. Ale taką szwedzką. | On | 28 | na randce, mówi tylko o pizzy | 29 |
+| `rozmowa.103.12` | I co, dobra? | Ona | 27 | na randce, coraz bardziej znudzona | 12 |
+| `rozmowa.103.13` | Bardzo dobra. Bo to jest normalnie pizza. I na niej jest kebab. | On | 28 | na randce, mówi tylko o pizzy | 63 |
+| `rozmowa.103.14` | Tak, zrozumiałam. | Ona | 27 | na randce, coraz bardziej znudzona | 17 |
+| `rozmowa.103.15` | I sos. Ale ten sos już po upieczeniu. | On | 28 | na randce, mówi tylko o pizzy | 37 |
+| `rozmowa.103.16` | Aha. Po. | Ona | 27 | na randce, coraz bardziej znudzona | 8 |
+| `rozmowa.103.17` | Po. Bo jakby przed, to by się zważył. | On | 28 | na randce, mówi tylko o pizzy | 37 |
+| `rozmowa.103.18` | Logiczne… A ty mówiłeś, że lubisz góry? | Ona | 27 | na randce, coraz bardziej znudzona | 39 |
+| `rozmowa.103.19` | Lubię. W Szwecji też są góry. | On | 28 | na randce, mówi tylko o pizzy | 29 |
+| `rozmowa.103.20` | No tak. | Ona | 27 | na randce, coraz bardziej znudzona | 7 |
+| `rozmowa.103.21` | I tam też ją mają. Tę pizzę. | On | 28 | na randce, mówi tylko o pizzy | 28 |
+| `rozmowa.103.22` | W górach. | Ona | 27 | na randce, coraz bardziej znudzona | 9 |
+| `rozmowa.103.23` | Wszędzie. Ty byś zjadła taką? | On | 28 | na randce, mówi tylko o pizzy | 29 |
+| `rozmowa.103.24` | Wiesz co, może kiedyś. | Ona | 27 | na randce, coraz bardziej znudzona | 22 |
+| `rozmowa.103.25` | To trzeba spróbować. Bo ludzie mówią: o Boże, kebab na pizzy. A potem jedzą. | On | 28 | na randce, mówi tylko o pizzy | 76 |
+| `rozmowa.103.26` | Przepraszam, ja tylko odpiszę koleżance. | Ona | 27 | na randce, coraz bardziej znudzona | 40 |
+| `rozmowa.103.27` | Jasne. Napisz jej o tej pizzy. | On | 28 | na randce, mówi tylko o pizzy | 30 |
+| `rozmowa.103.28` | Właśnie piszę. | Ona | 27 | na randce, coraz bardziej znudzona | 14 |
+| `rozmowa.104.01` | Ej, słyszałeś ten nowy numer Taty? | Julka | 21 | odkryła numer Taty | 34 |
+| `rozmowa.104.02` | Jaki nowy? | Kacper | 22 | uważa, że Tata się skończył | 10 |
+| `rozmowa.104.03` | No „Schodki”. O tym siedzeniu nad Wisłą. Boże, jakie to jest dobre. | Julka | 21 | odkryła numer Taty | 67 |
+| `rozmowa.104.04` | „Schodki”? | Kacper | 22 | uważa, że Tata się skończył | 10 |
+| `rozmowa.104.05` | No. | Julka | 21 | odkryła numer Taty | 3 |
+| `rozmowa.104.06` | Julka, to wyszło, jak ja byłem w gimnazjum. | Kacper | 22 | uważa, że Tata się skończył | 43 |
+| `rozmowa.104.07` | Nie było już wtedy gimnazjów. | Julka | 21 | odkryła numer Taty | 29 |
+| `rozmowa.104.08` | No w podstawówce. Nieważne. Parę lat temu. | Kacper | 22 | uważa, że Tata się skończył | 42 |
+| `rozmowa.104.09` | No to dla mnie jest nowe. Wczoraj mi wyskoczyło. | Julka | 21 | odkryła numer Taty | 48 |
+| `rozmowa.104.10` | Tata się już skończył. | Kacper | 22 | uważa, że Tata się skończył | 22 |
+| `rozmowa.104.11` | Jak się skończył, jak on stadiony robi? | Julka | 21 | odkryła numer Taty | 39 |
+| `rozmowa.104.12` | No właśnie dlatego. Kiedyś to był normalny chłopak, siedział z kumplami i pił piwo. A teraz co? Ma od tego ludzi. | Kacper | 22 | uważa, że Tata się skończył | 113 |
+| `rozmowa.104.13` | Od picia piwa? | Julka | 21 | odkryła numer Taty | 14 |
+| `rozmowa.104.14` | Od wszystkiego. | Kacper | 22 | uważa, że Tata się skończył | 15 |
+| `rozmowa.104.15` | A byłeś na koncercie? | Julka | 21 | odkryła numer Taty | 21 |
+| `rozmowa.104.16` | Byłem. | Kacper | 22 | uważa, że Tata się skończył | 6 |
+| `rozmowa.104.17` | Kiedy? | Julka | 21 | odkryła numer Taty | 6 |
+| `rozmowa.104.18` | …W czerwcu.<br>czytaj: W czerwcu. | Kacper | 22 | uważa, że Tata się skończył | 10 |
+| `rozmowa.104.19` | W tym czerwcu? To po co poszedłeś, jak się skończył? | Julka | 21 | odkryła numer Taty | 52 |
+| `rozmowa.104.20` | Bo miałem bilet. | Kacper | 22 | uważa, że Tata się skończył | 16 |
+| `rozmowa.104.21` | I jak było? | Julka | 21 | odkryła numer Taty | 11 |
+| `rozmowa.104.22` | No zajebiście było. Ale to już nie to samo. | Kacper | 22 | uważa, że Tata się skończył | 43 |
+| `rozmowa.104.23` | Dobra, chodź na te schodki. | Julka | 21 | odkryła numer Taty | 27 |
+| `rozmowa.104.24` | Zimno jest. | Kacper | 22 | uważa, że Tata się skończył | 11 |
+| `rozmowa.104.25` | Ty się, kurwa, skończyłeś, a nie Tata. | Julka | 21 | odkryła numer Taty | 38 |
+| `rozmowa.105.01` | Dobra, mam. Czemu choinka nie jest głodna? | Bartek | 25 | opowiada suchary | 42 |
+| `rozmowa.105.02` | Nie. | Kuba | 25 | cierpi od sucharów | 4 |
+| `rozmowa.105.03` | Bo jodła. | Bartek | 25 | opowiada suchary | 9 |
+| `rozmowa.105.04` | Kurwa, Bartek. | Kuba | 25 | cierpi od sucharów | 14 |
+| `rozmowa.105.05` | Jodła! Nie, dobre, dobre. | Ania | 24 | śmieje się ze wszystkiego | 25 |
+| `rozmowa.105.06` | Nie śmiej się, bo on nie przestanie. | Kuba | 25 | cierpi od sucharów | 36 |
+| `rozmowa.105.07` | Co mówi informatyk, jak dostanie pendrive’a? | Bartek | 25 | opowiada suchary | 44 |
+| `rozmowa.105.08` | Dzięki za pamięć. | Marta | 26 | psuje puenty | 17 |
+| `rozmowa.105.09` | No weź, Marta! | Bartek | 25 | opowiada suchary | 14 |
+| `rozmowa.105.10` | Mówiłeś to u Pawła na urodzinach. Dwa razy. | Marta | 26 | psuje puenty | 43 |
+| `rozmowa.105.11` | A ja nie słyszałam. Za pamięć… A, bo pendrive! Jezu. | Ania | 24 | śmieje się ze wszystkiego | 52 |
+| `rozmowa.105.12` | Widzisz? Ania docenia. | Bartek | 25 | opowiada suchary | 22 |
+| `rozmowa.105.13` | Ania się śmiała na „Titanicu”. | Kuba | 25 | cierpi od sucharów | 30 |
+| `rozmowa.105.14` | Raz! Ale czekajcie, ja też mam. Jaki jest ulubiony owoc żołnierza? | Ania | 24 | śmieje się ze wszystkiego | 66 |
+| `rozmowa.105.15` | Granat. | Marta | 26 | psuje puenty | 7 |
+| `rozmowa.105.16` | …No granat.<br>czytaj: No granat. | Ania | 24 | śmieje się ze wszystkiego | 10 |
+| `rozmowa.105.17` | Marta, ty jesteś jak policja. | Bartek | 25 | opowiada suchary | 29 |
+| `rozmowa.105.18` | Dobra, to ja jeden i idziemy. Przychodzi facet do lekarza… | Kuba | 25 | cierpi od sucharów | 58 |
+| `rozmowa.105.19` | O, proszę! Kto to się złamał! | Bartek | 25 | opowiada suchary | 29 |
+| `rozmowa.105.20` | Przychodzi facet do lekarza i mówi: panie doktorze, wszyscy mnie ignorują. A lekarz: następny proszę. | Kuba | 25 | cierpi od sucharów | 101 |
+| `rozmowa.105.21` | I co dalej? | Ania | 24 | śmieje się ze wszystkiego | 11 |
+| `rozmowa.105.22` | Nic dalej. To koniec. | Kuba | 25 | cierpi od sucharów | 21 |
+| `rozmowa.105.23` | Ale co z tym facetem? | Ania | 24 | śmieje się ze wszystkiego | 21 |
+| `rozmowa.105.24` | Idziemy. | Kuba | 25 | cierpi od sucharów | 8 |
+| `rozmowa.106.01` | Na której my wysiadamy? | Sebastian | 27 | jedzie na urodziny, bez prezentu | 23 |
+| `rozmowa.106.02` | Młociny. Ostatnia. Jak nas wyrzucą, to jesteśmy. | Michał | 28 | ma wódkę zamiast prezentu | 48 |
+| `rozmowa.106.03` | A które to są w ogóle urodziny? | Sebastian | 27 | jedzie na urodziny, bez prezentu | 31 |
+| `rozmowa.106.04` | Jarzyny. | Michał | 28 | ma wódkę zamiast prezentu | 8 |
+| `rozmowa.106.05` | No wiem, że Jarzyny. Które. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 27 |
+| `rozmowa.106.06` | Trzydzieste chyba. Albo trzydzieste drugie, bo trzydzieste to było to, co spadł z balkonu. | Michał | 28 | ma wódkę zamiast prezentu | 90 |
+| `rozmowa.106.07` | To było trzydzieste? | Sebastian | 27 | jedzie na urodziny, bez prezentu | 20 |
+| `rozmowa.106.08` | Pierwsze piętro, nic mu nie było. Masz prezent? | Michał | 28 | ma wódkę zamiast prezentu | 47 |
+| `rozmowa.106.09` | Ty miałeś mieć prezent. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 23 |
+| `rozmowa.106.10` | Ja mam wódkę. | Michał | 28 | ma wódkę zamiast prezentu | 13 |
+| `rozmowa.106.11` | No to masz prezent. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 19 |
+| `rozmowa.106.12` | Nie, wódka jest dla nas. Na wejście. | Michał | 28 | ma wódkę zamiast prezentu | 36 |
+| `rozmowa.106.13` | Stary, nie pójdę do Jarzyny z pustymi rękami. On mi przeprowadzkę robił. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 72 |
+| `rozmowa.106.14` | To na Młocinach przy metrze coś kupimy. | Michał | 28 | ma wódkę zamiast prezentu | 39 |
+| `rozmowa.106.15` | Co ty przy metrze kupisz o dwudziestej drugiej? | Sebastian | 27 | jedzie na urodziny, bez prezentu | 47 |
+| `rozmowa.106.16` | Kwiaty. | Michał | 28 | ma wódkę zamiast prezentu | 7 |
+| `rozmowa.106.17` | Jarzynie? | Sebastian | 27 | jedzie na urodziny, bez prezentu | 9 |
+| `rozmowa.106.18` | A dostał kiedyś kwiaty? Właśnie. Popłacze się. | Michał | 28 | ma wódkę zamiast prezentu | 46 |
+| `rozmowa.106.19` | …On by się faktycznie popłakał.<br>czytaj: On by się faktycznie popłakał. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 30 |
+| `rozmowa.106.20` | I jutro rano wracamy pierwszym. | Michał | 28 | ma wódkę zamiast prezentu | 31 |
+| `rozmowa.106.21` | Ostatnio też mieliśmy wracać pierwszym. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 39 |
+| `rozmowa.106.22` | No i wróciliśmy. | Michał | 28 | ma wódkę zamiast prezentu | 16 |
+| `rozmowa.106.23` | W poniedziałek, kurwa. | Sebastian | 27 | jedzie na urodziny, bez prezentu | 22 |
+| `rozmowa.183.01` | No i gdzie mi się otworzyło? | Halina | 67 | starsza pani przy paczkomacie | 28 |
+| `rozmowa.183.02` | Na górze, proszę pani. O, tam. | Bartosz | 30 | pomaga, zwraca garnek | 30 |
+| `rozmowa.183.03` | No oczywiście. | Halina | 67 | starsza pani przy paczkomacie | 14 |
+| `rozmowa.183.04` | Może pomogę? | Kinga | 26 | pomyliła paczkomaty | 12 |
+| `rozmowa.183.05` | Nie, nie, ja sama. …No nie, jednak nie sama. | Halina | 67 | starsza pani przy paczkomacie | 44 |
+| `rozmowa.183.06` | Ja sięgnę. | Bartosz | 30 | pomaga, zwraca garnek | 10 |
+| `rozmowa.183.07` | Tylko ostrożnie, bo to garnek. | Halina | 67 | starsza pani przy paczkomacie | 30 |
+| `rozmowa.183.08` | O matko. Jakie to ciężkie. Co pani w nim ma? | Bartosz | 30 | pomaga, zwraca garnek | 44 |
+| `rozmowa.183.09` | Drugi garnek. | Halina | 67 | starsza pani przy paczkomacie | 13 |
+| `rozmowa.183.10` | Przepraszam, a mnie się nic nie otwiera. | Kinga | 26 | pomyliła paczkomaty | 40 |
+| `rozmowa.183.11` | A kod pani dostała? | Bartosz | 30 | pomaga, zwraca garnek | 19 |
+| `rozmowa.183.12` | Dostałam. O. „Czas na odbiór minął wczoraj”. | Kinga | 26 | pomyliła paczkomaty | 44 |
+| `rozmowa.183.13` | To trzeba dzwonić. | Halina | 67 | starsza pani przy paczkomacie | 18 |
+| `rozmowa.183.14` | Do kogo? | Kinga | 26 | pomyliła paczkomaty | 8 |
+| `rozmowa.183.15` | Ja zawsze dzwonię do syna. | Halina | 67 | starsza pani przy paczkomacie | 26 |
+| `rozmowa.183.16` | A to na pewno jest ten paczkomat? | Bartosz | 30 | pomaga, zwraca garnek | 33 |
+| `rozmowa.183.17` | No Marszałkowska… A nie. Puławska. | Kinga | 26 | pomyliła paczkomaty | 34 |
+| `rozmowa.183.18` | To kawałek. | Bartosz | 30 | pomaga, zwraca garnek | 11 |
+| `rozmowa.183.19` | A pan co odbiera? | Halina | 67 | starsza pani przy paczkomacie | 17 |
+| `rozmowa.183.20` | Ja nadaję. Zwrot. | Bartosz | 30 | pomaga, zwraca garnek | 17 |
+| `rozmowa.183.21` | Co pan zwraca? | Halina | 67 | starsza pani przy paczkomacie | 14 |
+| `rozmowa.183.22` | …Garnek.<br>czytaj: Garnek. | Bartosz | 30 | pomaga, zwraca garnek | 7 |
+| `rozmowa.183.23` | Za duży czy za mały? | Halina | 67 | starsza pani przy paczkomacie | 20 |
+| `rozmowa.184.01` | Chłopiec czy dziewczynka? | Pan z labradorem | 48 | właściciel labradora Rambo | 25 |
+| `rozmowa.184.02` | Dziewczynka. Figa. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 18 |
+| `rozmowa.184.03` | Mój chłopak. Rambo. | Pan z labradorem | 48 | właściciel labradora Rambo | 19 |
+| `rozmowa.184.04` | Rambo. Groźny? | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 14 |
+| `rozmowa.184.05` | Boi się suszarki. | Pan z labradorem | 48 | właściciel labradora Rambo | 17 |
+| `rozmowa.184.06` | Moja odkurzacza. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 16 |
+| `rozmowa.184.07` | No. | Pan z labradorem | 48 | właściciel labradora Rambo | 3 |
+| `rozmowa.184.08` | …Polubiły się.<br>czytaj: Polubiły się. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 13 |
+| `rozmowa.184.09` | Polubiły. | Pan z labradorem | 48 | właściciel labradora Rambo | 9 |
+| `rozmowa.184.10` | A pan tu często? | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 16 |
+| `rozmowa.184.11` | Codziennie. Siódma i dwudziesta. | Pan z labradorem | 48 | właściciel labradora Rambo | 32 |
+| `rozmowa.184.12` | Ja też dwudziesta. Dziwne, że się nie znamy. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 44 |
+| `rozmowa.184.13` | Znamy się. Pan mnie w zeszłym tygodniu pytał, czy chłopiec czy dziewczynka. | Pan z labradorem | 48 | właściciel labradora Rambo | 75 |
+| `rozmowa.184.14` | …Rambo!<br>czytaj: Rambo! | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 6 |
+| `rozmowa.184.15` | No Rambo. | Pan z labradorem | 48 | właściciel labradora Rambo | 9 |
+| `rozmowa.184.16` | Bo ja psy pamiętam. Ludzi gorzej. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 33 |
+| `rozmowa.184.17` | Marcin. | Pan z labradorem | 48 | właściciel labradora Rambo | 7 |
+| `rozmowa.184.18` | O, też Marcin. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 14 |
+| `rozmowa.184.19` | No proszę. | Pan z labradorem | 48 | właściciel labradora Rambo | 10 |
+| `rozmowa.184.20` | …Zimno dzisiaj.<br>czytaj: Zimno dzisiaj. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 14 |
+| `rozmowa.184.21` | Ale sucho. | Pan z labradorem | 48 | właściciel labradora Rambo | 10 |
+| `rozmowa.184.22` | Sucho. To ważne przy łapach. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 28 |
+| `rozmowa.184.23` | Rambo, zostaw. Zostaw panią. Czekaj, pan jest zaplątany. | Pan z labradorem | 48 | właściciel labradora Rambo | 56 |
+| `rozmowa.184.24` | To pan jest zaplątany. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 22 |
+| `rozmowa.184.25` | Niech pan podniesie nogę. | Pan z labradorem | 48 | właściciel labradora Rambo | 25 |
+| `rozmowa.184.26` | Którą? | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 6 |
+| `rozmowa.184.27` | Nie tę. | Pan z labradorem | 48 | właściciel labradora Rambo | 7 |
+| `rozmowa.184.28` | Dobra. Figa, idziemy. To do jutra. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 34 |
+| `rozmowa.184.29` | Do jutra. O dwudziestej. | Pan z labradorem | 48 | właściciel labradora Rambo | 24 |
+| `rozmowa.184.30` | Miło było poznać. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 17 |
+| `rozmowa.204.01` | Z drogi, z drogi! Sorki! | Chłopak | 17 | pędzi na hulajnodze, fryzura na brokuła, krzyczy z oddali | 24 |
+| `rozmowa.204.02` | Jezus Maria! | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 12 |
+| `rozmowa.204.03` | Widziałaś go? Co on miał na głowie? | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 35 |
+| `rozmowa.204.04` | Włosy, dziadek. Teraz się tak nosi. | Wnuczka | 23 | wnuczka | 35 |
+| `rozmowa.204.05` | Przecież to brokuł. Brokuł mnie prawie przejechał! | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 50 |
+| `rozmowa.204.06` | Kukiriniarz. | Wnuczka | 23 | wnuczka | 12 |
+| `rozmowa.204.07` | Co? | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 3 |
+| `rozmowa.204.08` | No tak się na nich mówi. Słowo roku wygrało. | Wnuczka | 23 | wnuczka | 44 |
+| `rozmowa.204.09` | Kuku co? | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 8 |
+| `rozmowa.204.10` | Kukiriniarz, dziadek. | Wnuczka | 23 | wnuczka | 21 |
+| `rozmowa.204.11` | Za moich czasów na takiego się mówiło krócej. | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 45 |
+| `rozmowa.204.12` | Jak? | Wnuczka | 23 | wnuczka | 4 |
+| `rozmowa.204.13` | Przy tobie nie powiem. | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 22 |
+| `rozmowa.204.14` | Mam dwadzieścia trzy lata. | Wnuczka | 23 | wnuczka | 26 |
+| `rozmowa.204.15` | To chuj. | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 8 |
+| `rozmowa.204.16` | Dziadek! | Wnuczka | 23 | wnuczka | 8 |
+| `rozmowa.204.17` | Też by mogło wygrać. | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 20 |
 
-Razem: 1025 plików, 31 937 znaków.
+Razem: 1215 plików, 37 234 znaków.
 
 ### Reakcje na upadek deskorolkarza
 
@@ -1660,8 +1850,8 @@ Razem: 52 plików, 2563 znaków.
 | Metro | 10 | 678 |
 | Dworzec | 144 | 3523 |
 | Tramwaje i autobusy | 96 | 2356 |
-| Rozmowy i reakcje | 1051 | 32 869 |
+| Rozmowy i reakcje | 1241 | 38 166 |
 | W tym niezatwierdzone szkice | 250 | 6557 |
-| **Razem** | **1387** | **42 642** |
+| **Razem** | **1577** | **47 939** |
 
 <!-- spis: koniec -->

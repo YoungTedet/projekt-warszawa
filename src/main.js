@@ -141,7 +141,7 @@ function frame(now) {
       collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
     }
     sound.world(dt, { city, traffic, x: me.x, y: me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying, ...(board || mover.flying ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
-    voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, falls: skate.falls, traffic: traffic.sim, actors: scene.userData.people.actors, stages: voices.stages.update(dt, me, sky.current.id === 'night'), groups: voices.groups.update(dt, me), night: sky.current.id === 'night', v: board ? skate.skater.v : 0, patelnia: traffic.idlers.patelnia });
+    voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, falls: skate.falls, traffic: traffic.sim, actors: scene.userData.people.actors, stages: [...voices.stages.update(dt, me, sky.current.id === 'night'), ...(traffic.idlers.scenki?.sceny(voices.lektor) ?? [])], groups: voices.groups.update(dt, me, sky.current.id === 'night'), night: sky.current.id === 'night', v: board ? skate.skater.v : 0, patelnia: traffic.idlers.patelnia });
   }
   if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
@@ -159,6 +159,7 @@ function frame(now) {
 }
 // Pierwsza klatka od razu (można chodzić), reszta kafli, mapa i nazwy ulic dochodzą w tle.
 frame(last);
+if (mover.y < -0.6) world.open(world.decorate(mover.x > -40 ? 'wschod' : 'zachod').then(() => underground.build())); // start pod ziemią: obraz dopiero z posadzką i ścianami
 const stats = { interactive: performance.now(), complete: 0 };
 renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
 world.stream().then(async () => {
@@ -175,7 +176,7 @@ world.stream().then(async () => {
   (trial ? import('./audio/proba.js') : import('./audio/pliki.js')).then(async ({ URLS, get }) => {
     const bare = !Object.keys(URLS).length, [{ Voices, names, spoken }, { Aktorzy }, { Napisy }, { Grupy }] = await Promise.all([import('./audio/voices.js'), import('./audio/aktorzy.js'), import('./ui/napisy.js'), import('./audio/grupy.js')]);
     captions = new Napisy(hud.root, (x, y, z) => collision.hits(x, z, y, 0.06, 0.05, 0, 0)); const v = new Voices(sound, bare ? spoken() : names(URLS), { get, silent: bare, show: (q, job, person) => captions.show(q, job, person), say: (q) => captions.say(q), hush: (job) => captions.hush(job) }); v.lektor.mild = captions.mild; captions.onMild = (on) => v.lektor.soften(on);
-    v.stages = new Aktorzy(scene, v.lektor, { seen: (x, z) => traffic.sim.seen(x, z), post: (x, z, r) => traffic.sim.walkers.post(x, z, r), seats: traffic.sim.walkers.seats }); v.groups = new Grupy(traffic.idlers, (r) => !!v.lektor.files(r), undefined, (r) => v.lektor.ago(r.id) < 1e8); traffic.idlers.refresh(mover.x, mover.z); voices = v; if (import.meta.env.DEV) window.__app.voices = v;
+    v.stages = new Aktorzy(scene, v.lektor, { seen: (x, z) => traffic.sim.seen(x, z), post: (x, z, r) => traffic.sim.walkers.post(x, z, r), seats: traffic.sim.walkers.seats }); v.groups = new Grupy(traffic.idlers, (r) => !!v.lektor.files(r), undefined, (r) => v.lektor.ago(r.id) < 1e8); v.groups.hidden = (p) => v.stages.hidden(p); traffic.idlers.refresh(mover.x, mover.z); voices = v; if (import.meta.env.DEV) window.__app.voices = v;
   }).catch((e) => console.warn('Głosy:', e.message));
   const joined = world.decorate().then(() => world.joinGround());
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.

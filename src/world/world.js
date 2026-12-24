@@ -45,11 +45,14 @@ export class World {
       let q = kinds.get(k); if (!q) { kinds.set(k, (q = { ready: false, wait: [] })); fresh.push([o, q]); } if (!q.ready) { q.wait.push([o, o.layers.mask]); o.layers.mask = 0; }
     });
     if (!ctx) { this.gate.first = [...(this.gate.first ?? []), ...fresh]; return true; } if (this.gate.first) { fresh.unshift(...this.gate.first); this.gate.first = null; this.gate.start = { all: fresh.map((f) => f[1]), at: performance.now() }; }
-    const { start } = this.gate; if (start?.all && ((start.all.every((q) => q.ready) && !this.post?.hold) || performance.now() - start.at > 20000)) { start.all = null; this.veil(ctx.r, false); } if (!fresh.length) return !start?.all;
+    const { start } = this.gate; if (this.opening && start) start.grow = true; else if (start?.all && start.grow) { start.all = [...kinds.values()]; start.grow = false; }
+    if (start?.all && ((!this.opening && start.all.every((q) => q.ready) && !this.post?.hold) || performance.now() - start.at > 20000)) { start.all = null; this.veil(ctx.r, false); } if (!fresh.length) return !start?.all;
     const { r, camera, target } = ctx;
     compile(r, fresh.map((f) => f[0]), camera, S, target).catch((e) => console.warn('Shadery:', e.message)).then(() => { for (const f of fresh) this.enter(f[1]); }); // co doszło razem, pokazuje się razem; po błędzie też, zwykłą drogą three
     return !start?.all;
   }
+  // Obraz czeka za zasłoną także na `work` (najwyżej 20 s razem z shaderami); błąd nie zatrzymuje gry.
+  open(work) { this.opening = work.catch((e) => console.warn('Kadr startowy:', e.message)).then(() => { this.opening = null; }); }
   veil(r, on) { if (!on && this.post) this.post.lazy = false; if (r.domElement?.style) r.domElement.style.visibility = on ? 'hidden' : ''; } // pierwsza klatka służy tylko poznaniu kamery i jest pusta, więc płótno czeka schowane
   enter(q) { if (q.ready) return; q.ready = true; for (const [o, mask] of q.wait) if (!o.layers.mask) o.layers.mask = mask; q.wait = []; this.onTile(); } // maska zmieniona w międzyczasie (ciało gracza) zostaje
   sortFrom(x, z) {
@@ -73,9 +76,11 @@ export class World {
     return changed;
   }
   // Detale landmarków dochodzą po kaflach, każdy osobno, żeby nie blokować ruchu.
-  async decorate() {
-    const { DECOR } = await import('../landmarks/decor/index.js');
-    for (const make of DECOR) {
+  // `place` = klucz z BELOW: tylko to, co stoi w kadrze przy starcie pod ziemią. Bez niego reszta, po zakończeniu tamtego.
+  async decorate(place) {
+    const { DECOR, BELOW } = await import('../landmarks/decor/index.js'); if (!place) await this.opening; this.made ??= new Set();
+    for (const make of place ? BELOW[place] : DECOR) {
+      if (this.made.has(make)) continue; this.made.add(make);
       const list = make({ facadeMaterial: this.material, propMaterial, lampMaterial, worldUniforms });
       for (const o of list) { o.updateMatrixWorld(true); o.traverse((q) => { q.matrixAutoUpdate = false; if (q.userData.lod) { q.boundingSphere ??= q.geometry.boundingSphere; this.lods.push(q); } }); this.scene.add(o); }
       this.onTile();

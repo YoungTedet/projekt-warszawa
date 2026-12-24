@@ -8,5 +8,6 @@ export class Pamiec {
   }
   // Ile sekund temu gracz słyszał każdą z rozmów; zegar cofnięty liczy się jak „przed chwilą”.
   ages() { const n = this.now(); return Object.entries(this.at).map(([id, t]) => [id, Math.max(0, n - t)]); }
+  last() { return Object.entries(this.at).sort((a, b) => b[1] - a[1])[0]?.[0]; }
   add(id) { this.at[id] = Math.round(this.now()); const l = Object.entries(this.at); if (l.length > MOST) this.at = Object.fromEntries(l.sort((a, b) => b[1] - a[1]).slice(0, MOST)); try { this.store?.setItem(KEY, JSON.stringify(this.at)); } catch { /* brak miejsca albo zakaz zapisu */ } }
 }

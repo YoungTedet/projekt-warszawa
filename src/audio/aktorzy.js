@@ -11,11 +11,12 @@ import { looks as AGE } from './grupy.js';
 
 const DECK = 0.1, RIDE = 1.7, AIR = 0.62, POP = 0.42; // deska rozmówcy: wysokość blatu (m), odjazd przed trikiem (m), czas (s) i wysokość kickflipa (m)
 const ease = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v));
-const SETS = 3, EACH = 6, NEAR = 85, FAR = 110;
+const SETS = 5, EACH = 6, NEAR = 85, FAR = 110;
 const hash = (s, k) => { const v = Math.sin(s * 91.7 + k * 47.3) * 43758.5453; return v - Math.floor(v); };
 
 export class Aktorzy {
   constructor(scene, lektor, { seen, post, seats }) {
+    lektor.busyAt = (id, place) => this.sets.some((q) => q.place && q.place !== place && q.scene?.id === id); // ta sama rozmowa nie stoi w dwóch miejscach naraz
     for (const p of Object.values(SPOTS)) if (p.lawka && seats) for (let i = seats.length - 1; i >= 0; i--) if (Math.hypot(seats[i].x - p.x, seats[i].z - p.z) < 1) seats.splice(i, 1); // ławka sceny nie jest dla przechodniów
     this.pool = People.of(scene); this.lektor = lektor; this.seen = seen; this.post = post; this.posted = new Set(); this.t = 0; this.at = null;
     this.sets = Array.from({ length: SETS }, () => ({ place: null, scene: null, used: [], x: 0, y: 0, z: 0, all: Array.from({ length: EACH }, () => this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, grip: 0, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, talk: null, dodge: null, play: null, open: 0, smile: 0, brow: 0, shift: 0, until: 0, base: 'idle', clip: 'idle' })) }));

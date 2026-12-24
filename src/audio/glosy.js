@@ -33,7 +33,8 @@ for (const q of PLACE.values()) clean(`rozmowa.${q.id}`, q, { grupa: 'patelnia',
 
 // Pliki całej rozmowy; null, gdy któregoś brakuje. mild: kwestie z wersją bez przekleństw podmienia na nią, reszta rozmowy jest wspólna.
 const file = (id, q, mild, has) => { const f = mild && q.zamiast ? `${id}.czysta` : id; return has(f) ? f : null; };
-export function talkFiles(r, has, mild = false) { const out = r.kwestie.map((q, i) => file(talkId(r, i), q, mild, has)); return out.includes(null) ? null : out; }
+// `ostra`: przekleństwo bez łagodnej wersji, więc przy „Bez przekleństw” rozmowy nie ma.
+export function talkFiles(r, has, mild = false) { if (mild && r.ostra) return null; const out = r.kwestie.map((q, i) => file(talkId(r, i), q, mild, has)); return out.includes(null) ? null : out; }
 export const placeFile = (n, has, mild = false) => { const q = PLACE.get(n); return q ? file(`rozmowa.${n}`, q, mild, has) : null; };
 export const shoutFile = (q, g, has, mild = false) => file(shoutId(q, g), q, mild, has);
 export const reactionFiles = (chwila, q, has, mild = false) => q.teksty.map((t) => file(reactionId(chwila, t), t, mild, has)).filter(Boolean);

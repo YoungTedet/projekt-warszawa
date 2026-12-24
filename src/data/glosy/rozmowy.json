@@ -4,20 +4,23 @@
   "lessi": {
    "x": 116.49,
    "z": 287.77,
-   "ang": -1.91
+   "ang": -1.91,
+   "strefa": "kolejka"
   },
   "metro-peron": {
    "x": 270.17,
    "z": 72.9,
    "y": -14.5,
-   "ang": -0.38
+   "ang": -0.38,
+   "strefa": "metro"
   },
   "metro-centrum": {
    "x": 321.8,
    "z": 167.4,
    "y": -4,
    "ang": -2.02,
-   "pod": false
+   "pod": false,
+   "strefa": "metro"
   },
   "palac": {
    "x": 99.5,
@@ -53,13 +56,15 @@
   "przystanek-bus": {
    "x": 472.7,
    "z": 211.4,
-   "ang": 4.23
+   "ang": 4.23,
+   "strefa": "przystanek"
   },
   "przystanek-tram": {
    "x": 428.2,
    "z": 201.8,
    "y": 0.22,
-   "ang": 1.45
+   "ang": 1.45,
+   "strefa": "przystanek"
   },
   "rotunda": {
    "x": 446.3,
@@ -85,20 +90,23 @@
    "x": 424.7,
    "z": 204.5,
    "y": -4,
-   "ang": 1.4
+   "ang": 1.4,
+   "strefa": "metro"
   },
   "metro-pasaz": {
    "x": 433.7,
    "z": 231.5,
    "y": -4,
-   "ang": 2.55
+   "ang": 2.55,
+   "strefa": "metro"
   },
   "metro-schody": {
    "x": 292.6,
    "z": 178.6,
    "y": -4,
    "ang": 0,
-   "pod": false
+   "pod": false,
+   "strefa": "metro"
   },
   "skatepark": {
    "x": 131.5,
@@ -108,7 +116,8 @@
   "wiezowiec": {
    "x": -216,
    "z": -62,
-   "ang": -0.33
+   "ang": -0.33,
+   "strefa": "biuro"
   },
   "srodmiescie": {
    "x": 299.4,
@@ -130,6 +139,162 @@
    "z": 62.23,
    "ang": -0.54,
    "stala": true
+  },
+  "patelnia-a": {
+   "x": 438.9,
+   "z": 175,
+   "ang": -3.14,
+   "wolne": 4
+  },
+  "patelnia-b": {
+   "x": 451,
+   "z": 222.1,
+   "ang": -0.74,
+   "wolne": 4
+  },
+  "patelnia-c": {
+   "x": 417.2,
+   "z": 225.1,
+   "ang": 1.66,
+   "wolne": 4
+  },
+  "patelnia-d": {
+   "x": 346.6,
+   "z": 174.4,
+   "ang": -2.22,
+   "wolne": 4
+  },
+  "patelnia-e": {
+   "x": 335.8,
+   "z": 180,
+   "y": -4,
+   "pod": false,
+   "ang": 0.18,
+   "wolne": 4,
+   "strefa": "metro"
+  },
+  "patelnia-f": {
+   "x": 336.6,
+   "z": 154.4,
+   "y": -4,
+   "pod": false,
+   "ang": 2.58,
+   "wolne": 4,
+   "strefa": "metro"
+  },
+  "domy-a": {
+   "x": 349,
+   "z": 61.5,
+   "ang": -1.3,
+   "wolne": 4
+  },
+  "domy-b": {
+   "x": 340.6,
+   "z": 36.4,
+   "ang": 1.1,
+   "wolne": 4
+  },
+  "domy-c": {
+   "x": 336.2,
+   "z": 12.8,
+   "ang": -2.78,
+   "wolne": 4
+  },
+  "domy-d": {
+   "x": 331.7,
+   "z": -10.8,
+   "ang": -0.38,
+   "wolne": 4
+  },
+  "domy-e": {
+   "x": 327,
+   "z": -31.9,
+   "ang": 2.02,
+   "wolne": 4
+  },
+  "marszalkowska-a": {
+   "x": 316.8,
+   "z": -85.9,
+   "ang": -1.86,
+   "wolne": 4
+  },
+  "marszalkowska-b": {
+   "x": 321.4,
+   "z": -131.9,
+   "ang": 0.54,
+   "wolne": 4
+  },
+  "marszalkowska-c": {
+   "x": 312.4,
+   "z": -167.7,
+   "ang": 2.94,
+   "wolne": 4
+  },
+  "marszalkowska-d": {
+   "x": 308.1,
+   "z": -203.4,
+   "ang": -0.94,
+   "wolne": 4
+  },
+  "marszalkowska-e": {
+   "x": 304.5,
+   "z": -236.8,
+   "ang": 1.46,
+   "wolne": 4
+  },
+  "pasaz-a": {
+   "x": 396.6,
+   "z": 47.5,
+   "ang": -2.42,
+   "wolne": 4
+  },
+  "pasaz-b": {
+   "x": 404.9,
+   "z": 0.8,
+   "ang": -0.02,
+   "wolne": 4
+  },
+  "pasaz-c": {
+   "x": 415.6,
+   "z": -56.8,
+   "ang": 2.38,
+   "wolne": 4
+  },
+  "pasaz-d": {
+   "x": 421.8,
+   "z": -89.6,
+   "ang": -1.5,
+   "wolne": 4
+  },
+  "pasaz-e": {
+   "x": 422.7,
+   "z": -123.7,
+   "ang": 0.9,
+   "wolne": 4
+  },
+  "peron-b": {
+   "x": 260.79,
+   "z": 50.61,
+   "y": -14.5,
+   "ang": -0.36,
+   "wolne": 3,
+   "strefa": "metro"
+  },
+  "peron-c": {
+   "x": 285.56,
+   "z": 66.67,
+   "y": -14.5,
+   "ang": 2.76,
+   "wolne": 3,
+   "strefa": "metro"
+  },
+  "peron-d": {
+   "x": 276.87,
+   "z": 44.5,
+   "y": -14.5,
+   "ang": 2.78,
+   "wolne": 3,
+   "strefa": "metro"
   }
  },
  "rozmowy": [
@@ -6914,6 +7079,1181 @@
      "tekst": "Immediately.",
      "pl": "Od razu.",
      "pauza": 0.5
+    }
+   ]
+  },
+  {
+   "id": "102",
+   "tytul": "Kawiarnia: Mini Cooper",
+   "stan": "gotowe",
+   "strefy": [
+    "stolik"
+   ],
+   "ostra": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Maja",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "studentka, dostaje od rodziców auto"
+    },
+    {
+     "kto": "Ola",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "studentka, dojeżdża z Piaseczna"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "No i tata mówi, że do końca miesiąca mam się zdecydować."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale na co?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "No na kolor. Bo Mini to już wiadomo, że Mini.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "A, czyli oni ci kupują samochód.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "No nie, że kupują… No kupują. Ale to jest w sumie bardziej praktyczne, bo ja mam na Koźmiński naprawdę słaby dojazd.",
+     "pauza": 0.1
+    },
+    {
+     "o": 1,
+     "tekst": "Ty mieszkasz na Żoliborzu.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "No właśnie. Z przesiadką.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Ja jeżdżę z Piaseczna.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Boże, no to ty mnie rozumiesz.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "I teraz tak: zielony jest piękny, ale wszyscy mają zielony. Dosłownie na parkingu stoją trzy. I potem wychodzisz z wykładu i klikasz, i nie wiesz, który to twój.",
+     "pauza": 1.5
+    },
+    {
+     "o": 1,
+     "tekst": "Straszne.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Śmiejesz się, a Zuzka wsiadła kiedyś do cudzego.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "A ty masz w ogóle prawko?",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "W lutym mam egzamin.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Który?",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "No… czwarty. Ale ten trzeci to był facet, który się po prostu na mnie uwziął.",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "Co zrobiłaś?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Nic. Krawężnik. Taki malutki.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Czyli to auto będzie stało.",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "Na razie będzie nim jeździł brat. I to mnie właśnie wkurwia, bo on chce czarny.",
+     "pauza": 0.3
+    }
+   ]
+  },
+  {
+   "id": "103",
+   "tytul": "Pierwsza randka: pizza w Szwecji",
+   "stan": "gotowe",
+   "strefy": [
+    "stolik"
+   ],
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 28,
+     "ton": "na randce, mówi tylko o pizzy"
+    },
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 27,
+     "ton": "na randce, coraz bardziej znudzona"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "A wiesz, jaka jest najpopularniejsza pizza w Szwecji?"
+    },
+    {
+     "o": 1,
+     "tekst": "Nie wiem. Margherita?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Z kebabem.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Naprawdę?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Z kebabem. Najpopularniejsza.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Mhm. No proszę.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "W całej Szwecji.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "A byłeś w Szwecji?",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "Nie. Ale jadłem.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "W Szwecji?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "W Radomiu. Ale taką szwedzką.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "I co, dobra?",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "Bardzo dobra. Bo to jest normalnie pizza. I na niej jest kebab.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Tak, zrozumiałam.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "I sos. Ale ten sos już po upieczeniu.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Aha. Po.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Po. Bo jakby przed, to by się zważył.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Logiczne… A ty mówiłeś, że lubisz góry?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Lubię. W Szwecji też są góry.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "No tak.",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "I tam też ją mają. Tę pizzę.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "W górach.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Wszędzie. Ty byś zjadła taką?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Wiesz co, może kiedyś.",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "To trzeba spróbować. Bo ludzie mówią: o Boże, kebab na pizzy. A potem jedzą.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Przepraszam, ja tylko odpiszę koleżance.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Jasne. Napisz jej o tej pizzy.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Właśnie piszę.",
+     "pauza": 0.5
+    }
+   ]
+  },
+  {
+   "id": "104",
+   "tytul": "Przy schodach: Tata się skończył",
+   "stan": "gotowe",
+   "ostra": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Julka",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "odkryła numer Taty"
+    },
+    {
+     "kto": "Kacper",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "uważa, że Tata się skończył"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ej, słyszałeś ten nowy numer Taty?"
+    },
+    {
+     "o": 1,
+     "tekst": "Jaki nowy?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No „Schodki”. O tym siedzeniu nad Wisłą. Boże, jakie to jest dobre.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "„Schodki”?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Julka, to wyszło, jak ja byłem w gimnazjum.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Nie było już wtedy gimnazjów.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "No w podstawówce. Nieważne. Parę lat temu.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "No to dla mnie jest nowe. Wczoraj mi wyskoczyło.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Tata się już skończył.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Jak się skończył, jak on stadiony robi?",
+     "pauza": 0.1
+    },
+    {
+     "o": 1,
+     "tekst": "No właśnie dlatego. Kiedyś to był normalny chłopak, siedział z kumplami i pił piwo. A teraz co? Ma od tego ludzi.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "Od picia piwa?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Od wszystkiego.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "A byłeś na koncercie?",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Byłem.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Kiedy?",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "…W czerwcu.",
+     "mowa": "W czerwcu.",
+     "pauza": 1.1
+    },
+    {
+     "o": 0,
+     "tekst": "W tym czerwcu? To po co poszedłeś, jak się skończył?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Bo miałem bilet.",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "I jak było?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "No zajebiście było. Ale to już nie to samo.",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "Dobra, chodź na te schodki.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Zimno jest.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Ty się, kurwa, skończyłeś, a nie Tata.",
+     "pauza": 0.3
+    }
+   ]
+  },
+  {
+   "id": "105",
+   "tytul": "Czwórka znajomych: suchary",
+   "stan": "gotowe",
+   "ostra": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Bartek",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "opowiada suchary"
+    },
+    {
+     "kto": "Kuba",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "cierpi od sucharów"
+    },
+    {
+     "kto": "Ania",
+     "plec": "k",
+     "wiek": 24,
+     "ton": "śmieje się ze wszystkiego"
+    },
+    {
+     "kto": "Marta",
+     "plec": "k",
+     "wiek": 26,
+     "ton": "psuje puenty"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Dobra, mam. Czemu choinka nie jest głodna?"
+    },
+    {
+     "o": 1,
+     "tekst": "Nie.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Bo jodła.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Kurwa, Bartek.",
+     "pauza": 0.5
+    },
+    {
+     "o": 2,
+     "tekst": "Jodła! Nie, dobre, dobre.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "Nie śmiej się, bo on nie przestanie.",
+     "pauza": 0.05
+    },
+    {
+     "o": 0,
+     "tekst": "Co mówi informatyk, jak dostanie pendrive’a?",
+     "pauza": 0.25
+    },
+    {
+     "o": 3,
+     "tekst": "Dzięki za pamięć.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "No weź, Marta!",
+     "pauza": 0.1
+    },
+    {
+     "o": 3,
+     "tekst": "Mówiłeś to u Pawła na urodzinach. Dwa razy.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "A ja nie słyszałam. Za pamięć… A, bo pendrive! Jezu.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Widzisz? Ania docenia.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Ania się śmiała na „Titanicu”.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Raz! Ale czekajcie, ja też mam. Jaki jest ulubiony owoc żołnierza?",
+     "pauza": 0.1
+    },
+    {
+     "o": 3,
+     "tekst": "Granat.",
+     "pauza": 0.12
+    },
+    {
+     "o": 2,
+     "tekst": "…No granat.",
+     "mowa": "No granat.",
+     "pauza": 0.9
+    },
+    {
+     "o": 0,
+     "tekst": "Marta, ty jesteś jak policja.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Dobra, to ja jeden i idziemy. Przychodzi facet do lekarza…",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "O, proszę! Kto to się złamał!",
+     "pauza": -0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Przychodzi facet do lekarza i mówi: panie doktorze, wszyscy mnie ignorują. A lekarz: następny proszę.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "I co dalej?",
+     "pauza": 1.8
+    },
+    {
+     "o": 1,
+     "tekst": "Nic dalej. To koniec.",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Ale co z tym facetem?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Idziemy.",
+     "pauza": 0.7
+    }
+   ]
+  },
+  {
+   "id": "106",
+   "tytul": "Peron metra: na urodziny Jarzyny",
+   "stan": "gotowe",
+   "strefy": [
+    "metro"
+   ],
+   "metro": true,
+   "ostra": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Sebastian",
+     "plec": "m",
+     "wiek": 27,
+     "ton": "jedzie na urodziny, bez prezentu"
+    },
+    {
+     "kto": "Michał",
+     "plec": "m",
+     "wiek": 28,
+     "ton": "ma wódkę zamiast prezentu"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Na której my wysiadamy?"
+    },
+    {
+     "o": 1,
+     "tekst": "Młociny. Ostatnia. Jak nas wyrzucą, to jesteśmy.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "A które to są w ogóle urodziny?",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Jarzyny.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No wiem, że Jarzyny. Które.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "Trzydzieste chyba. Albo trzydzieste drugie, bo trzydzieste to było to, co spadł z balkonu.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "To było trzydzieste?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Pierwsze piętro, nic mu nie było. Masz prezent?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Ty miałeś mieć prezent.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Ja mam wódkę.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No to masz prezent.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Nie, wódka jest dla nas. Na wejście.",
+     "pauza": 0.1
+    },
+    {
+     "o": 0,
+     "tekst": "Stary, nie pójdę do Jarzyny z pustymi rękami. On mi przeprowadzkę robił.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "To na Młocinach przy metrze coś kupimy.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Co ty przy metrze kupisz o dwudziestej drugiej?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Kwiaty.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Jarzynie?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "A dostał kiedyś kwiaty? Właśnie. Popłacze się.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "…On by się faktycznie popłakał.",
+     "mowa": "On by się faktycznie popłakał.",
+     "pauza": 1
+    },
+    {
+     "o": 1,
+     "tekst": "I jutro rano wracamy pierwszym.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Ostatnio też mieliśmy wracać pierwszym.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "No i wróciliśmy.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "W poniedziałek, kurwa.",
+     "pauza": 0.5
+    }
+   ]
+  },
+  {
+   "id": "183",
+   "tytul": "Paczkomat: skrytka na samej górze",
+   "stan": "gotowe",
+   "gdzie": "paczkomat",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Halina",
+     "plec": "k",
+     "wiek": 67,
+     "ton": "starsza pani przy paczkomacie"
+    },
+    {
+     "kto": "Bartosz",
+     "plec": "m",
+     "wiek": 30,
+     "ton": "pomaga, zwraca garnek"
+    },
+    {
+     "kto": "Kinga",
+     "plec": "k",
+     "wiek": 26,
+     "ton": "pomyliła paczkomaty"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "No i gdzie mi się otworzyło?"
+    },
+    {
+     "o": 1,
+     "tekst": "Na górze, proszę pani. O, tam.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No oczywiście.",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Może pomogę?",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Nie, nie, ja sama. …No nie, jednak nie sama.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "Ja sięgnę.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Tylko ostrożnie, bo to garnek.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "O matko. Jakie to ciężkie. Co pani w nim ma?",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "Drugi garnek.",
+     "pauza": 0.45
+    },
+    {
+     "o": 2,
+     "tekst": "Przepraszam, a mnie się nic nie otwiera.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "A kod pani dostała?",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Dostałam. O. „Czas na odbiór minął wczoraj”.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "To trzeba dzwonić.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Do kogo?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Ja zawsze dzwonię do syna.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "A to na pewno jest ten paczkomat?",
+     "pauza": 0.45
+    },
+    {
+     "o": 2,
+     "tekst": "No Marszałkowska… A nie. Puławska.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "To kawałek.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "A pan co odbiera?",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Ja nadaję. Zwrot.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Co pan zwraca?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "…Garnek.",
+     "mowa": "Garnek.",
+     "pauza": 1
+    },
+    {
+     "o": 0,
+     "tekst": "Za duży czy za mały?",
+     "pauza": 0.45
+    }
+   ]
+  },
+  {
+   "id": "184",
+   "tytul": "Dwóch gości z psami",
+   "stan": "gotowe",
+   "gdzie": "psy",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Pan z labradorem",
+     "plec": "m",
+     "wiek": 48,
+     "ton": "właściciel labradora Rambo"
+    },
+    {
+     "kto": "Pan z jamnikiem",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "właściciel jamniczki Figi, pamięta psy"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Chłopiec czy dziewczynka?"
+    },
+    {
+     "o": 1,
+     "tekst": "Dziewczynka. Figa.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Mój chłopak. Rambo.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Rambo. Groźny?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Boi się suszarki.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "Moja odkurzacza.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "No.",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "…Polubiły się.",
+     "mowa": "Polubiły się.",
+     "pauza": 1
+    },
+    {
+     "o": 0,
+     "tekst": "Polubiły.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "A pan tu często?",
+     "pauza": 0.7
+    },
+    {
+     "o": 0,
+     "tekst": "Codziennie. Siódma i dwudziesta.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Ja też dwudziesta. Dziwne, że się nie znamy.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Znamy się. Pan mnie w zeszłym tygodniu pytał, czy chłopiec czy dziewczynka.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "…Rambo!",
+     "mowa": "Rambo!",
+     "pauza": 1
+    },
+    {
+     "o": 0,
+     "tekst": "No Rambo.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Bo ja psy pamiętam. Ludzi gorzej.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Marcin.",
+     "pauza": 0.7
+    },
+    {
+     "o": 1,
+     "tekst": "O, też Marcin.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No proszę.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "…Zimno dzisiaj.",
+     "mowa": "Zimno dzisiaj.",
+     "pauza": 1.1
+    },
+    {
+     "o": 0,
+     "tekst": "Ale sucho.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Sucho. To ważne przy łapach.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Rambo, zostaw. Zostaw panią. Czekaj, pan jest zaplątany.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "To pan jest zaplątany.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Niech pan podniesie nogę.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "Którą?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Nie tę.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Dobra. Figa, idziemy. To do jutra.",
+     "pauza": 0.7
+    },
+    {
+     "o": 0,
+     "tekst": "Do jutra. O dwudziestej.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Miło było poznać.",
+     "pauza": 0.4
+    }
+   ]
+  },
+  {
+   "id": "204",
+   "tytul": "Kukiriniarz",
+   "stan": "gotowe",
+   "gdzie": "kukiriniarz",
+   "ostra": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Chłopak",
+     "plec": "m",
+     "wiek": 17,
+     "ton": "pędzi na hulajnodze, fryzura na brokuła, krzyczy z oddali"
+    },
+    {
+     "kto": "Dziadek",
+     "plec": "m",
+     "wiek": 76,
+     "ton": "dziadek, odskoczył przed hulajnogą"
+    },
+    {
+     "kto": "Wnuczka",
+     "plec": "k",
+     "wiek": 23,
+     "ton": "wnuczka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Z drogi, z drogi! Sorki!"
+    },
+    {
+     "o": 1,
+     "tekst": "Jezus Maria!",
+     "pauza": -0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Widziałaś go? Co on miał na głowie?",
+     "pauza": 0.7
+    },
+    {
+     "o": 2,
+     "tekst": "Włosy, dziadek. Teraz się tak nosi.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Przecież to brokuł. Brokuł mnie prawie przejechał!",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Kukiriniarz.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Co?",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "No tak się na nich mówi. Słowo roku wygrało.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Kuku co?",
+     "pauza": 0.2
+    },
+    {
+     "o": 2,
+     "tekst": "Kukiriniarz, dziadek.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Za moich czasów na takiego się mówiło krócej.",
+     "pauza": 0.45
+    },
+    {
+     "o": 2,
+     "tekst": "Jak?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Przy tobie nie powiem.",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Mam dwadzieścia trzy lata.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "To chuj.",
+     "pauza": 0.5
+    },
+    {
+     "o": 2,
+     "tekst": "Dziadek!",
+     "pauza": 0.1
+    },
+    {
+     "o": 1,
+     "tekst": "Też by mogło wygrać.",
+     "pauza": 0.45
     }
    ]
   }
