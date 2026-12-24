@@ -2,6 +2,14 @@
 // Placem Centralnym zajmuje się landmark, a duże stawy zostają płaskie.
 export const RIM = 0.5, WATER = 0.34, COPING = 0.42;
 const SKIP = [[155.8, -88.2, 30], [38.6, -33.8, 8], [318.4, -101.9, 20], [389.7, -126.3, 14]]; // wodotryski i lustra wody bez cembrowiny
+// Wodotryski w poziomie posadzki, bez cembrowiny i bez kolizji. Pasaż Wiecha ma w OSM fountain=splash_pad; fontannie na trawniku przy (390, -126) OSM nie podaje rodzaju, więc wygląd jest założony.
+const PADS = [[318.4, -101.9], [389.7, -126.3]];
+export const pads = (city) => Object.values(city.tiles).flatMap((t) => t.areas ?? []).filter((a) => a.k === 'water').map((a) => {
+  const f = a.r[0], ring = []; for (let i = 0; i < f.length; i += 2) { const p = [f[i] / 100, f[i + 1] / 100], q = ring.at(-1); if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.05) ring.push(p); }
+  let area = 0, x = 0, z = 0, L = 0, angle = 0; // dysze i płyty układają się wzdłuż najdłuższego boku
+  ring.forEach(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length], c = ax * bz - bx * az, l = Math.hypot(bx - ax, bz - az); area += c / 2; x += (ax + bx) * c; z += (az + bz) * c; if (l > L) { L = l; angle = Math.atan2(bz - az, bx - ax); } });
+  return { x: x / (6 * area), z: z / (6 * area), angle, ring: area > 0 ? ring : ring.reverse() };
+}).filter((f) => PADS.some((p) => Math.hypot(p[0] - f.x, p[1] - f.z) < 4));
 // Cztery fontanny przy narożach Pałacu Kultury: żeliwna czasza na figurach pośrodku kamiennego basenu.
 const BOWL = [[132, 137], [6.3, 183.4], [-108.2, -129.8], [17.2, -176.4]];
 export const BOWL_BASE = 1.35, BOWL_TOP = 1.1; // połowa boku cokołu i jego wysokość

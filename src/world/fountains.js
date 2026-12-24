@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { fountains, RIM, WATER, COPING, BOWL_BASE, BOWL_TOP } from '../data/fountains.js';
+import { fountains, pads, RIM, WATER, COPING, BOWL_BASE, BOWL_TOP } from '../data/fountains.js';
 import { Carver } from '../landmarks/decor/rzezbiarz.js';
 import { sweeper } from '../landmarks/decor/palac-rzezba.js';
 import { paint } from './parts.js';
 import { NOISE } from './noise.js';
 import { TEX, TEX_GLSL, texUniforms } from './textures.js';
 import { worldUniforms } from './shared.js';
+import { inPolygon } from '../geo/polygon.js';
 
 // Cztery siatki na całe miasto: kamień, tafle wody, ciągłe strugi i krople. Strugi i krople lecą po parabolach liczonych w shaderze.
 // Wygląd według zdjęć w docs/referencje-zielen.md: oliwkowa woda z widocznym dnem, granitowa cembrowina, biała mgła pośrodku.
@@ -53,6 +54,47 @@ granite.onBeforeCompile = (sh) => {
         float n = max(8., floor(6.2832 * vRing.z / 1.1)), q = fract(atan(c.y, c.x) / 6.2832 * n), e = min(q, 1. - q) * 6.2832 * vRing.z / n; if (l > vRing.z - 0.55 && vW.y < 0.51) k *= 1. - 0.45 * (1. - smoothstep(0.004, 0.006 + px, e)) * (1. - smoothstep(0.02, 0.06, px));
         k *= mix(0.55, 1., smoothstep(${WATER.toFixed(2)} + 0.01, ${WATER.toFixed(2)} + 0.07, vW.y + 0.02 * nVal(vW.xz * 6.)) + step(vRing.z - 0.2, l)); diffuseColor.rgb *= min(k, 1.4); } }`);
 };
+// Wodotrysk w posadzce: mokre, ciemne płyty pod cienką warstwą wody, przy brzegu kratka odpływu. Leży na y = 0 jak inne nawierzchnie, więc nie zapisuje głębi.
+// aPad: x, z w osiach płyt, odległość od brzegu (m), miejsce wzdłuż brzegu (m).
+const STEP = 2.4, GRATE = 0.24, WET_ORDER = -38.5, wet = new THREE.MeshLambertMaterial({ color: '#ffffff', depthWrite: false });
+wet.customProgramCacheKey = () => 'wodotrysk-1';
+wet.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, texUniforms, { uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps, uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow });
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aPad; varying vec4 vPad; varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPad = aPad; vW = position;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime, uLamps; uniform vec3 uSkyTop, uSkyLow; varying vec4 vPad; varying vec3 vW; ${NOISE} ${TEX_GLSL}
+    float film(vec2 p){ return nVal(p * 2.1 + uTime * vec2(0.35, -0.28)) * 0.6 + nVal(p * 5.7 - uTime * vec2(0.6, 0.5)) * 0.25; }`)
+    .replace('#include <color_fragment>', `
+      vec3 pv = cameraPosition - vW; float pd = length(pv); pv /= pd; vec2 pp = vPad.xy, dx = dFdx(vW.xz), dy = dFdy(vW.xz); float px = max(length(dx), length(dy)), fine = 1. - smoothstep(0.02, 0.10, px);
+      bool grate = vPad.z < ${GRATE.toFixed(2)}; vec2 cell = vec2(1.2, 0.6), sp = pp / cell; sp.x += 0.5 * mod(floor(sp.y), 2.); vec2 id = floor(sp), e = min(fract(sp), 1. - fract(sp)) * cell;
+      float joint = (1. - smoothstep(0.004, 0.007 + px, min(e.x, e.y))) * (1. - smoothstep(0.03, 0.12, px)), grain = 0.86 + 0.28 * nFbm(vW.xz * 1.3);
+      if (texOn() > 0. && px < 0.05) grain *= mix(1., texWide(${TEX.granit}, vW.xz, dx, dy).x, 0.8 * texOn() * (1. - smoothstep(0.012, 0.05, px)));
+      vec3 slab = vec3(0.070, 0.073, 0.074) * (0.80 + 0.40 * nHash(id)) * grain * (1. - 0.6 * joint);
+      vec2 jet = pp - floor(pp / ${STEP.toFixed(1)} + 0.5) * ${STEP.toFixed(1)}; float jl = length(jet) + 1e-3, splash = exp(-jl * 3.4) * smoothstep(0.45, 0.95, nVal(pp * 23. + uTime * 5.) * 0.6 + nVal(pp * 47. - uTime * 7.) * 0.5) * fine;
+      slab = mix(slab, vec3(0.015), (1. - smoothstep(0.045, 0.05 + px, jl)) * fine); // dysza
+      float bars = mix(0.55, smoothstep(0.30, 0.42, abs(fract(vPad.w / 0.034) - 0.5) * 2.), 1. - smoothstep(0.006, 0.016, px)), lip = max(smoothstep(0.03, 0.02, vPad.z), smoothstep(${(GRATE - 0.03).toFixed(2)}, ${(GRATE - 0.02).toFixed(2)}, vPad.z));
+      diffuseColor.rgb = grate ? mix(vec3(0.012), vec3(0.17, 0.175, 0.18), max(bars, lip)) : mix(slab, vec3(0.50, 0.54, 0.55), splash * 0.45);
+      float f0 = film(pp); vec2 rp = vec2(film(pp + vec2(0.06, 0.)) - f0, film(pp + vec2(0., 0.06)) - f0) * 0.55 * fine; rp += jet / jl * cos(jl * 17. - uTime * 9.) * exp(-jl * 1.5) * 0.045 * fine; // kręgi od spadających kropel`)
+    .replace('#include <opaque_fragment>', `if (!grate) { vec3 wn = normalize(vec3(-rp.x, 1., -rp.y)), wr = reflect(-pv, wn); float fr = 0.05 + 0.95 * pow(1. - max(dot(wn, pv), 0.), 4.), pool = 0.55 + 0.45 * smoothstep(0.35, 0.60, nFbm(vW.xz * 0.45)); // woda stoi nierówno, więc odbija plamami
+        vec3 around = mix(uSkyLow * 0.22 + vec3(0.02, 0.025, 0.015), vec3(0.014, 0.017, 0.016), uLamps), mirror = mix(around, mix(uSkyLow, uSkyTop, smoothstep(0.15, 0.7, wr.y)) * (1. - 0.6 * uLamps), smoothstep(0.16, 0.50, wr.y + (nFbm(vW.xz * 0.35) - 0.5) * 0.25 + rp.y)); // nisko odbijają się drzewa i domy, wyżej niebo
+        outgoingLight = mix(outgoingLight, mirror, min(0.62, fr) * pool * (1. - 0.7 * splash));
+        #if NUM_DIR_LIGHTS > 0
+          if (kwSunDir.w < 0.5) outgoingLight += directionalLights[0].color * kwLit * min(1., pow(max(0., dot(wr, kwSunDir.xyz)), 300.) * 2.5) * pool;
+        #endif
+      }
+      #include <opaque_fragment>`);
+};
+function padMesh(list) {
+  const p = [], a = [];
+  for (const f of list) {
+    const c = Math.cos(f.angle), s = Math.sin(f.angle), n = f.ring.length, W = 0.4, unit = (i) => { const [ax, az] = f.ring[i % n], [bx, bz] = f.ring[(i + 1) % n], l = Math.hypot(bx - ax, bz - az); return [(bx - ax) / l, (bz - az) / l, l]; };
+    const inner = f.ring.map(([x, z], i) => { const u = unit(i + n - 1), v = unit(i), k = W / Math.max(0.3, 1 + u[0] * v[0] + u[1] * v[1]); return [x - (u[1] + v[1]) * k, z + (u[0] + v[0]) * k]; }); // przesunięcie w głąb: pierścień ma dodatnie pole
+    const put = ([x, z], d, along) => { const u = x - f.x, v = z - f.z; p.push(x, 0, z); a.push(u * c + v * s, -u * s + v * c, d, along); }, tri = (q) => { const [A, B, C] = q.map((k) => k[0]); if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) > 0) q.reverse(); q.forEach((k) => put(...k)); }; // trójkąt patrzy w górę
+    let run = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n, l = unit(i)[2], A = [f.ring[i], 0, run], B = [f.ring[j], 0, run + l], C = [inner[j], W, run + l], D = [inner[i], W, run]; tri([A, B, C]); tri([A, C, D]); run += l; }
+    const idx = earcut(inner.flat()); for (let i = 0; i < idx.length; i += 3) tri([0, 1, 2].map((k) => [inner[idx[i + k]], W, 0])); f.inner = inner;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('aPad', new THREE.Float32BufferAttribute(a, 4));
+  const m = new THREE.Mesh(g, wet); m.receiveShadow = true; return m;
+}
 const SHINE = 'mix(mix(vec3(1.), uSkyLow, 0.55) * 0.82, vec3(0.36, 0.42, 0.44), uLamps)', OUT = '#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 // aT: przesunięcie w czasie, czas lotu, powiększenie (1 = kropla, więcej = kłąb mgły).
 const spray = new THREE.ShaderMaterial({
@@ -135,9 +177,11 @@ function bowlFountain(f) {
 }
 
 export function buildFountains(city) {
-  const list = fountains(city); if (!list.length) return [];
+  const list = fountains(city), flat0 = pads(city); if (!list.length) return [];
   const stone = [], pools = [], P = [], V = [], T = [], S = { p: [], v: [], s: [], i: [] };
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const jet = (x, y, z, vx, vy, vz, m, spread, low = WATER, size = 1) => { const life = (vy + Math.sqrt(vy * vy + 2 * G * (y - low))) / G; for (let i = 0; i < m; i++) { P.push(x, y, z); V.push(vx + (rnd() - 0.5) * spread, vy * (0.93 + rnd() * 0.1), vz + (rnd() - 0.5) * spread); T.push(rnd(), life * (0.96 + rnd() * 0.05), size); } };
+  const flow = (x, y, z, vx, vy, vz, low = WATER) => { const life = (vy + Math.sqrt(vy * vy + 2 * G * (y - low))) / G, N = 26, base = S.p.length / 3, w = rnd() * 50; for (let k = 0; k <= N; k++) for (const q of [-1, 1]) { S.p.push(x, y, z); S.v.push(vx, vy, vz); S.s.push(q, k / N, life, w); if (k < N && q > 0) { const o = base + 2 * k; S.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } };
   for (const f of list) {
     const from = stone.length, lions = Math.hypot(f.x - LIONS[0], f.z - LIONS[1]) < 3;
     const shift = (d) => f.ring.map(([x, z]) => { const l = Math.hypot(x - f.x, z - f.z) || 1, k = Math.max(0.3, (l - d) / l); return [f.x + (x - f.x) * k, f.z + (z - f.z) * k]; });
@@ -157,8 +201,6 @@ export function buildFountains(city) {
     // kolejność z earcut bywa różna: tafla ma patrzeć w górę
     if ((w[3] - w[0]) * (w[8] - w[2]) - (w[5] - w[2]) * (w[6] - w[0]) > 0) for (let i = 0; i < w.length; i += 9) for (let k = 0; k < 3; k++) { const q = wg.attributes.position.array, t = q[i + 3 + k]; q[i + 3 + k] = q[i + 6 + k]; q[i + 6 + k] = t; }
     wg.setAttribute('normal', new THREE.Float32BufferAttribute(w.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); wg.setAttribute('aPool', new THREE.Float32BufferAttribute(Array.from({ length: (w.length / 3) * 4 }, (_, i) => [f.x, f.z, f.r, f.bowl ? 2.1 : lions ? 2.4 : big ? f.r * 0.12 : 0.5][i % 4]), 4)); pools.push(wg);
-    const jet = (x, y, z, vx, vy, vz, m, spread, low = WATER, size = 1) => { const life = (vy + Math.sqrt(vy * vy + 2 * G * (y - low))) / G; for (let i = 0; i < m; i++) { P.push(x, y, z); V.push(vx + (rnd() - 0.5) * spread, vy * (0.93 + rnd() * 0.1), vz + (rnd() - 0.5) * spread); T.push(rnd(), life * (0.96 + rnd() * 0.05), size); } };
-    const flow = (x, y, z, vx, vy, vz) => { const life = (vy + Math.sqrt(vy * vy + 2 * G * (y - WATER))) / G, N = 26, base = S.p.length / 3, w = rnd() * 50; for (let k = 0; k <= N; k++) for (const q of [-1, 1]) { S.p.push(x, y, z); S.v.push(vx, vy, vz); S.s.push(q, k / N, life, w); if (k < N && q > 0) { const o = base + 2 * k; S.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } };
     if (lions) { // dwanaście strug (liczba oszacowana) spotyka się w białym obłoku pośrodku
       for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), vy = 6.6, y = RIM + 0.17, life = (vy + Math.sqrt(vy * vy + 2 * G * (y - WATER))) / G, v = (f.r - 2.9) / life; flow(f.x + c * (f.r - 0.56), y, f.z + s * (f.r - 0.56), -c * v, vy, -s * v); jet(f.x + c * (f.r - 0.56), y, f.z + s * (f.r - 0.56), -c * v, vy, -s * v, 70, 0.45); }
       jet(f.x, WATER, f.z, 0, 8.2, 0, 1000, 2.8); jet(f.x, WATER, f.z, 0, 7.4, 0, 260, 2.3, WATER, 12); jet(f.x, WATER, f.z, 0, 5.4, 0, 300, 4.2, WATER, 15); jet(f.x, WATER, f.z, 0, 3.2, 0, 180, 7.5, WATER, 14);
@@ -173,6 +215,14 @@ export function buildFountains(city) {
     const m = big ? Math.round(f.r * 2.2) + 4 : 0, R = f.r - 1.1; // wieniec strug od brzegu do środka
     for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2, vy = 4.1, life = (2 * vy) / G, v = (R * 0.62) / life; const at = [f.x + Math.cos(a) * R, WATER + 0.05, f.z + Math.sin(a) * R, -Math.cos(a) * v, vy, -Math.sin(a) * v]; flow(...at); jet(...at, 40, 0.22); }
   }
+  const floor = flat0.length ? padMesh(flat0) : null;
+  for (const f of flat0) { // niskie strumienie z posadzki, co STEP metrów, niższe przy brzegu
+    const c = Math.cos(f.angle), s = Math.sin(f.angle);
+    for (let i = -6; i <= 6; i++) for (let j = -4; j <= 4; j++) {
+      const u = i * STEP, v = j * STEP, x = f.x + u * c - v * s, z = f.z + u * s + v * c; if (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].every(([a, b]) => inPolygon(x + a, z + b, [f.inner]))) continue;
+      const vy = 3.1 + 1.3 * Math.exp(-(u * u) / 40) + 0.3 * rnd(), w = rnd() * 6.283, vx = Math.cos(w) * 0.12, vz = Math.sin(w) * 0.12; flow(x, 0.02, z, vx, vy, vz, 0); jet(x, 0.02, z, vx, vy, vz, 46, 0.42, 0);
+    }
+  }
   const rim = new THREE.Mesh(mergeGeometries(stone), granite); rim.castShadow = rim.receiveShadow = true;
   const pool = new THREE.Mesh(mergeGeometries(pools), water); pool.receiveShadow = true;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aV', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 3));
@@ -180,5 +230,5 @@ export function buildFountains(city) {
   const drops = new THREE.Points(g, spray); drops.renderOrder = 7;
   const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(S.p, 3)); b.setAttribute('aV', new THREE.Float32BufferAttribute(S.v, 3)); b.setAttribute('aS', new THREE.Float32BufferAttribute(S.s, 4)); b.setIndex(S.i); b.boundingSphere = g.boundingSphere;
   const flows = new THREE.Mesh(b, stream); flows.renderOrder = 7; flows.visible = S.i.length > 0;
-  const out = [rim, pool, flows, drops]; out.forEach((o) => { o.name = 'fontanny'; o.matrixAutoUpdate = false; }); return out;
+  const out = [rim, pool, flows, drops]; if (floor) { floor.renderOrder = WET_ORDER; out.push(floor); } out.forEach((o) => { o.name = 'fontanny'; o.matrixAutoUpdate = false; }); return out;
 }
