@@ -10,6 +10,8 @@ Zdjęcia tylko oglądane; nic nie zostało odrysowane ani dołączone do projekt
 - Bryła i dachy: „2025 Warszawa widok z Varso na PKiN, 1.jpg”, „… 4.jpg”, „… 5.jpg”, „Palace of Culture and Science, Warsaw, from the south.jpg”.
 - Fontanna i obelisk: „Warszawa - fontanna przed PKiN - 23.09.2026 10-38-49.jpg”, „2024 Warszawa obelisk pod PKiN, 1.jpg”.
 - Noc: „Palace of Culture and Science Warsaw at night.jpg”, „Pałac Kultury i Nauki w Warszawie w fiolecie.jpg”, „Christmas Market in Warsaw 2026, December (7).jpg”.
+- Kamień z bliska (24.12.2026): „Teatr Studio w Warszawie 2016.jpg”, „Teatr Dramatyczny w Warszawie 2023.jpg”, „Warszawa - PKiN - Sala Kongresowa - 23.09.2026 10-29-12.jpg”. Ściany to płytki ok. 0,62 × 0,40 m różnej szerokości i barwy (wymiar policzony z kolumn i osób na zdjęciu), a kolumny, gzymsy i obramienia są jaśniejsze, z dużych bloków.
+- Iluminacja (24.12.2026): „Warszawa PKiN noca (1).jpg” (29.08.2025), „Palace of Culture and Science Warsaw by night 2018 3.jpg”: trzon jasnolawendowy, kondygnacja zegarów ciepłobiała, iglica bursztynowa, skrzydła w ciepłym świetle.
 
 ## Prasa i strony
 

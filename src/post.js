@@ -25,14 +25,14 @@ const AO = (steps) => `${DEPTH} uniform vec2 uPx;
       for (int j = 0; j < ${steps}; j++) { float k = (float(j) + 0.35 + 0.65 * jump) / ${steps}.; vec2 uv = vUv + d * k * k; if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) break;
         vec3 v = at(uv) - p; float q = dot(v, v); top = max(top, max(0., 1. - q / (R * R)) * (dot(v, n) - 0.008 - z * 0.0012) / sqrt(q + 1e-4)); }
       sum += top; }
-    gl_FragColor = vec4(mix(max(0., 1. - sum * 0.40), 1., smoothstep(90., 160., z)));
+    gl_FragColor = vec4(mix(max(0., 1. - sum * 0.50), 1., smoothstep(90., 160., z)));
   }`;
 const BLUR = `${DEPTH} uniform sampler2D tAo; uniform vec2 uPx;
   void main(){ float g, z = far(vUv, ray(vUv), g), s = 0., w = 0.;
     for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) { vec2 uv = vUv + (vec2(float(x), float(y)) - 1.5) * uPx; float h, q = far(uv, ray(uv), h), k = max(0.001, 1. - abs(q - z) / (0.25 + z * 0.03)); s += k * textureLod(tAo, uv, 0.).r; w += k; }
     gl_FragColor = vec4(s / w); }`;
 const DOWN = `varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uPx; uniform float uCut;
-  vec3 s(vec2 o){ vec3 c = texture2D(tMap, vUv + o * uPx).rgb; if (uCut > 0.) { c = min(c, 1.5); c *= c; c *= smoothstep(uCut, 1., max(c.r, max(c.g, c.b))); } return c; }
+  vec3 s(vec2 o){ vec3 c = texture2D(tMap, vUv + o * uPx).rgb; if (uCut > 0.) { c = min(c, 1.5); c *= c; c *= 1.25 * smoothstep(uCut, 1., max(c.r, max(c.g, c.b))); } return c; }
   void main(){ gl_FragColor = vec4((s(vec2(0.)) * 4. + s(vec2(-1., -1.)) + s(vec2(1., -1.)) + s(vec2(-1., 1.)) + s(vec2(1., 1.))) / 8., 1.); }`;
 const UP = `varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uPx;
   vec3 s(float x, float y){ return texture2D(tMap, vUv + vec2(x, y) * uPx).rgb; }
@@ -77,7 +77,7 @@ export class Post {
     const depthTexture = new THREE.DepthTexture(w, h, THREE.FloatType);
     this.main = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, samples: this.samples, depthTexture, colorSpace: THREE.SRGBColorSpace }); this.main.isXRRenderTarget = true; this.main.texture.internalFormat = 'RGBA8'; // jawnie, bo three dałoby teksturze SRGB8, a próbkom RGBA8, i kopiowanie by zawiodło
     const W = w >> 1, H = h >> 1; this.aoA = rt(W, H, THREE.UnsignedByteType, THREE.RedFormat); this.aoB = rt(W, H, THREE.UnsignedByteType, THREE.RedFormat);
-    this.levels = [1, 2, 3, 4, 5].map((k) => rt(w >> k, h >> k));
+    this.levels = [2, 3, 4, 5].map((k) => rt(w >> k, h >> k)); // poświata od ćwiartki: pierwszy poziom w połowie rozdzielczości kosztował najwięcej, a rozmycia nie było widać
     [this.rayA, this.rayB] = [0, 1].map(() => rt(w >> 2, h >> 2, THREE.UnsignedByteType, THREE.RedFormat)); this.mFinal.uniforms.uPx.value.set(1 / w, 1 / h); this.mFinal.uniforms.tShaft.value = this.rayB.texture;
     this.eye.tDepth.value = depthTexture; this.mAo[0].uniforms.uPx.value.set(1 / W, 1 / H); this.mBlur.uniforms.tAo.value = this.aoA.texture;
     Object.assign(this.mFinal.uniforms, { tMap: { value: this.main.texture }, tAo: { value: this.aoB.texture }, tBloom: { value: this.levels[0].texture } });

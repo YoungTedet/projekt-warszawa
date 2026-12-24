@@ -19,12 +19,12 @@ const AXIS = (d) => (alongU(d) ? U : V), PLANE = (d, r) => (alongU(d) ? V : U) +
 function litFacade() {
   const m = createFacadeMaterial(), base = m.onBeforeCompile, A = (FRAME.angle * Math.PI) / 180, C = Math.cos(A), S = Math.sin(A);
   const drum = [FRAME.x + DRUM.u * C - DRUM.v * S, FRAME.z + DRUM.u * S + DRUM.v * C].map((v) => v.toFixed(3)).join(', '), t = (k) => TAG[k].toFixed(2);
-  m.customProgramCacheKey = () => 'pkin-iluminacja-2';
+  m.customProgramCacheKey = () => 'pkin-kamien-6';
   m.onBeforeCompile = (sh) => {
     base(sh);
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
       { float h = vWPos.y, tag = vKind.x < -0.5 ? vKind.y : 0., n3 = uNight * uNight * uNight; bool plainS = abs(tag - ${t('PLAIN')}) < 0.05, porch = abs(tag - ${t('PORCH')}) < 0.05, loggia = abs(tag - ${t('LOGGIA')}) < 0.05, globe = tag > 2.9;
-        vec3 amber = vec3(1.0, 0.66, 0.30), violet = vec3(0.30, 0.15, 0.92), white = vec3(0.86, 0.82, 1.0);
+        vec3 amber = vec3(1.0, 0.66, 0.30), violet = vec3(0.60, 0.44, 0.98), white = vec3(1.0, 0.90, 0.74);
         vec3 tint = mix(violet, white, smoothstep(155., 160., h)); tint = mix(tint, amber * 1.25, smoothstep(176., 179., h));
         // Reflektory stoją na dachach kolejnych pięter: jasno tuż nad nimi, ciemniej wyżej.
         float up = smoothstep(26., 40., h) * (0.16 + 0.42 * exp(-max(0., h - 32.) / 22.)) + 0.42 * smoothstep(62., 74., h) * exp(-max(0., h - 66.) / 26.) + 0.42 * smoothstep(104., 114., h) + 0.4 * smoothstep(156., 160., h);
@@ -32,19 +32,23 @@ function litFacade() {
         // Kamień: płyty 1,5 × 0,74 m różnej barwy, na kolumnach same poziome spoiny; sadza pod gzymsami i zacieki. Wszystko zanika z odległością.
         if (gWin < 0.5 && h < 176. && !plainS && !globe && !loggia) {
           vec2 rd = vWPos.xz - vec2(${drum}); float rl = length(rd), onD = step(37., rl) * step(rl, 42.6) * step(0.9, abs(dot(normalize(vWNor.xz + 1e-5), rd / rl)));
-          vec2 tn = normalize(vec2(-vWNor.z, vWNor.x) + 1e-5); float al = mix(dot(vWPos.xz, tn), atan(rd.y, rd.x) * 41., onD), row = h / 0.74, s = al / 1.5 + 0.5 * mod(floor(row), 2.), wy = fwidth(row), ws = length(fwidth(vWPos.xz)) / 1.5, bend = length(fwidth(vWNor)) * (1. - onD);
-          float wall = step(abs(vWNor.y), 0.4), flatS = 1. - smoothstep(0., 0.002, bend);
-          float jy = 1. - smoothstep(0.012, 0.012 + max(wy, 0.012), 0.5 - abs(fract(row) - 0.5)), jx = (1. - smoothstep(0.008, 0.008 + max(ws, 0.008), 0.5 - abs(fract(s) - 0.5))) * flatS;
-          float k = h21(vec2(floor(row), floor(s))), near = 1. - smoothstep(0.05, 0.3, max(wy, ws));
-          vec3 block = mix(vec3(1.05, 1.02, 0.96), vec3(0.86, 0.86, 0.87), k) * (0.95 + 0.10 * h21(vec2(floor(s), floor(row) + 7.)));
+          vec2 tn = normalize(vec2(-vWNor.z, vWNor.x) + 1e-5); bool mur = vColor.b < 0.474 && vColor.b > 0.25; // ściany bryły: płytki ok. 0,62 × 0,40 m; detale (kolumny, gzymsy, obramienia): duże jasne bloki
+          float al = mix(dot(vWPos.xz, tn), atan(rd.y, rd.x) * 41., onD), H0 = mur ? 0.40 : 0.74, W0 = mur ? 0.62 : 1.5, row = h / H0, ry = floor(row), s = al / W0 + (mur ? 7. * h21(vec2(ry, 3.)) : 0.5 * mod(ry, 2.)), wy = fwidth(h) / H0, ws = length(fwidth(vWPos.xz)) / W0, bend = length(fwidth(vWNor)) * (1. - onD);
+          float wall = step(abs(vWNor.y), 0.4), flatS = 1. - smoothstep(0., 0.002, bend), id = floor(s), fs = s - id, jag = mur ? 0.36 : 0.; // płytki mają różną szerokość
+          float b0 = (h21(vec2(id, ry)) - 0.5) * jag, b1 = 1. + (h21(vec2(id + 1., ry)) - 0.5) * jag, dx = min(abs(fs - b0), abs(fs - b1)); id += fs < b0 ? -1. : fs > b1 ? 1. : 0.;
+          float ty = 0.006 / H0, tx = 0.006 / W0, jy = 1. - smoothstep(ty, ty + max(wy, 0.4 * ty), 0.5 - abs(fract(row) - 0.5)), jx = (1. - smoothstep(tx, tx + max(ws, 0.4 * tx), dx)) * flatS;
+          float k = h21(vec2(ry + 5., id)), near = 1. - smoothstep(0.12, 0.6, max(wy, ws)), odd = h21(vec2(id, ry + 7.));
+          vec3 block = mur ? mix(vec3(1.20, 1.10, 0.92), vec3(0.88, 0.83, 0.74), k) * (odd > 0.90 ? 0.74 : odd < 0.12 ? 1.10 : 1.) : mix(vec3(1.17, 1.15, 1.08), vec3(1.02, 1.00, 0.95), k);
+          vec3 avg = mur ? vec3(1.02, 0.94, 0.81) : vec3(1.10, 1.08, 1.02);
           float hung = 0.; hung = max(hung, exp(-max(0., 11.9 - h) / 0.9) * step(h, 12.)); hung = max(hung, exp(-max(0., 17.0 - h) / 1.3) * step(h, 17.1)); hung = max(hung, exp(-max(0., 27.3 - h) / 1.5) * step(h, 27.5)); hung = max(hung, exp(-max(0., 65. - h) / 2.5) * step(h, 65.2)); hung = max(hung, exp(-max(0., 104.8 - h) / 3.) * step(h, 105.));
-          float streak = nVal(vec2(al * 2.4, h * 0.10)) * nVal(vec2(al * 0.55 + 3., h * 0.22)), patchy = nFbm(vec2(al, h) * 0.22);
-          float grime = wall * (0.34 * hung * (0.45 + streak) + 0.22 * smoothstep(0.28, 0.7, streak) + 0.16 * smoothstep(0.45, 0.8, patchy)) * (porch ? 0.3 : 1.);
+          float streak = smoothstep(0.15, 0.85, nVal(vec2(al * 6.5, h * 0.22))) * smoothstep(0.2, 0.8, nVal(vec2(al * 0.9 + 3., h * 0.10))), patchy = nFbm(vec2(al, h) * 0.22);
+          float grime = wall * (0.34 * hung * (0.45 + streak) + 0.10 * streak + 0.16 * smoothstep(0.45, 0.8, patchy)) * (porch ? 0.3 : 1.);
           outgoingLight *= mix(vec3(1.), vec3(0.62, 0.60, 0.57), clamp(grime * 1.6, 0., 0.85));
-          outgoingLight *= mix(vec3(1.), block, wall * flatS * near * (porch ? 0.4 : 1.));
-          outgoingLight *= 1. - 0.24 * wall * max(jy * (1. - smoothstep(0.02, 0.16, wy)), jx * (1. - smoothstep(0.02, 0.16, ws)));
+          outgoingLight *= mix(vec3(1.), mix(avg, block, flatS * near), wall * (porch ? 0.4 : 1.)); // z daleka zostaje średnia barwa, więc nic nie migocze
+          outgoingLight *= 1. - 0.34 * wall * max(jy * (1. - smoothstep(0.03, 0.22, wy)), jx * (1. - smoothstep(0.03, 0.22, ws)));
         }
         outgoingLight += n3 * tint * diffuseColor.rgb * up * side * (1. - 0.8 * gWin) * (vWNor.y > 0.6 ? 0.3 : 1.) * 0.62;
+        if (!porch) outgoingLight += n3 * diffuseColor.rgb * vec3(1.0, 0.68, 0.36) * (1. - gWin) * (1. - smoothstep(18., 27., h)) * (0.045 + 0.16 * exp(-h / 4.5)) * (vWNor.y > 0.6 ? 0.3 : 1.); // skrzydła: ciepłe światło placu i portyków
         if (loggia) outgoingLight += (1. - uNight) * vec3(0.036, 0.032, 0.025) * mix(0.35, 1., smoothstep(-0.25, 0.45, normalize(vWPos - cameraPosition).y)); // w dzień widać z dołu jaśniejszy strop
         if (loggia) outgoingLight += n3 * mix(vec3(0.82, 0.74, 1.0), vec3(1.0, 0.93, 0.86), smoothstep(150., 160., h)) * (0.55 + 0.25 * vWNor.y);
         if (porch) outgoingLight += n3 * diffuseColor.rgb * vec3(1.0, 0.68, 0.38) * (0.16 + 0.34 * smoothstep(1., 9., h));

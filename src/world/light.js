@@ -105,11 +105,11 @@ vec3 kwFoliage(vec3 p){
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
-  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.09 * exp(-max(p.y, 0.) / 16.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.045 * exp(-max(p.y, 0.) / 8.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
   vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
-  float gain = min((r2 + H * H) / (r2 + dy * dy), 6.) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
-  return stray + kwLampCol.rgb * s.x * gain * (0.16 + 0.84 * max(dot(n, dir), 0.)) * kwSunDir.w;
+  float gain = min((r2 + H * H) / (r2 + dy * dy), 3.2) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
+  return stray + kwLampCol.rgb * s.x * gain * (0.09 + 0.91 * max(dot(n, dir), 0.)) * kwSunDir.w;
 }
 ${UNDER_GLSL}`;
 
@@ -173,7 +173,7 @@ IncidentLight directLight; directLight.color = vec3(0.); directLight.direction =
 vec3 kwLampDir; 
 vec3 irradiance = kwAmbient(kwP, kwN); if (kwSunDir.w < 0.5) irradiance *= 0.80 + 0.20 * kwLit; // co zasłania słońce, zasłania też najjaśniejszą część nieba wokół niego
 vec3 kwLampLight = kwLamps(kwP, kwN, kwLampDir); irradiance += kwLampLight; if (kwBelow(kwP)) irradiance = kwDeep(kwP, kwN, irradiance);
-{ const vec3 lum = vec3(0.3, 0.6, 0.1); float sun = dot(directLight.color, lum) * max(dot(geometryNormal, directLight.direction), 0.), lamp = 0.5 * dot(kwLampLight, lum); kwShare = clamp((sun + lamp) / (sun + dot(irradiance, lum) + 1e-4), 0., 1.); }
+{ const vec3 lum = vec3(0.3, 0.6, 0.1); float sun = dot(directLight.color, lum) * max(dot(geometryNormal, directLight.direction), 0.), lamp = 0.3 * dot(kwLampLight, lum); kwShare = clamp((sun + lamp) / (sun + dot(irradiance, lum) + 1e-4), 0., 1.); }
 #else
 ${C.lights_fragment_begin}
 #endif`;
@@ -199,10 +199,13 @@ const BOUNCE = `varying vec2 vUv; uniform sampler2D tS; uniform vec4 uSun; const
 // Jedna latarnia lub witryna = kwadrat dodawany do mapy; budynki rzucają cień (marsz po mapie wysokości).
 const LAMP_V = `attribute vec4 iAt; attribute vec4 iDir; varying vec2 w; varying vec4 vAt, vDir; void main(){ w = iAt.xz + position.xy * iAt.w; vAt = iAt; vDir = iDir; gl_Position = vec4((w - vec2(${BOX.x}., ${BOX.z}.)) / vec2(${BOX.w}., ${BOX.h}.) * 2. - 1., 0., 1.); }`;
 const LAMP_F = `varying vec2 w; varying vec4 vAt, vDir; ${HEAD.replace('varying vec2 vUv;', '')}
-  void main(){ vec2 to = vAt.xz - w; float r = length(to), k = 1. - smoothstep(0.45, 1., r / vAt.w); if (k <= 0.) discard; float own = H(w), hidden = 0.;
-    for (int i = 1; i < 10; i++) { float t = float(i) / 10.; if (H(w + to * t) > max(1.5, vAt.y * t + 0.6)) hidden = 1.; } if (own > 2.5 || hidden > 0.5 && r > 1.5) discard;
-    float front = vDir.z > 0. ? smoothstep(-0.15, 0.5, dot(-to / max(r, 0.01), vDir.xy) + (r < 0.6 ? 0.4 : 0.)) : 1., E = vDir.w * k * front / (r * r + vAt.y * vAt.y) * (vDir.z > 0. ? 1. : 0.35 + 0.65 * vAt.y / sqrt(r * r + vAt.y * vAt.y));
+  void main(){ vec2 to = vAt.xz - w; float r = length(to), k = 1. - smoothstep(0.35, 1., r / vAt.w); if (k <= 0.) discard; float own = H(w), hidden = 0.;
+    for (int i = 1; i < 10; i++) { float t = float(i) / 10.; if (H(w + to * t) > max(1.5, vAt.y * t + 0.6)) hidden = 1.; } if (vDir.z < 0.5 && (own > 2.5 || hidden > 0.5 && r > 1.5)) discard; // witryna świeci też pod podcień i markizę, których mapa z góry nie odróżnia od bryły
+    float front = vDir.z > 0.5 && vDir.z < 1.5 ? smoothstep(-0.15, 0.5, dot(-to / max(r, 0.01), vDir.xy) + (r < 0.6 ? 0.4 : 0.)) : 1., E = vDir.w * k * front / (r * r + vAt.y * vAt.y) * (vDir.z > 0.5 && vDir.z < 1.5 ? 1. : pow(vAt.y / sqrt(r * r + vAt.y * vAt.y), 1.4) * 1.15);
     gl_FragColor = vec4(E, to * E, vAt.y * E); }`;
+
+// Materiał opraw (lampMaterial w furniture.js) poznajemy po shaderze, bo import stamtąd zamknąłby pętlę modułów.
+const GLOWING = new WeakMap(), glowing = (m) => { if (!m?.isMaterial) return false; let g = GLOWING.get(m); if (g === undefined) GLOWING.set(m, g = String(m.onBeforeCompile).includes('bool head = vColor.r > 2.')); return g; };
 
 export class LightMaps {
   constructor(renderer, scene) {
@@ -227,10 +230,11 @@ export class LightMaps {
   step(n) {
     if (this.jobs.length) { this.jobs.shift()(); return; }
     if (n % (this.calm > 8 ? 300 : 30)) return; // po zbudowaniu miasta zagląda rzadko
-    const solid = [], heads = [], shops = []; let k = 0;
+    const solid = [], heads = [], shops = [], fixed = []; let k = 0;
     this.scene.traverse((o) => {
       const at = o.geometry?.attributes, m = o.material; if (!at) return;
       if (m?.blending === THREE.AdditiveBlending && m.uniforms?.uLamps) { m.visible = m.uniforms.uLamps.value > 0; this.glows.add(m); } // plamy światła lamp w dzień nie zajmują wywołań rysowania
+      if (o.isMesh && !o.isInstancedMesh && at.color && glowing(m)) { fixed.push(o); k += at.position.count; }
       if (o.isMesh && at.aWall && o.castShadow) { solid.push(o); k += at.position.count; }
       else if (o.isPoints && o.renderOrder === 6) { heads.push(o); k += at.position.count; }
       else if (o.isInstancedMesh && at.iShop) { shops.push(o); k += o.count; }
@@ -239,7 +243,7 @@ export class LightMaps {
     if (sign === this.sign) { this.calm++; return; } this.calm = 0;
     if (sign !== this.seen) { this.seen = sign; return; } // czekamy, aż przestanie przybywać
     this.sign = sign;
-    this.jobs = [() => this.heights(solid), () => this.pass(this.mOpen, maps.open), () => this.lamps(heads, shops), ...this.bounceJobs(), () => this.readBack()];
+    this.jobs = [() => this.heights(solid), () => this.pass(this.mOpen, maps.open), () => this.lamps(heads, shops, fixed), ...this.bounceJobs(), () => this.readBack()];
   }
   bounceJobs() { return [() => this.pass(this.mShade, this.s), () => this.pass(this.mBounce, maps.bounce)]; }
   setSun(dir, lamps) { for (const m of this.glows) m.visible = lamps; this.sun.value.set(dir.x, dir.y, dir.z, 0); if (this.sign) this.jobs.push(...this.bounceJobs()); }
@@ -248,10 +252,19 @@ export class LightMaps {
     for (const o of list) { const m = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, this.mHeight, 0) : new THREE.Mesh(o.geometry, this.mHeight); if (o.isInstancedMesh) { m.instanceMatrix = o.instanceMatrix; m.count = o.count; } m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrixWorld.copy(o.matrixWorld); m.frustumCulled = false; g.add(m); }
     this.draw(g, this.h, true);
   }
-  lamps(heads, shops) {
+  lamps(heads, shops, fixed = []) {
     const at = [], dir = [], M = new THREE.Matrix4();
-    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 34 : 24); dir.push(0, 0, 0, y > 6 ? 290 : 66); } }
-    for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 9); dir.push(nx, nz, 1, 6.5); }
+    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 25 : 16); dir.push(0, 0, 0, y > 6 ? 360 : 80); } }
+    for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 11); dir.push(nx, nz, 1, 13); }
+    // Oprawy landmarków (maszty placu, podcienie, wejścia): ich świecące wierzchołki łączymy w źródła co 2,6 m.
+    for (const o of fixed) {
+      const p = o.geometry.attributes.position, c = o.geometry.attributes.color; o.updateWorldMatrix(true, false); const v = new THREE.Vector3();
+      for (let i = 0; i < p.count; i++) {
+        if (c.getX(i) <= 2) continue; v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (!(v.y > 2.2 && v.y < 13)) continue;
+        let near = false; for (let j = 0; j < at.length && !near; j += 4) near = dir[j + 2] !== 1 && Math.abs(at[j] - v.x) < 2.6 && Math.abs(at[j + 2] - v.z) < 2.6 && Math.abs(at[j + 1] - v.y) < 3;
+        if (near) continue; const mast = v.y > 7.5; at.push(v.x, v.y, v.z, mast ? 28 : 11); dir.push(0, 0, mast ? 0 : 2, mast ? 330 : 2.6 * v.y);
+      }
+    }
     if (!at.length) return;
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.instanceCount = at.length / 4;
     g.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(at), 4)); g.setAttribute('iDir', new THREE.InstancedBufferAttribute(new Float32Array(dir), 4));

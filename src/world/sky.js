@@ -10,9 +10,9 @@ import { light, LightMaps, HAZE } from './light.js';
 // disk: tangens promienia tarczy (z mgiełką wokół), od niego zależy półcień. ev: ekspozycja, tone: kontrast i nasycenie. bloom: poświata.
 const UNDER_EV = 1.9; // naświetlenie przy świetle opraw
 export const TIMES = [
-  { id: 'day', label: 'Dzień', az: 200, el: 58, sun: '#fff3e2', sunI: 4.4, sky: '#e2e8ee', skyI: 1.20, disk: 0.0055, ev: 2.12, tone: [1.34, 1.12], bloom: 0.06, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 7500, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
-  { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffa257', sunI: 5.6, sky: '#c3cee3', skyI: 1.36, disk: 0.008, ev: 2.80, tone: [1.30, 1.13], bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], haze: 4200, cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
-  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#8c97bd', skyI: 0.40, disk: 0.02, ev: 2.0, tone: [1.30, 1.00], bloom: 0.36, top: '#0b1738', mid: '#1a2b58', low: '#37476e', glow: '#7f9cc0', glowI: 0.5, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
+  { id: 'day', label: 'Dzień', az: 212, el: 50, sun: '#fff0d8', sunI: 5.2, sky: '#dbe5f1', skyI: 1.08, disk: 0.0055, ev: 2.04, tone: [1.36, 1.12], bloom: 0.06, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 7500, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
+  { id: 'golden', label: 'Złota godzina', az: 250, el: 14, sun: '#ffae60', sunI: 7.0, sky: '#dcd2cb', skyI: 1.26, disk: 0.008, ev: 2.55, tone: [1.32, 1.14], bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], haze: 4200, cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
+  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#8792b8', skyI: 0.20, disk: 0.02, ev: 2.2, tone: [1.30, 0.90], bloom: 0.50, top: '#060d20', mid: '#101a33', low: '#2f3443', glow: '#7d8ba6', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
 ];
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
 const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni
