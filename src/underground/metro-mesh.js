@@ -6,7 +6,7 @@ import { NOISE } from '../world/noise.js';
 import { TEX, TEX_GLSL, texUniforms } from '../world/textures.js';
 
 // Rodzaje powierzchni (trzecia liczba aTile); czwarta to parametr wzoru.
-export const K = { plain: 0, granite: 1, tile: 2, stripes: 3, grid: 4, navy: 5, concrete: 6, steel: 7, glow: 8, dots: 9, ribs: 10, bed: 11, panel: 12 };
+export const K = { plain: 0, granite: 1, tile: 2, stripes: 3, grid: 4, navy: 5, concrete: 6, steel: 7, glow: 8, dots: 9, ribs: 10, bed: 11, panel: 12, plaster: 13 };
 const cache = new Map();
 const col = (c) => { let v = cache.get(c); if (!v) cache.set(c, (v = new THREE.Color(c))); return v; };
 const STEP = 6; // co tyle metrów łuk dostaje nowy przekrój
@@ -120,6 +120,11 @@ vec3 mPaint(vec3 c) {
   else if (k == 10) { float q = (a < .5 ? p.y : p.x) / .055, f = 1. - smoothstep(.3, .9, fwidth(q)); c *= mix(.9, .74 + .4 * smoothstep(.2, .45, abs(fract(q) - .5)), f); }
   else if (k == 11) { float n = mNoise(p * 2.) * .5 + mNoise(p * 11.) * .5; c *= .6 + n * .8; }
   else if (k == 12) { c *= 1. - .35 * max(mLine(p.x / a, .004), 0.) ; c *= .96 + .08 * mNoise(p * .8); }
+  else if (k == 13) { // gładki tynk sufitowy: duże plamy tonu, zatarte pasma łączeń co ok. 3 m, kurz i delikatne ziarno
+    float big = mNoise(p * .22 + 7.), mid = mNoise(p * .9 + 3.), near = 1. - smoothstep(.02, .10, px), bend = (mNoise(p * .6) - .5) * .10;
+    c *= .88 + .16 * big + .06 * mid; c *= 1. - .05 * near * smoothstep(.10, .0, abs(fract(p.x / 3.1 + bend) - .5) * 3.1) + .04 * near * smoothstep(.02, .0, abs(fract(p.x / 3.1 + bend) - .5) * 3.1);
+    c = mix(c, c * vec3(.86, .83, .78), .5 * smoothstep(.45, .85, big * .6 + mid * .4)); if (tk > 0.) c *= mix(1., texWide(${TEX.tynk}, p, dx, dy).x, tk * .45 * (1. - smoothstep(.006, .04, px))); mGloss = .04;
+  }
   return c;
 }`;
 export function stationMaterial() {

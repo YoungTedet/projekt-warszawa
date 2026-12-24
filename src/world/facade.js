@@ -25,8 +25,14 @@ const COMMON = `
   float gWin, gLit, gGlass, gKind, gRnd, gDet, gIn; vec2 gCell; vec3 gLamp, gRoom;
 
   // Słońce na rzeźbie ściany: gSun to udział światła bezpośredniego, gLs przesunięcie cienia na metr wysunięcia. relief() daje cień prostokątnego występu o głębokości d.
-  float gSun; vec2 gLs;
-  float relief(vec2 p, vec2 c, vec2 h, float d, float soft){ vec2 D = gLs * d; D += vec2(D.x < 0. ? -1e-4 : 1e-4); vec2 a = (c - h - p) / D, b = (c + h - p) / D, lo = min(a, b), hi = max(a, b); return smoothstep(0., soft, (min(min(hi.x, hi.y), 1.) - max(max(lo.x, lo.y), 0.)) * length(D)); }
+  // gAmb to to samo dla światła rozproszonego: niebo świeci z góry, więc pod gzymsem i we wnęce jest ciemniej także w cieniu i w nocy (eaves).
+  float gSun, gAmb; vec2 gLs;
+  float reliefBy(vec2 L, vec2 p, vec2 c, vec2 h, float d, float soft){ vec2 D = L * d; D += vec2(D.x < 0. ? -1e-4 : 1e-4); vec2 a = (c - h - p) / D, b = (c + h - p) / D, lo = min(a, b), hi = max(a, b); return smoothstep(0., soft, (min(min(hi.x, hi.y), 1.) - max(max(lo.x, lo.y), 0.)) * length(D)); }
+  float relief(vec2 p, vec2 c, vec2 h, float d, float soft){ return reliefBy(gLs, p, c, h, d, soft); }
+  float eaves(vec2 p, vec2 c, vec2 h, float d){ return reliefBy(vec2(0., 1.5), p, c, h, d, 1.2 * d); }
+
+  // Okno landmarku we wnęce o głębokości d: lp położenie w oknie 0…1, m wymiary w metrach. Zwraca słońce i ustawia gAmb.
+  float nook(vec2 lp, vec2 m, float d, vec2 w){ vec2 q = lp + gLs * d / m, e = max(vec2(0.5 - abs(lp.x - 0.5), 1. - lp.y) * m, 0.); gAmb = (1. - 0.50 * exp(-e.y / (d * 1.5))) * (1. - 0.28 * exp(-e.x / (d * 0.8))); w = min(w + 0.01, 0.2); return band(q.x, 0., 1., w.x) * band(q.y, 0., 1., w.y); }
 
   // Faktura z plików: gRel to nachylenie wzdłuż ściany i w górę, gdx i gdy pochodne położenia na ścianie.
   vec2 gRel, gdx, gdy;
@@ -107,18 +113,21 @@ const COMMON = `
       float g = fract(mt.x / 0.52); wall *= 1. + (nHash(vec2(floor(mt.x / 0.52), floor(y / 1.6) + s * 9.)) - 0.5) * 0.14 * mid; wall *= 1. + fine * (0.45 * band(g, 0., 0.06, mw / 0.52) - 0.4 * band(g, 0.06, 0.13, mw / 0.52)); }
     float streak = nVal(vec2(mt.x * 1.9, mt.y * 0.09 + s * 40.)), rough = nFbm(mt * 0.42 + s * 91.); wall *= 0.90 + 0.20 * rough;
     if (kind > 1.5) {
-      wall = mix(wall, vec3(lum) * vec3(1.02, 0.98, 0.91), fin > 3.5 ? 0.12 : 0.38) * (0.90 - 0.16 * smoothstep(0.45, 0.85, streak) - 0.10 * smoothstep(0.5, 0.75, rough));
+      wall = mix(wall, vec3(lum) * vec3(1.075, 0.965, 0.875), fin > 3.5 ? 0.12 : 0.58) * (0.90 - 0.16 * smoothstep(0.45, 0.85, streak) - 0.10 * smoothstep(0.5, 0.75, rough));
       if (era < 2.5 && fin < 0.5) { // odpadnięty tynk odsłania cegłę, najczęściej przy ziemi
-        float th = 0.845 - 0.20 * exp(-y / 0.9) - 0.04 * step(0.7, look), m = smoothstep(th, th + 0.012, rough + (nVal(mt * 5.) - 0.5) * 0.06);
+        float th = 0.735 - 0.13 * exp(-y / 1.1) - 0.05 * step(0.6, look), m = smoothstep(th, th + 0.012, rough + (nVal(mt * 5.) - 0.5) * 0.06);
         if (m > 0.) wall = mix(mix(wall, vec3(0.30, 0.29, 0.27), smoothstep(0., 0.6, m)), bricks(vec3(0.235, 0.135, 0.10), mt, mw, s) * mix(0.72, 1., smoothstep(th + 0.01, th + 0.05, rough)), smoothstep(0.5, 1., m));
       }
       if (era < 3.5 && (fin < 0.5 || abs(fin - 4.) < 0.5)) { // podwórko i ściana ślepa: łaty po naprawach, rysy, zielony nalot przy ziemi
-        vec2 q = mt / vec2(2.7, 1.7) + s * 13., e = abs(fract(q) - 0.5); float h = nHash(floor(q)), k = 0.16 + 0.26 * fract(h * 37.), patchy = step(0.86, h) * (1. - smoothstep(k, k + 0.02, max(e.x, e.y + (streak - 0.5) * 0.12)));
-        wall *= 1. + patchy * mix(-0.10, 0.13, fract(h * 91.)) * mid;
+        float flake = nFbm(mt * vec2(1.7, 1.25) + s * 57.) + (streak - 0.5) * 0.10 + ((nVal(mt * 8.3) - 0.5) * 0.085 + (nVal(mt * 21.) - 0.5) * 0.05) * mid, peel = smoothstep(0.605, 0.615 + mw * 0.1, flake) * (1. - 0.6 * smoothstep(3., 9., y)) * mix(0.15, 1., step(0.45, fract(s * 43.7))); // farba odchodzi płatami: jaśniejszy tynk z cieniem na górnej krawędzi
+        wall = mix(wall, vec3(lum) * vec3(1.20, 1.09, 0.95), 0.45 * peel * mid); wall *= 1. - 0.20 * fine * step(0.45, fract(s * 43.7)) * band(flake, 0.592, 0.608, 0.005 + mw * 0.1);
+        vec2 q = mt / vec2(2.7, 1.7) + s * 13., e = abs(fract(q) - 0.5); float h = nHash(floor(q)), k = 0.16 + 0.26 * fract(h * 37.), patchy = step(0.80, h) * (1. - smoothstep(k, k + 0.02, max(e.x, e.y + (streak - 0.5) * 0.12)));
+        wall *= 1. + patchy * mix(-0.20, 0.20, fract(h * 91.)) * mid; wall = mix(wall, vec3(dot(wall, vec3(0.333))), 0.5 * patchy);
         wall *= 1. - 0.17 * fine * step(nHash(floor(q * 0.5) + 5.), 0.22) * (1. - smoothstep(0.003, 0.006 + mw * 0.12, abs(rough - 0.47)));
         wall = mix(wall, vec3(lum) * vec3(0.62, 0.72, 0.42), 0.42 * smoothstep(1.5, 0.05, y + (rough - 0.5) * 2.6) * smoothstep(0.35, 0.8, streak + 0.15));
       }
-      wall *= mix(0.80, 1., smoothstep(0.0, 0.9, y + (streak - 0.5) * 0.7));  // wilgoć przy ziemi
+      float tide = y - 0.55 - 0.75 * nVal(vec2(mt.x * 0.55, s * 61.)) - 0.10 * rough; wall *= mix(vec3(0.60, 0.585, 0.56), vec3(1.), smoothstep(-0.30, 0.03, tide)); // wilgoć podchodzi od ziemi
+      if (era < 3.5) wall += vec3(0.055, 0.053, 0.050) * mid * exp(-tide * tide / 0.006) * smoothstep(0.35, 0.6, nVal(mt * 3.1)); // biały wykwit soli na granicy zawilgocenia
     } else { // od ulicy: przygaszona biel tynku, zacieki spod dachu, kurz i rozbryzg nad chodnikiem
       wall = mix(wall, wall * vec3(0.80, 0.785, 0.745), smoothstep(0.40, 0.75, lum)); wall *= 0.97 - 0.12 * smoothstep(0.50, 0.9, streak);
       float drip = smoothstep(0.35, 0.80, nVal(vec2(mt.x * 3.3, mt.y * 0.12 + s * 23.))); wall *= 1. - 0.24 * drip * exp(-max(0., floors * M.y - y) / 1.6);
@@ -152,7 +161,7 @@ const COMMON = `
     }
 
     // --- detal wokół okien ---
-    float soft = max(dm.x, dm.y) + 0.012, shade = 0.;
+    float soft = max(dm.x, dm.y) + 0.012, shade = 0., dusk = 0.;
     if (kind < 1.5) {
       if (era < 1.5) {
         if (ground) { // boniowany parter
@@ -161,7 +170,7 @@ const COMMON = `
         } else if (!none && look > 0.28) {
           float m = mid * smoothstep(0.02, 0.0, win), rich = step(0.60, look), first = step(abs(cell.y - 1.), 0.1);
           float frame = rect(p, c, a + 0.17, dm); wall = mix(wall, light, frame * m); shade = max(shade, relief(p, c, a + 0.17, 0.05, soft) * (1. - frame)); wall *= 1. - 0.25 * m * fine * (frame - rect(p, c, a + 0.14, dm));
-          float cy = y1 + 0.30; shade = max(shade, relief(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), 0.20, soft) * (1. - rect(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), dm))); wall = mix(wall, light * 1.03, rect(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), dm) * m); wall *= 1. - 0.34 * m * rect(p, vec2(0., cy - 0.13), vec2(a.x + 0.24, 0.05), dm) * 0.6; // nadproże z cieniem
+          float cy = y1 + 0.30; dusk = eaves(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), 0.26); shade = max(shade, relief(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), 0.20, soft) * (1. - rect(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), dm))); wall = mix(wall, light * 1.03, rect(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), dm) * m); wall *= 1. - 0.34 * m * rect(p, vec2(0., cy - 0.13), vec2(a.x + 0.24, 0.05), dm) * 0.6; // nadproże z cieniem
           if (rich > 0.5 && y1 + 0.85 < M.y + 0.12) { // naczółek trójkątny lub odcinkowy
             float w = a.x + 0.30, k = abs(p.x) / w, arch = fract(look * 7.) > 0.5 ? 1. - k : sqrt(max(0., 1. - k * k)), t = cy + 0.09 + 0.34 * arch, on = first * m * step(k, 1.);
             float body = smoothstep(0., dm.y, p.y - cy - 0.07) * (1. - smoothstep(0., dm.y, p.y - t)); wall = mix(wall, light, body * on); wall *= 1. - 0.24 * on * body * (1. - smoothstep(0.05, 0.05 + dm.y, t - p.y - 0.06) * 0.) * smoothstep(0.05, 0.07, t - p.y);
@@ -169,7 +178,7 @@ const COMMON = `
           if (rich > 0.5) { float pn = rect(p, vec2(0., y0 * 0.5), vec2(a.x, y0 * 0.24), dm) * step(cell.y, 2.5) * m; wall *= 1. + 0.10 * pn; wall *= 1. - 0.22 * fine * (pn - rect(p, vec2(0., y0 * 0.5), vec2(a.x - 0.05, y0 * 0.24 - 0.05), dm) * step(cell.y, 2.5) * m); }
         }
         if (look > 0.45 && fin < 4.5 && cell.y < floors - 0.5) wall *= 1. - 0.20 * mid * smoothstep(0.35, 0.8, streak) * exp(-(p.y < 0.10 ? 0.10 - p.y : 0.10 + M.y - p.y) / 0.5);
-        if (look > 0.45 && fin < 4.5 && cell.y < floors - 0.5) shade = max(shade, max(relief(p, vec2(0., 0.15 + M.y), vec2(50., 0.05), 0.12, soft) * step(cell.y, floors - 2.5), ground ? 0. : relief(p, vec2(0., 0.15), vec2(50., 0.05), 0.12, soft) * (1. - band(p.y, 0.10, 0.20, dm.y))));
+        if (look > 0.45 && fin < 4.5 && cell.y < floors - 0.5) { dusk = max(dusk, max(eaves(p, vec2(0., 0.15 + M.y), vec2(50., 0.05), 0.20) * step(cell.y, floors - 2.5), ground ? 0. : eaves(p, vec2(0., 0.15), vec2(50., 0.05), 0.20))); shade = max(shade, max(relief(p, vec2(0., 0.15 + M.y), vec2(50., 0.05), 0.12, soft) * step(cell.y, floors - 2.5), ground ? 0. : relief(p, vec2(0., 0.15), vec2(50., 0.05), 0.12, soft) * (1. - band(p.y, 0.10, 0.20, dm.y)))); }
         if (!ground && look > 0.45 && fin < 4.5 && cell.y < floors - 0.5) wall *= 1. + mid * (0.12 * band(p.y, 0.10, 0.20, dm.y) - 0.22 * band(p.y, 0.02, 0.09, dm.y)); // gzyms kordonowy
       } else if (era < 2.5 && !ground && !none) {
         float m = mid * smoothstep(0.02, 0., win), fr = rect(p, c, a + 0.15, dm); wall = mix(wall, mix(light, vec3(0.60, 0.53, 0.42), 0.35), fr * m); shade = max(shade, relief(p, c, a + 0.15, 0.08, soft) * (1. - fr)); wall *= 1. - 0.28 * m * fine * (rect(p, c + vec2(0., -0.05), a + 0.19, dm) - fr);
@@ -187,7 +196,7 @@ const COMMON = `
     if (!none && !door && !shop) { // parapet blaszany lub kamienny, pod nim zaciek
       vec3 sill = era < 2.5 && kind < 1.5 ? light * 1.04 : vec3(0.17, 0.165, 0.16) * (fract(look * 9.) > 0.5 ? 1. : 2.6);
       float on = mid * step(0.1, S); wall *= 1. - on * (0.30 * rect(p, vec2(0., y0 - 0.13), vec2(a.x + 0.10, 0.05), dm) + (kind > 1.5 ? 0.22 : 0.12) * step(p.y, y0) * step(abs(p.x), a.x + 0.12) * exp((p.y - y0) * 1.7) * smoothstep(0.35, 0.8, streak));
-      float sl = rect(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), dm); wall = mix(wall, sill, on * sl); shade = max(shade, relief(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), 0.09, soft) * (1. - sl) * step(0.1, S));
+      float sl = rect(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), dm); wall = mix(wall, sill, on * sl); dusk = max(dusk, eaves(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), 0.16) * step(0.1, S)); shade = max(shade, relief(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), 0.09, soft) * (1. - sl) * step(0.1, S));
     }
     // Rury spustowe na granicach przęseł, skrzynki i kratki przy ziemi.
     if (era < 3.5 && M.x > 1. && fin < 4.5 && cell.y < floors - 0.5) {
@@ -203,7 +212,7 @@ const COMMON = `
       vec2 bc = vec2(0., 0.34), q = (p - bc - vec2(-0.12, 0.)) / 0.21; float bx = rect(p, bc, vec2(0.42, 0.29), dm); wall *= 1. - 0.4 * mid * rect(p, bc + vec2(0.05, -0.07), vec2(0.45, 0.3), dm);
       wall = mix(wall, vec3(0.62, 0.62, 0.59) * mix(1., dot(q, q) < 1. ? 0.45 + 0.2 * sin(dot(q, q) * 26.) : 1., fine), bx * mid);
     }
-    gSun = 1. - shade * mid;
+    gSun = 1. - shade * mid; gAmb = (1. - 0.42 * dusk * mid) * (1. + clamp(gRel.y * 0.55, -0.22, 0.22) * (1. - win));
     if (win * mid <= 0.001 && mid > 0.999) return wall;
 
     // --- szyba w głębi ościeża: promień przesuwa się o grubość muru ---
@@ -213,7 +222,8 @@ const COMMON = `
     { // słońce wpada przez otwór: kreśli skośny cień na szybie, świeci na parapet i na jedno ościeże
       vec2 far = (sign(sh + 1e-5) * a + c - p) / (sh + sign(sh + 1e-5) * 1e-4); float t = clamp(min(far.x, far.y), 0., 1.); vec2 hit = p + sh * t; bool side = far.x < far.y;
       float open_ = rect(q + gLs * rec, c, a, dm + 0.02), rim = rect(hit + gLs * rec * t, c, a, dm + 0.02) * (side ? (gLs.x * sh.x < 0. ? min(abs(gLs.x), 1.5) : 0.) : sh.y < 0. ? min(gLs.y, 1.5) : 0.);
-      gSun = mix(gSun, mix(rim, open_, inside), win * mid); }
+      gSun = mix(gSun, mix(rim, open_, inside), win * mid);
+      vec2 in_ = max(vec2(a.x - abs(q.x), y1 - q.y), 0.); gAmb = mix(gAmb, inside * (1. - 0.52 * exp(-in_.y / (rec * 1.5))) * (1. - 0.30 * exp(-in_.x / (rec * 0.8))) + 1. - inside, win * mid); }
     float share = era > 4.5 && era < 5.5 ? 0.42 : 0.36, tone = fract(rnd * 41.3), office = step(4.5, era) * step(era, 5.5), on;
     gRnd = rnd; gDet = mid; gCell = lp; if (office > 0.5) gKind = ${GLASS.OFFICE}.;
     if (door) {
@@ -252,7 +262,6 @@ const COMMON = `
     vec3 frameCol = shop || era > 3.5 ? vec3(0.075, 0.08, 0.085) : fract(rnd * 31.) < 0.18 || fract(s * 11.9) > 0.40 ? vec3(0.68, 0.67, 0.64) : fract(s * 11.9) > 0.16 ? vec3(0.19, 0.105, 0.055) : vec3(0.42, 0.43, 0.41);
     if (ground && !shop && fract(rnd * 5.3) > 0.35 && era < 3.5) { float g = max(step(0.86, fract(q.x / 0.13)), step(0.95, fract((q.y - y0) / 0.55))) * fine; pane *= 1. - 0.75 * g; gGlass *= 1. - g; } // kraty na parterze
     bar *= mid; pane = mix(pane, frameCol, bar); gGlass *= 1. - bar;
-    pane *= 1. - 0.30 * mid * max(smoothstep(0.80, 1.0, lp.y), smoothstep(0.16, 0., lp.x) * 0.7);  // cień nadproża i ościeża
     on = shop ? 1. : lampOn(rnd, share, tone); if (office > 0.5) on = max(on * 0.7, lampOn(h21(vec2(cell.y, floor(cell.x / 6.)) + s * 431.), 0.30, 0.)); if (stairs) on = 0.8 * step(0.35, fract(s * 77.));
     gLamp = shop ? vec3(1., 0.84, 0.60) : gLampTone(tone, office);
     if (!shop) { // pokój za szybą: w mieszkaniu jeden na okno, w biurze jeden na trzy przęsła
@@ -312,7 +321,7 @@ export function createFacadeMaterial() {
       .replace('#include <common>', `#include <common>\n#define KW_WALL\n${HEAD}\n${TEX_GLSL}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${COMMON}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        gWin = gLit = gIn = gKind = gDet = 0.; gSun = 1.; gLs = vec2(0.); if (kwSunDir.w < 0.5 && abs(vWNor.y) < 0.3) { float ln = dot(kwSunDir.xyz, vWNor); if (ln > 0.03) { gLs = vec2(dot(kwSunDir.xz, vec2(-vWNor.z, vWNor.x)), kwSunDir.y) / ln; gLs *= min(1., 4. / length(gLs)); } } gGlass = 1.; gRnd = 0.5; gCell = vec2(0.5); gRoom = vec3(0.); gLamp = mix(vec3(1.0, 0.56, 0.22), vec3(0.95, 0.82, 0.62), step(0.6, fract(vKind.y * 13.7)));
+        gWin = gLit = gIn = gKind = gDet = 0.; gSun = gAmb = 1.; gLs = vec2(0.); if (kwSunDir.w < 0.5 && abs(vWNor.y) < 0.3) { float ln = dot(kwSunDir.xyz, vWNor); if (ln > 0.03) { gLs = vec2(dot(kwSunDir.xz, vec2(-vWNor.z, vWNor.x)), kwSunDir.y) / ln; gLs *= min(1., 4. / length(gLs)); } } gGlass = 1.; gRnd = 0.5; gCell = vec2(0.5); gRoom = vec3(0.); gLamp = mix(vec3(1.0, 0.56, 0.22), vec3(0.95, 0.82, 0.62), step(0.6, fract(vKind.y * 13.7)));
         float style = floor(vKind.x + 0.5);
         // Zacieki i nierówności tynku; przy ziemi ściana ciemnieje.
         vec2 wp = vec2(vWPos.x + vWPos.z, vWPos.y), mt = vec2(dot(vWPos.xz, vec2(-vWNor.z, vWNor.x)), vWPos.y); gRel = vec2(0.); bool flat_ = vWNor.y > 0.5; vec2 tp = flat_ ? vWPos.xz : vec2(mt.x, -mt.y); gdx = dFdx(tp); gdy = dFdy(tp);
@@ -358,9 +367,15 @@ export function createFacadeMaterial() {
             vec2 fr = vec2(0.055, 0.045) * (style > 2.5 ? 0.45 : 1.), lw = w / (r.yw - r.xz);
             frame = 1. - band(lp.x, fr.x, 1. - fr.x, lw.x) * band(lp.y, fr.y, 1. - fr.y, lw.y); frame = max(frame, band(lp.x, 0.5 - fr.x * 0.5, 0.5 + fr.x * 0.5, lw.x)) * detail;
             pane = mix(pane, style > 2.5 ? vec3(0.10, 0.11, 0.12) : fract(vKind.y * 11.9) > 0.35 ? vec3(0.72, 0.71, 0.68) : vec3(0.24, 0.17, 0.12), frame);
-            pane *= 1. - 0.35 * detail * max(smoothstep(0.86, 0.95, lp.y), 1. - smoothstep(0.03, 0.10, lp.x)); gGlass = 1. - frame;
-            vec2 ls = lp + gLs * 0.20 / (M * (r.yw - r.xz)); gSun = mix(1., band(ls.x, 0., 1., lw.x + 0.01) * band(ls.y, 0., 1., lw.y + 0.01), win * detail);
+            gGlass = 1. - frame;
+            gSun = mix(1., nook(lp, M * (r.yw - r.xz), 0.20, lw), win * detail); gAmb = mix(1., gAmb, win * detail); // wnęka 20 cm
           }
+          #ifdef KW_NOOK
+            if (sheer && win > 0.) { // stolarka: ciemna rama i ślemię, szkło we wnęce
+              vec2 sz = M * (r.yw - r.xz), q = min(lp, 1. - lp) * sz, pw = w * M; frame = max(1. - smoothstep(0.065 - pw.x, 0.065 + pw.x, q.x) * smoothstep(0.065 - pw.y, 0.065 + pw.y, q.y), 1. - smoothstep(0.03 - pw.y, 0.03 + pw.y, abs(lp.y - 0.70) * sz.y)) * detail;
+              pane = mix(pane, vec3(0.085, 0.07, 0.055), frame); gGlass = 1. - frame;
+              gSun = mix(1., nook(lp, M * (r.yw - r.xz), KW_NOOK, w / (r.yw - r.xz)), win * detail); gAmb = mix(1., gAmb, win * detail); }
+          #endif
           gRnd = rnd; gDet = detail; gCell = lp; gKind = sheer ? ${GLASS.OFFICE}. : ${GLASS.WINDOW}.; float veil = cover * 0.85 * detail;
           diffuseColor.rgb = mix(sheer ? wall * 0.72 : wall, pane, gWin); gLamp = lt;
           if (abs(vWNor.y) < 0.3) { // za szkłem widać wnętrze: przy ziemi lokale i hole, wyżej biura albo pokoje
@@ -377,12 +392,12 @@ export function createFacadeMaterial() {
         } else if (style < -1.5) { gLit = 1.; }
         else if (abs(vWNor.y) < 0.3) texWall(diffuseColor.rgb, ${TEX.tynk}, mt, max(fwidth(mt.x), fwidth(mt.y)), 0.7, 1.);
         if (uTex > 1.5 && dot(gRel, gRel) > 0.) { gRel *= 1. - gWin; if (!flat_) kwBump = vec3(-vWNor.z * gRel.x, gRel.y, vWNor.x * gRel.x); else { float ca = cos(vFace.y), sa = sin(vFace.y); kwBump = vec3(gRel.x * ca + gRel.y * sa, 0., gRel.x * sa - gRel.y * ca); } }`)
-      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('kwLit = kwSun(kwN);', 'kwLit = kwSun(kwN) * gSun;'))
+      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('kwLit = kwSun(kwN);', 'kwLit = kwSun(kwN) * gSun;').replace('= kwAmbient(kwP, kwN)', '= kwAmbient(kwP, kwN) * gAmb'))
       .replace('#include <opaque_fragment>', `
         vec3 kwEye = normalize(vWPos - cameraPosition); float pa = length(fwidth(kwEye)) * 0.7; // kąt piksela
         outgoingLight = mix(outgoingLight, gRoom, gIn) + gLit * uNight * gLamp * 0.80;
         if (gWin * gGlass > 0.004) { int gk = int(gKind + 0.5); vec3 N = normalize(vWNor);
-          outgoingLight = gReflect(outgoingLight, vWPos, N, gBend(N, gCell, mt, gRnd, GK_B[gk].x, gDet, 1. - smoothstep(0.05, 0.25, fwidth(mt.x) + fwidth(mt.y))), gWin * gGlass, GK_A[gk], pa, kwLit, gDet); }
+          outgoingLight = gReflect(outgoingLight, vWPos, N, gBend(N, gCell, mt, gRnd, GK_B[gk].x, gDet, 1. - smoothstep(0.05, 0.25, fwidth(mt.x) + fwidth(mt.y))), gWin * gGlass * mix(1., gAmb, 0.75), GK_A[gk], pa, kwLit, gDet); }
         #include <opaque_fragment>`);
   };
   return m;

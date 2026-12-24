@@ -19,9 +19,9 @@ const AXIS = (d) => (alongU(d) ? U : V), PLANE = (d, r) => (alongU(d) ? V : U) +
 function litFacade() {
   const m = createFacadeMaterial(), base = m.onBeforeCompile, A = (FRAME.angle * Math.PI) / 180, C = Math.cos(A), S = Math.sin(A);
   const drum = [FRAME.x + DRUM.u * C - DRUM.v * S, FRAME.z + DRUM.u * S + DRUM.v * C].map((v) => v.toFixed(3)).join(', '), t = (k) => TAG[k].toFixed(2);
-  m.customProgramCacheKey = () => 'pkin-kamien-6';
+  m.customProgramCacheKey = () => 'pkin-kamien-7';
   m.onBeforeCompile = (sh) => {
-    base(sh);
+    base(sh); sh.fragmentShader = `#define KW_NOOK 0.16\n${sh.fragmentShader}`; // szyby cofnięte za kamienne ramy
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
       { float h = vWPos.y, tag = vKind.x < -0.5 ? vKind.y : 0., n3 = uNight * uNight * uNight; bool plainS = abs(tag - ${t('PLAIN')}) < 0.05, porch = abs(tag - ${t('PORCH')}) < 0.05, loggia = abs(tag - ${t('LOGGIA')}) < 0.05, globe = tag > 2.9;
         vec3 amber = vec3(1.0, 0.66, 0.30), violet = vec3(0.60, 0.44, 0.98), white = vec3(1.0, 0.90, 0.74);
@@ -185,9 +185,9 @@ export function palacKultury({ worldUniforms }) {
     const n = bare || t1 - t0 < 3.4 ? 0 : Math.max(1, Math.round((t1 - t0) / pitch)), f = (x0, x1, y0, y1, o, e = 0) => strip(d, plane, x0, x1, y0, y1, o, e);
     for (let i = 0; i < n; i++) {
       const t = t0 + ((i + 0.5) * (t1 - t0)) / n;
-      for (const [y0, y1] of [[2.7, 5.2], [6.1, 8.6], [9.5, 11.5]]) c.win(d, plane, t, y0, y1, 2.1, { cols: 2, out: 0.08 });
+      for (const [y0, y1] of [[2.5, 5.2], [6.1, 8.6], [9.5, 11.7]]) c.win(d, plane, t, y0, y1, 2.1, { cols: 2, out: 0.08 });
       for (const y of [5.2, 8.6]) { f(t - 1.05, t + 1.05, y, y + 0.9, 0.14); f(t - 0.8, t + 0.8, y + 0.2, y + 0.7, 0.2); }
-      for (const s of [-1, 1]) { f(t + s * 1.25 - 0.2, t + s * 1.25 + 0.2, 2.5, 11.7, 0.3); f(t + s * 1.55 - 0.1, t + s * 1.55 + 0.1, 2.3, 11.8, 0.16); } f(t - 0.05, t + 0.05, 2.7, 11.5, 0.17);
+      for (const s of [-1, 1]) { f(t + s * 1.25 - 0.2, t + s * 1.25 + 0.2, 2.5, 11.7, 0.3); f(t + s * 1.55 - 0.1, t + s * 1.55 + 0.1, 2.3, 11.8, 0.16); } f(t - 0.05, t + 0.05, 2.5, 11.7, 0.17);
       f(t - 1.75, t + 1.75, 11.7, 12.1, 0.42); f(t - 1.7, t + 1.7, 2.15, 2.5, 0.34);
       c.win(d, plane, t, 13.9, 15.2, 1.5, { cols: 2, out: 0.08 }); for (const s of [-1, 1]) f(t + s * 0.87 - 0.12, t + s * 0.87 + 0.12, 13.7, 15.35, 0.16);
     }

@@ -77,12 +77,42 @@ const stream = new THREE.ShaderMaterial({
       ${OUT}
     }`,
 });
-// Kamienny łeb na cembrowinie (zdjęcia 2 i 3 z parku): obła bryła ok. 0,55 m z grzywą i paszczą zwróconą do wody.
+// Kamienny łeb lwa na cembrowinie (zdjęcia 2 i 3 z parku), ok. 0,7 m długości. Kształt to obwiednia elipsoid widzianych ze środka głowy: x, y, z środka i trzy promienie; −x to pysk.
+const LION = [
+  [-0.05, 0.08, 0, 0.46, 0.46, 0.44], [0.16, 0.08, 0, 0.36, 0.80, 0.78], [0.42, 0.00, 0, 0.56, 0.66, 0.68],   // czaszka, kryza wokół twarzy, tył grzywy
+  [-0.46, 0.03, 0, 0.36, 0.23, 0.30], [-0.76, 0.17, 0, 0.09, 0.08, 0.13], [-0.46, 0.22, 0, 0.36, 0.12, 0.11], // górna szczęka, nos, grzbiet nosa
+  [-0.66, 0.00, 0.14, 0.17, 0.15, 0.16], [-0.66, 0.00, -0.14, 0.17, 0.15, 0.16],                              // poduszki pyska
+  [-0.40, -0.40, 0, 0.34, 0.14, 0.24], [-0.16, -0.12, 0.30, 0.28, 0.26, 0.20], [-0.16, -0.12, -0.30, 0.28, 0.26, 0.20], // żuchwa, policzki
+  [-0.36, 0.37, 0.20, 0.14, 0.07, 0.15], [-0.36, 0.37, -0.20, 0.14, 0.07, 0.15],                              // łuki brwiowe
+  [0.02, 0.60, 0.42, 0.10, 0.17, 0.15], [0.02, 0.60, -0.42, 0.10, 0.17, 0.15],                                // uszy schowane w grzywie
+];
+let headGeo;
+function headShape() {
+  if (headGeo) return headGeo;
+  const raw = new THREE.IcosahedronGeometry(1, 14); raw.deleteAttribute('uv'); raw.deleteAttribute('normal');
+  const g = mergeVertices(raw, 1e-4), p = g.attributes.position, v = new THREE.Vector3(), tone = [], bell = (d, w) => Math.exp(-(d * d) / (w * w)), step = THREE.MathUtils.smoothstep;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize(); let sum = 0;
+    for (const [cx, cy, cz, a, b, c] of LION) { // dalszy punkt przecięcia promienia z elipsoidą, łączenie miękkim maksimum
+      const A = (v.x / a) ** 2 + (v.y / b) ** 2 + (v.z / c) ** 2, B = (v.x * cx) / (a * a) + (v.y * cy) / (b * b) + (v.z * cz) / (c * c), C = (cx / a) ** 2 + (cy / b) ** 2 + (cz / c) ** 2 - 1, D = B * B - A * C;
+      if (D > 0) sum += Math.exp(((B + Math.sqrt(D)) / A) * 26);
+    }
+    let t = sum > 0 ? Math.log(sum) / 26 : 0.3, dark = 1; const x = v.x * t, y = v.y * t, z = v.z * t, az = Math.abs(z), side = Math.hypot(y - 0.05, z);
+    const eye = bell(Math.hypot((x + 0.42) * 0.8, y - 0.25, az - 0.20), 0.085), jaws = bell(y + 0.17 - 0.25 * (x + 0.4), 0.085) * step(-x, 0.22, 0.42) * (1 - step(az, 0.20, 0.30));
+    t -= 0.075 * eye; t += 0.040 * bell(Math.hypot(x + 0.43, y - 0.245, az - 0.20), 0.042); dark *= 1 - 0.55 * eye;    // oczodoły i gałki
+    t -= 0.24 * jaws; dark *= 1 - 0.70 * jaws;                                                                          // otwarta paszcza
+    const nose = bell(Math.hypot(x + 0.83, y - 0.13, az - 0.065), 0.035), split = bell(z, 0.022) * step(-x, 0.62, 0.74) * (y < 0.1 && y > -0.14 ? 1 : 0); t -= 0.035 * nose + 0.03 * split; dark *= 1 - 0.6 * nose - 0.4 * split;
+    const mane = step(side, 0.40, 0.56) * step(x, -0.24, -0.04) + step(x, 0.16, 0.34) * (1 - step(side, 0.40, 0.56)), a = Math.atan2(z, y - 0.05), run = side + x * 0.9;                       // pukle biegną od twarzy na zewnątrz i do tyłu
+    const lock = 0.72 * Math.sin(a * 15 + 2.4 * Math.sin(run * 5.5 + a * 2)) + 0.45 * (1 - step(x, 0.05, 0.35)) * Math.sin(a * 27 - 2 * Math.sin(run * 8 + a * 3)); t += Math.min(1, mane) * 0.046 * lock * step(side, 0.06, 0.30); dark *= 1 - 0.50 * Math.min(1, mane) * step(-lock, 0.05, 0.9);
+    p.setXYZ(i, v.x * t, v.y * t, v.z * t); tone.push(dark);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(tone.flatMap((k) => [0.56 * k, 0.515 * k, 0.45 * k]), 3)); g.computeVertexNormals();
+  return (headGeo = g);
+}
 function lion(x, z, a) {
-  const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, v = new THREE.Vector3(), c = Math.cos(a), s = Math.sin(a);
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const b = 1 + 0.10 * Math.sin(v.z * 9 + v.y * 4) * (v.x > -0.2 ? 1 : 0.3) + 0.07 * Math.sin(v.y * 11 + v.x * 7); // −x to pysk
-    const mouth = Math.exp(-((v.x + 0.92) ** 2 + (v.y + 0.12) ** 2 * 3 + v.z ** 2 * 2) * 7) * 0.45, X = (v.x * b + mouth) * 0.31, Y = Math.max(-0.02, v.y * b * 0.23 + 0.15 + 0.05 * v.x), Z = v.z * b * 0.21; p.setXYZ(i, x + X * c - Z * s, RIM + Y, z + X * s + Z * c); }
-  g.deleteAttribute('uv'); g.deleteAttribute('normal'); const q = mergeVertices(g, 1e-3); q.computeVertexNormals(); return paint(q, 0.60, 0.555, 0.49);
+  const g = headShape().clone(), p = g.attributes.position, c = Math.cos(a), s = Math.sin(a);
+  for (let i = 0; i < p.count; i++) { const X = p.getX(i) * 0.46, Y = Math.max(-0.03, p.getY(i) * 0.40 + 0.25), Z = p.getZ(i) * 0.40; p.setXYZ(i, x + X * c - Z * s, RIM + Y, z + X * s + Z * c); }
+  g.computeVertexNormals(); return g.toNonIndexed();
 }
 
 // Fontanna sprzed Pałacu Kultury (zdjęcie z 23.09.2026, docs/referencje-palac.md): cokół, cztery klęczące figury, żłobkowana czasza i trzon z mniejszą czaszą; szczyt ok. 5,4 m.
@@ -130,7 +160,7 @@ export function buildFountains(city) {
     const jet = (x, y, z, vx, vy, vz, m, spread, low = WATER, size = 1) => { const life = (vy + Math.sqrt(vy * vy + 2 * G * (y - low))) / G; for (let i = 0; i < m; i++) { P.push(x, y, z); V.push(vx + (rnd() - 0.5) * spread, vy * (0.93 + rnd() * 0.1), vz + (rnd() - 0.5) * spread); T.push(rnd(), life * (0.96 + rnd() * 0.05), size); } };
     const flow = (x, y, z, vx, vy, vz) => { const life = (vy + Math.sqrt(vy * vy + 2 * G * (y - WATER))) / G, N = 26, base = S.p.length / 3, w = rnd() * 50; for (let k = 0; k <= N; k++) for (const q of [-1, 1]) { S.p.push(x, y, z); S.v.push(vx, vy, vz); S.s.push(q, k / N, life, w); if (k < N && q > 0) { const o = base + 2 * k; S.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } };
     if (lions) { // dwanaście strug (liczba oszacowana) spotyka się w białym obłoku pośrodku
-      for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), vy = 6.6, y = RIM + 0.17, life = (vy + Math.sqrt(vy * vy + 2 * G * (y - WATER))) / G, v = (f.r - 2.9) / life; flow(f.x + c * (f.r - 0.5), y, f.z + s * (f.r - 0.5), -c * v, vy, -s * v); jet(f.x + c * (f.r - 0.5), y, f.z + s * (f.r - 0.5), -c * v, vy, -s * v, 70, 0.45); }
+      for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), vy = 6.6, y = RIM + 0.17, life = (vy + Math.sqrt(vy * vy + 2 * G * (y - WATER))) / G, v = (f.r - 2.9) / life; flow(f.x + c * (f.r - 0.56), y, f.z + s * (f.r - 0.56), -c * v, vy, -s * v); jet(f.x + c * (f.r - 0.56), y, f.z + s * (f.r - 0.56), -c * v, vy, -s * v, 70, 0.45); }
       jet(f.x, WATER, f.z, 0, 8.2, 0, 1000, 2.8); jet(f.x, WATER, f.z, 0, 7.4, 0, 260, 2.3, WATER, 12); jet(f.x, WATER, f.z, 0, 5.4, 0, 300, 4.2, WATER, 15); jet(f.x, WATER, f.z, 0, 3.2, 0, 180, 7.5, WATER, 14);
       continue;
     }
