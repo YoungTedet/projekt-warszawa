@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildBuildings } from './buildings.js';
 import { buildSigns } from './signs.js';
 import { buildWires } from './wires.js';
@@ -57,6 +58,33 @@ export class World {
       };
       run();
     });
+  }
+  // Po zbudowaniu miasta łączy nawierzchnie sąsiednich kafli (n × n) w jedną siatkę na warstwę.
+  // Same nawierzchnie to ponad 700 wywołań rysowania; po połączeniu kilka razy mniej, a wygląd bez zmian.
+  async joinGround(n = 3) {
+    const blocks = new Map();
+    for (const group of this.scene.children) {
+      const at = /^kafel (-?\d+),(-?\d+)$/.exec(group.name); if (!at) continue;
+      for (const m of group.children) {
+        if (!m.isMesh || m.isInstancedMesh || m.userData.lod || !(m.renderOrder < 0 || m.renderOrder === 1)) continue;
+        const key = `${Math.floor(at[1] / n)},${Math.floor(at[2] / n)}`, layer = `${m.renderOrder}|${m.material.uuid}`;
+        if (!blocks.has(key)) blocks.set(key, new Map());
+        const layers = blocks.get(key); if (!layers.has(layer)) layers.set(layer, []);
+        layers.get(layer).push(m);
+      }
+    }
+    for (const [key, layers] of blocks) {
+      const out = new THREE.Group(); out.name = `nawierzchnie ${key}`; const old = [];
+      for (const list of layers.values()) {
+        const g = list.length > 1 && mergeGeometries(list.map((m) => m.geometry)); if (!g) continue;
+        const m = new THREE.Mesh(g, list[0].material); m.name = list[0].name; m.renderOrder = list[0].renderOrder; m.receiveShadow = list[0].receiveShadow; m.matrixAutoUpdate = false;
+        out.add(m); old.push(...list);
+      }
+      if (!old.length) continue;
+      out.matrixAutoUpdate = false; this.scene.add(out);
+      for (const m of old) { m.removeFromParent(); m.geometry.dispose(); }
+      await new Promise((r) => setTimeout(r, 0));
+    }
   }
   buildTile(key) {
     const tile = this.city.tiles[key], group = new THREE.Group();

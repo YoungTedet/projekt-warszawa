@@ -37,6 +37,10 @@ Aplikacja nigdy nie odpytuje API.
 - `src/skate/` – `skater.js` (fizyka deski i trików, bez DOM), `tricks.js` (nazwy, punkty, lista wyzwań), `rider.js` (postać i deska), `session.js` (klawisze, kamera, wskaźniki, dźwięk). Miejscówka: `config/skate.js`. `zagroda.js` – skatepark Zagroda (obrys OSM, rampy, pady; jeden opis dla fizyki, kolizji i rysowania), `edges.js` – wszystkie krawędzie do ślizgu.
 - `src/traffic/` – `network.js` (graf dróg, torów i chodników), `traffic.js` (auta, tramwaje, piesi, światła; działa w Node), `models.js` (pojazdy), `render.js` (instancje). `src/people/` – `figure.js` (postać ze stawami), `crowd.js` (tłum animowany w shaderze; `v` = −1 oznacza postać siedzącą), `idlers.js` (goście ogródków i czekający na przystankach, stała pula obsadzająca najbliższe miejsca).
 - `src/data/props.js` i `street.js` – wyposażenie ulic: prawdziwe z OSM, a ogródki i miejscówka wymyślone. `src/world/`: `details.js` (gzymsy, dachy spadziste), `balconies.js`, `signs.js` (witryny z wnętrzem, szyldy, markizy), `wires.js` (trakcja), `parts.js` (klocki modeli).
+- Ulica z bliska: `src/data/streetscape.js` (krawężniki, znaki, tablice, włazy), `src/world/street.js` (wyposażenie), `print.js` (atlas nadruków), `hedge.js` (żywopłoty).
+- Elewacje: `src/data/facades.js` opisuje ściany brył: `f` strona (ulica/podwórko), `e` epoka, `fl` kondygnacje, `ad` adres, `rm` dach, `m` mansarda; poprawki ze zdjęć w `KNOWN`. Atrybut `aFace` czyta `facade.js`; siatki bez niego (detale landmarków) idą starszą ścieżką shadera.
+- Pojazdy: `src/world/vehicle.js` (materiał i narzędzia), `cars.js` (`TYPES`, `CarFleet`, `parkedCars`, wspólne dla zaparkowanych i jadących). Nowe auto = wpis w `TYPES` i `KINDS`. Ulice z gęstszym ruchem wyznacza `onMain` w `network.js`.
+- Dalekie tło: `config/far.js`, `src/world/far.js`, `far-mesh.js`, `far-landmarks.js`, dane `public/data/far.bin` (`npm run data:far`). Pierwszy pas używa `buildBuildings` i `buildTrees`, więc zmiany tam widać też w tle.
 - `src/data/shops.js` – prawdziwe miejsca i branże lokali z OSM pod zmyślonymi nazwami; stała sieć ma stały odpowiednik w `CHAINS` (Żabka → Ropucha). Prawdziwe marki nie mogą trafić do `city.json`. Zapis: `sh` w bryle (czwórki x, z, kąt·1000, numer w `city.names`), więc lokal znika razem z bryłą zastąpioną landmarkiem. Odświeżenie samych lokali: `node scripts/fetch-osm.mjs shops`.
 - `src/post.js` – etap końcowy: AO z głębi, poświata, korekcja barw. `quality.js` wyłącza AO na najniższej rozdzielczości. `src/geo/grid.js` – siatki przyspieszające budowanie danych.
 - `src/landmarks/decor/` – detale landmarków, których nie zapiszą bryły (`rzezbiarz.js` = narzędzie, `iglica.js`, `zagroda.js`, `plac-centralny.js`…); `src/landmarks/skorki.js` i `decor/skorki.js` – elewacje nakładane na bryły z OSM; źródła zdjęć w `docs/referencje-*.md`; `src/audio.js` – dźwięk syntezowany.
@@ -60,7 +64,10 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 ## Zasady, które łatwo zepsuć
 
 - **Nawierzchnie** leżą na y = 0 i nie zapisują głębi. Kolejność wyznacza `LAYERS` w `ground.js` (`renderOrder`). Nie podnoś warstw o milimetry, bo zaczną migotać.
-- **Ziemia nie zasłania**, więc nic nie może schodzić poniżej y = 0.
+- **Ziemia nie zasłania**, więc nic nie może schodzić poniżej y = 0. Jedyny wyjątek to niecki Zagrody (`PITS`): niewidoczna maska głębi z otworami (`decor/zagroda.js`) i `pit` w kolizjach.
+- **Krawężnik** jako jedyna nawierzchnia zapisuje głębię. Murki mają min. 0,45 m, bo niższe dawały przenikanie w teście chodzenia.
+- **Liczba obiektów** kosztuje więcej niż rozdzielczość. Po wczytaniu `World.joinGround()` łączy nawierzchnie w bloki 3 × 3 kafle; nowa nawierzchnia musi mieć te same atrybuty w każdym kaflu, inaczej się nie połączy.
+- **Pętle po długości ściany** muszą znieść ścianę zerowej długości (NaN zawiesza kartę).
 - **Cienie**: okno przesuwa się skokami (`sky.update`), a mapa cieni liczy się co drugą klatkę (`sky.touch()`), bo pojazdy i ludzie się ruszają.
 - **Wzory w shaderach** muszą zanikać z odległością (`fade()` w `surface.js`, `detail` w `facade.js`), inaczej migoczą.
 - **Daleki plan**: `userData.lod` na siatce i `World.updateLod()` podmieniają drzewa na prostsze i chowają auta.
@@ -72,6 +79,8 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 ## Deskorolka: gdzie jest trudność
 
 Wszystkie progi są w `TUNE` (`src/skate/skater.js`): okno idealnego wybicia, tolerancja łapania deski, kąt lądowania, chwyt i balans na krawędzi. Strony (frontside, backside) liczymy dla ustawienia regular i odwracamy po zmianie na switch. Nowa sztuczka z obrotem deski to wpis w `FLIPS`. Po zmianie progów uruchom `npm run test:skate`: bot sprawdza, że dobre wyczucie wychodzi, a złe kończy się glebą.
+
+Quarter bez W oddaje na rampę, z W przelatuje na drugą stronę (`coping` z `slope()`). `TUNE.buffer` i `TUNE.coyote` wybaczają drobne spóźnienia. Zagroda stoi według rzutu architektów: `docs/referencje-zagroda.md`; zmiana układu w `src/skate/zagroda.js` zmienia naraz fizykę, kolizje i obraz.
 
 ## Jak dodać landmark
 

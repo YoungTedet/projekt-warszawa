@@ -40,7 +40,14 @@ Otwórz adres wypisany w terminalu. `npm run data` można pominąć, bo gotowy p
 | E | nad krawędzią lub poręczą: 50-50 albo boardslide, zależnie od ustawienia deski; balans A / D |
 | E + W lub S | W lub S naciśnięte dopiero w locie: nosegrind i noseslide albo 5-0 i tailslide |
 | Q | manual (z W: nose manual), balans W / S; łączy triki w jedną linię |
+| S + A lub D | przy prędkości: powerslide, czyli szybkie hamowanie bokiem |
+| W na rampie | z W przelatujesz nad krawędzią, bez W wracasz na rampę |
+| Spacja lub W po glebie | szybsze wstanie |
 | R / T | powrót na start / ustawienie startu w tym miejscu |
+
+Spację można przytrzymać jeszcze przed lądowaniem, żeby od razu naładować następne ollie. E można trzymać wcześniej, zanim deska dotknie krawędzi.
+
+Pad (układ Xbox): lewa gałka skręca, RT odpycha, LT hamuje, A to ollie, X kickflip, B heelflip, LB shove-it, Y ślizg, RB manual, krzyżak w górę 360 flip, w lewo varial kickflip, w dół grab. Prawa gałka obraca kamerę, Start wraca na start, Back go ustawia.
 
 W Zagrodzie rampy działają jak prawdziwe: pod górę tracisz prędkość, a rozpęd wyrzuca z krawędzi w powietrze.
 
