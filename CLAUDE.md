@@ -10,7 +10,7 @@ Interfejs i komentarze po polsku. Dane wyłącznie z OpenStreetMap; niczego nie 
 | `npm run data` | pobiera OSM (`data:fetch`) i buduje `public/data/city.json` (`data:build`) |
 | `npm run data:build` | sama normalizacja, bez sieci (po zmianie `normalize.js`) |
 | `npm run dev` / `npm run build` | serwer deweloperski / wersja produkcyjna |
-| `npm test` | wszystkie testery po kolei; osobno: `test:geometry`, `test:walk`, `test:skate`, `test:traffic` (można równolegle) |
+| `npm test` | wszystkie testery po kolei; osobno: `test:geometry`, `test:walk`, `test:skate`, `test:traffic`, `test:domy` (można równolegle) |
 | `npm run inspect` | krótkie podsumowanie surowych danych: zasięg ulic, tagi, najwyższe budynki |
 
 Nie wczytuj `data/raw/osm.json` ani `public/data/city.json` do kontekstu (megabajty). Pisz skrypty wypisujące podsumowania.
@@ -112,6 +112,43 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - **Rampy**: bryła z polem `ramp(x, z)` = wysokość powierzchni. `floor()` po niej prowadzi, `slope()` daje nachylenie, a ścianą jest tylko z boku. Chodzenie i deska używają tego samego.
 - **Kolizje**: krok w `move()` musi być krótszy niż promień gracza.
 - Panel przeglądarki w tle dusi `requestAnimationFrame`; wydajność mierz czasem `render()` + `readPixels()`, a nie liczbą klatek.
+
+## Zasady z ostatnich etapów (grudzień 2026)
+
+- Postawy ślizgu są w `STANCE` (`src/skate/pose.js`, klucz = id z `GRINDS`), manuali w `manualPose()`. Nowy ślizg = wpis w `GRINDS` i `STANCE`.
+- Styk ciała z ziemią przy glebie liczy `Rider.settle()` ze skrajnych wierzchołków siatki (`touchPoints`). Po zmianie ubrania deskorolkarza popraw tę listę; pilnuje tego `ride-test.mjs`. `fall.more` wydłuża leżenie przy szybkiej glebie, klatki w `fall.js` są pisane dla `more = 0`.
+- Nowa tekstura: plik 1024 × 4096 (format w `docs/tekstury.md`), wpis na końcu `LAYERS` w `textures.js`; numery warstw są wpisane w `surface.js`, więc kolejności nie zmieniaj.
+- `kwSun` w `light.js` wygasza słońce na ścianach prawie równoległych do promieni; właściwe cienie liczy `kwSunFull`.
+- Na bokach krawężników faktury licz z `kp` (`surface.js`), nie z `gp`, bo zostają pionowe smugi.
+- Po usunięciu pola z atlasu reklam sprawdź nazwy (`nazwy.mjs`): nieznana nazwa nie daje błędu, tylko losowy plakat. Fakty na reklamach muszą mieć wpis w `docs/grafiki.md`; marki są zmyślone. `src/data/grafiki.js` jest generowany.
+- Menu (`src/ui/menu.js`) samo buduje podpowiedzi w stopce według ostatnio użytego urządzenia; `redraw()` nie może przewijać listy ani tworzyć przycisków od nowa.
+- Oznaczenie `cost` w `src/graphics.js` musi wynikać z pomiaru czasu karty, pary na przemian; czas `render` + `readPixels` pod obciążeniem kłamie.
+- Tryb automatyczny mierzy dopiero po `settled` i wczytaniu tekstur; do zrzutów i pomiarów ustaw `__app.graphics.use('wysoka')`.
+- Schody dla deski: `collision.stairs(x, z, y)`. Stopnie to kawałki podziemi z `ramp.n` lub `ramp.carry`, bryły ze `stairs: true` i opcja `stairs` w `createKit`. Nowe schody bez znacznika są dla deski pochylnią.
+- `src/skate/rails.js` – poręcze przy schodach (`y` na początku, `y2` na końcu). Po zmianie poręczy lub schodów popraw je tam i uruchom `npm run test:skate` oraz `node scripts/grind-test.mjs`.
+- `src/skate/stand.js` – miejsce i kierunek po glebie lub wejściu na deskę; `enter`, `leave` i znacznik niosą wysokość.
+- `levels.gaps` w `plan.js` to balustrady schodów ruchomych: wycinają z kolizji tylko pokryty nimi kawałek ściany.
+- Wsiadanie: `boarding.js` prowadzi pasażera także w środku pojazdu (stan `inside`, metoda `ride`); miejsca to listy z `crew.js`, podstawiane przez `board.crew` w `crowd.js`. W testach w Node ten stan nie powstaje, więc zmiany w nim trzeba sprawdzić w grze.
+- Nowe pole osoby w `walkers.js` dopisz też do `BLANK`. `Walkers.wet()` liczy zapas także na krawędzi peronu i pasów, `Ground.at()` tego nie robi.
+- `stride()` w `crowd.js` pilnuje, żeby stopa podporowa się nie ślizgała; przesunięcie obrazu `ox`, `oz` dodaje tylko tłum uliczny (`glide`), bo w metrze `a.x` jest stanem ruchu.
+- Nowe pole auta, tramwaju lub pieszego dopisz do `CAR`, `TRAMCAR` (`traffic.js`) albo `BLANK` (`walkers.js`); dopisywane w locie spowalnia każdy odczyt.
+- `CollisionWorld.room` i `Ground.spot` pamiętają wynik dla pól 0,5 m. Bryły dodawaj przez `add`, a po dodaniu nie zmieniaj ich obrysu; `off` wolno przełączać.
+- `sim.seen` rozstrzyga, gdzie coś może się pojawić lub zniknąć; `sim.sighted` (pamięta wynik 6–9 klatek) służy tylko do rzadszego liczenia.
+- Materiały dodane po wczytaniu miasta przygotuj przez `world.warm(renderer, camera, post.main)`, inaczej pierwszy widok zatnie grę.
+- `traffic-test.mjs` ma opcje `--po-kolei` i `--kadr`; po zmianie w ruchu lub u pieszych uruchom też `--kadr`.
+- `LightMaps.lamps()` zbiera też oprawy landmarków: siatka z `lampMaterial`, która nie jest instancjami, świeci na otoczenie wierzchołkami o R > 2 (wysokość 2,2–13 m). Materiał rozpoznaje po tekście `bool head = vColor.r > 2.` w `furniture.js`; po jego zmianie popraw `glowing()` w `light.js`.
+- Smugi latarni na nawierzchni to piąta liczba w `GLOSS` (`surface.js`); licz je z prawie płaskiej normalnej `Ns`, bo pełna faktura iskrzy w ruchu.
+- Kamień Pałacu: płytki dostają ściany rozpoznane po kolorze wierzchołka (`mur` w `decor/palac-kultury.js`), więc po zmianie `STONE`, `RIB` lub `TRIM` sprawdź próg.
+- Domy Centrum: `src/data/domy-centrum.js` to jeden spis najemców, lokali, plansz i szyldów. Reklama może tam wisieć tylko dla sklepu z tego samego budynku (`npm run test:domy`). Po zmianie lokali uruchom `npm run data:build`.
+- Marki są parodiami: ta sama sieć ma wszędzie tę samą nazwę i znak (`ZNAK`, `MARKI`), a tabela jest w `docs/grafiki.md`.
+- `src/data/grafiki.js` jest generowany: zmieniaj `scripts/grafiki/spis.json` i `grafiki-dane.js`, potem `python3 scripts/grafiki/atlas.py`. Surowe obrazy leżą poza gitem w `robocze/grafiki`.
+- Siatki na ścianach domów: `SIATKI` w `grafiki-dane.js`, rysuje `decor/siatki.js`; przy balkonach odstęp 1,35 m.
+- W jednoliniowych pętlach i shaderach nie wstawiaj komentarza `//`, bo połknie resztę linii.
+- Wysokość lądowania: `TUNE.maxDrop` (6 m od wybicia do ziemi), a `s.deep` (0–1) zwęża kąty i pogłębia ugięcie od ok. 3,6 m spadania. `TUNE.tuck` to wzrost skulonego jeźdźca przy opadaniu poniżej ulicy; od niego zależy, czy mieści się pod nadprożem przejścia.
+- `hallSpots` w `light.js`: szklane hole (`lobby`) dopisuje `decor/skorki.js`, nocą świecą na chodnik.
+- Barwę asfaltu ustala mnożnik na początku `asphalt` w `surface.js`, a nie kolor `road`, bo b/r wierzchołka niesie zużycie.
+- `src/skate/leap.js` – pomoc przy skoku nad schodami: próbne loty liczą dobrą prędkość z geometrii, `leap` w `LEVELS` to [odległość od krawędzi, najsłabsze wybicie], `LEAST` najmniejsza część potrzebnej prędkości. Działa tylko tam, gdzie `collision.stairs()` zna stopnie.
+- Sieci sklepów: `src/data/sieci.js` (wzorzec z OSM → nazwa, kolory, znak); znaki rysuje `scripts/grafiki/parodie.py`, a reklamę w witrynie wskazuje `MARKI` w `grafiki-dane.js`.
 
 ## Deskorolka: gdzie jest trudność
 
