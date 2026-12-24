@@ -1,4 +1,5 @@
 import { readProps, readSlabs, PROP } from '../data/props.js';
+import { benchSeat, CHAIR } from './siedziska.js';
 import { inPolygon } from '../geo/polygon.js';
 import { Ground, YARD } from './podloze.js';
 import { MEADOWS } from './dogs.js';
@@ -30,12 +31,17 @@ export function planScenes(city, collision, stops = []) {
   const slabs = tiles.flatMap((t) => readSlabs(t.slabs)), floor = (x, z) => slabs.find((q) => inPolygon(x, z, [q.ring]))?.h ?? 0;
   for (const t of tiles) for (const p of readProps(t.props)) {
     const s0 = rnd(p.x, p.z);
-    if (p.type === PROP.CAFE) { const n = s0 < 0.2 ? 0 : s0 < 0.45 ? 1 : s0 < 0.85 ? 2 : 3; for (let k = 0; k < n; k++) { const f = p.a - (((k * 2) % 4 + (k > 1 ? 1 : 0)) * Math.PI) / 2 - Math.PI / 4, s = rnd(p.x + k, p.z); add(p.x + Math.cos(f) * 0.76, p.z + Math.sin(f) * 0.76, f + Math.PI, n > 1 ? some(['sitTalk', 'sitDrink', 'sitTalk', 'sit'], s * 7) : some(['sitPhone', 'sitDrink', 'sitPhone'], s * 5), s, { fit: undefined }); } }
+    if (p.type === PROP.CAFE) { const n = s0 < 0.2 ? 0 : s0 < 0.45 ? 1 : s0 < 0.85 ? 2 : 3; for (let k = 0; k < n; k++) { const f = p.a - (((k * 2) % 4 + (k > 1 ? 1 : 0)) * Math.PI) / 2 - Math.PI / 4, s = rnd(p.x + k, p.z); add(p.x + Math.cos(f) * CHAIR.r, p.z + Math.sin(f) * CHAIR.r, f + Math.PI, n > 1 ? some(['sitTalk', 'sitDrink', 'sitTalk', 'sit'], s * 7) : some(['sitPhone', 'sitDrink', 'sitPhone'], s * 5), s, { fit: undefined }, floor(p.x, p.z) + CHAIR.up); } }
     if (p.type === PROP.SHELTER && !stops.some((q) => Math.hypot(q.cx - p.x, q.cz - p.z) < 24)) for (let k = 0, n = 2 + Math.floor(s0 * 4); k < n; k++) {
       const base = floor(p.x, p.z), u = (rnd(p.x + k, 3) - 0.5) * 6, v = 0.7 + rnd(p.z + k, 5) * 1.1, c = Math.cos(p.a), s = Math.sin(p.a), x = p.x + u * c - v * s, z = p.z + u * s + v * c, q = rnd(p.x + k, p.z + 2); // przód wiaty to lokalna oś +z
       if (floor(x + Math.sign(-s) * 0.2, z + Math.sign(c) * 0.2) === base) add(x, z, p.a + Math.PI / 2 + (rnd(k, p.x) - 0.5) * 2.2, some(['wait', 'phone', 'phone', 'wait', 'bag', 'crossed', 'idle', 'call'], q * 3), q, {}, base);
     }
-    if (p.type === PROP.BENCH) { const side = (rnd(p.z, 1) > 0.5 ? 1 : -1) * Math.PI / 2, n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2; if (!n) seats.push({ x: p.x - Math.cos(p.a + side) * 0.06, z: p.z - Math.sin(p.a + side) * 0.06, a: p.a + side }); /* wolna ławka: może na niej usiąść przechodzień */ for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(p.x + Math.cos(p.a) * u - Math.cos(p.a + side) * 0.06, p.z + Math.sin(p.a) * u - Math.sin(p.a + side) * 0.06, p.a + side + (n > 1 ? (k ? -0.3 : 0.3) * Math.sign(side) : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s); } }
+    if (p.type === PROP.BENCH) { // siedzi się przodem do +z ławki z oparciem; tam, gdzie nogi trafiłyby w ścianę, nikt nie siada
+      const base = floor(p.x, p.z), n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2, legs = (b) => [-0.38, 0, 0.38].every((u) => !collision.hits(p.x + Math.cos(p.a) * u + Math.cos(b.a) * 0.45, p.z + Math.sin(p.a) * u + Math.sin(b.a) * 0.45, base + 0.5, 0.1, 0.6));
+      const flip = rnd(p.z, 1) <= 0.5, b = [benchSeat(p, flip), benchSeat(p, !flip)].find(legs); if (!b) continue; const x = p.x - Math.cos(b.a) * b.deep, z = p.z - Math.sin(b.a) * b.deep;
+      if (!n && !base) seats.push({ x, z, a: b.a }); // wolna ławka: może na niej usiąść przechodzień
+      for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(x + Math.cos(p.a) * u, z + Math.sin(p.a) * u, b.a + (n > 1 ? (k ? -0.3 : 0.3) * b.side : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s, {}, base); }
+    }
   }
 
   // Budka z kebabem: obsługa, kolejka i jedzący przy stolikach, także nocą.
@@ -85,12 +91,12 @@ export function planScenes(city, collision, stops = []) {
     const at = (u, v, turn, clip, s, opt, y = 0) => { if (!clear(u, v)) return; const [x, z] = toWorld(u, v); add(x, z, A + turn, clip, s, opt, y); }, board = (u, v, turn, s) => { const [x, z] = toWorld(u, v); props.push({ kind: 'board', x, z, ang: A + turn, tint: s }); };
     const kid = (k) => ({ age: 0.24 + rnd(k, 3) * 0.12, woman: rnd(k, 4) < 0.25, fit: rnd(k, 5) < 0.55 ? 'jeans' : 'shorts', with: rnd(k, 6) < 0.55 ? ['cap'] : [], without: [...STILL, 'hat', 'sun'] });
     // Siedzący mają biodra 30 cm od przedniej krawędzi; deski leżą za ławką, żeby nie wchodziły na linię jazdy.
-    ['sitTalk', 'sit', 'sitDrink', 'sitPhone', 'sitTalk', 'sitLegs', 'sit'].forEach((clip, k, l) => { const u = b0 + 1 + ((b1 - b0 - 2) * (k + rnd(k, 7) * 0.5)) / (l.length - 0.5); at(u, bv + 0.3, N, clip, rnd(k, 8), kid(k), bh - 0.45); if (k % 3 === 0) board(u + 0.2, BENCHES[0][3] + 0.35, 0.3, rnd(k, 8)); });
+    ['sitTalk', 'sit', 'sitDrink', 'sitPhone', 'sitTalk', 'sitLegs', 'sit'].forEach((clip, k, l) => { const u = b0 + 1 + ((b1 - b0 - 2) * (k + rnd(k, 7) * 0.5)) / (l.length - 0.5); at(u, bv + 0.3, N, clip, rnd(k, 8), kid(k), bh - 0.435); if (k % 3 === 0) board(u + 0.2, BENCHES[0][3] + 0.35, 0.3, rnd(k, 8)); });
     // Trawnikowa ławka patrzy na taras, dwie krótkie przy pawilonie na boiska.
     { const [c0, c1, , cv, ch] = BENCHES[1]; ['sitDrink', 'sitTalk', 'sitPhone'].forEach((clip, k) => at(c0 + 1 + (k * (c1 - c0 - 2)) / 2, cv - 0.3, -N, clip, rnd(k, 14), {}, ch - 0.45)); }
     BENCHES.slice(2).forEach(([u0, , v0, v1, h], j) => ['sitPhone', 'sitTalk'].slice(0, 2 - j).forEach((clip, k) => at(u0 + 0.22, v0 + ((k + 1) * (v1 - v0)) / 3, Math.PI, clip, rnd(k + j * 4, 15), {}, h - 0.45)));
     // Stołki wokół stolika pod zadaszeniem i kopuły: na dużych siedzi się tam, gdzie powierzchnia ma 45 cm wysokości.
-    ['sitTalk', 'sitDrink', null, 'sitTalk'].forEach((clip, k) => { const a = (k / 4) * TAU; if (clip) at(CANOPY.u + Math.cos(a) * 0.85, CANOPY.v + Math.sin(a) * 0.85, a + Math.PI, clip, rnd(k, 16)); });
+    ['sitTalk', 'sitDrink', null, 'sitTalk'].forEach((clip, k) => { const a = (k / 4) * TAU; if (clip) at(CANOPY.u + Math.cos(a) * 0.85, CANOPY.v + Math.sin(a) * 0.85, a + Math.PI, clip, rnd(k, 16), {}, 0.025); });
     DOMES.forEach(([u, v, r], j) => { if (r < 1) return; const R = r * Math.sqrt(1 - (0.45 / (0.74 * r)) ** 2) - 0.07; [2.7, 3.6].slice(0, 2 - j).forEach((a, k) => at(u + Math.cos(a) * R, v + Math.sin(a) * R, a, k ? 'sitPhone' : 'sitDrink', rnd(k + j * 3, 17), kid(k + 30 + j))); });
     // Skejci z deską pod stopą czekają na swoją kolej; widzowie stoją za długą ławką, przy zadaszeniu i przed pawilonem.
     [[-38.6, 1.2], [-16.6, 1.9], [-7.3, 0.4], [-6.6, -1.9]].forEach(([u, v], k) => { const turn = N + (u < -30 ? 0.6 : u > -10 ? -0.8 : 0) + (rnd(k, 9) - 0.5) * 0.4; if (!clear(u, v)) return; at(u, v, turn, 'board', rnd(k, 10), { ...kid(k + 20), without: [...STILL, 'phone', 'hat'] }); board(u + 0.17 * Math.cos(turn), v + 0.17 * Math.sin(turn), turn + Math.PI / 2, rnd(k, 10)); });
@@ -119,7 +125,7 @@ export function planScenes(city, collision, stops = []) {
   MEADOWS.forEach(([X, Z, r, n], j) => { for (let k = 0; k < n; k++) for (let q = 0; q < 14; q++) { const a = j * 1.7 + (k / n) * 1.6 + q * 0.45, x = X + Math.cos(a) * (r + 0.6), z = Z + Math.sin(a) * (r + 0.6); if (!free(x, z, 0.5)) continue; add(x, z, a + Math.PI, 'leashStand', rnd(k + j * 7, 91), { without: ['tote'] }); spots.at(-1).dog = { n: 1, home: [X, Z, r] }; taken.push([x, z, 0.9]); break; } });
   DOG_STOPS.forEach(([x, z, ang], k) => { const p = place(x, z, 0, 0.9, 0.9, true); if (!p) return; add(p[0], p[1], ang, 'leashStand', rnd(k, 93), { without: ['tote'] }); spots.at(-1).dog = { n: 1 }; taken.push([p[0], p[1], 1.6]); });
 
-  if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, rnd(k, 61), {}, pitY(x, z)); }); // dno patelni
+  if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, rnd(k, 61), {}, pitY(x, z) + (/^sit/.test(clip) ? 0.035 : 0)); }); // dno patelni
 
   // Stada gołębi: otwarte miejsca na placach z dala od jezdni.
   const flocks = []; for (const [x, z] of [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) flocks.push(p); }

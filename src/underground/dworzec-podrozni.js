@@ -71,5 +71,5 @@ export class Travellers {
   }
 }
 // Siedzący: miejsca na ławkach najbliższego peronu, twarzą do torów. [u, v, kierunek]
-export const BENCH_SEATS = Object.fromEntries(PLATFORMS.map((p) => [p.no, BENCHES.filter(([u, v]) => Math.abs(v - p.c) < 4 && u > -120 && u < 60).flatMap(([u, v]) => [-1, 1].flatMap((s) => [-0.95, 0.1, 0.9].map((d) => [u + d, v + s * 0.3, (s * Math.PI) / 2])))]));
+export const BENCH_SEATS = Object.fromEntries(PLATFORMS.map((p) => [p.no, BENCHES.filter(([u, v]) => Math.abs(v - p.c) < 4 && u > -120 && u < 60).flatMap(([u, v]) => [-1, 1].flatMap((s) => [-0.95, 0.1, 0.9].map((d) => [u + d, v + s * 0.24, (s * Math.PI) / 2])))]));
 export { GAL, toWorld };

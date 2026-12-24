@@ -12,6 +12,8 @@ export function readProps(flat = []) {
   for (let i = 0; i < flat.length; i += 5) out.push({ type: flat[i], x: flat[i + 1] / 100, z: flat[i + 2] / 100, a: flat[i + 3] / 1000, len: flat[i + 4] / 100, ...SIZE[flat[i]] });
   return out;
 }
+// Czy ławka ma oparcie (stoi po stronie lokalnej osi −z, więc siedzi się przodem do +z); miejscówka deskorolki (2,4 m) zostaje niska.
+export const benchBack = (x, z, len) => len !== 2.4 && Math.abs(Math.round(x * 7 + z * 3)) % 5 < 3;
 export function propSolid(p, id = 'mebel') {
   const c = Math.cos(p.a), s = Math.sin(p.a), l = (p.type === PROP.SIGNAL ? 0.2 : p.len) / 2, w = p.w / 2; // długość sygnalizatora to wysięgnik nad jezdnią
   return { id, y0: 0, y1: p.h, rings: [[[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => [p.x + u * c - v * s, p.z + u * s + v * c])] };

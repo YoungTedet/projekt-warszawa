@@ -2,6 +2,7 @@
 import { People, stride, gaze } from '../people/crowd.js';
 import { person } from '../people/wardrobe.js';
 import { CLIPS, rowOf } from '../people/human.js';
+import { seatLift } from '../people/siedziska.js';
 import { HALL } from '../landmarks/dworzec-hala.js';
 import { toWorld, toLocal, Y } from './dworzec-plan.js';
 import { Travellers, SITTERS, BENCH_SEATS } from './dworzec-podrozni.js';
@@ -29,7 +30,7 @@ export class Folk {
       if (a.live && p.still && (p.mode === 'wait' || p.mode === 'queue') && a.gait >= 2 && Math.abs(a.speed) < 0.05) { a.dodge ??= null; a.clip = a.rest; } else a.dodge = undefined; // odskok bierze ruch, do którego wraca, z a.clip
     });
     // Ławki: po przejściu na inny peron siadają tam, gdzie gracz jeszcze nie patrzy.
-    const seats = BENCH_SEATS[go.near]; this.sitting.forEach((a, i) => { if (leaping(a)) { a.live = !up; return; } if (a.no !== go.near) { const [u, v, dir] = seats[(i * 5 + go.near) % seats.length]; if (go.hidden(u, v, Y.platform) && (a.no === undefined || go.hidden(...toLocal(a.x, a.z), Y.platform))) { a.no = go.near; [a.x, a.z] = toWorld(u, v); a.ang = BASE + dir; a.y = Y.platform + 0.45 * (1 - a.tall); } } a.live = a.no !== undefined && !up; a.dodge ??= null; a.rowA = a.rowB = rowOf(a.clip, t / CLIPS[a.clip].dur + a.shift); a.mix = 0; });
+    const seats = BENCH_SEATS[go.near]; this.sitting.forEach((a, i) => { if (leaping(a)) { a.live = !up; return; } if (a.no !== go.near) { const [u, v, dir] = seats[(i * 5 + go.near) % seats.length]; if (go.hidden(u, v, Y.platform) && (a.no === undefined || go.hidden(...toLocal(a.x, a.z), Y.platform))) { a.no = go.near; [a.x, a.z] = toWorld(u, v); a.ang = BASE + dir; a.y = Y.platform + seatLift(a.who); } } a.live = a.no !== undefined && !up; a.dodge ??= null; a.rowA = a.rowB = rowOf(a.clip, t / CLIPS[a.clip].dur + a.shift); a.mix = 0; });
   }
   update(me) { this.awake = true; this.me = me; }
 }

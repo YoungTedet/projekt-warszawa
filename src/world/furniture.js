@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import earcut from 'earcut';
 import { MeshBuilder, polygon } from './geometry.js';
-import { readProps, readSlabs, slabHeight, PROP } from '../data/props.js';
+import { readProps, readSlabs, slabHeight, benchBack, PROP } from '../data/props.js';
 import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { wallMaterial } from './surface.js';
@@ -137,7 +137,7 @@ export function buildFurniture(tile) {
     here = type === PROP.BENCH || type === PROP.BIN ? readSlabs(tile.slabs) : [];
     if (type === PROP.SHELTER) { const g = instances(GLASS, glassMaterial, list, false); g.userData.lod = { at: 160, near: GLASS, far: null }; g.renderOrder = 2; out.push(g); }
     if (type === PROP.BENCH) { // część ławek ma oparcie; ławka miejscówki (2,4 m) zostaje niska, bo jeździ po niej deska
-      const tall = (p) => p[3] !== 2.4 && Math.abs(Math.round(p[0] * 7 + p[1] * 3)) % 5 < 3, backed = list.filter(tall), low = list.filter((p) => !tall(p));
+      const tall = (p) => benchBack(p[0], p[1], p[3]), backed = list.filter(tall), low = list.filter((p) => !tall(p));
       for (const [G, l] of [[BACKED, backed], [PROPS[type], low]]) if (l.length) { const m = instances(G, propMaterial, l, true, (p) => o.scale.set(p[3], 1, 1)); m.userData.lod = { at: 220, near: G, far: null }; out.push(m); }
       continue;
     }

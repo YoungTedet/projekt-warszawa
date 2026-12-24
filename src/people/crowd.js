@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { seatLift } from './siedziska.js';
 import { worldUniforms } from '../world/shared.js';
 import { CLIPS, rowOf, clipTexture, lookTexture, humanMaterial, humanMesh, contactMesh, MAX_PEOPLE } from './human.js';
 import { SHORT, SEAT } from './clips.js';
@@ -146,7 +147,7 @@ else if (p.pet) p.pet.tall = a.tall;
     const down = p.arrived && p.goal?.what === 'sit' && Math.abs(wrap(p.goal.ang - p.ang)) < 0.2, q = (a.sit ??= { k: 0, f: 0, out: 0 }), D = CLIPS.sitDown, Z = CLIPS.sit, rest = a.mix > 0.5 ? a.rowB : a.rowA;
     if (down || (q.k >= 1 && q.out < 1)) { q.k = Math.min(1, q.k + dt / D.dur); if (q.k >= 1) { q.f += dt / Z.dur; q.out = down ? Math.max(0, q.out - dt * 2) : Math.min(1, q.out + dt * 3); } } else { q.k -= dt / D.dur; q.f = 0; if (q.k <= 0) { a.sit = null; return; } }
     if (q.k >= 1) { const o = SEAT * a.tall; a.x -= c * o; a.z -= s * o; a.rowA = Z.row + 0.5 + (q.f % 1) * Z.n; a.rowB = Z.row + 0.5; a.mix = q.out; } else { a.rowA = D.row + 0.5 + q.k * D.n; a.rowB = rest; a.mix = Math.max(0, 1 - q.k * 7); }
-    a.y += 0.45 * (1 - a.tall) * q.k; a.shifted = q.k >= 1;
+    a.y += seatLift(a.who) * q.k; a.shifted = q.k >= 1;
   }
   // Dokąd patrzy idący: przed siebie, w bok, na rozmówcę, na jezdnię przed przejściem, w stronę skrętu, a z bliska czasem na gracza.
   glance(a, mate, p, C, d, now, dt, lead) {

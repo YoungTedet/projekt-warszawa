@@ -1,4 +1,5 @@
 import { People, gaze } from './crowd.js';
+import { seatLift } from './siedziska.js';
 import { act } from './rozmowa.js';
 import { person } from './wardrobe.js';
 import { CLIPS, rowOf } from './human.js';
@@ -27,7 +28,7 @@ export class Idlers {
     for (const p of free) {
       const s = want.values().next().value; p.spot = s ?? null; p.live = this.awake(s); if (!s) continue; want.delete(s);
       Object.assign(p, { inside: s.opt.inside ?? 0, x: s.x, y: s.y, z: s.z, ang: s.ang, clip: s.clip, shift: s.seed * 7, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, play: null, grip: s.dog ? 8 : 0 }); this.pool.dress(p, (s.who ??= person(s.seed, s.opt)));
-      const seat = /^sit/.test(s.clip) ? 0.45 : 0; if (seat) p.y += seat * (1 - p.tall); // niska osoba siada na tej samej wysokości, wysoka też
+      if (/^sit/.test(s.clip)) p.y += seatLift(s.who);
     }
   }
   awake(s) { return !!s && !(this.birds?.night && /^(lotus|hug|lean|lie)/.test(s.clip)); } // nocą nikt nie leży na trawnikach
