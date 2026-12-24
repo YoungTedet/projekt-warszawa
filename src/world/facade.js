@@ -2,6 +2,17 @@ import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
 import { TEX, TEX_GLSL, texUniforms } from './textures.js';
+import { FOTO_GLSL, fotoUniforms } from './grafiki.js';
+import { ATLAS2, GRID, TOWARY } from '../data/grafiki.js';
+
+// Towar w lokalach bez witryny z shopfront.js: zdjęcia z drugiego atlasu (3,3 × 2,2 m), dobrane do rodzaju wnętrza. Zanim atlas dojdzie (uTowar = 0), widać ciemne regały.
+const G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
+const STOCK = `
+  uniform sampler2D tTowarY, tTowarC; uniform float uTowar;
+  vec3 stock(vec2 p, float id, float w){ vec3 dim = vec3(0.115, 0.105, 0.092) * (0.8 + 0.4 * smoothstep(0.06, 0.02, abs(fract(p.y / 0.44) - 0.5))); if (uTowar <= 0.) return dim;
+    const vec2 c = ${duo(G.w, G.h)}, m = vec2(3.3, 2.2); float u = p.x / m.x, i = floor(u); u -= i; if (mod(i, 2.) > 0.5) u = 1. - u;
+    vec2 o = ${duo(G.x, ATLAS2.h - G.y - G.h)} + vec2(mod(id, ${G.cols}.), -floor(id / ${G.cols}.)) * ${duo(G.dx, G.dy)}; return mix(dim, fotoKolor(tTowarY, tTowarC, o + vec2(clamp(u, 0.004, 0.996), clamp(p.y / m.y, 0.004, 0.996)) * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m) * 0.95, uTowar); }
+  const float RACK[4] = ${pick(['spozywczy', 'ksiazki', 'kosmetyki', 'drobiazgi'])}, WEAR[4] = ${pick(['odziez', 'kurtki', 'buty', 'torebki'])};`;
 
 // Jeden materiał na wszystkie budynki. Okna i materiały powstają w shaderze z atrybutów wierzchołków:
 // aWall: x numer przęsła, y numer kondygnacji, z styl (0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka, −2 świeci), w ziarno budynku.
@@ -65,6 +76,7 @@ const COMMON = `
     vec2 h = at + vec2(tx, ty) * z; float unit = floor(at.x / 7.2), u1 = nHash(vec2(unit, s * 611. + 3.)), px = mw * (1. + z * 0.5), fd = 1. - smoothstep(0.06, 0.35, px); vec3 c, warm = mix(vec3(1., 0.86, 0.66), vec3(0.98, 0.97, 0.93), step(0.45, u1));
     if (zc <= zf && zc < zb) { vec2 g = vec2(fract(h.x / 1.8), fract(z / 2.4)); float L = rect(g, vec2(0.5), vec2(0.07, 0.05), vec2(px / 1.8, px / 2.4) + 0.01) * 2.2; c = vec3(0.40) + mix(0.02, L, fd) * 1.5; }
     else if (zf < zb) c = vec3(0.30, 0.26, 0.21) * (0.9 + 0.2 * step(0.5, fract(h.x / 0.6 + step(0.5, fract(z / 0.6)) * 0.5)));
+    else if (u1 > 0.28 && h.y < 2.2) { int k = int(nHash(vec2(unit, s * 173. + 9.)) * 3.99); c = stock(h, u1 > 0.62 ? RACK[k] : WEAR[k], px) * (0.75 + 0.25 * smoothstep(0., 0.10, 2.2 - h.y)); }
     else if (u1 > 0.62) { // regały z towarem w stonowanych barwach
       vec2 q = vec2(h.x / 0.21, h.y / 0.42), g = fract(q); float n = nHash(floor(q) + s * 91.), kin = nHash(vec2(floor(h.x / 1.3), floor(q.y)) + s * 53.), good = step(0.14, g.y) * step(g.y, 0.50 + 0.40 * mix(n, kin, 0.6)) * step(0.07, g.x) * step(0.08, n);
       vec3 hue = goods(fract(kin * 7. + step(0.75, n) * 0.31)) * (0.8 + 0.4 * n); c = mix(vec3(0.33, 0.31, 0.28), mix(vec3(0.20, 0.17, 0.14), hue, good), step(h.y, 2.2) * step(0.04, fract(h.x / 1.3)) * fd); }
@@ -311,7 +323,7 @@ const COMMON = `
 export function createFacadeMaterial() {
   const m = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms);
+    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, fotoUniforms);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec4 aWall, aFace; varying vec2 vBay; flat varying vec2 vKind; varying vec3 vWPos; varying vec3 vWNor; flat varying vec4 vFace;`)
@@ -319,7 +331,7 @@ export function createFacadeMaterial() {
         vBay = aWall.xy; vKind = aWall.zw; vWPos = position; vWNor = normal; vFace = aFace;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\n#define KW_WALL\n${HEAD}\n${TEX_GLSL}`)
-      .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${COMMON}`)
+      .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${FOTO_GLSL}\n${STOCK}\n${COMMON}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         gWin = gLit = gIn = gKind = gDet = 0.; gSun = gAmb = 1.; gLs = vec2(0.); if (kwSunDir.w < 0.5 && abs(vWNor.y) < 0.3) { float ln = dot(kwSunDir.xyz, vWNor); if (ln > 0.03) { gLs = vec2(dot(kwSunDir.xz, vec2(-vWNor.z, vWNor.x)), kwSunDir.y) / ln; gLs *= min(1., 4. / length(gLs)); } } gGlass = 1.; gRnd = 0.5; gCell = vec2(0.5); gRoom = vec3(0.); gLamp = mix(vec3(1.0, 0.56, 0.22), vec3(0.95, 0.82, 0.62), step(0.6, fract(vKind.y * 13.7)));
         float style = floor(vKind.x + 0.5);

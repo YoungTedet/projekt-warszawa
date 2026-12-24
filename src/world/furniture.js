@@ -5,6 +5,7 @@ import { MeshBuilder, polygon } from './geometry.js';
 import { readProps, readSlabs, slabHeight, PROP } from '../data/props.js';
 import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
+import { wallMaterial } from './surface.js';
 import { worldUniforms } from './shared.js';
 
 // Latarnia uliczna: czarny maszt 10,5 m z krótkim wysięgnikiem i płaską oprawą LED.
@@ -106,7 +107,7 @@ function buildBarriers(tile) {
     for (let k = 0; k <= n; k++) { const w = k % 7 ? 0.011 : 0.03, m = at(k / n), e = [((b[0] - a[0]) / L) * w, ((b[1] - a[1]) / L) * w]; strip([m[0] - e[0], m[1] - e[1]], [m[0] + e[0], m[1] + e[1]], w * 2, 0, h, C.f); }
   }
   const g = mb.build(); if (!g) return null;
-  const m = new THREE.Mesh(g, propMaterial); m.castShadow = m.receiveShadow = true;
+  const m = new THREE.Mesh(g, wallMaterial); m.castShadow = m.receiveShadow = true;
   return m;
 }
 

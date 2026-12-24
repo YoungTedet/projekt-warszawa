@@ -214,7 +214,7 @@ wallMaterial.onBeforeCompile = (sh) => {
     .replace('#include <color_fragment>', `#include <color_fragment>
       { bool top = mN.y > 0.5; vec3 t = top ? vec3(1., 0., 0.) : vec3(-mN.z, 0., mN.x); vec2 p = top ? mP.xz : vec2(dot(mP, t), mP.y), dx = dFdx(p), dy = dFdy(p); float px = max(length(dx), length(dy));
         if (vColor.r > 0.10) { float k = 0.84 + 0.32 * nFbm(p * 1.3 + 7.), near = 1. - smoothstep(0.02, 0.10, px), moss = 0.;
-          if (uTexIn > 0. && uTex > 0.) { vec4 m = texWide(2, p, dx, dy); k *= mix(1., m.x, 0.50 * texOn()); if (uTex > 1.5) { vec2 s = m.yz * 0.30 * near; kwBump = t * s.x + (top ? vec3(0., 0., 1.) : vec3(0., 1., 0.)) * s.y; } }
+          if (uTexIn > 0. && uTex > 0.) { vec4 m = texWide(2, p, dx * 1.6, dy * 1.6); k *= mix(1., m.x, 0.50 * texOn()); if (uTex > 1.5) { vec2 s = m.yz * 0.30 * near; kwBump = t * s.x + (top ? vec3(0., 0., 1.) : vec3(0., 1., 0.)) * s.y; } }
           if (top) { moss = 0.35 * smoothstep(0.52, 0.72, nFbm(p * 2.3 + 40.)); k *= 1. - 0.22 * smoothstep(0.45, 0.7, nFbm(p * 0.8 + 3.)); }
           else { float run = nVal(vec2(p.x * 7., p.y * 0.5)) * 0.6 + nVal(vec2(p.x * 19., p.y * 0.9)) * 0.4; k *= 1. - 0.30 * smoothstep(0.48, 0.80, run) * near; k *= 0.70 + 0.30 * smoothstep(0.02, 0.24 + 0.16 * nVal(p.xx * 1.7), p.y); moss = 0.6 * smoothstep(0.26, 0.03, p.y) * smoothstep(0.40, 0.66, nFbm(p * 1.9 + 11.)); }
           diffuseColor.rgb = mix(diffuseColor.rgb * k, vec3(0.075, 0.085, 0.040), moss); } }`);

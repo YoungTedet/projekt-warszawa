@@ -1,6 +1,7 @@
 // Detale Pałacu Kultury (wieża, pawilony, portyk główny; pozostałe strony w palac-boki.js): siatka okien, lizeny, loggie, attyki z obeliskami, zegar, kapitele, posągi i nocna iluminacja.
 import * as THREE from 'three';
 import { createFacadeMaterial } from '../../world/facade.js';
+import { TEX } from '../../world/textures.js';
 import { buildBuildings } from '../../world/buildings.js';
 import { Carver } from './rzezbiarz.js';
 import { iglica } from './iglica.js';
@@ -19,7 +20,7 @@ const AXIS = (d) => (alongU(d) ? U : V), PLANE = (d, r) => (alongU(d) ? V : U) +
 function litFacade() {
   const m = createFacadeMaterial(), base = m.onBeforeCompile, A = (FRAME.angle * Math.PI) / 180, C = Math.cos(A), S = Math.sin(A);
   const drum = [FRAME.x + DRUM.u * C - DRUM.v * S, FRAME.z + DRUM.u * S + DRUM.v * C].map((v) => v.toFixed(3)).join(', '), t = (k) => TAG[k].toFixed(2);
-  m.customProgramCacheKey = () => 'pkin-kamien-7';
+  m.customProgramCacheKey = () => 'pkin-kamien-8';
   m.onBeforeCompile = (sh) => {
     base(sh); sh.fragmentShader = `#define KW_NOOK 0.16\n${sh.fragmentShader}`; // szyby cofnięte za kamienne ramy
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
@@ -45,6 +46,11 @@ function litFacade() {
           float grime = wall * (0.34 * hung * (0.45 + streak) + 0.10 * streak + 0.16 * smoothstep(0.45, 0.8, patchy)) * (porch ? 0.3 : 1.);
           outgoingLight *= mix(vec3(1.), vec3(0.62, 0.60, 0.57), clamp(grime * 1.6, 0., 0.85));
           outgoingLight *= mix(vec3(1.), mix(avg, block, flatS * near), wall * (porch ? 0.4 : 1.)); // z daleka zostaje średnia barwa, więc nic nie migocze
+          { // z bliska prawdziwa faktura kamienia, a na poziomych gzymsach i murkach osad i ciemniejsze plamy
+            vec2 sp = wall > 0.5 ? vec2(al, h) : vWPos.xz, sx = dFdx(sp), sy = dFdy(sp); float spx = max(length(sx), length(sy)), close = 1. - smoothstep(0.012, 0.07, spx);
+            if (close > 0. && uTexIn > 0. && uTex > 0.) { float g = texWide(${TEX.kamien}, sp, sx, sy).x; outgoingLight *= mix(1., g, (mur ? 0.14 : 0.27) * close * texOn()); }
+            if (vWNor.y > 0.4) { float soot = smoothstep(0.42, 0.74, nFbm(sp * 1.1 + 9.)), spot = smoothstep(0.55, 0.75, nFbm(sp * 4.3)); outgoingLight *= mix(vec3(1.), vec3(0.66, 0.64, 0.58), (0.42 * soot + 0.10 * spot) * (1. - smoothstep(0.10, 0.5, spx))) * (0.92 + 0.12 * nVal(sp * 0.7)); }
+          }
           outgoingLight *= 1. - 0.34 * wall * max(jy * (1. - smoothstep(0.03, 0.22, wy)), jx * (1. - smoothstep(0.03, 0.22, ws)));
         }
         outgoingLight += n3 * tint * diffuseColor.rgb * up * side * (1. - 0.8 * gWin) * (vWNor.y > 0.6 ? 0.3 : 1.) * 0.62;
