@@ -32,10 +32,35 @@ export function cruise(T, v, toe, dist) {
     hF: [0.14 + 0.03 * n, -0.05 + 0.1 * k + 0.02 * noise(T, 5) + bump * 3, -0.3 - 0.1 * k], hB: [0.17 - 0.03 * n - 0.1 * k, 0.02 + 0.07 * k + 0.02 * noise(T, 8) + bump * 4, 0.27 + 0.13 * k], yawF: 0.52, yawK: 0.12 + 0.03 * n };
 }
 
-// Ślizg: nisko na nogach, tułów nad krawędzią. bal: wychylenie z fizyki; ciało stale robi małe poprawki, tym większe, im bliżej utraty równowagi.
-export function grindPose(T, bal, tilt, slide, time = 1) {
-  const n = noise(T * 1.9, 2), m = noise(T * 2.6, 6), b = bal + 0.24 * n, a = Math.abs(bal), end = clamp(tilt * 3.2, -1, 1); // end: +1 ciężar na ogonie (5-0), −1 na nosie
-  const dip = Math.exp(-time * 4) * clamp(time * 9) * 0.3; // po dotknięciu krawędzi nogi najpierw się uginają
-  return { c: (slide ? 0.76 : 0.84) + 0.06 * m - 0.12 * a + dip, hipX: -0.085 * b, hipZ: 0.01 + 0.12 * end + 0.025 * m, pelvis: [0.12 + 0.05 * n, 0.05 + 0.1 * b, 0.05 * m], spine: [0.1, 0.16 + 0.2 * b, -0.06 * end], chest: [0.16 - 0.07 * m, 0.06 + 0.16 * b, 0.12 * m - 0.12 * end], look: [1.18, 0.36, 0],
-    hF: [0.26 + 0.2 * b, 0.1 + 0.34 * b + 0.05 * m, -0.5 + 0.05 * n], hB: [-0.1 - 0.12 * b, 0.46 - 0.36 * b - 0.05 * n, 0.4 + 0.05 * m], yawF: 0.36 + 0.05 * n, yawK: 0.06 - 0.08 * m, upF: 0.006 * Math.max(0, n), upK: 0.008 * Math.max(0, m) };
+// Ślizg. Rodzaj krawędzi i ustawienie deski dają postawę (STANCE), a ruch bierze się z trzech rzeczy: wejścia (prędkość opadania wciska
+// kolana), balansu z fizyki (biodra uciekają w jedną stronę, ręce i barki w drugą) i stałych drobnych poprawek, większych przy dużej prędkości.
+// [ugięcie, biodra ku ogonowi, skręt miednicy, skręt klatki, pochylenie, przechył ku ogonowi, dłoń przednia, dłoń tylna, stopa przednia z, stopa tylna z]
+const STANCE = {
+  '5050': [0.74, 0.0, 0.16, 0.26, 0.1, 0, [0.24, 0.12, -0.5], [-0.12, 0.34, 0.44], -0.2, 0.235],
+  '50': [0.8, 0.15, 0.24, 0.3, 0.05, 0.1, [0.24, 0.27, -0.52], [-0.08, 0.12, 0.52], -0.2, 0.3], // ciężar na tylnej osi, przednia noga prawie prosta, przednia ręka wysoko
+  nosegrind: [0.82, -0.15, 0.3, 0.2, 0.16, -0.12, [0.3, 0.02, -0.5], [-0.16, 0.56, 0.4], -0.3, 0.2], // pochylony nad nosem, tylna ręka wysoko
+  board: [0.8, 0.0, 0.14, 0.3, 0.16, 0, [0.16, 0.2, -0.58], [-0.04, 0.3, 0.56], -0.235, 0.255], // rura między stopami, stopy szeroko, ręce szeroko
+  noseslide: [0.78, -0.13, 0.2, 0.3, 0.12, -0.08, [0.24, 0.08, -0.54], [-0.14, 0.46, 0.42], -0.3, 0.2],
+  tailslide: [0.86, 0.14, 0.26, 0.34, 0.1, 0.08, [0.24, 0.24, -0.5], [-0.02, 0.1, 0.56], -0.18, 0.31],
+}; STANCE.boardslide = STANCE.lipslide = STANCE.board;
+const hump = (t, p) => (t <= 0 ? 0 : (t / p) * Math.exp(1 - t / p)); // szybko w górę, wolniej w dół, szczyt 1 w chwili p
+// id: rodzaj z GRINDS, time: s od wejścia, vin: prędkość opadania przy wejściu, left: s do końca krawędzi, balV: tempo zmiany balansu
+export function grindPose(T, { id = '5050', bal = 0, balV = 0, time = 1, vin = 0, v = 4, left = 9, rail = false, kerb = false, dist = 0 }) {
+  const [c0, hz, py, cy, lean, roll, F, K, fz, kz] = STANCE[id] ?? STANCE['5050'], slide = /slide/.test(id), k = (0.85 + 0.3 * Math.abs(clamp(v / 4, 0, 2) - 1)) * (rail ? 1.15 : 1), on = ease(clamp((time - 0.12) / 0.3));
+  const n = noise(T * 3.1, 2) * on * k, m = noise(T * 3.3, 6) * on * k, q = noise(T * 4.6, 9) * on * k, b = clamp(bal + 0.22 * balV, -1.2, 1.2) + 0.3 * n, a = Math.min(1, Math.abs(bal)); // wolny ślizg chwieje się bardziej niż średni, a szybki trzęsie; b: dokąd ucieka środek ciężkości
+  const hit = hump(time, 0.1) * clamp(vin / 4.2), rise = hump(time - 0.2, 0.14) * clamp(vin / 4.2), pre = ease(clamp((0.5 - left) / 0.22)), go = ease(clamp((0.16 - left) / 0.16)); // wejście, odbicie w górę, przygotowanie do zeskoku i wyprost
+  const grain = clamp(v / 4) * (0.006 * Math.sin(dist * 7.3) + 0.004 * Math.sin(dist * 17.1)); // kolana wybierają nierówności krawędzi
+  return { c: c0 + (kerb ? -0.06 : 0) + 0.13 * m + 0.045 * q + 0.14 * Math.max(0, q * n) - 0.1 * a + 0.4 * hit - 0.1 * rise + (0.14 * pre - 0.42 * go) + grain * 6, hipX: -0.13 * b + 0.025 * q, hipZ: 0.01 + hz + 0.06 * n - 0.02 * q,
+    pelvis: [py + 0.12 * m, lean + 0.1 * b + 0.16 * hit, 0.05 * m - roll * 0.4], spine: [0.1 + 0.05 * q, lean + 0.22 * b + 0.16 * hit, -0.05 * n - roll * 0.5], chest: [cy - 0.16 * m, 0.06 + 0.2 * b - 0.1 * pre, 0.12 * q - 0.1 * n - roll * 0.5], look: [1.18 + 0.06 * m, 0.34 - 0.1 * pre + 0.2 * hit, 0],
+    hF: [F[0] + 0.24 * b + 0.04 * q, F[1] + 0.36 * b + 0.09 * m - 0.24 * hit + 0.12 * rise + 0.12 * go, F[2] + 0.06 * n], hB: [K[0] - 0.16 * b, K[1] - 0.38 * b + 0.08 * q - 0.2 * hit + 0.16 * rise + 0.1 * go, K[2] + 0.06 * m], yawF: (slide ? 0.26 : 0.36) + 0.06 * n, yawK: 0.06 - 0.08 * m, fz, kz,
+    upF: 0.004 * Math.max(0, n), upK: 0.005 * Math.max(0, m), rollF: 0.05 * n, rollK: 0.05 * q, // kostki: nacisk przechodzi z palców na pięty
+    rock: (slide ? (rail ? 0.05 : 0.02) * m : 0.022 * m) , tip: 0.03 * n + 0.05 * b, swing: slide ? 0.07 * q + 0.05 * n : 0.025 * q, sway: 0.05 * n }; // deska: kołysanie nos–ogon, na boki, w poziomie; całe ciało na boki
+}
+
+// Manual: noga nad kółkami prawie prosta, druga mocno ugięta, tułów w pionie, a równowagę trzymają biodra, kolano i ręce.
+// w: przechył z fizyki (+ w stronę podniesionego końca), dw: jego tempo, q: 1 manual, −1 nose manual, t: s od wejścia
+export function manualPose(T, w, dw, q, t, v) {
+  const k = 0.85 + 0.3 * Math.abs(clamp(v / 4, 0, 2) - 1), n = noise(T * 3.4, 4) * k, m = noise(T * 4.7, 7) * k, b = clamp(w + 0.25 * dw, -1.2, 1.2) + 0.32 * n, f = -b * q, dip = hump(t, 0.13), set = 1 - Math.exp(-t * 7); // wejście: krótkie ugięcie i przerzut ciężaru
+  return { c: 0.5 + 0.12 * dip + 0.09 * m + 0.12 * Math.abs(b) - 0.05 * set, hipX: 0.03 * m, hipZ: q * (0.12 * set - 0.05 * dip) + 0.1 * f, pelvis: [0.24 + 0.06 * n, 0.09 + 0.05 * m, -0.06 * q], spine: [0.16, 0.05, 0.05 * q + 0.14 * f], chest: [0.26 - 0.08 * n, 0.02 + 0.06 * m, 0.08 * q + 0.2 * f], look: [1.36 + 0.04 * n, 0.16 + (q < 0 ? 0.12 : 0), 0],
+    hF: [0.24 + 0.09 * m, (q > 0 ? 0.44 : 0.2) + 0.42 * f + 0.08 * m, -0.52 - 0.05 * n], hB: [-0.08 - 0.08 * n, (q > 0 ? 0.3 : 0.52) - 0.42 * f + 0.07 * n, 0.48 + 0.05 * m], fz: q > 0 ? -0.17 : -0.31, kz: q > 0 ? 0.315 : 0.19, yawF: 0.34 + 0.05 * n, yawK: 0.08 - 0.06 * m, tip: 0.035 * n, rock: 0.018 * m };
 }

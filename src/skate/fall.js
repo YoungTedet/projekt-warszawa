@@ -73,14 +73,15 @@ export class Fall {
   start(s) { this.phase = 0.1; this.v = s.fall.v0; this.was = null; this.kind = pickFall(s); const lead = Math.cos(s.fall.yaw) > 0 ? -1 : 1; this.side = this.kind === 'bok' || this.kind === 'bark' ? lead : s.fall.side; } // na bok i przez bark leci się tym ramieniem, które jechało z przodu
   // Zwraca pozę: biodra, pochylenia, stopy i dłonie obu stron oraz `on`: ile postać stoi już z powrotem na desce.
   pose(s, dt) {
-    const t = s.bailT, F = s.fall, T = F.time, sp = this.was ? Math.hypot(s.x - this.was[0], s.z - this.was[1]) / Math.max(dt, 1e-3) : F.v0; this.was = [s.x, s.z]; this.v += (Math.min(sp, 6) - this.v) * Math.min(1, dt * 10);
-    const run = this.run(dt), up = F.kind === 'zbieg' ? 1 : ease(clamp((t - F.walk - 0.13) / 0.2)), on = ease(clamp((t - (T - 0.26)) / 0.26)); let P = run;
+    const F = s.fall, more = F.more ?? 0, t0 = s.bailT, t = t0 < 0.5 ? t0 : t0 < 0.85 + more ? 0.5 + ((t0 - 0.5) * 0.35) / (0.35 + more) : t0 - more, T = F.time - more, walk = F.walk - more, // leżenie trwa tak długo, jak poślizg
+      sp = this.was ? Math.hypot(s.x - this.was[0], s.z - this.was[1]) / Math.max(dt, 1e-3) : F.v0; this.was = [s.x, s.z]; this.v += (Math.min(sp, 6) - this.v) * Math.min(1, dt * 10);
+    const run = this.run(dt), up = F.kind === 'zbieg' ? 1 : ease(clamp((t - walk - 0.13) / 0.24)), on = ease(clamp((t - (T - 0.26)) / 0.26)); let P = run;
     const V = FALLS[this.kind];
     if (up < 1 && V && F.kind !== 'zbieg') {
       let i = 1; while (i < V.length - 1 && V[i][0] < t) i++; const q = clamp((t - V[i - 1][0]) / (V[i][0] - V[i - 1][0])), a = V[i - 1], b = V[i], k = b.map((v, j) => mix(a[j], v, j === 2 && this.kind === 'bark' ? q : ease(q))), m = this.side < 0, low = clamp(1 - k[1][1] / 0.6), rub = Math.sin(t * 23) * 0.012 * clamp(this.v / 3) * low;
       let feet = [k[4], k[5]], hands = [k[6], k[7]], o = k[2]; if (m) { feet = [flip(k[5]), flip(k[4])]; hands = [flip(k[7]), flip(k[6])]; o = turn(o); }
       hands = hands.map((h, j) => [h[0] + rub * (j ? 1 : -1), h[1], h[2]]); const s1 = m ? -1 : 1, full = 2 * Math.PI, wrap = o[1] > Math.PI + 1.4 && up > 0 ? full : 0;
-      P = { hip: [k[1][0], k[1][1] + rub * 0.4, 0], o: [o[0], o[1] - wrap, o[2]], sp: [0, k[3][0], k[3][2] * s1 * 0.5], ch: [0, k[3][1], k[3][2] * s1 * 0.5], hd: [0, k[3][3], 0], feet, hands, low, roll: this.kind === 'bark' ? clamp((t - 0.2) / 0.1) * clamp((0.8 - t) / 0.12) : 0 };
+      P = { hip: [k[1][0], k[1][1] + rub * 0.4, 0], o: [o[0], o[1] - wrap, o[2]], sp: [0, k[3][0], k[3][2] * s1 * 0.5], ch: [0, k[3][1], k[3][2] * s1 * 0.5], hd: [0, k[3][3], 0], feet, hands, low, roll: clamp((t - (this.kind === 'bark' ? 0.2 : 0.36)) / 0.12) * clamp((0.92 - t) / 0.14) };
       const R = run; if (up > 0) P = { hip: mix(P.hip, R.hip, up), o: mix(P.o, [0, R.tilt[0], 0], up), sp: mix(P.sp, [0, R.tilt[1], 0], up), ch: mix(P.ch, [0, R.tilt[2], 0], up), hd: mix(P.hd, [0, 0, 0], up), feet: P.feet.map((f, j) => mix(f, R.feet[j].slice(0, 3), up)), hands: P.hands.map((h, j) => mix(h, R.hands[j], up)), low: P.low * (1 - up), pitch: R.feet.map((f) => f[3] * up) };
       P.body = true;
     } else if (up < 1) {
@@ -93,10 +94,10 @@ export class Fall {
   }
   // Bieg w tempie ruchu: stopa na ziemi cofa się dokładnie tak szybko, jak postać jedzie do przodu, więc nie ślizga się.
   run(dt) {
-    const v = this.v, L = clamp(0.62 + 0.3 * v, 0.7, 2.1), go = clamp(v / 0.7); this.phase += (v * dt) / L; const feet = [], hands = [];
+    const v = this.v, L = clamp(0.62 + 0.3 * v, 0.7, 2.1), go = clamp(v / 0.7); const step = clamp((this.spin ?? 0) / 3) * (1 - go); this.phase += (v * dt) / L + (this.spin ?? 0) * dt * 0.3; const feet = [], hands = [];
     for (const k of [0, 1]) {
       const u = (((this.phase + k * 0.5) % 1) + 1) % 1, side = k ? 1 : -1, q = (u - 0.5) * 2, air = u >= 0.5, x = (air ? -L / 4 + (L / 2) * ease(q) : L / 4 - L * u) * go;
-      feet.push([x - 0.03, 0.085 + (air ? Math.sin(q * Math.PI) * (0.07 + 0.045 * v) * go : 0), side * 0.1, (air ? 0.9 * (1 - q) ** 1.5 - 0.25 * q : 0.55 * clamp((u - 0.32) / 0.18)) * go]);
+      feet.push([x - 0.03, 0.085 + (air ? Math.sin(q * Math.PI) * ((0.07 + 0.045 * v) * go + 0.06 * step) : 0), side * 0.1, (air ? 0.9 * (1 - q) ** 1.5 - 0.25 * q : 0.55 * clamp((u - 0.32) / 0.18)) * go]);
       const a = -Math.cos(u * Math.PI * 2) * go * clamp(0.3 + v / 5); hands.push([0.12 + 0.27 * a, lerp(0.86, 1.06, clamp(v / 3)) + 0.1 * Math.max(0, a), side * (0.3 - 0.04 * go)]);
     }
     return { hip: [0, 0.885 - 0.012 * v + 0.022 * go * Math.abs(Math.sin(this.phase * Math.PI * 2)), 0], tilt: [0.05 + 0.055 * v, 0.05, 0.05, 0.15 + 0.12 * (1 - clamp(v / 2))], yaw: 0, roll: 0, feet, hands, low: 0 };

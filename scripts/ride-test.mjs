@@ -6,7 +6,7 @@ import { CollisionWorld } from '../src/player/collision.js';
 import { propSolid, propEdges, PROP } from '../src/data/props.js';
 
 const base = process.argv[2] ? pathToFileURL(`${process.argv[2]}/`).href : new URL('../src/', import.meta.url).href;
-const { Rider } = await import(`${base}skate/rider.js`), { Skater, LEVELS } = await import(`${base}skate/skater.js`), { FLIPS } = await import(`${base}skate/tricks.js`), { solve } = await import(`${base}people/rig.js`);
+const { Rider } = await import(`${base}skate/rider.js`), { Skater, LEVELS } = await import(`${base}skate/skater.js`), { FLIPS } = await import(`${base}skate/tricks.js`), { solve } = await import(`${base}people/rig.js`), { grindPose } = await import(`${base}skate/pose.js`).catch(() => ({}));
 const DT = 1 / 60, DEG = Math.PI / 180, none = { fwd: 0, back: 0, side: 0, crouch: 0, gest: true }, V = (...a) => new THREE.Vector3(...a);
 const HALF = new THREE.Quaternion(0, 1, 0, 0); let failed = 0; const ok = (name, good, info = '') => { if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ${name}${info !== '' ? `: ${info}` : ''}`); };
 const BONEP = { biodra: [0, [0, 0.92, 0]], klatka: [2, [0, 1.3, 0]], głowa: [3, [0, 1.62, 0]], 'łokieć L': [6, [0, 1.125, -0.172]], 'łokieć P': [7, [0, 1.125, 0.172]], 'kolano L': [12, [0, 0.495, -0.088]], 'kolano P': [13, [0, 0.495, 0.088]], 'dłoń L': [8, [0, 0.875, -0.172]], 'dłoń P': [9, [0, 0.875, 0.172]] }; // punkty ciała w pozycji wyjściowej
@@ -72,6 +72,16 @@ for (const [n, , r] of down) { let low = 1, at = ''; for (const f of r.F) if (f.
   { const p = (n) => { const l = fr(n, 'air'), f = l[Math.round(l.length * 0.42)]; return f.hands.map((h) => [h.x - f.x, h.y - f.y]); }, k = p('kickflip'), h = p('heelflip'), d = Math.max(...k.map((q, i) => Math.hypot(q[0] - h[i][0], q[1] - h[i][1]))); ok('kickflip i heelflip mają inną pracę rąk', d > 0.25, `${cm(d)} cm`); }
   for (const n of ['ollie', 'ollie małe']) { const F = get(n)[2].F, i = F.findIndex((q, k) => k && q.state === 'roll' && F[k - 1].state === 'air'), l = F.slice(i, i + 60).map(leg), m = Math.min(...l), at = l.indexOf(m) * DT; ok(`${n}: ugięcie po lądowaniu z opóźnieniem i powrotem`, at > 0.08 && at < 0.35 && l.at(-1) > m + 0.12, `najniżej po ${at.toFixed(2)} s: ${cm(m)} cm, potem ${cm(l.at(-1))} cm`); }
 }
+// Styk z ziemią na prawdziwej siatce: przy glebie nic nie wchodzi w podłoże, a leżące ciało naprawdę go dotyka.
+for (const [reason, variant] of [['Krawężnik', 'bark'], ['Krawężnik', 'bok'], ['Krawężnik', 'brzuch'], ['Za mocno na ogon', 'siad'], ['Za mocno na ogon', 'plecy']]) {
+  const w = new CollisionWorld({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }), s = new Skater(w, [], () => {}), r = new Rider({ add() {} }); s.help = LEVELS.normalny; s.place(0, 0, 0); s.v = 5; let low = 9, high = 0, still = 0;
+  for (let t = 0; t < 1.5; t += DT) { if (t >= 0.3 && !s.told) { s.told = true; s.bail(reason); s.fall.variant = variant; } s.update({ ...none }, DT); r.update(s, DT); if (s.state !== 'bail') continue; let m = 9; const D = r.fig.data; r.pts.forEach((l, k) => { for (const [x, y, z] of l) m = Math.min(m, s.y + D[k * 12 + 4] * x + D[k * 12 + 5] * y + D[k * 12 + 6] * z + D[k * 12 + 7]); }); low = Math.min(low, m); if (s.bailT > 0.5) high = Math.max(high, m); if (s.v < 0.05 && !still) still = s.bailT; }
+  ok(`gleba ${variant}: siatka leży na ziemi`, low > -0.035 && high < 0.04, `najniżej ${cm(low)} cm, unosi się najwyżej ${cm(high)} cm, stoi po ${still.toFixed(2)} s`);
+}
+// Ślizg: każdy rodzaj ma własną postawę, a mocniejsze wejście głębiej ugina nogi.
+{ const mean = (id, k) => { let a = [0, 0, 0]; for (let i = 0; i < 400; i++) { const g = grindPose(i * 0.05, { id, time: 2, v: 4 }); a = a.map((v, j) => v + [g.hipZ, g.hF[1], g.hB[1]][j] / 400); } return a[k]; };
+  ok('5-0 i nosegrind: ciężar i ręce po przeciwnych stronach', mean('50', 0) - mean('nosegrind', 0) > 0.2 && mean('50', 1) > mean('50', 2) && mean('nosegrind', 2) > mean('nosegrind', 1), `biodra ${cm(mean('50', 0))} i ${cm(mean('nosegrind', 0))} cm`);
+  const top = (vin) => Math.max(...Array.from({ length: 30 }, (_, i) => grindPose(3, { time: i * DT, vin }).c)); ok('ślizg: szybsze opadanie = głębsze ugięcie na wejściu', top(4) > top(1) + 0.15, `${top(1).toFixed(2)} → ${top(4).toFixed(2)}`); }
 // Goofy ma być lustrzanym odbiciem regular: lewa stopa i ręka po jednej stronie = prawa po drugiej. Switch to ten sam układ co goofy.
 for (const [n, o] of Object.entries({ ollie: {}, kickflip: { id: 'kick' }, heelflip: { id: 'heel' }, '360 flip': { id: 'tre' } })) {
   const a = play(o).F, b = play({ ...o, goofy: true }).F; let w = 0, at = ''; for (let i = 5; i < a.length; i++) for (const [p, q, k] of [[a[i].feet.L, b[i].feet.R, 'stopa'], [a[i].feet.R, b[i].feet.L, 'stopa'], [a[i].hands[0], b[i].hands[1], 'ręka'], [a[i].hands[1], b[i].hands[0], 'ręka'], [a[i].hip, b[i].hip, 'biodra']]) { const d = Math.hypot(p.x - a[i].x + q.x - b[i].x, p.y - q.y, p.z - a[i].z - q.z + b[i].z); if (d > w) { w = d; at = `${k} ${a[i].t.toFixed(2)} s`; } } ok(`goofy to lustro regular: ${n}`, w < 0.04, `${cm(w)} cm (${at})`);
