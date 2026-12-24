@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { worldUniforms } from './shared.js';
 import { NOISE } from './noise.js';
+import { crewTexture } from '../people/crew.js';
 
 // Wspólne podstawy pojazdów (auta, autobusy, tramwaje, rowery): karoseria rozpięta na przekrojach, rysunek z płótna i jeden shader.
 // Układ modelu: przód w stronę +x, góra +y, prawy bok +z, środek w połowie długości, koła na y = 0.
@@ -145,11 +146,19 @@ const ENV = `${NOISE}
     vec3 c = mix(uSkyLow * mix(vec3(0.16, 0.18, 0.16), vec3(0.36, 0.34, 0.31), nHash(vec2(k, 7.))), s, smoothstep(sky - 0.05, sky + 0.05, R.y));
     return mix(uSkyLow * 0.15, c, smoothstep(-0.08, 0.03, R.y)); }`;
 // Wnętrze za szybą: promień od oka przecina fotele, kierownicę i ludzi. Bez dodatkowej geometrii.
+// W wariancie REAL_FOLK ludzi rysuje People, a shader podaje tylko głębię wnętrza (cabinT), żeby fotele i słupki ich zasłaniały.
 const CABIN = `
-  uniform vec4 uCab, uSeat; uniform float uCabZ, uBus;
+  uniform vec4 uCab, uSeat; uniform float uCabZ, uBus, uCrew; uniform sampler2D tCrew; float cabinT;
+  vec4 crew(int k, float seed){ return texelFetch(tCrew, ivec2(k, int(uCrew + seed + 0.5)), 0); }
+  vec3 skinOf(float k){ return mix(vec3(0.09, 0.045, 0.028), vec3(0.62, 0.42, 0.31), k); }
   float bx(vec3 o, vec3 d, vec3 c, vec3 h, inout vec3 n){ vec3 q = (o - c) / d, k = abs(h / d), a = -q - k, b = -q + k; float t = max(max(a.x, a.y), a.z), e = min(min(b.x, b.y), b.z); if (t > e || t < 0.) return 1e5; n = -sign(d) * step(a.yzx, a.xyz) * step(a.zxy, a.xyz); return t; }
   float el(vec3 o, vec3 d, vec3 c, vec3 r){ vec3 p = (o - c) / r, q = d / r; float a = dot(q, q), b = dot(p, q), D = b * b - a * (dot(p, p) - 1.); if (D < 0.) return 1e5; float t = (-b - sqrt(D)) / a; return t < 0. ? 1e5 : t; }
-  vec3 shirt(float h){ return h < 0.2 ? vec3(0.55, 0.54, 0.5) : h < 0.4 ? vec3(0.04, 0.05, 0.09) : h < 0.55 ? vec3(0.12, 0.2, 0.32) : h < 0.7 ? vec3(0.4, 0.07, 0.06) : h < 0.85 ? vec3(0.12, 0.16, 0.1) : vec3(0.35, 0.28, 0.18); }
+  // Człowiek z trzech elipsoid: tułów, głowa i barki; f = kierunek twarzy.
+  void folk(vec3 o, vec3 d, vec3 g, vec4 top, vec4 hair, float tall, inout float t, inout vec3 n, inout vec3 c, inout bool pane){
+    vec3 b = g - vec3(0.02, 0.46, 0.); float q = el(o, d, b, vec3(0.12, 0.30 + tall, 0.17)); if (q < t) { t = q; n = normalize((o + d * q - b) / vec3(0.12, 0.3, 0.17)); c = top.rgb * top.rgb; pane = false; }
+    b.y = g.y - 0.27; q = el(o, d, b, vec3(0.09, 0.085, 0.215)); if (q < t) { t = q; n = normalize((o + d * q - b) / vec3(0.09, 0.085, 0.215)); c = top.rgb * top.rgb; pane = false; }
+    q = el(o, d, g - vec3(0., 0.15, 0.), vec3(0.05, 0.1, 0.05)); if (q < t) { t = q; n = vec3(0., 0., sign(-d.z)); c = skinOf(hair.a) * 0.8; pane = false; }
+    q = el(o, d, g, vec3(0.098, 0.122, 0.08)); if (q < t) { t = q; vec3 p = (o + d * q - g) / vec3(0.098, 0.122, 0.08); n = normalize(p); c = p.y > 0.45 - 0.25 * smoothstep(0.2, -0.5, p.x) || p.x < -0.3 ? hair.rgb * hair.rgb : skinOf(hair.a) * (1. - 0.45 * step(0.6, p.x) * step(abs(p.y - 0.12), 0.09) * step(abs(abs(p.z) - 0.38), 0.18)); pane = false; } }
   vec3 cabin(vec3 o, vec3 d, float seed, float lit, vec3 through){
     d += vec3(1e-4); vec3 n = vec3(0., 1., 0.), m; float t, q; vec3 c;
     // wyjście z kabiny: podłoga, sufit, przeciwległa ściana
@@ -158,14 +167,31 @@ const CABIN = `
     if (uBus > 0.5) {
       if (d.y > 0. && t == e.y) c += (0.25 + 1.6 * uLamps) * smoothstep(0.12, 0.08, abs(abs(x.z) - 0.55));
       float P = 0.78, k = floor(o.x / P), s = sign(d.x);
-      for (int i = 0; i < 7; i++) { float cx = (k + 0.5) * P; if (cx > uCab.w + 0.4 && cx < uCab.z - 1.5) for (int j = 0; j < 2; j++) { float sz = j == 0 ? -0.78 : 0.78, h = nHash(vec2(k + seed, sz * 7. + 3.)), dz = sz + (nHash(vec2(k, seed + sz)) > 0.5 ? 0.2 : -0.2);
+      for (int i = 0; i < 7; i++) { float cx = (k + 0.5) * P; int col = (int(k) + 8) * 6; bool in_ = cx > uCab.w + 0.4 && cx < uCab.z - 1.5 && k > -8.5 && k < 7.5; if (in_) for (int j = 0; j < 2; j++) { float sz = j == 0 ? -0.78 : 0.78; vec4 who = crew(col + j * 2, seed); if (who.a < 0.2) continue;
           q = bx(o, d, vec3(cx - 0.25, 1.12, sz), vec3(0.035, 0.34, 0.42), m); if (q < t) { t = q; n = m; c = vec3(0.30, 0.03, 0.035); pane = false; }
           q = bx(o, d, vec3(cx - 0.02, 0.80, sz), vec3(0.22, 0.05, 0.42), m); if (q < t) { t = q; n = m; c = vec3(0.26, 0.03, 0.03); pane = false; }
-          if (h > 0.42) { q = el(o, d, vec3(cx - 0.1, 1.15, dz), vec3(0.13, 0.33, 0.2)); if (q < t) { t = q; n = normalize(o + d * q - vec3(cx - 0.1, 1.15, dz)); c = shirt(nHash(vec2(k * 3. + seed, sz))); pane = false; }
-            vec3 g = vec3(cx - 0.06, 1.60, dz); q = el(o, d, g, vec3(0.1, 0.13, 0.085)); if (q < t) { t = q; n = normalize(o + d * q - g); c = n.y > 0.35 || n.x < -0.35 ? vec3(0.06, 0.04, 0.03) : vec3(0.52, 0.33, 0.24); pane = false; } } }
+          #ifndef REAL_FOLK
+            if (who.a > 0.9) folk(o, d, vec3(cx - 0.08, 1.60, sz), who, crew(col + j * 2 + 1, seed), 0., t, n, c, pane);
+          #endif
+          }
+        #ifndef REAL_FOLK
+          if (in_) { vec4 who = crew(col + 4, seed); if (who.a > 0.9) { float z = mod(k, 2.) > 0.5 ? 0.12 : -0.12; vec3 g = vec3(cx + 0.12, 2.02, z); folk(o, d, g, who, crew(col + 5, seed), 0.05, t, n, c, pane); q = el(o, d, vec3(cx + 0.12, 0.85, z), vec3(0.1, 0.5, 0.14)); if (q < t) { t = q; n = normalize(vec3(o.xz + d.xz * q - vec2(cx + 0.12, z), 0.).xzy); c = vec3(0.045, 0.055, 0.08); pane = false; } } }
+        #endif
         // żółta poręcz przy przejściu
-        vec2 pc = vec2((k + 1.) * P, 0.36 * s), dd = d.xz; float A = dot(dd, dd), B = dot(o.xz - pc, dd), D = B * B - A * (dot(o.xz - pc, o.xz - pc) - 0.0004); if (D > 0. && mod(k, 2.) < 1.) { q = (-B - sqrt(D)) / A; if (q > 0. && q < t) { t = q; n = vec3(0., 0.3, 0.); c = vec3(0.75, 0.52, 0.03); pane = false; } }
+        vec2 pc = vec2((k + 1.) * P, mod(k, 4.) < 2. ? 0.36 : -0.36), dd = d.xz; float A = dot(dd, dd), B = dot(o.xz - pc, dd), D = B * B - A * (dot(o.xz - pc, o.xz - pc) - 0.0004); if (D > 0. && mod(k, 2.) < 1.) { q = (-B - sqrt(D)) / A; if (q > 0. && q < t) { t = q; n = vec3(0., 0.3, 0.); c = vec3(0.75, 0.52, 0.03); pane = false; } }
+        #ifdef REAL_FOLK
+          for (int j = 0; j < 2; j++) { q = bx(o, d, vec3(cx, 2.22, j == 0 ? -0.36 : 0.36), vec3(0.016, 0.2, 0.006), m); if (q < t) { t = q; n = m; c = vec3(0.05); pane = false; } } // paski do trzymania
+        #endif
         k += s; }
+      for (int j = 0; j < 2; j++) { q = bx(o, d, vec3(0., 2.42, j == 0 ? -0.36 : 0.36), vec3(12., 0.016, 0.016), m); if (q < t) { t = q; n = m; c = vec3(0.75, 0.52, 0.03); pane = false; } } // drążek pod sufitem
+      if (uSeat.x < 50.) { // stanowisko kierowcy: pulpit, kierownica, fotel i przegroda za plecami
+        q = bx(o, d, vec3(uCab.z - 0.2, 0.75, 0.), vec3(0.36, 0.42, uCabZ - 0.12), m); if (q < t) { t = q; n = m; c = vec3(0.045, 0.047, 0.05); pane = false; }
+        q = bx(o, d, vec3(uSeat.x - 0.06, 1.12, uSeat.y), vec3(0.06, 0.46, 0.24), m); if (q < t) { t = q; n = m; c = vec3(0.05, 0.05, 0.06); pane = false; }
+        q = bx(o, d, vec3(uSeat.x - 0.42, 0.95, uSeat.y), vec3(0.03, 0.62, 0.5), m); if (q < t) { t = q; n = m; c = vec3(0.16, 0.165, 0.17); pane = false; }
+        #ifndef REAL_FOLK
+          if (lit > 0.5) { vec4 who = crew(0, seed); if (who.a > 0.9) folk(o, d, vec3(uSeat.x + 0.08, uSeat.z + 0.68, uSeat.y), who, crew(1, seed), 0., t, n, c, pane); }
+        #endif
+        vec3 w = vec3(uSeat.x + 0.56, uSeat.z + 0.385, uSeat.y), wn = normalize(vec3(-0.9, 0.42, 0.)); q = dot(w - o, wn) / dot(d, wn); if (q > 0. && q < t && abs(length(o + d * q - w) - 0.2) < 0.018) { t = q; n = wn; c = vec3(0.03); pane = false; } }
     } else {
       const float SH = 0.22; vec3 oo = o, dd = d; oo.x += (o.y - 0.5) * SH; dd.x += d.y * SH; // oparcia pochylone do tyłu
       for (int j = 0; j < 2; j++) { float z = j == 0 ? -0.36 : 0.36;
@@ -174,34 +200,40 @@ const CABIN = `
         q = bx(oo, dd, vec3(uSeat.y + 0.01, uSeat.z + 0.05, z), vec3(0.04, 0.06, 0.12), m); if (q < t) { t = q; n = m; c = vec3(0.05); pane = false; } }
       q = bx(oo, dd, vec3(uSeat.y, uSeat.z - 0.32, 0.), vec3(0.07, 0.33, 0.62), m); if (q < t) { t = q; n = m; c = vec3(0.055, 0.055, 0.06); pane = false; }
       q = bx(o, d, vec3(uCab.z - 0.1, uCab.x - 0.28, 0.), vec3(0.5, 0.27, 0.72), m); if (q < t) { t = q; n = m; c = vec3(0.045); pane = false; }
-      vec3 w = vec3(uSeat.x + 0.56, uCab.x - 0.02, -0.36), wn = normalize(vec3(-0.9, 0.42, 0.)); q = dot(w - o, wn) / dot(d, wn); if (q > 0. && q < t) { vec3 p = o + d * q - w; float r = length(p); if (abs(r - 0.18) < 0.017 || (r < 0.18 && abs(p.y) < 0.02)) { t = q; n = wn; c = vec3(0.03); pane = false; } }
-      if (lit > 0.5) { vec3 g = vec3(uSeat.x + 0.13, uSeat.z - 0.2, -0.36); q = el(o, d, g, vec3(0.13, 0.32, 0.21)); if (q < t) { t = q; n = normalize(o + d * q - g); c = shirt(fract(seed * 0.137)); pane = false; }
-        g += vec3(-0.02, 0.42, 0.); q = el(o, d, g, vec3(0.1, 0.125, 0.085)); if (q < t) { t = q; n = normalize(o + d * q - g); c = n.y > 0.35 || n.x < -0.4 ? vec3(0.06, 0.04, 0.03) : vec3(0.52, 0.33, 0.24); pane = false; } }
+      vec3 w = vec3(uSeat.x + 0.56, uSeat.z - 0.235, -0.36), wn = normalize(vec3(-0.9, 0.42, 0.)); q = dot(w - o, wn) / dot(d, wn); if (q > 0. && q < t) { vec3 p = o + d * q - w; float r = length(p); vec2 e = vec2(p.z, p.y / 0.91); e = vec2(e.x * cos(vD.y * 2.) + e.y * sin(vD.y * 2.), e.y * cos(vD.y * 2.) - e.x * sin(vD.y * 2.)); if (abs(r - 0.18) < 0.017 || (r < 0.18 && abs(e.y) < 0.02) || r < 0.055) { t = q; n = wn; c = vec3(0.03); pane = false; } }
+      #ifndef REAL_FOLK
+        if (lit > 0.5) for (int j = 0; j < 4; j++) { vec4 who = crew(j * 2, seed); if (who.a > 0.9) folk(o, d, vec3((j < 2 ? uSeat.x : uSeat.y) + 0.08, uSeat.z + 0.07, j == 0 || j == 2 ? -0.36 : 0.36), who, crew(j * 2 + 1, seed), 0., t, n, c, pane); }
+      #endif
     }
+    cabinT = max(t, 0.);
     if (pane) return c;
     vec3 p = o + d * t; float g = (0.30 + 0.30 * max(n.y, 0.) + 0.18 * abs(n.z)) * smoothstep(0.1, 1.15, p.y); // światło wpada przez szyby
     return c * (uSkyLow * g * 1.7 + (uBus > 0.5 ? vec3(1., 0.93, 0.8) * (0.12 + 0.75 * uLamps * lit) : vec3(0.))); }`;
 
 // Materiał jednego typu pojazdu. skin = { map, mask, rects, L, W, H }, cab = { belt, roof, front, rear, z, seats, pillar }.
-export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9 }) {
-  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(); m.customProgramCacheKey = () => 'pojazd2';
+// `crew` = pierwszy wiersz załogi w crewTexture. Wariant `near` odsłania wnętrze dla prawdziwych postaci, a `glass` dokłada na to szybę.
+export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0 }, mode = '') {
+  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `pojazd3${mode}`;
+  if (mode) m.defines = { REAL_FOLK: '' }; if (glass) Object.assign(m, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, forceSinglePass: true });
   const r = skin?.rects ?? Array(5).fill(new THREE.Vector4()), v = (value) => ({ value });
-  const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? 1 : 0),
+  const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? 1 : 0), uCrew: v(crew), tCrew: v(crewTexture()),
     uCab: v(new THREE.Vector4(cab?.belt ?? 1, cab?.roof ?? 1, cab?.front ?? 1, cab?.rear ?? -1)), uCabZ: v(cab?.z ?? 1), uSeat: v(new THREE.Vector4(...(cab?.seats ?? [0, -1, 1]), cab?.pillar ?? 0)) };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, own, { uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow, uLamps: worldUniforms.uLamps });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 aMat, aHub, iData; attribute vec2 aUv; varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot;
+      attribute vec4 aMat, aHub, iData; attribute vec2 aUv; varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade;
       vec2 turn2(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(p.x * c + p.y * s, p.y * c - p.x * s); }`)
       .replace('#include <beginnormal_vertex>', `vec3 objectNormal = normal, spun = position;
         if (aHub.w > 0.5) { float a = aHub.w > 2.5 ? iData.y : iData.x; spun.xy = aHub.xy + turn2(position.xy - aHub.xy, a); objectNormal.xy = turn2(normal.xy, a); if (aHub.w > 1.5 && aHub.w < 2.5) { spun.xz = aHub.xz + turn2(spun.xz - aHub.xz, -iData.y); objectNormal.xz = turn2(objectNormal.xz, -iData.y); } }`)
-      .replace('#include <begin_vertex>', `vec3 transformed = spun; vP = spun; vN = objectNormal; vMat = aMat; vD = iData;
+      .replace('#include <begin_vertex>', `vec3 transformed = spun; vP = spun; vN = objectNormal; vMat = aMat; vD = vec4(iData.xy, floor(iData.z), iData.w); vFade = iData.z - vD.z;
         mat4 iw = modelMatrix * instanceMatrix; vRot = mat3(iw); vEye = transpose(vRot) * (cameraPosition - iw[3].xyz); vW = (iw * vec4(spun, 1.)).xyz;
-        vS = aMat.w > 5.5 ? (aUv * vec2(2., 1.) + vec2(2. * mod(iData.z, 2.), 7. - floor(mod(iData.z, 16.) / 2.))) / vec2(4., 16.) : (aUv + vec2(mod(iData.z, 4.), 15. - floor(mod(iData.z, 32.) / 4.))) / vec2(4., 16.);`);
+        vS = aMat.w > 5.5 ? (aUv * vec2(2., 1.) + vec2(2. * mod(vD.z, 2.), 7. - floor(mod(vD.z, 16.) / 2.))) / vec2(4., 16.) : (aUv + vec2(mod(vD.z, 4.), 15. - floor(mod(vD.z, 32.) / 4.))) / vec2(4., 16.);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot;
+      varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade; uniform mat4 projectionMatrix;
       uniform sampler2D tMap, tMask, tSign; uniform vec4 uV[5], uDim, uArch; float kGlass, kPaint, kLight, kGloss; ${ENV} ${CABIN}`)
       .replace('#include <color_fragment>', `
+        if (vFade > 0.004 && nHash(gl_FragCoord.xy) < vFade * 1.02) discard; // rozpływa się za skrajem mapy
+        ${mode === 'near' ? 'if (uBus > 0.5 && vMat.w < 2.5 && vP.y > 0.38 && vP.y < uCab.x && abs(vP.z) < uCabZ - 0.03 && vP.x < uCab.z && vP.x > uCab.w) { vec2 g = mix(vP.xy, vEye.xy, clamp((sign(vEye.z) * uCabZ - vP.z) / (vEye.z - vP.z), 0., 1.)); if (min(distance(g, uArch.xz), distance(g, uArch.yz)) > uArch.w + 0.02) discard; } // przez szybę nie widać kół i nadkoli ponad podłogą' : ''}
         int kind = int(vMat.w + 0.5); vec3 base = vMat.rgb; kGlass = 0.; kPaint = 0.; kLight = 0.; kGloss = kind == 1 ? 1. : 0.; float eyeD = distance(vP, vEye);
         if (kind == 3 || kind == 4) {
           vec3 n = normalize(vN), a = abs(n) * vec3(1., uDim.w, 1.08), dx = dFdx(vP), dy = dFdy(vP), D = 1. / uDim.xyz; vec2 uv, gx, gy; vec4 q;
@@ -215,19 +247,37 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
         #ifdef USE_COLOR
           base *= mix(vec3(1.), vColor.rgb, kPaint);
         #endif
-        diffuseColor.rgb = mix(base, vec3(0.), kGlass);`)
-      .replace('#include <specularmap_fragment>', 'float specularStrength = clamp(kPaint + kGlass + kLight + kGloss * 0.5, 0., 1.);')
-      .replace('#include <opaque_fragment>', `vec3 dir = normalize(vW - cameraPosition), wn = normalize(vRot * vN), R = reflect(dir, wn); float fr = pow(1. - clamp(dot(-dir, wn), 0., 1.), 5.), gl = max(max(kPaint, kGlass), max(kLight, kGloss * 0.4));
-        if (kGlass > 0.01) { vec3 od = normalize(vP - vEye), inside = vec3(0.05, 0.055, 0.06) * uSkyLow; float near = 1. - smoothstep(uBus > 0.5 ? 60. : 26., uBus > 0.5 ? 90. : 38., eyeD);
+        diffuseColor.rgb = mix(base, vec3(0.), kGlass);
+        ${glass ? 'if (kGlass < 0.02) discard; kPaint = kLight = kGloss = 0.; diffuseColor.rgb = vec3(0.);' : ''}`)
+      .replace('#include <specularmap_fragment>', `float specularStrength = clamp(kPaint + ${mode === 'near' ? '' : 'kGlass +'} kLight + kGloss * 0.5, 0., 1.);`)
+      .replace('#include <opaque_fragment>', `vec3 dir = normalize(vW - cameraPosition), wn = normalize(vRot * vN), R = reflect(dir, wn); float fr = pow(1. - clamp(dot(-dir, wn), 0., 1.), 5.), gl = max(max(kPaint, ${mode === 'near' ? '0.' : 'kGlass'}), max(kLight, kGloss * 0.4)); cabinT = 0.;
+        if (kGlass > 0.01 && ${!glass}) { vec3 od = normalize(vP - vEye), inside = vec3(0.05, 0.055, 0.06) * uSkyLow; float near = 1. - smoothstep(uBus > 0.5 ? 60. : 26., uBus > 0.5 ? 90. : 38., eyeD);
           if (near > 0.) inside = mix(inside, cabin(vP, od, vD.z, vD.w, envAt(vRot * od, vW) * 0.85), near); else if (uBus > 0.5) inside += vec3(0.5, 0.45, 0.36) * uLamps * vD.w;
-          outgoingLight += inside * 0.62 * kGlass; }
+          outgoingLight += inside * ${mode === 'near' ? '1.' : '0.62'} * kGlass; }
         outgoingLight *= 1. - 0.1 * kPaint; outgoingLight += envAt(R, vW) * gl * mix(mix(0.05, 0.11, kPaint), 1., fr * 0.85);
         if (kLight > 0.01) { bool red = base.r > base.g * 2.; outgoingLight += kLight * base * (red ? vD.w * uLamps * 1.6 + step(1.5, vD.w) * 3.2 : vD.w > 0.5 ? 0.9 + 4.2 * uLamps : 0.); }
         if (kind == 6) outgoingLight += texture2D(tSign, vS).rgb * (1.1 + 0.6 * uLamps);
         if (kind == 7) outgoingLight += vMat.rgb * step(0.5, vD.w) * (0.8 + 3. * uLamps); if (kind == 8) outgoingLight += vMat.rgb * step(0.5, vD.w) * (0.4 + 2. * uLamps);
-        #include <opaque_fragment>`);
+        #include <opaque_fragment>
+        ${mode === 'near' ? `{ float fd = gl_FragCoord.z; if (kGlass > 0.5 && cabinT > 0.) { vec3 p = vP + normalize(vP - vEye) * cabinT; vec4 q = projectionMatrix * (viewMatrix * vec4(cameraPosition + vRot * (p - vEye), 1.));
+          #ifdef USE_REVERSED_DEPTH_BUFFER
+            fd = min(fd, q.z / q.w);
+          #else
+            fd = max(fd, q.z / q.w * 0.5 + 0.5);
+          #endif
+          } gl_FragDepth = fd; }` : ''}`);
+    // Bufor jest już w sRGB, więc przyciemnienie i odbicie składają się w przybliżeniu jak w świetle liniowym.
+    if (glass) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float gs = clamp(max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), 0., 1.); gl_FragColor.rgb *= kGlass; gl_FragColor.a = mix(1., 0.81 * (1. - gs) / (1. + 1.5 * gs), kGlass);');
   };
+  if (!mode) { const S = { skin, cab, arch, bus, top, crew }; let a, b; Object.defineProperties(m, { near: { get: () => (a ??= vehicleMaterial(S, 'near')) }, glass: { get: () => (b ??= vehicleMaterial(S, 'glass')) } }); }
   return m;
+}
+// Szyby puli bliskich pojazdów: te same instancje i wierzchołki, ale tylko trójkąty nadwozia.
+export function glaze(of, material) {
+  const g = new THREE.BufferGeometry(), k = of.geometry.attributes.aMat, ix = of.geometry.index; for (const n in of.geometry.attributes) g.setAttribute(n, of.geometry.attributes[n]); g.setIndex(ix);
+  let n = 0; while (n < ix.count && k.getW(ix.getX(n)) === MAT.BODY) n += 3; g.setDrawRange(0, n);
+  const m = new THREE.InstancedMesh(g, material, 1); m.instanceMatrix = of.instanceMatrix; m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 6; m.receiveShadow = true;
+  m.sync = () => { m.count = of.count; m.visible = of.count > 0; }; return m;
 }
 
 // Pula instancji jednego modelu z danymi iData = (obrót kół, skręt lub korba, numer, 0 postój / 1 jazda / 2 hamulec).
@@ -236,11 +286,14 @@ export function pool(geometry, material, n, { colors = false, shadow = true } = 
   const d = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); d.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iData', d);
   const m = new THREE.InstancedMesh(g, material, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; m.count = 0;
   if (colors) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); }
-  m.put = (x, z, a, roll, steer, seed, lit, col) => {
-    const i = m.count++, e = m.instanceMatrix.array, c = Math.cos(a), s = Math.sin(a), k = i * 16;
-    e[k] = c; e[k + 1] = 0; e[k + 2] = s; e[k + 3] = 0; e[k + 4] = 0; e[k + 5] = 1; e[k + 6] = 0; e[k + 7] = 0; e[k + 8] = -s; e[k + 9] = 0; e[k + 10] = c; e[k + 11] = 0; e[k + 12] = x; e[k + 13] = 0; e[k + 14] = z; e[k + 15] = 1;
+  // lean = przechył w prawo, size = skala (rowery dopasowane do wzrostu jadącego)
+  m.put = (x, z, a, roll, steer, seed, lit, col, lean = 0, size = 1) => {
+    const i = m.count++, e = m.instanceMatrix.array, c = Math.cos(a) * size, s = Math.sin(a) * size, k = i * 16, cl = Math.cos(lean), sl = Math.sin(lean);
+    e[k] = c; e[k + 1] = 0; e[k + 2] = s; e[k + 3] = 0; e[k + 4] = -s * sl; e[k + 5] = cl * size; e[k + 6] = c * sl; e[k + 7] = 0; e[k + 8] = -s * cl; e[k + 9] = -sl * size; e[k + 10] = c * cl; e[k + 11] = 0; e[k + 12] = x; e[k + 13] = 0; e[k + 14] = z; e[k + 15] = 1;
     d.array.set([roll, steer, seed, lit], i * 4); if (col) col.toArray(m.instanceColor.array, i * 3);
   };
+  // Podnosi i pochyla ostatnio dodany pojazd (wiadukty).
+  m.raise = (y, p) => { const e = m.instanceMatrix.array, k = (m.count - 1) * 16, ca = e[k], sa = e[k + 2], c = Math.cos(p), s = Math.sin(p); e[k] = ca * c; e[k + 1] = s; e[k + 2] = sa * c; e[k + 4] = -ca * s; e[k + 5] = c; e[k + 6] = -sa * s; e[k + 13] = y; };
   m.flush = () => { for (const b of [m.instanceMatrix, d, m.instanceColor]) if (b) { b.clearUpdateRanges(); if (m.count) { b.addUpdateRange(0, m.count * b.itemSize); b.needsUpdate = true; } } m.visible = m.count > 0; };
   return m;
 }

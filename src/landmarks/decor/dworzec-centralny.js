@@ -4,7 +4,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint } from '../../world/parts.js';
 import { HALL, PLATFORMS, toWorld, soffit, roofTop } from '../dworzec-centralny.js';
 
-export default function dworzec({ propMaterial, lampMaterial }) {
+// Litery z nazwą dworca na obu szczytach (zdjęcia z 2022 i 2025): jasne w dzień, podświetlone nocą.
+function letters(worldUniforms) {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 118px "Helvetica Neue", Arial, sans-serif'; g.letterSpacing = '26px'; g.fillText('WARSZAWA CENTRALNA', 1037, 70, 2000);
+  const map = new THREE.CanvasTexture(c); map.anisotropy = 8; const m = new THREE.MeshLambertMaterial({ map, alphaTest: 0.45, color: 0xdfe2e2 });
+  m.onBeforeCompile = (sh) => { sh.uniforms.uNight = worldUniforms.uNight; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <opaque_fragment>', 'outgoingLight += vec3(1., 0.96, 0.9) * uNight * 0.9;\n#include <opaque_fragment>'); };
+  const rot = -Math.atan2(HALL.s, HALL.c), one = (u, v, a) => { const [x, z] = toWorld(u, v); return new THREE.PlaneGeometry(25, 1.56).rotateY(a + rot).translate(x, 11.35, z); };
+  const mesh = new THREE.Mesh(mergeGeometries([one(60.75, -1, Math.PI / 2), one(-58.75, 1, -Math.PI / 2)]), m); mesh.name = 'napis dworca'; return mesh;
+}
+
+export default function dworzec({ propMaterial, lampMaterial, worldUniforms }) {
   const { U, V, PV } = HALL, pos = [], nor = [], col = [];
   const W = ([u, y, v]) => { const [x, z] = toWorld(u, v); return [x, y, z]; };
   // Jedna normalna na czworokąt (iloczyn przekątnych), żeby zwichrowane płyty nie dzieliły się w cieniowaniu na trójkąty.
@@ -61,5 +70,5 @@ export default function dworzec({ propMaterial, lampMaterial }) {
     for (let s = 4.5; s < L; s += 9) { parts.push(paint(at(new THREE.CylinderGeometry(0.11, 0.13, 3.9, 8).translate(0, 1.95, 0), s, w * 0.5), 0.42, 0.44, 0.46)); glow.push(paint(at(new THREE.BoxGeometry(1.4, 0.05, 0.14).translate(0, 3.85, 0), s + 3, w * 0.5), 3, 2.9, 2.6)); }
   }
   const props = new THREE.Mesh(mergeGeometries(parts), propMaterial); props.castShadow = props.receiveShadow = true;
-  return [m, props, new THREE.Mesh(mergeGeometries(glow), lampMaterial)];
+  return [m, props, new THREE.Mesh(mergeGeometries(glow), lampMaterial), letters(worldUniforms)];
 }

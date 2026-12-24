@@ -1,4 +1,6 @@
 // Sieć dróg, torów i chodników jako graf skierowanych odcinków. Bez three.js, działa w Node (scripts/traffic-test.mjs).
+import { onDeck } from '../landmarks/wiadukt.js';
+
 const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; };
 const key = (p) => `${Math.round(p[0] * 100)},${Math.round(p[1] * 100)}`;
 
@@ -6,7 +8,7 @@ export class Edge {
   constructor(p, info) {
     Object.assign(this, info); this.p = p; this.at = [0]; this.next = []; this.cars = []; this.stops = [];
     for (let i = 1; i < p.length; i++) this.at.push(this.at[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-    this.length = this.at.at(-1); this.a = key(p[0]); this.b = key(p.at(-1));
+    this.length = this.at.at(-1); this.a = key(p[0]); this.b = key(p.at(-1)); this.tracks = [];
     this.headIn = Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]); this.headOut = Math.atan2(p.at(-1)[1] - p.at(-2)[1], p.at(-1)[0] - p.at(-2)[0]);
   }
   // Punkt w odległości s od początku, przesunięty o `off` w prawo od kierunku jazdy.
@@ -50,29 +52,97 @@ export function buildGraph(lines) {
   return edges;
 }
 
-export function roadGraph(city) {
+// Test ścian na wysokości jezdni: na wiadukcie (`up`) przeszkodą są balustrady, a nie sam pomost.
+const level = (e, wall) => (e.up ? (x, z, r) => wall(x, z, r, deckY(e, x, z)) : wall);
+export const deckY = (e, x, z) => (e.up ? onDeck(x, z, e.headIn)?.y ?? 0 : 0);
+
+// Tor jazdy środkiem pasa, próbkowany co ok. metr: załamania linii są wygładzone, a przy ścianach tor odsuwa się od nich.
+// Parametrem zostaje odległość `s` wzdłuż odcinka, więc światła i odstępy liczą się po staremu; `stretch` = ile metrów toru przypada na metr `s`.
+export function track(e, lane, solid = () => false) {
+  if (e.tracks[lane]) return e.tracks[lane]; const wall = level(e, solid);
+  const off = laneOffset(e, lane), n = Math.max(2, Math.ceil(e.length)), X = new Float32Array(n + 1), Z = new Float32Array(n + 1), D = new Float32Array(n + 1); let hit = 0;
+  for (let i = 0; i <= n; i++) {
+    const s = (i * e.length) / n, q = e.point(s, off); if (!wall(q.x, q.z, 1.05)) continue;
+    const d = [0.3, 0.6, 0.9, 1.3, 1.7].flatMap((k) => (off > 0 ? [-k, k] : [k, -k])).find((k) => { const p = e.point(s, off + k); return !wall(p.x, p.z, 1.05); }); if (d === undefined) hit++; else D[i] = d;
+  }
+  for (let k = 0; k < 5; k++) { const P = D.slice(); for (let i = 0; i <= n; i++) { const m = Math.max(P[Math.max(0, i - 1)], P[i], P[Math.min(n, i + 1)]), l = Math.min(P[Math.max(0, i - 1)], P[i], P[Math.min(n, i + 1)]); D[i] = m > -l ? m : l; } } // odsunięcie obejmuje też sąsiednie próbki
+  for (let i = 0; i <= n; i++) { const q = e.point((i * e.length) / n, off + D[i]); X[i] = q.x; Z[i] = q.z; }
+  for (let k = 0; k < 10; k++) { const A = X.slice(), B = Z.slice(); for (let i = 1; i < n; i++) { X[i] = (A[i - 1] + 2 * A[i] + A[i + 1]) / 4; Z[i] = (B[i - 1] + 2 * B[i] + B[i + 1]) / 4; } }
+  return (e.tracks[lane] = finish({ X, Z, n, length: e.length, hit: hit / (n + 1) }));
+}
+// Łącznik między pasami dwóch odcinków: krzywa Béziera zastępuje ostatnie `a` metrów pierwszego i pierwsze `b` metrów drugiego.
+export function link(e, lane, f, into, wall) {
+  const id = `${lane}>${into}`, all = (e.links ??= new Map()), had = all.get(f)?.[id]; if (had) return had;
+  const A = track(e, lane, wall), B = track(f, into, wall), bend = Math.abs(turn(e.headOut, f.headIn)), ca = Math.cos(e.headOut), sa = Math.sin(e.headOut), cb = Math.cos(f.headIn), sb = Math.sin(f.headIn);
+  // Przecięcie obu pasów: o ile przed węzłem (dodatnie) kończy się pierwszy, a zaczyna drugi.
+  const dx = B.X[0] - A.X[A.n], dz = B.Z[0] - A.Z[A.n], det = Math.sin(turn(e.headOut, f.headIn)), side = Math.abs(dz * ca - dx * sa); let ta = 0, tb = 0;
+  if (Math.abs(det) > 0.2) { ta = -(dx * sb - dz * cb) / det; tb = (dx * sa - dz * ca) / -det; }
+  const R = bend > 0.2 ? 7.5 * Math.tan(Math.min(bend, 2.2) / 2) : 1.5 + side * 3.2, a = Math.max(0.6, Math.min(e.length * 0.45, 24, R + ta)), b = Math.max(0.6, Math.min(f.length * 0.45, 24, R + tb));
+  const p = at(A, e.length - a, {}), q = at(B, b, {}), n = Math.max(8, Math.ceil(a + b)), h = Math.hypot(q.x - p.x, q.z - p.z) * (bend > 2.2 ? 0.75 : 0.35 + 0.05 * bend), X = new Float32Array(n + 1), Z = new Float32Array(n + 1);
+  for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t, k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t; X[i] = k0 * p.x + k1 * (p.x + p.ux * h) + k2 * (q.x - q.ux * h) + k3 * q.x; Z[i] = k0 * p.z + k1 * (p.z + p.uz * h) + k2 * (q.z - q.uz * h) + k3 * q.z; }
+  const L = finish({ X, Z, n, length: a + b, a, b, bend }); if (!all.has(f)) all.set(f, {}); all.get(f)[id] = L; return L;
+}
+// Czy dwa łączniki wchodzą sobie w drogę (tory bliżej niż 2,3 m). Wynik zostaje w pamięci.
+export function crosses(p, q) {
+  const m = (p.with ??= new Map()); if (m.has(q)) return m.get(q); let hit = false;
+  for (let i = 0; i <= p.n && !hit; i++) for (let j = 0; j <= q.n; j++) if ((p.X[i] - q.X[j]) ** 2 + (p.Z[i] - q.Z[j]) ** 2 < 5.3) { hit = true; break; }
+  m.set(q, hit); (q.with ??= new Map()).set(p, hit); return hit;
+}
+// Długości kawałków i miejsca, w których łuk wymusza zwolnienie: [s, prędkość], przyspieszenie poprzeczne ok. 1,9 m/s².
+function finish(T) {
+  const { X, Z, n } = T, step = T.length / n; T.stretch = new Float32Array(n); T.slow = []; for (let i = 0; i < n; i++) T.stretch[i] = Math.max(0.15, Math.hypot(X[i + 1] - X[i], Z[i + 1] - Z[i]) / step);
+  for (let i = 1; i < n; i++) { const k = Math.max(1, Math.round(1.5 / step)), a = Math.max(0, i - k), b = Math.min(n, i + k), h0 = Math.atan2(Z[i] - Z[a], X[i] - X[a]), h1 = Math.atan2(Z[b] - Z[i], X[b] - X[i]), d = (Math.hypot(X[i] - X[a], Z[i] - Z[a]) + Math.hypot(X[b] - X[i], Z[b] - Z[i])) / 2, v = Math.sqrt(1.9 * Math.max(0.5, d / Math.max(1e-3, Math.abs(turn(h0, h1))))); if (v < 12) T.slow.push([i * step, Math.max(2.6, v)]); }
+  return T;
+}
+export function at(T, s, out) {
+  const f = Math.max(0, Math.min(T.n - 1e-4, (s / T.length) * T.n)), i = Math.floor(f), t = f - i, dx = T.X[i + 1] - T.X[i], dz = T.Z[i + 1] - T.Z[i], L = Math.hypot(dx, dz) || 1;
+  out.x = T.X[i] + dx * t; out.z = T.Z[i] + dz * t; out.ux = dx / L; out.uz = dz / L; out.stretch = T.stretch[i]; return out;
+}
+
+// `wall(x, z, r)`: czy koło o promieniu r wchodzi w bryłę. Jezdnie idące przez ściany (zamknięte bramy) wypadają z sieci.
+export function roadGraph(city, wall = () => false) {
   const lines = [];
   for (const t of Object.values(city.tiles)) for (const r of t.roads) {
     if (r.m) continue;
     const w = r.w / 100, lanes = Math.max(1, r.l || 1), per = r.o ? Math.max(1, Math.min(lanes, Math.floor(w / 2.8))) : Math.max(1, Math.floor(Math.min(lanes / 2, w / 5.6)));
-    lines.push({ pts: pts(r.p), oneway: !!r.o, info: { w, lanes: per, oneway: !!r.o, laneWidth: r.o ? w / per : w / 2 / per } });
+    lines.push({ pts: pts(r.p), oneway: !!r.o, info: { w, up: !!r.up, lanes: per, oneway: !!r.o, laneWidth: r.o ? w / per : w / 2 / per } });
   }
-  const edges = buildGraph(lines);
+  let edges = buildGraph(lines);
+  const shut = new Set(edges.filter((e) => { let n = 0, k = 0; for (let l = 0; l < e.lanes; l++) for (let d = 0; d <= e.length; d += 1) { const q = e.point(d, laneOffset(e, l)); k++; if (level(e, wall)(q.x, q.z, 0.3)) n++; } return n > 3 && n / k > 0.1; }));
+  // Zostają odcinki, którymi da się dojechać do skraju mapy albo krążyć: ślepe zaułki odpadają, dopóki jakieś są.
+  const B = city.bounds, leaves = (e) => { const [x, z] = e.p.at(-1); return x < B.minX - 5 || x > B.maxX + 5 || z < B.minZ - 5 || z > B.maxZ + 5; };
+  for (let n = -1; n !== shut.size; ) { n = shut.size; for (const e of edges) if (!shut.has(e) && !leaves(e) && !e.next.some((f) => !shut.has(f))) shut.add(e); }
+  edges = edges.filter((e) => !shut.has(e)); for (const e of edges) { e.next = e.next.filter((f) => !shut.has(f)); if (shut.has(e.twin)) e.twin = null; }
   // Sygnalizatory przypisane do odcinka zgodnego z ich kierunkiem.
   for (const [x, z, a] of city.signals ?? []) for (const e of edges) {
     let best = 2, at = 0;
     for (let i = 1; i < e.p.length; i++) { const p = e.p[i - 1], q = e.p[i], L = e.at[i] - e.at[i - 1], t = Math.max(0, Math.min(1, ((x / 100 - p[0]) * (q[0] - p[0]) + (z / 100 - p[1]) * (q[1] - p[1])) / (L * L))), d = Math.hypot(p[0] + (q[0] - p[0]) * t - x / 100, p[1] + (q[1] - p[1]) * t - z / 100); if (d < best && Math.cos(turn(a / 1000, Math.atan2(q[1] - p[1], q[0] - p[0]))) > 0.7) { best = d; at = e.at[i - 1] + L * t; } }
-    if (best < 0.6) e.stops.push({ s: at, ang: a / 1000 });
+    if (best < 0.6 && deckY(e, x / 100, z / 100) < 1) e.stops.push({ s: at, ang: a / 1000 });
   }
   for (const e of edges) e.stops.sort((a, b) => a.s - b.s);
-  return edges;
+  zebras(city, edges); return edges;
+}
+// Przejścia dla pieszych na jezdniach: e.zebra = [{ s, half, x, z, ang, people, lit }]; `people` uzupełnia Traffic, `lit` = sygnalizator do 45 m wcześniej.
+function zebras(city, edges) {
+  const cells = new Map(), C = 16, k = (x, z) => `${Math.floor(x / C)},${Math.floor(z / C)}`, back = new Map(); for (const e of edges) { e.zebra = []; for (const f of e.next) { if (!back.has(f)) back.set(f, []); back.get(f).push(e); } }
+  for (const t of Object.values(city.tiles)) for (const p of t.paths) if (p.k === 'f' && p.x) { const l = pts(p.p); for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6)), seen = new Set(); for (let j = 0; j <= n; j++) { const c = k(a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n); if (seen.has(c)) continue; seen.add(c); if (!cells.has(c)) cells.set(c, []); cells.get(c).push([a, b, p.w / 100]); } } }
+  const lit = (e, s, left) => { for (const st of e.stops) if (st.s <= s + 1 && s - st.s < left) return true; return s < left && (back.get(e) ?? []).some((f) => lit(f, f.length, left - s)); };
+  for (const e of edges) for (let i = 1; i < e.p.length; i++) {
+    const a = e.p[i - 1], b = e.p[i], L = e.at[i] - e.at[i - 1], n = Math.max(1, Math.ceil(L / 6)), near = new Set(); for (let j = 0; j <= n; j++) for (const q of cells.get(k(a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n)) ?? []) near.add(q);
+    for (const [c, d, w] of near) { const ux = b[0] - a[0], uz = b[1] - a[1], vx = d[0] - c[0], vz = d[1] - c[1], det = ux * vz - uz * vx; if (Math.abs(det) < 0.3 * L * Math.hypot(vx, vz)) continue; const t = ((c[0] - a[0]) * vz - (c[1] - a[1]) * vx) / det, u = ((c[0] - a[0]) * uz - (c[1] - a[1]) * ux) / det; if (t < 0 || t > 1 || u < -0.05 || u > 1.05) continue; const s = e.at[i - 1] + t * L, had = e.zebra.find((q) => Math.abs(q.s - s) < 1.5); if (!had && deckY(e, a[0] + ux * t, a[1] + uz * t) < 1) e.zebra.push({ s, half: Math.max(1.6, w / 2), x: a[0] + ux * t, z: a[1] + uz * t, ang: Math.atan2(vz, vx), people: [], lit: false }); }
+  }
+  for (const e of edges) { e.zebra.sort((a, b) => a.s - b.s); for (const z of e.zebra) z.lit = lit(e, z.s, 45); }
 }
 // Pas liczony od prawej krawędzi; wynik to przesunięcie od osi linii.
 export const laneOffset = (e, lane) => (e.oneway ? e.w / 2 - (Math.min(lane, e.lanes - 1) + 0.5) * e.laneWidth : e.laneWidth * (e.lanes - Math.min(lane, e.lanes - 1) - 0.5));
 
 export function railGraph(city) {
   const lines = Object.values(city.tiles).flatMap((t) => t.rails.map((r) => ({ pts: pts(r), oneway: true, info: { w: 3, lanes: 1, oneway: true, laneWidth: 3 } })));
-  const edges = buildGraph(lines);
+  const edges = buildGraph(lines), B = city.bounds, out = ([x, z]) => x < B.minX || x > B.maxX || z < B.minZ || z > B.maxZ, into = new Set(edges.flatMap((e) => e.next));
+  // Tory wybiegają 45 m dalej za skraj mapy, żeby cały skład zdążył zniknąć za nim, a nie na nim.
+  for (const e of edges) { const n = e.p.length, end = !e.next.length && out(e.p[n - 1]), start = !into.has(e) && out(e.p[0]); if (!end && !start) continue; if (end) e.p.push([e.p[n - 1][0] + Math.cos(e.headOut) * 45, e.p[n - 1][1] + Math.sin(e.headOut) * 45]); if (start) e.p.unshift([e.p[0][0] - Math.cos(e.headIn) * 45, e.p[0][1] - Math.sin(e.headIn) * 45]); e.at = [0]; for (let i = 1; i < e.p.length; i++) e.at.push(e.at[i - 1] + Math.hypot(e.p[i][0] - e.p[i - 1][0], e.p[i][1] - e.p[i - 1][1])); e.length = e.at.at(-1); }
+  // Światła drogowe obowiązują też tramwaj jadący środkiem tej samej ulicy.
+  for (const e of edges) { e.lights = []; for (const [x, z, a] of city.signals ?? []) { let best = 15, s = 0; for (let d = 0; d <= e.length; d += 1) { const q = e.point(d), dx = x / 100 - q.x, dz = z / 100 - q.z, u = Math.abs(dx * Math.cos(q.ang) + dz * Math.sin(q.ang)), v = Math.abs(dz * Math.cos(q.ang) - dx * Math.sin(q.ang)); if (u < 0.6 && v < best && Math.cos(turn(a / 1000, q.ang)) > 0.95) { best = v; s = d; } } if (best < 15 && !e.lights.some((l) => Math.abs(l.s - s) < 12)) e.lights.push({ s, ang: a / 1000 }); } e.lights.sort((p, q) => p.s - q.s); }
   // Przystanki: rzut środka peronu na najbliższy tor po obu stronach.
   for (const t of Object.values(city.tiles)) for (const s of t.slabs ?? []) {
     const r = pts(s.r), cx = r.reduce((a, p) => a + p[0], 0) / r.length, cz = r.reduce((a, p) => a + p[1], 0) / r.length, half = Math.max(...r.map((p) => Math.hypot(p[0] - cx, p[1] - cz)));
@@ -86,6 +156,7 @@ export function railGraph(city) {
 export function walkGraph(city) {
   const lines = [];
   for (const t of Object.values(city.tiles)) for (const p of t.paths) if (p.k === 'f') lines.push({ pts: pts(p.p), oneway: false, info: { w: p.w / 100, lanes: 1, crossing: !!p.x } });
+  for (const p of city.lowPaths ?? []) lines.push({ pts: pts(p.p), oneway: false, info: { w: p.w / 100, lanes: 1, crossing: false, low: true } }); // dolny poziom: landmarks/patelnia.js
   return buildGraph(lines);
 }
 

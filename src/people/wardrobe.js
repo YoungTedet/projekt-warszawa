@@ -40,15 +40,16 @@ export function person(seed, opt = {}) {
   const carry = r(); if (carry < (formal ? 0.12 : 0.24) && h !== 'long') slots.add(S.backpack); else if (W ? carry < 0.52 : carry < 0.3) slots.add(S.tote); else if (carry < 0.72 && W) slots.add(S.cross);
   for (const k of P.with ?? []) slots.add(S[k]); for (const k of P.without ?? []) slots.delete(S[k]);
   // Porządki: nakrycie głowy zastępuje włosy na czubku, a na plecach i ramieniu wisi jedna rzecz.
-  if (slots.has(S.cap) || slots.has(S.hat)) { for (const k of [S.short, S.crown, S.curly, S.phones]) slots.delete(k); if (slots.has(S.bun)) { slots.delete(S.bun); slots.add(S.tail); } if (slots.has(S.cap)) slots.delete(S.hat); }
+  if (slots.has(S.box)) { slots.delete(S.backpack); slots.delete(S.tote); slots.delete(S.cross); } if (slots.has(S.helmet)) { slots.add(S.cap); slots.delete(S.hat); }
+  if (slots.has(S.cap) || slots.has(S.hat)) { for (const k of [S.short, S.crown, S.curly, S.phones]) slots.delete(k); if (slots.has(S.bun)) { slots.delete(S.bun); slots.add(S.tail); } if (slots.has(S.cap)) slots.delete(S.hat); } if (slots.has(S.helmet)) slots.delete(S.cap);
   if (slots.has(S.backpack)) { slots.delete(S.tote); slots.delete(S.cross); } else if (slots.has(S.tote)) slots.delete(S.cross);
   Object.assign(P, { slots, kid, old, fit });
-  P.look = { top, pat, bottom, denim, skin, beard: W || kid ? 0 : r() < 0.28 ? 0.75 + r() * 0.25 : r() < 0.4 ? 0.28 : 0.06, hair, paint, bag: col(pick(BAGS)), girth: P.girth, shoes, head: P.head, second, seed: r(), cap: col(P.cap ?? pick(CAPS)), age: P.age > 0.5 ? (P.age - 0.45) * 1.7 : 0, jacket, lips: W && !kid ? 0.2 + r() * 0.5 : 0 };
+  P.look = { top, pat, bottom, denim, skin, beard: W || kid ? 0 : r() < 0.28 ? 0.75 + r() * 0.25 : r() < 0.4 ? 0.28 : 0.06, hair, paint, bag: col(P.bag ?? pick(BAGS)), girth: P.girth, shoes, head: P.head, second, seed: r(), cap: col(P.cap ?? pick(CAPS)), age: P.age > 0.5 ? (P.age - 0.45) * 1.7 : 0, jacket, lips: W && !kid ? 0.2 + r() * 0.5 : 0 };
   return P;
 }
 
-const bitsOf = (slots) => { let a = 0, b = 0; for (const s of slots) if (s < 16) a += 2 ** s; else b += 2 ** (s - 16); return [a, b]; };
+const bitsOf = (slots) => { const o = [0, 0, 0]; for (const s of slots) o[s >> 4] += 2 ** (s & 15); return o; };
 export function writeLook(tex, row, { slots, look: L }) {
   const far = new Set(slots); if (far.delete(S.shirt)) far.add(S.jacket); if (far.delete(S.tank)) far.add(S.tee); if (far.delete(S.curly)) far.add(S.short); if (far.delete(S.hat)) far.add(S.cap); for (const s of [S.bust, S.collar]) far.delete(s);
-  tex.image.data.set([...L.top, L.pat, ...L.bottom, L.denim, ...L.skin, L.beard, ...L.hair, L.paint, ...L.bag, L.girth, ...L.shoes, L.head, ...L.second, L.seed, ...L.cap, L.age, ...bitsOf(slots), ...bitsOf(far), ...L.jacket, L.lips], row * LOOK_W * 4); tex.needsUpdate = true;
+  const a = bitsOf(slots), b = bitsOf(far); tex.image.data.set([...L.top, L.pat, ...L.bottom, L.denim, ...L.skin, L.beard, ...L.hair, L.paint, ...L.bag, L.girth, ...L.shoes, L.head, ...L.second, L.seed, ...L.cap, L.age, a[0], a[1], b[0], b[1], ...L.jacket, L.lips, a[2], b[2], 0, 0], row * LOOK_W * 4); tex.needsUpdate = true;
 }

@@ -21,12 +21,29 @@ export function skinMaterial(worldUniforms) {
       float h21(vec2 p){ p = fract(p * vec2(0.1031, 0.1173)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
       float band(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
       float line(float x, float h, float w){ float d = abs(x - floor(x + 0.5)); return clamp((h + w - d) / (2. * w), 0., 1.) * min(1., h / w * 1.6); }
-      float gGlassy, gLitUp, gRefl; vec3 gTilt;`)
+      float gGlassy, gLitUp, gRefl; vec3 gTilt, gRoom; float gRoomOn;
+      // Hol za szkłem: promień wzroku trafia w podłogę, sufit albo ścianę tylną; po drodze mija okrągłe słupy. q = (metry wzdłuż ściany, metry od ziemi).
+      vec3 hall(vec2 q, vec3 d, float H, vec3 wall, float seed, float px) {
+        float D = 7.5 + 3. * fract(seed * 7.1), tb = D / max(d.z, 0.02), ty = d.y > 0. ? (H - q.y) / max(d.y, 1e-3) : q.y / max(-d.y, 1e-3), t = min(tb, ty);
+        vec3 p = vec3(q, 0.) + d * t; float soft = 0.02 + px * 1.5; vec3 c;
+        if (tb < ty) { // ściana tylna: płyty, ciemniejsze wejścia do wind, jasna recepcja
+          float k = p.x / 13. + seed * 3., i = floor(k), f = fract(k); c = wall * (0.72 + 0.3 * h21(vec2(floor(p.x / 1.6), floor(p.y / 1.5)) + seed));
+          c *= 1. - 0.25 * band(fract(p.x / 1.6), 0., 0.02, soft * 0.4);
+          float lift = band(f, 0.12, 0.42, 0.01) * step(p.y, 2.7) * step(h21(vec2(i, seed)), 0.6); c = mix(c, vec3(0.16, 0.15, 0.14) * (1. + 1.5 * band(fract(f * 10.), 0.1, 0.9, 0.05)), lift);
+          float desk = band(f, 0.55, 0.88, 0.01) * step(0.5, h21(vec2(i, seed + 4.))); c = mix(c, vec3(0.85, 0.62, 0.38), desk * band(p.y, 0., 1.15, 0.03)); c += vec3(0.5, 0.36, 0.2) * desk * exp(-pow((p.y - 2.6) / 0.9, 2.)) * 0.6;
+          c *= 0.42 + 0.5 * smoothstep(0., H, p.y);
+        } else if (d.y > 0.) { // sufit z liniami światła
+          vec2 g = vec2(p.x / 3.6, p.z / 3.); c = vec3(0.34, 0.335, 0.32); vec2 gf = abs(fract(g) - 0.5); float s2 = 0.03 + min(0.3, px * t * 0.8);
+          c += vec3(1.7, 1.55, 1.3) * (1. - smoothstep(0.045, 0.045 + s2, gf.y)) * (1. - smoothstep(0.36, 0.36 + s2, gf.x)) * (0.045 / (0.045 + s2 * 0.5) + 0.1);
+        } else { vec2 g = p.xz / 1.2; c = vec3(0.40, 0.38, 0.35) * (0.86 + 0.22 * h21(floor(g) + seed)); c += vec3(0.55, 0.5, 0.42) * exp(-pow((fract(p.x / 2.4) - 0.5) * 3., 2.)) * 0.22; c *= 0.75 + 0.6 * exp(-p.z * 0.5); }
+        float tc = 2.6 / max(d.z, 0.05); if (tc < t) { float cx = (q.x + d.x * tc) / 7.2 + fract(seed * 5.) , cf = (fract(cx) - 0.5) * 7.2, w = 0.42; float on = 1. - smoothstep(w, w + soft, abs(cf)); c = mix(c, vec3(0.40, 0.39, 0.37) * (0.35 + 0.65 * sqrt(max(0., 1. - cf * cf / (w * w)))), on); }
+        return c;
+      }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float mode = floor(vKind.x + 0.5), seed = vKind.y;
       vec2 uv = vUv2, cell = floor(uv), f = uv - cell, fw = fwidth(uv), w = clamp(fw * 0.75, vec2(0.0004), vec2(0.25));
       float det = 1. - smoothstep(0.35, 0.95, max(fw.x, fw.y)), detY = 1. - smoothstep(0.35, 0.95, fw.y);
-      vec3 panel = diffuseColor.rgb, pane = vGlass; float win = 0., rnd = 0.5, area = 0.5; gTilt = vec3(0.); gRefl = 1.; gLitUp = 0.;
+      vec3 panel = diffuseColor.rgb, pane = vGlass; float win = 0., rnd = 0.5, area = 0.5; gTilt = vec3(0.); gRefl = 1.; gLitUp = 0.; gRoomOn = 0.; gRoom = vec3(0.);
       float lo = vSpec.x, hi = vSpec.y, fx = vSpec.z, gap = vSpec.w;
       panel *= 0.90 + 0.18 * nFbm(vec2(vP.x + vP.z, vP.y) * vec2(0.3, 0.12));
       if (mode < 0.5) { // szkło kurtynowe
@@ -55,6 +72,13 @@ export function skinMaterial(worldUniforms) {
         panel *= mix(1., (0.90 + 0.20 * rnd) * (1. - 0.30 * max(line(q.x, 0.010, w.x), line(q.y, 0.018, w.y))), det);
         if (vP.y < lo) { float s = uv.x * 0.42, sw = max(fwidth(s) * 0.75, 0.0005); rnd = h21(vec2(floor(s), 5.) + seed * 91.);
           win = band(vP.y, 0.28, lo - 0.45, fwidth(vP.y)) * mix(0.9, 1. - line(s, 0.028, sw), 1. - smoothstep(0.3, 0.9, sw)); panel = mix(vec3(0.10, 0.105, 0.11), panel * 0.55, step(lo - 0.45, vP.y)); }
+      } else if (mode > 6.5) { // hol w przyziemiu: lo = wysokość pasa, hi = przęsło w metrach, fx = pół ramy, gap = nadproże w metrach
+        float H = lo, y = uv.y, my = max(fw.y * 0.75, 0.002), mx = w.x, u = uv.x * hi; vec3 Nw = normalize(vN), Tw = vec3(-Nw.z, 0., Nw.x), D3 = normalize(vP - cameraPosition);
+        float post = 1. - band(f.x, fx, 1. - fx, mx), rail = max(1. - smoothstep(0.035, 0.035 + my, abs(y - 2.55)), 1. - smoothstep(0.03, 0.03 + my, abs(y - 0.12))), half2 = 1. - smoothstep(0.012, 0.012 + mx, abs(f.x - 0.5)) ;
+        win = (1. - post) * (1. - max(rail, half2 * 0.8)) * step(y, H - gap);
+        gRoom = hall(vec2(u, max(y, 0.)), vec3(dot(D3, Tw), D3.y, max(0.02, -dot(D3, Nw))), H - gap * 0.5, vGlass, seed, fw.x * hi); gRoomOn = 1.;
+        panel = mix(panel, vec3(0.06, 0.065, 0.07), max(rail, half2 * 0.8) * (1. - post) * step(y, H - gap)); panel *= 1. - 0.25 * (1. - smoothstep(0., 0.05 + my, abs(y - (H - gap)))) ;
+        pane = vec3(0.02); rnd = h21(cell + seed * 91.); gRefl = 0.6;
       } else { // siatka trójkątów dachu Złotych Tarasów (współrzędne w metrach powierzchni rozwiniętej)
         vec2 t = vec2(uv.x - uv.y * 0.57735, uv.y * 1.1547) / 2.15, tc = floor(t), tf = t - tc; float up = step(1., tf.x + tf.y);
         vec2 tw = clamp(fwidth(t) * 0.75, vec2(0.0004), vec2(0.4)); float sw = clamp(fwidth(t.x + t.y) * 0.75, 0.0004, 0.4), fade = 1. - smoothstep(0.25, 0.8, max(sw, max(tw.x, tw.y)));
@@ -81,7 +105,8 @@ export function skinMaterial(worldUniforms) {
       refl = mix(refl, vec3(dot(uSkyLow, vec3(0.34))) * 1.05, smoothstep(0.02, 0.22, R.y) * 0.38 * smoothstep(0.46, 0.72, nFbm(R.xz / (abs(R.y) + 0.25) * 1.4)) * (1. - uNight));
       refl = mix(uSkyLow * (0.30 + 0.25 * nVal(vec2(atan(R.z, R.x) * 14., 1.))), refl, smoothstep(-0.05, 0.12, R.y));
       float grey = dot(refl, vec3(0.30, 0.55, 0.15)); // przyciemniane szkło: odbicie chłodne, ale mniej nasycone niż niebo
-      refl = mix(refl, vec3(grey), 0.42) * mix(vec3(0.80, 0.86, 0.88), vec3(0.52, 0.67, 0.63), step(5.5, vKind.x)) * mix(1., 0.62 + 0.76 * fract(gTilt.x * 91.7), step(5.5, vKind.x) * 0.8);
+      float dome = step(5.5, vKind.x) * step(vKind.x, 6.5); refl = mix(refl, vec3(grey), 0.42) * mix(vec3(0.80, 0.86, 0.88), vec3(0.52, 0.67, 0.63), dome) * mix(1., 0.62 + 0.76 * fract(gTilt.x * 91.7), dome * 0.8);
+      if (gRoomOn > 0.5) outgoingLight = mix(outgoingLight, gRoom * mix(0.05 + 0.30 * dot(uSkyLow, vec3(0.30, 0.55, 0.15)), 0.62, uNight), gGlassy);
       outgoingLight = mix(outgoingLight, refl, gGlassy * clamp((fres + 0.14) * gRefl, 0., 0.9));
       vec3 warm = mix(vec3(1.0, 0.62, 0.30), vec3(0.95, 0.86, 0.70), step(0.45, fract(seed * 13.7)));
       outgoingLight += gLitUp * gGlassy * uNight * warm * 0.85;
@@ -123,15 +148,17 @@ export default function skorki({ worldUniforms }) {
         const bays = Math.max(1, Math.round(L / (s.o.bay ?? 1.5))); let c = 0; u = Math.ceil(u) + 3;
         const u0 = u;
         for (; k < e; k++) {
-          const i = (start + k) % n, j = (i + 1) % n, l = N[i][2], ov = s.o.edge?.(l, (r[i][0] + r[j][0]) / 2, (r[i][1] + r[j][1]) / 2, i, L), o = ov ? look({ ...base, ...ov }) : base;
+          const i = (start + k) % n, j = (i + 1) % n, l = N[i][2], ov = s.o.edge?.(l, (r[i][0] + r[j][0]) / 2, (r[i][1] + r[j][1]) / 2, i, L, N[i][0], N[i][1]), o = ov ? look({ ...base, ...ov }) : base;
           const ua = u0 + (c / L) * bays, ub = u0 + ((c += l) / L) * bays, fl = o.floor ?? 3.6, b0 = o.base ?? 0, scale = ov?.bay ? (s.o.bay ?? 1.5) / ov.bay : 1;
           u = Math.max(u, ub);
           if (l < 0.05) continue;
           const smooth = (t) => (bend(t) > 0.9 ? [(N[(t + n - 1) % n][0] + N[t][0]) / 2, 0, (N[(t + n - 1) % n][1] + N[t][1]) / 2] : null), na = smooth(i) ?? [N[i][0], 0, N[i][1]], nb = smooth(j) ?? [N[i][0], 0, N[i][1]];
           const iv = s.w?.[`${ri}:${i}`] ?? [s.y0, s.y1];
-          for (let q = 0; q < iv.length; q += 2) {
-            const a = iv[q] / 100, b = Math.min(iv[q + 1], s.y1) / 100; if (b - a < 0.02) continue;
-            const A = out[i], B = out[j], v = (P, y, nn, uu) => mb.vert([P[0], y, P[1]], nn, uu * scale, (y - b0) / fl, o);
+          const hall = o.lobby && s.y0 < 60 ? look({ seed: base.seed, mode: MODE.LOBBY, panel: o.lobby.panel ?? o.panel, glass: o.lobby.wall ?? 0x8f8676, lo: o.lobby.h, hi: L / Math.max(1, Math.round(L / (o.lobby.bay ?? 3))), fx: o.lobby.fx ?? 0.022, gap: o.lobby.head ?? 0.35 }) : null, from = s.o.from ?? -1;
+          const spans = []; for (let q = 0; q < iv.length; q += 2) { const a = Math.max(from, iv[q] / 100), b = Math.min(iv[q + 1], s.y1) / 100; if (hall && a < hall.lo) { spans.push([a, Math.min(b, hall.lo), hall]); if (b > hall.lo) spans.push([hall.lo, b, null]); } else spans.push([a, b, null]); }
+          for (const [a, b, H] of spans) {
+            if (b - a < 0.02) continue;
+            const A = out[i], B = out[j], n = H ? L / H.hi : 0, v = (P, y, nn, uu) => (H ? mb.vert([P[0], y, P[1]], nn, ((uu - u0) / bays) * n, y, H) : mb.vert([P[0], y, P[1]], nn, uu * scale, (y - b0) / fl, o));
             const a0 = v(A, a, na, ua), a1 = v(A, b, na, ua), b1 = v(B, b, nb, ub), c0 = v(B, a, nb, ub);
             mb.tri(a0, a1, b1); mb.tri(a0, b1, c0);
           }

@@ -1,5 +1,7 @@
 // Ruch uliczny: auta, autobusy, tramwaje, rowery, hulajnogi i piesi. Sama logika; siatki są w render.js.
-import { roadGraph, railGraph, walkGraph, cycleGraph, laneOffset, turn } from './network.js';
+import { roadGraph, railGraph, walkGraph, cycleGraph, laneOffset, turn, track, link, at, crosses } from './network.js';
+import { onDeck } from '../landmarks/wiadukt.js';
+import { pitY } from '../landmarks/patelnia.js';
 
 const GRID = (71 * Math.PI) / 180, CYCLE = 46;
 export const KINDS = [
@@ -20,18 +22,22 @@ export function signalState(ang, t) {
   const cls = Math.abs(Math.cos(ang - GRID)) > 0.707 ? 0 : 1, p = (((t + cls * CYCLE / 2) % CYCLE) + CYCLE) % CYCLE;
   return p < 17 ? 0 : p < 20 ? 1 : 2;
 }
+// Ile sekund potrwa jeszcze zielone; 0, gdy już go nie ma.
+const greenLeft = (ang, t) => { const cls = Math.abs(Math.cos(ang - GRID)) > 0.707 ? 0 : 1; return Math.max(0, 17 - ((((t + cls * CYCLE / 2) % CYCLE) + CYCLE) % CYCLE)); };
 
 export class Traffic {
-  constructor(city, { cars = 236, buses = 12, trams = 11, people = 260, bikes = 44, blocked = () => false } = {}) {
-    this.rng = 20261; this.time = 0; this.blocked = blocked; this.player = { x: 1e6, z: 1e6, y: 0, v: 0 };
-    this.roads = roadGraph(city); this.rails = railGraph(city); this.walks = walkGraph(city).filter((e) => e.length > 1.5); this.lanes = cycleGraph(city, this.roads, blocked);
-    this.box = city.bounds; this.locks = new Map();
-    this.sources = this.roads.filter((e) => this.nearEdge(e.p[0]) && e.next.length && this.nearEdge(e.p[0]) && e.length > 8);
+  constructor(city, { cars = 236, buses = 12, trams = 11, people = 260, bikes = 44, blocked = () => false, wall = () => false } = {}) {
+    this.rng = 20261; this.time = 0; this.blocked = blocked; this.wall = wall; this.player = { x: 1e6, z: 1e6, y: 0, v: 0 }; this.q = {}; this.crossers = [];
+    this.seen = (x, z) => Math.hypot(x - this.player.x, z - this.player.z) < 300; // widok podmienia na prawdziwą widoczność z kamery
+    this.roads = roadGraph(city, wall); this.rails = railGraph(city); this.walks = walkGraph(city).filter((e) => e.length > 1.5); this.lanes = cycleGraph(city, this.roads, blocked);
+    this.box = city.bounds;
+    this.into = new Map(); for (const e of this.roads) { e.gone = []; if (!this.into.has(e.b)) this.into.set(e.b, []); this.into.get(e.b).push(e); }
+    this.sources = this.roads.filter((e) => this.faded(...e.p[0]) === 1 && e.next.length); this.linkCrossings();
     this.mains = this.roads.filter((e) => e.main && e.length > 20 && e.next.length);
-    this.railSources = this.rails.filter((e) => this.nearEdge(e.p[0]));
+    this.railSources = this.rails.filter((e) => this.faded(...e.p[0]) === 1);
     this.cars = []; this.trams = []; this.people = [];
     const long = this.roads.filter((e) => e.length > 14 && e.next.length).flatMap((e) => Array(Math.ceil((e.length * e.lanes) / 60) * (e.main ? 6 : 1)).fill(e)); // więcej aut na długich odcinkach i na czterech głównych ulicach
-    for (let i = 0; i < cars + buses; i++) { const c = { id: i, kind: i < buses ? KIND.bus : KIND[MIX[i % MIX.length]], tint: i * 7 + 3 }; this.cars.push(c); for (let k = 0; k < 20 && !this.putCar(c, long[Math.floor(this.rand() * long.length)], 0.15 + this.rand() * 0.6); k++); }
+    for (let i = 0; i < cars + buses; i++) { const c = { id: i, kind: i < buses ? KIND.bus : KIND[MIX[i % MIX.length]], tint: i * 7 + 3, pace: 0.86 + ((i * 7 + 3) % 10) * 0.025, room: 1.7 + this.rand() * 1.1, lag: 0.95 + this.rand() * 0.5 }; this.cars.push(c); for (let k = 0; k < 20 && !this.putCar(c, long[Math.floor(this.rand() * long.length)], 0.15 + this.rand() * 0.6); k++); }
     for (let i = 0; i < trams; i++) { const t = { id: i, hist: [] }; this.trams.push(t); this.putTram(t, this.rails.filter((e) => e.length > 30)[0] ? this.pick(this.rails.filter((e) => e.length > 20)) : this.rails[0], this.rand()); }
     // Chodniki w siatce, żeby szybko znaleźć miejsce niedaleko gracza.
     this.walkGrid = new Map(); for (const e of this.walks) { const m = e.point(e.length / 2), k = `${Math.floor(m.x / 60)},${Math.floor(m.z / 60)}`; if (!this.walkGrid.has(k)) this.walkGrid.set(k, []); this.walkGrid.get(k).push(e); }
@@ -39,6 +45,14 @@ export class Traffic {
     this.bikes = []; const free = this.lanes.filter((e) => e.length > 6); for (let i = 0; i < (free.length ? bikes : 0); i++) { const b = { id: i, scooter: i % 3 === 2, seed: this.rand(), pace: i % 3 === 2 ? 4.6 + this.rand() * 0.9 : 3.9 + this.rand() * 2.4, x: 1e6, z: 1e6 }; this.bikes.push(b); this.putBike(b, free); }
   }
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
+  // Łączy przejścia widziane od strony jezdni (e.zebra) z chodnikami, po których idą piesi, i oznacza przejazdy rowerowe ze światłami.
+  linkCrossings() {
+    const cells = new Map(), C = 10, k = (x, z) => `${Math.floor(x / C)},${Math.floor(z / C)}`, all = this.roads.flatMap((e) => e.zebra), near = (x, z) => { const o = []; for (const i of [-C, 0, C]) for (const j of [-C, 0, C]) o.push(...(cells.get(k(x + i, z + j)) ?? [])); return o; }; this.zebras = all;
+    for (const z of all) { const c = k(z.x, z.z); if (!cells.has(c)) cells.set(c, []); cells.get(c).push(z); }
+    for (const e of this.roads) for (const z of e.zebra) z.ang = e.point(z.s).ang;
+    for (const w of this.walks) { w.zebra = []; if (!w.crossing) continue; const got = new Set(); for (let s = 0; s <= w.length + 0.49; s += 0.5) { const q = w.point(Math.min(s, w.length)); for (const z of near(q.x, q.z)) if (!got.has(z) && Math.hypot(z.x - q.x, z.z - q.z) < 0.6) { got.add(z); w.zebra.push({ z, s, dir: -Math.sin(z.ang) * Math.cos(q.ang) + Math.cos(z.ang) * Math.sin(q.ang) }); } } w.lit = w.zebra.some((q) => q.z.lit); }
+    for (const e of this.lanes) for (const c of e.cross) { const q = e.point((c[0] + c[1]) / 2); c[2] = near(q.x, q.z).some((z) => z.lit && Math.hypot(z.x - q.x, z.z - q.z) < 9); }
+  }
   pick(l) { return l[Math.floor(this.rand() * l.length)]; }
   nearEdge([x, z]) { const b = this.box, m = 25; return x < b.minX + m || x > b.maxX - m || z < b.minZ + m || z > b.maxZ - m; }
 
@@ -46,87 +60,149 @@ export class Traffic {
   putCar(c, e, f = 0) {
     if (!e) return false;
     const lane = Math.floor(this.rand() * e.lanes), s = f * e.length;
-    if (e.cars.some((o) => o.lane === lane && Math.abs(o.s - s) < 9 + c.kind.length)) return false;
-    c.edge?.cars.splice(c.edge.cars.indexOf(c), 1);
-    const p = e.point(s, laneOffset(e, lane));
-    Object.assign(c, { edge: e, lane, s, v: 6 * this.rand(), off: laneOffset(e, lane), off0: laneOffset(e, lane), blend: 1, next: this.choose(e), fx: p.x, fz: p.z, ang: p.ang, stuck: 0, rx: p.x - Math.cos(p.ang) * c.kind.base, rz: p.z - Math.sin(p.ang) * c.kind.base, wheel: 0, brake: 0, roll: 0, steer: 0, ang2: p.ang });
+    if (e.cars.some((o) => o.lane === lane && Math.abs(o.s - s) < 9 + (o.s > s ? o : c).kind.length)) return false;
+    this.leave(c); Object.assign(c, { edge: e, lane, s, v: 6 * this.rand(), acc: 0, legs: [{ e, lane, link: null }], from: null, prev: null, away: false, stuck: 0, wheel: 0, brake: 0, roll: 0, steer: 0 }); this.extend(c);
+    const p = this.where(c, 0, {}); c.fx = p.x; c.fz = p.z; c.ang = c.ang2 = Math.atan2(p.uz, p.ux); c.rx = p.x - p.ux * c.kind.base; c.rz = p.z - p.uz * c.kind.base; c.fade = this.faded(p.x - (p.ux * c.kind.length) / 2, p.z - (p.uz * c.kind.length) / 2);
     e.cars.push(c); return true;
   }
-  choose(e) {
+  leave(c) { if (c.edge) { const i = c.edge.cars.indexOf(c); if (i >= 0) c.edge.cars.splice(i, 1); } if (c.prev) { c.prev.e.gone.splice(c.prev.e.gone.indexOf(c), 1); c.prev = null; } }
+  // Ile z pojazdu już rozpłynęło się za skrajem mapy: 0 widać całe, 1 nic.
+  faded(x, z) { const b = this.box, d = Math.max(b.minX - x, x - b.maxX, b.minZ - z, z - b.maxZ); return Math.max(0, Math.min(1, (d - 3) / 27)); }
+  choose(e, lane = 0, K = null) {
     if (!e.next.length) return null;
-    let sum = 0; const w = e.next.map((n) => { const a = Math.abs(turn(e.headOut, n.headIn)); const k = a > 2.3 ? 0.01 : Math.exp(-a * 1.3) * (n.main ? 5 : n.core ? 0.6 : 1) * (n.next.length || this.nearEdge(n.p.at(-1)) ? 1 : 0.02); sum += k; return k; });
+    let sum = 0; const w = e.next.map((n) => { const t = turn(e.headOut, n.headIn), a = Math.abs(t); let k = a > 2.3 ? 0.01 : Math.exp(-a * 1.3) * (n.main ? 5 : n.core ? 0.6 : 1);
+      if ((t > 0.5 && lane > 0) || (t < -0.5 && lane < e.lanes - 1)) k *= 0.02; // w prawo z prawego pasa, w lewo z lewego
+      if (K?.joint && a > 1) k *= 0.25; sum += k; return k; });
     let r = this.rand() * sum; for (let i = 0; i < w.length; i++) if ((r -= w[i]) <= 0) return e.next[i];
     return e.next[0];
   }
-  // Wolna droga przed autem: poprzednik, czerwone światło, skrzyżowanie, przeszkody.
+  // Trasa na ok. 80 m do przodu: odcinki, pasy i łączniki między nimi.
+  extend(c) {
+    const L = c.legs; let d = L.reduce((a, l) => a + l.e.length, 0) - c.s;
+    while (d < 80 && L.length < 7) {
+      const l = L.at(-1), n = this.choose(l.e, l.lane, c.kind); if (!n) break; const t = turn(l.e.headOut, n.headIn), off = laneOffset(l.e, l.lane); let lane = 0;
+      if (t < -0.5) lane = n.lanes - 1; else if (t <= 0.5) for (let i = 1; i < n.lanes; i++) if (Math.abs(laneOffset(n, i) - off) < Math.abs(laneOffset(n, lane) - off)) lane = i;
+      l.link = link(l.e, l.lane, n, lane, this.wall); L.push({ e: n, lane, link: null }); d += n.length;
+    }
+  }
+  // Punkt toru `d` metrów przed zderzakiem.
+  where(c, d, out) {
+    const L = c.legs; let i = 0, s = c.s + d; while (i < L.length - 1 && s >= L[i].e.length) s -= L[i++].e.length;
+    const l = L[i], k = l.link, from = i ? L[i - 1].link : c.from; if (k && s > l.e.length - k.a) return at(k, s - l.e.length + k.a, out); if (from && s < from.b) return at(from, from.a + s, out); return at(track(l.e, l.lane, this.wall), s, out);
+  }
+  // Wolna droga przed autem: poprzednik, światła, przejścia, skrzyżowania, przeszkody. Zwraca [odstęp, prędkość poprzednika, czy to linia].
   gap(c) {
-    const e = c.edge, K = c.kind; let gap = 60, lead = null;
-    for (const o of e.cars) if (o !== c && o.lane === c.lane && o.s > c.s && o.s - o.kind.length - c.s < gap) { gap = o.s - o.kind.length - c.s; lead = o; }
-    const rest = e.length - c.s;
-    if (c.next && rest < 45) for (const o of c.next.cars) { if (o === c || (c.next.lanes > 1 && o.lane !== Math.min(c.lane, c.next.lanes - 1))) continue; const d = rest + o.s - o.kind.length; if (d < gap) { gap = d; lead = o; } }
-    let vLead = lead ? lead.v : 0;
-    const stopAt = (d) => { if (d < gap) { gap = d; vLead = 0; } };
-    const lights = (list, base) => { for (const st of list) { const d = base + st.s - 1.2 - c.s; if (base + st.s < c.s || d > 50) continue; const q = signalState(st.ang, this.time); if (q === 2 || (q === 1 && d > (c.v * c.v) / 7)) stopAt(Math.max(0, d)); } };
-    lights(e.stops, 0); if (c.next && rest < 45) lights(c.next.stops, e.length);
-    // Skrzyżowanie bez świateł: naraz wjeżdża ruch tylko z jednego odcinka.
-    if (e.degree > 2 && !e.stops.length && c.next && rest < 16) {
-      const l = this.locks.get(e.b);
-      if (!l || l.edge === e || l.until < this.time) this.locks.set(e.b, { edge: e, until: this.time + 1.6 }); else stopAt(Math.max(0, rest - 3.5));
+    const L = c.legs, K = c.kind; let gap = 70, vLead = 0, line = false, base = -c.s, lead = null;
+    for (const { e, lane } of L) {
+      for (const o of e.cars) { if (o === c || o.lane !== lane || base + o.s <= 0) continue; const d = base + o.s - o.kind.length; if (d < gap) { gap = d; lead = o; } }
+      for (const o of e.gone) { if (o === c || o.prev.lane !== lane) continue; const d = base + e.length + o.s - o.kind.length; if (d < gap && d > -4) { gap = d; lead = o; } } // tył auta, które już skręciło
+      if ((base += e.length) > 70) break;
     }
-    // Ruchome przeszkody w pasie przed zderzakiem.
-    const ca = Math.cos(c.ang), sa = Math.sin(c.ang);
-    const ahead = (x, z, m) => { const dx = x - c.fx, dz = z - c.fz, u = dx * ca + dz * sa, v = Math.abs(-dx * sa + dz * ca); if (u > -0.5 && u < 22 && v < K.width / 2 + m) stopAt(Math.max(0, u - 1.6)); };
-    if (this.player.y < 2.5) ahead(this.player.x, this.player.z, 0.6);
-    for (const p of this.crossers) ahead(p.x, p.z, 0.7);
-    for (const t of this.trams) { if (Math.abs(t.x - c.fx) > 60 || Math.abs(t.z - c.fz) > 60) continue; for (const q of t.poses) ahead(q.x, q.z, 2.0); }
-    return [gap, vLead];
+    if (lead) vLead = lead.v; const queue = lead && lead.v < 1.5 ? gap - c.room : 1e3; // gdzie stanie za kolejką
+    const stop = (d, soft) => { d = Math.max(0, d); if (d + (soft ? c.room - 0.4 : 0) < gap) { gap = d + (soft ? c.room - 0.4 : 0); vLead = 0; line = soft; } };
+    base = -c.s;
+    for (const { e } of L) {
+      for (const st of e.stops) { const d = base + st.s - 1; if (d < -1 || d > 60) continue; const q = signalState(st.ang, this.time); if (q === 2 || (q === 1 && d > (c.v * c.v) / 7)) stop(d, true); }
+      for (const z of e.zebra) {
+        const d = base + z.s - z.half - 1; if (d < -1 || d > 45) continue;
+        if (queue > d + 0.5 && queue < d + 2 * z.half + 1.5 + Math.min(6, K.length)) stop(d, true); // nie staje na pasach
+        const off = z.people.length ? laneOffset(e, L.find((l) => l.e === e).lane) : 0, need = (c.v * c.v) / (2 * d + 0.5);
+        for (const p of z.people) { if (p.wait) { if (need < 2.4 && d > 0.3) stop(d, true); continue; } const r = p.rest + off * p.dir; if (r > -1.4 && r < 4.6 && (need < 5 || r < 2.2)) stop(d, true); }
+      }
+      if ((base += e.length) > 60) break;
+    }
+    // Skrzyżowanie: nie wjeżdża, gdy nie ma z niego zjazdu, i przepuszcza tych, których tor przecina jego tor.
+    const e = c.edge, k = L[0].link, rest = e.length - c.s, edge = k ? rest - k.a - 0.3 : 99, from = this.into.get(e.b);
+    if (k && from.length > 1 && edge < 16 && edge > -0.8) {
+      if (queue < rest + Math.min(L[1].e.length * 0.8, k.b + Math.min(6, K.length))) stop(edge, true);
+      const mine = this.rank(e, k), eta = Math.max(0, edge) / Math.max(1.5, c.v);
+      if (from.some((f) => f !== e && f.cars.some((o) => { const q = o.legs[0].link; if (!q || !crosses(k, q)) return false; const d = f.length - o.s - q.a; if (o.stuck > 1.5) return false; if (d <= 0) return true; if (d > 30 || this.held(o, f)) return false; const t = d / Math.max(1.5, o.v), r = this.rank(f, q); return t < 3 && (r > mine || (r === mine && (t < eta || (t === eta && o.id < c.id)))); })
+        || f !== e && f.gone.some((o) => o.stuck < 1.5 && o.from && crosses(k, o.from) && o.s < o.from.b + 2 && o.edge !== L[1].e))) stop(edge, true);
+    }
+    if (c.y > 2) return [gap, vLead, line]; // na wiadukcie nie widać ruchu dołem
+    // Nadwozie innego auta na torze: ogon kolejki na skrzyżowaniu, ktoś wciskający się na pas. Z dwóch wzajemnie blokujących się aut jedno jedzie dalej.
+    // Liczone co trzeci krok; `block` pamięta miejsce zatrzymania na odcinku.
+    if ((c.id + this.tick) % 3 === 0) { c.yield = -1; c.block = null; const ca = Math.cos(c.ang), sa = Math.sin(c.ang), far = Math.min(gap, 3 + (c.v * c.v) / 5); let best = far; if (c.stuck < 8 && far > 1) for (const o of this.cars) {
+      if (o === c || o.away || o.yield === c.id || Math.abs(o.fx - c.fx) > 26 || Math.abs(o.fz - c.fz) > 26 || Math.abs((o.y || 0) - (c.y || 0)) > 2 || o === lead) continue;
+      const ux = o.fx - c.fx, uz = o.fz - c.fz; if (ux * ca + uz * sa < -2 && !o.kind.joint || ux * ux + uz * uz > (far + o.kind.length + 2) ** 2) continue;
+      const B = carBodies(o), q = this.q, on = (d, m) => { this.where(c, d, q); return B.some((b) => { const dx = q.x - b.x, dz = q.z - b.z, C = Math.cos(b.ang), S = Math.sin(b.ang); return Math.abs(dx * C + dz * S) < b.L / 2 + 0.3 && Math.abs(dz * C - dx * S) < (b.W + K.width) / 2 + m; }); };
+      if (on(0, -0.1)) continue; for (let d = 1; d < best; d += 1.4) if (on(d, 0.1)) { best = d; c.yield = o.id; c.block = { e: c.edge, s: c.s + d - 1.2 }; break; }
+    } }
+    if (c.block?.e === c.edge) stop(c.block.s - c.s);
+    // Ruchome przeszkody na torze jazdy, liczone po łuku, a nie na wprost.
+    const P = this.player, hot = this.crossers.filter((p) => Math.abs(p.x - c.fx) < 26 && Math.abs(p.z - c.fz) < 26), rail = this.trams.filter((t) => Math.abs(t.x - c.fx) < 70 && Math.abs(t.z - c.fz) < 70); if (P.y < 2.5 && Math.abs(P.x - c.fx) < 26 && Math.abs(P.z - c.fz) < 26) hot.push(P);
+    if ((hot.length || rail.length) && !(c.y > 1)) for (let j = 0, // na wiadukcie nie obchodzi go to, co pod spodem
+      q = this.q; j < 12; j++) {
+      const d = j * 1.8; if (d > gap) break; this.where(c, d, q); const m = K.width / 2 + 0.55;
+      if (hot.some((p) => { const dx = p.x - q.x, dz = p.z - q.z; return Math.abs(dx * q.uz - dz * q.ux) < m && Math.abs(dx * q.ux + dz * q.uz) < 0.95; })) { stop(d - 1.9); break; }
+      if (rail.some((t) => t.poses.some((s, i) => { const dx = q.x - s.x, dz = q.z - s.z, u = dx * Math.cos(s.ang) + dz * Math.sin(s.ang), v = Math.abs(dz * Math.cos(s.ang) - dx * Math.sin(s.ang)); return v < 2.35 && u > -3.4 && u < 3.4 + (i ? 0 : t.v * 2.4); }))) { if (j > 1) stop(d - 2.6); else if (!j && c.v < 0.5) stop(0); break; }
+    }
+    return [gap, vLead, line];
   }
+  // Pierwszeństwo: główna ulica przed boczną, jadący prosto przed skręcającym w lewo.
+  rank(e, k) { return (e.main ? 2 : 0) + (e.stops.length ? 2 : 0) + (k.bend < 0.5 ? 1 : 0); }
+  // Czerwone światło przed autem na tym samym odcinku.
+  held(o, e) { return e.stops.some((st) => st.s > o.s && signalState(st.ang, this.time) !== 0); }
   stepCar(c, dt) {
-    const K = c.kind, e = c.edge; let v0 = K.vmax * (0.86 + (c.tint % 10) * 0.025);
-    const rest = e.length - c.s;
-    if (c.next) { const a = Math.abs(turn(e.headOut, c.next.headIn)); if (a > 0.35) { const vt = a > 1.1 ? 4.2 : 7; v0 = Math.min(v0, Math.sqrt(vt * vt + 2 * 2.2 * Math.max(0, rest - 2))); } }
-    const bend = Math.abs(turn(c.ang, e.point(Math.min(e.length, c.s + 4)).ang)); if (bend > 0.25) v0 = Math.min(v0, 5.5);
-    const [gap, vl] = this.gap(c), want = 2.2 + c.v * 1.25 + (c.v * (c.v - vl)) / (2 * Math.sqrt(K.accel * 2.6)), g = Math.max(0.15, gap - 0.4);
-    let a = K.accel * (1 - (c.v / v0) ** 4 - (Math.max(0, want) / g) ** 2); a = Math.max(-7.5, Math.min(K.accel, a));
-    if (gap < 0.8) a = -7.5;
-    c.v = Math.max(0, c.v + a * dt); c.brake = a < -0.7 || c.v < 0.2 ? 1 : 0; c.s += c.v * dt; c.stuck = c.v < 0.3 ? c.stuck + dt : 0;
-    if (c.s >= e.length) {
-      const n = c.next;
-      if (!n) { this.retire(c); return; }
-      e.cars.splice(e.cars.indexOf(c), 1); c.s -= e.length; c.edge = n; n.cars.push(c); c.lane = Math.min(c.lane, n.lanes - 1);
-      c.off0 = c.off; c.blend = 0; c.next = this.choose(n);
+    if (c.away) { if ((c.id + this.tick) % 40 === 0) this.retire(c); return; }
+    const K = c.kind, L = c.legs; let v0 = K.vmax * c.pace, base = -c.s;
+    for (let i = 0; i < L.length && base < 45; i++) { // zwalnia przed łukiem tak, żeby wjechać w niego z dobrą prędkością
+      const l = L[i], k = l.link, from = i ? L[i - 1].link : c.from, lat = K.joint ? 0.8 : 1, look = (T, o) => { for (const [s, v] of T.slow) { const d = o + s; if (d > -0.5 && d < 45) v0 = Math.min(v0, Math.sqrt(v * v * lat * lat + 2 * 1.5 * Math.max(0, d - 0.5))); } };
+      if (!i && from && c.s < from.b) look(from, base - from.a); if (!l.track) l.track = track(l.e, l.lane, this.wall); if (l.track.slow.length) for (const [s, v] of l.track.slow) { const d = base + s; if (d > -0.5 && d < 45 && s > (from?.b ?? 0) && s < l.e.length - (k?.a ?? 0)) v0 = Math.min(v0, Math.sqrt(v * v * lat * lat + 2 * 1.5 * Math.max(0, d - 0.5))); }
+      base += l.e.length; if (k) look(k, base - k.a);
     }
-    const goal = laneOffset(c.edge, c.lane); c.blend = Math.min(1, c.blend + (c.v * dt) / 11); const t = c.blend * c.blend * (3 - 2 * c.blend); c.off = c.off0 + (goal - c.off0) * t;
-    // Przód goni punkt na pasie, tylna oś ciągnie się za nim, więc skręty wychodzą płynnie.
-    const p = c.edge.point(c.s, c.off), k = 1 - Math.exp(-(c.v * dt) / 1.7); c.fx += (p.x - c.fx) * k; c.fz += (p.z - c.fz) * k;
-    const dx = c.fx - c.rx, dz = c.fz - c.rz, L = Math.hypot(dx, dz) || 1; c.rx = c.fx - (dx / L) * K.base; c.rz = c.fz - (dz / L) * K.base; const was = c.ang; c.ang = Math.atan2(dz, dx); c.roll = (c.roll + (c.v * dt) / 0.32) % 6283.1853; if (c.v > 0.2) c.steer += (Math.max(-0.55, Math.min(0.55, Math.atan((turn(was, c.ang) / (c.v * dt)) * K.base * 0.8))) - c.steer) * Math.min(1, dt * 6);
-    if (K.joint) { const jx = c.fx - Math.cos(c.ang) * K.joint, jz = c.fz - Math.sin(c.ang) * K.joint, tx = jx - Math.cos(c.ang2) * K.axle, tz = jz - Math.sin(c.ang2) * K.axle, mx = Math.cos(was) * c.v * dt, mz = Math.sin(was) * c.v * dt; c.ang2 += (-Math.sin(c.ang2) * mx + Math.cos(c.ang2) * mz) / K.axle; if (!Number.isFinite(tx + tz)) c.ang2 = c.ang; const bend = turn(c.ang2, c.ang); if (Math.abs(bend) > 0.85) c.ang2 = c.ang - Math.sign(bend) * 0.85; }
-    if (c.stuck > 70 && Math.hypot(c.fx - this.player.x, c.fz - this.player.z) > 120) this.retire(c);
+    const [gap, vl, line] = this.gap(c), room = c.room, want = room + Math.max(0, c.v * (line ? 0.75 : c.lag) + (c.v * (c.v - vl)) / (2 * Math.sqrt(K.accel * 2.2))), g = Math.max(0.2, gap);
+    let a = K.accel * (1 - Math.min(2.4, (c.v / Math.max(0.5, v0)) ** 4) - (want / g) ** 2); a = Math.max(-7.5, Math.min(K.accel, a)); if (gap < 0.5) a = -7.5; else if (c.v < 0.4 && gap < room + 0.6) a = Math.min(a, -0.8); // stoi, dopóki poprzednik naprawdę nie ruszy
+    // Pedał nie skacze: ruszanie i puszczanie hamulca łagodne, ostre hamowanie tylko w potrzebie.
+    const da = a - c.acc; c.acc += Math.max(-(a < -4 ? 45 : 7) * dt, Math.min((c.acc < 0 ? 9 : 2.6) * dt, da)); if (c.v <= 0 && c.acc < 0) c.acc = 0;
+    c.v = Math.max(0, c.v + c.acc * dt); c.brake = c.acc < -0.5 || c.v < 0.15 ? 1 : 0; c.stuck = c.v < 0.3 ? c.stuck + dt : 0;
+    const q = this.where(c, 0, this.q); c.s += (c.v * dt) / q.stretch;
+    if (c.prev && c.s > K.length) { c.prev.e.gone.splice(c.prev.e.gone.indexOf(c), 1); c.prev = null; }
+    while (c.s >= c.edge.length) {
+      if (L.length < 2) { this.retire(c, true); return; }
+      const old = L.shift(), n = L[0]; this.leave(c); c.s -= old.e.length; c.edge = n.e; c.lane = n.lane; c.from = old.link; n.e.cars.push(c); if (c.s < K.length) { c.prev = { e: old.e, lane: old.lane }; old.e.gone.push(c); }
+    }
+    this.extend(c); this.where(c, 0, q);
+    // Przód jedzie po torze, tylna oś ciągnie się za nim, więc nadwozie skręca jak prawdziwe.
+    c.fx = q.x; c.fz = q.z; const dx = c.fx - c.rx, dz = c.fz - c.rz, D = Math.hypot(dx, dz) || 1; c.rx = c.fx - (dx / D) * K.base; c.rz = c.fz - (dz / D) * K.base; const was = c.ang; c.ang = Math.atan2(dz, dx); c.roll = (c.roll + (c.v * dt) / 0.32) % 6283.1853;
+    if (c.v > 0.2) c.steer += (Math.max(-0.55, Math.min(0.55, Math.atan((turn(was, c.ang) / (c.v * dt)) * K.base * 0.8))) - c.steer) * Math.min(1, dt * 6);
+    if (K.joint) { const mx = Math.cos(was) * c.v * dt, mz = Math.sin(was) * c.v * dt; c.ang2 += (-Math.sin(c.ang2) * mx + Math.cos(c.ang2) * mz) / K.axle; if (!Number.isFinite(c.ang2)) c.ang2 = c.ang; const bend = turn(c.ang2, c.ang); if (Math.abs(bend) > 0.85) c.ang2 = c.ang - Math.sign(bend) * 0.85; }
+    c.fade = this.faded(c.fx - (Math.cos(c.ang) * K.length) / 2, c.fz - (Math.sin(c.ang) * K.length) / 2);
+    const up = onDeck(c.fx - Math.cos(c.ang) * K.length * 0.5, c.fz - Math.sin(c.ang) * K.length * 0.5, c.ang); c.y = up ? up.y : 0; c.tilt = up ? up.tilt : 0; // wiadukt
+    if (c.stuck > 70 && !this.watched(c)) this.retire(c);
   }
-  // Auto, które opuściło mapę, wraca przeważnie na jedną z czterech głównych ulic, ale tylko daleko od gracza; inaczej wjeżdża ze skraju mapy.
-  retire(c) {
-    if (this.rand() < 0.7) for (let i = 0; i < 12; i++) { const e = this.pick(this.mains), q = e.point(e.length * 0.3); if (Math.hypot(q.x - this.player.x, q.z - this.player.z) > 300 && this.putCar(c, e, 0.3)) return; }
-    for (let i = 0; i < 12; i++) if (this.putCar(c, this.pick(this.sources), 0.02)) return; c.v = 0; c.s = Math.min(c.s, c.edge.length - 0.01); c.stuck = 60;
+  watched(c) { const L = c.kind.length; return [0, L / 2, L].some((d) => this.seen(c.fx - Math.cos(c.ang) * d, c.fz - Math.sin(c.ang) * d)); }
+  // Auto po wyjeździe z mapy wraca przeważnie na jedną z czterech głównych ulic, ale tylko tam, gdzie gracz go nie zobaczy (`seen`);
+  // inaczej wyłania się za skrajem mapy. Gdy nigdzie nie ma miejsca, czeka poza światem.
+  retire(c, must = false) {
+    const spot = (e, f) => { const q = e.point(e.length * f), l = c.kind.length; return !this.seen(q.x, q.z) && !this.seen(q.x - Math.cos(q.ang) * l, q.z - Math.sin(q.ang) * l); };
+    if (this.rand() < 0.6) for (let i = 0; i < 6; i++) { const e = this.pick(this.mains), q = e.point(e.length * 0.3); if (Math.hypot(q.x - this.player.x, q.z - this.player.z) > 90 && spot(e, 0.3) && this.putCar(c, e, 0.3)) return; }
+    for (let i = 0; i < 8; i++) { const e = this.pick(this.sources); if (this.putCar(c, e, 1 / e.length)) return; }
+    if (must || c.away) { this.leave(c); Object.assign(c, { away: true, edge: null, legs: [], fx: 1e6, fz: 1e6 + c.id * 50, v: 0, acc: 0, brake: 0, stuck: 0, fade: 1 }); }
   }
 
   // ---------- tramwaje ----------
   putTram(t, e, f = 0) {
-    Object.assign(t, { edge: e, s: f * e.length, v: 5, wait: 0, done: null, hist: [], poses: [] });
+    Object.assign(t, { edge: e, s: f * e.length, v: 5, acc: 0, wait: 0, done: null, hist: [], poses: [] });
     const p = e.point(t.s); for (let i = 0; i < 80; i++) t.hist.push([p.x - Math.cos(p.ang) * (80 - i) * 0.5, p.z - Math.sin(p.ang) * (80 - i) * 0.5]); // ogon: prosto za czołem
     t.x = p.x; t.z = p.z; this.poseTram(t);
   }
   nextRail(e) { return e.next.length ? e.next.reduce((b, n) => (Math.abs(turn(e.headOut, n.headIn)) < Math.abs(turn(e.headOut, b.headIn)) ? n : b)) : null; }
   stepTram(t, dt) {
-    let lim = 11, e = t.edge, base = -t.s;
-    if (t.wait > 0) { t.wait -= dt; t.v = 0; this.poseTram(t); return; }
-    for (let k = 0; k < 4 && e && base < 70; k++) { // przystanki i zakręty na kolejnych odcinkach
-      for (const st of e.stops) { const d = base + st.s; if (d < 0 || t.done === st) continue; lim = Math.min(lim, Math.sqrt(2 * 1.0 * d)); if (d < 0.35) { t.wait = 9 + this.rand() * 5; t.done = st; t.v = 0; return; } }
+    let lim = 11, e = t.edge, base = -t.s; const slow = (d, a = 1) => { lim = Math.min(lim, Math.sqrt(2 * a * Math.max(0, d))); };
+    if (t.wait > 0) { t.wait -= dt; t.v = t.acc = 0; this.poseTram(t); return; }
+    for (let k = 0; k < 5 && e && base < 70; k++) { // przystanki, światła i zakręty na kolejnych odcinkach
+      for (const st of e.stops) { const d = base + st.s; if (d < -0.5 || t.done === st) continue; slow(d); if (d < 0.05) { t.wait = 9 + this.rand() * 5; t.done = st; t.v = t.acc = 0; return; } }
+      for (const l of e.lights) { const d = base + l.s - 1.5; if (d < -0.5) continue; const q = signalState(l.ang, this.time); if (q === 2 || (q === 1 && d > (t.v * t.v) / 2.6)) slow(d); }
       base += e.length; const n = this.nextRail(e); if (n && Math.abs(turn(e.headOut, n.headIn)) > 0.3) lim = Math.min(lim, Math.sqrt(16 + 2 * Math.max(0, base))); e = n;
     }
-    const ca = Math.cos(t.ang), sa = Math.sin(t.ang), block = (x, z, back = 0) => { const dx = x - t.x, dz = z - t.z, u = dx * ca + dz * sa - back, v = Math.abs(-dx * sa + dz * ca); if (u > -1 && u < 40 && v < 2) lim = Math.min(lim, Math.sqrt(2 * 1.6 * Math.max(0, u - 3))); };
+    const ca = Math.cos(t.ang), sa = Math.sin(t.ang), block = (x, z, back = 0, side = 2) => { const dx = x - t.x, dz = z - t.z, u = dx * ca + dz * sa - back, v = Math.abs(-dx * sa + dz * ca); if (u > -1 && u < 45 && v < side) slow(u - 3, 1.6); };
     if (this.player.y < 2.5) block(this.player.x, this.player.z);
     for (const o of this.trams) if (o !== t && Math.abs(o.x - t.x) < 90 && Math.abs(o.z - t.z) < 90) for (const q of o.poses) block(q.x, q.z, 4);
-    t.v = Math.max(0, Math.min(lim, t.v + 0.9 * dt)); t.s += t.v * dt;
+    for (const p of this.crossers) if (Math.abs(p.x - t.x) < 45 && Math.abs(p.z - t.z) < 45) block(p.x, p.z, 0, 1.7);
+    for (const c of this.cars) if (c.v < 3 && !(c.y > 1) && Math.abs(c.fx - t.x) < 50 && Math.abs(c.fz - t.z) < 50) { const l = c.kind.length; for (const d of [0, l / 2, l]) block(c.fx - Math.cos(c.ang) * d, c.fz - Math.sin(c.ang) * d, 0, 1.75); }
+    const a = lim < t.v ? Math.max(-2.6, (lim - t.v) / dt) : Math.min(0.9, (lim - t.v) / dt); t.acc += Math.max(-4 * dt, Math.min(0.8 * dt, a - t.acc)); if (lim < t.v) t.acc = Math.min(t.acc, a);
+    t.v = Math.max(0, t.v + t.acc * dt); if (lim < 0.05 && t.v < 0.4) t.v = 0; t.s += t.v * dt;
     while (t.s >= t.edge.length) { const n = this.nextRail(t.edge); if (!n) { const src = this.railSources.filter((r) => !this.trams.some((o) => o !== t && Math.hypot(o.x - r.p[0][0], o.z - r.p[0][1]) < 60)); this.putTram(t, this.pick(src.length ? src : this.railSources), 0); return; } t.s -= t.edge.length; t.edge = n; }
     this.poseTram(t);
   }
@@ -136,7 +212,7 @@ export class Traffic {
     // Człony rozstawione wzdłuż przebytej drogi.
     const at = (dist) => { let a = [p.x, p.z], left = dist; for (let i = h.length - 1; i >= 0; i--) { const b = h[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L >= left && L > 0) return [a[0] + ((b[0] - a[0]) * left) / L, a[1] + ((b[1] - a[1]) * left) / L]; left -= L; a = b; } return a; };
     t.poses = []; let a = at(0);
-    for (let i = 0; i < TRAM.sections; i++) { const b = at((i + 1) * TRAM.pitch); t.poses.push({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, ang: Math.atan2(a[1] - b[1], a[0] - b[0]) }); a = b; }
+    for (let i = 0; i < TRAM.sections; i++) { const b = at((i + 1) * TRAM.pitch); t.poses.push({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, fade: this.faded((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ang: Math.atan2(a[1] - b[1], a[0] - b[0]) }); a = b; }
     t.ang = t.poses[0].ang;
   }
 
@@ -146,7 +222,7 @@ export class Traffic {
       const a = this.rand() * 6.283, r = rMin + this.rand() * (rMax - rMin), cell = this.walkGrid.get(`${Math.floor((this.player.x + Math.cos(a) * r) / 60)},${Math.floor((this.player.z + Math.sin(a) * r) / 60)}`);
       if (!cell) continue;
       const e = this.pick(cell), s = this.rand() * e.length, off = (this.rand() - 0.5) * Math.max(0.6, e.w - 1), q = e.point(s, off);
-      if (e.crossing || Math.hypot(q.x - this.player.x, q.z - this.player.z) < rMin * 0.8 || this.blocked(q.x, q.z)) continue;
+      if (e.crossing || Math.hypot(q.x - this.player.x, q.z - this.player.z) < rMin * 0.8 || this.blocked(q.x, q.z, e.low ? pitY(q.x, q.z, true) : 0) || (rMin > 10 && Math.hypot(q.x - this.player.x, q.z - this.player.z) < 160 && (--this.looks < 0 || this.seen(q.x, q.z)))) continue;
       Object.assign(p, { edge: e, s, off, x: q.x, z: q.z, ang: q.ang, v: p.pace, hold: 0, live: true }); return true;
     }
     p.live = false; p.x = 1e6; return false;
@@ -154,8 +230,8 @@ export class Traffic {
   stepPerson(p, dt) {
     if (!p.live || Math.hypot(p.x - this.player.x, p.z - this.player.z) > 190) { if ((p.id + this.tick) % 8 === 0) this.putPerson(p, this.tick < 40 ? 6 : 70, 180); return; }
     const e = p.edge; let v = p.pace;
-    // Przed wejściem na przejście rozgląda się za jadącym autem.
-    if ((p.id + this.tick) % 6 === 0) p.hold = !e.crossing && p.next?.crossing && e.length - p.s < 1.6 && this.cars.some((c) => c.v > 2 && Math.hypot(c.fx - p.x, c.fz - p.z) < 6 + c.v * 2.2 && (p.x - c.fx) * Math.cos(c.ang) + (p.z - c.fz) * Math.sin(c.ang) > 0) ? 1 : 0;
+    // Przed wejściem na przejście: na światłach czeka na zielone, bez świateł rozgląda się za autem i tramwajem.
+    if ((p.id + this.tick) % 6 === 0) p.hold = !e.crossing && p.next?.crossing && e.length - p.s < 1.4 && !this.mayCross(p, p.next) ? 1 : 0;
     if (p.hold) v = 0;
     const dx = p.x - this.player.x, dz = p.z - this.player.z, d = Math.hypot(dx, dz); let sx = 0, sz = 0;
     if (d < 2.2 && this.player.y < 2) { const k = ((2.2 - d) / 2.2) * 2.6; sx = (dx / (d || 1)) * k; sz = (dz / (d || 1)) * k; }
@@ -164,15 +240,20 @@ export class Traffic {
     if (p.s >= e.length) { const n = p.next; if (!n) { p.live = false; return; } p.s -= e.length; p.edge = n; p.next = this.nextWalk(n); p.off = Math.max(-n.w / 2 + 0.4, Math.min(n.w / 2 - 0.4, p.off)); }
     const q = p.edge.point(Math.min(p.s, p.edge.length), p.off), ox = p.x, oz = p.z, k = 1 - Math.exp(-dt * 3.2);
     const nx = p.x + (q.x - p.x) * k + sx * dt, nz = p.z + (q.z - p.z) * k + sz * dt;
-    if ((p.id + this.tick) % 5 === 0 && this.blocked(nx + Math.cos(p.ang) * 0.4, nz + Math.sin(p.ang) * 0.4)) { p.off *= -0.5; if (++p.bumps > 6) { p.live = false; p.bumps = 0; } } else p.bumps = Math.max(0, (p.bumps || 0) - 0.02);
-    p.x = nx; p.z = nz; const mx = nx - ox, mz = nz - oz; if (Math.hypot(mx, mz) > 0.15 * dt) p.ang += turn(p.ang, Math.atan2(mz, mx)) * Math.min(1, dt * 7);
+    if ((p.id + this.tick) % 5 === 0 && this.blocked(nx + Math.cos(p.ang) * 0.4, nz + Math.sin(p.ang) * 0.4, p.edge.low ? pitY(nx, nz, true) : 0)) { p.off *= -0.5; if (++p.bumps > 6) { p.live = false; p.bumps = 0; } } else p.bumps = Math.max(0, (p.bumps || 0) - 0.02);
+    p.x = nx; p.z = nz; p.y = p.edge.low ? pitY(nx, nz, true) : 0; const mx = nx - ox, mz = nz - oz; if (Math.hypot(mx, mz) > 0.15 * dt) p.ang += turn(p.ang, Math.atan2(mz, mx)) * Math.min(1, dt * 7);
+  }
+  mayCross(p, w) {
+    if (w.lit) { const q = w.point(w.length / 2); if (greenLeft(q.ang, this.time) < Math.min(9, w.length / p.pace)) return false; }
+    const q = w.point(Math.min(3, w.length)), comes = (x, z, ang, v, far, side) => { const dx = q.x - x, dz = q.z - z, u = dx * Math.cos(ang) + dz * Math.sin(ang); return v > 1.6 && u > 0 && u < far && Math.abs(dz * Math.cos(ang) - dx * Math.sin(ang)) < side; };
+    return !(this.cars.some((c) => !(c.y > 1) && comes(c.fx, c.fz, c.ang, c.v, 3 + c.v * 2.6, 5)) || this.trams.some((t) => comes(t.x, t.z, t.ang, t.v, 6 + t.v * 4, 5)));
   }
   nextWalk(e) { const o = e.next.filter((n) => n.length > 1); if (o.length) return this.pick(o); return e.next[0] ?? e.twin ?? null; }
 
   // ---------- rowery i hulajnogi ----------
   // Nowe miejsce na drodze rowerowej: na starcie gdziekolwiek, potem poza zasięgiem wzroku gracza.
   putBike(b, list = this.lanes) {
-    for (let k = 0; k < 14; k++) { const e = this.pick(list), s = this.rand() * e.length, q = e.point(s, e.off), d = Math.hypot(q.x - this.player.x, q.z - this.player.z); if (e.length < 4 || (k < 9 && !e.core && this.rand() < 0.75) || (this.tick && (d < 90 || (d > 420 && k < 8))) || e.cross.some(([a, z]) => s > a - 3 && s < z + 1) || this.bikes.some((o) => o !== b && Math.hypot(o.x - q.x, o.z - q.z) < 4)) continue; Object.assign(b, { edge: e, s, x: q.x, z: q.z, ang: q.ang, v: b.pace * 0.7, off: e.off, roll: 0, crank: this.rand() * 6, stuck: 0, onRoad: false, next: this.nextLane(e) }); return true; }
+    for (let k = 0; k < 14; k++) { const e = this.pick(list), s = this.rand() * e.length, q = e.point(s, e.off), d = Math.hypot(q.x - this.player.x, q.z - this.player.z); if (e.length < 4 || (k < 9 && !e.core && this.rand() < 0.75) || (this.tick && (d < 60 || (d > 420 && k < 8) || (d < 420 && this.seen(q.x, q.z)))) || e.cross.some(([a, z]) => s > a - 3 && s < z + 1) || this.bikes.some((o) => o !== b && Math.hypot(o.x - q.x, o.z - q.z) < 4)) continue; Object.assign(b, { edge: e, s, x: q.x, z: q.z, ang: q.ang, v: b.pace * 0.7, off: e.off, roll: 0, crank: this.rand() * 6, stuck: 0, onRoad: false, next: this.nextLane(e) }); return true; }
     return false;
   }
   nextLane(e) { const o = e.next.filter((n) => Math.abs(turn(e.headOut, n.headIn)) < 2.2); return o.length ? o.reduce((a, n) => (this.rand() * Math.exp(-Math.abs(turn(e.headOut, n.headIn)) * 1.5) > this.rand() * Math.exp(-Math.abs(turn(e.headOut, a.headIn)) * 1.5) ? n : a)) : null; }
@@ -181,22 +262,26 @@ export class Traffic {
     const look = b.s + 2.5 < e.length ? e.point(b.s + 2.5).ang : (b.next?.headIn ?? e.headOut), bend = Math.abs(turn(b.ang, look)); lim = Math.min(lim, bend > 0.2 ? Math.max(1.8, 5 - bend * 3.5) : 99);
     if (!b.next && rest < 5) lim = Math.min(lim, 1.6 + rest * 0.6);
     // Przed jezdnią: przepuszcza auto albo tramwaj, które dojeżdża do przejazdu.
-    const cross = [e.cross.find((c) => c[0] > b.s - 0.2), b.next?.cross[0] && [b.next.cross[0][0] + e.length]].find(Boolean); b.onRoad = e.cross.some((c) => b.s > c[0] - 0.4 && b.s < c[1] + 0.6);
+    const cross = [e.cross.find((c) => c[0] > b.s - 0.2), b.next?.cross[0] && [b.next.cross[0][0] + e.length, 0, b.next.cross[0][2]]].find(Boolean); b.onRoad = e.cross.some((c) => b.s > c[0] - 0.4 && b.s < c[1] + 0.6);
+    if (cross && cross[2] && !b.onRoad && cross[0] - b.s < 12 && greenLeft(cross[0] < e.length ? e.point(cross[0]).ang : b.next.headIn, this.time) < 3) stop(cross[0] - b.s - 0.9);
     if (cross && !b.onRoad && cross[0] - b.s < 9) { const d = cross[0] - b.s, q = d < rest ? e.point(cross[0] + 1.5 < e.length ? cross[0] + 1.5 : e.length) : b.next.point(Math.min(b.next.length, d - rest + 1.5)); if (this.cars.some((c) => { const dx = q.x - c.fx, dz = q.z - c.fz; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) return false; const u = dx * Math.cos(c.ang) + dz * Math.sin(c.ang), v = Math.abs(dz * Math.cos(c.ang) - dx * Math.sin(c.ang)); return u > -c.kind.length && u < 5 + c.v * 2.6 && v < 3.5 && (c.v > 0.8 || u < 1.5); })) stop(d - 0.9); }
     const ca = Math.cos(b.ang), sa = Math.sin(b.ang), ahead = (x, z, side, room) => { const dx = x - b.x, dz = z - b.z, u = dx * ca + dz * sa; if (u > 0.3 && u < 12 && Math.abs(dz * ca - dx * sa) < side) stop(u - room); };
     if (this.player.y < 2) ahead(this.player.x, this.player.z, 0.8, 1.7); for (const o of this.bikes) if (o !== b && Math.abs(turn(o.ang ?? 0, b.ang)) < 1.2) ahead(o.x, o.z, 0.5, 2.3);
     for (const t of this.trams) if (Math.abs(t.x - b.x) < 45 && Math.abs(t.z - b.z) < 45) for (const q of t.poses) ahead(q.x, q.z, 3.6, 5);
-    b.v = Math.max(0, Math.min(lim, b.v + (b.scooter ? 1.3 : 0.9) * dt)); b.s += b.v * dt; b.stuck = b.v < 0.2 ? b.stuck + dt : 0; b.roll = (b.roll + (b.v * dt) / (b.scooter ? 0.113 : 0.345)) % 6283.1853; if (b.v > 0.4) b.crank = (b.crank + b.v * dt * 1.25) % 6.2831853;
-    if (b.s >= e.length) { const d = Math.hypot(b.x - this.player.x, b.z - this.player.z), n = b.next ?? (d < 90 ? e.twin : null); if (!n) { if (!this.putBike(b)) { b.s = e.length - 0.01; b.v = 0; } return; } b.s = Math.min(b.s - e.length, n.length * 0.9); b.edge = n; b.next = this.nextLane(n); }
-    if (b.stuck > 45 && Math.hypot(b.x - this.player.x, b.z - this.player.z) > 90) this.putBike(b);
+    const vWas = b.v; b.v = Math.max(0, Math.min(Math.max(lim, b.v - 3.2 * dt), b.v + (b.scooter ? 1.3 : 0.9) * dt)); b.s += b.v * dt; b.stuck = b.v < 0.2 ? b.stuck + dt : 0; b.roll = (b.roll + (b.v * dt) / (b.scooter ? 0.113 : 0.345)) % 6283.1853; 
+    if (b.v > 0.4) { if (b.v >= vWas) b.crank = (b.crank + b.v * dt * 1.25) % 6.2831853; } else b.crank += Math.max(-2.5 * dt, Math.min(2.5 * dt, turn(b.crank, 0))); // hamując, nie pedałuje; na postoju pedał wraca do przodu
+    if (b.s >= e.length) { const n = b.next ?? (this.seen(b.x, b.z) ? e.twin : null); if (!n) { if (!this.putBike(b)) { b.s = e.length - 0.01; b.v = 0; } return; } b.s = Math.min(b.s - e.length, n.length * 0.9); b.edge = n; b.next = this.nextLane(n); }
+    if (b.stuck > 45 && !this.seen(b.x, b.z)) this.putBike(b);
     // Zmiana odcinka i zawracanie: rower dogania punkt na drodze, więc skręca płynnie.
-    b.off += (b.edge.off - b.off) * Math.min(1, dt * 3); const q = b.edge.point(b.s, b.off), k = 1 - Math.exp(-dt * 7), nx = b.x + (q.x - b.x) * k, nz = b.z + (q.z - b.z) * k, mx = nx - b.x, mz = nz - b.z; b.x = nx; b.z = nz; const da = Math.hypot(mx, mz) > 0.2 * dt ? turn(b.ang, Math.atan2(mz, mx)) : 0; b.ang += da * Math.min(1, dt * 6); b.steer = (b.steer || 0) + (Math.max(-0.5, Math.min(0.5, da * 1.2)) - (b.steer || 0)) * Math.min(1, dt * 5);
+    b.off += (b.edge.off - b.off) * Math.min(1, dt * 3); const q = b.edge.point(b.s, b.off), k = 1 - Math.exp(-dt * 7), nx = b.x + (q.x - b.x) * k, nz = b.z + (q.z - b.z) * k, mx = nx - b.x, mz = nz - b.z; b.x = nx; b.z = nz; const da = Math.hypot(mx, mz) > 0.2 * dt ? turn(b.ang, Math.atan2(mz, mx)) : 0; const spin = da * Math.min(1, dt * 6); b.ang += spin; b.lean = (b.lean || 0) + (Math.max(-0.3, Math.min(0.3, Math.atan((b.v * spin) / Math.max(dt, 1e-3) / 9.81))) - (b.lean || 0)) * Math.min(1, dt * 4); b.steer = (b.steer || 0) + (Math.max(-0.5, Math.min(0.5, da * 1.2)) - (b.steer || 0)) * Math.min(1, dt * 5);
   }
 
   update(dt, player) {
     if (player) this.player = player;
     this.tick = (this.tick || 0) + 1;
-    const n = Math.max(1, Math.ceil(dt / 0.05));
+    const n = Math.max(1, Math.ceil(dt / 0.05)); this.looks = 10;
+    for (const z of this.zebras) z.people.length = 0;
+    for (const p of this.people) if (p.live) { const w = p.edge.crossing ? p.edge : p.hold && !p.next?.lit ? p.next : null; if (w?.zebra) for (const q of w.zebra) q.z.people.push({ wait: w !== p.edge, rest: q.s - p.s, dir: q.dir }); }
     for (let i = 0; i < n; i++) {
       const h = dt / n; this.time += h; this.crossers = this.people.filter((p) => p.live && p.edge.crossing); for (const b of this.bikes) if (b.onRoad) this.crossers.push(b);
       for (const c of this.cars) this.stepCar(c, h); for (const t of this.trams) this.stepTram(t, h);
@@ -206,7 +291,7 @@ export class Traffic {
   // Pojazd, którego obrys obejmuje okrąg (x, z, r); null, gdy wolno.
   hit(x, z, r) {
     const test = (cx, cz, a, L, W) => { const dx = x - cx, dz = z - cz, u = dx * Math.cos(a) + dz * Math.sin(a), v = -dx * Math.sin(a) + dz * Math.cos(a); return Math.abs(u) < L / 2 + r && Math.abs(v) < W / 2 + r ? { nx: Math.abs(v) / W > Math.abs(u) / L ? -Math.sin(a) * Math.sign(v) : Math.cos(a) * Math.sign(u), nz: Math.abs(v) / W > Math.abs(u) / L ? Math.cos(a) * Math.sign(v) : Math.sin(a) * Math.sign(u), depth: Math.abs(v) / W > Math.abs(u) / L ? W / 2 + r - Math.abs(v) : L / 2 + r - Math.abs(u) } : null; };
-    for (const c of this.cars) if (Math.abs(c.fx - x) < 22 && Math.abs(c.fz - z) < 22) for (const b of carBodies(c)) { const h = test(b.x, b.z, b.ang, b.L, b.W); if (h) return h; }
+    for (const c of this.cars) if (!(c.y > 1.8) && Math.abs(c.fx - x) < 22 && Math.abs(c.fz - z) < 22) for (const b of carBodies(c)) { const h = test(b.x, b.z, b.ang, b.L, b.W); if (h) return h; }
     for (const b of this.bikes) if (Math.abs(b.x - x) < 3 && Math.abs(b.z - z) < 3) { const h = test(b.x, b.z, b.ang, b.scooter ? 1.2 : 1.7, 0.5); if (h) return h; }
     for (const t of this.trams) if (Math.abs(t.x - x) < 45 && Math.abs(t.z - z) < 45) for (const q of t.poses) { const h = test(q.x, q.z, q.ang, TRAM.pitch, TRAM.width); if (h) return h; }
     return null;

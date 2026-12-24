@@ -33,10 +33,9 @@ const UP = `varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uPx;
 const FINAL = `varying vec2 vUv; uniform sampler2D tMap, tAo, tBloom; uniform float uAo, uBloom, uLamps, uT;
   void main(){
     vec3 c = texture2D(tMap, vUv).rgb; float ao = mix(1., texture2D(tAo, vUv).r, uAo), hi = max(c.r, max(c.g, c.b));
-    c *= mix(mix(vec3(0.80, 0.86, 1.) * ao, vec3(1.), ao), vec3(1.), smoothstep(0.8, 1., hi) * uLamps); // cień zakamarków lekko chłodny, świecące okna bez zmian
+    c *= mix(vec3(ao), vec3(1.), smoothstep(0.55, 1., hi) * mix(0.45, 1., uLamps)); // w pełnym słońcu zakamarki ciemnieją słabiej, świecące okna wcale
     vec3 b = sqrt(max(texture2D(tBloom, vUv).rgb, 0.)) * uBloom; c = 1. - (1. - min(c, 1.)) * (1. - min(b, 1.));
-    c = mix(c, c * c * (3. - 2. * c), 0.16); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 1.07);
-    vec2 v = vUv - 0.5; c *= 1. - dot(v, v) * 0.22;
+    vec2 v = vUv - 0.5; c *= 1. - dot(v, v) * 0.15; // kontrast i nasycenie ustawia krzywa tonalna (light.js)
     c += (fract(sin(dot(gl_FragCoord.xy + uT, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.;
     gl_FragColor = vec4(c, 1.);
   }`;
@@ -72,10 +71,10 @@ export class Post {
     const auto = r.autoClear, info = r.info.autoReset; r.autoClear = false; r.info.autoReset = false;
     const e = camera.projectionMatrix.elements; eye.uCam.value.setFromMatrix4(camera.matrixWorld); eye.uTan.value.set(1 / e[0], 1 / e[5]); eye.uAB.value.set(e[10], e[14]); eye.uEye.value = camera.matrixWorld.elements[13]; eye.uRev.value = camera.reversedDepth ? 1 : 0;
     if (this.ao) { this.pass(this.mAo, this.aoA); this.pass(this.mBlur, this.aoB); }
-    const L = this.levels, d = this.mDown.uniforms, u = this.mUp.uniforms, lamps = worldUniforms.uLamps.value;
+    const L = this.levels, d = this.mDown.uniforms, u = this.mUp.uniforms;
     L.forEach((t, i) => { const s = i ? L[i - 1] : this.main; d.tMap.value = s.texture; d.uPx.value.set(1 / s.width, 1 / s.height); d.uCut.value = i ? 0 : 0.62; this.pass(this.mDown, t); });
     for (let i = L.length - 1; i > 0; i--) { u.tMap.value = L[i].texture; u.uPx.value.set(1 / L[i].width, 1 / L[i].height); this.pass(this.mUp, L[i - 1]); }
-    const f = this.mFinal.uniforms; f.uAo.value = this.ao ? 1 : 0; f.uBloom.value = 0.05 + 0.27 * lamps; f.uT.value = (f.uT.value + 7.3) % 97; this.pass(this.mFinal, null);
+    const f = this.mFinal.uniforms; f.uAo.value = this.ao ? 1 : 0; f.uBloom.value = worldUniforms.uBloom.value; f.uT.value = (f.uT.value + 7.3) % 97; this.pass(this.mFinal, null);
     r.autoClear = auto; r.info.autoReset = info;
   }
 }

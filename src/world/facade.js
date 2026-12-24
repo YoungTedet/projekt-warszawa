@@ -291,11 +291,11 @@ export function createFacadeMaterial() {
       // Odsunięcie w stronę słońca rośnie z nachyleniem, więc schodki znikają, a cienie na wprost zostają na miejscu.
       .replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>
         #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-        { mat4 S = directionalShadowMatrix[0]; vec3 L = vec3(S[0].z, S[1].z, S[2].z), X = vec3(S[0].x, S[1].x, S[2].x); L = normalize(L); float c = dot(normal, L); if (c < 0.) L = -L; c = abs(c);
-          float texel = 1. / (length(X) * directionalLightShadows[0].shadowMapSize.x); vDirectionalShadowCoord[0] += S * vec4(L * min(texel * 1.9 * sqrt(1. - c * c) / max(c, 0.06), 9. * texel), 0.); }
+        for (int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i++) { mat4 S = directionalShadowMatrix[i]; vec3 L = vec3(S[0].z, S[1].z, S[2].z), X = vec3(S[0].x, S[1].x, S[2].x); L = normalize(L); float c = dot(normal, L); if (c < 0.) L = -L; c = abs(c);
+          float texel = 1. / (length(X) * directionalLightShadows[i].shadowMapSize.x); vDirectionalShadowCoord[i] += S * vec4(L * min(texel * 1.9 * sqrt(1. - c * c) / max(c, 0.06), 9. * texel), 0.); }
         #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${COMMON}`)
+      .replace('#include <common>', `#include <common>\n#define KW_WALL\n${COMMON}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         gWin = 0.; gLit = 0.; gGlass = 0.; gTilt = 0.; gRoom = vec3(0.); gIn = 0.; gLamp = mix(vec3(1.0, 0.56, 0.22), vec3(0.95, 0.82, 0.62), step(0.6, fract(vKind.y * 13.7)));
         float style = floor(vKind.x + 0.5);
@@ -368,6 +368,9 @@ export function createFacadeMaterial() {
           vec3 V = normalize(vWPos - cameraPosition), N = normalize(vWNor), R = reflect(V, normalize(N + vec3(gTilt, gTilt * 0.7, -gTilt) * 0.05)); // szyby nigdy nie są idealnie równe
           float fres = 0.10 + 0.90 * pow(1. - clamp(dot(-V, N), 0., 1.), 4.);
           outgoingLight = mix(outgoingLight, cityMirror(R), gWin * gGlass * clamp(fres + (gGlass > 0.9 ? 0.26 : 0.05), 0., 0.88));
+          #if NUM_DIR_LIGHTS > 0
+            float flare = max(dot(R, kwSunDir.xyz), 0.); outgoingLight += directionalLights[0].color * kwLit * gWin * gGlass * fres * (pow(flare, 900.) * 9. + pow(flare, 60.) * 0.5); // słońce odbite w szybach
+          #endif
         }
         outgoingLight += gLit * uNight * gLamp * 0.95;
         #include <opaque_fragment>`);

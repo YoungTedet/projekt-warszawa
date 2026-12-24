@@ -30,7 +30,7 @@ export default {
     }
     // Przyziemie cofnięte pod piętrem: oszklone lokale między przejściami do hali (ciągi piesze z OSM zostają wolne).
     for (const [u0, u1] of [[-55, -36], [-30, -15], [16, 31], [37, 58]]) for (const [v0, v1] of [[-19, -4], [4.5, 19]])
-      skin(k.box(u0, u1, v0, v1, 0, 3.3, { style: STYLE.BLANK, color: 0x4b5053 }), { mode: MODE.PANEL, panel: 0x5b6164, glass: 0x3b4e55, bay: 2, floor: 1.1, lo: 3.3 });
+      skin(k.box(u0, u1, v0, v1, 0, 3.3, { style: STYLE.BLANK, color: 0x4b5053 }), { mode: MODE.PANEL, panel: 0x5b6164, bay: 2, floor: 1.1, lo: 0, lobby: { h: 3.3, bay: 2.5, panel: 0x4b5053, wall: 0xc2b498, fx: 0.025, head: 0.42 } });
     return k.solids;
   },
 };

@@ -7,6 +7,7 @@ import { printAtlas, PrintBuilder, ART, TIMETABLE_CELL } from './print.js';
 import { buildHedges } from './hedge.js';
 import { unpack } from '../data/load.js';
 import { FENCE_WIDTH } from '../data/props.js';
+import { gateAt } from '../landmarks/metro.js';
 
 // Drobne wyposażenie ulicy złożone w jedną siatkę na kafel (znaki, sygnalizatory, hydranty, szafki, donice, wejścia pod ziemię),
 // druga siatka niesie nadruki. Pozycje: tile.signs, tile.plates i nowe typy PROP ze streetscape.js.
@@ -52,13 +53,14 @@ function signalModel(p) {
   return mergeGeometries(parts);
 }
 // Zadaszone zejście: schodów w ziemi nie ma, więc wewnątrz stoi obraz schodów w perspektywie. Lokalne +x prowadzi w dół.
-function entranceModel(L) {
+function entranceModel(L, bare = false) { // bare: dach i szkło stawia landmarks/metro.js
   const W = ENTRANCE_WIDTH, h = L / 2, parts = [], steel = [0.075, 0.08, 0.085], stone = [0.36, 0.35, 0.33], glass = [0.045, 0.065, 0.07];
   for (const k of [-1, 1]) {
-    const z = k * (W / 2 - 0.1); parts.push(paint(box(L, 0.95, 0.2, 0, 0.475, z), ...stone), paint(box(L + 0.06, 0.06, 0.28, 0, 0.98, z), 0.42, 0.41, 0.39), paint(box(L - 1.1, 1.5, 0.03, 0.55, 1.76, z), ...glass));
+    const z = k * (W / 2 - 0.1); parts.push(paint(box(L, 0.95, 0.2, 0, 0.475, z), ...stone), paint(box(L + 0.06, 0.06, 0.28, 0, 0.98, z), 0.42, 0.41, 0.39)); if (bare) continue; parts.push(paint(box(L - 1.1, 1.5, 0.03, 0.55, 1.76, z), ...glass));
     for (let u = -h + 0.05; u <= h; u += (L - 0.1) / 4) parts.push(paint(box(0.07, 1.72, 0.07, u, 1.84, z), ...steel));
     parts.push(paint(box(0.04, 0.04, 0.04, 0, 0, 0).scale(1, 1, 1).translate(-h + 0.1, 0.02, z), ...steel), paint(tilt(cyl(0.025, 0.025, 1.1, 6, 0, 0, 0), 'Z', Math.PI / 2).translate(-h + 0.6, 1.12, z - k * 0.16), 0.5));
   }
+  if (bare) return mergeGeometries([...parts, paint(box(1.35, 0.025, W - 0.4, -h + 0.66, 0.013, 0), 0.26, 0.255, 0.245), ...[0.1, 0.45, 0.8].map((u) => paint(box(0.06, 0.03, W - 0.45, -h + u, 0.016, 0), 0.55, 0.40, 0.04))]);
   parts.push(paint(box(0.2, 0.95, W, h - 0.1, 0.475, 0), ...stone), paint(box(0.03, 1.5, W - 0.2, h - 0.1, 1.76, 0), ...glass), paint(box(L + 0.9, 0.12, W + 0.5, -0.25, 2.76, 0), ...steel), paint(box(L + 0.94, 0.05, W + 0.54, -0.25, 2.84, 0), 0.30, 0.31, 0.32), paint(box(0.05, 0.22, W + 0.5, -h - 0.7, 2.74, 0), 0.02, 0.05, 0.16));
   parts.push(paint(box(1.3, 0.02, W - 0.4, -h + 0.65, 2.68, 0), 0.62, 0.61, 0.57), paint(box(1.35, 0.025, W - 0.4, -h + 0.66, 0.013, 0), 0.26, 0.255, 0.245), ...[0.1, 0.45, 0.8].map((u) => paint(box(0.06, 0.03, W - 0.45, -h + u, 0.016, 0), 0.55, 0.40, 0.04)));
   return mergeGeometries(parts);
@@ -96,8 +98,9 @@ export function buildStreet(tile, streets = []) {
     else if (p.type === PROP.CABINET) { S.add(MODEL.cabinet, p.x, p.z, p.a, 0, p.len); for (const k of [-1, 1]) P.quad(...at(F(p, p.len * 0.3, k * 0.189), 0.95), p.a + k * Math.PI / 2, 0.16, 0.16, A.sign[ART.VOLTAGE]); }
     else if (p.type === PROP.PLANTER) { S.add(MODEL.planter, p.x, p.z, p.a, 0, p.len); for (const u of p.len > 1.5 ? [-0.42, 0.42] : [0]) { const [x, z] = F(p, u, 0); pots.push({ x, z, r: 0.42, h: 0.62, y: 0.7 }); } }
     else if (p.type === PROP.METRO || p.type === PROP.UNDERPASS) {
-      const L = p.len, metro = p.type === PROP.METRO; S.add(once(`e${L}`, () => entranceModel(L)), p.x, p.z, p.a);
+      const L = p.len, metro = p.type === PROP.METRO, gate = metro && gateAt(p.x, p.z); S.add(once(`e${L}${gate ? 'g' : ''}`, () => entranceModel(L, !!gate)), p.x, p.z, p.a);
       P.quad(...at(F(p, -L / 2 + 1.32, 0), 1.35), p.a + Math.PI, ENTRANCE_WIDTH - 0.36, 2.66, A.stairs, 0.45);
+      if (gate) { both(gate.x, 2.95, gate.z, p.a, 0.95, 0.95, A.sign[ART.METRO], 1, 0.16); continue; }
       const [x, z] = F(p, -L / 2 - 0.35, ENTRANCE_WIDTH / 2 + 0.12); S.add(MODEL.msi, x, z, 0, metro ? 0.35 : 0); if (metro) both(x, 3.55, z, p.a, 0.8, 0.8, A.sign[ART.METRO], 1, 0.06); else both(x, 2.7, z, p.a, 0.6, 0.6, A.sign[SIGNS.SUBWAY], 0, 0.05);
     } else if (p.type === PROP.RACK) { if (pick(p.x, p.z, 100) < 34) { const [x, z] = F(p, 0.1, 0.17); bikes.push([x, z, p.a + (pick(p.z, p.x, 2) ? Math.PI : 0) + 0.05, FRAMES[pick(p.x + 3, p.z, FRAMES.length)]]); } }
     else if (p.type === PROP.RENTAL) { S.add(MODEL.dock, p.x, p.z, p.a); if (pick(p.x, p.z, 10) < 7) { const [x, z] = F(p, -0.62, 0); bikes.push([x, z, p.a, RENT]); } }

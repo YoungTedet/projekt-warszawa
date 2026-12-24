@@ -18,6 +18,8 @@ export class People {
     this.sets[2][0].onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements, L = Math.hypot(e[8], e[10]) || 1; Object.assign(this.cam, { x: e[12], y: e[13], z: e[14], fx: -e[8] / L, fz: -e[10] / L, flat: L, k: Math.tan((c.fov * Math.PI) / 360) * c.aspect, ready: true }); };
   }
   add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
+  // Postać z cudzym wierszem wyglądu: pasażerowie dzielą wspólną garderobę i nie zajmują miejsca w teksturze.
+  borrow(a) { this.actors.add(a); return a; }
   dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, P); }
   // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
   update() {
@@ -28,9 +30,9 @@ export class People {
       if (!a.live) continue; const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
       if (d > 260) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) continue; } // poza kadrem (z zapasem na cień)
       const w = a.woman ? 1 : 0; let l = d < NEAR ? 0 : d < MID ? 1 : 2; while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] >= CAP[l]) continue;
-      const i = n[l][w]++, m = this.sets[l][w], A = m.iA.array, B = m.iB.array; A[i * 4] = a.x; A[i * 4 + 1] = a.y; A[i * 4 + 2] = a.z; A[i * 4 + 3] = a.ang; B[i * 4] = a.rowA; B[i * 4 + 1] = a.rowB; B[i * 4 + 2] = a.mix; B[i * 4 + 3] = a.tall; m.iId.array[i] = a.row;
+      const i = n[l][w]++, m = this.sets[l][w], A = m.iA.array, B = m.iB.array; A[i * 4] = a.x; A[i * 4 + 1] = a.y; A[i * 4 + 2] = a.z; A[i * 4 + 3] = a.ang; B[i * 4] = a.rowA; B[i * 4 + 1] = a.rowB; B[i * 4 + 2] = a.mix; B[i * 4 + 3] = a.tall; m.iId.array[i] = a.row; m.iFx.array[i * 2] = (a.inside ?? 0) + (a.grip ?? 0); m.iFx.array[i * 2 + 1] = a.lean ?? 0;
     }
-    this.count = n; this.sets.forEach((s, l) => s.forEach((m, w) => { m.geometry.instanceCount = n[l][w]; m.visible = n[l][w] > 0 || (l === 2 && w === 0); if (!n[l][w]) return; for (const b of [m.iA, m.iB, m.iId]) { b.clearUpdateRanges(); b.addUpdateRange(0, n[l][w] * b.itemSize); b.needsUpdate = true; } }));
+    this.count = n; this.sets.forEach((s, l) => s.forEach((m, w) => { m.geometry.instanceCount = n[l][w]; m.visible = n[l][w] > 0 || (l === 2 && w === 0); if (!n[l][w]) return; for (const b of [m.iA, m.iB, m.iId, m.iFx]) { b.clearUpdateRanges(); b.addUpdateRange(0, n[l][w] * b.itemSize); b.needsUpdate = true; } }));
     this.extras.end();
   }
 }

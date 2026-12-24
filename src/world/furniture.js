@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import earcut from 'earcut';
 import { MeshBuilder, polygon } from './geometry.js';
 import { signedArea } from '../geo/polygon.js';
-import { readProps, readSlabs, PROP } from '../data/props.js';
+import { readProps, readSlabs, slabHeight, PROP } from '../data/props.js';
 import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { worldUniforms } from './shared.js';
@@ -58,7 +58,7 @@ lampMaterial.onBeforeCompile = (sh) => {
 const poolMaterial = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uLamps: worldUniforms.uLamps },
   vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
-  fragmentShader: 'varying vec2 p; uniform float uLamps; void main(){ float d = length(p); gl_FragColor = vec4(vec3(1., 0.62, 0.30) * pow(max(0., 1. - d), 1.7) * 0.62 * uLamps, 1.); }',
+  fragmentShader: 'varying vec2 p; uniform float uLamps; void main(){ float d = length(p); gl_FragColor = vec4(vec3(1., 0.62, 0.30) * pow(max(0., 1. - d), 1.7) * 0.12 * uLamps, 1.); }',
 });
 // Poświata wokół oprawy.
 const glowMaterial = new THREE.ShaderMaterial({
@@ -68,10 +68,10 @@ const glowMaterial = new THREE.ShaderMaterial({
 });
 const POOL = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
 
-const o = new THREE.Object3D();
+const o = new THREE.Object3D(); let here = []; // perony kafla, gdy rysujemy ławki i kosze
 function instances(geometry, material, list, shadow, each) {
   const m = new THREE.InstancedMesh(geometry, material, list.length);
-  list.forEach((it, i) => { o.scale.setScalar(1); o.position.set(it[0], 0, it[1]); o.rotation.set(0, -it[2], 0); each?.(it, i, m); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+  list.forEach((it, i) => { o.scale.setScalar(1); o.position.set(it[0], slabHeight(here, it[0], it[1]), it[1]); o.rotation.set(0, -it[2], 0); each?.(it, i, m); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
   m.castShadow = shadow; m.receiveShadow = shadow; m.computeBoundingSphere();
   return m;
 }
@@ -108,6 +108,7 @@ function buildBarriers(tile) {
 }
 
 export function buildFurniture(tile) {
+  here = [];
   const out = [], barriers = buildBarriers(tile), park = triples(tile.parkLamps);
   if (barriers) out.push(barriers);
   if (park.length) {
@@ -129,6 +130,7 @@ export function buildFurniture(tile) {
   for (const type of Object.values(PROP)) {
     const list = props.filter((p) => p.type === type).map((p) => [p.x, p.z, p.a, p.len]);
     if (!list.length || !PROPS[type]) continue; // pozostałe typy składa street.js
+    here = type === PROP.BENCH || type === PROP.BIN ? readSlabs(tile.slabs) : [];
     if (type === PROP.SHELTER) { const g = instances(GLASS, glassMaterial, list, false); g.userData.lod = { at: 160, near: GLASS, far: null }; g.renderOrder = 2; out.push(g); }
     if (type === PROP.BENCH) { // część ławek ma oparcie; ławka miejscówki (2,4 m) zostaje niska, bo jeździ po niej deska
       const tall = (p) => p[3] !== 2.4 && Math.abs(Math.round(p[0] * 7 + p[1] * 3)) % 5 < 3, backed = list.filter(tall), low = list.filter((p) => !tall(p));

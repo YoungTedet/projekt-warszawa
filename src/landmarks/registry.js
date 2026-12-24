@@ -1,17 +1,23 @@
 // Rejestr landmarków. Ręczny model = jeden plik + jeden wpis w MODELS; zastępuje wskazane grupy z OSM.
 import palacKultury from './palac-kultury.js';
 import muzeumSztuki from './muzeum-sztuki.js';
-import { rotunda, cepelia, EAST } from './marszalkowska.js';
+import { rotunda, cepelia, EAST, plantRondo } from './marszalkowska.js';
 import zlota44 from './zlota-44.js';
 import intercontinental from './intercontinental.js';
 import zloteTarasy from './zlote-tarasy.js';
 import dworzecCentralny from './dworzec-centralny.js';
-import { WEST } from './skorki.js';
+import { WEST, arcadeSolids } from './skorki.js';
+import metro from './metro.js';
+import { byDoor } from './wejscia.js';
+import { PROP } from '../data/props.js';
+import ilmet from './ilmet.js';
+import wiadukt, { deckSolids, isDeckRoad } from './wiadukt.js';
 
 import { hasZagroda, LAMPS, toWorld, toLocal } from '../skate/zagroda.js';
 import { CANDELABRA } from './muzeum-sztuki.js';
+import { digPatelnia } from './patelnia.js';
 
-export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny];
+export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro];
 
 // Budynki, których bryła z OSM jest dobra i wymaga tylko materiału. s: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka.
 export const RESTYLE = {
@@ -36,7 +42,14 @@ export function applyLandmarks(city) {
     const [x, z] = solids[0].r[0], key = `${Math.floor(x / 100 / T)},${Math.floor(z / 100 / T)}`;
     (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] }).buildings.push(...solids);
   }
-  dress(city);
+  dress(city); digPatelnia(city); plantRondo(city);
+  // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.
+  for (const t of Object.values(city.tiles)) { // przed wejściami wieżowców nie ma lokali ani ogródków
+    for (const b of t.buildings) if (b.sh) { const sh = []; for (let i = 0; i < b.sh.length; i += 4) if (!byDoor(b.sh[i] / 100, b.sh[i + 1] / 100, 2)) sh.push(...b.sh.slice(i, i + 4)); b.sh = sh; }
+    if (t.props) { const props = []; for (let i = 0; i < t.props.length; i += 5) if (t.props[i] === PROP.METRO || t.props[i] === PROP.UNDERPASS || !byDoor(t.props[i + 1] / 100, t.props[i + 2] / 100)) props.push(...t.props.slice(i, i + 5)); t.props = props; }
+  }
+  let deck = false; for (const t of Object.values(city.tiles)) for (const r of t.roads) if (isDeckRoad(r.p)) deck = r.up = true;
+  if (deck) (city.solids ??= []).push(...deckSolids(), ...arcadeSolids());
   return city;
 }
 

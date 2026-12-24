@@ -14,7 +14,7 @@ export default {
     const room = { mode: MODE.PUNCH, panel: 0xbfcbc3, glass: GLASS, bay: 2.9, floor: 3.15, lo: 0.30, hi: 0.74, fx: 0.16 }, louvre = { mode: MODE.RIBBON, panel: 0xaab4ad, glass: 0x4d4a45, bay: 0.8, floor: 4, lo: 0.2, hi: 0.72, fx: 0.12, base: 71 };
     const shaft = [[U1, V0], [U1, V1], [U0, V1], [U0, V0 + 0.41 * (V1 - V0)]];
     // Podium: szklany front od ulicy, kamienne boki.
-    skin(k.box(U0, U1, V0, V1, 0, 23, { ...wall, color: 0xb0b8b3 }), { mode: MODE.PANEL, panel: 0xb6beb8, glass: 0x2e4a4d, bay: 1.8, floor: 1.2, lo: 4.6, edge: (L, x, z) => (x > -228 && Math.abs(z + 68.5) < 14 ? { mode: MODE.CURTAIN, panel: 0xa6b2ad, bay: 1.8, floor: 4.4, lo: 0.12, hi: 0.95, fx: 0.03 } : null) });
+    skin(k.box(U0, U1, V0, V1, 0, 23, { ...wall, color: 0xb0b8b3 }), { mode: MODE.PANEL, panel: 0xb6beb8, glass: 0x2e4a4d, bay: 1.8, floor: 1.2, lo: 0, lobby: { h: 6.6, bay: 3.2, panel: 0x9aa39e, wall: 0xb79a72, fx: 0.03, head: 0.7 }, edge: (L, x, z) => (x > -228 && Math.abs(z + 68.5) < 14 ? { mode: MODE.CURTAIN, panel: 0xa6b2ad, bay: 1.8, floor: 4.4, lo: 0.12, hi: 0.95, fx: 0.03 } : null) });
     skin(k.prism(shaft, 23, 71, wall), { ...room, edge: (L) => (L > 43 ? { mode: MODE.PANEL, panel: 0x7f8985, bay: 2.9, floor: 3.15, lo: 0 } : null) });
     skin(k.box(U0, U0 + 8, V0, V0 + 3.4, 23, 71, wall), { ...room, bay: 3.2 });
     skin(k.box(U0, U1, V0, V1, 71, 75, wall), louvre);

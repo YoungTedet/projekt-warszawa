@@ -23,6 +23,10 @@ function litFacade() {
         float up = 0.26 + 0.55 * exp(-max(0., h - 20.) / 28.) + 0.45 * smoothstep(64., 67., h) * exp(-max(0., h - 66.) / 26.) + 0.6 * smoothstep(104., 114., h);
         float side = 0.72 + 0.28 * abs(vWNor.x);
         outgoingLight += uNight * uNight * uNight * tint * diffuseColor.rgb * up * side * (1. - 0.8 * gWin) * (vWNor.y > 0.6 ? 0.3 : 1.) * 0.62; }
+      // Spoiny okładziny: płyty 1,5 × 0,74 m, na kolumnach same poziome; zanikają z odległością.
+      if (gWin < 0.5 && abs(vWNor.y) < 0.4) { vec2 tn = normalize(vec2(-vWNor.z, vWNor.x) + 1e-5); float row = vWPos.y / 0.74, s = dot(vWPos.xz, tn) / 1.5 + 0.5 * mod(floor(row), 2.), wy = fwidth(row), ws = length(fwidth(vWPos.xz)) / 1.5, bend = length(fwidth(vWNor));
+        float jy = 1. - smoothstep(0.012, 0.012 + max(wy, 0.012), 0.5 - abs(fract(row) - 0.5)), jx = (1. - smoothstep(0.008, 0.008 + max(ws, 0.008), 0.5 - abs(fract(s) - 0.5))) * (1. - smoothstep(0., 0.002, bend));
+        float k = fract(sin(dot(vec2(floor(row), floor(s)), vec2(12.99, 78.23))) * 43758.5); outgoingLight *= 1. - 0.20 * max(jy * (1. - smoothstep(0.02, 0.16, wy)), jx * (1. - smoothstep(0.02, 0.16, ws))); if (bend < 0.002) outgoingLight *= 1. + (k - 0.5) * 0.07 * (1. - smoothstep(0.05, 0.3, max(wy, ws))); }
       #include <opaque_fragment>`);
   };
   return m;
@@ -147,21 +151,27 @@ export function palacKultury() {
 
   // --- niskie skrzydła i pawilony ---
   const wall = (d, plane, t0, t1, pitch = 5.4) => { // dwie kondygnacje: wysokie okna i małe pod gzymsem
-    const n = Math.max(1, Math.round((t1 - t0) / pitch));
+    const n = t1 - t0 < 3.4 ? 0 : Math.max(1, Math.round((t1 - t0) / pitch));
     for (let i = 0; i < n; i++) {
       const t = t0 + ((i + 0.5) * (t1 - t0)) / n;
       c.win(d, plane, t, 3, 11.4, 2.1, { rows: 3, cols: 2, out: 0.12 }); c.win(d, plane, t, 13.8, 15.5, 1.5, { cols: 2, out: 0.12 });
       const f = (x0, x1, y0, y1, o) => (alongU(d) ? c.box(x0, x1, plane - M(d) * 0.1, plane + M(d) * o, y0, y1, TRIM) : c.box(plane - M(d) * 0.1, plane + M(d) * o, x0, x1, y0, y1, TRIM));
       f(t - 1.5, t + 1.5, 11.5, 12, 0.35); f(t - 1.4, t + 1.4, 2.6, 2.95, 0.25);
     }
-    const f = (y0, y1, o) => (alongU(d) ? c.box(t0 - 1, t1 + 1, plane - M(d) * 0.1, plane + M(d) * o, y0, y1, TRIM) : c.box(plane - M(d) * 0.1, plane + M(d) * o, t0 - 1, t1 + 1, y0, y1, TRIM));
-    f(12.7, 13, 0.14); f(17.2, 18.35, 0.75);
+    const f = (y0, y1, o) => (alongU(d) ? c.box(t0 - o, t1 + o, plane - M(d) * 0.1, plane + M(d) * o, y0, y1, TRIM) : c.box(plane - M(d) * 0.1, plane + M(d) * o, t0 - o, t1 + o, y0, y1, TRIM));
+    f(0, 0.9, 0.16); f(12.7, 13, 0.14); f(17.2, 18.35, 0.75);
     for (let t = t0; t <= t1; t += 1.2) alongU(d) ? c.box(t - 0.22, t + 0.22, plane, plane + M(d) * 0.55, 16.6, 17.2, TRIM) : c.box(plane, plane + M(d) * 0.55, t - 0.22, t + 0.22, 16.6, 17.2, TRIM);
   };
-  for (const [a, b] of [[-112.4, -81.6], [76.6, 107.4]]) { wall('E', -85.6, a, b); wall('W', 85.3, a, b); }
-  wall('E', -35.4, -60, -26); wall('E', -35.4, 25, 61); wall('W', 48, -111, -79); wall('W', 48.1, 74, 108);
-  wall('E', -49.4, -111, -79); wall('E', -50.2, 75, 107.5);
-  wall('N', -77.9, -47, -20); wall('N', -77.9, 19, 46); wall('S', 73.7, -47, -20); wall('S', 72.95, 19, 46);
+  // Każdy prosty odcinek obrysu dostaje okna i gzyms; pominięte: portyki, kolumnady dziedzińca i łuk Sali Kongresowej.
+  const ring = BUILT.find((b) => b.id === 'pkin/obrys')?.r[0], pts = []; for (let i = 0; i < (ring?.length ?? 0); i += 2) pts.push(c.local(ring[i] / 100, ring[i + 1] / 100));
+  const area = pts.reduce((q, p, i) => { const n = pts[(i + 1) % pts.length]; return q + p[0] * n[1] - n[0] * p[1]; }, 0);
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length], du = q[0] - p[0], dv = q[1] - p[1], L = Math.hypot(du, dv), mu = (p[0] + q[0]) / 2, mv = (p[1] + q[1]) / 2, flat = Math.abs(dv) < 0.25;
+    if (L < 1.4 || (!flat && Math.abs(du) > 0.25)) return;
+    if ((mv < -36.6 && Math.abs(mu) < 27) || (mv > 83 && Math.abs(mu) < 43) || PORTICOS.some(([u, v]) => Math.abs(u - mu) < 6.6 && Math.abs(v - mv) < 7 && L < 14) || (mv > -78.5 && mv < -56 && (Math.abs(mu + 60) < 5 || Math.abs(mu - 55) < 5))) return;
+    const side = Math.sign(area) * (flat ? -du : dv), d = flat ? (side > 0 ? 'W' : 'E') : side > 0 ? 'S' : 'N', t0 = Math.min(flat ? p[0] : p[1], flat ? q[0] : q[1]), out = M(d) > 0 ? Math.max(flat ? p[1] : p[0], flat ? q[1] : q[0]) : Math.min(flat ? p[1] : p[0], flat ? q[1] : q[0]);
+    wall(d, out, t0, t0 + L);
+  });
   for (const [u0, u1] of [[-122, -73], [68, 118]]) for (const [v0, v1] of [[-81, -56], [53, 79]]) loop(u0, u1, v0, v1, 23.5);
   loop(-70, -36, -16, 15, 30); loop(33, 64, -16, 15, 30);
   for (const [t0, t1] of [[-66, -38], [37, 61]]) for (const d of ['E', 'W']) for (let t = t0; t <= t1; t += 4.6) { c.win(d, d === 'E' ? -16 : 15, t, 19.6, 22, 1.6, { cols: 2, out: 0.1 }); c.win(d, d === 'E' ? -16 : 15, t, 24, 26, 1.4, { cols: 2, out: 0.1 }); }
@@ -186,12 +196,33 @@ export function palacKultury() {
     const v = -76.4 + i * 3.1; capital(u - d, v, 0.62, 9.6); plinth(u - d, v, 0.62, 0.36);
     if (i < 6) c.win(d > 0 ? 'S' : 'N', u - d * 4, v + 1.55, 0.4, 7.6, 1.7, { rows: 2, cols: 2, out: 0.14 });
   }
-  // Siedzące posągi po bokach schodów: cokół jest bryłą, postać zwartą masą.
-  for (const u of [-26.2, 20.4]) {
-    c.box(u - 1.05, u + 1.05, -55.4, -53.6, 2.2, 4.1, GREY); c.box(u - 1.15, u + 1.15, -53.9, -53.3, 2.2, 5.4, GREY);
-    c.taper(u, -54.5, 0.95, 0.62, 4, 6, GREY, 0.7, 0.42); c.box(u - 0.72, u + 0.72, -56.4, -54.6, 3.5, 4.3, GREY); c.box(u - 0.7, u + 0.7, -56.5, -55.8, 2.2, 4.2, GREY);
-    c.lathe(u, -54.5, [[0.18, 5.9], [0.36, 6.2], [0.42, 6.6], [0.34, 7], [0, 7.2]], 10, GREY);
+  // Siedzące posągi po bokach schodów (Kopernik i Mickiewicz): bryły z gładkich przekrojów, fałdy płaszcza z modulacji promienia.
+  const sweep = (rings, col, n = 22, fold = 0, waves = 9) => { // pierścień: [u, y, v, ru, rv, nachylenie osi w stronę v]
+    const C = new THREE.Color(col), P = rings.map(([u, y, v, ru, rv, tilt = 0, f = 1], k) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, w = 1 + fold * f * Math.cos(a * waves + k * 0.35), x = Math.cos(a) * ru * w, z = Math.sin(a) * rv * w; return [u + x, y + z * Math.sin(tilt), v + z * Math.cos(tilt)]; }));
+    const at3 = (k, i) => P[Math.max(0, Math.min(P.length - 1, k))][(i + n) % n], first = c.mb.count;
+    P.forEach((row, k) => row.forEach((q, i) => { const a = at3(k, i - 1), b = at3(k, i + 1), d = at3(k - 1, i), e = at3(k + 1, i), s1 = b.map((x, j) => x - a[j]), s2 = e.map((x, j) => x - d[j]); let N = [s1[1] * s2[2] - s1[2] * s2[1], s1[2] * s2[0] - s1[0] * s2[2], s1[0] * s2[1] - s1[1] * s2[0]]; const m = rings[k], o = [q[0] - m[0], q[1] - m[1], q[2] - m[2]]; if (N[0] * o[0] + N[1] * o[1] + N[2] * o[2] < 0) N = N.map((x) => -x); const L = Math.hypot(...N) || 1, [x, z] = c.world(q[0], q[2]); c.mb.vert(x, q[1], z, (N[0] * c.c - N[2] * c.s) / L, N[1] / L, (N[0] * c.s + N[2] * c.c) / L, C, 0, 0, -1, 0.31); }));
+    const ax = [0, 1, 2].map((j) => rings.at(-1)[j] - rings[0][j]), cr = (() => { const a = at3(0, 0), b = at3(0, 1), d = at3(1, 0), s1 = b.map((x, j) => x - a[j]), s2 = d.map((x, j) => x - a[j]), N = [s1[1] * s2[2] - s1[2] * s2[1], s1[2] * s2[0] - s1[0] * s2[2], s1[0] * s2[1] - s1[1] * s2[0]], o = a.map((x, j) => x - rings[0][j]); return N[0] * o[0] + N[1] * o[1] + N[2] * o[2]; })(); void ax;
+    for (let k = 0; k < P.length - 1; k++) for (let i = 0; i < n; i++) { const a = first + k * n + i, b = first + k * n + ((i + 1) % n), d = a + n, e = b + n; if (cr > 0) { c.mb.tri(a, b, d); c.mb.tri(b, e, d); } else { c.mb.tri(a, d, b); c.mb.tri(b, d, e); } }
+  };
+  const limb = (a, b, r0, r1, col) => sweep([0, 0.02, 0.5, 0.98, 1].map((t, i) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, i % 4 ? r0 + (r1 - r0) * t : 0.02, i % 4 ? r0 + (r1 - r0) * t : 0.02, Math.abs(b[1] - a[1]) > 0.7 * Math.hypot(b[0] - a[0], b[2] - a[2]) ? 0 : 1.2]), col, 12);
+  for (const [u, poet] of [[-26.2, false], [20.4, true]]) {
+    const S = 0xa3967f, y = 2.2, v = -54.6; // twarzą do placu, czyli w stronę −v
+    c.box(u - 1.25, u + 1.25, v - 1.7, v + 1.35, y, y + 0.22, S); c.box(u - 0.95, u + 0.95, v - 0.35, v + 1.05, y + 0.22, y + 1.75, S); c.box(u - 0.95, u + 0.95, v + 0.78, v + 1.08, y + 1.75, y + 2.9, S); for (const k of [-1, 1]) c.box(u + k * 0.98, u + k * 0.74, v - 0.3, v + 0.9, y + 1.75, y + 2.25, S);
+    // Płaszcz: od stóp przez kolana po biodra.
+    sweep([[u, y + 0.2, v - 1.02, 0.86, 0.5], [u, y + 0.5, v - 1.0, 0.8, 0.47], [u, y + 1.2, v - 0.95, 0.72, 0.43], [u, y + 1.75, v - 0.9, 0.72, 0.42, 0.3], [u, y + 2.05, v - 0.72, 0.72, 0.36, 0.9, 0.5], [u, y + 2.12, v - 0.35, 0.72, 0.36, 1.2, 0.4], [u, y + 2.14, v + 0.1, 0.72, 0.42, 1.2, 0.4], [u, y + 2.1, v + 0.45, 0.7, 0.4, 0.8, 0.4]], S, 34, 0.075, 11);
+    for (const k of [-1, 1]) limb([u + k * 0.34, y + 0.32, v - 1.2], [u + k * 0.38, y + 0.3, v - 1.62], 0.16, 0.12, S);
+    // Tułów z ramionami, szyja, głowa z włosami.
+    sweep([[u, y + 1.9, v + 0.42, 0.62, 0.42], [u, y + 2.4, v + 0.4, 0.56, 0.4], [u, y + 2.95, v + 0.36, 0.66, 0.42], [u, y + 3.35, v + 0.36, 0.74, 0.38], [u, y + 3.6, v + 0.34, 0.6, 0.3], [u, y + 3.72, v + 0.32, 0.26, 0.24], [u, y + 3.92, v + 0.28, 0.17, 0.18], [u, y + 3.96, v + 0.28, 0.02, 0.02]], S, 28, 0.035, 8);
+    sweep([[0, 0.02], [0.05, 0.15], [0.16, 0.225], [0.32, 0.27], [0.48, 0.265], [0.6, 0.2], [0.67, 0.08], [0.68, 0.01]].map(([h, q]) => [u, y + 3.84 + h, v + 0.2, q * 0.86, q]), S, 18);
+    sweep([[0, 0.02], [0.04, 0.24], [0.2, 0.33], [0.42, 0.33], [0.58, 0.24], [0.66, 0.05]].map(([h, q]) => [u, y + 3.9 + h, v + (poet ? 0.3 : 0.33), q * (poet ? 0.9 : 1.02), q * 0.85]), 0x95876f, 16, 0.07, 7); c.box(u - 0.035, u + 0.035, v - 0.11, v + 0.02, y + 4.08, y + 4.2, S);
+    // Ramiona: jedno na poręczy, drugie z atrybutem.
+    limb([u - 0.7, y + 3.38, v + 0.36], [u - 0.88, y + 2.62, v + 0.26], 0.2, 0.17, S); limb([u - 0.88, y + 2.62, v + 0.26], [u - 0.62, y + 2.42, v - 0.42], 0.17, 0.11, S); limb([u + 0.7, y + 3.38, v + 0.36], [u + 0.86, y + 2.66, v + 0.12], 0.2, 0.17, S); limb([u + 0.86, y + 2.66, v + 0.12], [u + 0.34, y + 2.72, v - 0.46], 0.17, 0.11, S);
+    if (poet) { c.taper(u - 0.35, v - 0.55, 0.34, 0.33, y + 2.36, y + 2.46, S, 0.24, 0.23); limb([u - 0.55, y + 2.5, v - 0.5], [u - 0.4, y + 2.5, v - 0.62], 0.1, 0.07, S); }
+    else for (let q = 0; q < 3; q++) for (let i = 0; i < 14; i++) { const G = (j) => { const a = (j / 14) * Math.PI * 2, x = Math.cos(a) * 0.36, z = Math.sin(a) * 0.36, t = q * 1.05; return [u + 0.1 + (q ? x * Math.cos(t) : x), y + 2.86 + z * (q ? 1 : 0.35), v - 0.6 + (q ? x * Math.sin(t) : z * 0.93)]; }; c.bar(G(i), G(i + 1), 0.045, S); }
   }
+  // Kasetony w stropie portyku i trzy latarnie na łańcuchach.
+  for (let i = 0; i < 9; i++) for (const v of [-49.6, -47.4]) { const u = -18.9 + i * 4; c.box(u - 1.75, u + 1.75, v - 0.98, v + 0.98, 13.96, 14.24, 0x8f8571, { bottom: true }); c.box(u - 1.45, u + 1.45, v - 0.7, v + 0.7, 13.9, 14.1, 0xb9ad96, { bottom: true }); }
+  for (const u of [-14.9, -2.9, 9.1]) { c.bar([u, 14, -48.5], [u, 11.3, -48.5], 0.05, DARK); c.lathe(u, -48.5, [[0.1, 11.4], [0.42, 11.2], [0.46, 10.4], [0.34, 9.9], [0.05, 9.7]], 8, 0xcdb27a); }
   // Ściany brył jeszcze raz, w tych samych punktach, z materiałem iluminacji (LessEqual: wygrywa siatka rysowana później).
   const mat = litFacade(), out = [c.mesh(mat)], skin = BUILT.length && buildBuildings({ buildings: BUILT }).geometry;
   if (skin) { const m = new THREE.Mesh(skin, mat); m.renderOrder = 1; m.receiveShadow = true; out.push(m); }

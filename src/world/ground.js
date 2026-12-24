@@ -36,6 +36,7 @@ export function buildGround(tile) {
   for (const p of tile.paths) if (p.k === 'c') cycleway(L, unpack(p.p), p.w / 100, tile.roads); else ribbon(L.path, unpack(p.p), p.w / 100, C.path);
   const lots = tile.areas.filter((a) => a.k === 'parking').map((a) => a.r.map(unpack));
   for (const r of tile.roads) {
+    if (r.up) continue; // jezdnia na wiadukcie
     const pts = unpack(r.p), w = r.w / 100, m = pts[pts.length >> 1], n = pts[(pts.length >> 1) - 1];
     if (!lots.some((q) => inPolygon((m[0] + n[0]) / 2, (m[1] + n[1]) / 2, q))) ribbon(L[r.m ? 'minorCurb' : 'curb'], pts, w + 0.24, C.kerbFlush); // wtopiony opornik, pod asfaltem obu ulic, żeby nie przecinał wlotów; właściwy krawężnik buduje buildKerbs
     roadRibbon(L[r.m ? 'minor' : 'road'], pts, w, C.road, w / Math.max(1, r.l || (r.o || r.m ? 1 : 2)));
@@ -64,7 +65,7 @@ export function buildGround(tile) {
   const kerbs = buildKerbs(tile.kerbs ?? [], L.gutter);
   for (const b of tile.buildings) if (b.y0 < 200) cover.push(b.r.map(unpack));
   markGround({ grass: lawns, cover, lines, beds });
-  const out = plants ? [] : [...(plants = [buildTufts(), ...buildBeds()])]; // kępki i rośliny wokół gracza, jeden zestaw na świat
+  const out = plants ? [] : [...(plants = [...buildTufts(), ...buildBeds()])]; // kępki i rośliny wokół gracza, jeden zestaw na świat
   LAYERS.forEach((k, i) => {
     const g = L[k].build();
     if (!g) return;

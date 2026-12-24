@@ -6,7 +6,7 @@ import { NOISE } from '../world/noise.js';
 import { worldUniforms } from '../world/shared.js';
 
 // Materiał postaci: kości z tekstury klatek, wygląd osoby z tekstury `tLook`, twarz i wzory tkanin liczone w shaderze.
-export const LOOK_W = 10, MAX_PEOPLE = 1024;
+export const LOOK_W = 11, MAX_PEOPLE = 1024;
 const baked = bakeClips();
 export const CLIPS = baked.CLIPS;
 export const rowOf = (clip, f) => { const c = CLIPS[clip]; return c.row + 0.5 + (f - Math.floor(f)) * c.n; };
@@ -19,21 +19,25 @@ export function lookTexture(rows = MAX_PEOPLE) { const t = new THREE.DataTexture
 let clipTex; export const clipTexture = () => (clipTex ??= boneTexture(baked.data, baked.height));
 
 const F = (v) => v.toFixed(4);
-const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat; attribute vec4 iA, iB; attribute float iId; uniform sampler2D tBones, tLook; uniform float uRows;
+const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat; attribute vec4 iA, iB; attribute float iId; attribute vec2 iFx; varying float vIn; uniform sampler2D tBones, tLook; uniform float uRows;
   varying vec4 vCol, vSec; varying vec4 vBind; varying vec4 vMisc; vec3 sN;
   vec4 look(int k){ return texelFetch(tLook, ivec2(k, int(iId + 0.5)), 0); }
   void addBone(float b, float row, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < 0.004) return; float y = row / uRows, x = b * 3. + 0.5; r0 += w * textureLod(tBones, vec2(x / ${ROW}., y), 0.); r1 += w * textureLod(tBones, vec2((x + 1.) / ${ROW}., y), 0.); r2 += w * textureLod(tBones, vec2((x + 2.) / ${ROW}., y), 0.); }
-  vec3 human(vec3 p, vec3 n){
-    vec4 m = look(8); float slot = aSkin.w, bits0 = ${far ? 'm.z' : 'm.x'}, bits = slot < 15.5 ? ${far ? 'm.z' : 'm.x'} : ${far ? 'm.w' : 'm.y'}; if (((uint(bits + 0.5) >> uint(mod(slot + 0.5, 16.))) & 1u) == 0u) { sN = n; return vec3(0.); }
+  vec3 human(vec3 p, vec3 n, float shade){
+    vIn = mod(iFx.x, 4.); if (shade > 0.5 && vIn > 0.5) { sN = n; return vec3(0.); } // kto siedzi w pojeździe, nie rzuca własnego cienia
+    vec4 m = look(8); float slot = aSkin.w, bits0 = ${far ? 'm.z' : 'm.x'}, bits = slot < 15.5 ? ${far ? 'm.z' : 'm.x'} : slot < 31.5 ? ${far ? 'm.w' : 'm.y'} : look(10).${far ? 'y' : 'x'}; if (((uint(bits + 0.5) >> uint(mod(slot + 0.5, 16.))) & 1u) == 0u) { sN = n; return vec3(0.); }
     float girth = look(4).a - 1., hs = look(5).a; vec4 sec = look(6);
     if (aSkin.x > 2.5 && aSkin.x < 3.5) { vec3 c = vec3(0., ${F(CHIN - 0.02)}, 0.); p = c + (p - c) * hs; float low = 1. - smoothstep(${F(CHIN)}, ${F(CHIN + 0.09)}, p.y); p.z *= 1. + (sec.a - 0.5) * 0.12 * (1. - 0.4 * low) + (fract(sec.a * 7.) - 0.5) * 0.14 * low; if (p.x > 0.1) p.x += (p.x - 0.1) * (fract(sec.a * 13.) - 0.45) * 0.6; }
     if (slot > 8.5 && slot < 9.5 && mod(floor(bits0 / 2.), 2.) > 0.5) { float up = 0.42 * smoothstep(1.22, 1.29, p.y); p.x *= 1. - up; p.z -= (p.z - aMat.y) * up; p.y -= 0.055 * smoothstep(1.34, 1.438, p.y); } // ramię pod rękawem koszulki
     if (slot > 4.5 && slot < 6.5) { float in_ = 0.13 * smoothstep(0.835, 0.9, p.y); p.x *= 1. - in_; p.z -= (p.z - aMat.y) * in_; } // spodnie chowają się pod górą ubrania
     p.x += p.x * girth * aMat.z * (1. + 0.9 * step(0., p.x) * step(0., girth) * smoothstep(0.85, 1.0, p.y) * (1. - smoothstep(1.15, 1.3, p.y))); p.z += (p.z - aMat.y) * girth * aMat.z + sign(aMat.y) * step(0.12, abs(aMat.y)) * girth * 0.13;
+    ${far ? '' : `if (iFx.x > 3.5 && aSkin.y > 7.5 && aSkin.y < 9.5 && p.y < 0.792 && p.x < 0.041 && (iFx.x < 7.5 || aSkin.y > 8.5)) { // palce zaciśnięte na drążku
+      float s = sign(aMat.y), d = (p.z - aMat.y) * s, w = min((0.792 - p.y) / 0.027, 3.5), e = 0.027 + max(d, -0.02); vec2 u = vec2(-n.y, n.z * s); p.z = aMat.y + s * (e * cos(w) - 0.027); p.y = 0.792 - e * sin(w); n.y = -(u.x * cos(w) + u.y * sin(w)); n.z = s * (u.y * cos(w) - u.x * sin(w)); }`}
     vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); float k = iB.z;
     addBone(aSkin.x, iB.x, (1. - aSkin.z) * (1. - k), a, b, c); addBone(aSkin.y, iB.x, aSkin.z * (1. - k), a, b, c);
     if (k > 0.004) { addBone(aSkin.x, iB.y, (1. - aSkin.z) * k, a, b, c); addBone(aSkin.y, iB.y, aSkin.z * k, a, b, c); }
     vec4 q = vec4(p, 1.); p = vec3(dot(a, q), dot(b, q), dot(c, q)) * iB.w; n = vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n));
+    if (iFx.y != 0.) { float r = sin(iFx.y), k = cos(iFx.y); p.yz = vec2(p.y * k - p.z * r, p.z * k + p.y * r); n.yz = vec2(n.y * k - n.z * r, n.z * k + n.y * r); } // przechył w zakręcie
     float s = sin(iA.w), o = cos(iA.w); sN = normalize(vec3(n.x * o - n.z * s, n.y, n.x * s + n.z * o)); return vec3(p.x * o - p.z * s, p.y, p.x * s + p.z * o) + iA.xyz;
   }`;
 const PAINT = `
@@ -41,7 +45,7 @@ const PAINT = `
     vec3 col = mt == 7 ? vec3(0.018, 0.018, 0.02) : mt == 10 ? vec3(0.05, 0.07, 0.1) : mt == 12 ? vec3(0.86, 0.72, 0.58) : mt == 13 ? vec3(0.42, 0.2, 0.075) : mt == 14 ? vec3(0.62, 0.38, 0.17) : c0.rgb;
     vCol = vec4(col, aMat.x); vec4 hair = look(3); vSec = vec4(mt == 1 || mt == 5 ? hair.rgb : mt == 11 || mt == 2 ? sec.rgb : look(5).rgb, mt == 1 ? hair.a : mt == 2 ? look(0).a : mt == 3 ? look(1).a : 0.); vBind = vec4(position, aMat.y); vMisc = vec4(look(2).a, look(7).a, sec.a, look(9).a);`;
 
-const FRAG_HEAD = `varying vec4 vCol, vSec; varying vec4 vBind; varying vec4 vMisc; uniform float uTime; float gloss, wet; ${NOISE}
+const FRAG_HEAD = `varying vec4 vCol, vSec; varying vec4 vBind; varying vec4 vMisc; uniform float uTime; varying float vIn; float gloss, wet; ${NOISE}
   float hairline(float a){ return 0.178 - 0.05 * smoothstep(0.55, 1.12, a) - 0.034 * smoothstep(1.12, 1.42, a) - 0.024 * smoothstep(1.75, 2.1, a) - 0.03 * smoothstep(2.1, 3.0, a); }
   float g2(float x, float s){ return exp(-x * x / (2. * s * s)); }
   // Twarz malowana w układzie głowy: h nad brodą, z w bok.
@@ -111,7 +115,8 @@ const FRAG_LIGHT = `#include <lights_fragment_end>
     vec3 Ld = directionalLights[0].direction, H = normalize(Ld + V); float nh = max(dot(normal, H), 0.), lit = min(1., reflectedLight.directDiffuse.g / max(0.02, diffuseColor.g)); reflectedLight.directDiffuse += directionalLights[0].color * lit * gloss * (wet > 0.5 ? 0.10 * pow(nh, 12.) * (0.4 + diffuseColor.rgb) : vec3(0.16 * pow(nh, m == 7 ? 90. : 22.)));
     if (m < 2) { float nl = dot(normal, Ld); reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(0.085, 0.022, 0.012) * smoothstep(-0.35, 0.05, nl) * smoothstep(0.45, 0.05, nl) * 0.8; }
   #endif
-    if (m < 2) reflectedLight.indirectDiffuse *= vec3(1.06, 0.99, 0.96); if (m == 7) reflectedLight.indirectDiffuse += 0.10 * pow(1. - max(dot(normal, V), 0.), 3.); if (m == 10) totalEmissiveRadiance += vec3(0.35, 0.45, 0.6) * (0.35 + 0.8 * uLamps); }`;
+    if (m < 2) reflectedLight.indirectDiffuse *= vec3(1.06, 0.99, 0.96); if (m == 7) reflectedLight.indirectDiffuse += 0.10 * pow(1. - max(dot(normal, V), 0.), 3.); if (m == 10) totalEmissiveRadiance += vec3(0.35, 0.45, 0.6) * (0.35 + 0.8 * uLamps);
+    if (vIn > 0.5) { reflectedLight.directDiffuse *= 0.12; reflectedLight.indirectDiffuse *= 0.8; if (vIn > 1.5) reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., 0.93, 0.8) * (0.08 + 0.75 * uLamps) * (0.55 + 0.45 * normalize(normal * mat3(viewMatrix)).y); } }`; // wnętrze pojazdu: bez słońca, w autobusie i tramwaju lampy w suficie
 
 export function humanMaterial(tBones, tLook, rows, far = false) {
   const U = { tBones: { value: tBones }, tLook: { value: tLook }, uRows: { value: rows } }, vert = VERT(far);
@@ -119,20 +124,20 @@ export function humanMaterial(tBones, tLook, rows, far = false) {
   m.customProgramCacheKey = () => `ludzie${far}`; d.customProgramCacheKey = () => `ludzie-cien${far}`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, { uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${vert}`).replace('#include <beginnormal_vertex>', 'vec3 sP = human(position, normal); vec3 objectNormal = sN;').replace('#include <begin_vertex>', `vec3 transformed = sP; {${PAINT}}`);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${vert}`).replace('#include <beginnormal_vertex>', 'vec3 sP = human(position, normal, 0.); vec3 objectNormal = sN;').replace('#include <begin_vertex>', `vec3 transformed = sP; {${PAINT}}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uLamps;\n${FRAG_HEAD}`).replace('#include <color_fragment>', FRAG_COLOR).replace('#include <normal_fragment_maps>', FRAG_BUMP).replace('#include <lights_fragment_end>', FRAG_LIGHT);
   };
-  d.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${vert}`).replace('#include <begin_vertex>', 'vec3 transformed = human(position, vec3(0., 1., 0.));'); };
+  d.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${vert}`).replace('#include <begin_vertex>', 'vec3 transformed = human(position, vec3(0., 1., 0.), 1.);'); };
   return { material: m, depth: d };
 }
 
-// Siatka z buforami instancji: iA = pozycja i kąt, iB = wiersze klatek, mieszanie, wzrost, iId = wiersz wyglądu.
+// Siatka z buforami instancji: iA = pozycja i kąt, iB = wiersze klatek, mieszanie, wzrost, iId = wiersz wyglądu, iFx = (0 ulica, 1 auto, 2 autobus lub tramwaj, do tego +4 obie dłonie zaciśnięte, +8 tylko prawa; przechył w prawo).
 const bodies = new Map();
 export function humanMesh(woman, lod, mats, capacity) {
   const key = `${woman}${lod}`; if (!bodies.has(key)) bodies.set(key, buildBody(woman, lod));
   const src = bodies.get(key), g = new THREE.InstancedBufferGeometry(); g.index = src.index; for (const k in src.attributes) g.setAttribute(k, src.attributes[k]);
   const at = (n, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
-  const o = new THREE.Mesh(g, mats.material); o.iA = at('iA', 4); o.iB = at('iB', 4); o.iId = at('iId', 1); g.instanceCount = 0; o.customDepthMaterial = mats.depth; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.name = `ludzie ${woman ? 'k' : 'm'}${lod}`; return o;
+  const o = new THREE.Mesh(g, mats.material); o.iA = at('iA', 4); o.iB = at('iB', 4); o.iId = at('iId', 1); o.iFx = at('iFx', 2); g.instanceCount = 0; o.customDepthMaterial = mats.depth; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.name = `ludzie ${woman ? 'k' : 'm'}${lod}`; return o;
 }
 export { SLOT, MAT };
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial, pool, contactPool } from './vehicle.js';
+import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial, pool, glaze, contactPool } from './vehicle.js';
+import { carCrew } from '../people/crew.js';
 
 // Samochody: sześć typów nadwozi, wspólnych dla aut zaparkowanych i jadących. Zarysy wymyślone, proporcje jak w prawdziwych klasach aut.
 // prof: linia boczna [x, y] od dołu tyłu do dołu przodu; plan: połowa szerokości; belt: dolna krawędź okien.
@@ -165,18 +166,20 @@ export const carModel = (id) => (cache[id] ??= buildCar(id));
 // Stado aut z trzema poziomami szczegółów. Jedna siatka na typ i poziom, przydział po odległości od gracza.
 const NEAR = 26, MID = 85, GONE = 650;
 export class CarFleet {
-  constructor(parent) { this.group = parent; this.sets = {}; this.cars = []; this.at = [1e9, 0, 0]; this.under = contactPool(500); parent.add(this.under); }
+  // `crew` (Crew) dostają auta w ruchu: z bliska widać w nich prawdziwe postacie za szybami.
+  constructor(parent, crew = null) { this.group = parent; this.crew = crew; this.sets = {}; this.cars = []; this.at = [1e9, 0, 0]; this.under = contactPool(500); parent.add(this.under); }
   add(cars) { for (const c of cars) this.cars.push(c); this.dirty = true; }
   // Tworzy pule dla brakujących typów, najwyżej jedną na wywołanie, żeby nie było przestoju.
   prepare() {
     const need = {}; for (const c of this.cars) need[c.type] = (need[c.type] || 0) + 1; let built = false;
     for (const id in need) { const s = this.sets[id]; if (s && s.n >= need[id]) continue; if (!cache[id]) { if (built) continue; built = true; } if (s) for (const m of s.m) { this.group.remove(m); m.dispose(); }
-      const M = carModel(id), n = Math.ceil(need[id] * 1.3) + 4; this.sets[id] = { n, m: M.lods.map((g) => pool(g, M.material, n, { colors: true })) }; this.sets[id].m.forEach((m) => { m.matrixAutoUpdate = false; this.group.add(m); }); }
+      const M = carModel(id), n = Math.ceil(need[id] * 1.3) + 4; this.sets[id] = { n, m: M.lods.map((g, k) => pool(g, this.crew && !k ? M.material.near : M.material, n, { colors: true })) }; this.sets[id].m.forEach((m) => { m.matrixAutoUpdate = false; this.group.add(m); });
+      if (this.crew) { if (s?.glass) this.group.remove(s.glass); this.group.add((this.sets[id].glass = glaze(this.sets[id].m[0], M.material.glass))); for (const c of this.cars) if (c.type === id) c.crew = this.crew.list('car', c.seed, () => carCrew(c.seed, M.S.cab.seats)); } }
   }
   refresh(x, y, z) {
     this.prepare(); const N2 = NEAR * NEAR, M2 = MID * MID, G2 = GONE * GONE; for (const id in this.sets) for (const m of this.sets[id].m) m.count = 0; this.under.count = 0;
-    for (const c of this.cars) { const s = this.sets[c.type]; if (!s) continue; const d = (c.x - x) ** 2 + (c.z - z) ** 2 + y * y; if (d > G2 * (c.lit ? 4 : 1)) continue; if (d < M2) this.under.put(c.x, c.z, c.a, TYPES[c.type].L, TYPES[c.type].W); s.m[d < N2 ? 0 : d < M2 ? 1 : 2].put(c.x, c.z, c.a, c.roll || 0, c.steer || 0, c.seed, c.lit || 0, c.color); }
-    for (const id in this.sets) for (const m of this.sets[id].m) m.flush(); this.under.flush();
+    for (const c of this.cars) { const s = this.sets[c.type]; if (!s) continue; const d = (c.x - x) ** 2 + (c.z - z) ** 2 + y * y; if (d > G2 * (c.lit ? 4 : 1) || c.fade >= 1) continue; if (d < M2 && !c.y) this.under.put(c.x, c.z, c.a, TYPES[c.type].L, TYPES[c.type].W); const P = s.m[d < N2 ? 0 : d < M2 ? 1 : 2]; P.put(c.x, c.z, c.a, c.roll || 0, c.steer || 0, c.seed + (c.fade || 0) * 0.98, c.lit || 0, c.color); if (c.y) P.raise(c.y, c.tilt); if (d < N2 && c.crew) this.crew.seat(c.crew, c.x, c.z, c.a, c.steer || 0, 1, c.y, c.tilt); }
+    for (const id in this.sets) { for (const m of this.sets[id].m) m.flush(); this.sets[id].glass?.sync(); } this.under.flush();
   }
   // Dla aut stojących: przelicza dopiero po ruchu gracza albo dołożeniu kafla. Zwraca true, gdy coś się zmieniło.
   update(x, y, z) {

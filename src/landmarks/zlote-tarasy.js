@@ -25,7 +25,9 @@ export function edgeHeights(ring) {
 }
 
 const METAL = { mode: MODE.PANEL, panel: 0xb2b6b8, glass: 0x4a6a7c, bay: 3, floor: 1.3, lo: 0 };
-const YELLOW = { mode: MODE.PANEL, panel: 0xc9ba90, glass: 0x3a4a50, bay: 1.2, floor: 0.62, lo: 4.2 }, RED = { panel: 0x8a6457, floor: 0.45, bay: 0.9, gap: 1 };
+// Parter: szkło między słupami z czerwonego granitu (zdjęcia z kwietnia 2026).
+const SHOPS = { h: 4.4, bay: 4.2, panel: 0x7a5348, wall: 0xb5a488, fx: 0.075, head: 0.7 };
+const YELLOW = { mode: MODE.PANEL, panel: 0xc9ba90, glass: 0x3a4a50, bay: 1.2, floor: 0.62, lo: 0, lobby: SHOPS }, RED = { panel: 0x8a6457, floor: 0.45, bay: 0.9, gap: 1 };
 const OFFICE = { mode: MODE.RIBBON, panel: 0xb7bbbc, glass: 0x3a5f76, bay: 1.5, floor: 3.8, lo: 0.36, hi: 0.80, fx: 0.03, gap: 0.04, base: 17 };
 // Kamień: żółty piaskowiec od strony Emilii Plater, czerwony przy szkle i od Złotej.
 const stone = (L, x, z) => (z > 190 && x < -164 && x > -190) || (x > -166 && z < 158) || (z < 150 && x < -180 && x > -235) ? RED : null;
@@ -33,8 +35,8 @@ const SKIN = {
   w89365021: { ...OFFICE, panel: 0xbcbfbe, glass: 0x35566e, gap: 0.24, lo: 0.34, hi: 0.84, base: 0 },
   w89365019: OFFICE, w89365020: OFFICE,
   w238317273: { ...YELLOW, edge: stone }, w983268132: { ...YELLOW, edge: stone }, w983268131: { ...YELLOW, lo: 0, edge: stone }, w238317277: { ...YELLOW, edge: stone }, w237566782: YELLOW,
-  w238317271: METAL, w983068953: METAL, w239721519: METAL, w238711087: METAL, w238317278: { ...METAL, lo: 4.2 }, w1451160863: METAL,
-  w239721518: { ...METAL, lo: 4.2 },
+  w238317271: METAL, w983068953: METAL, w239721519: METAL, w238711087: METAL, w238317278: { ...METAL, lobby: { ...SHOPS, panel: 0x8d9395, fx: 0.03 } }, w1451160863: METAL,
+  w239721518: { ...METAL, lobby: { ...SHOPS, panel: 0x8d9395, fx: 0.03 } },
   w239721532: { mode: MODE.CURTAIN, panel: 0x8d979b, glass: 0x33505f, bay: 1.8, floor: 3.5, lo: 0.08, hi: 0.96, fx: 0.03 },
   w237541404: { mode: MODE.RIBBON, panel: 0xc9cdcd, glass: 0x33505f, bay: 1.6, floor: 5, lo: 0.55, hi: 0.86, fx: 0.03 },
 };

@@ -1,7 +1,8 @@
 // Kolizje 2,5D: krawędzie brył w siatce przestrzennej. Bez three.js, działa też w Node (tester).
 import { carSolid } from '../data/furniture.js';
-import { readProps, propSolid, fenceSolids, readSlabs } from '../data/props.js';
+import { readProps, propSolid, fenceSolids, readSlabs, slabHeight } from '../data/props.js';
 import { zagrodaSolids, hasZagroda } from '../skate/zagroda.js';
+import { patelniaSolids, hasPatelnia } from '../landmarks/patelnia.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
 
 const CELL = 8;
@@ -17,12 +18,21 @@ export class CollisionWorld {
       w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k });
     }
     for (const t of Object.values(city.tiles)) for (let i = 0; i < (t.cars?.length ?? 0); i += 3) w.add(carSolid(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000, 'auto'));
-    for (const t of Object.values(city.tiles)) for (const p of readProps(t.props)) w.add(propSolid(p));
+    const slabs = Object.values(city.tiles).flatMap((t) => readSlabs(t.slabs));
+    for (const t of Object.values(city.tiles)) for (const p of readProps(t.props)) { const q = propSolid(p); 
+      // mebel na peronie albo tuż przy nim liczymy od poziomu peronu, żeby nie dało się z peronu wejść na ławkę
+      const spots = [[p.x, p.z]], r = q.rings[0];
+      r.forEach(([ax, az], k) => { const [bx, bz] = r[(k + 1) % r.length], nx = (ax + bx) / 2 - p.x, nz = (az + bz) / 2 - p.z, n = 0.35 / (Math.hypot(nx, nz) || 1); for (const t of [0.05, 0.5, 0.95]) spots.push([ax + (bx - ax) * t + nx * n, az + (bz - az) * t + nz * n]); });
+      q.y1 += Math.max(...spots.map(([x, z]) => slabHeight(slabs, x, z)));
+      w.add(q);
+    }
     for (const t of Object.values(city.tiles)) {
       for (const f of t.fences ?? []) for (const s of fenceSolids(f)) w.add(s);
       for (const s of readSlabs(t.slabs)) w.add({ id: 'peron', rings: [s.ring], y0: 0, y1: s.h });
     }
+    for (const s of city.solids ?? []) w.add(s); // pomosty wiaduktów i inne bryły bez siatki
     if (hasZagroda(city.bounds)) for (const s of zagrodaSolids()) w.add(s);
+    if (hasPatelnia(city.bounds)) for (const s of patelniaSolids()) w.add(s);
     return w;
   }
 

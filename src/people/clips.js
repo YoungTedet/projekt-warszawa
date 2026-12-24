@@ -48,6 +48,16 @@ function sit(t, { seat = 0.45, lean = 0.06, spread = 0.12, feet = 0.42, phase = 
     footL: { p: [feet, 0.085, -spread], yaw: 0.12, pole: [0.4, 1, -0.12] }, footR: { p: [feet - 0.05, 0.085, spread], yaw: -0.15, pole: [0.4, 1, 0.12] },
     armL: { to: [0.3, seat + 0.2, -0.12], pole: [-0.8, -0.5, -0.45], handM: palm(L, [0.95, -0.25, 0.1], [0.1, -1, 0]) }, armR: { to: [0.28, seat + 0.2, 0.12], pole: [-0.8, -0.5, 0.45], handM: palm(R, [0.95, -0.25, -0.1], [0.1, -1, 0]) } };
 }
+// Rower: siodło 0,98 m, oś korby (0; 0,29), ramię 0,17, kierownica (0,42; 0,99). Lewy pedał przy fazie 0 jest z przodu.
+function bike(t) {
+  const a = TAU * t, foot = (s) => { const k = s < 0 ? 1 : -1, px = 0.17 * C(a) * k, py = 0.29 - 0.17 * S(a) * k, pitch = 0.16 + 0.16 * S(a - 0.5) * k, b = rot(BALL, pitch); return { p: [px - b[0], py + 0.015 - b[1], s * 0.105], pitch, yaw: 0, pole: [1, 0.25, s * 0.06] }; }, w = 0.012 * S(a);
+  return { hip: [-0.17, 1.055, w], pelvis: [0, 0.3, 0.03 * S(a)], spine: [0, 0.18, -0.02 * S(a)], chest: [0, 0.14, 0], headAbs: [0, 0.07, 0], footL: foot(-1), footR: foot(1), ...grips(0.356, 1.053, 0.235) };
+}
+const grips = (x, y, z) => Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [x, y, s * z], pole: [-0.35, -0.75, s * 0.75], handM: palm(s, [0.9, -0.42, 0], [-0.4, -0.9, 0]) }]));
+function scooter(t) { const a = TAU * t; return { hip: [-0.09, 1.045 + 0.004 * S(3 * a), 0], pelvis: [0.12, 0.05, 0], spine: [-0.05, 0.05, 0], chest: [-0.05, 0.05, 0], headAbs: [0.06 * S(a), 0.03, 0], footL: { p: [0.08, 0.275, -0.02], yaw: 0.12, pole: [1, 0, -0.12] }, footR: { p: [-0.25, 0.275, 0.03], yaw: -0.5, pole: [1, 0, 0.35] }, ...grips(0.311, 1.213, 0.205) }; }
+// Fotel auta: biodra na 0,54 m, plecy odchylone. Kierownica: środek (0,39; 0,925) od bioder, promień 0,18.
+function carSeat(t) { const a = TAU * t; return { hip: [0, 0.54, 0], pelvis: [0, -0.24, 0], spine: [0, 0.03, 0], chest: [0.04 * S(a), 0.05, 0], head: [0.45 * S(a) * clamp(S(2 * a + 1)) + 0.1 * S(3 * a), 0.12, 0], footL: { p: [0.6, 0.12, -0.12], yaw: 0.1, pole: [0.4, 1, -0.12] }, footR: { p: [0.58, 0.12, 0.12], yaw: -0.1, pole: [0.4, 1, 0.12] }, armL: { to: [0.27, 0.7, -0.1], pole: [-0.7, -0.5, -0.5], handM: palm(L, [0.95, -0.2, 0.15], [0.1, -1, 0]) }, armR: { to: [0.26, 0.7, 0.1], pole: [-0.7, -0.5, 0.5], handM: palm(R, [0.95, -0.2, -0.15], [0.1, -1, 0]) } }; }
+const wheelArm = (s, k) => { const f = s * 1.15 + k * 1.1, u = 0.18 * C(f), z = 0.18 * S(f); return { to: [0.39 + 0.42 * u - 0.075, 0.925 + 0.9 * u - 0.01, z], pole: [-0.25, -1, s * 0.6], handM: palm(s, [0.85, 0.45, -s * 0.2], [0.35, -0.2, -s * 0.9]) }; };
 const gesture = (t, k, y, s = 1, ph = 0) => { const a = TAU * t, on = clamp(0.5 + 0.8 * S(a * 2 + ph)); return { to: [0.24 + 0.12 * on + 0.03 * S(a * 7), y + 0.14 * on + 0.04 * S(a * 9 + 1), s * (0.17 + 0.1 * on + 0.04 * S(a * 6))], pole: [-0.5, -1, s * 0.5], handM: palm(s, [0.8, 0.25 + 0.3 * S(a * 8), -s * (0.35 - 0.4 * on)], [-0.1, 0.55 * on, -s]) }; };
 const hold = (t, a, b) => ramp(a, a + 0.05, t) - ramp(b, b + 0.05, t); // 1 pomiędzy a i b
 const mixArm = (A, B, k) => (k < 0.5 ? { ...A, to: A.to.map((v, i) => lerp(v, B.to[i], k)) } : { ...B, to: A.to.map((v, i) => lerp(v, B.to[i], k)) });
@@ -82,6 +92,17 @@ export const DEFS = {
   clap: loop(1.1, 24, (t) => { const P = stand(t, { shift: 0.3 }), g = 0.02 + 0.09 * (0.5 + 0.5 * C(TAU * 2 * t)); return { ...P, head: [0, 0.02, 0], ...Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [0.27, 1.17, s * (g + 0.02)], pole: [-0.4, -1, s * 0.7], handM: palm(s, [0.75, 0.65, -s * 0.12], [0, 0, -s]) }])) }; }),
   board: loop(9, 48, (t) => { const P = stand(t, { weight: 0.55, shift: 0.3 }); return { ...P, footL: { p: [0.17, 0.185, -0.12], yaw: 0.1, pitch: 0, pole: [1, 0.2, -0.2] }, armL: pocket(L) }; }), // stopa na desce
   barista: loop(8, 48, (t) => { const P = stand(t, { shift: 1 }); return { ...P, head: [0.3 * S(TAU * t), 0.15, 0], armR: { to: [0.38, 1.05 + 0.03 * S(TAU * 5 * t), 0.14 + 0.1 * S(TAU * 2 * t)], pole: [-0.4, -1, 0.4], handM: palm(R, [0.9, -0.2, -0.3], [0, -0.7, -0.7]) }, armL: { to: [0.38, 1.05, -0.16 + 0.1 * S(TAU * t)], pole: [-0.4, -1, -0.4], handM: palm(L, [0.9, -0.2, 0.3], [0, -0.7, 0.7]) } }; }),
+  // rower (klatka = położenie korby), hulajnoga i postój z nogą na ziemi; wymiary z models.js
+  ride: loop(1, 32, (t) => bike(t)),
+  rideStop: loop(9, 24, (t) => { const P = bike(0), a = TAU * t; return { ...P, hip: [0.02, 0.895, 0.055 + 0.006 * S(a)], pelvis: [0, 0.14, 0.09], spine: [0, 0.16, -0.05], chest: [0, 0.14, -0.04], headAbs: [0.5 * S(a) + 0.15 * S(3 * a), 0.06, 0], footR: { p: [-0.02, 0.085, 0.27], yaw: -0.25, pole: [1, 0, 0.25] } }; }),
+  scoot: loop(3, 24, (t) => scooter(t)),
+  scootStop: loop(9, 24, (t) => { const a = TAU * t, P = scooter(t); return { ...P, hip: [-0.06, 0.915, 0.07], pelvis: [0, 0.04, 0.05], headAbs: [0.5 * S(a) + 0.15 * S(3 * a), 0.05, 0], footR: { p: [-0.12, 0.085, 0.23], yaw: -0.25, pole: [1, 0, 0.25] } }; }),
+  // w pojeździe: kierowca (klatka = skręt kierownicy, 0,5 to na wprost), pasażerowie auta, stojący w autobusie i tramwaju
+  drive: loop(1, 24, (t) => { const P = carSeat(0), k = (t - 0.5) / 0.45; return { ...P, head: [-0.16 * k, 0.12, 0], armL: wheelArm(L, k), armR: wheelArm(R, k), footL: { p: [0.6, 0.12, -0.13], yaw: 0.05, pitch: -0.5, pole: [0.4, 1, -0.1] }, footR: { p: [0.66, 0.14, 0.07], yaw: -0.05, pitch: -0.6, pole: [0.4, 1, 0.1] } }; }),
+  carSit: loop(13, 40, (t) => carSeat(t)),
+  carPhone: loop(9, 32, (t) => ({ ...carSeat(t), head: [0.05 * S(TAU * t), 0.5, 0], armR: { to: [0.3, 0.84, 0.05], pole: [-0.3, -1, 0.5], handM: palm(R, [0.55, 0.62, -0.45], [-0.72, 0.6, 0.1]) } })),
+  pole: loop(10, 40, (t) => { const P = stand(t, { weight: 0.3, shift: 0.5, width: 0.13 }); return { ...P, armR: { to: [0.27, 1.32, 0.13], pole: [-0.2, -1, 0.6], handM: palm(R, [0.35, 0.35, -0.85], [0.6, 0, 0.3]) } }; }),
+  strap: loop(11, 40, (t) => { const P = stand(t, { weight: -0.3, shift: 0.6, width: 0.13 }); return { ...P, armR: { to: [0.13, 1.83, 0.2], pole: [0.5, -0.4, 0.8], handM: palm(R, [0.15, 1, 0], [1, 0, 0]) } }; }),
   // siedzenie na krześle, ławce i murku (siedzisko 45 cm)
   sit: loop(11, 48, (t) => sit(t)),
   sitTalk: loop(7, 64, (t) => ({ ...sit(t, { lean: 0.1 }), armR: gesture(t, 0, 0.72, R), head: [0.12 * S(TAU * t), 0.04 * S(TAU * 6 * t), 0.04 * S(TAU * 2 * t)] })),

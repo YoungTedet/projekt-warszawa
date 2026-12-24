@@ -1,5 +1,6 @@
 import { readProps, readSlabs, PROP } from '../data/props.js';
 import { inPolygon } from '../geo/polygon.js';
+import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
 import { toWorld, FRAME, BENCHES, SLAB, PITS, CANOPY, DOMES, PAVILION, hasZagroda } from '../skate/zagroda.js';
 
 // Gdzie i kto stoi, siedzi albo leży. Bez three.js: zwraca opisy miejsc, a rysują je idlers.js i props.js.
@@ -16,7 +17,7 @@ export function planScenes(city, collision) {
   const on = (x, z, m, kind) => { for (const s of cells.get(`${Math.floor(x / 16)},${Math.floor(z / 16)}`) ?? []) { if (s[5] !== kind) continue; const dx = s[2] - s[0], dz = s[3] - s[1], u = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - s[0] - dx * u, z - s[1] - dz * u) < s[4] + m) return true; } return false; };
   const trees = new Map(); for (const t of tiles) for (let i = 0; i < t.trees.length; i += 2) { const x = t.trees[i] / 100, z = t.trees[i + 1] / 100, k = `${Math.floor(x / 8)},${Math.floor(z / 8)}`; if (!trees.has(k)) trees.set(k, []); trees.get(k).push([x, z]); }
   const tree = (x, z, r) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of trees.get(`${Math.floor(x / 8) + i},${Math.floor(z / 8) + j}`) ?? []) if (Math.hypot(t[0] - x, t[1] - z) < r) return true; return false; };
-  const taken = [], free = (x, z, r = 0.35) => x > B.minX + 4 && x < B.maxX - 4 && z > B.minZ + 4 && z < B.maxZ - 4 && !collision.hits(x, z, 0, r, 1.7) && !tree(x, z, r + 0.35) && !on(x, z, r, 'r') && !taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r);
+  const taken = [], free = (x, z, r = 0.35) => x > B.minX + 4 && x < B.maxX - 4 && z > B.minZ + 4 && z < B.maxZ - 4 && !collision.hits(x, z, 0, r, 1.7) && !pitY(x, z) && !tree(x, z, r + 0.35) && !on(x, z, r, 'r') && !taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r);
   const add = (x, z, ang, clip, seed, opt = {}, y = 0) => { const hold = HOLD[clip], sits = /^(sit|lotus|lean|hug|lie)/.test(clip); spots.push({ x, z, y, ang, clip, seed, opt: { ...opt, clip, with: [...(hold ? [hold] : []), ...(opt.with ?? [])], without: [...(sits || clip === 'crossed' || clip === 'guitar' ? STILL : []), ...(opt.without ?? [])] } }); };
   const some = (l, u) => l[Math.floor(u * l.length) % l.length];
 
@@ -105,6 +106,8 @@ export function planScenes(city, collision) {
   const m = place(312, 204, 0, 2.6, 2.6), sounds = [];
   if (m) { const [x, z] = m, a = -2.1; add(x, z, a, 'guitar', 0.37, { woman: false, age: 0.36, fit: 'jeans', style: 'curly', without: [...STILL, 'sun', 'phones', 'cap'] }); props.push({ kind: 'case', x: x + Math.cos(a) * 1.15, z: z + Math.sin(a) * 1.15, ang: a + Math.PI / 2 }, { kind: 'amp', x: x - Math.sin(a) * 0.9 - Math.cos(a) * 0.3, z: z + Math.cos(a) * 0.9 - Math.sin(a) * 0.3, ang: a }); sounds.push({ kind: 'guitar', x, z });
     ['clap', 'photo', 'listen', 'crossed', 'drink', 'talk', 'clap', 'idle'].forEach((clip, k) => { const b = a - 0.95 + k * 0.27, r = 2.9 + (k % 2) * 0.55 + rnd(k, 51) * 0.3, X = x + Math.cos(b) * r, Z = z + Math.sin(b) * r; if (free(X, Z, 0.3)) add(X, Z, b + Math.PI, clip, rnd(k, 52), k === 2 ? { age: 0.12 } : {}); }); }
+
+  if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, rnd(k, 61), {}, pitY(x, z)); }); // dno patelni
 
   // Stada gołębi: otwarte miejsca na placach z dala od jezdni.
   const flocks = []; for (const [x, z] of [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) flocks.push(p); }

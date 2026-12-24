@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
-import { GRASS_TONE } from './grass.js';
+import { GRASS_TONE, GRASS_UNIFORMS } from './grass.js';
 
 // Faktury nawierzchni liczone z pozycji w świecie. Drobne wzory zanikają z odległością (fwidth), więc nie migoczą.
 // Osie kostki i płyt idą zgodnie z siatką ulic wokół Pałacu (skręt ok. 19°).
@@ -92,7 +92,7 @@ const PATTERN = {
     vec2 lift = vec2(abs(jt - 0.35), abs(v - 0.42)); k *= 1. - 0.6 * (1. - side) * (1. - smoothstep(0.022, 0.03, length(lift))) * fade(14.);`,
   // Szyna rowkowa: masa zalewowa, wytarta główka, rowek po stronie środka toru. rd.w = strona.
   rail: `float v = -rd.y * sign(rd.w), w = max(gpw, 1e-4) * 0.7; float head = smoothstep(-0.040 - w, -0.040 + w, v) * smoothstep(0.022 + w, 0.022 - w, v), groove = smoothstep(0.022 - w, 0.022 + w, v) * smoothstep(0.052 + w, 0.052 - w, v), lip = smoothstep(0.052 - w, 0.052 + w, v) * smoothstep(0.066 + w, 0.066 - w, v);
-    diffuseColor.rgb = vec3(0.045, 0.044, 0.043) + head * vec3(0.40, 0.405, 0.41) * (0.85 + 0.3 * nVal(vec2(rd.x * 0.7, 4.))) + lip * vec3(0.17, 0.15, 0.13) - groove * 0.03;`,
+    kGloss = head; diffuseColor.rgb = vec3(0.045, 0.044, 0.043) + head * vec3(0.40, 0.405, 0.41) * (0.85 + 0.3 * nVal(vec2(rd.x * 0.7, 4.))) + lip * vec3(0.17, 0.15, 0.13) - groove * 0.03;`,
   // Krawężnik i pas za nim: rd.w wybiera nawierzchnię chodnika (jak GROUND w streetscape.js), 5 to kamień.
   kerb: `if (rd.w > 4.5) {
       float j = abs(fract(rd.x) - 0.5) * 2., w = max(gpw, 1e-4); k *= 1. + (nHash(vec2(floor(rd.x), 3.)) - 0.5) * 0.20 * fade(1.); k *= 1. - 0.5 * smoothstep(0.988 - w * 2., 0.992, j) * fade(3.);
@@ -123,17 +123,32 @@ const PATTERN = {
   water: `diffuseColor.rgb = mix(diffuseColor.rgb, uSkyTop, 0.35 + 0.25 * nFbm(gp * vec2(1.3, 2.1))); k *= 0.92 + 0.16 * nVal(gp * 3.);`,
 };
 
+// Połysk: [odbicie nieba pod małym kątem, siła odblasku słońca i lamp, wykładnik, ziarno]. Szorstki asfalt lśni dopiero pod niskie słońce,
+// a wytarta główka szyny (kGloss) jest prawie lustrem.
+const GLOSS = { asphalt: [0.13, 0.55, 22, 0.10], gutter: [0.10, 0.4, 20, 0.10], slab: [0.12, 0.45, 20, 0.08], sett: [0.16, 0.6, 24, 0.09], base: [0.14, 0.5, 22, 0.08], stone: [0.12, 0.4, 22, 0.08], track: [0.10, 0.35, 20, 0.10], paint: [0.14, 0.6, 26, 0.05], iron: [0.40, 1.4, 40, 0.10], rail: [0.75, 5, 160, 0.03], water: [0.95, 9, 300, 0.05] };
+const gloss = ([sky, sun, power, grain]) => `
+  { vec3 V = normalize(cameraPosition - kwP), N = normalize(kwN + vec3(nVal(gp * 130.) - 0.5, 0., nVal(gp * 130. + 31.) - 0.5) * ${grain.toFixed(3)} * fade(100.)), R = reflect(-V, N); float g = kGloss, nv = clamp(dot(V, kwN), 0., 1.), F = 0.03 + 0.97 * pow(1. - nv, 5.);
+    vec3 air = mix(uSkyLow, uSkyTop, smoothstep(0.05, 0.6, R.y)) * mix(0.35, 1., kwSky) * 0.75;
+    outgoingLight = mix(outgoingLight, air, clamp(F * ${sky.toFixed(2)} * g, 0., 0.9));
+    #if NUM_DIR_LIGHTS > 0
+      vec3 L = kwSunDir.xyz, H = normalize(L + V); float fh = 0.04 + 0.96 * pow(1. - clamp(dot(L, H), 0., 1.), 5.); outgoingLight += directionalLights[0].color * kwLit * smoothstep(0., 0.08, dot(kwN, L)) * fh * pow(clamp(dot(N, H), 0., 1.), ${power.toFixed(1)}) * ${sun.toFixed(2)} * g;
+    #endif
+    if (kwSunDir.w > 0.) { vec3 H2 = normalize(kwLampDir + V); float f2 = 0.04 + 0.96 * pow(1. - clamp(dot(V, H2), 0., 1.), 5.); outgoingLight += kwLampLight * f2 * pow(clamp(dot(N, H2), 0., 1.), ${(power * 0.7).toFixed(1)}) * ${(sun * 1.2).toFixed(2)} * g; }
+  }
+  #include <opaque_fragment>`;
+
 export function surfaceMaterial(kind, params = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, depthWrite: false, ...params });
   m.customProgramCacheKey = () => `surface-${kind}`;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uSkyTop = worldUniforms.uSkyTop;
+    sh.uniforms.uSkyTop = worldUniforms.uSkyTop; if (kind === 'grass' || kind === 'kerb') Object.assign(sh.uniforms, GRASS_UNIFORMS); sh.uniforms.uSkyLow = worldUniforms.uSkyLow;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRoad; varying vec4 rd; varying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz; rd = aRoad;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop; ${NOISE}
+      .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.; ${NOISE}
         float gpw; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { gpw = max(length(dFdx(gp)), length(dFdy(gp))); float k = 1.; ${PATTERN[kind]} diffuseColor.rgb *= k; }`);
+    if (GLOSS[kind]) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', gloss(GLOSS[kind]));
   };
   return m;
 }

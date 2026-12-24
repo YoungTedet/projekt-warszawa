@@ -30,3 +30,26 @@ Pliki z Wikimedia Commons otwiera adres `https://commons.wikimedia.org/wiki/File
 - Rondo 1 i Warsaw Financial Center: „2025 Warszawa widok z Varso na wierzchołek Rondo 1, 1.jpg” i „…na wierzchołek Warsaw Financial Center, 1.jpg” (22.09.2025). Zielonkawe szkło, ciemna blacha i maszt; miętowe pasy frontu WFC, jasny trzon, płaski dach z urządzeniami (rozmieszczenie wymyślone).
 - Skysawa: „Warszawa - Skysawa - 23.09.2026 09-58-50.jpg”. Prawie czarne szkło; ciemnej korony i pionowych lameli nie odwzorowano osobno.
 - Central Point, Cosmopolitan: zmieniony tylko materiał, bez osobnej weryfikacji na nowym zdjęciu z bliska.
+
+## Przyziemia i wejścia (grudzień 2026)
+- Rondo 1: „Biurowiec Rondo 1 w Warszawie 2022.jpg”, „Rondo ONZ w Warszawie 2022a.jpg”, „Rondo 1 in November 2017 02.jpg”, „Rondo 1 Warszawa.jpg”. Użyte: wysoki przeszklony parter, niskie skrzydło z zielonymi pasami. Jasnego pasa u szczytu nie odwzorowano.
+- Warsaw Financial Center: „Warsaw Financial Center 2023.jpg”. InterContinental: „Hotel InterContinental Warszawa 2026.jpg”, „Złote Tarasy office building and Hotel Intercontinental in Warsaw, 2023.jpg”.
+- Varso: „Varso, Aleje Jerozolimskie, Warsaw, 2024, 02.jpg” i „03.jpg”, „Varso, Aleja Jana Pawła II in Warsaw, 2024.jpg”, „2025 Warszawa Varso Tower, 2.jpg” i „3.jpg”, „Varso, Warsaw, Poland, May 2022, 01.jpg”. Użyte: dwa piętra jasnych ram u szczytu od południa. Liczba pól jest przybliżona.
+- Skysawa: „Skysawa, Warsaw, March 2025.jpg”, „Biurowiec Skysawa 2022.jpg”. LIM: „Warsaw Marriott Hotel 2018 2.jpg”.
+- Złote Tarasy: trzy zdjęcia „Złote Tarasy shopping mall” z 2026 r. Użyte: słupy z czerwonego granitu, szkło parteru, szklany okap. Podział witryn przybliżony.
+- Dworzec Centralny: „202207 Main hall building of Warszawa Centralna.jpg”, „Dworzec Centralny w Warszawie 2025.jpg”. Użyte: jasne litery z nazwą na szczycie wschodnim. Taki sam napis na szczycie zachodnim jest założeniem.
+- Przybliżone wszędzie: wnętrza lobby (rysuje je shader), dokładne miejsca drzwi, liczba skrzydeł i wymiary daszków, rozstaw słupów w podcieniu LIM.
+
+## Wiadukty al. Jana Pawła II i Chałubińskiego
+- Zdjęcia: „Rondo Czterdziestolatka w Warszawie 2026.jpg”, „Rondo Czterdziestolatka Warsaw 2022 aerial.jpg”, „2019 Warszawa rondo Czterdziestolatka z Jerozolimskich 83.jpg”.
+- Użyte: dwa wąskie pomosty z betonu, niebieskie słupy w parach, betonowe słupki z rurą, auta górą, tramwaje między pomostami. Obrysy i słupy z OSM; wysokości i spadki najazdów przybliżone.
+
+## Metro Rondo ONZ
+- Zdjęcia: „C10 Rondo ONZ - wejście, Dzień Otwarty Metra, 2014-11-09.jpg”, „Metro Rondo ONZ - wejście nocą.jpg”.
+- Użyte: trójkątne szklane skrzydła na stalowych rurach, ciemny pylon ze znakiem. Obrys i wysokości z OSM. Układ prętów przybliżony, a znak jest kwadratowy zamiast okrągłego.
+
+## Budynki poprawione względem OSM
+- Ilmet: „Warszawa - Ilmet - 23.09.2026 09-52-34.jpg”, „Rondo 1 od ul Pańskiej.jpg”. OSM ma jedną wysokość dla całego obrysu; wieża stoi tylko przy rondzie. [kb.pl, 30.04.2026](https://kb.pl/aktualnosci/dzieje-sie-w-polsce/wyburzaja-cztery-wiezowce-w-warszawie/) pisze o planowanej rozbiórce. Stanu po wrześniu 2026 r. nie potwierdzono.
+- Mercure: „Hotel Mercure Warszawa Centrum 2021.jpg”, „Ulica Złota przy al. Jana Pawła II w Warszawie 2021.jpg”. Kremowy kamień zamiast szkła.
+- Emilii Plater 47: „Ulica Emilii Plater przy ulicy Złotej w Warszawie 2026.jpg”, „47 Emilii Plater Street Warsaw 2022.jpg”. Blok mieszkalny z loggiami.
+- Al. Jana Pawła II 11: jasny kamień według koloru z OSM, bez sprawdzenia na zdjęciu. Al. Jana Pawła II 13 i Warsaw Towers (Sienna 39): bez zmian i bez sprawdzenia.

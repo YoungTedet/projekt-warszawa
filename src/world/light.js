@@ -1,0 +1,230 @@
+import * as THREE from 'three';
+
+// Wspólny model światła dla wszystkich materiałów Lambert i Phong. Zamiast dopisywać go do każdego shadera osobno,
+// podmieniamy tu fragmenty three.js (ShaderChunk), więc moduł musi zostać wczytany przed pierwszym renderowaniem (robi to sky.js).
+// Składniki: słońce z półcieniem rosnącym z odległością (dwa okna cieni), niebo przesłaniane zabudową, światło odbite
+// od nasłonecznionej ziemi i ścian, latarnie i witryny, mgiełka powietrza oraz krzywa tonalna aparatu.
+// Trzy mapy widziane z góry (LightMaps) liczą się raz, po zbudowaniu miasta; odbicia osobno dla pory dnia.
+const BOX = { x: -780, z: -660, w: 1420, h: 1420 }; // zasięg map (m); poza nim niebo jest odsłonięte
+const NEAR_FAR = 3190; // głębokość okien cieni: near 10, far 3200
+
+// Uniformy wspólne: three kopiuje je dla każdego materiału metodą clone(), więc zwracamy ten sam obiekt.
+const shared = (o) => { o.clone = function () { return this; }; return o; }, v4 = (...a) => shared(new THREE.Vector4(...a));
+const target = (n, type = THREE.HalfFloatType) => {
+  const rt = new THREE.WebGLRenderTarget(n, n, { type, depthBuffer: false, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter });
+  Object.defineProperty(rt.texture, 'isRenderTargetTexture', { get: () => false, set() {} }); shared(rt.texture); return rt; // inaczej three odmówi udostępnienia tekstury jako uniformu
+};
+const maps = { open: target(512), bounce: target(512), lamp: target(1024) };
+export const light = {
+  kwOpen: { value: maps.open.texture }, kwBounce: { value: maps.bounce.texture }, kwLamp: { value: maps.lamp.texture },
+  kwBox: { value: v4(BOX.x, BOX.z, 1 / BOX.w, 1 / BOX.h) },
+  kwSunDir: { value: v4(0, 1, 0, 0) },      // kierunek słońca w świecie; w = latarnie (0…1)
+  kwRight: { value: v4(1, 0, 0, 0) }, kwUp: { value: v4(0, 0, 1, 0) }, // osie okna cieni; w: 1/szerokość okna bliskiego i dalekiego
+  kwShade: { value: v4(0.005, 0, 0, 0) },   // tangens promienia tarczy słońca, okno bliskie włączone, teksel bliski i daleki (uv)
+  kwSkyLight: { value: v4(1, 1, 1, 1) },    // światło nieba; w = albedo ziemi
+  kwGround: { value: v4(0, 0, 0, 1) },      // światło odbite od nasłonecznionych powierzchni; w = udział odbić od ścian
+  kwLampCol: { value: v4(1, 0.7, 0.4, 1) },
+  kwHaze: { value: v4(1, 1, 1, 6000) },     // barwa horyzontu (sRGB, jak na ekranie), zasięg mgiełki w metrach
+  kwGlow: { value: v4(1, 1, 1, 0) },        // barwa i siła łuny przy słońcu
+  kwTone: { value: v4(1.2, 1.2, 0, 0) },    // kontrast i nasycenie krzywej tonalnej
+};
+for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) Object.assign(s.uniforms, light);
+
+const C = THREE.ShaderChunk;
+// ---------- mgiełka ----------
+C.fog_pars_vertex += '\n#ifdef USE_FOG\nvarying vec3 kwRay;\n#endif';
+C.fog_vertex += '\n#ifdef USE_FOG\nkwRay = mvPosition.xyz * mat3(viewMatrix);\n#endif';
+// Barwa horyzontu w danym kierunku; ta sama funkcja maluje dół kopuły nieba, więc daleki plan wtapia się w niebo.
+export const HAZE = `vec3 kwHorizon(vec3 d, vec3 low, vec4 glow, vec3 sun){ float g = max(dot(normalize(d.xz + 1e-5), normalize(sun.xz + 1e-5)), 0.); return mix(low, glow.rgb, glow.a * (0.25 * g + 0.75 * g * g * g * g)); }`;
+C.fog_pars_fragment += `\n#ifdef USE_FOG\nvarying vec3 kwRay; uniform vec4 kwHaze, kwGlow;\n${HAZE}\n#endif`;
+C.fog_fragment = `#ifdef USE_FOG
+  { float d = length(kwRay); vec3 r = kwRay / max(d, 1e-3);
+    float thin = 1. - exp(-pow(d / kwHaze.w, 1.15)), k = max(thin * mix(1., 0.55, clamp(r.y * 3., 0., 1.)), smoothstep(fogFar * 0.45, fogFar, d)); // wyżej powietrze jest czystsze
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, kwHorizon(r, kwHaze.rgb, kwGlow, kwSunDir.xyz), k); }
+#endif`;
+C.fog_pars_fragment = `uniform vec4 kwSunDir;\n${C.fog_pars_fragment}`;
+
+// ---------- krzywa tonalna ----------
+// AgX: jasne miejsca tracą nasycenie jak na matrycy, zamiast się wypalać; kontrast i nasycenie dobiera pora dnia.
+C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `
+uniform vec4 kwTone;
+vec3 CustomToneMapping(vec3 color){
+  const mat3 I = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
+  const mat3 O = mat3(vec3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+  color = I * (LINEAR_SRGB_TO_LINEAR_REC2020 * max(color * toneMappingExposure, vec3(0.)));
+  color = agxDefaultContrastApprox(clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0., 1.));
+  color = pow(max(color, vec3(0.)), vec3(kwTone.x)); float l = dot(color, vec3(0.2126, 0.7152, 0.0722)); color = max(l + kwTone.y * (color - l), vec3(0.));
+  color = LINEAR_REC2020_TO_LINEAR_SRGB * pow(max(O * color, vec3(0.)), vec3(2.2)); return clamp(color, 0., 1.);
+}`);
+
+// ---------- słońce, niebo, odbicia, latarnie ----------
+C.lights_pars_begin += `
+uniform sampler2D kwOpen, kwBounce, kwLamp; float kwSky = 1.; // odsłonięcie nieba policzone przez kwAmbient, do użycia w odblaskach
+uniform vec4 kwBox, kwRight, kwUp, kwShade, kwSkyLight, kwGround, kwLampCol;
+float kwEdge(vec2 uv){ vec2 e = min(uv, 1. - uv); return smoothstep(0., 0.03, min(e.x, e.y)); }
+// Odsłonięcie nieba nad punktem: x, y, z – udział nieba na 0, 12 i 35 m, w – wysokość dachu w tym miejscu.
+float kwOpenness(vec3 p, vec3 n){
+  vec2 uv = (p.xz + n.xz * 3.5 - kwBox.xy) * kwBox.zw; float e = kwEdge(uv); if (e <= 0.) return 1.;
+  vec4 s = textureLod(kwOpen, uv, 0.); float o;
+  if (s.w > 2. && p.y > s.w - 1.5) o = s.y;
+  else o = p.y < 12. ? mix(s.x, s.y, p.y / 12.) : p.y < 35. ? mix(s.y, s.z, (p.y - 12.) / 23.) : mix(s.z, 1., smoothstep(35., 130., p.y));
+  o = max(o, 0.); return mix(1., o / (1. - 0.55 * (1. - o)) * 0.94 + 0.06, e); // światło odbija się między ścianami kilka razy, więc wąska ulica nie jest czarna
+}
+// Światło pośrednie: niebo widoczne z punktu oraz ziemia i ściany oświetlone słońcem.
+vec3 kwAmbient(vec3 p, vec3 n){
+  float o = kwSky = kwOpenness(p, n), up = 0.5 + 0.5 * n.y;
+  if (abs(n.y) < 0.7) { // ściana (i wszystko, co na niej wisi) sama zasłania pół nieba, które już odjęła mapa, więc nie liczymy tego drugi raz
+    float behind = textureLod(kwOpen, (p.xz - n.xz * 2.5 - kwBox.xy) * kwBox.zw, 0.).w; o = mix(o, min(1., 1.75 * o), smoothstep(-1., 1.5, behind - p.y) * (1. - abs(n.y))); }
+  vec2 uv = (p.xz + n.xz * 3.5 - kwBox.xy) * kwBox.zw; float e = kwEdge(uv); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), e);
+  vec3 sky = kwSkyLight.rgb * o * up, ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x) * (1. - up);
+  float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
+  return sky + ground + kwGround.rgb * vec3(1.04, 1., 0.93) * side;
+}
+// Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
+vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.10 * exp(-max(p.y, 0.) / 16.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
+  vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
+  vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
+  float gain = min((r2 + H * H) / (r2 + dy * dy), 6.) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
+  return stray + kwLampCol.rgb * s.x * gain * (0.16 + 0.84 * max(dot(n, dir), 0.)) * kwSunDir.w;
+}`;
+
+C.shadowmap_pars_fragment += `
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
+  #ifdef USE_REVERSED_DEPTH_BUFFER
+    #define KW_Z ${(1 / NEAR_FAR).toFixed(9)}
+  #else
+    #define KW_Z -${(1 / NEAR_FAR).toFixed(9)}
+  #endif
+  // o: przesunięcie w metrach w płaszczyźnie prostopadłej do promieni; slope: o ile metrów bliżej słońca leży tam powierzchnia odbierająca cień.
+  float kwTap(sampler2DShadow m, vec3 c, vec2 o, float k, vec2 slope, float lift){ return texture(m, vec3(c.xy + o * k, c.z + (clamp(dot(o, slope), -4., 4.) + lift) * KW_Z)); }
+  // Najpierw z czterech porównań na różnych odległościach szacujemy, jak daleko jest przeszkoda, potem rozmywamy cień
+  // proporcjonalnie do niej: przy stopach ostry, pod wysokim budynkiem miękki.
+  float kwSoft(sampler2DShadow m, vec3 c, float k, float texel, vec2 slope, float lift, float phi){
+    float t = kwShade.x * 0.8, m0 = texel * 0.8 / k; vec2 d = vec2(cos(phi), sin(phi)), e = vec2(-d.y, d.x); // bez tablic i bez sinusów w pętli: na układach Apple to one kosztowały najwięcej
+    float far = 1. - kwTap(m, c, d * max(t, m0), k, slope, 1.);
+    far += 6. * (1. - kwTap(m, c, e * max(7. * t, m0), k, slope, 7.)) + 25. * (1. - kwTap(m, c, -d * max(32. * t, m0), k, slope, 32.)) + 88. * (1. - kwTap(m, c, -e * max(120. * t, m0), k, slope, 120.));
+    float R = clamp(far * kwShade.x, texel * 0.9 / k, texel * 16. / k), s = 0.;
+    float n = far < 5. ? 3. : 6.; for (float i = 0.5; i < n; i++) { s += kwTap(m, c, d * (sqrt(i / n) * R), k, slope, lift); d = mat2(-0.73737, 0.67549, -0.67549, -0.73737) * d; } // ostry cień nie potrzebuje wielu próbek
+    return s / n;
+  }
+  float kwSun(vec3 n){
+    float face = dot(n, kwSunDir.xyz);
+    if (face < -0.02) return 0.; // powierzchnia odwrócona od słońca
+    float phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2, nl = max(face, 0.12); vec2 slope = clamp(-vec2(dot(n, kwRight.xyz), dot(n, kwUp.xyz)) / nl, -6., 6.);
+    vec3 a = vDirectionalShadowCoord[0].xyz, b = vDirectionalShadowCoord[1].xyz; vec2 q = abs(b.xy - 0.5);
+    if (kwShade.y > 0.5 && max(q.x, q.y) < 0.485 - 0.06 * phi / PI2) return kwSoft(directionalShadowMap[1], b, kwRight.w, kwShade.z, slope, 0.05, phi);
+    if (min(min(a.x, a.y), min(1. - a.x, 1. - a.y)) < 0.) return 1.;
+    if (dot(vViewPosition, vViewPosition) > 6400.) { float s = 0.; for (int i = 0; i < 4; i++) s += kwTap(directionalShadowMap[0], a, vogelDiskSample(i, 4, phi) * 1.1 * kwShade.w / kwUp.w, kwUp.w, slope, 0.22); return s * 0.25; } // daleko półcień jest węższy niż piksel
+    return kwSoft(directionalShadowMap[0], a, kwUp.w, kwShade.w, slope, 0.22, phi);
+  }
+#endif`;
+
+C.lights_fragment_begin = `#if defined( LAMBERT ) || defined( PHONG )
+vec3 geometryPosition = -vViewPosition, geometryNormal = normal, geometryViewDir = normalize(vViewPosition), geometryClearcoatNormal = vec3(0.);
+vec3 kwP = cameraPosition - vViewPosition * mat3(viewMatrix), kwN = normalize(normal * mat3(viewMatrix));
+IncidentLight directLight; directLight.color = vec3(0.); directLight.direction = vec3(0., 1., 0.); directLight.visible = true; float kwLit = 1.;
+#if NUM_DIR_LIGHTS > 0
+  directLight.direction = directionalLights[0].direction; directLight.color = directionalLights[0].color;
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
+    if (receiveShadow) kwLit = kwSun(kwN);
+  #endif
+  directLight.color *= kwLit; RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+#endif
+vec3 kwLampDir; 
+vec3 irradiance = kwAmbient(kwP, kwN); irradiance *= 0.80 + 0.20 * kwLit; // co zasłania słońce, zasłania też najjaśniejszą część nieba wokół niego
+vec3 kwLampLight = kwLamps(kwP, kwN, kwLampDir); irradiance += kwLampLight;
+#else
+${C.lights_fragment_begin}
+#endif`;
+
+// ---------- mapy z góry ----------
+const QUAD = 'varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0., 1.); }';
+const HEAD = `varying vec2 vUv; uniform sampler2D tH; const vec2 B0 = vec2(${BOX.x}., ${BOX.z}.), BS = vec2(${BOX.w}., ${BOX.h}.);
+  float H(vec2 p){ vec2 uv = (p - B0) / BS; return any(lessThan(uv, vec2(0.))) || any(greaterThan(uv, vec2(1.))) ? 0. : textureLod(tH, uv, 0.).r; }`;
+const OPEN = `${HEAD} void main(){ vec2 p = B0 + vUv * BS; float b = H(p); bool roof = b > 2.; vec3 y = roof ? vec3(b + 1.2) : vec3(1.2, 12., 35.), sum = vec3(0.);
+  for (int i = 0; i < 16; i++) { float a = (float(i) + 0.5) * 0.392699; vec2 d = vec2(cos(a), sin(a)); vec3 m = vec3(0.); float r = 3.;
+    for (int k = 0; k < 16; k++) { float h = H(p + d * r); m = max(m, (vec3(h) - y) / r); r *= 1.31; }
+    sum += 1. / (1. + m * m); }
+  sum /= 16.; gl_FragColor = roof ? vec4(0.22, sum.y, sum.y, b) : vec4(sum, b); }`;
+// Wysokość, od której w danym miejscu świeci słońce (0: słońce dochodzi do ziemi).
+const SHADE = `${HEAD} uniform vec4 uSun; void main(){ vec2 p = B0 + vUv * BS; vec2 d = normalize(uSun.xz); float t = uSun.y / length(uSun.xz), m = 0., r = 1.5; for (int k = 0; k < 90; k++) { m = max(m, H(p + d * r) - r * t); r += 1.4 + r * 0.03; } gl_FragColor = vec4(m, H(p), 0., 1.); }`;
+const BOUNCE = `varying vec2 vUv; uniform sampler2D tS; uniform vec4 uSun; const vec2 B0 = vec2(${BOX.x}., ${BOX.z}.), BS = vec2(${BOX.w}., ${BOX.h}.);
+  void main(){ vec2 p = B0 + vUv * BS, s2 = uSun.xz, g = vec2(0.), dir = vec2(0.); float wall = 0.;
+    for (int i = 0; i < 24; i++) { float a = (float(i) + 0.5) * 0.261799; vec2 d = vec2(cos(a), sin(a)); float r = 1.2;
+      for (int k = 0; k < 16; k++) { vec2 q = p + d * r, uv = (q - B0) / BS; vec2 s = textureLod(tS, uv, 0.).rg;
+        if (s.g > 3. && r > 2.) { vec2 f = textureLod(tS, (q - d * 4. - B0) / BS, 0.).rg; float lit = clamp((s.g - f.r) / s.g, 0., 1.) * max(0., dot(-d, s2)), e = lit * s.g / (s.g + r * 0.7); wall += e; dir += d * e; break; }
+        float w = r / (1. + r * r * 0.012); g += vec2(1. - smoothstep(0., 2.5, s.r), 1.) * w; r *= 1.27; } }
+    gl_FragColor = vec4(g.x / max(g.y, 1e-3), dir / 24. * 2., wall / 24. * 2.); }`;
+// Jedna latarnia lub witryna = kwadrat dodawany do mapy; budynki rzucają cień (marsz po mapie wysokości).
+const LAMP_V = `attribute vec4 iAt; attribute vec4 iDir; varying vec2 w; varying vec4 vAt, vDir; void main(){ w = iAt.xz + position.xy * iAt.w; vAt = iAt; vDir = iDir; gl_Position = vec4((w - vec2(${BOX.x}., ${BOX.z}.)) / vec2(${BOX.w}., ${BOX.h}.) * 2. - 1., 0., 1.); }`;
+const LAMP_F = `varying vec2 w; varying vec4 vAt, vDir; ${HEAD.replace('varying vec2 vUv;', '')}
+  void main(){ vec2 to = vAt.xz - w; float r = length(to), k = 1. - smoothstep(0.45, 1., r / vAt.w); if (k <= 0.) discard; float own = H(w), hidden = 0.;
+    for (int i = 1; i < 10; i++) { float t = float(i) / 10.; if (H(w + to * t) > max(1.5, vAt.y * t + 0.6)) hidden = 1.; } if (own > 2.5 || hidden > 0.5 && r > 1.5) discard;
+    float front = vDir.z > 0. ? smoothstep(-0.15, 0.5, dot(-to / max(r, 0.01), vDir.xy) + (r < 0.6 ? 0.4 : 0.)) : 1., E = vDir.w * k * front / (r * r + vAt.y * vAt.y) * (vDir.z > 0. ? 1. : 0.35 + 0.65 * vAt.y / sqrt(r * r + vAt.y * vAt.y));
+    gl_FragColor = vec4(E, to * E, vAt.y * E); }`;
+
+export class LightMaps {
+  constructor(renderer, scene) {
+    this.r = renderer; this.scene = scene; this.sign = ''; this.jobs = []; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.ready = false; this.calm = 0; this.glows = new Set();
+    this.h = target(1024); this.s = target(512);
+    this.quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.quad.frustumCulled = false;
+    const mat = (fragmentShader, uniforms) => new THREE.ShaderMaterial({ vertexShader: QUAD, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }), tH = { value: this.h.texture }; this.sun = { value: new THREE.Vector4(0, 1, 0, 0) };
+    this.mOpen = mat(OPEN, { tH }); this.mShade = mat(SHADE, { tH, uSun: this.sun }); this.mBounce = mat(BOUNCE, { tS: { value: this.s.texture }, uSun: this.sun });
+    this.mHeight = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+      vertexShader: `varying float y; void main(){ vec4 p = vec4(position, 1.);\n#ifdef USE_INSTANCING\n p = instanceMatrix * p;\n#endif\n p = modelMatrix * p; y = p.y; gl_Position = vec4((p.xz - vec2(${BOX.x}., ${BOX.z}.)) / vec2(${BOX.w}., ${BOX.h}.) * 2. - 1., 0., 1.); }`, fragmentShader: 'varying float y; void main(){ gl_FragColor = vec4(max(y, 0.)); }' });
+    // Zanim powstaną mapy: niebo odsłonięte, ziemia w słońcu, bez latarni.
+    for (const [rt, v] of [[maps.open, '1., 1., 1., 0.'], [maps.bounce, '1., 0., 0., 0.'], [maps.lamp, '0.']]) this.pass(mat(`void main(){ gl_FragColor = vec4(${v}); }`, {}), rt);
+    this.mLamp = new THREE.ShaderMaterial({ vertexShader: LAMP_V, fragmentShader: LAMP_F, uniforms: { tH }, depthTest: false, depthWrite: false, toneMapped: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+  }
+  draw(object, rt, clear) {
+    const r = this.r, old = r.getRenderTarget(), auto = r.autoClear, shadows = r.shadowMap.needsUpdate, c = r.getClearColor(new THREE.Color()), a = r.getClearAlpha();
+    r.shadowMap.needsUpdate = false; r.setRenderTarget(rt); if (clear) { r.setClearColor(0x000000, 0); r.clear(true, false, false); } r.autoClear = false; r.render(object, this.cam);
+    r.setRenderTarget(old); r.autoClear = auto; r.setClearColor(c, a); r.shadowMap.needsUpdate = shadows;
+  }
+  pass(material, rt) { this.quad.material = material; this.draw(this.quad, rt, false); }
+  // Raz na kilkanaście klatek sprawdza, czy doszły budynki lub latarnie; jeśli tak, przelicza mapy, po jednym kroku na klatkę.
+  step(n) {
+    if (this.jobs.length) { this.jobs.shift()(); return; }
+    if (n % (this.calm > 8 ? 300 : 30)) return; // po zbudowaniu miasta zagląda rzadko
+    const solid = [], heads = [], shops = []; let k = 0;
+    this.scene.traverse((o) => {
+      const at = o.geometry?.attributes, m = o.material; if (!at) return;
+      if (m?.blending === THREE.AdditiveBlending && m.uniforms?.uLamps) { m.visible = m.uniforms.uLamps.value > 0; this.glows.add(m); } // plamy światła lamp w dzień nie zajmują wywołań rysowania
+      if (o.isMesh && at.aWall && o.castShadow) { solid.push(o); k += at.position.count; }
+      else if (o.isPoints && o.renderOrder === 6) { heads.push(o); k += at.position.count; }
+      else if (o.isInstancedMesh && at.iShop) { shops.push(o); k += o.count; }
+    });
+    const sign = `${solid.length}|${heads.length}|${shops.length}|${k}`; if (!solid.length) return;
+    if (sign === this.sign) { this.calm++; return; } this.calm = 0;
+    if (sign !== this.seen) { this.seen = sign; return; } // czekamy, aż przestanie przybywać
+    this.sign = sign;
+    this.jobs = [() => this.heights(solid), () => this.pass(this.mOpen, maps.open), () => this.lamps(heads, shops), ...this.bounceJobs(), () => this.readBack()];
+  }
+  bounceJobs() { return [() => this.pass(this.mShade, this.s), () => this.pass(this.mBounce, maps.bounce)]; }
+  setSun(dir, lamps) { for (const m of this.glows) m.visible = lamps; this.sun.value.set(dir.x, dir.y, dir.z, 0); if (this.sign) this.jobs.push(...this.bounceJobs()); }
+  heights(list) {
+    const g = new THREE.Group(); g.matrixWorldAutoUpdate = false;
+    for (const o of list) { const m = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, this.mHeight, 0) : new THREE.Mesh(o.geometry, this.mHeight); if (o.isInstancedMesh) { m.instanceMatrix = o.instanceMatrix; m.count = o.count; } m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrixWorld.copy(o.matrixWorld); m.frustumCulled = false; g.add(m); }
+    this.draw(g, this.h, true);
+  }
+  lamps(heads, shops) {
+    const at = [], dir = [], M = new THREE.Matrix4();
+    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 34 : 16); dir.push(0, 0, 0, y > 6 ? 290 : 42); } }
+    for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 9); dir.push(nx, nz, 1, 6.5); }
+    if (!at.length) return;
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.instanceCount = at.length / 4;
+    g.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(at), 4)); g.setAttribute('iDir', new THREE.InstancedBufferAttribute(new Float32Array(dir), 4));
+    const m = new THREE.Mesh(g, this.mLamp); m.frustumCulled = false; this.draw(m, maps.lamp, true); g.dispose();
+  }
+  // Zgrubna kopia odsłonięcia nieba dla procesora: na jej podstawie sky.js dobiera ekspozycję jak automat aparatu.
+  readBack() {
+    const n = 128, rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.UnsignedByteType, depthBuffer: false }), buf = new Uint8Array(n * n * 4);
+    this.mCopy ??= new THREE.ShaderMaterial({ vertexShader: QUAD, fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(clamp(textureLod(t, vUv, 0.).xyz, 0., 1.), 1.); }', uniforms: { t: { value: maps.open.texture } }, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending });
+    this.pass(this.mCopy, rt); this.r.readRenderTargetPixelsAsync(rt, 0, 0, n, n, buf).then(() => { this.cpu = { n, buf }; this.ready = true; rt.dispose(); }).catch(() => rt.dispose());
+  }
+  openAt(x, y, z) {
+    if (!this.cpu) return 1; const { n, buf } = this.cpu, i = Math.floor(((x - BOX.x) / BOX.w) * n), j = Math.floor(((z - BOX.z) / BOX.h) * n); if (i < 0 || j < 0 || i >= n || j >= n || y > 35) return 1;
+    return buf[(j * n + i) * 4 + (y > 12 ? 2 : 0)] / 255;
+  }
+}

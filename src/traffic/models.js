@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial } from '../world/vehicle.js';
-import { Figure } from '../people/figure.js';
+import { crewRow } from '../people/crew.js';
 
 // Tabor warszawski: przegubowy autobus i pięcioczłonowy tramwaj niskopodłogowy w barwach miasta, bez znaków przewoźnika i producenta,
-// oraz rower i hulajnoga z jadącą postacią. Wnętrza i pasażerów rysuje shader z vehicle.js.
+// oraz rower i hulajnoga. Wnętrza i dalekich pasażerów rysuje shader z vehicle.js, bliskich i rowerzystów src/people/crew.js.
 const { MATTE, GLOSS, PAINT, BODY, BOARD, HEAD } = MAT, BLACK = [0.012, 0.012, 0.013], GREY = [0.16, 0.165, 0.17];
 const YELLOW = '#f2b100', RED = '#c4161c', INK = '#08090a', PANE = '#12161a';
 const rect = (x0, x1, y0, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], front = (z0, z1, y0, y1) => [[0, y0, z0], [0, y0, z1], [0, y1, z1], [0, y1, z0]];
@@ -53,7 +53,8 @@ function busPart(first) {
   if (first) { const x = h - 0.1; parts.push(board(h - 0.10, 2.66, 0, 1.75, 0.235, Math.PI / 2), board(h - 2.35, 2.36, 1.262, 1.1, 0.2, 0));
     for (const s of [1, -1]) parts.push(pipe([x - 0.35, 2.75, s * 1.15], [x + 0.18, 2.62, s * 1.36], 0.025, MATTE, BLACK), blob(0.09, 0.24, 0.12, x + 0.18, 2.34, s * 1.38, GLOSS, BLACK, 12)); }
   else parts.push(...bellows(h + BUS.gap / 2, BUS.gap + 0.3, 2.42, 0.42, 2.98), board(-h - 0.012, 2.72, 0, 0.9, 0.17, -Math.PI / 2));
-  return { geometry: merge(parts), material: vehicleMaterial({ skin, bus: true, arch: [wheels[0], wheels[1] ?? 99, r, 0.58], top: 0.8, cab: { belt: 1.0, roof: 2.58, front: first ? h - 0.12 : h + 0.4, rear: first ? -h - 0.4 : -h + 0.35, z: 1.2, seats: [first ? h - 1.35 : 99, -0.6, 0], pillar: 0 } }) };
+  const cab = { belt: 1.0, roof: 2.58, front: first ? h - 0.12 : h + 0.4, rear: first ? -h - 0.4 : -h + 0.35, z: 1.2, seats: [first ? h - 1.3 : 99, -0.55, 1.12], pillar: 0 };
+  return { geometry: merge(parts), cab: { ...cab, doors: doorsR, driver: first ? cab.seats : null }, material: vehicleMaterial({ skin, bus: true, crew: crewRow.bus, arch: [wheels[0], wheels[1] ?? 99, r, 0.58], top: 0.8, cab }) };
 }
 
 // ---------- tramwaj ----------
@@ -77,7 +78,8 @@ function tramPart(nose) {
   const skin = { ...k.textures(), rects: k.rects(), ...D }, parts = [sh.mesh(nose ? 40 : 10, 5, 4, 7, BODY), block(L * 0.5, 0.26, 1.7, -0.2, 0.2, 0, MATTE, BLACK), ...bellows(-h - 0.21, 0.6, 2.22, 0.45, 3.1, GREY.map((c) => c * 0.5)), block(L * 0.62, 0.2, 1.5, -0.3, 3.39, 0, GLOSS, [0.24, 0.245, 0.25]), block(L * 0.3, 0.16, 1.2, 1.0 - (nose ? 1 : 0), 3.42, 0, MATTE, GREY)];
   for (const x of nose ? [-1.1, 0.8] : [-0.9, 0.9]) for (const s of [1, -1]) parts.push(part(new THREE.CylinderGeometry(r, r, 0.1, 20).rotateX(Math.PI / 2).translate(x, r, s * 0.72), GLOSS, [0.2, 0.19, 0.18]));
   if (nose) { parts.push(board(f - 0.63, 2.6, 0, 1.3, 0.2, Math.PI / 2), board(h - 2.35, 2.46, 1.198, 0.95, 0.17, 0), board(h - 2.35, 2.46, -1.198, 0.95, 0.17, Math.PI)); for (const s of [1, -1]) parts.push(pipe([f - 1.1, 2.5, s * 1.1], [f - 0.85, 2.45, s * 1.38], 0.02, MATTE, BLACK), blob(0.07, 0.22, 0.09, f - 0.85, 2.25, s * 1.4, GLOSS, BLACK, 10)); }
-  return { geometry: merge(parts), material: vehicleMaterial({ skin, bus: true, top: 0.75, cab: { belt: 1.04, roof: 2.7, front: nose ? f - 0.35 : h + 0.4, rear: -h - 0.4, z: 1.13, seats: [nose ? f - 1.75 : 99, 0, 0], pillar: 0 } }) };
+  const cab = { belt: 1.04, roof: 2.7, front: nose ? f - 0.35 : h + 0.4, rear: -h - 0.4, z: 1.13, seats: [nose ? f - 1.75 : 99, 0, 1.15], pillar: 0 };
+  return { geometry: merge(parts), cab: { ...cab, doors: [nose ? -0.55 : 0], both: true, driver: nose ? cab.seats : null }, material: vehicleMaterial({ skin, bus: true, crew: crewRow.tram, top: 0.75, cab }) };
 }
 // Pantograf połówkowy sięgający przewodu na 5,5 m.
 const panto = () => merge([block(0.9, 0.08, 1.2, 0, 3.62, 0, MATTE, GREY), pipe([0.4, 3.66, 0], [-0.75, 4.55, 0], 0.04, GLOSS, [0.45, 0.05, 0.05]), ...[1, -1].map((s) => pipe([-0.75, 4.55, s * 0.05], [0.25, 5.38, s * 0.45], 0.022, GLOSS, [0.45, 0.05, 0.05])), ...[0.12, 0.4].map((x) => pipe([x, 5.42, -0.75], [x, 5.42, 0.75], 0.022, MATTE, GREY)), ...[1, -1].map((s) => pipe([0.26, 5.42, s * 0.75], [0.26, 5.25, s * 0.95], 0.02, MATTE, GREY))]);
@@ -92,44 +94,6 @@ function bike() {
 }
 const scooter = () => merge([...[-0.52, 0.50].flatMap((x) => [part(new THREE.TorusGeometry(0.085, 0.028, 8, 20).translate(x, 0.113, 0), MATTE, [0.02, 0.02, 0.02], [x, 0.113, 0, 1]), part(new THREE.CylinderGeometry(0.065, 0.065, 0.045, 14).rotateX(Math.PI / 2).translate(x, 0.113, 0), GLOSS, [0.2, 0.2, 0.21], [x, 0.113, 0, 1])]), block(0.78, 0.06, 0.18, -0.09, 0.15, 0, GLOSS, [0.05, 0.05, 0.055]), block(0.70, 0.008, 0.16, -0.09, 0.184, 0, MATTE, [0.02, 0.02, 0.02]), blob(0.12, 0.03, 0.05, -0.50, 0.22, 0, PAINT), pipe([0.30, 0.16, 0], [0.45, 0.26, 0], 0.035, PAINT), pipe([0.485, 0.20, 0], [0.385, 1.13, 0], 0.028, PAINT, undefined, undefined, 10), pipe([0.375, 1.15, -0.26], [0.375, 1.15, 0.26], 0.015, MATTE, [0.03, 0.03, 0.03]), blob(0.03, 0.035, 0.04, 0.42, 1.08, 0, HEAD, [0.95, 0.95, 0.9], 8), blob(0.012, 0.025, 0.04, -0.62, 0.22, 0, MAT.TAIL, [0.8, 0.02, 0.02], 8)]);
 
-// Jadące postaci: figura ustawiona w kilkunastu pozach, zapisana w teksturze; shader miesza sąsiednie pozy.
-const PHASES = 12, ROWS = PHASES + 2; // obrót korby, hulajnoga, postój z nogą na ziemi
-function riderPoses() {
-  const fig = new Figure(), V = (x, y, z) => new THREE.Vector3(x, y, z), P = fig.parts, kinds = [P.head, P.torso, P.pelvis, P.footF].map((m) => m?.material), meshes = [], idx = [], tint = []; let n = 0;
-  fig.root.traverse((o) => { if (o.isMesh) meshes.push(o); });
-  const skin = P.neck.material, cap = fig.head.children[1].material, kind = (m) => (m === skin ? 0 : m === kinds[1] ? 1 : m === kinds[2] ? 2 : m === kinds[3] ? 3 : m === cap ? 4 : 0);
-  for (const o of meshes) { const g = o.geometry, c = g.attributes.position.count; for (const i of g.index.array) idx.push(i + n); for (let i = 0; i < c; i++) tint.push(kind(o.material)); n += c; }
-  const w = 256, rows = Math.ceil(n / w), data = new Float32Array(w * rows * ROWS * 2 * 4), p = new THREE.Vector3(), N = new THREE.Matrix3();
-  for (let r = 0; r < ROWS; r++) {
-    const a = (r / PHASES) * Math.PI * 2, ped = (s) => V(0.17 * Math.cos(a) * s, 0.27 - 0.17 * Math.sin(a) * s, 0); // zgodnie z obrotem korby w shaderze
-    if (r < PHASES) { const f = ped(1), b = ped(-1); fig.pose({ hip: V(-0.17, 1.0, 0), chest: V(0.09, 1.42, 0), footF: f.setZ(-0.1), footB: b.setZ(0.1), handF: V(0.43, 1.03, -0.24), handB: V(0.43, 1.03, 0.24) }); }
-    else if (r === PHASES) fig.pose({ hip: V(-0.12, 1.06, 0), chest: V(-0.05, 1.52, 0), footF: V(0.12, 0.16, -0.03), footB: V(-0.24, 0.16, 0.03), handF: V(0.37, 1.18, -0.22), handB: V(0.37, 1.18, 0.22) });
-    else fig.pose({ hip: V(-0.1, 0.97, 0.04), chest: V(0.09, 1.42, 0.02), footF: V(0.1, 0.28, -0.1), footB: V(0.05, 0.0, 0.28), handF: V(0.43, 1.03, -0.24), handB: V(0.43, 1.03, 0.24) });
-    fig.root.updateMatrixWorld(true); let k = 0;
-    for (const o of meshes) { const g = o.geometry; N.getNormalMatrix(o.matrixWorld); for (let i = 0; i < g.attributes.position.count; i++, k++) { const at = (Math.floor(k / w) + r * rows * 2) * w + (k % w); p.fromBufferAttribute(g.attributes.position, i).applyMatrix4(o.matrixWorld).toArray(data, at * 4); p.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(N).normalize().toArray(data, (at + rows * w) * 4); } }
-  }
-  const tex = new THREE.DataTexture(data, w, rows * ROWS * 2, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true;
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(0.5), 3)); g.setAttribute('aTint', new THREE.Float32BufferAttribute(tint, 1)); g.setIndex(idx);
-  return { g, tex, rows };
-}
-// iPose = (faza 0…1 albo −1 hulajnoga, −2 postój; ziarno barw)
-function riderMaterial(base, { tex, rows }) {
-  base.onBeforeCompile = (sh) => {
-    sh.uniforms.tPose = { value: tex };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-      uniform highp sampler2D tPose; attribute float aTint; attribute vec2 iPose; varying vec3 vCol;
-      vec3 poseAt(int r, int k){ return texelFetch(tPose, ivec2(gl_VertexID % 256, gl_VertexID / 256 + (r * 2 + k) * ${rows}), 0).xyz; }
-      vec3 posed(int k){ if (iPose.x < -1.5) return poseAt(${PHASES + 1}, k); if (iPose.x < -0.5) return poseAt(${PHASES}, k); float f = iPose.x * ${PHASES}.; int a = int(floor(f)); return mix(poseAt(a % ${PHASES}, k), poseAt((a + 1) % ${PHASES}, k), fract(f)); }
-      vec3 pick3(float s, vec3 a, vec3 b, vec3 c, vec3 d){ return s < 0.25 ? a : s < 0.5 ? b : s < 0.75 ? c : d; }`)
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = posed(1);')
-      .replace('#include <begin_vertex>', `vec3 transformed = posed(0); float s = iPose.y; vCol = aTint < 0.5 ? pick3(fract(s * 7.3), vec3(0.62, 0.42, 0.31), vec3(0.55, 0.36, 0.26), vec3(0.66, 0.47, 0.36), vec3(0.3, 0.18, 0.12)) : aTint < 1.5 ? pick3(fract(s * 13.7), vec3(0.75, 0.74, 0.70), vec3(0.05, 0.07, 0.12), vec3(0.32, 0.44, 0.5), vec3(0.45, 0.10, 0.08)) : aTint < 2.5 ? pick3(fract(s * 5.1), vec3(0.03, 0.04, 0.07), vec3(0.025), vec3(0.36, 0.32, 0.24), vec3(0.09, 0.13, 0.2)) : aTint < 3.5 ? vec3(0.55) : pick3(fract(s * 3.7), vec3(0.03), vec3(0.6), vec3(0.09, 0.05, 0.03), vec3(0.1, 0.16, 0.3));`);
-    if (sh.fragmentShader.includes('#include <color_fragment>')) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCol;').replace('#include <color_fragment>', 'diffuseColor.rgb = vCol;');
-  };
-  return base;
-}
-export function buildRiders() {
-  const p = riderPoses(); return { geometry: p.g, material: riderMaterial(new THREE.MeshLambertMaterial(), p), depth: riderMaterial(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), p) };
-}
 export const buildBus = () => [busPart(true), busPart(false)];
 export const buildTram = () => ({ nose: tramPart(true), mid: tramPart(false), panto: panto() });
 export const buildBikes = () => ({ bike: bike(), scooter: scooter(), material: vehicleMaterial({}) });

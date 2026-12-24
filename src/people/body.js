@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BONE as B, J } from './rig.js';
 
 // Siatki ciała, ubrań, fryzur i dodatków dla jednej płci. Wszystkie warianty są w jednej geometrii; shader zwija te, których dana osoba nie nosi.
-export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31 };
+export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33 };
 export const MAT = { skin: 0, head: 1, top: 2, bottom: 3, shoe: 4, hair: 5, bag: 6, dark: 7, second: 8, cap: 9, screen: 10, jacket: 11, cream: 12, wood: 13, cone: 14 };
 export const CHIN = 1.53;
 
@@ -109,6 +109,10 @@ function head(b, woman) {
     b.solid(new THREE.SphereGeometry(0.041, q ? 7 : 12, q ? 5 : 9).scale(0.85, 0.95, 1.05).translate(-0.088, 1.722, 0), { slot: SLOT.bun, mat: MAT.hair, bind: fix(B.head) });
   }
   // Czapka z daszkiem, kapelusz, okulary, słuchawki.
+  // Kask rowerowy: skorupa z wlotami i paski pod brodą.
+  cap(SLOT.helmet, 0.03, 0.046, { line: (a) => 0.158 - 0.03 * smooth(1.2, 2.6, Math.abs(a)), from: 0.11, mat: MAT.cap, cut: 0.004, rows: [10, 6, 3][q] });
+  if (q < 2) { for (const [z, len] of [[0, 0.075], [0.036, 0.062], [-0.036, 0.062]]) for (const t of [-0.55, 0.25, 0.95]) b.solid(new THREE.SphereGeometry(1, 8, 5).scale(len * 0.42, 0.006, 0.0085).rotateZ(-t * 0.75).translate(0.0 + Math.sin(t * 0.75) * 0.128, CHIN + 0.132 + Math.cos(t * 0.75) * 0.147 - Math.abs(z) * 0.35, z), { slot: SLOT.helmet, mat: MAT.dark, bind: fix(B.head) });
+    for (const s of [-1, 1]) for (const x of [0.045, -0.03]) b.tube([[x, CHIN + 0.15, s * 0.081], [x * 0.5 + 0.012, CHIN + 0.055, s * 0.071], [0.03, CHIN - 0.004, s * 0.038], [0.036, CHIN - 0.017, 0]], [0.0065, 0.002], 4, { slot: SLOT.helmet, mat: MAT.dark, bind: fix(B.head) }); }
   const brimLine = () => 0.158; cap(SLOT.cap, 0.0135, 0.026, { line: brimLine, from: 0.14, mat: MAT.cap, cut: 0.003, rows: [9, 5, 3][q] });
   { const n = q ? 5 : 10, R = [0, 1].map((e) => Array.from({ length: (n + 1) * 2 }, (_, k) => { const top = k <= n, i = top ? k : 2 * n + 1 - k, t = (i / n - 0.5) * 2, x = 0.062 + (1 - t * t) * 0.042 + e * (0.066 * Math.sqrt(1 - 0.72 * t * t)); return [x, CHIN + 0.162 - e * 0.017 - t * t * 0.012 + (top ? 0.003 : -0.003), t * 0.074]; })); b.grid(R, { slot: SLOT.cap, mat: MAT.cap, bind: fix(B.head), capB: true }); b.grid([...R].reverse(), { slot: SLOT.cap, mat: MAT.cap, bind: fix(B.head) }); }
   if (q < 2) {
@@ -182,6 +186,11 @@ export function buildBody(woman, q) {
   }
 
   // ---------- dodatki ----------
+  { // sześcienny plecak kurierski z odblaskowym paskiem
+    const o = { slot: T.box, bind: fix(B.chest) }, C = -0.375, ring = (y, w, d) => [y, w, d, d, 9, C];
+    b.loft([ring(0.985, 0.19, 0.185), ring(1.0, 0.205, 0.2), ring(1.2, 0.207, 0.202), ring(1.405, 0.205, 0.2), ring(1.42, 0.19, 0.185)], 28, { ...o, mat: M.bag, sub: 1, capA: true, capB: true }); b.loft([ring(1.29, 0.2085, 0.2035), ring(1.325, 0.2085, 0.2035)], 28, { ...o, mat: M.second, sub: 1 });
+    if (q < 2) for (const s of [-1, 1]) b.tube([[-0.16, 1.04, s * 0.13], [-0.03, 1.09, s * 0.19], [0.078, 1.18, s * 0.148], [0.125, 1.29, s * 0.115], [0.103, 1.39, s * 0.104], [0.02, 1.455, s * 0.1], [-0.08, 1.43, s * 0.098], [-0.165, 1.36, s * 0.09]], [0.026, 0.006], 6, { ...o, bind: torso, mat: M.dark, girth: 1 });
+  }
   if (q < 2) {
     const bx = (w, h, d, x, y, z, o, r = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (r) g.rotateX(r); b.solid(g.translate(x, y, z), o); }, chest = { bind: torso, mat: M.bag };
     b.loft([[0.985, 0.1, 0.045, 0.052, 3.4, -0.175], [1.0, 0.135, 0.06, 0.075, 3.4, -0.175], [1.1, 0.142, 0.064, 0.085, 3.4, -0.175], [1.25, 0.138, 0.062, 0.07, 3.4, -0.172], [1.37, 0.115, 0.05, 0.045, 3, -0.165], [1.405, 0.07, 0.03, 0.025, 2.6, -0.16]], 20, { slot: T.backpack, ...chest, bind: fix(B.chest), capA: true, capB: true });

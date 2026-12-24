@@ -1,15 +1,19 @@
 import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
+import { light, LightMaps, HAZE } from './light.js';
 
 // Pory dnia przełączane klawiszem N: Warszawa (52,2° N) w połowie czerwca. Azymut od północy zgodnie z zegarem.
-// fog: początek i koniec mgły w metrach; kończy się przed skrajem dalekiego tła (config/far.js), więc horyzont nie ma krawędzi.
+// fog: początek i koniec mgły w metrach; kończy się przed skrajem dalekiego tła (config/far.js), więc horyzont nie ma krawędzi. haze: zasięg mgiełki powietrza.
 // top/mid/low: zenit, ok. 12° nad horyzontem, horyzont (= mgła). glow: łuna przy słońcu, w nocy jasny północny horyzont.
+// sunI i skyI: natężenie słońca i nieba na poziomej płaszczyźnie (w czerwcowe popołudnie słońce daje ok. 4 razy więcej światła niż niebo).
+// disk: tangens promienia tarczy (z mgiełką wokół), od niego zależy półcień. ev: ekspozycja, tone: kontrast i nasycenie. bloom: poświata.
 export const TIMES = [
-  { id: 'day', label: 'Dzień', az: 200, el: 58, sun: '#fff1dc', sunI: 3.25, sky: '#bdd5f3', ground: '#a39b8a', hemiI: 1.75, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
-  { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffc48c', sunI: 3.7, sky: '#c9cfe0', ground: '#b9a48c', hemiI: 1.95, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
-  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0.95, sky: '#7d8cba', ground: '#8a6f55', hemiI: 1.9, top: '#0b1738', mid: '#1a2b58', low: '#37476e', glow: '#7f9cc0', glowI: 0.5, night: 1, disc: 0, fog: [200, 5200], cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
+  { id: 'day', label: 'Dzień', az: 200, el: 58, sun: '#fff0da', sunI: 4.3, sky: '#dde6f1', skyI: 1.20, disk: 0.0055, ev: 2.20, tone: [1.34, 1.13], bloom: 0.06, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 7500, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
+  { id: 'golden', label: 'Złota godzina', az: 295, el: 11, sun: '#ffb672', sunI: 4.4, sky: '#d2d8e6', skyI: 1.15, disk: 0.008, ev: 2.30, tone: [1.28, 1.12], bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], haze: 4200, cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
+  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0.10, sky: '#8c97bd', skyI: 0.42, disk: 0.02, ev: 2.1, tone: [1.22, 1.08], bloom: 0.32, top: '#0b1738', mid: '#1a2b58', low: '#37476e', glow: '#7f9cc0', glowI: 0.5, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
 ];
+const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 36, NEAR_SIZE = 3072, FAR_SIZE = 4096;
 const UP = 0.62; // tekstura chmur: v = (wysokość / 90°)^UP, gęściej przy horyzoncie
 
 // Chmury kłębiaste: przejście promienia przez warstwę 1,2–1,9 km, liczone raz dla pory dnia do tekstury dookoła nieba.
@@ -46,11 +50,13 @@ export class Sky {
     this.scene = scene; this.renderer = renderer; this.index = 0;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false; // mapę cieni liczymy po przesunięciu gracza albo na życzenie (touch)
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.hemi = new THREE.HemisphereLight();
-    this.sun = new THREE.DirectionalLight(); this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.normalBias = 0.12; this.sun.shadow.bias = -0.0001;
-    scene.add(this.hemi, this.sun, this.sun.target);
+    renderer.toneMapping = THREE.CustomToneMapping; // krzywa z light.js
+    // Dwa okna cieni jednego słońca: dalekie na całą okolicę i bliskie, gęste, wokół gracza. Świeci tylko pierwsze światło (light.js),
+    // drugie niesie samą mapę cieni. Kolejność ma znaczenie: shader bierze okna po numerach.
+    this.sun = new THREE.DirectionalLight(); this.near = new THREE.DirectionalLight('#000', 0);
+    for (const [l, size, bias] of [[this.sun, FAR_SIZE, 0.10], [this.near, NEAR_SIZE, 0.025]]) { l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.normalBias = bias; l.shadow.bias = 0; l.shadow.autoUpdate = false; scene.add(l, l.target); }
+    this.hemi = new THREE.HemisphereLight(); // poza sceną: barwa światła w cieniu dla dalekiego tła (far.js)
+    this.maps = new LightMaps(renderer, scene); this.frames = 0; this.touches = 0; this.ev = 0;
     scene.fog = new THREE.Fog('#fff', 400, 3000);
     const col = () => ({ value: new THREE.Color() });
     this.uniforms = { top: col(), mid: col(), low: col(), glow: col(), sunCol: col(), sunDir: { value: new THREE.Vector3() }, glowDir: { value: new THREE.Vector3() }, glowI: { value: 0 }, disc: { value: 1 }, night: { value: 0 }, tClouds: { value: null } };
@@ -58,13 +64,13 @@ export class Sky {
       uniforms: this.uniforms, side: THREE.BackSide, toneMapped: false, // mgła też omija mapowanie tonów, więc horyzont się zgadza
       depthTest: false, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 100., 1.); gl_Position = p; }',
-      fragmentShader: `varying vec3 d; uniform vec3 top, mid, low, glow, sunDir, sunCol, glowDir; uniform float disc, night, glowI; uniform sampler2D tClouds; ${NOISE}
+      fragmentShader: `varying vec3 d; uniform vec3 top, mid, low, glow, sunDir, sunCol, glowDir; uniform float disc, night, glowI; uniform sampler2D tClouds; ${NOISE} ${HAZE}
         float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.5453); }
         void main(){ vec3 n = normalize(d); float y = max(n.y, 0.);
-          vec3 c = mix(mix(low, mid, smoothstep(0., 0.22, y)), top, smoothstep(0.10, 0.85, y));
+          vec3 c = mix(mix(kwHorizon(n, low, vec4(glow, glowI), glowDir), mid, smoothstep(0., 0.22, y)), top, smoothstep(0.10, 0.85, y));
           float s = max(dot(n, sunDir), 0.), g = max(dot(normalize(vec3(n.x, 0., n.z) + 1e-5), glowDir), 0.);
           // Łuna nisko nad horyzontem po stronie słońca oraz aureola i tarcza.
-          c = mix(c, glow, glowI * pow(g, 3.) * exp(-y * 5.5) * smoothstep(0., 0.05, n.y));
+          c = mix(c, glow, glowI * pow(g, 3.) * exp(-y * 5.5) * smoothstep(0.03, 0.12, n.y) * 0.8);
           c += sunCol * disc * smoothstep(0., 0.10, n.y) * (pow(s, 350.) * 0.45 + pow(s, 24.) * 0.10 + pow(s, 5.) * 0.05);
           vec3 q = n * 150., k = floor(q); c += night * step(0.9975, h(k)) * (1. - smoothstep(0.05, 0.22, length(q - k - 0.5))) * smoothstep(0.12, 0.5, y) * (0.3 + 0.7 * h(k + 3.)) * 0.8;
           float e = asin(min(y, 1.)) / 1.5708; vec4 cl = vec4(0.);
@@ -102,27 +108,45 @@ export class Sky {
     const t = TIMES[i], az = (t.az * Math.PI) / 180, el = (t.el * Math.PI) / 180;
     this.dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
     this.sun.color.set(t.sun); this.sun.intensity = t.sunI;
-    this.hemi.color.set(t.sky); this.hemi.groundColor.set(t.ground); this.hemi.intensity = t.hemiI;
+    this.hemi.color.set(t.sky); this.hemi.intensity = t.skyI * 1.2;
     const u = this.uniforms;
     for (const k of ['top', 'mid', 'low', 'glow']) u[k].value.set(t[k]);
     u.sunCol.value.set(t.sun); u.sunDir.value.copy(this.dir); u.disc.value = t.disc; u.night.value = t.id === 'night' ? 1 : 0; u.glowI.value = t.glowI;
     if (t.disc) u.glowDir.value.set(this.dir.x, 0, this.dir.z).normalize(); else u.glowDir.value.set(-0.17, 0, -0.985); // czerwcowa noc: jasno nad północą
     u.tClouds.value = this.bake(t);
     this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = t.fog;
-    worldUniforms.uNight.value = t.night; worldUniforms.uLamps.value = t.id === 'night' ? 1 : 0; worldUniforms.uSkyTop.value.set(t.top); worldUniforms.uSkyLow.value.set(t.low);
+    // Wspólny model światła (light.js).
+    const S = new THREE.Color(t.sky).multiplyScalar(t.skyI), G = new THREE.Color(t.sun).multiplyScalar(t.sunI * Math.sin(el) * GROUND_ALBEDO), right = new THREE.Vector3(0, 1, 0).cross(this.dir).normalize(), up = this.dir.clone().cross(right), srgb = (c) => new THREE.Color(c).convertLinearToSRGB();
+    this.right = right; this.up = up; this.tone = t; this.ev = 0;
+    light.kwSunDir.value.set(this.dir.x, this.dir.y, this.dir.z, t.id === 'night' ? 1 : 0); light.kwSkyLight.value.set(S.r, S.g, S.b, GROUND_ALBEDO); light.kwGround.value.set(G.r, G.g, G.b, WALL_ALBEDO / (GROUND_ALBEDO * Math.sin(el)));
+    const h = srgb(t.low), g = srgb(t.glow); light.kwHaze.value.set(h.r, h.g, h.b, t.haze); light.kwGlow.value.set(g.r, g.g, g.b, t.glowI); light.kwTone.value.set(t.tone[0], t.tone[1], 0, 0);
+    light.kwRight.value.set(right.x, right.y, right.z, 1 / (2 * NEAR)); light.kwUp.value.set(up.x, up.y, up.z, 1 / 640); light.kwShade.value.set(t.disk, 1, 1 / NEAR_SIZE, 1 / FAR_SIZE);
+    this.maps.setSun(this.dir, t.id === 'night');
+    worldUniforms.uBloom.value = t.bloom; worldUniforms.uNight.value = t.night; worldUniforms.uLamps.value = t.id === 'night' ? 1 : 0; worldUniforms.uSkyTop.value.set(t.top); worldUniforms.uSkyLow.value.set(t.low);
     this.refresh();
   }
   refresh() { this.at.x = Infinity; }
-  touch() { this.renderer.shadowMap.needsUpdate = true; }
-  // Przesuwa okno cieni za graczem skokami, żeby krawędzie cieni nie pływały.
+  // Ruchome obiekty: okno bliskie za każdym razem, dalekie co drugi raz i w klatce, w której bliskie odpoczywa (update).
+  touch() {
+    const close = light.kwShade.value.y > 0; this.touches++; if (close) this.near.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true;
+    if (this.touches % 2 === 0 || !close) this.farDue = true;
+  }
+  // Ustawia okno cieni wokół punktu, wyrównane do tekseli mapy, żeby krawędzie cieni nie pływały.
+  frame(l, range, step, size, p) {
+    const texel = (2 * range) / size, q = Math.max(1, Math.round(step / texel)) * texel, at = (v) => Math.round(p.dot(v) / q) * q, c = l.shadow.camera;
+    l.target.position.copy(this.dir).multiplyScalar(p.dot(this.dir)).addScaledVector(this.right, at(this.right)).addScaledVector(this.up, at(this.up)); l.position.copy(l.target.position).addScaledVector(this.dir, 1600);
+    c.left = c.bottom = -range; c.right = c.top = range; c.near = 10; c.far = 3200; c.updateProjectionMatrix(); l.updateMatrixWorld(); l.target.updateMatrixWorld();
+    l.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true;
+  }
+  // Przesuwa okna cieni za graczem i dostraja ekspozycję.
   update(x, y, z) {
-    const range = y > 60 ? 900 : 320, step = range / 8;
-    if (range === this.range && Math.hypot(x - this.at.x, z - this.at.z) < step) return;
-    this.range = range; this.at.set(Math.round(x / step) * step, 0, Math.round(z / step) * step);
-    const cam = this.sun.shadow.camera;
-    cam.left = cam.bottom = -range; cam.right = cam.top = range; cam.near = 10; cam.far = 3200; cam.updateProjectionMatrix();
-    this.sun.target.position.copy(this.at); this.sun.position.copy(this.at).addScaledVector(this.dir, 1600);
-    this.sun.updateMatrixWorld(); this.sun.target.updateMatrixWorld();
-    this.renderer.shadowMap.needsUpdate = true;
+    this.maps.step(this.frames++);
+    const open = this.maps.openAt(x, y, z), want = this.tone.ev * (1 + (this.tone.id === 'night' ? 0.25 : 0.7) * (1 - Math.min(1, Math.max(0, (open - 0.2) / 0.55)))); // w wąskiej ulicy aparat otwiera przysłonę
+    this.ev = this.ev ? this.ev + (want - this.ev) * 0.04 : want; this.renderer.toneMappingExposure = this.ev;
+    const range = y > 60 ? 900 : 320, step = range / 8, p = this.p ??= new THREE.Vector3(), k = light.kwShade.value, close = y < 25 ? 1 : 0;
+    if (close !== k.y) { k.y = close; this.nearAt = null; }
+    if (range !== this.range || Math.hypot(x - this.at.x, z - this.at.z) >= step) { this.range = range; this.at.set(x, 0, z); light.kwUp.value.w = 1 / (2 * range); this.frame(this.sun, range, step, FAR_SIZE, this.at); this.nearAt = null; }
+    if (close && (!this.nearAt || Math.hypot(x - this.nearAt.x, y - this.nearAt.y, z - this.nearAt.z) > 5)) { this.nearAt ??= new THREE.Vector3(); this.nearAt.set(x, y, z); this.frame(this.near, NEAR, 5, NEAR_SIZE, p.copy(this.nearAt)); }
+    if (this.farDue && !this.near.shadow.needsUpdate) { this.farDue = false; this.sun.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true; }
   }
 }

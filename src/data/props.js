@@ -26,6 +26,8 @@ export function propEdges(p) {
 }
 
 // Peron: { r: pierścień, h } w cm; krawędzie nadają się do ślizgu.
+// Wysokość peronu pod punktem (0 poza peronami); wyposażenie peronów stoi na nim, a nie na ziemi.
+export const slabHeight = (slabs, x, z) => slabs.find((s) => { let c = false; for (let i = 0, j = s.ring.length - 1; i < s.ring.length; j = i++) { const [ax, az] = s.ring[i], [bx, bz] = s.ring[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c; } return c; })?.h ?? 0;
 export const readSlabs = (list = []) => list.map((s) => ({ h: s.h / 100, ring: s.r.reduce((o, v, i) => (i % 2 ? o.at(-1).push(v / 100) : o.push([v / 100]), o), []) }));
 export const slabEdges = ({ h, ring }) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]]).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 3).map(([a, b]) => ({ ax: a[0], az: a[1], bx: b[0], bz: b[1], y: h, rail: false }));
 // Płoty, murki i żywopłoty: linia w cm → cienkie bryły, po jednej na odcinek.
