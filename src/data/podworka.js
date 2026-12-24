@@ -3,9 +3,9 @@
 // Bez three.js: z tych samych danych korzystają siatki (world/podworka.js), kolizje i testery.
 import { PROP } from './props.js';
 
-const BOX = [-505, -330, -190, 190];
+const BOXES = [[-560, -330, -190, 330], [320, -260, 610, 110], [-30, -600, 70, -440]]; // kwartał z zachodnią Złotą i Chmielną, Pasaż Wiecha ze wschodnią Chmielną, Zielna
 // Obszar, w którym budynki dostają drobiazgi z bliska (world/drobiazgi.js).
-export const inQuarter = (x, z) => x > BOX[0] && x < BOX[2] && z > BOX[1] && z < BOX[3];
+export const inQuarter = (x, z) => BOXES.some((b) => x > b[0] && x < b[2] && z > b[1] && z < b[3]);
 export const hasYards = (b) => b.minX < -400 && b.maxX > -300 && b.minZ < -140 && b.maxZ > 90;
 
 export const A = -19.31; // kierunek Śliskiej i Pańskiej w stopniach: u na wschód wzdłuż ulicy, v na południe

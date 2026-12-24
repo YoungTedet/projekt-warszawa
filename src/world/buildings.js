@@ -103,7 +103,9 @@ function addSolid(mb, b, tile) {
       const P = (u) => { const t = ub > ua ? (u - ua) / (ub - ua) : 0; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
       for (const [a, e, g] of runs) {
         mb.face = [kind + 4 * g, era + 8 * floors + 512 * finish, bw, fh];
-        for (let k = 0; k < iv.length; k += 2) { const hi = attic?.on(ri, i) ? Math.min(iv[k + 1], Math.max(eaves, foot(ri, i))) : iv[k + 1]; if (hi - iv[k] > 0.02) wall(a === ua ? p : P(a), e === ub ? q : P(e), iv[k], hi, a, e); }
+        // Brama (data/bramy.js): odcinek ściany w świetle przejścia zaczyna się dopiero nad prześwitem. Wąskie uskoki mają a === e (zero przęseł), więc puste odcinki pomijamy tylko przy bramie.
+        const gap = !ri && b.gaps?.find((v) => v.i === i), ga = gap ? Math.max(a, ua + gap.a / bw) : 0, gb = gap ? Math.min(e, ua + gap.b / bw) : 0, parts = gap && gb - ga > 1e-4 ? [[a, ga, 0], [ga, gb, gap.h], [gb, e, 0]] : [[a, e, 0]];
+        for (const [c, d, from] of parts) for (let k = 0; (parts.length === 1 || d - c > 1e-5) && k < iv.length; k += 2) { const lo = Math.max(iv[k], from), hi = attic?.on(ri, i) ? Math.min(iv[k + 1], Math.max(eaves, foot(ri, i))) : iv[k + 1]; if (hi - lo > 0.02) wall(c === ua ? p : P(c), d === ub ? q : P(d), lo, hi, c, d); }
       }
       if (attic?.on(ri, i)) {
         mb.face = [kind, era + 8 * floors + 512 * 5, bw, fh]; tint = slate; const lo = Math.max(eaves, foot(ri, i)), rise = top - lo; wall(p, q, lo, top, ua, ub, attic.rings[ri][i], attic.rings[ri][j]); tint = own;
@@ -205,6 +207,7 @@ function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, 
     const w = { key: `${ri}:${i}`, side: side(ri, i), p, dx: dx / L, dz: dz / L, nx: dz / L, nz: -dx / L, L, ua, ub, bw: L / (ub - ua), full: !b.w?.[`${ri}:${i}`], a: Math.atan2(dz, dx) }; walls.push(w);
     const first = Math.ceil(ua - 0.01), last = Math.floor(ub + 0.01) - 1; w.bays = Array.from({ length: Math.max(0, last - first + 1) }, (_, k) => first + k);
     w.spot = (k, o = 0) => { const t = (k + 0.5 - ua) * w.bw; return [p[0] + w.dx * t + w.nx * o, p[1] + w.dz * t + w.nz * o]; };
+    for (const g of ri ? [] : b.gaps ?? []) if (g.i === i) { const m = at(w.key); for (let k = Math.floor(ua + g.a / w.bw - 0.12); k <= Math.floor(ua + g.b / w.bw + 0.12); k++) m.set(k, 1); (m.holes ??= []).push([g.a, g.b]); } // brama zajmuje całe przęsła
     if (y0 < 0.5) for (let n = 0; b.sh && n < b.sh.length; n += 4) { // przęsła zasłonięte witryną lokalu i sąsiednie okna tego samego lokalu
       const x = b.sh[n] / 100 - p[0], z = b.sh[n + 1] / 100 - p[1], t = x * w.dx + z * w.dz; if (Math.abs(x * w.nx + z * w.nz) > 0.3 || t < 0 || t > L) continue;
       const lo = ua + (t - SIGN.w / 2) / w.bw, hi = ua + (t + SIGN.w / 2) / w.bw, m = at(w.key);
@@ -222,7 +225,7 @@ function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, 
         if (free === undefined) continue; m.set(free, 3); const [x, z] = w.spot(free), hw = w.side === 'y' || era === ERA.UTILITY ? 0.575 : era === ERA.TENEMENT ? 1.1 : 0.85, mid = (free + 0.5 - w.ua) * w.bw; (m.holes ??= []).push([mid - hw, mid + hw]);
         mb.signs.push({ door: w.side === 's' ? (era === ERA.TENEMENT ? 1 : era === ERA.UTILITY ? 3 : 2) : 3, x, z, a: w.a, ad: w.side === 's' ? b.ad : undefined, h: Math.min(0.86 * fh, era === ERA.TENEMENT && w.side === 's' ? 3 : 2.45), bw: w.bw, tint: seed }); n++;
       } } };
-    const street = walls.filter((w) => w.side === 's' && w.L > 6).sort((a, c) => c.L - a.L), yard = walls.filter((w) => w.side === 'y' && w.L > (era === ERA.UTILITY ? 2.6 : 8));
+    const street = walls.filter((w) => w.side === 's' && w.L > 6 && !b.gaps?.some((g) => w.key === `0:${g.i}`)).sort((a, c) => c.L - a.L), yard = walls.filter((w) => w.side === 'y' && w.L > (era === ERA.UTILITY ? 2.6 : 8));
     doors(era === ERA.TENEMENT ? street.slice(0, 1) : street.filter((w) => w.L > 10), era === ERA.TENEMENT ? 60 : 32, 1); doors(yard, 24, n ? 0.55 : 0.85);
   }
   if (floors > 2 && y0 < 0.5 && era !== ERA.UTILITY && era !== ERA.OFFICE && top < 60 && b.x?.bal !== 0) { // balkony w pionach
@@ -235,22 +238,22 @@ function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, 
         for (const k of w.bays) {
           if ((k - w.bays[0]) % every !== shift || !clear(w.spot(k, 1.3)) || !clear(w.spot(k - 0.4, 1.2)) || !clear(w.spot(k + 0.4, 1.2))) continue;
           const g = m.get(k) ?? 0; if (g === 3 && w.side === 'y') continue; if (!g) m.set(k, 4); // nad lokalem i bramą okno balkonowe też jest, ale parter zostaje swój
-          const [x, z] = w.spot(k), local = inQuarter(x, z), from = era === ERA.TENEMENT || era === ERA.MDM ? 1 : g === 3 ? 2 : 1, to = era === ERA.TENEMENT ? Math.max(2, floors - (rnd(seed, 16) > 0.5 ? 1 : 0)) : era === ERA.MDM ? Math.min(3, floors) : floors;
+          const [x, z] = w.spot(k), local = inQuarter(x, z) && (x < 0 || w.side === 's' || !!b.gaps), from = era === ERA.TENEMENT || era === ERA.MDM ? 1 : g === 3 ? 2 : 1, to = era === ERA.TENEMENT ? Math.max(2, floors - (rnd(seed, 16) > 0.5 ? 1 : 0)) : era === ERA.MDM ? Math.min(3, floors) : floors;
           for (let f = from; f < to; f++) mb.balconies.push({ x, z, y: y0 + f * fh, a: w.a, w: Math.min(era === ERA.TENEMENT ? 1.75 : 2.7, w.bw * 0.94), kind, tint: Math.floor(seed * 997), plants: rnd(seed + k * 0.37 + f * 0.71, 17), col: b.x?.bc });
           if (local) for (let f = from; f < to; f++) mb.stuff.push({ on: kind, x, z, y: y0 + f * fh, a: w.a, w: w.bw, r: rnd(seed + k * 0.53 + f * 0.29 + w.L, 18) });
         }
       }
     }
   }
-  if (y0 < 0.5 && top > 6 && inQuarter(...rings[0][0])) wallStuff(mb, walls, marks, { era, seed, top, floors, fh, clear });
+  if (y0 < 0.5 && top > 6 && inQuarter(...rings[0][0])) wallStuff(mb, walls, marks, { era, seed, top, floors, fh, clear, yards: rings[0][0][0] < 0 || !!b.gaps });
   return marks;
 }
 
 // Środek kwartału z bliska: rury spustowe na końcach ścian, klimatyzatory pod oknami, kratki piwnic i skrzynki. Siatkę buduje drobiazgi.js.
-function wallStuff(mb, walls, marks, { era, seed, top, floors, fh, clear }) {
+function wallStuff(mb, walls, marks, { era, seed, top, floors, fh, clear, yards }) { // yards: na wschodzie zamknięte podwórka pomijamy, zostają tylko te za otwartymi bramami
   const plain = era === ERA.TENEMENT || era === ERA.BLOCK;
   for (const w of walls) {
-    if (w.side === 'b' || w.L < 5 || !w.full) continue;
+    if (w.side === 'b' || w.L < 5 || !w.full || (!yards && w.side === 'y')) continue;
     const m = marks.get(w.key), at = (t, o) => [w.p[0] + w.dx * t + w.nx * o, w.p[1] + w.dz * t + w.nz * o], put = (on, t, y, o = {}) => { const [x, z] = at(t, 0); mb.stuff.push({ on, x, z, y, a: w.a, ...o }); };
     if (plain) for (const t of w.L > 26 ? [0.4, w.L / 2] : w.L > 9 ? [0.4] : []) { // rura omija drzwi, lokale i balkony
       const near2 = Math.round(w.ua + t / w.bw), edge = t < 1 || t > w.L - 1 ? t : (near2 - w.ua) * w.bw, k = Math.floor(w.ua + edge / w.bw - 1e-3), g = [m?.get(k) ?? 0, m?.get(k + 1) ?? 0];

@@ -19,8 +19,11 @@ import { digPatelnia } from './patelnia.js';
 import { furnishPlac } from './plac-meble.js';
 import { KWARTAL } from './kwartal.js';
 import { furnishYards } from '../data/podworka.js';
+import { zielna, vaultSolids } from './zielna.js';
+import { SRODMIESCIE, mastSolids } from './srodmiescie.js';
+import { openGates } from '../data/bramy.js';
 
-export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL];
+export const MODELS = [palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE];
 
 // Budynki, których bryła z OSM jest dobra i wymaga tylko materiału. s: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka.
 export const RESTYLE = {
@@ -46,6 +49,7 @@ export function applyLandmarks(city) {
     (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] }).buildings.push(...solids);
   }
   if (byGroup.has(palacKultury.osm[0])) clearPalac(city);
+  openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids());
   dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city);
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.

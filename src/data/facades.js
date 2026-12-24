@@ -12,7 +12,7 @@ const frac = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 
 // Poprawki ze zdjęć dla budynków przy kwartale Pałacu, których tagi mylą: styl (s), epoka (e), mansarda (m), kolor (c, tylko gdy OSM go nie podaje; over: 1 zastępuje),
 // materiał dachu (rm, gdy brak w OSM; roof: [materiał, kolor] zastępuje), wysokość w metrach (h) i kondygnacje (fl) najwyższej bryły,
 // blind – numery ślepych ścian obrysu, x – wygląd przepisany do bryły: cy kolor od podwórka, cb kolor ścian ślepych, sd ziarno wzoru okien, bal balkony (0 brak, 1 na każdej ścianie), bc kolor płyt balkonów.
-// Źródła zdjęć: docs/referencje-podworka.md.
+// Źródła zdjęć: docs/referencje-podworka.md i docs/referencje-zlota-chmielna.md.
 const KNOWN = {
   w28252464: { s: 1, e: 1, m: 1, c: 0xcfc3a4, over: 1 },            // Hotel Polonia Palace: tynkowana kamienica z mansardą, z wysokości wychodził biurowiec
   r1630491: { e: 1, c: 0xd3d2cb, rm: 3 },       // Al. Jerozolimskie 49: jasnoszary tynk, zielony dach
@@ -27,6 +27,28 @@ const KNOWN = {
   w30612860: { c: 0xdbdbd6, over: 2, x: { sd: 0.14219, bal: 1, bc: 0xe6e6e2 } }, // Pańska 7: biały tynk i białe balkony
   w30612855: { c: 0xcbc2b2, x: { sd: 0.31857, bal: 0 } }, // Śliska 3: beżowe płyty bez balkonów
   w30612858: { c: 0xe2e1cd, x: { sd: 0.40338, bal: 0 } }, // Śliska 10: kremowy punktowiec bez balkonów
+  // Złota, Chmielna, Emilii Plater i Zielna (źródła: docs/referencje-zlota-chmielna.md). Przy dachu spadzistym h obejmuje też dach, bo z samych pięter wychodziły budynki o piętro za niskie.
+  w98345836: { e: 3, c: 0xc9c3b2, over: 2, x: { bal: 0 } }, // Emilii Plater 36: szarobeżowy tynk bez balkonów; cofnięte piętro w landmarks/srodmiescie.js
+  w165488678: { c: 0xd9dbd8, over: 2 }, // Igrek: jasnoszare płyty
+  w28481900: { e: 3, c: 0xe2dfd4, over: 2, x: { bal: 1, bc: 0xcfcabb } }, // Zielna 45: biały blok z balkonami
+  w308389693: { e: 3, c: 0xe3dcc0, over: 2, x: { bal: 0 } }, // Chmielna 98: kremowa płyta na dwukondygnacyjnym pawilonie
+  w140367198: { c: 0xcfbfb4, over: 2, x: { bal: 1, bc: 0x8a9488 } }, // Złota 62: różowobeżowy tynk, szarozielone balkony
+  w308634671: { c: 0xe2d6ae, over: 2, x: { bal: 1, bc: 0xc9a468 } }, // Złota 60: kremowożółty, ochrowe loggie
+  w140256893: { c: 0xe6e1d2, over: 2, x: { bal: 1, bc: 0xb8a27e } }, // Złota 61: kremowy, beżowobrązowe loggie
+  w140256895: { c: 0xddd8cb, over: 2, x: { bal: 0 } }, // Złota 63A: złamana biel, siatka okien
+  w308389690: { e: 1, c: 0xcdbf9f, over: 2, h: 20.6 }, // Złota 65: beżowa kamienica
+  w308389691: { e: 1, c: 0x8f8676, over: 2, h: 21.4, x: { bal: 1 } }, // Złota 65A: ciemna, z wieloma balkonami
+  w1021649061: { s: 1, e: 2, c: 0xe0dccf, over: 2, x: { bal: 0 } }, // Złota 58: szkoła w bielonym tynku
+  w30609769: { c: 0xd9d3bd, over: 2, x: { bal: 1, bc: 0xd2cdb8 } }, // Złota 11: kremowy blok z balkonami
+  w30302703: { c: 0xdedac8, over: 2, x: { bal: 0, cb: 0xcdb27c } }, // Złota 6: kremowy, ochrowe szczyty
+  w903924226: { s: 2, e: 2, c: 0xc3bfb3, over: 2 }, w29021444: { s: 2, e: 2, c: 0xc6c3b8, over: 2, h: 26, fl: 7, x: { bal: 0 } }, // Złota 9 i 7: jasnoszary wapień, 7 pięter
+  w29021435: { c: 0xd6c9a8, over: 2, x: { bal: 1, bc: 0xa98866 } }, // Chmielna 34: kremowy blok, brązowe balkony
+  w29021436: { e: 1, c: 0x8b6a55, over: 2, h: 28, fl: 7, x: { bal: 1 } }, // Chmielna 32: brunatna okładzina
+  w29021451: { e: 1, c: 0xe2e0d8, over: 2, h: 20.8, fl: 4, roof: [2, 0x7d8589], x: { cy: 0xd9d2bd, bal: 1 } }, // Chmielna 30: biała neorenesansowa kamienica, balkony
+  w29021449: { s: 1, e: 1, c: 0x94796a, over: 2, h: 22, fl: 5, roof: [2, 0x868c8e], x: { cy: 0xd3c7a6, bal: 0 } }, // Chmielna 28: brązowofioletowy tynk
+  w29021434: { e: 1, c: 0xdcd3bd, over: 2, h: 24.6, fl: 6, x: { cy: 0xe0d3a4 } }, // Chmielna 26: kremowy front, żółtawe podwórko
+  w29021440: { e: 1, c: 0xd9cfb4, over: 2, h: 19, fl: 4, x: { cy: 0xe0d3a4 } }, // Chmielna 24
+  w709565799: { s: 2, e: 1, c: 0xcdb27f, over: 2, h: 25, fl: 6 }, // Dom pod Orłami (Jasna 1): żółtawy piaskowiec, zaokrąglony narożnik
 };
 
 // solids: bryły z normalize.js; out: Map id → bryła w city.json; roads: {line, width, minor}; walks: {line, width} nazwane ciągi piesze.

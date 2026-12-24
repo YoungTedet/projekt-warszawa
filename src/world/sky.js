@@ -56,6 +56,8 @@ export class Sky {
     this.sun = new THREE.DirectionalLight(); this.near = new THREE.DirectionalLight('#000', 0);
     for (const [l, size, bias] of [[this.sun, FAR_SIZE, 0.10], [this.near, NEAR_SIZE, 0.025]]) { l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.normalBias = bias; l.shadow.bias = 0; l.shadow.autoUpdate = false; scene.add(l, l.target); }
     for (const [k, l] of [['kwMatA', this.sun], ['kwMatB', this.near]]) { const m = l.shadow.matrix; m.clone = () => m; light[k].value = m; }
+    const sm = renderer.shadowMap, draw = sm.render.bind(sm); sm.render = (lights, s, camera) => { if (sm.needsUpdate && s === scene) this.castShadows(draw, camera); else draw(lights, s, camera); };
+    this.kinds = new WeakMap(); this.stage = new THREE.Object3D(); this.cache = new Map();
     this.hemi = new THREE.HemisphereLight(); // poza sceną: barwa światła w cieniu dla dalekiego tła (far.js)
     this.maps = new LightMaps(renderer, scene); this.frames = 0; this.ev = 0;
     scene.fog = new THREE.Fog('#fff', 400, 3000);
@@ -130,43 +132,63 @@ export class Sky {
   refresh() { this.at.x = Infinity; this.nearAt = null; }
   // Ruchome obiekty są tylko w oknie bliskim, liczonym co drugą klatkę. Z lotu bliskiego nie ma, więc wtedy odświeża się dalekie. W nocy cieni nie liczymy.
   touch() { if (this.tone.id !== 'night') (light.kwShade.value.y > 0 ? this.near : this.sun).shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true; }
-  // Okno dalekie powstaje rzadko (co 40 m drogi), więc nie może zawierać pojazdów i ludzi: ich cienie zostałyby w miejscu. Drobne wyposażenie też pomija,
-  // bo teksel ma 16 cm. Pominięte siatki odzyskują castShadow w następnym update().
-  thin(moving) {
-    this.hidden = []; this.scene.traverseVisible((o) => {
-      if (!o.castShadow || !o.isMesh) return; const lod = o.userData.lod, run = o.geometry.isInstancedBufferGeometry || (o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage && !/zaparkowane/.test(o.parent?.name));
-      if (run ? moving : lod && lod.at <= 300 && !/^drzewa/.test(o.name)) { o.castShadow = false; this.hidden.push(o); }
-    });
+  // Rodzaj obiektu rzucającego cień: ruchomy (postacie, pojazdy, deska, ptaki), drzewo, zaparkowane auto, drobiazg albo zwykła bryła.
+  kind(o) {
+    let k = this.kinds.get(o); if (k) return k; const lod = o.userData.lod, g = o.geometry;
+    k = /^drzewa/.test(o.name) ? 'tree' : o.parent?.name === 'zaparkowane auta' ? 'parked' : g.isInstancedBufferGeometry || o.matrixAutoUpdate || (o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage) ? 'move' : lod && lod.at <= 300 ? 'small' : 'solid';
+    this.kinds.set(o, k); return k;
   }
-  // Okno bliskie: pule pojazdów, z których żaden nie stoi w zasięgu, i dalecy ludzie nie muszą być rysowani do mapy cieni.
-  trim(x, z) {
-    if (!this.pools || this.frames - this.poolsAt > 150) { this.poolsAt = this.frames; this.pools = []; this.scene.traverse((o) => { if (o.castShadow && (o.isInstancedMesh ? o.instanceMatrix.usage === THREE.DynamicDrawUsage && !o.frustumCulled : /^ludzie .2$/.test(o.name))) this.pools.push(o); }); }
-    const R = (NEAR * 1.42 + 8) ** 2; this.hidden = [];
-    for (const o of this.pools) {
-      let far = true; if (!o.visible || !o.castShadow) continue;
-      if (o.isInstancedMesh) { const e = o.instanceMatrix.array; for (let i = 12, n = o.count * 16; i < n; i += 16) if ((e[i] - x) ** 2 + (e[i + 2] - z) ** 2 < R) { far = false; break; } }
-      if (far) { o.castShadow = false; this.hidden.push(o); }
+  // Rysuje okna cieni, które czekają na odświeżenie. To, co stoi, trafia do osobnej mapy i zostaje w niej, dopóki okno się nie przesunie albo coś się
+  // nie zmieni (sign); co drugą klatkę wystarczy ją skopiować i dorysować ruchome. Drzewa się kołyszą, więc z bliska są ruchome; z lotu to mniej niż teksel.
+  // Okno dalekie nad ziemią powstaje rzadko (co 40 m drogi), dlatego nie zawiera ruchomych: ich cienie zostałyby w miejscu. Drobiazgi pomija, bo teksel ma 16 cm.
+  castShadows(draw, camera) {
+    const r = this.renderer, sm = r.shadowMap;
+    for (const l of [this.sun, this.near]) {
+      const S = l.shadow; if (!S.needsUpdate) continue;
+      if (l === this.near && !this.nearAt) { S.needsUpdate = false; continue; } // z lotu okna bliskiego nie ma
+      const near = l === this.near, low = light.kwShade.value.y > 0, still = [], move = [], R = (NEAR * 1.42 + 8) ** 2, at = this.nearAt; let sign = near ? 1 : low ? 2 : 3;
+      this.scene.traverseVisible((o) => {
+        if (!o.castShadow || !o.isMesh) return; const k = this.kind(o);
+        if (k === 'move' || (near && k === 'tree')) {
+          if (!near && low) return;
+          if (near && k === 'move') { // dalecy ludzie i pule bez pojazdu w zasięgu nie rzucają cienia w tym oknie
+            if (/^ludzie .2$/.test(o.name)) return;
+            if (o.isInstancedMesh && !o.frustumCulled) { const e = o.instanceMatrix.array; let i = 12; const n = o.count * 16; while (i < n && (e[i] - at.x) ** 2 + (e[i + 2] - at.z) ** 2 >= R) i += 16; if (i >= n) return; }
+          }
+          if (o.count !== 0) move.push(o); return;
+        }
+        if (!near && k === 'small') return;
+        still.push(o); if (near && !S._frustum.intersectsObject(o)) return;
+        sign = (Math.imul(sign, 31) + o.id * 7 + (k === 'tree' ? 0 : o.geometry.id) + (k === 'parked' && near ? o.instanceMatrix.version : 0)) | 0;
+      });
+      const pass = (list) => { this.stage.children = list; S.needsUpdate = sm.needsUpdate = true; draw([l], this.stage, camera); };
+      if (!near && low) { pass(still); continue; }
+      if (!S.map) pass([]);
+      let c = this.cache.get(l);
+      if (!c) { const rt = new THREE.WebGLRenderTarget(S.map.width, S.map.height, { format: THREE.RedFormat }), d = (rt.depthTexture = new THREE.DepthTexture(S.map.width, S.map.height, S.map.depthTexture.type)); d.format = S.map.depthTexture.format; this.cache.set(l, (c = { rt })); }
+      if (c.sign !== sign || !c.at?.equals(S.matrix) || l.userData.moved) { const live = S.map; S.map = c.rt; pass(still); S.map = live; c.sign = sign; c.at = (c.at ?? new THREE.Matrix4()).copy(S.matrix); l.userData.moved = false; }
+      r.copyTextureToTexture(c.rt.depthTexture, S.map.depthTexture);
+      const clear = r.clear; r.clear = () => {}; try { pass(move); } finally { r.clear = clear; }
     }
+    this.stage.children = []; sm.needsUpdate = false;
   }
   // Ustawia okno cieni wokół punktu, wyrównane do tekseli mapy, żeby krawędzie cieni nie pływały.
   frame(l, range, step, size, p) {
     const texel = (2 * range) / size, q = Math.max(1, Math.round(step / texel)) * texel, at = (v) => Math.round(p.dot(v) / q) * q, c = l.shadow.camera;
     l.target.position.copy(this.dir).multiplyScalar(p.dot(this.dir)).addScaledVector(this.right, at(this.right)).addScaledVector(this.up, at(this.up)); l.position.copy(l.target.position).addScaledVector(this.dir, 1600);
     c.left = c.bottom = -range; c.right = c.top = range; c.near = 10; c.far = 3200; c.updateProjectionMatrix(); l.updateMatrixWorld(); l.target.updateMatrixWorld();
-    l.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true;
+    l.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = l.userData.moved = true;
   }
   // Przesuwa okna cieni za graczem i dostraja ekspozycję.
   update(x, y, z) {
-    if (this.hidden) { for (const o of this.hidden) o.castShadow = true; this.hidden = null; }
     this.maps.step(this.frames++);
     const open = this.maps.openAt(x, y, z), want = this.tone.ev * (1 + (this.tone.id === 'night' ? 0.25 : 0.7) * (1 - Math.min(1, Math.max(0, (open - 0.2) / 0.55)))); // w wąskiej ulicy aparat otwiera przysłonę
     this.ev = this.ev ? this.ev + (want - this.ev) * 0.04 : want; this.renderer.toneMappingExposure = this.ev;
     const range = y > 60 ? 900 : 320, step = range / 8, p = this.p ??= new THREE.Vector3(), k = light.kwShade.value, close = y < 25 ? 1 : 0;
-    if (close !== k.y) { k.y = close; this.nearAt = null; }
+    if (close !== k.y) { k.y = close; this.nearAt = null; this.at.x = Infinity; } // dalekie okno po lądowaniu nie może zatrzymać cieni pojazdów
     if (range !== this.range || Math.hypot(x - this.at.x, z - this.at.z) >= step) { this.range = range; this.at.set(x, 0, z); light.kwUp.value.w = 1 / (2 * range); if (this.tone.id !== 'night') this.frame(this.sun, range, step, FAR_SIZE, this.at); }
     if (close && this.tone.id !== 'night' && (!this.nearAt || Math.hypot(x - this.nearAt.x, y - this.nearAt.y, z - this.nearAt.z) > 5)) { this.nearAt ??= new THREE.Vector3(); this.nearAt.set(x, y, z); this.frame(this.near, NEAR, 5, NEAR_SIZE, p.copy(this.nearAt)); }
     if (this.nearDue) { this.nearDue = false; this.near.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = true; }
-    if (this.sun.shadow.needsUpdate) { this.nearDue = this.near.shadow.needsUpdate; this.near.shadow.needsUpdate = false; this.thin(close > 0); } // oba okna nigdy w jednej klatce
-    else if (this.near.shadow.needsUpdate) this.trim(x, z);
+    if (this.sun.shadow.needsUpdate) { this.nearDue = this.near.shadow.needsUpdate; this.near.shadow.needsUpdate = false; } // oba okna nigdy w jednej klatce
   }
 }

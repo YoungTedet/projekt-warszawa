@@ -21,7 +21,7 @@ export default {
     const k = createKit(this.id, this.name, { x: 0, z: 0, angle: 0 }), wall = { style: STYLE.BLANK, color: 0xc9d1d3, roof: 0x8b9092 };
     for (const b of osmSolids.filter((q) => q.y1 <= 4000)) { // podium z poziomymi pasami i ogrodem na dachu
       const o = { ...b, id: `zlota44/${b.id}`, g: this.id, w: undefined, s: 0, c: 0xc6cccc, rc: 0x66704f };
-      skin(o, { lobby: { h: 6.4, bay: 3.2, panel: 0x9ba3a5, wall: 0xb09a7c, head: 0.6 }, mode: MODE.RIBBON, panel: 0xd5dadb, glass: 0x2f4650, bay: 1.6, floor: 3.5, lo: 0.36, hi: 0.86, fx: 0.03, gap: 0.12 }); k.solids.push(o);
+      skin(o, { lobby: { h: 6.4, bay: 3.2, panel: 0x9ba3a5, wall: 0xb09a7c, head: 0.6 }, mode: MODE.RIBBON, panel: 0xd5dadb, glass: 0x2f4650, kind: 1, bay: 1.6, floor: 3.5, lo: 0.36, hi: 0.86, fx: 0.03, gap: 0.12 }); k.solids.push(o);
     }
     const core = k.prism([[-274, 56], [-261.2, 92], [-254.8, 90], at(39.6, -8.5), at(2.6, -8.5), [-254, 51]], 0, CORE_TOP, wall);
     skin(core, { mode: MODE.STRIPES, panel: 0xdde3e5, glass: 0x223c42, bay: 1.55, floor: 3.4 });

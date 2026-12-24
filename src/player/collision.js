@@ -5,6 +5,7 @@ import { readProps, propSolid, fenceSolids, readSlabs, slabHeight } from '../dat
 import { zagrodaSolids, hasZagroda } from '../skate/zagroda.js';
 import { patelniaSolids, hasPatelnia } from '../landmarks/patelnia.js';
 import { yardSolids } from '../data/podworka.js';
+import { splitGate } from '../data/bramy.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
 
 const CELL = 8;
@@ -17,6 +18,7 @@ export class CollisionWorld {
     const w = new CollisionWorld(city.bounds);
     for (const t of Object.values(city.tiles)) for (const b of t.buildings) {
       const rings = b.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; });
+      if (b.gaps) { for (const s of splitGate(b, rings[0])) w.add(s); continue; } // otwarta brama
       w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k });
     }
     for (const t of Object.values(city.tiles)) for (let i = 0; i < (t.cars?.length ?? 0); i += 3) w.add(carSolid(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000, 'auto'));
