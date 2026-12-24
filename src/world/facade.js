@@ -112,7 +112,8 @@ const COMMON = `
     vec3 light = min(wall * 1.20 + 0.03, vec3(0.86)), dark = wall * 0.62;
 
     // --- wykończenie ściany ---
-    if (fin < 0.5 || abs(fin - 4.) < 0.5) texWall(wall, era > 2.5 && era < 3.5 ? ${TEX.beton} : ${TEX.tynk}, mt + s * 37., mw, era > 2.5 ? 0.8 : 1., 1.4);
+    if (fin < 0.5 && era < 2.5 && kind > 1.5) { if (texNear(mw)) texAdd(wall, texWide(${TEX['tynk-stary']}, vec2(mt.x, -mt.y) * 0.5 + s * 37., gdx * 0.5, gdy * 0.5), mw, 1., 1.4); } // stary tynk podwórek i ścian ślepych, w skali 2 m
+    else if (fin < 0.5 || abs(fin - 4.) < 0.5) texWall(wall, era > 2.5 && era < 3.5 ? ${TEX.beton} : ${TEX.tynk}, mt + s * 37., mw, era > 2.5 ? 0.8 : 1., 1.4);
     if (fin > 0.5 && fin < 1.5) wall = bricks(wall, mt, mw, s);
     else if (fin > 1.5 && fin < 2.5) { // płyty piaskowca
       vec2 q = mt / vec2(0.92, 0.46); q.x += 0.5 * mod(floor(q.y), 2.); vec2 b = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.06, 0.30, mw), h = nHash(floor(q) + s * 7.);

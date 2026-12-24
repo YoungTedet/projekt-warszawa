@@ -20,7 +20,9 @@ export function marszalkowska({ propMaterial, facadeMaterial, lampMaterial }) {
   }
   for (const [, , ad, u, v] of EKRANY_DC) { c.box(u - 0.72, u + 0.72, v - 0.09, v, 3.16, 5.1, 0x16181a, { bottom: true }); for (const s of [-0.5, 0.5]) c.box(u + s - 0.025, u + s + 0.025, v - 0.07, v - 0.02, 5.1, 5.4, 0x6c706d); foto(fotoCrop(ad, 0.74, 0.5), u - 0.67, u + 0.67, 3.22, 5.03, v + 0.012, 1.1, LOOK.EKRAN); }
   for (const [u0, u1, p, high] of [[-98.3, -1.3, -315.7, 0], [25.4, 128.7, -315.8, 1], [148.7, 231.6, -315.8, 1]]) {
-    for (const [y0, y1, o] of [[5.2, 5.75, 0.45], [17.1, 17.75, 0.45]]) c.box(u0, u1, p - 0.1, p + o, y0, y1, WHITE, { bottom: true });
+    // Stalowoszare gzymsy z kilku warstw i balustrada na krawędzi dachu (zdjęcia z 2025–2026).
+    for (const [y0, y1, o, k] of [[5.2, 5.5, 0.30, 0x737d81], [5.5, 5.7, 0.42, 0x9aa4a8], [17.15, 17.45, 0.22, 0x737d81], [17.45, 17.62, 0.36, 0x8f999d], [17.62, 18.0, 0.50, 0xa6afb3]]) c.box(u0, u1, p - 0.1, p + o, y0, y1, k, { bottom: true });
+    for (const y of [18.12, 18.95]) c.box(u0, u1, p + 0.32, p + 0.37, y, y + 0.05, 0x7d878b); for (let t = u0 + 0.1; t < u1; t += 0.45) c.box(t - 0.02, t + 0.02, p + 0.33, p + 0.36, 18, 18.95, 0x7d878b);
     for (let t = u0 + 4; t < u1 - 4; t += 0.6) c.box(t - 0.09, t + 0.09, -321.95, -321.35, 17.75, high ? 23.4 : 20.4, 0xa39a8c);
     // Podcień: sufit z metalowych lameli, liniowe oprawy i ciemny pas płyt przy krawędzi.
     for (let v = -321.7; v < p - 0.35; v += 0.2) c.box(u0 + 0.2, u1 - 0.2, v, v + 0.1, 5.36, 5.47, 0xc6cac9, { bottom: true });
@@ -41,6 +43,6 @@ export function marszalkowska({ propMaterial, facadeMaterial, lampMaterial }) {
   // Centrum Marszałkowska: jasna podsufitka nad podcieniem narożnika przy Świętokrzyskiej, z rzędami opraw.
   for (const [a, b, v0, v1] of [[-269.7, -246, -332.3, -315.5], [-246, -214, -320.4, -315.5]]) { c.box(a, b, v0, v1, 6.3, 6.38, 0xb9bbb6, { bottom: true }); for (let t = a + 1.6; t < b - 0.6; t += 3.2) { c.box(t - 1.63, t - 1.57, v0, v1, 6.27, 6.31, 0x6c706d, { bottom: true }); for (let v = v0 + 1.6; v < v1 - 0.6; v += 3.2) lm.box(t - 0.5, t + 0.5, v - 0.06, v + 0.06, 6.25, 6.3, [2.5, 2.4, 2.2], { bottom: true }); } }
   // Marszałkowska 124: zielone szprosy między granitowymi pilastrami i głębokie pilastry.
-  { const u0 = -176.2, u1 = -117.4, n = 19, b = (u1 - u0) / n, G = 0x2f5a48; for (let i = 0; i <= n; i++) c.box(u0 + i * b - 0.38, u0 + i * b + 0.38, -321.7, -321.12, 13, 34, 0x755b51); for (let i = 0; i < n; i++) for (const k of [0.36, 0.5, 0.64]) c.box(u0 + (i + k) * b - 0.035, u0 + (i + k) * b + 0.035, -321.6, -321.45, 13.1, 33.9, G); c.box(u0 - 0.2, u1 + 0.2, -322, -320.95, 33.9, 34.7, 0x70574e, { bottom: true }); c.box(u0 - 0.2, u1 + 0.2, -321.9, -320.2, 9.6, 10, 0x7b625a, { bottom: true }); }
+  { const u0 = -176.2, u1 = -117.4, n = 19, b = (u1 - u0) / n, G = 0x2f5a48; for (let i = 0; i <= n; i++) c.box(u0 + i * b - 0.38, u0 + i * b + 0.38, -321.7, -321.12, 13, 34, 0x755b51); for (let i = 0; i < n; i++) for (const k of [0.36, 0.5, 0.64]) c.box(u0 + (i + k) * b - 0.035, u0 + (i + k) * b + 0.035, -321.6, -321.45, 13.1, 33.9, G); c.box(u0 - 0.2, u1 + 0.2, -322, -320.95, 33.9, 34.7, 0x70574e, { bottom: true }); c.box(u0 + 0.72, u1 - 0.74, -321.9, -320.2, 9.6, 10, 0x7b625a, { bottom: true }); }
   return [c.mesh(propMaterial), g.mesh(facadeMaterial, { cast: false }), lm.mesh(lampMaterial, { cast: false }), P.mesh('grafiki Domów Centrum', 700)];
 }

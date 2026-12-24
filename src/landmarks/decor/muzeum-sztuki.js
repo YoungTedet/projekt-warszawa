@@ -1,6 +1,7 @@
 // Muzeum Sztuki Nowoczesnej: okładzina z białego betonu z fugami, podziały szyb, świetliki na dachu i drzwi techniczne w podcieniach.
 import * as THREE from 'three';
 import { NOISE } from '../../world/noise.js';
+import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
 import { MeshBuilder } from '../../world/geometry.js';
 import { MSN, Y, NOTCH, FIELD, PORTAL, STRIPS, SHELL } from '../muzeum-sztuki.js';
 import { Carver } from './rzezbiarz.js';
@@ -9,16 +10,20 @@ import { Carver } from './rzezbiarz.js';
 function whiteConcrete() {
   const m = new THREE.MeshLambertMaterial();
   m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, texUniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP, wN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwP = position; wN = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 wP, wN; ${NOISE}
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 wP, wN; ${NOISE} ${TEX_GLSL}
       float seam(float x, float h, float w){ float d = abs(x - floor(x + 0.5)); return clamp((h + w - d) / (2. * w), 0., 1.) * min(1., h / w * 1.6); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 n = normalize(wN); vec3 c = vec3(0.925, 0.922, 0.91);
         if (abs(n.y) < 0.5) {
-          vec2 q = vec2(dot(wP.xz, vec2(-n.z, n.x)), wP.y), g = (q - vec2(0., 0.35)) / vec2(2.6, 1.3), w = max(fwidth(g) * 0.75, vec2(0.0006)); float px = max(fwidth(q.x), fwidth(q.y)), near = 1. - smoothstep(0.012, 0.05, px), mid = 1. - smoothstep(0.06, 0.3, px);
-          c *= 1. - 0.055 * max(seam(g.x, 0.0022, w.x), seam(g.y, 0.0040, w.y) * 0.6) * mid;             // styki arkuszy
-          c *= 1. + (nHash(floor(g / vec2(1., 2.))) - 0.5) * 0.016 * mid;                                                   // odcień kolejnych zalewek
-          vec2 t = abs(abs(fract(g) - 0.5) * vec2(2.6, 1.3) - vec2(0.70, 0.33)); c *= 1. - 0.22 * (1. - smoothstep(0.014, 0.02 + px, length(t))) * near; // zaślepki po ściągach
+          vec2 q = vec2(dot(wP.xz, vec2(-n.z, n.x)), wP.y), g = q / 1.355 + vec2(0.5, 0.58), w = max(fwidth(g) * 0.75, vec2(0.0006)); float px = max(fwidth(q.x), fwidth(q.y)), near = 1. - smoothstep(0.012, 0.05, px), mid = 1. - smoothstep(0.06, 0.3, px);
+          c *= 1. - 0.15 * max(seam(g.x, 0.0040, w.x), seam(g.y, 0.0050, w.y)) * mid;             // styki arkuszy, w tych samych miejscach co w teksturze (bok 2,71 m = 2 arkusze)
+          c *= 1. + (nHash(floor(g / vec2(4., 1.))) - 0.5) * 0.060 * mid + (nHash(floor(g) + 41.) - 0.5) * 0.070 * mid;                                                   // odcień kolejnych zalewek
+          vec2 tp = vec2(q.x, -q.y), dx = dFdx(tp), dy = dFdy(tp); float on = texOn() * (1. - smoothstep(0.12, 0.25, px)), tm = TEX_M[${TEX['beton-lany']}]; // beton z odciskiem szalunku, otwory po ściągach są w obrazie
+          if (on > 0.) { vec4 t = texUnpack(textureGrad(tMat, vec3(tp * tm, ${TEX['beton-lany']}.), dx * tm, dy * tm)); c *= mix(1., 1. + (t.x - 1.) * 1.6, on); if (uTex > 1.5) kwBump = vec3(-n.z * t.y, -t.z, n.x * t.y) * on; }
+          float under = wP.y > 13.2 ? 26. - wP.y : 12.4 - wP.y, st = smoothstep(0.50, 0.85, nVal(vec2(q.x * 2.3, q.y * 0.10)) * 0.7 + 0.3 * nVal(vec2(q.x * 9., q.y * 0.3))); // zacieki spod attyki i dolnej krawędzi, coraz słabsze ku dołowi
+          c *= 1. + (0.022 - vec3(0.20, 0.205, 0.225) * st * exp(-max(under, 0.) / 3.2)) * (0.4 + 0.6 * mid); c *= 1. + 0.16 * (nFbm(q * vec2(0.09, 0.14) + 7.) - 0.5);
           c *= 0.985 + 0.022 * nFbm(q * vec2(0.22, 0.13)) + 0.010 * nVal(q * vec2(3., 0.16)) * near; c *= 1. + (nHash(floor(q * 90.)) - 0.5) * 0.035 * near;
           c *= mix(0.93, 1., smoothstep(0., 0.5, wP.y));                                                      // przybrudzenie przy ziemi
         } else if (n.y < 0.) c *= 1.08 * (0.97 + 0.05 * nFbm(wP.xz * 0.3)); else c *= 0.9 + 0.12 * nFbm(wP.xz * 0.25);

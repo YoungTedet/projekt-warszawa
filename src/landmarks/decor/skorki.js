@@ -3,16 +3,18 @@ import * as THREE from 'three';
 import { NOISE } from '../../world/noise.js';
 import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from '../../world/glass.js';
 import { SKINS, MODE } from '../skorki.js';
+import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
 import { hallSpots } from '../../world/light.js';
 import { relief, dress, DEEP_AT } from './glebia.js';
 
 let shared;
+// Faktura z plików: pole tex w skórce to numer warstwy (TEX w textures.js), spakowany w aGlass.w od 2^20 w górę; 0 = gładko (blacha, szkło).
 // Atrybuty: color = rama lub płyta, aGlass = (barwa szkła, rodzaj + 16·przęsło·20 + 4096·kondygnacja·20), aSkin = (u, v, tryb, ziarno), aSpec = (lo, hi, fx, gap).
 export function skinMaterial() {
   if (shared) return shared;
   const m = shared = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh);
+    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aGlass, aSkin, aSpec; varying vec3 vP, vN; varying vec2 vUv2; flat varying vec2 vKind; flat varying vec4 vGlass, vSpec;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -21,6 +23,7 @@ export function skinMaterial() {
       varying vec3 vP, vN; varying vec2 vUv2; flat varying vec2 vKind; flat varying vec4 vGlass, vSpec;
       uniform float uNight; uniform vec3 uSkyTop, uSkyLow;
       ${NOISE}
+      ${TEX_GLSL}
       float h21(vec2 p){ p = fract(p * vec2(0.1031, 0.1173)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
       float band(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
       float line(float x, float h, float w){ float d = abs(x - floor(x + 0.5)); return clamp((h + w - d) / (2. * w), 0., 1.) * min(1., h / w * 1.6); }
@@ -54,9 +57,13 @@ export function skinMaterial() {
       vec2 uv = vUv2, cell = floor(uv), f = uv - cell, fw = fwidth(uv), w = clamp(fw * 0.75, vec2(0.0004), vec2(0.25));
       float det = 1. - smoothstep(0.35, 0.95, max(fw.x, fw.y)), detY = 1. - smoothstep(0.35, 0.95, fw.y);
       vec3 panel = diffuseColor.rgb, pane = vGlass.rgb * 0.45; float win = 0., rnd = 0.5, area = 0.5; gTilt = gRoom = vec3(0.); gLitUp = gIn = 0.; gCell = f; gLamp = mix(vec3(1.0, 0.62, 0.30), vec3(0.95, 0.86, 0.70), step(0.45, fract(seed * 13.7)));
-      int gk = int(mod(vGlass.w, 16.) + 0.5); vec2 M = vec2(mod(floor(vGlass.w / 16.), 256.), floor(vGlass.w / 4096.)) / 20.; float kindOf = GK_B[gk].y, up0 = 0., up1 = 1.; // przęsło i kondygnacja w metrach, rodzaj wnętrza
+      int gk = int(mod(vGlass.w, 16.) + 0.5); vec2 M = vec2(mod(floor(vGlass.w / 16.), 256.), mod(floor(vGlass.w / 4096.), 256.)) / 20.; float kindOf = GK_B[gk].y, up0 = 0., up1 = 1.; // przęsło i kondygnacja w metrach, rodzaj wnętrza
       float lo = vSpec.x, hi = vSpec.y, fx = vSpec.z, gap = vSpec.w;
       panel *= 0.90 + 0.18 * nFbm(vec2(vP.x + vP.z, vP.y) * vec2(0.3, 0.12));
+      int layer = int(floor(vGlass.w / 1048576.) + 0.5); vec2 mt = vec2(uv.x * M.x, -vP.y), tdx = dFdx(mt), tdy = dFdy(mt); float tw = max(fw.x * M.x, fw.y * M.y), tOn = texOn() * (1. - smoothstep(0.12, 0.25, tw)); // metry wzdłuż ściany i w dół
+      if (layer > 0 && tOn > 0. && mode != 0. && mode != 9.) { float tm = TEX_M[layer]; bool lany = layer == ${TEX['beton-lany']}; // beton lany ma w obrazie szwy szalunku, więc nie wolno go przesuwać losowo
+        vec4 t = lany ? texUnpack(textureGrad(tMat, vec3(mt * tm, float(layer)), tdx * tm, tdy * tm)) : texWide(layer, mt, tdx, tdy); panel *= mix(1., t.x, tOn * 0.9);
+        vec3 tn = normalize(vN); vec2 rel = vec2(t.y, -t.z) * tOn * 1.1; if (uTex > 1.5) kwBump = vec3(-tn.z * rel.x, rel.y, tn.x * rel.x); }
       if (mode > 7.5) mode = gap > 0.5 ? 9. : 8.;
       if ((mode > 7.5 && mode < 8.5) || (mode > 0.5 && mode < 2.5)) panel *= mix(1., grime(uv.x * M.x, vP.y, (f.y < lo ? lo - f.y : lo + 1. - f.y) * M.y, lo < 0.12 || (mode > 0.5 && mode < 1.5) ? 0.5 : (f.x - fx) / max(1. - 2. * fx, 0.05), seed, max(fw.x * M.x, fw.y * M.y)), det);
       if (mode > 7.5) { if (mode < 8.5 && lo > 0.12) panel *= 1. - 0.16 * max(line(uv.x, 0.006, w.x), line(uv.y, 0.006, w.y)) * det; } // wysunięta część ściany (glebia.js): sam mur, bez szyb
@@ -120,7 +127,7 @@ export function skinMaterial() {
           gRoom = mix(gRoom, gRoomView(vec2((uv.x - ux * n) * M.x, f.y * M.y), vec2(M.x * n, max(M.y - 0.35, 2.5)), vec3(dot(Dr, Tr), Dr.y, max(-dot(Dr, Nr), 0.05)), kindOf, vec2(ux, cell.y) + seed * 443., lamp, mw), near); }
         gRoom *= tint; gIn = 1. - veil; gLitUp = veil * li.x * 0.55;
       } else if (mode < 5.5) { gLitUp = 0.55 * step(0.12, rnd) * (0.35 + 0.65 * fract(rnd * 17.3)); } // witryny w cokole
-      diffuseColor.rgb = mix(panel, pane, win); gGlassy = win;`)
+      diffuseColor.rgb = mix(panel, pane, win); gGlassy = win; kwBump *= 1. - win;`)
       .replace('#include <opaque_fragment>', `
       vec3 V = normalize(vP - cameraPosition), N = normalize(vN); if (dot(N, V) > 0.) N = -N; float pa = length(fwidth(V)) * 0.7;
       outgoingLight = mix(outgoingLight, gRoom, gIn * gGlassy) + gLitUp * gGlassy * uNight * gLamp * 0.85;
@@ -134,7 +141,7 @@ export function skinMaterial() {
 // Bufor wierzchołków skórki. quad(): cztery narożniki [x, y, z] w kolejności lewy dół, lewa góra, prawa góra, prawy dół (patrząc z zewnątrz).
 export class SkinMesh {
   constructor() { this.p = []; this.n = []; this.c = []; this.g = []; this.s = []; this.k = []; this.i = []; }
-  vert(p, n, u, v, o) { this.p.push(...p); this.n.push(...n); this.c.push(o.pc.r, o.pc.g, o.pc.b); this.g.push(o.gc.r, o.gc.g, o.gc.b, (o.kind ?? KIND[o.mode] ?? GLASS.OFFICE) + 16 * Math.min(255, Math.round((o.bay ?? 1.5) * 20)) + 4096 * Math.min(255, Math.round((o.floor ?? 3.4) * 20))); this.s.push(u, v, o.mode, o.seed ?? 0); this.k.push(o.lo ?? 0.1, o.hi ?? 0.95, o.fx ?? 0.03, o.gap ?? 0); return this.p.length / 3 - 1; }
+  vert(p, n, u, v, o) { this.p.push(...p); this.n.push(...n); this.c.push(o.pc.r, o.pc.g, o.pc.b); this.g.push(o.gc.r, o.gc.g, o.gc.b, (o.kind ?? KIND[o.mode] ?? GLASS.OFFICE) + 16 * Math.min(255, Math.round((o.bay ?? 1.5) * 20)) + 4096 * Math.min(255, Math.round((o.floor ?? 3.4) * 20)) + 1048576 * (o.tex ?? 0)); this.s.push(u, v, o.mode, o.seed ?? 0); this.k.push(o.lo ?? 0.1, o.hi ?? 0.95, o.fx ?? 0.03, o.gap ?? 0); return this.p.length / 3 - 1; }
   tri(a, b, c) { this.i.push(a, b, c); }
   build(mat, name) {
     const g = new THREE.BufferGeometry(), F = THREE.Float32BufferAttribute;

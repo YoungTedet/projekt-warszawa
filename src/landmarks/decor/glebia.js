@@ -1,12 +1,13 @@
 // Prawdziwa głębia elewacji blisko gracza: pasy i filary wysunięte przed szybę, ościeża, ramy okien i parapety.
 // Układ pól jest ten sam co w shaderze skórki (przęsło, kondygnacja, lo, hi, fx), więc z daleka siatka znika, a wzór zostaje w tym samym miejscu.
 // Parametry w skórce (landmarks/marszalkowska.js): deep wysunięcie filarów w metrach, band wysunięcie pasów (domyślnie deep), major co który filar jest grubszy,
-// frame barwa ramy, sill barwa parapetu, tr wysokość poprzeczki 0…1, clear(x, z) → true tam, gdzie wisi reklama i głębi ma nie być.
+// fh do jakiej wysokości nad ziemią robić ramy, w RIBBON pełne pola losuje ten sam skrót co w shaderze, frame barwa ramy, sill barwa parapetu, tr wysokość poprzeczki 0…1, clear(x, z) → true tam, gdzie wisi reklama i głębi ma nie być.
 import * as THREE from 'three';
 import { MODE } from '../skorki.js';
 
 export const DEEP_AT = 110; // z tej odległości (m) siatka się pojawia
-const col = (c) => new THREE.Color(c);
+const col = (c) => new THREE.Color(c), fr = (v) => v - Math.floor(v);
+const h21 = (x, y) => { x = fr(x * 0.1031); y = fr(y * 0.1173); const d = x * (y + 33.33) + y * (x + 33.33); x += d; y += d; return fr((x + y) * x * 7.13); }; // to samo co h21 w decor/skorki.js
 
 // e: { A, B: końce ściany [x, z], n: normalna [x, z], l: długość, ua, ub: numery przęseł, a, b: dół i góra, b0: poziom 0, fl: kondygnacja, c0, c1: czy narożnik wypukły i też głęboki }
 export function relief(mb, e, o) {
@@ -26,7 +27,7 @@ export function relief(mb, e, o) {
   // Odcinki bez reklam: ciągi przęseł, w których nie ma przeszkody.
   const i0 = Math.floor(ua + 1e-4), i1 = Math.ceil(ub - 1e-4), t = (u) => Math.min(l, Math.max(0, (u - ua) * bay)), free = (i) => !o.clear || ![0.02, 0.5, 0.98].some((q) => { const p = P(t(i + q), 0, 0); return o.clear(p[0], p[2]); });
   const runs = []; for (let i = i0; i < i1; i++) if (free(i)) { const r = runs.at(-1); if (r && r[1] === i) r[1] = i + 1; else runs.push([i, i + 1]); }
-  const rows = []; for (let r = Math.floor((a - b0) / fl) - 1; b0 + r * fl < b; r++) { const y0 = Math.max(a, b0 + (r + o.lo) * fl), y1 = Math.min(b, b0 + (r + o.hi) * fl); if (y1 - y0 > 0.25) rows.push([y0, y1]); }
+  const rows = []; for (let r = Math.floor((a - b0) / fl) - 1; b0 + r * fl < b; r++) { const y0 = Math.max(a, b0 + (r + o.lo) * fl), y1 = Math.min(b, b0 + (r + o.hi) * fl); if (y1 - y0 > 0.25) rows.push([y0, y1, r]); }
   if (!rows.length) return;
   for (const [ra, rb] of runs) {
     const open0 = ra === i0 && e.c0, open1 = rb === i1 && e.c1, h0 = t(ra) - (open0 ? dh : 0), h1 = t(rb) + (open1 ? dh : 0);
@@ -38,10 +39,12 @@ export function relief(mb, e, o) {
       const big = o.major && (i - i0) % o.major === 0, w = big ? fx * 1.5 : fx, k = big ? d : o.major ? d * 0.6 : d, p0 = i === ra ? t(ra) - (open0 ? k : 0) : t(i - w), p1 = i === rb ? t(rb) + (open1 ? k : 0) : t(i + w); if (p1 - p0 < 0.015) continue;
       for (const [y0, y1] of spans) { front(p0, p1, y0, y1, k, S, pc); if (!(i === ra && open0)) side(p0, y0, y1, 0, k, L, S, pc); if (!(i === rb && open1)) side(p1, y0, y1, 0, k, Rr, S, pc); }
     }
+    const full = (i, r) => o.mode === MODE.RIBBON && o.gap > 0 && h21(i + o.seed * 917, r + o.seed * 917) <= o.gap;
+    if (o.mode === MODE.RIBBON && o.gap > 0) for (let i = ra; i < rb; i++) for (const [y0, y1, r] of rows) if (full(i, r)) { const w0 = t(i + fx), w1 = t(i + 1 - fx); if (w1 - w0 > 0.05) front(w0, w1, y0, y1, d, S, pc); }
     if (!o.fr) continue;
     // ramy: obwód, środkowy słupek, poprzeczka; parapet z blachy wystaje przed ścianę
     for (let i = ra; i < rb; i++) { const w0 = t(i + fx), w1 = t(i + 1 - fx), f = 0.06; if (w1 - w0 < 0.4) continue;
-      for (const [y0, y1] of rows) {
+      for (const [y0, y1, r] of rows) { if (y0 > (o.fh ?? 1e9) || full(i, r)) continue;
         bar(w0, w0 + f, y0, y1, 0.05, o.fr, 1); bar(w1 - f, w1, y0, y1, 0.05, o.fr, 1); bar(w0 + f, w1 - f, y0, y0 + f, 0.05, o.fr, 0); bar(w0 + f, w1 - f, y1 - f, y1, 0.05, o.fr, 0);
         if (o.mode === MODE.PUNCH && w1 - w0 > 1) { const m = (w0 + w1) / 2; bar(m - 0.045, m + 0.045, y0 + f, y1 - f, 0.06, o.fr, 1); }
         if (o.tr) { const h = y0 + (y1 - y0) * o.tr; bar(w0 + f, w1 - f, h - 0.03, h + 0.03, 0.045, o.fr, 0); }
