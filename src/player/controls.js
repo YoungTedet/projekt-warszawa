@@ -20,7 +20,7 @@ export class Controls {
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === dom; onAction('lock', this.locked); });
     addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (this.menu?.open) { if (/^(Arrow|Space|Tab|Enter)/.test(e.code)) e.preventDefault(); this.menu.key(e.code); return; }
+      if (this.menu?.open) { if (/^(Arrow|Space|Tab|Enter)/.test(e.code)) e.preventDefault(); this.menu.key(e.code, { repeat: e.repeat, shift: e.shiftKey }); return; }
       if (e.code === 'Enter' && this.menu && !e.repeat && !/^(BUTTON|SUMMARY)$/.test(document.activeElement?.tagName)) { this.menu.show(); return; }
       if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
       if (!e.repeat) onAction('key', e.code);

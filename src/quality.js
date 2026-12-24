@@ -5,11 +5,13 @@ import { LADDER } from './graphics.js';
 const WINDOW = 90, HOLD = 10, HOLD_MAX = 640; // okno pomiaru w klatkach; czekanie liczone w oknach (10 okien = ok. 15 s)
 export class Quality {
   constructor(graphics) { this.g = graphics; this.reset(); graphics.on(() => { if (graphics.auto !== this.was) this.reset(); }); }
-  reset() { this.was = this.g.auto; this.t = []; this.good = 0; this.bad = 0; this.hold = HOLD; this.raised = 1e9; this.first = null; this.mid = 0; }
+  reset() { this.was = this.g.auto; this.t = []; this.good = this.bad = 0; this.hold = HOLD; this.raised = 1e9; this.first = null; this.mid = this.rest = 0; }
   // Cel: 60 klatek na sekundę albo niższy limit wybrany przez gracza.
   get target() { const l = this.g.get('limit'); return l && l < 60 ? 1000 / l : 1000 / 60; }
-  tick(ms) {
-    if (ms > 250 || globalThis.document?.hidden) { this.t.length = 0; return; } // karta w tle albo zacięcie systemu
+  // now: chwila klatki. Po powrocie karty i po zacięciu systemu pierwsze 2 s są zawsze gorsze, więc ich nie liczymy.
+  tick(ms, now = 0) {
+    if (ms > 250 || globalThis.document?.hidden) { this.t.length = 0; this.bad = Math.min(0, this.bad); this.rest = now + 2000; return; }
+    if (now < this.rest) return;
     this.t.push(ms); if (this.t.length < WINDOW) return;
     const mid = (this.mid = this.t.sort((a, b) => a - b)[WINDOW >> 1]); this.t = []; if (!this.g.auto) return;
     const T = this.target, r = this.g.rung; this.raised++;

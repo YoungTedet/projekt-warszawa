@@ -133,7 +133,7 @@ function frame(now) {
   sky.update(mover.x, mover.y, mover.z);
   if (far && n % 10 === 0) far.update(mover.x, mover.y, mover.z);
   world.draw(() => post.render());
-  if (settled) quality.tick(ms); counter.tick(ms, now, graphics.title);
+  if (settled && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
   if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
   if (streets && n % 10 === 0) { hud.setStreet(underground.name(mover.x, mover.y, mover.z) ?? streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
   n++;

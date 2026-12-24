@@ -6,7 +6,7 @@
 #hud .menu nav button:hover { background: #1b4aa3; } #hud .menu nav button.on { background: #f7f5f0; color: var(--ink); }
 #hud .menu .list { overflow: auto; padding: 12px; display: grid; gap: 4px; align-content: start; }
 #hud .menu .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; padding: 9px 12px; background: #fff; }
-#hud .menu .row.sel { background: #dfe7f7; box-shadow: inset 4px 0 0 var(--msi); }
+#hud .menu .row { scroll-margin: 40px 0 14px; } #hud .menu .row.sel, #hud .menu .row.sel:hover { background: #dfe7f7; box-shadow: inset 4px 0 0 var(--msi); }
 #hud .menu .row small { display: block; font-size: 13px; color: #535b68; font-weight: 400; } #hud .menu .row b { font-weight: 600; }
 #hud .menu .row i { font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; } #hud .menu .row.ok b::after { content: ' zaliczone'; font-weight: 500; font-size: 12px; color: #1f7a3d; }
 #hud .menu footer { padding: 9px 16px; font-size: 13px; color: #535b68; border-top: 1px solid #ddd8cc; }
@@ -15,9 +15,10 @@
 #hud .menu .shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; } #hud .menu .shapes div { background: #fff; border-radius: 4px; padding: 8px 6px; text-align: center; font-size: 13px; }
 #hud .gest circle { fill: none; stroke: #9aa3b1; stroke-width: 2; } #hud .gest path { fill: none; stroke: var(--msi); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } #hud .gest .from { fill: var(--msi-red); stroke: none; }
 #hud .toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: var(--paper); border-radius: 4px; padding: 8px 16px; } #hud .toast[hidden] { display: none; }
-#hud .menu .row u { text-decoration: none; display: inline-block; min-width: 26px; padding: 5px 0; text-align: center; border-radius: 4px; color: var(--msi); font-weight: 700; } #hud .menu .row u:hover { background: #cfdaf1; }
+#hud .menu .row u { text-decoration: none; display: inline-block; min-width: 30px; padding: 1px 0 5px; font-size: 22px; line-height: 24px; vertical-align: middle; text-align: center; border-radius: 4px; color: var(--msi); font-weight: 700; } #hud .menu .row u:hover { background: #cfdaf1; }
 /* Zakładka z podglądem (Grafika): panel przy prawej krawędzi, scena bez przyciemnienia. */
 #hud .menu.side { background: none; place-items: center end; padding-right: 16px; } #hud .menu.side .panel { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-shadow: 0 2px 18px #10151e59; }
 #hud .menu.side nav button { padding: 12px 4px; font-size: 13px; } #hud .menu.side h3 { margin: 12px 4px 4px; }
 #hud .menu .cost { margin-left: 10px; font-size: 12px; font-weight: 400; color: #535b68; white-space: nowrap; } #hud .menu .row .cost i { display: inline-block; width: 12px; height: 5px; margin-right: 2px; background: var(--msi); border-radius: 1px; vertical-align: 2px; } #hud .menu .row .cost i:nth-child(3) { margin-right: 7px; } #hud .menu .row .cost i.off { background: #c9ccd3; }
+#hud:has(.fps:not([hidden])) .menu.side footer { padding-right: 160px; } @media (max-width: 560px) { #hud .menu .cost { display: block; margin-left: 0; } #hud .menu .row { gap: 8px; } }
 #hud .fps { position: absolute; right: 14px; top: 56px; background: #10151ec0; color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 4px; font-variant-numeric: tabular-nums; } #hud .fps[hidden] { display: none; } #hud:has(.menu.side:not([hidden])) .fps { right: 30px; top: auto; bottom: 27px; z-index: 6; } #hud:has(.menu.side:not([hidden])) .fps span { display: none; }

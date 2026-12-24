@@ -16,5 +16,6 @@ export function graphicsTab(graphics, { pixels }) {
 // Licznik klatek w rogu: średnia z ostatniego pół sekundy.
 export function frameCounter(root) {
   const el = document.createElement('div'); el.className = 'fps'; el.hidden = true; root.append(el); let n = 0, sum = 0, t0 = 0;
-  return { show(on) { el.hidden = !on; }, tick(ms, now, title) { if (el.hidden) return; n++; sum += ms; if (now - t0 < 500) return; const mid = sum / n; t0 = now; n = sum = 0; el.innerHTML = `${Math.round(1000 / Math.max(mid, 0.1))} kl./s, ${mid.toFixed(1).replace('.', ',')} ms<span>, ${title}</span>`; } };
+  return { show(on) { el.hidden = !on; }, tick(ms, now, title) { if (el.hidden) return; if (ms > 1000) { n = sum = 0; t0 = now; return; } n++; // powrót karty z tła to nie klatka
+    sum += ms; if (now - t0 < 500) return; const mid = sum / n; t0 = now; n = sum = 0; el.innerHTML = `${Math.round(1000 / Math.max(mid, 0.1))} kl./s, ${mid.toFixed(1).replace('.', ',')} ms<span>, ${title}</span>`; } };
 }

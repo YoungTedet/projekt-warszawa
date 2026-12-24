@@ -1,6 +1,7 @@
 // Ustawienia grafiki bez przeglądarki: zapis, uszkodzone dane, zestawy, „Własne” oraz tryb automatyczny na udawanym komputerze.
 import { Graphics, OPTIONS, PRESETS, LADDER } from '../src/graphics.js';
 import { Quality, Pace } from '../src/quality.js';
+import { Pad } from '../src/player/gamepad.js';
 let bad = 0; const ok = (name, v) => { if (!v) bad++; console.log(`${v ? 'ok ' : 'BŁĄD'} ${name}`); };
 const memory = (start) => { let v = start ?? null; return { getItem: () => v, setItem: (_, x) => { v = x; }, get raw() { return v; } }; }, make = (store = memory(), dpr = 2) => new Graphics({ store, dpr: () => dpr });
 
@@ -27,6 +28,8 @@ function play(full, seconds, { hz = 60, limit = 0, floor = 0, later = null } = {
 { const r = play(30, 900, { floor: 30 }); ok(`spowolnienie niezależne od grafiki nie psuje obrazu (szczebel ${r.rung}, ${r.turns} zmian)`, r.rung === 5 && r.turns <= 6); }
 { const r = play(22, 600, { limit: 30 }); ok('limit 30 klatek nie obniża jakości', r.rung === 5 && r.turns === 0); }
 { const r = play(30, 900, { later: [120, 10] }); ok(`po ustąpieniu obciążenia jakość wraca (szczebel ${r.rung})`, r.rung === 5); }
+{ const g = make(), q = new Quality(g); let t = 0; for (let k = 0; k < 40; k++) { q.tick(5000, t += 5000); for (let i = 0; i < 60; i++) q.tick(33, t += 33); for (let i = 0; i < 300; i++) q.tick(16.7, t += 16.7); } ok('karta wracająca z tła nie obniża jakości', g.rung === 5); }
 { const g = make(); g.use('ultra'); const q = new Quality(g); for (let i = 0; i < 9000; i++) q.tick(50); ok('ręczny zestaw zostaje nietknięty', g.preset === 'ultra' && g.get('res') === 1); }
+{ const g = { index: 0, id: 'DualSense (054c)', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: [{ value: 0 }] }, p = new Pad(() => [g]); const a = p.poll().kind; g.id = 'Pro Controller (057e)'; ok('zamiana pada w tym samym gnieździe zmienia nazwy przycisków', a === 'ps' && p.poll().kind === 'nintendo'); }
 for (const [hz, limit] of [[60, 30], [60, 60], [120, 60], [120, 30], [144, 60], [120, 120], [60, 120], [120, 0]]) { const p = new Pace(); let n = 0; for (let i = 0; i < hz * 20; i++) if (p.due((i * 1000) / hz + 0.6 * Math.sin(i * 7), limit)) n++; const fps = n / 20, want = Math.min(hz, limit || hz); ok(`ekran ${hz} Hz, limit ${limit || 'brak'}: ${fps} klatek`, Math.abs(fps - want) < 1); }
 console.log(bad ? `Błędy: ${bad}` : 'Ustawienia grafiki: wszystko w porządku'); process.exit(bad ? 1 : 0);

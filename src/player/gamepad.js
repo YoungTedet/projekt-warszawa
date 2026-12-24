@@ -20,10 +20,10 @@ export class Pad {
     let g = std.find((q) => q.index === this.index); const other = std.find((q) => q !== g && busy(q)); if (!g || (other && !busy(g))) g = other ?? g ?? std[0]; // kilka padów: rządzi ten, na którym ktoś coś naciska
     if (!std.length && list.length && !this.odd) { this.odd = true; this.onChange('nieznany', list[0].id); } if (!list.length) this.odd = false;
     if (!g) { if (this.index !== null) { this.index = null; this.was = []; this.raw = null; this.onChange('odłączony'); } return null; }
-    if (g.index !== this.index) { this.index = g.index; this.kind = kindOf(g.id); this.was = g.buttons.map((b) => b.value > 0.4); this.onChange('podłączony', this.kind); }
+    if (g.index !== this.index || g.id !== this.id) { this.index = g.index; this.id = g.id; this.kind = kindOf(g.id); this.was = g.buttons.map((b) => b.value > 0.4); this.onChange('podłączony', this.kind); }
     this.raw = g; const now = g.buttons.map((b) => b.value > 0.4), was = this.was; this.was = now;
     const ax = (i) => (Number.isFinite(g.axes[i]) ? g.axes[i] : 0), L = deadZone(ax(0), -ax(1)), R = deadZone(ax(2), -ax(3), 0.12, 0.92);
-    return { lx: L[0], ly: L[1], rx: R[0], ry: R[1], on: (i) => !!now[i], hit: (i) => !!now[i] && !was[i], value: (i) => g.buttons[i]?.value ?? 0, any: now.some(Boolean) || Math.hypot(...L) > 0.3 || Math.hypot(...R) > 0.3 };
+    return { kind: this.kind, lx: L[0], ly: L[1], rx: R[0], ry: R[1], on: (i) => !!now[i], hit: (i) => !!now[i] && !was[i], value: (i) => g.buttons[i]?.value ?? 0, any: now.some(Boolean) || Math.hypot(...L) > 0.3 || Math.hypot(...R) > 0.3 };
   }
   rumble(strong, weak, ms) { const a = this.raw?.vibrationActuator; if (!this.rumbleOn || !a?.playEffect) return; try { a.playEffect('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, weak) })?.catch?.(() => {}); } catch { /* pad bez wibracji */ } }
 }
