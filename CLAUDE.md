@@ -3,6 +3,11 @@
 Przeglądarkowa symulacja centrum Warszawy: Vite + three.js, czysty JavaScript (ESM), bez frameworka UI.
 Interfejs i komentarze po polsku. Dane wyłącznie z OpenStreetMap; niczego nie pobieramy ani nie odrysowujemy z Google Maps i Street View.
 
+## Najpierw gotowe rozwiązania
+
+Zasada Tadeusza: nie odkrywać koła na nowo. Zanim zaczniesz cokolwiek robić od zera (kod, shader, animację, dźwięk, model, teksturę, narzędzie), sprawdź, czy istnieje otwarte rozwiązanie, które to przyspieszy, i napisz w raporcie, co znalazłeś i dlaczego to bierzesz albo nie.
+Licencja musi pozwalać na publiczne repozytorium: MIT, Apache, BSD, CC0, CC BY (bez NC, ND, SA i niejasnych). Źródło, autora i licencję dopisz do właściwego pliku w `docs/`. Pytaj Tadeusza o rzeczy większe niż 1 GB, płatne, wymagające konta i z niejasną licencją.
+
 ## Komendy
 
 | Komenda | Co robi |
