@@ -8,6 +8,7 @@ import { Board } from './audio/board.js';
 import { Body } from './audio/body.js';
 import { Street, mood, watchMenu } from './audio/street.js';
 import { Station } from './audio/station.js';
+import { Grajek } from './audio/grajek.js';
 
 // Dźwięki syntezowane w WebAudio, bez plików. Startują po pierwszym geście użytkownika, klawisz M je wycisza.
 // Pętle szumu mają stałe węzły i zmieniane głośności; krótkie zdarzenia (kroki, dzwonki, ptaki) powstają na bieżąco.
@@ -136,8 +137,8 @@ export class Sound {
     if (!jump && !e.flying) { if (e.board) this.board.joints(moved); else if (e.step !== undefined) this.body.frame(e, this.ground); else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
     const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); if (T?.sim && this.voices && slow) this.pass(T.sim, 0.1);
     if (slow) {
-      const near = T ? T.loudness(e.x, e.z) : 0, m = mood({ ...e, near, green: this.green, deep }); this.metro(e, deep); this.station.frame(e, deep, 0.1); this.street.frame(e, 0.1, low, this.pools, this.green); this.set('city', m.city, m.cityF, 0.4); this.set('hum', m.hum, m.humF, 0.4);
-      if (T?.idlers) { const I = T.idlers; for (const s of I.sounds) if (e.y < 30) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.street.flap(f); } }
+      const near = T ? T.loudness(e.x, e.z) : 0, m = mood({ ...e, near, green: this.green, deep }); this.metro(e, deep); this.station.frame(e, deep, 0.1); this.street.frame(e, 0.1, low, this.pools, this.green); (this.grajek ??= new Grajek(this)).frame(e, 0.1); this.set('city', m.city, m.cityF, 0.4); this.set('hum', m.hum, m.humF, 0.4);
+      if (T?.idlers) { const I = T.idlers; for (const s of I.sounds) if (e.y < 30 && !this.grajek?.slychac) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.street.flap(f); } }
       if (e.y < 40 && deep < 0.5 && rnd() < 0.1 * (e.night ? 0.12 : 0.55) * this.green * (e.golden ? 1.7 : 1)) this.bird(this.green, e.night, e.golden); if (!e.night && deep < 0.5 && rnd() < 0.1 * (e.golden ? 0.16 : 0.07)) this.swift();
       const now = new Date(), h = now.getHours(); if (this.last.hour === undefined) this.last.hour = h; if (h !== this.last.hour) { this.last.hour = h; this.strike(h % 12 || 12); }
     }

@@ -126,12 +126,12 @@ export function followMesh(geometry, material, { cap, step, maxY, fill }) {
   };
   return m;
 }
-// n pionowych, skrzyżowanych kart o podstawie w y = 0.
-export function crossCards(tile, n, w, h, spherical = false) {
-  const p = [], nor = [], uv = [], idx = [], [u0, v0, u1, v1] = tileUV(tile);
+// n skrzyżowanych kart o podstawie w y = 0; `lean` odchyla je w bok (ułamek wysokości), żeby niska kępa widziana z góry nie była krzyżykiem.
+export function crossCards(tile, n, w, h, spherical = false, lean = 0) {
+  const p = [], nor = [], uv = [], idx = [], [u0, v0, u1, v1] = tile === null ? [0, 0, 1, 1] : tileUV(tile); // null: karta z własnego arkusza (flowers.js)
   for (let k = 0; k < n; k++) {
     const a = (k / n) * Math.PI, c = Math.cos(a), s = Math.sin(a), f = p.length / 3;
-    for (const [i, j] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { p.push((c * i * w) / 2, j * h, (s * i * w) / 2); nor.push(...(spherical ? [c * i * 0.7, j ? 0.9 : 0.35, s * i * 0.7] : [0, 1, 0])); uv.push(i < 0 ? u0 : u1, j ? v1 : v0); }
+    for (const [i, j] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { { const o = lean * h * (j - 0.35) * (k % 2 ? -1 : 1); p.push((c * i * w) / 2 - s * o, j * h, (s * i * w) / 2 + c * o); } nor.push(...(spherical ? [c * i * 0.7, j ? 0.9 : 0.35, s * i * 0.7] : [0, 1, 0])); uv.push(i < 0 ? u0 : u1, j ? v1 : v0); }
     idx.push(f, f + 1, f + 2, f, f + 2, f + 3);
   }
   const g = new THREE.BufferGeometry();
@@ -139,11 +139,11 @@ export function crossCards(tile, n, w, h, spherical = false) {
   return g;
 }
 // Materiał kart ustawianych przez iPos; `size` skaluje w wierzchołku, `color` liczy barwę z tekstury `lf`.
-export function plantMaterial(key, { size, tone = '', color, fade, sway }) {
+export function plantMaterial(key, { size, tone = '', color, fade, sway, map }) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.5, alphaToCoverage: true });
   m.customProgramCacheKey = () => `plant-${key}`;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, GRASS_UNIFORMS, { uTime: worldUniforms.uTime, tFoliage: { value: foliageAtlas() } });
+    Object.assign(sh.uniforms, GRASS_UNIFORMS, { uTime: worldUniforms.uTime, tFoliage: { value: map ?? foliageAtlas() } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iPos, iVar; uniform float uTime; varying vec4 vI; varying vec2 vP, tUv; varying float vH, vWild; varying vec3 vTone; varying float vNear; ${NOISE} ${GRASS_TONE}`)
       .replace('#include <beginnormal_vertex>', 'float ca = cos(iPos.z), sa = sin(iPos.z); vec3 objectNormal = vec3(ca * normal.x - sa * normal.z, normal.y, sa * normal.x + ca * normal.z);')
       .replace('#include <begin_vertex>', `vI = iVar; vP = iPos.xy; tUv = uv; vH = uv.y; vWild = grassWild(vP); vH = step(0.001, position.y);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Wspólny atlas zieleni rysowany w kodzie na płótnie: gałązki z liśćmi, źdźbła, byliny. 4 × 3 pola po 512 px.
+// Wspólny atlas zieleni rysowany w kodzie na płótnie: gałązki z liśćmi, źdźbła (pole bylin jest puste, rabaty mają arkusz rosliny.webp). 4 × 3 pola po 512 px.
 // R jasność liścia, G przesunięcie odcienia (w polu bylin maska kwiatu), B pochylenie liścia (0,5 = płasko), A przezroczystość.
 export const TILE = { lipa: 0, klon: 1, platan: 2, jesion: 3, topola: 4, kasztan: 5, swierk: 6, krzew: 7, trawa: 8, byliny: 9, lan: 10, mlode: 11 };
 export const COLS = 4, ROWS = 3;
@@ -93,12 +93,6 @@ function paint() {
   P.tile(TILE.lan); // wyższa trawa z wiechami: brzegi alejek, łąka i trawy ozdobne
   for (let i = 0; i < 80; i++) blade(rr(60, T - 60), rr(0.25, 0.68) * T, rr(-110, 110), rr(4, 7), 0.22, rr(0.5, 0.85), rr(0.1, 0.6));
   for (let i = 0; i < 20; i++) { const [x, y] = blade(rr(80, T - 80), rr(0.6, 0.86) * T, rr(-80, 80), 3, 0.3, 0.7, 0.95); for (let j = 0; j < 10; j++) P.leaf(x + rr(-3, 3), y - 44 + j * 5.4, 1.57 + rr(-0.7, 0.7), rr(10, 17), 'waski', rr(0.7, 1), 0.98, 0.5, 1); }
-  P.tile(TILE.byliny);
-  for (let i = 0; i < 90; i++) { const x = rr(40, T - 40), y = rr(4, 0.42 * T); P.leaf(x, y, 1.57 + rr(-1.1, 1.1), rr(40, 78), i % 3 ? 'waski' : 'owal', 0.2 + 0.45 * (i / 90) + 0.1 * rnd(), rr(0, 0.35), rr(0.2, 0.8), 1); }
-  for (let i = 0; i < 26; i++) { // kłosy kwiatów na łodygach
-    const [x, y] = blade(rr(56, T - 56), rr(0.45, 0.86) * T, rr(-40, 40), 4, 0.25, 0.5, 0.1), n = 13;
-    for (let j = 0; j < n; j++) for (const q of [-1, 0, 1]) P.leaf(x + q * 8 * (1 - j / n), y - 62 + j * 6.4, 1.57 + q * 0.9, rr(15, 25) * (1.1 - (0.6 * j) / n), 'owal', 0.5 + 0.5 * rnd(), 1, 0.5, 1);
-  }
   for (const c of P.k) c.restore();
   const [rgb, a] = P.k.map((c) => c.getImageData(0, 0, W, H).data); for (let i = 3; i < rgb.length; i += 4) rgb[i] = a[i];
   return rgb;

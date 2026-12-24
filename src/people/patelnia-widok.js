@@ -6,7 +6,8 @@ import { gaze, stride } from './crowd.js';
 import { CLIPS, rowOf, clipTexture } from './human.js';
 import { ROW, BONE } from './rig.js';
 import { person } from './wardrobe.js';
-import { MIECH } from './patelnia-ruchy.js';
+import { graj, trzymaj } from './grajkowie-widok.js';
+import { Repertuar } from './grajkowie.js';
 import { Y, WIEC, KOSZ, FUTERAL, BANER, HASLA, TABLICZKI, GLOSY, patelniaRzeczy, patelniaChodzacy } from './patelnia-scena.js';
 import { toWorld, FRAME } from '../landmarks/patelnia.js';
 
@@ -57,7 +58,7 @@ const MAKE = {
     out.push(rod([-0.3, 0, -0.66], [-0.3, 2.25, -0.66], 0.018, '#c9ccce')); const cloth = []; for (let i = 0; i < 8; i++) { const g = new THREE.ConeGeometry(1.05, 0.36, 1, 1, true, (i * Math.PI) / 4, Math.PI / 4); for (const under of [0, 1]) { const q = g.toNonIndexed(); if (under) { for (const k of ['position', 'normal']) { const A = q.attributes[k]; for (let j = 0; j < A.count; j += 3) { const a = [A.getX(j), A.getY(j), A.getZ(j)]; A.setXYZ(j, A.getX(j + 1), A.getY(j + 1), A.getZ(j + 1)); A.setXYZ(j + 1, ...a); } } q.attributes.normal.array.forEach((v, j, N) => { N[j] = -v; }); } const c = col(q, i % 2 ? '#e8e2d2' : '#c65f57'); c.translate(-0.3, 2.2, -0.66); cloth.push(c); } } return [...out, ...cloth]; },
   wieszak: () => { const out = [rod([0, 1.45, -0.8], [0, 1.45, 0.8], 0.014, '#a9adb0')]; for (const z of [-0.8, 0.8]) out.push(rod([0, 0, z], [0, 1.45, z], 0.014, '#a9adb0'), rod([-0.25, 0.02, z], [0.25, 0.02, z], 0.014, '#a9adb0')); for (let i = 0; i < 13; i++) { const c = ['#3f6fb5', '#c96f5d', '#f0ede4', '#2a4a42', '#d9b45c', '#6b5068', '#23262b'][(i * 3) % 7], z = -0.68 + i * 0.113, h = 0.62 + 0.25 * rnd(i); out.push(col(new THREE.CylinderGeometry(0.09, 0.23, h, 8, 1).scale(1, 1, 0.16).translate(0, 1.38 - h / 2, z), c)); } return out; },
 };
-function still(list, M) { return mergeGeometries(list.flatMap((r) => MAKE[r.kind](M).map((g) => (g.index ? g.toNonIndexed() : g).rotateY(-r.ang).translate(r.x, Y, r.z)))); }
+export function still(list, M, y0 = Y) { return mergeGeometries(list.flatMap((r) => MAKE[r.kind](M).map((g) => (g.index ? g.toNonIndexed() : g).rotateY(-r.ang).translate(r.x, y0, r.z)))); }
 // Gotowe modele z Poly Haven (scripts/patelnia-modele.mjs): kwiaty w doniczkach, rogale, krzesło. Zanim się wczytają, stoją prostsze zamienniki z klocków.
 async function models() {
   const res = await fetch(`${import.meta.env.BASE_URL}data/patelnia.bin`); if (!res.ok) return null; const buf = await res.arrayBuffer(), text = new TextDecoder(); if (text.decode(new Uint8Array(buf, 0, 4)) !== 'PAT1') return null; const kit = {}, c = new THREE.Color();
@@ -91,7 +92,7 @@ function flags(n) {
   return new THREE.InstancedMesh(g, m, n);
 }
 // Akordeon: skrzynki i miech rozsuwa uniform (połowa szerokości w metrach).
-function accordion(open) {
+export function accordion(open) {
   const parts = [], put = (g, side) => { const n = g.attributes.position.count; g.setAttribute('aSide', new THREE.BufferAttribute(new Float32Array(n).fill(side), 1)); parts.push(g); };
   for (const s of [-1, 1]) { put(col(box(0.2, 0.36, 0.1, 0, 0, -s * 0.03), '#8f1f2b'), s); put(col(box(0.21, 0.02, 0.104, 0, 0.12, -s * 0.03), '#c9b48c'), s); } put(col(box(0.05, 0.34, 0.03, 0.085, 0, 0.035), '#f1efe6'), 1); for (let i = 0; i < 9; i++) put(col(box(0.03, 0.012, 0.032, 0.1, -0.14 + i * 0.035, 0.036), '#17181a'), 1);
   for (let i = 0; i < 9; i++) put(col(box(i % 2 ? 0.19 : 0.165, i % 2 ? 0.34 : 0.31, 0.022, 0, 0, 0), i % 2 ? '#e4ddcc' : '#5d1620'), ((i - 4) / 4) * 0.62);
@@ -110,11 +111,13 @@ export class Patelnia {
     ['stoi', 'druk', 'plakat', 'tablica', 'flaga', 'papier', 'akordeon', 'mikrofon', 'moneta'].forEach((k) => { this[k].name = `patelnia ${k}`; this[k].frustumCulled = k === 'stoi' || k === 'druk'; G.add(this[k]); }); scene.add(G);
     models().then((M) => { if (!M) return; const old = this.stoi.geometry; this.stoi.geometry = still(rzeczy, M); old.dispose(); }).catch((e) => console.warn('patelnia: brak modeli', e));
     this.data = clipTexture().image.data; this.v = [0, 0, 0]; this.o = new THREE.Object3D(); this.q = new THREE.Quaternion(); this.a = new THREE.Vector3(); this.b = new THREE.Vector3(); this.m = new THREE.Matrix4();
+    this.rep = new Repertuar(); this.muzyka = null; // utwory akordeonisty; src/audio/grajek.js czyta położenie i głośność z `muzyka`
     // Faza zgromadzenia: 'mowi', 'tlum', 'cisza' albo 'zaczepka' (przechodzień przerywa mówcy).
     this.faza = 'cisza'; this.koniec = 0; this.nr = 0; this.ruch = 'mowa'; this.led = false; this.usta = {}; this.glos = {}; this.sluchacze = new Set();
     this.dary = new Map(); this.leci = []; this.pytani = new WeakMap(); this.smieci = Array.from({ length: LITTER }, (_, i) => (i < 9 ? this.floor(i) : null)); this.next = LITTER - 1;
     this.ludzie = patelniaChodzacy().map((w) => { const [[x, z], ang] = w.kroki[0], a = this.pool.add({ live: false, x, y: Y, z, ang, f: 0, shift: w.seed, speed: 0, pace: 1.25, gait: 2, mix: 1, rowA: 1, rowB: 1, px: x, pz: z, rest: w.kroki[0][2], clip: w.opt.woman ? 'walkW' : 'walkM', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, talk: null, play: null, dodge: null, open: 0, smile: 0, brow: 0, w, i: 0, t: rnd(w.seed) * 6, v: 0, was: 0, old: null, k: 1, done: false }); this.pool.dress(a, person(w.seed, w.opt)); return a; });
   }
+  get gra() { return this.rep.gra; } // true, gdy utwór brzmi
   floor(i) { const [u, v] = WIEC.uv(-5.4 + (rnd(i) - 0.5) * 5, 7.6 + rnd(i + 20) * 2.4), [x, z] = toWorld(u, v); return [x, z, rnd(i + 40) * 6]; }
 
   // ---------- sterowanie dźwiękiem ----------
@@ -156,8 +159,8 @@ export class Patelnia {
       const I = id === 'przechodzien', shout = I && F === 'zaczepka', turn = Math.floor(t / 3.7) % 2 === (I ? 0 : 1), o = this.kto?.[I ? 'zwolennik' : 'przechodzien'], quiet = F === 'zaczepka' || this.led; this.go(p, shout || said ? 'shout' : turn && !quiet ? 'talk' : 'crossed', dt, t); this.says(p, id, shout || said || (turn && !quiet), shout || said ? 'krzyk' : 'spokój'); const T = shout ? sp : o; gaze(p, T ? this.to(p, T.x, T.z) : 0, 0, dt, 0.35); return;
     }
     if (s.rola === 'ulotki') return this.hand(p, dt, t, C, said);
-    const machaj = id === 'grazynka' && F === 'mowi' && this.nr === 13; this.go(p, machaj ? 'fist' : s.clip, dt, t, 1); this.says(p, id, said, 'spokój');
-    if (s.rola === 'grajek') { gaze(p, 0, t - (this.dzieki ?? -9) < 1.4 ? 0.35 : 0, dt, 0.1); return; } this.idlers.glance(p, dt, t, C);
+    if (s.rola === 'grajek') { this.go(p, s.clip, dt, t); p.miech = graj(p, this.rep); /* go zakłada stan ruchu i ust, graj podstawia klatki z nagrania */ this.says(p, id, said, 'spokój'); gaze(p, 0, t - (this.dzieki ?? -9) < 1.4 ? 0.35 : 0, dt, 0.1); return; } const machaj = id === 'grazynka' && F === 'mowi' && this.nr === 13; this.go(p, machaj ? 'fist' : s.clip, dt, t, 1); this.says(p, id, said, 'spokój');
+    this.idlers.glance(p, dt, t, C);
   }
   // Ulotki: zagaduje przechodzących; jedni biorą, inni odwracają głowę.
   hand(p, dt, t, C, said) {
@@ -189,7 +192,8 @@ export class Patelnia {
   begin(dt, t, C) {
     const night = worldUniforms.uNight.value > 0.5, d = Math.hypot(C.x - this.x, C.z - this.z, (C.y - Y) * 0.5); if (night !== this.night) { this.night = night; for (const s of this.solids) s.off = night; }
     this.on = !night && d < NEAR * Math.max(1, this.pool.far ?? 1) && Y <= this.pool.roof && !this.pool.out?.(this.x, Y, this.z); this.group.visible = this.on; const K = (this.kto = {}); for (const p of this.idlers.people) if (p.spot?.rola && p.live) K[p.spot.id] = p;
-    if (!this.on) { for (const p of this.idlers.people) if (p.ruch && p.talk === p.ruch.talk) p.talk = null; for (const a of this.ludzie) a.live = false; if (this.dary.size) this.dary.clear(); return; } this.beat(t);
+    if (!this.on) { for (const p of this.idlers.people) if (p.ruch && p.talk === p.ruch.talk) p.talk = null; for (const a of this.ludzie) a.live = false; if (this.dary.size) this.dary.clear(); this.muzyka = null; return; } this.beat(t); this.rep.step(dt);
+    { const g = K.grajek; if (!g) this.muzyka = null; else { const m = (this.muzyka ??= { rep: this.rep, pod: false }); m.x = g.x; m.y = Y + 0.9; m.z = g.z; m.glos = this.glos.grajek > t ? 0.3 : this.faza === 'mowi' ? 0.45 : 1; } } // cichnie, gdy sam mówi albo przemawia mówca
   }
   // Po ruchu osób: rzeczy w dłoniach, kartki, moneta, miech.
   end(dt, t) {
@@ -199,7 +203,7 @@ export class Patelnia {
       if (s.rzecz === 'plakat' || s.rzecz === 'flaga') { const h = this.grip(p, 1), y = h[1], sway = 0.05 * Math.sin(t * 1.3 + p.shift * 5); if (s.rzecz === 'plakat') { this.cell(this.plakat, n, s.h); this.put(this.plakat, n++, h[0], y + 0.8, h[2], p.ang, sway * 0.5, sway); } else this.put(this.flaga, f++, h[0], y + 1.25, h[2], p.ang + 1.9 + 0.35 * Math.sin(t * 0.7 + p.shift), 0, sway); }
       else if (s.rzecz === 'tablica') { const a = [...this.grip(p, 1)], b = this.grip(p, -1); this.cell(this.tablica, m, s.h); this.put(this.tablica, m++, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.06, (a[2] + b[2]) / 2, p.ang); }
       else if (s.rzecz === 'ulotki') { for (const [side, tilt] of [[1, 1.0], [-1, 1.45], [-1, 1.5]]) { const h = this.grip(p, side, 0.76); this.put(this.papier, k++, h[0], h[1] + (tilt > 1.47 ? 0.03 : 0.02), h[2], p.ang, tilt); } }
-      else if (s.rzecz === 'akordeon' && !p.dodge?.view) { const c = Math.cos(p.ang), q = Math.sin(p.ang), A = this.akordeon; this.miech.value = (0.17 + 0.12 * MIECH(t / CLIPS.akordeon.dur + p.shift)) * p.tall; A.position.set(p.x + c * 0.26 * p.tall, p.y + 0.9 * p.tall, p.z + q * 0.26 * p.tall); A.rotation.set(0, -p.ang, 0.06); A.visible = true; }
+      else if (s.rzecz === 'akordeon' && !p.dodge?.view) { trzymaj(p, this.akordeon, this.miech, p.miech ?? 0); this.akordeon.visible = true; }
     }
     // Ulotki u przechodniów: część trafia do kosza, część na ziemię, reszta znika razem z człowiekiem.
     const [bx, bz] = (this.kosz ??= toWorld(...KOSZ)); for (const [a, g] of this.dary) {

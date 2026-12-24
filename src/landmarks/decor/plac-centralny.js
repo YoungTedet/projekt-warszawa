@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import earcut from 'earcut';
 import { NOISE } from '../../world/noise.js';
 import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
-import { MeshBuilder, polygon } from '../../world/geometry.js';
+import { MeshBuilder, polygon, ribbon } from '../../world/geometry.js';
 import { inPolygon, bounds } from '../../geo/polygon.js';
-import { PAVING, FOUNTAIN, SLABS, BEDS } from './plac-centralny-dane.js';
+import { PAVING, FOUNTAIN, SLABS } from './plac-centralny-dane.js';
 import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS, hoarding, HOARD_H } from '../muzeum-sztuki.js';
 import { MEBLE } from '../plac-meble.js';
 import { Carver } from './rzezbiarz.js';
@@ -71,6 +71,12 @@ const PAVE = `
   col *= 1. + (nHash(floor(gp * 55.)) - 0.5) * 0.10 * fade(55.); col *= 1. - 0.12 * smoothstep(0.62, 0.8, nFbm(gp * 0.7 + 5.));`;
 const WATER = `${GREEN_SLABS('0.02')} col *= 1.15; float wetness = film(gp); col *= 1. - 0.35 * smoothstep(0., 0.5, wetness);`;
 const EARTH = `float a = nFbm(gp * 0.09), b = nFbm(gp * 0.8); col = mix(vec3(0.30, 0.235, 0.16), vec3(0.42, 0.36, 0.27), a) * (0.72 + 0.5 * b); col *= 1. - 0.22 * smoothstep(0.42, 0.5, abs(fract(lp.x * 0.09 + nVal(gp * 0.2)) - 0.5)) * fade(1.);`;
+// Kora: cztery warstwy podłużnych kawałków, każdy pod własnym kątem, na ciemnej ziemi.
+const BARK = `vec3 dirt = vec3(0.050, 0.035, 0.024) * (0.75 + 0.5 * nFbm(gp * 1.3)); col = dirt;
+  for (int i = 0; i < 4; i++) { float fi = float(i); float r = 0.35 + fi * 0.77; vec2 q = mat2(cos(r), sin(r), -sin(r), cos(r)) * (gp + 0.05 * (vec2(nVal(gp * 6. + fi), nVal(gp * 6. + 40. + fi)) - 0.5)) * (14. + 5. * fi) + fi * 7.3; vec2 c = floor(q); float h = nHash(c + fi * 13.), a = 6.283 * nHash(c + fi * 5. + 31.); vec2 f = fract(q) - 0.5 - 0.22 * (vec2(h, fract(h * 17.)) - 0.5); f = mat2(cos(a), -sin(a), sin(a), cos(a)) * f;
+    float len = 0.26 + 0.13 * fract(h * 7.7), wid = 0.09 + 0.07 * fract(h * 3.3), on = step(0.18, h) * (1. - smoothstep(0.8, 1., max(abs(f.x) / len, abs(f.y) / wid + 0.25 * abs(f.x) / len)));
+    col = mix(col, mix(vec3(0.055, 0.036, 0.025), vec3(0.150, 0.098, 0.064), fract(h * 11.3)) * (0.8 + 0.8 * (f.y / wid * 0.5 + 0.3)), on); }
+  col = mix(vec3(0.082, 0.054, 0.036), col, fade(14.)) * (0.82 + 0.36 * nVal(gp * 0.9));`;
 // Wykop pod teatr: ziemia nie zasłania, więc widok w dół liczymy promieniem w siatce pól o różnej głębokości (stropy, płyta fundamentowa).
 // Dwa miesiące przed końcem robót podziemnych: narożniki dochodzą do poziomu terenu, środek jest jeszcze na dnie. Układ pól umowny.
 const PITBOX = { u: [-127, -66], v: [-23, 31], n: [8, 7] };
@@ -115,8 +121,12 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
   // Cienka warstwa wody pośrodku posadzki, o rozmytym brzegu.
   water.onBeforeCompile = (sh) => { wc(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', `float film(vec2 p){ vec2 q = mat2(0.342, -0.9397, 0.9397, 0.342) * (p - vec2(${fc.map(F)})); float e = length(max(abs(q) - vec2(3.2, 8.6), 0.)) - 1.9 + (nFbm(p * 0.35) - 0.5) * 1.6; return 1. - smoothstep(-0.15, 0.25, e); }\nvoid main() {`); };
   out.push(flatMesh([[fr]], water, -38.5));
-  const gravel = `col = vec3(0.50, 0.49, 0.465) * (0.72 + 0.5 * mix(0.5, nHash(floor(gp * 42.)), fade(42.))) * (0.9 + 0.2 * nFbm(gp * 0.8)); col = mix(col, vec3(0.20, 0.17, 0.12), 0.35 * smoothstep(0.52, 0.66, nFbm(gp * 0.55 + 3.)));`;
-  if (MEBLE.beds.length) out.push(flatMesh(MEBLE.beds, groundMaterial('żwir', gravel, worldUniforms), -45.75));
+  // Rabaty górnego placu: kora i ziemia w granitowym obrzeżu; rośliny ustawia data/rabaty.js.
+  if (MEBLE.beds.length) {
+    out.push(flatMesh(MEBLE.beds, groundMaterial('kora', BARK, worldUniforms), -45.75));
+    const rim = new MeshBuilder(), white = new THREE.Color(1, 1, 1); for (const r of MEBLE.beds.flat()) ribbon(rim, [...r, r[0]], 0.12, white);
+    const m = new THREE.Mesh(rim.build(), groundMaterial('obrzeże', `col = vec3(0.235, 0.232, 0.225) * (0.86 + 0.28 * nVal(gp * 1.1)) * (1. + 0.3 * (nVal(gp * 70.) - 0.5) * fade(70.));`, worldUniforms)); m.renderOrder = -45.74; m.receiveShadow = true; out.push(m);
+  }
   // --- budowa TR: ziemia, wykop, parkan, żurawie ---
   out.push(flatMesh([[SITE]], groundMaterial('ziemia', EARTH, worldUniforms), -45.7));
   const T = new Carver({ ...TRIBUNE, x: 151, z: -48 });
@@ -243,22 +253,6 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     // Jaśniejsze czoła stopni i obrzeża donic.
     for (const [a, b, v0, v1, y] of TRYB.beds) { const R = 0x9a978f, m = 0.28; q.box(a, b, v0, v0 + m, y, y + 0.05, R); q.box(a, b, v1 - m, v1, y, y + 0.05, R); q.box(a, a + m, v0 + m, v1 - m, y, y + 0.05, R); q.box(b - m, b, v0 + m, v1 - m, y, y + 0.05, R); q.box(a + m, b - m, v0 + m, v1 - m, y, y + 0.02, 0x4a4036); }
   }
-
-  // --- byliny: rabaty przy muzeum, w pasie przed trybuną i w donicach ---
-  const spots = [], put = (x, z, s, y = 0) => spots.push([x, y, z, s]);
-  for (const f of BEDS) { const r = ring(f), [x0, z0, x1, z1] = bounds(r); for (let x = x0; x < x1; x += 0.62) for (let z = z0; z < z1; z += 0.62) { const a = x + (rand() - 0.5) * 0.5, b = z + (rand() - 0.5) * 0.5; if (inPolygon(a, b, [r])) put(a, b, 0.75 + rand() * 0.7); } }
-  for (const r of MEBLE.beds) { const [x0, z0, x1, z1] = bounds(r[0]); for (let x = x0 + 0.3; x < x1; x += 0.62) for (let z = z0 + 0.3; z < z1; z += 0.62) { const a = x + (rand() - 0.5) * 0.4, b = z + (rand() - 0.5) * 0.4; if (Math.sin(a * 0.9 + Math.sin(b * 0.7) * 2) + Math.sin(b * 1.1 + a * 0.3) > -0.35 && rand() > 0.25 && inPolygon(a, b, r)) put(a, b, 0.5 + rand() * 0.75); } }
-  { const q = new Carver(TRIBUNE), W = (u, v, s, y) => put(...q.world(u, v), s, y); for (let u = -9; u < 4.8; u += 0.45) if (rand() > 0.4) { W(u + rand() * 0.3, -4.95 - rand() * 0.3, 0.7 + rand() * 0.8, 0); if (rand() < 0.25) for (let k = 0; k < 4; k++) W(u + (rand() - 0.5) * 0.35, -4.78, 0.7 + rand() * 0.4, 0.35 + k * 0.32); } // pnącza na ścianie od Marszałkowskiej
-    for (const [a, b, c, d, y] of TRYB.beds) for (let u = a + 0.5; u < b - 0.4; u += 0.55) for (let v = c + 0.42; v < d - 0.35; v += 0.55) if (rand() > 0.18) W(u + (rand() - 0.5) * 0.3, v + (rand() - 0.5) * 0.2, 0.8 + rand() * (y > 2 ? 1.5 : 0.9), y); }
-  const p = [], cl = [], tone = new THREE.Color(); // kępa: osiem dwustronnych źdźbeł i kilka kwiatów
-  const tri = (a, b, c, k) => { p.push(...a, ...b, ...c, ...a, ...c, ...b); for (let i = 0; i < 6; i++) cl.push(k.r, k.g, k.b); };
-  for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.10 + 0.24 * ((i * 0.37) % 1), h = 0.34 + 0.26 * ((i * 0.61) % 1), w = 0.075, cx = Math.cos(a), cz = Math.sin(a); tone.setHSL(0.23 + 0.05 * ((i * 0.7) % 1), 0.42, 0.20 + 0.10 * ((i * 0.43) % 1)); tri([cx * 0.05 - cz * w, 0, cz * 0.05 + cx * w], [cx * 0.05 + cz * w, 0, cz * 0.05 - cx * w], [cx * r * 1.7, h, cz * r * 1.7], tone); }
-  for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.4, x = Math.cos(a) * 0.2, z = Math.sin(a) * 0.2, y = 0.52 + i * 0.05; tone.setRGB(0.62, 0.58, 0.54); if (i > 1) continue; tri([x - 0.035, y, z], [x + 0.035, y, z + 0.02], [x, y + 0.09, z + 0.02], tone); tri([x, y, z - 0.035], [x + 0.02, y, z + 0.035], [x, y + 0.08, z], tone); }
-  const tuft = new THREE.BufferGeometry(); tuft.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); tuft.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); tuft.computeVertexNormals();
-  { const N = tuft.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, N.getX(i) * 0.3, 0.95, N.getZ(i) * 0.3); }
-  const beds = new THREE.InstancedMesh(tuft, propMaterial, spots.length), o = new THREE.Object3D(), TINT = [0xffffff, 0xd9c7f2, 0xf3e6b0, 0xe8c4d6, 0xe2f0d0].map((c) => new THREE.Color(c));
-  spots.forEach(([x, y, z, s], i) => { o.position.set(x, y, z); o.rotation.y = rand() * 6.28; o.scale.setScalar(s); o.updateMatrix(); beds.setMatrixAt(i, o.matrix); beds.setColorAt(i, TINT[Math.floor(rand() * TINT.length)]); });
-  beds.receiveShadow = true; beds.computeBoundingSphere(); out.push(beds);
 
   const yard = B.mesh(propMaterial); yard.name = 'plac budowy'; yard.userData.lod = { at: 170, near: yard.geometry, far: null }; yard.boundingSphere = yard.geometry.boundingSphere;
   out.push(yard, G.mesh(propMaterial), L.mesh(lampMaterial));

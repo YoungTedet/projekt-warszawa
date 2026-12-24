@@ -11,6 +11,8 @@ export function PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }) {
   const stick = (P, up) => ({ ...P, armR: { to: [0.29, 1.32 + up, 0.05], pole: [-0.2, -1, 0.6], handM: palm(R, [0.35, 0.35, -0.85], [0.6, 0, 0.3]) }, armL: { to: [0.28, 1.05 + up, -0.05], pole: [-0.3, -1, -0.6], handM: palm(L, [0.35, 0.2, 0.9], [0.6, 0, -0.3]) } });
   const board = (P, up) => ({ ...P, ...Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [0.15, 1.8 + up, s * 0.31], pole: [0.1, -0.6, s], handM: palm(s, [0.1, 1, 0], [0, 0, -s]) }])) });
   const offer = (dur, reach) => loop(dur, 26, (t) => { const P = stand(t, { shift: 0.5 }), q = reach * clamp(1.6 * S(TAU * 2 * t)); return { ...P, spine: [-0.1 * q, 0.03 + 0.1 * q, 0], armR: { to: [lerp(0.27, 0.47, q), lerp(1.06, 1.2, q), 0.13], pole: [-0.5, -1, 0.4], handM: palm(R, [0.95, 0.1, -0.15], [-0.1, 0.7, -0.7]) }, armL: { to: [0.2, 1.05, -0.1], pole: [-0.5, -1, -0.6], handM: palm(L, [0.65, 0.05, 0.75], [0, 1, 0]) } }; });
+  const squeeze = (press) => loop(3.2, 28, (t) => { const P = sit(t, { lean: 0.02, spread: 0.17 }), w = 0.17 + 0.12 * MIECH(t), a = TAU * t, k = 0.022 * press; return { ...P, spine: [0.05 * S(a), 0.06, 0.05 * S(a)], head: [0.25 * S(a), 0.14 + 0.05 * S(a * 2), 0.09 * S(a)],
+    armR: { to: [0.29 - k * 0.5, 0.95 - k, w + 0.045], pole: [-0.5, -0.4, 1], handM: palm(R, [0.75, -0.55 - 0.18 * press, -0.25], [0, -0.1, -1]) }, armL: { to: [0.27, 0.92 + k * 0.6, -w - 0.05], pole: [-0.5, -0.4, -1], handM: palm(L, [0.8, -0.45, 0.2], [0, -0.1, 1]) } }; });
   return {
     mowa: speech(6, (t) => gesture(t, 0, 1.05, R), { n: 40 }),
     mowaPiesc: speech(3.2, (t, q) => ({ to: [0.2 + 0.08 * q, 1.6 + 0.1 * q, 0.28], pole: [-0.1, -0.7, 1], handM: palm(R, [0.2 + 0.2 * q, 1, 0], [0.2, 0, -1]) }), { beat: 5, lean: 0.06 }),
@@ -22,7 +24,6 @@ export function PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }) {
     transparent: loop(9, 20, (t) => board(stand(t, { shift: 0.5, width: 0.12 }), 0.02 * S(TAU * 2 * t))),
     transparentHej: loop(2.4, 24, (t) => board(stand(t, { shift: 0.2, width: 0.13 }), 0.03 + 0.035 * S(TAU * 3 * t))),
     ulotka: offer(3.2, 1), ulotkaCzeka: offer(8, 0.25),
-    akordeon: loop(3.2, 40, (t) => { const P = sit(t, { lean: 0.02, spread: 0.17 }), w = 0.17 + 0.12 * MIECH(t), a = TAU * t, k = 0.012 * S(a * 8); return { ...P, spine: [0.05 * S(a), 0.06, 0.05 * S(a)], head: [0.25 * S(a), 0.14 + 0.05 * S(a * 2), 0.09 * S(a)],
-      armR: { to: [0.29, 0.94 + k, w + 0.045], pole: [-0.5, -0.4, 1], handM: palm(R, [0.75, -0.55, -0.25], [0, -0.1, -1]) }, armL: { to: [0.27, 0.92 - k, -w - 0.05], pole: [-0.5, -0.4, -1], handM: palm(L, [0.8, -0.45, 0.2], [0, -0.1, 1]) } }; }),
+    akordeon: squeeze(0), akordeonGra: squeeze(1), // faza = rozciągnięcie miecha według nagrania (grajkowie.js), drugi klip = palce wciśnięte
   };
 }

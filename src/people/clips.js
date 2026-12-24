@@ -1,6 +1,6 @@
 // Ruchy postaci zapisane jako klatki macierzy kości. Chód jest liczony z toru stopy, więc stopa w podporze stoi w miejscu.
-import { PATELNIA_RUCHY } from './patelnia-ruchy.js';
 import { solve, cross, norm, BONES, ROW } from './rig.js';
+import { PATELNIA_RUCHY } from './patelnia-ruchy.js';
 
 const PI = Math.PI, TAU = PI * 2, S = Math.sin, C = Math.cos, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t), ramp = (a, b, t) => ease(clamp((t - a) / (b - a))), lerp = (a, b, t) => a + (b - a) * t;
 const L = -1, R = 1;
@@ -35,6 +35,8 @@ function gait({ stride = 1.42, swing = 0.34, sway = 1, width = 0.055, lean = 0.0
 const phoneR = (y = 1.2, x = 0.3) => ({ to: [x, y, 0.06], pole: [-0.35, -1, 0.35], handM: palm(R, [0.55, 0.62, -0.45], [-0.72, 0.6, 0.1]) });
 const pocket = (s) => ({ to: [0.03, 0.925, s * 0.205], pole: [-1, -0.1, s * 0.75], handM: palm(s, [0.42, -1, -s * 0.1], [0, 0.05, -s]) });
 const strapR = { to: [0.135, 1.3, 0.125], pole: [-0.3, -1, 0.5], handM: palm(R, [0.1, 0.75, -0.6], [-0.8, 0.1, -0.5]) };
+const strap = (s, u) => ({ to: [0.15, 1.165 + 0.005 * C(2 * TAU * u), s * 0.165], pole: [-0.35, -1, s * 0.5], handM: palm(s, [0.02, 1, -s * 0.16], [-0.85, 0, -s * 0.4]) }); // dłoń na szelce plecaka
+const behind = () => ({ armR: { to: [-0.135, 0.955, 0.04], pole: [-0.6, -0.2, 1], handM: palm(R, [0, -0.35, -1], [1, 0, 0]) }, armL: { to: [-0.17, 0.935, -0.03], pole: [-0.6, -0.2, -1], handM: palm(L, [0, -0.35, 1], [1, 0, 0]) } }); // dłonie splecione z tyłu
 const ear = { to: [0.095, 1.455, 0.147], pole: [0.15, -1, 0.35], handM: palm(R, [-0.38, 0.92, -0.05], [0.1, 0, -1]) };
 const cupR = (y, x = 0.3) => ({ to: [x, y, 0.1], pole: [-0.5, -1, 0.35], handM: palm(R, [0.75, 0.1, -0.55], [-0.5, 0, -0.85]) });
 
@@ -89,6 +91,31 @@ export const LEAPS = {
   stum: { dur: 1.3, lead: [0.09, 0.31], trail: [0.12, 0.35], lift: 0.12, jump: 0.05, s: (t) => push(t, 0.03, 0.40), a: 0.12, b: 0.31 },
 };
 for (const k of ['tow', 'led', 'cart']) LEAPS[k] = LEAPS.step;
+// Odmiany: droga stóp jak w `step` albo `hop`, a ciało i ręce z MOVES. Odmiana bez drogi (STAY) dzieje się w miejscu.
+for (const [k, base, dur] of [['spin', 'hop', 1.0], ['cover', 'hop', 1.05], ['shield', 'hop', 0.95], ['dash', 'hop', 0.8], ['drop', 'hop', 1.0], ['trip', 'hop', 1.35], ['tiptoe', 'step', 0.8], ['heart', 'step', 1.15], ['pull', 'step', 0.7], ['pulled', 'step', 0.7], ['wall', 'step', 0.85]]) LEAPS[k] = { ...LEAPS[base], dur, rows: 20, move: k };
+export const STAY = { flinch: 1.0, squat: 1.3, jump: 0.85, vault: 0.8, suck: 1.1 };
+// Ręka ustawiona względem klatki piersiowej (punkt w układzie stojącej postaci, z na zewnątrz), wchodzi z wagą q z opuszczonej.
+const reach = (P, s, q, [x, y, z], pole = [-0.5, -0.8, 0.7], hand = [0.15, 0.2]) => { P[s > 0 ? 'armR' : 'armL'] = { to: [lerp(0.04, x, q), lerp(0.885, y, q), s * lerp(0.235, z, q)], pole: [lerp(-1, pole[0], q), lerp(-0.2, pole[1], q), s * lerp(0.4, pole[2], q)], local: true, hand }; };
+const both = (P, q, to, pole, hand) => { reach(P, R, q, to, pole, hand); reach(P, L, q, to, pole, hand); };
+const bend = (P, d, spine, chest, head) => { P.hip[1] -= d; P.spine[1] += spine; P.chest[1] += chest; P.head[1] += head; };
+const heels = (P, p, lift = 0) => { for (const n of ['footL', 'footR']) { const f = P[n], b = rot([-BALL[0], -BALL[1]], p); P[n] = { ...f, p: [f.p[0] + BALL[0] + b[0], Math.max(f.p[1] - 0.085, 0) + b[1] + lift, f.p[2]], pitch: p }; } };
+const MOVES = {
+  spin(P, t) { const q = bump(t, 0.02, 0.2, 0.5, 0.95); reach(P, R, q, [0.16, 1.36, 0.60], [-0.6, -0.5, 0.6]); reach(P, L, q, [0.02, 1.22, 0.56], [-0.8, -0.4, 0.5]); P.chest[0] += 0.35 * bump(t, 0, 0.15, 0.3, 0.6); P.head[0] += 0.3 * bump(t, 0.05, 0.3, 0.6, 1); },
+  cover(P, t) { const q = bump(t, 0, 0.16, 0.66, 1); bend(P, 0.10 * q, 0.22 * q, 0.2 * q, 0.35 * q); both(P, q, [0.05, 1.66, 0.085], [0.75, -0.1, 0.75], [0.5, 0.4]); },
+  shield(P, t) { const q = bump(t, 0, 0.18, 0.6, 1); P.spine[1] -= 0.12 * q; P.chest[1] -= 0.06 * q; for (const [n, k] of [['armR', R], ['armL', L]]) P[n] = { to: [P.hip[0] + lerp(0.05, 0.47, q), P.hip[1] + lerp(-0.04, k > 0 ? 0.42 : 0.34, q), P.hip[2] + k * lerp(0.235, 0.19, q)], pole: [-0.3, -0.7, k * 0.8], handM: palm(k, [0.3 * (1 - q) + 0.02, lerp(-1, 1, ease(q)) || 0.01, k * 0.12], [q, 0, -k * (1 - q) - 0.01]) }; },
+  dash(P, t) { const q = bump(t, 0, 0.15, 0.6, 1), w = S(TAU * (t * 1.6 + 0.1)); P.spine[1] += 0.14 * q; P.chest[1] += 0.08 * q; P.chest[0] += 0.22 * q * w; for (const [n, k] of [['armR', R], ['armL', L]]) P[n] = { swing: k * w * 0.95 * q, out: 0.1 + 0.1 * q, elbow: 0.24 + 1.3 * q, twist: 0.2, hand: [0.4 * q, 0.2] }; },
+  drop(P, t) { const q = bump(t, 0, 0.12, 0.45, 0.95); reach(P, R, q, [0.36, 1.3, 0.42], [-0.5, -0.7, 0.7], [-0.2, 0.2]); reach(P, L, bump(t, 0.1, 0.35, 0.7, 1), [0.17, 1.42, 0.02], [-0.1, -1, 0.6], [0.4, 0.3]); P.head[1] += 0.18 * bump(t, 0.4, 0.6, 0.8, 1); },
+  trip(P, t) { const q = bump(t, 0.28, 0.48, 0.6, 0.96), w = S(TAU * 2.4 * t) * bump(t, 0.1, 0.3, 0.6, 0.95); P.pelvis[1] += 0.42 * q; bend(P, 0.13 * q, 0.35 * q, 0.2 * q, -0.45 * q); reach(P, R, bump(t, 0.05, 0.25, 0.75, 1), [0.36, 1.42 + 0.16 * w, 0.40], [-0.5, -0.6, 0.7]); reach(P, L, bump(t, 0.05, 0.25, 0.75, 1), [0.32, 1.38 - 0.16 * w, 0.44], [-0.5, -0.6, 0.7]); },
+  tiptoe(P, t) { const q = bump(t, 0, 0.2, 0.75, 1); heels(P, 0.62 * q); P.hip[1] += 0.045 * q; P.spine[1] -= 0.05 * q; both(P, q, [0.13, 1.44, 0.33], [-0.4, -1, 0.5], [-0.5, 0.2]); },
+  heart(P, t) { const q = bump(t, 0, 0.3, 0.85, 1.4); bend(P, 0.05 * q, 0.16 * q, 0.1 * q, 0.02); reach(P, R, q, [0.155, 1.265, -0.045], [-0.2, -0.7, 0.9], [0.1, 0.3]); reach(P, L, bump(t, 0, 0.25, 0.6, 1), [0.2, 1.1, 0.42], [-0.7, -0.6, 0.5]); },
+  pull(P, t) { const q = bump(t, 0, 0.2, 0.7, 1); P.spine[2] -= 0.12 * q; P.chest[0] -= 0.25 * q; P.head[0] -= 0.4 * q; reach(P, R, q, [0.12, 1.12, 0.44], [-0.6, -0.8, 0.4]); reach(P, L, q, [0.2, 1.24, 0.34], [-0.6, -0.6, 0.6]); },
+  pulled(P, t) { const q = bump(t, 0.06, 0.3, 0.7, 1); P.spine[2] -= 0.2 * q; P.chest[0] += 0.3 * q; P.head[2] += 0.18 * q; reach(P, L, q, [0.16, 1.2, 0.46], [-0.5, -0.9, 0.3]); reach(P, R, q, [0.05, 1.15, 0.5], [-0.8, -0.4, 0.5]); },
+  wall(P, t, ax, az) { const q = bump(t, 0.25, 0.6, 0.94, 1.5); if (az) { const s = az > 0 ? R : L; P.spine[2] += 0.1 * q * s; reach(P, s, q, [0.08, 1.36, 0.50], [-0.7, -0.6, 0.3], [-1.1, 0]); reach(P, -s, 0.6 * q, [0.16, 1.2, 0.12]); } else if (ax > 0) { P.spine[1] += 0.12 * q; both(P, q, [0.5, 1.4, 0.18], [-0.2, -0.8, 0.8], [-1.1, 0]); } else both(P, q, [-0.17, 1.02, 0.33], [-0.8, 0, 0.7], [0.4, 0]); },
+};
+// W miejscu: przysiad z rękami na głowie, podskok, przeskok nad samą deską, wciągnięty brzuch na palcach.
+function squat(t) { const q = bump(t, 0, 0.2, 0.68, 1), P = stand(0, { shift: 0, width: lerp(0.105, 0.14, q) }); P.hip = [P.hip[0] - 0.13 * q, P.hip[1] - 0.36 * q, 0]; P.pelvis = [0, 0.36 * q, 0]; P.spine = [0, 0.02 + 0.3 * q, 0]; P.chest = [0, 0.16 * q, 0]; P.head = [0, 0.04 + 0.2 * q, 0]; both(P, q, [0.05, 1.66, 0.085], [0.75, -0.1, 0.75], [0.5, 0.4]); return P; }
+const jumping = (h, tuck, up) => (t) => { const P = stand(0, { shift: 0 }), u = clamp((t - 0.24) / 0.42), a = 4 * u * (1 - u), dip = bump(t, 0, 0.14, 0.16, 0.27) + bump(t, 0.62, 0.74, 0.76, 1), k = ease(clamp(a * 1.5)); P.hip = [P.hip[0] - 0.03 * dip, P.hip[1] - 0.12 * dip + h * a, 0]; for (const n of ['footL', 'footR']) P[n] = { ...P[n], p: [P[n].p[0] + 0.06 * k, P[n].p[1] + h * a + tuck * k, P[n].p[2]], pitch: 0.4 * a }; P.pelvis = [0, 0.12 * dip + 0.15 * k * (tuck > 0.15), 0]; P.spine = [0, 0.02 + 0.12 * dip + 0.1 * k, 0]; P.head = [0, 0.05 + 0.2 * k * (tuck > 0.15), 0]; both(P, bump(t, 0.12, 0.36, 0.55, 0.95), up, [-0.4, -0.7, 0.7]); return P; };
+function suck(t) { const q = bump(t, 0, 0.2, 0.72, 1), P = stand(0, { shift: 0, width: lerp(0.105, 0.06, q) }); heels(P, 0.55 * q); P.hip = [P.hip[0] - 0.035 * q, P.hip[1] + 0.04 * q, 0]; P.pelvis = [0, -0.1 * q, 0]; P.spine = [0, 0.02 + 0.1 * q, 0]; P.chest = [0, -0.1 * q, 0]; P.head = [0, 0.05 + 0.24 * q, 0]; both(P, q, [0.1, 1.64, 0.27], [-0.1, -0.6, 1], [-0.2, 0.2]); return P; }
 function leap(kind, ax, az) {
   const K = LEAPS[kind], first = az > 0 || ax > 0 ? 'footR' : 'footL', make = (D) => (t) => {
     const P = stand(0, { shift: 0 }), hop = K.jump ? 1 : 0, s = K.s(t), sway = kind === 'stum' ? S(TAU * 1.5 * clamp((t - 0.32) / 0.68)) * (1 - ramp(0.4, 1, t)) : 0, over = 0.05 * hop * bump(t, 0.4, 0.55, 0.62, 0.95) + 0.05 * sway;
@@ -103,11 +130,12 @@ function leap(kind, ax, az) {
       P[n] = { to: [hx + lerp(0.05, 0.20, q), y + lerp(-0.045, 0.70, q), hz + k * lerp(0.235, 0.40, S(PI * Math.min(q, 0.75) * 0.66))], pole: [lerp(-1, -0.35, q), lerp(-0.2, -0.8, q), k * lerp(0.4, 1, q)], handM: palm(k, [0.25 * (1 - q) + 0.12, lerp(-1, 1, ease(clamp(q * 1.6 - 0.2))) || 0.01, k * 0.35], [q, 0, -k * (1 - 0.8 * q)]) };
     }
     if (kind === 'tow') P.armR = { ...TOW, to: [hx + TOW.to[0], TOW.to[1], hz + TOW.to[2]] }; if (kind === 'led') P.armR = { to: [hx + 0.24, 1.0, hz + 0.26], pole: [-0.7, -1, 0.3], handM: palm(R, [0.9, -0.35, 0.1], [0, -0.2, -1]) };
+    MOVES[K.move]?.(P, t, ax, az);
     return P;
   };
   return { dur: K.dur, n: hopRows(kind), pose: make(LEAP), low: make(0), once: true };
 }
-const hopRows = (k) => (LEAPS[k].jump ? 40 : 24);
+const hopRows = (k) => (LEAPS[k].rows ? LEAPS[k].rows : LEAPS[k].jump ? 40 : 24);
 const guard = (P, q, x, y) => { for (const [n, k] of [['armR', R], ['armL', L]]) P[n] = { to: [lerp(x - 0.12, x + 0.10, q), lerp(y - 0.5, y, q), k * lerp(0.235, 0.10, q)], pole: [-0.4, -1, k * 0.6], handM: palm(k, [0.2 * (1 - q) + 0.1, lerp(-1, 1, ease(q)) || 0.01, -k * 0.15 * q], [q, 0, -k * (1 - q) - 0.01]) }; return P; };
 // Skulenie w miejscu (stojąc) i odchylenie z podkurczeniem nóg (siedząc).
 function flinch(t) { const q = bump(t, 0, 0.2, 0.55, 1), P = stand(0, { shift: 0 }); P.hip = [P.hip[0] - 0.05 * q, P.hip[1] - 0.10 * q, P.hip[2]]; P.pelvis = [0, 0.1 * q, 0]; P.spine = [0.18 * q, 0.02 + 0.22 * q, 0]; P.chest = [0.15 * q, 0.16 * q, 0]; P.head = [0.1 * q, 0.04 + 0.22 * q, 0]; return guard(P, q, 0.24, 1.40); }
@@ -120,6 +148,18 @@ export const DEFS = {
   walkM: walk({}), walkW: walk({ stride: 1.3, sway: 1.55, width: 0.03, swing: 0.3, elbow: 0.22, lean: 0.03 }), brisk: walk({ stride: 1.56, swing: 0.44, lean: 0.09, elbow: 0.5 }),
   stroll: walk({ stride: 1.16, swing: 0.2, lean: 0.015, width: 0.07, elbow: 0.18 }), old: walk({ stride: 0.94, swing: 0.16, stoop: 1, width: 0.08, lift: 0.045, toe: 0.16, elbow: 0.4, head: [0, 0.12, 0] }),
   kid: walk({ stride: 1.3, swing: 0.5, sway: 0.7, lift: 0.1, elbow: 0.5, bounce: 1.2 }),
+  // style chodu (chody.js)
+  rush: walk({ stride: 1.64, swing: 0.5, lean: 0.13, elbow: 0.85, toe: 0.38, lift: 0.085, width: 0.045, head: [0, 0.0, 0] }),
+  tired: walk({ stride: 1.12, swing: 0.13, sway: 1.35, stoop: 0.55, lift: 0.05, toe: 0.2, elbow: 0.12, width: 0.07, bounce: 0.8, head: [0, 0.2, 0.02] }),
+  loose: walk({ stride: 1.38, swing: 0.44, sway: 1.5, width: 0.08, elbow: 0.1, bounce: 1.35, lean: 0.0, head: [0, -0.03, 0], over: (P, u, c, s) => ({ headAbs: [0.02 * c, -0.02 + 0.03 * C(2 * TAU * u), 0.035 * s] }) }),
+  wide: walk({ stride: 1.34, swing: 0.28, sway: 0.7, width: 0.1, elbow: 0.42, lean: 0.02, over: (P) => ({ armR: { ...P.armR, out: 0.27, twist: 0.32 }, armL: { ...P.armL, out: 0.27, twist: 0.32 } }) }),
+  prim: walk({ stride: 1.08, swing: 0.12, sway: 0.6, width: 0.035, elbow: 0.2, lean: 0.0, lift: 0.055, toe: 0.24, bounce: 0.7, head: [0, -0.03, 0] }),
+  heels: walk({ stride: 1.1, swing: 0.27, sway: 2.0, width: 0.008, elbow: 0.3, lean: -0.01, lift: 0.06, toe: 0.2, bounce: 0.8, head: [0, -0.03, 0] }),
+  pocketOne: walk({ stride: 1.3, swing: 0.3, sway: 1.1, elbow: 0.2, over: () => ({ armL: pocket(L) }) }),
+  straps: walk({ stride: 1.28, swing: 0.2, lean: 0.075, over: (P, u) => ({ armR: strap(R, u), armL: strap(L, u) }) }),
+  tourist: walk({ stride: 1.14, swing: 0.2, lean: 0.0, width: 0.065, elbow: 0.2, head: [0, -0.10, 0], over: (P, u) => ({ armR: strap(R, u) }) }),
+  oldBack: walk({ stride: 0.96, swing: 0.1, stoop: 0.8, width: 0.075, lift: 0.045, toe: 0.16, head: [0, 0.06, 0], over: () => behind() }),
+  stiff: walk({ stride: 0.86, swing: 0.13, sway: 1.7, stoop: 0.35, width: 0.095, lift: 0.035, toe: 0.1, elbow: 0.3, bounce: 0.6, head: [0, 0.05, 0] }),
   walkPhone: walk({ stride: 1.18, swing: 0.24, head: [0.04, 0.46, 0], over: (P, u) => ({ armR: phoneR(1.17 + 0.006 * C(2 * TAU * u)) }) }),
   walkCall: walk({ stride: 1.25, swing: 0.28, head: [0.1, 0.03, 0.08], over: () => ({ armR: ear }) }),
   walkPocket: walk({ stride: 1.3, swing: 0.2, sway: 1.2, over: () => ({ armL: pocket(L), armR: pocket(R) }) }),
@@ -169,8 +209,16 @@ export const DEFS = {
   strap: loop(11, 40, (t) => { const P = stand(t, { weight: -0.3, shift: 0.6, width: 0.13 }); return { ...P, armR: { to: [0.13, 1.83, 0.2], pole: [0.5, -0.4, 0.8], handM: palm(R, [0.15, 1, 0], [1, 0, 0]) } }; }),
   // przed deską i po niej
   ...Object.fromEntries(Object.keys(LEAPS).flatMap((k) => Object.entries(DIRS).map(([d, [x, z]]) => [k + d, leap(k, x, z)]))),
+  squat: { ...loop(STAY.squat, 28, squat), once: true }, suck: { ...loop(STAY.suck, 22, suck), once: true }, jump: { ...loop(STAY.jump, 26, jumping(0.17, 0.06, [0.1, 1.5, 0.42])), once: true }, vault: { ...loop(STAY.vault, 26, jumping(0.3, 0.2, [0.12, 1.4, 0.56])), once: true },
   flinch: { ...loop(1.0, 28, flinch), once: true }, sitFlinch: { ...loop(1.2, 32, sitFlinch), once: true },
   fist: loop(1.6, 40, (t) => { const P = stand(0, { shift: 0 }), q = S(TAU * 3 * t); return { ...P, spine: [-0.08, 0.06, 0], head: [0, -0.02, 0.03 * q], armR: { to: [0.27 + 0.03 * q, 1.52 + 0.05 * q, 0.24], pole: [-0.2, -1, 0.5], handM: palm(R, [0.3 + 0.15 * q, 1, 0], [0.2, 0, -1]) } }; }), // wygraża za deską
+  // reakcje po odskoku
+  temple: loop(1.8, 36, (t) => { const P = stand(0, { shift: 0 }), a = TAU * 3 * t; return { ...P, head: [0, 0.0, 0.1], armR: { to: [0.115 + 0.008 * C(a), 1.6 + 0.012 * S(a), 0.13], pole: [0.1, -1, 0.8], local: true, handM: palm(R, [-0.15, 0.55, -0.85], [-0.2, -0.8, -0.5]) } }; }), // palec w skroń
+  shoo: loop(1.5, 36, (t) => { const P = stand(0, { shift: 0 }), q = 0.5 - 0.5 * C(TAU * 2 * t); return { ...P, spine: [0.05, -0.02, 0], head: [0.14, -0.05, 0.05], armR: { to: [0.2 + 0.2 * q, 1.46 - 0.22 * q, 0.3 + 0.08 * q], pole: [-0.3, -1, 0.6], handM: palm(R, [0.6, 0.8 - 1.4 * q, 0.1], [0.75, -0.3 - 0.3 * q, -0.5]) } }; }), // machnięcie ręką
+  shrug: loop(1.9, 36, (t) => { const P = stand(0, { shift: 0 }), q = 0.75 + 0.25 * S(TAU * 2 * t); return { ...P, spine: [0, -0.03, 0], head: [0.1 * S(TAU * t), -0.04, 0.05], ...Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [0.27, 1.13 + 0.05 * q, s * (0.3 + 0.13 * q)], pole: [-0.6, -1, s * 0.25], up: 0.02 * q, handM: palm(s, [0.7, 0.15, s * 0.6], [0.15, 1, -s * 0.1]) }])) }; }), // rozłożone ręce
+  phew: loop(3, 40, (t) => { const P = stand(0, { shift: 0 }), b = S(TAU * 2 * t); return { ...P, spine: [0, 0.07 + 0.04 * b, 0], chest: [0, 0.05 - 0.03 * b, 0], head: [0.05 * S(TAU * t), 0.12, 0], armR: { to: [0.155, 1.26, -0.045], pole: [-0.2, -0.7, 0.9], local: true, hand: [0.1, 0.3] } }; }), // ręka na sercu, głębokie oddechy
+  gape: loop(2.6, 36, (t) => { const P = stand(0, { shift: 0 }); return { ...P, spine: [0, -0.02, 0], head: [0.1 * S(TAU * t), -0.03, 0], ...Object.fromEntries([['armL', L], ['armR', R]].map(([k, s]) => [k, { to: [0.06, 1.65, s * 0.1], pole: [0.2, -0.1, s], local: true, hand: [0.5, 0.4] }])) }; }), // złapał się za głowę
+  pick: { ...loop(1.7, 34, (t) => { const q = bump(t, 0, 0.38, 0.55, 1), P = stand(0, { shift: 0, width: lerp(0.105, 0.13, q) }); P.hip = [P.hip[0] - 0.16 * q, P.hip[1] - 0.36 * q, 0]; P.pelvis = [0, 0.6 * q, 0]; P.spine = [0, 0.02 + 0.35 * q, 0]; P.head = [0, 0.05 - 0.1 * q, 0]; reach(P, L, q, [0.2, 1.0, 0.14]); P.armR = { to: [lerp(0.04, 0.38, q), lerp(0.88, 0.1, q), 0.2], pole: [-0.6, -0.3, 0.6], hand: [0.3, 0.2] }; return P; }), once: true }, // podnosi telefon
   // siedzenie na krześle, ławce i murku (siedzisko 45 cm)
   sit: loop(11, 48, (t) => sit(t)),
   sitDown: { ...loop(1.5, 28, sitDown), once: true },

@@ -26,3 +26,17 @@ Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden p
 ## Niebo dnia
 
 `public/img/niebo-dzien.jpg`: „Kloofendal 48d Partly Cloudy (Pure Sky)”, Greg Zaal i Jarod Guest, Poly Haven, licencja CC0, <https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky>. Zmiany: z panoramy HDR 4096 × 2048 została górna połowa (4096 × 1024, JPG); słońce i poświata są wycięte i wypełnione barwą nieba wokół; jasności ściśnięte łagodną krzywą; zdjęcie jest odbarwione do połowy i rozjaśnione, a chmury nad horyzontem mają usunięty różowy odcień. Słońce na zdjęciu: 34,26° od środka, wysokość 47,9°.
+
+## Rośliny w rabatach
+
+`public/img/rosliny.webp` (0,4 MB, 1536 × 640, 3 × 2 karty): kępy ułożone i sfotografowane z boku z modeli Poly Haven, licencja CC0 (<https://polyhaven.com/license>), pobrane 24.12.2026 w wersji 1K. Składa je `scripts/rosliny` (instrukcja w `serwer.mjs`).
+
+| Karta | Model | Autorzy | Zmiany |
+|---|---|---|---|
+| gazania | <https://polyhaven.com/a/flower_gazania> | James Ray Cock, Jenelle van Heerden | chłodniejsze liście |
+| złocień i aster | <https://polyhaven.com/a/flower_ursinia> | Jenelle van Heerden, Rico Cilliers | pomarańczowe płatki przebarwione na białe i fioletowe |
+| barwinek | <https://polyhaven.com/a/periwinkle_plant> | Amal Kumar | żółte spody liści na zielone |
+| żółte koszyczki | <https://polyhaven.com/a/flower_stinkkruid> | Jenelle van Heerden, Rico Cilliers | bez zmian |
+| krzew | <https://polyhaven.com/a/shrub_04> | Rico Cilliers | jaśniejsza zieleń |
+
+Gatunki dobrano z wyglądu; nie są to gatunki rosnące na placu Defilad.

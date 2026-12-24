@@ -1,5 +1,5 @@
+import { SLOT } from './body.js';
 import * as THREE from 'three';
-import { seatLift } from './siedziska.js';
 import { worldUniforms } from '../world/shared.js';
 import { CLIPS, rowOf, clipTexture, lookTexture, humanMaterial, humanMesh, contactMesh, MAX_PEOPLE } from './human.js';
 import { SHORT, SEAT } from './clips.js';
@@ -7,6 +7,9 @@ import { person, writeLook } from './wardrobe.js';
 import { hash } from './roles.js';
 import { Extras } from './extras.js';
 import { act, gaze, mouth } from './rozmowa.js';
+import { clipOf, styleOf, traits } from './chody.js';
+import { Dropped } from './upuszczone.js';
+import { seatLift } from './siedziska.js';
 import { leapPose, startle } from './odskok-widok.js';
 export { gaze };
 
@@ -59,7 +62,7 @@ export function stride(a, dt) {
   if (d < 2 && dt > 0) { let f = dx * C + dz * Q; a.speed += (f / dt - a.speed) * Math.min(1, dt * 9);
     const v = Math.max(0, a.speed); a.acc = (a.acc ?? 0) + (clamp((v - (a.was ?? v)) / dt, -6, 6) - (a.acc ?? 0)) * Math.min(1, dt * 14); a.was = v;
     const full = c.stride * a.tall, g = Math.min(1, a.gait), S = full * (1 - (1 - SHORT) * g), ahead = S * (PASS - (((a.f % 0.5) + 0.5) % 0.5)); // ahead = jak daleko przed biodrem stoi stopa podporowa
-    let goal = v > 0.25 || (a.acc > 0.3 && v > 0.02) ? clamp((1 - (v / a.pace) ** 0.65) / (1 - SHORT), 0, 1) : clamp(1 + (0.25 - v) / 0.2, 1, 2);
+    let goal = v > 0.25 || (a.acc > 0.3 && v > 0.02) ? clamp((1 - (v / a.pace) ** 0.65) / (1 - SHORT), 0, 1) : clamp(1 + (0.25 - v) / 0.2, 1, 2); if (goal < 1 && a.bit) goal = a.bit + goal * (1 - a.bit); // bit = krótszy krok tej osoby
     if (a.fix || v > 0.45) { const k = Math.min(1, dt * (a.fix ? 4 : 0.9)), x = -a.ox * k, z = -a.oz * k; a.ox += x; a.oz += z; f += x * C + z * Q; }
     else if (a.glide && goal > 1 && a.gait < 1.1 && Math.abs(ahead) > 0.015) { const k = clamp(ahead, -dt * 0.45, dt * 0.45), x = a.ox + k * C, z = a.oz + k * Q; if (Math.hypot(x, z) < REACH) { a.ox = x; a.oz = z; f += k; goal = 1; } }
     const was = a.gait; a.gait += clamp(goal - was, -dt * 4, dt * 4); a.f += (f - (Math.min(1, a.gait) - g) * (1 - SHORT) * (full / S) * ahead) / S; if (a.gait >= 2 && v < 0.05) a.f = Math.round((a.f - PASS) * 2) / 2 + PASS;
@@ -71,17 +74,20 @@ const walker = (x) => ({ live: false, x: 0, y: 0, z: 0, ang: 0, f: x, shift: x, 
 const GRIP = { push: 4, leash: 8, trolley: 8 }, CALM = { push: 'pushStand', trolley: 'tow', leash: 'leashStand', walkPhone: 'phone', walkCall: 'call', walkBag: 'bag' };
 export class Crowd {
   constructor(scene, people) {
-    this.pool = People.of(scene); this.walkers = people.map((p) => {
+    this.pool = People.of(scene); this.dropped = new Dropped(scene); this.dropped.pool = this.pool; this.walkers = people.map((p) => {
       const s = p.seed, a = this.pool.add(walker(hash(s, 1))), role = p.role, solo = !p.gap && role === 'solo', slow = p.pace < 1.2, fast = p.pace > 1.55, w = p.woman, old = p.old; a.p = p; a.role = role; a.pace = p.pace;
       let clip = old ? 'old' : fast ? 'brisk' : slow ? 'stroll' : w ? 'walkW' : 'walkM'; const q = hash(s, 7);
       if (role === 'stroller') clip = 'push'; else if (role === 'dog') clip = 'leash'; else if (role === 'trolley') clip = 'trolley'; else if (role === 'sack') clip = 'walkSack'; else if (role === 'kid' || p.hold) clip = 'hands';
       else if (solo && !old) clip = fast ? (q < 0.12 ? 'walkCall' : clip) : q < 0.13 ? 'walkPhone' : q < 0.2 ? 'walkCall' : q < 0.28 ? 'walkCup' : q < 0.42 ? (w ? 'walkBag' : 'walkPocket') : clip; else if (role === 'pair' && !old && q < 0.4) clip = 'walkTalk';
       const opt = { age: p.age, woman: w }; opt.with = clip === 'walkPhone' || clip === 'walkCall' ? ['phone'] : clip === 'walkCup' ? [hash(s, 8) < 0.45 ? 'ice' : 'cup'] : clip === 'walkBag' ? ['tote'] : role === 'trolley' ? ['trolley'] : role === 'sack' ? ['sack'] : [];
       opt.without = ['hands', 'push', 'leash', 'walkPocket', 'trolley', 'walkTalk'].includes(clip) ? ['tote'] : clip === 'walkBag' ? ['backpack', 'cross'] : []; if (role === 'sack') opt.without = ['cross'];
-      a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt));
+      a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt)); a.style = null; p.carry = clip === 'walkPhone' ? 'phone' : clip === 'walkCup' ? 'cup' : null;
+      const manner = (b, seed, own, not = null) => { const k = b.who.slots, st = styleOf(seed, { woman: !!b.who.woman, age: own ? p.age : b.who.age, old, pace: p.pace, pack: k.has(SLOT.backpack), bag: k.has(SLOT.tote) || k.has(SLOT.cross), dressy: k.has(SLOT.dress) || k.has(SLOT.skirt) || k.has(SLOT.jacket), not }); b.clip = clipOf(st, b.who.woman); b.style = st; };
+      if (['old', 'brisk', 'stroll', 'walkW', 'walkM'].includes(a.clip)) manner(a, s, true); Object.assign(a, traits(s, a.style)); if (a.style === 'plecak' || a.style === 'turysta') a.grip = 0;
       if (p.gap) {
         const m = (a.mate = this.pool.add(walker(hash(s, 11)))), kid = role === 'kid', left = p.hold || kid; m.right = left || hash(s, 18) < 0.5; m.pace = p.pace; m.clip = kid ? 'kid' : p.hold ? 'handsL' : old ? 'old' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM'; m.calm = m.rest = 'idle';
         this.pool.dress(m, person(hash(s, 13), kid ? { age: 0.1, without: ['tote'] } : { age: clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), woman: hash(s, 15) < 0.75 ? !w : w, without: left ? ['tote', 'cross'] : [] }));
+        const s2 = hash(s, 35); if (!kid && !p.hold) manner(m, s2, false, a.style); Object.assign(m, traits(s2, m.style)); if (Math.abs(m.bit - a.bit) < 0.08) m.bit = a.bit > 0.12 ? a.bit - 0.1 : a.bit + 0.1; // obok siebie różny krok, więc nie idą równo
       }
       return a;
     });
@@ -95,7 +101,7 @@ export class Crowd {
     const X = this.pool.extras, now = this.pool.time;
     for (const a of this.walkers) {
       const p = a.p; a.live = p.live && p.x < 9e5; if (a.mate && !a.live) a.mate.live = false; if (!a.live) continue; const deep = p.trip?.state === 'inside'; a.inside = deep ? 2 : 0; if (a.mate) a.mate.inside = a.inside;
-      if (p.leap && p.leap.stage !== 'wait') { this.leaping(a, p, p.leap, dt, now, X); continue; } a.saw = null;
+      if (p.leap && p.leap.stage !== 'wait') { this.leaping(a, p, p.leap, dt, now, X); this.drop(a, p, p.leap); continue; } a.saw = null; if (a.lost === 'phone') this.dropped.back(a);
       const c = Math.cos(p.ang), s = Math.sin(p.ang), m = a.mate; a.swing = p.turn;
       // Lider i towarzysz idą po obu stronach punktu z symulacji; w ciasnym miejscu jedno chowa się za drugim. Na pogawędkę obracają się do siebie.
       const chat = p.mode === 'go' && p.arrived && p.goal?.what === 'chat', look = p.mode === 'go' && p.arrived && p.goal?.what === 'window', half = p.wide / 2, side = m?.right === false ? -1 : 1;
@@ -114,7 +120,11 @@ else if (p.pet) p.pet.tall = a.tall;
       if (this.talking(a, m, p, dt, now)) continue;
       if (d < 50) { this.glance(a, m, p, C, d, now, dt, 1); if (m) this.glance(m, a, p, C, d, now, dt, -1); }
     }
-    if (this.fright?.at) startle(this.pool, this.fright, dt, now, this.pack.hosts); this.walkDogs(dt, C, X);
+    if (this.fright?.at) startle(this.pool, this.fright, dt, now, this.pack.hosts); this.dropped.update(dt); this.walkDogs(dt, C, X);
+  }
+  // Kawa albo telefon wypada z ręki na początku skoku; telefon wraca do dłoni w połowie podnoszenia.
+  drop(a, p, L) {
+    if (L.kind !== 'drop' || L.back) return; if (L.stage === 'go') { if (L.d && !a.lost && p.carry && L.t > 0.14 * L.dur) this.dropped.let(a, p.carry, this.fright.floor(p, L.x1, L.z1), L); } else if (a.lost === 'phone' && L.t > 1.1) this.dropped.back(a);
   }
   // Odskok pieszego i jego towarzysza: oboje robią to samo o tyle samo, więc odstęp zostaje.
   leaping(a, p, L, dt, now, X) {
@@ -122,7 +132,7 @@ else if (p.pet) p.pet.tall = a.tall;
     if (a.role === 'stroller') { const r = 0.80 * a.tall; X.stroller(p.x + c * r, a.y, p.z + s * r, p.ang, p.seed); } else if (p.pet) p.pet.tall = a.tall;
     for (const [b, j, back] of m ? [[a, h, 0], [m, -h, a.back ?? 0]] : [[a, 0, 0]]) {
       b.ox = (b.ox ?? 0) * k; b.oz = (b.oz ?? 0) * k; b.live = true; b.inside = 0; b.y = p.y || 0; b.x = ox + s * j - c * back + b.ox; b.z = oz - c * j - s * back + b.oz; b.ang = p.ang + (b === a ? -a.face : a.face); b.play = null; if (L.name === 'sitFlinch') { const o = 0.4 * b.tall; b.x -= c * o; b.z -= s * o; b.y += 0.45 * (1 - b.tall); }
-      leapPose(b, L, dt, now, this.fright.at, L.name === 'sitFlinch' ? 'sit' : b.calm ?? 'idle'); b.px = b.x - b.ox; b.pz = b.z - b.oz; b.gait = 2; b.speed = b.was = b.acc = 0; b.rest = b.calm ?? 'idle';
+      leapPose(b, L, dt, now, this.fright.at, L.name === 'sitFlinch' ? 'sit' : b.calm ?? 'idle', 1, L.kind === 'pull' && L.d && !L.back && (b === a) !== (m?.right !== false) ? L.name.replace('pull', 'pulled') : L.name); b.px = b.x - b.ox; b.pz = b.z - b.oz; b.gait = 2; b.speed = b.was = b.acc = 0; b.rest = b.calm ?? 'idle';
     }
     a.half = h * side || a.half;
   }
@@ -153,10 +163,10 @@ else if (p.pet) p.pet.tall = a.tall;
   glance(a, mate, p, C, d, now, dt, lead) {
     if (now > a.until) {
       const u = Math.random(), busy = a.clip === 'walkPhone'; a.until = now + 0.8 + Math.random() * 2.6; a.eyeY = 0; a.at = null;
-      if (busy) a.eye = u < 0.15 ? (Math.random() - 0.5) * 0.5 : 0; else if (p.hold) a.eye = u < 0.4 ? 1 : u < 0.7 ? -1 : 0; else if (d < 7 && u < 0.35) a.at = 'gracz'; else if (mate && u < 0.6 && a.clip !== 'kid') a.at = 'para'; else if (a.clip === 'kid') { a.eye = (Math.random() - 0.5) * 1.8; a.eyeY = -0.25 * Math.random(); } else if (u < 0.75) { a.eye = 0; a.eyeY = 0.1 * Math.random(); } else a.eye = (Math.random() - 0.5) * 1.7;
+      if (busy) a.eye = u < 0.15 ? (Math.random() - 0.5) * 0.5 : 0; else if (p.hold) a.eye = u < 0.4 ? 1 : u < 0.7 ? -1 : 0; else if (d < 7 && u < 0.35) a.at = 'gracz'; else if (mate && u < 0.6 && a.clip !== 'kid') a.at = 'para'; else if (a.clip === 'kid') { a.eye = (Math.random() - 0.5) * 1.8; a.eyeY = -0.25 * Math.random(); } else if (u < 0.75) { a.eye = 0; a.eyeY = 0.1 * Math.random(); } else a.eye = Math.random() < (a.look ?? 0.5) + 0.3 ? (Math.random() - 0.5) * (a.style === 'turysta' ? 2.2 : 1.7) : 0; if (a.style === 'turysta') a.eyeY = -0.22 * Math.random();
     }
     let want = a.eye, nod = a.eyeY; if (a.at === 'gracz') { const b = -wrap(Math.atan2(C.z - a.z, C.x - a.x) - a.ang); if (Math.abs(b) < 1.3) want = b; else a.at = null; } else if (a.at === 'para' && mate) { const b = -wrap(Math.atan2(mate.z - a.z, mate.x - a.x) - a.ang); want = clamp(b, -1, 1) * 0.8; nod = clamp((a.tall - mate.tall) * 0.9, -0.2, 0.35); }
-    if (p.v > 0.3) want -= clamp(p.turn * 0.22, -0.5, 0.5); gaze(a, want, nod, dt, p.v > 0.3 ? 0.14 : 0.3);
+    if (p.v > 0.3) want -= clamp(p.turn * 0.22, -0.5, 0.5); gaze(a, want, nod + (a.slouch ?? 0), dt, p.v > 0.3 ? 0.14 : 0.3);
   }
   update() { this.pool.update(); }
 }

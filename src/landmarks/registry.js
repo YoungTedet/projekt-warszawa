@@ -10,6 +10,7 @@ import { WEST, arcadeSolids } from './skorki.js';
 import metro from './metro.js';
 import { furnishMetro } from './metro-centrum.js';
 import { edgeLawns } from '../data/lawns.js';
+import { plantCity } from '../data/rabaty.js';
 import { digStairs } from './schody.js';
 import { settle } from '../data/placement.js';
 import { byDoor } from './wejscia.js';
@@ -72,6 +73,7 @@ export function applyLandmarks(city) {
   settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
   taxiRank(city);
   edgeLawns(city); // na końcu, bo landmarki usuwają trawniki i alejki
+  plantCity(city); // rośliny omijają meble, więc dopiero po settle()
   return city;
 }
 

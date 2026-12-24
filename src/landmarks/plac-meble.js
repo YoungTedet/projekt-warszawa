@@ -23,7 +23,7 @@ export function furnishPlac(city) {
   const toSite = (x, z) => SITE.reduce((d, p, i) => { const q = SITE[(i + 1) % SITE.length], ex = q[0] - p[0], ez = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * ex + (z - p[1]) * ez) / (ex * ex + ez * ez))); return Math.min(d, Math.hypot(x - p[0] - ex * t, z - p[1] - ez * t)); }, 1e9);
   for (const t of tiles) {
     if (t.fences) t.fences = t.fences.filter((f) => { let all = true; for (let i = 0; i < f.p.length; i += 2) { const x = f.p[i] / 100, z = f.p[i + 1] / 100; if (!near(x, z) && !(f.k !== 'h' && toSite(x, z) < 1.2)) all = false; } return !all; });
-    // Rabaty górnego placu (w OSM leisure=garden, surface=gravel) to jasny żwir z niskimi bylinami, a nie trawnik.
+    // Rabaty górnego placu (w OSM leisure=garden, surface=gravel) rysuje decor/plac-centralny.js: kora w obrzeżu, a rośliny ustawia data/rabaty.js.
     t.areas = t.areas.filter((a) => { if (a.k !== 'grass') return true; const r = a.r[0]; let x = 0, z = 0; for (let i = 0; i < r.length; i += 2) { x += r[i] / 50 / r.length; z += r[i + 1] / 50 / r.length; } const e = x - TRIBUNE.x, f = z - TRIBUNE.z, u = e * C0 + f * S0, v = -e * S0 + f * C0; if (Math.abs(u) > 56 || v < 57 || v > 106) return true; MEBLE.beds.push(a.r.map((q) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i] / 100, q[i + 1] / 100]); return o; })); return false; });
     if (t.parkLamps) { const keep = []; for (let i = 0; i < t.parkLamps.length; i += 3) if (!MASTS.some(([a, b]) => Math.hypot(a - t.parkLamps[i] / 100, b - t.parkLamps[i + 1] / 100) < 2)) keep.push(...t.parkLamps.slice(i, i + 3)); t.parkLamps = keep; }
   }
