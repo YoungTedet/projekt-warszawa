@@ -54,12 +54,13 @@ export const GRAB = {
 // [ugięcie, biodra ku ogonowi, skręt miednicy, skręt klatki, pochylenie, przechył ku ogonowi, dłoń przednia, dłoń tylna, stopa przednia z, stopa tylna z]
 const STANCE = {
   '5050': [0.74, 0.0, 0.16, 0.26, 0.1, 0, [0.24, 0.12, -0.5], [-0.12, 0.34, 0.44], -0.2, 0.235],
-  '50': [0.8, 0.15, 0.24, 0.3, 0.05, 0.1, [0.24, 0.27, -0.52], [-0.08, 0.12, 0.52], -0.2, 0.3], // ciężar na tylnej osi, przednia noga prawie prosta, przednia ręka wysoko
+  '50': [0.8, 0.17, 0.24, 0.3, 0.02, 0.2, [0.24, 0.27, -0.52], [-0.08, 0.12, 0.52], -0.2, 0.3], // ciężar na tylnej osi, przednia noga prawie prosta, przednia ręka wysoko
   nosegrind: [0.82, -0.15, 0.3, 0.2, 0.16, -0.12, [0.3, 0.02, -0.5], [-0.16, 0.56, 0.4], -0.3, 0.2], // pochylony nad nosem, tylna ręka wysoko
   board: [0.8, 0.0, 0.14, 0.3, 0.16, 0, [0.16, 0.2, -0.58], [-0.04, 0.3, 0.56], -0.235, 0.255], // rura między stopami, stopy szeroko, ręce szeroko
+  lipslide: [0.88, 0.02, 0.06, 0.4, 0.12, 0.04, [0.3, 0.06, -0.52], [-0.16, 0.44, 0.5], -0.22, 0.285], // ogon przeszedł nad przeszkodą: siad głębiej, tylna noga dalej, tylna ręka wysoko
   noseslide: [0.78, -0.13, 0.2, 0.3, 0.12, -0.08, [0.24, 0.08, -0.54], [-0.14, 0.46, 0.42], -0.3, 0.2],
   tailslide: [0.86, 0.14, 0.26, 0.34, 0.1, 0.08, [0.24, 0.24, -0.5], [-0.02, 0.1, 0.56], -0.18, 0.31],
-}; STANCE.boardslide = STANCE.lipslide = STANCE.board;
+}; STANCE.boardslide = STANCE.board;
 const hump = (t, p) => (t <= 0 ? 0 : (t / p) * Math.exp(1 - t / p)); // szybko w górę, wolniej w dół, szczyt 1 w chwili p
 // id: rodzaj z GRINDS, time: s od wejścia, vin: prędkość opadania przy wejściu, left: s do końca krawędzi, balV: tempo zmiany balansu
 export function grindPose(T, { id = '5050', bal = 0, balV = 0, time = 1, vin = 0, v = 4, left = 9, rail = false, kerb = false, dist = 0 }) {
@@ -68,7 +69,7 @@ export function grindPose(T, { id = '5050', bal = 0, balV = 0, time = 1, vin = 0
   const hit = hump(time, 0.1) * clamp(vin / 4.2), rise = hump(time - 0.2, 0.14) * clamp(vin / 4.2), pre = ease(clamp((0.5 - left) / 0.22)), go = ease(clamp((0.16 - left) / 0.16)); // wejście, odbicie w górę, przygotowanie do zeskoku i wyprost
   const grain = clamp(v / 4) * (0.006 * Math.sin(dist * 7.3) + 0.004 * Math.sin(dist * 17.1)); // kolana wybierają nierówności krawędzi
   return { c: c0 + (kerb ? -0.06 : 0) + 0.13 * m + 0.045 * q + 0.14 * Math.max(0, q * n) - 0.1 * a + 0.4 * hit - 0.1 * rise + (0.14 * pre - 0.42 * go) + grain * 6, hipX: -0.13 * b + 0.025 * q, hipZ: 0.01 + hz + 0.06 * n - 0.02 * q,
-    pelvis: [py + 0.12 * m, lean + 0.1 * b + 0.16 * hit, 0.05 * m - roll * 0.4], spine: [0.1 + 0.05 * q, lean + 0.22 * b + 0.16 * hit, -0.05 * n - roll * 0.5], chest: [cy - 0.16 * m, 0.06 + 0.2 * b - 0.1 * pre, 0.12 * q - 0.1 * n - roll * 0.5], look: [1.18 + 0.06 * m, 0.34 - 0.1 * pre + 0.2 * hit, 0],
+    pelvis: [py + 0.12 * m, lean + 0.1 * b + 0.16 * hit, 0.05 * m + roll * 0.4], spine: [0.1 + 0.05 * q, lean + 0.22 * b + 0.16 * hit, -0.05 * n + roll * 0.5], chest: [cy - 0.16 * m, 0.06 + 0.2 * b - 0.1 * pre, 0.12 * q - 0.1 * n + roll * 0.5], look: [1.18 + 0.06 * m, 0.34 - 0.1 * pre + 0.2 * hit, 0],
     hF: [F[0] + 0.24 * b + 0.04 * q, F[1] + 0.36 * b + 0.09 * m - 0.24 * hit + 0.12 * rise + 0.12 * go, F[2] + 0.06 * n], hB: [K[0] - 0.16 * b, K[1] - 0.38 * b + 0.08 * q - 0.2 * hit + 0.16 * rise + 0.1 * go, K[2] + 0.06 * m], yawF: (slide ? 0.26 : 0.36) + 0.06 * n, yawK: 0.06 - 0.08 * m, fz, kz,
     upF: 0.004 * Math.max(0, n), upK: 0.005 * Math.max(0, m), rollF: 0.05 * n, rollK: 0.05 * q, // kostki: nacisk przechodzi z palców na pięty
     rock: (slide ? (rail ? 0.05 : 0.02) * m : 0.022 * m) , tip: 0.03 * n + 0.05 * b, swing: slide ? 0.07 * q + 0.05 * n : 0.025 * q, sway: 0.05 * n }; // deska: kołysanie nos–ogon, na boki, w poziomie; całe ciało na boki

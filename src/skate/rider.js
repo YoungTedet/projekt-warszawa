@@ -6,6 +6,7 @@ import { FLIPS } from './tricks.js';
 import { Fall } from './fall.js';
 import { flightOf, footwork } from './flight.js';
 import { airArms, cruise, grindPose, manualPose, noise, GRAB } from './pose.js';
+import { limitTorso, freeArm } from './joints.js';
 import { TUNE } from './skater.js';
 
 const DECK = 0.115, V = (x, y, z) => new THREE.Vector3(x, y, z), ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -67,7 +68,7 @@ export class Rider {
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.turn = new THREE.Group(); this.board = boardModel();
     this.fig = new Solo(person(...SKATER), writeLook);
     this.pts = touchPoints(this.fig.mesh); this.turn.add(this.fig.mesh); this.tilt.add(this.turn); this.root.add(this.tilt, this.board); this.root.visible = false; scene.add(this.root);
-    this.time = 0; this.sp = new Springs(); this.last = null; this.fall = new Fall(); this.snap = { roll: 0, yaw: 0, y: 0 }; this.back = null; this.sink = 0; this.spin = 0; this.feet = {}; this.face = 0; this.trucks = ['truckF', 'truckK'].map((n) => this.board.getObjectByName(n)); this.wheels = this.trucks.flatMap((q) => q.children.filter((o) => o.name === 'wheel')); this.rel = new THREE.Matrix4(); this.rq = new THREE.Quaternion(); this.tm = new THREE.Matrix4();
+    this.time = 0; this.sp = new Springs(); this.bend = [{}, {}]; this.last = null; this.fall = new Fall(); this.snap = { roll: 0, yaw: 0, y: 0 }; this.back = null; this.sink = 0; this.spin = 0; this.feet = {}; this.face = 0; this.trucks = ['truckF', 'truckK'].map((n) => this.board.getObjectByName(n)); this.wheels = this.trucks.flatMap((q) => q.children.filter((o) => o.name === 'wheel')); this.rel = new THREE.Matrix4(); this.rq = new THREE.Quaternion(); this.tm = new THREE.Matrix4();
   }
   update(s, dt) {
     this.time += dt; const T = this.time, sg = s.switched ? -1 : 1;
@@ -94,10 +95,10 @@ export class Rider {
     // osie osiadają na krawędzi w kilka klatek
     const rough = grind ? (s.grind.rail ? 0.0007 : s.grind.e.kerb ? 0.0022 : 0.0014) * clamp(s.v / 5) : 0, buzz = rough * Math.sin(T * 173), sink = this.sink + buzz; // drgania od tarcia o krawędź
     b.position.set(0, DECK - 0.035 + sink - drop + lift, 0); b.rotation.order = 'YXZ';
-    const br = roll + (airborne ? 0 : s.lean * -0.16 * clamp(s.v / 2)) - (grind ? s.bal * 0.1 : 0) + rough * 6 * Math.sin(T * 149);
+    const br = roll + (airborne ? 0 : s.lean * -0.21 * clamp(s.v / 2)) - (grind ? s.bal * 0.1 : 0) + rough * 6 * Math.sin(T * 149);
     this.dist = (this.dist ?? 0) + s.v * dt; this.G = grind ? grindPose(T, { id: s.grind.id, bal: s.bal * sg, balV: s.balV * sg, time: s.grind.time, vin: s.grind.vin, v: s.v, left: s.slideLeft(), rail: s.grind.rail, kerb: s.grind.e.kerb, dist: this.dist }) : null; this.M = man ? manualPose(T, man.bal, man.balV, man.nose ? -1 : 1, man.t, s.v) : null;
     const swell = clamp(((s.pitch - (this.pitchWas ?? s.pitch)) / Math.max(dt, 1e-3)) * s.v, -16, 22); this.pitchWas = s.pitch; this.load = (this.load ?? 0) + ((s.state === 'roll' ? swell : 0) - (this.load ?? 0)) * Math.min(1, dt * 14); // łuk rampy: siła odśrodkowa wciska w deskę, załamanie nachylenia odciąża
-    const ledge = slideGrind && !s.grind.rail ? 0.13 * s.grind.over * Math.min(1, s.grind.time * 10) : 0; // na murku kółka od strony przeszkody stoją na jej wierzchu, więc deska się przechyla
+    const ledge = slideGrind && !s.grind.rail && !s.grind.across ? 0.13 * s.grind.over * Math.min(1, s.grind.time * 10) : 0; // na murku kółka od strony przeszkody stoją na jej wierzchu, więc deska się przechyla
     const live0 = grind ? Math.min(1, s.grind.time * 4) : man ? Math.min(1, man.t * 4) : 0, GB = this.G ?? this.M; b.rotation.set(pop * sg + ledge + (GB ? GB.rock * live0 * sg : 0), facing + yaw + (GB?.swing ? GB.swing * live0 * sg : 0), br + (GB ? GB.tip * live0 * sg : 0)); // w ślizgu deska kołysze się na krawędzi, a kostki idą za nią
     if (GR) { b.rotation.x += GR.deck[0] * tug * sg; b.rotation.y += GR.deck[1] * tug * sg; b.rotation.z += GR.deck[2] * tug; }
     if (this.down) { this.down = false; delete this.sp.x.hed; delete this.sp.v.hed; for (const n of ['L', 'R']) { const f = this.sp.x[`f${n}`]; if (f) { this.sp.x[`g${n}`] = [...f, 0, 0]; this.sp.v[`g${n}`] = [0, 0, 0, 0, 0]; this.sp.x[`n${n}`] = [0]; this.sp.v[`n${n}`] = [0]; } } const q = this.loose; this.back = q && { x: q.x, y: q.y, z: q.z, yaw: q.yaw - facing - Math.round((q.yaw - facing) / Math.PI) * Math.PI, roll: q.roll - Math.round(q.roll / (2 * Math.PI)) * 2 * Math.PI, turn: q.turn - facing, t: 0 }; }
@@ -126,6 +127,7 @@ export class Rider {
     // Skręt: palce (toe) – kolana i biodra nad krawędź, pięty – siad do tyłu; barki prowadzą skręt, zewnętrzna ręka idzie w górę.
     if (absorb > 0.02) { pelvis[1] += absorb * 0.42; spine[1] += absorb * 0.24; hF[1] -= absorb * 0.34; hB[1] -= absorb * 0.1; hF[0] += absorb * 0.14; hB[2] += absorb * 0.16; chest[2] -= absorb * 0.16; look[1] += absorb * 0.3; hip[2] += absorb * 0.04; } // tułów składa się do przodu, ręce opadają z opóźnieniem
     hip[0] += toe > 0 ? toe * 0.05 : toe * 0.11; pelvis[1] += toe > 0 ? -toe * 0.12 : -toe * 0.22; chest[0] -= toe * 0.34; pelvis[0] -= toe * 0.14; hF[1] += Math.abs(toe) * 0.07; hB[1] += Math.abs(toe) * 0.12; hF[0] += toe * 0.12; hB[0] -= toe * 0.14; look[0] -= toe * 0.25;
+    const swing = clamp((toe - (this.toeWas ?? toe)) / Math.max(dt, 1e-3) / 5, -1, 1); this.toeWas = toe; this.sway = (this.sway ?? 0) + (swing - (this.sway ?? 0)) * Math.min(1, dt * 10); if (roll0 && !s.charging) { const q = this.sway; hip[1] += 0.045 * Math.abs(q); chest[0] -= 0.3 * q; look[0] -= 0.24 * q; hF[0] += 0.1 * q; hB[0] -= 0.12 * q; hB[1] += 0.06 * Math.abs(q); } // początek skrętu: głowa i barki przed deską, ciało na chwilę odciąża kółka
     // Ładowanie: skręt barków przed obrotem, ręce w dół i do tyłu.
     if (s.charging) { chest[0] -= wind * 0.85; spine[0] -= wind * 0.35; pelvis[0] -= wind * 0.2; hF = [lerp(hF[0], 0.20, pre), lerp(hF[1], hip[1] - 0.06, pre), lerp(hF[2], -0.32, pre)]; hB = [lerp(hB[0], -0.12, pre), lerp(hB[1], hip[1] - 0.02, pre), lerp(hB[2], 0.42, pre)]; chest[2] += 0.1 * pre; hF[0] -= wind * 0.3; hB[0] += wind * 0.3; hF[2] += wind * 0.12; hB[2] += wind * 0.12; }
     if (airborne) {
@@ -146,16 +148,22 @@ export class Rider {
     if (!airborne) this.trick = null;
     if (man) { const M = this.M; hip[0] += M.hipX; hip[2] = M.hipZ; pelvis = [...M.pelvis]; spine = [...M.spine]; chest = [...M.chest]; look = [...M.look]; hF = [M.hF[0], hip[1] + M.hF[1], M.hF[2]]; hB = [M.hB[0], hip[1] + M.hB[1], M.hB[2]]; F.z = M.fz; K.z = M.kz; F.yaw = M.yawF; K.yaw = M.yawK; }
     if (Math.abs(slide) > 0.02 || slideGrind) { // ciało odchyla się przeciw kierunkowi jazdy, barki patrzą na wprost
-      const a = s.body * sg, tr = [Math.sin(a), -Math.cos(a)], k = slideGrind ? 0.05 : 0.15 * Math.abs(slide); hip[0] -= tr[0] * k; hip[2] -= tr[1] * k; chest[0] -= clamp(a, -1.2, 1.2) * 0.45; look[0] = clamp(Math.PI / 2 - a, -1.3, 1.9); if (!slideGrind) { const m = Math.abs(slide); hF = [lerp(hF[0], 0.34, m), hip[1] + 0.3, lerp(hF[2], -0.5, m)]; hB = [lerp(hB[0], -0.05, m), hip[1] + lerp(0.1, 0.34, m), lerp(hB[2], 0.55, m)]; }
+      const a = s.body * sg, tr = [Math.sin(a), -Math.cos(a)], k = slideGrind ? 0.05 : 0.15 * Math.abs(slide); hip[0] -= tr[0] * k; hip[2] -= tr[1] * k; chest[0] -= clamp(a, -1.2, 1.2) * 0.45; look[0] = clamp(Math.PI / 2 - a, -1.3, slideGrind ? 2.45 : 1.9);
+      if (slideGrind) { // plecami do jazdy: tułów skręca się w pasie i wzrok idzie przez przednie ramię; klatką do jazdy: siad za deską, tułów prosto
+        const m = Math.min(1, s.grind.time * 6), back = clamp(-a / 1.5) * m, front = clamp(a / 1.5) * m; hip[0] += 0.07 * back; spine[0] += 0.34 * back; chest[0] += 0.14 * back; pelvis[1] -= 0.2 * back + 0.2 * front; spine[1] -= 0.14 * back + 0.16 * front; look[1] -= 0.12 * front; hF[0] += 0.12 * front; hF[0] = lerp(hF[0], hF[0] * 0.5 - 0.56, back); hF[1] += 0.04 * back; hF[2] = lerp(hF[2], -0.24, back); hB[0] = lerp(hB[0], 0.5 + hB[0] * 0.5, back); hB[2] = lerp(hB[2], 0.12, back);
+      }
+      if (!slideGrind) { const m = Math.abs(slide); hF = [lerp(hF[0], 0.34, m), hip[1] + 0.3, lerp(hF[2], -0.5, m)]; hB = [lerp(hB[0], -0.05, m), hip[1] + lerp(0.1, 0.34, m), lerp(hB[2], 0.55, m)]; }
     }
     if (s.rev) { const q = Math.sin(clamp(s.rev.t / 0.34) * Math.PI), d = s.rev.dir * sg; chest[0] += d * 0.45 * q; look[0] += d * 0.4 * q; hF = [0.26, hip[1] + 0.24, -0.5]; hB = [0.0, hip[1] + 0.3, 0.52]; F.z = lerp(F.z, -0.26, q); } // barki prowadzą, ciężar na przodzie
     if (wob > 0.02) { const w = wob * wob, q = Math.sin(T * 17); hF[1] += 0.3 * w * (0.6 + q); hB[1] += 0.3 * w * (0.6 - q); hF[0] += 0.15 * w * Math.cos(T * 15); hB[0] += 0.15 * w * Math.sin(T * 14); hip[0] += 0.05 * w * q; chest[2] += 0.12 * w * Math.sin(T * 13); }
+    const t0 = push; if (push === null) { this.pushWas = 1; this.more = this.chain = 0; }
     if (push !== null) { // odepchnięcie: tylna noga schodzi obok deski, ciągnie w tył i wraca
       // Stopa stoi na ziemi tak długo, jak trwa przejechanie 0,92 m, więc nie ślizga się po chodniku.
-      const t = push, end = 0.2 + clamp(0.92 / Math.max(1.8, s.v) / 0.72, 0.19, 0.44), rel = clamp((t - end) / (1 - end)), w = ease(clamp(t / 0.16)) * (1 - ease(clamp((rel - 0.3) / 0.7))), z = t < 0.2 ? lerp(0.1, -0.2, ease(t / 0.2)) : t < end ? -0.2 + 0.92 * ((t - 0.2) / (end - 0.2)) : lerp(0.72 + 0.1 * Math.sin(clamp(rel * 2.5) * Math.PI), s.mongo ? -0.2 : 0.25, ease(rel)), lift = t < 0.2 ? 0.10 * (1 - ease(t / 0.2)) : 0.13 * Math.sin(rel * Math.PI), heel = clamp((t - end + 0.14) / 0.16) * (1 - clamp((rel - 0.25) / 0.6));
+      if (t0 < (this.pushWas ?? 1)) this.chain = this.more ?? 0; this.pushWas = t0; this.more = (this.more ?? 0) + ((s.more ? 1 : 0) - (this.more ?? 0)) * Math.min(1, dt * 12); const from = this.chain, next = this.more; // from, next: czy stopa przyszła z poprzedniego odepchnięcia i czy od razu idzie do następnego, bez stawania na desce
+      const t = t0, end = 0.2 + clamp(0.92 / Math.max(1.8, s.v) / 0.72, 0.19, 0.44), rel = clamp((t - end) / (1 - end)), w = lerp(ease(clamp(t / 0.16)), 1, from) * (1 - (1 - next) * ease(clamp((rel - 0.3) / 0.7))), z = t < 0.2 ? lerp(0.1, -0.2, ease(t / 0.2)) : t < end ? -0.2 + 0.92 * ((t - 0.2) / (end - 0.2)) : lerp(0.72 + 0.1 * Math.sin(clamp(rel * 2.5) * Math.PI), lerp(s.mongo ? -0.2 : 0.25, 0.1, next), ease(rel)), lift = t < 0.2 ? 0.10 * (1 - ease(t / 0.2)) : 0.13 * Math.sin(rel * Math.PI) + 0.1 * next * ease(rel), heel = clamp((t - end + 0.14) / 0.16) * (1 - clamp((rel - 0.25) / 0.6));
       Object.assign(s.mongo ? F : K, { on: 1 - w, fx: 0.17, fy: -TOP + lift + 0.085 * heel, fz: z, fyaw: 1.45, pitch: 0.95 * heel * w }); const stay = s.mongo ? K : F; stay.yaw = lerp(stay.yaw, 0.95, w); stay.z = lerp(stay.z, s.mongo ? 0.02 : -0.16, w); // druga noga: pcha przednia, tylna zostaje na środku deski
-      pelvis[0] = lerp(pelvis[0], 0.95, w); spine[0] = lerp(spine[0], 0.12, w); chest[0] = lerp(chest[0], 0.1, w); pelvis[1] += 0.12 * w; spine[1] += 0.08 * w; hip = [lerp(hip[0], 0.02, w), hip[1] - (0.05 + 0.07 * Math.sin(clamp((t - 0.1) / 0.6) * Math.PI)) * w, lerp(hip[2], -0.10 + 0.05 * t, w)]; look = [lerp(look[0], 1.5, w), 0.06, 0];
-      const a = Math.sin(clamp((t - 0.1) / 0.75) * Math.PI * 2) * w; hF = [lerp(hF[0], -0.12, w), hF[1] - 0.05 * w, lerp(hF[2], -0.16 + 0.34 * a, w)]; hB = [lerp(hB[0], 0.34, w), hB[1] - 0.05 * w, lerp(hB[2], -0.1 - 0.36 * a, w)];
+      pelvis[0] = lerp(pelvis[0], 0.95, w); spine[0] = lerp(spine[0], 0.12, w); chest[0] = lerp(chest[0], 0.1, w); const drive = Math.sin(clamp((t - 0.06) / (end + 0.08)) * Math.PI) * w; pelvis[1] += 0.12 * w + 0.1 * drive; spine[1] += 0.08 * w + 0.09 * drive; chest[2] += 0.05 * drive; hip = [lerp(hip[0], 0.02, w), hip[1] - (0.04 + 0.11 * Math.sin(clamp((t - 0.02) / 0.5) * Math.PI)) * w, lerp(hip[2], -0.10 + 0.05 * t, w)]; look = [lerp(look[0], 1.5, w), 0.06, 0];
+      const a = Math.sin((t - 0.1) * Math.PI * 2) * (s.mongo ? -1 : 1), reach = (q) => 0.02 + 0.13 * Math.max(0, q) + 0.05 * Math.max(0, -q); hF = [lerp(hF[0], -0.27 + 0.06 * Math.max(0, -a), w), lerp(hF[1], hip[1] + reach(-a), w), lerp(hF[2], -0.12 + 0.4 * a, w)]; hB = [lerp(hB[0], 0.36 - 0.08 * Math.max(0, a), w), lerp(hB[1], hip[1] + reach(a), w), lerp(hB[2], -0.1 - 0.42 * a, w)]; chest[0] -= 0.16 * a * w; // ręce na przemian z nogami, barki idą za nimi
     }
     if (grabbed) { // kolana pod klatkę, ciało składa się do trzymanej krawędzi; dokładne miejsce dłoni niżej, przy ramionach
       hip = [GR.hip[0], TOP + GR.hip[1] + 0.012 * noise(T * 2, 3), GR.hip[2]]; pelvis = [...GR.pelvis]; spine = [...GR.spine]; chest = [...GR.chest]; look = [...GR.look]; hF = [GR.free[0], hip[1] + GR.free[1] + 0.05 * noise(T * 2.3, 1), GR.free[2]]; hB = [...hF];
@@ -192,7 +200,7 @@ export class Rider {
       return { to: q(`h${n}`, goal, grabbed ? 22 : 13.5, 0.62), pole: [-0.55, -0.75, s1 * 0.5], hand: [0.12 + 0.12 * Math.sin(T * 3 + s1), 0.5] };
     };
     P.armL = arm('L', left); P.armR = arm('R', left === 'F' ? 'K' : 'F');
-    this.fig.pose(P);
+    const B = limitTorso(P); B.armL = freeArm(P.armL, -1, B, this.bend[0], dt); B.armR = freeArm(P.armR, 1, B, this.bend[1], dt); this.fig.pose(B); // skręt rozłożony na biodra, pas i szyję, łokcie poza tułowiem
   }
 
   // Dotknięcie podłoża z prędkością vy: biodra zachowują większość prędkości opadania, tułów składa się za nimi, ręce dociąga w dół bezwładność.

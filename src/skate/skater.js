@@ -138,6 +138,7 @@ export class Skater {
     if (this.manT > 0 && !this.man && !this.rev && this.v > 1.2 && this.landT > 0.1) this.startManual(inp);
     else if (this.man && inp.manual) this.endManual();
     const g = this.world.slope(this.x, this.z, this.y);
+    this.more = !!inp.fwd && !inp.back && !g && this.v < TUNE.maxPush; // będzie następne odepchnięcie (tylko dla animacji)
     if (inp.fwd && !inp.back && !g && !this.man && !this.rev && !this.charging && this.pushT <= 0 && this.v < TUNE.maxPush) { this.pushV = (this.v < 1.5 ? 2.3 : 1.75) * (1 - this.v / (TUNE.maxPush + 1.2)) * this.help.push * (inp.mongo ? 0.9 : 1); this.mongo = !!inp.mongo; this.pushT = 0.72; this.sincePush = 0; this.emit('push'); }
     // Prędkość rośnie wtedy, gdy stopa pcha ziemię, a nie skokiem na początku ruchu.
     if (this.pushV) { if (this.charging || this.man) this.pushV = 0; else if (this.sincePush > 0.1) { const k = Math.min(1, dt / 0.26); this.pushed = (this.pushed ?? 0) + k; this.v += this.pushV * Math.min(k, 1 - this.pushed + k); if (this.pushed >= 1) this.pushV = this.pushed = 0; } } else this.pushed = 0;
@@ -396,11 +397,17 @@ export class Skater {
     Object.assign(this, { state: 'grind', grind: g, y: best.e.y + g.grade * best.t, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0, lock: null, near: null, turnT: 0, grindKey: 3 });
     this.setGrind(this.lateF ? 'nose' : this.lateB ? 'tail' : null, true); g.side = g.sideTo;
   }
+  // Czy nad przeszkodą, `side` metrów od krawędzi, jest miejsce na jeźdźca do końca ślizgu (najwyżej 12 m).
+  beyond(g, side) {
+    const cx = Math.cos(this.dir) * side, cz = -Math.sin(this.dir) * side, n = Math.min(12, g.sgn > 0 ? g.L - g.t : g.t);
+    for (let d = 0; d <= n; d += 0.4) { const t = g.t + g.sgn * d; if (this.world.hits(g.e.ax + g.ux * t + cx, g.e.az + g.uz * t + cz, g.e.y + (g.grade ?? 0) * t, 0.2, 1.7, 0, 0.5)) return false; }
+    return true;
+  }
   // Nazwa, trudność i punkty dla obecnego ustawienia: end = 'nose' | 'tail' | null (obie osie albo środek deski).
   setGrind(end, first = false, quiet = false) {
-    const g = this.grind, yaw = this.dir + g.bodyTo, [nx, nz] = this.fwd(yaw), noseOver = (nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * g.right * (this.switched ? -1 : 1) > 0;
-    const id = g.kind === '5050' ? (end === 'nose' ? 'nosegrind' : end === 'tail' ? '50' : '5050') : end === 'nose' ? 'noseslide' : end === 'tail' ? 'tailslide' : noseOver ? 'boardslide' : 'lipslide', G = GRINDS[id], known = g.seen?.includes(id);
-    const slap = first && g.slappy, name = `${g.front ? 'Frontside' : 'Backside'} ${slap ? 'slappy ' : ''}${G.name}`; if (slap) this.ids.push('slappy'); Object.assign(g, { id, end, name, over: noseOver ? 1 : -1, hard: G.hard, sideTo: (-g.right || 1) * (G.off ?? 0), wait: TUNE.swap, seen: [...(g.seen ?? []), id] });
+    const g = this.grind, yaw = this.dir + g.bodyTo, [nx, nz] = this.fwd(yaw), noseOver = (nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * g.right > 0; // noseOver: czy nad przeszkodą jest koniec prowadzący (w switchu i goofy tak samo)
+    const id = g.kind === '5050' ? (end === 'nose' ? 'nosegrind' : end === 'tail' ? '50' : '5050') : end === 'nose' ? 'noseslide' : end === 'tail' ? 'tailslide' : noseOver ? 'boardslide' : 'lipslide', G = GRINDS[id], known = g.seen?.includes(id), across = !!G.off && (end === 'nose') !== noseOver && this.beyond(g, (g.right || 1) * G.off); // across: na krawędzi ma leżeć koniec od strony najazdu, więc środek deski jedzie nad przeszkodą
+    const slap = first && g.slappy, name = `${g.front ? 'Frontside' : 'Backside'} ${slap ? 'slappy ' : ''}${G.name}`; if (slap) this.ids.push('slappy'); Object.assign(g, { id, end, name, over: noseOver !== this.switched ? 1 : -1, hard: G.hard, across, sideTo: (across ? 1 : -1) * (g.right || 1) * (G.off ?? 0), wait: TUNE.swap, seen: [...(g.seen ?? []), id] });
     if (known || quiet) return; // powrót do wcześniejszego ustawienia nie daje nowych punktów
     g.k = this.fresh([id]); this.points += G.points * g.k * (first ? 1 : 0.6); this.line.push(first ? name : G.name); this.ids.push(id); if (!first) this.balV += (this.rand() < 0.5 ? -1 : 1) * 0.5 * this.help.bal; // zmiana ustawienia wytrąca z równowagi
     this.emit('grind', { name, swap: !first, kerb: !!g.e.kerb });

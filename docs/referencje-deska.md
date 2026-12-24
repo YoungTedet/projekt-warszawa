@@ -33,6 +33,11 @@ Obejrzane klatka po klatce w przeglądarce (nic nie pobrano), przeliczone na uł
 - Inward heelflip: backside pop shove-it z heelflipem, łapie głównie tylna stopa (ivanksk8.blogspot.com, skateboardhere.com/inward-heelflip.html). Źródła nie są zgodne, która noga prowadzi trik.
 - Dobrane przez nas, bez źródła: wielkość zadarcia nosa (hardflip, inward), ruch rąk we flipach łączonych, odległości stóp od deski w hardflipie, inward heelflipie i laser flipie.
 
+### Ślizgi w poprzek i odpychanie (zasady w grze)
+
+- Nazwę daje koniec deski, który przechodzi nad przeszkodą: nos (boardslide), ogon (lipslide). Na krawędzi leży środek deski, w noseslide'zie nos, w tailslide'zie ogon. „Nos” to koniec prowadzący, tak samo w goofy i switchu.
+- Dobrane przez nas na oko, bez nowego nagrania: skręt tułowia i głowy przez przednie ramię w slide'ach plecami do jazdy, siad w lipslide'zie, tułów nad tylną osią w 5-0, praca rąk i głębokość przysiadu przy odpychaniu, odciążenie przy zmianie skrętu.
+
 ### Rampa i chwyty (opisy, nie nagrania)
 
 Informacje z opisów trików, czytanych w streszczeniach wyszukiwarki. Sylwetki (`GRAB`), krzywa nóg `FLOAT` i ruch rąk w locie są dobrane na oko i nie były mierzone z nagrań.

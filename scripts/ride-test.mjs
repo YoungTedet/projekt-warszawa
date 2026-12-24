@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { pathToFileURL } from 'node:url';
 import { CollisionWorld } from '../src/player/collision.js';
 import { propSolid, propEdges, PROP } from '../src/data/props.js';
+import { skinCheck } from './skora.mjs';
 import { zagrodaSolids, toWorld, FRAME } from '../src/skate/zagroda.js';
 
 const base = process.argv[2] ? pathToFileURL(`${process.argv[2]}/`).href : new URL('../src/', import.meta.url).href;
@@ -13,14 +14,14 @@ const HALF = new THREE.Quaternion(0, 1, 0, 0); let failed = 0; const ok = (name,
 const BONEP = { biodra: [0, [0, 0.92, 0]], klatka: [2, [0, 1.3, 0]], głowa: [3, [0, 1.62, 0]], 'łokieć L': [6, [0, 1.125, -0.172]], 'łokieć P': [7, [0, 1.125, 0.172]], 'kolano L': [12, [0, 0.495, -0.088]], 'kolano P': [13, [0, 0.495, 0.088]], 'dłoń L': [8, [0, 0.875, -0.172]], 'dłoń P': [9, [0, 0.875, 0.172]] }; // punkty ciała w pozycji wyjściowej
 const HARD = []; for (const x of [-0.088, 0.088]) for (const z of [-0.205, 0.205]) HARD.push(V(x, -0.081, z)); for (const z of [-0.4, 0.4]) HARD.push(V(0, 0.065, z)); // spód kółek, nos i ogon w układzie deski
 
-export function play({ flick = 'ollie', id = null, v = 5, k = 1, hold = 0.5, sw = false, nollie = false, time = 2.2, level = 'normalny', plan = () => ({}), prop = null, goofy = false, bail = null, z0 = 0, x0 = 0, dir = 0 } = {}) {
+export function play({ flick = 'ollie', id = null, v = 5, k = 1, hold = 0.5, sw = false, nollie = false, time = 2.2, level = 'normalny', plan = () => ({}), prop = null, goofy = false, bail = null, z0 = 0, x0 = 0, dir = 0, each = null } = {}) {
   const w = new CollisionWorld({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }), ev = [], s = new Skater(w, prop ? propEdges(prop) : [], (type, d) => ev.push({ type, t: s.clock, ...d })), r = new Rider({ add() {} }), data = r.fig.data; let joints; if (prop) w.add(propSolid(prop));
   s.help = LEVELS[level]; s.goofy = goofy; s.place(x0, z0, dir); if (goofy) sw = !sw; s.v = v; s.switched = sw; s.clock = 0; r.fig.pose = (P) => { joints = solve(P, data); joints.hip = P.hip; return joints; };
   const F = []; let flicked = false;
   for (let t = 0; t < time; t += DT) {
     s.clock = t; const inp = { ...none }; if (flick) { if (t < hold) inp.crouch = 1; else if (!flicked) { flicked = true; inp.flick = { k, nollie }; if (id) inp.trick = { id, q: 1 }; } }
     Object.assign(inp, plan(s, t) ?? {}); if (bail && t >= bail.t && !s.told) { s.told = true; s.bail(bail.reason); if (bail.variant) s.fall.variant = bail.variant; }
-    s.update(inp, DT); r.update(s, DT); r.root.updateMatrixWorld(true);
+    s.update(inp, DT); r.update(s, DT); r.root.updateMatrixWorld(true); each?.(data, s, r.fig.mesh.geometry);
     const M = r.board.matrixWorld, inv = M.clone().invert(), W = r.fig.mesh.parent.matrixWorld, at = (p) => V(...p).applyMatrix4(W), feet = { L: at(joints.footL), R: at(joints.footR) };
     F.push({ t, state: s.state, y: s.y, x: s.x, z: s.z, v: s.v, vy: s.vy, airT: s.airT, flip: s.flip && { ...s.flip }, flips: s.flips.length, landT: s.landT, sincePush: s.sincePush, pushT: s.pushT, bailT: s.bailT, rev: !!s.rev, pos: V().setFromMatrixPosition(M), spin: r.spin, body: s.body, rot: new THREE.Quaternion().setFromRotationMatrix(M), hip: at(joints.hip), feet, bones: Object.fromEntries(Object.entries(BONEP).map(([k, [b, q]]) => { const o = b * 12, d = data; return [k, at([0, 4, 8].map((r) => d[o + r] * q[0] + d[o + r + 1] * q[1] + d[o + r + 2] * q[2] + d[o + r + 3]))]; })), loc: { L: feet.L.clone().applyMatrix4(inv), R: feet.R.clone().applyMatrix4(inv) }, low: Math.min(...HARD.map((p) => p.clone().applyMatrix4(M).y)), nose: V(0, 0, -0.4).applyMatrix4(M), hands: [at(joints.handL), at(joints.handR)] });
   }
@@ -39,6 +40,9 @@ export function measure(F, from = 1) {
   return o;
 }
 const cm = (v) => (v * 100).toFixed(1), rows = [];
+// Ubranie na prawdziwej siatce (skora.mjs): najgorsza klatka z wielu ustawień. Gleba się nie liczy, tam ręce opierają się o ciało.
+let check = null; const skin = () => { const w = {}; return { w, each: (d, s, g) => { if (s.state === 'bail') return; const m = (check ??= skinCheck(g))(d); for (const k in m) if (!(m[k] <= (w[k]?.[0] ?? -1))) w[k] = [m[k], w.name, s.clock]; } }; };
+const wear = (n, { w }) => { const say = (k, f = (v) => v.toFixed(0) + '°') => `${f(w[k][0])} (${w[k][1]})`; ok(`${n}: ręka nie przebija koszulki`, w.wejście[0] < 0.025, say('wejście', (v) => cm(v) + ' cm')); ok(`${n}: szyja i barki w granicach siatki`, w.głowa[0] < 55 && w.kark[0] < 40 && w.klatka[0] < 32 && w.pas[0] < 30 && w.zgięcie[0] < 36, `skręt głowy ${say('głowa')}, przechył ${say('kark')}, klatka ${say('klatka')}, pas ${say('pas')}, zgięcie ${say('zgięcie')}`); };
 const cases = { ollie: {}, 'ollie małe': { hold: 0.12, k: 0.8 }, nollie: { nollie: true }, 'ollie switch': { sw: true }, kickflip: { id: 'kick' }, heelflip: { id: 'heel' }, 'pop shove-it': { id: 'shove' }, 'varial kickflip': { id: 'varial' }, '360 flip': { id: 'tre' }, 'kickflip switch': { id: 'kick', sw: true }, 'frontside 180': { plan: (s, t) => (t > 0.1 && Math.abs(s.body) + Math.abs(s.spin) / 5.5 < Math.PI && s.state !== 'roll' || t < 0.5 ? { side: -1 } : {}) } };
 console.log(`${'trik'.padEnd(18)}skok deski  obrót/kl.  biodra  stopa   stopa–deska  prześwit  stopa–oś flipa`);
 const line = (n, m, r) => console.log(`${n.padEnd(18)}${cm(m.pos).padStart(6)} cm ${m.ang.toFixed(0).padStart(7)}° ${cm(m.hip).padStart(8)} ${cm(m.footPos).padStart(7)} ${cm(m.foot).padStart(9)} ${cm(m.low).padStart(10)} ${(m.axis < 1 ? cm(m.axis) : '–').padStart(9)}   ${r.ev.filter((e) => ['bail', 'land', 'grind'].includes(e.type)).map((e) => e.name ?? e.reason ?? e.names?.join('+')).join(', ')}  [${m.posAt} | ${m.angAt} | ${m.hipAt} | ${m.footPosAt} | ${m.footAt} | ${m.lowAt}]`);
@@ -86,12 +90,25 @@ for (const [n, , r] of down) { let low = 1, at = ''; for (const f of r.F) if (f.
   ok('wszystkie flipy lądują', !bad.length, bad.join(', ') || `${all.length} rodzajów`); ok('każdy flip: deska omija stopy', nearest[0] > 0.03, say([nearest[1], nearest[0] * 100])); ok('każdy flip: po złapaniu stopy na blacie', off[0] < 0.03, say([off[1], off[0] * 100])); ok('każdy flip: stopy blisko deski', far[0] < 0.62, say([far[1], far[0] * 100]));
   const ids = Object.keys(path), pairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [`${a} i ${b}`, Math.max(...path[a].map((q, k) => Math.max(...q.p.map((v, n) => v.distanceTo(path[b][k].p[n])))))])).sort((p, q) => p[1] - q[1]); ok('każdy flip ma własny ruch ciała', pairs[0][1] > 0.1, `najbliżej: ${pairs.slice(0, 3).map(([n, d]) => `${n} ${cm(d)} cm`).join(', ')}`);
 }
+// Ślizgi w poprzek: na krawędzi leży ten koniec deski, o którym mówi nazwa, bez względu na stronę obrotu i ustawienie; wzrok i przednia ręka idą w kierunku jazdy.
+{ const wrong = [], names = []; let lead = [9, ''];
+  for (const [what, prop, x0, ex] of [['poręcz', rail, 0.05, 0], ['ławka', ledge, 0.42, 0.35]]) for (const turn of [1, -1]) for (const soft of [null, 'manual', 'nose']) for (const goofy of [false, true]) {
+    const r = play({ ...slide(prop, x0, turn, soft), goofy }), g = r.F.filter((f) => f.state === 'grind'), who = `${what}, obrót ${turn}, ${goofy ? 'goofy' : 'regular'}`, name = r.ev.find((e) => e.type === 'grind')?.name ?? 'brak'; if (g.length < 20) { wrong.push(`${who}: ${name}`); continue; }
+    const f = g[Math.floor(g.length * 0.6)], front = goofy ? 'R' : 'L', z = V(ex - f.pos.x, 0, 0).applyQuaternion(f.rot.clone().invert()).z * Math.sign(f.loc[front].z), want = soft === 'nose' ? 0.27 : soft ? -0.27 : 0; if (Math.abs(z - want) > 0.03) wrong.push(`${who}: ${name} na ${cm(z)} cm`);
+    if (!soft) { const tail = turn > 0; if (!name.endsWith(tail ? 'lipslide' : 'boardslide')) names.push(`${who}: ${name}`); }
+    const hand = f.bones.klatka.z - Math.min(...f.hands.map((h) => h.z)); if (hand < lead[0]) lead = [hand, `${name}, ${who}`]; }
+  ok('tailslide na ogonie, noseslide na nosie, boardslide środkiem', !wrong.length, wrong.join('; ') || '24 ustawienia'); ok('boardslide i lipslide nazwane według końca nad przeszkodą', !names.length, names.join('; ')); ok('ślizg w poprzek: ręka prowadzi w kierunku jazdy', lead[0] > 0.15, `najmniej ${cm(lead[0])} cm przed klatką (${lead[1]})`);
+}
+// Odpychanie: stopa na ziemi nie jedzie po chodniku, ciało schodzi nisko, ręce idą na przemian, a w serii stopa nie wraca na deskę.
+{ const r = play({ flick: null, v: 3, time: 2.4, plan: () => ({ fwd: 1 }) }), F = r.F.filter((f) => f.t > 0.75 && f.t < 2.1), b = 'R', down = (f) => f.feet[b].y < 0.1; let slip = 0, sink = 1; for (let i = 1; i < F.length; i++) { sink = Math.min(sink, F[i].feet[b].y); if (down(F[i]) && down(F[i - 1]) && F[i].sincePush > 0.18 && F[i].sincePush < 0.27) slip = Math.max(slip, Math.abs(F[i].feet[b].z - F[i - 1].feet[b].z) * 60); }
+  const arm = F.map((f) => f.hands[1].z - f.hands[0].z), H = F.map((f) => f.hip.y), on = F.filter((f) => f.feet[b].y > 0.17 && Math.abs(f.loc[b].x) < 0.1).length; ok('odpychanie: stopa stoi na ziemi', slip < 1.2 && sink > 0, `najszybciej ${slip.toFixed(1)} m/s przy jeździe 4 m/s, najniżej ${cm(sink)} cm`); ok('odpychanie: biodra pracują, ręce na przemian', Math.max(...H) - Math.min(...H) > 0.07 && Math.max(...arm) > 0.2 && Math.min(...arm) < -0.2, `biodra ${cm(Math.max(...H) - Math.min(...H))} cm, ręce ${cm(Math.min(...arm))}…${cm(Math.max(...arm))} cm`); ok('odpychanie w serii: stopa nie staje na desce', !on, `${on} klatek`);
+}
 // Sylwetka na quarterze Zagrody: przysiad przed łukiem, tułów blisko pionu także po obrocie o 180°, kolana pod sobą, dłoń naprawdę na desce.
 { const w = new CollisionWorld({ minX: -500, maxX: 500, minZ: -500, maxZ: 500 }), fi = (FRAME.angle * Math.PI) / 180, B = (d, [b, q], M) => V(...[0, 4, 8].map((r) => d[b * 12 + r] * q[0] + d[b * 12 + r + 1] * q[1] + d[b * 12 + r + 2] * q[2] + d[b * 12 + r + 3])).applyMatrix4(M); zagrodaSolids().forEach((q) => w.add(q));
-  const quarter = ({ goofy = false, turn = 0, grab = null } = {}) => {
+  const quarter = ({ goofy = false, turn = 0, grab = null, each = null } = {}) => {
     const s = new Skater(w, [], () => {}), r = new Rider({ add() {} }), [x, z] = toWorld(-20, -7.2), F = []; let j; r.fig.pose = (P) => { j = solve(P, r.fig.data); j.hip = P.hip; return j; }; s.help = LEVELS.normalny; s.goofy = goofy; s.place(x, z, Math.atan2(-Math.cos(fi), -Math.sin(fi))); s.v = 7.2;
     for (let t = 0; t < 2.9; t += DT) {
-      const up = s.state === 'air'; s.update({ ...none, side: up && Math.abs(s.body) + Math.abs(s.spin) / 5.5 < Math.PI ? turn : 0, grab: grab && up && s.vy > -1.6 ? 1 : 0, grabId: grab }, DT); r.update(s, DT); r.root.updateMatrixWorld(true);
+      const up = s.state === 'air'; s.update({ ...none, side: up && Math.abs(s.body) + Math.abs(s.spin) / 5.5 < Math.PI ? turn : 0, grab: grab && up && s.vy > -1.6 ? 1 : 0, grabId: grab }, DT); r.update(s, DT); r.root.updateMatrixWorld(true); each?.(r.fig.data, s, r.fig.mesh.geometry);
       const M = r.fig.mesh.parent.matrixWorld, d = r.fig.data, hip = B(d, BONEP.biodra, M), chest = B(d, BONEP.klatka, M).sub(hip), inv = r.board.matrixWorld.clone().invert(), W = (p) => V(...p).applyMatrix4(M), feet = [W(j.footL), W(j.footR)];
       F.push({ t, state: s.state, y: s.y, grabT: s.grabbing ? s.grabT : 0, lean: Math.acos(chest.y / chest.length()) / DEG, leg: hip.distanceTo(feet[0].clone().add(feet[1]).multiplyScalar(0.5)), hip, hands: [W(j.handL), W(j.handR)], rot: new THREE.Quaternion().setFromRotationMatrix(r.board.matrixWorld), miss: Math.max(0, ...Object.entries(r.hold ?? {}).map(([k, c]) => V(...c).distanceTo(V(...j[k === 'L' ? 'handL' : 'handR'])))), shape: [j.handL, j.handR, j.neck, j.hip].map((p) => W(p).applyMatrix4(inv)) });
     }
@@ -106,6 +123,7 @@ for (const [n, , r] of down) { let low = 1, at = ''; for (const f of r.F) if (f.
     let miss = 0, n = 0, jerk = 0; for (const goofy of [false, true]) for (const turn of [0, 1, -1]) { const q = quarter({ goofy, turn, grab: id }), h = q.F.filter((f) => f.grabT > 0.28); n += h.length; miss = Math.max(miss, top(h, 'miss')); q.F.forEach((f, i) => { if (i && f.state === 'air') jerk = Math.max(jerk, (2 * Math.acos(Math.min(1, Math.abs(f.rot.dot(q.F[i - 1].rot))))) / DEG); }); if (!goofy && !turn) shapes[id] = h[Math.floor(h.length / 2)]?.shape; }
     ok(`chwyt ${id}: dłoń trzyma deskę`, n > 40 && miss < 0.015, `najdalej ${cm(miss)} cm przez ${n} klatek`); ok(`chwyt ${id}: deska obraca się bez szarpnięć`, jerk < 28, `${jerk.toFixed(1)}° na klatkę`);
   }
+  { const c = skin(); for (const id of Object.keys(shapes)) for (const goofy of [false, true]) for (const turn of [0, 1, -1]) { c.w.name = `${id}${goofy ? ' goofy' : ''} ${turn}`; quarter({ goofy, turn, grab: id, each: c.each }); } wear('chwyty', c); }
   const ids = Object.keys(shapes), pairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [a, b, Math.max(...shapes[a].map((p, k) => p.distanceTo(shapes[b][k])))])).sort((p, q) => p[2] - q[2]); ok('każdy chwyt ma inną sylwetkę', pairs[0][2] > 0.15, `najbliżej siebie ${pairs[0][0]} i ${pairs[0][1]}: ${cm(pairs[0][2])} cm`);
 }
 // Styk z ziemią na prawdziwej siatce: przy glebie nic nie wchodzi w podłoże, a leżące ciało naprawdę go dotyka.
@@ -122,4 +140,8 @@ for (const [reason, variant] of [['Krawężnik', 'bark'], ['Krawężnik', 'bok']
 for (const [n, o] of Object.entries({ ollie: {}, kickflip: { id: 'kick' }, heelflip: { id: 'heel' }, '360 flip': { id: 'tre' } })) {
   const a = play(o).F, b = play({ ...o, goofy: true }).F; let w = 0, at = ''; for (let i = 5; i < a.length; i++) for (const [p, q, k] of [[a[i].feet.L, b[i].feet.R, 'stopa'], [a[i].feet.R, b[i].feet.L, 'stopa'], [a[i].hands[0], b[i].hands[1], 'ręka'], [a[i].hands[1], b[i].hands[0], 'ręka'], [a[i].hip, b[i].hip, 'biodra']]) { const d = Math.hypot(p.x - a[i].x + q.x - b[i].x, p.y - q.y, p.z - a[i].z - q.z + b[i].z); if (d > w) { w = d; at = `${k} ${a[i].t.toFixed(2)} s`; } } ok(`goofy to lustro regular: ${n}`, w < 0.04, `${cm(w)} cm (${at})`);
 }
+// Koszulka: skóra ręki nie wychodzi przez tułów, a szyja i barki nie skręcają się bardziej, niż znosi siatka.
+{ const run = (n, list) => { const c = skin(); for (const [k, o] of list) for (const goofy of [false, true]) { c.w.name = k + (goofy ? ' goofy' : ''); play({ ...o, goofy, each: c.each }); } wear(n, c); };
+  run('jazda i odpychanie', [['jazda', { flick: null, time: 1 }], ['odpychanie', { flick: null, v: 3, time: 2.4, plan: () => ({ fwd: 1 }) }], ['skręt w lewo', { flick: null, v: 4.5, plan: (s, t) => ({ side: t < 1 ? -1 : 0 }) }], ['skręt w prawo', { flick: null, v: 4.5, plan: (s, t) => ({ side: t < 1 ? 1 : 0 }) }]]);
+  run('flipy', [['ollie', {}], ...Object.keys(FLIPS).map((id) => [id, { id }])]); run('ślizgi', [rail, ledge].flatMap((q) => [0, 1, -1].flatMap((turn) => [null, 'manual', 'nose'].map((soft) => [`${q === rail ? 'poręcz' : 'ławka'} ${turn} ${soft ?? 'środek'}`, slide(q, q === rail ? 0.05 : 0.42, turn, soft)])))); }
 console.log(failed ? `\nBłędy: ${failed}` : '\nAnimacja jest płynna.'); process.exit(failed ? 1 : 0);
