@@ -4,7 +4,7 @@ Wycinki leżą poza gitem w robocze/grafiki/ciecie; inny katalog podaje zmienna 
 import sys, json, os, shutil, re, subprocess, numpy as np
 from pathlib import Path
 from PIL import Image, ImageFilter
-G = Path(__file__).resolve().parent; R = G.parents[1]; OBR = Path(os.environ.get('GRAFIKI', R / 'robocze/grafiki')); W, H, PAD = 4096, 7424, 8
+G = Path(__file__).resolve().parent; R = G.parents[1]; OBR = Path(os.environ.get('GRAFIKI', R / 'robocze/grafiki')); W, H, PAD = 4096, 8192, 8
 SP = json.loads((G / 'spis.json').read_text())
 def pack(items):  # maxrects, najlepszy krótki bok
     free = [(0, 0, W, H)]; out = {}

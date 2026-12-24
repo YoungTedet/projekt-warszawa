@@ -18,6 +18,17 @@ const KINDS = [
 export const MARKI = { 'ĆĆĆ': 'wi_ccc', 'ojobuwie': 'wi_ojo', 'WÓRBOX': 'wi_worbox', 'Lukier': 'wi_lukier', 'UNIKŁO': 'wi_uniklo', 'MANKO': 'wi_manko', 'Swimming Elephant': 'wi_slon', 'Rutyna': 'wi_rutyna', 'FullPrice': 'wi_fullprice', 'adi': 'wi_adi', 'TK Loww': 'wi_tkloww', 'Bobrajders': 'wi_bobr', 'Popasy': 'wi_popasy', 'Ropucha': 'wi_ropucha', 'Kantor Pajton': 'wi_pajton', 'Kołacz na Kwadrat': 'wi_kolacz', 'Starbąk': 'wi_starbak', 'MakDonica': 'wi_makdonica', 'Rozmaz': 'wi_rozmaz', 'Bożenka': 'wi_bozenka', 'Kalafour': 'wi_kalafour', 'mBanan': 'wi_mbanan', 'T-Meble': 'wi_tmeble', 'grapefruit': 'wi_grapefruit', 'Hmm…': 'wi_hmm' };
 const OTHER = ['ksiazki', 'kwiaty2', 'winyle', 'rower'];
 export const tradeOf = (name) => MARKI[name] ? [MARKI[name]] : (KINDS.find(([re]) => re.test(name)) ?? [0, OTHER])[1];
+// Zdjęcie ściany z towarem w głębi lokalu, według nazwy; numer w TOWARY, 31 = brak. Gdy nazwa nic nie mówi, decyduje rodzaj wnętrza (INSIDE w shopfront.js).
+const TOWAR = [
+  [/Warzywniak|SOK /, 'owoce'], [/Ropucha/, 'spozywczy'], [/Cukiernia|Pączk|Lodziarnia|Kołacz|Lukier/, 'ciastka'], [/Piekarnia|Zimno Odradzam/, 'pieczywo'], [/Burger|Kebab|Zapiekanki|Pizz|Wrap|KFK|Upway|MakDonica|Popasy|HOT DOG|PIEROG|Pierog/i, 'grill'],
+  [/^Kaw|Palarnia|Café|Caffè|Mała Czarna|Cośtam|Starbąk|Bistro|Kuchnia|Restauracja|Trattoria|Jadłodajnia|Oberża|Ramen/, 'kawiarnia'], [/^(Bar|Klub|Koktajle|Piwiarnia|Winiarnia) /, 'napoje'],
+  [/Kantor|KANTOR|Bank|Poczta|Walut|PRZELEWY/, 'biuro'], [/Winyle|Epik/, 'plyty'], [/KSIĄŻK|Księgarnia|Antykwariat/, 'ksiazki'], [/Prasa|Delay|Outmedio|Motto/, 'prasa'], [/Ksero|KSERO|Papiernia/, 'ksero'], [/TYTOŃ/, 'napoje'],
+  [/BIELIZNA|RAJSTOPY/, 'bielizna'], [/ODZIEŻ/, 'odziez'], [/CZAPKI/, 'czapki'], [/TOREBKI|^Skóra/, 'torebki'], [/WALIZKI/, 'walizki'], [/PARASOLE/, 'parasole'], [/Obuwie|Buty|ĆĆĆ|ojobuwie|^adi$/, 'buty'],
+  [/UNIKŁO|WÓRBOX|FullPrice|TK Loww|Bobrajders|Hmm…/, 'kurtki'], [/Rozmaz|Rutyna|KOSMETYKI|Perfumeria/, 'kosmetyki'], [/Apteka|Gabinet (Szałwia|Mięta|Uśmiech|Lipowa|Melisa|Zdrówko|Pod Wagą)/, 'apteka'],
+  [/Optyk|OKULARY/, 'okulary'], [/Zegarmistrz|ZEGARKI/, 'zegarki'], [/Jubiler|Lombard|LOMBARD|ZŁOTA|BIŻUTERIA/, 'bizuteria'], [/Telefony|TELEFON|Serwis|T-Meble|grapefruit|ETUI|Foto/, 'telefony'], [/Kwia|KWIATY/, 'kwiaty'],
+  [/UPOMINKI/, 'pamiatki'], [/Szewc|KLUCZE/, 'klucze'], [/Krawiec/, 'kurtki'], [/Fryzjer|Barber|Włosów|Salon|Studio|Gabinet|Paznokcie/, 'fryzjer'],
+], TOWAR_RODZAJ = ['spozywczy', 'kawiarnia', 'biuro', 'odziez', 'pieczywo', 'drobiazgi'];
+export const towarOf = (name, kind) => { const i = TOWARY.indexOf('tw_' + (TOWAR.find(([re]) => re.test(name))?.[1] ?? TOWAR_RODZAJ[kind])); return i < 0 ? 31 : i; };
 // Kartki na drzwiach pasujące tylko do niektórych lokali; pozostałe z KARTKI trafiają wszędzie.
 const KARTKI_TYLKO = { z1: /Kuchnia|Restauracja|Bistro|Bar |Pizzeria|Trattoria|Burger|Pierogarnia|Ramen/, z4: /Butik|Moda|Obuwie|Buty/, z15: /Kaw|Bistro|Piekarnia|Café|Bułka|Kubek/, z14: /Księgarnia|Antykwariat|Papiernia|Sklepik|Kuferek|Strych/ };
 

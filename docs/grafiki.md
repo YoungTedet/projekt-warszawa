@@ -3,16 +3,16 @@
 **Zdjęcia i ilustracje na reklamach powstały w AI** (generator obrazów w Kie.ai) 24.12.2026. Nie przedstawiają prawdziwych osób ani wydarzeń. Napisy, układ i proste rysunki (Rotunda, Dworzec, mozaika dachu, plansza telewizyjna) składa kod HTML, więc polskie znaki są poprawne. Marki, ceny, sklepy, terminy imprez i oferty są zmyślone; prawdziwe są tylko historie Warszawy z tabeli niżej.
 
 - Modele w Kie.ai: `gpt-image-2-5-sunburst-text-to-image` (arkusze, 10 kredytów za 2K, 16 za 4K) i od 24.12.2026 `nano-banana-3` (pojedyncze zdjęcia bez napisów: 4 kredyty za 1K, 6 za 2K). 1 kredyt = 0,005 USD.
-- Koszt razem według `robocze/grafiki/dziennik.jsonl`: **560 kredytów = 2.80 USD** (81 prób, 2 nieudane i nieobciążone). Z tego `nano-banana-3`: 52 prób, 278 kredytów. Suma zgadza się ze spadkiem salda na koncie.
+- Koszt razem według `robocze/grafiki/dziennik.jsonl`: **696 kredytów = 3.48 USD** (114 prób, 2 nieudane i nieobciążone). Z tego `nano-banana-3`: 85 prób, 414 kredytów. Suma zgadza się ze spadkiem salda na koncie.
 - Do generatora nie trafiają cudze grafiki ani zdjęcia, a w poleceniach nie ma prawdziwych marek.
-- W atlasie jest 235 obrazów. Napisy i znaki sklepów zawsze składa kod.
+- W atlasie jest 283 obrazów. Napisy i znaki sklepów zawsze składa kod.
 
 ## Pliki
 
 | Plik | Co to jest |
 |---|---|
-| `public/img/grafiki-y.webp` | jasność, 4096 × 7424 (3,4 MB) |
-| `public/img/grafiki-c.webp` | barwa, 2048 × 7424, Cb w górnej połowie, Cr w dolnej (0,5 MB) |
+| `public/img/grafiki-y.webp` | jasność, 4096 × 8192 (4,3 MB) |
+| `public/img/grafiki-c.webp` | barwa, 2048 × 8192, Cb w górnej połowie, Cr w dolnej (0,6 MB) |
 | `src/data/grafiki.js` | **wynik generatora**: spis pól, dobór do branży, przypięcia. Nie edytuj ręcznie |
 | `src/data/domy-centrum.js` | najemcy, plansze i szyldy Domów Centrum |
 | `src/world/grafiki.js` | wczytanie, shader i narzędzia (`fotoUv`, `fotoFit`, `fotoCrop`, `fotoPatch`, `FotoBuilder`) |
@@ -37,6 +37,8 @@ Zmiana reklamy: popraw układ, `python3 scripts/grafiki/sklepy.py`, `node script
 | `WIELKIE` | siatki reklamowe na ścianach domów (`SIATKI`, `decor/siatki.js`); wcześniej wisiały na Domach Centrum |
 | `LESSI` 4:1 | szyld, menu, kwadraty i pasy budki Kebab Lessi; wycinki wskazuje `part()` w `decor/lessi.js` |
 | `DOMOWE` | plansze najemców na Domach Centrum |
+| `TOWARY` 3:2 | ściany z towarem we wnętrzach lokali na ulicy i w przejściach; `towarOf()` dobiera je z nazwy lokalu |
+| `SYLWETKI` | sprzedawcy, klienci i manekiny we wnętrzach; zielone tło wycina shader |
 | `ZNAKI` 4:1 | znaki sieci na szyldach (`ZNAK` w `domy-centrum.js`) |
 | `BANERY` 2:5 | banery między kolumnami Pałacu Kultury |
 | `SCIANY` | ściany szczytowe (`rocznik`, `kaczka`) i mural (`bociany`) |
@@ -154,6 +156,12 @@ Układ budki (ciemna attyka, kasetony na narożach, daszek, okno od Alej, lodów
 
 Lokale w przejściach to lista `LOKALE` w `src/underground/druk.js`: 45 nazw na 81 lokali. Sieci biorą znak z atlasu (`ZNAK`), reszta to zmyślone kioski z napisem rysowanym kodem.
 Nocą świecące szyldy, plakaty i ekrany na ulicy przechodzą przez `fotoCap()` w `src/world/grafiki.js`: jasność ma granicę wspólną dla wszystkich barw, więc czerwień nie różowieje.
+
+## Wnętrza lokali
+
+Wnętrze za szybą liczy shader `sInside` w `src/world/shopfront.js`; w przejściach używa go `src/underground/witryny.js`. Ściany, regały i lada biorą zdjęcie z grupy `TOWARY` (31 branż, pole 3,3 × 2,2 m, co drugie jest odbiciem), a ludzie i manekiny z grupy `SYLWETKI` (0–5 ludzie, 6–11 manekiny). Numer 31 oznacza brak zdjęcia i dawny rysunek z kodu. Shader mieści najwyżej 31 branż. Nowy lokal o nietypowej nazwie dopisz do `TOWAR` w `scripts/grafiki/grafiki-dane.js`, bo inaczej dostanie towar według rodzaju wnętrza.
+
+Szyld w przejściu przy muzeum mieści się między filarami. Sprawdzone promieniami dla wszystkich 81 lokali z pięciu stron (0°, ±35°, ±55°): żaden filar ani sąsiedni szyld nie zasłania napisu. Jedyny wynik dodatni to okrągły słup stojący na środku skrzyżowania.
 
 ## Pola atlasu
 
@@ -620,3 +628,41 @@ These are real photographs taken by 6 different working photographers in Warsaw,
 - `lessi_zap` (2:3, 2K, 6 kredytów): Photorealistic advertising photograph for a street food kiosk. One very long toasted baguette half with melted golden cheese, sliced mushrooms, zigzag of ketchup and fresh chives, lying diagonally from the lower left corner to the right edge on a plain deep red background, so long that its end leaves the frame. Hard direct flash light, real food texture, crumbs, slight steam, honest and slightly imperfect, not glossy. The upper 40 percent of the picture is empty plain red background. No text, no letters, no logos, no people.
 
 Każde polecenie kończyło się tym samym opisem stylu: zwykli ludzie, prawdziwe cienie, bez napisów, logo i cech znanych marek.
+
+### Towary i sylwetki
+
+- `tw_spozywczy` (3:2, 1K, 4 kredytów): Straight-on photograph of a convenience store shelf wall with bags of crisps, chocolate bars, biscuits, jars, tins, juice cartons and a few cardboard boxes
+- `tw_napoje` (3:2, 1K, 4 kredytów): Straight-on photograph of a row of upright glass-door drinks fridges in a convenience store, full of water, juice, soda and beer bottles and cans in many colors
+- `tw_owoce` (3:2, 1K, 4 kredytów): Straight-on photograph of a fresh juice and fruit stand back wall: wooden crates of oranges, grapefruits, lemons, apples and pomegranates on tilted shelves, a chrome citrus press and stacked plastic cups on a counter
+- `tw_pieczywo` (3:2, 1K, 4 kredytów): Straight-on photograph of a bakery back wall with wooden shelves and wicker baskets full of round rye loaves, long loaves, baguettes and kaiser rolls
+- `tw_ciastka` (3:2, 1K, 4 kredytów): Straight-on photograph of a pastry shop display case with glass shelves of doughnuts, layer cakes, cheesecake slices, eclairs and rolls on trays with paper doilies
+- `tw_kawiarnia` (3:2, 1K, 4 kredytów): Straight-on photograph of a café back bar: chrome espresso machine on a counter, stacked white cups, glass jars with coffee beans, wooden shelves with plants and bottles, tiled wall
+- `tw_grill` (3:2, 1K, 4 kredytów): Straight-on photograph of a kebab and fast food counter back wall: stainless steel, two vertical doner spits, a grill hood, sauce bottles, stacked paper boxes, a serving hatch and warm lamps
+- `tw_prasa` (3:2, 1K, 4 kredytów): Straight-on photograph of a newsstand wall: tiered racks densely filled with overlapping colorful magazines and newspapers whose covers show only pictures of faces, landscapes and food
+- `tw_ksiazki` (3:2, 1K, 4 kredytów): Straight-on photograph of a bookshop wall of wooden shelves tightly packed with books of different heights, some spines out, some covers facing out, a few stacks lying flat
+- `tw_plyty` (3:2, 1K, 4 kredytów): Straight-on photograph of a record shop wall: wooden racks with vinyl record sleeves facing out in rows, crates of records below
+- `tw_odziez` (3:2, 1K, 4 kredytów): Straight-on photograph of a womenswear shop wall with two metal rails of dresses, blouses and coats on hangers, folded jumpers on a shelf between them, muted and a few bright colors
+- `tw_kurtki` (3:2, 1K, 4 kredytów): Straight-on photograph of a casual clothing shop wall with rails of jackets, shirts and hoodies on hangers and shelves of folded jeans and t-shirts
+- `tw_bielizna` (3:2, 1K, 4 kredytów): Straight-on photograph of a small hosiery and lingerie shop wall: hooks with packs of tights, socks, folded pyjamas, plain bras on small hangers, pastel boxes
+- `tw_czapki` (3:2, 1K, 4 kredytów): Straight-on photograph of a small stall wall with hooks and shelves full of knitted hats, baseball caps, wool scarves and gloves
+- `tw_torebki` (3:2, 1K, 4 kredytów): Straight-on photograph of a handbag shop wall with shelves of leather handbags, shoulder bags, clutches and wallets, some hanging on hooks
+- `tw_walizki` (3:2, 1K, 4 kredytów): Straight-on photograph of a luggage shop wall with rows of hard-shell suitcases in several colors and sizes on shelves, backpacks hanging above
+- `tw_buty` (3:2, 1K, 4 kredytów): Straight-on photograph of a shoe shop wall with narrow shelves of single shoes: sneakers, leather boots, pumps and loafers, stacked plain shoe boxes at the bottom
+- `tw_kosmetyki` (3:2, 1K, 4 kredytów): Straight-on photograph of a drugstore wall with shelves of shampoo, cream jars, lipsticks, perfume bottles, shower gels and make-up palettes
+- `tw_apteka` (3:2, 1K, 4 kredytów): Straight-on photograph of a pharmacy back wall with white shelves and drawers, neat rows of small medicine boxes, bottles of syrup and tubes of cream
+- `tw_okulary` (3:2, 1K, 4 kredytów): Straight-on photograph of an optician wall with illuminated white shelves holding rows of eyeglass frames and sunglasses, a small mirror
+- `tw_zegarki` (3:2, 1K, 4 kredytów): Straight-on photograph of a watch and battery stall wall: display boards with rows of wristwatches, several wall clocks, watch straps hanging on hooks
+- `tw_bizuteria` (3:2, 1K, 4 kredytów): Straight-on photograph of a jewellery shop display wall with velvet busts wearing necklaces, trays of rings, earrings on stands and bracelets, dark blue velvet, small spotlights
+- `tw_telefony` (3:2, 1K, 4 kredytów): Straight-on photograph of a phone accessories kiosk wall: pegboard with hanging phone cases in many colors, charging cables, earphones, chargers and a few phones on a shelf
+- `tw_kwiaty` (3:2, 1K, 4 kredytów): Straight-on photograph of a florist wall: buckets of tulips, roses, chrysanthemums, eucalyptus and sunflowers on stepped shelves, wrapped bouquets, potted plants above
+- `tw_pamiatki` (3:2, 1K, 4 kredytów): Straight-on photograph of a souvenir shop wall with shelves of mugs, snow globes, fridge magnets with city pictures, wooden toys, amber, plush toys and painted ceramics
+- `tw_parasole` (3:2, 1K, 4 kredytów): Straight-on photograph of an umbrella shop wall: closed umbrellas in many colors hanging in rows with curved wooden handles, two open umbrellas above
+- `tw_klucze` (3:2, 1K, 4 kredytów): Straight-on photograph of a key cutting and shoe repair booth wall: hundreds of brass and steel key blanks hanging on hooks, a key cutting machine, heels, shoe polish tins, brushes and laces
+- `tw_fryzjer` (3:2, 1K, 4 kredytów): Straight-on photograph of a hair salon wall: three framed mirrors with lights, a narrow counter with combs, brushes, scissors, hairdryers and bottles, tops of barber chairs in front
+- `tw_biuro` (3:2, 1K, 4 kredytów): Straight-on photograph of a bank or service office back wall: light wood panels, a reception counter with two monitors seen from behind, leaflet holders with plain leaflets, a plant and a wall clock
+- `tw_drobiazgi` (3:2, 1K, 4 kredytów): Straight-on photograph of a gift and homeware shop wall with shelves of colorful candles, mugs, storage tins, small toys, notebooks, picture frames and fairy lights
+- `tw_ksero` (3:2, 1K, 4 kredytów): Straight-on photograph of a copy shop wall: a large office photocopier, shelves with reams of white paper, colored binders, envelopes, rolls of paper and a paper cutter
+- `lu_1` (3:2, 2K, 6 kredytów): Six full-length photos of ordinary people standing in one row, evenly spaced with wide gaps, on a perfectly uniform flat bright green chroma key background. From left: a woman shop assistant about 50 in a navy apron over a jumper, facing camera, hands resting at waist height; a young man barista in a black apron, facing camera; an older woman customer in a camel coat seen from behind at a slight angle; a man about 40 in a dark jacket seen from behind; a young woman in a grey coat with a shoulder bag in profile looking down; a man about 60 in a checked shirt with glasses, facing camera, arms crossed. All same scale, heads near the top edge, shoes near the bottom edge, soft even light, no shadows on the background, no text, no logos, unremarkable anonymous faces, natural documentary look, photorealistic.
+- `lu_2` (3:2, 2K, 6 kredytów): Six life-size shop window mannequins standing in one row, evenly spaced with wide gaps, on a perfectly uniform flat bright green chroma key background. Matte off-white headless mannequins on thin steel stands, dressed for a Warsaw high-street winter 2025 collection. From left: long camel wool coat over a black roll-neck and wide trousers; burgundy midi dress with a belt; men's navy overcoat with grey scarf and dark jeans; cream chunky knit jumper with a brown leather skirt; men's grey suit with a white shirt without tie; bright red short puffer jacket with blue jeans. All same scale, full length, soft even light, no shadows on the background, no text, no logos, photorealistic.
+
+Polecenia `tw_*` kończyły się tak samo: „The wall fills the entire frame edge to edge, camera exactly perpendicular, no perspective, shelves perfectly horizontal, floor and ceiling not visible. Ordinary small shop in Poland in 2025, slightly messy and really used, natural colors, even soft shop lighting, sharp focus everywhere. All packaging, labels and price tags are plain color blocks without any readable letters, no logos, no brand names, no signs, no people, no glass reflections. Photorealistic documentary photo.”

@@ -4,6 +4,7 @@ import earcut from 'earcut';
 import { Mesh3, K, stationMaterial } from './metro-mesh.js';
 import { ST } from './metro-frame.js';
 import { Print, CELL, LOKALE } from './druk.js';
+import { Witryny } from './witryny.js';
 import { fotoFit, fotoOn, LOOK } from '../world/grafiki.js';
 import { PLAKATY, SZEROKIE, EKRANY, DOL, hang } from '../data/grafiki.js';
 import { underground, AREA } from './plan.js';
@@ -42,7 +43,7 @@ const BOARDS = [
 
 function build() {
   const { levels, pieces, lamps } = underground(), mine = pieces.filter((p) => p.look && p.look !== 'metro');
-  const zone = (z, x = 400) => (x < 255 ? 3 : z < 0 ? 0 : z < 212 ? 1 : 2), M = [0, 1, 2, 3].map(() => new Mesh3()), T = [0, 1, 2, 3].map(() => new Print()), S = new Mesh3(), far = new Mesh3(); let shopNo = 0, lokal = 0;
+  const zone = (z, x = 400) => (x < 255 ? 3 : z < 0 ? 0 : z < 212 ? 1 : 2), M = [0, 1, 2, 3].map(() => new Mesh3()), T = [0, 1, 2, 3].map(() => new Print()), G = [0, 1, 2, 3].map(() => new Witryny()), S = new Mesh3(), far = new Mesh3(); let shopNo = 0, lokal = 0;
   const mid = (r) => r.reduce((s, p) => [s[0] + p[0] / r.length, s[1] + p[1] / r.length], [0, 0]);
   const put = (m, a, b, n, y0, y1, c, k = 0, p = 0, out = 0) => { const L = len(a, b); if (L < 0.005) return; const s = ST(...a)[0] + ST(...a)[1], P = (q, y) => [q[0] + n[0] * out, y, q[1] + n[1] * out], A = Array.isArray(y0) ? y0 : [y0, y0], B = Array.isArray(y1) ? y1 : [y1, y1]; m.quad([P(a, A[0]), P(b, A[1]), P(b, B[1]), P(a, B[0])], [n[0], 0, n[1]], c, [[s, A[0]], [s + L, A[1]], [s + L, B[1]], [s, B[0]]], k, p); };
   const flatQ = (m, a, b, c, d, y, col, up = 1, k = 0, p = 0) => m.quad([a, b, c, d].map(([x, z]) => [x, y, z]), [0, up, 0], col, [a, b, c, d], k, p);
@@ -68,13 +69,17 @@ function build() {
     if (x > 416 && z > 189 && z < 231) return z < 202 ? (n[0] > 0 ? 'shop' : 'granite') : z < 219 ? 'mural' : 'granite'; // ramię wschodnie
     return 'granite';
   };
+  // Lokal od u(0) do u(w). Przy muzeum (wine) jest to światło między filarami, które wystają 5 cm przed szyld.
   const shop = (m, t, u, w, n, y, h, wine) => {
-    shopNo++; const id = (lokal++ * 17) % LOKALE.length, { in: s, foto, znak } = LOKALE[id], [x, cy, cw, ch] = CELL.shop(s), f = 66 / ch, yb = y + h * (1 - f); // szyld wystaje przed witrynę
-    print(t, u(0.06), u(w - 0.06), n, y + 0.03, yb, [x, cy + 66, cw, ch - 66], 0.5, 0.03); ledge(m, u(0.03), u(w - 0.03), n, 0.16, yb, y + h, C.black); print(t, u(0.05), u(w - 0.05), n, yb + 0.01, y + h - 0.01, CELL.band(id), 0.5, 0.17); if (znak) { const [p, q] = left(u(0), u(w), n), e = Math.min(0.44, ((h * f - 0.03) * 2) / w); t.wall(lerp(p, q, 0.5 - e), lerp(p, q, 0.5 + e), yb + 0.015, y + h - 0.015, CELL.white, 0.5, 0.176, 0, 1, znak); }
-    if (foto) { // plakat na szybie obok drzwi
-      const [p, q] = left(u(0.06), u(w - 0.06), n), N = 3 + (s % 2), k = s % N ? 0 : N - 1, W = w - 0.12, c = (7 + ((k + 0.5) * (cw - 14)) / N - 3.5) / cw, pw = Math.min(0.78, (W / N) * 0.82), mid = y + 0.03 + (yb - y) * 0.52, e = pw / 2 / W; t.wall(lerp(p, q, c - e), lerp(p, q, c + e), mid - pw * 0.75, mid + pw * 0.75, CELL.tall(s % 6), 0.5, 0.045, 0, 1, foto);
-    }
-    for (const e of [0.06, w - 0.06]) ledge(m, u(e - 0.05), u(e + 0.05), n, 0.1, y, yb, wine ? C.wine : 0xd5d7d6, K.steel); if (wine) ledge(m, u(0), u(w), n, 0.12, y, y + 0.28, C.wine);
+    shopNo++; const id = (lokal++ * 17) % LOKALE.length, { name, foto, znak, tablica } = LOKALE[id], f = 66 / 344, yb = y + h * (1 - f), [p, q] = left(u(0), u(w), n), at = (d) => lerp(p, q, d / w); // szyld wystaje przed witrynę
+    ledge(m, u(0.01), u(w - 0.01), n, 0.16, yb, y + h, C.black);
+    // Napis zajmuje najwyżej tyle szyldu, żeby filar nie zasłonił go patrzącemu z ukosa.
+    print(t, u(0.03), u(w - 0.03), n, yb + 0.01, y + h - 0.01, CELL.band(id), 0.5, 0.17); if (znak) { const e = Math.min(w * 0.42, (h * f - 0.03) * 2); t.wall(at(w / 2 - e), at(w / 2 + e), yb + 0.015, y + h - 0.015, CELL.white, 0.5, 0.176, 0, 1, znak); }
+    const parts = Math.min(5, Math.max(2, Math.round(w / 1.05) - (id % 3 === 0 ? 1 : 0))), door = id % parts, seg = (w - 0.12) / parts, mid = (k) => 0.06 + (k + 0.5) * seg, y0 = y + (wine ? 0.28 : 0.03), closed = name === 'DO WYNAJĘCIA';
+    G[M.indexOf(m)].add(at(0.06), at(w - 0.06), y0, yb, name, { parts, door, nr: id, frame: [0xd5d7d6, 0x2b2d2f, 0xb9bdbf, 0x3b2a20][id % 4], closed });
+    if (foto && (parts > 2 || tablica === undefined)) { const k = door === 0 ? parts - 1 : 0, e = Math.min(0.40, seg * 0.40), c = y0 + 0.16 + e * 1.5; t.wall(at(mid(k) - e), at(mid(k) + e), c - e * 1.5, c + e * 1.5, CELL.tall(id % 6), 0.42, 0.045, 0, 1, foto); } // plakat na szybie, z dala od drzwi
+    if (tablica !== undefined) { const k = [0, 1, 2, 3, 4].find((i) => i < parts && i !== door && (parts < 3 || i !== (door === 0 ? parts - 1 : 0))), e = Math.min(0.42, seg * 0.42); t.wall(at(mid(k) - e), at(mid(k) + e), y0 + 0.62, y0 + 0.62 + e * 2.3, CELL.board(tablica), 0.5, 0.045); } // kursy walut, przelewy
+    for (const e of [0.03, w - 0.03]) ledge(m, u(e - 0.03), u(e + 0.03), n, 0.1, y, yb, wine ? C.wine : 0xd5d7d6, K.steel); if (wine) ledge(m, u(0), u(w), n, 0.12, y, y0, C.wine);
   };
   const front = (m, t, a, b, n, y, top, look) => { // przy muzeum lokale stoją między filarami
     const L = len(a, b), h = Math.min(2.45, top - y - 0.22), cnt = look === 'muzeum' && L > 8 ? Math.round(L / 4.4) : Math.max(1, Math.round((L - 0.2) / 3.6)), w = (L - 0.2) / cnt, runs = []; let k = 0;
@@ -83,7 +88,8 @@ function build() {
       const from = 0.1 + run.i * w, W = run.n * w, u = (d) => lerp(a, b, (from + d) / L);
       if (run.kind === 'mural') { const c = Math.max(1, Math.floor(W / 3.9)), z = (a[0] + b[0]) / 2 < 390 ? 2 : 0, w = Math.min(W / c, 4.8) / 2, h = Math.min(1.05, w / 2.09); put(m, u(0), u(W), n, y + 0.1, y + 2.2, C.black, 0, 0, 0.02); for (let q = 0; q < c; q++) { const o = (W * (q + 0.5)) / c; if ((q + (a[0] > b[0] ? 1 : 0)) % 2 && w > 1.75) for (const e of [-1, 0, 1]) print(t, u(o + e * 1.2 - 0.57), u(o + e * 1.2 + 0.57), n, y + 0.3, y + 2.0, CELL.wide(z), 0.12, 0.03, tallFoto(u(o + e * 1.2))); else print(t, u(o - w + 0.03), u(o + w - 0.03), n, y + 1.15 - h, y + 1.15 + h, CELL.wide(z), 0.12, 0.03, wideFoto(w / h, u(o))); } ledge(m, u(0), u(W), n, 0.05, y, y + 0.1, C.black); ledge(m, u(0), u(W), n, 0.06, y + 2.2, y + 2.26, C.black); continue; }
       for (let i = 0; i < run.n; i++) {
-        const v = (d) => u(i * w + d); if (run.kind === 'shop') { shop(m, t, v, w, n, y, h, look === 'muzeum'); continue; } if (run.kind !== 'granite') continue;
+        const v = (d) => u(i * w + d); if (run.kind === 'shop') { // między filarami: od krawędzi do krawędzi, jak w pętli filarów niżej
+          if (look === 'muzeum' && L > 8) { const c = (k) => Math.min(L - 0.3, Math.max(0.3, (L * k) / cnt)), d0 = c(run.i + i) + 0.27, d1 = c(run.i + i + 1) - 0.27; shop(m, t, (d) => lerp(a, b, (d0 + d) / L), d1 - d0, n, y, h, true); } else shop(m, t, v, w, n, y, h, look === 'muzeum'); continue; } if (run.kind !== 'granite') continue;
         const r = k++ % 3, c = w / 2; if (r === 2 || w < 1.6) continue; const wide = r === 0 && w > 2.9, half = wide ? 1.3 : 0.62, y0 = y + (wide ? 0.55 : 0.4), y1 = y + 2.1; // ekrany w czarnych ramach
         ledge(m, v(c - half - 0.07), v(c + half + 0.07), n, 0.12, y0 - 0.07, y1 + 0.07, C.black); print(t, v(c - half), v(c + half), n, y0, y1, wide ? CELL.half((shopNo += 5) % 6) : CELL.tall((shopNo += 5) % 6), 0.95, 0.13, wide ? wideFoto(2.6 / 1.55, v(c)) : tallFoto(v(c)));
       }
@@ -176,14 +182,14 @@ function build() {
     for (const m of [S, far]) { ledge(m, a, b, o, 0.2, -0.02, 0.2, C.curb, K.granite); put(m, a, b, n, -0.02, 0.2, C.curb, K.granite); m.bar(at(0, PARAPET), at(1, PARAPET), 0.03, C.slate, K.plain, 4); } S.bar(at(0, 0.28), at(1, 0.28), 0.016, C.slate, K.plain, 4);
     const k = Math.max(1, Math.round(L / 0.125)); for (let i = 0; i <= k; i++) { const post = i % 12 === 0 || i === k; if (post) for (const m of [S, far]) m.bar(at(i / k, 0.2), at(i / k, PARAPET), 0.026, C.slate, K.plain, 4); else S.bar(at(i / k, 0.28), at(i / k, PARAPET), 0.008, C.slate, K.plain, 3); }
   }
-  return { M, T, S, far };
+  return { M, T, G, S, far };
 }
 
 let kit = null;
 const make = () => (kit ??= { ...build(), mat: stationMaterial() });
 // Siatki leżące pod ziemią (cztery strefy po dwie siatki).
 export function buildPassage() {
-  const { M, T, mat } = make(), out = []; M.forEach((m, i) => { const a = new THREE.Mesh(m.build(), mat), b = T[i].i.length ? T[i].mesh() : null; for (const o of [a, b].filter(Boolean)) { o.receiveShadow = true; o.name = 'przejście'; out.push(o); } }); return out;
+  const { M, T, G, mat } = make(), out = []; M.forEach((m, i) => { const a = new THREE.Mesh(m.build(), mat), b = T[i].i.length ? T[i].mesh() : null; for (const o of [a, b, G[i].i.length ? G[i].mesh() : null].filter(Boolean)) { o.receiveShadow = true; o.name = 'przejście'; out.push(o); } }); return out;
 }
 // Murki i balustrady wokół zejść, widoczne z ulicy.
 export function buildRailings() {

@@ -3,24 +3,25 @@ import * as THREE from 'three';
 import { ZNAK } from '../data/domy-centrum.js';
 import { fotoFit, fotoPatch, fotoOn, fotoAt, NO_FOTO, LOOK } from '../world/grafiki.js';
 
-const PX = 2048, PY = 2964, SW = 408, SH = 344, BH = 62;
+const PX = 2048, PY = 3246, SW = 408, SH = 344, BH = 62;
 export const SHOPS = [
   ['PRZELEWY GLOBUS', '#111317', '#ffe14a', 'przelewy'], ['Delay', '#17202e', '#ffb52e', 'prasa'], ['KANTOR TALAR', '#0d3b2a', '#ffffff', 'kantor'], ['grapefruit', '#0b0b0b', '#ff6b3d', 'gsm'], ['KEBAB ZŁOTY RUSZT', '#7a1010', '#ffd98a', 'bar'],
   ['Zimno Odradzam', '#dceef5', '#175a7a', 'pieczywo'], ['KWIATY MALWA', '#7b2a5a', '#ffffff', 'kwiaty'], ['OKULARY ZERKO', '#0f3c63', '#ffffff', 'optyk'], ['TANIA KSIĄŻKA', '#23303a', '#f4e7c8', 'ksiazki'], ['ZEGARKI · BATERIE', '#2b2b30', '#ffffff', 'zegarki'],
   ['TOREBKI GALANT', '#3b2430', '#f2c9b8', 'torebki'], ['Ropucha', '#1f7a3a', '#ffffff', 'spozywczy'], ['KSERO · WYDRUKI', '#184a8c', '#ffffff', 'ksero'], ['BIELIZNA OLA', '#a63d62', '#ffffff', 'odziez'], ['PIEROGARNIA U ZOSI', '#8c2f1d', '#fff0c9', 'bar'],
   ['LOMBARD SKARBIEC', '#101010', '#f0b429', 'kantor'], ['UPOMINKI SYRENKA', '#0c4a6e', '#ffe08a', 'pamiatki'], ['Rozmaz', '#f5f3f0', '#c1121f', 'kosmetyki'], ['DO WYNAJĘCIA', '#6d6f70', '#e9e9e6', 'zamkniete'], ['ODZIEŻ MODNA PANI', '#22262b', '#ffffff', 'odziez'],
 ];
-// Szyldy lokali: 20 pierwszych to nazwy z SHOPS, dalsze dostają wnętrze z tej samej listy. [nazwa, tło, napis, numer wnętrza, zdjęcie na szybie]. Sieci mają znak z atlasu grafik (ZNAK).
+// Szyldy lokali: 20 pierwszych to nazwy z SHOPS, [nazwa, tło, napis, zdjęcie na szybie]. Towar za szybą wynika z nazwy: towarOf() w grafiki-dane.js. Sieci mają znak z atlasu grafik (ZNAK).
 const WIECEJ = [
-  ['Outmedio', '#d9261c', '#ffffff', 1, 'gazetka'], ['KLUCZE · FLEKI · NOŻE', '#2a2c2e', '#ffd23f', 9, 'szewc'], ['Epik', '#111111', '#ffffff', 8, 'winyle'], ['RAJSTOPY IRENA', '#5a2147', '#f7dfe9', 13, null], ['Pączki Blisko', '#e9dcc0', '#7a3b1f', 5, 'wuzetka'],
-  ['ETUI I KABLE', '#143c5a', '#ffffff', 3, 'telefon'], ['Apteka Doza', '#1c6a62', '#f2fbf6', 17, 'apteka'], ['CZAPKI I SZALE', '#3a3f2a', '#f3ecd2', 19, 'moda2'], ['Motto', '#ffd21f', '#1d3f8a', 1, null], ['SKUP ZŁOTA', '#3a2708', '#ffd76a', 2, 'pierscionek'],
-  ['T-Meble', '#d4006e', '#ffffff', 3, 'wi_tmeble'], ['HOT DOG 2 MINUTY', '#c8461c', '#fff3d0', 14, 'fajrant'], ['Bank OKO', '#1c2f5c', '#ffffff', 2, 'bank'], ['KWIATY DO PÓŁNOCY', '#27452f', '#ffe3ee', 6, 'kwiaty2'], ['PARASOLE', '#22334d', '#d9ecff', 10, 'koszula2'],
-  ['Upway', '#0f6b3a', '#ffd21f', 4, 'burger'], ['KOSMETYKI WERA', '#e9d3cf', '#7a2340', 17, 'krem'], ['DRUGI OBIEG KSIĄŻKI', '#4a2f1d', '#f1e3c4', 8, 'ksiazki'], ['Cośtam', '#6d1a2a', '#fff3df', 5, 'kawa'], ['NAPRAWA TELEFONÓW', '#f2f2ee', '#16324a', 3, 'spadl'],
-  ['TYTOŃ · DOŁADOWANIA', '#33261c', '#f0d9a8', 1, null], ['SOK Z POMARAŃCZY', '#ef8a1f', '#ffffff', 11, 'warzywa'], ['BIŻUTERIA BŁYSK', '#1b1a24', '#e7d9ff', 9, 'zegary'], ['PLECAKI · WALIZKI', '#6b3a1c', '#fff0d8', 10, 'podroz'], ['OKULARY OD RĘKI', '#d7e6ee', '#17415e', 7, 'optyk2'],
+  ['Outmedio', '#d9261c', '#ffffff', null], ['KLUCZE · FLEKI · NOŻE', '#2a2c2e', '#ffd23f', 'szewc'], ['Epik', '#111111', '#ffffff', 'winyle'], ['RAJSTOPY IRENA', '#5a2147', '#f7dfe9', null], ['Pączki Blisko', '#e9dcc0', '#7a3b1f', 'wuzetka'],
+  ['ETUI I KABLE', '#143c5a', '#ffffff', 'telefon'], ['Apteka Doza', '#1c6a62', '#f2fbf6', 'apteka'], ['CZAPKI I SZALE', '#3a3f2a', '#f3ecd2', 'moda2'], ['Motto', '#ffd21f', '#1d3f8a', null], ['SKUP ZŁOTA', '#3a2708', '#ffd76a', 'pierscionek'],
+  ['T-Meble', '#d4006e', '#ffffff', 'wi_tmeble'], ['HOT DOG 2 MINUTY', '#c8461c', '#fff3d0', 'burger'], ['Bank OKO', '#1c2f5c', '#ffffff', 'bank'], ['KWIATY DO PÓŁNOCY', '#27452f', '#ffe3ee', 'kwiaty2'], ['PARASOLE', '#22334d', '#d9ecff', null],
+  ['Upway', '#0f6b3a', '#ffd21f', 'burger'], ['KOSMETYKI WERA', '#e9d3cf', '#7a2340', 'krem'], ['DRUGI OBIEG KSIĄŻKI', '#4a2f1d', '#f1e3c4', 'ksiazki'], ['Cośtam', '#6d1a2a', '#fff3df', 'kawa'], ['NAPRAWA TELEFONÓW', '#f2f2ee', '#16324a', 'spadl'],
+  ['TYTOŃ · DOŁADOWANIA', '#33261c', '#f0d9a8', null], ['SOK Z POMARAŃCZY', '#ef8a1f', '#ffffff', null], ['BIŻUTERIA BŁYSK', '#1b1a24', '#e7d9ff', 'zegary'], ['PLECAKI · WALIZKI', '#6b3a1c', '#fff0d8', 'podroz'], ['OKULARY OD RĘKI', '#d7e6ee', '#17415e', 'optyk2'],
 ];
 // Zdjęcie branży na szybie każdego lokalu, w kolejności SHOPS (null = bez plakatu).
-export const SHOP_FOTO = ['podroz', 'kawa2', 'zloto', 'wi_grapefruit', 'kebab', 'chleb', 'kwiaty', 'optyk', 'ksiazki', 'zegarek', 'moda', 'gazetka', 'spadl', 'moda2', 'pierogi', 'pierscionek', 'winyle', 'wi_rozmaz', null, 'koszula'];
-export const LOKALE = [...SHOPS.map(([n, , , ], i) => ({ in: i, foto: SHOP_FOTO[i], znak: ZNAK[n] })), ...WIECEJ.map(([n, , , i, foto]) => ({ in: i, foto, znak: ZNAK[n] }))];
+export const SHOP_FOTO = ['podroz', 'kawa2', 'zloto', 'wi_grapefruit', 'kebab', 'chleb', 'kwiaty', 'optyk', 'ksiazki', 'zegarek', 'moda', 'gazetka', 'spadl', 'moda2', 'pierogi', 'pierscionek', null, 'wi_rozmaz', null, 'koszula'];
+const TABLICA = { 'PRZELEWY GLOBUS': 0, 'KANTOR TALAR': 1 }; // tablica na szybie: pole CELL.board
+export const LOKALE = [...SHOPS.map(([n], i) => ({ name: n, foto: SHOP_FOTO[i], znak: ZNAK[n], tablica: TABLICA[n] })), ...WIECEJ.map(([n, , , foto]) => ({ name: n, foto, znak: ZNAK[n] }))];
 export const SIGNS = [ // [strzałka z lewej, treść, strzałka z prawej]; pola [T] tramwaj, [A] autobus, [M] metro, [K] kolej, [W] winda
   ['', '[M] Metro Centrum   [K] Warszawa Śródmieście', '↑'], ['', '[T] Ochota   [T] Muranów   Rotunda', '↑'], ['←', '[T] Muranów   [W]', ''], ['', '[T] Mokotów   [A] Novotel', '→'], ['←', 'Rotunda   Pasaż Wiecha', ''], ['', 'al. Jerozolimskie   Nowy Świat', '→'],
   ['', '[A] Marszałkowska   Hoża', '↑'], ['←', '[T] Ochota   [W]', ''], ['', 'Hotel Metropol   al. Jerozolimskie', '→'], ['←', '[M] Metro Centrum', ''], ['', '[T] Praga   [W]', '↑'], ['', '[M] Metro Centrum', '↑'], ['', 'plac Centralny   Muzeum Sztuki', '↑'], ['', 'Marszałkowska   Złota', '↑'], ['', '[T] Ochota   Hotel Metropol', '↑'], ['', '[A] Novotel   Marszałkowska', '↑'],
@@ -31,7 +32,7 @@ const shopCell = (i) => [(i % 5) * (SW + 1.6), Math.floor(i / 5) * (SH + 2), SW,
 const signCell = (i) => [(i % 2) * 1024, Y1 + Math.floor(i / 2) * (BH + 2), 1020, BH], Y2 = Y1 + Math.ceil(SIGNS.length / 2) * (BH + 2);
 const wideCell = (i) => [(i % 3) * 682, Y2 + Math.floor(i / 3) * 172, 678, 168], Y3 = Y2 + 344, tallCell = (i) => [i * 250, Y3, 246, 340];
 const bandCell = (i) => { if (i < 20) { const [x, y, w] = shopCell(i); return [x, y, w, 63]; } i -= 20; return [(i % 5) * (SW + 1.6), 2640 + Math.floor(i / 5) * 64, SW, 62]; };
-export const CELL = { shop: shopCell, band: bandCell, sign: signCell, wide: wideCell, half: (i) => { const [x, y, w, h] = wideCell(i); return [x + w * 0.19, y, w * 0.62, h]; }, tall: tallCell, plan: [1502, Y3, 270, 340], machine: [1776, Y3, 120, 270], exit: [1900, Y3, 146, 60], lift: [1900, Y3 + 64, 146, 200], white: [1902, Y3 + 270, 40, 40] };
+export const CELL = { board: (i) => [2 + i * 246, 2968, 242, 276], shop: shopCell, band: bandCell, sign: signCell, wide: wideCell, half: (i) => { const [x, y, w, h] = wideCell(i); return [x + w * 0.19, y, w * 0.62, h]; }, tall: tallCell, plan: [1502, Y3, 270, 340], machine: [1776, Y3, 120, 270], exit: [1900, Y3, 146, 60], lift: [1900, Y3 + 64, 146, 200], white: [1902, Y3 + 270, 40, 40] };
 
 export function atlas() {
   const cv = document.createElement('canvas'); cv.width = PX; cv.height = PY; const g = cv.getContext('2d'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (l) => l[Math.floor(rnd() * l.length)];
@@ -63,12 +64,12 @@ export function atlas() {
     const top = Y + band + 9, H = h - band - 9 - 12, n = 3 + (i % 2), door = i % n; for (let k = 0; k < n; k++) {
       const u = X + 7 + (k * (w - 14)) / n, W = (w - 14) / n - 7, d = k === door; g.save(); g.beginPath(); g.rect(u, top, W, H); g.clip(); goods[kind](u, top, W, H);
       if (d && kind !== 'zamkniete') { fill('rgba(18,16,14,.55)', u, top, W, H); fill('#cfd3d5', u, top, 6, H); fill('#cfd3d5', u + W - 6, top, 6, H); fill('#f5f5f2', u + W - 18, top + H * 0.45, 5, 44); fill('#cfd3d5', u, top + H - 26, W, 26); if (i % 2) { fill('#1a7f37', u + W * 0.25, top + 22, W * 0.5, 22); font(13); text('OTWARTE', u + W / 2, top + 33, '#fff', W * 0.46); } }
-      else if (kind !== 'zamkniete' && rnd() < 0.4) { const c = pick(HUE), hh = H * (0.3 + 0.35 * rnd()); fill(c, u, top + H - hh, W, hh); font(24, 800); text(pick(['PROMOCJA', '−50%', 'TANIEJ', 'NOWOŚĆ', '24 H']), u + W / 2, top + H - hh / 2, c === '#efe9dc' || c === '#d9d2c2' ? '#222' : '#fff', W - 12); }
       const gl = g.createLinearGradient(u, top, u + W, top + H); gl.addColorStop(0, 'rgba(255,255,255,.20)'); gl.addColorStop(0.35, 'rgba(255,255,255,.02)'); gl.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = gl; g.fillRect(u, top, W, H); g.restore();
     }
     g.restore();
   });
   WIECEJ.forEach(([name, bg, fg], i) => { const [X, Y, w, h] = bandCell(20 + i); fill(bg, X, Y, w, h); font(40, [800, 600, 900][i % 3]); if (!ZNAK[name]) text(name, X + w / 2, Y + h / 2 + 2, fg, w - 26); fill('rgba(255,255,255,.18)', X, Y, w, 3); });
+  goods.przelewy(...CELL.board(0)); goods.kantor(...CELL.board(1));
   const ICON = { T: ['#b3202a', 'tram'], A: ['#6a2a7c', 'bus'], M: ['#d22630', 'M'], K: ['#1d3f8f', 'kolej'], W: ['#1d4f9c', '⇅'] };
   SIGNS.forEach(([l, s, r], i) => {
     const [X, Y, w, h] = signCell(i); fill('#fbf3dc', X, Y, w, h); fill('#c9ccce', X, Y + h - 3, w, 3); font(46, 800); if (l) text(l, X + 36, Y + h / 2, '#20368a'); if (r) text(r, X + w - 36, Y + h / 2, '#20368a');
