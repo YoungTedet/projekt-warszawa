@@ -1,33 +1,35 @@
 import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
-import { light, LightMaps, HAZE } from './light.js';
+import { light, LightMaps, HAZE, meter } from './light.js';
 
 // Pory dnia przełączane klawiszem N: Warszawa (52,2° N) w połowie czerwca. Azymut od północy zgodnie z zegarem.
 // fog: początek i koniec mgły w metrach; kończy się przed skrajem dalekiego tła (config/far.js), więc horyzont nie ma krawędzi. haze: zasięg mgiełki powietrza.
 // top/mid/low: zenit, ok. 12° nad horyzontem, horyzont (= mgła). glow: łuna przy słońcu, w nocy jasny północny horyzont.
 // sunI i skyI: natężenie słońca i nieba na poziomej płaszczyźnie (w czerwcowe popołudnie słońce daje ok. 4 razy więcej światła niż niebo).
-// disk: tangens promienia tarczy (z mgiełką wokół), od niego zależy półcień. ev: ekspozycja, tone: kontrast i nasycenie. bloom: poświata.
-const UNDER_EV = 1.9; // naświetlenie przy świetle opraw
+// disk: tangens promienia tarczy (z mgiełką wokół), od niego zależy półcień. ev: ekspozycja, tone: kontrast i nasycenie. see: jasność kadru (logarytm), przy której aparat naświetla zwyczajnie; bloom: poświata.
+const UNDER_EV = 1.9, UNDER_SEE = -1.95; // naświetlenie przy świetle opraw
 export const TIMES = [
-  { id: 'day', label: 'Dzień', az: 212, el: 50, sun: '#fff0d8', sunI: 5.2, sky: '#dbe5f1', skyI: 1.08, disk: 0.0055, ev: 2.04, tone: [1.36, 1.12], bloom: 0.06, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 7500, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
-  { id: 'golden', label: 'Złota godzina', az: 250, el: 14, sun: '#ffae60', sunI: 7.0, sky: '#dfd2c8', skyI: 1.62, disk: 0.008, ev: 2.55, tone: [1.32, 1.14], bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], haze: 4200, cover: -0.09, lit: '#ffe3bd', dark: '#9d9fb4' },
-  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#8792b8', skyI: 0.20, disk: 0.02, ev: 2.2, tone: [1.30, 0.90], bloom: 0.50, top: '#060d20', mid: '#101a33', low: '#2f3443', glow: '#7d8ba6', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.06, lit: '#5d6688', dark: '#262f4c' },
+  { id: 'day', label: 'Dzień', az: 212, el: 50, sun: '#fff0d8', sunI: 5.2, sky: '#dbe5f1', skyI: 1.08, disk: 0.0055, ev: 2.04, tone: [1.30, 1.12], see: -2.0, bloom: 0.06, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 6300, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
+  { id: 'golden', label: 'Złota godzina', az: 250, el: 14, sun: '#ffae60', sunI: 7.0, sky: '#dfd2c8', skyI: 1.62, disk: 0.008, ev: 2.55, tone: [1.26, 1.16], see: -2.3, bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f0dcc0', glow: '#ffd293', glowI: 0.75, night: 0.14, disc: 1, fog: [250, 5200], haze: 3300, cover: -0.09, lit: '#ffdcae', dark: '#9d9fb4' },
+  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.26, 0.92], see: -3.15, bloom: 0.50, top: '#070c1b', mid: '#151a2b', low: '#3c383b', glow: '#8a8794', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#4b4852', dark: '#2c2b36' },
 ];
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
 const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni
 const UP = 0.62; // tekstura chmur: v = (wysokość / 90°)^UP, gęściej przy horyzoncie
 
-// Chmury kłębiaste: przejście promienia przez warstwę 1,2–1,9 km, liczone raz dla pory dnia do tekstury dookoła nieba.
+// Chmury kłębiaste: przejście promienia przez warstwę 1,5–2,4 km, liczone raz dla pory dnia do tekstury dookoła nieba.
 const CLOUDS = `varying vec2 vUv; uniform vec3 sunDir, lit, dark, low; uniform float cover; ${NOISE}
-  const float B = 1200., H = 720.;
-  // Skupiska chmur: szum niskiej częstości przepuszcza kłęby z komórek o kolistych, wypukłych wierzchołkach.
+  const float B = 1500., H = 900.;
+  // Pojedyncze chmury na siatce co 2,3 km, każda w swoim miejscu i rozmiarze; ciągła warstwa wyglądała z ulicy jak płyta nad miastem. Prosto nad głową jest ich mniej.
   float puff(vec2 p){ vec2 i = floor(p), f = fract(p); float m = 0.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(float(x), float(y)), c = g + 0.5 + (vec2(nHash(i + g), nHash(i + g + 31.7)) - 0.5) * 0.9 - f; float r = 0.42 + 0.42 * nHash(i + g + 71.3); m = max(m, 1. - dot(c, c) / (r * r)); } return max(m, 0.); }
-  float field(vec2 p){ float big = nVal(p / 3900. + 7.3) * 0.65 + nVal(p / 1500. + 2.9) * 0.35, on = smoothstep(0.50 - cover + 0.14 * (1. - smoothstep(1200., 5000., length(p))), 0.74, big); if (on < 0.02) return 0.;
-    vec2 w = p + (vec2(nVal(p / 420.), nVal(p / 420. + 9.)) - 0.5) * 420.; return on * sqrt(max(puff(w / 820.), 0.8 * puff(w / 400. + 5.))); }
+  float field(vec2 p){ vec2 w = p + (vec2(nVal(p / 520.), nVal(p / 520. + 9.)) - 0.5) * 620., u = w / 2300. + 3.7, i = floor(u), f = fract(u); float e = 0.;
+    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(float(x), float(y)), k = i + g, o = g + 0.5 + (vec2(nHash(k + 5.1), nHash(k + 17.3)) - 0.5) * 0.8, c = o - f; float far = length((o + i - 3.7) * 2300.);
+      if (nHash(k + 43.9) > (0.62 + cover * 1.5) * smoothstep(900., 5200., far)) continue; float r = 0.27 + 0.27 * nHash(k + 61.2), a = nHash(k + 83.) * 3.14; c = vec2(c.x * cos(a) + c.y * sin(a), (c.y * cos(a) - c.x * sin(a)) * 1.5); e = max(e, (1. - dot(c, c) / (r * r)) * min(1., r * 2.3)); }
+    if (e < 0.01) return 0.; e = e * (1.7 - 0.7 * e); return clamp(e * 0.85 + (puff(w / 460.) - 0.45) * 0.55 * smoothstep(0., 0.25, e) + (puff(w / 210. + 5.) - 0.4) * 0.20, 0., 1.); }
   float dens(vec3 p, float m, bool fine){ float h = (p.y - B) / H; if (h < 0. || h > 1.) return 0.;
     float n = nVal3(p / 260.) * 0.55 + nVal3(p / 120.) * 0.45; if (fine) n = n * 0.66 + nVal3(p / 55.) * 0.22 + nVal3(p / 25.) * 0.12;
-    float d = m - h * 1.02 - (0.78 - n) * (0.34 + 0.42 * h); return clamp(d * 4.2, 0., 1.) * smoothstep(0., 0.05, h); }
+    float d = m - h * 1.02 - (0.80 - n) * (0.46 + 0.46 * h); return clamp(d * 4.2, 0., 1.) * smoothstep(0., 0.05, h); }
   void main(){
     float el = pow(vUv.y, 1. / ${UP.toFixed(2)}) * 1.5708, az = (vUv.x - 0.5) * 6.28319; vec3 n = vec3(sin(az) * cos(el), sin(el), -cos(az) * cos(el));
     float s = max(n.y, 0.035), t0 = B / s, t1 = min((B + H) / s, t0 + 5200.), dt = (t1 - t0) / 44., tr = 1.; vec3 c = vec3(0.);
@@ -37,11 +39,11 @@ const CLOUDS = `varying vec2 vUv; uniform vec3 sunDir, lit, dark, low; uniform f
       float d = dens(p, m, true); if (d < 0.01) continue;
       float od = 0.; for (int j = 1; j < 6; j++) { vec3 q = p + sunDir * (float(j * j) * 26.); od += dens(q, field(q.xz), false) * float(2 * j - 1) * 26.; }
       float a = 1. - exp(-d * dt * 0.011), sun = exp(-od * 0.0075) * 0.75 + exp(-od * 0.0016) * 0.25, h = (p.y - B) / H;
-      vec3 e = mix(dark * (0.72 + 0.42 * h), lit * (1. + 0.5 * rim), sun * (0.55 + 0.45 * smoothstep(0., 0.5, h)) + 0.12 * h);
+      vec3 e = mix(dark * (0.62 + 0.62 * h + 0.30 * (1. - m)), lit * (1. + 0.5 * rim), sun * (0.55 + 0.45 * smoothstep(0., 0.5, h)) + 0.12 * h);
       c += tr * a * e; tr *= 1. - a; if (tr < 0.02) break;
     }
     // Pierzaste: cienkie smugi wysoko.
-    vec2 q = n.xz / s * 9.; q = vec2(q.x * 0.35 + q.y * 0.12, q.y - q.x * 0.3); float ci = smoothstep(0.52, 0.85, nFbm(q * 0.30 + nFbm(q * 0.12) * 2.)) * 0.30 * smoothstep(0.12, 0.45, n.y);
+    vec2 q = n.xz / s * 9.; q = vec2(q.x * 0.35 + q.y * 0.12, q.y - q.x * 0.3); float ci = smoothstep(0.52, 0.85, nFbm(q * 0.30 + nFbm(q * 0.12) * 2.)) * 0.22 * smoothstep(0.12, 0.45, n.y);
     c += tr * ci * lit * 0.97; tr *= 1. - ci;
     float far = smoothstep(0.035, 0.24, n.y), a = 1. - tr; c = mix(low * a, c, far); a *= smoothstep(0.012, 0.09, n.y); // przy horyzoncie toną w mgiełce
     gl_FragColor = vec4(sqrt(max(c / max(1. - tr, 1e-3), 0.)), a);
@@ -65,12 +67,12 @@ export class Sky {
     this.maps = new LightMaps(renderer, scene); this.frames = 0; this.ev = 0;
     scene.fog = new THREE.Fog('#fff', 400, 3000);
     const col = () => ({ value: new THREE.Color() });
-    this.uniforms = { top: col(), mid: col(), low: col(), glow: col(), sunCol: col(), sunDir: { value: new THREE.Vector3() }, glowDir: { value: new THREE.Vector3() }, glowI: { value: 0 }, disc: { value: 1 }, night: { value: 0 }, tClouds: { value: null } };
+    this.uniforms = { top: col(), mid: col(), low: col(), glow: col(), sunCol: col(), sunDir: { value: new THREE.Vector3() }, glowDir: { value: new THREE.Vector3() }, glowI: { value: 0 }, disc: { value: 1 }, night: { value: 0 }, tClouds: { value: null }, gain: { value: 1 } };
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.ShaderMaterial({
       uniforms: this.uniforms, side: THREE.BackSide, toneMapped: false, // mgła też omija mapowanie tonów, więc horyzont się zgadza
       depthTest: false, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 100., 1.); gl_Position = p; }',
-      fragmentShader: `varying vec3 d; uniform vec3 top, mid, low, glow, sunDir, sunCol, glowDir; uniform float disc, night, glowI; uniform sampler2D tClouds; ${NOISE} ${HAZE}
+      fragmentShader: `varying vec3 d; uniform vec3 top, mid, low, glow, sunDir, sunCol, glowDir; uniform float disc, night, glowI, gain; uniform sampler2D tClouds; ${NOISE} ${HAZE}
         float h(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.5453); }
         void main(){ vec3 n = normalize(d); float y = max(n.y, 0.);
           vec3 c = mix(mix(kwHorizon(n, low, vec4(glow, glowI), glowDir), mid, smoothstep(0., 0.22, y)), top, smoothstep(0.10, 0.85, y));
@@ -86,7 +88,7 @@ export class Sky {
             cl.a = clamp(cl.a + (r - 0.5) * 1.1 * cl.a * (1. - cl.a) * 2., 0., 1.); cl.rgb *= cl.rgb * (0.95 + 0.1 * r);
           }
           c += sunCol * disc * smoothstep(0., 0.10, n.y) * smoothstep(0.99986, 0.99992, s) * 3.;
-          c = mix(c, cl.rgb, cl.a);
+          c = mix(c, cl.rgb, cl.a); if (gain != 1.) c = 1. - pow(max(1. - c, 0.), vec3(gain)); // dłuższe naświetlenie rozjaśnia też niebo, ale go nie wypala
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
           gl_FragColor.rgb += (h(vec3(gl_FragCoord.xy, 1.)) - 0.5) / 255.; // bez tego w 8 bitach widać stopnie na gładkim niebie
@@ -100,7 +102,7 @@ export class Sky {
   // Tekstura chmur dla pory dnia; powstaje przy pierwszym użyciu i zostaje w pamięci karty.
   bake(t) {
     if (this.clouds[t.id]) return this.clouds[t.id];
-    const rt = new THREE.WebGLRenderTarget(3072, 768, { depthBuffer: false, wrapS: THREE.RepeatWrapping }), c = (v) => ({ value: new THREE.Color(v) });
+    const rt = new THREE.WebGLRenderTarget(4096, 1024, { depthBuffer: false, wrapS: THREE.RepeatWrapping }), c = (v) => ({ value: new THREE.Color(v) });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       uniforms: { sunDir: { value: this.dir.clone() }, lit: c(t.lit), dark: c(t.dark), low: c(t.low), cover: { value: t.cover } }, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: CLOUDS }));
@@ -124,7 +126,7 @@ export class Sky {
     this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = this.wide ? t.fog : [200, 1100]; // bez dalekiego tła mgła zakrywa skraj mapy
     // Wspólny model światła (light.js).
     const S = new THREE.Color(t.sky).multiplyScalar(t.skyI), G = new THREE.Color(t.sun).multiplyScalar(t.sunI * Math.sin(el) * GROUND_ALBEDO), right = new THREE.Vector3(0, 1, 0).cross(this.dir).normalize(), up = this.dir.clone().cross(right), srgb = (c) => new THREE.Color(c).convertLinearToSRGB();
-    this.right = right; this.up = up; this.tone = t; this.ev = 0;
+    this.right = right; this.up = up; this.tone = t; this.ev = 0; u.gain.value = 1; meter.log = null;
     light.kwSunDir.value.set(this.dir.x, this.dir.y, this.dir.z, t.id === 'night' ? 1 : 0); light.kwSkyLight.value.set(S.r, S.g, S.b, GROUND_ALBEDO); light.kwGround.value.set(G.r, G.g, G.b, WALL_ALBEDO / (GROUND_ALBEDO * Math.sin(el)));
     const h = srgb(t.low), g = srgb(t.glow); light.kwHaze.value.set(h.r, h.g, h.b, this.wide ? t.haze : Math.min(t.haze, 3000)); light.kwGlow.value.set(g.r, g.g, g.b, t.glowI); light.kwTone.value.set(t.tone[0], t.tone[1], 0, 0);
     light.kwRight.value.set(right.x, right.y, right.z, 1 / (2 * NEAR)); light.kwUp.value.set(up.x, up.y, up.z, 1 / (2 * this.reach)); light.kwShade.value.set(t.disk, this.quality ? 1 : -1, 1 / this.sizes[1], 1 / this.sizes[0]);
@@ -192,12 +194,18 @@ export class Sky {
     c.left = c.bottom = -range; c.right = c.top = range; c.near = 10; c.far = 3200; c.updateProjectionMatrix(); l.updateMatrixWorld(); l.target.updateMatrixWorld();
     l.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = l.userData.moved = true;
   }
+  // Niebo i mgiełka omijają krzywą tonalną, więc zmianę naświetlenia dostają osobno i łagodniej.
+  shine(g) {
+    if (this.under) g = 1; if (Math.abs(g - this.uniforms.gain.value) < 0.002) return; this.uniforms.gain.value = g; const c = (this.tint ??= new THREE.Color());
+    for (const [k, v] of [['kwHaze', this.tone.low], ['kwGlow', this.tone.glow]]) { c.set(v); c.setRGB(1 - (1 - c.r) ** g, 1 - (1 - c.g) ** g, 1 - (1 - c.b) ** g).convertLinearToSRGB(); Object.assign(light[k].value, { x: c.r, y: c.g, z: c.b }); }
+  }
   // Przesuwa okna cieni za graczem i dostraja ekspozycję.
   update(x, y, z) {
     this.maps.step(this.frames++);
-    const open = this.maps.openAt(x, y, z); let want = this.tone.ev * (1 + (this.tone.id === 'night' ? 0.25 : 0.7) * (1 - Math.min(1, Math.max(0, (open - 0.2) / 0.55)))); // w wąskiej ulicy aparat otwiera przysłonę
-    if (this.under) want += (UNDER_EV - want) * this.under; // pod ziemią (underground/index.js) naświetlenie nie zależy od pory dnia
-    this.ev = this.ev ? this.ev + (want - this.ev) * 0.04 : want; this.renderer.toneMappingExposure = this.ev;
+    // Automat aparatu: w cieniu ulicy, pod drzewami i nocą naświetla dłużej. Wyrównuje tylko część różnicy, więc cień dalej jest cieniem. Bez pomiaru (wyłączony etap końcowy) wystarcza mapa z góry.
+    const t = this.tone, u = this.under ?? 0, see = t.see + (UNDER_SEE - t.see) * u, night = t.id === 'night', gain = meter.log === null ? 1 + (night ? 0.25 : 0.7) * (1 - Math.min(1, Math.max(0, (this.maps.openAt(x, y, z) - 0.2) / 0.55))) * (1 - u) : Math.min(1.8, Math.max(0.88, Math.exp((see - meter.log) * 0.58)));
+    const want = (t.ev + (UNDER_EV - t.ev) * u) * gain; // pod ziemią (underground/index.js) naświetlenie nie zależy od pory dnia
+    this.ev = this.ev ? this.ev + (want - this.ev) * 0.04 : want; this.renderer.toneMappingExposure = this.ev; this.shine((this.ev / t.ev) ** 0.5);
     if (this.closed || !this.quality) return;
     const range = y > 60 ? 900 : this.reach, step = range / 8, p = this.p ??= new THREE.Vector3(), k = light.kwShade.value, close = y < 25 ? 1 : 0;
     if (close !== k.y) { k.y = close; this.nearAt = null; this.at.x = Infinity; } // dalekie okno po lądowaniu nie może zatrzymać cieni pojazdów

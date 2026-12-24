@@ -68,9 +68,18 @@ vec3 CustomToneMapping(vec3 color){
   color = I * (LINEAR_SRGB_TO_LINEAR_REC2020 * max(color * toneMappingExposure, vec3(0.)));
   color = agxDefaultContrastApprox(clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0., 1.));
   color = pow(max(color, vec3(0.)), vec3(kwTone.x)); float l = dot(color, vec3(0.2126, 0.7152, 0.0722)); color = max(l + kwTone.y * (color - l), vec3(0.));
-  { float g = max(0., color.g - max(color.r, color.b)); color += g * vec3(0.16, -0.10, 0.03); } // aparat oddaje zieleń roślin cieplej i mniej jaskrawo
+  { float g = max(0., color.g - max(color.r, color.b)); g = min(g, 0.22); color = color * (1. - 1.1 * g) + g * vec3(0.16, -0.16, 0.12); } // aparat oddaje zieleń roślin ciemniej, cieplej i mniej jaskrawo
   color = LINEAR_REC2020_TO_LINEAR_SRGB * pow(max(O * color, vec3(0.)), vec3(2.2)); return clamp(color, 0., 1.);
 }`);
+
+// Ta sama krzywa dla szarości, policzona w drugą stronę: z jasności piksela (sRGB 0…1) wychodzi jasność sceny przed naświetleniem.
+// Korzysta z niej światłomierz: post.js zapisuje pomiar w `meter`, a sky.js dobiera do niego ekspozycję.
+export const meter = { log: null }; // średni logarytm jasności sceny w kadrze (bez nieba); null: jeszcze nie zmierzono
+export const toneBack = (contrast) => {
+  const N = 256, out = new Float32Array(N); let k = 0;
+  for (let i = 0; i <= 2000 && k < N; i++) { const x = i / 2000, x2 = x * x, x4 = x2 * x2, y = 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232, l = Math.max(0, y) ** (contrast * 2.2), s = l < 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055; while (k < N && s >= k / (N - 1)) out[k++] = 2 ** (x * 16.5 - 12.47393); }
+  while (k < N) out[k] = out[k++ - 1]; return out;
+};
 
 // ---------- słońce, niebo, odbicia, latarnie ----------
 C.lights_pars_begin += `
@@ -102,11 +111,12 @@ vec3 kwAmbient(vec3 p, vec3 n){
 vec3 kwFoliage(vec3 p){
   vec2 uv = (p.xz - kwBox.xy) * kwBox.zw; float o = kwSky = kwOpenness(p, vec3(0.)); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), kwEdge(uv));
   float low = pow(1. - clamp(kwSunDir.y, 0., 1.), 2.) * (1. - kwSunDir.w); // niskie słońce rozprasza się w koronach i ociepla też ich cień
-  return kwSkyLight.rgb * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.55 * o;
+  o *= 1. - (0.42 - 0.42 * kwSunDir.w) * (1. - smoothstep(2.5, 11., p.y)); // spód korony widzi już tylko liście nad sobą
+  return kwSkyLight.rgb * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.32 * o * o;
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
-  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.045 * exp(-max(p.y, 0.) / 8.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.10 * exp(-max(p.y, 0.) / 8.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
   vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
   float gain = min((r2 + H * H) / (r2 + dy * dy), 3.2) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
@@ -257,7 +267,7 @@ export class LightMaps {
   }
   lamps(heads, shops, fixed = []) {
     const at = [], dir = [], M = new THREE.Matrix4();
-    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 24 : 16); dir.push(0, 0, 0, (y > 6 ? 390 : 80) * age); } }
+    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 24 : 21); dir.push(0, 0, 0, (y > 6 ? 390 : 120) * age); } }
     for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 11); dir.push(nx, nz, 1, 13); }
     for (let i = 0; i < hallSpots.length; i += 4) { const [x, z, nx, nz] = hallSpots.slice(i, i + 4); at.push(x + nx * 0.4, 2, z + nz * 0.4, 12); dir.push(nx, nz, 1, 9); }
     // Oprawy landmarków (maszty placu, podcienie, wejścia): ich świecące wierzchołki łączymy w źródła co 2,6 m.
@@ -267,6 +277,7 @@ export class LightMaps {
         if (c.getX(i) <= 2) continue; v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (!(v.y > 2.2 && v.y < 13)) continue;
         let near = false; for (let j = 0; j < at.length && !near; j += 4) near = dir[j + 2] !== 1 && Math.abs(at[j] - v.x) < 2.6 && Math.abs(at[j + 2] - v.z) < 2.6 && Math.abs(at[j + 1] - v.y) < 3;
         if (near) continue; const mast = v.y > 7.5; at.push(v.x, v.y, v.z, mast ? 28 : 11); dir.push(0, 0, mast ? 0 : 2, mast ? 330 : 2.6 * v.y);
+        if (!mast && v.y > 5.5) { at.push(v.x, v.y, v.z, 24); dir.push(0, 0, 0, 210); } // kandelabry placu Defilad: niższe od masztów, ale świecą na całą okolicę; pod dachem to źródło gasi mapa wysokości
       }
     }
     if (!at.length) return;

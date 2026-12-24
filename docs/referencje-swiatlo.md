@@ -19,3 +19,15 @@ Przybliżone: natężenia i zasięgi lamp są dobrane na oko do zdjęć, nie zmi
 - „Teatr Studio w Warszawie 2016.jpg” – jasne płyty przy Pałacu 157/157/148, ciemne pasy 105/111/114.
 - „New pedestrian crossing (Złota street) at Marszałkowska, Warsaw.jpg” – świeży asfalt 85/78/69.
 - „Pedestrian crossing Złota Street - Marszalkowska, Warsaw.jpg”, „Ulica Marszałkowska w Warszawie 2024d.jpg” – kontekst.
+
+## Obraz: naświetlenie, niebo i chmury (Wikimedia Commons, oglądane w przeglądarce)
+
+| Zdjęcie | Co z niego wzięte |
+|---|---|
+| „Ulica Marszałkowska w Warszawie 2024.jpg”, „Ulica Marszałkowska w Warszawie 2024d.jpg” | osobne kłęby chmur z szarym spodem, ciemniejsza i mniej jaskrawa zieleń drzew niż w grze |
+| „Teatr Studio w Warszawie 2016.jpg” | cień czytelny mimo słońca, chmury o postrzępionych brzegach |
+| „Świętokrzyska street, 2026, Warsaw, Poland.jpg”, „Świętokrzyska-Kopernika junction, 2026, Warsaw, Poland.jpg” | w ulicy w cieniu aparat naświetla ściany jasno, a niebo blednie |
+| „Katowice 1 Maja 50 2026.jpg”, „Katowice al. Korfantego 2026.jpg” | złota godzina: ciepłe ściany, chłodny cień, chmury ciepłe od strony słońca (inne miasto, tylko światło) |
+| „Ulica Świętokrzyska w Warszawie.jpg”, „Ul. Dorotowska w Warszawie nocą, 2026.jpg” | nocne niebo prawie czarne i szarobrunatne, nie granatowe |
+
+Przybliżone: progi światłomierza (`see` w `TIMES`) i wielkość chmur są dobrane na oko; kształty chmur są wymyślone.
