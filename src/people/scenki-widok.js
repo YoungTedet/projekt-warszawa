@@ -1,0 +1,74 @@
+// Scenki z src/data/scenki.js w grze: osoby, psy i smycze prowadzone przez akty przypięte do kwestii. Rozmowę odtwarza lektor.js, któremu `sceny()` podaje gotową obsadę.
+// Podgląd: ?scenka=184 (albo id scenki); wtedy bez właściwych nagrań leci rozmowa zastępcza.
+import { SCENKI, ParaPsow, aktDla, gest, naSwiat } from '../data/scenki.js';
+import { wrap } from './dog-rig.js';
+import { gaze } from './crowd.js';
+import { CLIPS, rowOf } from './human.js';
+import { act } from './rozmowa.js';
+import { person } from './wardrobe.js';
+
+const NEAR = 95, FAR = 130, KOLANO = 0.42, CZAS = 420, clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v); // CZAS: po rozejściu się wracają najwcześniej po tylu sekundach
+export class Scenki {
+  constructor(scene, idlers) {
+    this.idlers = idlers; this.pool = idlers.pool; this.tylko = new URLSearchParams(globalThis.location?.search ?? '').get('scenka'); this.lista = []; this.talks = null; this.post = false;
+    this.wszystkie = SCENKI.map((S) => ({ S, osoby: null, live: false, wraca: 0, x: S.x, y: S.y, z: S.z, scene: null, nr: 0, akt: null, cykl: 0, t: 0, koniec: 0, cast: null }));
+    for (const s of this.wszystkie) s.cast = () => (s.live && !s.koniec && s.osoby.every((a) => a.live) ? s.osoby : null);
+    this.pool.hooks.push((dt, t, C) => this.frame(dt, t, C));
+  }
+  widac(s, C) { const dx = s.x - C.x, dz = s.z - C.z, d = Math.hypot(dx, dz); return C.y > -1.2 && (d < 30 || (d < 160 && (dx * C.fx + dz * C.fz) / d > 0.3)); }
+  // Sceny dla lektora: te, które stoją i mają nagrania (w podglądzie także zastępcze).
+  sceny(lektor) {
+    this.lektor = lektor; if (!this.talks) { this.talks = []; import('../audio/glosy.js').then((m) => { this.talks = m.TALKS; }); }
+    this.lista.length = 0; for (const s of this.wszystkie) { if (!s.live || s.koniec) continue; if (!s.scene && this.talks.length) { const f = (id) => { const r = id && this.talks.find((q) => q.id === id); return r && lektor.files(r) ? r : null; }; s.scene = f(s.S.rozmowa) ?? (this.wybrana(s.S) ? f(s.S.zastepcza) : null); } if (s.scene) this.lista.push(s); } return this.lista;
+  }
+  wybrana(S) { return this.tylko !== null && (this.tylko === S.id || this.tylko === S.rozmowa); }
+  postaw(s) {
+    const S = s.S; s.osoby ??= S.osoby.map(() => this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, grip: 8, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, dodge: null, open: 0, smile: 0, brow: 0, shift: 0, clip: 'leashStand' }));
+    S.osoby.forEach((o, i) => { const a = s.osoby[i], [x, z] = naSwiat(S, o.q, o.p); if (!a.who) this.pool.dress(a, person(o.ziarno, o.opt)); Object.assign(a, { live: true, x, y: S.y, z, q: o.q, p: o.p, kat: Math.atan2(o.patrz[1] - o.p, o.patrz[0] - o.q), clip: 'leashStand', shift: o.ziarno * 7, talk: null, play: null, turn: 0, nod: 0, twist: 0, droga: 0, krok: 0, g: null, idzie: 0 }); a.ang = a.kat + S.ang; });
+    s.psy = new ParaPsow(S); s.rys = s.psy.psy.map((d) => ({ breed: d.breed, coat: d.coat, seed: d.seed, long: d.long, loose: false, y: S.y })); s.zwis = s.psy.psy.map((d) => ({ seed: d.seed, long: 0.8, loose: false })); s.live = true; s.koniec = 0; s.nr = 0; s.mowi = false; s.akt = S.cicho[0][0]; s.cykl = 0; s.t = 0; s.ludzie = s.osoby.map(() => ({ x: 0, z: 0, ang: 0 }));
+    const W = this.idlers.sim?.walkers; if (W && !s.post) { s.post = true; W.post(...naSwiat(S, 0.6, 0), 2); }
+  }
+  zdejmij(s, t) { s.live = false; for (const a of s.osoby) { a.live = false; a.talk = null; } if (s.koniec) s.wraca = t + CZAS; s.koniec = 0; }
+  // Numer kwestii: z trwającej albo przerwanej rozmowy; zastępcza ma inną długość, więc jest rozciągnięta na akty scenki.
+  kwestia(s) {
+    const L = this.lektor, r = s.scene; if (!L || !r) return -1; const v = L.live.find((q) => q.talk === r)?.v, h = L.held.get(r.id), i = v ? v.i ?? -1 : h ? h.i : -1; s.mowi = !!v; if (i < 0) return -1; return r.id === s.S.rozmowa ? i : Math.floor((i * s.S.kwestii) / r.kwestie.length);
+  }
+  frame(dt, t, C) {
+    for (const s of this.wszystkie) {
+      const d = Math.hypot(C.x - s.x, C.z - s.z) + Math.abs(C.y - s.y) * 0.5;
+      if (!s.live) { if (d < NEAR && t >= s.wraca && C.ready && (!this.widac(s, C) || this.wybrana(s.S) || !this.byl)) this.postaw(s); else continue; }
+      else if (d > FAR || (s.koniec && t - s.koniec > 12 && !this.widac(s, C))) { this.zdejmij(s, t); continue; }
+      this.graj(s, dt, t, d > 45);
+    }
+    if (C.ready) this.byl = true;
+  }
+  graj(s, dt, t, far) {
+    const S = s.S, was = s.nr, nr = s.koniec ? -1 : this.kwestia(s); s.t += dt;
+    if (s.koniec) s.akt = 'odejscie';
+    else if (nr >= 0) { s.nr = nr; s.akt = aktDla(S, nr); s.slowa = true; if (s.akt === 'odejscie') s.akt = 'odplot'; }
+    else if (s.slowa && was >= S.kwestii - 2) { s.koniec = t; s.slowa = false; s.scene = null; s.akt = 'odejscie'; }
+    else { if (s.slowa) { s.slowa = false; s.nr = 0; s.cykl = 0; s.t = 0; } const [a, sec] = S.cicho[s.cykl]; s.akt = a; if (s.t > sec) { s.t = 0; s.cykl = (s.cykl + 1) % S.cicho.length; } }
+    s.osoby.forEach((a, i) => { const off = a.dodge && a.dodge.stage !== 'wait'; if (!off) this.osoba(s, a, i, nr, dt, t); const L = s.ludzie[i], c = Math.cos(S.ang), q = Math.sin(S.ang), V = a.dodge?.view, x = (V ? V[0] : a.x) - S.x, z = (V ? V[1] : a.z) - S.z; L.x = x * c + z * q; L.z = z * c - x * q; L.ang = a.ang - S.ang; });
+    s.psy.krok(Math.min(dt, 0.05), s.akt, s.ludzie); const E = this.pool.extras, H = [0, 0];
+    s.psy.psy.forEach((d, i) => {
+      const r = s.rys[i], a = s.osoby[i], hand = [...this.idlers.patelnia.grip(a, 1)]; [r.x, r.z] = naSwiat(S, d.x, d.z); Object.assign(r, { ang: wrap(d.ang + S.ang), v: d.v, turn: d.turn, act: d.act, gaze: d.gaze, joy: d.joy });
+      const c = Math.cos(S.ang), q = Math.sin(S.ang), hx = hand[0] - S.x, hz = hand[2] - S.z; H[0] = hx * c + hz * q; H[1] = hz * c - hx * q; const Z = s.psy.zaczep(i, H, s.ludzie);
+      if (!Z) { if (r.zaczep) { r.mid = null; r.zaczep = false; } E.dog(r, hand, () => S.y, dt, far); return; }
+      if (!r.zaczep) { r.mid = null; s.zwis[i].mid = null; r.zaczep = true; } const [x, z] = naSwiat(S, ...Z), k = [x, S.y + KOLANO, z]; E.dog(r, k, () => S.y, dt, far); if (E.lines.count < 40) E.rope(s.zwis[i], k, hand, dt, S.y);
+    });
+  }
+  osoba(s, a, i, nr, dt, t) {
+    const S = s.S, o = S.osoby[i];
+    if (s.koniec) { // rozchodzą się każdy w swoją stronę
+      const cel = o.wyjscie[a.droga], [x, z] = cel ? naSwiat(S, ...cel) : [a.x, a.z], L = Math.hypot(x - a.x, z - a.z); if (cel && L < 0.35) a.droga++; const idzie = cel && t - s.koniec > 0.8 + i * 0.7; a.idzie += ((idzie ? 1.15 : 0) - a.idzie) * Math.min(1, dt * 3);
+      if (idzie) a.ang += Math.max(-2.2 * dt, Math.min(2.2 * dt, wrap(Math.atan2(z - a.z, x - a.x) - a.ang))); const v = a.idzie * dt * (idzie ? Math.max(0.15, Math.cos(wrap(Math.atan2(z - a.z, x - a.x) - a.ang))) : 1); a.x += Math.cos(a.ang) * v; a.z += Math.sin(a.ang) * v; a.krok += v / ((CLIPS.leash.stride ?? 1.3) * a.tall);
+      a.rowA = rowOf('leashStand', t / CLIPS.leashStand.dur + a.shift); a.rowB = rowOf('leash', a.krok); a.mix = clamp(a.idzie / 0.7); a.clip = 'leashStand'; a.play = null; gaze(a, 0, 0.12, dt, 0.1); return;
+    }
+    const g = nr >= 0 ? gest(S, nr, i) : null, ruch = g?.[3] ?? null, wzrok = g?.[4] ?? (s.akt === 'zaplatane' ? 'nogi' : 'psy'), T = [a.turn, a.nod, a.twist];
+    if (ruch !== a.g) { a.g0 = a.clip; a.g = ruch; a.gk = 0; }
+    if (ruch) { a.gk = Math.min(1, a.gk + dt * 2.8); const row = (c) => rowOf(c, t / CLIPS[c].dur + a.shift); a.rowA = row(a.g0); a.rowB = row(ruch); a.mix = ease(a.gk); a.clip = ruch; a.play = null; } else act(a, dt, t, s.osoby, { rest: 'leashStand', still: true });
+    // Patrzą na psy, a nie na siebie; na rozmówcę tylko tam, gdzie mówią o tym dane.
+    [a.turn, a.nod, a.twist] = T; const b = s.osoby[1 - i], d = s.rys[wzrok === 'psy' && Math.sin(t * 0.31 + i * 2) > 0 ? 1 - i : i], cel = wzrok === 'on' ? b : d, x = cel.x ?? a.x + 1, z = cel.z ?? a.z, w = wzrok === 'nogi' ? 0 : wrap(Math.atan2(z - a.z, x - a.x) - a.ang), D = Math.max(0.6, Math.hypot(x - a.x, z - a.z));
+    a.ang += wrap(a.kat + S.ang - a.ang) * Math.min(1, dt * 2); gaze(a, -w, wzrok === 'on' ? 0 : wzrok === 'nogi' ? 0.55 : Math.min(0.5, 0.75 / D), dt, 0.3);
+  }
+}
