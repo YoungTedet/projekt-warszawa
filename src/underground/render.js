@@ -5,7 +5,7 @@ import { Mesh3, K, stationMaterial } from './metro-mesh.js';
 import { ST } from './metro-frame.js';
 import { Print, CELL, SHOPS, SHOP_FOTO } from './druk.js';
 import { fotoFit, fotoOn, LOOK } from '../world/grafiki.js';
-import { PLAKATY, SZEROKIE, NARROW, EKRANY, hang } from '../data/grafiki.js';
+import { PLAKATY, SZEROKIE, EKRANY, DOL, hang } from '../data/grafiki.js';
 import { underground, AREA } from './plan.js';
 import { Y, ISLANDS, COLUMNS, LIFTS, BINS, ATM, liftBox, strip, PERON, PERON2, PILLARS } from './przejscie.js';
 import { PARAPET } from './levels.js';
@@ -50,7 +50,7 @@ function build() {
   const ledge = (m, a, b, n, d, y0, y1, c, k = 0, p = 0) => { const L = len(a, b); if (L < 0.01) return; const o = (q) => [q[0] + n[0] * d, q[1] + n[1] * d], t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; put(m, a, b, n, y0, y1, c, k, p, d); put(m, a, o(a), [-t[0], -t[1]], y0, y1, c, k, p); put(m, b, o(b), t, y0, y1, c, k, p); flatQ(m, a, b, o(b), o(a), y1, c, 1, k, p); flatQ(m, a, b, o(b), o(a), y0, c, -1, k, p); };
   const left = (a, b, n) => (-(b[1] - a[1]) * n[0] + (b[0] - a[0]) * n[1] > 0 ? [a, b] : [b, a]); // kolejność punktów dla Print.wall
   const print = (t, a, b, n, y0, y1, cell, glow, out, foto) => { const [p, q] = left(a, b, n); t.wall(p, q, y0, y1, cell, glow, out, undefined, undefined, foto); };
-  let nr = 0; const tallFoto = ([x, z]) => hang(PLAKATY, x, z + 1e4, 50 + (nr++ % 7)), wideFoto = (aspect, [x, z], screen = true) => hang(screen && EKRANY.length ? EKRANY : aspect < 1.85 ? NARROW : SZEROKIE, x, z + 1e4, 50); // kolejne nośniki dostają różne zdjęcia
+  let nr = 0; const pick = (pool, x, z) => DOL.reduce((b, p) => { const d = Math.hypot(p[0] - x, p[1] - z); return pool.includes(p[2]) && d < b[0] ? [d, p[2]] : b; }, [1.5])[1], tallFoto = ([x, z]) => pick(PLAKATY, x, z) ?? hang(PLAKATY, x, z + 1e4, 50 + (nr++ % 7)), wideFoto = (aspect, [x, z]) => { const pool = aspect < 1.8 ? EKRANY : SZEROKIE; return pick(pool, x, z) ?? hang(pool, x, z + 1e4, 50); }; // kolejne nośniki dostają różne zdjęcia
 
   // Ciąg lokali, plakatów i automatów na ścianie; świetlówki pod sufitem przed witrynami.
   const lights = (m, a, b, n, off, top, w = 0.6) => {
@@ -81,7 +81,7 @@ function build() {
     for (let i = 0; i < cnt; i++) { const c = lerp(a, b, (0.1 + (i + 0.5) * w) / L), kind = what(c[0], c[1], n, look), last = runs.at(-1); if (last?.kind === kind) last.n++; else runs.push({ kind, i, n: 1 }); }
     for (const run of runs) {
       const from = 0.1 + run.i * w, W = run.n * w, u = (d) => lerp(a, b, (from + d) / L);
-      if (run.kind === 'mural') { const c = Math.max(1, Math.round(W / 4.4)), z = (a[0] + b[0]) / 2 < 390 ? 2 : 0; for (let q = 0; q < c; q++) print(t, u((W * q) / c), u((W * (q + 1)) / c), n, y + 0.1, y + 2.2, CELL.wide(z), 0.12, 0.03, wideFoto(W / c / 2.1, u((W * q) / c), false)); ledge(m, u(0), u(W), n, 0.05, y, y + 0.1, C.black); ledge(m, u(0), u(W), n, 0.06, y + 2.2, y + 2.26, C.black); continue; }
+      if (run.kind === 'mural') { const c = Math.max(1, Math.floor(W / 3.9)), z = (a[0] + b[0]) / 2 < 390 ? 2 : 0, w = Math.min(W / c, 4.8) / 2, h = Math.min(1.05, w / 2.09); put(m, u(0), u(W), n, y + 0.1, y + 2.2, C.black, 0, 0, 0.02); for (let q = 0; q < c; q++) { const o = (W * (q + 0.5)) / c; if ((q + (a[0] > b[0] ? 1 : 0)) % 2 && w > 1.75) for (const e of [-1, 0, 1]) print(t, u(o + e * 1.2 - 0.57), u(o + e * 1.2 + 0.57), n, y + 0.3, y + 2.0, CELL.wide(z), 0.12, 0.03, tallFoto(u(o + e * 1.2))); else print(t, u(o - w + 0.03), u(o + w - 0.03), n, y + 1.15 - h, y + 1.15 + h, CELL.wide(z), 0.12, 0.03, wideFoto(w / h, u(o))); } ledge(m, u(0), u(W), n, 0.05, y, y + 0.1, C.black); ledge(m, u(0), u(W), n, 0.06, y + 2.2, y + 2.26, C.black); continue; }
       for (let i = 0; i < run.n; i++) {
         const v = (d) => u(i * w + d); if (run.kind === 'shop') { shop(m, t, v, w, n, y, h, look === 'muzeum'); continue; } if (run.kind !== 'granite') continue;
         const r = k++ % 3, c = w / 2; if (r === 2 || w < 1.6) continue; const wide = r === 0 && w > 2.9, half = wide ? 1.3 : 0.62, y0 = y + (wide ? 0.55 : 0.4), y1 = y + 2.1; // ekrany w czarnych ramach
@@ -106,7 +106,7 @@ function build() {
     if (w.open) {
       if (w.street || !q || q.lift) continue;
       if (p.id === 'srod-peron-2' && !p.sky) continue; const lo = q.topAt(...lerp(a, b, 0.5)), hi = p.sky ? 0 : p.top; if (!(lo < hi - 0.02)) continue; put(m, a, b, n, lo, hi, p.sky ? C.band : C.plaster, p.sky ? K.granite : 0);
-      if (p.sky && L > 2.5 && p.look !== 'srod') { const W = Math.min(L * 0.86, 5) / 2 / L, A = lerp(a, b, 0.5 - W), B = lerp(a, b, 0.5 + W); ledge(m, A, B, n, 0.08, lo + 0.12, -0.06, C.black); print(t, A, B, n, lo + 0.16, -0.1, CELL.wide((shopNo += 2) % 6), 0.8, 0.09, wideFoto(len(A, B) / (-0.26 - lo), A)); }
+      if (p.sky && L > 2.5 && p.look !== 'srod') { const W = Math.min(L * 0.86, 5, 2.3 * (-0.26 - lo)) / 2 / L, A = lerp(a, b, 0.5 - W), B = lerp(a, b, 0.5 + W); ledge(m, A, B, n, 0.08, lo + 0.12, -0.06, C.black); print(t, A, B, n, lo + 0.16, -0.1, CELL.wide((shopNo += 2) % 6), 0.8, 0.09, wideFoto(len(A, B) / (-0.26 - lo), lerp(a, b, 0.5))); }
       continue;
     }
     const srod = p.look === 'srod'; if (p.id === 'srod-peron-2' && L > 11.5 && a[0] < 203 && b[0] < 203) continue; // krawędzie peronu przy torach
@@ -124,7 +124,7 @@ function build() {
     const R = globe ? 0.17 : 0.15, n = 12, ring = (q, r, h) => [x + Math.cos((q / n) * 6.28319) * r, top - h, z + Math.sin((q / n) * 6.28319) * r], col = globe ? 0xffd9a0 : C.lamp;
     for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 6.28319, N = [Math.cos(a), -0.6, Math.sin(a)]; m.quad([ring(i, R + 0.03, 0), ring(i + 1, R + 0.03, 0), ring(i + 1, R + 0.03, 0.035), ring(i, R + 0.03, 0.035)], [N[0], 0, N[2]], 0x8f8874, S0); const h = globe ? 0.11 : 0.036; m.quad([ring(i, R + 0.03, 0.035), ring(i + 1, R + 0.03, 0.035), ring(i + 1, R * 0.55, h), ring(i, R * 0.55, h)], N, col, S0, K.glow, globe ? 1.1 : 1.6); m.quad([ring(i, R * 0.55, h), ring(i + 1, R * 0.55, h), ring(i + 1, 0, h), ring(i, 0, h)], [0, -1, 0], col, S0, K.glow, globe ? 1.3 : 1.6); }
   };
-  for (const s of ISLANDS) round(strip(s.line, s.w), (a, b, n, L) => { const z = zone(a[1]); put(M[z], a, b, n, Y, TOP, C.clad, K.granite, 0.9); if (L > 3) { front(M[z], T[z], a, b, n, Y, TOP, 'rondo'); lights(M[z], a, b, n, 0.5, TOP); } else { print(T[z], lerp(a, b, 0.2), lerp(a, b, 0.8), n, Y + 0.6, Y + 2.3, CELL.tall((shopNo += 5) % 6), 0.5, 0.03, tallFoto(a)); } });
+  for (const s of ISLANDS) round(strip(s.line, s.w), (a, b, n, L) => { const z = zone(a[1]); put(M[z], a, b, n, Y, TOP, C.clad, K.granite, 0.9); if (L > 3) { front(M[z], T[z], a, b, n, Y, TOP, 'rondo'); lights(M[z], a, b, n, 0.5, TOP); } else { const w = Math.min(0.45, 0.57 / L); print(T[z], lerp(a, b, 0.5 - w), lerp(a, b, 0.5 + w), n, Y + 0.6, Y + 2.3, CELL.tall((shopNo += 5) % 6), 0.5, 0.03, tallFoto(a)); } });
   for (const s of COLUMNS) {
     const z = zone(s.c[1]), m = M[z], [x, y] = s.c, [u, v] = ST(x, y);
     if (s.r) { m.cyl(u, v, s.r, Y, TOP, C.black, 0, 0, 24); for (const h of [0.35, 2.35]) m.cyl(u, v, s.r + 0.05, Y + h, Y + h + 0.1, C.steel, K.steel, 0, 24); const parts = s.r > 0.7 ? 4 : 3, seg = 24 / parts, kin = Array.from({ length: parts }, (_, i) => fotoOn(fotoFit(tallFoto([x, y]), (s.r * 6.28319) / parts / 1.9), LOOK.FOLIA, x + i, y)); for (let i = 0; i < 24; i++) { const A = (k) => [x + Math.cos((k / 24) * 6.28319) * (s.r + 0.02), y + Math.sin((k / 24) * 6.28319) * (s.r + 0.02)], c = CELL.tall((Math.floor(i / seg) + z * 2) % 6), N = ((i + 0.5) / 24) * 6.28319, f = 1 - (i % seg) / seg; T[z].quad([[A(i + 1)[0], Y + 0.45, A(i + 1)[1]], [A(i)[0], Y + 0.45, A(i)[1]], [A(i)[0], Y + 2.35, A(i)[1]], [A(i + 1)[0], Y + 2.35, A(i + 1)[1]]], [Math.cos(N), 0, Math.sin(N)], c, 0.45, f - 1 / seg, f, kin[Math.floor(i / seg)]); }

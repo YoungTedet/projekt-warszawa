@@ -10,7 +10,7 @@ export const SHOPS = [
   ['LOMBARD SKARBIEC', '#101010', '#f0b429', 'kantor'], ['UPOMINKI SYRENKA', '#0c4a6e', '#ffe08a', 'pamiatki'], ['KOSMETYKI LILA', '#5b3a86', '#ffffff', 'kosmetyki'], ['DO WYNAJĘCIA', '#6d6f70', '#e9e9e6', 'zamkniete'], ['ODZIEŻ MODNA PANI', '#22262b', '#ffffff', 'odziez'],
 ];
 // Zdjęcie branży na szybie każdego lokalu, w kolejności SHOPS (null = bez plakatu).
-export const SHOP_FOTO = ['podroz', 'ksiazki', 'podroz', 'telefon', 'burger', 'chleb', 'kwiaty', 'optyk', 'ksiazki', 'zegarek', 'moda', 'warzywa', 'telefon', 'moda', 'bistro', 'pierscionek', 'rzeczy', 'krem', null, 'koszula'];
+export const SHOP_FOTO = ['podroz', 'kawa2', 'zloto', 'telefon', 'kebab', 'chleb', 'kwiaty', 'optyk', 'ksiazki', 'zegarek', 'moda', 'gazetka', 'spadl', 'moda2', 'pierogi', 'pierscionek', 'winyle', 'krem', null, 'koszula'];
 export const SIGNS = [ // [strzałka z lewej, treść, strzałka z prawej]; pola [T] tramwaj, [A] autobus, [M] metro, [K] kolej, [W] winda
   ['', '[M] Metro Centrum   [K] Warszawa Śródmieście', '↑'], ['', '[T] Ochota   [T] Muranów   Rotunda', '↑'], ['←', '[T] Muranów   [W]', ''], ['', '[T] Mokotów   [A] Novotel', '→'], ['←', 'Rotunda   Pasaż Wiecha', ''], ['', 'al. Jerozolimskie   Nowy Świat', '→'],
   ['', '[A] Marszałkowska   Hoża', '↑'], ['←', '[T] Ochota   [W]', ''], ['', 'Hotel Metropol   al. Jerozolimskie', '→'], ['←', '[M] Metro Centrum', ''], ['', '[T] Praga   [W]', '↑'], ['', '[M] Metro Centrum', '↑'], ['', 'plac Centralny   Muzeum Sztuki', '↑'], ['', 'Marszałkowska   Złota', '↑'], ['', '[T] Ochota   Hotel Metropol', '↑'], ['', '[A] Novotel   Marszałkowska', '↑'],

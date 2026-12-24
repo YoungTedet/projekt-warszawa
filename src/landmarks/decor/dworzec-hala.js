@@ -126,7 +126,7 @@ class Build {
   mesh(mat, name) { const g = new THREE.BufferGeometry(); for (const [k, d, n] of [['position', this.p, 3], ['normal', this.n, 3], ['color', this.c, 3], ['aK', this.k, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(d, n)); g.setIndex(this.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = name; return m; }
 }
 
-const WINDOW = ['chleb', 'ksiazki', 'warzywa', 'krem', 'burger', 'bistro', 'apteka', 'podroz', 'kwiaty', 'kawa', 'pizza', 'rzeczy']; // zdjęcie na szybie lokalu, w kolejności szyldów z dworzec-druk.js
+const WINDOW = ['chleb', 'ksiazki', 'warzywa', 'krem', 'burger', 'pyzy', 'apteka', 'podroz', 'kwiaty', 'kawa', 'menu', 'winyle']; // zdjęcie na szybie lokalu, w kolejności szyldów z dworzec-druk.js
 const WHITE = [0.74, 0.74, 0.73], STEEL = [0.46, 0.47, 0.48], DARK = [0.075, 0.08, 0.085], GOLD = [1.35, 0.95, 0.50];
 export default function hala({ propMaterial }) {
   const B = new Build(), D = new Build(), G = new Build(), X = new Carver(HALL), ceil = (v) => soffit(v) - 0.3, CLEAR = [0, 0, 0], FACADE = [1, 0, 0], K0 = [0, 0, 0, 0], GLOW = [T.GLOW, 0, 0, 0], BLACK = [0.045, 0.047, 0.05], CONC = [0.52, 0.52, 0.51];
@@ -136,7 +136,7 @@ export default function hala({ propMaterial }) {
     for (const [u, s] of [[U0 + 0.13, 1], [U1 - 0.13, -1]]) { B.quad([[u, GLASS0, a], [u, GLASS0, b], [u, 7.9, b], [u, 7.9, a]], [s, 0, 0], s > 0 ? [0.50, 0.505, 0.51] : [0.66, 0.67, 0.67]); B.quad([[u, 7.9, a], [u, 7.9, b], [u, ceil(b), b], [u, ceil(a), a]], [s, 0, 0], [0.085, 0.09, 0.095]); }
   }
   { // zachód: market na antresoli, czarny pas z szyldem i duży ekran nad nim
-    const u = U0 + 0.13; B.shop([u, 5], [u, -5], 2, DECK, 0.05, 2.75, DECK + 2.9, 2); B.wall([u, 8.4], [u, -8.4], 7.9, 8.75, BLACK, K0, 0.1); B.print([u, 2.2], [u, -2.2], 7.92, 8.74, sign(2), 1.15, 0.13); B.box(u, u + 0.25, 8.85, 13, -8.7, 8.7, BLACK); B.print([u, 8.6], [u, -8.6], 8.93, 12.92, ad(0), 1.2, 0.28); B.foto([u, 8.6], [u, 0.03], 8.93, 12.92, MIEJSCA.hala1, 1.15, 0.295); B.foto([u, -0.03], [u, -8.6], 8.93, 12.92, MIEJSCA.hala2, 1.15, 0.295);
+    const u = U0 + 0.13; B.shop([u, 5], [u, -5], 2, DECK, 0.05, 2.75, DECK + 2.9, 2); B.wall([u, 8.4], [u, -8.4], 7.9, 8.75, BLACK, K0, 0.14); B.print([u, 2.2], [u, -2.2], 7.92, 8.74, sign(2), 1.15, 0.17); B.box(u, u + 0.25, 8.85, 13, -8.7, 8.7, BLACK); B.print([u, 8.6], [u, -8.6], 8.93, 12.92, ad(0), 1.2, 0.28); B.foto([u, 8.6], [u, 0.03], 8.93, 12.92, MIEJSCA.hala1, 1.15, 0.295); B.foto([u, -0.03], [u, -8.6], 8.93, 12.92, MIEJSCA.hala2, 1.15, 0.295);
     for (const v of [-13.4, 13.4]) for (let y = DECK; y < 12; y += 2.3) B.wall([u, v + 3.6], [u, v - 3.6], y + 0.05, y + 2.2, [0.30, 0.34, 0.36], K0, 0.05); // przeszklone klatki po bokach
   }
   { // wschód: ażurowa biała ściana z portretami, nad nią ciemny pas z szyldami i lampami baru
@@ -167,7 +167,7 @@ export default function hala({ propMaterial }) {
   for (const s of [-1, 1]) {
     const P = (a, b, v) => (s < 0 ? [[a, v * s], [b, v * s]] : [[b, v * s], [a, v * s]]), Q = (u, a, b, f) => { const lo = Math.min(a * s, b * s), hi = Math.max(a * s, b * s); return f > 0 ? [[u, hi], [u, lo]] : [[u, lo], [u, hi]]; }, o = (a, b, v) => P(a, b, v).reverse();
     face(...P(-21, -14.4, 20.4), 7 + s); face(...P(-4.6, 5.5, 20.4), 5 + s); face(...P(15.3, 20.3, 20.4), 10 + s); face(...P(20.3, 29.4, 23.3)); face(...P(29.4, 33.6, 20.9)); face(...P(-25.6, -21, 22.6));
-    for (const [u, f, a, b] of [[-14.4, 1, 20.4, 23.6], [-4.6, -1, 20.4, 23.6], [5.5, 1, 20.4, 23.6], [15.3, -1, 20.4, 23.6], [20.3, 1, 20.4, 23.3], [-21, -1, 20.4, 22.6], [29.4, -1, 20.9, 23.3]]) { const [p, q] = Q(u, a, b, f); B.wall(p, q, 0, UNDER, CONC, K0, 0.1); if (b === 23.6) for (let i = 0; i < 2; i++) { const m = (x) => [u, p[1] + (q[1] - p[1]) * x]; B.print(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, poster(i + (f > 0 ? 0 : 3)), 0.75, 0.13); if (f < 0) for (let i = 0; i < 2; i++) { const m = (x) => [u, p[1] + (q[1] - p[1]) * x]; B.foto(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, ['tatry', 'jazz', 'opera', 'baltyk'][(u > 0 ? 2 : 0) + i], 0.8, 0.145); } } }
+    for (const [u, f, a, b] of [[-14.4, 1, 20.4, 23.6], [-4.6, -1, 20.4, 23.6], [5.5, 1, 20.4, 23.6], [15.3, -1, 20.4, 23.6], [20.3, 1, 20.4, 23.3], [-21, -1, 20.4, 22.6], [29.4, -1, 20.9, 23.3]]) { const [p, q] = Q(u, a, b, f); B.wall(p, q, 0, UNDER, CONC, K0, 0.1); if (b === 23.6) for (let i = 0; i < 2; i++) { const m = (x) => [u, p[1] + (q[1] - p[1]) * x]; B.print(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, poster(i + (f > 0 ? 0 : 3)), 0.75, 0.13); if (f < 0) B.foto(m(0.1 + i * 0.42), m(0.46 + i * 0.42), 0.85, 2.55, ['tram', 'palma', 'kartki', 'taras', 'stereo', 'metro', 'rotunda', 'syrena'][(p[1] > 0 ? 4 : 0) + (u > 0 ? 2 : 0) + i], 0.8, 0.145); } }
     B.shop(...o(15.4, 35, 23.6), 4 + s, 0, 0.12, 2.55, 3.28); B.shop(...o(-4.5, 5.4, 23.6), 6 + s, 0, 0.12, 2.55, 3.28); B.shop(...o(-38, -14.5, 23.6), 9 + s, 0, 0.12, 2.55, 3.28); // od strony podcienia
   }
   { // napisy na wschodniej elewacji

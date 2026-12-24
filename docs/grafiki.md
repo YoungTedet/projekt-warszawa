@@ -1,37 +1,90 @@
 # Grafiki reklamowe w grze
 
-**Wszystkie obrazy z tej listy powstały w AI** (generator obrazów w Kie.ai) 24.12.2026. Nie przedstawiają prawdziwych osób, sklepów, marek ani wydarzeń. Nazwy firm są zmyślone i pochodzą z `src/data/shops.js` albo zostały wymyślone na potrzeby plakatów.
+**Zdjęcia i ilustracje na reklamach powstały w AI** (generator obrazów w Kie.ai) 24.12.2026. Nie przedstawiają prawdziwych osób ani wydarzeń. Napisy, układ i proste rysunki (Rotunda, Dworzec, mozaika dachu, plansza telewizyjna) składa kod HTML, więc polskie znaki są poprawne. Marki, ceny, sklepy, terminy imprez i oferty są zmyślone; prawdziwe są tylko historie Warszawy z tabeli niżej.
 
 - Model: `gpt-image-2-5-sunburst-text-to-image` w Kie.ai. Cena: 10 kredytów za arkusz 2K, 16 za 4K (1 kredyt = 0,005 USD).
-- Koszt razem: **142 kredytów = 0.71 USD**, przy limicie 2,00 USD. Jedno zadanie (`wielkie1`, pierwsza próba) upadło po stronie serwisu i nie zostało policzone.
-- Każdy arkusz zawierał od 4 do 8 osobnych obrazów na tle magenta, które potem wycięto. Z 80 obrazów 76 trafiło do atlasu, a 4 odrzucono.
-- Obrazy `cien`, `warzywa` i `auto` poprawiono ręcznie: usunięta drobna postać wyglądająca na dziecko, bełkot na tabliczce i znaczek na masce auta. `wisla` i `teatr` mają dołożone tło u góry.
+- Koszt razem według `robocze/grafiki/dziennik.jsonl`: **282 kredytów = 1.41 USD** (29 prób, w tym 2 nieudane po stronie serwisu, nieobciążone). Limit: 2,00 USD łącznie z nieudanymi, więc zostaje 118 kredytów. Druga partia układów (`nowe.py`) nie wymagała żadnego nowego obrazu.
+- W atlasie jest 143 obrazów.
 
 ## Pliki
 
 | Plik | Co to jest |
 |---|---|
-| `public/img/grafiki-y.webp` | jasność, 4096 × 4096 |
-| `public/img/grafiki-c.webp` | barwa, 2048 × 4096 (Cb w górnej połowie, Cr w dolnej) |
-| `src/data/grafiki.js` | spis pól atlasu, dobór zdjęcia do branży (`tradeOf`) |
-| `src/world/grafiki.js` | wczytanie, shader i narzędzia (`fotoUv`, `fotoCrop`, `fotoPatch`, `FotoBuilder`) |
+| `public/img/grafiki-y.webp` | jasność, 4096 × 6144 (3,4 MB) |
+| `public/img/grafiki-c.webp` | barwa, 2048 × 6144, Cb w górnej połowie, Cr w dolnej (0,5 MB) |
+| `src/data/grafiki.js` | spis pól, dobór do branży (`tradeOf`), przypięcia (`PINS`, `DOL`, `MIEJSCA`, `DOMY`), rozdział bez powtórek (`hang`) |
+| `src/world/grafiki.js` | wczytanie, shader i narzędzia (`fotoUv`, `fotoFit`, `fotoCrop`, `fotoPatch`, `FotoBuilder`) |
+| `robocze/grafiki/sztuka/reklamy.py`, `nowe.py`; `robocze/grafiki/uklady.py` | układy reklam (HTML) |
+| `robocze/grafiki/spis.json`, `grafiki-dane.js`, `atlas.py` | co wchodzi do atlasu, szablon danych i budowanie obu plików webp razem z `src/data/grafiki.js` |
+
+Zmiana reklamy: popraw układ, złóż go do PNG (`skladaj2.mjs` w `robocze/grafiki/sztuka`, wymaga Chrome z CDP), potem `python3 atlas.py ../..` w `robocze/grafiki`. `src/data/grafiki.js` jest wynikiem, więc przypięcia zmienia się w szablonie `grafiki-dane.js`.
 
 ## Gdzie są
 
 | Grupa | Miejsce w grze |
 |---|---|
-| `PLAKATY` | słupy ogłoszeniowe, gabloty wiat |
-| `BRANZE` | witryny i szyldy lokali według branży, małe plansze Domów Centrum |
+| `PLAKATY` 2:3 | słupy ogłoszeniowe, wiaty, gabloty i kolumny w przejściu podziemnym, ekrany nad schodami metra, filary w hali Dworca Centralnego |
+| `BRANZE` 2:3 | witryny i szyldy lokali według branży, lokale w przejściu i na Dworcu, małe plansze Domów Centrum |
+| `KARTKI` | kartki na drzwiach lokali |
+| `SZEROKIE` 2,1:1 | wolnostojące tablice, ściany przejścia, tablice na peronach i nad torami metra, antresola Dworca, Złote Tarasy, dach w Al. Jerozolimskich |
+| `EKRANY` 3:2 | ekrany w przejściu, zmiana co 8 s |
 | `WIELKIE` | plansze na Domach Centrum |
-| `SZEROKIE` | wolnostojące tablice, tablica na dachu w Al. Jerozolimskich |
-| `BANERY` | banery między kolumnami Pałacu Kultury |
-| `wisla`, `teatr`, `bociany` | ściany szczytowe; `laka` jest w atlasie jako zapas |
+| `BANERY` 2:5 | banery między kolumnami Pałacu Kultury |
+| `SCIANY` | ściany szczytowe (`rocznik`, `kaczka`) i mural (`bociany`) |
+
+Plakat `kino` („Kino było tutaj") jest prawdziwy tylko przy Złotej, więc `TYLKO_TU` nie pozwala mu zawisnąć dalej niż 140 m od miejsca dawnego Relaksu. Pod ziemią `hang` liczy odległości osobno (z + 10 000).
+
+## Historie i źródła
+
+Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (między innymi „co pół godziny" przy autobusach nocnych i cenę „pół grosza" za wodę).
+
+| Reklama | Co jest prawdą | Źródło |
+|---|---|---|
+| `metro` | pierwsza uchwała o budowie 1925, otwarcie 7.04.1995 | pl.wikipedia: Metro w Warszawie |
+| `kran`, `rocznik` | wodociąg ruszył 3.07.1886 | dzieje.pl; mpwik.com.pl |
+| `slon` | kości słonicy leśnej, 115–132 tys. lat, znalezione na budowie metra Płocka | pl.wikipedia: Płocka (stacja metra) |
+| `tram` | pierwszy tramwaj elektryczny 26.03.1908, pl. Krasińskich – pl. Unii Lubelskiej, 25 minut | pl.wikipedia: Tramwaje w Warszawie |
+| `stereo` | Fotoplastikon, Al. Jerozolimskie 51, od 1905 r.; 24 stanowiska. Część źródeł podaje rok 1901 | dzieje.pl; en.wikipedia |
+| `kino` | kino Relax 24.10.1970 – 10.2006 | pl.wikipedia: Kino Relax |
+| `neon` | pierwszy neon 1926, róg Marszałkowskiej i Al. Jerozolimskich; źródła różnią się co do reklamowanej firmy, więc jej nie podajemy | dzieje.pl; Culture Trip |
+| `marszalek` | ulica nazwana od marszałka wielkiego koronnego Franciszka Bielińskiego, 1757 | en.wikipedia; Muzeum Warszawy |
+| `marmury` | marmury z szwedzkiego łupu z 1656 r. wydobyte z Wisły | culture.pl; tvn24.pl; Przegląd Historyczny (Kowalski) |
+| `cegla` | cegły na odbudowę wożono z Wrocławia i Szczecina | muzeumwarszawy.pl; wroclaw.pl |
+| `palac`, `sokol`, `piwnicznykot`, `pokoje`, `bzegar` | 3288 pomieszczeń, koty na poziomie −2, tarcze zegara 6 m; gniazdo sokołów na 45. piętrze według PAP (Wikipedia: 43., National Geographic: 42.) | pl.wikipedia: PKiN; PAP; Super Express |
+| `taras`, `btaras` | taras widokowy na 30. piętrze, 114 m | pkin.pl; PAP |
+| `keret` | najwęższy dom w szczelinie: 92 cm w najwęższym i 152 cm w najszerszym miejscu | culture.pl; competitionline.com |
+| `mleczny`, `okienko` | pierwszy bar mleczny: Stanisław Dłużewski, 1896, Nowy Świat | pl.wikipedia: Bar mleczny |
+| `zielna` | centrala telefoniczna Cedergrena przy Zielnej, 1904 | pl.wikipedia: Ulica Zielna; telepolis.pl |
+| `wieden` | Dworzec Wiedeński otwarty 14.06.1845 przy rogu Al. Jerozolimskich i Marszałkowskiej | pl.wikipedia |
+| `dworzec`, `sdworzec` | Dworzec Centralny budowano 1100 dni, otwarcie 5.12.1975 | tvp.info |
+| `szyby`, `sszyby` | 4780 szyb w dachu Złotych Tarasów | nbi.com.pl (Skanska), 2007 |
+| `schody`, `eschody` | pierwsze ruchome schody: Trasa W-Z, 1949 | IPN; culture.pl; en.wikipedia |
+| `rotunda` | Rotunda ukończona w 1966 r., umówione miejsce spotkań | en.wikipedia: PKO Rotunda; notesfrompoland.com; bankomania.pkobp.pl |
+| `telewizja`, `etelewizja` | próbna emisja z Prudentialu 5.10.1938, odbiorników było niewiele („kilka" jest przybliżeniem) | dzieje.pl; National Geographic |
+| `wuzetka` | nazwa ciastka najpewniej od Trasy W-Z (są też inne teorie) | pl.wikipedia: Wuzetka |
+| `kaczka` | legenda o złotej kaczce: sto dukatów do wydania w jeden dzień | pl.wikipedia: legenda |
+| `szewc` | tradycja szewska Chmielnej, pracownia Kielmana od 1883 | Muzeum Warszawy |
+| `karton` | bazar na placu Defilad w latach 90.; przymierzanie na kartonie to scena obyczajowa bez osobnego źródła | pl.wikipedia; rp.pl |
+| `noca` | nocne linie z literą N spod Dworca Centralnego | potwierdzone wyszukiwaniem, adresu źródła nie zapisano |
+| `plaza` | dwa przystanki metra M2: Świętokrzyska – Centrum Nauki Kopernik | układ linii M2, bez osobnego źródła |
+| `syrena`, `bazyliszek`, `optyk` | legendy warszawskie, żart bez twierdzenia o faktach | nie dotyczy |
+
+## Pola atlasu
+
+- `PLAKATY` (40): `metro`, `kran`, `syreny`, `cegla`, `slon`, `marmury`, `palac`, `neon`, `marszalek`, `tram`, `stereo`, `kino`, `palma`, `syrena`, `bazyliszek`, `sodowa`, `mleczny`, `keret`, `kartki`, `henryk`, `rotunda`, `telewizja`, `dworzec`, `szyby`, `schody`, `taras`, `okienko`, `pietro`, `wesele`, `meble`, `gala`, `nocny`, `patrza`, `piwnica`, `krew`, `dzialka`, `karp`, `repertuar`, `szum`, `katar`
+- `BRANZE` (45): `moda`, `koszula`, `buty`, `szewc`, `optyk`, `kawa`, `chleb`, `pierscionek`, `apteka`, `krem`, `ksiazki`, `telefon`, `spadl`, `kwiaty`, `sport`, `rower`, `podroz`, `wlosy`, `lody`, `wuzetka`, `pyzy`, `fajrant`, `zegar`, `burger`, `pizza`, `warzywa`, `zegarek`, `mieszkanie`, `moda2`, `koszula2`, `buty2`, `optyk2`, `kawa2`, `chleb2`, `krem2`, `kwiaty2`, `wlosy2`, `gazetka`, `zegary`, `zloto`, `bank`, `winyle`, `kebab`, `pierogi`, `menu`
+- `SZEROKIE` (14): `zielna`, `wieden`, `chmielna`, `sloik`, `korek`, `spij`, `noca`, `sdworzec`, `sszyby`, `opony`, `taxi`, `zwolnij`, `szynka`, `odwilz`
+- `EKRANY` (9): `ekorek`, `epies`, `einfo`, `eogorki`, `equiz`, `edruzyna`, `eschody`, `etelewizja`, `esofa`
+- `KARTKI` (14): `z1`, `z2`, `z3`, `z4`, `z5`, `z6`, `z7`, `z8`, `z9`, `z11`, `z13`, `z14`, `z15`, `z16`
+- `BANERY` (6): `sokol`, `piwnicznykot`, `pokoje`, `btaras`, `bzegar`, `lalki`
+- `WIELKIE` (12): `karton`, `sawa`, `plaza`, `pianino`, `wieje`, `wniesiemy`, `rodzina`, `tydzien`, `obronione`, `sezon`, `wladek`, `pogoda`
+- `SCIANY` (3): `rocznik`, `kaczka`, `bociany`
 
 ## Arkusze i polecenia
 
-### plakaty1 (4:3, 2K, 10 kredytów)
+Polecenia przepisane z dziennika. Nie wszystkie obrazy z arkuszy trafiły do atlasu.
 
-Obrazy: kino, jazz, lalka, beton, bieg, neony, cien, mazury.
+### plakaty1 (4:3, 2K, 10 kredytów)
 
 ```text
 A contact sheet of 8 separate, finished, print-ready street posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every poster is a perfect upright rectangle with a 2:3 aspect ratio, all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
@@ -52,8 +105,6 @@ Row 2:
 
 ### plakaty2 (4:3, 2K, 10 kredytów)
 
-Obrazy: ogrod, hamlet, stacja, tatry, kran, krzeslo, smaki, ruch.
-
 ```text
 A contact sheet of 8 separate, finished, print-ready street posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
 Each poster is a different campaign by a different top Polish graphic designer, summer 2026: professional editorial typography, strong hierarchy, generous margins, real print design quality in the tradition of the Polish school of posters, not clip art. All people are adults and are not anyone famous. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no small filler text, no logos, no real brands, no QR codes.
@@ -69,8 +120,6 @@ Each poster is a different campaign by a different top Polish graphic designer, 
 ```
 
 ### plakaty3 (4:3, 2K, 10 kredytów)
-
-Obrazy: koncert, sasiedzi, opera, baltyk, rower, dlaczego, ksiazka, nic.
 
 ```text
 A contact sheet of 8 separate, finished, print-ready street posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
@@ -88,8 +137,6 @@ Each poster is a different campaign by a different top Polish graphic designer, 
 
 ### branze1 (4:3, 2K, 10 kredytów)
 
-Obrazy: moda, koszula, buty, optyk, kawa, chleb, pierscionek, apteka.
-
 ```text
 A contact sheet of 8 separate, finished, shop-window posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
 Each is a shop-window poster from a different professional advertising campaign, Poland, June 2026: high-end commercial photography with one clear hero subject, real natural materials and skin texture, clean composition, consistent soft warm summer daylight, colours of a premium print. All people are adults aged 25 to 60, ordinary models who are not anyone famous, fully and tastefully dressed, with natural correct hands and faces. Products are generic and unbranded, packaging is blank. Typography is minimal, modern and elegant. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no small filler text, no logos, no real brands, no QR codes. Where no text is given, the picture has no lettering at all.
@@ -105,8 +152,6 @@ Each is a shop-window poster from a different professional advertising campaign,
 ```
 
 ### branze2 (4:3, 2K, 10 kredytów)
-
-Obrazy: krem, ksiazki, telefon, kwiaty, sport, podroz, wlosy, lody.
 
 ```text
 A contact sheet of 8 separate, finished, shop-window posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
@@ -124,8 +169,6 @@ Each is a shop-window poster from a different professional advertising campaign,
 
 ### branze3 (4:3, 2K, 10 kredytów)
 
-Obrazy: bistro, burger, pizza, spritz, warzywa, zegarek, mieszkanie, rzeczy.
-
 ```text
 A contact sheet of 8 separate, finished, shop-window posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
 Each is a shop-window poster from a different professional advertising campaign, Poland, June 2026: high-end commercial photography with one clear hero subject, real natural materials and skin texture, clean composition, consistent soft warm summer daylight, colours of a premium print. All people are adults aged 25 to 60, ordinary models who are not anyone famous, fully and tastefully dressed, with natural correct hands and faces. Products are generic and unbranded, packaging is blank. Typography is minimal, modern and elegant. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no small filler text, no logos, no real brands, no QR codes. Where no text is given, the picture has no lettering at all.
@@ -142,8 +185,6 @@ Each is a shop-window poster from a different professional advertising campaign,
 
 ### wielkie2 (1:1, 2K, 10 kredytów)
 
-Obrazy: okulary, fotel, bursztyn, tempo.
-
 ```text
 A contact sheet of 4 separate, finished, large-format facade advertisements, laid out in a strict grid of 2 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 1:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
 Each is a different large-format campaign for a department store facade in a Polish city, June 2026: high-end commercial photography, bold simple composition readable from 100 metres, one clear hero, plenty of calm space, consistent bright summer light. All people are adults aged 25 to 60, not anyone famous, fully and tastefully dressed, with natural correct hands and faces. Products are generic and unbranded. Large confident professional typography. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no small filler text, no logos, no real brands, no QR codes.
@@ -155,8 +196,6 @@ Each is a different large-format campaign for a department store facade in a Pol
 ```
 
 ### szerokie (4:3, 2K, 10 kredytów)
-
-Obrazy: filizanki, urlop, pieczywo, telefonistka, tramwaj, piwonie.
 
 ```text
 A contact sheet of 6 separate, finished, roadside billboard advertisements, laid out in a strict grid of 2 columns by 3 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
@@ -172,8 +211,6 @@ Each is a different large-format campaign for roadside billboards in a Polish ci
 
 ### sciany (16:9, 4K, 16 kredytów)
 
-Obrazy: teatr (trzy pozostałe obrazy odrzucone: zły kształt ramki).
-
 ```text
 Four separate, finished artworks for the blind gable walls of city buildings, laid out side by side in one row on a flat pure magenta (#FF00FF) background, all exactly the same height (about 94% of the image height), seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with a magenta margin around the outside. No frames, no mockups, no buildings around them, no shadows.
 Widths relative to height, from left to right: A is 0.47, B is 0.71, C is 0.25, D is 0.25.
@@ -186,8 +223,6 @@ D (very tall painted mural, no text): hand-painted city mural of a giant wild me
 
 ### sciany2 (16:9, 4K, 16 kredytów)
 
-Obrazy: wisla, bociany, laka (teatr odrzucony: zlepione litery w napisie).
-
 ```text
 Four separate, finished flat artworks laid out side by side in one row on a flat pure magenta (#FF00FF) background. Each artwork is a plain RECTANGLE with four exact 90-degree corners and a perfectly straight horizontal top edge, like a sheet of paper; no pointed tops, no house shapes. All four have exactly the same height (about 94% of the image height) and are seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with a magenta margin around the outside. No frames, no mockups, no buildings around them, no shadows.
 Widths relative to height, from left to right: A is 0.47, B is 0.71, C is 0.25, D is 0.25 (C and D are very narrow and tall).
@@ -199,8 +234,6 @@ D (narrow tall painting, no text): hand-painted city mural of a giant wild meado
 ```
 
 ### banery (21:9, 2K, 10 kredytów)
-
-Obrazy: noc, echo, wiatr, lalki, projektor, liscie.
 
 ```text
 A contact sheet of 6 separate, finished, print-ready vertical banners, laid out in a strict grid of 6 columns by 1 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:5 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
@@ -216,8 +249,6 @@ Each is a tall narrow fabric banner hung between the columns of a monumental 195
 
 ### wielkie3 (1:1, 2K, 10 kredytów)
 
-Obrazy: rogalik, lekko, owoce, auto.
-
 ```text
 A contact sheet of 4 separate, finished, large-format facade advertisements, laid out in a strict grid of 2 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 1:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
 Each is a different large-format campaign for a department store facade in a Polish city, June 2026: high-end commercial photography, bold simple composition readable from 100 metres, one clear hero, plenty of calm space, consistent bright summer light. All people are adults aged 25 to 60, not anyone famous, fully and tastefully dressed, with natural correct hands and faces. Products are generic and unbranded. Large confident professional typography. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no small filler text, no logos, no real brands, no QR codes.
@@ -230,8 +261,6 @@ Each is a different large-format campaign for a department store facade in a Pol
 
 ### wielkie1 (1:1, 2K, 10 kredytów)
 
-Obrazy: lato, skora, skacz, rozdzial.
-
 ```text
 A contact sheet of 4 separate, finished, large-format facade advertisements, laid out in a strict grid of 2 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 1:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
 Each is a different large-format campaign for a department store facade in a Polish city, June 2026: high-end commercial photography, bold simple composition readable from 100 metres, one clear hero, plenty of calm space, consistent bright summer light. All people are adults aged 25 to 60, not anyone famous, fully and tastefully dressed, with natural correct hands and faces. Products are generic and unbranded. Large confident professional typography. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no small filler text, no logos, no real brands, no QR codes.
@@ -240,4 +269,208 @@ Each is a different large-format campaign for a department store facade in a Pol
 2. Drugstore: extreme clean close-up of a woman with freckles, eyes closed, sunlight on her face, soft peach background. Text: "Skóra lubi słońce z umiarem" and small "Drogeria Rozmaryn".
 3. Shoes: a giant pair of yellow canvas sneakers jumping over a grey puddle, frozen water splash, pale background. Text: "SKACZ" and small "Obuwie Trzewik".
 4. Books and music: a man in a deckchair hidden behind a huge open orange book on a green lawn seen from above. Text: "Jeszcze jeden rozdział" and small "Kartka i Nuta".
+```
+
+### nowe1 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 8 separate, finished, street and shop posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These eight pieces come from eight unrelated companies and eight different designers with different budgets and taste, exactly like the mix hanging in a real Polish street. Each one has its own typeface, colour palette, density, layout and mood. No two may share a composition: vary where the text sits (top, bottom, centre, vertical, across the picture, filling everything). Do not use the recipe of a short headline at the top left over a clean empty background. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no filler text, no real brands or logos, no phone numbers, no web addresses, no QR codes.
+
+1. Discount supermarket price poster, loud and dense: a cut-out photograph of a plastic punnet of slightly uneven strawberries, saturated green background, a huge yellow price burst taking a third of the page. Text: "TRUSKAWKI", "polskie, 500 g", price "6,99 zł", tiny line at the bottom "Oferta do wyczerpania zapasów", brand in fat rounded white letters "ropucha".
+2. Key art for a TV crime series: a heavy-set woman detective of about sixty in a wet parka on the staircase of a 1970s Polish housing block, greenish fluorescent tube light, seen from the landing below, face half in shadow. Narrow condensed white type at the very bottom with a cast list. Text: "CZWARTE PIĘTRO", "serial kryminalny", "ZARĘBA  KLIMCZUK  NOWOTNA  BUREK", "nowy sezon".
+3. Social campaign about loneliness, black and white reportage: an old man in a cardigan sitting at a kitchen table with two glasses of tea, one untouched, lace curtain, block of flats behind the window. One sentence in small typewriter letters in the middle of the picture. Text: "Pan Henryk zawsze robi dwie herbaty.", "Zapukaj do sąsiada."
+4. Cheap amateur poster made by a small local business in a basic office program: stretched red letters with a yellow outline and a blue gradient background, badly cut-out photos of an old wall unit, an armchair and a pendulum clock, everything centred and too big. Text: "SKUP STARYCH MEBLI", "gotówka od ręki", "zegary, lampy, porcelana", "DOJAZD GRATIS!!!".
+5. Mobile phone operator: flash photograph of a stout woman of about seventy in a flowery apron on an allotment garden, talking on a phone and gesturing with a trowel, mouth open mid-sentence. The photo sits in a tilted rough-cut shape on flat hot orange with thick lilac letters running up the side. Text: "GADAJ ILE CHCESZ", "29 zł miesięcznie*", tiny "*przy umowie na 24 miesiące", "Telefony Impuls".
+6. Purely typographic poster without any picture for an electronic music festival: gigantic black letters cropped by the edges and broken into horizontal slices on fluorescent green, small text rotated by 90 degrees. Text: "SZUM", "festiwal muzyki elektronicznej", "3–5 lipca".
+7. Hand-printed linocut theatre poster on rough cream paper in black and one red: a straw-wrapped rose bush with a human posture playing a fiddle, uneven ink, carved hand lettering integrated with the drawing at the bottom. Text: "WESELE", "Teatr Pod Schodami", "premiera 12 czerwca".
+8. Property developer hoarding: slightly kitschy architectural visualisation of a new five-storey apartment block at dusk, purple sky, too-green lawn, transparent cut-out people, glossy dark navy panel with thin gold letters on the lower half. Text: "Osiedle Lipowa", "Ostatnie 12 mieszkań", "od 14 900 zł/m²", tiny "Wizualizacja ma charakter poglądowy".
+```
+
+### foto1 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 8 separate, finished, editorial photographs, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+Eight photographs by eight different photographers, so light, lens, colour rendering, distance and mood clearly differ from picture to picture. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. These are raw photographs without any graphic design: absolutely no lettering, no signs, no logos, no price tags, no watermarks anywhere in the pictures.
+
+1. Close view of an old shoemaker's cracked, glue-stained hands stitching a leather sole at a cluttered bench, window light from the left.
+2. Barber shop, direct flash: seen from behind, a heavy man with a thick neck getting his nape shaved with clippers, hair on the cape, tiled wall, barber cut by the frame edge.
+3. Four in the morning in a small bakery: a stocky woman baker in her fifties pulls dark loaves from an oven on a long peel, flour on forearms, motion blur, orange light.
+4. A sceptical man of about fifty-five with stubble wearing a round metal optician's trial frame with loose lenses, squinting past the camera, cramped old examination room.
+5. Tailor's workshop: a seamstress of about sixty with pins between her lips marks the sleeve of a checked jacket on a stout man, both cut off at the edges, warm lamp light.
+6. Rainy morning: a florist in a wet hooded raincoat, seen from the side, carries two zinc buckets full of peonies and sweet peas across a cobbled street, raindrops on the lens.
+7. A man of about forty sneezing violently into a handkerchief in the middle of a tall flowering meadow, sun behind him, pollen glowing in the air, funny and unflattering.
+8. Tiny coffee bar: a tattooed barista with a big beard almost hidden by a cloud of steam, grainy, dark, only the milk jug sharp.
+```
+
+### foto2 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 8 separate, finished, editorial photographs, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+Eight photographs by eight different photographers, so light, lens, colour rendering, distance and mood clearly differ from picture to picture. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. These are raw photographs without any graphic design: absolutely no lettering, no signs, no logos, no price tags, no watermarks anywhere in the pictures.
+
+1. Fashion reportage, direct flash at dusk: a tall grey-haired woman of about sixty-five in a huge checked coat and red tights steps off a tram, looking down at the step.
+2. Fashion reportage: a big bearded man in a terracotta linen shirt eats a dripping ice cream on the concrete steps of a 1960s housing block, hard midday sun.
+3. An amateur runner of about fifty with a soaked T-shirt bends over with hands on knees on a riverside path at grey dawn in drizzle, breath visible.
+4. View from the stern of a scratched wooden kayak on a dark Masurian lake among reeds, the back of a paddler in a faded cap, water on the lens, overcast.
+5. A couple in their thirties sits on newspapers on the floor of an empty unrenovated flat with peeling wallpaper, eating dumplings from a takeaway box under a bare bulb.
+6. Midnight, direct flash: two friends lean over dripping kebabs on a wet pavement, sauce on the fingers, one laughs with a full mouth.
+7. Harsh flash food snapshot from above: a chipped plate of boiled pierogi with fried onion and a fork on a patterned oilcloth, elbow of the eater in the frame.
+8. Extreme close-up of the cheek, ear and neck of a freckled woman of about sixty-five with fine wrinkles, a smear of white cream on the cheekbone, wet hair, side light.
+```
+
+### foto3 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 6 separate, finished, editorial photographs, laid out in a strict grid of 3 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 3:2 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+Six photographs by six different photographers, so light, lens, colour rendering, distance and mood clearly differ from picture to picture. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. These are raw photographs without any graphic design: absolutely no lettering, no signs, no logos, no price tags, no watermarks anywhere in the pictures.
+
+1. Polish Baltic beach on a windy day seen from behind the crowd: dozens of striped fabric windbreaks, sunburnt backs, grey-green sea.
+2. Long table at an allotment garden in the evening: seven people of different ages talking over plates and jars, nobody looks at the camera, string of bulbs.
+3. Two sweating movers carry a mustard-coloured sofa across a pedestrian crossing in a city with tenement houses, one walks backwards.
+4. A shaggy brown mongrel dog in mid-air jumping from a wooden pier into a lake, frozen splash, dull sky.
+5. Muddy amateur football team of men and women aged thirty to fifty collapsing in a heap after a goal on a rain-soaked pitch, floodlight.
+6. Inside a tram at night in the rain: tired passengers, reflections and coloured city lights in wet windows, an older man asleep.
+```
+
+### nowe2 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 8 separate, finished, street posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These eight pieces come from eight unrelated companies and eight different designers with different budgets and taste, exactly like the mix hanging in a real Polish street. Each one has its own typeface, colour palette, density, layout and mood. No two may share a composition: vary where the text sits (top, bottom, centre, vertical, across the picture, filling everything). Do not use the recipe of a short headline at the top left over a clean empty background. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no filler text, no real brands or logos, no phone numbers, no web addresses, no QR codes.
+
+1. Poster for a Polish comedy film: warm overexposed photograph of six grown-up relatives of different ages squeezed on a garden bench in front of a tiny allotment shed, one holds a cat, all bickering. Title hand-painted across their knees, narrow credits block at the very bottom. Text: "DZIAŁKA NR 7", "komedia rodzinna", "WRONA  KUDŁA  PIĄTEK  MALINOWSKA", "w kinach od 26 czerwca".
+2. Traditional Polish paper cut-out (wycinanka) with roosters and flowers in vivid colours filling the whole page symmetrically, lettering cut from paper in a central circle. Text: "JARMARK ŚWIĘTOJAŃSKI", "20–23 czerwca".
+3. Cheap flashy poster for a local boxing evening: two sweaty heavyweight boxers of about thirty-five photographed with hard flash face to face, flames and lightning, chrome bevelled letters, black and gold. Text: "GALA BOKSU", "KOWAL kontra RZEPA", "sobota, godz. 19".
+4. Blood donation campaign, flat screen-print: one huge red drop made of a crowd of tiny walking people seen from above, lots of raw paper, text set along the edge of the drop at the bottom right. Text: "Pół litra wystarczy", "Oddaj krew".
+5. Museum exhibition poster: detail of a cracked seventeenth-century style oil portrait of a stern moustached nobleman, only the eyes and nose fill the whole page, one vertical yellow strip on the right with black text. Text: "PATRZĄ NA NAS", "portret staropolski", "do 30 sierpnia".
+6. Two-colour risograph illustration, misregistered pink and blue ink, naive drawing of dumplings, pots, plants and hands climbing over each other, chunky hand-drawn letters mixed into the drawing. Text: "NOCNY TARG", "jedzenie i winyle", "piątki do północy".
+7. Horror film: almost completely black photograph of a cellar corridor of an old block with wooden doors and one swinging bulb, a barely visible barefoot figure at the end; thin scratched white letters low in the dark. Text: "PIWNICA", "Nie schodź po słoiki.", "od piątku w kinach".
+8. Surreal photo-collage in the tradition of the Polish school of posters: a double bass with the head of a carp in a bow tie, torn paper edges, muted ochre and teal, brush-written letters around it. Text: "JAZZ NA CHŁODNO", "Klub Kontrabas", "czwartki, 20:00".
+```
+
+### nowe3 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 8 separate, finished, shop posters, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These eight pieces come from eight unrelated companies and eight different designers with different budgets and taste, exactly like the mix hanging in a real Polish street. Each one has its own typeface, colour palette, density, layout and mood. No two may share a composition: vary where the text sits (top, bottom, centre, vertical, across the picture, filling everything). Do not use the recipe of a short headline at the top left over a clean empty background. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no filler text, no real brands or logos, no phone numbers, no web addresses, no QR codes.
+
+1. Travel agency last-minute poster: overloaded and cheerful, faded photo strips of a Greek harbour and a hotel pool, a slanted red bar and a huge price. Text: "LAST MINUTE", "KRETA", "7 dni od 1899 zł*", tiny "*liczba miejsc ograniczona", "Biuro Podróży Mewa".
+2. Bank poster: cool matter-of-fact photograph of a tired nurse of about forty-five waiting at a night bus stop, lower third is a solid dark green block with a sober serif sentence. Text: "Pensja przychodzi w nocy.", "Pani też.", "Bank Dębowy".
+3. Book launch poster: the cover of a crime novel photographed on a wet wooden jetty with a thermos, blurred lake; quotation set in elegant italics above. Text on the cover: "DOM NA SKARPIE", "Hanna Wilk". Text above: "Przeczytałam w jedną noc."
+4. Cheap pizza flyer blown up to a poster: red and green stripes, over-saturated crooked photo of a pepperoni pizza, comic letters. Text: "2 PIZZE W CENIE 1", "we wtorki i środy", "Pizzeria Kopytko".
+5. Repair shop poster: dirty hands holding an old smartphone with a cracked screen over a bench full of screws, yellow-black hazard stripe at the top, stencil letters. Text: "SPADŁ?", "Szyba od 149 zł, w godzinę", "Serwis Kabelek".
+6. Vintage-looking pharmacy poster: faded 1970s offset illustration of a huge lemon with a scarf and a thermometer, warm brown and yellow ink. Text: "Na katar w czerwcu", "Apteka Rumianek".
+7. Second-hand clothes shop: photocopied black and white collage with ransom-note cut letters on bright pink paper, crumpled jeans, a boot and a cat. Text: "NOWA DOSTAWA", "każda sztuka 15 zł", "w sobotę od rana".
+8. Hairdresser poster in the taste of the nineties: soft-focus photograph of a middle-aged woman with a big permed hairstyle, pastel gradient, script lettering. Text: "Salon u Romana", "trwała, balejaż, modelowanie", "bez zapisów".
+```
+
+### wielkie4 (1:1, 2K, 10 kredytów)
+
+```text
+A contact sheet of 4 separate, finished, large facade banners, laid out in a strict grid of 2 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 1:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These four pieces come from four unrelated companies and four different designers with different budgets and taste, exactly like the mix hanging in a real Polish city facade. Each one has its own typeface, colour palette, density, layout and mood. No two may share a composition: vary where the text sits (top, bottom, centre, vertical, across the picture, filling everything). Do not use the recipe of a short headline at the top left over a clean empty background. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no filler text, no real brands or logos, no phone numbers, no web addresses, no QR codes.
+
+1. Clothing campaign shot in a real street in gusty rain: a stout woman of about fifty, a lanky man of about seventy and a man of about thirty fight the wind in long linen coats, umbrella turned inside out, tilted horizon, grain. Narrow elegant letters squeezed along the bottom edge. Text: "Na każdą pogodę, czyli na polską", "Moda Len".
+2. Furniture shop: photograph looking up a narrow tenement staircase where two sweating movers are stuck with a red armchair, one swears; brand on a hand-drawn cardboard tag hanging from the armchair. Text: "Wniesiemy.", "Galeria Szuflada".
+3. Television family series key art: nine very different actors aged twenty-five to eighty jammed behind a wedding table with half-eaten cake, everyone looks somewhere else, flash photograph from the nineties; title in thick custom red letters over the tablecloth. Text: "RODZINA BĄK", "nowe odcinki w każdą niedzielę".
+4. Discount supermarket facade: grid of four strong colour fields with cut-out photos of a chicken, a loaf of bread, a bunch of radishes and a jar of pickles, each with its own price circle, crowded and practical. Text: "ropucha", "TANI TYDZIEŃ", "14,99", "3,49", "2,29", "5,99".
+```
+
+### wielkie5 (1:1, 2K, 10 kredytów)
+
+```text
+A contact sheet of 4 separate, finished, large facade banners, laid out in a strict grid of 2 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 1:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These four pieces come from four unrelated companies and four different designers with different budgets and taste, exactly like the mix hanging in a real Polish city facade. Each one has its own typeface, colour palette, density, layout and mood. No two may share a composition: vary where the text sits (top, bottom, centre, vertical, across the picture, filling everything). Do not use the recipe of a short headline at the top left over a clean empty background. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no filler text, no real brands or logos, no phone numbers, no web addresses, no QR codes.
+
+1. Amateur sports shop campaign: exhausted muddy woman goalkeeper of about forty in oversized gloves lying in a puddle holding the ball, shot from the ground, floodlights and rain; enormous condensed letters partly hidden behind her. Text: "OBRONIONE", "Sklep Impuls".
+2. Drugstore: extreme macro of an older woman's eye with deep laughter lines and freckles filling the whole picture edge to edge, one short sentence following the curve of a wrinkle in tiny white letters. Text: "Zapracowałam na każdą.", "Drogeria Rozmaryn".
+3. Theatre season banner: bold three-colour cut-paper illustration, a giant hand holding a tiny city street like a puppet stage, black, vermilion and off-white, letters built from cut paper across the top half. Text: "SEZON NA SCENIE", "Teatr Pod Mostem".
+4. Holiday campaign: slightly faded amateur slide photograph of a sunburnt middle-aged couple asleep under a beach windbreak on a Baltic beach, with a white slide-mount border and handwriting in blue pen on the border. Text: "Władek i Jola, dzień trzeci", "Biuro Podróży Mewa".
+```
+
+### szerokie2 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 6 separate, finished, billboards, laid out in a strict grid of 2 columns by 3 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2.1:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These six pieces come from six unrelated companies and six different designers with different budgets and taste, exactly like the mix hanging in a real Polish street. Each one has its own typeface, colour palette, density, layout and mood. No two may share a composition: vary where the text sits (top, bottom, centre, vertical, across the picture, filling everything). Do not use the recipe of a short headline at the top left over a clean empty background. Where a photograph is described it must look like a real photograph from an actual shoot or press reportage in Poland, not stock and not AI-smooth: available light or direct flash, 35 mm film grain, ordinary faces of different ages and builds, pores, wrinkles, creased clothes, real clutter, slightly off-centre framing. Nobody poses or smiles at the camera on a plain background. All people are adults, nobody famous, hands and faces anatomically correct. All lettering is in Polish, spelled exactly as given in quotes, with correct Polish diacritics. Use only the quoted text and nothing else: no extra words, no filler text, no real brands or logos, no phone numbers, no web addresses, no QR codes.
+
+1. Tyre garage billboard made cheaply: yellow background, stack of tyres cut out badly, fat black and red letters filling everything. Text: "OPONY", "wymiana od ręki", "także w sobotę".
+2. Radio station: documentary photograph of a taxi driver of about sixty singing at the wheel at night, seen through the wet windscreen; text in small white letters in the lower right corner only. Text: "I tak zaśpiewasz.", "Radio Peron".
+3. City traffic-calming campaign: aerial photograph of a real Polish housing-estate street with a cat walking over a zebra crossing, long shadows; huge white letters painted on the asphalt as road marking. Text: "ZWOLNIJ", "Tu się mieszka".
+4. Meat and dairy promotion in a supermarket: dark red background, photograph of ham slices on paper on the right, price in a white circle, dense layout with a thin white frame. Text: "SZYNKA WIEJSKA", "3,99 zł / 100 g", "ropucha".
+5. Property developer billboard: glossy wide architectural visualisation of apartment blocks by a river with sailing boats, unreal blue sky, white strip at the bottom with teal letters. Text: "Zamieszkaj nad wodą", "Etap III w sprzedaży", "Osiedle Zakole".
+6. Film billboard, wide cinematic still: a snowplough on an empty country road in fog with its lights on, a small figure in front of it, widely spaced thin letters in the centre and a line of names below. Text: "ODWILŻ", "reżyseria Marta Sowa", "w kinach".
+```
+
+### waw1 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 8 separate photographs, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These are real photographs taken by 8 different working photographers in Warsaw, Poland: advertising shoots with a sense of humour, press reportage, archive prints. They must look like actual photographs, never like stock, 3D or AI: believable available light or direct flash, optical depth of field, fine 35 mm grain, true skin with pores, wrinkles, blotches and uneven teeth, creased ordinary clothes, worn real objects, small accidents of framing. Ordinary people with interesting plain faces of different ages, all adults, nobody famous, anatomically correct hands. Nobody poses or smiles into the camera unless stated. Different light, palette and distance in every picture. Leave the calm area mentioned in each description empty for typography that will be added later. Absolutely no lettering, signs, numbers, labels, logos or watermarks anywhere; any packaging is blank.
+
+1. Coffee advertisement: a tired heavy-set man of about sixty with a grey moustache, in a worn beige raincoat, stands alone on an underground station platform holding a small white paper coffee cup in both hands, glancing sideways into the dark tunnel; pale terrazzo floor, cool fluorescent light, blurred red stripe on the wall. Upper half of the picture is plain dim wall.
+2. Tap water campaign: an extremely serious sommelier of about sixty-five in a black waistcoat, white apron and bow tie holds a wine glass of perfectly clear water against the light and inspects it with one raised eyebrow, a plain kitchen tap out of focus beside him; dark green wall. Empty dark green upper third.
+3. City swimming pool campaign: five women aged about sixty-five to eighty in bright floral rubber bathing caps and modest one-piece swimsuits lean with their arms on the tiled edge of an old municipal indoor pool, seen from slightly above, shoulders in the water, gossiping and laughing with each other, nobody looks at the camera; turquoise water with light reflections. Empty water in the lower 40% of the picture.
+4. Pastry shop: hard flash photograph from directly above of one square Polish chocolate sponge cake with a thick layer of white whipped cream, chocolate glaze and a small rosette of cream with a cherry on top, on a thin white porcelain plate with a chipped rim, a small fork that already took the corner, crumbs, on a plain dusty pink formica table. Cake in the lower half.
+5. Watchmaker: an old watchmaker of about seventy-five with a black loupe screwed in one eye bends over a disassembled wristwatch at a cluttered workbench, warm desk lamp, dozens of old clocks out of focus with blank dials behind him, tiny screws, tweezers in his spotted hands. Dark empty top third.
+6. Housing advertisement with humour: a stout man of about fifty in a tight grey suit, seen from the front, is stuck sideways in an extremely narrow gap between two old brick firewalls of tenement houses, belly pulled in, cheek against the bricks, holding a briefcase above his head; strip of pale sky at the top. Vertical composition, brick walls fill both sides.
+7. Street food: strong reddened hands of a market woman of about seventy in a flowered apron, knitted fingerless gloves, hold out a big open glass jar full of steaming grey potato dumplings with fried bacon bits, a fork stuck in it, the jar wrapped in a chequered cloth; foggy morning market out of focus behind; direct flash. Head cut off by the frame.
+8. Night photograph in the technical basement of a monumental 1950s building: a big battered tabby tomcat with a torn ear sits like a boss on a thick insulated heating pipe under one bare bulb, staring straight into the lens, long corridor with pipes and valves behind him. Lower half of the picture is dark concrete floor.
+```
+
+### waw2 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 8 separate photographs, laid out in a strict grid of 4 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These are real photographs taken by 8 different working photographers in Warsaw, Poland: advertising shoots with a sense of humour, press reportage, archive prints. They must look like actual photographs, never like stock, 3D or AI: believable available light or direct flash, optical depth of field, fine 35 mm grain, true skin with pores, wrinkles, blotches and uneven teeth, creased ordinary clothes, worn real objects, small accidents of framing. Ordinary people with interesting plain faces of different ages, all adults, nobody famous, anatomically correct hands. Nobody poses or smiles into the camera unless stated. Different light, palette and distance in every picture. Leave the calm area mentioned in each description empty for typography that will be added later. Absolutely no lettering, signs, numbers, labels, logos or watermarks anywhere; any packaging is blank.
+
+1. A real peregrine falcon perched on the weathered sandstone ledge of a monumental 1950s high-rise tower, seen from the side at close range, feathers ruffled by the wind, one yellow foot with an identification ring, far below a hazy evening city of flats and streets completely out of focus. Upper 40% is empty hazy sky.
+2. Drinks advertisement styled like 1970s Polish colour slide film: a stout cheerful woman of about fifty-five in a white work coat and a starched white headscarf stands behind a small battered metal street soda-water cart under a plain faded parasol on a hot Warsaw pavement, pouring red raspberry syrup from a height into a thick faceted glass of fizzy water, sweating, sun glare. Upper third is plain pale parasol and sky.
+3. Museum exhibition photograph: a carved seventeenth-century white marble architectural fragment, a scroll with acanthus leaf, half buried in wet river sand and mussel shells on the exposed bed of a wide shallow river at very low water, overcast morning, a plain steel bridge far away in mist. Lower 40% is empty wet sand.
+4. Museum exhibition photograph: one single old handmade red brick with chipped corners, traces of old lime mortar and a thumb print in the clay, standing upright like a portrait sitter on a plain light grey paper background, soft side light, seen exactly from the front. Brick takes the middle third, plenty of empty grey around.
+5. Drinks advertisement: an unlabelled brown half-litre beer bottle dripping with condensation held by the neck in the rough hand of a roofer sitting on the ridge of a tenement roof in evening sun, his scuffed boots and tin roof visible, old courtyards below out of focus. Upper third is empty warm sky.
+6. Milk bar reportage: through a tiled serving hatch in a cheap Polish canteen the arms of a cook in a white coat push out a plate with a heap of dumplings, a wrinkled hand of an old customer in a tweed jacket reaches for it, tray with a glass of pink compote, steam, neon tube light. Faces not visible. Upper third is plain white tiles.
+7. Night tram stop in June rain: an elegant man of about seventy in a white suit and straw hat waits next to a fully grown potted palm tree that he has obviously just bought, both under one umbrella, wet tracks reflect the lights; deadpan. Upper third dark sky.
+8. Shoemaker's workshop: a mountain of worn-out old shoes of all kinds piled up to the ceiling in a tiny basement workshop, and in the middle of it the bald head and glasses of the shoemaker of about sixty looking out as if from a trench, one bulb. Upper fifth dark.
+```
+
+### waw4 (4:3, 2K, 10 kredytów)
+
+```text
+A contact sheet of 6 separate photographs, laid out in a strict grid of 2 columns by 3 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2.1:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These are real photographs taken by 6 different working photographers in Warsaw, Poland: advertising shoots with a sense of humour, press reportage, archive prints. They must look like actual photographs, never like stock, 3D or AI: believable available light or direct flash, optical depth of field, fine 35 mm grain, true skin with pores, wrinkles, blotches and uneven teeth, creased ordinary clothes, worn real objects, small accidents of framing. Ordinary people with interesting plain faces of different ages, all adults, nobody famous, anatomically correct hands. Nobody poses or smiles into the camera unless stated. Different light, palette and distance in every picture. Leave the calm area mentioned in each description empty for typography that will be added later. Absolutely no lettering, signs, numbers, labels, logos or watermarks anywhere; any packaging is blank.
+
+1. Archive photograph from about 1908, sepia toned glass plate with scratches and soft corners: a long row of about ten telephone operators, women in long dark skirts and white high-collared blouses with headsets, seated from behind and three-quarter view at a huge wooden manual switchboard with cords, one supervisor of about fifty stands and looks strictly. One woman in the foreground has turned her head to the camera, slightly amused.
+2. Archive photograph from about 1908, black and white glass plate: an early electric tram with an open driver's platform and two men in uniform with big moustaches on a wide cobbled Warsaw boulevard with tenement houses, horse cabs and pedestrians in hats around, slight motion blur, no numbers or signs on the tram.
+3. Painted travel poster illustration in the flat gouache style of the 1930s, not a photograph: a black steam express with a long plume of white steam leaves a neoclassical nineteenth-century railway terminus with two low towers, at dawn, elegant travellers on the platform, limited palette of cream, vermilion, bottle green and black. Right third is flat plume of steam.
+4. Wide view on a hot evening pedestrian street in central Warsaw, seen from a low table: two frosted unlabelled brown beer bottles and two half-full glasses with foam on a wobbly metal table on cobbles, behind them, out of focus, the legs of an elderly couple dancing in socks, shoes taken off next to the table. Left half calm and blurred.
+5. Direct flash photograph: a middle-aged man on a night train corridor clutches a big bag from which twelve large glass jars with pickles, stew and dumplings in twist-off lids stick out, as if they were gold, looking around suspiciously; the jars dominate the right half; left third is plain dark compartment wall.
+6. Wide photograph: a yellow and red tram completely filled with people on a summer evening passes a street with a long line of standing cars, a passenger of about sixty in the open tram window eats an ice cream and looks down with pity at a sweating driver in a convertible right next to him. No signs or numbers.
+```
+
+### waw5 (21:9, 2K, 10 kredytów)
+
+```text
+A contact sheet of 4 separate posters, laid out in a strict grid of 4 columns by 1 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 2:3 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These are NOT photographs. Each picture is an original hand-made poster illustration in the spirit of the Polish school of posters of the 1960s: tempera, linocut, torn paper and brush, bold metaphor, visible paper grain, slightly rough printing ink, limited palette. 4 different artists with different hands. Absolutely no lettering, numbers, logos or signatures. Leave the calm area mentioned empty.
+
+1. A huge prehistoric straight-tusked elephant, drawn in black linocut with white cuts, sits politely squeezed on a tiny bench of an underground station, its trunk holding a small bunch of flowers, waiting; one flat colour field of warm red behind, cream paper. Upper quarter empty cream.
+2. A comic basilisk, half rooster half lizard, with enormous round dark sunglasses, looks into a small hand mirror and is shocked; brush and tempera, bottle green, ochre and black on raw paper. Lower quarter empty.
+3. A mermaid seen from behind, drawn with one thick ink brush line, rides an old bicycle, her tail wound around the pedals, sword stuck in the luggage rack with a shopping net; two colours: ultramarine and coral on white paper; not nude: striped swimsuit top. Upper third empty.
+4. A monumental stepped tower with a spire built out of torn paper strips in ochre and grey, on its top a falcon in profile much too large, in its cellar window a cat with glowing yellow eyes; night blue background. Middle left empty.
+```
+
+### waw3 (3:2, 2K, 10 kredytów)
+
+```text
+A contact sheet of 6 separate photographs, laid out in a strict grid of 3 columns by 2 rows on a flat pure magenta (#FF00FF) background. Every image is a perfect upright rectangle with a 1:1 aspect ratio (width:height), all the same size, seen flat and straight on, separated by even magenta gutters about 1.5% of the image width, with the same magenta margin around the outside. No shadows, no frames, no mockups, no overlapping.
+These are real photographs taken by 6 different working photographers in Warsaw, Poland: advertising shoots with a sense of humour, press reportage, archive prints. They must look like actual photographs, never like stock, 3D or AI: believable available light or direct flash, optical depth of field, fine 35 mm grain, true skin with pores, wrinkles, blotches and uneven teeth, creased ordinary clothes, worn real objects, small accidents of framing. Ordinary people with interesting plain faces of different ages, all adults, nobody famous, anatomically correct hands. Nobody poses or smiles into the camera unless stated. Different light, palette and distance in every picture. Leave the calm area mentioned in each description empty for typography that will be added later. Absolutely no lettering, signs, numbers, labels, logos or watermarks anywhere; any packaging is blank.
+
+1. Scanned amateur flash snapshot from a Polish street market in winter 1992, slightly faded colours: a lanky man of about thirty-five in a thick padded jacket, woollen hat and stiff new blue jeans that are far too long stands on a flattened piece of cardboard laid on snow slush between folding tables piled with clothes and looks down doubtfully at his trouser legs, while a stout market woman of about fifty in a sheepskin coat holds a big mirror in front of him and nods with conviction.
+2. Department store reportage: a big man of about fifty-five in a short-sleeved shirt has fallen asleep with his mouth open on a tiny velvet stool in front of a row of closed changing-room curtains, seven paper shopping bags (blank) and a red leather handbag on his knees; a woman's hand sticks out from one closed curtain holding an empty clothes hanger. Upper third is plain beige wall.
+3. Bank advertisement: a live white duck painted-looking in solid gleaming gold feathers stands on the counter of an ordinary Polish bank branch, looking sternly at a clerk of about forty-five in a cardigan who looks back over his glasses, desk lamp, stamp, stack of blank forms, a single gold coin in front of the duck. Absurd but photographed completely matter-of-fact. Upper third is plain wood panelling.
+4. Hot June afternoon on a wide sandy river beach in the middle of a city: a man of about seventy in a pressed shirt, tie, rolled-up trousers and a paper hat made of newspaper (print unreadable, blurred) sits in a folding chair with his feet in the shallow river, eating cherries from a jar; bridge pylon behind in haze. Upper third pale sky.
+5. Removal of an upright piano: four sweating men of different ages rest on the pavement around a black upright piano in front of an old tenement gate, one of them, a huge man in a work shirt, sits and plays it with total concentration; summer noon light. Upper quarter grey plaster wall.
+6. Close portrait: an old hairdresser of about seventy in a pink nylon smock with perfectly blown-up lilac-white hair, tired amused face, holds a comb like a conductor's baton, 1980s dryer hoods behind her, direct flash. Left third plain wall.
 ```

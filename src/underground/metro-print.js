@@ -2,12 +2,14 @@
 // Nazwa stacji, linia i ulice są prawdziwe; nazwy lokali i reklamy zmyślone, bez cudzych logotypów.
 import * as THREE from 'three';
 import { P, along, across } from './metro-frame.js';
+import { FotoBuilder, fotoFit, fotoOn, LOOK } from '../world/grafiki.js';
+import { PLAKATY, SZEROKIE, hang } from '../data/grafiki.js';
 
 const W = 2048, H = 3072, NAVY = '#1b3a73', PAPER = '#ecebe4', INK = '#16264d';
 const F = (px, w = 500) => `${w} ${px}px "Helvetica Neue", Arial, sans-serif`;
 const STOPS = ['Kabaty', 'Natolin', 'Imielin', 'Stokłosy', 'Ursynów', 'Służew', 'Wilanowska', 'Wierzbno', 'Racławicka', 'Pole Mokotowskie', 'Politechnika', 'Centrum', 'Świętokrzyska', 'Ratusz Arsenał', 'Dworzec Gdański', 'Plac Wilsona', 'Marymont', 'Słodowiec', 'Stare Bielany', 'Wawrzyszew', 'Młociny'];
 const SHOPS = [['KSERO PASAŻ', '#e9c51f', '#1a1a1a', 'papier'], ['TELEFONY · SERWIS', '#d8362f', '#ffffff', 'szkło'], ['KSIĘGARNIA POD PERONEM', '#7c1f2d', '#fff3da', 'książki'], ['PUNKT INFORMACJI', '#c8202b', '#ffffff', 'biuro'], ['KWIATY STOKROTKA', '#2f7d4a', '#ffffff', 'kwiaty'], ['KRAWCOWA OD RĘKI', '#3a3f55', '#ffffff', 'ubrania'], ['OPTYK SOCZEWKA', '#1f6d8c', '#ffffff', 'szkło'], ['ODZIEŻ MODNA NITKA', '#17171a', '#f3efe6', 'ubrania']];
-const ADS = [['Lato w mieście', 'rowerem nad Wisłę', '#1d7fb8', '#ffe37a'], ['MLEKO', 'z Podlasia', '#f3f1e8', '#1a4b8f'], ['Radio Zator', '101,1 FM', '#e2452f', '#fff4dc'], ['Kino Peron', 'premiery w każdy piątek', '#151a35', '#f2b33d'], ['LEMONIADA', 'cytryna i mięta', '#f0d43a', '#1c5a3a'], ['Teatr Pod Ziemią', 'sezon letni', '#5b1f4a', '#f7c6d9']];
+const ADS = 6; // pola reklam: w druku jest tylko czarna tafla, zdjęcie z atlasu gry kładzie na niej Prints
 
 let atlas;
 export function print() {
@@ -45,17 +47,12 @@ export function print() {
       fill('#5e4c3a', w * 0.55, h - 70, w * 0.4, 70); fill('#cfc3ac', w * 0.54, h - 76, w * 0.42, 9); fill('rgba(30,34,40,.75)', w * 0.7, h - 118, 26, 44); g.beginPath(); g.arc(w * 0.7 + 13, h - 128, 11, 0, 7); g.fillStyle = '#6b4a38'; g.fill();
     });
   });
-  ADS.forEach(([a, b, bg, fg], i) => put(`reklama${i}`, 400, 224, (w, h) => {
-    const v = g.createLinearGradient(0, 0, w, h); v.addColorStop(0, bg); v.addColorStop(1, '#0c1020'); g.fillStyle = i === 1 || i === 4 ? bg : v; g.fillRect(0, 0, w, h); g.globalAlpha = 0.9; g.fillStyle = fg;
-    if (i % 3 === 0) { g.beginPath(); g.arc(w * 0.8, h * 0.34, 44, 0, 7); g.fill(); g.globalAlpha = 0.35; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(w * 0.6, h * (0.75 + k * 0.08), 190, 9, 0, 0, 7); g.fill(); } } else if (i % 3 === 1) { g.beginPath(); g.moveTo(300, 200); g.lineTo(312, 60); g.lineTo(352, 60); g.lineTo(364, 200); g.fill(); g.fillRect(314, 34, 36, 22); } else { g.globalAlpha = 0.5; for (let k = 0; k < 9; k++) g.fillRect(250 + k * 15, h / 2 - 20 - ((k * 29) % 50), 9, 40 + ((k * 58) % 100)); }
-    g.globalAlpha = 1; text(a, 22, 84, fg, F(44, 800), 'left', 330); text(b, 22, 134, fg, F(25, 500));
-  }));
-  // Ekrany pionowe (po trzy nad wylotami schodów) i czarny front na galerii.
-  ADS.forEach(([a, b, bg, fg], i) => put(`ekran${i}`, 200, 346, (w, h) => { const v = g.createLinearGradient(0, 0, w * 0.4, h); v.addColorStop(0, bg); v.addColorStop(1, i % 2 ? '#101528' : bg); g.fillStyle = v; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.globalAlpha = 0.85; if (i % 2) { g.beginPath(); g.arc(w / 2, 220, 62, 0, 7); g.fill(); } else for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(30 + k * 36, 300 - k * 26, 26, 70, 0.5, 0, 7); g.globalAlpha = 0.25 + k * 0.13; g.fill(); } g.globalAlpha = 1; text(a, w / 2, 52, fg, F(32, 800), 'center', w - 20); text(b, w / 2, 94, fg, F(19), 'center', w - 20); }));
+  for (let i = 0; i < ADS; i++) { put(`reklama${i}`, 50, 28, (w, h) => fill('#0b0b0d', 0, 0, w, h)); put(`ekran${i}`, 30, 52, (w, h) => fill('#0b0b0d', 0, 0, w, h)); }
   put('pasaż', 620, 200, (w, h) => { fill('#f3f1ea', 0, 0, w, h); text('PASAŻ HANDLOWY', w / 2, 46, '#c01f2a', F(56, 800), 'center', w - 30); SHOPS.slice(0, 6).forEach(([n, c], i) => { fill(c, 30 + i * 96, 96, 80, 80); g.fillStyle = '#fff'; g.beginPath(); g.arc(70 + i * 96, 136, 20, 0, 7); g.fill(); }); });
   put('moda', 700, 330, (w, h) => { fill('#0b0b0d', 0, 0, w, h); text('ULICA MODY', w / 2, 92, '#e9e6df', '500 74px Georgia, serif', 'center'); for (let i = 0; i < 5; i++) { const a = 90 + i * 130, c = ['#b3202c', '#d9d4c8', '#b3202c', '#5d6a86', '#b3202c'][i]; g.fillStyle = '#c99c7f'; g.beginPath(); g.arc(a, 168, 11, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(a - 9, 180); g.lineTo(a + 9, 180); g.lineTo(a + 32, 268); g.lineTo(a - 32, 268); g.fill(); g.fillStyle = '#c99c7f'; g.fillRect(a - 9, 268, 5, 40); g.fillRect(a + 4, 268, 5, 40); } });
   queue.sort((a, b) => b[2] - a[2]).forEach((q) => place(...q)); if (y + row > H) console.warn('metro-print: atlas za mały', y + row);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (atlas = { t, at, ads: ADS.length, shops: SHOPS.length });
+  for (let i = 0; i < ADS; i++) at[`reklama${i}`].ad = at[`ekran${i}`].ad = true;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (atlas = { t, at, ads: ADS, shops: SHOPS.length });
 }
 
 // Tablice odjazdów: dwa pola jedno pod drugim, po jednym na kierunek.
@@ -75,9 +72,15 @@ export class Boards {
 
 // Zbiór prostokątów z atlasu; glow = własne światło (reklamy na ekranach, kasetony).
 export class Prints {
-  constructor() { this.p = []; this.n = []; this.uv = []; this.g = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.uv = []; this.g = []; this.i = []; this.foto = null; }
+  // Zdjęcie w pełnym kadrze; poziome bywa szersze niż pole, więc u góry i u dołu zostaje czarny pas gabloty.
+  ad(c, n, w, h) {
+    const wide = w > h, H = wide ? Math.min(h, w / 2.09) : h, name = hang(wide ? SZEROKIE : PLAKATY, c[0], c[2] + 1e4, 60), rx = n[1], rz = -n[0], o = (a, d) => [c[0] + n[0] * 0.012 + (rx * a * w) / 2, c[1] + (d * H) / 2, c[2] + n[1] * 0.012 + (rz * a * w) / 2];
+    (this.foto ??= new FotoBuilder()).quad([o(-1, -1), o(1, -1), o(1, 1), o(-1, 1)], [n[0], 0, n[1]], fotoOn(fotoFit(name, w / H), LOOK.GABLOTA_DOL, c[0], c[2]), 2.5);
+  }
   // Środek c = [x, y, z], normalna n = [nx, nz], szerokość i wysokość w metrach.
   put(uv, c, n, w, h, glow = 0) {
+    if (uv.ad) this.ad(c, n, w, h);
     const b = this.p.length / 3, rx = n[1], rz = -n[0], hw = w / 2, hh = h / 2;
     for (const [a, d, u, v] of [[-1, -1, uv[0], uv[1]], [1, -1, uv[2], uv[1]], [1, 1, uv[2], uv[3]], [-1, 1, uv[0], uv[3]]]) { this.p.push(c[0] + rx * a * hw, c[1] + d * hh, c[2] + rz * a * hw); this.n.push(n[0], 0, n[1]); this.uv.push(u, v); this.g.push(glow); }
     this.i.push(b, b + 1, b + 2, b, b + 2, b + 3);
@@ -87,6 +90,6 @@ export class Prints {
   mesh(map, name) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(this.g, 1)); g.setIndex(this.i); g.computeBoundingSphere();
     const m = new THREE.MeshLambertMaterial({ map }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow;'); };
-    m.customProgramCacheKey = () => 'metro druk'; const o = new THREE.Mesh(g, m); o.name = name; return o;
+    m.customProgramCacheKey = () => 'metro druk'; const o = new THREE.Mesh(g, m); o.name = name; if (this.foto) { const f = this.foto.mesh('metro reklamy'); delete f.userData.lod; o.add(f); } return o;
   }
 }

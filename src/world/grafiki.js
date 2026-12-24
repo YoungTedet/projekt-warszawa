@@ -55,8 +55,8 @@ export function fotoCrop(name, aspect, fy = 0.5) {
   const k = w / aspect, top = Math.min(v1, Math.max(v0 + k, v1 - h * fy + k / 2)); return [u0, top - k, u1, top];
 }
 
-// Cały obraz, gdy proporcje różnią się najwyżej o 13% (lekkie rozciągnięcie nie ucina napisów), a inaczej wycinek.
-export function fotoFit(name, aspect) { const c = cell(name), k = c[2] / c[3] / aspect; return k > 0.87 && k < 1.15 ? fotoUv(name) : fotoCrop(name, aspect, MID[name]); }
+// Cały obraz, gdy proporcje różnią się najwyżej o 17% (lekkie rozciągnięcie nie ucina napisów), a inaczej wycinek.
+export function fotoFit(name, aspect) { const c = cell(name), k = c[2] / c[3] / aspect; return k > 0.83 && k < 1.18 ? fotoUv(name) : fotoCrop(name, aspect, MID[name]); }
 
 // Dokłada zdjęcia do materiału, który ma już własną teksturę `map`: atrybut aFoto (u, v, położenie + 2 · rodzaj, wysokość + 2 · ziarno; patrz fotoAt), a −1 zostawia dawny obraz. night = dodatkowe światło zdjęcia po zmroku.
 export function fotoPatch(sh, night = 0) {
