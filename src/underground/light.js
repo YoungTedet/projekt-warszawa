@@ -26,8 +26,8 @@ vec2 kwHall(vec2 p){ p -= kwUBox2.xy; return vec2(dot(p, kwUBox2.zw), dot(p, vec
 bool kwBelow(vec3 p){ return p.y < -0.06 && (kwInBox(p.xz - kwUBox.xy, kwUBox.zw) || kwInBox(kwHall(p.xz), kwUSize.xy)); }
 vec2 kwUv(vec2 p){ vec2 q = p - kwUBox.xy; if (!kwInBox(q, kwUBox.zw)) q = clamp(kwHall(p), vec2(.5), kwUSize.xy - .5) + vec2(0., kwUBox.w); return q * kwUSize.zw; }
 float kwRim(vec2 q, out float deep){ vec2 h = textureLod(kwHole, kwUv(q), 0.).rg; deep = h.g * -16.; return (h.r - 0.5) * 12.; }
-// Słońce: promień musi przejść przez otwór w ziemi.
-float kwShaft(vec3 p, vec3 sun){ float deep, k = -p.y / max(sun.y, 0.05), d = kwRim(p.xz + sun.xz * k, deep); return smoothstep(-0.05, 0.1, d) * step(deep - 0.4, p.y); }
+// Słońce: promień musi przejść przez otwór w ziemi. Zejście w Dworcu jest pod dachem hali, więc słońca nie ma.
+float kwShaft(vec3 p, vec3 sun){ if (p.x < kwUBox.x) return 0.; float deep, k = -p.y / max(sun.y, 0.05), d = kwRim(p.xz + sun.xz * k, deep); return smoothstep(-0.05, 0.1, d) * step(deep - 0.4, p.y); }
 vec3 kwDeep(vec3 p, vec3 n, vec3 sky){
   float deep, d = kwRim(p.xz + n.xz * 0.6, deep), h = max(-p.y, 0.3), o = d > 5.8 ? 1. : clamp((0.5 + 0.5 * d / sqrt(d * d + h * h * 0.6)) * smoothstep(-5.9, -3., d), 0., 1.) * smoothstep(deep - 2.5, deep - 0.4, p.y);
   o = mix(o, 1., smoothstep(-0.7, -0.06, p.y) * step(-0.3, d)); kwSky *= o;

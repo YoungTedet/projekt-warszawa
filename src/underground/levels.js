@@ -98,9 +98,10 @@ export function wallSolids(levels) {
   const out = [], put = (w, y0, y1) => out.push({ id: `podziemia ${w.p.id}`, line: true, rings: [[w.a, w.b]], y0, y1 });
   for (const w of levels.walls) {
     const rail = w.p.rail ?? PARAPET;
-    if (!w.open && levels.gaps?.length) { // odcinek w obrysie balustrady schodów ruchomych nie jest ścianą do stropu; reszta odcinka zostaje
+    const gaps = w.open ? [] : (levels.gaps ?? []).filter((s) => { const [x0, z0, x1, z1] = bounds(s.rings[0]); return Math.min(w.a[0], w.b[0]) < x1 + 0.1 && Math.max(w.a[0], w.b[0]) > x0 - 0.1 && Math.min(w.a[1], w.b[1]) < z1 + 0.1 && Math.max(w.a[1], w.b[1]) > z0 - 0.1; }); // tylko balustrady obok
+    if (gaps.length) { // odcinek w obrysie balustrady schodów ruchomych nie jest ścianą do stropu; reszta odcinka zostaje
       const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), n = Math.max(1, Math.ceil(L / 0.08)), at = (k) => [w.a[0] + ((w.b[0] - w.a[0]) * k) / n, w.a[1] + ((w.b[1] - w.a[1]) * k) / n];
-      const bar = Array.from({ length: n }, (_, k) => { const [x, z] = at(k + 0.5); return levels.gaps.some((s) => [-0.05, 0.05].some((d) => inRing(x + w.n[0] * d, z + w.n[1] * d, s.rings[0]))); });
+      const bar = Array.from({ length: n }, (_, k) => { const [x, z] = at(k + 0.5); return gaps.some((s) => [-0.05, 0.05].some((d) => inRing(x + w.n[0] * d, z + w.n[1] * d, s.rings[0]))); });
       if (bar.includes(true)) { for (let k = 0; k < n; k++) if (!bar[k]) { let e = k; while (e < n && !bar[e]) e++; if (((e - k) * L) / n > 0.12) put({ ...w, a: at(k), b: at(e) }, Math.min(...w.y0, w.p.base ?? Infinity) - 0.3, w.p.sky ? rail : Math.max(...w.y1)); k = e; } continue; }
     }
     if (!w.open) put(w, Math.min(...w.y0, w.p.base ?? Infinity) - 0.3, w.p.sky ? rail : Math.max(...w.y1));

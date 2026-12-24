@@ -5,12 +5,14 @@ import earcut from 'earcut';
 import { Mesh3, K, stationMaterial } from './metro-mesh.js';
 import { steps } from './metro-view.js';
 import { Print, CELL as SHOP, SHOPS } from './druk.js';
-import { Plates, CELL } from './dworzec-druk.js';
+import { Plates, CELL, Screens, screen } from './dworzec-druk.js';
+import { StationTraffic } from './dworzec-ruch.js';
+import { Consists } from './dworzec-pociagi.js';
 import { underground } from './plan.js';
 import { HALL } from '../landmarks/dworzec-hala.js';
 import { toWorld, toLocal, Y, PLATFORMS, TRACKS, at, FLIGHTS, HALF, GAL, BAY, ESC, BANKS, PILLARS, BENCHES, BINS, PIT, U0, U1 } from './dworzec-plan.js';
 
-const C = { floor: 0x9b978c, wall: 0xb5b1a7, white: 0xd6d5d0, band: 0x5a5854, stone: 0x8e8b84, step: 0x5a5957, nose: 0x9a9892, steel: 0xa7aaab, belt: 0x141516, slat: 0xc4c6c4, beam: 0xaaa79c, blue: 0x2b4674, conc: 0x8d897f, pebble: 0x8a8578, bed: 0x4a3f34, dark: 0x15171d, rail: 0x7d7266, yellow: 0xd99a12, lamp: 0xf4f7ff, dots: 0x8f8c84, black: 0x101113 };
+const C = { floor: 0x9b978c, wall: 0xb5b1a7, white: 0xd6d5d0, band: 0x5a5854, stone: 0x8e8b84, step: 0x6a6865, nose: 0x9a9892, steel: 0xa7aaab, belt: 0x141516, slat: 0xc4c6c4, beam: 0xaaa79c, blue: 0x2b4674, conc: 0x8d897f, pebble: 0x8a8578, bed: 0x4a3f34, dark: 0x15171d, rail: 0x7d7266, yellow: 0xd99a12, lamp: 0xf4f7ff, dots: 0x8f8c84, black: 0x101113 };
 const END = [-292, 212]; // koniec rysowanego tunelu
 const dir = (n) => [n[0] * HALL.c - n[2] * HALL.s, n[1], n[0] * HALL.s + n[2] * HALL.c], W3 = ([u, y, v]) => { const [x, z] = toWorld(u, v); return [x, y, z]; };
 
@@ -53,7 +55,7 @@ function gallery() {
   // Stopnie zejścia z hali, poręcze po bokach i podwójna pośrodku.
   const v0 = PIT.v - PIT.w / 2, v1 = PIT.v + PIT.w / 2; m.flat(HALF.u1, HALF.u0, v0, v1, HALF.y, C.step, K.granite, 0.6);
   for (const f of FLIGHTS) if (f.n) {
-    const run = f.L / f.n, rise = (f.y1 - f.y0) / f.n; for (let i = 0; i < f.n; i++) { const u = f.lo + run * i, y = f.y0 + rise * i; m.face(u, v0, v1, y, y + rise, -1, 0x454443, K.granite, 0.5); m.flat(u, u + run, v0, v1, y + rise, C.step, K.granite, 0.6); m.flat(u, u + 0.05, v0, v1, y + rise + 0.003, i === 0 || i === f.n - 1 ? C.yellow : C.nose); }
+    const run = f.L / f.n, rise = (f.y1 - f.y0) / f.n; for (let i = 0; i < f.n; i++) { const u = f.lo + run * i, y = f.y0 + rise * i; m.face(u, v0, v1, y, y + rise, -1, 0x7d7b77, K.granite, 0.5); m.flat(u, u + run, v0, v1, y + rise, C.step, K.granite, 0.6); m.flat(u, u + 0.05, v0, v1, y + rise + 0.003, i === 0 || i === f.n - 1 ? C.yellow : C.nose); }
   }
   for (const v of [v0 + 0.08, PIT.v - 0.28, PIT.v + 0.28, v1 - 0.08]) { const pts = [[PIT.u1 - 0.3, G], [PIT.u1, G], [HALF.u1, HALF.y], [HALF.u0, HALF.y], [PIT.u0, 0]].map(([u, y]) => [u, y + 0.92, v]); for (let i = 1; i < pts.length; i++) m.tube(pts[i - 1], pts[i], 0.026); for (const [u, y] of [[PIT.u1, G], [HALF.u1, HALF.y], [HALF.u0, HALF.y], [(PIT.u1 + HALF.u1) / 2, (G + HALF.y) / 2], [(PIT.u0 + HALF.u0) / 2, HALF.y / 2]]) m.tube([u, y, v], [u, y + 0.92, v], 0.018); }
   // Schody ruchome z hali: poręcze na bokach szybu.
@@ -79,7 +81,7 @@ function hang2(pl, m, u, v, w, y, h, south, north, top) {
 }
 
 function platforms() {
-  const m = new Hall3(), pl = new Plates(), P = Y.platform, T = Y.ptop, B = Y.bed;
+  const m = new Hall3(), pl = new Plates(), scr = new Plates(2048, 600), P = Y.platform, T = Y.ptop, B = Y.bed;
   for (const p of PLATFORMS) {
     const us = span(U0, U1, [...p.us, BAY.u, ESC.well, -150, -100, -50, 0, 50]), mid = (u) => (p.north(u) + p.south(u)) / 2, open = (u) => u >= BAY.u - 0.01 && u <= ESC.well + 0.01, sets = [us.filter((u) => u <= BAY.u), us.filter(open), us.filter((u) => u >= ESC.well)];
     m.poly([...us.map((u) => [u, p.north(u)]), ...[...us].reverse().map((u) => [u, p.south(u)])], P, C.floor, K.granite, 0.5);
@@ -93,7 +95,7 @@ function platforms() {
     for (const i of [0, 2]) { m.strip(sets[i], (u) => mid(u) - 0.42, (u) => mid(u) + 0.42, T + 0.35, C.dark, 0, 0, -1); for (const s of [-1, 1]) m.curtain(sets[i], (u) => mid(u) + s * 0.42, T, T + 0.35, -s, C.dark); }
     for (const [u, f] of [[U0, 1], [U1, -1]]) { const c = mid(u); m.face(u + f * 0.02, p.north(u) + 0.1, p.south(u) - 0.1, P, T, f, C.conc, K.concrete); m.face(u, p.north(u), p.south(u), B, Y.roof, -f, C.conc, K.concrete); m.face(u + f * 0.06, c - 0.5, c + 0.5, P, P + 2.1, f, 0x4d5356, K.steel); pl.quad([[u + f * 0.09, P + 2.3, c + f * 0.5], [u + f * 0.09, P + 2.3, c - f * 0.5], [u + f * 0.09, P + 2.63, c - f * 0.5], [u + f * 0.09, P + 2.63, c + f * 0.5]].map(W3), dir([f, 0, 0]), CELL.wyjscie); }
     // Tablice: numer peronu w osi, numery torów i ekrany nad krawędziami, zegar.
-    for (const u of [-212, -165, -118, -62, -3, 48, 92, 128]) { const c = mid(u), w = p.south(u) - p.north(u); if (w > 6) hang(pl, m, u, c, 3.8, P + 2.75, 0.36, CELL.peron(p.no), CELL.peron(p.no), T); if (w > 9) for (const [tor, v] of [[p.n, p.north(u) + 2.1], [p.s, p.south(u) - 2.1]]) { hang(pl, m, u + 5, v, 2.4, P + 2.95, 0.23, CELL.track(tor), CELL.track(tor), T); hang(pl, m, u + 5, v, 1.3, P + 2.14, 0.77, CELL.ekran(p.no), CELL.ekran(p.no), P + 2.95); } }
+    for (const u of [-212, -165, -118, -62, -3, 48, 92, 128]) { const c = mid(u), w = p.south(u) - p.north(u); if (w > 6) hang(pl, m, u, c, 3.8, P + 2.75, 0.36, CELL.peron(p.no), CELL.peron(p.no), T); if (w > 9) for (const [tor, v] of [[p.n, p.north(u) + 2.1], [p.s, p.south(u) - 2.1]]) { hang(pl, m, u + 5, v, 2.4, P + 2.95, 0.23, CELL.track(tor), CELL.track(tor), T); hang(scr, m, u + 5, v, 1.3, P + 2.14, 0.77, screen(tor), screen(tor), P + 2.95); } }
     hang(pl, m, 8, mid(8), 0.62, P + 3.1, 0.62, CELL.zegar, CELL.zegar, T); hang(pl, m, -44, mid(-44), 4.6, P + 2.9, 0.43, CELL.nazwa, CELL.nazwa, T); hang(pl, m, 70, mid(70), 4.6, P + 2.9, 0.43, CELL.nazwa, CELL.nazwa, T);
   }
   for (const [u, v, r] of PILLARS) m.block(u - r, u + r, v - r, v + r, P, T, C.pebble, K.granite, 1.6);
@@ -119,7 +121,7 @@ function platforms() {
     const va = at(TRACKS[a], u), vb = at(TRACKS[b], u); if (Math.abs(va - vb) < 4.6) continue; const v = (va + vb) / 2, d = 0.3, lo = 0.45, hi = 0.8, blue = u > U0 && u < U1, c = blue ? C.blue : C.conc, k = K.concrete;
     for (const s of [-1, 1]) { m.q([[u - lo, B, v + s * d], [u + lo, B, v + s * d], [u + hi, Y.roof, v + s * d], [u - hi, Y.roof, v + s * d]], [0, 0, s], c, k); m.q([[u + s * lo, B, v - d], [u + s * lo, B, v + d], [u + s * hi, Y.roof, v + d], [u + s * hi, Y.roof, v - d]], [s, 0, 0], c, k); }
   }
-  return { m, pl };
+  return { m, pl, scr };
 }
 
 // Podkłady: jedna siatka instancji.
@@ -131,6 +133,6 @@ function sleepers() {
 export function createDworzec() {
   const group = new THREE.Group(), low = new THREE.Group(); group.name = 'dworzec podziemia'; group.add(low); const mat = stationMaterial(), put = (o, name, to = group) => { o.name = name; o.matrixAutoUpdate = false; o.receiveShadow = to === group; to.add(o); return o; };
   const g = gallery(), p = platforms(); put(new THREE.Mesh(g.m.build(), mat), 'dworzec galeria'); if (g.t.i.length) put(g.t.mesh(), 'dworzec witryny'); put(g.pl.mesh(), 'dworzec tablice galerii');
-  put(new THREE.Mesh(p.m.build(), mat), 'dworzec perony', low); put(p.pl.mesh(), 'dworzec tablice peronów', low); put(sleepers(), 'dworzec podkłady', low); const esc = [put(steps(FLIGHTS.filter((f) => f.sky)), 'dworzec schody z hali'), put(steps(FLIGHTS.filter((f) => !f.sky)), 'dworzec schody na perony', low)];
-  return { group, near: (me) => me.x < 40, update(dt, me) { low.visible = me.y < -1; for (const e of esc) e.userData.time.value = (e.userData.time.value + dt) % 3600; } }; // z hali peronów nie widać
+  put(new THREE.Mesh(p.m.build(), mat), 'dworzec perony', low); put(p.pl.mesh(), 'dworzec tablice peronów', low); put(sleepers(), 'dworzec podkłady', low); const table = new Screens(), sim = new StationTraffic(), trains = new Consists(low); put(p.scr.mesh(table.t), 'dworzec ekrany', low); const esc = [put(steps(FLIGHTS.filter((f) => f.sky)), 'dworzec schody z hali'), put(steps(FLIGHTS.filter((f) => !f.sky)), 'dworzec schody na perony', low)];
+  return { group, sim, near: (me) => me.x < 40, update(dt, me) { sim.update(dt); low.visible = me.y < -1; if (low.visible) { trains.update(sim, me); table.update(sim); } for (const e of esc) e.userData.time.value = (e.userData.time.value + dt) % 3600; } }; // z hali peronów nie widać
 }

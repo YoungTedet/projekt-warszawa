@@ -4,6 +4,8 @@ import { CollisionWorld } from '../src/player/collision.js';
 import { applyLandmarks } from '../src/landmarks/registry.js';
 import { Mover, PROFILES } from '../src/player/movement.js';
 import { underground } from '../src/underground/plan.js';
+import { Skater } from '../src/skate/skater.js';
+import { StationTraffic, cars, SIDE, HEADWAY, BODY, DWELL } from '../src/underground/dworzec-ruch.js';
 import { PLATFORMS, ESC, Y, PIT, HALF, GAL, U0, U1, toWorld, toLocal, TRACKS, at } from '../src/underground/dworzec-plan.js';
 
 const city = JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url))); applyLandmarks(city);
@@ -57,4 +59,20 @@ ok(!over, `${over} razy przekroczona krawędź peronu`); for (const p of PLATFOR
 // 5. Schody dla deski: stopnie rozpoznane na każdym biegu, a spocznik i posadzki nie.
 const st = (u, v, y) => world.stairs(...toWorld(u, v), world.floor(...toWorld(u, v), y + 0.3)); ok(st((PIT.u0 + HALF.u0) / 2, -3, HALF.y / 2), 'górny bieg bez stopni'); ok(st((PIT.u1 + HALF.u1) / 2, -3, (HALF.y + Y.gallery) / 2), 'dolny bieg bez stopni'); ok(!st((HALF.u0 + HALF.u1) / 2, -3, HALF.y), 'spocznik uznany za stopnie'); ok(!st(-29, 0, Y.gallery), 'galeria uznana za stopnie');
 for (const p of PLATFORMS) for (const k of [-1, 1]) ok(st((ESC.top + ESC.foot) / 2, p.c + k * ESC.d, (Y.gallery + Y.platform) / 2), `schody ruchome na peron ${p.no} bez stopni`);
+// 6. Pociągi: pudło nie zachodzi na peron ani na sąsiedni tor, drzwi otwierają się tylko na postoju, ruch jest ciągły, a tablica podaje prawdziwy odjazd.
+{ const sim = new StationTraffic(), dt = 0.25, last = {}, due = {}; let gap = 9, side = 9, jump = 0, doors = 0, late = 0, gone = 0;
+  for (let t = 0; t < HEADWAY * 7; t += dt) {
+    sim.update(dt); for (const q of sim.trains) {
+      const b = sim.board(q.tor)[0]; if (q.phase === 'stoi' && last[q.tor]?.phase === 'stoi' && b.n !== q.n) late++; if (due[q.tor] && q.phase === 'odjeżdża' && last[q.tor]?.phase === 'stoi') { gone++; if (due[q.tor].n !== q.n || due[q.tor].min > 1) late++; } due[q.tor] = b;
+      if (q.on && q.door > 0 && q.v > 0) doors++; const o = last[q.tor]; if (o && o.on && q.on && o.n === q.n) jump = Math.max(jump, Math.abs(q.s - o.s) / dt); last[q.tor] = { on: q.on, n: q.n, s: q.s, phase: q.phase }; if (!q.on) continue;
+      for (const c of cars(q, [])) for (const e of [-1, -0.5, 0, 0.5, 1]) for (const f of [-1, 1]) {
+        const u = c.u + (c.du * e * c.len) / 2 - c.dv * f * BODY.half, v = c.v + (c.dv * e * c.len) / 2 + c.du * f * BODY.half, pl = PLATFORMS.find((w) => w.n === q.tor || w.s === q.tor); if (u < -290 || u > 210) continue;
+        if (u > U0 && u < U1) gap = Math.min(gap, SIDE[q.tor] > 0 ? pl.north(u) - v : v - pl.south(u)); for (const k in TRACKS) if (+k !== q.tor) side = Math.min(side, Math.abs(at(TRACKS[k], u) - v)); } } }
+  ok(gap > 0, `pudło zachodzi na peron: ${gap.toFixed(2)} m`); ok(side > BODY.half + 0.2, `pudło za blisko sąsiedniego toru: ${side.toFixed(2)} m`); ok(!doors, 'drzwi otwarte w ruchu'); ok(jump < 12.5, `skok składu: ${jump.toFixed(1)} m/s`); ok(!late && gone >= 40, `tablica niezgodna z odjazdem: ${late} z ${gone}`);
+  console.log(`pociągi: ${gone} odjazdów, szczelina przy peronie od ${gap.toFixed(2)} m`); }
+// 7. Deska: rozpędzona ze skokiem nie przelatuje przez krawędź na tor.
+{ let n = 0, off = 0; const none = { fwd: 0, back: 0, side: 0, crouch: 0 };
+  for (const p of PLATFORMS) for (const s of [-1, 1]) for (const v of [4, 8]) for (const a of [0, 0.5]) for (const pop of [0, 1]) { const u = 30, c = s < 0 ? p.north(u) : p.south(u), [x, z] = toWorld(u, c - s * 4), [X, Z] = toWorld(u + 4 * Math.tan(a), c), k = new Skater(world, [], () => {}); k.place(x, z, Math.atan2(-(X - x), -(Z - z)), Y.platform); k.v = v; n++;
+    for (let i = 0; i < 240; i++) { if (pop && i === Math.round((3 / v) * 60) - 12) { k.charge = 0.42; k.update({ ...none, gest: true, crouch: 1 }, 1 / 60); k.charge = 0.42; k.update({ ...none, gest: true, flick: { k: 1 } }, 1 / 60); } else k.update(none, 1 / 60); const w = toLocal(k.x, k.z)[1]; if (k.y < Y.platform - 0.1 || (w - (s < 0 ? p.north(toLocal(k.x, k.z)[0]) : p.south(toLocal(k.x, k.z)[0]))) * s > 0.02) { off++; break; } } }
+  ok(!off, `deska za krawędzią peronu: ${off} z ${n}`); console.log(`deska przy krawędzi: ${n} prób, za krawędzią ${off}`); }
 console.log(bad ? `BŁĄD: ${bad} usterek` : 'OK  dworzec: krawędzie peronów i stopnie dla deski'); process.exit(bad ? 1 : 0);

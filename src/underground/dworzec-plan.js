@@ -86,6 +86,7 @@ for (const p of PLATFORMS) {
   lamp(-22.6, Y.gtop - 0.1, p.c, 0.9); lamp(-17.5, Y.gtop - 0.1, p.c, 1);
   for (let u = U0 + 2; u < U1; u += 4) for (const k of [-0.27, 0.27]) { const n = p.north(u), s = p.south(u); lamp(u, Y.ptop - 0.1, (n + s) / 2 + (s - n) * k, 0.75); }
 }
+for (const u of [-19.6, -16, -12.6]) for (const v of [-3.2, 3.2]) lamp(u, 0.4, PIT.v + v, 1.3); // światło hali nad stopniami
 for (const v of [-5, 5]) lamp(-23.4, Y.gtop - 0.1, PIT.v + v, 0.8);
 
 export const dworzec = { pieces, solids, lamps };

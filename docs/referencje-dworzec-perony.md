@@ -34,4 +34,8 @@ Osie hali: u na wschód, v na południe, w metrach, środek i obrót z `HALL` w 
 
 ## Czego brakuje
 
-Galerie wschodnia, zachodnia, północna i południowa, windy, schody stałe i pochylnie na perony, pociągi, podróżni.
+Galerie wschodnia, zachodnia, północna i południowa, windy, schody stałe i pochylnie na perony, podróżni.
+
+## Pociągi (zmyślone)
+
+Trzy składy w `src/underground/dworzec-pociagi.js`: zespół ekspresowy z opływowym czołem, lokomotywa z siedmioma wagonami i czterowagonowy zespół regionalny. Przewoźnicy to parodie: PKaPe Interkicia i Koleje Mazowszanki. Tory nieparzyste prowadzą na wschód, parzyste na zachód (ruch prawostronny), kierunki relacji są prawdziwe, a numery, godziny i odstęp 5 minut na tor zmyślone.

@@ -15,7 +15,7 @@ const LOOK = {
 const DOORS = [-7.2, -2.4, 2.4, 7.2], DW = 0.66, WIN = [2.02, 2.9]; // środki drzwi, szerokość skrzydła, okna
 
 const col = (c) => new THREE.Color(c);
-class Car {
+export class Car { // klocki wagonu, używa ich też dworzec-pociagi.js
   constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.i = []; }
   // e = [świecenie, kierunek drzwi, strona drzwi]; świecenie −1 = światła czołowe lub końcowe.
   quad(q, n, c, e = [0, 0, 0]) {
@@ -29,10 +29,10 @@ class Car {
   box(x0, x1, y0, y1, z0, z1, c, e) { this.side(x0, x1, y0, y1, z0, -1, c, e); this.side(x0, x1, y0, y1, z1, 1, c, e); this.end(x0, z0, z1, y0, y1, -1, c, e); this.end(x1, z0, z1, y0, y1, 1, c, e); this.flat(x0, x1, z0, z1, y1, 1, c, e); }
   geometry() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aCar', new THREE.Float32BufferAttribute(this.e, 3)); g.setIndex(this.i); return g; }
 }
-const seeded = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+export const seeded = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const COATS = [0x2e3440, 0x4a5a6c, 0x7c6a55, 0x8c3b34, 0x3e5a45, 0xb8ad97, 0x5b4a6b, 0x20242b, 0xa7a9ac, 0x35507a], SKIN = [0xd2a184, 0xc18f70, 0xe0b79c, 0x9a6b4e], HAIR = [0x2a1e16, 0x4b3423, 0x7a5a36, 0x161414, 0xa58b5a];
 // Uproszczony pasażer: widać go tylko przez szybę.
-function person(k, x, z, dir, seated, r) {
+export function person(k, x, z, dir, seated, r) {
   const y = FLOOR + (seated ? 0.45 : 0.82), coat = COATS[Math.floor(r() * COATS.length)], leg = [0x23262e, 0x3b4656, 0x4a4138][Math.floor(r() * 3)], h = 0.94 + r() * 0.12, s = 0.21;
   k.box(x - s, x + s, y, y + 0.58 * h, z - 0.13, z + 0.13, coat); k.box(x - s - 0.07, x - s, y + 0.08, y + 0.55 * h, z - 0.07, z + 0.07, coat); k.box(x + s, x + s + 0.07, y + 0.08, y + 0.55 * h, z - 0.07, z + 0.07, coat);
   const q = y + 0.58 * h; k.box(x - 0.09, x + 0.09, q + 0.04, q + 0.25, z - 0.1, z + 0.1, SKIN[Math.floor(r() * 4)]); k.box(x - 0.1, x + 0.1, q + 0.18, q + 0.29, z - 0.11 - dir * 0.02, z + 0.11 - dir * 0.02, HAIR[Math.floor(r() * 5)]);
@@ -93,7 +93,7 @@ function build(type, cab, seed) {
 }
 
 const VERT = 'attribute vec3 aCar; attribute vec3 aRun; varying float vCar; varying float vEnd;', MOVE = 'vCar = aCar.x; vEnd = aRun.z; { float o = aCar.z > 0. ? aRun.y : aRun.x; transformed.x += aCar.y * o * .62; transformed.z += aCar.z * min(o * 8., 1.) * .05; }';
-function material(glass) {
+export function material(glass) {
   const m = glass ? new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, shininess: 80, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${MOVE}`); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCar; varying float vEnd;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vCar > 0.) totalEmissiveRadiance += diffuseColor.rgb * vCar; else if (vCar < -.5) totalEmissiveRadiance += vEnd > 0. ? vec3(5., 4.8, 4.3) : vec3(2.2, .06, .03);'); };
   m.customProgramCacheKey = () => `metro wagon ${glass}`; return m;
