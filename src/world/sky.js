@@ -10,9 +10,9 @@ import { light, LightMaps, HAZE, meter } from './light.js';
 // disk: tangens promienia tarczy (z mgiełką wokół), od niego zależy półcień. ev: ekspozycja, tone: kontrast, nasycenie i ocieplenie (balans bieli). see: jasność kadru (logarytm), przy której aparat naświetla zwyczajnie; bloom: poświata.
 const UNDER_EV = 1.9, UNDER_SEE = -1.95; // naświetlenie przy świetle opraw
 export const TIMES = [
-  { id: 'day', label: 'Dzień', az: 212, el: 50, sun: '#fff0d8', sunI: 5.2, sky: '#dbe5f1', skyI: 1.08, disk: 0.0055, ev: 2.04, tone: [1.30, 1.12], see: -2.0, bloom: 0.06, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 6300, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
+  { id: 'day', label: 'Dzień', az: 212, el: 50, sun: '#fff0d8', sunI: 5.2, sky: '#dbe5f1', skyI: 1.08, disk: 0.0055, ev: 2.04, tone: [1.30, 1.12], see: -2.0, bloom: 0.06, top: '#3f78bf', mid: '#8db8e0', low: '#d3e2ee', glow: '#ffffff', glowI: 0.16, night: 0, disc: 1, fog: [350, 5600], haze: 2700, cover: 0.0, lit: '#ffffff', dark: '#9db0c6' },
   { id: 'golden', label: 'Złota godzina', az: 278, el: 20, sun: '#ffa95c', sunI: 6.6, sky: '#d9cfcd', skyI: 1.50, disk: 0.008, ev: 2.55, tone: [1.28, 1.18, 0.5], see: -2.3, bloom: 0.12, top: '#4b7ab8', mid: '#a3bfd8', low: '#f3d8b2', glow: '#ffc77f', glowI: 0.85, night: 0.14, disc: 1, fog: [250, 5200], haze: 3300, cover: -0.09, lit: '#ffdcae', dark: '#9d9fb4' },
-  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#070c1b', mid: '#191c2b', low: '#4a4141', glow: '#8f8790', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#403e49', dark: '#272732' },
+  { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#0a0d19', mid: '#221f28', low: '#5a4b44', glow: '#978a88', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#574c49', dark: '#3b3534' },
 ];
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
 const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni
@@ -48,6 +48,8 @@ const CLOUDS = `varying vec2 vUv; uniform vec3 sunDir, lit, dark, low; uniform f
     float far = smoothstep(0.035, 0.24, n.y), a = 1. - tr; c = mix(low * a, c, far); a *= smoothstep(0.012, 0.09, n.y); // przy horyzoncie toną w mgiełce
     gl_FragColor = vec4(sqrt(max(c / max(1. - tr, 1e-3), 0.)), a);
   }`;
+
+const sunAt = (t) => { const az = (t.az * Math.PI) / 180, el = (t.el * Math.PI) / 180; return new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); };
 
 export class Sky {
   constructor(scene, renderer) {
@@ -94,28 +96,40 @@ export class Sky {
           gl_FragColor.rgb += (h(vec3(gl_FragCoord.xy, 1.)) - 0.5) / 255.; // bez tego w 8 bitach widać stopnie na gładkim niebie
         }` }));
     this.dome.renderOrder = -200; this.dome.frustumCulled = false; scene.add(this.dome);
-    this.clouds = {}; this.at = new THREE.Vector3(Infinity, 0, 0); this.range = 0;
+    this.clouds = {}; this.baking = {}; this.at = new THREE.Vector3(Infinity, 0, 0); this.range = 0;
     this.set(0);
   }
   get current() { return TIMES[this.index]; }
   next() { this.set((this.index + 1) % TIMES.length); return this.current; }
-  // Tekstura chmur dla pory dnia; powstaje przy pierwszym użyciu i zostaje w pamięci karty.
+  // Tekstura chmur dla pory dnia zostaje w pamięci karty. Liczenie jej naraz zajmuje karcie około 0,2 s, dlatego pozostałe pory powstają po wczytaniu
+  // miasta wąskimi paskami, po jednym na dwie klatki (prepare). Kto przełączy porę wcześniej, dolicza od razu tylko brakujące paski.
   bake(t) {
     if (this.clouds[t.id]) return this.clouds[t.id];
-    const rt = new THREE.WebGLRenderTarget(4096, 1024, { depthBuffer: false, wrapS: THREE.RepeatWrapping }), c = (v) => ({ value: new THREE.Color(v) });
+    const j = this.baking[t.id] ?? this.begin(t);
+    this.strip(t, j, j.rt.width); return this.clouds[t.id];
+  }
+  begin(t) {
+    const c = (v) => ({ value: new THREE.Color(v) });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      uniforms: { sunDir: { value: this.dir.clone() }, lit: c(t.lit), dark: c(t.dark), low: c(t.low), cover: { value: t.cover } }, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
+      uniforms: { sunDir: { value: sunAt(t) }, lit: c(t.lit), dark: c(t.dark), low: c(t.low), cover: { value: t.cover } }, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: CLOUDS }));
-    quad.frustumCulled = false;
-    const scene = new THREE.Scene(), old = this.renderer.getRenderTarget(), shadows = this.renderer.shadowMap.needsUpdate; scene.add(quad);
-    this.renderer.setRenderTarget(rt); this.renderer.render(scene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); this.renderer.setRenderTarget(old); this.renderer.shadowMap.needsUpdate = shadows;
-    quad.geometry.dispose(); quad.material.dispose();
-    return (this.clouds[t.id] = rt.texture);
+    quad.frustumCulled = false; const j = (this.baking[t.id] = { quad, scene: new THREE.Scene(), x: 0, rt: new THREE.WebGLRenderTarget(4096, 1024, { depthBuffer: false, wrapS: THREE.RepeatWrapping }) }); j.scene.add(quad); return j;
+  }
+  strip(t, j, width) {
+    const r = this.renderer, { rt } = j, old = r.getRenderTarget(), shadows = r.shadowMap.needsUpdate;
+    rt.scissor.set(j.x, 0, Math.min(width, rt.width - j.x), rt.height); rt.scissorTest = true; j.x += width;
+    r.setRenderTarget(rt); r.render(j.scene, (this.flat ??= new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1))); r.setRenderTarget(old); r.shadowMap.needsUpdate = shadows;
+    if (j.x >= rt.width) { rt.scissorTest = false; j.quad.geometry.dispose(); j.quad.material.dispose(); delete this.baking[t.id]; this.clouds[t.id] = rt.texture; }
+  }
+  prepare() {
+    const t = TIMES.find((q) => !this.clouds[q.id]); if (!t) { this.prepared = true; return; }
+    if (!this.baking[t.id]) { this.begin(t); return; }
+    this.strip(t, this.baking[t.id], 16);
   }
   set(i) {
     this.index = i;
-    const t = TIMES[i], az = (t.az * Math.PI) / 180, el = (t.el * Math.PI) / 180;
-    this.dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+    const t = TIMES[i], el = (t.el * Math.PI) / 180;
+    this.dir = sunAt(t);
     this.sun.color.set(t.sun); this.sun.intensity = t.sunI;
     this.hemi.color.set(t.sky); this.hemi.intensity = t.skyI * 1.2;
     const u = this.uniforms;
@@ -201,7 +215,7 @@ export class Sky {
   }
   // Przesuwa okna cieni za graczem i dostraja ekspozycję.
   update(x, y, z) {
-    this.maps.step(this.frames++);
+    this.maps.step(this.frames++); if (!this.prepared && this.maps.ready && this.frames % 2) this.prepare();
     // Automat aparatu: w cieniu ulicy, pod drzewami i nocą naświetla dłużej. Wyrównuje tylko część różnicy, więc cień dalej jest cieniem. Bez pomiaru (wyłączony etap końcowy) wystarcza mapa z góry.
     const t = this.tone, u = this.under ?? 0, see = t.see + (UNDER_SEE - t.see) * u, night = t.id === 'night', gain = meter.log === null ? 1 + (night ? 0.25 : 0.7) * (1 - Math.min(1, Math.max(0, (this.maps.openAt(x, y, z) - 0.2) / 0.55))) * (1 - u) : Math.min(1.8, Math.max(0.88, Math.exp((see - meter.log) * 0.58)));
     const want = (t.ev + (UNDER_EV - t.ev) * u) * gain; // pod ziemią (underground/index.js) naświetlenie nie zależy od pory dnia

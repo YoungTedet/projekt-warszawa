@@ -31,3 +31,5 @@ Przybliżone: natężenia i zasięgi lamp są dobrane na oko do zdjęć, nie zmi
 | „Ulica Świętokrzyska w Warszawie.jpg”, „Ul. Dorotowska w Warszawie nocą, 2026.jpg” | nocne niebo prawie czarne i szarobrunatne, nie granatowe |
 
 Przybliżone: progi światłomierza (`see` w `TIMES`) i wielkość chmur są dobrane na oko; kształty chmur są wymyślone.
+
+Noc: łuna miasta na elewacjach i jasne od spodu chmury są dobrane na oko. Mgiełka w dzień (zasięg 2700 m) zabiera około 14% kontrastu na 500 m i 27% na kilometr; to także ocena, nie pomiar.

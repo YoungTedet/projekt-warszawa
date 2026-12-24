@@ -157,11 +157,14 @@ function frame(now) {
 frame(last);
 const stats = { interactive: performance.now(), complete: 0 };
 renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
-world.stream().then(() => {
-  streets = new StreetIndex(city);
+world.stream().then(async () => {
+  const rest = () => new Promise((r) => setTimeout(r, 0)); // oddaje wątek między krokami, bo gracz może już chodzić
+  streets = new StreetIndex(city); await rest();
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
   stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer); // zdjęcia reklam i witryn dochodzą na końcu
+  await rest();
   traffic = parts.traffic = new TrafficView(scene, city, collision); applied.all(); if (import.meta.env.DEV) window.__app.traffic = traffic;
+  await rest();
   underground.keep(traffic.crowd.pool.sets); underground.build();
   const joined = world.decorate().then(() => world.joinGround());
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.

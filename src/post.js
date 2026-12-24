@@ -14,19 +14,20 @@ const DEPTH = `precision highp float; varying vec2 vUv; uniform highp sampler2D 
   float far(vec2 uv, vec3 r, out float ground){ float d = textureLod(tDepth, uv, 0.).r; d = uRev > 0.5 ? d : d * 2. - 1.; float z = uAB.y / (d + uAB.x), g = r.y < -1e-4 && uEye > 0. ? -uEye / r.y : 1e6;
     if (z <= 0. || (uRev > 0.5 && d <= 0.)) z = 1e6; ground = g < z ? 1. : 0.; return min(z, g); }`;
 const AO = (steps) => `${DEPTH} uniform vec2 uPx;
-  vec3 at(vec2 uv){ vec3 r = ray(uv); float g; return r * far(uv, r, g); }
+  vec2 snap(vec2 uv){ vec2 s = vec2(textureSize(tDepth, 0)); return (floor(uv * s) + 0.5) / s; } // promień musi iść przez środek teksela głębi: przesunięcie o pół piksela wyginało ściany widziane pod ostrym kątem i rysowało na nich smugi
+  vec3 at(vec2 uv){ uv = snap(uv); vec3 r = ray(uv); float g; return r * far(uv, r, g); }
   void main(){
-    vec3 r = ray(vUv); float g, z = far(vUv, r, g); if (z > 160.) { gl_FragColor = vec4(1.); return; }
+    vec2 o = snap(vUv); vec3 r = ray(o); float g, z = far(o, r, g); if (z > 160.) { gl_FragColor = vec4(1.); return; }
     float R = 1.5 + z * 0.03; vec3 p = r * z, n = vec3(0., 1., 0.); // dalej większy promień, bo mniejszy byłby węższy niż piksel
     if (g < 0.5) { vec3 a = at(vUv + vec2(uPx.x, 0.)) - p, b = p - at(vUv - vec2(uPx.x, 0.)), c = at(vUv + vec2(0., uPx.y)) - p, d = p - at(vUv - vec2(0., uPx.y)); n = normalize(cross(dot(a, a) < dot(b, b) ? a : b, dot(c, c) < dot(d, d) ? c : d)); }
-    // Z bliska mocniej (potęga 1,7), żeby stopy i koła stały na ziemi.
+    // Z bliska mocniej (potęga 1,7) i najmocniej na ziemi (g), żeby stopy i koła na niej stały.
     // Horyzont w czterech kierunkach po kilka próbek (4 w pełnym, 2 w oszczędnym), gęściej przy punkcie. Obrót powtarza się co 4 × 4 piksele, czyli tyle, ile wygładza BLUR, więc nie zostaje ziarno.
     vec2 q4 = mod(floor(gl_FragCoord.xy), 4.); float spin = (q4.x * 4. + mod(q4.y * 7. + q4.x * 2., 16.)) / 16., jump = fract(q4.x * 0.25 + q4.y * 0.5625 + 0.125), sum = 0.; vec2 s = min(R / z, 0.7) / (2. * uTan);
     for (int i = 0; i < 4; i++) { float t = (float(i) + spin) * 1.570796, top = 0.; vec2 d = vec2(cos(t), sin(t)) * s;
       for (int j = 0; j < ${steps}; j++) { float k = (float(j) + 0.35 + 0.65 * jump) / ${steps}.; vec2 uv = vUv + d * k * k; if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) break;
         vec3 v = at(uv) - p; float q = dot(v, v); top = max(top, max(0., 1. - q / (R * R)) * (dot(v, n) - 0.008 - z * 0.0012) / sqrt(q + 1e-4)); }
       sum += top; }
-    gl_FragColor = vec4(mix(pow(max(0., 1. - sum * 0.50), 1.7 - 0.7 * smoothstep(5., 22., z)), 1., smoothstep(90., 160., z)));
+    gl_FragColor = vec4(mix(pow(max(0., 1. - sum * mix(0.50, 0.62, g)), 1.7 - 0.7 * smoothstep(5., 22., z)), 1., smoothstep(90., 160., z)));
   }`;
 const BLUR = `${DEPTH} uniform sampler2D tAo; uniform vec2 uPx;
   void main(){ float g, z = far(vUv, ray(vUv), g), s = 0., w = 0.;
@@ -54,7 +55,7 @@ const FINAL = `varying vec2 vUv; uniform sampler2D tMap, tAo, tBloom, tShaft; un
     if (uSharp > 0.) { // ostrość zależna od kontrastu: miękkie faktury zyskują, a ostre krawędzie nie dostają obwódek
       vec3 a = texture2D(tMap, vUv + vec2(uPx.x, 0.)).rgb, b = texture2D(tMap, vUv - vec2(uPx.x, 0.)).rgb, d = texture2D(tMap, vUv + vec2(0., uPx.y)).rgb, e = texture2D(tMap, vUv - vec2(0., uPx.y)).rgb;
       vec3 lo = min(c, min(min(a, b), min(d, e))), up = max(c, max(max(a, b), max(d, e))), w = -0.2 * uSharp * sqrt(clamp(min(lo, 1. - up) / max(up, 1e-3), 0., 1.)); c = clamp((c + (a + b + d + e) * w) / (1. + 4. * w), lo, up); }
-    float hi = max(c.r, max(c.g, c.b)), ao = mix(1., texture2D(tAo, vUv).r, uAo * (1. - m.a) * (1. - uLamps * smoothstep(0.55, 1., hi))); // świecące okna bez zacienienia
+    float hi = max(c.r, max(c.g, c.b)), ao = mix(1., texture2D(tAo, vUv).r, uAo * (1. - 0.85 * m.a) * smoothstep(0., 0.05, 1. - m.a) * (1. - uLamps * smoothstep(0.55, 1., hi))); // świecące okna bez zacienienia
     c *= pow(vec3(ao), 1.1 - 0.85 * c); // jasna powierzchnia odbija światło wewnątrz zakamarka, więc ciemnieje słabiej
     vec3 b = sqrt(max(texture2D(tBloom, vUv).rgb, 0.)) * uBloom; c = 1. - (1. - min(c, 1.)) * (1. - min(b, 1.));
     if (uRays.w > 0.) c = 1. - (1. - c) * (1. - min(uRays.rgb * uRays.w * texture2D(tShaft, vUv).r, 1.));

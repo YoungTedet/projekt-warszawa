@@ -104,20 +104,20 @@ vec3 kwAmbient(vec3 p, vec3 n){
     float behind = textureLod(kwOpen, (p.xz - n.xz * 2.5 - kwBox.xy) * kwBox.zw, 0.).w; o = mix(o, min(1., 1.75 * o), smoothstep(-1., 1.5, behind - p.y) * (1. - abs(n.y))); }
   vec2 uv = (p.xz + n.xz * 3.5 - kwBox.xy) * kwBox.zw; float e = kwEdge(uv); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), e);
   float az = dot(n.xz, kwSunDir.xz) * (1. - kwSunDir.w); vec3 sky = kwSkyLight.rgb * (1. + az * vec3(0.42, 0.26, 0.05)) * o * up, // niebo wokół słońca jest jaśniejsze i cieplejsze, więc bryły mają kształt także w cieniu
-    ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x) * (1. - up);
+    ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x * mix(0.85, 1.9, exp(-max(p.y, 0.) / 5.))) * (1. - up); // słoneczny chodnik rozjaśnia przede wszystkim dół ścian, spody markiz i podcienie
   float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
-  return sky + ground + kwGround.rgb * vec3(1.04, 1., 0.93) * side;
+  return sky + ground + kwGround.rgb * vec3(1.45, 1.36, 1.20) * side;
 }
 // To samo dla liści, taniej: kierunek liścia prawie się nie liczy, więc wystarczą dwa odczyty map. Liczyć w pikselach: drzewa mają 10 mln wierzchołków.
 vec3 kwFoliage(vec3 p){
   vec2 uv = (p.xz - kwBox.xy) * kwBox.zw; float o = kwSky = kwOpenness(p, vec3(0.)); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), kwEdge(uv));
   float low = pow(1. - clamp(kwSunDir.y, 0., 1.), 2.) * (1. - kwSunDir.w); // niskie słońce rozprasza się w koronach i ociepla też ich cień
   o *= 1. - (0.42 - 0.42 * kwSunDir.w) * (1. - smoothstep(2.5, 11., p.y)); // spód korony widzi już tylko liście nad sobą
-  return kwSkyLight.rgb * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.32 * o * o;
+  return kwSkyLight.rgb * (1.5 - 0.5 * kwSunDir.w) * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.32 * o * o;
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
-  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.12 * exp(-max(p.y, 0.) / 20.) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * 0.12 * mix(exp(-max(p.y, 0.) / 20.), 1., 0.38 * (1. - max(n.y, 0.))) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy; wyżej łuna miasta, która świeci od dołu i z boku, więc widać ją na ścianach, a nie na dachach
   vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
   float gain = min((r2 + H * H) / (r2 + dy * dy), 3.2) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
