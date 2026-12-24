@@ -1,14 +1,15 @@
-# Co jest w toku (24.12.2026, 12:08)
+# Co jest w toku (24.12.2026, 12:15)
 
-Ostatni sprawdzony stan: commit `c6310fb` (deska z poprawkami poziomów, poręczy i schodów, nawierzchnie, reklamy etap 1, menu grafiki). Zmiany po nim są w trakcie i mogą być niesprawdzone.
+Ostatni sprawdzony stan: commit `9f1102f` (deska, ludzie, płynność, światło etap 2, reklamy etap 1, menu grafiki). Zmiany po nim są w trakcie i mogą być niesprawdzone.
 
 | Część | Co zostało | Pliki |
 |---|---|---|
 | Domy Centrum, **pierwsze w kolejce** | nazwy wybrane przez Tadeusza: HalfPrice → FullPrice, adidas → adi, TK Maxx → TK Loww, Flying Tiger → Swimming Elephant (nowy motyw: pływający słoń), wszędzie w mieście; rolety, witryny, noc, przeniesienie dawnych plansz, `scripts/domy-test.mjs`, tabela marek | `src/data/{shops,grafiki}.js`, `src/landmarks/decor/marszalkowska.js` |
+| Triki: duży skok | decyzja Tadeusza: czyste lądowanie z różnicy poziomów do 6 m, wyżej „Za wysoko"; testy tuż pod i nad 6 m i na schodach do przejścia | `src/skate/` |
 | Triki, etap 2 | zeskok z krawędzi (nogi za proste), loty na rampie, siedem chwytów, przegląd flipów, lipslide | `src/skate/` |
-| Ludzie | wygląd z bliska, chód, potwierdzenie wsiadania do autobusu i tramwaju na obrazie | `src/people/` |
-| Shadery i tekstury | chodniki i place za płaskie, zmyty asfalt parkingu, posadzka przejścia podziemnego | `src/world/`, `src/post.js`, `public/tex/` |
-| Płynność | ruch i piesi przy Dworcu, pomiar względem `9f9738a` i `f4df544` | `src/traffic/`, `src/people/podloze.js` |
+| Ludzie, etap 2 | twarze z bliska (zróżnicowanie, grzywki), tłok w autobusie, włosy falowane | `src/people/` |
+| Shadery, etap 3 | asfalt i płyty według zdjęć, korony od spodu, woda i fontanny, elewacje poza Pałacem | `src/world/` |
+| Płynność, etap 2 | zacięcia po skoku do miejsca, wczytywanie, liczba wywołań; pomiar w ciszy `robocze/plynnosc/pomiar.sh` | `src/traffic/`, `src/world/world.js` |
 
 ## Potem
 
