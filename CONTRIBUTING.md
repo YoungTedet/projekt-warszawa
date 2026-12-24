@@ -20,5 +20,6 @@
 
 - Architektura i zasady, które łatwo zepsuć, są w [CLAUDE.md](CLAUDE.md). Interfejs i komentarze piszemy po polsku.
 - `public/data/city.json`, `src/data/grafiki.js` i `public/img/` są generowane. Nie poprawiaj ich ręcznie, a przy konflikcie w gicie zbuduj je od nowa.
+- Nagrania rozmów pobiera `npm run glosy:pobierz` (potrzebny dostęp do prywatnego repozytorium `projekt-warszawa-glosy`). Folder `glosy/` jest poza gitem i nigdy nie trafia do tego repozytorium.
 - Kluczy i haseł nigdy nie zapisujemy w repozytorium.
 - Cudzych zdjęć nie dodajemy, tylko źródła w `docs/`.

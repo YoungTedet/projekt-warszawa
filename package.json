@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "inspect": "node scripts/inspect-osm.mjs",
     "test:dzwiek": "node scripts/audio-test.mjs",
+    "glosy:pobierz": "node scripts/glosy-pobierz.mjs",
     "test:glosy": "node scripts/glosy-test.mjs",
     "test:dogs": "node scripts/dogs-test.mjs",
     "test:dworzec": "node scripts/dworzec-test.mjs",

@@ -6,4 +6,5 @@ data/raw/
 .env
 .env.*
 *.log
-
+# nagrania rozmów: osobne prywatne repozytorium (npm run glosy:pobierz)
+/glosy/

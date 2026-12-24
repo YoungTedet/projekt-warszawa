@@ -13,6 +13,8 @@ npm run dev
 
 Otwórz adres wypisany w terminalu (zwykle http://localhost:5173). Dane miasta są w repozytorium, więc niczego więcej nie trzeba pobierać; `npm run data` odświeża je z OpenStreetMap. Wersję produkcyjną tworzy `npm run build`, a pokazuje `npx vite preview`.
 
+Nagrania rozmów przechodniów leżą w osobnym, prywatnym repozytorium. Z dostępem do niego pobiera je `npm run glosy:pobierz`; potem uruchom ponownie `npm run dev`. Bez nagrań gra działa normalnie, tylko przechodnie nie rozmawiają na głos.
+
 ## Sterowanie
 
 | Klawisz | Działanie |
@@ -108,7 +110,7 @@ Po poręczach, ławkach, peronach, niskich murkach, cokołach i cembrowinach fon
 
 W Zagrodzie rampy działają jak prawdziwe: pod górę tracisz prędkość, a rozpęd wyrzuca z krawędzi w powietrze.
 
-Liczy się wyczucie: za niskie wybicie, niedokręcony obrót albo utrata balansu kończą się glebą, a gra pisze, co poszło nie tak. Po upadku deska odjeżdża osobno, postać wstaje i dobiega do niej; ten sam przycisk co przysiad skraca zbieranie się.
+Liczy się wyczucie: za niskie wybicie, niedokręcony obrót albo utrata balansu kończą się glebą, a gra pisze, co poszło nie tak. Po upadku deska odjeżdża osobno i zostaje tam, gdzie się zatrzyma, a postać wstaje i dalej idzie pieszo; ten sam przycisk co przysiad skraca zbieranie się. Na deskę wchodzi się samemu klawiszem B (na padzie Y): blisko deski w miejscu, gdzie leży, a z daleka deska jest przywoływana. Powrót do znacznika (R, na padzie LB i krzyżak w górę) działa też pieszo i od razu stawia na desce.
 
 ## Testy
 
@@ -138,7 +140,7 @@ Zasady są w [CONTRIBUTING.md](CONTRIBUTING.md), a lista tego, co jest w toku i 
 
 - **Mapa:** © OpenStreetMap contributors, licencja [ODbL](https://www.openstreetmap.org/copyright). Podpis na mapie musi zostać. Sklepy stoją tam, gdzie w rzeczywistości, i mają prawdziwą branżę, ale nazwy na szyldach są zmyślone.
 - **Tekstury:** [Poly Haven](https://polyhaven.com/license), licencja CC0. Lista plików i autorów: [docs/tekstury.md](docs/tekstury.md).
-- **Głosy rozmów:** wygenerowane przez sztuczną inteligencję (ElevenLabs, model eleven_v4, plan Starter), głosami z biblioteki ElevenLabs i kilkoma zaprojektowanymi z opisu. Nie naśladują prawdziwych osób. Nagrania z `glosy/` służą tylko tej grze i nie obejmie ich licencja kodu: [glosy/CZYTAJ.md](glosy/CZYTAJ.md).
+- **Głosy rozmów:** wygenerowane przez sztuczną inteligencję (ElevenLabs, model eleven_v4, plan Starter), głosami z biblioteki ElevenLabs i kilkoma zaprojektowanymi z opisu. Nie naśladują prawdziwych osób. Nagrania służą tylko tej grze, nie obejmie ich licencja kodu i dlatego leżą w osobnym, prywatnym repozytorium (`npm run glosy:pobierz`).
 - **Reklamy i szyldy:** parodie. Zdjęcia do nich wygenerował model obrazów, napisy i znaki składa kod. Szczegóły: [docs/grafiki.md](docs/grafiki.md).
 - **Zdjęcia miejsc:** służyły tylko jako wzór, nie ma ich w repozytorium. Źródła wymieniają pliki `docs/referencje-*.md`. Nie korzystamy z Google Maps ani Street View.
 - Projekt jest prywatny i nie ma jeszcze licencji na kod.
