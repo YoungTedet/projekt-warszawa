@@ -6,9 +6,12 @@ import { Mixer, volumeItems } from './audio/mixer.js';
 import { Bank } from './audio/bank.js';
 import { Board } from './audio/board.js';
 import { Body } from './audio/body.js';
-import { Street, mood, watchMenu } from './audio/street.js';
+import { Street, Spot, mood, watchMenu } from './audio/street.js';
 import { Station } from './audio/station.js';
+import { Vehicles, Walkers } from './audio/miasto.js';
+import { Murmur, place } from './audio/gwar.js';
 import { Grajek } from './audio/grajek.js';
+import { toLocal as inStation, HALL } from './landmarks/dworzec-hala.js';
 
 // Dźwięki syntezowane w WebAudio, bez plików. Startują po pierwszym geście użytkownika, klawisz M je wycisza.
 // Pętle szumu mają stałe węzły i zmieniane głośności; krótkie zdarzenia (kroki, dzwonki, ptaki) powstają na bieżąco.
@@ -28,7 +31,7 @@ export class Sound {
     this.bank = new Bank(x); this.board = new Board(this.bank, deska); this.body = new Body(this.bank, ludzie); this.loop('whir', 'bandpass', 3100, 6, deska);
     this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5);
     this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6);
-    this.voices = Array.from({ length: 5 }, () => this.vehicle()); this.tram = this.tramVoice(); this.street = new Street(this); this.station = new Station(this); if (!ctx) watchMenu(this);
+    this.street = new Street(this); this.vehicles = new Vehicles(this); this.walkers = new Walkers(this); this.walkers.wheels = new Spot(this, 'walizka', ludzie); if (!ctx) this.crowdFiles(); this.station = new Station(this); if (!ctx) watchMenu(this);
     this.bank.prepare(); setTimeout(() => this.bank.load(), 1500);
   }
   loop(name, type, f, q, to = this.out) {
@@ -40,9 +43,9 @@ export class Sound {
   // Strona, z której dochodzi dźwięk: −0,85 z lewej, 0,85 z prawej.
   side(x, z) { const L = this.me, dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz); return clamp(((Math.cos(L.yaw) * dx - Math.sin(L.yaw) * dz) / (d + 1.5)) * 0.85, -0.85, 0.85); }
   // Wyjście z panoramą i ściszeniem dla zdarzeń w przestrzeni; null, gdy za daleko.
-  at(x, z, reach, y = 1.5, bus = this.out) {
+  at(x, z, reach, y = 1.5, bus = this.out, ref = 6) {
     const L = this.me; if (!L) return null; const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz, y - L.y - 1.6); if (d > reach) return null;
-    const p = this.ctx.createStereoPanner(), g = this.ctx.createGain(), side = Math.cos(L.yaw) * dx - Math.sin(L.yaw) * dz; p.pan.value = clamp((side / (d + 1.5)) * 0.85, -0.85, 0.85); g.gain.value = (1 / (1 + (d / 6) ** 1.35)) * (1 - d / reach); p.connect(g).connect(bus); return { to: p, d, delay: d / C };
+    const p = this.ctx.createStereoPanner(), g = this.ctx.createGain(), side = Math.cos(L.yaw) * dx - Math.sin(L.yaw) * dz; p.pan.value = clamp((side / (d + 1.5)) * 0.85, -0.85, 0.85); g.gain.value = (1 / (1 + (d / ref) ** 1.35)) * (1 - d / reach); p.connect(g).connect(bus); return { to: p, d, delay: d / C };
   }
   hit(freq, time, gain, q = 1, type = 'bandpass', { to = this.out, delay = 0, slide = 1 } = {}) {
     if (!this.ctx) return; const x = this.ctx, t = x.currentTime + delay, s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain();
@@ -59,36 +62,8 @@ export class Sound {
   skate(s) { if (!this.ctx) return; this.rider = s; this.board.frame(s); this.set('whir', s?.state === 'air' ? 0.05 * clamp(s.v / 6) : 0, 2600 + 160 * (s?.v ?? 0), 0.08); } // kółka kręcą się dalej w powietrzu
   step(ground, k = 1) { this.body.step(ground, k); }
 
-  // ---------- pojazdy ----------
-  vehicle() { // szum opon + pomruk silnika; efekt Dopplera przez tempo odtwarzania i wysokość tonu
-    const x = this.ctx, pan = x.createStereoPanner(), g = x.createGain(), tyre = x.createBufferSource(), tf = x.createBiquadFilter(), e = x.createOscillator(), ef = x.createBiquadFilter(), eg = x.createGain(); g.gain.value = 0; eg.gain.value = 0;
-    tyre.buffer = this.noise; tyre.loop = true; tf.type = 'bandpass'; tf.frequency.value = 900; tf.Q.value = 0.55; e.type = 'sawtooth'; e.frequency.value = 50; ef.type = 'lowpass'; ef.frequency.value = 220; tyre.connect(tf).connect(g); e.connect(ef).connect(eg).connect(g); g.connect(pan).connect(this.out); tyre.start(0, rnd() * 2); e.start(); return { pan: pan.pan, g: g.gain, rate: tyre.playbackRate, tf: tf.frequency, ef: ef.frequency, e: e.frequency, eg: eg.gain, car: null };
-  }
-  tramVoice() {
-    const x = this.ctx, pan = x.createStereoPanner(), g = x.createGain(); g.gain.value = 0; g.connect(pan).connect(this.out); const low = this.loop('tramLow', 'lowpass', 150, 1.2, g), rail = this.loop('tramRail', 'bandpass', 640, 1.2, g), sq = x.createGain(), hum = x.createOscillator(), hg = x.createGain(); sq.gain.value = 0; hum.type = 'triangle'; hum.frequency.value = 200; hg.gain.value = 0; hum.connect(hg).connect(g); hum.start(); sq.connect(g);
-    // Pisk obręczy na łuku: trzy nieharmoniczne tony rozchwiane szumem.
-    const wob = x.createBufferSource(), wf = x.createBiquadFilter(), wg = x.createGain(); wob.buffer = this.noise; wob.loop = true; wf.type = 'lowpass'; wf.frequency.value = 14; wg.gain.value = 900; wob.connect(wf).connect(wg); wob.start(); const tones = [2130, 3270, 4890].map((f, i) => { const o = x.createOscillator(), a = x.createGain(); o.type = i ? 'sine' : 'triangle'; o.frequency.value = f; a.gain.value = [0.5, 0.3, 0.14][i]; wg.connect(o.frequency); o.connect(a).connect(sq); o.start(); return o; }); void tones;
-    return { pan: pan.pan, g: g.gain, low, rail, sq: sq.gain, hum: hum.frequency, hg: hg.gain };
-  }
+  // ---------- dzwonek zastępczy, gdy nie ma nagrania ----------
   bell(x, z, n = 2) { const o = this.at(x, z, 130, 3); if (!o) return; for (let i = 0; i < n; i++) for (const [r, a, t] of [[1, 0.30, 0.9], [2.76, 0.18, 0.5], [5.4, 0.10, 0.25], [8.9, 0.05, 0.12]]) this.tone(1180 * r, t, a, { to: o.to, delay: o.delay + i * 0.19, attack: 0.001 }); }
-  pass(sim, dt) {
-    const L = this.me, now = this.ctx.currentTime, hear = (x, z, vx, vz) => { const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz, L.y) + 0.5, vr = ((vx - L.vx) * dx + (vz - L.vz) * dz) / d, side = Math.cos(L.yaw) * dx - Math.sin(L.yaw) * dz; return { d, dop: C / (C + vr), pan: clamp((side / (d + 2)) * 0.9, -0.9, 0.9) }; };
-    if (L.y < 60 && L.y > -6) {
-      const near = sim.cars.filter((c) => Math.abs(c.fx - L.x) < 75 && Math.abs(c.fz - L.z) < 75).map((c) => [Math.hypot(c.fx - L.x, c.fz - L.z) - c.v * 1.5, c]).sort((a, b) => a[0] - b[0]).slice(0, this.voices.length).map((q) => q[1]), idle = this.voices.filter((v) => !near.includes(v.car)); for (const c of near) if (!this.voices.some((v) => v.car === c)) { const v = idle.pop(); if (v) { v.car = c; v.fresh = true; } }
-      for (const v of this.voices) {
-        const c = v.car; if (!c || !near.includes(c)) { v.g.setTargetAtTime(0, now, 0.12); if (c && !near.includes(c)) v.car = null; continue; }
-        const q = hear(c.fx, c.fz, Math.cos(c.ang) * c.v, Math.sin(c.ang) * c.v), big = c.kind.id === 'bus' ? 1.7 : c.kind.id === 'van' ? 1.2 : 1, elec = (c.tint ?? 0) % 9 === 0, tc = v.fresh ? 0.02 : 0.06, rpm = (22 + (c.v % 4.6) * 9 + c.v * 1.6) / Math.sqrt(big); v.fresh = false; // rpm udaje zmianę biegów
-        v.pan.setTargetAtTime(q.pan, now, tc); v.g.setTargetAtTime(((0.045 + 1.5 * (c.v / 13) ** 1.4) * big) / (1 + (q.d / 5) ** 1.5), now, v.fresh ? 0.15 : 0.08); v.rate.setTargetAtTime(q.dop, now, 0.04); v.tf.setTargetAtTime((520 + c.v * 55) * q.dop, now, tc); v.e.setTargetAtTime(rpm * 1.9 * q.dop, now, 0.07); v.ef.setTargetAtTime((130 + 16 * c.v) * q.dop, now, tc); v.eg.setTargetAtTime(elec ? 0.02 : 0.42 / (1 + c.v * 0.16), now, 0.1);
-      }
-    } else for (const v of this.voices) v.g.setTargetAtTime(0, now, 0.2);
-    let t = null, best = L.y > -6 ? 95 : 0; for (const q of sim.trams) for (const p of q.poses) { const d = Math.hypot(p.x - L.x, p.z - L.z, L.y); if (d < best) { best = d; t = q; this.tp = p; } }
-    const T = this.tram; if (!t) { T.g.setTargetAtTime(0, now, 0.2); return; }
-    const q = hear(this.tp.x, this.tp.z, Math.cos(this.tp.ang) * t.v, Math.sin(this.tp.ang) * t.v), a = Math.abs(wrap(t.poses[0].ang - t.poses.at(-1).ang)), v = clamp(t.v / 11);
-    T.pan.setTargetAtTime(q.pan * 0.8, now, 0.08); T.g.setTargetAtTime(1 / (1 + (q.d / 8) ** 1.45), now, 0.1); T.low.g.setTargetAtTime(0.9 * v ** 0.7, now, 0.1); T.low.f.setTargetAtTime((110 + 120 * v) * q.dop, now, 0.1); T.rail.g.setTargetAtTime(0.34 * v, now, 0.1); T.hg.setTargetAtTime(t.v > 0.2 ? 0.035 : 0.012, now, 0.1); T.hum.setTargetAtTime((190 + 62 * t.v) * q.dop, now, 0.12);
-    T.sq.setTargetAtTime(a > 0.16 && t.v > 1.2 ? clamp((a - 0.16) * 0.35) * (0.4 + 0.6 * clamp(t.v / 5)) * 0.6 : 0, now, 0.25);
-    const was = this.last.tram; if (was?.t === t && was.v < 0.02 && t.v > 0.02) this.bell(t.x, t.z, 2); // odjazd z przystanku
-    const ahead = (L.x - t.x) * Math.cos(t.ang) + (L.z - t.z) * Math.sin(t.ang), aside = Math.abs(-(L.x - t.x) * Math.sin(t.ang) + (L.z - t.z) * Math.cos(t.ang)); this.warn = (this.warn ?? 0) - dt; if (ahead > 0 && ahead < 26 && aside < 2.2 && L.y < 3 && t.v > 1 && this.warn < 0) { this.warn = 1.6; this.bell(t.x, t.z, 4); } this.last.tram = { t, v: t.v };
-  }
 
   // ---------- metro ----------
   // Pociąg (dudnienie, szum szyn, hamulce), podmuch z tunelu, szum hali i schodów ruchomych oraz drzwi, sygnał, bramki i windy z MetroSim.events.
@@ -135,16 +110,24 @@ export class Sound {
     const p = this.me ?? { ...e, vx: 0, vz: 0 }, dx = e.x - p.x, dz = e.z - p.z, moved = Math.hypot(dx, dz), jump = moved > 4, k = Math.min(1, dt * 8); this.me = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, vx: jump ? 0 : p.vx + (dx / dt - p.vx) * k, vz: jump ? 0 : p.vz + (dz / dt - p.vz) * k };
     this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = underfoot(this.places.at(e.x, e.z), e.y, e.board && this.rider?.state === 'air'); this.board.ground = this.ground; this.green = e.y < -1.5 ? 0 : this.places.trees(e.x, e.z); }
     if (!jump && !e.flying) { if (e.board) this.board.joints(moved); else if (e.step !== undefined) this.body.frame(e, this.ground); else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
-    const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); if (T?.sim && this.voices && slow) this.pass(T.sim, 0.1);
+    const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); const folk = T?.crowd?.pool?.actors; if (slow) { if (T?.sim) this.vehicles.frame(T.sim, low, 0.1); if (folk) this.walkers.frame(folk, this.places, 0.1); this.chatter(e, folk); }
     if (slow) {
-      const near = T ? T.loudness(e.x, e.z) : 0, m = mood({ ...e, near, green: this.green, deep }); this.metro(e, deep); this.station.frame(e, deep, 0.1); this.street.frame(e, 0.1, low, this.pools, this.green); (this.grajek ??= new Grajek(this)).frame(e, 0.1); this.set('city', m.city, m.cityF, 0.4); this.set('hum', m.hum, m.humF, 0.4);
+      const near = T ? T.loudness(e.x, e.z) : 0, m = mood({ ...e, near, green: this.green, deep }); this.metro(e, deep); this.station.frame(e, deep, 0.1); this.street.frame({ ...e, near }, 0.1, low, this.pools, this.green); (this.grajek ??= new Grajek(this)).frame(e, 0.1); const real = this.bank.has('ulica') ? 0.45 : 1; this.set('city', m.city * real, m.cityF, 0.4); this.set('hum', m.hum * real, m.humF, 0.4);
       if (T?.idlers) { const I = T.idlers; for (const s of I.sounds) if (e.y < 30 && !this.grajek?.slychac) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.street.flap(f); } }
-      if (e.y < 40 && deep < 0.5 && rnd() < 0.1 * (e.night ? 0.12 : 0.55) * this.green * (e.golden ? 1.7 : 1)) this.bird(this.green, e.night, e.golden); if (!e.night && deep < 0.5 && rnd() < 0.1 * (e.golden ? 0.16 : 0.07)) this.swift();
+      if ((e.night || !this.bank.has('wroble')) && e.y < 40 && deep < 0.5 && rnd() < 0.1 * (e.night ? 0.12 : 0.55) * this.green * (e.golden ? 1.7 : 1)) this.bird(this.green, e.night, e.golden); if (!e.night && deep < 0.5 && rnd() < 0.1 * (e.golden ? 0.16 : 0.07)) this.swift();
       const now = new Date(), h = now.getHours(); if (this.last.hour === undefined) this.last.hour = h; if (h !== this.last.hour) { this.last.hour = h; this.strike(h % 12 || 12); }
     }
+  }
+  // Gwar: pliki z prywatnego glosy/, wczytywane po jednym, gdy są potrzebne.
+  async crowdFiles() {
+    try { const { URLS, get } = await import('./audio/pliki.js'), files = new Map(Object.entries(URLS).map(([p, u]) => [p.split('/').pop().replace(/\.\w+$/, ''), u]).filter(([id]) => id.startsWith('gwar.'))); if (files.size) { this.murmur = new Murmur(this.ctx, this.bus.gwar, files, get); this.mixer.crowd = true; } } catch { /* bez nagrań gra działa dalej */ }
+  }
+  chatter(e, folk) {
+    if (!this.murmur || !folk) return; const [u, v] = inStation(e.x, e.z), hall = e.y < 9 && Math.abs(v) < HALL.V && (Math.abs(u) < HALL.U || (e.y < -1 && Math.abs(u) < 200)), near = []; if (!e.flying || e.y < 25) for (const a of folk) if (a.live && !a.inside) { const d = Math.hypot(a.x - e.x, (a.y - e.y) * 3, a.z - e.z); if (d < 45) near.push(d); }
+    this.murmur.frame(place(e.x, e.y, e.z, hall), near, this.mixer.talk, 0.1);
   }
   toggle() { return this.mixer.mute(); }
   get on() { return this.mixer.on; }
   // Pozycje do menu Ustawienia; po zmianie suwaka słychać krótką próbkę z tej szyny.
-  settings() { return volumeItems(this.mixer, (n) => { if (!this.ctx || n === 'glosy') return; if (n === 'deska') this.bank.play('pop', { to: this.bus.deska, gain: 0.6 }); else if (n === 'ludzie') this.step('plyty', 1.4); else this.tone(1180, 0.7, 0.14, { to: n === 'miasto' ? this.bus.miasto : this.mixer.main, attack: 0.002 }); }); }
+  settings() { return volumeItems(this.mixer, (n) => { if (!this.ctx || n === 'glosy' || n === 'gwar') return; if (n === 'deska') this.bank.play('pop', { to: this.bus.deska, gain: 0.6 }); else if (n === 'ludzie') this.step('plyty', 1.4); else this.tone(1180, 0.7, 0.14, { to: n === 'miasto' ? this.bus.miasto : this.mixer.main, attack: 0.002 }); }); }
 }

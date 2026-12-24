@@ -1,0 +1,224 @@
+{
+ "tramwaj:stary": {
+  "list": [
+   "tramwaj-stary.mp3"
+  ],
+  "dl": 7.15
+ },
+ "tramwaj:nowy": {
+  "list": [
+   "tramwaj-nowy.mp3"
+  ],
+  "dl": 7.2
+ },
+ "tramwaj:daleko": {
+  "list": [
+   "tramwaj-daleko.mp3"
+  ],
+  "dl": 7.6998
+ },
+ "tramwaj:luk": {
+  "list": [
+   "tramwaj-luk.mp3"
+  ],
+  "dl": 7.2
+ },
+ "tramwaj:hamulec": {
+  "list": [
+   "tramwaj-hamulec.mp3"
+  ],
+  "dl": 6.2998
+ },
+ "auto:1": {
+  "list": [
+   "auto-1.mp3"
+  ],
+  "dl": 5.1
+ },
+ "auto:2": {
+  "list": [
+   "auto-2.mp3"
+  ],
+  "dl": 4.8997
+ },
+ "auto:3": {
+  "list": [
+   "auto-3.mp3"
+  ],
+  "dl": 4.8997
+ },
+ "dostawczy": {
+  "list": [
+   "dostawczy.mp3"
+  ],
+  "dl": 5.85
+ },
+ "autobus:stoi": {
+  "list": [
+   "autobus-stoi.mp3"
+  ],
+  "dl": 6.0
+ },
+ "walizka": {
+  "list": [
+   "walizka.mp3"
+  ],
+  "dl": 6.0
+ },
+ "wroble": {
+  "list": [
+   "wroble.mp3"
+  ],
+  "dl": 16.0
+ },
+ "ulica": {
+  "list": [
+   "ulica.mp3"
+  ],
+  "dl": 17.5
+ },
+ "woda": {
+  "list": [
+   "woda.mp3"
+  ],
+  "dl": 10.0
+ },
+ "klakson": {
+  "list": [
+   "klakson-1.mp3",
+   "klakson-2.mp3",
+   "klakson-3.mp3",
+   "klakson-4.mp3",
+   "klakson-5.mp3",
+   "klakson-6.mp3",
+   "klakson-7.mp3",
+   "klakson-8.mp3",
+   "klakson-9.mp3"
+  ]
+ },
+ "klaksonBus": {
+  "list": [
+   "klaksonBus-1.mp3",
+   "klaksonBus-2.mp3",
+   "klaksonBus-3.mp3",
+   "klaksonBus-4.mp3",
+   "klaksonBus-5.mp3"
+  ]
+ },
+ "klaksonDaleko": {
+  "list": [
+   "klaksonDaleko-1.mp3",
+   "klaksonDaleko-2.mp3",
+   "klaksonDaleko-3.mp3",
+   "klaksonDaleko-4.mp3"
+  ]
+ },
+ "syrena": {
+  "list": [
+   "syrena-1.mp3",
+   "syrena-2.mp3"
+  ]
+ },
+ "dzwonekTramwaju": {
+  "list": [
+   "dzwonekTramwaju-1.mp3"
+  ]
+ },
+ "stukot": {
+  "list": [
+   "stukot-1.mp3",
+   "stukot-2.mp3",
+   "stukot-3.mp3",
+   "stukot-4.mp3",
+   "stukot-5.mp3",
+   "stukot-6.mp3"
+  ]
+ },
+ "drzwiTramwaju": {
+  "list": [
+   "drzwiTramwaju-1.mp3",
+   "drzwiTramwaju-2.mp3"
+  ]
+ },
+ "drzwiAutobusu": {
+  "list": [
+   "drzwiAutobusu-1.mp3",
+   "drzwiAutobusu-2.mp3",
+   "drzwiAutobusu-3.mp3"
+  ]
+ },
+ "autobus:rusza": {
+  "list": [
+   "autobus-rusza-1.mp3",
+   "autobus-rusza-2.mp3"
+  ]
+ },
+ "przechodzien:twardy": {
+  "list": [
+   "przechodzien-twardy-1.mp3",
+   "przechodzien-twardy-2.mp3",
+   "przechodzien-twardy-3.mp3",
+   "przechodzien-twardy-4.mp3",
+   "przechodzien-twardy-5.mp3",
+   "przechodzien-twardy-6.mp3",
+   "przechodzien-twardy-7.mp3",
+   "przechodzien-twardy-8.mp3",
+   "przechodzien-twardy-9.mp3",
+   "przechodzien-twardy-10.mp3",
+   "przechodzien-twardy-11.mp3",
+   "przechodzien-twardy-12.mp3",
+   "przechodzien-twardy-13.mp3",
+   "przechodzien-twardy-14.mp3"
+  ]
+ },
+ "przechodzien:miekki": {
+  "list": [
+   "przechodzien-miekki-1.mp3",
+   "przechodzien-miekki-2.mp3",
+   "przechodzien-miekki-3.mp3",
+   "przechodzien-miekki-4.mp3",
+   "przechodzien-miekki-5.mp3",
+   "przechodzien-miekki-6.mp3",
+   "przechodzien-miekki-7.mp3",
+   "przechodzien-miekki-8.mp3",
+   "przechodzien-miekki-9.mp3",
+   "przechodzien-miekki-10.mp3",
+   "przechodzien-miekki-11.mp3",
+   "przechodzien-miekki-12.mp3",
+   "przechodzien-miekki-13.mp3"
+  ]
+ },
+ "przechodzien:obcas": {
+  "list": [
+   "przechodzien-obcas-1.mp3",
+   "przechodzien-obcas-2.mp3",
+   "przechodzien-obcas-3.mp3",
+   "przechodzien-obcas-4.mp3",
+   "przechodzien-obcas-5.mp3",
+   "przechodzien-obcas-6.mp3",
+   "przechodzien-obcas-7.mp3",
+   "przechodzien-obcas-8.mp3",
+   "przechodzien-obcas-9.mp3",
+   "przechodzien-obcas-10.mp3",
+   "przechodzien-obcas-11.mp3",
+   "przechodzien-obcas-12.mp3",
+   "przechodzien-obcas-13.mp3",
+   "przechodzien-obcas-14.mp3"
+  ]
+ },
+ "dzwonek": {
+  "list": [
+   "dzwonek-1.mp3",
+   "dzwonek-2.mp3",
+   "dzwonek-3.mp3",
+   "dzwonek-4.mp3",
+   "dzwonek-5.mp3"
+  ]
+ },
+ "golebieStart": {
+  "list": [
+   "golebieStart-1.mp3",
+   "golebieStart-2.mp3"
+  ]
+ }
+}

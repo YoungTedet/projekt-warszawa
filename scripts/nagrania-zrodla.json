@@ -1,0 +1,435 @@
+{
+ "zrodla": {
+  "Frankfurt": {
+   "t": "Old tram passes by in quiet street, Frankfurt (Oder)",
+   "a": "Niklas Dahlmann",
+   "l": "CC BY 3.0",
+   "u": "https://archive.org/details/aporee_64345_74261"
+  },
+  "Brest": {
+   "t": "Brest tramway passing",
+   "a": "Benjamin Trimoreau",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_41187_47001"
+  },
+  "Poczdam": {
+   "t": "City center with trams and other traffic, Potsdam",
+   "a": "Niklas Dahlmann",
+   "l": "CC BY 3.0",
+   "u": "https://archive.org/details/aporee_59500_68305"
+  },
+  "Berlin": {
+   "t": "Rush hour traffic rhythms, ticking lights, tyres on rails, Berlin",
+   "a": "Peter Cusack",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_54353_62175"
+  },
+  "Praga": {
+   "t": "Brzdící a skákající tramvaj",
+   "a": "Juan de Vojníkov",
+   "l": "PD",
+   "u": "https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg"
+  },
+  "Kraków, drzwi": {
+   "t": "Type 4N tram doors",
+   "a": "Work With Sounds / Museum of Municipal Engineering (Kraków)",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_Type4Ntramdoors.ogg"
+  },
+  "MAN, drzwi": {
+   "t": "City Bus MAN SG 220, door opening and closing",
+   "a": "Work With Sounds / Technical Museum of Slovenia",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220dooropeningclosing.ogg"
+  },
+  "MAN, silnik": {
+   "t": "City Bus MAN SG 220, engine",
+   "a": "Work With Sounds / Technical Museum of Slovenia",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220engine.ogg"
+  },
+  "MAN, klakson": {
+   "t": "City Bus MAN SG 220, horn",
+   "a": "Work With Sounds / Technical Museum of Slovenia",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220horn.ogg"
+  },
+  "Citroen, klakson": {
+   "t": "Citroën 2CV6 Charleston, horn",
+   "a": "Work With Sounds / Technical Museum of Slovenia",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg"
+  },
+  "NSU, klakson": {
+   "t": "Prinz NSU 1200 C, horn",
+   "a": "Work With Sounds / Technical Museum of Slovenia",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg"
+  },
+  "Radiowóz": {
+   "t": "Police car siren",
+   "a": "Work With Sounds / Konrad Gutkowski",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg"
+  },
+  "Car Horn": {
+   "t": "Car Horn",
+   "a": "15HPanska_Ruttner_Jan",
+   "l": "CC0",
+   "u": "https://commons.wikimedia.org/wiki/File:Car_Horn.wav"
+  },
+  "USC, klaksony": {
+   "t": "Red Library: Bells, Horns, Whistles",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Bells_Horns_Whistles"
+  },
+  "USC, pojazdy": {
+   "t": "SSE Library: Vehicles",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/SSE_Library_VEHICLES"
+  },
+  "USC, kroki 1": {
+   "t": "Red Library: Footsteps 1",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Footsteps_1"
+  },
+  "USC, kroki 2": {
+   "t": "Red Library: Footsteps 2",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Footsteps_2"
+  },
+  "Kopenhaga": {
+   "t": "Frederiksholms Kanal, canal cyclists and pedestrians",
+   "a": "Benjamin Trimoreau",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_41201_47015"
+  },
+  "Brunszwik": {
+   "t": "Archetype traffic light clicks, passing trams",
+   "a": "Peter Cusack",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_59751_68595"
+  },
+  "Erfurt": {
+   "t": "Erfurt Main Station Forecourt 3",
+   "a": "Samuel Kudjodzi",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_50718_57840"
+  },
+  "Barwick": {
+   "t": "House sparrows",
+   "a": "Mark Wilkinson",
+   "l": "CC BY 3.0",
+   "u": "https://archive.org/details/aporee_47202_53635"
+  },
+  "Kaliningrad": {
+   "t": "Pigeons and passengers",
+   "a": "alas23/sala",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_44867_50985"
+  },
+  "Pałac Kultury": {
+   "t": "Fontanna Muzeum Techniki, Warszawa",
+   "a": "Anton Mobin",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_19355_22478"
+  },
+  "Dzwonek qubodup": {
+   "t": "Bell-ring",
+   "a": "qubodup",
+   "l": "CC0",
+   "u": "https://commons.wikimedia.org/wiki/File:Bell-ring.flac"
+  },
+  "Dzwonek Leuphana 1": {
+   "t": "Bicycle-bell-1",
+   "a": "Soundscape_Leuphana",
+   "l": "CC0",
+   "u": "https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav"
+  },
+  "Dzwonek Leuphana 3": {
+   "t": "Bicycle-bell-3",
+   "a": "Soundscape_Leuphana",
+   "l": "CC0",
+   "u": "https://commons.wikimedia.org/wiki/File:Bicycle-bell-3.wav"
+  },
+  "Dzwonek bsumusictech": {
+   "t": "Bsumusictech bike-bell",
+   "a": "bsumusictech",
+   "l": "CC0",
+   "u": "https://commons.wikimedia.org/wiki/File:Bsumusictech_bike-bell.wav"
+  },
+  "USC, kroki 3": {
+   "t": "Red Library: Footsteps 3",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Footsteps_3"
+  },
+  "USC, kroki 4": {
+   "t": "Red Library: Footsteps 4",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Footsteps_4"
+  }
+ },
+ "dzwieki": {
+  "tramwaj:stary": {
+   "co": "Przejazd starego tramwaju",
+   "z": [
+    "Frankfurt"
+   ]
+  },
+  "tramwaj:nowy": {
+   "co": "Przejazd nowego tramwaju",
+   "z": [
+    "Brest"
+   ]
+  },
+  "tramwaj:daleko": {
+   "co": "Tramwaj z daleka",
+   "z": [
+    "Frankfurt"
+   ]
+  },
+  "tramwaj:luk": {
+   "co": "Pisk na łuku",
+   "z": [
+    "Poczdam"
+   ]
+  },
+  "tramwaj:hamulec": {
+   "co": "Hamowanie tramwaju",
+   "z": [
+    "Praga"
+   ]
+  },
+  "stukot": {
+   "co": "Stukot na zwrotnicy i złączach szyn",
+   "z": [
+    "Berlin"
+   ]
+  },
+  "dzwonekTramwaju": {
+   "co": "Dzwonek tramwaju",
+   "z": [
+    "USC, klaksony"
+   ]
+  },
+  "drzwiTramwaju": {
+   "co": "Drzwi tramwaju",
+   "z": [
+    "Kraków, drzwi"
+   ]
+  },
+  "auto:1": {
+   "co": "Przejazd auta 1",
+   "z": [
+    "Kopenhaga"
+   ]
+  },
+  "auto:2": {
+   "co": "Przejazd auta 2",
+   "z": [
+    "USC, pojazdy"
+   ]
+  },
+  "auto:3": {
+   "co": "Przejazd auta 3",
+   "z": [
+    "USC, pojazdy"
+   ]
+  },
+  "dostawczy": {
+   "co": "Dostawczy i toczenie autobusu",
+   "z": [
+    "USC, pojazdy"
+   ]
+  },
+  "autobus:stoi": {
+   "co": "Silnik na postoju",
+   "z": [
+    "MAN, silnik"
+   ]
+  },
+  "autobus:rusza": {
+   "co": "Autobus rusza",
+   "z": [
+    "MAN, silnik"
+   ]
+  },
+  "drzwiAutobusu": {
+   "co": "Drzwi autobusu",
+   "z": [
+    "MAN, drzwi"
+   ]
+  },
+  "klakson": {
+   "co": "Klaksony aut",
+   "z": [
+    "NSU, klakson",
+    "Citroen, klakson",
+    "Car Horn",
+    "USC, klaksony"
+   ]
+  },
+  "klaksonBus": {
+   "co": "Klakson autobusu",
+   "z": [
+    "MAN, klakson"
+   ]
+  },
+  "klaksonDaleko": {
+   "co": "Dalekie trąbienie w korku",
+   "z": [
+    "USC, pojazdy",
+    "USC, klaksony"
+   ]
+  },
+  "syrena": {
+   "co": "Daleka syrena",
+   "z": [
+    "Radiowóz",
+    "USC, pojazdy"
+   ]
+  },
+  "przechodzien:twardy": {
+   "co": "Kroki, twarda podeszwa",
+   "z": [
+    "USC, kroki 2",
+    "USC, kroki 4"
+   ]
+  },
+  "przechodzien:miekki": {
+   "co": "Kroki, miękka podeszwa",
+   "z": [
+    "USC, kroki 3",
+    "USC, kroki 1"
+   ]
+  },
+  "przechodzien:obcas": {
+   "co": "Kroki na obcasach",
+   "z": [
+    "USC, kroki 1",
+    "USC, kroki 4"
+   ]
+  },
+  "walizka": {
+   "co": "Walizka na kółkach",
+   "z": [
+    "Erfurt"
+   ]
+  },
+  "dzwonek": {
+   "co": "Dzwonek roweru",
+   "z": [
+    "Dzwonek qubodup",
+    "Dzwonek Leuphana 1",
+    "Dzwonek Leuphana 3",
+    "Dzwonek bsumusictech",
+    "USC, klaksony"
+   ]
+  },
+  "golebieStart": {
+   "co": "Zryw gołębi",
+   "z": [
+    "Kaliningrad"
+   ]
+  },
+  "wroble": {
+   "co": "Wróble",
+   "z": [
+    "Barwick"
+   ]
+  },
+  "ulica": {
+   "co": "Tło ulicy",
+   "z": [
+    "Brunszwik"
+   ]
+  },
+  "woda": {
+   "co": "Fontanna przy Pałacu",
+   "z": [
+    "Pałac Kultury"
+   ]
+  }
+ },
+ "wygenerowane": [
+  [
+   "Deska: toczenie, fugi, wybicie, lądowanie, ślizgi, gleba",
+   "synteza"
+  ],
+  [
+   "Kroki, skok i oddech gracza",
+   "synteza"
+  ],
+  [
+   "Metro i pociągi na Dworcu: jazda, hamulce, drzwi, sygnał",
+   "synteza"
+  ],
+  [
+   "Bramki, windy, schody ruchome",
+   "synteza"
+  ],
+  [
+   "Sygnalizatory dla niewidomych",
+   "synteza (prawdziwe też są elektroniczne)"
+  ],
+  [
+   "Kebab: skwierczenie, naczynia",
+   "synteza"
+  ],
+  [
+   "Wiatr i liście",
+   "synteza"
+  ],
+  [
+   "Gruchanie gołębi",
+   "synteza"
+  ],
+  [
+   "Kliknięcia menu, zegar Pałacu",
+   "synteza"
+  ],
+  [
+   "Gitarzysta na Patelni (gdy nie gra akordeonista)",
+   "synteza; akordeonista gra z prawdziwych próbek, patrz „Muzyka grajka”"
+  ],
+  [
+   "Gwar rozmów",
+   "zmontowany z nagrań ElevenLabs, pliki poza tym repozytorium"
+  ],
+  [
+   "Rozmowy, okrzyki, reakcje",
+   "ElevenLabs, zostają"
+  ]
+ ],
+ "odrzucone": [
+  "BigSoundBank: niejasny zapis o ponownym udostępnianiu.",
+  "Zbiory Universal, Warner i Valentino na archive.org oznaczone jako „public domain”: wgrane przez osoby bez praw.",
+  "Nagrania CC BY-SA (tramwaje z Wiednia, Melbourne, Sydney), NC i ND.",
+  "Dźwięki przerobione z YouTube.",
+  "Patelnia (maciej janasik): na nagraniu gra cudza piosenka."
+ ],
+ "muzyka": [
+  {
+   "t": "François, walc",
+   "k": "Adam Karasiński (zm. 1920)",
+   "a": "nowe wykonanie na próbkach akordeonu: juskiddink, Miles_Thompson",
+   "l": "CC BY 4.0",
+   "u": "https://freesound.org/s/120715/",
+   "uw": "Próbka akordeonu „accordion notes” (juskiddink, CC BY 4.0) zmieniona: pocięta, przestrojona i zagrana z nut; bas: „accordion bass long Bb” (Miles_Thompson, freesound.org/s/560785, CC0). Nuty: Gebethner i Wolff, ok. 1910, archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ032592. Plik grajek/francois.mp3."
+  },
+  {
+   "t": "Siekiera, motyka",
+   "k": "melodia bezimienna, znana z 1917",
+   "a": "nowe wykonanie na próbkach akordeonu: juskiddink, Miles_Thompson",
+   "l": "CC BY 4.0",
+   "u": "https://freesound.org/s/120715/",
+   "uw": "Próbka akordeonu „accordion notes” (juskiddink, CC BY 4.0) zmieniona: pocięta, przestrojona i zagrana z nut; bas: „accordion bass long Bb” (Miles_Thompson, freesound.org/s/560785, CC0). Nuty: B. Rudzki, Warszawa, druk z okładką z 1921. Bez słów. Plik grajek/siekiera-motyka.mp3."
+  }
+ ]
+}

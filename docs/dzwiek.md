@@ -28,6 +28,14 @@ W `files.js` wpisz `nazwa: { list: ['plik.m4a'], gain, v }`, a pliki włóż do 
 
 Nagrań z BigSoundBank nie używamy: serwis prosi, żeby programy i asystenci AI nie pobierali stamtąd audio.
 
+### Miasto z nagrań
+
+`src/audio/files.js` powstaje ze `scripts/nagrania.py`: skrypt wycina fragmenty wolnych nagrań z `robocze/dzwiek/nagrania` (poza gitem) i zapisuje je w `public/snd`. Potem `scripts/nagrania-spis.py` odświeża `docs/dzwieki-zrodla.md`, `public/snd/autorzy.txt` i stronę do odsłuchu `robocze/dzwiek/miasto.html`. Dźwięk bez wpisu w `scripts/nagrania-zrodla.json` zatrzymuje skrypt.
+
+`src/audio/miasto.js` wiąże nagrania z obiektami z gry. `Vehicles`: do 3 tramwajów (słychać je z 230 m) i 7 aut (95 m), z Dopplerem; stukot przy zmianie odcinka toru, dzwonek przy odjeździe i przed osobą na torach. `Walkers`: krok pada wtedy, gdy faza chodu mija 0 lub 0,5; gra 6 najbliższych osób. Zasięgi i głośności są w `HEAR`. Klaksony, syrena i dzwonki rowerów: `Street.horns()`.
+
+Gwar (`src/audio/gwar.js`) ma 14 wersji na zmianę, własny suwak i cichnie, gdy ktoś mówi obok. Pliki `glosy/gwar.*` są w prywatnym repozytorium; bez nich gra działa bez gwaru.
+
 ## Dźwięki wygenerowane modelem
 
 Stan: próba do odsłuchu. W grze i w repozytorium nie ma żadnego takiego pliku. Gdy jakiś trafi do gry, dopisz tu jego nazwę, opis, ziarno i datę.

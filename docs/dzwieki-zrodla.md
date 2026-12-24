@@ -1,6 +1,74 @@
-# Źródła nagrań
+# Źródła dźwięków
 
-Autorzy i licencje plików z `public/snd/`. Reszta dźwięków gry jest syntezowana, a głosy opisuje `docs/glosy.md`.
+Tabelę tworzy `scripts/nagrania-spis.py` ze `scripts/nagrania-zrodla.json`. Nagrania pobrano 24.12.2026 bez zakładania kont. Licencja była sprawdzona na stronie konkretnego pliku.
+Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnoprzepustowy, wyrównanie głośności, krótkie wejście i wyjście, zapis do MP3 96 kb/s. „Pętla” to dodatkowo wycinki tego samego nagrania nałożone na siebie po okręgu.
+
+## Prawdziwe nagrania w grze
+
+| Dźwięk | Nazwa w kodzie | Plików | Źródło |
+|---|---|---|---|
+| Przejazd starego tramwaju | `tramwaj:stary` | 1 (pętla) | Frankfurt |
+| Przejazd nowego tramwaju | `tramwaj:nowy` | 1 (pętla) | Brest |
+| Tramwaj z daleka | `tramwaj:daleko` | 1 (pętla) | Frankfurt |
+| Pisk na łuku | `tramwaj:luk` | 1 (pętla) | Poczdam |
+| Hamowanie tramwaju | `tramwaj:hamulec` | 1 (pętla) | Praga |
+| Stukot na zwrotnicy i złączach szyn | `stukot` | 6 | Berlin |
+| Dzwonek tramwaju | `dzwonekTramwaju` | 1 | USC, klaksony |
+| Drzwi tramwaju | `drzwiTramwaju` | 2 | Kraków, drzwi |
+| Przejazd auta 1 | `auto:1` | 1 (pętla) | Kopenhaga |
+| Przejazd auta 2 | `auto:2` | 1 (pętla) | USC, pojazdy |
+| Przejazd auta 3 | `auto:3` | 1 (pętla) | USC, pojazdy |
+| Dostawczy i toczenie autobusu | `dostawczy` | 1 (pętla) | USC, pojazdy |
+| Silnik na postoju | `autobus:stoi` | 1 (pętla) | MAN, silnik |
+| Autobus rusza | `autobus:rusza` | 2 | MAN, silnik |
+| Drzwi autobusu | `drzwiAutobusu` | 3 | MAN, drzwi |
+| Klaksony aut | `klakson` | 9 | NSU, klakson, Citroen, klakson, Car Horn, USC, klaksony |
+| Klakson autobusu | `klaksonBus` | 5 | MAN, klakson |
+| Dalekie trąbienie w korku | `klaksonDaleko` | 4 | USC, pojazdy, USC, klaksony |
+| Daleka syrena | `syrena` | 2 | Radiowóz, USC, pojazdy |
+| Kroki, twarda podeszwa | `przechodzien:twardy` | 14 | USC, kroki 2, USC, kroki 4 |
+| Kroki, miękka podeszwa | `przechodzien:miekki` | 13 | USC, kroki 3, USC, kroki 1 |
+| Kroki na obcasach | `przechodzien:obcas` | 14 | USC, kroki 1, USC, kroki 4 |
+| Walizka na kółkach | `walizka` | 1 (pętla) | Erfurt |
+| Dzwonek roweru | `dzwonek` | 5 | Dzwonek qubodup, Dzwonek Leuphana 1, Dzwonek Leuphana 3, Dzwonek bsumusictech, USC, klaksony |
+| Zryw gołębi | `golebieStart` | 2 | Kaliningrad |
+| Wróble | `wroble` | 1 (pętla) | Barwick |
+| Tło ulicy | `ulica` | 1 (pętla) | Brunszwik |
+| Fontanna przy Pałacu | `woda` | 1 (pętla) | Pałac Kultury |
+
+## Autorzy i licencje
+
+| Źródło | Tytuł | Autor | Licencja |
+|---|---|---|---|
+| Barwick | [House sparrows](https://archive.org/details/aporee_47202_53635) | Mark Wilkinson | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Berlin | [Rush hour traffic rhythms, ticking lights, tyres on rails, Berlin](https://archive.org/details/aporee_54353_62175) | Peter Cusack | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Brest | [Brest tramway passing](https://archive.org/details/aporee_41187_47001) | Benjamin Trimoreau | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Brunszwik | [Archetype traffic light clicks, passing trams](https://archive.org/details/aporee_59751_68595) | Peter Cusack | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Car Horn | [Car Horn](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) | 15HPanska_Ruttner_Jan | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Citroen, klakson | [Citroën 2CV6 Charleston, horn](https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dzwonek Leuphana 1 | [Bicycle-bell-1](https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav) | Soundscape_Leuphana | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Dzwonek Leuphana 3 | [Bicycle-bell-3](https://commons.wikimedia.org/wiki/File:Bicycle-bell-3.wav) | Soundscape_Leuphana | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Dzwonek bsumusictech | [Bsumusictech bike-bell](https://commons.wikimedia.org/wiki/File:Bsumusictech_bike-bell.wav) | bsumusictech | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Dzwonek qubodup | [Bell-ring](https://commons.wikimedia.org/wiki/File:Bell-ring.flac) | qubodup | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Erfurt | [Erfurt Main Station Forecourt 3](https://archive.org/details/aporee_50718_57840) | Samuel Kudjodzi | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Frankfurt | [Old tram passes by in quiet street, Frankfurt (Oder)](https://archive.org/details/aporee_64345_74261) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Kaliningrad | [Pigeons and passengers](https://archive.org/details/aporee_44867_50985) | alas23/sala | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Kopenhaga | [Frederiksholms Kanal, canal cyclists and pedestrians](https://archive.org/details/aporee_41201_47015) | Benjamin Trimoreau | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Kraków, drzwi | [Type 4N tram doors](https://commons.wikimedia.org/wiki/File:WWS_Type4Ntramdoors.ogg) | Work With Sounds / Museum of Municipal Engineering (Kraków) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| MAN, drzwi | [City Bus MAN SG 220, door opening and closing](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220dooropeningclosing.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| MAN, klakson | [City Bus MAN SG 220, horn](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| MAN, silnik | [City Bus MAN SG 220, engine](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220engine.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| NSU, klakson | [Prinz NSU 1200 C, horn](https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Pałac Kultury | [Fontanna Muzeum Techniki, Warszawa](https://archive.org/details/aporee_19355_22478) | Anton Mobin | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Poczdam | [City center with trams and other traffic, Potsdam](https://archive.org/details/aporee_59500_68305) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Praga | [Brzdící a skákající tramvaj](https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Radiowóz | [Police car siren](https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg) | Work With Sounds / Konrad Gutkowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| USC, klaksony | [Red Library: Bells, Horns, Whistles](https://archive.org/details/Red_Library_Bells_Horns_Whistles) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, kroki 1 | [Red Library: Footsteps 1](https://archive.org/details/Red_Library_Footsteps_1) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, kroki 2 | [Red Library: Footsteps 2](https://archive.org/details/Red_Library_Footsteps_2) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, kroki 3 | [Red Library: Footsteps 3](https://archive.org/details/Red_Library_Footsteps_3) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, kroki 4 | [Red Library: Footsteps 4](https://archive.org/details/Red_Library_Footsteps_4) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, pojazdy | [SSE Library: Vehicles](https://archive.org/details/SSE_Library_VEHICLES) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 ## Muzyka grajka
 
@@ -8,3 +76,30 @@ Autorzy i licencje plików z `public/snd/`. Reszta dźwięków gry jest syntezow
 |---|---|---|---|---|
 | [François, walc](https://freesound.org/s/120715/) | Adam Karasiński (zm. 1920) | nowe wykonanie na próbkach akordeonu: juskiddink, Miles_Thompson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Próbka akordeonu „accordion notes” (juskiddink, CC BY 4.0) zmieniona: pocięta, przestrojona i zagrana z nut; bas: „accordion bass long Bb” (Miles_Thompson, freesound.org/s/560785, CC0). Nuty: Gebethner i Wolff, ok. 1910, archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ032592. Plik grajek/francois.mp3. |
 | [Siekiera, motyka](https://freesound.org/s/120715/) | melodia bezimienna, znana z 1917 | nowe wykonanie na próbkach akordeonu: juskiddink, Miles_Thompson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Próbka akordeonu „accordion notes” (juskiddink, CC BY 4.0) zmieniona: pocięta, przestrojona i zagrana z nut; bas: „accordion bass long Bb” (Miles_Thompson, freesound.org/s/560785, CC0). Nuty: B. Rudzki, Warszawa, druk z okładką z 1921. Bez słów. Plik grajek/siekiera-motyka.mp3. |
+
+## Jeszcze wygenerowane
+
+Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
+
+| Dźwięk | Skąd jest dziś |
+|---|---|
+| Deska: toczenie, fugi, wybicie, lądowanie, ślizgi, gleba | synteza |
+| Kroki, skok i oddech gracza | synteza |
+| Metro i pociągi na Dworcu: jazda, hamulce, drzwi, sygnał | synteza |
+| Bramki, windy, schody ruchome | synteza |
+| Sygnalizatory dla niewidomych | synteza (prawdziwe też są elektroniczne) |
+| Kebab: skwierczenie, naczynia | synteza |
+| Wiatr i liście | synteza |
+| Gruchanie gołębi | synteza |
+| Kliknięcia menu, zegar Pałacu | synteza |
+| Gitarzysta na Patelni (gdy nie gra akordeonista) | synteza; akordeonista gra z prawdziwych próbek, patrz „Muzyka grajka” |
+| Gwar rozmów | zmontowany z nagrań ElevenLabs, pliki poza tym repozytorium |
+| Rozmowy, okrzyki, reakcje | ElevenLabs, zostają |
+
+## Odrzucone
+
+- BigSoundBank: niejasny zapis o ponownym udostępnianiu.
+- Zbiory Universal, Warner i Valentino na archive.org oznaczone jako „public domain”: wgrane przez osoby bez praw.
+- Nagrania CC BY-SA (tramwaje z Wiednia, Melbourne, Sydney), NC i ND.
+- Dźwięki przerobione z YouTube.
+- Patelnia (maciej janasik): na nagraniu gra cudza piosenka.

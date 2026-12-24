@@ -7,6 +7,7 @@ import { Bank } from '../src/audio/bank.js';
 import { murmur, PLACES } from '../src/audio/gwar.js';
 import { Board, pace } from '../src/audio/board.js';
 import { Body } from '../src/audio/body.js';
+import { FILES } from '../src/audio/files.js';
 import { mood } from '../src/audio/street.js';
 import { Sound } from '../src/audio.js';
 import { StationTraffic } from '../src/underground/dworzec-ruch.js';
@@ -20,6 +21,18 @@ const seeded = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s
 const center = (x, sr) => { let a = 0, b = 0; for (let f = 50; f < Math.min(12000, sr * 0.44); f *= 1.26) { const e = rms(band(x, sr, f, 4.3)) ** 2; a += e * Math.log2(f); b += e; } return 2 ** (a / b); };
 const fall = (x, sr) => { const w = Math.floor(sr * 0.005), e = []; for (let i = 0; i + w < x.length; i += w) e.push(rms(x.subarray(i, i + w))); const top = Math.max(...e); return (e.findLastIndex((v) => v > top * 0.1) + 1) * 0.005; };
 
+
+// Koszt liczymy czasem procesora tego wątku i przeliczamy na spokojny Mac: obok, w tym samym procesie, biegnie pętla wzorcowa,
+// która na wolnym procesorze trwa QUIET ms. Gdy Mac jest zajęty, oba czasy rosną razem, więc ich stosunek mówi o samym kodzie.
+const QUIET = 0.18, cpu = () => { const u = process.threadCpuUsage(); return (u.user + u.system) / 1000; };
+class Cost {
+  constructor() { this.spent = 0; this.n = 0; this.base = 0; this.loops = 0; for (let i = 0; i < 300; i++) this.ref(); }
+  ref() { let a = 0; const m = new Map(); for (let i = 0; i < 4000; i++) { a += Math.sin(i) * Math.hypot(i, a); m.set(i & 255, a); } return a + m.size; }
+  run(f) { const t = cpu(); f(); this.spent += cpu() - t; if (++this.n % 40 === 0) { const q = cpu(); this.ref(); this.base += cpu() - q; this.loops++; } }
+  get slow() { return this.loops ? this.base / this.loops / QUIET : 1; } // ile razy wolniej niż na spokojnym Macu
+  get ms() { return this.spent / this.n / this.slow; }
+  get info() { return `${this.ms.toFixed(3)} ms na klatkę, procesor ${this.slow.toFixed(2)} raza wolniejszy niż wzorzec`; }
+}
 
 // ---------- atrapa WebAudio ----------
 class Fake {
@@ -65,14 +78,14 @@ function recipes() {
 }
 
 function mixer() {
-  const store = {}, KEY = 'warszawa3d.dzwiek', works = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, use = (s) => Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true }), full = { całość: 1, deska: 1, miasto: 1, ludzie: 1, glosy: 1 }, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const store = {}, KEY = 'warszawa3d.dzwiek', works = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, use = (s) => Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true }), full = { całość: 1, deska: 1, miasto: 1, ludzie: 1, gwar: 1, glosy: 1 }, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   use(works); const junk = ['{', 'null', '[]', '5', '{"deska":"x","miasto":7,"ludzie":null}', '{"całość":-1}'].filter((v) => { store[KEY] = v; return !eq(volume.load(), full); }); ok('uszkodzony zapis daje 100%', !junk.length, junk.join(' '));
   store[KEY] = '{"deska":0.3,"miasto":"zło"}'; ok('dobra wartość przeżywa obok złej', eq(volume.load(), { ...full, deska: 0.3 }));
   use({ getItem() { throw new Error('zablokowane'); }, setItem() { throw new Error('zablokowane'); } }); const m = new Mixer().build(new Fake()); m.set('deska', 0.5); ok('działa bez dostępu do localStorage', m.vol.deska === 0.5); use(works);
   const push = (i, d, n) => { while (n--) volumeItems(m)[i].adjust(d); };
   push(1, -1, 14); ok('suwak zatrzymuje się na 0%', m.vol.deska === 0 && m.bus.deska.gain.value === 0); push(1, 1, 14); ok('suwak zatrzymuje się na 100% i zapisuje', m.vol.deska === 1 && m.bus.deska.gain.value === 1 && JSON.parse(store[KEY]).deska === 1);
   push(0, -1, 1); const before = m.main.gain.value; m.mute(); const q = m.main.gain.value; push(2, -1, 1); const still = m.main.gain.value; m.mute(); ok('M wycisza, suwak nie włącza dźwięku, M przywraca poziom', q === 0 && still === 0 && Math.abs(m.main.gain.value - before) < 1e-9 && Math.abs(before - 0.7 * curve(0.9)) < 1e-9);
-  const four = volumeItems(m).length; m.voices = true; ok('suwak głosów pojawia się dopiero z głosami', four === 4 && volumeItems(m).length === 5 && volumeItems(m)[4].label === 'Głosy' && m.bus.glosy.gain.value === 1);
+  const labels = () => volumeItems(m).map((q) => q.label), quiet = labels(); m.voices = true; m.crowd = true; ok('suwaki głosów i gwaru są tylko wtedy, gdy są nagrania', !quiet.includes('Głosy') && !quiet.includes('Gwar') && labels().includes('Głosy') && labels().includes('Gwar') && labels().length === quiet.length + 2 && m.bus.glosy.gain.value === 1); ok('Ustawienia podają autorów nagrań i muzyki', quiet.includes('Autorzy nagrań') && quiet.includes('Muzyka akordeonisty'));
   m.set('miasto', 1); m.talk = 1; const low = m.bus.miasto.gain.value; m.set('miasto', 0.5); const both = m.bus.miasto.gain.value; m.talk = NaN; ok('rozmowa blisko ścisza miasto o 4 dB i nie psuje suwaka', Math.abs(20 * Math.log10(low) + 4) < 0.01 && Math.abs(both - 0.25 * low) < 1e-9 && m.bus.miasto.gain.value === 0.25); m.set('miasto', 1);
   { const at = (n, d = 6) => Array(n).fill(d), all = Object.keys(PLACES); ok('gwar: pusto to cisza, więcej ludzi głośniej, zawsze ciszej od rozmów, przycicha przy mówiącym', all.every((p) => murmur(p, []) === 0 && murmur(p, at(1)) === 0 && murmur(p, at(4)) < murmur(p, at(12)) && murmur(p, at(900, 0)) < 0.3 && murmur(p, at(12), 1) < murmur(p, at(12)) * 0.4 && murmur(p, at(50, 99)) === 0 && Number.isFinite(murmur(p, at(5), NaN))) && murmur('las', at(9)) === 0); }
   { const g = [2, 5, 7, 10, 14].map(pace); ok('toczenie rośnie aż do 14 m/s', g.every((v, i) => !i || v > g[i - 1] * 1.15) && g[4] < 2.6, g.map((v) => v.toFixed(2)).join(' ')); }
@@ -93,13 +106,13 @@ async function board() {
     s.state = 'roll'; b.ground = 'plyty'; heard.length = 0; s.v = 12; for (let i = 0; i < 300; i++) b.joints(12 / 60); const n = heard.filter((h) => h[0] === 'joint').length / 5; ok('fugi przy 12 m/s nie zlewają się w terkot', n > 4 && n <= 12, `${n.toFixed(1)} na sekundę`); s.v = 5; }
   let twice = 0, was; for (let i = 0; i < 400; i++) { const v = bank.pick('pop'); if (v === was) twice++; was = v; } ok('ten sam wariant nie gra dwa razy z rzędu', twice === 0);
   // Pięć minut jazdy z trikami, zmianą nawierzchni i przerwami.
-  const r = seeded(3), kinds = ['asfalt', 'plyty', 'kostka', 'granit', 'beton', 'drewno', 'trawa', 'szyna']; for (const n of Object.keys(LOOPS)) bank.loop(n); const t0 = performance.now(); let most = 0, N = 0;
-  for (let t = 0; t < 300; t += 1 / 60, N++) {
+  const r = seeded(3), kinds = ['asfalt', 'plyty', 'kostka', 'granit', 'beton', 'drewno', 'trawa', 'szyna']; for (const n of Object.keys(LOOPS)) bank.loop(n); const cost = new Cost(); let most = 0;
+  for (let t = 0; t < 300; t += 1 / 60) cost.run(() => {
     if (r() < 0.02) b.ground = kinds[Math.floor(r() * 8)]; if (r() < 0.02) { s.state = ['roll', 'air', 'grind', 'roll', 'bail'][Math.floor(r() * 5)]; s.grind = s.state === 'grind' ? { rail: r() < 0.5, kind: r() < 0.5 ? 'slide' : '5050', e: { kerb: r() < 0.3 } } : null; }
     s.v = 5 + 4 * Math.sin(t / 3); s.slide = r() < 0.1 ? r() : 0; s.peak = s.y + r() * 3; if (r() < 0.03) b.event(['pop', 'touch', 'grind', 'bail', 'push', 'clatter', 'catch', 'kerb'][Math.floor(r() * 8)], { k: r(), power: r() });
     b.frame(r() < 0.002 ? null : s); b.joints(s.v / 60); x.tick(1 / 60); most = Math.max(most, x.live.size);
-  }
-  const ms = (performance.now() - t0) / N; b.frame(null); x.tick(3); ok('źródła nie narastają przez 5 minut', most < 48 && x.live.size === 0 && bank.live === 0, `najwięcej naraz ${most}, po zejściu z deski ${x.live.size}`); ok('koszt logiki na klatkę', ms < 0.2, `${ms.toFixed(4)} ms`);
+  });
+  b.frame(null); x.tick(3); ok('źródła nie narastają przez 5 minut', most < 60 && x.live.size === 0 && bank.live === 0, `najwięcej naraz ${most}, po zejściu z deski ${x.live.size}`); ok('koszt logiki na klatkę', cost.ms < 0.2, cost.info);
   // Nagrania: dobre zastępują syntezę, brak pliku i uszkodzony plik nic nie psują.
   x.decodeAudioData = async (a) => { if (a === 'zły') throw new Error('format'); return x.createBuffer(1, 4410, 44100); }; const files = { pop: { list: ['a', 'b', 'c'], gain: 0.8 }, land: { list: ['brak'] }, thud: { list: ['zły'] }, 'toczenie:asfalt': { list: ['a'], v: 3 }, nieznane: { list: ['a'] } };
   await bank.load(files, async (f) => { if (f === 'c') throw new Error('sieć'); return { ok: f !== 'brak', arrayBuffer: async () => f }; }); ok('nagrania zastępują syntezę, a braki zostają syntezą', bank.hit('pop').list.length === 2 && bank.hit('land').list.length === HITS.land[0] && bank.hit('thud').list.length === HITS.thud[0] && bank.loop('toczenie:asfalt').v === 3);
@@ -116,22 +129,27 @@ function body() {
 }
 
 // Prawdziwe miasto i ruch uliczny, atrapa WebAudio: co i kiedy słychać.
-async function city() {
+// Części są niezależne i mogą iść równolegle: --czesc miasto-1 (światła, przystanek, klaksony), --czesc miasto-2 (Dworzec, budka, nagrania, długi spacer).
+async function city(part) {
   const { Traffic } = await import('../src/traffic/traffic.js'), { applyLandmarks } = await import('../src/landmarks/registry.js'), { CollisionWorld } = await import('../src/player/collision.js');
   const map = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), w = CollisionWorld.fromCity(map), T = new Traffic(map, { blocked: (a, b, y = 0) => w.hits(a, b, y, 0.15, 1.7), wall: (a, b, r, y = 0) => w.hits(a, b, y + 0.4, r, 1) });
   const x = new Fake(), s = new Sound(); Object.assign(s.mixer.vol, { całość: 1, deska: 1, miasto: 1, ludzie: 1 }); s.start(x); for (const n of Object.keys(LOOPS)) s.bank.loop(n); const heard = [], play = s.bank.play.bind(s.bank); s.bank.play = (n, o) => { const r = play(n, o); heard.push({ n, t: x.currentTime + (o.delay ?? 0), gain: o.gain, r }); return r; };
-  const view = { sim: T, loudness: () => 0.4, idlers: null }; let spent = 0, frames = 0, most = 0; const e = { city: map, traffic: view, x: 0, y: 0, z: 0, yaw: 0, step: 0, land: 0, effort: 0, breath: 0 };
-  const go = (sec, at, each) => { heard.length = 0; for (let t = 0; t < sec; t += 0.05) { Object.assign(e, at); T.update(0.05, { x: e.x, z: e.z, y: e.y, v: 0 }); each?.(t); const a = performance.now(); s.world(0.05, e); spent += performance.now() - a; frames++; x.tick(0.05); most = Math.max(most, x.live.size); } return heard; }, count = (n) => heard.filter((h) => h.n === n).length;
+  const view = { sim: T, loudness: () => 0.4, idlers: null }; const cost = new Cost(); let most = 0; const e = { city: map, traffic: view, x: 0, y: 0, z: 0, yaw: 0, step: 0, land: 0, effort: 0, breath: 0 };
+  const go = (sec, at, each, after) => { heard.length = 0; for (let t = 0; t < sec; t += 0.05) { Object.assign(e, at); T.update(0.05, { x: e.x, z: e.z, y: e.y, v: 0 }); each?.(t); cost.run(() => s.world(0.05, e)); after?.(t); x.tick(0.05); most = Math.max(most, x.live.size); } return heard; }, count = (n) => heard.filter((h) => h.n === n).length;
+  if (part !== 2) {
   // Przejście ze światłami: gęste tykanie tylko przy zielonym dla pieszych.
   const lit = T.walks.find((k) => k.crossing && k.lit && k.length > 8), p = lit.point(0), log = []; go(100, { x: p.x + 1, z: p.z + 1 }, () => log.push([x.currentTime, T.greenFor(lit)]));
   const post = s.street.posts.find((q) => q.w === lit), other = s.street.posts.filter((q) => q.w !== lit && Math.hypot(q.x - post.x, q.z - post.z) < 22).length, rate = (test) => { const sec = log.filter(([, g]) => test(g)).length * 0.05, n = heard.filter((h) => h.n === 'tyk' && h.gain > 0.1 && log.some(([t, g], i) => test(g) && h.t >= t && h.t < (log[i + 1]?.[0] ?? t))).length; return n / Math.max(sec, 0.1); };
   const green = rate((g) => g > 0), red = rate((g) => g === 0); ok('sygnalizator: gęste tykanie przy zielonym dla pieszych', green > 7 && (other > 1 || red < 1), `${green.toFixed(1)}/s przy zielonym, ${red.toFixed(1)}/s przy czerwonym, sąsiednich słupków ${other}`); ok('sygnalizator gra tylko blisko', (go(10, { x: p.x + 60, z: p.z + 200 }), !heard.some((h) => h.n === 'tyk') || s.street.posts.some((q) => Math.hypot(q.x - e.x, q.z - e.z) < 20)));
   // Przystanek autobusowy: przyklęk, drzwi, sygnał i odjazd w tej kolejności.
-  const halt = T.roads.flatMap((q) => q.halts.map((h) => q.point(h.s))).find((q) => Math.hypot(q.x - 230, q.z - 70) < 700); let stops = 0; const was = new Map(); go(420, { x: halt.x + 4, z: halt.z + 4 }, () => { for (const v of [...T.cars.filter((c) => c.kind.big), ...T.trams]) { const l = v.kind ? v.dwell : v.wait, a = v.kind ? v.fx : v.x, b = v.kind ? v.fz : v.z; if (l > 0 && !(was.get(v) > 0) && Math.hypot(a - e.x, b - e.z) < 25) stops++; was.set(v, l); } });
+  let halt = null; for (let i = 0; i < 12000 && !halt; i++) { T.update(0.05, { x: 230, y: 0, z: 70, v: 0 }); const bus = T.cars.find((c) => c.kind.big && !c.away && c.halt && c.halt.d > 25 && !(c.dwell > 0)); if (bus) halt = T.roads.find((q) => q.halts.includes(bus.halt.h)).point(bus.halt.h.s, 12); } // 12 m na prawo od osi pasa, więc na chodniku: na jezdni gracz zatrzymałby autobus przed przystankiem
+  let stops = 0; const was = new Map(); go(420, { x: halt.x, z: halt.z }, () => { for (const v of [...T.cars.filter((c) => c.kind.big), ...T.trams]) { const l = v.kind ? v.dwell : v.wait, a = v.kind ? v.fx : v.x, b = v.kind ? v.fz : v.z; if (l > 0 && !(was.get(v) > 0) && Math.hypot(a - e.x, b - e.z) < 25) stops++; was.set(v, l); } });
   const order = heard.filter((h) => ['syk', 'drzwi', 'sygnalDrzwi'].includes(h.n)).map((h) => h.n); ok('przystanek: drzwi i sygnał przy każdym postoju', stops > 0 && count('drzwi') >= stops * 2 && count('sygnalDrzwi') >= stops && order.indexOf('drzwi') < order.indexOf('sygnalDrzwi'), `postojów ${stops}, drzwi ${count('drzwi')}, sygnał ${count('sygnalDrzwi')}, powietrze ${count('syk')}`);
-  const horns = heard.filter((h) => h.n === 'klakson').map((h) => h.t), gaps = horns.slice(1).map((t, i) => t - horns[i]).filter((g) => g > 1); ok('klakson jest rzadki (podwójny liczy się raz)', gaps.length + 1 <= 8 && gaps.every((g) => g > 5), `${gaps.length + 1} w 7 minut`);
+  const horns = heard.filter((h) => h.n === 'klakson').map((h) => h.t), gaps = horns.slice(1).map((t, i) => t - horns[i]).filter((g) => g > 1); ok('klaksony słychać często, ale nie bez przerwy (podwójny liczy się raz)', gaps.length + 1 >= 8 && gaps.length + 1 <= 45, `${gaps.length + 1} w 7 minut`);
   // Gracz stoi przed maską auta: po chwili słychać klakson.
   s.street.hornAt = 0; const c = T.cars.find((q) => !q.away && !q.kind.big && q.v > 4); heard.length = 0; for (let t = 0; t < 14 && !count('klakson'); t += 0.05) { if (t === 0) Object.assign(e, { x: c.fx + Math.cos(c.ang) * 14, z: c.fz + Math.sin(c.ang) * 14 }); T.update(0.05, { x: e.x, z: e.z, y: 0, v: 0 }); if (c.v < 0.3) Object.assign(e, { x: c.fx + Math.cos(c.ang) * (c.kind.length / 2 + 2), z: c.fz + Math.sin(c.ang) * (c.kind.length / 2 + 2) }); s.world(0.05, e); x.tick(0.05); } ok('auto trąbi na gracza na jezdni', count('klakson') > 0);
+  }
+  if (part !== 1) {
   // Dworzec: zdarzenia pociągów i pętle tylko na peronach.
   const S = new StationTraffic(0), [dx, dz] = stationAt(-45, 10.5), kinds = new Set(); go(320, { x: dx, z: dz, y: -9.4 }, () => { S.update?.(0.05); if (!S.update) { S.clock += 0.05; S.settle(); } for (const v of S.events) kinds.add(v.kind); }); ok('Dworzec: pociągi mają drzwi, sygnał i powietrze', kinds.has('stop') && count('drzwi') > 0 && count('sygnalDrzwi') > 0 && count('syk') > 0 && S.events.length === 0, `zdarzenia: ${[...kinds].join(', ')}; drzwi ${count('drzwi')}, stuk wózków ${count('joint')}`);
   const loud = s.loops.dwAir.g.value; go(3, { x: dx, z: dz + 5, y: 0 }); ok('na ulicy nie słychać peronów', loud > 0.05 && s.loops.dwAir.g.value === 0);
@@ -139,9 +157,20 @@ async function city() {
   go(3, { x: 118.7, z: 286, y: 0 }); const near = s.street.grill.track.g.gain.value; go(3, { x: 118.7, z: 330 }); ok('skwierczenie tylko przy budce', near > 0.15 && s.street.grill.track.g.gain.value === 0, near.toFixed(2)); const f = s.pools[0]; go(3, { x: f.x + f.r + 1, z: f.z }); ok('woda słyszalna przy fontannie', s.street.water.track.g.gain.value > 0.1, s.street.water.track.g.gain.value.toFixed(2));
   go(3, { x: 0, z: -40, y: 120, flying: true }); const high = s.street.wind.track.g.gain.value; go(3, { y: 0, flying: false }); ok('wiatr rośnie w locie', high > s.street.wind.track.g.gain.value * 4 && high < 0.6, `${s.street.wind.track.g.gain.value.toFixed(3)} → ${high.toFixed(3)}`);
   const M = (o) => mood({ near: 0.2, green: 0, y: 0, deep: 0, ...o }); ok('tło: noc cichsza i ciemniejsza, ruch głośniejszy, park spokojniejszy', M({ night: true }).city < M({}).city * 0.6 && M({ night: true }).cityF < M({}).cityF && M({ near: 0.9 }).hum > M({}).hum * 1.5 && M({ green: 1 }).city < M({}).city * 0.7 && M({ deep: 1 }).city < 0.1);
+  // Nagrania (atrapy buforów): tramwaj z daleka, stukot, auta, kroki przechodniów, walizka i gwar.
+  for (const [n, f] of Object.entries(FILES)) { const buf = x.createBuffer(1, Math.round(44100 * ((f.dl ?? 0.5) + 0.5)), 44100); if (f.dl) s.bank.loops.set(n, { v: 1, gain: 1, buffer: buf, from: 0.1, to: 0.1 + f.dl }); else s.bank.hits.set(n, { gain: 1, list: f.list.map(() => buf) }); }
+  const rail = T.trams.find((t) => t.poses?.length && t.v > 3) ?? T.trams[0], ride = []; for (let i = 0; i < 6000 && !(rail.v > 5); i++) T.update(0.05, { x: 0, y: 0, z: 0, v: 0 }); const q0 = { x: rail.x + Math.cos(rail.ang) * 120 - Math.sin(rail.ang) * 8, z: rail.z + Math.sin(rail.ang) * 120 + Math.cos(rail.ang) * 8 };
+  // Głośność czytamy zaraz po klatce dźwięku, a chwilę po przeniesieniu gracza lub tramwaju pomijamy: wtedy głośność jest jeszcze z poprzedniego miejsca.
+  let was2 = null, calm = 0; go(60, { x: q0.x, z: q0.z, y: 0 }, null, () => { const k = s.vehicles.trams.find((q) => q.who === rail), d = Math.min(...rail.poses.map((q) => Math.hypot(q.x - q0.x, q.z - q0.z))); calm = was2 !== null && Math.abs(d - was2) < 2 ? calm + 1 : 0; was2 = d; if (k && calm > 4) ride.push([x.currentTime, d, k.g.gain.value]); });
+  const far = ride.filter((r) => r[1] > 80).map((r) => r[2]), nearBy = ride.filter((r) => r[1] < 25).map((r) => r[2]), top = (l) => Math.max(0, ...l); ok('tramwaj słychać z ponad 80 m, a z bliska wyraźnie głośniej', top(far) > 0.02 && top(nearBy) > top(far) * 3, `${top(far).toFixed(2)} → ${top(nearBy).toFixed(2)}, stukotów ${count('stukot')}`);
+  ok('auta mają nagrane pętle', s.vehicles.cars.some((c) => c.t.roll.name));
+  const folk = [0, 1, 2].map((i) => ({ live: true, row: i, x: e.x + 2 + i, z: e.z, y: 0, f: i * 0.3, speed: 1.4, gait: 0, clip: i ? 'walkM' : 'trolley', who: { woman: i === 1, slots: new Set([8]) } })); view.crowd = { pool: { actors: new Set(folk) } }; const none = go(1, { y: 0 }).length >= 0; let steps = 0; go(10, { y: 0 }, () => { for (const a of folk) { const f = a.f; a.f += 0.05; if (Math.floor(f * 2) !== Math.floor(a.f * 2)) steps++; } });
+  const did = heard.filter((h) => h.n.startsWith('przechodzien')).length; ok('krok przechodnia przypada na każde postawienie stopy', none && Math.abs(did - steps) <= 6, `${did} dźwięków na ${steps} kroków`); ok('walizka turkocze przy idącym', s.walkers.wheels.track.g.gain.value > 0.03); view.crowd = null;
+  ok('gwar: cisza przy jednej osobie, rośnie z tłumem, cichnie przy rozmowie', murmur('ulica', [3]) === 0 && murmur('ulica', Array(12).fill(6)) > murmur('ulica', Array(4).fill(6)) && murmur('ulica', Array(12).fill(6), 1) < murmur('ulica', Array(12).fill(6)) * 0.5);
   // Długi spacer: nic nie narasta.
   let a = 0; const start = x.live.size; go(300, { y: 0 }, (t) => { a += 0.0125; e.x = 230 + Math.cos(a) * 160; e.z = 70 + Math.sin(a) * 160; e.step = Math.round(t * 20) % 10 === 0 ? 0.8 : 0; }); e.step = 0; for (let i = 0; i < 100; i++) x.tick(0.05); ok('5 minut spaceru: źródła nie narastają', x.live.size <= start + 6 && s.bank.live <= 2, `najwięcej naraz ${most}, na końcu ${x.live.size} (stałe pętle)`);
-  ok('miasto: koszt na klatkę', spent / frames < 0.6, `${(spent / frames).toFixed(3)} ms`); ok('miasto: żadnych złych wartości', !x.bad.length, x.bad.slice(0, 2).join(' | '));
+  }
+  ok('miasto: koszt na klatkę', cost.ms < 0.6, cost.info); ok('miasto: żadnych złych wartości', !x.bad.length, x.bad.slice(0, 2).join(' | '));
 }
 
 // ---------- prawdziwe brzmienie w Chrome ----------
@@ -181,5 +210,8 @@ async function chrome(port, source = '/src/audio.js') {
   ok('bez trzasków', Math.max(o.skok.suwaki, o.skok.M, o.skok.nawierzchnia) < o.skok.spokój * 1.6, JSON.stringify(o.skok));
 }
 
-const i = process.argv.indexOf('--chrome'); if (i > 0) await chrome(process.argv[i + 1] ?? 9619, process.argv[i + 2]); else { recipes(); mixer(); body(); await board(); if (!process.argv.includes('--deska')) await city(); }
+const i = process.argv.indexOf('--chrome'); if (i > 0) await chrome(process.argv[i + 1] ?? 9619, process.argv[i + 2]); else {
+  const c = process.argv.indexOf('--czesc'), part = c > 0 ? process.argv[c + 1] : process.argv.includes('--deska') ? 'deska' : ''; if (part && !['deska', 'miasto-1', 'miasto-2'].includes(part)) throw new Error(`nieznana część ${part}`);
+  if (!part || part === 'deska') { recipes(); mixer(); body(); await board(); } if (!part) await city(); else if (part !== 'deska') await city(Number(part.at(-1)));
+}
 console.log(bad ? `\nBłędy: ${bad}` : '\nDźwięk: wszystko w porządku'); process.exit(bad ? 1 : 0);

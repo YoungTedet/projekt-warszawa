@@ -1,6 +1,6 @@
 // Szyny głośności, zapis ustawień i ogranicznik na wyjściu. Pozycje menu: volumeItems().
 const KEY = 'warszawa3d.dzwiek';
-export const BUSES = ['deska', 'miasto', 'ludzie', 'glosy']; // glosy: zapowiedzi i rozmowy (src/audio/glosy.js)
+export const BUSES = ['deska', 'miasto', 'ludzie', 'gwar', 'glosy']; // gwar: niewyraźne tło rozmów (src/audio/gwar.js); glosy: zapowiedzi i rozmowy (src/audio/glosy.js)
 const NAMES = ['całość', ...BUSES], LEVEL = 0.7; // LEVEL: głośność całości przy suwaku na 100%
 const fine = (v) => typeof v === 'number' && v >= 0 && v <= 1;
 export const volume = {
@@ -15,14 +15,14 @@ const RANGE = 8; // obejmuje sumę źródeł do ±8
 export const bend = (v) => { const a = Math.abs(v); return a <= 0.6 ? v : Math.sign(v) * (0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35)); };
 
 export class Mixer {
-  constructor(vol = volume.load()) { this.vol = { ...Object.fromEntries(NAMES.map((n) => [n, 1])), ...vol }; this.on = true; this.bus = {}; this.voices = false; this._talk = 0; } // voices: true, gdy są pliki głosów
+  constructor(vol = volume.load()) { this.vol = { ...Object.fromEntries(NAMES.map((n) => [n, 1])), ...vol }; this.on = true; this.bus = {}; this.voices = false; this.crowd = false; this._talk = 0; } // voices, crowd: true, gdy są pliki głosów i gwaru
   // Szyny → głośność całości → kompresor → krzywa → głośniki.
   build(x) {
     this.ctx = x; const gain = (v) => { const g = x.createGain(); g.gain.value = v; return g; };
     this.main = gain(this.level()); for (const n of BUSES) (this.bus[n] = gain(curve(this.vol[n]))).connect(this.main);
     const soft = x.createDynamicsCompressor(); soft.threshold.value = -14; soft.ratio.value = 5; soft.attack.value = 0.004; soft.release.value = 0.2;
     const down = gain(1 / RANGE), clip = x.createWaveShaper(), n = 4097; clip.curve = Float32Array.from({ length: n }, (_, i) => bend(((i / (n - 1)) * 2 - 1) * RANGE));
-    this.main.connect(soft).connect(down).connect(clip).connect(x.destination); return this;
+    this.main.connect(soft).connect(down).connect(clip).connect(x.destination); this.end = clip; return this;
   }
   level() { return this.on ? LEVEL * curve(this.vol['całość']) : 0; }
   // talk 0–1: ktoś mówi blisko gracza, więc miasto cichnie o najwyżej 4 dB, płynnie w ok. 0,5 s. Można ustawiać co klatkę.
@@ -39,7 +39,10 @@ export function volumeItems(mixer, sample = () => {}) {
   const item = (name, label, sub, head) => { const v = Math.round(mixer.vol[name] * 10); return { label, sub, ...(head ? { head } : {}), value: `<span class="bar" style="--v:${v * 10}%"></span>${v * 10}%`, adjust: (d) => { mixer.set(name, Math.min(10, Math.max(0, v + d)) / 10); sample(name); } }; };
   return [
     item('całość', 'Głośność', mixer.on ? 'Klawisz M wycisza i włącza dźwięk.' : 'Teraz wyciszone. Klawisz M włącza dźwięk.', 'Dźwięk'),
-    item('deska', 'Deska', 'Kółka, wybicia, lądowania, ślizgi i gleby.'), item('miasto', 'Miasto', 'Auta, tramwaje, metro, ptaki i woda.'), item('ludzie', 'Ludzie i kroki', 'Twoje kroki i oddech, rozmowy, grajek.'),
+    item('deska', 'Deska', 'Kółka, wybicia, lądowania, ślizgi i gleby.'), item('miasto', 'Miasto', 'Auta, tramwaje, klaksony, metro, ptaki i woda.'), item('ludzie', 'Ludzie i kroki', 'Kroki Twoje i przechodniów, oddech, grajek.'),
+    ...(mixer.crowd ? [item('gwar', 'Gwar', 'Niewyraźne rozmowy w tle, tam gdzie jest dużo ludzi.')] : []),
     ...(mixer.voices ? [item('glosy', 'Głosy', 'Zapowiedzi, rozmowy i zaczepki przechodniów.')] : []),
+    { label: 'Autorzy nagrań', value: '', sub: 'CC BY: Niklas Dahlmann, Mark Wilkinson, Work With Sounds (Kraków, Lublana, Bochum). CC0 i domena publiczna: USC, Peter Cusack, Benjamin Trimoreau i inni. Pełna lista: /snd/autorzy.txt' },
+    { label: 'Muzyka akordeonisty', value: '', sub: 'François (Adam Karasiński) i Siekiera, motyka (melodia bezimienna), zagrane z nut na próbkach: juskiddink „accordion notes”, freesound.org/s/120715, CC BY 4.0 (creativecommons.org/licenses/by/4.0), pocięte i przestrojone. Bas: Miles_Thompson, CC0.' },
   ];
 }
