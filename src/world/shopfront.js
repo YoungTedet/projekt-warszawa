@@ -49,7 +49,7 @@ const SHOP = `
   vec3 sPoster(vec2 q, float h, float w){ vec3 a = sHue(h), b = sHue(fract(h * 7.3)); if (dot(abs(a - b), vec3(1.)) < 0.25) b = vec3(0.75, 0.72, 0.64); vec2 c = vec2(0.3 + 0.4 * fract(h * 13.), 0.60); float d = fract(h * 5.) < 0.5 ? length((q - c) * vec2(1., 1.4)) - 0.27 : max(abs(q.x - c.x) * 1.2, abs(q.y - c.y)) - 0.20;
     a = mix(a, b, 1. - smoothstep(-w, w, d)); float t = max(sIn(q.y, 0.17, 0.23, w) * step(abs(q.x - 0.5), 0.36), sIn(q.y, 0.09, 0.12, w) * step(abs(q.x - 0.4), 0.26)); return mix(a, vec3(0.80, 0.78, 0.72), t); }
   // Zdjęcie branży z atlasu grafik: st = 0–1 od lewego dołu, m = wymiary plakatu w metrach. gX, gY = pochodne położenia na szybie.
-  vec2 gX, gY; float gF1, gF2, gF3, gTw = 31., gDeep = 0.; // gTw: numer zdjęcia towaru, gDeep: głębokość wnętrza (0 = z ziarna)
+  vec2 gX, gY; float gF1, gF2, gF3, gTw = 31., gDeep = 0., gPl = 0.; // gPl: 1 = tu stoi plansza na wystawie; gTw: numer zdjęcia towaru, gDeep: głębokość wnętrza (0 = z ziarna)
   vec3 sFoto(vec2 st, float id, vec2 m){ const vec2 c = vec2(FOTO_CELL); vec2 o = vec2(FOTO_ORG) + vec2(mod(id, FOTO_COLS), -floor(id / FOTO_COLS)) * vec2(FOTO_STEP); return fotoTex(o + st * c, gX * c / m, gY * c / m); }
   vec3 sKartka(vec2 st, float id, vec2 m){ const vec2 c = vec2(KARTKA_CELL); vec2 o = vec2(KARTKA_ORG) + vec2(mod(id, KARTKA_COLS), -floor(id / KARTKA_COLS)) * vec2(KARTKA_STEP); return fotoTex(o + clamp(st, 0., 1.) * c, gX * c / m, gY * c / m); }
   uniform sampler2D tTowarY, tTowarC; uniform float uTowar; // drugi atlas; przed wczytaniem uTowar = 0: ciemne regały, bez ludzi
@@ -98,7 +98,7 @@ const SHOP = `
         else if (uFoto < 0.5 && h > 0.55 && abs(u) < 0.33 && y > 0.75 && y < 1.72) { m = 1.; k = sPoster(vec2(u / 0.66 + 0.5, (y - 0.75) / 0.97), h, ww); }
         // Jedno zdjęcie na wystawie: plansza na stojaku, u części sklepów podświetlana.
         if (uFoto > 0.5 && gDeep == 0. && fract(s * 23.3) < 0.72 && i == floor(fract(s * 41.3) * n)) { float hp = kind == 3. ? 1.42 : kind == 1. || kind == 4. ? 0.80 : 1.12; vec2 d = vec2(hp / 1.5, hp), st = vec2(0.5 - u / d.x, (y - (kind == 3. ? 0.22 : kind == 4. ? 1.02 : 0.66)) / d.y), o = abs(st - 0.5) * d - d * 0.5;
-          if (max(o.x, o.y) < 0.018) { bool rim = max(o.x, o.y) > 0.; m = 1.; k = rim ? vec3(0.42) : sFoto(st, gF1, d); if (!rim && fract(s * 71.7) < 0.55) lit = k * mix(0.34, 0.42, uLamps); } } }
+          if (max(o.x, o.y) < 0.018) { bool rim = max(o.x, o.y) > 0.; m = 1.; gPl = 1.; k = rim ? vec3(0.42) : sFoto(st, gF1, d); if (!rim && fract(s * 71.7) < 0.55) lit = k * mix(0.34, 0.42, uLamps); } } }
       if (m > 0.) { c = mix(c, k, m); e = e * (1. - m) + lit; L = mix(L, tone * 1.25, m); } }
     return c * L * on + e;
   }`;
@@ -141,10 +141,10 @@ function shopMaterial() {
             float on = mix(0.27, kind == 1. ? 1.0 : 1.1, uLamps) * mix(1., 0.30, late);
             inner = sInside(q, D, W, H, kind, s, w, on, inD > 0.5 ? -9. : rs);
             if (inD < 0.5) { float hv = sH(vec2(id, s * 311.)); // folia i plakaty na szybie
-              if (kind == 2. && fract(s * 97.) > 0.45) inner = mix(inner, vec3(0.42, 0.44, 0.44) * mix(0.8, 1.2, uLamps), 0.78 * sIn(q.y, max(rs, 0.7), 1.62, w));
+              if (kind == 2. && fract(s * 97.) > 0.45) inner = mix(inner, vec3(0.42, 0.44, 0.44) * mix(0.8, 1.2, uLamps), 0.78 * (1. - gPl) * sIn(q.y, max(rs, 0.7), 1.62, w));
               else if (uFoto < 0.5 && kind != 1. && kind != 3. && hv > 0.80 && q.y < 2.05 && q.y > rs + 0.05) { vec2 g = vec2(f / (len / n), (q.y - rs) / (2.05 - rs)); inner = mix(inner, sPoster(g, fract(hv * 9.), w) * mix(0.62, 0.95, uLamps), 0.94); }
               // Drugie zdjęcie na szybie: jeden plakat w jednej kwaterze, co drugi lokal.
-              float tx = (fract(s * 67.1) * 2. - 1.) * (W - 0.5), pw2 = len / n, c0 = a0 + floor(k) * pw2; if (uFoto > 0.5 && fract(s * 83.9) < (kind == 1. ? 0.34 : 0.56) && tx >= c0 && tx < c0 + pw2) { vec2 m = vec2(1., 1.5) * min((kind == 1. ? 0.80 : 1.38) / 1.5, pw2 - 0.14), st = vec2(0.5 - (q.x - c0 - pw2 * 0.5) / m.x, (q.y - max(rs + 0.08, 1.42 - m.y * 0.5)) / m.y);
+              float tx = (fract(s * 67.1) * 2. - 1.) * (W - 0.5), pw2 = len / n, c0 = a0 + floor(k) * pw2; if (uFoto > 0.5 && !(gF1 == gF2 && fract(s * 23.3) < 0.72) && fract(s * 83.9) < (kind == 1. ? 0.34 : 0.56) && tx >= c0 && tx < c0 + pw2) { vec2 m = vec2(1., 1.5) * min((kind == 1. ? 0.80 : 1.38) / 1.5, pw2 - 0.14), st = vec2(0.5 - (q.x - c0 - pw2 * 0.5) / m.x, (q.y - max(rs + 0.08, 1.42 - m.y * 0.5)) / m.y);
                 if (max(abs(st.x - 0.5), abs(st.y - 0.5)) < 0.5) { // folia z pęcherzami, przez którą trochę widać wnętrze, albo papier; stare egzemplarze są wyblakłe
                   float old = fract(s * 47.3), foil = step(old, 0.45); vec3 ad = sFoto(st, gF2, m); ad = mix(ad, vec3(dot(ad, vec3(0.3, 0.59, 0.11))) * vec3(0.94, 1.02, 1.10) + 0.04, 0.55 * smoothstep(0.6, 1., old)) * (0.90 + 0.16 * kfN(st * vec2(5., 9.) + s * 90.)); vec2 em = min(st, 1. - st) * m; ad *= 1. - 0.25 * (1. - smoothstep(0., 0.012 + w, min(em.x, em.y))) * (1. - foil); inner = mix(inner, ad * mix(0.62, 0.80, uLamps), mix(0.98, 0.86, foil)); } } }
             float card = sIn(q.x - dx - dw, 0.14, 0.34, w) * sIn(q.y, 1.38, 1.66, w); if (uFoto < 0.5 || gF3 > 62.5) inner = mix(inner, vec3(0.62) * mix(0.8, 1., uLamps), card * (0.75 + 0.25 * step(0.4, fract(q.y / 0.045))));

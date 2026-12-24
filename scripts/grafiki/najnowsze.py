@@ -1,5 +1,6 @@
 """Druga seria parodii: przystanki, słupy i przejścia (zdjęcia n_*, układy bn_*). Zasady z docs/grafiki.md: jeden przedmiot, duży znak, jedno hasło.
 Uruchom: najnowsze.py, skladaj.mjs najnowsze, atlas.py. Znaki są te same co na szyldach (sklepy.py, parodie.py)."""
+import re
 import baza, sklepy, parodie
 from baza import *
 ZN = {n[3:]: q for n, q in K.items() if n.startswith('zn_')}; K.clear(); znak = sklepy.znak
@@ -36,4 +37,46 @@ szer('uniklo', znak('uniklo', 'left:44px;top:40px', 150), tekst(50, 206, '#fff',
 szer('manko', znak('manko', 'left:44px;top:40px', 150), tekst(50, 210, '#7a3b1f', A(74), 'Będę winna grosika.', 620), r=P, poz='50% 100%')
 szer('kapcie', znak('ccc', 'left:44px;top:30px', 180), tekst(50, 276, '#ffd98a', "700 72px/1.05 Nunito", 'Sąsiad z&nbsp;dołu dziękuje.', 640), r=P, poz='50% 100%')
 szer('zimno', szyld('zimno', 14, 24, 700), tekst(50, 206, '#175a7a', A(72), 'Świeże. Do stycznia.', 640), r=P, poz='50% 100%')
+# ---- witryny sieci (BRANZE): znak z szyldu na górze, jedno hasło
+V = (640, 960)
+def wit(n, k, x, w, kolor, haslo, kroj=None, y=None, plyta=False, szer=570):
+    ad('wi_' + n, V, '#222', im('w_' + n, 'inset:0', '50% 100%'), szyld(k, x, 30, w, plyta), tekst(40, y or 40 + w // 4, kolor, kroj or A(64), haslo, szer))
+wit('zero', 'zero', 10, 560, '#f2e6c8', 'Kawa była.')
+wit('costam', 'costam', -20, 560, '#ffd9b0', 'Będzie to, co&nbsp;wyjdzie.')
+wit('doza', 'doza', 14, 600, '#fff', 'Leki też muszą się&nbsp;położyć.')
+wit('poczta', 'poczta', 14, 600, '#ffe2b0', 'List polecony. Ślimakowi.')
+wit('minimum', 'minimum', -10, 620, '#fff', 'Cała złotówka na&nbsp;oku.')
+wit('kakao', 'kakao', -20, 620, '#fff', 'Lokata z&nbsp;pianką.')
+wit('queen', 'queen', -90, 640, '#ffe2b0', 'Lustereczko, powiedz: z&nbsp;serem?')
+wit('upway', 'upway', -20, 600, '#fff', 'Jeszcze jedno piętro.')
+wit('kfk', 'kfk', -70, 640, '#ffcf4a', 'Nikt nic nie&nbsp;widział.')
+wit('but', 'but', 40, 500, '#7a1c10', 'Sznurówki ciągną&nbsp;się.', plyta=True, y=182)
+wit('epik', 'epik', -20, 600, '#e8b93c', 'Zniknij na&nbsp;chwilę.', "500 64px/1.1 'Playfair Display'")
+wit('aligator', 'aligator', 40, 480, '#22452f', 'Spróbuj coś wyjąć.', plyta=True, y=190)
+wit('delay', 'delay', -30, 600, '#fff', 'Zdążysz. Kiosk też czeka.')
+wit('zimno', 'zimno', 10, 620, '#175a7a', 'Świeże. Do&nbsp;stycznia.')
+# ---- nowe parodie na słupy i wiaty (2:3); znak powstaje tutaj, bo nie mają sklepów
+def plak(n, znak_, haslo, kolor, kroj=None, y=200, szer=640): ad('bz_' + n, P, '#222', im('z_' + n, 'inset:0', '50% 100%'), znak_, tekst(48, y, kolor, kroj or A(76), haslo, szer))
+plak('adagio', nazwa(44, 50, '#fff', "italic 500 140px/1 'Playfair Display'", 'adagio<span style="letter-spacing:.12em">…</span>'), 'Dojdzie. Bez nerwów.', '#fff', y=220)
+plak('pauza', bx('left:48px;top:52px;display:flex;align-items:center;gap:24px', f'<div style="width:24px;height:104px;background:#fff"></div><div style="width:24px;height:104px;background:#fff;margin-right:14px"></div><div style="font:{A(132, 900, 96)};color:#fff">Pauza</div>'), 'Nielimitowane nieodbieranie.', '#ffe04a')
+plak('ksiaze', nazwa(44, 44, '#f3d27a', "700 112px/1 'Playfair Display'", 'Książę Golf'), 'Zje przed dołkiem.', '#fff', "600 68px/1.1 'Playfair Display'", 186)
+plak('zwracando', nazwa(44, 50, '#c8441b', A(104, 900, 78), 'zwracando<span style="display:inline-block;transform:translateY(.08em)">↩</span>'), 'Zamów pięć. Oddaj sześć.', '#3a2a20')
+plak('tymczasem', nazwa(44, 50, '#fff', "400 104px/1 'Titan One'", 'Tymczasem'), 'Zanim przyjedzie autobus.', '#e9ffb0', y=184)
+plak('nakretka', bx('left:44px;top:46px;display:flex;align-items:center;gap:18px', f'<svg width="104" height="104" viewBox="0 0 100 100"><path d="M27 8h46l24 42-24 42H27L3 50z" fill="#123d33"/><circle cx="50" cy="50" r="20" fill="#bfe8d6"/></svg><div style="font:{A(116, 900, 80)};color:#123d33">nakrętka</div>'), 'Dokręcamy do celu.', '#123d33')
+plak('ranoair', nazwa(44, 50, '#ffd21f', 'italic ' + A(132, 900, 84), 'RANOAIR'), 'Wylot 4:55. Spać można potem.', '#fff')
+plak('minus', bx('left:48px;top:48px;display:flex;align-items:center;gap:24px', f'<div style="width:84px;height:26px;background:#fff"></div><div style="font:{A(140, 900, 92)};color:#fff">Minus</div>'), 'Mały abonament. Mniejszy telefon.', '#fff')
+# ---- szerokie: tory i perony metra, tablice; ekrany w przejściu. Znak i krój z plakatów (parodie.W)
+def druga(n, haslo, r=S, y=230, w=520, s=None, kol=None):
+    _, ft, c, plus, f2, c2, *_ = parodie.W[n]; c, c2 = (kol, kol) if kol else (c, c2); ad('bz_' + n, r, '#222', im('z_' + ALIAS.get(n, n), 'inset:0', '100% 60%'), nazwa(56, 46, c, re.sub(r'\d+px', f'{s or 116}px', ft, count=1), parodie.NAZWY[n] + plus), tekst(60, y, c2, re.sub(r'\d+px', '72px', f2, count=1), haslo, w))
+ALIAS = {'dekatlenek': 'dekat'}
+druga('boba', 'Kulka<br>utknęła.')
+druga('nieflix', 'Sezon dla kota.')
+druga('ikra', 'Złożone. Chyba.')
+druga('glodo', 'Dowieziemy resztę.', kol='#1a1a1a')
+druga('odlot', 'Bagaż podręczny. Skrzydła własne.')
+druga('bozenka', 'Dynia. Bez kodu.')
+druga('starbak', 'Sam&nbsp;zasnął.', E)
+druga('makdonica', 'Podlewać sosem.', E, s=84)
+druga('calf', 'Prawie dodaje.', E)
+druga('dekatlenek', 'Dyscyplina: wszystkie.', E, s=96)
 if __name__ == '__main__': baza.zapisz('najnowsze')

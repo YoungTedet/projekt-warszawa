@@ -14,7 +14,7 @@ import { print, uvOf, sign, ad, poster, portret, znakLokalu, CELL } from './dwor
 import { FOTO_GLSL, fotoUniforms, fotoFit } from '../../world/grafiki.js';
 import { MIEJSCA } from '../../data/grafiki.js';
 // Plakaty na ścianach pod antresolą: najpierw ściany patrzące na zachód, potem na wschód.
-const PLAKATY_HALI = ['tram', 'pa_odlot', 'pa_glodo', 'taras', 'pa_nieflix', 'metro', 'rotunda', 'pa_ikra', 'pa_boba', 'kartki', 'pa_outpost', 'pa_mbanan', 'palma', 'pa_calf', 'pa_tmeble', 'syrena'];
+const PLAKATY_HALI = ['tram', 'pa_odlot', 'pa_glodo', 'taras', 'pa_nieflix', 'metro', 'rotunda', 'bz_ranoair', 'pa_boba', 'kartki', 'pa_outpost', 'pa_mbanan', 'palma', 'pa_calf', 'pa_tmeble', 'syrena'];
 import { HALL, toWorld, soffit, U0, U1, V1, GLASS0, UNDER, DECK, RAIL, DOORS, TRUNKS, CORE, KASY, BLOCKS, EDGES, deckPlan, rails, LIFT, liftY, STAIRS, PIT, PITWALLS, PYLONS, QUEUES, TAXI } from '../dworzec-hala.js';
 
 const F = (v) => v.toFixed(4), LOCAL = `mat2(${F(HALL.c)}, ${F(-HALL.s)}, ${F(HALL.s)}, ${F(HALL.c)}) * (p - vec2(${F(HALL.x)}, ${F(HALL.z)}))`;
