@@ -1,0 +1,7 @@
+// Zapis klatki nagranego ruchu: 51 liczb całkowitych (0,2 mm albo 0,2 mrad). Wspólne dla scripts/ruch.mjs i gry; bez three.js.
+import { euler } from './rig.js';
+export const POSE = 51; const K = 5000; // zakres ±6,5
+const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }, turn = (v) => v.map((x) => Math.atan2(Math.sin(x), Math.cos(x)));
+export const angles = (M) => { const a = Math.asin(Math.max(-1, Math.min(1, M[0][1]))), yaw = Math.atan2(-M[0][2], M[0][0]), c = Math.cos(yaw), s = Math.sin(yaw), ca = Math.cos(a), sa = Math.sin(a), Z = [s, 0, c], Y = [-sa * c, ca, sa * s]; return [yaw, -a, Math.atan2(dot(M[1], Z), dot(M[1], Y))]; };
+export function packPose(P, out, o) { const l = [...P.hip, ...turn(P.pelvis), ...turn(P.spine), ...turn(P.chest), ...turn(P.headAbs)]; for (const k of ['footL', 'footR']) l.push(...P[k].p, ...angles(P[k].R), ...unit(P[k].pole)); for (const k of ['armL', 'armR']) l.push(...P[k].to, ...unit(P[k].pole), ...angles(P[k].handM)); l.forEach((v, i) => { out[o + i] = Math.round(Math.max(-6.5, Math.min(6.5, v)) * K); }); }
+export function readPose(d, o) { const v = (i) => [d[o + i] / K, d[o + i + 1] / K, d[o + i + 2] / K], foot = (i) => ({ p: v(i), R: euler(v(i + 3)), pole: v(i + 6) }), arm = (i) => ({ to: v(i), pole: v(i + 3), handM: euler(v(i + 6)) }); return { hip: v(0), pelvis: v(3), spine: v(6), chest: v(9), headAbs: v(12), footL: foot(15), footR: foot(24), armL: arm(33), armR: arm(42) }; }

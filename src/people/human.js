@@ -4,25 +4,27 @@ import { buildBody, SLOT, MAT, CHIN } from './body.js';
 import { ROW, solve, J, BONE } from './rig.js';
 import { NOISE } from '../world/noise.js';
 import { worldUniforms } from '../world/shared.js';
+import { dopisz, Nagrania, PARTIA } from './nagrania.js';
 
 // Materiał postaci: kości z tekstury klatek, wygląd osoby z tekstury `tLook`, twarz i wzory tkanin liczone w shaderze.
 export const LOOK_W = 13, MAX_PEOPLE = 1024;
 const baked = bakeClips();
-export const CLIPS = baked.CLIPS;
+export const CLIPS = baked.CLIPS, COLS = dopisz(CLIPS, baked.height); // nagrania (nagrania.js) leżą w dalszych kolumnach tekstury
 export const rowOf = (clip, f) => { const c = CLIPS[clip]; return c.row + 0.5 + (f - Math.floor(f)) * c.n; };
 
-export function boneTexture(data, height) {
-  const h = new Uint16Array(data.length); for (let i = 0; i < data.length; i++) h[i] = THREE.DataUtils.toHalfFloat(data[i]);
-  const t = new THREE.DataTexture(h, ROW, height, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+export function boneTexture(data, height, cols = 1) {
+  const h = new Uint16Array(data.length * cols), W = ROW * 4; for (let i = 0; i < data.length; i++) h[cols === 1 ? i : Math.floor(i / W) * W * cols + (i % W)] = THREE.DataUtils.toHalfFloat(data[i]);
+  const t = new THREE.DataTexture(h, ROW * cols, height, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 export function lookTexture(rows = MAX_PEOPLE) { const t = new THREE.DataTexture(new Float32Array(LOOK_W * 4 * rows), LOOK_W, rows, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; }
-let clipTex; export const clipTexture = () => (clipTex ??= boneTexture(baked.data, baked.height));
+let clipTex; export const clipTexture = () => (clipTex ??= boneTexture(baked.data, baked.height, COLS));
+let recorded; export const nagrania = () => { if (!recorded) { const b = new THREE.DataTexture(new Uint16Array(ROW * 4 * PARTIA), ROW, PARTIA, THREE.RGBAFormat, THREE.HalfFloatType); recorded = new Nagrania(CLIPS, clipTexture(), baked.height, THREE.DataUtils.toHalfFloat, b); recorded.box = new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()); recorded.to = new THREE.Vector3(); } return recorded; }; // People.update() woła tick(), main.js start()
 
 const F = (v) => v.toFixed(4);
-const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying vec3 vHair, vSkin; attribute vec4 iA, iB; attribute float iId; attribute vec4 iFx, iTurn; varying float vIn; uniform sampler2D tBones, tLook; uniform float uRows;
+const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying vec3 vHair, vSkin; attribute vec4 iA, iB; attribute float iId; attribute vec4 iFx, iTurn; varying float vIn; uniform sampler2D tBones, tLook; uniform float uRows, uCols;
   varying vec4 vCol, vSec; varying vec4 vBind; varying vec4 vMisc; varying vec4 vPlus; varying vec3 vFace; varying float vAo; vec3 sN;
   vec4 look(int k){ return texelFetch(tLook, ivec2(k, int(iId + 0.5)), 0); }
-  void addBone(float b, float row, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < 0.004) return; float y = row / uRows, x = b * 3. + 0.5; r0 += w * textureLod(tBones, vec2(x / ${ROW}., y), 0.); r1 += w * textureLod(tBones, vec2((x + 1.) / ${ROW}., y), 0.); r2 += w * textureLod(tBones, vec2((x + 2.) / ${ROW}., y), 0.); }
+  void addBone(float b, float row, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < 0.004) return; float y = row / uRows, q = floor(y), W = ${ROW}. * uCols, x = b * 3. + 0.5 + q * ${ROW}.; y -= q; r0 += w * textureLod(tBones, vec2(x / W, y), 0.); r1 += w * textureLod(tBones, vec2((x + 1.) / W, y), 0.); r2 += w * textureLod(tBones, vec2((x + 2.) / W, y), 0.); }
   vec3 human(vec3 p, vec3 n, float shade){
     vFace = vec3(0.);
     vIn = mod(iFx.x, 4.); if (shade > 0.5 && vIn > 0.5) { sN = n; return vec3(0.); } // kto siedzi w pojeździe, nie rzuca własnego cienia
@@ -245,7 +247,7 @@ const FRAG_LIGHT = `#include <lights_fragment_end>
     if (vIn > 0.5) { reflectedLight.directDiffuse *= 0.12; reflectedLight.indirectDiffuse *= 0.8; if (vIn > 1.5) reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., 0.93, 0.8) * (0.08 + 0.75 * uLamps) * (0.55 + 0.45 * normalize(normal * mat3(viewMatrix)).y); } }`; // wnętrze pojazdu: bez słońca, w autobusie i tramwaju lampy w suficie
 
 export function humanMaterial(tBones, tLook, rows, far = false) {
-  const U = { tBones: { value: tBones }, tLook: { value: tLook }, uRows: { value: rows } }, vert = VERT(far);
+  const U = { tBones: { value: tBones }, tLook: { value: tLook }, uRows: { value: rows }, uCols: { value: tBones.image.width / ROW } }, vert = VERT(far);
   const m = new THREE.MeshLambertMaterial({ alphaToCoverage: !far }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.BasicDepthPacking });
   m.customProgramCacheKey = () => `ludzie${far}`; d.customProgramCacheKey = () => `ludzie-cien${far}`;
   m.onBeforeCompile = (sh) => {
@@ -271,9 +273,9 @@ export { SLOT, MAT };
 export function contactMesh(capacity) {
   const g = new THREE.InstancedBufferGeometry(), P = [], I = []; for (let k = 0; k < 3; k++) { for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.push(x, k, z); const o = k * 4; I.push(o, o + 2, o + 1, o, o + 3, o + 2); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const at = (n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
-  const t = clipTexture(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { tBones: { value: t }, uRows: { value: t.image.height } },
-    vertexShader: `attribute vec4 iA, iB; uniform sampler2D tBones; uniform float uRows; varying vec3 vQ; varying float vK;
-      vec4 tx(float x, float row){ return textureLod(tBones, vec2((x + 0.5) / ${ROW}., row / uRows), 0.); }
+  const t = clipTexture(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { tBones: { value: t }, uRows: { value: t.image.height }, uCols: { value: t.image.width / ROW } },
+    vertexShader: `attribute vec4 iA, iB; uniform sampler2D tBones; uniform float uRows, uCols; varying vec3 vQ; varying float vK;
+      vec4 tx(float x, float row){ float y = row / uRows, q = floor(y); return textureLod(tBones, vec2((x + 0.5 + q * ${ROW}.) / (${ROW}. * uCols), y - q), 0.); }
       vec3 at(float b, vec3 p){ vec4 q = vec4(p, 1.); vec3 u = vec3(dot(tx(b * 3., iB.x), q), dot(tx(b * 3. + 1., iB.x), q), dot(tx(b * 3. + 2., iB.x), q)); if (iB.z > 0.004) u = mix(u, vec3(dot(tx(b * 3., iB.y), q), dot(tx(b * 3. + 1., iB.y), q), dot(tx(b * 3. + 2., iB.y), q)), iB.z); return u * iB.w; }
       void main(){ float k = position.y; vK = k; vec2 q = position.xz; vec3 c, h; vec2 d = vec2(1., 0.), r; float a;
         if (k < 1.5) { float s = k < 0.5 ? -1. : 1., b = k < 0.5 ? ${BONE.footL}. : ${BONE.footR}.; c = at(b, vec3(-0.045, 0., s * ${F(J.hipZ)})); h = at(b, vec3(0.155, 0., s * ${F(J.hipZ)})); d = h.xz - c.xz; float L = max(length(d), 1e-3); d /= L; float lo = min(c.y, h.y), up = max(c.y, h.y); a = 0.88 * smoothstep(0.10, 0.0, lo) * (1. - 0.45 * smoothstep(0.02, 0.14, up)); c = mix(c, h, up == h.y ? 0.5 - min(up * 2.5, 0.35) : 0.5 + min(up * 2.5, 0.35)); r = vec2(0.10 + L * 0.52, 0.135); }

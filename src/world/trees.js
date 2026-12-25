@@ -4,6 +4,7 @@ import { worldUniforms } from './shared.js';
 import { TEX, TEX_GLSL, texUniforms } from './textures.js';
 import { foliageAtlas, tileUV, TILE, COLS, ROWS } from './flowers-atlas.js';
 import { trample, GRASS_UNIFORMS } from './grass.js';
+import { leafUniforms, loadLeaves, LEAVES_GLSL } from './leaves.js';
 import { unpack } from '../data/load.js';
 import { PROP } from '../data/props.js';
 
@@ -162,12 +163,12 @@ const LEAF_SUN = `
   #endif`;
 function makeMaterial(far) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: 0.5, alphaToCoverage: true });
-  m.customProgramCacheKey = () => `tree-${far}`;
+  m.customProgramCacheKey = () => `tree-${far}-foto`;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, texUniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
+    Object.assign(sh.uniforms, texUniforms, far ? {} : leafUniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        ${READ} varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine;
+        ${READ} varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${far ? '' : `varying vec2 tFoto; uniform float uLeafIn; ${LEAVES_GLSL}`}
         ${arr('vec3', ['S_TINT', (s) => lin(s.tint)])} ${arr('vec3', ['S_BARK', (s) => lin(s.bark[0])])} ${arr('vec4', ['S_UV', (s) => `vec4(${tileUV(s.tile).map((v) => v.toFixed(5)).join(', ')})`])} ${arr('float', ['S_KIND', (s) => `${s.bark[1]}.`])}`)
       .replace('#include <beginnormal_vertex>', `${HEAD}
         vec4 q2 = model(kind, 2), q0 = vec4(0.), q1 = vec4(0., 1., 0., 0.); float D = distance(org, cameraPosition) * uTreeK, grow = 0.; vec4 mid = viewMatrix * vec4(org + vec3(0., 0.55 * length(instanceMatrix[1].xyz), 0.), 1.); float rad = 0.62 * length(instanceMatrix[1].xyz) + 1.; vec2 lens = vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
@@ -188,13 +189,14 @@ function makeMaterial(far) {
           float foot = transformed.y * size.y; if (kind != ${K.iglak} && foot < 2.7) transformed.y = (2.7 - (2.7 - foot) * 0.12) / size.y; // skrajnia nad chodnikiem
         } else tUv = vec2(q2.x, q2.y * size.y);
         tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), max(0.6, (D - 20.) / 28.)); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
-      .replace('#include <project_vertex>', `#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; if (gone) gl_Position = vec4(2., 2., 2., 1.);`);
+      .replace('#include <project_vertex>', `#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; ${far ? '' : `{ float pole = kind == ${K.iglak} ? -1. : kind == ${K.lipa} || kind == ${K.topola} ? 0. : kind == ${K.klon} || kind == ${K.platan} || kind == ${K.kasztan} ? 1. : 2.; tFoto = vec2(uLeafIn < 0.5 || leafZone(org.xz) < 0.5 ? -2. : pole, 1. - smoothstep(30., 56., D)); if (tFoto.x > -0.5) tFine = step(fract(hue * 57.), max(0.3, (D - 20.) / 28.)); }`} if (gone) gl_Position = vec4(2., 2., 2., 1.);`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}${far ? '' : TEX_GLSL}`)
+      .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}${far ? '' : `${TEX_GLSL} varying vec2 tFoto; uniform sampler2D tLeaves;`}`)
       .replace('#include <color_fragment>', `
         bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x, bump = 0.; vec2 au = tUv * vec2(${COLS}., ${ROWS}.), ac = floor(au), as = au - ac;
         if (tFine > 0.5) as = clamp(abs(mod(as * 2., 2.) - 1.), 0.012, 0.988); // odbicie lustrzane 2 × 2, bez szwów
-        vec4 lf = texture2D(tFoliage, (ac + as) / vec2(${COLS}., ${ROWS}.));
+        vec4 lf; ${far ? '' : 'bool foto = tFoto.x > -0.5; if (foto) { vec2 fu = vec2((tFoto.x + as.x) / 3., as.y); lf = texture2D(tLeaves, fu, 0.6); } else'} // przy wzorcowym odcinku liście ze zdjęć (leaves.js)
+          lf = texture2D(tFoliage, (ac + as) / vec2(${COLS}., ${ROWS}.));
         if (leaf) {
           ${far ? '' : 'lf.a *= smoothstep(0.7, 1.8, distance(tPos, cameraPosition)); // karty tuż przy oku znikają'}
           vec3 fn = cross(dFdx(vViewPosition), dFdy(vViewPosition)); // karta widziana z boku zanika, zamiast rysować smugę
@@ -203,7 +205,7 @@ function makeMaterial(far) {
           diffuseColor.rgb *= mix(vec3(0.84, 0.95, 1.12), vec3(1.08, 1.02, 0.88), lf.g * 0.5 + tLeaf.y * 0.5); // liście chłodniejsze i żółtsze
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.31, 0.13) * lf.r, pale * 0.75); // kwiaty lipy
         } else {
-          float near = 1. - smoothstep(0.010, 0.045, length(fwidth(tPos))), y = tUv.y; diffuseColor.rgb = tTint * mix(0.62, 1., smoothstep(0., 0.45, y)); diffuseColor.a = 1.; // u podstawy ciemniej i wilgotno
+          float near = 1. - smoothstep(0.010, 0.045, length(fwidth(tPos))${far ? '' : ' * (tFoto.x > -1.5 ? 0.5 : 1.)'}), y = tUv.y; diffuseColor.rgb = tTint * mix(0.62, 1., smoothstep(0., 0.45, y))${far ? '' : ' * (tFoto.x > -1.5 ? mix(1., 0.84, tFoto.y) : 1.)'}; diffuseColor.a = 1.; // u podstawy ciemniej i wilgotno
           ${far ? '' : `if (near > 0.) { // faktura kory tylko tam, gdzie ją widać
             float a = tUv.x * 6.2832, tone = 1.; vec2 c = vec2(cos(a), sin(a)); vec3 col = vec3(1.); float big = nVal3(vec3(c * 0.9, y * 0.8 + ao * 3.));
             if (tLeaf.z < 0.5) { // drobne, poprzerywane bruzdy; szara kora, u dołu trochę glonów
@@ -212,9 +214,9 @@ function makeMaterial(far) {
             else if (tLeaf.z < 1.5) { float f = nVal3(vec3(c * 1.8, y * 2.4)) * 0.65 + nVal3(vec3(c * 4., y * 5.)) * 0.35; col = f > 0.56 ? vec3(1.18, 1.15, 0.98) : f > 0.43 ? vec3(0.80, 0.83, 0.70) : vec3(0.50, 0.49, 0.42); bump = floor(f * 7.) * 0.0012; } // łaty platana
             else if (tLeaf.z < 2.5) tone = 0.82 + 0.30 * big + 0.14 * nVal3(vec3(c * 1.5, y * 26.));
             else { float f = nVal3(vec3(c * 3.4, y * 9.)); tone = 0.62 + 0.75 * f; bump = f * 0.010; }
-            if (tLeaf.z < 0.5 && uTexIn > 0. && uTex > 0.) { // spękana kora z tekstury: jeden kafel na obwód pnia
+            if ((tLeaf.z < 0.5 || (tFoto.x > -1.5 && tLeaf.z > 1.5 && tLeaf.z < 2.5)) && uTexIn > 0. && uTex > 0.) { // spękana kora z tekstury: jeden kafel na obwód pnia
               vec2 dx = dFdx(tUv), dy = dFdy(tUv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5); vec4 t = texUnpack(textureGrad(tMat, vec3(vec2(tUv.x + ao * 3., -y * TEX_M[${TEX.kora}]), ${TEX.kora}.), vec2(dx.x, -dx.y * TEX_M[${TEX.kora}]), vec2(dy.x, -dy.y * TEX_M[${TEX.kora}])));
-              tone = mix(tone, mix(1., t.x, 0.8) * (0.84 + 0.32 * big), texOn()); bump = mix(bump, (t.x - 1.) * 0.012, texOn()); }
+              float deep = tLeaf.z > 0.5 ? 0.35 : tFoto.x > -1.5 ? 1.15 : 0.8; tone = mix(tone, max(0.2, mix(1., t.x, deep)) * (0.84 + 0.32 * big), texOn()); bump = mix(bump, (t.x - 1.) * 0.015 * deep, texOn()); }
             diffuseColor.rgb *= mix(vec3(0.94), col * tone, near);
           }`}
         }`)
@@ -228,13 +230,16 @@ function makeMaterial(far) {
       .replace('#include <lights_fragment_end>', `
         #include <lights_fragment_end>
         reflectedLight.indirectDiffuse *= leaf ? 0.34 + 0.86 * ao : ao;
+        ${far ? '' : `if (leaf && foto) { // cień jaśniejszy i niejednolity: światło nieba przechodzi przez blaszki, a gałązki mają własny odcień
+          reflectedLight.indirectDiffuse *= mix(vec3(1.), mix(vec3(0.98, 1.08, 1.08), vec3(1.46, 1.34, 0.80), tLeaf.y) * (1.12 + 0.38 * (1. - ao)) * (0.42 + 0.95 * lf.r), tFoto.y);
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * kwSkyLight.rgb * vec3(0.95, 1., 0.35) * (0.10 + 0.14 * ao) * lf.r * tFoto.y; }`}
         if (leaf) {
           float nl = dot(normal, directLight.direction), soft = saturate((nl + 0.45) / 1.45) - saturate(nl), back = saturate(dot(-geometryViewDir, directLight.direction));
           float thru = 0.30 * saturate(0.7 - nl) + 0.55 * pow(back, 3.) + 0.9 * pow(back, 14.); // słońce prześwitujące przez liście
           float under = smoothstep(0.05, 0.75, normalize(tPos - cameraPosition).y); // patrząc w górę widać światło nieba i słońca przechodzące przez blaszki
           reflectedLight.indirectDiffuse += diffuseColor.rgb * kwSkyLight.rgb * vec3(0.85, 1., 0.42) * under * (0.05 + 0.30 * ao) * (0.35 + 0.9 * lf.r);
           reflectedLight.directDiffuse *= mix(1., ao, 0.6);
-          thru += 0.30 * under;
+          thru += 0.30 * under; ${far ? '' : 'if (foto) thru *= mix(1., 0.55 + 1.15 * lf.r, tFoto.y); // jasne nerwy i ciemniejsza blaszka pod słońce'}
           reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(diffuseColor.rgb) * ao * (soft * 0.5 + thru * vec3(1.15, 1.25, 0.42));
           reflectedLight.directDiffuse += directLight.color * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 18.) * 0.020 * lf.r * ao; // połysk blaszek
         }`);
@@ -274,7 +279,7 @@ function refill(camera) {
     n++;
   }
   M.clearUpdateRanges(); C.clearUpdateRanges(); M.addUpdateRange(0, n * 16); C.addUpdateRange(0, n * 3); M.needsUpdate = C.needsUpdate = true;
-  pending = { n, zone: new THREE.Vector4(x, 0, z, Math.sqrt(Math.max(0, R * R - y * y))) };
+  loadLeaves(); pending = { n, zone: new THREE.Vector4(x, 0, z, Math.sqrt(Math.max(0, R * R - y * y))) };
 }
 function makeNear() {
   const m = nearMesh = new THREE.InstancedMesh(GEOMETRY[0], nearMaterial, 900);

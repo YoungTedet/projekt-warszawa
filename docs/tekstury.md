@@ -27,6 +27,10 @@ Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden p
 
 `public/img/niebo-dzien.jpg`: „Kloofendal 48d Partly Cloudy (Pure Sky)”, Greg Zaal i Jarod Guest, Poly Haven, licencja CC0, <https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky>. Zmiany: z panoramy HDR 4096 × 2048 została górna połowa (4096 × 1024, JPG); słońce i poświata są wycięte i wypełnione barwą nieba wokół; jasności ściśnięte łagodną krzywą; zdjęcie jest odbarwione do połowy i rozjaśnione, a chmury nad horyzontem mają usunięty różowy odcień. Słońce na zdjęciu: 34,26° od środka, wysokość 47,9°.
 
+## Liście ze zdjęć
+
+`public/tex/liscie.webp` (1,1 MB, 3072 × 4096): zdjęcia liści z ambientCG, licencja CC0 (<https://docs.ambientcg.com/license/>), pobrane 24.12.2026 w wersji 1K-JPG: LeafSet004 (<https://ambientcg.com/a/LeafSet004>, liście sercowate, pole lipy), LeafSet010 (<https://ambientcg.com/a/LeafSet010>, klon) i LeafSet024 (<https://ambientcg.com/a/LeafSet024>, liście owalne, młode drzewa). Zmiany: liście wycięte, ułożone na narysowanych gałązkach, z cieniem rzucanym na liście pod spodem; średnia jasność i pokrycie pól dopasowane do atlasu rysowanego. Trzy pola 1024 × 1024 w poziomie, a w pionie cztery szare obrazy: jasność, odcień, pochylenie, przezroczystość. Rozpakowuje je `src/world/leaves-worker.js`; w pamięci karty ok. 17 MB. Na razie używają ich tylko bliskie drzewa przy Marszałkowskiej między Świętokrzyską a rondem Dmowskiego (`leafZone` w `src/world/leaves.js`). Kora na tym odcinku to istniejąca `kora.webp`, mocniej zaznaczona i użyta także na młodych pniach.
+
 ## Rośliny w rabatach
 
 `public/img/rosliny.webp` (0,4 MB, 1536 × 640, 3 × 2 karty): kępy ułożone i sfotografowane z boku z modeli Poly Haven, licencja CC0 (<https://polyhaven.com/license>), pobrane 24.12.2026 w wersji 1K. Składa je `scripts/rosliny` (instrukcja w `serwer.mjs`).

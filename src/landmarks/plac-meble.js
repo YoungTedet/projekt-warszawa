@@ -2,7 +2,8 @@
 // granitowe słupy z planem dawnych ulic, misy z bylinami, poręcze, żółte siedziska przy muzeum i plenerowa wystawa.
 // Wygląd ze zdjęć z kwietnia i czerwca 2026 r., rozmieszczenie przybliżone (docs/referencje-plac-centralny.md).
 // Tu tylko dane i kolizje; siatki buduje decor/plac-meble.js.
-import { inPolygon } from '../geo/polygon.js';
+import { inPolygon, distToSegment } from '../geo/polygon.js';
+import { PROP } from '../data/props.js';
 import { pomnikiSolids, SHOW_NEON, NEON, HEAD, OBELISKS } from './pomniki.js';
 import { CANDELABRA, RING_BENCHES, BOULDERS, TRIBUNE, MASTS, SITE, MSN, hoarding, HOARD_H } from './muzeum-sztuki.js';
 
@@ -56,6 +57,8 @@ export function furnishPlac(city) {
 
   // Fotele po dwa, trzy przy krawędziach dużych trawników, zwrócone do zieleni; lina na słupkach przy trzech z nich.
   const plaza = (x, z) => x > 100 && x < 240 && z > -100 && z < 8, area = (r) => Math.abs(r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  const benches = tiles.flatMap((t) => { const o = []; for (let i = 0; i < (t.props?.length ?? 0); i += 5) if (t.props[i] === PROP.BENCH) { const c = Math.cos(t.props[i + 3] / 1000), q = Math.sin(t.props[i + 3] / 1000), l = t.props[i + 4] / 200; for (const u of [-1, -0.5, 0, 0.5, 1]) o.push([t.props[i + 1] / 100 + c * l * u, t.props[i + 2] / 100 + q * l * u]); } return o; });
+  const onBench = (p, q) => benches.some(([x, z]) => distToSegment(x, z, p[0], p[1], q[0], q[1]) < 0.55); // taśma przy trawniku nie może przechodzić przez ławkę
   const big = lawns.filter((r) => area(r[0]) > 300 && plaza(...r[0][0]));
   big.forEach(([r], k) => {
     const sign = r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1; let left = 9 + (k % 3) * 5, n = 0;
@@ -69,7 +72,7 @@ export function furnishPlac(city) {
     });
     if (k % 3 < 2 && MEBLE.ropes.length < 6) { // punkty liny co ok. 3 m, 0,35 m od krawędzi trawnika
       const pts = []; let run = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.01) return; const o = [((q[1] - p[1]) / L) * -sign, (-(q[0] - p[0]) / L) * -sign]; for (; run < L; run += 3) pts.push([p[0] + ((q[0] - p[0]) * run) / L + o[0] * 0.35, p[1] + ((q[1] - p[1]) * run) / L + o[1] * 0.35]); run -= L; });
-      if (pts.length > 6) { let run = []; for (const p of [...pts, null]) { if (p && Math.hypot(p[0] - HEAD[0], p[1] - HEAD[1]) > 2.3) run.push(p); else { if (run.length > 1) MEBLE.ropes.push(run); run = []; } } } // przerwa przy głowie z brązu
+      if (pts.length > 6) { let run = []; for (const p of [...pts, null]) { if (p && run.length && onBench(run.at(-1), p)) { if (run.length > 1) MEBLE.ropes.push(run); run = []; } if (p && Math.hypot(p[0] - HEAD[0], p[1] - HEAD[1]) > 2.3) run.push(p); else { if (run.length > 1) MEBLE.ropes.push(run); run = []; } } } // przerwa przy głowie z brązu i przy ławkach
     }
   });
 }

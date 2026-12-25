@@ -24,7 +24,10 @@ const sumy = (l) => { let s = 0; return l.map((v) => (s += v) / 100); };
 const TAKT = Object.fromEntries(Object.entries(RYTM).map(([id, r]) => [id, { koniec: r.koniec / 100, miech: sumy(r.miech), nuty: sumy(r.nuty) }]));
 const ostatni = (l, t) => { let a = 0, b = l.length; while (a < b) { const m = (a + b) >> 1; if (l[m] <= t) a = m + 1; else b = m; } return a - 1; };
 
-const zle = new Set(); // utwory bez pliku, wspólne dla wszystkich grających
+// Czy nagranie jest na dysku. Spis podaje vite.config.js; bez niego (testy w Node) przyjmujemy, że są wszystkie.
+const SPIS = typeof __MUZYKA__ === 'undefined' ? null : __MUZYKA__;
+export const jest = (plik, spis = SPIS) => !spis || spis.includes(plik.split('/').pop());
+const zle = new Set(PIOSENKI.filter((p) => !jest(p.plik)).map((p) => p.id)); // utwory bez pliku, wspólne dla wszystkich grających
 export const brak = (id) => zle.add(id), dostepne = () => PIOSENKI.filter((p) => !zle.has(p.id));
 // Kolejka utworów jednego grającego. Czas `t` płynie sam, a gdy muzykę słychać, poprawia go odtwarzacz (`zgraj`), więc ruch idzie za nagraniem.
 export class Repertuar {

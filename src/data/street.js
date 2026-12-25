@@ -19,6 +19,8 @@ export function streetEquipment({ elements, nodes, polygons, roads, footways, ra
   // Kąt, przy którym lokalna oś +z obiektu patrzy w stronę odcinka.
   const facing = (n, x, z) => { const side = (x - n.s[0]) * -Math.sin(n.a) + (z - n.s[1]) * Math.cos(n.a); return side > 0 ? n.a + Math.PI : n.a; };
   const walk = footways.flatMap(({ line, width }) => line.slice(1).map((q, i) => [...line[i], ...q, width / 2]));
+  // Kierunek patrzenia z OSM: stopnie od północy albo skrót strony świata. Przód mebla to lokalna oś +z, stąd obrót o 180° przy ławce.
+  const compass = (d) => { if (!d) return null; const i = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'].indexOf(String(d).toUpperCase()), n = i < 0 ? Number(d) : i * 22.5; return Number.isFinite(n) ? n : null; };
   const push = (type, x, z, a, len = LEN[type]) => props.push([type, x, z, a, len]);
   const railSegs = rails.flatMap((l) => l.slice(1).map((q, i) => [...l[i], ...q, 1.4]));
   // Węzeł z OSM bywa tuż przy torze albo na nim. Rzecz szersza niż prześwit odsuwamy prostopadle do toru, a gdy nie ma dokąd, pomijamy.
@@ -68,10 +70,11 @@ export function streetEquipment({ elements, nodes, polygons, roads, footways, ra
       continue;
     }
     const type = NODE(t); if (type === null) continue; { const q = offRails(x, z, { [PROP.KIOSK]: 1.9, [PROP.BENCH]: 0.6, [PROP.LOCKER]: 1.2 }[type] ?? 0.4); if (!q) continue; [x, z] = q; }
+    if (type === PROP.BIN && Math.hypot(x + 459.19, z - 79.05) < 0.3) [x, z] = [-459.66, 78.26]; // w OSM stoi w obrysie ławki, a settle() odsuwał go pod nogi siedzących: tu przy jej końcu
     if (type === null || blocked(x, z, type === PROP.BOLLARD ? 0.05 : 0.3)) continue;
     const n = near(roads, x, z), w = near(walk, x, z);
     if (n && n.d < (type === PROP.BOLLARD ? 0 : 0.2)) continue;
-    if (type === PROP.BENCH) { const dir = t.direction && Number(t.direction); push(type, x, z, Number.isFinite(dir) ? (dir * Math.PI) / 180 : w && w.d < 6 ? w.a : 0, Number(t.length) > 0.5 ? Math.min(6, Number(t.length)) : 2); }
+    if (type === PROP.BENCH) { const dir = compass(t.direction), talk = Math.hypot(x - 63.2, z - 112.6) < 1; /* na tej siedzi rozmowa „palac-lawka” (rozmowy.json): zostaje przodem do rozmówców */ push(type, x, z, talk ? 2.784 : dir !== null ? (dir * Math.PI) / 180 + Math.PI : w && w.d < 6 ? facing(w, x, z) : 0, Number(t.length) > 0.5 ? Math.min(6, Number(t.length)) : 2); }
     else if (type === PROP.RACK || type === PROP.RENTAL) { const k = type === PROP.RENTAL ? 12 : Math.min(12, Math.max(2, Math.round((Number(t.capacity) || 8) / 2))), a = n && n.d < 15 ? n.a : w?.a ?? 0; for (let i = 0; i < k; i++) { const u = (i - (k - 1) / 2) * 0.9, rx = x + Math.cos(a) * u, rz = z + Math.sin(a) * u; if (!blocked(rx, rz, 0.6) && !(near(roads, rx, rz)?.d < 0.6)) push(type, rx, rz, a + Math.PI / 2); } if (type === PROP.RENTAL) for (const q of [-1, 1]) { const u = q * (k / 2 + 0.9) * 0.9, rx = x + Math.cos(a) * u, rz = z + Math.sin(a) * u; if (!blocked(rx, rz, 0.8) && !(near(roads, rx, rz)?.d < 0.6)) { push(PROP.TOTEM, rx, rz, a, 0.6); break; } } }
     else if (type === PROP.SHELTER) { if (n && !canopyNear(x, z, 7) && !props.some((q) => q[0] === PROP.SHELTER && Math.hypot(q[1] - x, q[2] - z) < 9)) { const a = facing(n, x, z), k = Math.max(0, 2.4 - n.d), sx = x + Math.sin(a) * k, sz = z - Math.cos(a) * k; if (!blocked(sx, sz, 1)) push(type, sx, sz, a); } }
     else { const q = n && n.d < 20 ? n : type === PROP.KIOSK && w && w.d < 25 ? w : null; push(type, x, z, q ? facing(q, x, z) : 0); } // kiosk w głębi placu patrzy na alejkę

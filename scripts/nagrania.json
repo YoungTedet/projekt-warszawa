@@ -245,14 +245,6 @@
   "v": 5,
   "gain": 1.0
  },
- "toczenie:asfalt": {
-  "list": [
-   "toczenie-asfalt.mp3"
-  ],
-  "dl": 6.0,
-  "v": 5,
-  "gain": 1.0
- },
  "pop": {
   "list": [
    "pop-1.mp3",

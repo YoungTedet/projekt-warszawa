@@ -28,7 +28,8 @@ const AO = (steps) => `${DEPTH} uniform vec2 uPx;
       for (int j = 0; j < ${steps}; j++) { float k = (float(j) + 0.35 + 0.65 * jump) / ${steps}.; vec2 uv = vUv + d * k * k; if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) break;
         vec3 v = at(uv) - p; float q = dot(v, v); top = max(top, max(0., 1. - q / (R * R)) * (dot(v, n) - 0.008 - z * 0.0012) / sqrt(q + 1e-4)); }
       sum += top; }
-    gl_FragColor = vec4(mix(pow(max(0., 1. - sum * mix(0.62, 0.70, g)), 1.7 - 0.7 * smoothstep(5., 22., z)), 1., smoothstep(90., 160., z)));
+    // Wykładniczo i z dolną granicą: odejmowanie dochodziło do zera, więc kąt pod ławą albo mur za człowiekiem robił się czarny, choć zawsze coś odbija do niego światło.
+    gl_FragColor = vec4(mix(0.22 + 0.78 * pow(exp(-sum * mix(0.85, 1.0, g)), 1.7 - 0.7 * smoothstep(5., 22., z)), 1., smoothstep(90., 160., z)));
   }`;
 const BLUR = `${DEPTH} uniform sampler2D tAo; uniform vec2 uPx;
   void main(){ float g, z = far(vUv, ray(vUv), g), s = 0., w = 0.;

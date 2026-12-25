@@ -1,5 +1,5 @@
 // Muzyka akordeonistów i głośnik przy kawiarni: pliki strumieniowane, głośność z odległości, pogłos pod dachem, ściszanie przy rozmowie. Wywołanie co 0,1 s z Sound.world().
-import { KAWIARNIA, SLYCHAC, brak } from '../people/grajkowie.js';
+import { KAWIARNIA, SLYCHAC, brak, jest } from '../people/grajkowie.js';
 
 const url = (f) => `${import.meta.env?.BASE_URL ?? '/'}snd/${f}`;
 // Jeden odtwarzacz: <audio> → filtr → głośność → strony, obok droga przez pogłos.
@@ -16,7 +16,7 @@ class Kanal {
 function echo(x) { const n = Math.floor(x.sampleRate * 1.6), b = x.createBuffer(2, n, x.sampleRate), c = x.createConvolver(); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp((-4.2 * i) / n) * Math.min(1, i / 400); } c.buffer = b; return c; }
 
 export class Grajek {
-  constructor(snd) { this.snd = snd; this.slychac = false; this.pauza = 0; }
+  constructor(snd) { this.snd = snd; this.slychac = false; this.pauza = 0; this.bezPlyty = !jest(KAWIARNIA.plik); }
   frame(e, dt) {
     const I = e.traffic?.idlers, snd = this.snd; if (!I) return; const talk = snd.mixer.talk ?? 0;
     // Najbliższy grający w zasięgu, na tym samym poziomie co gracz.

@@ -38,6 +38,7 @@ export const TUBES = [{ u0: -19.4, u1: -11.5, v0: FRONT, v1: 15.5 }, { u0: 12.9,
 export const FACE = [[-25, TUBES[0].u0], [TUBES[0].u1, -8.6], [-6.6, -3.5], [5, 8.2], [10.2, TUBES[1].u0], [TUBES[1].u1, 25.7]];
 export const PAVILION = { u0: -3.5, u1: 5, v0: FRONT, v1: 14.6, h: 2.95 };
 export const LIFTS = [{ u0: -11, u1: -8.8, v0: -9.8, v1: -6.6 }, { u0: 9.8, u1: 12.1, v0: -9.7, v1: -6.6 }];
+export const BOWLS = [[-6, 23], [8, 27]], BOWL = { r: 0.95, y: 0.62 }; // okrągłe donice z ławą: środki, promień i wysokość ziemi nad dnem; rośliny sadzi data/rabaty.js
 export const CABIN = [[11, 46.6], [12.7, 47.6], [11.2, 50], [9.5, 48.9]]; // winda na poziom chodnika
 export const BOARD = { u0: -7.4, u1: 8.4, v: -8.2, y0: 1.7, y1: 6.2 };
 

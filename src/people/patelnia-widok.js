@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, cyl, propMaterial } from '../world/parts.js';
 import { worldUniforms } from '../world/shared.js';
 import { gaze, stride } from './crowd.js';
-import { CLIPS, rowOf, clipTexture } from './human.js';
+import { CLIPS, COLS, rowOf, clipTexture } from './human.js';
 import { ROW, BONE } from './rig.js';
 import { person } from './wardrobe.js';
 import { graj, trzymaj } from './grajkowie-widok.js';
@@ -183,7 +183,7 @@ export class Patelnia {
   // Punkt chwytu dłoni w świecie, wprost z zapisanych klatek ruchu (jak shader w human.js). side: 1 prawa, −1 lewa.
   grip(a, side, along = 0.8) {
     const D = this.data, H2 = THREE.DataUtils.fromHalfFloat, b = (side > 0 ? BONE.handR : BONE.handL) * 12, B = [0.02, along, side * 0.172, 1], out = [0, 0, 0];
-    for (const [row, w] of [[a.rowA, 1 - a.mix], [a.rowB, a.mix]]) { if (w < 0.001) continue; const f = row - 0.5, i = Math.floor(f), k = f - i; for (const [n, e] of [[i, 1 - k], [i + 1, k]]) { if (e < 0.001) continue; const o = n * ROW * 4 + b; for (let r = 0; r < 3; r++) { let v = 0; for (let c = 0; c < 4; c++) v += H2(D[o + r * 4 + c]) * B[c]; out[r] += v * w * e; } } }
+    for (const [row, w] of [[a.rowA, 1 - a.mix], [a.rowB, a.mix]]) { if (w < 0.001) continue; const f = row - 0.5, i = Math.floor(f), k = f - i; for (const [n, e] of [[i, 1 - k], [i + 1, k]]) { if (e < 0.001) continue; const o = n * ROW * COLS * 4 + b; /* scena używa tylko ruchów z clips.js, czyli pierwszej kolumny */ for (let r = 0; r < 3; r++) { let v = 0; for (let c = 0; c < 4; c++) v += H2(D[o + r * 4 + c]) * B[c]; out[r] += v * w * e; } } }
     const T = a.tall, c = Math.cos(a.ang), s = Math.sin(a.ang), V = a.dodge?.view, tw = a.twist ?? 0, ct = Math.cos(tw), st = Math.sin(tw), X = (out[0] * ct + out[2] * st) * T, Z = (out[2] * ct - out[0] * st) * T; this.v[0] = (V ? V[0] : a.x) + X * c - Z * s; this.v[1] = a.y + out[1] * T; this.v[2] = (V ? V[1] : a.z) + X * s + Z * c; return this.v;
   }
   put(mesh, i, x, y, z, ang, tilt = 0, roll = 0) { const o = this.o; o.position.set(x, y, z); o.rotation.set(roll, -ang, tilt, 'YXZ'); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }

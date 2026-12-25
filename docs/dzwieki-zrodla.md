@@ -46,7 +46,6 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Deska: toczenie po betonie | `toczenie:beton` | 1 (pętla) | Marsylia |
 | Deska: toczenie po granicie | `toczenie:granit` | 1 (pętla) | Marsylia |
 | Deska: toczenie po płytach | `toczenie:plyty` | 1 (pętla) | Bruksela skatepark |
-| Deska: toczenie po asfalcie | `toczenie:asfalt` | 1 (pętla) | Poznań skatepark |
 
 ## Autorzy i licencje
 
@@ -78,7 +77,6 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | NSU, klakson | [Prinz NSU 1200 C, horn](https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Pałac Kultury | [Fontanna Muzeum Techniki, Warszawa](https://archive.org/details/aporee_19355_22478) | Anton Mobin | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Poczdam | [City center with trams and other traffic, Potsdam](https://archive.org/details/aporee_59500_68305) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| Poznań skatepark | [Poznan, Marcinkowski's Park, skatepark](https://archive.org/details/aporee_29863_34344) | maciej janasik | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Praga | [Brzdící a skákající tramvaj](https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Radiowóz | [Police car siren](https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg) | Work With Sounds / Konrad Gutkowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | USC bójki | [R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -105,7 +103,7 @@ Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
 
 | Dźwięk | Skąd jest dziś |
 |---|---|
-| Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po kostce, drewnie, trawie i szynie | synteza; nie ma dość czystego nagrania |
+| Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po asfalcie, kostce, drewnie, trawie i szynie | synteza; nie ma dość czystego nagrania |
 | Kroki, skok i oddech gracza | synteza |
 | Metro i pociągi na Dworcu: jazda, hamulce, drzwi, sygnał | synteza |
 | Bramki, windy, schody ruchome | synteza |

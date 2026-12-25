@@ -71,7 +71,7 @@ export class Walkers {
       const e = this.queue[0], n = Math.floor(e.length / STEP) + 1; e.rows ??= []; const q = {};
       for (; e.rows.length < n && budget > 0; budget--) {
         const s = Math.min(e.length, e.rows.length * STEP); let wall = 0, mask = 0; for (let b = 0; b < BINS; b++) {
-          const o = (b - HALF) * BIN; if (Math.abs(o) > Math.max(0.6, e.w / 2) + (e.kerb ? 0.9 : 0.2) || !(e.dry[e.rows.length] >> b & 1)) continue; e.point(s, o, q); if (this.sim.blocked(q.x, q.z, e.low ? pitY(q.x, q.z, true) : 0)) continue; wall |= 1 << b;
+          const o = (b - HALF) * BIN; if (Math.abs(o) > Math.max(0.6, e.w / 2) + (e.kerb ? 0.9 : 0.2) || !(e.dry[e.rows.length] >> b & 1)) continue; e.point(s, o, q); if (this.sim.blocked(q.x, q.z, e.low ? pitY(q.x, q.z, true) : 0)) continue; if (!e.low && !e.up && pitY(q.x, q.z) < -0.25) continue; /* otwór schodów lub patelni za murkiem: chodnik się tam kończy */ wall |= 1 << b;
           const P = this.posts.get(key(q.x, q.z)); if (P && P.some((p) => Math.hypot(p[0] - q.x, p[1] - q.z) < p[2])) continue; mask |= 1 << b;
         }
         if (!wall && s > 0.6 && s < e.length - 0.6) e.shut = true; e.rows.push(mask || wall || -1);

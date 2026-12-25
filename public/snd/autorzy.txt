@@ -130,11 +130,6 @@ City center with trams and other traffic, Potsdam
   licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
   źródło: https://archive.org/details/aporee_59500_68305
 
-Poznan, Marcinkowski's Park, skatepark
-  autor: maciej janasik
-  licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
-  źródło: https://archive.org/details/aporee_29863_34344
-
 Brzdící a skákající tramvaj
   autor: Juan de Vojníkov
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/

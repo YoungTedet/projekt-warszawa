@@ -17,13 +17,13 @@ const FOOT = {
   [P.RACK]: () => [-0.43, 0.43, -0.05, 0.05], [P.LOCKER]: (L) => [-L / 2, L / 2, -0.32, 0.42], [P.KIOSK]: (L) => [-L * 0.55, L * 0.55, -1.15, 1.37], [P.POST]: () => [-0.23, 0.23, -0.18, 0.2],
   [P.BILLBOARD]: (L) => [-L * 0.515, L * 0.515, -0.11, 0.11], [P.CAFE]: () => [-0.85, 0.85, -0.85, 0.85], [P.HYDRANT]: () => [-0.2, 0.2, -0.17, 0.17], [P.CABINET]: (L) => [-L / 2, L / 2, -0.22, 0.22],
   [P.PLANTER]: (L) => [-L / 2, L / 2, -0.55, 0.55], [P.METRO]: (L) => [-L / 2, L / 2, -1.6, 1.6], [P.UNDERPASS]: (L) => [-L / 2, L / 2, -1.6, 1.6], [P.RENTAL]: () => [-1.45, 0.42, -0.1, 0.1],
-  [P.PEDSIG]: () => [-0.1, 0.1, -0.14, 0.14], [P.BOARD]: () => [-0.12, 0.12, -0.12, 0.12], [P.TOTEM]: () => [-0.31, 0.31, -0.15, 0.15],
+  [P.PEDSIG]: () => [-0.1, 0.1, -0.14, 0.14], [P.BOARD]: () => [-0.12, 0.12, -0.12, 0.12], [P.TOTEM]: () => [-0.31, 0.31, -0.15, 0.15], [P.SCOOTER]: () => [-0.6, 0.6, -0.22, 0.22], [P.ASIGN]: () => [-0.31, 0.31, -0.28, 0.28],
 };
 const POST = { lamps: 0.12, parkLamps: 0.09, signs: 0.05, plates: 0.06, poles: 0.14 }, STEP = { lamps: 3, parkLamps: 3, signs: 4, plates: 6, poles: 4 };
 const FIXED = (k, L) => k === P.METRO || k === P.UNDERPASS || k === P.LEDGE || k === P.RAIL || (k === P.BENCH && L === 240); // zejścia i miejscówka deskorolki zostają tam, gdzie są
 // Kto wybiera miejsce pierwszy i jak daleko (w metrach) może się odsunąć. Stojaki w rzędzie się nie przesuwają: zły wypada z rzędu.
 const ORDER = [[P.SIGNAL, 1.6], [P.PEDSIG, 1.2], ['poles', 0], [P.SHELTER, 7], [P.BOARD, 2], ['lamps', 2], [P.KIOSK, 6], [P.LOCKER, 5], ['signs', 1.5], ['plates', 1.5], [P.COLUMN, 3], [P.TOTEM, 2], [P.BILLBOARD, 4], [P.CABINET, 1.5], [P.HYDRANT, 1.5],
-  [P.RACK, 0], [P.RENTAL, 0], [P.POST, 2], [P.BENCH, 3], [P.PLANTER, 1.5], ['parkLamps', 2], [P.BIN, 1.5], [P.BOLLARD, 0.3], [P.CAFE, 1.2]];
+  [P.RACK, 0], [P.RENTAL, 0], [P.POST, 2], [P.BENCH, 3], [P.PLANTER, 1.5], ['parkLamps', 2], [P.BIN, 1.5], [P.BOLLARD, 0.3], [P.CAFE, 1.2], [P.ASIGN, 0.6], [P.SCOOTER, 0]];
 export const NAME = { ...Object.fromEntries(Object.entries(P).map(([k, v]) => [v, k.toLowerCase()])), lamps: 'latarnia', parkLamps: 'latarnia parkowa', signs: 'znak', plates: 'tablica ulicy', poles: 'słup trakcji', cars: 'auto' };
 
 // ---------- geometria: prostokąt { x, z, c, s, f: [u0, u1, v0, v1] } wobec odcinka i wielokąta ----------

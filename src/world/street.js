@@ -18,9 +18,9 @@ const BLACK = [0.035, 0.037, 0.04], GREY = [0.30, 0.31, 0.32], RED = [0.42, 0.02
 
 class Stamp { // dokleja przesunięte i obrócone kopie modeli
   constructor() { this.p = []; this.n = []; this.c = []; }
-  add(g, x, z, a, y = 0, sx = 1) {
+  add(g, x, z, a, y = 0, sx = 1, dye = null) { // dye: barwa białych części
     const P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, c = Math.cos(a), s = Math.sin(a);
-    for (let i = 0; i < P.length; i += 3) { const u = P[i] * sx, v = P[i + 2]; this.p.push(x + u * c - v * s, y + P[i + 1], z + u * s + v * c); this.n.push(N[i] * c - N[i + 2] * s, N[i + 1], N[i] * s + N[i + 2] * c); this.c.push(C[i], C[i + 1], C[i + 2]); }
+    for (let i = 0; i < P.length; i += 3) { const u = P[i] * sx, v = P[i + 2]; this.p.push(x + u * c - v * s, y + P[i + 1], z + u * s + v * c); this.n.push(N[i] * c - N[i + 2] * s, N[i + 1], N[i] * s + N[i + 2] * c); if (dye && C[i] === 1) this.c.push(...dye); else this.c.push(C[i], C[i + 1], C[i + 2]); }
   }
   build() {
     if (!this.p.length) return null;
@@ -41,6 +41,13 @@ const MODEL = {
   blade: paint(box(1.36, 0.275, 0.026, 0.74, 0, 0), 0.012, 0.03, 0.12),
   board: mergeGeometries([paint(cyl(0.05, 0.06, 3.3, 8, 0, 1.65, 0), ...BLACK), paint(box(0.16, 0.62, 1.52, 0, 3.0, 0), 0.03, 0.032, 0.035), paint(box(0.24, 0.03, 1.58, 0, 3.33, 0), 0.05, 0.052, 0.055)]),
   totem: mergeGeometries([paint(box(0.62, 0.08, 0.3, 0, 0.04, 0), 0.10), paint(box(0.60, 2.1, 0.22, 0, 1.12, 0), 0.055, 0.062, 0.065)]),
+  scooter: (() => { // hulajnoga na nóżce: podest, kolumna, kierownica, dwa koła; przód w +x
+    const D = [0.03, 0.032, 0.035], rod = (x0, y0, x1, y1, r, c) => { const L = Math.hypot(x1 - x0, y1 - y0); return paint(new THREE.CylinderGeometry(r, r, L, 6, 1, true).rotateZ(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2).translate((x0 + x1) / 2, (y0 + y1) / 2, 0), ...c); };
+    return mergeGeometries([...[-0.46, 0.48].map((x) => paint(tilt(cyl(0.11, 0.11, 0.05, 10, 0, 0, 0), 'X', Math.PI / 2).translate(x, 0.11, 0), ...D)), paint(box(0.62, 0.07, 0.17, -0.06, 0.17, 0), ...D), paint(box(0.56, 0.008, 0.14, -0.06, 0.209, 0), 0.11), paint(box(0.2, 0.05, 0.08, -0.42, 0.24, 0), 1, 1, 1),
+      rod(0.24, 0.17, 0.42, 0.30, 0.035, [1, 1, 1]), rod(0.48, 0.11, 0.33, 1.08, 0.027, [1, 1, 1]), paint(box(0.04, 0.035, 0.46, 0.325, 1.09, 0), ...D), paint(box(0.10, 0.05, 0.07, 0.33, 1.13, 0), ...D), paint(box(0.05, 0.05, 0.06, 0.385, 0.98, 0), 0.75), rod(-0.02, 0.15, -0.09, 0.01, 0.011, [0.4, 0.4, 0.4])]);
+  })(),
+  sandwich: mergeGeometries([-1, 1].flatMap((k) => [paint(box(0.62, 1.05, 0.025, 0, 0, 0).rotateX(-k * 0.2).translate(0, 0.52, k * 0.145), 0.13, 0.085, 0.05), paint(box(0.53, 0.84, 0.006, 0, 0, 0).rotateX(-k * 0.2).translate(0, 0.565, k * 0.153), 0.030, 0.034, 0.032),
+    ...[[0.86, 0.34, 0.05, 0.85, 0.80, 0.62], [0.74, 0.40, 0.018, 0.6, 0.6, 0.58], [0.68, 0.28, 0.018, 0.6, 0.6, 0.58], [0.62, 0.36, 0.018, 0.6, 0.6, 0.58], [0.48, 0.22, 0.09, 0.75, 0.35, 0.10], [0.32, 0.30, 0.018, 0.6, 0.6, 0.58]].map(([y, w, h, ...c]) => paint(box(w, h, 0.004, 0, 0, 0).rotateX(-k * 0.2).translate(0, y, k * (0.160 - (y - 0.565) * 0.203)), ...c))])),
   dock: mergeGeometries([paint(box(0.18, 0.62, 0.12, 0.32, 0.31, 0), 0.10, 0.11, 0.12), paint(box(0.2, 0.05, 0.14, 0.32, 0.64, 0), 0.5, 0.36, 0.03)]),
 };
 // Sygnalizator: maszt, latarnia trójkomorowa obok niego, a nad szeroką jezdnią druga na wysięgniku z ekranem kontrastowym.
@@ -80,6 +87,7 @@ const BIKE = (() => {
     paint(box(0.05, 0.03, 0.54, 0.30, 1.03, 0), ...T), paint(box(0.25, 0.05, 0.14, -0.22, 0.90, 0), ...T), tube(-0.20, 0.82, -0.215, 0.90, 0.013, [0.5, 0.5, 0.5]), paint(tilt(cyl(0.085, 0.085, 0.012, 10, 0, 0, 0), 'X', Math.PI / 2).translate(-0.06, 0.30, 0.05), 0.2), paint(box(0.03, 0.02, 0.32, -0.06, 0.18, 0), ...T)]);
 })();
 const FRAMES = ['#1b1c1f', '#2a3550', '#7a1f22', '#c9cbca', '#2f5a4a', '#8a6a35', '#3b3d42'].map((c) => new THREE.Color(c)), RENT = new THREE.Color('#d8dfe2');
+const FLEET = [[0.10, 0.42, 0.20], [0.62, 0.50, 0.04], [0.60, 0.12, 0.05]]; // hulajnogi trzech zmyślonych wypożyczalni
 const pick = (x, z, n) => Math.abs(Math.round(x * 13.7 + z * 7.9)) % n;
 
 export function buildStreet(tile, streets = []) {
@@ -101,6 +109,8 @@ export function buildStreet(tile, streets = []) {
     else if (p.type === PROP.PEDSIG) S.add(MODEL.ped, p.x, p.z, p.a);
     else if (p.type === PROP.BOARD) { S.add(MODEL.board, p.x, p.z, p.a); both(p.x, 3.0, p.z, p.a, 1.44, 0.54, A.board, 0.8, 0.085); both(p.x, 2.42, p.z, p.a, 0.5, 0.5, A.sign[ART.STOP], 0, 0.07); }
     else if (p.type === PROP.TOTEM) { S.add(MODEL.totem, p.x, p.z, p.a); both(p.x, 1.17, p.z, p.a + Math.PI / 2, 0.56, 1.12, A.totem, 0.25, 0.115); }
+    else if (p.type === PROP.SCOOTER) S.add(MODEL.scooter, p.x, p.z, p.a, 0, 1, FLEET[pick(p.x / 9, p.z / 9, FLEET.length)]);
+    else if (p.type === PROP.ASIGN) S.add(MODEL.sandwich, p.x, p.z, p.a);
     else if (p.type === PROP.HYDRANT) S.add(MODEL.hydrant, p.x, p.z, p.a);
     else if (p.type === PROP.CABINET) { S.add(MODEL.cabinet, p.x, p.z, p.a, 0, p.len); for (const k of [-1, 1]) P.quad(...at(F(p, p.len * 0.3, k * 0.189), 0.95), p.a + k * Math.PI / 2, 0.16, 0.16, A.sign[ART.VOLTAGE]); }
     else if (p.type === PROP.PLANTER) { S.add(MODEL.planter, p.x, p.z, p.a, 0, p.len); for (const u of p.len > 1.5 ? [-0.42, 0.42] : [0]) { const [x, z] = F(p, u, 0); pots.push({ x, z, r: 0.42, h: 0.62, y: 0.7 }); } }

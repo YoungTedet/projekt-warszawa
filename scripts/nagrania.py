@@ -94,8 +94,7 @@ LOOPS = {
     'ulica': lambda: grains('ruch-berlin2/*', [(86, 104)], 18, 5),
     'toczenie:beton': lambda: grains(M1, [(275.4, 276.6), (85.6, 86.8), (208.0, 209.2), (17.8, 19.0)], 7, 0.5, lo=70),
     'toczenie:granit': lambda: grains(M1, [(85.6, 86.8), (208.0, 209.2)], 6, 0.6, lo=70),
-    'toczenie:plyty': lambda: grains('deska-cambre/*', [(120.2, 121.4), (145.2, 146.4)], 6, 0.5, lo=70),
-    'toczenie:asfalt': lambda: grains('deska-poznan/*', [(126.6, 128.6)], 6, 0.6, lo=70),
+    'toczenie:plyty': lambda: grains('deska-cambre/*', [(145.2, 146.4)], 6, 0.5, lo=70),
     'woda': lambda: grains('fontanna-warszawa/*', [(10, 30)], 10, 2, lo=150),
 }
 K = 'wws-klaksony/*'
@@ -128,7 +127,7 @@ def save(name, x):
     os.makedirs(OUT, exist_ok=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '96k', OUT + name], input=x.astype(np.float32).tobytes(), check=True)
 
 # Prędkość przejazdu w nagraniach toczenia nie jest znana: 5 m/s to szacunek. Głośność (gain) dobrana pomiarem do poprzednich dźwięków.
-MORE = {**{k: {'v': 5, 'gain': 1.0} for k in ('toczenie:beton', 'toczenie:granit', 'toczenie:plyty', 'toczenie:asfalt')},
+MORE = {**{k: {'v': 5, 'gain': 1.0} for k in ('toczenie:beton', 'toczenie:granit', 'toczenie:plyty')},
     'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85}}
 only, files = sys.argv[1:], {}
 listing = ROOT + '/scripts/nagrania.json'

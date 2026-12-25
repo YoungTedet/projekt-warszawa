@@ -3,6 +3,7 @@
 import { PROP, ENTRANCE_WIDTH } from './props.js';
 import { distToSegment, inPolygon, bounds } from '../geo/polygon.js';
 import { boxGrid, pointGrid } from '../geo/grid.js';
+import { EXITS } from '../underground/przejscie.js';
 import { roadField, roundCorners, simplify, toRing } from './kerbs.js';
 
 export const COVER = { GRATE: 0, MANHOLE: 1, TELECOM: 2, VALVE: 3, SWITCH: 5, DRAIN: 6 }; // 4 zajmuje pas dotykowy
@@ -289,6 +290,62 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     if (!inBox(x, z, 4) || rails(x, z, 2) || carriage(x, z, 0.3) || !carriage(x, z, 0.95) || blocked(x, z, 0.9) || old(x, z, 0.9) || trees(x, z, 0.6) || solid.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + 1.05) || pathGrid.at(x, z).some((s) => away(s, x, z) < Math.min(s.h, 0.9)) || gateGrid.at(x, z).some((q) => Math.hypot(q.x - x, q.z - z) < q.half + 0.5)) continue;
     put(PROP.BOLLARD, x, z, Math.atan2(g.u[1], g.u[0]), 0.14, 0.1); avenue++;
   }
+  // ---------- 10b. ten sam odcinek w głębi: duży chodnik przy Domach Centrum i plac od strony metra ----------
+  // Grupy stoją poza pasami, którymi chodzą piesi (`clear` pilnuje ścieżek, przejść, wejść, trawników i torów). Osie: u na południe wzdłuż ulicy, w na wschód (jak w domy-centrum.js).
+  const AX = [0.34202, 0.93969], uw = (u, w) => [AX[0] * u + AX[1] * w, AX[1] * u - AX[0] * w], south = Math.atan2(AX[1], AX[0]), deep = { groups: 0, items: 0 };
+  const pit = (x, z) => { const a = x - 311, b = z - 144.9, u = 0.9017 * a - 0.4324 * b, v = 0.4324 * a + 0.9017 * b; return u > -52 && u < 33 && v > -27 && v < 60; }; // zagłębiony plac przy metrze Centrum (landmarks/patelnia.js)
+  const lay = (u, w, turn, list) => { // list: [typ, przesunięcie wzdłuż, w poprzek, obrót, długość, promień]; stawia całą grupę albo nic
+    const c = Math.cos(turn), s = Math.sin(turn), at = list.map(([k, a, b, r, L, m]) => ({ k, p: uw(u + a * c - b * s, w - a * s - b * c), a: south + turn + r, L, m }));
+    if (at.some((q) => pit(...q.p)) || !at.every((q) => { const l = q.L > 1 ? (q.L - 0.8) / 2 : 0; return (l ? [-l, l] : [0]).every((d) => clear(q.p[0] + Math.cos(q.a) * d, q.p[1] + Math.sin(q.a) * d, q.m)); })) return false;
+    for (const q of at) { put(q.k, ...q.p, q.a, q.L, q.m); if (q.L > 1.5) for (const d of [-0.5, 0.5]) solid.push([q.p[0] + Math.cos(q.a) * d, q.p[1] + Math.sin(q.a) * d, q.m]); } deep.groups++; deep.items += list.length; return true;
+  };
+  const H = Math.PI / 2, GROUP = {
+    wyspa: [[PROP.PLANTER, -2.4, 0, 0, 1.8, 0.5], [PROP.BENCH, 0, 0, 0, 2, 0.3], [PROP.PLANTER, 2.4, 0, 0, 1.8, 0.5], [PROP.BIN, 3.9, 0, 0, 0.42, 0.22]],
+    ławki: [[PROP.BENCH, -1.3, 0, 0, 2, 0.3], [PROP.BENCH, 1.3, 0, 0, 2, 0.3], [PROP.BIN, 2.8, 0, 0, 0.42, 0.22]],
+    kwietnik: [[PROP.PLANTER, -1.7, 0, 0, 1.1, 0.5], [PROP.PLANTER, 0, 0, 0, 1.8, 0.5], [PROP.PLANTER, 1.7, 0, 0, 1.1, 0.5]],
+    hulajnogi: [0, 1, 2, 3, 4].map((i) => [PROP.SCOOTER, (i - 2) * 0.62, i % 2 ? 0.05 : -0.04, H + [0.10, -0.06, 0.16, 0.02, -0.12][i], 1.15, 0.25]),
+    słup: [[PROP.COLUMN, 0, 0, 0, 1.3, 0.7]], stojaki: [-1.5, -0.5, 0.5, 1.5].map((d) => [PROP.RACK, d, 0, H, 0.9, 0.35]),
+    skrzynka: [[PROP.CABINET, 0, 0, 0, 1.2, 0.3], [PROP.POST, 1.5, 0, H, 0.5, 0.25]],
+    ogródek: [-2.3, 0, 2.3].map((d) => [PROP.CAFE, d, 0, 0.3 * d, 0.8, 0.75]), stoliki: [-1.15, 1.15].map((d) => [PROP.CAFE, d, 0, 0.3 * d, 0.8, 0.6]), potykacz: [[PROP.ASIGN, 0, 0, H, 0.62, 0.3]],
+  };
+  // Najpierw rzeczy przy konkretnych lokalach: stoliki przed cukierniami i barem, potykacze przy wejściach (LOKALE w domy-centrum.js).
+  for (const u of [-53.5, 50, 212]) seek: for (const kind of ['ogródek', 'stoliki']) for (const d of [0, 2, -2, 4, -4, 7, -7, 10, -10, 14, -14, 18]) for (let w = 316; w > 305.5; w -= 0.5) if (lay(u + d, w, 0, GROUP[kind])) break seek;
+  for (const u of [-90, -70, -48, -10, 37, 56, 66, 93, 141, 177, 205]) seek: for (const d of [0, 1, -1, 2, -2, 3]) for (let w = 318; w > 307; w -= 0.5) if (lay(u + d, w, 0, GROUP.potykacz)) break seek;
+  // Potem powtarzany ciąg grup po obu stronach ulicy, co kilkanaście metrów, za każdym razem w innym miejscu szerokości chodnika.
+  const TURN = ['wyspa', 'hulajnogi', 'słup', 'ławki', 'kwietnik', 'stojaki', 'wyspa', 'skrzynka', 'kwietnik', 'ławki', 'hulajnogi'];
+  for (const [w0, w1, start, step] of [[286, 312, 2, 11], [226, 274, 6, 11]]) {
+    let turn = start, next = -240; const last = {};
+    for (let u = -240; u < 285; u += 1) {
+      if (u < next) continue; const lanes = []; for (let w = w0; w <= w1; w += 1) if (clear(...uw(u, w), 0.5)) lanes.push(w); if (!lanes.length) continue;
+      for (let i = 0; i < 3 && u >= next; i++) { const kind = TURN[(turn + i) % TURN.length]; if (u - (last[kind] ?? -999) < (kind === 'słup' ? 95 : 30)) continue;
+        for (let j = 0; j < 8; j++) { const w = lanes[Math.floor(hash(u, w0, j) * lanes.length)]; if (lay(u, w, 0, GROUP[kind])) { last[kind] = u; turn += i + 1; next = u + step * (0.8 + 0.4 * hash(u, w, 9)); break; } } }
+    }
+  }
+  // ---------- 10c. pozostałe ruchliwe ulice: ten sam pas przy krawężniku, rzadziej i w innej kolejności na każdej ulicy ----------
+  // Rozstawienie jest wymyślone. `clear` pilnuje ścieżek, przejść, wejść, trawników i torów, a po dwóch stronach grupy zostaje przejście.
+  const BUSY = ['Aleja Jana Pawła II', 'Aleje Jerozolimskie', 'Marszałkowska', 'Świętokrzyska', 'Emilii Plater', 'Tytusa Chałubińskiego', 'Prosta', 'Złota', 'Chmielna', 'Nowogrodzka', 'Sienna', 'Twarda', 'Grzybowska', 'Jasna', 'Żurawia', 'Poznańska', 'Hoża', 'Wspólna'];
+  const busyGrid = boxGrid(roadSegs.filter((q) => BUSY.includes(q.l.n)), (q) => [Math.min(q.a[0], q.b[0]) - 16, Math.min(q.a[1], q.b[1]) - 16, Math.max(q.a[0], q.b[0]) + 16, Math.max(q.a[1], q.b[1]) + 16], 1, 20);
+  const busy = (x, z) => !near(x, z) && busyGrid.at(x, z).some((q) => away(q, x, z) < q.h + 7), curbs = new Map(), more = {};
+  for (const q of spots) if (q.h >= 0.1 && q.g !== GROUND.GRASS && q.g !== GROUND.CYCLE && busy(q.x, q.z)) { if (!curbs.has(q.c)) curbs.set(q.c, []); curbs.get(q.c).push(q); }
+  const KIT = { // [typ, przesunięcie wzdłuż, od krawężnika, obrót, długość, promień]
+    donice: [[PROP.PLANTER, -1.6, 1.15, 0, 1.8, 0.55], [PROP.PLANTER, 1.6, 1.15, 0, 1.8, 0.55]], ławka: [[PROP.BENCH, 0, 1.0, 0, 2, 0.4], [PROP.BIN, 1.7, 0.9, 0, 0.42, 0.25]], kosz: [[PROP.BIN, 0, 0.75, 0, 0.42, 0.25]],
+    stojaki: [-1.35, -0.45, 0.45, 1.35].map((u) => [PROP.RACK, u, 1.15, Math.PI / 2, 0.9, 0.35]), hulajnogi: [0, 1, 2, 3].map((i) => [PROP.SCOOTER, (i - 1.5) * 0.62, 1.1 + (i % 2) * 0.06, Math.PI / 2 + [0.1, -0.06, 0.15, 0.03][i], 1.15, 0.25]),
+    słup: [[PROP.COLUMN, 0, 1.25, 0, 1.3, 0.7]], szafka: [[PROP.CABINET, 0, 0.9, 0, 1.2, 0.35]] };
+  // Rozbieg przed schodami do przejścia: 18 m w osi biegu zostaje puste, bo tędy wchodzi tłum i tu zaczynają się wyzwania deski.
+  const runway = (x, z) => EXITS.some((e) => { const L = Math.hypot(e.hi[0] - e.lo[0], e.hi[1] - e.lo[1]), c = (e.hi[0] - e.lo[0]) / L, s = (e.hi[1] - e.lo[1]) / L, a = (x - e.hi[0]) * c + (z - e.hi[1]) * s; return a > -1 && a < 18 && Math.abs((x - e.hi[0]) * s - (z - e.hi[1]) * c) < e.w / 2 + 0.8; });
+  const SEQ = ['kosz', 'donice', 'hulajnogi', 'ławka', 'szafka', 'stojaki', 'kosz', 'ławka', 'donice', 'słup'], columns = []; let island = 0;
+  for (const [c, list] of curbs) {
+    let i = Math.floor(hash(...c.p[0], 11) * SEQ.length), next = 5 + 9 * hash(...c.p[0], 12), stuck = 0;
+    for (const q of list) {
+      if (q.s < next) continue;
+      const kind = SEQ[i % SEQ.length], a = Math.atan2(q.uz, q.ux), at = (d, u) => [q.x - q.uz * d + q.ux * u, q.z + q.ux * d + q.uz * u], set = KIT[kind];
+      if ([3, 4.5, 6, 7.5, 9, 10.5].some((d) => [-2, 0, 2].some((u) => carriage(...at(d, u), 0)))) { island++; continue; } // wysepka albo wąski pas między jezdniami
+      const fits = !(kind === 'słup' && columns.some((w) => Math.hypot(w[0] - q.x, w[1] - q.z) < 130)) && set.every(([, u, d, , L, r]) => (L > 1.5 ? [-0.6, 0, 0.6] : [0]).every((e) => clear(...at(d, u + e), r)));
+      if (!fits) { if (++stuck > 5) { i++; stuck = 0; } continue; }
+      if (!set.some(([, u, d]) => runway(...at(d, u)))) for (const [type, u, d, turn, L, r] of set) { put(type, ...at(d, u), a + turn, L, r); if (L > 1.5) for (const e of [-0.6, 0.6]) solid.push([...at(d, u + e), r]); }
+      if (kind === 'słup') columns.push([q.x, q.z]); more[kind] = (more[kind] ?? 0) + 1; i++; stuck = 0; next = q.s + 21 * (0.8 + 0.5 * hash(q.x, q.z, 13));
+    }
+  }
   // ---------- 11. latarnie w parkach ----------
   // OSM nie ma latarni w parku Świętokrzyskim ani na większości skwerów, a alejki są oświetlone: słup co 26 m po jednej stronie, tylko tam, gdzie obok jest trawa.
   const lit = pointGrid(all.flatMap((t) => ['lamps', 'parkLamps'].flatMap((k) => { const o = []; for (let i = 0; i < t[k].length; i += 3) o.push([t[k][i] / 100, t[k][i + 1] / 100]); return o; })), 20), fresh2 = []; let parkLit = 0;
@@ -303,5 +360,5 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     }
   }
   for (const [k, x, z, a, L] of props) tile(x, z)?.props.push(k, cm(x), cm(z), mrad(a), cm(L));
-  return { streets, report: { kerbs: Math.round(length), corners, tapers, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, parkLit, avenue, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
+  return { streets, report: { kerbs: Math.round(length), corners, tapers, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, parkLit, avenue, deep, more, island, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
 }

@@ -15,7 +15,7 @@ Dźwięki miasta i większość dźwięków deski to wolne nagrania z `public/sn
 
 ## Deska
 
-- Z nagrań: wybicie, lądowanie, złapanie stopami, klekot, głuche uderzenie, upadek, szurnięcie przy odpychaniu, otarcie o przechodnia (`brush`) oraz toczenie po betonie, granicie, płytach i asfalcie. Prędkość nagranych przejazdów jest nieznana, 5 m/s to szacunek.
+- Z nagrań: wybicie, lądowanie, złapanie stopami, klekot, głuche uderzenie, upadek, szurnięcie przy odpychaniu, otarcie o przechodnia (`brush`) oraz toczenie po betonie, granicie i płytach (asfalt jest syntezą, bo w nagraniu mogła być mowa). Prędkość nagranych przejazdów jest nieznana, 5 m/s to szacunek.
 - Z syntezy: ślizgi, krawędzie, fugi, poślizg i toczenie po kostce, drewnie, trawie i szynie.
 - Szurnięcie trwa tyle, ile stopa pcha (`contactOf` w `src/skate/ruch.js`); zdarzenie `push` przychodzi w chwili dotknięcia ziemi.
 

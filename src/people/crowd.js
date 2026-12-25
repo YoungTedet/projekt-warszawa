@@ -1,13 +1,15 @@
 import { SLOT } from './body.js';
 import * as THREE from 'three';
 import { worldUniforms } from '../world/shared.js';
-import { CLIPS, rowOf, clipTexture, lookTexture, humanMaterial, humanMesh, contactMesh, MAX_PEOPLE } from './human.js';
+import { CLIPS, rowOf, nagrania, clipTexture, lookTexture, humanMaterial, humanMesh, contactMesh, MAX_PEOPLE } from './human.js';
 import { SHORT, SEAT } from './clips.js';
 import { person, writeLook } from './wardrobe.js';
 import { hash } from './roles.js';
 import { Extras } from './extras.js';
 import { act, gaze, mouth } from './rozmowa.js';
-import { clipOf, styleOf, traits } from './chody.js';
+import { clipOf, wantOf, styleOf, traits } from './chody.js';
+import { jest, SPIS } from './nagrania.js';
+import { postoj } from './zachowania.js';
 import { Dropped } from './upuszczone.js';
 import { seatLift } from './siedziska.js';
 import { leapPose, startle } from './odskok-widok.js';
@@ -26,7 +28,7 @@ export class People {
     for (const m of this.sets[0]) m.castShadow = false; for (const m of this.sets[1]) { m.onBeforeShadow = () => { m.geometry.instanceCount = m.own + m.extra; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.own; }; }
     this.contact = contactMesh(256); this.contact.userData.place = 'both'; scene.add(this.contact);
     this.extras = new Extras(scene);
-    this.sets[2][0].onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements, L = Math.hypot(e[8], e[10]) || 1; Object.assign(this.cam, { x: e[12], y: e[13], z: e[14], fx: -e[8] / L, fz: -e[10] / L, flat: L, k: Math.tan((c.fov * Math.PI) / 360) * c.aspect, ready: true }); };
+    this.sets[2][0].onBeforeRender = (r, s, c) => { this.gl = r; const e = c.matrixWorld.elements, L = Math.hypot(e[8], e[10]) || 1; Object.assign(this.cam, { x: e[12], y: e[13], z: e[14], fx: -e[8] / L, fz: -e[10] / L, flat: L, k: Math.tan((c.fov * Math.PI) / 360) * c.aspect, ready: true }); };
   }
   add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
   // Postać z cudzym wierszem wyglądu: pasażerowie dzielą wspólną garderobę i nie zajmują miejsca w teksturze.
@@ -34,7 +36,7 @@ export class People {
   dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, tylko z ?postacie=nowe
   // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
   update() {
-    const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; const C = this.cam; this.extras.begin();
+    const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; const C = this.cam; this.extras.begin(); nagrania().tick(this.gl);
     for (const h of this.hooks) h(dt, t, C);
     const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array, N = this.nowe, late = N?.wait.size > 0; let g = 0; N?.begin();
     for (const a of this.actors) {
@@ -74,6 +76,9 @@ export function stride(a, dt) {
     if (v < 0.3 && Math.abs(a.swing ?? 0) > 0.7) { a.gait = Math.min(a.gait, 1.45); a.f += dt * 0.55; } } // obrót w miejscu: drobi nogami
   const full = rowOf(a.clip, a.f); if (a.gait <= 1) { a.rowA = full; a.rowB = full + c.low; a.mix = a.gait; } else { a.rowA = full + c.low; a.rowB = rowOf(a.rest, worldUniforms.uTime.value / CLIPS[a.rest].dur + a.shift); a.mix = a.gait - 1; }
 }
+// Nagrany chód zastępuje ruch z clips.js, gdy klatki już doszły, a zmiany nie widać: z daleka albo na postoju.
+const swap = (a, d) => { if (a.want && jest(a.want) && (d > 70 || a.gait >= 2)) { if (!a.lost) a.clip = a.want; a.want = null; } if (a.postoj && a.gait < 1 && jest(a.postoj) && !a.talk && !a.play) { a.okno = a.calm; a.calm = a.postoj; a.postoj = null; } }; // postawa na postoju zmienia się w marszu, bo wtedy jej nie widać
+const rzecz = (a, pace) => { if (pace > 1.5) return; if (a.clip === 'walkCall' && SPIS.has('sCallR')) a.want = 'sCallR'; else if (a.clip === 'walkPocket' && SPIS.has('sPocket')) { a.want = 'sPocket'; if (SPIS.has('sPocketS')) a.postoj = 'sPocketS'; } };
 const walker = (x) => ({ live: false, x: 0, y: 0, z: 0, ang: 0, f: x, shift: x, speed: 1, pace: 1.3, gait: 0, mix: 0, rowA: 1, rowB: 1, px: 0, pz: 0, rest: 'idle', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, walk: null, open: 0, smile: 0, brow: 0 });
 
 const GRIP = { push: 4, leash: 8, trolley: 8 }, CALM = { push: 'pushStand', trolley: 'tow', leash: 'leashStand', walkPhone: 'phone', walkCall: 'call', walkBag: 'bag' };
@@ -87,8 +92,8 @@ export class Crowd {
       const opt = { age: p.age, woman: w }; opt.with = clip === 'walkPhone' || clip === 'walkCall' ? ['phone'] : clip === 'walkCup' ? [hash(s, 8) < 0.45 ? 'ice' : 'cup'] : clip === 'walkBag' ? ['tote'] : role === 'trolley' ? ['trolley'] : role === 'sack' ? ['sack'] : [];
       opt.without = ['hands', 'push', 'leash', 'walkPocket', 'trolley', 'walkTalk'].includes(clip) ? ['tote'] : clip === 'walkBag' ? ['backpack', 'cross'] : []; if (role === 'sack') opt.without = ['cross'];
       a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt)); a.style = null; p.carry = clip === 'walkPhone' ? 'phone' : clip === 'walkCup' ? 'cup' : null;
-      const manner = (b, seed, own, not = null) => { const k = b.who.slots, st = styleOf(seed, { woman: !!b.who.woman, age: own ? p.age : b.who.age, old, pace: p.pace, pack: k.has(SLOT.backpack), bag: k.has(SLOT.tote) || k.has(SLOT.cross), dressy: k.has(SLOT.dress) || k.has(SLOT.skirt) || k.has(SLOT.jacket), not }); b.clip = clipOf(st, b.who.woman); b.style = st; };
-      if (['old', 'brisk', 'stroll', 'walkW', 'walkM'].includes(a.clip)) manner(a, s, true); Object.assign(a, traits(s, a.style)); if (a.style === 'plecak' || a.style === 'turysta') a.grip = 0;
+      const manner = (b, seed, own, not = null) => { const k = b.who.slots, st = styleOf(seed, { woman: !!b.who.woman, age: own ? p.age : b.who.age, old, pace: p.pace, pack: k.has(SLOT.backpack), bag: k.has(SLOT.tote) || k.has(SLOT.cross), dressy: k.has(SLOT.dress) || k.has(SLOT.skirt) || k.has(SLOT.jacket), not }); b.clip = clipOf(st, b.who.woman); b.want = wantOf(st, b.who.woman); b.style = st; b.postoj = postoj(seed, { woman: !!b.who.woman, old, age: own ? p.age : b.who.age, bag: k.has(SLOT.backpack) || k.has(SLOT.tote) || k.has(SLOT.cross) }, b.want); };
+      if (['old', 'brisk', 'stroll', 'walkW', 'walkM'].includes(a.clip)) manner(a, s, true); else rzecz(a, p.pace); Object.assign(a, traits(s, a.style)); if (a.style === 'plecak' || a.style === 'turysta') a.grip = 0;
       if (p.gap) {
         const m = (a.mate = this.pool.add(walker(hash(s, 11)))), kid = role === 'kid', left = p.hold || kid; m.right = left || hash(s, 18) < 0.5; m.pace = p.pace; m.clip = kid ? 'kid' : p.hold ? 'handsL' : old ? 'old' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM'; m.calm = m.rest = 'idle';
         this.pool.dress(m, person(hash(s, 13), kid ? { age: 0.1, without: ['tote'] } : { age: clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), woman: hash(s, 15) < 0.75 ? !w : w, without: left ? ['tote', 'cross'] : [] }));
@@ -114,7 +119,7 @@ export class Crowd {
       const h = m ? a.half * side : 0, face = m && chat ? side * 1.05 : 0; a.face = (a.face ?? 0) + (face - (a.face ?? 0)) * Math.min(1, dt * 2.5);
       a.x = p.x + s * h; a.z = p.z - c * h; a.y = p.y || 0; a.ang = p.ang - a.face; if (deep) { a.px = a.x - c * p.v * dt; a.pz = a.z - s * p.v * dt; } // krok po podłodze, bez drogi pojazdu
        const fresh = Math.hypot(a.x - a.px, a.z - a.pz) > 2; if (fresh) { a.px = a.x; a.pz = a.z; a.speed = p.v; a.gait = 0; }
-      a.fix = !!(p.goal?.seat || a.sit); a.rest = chat && m ? 'talk' : look && a.calm === 'idle' ? 'window' : a.calm; a.glide = true; stride(a, dt); a.x += a.ox; a.z += a.oz; const d = Math.hypot(a.x - C.x, a.z - C.z);
+      a.fix = !!(p.goal?.seat || a.sit); a.rest = chat && m ? 'talk' : look && (a.okno ?? a.calm) === 'idle' ? 'window' : a.calm; a.glide = true; stride(a, dt); a.x += a.ox; a.z += a.oz; const d = Math.hypot(a.x - C.x, a.z - C.z); if (a.want || a.postoj) swap(a, d); if (m && (m.want || m.postoj)) swap(m, d);
       if (p.goal?.seat || a.sit) this.sitting(a, p, c, s, dt);
       if (m) {
         if (d > 170) { m.live = false; continue; } m.swing = p.turn; m.ang = p.ang + a.face; m.x = p.x - s * h - c * a.back; m.z = p.z + c * h - s * a.back; m.y = a.y; if (deep) { m.px = m.x - c * p.v * dt; m.pz = m.z - s * p.v * dt; } m.rest = chat ? 'listen' : look ? 'hip' : m.calm; if (fresh || !m.live) { m.px = m.x; m.pz = m.z; m.speed = p.v; m.gait = 0; } m.live = true; m.fix = a.fix; m.glide = true; stride(m, dt); m.x += m.ox; m.z += m.oz;

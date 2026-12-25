@@ -7,6 +7,7 @@ import { yardSolids } from './podworka.js';
 import { fountainSolids } from './fountains.js';
 import { boxGrid } from '../geo/grid.js';
 import { bounds, distToSegment, inPolygon } from '../geo/polygon.js';
+import { BOWLS, BOWL, DEPTH, FRAME, toWorld } from '../landmarks/patelnia.js';
 import { MEBLE, onPlac } from '../landmarks/plac-meble.js';
 import { TRIBUNE, TRYB } from '../landmarks/muzeum-sztuki.js';
 import { PAVING, SLABS } from '../landmarks/decor/plac-centralny-dane.js';
@@ -83,6 +84,9 @@ export function plantCity(city) {
     const q = hash(x, z), px = x + q * 0.5, pz = z + hash(z, x) * 0.5, patch = Math.sin(px * 0.9 + Math.sin(pz * 0.7) * 2) + Math.sin(pz * 1.1 + px * 0.3); if (patch < -0.9 || !inPolygon(px, pz, rings)) continue;
     add(patch > 0.95 ? 2 : 0, px, pz, Math.floor(hash(Math.round(px / 2.4), Math.round(pz / 2.4)) * 4), q, 0.72 + 0.5 * ((q * 7.3) % 1), FREE);
   }
+  // Okrągłe donice na dnie Patelni: w środku wysokie trawy, dookoła byliny, przy brzegu niższe.
+  if (city.tiles[`${Math.floor(FRAME.x / city.tileSize)},${Math.floor(FRAME.z / city.tileSize)}`]) BOWLS.forEach(([u, v], b) => { const y = BOWL.y - DEPTH + 0.01; for (const [n, r, kind, size] of [[1, 0, 2, 1.15], [5, 0.34, 2, 0.95], [8, 0.56, 0, 0.92], [13, 0.80, 0, 0.66]]) for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.2832 + r * 3 + b, q = hash(u + i * 1.7, v + r * 9), [x, z] = toWorld(u + Math.cos(a) * r, v + Math.sin(a) * r); PLANTS[kind].push(x, z, (b + (i % 5 === 0 ? 1 : 0) + (r > 0.7 ? 2 : 0)) % 4, q, size * (0.88 + 0.24 * q), y); } });
   // Trybuna honorowa: donice i pnącza na ścianie od Marszałkowskiej, w osiach trybuny.
   if (!city.tiles[`${Math.floor(TRIBUNE.x / city.tileSize)},${Math.floor(TRIBUNE.z / city.tileSize)}`]) return;
   for (const [a, b, c, d, y] of TRYB.beds) for (let u = a + 0.62; u < b - 0.5; u += 0.46) for (let v = Math.min(c + 0.55, (c + d) / 2); v < d - 0.38; v += 0.46) { const q = hash(u, v), [x, z] = onPlac(u + (q - 0.5) * 0.12, v + (hash(v, u) - 0.5) * 0.12); PLANTS[q > 0.7 ? 2 : 0].push(x, z, Math.floor(hash(Math.round(u / 2), y) * 4), q, 0.62 + 0.26 * ((q * 7.3) % 1), y + 0.02); }
@@ -95,7 +99,7 @@ export function plantCity(city) {
 // Rośliny, które łamią regułę, w podanych listach (domyślnie w mieście): [{ why, kind, x, z }].
 export function strayPlants(city, lists = PLANTS) {
   const { at } = roomFinder(city), out = [];
-  lists.forEach((l, kind) => { for (let i = 0; i < l.length; i += 6) { const [x, z, , , s, y] = l.slice(i, i + 6); if (y > FREE || (kind === 1 && y === FREE)) continue; // donice i pnącza trybuny
+  lists.forEach((l, kind) => { for (let i = 0; i < l.length; i += 6) { const [x, z, , , s, y] = l.slice(i, i + 6); if (y < 0 || y > FREE || (kind === 1 && y === FREE)) continue; // donice Patelni i trybuny, pnącza
     const r = at(x, z), why = r.edge < 0 ? 'poza rabatą' : r.edge + OVER + 0.02 < HALF[kind] * s ? 'wystaje za brzeg rabaty' : r.thing + OVER + 0.02 < HALF[kind] * s ? `za blisko: ${r.what}` : null; if (why) out.push({ why, kind, x: +x.toFixed(1), z: +z.toFixed(1) }); } });
   return out;
 }

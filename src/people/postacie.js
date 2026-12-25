@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { SLOT as S } from './body.js';
 import { J, ROW } from './rig.js';
-import { clipTexture, MAX_PEOPLE } from './human.js';
+import { clipTexture, COLS, MAX_PEOPLE } from './human.js';
 import { MODELE, KSZTALTY, NA_PATELNI } from './postacie-spis.js';
 import { person } from './wardrobe.js';
 import { hash } from './roles.js';
@@ -13,9 +13,9 @@ import { worldUniforms } from '../world/shared.js';
 import { compile } from '../world/shaders.js';
 
 const ROOM = 10, EACH = 4, KEEP = [S.backpack, S.tote, S.cross, S.phone, S.cup, S.ice, S.sack, S.trolley], K = KSZTALTY.length, F = (v) => v.toFixed(4);
-const VERT = (near, shade) => `attribute vec4 aBone, aWeight, aMeta, iA, iB, iFx, iTurn, iMouth; attribute float iId; uniform sampler2D tBones, tLook; uniform float uRows; uniform vec4 uInfo[${MODELE.length}]; ${near ? 'uniform highp sampler2D tFace; uniform float uTime;' : ''}
+const VERT = (near, shade) => `attribute vec4 aBone, aWeight, aMeta, iA, iB, iFx, iTurn, iMouth; attribute float iId; uniform sampler2D tBones, tLook; uniform float uRows, uCols; uniform vec4 uInfo[${MODELE.length}]; ${near ? 'uniform highp sampler2D tFace; uniform float uTime;' : ''}
   varying vec2 vMapa; varying vec4 vMeta; ${shade ? '' : 'varying vec3 vTop, vLow; varying vec4 vZ; varying float vIn;'} vec3 pN;
-  vec4 bx(float x, float row){ return textureLod(tBones, vec2((x + .5) / ${ROW}., row / uRows), 0.); }
+  vec4 bx(float x, float row){ float y = row / uRows, q = floor(y); return textureLod(tBones, vec2((x + .5 + q * ${ROW}.) / (${ROW}. * uCols), y - q), 0.); }
   void bone(float b, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < .004) return; float k = iB.z, x = b * 3.; vec4 a = bx(x, iB.x), c = bx(x + 1., iB.x), d = bx(x + 2., iB.x); if (k > .004) { a = mix(a, bx(x, iB.y), k); c = mix(c, bx(x + 1., iB.y), k); d = mix(d, bx(x + 2., iB.y), k); } r0 += w * a; r1 += w * c; r2 += w * d; }
   ${near ? `void ksztalt(int k, float w, inout vec3 p){ if (abs(w) > .004) p += w * texelFetch(tFace, ivec2(gl_VertexID, int(aMeta.z + .5) * ${K} + k), 0).xyz; }` : ''}
   vec4 wyglad(int k){ return texelFetch(tLook, ivec2(k, int(iId + .5)), 0); }
@@ -77,7 +77,7 @@ export class Postacie {
     // Kształty twarzy: wiersz = model × kształt, kolumna = numer wierzchołka.
     const wide = Math.max(...info.modele.map((m) => m.lod[0].fv)), face = new Uint16Array(wide * 4 * MODELE.length * K); info.modele.forEach((m, i) => m.lod[0].face.forEach(([o, s], k) => { const a = new Int8Array(buf, at + o, m.lod[0].fv * 3); for (let v = 0; v < m.lod[0].fv; v++) for (let c = 0; c < 3; c++) face[((i * K + k) * wide + v) * 4 + c] = THREE.DataUtils.toHalfFloat((a[v * 3 + c] / 127) * s); }));
     const tFace = new THREE.DataTexture(face, wide, MODELE.length * K, THREE.RGBAFormat, THREE.HalfFloatType); tFace.needsUpdate = true; const clips = clipTexture(), v4 = (f) => ({ value: MODELE.map((m, i) => new THREE.Vector4(...f(m, info.modele[i]))) });
-    const U = { tBones: { value: clips }, uRows: { value: clips.image.height }, tLook: { value: this.pool.look }, tFace: { value: tFace }, tKolor: { value: kolor }, tRzezba: { value: rzezba }, uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps, uInfo: v4((m, q) => [...q.mean, (m.gora ? 1 : 0) + (m.dol ? 2 : 0) + (m.nogi ? 4 : 0), q.lod[0].fv]), uSkora: v4((m, q) => [...q.skin, m.kraj]) }, mats = [materials(U, true), materials(U, false)];
+    const U = { tBones: { value: clips }, uRows: { value: clips.image.height }, uCols: { value: COLS }, tLook: { value: this.pool.look }, tFace: { value: tFace }, tKolor: { value: kolor }, tRzezba: { value: rzezba }, uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps, uInfo: v4((m, q) => [...q.mean, (m.gora ? 1 : 0) + (m.dol ? 2 : 0) + (m.nogi ? 4 : 0), q.lod[0].fv]), uSkora: v4((m, q) => [...q.skin, m.kraj]) }, mats = [materials(U, true), materials(U, false)];
     this.sets = [0, 1, 2].map((lod) => info.modele.map((m, i) => this.mesh(m.lod[lod], buf, at, mats[lod ? 1 : 0], `postacie ${MODELE[i].id}-${lod}`)));
     this.meshes = this.sets.flat(); this.pool.scene.add(...this.meshes); for (const t of [kolor, rzezba, tFace]) { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); } await compile(renderer, [this.sets[0][0], this.sets[1][0]], camera, this.pool.scene, target); for (const m of this.meshes) m.visible = false; this.on = true; return this;
   }

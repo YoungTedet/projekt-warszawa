@@ -24,7 +24,7 @@ Odtworzenie: `node scripts/deska-ruch.mjs <katalog z plikami 134_*.bvh>`.
 
 ### Przechodnie, stojący i siedzący
 
-Pełna lista (nagranie i nazwa ruchu): `scripts/ruch-spis.txt`; wiersze „odpada po obejrzeniu” nie są w grze. Składanie: `node scripts/ruch.mjs buduj` z plików `robocze/ruch/cmu/*.bvh`; wynik: `public/ruchy/klipy.bin` i `src/people/nagrania-spis.js`.
+Pełna lista (nagranie i nazwa ruchu): `scripts/ruch-spis.txt`; wiersze „odpada po obejrzeniu” nie są w grze. Składanie: `node scripts/ruch.mjs buduj` z plików `robocze/ruch/{cmu,100style,quaternius1,quaternius2}`; wynik: `public/ruchy/klipy.bin` i `src/people/nagrania-spis.js`.
 
 Przeróbka: przeniesienie na szkielet gry (`scripts/bvh.mjs`), wycięcie pętli o podobnym początku i końcu, przyklejenie stóp, ustawienie kolan przy prawie prostych nogach, odsunięcie dłoni od ciała, zapis po 51 liczb na klatkę.
 
@@ -33,3 +33,15 @@ Sprawdzone gotowe narzędzia: `BVHLoader` z three.js czyta te pliki, ale nie zas
 ### Przejścia między ruchami deskorolkarza
 
 Wygaszanie różnicy zamiast sprężyn (inertialization): wzór na tłumienie krytyczne z `spring.h`, Daniel Holden, github.com/orangeduck/Motion-Matching, licencja MIT. Zapisany na nowo w `Springs.follow` w `src/skate/rider.js`; plików projektu nie dołączamy.
+
+## 100STYLE
+
+- Autorzy: Ian Mason, Sebastian Starke, Taku Komura. Strona: ianxmason.github.io/100style, pliki: zenodo.org/records/8127870. Licencja CC BY 4.0 (creativecommons.org/licenses/by/4.0), sprawdzona 24.12.2026 w opisie zbioru na Zenodo.
+- Pobrane 25.12.2026 pojedyncze pliki (28 z 810 nagrań, ok. 88 MB z 1,5 GB) narzędziem `robocze/zachowania/narzedzia/zip_zasieg.py`.
+- W grze: chód i stanie z rękami w kieszeniach, za plecami i założonymi, rozmowa przez telefon, starsza osoba, ciężki, dumny i pospieszny krok, ręce na biodrach, patrzenie w górę (klipy `s…` w `scripts/ruch-spis.txt`). Ruch przycięty, zapętlony i przeniesiony na nasz szkielet.
+
+## Quaternius, Universal Animation Library 1 i 2
+
+- Autor: Quaternius (quaternius.com). Licencja CC0, sprawdzona w `License.txt` w obu paczkach. Pobrane 25.12.2026 z opengameart.org (wersje Standard, 25 MB).
+- W grze: rozmowa z gestami na stojąco i na siedząco, telefon, siedzenie, kciuk w górę (klipy `q…`).
+- Paczka 1 ma inne nazwy kości, więc przed przeróbką zmieniliśmy je w kopii pliku GLB.

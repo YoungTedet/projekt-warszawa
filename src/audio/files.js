@@ -32,7 +32,6 @@ export const FILES = {
   'toczenie:beton': {"list": ["toczenie-beton.mp3"], "dl": 7.0, "v": 5, "gain": 1.0},
   'toczenie:granit': {"list": ["toczenie-granit.mp3"], "dl": 6.0, "v": 5, "gain": 1.0},
   'toczenie:plyty': {"list": ["toczenie-plyty.mp3"], "dl": 6.0, "v": 5, "gain": 1.0},
-  'toczenie:asfalt': {"list": ["toczenie-asfalt.mp3"], "dl": 6.0, "v": 5, "gain": 1.0},
   'pop': {"list": ["pop-1.mp3", "pop-2.mp3", "pop-3.mp3", "pop-4.mp3", "pop-5.mp3", "pop-6.mp3", "pop-7.mp3", "pop-8.mp3"], "gain": 1.15},
   'land': {"list": ["land-1.mp3", "land-2.mp3", "land-3.mp3", "land-4.mp3", "land-5.mp3", "land-6.mp3", "land-7.mp3", "land-8.mp3", "land-9.mp3"], "gain": 1.25},
   'catch': {"list": ["catch-1.mp3", "catch-2.mp3", "catch-3.mp3"], "gain": 1.1},

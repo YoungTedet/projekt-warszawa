@@ -5,7 +5,7 @@ import earcut from 'earcut';
 import { NOISE } from '../../world/noise.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { Carver } from './rzezbiarz.js';
-import { FRAME, DEPTH as D, EAST, SOUTH, WEST, RAMPWALL, FRONT, GATE, HOLES, STAIRS, SIDES, TUBES, PAVILION, FACE, LIFTS, CABIN, BOARD, METROS, shaft, toWorld } from '../patelnia.js';
+import { BOWLS, BOWL, FRAME, DEPTH as D, EAST, SOUTH, WEST, RAMPWALL, FRONT, GATE, HOLES, STAIRS, SIDES, TUBES, PAVILION, FACE, LIFTS, CABIN, BOARD, METROS, shaft, toWorld } from '../patelnia.js';
 import { PAVILION_WELLS } from '../../underground/metro-plan.js'; // otwory w posadzce nad schodami pawilonu
 import { signedArea } from '../../geo/polygon.js';
 import { STATION_DRAWN as OPEN } from '../../underground/plan.js'; // OPEN: wnętrza rysuje stacja, tu zostaje to, co widać z zewnątrz
@@ -175,7 +175,7 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
     for (let k = 0; k < 6; k++) T.wall([u0 - 0.15, 0.6 + k * 2.3], [u0 - 0.15, 2.4 + k * 2.3], y - 0.47, y - 0.03, CELL.white, 0.02, 0.02, 0, 0.1); for (const [u, v] of [[-1, 4], [2.6, 9]]) { c.box(u - 0.7, u + 0.7, v - 0.5, v + 0.5, y, y + 0.7, 0xb9bbbb); } }
   for (const [u, v] of [[5.6, 40.6], [-8, 37.2], [-21.8, 26.5], [21.6, 16], [6.4, 15.4]]) bin(u, v, -D);
   // Ławy wokół donic i słupy informacyjne na środku.
-  for (const [u, v] of [[-6, 23], [8, 27]]) { c.lathe(u, v, [[1.25, -D], [1.25, -D + 0.42], [1.7, -D + 0.42], [1.7, -D + 0.5], [1.1, -D + 0.5], [1.05, -D + 0.75], [0.95, -D + 0.75], [0.9, -D + 0.62], [0.01, -D + 0.62]], 28, 0xbdb7aa); for (let k = 0; k < 90; k++) { const a = k * 2.4, r = 0.88 * Math.sqrt(((k * 37) % 90) / 90), x = u + Math.cos(a) * r, z = v + Math.sin(a) * r, h = 0.25 + ((k * 7) % 11) * 0.035, g = [0x4d6b34, 0x5f7f3d, 0x3f5c30][k % 3]; for (const q of [a, a + 1.5]) c.face([[x - Math.cos(q) * 0.13, -D + 0.6, z - Math.sin(q) * 0.13], [x + Math.cos(q) * 0.13, -D + 0.6, z + Math.sin(q) * 0.13], [x + Math.cos(q) * 0.05, -D + 0.6 + h, z + Math.sin(q) * 0.05], [x - Math.cos(q) * 0.05, -D + 0.6 + h, z - Math.sin(q) * 0.05]], k % 7 ? g : [0xc0507a, 0xe3c04a, 0xe9e3dc][k % 3], [-Math.sin(q), 0.6, Math.cos(q)]); } }
+  for (const [u, v] of BOWLS) { c.lathe(u, v, [[1.25, -D], [1.25, -D + 0.42], [1.7, -D + 0.42], [1.7, -D + 0.5], [1.1, -D + 0.5], [1.05, -D + 0.75], [0.95, -D + 0.75], [0.95, -D + 0.6]], 28, 0xbdb7aa); c.lathe(u, v, [[BOWL.r, -D + BOWL.y], [0.01, -D + BOWL.y]], 28, 0x33281e); }
 
   // Poziom ulicy: wieże wind z różowobeżowych płytek, billboard na niebieskiej kratownicy, świetliki.
   const tiled = (u0, u1, v0, v1, y0, y1) => { const nu = Math.round((u1 - u0) / 0.42), nv = Math.round((v1 - v0) / 0.42), ny = Math.round((y1 - y0) / 0.42), tone = (i, j, s) => { const k = ((i * 7 + j * 13 + s * 5) % 9) / 9; return [0.52 + k * 0.05, 0.44 + k * 0.045, 0.38 + k * 0.04]; }, G = 0.012;

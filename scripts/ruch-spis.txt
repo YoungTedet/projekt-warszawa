@@ -1,0 +1,271 @@
+# id | nagranie CMU (albo plik#animacja) | chod, stoi, siedzi, raz | nazwa po polsku | opcje: od= do= min= max= (sekundy) n= (klatki) mimo
+# --- idący ---
+nWalk | 07_01 | chod | zwykły krok
+nSlow | 07_04 | chod | powolny krok
+nFast | 07_12 | chod | szybki krok
+# odpada po obejrzeniu: nLong | 08_07 | chod | wydłużony krok
+nCasual | 104_19 | chod | swobodny krok
+# odpada po obejrzeniu: nStern | 104_28 | chod | surowy, wyprostowany
+nAttitude | 104_44 | chod | pewny siebie
+nBrisk | 82_12 | chod | wesoły, szybki krok
+nLazy | 82_10 | chod | przygaszony krok
+nJog | 09_01 | chod | bieg
+nJog2 | 16_35 | chod | trucht
+nRun | 35_17 | chod | bieg do tramwaju
+# odpada po obejrzeniu: nCarry | 111_36 | chod | niesie pudło
+nSuitcase | 70_01 | chod | ciężka walizka w ręce
+nClumsyC | 142_02 | chod | niezdarny
+# odpada po obejrzeniu: nChild | 142_01 | chod | dziecinny krok
+nCool | 142_04 | chod | luzacki
+nSad | 142_05 | chod | przygnębiony
+nElder | 142_08 | chod | pogodny krok
+# odpada po obejrzeniu: nJoy | 142_09 | chod | radosny
+nKnee | 142_13 | chod | rozluźniony
+nRelax | 142_12 | chod | boli ją lewe kolano
+nRush | 142_14 | chod | spieszy się
+nSad2 | 142_15 | chod | smutny
+nShy | 142_19 | chod | nieśmiały
+nDrunk | 91_09 | chod | chwiejny
+nDepr | 91_14 | chod | ospały
+nTooCool | 91_12 | chod | przesadnie luzacki
+# odpada po obejrzeniu: nLimp | 91_16 | chod | utyka
+nQuick2 | 91_17 | chod | szybki, nerwowy
+nMacho | 91_33 | chod | macho
+nPairA | 20_02 | chod | idą równo, osoba A
+nPairB | 21_02 | chod | idą równo, osoba B
+# odpada po obejrzeniu: nHandA | 22_08 | chod | za rękę, osoba A
+# odpada po obejrzeniu: nHandB | 23_08 | chod | za rękę, osoba B
+nGhetto | 137_24 | chod | kołyszący krok
+# --- stojący ---
+nIdle1 | 111_28 | stoi | stoi spokojnie
+nShift | 139_02 | stoi | przestępuje z nogi na nogę | min=3
+nPhoneUp | 79_36 | raz | odbiera telefon
+nDial | 79_37 | stoi | wybiera numer | min=2 od=1
+nCold | 79_68 | stoi | marznie | min=3 od=1
+nLaugh1 | 79_70 | raz | śmieje się
+# odpada po obejrzeniu: nLaugh2 | 13_14 | stoi | zanosi się śmiechem | od=2
+# odpada po obejrzeniu: nLaugh3 | 14_17 | stoi | śmiech na całe ciało | od=2
+# odpada po obejrzeniu: nSadStand | 79_71 | stoi | smuci się | min=3 od=1
+nUpset | 79_74 | stoi | zdenerwowany | min=3 od=1
+# odpada po obejrzeniu: nFilm | 79_78 | stoi | nagrywa film | min=4 od=1
+nMusic | 79_79 | raz | zakłada słuchawki
+nPalm | 79_80 | stoi | pisze na telefonie | min=3 od=1.5
+nComb | 79_84 | stoi | poprawia włosy | min=2.5 od=1
+# odpada po obejrzeniu: nJacket | 79_23 | raz | wkłada kurtkę
+nSmoke | 80_28 | raz | pali i popija
+nSandwich | 79_15 | raz | je kanapkę
+nDrink | 79_38 | raz | pije
+nEat | 80_24 | stoi | je na stojąco | min=5 od=1
+# odpada po obejrzeniu: nTeach | 80_14 | stoi | tłumaczy ręką | min=5 od=1
+nArgue | 80_48 | stoi | kłóci się | min=4 od=1
+nPay | 80_06 | raz | płaci
+nTalkA | 18_08 | stoi | rozmowa, osoba A | min=6 od=1
+nTalkB | 19_08 | stoi | rozmowa, osoba B | min=6 od=1
+# odpada po obejrzeniu: nPoint | 13_27 | stoi | pokazuje drogę | od=2 min=4
+nWave1 | 111_37 | raz | macha
+nWave2 | 143_25 | raz | macha na pożegnanie
+# odpada po obejrzeniu: nWave3 | 141_16 | raz | macha szeroko
+nShrug | 111_25 | raz | wzrusza ramionami
+nStretch | 111_32 | raz | przeciąga się
+nStretch2 | 143_30 | raz | przeciąga się i ziewa
+# odpada po obejrzeniu: nStretch3 | 141_13 | raz | przeciąga się z rozmachem
+nShake | 79_06 | raz | podaje rękę
+# odpada po obejrzeniu: nPickup | 111_17 | raz | podnosi coś z ziemi
+# --- siedzący ---
+nSitA | 18_12 | siedzi | siedzi, rozmowa, osoba A | min=5 od=1
+# odpada po obejrzeniu: nSitB | 19_12 | siedzi | siedzi, rozmowa, osoba B | min=5 od=1
+nSitThink | 74_12 | siedzi | myśliciel | min=1.4 od=0.5
+# --- druga tura ---
+# odpada po obejrzeniu: nBusA | 40_10 | stoi | czeka na autobus | od=3 do=18
+nBusB | 40_10 | stoi | czeka na autobus, rozgląda się | od=18 do=34
+nBusC | 40_10 | stoi | czeka na autobus, znudzony | od=34 do=50
+# odpada po obejrzeniu: nBusD | 40_11 | stoi | czeka, przestępuje | od=3 do=18
+nBusE | 40_11 | stoi | czeka, wypatruje | od=18 do=34
+# odpada po obejrzeniu: nBusF | 40_11 | stoi | czeka, zniecierpliwiony | od=34 do=48
+nWaitA | 137_41 | stoi | czeka cierpliwie | od=1 do=9
+nWaitB | 137_41 | stoi | czeka i się rozgląda | od=15 do=30
+# odpada po obejrzeniu: nWaitC | 137_23 | stoi | czeka, zerka na boki | od=2 do=18
+# odpada po obejrzeniu: nWaitD | 137_23 | stoi | czeka, kręci głową | od=18 do=36
+nWaitE | 137_28 | stoi | czeka, ręce na biodrach | od=2 do=30
+# odpada po obejrzeniu: nWaitF | 137_19 | stoi | czeka dziecinnie | od=2 do=42
+nWaitG | 137_37 | stoi | czeka, kobieta | od=2 do=40
+# odpada po obejrzeniu: nCup1 | 137_21 | stoi | stoi z kubkiem | od=1
+nCup2 | 137_26 | stoi | stoi z kubkiem, pije | od=1
+# odpada po obejrzeniu: nLook1 | 139_01 | raz | schyla się i rozgląda
+# odpada po obejrzeniu: nDirect | 139_25 | raz | tłumaczy drogę
+# odpada po obejrzeniu: nStoryA | 138_12 | stoi | opowiada historię, 1 | od=1
+# odpada po obejrzeniu: nStoryB | 138_15 | stoi | opowiada historię, 2 | od=1
+# odpada po obejrzeniu: nStoryC | 138_18 | stoi | opowiada historię, 3 | od=1
+# odpada po obejrzeniu: nStoryD | 138_21 | stoi | opowiada historię, 4 | od=1
+# odpada po obejrzeniu: nStoryE | 138_25 | stoi | opowiada historię, 5 | od=1
+# odpada po obejrzeniu: nStoryF | 138_29 | stoi | opowiada historię, 6 | od=1
+# odpada po obejrzeniu: nStoryG | 138_33 | stoi | opowiada historię, 7 | od=1
+# odpada po obejrzeniu: nStoryH | 138_37 | stoi | opowiada historię, 8 | od=1
+# odpada po obejrzeniu: nTeach2 | 80_14 | stoi | przemawia | od=6 do=14 min=4
+# odpada po obejrzeniu: nQuarA | 18_10 | stoi | sprzeczka, osoba A | od=1 min=4
+# odpada po obejrzeniu: nQuarB | 19_10 | stoi | sprzeczka, osoba B | od=1 min=4
+nTalkA2 | 18_08 | stoi | rozmowa gestami, osoba A | od=9 min=4
+nTalkB2 | 19_08 | stoi | rozmowa gestami, osoba B | od=9 min=4
+# odpada po obejrzeniu: nShakeA | 18_01 | raz | podchodzi i podaje rękę, osoba A
+# odpada po obejrzeniu: nShakeB | 19_01 | raz | podchodzi i podaje rękę, osoba B
+nShake2 | 80_73 | raz | podaje rękę, 2
+nShake3 | 80_01 | raz | podaje rękę, 3
+nBuy | 79_16 | raz | kupuje coś
+nFeedF | 79_39 | raz | sączy napój
+nCoffee | 79_41 | stoi | sączy kawę | od=1 min=3
+nSoda | 79_40 | raz | pije z puszki
+nBottle | 80_40 | raz | pije z butelki
+nChug | 80_29 | raz | wypija duszkiem
+# odpada po obejrzeniu: nSoup | 79_42 | stoi | je zupę | od=1 min=2.5
+# odpada po obejrzeniu: nSoup2 | 80_33 | stoi | je zupę, 2 | od=2 min=4
+# odpada po obejrzeniu: nEat2 | 79_12 | stoi | je obiad na stojąco | od=1 min=3
+nPhone2 | 80_25 | raz | odbiera telefon, 2
+nDial2 | 80_26 | raz | wybiera numer, 2
+nPhones2 | 80_35 | raz | zakłada słuchawki, 2
+nCap | 79_28 | raz | zakłada czapkę
+nHat | 80_22 | raz | zakłada kapelusz
+# odpada po obejrzeniu: nCoat | 80_15 | raz | wkłada płaszcz
+# odpada po obejrzeniu: nSweater | 79_24 | raz | zapina sweter
+# odpada po obejrzeniu: nBaby | 79_89 | stoi | kołysze niemowlę | od=1 min=3
+# odpada po obejrzeniu: nLaptop | 79_85 | stoi | pisze na stojąco | od=1.5 min=3
+nFreeze | 80_41 | stoi | trzęsie się z zimna | od=1 min=3
+nFreeze2 | 80_42 | stoi | chucha w dłonie | od=1 min=3
+nHappy2 | 79_69 | raz | cieszy się
+nHappy3 | 80_43 | raz | skacze z radości
+nLaugh4 | 80_44 | raz | śmieje się, 2
+nCry | 80_45 | stoi | ociera łzy | od=2 min=4
+# odpada po obejrzeniu: nWindow | 80_50 | stoi | myje witrynę | od=1 min=3
+nWindow2 | 79_44 | stoi | myje okno | od=1 min=3
+# odpada po obejrzeniu: nSweep | 80_61 | stoi | zamiata | od=1 min=2.5
+# odpada po obejrzeniu: nBroom | 80_19 | stoi | zamiata szczotką | od=1 min=2.5
+# odpada po obejrzeniu: nPaint | 79_43 | stoi | maluje ścianę | od=1 min=3
+# odpada po obejrzeniu: nPoster | 79_20 | raz | wiesza plakat
+# odpada po obejrzeniu: nViolin | 79_17 | stoi | gra na skrzypcach | od=1.5 min=3
+nViolin2 | 80_36 | stoi | gra na skrzypcach, 2 | od=1.5 min=3
+# odpada po obejrzeniu: nPiano | 80_70 | stoi | gra na klawiszach | od=1 min=3
+# odpada po obejrzeniu: nDrums | 80_13 | stoi | bębni | od=1 min=3
+nDance | 18_15 | stoi | taniec kaczuchy | od=1 min=3
+# odpada po obejrzeniu: nFrisbee | 79_92 | raz | rzuca frisbee
+nSwat2 | 79_88 | raz | odgania muchę
+nPick2 | 80_08 | raz | podnosi coś z ziemi, 2
+# odpada po obejrzeniu: nComfA | 22_05 | raz | pociesza, osoba A
+# odpada po obejrzeniu: nComfB | 23_05 | raz | pociesza, osoba B
+# odpada po obejrzeniu: nWoundA | 139_19 | chod | ranna noga
+# odpada po obejrzeniu: nWoundB | 139_22 | chod | ciągnie nogę
+nWalk39 | 139_28 | chod | zwykły krok, 2
+nWalk30 | 139_30 | chod | zwykły krok, 3
+# odpada po obejrzeniu: nMarch | 138_01 | chod | maszeruje
+# odpada po obejrzeniu: nMarch2 | 138_06 | chod | maszeruje, 2
+nPace | 143_29 | chod | chodzi tam i z powrotem
+# odpada po obejrzeniu: nGesA | 18_09 | chod | idzie i gestykuluje, osoba A
+nGesB | 19_09 | chod | idzie i słucha, osoba B
+nRelax2 | 142_18 | chod | kobiecy krok
+nNorm | 91_29 | chod | zwykły krok, 4
+nSlow2 | 91_10 | chod | wolny, zmęczony
+nLavish | 91_11 | chod | zamaszysty
+nClumsy | 91_15 | chod | niezdarny, 2
+nCare | 91_18 | chod | ostrożny, rozgląda się
+nShy2 | 91_20 | chod | nieśmiały, 2
+nAchey | 91_21 | chod | obolały
+nCasQ | 91_22 | chod | swobodny, żwawy
+nCool2 | 91_23 | chod | luzacki, 2
+nHurt | 91_24 | chod | boli noga
+nSway | 91_26 | chod | trzyma się za brzuch
+# odpada po obejrzeniu: nWalk74 | 74_01 | chod | zwykły krok, 5
+nWalk82 | 82_09 | stoi | stoi pewnie | min=3
+nStyle1 | 17_01 | chod | idzie zły
+# odpada po obejrzeniu: nStyle5 | 17_05 | chod | idzie zmęczony
+# odpada po obejrzeniu: nStyle6 | 17_06 | chod | idzie zmysłowo
+# odpada po obejrzeniu: nStyle8 | 17_08 | chod | idzie zmysłowo, 2
+nWalk13 | 136_20 | chod | zwykły krok, 6
+# odpada po obejrzeniu: n132a | 132_14 | chod | rozbujany krok
+n132b | 132_29 | chod | sprężysty krok
+n137a | 137_20 | chod | krok nastolatka
+n137b | 137_38 | chod | kobiecy krok, 2
+n137c | 137_42 | chod | mocny krok
+# odpada po obejrzeniu: nChase | 141_23 | chod | żwawy krok
+# siedzący z długich nagrań, po kilka odcinków
+nSit1 | 13_04 | siedzi | siedzi, gestykuluje | od=6 do=14 min=3
+nSit2 | 13_04 | siedzi | siedzi na luzie | od=14 do=23 min=3
+nSit3 | 13_04 | siedzi | siedzi, poprawia się | od=23 do=33 min=3
+nSit4 | 13_05 | siedzi | siedzi, broda na dłoniach | od=6 do=14 min=3
+nSit5 | 13_05 | siedzi | siedzi, pochylony | od=14 do=22 min=3
+nSit6 | 13_05 | siedzi | siedzi, patrzy w bok | od=22 do=30 min=3
+# odpada po obejrzeniu: nSit7 | 13_06 | siedzi | siedzi, wierci się | od=6 do=14 min=3
+# odpada po obejrzeniu: nSit8 | 13_06 | siedzi | siedzi, dłonie razem | od=14 do=22 min=3
+# odpada po obejrzeniu: nSit9 | 13_06 | siedzi | siedzi, wyprostowany | od=22 do=31 min=3
+nSit10 | 14_30 | siedzi | siedzi swobodnie | od=3 do=18 min=2.5
+nSit11 | 14_32 | siedzi | siedzi i się rozgląda | od=3 do=11 min=2.5
+nSit12 | 14_32 | siedzi | siedzi, ręce na kolanach | od=11 do=19 min=2.5
+nSit13 | 114_05 | siedzi | zakłada nogę na nogę | od=0.5 do=7 min=3
+nSit14 | 114_05 | siedzi | siedzi, nogi wyciągnięte | od=7 do=14 min=3
+nSit15 | 22_03 | siedzi | siedzi zgarbiony | min=3
+# odpada po obejrzeniu: nSit16 | 23_03 | siedzi | pociesza siedzącego | min=2
+# odpada po obejrzeniu: nSit17 | 114_16 | siedzi | siedzi nisko | min=2.5
+# trzecia tura: starsi, kubki, rozglądanie, inne tempo chodu
+# odpada po obejrzeniu: nOldWalk | 137_33 | chod | krok starszego człowieka | mimo
+nNormWalk | 137_29 | chod | zwykły krok, 8
+nSlow45 | 132_45 | chod | bardzo wolny krok
+nFast17 | 132_17 | chod | szybki krok, 2
+nShoulders | 132_42 | chod | kołysze ramionami
+nPigeon | 132_39 | chod | stopy do środka
+# odpada po obejrzeniu: nMuscle | 17_08 | chod | krok osiłka | od=2
+nWoundA2 | 139_20 | chod | ranna noga
+nWoundB2 | 139_23 | chod | ciągnie nogę
+# odpada po obejrzeniu: nOldWait | 137_32 | stoi | czeka, starszy człowiek | min=4 mimo
+# odpada po obejrzeniu: nOldCup | 137_30 | stoi | pije z kubka, starszy człowiek | min=4 mimo
+nLadyCup | 137_35 | stoi | pije z kubka, kobieta | min=4
+nManCup | 137_39 | stoi | pije z kubka, mężczyzna | min=4
+nLookA | 139_26 | stoi | rozgląda się | min=3
+nLookB | 139_27 | stoi | rozgląda się, 2 | min=3
+nOldPick | 137_31 | raz | podnosi coś, starszy człowiek
+nNormPick | 137_27 | raz | podnosi coś z ziemi, 3
+nLadyPick | 137_22 | raz | podnosi coś z ziemi, 4
+# 100STYLE (CC BY 4.0): chody z telefonem, z laską, w kieszeniach
+sPocket | 100style/HandsInPockets_FW.bvh | chod | ręce w kieszeniach
+sBack | 100style/ArmsBehindBack_FW.bvh | chod | ręce za plecami
+sFold | 100style/ArmsFolded_FW.bvh | chod | ręce założone
+sCallR | 100style/OnPhoneRight_FW.bvh | chod | rozmawia przez telefon, prawa ręka
+# odpada po obejrzeniu: sCallL | 100style/OnPhoneLeft_FW.bvh | chod | rozmawia przez telefon, lewa ręka
+sOld | 100style/Old_FW.bvh | chod | starsza osoba
+# odpada po obejrzeniu: sCaneR | 100style/WalkingStickRight_FW.bvh | chod | z laską, prawa ręka
+# odpada po obejrzeniu: sCaneL | 100style/WalkingStickLeft_FW.bvh | chod | z laską, lewa ręka
+sHeavy | 100style/Heavyset_FW.bvh | chod | ciężki krok
+sProud | 100style/Proud_FW.bvh | chod | dumny
+# odpada po obejrzeniu: sLookUp | 100style/LookUp_FW.bvh | chod | patrzy w górę na domy
+# odpada po obejrzeniu: sFollow | 100style/Followed_FW.bvh | chod | ogląda się za siebie
+# odpada po obejrzeniu: (poślizg 27 cm na 5 s) sRushed | 100style/Rushed_FW.bvh | chod | w pośpiechu
+# odpada po obejrzeniu: sNeutral | 100style/Neutral_FW.bvh | chod | zwykły krok, 9
+# odpada po obejrzeniu: sSide | 100style/ArmsBySide_FW.bvh | chod | ręce przy ciele
+# odpada po obejrzeniu: sCrowd | 100style/CrowdAvoidance_FW.bvh | chod | przeciska się w tłumie
+sPocketS | 100style/HandsInPockets_ID.bvh | stoi | stoi, ręce w kieszeniach | od=1 min=4 max=8 n=36
+sBackS | 100style/ArmsBehindBack_ID.bvh | stoi | stoi, ręce za plecami | od=1 min=4 max=8 n=36
+sFoldS | 100style/ArmsFolded_ID.bvh | stoi | stoi, ręce założone | od=1 min=4 max=8 n=36
+sCallRS | 100style/OnPhoneRight_ID.bvh | stoi | stoi i rozmawia przez telefon, prawa | od=1 min=4 max=8 n=36
+# odpada po obejrzeniu: sCallLS | 100style/OnPhoneLeft_ID.bvh | stoi | stoi i rozmawia przez telefon, lewa | od=1
+# odpada po obejrzeniu: sOldS | 100style/Old_ID.bvh | stoi | stoi, starsza osoba | od=1
+sAkimboS | 100style/Akimbo_ID.bvh | stoi | stoi, ręce na biodrach | od=1 min=4 max=8 n=36
+# odpada po obejrzeniu: sCaneS | 100style/WalkingStickRight_ID.bvh | stoi | stoi z laską | od=1
+sLookUpS | 100style/LookUp_ID.bvh | stoi | stoi i patrzy w górę | od=1 min=4 max=8 n=36
+# odpada po obejrzeniu: sFollowS | 100style/Followed_ID.bvh | stoi | stoi i ogląda się | od=1
+# odpada po obejrzeniu: sNeutralS | 100style/Neutral_ID.bvh | stoi | stoi zwyczajnie | od=1
+# odpada po obejrzeniu: sProudS | 100style/Proud_ID.bvh | stoi | stoi dumnie | od=1
+# Quaternius, Universal Animation Library 1 i 2 (CC0)
+qTalk | quaternius1/ual.glb#Idle_Talking_Loop | stoi | mówi i gestykuluje | min=1
+# odpada po obejrzeniu: qIdle | quaternius1/ual.glb#Idle_Loop | stoi | stoi, oddycha | min=1
+qSit | quaternius1/ual.glb#Sitting_Idle_Loop | siedzi | siedzi spokojnie | min=1
+qSitTalk | quaternius1/ual.glb#Sitting_Talking_Loop | siedzi | siedzi i mówi | min=1
+# odpada po obejrzeniu: qFormal | quaternius1/ual.glb#Walk_Formal_Loop | chod | elegancki krok
+# odpada po obejrzeniu: qWalk | quaternius1/ual.glb#Walk_Loop | chod | krok
+# odpada po obejrzeniu: qFold | quaternius2/ual.glb#Idle_FoldArms_Loop | stoi | zakłada ręce | min=1
+qRail | quaternius2/ual.glb#Idle_Rail_Loop | stoi | oparty o barierkę | min=1
+qRailCall | quaternius2/ual.glb#Idle_Rail_Call | raz | przy barierce, woła
+qPhone | quaternius2/ual.glb#Idle_TalkingPhone_Loop | stoi | rozmawia przez telefon | min=1
+# odpada po obejrzeniu: qNo | quaternius2/ual.glb#Idle_No_Loop | stoi | kręci głową, nie | min=1
+qYes | quaternius2/ual.glb#Yes | raz | przytakuje
+# CMU: ruchy z listy innych agentów
+# odpada po obejrzeniu: nRelay | 139_09 | raz | podaje coś
+# odpada po obejrzeniu: nGiveA | 22_12 | raz | podaje rzecz, osoba A
+# odpada po obejrzeniu: nGiveB | 23_12 | raz | podaje rzecz, osoba B
+# odpada po obejrzeniu: nTurn104 | 104_13 | chod | zwykły krok, 10
+# odpada po obejrzeniu: nCrowd18 | 18_04 | stoi | wita się | od=1 min=3

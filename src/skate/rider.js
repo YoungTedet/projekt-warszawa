@@ -217,12 +217,12 @@ export class Rider {
     P.footL = legs('L', left); P.footR = legs('R', left === 'F' ? 'K' : 'F');
     // Kolano nogi stojącej na desce nigdy się nie blokuje: prosta noga ciągnęłaby stopę po blacie i wyglądała sztywno. Liczone za sprężynami, z prawdziwych miejsc stóp.
     this.loose = (this.loose ?? 0) + ((roll0 && !s.charging && !s.rev && !man && !this.step ? 1 : 0) - (this.loose ?? 0)) * Math.min(1, dt * 10); if (this.loose > 0.01) { let low = 0; for (const [n, z] of [['L', -0.088], ['R', 0.088]]) { const p = P[`foot${n}`].p, h = add(P.hip, app(euler(P.pelvis), [0, 0, z])), far = Math.hypot(p[0] - h[0], p[2] - h[2]), over = h[1] - p[1] - Math.sqrt(Math.max(0.05, 0.812 ** 2 - far * far)); low = Math.max(low, clamp(S.x[`n${n}`][0] * 4 - 3) * 0.01 * Math.log(1 + Math.exp(clamp(over / 0.01, -20, 20)))); } P.hip[1] -= low * this.loose; }
-    // Trzymająca dłoń jedzie z deską tak samo sztywno jak stopy: nadgarstek nad krawędzią, palce zawinięte pod blat.
+    // Trzymająca dłoń jedzie z deską tak samo sztywno jak stopy: nadgarstek nad krawędzią, palce zawinięte pod blat, kciuk na blacie.
     const e = rel.elements, dir = (x, y, z) => [e[0] * x + e[4] * y + e[8] * z, e[1] * x + e[5] * y + e[9] * z, e[2] * x + e[6] * y + e[10] * z];
     this.hold = null; const arm = (n, k) => {
       const s1 = n === 'L' ? -1 : 1, G = GR?.at.find((q) => (q[0] === 'F') === (k === 'F')), w = G ? ease(clamp(this.grip * 1.25)) : 0; let goal = hands[k], M = null;
       if (G) {
-        const [, x, y, z, ix, iz] = G, d = dir(0.5 * ix, -0.86, 0.5 * iz * sg), f = dir(0.86 * ix, 0.5, 0.86 * iz * sg), c = dir(x, y + 0.01, z * sg).map((v, i) => v + e[12 + i] - d[i] * 0.075); if (grabbed) goal = c; this.hold = { ...this.hold, [n]: c };
+        const [, x, y, z, ix, iz] = G, d = dir(0.5 * ix, -0.86, 0.5 * iz * sg), f = dir(0.86 * ix, 0.5, 0.86 * iz * sg), c = dir(x, y + 0.01, z * sg).map((v, i) => v + e[12 + i] - d[i] * 0.102 - f[i] * 0.012); if (grabbed) goal = c; this.hold = { ...this.hold, [n]: c };
         const Y = d.map((v) => -v), Z = f.map((v) => -v * s1); if (this.grip > 0.6) M = [cross(Y, Z), Y, Z]; const to = q(`h${n}`, goal, grabbed ? 30 : 13.5, 0.7); return { to: to.map((v, i) => lerp(v, c[i], grabbed ? w * w : 0)), pole: [-0.4, -0.3, s1 * 0.8], ...(M ? { handM: M } : { hand: [0.6, 0.3] }) };
       }
       const to = q(`h${n}`, goal, grabbed ? 22 : 13.5, 0.62); return { to: [to[0], to[1] + lagY, to[2]], pole: [-0.55, -0.75, s1 * 0.5], hand: airborne || grind ? [0.12 + 0.12 * Math.sin(T * 3 + s1), 0.5] : [(this.wrist ??= [0.26, 0.26])[s1 < 0 ? 0 : 1] += (0.26 + 0.05 * noise(T * 0.9, 9 + s1) + clamp((S.v[`h${n}`][2] * -0.12 * sg + S.v[`h${n}`][1] * -0.16), -0.3, 0.38) - this.wrist[s1 < 0 ? 0 : 1]) * Math.min(1, dt * 9), 0.32 + 0.1 * noise(T * 0.5, 4 + s1)] }; // luźny nadgarstek: dłoń zostaje za ruchem ręki
