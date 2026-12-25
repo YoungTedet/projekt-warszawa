@@ -6,7 +6,7 @@ import { FOTO_GLSL, fotoUniforms } from './grafiki.js';
 import { ATLAS2, GRID, TOWARY } from '../data/grafiki.js';
 import { NEW_LOOK } from '../look.js';
 import { proba } from './proby.js';
-import { SASH_GLSL, PIPE } from './okna.js';
+import { SASH_GLSL } from './okna.js';
 
 // Towar w lokalach bez witryny z shopfront.js: zdjęcia z drugiego atlasu (3,3 × 2,2 m), dobrane do rodzaju wnętrza. Zanim atlas dojdzie (uTowar = 0), widać ciemne regały.
 const Y = GRID.SYLWETKI, G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
@@ -25,7 +25,7 @@ const STOCK = `
 // aFace (tylko zwykła zabudowa; w siatkach landmarków go nie ma, więc karta podaje zera i działa ścieżka podstawowa):
 //   ściany: x = strona (1 ulica, 2 podwórko, 3 ślepa) + 4·przęsło (0 okno, 1 zakryte lokalem, 2 witryna, 3 drzwi, 4 balkon),
 //           y = epoka + 8·kondygnacje + 512·wykończenie (0 tynk, 1 cegła, 2 piaskowiec, 3 okładzina, 4 tynk w kolorze z OSM), z szerokość przęsła, w wysokość kondygnacji
-//       + 4096, gdy rury spustowe tej ściany mają z bliska siatkę (PIPE_FLAG w okna.js)
+//       + 4096, gdy rury spustowe tej ściany są siatką (PIPE_FLAG w okna.js)
 //   dachy i drobiazgi: x = SURFACE + materiał (1–8 jak ROOF w data/facades.js, 9 cegła, 10 żaluzje, 11 gładkie), y kąt budynku
 export const SURFACE = 32;
 
@@ -205,7 +205,7 @@ ${proba('witryny') ? `    if (wear && n > 0.12 && d < z) { vec2 m = at + D * d; 
     if (door) { W = dw; S = -0.2; H = min(0.86, (era < 1.5 && !yard ? 3.0 : 2.45) / M.y); rec = era < 1.5 ? 0.35 : 0.16; }
     W = min(W, M.x - 0.36); vec2 a = vec2(W * 0.5, (H - S) * M.y * 0.5), c = vec2(0., (H + S) * M.y * 0.5); float y0 = S * M.y, y1 = H * M.y;
     if (cell.y > floors - 0.5) { S = 0.09; H = 0.90; W = M.x - 0.40; rec = 0.10; a = vec2(W * 0.5, (H - S) * M.y * 0.5); c = vec2(0., (H + S) * M.y * 0.5); y0 = S * M.y; y1 = H * M.y; } // okno lukarny
-    float st = door && extra > 0.5 ? (era < 1.5 && !yard ? 0.04 : 0.14) : 0.; if (st > 0.) { y0 = st; a.y = (y1 - y0) * 0.5; c.y = (y1 + y0) * 0.5; } // próg: drzwi zaczynają się nad stopniem
+    float st = door && extra > 0.5 ? (era < 1.5 && !yard ? 0.04 : 0.14) : 0.; if (st > 0.) { y0 = st; a.y = (y1 - y0) * 0.5; c.y = (y1 + y0) * 0.5; } if (st > 0.1) rec = 0.38; // próg: drzwi zaczynają się nad stopniem; stopień leży w niszy, w licu ściany, bo nie ma kolizji
     ${NEW_LOOK ? 'if (!shop && !door && cell.y < floors - 0.5) rec = max(rec * 1.3, 0.17);' : ''}
     bool none = blind || fin > 4.5 || M.x < 1.0 || W < 0.5 || (ground && gr > 0.5 && gr < 1.5) || (yard && era < 5.5 && !door && !stairs && colr > 0.86) || (era > 5.5 && !door && colr > 0.45) || (stairs && !door && cell.y > floors - 1.5);
     float win = none ? 0. : rect(p, c, a, dm), area = none ? 0. : W * (y1 - y0) / (M.x * M.y);
@@ -264,10 +264,10 @@ ${proba('tynk') ? `    plasterWide(wall, mt, s, mw, fin < 0.5 || abs(fin - 4.) <
     }
     // Rury spustowe na granicach przęseł, skrzynki i kratki przy ziemi.
     if (era < 3.5 && M.x > 1. && fin < 4.5 && cell.y < floors - 0.5) {
-      bool real = vFace.y > 4095.5 && extra > 0.5; float id = floor(vBay.x + 0.5), hp = real ? lot(id, s) : h21(vec2(id, 11.) + s * 71.), px = (vBay.x - id) * M.x; // przy szerszym odstępie rur mniej niż przęseł
-      if (hp > (yard ? ${PIPE.yard} : ${PIPE.street})) { float r = 0.062, pipe = 1. - smoothstep(r - dm.x * 0.5, r + dm.x * 0.5, abs(px)), q = clamp(px / r, -1., 1.), joint = step(fract(y / 2.1), 0.025);
-        wall *= 1. - 0.30 * mid * band(px, r, r + 0.09, dm.x); if (real) pipe *= smoothstep(38., 55., length(vWPos - cameraPosition)); // bliżej stoi rura z siatki
-        wall = mix(wall, vec3(0.30, 0.31, 0.32) * ((real ? lot(id + ${PIPE.tone}., s) : fract(hp * 77.)) > 0.5 ? 1. : 0.55) * (0.62 + 0.55 * sqrt(max(0., 1. - q * q)) - 0.22 * q + 0.3 * joint), pipe * mid); }
+      float id = floor(vBay.x + 0.5), hp = h21(vec2(id, 11.) + s * 71.), px = (vBay.x - id) * M.x; // przy szerszym odstępie rur mniej niż przęseł
+      if (hp > (yard ? 0.80 : 0.94) && !(vFace.y > 4095.5 && extra > 0.5)) { // malowana tylko tam, gdzie nie ma prawdziwej
+        float r = 0.062, pipe = 1. - smoothstep(r - dm.x * 0.5, r + dm.x * 0.5, abs(px)), q = clamp(px / r, -1., 1.), joint = step(fract(y / 2.1), 0.025);
+        wall *= 1. - 0.30 * mid * band(px, r, r + 0.09, dm.x); wall = mix(wall, vec3(0.30, 0.31, 0.32) * (fract(hp * 77.) > 0.5 ? 1. : 0.55) * (0.62 + 0.55 * sqrt(max(0., 1. - q * q)) - 0.22 * q + 0.3 * joint), pipe * mid); }
     }
     if (yard && ground && colr > 0.66 && gr < 0.5 && M.x * 0.5 - 0.80 > (none ? -9. : a.x)) { // skrzynka elektryczna albo gazowa
       vec2 bc = vec2(M.x * 0.5 - 0.42, 1.15), bh = colr > 0.8 ? vec2(0.24, 0.32) : vec2(0.30, 0.42); float bx = rect(p, bc, bh, dm); vec3 k = colr > 0.8 ? vec3(0.42, 0.33, 0.07) : vec3(0.36, 0.37, 0.36);

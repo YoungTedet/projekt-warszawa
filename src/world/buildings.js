@@ -36,9 +36,9 @@ class WallBuilder extends MeshBuilder {
 const PLAIN = [0, 0, 0, 0], skinned = (b) => SKINS.some((s) => s.r === b.r && !(s.o.from > 2)); // ściana pod skórką elewacji nie dostaje detali
 
 export function buildBuildings(tile, { near = false } = {}) { // near: osobna siatka detali z bliska (detal.js)
-  const mb = new WallBuilder(); if (near) { mb.near = new WallBuilder(); mb.close = new WallBuilder(); }
+  const mb = new WallBuilder(); if (near) { mb.near = new WallBuilder(); mb.close = { band: new WallBuilder(), list: [] }; }
   for (const b of tile.buildings) { mb.face = PLAIN; addSolid(mb, b, tile); }
-  return { geometry: mb.build(), near: mb.near?.build() ?? null, close: mb.close?.build() ?? null, balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
+  return { geometry: mb.build(), near: mb.near?.build() ?? null, close: mb.close ?? null, balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
 }
 
 // Zwykła zabudowa według epoki (ERA w data/facades.js): przęsło, kondygnacja i barwy tynku ze zdjęć śródmieścia.

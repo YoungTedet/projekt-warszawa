@@ -15,7 +15,7 @@ Poprawki do danych OSM na podstawie zdjęć są w tabeli `KNOWN` w `src/data/fac
 
 ## Ściany z bliska: okna, wejścia, rury (25.12.2026)
 
-Kod: `src/world/okna.js` (shader: ościeże, rama, zasłona, krata, ślady wieku), `src/world/przyziemie.js` (siatka: rury, stopnie, kinkiety, skrzynki gazowe, kratki, parapety podwórek). Szczegóły są wymyślone i nie mają oparcia w zdjęciach konkretnych domów; okna i drzwi z `KNOWN` zostają w swoich miejscach.
+Kod: `src/world/okna.js` (shader: ościeże, rama, zasłona, krata, ślady wieku), `src/world/przyziemie.js` (siatki: rury, kinkiety, skrzynki gazowe, kratki, parapety podwórek). Szczegóły są wymyślone i nie mają oparcia w zdjęciach konkretnych domów; okna i drzwi z `KNOWN` zostają w swoich miejscach.
 
 Nie pobrano żadnego pliku i nie skopiowano cudzego kodu. Sprawdzone gotowe rozwiązania:
 
