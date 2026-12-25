@@ -19,14 +19,14 @@ Nazwy materiałów to pliki w `robocze/obraz/tekstury/gotowe`; „(tMat)” to w
 
 | Przedmiot | Plik | Dziś | Powinien mieć | Jak blisko | Kto |
 |---|---|---|---|---|---|
-| Parasol ogródka | world/furniture.js (CAFE) | sam kolor: w próbie `tkaniny` wzór płótna | plotno; maszt drewno-deski | 0,5–2 m | chmura |
-| Krzesła i stolik ogródka | world/furniture.js (CAFE) | sam kolor: w próbie `tkaniny` wzór drewna | drewno-deski albo wiklina, stelaż metal-malowany, blat gres | 0,3–2 m | chmura |
-| Ławka zwykła i z oparciem | world/furniture.js (BENCH, BACKED) | sam kolor | drewno-deski, nogi zeliwo | 0–1 m, jeździ po niej deska | chmura |
-| Murek i siedzisko betonowe | world/furniture.js (LEDGE) | sam kolor: okucie krawędzi też sam kolor | beton (jest w tMat), okucie stal-szczotkowana | 0–1 m, ślizg | chmura |
+| Parasol ogródka | world/furniture.js (CAFE) | sam kolor: w próbie `tkaniny` wzór płótna | plotno; maszt drewno | 0,5–2 m | chmura |
+| Krzesła i stolik ogródka | world/furniture.js (CAFE) | sam kolor: w próbie `tkaniny` wzór drewna | drewno albo wiklina, stelaż metal-malowany, blat gres | 0,3–2 m | chmura |
+| Ławka zwykła i z oparciem | world/furniture.js (BENCH, BACKED) | sam kolor | drewno, nogi zeliwo | 0–1 m, jeździ po niej deska | chmura |
+| Murek i siedzisko betonowe | world/furniture.js (LEDGE) | sam kolor: okucie krawędzi też sam kolor | beton (jest w tMat), okucie stal | 0–1 m, ślizg | chmura |
 | Poręcz do ślizgu | world/furniture.js (RAIL) | sam kolor | metal-malowany z przetarciami | 0–1 m, ślizg | chmura |
-| Kosz na śmieci | world/furniture.js (BIN) | sam kolor | metal-malowany, obręcze stal-szczotkowana | 0,5–2 m | chmura |
+| Kosz na śmieci | world/furniture.js (BIN) | sam kolor | metal-malowany, obręcze stal | 0,5–2 m | chmura |
 | Słupek uliczny | world/furniture.js (BOLLARD) | sam kolor | zeliwo, malowana kula | 0,5–2 m | chmura |
-| Wiata przystankowa | world/furniture.js (SHELTER) | sam kolor: szyby i plakaty osobno | metal-malowany, ławka drewno-deski | 0,5–2 m | chmura |
+| Wiata przystankowa | world/furniture.js (SHELTER) | sam kolor: szyby i plakaty osobno | metal-malowany, ławka drewno | 0,5–2 m | chmura |
 | Stojak rowerowy, stacja rowerów | world/furniture.js (RACK), street.js (dock) | sam kolor | ocynk, stacja plastik | 1–2 m | chmura |
 | Paczkomat | world/furniture.js (LOCKER) | sam kolor | metal-malowany | 0,5–2 m | chmura |
 | Kiosk | world/furniture.js (KIOSK) | sam kolor: druk na szybach to kolorowe prostokąty | metal-malowany, gazety papier | 0,5–2 m | chmura |
@@ -41,11 +41,11 @@ Nazwy materiałów to pliki w `robocze/obraz/tekstury/gotowe`; „(tMat)” to w
 | Potykacz | world/street.js (sandwich) | sam kolor: napis z atlasu | drewno-malowane | 1–2 m | chmura |
 | Markizy sklepów | world/shopfront.js (CODE.STRIPES) | wzór w shaderze: paski; splot w próbie `tkaniny` | plotno | 1–3 m | do uzgodnienia: plik mam zmieniony w 2-tkaniny.patch |
 | Portale, listwy i kasetony sklepów | world/shopfront.js | sam kolor: napisy z atlasu | drewno-malowane, metal-malowany, plastik | 1–3 m | do uzgodnienia jw. |
-| Bramy, drzwi klatek, domofony | world/signs.js (DOOR, CALL) | sam kolor | drewno-malowane, metal-malowany, stal-szczotkowana | 0,5–2 m | chmura |
+| Bramy, drzwi klatek, domofony | world/signs.js (DOOR, CALL) | sam kolor | drewno-malowane, metal-malowany, stal | 0,5–2 m | chmura |
 | Lodziarnia, foodtruck | people/props.js | sam kolor: szyldy z płótna | metal-malowany, plotno | 1–3 m | chmura |
 | Koce, futerał, wzmacniacz | people/props.js | sam kolor | bawelna, skora, plastik | 1–3 m | chmura |
-| Podwórka: wiata, pojemniki, trzepak, ławki, huśtawka, wieża, piaskownica | world/podworka.js | sam kolor | plastik, metal-malowany, drewno-deski | 0,5–3 m | chmura |
-| Podwórka: garaż, trafostacja, palety, przypora, okienka | world/podworka.js | sam kolor | blacha, tynk i cegla (tMat), drewno-deski, rdza | 0,5–3 m | chmura |
+| Podwórka: wiata, pojemniki, trzepak, ławki, huśtawka, wieża, piaskownica | world/podworka.js | sam kolor | plastik, metal-malowany, drewno | 0,5–3 m | chmura |
+| Podwórka: garaż, trafostacja, palety, przypora, okienka | world/podworka.js | sam kolor | blacha, tynk i cegla (tMat), drewno, rdza | 0,5–3 m | chmura |
 
 ## B. Budynki, dachy, zieleń, ziemia (moje)
 
@@ -77,20 +77,20 @@ Nazwy materiałów to pliki w `robocze/obraz/tekstury/gotowe`; „(tMat)” to w
 
 | Przedmiot | Plik | Dziś | Powinien mieć | Jak blisko | Kto |
 |---|---|---|---|---|---|
-| Meble placu: fotele, leżaki, stoły | landmarks/decor/plac-meble.js | sam kolor | drewno-deski, metal-malowany, leżak plotno | 0–1 m | chmura |
-| Kandelabry, maszty, ławki kręgowe, budowa TR | landmarks/decor/plac-centralny.js | sam kolor: nawierzchnia ma granit | zeliwo, drewno-deski, parkan sklejka lub blacha | 0,5–3 m | chmura |
+| Meble placu: fotele, leżaki, stoły | landmarks/decor/plac-meble.js | sam kolor | drewno, metal-malowany, leżak plotno | 0–1 m | chmura |
+| Kandelabry, maszty, ławki kręgowe, budowa TR | landmarks/decor/plac-centralny.js | sam kolor: nawierzchnia ma granit | zeliwo, drewno, parkan sklejka lub blacha | 0,5–3 m | chmura |
 | Obeliski, głowa z brązu | landmarks/decor/pomniki.js | sam kolor | kamien (tMat), brąz jak zeliwo | 0,5–3 m | chmura |
 | Pałac Kultury | landmarks/decor/palac-kultury.js | zdjęcie: kamień | posągi i kraty: kamien, zeliwo | 0,5 m i dalej | chmura |
-| Patelnia: ściany, siedziska, poręcze | landmarks/decor/patelnia.js | zdjęcie: posadzka ze zdjęcia, reszta sam kolor | gres, stal-szczotkowana | 0–2 m | chmura |
-| Balustrady schodów | landmarks/decor/schody.js | sam kolor | stal-szczotkowana, zeliwo | 0–1 m, ślizg | chmura |
+| Patelnia: ściany, siedziska, poręcze | landmarks/decor/patelnia.js | zdjęcie: posadzka ze zdjęcia, reszta sam kolor | gres, stal | 0–2 m | chmura |
+| Balustrady schodów | landmarks/decor/schody.js | sam kolor | stal, zeliwo | 0–1 m, ślizg | chmura |
 | Rotunda i hotele przy rondzie | landmarks/decor/rondo.js | sam kolor | metal-malowany, gres | 1–5 m | chmura |
 | Kebab Lessi | landmarks/decor/lessi.js | sam kolor: szyldy z płótna | metal-malowany, gres, plastik | 0,5–2 m | chmura |
-| Budki i windy metra, „motyle” ONZ | landmarks/decor/metro-centrum.js, metro.js | sam kolor | stal-szczotkowana, granit (tMat) | 0,5–2 m | chmura |
+| Budki i windy metra, „motyle” ONZ | landmarks/decor/metro-centrum.js, metro.js | sam kolor | stal, granit (tMat) | 0,5–2 m | chmura |
 | Wiadukt | landmarks/decor/wiadukt.js | sam kolor | beton-lany (tMat) | 1–4 m | chmura |
 | Dworzec z zewnątrz, wiaty pętli | landmarks/decor/dworzec-centralny.js | sam kolor | beton-lany (tMat), metal-malowany | 1–6 m | chmura |
-| Złote Tarasy, wejścia wieżowców, zwieńczenia | landmarks/decor/zlote-tarasy.js, wejscia-zachod.js, wieze-zachod.js | sam kolor | stal-szczotkowana, metal-malowany | 1 m (wejścia) i dalej | chmura |
-| Skatepark Zagroda: deski placu i beton | landmarks/decor/zagroda.js (floorMaterial) | wzór w shaderze: podział na deski i płyty | drewno-deski, beton-lany (tMat) | 0–1 m, cały czas pod deską | ja |
-| Skatepark Zagroda: rampy, coping, pomosty | landmarks/decor/zagroda.js | nadruk lub atlas: graffiti na bokach, reszta sam kolor | sklejka, coping stal-szczotkowana | 0–1 m, cały czas pod deską | ja |
+| Złote Tarasy, wejścia wieżowców, zwieńczenia | landmarks/decor/zlote-tarasy.js, wejscia-zachod.js, wieze-zachod.js | sam kolor | stal, metal-malowany | 1 m (wejścia) i dalej | chmura |
+| Skatepark Zagroda: deski placu i beton | landmarks/decor/zagroda.js (floorMaterial) | wzór w shaderze: podział na deski i płyty | drewno, beton-lany (tMat) | 0–1 m, cały czas pod deską | ja |
+| Skatepark Zagroda: rampy, coping, pomosty | landmarks/decor/zagroda.js | nadruk lub atlas: graffiti na bokach, reszta sam kolor | sklejka, coping stal | 0–1 m, cały czas pod deską | ja |
 | Wykop i siatka budowlana | landmarks/decor/plac-centralny.js, siatki.js | nadruk lub atlas: nadruk siatek | plotno | 2 m i dalej | chmura |
 
 ## D. Pod ziemią (moje)
@@ -99,14 +99,14 @@ Nazwy materiałów to pliki w `robocze/obraz/tekstury/gotowe`; „(tMat)” to w
 |---|---|---|---|---|---|
 | Granitowa posadzka i ściany | underground/metro-mesh.js (K 1) | zdjęcie: granit | bez zmian | 0,3–2 m | ja |
 | Kafle i słupy w pasy | underground/metro-mesh.js (K 2, 3) | wzór w shaderze: podział i fugi | gres | 0,5–2 m | ja |
-| Stal, schody ruchome, panele | underground/metro-mesh.js (K 7, 10, 12) | wzór w shaderze: delikatne smugi | stal-szczotkowana | 0–2 m | ja |
+| Stal, schody ruchome, panele | underground/metro-mesh.js (K 7, 10, 12) | wzór w shaderze: delikatne smugi | stal | 0–2 m | ja |
 | Kasetony perforowane, raster sufitu | underground/metro-mesh.js (K 4, 9) | wzór w shaderze | bez zmian (sufit) | 2–4 m | ja |
 | Beton i tynk pod ziemią | underground/metro-mesh.js (K 6, 13) | zdjęcie: beton, tynk | bez zmian | 1–3 m | ja |
 | Granatowa farba, podsypka torów | underground/metro-mesh.js (K 5, 11) | wzór w shaderze: szum | metal-malowany, kruszywo jak papa (tMat) | 2–4 m | ja |
-| Elementy gładkie (K 0): bramki, ławki, kosze, poręcze | underground/metro-build.js, metro-view.js | sam kolor | stal-szczotkowana, plastik, drewno-deski | 0–2 m | ja |
+| Elementy gładkie (K 0): bramki, ławki, kosze, poręcze | underground/metro-build.js, metro-view.js | sam kolor | stal, plastik, drewno | 0–2 m | ja |
 | Witryny lokali | underground/witryny.js | nadruk lub atlas: wnętrza ze zdjęć jak na ulicy | portale metal-malowany | 1–2 m | ja |
 | Pociągi metra: pudło, podłoga, siedzenia | underground/metro-trains.js | sam kolor | lakier gładki, podłoga guma, siedzenia dzianina | 0–2 m | ja |
-| Hala Dworca | landmarks/decor/dworzec-hala.js | nadruk lub atlas: napisy i nadruki, ściany sam kolor | gres, stal-szczotkowana, beton (tMat) | 0–2 m | chmura albo ja, do uzgodnienia |
+| Hala Dworca | landmarks/decor/dworzec-hala.js | nadruk lub atlas: napisy i nadruki, ściany sam kolor | gres, stal, beton (tMat) | 0–2 m | chmura albo ja, do uzgodnienia |
 
 ## E. Pojazdy i deska (moje)
 
@@ -117,7 +117,7 @@ Nazwy materiałów to pliki w `robocze/obraz/tekstury/gotowe`; „(tMat)” to w
 | Zderzaki, listwy, podwozie | world/cars.js | sam kolor | plastik | 1–2 m | ja |
 | Wnętrza: siedzenia, deska rozdzielcza | world/vehicle.js (CABIN) | wzór w shaderze: liczone w szybie | dzianina, skora, plastik | 1–2 m, przez szybę | ja |
 | Podłoga autobusu i tramwaju | traffic/models.js | sam kolor | guma | 0–2 m w środku | ja |
-| Deska gracza: papier ścierny, blat, trucki, kółka | skate/rider.js | sam kolor | grip = beton lub papa (tMat), blat sklejka, trucki stal-szczotkowana, kółka plastik | 1,5–3 m, stale w kadrze | ja: łatka po uzgodnieniu |
+| Deska gracza: papier ścierny, blat, trucki, kółka | skate/rider.js | sam kolor | grip = beton lub papa (tMat), blat sklejka, trucki stal, kółka plastik | 1,5–3 m, stale w kadrze | ja: łatka po uzgodnieniu |
 
 ## F. Ludzie i zwierzęta (affdc, af528)
 
@@ -128,6 +128,6 @@ Nazwy materiałów to pliki w `robocze/obraz/tekstury/gotowe`; „(tMat)” to w
 | Skater (Loki) i jego ubranie | skate/wyglad.js | zdjęcie: tekstury ubioru i `tkaniny.webp` | sprawdza właściciel | 2–3 m, stale w kadrze | affdc / af528 |
 | Pozostali skaterzy: deski i rekwizyty | people/skaterzy.js | sam kolor | jak deska gracza | 2–4 m | affdc / af528 |
 | Wózki, smycze, psy | people/extras.js | nadruk lub atlas: sierść psów z tekstur; wózek sam kolor | wózek plotno, guma, metal-malowany | 1–3 m | affdc / af528 |
-| Scena na patelni: stoły, transparenty, instrumenty | people/patelnia-widok.js, grajkowie-widok.js, typy-widok.js | sam kolor: nadruki z atlasu | plotno, drewno-deski, papier, skora | 1–3 m | affdc / af528 |
+| Scena na patelni: stoły, transparenty, instrumenty | people/patelnia-widok.js, grajkowie-widok.js, typy-widok.js | sam kolor: nadruki z atlasu | plotno, drewno, papier, skora | 1–3 m | affdc / af528 |
 | Paczka, hulajnoga, kubek, telefon | people/scenki-*.js, upuszczone.js | sam kolor | papier, metal-malowany, plastik | 1–2 m | affdc / af528 |
 | Gołębie | people/birds.js | sam kolor | bez faktury (małe) | 2 m i dalej | nikt |
