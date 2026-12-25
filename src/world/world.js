@@ -22,6 +22,7 @@ import { view, sees } from './view.js';
 import { layout } from './geometry.js';
 import { compile, submit, ready } from './shaders.js';
 import { Litter } from './sciolka.js';
+import { wczytaj } from './modele.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
@@ -148,7 +149,7 @@ export class World {
     const pool = (g, o) => { const key = [g.uuid, o.material.uuid, o.renderOrder, o.receiveShadow, !!o.instanceColor].join(); if (!pools.has(key)) pools.set(key, { g, o, room: 0, n: 0, sign: 0, was: -1 }); const p = pools.get(key); p.room += o.count; return p; };
     for (const list of found.values()) if (list.length > 2 || list[0].userData.lod?.hd) for (const o of list) {
       const lod = o.userData.lod, at = new Map(); for (const g of new Set([o.geometry, lod?.near, lod?.far])) if (g) at.set(g, pool(g, o));
-      this.chunks.push({ o, at, s: o.boundingSphere, d: 0, far: /^dalekie/.test(o.parent?.name || o.parent?.parent?.name || ''), fine: lod?.hd ? pool(lod.hd, o) : null, ids: [] });
+      this.chunks.push({ o, at, s: o.boundingSphere, d: 0, far: /^dalekie/.test(o.parent?.name || o.parent?.parent?.name || ''), fine: lod?.hd ? Object.assign(pool(lod.hd, o), { plik: lod.plik }) : null, ids: [] });
       if (o.castShadow) o.layers.set(1); else o.removeFromParent();
     }
     this.pools = [...pools.values()];
@@ -191,7 +192,7 @@ export class World {
     for (let i = 0; i < list.length; i += 4) { submit(renderer, list.slice(i, i + 4), camera, this.scene, target); await new Promise((r) => setTimeout(r, 8)); } // wysłanie jest krótkie, kompilują się wszystkie naraz
     await ready(renderer, 30000); await wgrajPlotna(renderer, new Set(list.flatMap((o) => o.material))); // bramka jeszcze nie wpuściła tych siatek, więc pustej tekstury nie widać
     if (this.gate) { for (const q of this.gate.kinds.values()) this.enter(q); this.gate = null; } this.warmed = true;
-    await this.prime(renderer, camera, target);
+    await this.prime(renderer, camera, target); this.tools = [renderer, camera, target];
   }
   // Gotowy shader to za mało: przy pierwszym użyciu three czyta jego opis, karta składa stan rysowania i dostaje wierzchołki, a to zatrzymywało obrót kamery na 50–100 ms.
   // Dlatego każda siatka rysuje się raz na próbę, po jednym trójkącie, partiami po kilka MB, do `target`, który następna klatka i tak czyści.
@@ -237,6 +238,14 @@ export class World {
     }
     renderer.domElement.addEventListener('webglcontextrestored', () => location.reload(), { once: true }); // po utracie karty nie ma z czego odtworzyć siatek
   }
+  // Pula dokładna, której najlepszy model leży w pliku .glb (lod.plik): do czasu wczytania rysuje wersję z kodu, więc nic nie znika, a bez pliku zostaje przy niej na stałe.
+  async sprowadz(p) {
+    const { nazwa, czesc, uloz } = p.plik; p.plik = null; const m = await wczytaj(nazwa), g = m && (czesc ? m.czesci[czesc] : m.geometria); if (!g) return;
+    try {
+      const [renderer, camera, target] = this.tools, t = new THREE.InstancedMesh(uloz ? uloz(g.clone()) : g, m.material, 1); t.setMatrixAt(0, new THREE.Matrix4()); if (p.m.instanceColor) t.setColorAt(0, new THREE.Color(1, 1, 1)); t.receiveShadow = p.m.receiveShadow; t.frustumCulled = false; t.computeBoundingSphere();
+      submit(renderer, [t], camera, this.scene, target); await ready(renderer, 30000); await this.prime(renderer, camera, target, 5, [t]); p.m.geometry = p.g = t.geometry; p.m.material = m.material;
+    } catch (e) { console.warn(`Model ${nazwa}:`, e.message); }
+  }
   // Kamera obróciła się albo przesunęła o więcej, niż wynosi zapas stożka.
   turn(x, y, z) { parkedCars.update(x, y, z, true); this.fill(); }
   // Wypełnia pule od najbliższych kafli; pula o niezmienionym składzie nie jest wysyłana na kartę.
@@ -261,6 +270,7 @@ export class World {
   }
   near(c, q, radius) {
     c.ids.length = 0; const R = c.o.userData.lod.hdAt * this.models * Math.min(1.2, this.detail); if (!R || c.d - radius > R || c.o.geometry === c.o.userData.lod.far) return;
+    if (c.fine.plik && this.tools && c.d - radius < R) this.sprowadz(c.fine);
     const M = c.o.instanceMatrix.array; for (let i = 0; i < c.o.count; i++) if ((M[i * 16 + 12] - view.x) ** 2 + (M[i * 16 + 13] - view.y) ** 2 + (M[i * 16 + 14] - view.z) ** 2 < R * R) c.ids.push(i);
     if (c.ids.length) c.fine.list.push(c);
   }
