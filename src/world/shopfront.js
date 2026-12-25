@@ -113,9 +113,13 @@ function shopMaterial() {
   if (shared) return shared;
   const m = shared = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, maleUniforms, fotoUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aA, aB; varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vB = aB; vP = position; vNw = normal;');
+    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, maleUniforms, fotoUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec4 aA, aB; varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvA = aA; vB = aB; vNw = normal;
+        if ((aA.w > 4.5 && aA.w < 5.5 || aA.w > 1.5 && aA.w < 2.5) && aA.z != 0.) { // markiza: podmuchy idą ulicą, a płótno drga szybciej niż one
+          float g = dot(position.xz, vec2(0.21, 0.17)), gust = 0.35 + 0.65 * smoothstep(-0.2, 1., sin(uTime * 0.43 + g) * sin(uTime * 0.19 + g * 0.6 + 2.)), w = sin(uTime * 3.1 + dot(position.xz, vec2(2.3, 2.9))) + 0.5 * sin(uTime * 5.7 + dot(position.xz, vec2(5.1, 4.3)));
+          transformed += normal * aA.z * gust * (w * 0.017 + 0.020); }
+        vP = transformed;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw; uniform sampler2D tText; uniform float uLamps, uNight; uniform vec3 uSkyTop, uSkyLow;
       ${NOISE} ${TEX_GLSL} ${MALE_GLSL} ${FOTO_GLSL} ${CLOTH_GLSL}`)
@@ -168,7 +172,7 @@ function shopMaterial() {
         else if (code == 4) extra = 0.25 + uLamps * vB.x;
         else if (code == 0) extra = uLamps * vB.x;
         else if (code == 5) { float v = vA.x, wv = sw.x; diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb, mix(smoothstep(0.5 - wv, 0.5 + wv, abs(fract(v) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., wv))); extra = 0.10 * uLamps; // płótno markizy: splot, plamy, zwisy między prętami i falująca frędzla
-          { vec2 q = mQ; float px = mPx; if (mOn > 0.) diffuseColor.rgb *= mix(1., maleAt(${MALE.plotno}, q, vec2(0.), mX, mY).x, 1.2 * mOn); diffuseColor.rgb *= 0.92 * plotno(q, fract(dot(vB.rgb, vec3(17.3, 5.1, 9.7))), min(px, 0.2)); vec3 T = vec3(-sN.z, 0., sN.x); kwBump = T * (abs(sN.y) < 0.3 ? 0.30 * cos(v * 6.2832) + 0.10 * cos(v * 2.1 + 1.) : 0.09 * cos(v * 3.1416)) * (1. - smoothstep(0.02, 0.10, px)); } }
+          { vec2 q = mQ; float px = mPx; if (mOn > 0.) diffuseColor.rgb *= mix(1., maleAt(${MALE.plotno}, q, vec2(0.), mX, mY).x, 1.2 * mOn); diffuseColor.rgb *= 0.92 * plotno(q, fract(dot(vB.rgb, vec3(17.3, 5.1, 9.7))), min(px, 0.2)); vec3 T = vec3(-sN.z, 0., sN.x); kwBump = T * (abs(sN.y) < 0.3 ? 0.14 * cos(v * 6.2832) + 0.06 * cos(v * 2.1 + 1.) : 0.04 * cos(v * 3.1416)) * (1. - smoothstep(0.02, 0.10, px)); } }
         diffuseColor.a = 1.;`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${clothThrough('code == 5 && sN.y < -0.2')}`)
       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * extra; if (extra > 0. && code != 1 && code != 4) outgoingLight = fotoCap(outgoingLight, uLamps);
@@ -189,6 +193,13 @@ class Mesh {
     q.forEach(([u, y, o], i) => { const c = cols?.[i] ?? col; this.p.push(s.x + cx * u + cz * (o + s.off), y, s.z + cz * u - cx * (o + s.off)); this.n.push(cx * n[0] + cz * n[2], n[1], cz * n[0] - cx * n[2]); this.c.push(c.r, c.g, c.b); this.a.push(uv ? uv[i][0] : 0, uv ? uv[i][1] : 0, id, code); this.b.push(...b); });
     this.i.push(k, k + 2, k + 1, k, k + 3, k + 2); // (u, y, o) jest układem lewoskrętnym
   }
+  // Płótno: siatka nu × nv z gładkimi normalnymi, dwustronna. pt(k, t) → [u, y, o]; k i t od 0 do 1; id = jak mocno rusza się na wietrze (ujemne od spodu, bo tam normalna patrzy w drugą stronę).
+  sheet(nu, nv, pt, col, code, uv, b, sway) {
+    const { cx, cz, s } = this, e = 1e-3, sub = (p, q) => p.map((x, i) => x - q[i]), at = (k, t) => pt(k, t);
+    for (const f of [1, -1]) { const k0 = this.p.length / 3, c = f > 0 ? col : col.clone().multiplyScalar(0.7), B = f > 0 ? b : b.map((x) => x * 0.7);
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const k = i / nu, t = j / nv, [u, y, o] = at(k, t), U = sub(at(Math.min(1, k + e), t), at(Math.max(0, k - e), t)), T = sub(at(k, Math.min(1, t + e)), at(k, Math.max(0, t - e))), n = [U[1] * T[2] - U[2] * T[1], U[2] * T[0] - U[0] * T[2], U[0] * T[1] - U[1] * T[0]], l = -f / Math.hypot(...n), [a, h, g] = n.map((x) => x * l), q = uv(k, t); this.p.push(s.x + cx * u + cz * (o + s.off), y, s.z + cz * u - cx * (o + s.off)); this.n.push(cx * a + cz * g, h, cz * a - cx * g); this.c.push(c.r, c.g, c.b); this.a.push(q[0], q[1], f * sway(k, t), code); this.b.push(...B); }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = k0 + j * (nu + 1) + i, d = a + nu + 1; if (f > 0) this.i.push(a, a + 1, d, a + 1, d + 1, d); else this.i.push(a, d, a + 1, a + 1, d, d + 1); } }
+  }
   // front: [lewy dół, lewa góra, prawa góra, prawy dół], patrząc z ulicy; u rośnie w prawo przeciwnie do widza, dlatego kolejność z u malejącym
   front(u0, u1, y0, y1, o, col, code = 0, uv = null, b, id) { this.quad([[u1, y0, o], [u1, y1, o], [u0, y1, o], [u0, y0, o]], [0, 0, 1], col, code, uv, b, undefined, id); }
   box(u0, u1, y0, y1, o0, o1, col, b, code = 0) {
@@ -197,7 +208,7 @@ class Mesh {
     this.quad([[u1, y1, o1], [u1, y1, o0], [u0, y1, o0], [u0, y1, o1]], [0, 1, 0], col, code, null, b); if (y0 > 0.05) this.quad([[u0, y0, o1], [u0, y0, o0], [u1, y0, o0], [u1, y0, o1]], [0, -1, 0], dn, code, null, b);
   }
   // napis z atlasu na prostokącie; flip – druga strona semafora
-  text(u0, u1, y0, y1, o, col, [a, b, c, d], code, B) { this.front(u0, u1, y0, y1, o, col, code, [[a, b], [a, d], [c, d], [c, b]], B); }
+  text(u0, u1, y0, y1, o, col, [a, b, c, d], code, B, id) { this.front(u0, u1, y0, y1, o, col, code, [[a, b], [a, d], [c, d], [c, b]], B, id); }
   build(name, at, shadow) {
     if (!this.i.length) return null; const g = new THREE.BufferGeometry(), F = THREE.Float32BufferAttribute;
     g.setAttribute('position', new F(this.p, 3)); g.setAttribute('normal', new F(this.n, 3)); g.setAttribute('color', new F(this.c, 3)); g.setAttribute('aA', new F(this.a, 4)); g.setAttribute('aB', new F(this.b, 4)); g.setIndex(this.i); g.computeBoundingSphere();
@@ -245,7 +256,7 @@ function shopFront(mb, fine, s, names) {
   if (deep) { mb.box(-W, W, H, top, -deep, 0, trim); stolarka(fine, W, H, door, dbl, lay, frame); }
   if (loose) mb.box(-W, W, H, H + T, 0, O, trim); if (st === 2) for (const k of [-1, 1]) { mb.box(k < 0 ? -W - T - 0.03 : W - 0.03, k < 0 ? -W + 0.03 : W + T + 0.03, 0, 0.38, 0, O + 0.04, trim); mb.box(k < 0 ? -W - T - 0.03 : W - 0.03, k < 0 ? -W + 0.03 : W + T + 0.03, H - 0.16, H, 0, O + 0.05, trim); }
   // nazwa
-  const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B); };
+  const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B, id) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B, id); };
   const shift = r(7) < 0.6 ? 0 : Math.max(0, W - tw(F * 0.92) * wide / 2 - 0.15) * (r(7) < 0.8 ? -1 : 1);
   if (st === 0 || st === 2 || st === 3) {
     const plate = st === 2 ? frame : st === 3 ? (r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = logo ? 0.3 : st === 0 && lit > 0.8 ? 0.45 : 0;
@@ -263,9 +274,12 @@ function shopFront(mb, fine, s, names) {
   // markiza: skośne płótno i frędzla z nazwą
   if (st === 4 || (kind === INSIDE.CAFE && st !== 5 && r(10) < 0.42) || (kind !== INSIDE.SERVICE && !chain && s.era === 1 && r(10) < 0.10)) {
     const y = st === 4 ? H + 0.05 : s.H - 0.02, out = 1.15 + 0.35 * r(11), dn = 0.42 + 0.2 * r(12), v = 0.20, E = W + 0.03, cloth = st === 4 ? tame(dark, 0.75) : CLOTH[Math.floor(r(13) * CLOTH.length)], two = r(14) < 0.45 && st !== 4, k = E * 2 / 0.44, b = two ? [0.62, 0.59, 0.50, 0] : [cloth.r, cloth.g, cloth.b, 0], q = [[E, y - dn, out], [E, y, 0.1], [-E, y, 0.1], [-E, y - dn, out]], sl = Math.hypot(out, dn), un = [[k, 0], [k, 1], [0, 1], [0, 0]];
-    mb.quad(q, [0, out / sl, dn / sl], cloth, CODE.STRIPES, un, b); mb.quad([...q].reverse(), [0, -out / sl, -dn / sl], cloth.clone().multiplyScalar(0.6), CODE.STRIPES, [...un].reverse(), b.map((x) => x * 0.6));
-    mb.front(-E, E, y - dn - v, y - dn, out, cloth, CODE.STRIPES, un, b); mb.quad([[-E, y - dn - v, out - 0.01], [-E, y - dn, out - 0.01], [E, y - dn, out - 0.01], [E, y - dn - v, out - 0.01]], [0, 0, -1], cloth.clone().multiplyScalar(0.7), CODE.STRIPES, un, b);
-    for (const k2 of [-1, 1]) fine.box(k2 * E - 0.015, k2 * E + 0.015, y - dn - 0.03, y - dn, 0.05, out, STEEL); if (st === 4) put(fine, 0, y - dn - v / 2, v * 1.05, out + 0.012, cloth, CODE.PLATE, [0.25, pack(CREAM), 0.1, 0]);
+    // Płótno zwisa między krokwiami i napina się przy brzegach, falbana jest wycięta w ząbki; jedno i drugie rusza się na wietrze (vertex shader).
+    const bays = Math.max(2, Math.round(E * 2 / 1.1)), pt = (k, t) => { const f = k * bays, bow = 4 * (f % 1) * (1 - (f % 1)); return [E - 2 * E * k, y - dn * t - 0.028 * bow * Math.sin(Math.PI * Math.min(1, t * 1.15)) - 0.02 * Math.sin(Math.PI * t), 0.1 + (out - 0.1) * t]; }, teeth = Math.max(4, Math.round(E * 2 / 0.22)), soft = st === 4 ? 0.35 : 1;
+    mb.sheet(bays * 6, 5, pt, cloth, CODE.STRIPES, (h, t) => [k * (1 - h), 1 - t], b, (h, t) => 0.35 * soft * Math.sin(Math.PI * t));
+    mb.sheet(teeth * 4, 2, (h, t) => { const f = (h * teeth) % 1; return [E - 2 * E * h, y - dn - v * t * (0.74 + 0.26 * Math.sqrt(Math.max(0, 1 - (2 * f - 1) ** 2))) , out + 0.006 * Math.sin(h * teeth * Math.PI * 0.9) * t]; }, cloth, CODE.STRIPES, (h, t) => [k * (1 - h), -t * 0.3], b, (h, t) => soft * (0.15 + 0.85 * t));
+    fine.box(-E, E, y - 0.03, y + 0.075, 0, 0.135, STEEL); fine.box(-E, E, y - dn - 0.022, y - dn - 0.002, out - 0.035, out - 0.012, STEEL);
+    for (const k2 of [-1, 1]) { fine.box(k2 * E - 0.015, k2 * E + 0.015, y - dn - 0.03, y - dn, 0.05, out - 0.012, STEEL); } if (st === 4) put(fine, 0, y - dn - v / 2, v * 0.9, out + 0.016, cloth, CODE.PLATE, [0.25, pack(CREAM), 0.1, 0], soft * 0.6);
   }
   // semafor na wysięgniku, prostopadle do ściany
   if (!(logo && s.row) && r(15) < (chain ? 0.9 : s.era ? 0.42 : 0.22)) {

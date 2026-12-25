@@ -181,6 +181,8 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
     if (hi < 0.01) return 0.;
     float mid = kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, close ? 4.5 : la); if (mid < 0.99 && hi < 0.99) mid = 1. - max(0., kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, 45.) - mid);
     if (!close) return hi * mid;
+    // Ludzi i pojazdy zna tylko okno bliskie. Przy niskim słońcu ich cień jest długi: głowa rzuca go z 8 m, a dach autobusu z 15 m, więc to okno sięga wtedy dalej niż 4,5 m.
+    float far = 3.4 / max(kwSunDir.y, 0.1); if (far > 6.) { float w2 = max(8. * t, kwShade.z / kwRight.w * 1.2), long_ = kwThree(directionalShadowMap[1], b, w2, kwRight.w, slope, 4.5); if (long_ < 0.99) mid = min(mid, 1. - max(0., kwThree(directionalShadowMap[1], b, w2, kwRight.w, slope, far) - long_)); }
     float w = max(3. * t, kwShade.z / kwRight.w * wide), lo = kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, lb); if (lo < 0.99) lo = 1. - max(0., kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, 4.5) - lo);
     return hi * mid * lo;
   }
