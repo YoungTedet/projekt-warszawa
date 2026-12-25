@@ -34,6 +34,9 @@ export const light = {
 };
 for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) Object.assign(s.uniforms, light, under);
 
+// Wywołanie zdjęcia dla etapu końcowego (post.js), ustawiane razem z porą dnia: cool = barwa cieni i siła wyrazistości, warm = barwa świateł i kontrast.
+light.look = { cool: [1, 1, 1, 0], warm: [1, 1, 1, 0] }; // po Object.assign wyżej: to nie jest uniform materiałów
+
 const C = THREE.ShaderChunk;
 // ---------- mgiełka ----------
 // Nachylenie z tekstury w osiach świata; wpisuje je materiał w <color_fragment> (surface.js, facade.js).
@@ -47,7 +50,7 @@ C.fog_fragment = `#ifdef USE_FOG
   { float d = length(kwRay); vec3 r = kwRay / max(d, 1e-3);
     float s = max(dot(r, kwSunDir.xyz), 0.) * (1. - kwSunDir.w), thin = 1. - exp(-pow(d / (kwHaze.w * mix(1., 0.22, s * s * s * kwGlow.w)), 1.15)), // pod niskie słońce powietrze świeci już po kilkuset metrach
       k = max(thin * mix(1., 0.55, clamp(r.y * 3., 0., 1.)), smoothstep(fogFar * 0.45, fogFar, d)); // wyżej powietrze jest czystsze
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, kwHorizon(r, kwHaze.rgb, kwGlow, kwSunDir.xyz), k);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, kwHorizon(r, kwHaze.rgb, kwGlow, kwSunDir.xyz), 1. - pow(vec3(1. - k), vec3(0.8, 1., 1.3))); // błękit rozprasza się w powietrzu mocniej niż czerwień, więc dal robi się niebieskawa
     #ifdef OPAQUE
       gl_FragColor.a = mix(gl_FragColor.a, 1., k);
     #endif

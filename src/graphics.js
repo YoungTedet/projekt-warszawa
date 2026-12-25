@@ -10,6 +10,7 @@ export const OPTIONS = [
   { id: 'shadows', group: 'Światło', label: 'Cienie', sub: 'Ostrość cieni słońca. Nocą bez znaczenia.', cost: 'średni', v: [0, 1, 2, 3, 4], name: ['wyłączone', 'niskie', 'średnie', 'wysokie', 'ultra'] },
   { id: 'range', group: 'Światło', label: 'Zasięg cieni', sub: 'Jak daleko od Ciebie budynki i drzewa rzucają cień.', cost: 'mały', v: [200, 320, 500], name: ['200 m', '320 m', '500 m'] },
   { id: 'ao', group: 'Światło', label: 'Cieniowanie zakamarków', sub: 'Miękkie zacienienie pod autami, we wnękach i przy ścianach.', cost: 'średni', v: [0, 1, 2], name: ['wyłączone', 'oszczędne', 'pełne'] },
+  { id: 'gi', group: 'Światło', label: 'Światło odbite', sub: 'Kolor słonecznych ścian i chodników odbija się w cieniu obok nich. Działa razem z cieniowaniem zakamarków.', cost: 'średni', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'glass', group: 'Światło', label: 'Szyby', sub: 'Odbicia sąsiednich budynków i pokoje za oknami.', cost: 'mały', v: [0, 1, 2], name: ['samo niebo', 'niebo i pokoje', 'pełne odbicia'] },
   { id: 'bloom', group: 'Światło', label: 'Poświata', sub: 'Rozjaśnia okolice lamp, okien i słońca.', cost: 'średni', v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'shafts', group: 'Światło', label: 'Smugi światła', sub: 'Promienie słońca między budynkami i drzewami, gdy patrzysz w stronę słońca.', cost: 'mały', v: [0, 1], name: ['wyłączone', 'włączone'] },
@@ -29,10 +30,10 @@ export const nameOf = (id, v) => { const o = BY_ID[id]; return typeof o.name ===
 
 // Rozdzielczość ma dwie wartości: dla ekranów gęstych (Retina) i zwykłych, na których 50% byłoby nieczytelne.
 const SETS = {
-  niska: { res: [0.5, 0.75], aa: 0, shadows: 1, range: 200, ao: 0, glass: 0, bloom: 0, shafts: 0, tex: 0, grass: 0.5, trees: 0, detail: 0.5, far: 1, people: 0.35, cars: 0.35 },
-  srednia: { res: [0.6, 0.85], aa: 2, shadows: 2, range: 320, ao: 1, glass: 1, bloom: 1, shafts: 0, tex: 1, grass: 1, trees: 1, detail: 0.75, far: 1, people: 0.65, cars: 0.65 },
-  wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
-  ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
+  niska: { res: [0.5, 0.75], aa: 0, shadows: 1, range: 200, ao: 0, gi: 0, glass: 0, bloom: 0, shafts: 0, tex: 0, grass: 0.5, trees: 0, detail: 0.5, far: 1, people: 0.35, cars: 0.35 },
+  srednia: { res: [0.6, 0.85], aa: 2, shadows: 2, range: 320, ao: 1, gi: 0, glass: 1, bloom: 1, shafts: 0, tex: 1, grass: 1, trees: 1, detail: 0.75, far: 1, people: 0.65, cars: 0.65 },
+  wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, gi: 1, glass: 2, bloom: 1, shafts: 1, tex: 2, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
+  ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, gi: 1, glass: 2, bloom: 1, shafts: 1, tex: 2, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
 };
 const OWN = { fov: 70, limit: 0, counter: 0 };
 export const PRESETS = [

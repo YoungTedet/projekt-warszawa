@@ -17,11 +17,16 @@ export const TIMES = [
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#0a0d19', mid: '#221f28', low: '#5a4b44', glow: '#978a88', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#574c49', dark: '#3b3534' },
 ];
 // Nowy wygląd (look.js): ciepłe słońce, chłodny cień, mocniejszy kontrast.
-if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffdfb6', sunI: 7.4, disk: 0.0052, sky: '#c4d3f2', skyI: 1.95, ev: 1.45, see: -1.80, tone: [1.48, 0.97], leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
+if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffdfb6', sunI: 7.4, disk: 0.0052, sky: '#c4d3f2', skyI: 1.95, ev: 1.95, see: -1.80, tone: [1.42, 0.99], haze: 1500, leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
 if (NEW_LOOK) { // Złota godzina: ciepłe jest tylko słońce, cień zostaje chłodny. Noc: łuna miasta nad dachami, wyżej niebo prawie czarne i szarobrunatne (docs/referencje-swiatlo.md), chłodny półmrok między ciepłymi plamami lamp.
   Object.assign(TIMES[1], { sun: '#ffb678', sunI: 8.2, sky: '#b4c2e4', skyI: 1.75, tone: [1.42, 1.04, 0.15], leaf: 1, see: -2.2 });
   Object.assign(TIMES[2], { sky: '#98a0b8', skyI: 0.42, see: -2.72, tone: [1.40, 1.08], leaf: 0.8, top: '#0b0d16', mid: '#25252d', low: '#735c4c', glow: '#a88c78', glowI: 0.42, lit: '#63564f', dark: '#2f2c30' });
 }
+const LOOKS = { // wywołanie zdjęcia, opis w light.js
+  day: { cool: [0.96, 0.985, 1.05, 0.20], warm: [1.03, 1.01, 0.97, 0] },
+  golden: { cool: [0.95, 0.98, 1.06, 0.18], warm: [1.03, 1.0, 0.96, 0.06] },
+  night: { cool: [0.97, 0.99, 1.05, 0.14], warm: [1.02, 1.0, 0.98, 0.10] },
+};
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
 const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni
 // Niebo ze zdjęcia, osobno dla pory dnia: { file, az, gain }. file: górna połowa panoramy równoodległościowej (360° × 90°) w public/; az: azymut słońca na zdjęciu
@@ -170,7 +175,7 @@ export class Sky {
     this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = this.wide ? t.fog : [200, 1100]; // bez dalekiego tła mgła zakrywa skraj mapy
     // Wspólny model światła (light.js).
     const S = new THREE.Color(t.sky).multiplyScalar(t.skyI), G = new THREE.Color(t.sun).multiplyScalar(t.sunI * Math.sin(el) * GROUND_ALBEDO), right = new THREE.Vector3(0, 1, 0).cross(this.dir).normalize(), up = this.dir.clone().cross(right), srgb = (c) => new THREE.Color(c).convertLinearToSRGB();
-    this.right = right; this.up = up; this.tone = t; this.ev = 0; u.gain.value = 1; meter.log = null; meter.stale = true;
+    this.right = right; this.up = up; this.tone = t; if (NEW_LOOK) light.look = LOOKS[t.id]; this.ev = 0; u.gain.value = 1; meter.log = null; meter.stale = true;
     light.kwSunDir.value.set(this.dir.x, this.dir.y, this.dir.z, t.id === 'night' ? 1 : 0); light.kwSkyLight.value.set(S.r, S.g, S.b, GROUND_ALBEDO); light.kwGround.value.set(G.r, G.g, G.b, WALL_ALBEDO / (GROUND_ALBEDO * Math.sin(el)));
     const h = srgb(t.low), g = srgb(t.glow); light.kwHaze.value.set(h.r, h.g, h.b, this.wide ? t.haze : Math.min(t.haze, 3000)); light.kwGlow.value.set(g.r, g.g, g.b, t.glowI); light.kwTone.value.set(t.tone[0], t.tone[1], t.tone[2] ?? 0, t.leaf ?? 0);
     light.kwRight.value.set(right.x, right.y, right.z, 1 / (2 * NEAR)); light.kwUp.value.set(up.x, up.y, up.z, 1 / (2 * this.reach)); light.kwShade.value.set(t.disk, this.quality ? 1 : -1, 1 / this.sizes[1], 1 / this.sizes[0]);
