@@ -141,11 +141,8 @@ function loop(sr, time, layers, r) {
 const hiss = (f, q) => (n, sr, r) => band(white(n, r), sr, f, q), grains = (rate, f, q) => (n, sr, r) => band(crackle(n, sr, rate, r), sr, f, q), beat = (gap, v, f, q, loose) => (n, sr, r) => band(rows(n, sr, gap, v, r, loose), sr, f, q), sway = (make, f, d) => (n, sr, r) => drift(make(n, sr, r), sr, f, d, r);
 // nazwa: [prędkość wzorcowa m/s, warstwy [siła, przepis]]
 export const LOOPS = {
-  'toczenie:asfalt': [5, [[1, sway(hiss(950, 0.45), 5, 0.75)], [0.75, grains(620, 1900, 0.9)], [0.6, hiss(300, 0.6)], [0.25, hiss(3600, 0.6)]]],
   'toczenie:beton': [5, [[1, sway(hiss(620, 0.6), 3, 0.45)], [0.55, hiss(210, 0.8)], [0.18, grains(60, 1700, 1.2)], [0.2, hiss(2600, 0.7)]]],
   'toczenie:granit': [5, [[1, sway(hiss(780, 0.7), 2.5, 0.4)], [0.4, hiss(170, 0.8)], [0.3, hiss(3900, 0.6)], [0.14, grains(25, 2300, 1.5)]]],
-  'toczenie:plyty': [5, [[1, sway(hiss(560, 0.55), 4, 0.6)], [0.4, grains(150, 1500, 1)], [0.6, hiss(230, 0.7)], [0.18, hiss(3000, 0.6)]]],
-  'toczenie:kostka': [5, [[1, beat(0.12, 5, 640, 1.1, 0.35)], [0.7, beat(0.12, 5, 1750, 1.2, 0.35)], [0.75, beat(0.12, 5, 210, 1, 0.35)], [0.45, hiss(900, 0.5)]]],
   'toczenie:drewno': [5, [[1, sway(hiss(400, 0.7), 5, 0.25)], [0.8, beat(0.145, 5, 240, 2, 0.12)], [0.35, beat(0.145, 5, 980, 1.4, 0.12)], [0.5, hiss(165, 1.6)]]],
   'toczenie:trawa': [5, [[1, sway(hiss(420, 0.5), 8, 0.6)], [0.4, grains(260, 2600, 0.7)], [0.4, hiss(130, 0.8)]]],
   'toczenie:szyna': [5, [[1, hiss(1300, 1.6)], [0.6, hiss(2500, 5)], [0.6, hiss(260, 0.8)], [0.3, grains(200, 3200, 1.4)]]],

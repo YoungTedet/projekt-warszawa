@@ -45,7 +45,6 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Otarcie o przechodnia | `brush` | 4 | USC bójki |
 | Deska: toczenie po betonie | `toczenie:beton` | 1 (pętla) | Marsylia |
 | Deska: toczenie po granicie | `toczenie:granit` | 1 (pętla) | Marsylia |
-| Deska: toczenie po płytach | `toczenie:plyty` | 1 (pętla) | Bruksela skatepark |
 | Deska: toczenie po asfalcie | `toczenie:asfalt` | 1 (pętla) | Boulder jazda |
 | Metro: jazda | `metro:jazda` | 1 (pętla) | Metro Bruksela |
 | Metro: postój przy peronie | `metro:stoi` | 1 (pętla) | Metro Kabaty |
@@ -87,7 +86,6 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Berlin | [Rush hour traffic rhythms, ticking lights, tyres on rails, Berlin](https://archive.org/details/aporee_54353_62175) | Peter Cusack | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Boulder jazda | [University of Colorado Boulder, 2055 Regent Drive, Boulder, Skateboarding the Norlin Quad](https://archive.org/details/aporee_16676_19377) | dudleyconnor24 (radio aporee) | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Brest | [Brest tramway passing](https://archive.org/details/aporee_41187_47001) | Benjamin Trimoreau | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
-| Bruksela skatepark | [Avenue Victoria, Brussel, Skaters](https://archive.org/details/aporee_65687_75871) | Flavien Gillié | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Brunszwik | [Archetype traffic light clicks, passing trams](https://archive.org/details/aporee_59751_68595) | Peter Cusack | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Car Horn | [Car Horn](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) | 15HPanska_Ruttner_Jan | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Citroen, klakson | [Citroën 2CV6 Charleston, horn](https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -146,7 +144,7 @@ Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
 
 | Dźwięk | Skąd jest dziś |
 |---|---|
-| Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po kostce, drewnie, trawie i szynie | synteza; nie ma dość czystego nagrania |
+| Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po drewnie, trawie i szynie | synteza; nie ma dość czystego nagrania |
 | Oddech gracza i szelest ubrania | synteza |
 | Metro i Dworzec: sygnał drzwi, napęd pociągu, hamulce i podmuch metra | synteza |
 | Bramki i gong windy | synteza (prawdziwe też są elektroniczne) |

@@ -15,14 +15,14 @@ Dźwięki miasta i większość dźwięków deski to wolne nagrania z `public/sn
 
 ## Deska
 
-- Z nagrań: wybicie, lądowanie, złapanie stopami, klekot, głuche uderzenie, upadek, szurnięcie przy odpychaniu, otarcie o przechodnia (`brush`) oraz toczenie po betonie, granicie, płytach i asfalcie. Prędkość nagranych przejazdów jest nieznana, 5 m/s to szacunek.
-- Z syntezy: ślizgi, krawędzie, fugi, poślizg i toczenie po kostce, drewnie, trawie i szynie.
+- Z nagrań: wybicie, lądowanie, złapanie stopami, klekot, głuche uderzenie, upadek, szurnięcie przy odpychaniu, otarcie o przechodnia (`brush`) oraz toczenie po asfalcie, betonie i granicie. Prędkość nagranych przejazdów jest nieznana, 5 m/s to szacunek.
+- Z syntezy: ślizgi, krawędzie, fugi, poślizg i toczenie po drewnie, trawie i szynie.
 - Szurnięcie trwa tyle, ile stopa pcha (`contactOf` w `src/skate/ruch.js`); zdarzenie `push` przychodzi w chwili dotknięcia ziemi.
 
 - Pętla toczenia opisuje nawierzchnię przy 5 m/s. Tempo odtwarzania idzie za prędkością, więc ton rośnie sam.
-- Osiem pętli toczenia: asfalt, beton, granit, płyty (także chodnik), kostka, drewno, trawa, szyna. „Granit” to posadzka pod ziemią, schody i podesty. Place mają kostkę.
+- Sześć pętli toczenia: asfalt (także kostka, płyty i chodnik), beton, granit, drewno, trawa, szyna. „Granit” to posadzka pod ziemią, schody i podesty. Asfalt nie ma zapasowej syntezy, więc do wczytania nagrania kółka milczą.
 - Głośność i jasność toczenia rosną aż do 14 m/s (`pace` w `board.js`). Od ok. 5 m/s dochodzi wiatr w uszach, także w locie.
-- Fugi płyt, betonu, granitu i szyn to osobne stuki przedniej i tylnej osi. Powyżej 11 na sekundę gra tylko część, żeby nie terkotały. Kostka i deski mają je w pętli.
+- Fugi betonu, granitu i szyn to osobne stuki przedniej i tylnej osi. Powyżej 11 na sekundę gra tylko część, żeby nie terkotały. Deski mają je w pętli, a kostka, płyty i chodnik nie mają ich wcale.
 - Lądowanie: siła wynika z prędkości spadania od najwyższego punktu lotu.
 - Ślizg: osobno osie i blat, osobno metal i kamień. Wejście na metal dzwoni ok. sekundy.
 

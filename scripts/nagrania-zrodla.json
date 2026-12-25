@@ -186,12 +186,6 @@
    "l": "PD",
    "u": "https://archive.org/details/aporee_73184_85458"
   },
-  "Bruksela skatepark": {
-   "t": "Avenue Victoria, Brussel, Skaters",
-   "a": "Flavien Gillié",
-   "l": "PD",
-   "u": "https://archive.org/details/aporee_65687_75871"
-  },
   "Antwerpia skatepark": {
    "t": "Skatepark in Park Spoor Noord 1, Antwerpia",
    "a": "Maarten Van Overveldt",
@@ -554,12 +548,6 @@
     "Marsylia"
    ]
   },
-  "toczenie:plyty": {
-   "co": "Deska: toczenie po płytach",
-   "z": [
-    "Bruksela skatepark"
-   ]
-  },
   "toczenie:asfalt": {
    "co": "Deska: toczenie po asfalcie",
    "z": [
@@ -750,7 +738,7 @@
  },
  "wygenerowane": [
   [
-   "Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po kostce, drewnie, trawie i szynie",
+   "Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po drewnie, trawie i szynie",
    "synteza; nie ma dość czystego nagrania"
   ],
   [

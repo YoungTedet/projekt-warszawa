@@ -6,7 +6,7 @@ import { pace, SURF } from './board.js';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), LOT = 1, GLEBA = 2, PCHA = 4;
 export const ZASIEG = 26, CISZEJ = 0.6; // m; głośność względem deski gracza
 export class Ekipa {
-  constructor(snd) { this.snd = snd; this.byl = new Map(); this.glosy = [0, 1].map(() => ({ s: null, kola: new Spot(snd, 'toczenie:plyty', snd.bus.miasto), slizg: new Spot(snd, 'osie:kamien', snd.bus.miasto) })); }
+  constructor(snd) { this.snd = snd; this.byl = new Map(); this.glosy = [0, 1].map(() => ({ s: null, kola: new Spot(snd, 'toczenie:asfalt', snd.bus.miasto), slizg: new Spot(snd, 'osie:kamien', snd.bus.miasto) })); }
   graj(nazwa, s, gain, o = {}) { return this.snd.street.at(nazwa, s.D.x, s.D.z, { reach: ZASIEG, ref: 4, y: s.D.y, gain: gain * CISZEJ, ...o }); }
   // Raz na klatkę gry; ekipa = Skaterzy albo null, low = ile słychać z poziomu ulicy.
   frame(ekipa, places, dt, low) {
@@ -18,7 +18,7 @@ export class Ekipa {
     for (const g of this.glosy) { if (g.s && !blisko.some((q) => q[1] === g.s && jedzie(g.s))) g.s = null; g.s ??= blisko.find(([, s]) => jedzie(s) && !this.glosy.some((q) => q.s === s))?.[1] ?? null; }
     for (const { s, kola, slizg } of this.glosy) {
       const w = s && this.byl.get(s); if (!w) { kola.set(undefined, undefined, 0); slizg.set(undefined, undefined, 0); continue; }
-      const d = blisko.find((q) => q[1] === s)[0], v = s.a.v, cicho = (CISZEJ * (1 - d / ZASIEG)) / (1 + (d / 4) ** 1.35), S = SURF[w.pod] ?? SURF.plyty, lot = s.K.stan & LOT; kola.name = `toczenie:${S.as ?? (SURF[w.pod] ? w.pod : 'plyty')}`;
+      const d = blisko.find((q) => q[1] === s)[0], v = s.a.v, cicho = (CISZEJ * (1 - d / ZASIEG)) / (1 + (d / 4) ** 1.35), S = SURF[w.pod] ?? SURF.plyty, lot = s.K.stan & LOT; kola.name = `toczenie:${S.as ?? w.pod}`;
       kola.set(s.D.x, s.D.z, lot ? 0 : S.roll * pace(v) * cicho, Math.min(S.cut, 700 + S.cut * (1 - Math.exp(-v / 6.5))) / (1 + d / 20), Math.max(0.4, v)); slizg.set(s.D.x, s.D.z, w.slizg ? 0.56 * clamp(0.25 + v / 6) * cicho : 0, 2500 + 1100 * v, 2.2 + 0.55 * v);
     }
   }

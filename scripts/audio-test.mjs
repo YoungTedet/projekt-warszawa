@@ -6,7 +6,7 @@ import { HITS, LOOPS, makeHit, makeLoop, rms, peak, band } from '../src/audio/re
 import { Mixer, bend, volume, volumeItems, curve } from '../src/audio/mixer.js';
 import { Bank } from '../src/audio/bank.js';
 import { murmur, PLACES } from '../src/audio/gwar.js';
-import { Board, pace } from '../src/audio/board.js';
+import { Board, JOINT, pace } from '../src/audio/board.js';
 import { Body } from '../src/audio/body.js';
 import { FILES } from '../src/audio/files.js';
 import { mood } from '../src/audio/street.js';
@@ -76,7 +76,7 @@ function recipes() {
     ok(`pętla ${name}`, x.every(Number.isFinite) && peak(x) < 1 && Math.abs(x[0] - x.at(-1)) <= step && rms(x) > 0.1, `środek ${Math.round(C[name])} Hz, szczyt ${peak(x).toFixed(2)}, zmienność ${(dev * 100).toFixed(0)}%`);
   }
   ok('metal jaśniejszy od kamienia, a oś od blatu', C['osie:metal'] > C['osie:kamien'] && C['osie:metal'] > C['blat:metal'] * 1.3 && C['osie:kamien'] > C['blat:kamien']);
-  ok('asfalt jaśniejszy od betonu i drewna', C['toczenie:asfalt'] > C['toczenie:beton'] * 1.15 && C['toczenie:asfalt'] > C['toczenie:drewno'] * 1.3);
+  ok('asfalt, kostka i płyty bez syntezy', !['asfalt', 'kostka', 'plyty'].some((n) => LOOPS[`toczenie:${n}`]) && !!FILES['toczenie:asfalt'] && !FILES['toczenie:plyty'] && !FILES['toczenie:kostka']);
 }
 
 function mixer() {
@@ -97,15 +97,16 @@ function mixer() {
 async function board() {
   const x = new Fake(), bank = new Bank(x), m = new Mixer({ całość: 1, deska: 1, miasto: 1, ludzie: 1 }).build(x), b = new Board(bank, m.bus.deska), s = { state: 'roll', v: 0, y: 0, peak: 0, lean: 0, slide: 0, grind: null };
   const heard = [], play = bank.play.bind(bank); bank.play = (n, o) => { heard.push([n, o]); return play(n, o); }; const get = (f) => { heard.length = 0; f(); return Object.fromEntries(heard); };
+  b.ground = 'kostka'; s.v = 3; b.frame(s); ok('przed wczytaniem nagrania asfaltu kółka milczą', !b.roll.now && !x.bad.length); bank.loops.set('toczenie:asfalt', { v: 5, gain: 1, buffer: x.createBuffer(1, 4410, 44100) }); // zastępuje nagranie
   s.v = 1; b.ground = 'asfalt'; b.frame(s); const g1 = b.roll.g.gain.value, r1 = b.roll.now.s.playbackRate.value; s.v = 6; b.frame(s); ok('szybciej = głośniej i wyżej', b.roll.g.gain.value > g1 * 3 && b.roll.now.s.playbackRate.value > r1 * 3, `tempo ${r1.toFixed(2)} → ${b.roll.now.s.playbackRate.value.toFixed(2)}`);
-  const names = new Set(); for (const g of ['asfalt', 'plyty', 'chodnik', 'kostka', 'granit', 'beton', 'drewno', 'trawa', 'szyna', 'nieznana']) { b.ground = g; b.frame(s); names.add(b.roll.name); } ok('każda nawierzchnia ma pętlę', names.size === 8, [...names].map((n) => n.slice(9)).join(', '));
+  const names = new Set(); for (const g of ['asfalt', 'plyty', 'chodnik', 'kostka', 'granit', 'beton', 'drewno', 'trawa', 'szyna', 'nieznana']) { b.ground = g; b.frame(s); names.add(b.roll.name); } ok('każda nawierzchnia ma pętlę, a kostka, płyty i chodnik grają asfalt', names.size === 6 && ['kostka', 'plyty', 'chodnik'].every((g) => { b.ground = g; b.frame(s); return b.roll.name === 'toczenie:asfalt' && !JOINT[g]; }), [...names].map((n) => n.slice(9)).join(', '));
   b.ground = 'plyty'; const steps = [0.2, 0.5, 1, 2, 4, 6].map((h) => { s.peak = h; const o = get(() => b.event('touch', { k: 0.5 })); return +(o.land.gain + o.thud.gain).toFixed(2); }); ok('lądowanie rośnie z wysokością 0,2–6 m', steps.every((v, i) => !i || v >= steps[i - 1]) && steps.at(-1) > steps[0] * 2.5, steps.join(' ≤ '));
   s.state = 'grind'; s.grind = { rail: true, kind: '5050', e: {} }; const rail = get(() => b.event('grind', {})); b.frame(s); const n1 = b.edge.name; s.grind = { rail: false, kind: 'slide', e: {} }; const stone = get(() => b.event('grind', {})); b.frame(s); ok('metal i kamień brzmią inaczej', !!rail.rail && !stone.rail && n1 === 'osie:metal' && b.edge.name === 'blat:kamien');
   s.state = 'air'; s.grabbing = true; get(() => { b.frame(s); b.frame(s); }); const once = heard.filter(([n]) => n === 'grab').length; s.grabbing = false; const off = get(() => b.frame(s)); ok('chwyt słychać raz, puszczenie też', once === 1 && !!off.flick);
   for (const t of ['pop', 'flip', 'catch', 'missCatch', 'kerb', 'push', 'bail', 'clatter', 'slide', 'revert', 'manual', 'link', 'fakie', 'land', 'commit', 'recover', 'wrocil', 'grind', 'touch']) for (const st of [null, {}, s]) { b.s = st; b.event(t); b.event(t, { power: 1, k: 1, perfect: true }); } b.s = s;
   s.state = 'roll'; s.v = 6; b.frame(s); const rolls = b.roll.g.gain.value; s.state = 'air'; b.frame(s); ok('w locie nie słychać kółek', rolls > 0.1 && b.roll.g.gain.value === 0);
   { const air = (v, state = 'roll') => { s.state = state; s.v = v; b.frame(s); return b.wind.g.gain.value; }, w = [4, 6, 9, 13].map((v) => air(v)); ok('wiatr na desce: cisza przy 4 m/s, wyraźny przy 9, mocny przy 13, także w locie', w[0] === 0 && w[1] > 0 && w[2] > 0.15 && w[3] > w[2] * 1.8 && air(13, 'air') === w[3], w.map((v) => v.toFixed(2)).join(' '));
-    s.state = 'roll'; b.ground = 'plyty'; heard.length = 0; s.v = 12; for (let i = 0; i < 300; i++) b.joints(12 / 60); const n = heard.filter((h) => h[0] === 'joint').length / 5; ok('fugi przy 12 m/s nie zlewają się w terkot', n > 4 && n <= 12, `${n.toFixed(1)} na sekundę`); s.v = 5; }
+    s.state = 'roll'; b.ground = 'granit'; heard.length = 0; s.v = 12; for (let i = 0; i < 300; i++) b.joints(12 / 60); const n = heard.filter((h) => h[0] === 'joint').length / 5; ok('fugi przy 12 m/s nie zlewają się w terkot', n > 4 && n <= 12, `${n.toFixed(1)} na sekundę`); s.v = 5; }
   let twice = 0, was; for (let i = 0; i < 400; i++) { const v = bank.pick('pop'); if (v === was) twice++; was = v; } ok('ten sam wariant nie gra dwa razy z rzędu', twice === 0);
   // Pięć minut jazdy z trikami, zmianą nawierzchni i przerwami.
   const r = seeded(3), kinds = ['asfalt', 'plyty', 'kostka', 'granit', 'beton', 'drewno', 'trawa', 'szyna']; for (const n of Object.keys(LOOPS)) bank.loop(n); const cost = new Cost(); let most = 0;
@@ -120,7 +121,7 @@ async function board() {
     ok('otarcie o przechodnia i szurnięcie stopy', names[0][0] === 'brush' && L.length === 2 && L[0] > L[1] && L[1] > 0.08 && L[0] < 0.36, `szurnięcie ${L.map((q) => q.toFixed(2)).join(' → ')} s`); if (!has) { x.tick(1); bank.hits.delete('brush'); } }
   b.frame(null); x.tick(3); ok('źródła nie narastają przez 5 minut', most < 60 && x.live.size === 0 && bank.live === 0, `najwięcej naraz ${most}, po zejściu z deski ${x.live.size}`); ok('koszt logiki na klatkę', cost.ms < 0.2, cost.info);
   // Nagrania: dobre zastępują syntezę, brak pliku i uszkodzony plik nic nie psują.
-  x.decodeAudioData = async (a) => { if (a === 'zły') throw new Error('format'); return x.createBuffer(1, 4410, 44100); }; const files = { pop: { list: ['a', 'b', 'c'], gain: 0.8 }, land: { list: ['brak'] }, thud: { list: ['zły'] }, 'toczenie:asfalt': { list: ['a'], v: 3 }, nieznane: { list: ['a'] } };
+  x.decodeAudioData = async (a) => { if (a === 'zły') throw new Error('format'); return x.createBuffer(1, 4410, 44100); }; const files = { pop: { list: ['a', 'b', 'c'], gain: 0.8 }, land: { list: ['brak'] }, thud: { list: ['zły'] }, 'toczenie:asfalt': { list: ['a'], v: 3, dl: 0.05 }, nieznane: { list: ['a'] } };
   await bank.load(files, async (f) => { if (f === 'c') throw new Error('sieć'); return { ok: f !== 'brak', arrayBuffer: async () => f }; }); ok('nagrania zastępują syntezę, a braki zostają syntezą', bank.hit('pop').list.length === 2 && bank.hit('land').list.length === HITS.land[0] && bank.hit('thud').list.length === HITS.thud[0] && bank.loop('toczenie:asfalt').v === 3);
   s.state = 'roll'; b.ground = 'asfalt'; b.frame(s); b.event('pop', { power: 1 }); ok('żadnych złych wartości', x.bad.length === 0, x.bad.slice(0, 2).join(' | '));
 }
@@ -201,10 +202,10 @@ async function city(part) {
 // ---------- prawdziwe brzmienie w Chrome ----------
 // Ten sam scenariusz w OfflineAudioContext: sam dźwięk deski, tło ulicy i wszystko naraz. Zwraca liczby, nie pliki.
 const PAGE = `(async () => {
-  const { Sound } = await import(SOURCE), { LOOPS, band } = await import('/src/audio/recipes.js'), SR = 44100;
+  const { Sound } = await import(SOURCE), { LOOPS, band } = await import('/src/audio/recipes.js'), { FILES } = await import('/src/audio/files.js'), SR = 44100;
   const later = window.setTimeout, run = async (time, act, vol = {}) => {
     const x = new OfflineAudioContext(1, SR * time, SR), s = new Sound(); Object.assign(s.mixer.vol, { całość: 1, deska: 1, miasto: 1, ludzie: 1 }, vol);
-    window.setTimeout = () => 0; try { s.start(x); } finally { window.setTimeout = later; } for (const n of Object.keys(LOOPS)) s.bank.loop(n); s.me = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0 }; s.ground = s.board.ground = 'plyty';
+    window.setTimeout = () => 0; try { s.start(x); } finally { window.setTimeout = later; } for (const n of Object.keys(LOOPS)) s.bank.loop(n); await s.bank.load({ 'toczenie:asfalt': FILES['toczenie:asfalt'] }); s.me = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0 }; s.ground = s.board.ground = 'plyty';
     const S = { state: 'roll', v: 0, y: 0, peak: 0, lean: 0, slide: 0, grind: null }; act(s, S, 0); const step = 0.02; for (let t = step; t < time - 0.01; t += step) { const u = t; x.suspend(u).then(() => { try { act(s, S, u); } catch (e) { fail = String(e.stack); } x.resume(); }); }
     const d = (await x.startRendering()).getChannelData(0); return d;
   }; let fail = null;

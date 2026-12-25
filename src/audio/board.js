@@ -3,13 +3,14 @@ import { contactOf } from '../skate/ruch.js';
 
 // Dźwięki deski (nagrania ze skateparków, a gdzie ich brak, synteza): zdarzenia i stan fizyki (src/skate/skater.js) zamienione na uderzenia i pętle z Bank.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = Math.random, G = 9.4;
+// Asfalt, kostka, płyty i chodnik brzmią jednakowo, jednym nagraniem asfaltu i bez stuku fug (życzenie Tadeusza z 25 grudnia 2026).
 // Nawierzchnia: roll głośność toczenia, cut górna granica stuku (Hz), rate wysokość stuku, body ile odpowiada podłoże, as = pętla innej nawierzchni.
 export const SURF = {
-  asfalt: { roll: 0.40, cut: 9000, rate: 1, body: 0.8 }, plyty: { roll: 0.30, cut: 12000, rate: 1.03, body: 0.9 }, chodnik: { roll: 0.31, cut: 12000, rate: 1.03, body: 0.9, as: 'plyty' }, kostka: { roll: 0.48, cut: 11000, rate: 1.02, body: 0.85 },
+  asfalt: { roll: 0.40, cut: 9000, rate: 1, body: 0.8 }, plyty: { roll: 0.40, cut: 9000, rate: 1.03, body: 0.9, as: 'asfalt' }, chodnik: { roll: 0.40, cut: 9000, rate: 1.03, body: 0.9, as: 'asfalt' }, kostka: { roll: 0.40, cut: 9000, rate: 1.02, body: 0.85, as: 'asfalt' },
   granit: { roll: 0.19, cut: 15000, rate: 1.06, body: 0.95 }, beton: { roll: 0.24, cut: 13000, rate: 1, body: 1 }, drewno: { roll: 0.36, cut: 5200, rate: 0.78, body: 1.6 }, trawa: { roll: 0.3, cut: 750, rate: 0.85, body: 0.7 }, szyna: { roll: 0.40, cut: 14000, rate: 1.05, body: 0.9 },
 };
-// Fugi: [odstęp w metrach, siła]. Kostka i deski pomostu mają je w samej pętli.
-const JOINT = { beton: [3.53, 0.35], plyty: [0.5, 0.7], chodnik: [0.5, 0.75], granit: [0.6, 0.3], szyna: [0.7, 0.9] };
+// Fugi: [odstęp w metrach, siła]. Deski pomostu mają je w samej pętli.
+export const JOINT = { beton: [3.53, 0.35], granit: [0.6, 0.3], szyna: [0.7, 0.9] };
 // Siła toczenia względem jazdy 5 m/s; rośnie aż do najszybszych zjazdów (14 m/s).
 export const pace = (v) => (v < 5 ? (v / 5) ** 1.15 : (Math.min(v, 15) / 5) ** 0.8);
 export class Board {
@@ -54,7 +55,7 @@ export class Board {
     this.s = s; const S = this.surf;
     if (!s) { for (const t of [this.roll, this.edge, this.skid, this.wind]) { t.use(null); t.set(0, 1, 2000); } this.held = false; return; }
     const v = Number.isFinite(s.v) ? Math.abs(s.v) : 0, on = s.state === 'roll' && v > 0.05, k = pace(v), side = on ? Math.abs(s.slide || 0) * clamp(v / 4) : 0;
-    if (on) this.roll.use(`toczenie:${S.as ?? (SURF[this.ground] ? this.ground : 'plyty')}`);
+    if (on) this.roll.use(`toczenie:${S.as ?? this.ground}`);
     // Skręt dociska kółka, na dwóch kółkach jest ciszej.
     this.roll.set(on ? S.roll * k * (s.man ? 0.6 : 1) * (1 + 0.25 * Math.abs(s.lean || 0)) * (1 - 0.45 * side) : 0, Math.max(0.4, v), Math.min(S.cut, 700 + S.cut * (1 - Math.exp(-v / 6.5))), on ? 0.05 : 0.02);
     if (side > 0.02) this.skid.use('poslizg'); this.skid.set(side * 0.5 * (this.ground === 'trawa' ? 0.4 : 1), Math.max(2, v), 2200 + 700 * v);
