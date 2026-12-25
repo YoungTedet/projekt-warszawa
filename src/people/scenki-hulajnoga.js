@@ -10,7 +10,7 @@ import { gaze } from './crowd.js';
 import { CLIPS, rowOf, clipTexture } from './human.js';
 import { act } from './rozmowa.js';
 import { Krazenie } from './scenki-krazy.js';
-import { person } from './wardrobe.js';
+import { ubierz } from './scenki-wyglad.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => v * v * (3 - 2 * v), KOLO = 0.125, LEAP = 0.9;
 const c3 = (s) => new THREE.Color(s).toArray();
@@ -23,10 +23,11 @@ function rama() {
   return mergeGeometries(l.map((g) => g.toNonIndexed()));
 }
 function kolo() { const l = [paint(new THREE.TorusGeometry(KOLO - 0.042, 0.042, 12, 28), ...c3('#0d0d0e')), paint(cyl(0.062, 0.062, 0.07, 18, 0, 0, 0).rotateX(Math.PI / 2), ...c3('#5d6167'))]; for (let i = 0; i < 5; i++) l.push(paint(box(0.012, 0.05, 0.076, 0, 0.032, 0).rotateZ((i * 2 * Math.PI) / 5), ...c3('#17181b'))); return mergeGeometries(l.map((g) => g.toNonIndexed())); }
-// Brokuł: kępki loków na czubku i nad czołem; boki zostają krótkie (styl `buzz`). Środek układu = środek czaszki, +x = twarz.
+// Brokuł: wysoka czapa loków, szersza od głowy, nad krótko obciętymi bokami. Środek układu = środek czaszki (y = 1,635 m), +x = twarz; czoło siatki m20 kończy się na x ≈ 0,12, czubek na y ≈ 0,147.
 function brokul(kolor) {
-  const l = [], C = new THREE.Color(kolor); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 95; i++) { const t = Math.sqrt((i + 0.5) / 95), a = i * 2.39996, x = Math.cos(a) * t, z = Math.sin(a) * t, up = Math.sqrt(1 - t * t * 0.82), R = 0.021 + r() * 0.011, g = new THREE.IcosahedronGeometry(R, 1), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const w = 1 + 0.16 * Math.sin(P.getX(k) * 420 + i) * Math.sin(P.getY(k) * 390 + i * 2); P.setXYZ(k, P.getX(k) * w, P.getY(k) * w, P.getZ(k) * w); } g.computeVertexNormals(); g.translate(0.012 + x * 0.1 + (x > 0.5 ? 0.016 : 0), 0.045 + up * 0.082 + r() * 0.012, z * 0.083); const q = 0.75 + r() * 0.6; l.push(paint(g, C.r * q, C.g * q, C.b * q)); }
+  const l = [], C = new THREE.Color(kolor); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, kula = (x, y, z, R, q, i) => { const g = new THREE.IcosahedronGeometry(R, 2), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const a = P.getX(k) / R, b = P.getY(k) / R, c = P.getZ(k) / R, w = 1 + 0.13 * Math.sin(a * 5 + i) * Math.sin(b * 5 + i * 2) + 0.09 * Math.sin(c * 9 + a * 6 + i * 3); P.setXYZ(k, P.getX(k) * w, P.getY(k) * w, P.getZ(k) * w); } g.computeVertexNormals(); g.translate(x, y, z); l.push(paint(g, C.r * q, C.g * q, C.b * q)); };
+  kula(0.012, 0.1, 0, 0.108, 0.55, 1); // ciemny środek, żeby między lokami nie było widać czaszki
+  for (let i = 0; i < 120; i++) { const t = Math.sqrt((i + 0.5) / 120), a = i * 2.39996, up = Math.sqrt(1 - t * t * 0.86), g = 0.92 + r() * 0.16; kula(0.022 + Math.cos(a) * t * 0.146 * g, 0.045 + up * 0.165 * g, Math.sin(a) * t * 0.138 * g, 0.026 + r() * 0.014, 0.55 + 0.55 * up + r() * 0.4, i); }
   return mergeGeometries(l.map((g) => (g.index ? g.toNonIndexed() : g)));
 }
 const siatka = (g, name) => { const m = new THREE.Mesh(g, propMaterial); m.castShadow = m.receiveShadow = true; m.name = name; return m; };
@@ -81,13 +82,13 @@ export class WMiescie {
   constructor(scene, sim, a, osoba, podglad) {
     this.sim = sim; this.a = a; this.b = a.b; this.podglad = podglad; this.K = new Krazenie(sim, this.b); this.K.wlacz(); this.data = clipTexture().image.data; this.M = new THREE.Matrix4(); this.O = new THREE.Matrix4(); this.E = new THREE.Euler(); this.V = new THREE.Vector3(); this.T = new THREE.Matrix4().makeTranslation(0, 1.635, 0);
     const G = (this.group = new THREE.Group()); G.name = 'kukiriniarz w mieście'; G.userData.place = 'up'; G.rotation.order = 'YXZ'; const kg = kolo(); this.kola = [-0.52, 0.5].map((x) => { const k = siatka(kg, 'koło'); k.position.set(x, KOLO, 0); G.add(k); return k; }); G.add(siatka(rama(), 'hulajnoga'));
-    this.wlosy = siatka(brokul(osoba.opt.hair), 'brokuł'); this.wlosy.matrixAutoUpdate = false; scene.add(G, this.wlosy); this.osoba = osoba; this.ubierz = null; if (podglad) { this.K.cd = 4; this.postaw = true; }
+    this.wlosy = siatka(brokul(osoba.opt.hair), 'brokuł'); this.wlosy.matrixAutoUpdate = false; scene.add(G, this.wlosy); this.osoba = osoba; if (podglad) { this.K.cd = 4; this.postaw = true; }
   }
   // Na drogę rowerową blisko gracza, najlepiej taką, przy której ktoś chodzi.
   blisko(C) { const q = {}, b = this.b; let best = null, top = 1e9; for (const e of this.sim.lanes) if (e.length > 25) for (let u = 4; u < e.length - 18; u += 6) { e.point(u, e.off, q); const d = Math.abs(Math.hypot(q.x - C.x, q.z - C.z) - 22); if (d < top) { top = d; best = [e, u]; } } if (!best || top > 60) return; const [e, u] = best; e.point(u, e.off, q); Object.assign(b, { edge: e, s: u, x: q.x, z: q.z, ang: q.ang, v: 3, off: e.off, next: this.sim.nextLane(e), stuck: 0, onRoad: false }); }
   schowaj() { Object.assign(this.b, { edge: null, x: 1e6, z: 1e6, v: 0, onRoad: false }); }
   klatka(dt, C, pool, lektor, scenka) {
-    const b = this.b, a = this.a, K = this.K; if (!this.ubierz) { this.ubierz = person(this.osoba.ziarno, this.osoba.opt); pool.dress(a, this.ubierz); b.size = a.tall; }
+    const b = this.b, a = this.a, K = this.K; ubierz(pool, a, this.osoba); b.size = a.tall;
     const widac = b.x < 9e5 && this.sim.seen(b.x, b.z); if (scenka) { if (b.edge && !widac) this.schowaj(); } else if (!b.edge) this.sim.putBike(b); if (this.postaw && C.ready && !scenka) { this.postaw = false; this.blisko(C); }
     if (dt > 0 && K.krok(Math.min(dt, 0.1), this.sim.walkers.people, C)) { if (lektor && Math.hypot(b.x - C.x, b.z - C.z) < 30) { if (lektor.calm > 0) lektor.calm = 0; const zyje = () => b.x < 9e5, usta = (r) => ({ x: a.x, y: 1.6 * a.tall, z: a.z, ...r }); lektor.add({ key: 'kukirin', ch: 'okrzyk', shout: a, pri: 7, ids: ['rozmowa.204.01'], until: lektor.t + 0.5, slack: 0.8, person: true, mouth: true, mood: () => 'krzyk', head: () => (zyje() ? usta({ y: 1.7 * a.tall, top: 1.7 * a.tall + 0.3 }) : null), src: () => (zyje() ? usta({ reach: 28 }) : null) }); } if (this.podglad) K.cd = 0; }
     if (this.podglad && !widac && b.edge && Math.hypot(b.x - C.x, b.z - C.z) > 60) this.postaw = true; /* w podglądzie wraca, gdy odjedzie */

@@ -17,7 +17,7 @@ export const TIMES = [
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#0a0d19', mid: '#221f28', low: '#5a4b44', glow: '#978a88', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#574c49', dark: '#3b3534' },
 ];
 // Nowy wygląd (look.js): ciepłe słońce, chłodny cień, mocniejszy kontrast.
-if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffd6a0', sunI: 6.3, disk: 0.0052, sky: '#c4d3f2', skyI: 2.2, ev: 1.45, see: -1.85, tone: [1.48, 0.97], leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
+if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffdfb6', sunI: 7.4, disk: 0.0052, sky: '#c4d3f2', skyI: 1.95, ev: 1.45, see: -1.80, tone: [1.48, 0.97], leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
 if (NEW_LOOK) { // Złota godzina: ciepłe jest tylko słońce, cień zostaje chłodny. Noc: łuna miasta nad dachami, wyżej niebo prawie czarne i szarobrunatne (docs/referencje-swiatlo.md), chłodny półmrok między ciepłymi plamami lamp.
   Object.assign(TIMES[1], { sun: '#ffb678', sunI: 8.2, sky: '#b4c2e4', skyI: 1.75, tone: [1.42, 1.04, 0.15], leaf: 1, see: -2.2 });
   Object.assign(TIMES[2], { sky: '#98a0b8', skyI: 0.42, see: -2.72, tone: [1.40, 1.08], leaf: 0.8, top: '#0b0d16', mid: '#25252d', low: '#735c4c', glow: '#a88c78', glowI: 0.42, lit: '#63564f', dark: '#2f2c30' });

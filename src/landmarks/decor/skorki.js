@@ -1,5 +1,6 @@
 // Siatki i shader skórek elewacji (dane: ../skorki.js) oraz wspólne szkło landmarków. Jedna siatka na budynek, jeden materiał.
 import * as THREE from 'three';
+import { NEW_LOOK } from '../../look.js';
 import { NOISE } from '../../world/noise.js';
 import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from '../../world/glass.js';
 import { SKINS, MODE } from '../skorki.js';
@@ -59,7 +60,9 @@ export function skinMaterial() {
       vec3 panel = diffuseColor.rgb, pane = vGlass.rgb * 0.45; float win = 0., rnd = 0.5, area = 0.5; gTilt = gRoom = vec3(0.); gLitUp = gIn = 0.; gCell = f; gLamp = mix(vec3(1.0, 0.62, 0.30), vec3(0.95, 0.86, 0.70), step(0.45, fract(seed * 13.7)));
       int gk = int(mod(vGlass.w, 16.) + 0.5); vec2 M = vec2(mod(floor(vGlass.w / 16.), 256.), mod(floor(vGlass.w / 4096.), 256.)) / 20.; float kindOf = GK_B[gk].y, up0 = 0., up1 = 1.; // przęsło i kondygnacja w metrach, rodzaj wnętrza
       float lo = vSpec.x, hi = vSpec.y, fx = vSpec.z, gap = vSpec.w;
-      panel *= 0.90 + 0.18 * nFbm(vec2(vP.x + vP.z, vP.y) * vec2(0.3, 0.12));
+      ${NEW_LOOK ? `{ // ściana nie jest z jednej farby: duże nierówności tonu, smugi po deszczu, płyty z różnych partii, przy ziemi kurz i rozbryzg z chodnika
+        float along = vP.x * 0.83 + vP.z, big = nFbm(vec2(along, vP.y) * vec2(0.22, 0.10) + seed * 7.), run = nVal(vec2(along * 1.3, vP.y * 0.045 + seed * 19.)); panel *= (0.78 + 0.40 * big) * (1. - 0.16 * smoothstep(0.52, 0.88, run)) * (0.95 + 0.10 * mix(0.5, h21(cell + seed * 71.), det));
+        panel *= mix(vec3(0.66, 0.64, 0.61), vec3(1.), smoothstep(-0.05, 1.05, vP.y + (big - 0.5) * 1.3)); }` : 'panel *= 0.90 + 0.18 * nFbm(vec2(vP.x + vP.z, vP.y) * vec2(0.3, 0.12));'}
       int layer = int(floor(vGlass.w / 1048576.) + 0.5); vec2 mt = vec2(uv.x * M.x, -vP.y), tdx = dFdx(mt), tdy = dFdy(mt); float tw = max(fw.x * M.x, fw.y * M.y), tOn = texOn() * (1. - smoothstep(0.12, 0.25, tw)); // metry wzdłuż ściany i w dół
       if (layer > 0 && tOn > 0. && mode != 0. && mode != 9.) { float tm = TEX_M[layer]; bool lany = layer == ${TEX['beton-lany']}; // beton lany ma w obrazie szwy szalunku, więc nie wolno go przesuwać losowo
         vec4 t = lany ? texUnpack(textureGrad(tMat, vec3(mt * tm, float(layer)), tdx * tm, tdy * tm)) : texWide(layer, mt, tdx, tdy); panel *= mix(1., t.x, tOn * 0.9);
@@ -101,7 +104,7 @@ export function skinMaterial() {
         float H = lo, y = uv.y, my = max(fw.y * 0.75, 0.002), mx = w.x, u = uv.x * hi; vec3 Nw = normalize(vN), Tw = vec3(-Nw.z, 0., Nw.x), D3 = normalize(vP - cameraPosition);
         float post = 1. - band(f.x, fx, 1. - fx, mx), rail = max(1. - smoothstep(0.035, 0.035 + my, abs(y - 2.55)), 1. - smoothstep(0.03, 0.03 + my, abs(y - 0.12))), half2 = 1. - smoothstep(0.012, 0.012 + mx, abs(f.x - 0.5)) ;
         win = (1. - post) * (1. - max(rail, half2 * 0.8)) * step(y, H - gap);
-        gRoom = hall(vec2(u, max(y, 0.)), vec3(dot(D3, Tw), D3.y, max(0.02, -dot(D3, Nw))), H - gap * 0.5, vGlass.rgb, seed, fw.x * hi) * mix(0.05 + 0.30 * dot(uSkyLow, vec3(0.30, 0.55, 0.15)), 0.62, uNight); gIn = 1.;
+        gRoom = hall(vec2(u, max(y, 0.)), vec3(dot(D3, Tw), D3.y, max(0.02, -dot(D3, Nw))), H - gap * 0.5, vGlass.rgb, seed, fw.x * hi) * mix(0.05 + ${NEW_LOOK ? '0.15' : '0.30'} * dot(uSkyLow, vec3(0.30, 0.55, 0.15)), 0.62, uNight); gIn = 1.;
         panel = mix(panel, vec3(0.06, 0.065, 0.07), max(rail, half2 * 0.8) * (1. - post) * step(y, H - gap)); panel *= 1. - 0.25 * (1. - smoothstep(0., 0.05 + my, abs(y - (H - gap)))) ;
         pane = vec3(0.02); rnd = h21(cell + seed * 91.);
       } else { // siatka trójkątów dachu Złotych Tarasów (współrzędne w metrach powierzchni rozwiniętej)

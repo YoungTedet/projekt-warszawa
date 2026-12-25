@@ -1,9 +1,10 @@
 // Tester ruchu: kilka minut symulacji; szuka zderzeń, zatorów, jazdy na czerwonym i zjeżdżania z jezdni.
-// Dziesięć niezależnych części (cztery minuty ruchu, osiem miejsc z pieszymi i gracz skaczący po mieście), każda z własnym miastem od zera, więc wynik nie zależy od kolejności ani liczby wątków.
+// Jedenaście niezależnych części (cztery minuty ruchu, osiem miejsc z pieszymi, gracz skaczący po mieście i gracz przed autem na wiadukcie), każda z własnym miastem od zera, więc wynik nie zależy od kolejności ani liczby wątków.
 // Domyślnie 3 wątki naraz; `--po-kolei` liczy to samo w jednym, `--kadr` włącza widoczność jak w grze (rzadsze liczenie tego, czego gracz nie widzi).
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { readFile } from 'node:fs/promises';
 import { Traffic, signalState, carBodies } from '../src/traffic/traffic.js';
+import { onDeck } from '../src/landmarks/wiadukt.js';
 import { onMain } from '../src/traffic/network.js';
 import { Ground } from '../src/people/podloze.js';
 import { planScenes } from '../src/people/scenes.js';
@@ -85,13 +86,30 @@ async function jumps() {
   return { jump: { ...out, pops, nan, thin } };
 }
 
-const part = (id) => (id > PLACES.length ? jumps() : id ? place(id - 1) : traffic());
+// ---------- gracz na torze auta: pomost, rampa, pod wiaduktem i zwykła ulica ----------
+// Czeka na auto z wolną drogą, stawia gracza 22 m przed nim na jego torze i sprawdza, czy auto stanęło, czy przejechało. Po pięć prób.
+const deckOf = (q) => onDeck(q.x, q.z, Math.atan2(q.uz, q.ux))?.y ?? 0;
+async function bridge() {
+  const { T } = await build(), away = { x: 1e5, z: 1e5, y: 0, v: 0 }, out = {}; for (let i = 0; i < 400; i++) T.update(DT, away);
+  for (const [name, fits, under] of [['pomost', (y, yc) => y > 6 && yc > 5], ['rampa', (y, yc) => y > 2.6 && y < 4.8 && y > yc + 0.6], ['pod', (y, yc) => y > 6 && yc > 5, true], ['ulica', (y) => y === 0]]) {
+    const r = (out[name] = { n: 0, stop: 0, over: 0, slow: 0 }); const used = new Set();
+    for (let i = 0; i < 240 / DT && r.n < 5; i++) {
+      T.update(DT, away); const c = T.cars.find((o) => { const q = {}; if (o.away || used.has(o.id) || o.v < 6 || o.kind.big || o.legs[0].e.length - o.s < 45 || (name === 'ulica' && !o.edge.main)) return false; T.where(o, 22, q); return fits(deckOf(q), o.y || 0) && T.gap(o)[0] > 45; }); if (!c) continue;
+      const q = T.where(c, 22, {}), P = { x: q.x, z: q.z, y: under ? 0 : deckOf(q), v: 0 }; let halt = false, over = false, low = 1e9; used.add(c.id); r.n++;
+      for (let k = 0; k < 8 / DT; k++) { T.update(DT, P); const u = (P.x - c.fx) * Math.cos(c.ang) + (P.z - c.fz) * Math.sin(c.ang); if (Math.hypot(P.x - c.fx, P.z - c.fz) > 40) continue; if (u > 0) low = Math.min(low, c.v); if (c.v < 0.2 && u > 0.3 && u < 6) halt = true; if (u < -0.1 && u > -c.kind.length && c.v > 0.2) over = true; }
+      if (halt) r.stop++; if (over) r.over++; if (low < 3) r.slow++;
+    }
+  }
+  return { bridge: out };
+}
+
+const part = (id) => (id === PLACES.length + 2 ? bridge() : id > PLACES.length ? jumps() : id ? place(id - 1) : traffic());
 if (!isMainThread) { parentPort.postMessage(await part(workerData)); process.exit(0); }
-const t0 = performance.now(), jobs = [0, PLACES.length + 1, ...PLACES.map((_, k) => k + 1)], R = [], own = process.argv.includes('--po-kolei');
+const t0 = performance.now(), jobs = [0, PLACES.length + 1, PLACES.length + 2, ...PLACES.map((_, k) => k + 1)], R = [], own = process.argv.includes('--po-kolei');
 const run = (id) => (own ? part(id) : new Promise((ok, no) => { const W = new Worker(new URL(import.meta.url), { workerData: id, argv: process.argv.slice(2) }); W.once('message', ok); W.once('error', no); W.once('exit', (c) => no(new Error(`część ${id} zakończyła się bez wyniku (${c})`))); }));
 await Promise.all(Array.from({ length: own ? 1 : 3 }, async () => { while (jobs.length) { const id = jobs.shift(); R[id] = await run(id); } }));
 const { head, over, wall, v, n, stopped, red, nan, live, inWall, pn, tv, bn, bv, bw, bs, bx, core, spots, lat, jerk, pops, hit, high, cars, bikes, ms } = R[0], foot = { n: 0, street: 0, track: 0, yard: 0, late: 0, gone: 0 }, bad2 = new Map(), stat = { on: 0, off: 0 }; let scene = 0;
-const { jump } = R.pop(); for (const r of R) { stat.on += r.stat.on; stat.off += r.stat.off; if (!r.foot) continue; scene += r.scene; for (const k in foot) foot[k] += r.foot[k]; for (const [k, q] of r.bad2) bad2.set(k, (bad2.get(k) || 0) + q); }
+const { bridge: B } = R.pop(), { jump } = R.pop(); for (const r of R) { stat.on += r.stat.on; stat.off += r.stat.off; if (!r.foot) continue; scene += r.scene; for (const k in foot) foot[k] += r.foot[k]; for (const [k, q] of r.bad2) bad2.set(k, (bad2.get(k) || 0) + q); }
 console.log(head);
 const top = (m) => [...m].sort((a, b) => b[1] - a[1]).slice(0, 6).map((e) => e.join('×')).join(' '), sum = (m) => [...m.values()].reduce((a, b) => a + b, 0), S = n / cars;
 console.log(`auta: średnio ${(v / n * 3.6).toFixed(0)} km/h, nakładanie ${(100 * sum(over) / n).toFixed(2)}% (${top(over)}), w ścianie ${(100 * sum(wall) / n).toFixed(2)}% (${top(wall)}), długi postój ${(100 * stopped / n).toFixed(1)}%, na czerwonym ${red}, NaN ${nan}`);
@@ -103,4 +121,6 @@ console.log(`płynność: przyspieszenie poprzeczne 99,9% ${L9.toFixed(1)} m/s²
 console.log(`piesi a jezdnia: ${foot.n} próbek, na jezdni ${foot.street}, na torach ${foot.track} (${top(bad2)}), na drogach wewnętrznych ${(100 * foot.yard / foot.n).toFixed(1)}%, na pasach po zmianie świateł ${foot.late}, w scenach na jezdni ${scene}, zniknięcia na widoku ${foot.gone} | wsiadło ${stat.on}, wysiadło ${stat.off}`);
 const J = jump.foot, leapt = J.street + J.track > J.n * 0.0002 || J.late > J.n * 0.001 || J.gone || jump.pops || jump.nan || jump.thin < 60; // skoki oceniamy osobno, żeby nie rozcieńczały pozostałych wyników
 console.log(`gracz skacze po mieście: ${J.n} próbek, na jezdni ${J.street}, na torach ${J.track} (${top(jump.bad2)}), na pasach po zmianie świateł ${J.late}, zniknięcia ${J.gone}, skoki aut ${jump.pops}, NaN ${jump.nan}, najmniej ludzi do 160 m 2 s po skoku ${jump.thin}`);
-const bad = foot.street + foot.track > foot.n * 0.0002 || foot.late > foot.n * 0.001 || scene || foot.gone || !stat.on || !stat.off || !bn || bw / bn > 0.005 || bx / bn > 0.01 || bs / bn > 0.08 || nan || sum(over) / n > 0.02 || stopped / n > 0.08 || red > 5 || sum(wall) / n > 0.002 || pops || hit > 3 || L9 > 5; console.log(`czas testu ${((performance.now() - t0) / 1000).toFixed(0)} s`); console.log(bad || leapt ? 'BŁĄD ruch uliczny' : 'OK   ruch uliczny'); process.exit(bad || leapt ? 1 : 0);
+console.log(`gracz przed autem (stanęło / przejechało z prób): ${Object.entries(B).map(([k, r]) => `${k} ${r.stop}/${r.over} z ${r.n}`).join(', ')}`);
+const blind = ['pomost', 'rampa', 'ulica'].some((k) => B[k].n < 3 || B[k].stop < B[k].n || B[k].over) || B.pod.n < 3 || B.pod.stop || B.pod.slow || B.pod.over < B.pod.n;
+const bad = blind || foot.street + foot.track > foot.n * 0.0002 || foot.late > foot.n * 0.001 || scene || foot.gone || !stat.on || !stat.off || !bn || bw / bn > 0.005 || bx / bn > 0.01 || bs / bn > 0.08 || nan || sum(over) / n > 0.02 || stopped / n > 0.08 || red > 5 || sum(wall) / n > 0.002 || pops || hit > 3 || L9 > 5; console.log(`czas testu ${((performance.now() - t0) / 1000).toFixed(0)} s`); console.log(bad || leapt ? 'BŁĄD ruch uliczny' : 'OK   ruch uliczny'); process.exit(bad || leapt ? 1 : 0);

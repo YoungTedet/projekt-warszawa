@@ -5,7 +5,7 @@ import { paint, box, cyl, propMaterial } from '../world/parts.js';
 import { worldUniforms } from '../world/shared.js';
 import { gaze } from './crowd.js';
 import { CLIPS, rowOf } from './human.js';
-import { person } from './wardrobe.js';
+import { ubierz } from './scenki-wyglad.js';
 import { MIECH } from './patelnia-ruchy.js';
 import { accordion, still } from './patelnia-widok.js';
 import { MIEJSCA, GRAJACY, Repertuar, Losowanie, SLYCHAC, KAWIARNIA, obok, grajkowieBryly } from './grajkowie.js';
@@ -35,8 +35,8 @@ export class Grajkowie {
   zmien(m, t) {
     this.solids.forEach((l, i) => { for (const s of l) s.off = MIEJSCA[i] !== m; }); const W = this.idlers.sim?.walkers; for (const [l, s] of this.stoja) { const i = l.indexOf(s); if (i >= 0) l.splice(i, 1); } this.stoja = [];
     this.osoba.live = this.sluchacz.live = !!m; this.group.visible = !!m; if (!m) { this.muzyka = this.gosc = null; this.emit({ co: 'miejsce', gdzie: null }); return; }
-    const i = MIEJSCA.indexOf(m), seed = ((t * 0.137 + i * 0.31) % 1) * 0.98 + 0.01, w = GRAJACY[(i + Math.floor(t / 97)) % GRAJACY.length], put = (a, x, z, ang, s, opt) => { this.pool.dress(a, person(s, opt)); Object.assign(a, { x, y: m.y, z, ang, shift: s * 7, turn: 0, nod: 0, until: 0 }); };
-    put(this.osoba, m.x, m.z, m.ang, seed, { ...w, without: ['sun', 'phones', 'bag', 'pack'] }); const [x, z] = obok(m, ...m.sluchacz); put(this.sluchacz, x, z, Math.atan2(m.z - z, m.x - x), (seed * 3.7) % 1, { woman: !w.woman, without: ['phones'] });
+    const i = MIEJSCA.indexOf(m), seed = ((t * 0.137 + i * 0.31) % 1) * 0.98 + 0.01, w = GRAJACY[(i + Math.floor(t / 97)) % GRAJACY.length], put = (a, x, z, ang, s, opt) => { a.opis = null; a.wyglad = { ziarno: s, opt, model: opt.model }; ubierz(this.pool, a, a.wyglad); Object.assign(a, { x, y: m.y, z, ang, shift: s * 7, turn: 0, nod: 0, until: 0 }); };
+    put(this.osoba, m.x, m.z, m.ang, seed, { ...w, without: ['sun', 'phones', 'bag', 'pack', 'cross', 'tote', 'backpack'] }); const [x, z] = obok(m, ...m.sluchacz); put(this.sluchacz, x, z, Math.atan2(m.z - z, m.x - x), (seed * 3.7) % 1, { woman: !w.woman, without: ['phones', 'cross', 'bag', 'tote', 'backpack', 'pack'] });
     this.rzeczy.position.set(m.x, m.y, m.z); this.rzeczy.rotation.y = -m.ang; this.rep = new Repertuar(); this.muzyka = { x: m.x + Math.cos(m.ang) * 0.3, y: m.y + 0.9, z: m.z + Math.sin(m.ang) * 0.3, pod: !!m.pod, glos: 1, rep: this.rep }; this.gosc = { osoba: this.osoba, miejsce: m, rep: this.rep, get gra() { return this.rep.gra; } }; this.kasa = null; this.nast = t + 15 + 20 * Math.random();
     // Przechodnie przystają przed grającym tak samo jak przed witryną (walkers.pause).
     if (W?.shops && m.y === 0) for (const [p, r] of [[2.1, -1.5], [2.5, 0.2], [2.1, 1.7]]) { const [sx, sz] = obok(m, p, r), a = Math.atan2(sz - m.z, sx - m.x), k = `${Math.floor(sx / 20)},${Math.floor(sz / 20)}`, s = { x: sx, z: sz, a, grajek: true }; if (!W.shops.has(k)) W.shops.set(k, []); const l = W.shops.get(k); l.push(s); this.stoja.push([l, s]); }
@@ -44,7 +44,7 @@ export class Grajkowie {
   }
   wrzuc(a, t) { this.kasa = { from: [...this.idlers.patelnia.grip(a, 1)], t }; this.dzieki = t + 0.5; this.emit({ co: 'moneta' }); }
   frame(dt, t, C) {
-    const noc = worldUniforms.uNight.value > 0.5; if (C.ready && this.los.step(t, noc, (m) => this.widac(m, C))) this.zmien(this.los.gdzie, t); const m = this.los.gdzie, p = this.osoba, l = this.sluchacz; if (!m) return; this.rep.step(dt);
+    const noc = worldUniforms.uNight.value > 0.5; if (C.ready && this.los.step(t, noc, (m) => this.widac(m, C))) this.zmien(this.los.gdzie, t); const m = this.los.gdzie, p = this.osoba, l = this.sluchacz; if (!m) return; for (const a of [p, l]) ubierz(this.pool, a, a.wyglad); this.rep.step(dt);
     const d = Math.hypot(C.x - m.x, C.z - m.z), on = d < 140 && Math.abs(C.y - m.y) < 40; this.group.visible = on && !this.pool.out?.(m.x, m.y, m.z) && m.y <= this.pool.roof; p.live = l.live = on; if (!on) return; this.muzyka.glos = t < this.glos ? 0.3 : 1;
     const M = graj(p, this.rep); if (!p.dodge?.view) trzymaj(p, this.akordeon, this.miech, M); this.akordeon.visible = !p.dodge?.view; gaze(p, 0.35 * Math.sin(t * 0.35 + p.shift), t - (this.dzieki ?? -9) < 1.4 ? 0.35 : 0.04, dt, 0.12);
     // Słuchacz: kiwa się do muzyki, klaszcze po utworze, czasem schyla się z monetą.

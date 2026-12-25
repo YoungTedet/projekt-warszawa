@@ -6,17 +6,21 @@ import { gaze } from './crowd.js';
 import { CLIPS, rowOf } from './human.js';
 import { act } from './rozmowa.js';
 import { Hulajnoga, WMiescie } from './scenki-hulajnoga.js';
-import { person } from './wardrobe.js';
+import { Paczkomat } from './scenki-paczkomat.js';
+import { worldUniforms } from '../world/shared.js';
+import { siedza, usiadz } from './scenki-siedza.js';
+import { stoja, ustaw, zacznie } from './scenki-stoja.js';
+import { ubierz } from './scenki-wyglad.js';
 
 const NEAR = 95, FAR = 130, KOLANO = 0.42, CZAS = 420, clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v); // CZAS: po rozejściu się wracają najwcześniej po tylu sekundach
 export class Scenki {
   constructor(scene, idlers) {
     this.scene = scene; this.idlers = idlers; this.pool = idlers.pool; this.tylko = new URLSearchParams(globalThis.location?.search ?? '').get('scenka'); this.lista = []; this.talks = null; this.post = false;
     this.wszystkie = SCENKI.map((S) => ({ S, osoby: null, live: false, wraca: 0, x: S.x, y: S.y, z: S.z, scene: null, nr: 0, akt: null, cykl: 0, t: 0, koniec: 0, cast: null }));
-    for (const s of this.wszystkie) s.cast = () => (s.live && !s.koniec && s.osoby.every((a) => a.live) && (!s.hul || s.hul.faza === 'okrzyk' || s.scena) ? s.osoby : null);
+    for (const s of this.wszystkie) s.cast = () => (s.live && !s.koniec && s.osoby.every((a) => a.live) && (!s.hul || s.hul.faza === 'okrzyk' || s.scena) && zacznie(s) ? (s.S.mowi ? s.osoby.slice(0, s.S.mowi) : s.osoby) : null);
     this.pool.hooks.push((dt, t, C) => this.frame(dt, t, C));
   }
-  widac(s, C) { const dx = s.x - C.x, dz = s.z - C.z, d = Math.hypot(dx, dz); return C.y > -1.2 && (d < 30 || (d < 160 && (dx * C.fx + dz * C.fz) / d > 0.3)); }
+  widac(s, C) { if (s.y < -2) return C.y < -6 && Math.hypot(s.x - C.x, s.z - C.z) < 45; /* peron widać dopiero ze schodów */ const dx = s.x - C.x, dz = s.z - C.z, d = Math.hypot(dx, dz); return C.y > -1.2 && (d < 30 || (d < 160 && (dx * C.fx + dz * C.fz) / d > 0.3)); }
   // Sceny dla lektora: te, które stoją i mają nagrania (w podglądzie także zastępcze).
   sceny(lektor) {
     this.lektor = lektor; if (!this.talks) { this.talks = []; import('../audio/glosy.js').then((m) => { this.talks = m.TALKS; }); }
@@ -26,9 +30,12 @@ export class Scenki {
   postaw(s) {
     const S = s.S; s.osoby ??= S.osoby.map((o) => this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, grip: o.jedzie ? 4 : S.psy ? 8 : 0, lean: 0, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, dodge: S.jazda ? undefined : null, open: 0, smile: 0, brow: 0, shift: 0, clip: 'leashStand' }));
     if (S.jazda) {
-      S.osoby.forEach((o, i) => { const a = s.osoby[i], [x, z] = naSwiat(S, o.q ?? S.jazda.od, o.p ?? S.jazda.tor); if (!a.who) this.pool.dress(a, person(o.ziarno, o.opt)); Object.assign(a, { live: true, x, y: S.y, z, ang: S.ang + (o.kat ?? 0), clip: 'listen', shift: o.ziarno * 7, talk: null, play: null, turn: 0, nod: 0, twist: 0, g: null, mix: 0, rowA: rowOf('listen', 0), rowB: rowOf('listen', 0) }); }); s.hul ??= new Hulajnoga(this.scene, s); s.hul.reset(); s.live = true; s.koniec = 0; s.nr = 0; s.scena = false; s.slowa = false; this.zajmij(s, tor(S)); this.idlers.sim?.walkers.fright.goscie.push(...s.hul.goscie); return;
+      S.osoby.forEach((o, i) => { const a = s.osoby[i], [x, z] = naSwiat(S, o.q ?? S.jazda.od, o.p ?? S.jazda.tor); ubierz(this.pool, a, o); Object.assign(a, { live: true, x, y: S.y, z, ang: S.ang + (o.kat ?? 0), clip: 'listen', shift: o.ziarno * 7, talk: null, play: null, turn: 0, nod: 0, twist: 0, g: null, mix: 0, rowA: rowOf('listen', 0), rowB: rowOf('listen', 0) }); }); s.hul ??= new Hulajnoga(this.scene, s); s.hul.reset(); s.live = true; s.koniec = 0; s.nr = 0; s.scena = false; s.slowa = false; this.zajmij(s, tor(S)); this.idlers.sim?.walkers.fright.goscie.push(...s.hul.goscie); return;
     }
-    S.osoby.forEach((o, i) => { const a = s.osoby[i], [x, z] = naSwiat(S, o.q, o.p); if (!a.who) this.pool.dress(a, person(o.ziarno, o.opt)); Object.assign(a, { live: true, x, y: S.y, z, q: o.q, p: o.p, kat: Math.atan2(o.patrz[1] - o.p, o.patrz[0] - o.q), clip: 'leashStand', shift: o.ziarno * 7, talk: null, play: null, turn: 0, nod: 0, twist: 0, droga: 0, krok: 0, g: null, idzie: 0 }); a.ang = a.kat + S.ang; });
+    S.osoby.forEach((o, i) => { const a = s.osoby[i], [x, z] = naSwiat(S, o.q, o.p); ubierz(this.pool, a, o); Object.assign(a, { live: true, x, y: S.y, z, q: o.q, p: o.p, kat: Math.atan2(o.patrz[1] - o.p, o.patrz[0] - o.q), clip: 'leashStand', shift: o.ziarno * 7, talk: null, play: null, turn: 0, nod: 0, twist: 0, droga: 0, krok: 0, g: null, idzie: 0 }); a.ang = a.kat + S.ang; });
+    if (S.paczka) { s.osoby.forEach((a, i) => { a.clip = 'listen'; a.cel = null; a.rowA = a.rowB = rowOf('listen', a.shift); a.mix = 0; }); s.pacz ??= new Paczkomat(this.scene, s); s.pacz.reset(); s.live = true; s.koniec = 0; s.nr = 0; s.slowa = false; this.zajmij(s, [[1.1, 0, 0.9], [1.4, -1.2, 0.7], [1.4, 1.3, 0.6]]); return; }
+    if (S.stoja) { ustaw(s); s.live = true; s.koniec = 0; s.nr = 0; s.slowa = false; if (S.y > -2) this.zajmij(s, S.osoby.map((o) => [o.q, o.p, 0.6])); return; }
+    if (S.siedza) { usiadz(s); s.live = true; s.koniec = 0; s.nr = 0; s.slowa = false; return; }
     s.psy = new ParaPsow(S); s.rys = s.psy.psy.map((d) => ({ breed: d.breed, coat: d.coat, seed: d.seed, long: d.long, loose: false, y: S.y })); s.zwis = s.psy.psy.map((d) => ({ seed: d.seed, long: 0.8, loose: false })); s.live = true; s.koniec = 0; s.nr = 0; s.mowi = false; s.akt = S.cicho[0][0]; s.cykl = 0; s.t = 0; s.ludzie = s.osoby.map(() => ({ x: 0, z: 0, ang: 0 }));
     const W = this.idlers.sim?.walkers; if (W && !s.post) { s.post = true; W.post(...naSwiat(S, 0.6, 0), 2); }
   }
@@ -36,7 +43,7 @@ export class Scenki {
   zajmij(s, T) { const W = this.idlers.sim?.walkers; if (!W || s.slupki) return; s.slupki = T.map(([q, p, r]) => { const o = [...naSwiat(s.S, q, p), r]; W.post(...o); return o; }); this.policz(s, W); }
   zwolnij(s) { const W = this.idlers.sim?.walkers; if (!W || !s.slupki) return; for (const [k, l] of W.posts) { const n = l.filter((a) => !s.slupki.some((o) => o[0] === a[0] && o[1] === a[1] && o[2] === a[2])); if (n.length !== l.length) W.posts.set(k, n); } this.policz(s, W); s.slupki = null; }
   policz(s, W) { const q = {}; for (const e of W.edges) { if (!e.room) continue; let near = false; for (let u = 0; u <= e.length && !near; u += 2) { e.point(u, 0, q); near = s.slupki.some((o) => Math.hypot(o[0] - q.x, o[1] - q.z) < 4); } if (near) { e.room = null; e.asked = false; W.want(e); } } }
-  zdejmij(s, t) { s.live = false; if (s.hul) { s.hul.schowaj(); this.zwolnij(s); const F = this.idlers.sim?.walkers.fright; if (F) F.goscie = F.goscie.filter((o) => !s.hul.goscie.includes(o)); } for (const a of s.osoby) { a.live = false; a.talk = null; } s.nagr = null; if (s.koniec) s.wraca = t + CZAS; s.koniec = 0; }
+  zdejmij(s, t) { s.live = false; if (s.pacz) { s.pacz.schowaj(); this.zwolnij(s); } if (s.S.stoja) this.zwolnij(s); if (s.hul) { s.hul.schowaj(); this.zwolnij(s); const F = this.idlers.sim?.walkers.fright; if (F) F.goscie = F.goscie.filter((o) => !s.hul.goscie.includes(o)); } for (const a of s.osoby) { a.live = false; a.talk = null; } s.nagr = null; if (s.koniec) s.wraca = t + CZAS; s.koniec = 0; }
   // Numer kwestii: z trwającej albo przerwanej rozmowy; zastępcza ma inną długość, więc jest rozciągnięta na akty scenki.
   kwestia(s) {
     const L = this.lektor, r = s.scene; if (!L || !r) return -1; const v = L.live.find((q) => q.talk === r)?.v, h = L.held.get(r.id), i = v ? v.i ?? -1 : h ? h.i : -1; s.mowi = !!v; if (i < 0) return -1; return r.id === s.S.rozmowa ? i : Math.floor((i * s.S.kwestii) / r.kwestie.length);
@@ -44,9 +51,10 @@ export class Scenki {
   frame(dt, t, C) {
     for (const s of this.wszystkie) {
       const d = Math.hypot(C.x - s.x, C.z - s.z) + Math.abs(C.y - s.y) * 0.5;
-      if (!s.live) { if (d < NEAR && t >= s.wraca && C.ready && (!this.widac(s, C) || this.wybrana(s.S) || !this.byl)) this.postaw(s); else continue; }
-      else if (d > FAR || (s.koniec && t - s.koniec > 12 && !this.widac(s, C))) { this.zdejmij(s, t); continue; }
-      if (s.hul) this.jazda(s, dt, t, C); else this.graj(s, dt, t, d > 45);
+      const spi = (s.S.noc === false && worldUniforms.uNight.value > 0.5) || (s.y < -2 && C.y > -2); /* ogródki nocą puste */ if (!s.live) { if (!spi && d < NEAR && t >= s.wraca && C.ready && (!this.widac(s, C) || this.wybrana(s.S) || !this.byl)) this.postaw(s); else continue; }
+      else if (d > FAR || (spi && !this.widac(s, C)) || (s.koniec && t - s.koniec > 12 && !this.widac(s, C) && !(s.S.pociag && C.y < -6))) { this.zdejmij(s, t); continue; }
+      s.osoby.forEach((q, i) => ubierz(this.pool, q, s.S.osoby[i])); // siatki z postacie.js wczytują się po mieście
+      if (s.hul) this.jazda(s, dt, t, C); else if (s.pacz) this.przyPaczkomacie(s, dt, t); else if (s.S.siedza) this.naSiedzaco(s, dt, t); else if (s.S.stoja) this.naStojaco(s, dt, t); else this.graj(s, dt, t, d > 45);
     }
     if (C.ready) this.byl = true;
     // Chłopak na hulajnodze poza scenką: jedna z hulajnóg w ruchu ulicznym.
@@ -61,6 +69,18 @@ export class Scenki {
     const L = this.lektor, nr = s.koniec ? -1 : this.kwestia(s); if (L && nr < 0 && s.hul.faza === 'okrzyk' && L.calm > 0) L.calm = 0; /* okrzyk nie może czekać na swoją kolej */ if (nr >= 0) { s.scena = s.slowa = true; s.nr = nr; } else if (s.slowa && s.nr >= s.S.kwestii - 2) { s.koniec = t; s.slowa = s.scena = false; }
     s.hul.graj(dt, t, C, this.pool, nr, !!L && this.cisza(s, L) && !(s.scene && L.ago(s.scene.id) < 900) /* niedawno słyszana: bez rozmowy nie ma i zdarzenia */ && this.gotowe(s, L)); if (s.hul.faza === 'nic' && s.hul.P.koniec && (Math.hypot(s.osoby[0].x - C.x, s.osoby[0].z - C.z) > 34 || !this.widac({ x: s.osoby[0].x, y: s.y, z: s.osoby[0].z }, C))) { s.hul.reset(); [s.osoby[0].x, s.osoby[0].z] = naSwiat(s.S, s.S.jazda.od, s.S.jazda.tor); } // nieudana próba: od razu wraca na początek, bo oba końce toru są daleko od pary
     if (s.hul.faza === 'po' && !s.scena && !s.koniec) { s.po = (s.po ?? 0) + dt; if (s.po > 25) { s.koniec = t; s.po = 0; } }
+  }
+  naSiedzaco(s, dt, t) {
+    const nr = s.koniec ? -1 : this.kwestia(s); if (nr >= 0) { s.nr = nr; s.slowa = true; } else if (s.slowa) { if (s.nr >= s.S.kwestii - 2) { s.koniec = t; s.scene = null; for (const a of s.osoby) { a.droga = 0; a.idzie = 0; a.krok = 0; } } s.slowa = false; }
+    siedza(s, this.pool, this.lektor, dt, t, nr, (i) => this.osoba(s, s.osoby[i], i, -1, dt, t));
+  }
+  naStojaco(s, dt, t) {
+    const nr = s.koniec ? -1 : this.kwestia(s); if (nr >= 0) { s.nr = nr; s.slowa = true; } else if (s.slowa) { if (s.nr >= s.S.kwestii - 2) { s.koniec = t; s.scene = null; for (const a of s.osoby) { a.droga = 0; a.idzie = 0; a.krok = 0; } } s.slowa = false; }
+    if (stoja(s, this.pool, this.lektor, dt, t, nr, (i) => this.osoba(s, s.osoby[i], i, -1, dt, t))) this.zdejmij(s, t);
+  }
+  przyPaczkomacie(s, dt, t) {
+    const nr = s.koniec ? -1 : this.kwestia(s); if (nr >= 0) { s.nr = nr; s.slowa = true; } else if (s.slowa && s.nr >= s.S.kwestii - 2) { s.koniec = t; s.slowa = false; s.scene = null; for (const a of s.osoby) { a.droga = 0; a.idzie = 0; a.krok = 0; } } else if (s.slowa) s.slowa = false;
+    s.pacz.graj(dt, t, nr, !!s.koniec); if (s.koniec) for (const i of [1, 2]) this.osoba(s, s.osoby[i], i, -1, dt, t); // Bartosz i Kinga odchodzą, Halina dzwoni do syna
   }
   graj(s, dt, t, far) {
     const S = s.S, was = s.nr, nr = s.koniec ? -1 : this.kwestia(s); s.t += dt;
@@ -80,7 +100,7 @@ export class Scenki {
   osoba(s, a, i, nr, dt, t) {
     const S = s.S, o = S.osoby[i];
     if (s.koniec) { // rozchodzą się każdy w swoją stronę
-      const cel = o.wyjscie[a.droga], [x, z] = cel ? naSwiat(S, ...cel) : [a.x, a.z], L = Math.hypot(x - a.x, z - a.z); if (cel && L < 0.35) a.droga++; const idzie = cel && t - s.koniec > 0.8 + i * 0.7; a.idzie += ((idzie ? 1.15 : 0) - a.idzie) * Math.min(1, dt * 3);
+      const cel = (a.trasa ?? o.wyjscie)[a.droga], [x, z] = cel ? naSwiat(S, ...cel) : [a.x, a.z], L = Math.hypot(x - a.x, z - a.z); if (cel && L < 0.35) a.droga++; const idzie = cel && (s.S.stoja || t - s.koniec > 0.8 + i * 0.7); a.idzie += ((idzie ? 1.15 : 0) - a.idzie) * Math.min(1, dt * 3);
       if (idzie) a.ang += Math.max(-2.2 * dt, Math.min(2.2 * dt, wrap(Math.atan2(z - a.z, x - a.x) - a.ang))); const v = a.idzie * dt * (idzie ? Math.max(0.15, Math.cos(wrap(Math.atan2(z - a.z, x - a.x) - a.ang))) : 1); a.x += Math.cos(a.ang) * v; a.z += Math.sin(a.ang) * v; const stoi = S.psy ? 'leashStand' : 'idle', chod = S.psy ? 'leash' : a.woman ? 'walkW' : 'walkM'; a.krok += v / ((CLIPS[chod].stride ?? 1.3) * a.tall);
       a.rowA = rowOf(stoi, t / CLIPS[stoi].dur + a.shift); a.rowB = rowOf(chod, a.krok); a.mix = clamp(a.idzie / 0.7); a.clip = stoi; a.play = null; gaze(a, 0, 0.12, dt, 0.1); return;
     }

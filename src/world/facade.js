@@ -114,7 +114,7 @@ const COMMON = `
 
     // --- wykończenie ściany ---
     if (fin < 0.5 && era < 2.5 && kind > 1.5) { if (texNear(mw)) texAdd(wall, texWide(${TEX['tynk-stary']}, vec2(mt.x, -mt.y) * 0.5 + s * 37., gdx * 0.5, gdy * 0.5), mw, 1., 1.4); } // stary tynk podwórek i ścian ślepych, w skali 2 m
-    else if (fin < 0.5 || abs(fin - 4.) < 0.5) texWall(wall, era > 2.5 && era < 3.5 ? ${TEX.beton} : ${TEX.tynk}, mt + s * 37., mw, era > 2.5 ? 0.8 : 1., 1.4);
+    else if (fin < 0.5 || abs(fin - 4.) < 0.5) texWall(wall, era > 2.5 && era < 3.5 ? ${TEX.beton} : ${TEX.tynk}, mt + s * 37., mw, ${NEW_LOOK ? 'era > 2.5 ? 1.2 : 1.6, 2.0' : 'era > 2.5 ? 0.8 : 1., 1.4'});
     if (fin > 0.5 && fin < 1.5) wall = bricks(wall, mt, mw, s);
     else if (fin > 1.5 && fin < 2.5) { // płyty piaskowca
       vec2 q = mt / vec2(0.92, 0.46); q.x += 0.5 * mod(floor(q.y), 2.); vec2 b = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.06, 0.30, mw), h = nHash(floor(q) + s * 7.);
@@ -125,7 +125,7 @@ const COMMON = `
     }
     else if (fin > 4.5) { // mansarda: blacha na rąbek
       float g = fract(mt.x / 0.52); wall *= 1. + (nHash(vec2(floor(mt.x / 0.52), floor(y / 1.6) + s * 9.)) - 0.5) * 0.14 * mid; wall *= 1. + fine * (0.45 * band(g, 0., 0.06, mw / 0.52) - 0.4 * band(g, 0.06, 0.13, mw / 0.52)); }
-    float streak = nVal(vec2(mt.x * 1.9, mt.y * 0.09 + s * 40.)), rough = nFbm(mt * 0.42 + s * 91.); wall *= 0.90 + 0.20 * rough;
+    float streak = nVal(vec2(mt.x * 1.9, mt.y * 0.09 + s * 40.)), rough = nFbm(mt * 0.42 + s * 91.); wall *= ${NEW_LOOK ? '0.76 + 0.46 * rough' : '0.90 + 0.20 * rough'};
     if (kind > 1.5) {
       wall = mix(wall, vec3(lum) * vec3(1.075, 0.965, 0.875), fin > 3.5 ? 0.12 : 0.58) * (0.90 - 0.16 * smoothstep(0.45, 0.85, streak) - 0.10 * smoothstep(0.5, 0.75, rough));
       if (era < 2.5 && fin < 0.5) { // odpadnięty tynk odsłania cegłę, najczęściej przy ziemi
@@ -227,7 +227,9 @@ const COMMON = `
       vec2 bc = vec2(0., 0.34), q = (p - bc - vec2(-0.12, 0.)) / 0.21; float bx = rect(p, bc, vec2(0.42, 0.29), dm); wall *= 1. - 0.4 * mid * rect(p, bc + vec2(0.05, -0.07), vec2(0.45, 0.3), dm);
       wall = mix(wall, vec3(0.62, 0.62, 0.59) * mix(1., dot(q, q) < 1. ? 0.45 + 0.2 * sin(dot(q, q) * 26.) : 1., fine), bx * mid);
     }
-    gSun = 1. - shade * mid; gAmb = (1. - 0.42 * dusk * mid) * (1. + clamp(gRel.y * 0.55, -0.22, 0.22) * (1. - win));
+    ${NEW_LOOK ? `// W cieniu też widać kształt: gzymsy, ramy i parapety zasłaniają część nieba, przy krawędzi otworu i pod okapem jest ciemniej, a nad gzymsem jaśniej.
+    float rim = none ? 0. : rect(p, c - vec2(0., 0.05), a + 0.20, dm + 0.20) * (1. - win), crown = exp(-max(0., floors * M.y - y) / 1.1) * step(kind, 2.5);
+    gSun = 1. - shade * mid; gAmb = (1. - 0.60 * dusk * mid) * (1. - 0.34 * shade * mid) * (1. - 0.26 * rim * mid) * (1. - 0.38 * crown) * (1. + clamp(gRel.y * 0.95, -0.36, 0.36) * (1. - win));` : 'gSun = 1. - shade * mid; gAmb = (1. - 0.42 * dusk * mid) * (1. + clamp(gRel.y * 0.55, -0.22, 0.22) * (1. - win));'}
     if (win * mid <= 0.001 && mid > 0.999) return wall;
 
     // --- szyba w głębi ościeża: promień przesuwa się o grubość muru ---
@@ -260,7 +262,7 @@ const COMMON = `
       else if (ck < 0.34) clothLit = 0.62;                                                        // firanka na całe okno
       else if (ck < 0.72) { float d = 0.24 + 0.16 * fract(rnd * 13.) + sway * (1.2 - lp.y); clothLit = max(smoothstep(d + 0.02, d, lp.x), smoothstep(1. - d - 0.02, 1. - d, lp.x)); } // zasłony po bokach
       else if (ck < 0.86) { clothLit = step(1. - 0.2 - 0.6 * fract(rnd * 23.1), lp.y); cloth = vec3(0.56, 0.53, 0.46); fold = 1.; } // roleta
-      pane = mix(pane, cloth * fold * 0.62, clothLit * 0.88 * mid);
+      pane = mix(pane, cloth * fold * ${NEW_LOOK ? 'mix(0.26, 0.95, fract(rnd * 29.7))' : '0.62'}, clothLit * 0.88 * mid);
       if (ck > 0.86) pane = mix(pane, vec3(0.05, 0.10, 0.03), fine * step(lp.y, 0.16 + 0.16 * nVal(vec2(lp.x * 9., rnd * 50.))) * step(0.45, nVal(vec2(lp.x * 5., rnd * 70.)))); // rośliny na parapecie
     }
     // Rama i podział: kamienica – słupek i ślemię, MDM – trzy kwatery z nadświetlem, blok – asymetrycznie, nowe – dwie tafle.
@@ -286,8 +288,8 @@ const COMMON = `
     gIn *= win * inside * (1. - bar) * mid;
     if (clothLit > 0.3 && ck > 0.62 && office < 0.5) gLamp *= mix(vec3(1.), ck < 0.75 ? vec3(1., 0.72, 0.40) : ck < 0.86 ? vec3(1., 0.90, 0.72) : vec3(1., 0.45, 0.34), clothLit);
     float room = shop ? 0.6 : (0.34 + 0.66 * fract(rnd * 17.3)) * (0.62 + 0.38 * lp.y) * mix(1., 0.62, clothLit) * mix(0.75, 1.15, smoothstep(0.75, 0., length(lp - vec2(0.3 + 0.4 * tone, 0.75))));
-    gWin = mix(area * 0.95, win * inside, mid); gLit = mix(share * 0.55, on * room * (1. - bar * 0.85), mid) * gWin * (1. - gIn); if (shop) gRoom *= mix(0.62, 0.95, uNight);
-    vec3 seen = mix(reveal, pane, inside), avg = mix(wall, mix(vec3(0.085, 0.095, 0.10), vec3(0.24), 0.30), area);
+    gWin = mix(area * 0.95, win * inside, mid); gLit = mix(share * 0.55, on * room * (1. - bar * 0.85), mid) * gWin * (1. - gIn); if (shop) gRoom *= mix(${NEW_LOOK ? '0.24' : '0.62'}, 0.95, uNight);
+    ${NEW_LOOK ? 'reveal *= 0.80;' : ''} vec3 seen = mix(reveal, pane, inside), avg = mix(wall, mix(vec3(0.085, 0.095, 0.10), vec3(0.24), 0.30), area);
     return mix(avg, mix(wall, seen, win), mid);
   }
 
@@ -405,7 +407,7 @@ export function createFacadeMaterial() {
                 vec3 Vr = normalize(vWPos - cameraPosition); float n = office > 0.5 ? 4. : 1., ux = floor(cell.x / n);
                 gRoom = mix(gRoom, gRoomView(vec2((vBay.x - ux * n) * M.x, f.y * M.y), vec2(M.x * n, M.y - 0.35), vec3(dot(Vr.xz, vec2(-vWNor.z, vWNor.x)), Vr.y, max(-dot(Vr, vWNor), 0.05)), office, vec2(ux, cell.y) + vKind.y * 443., lamp, mw), near); }
             }
-            if (shop) gRoom *= mix(0.55, 0.90, uNight); else if (sheer) gRoom *= mix(vec3(1.), wall / max(max(wall.r, wall.g), max(wall.b, 0.05)), 0.5);
+            if (shop) gRoom *= mix(${NEW_LOOK ? '0.22' : '0.55'}, 0.90, uNight); else if (sheer) gRoom *= mix(vec3(1.), wall / max(max(wall.r, wall.g), max(wall.b, 0.05)), 0.5);
             gIn = gWin * (1. - frame) * (1. - veil);
           }
           gLit = (1. - frame) * veil * li.x * 0.6 * gWin;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { NEW_LOOK } from '../look.js';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 import { TEX, TEX_GLSL, texUniforms } from './textures.js';
@@ -163,7 +164,7 @@ const LEAF_SUN = `
   #endif`;
 function makeMaterial(far) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: 0.5, alphaToCoverage: true });
-  m.customProgramCacheKey = () => `tree-${far}-foto`;
+  m.customProgramCacheKey = () => `tree-${far}-foto-8`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, texUniforms, far ? {} : leafUniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
     sh.vertexShader = sh.vertexShader
@@ -188,6 +189,9 @@ function makeMaterial(far) {
           transformed += (q2.xyz * grow * sqrt(size.y / 12.) + vec3(0.7, 1., -0.6) * w * 0.022 + vec3(0.5, 0.3, 0.4) * sin(uTime * 5. + float(c) * 1.6 + hue * 50.) * 0.010) / size;
           float foot = transformed.y * size.y; if (kind != ${K.iglak} && foot < 2.7) transformed.y = (2.7 - (2.7 - foot) * 0.12) / size.y; // skrajnia nad chodnikiem
         } else tUv = vec2(q2.x, q2.y * size.y);
+        ${NEW_LOOK ? `if (card) { // drzewa nie są z jednej farby: każde ma własny odcień, od szarozielonego po oliwkowy i przyżółcony, a kępy w koronie różnią się między sobą
+          float own = tHash(vec2(floor(ph * 911.), 17.)), clump = tHash(vec2(floor(q1.w) * 0.7 + 5., floor(ph * 911.) + 29.)); tTint = mix(vec3(dot(tTint, vec3(0.30, 0.60, 0.10))), tTint, 0.80);
+          tTint *= mix(mix(vec3(0.86, 0.93, 1.06), vec3(1.0), smoothstep(0., 0.5, own)), vec3(1.24, 1.03, 0.76), smoothstep(0.5, 1., own)) * mix(0.72, 1.22, clump); }` : ''}
         tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), max(0.6, (D - 20.) / 28.)); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
       .replace('#include <project_vertex>', `#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; ${far ? '' : `{ float pole = kind == ${K.iglak} ? -1. : kind == ${K.lipa} || kind == ${K.topola} ? 0. : kind == ${K.klon} || kind == ${K.platan} || kind == ${K.kasztan} ? 1. : 2.; tFoto = vec2(uLeafIn < 0.5 || leafZone(org.xz) < 0.5 ? -2. : pole, 1. - smoothstep(30., 56., D)); if (tFoto.x > -0.5) tFine = step(fract(hue * 57.), max(0.3, (D - 20.) / 28.)); }`} if (gone) gl_Position = vec4(2., 2., 2., 1.);`);
     sh.fragmentShader = sh.fragmentShader

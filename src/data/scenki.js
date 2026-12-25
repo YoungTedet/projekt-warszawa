@@ -1,15 +1,18 @@
 // Scenki: rozmowy, które są częścią zdarzenia. Tu same dane i ruch psów, bez three.js; rysuje je people/scenki-widok.js, a sprawdza scripts/scenki-test.mjs.
 // Miejsce: x, z, ang; układ sceny ma oś q w przód (kierunek ang) i p w bok. Akty są przypięte do numerów kwestii rozmowy (od zera): akt trwa do początku następnego.
+// `model` = siatka z people/postacie-spis.js (bez niej dobiera się sama z wieku i płci).
 // Bez nagrań scenka żyje bez słów (akty z `cicho`). `zastepcza` = nagrana rozmowa tylko do podglądu ?scenka=<id>, zanim powstaną właściwe nagrania.
+import { P as wMetrze, angle } from '../underground/metro-frame.js';
 import { BREEDS, sizeOf, wrap } from '../people/dog-rig.js';
 
 const rasa = (id) => BREEDS.findIndex((b) => b.id === id), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const peron = (s, t) => { const [x, z] = wMetrze(s, t); return { x, z, y: -14.5, ang: angle(s) }; }; // q wzdłuż peronu na południe, p na zachód
 export const SCENKI = [{
   id: 'psy', nazwa: 'Dwóch gości z psami', rozmowa: '184', zastepcza: '47', x: 189, z: 60, y: 0, ang: Math.PI, promien: 3, noc: true, kwestii: 30,
   czasy: [1.72, 1.96, 2.53, 2.57, 2.04, 1.98, 1.14, 2.81, 1.8, 2.25, 2.36, 3.84, 5.31, 2.02, 1.73, 3.57, 1.3, 2.07, 2.85, 3.15, 1.8, 3.1, 4.91, 2.13, 2.51, 1.11, 1.15, 4.09, 1.99, 1.79], // s: kwestia razem z przerwą przed nią; dla testu ruchu, w grze liczy się nagranie
   osoby: [
-    { kto: 'Pan z labradorem', q: 0, p: -1.25, patrz: [0.7, -0.1], ziarno: 0.417, opt: { woman: false, age: 0.55, fit: 'jeans', with: ['cap'], without: ['tote', 'bag', 'sun', 'phones', 'pack'] }, wyjscie: [[-1.5, -3.5], [-2.2, -9]] },
-    { kto: 'Pan z jamnikiem', q: 0, p: 1.25, patrz: [0.7, 0.1], ziarno: 0.733, opt: { woman: false, age: 0.5, fit: 'shirt', with: ['glasses'], without: ['tote', 'bag', 'sun', 'phones', 'pack', 'cap'] }, wyjscie: [[-1.5, 3.5], [-2.2, 9]] },
+    { kto: 'Pan z labradorem', model: 'm14', q: 0, p: -1.25, patrz: [0.7, -0.1], ziarno: 0.417, opt: { woman: false, age: 0.55, fit: 'jeans', with: ['cap'], without: ['tote', 'bag', 'sun', 'phones', 'pack'] }, wyjscie: [[-1.5, -3.5], [-2.2, -9]] },
+    { kto: 'Pan z jamnikiem', model: 'm11', q: 0, p: 1.25, patrz: [0.7, 0.1], ziarno: 0.733, opt: { woman: false, age: 0.5, fit: 'shirt', with: ['glasses'], without: ['tote', 'bag', 'sun', 'phones', 'pack', 'cap'] }, wyjscie: [[-1.5, 3.5], [-2.2, 9]] },
   ],
   psy: [{ pan: 0, rasa: rasa('labrador'), siersc: 0, ziarno: 0.213, smycz: 3.6 }, { pan: 1, rasa: rasa('jamnik'), siersc: 0, ziarno: 0.587, smycz: 3.6 }],
   srodek: [0.95, 0],
@@ -22,16 +25,116 @@ export const SCENKI = [{
   id: 'kukiriniarz', nazwa: 'Kukiriniarz prawie wjeżdża w dziadka', rozmowa: '204', zastepcza: '47', x: 152, z: 224, y: 0, ang: 2.88, noc: true, kwestii: 17,
   czasy: [2.26, 1.41, 3.48, 2.99, 3.86, 1.29, 1.91, 3.71, 1.69, 2.56, 4.16, 0.98, 2.16, 2.36, 1.61, 1.98, 3.65],
   osoby: [
-    { kto: 'Chłopak', jedzie: true, ziarno: 0.317, opt: { woman: false, age: 0.24, fit: 'jeans', style: 'buzz', hair: '#4a2f1c', bag: '#1d1e22', with: ['hood', 'cross'], without: ['tote', 'backpack', 'cap', 'hat', 'sun', 'phones', 'glasses', 'watch'] } },
-    { kto: 'Dziadek', q: 0, p: 0.5, kat: 0.12, skok: 'heartR', ziarno: 0.871, opt: { woman: false, age: 0.93, fit: 'shirt', with: ['glasses'], without: ['tote', 'cross', 'backpack', 'phones', 'sun'] } },
-    { kto: 'Wnuczka', q: 0.62, p: 1.62, kat: -2.2, lapie: true, ziarno: 0.529, opt: { woman: true, age: 0.3, fit: 'jeans', style: 'tail', without: ['tote', 'phones', 'sun', 'backpack'] } },
+    { kto: 'Chłopak', jedzie: true, model: 'm20', ziarno: 0.317, opt: { woman: false, age: 0.24, fit: 'jeans', style: 'buzz', hair: '#3a291d', bag: '#1d1e22', with: ['hood', 'cross'], without: ['tote', 'backpack', 'cap', 'hat', 'sun', 'phones', 'glasses', 'watch'] } },
+    { kto: 'Dziadek', model: 'm03', q: 0, p: 0.5, kat: 0.12, skok: 'heartR', ziarno: 0.871, opt: { woman: false, age: 0.93, fit: 'shirt', with: ['glasses'], without: ['tote', 'cross', 'backpack', 'phones', 'sun'] } },
+    { kto: 'Wnuczka', model: 'k12', q: 0.62, p: 1.62, kat: -2.2, lapie: true, ziarno: 0.529, opt: { woman: true, age: 0.3, fit: 'jeans', style: 'tail', without: ['tote', 'phones', 'sun', 'backpack'] } },
   ],
   jazda: { od: -30, do: 40, v: 6.6, tor: -0.22, szer: 1.5, okrzyk: 12.5, najblizej: 5, luka: 14.5, cierpi: 7, rozbieg: 10 }, // m i m/s; okrzyk = odległość przed dziadkiem, od której rusza rozmowa (nagranie potrzebuje chwili na wczytanie), najblizej = później już nie woła, luka = tyle metrów przed dziadkiem czeka na wolny tor, cierpi = po tylu sekundach czekania zadowala się mniejszą prędkością
   akty: [[0, 'przejazd'], [2, 'po']],
   gesty: [[2, 3, 1, 'gape', 'jazda'], [4, 5, 1, 'temple', 'on'], [6, 7, 1, 'gape', 'on'], [7, 8, 2, 'shrug', 'on'], [8, 9, 1, 'shrug', 'on'], [10, 11, 1, 'fist', 'jazda'], [14, 15, 1, 'shoo', 'jazda'], [15, 16, 2, 'shame', 'on'], [16, 17, 1, 'laugh', 'on']],
+}, {
+  // Paczkomat z OSM (props typu LOCKER, 330,67; 487,37). Oś q wychodzi z frontu szafy, której lico jest 0,3 m od środka; drzwiczki i paczki rysuje people/scenki-paczkomat.js.
+  id: 'paczkomat', nazwa: 'Skrytka na samej górze', rozmowa: '183', zastepcza: '47', x: 330.67, z: 487.37, y: 0, ang: 4.418 + Math.PI / 2, noc: true, kwestii: 23,
+  czasy: [2.08, 2.51, 2.45, 1.44, 5.1, 1.13, 2.68, 5.91, 1.6, 3.2, 1.79, 4.38, 1.69, 1.41, 2.14, 2.85, 3.93, 1.62, 2.52, 1.92, 2.68, 2.19, 2.41],
+  osoby: [
+    { kto: 'Halina', model: 's05', q: 1.02, p: 0, patrz: [0.3, 0], ziarno: 0.391, wzrost: 0.9, opt: { woman: true, age: 0.9, fit: 'skirt', with: ['glasses'], without: ['tote', 'backpack', 'phones', 'sun', 'cap'] } },
+    { kto: 'Bartosz', model: 'm06', q: 1.5, p: -1.15, patrz: [0.7, 0.2], ziarno: 0.643, wzrost: 1.05, opt: { woman: false, age: 0.42, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross'] }, wyjscie: [[2.6, -2.2], [3.4, -9]] },
+    { kto: 'Kinga', model: 'k08', q: 1.6, p: 1.62, patrz: [0.5, 0.5], ziarno: 0.227, opt: { woman: true, age: 0.32, fit: 'jeans', with: ['phone'], without: ['tote', 'cross', 'bag', 'backpack', 'phones', 'sun', 'cap'] }, wyjscie: [[2.7, 2.3], [3.6, 9]] },
+  ],
+  paczka: { skrytka: [0, 1.79], bok: 0.44, wys: 0.3, otwiera: 0, siega: [4, 5], podchodzi: 5, bierze: 7, trzyma: 8, stawia: 9, oddal: 10, miejsce: [0.98, -0.62], doszedl: [0.93, -0.1], ustapi: [1.08, 0.72], zwrot: [1.28, -1.62] }, // numery kwestii; skrytka = [p, wysokość środka]; miejsce = gdzie staje paczka, doszedl i ustapi = gdzie stają Bartosz i Halina przy zdejmowaniu
+  akty: [[0, 'otwarta'], [4, 'siega'], [5, 'pomaga'], [10, 'telefon'], [18, 'zwrot']],
+  // Ostatnia kwestia Haliny z tematu telefonu: „Ja zawsze dzwonię do syna”, stąd `call` po rozejściu się.
+  gesty: [[1, 2, 1, 'mowaPalec', 'skrytka'], [0, 1, 0, null, 'skrytka'], [1, 4, 0, null, 'skrytka'], [4, 5, 0, 'siega', 'skrytka'], [9, 13, 2, 'phone', 'telefon'], [16, 17, 2, 'phone', 'telefon'], [21, 22, 1, null, 'zwrot'], [22, 23, 2, 'laugh', 'on']],
+}, {
+  // Stolik w ogródku (miejsca z people/scenes.js: krzesła 0,735 m od środka blatu). `siedza`: stolik = kubki w dłoni, wys = podniesienie siedzących w m.
+  id: 'mini', nazwa: 'Kawiarnia: Mini Cooper', rozmowa: '102', zastepcza: '47', x: 405.87, z: 68.33, y: 0, ang: 0.44, noc: false, kwestii: 20, siedza: { stolik: true },
+  osoby: [
+    { kto: 'Maja', model: 'k17', q: -0.735, p: 0, patrz: [0, 0], ziarno: 0.283, opt: { woman: true, age: 0.24, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] } },
+    { kto: 'Ola', model: 'k08', q: 0.735, p: 0, patrz: [0, 0], bok: 0.8, ziarno: 0.618, opt: { woman: true, age: 0.24, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] } },
+  ],
+  akty: [[0, 'kolor'], [9, 'telefon'], [12, 'prawko']],
+  gesty: [[2, 3, 0, 'sitPhone', 'telefon'], [3, 4, 1, null, 'on'], [4, 7, 1, 'sitDrink', 'bok'], [9, 11, 0, 'sitPhone', 'telefon'], [9, 10, 1, 'sitDrink', 'bok'], [10, 11, 1, null, 'bok'], [15, 16, 0, null, 'bok'], [17, 18, 1, 'sitDrink', 'on'], [19, 20, 1, 'sitDrink', 'bok']],
+}, {
+  id: 'randka', nazwa: 'Pierwsza randka: pizza w Szwecji', rozmowa: '103', zastepcza: '47', x: 544.54, z: 219.59, y: 0, ang: 0.435, noc: false, kwestii: 28, siedza: { stolik: true },
+  osoby: [
+    { kto: 'On', model: 'm16', q: -0.735, p: 0, patrz: [0, 0], ziarno: 0.447, opt: { woman: false, age: 0.32, fit: 'shirt', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] } },
+    { kto: 'Ona', model: 'kp1', q: 0.735, p: 0, patrz: [0, 0], bok: -0.9, ziarno: 0.771, opt: { woman: true, age: 0.3, fit: 'blouse', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] } },
+  ],
+  akty: [[0, 'ciekawa'], [12, 'nudzi'], [25, 'pisze']],
+  // Im dalej, tym częściej patrzy w bok i w telefon, a na końcu już tylko pisze.
+  gesty: [[5, 7, 1, 'sitDrink', 'on'], [12, 13, 1, null, 'bok'], [14, 15, 1, 'sitPhone', 'telefon'], [16, 17, 1, 'sitDrink', 'bok'], [18, 19, 1, 'sitPhone', 'telefon'], [20, 21, 1, null, 'bok'], [22, 23, 1, 'sitPhone', 'telefon'], [24, 28, 1, 'sitPhone', 'telefon']],
+}, {
+  // Skraj dolnego podestu trybuny na placu Defilad (0,39 m), tuż obok schodów. Na koniec Julka wstaje pierwsza i odchodzą razem.
+  id: 'schodki', nazwa: 'Przy schodach: Tata się skończył', rozmowa: '104', zastepcza: '47', x: 148.73, z: -37.36, y: 0, ang: 1.222, noc: true, kwestii: 25, siedza: { wys: -0.02 },
+  osoby: [
+    { kto: 'Julka', model: 'ks2', q: 0, p: -0.33, patrz: [1, 0], wstaje: 22, ciagnie: 25, krok: 0.4, blizej: 0.12, zwrot: 2.2, ziarno: 0.529, opt: { woman: true, age: 0.24, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, wyjscie: [[2.4, 0.8], [5, 3], [11, 3.8]] },
+    { kto: 'Kacper', model: 'm06', q: 0, p: 0.33, patrz: [1, 0], wstaje: 25, ziarno: 0.366, opt: { woman: false, age: 0.25, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, wyjscie: [[2, 1.4], [4.6, 3.7], [11, 4.6]] },
+  ],
+  akty: [[0, 'numer'], [9, 'spor'], [22, 'chodz']],
+  gesty: [[0, 5, 0, 'sitPhone', 'telefon'], [2, 5, 1, null, 'ekran'], [8, 9, 0, 'sitPhone', 'telefon'], [11, 12, 1, null, 'bok'], [17, 18, 1, null, 'bok'], [21, 22, 1, null, 'bok'], [22, 25, 1, null, 'on']],
+}, {
+  // Wieczór przed barem. Ania zgina się ze śmiechu, Kuba łapie się za głowę i odchodzi pierwszy.
+  id: 'suchary', nazwa: 'Czwórka znajomych: suchary', rozmowa: '105', zastepcza: '47', x: 398.8, z: -169.8, y: 0, ang: 0.46, noc: true, kwestii: 24, stoja: true, dlugosc: 78,
+  osoby: [
+    { kto: 'Bartek', model: 'm09', q: -0.75, p: 0, patrz: [0, 0], ziarno: 0.313, opt: { woman: false, age: 0.28, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, zwloka: 2.2, wyjscie: [[3, -0.2], [12, 0.2]] },
+    { kto: 'Kuba', model: 'm01', q: 0, p: 0.75, patrz: [0, 0], ziarno: 0.642, opt: { woman: false, age: 0.28, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, zwloka: 0.2, wyjscie: [[3, 0.6], [12, 0.8]] },
+    { kto: 'Ania', model: 'k01', q: 0.75, p: 0, patrz: [0, 0], ziarno: 0.157, opt: { woman: true, age: 0.27, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, zwloka: 1.4, wyjscie: [[4, -0.8], [12, -0.5]] },
+    { kto: 'Marta', model: 'k09', q: 0, p: -0.75, patrz: [0, 0], ziarno: 0.871, opt: { woman: true, age: 0.29, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, zwloka: 1, wyjscie: [[3, -1.3], [12, -1.2]] },
+  ],
+  akty: [[0, 'choinka'], [6, 'pendrive'], [13, 'granat'], [17, 'lekarz']],
+  gesty: [[1, 2, 1, 'crossed', 0], [3, 4, 1, 'temple', 'bok'], [4, 7, 2, 'nLaugh1', 0], [5, 6, 1, 'crossed', 2], [6, 7, 1, 'shame', null], [8, 9, 0, 'nShrug', 3], [7, 10, 3, 'crossed', 0], [10, 13, 2, 'nLaugh4', 0], [10, 11, 1, 'temple', 'bok'], [14, 17, 3, 'crossed', 2], [15, 16, 2, 'nShrug', 3], [18, 19, 0, 'laugh', 1], [20, 21, 0, 'nShrug', 1], [21, 22, 1, 'nShrug', 2], [22, 24, 0, 'laugh', 2], [23, 24, 1, 'temple', 'bok']],
+}, {
+  // Kolejka do jadłodajni (ang = wzdłuż ściany od drzwi, p = od ściany). Po „naprzeciwko” pani i jeszcze dwie osoby idą do bistra po drugiej stronie.
+  id: 'kolejka', nazwa: 'Kolejka: Książunio tu jadł', rozmowa: '206', zastepcza: '47', x: 407.2, z: -21.2, y: 0, ang: -1.91, noc: false, kwestii: 18, mowi: 3, stoja: true, dlugosc: 40, cele: { naprzeciwko: [419.5, -17, 2.6], drzwi: [406.4, -20, 1.6] },
+  osoby: [
+    { kto: 'Marta', model: 'k13', q: 2.5, p: 1.15, patrz: [2.7, 0], ziarno: 0.224, opt: { woman: true, age: 0.42, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, zwloka: 0.2, wyjscie: [[0.5, 3.8], [-6, 4.8], [-7.4, 5.4]] },
+    { kto: 'Bartek', model: 'ms4', q: 2.7, p: 0, patrz: [2.5, 1.15], ziarno: 0.533, opt: { woman: false, age: 0.27, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, cicho: ['photo', 'drzwi'] },
+    { kto: 'Pani z kolejki', model: 'k14', q: 3.6, p: 0.05, patrz: [0, 0.1], ziarno: 0.905, opt: { woman: true, age: 0.6, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, zwloka: 1.3, wyjscie: [[2.3, 1.2], [0.3, 3.6], [-6, 4.6], [-8.3, 5.2]] },
+    { kto: 'kolejka 1', model: 'm16', q: 0, p: 0, patrz: [-2, 0], ziarno: 0.12, opt: { woman: false, age: 0.35, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, robi: 'phone' },
+    { kto: 'kolejka 2', model: 'k17', q: 0.9, p: 0.05, patrz: [-2, 0], ziarno: 0.38, opt: { woman: true, age: 0.3, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, robi: 'photo', cicho: ['photo', 'drzwi'] },
+    { kto: 'kolejka 3', model: 'm08', q: 1.8, p: -0.05, patrz: [-2, 0], ziarno: 0.66, opt: { woman: false, age: 0.4, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, robi: 'crossed' },
+    { kto: 'kolejka 4', model: 'k12', q: 4.5, p: 0, patrz: [0, 0], ziarno: 0.74, opt: { woman: true, age: 0.28, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, robi: 'phone', zwloka: 2.2, wyjscie: [[3.6, 1.2], [1.8, 1.5], [0, 3.8], [-5.6, 4], [-7.8, 4.1]] },
+    { kto: 'kolejka 5', model: 'm07', q: 5.4, p: 0.05, patrz: [0, 0], ziarno: 0.29, opt: { woman: false, age: 0.45, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, robi: 'idle', zwloka: 3.4, wyjscie: [[4.6, 1.2], [1.8, 1.4], [0, 3.6], [-5, 3.8], [-6.7, 4.3]] },
+  ],
+  akty: [[0, 'za czym'], [10, 'dwie godziny'], [15, 'naprzeciwko']],
+  gesty: [[0, 1, 0, null, 'drzwi'], [0, 1, 1, 'photo', 'drzwi'], [2, 3, 0, null, 'drzwi'], [6, 8, 2, null, 0], [7, 8, 1, 'photo', 0], [11, 12, 2, null, 1], [13, 14, 1, 'photo', 'drzwi'], [15, 17, 1, null, 'naprzeciwko'], [15, 18, 0, null, 'naprzeciwko'], [16, 18, 2, null, 'naprzeciwko'], [16, 18, 6, 'idle', 'naprzeciwko'], [16, 18, 7, 'idle', 'naprzeciwko'], [17, 18, 1, 'temple', null]],
+}, {
+  // Peron tramwajowy przy metrze Centrum (q z kierunkiem jazdy, tor po ujemnym p). Wychylają się i patrzą, czy coś jedzie.
+  id: 'szyny', nazwa: 'Przystanek: szyny były złe', rozmowa: '212', zastepcza: '47', x: 363.6, z: 164.3, y: 0.22, ang: 1.21, noc: true, kwestii: 12, stoja: true, dlugosc: 26, cele: { szyny: [352.9, 120.2, 0.6] },
+  osoby: [
+    { kto: 'Pan', model: 'm14', q: -2.6, p: -2.5, patrz: [-1.9, -3.4], ziarno: 0.482, opt: { woman: false, age: 0.6, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, cicho: [null, 'szyny'] },
+    { kto: 'Pani', model: 'k05', q: -1.6, p: -2.75, patrz: [-1.8, -3.8], ziarno: 0.836, opt: { woman: true, age: 0.5, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, cicho: ['pPeek', 'szyny'] },
+    { kto: 'Chłopak', model: 'm09', q: -0.6, p: -2.45, patrz: [-1.4, -3.2], ziarno: 0.259, opt: { woman: false, age: 0.23, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, cicho: ['phone', 'telefon'] },
+  ],
+  akty: [[0, 'czeka'], [2, 'zle'], [8, 'internet']],
+  gesty: [[0, 1, 1, null, 'szyny'], [1, 2, 1, null, 0], [1, 2, 0, null, 'szyny'], [2, 4, 2, null, 1], [3, 4, 1, null, 2], [4, 5, 2, 'nShrug', 'bok'], [5, 8, 0, null, 2], [6, 8, 2, null, 0], [8, 9, 1, null, 2], [9, 10, 0, 'nShrug', 1], [10, 11, 1, null, 'szyny'], [10, 11, 0, 'sLookUpS', 'szyny'], [11, 12, 2, 'nShrug', 1]],
+}, {
+  // Koniec peronu, z dala od tras podróżnych (metro-routes.js). Rozmowa rusza tak, żeby skończyć się przed pociągiem w ich stronę; potem wsiadają.
+  id: 'jarzyna', nazwa: 'Peron metra: na urodziny Jarzyny', rozmowa: '106', zastepcza: '47', ...peron(101, 9.2), noc: true, kwestii: 23, stoja: true, dlugosc: 59, pociag: { tor: 1 }, cele: { tablica: [...wMetrze(82, 7.6), -11.9], tunel: [...wMetrze(150, 3.4), -13] },
+  osoby: [
+    { kto: 'Sebastian', model: 'm01', q: -0.42, p: 0, patrz: [0.1, 0.8], ziarno: 0.418, opt: { woman: false, age: 0.32, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, cicho: ['sLookUpS', 'tablica'] },
+    { kto: 'Michał', model: 'm07', q: 0.42, p: 0, patrz: [-0.1, 0.8], ziarno: 0.733, opt: { woman: false, age: 0.33, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'phone'], with: ['cross'] }, cicho: [null, 'tunel'] },
+  ],
+  akty: [[0, 'tablica'], [8, 'prezent'], [19, 'powrot']],
+  gesty: [[0, 1, 0, 'sLookUpS', 'tablica'], [1, 2, 1, null, 'tablica'], [6, 7, 0, null, 1], [9, 10, 1, 'pBagC', null], [10, 12, 0, null, 1], [13, 14, 1, 'nShrug', 0], [14, 15, 0, null, 'tunel'], [16, 17, 0, null, 1], [18, 19, 0, 'crossed', 'bok'], [19, 20, 1, null, 'tunel'], [21, 22, 1, 'nShrug', 0], [22, 23, 0, 'temple', 'bok']],
+}, {
+  // Koniec peronu, z dala od tras podróżnych (metro-routes.js). Rozmowa rusza tak, żeby skończyć się przed pociągiem w ich stronę; potem wsiadają.
+  id: 'natolin', nazwa: 'Peron metra: ból głowy i Natolin', rozmowa: '125', zastepcza: '47', ...peron(101, -9.2), noc: true, kwestii: 15, stoja: true, dlugosc: 39, pociag: { tor: 0 }, cele: { tablica: [...wMetrze(82, -7.6), -11.9], tunel: [...wMetrze(60, -3.4), -13] },
+  osoby: [
+    { kto: 'Mama', model: 'k02', q: -0.42, p: 0, patrz: [0.25, -0.8], ziarno: 0.561, opt: { woman: true, age: 0.58, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, cicho: [null, 'tablica'] },
+    { kto: 'Syn', model: 'm16', q: 0.42, p: 0, patrz: [-0.1, -0.8], ziarno: 0.194, opt: { woman: false, age: 0.27, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] }, cicho: ['shame', null] },
+  ],
+  akty: [[0, 'osiemnastka'], [8, 'krzeslo'], [12, 'nagranie']],
+  gesty: [[1, 3, 1, 'temple', null], [2, 4, 0, null, 1], [5, 6, 1, 'shame', null], [4, 5, 0, null, 'tunel'], [9, 10, 1, null, 0], [11, 12, 1, 'shame', null], [12, 15, 0, 'phone', 'telefon'], [13, 14, 1, null, 0], [14, 15, 1, 'temple', 'bok']],
 }];
 
+export const zeSwiata = (S, x, z) => { const c = Math.cos(S.ang), s = Math.sin(S.ang), a = x - S.x, b = z - S.z; return [a * c + b * s, b * c - a * s]; };
+// Sekundy do końca okna, w którym rozmowa skończy się przed najbliższym pasującym pociągiem: koniec najwyżej 40 s przed przyjazdem i 8 s po nim. Ujemne = jeszcze nie pora.
+export function doPociagu(S, sim) { if (!sim) return -1; let best = -1; for (const w of sim.next(S.pociag.tor, 3)) { if (!w) continue; const zapas = w + 8 - S.dlugosc; if (zapas >= 0 && zapas <= 48) best = Math.max(best, zapas); } return best; }
+export const wPore = (S, sim) => doPociagu(S, sim) >= 0;
 export const naSwiat = (S, q, p) => { const c = Math.cos(S.ang), s = Math.sin(S.ang); return [S.x + c * q - s * p, S.z + s * q + c * p]; };
+// Czy w tym miejscu stoi ktoś ze scenki: stałe postacie z idlers.js nie dostają tam miejsca.
+export const zajete = (x, z, y = 0, r = 1.7) => SCENKI.some((S) => Math.abs(S.y - y) < 1.5 && S.osoby.some((o) => { if (o.q === undefined) return false; const [X, Z] = naSwiat(S, o.q, o.p); return Math.hypot(X - x, Z - z) < r; }));
 // Miejsce przy torze hulajnogi wyłączone z chodzenia: [x, z, promień] (wspólne dla gry i testu).
 export const tor = (S) => { const T = [[0.3, 1.1, 1.3]]; for (let q = S.jazda.od - 1; q < 6; q += 1) T.push([q, S.jazda.tor, q > -S.jazda.luka - 2 ? 0.95 : 0.75]); return T; };
 export const slupki = (S) => tor(S).map(([q, p, r]) => [...naSwiat(S, q, p), r]);

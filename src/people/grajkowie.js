@@ -10,14 +10,14 @@ export const KAWIARNIA = { plik: 'grajek/wladka-1917.mp3', nazwa: 'Caffè Zero',
 // Miejsca gościa: x, z, y posadzki, ang = dokąd patrzy (kąt w (x, z)); `pod` = kryte, gra także nocą i z pogłosem.
 // `sluchacz` = [w przód, w bok] od grającego.
 export const MIEJSCA = [
-  { id: 'przejście pod Rondem Dmowskiego', x: 437, z: 222, y: -4, ang: 3.14, pod: true, sluchacz: [2.6, 1.2] },
-  { id: 'Pasaż Wiecha', x: 378, z: 27, y: 0, ang: 0, sluchacz: [2.8, -1.2] },
-  { id: 'Złote Tarasy, wejście', x: -105, z: 243, y: 0, ang: 0, sluchacz: [2.7, 1.2] },
-  { id: 'hala Dworca Centralnego', x: -215.6, z: 319.6, y: 0, ang: 1.236, pod: true, sluchacz: [2.6, 1.3] },
+  { id: 'przejście pod Rondem Dmowskiego', x: 437.4, z: 222, y: -4, ang: 1.65, pod: true, sluchacz: [2.6, 1.2] },
+  { id: 'Pasaż Wiecha', x: 378.2, z: 27, y: 0, ang: -1.29, sluchacz: [2.8, -1.2] },
+  { id: 'Złote Tarasy, wejście', x: -104.8, z: 243, y: 0, ang: -1.29, sluchacz: [2.7, 1.2] },
+  { id: 'hala Dworca Centralnego', x: -215.7, z: 319.3, y: 0, ang: -0.33, pod: true, sluchacz: [2.6, 1.3] },
   { id: 'plac Defilad, Teatr Dramatyczny', x: 126, z: 47, y: 0, ang: -0.39, sluchacz: [2.8, -1.3] },
 ];
 export const GRAJACY = [ // kto gra poza patelnią
-  { woman: false, age: 0.62, fit: 'polo', with: ['cap'] }, { woman: true, age: 0.55, fit: 'blouse' }, { woman: false, age: 0.34, fit: 'jeans', style: 'curly' }, { woman: false, age: 0.92, fit: 'shirt', with: ['glasses'] }, { woman: true, age: 0.8, fit: 'skirt' },
+  { woman: false, age: 0.62, fit: 'polo', model: 'm14', with: ['cap'] }, { woman: true, age: 0.55, fit: 'blouse', model: 'k05' }, { woman: false, age: 0.34, fit: 'jeans', style: 'curly', model: 'm08' }, { woman: false, age: 0.92, fit: 'shirt', model: 'm03', with: ['glasses'] }, { woman: true, age: 0.8, fit: 'skirt', model: 's09' },
 ];
 
 const sumy = (l) => { let s = 0; return l.map((v) => (s += v) / 100); };

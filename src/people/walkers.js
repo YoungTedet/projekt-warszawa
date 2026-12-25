@@ -21,7 +21,7 @@ const BLANK = { id: 0, seed: 0.5, role: '', woman: false, age: 0.5, old: false, 
 
 export class Walkers {
   constructor(sim, city, n) {
-    this.sim = sim; this.edges = sim.walks; this.ground = Ground.of(city); this.posts = new Map(); this.grid = new Map(); this.queue = []; this.tick = 0; this.near = []; this.used = [];
+    this.sim = sim; this.edges = sim.walks; this.ground = Ground.of(city); this.posts = new Map(); this.grid = new Map(); this.queue = []; this.tick = 0; this.near = []; this.used = []; this.hoods = new Map(); this.fence = 0;
     for (const t of Object.values(city.tiles)) { for (let i = 0; i + 1 < t.trees.length; i += 2) this.post(t.trees[i] / 100, t.trees[i + 1] / 100, 0.42); for (const l of [t.lamps, t.parkLamps]) for (let i = 0; l && i + 2 < l.length; i += 3) this.post(l[i] / 100, l[i + 1] / 100, 0.34); }
     // Witryny lokali: x, z i kierunek na zewnątrz ściany.
     this.shops = new Map(); for (const t of Object.values(city.tiles)) for (const b of t.buildings) for (let i = 0; b.sh && i < b.sh.length; i += 4) { const s = { x: b.sh[i] / 100, z: b.sh[i + 1] / 100, a: b.sh[i + 2] / 1000 - Math.PI / 2 }, k = `${Math.floor(s.x / 20)},${Math.floor(s.z / 20)}`; if (!this.shops.has(k)) this.shops.set(k, []); this.shops.get(k).push(s); }
@@ -138,7 +138,12 @@ export class Walkers {
   side(p) { const q = p.edge.point(clamp(p.s, 0, p.edge.length), 0, this.q0 ??= {}); return (p.z - q.z) * Math.cos(q.ang) - (p.x - q.x) * Math.sin(q.ang); }
   // Ludzie z sąsiednich pól siatki i gracz; tablica jest jedna, wspólna dla kolejnych wywołań.
   mark(o) { const k = key(o.x, o.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(o); }
-  close(x, z) { const G = this.grid, out = this.near; let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = G.get(key(x + i * CELL, z + j * CELL)); if (l) for (let k = 0; k < l.length; k++) out[n++] = l[k]; } const P = this.me; if (P && Math.abs(P.x - x) < 8 && Math.abs(P.z - z) < 8) out[n++] = P; out.length = n; return out; }
+  // Lista z 3 × 3 pól jest wspólna dla wszystkich z jednego pola i ważna do następnego wypełnienia siatki (`fence`).
+  block(x, z) {
+    const k = key(x, z); let b = this.hoods.get(k); if (!b) { if (this.hoods.size > 6000) this.hoods.clear(); this.hoods.set(k, (b = { at: -1, l: [] })); } if (b.at === this.fence) return b.l;
+    b.at = this.fence; const G = this.grid, out = b.l; let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = G.get(key(x + i * CELL, z + j * CELL)); if (l) for (let q = 0; q < l.length; q++) out[n++] = l[q]; } out.length = n; return out;
+  }
+  close(x, z) { const l = this.block(x, z), out = this.near; let n = 0; for (; n < l.length; n++) out[n] = l[n]; const P = this.me; if (P && Math.abs(P.x - x) < 8 && Math.abs(P.z - z) < 8) out[n++] = P; out.length = n; return out; }
   // Miejsca przed pasami: rzędy po pięć osób, wypełniane od środka.
   queueUp(p) {
     const w = p.next, Q = (w.wait ??= []), a = w.headIn, [x, z] = w.p[0], c = Math.cos(a), s = Math.sin(a);
@@ -217,9 +222,9 @@ export class Walkers {
     const m = (this.me ??= { x: P.x, z: P.z, X: P.x, Z: P.z, v: 0, ang: 0, r: 0.34 }), dx = P.x - m.X, dz = P.z - m.Z, sp = dt > 0 ? Math.hypot(dx, dz) / dt : 0; if (sp > 0.1 && sp < 14) m.ang = Math.atan2(dz, dx); m.v += ((sp < 14 ? sp : 0) - m.v) * 0.3; if (this.tick === 1 || sp * dt > 60) { this.fresh = 30; this.around = null; } else this.fresh--; // start albo skok w inne miejsce: od razu zapełnia okolicę
     m.X = P.x; m.Z = P.z; m.x = P.y > 2 ? 1e6 : P.x; m.z = P.z; // w locie nikt gracza nie omija
     if (!this.around || this.tick % 30 === 0) { this.around = []; this.total = 0; for (const c of this.cells.values()) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d > REACH) continue; const w = c.sum / (1 + (d / 60) ** 2); this.around.push({ c, w }); this.total += w; } this.quota = Math.round(Math.min(this.people.length, this.total * 0.075) * sim.share.people); }
-    for (const l of this.used) l.length = 0; this.used.length = 0; this.dt = dt; this.board.update(); if (this.grid.size > 6000) this.grid.clear(); for (const p of this.people) if (p.live && p.trip?.state !== 'inside') { const k = key(p.x, p.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(p); }
+    for (const l of this.used) l.length = 0; this.used.length = 0; this.fence++; this.dt = dt; this.board.update(); if (this.grid.size > 6000) this.grid.clear(); for (const p of this.people) if (p.live && p.trip?.state !== 'inside') { const k = key(p.x, p.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(p); }
     const F = this.fright; F.begin(Math.min(dt, 0.1), P); F.holds();
-    this.pack.crowd((d) => { const k = key(d.x, d.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(d); });
+    this.pack.crowd((d) => { const k = key(d.x, d.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(d); }); this.fence++;
     // Bliscy i widoczni co klatkę, dalecy co drugą, niewidoczni ok. 20 razy na sekundę, rozłożeni po numerze osoby; `owe` zbiera pominięty czas. Dzielniki 6, bo plan() działa co 6 klatek.
     const slowest = dt <= 0.0088 ? 6 : dt <= 0.0175 ? 3 : dt <= 0.034 ? 2 : 1;
     for (const p of this.people) {
