@@ -33,8 +33,8 @@ export function steps(runs = RUNS) { // jedna siatka instancji na wszystkie scho
 
 export function createStation(scene) {
   const group = new THREE.Group(); group.name = 'metro Centrum'; group.userData.place = 'below';
-  const { solid, glass, prints, boards, shops } = buildStation(), sim = new MetroSim(), put = (o, name) => { o.name = name; o.matrixAutoUpdate = false; group.add(o); return o; };
-  put(new THREE.Mesh(solid.build(), stationMaterial()), 'metro hala');
+  const { solid, glass, prints, boards, shops, parts } = buildStation(), sim = new MetroSim(), put = (o, name) => { o.name = name; o.matrixAutoUpdate = false; group.add(o); return o; };
+  put(parts.join(solid, stationMaterial(), group, 'metro dokładne'), 'metro hala');
   const pane = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, shininess: 60, specular: 0x333333 }); put(new THREE.Mesh(glass.build(), pane), 'metro szkło').renderOrder = 4;
   put(prints.mesh(print().t, 'metro druk'), 'metro druk'); put(shops.mesh(), 'metro witryny'); const table = new Boards(), tb = put(boards.mesh(table.t, 'metro tablice'), 'metro tablice'); tb.material.customProgramCacheKey = () => 'metro druk';
   const esc = steps(); put(esc, esc.name); const deepOnly = new THREE.Group(); group.add(deepOnly); const trains = new Trains(deepOnly), M = new THREE.Matrix4();
@@ -55,7 +55,7 @@ export function createStation(scene) {
   const small = group.children.filter((o) => /szkło|druk|witryny|tablice|ruchome|skrzydełka|wind/.test(o.name)); // z ulicy widać je tylko tuż przy zejściach
   let deep = false, y0 = ''; const folk = scene && new Passengers(scene, sim); current.sim = sim;
   const update = (dt, me) => { // rusza także na powierzchni, żeby tablice i pociągi były zgodne po zejściu; siatki tylko gdy je widać
-    sim.update(dt, me); esc.userData.time.value = (esc.userData.time.value + dt) % 3600; deep = me.y < -0.3 || group.visible; if (!deep) return; folk?.update(me); deepOnly.visible = me.y < -5; { const s = me.y < -0.5 ? 125 : ST(me.x, me.z)[0], near = Math.min(Math.abs(s - 125), Math.abs(s + 45), Math.abs(s - 40)) < 32; for (const o of small) o.visible = near; } // z ulicy i patelni peronu nie widać
+    sim.update(dt, me); esc.userData.time.value = (esc.userData.time.value + dt) % 3600; deep = me.y < -0.3 || group.visible; if (!deep) return; parts.choose(me); folk?.update(me); deepOnly.visible = me.y < -5; { const s = me.y < -0.5 ? 125 : ST(me.x, me.z)[0], near = Math.min(Math.abs(s - 125), Math.abs(s + 45), Math.abs(s - 40)) < 32; for (const o of small) o.visible = near; } // z ulicy i patelni peronu nie widać
     trains.update(sim); table.update(sim, TRACKS); let moved = false; FLAPS.forEach((f, i) => { if (Math.abs(f.open - wasFlap[i]) > 1e-3) { wasFlap[i] = f.open; flap(f, i); moved = true; } }); if (moved) leaf.instanceMatrix.needsUpdate = true;
     const key = sim.lifts.map((q) => q.y.toFixed(3) + q.door.toFixed(2)).join(); if (key !== y0) { y0 = key; lifts(); }
   };
