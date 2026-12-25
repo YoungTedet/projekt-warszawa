@@ -19,7 +19,7 @@ export const TIMES = [
 // Nowy wygląd (look.js): ciepłe słońce, chłodny cień, mocniejszy kontrast.
 if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffdfb6', sunI: 7.4, disk: 0.0052, sky: '#c4d3f2', skyI: 1.95, ev: 2.2, see: -1.80, tone: [1.44, 1.02], haze: 1200, bloom: 0.16, leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
 if (NEW_LOOK) { // Złota godzina: ciepłe jest tylko słońce, cień zostaje chłodny. Noc: łuna miasta nad dachami, wyżej niebo prawie czarne i szarobrunatne (docs/referencje-swiatlo.md), chłodny półmrok między ciepłymi plamami lamp.
-  Object.assign(TIMES[1], { sun: '#ffb678', sunI: 8.2, sky: '#b4c2e4', skyI: 1.75, tone: [1.42, 1.04, 0.15], leaf: 1, see: -2.2, bloom: 0.18, haze: 2600 });
+  Object.assign(TIMES[1], { az: 257, el: 13, sun: '#ffa45a', sunI: 11.5, sky: '#9db4ec', skyI: 1.12, tone: [1.68, 1.10, 0.10], leaf: 1.2, see: -2.35, bloom: 0.22, haze: 2200, top: '#38649f', mid: '#86a8cf', low: '#f0bf8c', glow: '#ffae5c', glowI: 1.0, lit: '#ffcb94', dark: '#868ba8' }); // słońce nisko i prawie w osi Złotej, Chmielnej i Alej, jak na początku jesieni: długie cienie wzdłuż ulic
   Object.assign(TIMES[2], { sky: '#98a0b8', skyI: 0.42, see: -2.72, tone: [1.40, 1.08], leaf: 0.8, top: '#0b0d16', mid: '#25252d', low: '#735c4c', glow: '#a88c78', glowI: 0.42, lit: '#63564f', dark: '#2f2c30' });
 }
 const LOOKS = { // wywołanie zdjęcia, opis w light.js
