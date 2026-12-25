@@ -28,14 +28,15 @@ export function findLock(s, edges, H, { gravity: g, fresh = false, wide = 0, ski
       const tx = lat * vl < 0 ? -lat / vl : -1, h = s.y + vy * tx - (g * tx * tx) / 2 - Y; if (tx < 0 || tx > T || h > H.near * (e.kerb ? 0.7 : 1) || vy - g * tx > 0.4 || reach <= 0) continue; miss = reach * (0.6 + 0.4 * Math.min(1, h / H.near));
     }
     if (Math.abs(along) < (e.kerb ? low50 : steep)) { if (Math.abs(along) > 0.3 && !e.kerb) near ??= 'stromo'; continue; } if (low) { if (!e.kerb) near = 'nisko'; continue; } // na krawężnik pod większym kątem się wskakuje, a nie ślizga
-    const cost = miss / Math.max(0.05, reach) + (1 - Math.abs(along)) * 0.4 + T * 0.1; if (cost < bc && open(e, Math.min(1, Math.max(0, at / L)))) { bc = cost; best = { e, L, ux, uz, sgn: Math.sign(along) || 1, miss: Math.min(1, miss / Math.max(0.05, reach)), vy: vy + ku, grade: k }; }
+    const cost = miss / Math.max(0.05, reach) + (1 - Math.abs(along)) * 0.4 + T * 0.1; if (cost < bc && open(e, Math.min(1, Math.max(0, at / L)))) { bc = cost; best = { e, L, ux, uz, sgn: Math.sign(along) || 1, miss: Math.min(1, miss / Math.max(0.05, reach)), vy: vy + ku, grade: k, end, short: end * lat > 0 ? Math.abs(end) : 0, land: [s.x + fx * s.v * T, s.z + fz * s.v * T] }; /* land: koniec samego toru lotu, short: ile metrów przed krawędzią */ }
   }
   return best ? { lock: best } : near ? { near } : null;
 }
 
+// q.aim: gdzie ma stanąć środek deski w poprzek krawędzi (0 = na niej; w noseslide'zie i tailslide'zie obok, bo na krawędzi leży koniec).
 // Jeden krok dociągania: zwraca nową prędkość i kierunek. Tor kończy się na krawędzi i równolegle do niej, więc nie ma szarpnięcia ani przeskoku.
 export function bend(s, q, T, pull, dt) {
-  const fx = -Math.sin(s.dir), fz = -Math.cos(s.dir), nx = q.uz, nz = -q.ux, lat = (s.x - q.e.ax) * nx + (s.z - q.e.az) * nz; let vl = (fx * nx + fz * nz) * s.v, va = (fx * q.ux + fz * q.uz) * s.v; const was = vl * vl;
+  const fx = -Math.sin(s.dir), fz = -Math.cos(s.dir), nx = q.uz, nz = -q.ux, lat = (s.x - q.e.ax) * nx + (s.z - q.e.az) * nz - (q.aim ?? 0); let vl = (fx * nx + fz * nz) * s.v, va = (fx * q.ux + fz * q.uz) * s.v; const was = vl * vl;
   if (T > 0.025) { const a = (-6 * lat) / (T * T) - (4 * vl) / T; vl += Math.max(-pull, Math.min(pull, a)) * dt; }
   va = q.sgn * Math.sqrt(va * va + Math.max(0, was - vl * vl) * 0.45); // część rozpędu w bok przechodzi w jazdę wzdłuż krawędzi
   return { v: Math.hypot(vl, va), dir: Math.atan2(-(nx * vl + q.ux * va), -(nz * vl + q.uz * va)), lat };

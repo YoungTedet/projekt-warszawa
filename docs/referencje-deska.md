@@ -48,7 +48,7 @@ Wnioski w grze: tułów w locie i po zwykłym lądowaniu zostaje bliżej pionu, 
 
 ### Ślizgi w poprzek i odpychanie (zasady w grze)
 
-- Nazwę daje koniec deski, który przechodzi nad przeszkodą: nos (boardslide), ogon (lipslide). Na krawędzi leży środek deski, w noseslide'zie nos, w tailslide'zie ogon. „Nos” to koniec prowadzący, tak samo w goofy i switchu.
+- Nazwę daje koniec deski, który przechodzi nad przeszkodą: nos (boardslide), ogon (lipslide). Na krawędzi leży środek deski, w noseslide'zie nos, w tailslide'zie ogon. „Nos” to koniec prowadzący, tak samo w goofy i switchu. Bez ruchu prawą gałką gra liczy to z lotu: gdy środek deski kończy tor dalej przed krawędzią niż jej oś (0,205 m), na krawędzi leży nos albo ogon.
 - Dobrane przez nas na oko, bez nowego nagrania: skręt tułowia i głowy przez przednie ramię w slide'ach plecami do jazdy, siad w lipslide'zie, tułów nad tylną osią w 5-0, praca rąk i głębokość przysiadu przy odpychaniu, odciążenie przy zmianie skrętu.
 
 ### Rampa i chwyty (opisy, nie nagrania)

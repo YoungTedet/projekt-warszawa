@@ -25,6 +25,7 @@ export const TUNE = {
   grindReach: 0.7, crash: 2.4, bump: 3.2, soft: 1.5, brush: 0.21, // strata prędkości na przeszkodzie, od której jest gleba (bump: tuż po pierwszym odepchnięciu przy ścianie); grindReach: klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
   skid: 6.2, // hamowanie ciała ślizgającego się po ziemi po glebie, m/s²
   aim: 30 * Math.PI / 180, // z zamiarem nos albo ogon wystarczy taki obrót deski, żeby ślizg wyszedł w poprzek; resztę domyka postać
+  tip: 0.205, // odległość osi od środka deski (rider.js): gdy tor kończy się dalej przed krawędzią, przednia oś nie przeleciała i na krawędzi leży nos albo ogon
   swap: 0.3, turnHold: 0.2, exitHold: 0.18, // najkrótszy odstęp między zmianami rodzaju ślizgu, przytrzymanie gałki w bok
 };
 // Poziomy różnią się pomocą: łapaniem deski, przyciąganiem do krawędzi, balansem i prostowaniem przed lądowaniem. Fizyka jest ta sama, tylko hardcore wybija niżej.
@@ -134,7 +135,7 @@ export class Skater {
     this.emit('pop', { power: p });
   }
   startAir() {
-    Object.assign(this, { state: 'air', lock: null, leap: null, leapP: 0, near: null, lockN: 0, left: null, takeSw: this.switched, slide: 0, coy: 0, airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, nollie: false, grabId: null, boost: false, backAir: false, man: null, rev: null, pushV: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, keep: null, upF: !!this.relF, upB: !!this.relB, body: 0, spin: 0, quality: 1 });
+    Object.assign(this, { state: 'air', lock: null, leap: null, leapP: 0, near: null, lockN: 0, left: null, takeSw: this.switched, slide: 0, coy: 0, airT: 0, flip: null, flips: [], popY: this.y, peak: this.y, from: [this.x, this.z], popped: false, ramped: false, nollie: false, grabId: null, boost: false, backAir: false, man: null, rev: null, pushV: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, upF: !!this.relF, upB: !!this.relB, body: 0, spin: 0, quality: 1 });
   }
 
   advance(dt, k = 1) { // ruch poziomy; k = cosinus nachylenia, bo v liczymy wzdłuż powierzchni
@@ -254,8 +255,8 @@ export class Skater {
     // Spacja puszczona tuż za krawędzią nadal wybija.
     if (this.boost) { if (this.airT > 0.16) this.boost = false; else if (inp.flick) { this.boost = false; this.tempo = inp.flick.k; const p = this.power(); this.vy += p * 1.3 * this.help.pop; this.nollie = inp.flick.nollie; this.emit('pop', { power: p }); } }
     if (this.coy && inp.gest && !inp.flick) { if (this.airT >= TUNE.coyote) this.coy = 0; } else if (this.coy) { this.tempo = inp.flick?.k ?? 1; if (!inp.crouch && this.airT < TUNE.coyote) { const p = this.power(this.coy); this.vy = TUNE.popMin + TUNE.popRange * p; this.popped = true; this.quality = p > 0.97 ? 1 : 0.55 + 0.4 * p; this.coy = 0; this.emit('pop', { power: p }); } else if (this.airT >= TUNE.coyote) this.coy = 0; }
-    // Nowy ruch gałki w górę lub w dół to zamiar na każdy ślizg. Gałka zostawiona po wybiciu (`keep`) liczy się tylko w poprzek, żeby zwykłe ollie na murek dawało 50-50.
-    if (inp.gest) { const w = inp.fresh === false ? null : inp.soft ?? inp.want; if (w) { this.lateF = w === 'nose'; this.lateB = !this.lateF; } this.keep = inp.fresh === false ? inp.want : null; if (inp.soft && this.vy < 0) this.manT = 0.1; }
+    // Nowy ruch gałki w górę lub w dół to zamiar na każdy ślizg. Gałka zostawiona po wybiciu nic nie znaczy: o ślizgu decyduje wtedy sam lot.
+    if (inp.gest) { const w = inp.fresh === false ? null : inp.soft ?? inp.want; if (w) { this.lateF = w === 'nose'; this.lateB = !this.lateF; } if (inp.soft && this.vy < 0) this.manT = 0.1; }
     // Obrót ciała: im lepszy zamach przed wybiciem, tym większa prędkość maksymalna.
     const wound = Math.max(0, this.wind * inp.side), max = (TUNE.spinMax + TUNE.spinWind * wound) * (inp.gest ? Math.abs(inp.side) : 1);
     if (this.exitSlide) { const e = this.exitGoal - this.body; this.spin = Math.sign(e) * Math.min(6, Math.abs(e) * 12); }
@@ -263,8 +264,8 @@ export class Skater {
         else {
           // Bez klawisza ciało samo domyka mały brakujący kąt, dużego błędu nie naprawi.
           this.spin *= Math.exp(-dt * 5.5);
-          const miss = nearest(this.body, PI), far = Math.abs(miss), aimed = this.lock && (this.lateF || this.lateB || this.keep);
-          if (this.lock && far > (aimed ? 20 : 30) * DEG) { if (aimed) { this.spin = 0; this.body += (Math.sign(miss) * PI / 2 - miss) * Math.min(1, dt * 9); } } // nad krawędzią zaczęty obrót się nie cofa, a z zamiarem deska sama staje w poprzek
+          const miss = nearest(this.body, PI), far = Math.abs(miss), aimed = this.lock && (this.lateF || this.lateB);
+          if (this.lock && far > (aimed ? 20 : 30) * DEG) { this.spin = 0; this.body += (Math.sign(miss) * PI / 2 - miss) * Math.min(1, dt * 9); } // nad krawędzią zaczęty obrót się nie cofa: deska sama staje w poprzek
           else if (this.vy < 0 && far < this.help.fix) this.body -= miss * Math.min(1, dt * 5);
         }
     this.body += this.spin * dt; if (Math.abs(this.spin) > 1) this.lastTurn = Math.sign(this.spin);
@@ -387,9 +388,9 @@ export class Skater {
     if (!(this.popped || this.grindT > 0) || this.backAir || this.regrind > 0) return; const H = this.help, G = TUNE.gravity;
     if (!this.lock && this.lockN-- <= 0) {
       this.lockN = 2; const wide = this.grindT > 0 ? TUNE.grindReach : 0, q = findLock(this, this.around(), H, { gravity: G, fresh: this.airT < 0.1, wide, skip: (e) => this.just(e), open: (e, k) => { const y = e.y + ((e.y2 ?? e.y) - e.y) * k; return this.world.floor(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, Math.max(this.y, y), 0.05) < y + 0.1; } }); // krawędź pod podłogą, po której jedzie deska, się nie liczy
-      this.near = q?.near ?? null; if (q?.lock) { this.lock = q.lock; this.vy = Math.max(this.vy, q.lock.vy); }
+      this.near = q?.near ?? null; if (q?.lock) { const k = (this.lock = q.lock); this.vy = Math.max(this.vy, k.vy); k.tip = k.short > TUNE.tip && this.ground(k.land[0], k.land[1], k.e.y + 0.3, 0.05) < k.e.y - 0.08; } // tip: środek deski kończy lot obok przeszkody, a nie na jej wierzchu
     }
-    const q = this.lock; if (!q) return; const along = (this.fwd()[0] * q.ux + this.fwd()[1] * q.uz) * this.v, T = fallTime(this.y, this.vy - q.grade * along, this.lineY(q), G); if (T === null) return;
+    const q = this.lock; if (!q) return; q.aim = q.tip && !this.lateF && !this.lateB && Math.abs(nearest(this.body, PI)) > 30 * DEG ? Math.sign(q.end) * Math.min(0.33, q.short) : 0; const along = (this.fwd()[0] * q.ux + this.fwd()[1] * q.uz) * this.v, T = fallTime(this.y, this.vy - q.grade * along, this.lineY(q), G); if (T === null) return;
     const b = bend(this, q, T, H.pull, dt); this.v = b.v; this.face(b.dir);
   }
   // Wysokość krawędzi obok deski; za końcami liczona dalej po prostej.
@@ -403,7 +404,7 @@ export class Skater {
   // Chwila kontaktu. Zwraca true, gdy krok lotu jest skończony (ślizg, gleba albo deska jeszcze się dokręca).
   touchEdge() {
     const q = this.lock; if (!q || this.vy > 0.4) return false; const h = this.y - this.lineY(q); if (h > CONTACT.above) return false;
-    const t = (this.x - q.e.ax) * q.ux + (this.z - q.e.az) * q.uz, lat = Math.abs((this.x - q.e.ax) * q.uz - (this.z - q.e.az) * q.ux);
+    const t = (this.x - q.e.ax) * q.ux + (this.z - q.e.az) * q.uz, lat = Math.abs((this.x - q.e.ax) * q.uz - (this.z - q.e.az) * q.ux - (q.aim ?? 0));
     if (lat > CONTACT.side || t < -CONTACT.first - 0.1 || t > q.L + 0.1 || h < CONTACT.below - 0.05) { this.lock = null; return false; }
     if (this.flip) { const k = this.flip.ang / FLIPS[this.flip.type].period; if (this.help.save < 1 && k > Math.min(0.8, this.help.save)) { this.flips.push({ type: this.flip.type, turns: 1 }); this.quality *= 0.8; this.flip = null; this.emit('catch', { perfect: false, auto: true }); } else if (h > CONTACT.below) return true; else { this.bail('Deska niezłapana', { flip: this.flip.type, turn: k, self: this.help.catch === 'self' }); return true; } }
     if (this.grabbing) { this.bail('Za późno puszczona deska'); return true; }
@@ -411,16 +412,19 @@ export class Skater {
   }
   // Rodzaj wynika z ustawienia deski względem krawędzi: do 45° wzdłuż, powyżej w poprzek. Resztę kąta postać domyka już w ślizgu.
   startGrind(best) {
-    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI)), kind = acute < (this.lateF || this.lateB ? TUNE.aim : 45 * DEG) ? '5050' : 'slide', keep = kind === 'slide' && !this.lateF && !this.lateB ? this.keep : null;
+    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI)), kind = acute < (this.lateF || this.lateB ? TUNE.aim : 45 * DEG) ? '5050' : 'slide';
     // Strona: czy przeszkoda była po stronie klatki piersiowej przy najeździe.
     const [ox, oz] = this.from, cx = best.e.ax + best.ux * best.t - ox, cz = best.e.az + best.uz * best.t - oz, right = Math.sign(cx * Math.cos(edgeYaw) - cz * Math.sin(edgeYaw)) || 1;
     const front = right > 0 !== this.switched, half = kind === '5050' ? Math.round(rel / PI) : 0, air = this.airTrick(half); if (half || this.flips.length) this.record(air, this.quality);
     const along = Math.abs(wrap(this.dir - edgeYaw)); this.v *= Math.max(0.6, Math.cos(along)); this.dir = edgeYaw; if (half % 2) this.switched = !this.switched;
     const g = { ...best, kind, right, front, len: 0, from: [this.x, this.z, this.y], time: 0, grade: best.grade ?? 0, vin: Math.max(0, (best.grade ?? 0) * best.sgn * this.v - this.vy), rail: best.e.rail, side: 0, sideTo: 0, bodyTo: kind === '5050' ? 0 : (Math.sign(rel) * PI) / 2, wait: 0 };
+    const side0 = (this.x - best.e.ax - best.ux * best.t) * Math.cos(edgeYaw) - (this.z - best.e.az - best.uz * best.t) * Math.sin(edgeYaw);
     this.body = rel - half * PI; const off = (kind === '5050' ? acute : PI / 2 - acute) / (45 * DEG);
     this.bal = (this.rand() < 0.5 ? -1 : 1) * (0.12 + 0.2 * off + 0.16 * best.miss) * this.help.bal; this.balV = 0;
     Object.assign(this, { state: 'grind', grind: g, y: best.e.y + g.grade * best.t, vy: 0, flip: null, flips: [], spin: 0, grindT: 0, charging: false, exitSlide: false, wind: 0, lock: null, near: null, turnT: 0, grindKey: 3 });
-    this.setGrind(this.lateF || keep === 'nose' ? 'nose' : this.lateB || keep ? 'tail' : null, true); g.side = g.sideTo;
+    // Bez ruchu prawą gałką koniec deski wynika z toru: na krawędź przed środkiem deski trafia ten koniec, który jest zwrócony w jej stronę.
+    const [nx, nz] = this.fwd(this.dir + g.bodyTo), tip = kind === 'slide' && !g.slappy && best.tip ? ((nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * right > 0 ? 'nose' : 'tail') : null;
+    this.setGrind(this.lateF ? 'nose' : this.lateB ? 'tail' : tip, true); g.side = side0; // deska zostaje tam, gdzie wylądowała, i dopiero w ślizgu płynnie dosuwa się do swojego miejsca
   }
   // Czy nad przeszkodą, `side` metrów od krawędzi, jest miejsce na jeźdźca do końca ślizgu (najwyżej 12 m).
   beyond(g, side) {

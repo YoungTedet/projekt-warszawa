@@ -107,21 +107,32 @@ for (const [n, id, o] of [['50-50 na murku', '5050', {}], ['5-0', '50', { soft: 
 
 // ---------- niedokładny człowiek na padzie: opóźnienia, różne wychylenia, obrót 50–90° ----------
 // style: 'nowy' = kciuk wraca na środek i wychyla gałkę od nowa, 'zostaje' = po wybiciu gałka zostaje w górze (tylko nos)
-export function human(type, want, k, { level = 'normalny', turn = true, style = 'nowy' } = {}) {
+export function human(type, want, k, { level = 'normalny', turn = true, style = 'nowy', aim = [-0.25, 0.25], way = 0, o1 = {} } = {}) {
   let q = (k + 1) * 7919 + (want === 'nose' ? 31 : want === 'tail' ? 77 : 5); const rnd = (a = 0, b = 1) => { q = (q * 48271) % 2147483647; return a + (b - a) * (q / 2147483647); }; rnd(); rnd();
-  const p0 = { type, x: 0, z: 0, a: Math.PI / 2, len: 12, w: type === PROP.RAIL ? 0.06 : 0.7, h: type === PROP.RAIL ? 0.4 : 0.42 }, skew = rnd(0.12, 0.35), hold = rnd(0.45, 0.7), speed = rnd(12, 26), off = rnd(-0.25, 0.25), v = rnd(4.5, 6.5), f = gesture('ollie', { hold, speed, t0: 0 });
-  const wait = rnd(0.08, 0.25), push = rnd(0.4, 1), slant = rnd(-0.25, 0.25), late = rnd(-0.12, 0.1), side = rnd() < 0.5 ? -1 : 1, lx = rnd(0.7, 1), goal = (rnd(50, 90) * Math.PI) / 180, react = rnd(0.03, 0.09), keep = rnd(0.25, 0.8), z0 = 11, land = hold + 0.7, x0 = -p0.w / 2 - off - Math.tan(skew) * v * land; let turned = 0, done = 0;
-  return ride({ level, v, props: [p0], x: x0, z: Math.min(z0, 3 + v * land), dir: -skew, time: 6, plan: (s, t, p) => {
+  const p0 = { type, x: 0, z: 0, a: Math.PI / 2, len: 12, w: type === PROP.RAIL ? 0.06 : 0.7, h: type === PROP.RAIL ? 0.4 : 0.42 }, skew = rnd(0.12, 0.35), hold = rnd(0.45, 0.7), speed = rnd(12, 26), off = rnd(...aim), v = rnd(4.5, 6.5), f = gesture('ollie', { hold, speed, t0: 0 });
+  const wait = rnd(0.08, 0.25), push = rnd(0.4, 1), slant = rnd(-0.25, 0.25), late = rnd(-0.12, 0.1), side = (rnd() < 0.5 ? -1 : 1) * (way ? 0 : 1) + way, lx = rnd(0.7, 1), goal = (rnd(50, 90) * Math.PI) / 180, react = rnd(0.03, 0.09), keep = rnd(0.25, 0.8), z0 = 11, land = hold + 0.7, x0 = -p0.w / 2 - off - Math.tan(skew) * v * land; let turned = 0, done = 0;
+  return ride({ level, v, props: o1.free ? [] : [p0], x: x0, z: Math.min(z0, 3 + v * land), dir: -skew, time: 6, plan: (s, t, p) => {
     if (s.state === 'grind') { const e = s.bal + s.balV * 0.35; p.ls(e > 0.02 ? -1 : e < -0.02 ? 1 : 0, 0); if (want && s.grind.time < keep) p.rs([slant * push, (want === 'nose' ? 1 : -1) * push]); return; } if (s.exitSlide) return;
-    const air = s.state === 'air', dir = want === 'nose' ? 1 : -1; p.rs(!air || !want ? f(t) : style === 'zostaje' ? (s.airT > 0.02 ? [0, 0.95] : f(t)) : s.airT < 0.05 ? f(t) : s.airT < wait + 0.05 ? [0, 0] : [slant * push, dir * push]);
+    if (o1.free && s.state === 'air' && s.vy < 0 && s.y >= p0.h) o1.land = s.x;
+    const air = s.state === 'air', dir = want === 'nose' ? 1 : -1; p.rs(!air || (!want && style === 'nowy') ? f(t) : style === 'zostaje' ? (s.airT > 0.02 ? [0, 0.95] : f(t)) : s.airT < 0.05 ? f(t) : s.airT < wait + 0.05 ? [0, 0] : [slant * push, dir * push]);
     if (!turn) return; if (air && Math.abs(s.body) > goal && !done) done = t; if (!air ? t > hold + late : !done || t < done + react) p.ls(side * lx, 0);
   } });
 }
 { const N = 60, run = (type, want, o) => { let n = 0; const got = {}; for (let k = 0; k < N; k++) { const r = human(type, want, k, o), g = r.ev.find((e) => e.type === 'grind'), id = r.ev.filter((e) => e.type === 'grind').map((e) => e.name.replace(/^(Front|Back)side /, '')).join('>') || (r.bail ? 'gleba' : 'obok'); got[id] = (got[id] ?? 0) + 1; if (g && r.land?.ids.includes(o.id)) n++; } return [n / N, JSON.stringify(got)]; };
   for (const [nm, type] of [['murek', PROP.LEDGE], ['poręcz', PROP.RAIL]]) for (const level of ['latwy', 'normalny']) {
-    for (const [id, want, style] of [['noseslide', 'nose', 'nowy'], ['noseslide', 'nose', 'zostaje'], ['tailslide', 'tail', 'nowy']]) { const [r, g] = run(type, want, { id, level, style }); ok(`człowiek, ${nm}, ${level}: ${id} (${style})`, r >= 0.7, `${(r * 100).toFixed(0)}% ${g}`); }
+    for (const [id, want, style] of [['noseslide', 'nose', 'nowy'], ['tailslide', 'tail', 'nowy']]) { const [r, g] = run(type, want, { id, level, style }); ok(`człowiek, ${nm}, ${level}: ${id} (${style})`, r >= 0.7, `${(r * 100).toFixed(0)}% ${g}`); }
     { const [r, g] = run(type, null, { id: '5050', level, turn: false }); ok(`człowiek, ${nm}, ${level}: zwykłe ollie to 50-50`, r >= 0.7 && !/nose|tail|5-0/.test(g), `${(r * 100).toFixed(0)}% ${g}`); }
   } }
+
+// Bez prawej gałki (co druga próba: zostaje w górze po ollie): rodzaj ślizgu wynika z miejsca, w którym kończy się lot, i ze strony obrotu. Wzorzec to ten sam skok w pustym miejscu, bez krawędzi i bez dociągania.
+{ const AX = 0.205, all = {}, kinds = {}; let good = 0, n = 0, other = 0, tries = 0; const wrong = {};
+  for (const [nm, type, w, h] of [['murek', PROP.LEDGE, 0.7, 0.42], ['poręcz', PROP.RAIL, 0.06, 0.4]]) for (const level of ['latwy', 'normalny']) for (const way of [1, -1]) for (let k = 0; k < 90; k++) {
+    const o1 = { free: true }, set = { level, way, style: k % 2 ? 'zostaje' : 'nowy', aim: [-0.5, 0.35] }; human(type, null, k, { ...set, o1 }); const r = human(type, null, k, set), g = r.ev.find((e) => e.type === 'grind'); tries++; if (!g || o1.land === undefined) { other++; continue; } const id = g.name.replace(/^(Front|Back)side /, ''); kinds[id] = (kinds[id] ?? 0) + 1; (all[nm + ' ' + (way > 0 ? 'w prawo' : 'w lewo')] ??= {})[id] = (all[nm + ' ' + (way > 0 ? 'w prawo' : 'w lewo')][id] ?? 0) + 1; if (!/slide/.test(id)) { other++; continue; }
+    const short = -w / 2 - o1.land; if (Math.abs(short - AX) < 0.02) continue; // na samej granicy każdy wynik jest dobry
+    const end = short > AX, want = way > 0 ? (end ? 'noseslide' : 'boardslide') : end ? 'tailslide' : 'lipslide'; n++; if (id === want) good++; else { const q = `${want} → ${id}`; wrong[q] = (wrong[q] ?? 0) + 1; }
+  }
+  const sum = Object.values(kinds).reduce((a, b) => a + b, 0); ok('sam tor lotu: ślizg zgodny z geometrią deski', good / n >= 0.95, `${((good / n) * 100).toFixed(1)}% z ${n}, ${JSON.stringify(wrong)}`);
+  ok('sam tor lotu: wychodzą wszystkie cztery ślizgi w poprzek', ['boardslide', 'lipslide', 'noseslide', 'tailslide'].every((q) => kinds[q] / sum > 0.05), `${Object.entries(kinds).map(([q, c]) => `${q} ${((c / sum) * 100).toFixed(0)}%`).join(', ')}; bez ślizgu w poprzek ${other} z ${tries}; ${JSON.stringify(all)}`); }
 
 // ---------- pad jako urządzenie ----------
 { let list = [], log = []; const pad = new Pad(() => list); pad.onChange = (w, k) => log.push(w + (k ? ':' + k : '')); ok('bez pada', pad.poll() === null); const a = fakePad('DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)'); a.buttons[0].value = 1; list = [null, a]; let p = pad.poll(); ok('podłączenie w trakcie gry, trzymany przycisk nie liczy się jako naciśnięty', p && !p.hit(0) && p.on(0) && log.join() === 'podłączony:ps', log.join()); a.buttons[0].value = 0; pad.poll(); a.buttons[0].value = 1; p = pad.poll(); ok('naciśnięcie zgłoszone raz', p.hit(0) && !pad.poll().hit(0)); list = [null, null]; ok('odłączenie', pad.poll() === null && pad.poll() === null && log.join() === 'podłączony:ps,odłączony', log.join()); list = [{ ...fakePad('Dziwny pad'), mapping: '' }]; pad.poll(); pad.poll(); ok('pad bez standardowego układu: jeden komunikat', log.filter((q) => q.startsWith('nieznany')).length === 1); }

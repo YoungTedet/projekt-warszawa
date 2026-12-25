@@ -9,7 +9,7 @@ export const GEST = {
   slow: 0.24, settle: 0.045, memory: 0.32, quick: 4.5, // najdłuższe wybicie, czas na ustalenie kierunku, pamięć ruchu przed wybiciem (s), prędkość gałki uznawana za ruch
   straight: 20, wide: 72, scoop: 25, scoop2: 66, // granice kątów: ollie, flip, brak obrotu deski, obrót o 360
   keys: 0.085, soft: 0.2, side: 0.42, wait: 0.09, // czas na drugi klawisz skosu; manual: najmniejsze wychylenie, dopuszczalne na bok, czas przytrzymania
-  hold: 0.3, holdNew: 0.05, holdLeft: 0.3, // nos i ogon w ślizgu: najmniejsze wychylenie w górę lub w dół, czas dla nowego ruchu i dla gałki zostawionej po wybiciu
+  hold: 0.3, holdNew: 0.05, // nos i ogon w ślizgu: najmniejsze wychylenie w górę lub w dół i czas przytrzymania
 };
 // Nazwa rodzaju obrotu: r = flip (1 kick, −1 heel), s = obrót deski w połówkach (dodatni backside, ujemny frontside).
 const TABLE = { '1,0': 'kick', '-1,0': 'heel', '0,1': 'shove', '0,-1': 'fshove', '0,2': 'shove360', '0,-2': 'fshove360', '1,1': 'varial', '1,2': 'tre', '1,-1': 'hard', '1,-2': 'hard360', '-1,-1': 'vheel', '-1,-2': 'laser', '-1,1': 'inward', '-1,2': 'inward360' };
@@ -22,7 +22,7 @@ export class Feet {
   get crouch() { return this.state === 'load'; }
   // Zamiar „nos” albo „ogon” do ślizgu: gałka w górze lub w dole przy dowolnym wychyleniu. `fresh` = to nowy ruch, a nie palec, który został po wybiciu.
   get fresh() { return !this.popWay; }
-  get want() { return this.way && this.wayT >= (this.fresh ? GEST.holdNew : GEST.holdLeft) ? (this.way > 0 ? 'nose' : 'manual') : null; }
+  get want() { return this.way && this.fresh && this.wayT >= GEST.holdNew ? (this.way > 0 ? 'nose' : 'manual') : null; }
   // ctx: mirror (1 regular, −1 goofy albo switch), air (w locie), flip (deska się obraca), busy (gałka steruje chwytem), settle (dłuższe czekanie na kierunek przy strzałkach)
   sample(t, x, y, ctx = {}) {
     if (t <= this.t && this.path.length) return; const dt = this.path.length ? t - this.t : 0; this.t = t; this.x = x; this.y = y;
