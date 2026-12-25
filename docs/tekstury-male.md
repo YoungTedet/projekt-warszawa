@@ -28,3 +28,4 @@ Włókna drewna i sklejki, szlif stali i pasy wikliny biegną wzdłuż x obrazu.
 | `bawelna` | koszulki, bluzy | <https://polyhaven.com/a/cotton_jersey> | colormass (zdjęcia), Rico Cilliers (obróbka) | 0,26 m (jak w źródle) | mocniejszy splot |
 | `dzianina` | swetry, czapki, szaliki | <https://polyhaven.com/a/knitted_fleece> | colormass (zdjęcia), Rico Cilliers (obróbka) | 0,27 m (jak w źródle) | mocniejsza rzeźba |
 | `skora` | buty, paski, kurtki, siedzenia | <https://ambientcg.com/a/Leather037> | ambientCG | 0,3 m (na oko) | mocniejsza rzeźba |
+| `beton-gladki` | rampy, pady, siedziska, murki, donice, płyty balkonów | <https://ambientcg.com/a/Concrete030> | ambientCG | 1,5 m (na oko) | duże plamy i zacieki wyrównane, obrót o 90° |

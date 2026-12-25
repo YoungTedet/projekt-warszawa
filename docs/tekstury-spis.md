@@ -60,7 +60,7 @@ Nazwy materiałów to pliki w `robocze/obraz/tekstury/gotowe`; „(tMat)” to w
 | Dach z blachy i miedzi | world/facade.js (surfaceTone, m 2–3) | wzór w shaderze: rąbki i rdza | blacha | z ulicy 10 m i dalej, z lotu bliżej | ja |
 | Dachówka | world/facade.js (surfaceTone, m 4) | wzór w shaderze: podział na dachówki | dachowka | jw. | ja |
 | Kominy, centrale, wentylacja, anteny | world/roofs.js | wzór w shaderze: cegła i żaluzje wzorem, reszta gładka | cegla (tMat), ocynk, blacha | z lotu | ja |
-| Balkony: płyta i balustrada | world/balconies.js | sam kolor | balustrada zeliwo lub metal-malowany, płyta beton (tMat) | 3 m i dalej | ja |
+| Balkony: płyta i balustrada | world/balconies.js | sam kolor | balustrada zeliwo lub metal-malowany, płyta beton-gladki | 3 m i dalej | ja |
 | Drobiazgi balkonów: parasole, szafki, pranie | world/drobiazgi.js | sam kolor | plotno, plastik, drewno-malowane | 3 m i dalej | ja |
 | Rury spustowe, klimatyzatory | world/drobiazgi.js | sam kolor | ocynk, plastik | 0,5–3 m (rury przy ziemi) | ja |
 | Wnętrza bram | world/bramy.js | nadruk lub atlas: ściany z płótna; krata i skrzynki sam kolor | metal-malowany, skrzynki rdza | 0,5–2 m | ja |
@@ -89,8 +89,8 @@ Nazwy materiałów to pliki w `robocze/obraz/tekstury/gotowe`; „(tMat)” to w
 | Wiadukt | landmarks/decor/wiadukt.js | sam kolor | beton-lany (tMat) | 1–4 m | chmura |
 | Dworzec z zewnątrz, wiaty pętli | landmarks/decor/dworzec-centralny.js | sam kolor | beton-lany (tMat), metal-malowany | 1–6 m | chmura |
 | Złote Tarasy, wejścia wieżowców, zwieńczenia | landmarks/decor/zlote-tarasy.js, wejscia-zachod.js, wieze-zachod.js | sam kolor | stal, metal-malowany | 1 m (wejścia) i dalej | chmura |
-| Skatepark Zagroda: deski placu i beton | landmarks/decor/zagroda.js (floorMaterial) | wzór w shaderze: podział na deski i płyty | drewno, beton-lany (tMat) | 0–1 m, cały czas pod deską | ja |
-| Skatepark Zagroda: rampy, coping, pomosty | landmarks/decor/zagroda.js | nadruk lub atlas: graffiti na bokach, reszta sam kolor | sklejka, coping stal | 0–1 m, cały czas pod deską | ja |
+| Skatepark Zagroda: deski placu i beton | landmarks/decor/zagroda.js (floorMaterial) | wzór w shaderze: podział na deski i płyty | drewno, beton-gladki | 0–1 m, cały czas pod deską | ja |
+| Skatepark Zagroda: rampy, coping, pomosty | landmarks/decor/zagroda.js | nadruk lub atlas: graffiti na bokach, reszta sam kolor; rampy są z litego betonu | beton-gladki, coping stal, ogrodzenie drewno-malowane, pergola ocynk | 0–1 m, cały czas pod deską | ja |
 | Wykop i siatka budowlana | landmarks/decor/plac-centralny.js, siatki.js | nadruk lub atlas: nadruk siatek | plotno | 2 m i dalej | chmura |
 
 ## D. Pod ziemią (moje)
