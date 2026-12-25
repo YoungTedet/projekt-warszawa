@@ -29,7 +29,7 @@ const BAY = [1.6, 2.7, 2.9, 3.6], FLOOR = [3.6, 3.2, 3.6, 4.2];
 
 // Siatka budynków z dodatkowym atrybutem aFace; `face` dotyczy wszystkich kolejnych wierzchołków.
 class WallBuilder extends MeshBuilder {
-  constructor() { super(true); this.f = []; this.face = PLAIN; this.balconies = []; this.signs = []; this.stuff = []; }
+  constructor() { super(true); this.f = []; this.face = PLAIN; this.balconies = []; this.tops = []; this.signs = []; this.stuff = []; }
   vert(...a) { this.f.push(...this.face); return super.vert(...a); }
   build() { const g = super.build(); g?.setAttribute('aFace', new THREE.Float32BufferAttribute(this.f, 4)); return g; }
 }
@@ -38,7 +38,7 @@ const PLAIN = [0, 0, 0, 0], skinned = (b) => SKINS.some((s) => s.r === b.r && !(
 export function buildBuildings(tile, { near = false } = {}) { // near: osobna siatka detali z bliska (detal.js)
   const mb = new WallBuilder(); if (near) { mb.near = new WallBuilder(); mb.close = { band: new WallBuilder(), list: [] }; }
   for (const b of tile.buildings) { mb.face = PLAIN; addSolid(mb, b, tile); }
-  return { geometry: mb.build(), near: mb.near?.build() ?? null, close: mb.close ?? null, balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
+  return { geometry: mb.build(), near: mb.near?.build() ?? null, close: mb.close ?? null, balconies: mb.balconies, tops: mb.tops, signs: mb.signs, stuff: mb.stuff };
 }
 
 // Zwykła zabudowa według epoki (ERA w data/facades.js): przęsło, kondygnacja i barwy tynku ze zdjęć śródmieścia.

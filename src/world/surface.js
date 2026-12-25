@@ -35,15 +35,16 @@ const HELPERS = `
 const calm = (text, swaps) => { if (NEW_LOOK) for (const [from, to] of swaps) { if (!text.includes(from)) throw new Error(`surface.js: brak fragmentu do nowego wyglądu: ${from.slice(0, 60)}`); text = text.replace(from, () => to); } return text; };
 const CALM_SLABS = [
   ['(1. - lines * (0.75 + 0.6 * grit) * line) * (1. - 0.20 * halo)', '(1. - lines * (0.50 + 0.4 * grit) * line) * (1. - 0.10 * halo)'],
-  ['mix(vec3(0.985, 1., 1.02), vec3(1.02, 1., 0.975), h); k *= 1. + ((h - 0.5) * vary + 0.13 * old) * near;', 'vec3(1.); k *= 1. + ((h - 0.5) * vary * 0.34 + 0.08 * old) * near;'],
-  ['(o > 0.92 ? 0.34 : o > 0.84 ? 0.16 : o < 0.07 ? -0.40 : o < 0.15 ? -0.20 : 0.)', '(o > 0.985 ? 0.20 : o < 0.02 ? -0.26 : 0.)'],
+  ['mix(vec3(0.985, 1., 1.02), vec3(1.02, 1., 0.975), h); k *= 1. + ((h - 0.5) * vary + 0.13 * old) * near;', `mix(vec3(0.972, 1., 1.034), vec3(1.034, 1., 0.962), nHash(c + 11.)); { vec2 g = c + floor(vec2(nVal(c * 0.31), nVal(c * 0.31 + 9.)) * 3.); float lot = nHash(floor(g / vec2(5., 4.)) + 53.), far = fade(0.35); // partie płyt: kawałek po remoncie jaśniejszy, inny starszy i ciemniejszy
+      k *= 1. + (lot > 0.86 ? 0.15 : lot < 0.16 ? -0.13 : 0.) * far; col *= lot > 0.86 ? vec3(1.012, 1., 0.98) : vec3(1.); } k *= 1. + ((h - 0.5) * vary * 0.85 + 0.10 * old) * near;`],
+  ['(o > 0.92 ? 0.34 : o > 0.84 ? 0.16 : o < 0.07 ? -0.40 : o < 0.15 ? -0.20 : 0.)', '(o > 0.955 ? 0.20 : o < 0.05 ? -0.24 : 0.)'],
   ['c, 0.9, 1.); gSlope', 'c, 0.45, 0.7); gSlope'],
   ['k *= 0.84 + 0.32 * nFbm(gp * 0.16); k *= 1. - 0.32 * smoothstep(0.50, 0.72, d); k *= 1. - 0.16 * smoothstep(0.55, 0.75, nVal(gp * 3.1 + 17.)) * fade(3.1);',
    `k *= 0.93 + 0.14 * nFbm(gp * 0.16);
       { vec2 g = gp / 2.7, i = floor(g), o = (fract(g) - 0.5) * 2.7 - (vec2(nHash(i + 3.), nHash(i + 8.)) - 0.5) * 1.2; float hh = nHash(i + 21.), r = 0.22 + 0.5 * nHash(i + 15.); // wyraźna plama po rozlaniu: ciemniejszy brzeg, nierówny obrys
         float edge = length(o * vec2(1., 1.5)) / r + (nFbm(gp * 2.6) - 0.5) * 1.1; k *= 1. - step(0.62, hh) * (0.24 + 0.16 * nHash(i + 2.)) * (1. - smoothstep(0.72, 0.98, edge)) * fade(1.2); }`],
   ['k *= 1. - 0.30 * step(0.91, nHash(e))', 'k *= 1. - 0.24 * step(0.955, nHash(e))'],
-  ['.x, 0.70 * texOn()); // zacieki', '.x, 0.16 * texOn()); // zacieki'],
+  ['.x, 0.70 * texOn()); // zacieki', '.x, 0.30 * texOn()); // zacieki'],
 ];
 const CALM_ASPHALT = [
   ['vec3(0.775, 0.825, 0.905);', 'vec3(0.875, 0.905, 0.965);'],
@@ -126,9 +127,10 @@ const BASE = `
     vec2 q = ${CITY} * gp, cell = vec2(3.2, 2.5), m = mod(q, cell); float w = max(gpw, 1e-4);
     float band = 1. - smoothstep(-w, w, min(m.x, m.y) - 0.42); band = mix(0.27, band, fade(0.55));
     vec2 slab = bond(m - 0.42, vec2(1.39, 1.04), 0.012, 1.6), set = bond(q, vec2(0.10, 0.10), 0.014, 9.);
-    vec3 a = vec3(0.70, 0.70, 0.705) * (1. + slab.x * 0.16) * (1. - 0.4 * slab.y), c = vec3(1.12, 1.09, 1.03) * (1. + set.x * 0.30) * (1. - 0.42 * set.y);
+    vec2 part = floor((m - 0.42) / vec2(1.39, 1.04)) + floor(q / cell) * 2.; float lot = nHash(floor(part / vec2(3., 3.)) + 19.), fresh = step(0.94, nHash(part + 7.)); // partie płyt z różnych dostaw i pojedyncze wymienione
+    vec3 a = vec3(0.70, 0.70, 0.705) * mix(vec3(0.975, 1., 1.03), vec3(1.035, 1., 0.96), nHash(part + 3.)) * (1. + slab.x * 0.34 + (lot - 0.5) * 0.26 * fade(0.3) + 0.24 * fresh * fade(0.8)) * (1. - 0.4 * slab.y), c = vec3(1.12, 1.09, 1.03) * (1. + set.x * 0.30) * (1. - 0.42 * set.y);
     diffuseColor.rgb *= mix(a, c, band); matCell(k, 1, q, floor(q / cell), 0.9, 1.);
-    k *= 0.89 + 0.22 * nFbm(gp * 0.13); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.11 * fade(80.); k *= 1. - 0.14 * smoothstep(0.60, 0.80, nFbm(gp * 0.8 + 5.)); }
+    k *= 0.89 + 0.22 * nFbm(gp * 0.13); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.11 * fade(80.); k *= 1. - 0.24 * smoothstep(0.54, 0.76, nFbm(gp * 0.8 + 5.)); if (uTexIn > 0. && uTex > 0.) k *= mix(1., texWide(11, gp * 1.9 + 4., gdx * 1.9, gdy * 1.9).x, 0.35 * texOn()); }
     diffuseColor.rgb = mix(walk, diffuseColor.rgb * k, court); k = 1.;`;
 // Kamień: obrzeża, opornik. rd.x = metry wzdłuż.
 const EDGE = `float j = abs(fract(rd.x) - 0.5) * 2., w = max(gpw, 1e-4); k *= 1. + (nHash(vec2(floor(rd.x), 3.)) - 0.5) * 0.20 * fade(1.); k *= 1. - 0.5 * smoothstep(0.988 - w * 2., 0.992, j) * fade(3.); k *= 0.90 + 0.20 * nFbm(gp * 0.9); matWide(k, 1, 0.9, 1.);`;
