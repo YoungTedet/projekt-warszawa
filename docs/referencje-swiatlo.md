@@ -44,3 +44,23 @@ Porównanie z „Ulica Marszałkowska w Warszawie 2024”, „Ulica Marszałkows
 | najciemniejsze 5% obrazu | 31–33 | 43–57 | 29–44 |
 
 Wniosek: `leaf` w `TIMES` przyciemnia zieleń w krzywej tonalnej, niebo daje w cieniu mniej światła, a kontrast dnia jest większy.
+
+## Światło odbite, powietrze i wywołanie (25 grudnia)
+
+Trzy zmiany w obrazie końcowym i w mgiełce. Gałąź `swiatlo`, wyłącznik do porównań: `__app.post.gi = false; __app.post.grade = false`, a cały starszy wygląd daje `?wyglad=stary`.
+
+- **Światło odbite** (`GI`, `GI_BLUR` w `src/post.js`, opcja `gi` w grafice). Cieniowanie zakamarków zapamiętuje też barwę tego, co zasłania, więc cień przy pomarańczowym parasolu jest ciepły, a dół ściany przy słonecznym chodniku jaśniejszy. Dwa zasięgi: ok. 2 m w połowie rozdzielczości i ok. 7 m w ćwiartce.
+- **Powietrze** (`fog_fragment` w `light.js`): błękit rozprasza się mocniej niż czerwień, a mgiełka dnia ma zasięg 1200 m zamiast 2400 m.
+- **Wywołanie** (`LOOKS` w `sky.js`, koniec `FINAL` w `post.js`): wyrazistość liczona wobec rozmytego obrazu, chłodniejszy cień i cieplejsze światło. Dzień jest naświetlony mocniej (`ev` 2,2 zamiast 1,45), a niebo ze zdjęcia jaśniejsze.
+
+Co sprawdzono z gotowych rozwiązań:
+
+| Rozwiązanie | Licencja | Decyzja |
+|---|---|---|
+| Jimenez i in. 2016, „Practical Real-Time Strategies for Accurate Indirect Occlusion” (artykuł) | opis metody | wzięta zasada, kod własny |
+| Mayaux 2018, HBIL (artykuł) | opis metody | wzięta zasada zapamiętywania barwy, kod własny |
+| N8AO | CC0 | nie: samo cieniowanie bez barwy, a własne już mamy |
+| realism-effects | MIT | nie: wymaga innego łańcucha obrazu i jest ciężkie |
+| LYGIA | własna, z ograniczeniami | nie: licencja nie pasuje do publicznego repozytorium |
+
+Dobrane na oko: siła odbicia (0,38), zasięgi, barwy w `LOOKS` i jasność nieba. **Niezmierzone:** koszt na karcie graficznej. Zdjęcia porównawcze powstały na procesorze, więc etykieta „średni” przy opcji `gi` jest założeniem do sprawdzenia na Macu.

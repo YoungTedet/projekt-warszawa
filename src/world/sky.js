@@ -17,9 +17,9 @@ export const TIMES = [
   { id: 'night', label: 'Noc', az: 165, el: 38, sun: '#a3b7e6', sunI: 0, sky: '#9794a8', skyI: 0.29, disk: 0.02, ev: 2.2, tone: [1.31, 1.12], see: -2.95, bloom: 0.50, top: '#0a0d19', mid: '#221f28', low: '#5a4b44', glow: '#978a88', glowI: 0.35, night: 1, disc: 0, fog: [200, 5200], haze: 5000, cover: -0.16, lit: '#574c49', dark: '#3b3534' },
 ];
 // Nowy wygląd (look.js): ciepłe słońce, chłodny cień, mocniejszy kontrast.
-if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffdfb6', sunI: 7.4, disk: 0.0052, sky: '#c4d3f2', skyI: 1.95, ev: 1.95, see: -1.80, tone: [1.42, 0.99], haze: 1500, leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
+if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffdfb6', sunI: 7.4, disk: 0.0052, sky: '#c4d3f2', skyI: 1.95, ev: 2.2, see: -1.80, tone: [1.44, 1.02], haze: 1200, bloom: 0.16, leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
 if (NEW_LOOK) { // Złota godzina: ciepłe jest tylko słońce, cień zostaje chłodny. Noc: łuna miasta nad dachami, wyżej niebo prawie czarne i szarobrunatne (docs/referencje-swiatlo.md), chłodny półmrok między ciepłymi plamami lamp.
-  Object.assign(TIMES[1], { sun: '#ffb678', sunI: 8.2, sky: '#b4c2e4', skyI: 1.75, tone: [1.42, 1.04, 0.15], leaf: 1, see: -2.2 });
+  Object.assign(TIMES[1], { sun: '#ffb678', sunI: 8.2, sky: '#b4c2e4', skyI: 1.75, tone: [1.42, 1.04, 0.15], leaf: 1, see: -2.2, bloom: 0.18, haze: 2600 });
   Object.assign(TIMES[2], { sky: '#98a0b8', skyI: 0.42, see: -2.72, tone: [1.40, 1.08], leaf: 0.8, top: '#0b0d16', mid: '#25252d', low: '#735c4c', glow: '#a88c78', glowI: 0.42, lit: '#63564f', dark: '#2f2c30' });
 }
 const LOOKS = { // wywołanie zdjęcia, opis w light.js
@@ -32,7 +32,7 @@ const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4
 // Niebo ze zdjęcia, osobno dla pory dnia: { file, az, gain }. file: górna połowa panoramy równoodległościowej (360° × 90°) w public/; az: azymut słońca na zdjęciu
 // w stopniach, licząc od środka obrazu w prawo (obracamy zdjęcie do słońca z TIMES); gain: jasność. Tarczę i poświatę słońca rysuje kopuła, więc na zdjęciu słońca
 // ma nie być (inaczej świeciłoby podwójnie, też w szybach). Bez wpisu albo bez pliku zostaje niebo liczone poniżej. Źródło zdjęcia dnia: docs/tekstury.md.
-const PHOTOS = { day: { file: 'img/niebo-dzien.jpg', az: 34.26, gain: NEW_LOOK ? 1.12 : 1, vivid: NEW_LOOK ? 1.28 : 1 } };
+const PHOTOS = { day: { file: 'img/niebo-dzien.jpg', az: 34.26, gain: NEW_LOOK ? 1.38 : 1, vivid: NEW_LOOK ? 1.28 : 1 } };
 const PHOTO = `varying vec2 vUv; uniform sampler2D tPhoto; uniform float turn, power, vivid;
   void main(){ float e = pow(vUv.y, 1. / 0.62); vec3 c = textureLod(tPhoto, vec2(vUv.x + turn, e), 0.).rgb * power; c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, vivid), 0.); gl_FragColor = vec4(sqrt(clamp(c, 0., 1.)), smoothstep(0., 0.075, e)); }`; // przy horyzoncie zdjęcie przechodzi w mgiełkę, z którą zlewa się daleki plan
 const UP = 0.62; // tekstura chmur: v = (wysokość / 90°)^UP, gęściej przy horyzoncie
