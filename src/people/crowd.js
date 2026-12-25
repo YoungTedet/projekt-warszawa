@@ -24,7 +24,7 @@ export class People {
   static of(scene) { return (scene.userData.people ??= new People(scene)); }
   constructor(scene) {
     this.scene = scene; this.roof = Infinity; this.out = null; this.look = lookTexture(); this.free = 0; this.actors = new Set(); this.hooks = []; this.cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: false }; this.time = 0;
-    const near = humanMaterial(clipTexture(), this.look, clipTexture().image.height), far = humanMaterial(clipTexture(), this.look, clipTexture().image.height, true);
+    const near = humanMaterial(clipTexture(), this.look), far = humanMaterial(clipTexture(), this.look, true);
     this.sets = [0, 1, 2].map((lod) => [false, true].map((w) => { const m = humanMesh(w, lod, lod === 2 ? far : near, CAP[lod]); scene.add(m); return m; }));
     for (const m of this.sets[0]) m.castShadow = false; for (const m of this.sets[1]) { m.onBeforeShadow = () => { m.geometry.instanceCount = m.own + m.extra; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.own; }; }
     this.contact = contactMesh(256); this.contact.userData.place = 'both'; scene.add(this.contact);

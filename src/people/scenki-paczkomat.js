@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, propMaterial } from '../world/parts.js';
+import { mat, made } from '../world/przedmioty.js';
+import { noszone } from './scenki-material.js';
 import { naSwiat, gest } from '../data/scenki.js';
 import { wrap } from './dog-rig.js';
 import { gaze } from './crowd.js';
@@ -9,17 +11,17 @@ import { CLIPS, rowOf } from './human.js';
 import { act } from './rozmowa.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => v * v * (3 - 2 * v), lerp = (a, b, k) => a + (b - a) * k, LICO = 0.31;
-const karton = (a, h, b, s = 0.5) => mergeGeometries([paint(box(a, h, b, 0, 0, 0), s, s * 0.72, s * 0.46), paint(box(a + 0.004, h + 0.004, 0.05, 0, 0, 0), s * 1.25, s * 1.05, s * 0.75), paint(box(0.004, h * 0.4, b * 0.34, a / 2, h * 0.08, -b * 0.18), 0.86, 0.86, 0.83)]); // karton z taśmą i etykietą bez napisu
+const karton = (a, h, b, s = 0.5) => made('papier', mergeGeometries([paint(box(a, h, b, 0, 0, 0), s, s * 0.72, s * 0.46), paint(box(a + 0.004, h + 0.004, 0.05, 0, 0, 0), ...mat('plastik', s * 1.25, s * 1.05, s * 0.75)), paint(box(0.004, h * 0.4, b * 0.34, a / 2, h * 0.08, -b * 0.18), 0.86, 0.86, 0.83)])); // karton z taśmą i etykietą bez napisu
 const siatka = (g, name) => { const m = new THREE.Mesh(g, propMaterial); m.castShadow = m.receiveShadow = true; m.name = name; return m; };
 
 export class Paczkomat {
   constructor(scene, s) {
     this.s = s; const P = s.S.paczka, G = (this.group = new THREE.Group()), w = P.bok, h = P.wys, [p, y] = P.skrytka; G.name = 'paczkomat scenki'; G.userData.place = 'up'; G.position.set(s.S.x, s.S.y, s.S.z); G.rotation.y = -s.S.ang; // w grupie x = q, z = p
-    G.add(siatka(mergeGeometries([paint(box(0.012, h, w, LICO, y, p), 0.035, 0.035, 0.04), ...[-1, 1].map((k) => paint(box(0.022, 0.014, w + 0.03, LICO, y + (k * h) / 2, p), 0.5, 0.51, 0.52)), ...[-1, 1].map((k) => paint(box(0.022, h, 0.014, LICO, y, p + (k * w) / 2), 0.5, 0.51, 0.52))]), 'skrytka')); // wnętrze jest czarną płytą: z poziomu ulicy i tak widać tylko cień
-    this.drzwi = siatka(mergeGeometries([paint(box(0.014, h - 0.01, w - 0.01, 0, 0, w / 2), 0.52, 0.53, 0.54), paint(box(0.006, 0.05, 0.03, 0.009, 0, w - 0.06), 0.15)]), 'drzwiczki'); this.drzwi.position.set(LICO + 0.012, y, p - w / 2); G.add(this.drzwi);
-    this.paczka = siatka(karton(0.3, 0.26, 0.36), 'ciężka paczka'); this.zwrot = siatka(karton(0.26, 0.22, 0.3, 0.42), 'paczka Bartosza'); this.zwrot.position.set(P.zwrot[0], 0.11, P.zwrot[1]); this.zwrot.rotation.y = 0.4; G.add(this.paczka, this.zwrot); scene.add(G); G.visible = false; this.reset();
+    G.add(siatka(made('lakier', mergeGeometries([paint(box(0.012, h, w, LICO, y, p), 0.035, 0.035, 0.04), ...[-1, 1].map((k) => paint(box(0.022, 0.014, w + 0.03, LICO, y + (k * h) / 2, p), 0.5, 0.51, 0.52)), ...[-1, 1].map((k) => paint(box(0.022, h, 0.014, LICO, y, p + (k * w) / 2), 0.5, 0.51, 0.52))])), 'skrytka')); // wnętrze jest czarną płytą: z poziomu ulicy i tak widać tylko cień
+    this.drzwi = noszone(siatka(mergeGeometries([paint(box(0.014, h - 0.01, w - 0.01, 0, 0, w / 2), ...mat('lakier', 0.52, 0.53, 0.54)), paint(box(0.006, 0.05, 0.03, 0.009, 0, w - 0.06), ...mat('plastik', 0.15))]), 'drzwiczki')); this.drzwi.position.set(LICO + 0.012, y, p - w / 2); G.add(this.drzwi);
+    this.paczka = noszone(siatka(karton(0.3, 0.26, 0.36), 'ciężka paczka')); this.zwrot = noszone(siatka(karton(0.26, 0.22, 0.3, 0.42), 'paczka Bartosza')); this.zwrot.position.set(P.zwrot[0], 0.11, P.zwrot[1]); this.zwrot.rotation.y = 0.4; G.add(this.paczka, this.zwrot); scene.add(G); G.visible = false; this.reset();
   }
-  reset() { this.otw = 0; this.max = -1; this.k = 0; this.stan = 'w'; this.od = null; }
+  reset() { this.otw = 1; /* otwiera się, zanim gracz podejdzie: paczkę na górze widać od początku */ this.max = -1; this.k = 0; this.stan = 'w'; this.od = null; }
   schowaj() { this.group.visible = false; }
   // Ruch jednej osoby: płynne przejście z tego, co robiła, do `clip`.
   ruch(a, clip, dt, t, v = 2.4) { if (a.cel !== clip) { a.rz = a.mix > 0.5 ? a.rowB : a.rowA; a.cel = clip; a.kk = 0; } a.kk = Math.min(1, a.kk + dt * v); a.rowA = a.rz; a.rowB = rowOf(clip, t / CLIPS[clip].dur + a.shift); a.mix = ease(a.kk); a.clip = clip; a.play = null; }
@@ -27,7 +29,7 @@ export class Paczkomat {
   // Raz na klatkę. `nr` = kwestia rozmowy albo −1. Po rozmowie pozostaje najdalszy osiągnięty stan, więc paczka nie wraca do skrytki.
   graj(dt, t, nr, koniec, lektor) {
     const s = this.s, S = s.S, P = S.paczka, [ha, ba, ki] = s.osoby, G = this.group; G.visible = true; if (nr === 0 && this.max > P.oddal) this.reset(); /* rozmowa od początku */ if (nr >= 0) this.max = Math.max(this.max, nr); const n = koniec ? 99 : this.max;
-    this.otw += ((n >= P.otwiera ? 1 : 0) - this.otw) * Math.min(1, dt * 5); this.drzwi.rotation.y = this.otw * 1.95;
+    this.drzwi.rotation.y = this.otw * 1.95;
     // Gdzie kto stoi. Halina ustępuje, gdy podchodzi Bartosz.
     const cel = [n >= P.podchodzi && n < P.oddal ? P.ustapi : [S.osoby[0].q, S.osoby[0].p], n >= P.podchodzi && n < P.oddal ? P.doszedl : [S.osoby[1].q, S.osoby[1].p], [S.osoby[2].q, S.osoby[2].p]], ida = [0, 0, 0]; if (n >= P.oddal) cel[0] = [1.35, 0.35];
     s.osoby.forEach((a, i) => { if (koniec && i) return; ida[i] = this.idz(a, ...cel[i], dt); }); const wolna = Math.hypot(ha.q - ba.q, ha.p - ba.p) > 0.5;

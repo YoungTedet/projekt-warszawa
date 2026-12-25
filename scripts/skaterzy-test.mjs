@@ -7,7 +7,7 @@ const city = applyLandmarks(JSON.parse(readFileSync(K + 'public/data/city.json')
 const plik = (n) => { const b = readFileSync(K + `public/ruchy/${n}.bin`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }, G = H.nagrania(), baked = bakeClips(); G.src = new Int16Array(plik('klipy')); G.state = 'liczy'; const surowe = G.src;
 const uboga = { copyTextureToTexture() {} }; G.blok.image.data = new Float32Array(G.blok.image.data.length); for (let i = 0; i < 20000 && !N.jest('nWaitB'); i++) G.tick(uboga); const dwa = plik('skaterzy'); G.skaterzy(dwa); for (let i = 0; i < 20000 && G.state === 'liczy'; i++) G.tick(uboga);
 wynik(G.state === 'gotowe' && PRZEJAZDY.every((c) => N.jest(c.id)) && NAGRANIA.every((c) => N.jest(c.id)), 'oba pliki nagrań się wczytują'); const bin = new Int16Array(dwa);
-{ const g = new N.Nagrania(H.CLIPS, G.tex, G.height, (v) => v, G.blok); wynik(!g.koniec() && Object.assign(g, { brak: true, at: 1e9 }).koniec(), 'brak drugiego pliku nie zatrzymuje pierwszego'); }
+{ const g = new N.Nagrania(H.CLIPS, G.tex, (v) => v, G.blok); wynik(!g.koniec() && Object.assign(g, { brak: true, at: 1e9 }).koniec(), 'brak drugiego pliku nie zatrzymuje pierwszego'); }
 
 // ---------- tory ----------
 const spoty = plan.spots.filter((s) => s.dog === undefined && !S.zajmuje(city).some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r));

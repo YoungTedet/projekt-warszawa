@@ -2,6 +2,7 @@
 // Miejsce: x, z, ang; układ sceny ma oś q w przód (kierunek ang) i p w bok. Akty są przypięte do numerów kwestii rozmowy (od zera): akt trwa do początku następnego.
 // `model` = siatka z people/postacie-spis.js (bez niej dobiera się sama z wieku i płci).
 // Bez nagrań scenka żyje bez słów (akty z `cicho`). `zastepcza` = nagrana rozmowa tylko do podglądu ?scenka=<id>, zanim powstaną właściwe nagrania.
+import { ULICZNE } from './scenki-uliczne.js';
 import { P as wMetrze, angle } from '../underground/metro-frame.js';
 import { BREEDS, sizeOf, wrap } from '../people/dog-rig.js';
 
@@ -47,7 +48,7 @@ export const SCENKI = [{
   gesty: [[1, 2, 1, 'mowaPalec', 'skrytka'], [0, 1, 0, null, 'skrytka'], [1, 4, 0, null, 'skrytka'], [4, 5, 0, 'siega', 'skrytka'], [9, 13, 2, 'phone', 'telefon'], [16, 17, 2, 'phone', 'telefon'], [21, 22, 1, null, 'zwrot'], [22, 23, 2, 'laugh', 'on']],
 }, {
   // Stolik w ogródku (miejsca z people/scenes.js: krzesła 0,735 m od środka blatu). `siedza`: stolik = kubki w dłoni, wys = podniesienie siedzących w m.
-  id: 'mini', nazwa: 'Kawiarnia: Mini Cooper', rozmowa: '102', zastepcza: '47', x: 405.87, z: 68.33, y: 0, ang: 0.44, noc: false, kwestii: 20, siedza: { stolik: true },
+  id: 'mini', nazwa: 'Kawiarnia: Mini Cooper', rozmowa: '102', zastepcza: '47', x: 405.87, z: 68.33, y: 0, ang: 0.44, noc: false, kwestii: 20, siedza: { stolik: true, stol: { kubki: [[-0.2, -0.17], [0.2, 0.18]], telefony: [[-0.2, 0.13, 0.2], null], rzeczy: [['lakiery', -0.03, -0.24, 1.35], ['kluczyki', 0.16, -0.12, 2.3]] } }, // [q, p, kąt]; kluczyki są Oli, bo Maja nie ma jeszcze prawa jazdy
   osoby: [
     { kto: 'Maja', model: 'k17', q: -0.735, p: 0, patrz: [0, 0], ziarno: 0.283, opt: { woman: true, age: 0.24, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] } },
     { kto: 'Ola', model: 'k08', q: 0.735, p: 0, patrz: [0, 0], bok: 0.8, ziarno: 0.618, opt: { woman: true, age: 0.24, fit: 'jeans', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] } },
@@ -55,7 +56,7 @@ export const SCENKI = [{
   akty: [[0, 'kolor'], [9, 'telefon'], [12, 'prawko']],
   gesty: [[2, 3, 0, 'sitPhone', 'telefon'], [3, 4, 1, null, 'on'], [4, 7, 1, 'sitDrink', 'bok'], [9, 11, 0, 'sitPhone', 'telefon'], [9, 10, 1, 'sitDrink', 'bok'], [10, 11, 1, null, 'bok'], [15, 16, 0, null, 'bok'], [17, 18, 1, 'sitDrink', 'on'], [19, 20, 1, 'sitDrink', 'bok']],
 }, {
-  id: 'randka', nazwa: 'Pierwsza randka: pizza w Szwecji', rozmowa: '103', zastepcza: '47', x: 544.54, z: 219.59, y: 0, ang: 0.435, noc: false, kwestii: 28, siedza: { stolik: true },
+  id: 'randka', nazwa: 'Pierwsza randka: pizza w Szwecji', rozmowa: '103', zastepcza: '47', x: 544.54, z: 219.59, y: 0, ang: 0.435, noc: false, kwestii: 28, siedza: { stolik: true, stol: { kubki: [[-0.13, -0.25], [0.21, 0.17]], telefony: [null, [0.23, -0.14, 1.9]], rzeczy: [['pizza', -0.19, 0.02, 0.9], ['sztucce', -0.14, 0.27, 1.4]] } },
   osoby: [
     { kto: 'On', model: 'm16', q: -0.735, p: 0, patrz: [0, 0], ziarno: 0.447, opt: { woman: false, age: 0.32, fit: 'shirt', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] } },
     { kto: 'Ona', model: 'kp1', q: 0.735, p: 0, patrz: [0, 0], bok: -0.9, ziarno: 0.771, opt: { woman: true, age: 0.3, fit: 'blouse', without: ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'] } },
@@ -126,7 +127,7 @@ export const SCENKI = [{
   ],
   akty: [[0, 'osiemnastka'], [8, 'krzeslo'], [12, 'nagranie']],
   gesty: [[1, 3, 1, 'temple', null], [2, 4, 0, null, 1], [5, 6, 1, 'shame', null], [4, 5, 0, null, 'tunel'], [9, 10, 1, null, 0], [11, 12, 1, 'shame', null], [12, 15, 0, 'phone', 'telefon'], [13, 14, 1, null, 0], [14, 15, 1, 'temple', 'bok']],
-}];
+}, ...ULICZNE];
 
 export const zeSwiata = (S, x, z) => { const c = Math.cos(S.ang), s = Math.sin(S.ang), a = x - S.x, b = z - S.z; return [a * c + b * s, b * c - a * s]; };
 // Sekundy do końca okna, w którym rozmowa skończy się przed najbliższym pasującym pociągiem: koniec najwyżej 40 s przed przyjazdem i 8 s po nim. Ujemne = jeszcze nie pora.
@@ -134,7 +135,7 @@ export function doPociagu(S, sim) { if (!sim) return -1; let best = -1; for (con
 export const wPore = (S, sim) => doPociagu(S, sim) >= 0;
 export const naSwiat = (S, q, p) => { const c = Math.cos(S.ang), s = Math.sin(S.ang); return [S.x + c * q - s * p, S.z + s * q + c * p]; };
 // Czy w tym miejscu stoi ktoś ze scenki: stałe postacie z idlers.js nie dostają tam miejsca.
-export const zajete = (x, z, y = 0, r = 1.7) => SCENKI.some((S) => Math.abs(S.y - y) < 1.5 && S.osoby.some((o) => { if (o.q === undefined) return false; const [X, Z] = naSwiat(S, o.q, o.p); return Math.hypot(X - x, Z - z) < r; }));
+export const zajete = (x, z, y = 0, r = 1.7) => SCENKI.some((S) => Math.abs(S.y - y) < 1.5 && !S.trasa && S.osoby.some((o) => { if (o.q === undefined) return false; const [X, Z] = naSwiat(S, o.q, o.p); return Math.hypot(X - x, Z - z) < r; }));
 // Miejsce przy torze hulajnogi wyłączone z chodzenia: [x, z, promień] (wspólne dla gry i testu).
 export const tor = (S) => { const T = [[0.3, 1.1, 1.3]]; for (let q = S.jazda.od - 1; q < 6; q += 1) T.push([q, S.jazda.tor, q > -S.jazda.luka - 2 ? 0.95 : 0.75]); return T; };
 export const slupki = (S) => tor(S).map(([q, p, r]) => [...naSwiat(S, q, p), r]);
