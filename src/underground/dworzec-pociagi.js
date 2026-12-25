@@ -1,6 +1,6 @@
 // Pociągi na Dworcu Centralnym: zespół ekspresowy, skład z lokomotywą i zespół regionalny. Sylwetki i barwy w ogólnych zarysach ze zdjęć, znaki zmyślone. Ruch: dworzec-ruch.js.
 import * as THREE from 'three';
-import { Car, person, material, seeded } from './metro-trains.js';
+import { Car, person, material, seeded, PARTS } from './metro-trains.js';
 import { FLEET, WAY, BODY, SIDE, END, cars } from './dworzec-ruch.js';
 import { Y, toWorld, toLocal } from './dworzec-plan.js';
 import { HALL } from '../landmarks/dworzec-hala.js';
@@ -26,7 +26,7 @@ function build(name, cab, seed, far = false) {
       for (const [h, c] of q.body) { if (n && h > WIN[0] && y < WIN[1]) { k.side(p, e, y, Math.min(h, WIN[0]), z, f, c); k.side(p, e, Math.max(y, WIN[1]), h, z, f, c); let b = p; for (const [s, t] of [...wins, [e, e]]) { k.side(b, s, Math.max(y, WIN[0]), Math.min(h, WIN[1]), z, f, c); b = t; } } else k.side(p, e, y, h, z, f, c); y = h; }
       for (const [s, t] of wins) if (far) k.side(s, t, WIN[0], WIN[1], z - f * 0.02, f, INSIDE, [0.35, 0, 0]); else g.side(s, t, WIN[0], WIN[1], z - f * 0.02, f, 0x7f8c92); if (far) continue;
       k.side(p, e, FLOOR, WIN[0], z - f * 0.1, -f, 0xc4c3bc); k.side(p, e, WIN[1], 3.3, z - f * 0.1, -f, 0xd8d6cc);
-      if (n > 1) { k.box(p + 0.3, e - 0.3, 3.12, 3.24, Math.min(f * 1.28, f * 0.95), Math.max(f * 1.28, f * 0.95), 0x9a9c9c); for (let i = 0; i < n; i++) { const c = p + w * (i + 0.5); for (const o of [0.42, 0.95]) { k.box(c - 0.1, c + 0.02, FLOOR + 0.4, FLOOR + 1.15, Math.min(f * (o - 0.22), f * (o + 0.24)), Math.max(f * (o - 0.22), f * (o + 0.24)), q.seat); k.box(c - 0.02, c + 0.46, FLOOR + 0.34, FLOOR + 0.46, Math.min(f * (o - 0.22), f * (o + 0.24)), Math.max(f * (o - 0.22), f * (o + 0.24)), q.seat); if (r() < 0.3) person(k, c + 0.24, f * o, f, false, r); } } }
+      if (n > 1) { k.box(p + 0.3, e - 0.3, 3.12, 3.24, Math.min(f * 1.28, f * 0.95), Math.max(f * 1.28, f * 0.95), 0x9a9c9c); for (let i = 0; i < n; i++) { const c = p + w * (i + 0.5); for (const o of [0.42, 0.95]) { k.box(c - 0.1, c + 0.02, FLOOR + 0.4, FLOOR + 1.15, Math.min(f * (o - 0.22), f * (o + 0.24)), Math.max(f * (o - 0.22), f * (o + 0.24)), PARTS.seat(q.seat)); k.box(c - 0.02, c + 0.46, FLOOR + 0.34, FLOOR + 0.46, Math.min(f * (o - 0.22), f * (o + 0.24)), Math.max(f * (o - 0.22), f * (o + 0.24)), PARTS.seat(q.seat)); if (r() < 0.3) person(k, c + 0.24, f * o, f, false, r); } } }
     }
     for (const d of doors) { k.side(d - DW, d + DW, 0.85, FLOOR, z, f, 0x35383b); k.side(d - DW, d + DW, 3.1, top, z, f, q.body.at(-1)[1]); k.box(d - 0.4, d + 0.4, 3.13, 3.17, Math.min(z, z + f * 0.03), Math.max(z, z + f * 0.03), 0xe8a33a, [0.8, 0, 0]);
       for (const o of [-1, 1]) { const p = o < 0 ? d - DW : d + 0.01, e = o < 0 ? d - 0.01 : d + DW, s = [0, o, f], zz = z + f * 0.012, w = [p + 0.1, e - 0.1]; k.side(p, e, FLOOR, 1.9, zz, f, q.door, s); k.side(p, w[0], 1.9, 2.9, zz, f, q.door, s); k.side(w[1], e, 1.9, 2.9, zz, f, q.door, s); k.side(p, e, 2.9, 3.1, zz, f, q.door, s); if (far) k.side(w[0], w[1], 1.9, 2.9, zz - f * 0.01, f, INSIDE, s); else { g.side(w[0], w[1], 1.9, 2.9, zz - f * 0.01, f, 0x7f8c92, s); k.side(p, e, FLOOR, 1.9, zz - f * 0.05, -f, 0xb9b8b0, s); } }
@@ -36,11 +36,11 @@ function build(name, cab, seed, far = false) {
   const arc = [[HALF, top], [1.32, top + 0.12], [1.0, ROOF - 0.04], [0.5, ROOF + 0.02], [0, ROOF + 0.03]]; for (const f of [-1, 1]) for (let i = 1; i < arc.length; i++) { const [z0, y0] = arc[i - 1], [z1, y1] = arc[i], l = Math.hypot(z1 - z0, y1 - y0); k.quad([[-X, y0, z0 * f], [x1, y0, z0 * f], [x1, y1, z1 * f], [-X, y1, z1 * f]], [0, (z0 - z1) / l, (f * (y1 - y0)) / l], q.roof); }
   for (const p of [-X * 0.55, X * 0.3]) k.box(p - 1.6, p + 1.6, ROOF - 0.05, ROOF + 0.2, -0.75, 0.75, 0x74787a);
   k.flat(-X, x1, -HALF, HALF, 0.85, -1, 0x1b1c1e); k.box(-X * 0.42, X * 0.42, 0.35, 0.85, -1.2, 1.2, 0x26282b); if (!far) for (const p of [-X * 0.72, X * 0.72]) bogie(k, p);
-  k.flat(-X, x1, -1.3, 1.3, FLOOR, 1, 0x4c4f55); k.flat(-X, x1, -1.3, 1.3, 3.32, -1, 0xd8d6cc, [0.3, 0, 0]); k.flat(-X + 0.3, x1 - 0.3, -0.14, 0.14, 3.3, -1, 0xfff6e4, [2, 0, 0]);
+  k.flat(-X, x1, -1.3, 1.3, FLOOR, 1, PARTS.floorRail); k.flat(-X, x1, -1.3, 1.3, 3.32, -1, 0xd8d6cc, [0.3, 0, 0]); k.flat(-X + 0.3, x1 - 0.3, -0.14, 0.14, 3.3, -1, 0xfff6e4, [2, 0, 0]);
   shut(k, -X, -1, q, top); if (!cab) shut(k, X, 1, q, top); else nose(k, g, name, q, x1, X, top); return [k.geometry(), g.geometry()];
 }
-function bogie(k, p) { k.box(p - 1.7, p + 1.7, 0.35, 0.72, -1.08, 1.08, 0x1a1b1d); for (const d of [-1.25, 1.25]) for (const z of [-0.78, 0.78]) k.box(p + d - 0.45, p + d + 0.45, 0.02, 0.92, z - 0.07, z + 0.07, 0x2c2a29); }
-function shut(k, x, f, q, top) { k.end(x, -HALF, HALF, 0.85, top, f, q.body.at(-1)[1]); k.end(x, -1.1, 1.1, top, ROOF, f, q.roof); k.box(Math.min(x, x + f * 0.34), Math.max(x, x + f * 0.34), 1.0, 3.4, -0.75, 0.75, 0x1d1d20); }
+function bogie(k, p) { k.box(p - 1.7, p + 1.7, 0.35, 0.72, -1.08, 1.08, PARTS.bogie); for (const d of [-1.25, 1.25]) for (const z of [-0.78, 0.78]) k.box(p + d - 0.45, p + d + 0.45, 0.02, 0.92, z - 0.07, z + 0.07, PARTS.wheel); }
+function shut(k, x, f, q, top) { k.end(x, -HALF, HALF, 0.85, top, f, q.body.at(-1)[1]); k.end(x, -1.1, 1.1, top, ROOF, f, q.roof); k.box(Math.min(x, x + f * 0.34), Math.max(x, x + f * 0.34), 1.0, 3.4, -0.75, 0.75, PARTS.bellows); }
 // Czoło z przekrojów: [udział wysunięcia, dół, szyba, dach, połowa szerokości].
 function nose(k, g, name, q, x0, x1, top) {
   const D = x1 - x0, fast = name === 'strzala', S = fast ? [[0, 0.55, 2.0, 3.05, ROOF, HALF], [0.35, 0.5, 2.0, 2.98, 3.62, 1.36], [0.66, 0.45, 1.85, 2.5, 2.85, 1.18], [0.9, 0.42, 1.4, 1.75, 1.9, 0.86], [1, 0.45, 1.05, 1.3, 1.42, 0.52]] : [[0, 0.55, 1.95, 3.1, ROOF, HALF], [0.5, 0.5, 1.95, 3.1, 3.85, 1.34], [0.82, 0.48, 1.9, 2.75, 3.35, 1.22], [1, 0.46, 1.7, 1.95, 2.1, 1.02]];

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { P, along, Y } from './metro-frame.js';
 import { TRAIN } from './metro-sim.js';
+import { matColor, withMaterial } from '../world/przedmioty.js';
 
 const HALF = 1.34, FLOOR = TRAIN.floor, ROOF = 3.62, L = TRAIN.car, X = L / 2 - 0.28;
 // Pasy ściany od dołu: [górna krawędź, barwa]; `door` barwa skrzydeł, `band` barwa słupków między oknami, `mask` barwa czoła.
@@ -15,6 +16,8 @@ const LOOK = {
 const DOORS = [-7.2, -2.4, 2.4, 7.2], DW = 0.66, WIN = [2.02, 2.9]; // środki drzwi, szerokość skrzydła, okna
 
 const col = (c) => new THREE.Color(c);
+export const PARTS = { floor: matColor('guma', 0x55565a), floorRail: matColor('guma', 0x4c4f55), bellows: matColor('guma', 0x1d1d20), bogie: matColor('zeliwo', 0x1a1a1c), wheel: matColor('zeliwo', 0x2c2a29), seat: (c) => matColor('plotno', c) };
+const cloth = (c) => matColor('plotno', c);
 export class Car { // klocki wagonu, używa ich też dworzec-pociagi.js
   constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.i = []; }
   // e = [świecenie, kierunek drzwi, strona drzwi]; świecenie −1 = światła czołowe lub końcowe.
@@ -41,7 +44,7 @@ export const seeded = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const COATS = [0x2e3440, 0x4a5a6c, 0x7c6a55, 0x8c3b34, 0x3e5a45, 0xb8ad97, 0x5b4a6b, 0x20242b, 0xa7a9ac, 0x35507a], SKIN = [0xd2a184, 0xc18f70, 0xe0b79c, 0x9a6b4e], HAIR = [0x2a1e16, 0x4b3423, 0x7a5a36, 0x161414, 0xa58b5a];
 // Pasażer w wagonie, widziany przez szybę i w otwartych drzwiach: obłe ciało z kilku przekrojów. dir: strona, w którą patrzy (±z).
 export function person(k, x, z, dir, seated, r) {
-  const pick = (l) => l[Math.floor(r() * l.length)], coat = pick(COATS), leg = pick([0x23262e, 0x3b4656, 0x4a4138]), skin = pick(SKIN), hair = pick(HAIR), h = 0.94 + r() * 0.1, long = r() < 0.45, w = (long ? 0.172 : 0.2) * (0.94 + r() * 0.14), hip = FLOOR + (seated ? 0.5 : 0.86 * h), T = 0.52 * h, lean = seated ? -0.05 : 0, Z = (d) => z + dir * d;
+  const pick = (l) => l[Math.floor(r() * l.length)], coat = cloth(pick(COATS)), leg = cloth(pick([0x23262e, 0x3b4656, 0x4a4138])), skin = matColor('papier', pick(SKIN)), hair = pick(HAIR), h = 0.94 + r() * 0.1, long = r() < 0.45, w = (long ? 0.172 : 0.2) * (0.94 + r() * 0.14), hip = FLOOR + (seated ? 0.5 : 0.86 * h), T = 0.52 * h, lean = seated ? -0.05 : 0, Z = (d) => z + dir * d;
   k.loft([[x, hip - 0.08, Z(0), w * 0.86, 0.12], [x, hip + 0.06, Z(0), w * 0.9, 0.125], [x, hip + T * 0.45, Z(lean * 0.5), w * 0.84, 0.115], [x, hip + T * 0.82, Z(lean), w * 1.02, 0.115], [x, hip + T * 0.97, Z(lean), w * 0.72, 0.085], [x, hip + T + 0.02, Z(lean), 0.06, 0.055]], 8, coat);
   const y = hip + T, q = Z(lean + 0.02), look = (r() - 0.5) * 0.05; // szyja, głowa, włosy
   k.loft([[x, y - 0.01, Z(lean), 0.052, 0.052], [x + look * 0.3, y + 0.075, q, 0.05, 0.055], [x + look, y + 0.1, Z(lean + 0.045), 0.058, 0.066], [x + look, y + 0.17, Z(lean + 0.03), 0.075, 0.092], [x + look, y + 0.24, Z(lean + 0.025), 0.072, 0.09], [x + look, y + 0.29, q, 0.03, 0.04]], 7, skin);
@@ -80,16 +83,16 @@ function build(type, cab, seed) {
   // dach z obłym bokiem, podwozie, wózki
   const arc = [[HALF, 3.5], [1.28, 3.6], [1.0, 3.68], [0.5, 3.72], [0, 3.73]]; for (const f of [-1, 1]) for (let i = 1; i < arc.length; i++) { const [z0, y0] = arc[i - 1], [z1, y1] = arc[i], l = Math.hypot(z1 - z0, y1 - y0); k.quad([[-X, y0, z0 * f], [x1, y0, z0 * f], [x1, y1, z1 * f], [-X, y1, z1 * f]], [0, (z0 - z1) / l, (f * (y1 - y0)) / l], i === 1 ? q.body.at(-1)[1] : q.roof); }
   for (const p of [-5, 4.2]) k.box(p - 1.5, p + 1.5, 3.68, 3.9, -0.8, 0.8, 0x6a6c6e); k.flat(-X, x1, -HALF, HALF, 0.95, -1, 0x1c1c1e); k.box(-3.4, 3.4, 0.35, 0.95, -1.15, 1.15, 0x222326);
-  for (const p of [-6.6, 6.6]) { k.box(p - 1.4, p + 1.4, 0.3, 0.72, -1.05, 1.05, 0x1a1a1c); for (const d of [-1.05, 1.05]) for (const z of [-0.78, 0.78]) k.box(p + d - 0.4, p + d + 0.4, 0.02, 0.84, z - 0.06, z + 0.06, 0x2c2a29); }
+  for (const p of [-6.6, 6.6]) { k.box(p - 1.4, p + 1.4, 0.3, 0.72, -1.05, 1.05, PARTS.bogie); for (const d of [-1.05, 1.05]) for (const z of [-0.78, 0.78]) k.box(p + d - 0.4, p + d + 0.4, 0.02, 0.84, z - 0.06, z + 0.06, PARTS.wheel); }
   // wnętrze: podłoga, świecący sufit, siedzenia bokiem do okien, poręcze, pasażerowie
-  k.flat(-X, x1, -1.24, 1.24, FLOOR, 1, 0x55565a); k.flat(-X, x1, -1.24, 1.24, 3.32, -1, 0xd8d5cb, [0.35, 0, 0]); for (const z of [-0.62, 0.62]) k.flat(-X + 0.3, x1 - 0.3, z - 0.13, z + 0.13, 3.3, -1, 0xfff3dc, [2.2, 0, 0]);
+  k.flat(-X, x1, -1.24, 1.24, FLOOR, 1, PARTS.floor); k.flat(-X, x1, -1.24, 1.24, 3.32, -1, 0xd8d5cb, [0.35, 0, 0]); for (const z of [-0.62, 0.62]) k.flat(-X + 0.3, x1 - 0.3, z - 0.13, z + 0.13, 3.3, -1, 0xfff3dc, [2.2, 0, 0]);
   for (const [p, e] of gap) if (e - p > 1.6) for (const f of [-1, 1]) {
-    const s = [p + 0.2, e - 0.2]; k.box(s[0], s[1], FLOOR + 0.3, FLOOR + 0.45, Math.min(f * 1.22, f * 0.78), Math.max(f * 1.22, f * 0.78), q.seat); k.box(s[0], s[1], FLOOR + 0.45, FLOOR + 0.95, Math.min(f * 1.23, f * 1.15), Math.max(f * 1.23, f * 1.15), q.seat);
+    const s = [p + 0.2, e - 0.2]; k.box(s[0], s[1], FLOOR + 0.3, FLOOR + 0.45, Math.min(f * 1.22, f * 0.78), Math.max(f * 1.22, f * 0.78), PARTS.seat(q.seat)); k.box(s[0], s[1], FLOOR + 0.45, FLOOR + 0.95, Math.min(f * 1.23, f * 1.15), Math.max(f * 1.23, f * 1.15), PARTS.seat(q.seat));
     const n = Math.floor((s[1] - s[0]) / 0.52); for (let i = 0; i < n; i++) if (r() < 0.72) person(k, s[0] + 0.28 + i * 0.52, f * 0.98, -f, true, r);
   }
   for (const d of DOORS) { for (const o of [-1, 1]) for (const z of [-0.75, 0.75]) k.box(d + o * 0.8 - 0.018, d + o * 0.8 + 0.018, FLOOR, 3.3, z - 0.018, z + 0.018, 0xe0b32a); for (let i = 0; i < 2; i++) if (r() < 0.75) person(k, d + (r() - 0.5) * 1.4, (r() - 0.5) * 1.1, r() < 0.5 ? 1 : -1, false, r); }
   // końce: przegub albo czoło
-  const bellows = (x, f) => { k.end(x, -HALF, HALF, 0.95, 3.5, f, q.body.at(-1)[1]); k.box(Math.min(x, x + f * 0.3), Math.max(x, x + f * 0.3), 1.0, 3.42, -1.12, 1.12, 0x1d1d20); };
+  const bellows = (x, f) => { k.end(x, -HALF, HALF, 0.95, 3.5, f, q.body.at(-1)[1]); k.box(Math.min(x, x + f * 0.3), Math.max(x, x + f * 0.3), 1.0, 3.42, -1.12, 1.12, PARTS.bellows); };
   bellows(-X, -1); if (!cab) bellows(X, 1); else {
     const rows = [[0.55, 0, 1.22], [0.95, 0.05, 1.3], [1.75, 0, 1.32], [2.0, -0.04, 1.3], [3.05, -q.slope, 1.2], [3.5, -q.slope - 0.28, 1.02], [3.7, -q.slope - 0.6, 0.6]], base = X + 0.2, cols = [q.low, q.low, q.front ?? (old ? q.low : q.mask), old ? 0xd9d6cc : q.front ?? q.mask, old ? 0xd9d6cc : q.front ?? q.mask, q.roof], R = 0.42;
     for (let i = 1; i < rows.length; i++) {
@@ -107,10 +110,13 @@ function build(type, cab, seed) {
 }
 
 const VERT = 'attribute vec3 aCar; attribute vec3 aRun; varying float vCar; varying float vEnd;', MOVE = 'vCar = aCar.x; vEnd = aRun.z; { float o = aCar.z > 0. ? aRun.y : aRun.x; transformed.x += aCar.y * o * .62; transformed.z += aCar.z * min(o * 8., 1.) * .05; }';
+// Faktura przedmiotów pod ziemią: bez odbicia nieba, którego tam nie ma.
+export const below = (sh) => { withMaterial(sh); sh.fragmentShader = sh.fragmentShader.replace('if (oSmooth > 0.02) {', 'if (oSmooth > 0.02 && !kwBelow(kwP)) {'); };
+export function belowMaterial() { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = below; m.customProgramCacheKey = () => 'podziemia przedmioty'; return m; }
 export function material(glass) {
   const m = glass ? new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, shininess: 80, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${MOVE}`); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCar; varying float vEnd;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vCar > 0.) totalEmissiveRadiance += diffuseColor.rgb * vCar; else if (vCar < -.5) totalEmissiveRadiance += vEnd > 0. ? vec3(5., 4.8, 4.3) : vec3(2.2, .06, .03);'); };
-  m.customProgramCacheKey = () => `metro wagon ${glass}`; return m;
+  m.onBeforeCompile = (sh) => { if (!glass) below(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${MOVE}`); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCar; varying float vEnd;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vCar > 0.) totalEmissiveRadiance += diffuseColor.rgb * vCar; else if (vCar < -.5) totalEmissiveRadiance += vEnd > 0. ? vec3(5., 4.8, 4.3) : vec3(2.2, .06, .03);'); };
+  m.customProgramCacheKey = () => `metro wagon2 ${glass}`; return m;
 }
 
 // Wagony wszystkich typów: dla każdego typu dwie siatki instancji (środkowy, czołowy), osobno blacha i szyby.

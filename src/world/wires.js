@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
+import { mat } from './przedmioty.js';
 
 // Sieć trakcyjna nad torami tramwajowymi: przewód jezdny, lina nośna i słupy z wysięgnikami.
-const POLE = mergeGeometries([paint(cyl(0.08, 0.13, 7.4, 8, 0, 3.7, 0), 0.24, 0.27, 0.26), paint(box(0.06, 0.06, 2.6, 0, 6.5, 1.25), 0.24, 0.27, 0.26), paint(box(0.035, 0.035, 2.3, 0, 7.0, 1.1).rotateX(0.0), 0.24, 0.27, 0.26)]);
+const POLE = mergeGeometries([paint(cyl(0.08, 0.13, 7.4, 8, 0, 3.7, 0), ...mat('ocynk', 0.24, 0.27, 0.26)), paint(box(0.06, 0.06, 2.6, 0, 6.5, 1.25), ...mat('ocynk', 0.24, 0.27, 0.26)), paint(box(0.035, 0.035, 2.3, 0, 7.0, 1.1).rotateX(0.0), ...mat('ocynk', 0.24, 0.27, 0.26))]);
 const wire = new THREE.LineBasicMaterial({ color: '#23272b', transparent: true, opacity: 0.75 });
 const H = 5.75, STEP = 34;
 

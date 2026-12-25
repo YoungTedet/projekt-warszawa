@@ -5,7 +5,10 @@ import { stationMaterial } from './metro-mesh.js';
 import { print, Boards } from './metro-print.js';
 import { MetroSim, TRACKS, current } from './metro-sim.js';
 import { Passengers } from './metro-people.js';
-import { Trains } from './metro-trains.js';
+import { Trains, belowMaterial } from './metro-trains.js';
+import { NOISE } from '../world/noise.js';
+import { MALE, TEX_GLSL, MALE_GLSL, texUniforms, maleUniforms } from '../world/textures.js';
+import { paint } from '../world/parts.js';
 import { P, ST, along, across } from './metro-frame.js';
 import { RUNS, FLAPS, LIFTS } from './metro-plan.js';
 
@@ -19,12 +22,13 @@ export function steps(runs = RUNS) { // jedna siatka instancji na wszystkie scho
   }
   const o = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({ color: 0x6d6f71 }), mats.length); mats.forEach((q, i) => o.setMatrixAt(i, q)); box.setAttribute('aMove', new THREE.InstancedBufferAttribute(new Float32Array(move), 4));
   const time = { value: 0 }; o.material.onBeforeCompile = (sh) => {
-    sh.uniforms.uRun = time; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMove; uniform float uRun; varying vec3 vStep;').replace('#include <project_vertex>', `vStep = vec3(position.x, position.z, normal.y);
+    sh.uniforms.uRun = time; Object.assign(sh.uniforms, texUniforms, maleUniforms); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMove; uniform float uRun; varying vec3 vStep;').replace('#include <project_vertex>', `vStep = vec3(position.x, position.z, normal.y);
       vec4 mvPosition = instanceMatrix * vec4(transformed, 1.); mvPosition.xyz += aMove.xyz * fract(uRun * aMove.w); mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
-    sh.vertexShader = sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vStep;').replace('#include <color_fragment>', `#include <color_fragment>
-      { float f = 1. - smoothstep(.3, .9, fwidth(vStep.y * 60.)); diffuseColor.rgb *= mix(.8, .62 + .5 * step(.5, fract(vStep.y * 60.)), f); if (vStep.z > .5 && (vStep.x < .1 || abs(vStep.y) > .465)) diffuseColor.rgb = vec3(.62, .45, .05); }`);
+    sh.vertexShader = sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vStep;\n${NOISE}\n${TEX_GLSL}\n${MALE_GLSL}`).replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 p = vStep.yx * vec2(1., .4), dx = dFdx(p), dy = dFdy(p); diffuseColor.rgb *= maleSkin(${MALE.stal}, p, dx, dy, true, 1.3, 0.).x; // szlif wzdłuż jazdy
+        float f = 1. - smoothstep(.3, .9, fwidth(vStep.y * 60.)); diffuseColor.rgb *= mix(.8, .62 + .5 * step(.5, fract(vStep.y * 60.)), f); if (vStep.z > .5 && (vStep.x < .1 || abs(vStep.y) > .465)) diffuseColor.rgb = vec3(.62, .45, .05); }`);
   };
-  o.material.customProgramCacheKey = () => 'metro stopnie'; o.computeBoundingSphere(); o.name = 'metro schody ruchome'; o.userData.time = time; return o;
+  o.material.customProgramCacheKey = () => 'metro stopnie2'; o.computeBoundingSphere(); o.name = 'metro schody ruchome'; o.userData.time = time; return o;
 }
 
 export function createStation(scene) {
@@ -41,7 +45,7 @@ export function createStation(scene) {
   const flap = (f, i) => { const h = glassy(f) ? 0.62 : 0.045, yy = glassy(f) ? 0.62 : 0.92, u = f.axis === 's' ? along(f.s) : across(f.s), v = f.axis === 's' ? across(f.s) : along(f.s), w = f.w / 2; for (const k of [0, 1]) { const d = (k ? 1 : -1) * (w / 2 + f.open * w * 0.94); M.set(u[0] * 0.035, 0, v[0] * (w - 0.015), f.x + v[0] * d, 0, h, 0, f.y + yy, u[1] * 0.035, 0, v[1] * (w - 0.015), f.z + v[1] * d, 0, 0, 0, 1); leaf.setMatrixAt(i * 2 + k, M); } };
   FLAPS.forEach(flap); leaf.computeBoundingSphere(); const wasFlap = FLAPS.map((f) => f.open);
   // Windy: kabiny (podłoga i sufit ze światłem) oraz skrzydła drzwi.
-  const cab = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0x8d9093 }), LIFTS.length * 3), stops = LIFTS.flatMap((l) => l.stops.map((q) => ({ l, q }))), door = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshPhongMaterial({ color: 0xa9b4b6, transparent: true, opacity: 0.5, shininess: 60 }), stops.length * 2);
+  const cab = new THREE.InstancedMesh(paint(new THREE.BoxGeometry(1, 1, 1), ...new THREE.Color(0x8d9093).toArray()), belowMaterial(), LIFTS.length * 3), stops = LIFTS.flatMap((l) => l.stops.map((q) => ({ l, q }))), door = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshPhongMaterial({ color: 0xa9b4b6, transparent: true, opacity: 0.5, shininess: 60 }), stops.length * 2);
   put(cab, 'metro windy'); put(door, 'metro drzwi wind').renderOrder = 5; cab.frustumCulled = door.frustumCulled = false; for (const o of [cab, door]) o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const place = (o, i, s, t, y, ds, h, dt) => { const [x, z] = P(s, t), u = along(s), v = across(s); M.set(u[0] * ds, 0, v[0] * dt, x, 0, h, 0, y, u[1] * ds, 0, v[1] * dt, z, 0, 0, 0, 1); o.setMatrixAt(i, M); };
   const lifts = () => {

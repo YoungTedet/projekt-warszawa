@@ -4,7 +4,7 @@ import { NEW_LOOK } from '../../look.js';
 import { NOISE } from '../../world/noise.js';
 import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from '../../world/glass.js';
 import { SKINS, MODE } from '../skorki.js';
-import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
+import { TEX, MALE, TEX_GLSL, MALE_GLSL, texUniforms, maleUniforms } from '../../world/textures.js';
 import { hallSpots } from '../../world/light.js';
 import { relief, dress, DEEP_AT } from './glebia.js';
 
@@ -15,7 +15,7 @@ export function skinMaterial() {
   if (shared) return shared;
   const m = shared = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms);
+    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, maleUniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aGlass, aSkin, aSpec; varying vec3 vP, vN; varying vec2 vUv2; flat varying vec2 vKind; flat varying vec4 vGlass, vSpec;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -25,6 +25,7 @@ export function skinMaterial() {
       uniform float uNight; uniform vec3 uSkyTop, uSkyLow;
       ${NOISE}
       ${TEX_GLSL}
+      ${MALE_GLSL}
       float h21(vec2 p){ p = fract(p * vec2(0.1031, 0.1173)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
       float band(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
       float line(float x, float h, float w){ float d = abs(x - floor(x + 0.5)); return clamp((h + w - d) / (2. * w), 0., 1.) * min(1., h / w * 1.6); }
@@ -67,6 +68,7 @@ export function skinMaterial() {
       if (layer > 0 && tOn > 0. && mode != 0. && mode != 9.) { float tm = TEX_M[layer]; bool lany = layer == ${TEX['beton-lany']}; // beton lany ma w obrazie szwy szalunku, więc nie wolno go przesuwać losowo
         vec4 t = lany ? texUnpack(textureGrad(tMat, vec3(mt * tm, float(layer)), tdx * tm, tdy * tm)) : texWide(layer, mt, tdx, tdy); panel *= mix(1., t.x, tOn * 0.9);
         vec3 tn = normalize(vN); vec2 rel = vec2(t.y, -t.z) * tOn * 1.1; if (uTex > 1.5) kwBump = vec3(-tn.z * rel.x, rel.y, tn.x * rel.x); }
+      else if (layer == 0 && mode != 0. && mode != 9.) { vec4 t = maleSkin(${MALE['metal-malowany']}, mt, tdx, tdy, false, 0.8, 0.12); panel *= t.x; vec3 tn = normalize(vN); if (uTex > 1.5) kwBump = vec3(-tn.z * t.y, -t.z, tn.x * t.y); } // ramy i płyty z blachy
       if (mode > 7.5) mode = gap > 0.5 ? 9. : 8.;
       if ((mode > 7.5 && mode < 8.5) || (mode > 0.5 && mode < 2.5)) panel *= mix(1., grime(uv.x * M.x, vP.y, (f.y < lo ? lo - f.y : lo + 1. - f.y) * M.y, lo < 0.12 || (mode > 0.5 && mode < 1.5) ? 0.5 : (f.x - fx) / max(1. - 2. * fx, 0.05), seed, max(fw.x * M.x, fw.y * M.y)), det);
       if (mode > 7.5) { if (mode < 8.5 && lo > 0.12) panel *= 1. - 0.16 * max(line(uv.x, 0.006, w.x), line(uv.y, 0.006, w.y)) * det; } // wysunięta część ściany (glebia.js): sam mur, bez szyb
