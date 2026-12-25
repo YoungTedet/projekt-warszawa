@@ -37,7 +37,7 @@ export function boardModel() {
     const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 8).rotateZ(Math.PI / 2), steel); axle.position.set(0, -0.05, 0); g.add(base); truck.add(axle);
     for (const x of [-0.088, 0.088]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.034, 14).rotateZ(Math.PI / 2), pu); w.position.set(x, -0.052, 0); w.name = 'wheel'; w.castShadow = true; truck.add(w); }
   }
-  return g;
+  g.traverse((o) => { o.receiveShadow = true; }); return g; // bez tego deska świeciła w cieniu budynków
 }
 
 // Kierunek kolana odchylany w bok i w górę, aż kolano znajdzie się nad ziemią.

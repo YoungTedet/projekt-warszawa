@@ -26,12 +26,13 @@ import srodmiescie from './srodmiescie.js';
 import obwod from './obwod.js';
 import { budka } from './lessi.js';
 import przychodnia from './przychodnia.js';
+import { flagi } from './flagi.js';
 // Detale landmarków, których nie da się zapisać bryłami z kit.js (faliste dachy, neony, kratownice, zieleń placu).
 // Każdy plik eksportuje funkcję ({ facadeMaterial, propMaterial, lampMaterial, worldUniforms }) → Object3D[]; tu dopisujemy tylko import i wpis.
 export const DECOR = [
   zloteTarasy, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
   palacKultury,
-  muzeumSztuki, placCentralny, placMeble, pomniki, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, przychodnia,
+  muzeumSztuki, placCentralny, placMeble, pomniki, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, przychodnia, flagi,
 ];
 // Start pod ziemią: bez tych brył w kadrze widać niebo zamiast posadzki i ścian, więc powstają pierwsze, jeszcze za zasłoną (World.open).
 export const BELOW = { wschod: [patelnia, metroCentrum, schody], zachod: [dworzec, hala, schody] };

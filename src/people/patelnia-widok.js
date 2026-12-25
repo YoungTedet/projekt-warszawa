@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { paint, box, cyl, propMaterial } from '../world/parts.js';
+import { paint, box, cyl, propMaterial, isFine, sweep, flat } from '../world/parts.js';
 import { worldUniforms } from '../world/shared.js';
 import { gaze, stride } from './crowd.js';
-import { CLIPS, COLS, rowOf, clipTexture } from './human.js';
-import { ROW, BONE } from './rig.js';
+import { CLIPS, rowOf, clipTexture } from './human.js';
+import { BONE } from './rig.js';
+import { wDanych } from './uklad.js';
 import { person } from './wardrobe.js';
-import { graj, trzymaj } from './grajkowie-widok.js';
+import { graj, trzymaj, wykoncz } from './grajkowie-widok.js';
 import { Repertuar } from './grajkowie.js';
 import { Y, WIEC, KOSZ, FUTERAL, BANER, HASLA, TABLICZKI, GLOSY, patelniaRzeczy, patelniaChodzacy } from './patelnia-scena.js';
 import { made } from '../world/przedmioty.js';
@@ -80,8 +81,8 @@ function print(list) {
 // ---------- rzeczy w dłoniach ----------
 // Plakat (kij i dwustronna tablica) albo sama tablica; hasło wybiera atrybut instancji aCell.
 function signs(map, n, stick) {
-  const front = card(0.76, 0.57, [0, 0, CW, CH]), back = front.clone().rotateY(Math.PI), parts = [front.translate(stick ? 0.022 : 0.018, 0, 0), back.translate(stick ? -0.022 : -0.006, 0, 0)]; /* kij (promień 1,3 cm) chowa się między kartonami, więc nie zasłania napisu z żadnej strony */ for (const g of parts) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, i % 2, i < 2 ? 1 : 0); }
-  const flat = parts.map((g) => { const q = g.toNonIndexed(); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(18).fill(1), 3)); return q; }); if (stick) { const s = col(new THREE.CylinderGeometry(0.013, 0.013, 1.46, 6).translate(0, -0.47, 0), '#b08a5c'); s.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(s.attributes.position.count * 2).fill(-1), 2)); flat.push(s); }
+  const front = card(0.76, 0.57, [0, 0, CW, CH]), back = front.clone().rotateY(Math.PI), parts = [front.translate(0.018, 0, 0), back.translate(-0.006, 0, 0)]; for (const g of parts) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, i % 2, i < 2 ? 1 : 0); }
+  const flat = parts.map((g) => { const q = g.toNonIndexed(); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(18).fill(1), 3)); return q; }); if (stick) { const s = col(new THREE.CylinderGeometry(0.013, 0.013, 1.5, 6).translate(0, -0.45, 0), '#b08a5c'); s.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(s.attributes.position.count * 2).fill(-1), 2)); flat.push(s); }
   const g = mergeGeometries(flat); g.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
   const m = new THREE.MeshLambertMaterial({ map, vertexColors: true }); m.customProgramCacheKey = () => 'patelnia-plakat';
   m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv = uv.x < -0.5 ? vec2(${(1700 / W).toFixed(4)}, ${(1 - 900 / H).toFixed(4)}) : aCell + (uv * 0.98 + 0.01) * vec2(${(CW / W).toFixed(5)}, ${(CH / H).toFixed(5)});`); };
@@ -93,13 +94,27 @@ function flags(n) {
   m.onBeforeCompile = (sh) => { sh.uniforms.uTime = worldUniforms.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float w = max(position.x - 0.02, 0.), f = uTime * 5.2 + instanceMatrix[3].x * 3.; transformed.z += w * 0.16 * sin(position.x * 6.5 - f + position.y * 1.5); transformed.y -= w * w * 0.16 + w * 0.03 * sin(f * 0.7); }'); };
   return new THREE.InstancedMesh(g, m, n);
 }
+// Akordeon z bliska: miech jako jedna harmonijka (każda krawędź ma własne aSide, więc fałdy się rozchylają), białe klawisze osobno, guziki basów, kratka, narożniki i pasy.
+// Barwy tylko z listy CZESCI w grajkowie-widok.js, bo po nich części dostają materiał.
+function akordeonHd(put) {
+  const FA = 17, brzeg = (k) => { const big = k % 2 === 0, a = big ? 0.094 : 0.081, b = big ? 0.168 : 0.153, c = 0.014; return [[a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c], [-a + c, -b], [a - c, -b], [a, -b + c]]; }, P = [], N = [], K = [], U = [], n = 2 * FA, C = ['#e4ddcc', '#5d1620'].map((h) => new THREE.Color(h)), z = (u) => u * 0.17;
+  for (let k = 0; k < n; k++) { const u = [k, k + 1].map((q) => (q / n) * 2 - 1), A = brzeg(k), B = brzeg(k + 1), c = C[k % 4 < 2 ? 1 : 0]; for (let j = 0; j < 8; j++) { const i = (j + 1) % 8, q = [[A[j], 0], [A[i], 0], [B[i], 1], [B[j], 1]], v = ([p, e]) => new THREE.Vector3(p[0], p[1], z(u[e])), m = v(q[1]).sub(v(q[0])).cross(v(q[3]).sub(v(q[0]))).normalize(), o = m.x * (A[j][0] + A[i][0]) + m.y * (A[j][1] + A[i][1]) < 0; if (o) m.negate(); for (const w of o ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { const [p, e] = q[w]; P.push(p[0], p[1], -u[e] * 0.07); N.push(m.x, m.y, m.z); K.push(c.r, c.g, c.b); U.push(u[e]); } } } // −0,07 chowa końce w skrzynkach przy każdym rozwarciu
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); put(g, 0); g.setAttribute('aSide', new THREE.Float32BufferAttribute(U, 1));
+  for (let i = 0; i < 16; i++) put(col(box(0.002, 0.0012, 0.03, 0.1105, -0.16 + i * 0.0213, 0.035), '#17181a'), 1); // szpary między białymi klawiszami
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) put(col(cyl(0.0042, 0.0045, 0.005, 10, 0, 0, 0).rotateZ(-Math.PI / 2).translate(0.102, -0.13 + i * 0.0225 + r * 0.004, -0.004 + r * 0.0125), '#f1efe6'), -1); // guziki basów
+  for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) put(col(box(0.003, 0.05, 0.0022, 0.1005, 0.15, -s * 0.03 - 0.03 + i * 0.01), '#c9b48c'), s); for (const y of [-1, 1]) for (const x of [-1, 1]) put(col(box(0.026, 0.026, 0.103, x * 0.0885, y * 0.1685, -s * 0.03), '#c9b48c'), s); // kratka i okucia
+    put(col(sweep([[-0.1, 0.15, -s * 0.03], [-0.15, 0.1, -s * 0.03], [-0.165, 0, -s * 0.03], [-0.15, -0.1, -s * 0.03], [-0.1, -0.15, -s * 0.03]], flat(0.034, 0.004), { bend: 0.08, up: [0, 0, 1] }), '#17181a'), s); }
+}
 // Akordeon: skrzynki i miech rozsuwa uniform (połowa szerokości w metrach).
-export function accordion(open) {
+const akordeonG = () => {
   const parts = [], put = (g, side) => { const n = g.attributes.position.count; g.setAttribute('aSide', new THREE.BufferAttribute(new Float32Array(n).fill(side), 1)); parts.push(g); };
   for (const s of [-1, 1]) { put(col(box(0.2, 0.36, 0.1, 0, 0, -s * 0.03), '#8f1f2b'), s); put(col(box(0.21, 0.02, 0.104, 0, 0.12, -s * 0.03), '#c9b48c'), s); } put(col(box(0.05, 0.34, 0.03, 0.085, 0, 0.035), '#f1efe6'), 1); for (let i = 0; i < 9; i++) put(col(box(0.03, 0.012, 0.032, 0.1, -0.14 + i * 0.035, 0.036), '#17181a'), 1);
-  for (let i = 0; i < 9; i++) put(col(box(i % 2 ? 0.19 : 0.165, i % 2 ? 0.34 : 0.31, 0.022, 0, 0, 0), i % 2 ? '#e4ddcc' : '#5d1620'), ((i - 4) / 4) * 0.62);
+  if (isFine()) akordeonHd(put); else for (let i = 0; i < 9; i++) put(col(box(i % 2 ? 0.19 : 0.165, i % 2 ? 0.34 : 0.31, 0.022, 0, 0, 0), i % 2 ? '#e4ddcc' : '#5d1620'), ((i - 4) / 4) * 0.62);
+  return mergeGeometries(parts);
+};
+export function accordion(open) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.customProgramCacheKey = () => 'patelnia-akordeon'; m.onBeforeCompile = (sh) => { sh.uniforms.uOpen = open; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSide; uniform float uOpen;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += aSide * uOpen;'); };
-  return new THREE.Mesh(mergeGeometries(parts), m);
+  const A = new THREE.Mesh(akordeonG(), m); A.userData.make = akordeonG; return A;
 }
 
 export class Patelnia {
@@ -108,11 +123,12 @@ export class Patelnia {
     const print_ = new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }), S = idlers.spots.filter((s) => s.rola), of = (k) => S.filter((s) => s.rzecz === k).length;
     this.stoi = new THREE.Mesh(still(rzeczy), propMaterial); this.stoi.castShadow = this.stoi.receiveShadow = true; this.druk = new THREE.Mesh(print(rzeczy), print_); this.druk.receiveShadow = true;
     this.plakat = signs(map, Math.max(1, of('plakat')), true); this.tablica = signs(map, Math.max(1, of('tablica')), false); this.flaga = flags(Math.max(1, of('flaga'))); this.papier = new THREE.InstancedMesh(card(0.15, 0.21, [CW * 3, CH, CW, CH]), print_, PAPER);
-    this.miech = { value: 0.2 }; this.akordeon = accordion(this.miech); this.mikrofon = new THREE.Mesh(mergeGeometries([col(cyl(0.014, 0.011, 0.17, 10, 0, 0, 0), '#1c1d20'), col(new THREE.SphereGeometry(0.027, 12, 8).translate(0, 0.1, 0), '#7d8287')]), propMaterial); this.moneta = new THREE.Mesh(col(cyl(0.013, 0.013, 0.004, 10, 0, 0, 0), '#d9b45c'), propMaterial); this.moneta.visible = false;
-    for (const m of [this.plakat, this.tablica, this.flaga, this.papier]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; } for (const m of [this.plakat, this.tablica, this.akordeon]) m.castShadow = true;
-    ['stoi', 'druk', 'plakat', 'tablica', 'flaga', 'papier', 'akordeon', 'mikrofon', 'moneta'].forEach((k) => { this[k].name = `patelnia ${k}`; this[k].frustumCulled = k === 'stoi' || k === 'druk'; G.add(this[k]); }); scene.add(G);
+    this.miech = { value: 0.2 }; this.akordeon = wykoncz(accordion(this.miech)); /* uchwyt: siatka to children[0] */ this.mikrofon = new THREE.Mesh(mergeGeometries([col(cyl(0.014, 0.011, 0.17, 10, 0, 0, 0), '#1c1d20'), col(new THREE.SphereGeometry(0.027, 12, 8).translate(0, 0.1, 0), '#7d8287')]), propMaterial); this.moneta = new THREE.Mesh(col(cyl(0.013, 0.013, 0.004, 10, 0, 0, 0), '#d9b45c'), propMaterial); this.moneta.visible = false;
+    for (const m of [this.plakat, this.tablica, this.flaga, this.papier]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; } for (const m of [this.plakat, this.tablica, this.akordeon.children[0]]) m.castShadow = true;
+    ['stoi', 'druk', 'plakat', 'tablica', 'flaga', 'papier', 'akordeon', 'mikrofon', 'moneta'].forEach((k) => { this[k].name = `patelnia ${k}`; this[k].frustumCulled = k === 'stoi' || k === 'druk'; G.add(this[k]); }); this.akordeon.children[0].frustumCulled = false; scene.add(G);
+    for (const m of [this.plakat, this.tablica, this.flaga, this.papier, this.mikrofon, this.moneta, this.akordeon.children[0]]) m.receiveShadow = true; // w cieniu wieżowców nie mogą świecić jak w słońcu
     models().then((M) => { if (!M) return; const old = this.stoi.geometry; this.stoi.geometry = still(rzeczy, M); old.dispose(); }).catch((e) => console.warn('patelnia: brak modeli', e));
-    this.data = clipTexture().image.data; this.v = [0, 0, 0]; this.o = new THREE.Object3D(); this.q = new THREE.Quaternion(); this.a = new THREE.Vector3(); this.b = new THREE.Vector3(); this.m = new THREE.Matrix4();
+    this.klatki = clipTexture().image; this.v = [0, 0, 0]; this.o = new THREE.Object3D(); this.q = new THREE.Quaternion(); this.a = new THREE.Vector3(); this.b = new THREE.Vector3(); this.m = new THREE.Matrix4();
     this.rep = new Repertuar(); this.muzyka = null; // utwory akordeonisty; src/audio/grajek.js czyta położenie i głośność z `muzyka`
     // Faza zgromadzenia: 'mowi', 'tlum', 'cisza' albo 'zaczepka' (przechodzień przerywa mówcy).
     this.faza = 'cisza'; this.koniec = 0; this.nr = 0; this.ruch = 'mowa'; this.led = false; this.usta = {}; this.glos = {}; this.sluchacze = new Set();
@@ -184,8 +200,8 @@ export class Patelnia {
   rzuc(from, to, y, t) { const [x, z] = to ? toWorld(...to) : [from[0] + Math.random() - 0.5, from[2] + Math.random() - 0.5]; this.leci.push({ from: [...from], x, y: Y + y, z, t, dur: to ? 0.55 : 1.4, bin: !!to }); }
   // Punkt chwytu dłoni w świecie, wprost z zapisanych klatek ruchu (jak shader w human.js). side: 1 prawa, −1 lewa.
   grip(a, side, along = 0.8) {
-    const D = this.data, H2 = THREE.DataUtils.fromHalfFloat, b = (side > 0 ? BONE.handR : BONE.handL) * 12, B = [0.02, along, side * 0.172, 1], out = [0, 0, 0];
-    for (const [row, w] of [[a.rowA, 1 - a.mix], [a.rowB, a.mix]]) { if (w < 0.001) continue; const f = row - 0.5, i = Math.floor(f), k = f - i; for (const [n, e] of [[i, 1 - k], [i + 1, k]]) { if (e < 0.001) continue; const o = n * ROW * COLS * 4 + b; /* scena używa tylko ruchów z clips.js, czyli pierwszej kolumny */ for (let r = 0; r < 3; r++) { let v = 0; for (let c = 0; c < 4; c++) v += H2(D[o + r * 4 + c]) * B[c]; out[r] += v * w * e; } } }
+    const I = this.klatki, D = I.data, H2 = THREE.DataUtils.fromHalfFloat, b = (side > 0 ? BONE.handR : BONE.handL) * 12, B = [0.02, along, side * 0.172, 1], out = [0, 0, 0];
+    for (const [row, w] of [[a.rowA, 1 - a.mix], [a.rowB, a.mix]]) { if (w < 0.001) continue; const f = row - 0.5, i = Math.floor(f), k = f - i; for (const [n, e] of [[i, 1 - k], [i + 1, k]]) { if (e < 0.001) continue; const o = wDanych(I, n) + b; /* w pamięci są tylko ruchy z clips.js, nagrania idą od razu na kartę */ for (let r = 0; r < 3; r++) { let v = 0; for (let c = 0; c < 4; c++) v += H2(D[o + r * 4 + c]) * B[c]; out[r] += v * w * e; } } }
     const T = a.tall, c = Math.cos(a.ang), s = Math.sin(a.ang), V = a.dodge?.view, tw = a.twist ?? 0, ct = Math.cos(tw), st = Math.sin(tw), X = (out[0] * ct + out[2] * st) * T, Z = (out[2] * ct - out[0] * st) * T; this.v[0] = (V ? V[0] : a.x) + X * c - Z * s; this.v[1] = a.y + out[1] * T; this.v[2] = (V ? V[1] : a.z) + X * s + Z * c; return this.v;
   }
   put(mesh, i, x, y, z, ang, tilt = 0, roll = 0) { const o = this.o; o.position.set(x, y, z); o.rotation.set(roll, -ang, tilt, 'YXZ'); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }

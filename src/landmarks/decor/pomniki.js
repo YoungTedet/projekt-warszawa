@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OBELISKS, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
 import { Carver } from './rzezbiarz.js';
-import { mat } from '../../world/przedmioty.js';
+import { mat, made } from '../../world/przedmioty.js';
 
 const at = ([x, z], angle = AXIS) => new Carver({ x, z, angle, as: 'kamien' });
 
@@ -51,7 +51,7 @@ function head(material) {
   for (let j = 0; j < B; j++) { const a = j * N, b = a + A; quad(a, a + N, M + a + N, M + a); quad(b, M + b, M + b + N, b + N); }
   const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals();
   const col = [], n = pos.length / 3; for (let k = 0; k < n; k++) { const x = pos[3 * k], y = pos[3 * k + 1], z = pos[3 * k + 2], w = 0.5 + 0.25 * Math.sin(y * 5 + x * 3) + 0.25 * Math.sin(z * 7 - y * 2.3), d = k >= M ? 0.55 : 1; col.push((0.23 - 0.07 * w) * d, (0.165 + 0.01 * w) * d, (0.09 + 0.05 * w) * d); }
-  q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); q.computeBoundingSphere(); const m = new THREE.Mesh(q, material); m.castShadow = m.receiveShadow = true; m.name = 'głowa z brązu'; return m;
+  q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); made('zeliwo', q); q.computeBoundingSphere(); const m = new THREE.Mesh(q, material); m.castShadow = m.receiveShadow = true; m.name = 'głowa z brązu'; return m;
 }
 
 export default function pomniki({ propMaterial, worldUniforms }) {

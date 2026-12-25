@@ -161,8 +161,13 @@ const ENV_IN = `${NOISE}
     float len = max(length(R.xz), 0.05), k = R.y / len, t = 9., far = 0., hit = 0.; vec2 d = R.xz / len;
     if (k > -0.03 && k < 4.) for (int i = 0; i < 5; i++) { vec2 uv = (w.xz + d * t - kwBox.xy) * kwBox.zw; float r = textureLod(kwOpen, uv, 0.).w * kwEdge(uv), c = smoothstep(-1.5, 1.5, r - w.y - k * t) * step(3., r); if (c > hit) { hit = c; far = t; } t = t * 1.7 + 4.; }
     float y = w.y + k * far, f = fract(y / 3.4), id = nHash(floor((w.xz + d * far) / 26.));
-    vec3 wall = uSkyLow * mix(vec3(0.20, 0.19, 0.18), vec3(0.46, 0.42, 0.36), id) * (1. - 0.45 * smoothstep(0.22, 0.34, f) * smoothstep(0.88, 0.76, f)) + vec3(1., 0.72, 0.42) * uLamps * 0.10 * step(0.5, nHash(vec2(floor(y / 3.4), id)));
-    wall = mix(wall, uSkyLow * 0.8, 1. - exp(-far / 400.)); vec3 c = mix(s, wall, hit);
+    // Ściana odbita w karoserii ma światło takie jak prawdziwa: niebo, a od strony słońca także słońce, które o złotej godzinie sięga tylko wyższych pięter.
+    vec3 E = kwSkyLight.rgb * (0.45 + 0.35 * smoothstep(0., 40., y));
+    #if NUM_DIR_LIGHTS > 0
+      E += directionalLights[0].color * max(-dot(d, kwSunDir.xz), 0.) * mix(smoothstep(6., 45., y), 1., smoothstep(0.25, 0.75, kwSunDir.y));
+    #endif
+    vec3 wall = E * 0.3183 * mix(vec3(0.27, 0.26, 0.25), vec3(0.50, 0.46, 0.40), id) * (1. - 0.45 * mix(smoothstep(0.22, 0.34, f) * smoothstep(0.88, 0.76, f), 0.54, smoothstep(0.2, 0.55, fwidth(y / 3.4)))) + vec3(1., 0.72, 0.42) * uLamps * 0.10 * step(0.5, nHash(vec2(floor(y / 3.4), id)));
+    wall = mix(wall, uSkyLow * 0.8, 1. - exp(-far / 900.)); vec3 c = mix(s, wall, hit);
     c = mix(uSkyLow * vec3(0.15, 0.17, 0.13), c, smoothstep(0., 0.05, R.y - 0.05 * nVal(vec2(atan(d.y, d.x) * 9. + w.x * 0.1, 3.)))); // auta, drzewa i ludzie nad samym horyzontem
     return mix(uSkyLow * 0.15, c, smoothstep(-0.08, 0.03, R.y)); }`;
 // Wnętrze za szybą: promień od oka przecina fotele, kierownicę i ludzi. Bez dodatkowej geometrii.

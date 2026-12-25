@@ -6,6 +6,7 @@ import { FOTO_GLSL, fotoUniforms } from './grafiki.js';
 import { ATLAS2, GRID, TOWARY } from '../data/grafiki.js';
 import { NEW_LOOK } from '../look.js';
 import { proba } from './proby.js';
+import { SASH_GLSL } from './okna.js';
 
 // Towar w lokalach bez witryny z shopfront.js: zdjęcia z drugiego atlasu (3,3 × 2,2 m), dobrane do rodzaju wnętrza. Zanim atlas dojdzie (uTowar = 0), widać ciemne regały.
 const Y = GRID.SYLWETKI, G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
@@ -24,6 +25,7 @@ const STOCK = `
 // aFace (tylko zwykła zabudowa; w siatkach landmarków go nie ma, więc karta podaje zera i działa ścieżka podstawowa):
 //   ściany: x = strona (1 ulica, 2 podwórko, 3 ślepa) + 4·przęsło (0 okno, 1 zakryte lokalem, 2 witryna, 3 drzwi, 4 balkon),
 //           y = epoka + 8·kondygnacje + 512·wykończenie (0 tynk, 1 cegła, 2 piaskowiec, 3 okładzina, 4 tynk w kolorze z OSM), z szerokość przęsła, w wysokość kondygnacji
+//       + 4096, gdy rury spustowe tej ściany są siatką (PIPE_FLAG w okna.js)
 //   dachy i drobiazgi: x = SURFACE + materiał (1–8 jak ROOF w data/facades.js, 9 cegła, 10 żaluzje, 11 gładkie), y kąt budynku
 export const SURFACE = 32;
 
@@ -135,11 +137,14 @@ ${proba('witryny') ? `    if (wear && n > 0.12 && d < z) { vec2 m = at + D * d; 
     return c;
   }`}
 
+  ${SASH_GLSL}
+
   // Zwykła zabudowa: okna, detal i zabrudzenia zależnie od epoki i strony. Wszystko w metrach względem przęsła.
   vec3 cityWall(vec3 wall, vec2 mt){
-    float kind = mod(vFace.x, 4.), gr = floor(vFace.x / 4. + 0.01), era = mod(vFace.y, 8.), fin = floor(vFace.y / 512. + 0.001), floors = floor(mod(vFace.y, 512.) / 8.), s = vKind.y;
+    float kind = mod(vFace.x, 4.), gr = floor(vFace.x / 4. + 0.01), era = mod(vFace.y, 8.), fin = floor(mod(vFace.y, 4096.) / 512. + 0.001), floors = floor(mod(vFace.y, 512.) / 8.), s = vKind.y;
     vec2 M = vFace.zw, dm = max(fwidth(vBay) * M, vec2(1e-3)); float mw = max(fwidth(mt.x), fwidth(mt.y)); dm = min(dm, vec2(3.));
     float fine = 1. - smoothstep(0.03, 0.11, mw), mid = 1. - smoothstep(0.30, 1.0, max(dm.x / M.x, dm.y / M.y) * 1.4), y = vWPos.y;
+    float extra = step(0.5, uTex), deep = extra * (1. - smoothstep(0.045, 0.075, mw)); // extra: ustawienia od średnich w górę, deep: okna z pełną głębią, do ok. 40 m
     bool yard = kind > 1.5 && kind < 2.5, blind = kind > 2.5, stairs = yard && gr > 2.5 && gr < 3.5, ground = vBay.y < (stairs ? 0.93 : 1.) && y < M.y + 0.4;
     vec2 vb = vBay; if (stairs && vb.y > 0.93) vb.y -= 0.5;   // okna klatki schodowej leżą na półpiętrach
     vec2 cell = floor(vb), f = vb - cell, p = vec2((f.x - 0.5) * M.x, f.y * M.y);
@@ -200,6 +205,7 @@ ${proba('witryny') ? `    if (wear && n > 0.12 && d < z) { vec2 m = at + D * d; 
     if (door) { W = dw; S = -0.2; H = min(0.86, (era < 1.5 && !yard ? 3.0 : 2.45) / M.y); rec = era < 1.5 ? 0.35 : 0.16; }
     W = min(W, M.x - 0.36); vec2 a = vec2(W * 0.5, (H - S) * M.y * 0.5), c = vec2(0., (H + S) * M.y * 0.5); float y0 = S * M.y, y1 = H * M.y;
     if (cell.y > floors - 0.5) { S = 0.09; H = 0.90; W = M.x - 0.40; rec = 0.10; a = vec2(W * 0.5, (H - S) * M.y * 0.5); c = vec2(0., (H + S) * M.y * 0.5); y0 = S * M.y; y1 = H * M.y; } // okno lukarny
+    float st = door && extra > 0.5 ? (era < 1.5 && !yard ? 0.04 : 0.14) : 0.; if (st > 0.) { y0 = st; a.y = (y1 - y0) * 0.5; c.y = (y1 + y0) * 0.5; } if (st > 0.1) rec = 0.38; // próg: drzwi zaczynają się nad stopniem; stopień leży w niszy, w licu ściany, bo nie ma kolizji
     ${NEW_LOOK ? 'if (!shop && !door && cell.y < floors - 0.5) rec = max(rec * 1.3, 0.17);' : ''}
     bool none = blind || fin > 4.5 || M.x < 1.0 || W < 0.5 || (ground && gr > 0.5 && gr < 1.5) || (yard && era < 5.5 && !door && !stairs && colr > 0.86) || (era > 5.5 && !door && colr > 0.45) || (stairs && !door && cell.y > floors - 1.5);
     float win = none ? 0. : rect(p, c, a, dm), area = none ? 0. : W * (y1 - y0) / (M.x * M.y);
@@ -209,7 +215,11 @@ ${proba('tynk') ? `    plasterWide(wall, mt, s, mw, fin < 0.5 || abs(fin - 4.) <
       float dn = p.y < y0 ? y0 - p.y : p.y > y1 && cell.y < floors - 1.5 ? M.y + y0 - p.y : 9., col = nVal(vec2(mt.x * 11., cell.y * 3.7 + s * 31.)), h = h21(vec2(cell.x * 2. + step(0., p.x), cell.y) + s * 71.), u = (abs(p.x) - a.x) / 0.075;
       float run = max(exp(-u * u) * step(0.25, h), 0.55 * smoothstep(0.52, 0.85, col) * step(abs(p.x), a.x + 0.06)) * exp(-dn / (0.25 + 1.1 * h)) * smoothstep(0., 0.05, dn);
       wall = mix(wall, wall * vec3(0.56, 0.54, 0.51), run * mid * (1. - win)); }
-` : ''}    if (mid < 0.003) { // daleko: sama średnia, bez detalu, którego i tak nie widać
+` : ''}    if (extra > 0.5) { // każdy dom ma trochę inny odcień; ślady wieku widać dopiero z bliska
+      wall *= mix(vec3(1.025, 1., 0.965), vec3(0.975, 1., 1.03), fract(s * 17.7)) * (0.965 + 0.07 * fract(s * 29.3)); if (st > 0.) wall = mix(wall, vec3(0.30, 0.285, 0.26), rect(p, vec2(0., st * 0.5), vec2(a.x, st * 0.5), dm));
+      ${proba('tynk') ? '' : 'float belt = kind < 1.5 && era < 1.5 && look > 0.45 && cell.y < floors - 1.5 ? (p.y < 0.10 ? (ground ? 9. : 0.10 - p.y) : M.y + 0.10 - p.y) : 9.; wall = aged(wall, mt, p, a, y0, belt, cell, s, mw, !none && !shop && !door, fin < 0.5 || abs(fin - 4.) < 0.5, kind < 1.5 && era < 3.5);'}
+    }
+    if (mid < 0.003) { // daleko: sama średnia, bez detalu, którego i tak nie widać
       float sh = era > 4.5 && era < 5.5 ? 0.42 : 0.36; gWin = area * 0.92; gRnd = 0.5; gLit = sh * 0.50 * gWin; gLamp = vec3(1.0, 0.76, 0.50);
       return mix(wall, vec3(0.1315, 0.1385, 0.142), area);
     }
@@ -247,15 +257,16 @@ ${proba('tynk') ? `    plasterWide(wall, mt, s, mw, fin < 0.5 || abs(fin - 4.) <
         wall *= 1. - 0.30 * mid * band(p.y, 0., 0.05, dm.y);
       } else if (era > 4.5 && era < 5.5) wall *= 1. - 0.34 * mid * max(1. - smoothstep(0.02, 0.02 + dm.y, p.y), 1. - smoothstep(0.015, 0.015 + dm.x, M.x * 0.5 - abs(p.x)));
     }
+    vec3 sill = era < 2.5 && kind < 1.5 ? light * 1.04 : vec3(0.17, 0.165, 0.16) * (fract(look * 9.) > 0.5 ? 1. : 2.6);
     if (!none && !door && !shop) { // parapet blaszany lub kamienny, pod nim zaciek
-      vec3 sill = era < 2.5 && kind < 1.5 ? light * 1.04 : vec3(0.17, 0.165, 0.16) * (fract(look * 9.) > 0.5 ? 1. : 2.6);
       float on = mid * step(0.1, S); wall *= 1. - on * (0.30 * rect(p, vec2(0., y0 - 0.13), vec2(a.x + 0.10, 0.05), dm) + (kind > 1.5 ? 0.22 : 0.12) * step(p.y, y0) * step(abs(p.x), a.x + 0.12) * exp((p.y - y0) * 1.7) * smoothstep(0.35, 0.8, streak));
       float sl = rect(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), dm); wall = mix(wall, sill, on * sl); dusk = max(dusk, eaves(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), 0.16) * step(0.1, S)); shade = max(shade, relief(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), 0.09, soft) * (1. - sl) * step(0.1, S));
     }
     // Rury spustowe na granicach przęseł, skrzynki i kratki przy ziemi.
     if (era < 3.5 && M.x > 1. && fin < 4.5 && cell.y < floors - 0.5) {
       float id = floor(vBay.x + 0.5), hp = h21(vec2(id, 11.) + s * 71.), px = (vBay.x - id) * M.x; // przy szerszym odstępie rur mniej niż przęseł
-      if (hp > (yard ? 0.80 : 0.94)) { float r = 0.062, pipe = 1. - smoothstep(r - dm.x * 0.5, r + dm.x * 0.5, abs(px)), q = clamp(px / r, -1., 1.), joint = step(fract(y / 2.1), 0.025);
+      if (hp > (yard ? 0.80 : 0.94) && !(vFace.y > 4095.5 && extra > 0.5)) { // malowana tylko tam, gdzie nie ma prawdziwej
+        float r = 0.062, pipe = 1. - smoothstep(r - dm.x * 0.5, r + dm.x * 0.5, abs(px)), q = clamp(px / r, -1., 1.), joint = step(fract(y / 2.1), 0.025);
         wall *= 1. - 0.30 * mid * band(px, r, r + 0.09, dm.x); wall = mix(wall, vec3(0.30, 0.31, 0.32) * (fract(hp * 77.) > 0.5 ? 1. : 0.55) * (0.62 + 0.55 * sqrt(max(0., 1. - q * q)) - 0.22 * q + 0.3 * joint), pipe * mid); }
     }
     if (yard && ground && colr > 0.66 && gr < 0.5 && M.x * 0.5 - 0.80 > (none ? -9. : a.x)) { // skrzynka elektryczna albo gazowa
@@ -272,13 +283,15 @@ ${proba('tynk') ? `    plasterWide(wall, mt, s, mw, fin < 0.5 || abs(fin - 4.) <
     if (win * mid <= 0.001 && mid > 0.999) return wall;
 
     // --- szyba w głębi ościeża: promień przesuwa się o grubość muru ---
-    vec3 V = normalize(vWPos - cameraPosition); vec2 T = vec2(-vWNor.z, vWNor.x); float vn = max(-dot(V, vWNor), 0.12);
-    vec2 sh = vec2(dot(V.xz, T), V.y) * rec / vn * mid, q = p + sh, lp = vec2(q.x + a.x, q.y - y0) / vec2(W, y1 - y0);
+    vec3 V = normalize(vWPos - cameraPosition); vec2 T = vec2(-vWNor.z, vWNor.x); float vn = max(-dot(V, vWNor), mix(0.12, 0.05, deep));
+    vec2 D = vec2(dot(V.xz, T), V.y) / vn * mid, sh = D * rec, q = p + sh, lp = vec2(q.x + a.x, q.y - y0) / vec2(W, y1 - y0);
     float inside = rect(q, c, a, dm); vec3 reveal = wall * (q.y > y1 ? 0.42 : q.y < y0 ? 1.02 : 0.70);
+    float sunWall = gSun, sunRim = 0.;
     { // słońce wpada przez otwór: kreśli skośny cień na szybie, świeci na parapet i na jedno ościeże
       vec2 far = (sign(sh + 1e-5) * a + c - p) / (sh + sign(sh + 1e-5) * 1e-4); float t = clamp(min(far.x, far.y), 0., 1.); vec2 hit = p + sh * t; bool side = far.x < far.y;
       float open_ = rect(q + gLs * rec, c, a, dm + 0.02), rim = rect(hit + gLs * rec * t, c, a, dm + 0.02) * (side ? (gLs.x * sh.x < 0. ? min(abs(gLs.x), 1.5) : 0.) : sh.y < 0. ? min(gLs.y, 1.5) : 0.);
-      gSun = mix(gSun, mix(rim, open_, inside), win * mid);
+      gSun = mix(gSun, mix(rim, open_, inside), win * mid); sunRim = rim;
+      if (deep > 0.) { vec3 niche = side ? wall * 0.80 : sh.y < 0. ? (door ? vec3(0.36, 0.34, 0.31) : sill * 1.15) : wall * 0.50; reveal = mix(reveal, niche * (1. - 0.32 * t * t), deep); } // w głębi ościeża ciemniej, dół to blacha parapetu albo próg
       vec2 in_ = max(vec2(a.x - abs(q.x), y1 - q.y), 0.); gAmb = mix(gAmb, inside * (1. - 0.52 * exp(-in_.y / (rec * 1.5))) * (1. - 0.30 * exp(-in_.x / (rec * 0.8))) + 1. - inside, win * mid); }
     float share = era > 4.5 && era < 5.5 ? 0.42 : 0.36, tone = fract(rnd * 41.3), office = step(4.5, era) * step(era, 5.5), on;
     gRnd = rnd; gDet = mid; gCell = lp; if (office > 0.5) gKind = ${GLASS.OFFICE}.;
@@ -286,38 +299,43 @@ ${proba('tynk') ? `    plasterWide(wall, mt, s, mw, fin < 0.5 || abs(fin - 4.) <
       bool gate = era < 1.5 && !yard; vec3 paint = fract(s * 5.3) > 0.55 ? vec3(0.17, 0.085, 0.045) : fract(s * 5.3) > 0.25 ? vec3(0.055, 0.10, 0.075) : vec3(0.13, 0.13, 0.135); if (yard || era > 5.5) paint = mix(paint, vec3(0.20, 0.21, 0.20), 0.6);
       float split = gate ? 0.74 : yard ? 2. : 0.84, leaves = yard ? 1. : 2., lx = fract(lp.x * leaves), ly = clamp(lp.y / split, 0., 1.); vec2 lw = dm / vec2(W, y1 - y0);
       vec2 pn = vec2(lx, fract(ly * 3.)); float pan = band(pn.x, 0.16, 0.84, lw.x * leaves) * band(pn.y, 0.10, 0.88, lw.y * 3.);
-      vec3 leaf = paint * (0.9 + 0.2 * nVal(vec2(q.x * 30., q.y * 1.5))) * (1. - 0.28 * pan) * (1. - 0.5 * fine * (1. - smoothstep(0.01, 0.03, abs(lx - (leaves > 1.5 ? 0. : -1.)))));
+      vec3 leaf = paint * (0.9 + 0.2 * nVal(vec2(q.x * 30., q.y * 1.5))) * (1. - 0.28 * pan) * (1. - 0.5 * deep * fine * (pan - band(pn.x, 0.16, 0.84, lw.x * leaves) * band(fract((ly + 0.012) * 3.), 0.10, 0.88, lw.y * 3.))) * (1. - 0.45 * deep * (thin(a.x - abs(q.x), 0.012, dm.x) + thin(y1 - q.y, 0.012, dm.y))) * (1. - 0.5 * fine * (1. - smoothstep(0.01, 0.03, abs(lx - (leaves > 1.5 ? 0. : -1.)))));
       float glassy = step(split, lp.y); if (!gate && ly > 0.36) glassy = max(glassy, pan * step(0.35, ly) * (yard ? step(0.66, ly) : 1.));
       float grille = gate ? max(step(0.90, fract(q.x / 0.16)), step(0.9, fract(length(q - vec2(0., split * (y1 - y0))) / 0.28))) * fine : 0.;
       vec3 pane = mix(leaf, mix(vec3(0.045, 0.05, 0.055), vec3(0.03), grille), glassy); pane = mix(pane, vec3(0.55, 0.50, 0.38), fine * rect(q, vec2(W * 0.06 + (leaves < 1.5 ? W * 0.32 : 0.), 1.05), vec2(0.02, 0.09), dm) );
       gGlass *= glassy * (1. - grille); gWin = win * inside * mid; gLit = glassy * 0.55 * gWin; gLamp = vec3(1., 0.78, 0.48); return mix(wall, mix(reveal, pane, inside), win * mid);
     }
+    float kindOf = shop ? 3. : stairs ? 2. : office, fr = shop || office > 0.5 ? 0.045 : 0.075, ph = y1 - y0, fd = shop || office > 0.5 ? 0.035 : 0.06, zc = rec + (office > 0.5 ? 0.05 : 0.11); vec2 lc = lp, qC = p + D * zc; if (deep > 0.) lc = mix(lp, vec2(qC.x + a.x, qC.y - y0) / vec2(W, ph), deep); // zasłona wisi za szybą, więc przesuwa się względem ramy
     vec3 pane = vec3(0.022, 0.024, 0.025); float clothLit = 0., ck = fract(rnd * 7.7), sway = sin(uTime * (0.5 + ck) + rnd * 40.) * step(0.72, fract(rnd * 19.)) * 0.035;
     if (shop) { pane = vec3(0.10); gRoom = shopView(vec2(vWPos.x * T.x + vWPos.z * T.y, q.y), M.y, s, mw); gIn = fine; ${NEW_LOOK && proba('witryny') ? 'gGlass *= mix(0.40, 1., uNight);' : ''} ${proba('szyby') ? 'gDust = 0.3;' : ''} }
     else {
       vec3 cloth = ck < 0.62 ? vec3(0.52, 0.50, 0.46) : ck < 0.75 ? vec3(0.42, 0.30, 0.17) : ck < 0.86 ? vec3(0.20, 0.26, 0.30) : vec3(0.36, 0.16, 0.13);
-      float fold = 0.86 + 0.14 * sin((lp.x + sway * lp.y) * W * 42. + 2. * sin(lp.y * 3. + rnd * 6.)) * fine;
-      if (office > 0.5 || stairs) { float bl = step(0.45, ck) * (0.15 + 0.6 * fract(rnd * 23.1)); clothLit = step(1. - bl, lp.y) * (stairs ? 0. : 1.); cloth = vec3(0.46) * (0.9 + 0.1 * step(0.5, fract(lp.y * (y1 - y0) / 0.05))); fold = 1.; }
+      float fold = 0.86 + mix(0.14, 0.24, deep) * sin((lc.x + sway * lc.y) * W * 42. + 2. * sin(lc.y * 3. + rnd * 6.)) * fine; fold *= 1. - 0.30 * deep * smoothstep(0.86, 1., lc.y);
+      if (office > 0.5 || stairs) { float bl = step(0.45, ck) * (0.15 + 0.6 * fract(rnd * 23.1)); clothLit = step(1. - bl, lc.y) * (stairs ? 0. : 1.); cloth = vec3(0.46) * (0.9 + 0.1 * step(0.5, fract(lc.y * (y1 - y0) / 0.05))); fold = 1.; }
       else if (ck < 0.34) clothLit = 0.62;                                                        // firanka na całe okno
-      else if (ck < 0.72) { float d = 0.24 + 0.16 * fract(rnd * 13.) + sway * (1.2 - lp.y); clothLit = max(smoothstep(d + 0.02, d, lp.x), smoothstep(1. - d - 0.02, 1. - d, lp.x)); } // zasłony po bokach
-      else if (ck < 0.86) { clothLit = step(1. - 0.2 - 0.6 * fract(rnd * 23.1), lp.y); cloth = vec3(0.56, 0.53, 0.46); fold = 1.; } // roleta
+      else if (ck < 0.72) { float d = 0.24 + 0.16 * fract(rnd * 13.) + sway * (1.2 - lc.y); clothLit = max(smoothstep(d + 0.02, d, lc.x), smoothstep(1. - d - 0.02, 1. - d, lc.x)); } // zasłony po bokach
+      else if (ck < 0.86) { clothLit = step(1. - 0.2 - 0.6 * fract(rnd * 23.1), lc.y); cloth = vec3(0.56, 0.53, 0.46); fold = 1.; } // roleta
       pane = mix(pane, cloth * fold * ${NEW_LOOK ? 'mix(0.26, 0.95, fract(rnd * 29.7))' : '0.62'}, clothLit * 0.88 * mid);
-      if (ck > 0.86) pane = mix(pane, vec3(0.05, 0.10, 0.03), fine * step(lp.y, 0.16 + 0.16 * nVal(vec2(lp.x * 9., rnd * 50.))) * step(0.45, nVal(vec2(lp.x * 5., rnd * 70.)))); // rośliny na parapecie
+      if (ck > 0.86) pane = mix(pane, vec3(0.05, 0.10, 0.03), fine * step(lc.y, 0.16 + 0.16 * nVal(vec2(lc.x * 9., rnd * 50.))) * step(0.45, nVal(vec2(lc.x * 5., rnd * 70.)))); // rośliny na parapecie
     }
-    // Rama i podział: kamienica – słupek i ślemię, MDM – trzy kwatery z nadświetlem, blok – asymetrycznie, nowe – dwie tafle.
-    float fr = shop || office > 0.5 ? 0.045 : 0.075, ph = y1 - y0; vec2 e = vec2(a.x - abs(q.x), min(q.y - y0, y1 - q.y));
-    float bar = max(1. - smoothstep(fr - dm.x * 0.5, fr + dm.x * 0.5, e.x), 1. - smoothstep(fr - dm.y * 0.5, fr + dm.y * 0.5, e.y));
-    #define VBAR(at_, th_) bar = max(bar, 1. - smoothstep((th_) - dm.x * 0.5, (th_) + dm.x * 0.5, abs(q.x - (at_))));
-    #define HBAR(at_, th_) bar = max(bar, 1. - smoothstep((th_) - dm.y * 0.5, (th_) + dm.y * 0.5, abs(q.y - (at_))));
-    if (shop) { VBAR(0., 0.025) HBAR(y1 - 0.42, 0.025) }
-    else if (stairs) { VBAR(0., 0.02) HBAR(y0 + ph * 0.5, 0.02) }
-    else if (era < 1.5) { VBAR(0., 0.05) if (fract(rnd * 31.) > 0.18) { HBAR(y0 + ph * 0.70, 0.045) } }
-    else if (era < 2.5) { float third = W / 6.; VBAR(third, 0.035) VBAR(-third, 0.035) HBAR(y0 + ph * 0.72, 0.035) }
-    else if (era < 3.5) { VBAR(W * (look > 0.5 ? 0.17 : -0.17), 0.045) if (W > 2.1) { VBAR(W * (look > 0.5 ? -0.17 : 0.17), 0.03) } }
-    else { VBAR(0., 0.03) if (office > 0.5) { HBAR(y0 + ph * 0.78, 0.022) } }
+    // Rama i podział: sash() w okna.js.
+    float bar = sash(q, a, y0, y1, fr, kindOf, era, look, rnd, dm);
     vec3 frameCol = shop || era > 3.5 ? vec3(0.075, 0.08, 0.085) : fract(rnd * 31.) < 0.18 || fract(s * 11.9) > 0.40 ? vec3(0.68, 0.67, 0.64) : fract(s * 11.9) > 0.16 ? vec3(0.19, 0.105, 0.055) : vec3(0.42, 0.43, 0.41);
-    if (ground && !shop && fract(rnd * 5.3) > 0.35 && era < 3.5) { float g = max(step(0.86, fract(q.x / 0.13)), step(0.95, fract((q.y - y0) / 0.55))) * fine; pane *= 1. - 0.75 * g; gGlass *= 1. - g; } // kraty na parterze
-    bar *= mid; pane = mix(pane, frameCol, bar); gGlass *= 1. - bar;
+    if (ground && !shop && fract(rnd * 5.3) > 0.35 && era < 3.5) { float g = max(step(0.86, fract(q.x / 0.13)), step(0.95, fract((q.y - y0) / 0.55))) * fine * (1. - deep); pane *= 1. - 0.75 * g; gGlass *= 1. - g; } // kraty na parterze
+    bar *= mid; float grate = 0.;
+    if (deep > 0.) { // stolarka ma grubość: lico ramy fd przed szybą, za nim jej bok; przylga między ościeżnicą a skrzydłem; słońce osobno na licu, boku i zasłonie
+      vec2 qF = p + D * (rec - fd); float bF = sash(qF, a, y0, y1, fr, kindOf, era, look, rnd, dm), inF = rect(qF, c, a, dm), wood = max(bF, max(bar, 1. - inside)), open0 = rect(q + gLs * rec, c, a, dm + 0.02);
+      float gap = thin(abs(min(a.x - abs(qF.x), min(qF.y - y0, y1 - qF.y)) - fr * 0.55), 0.004, dm.x) * fine;
+      frameCol = mix(frameCol, mix(frameCol * (abs(D.x) > abs(D.y) ? 0.56 : D.y < 0. ? 0.80 : 0.42), frameCol * (1. - 0.45 * gap), bF), deep);
+      float behind = mix(open0, rect(qC + gLs * zc, c, a, dm + 0.03) * (1. - 0.85 * sash(qC + gLs * (zc - rec), a, y0, y1, fr, kindOf, era, look, rnd, dm + 0.02)), clothLit), onF = rect(qF + gLs * (rec - fd), c, a, dm + 0.02);
+      gSun = mix(gSun, mix(sunWall, mix(sunRim, mix(behind, mix(0.45 * open0, onF, bF), wood), inF), win), deep);
+      bar = mix(bar, wood, deep); inside = mix(inside, inF, deep);
+      if (ground && !shop && fract(rnd * 5.3) > 0.35 && era < 3.5) { vec2 qK = p + D * min(rec * 0.35, 0.07); grate = max(thin(abs(fract(qK.x / 0.13 - 0.43) - 0.5) * 0.13, 0.009, dm.x), thin(abs(fract((qK.y - y0) / 0.55 - 0.475) - 0.5) * 0.55, 0.013, dm.y)) * rect(qK, c, a, dm) * deep; } // krata przed oknem
+    }
+    pane = mix(pane, frameCol, bar); gGlass *= 1. - bar;
+    if (extra > 0.5 && ground && !shop && !stairs && office < 0.5 && era < 3.5 && (yard || era > 2.5) && fract(rnd * 5.3) <= 0.35 && fract(rnd * 3.7) > 0.45) { // roleta zewnętrzna zamiast kraty
+      vec2 qR = p + D * (rec - (fd + 0.03) * deep); float dn = 0.12 + 0.75 * fract(rnd * 61.3), slat = fract(qR.y / 0.045), rol = smoothstep(-0.5, 0.5, (qR.y - y1 + dn * ph) / dm.y) * rect(qR, c, a, dm) * mid;
+      pane = mix(pane, (fract(s * 47.3) > 0.5 ? vec3(0.46, 0.45, 0.42) : vec3(0.24, 0.17, 0.11)) * (1. - fine * (0.35 * step(0.86, slat) + 0.12 * slat)), rol); bar = max(bar, rol); inside = max(inside, rol); gGlass *= 1. - rol; }
     on = shop ? 1. : lampOn(rnd, share, tone); if (office > 0.5) on = max(on * 0.7, lampOn(h21(vec2(cell.y, floor(cell.x / 6.)) + s * 431.), 0.30, 0.)); if (stairs) on = 0.8 * step(0.35, fract(s * 77.));
     gLamp = shop ? vec3(1., 0.84, 0.60) : gLampTone(tone, office);
     if (!shop) { // pokój za szybą: w mieszkaniu jeden na okno, w biurze jeden na trzy przęsła
@@ -328,7 +346,8 @@ ${proba('tynk') ? `    plasterWide(wall, mt, s, mw, fin < 0.5 || abs(fin - 4.) <
     if (clothLit > 0.3 && ck > 0.62 && office < 0.5) gLamp *= mix(vec3(1.), ck < 0.75 ? vec3(1., 0.72, 0.40) : ck < 0.86 ? vec3(1., 0.90, 0.72) : vec3(1., 0.45, 0.34), clothLit);
     float room = shop ? 0.6 : (0.34 + 0.66 * fract(rnd * 17.3)) * (0.62 + 0.38 * lp.y) * mix(1., 0.62, clothLit) * mix(0.75, 1.15, smoothstep(0.75, 0., length(lp - vec2(0.3 + 0.4 * tone, 0.75))));
 ${proba('witryny') ? `    gWin = mix(area * 0.95, win * inside, mid); gLit = mix(share * 0.55, on * room * (1. - bar * 0.85), mid) * gWin * (1. - gIn); if (shop) gRoom *= mix(${NEW_LOOK ? '0.50' : '0.62'}, 0.95, uNight);` : `    gWin = mix(area * 0.95, win * inside, mid); gLit = mix(share * 0.55, on * room * (1. - bar * 0.85), mid) * gWin * (1. - gIn); if (shop) gRoom *= mix(${NEW_LOOK ? '0.24' : '0.62'}, 0.95, uNight);`}
-    ${NEW_LOOK ? 'reveal *= 0.80;' : ''} vec3 seen = mix(reveal, pane, inside), avg = mix(wall, mix(vec3(0.085, 0.095, 0.10), vec3(0.24), 0.30), area);
+    ${NEW_LOOK ? 'reveal *= 0.80;' : ''} vec3 seen = mix(reveal, pane, inside); if (grate > 0.) { seen = mix(seen, vec3(0.045, 0.046, 0.05), grate); gGlass *= 1. - grate; gIn *= 1. - grate; gLit *= 1. - grate; }
+    vec3 avg = mix(wall, mix(vec3(0.085, 0.095, 0.10), vec3(0.24), 0.30), area);
     return mix(avg, mix(wall, seen, win), mid);
   }
 

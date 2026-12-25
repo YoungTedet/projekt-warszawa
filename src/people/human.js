@@ -5,26 +5,29 @@ import { ROW, solve, J, BONE } from './rig.js';
 import { NOISE } from '../world/noise.js';
 import { worldUniforms } from '../world/shared.js';
 import { dopisz, Nagrania, PARTIA } from './nagrania.js';
+import { KOLUMNA, kolumn, wDanych, uklad, UKLAD } from './uklad.js';
 
 // Materiał postaci: kości z tekstury klatek, wygląd osoby z tekstury `tLook`, twarz i wzory tkanin liczone w shaderze.
 export const LOOK_W = 14, MAX_PEOPLE = 1024;
 const baked = bakeClips();
-export const CLIPS = baked.CLIPS, COLS = dopisz(CLIPS, baked.height); // nagrania (nagrania.js) leżą w dalszych kolumnach tekstury
+export const CLIPS = baked.CLIPS, WIERSZY = dopisz(CLIPS, baked.height); // za ruchami z clips.js idą nagrania (nagrania.js); podział na kolumny: uklad.js
 export const rowOf = (clip, f) => { const c = CLIPS[clip]; return c.row + 0.5 + (f - Math.floor(f)) * c.n; };
 
-export function boneTexture(data, height, cols = 1) {
-  const h = new Uint16Array(data.length * cols), W = ROW * 4; for (let i = 0; i < data.length; i++) h[cols === 1 ? i : Math.floor(i / W) * W * cols + (i % W)] = THREE.DataUtils.toHalfFloat(data[i]);
-  const t = new THREE.DataTexture(h, ROW * cols, height, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+// Tekstura na `rows` wierszy; `data` wypełnia pierwsze, resztę dosyła nagrania.js.
+export function boneTexture(data, rows) {
+  const W = ROW * 4, image = { width: ROW * kolumn(rows), height: Math.min(rows, KOLUMNA) }, h = new Uint16Array(image.width * image.height * 4);
+  for (let r = 0; r * W < data.length; r++) { const o = wDanych(image, r); for (let i = 0; i < W; i++) h[o + i] = THREE.DataUtils.toHalfFloat(data[r * W + i]); }
+  const t = new THREE.DataTexture(h, image.width, image.height, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 export function lookTexture(rows = MAX_PEOPLE) { const t = new THREE.DataTexture(new Float32Array(LOOK_W * 4 * rows), LOOK_W, rows, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; }
-let clipTex; export const clipTexture = () => (clipTex ??= boneTexture(baked.data, baked.height, COLS));
-let recorded; export const nagrania = () => { if (!recorded) { const b = new THREE.DataTexture(new Uint16Array(ROW * 4 * PARTIA), ROW, PARTIA, THREE.RGBAFormat, THREE.HalfFloatType); recorded = new Nagrania(CLIPS, clipTexture(), baked.height, THREE.DataUtils.toHalfFloat, b); recorded.box = new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()); recorded.to = new THREE.Vector3(); } return recorded; }; // People.update() woła tick(), main.js start()
+let clipTex; export const clipTexture = () => (clipTex ??= boneTexture(baked.data, WIERSZY));
+let recorded; export const nagrania = () => { if (!recorded) { const b = new THREE.DataTexture(new Uint16Array(ROW * 4 * PARTIA), ROW, PARTIA, THREE.RGBAFormat, THREE.HalfFloatType); recorded = new Nagrania(CLIPS, clipTexture(), THREE.DataUtils.toHalfFloat, b); recorded.box = new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()); recorded.to = new THREE.Vector3(); } return recorded; }; // People.update() woła tick(), main.js start()
 
 const F = (v) => v.toFixed(4);
-const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying vec3 vHair, vSkin; attribute vec4 iA, iB; attribute float iId; attribute vec4 iFx, iTurn; varying float vIn; uniform sampler2D tBones, tLook; uniform float uRows, uCols;
+const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying vec3 vHair, vSkin; attribute vec4 iA, iB; attribute float iId; attribute vec4 iFx, iTurn; varying float vIn; uniform sampler2D tLook; ${UKLAD}
   varying vec4 vCol, vSec; varying vec4 vBind; varying vec4 vMisc; varying vec4 vPlus; varying vec3 vFace; varying float vAo; vec3 sN;
   vec4 look(int k){ return texelFetch(tLook, ivec2(k, int(iId + 0.5)), 0); }
-  void addBone(float b, float row, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < 0.004) return; float y = row / uRows, q = floor(y), W = ${ROW}. * uCols, x = b * 3. + 0.5 + q * ${ROW}.; y -= q; r0 += w * textureLod(tBones, vec2(x / W, y), 0.); r1 += w * textureLod(tBones, vec2((x + 1.) / W, y), 0.); r2 += w * textureLod(tBones, vec2((x + 2.) / W, y), 0.); }
+  void addBone(float b, float row, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < 0.004) return; vec2 k = klatka(row); float x = b * 3.; r0 += w * kosc(k, x); r1 += w * kosc(k, x + 1.); r2 += w * kosc(k, x + 2.); }
   vec3 human(vec3 p, vec3 n, float shade){
     vFace = vec3(0.);
     vIn = mod(iFx.x, 4.); if (shade > 0.5 && vIn > 0.5) { sN = n; return vec3(0.); } // kto siedzi w pojeździe, nie rzuca własnego cienia
@@ -223,7 +226,8 @@ const FRAG_COLOR = `#include <color_fragment>
     }
     else if (m == 4 && (flag & 2u) != 0u) { float z = p.z - vBind.w, sole = smoothstep(0.0145 + w, 0.0135 - w, p.y), st = max(smoothstep(0.016 + w, 0.014, abs(p.x - 0.098 + 0.25 * abs(z))), max(smoothstep(0.007 + w, 0.005, abs(p.y - 0.078)), smoothstep(0.007 + w, 0.005, abs(p.x - 0.045 - 0.6 * z)))); vec3 sk = vSec.rgb * (1. - 0.35 * near * step(0.128, p.x) * smoothstep(0.0022 + w, 0., abs(fract(z * 58. + 0.5) - 0.5) / 58.)); c = mix(mix(sk, c, st), c * 0.45, sole); gloss = 0.05; }
     else if (m == 4) { float z = abs(p.z - vBind.w), plain = float((flag & 4u) != 0u), light = step(0.12, dot(vCol.rgb, vec3(0.33))), mids = smoothstep(0.0235 + w, 0.022 - w, p.y), out_ = smoothstep(0.0075 + w, 0.0065 - w, p.y), toe = smoothstep(0.128 - w, 0.130 + w, p.x + 0.35 * z); // podeszwa dwuwarstwowa, czubek, język i szwy cholewki
-      float typ = fract(vMisc.z * 47.); vec3 sole = plain > 0.5 ? vec3(0.03, 0.022, 0.018) : typ < 0.22 ? vec3(0.42, 0.24, 0.11) : typ < 0.36 ? vec3(0.05) : mix(vec3(0.52, 0.51, 0.48), vec3(0.60, 0.59, 0.56), light); if (plain < 0.5) { vec3 alt = light > 0.5 ? (typ < 0.6 ? vec3(0.05, 0.07, 0.12) : typ < 0.8 ? vec3(0.05, 0.16, 0.10) : vec3(0.32, 0.30, 0.27)) : vec3(0.55, 0.53, 0.50); c = mix(c, alt, step(0.30, typ) * (typ < 0.72 ? smoothstep(0.0100 + w, 0.0090 - w * 0.5, abs(p.x - 0.036 + 0.75 * (p.y - 0.045))) * step(0.028, z) : smoothstep(-0.030 + w, -0.034 - w, p.x)) * smoothstep(0.030, 0.034, p.y)); c *= 0.90; } // podeszwa kauczukowa, czarna lub jasna; pasek z boku albo kontrastowy zapiętek c *= 1. - 0.16 * toe * (1. - plain) - 0.12 * smoothstep(-0.038, -0.045, p.x) * (1. - plain); float tong = (1. - plain) * smoothstep(0.0165 + w, 0.0155 - w, z) * smoothstep(0.006, 0.012, p.x) * smoothstep(0.097 + w, 0.095 - w, p.x) * smoothstep(0.04, 0.05, p.y); c *= 1. - 0.28 * tong;
+      float typ = fract(vMisc.z * 47.); vec3 sole = plain > 0.5 ? vec3(0.03, 0.022, 0.018) : typ < 0.22 ? vec3(0.42, 0.24, 0.11) : typ < 0.36 ? vec3(0.05) : mix(vec3(0.52, 0.51, 0.48), vec3(0.60, 0.59, 0.56), light); if (plain < 0.5) { vec3 alt = light > 0.5 ? (typ < 0.6 ? vec3(0.05, 0.07, 0.12) : typ < 0.8 ? vec3(0.05, 0.16, 0.10) : vec3(0.32, 0.30, 0.27)) : vec3(0.55, 0.53, 0.50); c = mix(c, alt, step(0.30, typ) * (typ < 0.72 ? smoothstep(0.0100 + w, 0.0090 - w * 0.5, abs(p.x - 0.036 + 0.75 * (p.y - 0.045))) * step(0.028, z) : smoothstep(-0.030 + w, -0.034 - w, p.x)) * smoothstep(0.030, 0.034, p.y)); c *= 0.90; } // podeszwa kauczukowa, czarna lub jasna; pasek z boku albo kontrastowy zapiętek
+      c *= 1. - 0.16 * toe * (1. - plain) - 0.12 * smoothstep(-0.038, -0.045, p.x) * (1. - plain); float tong = (1. - plain) * smoothstep(0.0165 + w, 0.0155 - w, z) * smoothstep(0.006, 0.012, p.x) * smoothstep(0.097 + w, 0.095 - w, p.x) * smoothstep(0.04, 0.05, p.y); c *= 1. - 0.28 * tong;
       c *= 1. - 0.32 * near * (1. - mids) * (smoothstep(0.0012 + w, 0., abs(p.x + 0.35 * z - 0.128)) + smoothstep(0.0012 + w, 0., abs(p.x + 0.041)) * (1. - plain) + smoothstep(0.0012 + w, 0., abs(z - 0.019)) * step(0.0, p.x) * step(p.x, 0.1) * (1. - plain)); c *= 1. + 0.10 * (nVal3(p * 190.) - 0.5) * near; c *= 1. - 0.30 * smoothstep(0.034, 0.024, p.y) * (1. - mids);
       c = mix(c, sole * (0.92 + 0.08 * step(0.5, fract(p.x * 160.)) * near), mids); c = mix(c, vec3(0.05), out_); gloss = plain > 0.5 ? 0.45 : 0.12; }
     else if (m == 5) { float s = strands(p, w), one = fract(vHair.z * 13.7) - 0.5; c *= mix(1., 0.50 + 0.95 * s, mid) * (1. + 0.13 * one * step(0.5, vHair.z)); c *= vHair.z > 0.5 ? 0.84 + 0.16 * smoothstep(0., 0.45, vHair.y) : 0.82; c *= 1. + 0.35 * smoothstep(1.60, 1.40, p.y) * step(vBind.w, 0.035) * step(0.015, vBind.w); c *= 1. - 0.45 * near * step(vBind.w, 0.015) * smoothstep(0.004, 0., abs(p.z - 0.014)) * step(${F(CHIN + 0.2)}, p.y) * step(12.5, vPlus.w); c = c * 1.05 + vec3(0.010, 0.0075, 0.006) * (0.4 + s); gloss = 0.5 * s; wet = 1.; }
@@ -246,8 +250,8 @@ const FRAG_LIGHT = `#include <lights_fragment_end>
     if (m < 2) reflectedLight.indirectDiffuse *= vec3(1.06, 0.98, 0.94); if (m == 7) reflectedLight.indirectDiffuse += 0.10 * pow(1. - max(dot(normal, V), 0.), 3.); if (m == 10) totalEmissiveRadiance += vec3(0.35, 0.45, 0.6) * (0.35 + 0.8 * uLamps);
     if (vIn > 0.5) { reflectedLight.directDiffuse *= 0.12; reflectedLight.indirectDiffuse *= 0.8; if (vIn > 1.5) reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., 0.93, 0.8) * (0.08 + 0.75 * uLamps) * (0.55 + 0.45 * normalize(normal * mat3(viewMatrix)).y); } }`; // wnętrze pojazdu: bez słońca, w autobusie i tramwaju lampy w suficie
 
-export function humanMaterial(tBones, tLook, rows, far = false) {
-  const U = { tBones: { value: tBones }, tLook: { value: tLook }, uRows: { value: rows }, uCols: { value: tBones.image.width / ROW } }, vert = VERT(far);
+export function humanMaterial(tBones, tLook, far = false) {
+  const U = { ...uklad(tBones), tLook: { value: tLook } }, vert = VERT(far);
   const m = new THREE.MeshLambertMaterial({ alphaToCoverage: !far }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.BasicDepthPacking });
   m.customProgramCacheKey = () => `ludzie${far}`; d.customProgramCacheKey = () => `ludzie-cien${far}`;
   m.onBeforeCompile = (sh) => {
@@ -273,9 +277,9 @@ export { SLOT, MAT };
 export function contactMesh(capacity) {
   const g = new THREE.InstancedBufferGeometry(), P = [], I = []; for (let k = 0; k < 3; k++) { for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.push(x, k, z); const o = k * 4; I.push(o, o + 2, o + 1, o, o + 3, o + 2); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const at = (n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
-  const t = clipTexture(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { tBones: { value: t }, uRows: { value: t.image.height }, uCols: { value: t.image.width / ROW } },
-    vertexShader: `attribute vec4 iA, iB; uniform sampler2D tBones; uniform float uRows, uCols; varying vec3 vQ; varying float vK;
-      vec4 tx(float x, float row){ float y = row / uRows, q = floor(y); return textureLod(tBones, vec2((x + 0.5 + q * ${ROW}.) / (${ROW}. * uCols), y - q), 0.); }
+  const t = clipTexture(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: uklad(t),
+    vertexShader: `attribute vec4 iA, iB; ${UKLAD} varying vec3 vQ; varying float vK;
+      vec4 tx(float x, float row){ return kosc(klatka(row), x); }
       vec3 at(float b, vec3 p){ vec4 q = vec4(p, 1.); vec3 u = vec3(dot(tx(b * 3., iB.x), q), dot(tx(b * 3. + 1., iB.x), q), dot(tx(b * 3. + 2., iB.x), q)); if (iB.z > 0.004) u = mix(u, vec3(dot(tx(b * 3., iB.y), q), dot(tx(b * 3. + 1., iB.y), q), dot(tx(b * 3. + 2., iB.y), q)), iB.z); return u * iB.w; }
       void main(){ float k = position.y; vK = k; vec2 q = position.xz; vec3 c, h; vec2 d = vec2(1., 0.), r; float a;
         if (k < 1.5) { float s = k < 0.5 ? -1. : 1., b = k < 0.5 ? ${BONE.footL}. : ${BONE.footR}.; c = at(b, vec3(-0.045, 0., s * ${F(J.hipZ)})); h = at(b, vec3(0.155, 0., s * ${F(J.hipZ)})); d = h.xz - c.xz; float L = max(length(d), 1e-3); d /= L; float lo = min(c.y, h.y), up = max(c.y, h.y); a = 0.88 * smoothstep(0.10, 0.0, lo) * (1. - 0.45 * smoothstep(0.02, 0.14, up)); c = mix(c, h, up == h.y ? 0.5 - min(up * 2.5, 0.35) : 0.5 + min(up * 2.5, 0.35)); r = vec2(0.10 + L * 0.52, 0.135); }
@@ -288,7 +292,7 @@ export function contactMesh(capacity) {
 // Pojedyncza postać sterowana pozą z kodu (jeździec), z tą samą siatką i shaderem co tłum.
 export class Solo {
   constructor(P, write) {
-    this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); const look = lookTexture(1), mats = humanMaterial(this.tex, look, 1); write(look, 0, P);
+    this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); const look = lookTexture(1), mats = humanMaterial(this.tex, look); write(look, 0, P);
     this.mesh = humanMesh(P.woman, 0, mats, 1); this.mesh.geometry.instanceCount = 1; this.mesh.iB.array.set([0.5, 0.5, 0, P.tall]);
   }
   pose(P) { const j = solve(P, this.data), h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; return j; }

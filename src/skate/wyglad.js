@@ -17,12 +17,13 @@ const VERT = `attribute vec4 aBone, aWeight, aMeta; attribute vec3 aHalf, aFist;
     if (szmata) { float L = p.z < 0. ? 0. : 1., q = p.z < 0. ? -1. : 1.;
       if (aMeta.y > 1.5 && aMeta.y < 2.5) { vFa = zgiecie(10. + L, 12. + L, p, vec3(0., .495, .088 * q), .105, -1.); vFb = zgiecie(0., 10. + L, p, vec3(0., .875, .088 * q), .075, -1.); }
       else if (aBone.x > 3.5) vFa = zgiecie(4. + L, 6. + L, p, vec3(0., 1.125, .172 * q), .095, -1.); else vFa = zgiecie(0., 2., p, vec3(0., 1.06, 0.), .085, 1.);
-      p += aFist * .005 * (vFa.x * max(vFa.y, 0.) + vFb.x * max(vFb.y, 0.)); } // ściśnięty materiał wybrzusza się po wewnętrznej stronie vMapa = uv; vMeta = aMeta.xyz; vKol = vec4(aCol.rgb * 1.4, min(1., aCol.a * 1.4));
+      p += aFist * .005 * (vFa.x * max(vFa.y, 0.) + vFb.x * max(vFb.y, 0.)); } // ściśnięty materiał wybrzusza się po wewnętrznej stronie
+    vMapa = uv; vMeta = aMeta.xyz; vKol = vec4(aCol.rgb * 1.4, min(1., aCol.a * 1.4));
     if (aMeta.x > 3.5) { int i = int(aMeta.y + .5); vec3 c = uKabel[i], d = normalize(uKabel[min(i + 1, ${PUNKTY - 1})] - uKabel[max(i - 1, 0)] + vec3(1e-5)), s = normalize(cross(d, abs(d.x) < .8 ? vec3(1., 0., 0.) : vec3(0., 0., 1.))), t = cross(d, s); sN = s * cos(aMeta.z * 1.0472) + t * sin(aMeta.z * 1.0472); return (c + sN * aWeight.x * .012) * uTall; }
     if (aMeta.x > .5 && aMeta.x < 1.5) { float f = aBone.x == 8. || aBone.x == 6. ? uFist.x : uFist.y; p += f < .5 ? aHalf * f * 2. : mix(aHalf, aFist, f * 2. - 1.); }
     vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); for (int i = 0; i < 4; i++) { float w = aWeight[i], x = aBone[i] * 3.; if (w < .004) continue; a += w * bx(x); b += w * bx(x + 1.); c += w * bx(x + 2.); }
     vec4 q = vec4(p, 1.); sN = normalize(vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n))); vec3 r = vec3(dot(a, q), dot(b, q), dot(c, q));
-    if (aMeta.x > 2.5 && uDetal > .5) { float w = smoothstep(.085, .165, length(p - vec3(0., 1.675, 0.))), v = length(uPed); r += uPed * w * (.75 + .5 * fract(p.x * 91. + p.z * 57.)) + .22 * v * w * w * vec3(sin(uTime * 13. + p.y * 60.), sin(uTime * 17. + p.x * 70.), sin(uTime * 15. + p.z * 65.)); } // loki zostają za głową i drżą w pędzie
+    if (aMeta.x > 2.5 && uDetal > .5) { vec3 g = normalize(p - vec3(0., 1.66, 0.)); sN = normalize(mix(sN, vec3(dot(a.xyz, g), dot(b.xyz, g), dot(c.xyz, g)), .62)); float w = smoothstep(.085, .165, length(p - vec3(0., 1.675, 0.))), v = length(uPed); r += uPed * w * (.75 + .5 * fract(p.x * 91. + p.z * 57.)) + .22 * v * w * w * vec3(sin(uTime * 13. + p.y * 60.), sin(uTime * 17. + p.x * 70.), sin(uTime * 15. + p.z * 65.)); } // loki zostają za głową i drżą w pędzie
     if (szmata && aHalf.x > .004) { vec3 o = vec3(dot(a.xyz, aFist), dot(b.xyz, aFist), dot(c.xyz, aFist)), w = uWiatr; float v = length(w), k = dot(w, o); if (k < 0.) w -= o * k; // pęd odchyla poły i nogawki tylko na zewnątrz, nigdy w ciało
       r += aHalf.x * (w + o * v * (.38 + .30 * sin(uTime * 15. - p.y * 34. + p.z * 21.) + .16 * sin(uTime * 23. + p.y * 51.))); }
     return r * uTall; }`;
@@ -40,7 +41,9 @@ const COLOR = `{ float k = vMeta.x; vec4 t; vec2 dx = dFdx(vMapa), dy = dFdy(vMa
     if (k < .5) { t = textureGrad(tGlowa, vMapa, dx, dy); c = t.rgb * uSkora; } else if (k < 1.5) { t = textureGrad(tCialo, vMapa, dx, dy); c = t.rgb * uSkora; } else if (k < 2.5) { t = textureGrad(tUbior, vMapa, dx, dy); c = t.rgb; cloth = 1.; if (vMeta.y > .5) c *= mix(1., texture(tTkaniny, vec3(vMapa * uTkanina, floor(vMeta.y - .5))).b * 2., .85); }
     else if (k < 3.5) { t = textureGrad(tWlosy, vMapa, dx, dy); float lod = max(0., log2(max(length(dx), length(dy)) * 512.)); diffuseColor.a = min(1., t.a * (1. + .4 * lod)); if (uDetal > .5) { // karta widziana z kanta znika, a brzeg fryzury jest rzadszy: zostają pojedyncze włosy
         vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), fn = cross(q0, q1); float kant = abs(dot(fn, normalize(vViewPosition))) / max(length(fn), 1e-12); pasmo = q1 * dx.x - q0 * dy.x; pasmo /= max(length(pasmo), 1e-9);
-        diffuseColor.a *= smoothstep(.04, .30, kant); diffuseColor.a = smoothstep(.10, .92, diffuseColor.a); c = t.rgb * mix(.80, 1.22, fract(sin(floor(vMapa.x * 420.) * 12.99) * 43758.5)) * mix(vec3(1.), vec3(1.22, 1.08, .90), smoothstep(.55, 1., vMapa.y) * smoothstep(.25, .6, vKol.a)); // co pasmo inny odcień, końce wypłowiałe od słońca
+        float tor = vMapa.x * 12., bok = 1. - abs(fract(tor) * 2. - 1.), wl = floor(vMapa.x * 300.), hh = fract(sin(wl * 12.99) * 43758.5), zw = 1. - smoothstep(.0012, .0045, length(dx)); // tor: jedna karta w atlasie, bok: 0 na jej brzegu, wl: numer włosa
+        float gest = smoothstep(.0, .55, bok) * (1. - .75 * smoothstep(.55, 1., vMapa.y)); diffuseColor.a *= smoothstep(.04, .30, kant) * mix(mix(.35, 1., gest), smoothstep(hh * .8 - .05, hh * .8 + .12, gest), zw); // brzegi i końce rzedną do pojedynczych włosów
+        c = t.rgb * mix(1., mix(.62, 1.30, fract(hh * 7.13)), zw * .9 + .1) * mix(vec3(1.), vec3(1.12, 1.04, .94), smoothstep(.55, 1., vMapa.y) * smoothstep(.25, .6, vKol.a));
       } else c = t.rgb;
       if (diffuseColor.a < (uDetal > .5 ? .12 : .25)) discard; } else c = vec3(.80, .79, .76);
     if (bl > .01) { // wys: wysokość drobnej rzeźby w metrach, z niej BUMP liczy normalną
@@ -60,13 +63,13 @@ const LIGHT = `#include <lights_fragment_end>
     if (vMeta.x < 1.5) reflectedLight.directDiffuse += directionalLights[0].color * (diffuseColor.rgb * vec3(.020, .0085, .0055) * smoothstep(-.35, .05, nl) * smoothstep(.45, .05, nl) * (.35 + .65 * lit) + lit * mix(.012, .0045 + .009 * smoothstep(.25, .75, dot(diffuseColor.rgb, vec3(.33)) + .2 * sin(vPoz.y * 95.) * sin(vPoz.z * 80.)), uDetal) * pow(max(dot(normal, H), 0.), mix(18., 11., uDetal))); // z bliska połysk szerszy, słabszy i nierówny
     if (vMeta.x < 1.5 && uDetal > .5) { // cienkie miejsca: uszy i palce przepuszczają światło
       float cienko = vMeta.x < .5 ? smoothstep(.069, .080, abs(vPoz.z)) * (1. - smoothstep(.012, .030, abs(vPoz.y - 1.625) - .022)) * smoothstep(-.06, -.04, vPoz.x) * (1. - smoothstep(.016, .030, vPoz.x)) : .55 * (1. - smoothstep(.755, .825, vPoz.y)), tyl = cienko * (1. - smoothstep(-.55, .10, nl)) * (.35 + .65 * max(dot(-V, Ld), 0.));
-      if (tyl > .01 && !kwU) reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(.62, .13, .05) * tyl * KW_CIEN(Ld); }
+      if (tyl > .01 && !kwU) reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(.20, .055, .028) * tyl * KW_CIEN(Ld); }
     if (vMeta.x > 2.5 && vMeta.x < 3.5 && uDetal < .5) reflectedLight.directDiffuse += directionalLights[0].color * lit * (diffuseColor.rgb * .9 + .012) * pow(max(dot(normal, H), 0.), 22.) * .5; // połysk loków
     if (vMeta.x > 2.5 && vMeta.x < 3.5 && uDetal > .5) { // połysk w poprzek pasma (Kajiya i Kay): wąski biały przy nasadzie, szerszy w barwie włosa; pod słońce włosy przepuszczają światło
       vec3 t1 = normalize(pasmo + normal * .12), t2 = normalize(pasmo - normal * .18); float s1 = sqrt(max(0., 1. - dot(t1, H) * dot(t1, H))), s2 = sqrt(max(0., 1. - dot(t2, H) * dot(t2, H))), odsl = smoothstep(.12, .7, vKol.a), pod = pow(max(dot(-V, Ld), 0.), 3.) * odsl, przez = 1.;
-      reflectedLight.directDiffuse += directionalLights[0].color * lit * smoothstep(-.1, .5, nl) * odsl * (vec3(.030, .027, .024) * pow(s1, 90.) + diffuseColor.rgb * .75 * pow(s2, 18.));
+      reflectedLight.directDiffuse += directionalLights[0].color * lit * smoothstep(-.1, .5, nl) * odsl * (vec3(.030, .027, .024) * pow(s1, 90.) + diffuseColor.rgb * .34 * pow(s2, 14.));
       if (pod > .01) przez = KW_CIEN(kwSunDir.xyz);
-      if (kwU) przez = 0.; reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(2.3, 1.55, .95) * pod * przez * .8; }
+      if (kwU) przez = 0.; reflectedLight.directDiffuse += directionalLights[0].color * mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.33))), .5) * vec3(.95, 1., 1.) * pod * przez * .24; }
   #endif
     if (vMeta.x > 2.5 && vMeta.x < 3.5 || vMeta.y < .5 && cloth > .5) reflectedLight.indirectDiffuse *= 1.7; // włosy w cieniu zostają brązowe
     if (cloth > .5) { float l = dot(reflectedLight.indirectDiffuse, vec3(.3, .6, .1)); reflectedLight.indirectDiffuse = mix(l * diffuseColor.rgb / max(.02, dot(diffuseColor.rgb, vec3(.3, .6, .1))), reflectedLight.indirectDiffuse, .2) * 1.06; } // odbicie od jasnego podłoża: cień pod pachą nie jest niebieski

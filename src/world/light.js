@@ -106,8 +106,10 @@ float kwOpenness(vec3 p, vec3 n){
   vec4 s = textureLod(kwOpen, uv, 0.); float o;
   if (s.w > 2. && p.y > s.w - 1.5) o = s.y;
   else o = p.y < 12. ? mix(s.x, s.y, p.y / 12.) : p.y < 35. ? mix(s.y, s.z, (p.y - 12.) / 23.) : mix(s.z, 1., smoothstep(35., 130., p.y));
-  kwUnder = s.w > 2. && s.w > p.y + 1.5 ? 1. : 0.;
-  ${NEW_LOOK ? `if (kwUnder > 0.) { float side = 0.40, low = 1. - smoothstep(6., 11., s.w - p.y); if (low > 0.) side = mix(0.40, 0.17 + 0.85 * kwAside(uv, p.y), low); o = max(o, side * mix(1., 0.33, smoothstep(0.3, 0.9, -n.y))); }` : 'o = max(o, 0.12 * kwUnder);'} // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
+  // Teksel mapy ma 2,8 m, więc tuż przy murze wysokość rośnie stopniowo. Dach jest tam, gdzie widać co najmniej połowę jego wysokości albo gdzie leży z trzech stron; samo „wyżej niż punkt” robiło przy ścianach ciepłe plamy.
+  kwUnder = 0.; if (s.w > 2. && s.w > p.y + 1.5) { vec2 t = kwBox.zw * 2.8; vec4 h = vec4(textureLod(kwOpen, uv + vec2(t.x, 0.), 0.).w, textureLod(kwOpen, uv - vec2(t.x, 0.), 0.).w, textureLod(kwOpen, uv + vec2(0., t.y), 0.).w, textureLod(kwOpen, uv - vec2(0., t.y), 0.).w);
+    float top = max(max(h.x, h.y), max(h.z, h.w)); kwUnder = smoothstep(1.5, 2.5, s.w - p.y) * max(smoothstep(0.45, 0.75, s.w / max(top, s.w)), smoothstep(2.2, 3.2, dot(smoothstep(vec4(p.y + 1.5), vec4(p.y + 3.), h), vec4(1.)))); }
+  ${NEW_LOOK ? `if (kwUnder > 0.) { float side = 0.40, low = 1. - smoothstep(6., 11., s.w - p.y); if (low > 0.) side = mix(0.40, 0.17 + 0.85 * kwAside(uv, p.y), low); o = mix(o, max(o, side * mix(1., 0.33, smoothstep(0.3, 0.9, -n.y))), kwUnder); }` : 'o = max(o, 0.12 * kwUnder);'} // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
   return mix(1., o / (1. - 0.55 * (1. - o)) * 0.94 + 0.06, e); // światło odbija się między ścianami kilka razy, więc wąska ulica nie jest czarna
 }
 // 1 w pełnym dniu, 0 o złotej godzinie i nocą.
@@ -120,7 +122,7 @@ vec3 kwAmbient(vec3 p, vec3 n){
   vec2 uv = (p.xz + n.xz * 3.5 - kwBox.xy) * kwBox.zw; float e = kwEdge(uv); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), e);
   float az = dot(n.xz, kwSunDir.xz) * (1. - kwSunDir.w); vec3 sky = kwSkyLight.rgb * (1. + az * vec3(0.42, 0.26, 0.05)) * o * up, // niebo wokół słońca jest jaśniejsze i cieplejsze, więc bryły mają kształt także w cieniu
     ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x * mix(0.85, 1.9, exp(-max(p.y, 0.) / 5.))) * (1. - up); // słoneczny chodnik rozjaśnia przede wszystkim dół ścian, spody markiz i podcienie
-  ${NEW_LOOK ? 'if (kwUnder > 0.) sky = mix(sky, dot(sky, vec3(0.33)) * (0.45 + 0.55 * kwGround.rgb / max(dot(kwGround.rgb, vec3(0.33)), 1e-3)), 0.75);' : ''} // pod daszek zagląda horyzont i słoneczny chodnik, a nie błękit z góry, więc cień jest tam cieplejszy
+  ${NEW_LOOK ? 'if (kwUnder > 0.) sky = mix(sky, dot(sky, vec3(0.33)) * mix(vec3(1.), 0.45 + 0.55 * kwGround.rgb / max(dot(kwGround.rgb, vec3(0.33)), 1e-3), 0.25 + 0.75 * smoothstep(0.1, 0.6, b.x)), 0.75 * kwUnder);' : ''} // pod daszek zagląda horyzont i chodnik, a nie błękit z góry, więc cień jest tam cieplejszy, najbardziej gdy obok leży słońce
   sky *= 1. + ${NEW_LOOK ? '0.18' : '0.6'} * smoothstep(0.35, 0.8, o) * max(n.y, 0.) * smoothstep(0.4, 0.7, kwSunDir.y) * (1. - kwSunDir.w); // przy wysokim słońcu otwarty plac w cieniu dostaje więcej nieba, zakamarki zostają ciemne
   ${NEW_LOOK && proba('cien') ? 'sky = mix(sky, dot(sky, vec3(0.30, 0.45, 0.25)) * vec3(1.78, 1.80, 1.88), 0.70 * kwNoon() * smoothstep(0.6, 0.95, n.y));' : ''} // cień na ziemi: światło odbite od słonecznych ścian i ulicy rozjaśnia go i odbiera mu granat
   float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
@@ -181,6 +183,8 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
     if (hi < 0.01) return 0.;
     float mid = kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, close ? 4.5 : la); if (mid < 0.99 && hi < 0.99) mid = 1. - max(0., kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, 45.) - mid);
     if (!close) return hi * mid;
+    // Ludzi i pojazdy zna tylko okno bliskie. Przy niskim słońcu ich cień jest długi: głowa rzuca go z 8 m, a dach autobusu z 15 m, więc to okno sięga wtedy dalej niż 4,5 m.
+    float far = 3.4 / max(kwSunDir.y, 0.1); if (far > 6.) { float w2 = max(8. * t, kwShade.z / kwRight.w * 1.2), long_ = kwThree(directionalShadowMap[1], b, w2, kwRight.w, slope, 4.5); if (long_ < 0.99) mid = min(mid, 1. - max(0., kwThree(directionalShadowMap[1], b, w2, kwRight.w, slope, far) - long_)); }
     float w = max(3. * t, kwShade.z / kwRight.w * wide), lo = kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, lb); if (lo < 0.99) lo = 1. - max(0., kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, 4.5) - lo);
     return hi * mid * lo;
   }

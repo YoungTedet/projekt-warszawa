@@ -40,7 +40,7 @@ export class Underground {
     if (!this.on || this.built) return; this.built = true; let t = performance.now(); const breath = async () => { if (rest && performance.now() - t > 6) { await rest(); t = performance.now(); } };
     for (const _ of bakeSteps()) if (rest && performance.now() - t > 6) await breath(); await breath();
     const rail = buildRailings(); for (const o of [rail, buildMask()]) { o.matrixAutoUpdate = false; this.scene.add(o); } this.world.lods.push(rail); await breath();
-    const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); await breath();
+    const group = new THREE.Group(), parts = buildPassage(group); this.add({ group, update: (dt, me) => { for (const p of parts) p.choose(me); } }); await breath();
     const st = createStation(this.scene); st.near = (me) => me.x > -40; this.add((this.station = st)); await breath();
     const d = this.add(createDworzec(this.scene)); d.board.updateMatrixWorld(true); this.scene.add(d.board); this.world.lods.push(d.board);
   }
