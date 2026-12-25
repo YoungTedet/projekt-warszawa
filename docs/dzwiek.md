@@ -26,6 +26,13 @@ Dźwięki miasta i większość dźwięków deski to wolne nagrania z `public/sn
 - Lądowanie: siła wynika z prędkości spadania od najwyższego punktu lotu.
 - Ślizg: osobno osie i blat, osobno metal i kamień. Wejście na metal dzwoni ok. sekundy.
 
+## Kroki gracza
+
+- Kroki gracza (`krok:*`, `bieg:*`), wybicie i lądowanie są z nagrań. Bieg po kostce, granicie i metalu używa nagrań chodu. Trawa to nagrana ziemia. Oddech i szelest ubrania są syntezowane.
+- Nagrania kroków zaczynają się zapowiedzią lektora: `clean()` w `scripts/nagrania.py` omija sekundy z listy `skip`, a `DROP` wyrzuca wycinki, w których wykrywacz mowy dał ponad 0,35.
+- `even()` wyrównuje głośność kroków jednej nawierzchni; wartości `gain` w `MORE` zrównują je z dawną syntezą.
+- Klakson na gracza działa na tym samym poziomie, na którym hamują auta (`sim.level` w `traffic.js`), więc auto z wiaduktu nie trąbi na kogoś pod nim.
+
 ## Metro i Dworzec
 
 - `src/audio/tory.js` (`Rails`): nagrane pętle pociągów. Prędkość zmienia głośność, wysokość i jasność jazdy. Gdy nagrania nie ma, `ready()` zwraca `false` i gra synteza.

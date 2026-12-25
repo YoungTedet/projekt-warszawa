@@ -158,6 +158,7 @@ export class Skater {
     if (this.manT > 0 && !this.man && !this.rev && this.v > 1.2 && this.landT > 0.1) this.startManual(inp);
     else if (this.man && inp.manual) this.endManual();
     const g = this.world.slope(this.x, this.z, this.y);
+    this.braking = !!inp.back && !this.man && !this.rev && !this.charging && !this.slide && !inp.side; // tylko dla animacji: stopa szura po ziemi
     this.more = !!inp.fwd && !inp.back && !g && this.v < TUNE.maxPush; // będzie następne odepchnięcie (tylko dla animacji)
     if (inp.fwd && !inp.back && !g && !this.man && !this.rev && !this.charging && this.pushT <= 0 && this.v < TUNE.maxPush) { this.pushV = TUNE.push * (1 - this.v / (TUNE.maxPush + 1.1)) * this.help.push * (inp.mongo ? 0.9 : 1) * (1 + (paceOf(this.v) / 0.72 - 1) * Math.min(1, this.v / 3)); if (inp.goal) this.pushV = Math.min(this.pushV, Math.max(0.3, inp.goal - this.v)); if (this.v < 0.7) this.lead = PACE.start; else { this.lead = PACE.lead; this.pushV *= 0.96; } this.mongo = !!inp.mongo; this.pushT = paceOf(this.v); this.sincePush = 0; this.pushed = 0; this.pushTime = contactOf(this.v); this.toe = true; } // rzadsze odepchnięcia są mocniejsze, więc rozpędzanie trwa tyle samo; pierwsze z miejsca ma dawną siłę i zaczyna działać po 0,1 s, gdy ciężar idzie w przód; goal: prędkość, której spokojna jazda nie przekracza
     // Prędkość rośnie wtedy, gdy stopa pcha ziemię, a nie skokiem na początku ruchu.

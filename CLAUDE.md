@@ -161,6 +161,9 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Barwę asfaltu ustala mnożnik na początku `asphalt` w `surface.js`, a nie kolor `road`, bo b/r wierzchołka niesie zużycie.
 - `src/skate/leap.js` – pomoc przy skoku nad schodami: próbne loty liczą dobrą prędkość z geometrii, `leap` w `LEVELS` to [odległość od krawędzi, najsłabsze wybicie], `LEAST` najmniejsza część potrzebnej prędkości. Działa tylko tam, gdzie `collision.stairs()` zna stopnie.
 - Sieci sklepów: `src/data/sieci.js` (wzorzec z OSM → nazwa, kolory, znak); znaki rysuje `scripts/grafiki/parodie.py`, a reklamę w witrynie wskazuje `MARKI` w `grafiki-dane.js`.
+- `src/main.js`: `underground.keep(...)` musi stać w osobnej linii; w komentarzu gracz znika pod ziemią (pilnuje `test:znika`).
+- Gra zaczyna się o złotej godzinie; do porównań i pomiarów zawsze podawaj `&pora=day|golden|night`.
+- Meble nie stoją w pasie przejścia: `src/data/przejscia.js` liczy pas, `settle()` go pilnuje (`LANE`: które meble i jak daleko wolno odsunąć), `blocked()` sprawdza w `test:geometry`. Miejsce urządzone ręcznie dopisz do `CELOWE`, mebel rozmowy lub scenki do `ROZMOWY`.
 
 ## Deskorolka: gdzie jest trudność
 

@@ -110,7 +110,7 @@ export class Rider {
     if (this.sp.v.hip && s.state === 'roll') { if (this.manWas && !man) this.jolt(1.5); if (this.revWas && !s.rev) { this.jolt(1.3); if (this.sp.v.che) this.sp.v.che[0] += this.revWas * 2.6; } } this.manWas = !!man; this.revWas = s.rev ? s.rev.dir : 0; this.float(s, dt); // koniec manuala i revertu: ciężar wraca na cztery kółka, a barki lecą jeszcze za obrotem
     // ciało spada dalej, gdy deska już stoi: na ziemi i na krawędzi
     // Amortyzacja: kolana uginają się przez ok. 0,1 s po dotknięciu ziemi i wolniej się prostują.
-    const lt = s.landT / (0.12 * (1 + 0.8 * (s.deep || 0))), // z wysoka ugięcie jest głębsze i trwa dłużej
+    const deep = s.deep || 0, heavy = clamp(((s.land0 || 0) - 0.6) / 0.4), t1 = 0.12 - 0.035 * heavy, lt = s.landT < t1 ? s.landT / t1 : 1 + (s.landT - t1) / (0.12 * (1 + 1.1 * deep)), // im szybciej ciało spada, tym wcześniej kolana są zgięte; z wysoka ugięcie jest głębsze i dłużej puszcza
       absorb = s.state === 'roll' && lt < 6 ? (s.land0 || 0) * (1 + 0.15 * (s.deep || 0)) * lt * Math.exp(1 - lt) : 0;
 
     // ---------- deska ----------
@@ -156,7 +156,7 @@ export class Rider {
     let c = s.charging ? lerp(C.c, 0.96, ease(pre)) : airborne ? (0.905 - air.legs) / 0.44 : grind ? G.c : man ? this.M.c : s.rev ? lerp(0.3, 0.85, ease(clamp(s.rev.t / 0.34))) : Math.abs(slide) > 0.05 ? 0.27 + 0.42 * Math.abs(slide) : C.c;
     if (!airborne && !grind) { c += this.load > 0 ? Math.min(0.34, this.load * 0.022) : this.load * 0.012; if (s.pitch > 0.35 && s.v < 3.2) c -= 0.16 * clamp((3.2 - s.v) / 2) * clamp((s.pitch - 0.35) * 3); } // rampa: na łuku nisko, pod krawędzią wyprost
     if (roll0 && !s.charging) c += 0.44 * this.pump - 0.16 * climb * clamp(1 - this.load / 12);
-    c = Math.max(c, absorb > 0.02 ? Math.min(1.08, 0.3 + absorb * (1.45 - 0.62 * absorb)) * (1 - 0.28 * this.tran) : 0, wob * 0.45); if (grabbed) c = 0.95;
+    c = Math.max(c, absorb > 0.02 ? Math.min(1.08 + 0.2 * deep, 0.3 + absorb * (1.45 - 0.62 * absorb) + 0.12 * heavy * absorb + 0.1 * deep * absorb) * (1 - 0.28 * this.tran) : 0, wob * 0.45); if (grabbed) c = 0.95;
     const upr = airborne && !s.ramped && !grabbed ? 0.62 : 1 - 0.3 * clamp(absorb * 4) * (1 - (s.deep || 0)); // w locie i po zwykłym lądowaniu pracują nogi, a tułów zostaje bliżej pionu; dopiero lądowanie z wysoka składa go głęboko
     let hip = [-0.045 - c * 0.15 * lerp(0.6, 1, upr) + (G ? G.hipX : airborne || man ? 0 : C.hipX * live), TOP + 0.905 - c * 0.44 + breathe, airborne ? 0.02 : lerp(0.03, A.hipZ, live)], pelvis = [0.18, 0.05 + c * 0.42 * upr, 0], spine = [0.18, 0.05 + c * 0.24 * upr, 0], chest = [0.2, 0.05 + c * 0.16 * upr, 0], look = airborne ? [1.32, 0.12, 0] : [...A.look];
     if (!airborne) for (const [to, k] of [[pelvis, 'pelvis'], [spine, 'spine'], [chest, 'chest']]) { to[0] = lerp(to[0], A[k][0], live); to[1] += A[k][1]; to[2] += A[k][2] * live; }
@@ -214,7 +214,13 @@ export class Rider {
       hF = mixv(hF, [q[15], hip[1] + q[16], z0 + q[17]], w); hB = mixv(hB, [q[18], hip[1] + q[19], z0 + q[20]], w);
     }
     if (roll0 && !s.charging && !s.rev && !man && !this.step && !show) { const w = push?.W ?? 0, S = mode, m = 1 + ((push?.m ?? 1) - 1) * S.vary; this.power = (this.power ?? 1) + (m - (this.power ?? 1)) * Math.min(1, dt * 8); if (push) { const e = push.ext, g = w * this.pushing.drive; pelvis[1] += e[1] * 0.5 * g; spine[1] += e[1] * 0.3 * g; chest[1] += e[1] * 0.2 * g; look[1] += e[1] * 0.3 * g; hip[1] -= e[2] * g; for (const h of [hF, hB]) { h[1] -= (e[2] + e[1] * 0.14) * g + e[5] * w; h[2] -= (e[3] - e[5] * 0.4) * g; } } styled({ hip, pelvis, spine, chest, hF, hB }, S, T, this.power, Math.max(w, 0.6) * (1 - clamp((this.tran ?? 0) * 3)) * clamp(1 - Math.abs(slide) * 4)); } // styl jazdy
-    this.out = clamp((this.out ?? 0) + (push || this.from ? dt : -dt) / 0.18); this.plant = push?.down ?? false; // kolano nogi odpychającej skręca na zewnątrz płynnie, nie w jednej klatce
+    { // hamowanie: tylna stopa schodzi obok deski i szura podeszwą, ciężar zostaje na ugiętej przedniej nodze, tułów lekko w tył
+      const go = s.braking && roll0 && s.v > 0.5 && !push && !this.step && !show && !man && !s.rev && s.landT > 0.35 && Math.abs(s.lean) < 0.3 && Math.abs(s.pitch) < 0.08 && !(this.onKerb > 0); this.brk = roll0 && !s.charging && !push ? clamp((this.brk ?? 0) + (go ? dt / 0.34 : -dt / 0.3)) : 0;
+      if (this.brk > 0) { const u = this.brk, w = ease(u), hard = clamp(s.v / 5), n = 0.012 * noise(T * 5, 2) * hard;
+        Object.assign(K, { on: 1 - ease(clamp((u - 0.1) / 0.65)), fx: 0.19, fy: -TOP + 0.09 * Math.sin(Math.PI * clamp((u - 0.05) / 0.95)), fz: 0.07 + n, fyaw: 0.75, pitch: -0.05 }); F.z = lerp(F.z, -0.15, w); F.yaw = lerp(F.yaw, 0.55, w);
+        hip = mixv(hip, [0.0, TOP + 0.71 + n * 0.5, -0.09], w); pelvis = mixv(pelvis, [0.55, 0.02 - 0.05 * hard, 0.05], w); spine = mixv(spine, [0.2, 0.1, 0.05 * hard], w); chest = mixv(chest, [0.16, 0.12, 0.05 * hard], w); look = mixv(look, [1.42, 0.14, 0], w); hF = mixv(hF, [0.3, hip[1] + 0.1, -0.36], w); hB = mixv(hB, [0.02, hip[1] + 0.1 + n, 0.36], w); }
+    }
+    this.out = clamp((this.out ?? 0) + (push || this.from || this.brk > 0.1 ? dt : -dt) / 0.18); this.plant = push?.down ?? false; // kolano nogi odpychającej skręca na zewnątrz płynnie, nie w jednej klatce
  this.board1 = [F.on, K.on]; this.yawF = (s.mongo && push ? K : F).yaw; // do testów
     if (grabbed && GR) { // kolana pod klatkę, ciało składa się do trzymanej krawędzi; dokładne miejsce dłoni niżej, przy ramionach
       const u = ease(clamp(s.grabT / 0.16)), h0 = [hF, hB]; hip = mixv(hip, [GR.hip[0], TOP + GR.hip[1] + 0.012 * noise(T * 2, 3), GR.hip[2]], u); pelvis = mixv(pelvis, GR.pelvis, u); spine = mixv(spine, GR.spine, u); chest = mixv(chest, GR.chest, u); look = mixv(look, GR.look, u); hF = [GR.free[0], hip[1] + GR.free[1] + 0.05 * noise(T * 2.3, 1), GR.free[2]]; hB = mixv(h0[1], hF, u); hF = mixv(h0[0], hF, u); { const o = 0.3 * Math.sin(Math.PI * u); hF[2] -= o; hB[2] += o; } // wolna ręka idzie bokiem, obok ciała
@@ -232,7 +238,7 @@ export class Rider {
     this.calm = (this.calm ?? 0) + ((roll0 && !show && !s.charging && !s.rev && !man && wob < 0.05 && s.landT > 0.4 ? 1 : 0) - (this.calm ?? 0)) * Math.min(1, dt * 7); if (s.state === 'bail') this.calm = 0; if (this.calm > 0.01) { const w = this.calm * (1 - clamp((this.tran ?? 0) * 3)); for (const h of [hF, hB]) { const top = hip[1] + 0.13 + 0.05 * Math.min(1, Math.abs(slide) * 2), y = top - 0.05 * Math.log(1 + Math.exp(clamp((top - h[1]) / 0.05, -20, 20))), over = h[1] - y; h[1] = lerp(h[1], y, w); h[2] -= Math.sign(h[2] - hip[2]) * Math.min(0.12, over * 0.4) * w; } }
 
     // Lustro dla ustawienia switch, potem sprężyny już w układzie postaci.
-    const m3 = (p) => [p[0], p[1], p[2] * sg], e3 = (e) => [e[0] * sg, e[1], e[2] * sg], S = this.sp, fast = grabbed ? 28 : 0;
+    const m3 = (p) => [p[0], p[1], p[2] * sg], e3 = (e) => [e[0] * sg, e[1], e[2] * sg], S = this.sp, fast = grabbed ? 28 : absorb > 0.02 && s.landT < 0.25 ? 19 + 13 * heavy : 0;
     S.n++; const left = sg > 0 ? 'F' : 'K', flow = roll0 && !s.charging && !s.rev && !man && !grabbed && !this.step && !show && Math.abs(slide) < 0.05 && wob < 0.02 && (this.tran ?? 0) < 0.05 && (!!push || s.landT > 0.7), soft = { hip: 0.07, pel: 0.09, spi: 0.1, che: 0.1, hea: 0.13, gL: 0.05, gR: 0.05 }, q = (k, v, w, z) => (flow && soft[k] ? S.follow(k, v, soft[k], dt) : S.go(k, v, w, z, dt)), tw = airborne ? 28 : 19, P = { hip: q('hip', m3(hip), Math.max(tw, fast), 0.72), pelvis: q('pel', e3(pelvis), 17, 0.85), spine: q('spi', e3(spine), 15, 0.8), chest: q('che', e3(chest), 14, 0.72), headAbs: q('hea', e3(look), 13, 0.95) };
     // Stopy: miejsce na blacie jest liczone w układzie deski i jedzie z nią sztywno, więc stopa nie ślizga się ani nie przenika; w powietrzu ma własny tor.
     b.updateMatrix(); this.tilt.updateMatrix(); this.turn.updateMatrix(); const rel = this.rel.multiplyMatrices(this.tilt.matrix, this.turn.matrix).invert().multiply(b.matrix); if (Math.round(yaw / Math.PI) % 2) rel.multiply(HALF); // blat jest symetryczny, więc po obrocie o 180° nos i ogon zamieniają się rolami
