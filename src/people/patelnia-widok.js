@@ -115,7 +115,7 @@ export class Patelnia {
     // Faza zgromadzenia: 'mowi', 'tlum', 'cisza' albo 'zaczepka' (przechodzień przerywa mówcy).
     this.faza = 'cisza'; this.koniec = 0; this.nr = 0; this.ruch = 'mowa'; this.led = false; this.usta = {}; this.glos = {}; this.sluchacze = new Set();
     this.dary = new Map(); this.leci = []; this.pytani = new WeakMap(); this.smieci = Array.from({ length: LITTER }, (_, i) => (i < 9 ? this.floor(i) : null)); this.next = LITTER - 1;
-    this.ludzie = patelniaChodzacy().map((w) => { const [[x, z], ang] = w.kroki[0], a = this.pool.add({ live: false, x, y: Y, z, ang, f: 0, shift: w.seed, speed: 0, pace: 1.25, gait: 2, mix: 1, rowA: 1, rowB: 1, px: x, pz: z, rest: w.kroki[0][2], clip: w.opt.woman ? 'walkW' : 'walkM', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, talk: null, play: null, dodge: null, open: 0, smile: 0, brow: 0, w, i: 0, t: rnd(w.seed) * 6, v: 0, was: 0, old: null, k: 1, done: false }); this.pool.dress(a, person(w.seed, w.opt)); return a; });
+    this.ludzie = patelniaChodzacy().map((w) => { const [[x, z], ang] = w.kroki[0], a = this.pool.add({ live: false, x, y: Y, z, ang, f: 0, shift: w.seed, speed: 0, pace: 1.25, gait: 2, mix: 1, rowA: 1, rowB: 1, px: x, pz: z, rest: w.kroki[0][2], clip: w.opt.woman ? 'walkW' : 'walkM', chod: w.opt.woman ? 'walkW' : 'walkM', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, talk: null, play: null, dodge: null, wlasny: true /* jak w typy-widok.js */, open: 0, smile: 0, brow: 0, w, i: 0, t: rnd(w.seed) * 6, v: 0, was: 0, przed: null, k: 1, done: false }); this.pool.dress(a, person(w.seed, w.opt)); return a; });
   }
   get gra() { return this.rep.gra; } // true, gdy utwór brzmi
   floor(i) { const [u, v] = WIEC.uv(-5.4 + (rnd(i) - 0.5) * 5, 7.6 + rnd(i + 20) * 2.4), [x, z] = toWorld(u, v); return [x, z, rnd(i + 40) * 6]; }
@@ -173,7 +173,7 @@ export class Patelnia {
   walk(a, dt, t) {
     a.live = this.on; if (!a.live || (a.dodge && a.dodge.stage !== 'wait')) return; const [[x, z], ang, clip, time, what] = a.w.kroki[a.i], dx = x - a.x, dz = z - a.z, d = Math.hypot(dx, dz), far = d > 0.06, goal = far ? Math.atan2(dz, dx) : ang, off = wrap(goal - a.ang);
     a.ang += clamp(off, -dt * 3, dt * 3); a.v += clamp((far && Math.abs(off) < 0.7 ? Math.min(a.pace, 0.25 + d * 1.6) : 0) - a.v, -dt * 3.5, dt * 1.8); const m = Math.min(d, a.v * dt); if (far && a.v > 0) { a.x += (dx / d) * m; a.z += (dz / d) * m; }
-    stride(a, dt); if (a.gait >= 1.95 && !far) { const row = (c) => rowOf(c, t / CLIPS[c].dur + a.shift); if (a.rest !== clip) { a.old = a.rest; a.rest = clip; a.k = 0; } a.k = Math.min(1, a.k + dt * 2.6); a.rowA = row(a.old ?? clip); a.rowB = row(clip); a.mix = a.k; if (Math.abs(off) < 0.2) a.t += dt; if (what && !a.done && a.t > time * 0.55) { a.done = true; this.zdarzenie(a, what, t); } if (a.t > time) { a.t = 0; a.done = false; a.i = (a.i + 1) % a.w.kroki.length; } }
+    if (!CLIPS[a.clip]?.stride) { a.clip = a.chod; a.px = a.x; a.pz = a.z; } /* odskok podstawia ruch bez kroku */ stride(a, dt); if (a.gait >= 1.95 && !far) { const row = (c) => rowOf(c, t / CLIPS[c].dur + a.shift); if (a.rest !== clip) { a.przed = a.rest; a.rest = clip; a.k = 0; } a.k = Math.min(1, a.k + dt * 2.6); a.rowA = row(a.przed ?? clip); a.rowB = row(clip); a.mix = a.k; if (Math.abs(off) < 0.2) a.t += dt; if (what && !a.done && a.t > time * 0.55) { a.done = true; this.zdarzenie(a, what, t); } if (a.t > time) { a.t = 0; a.done = false; a.i = (a.i + 1) % a.w.kroki.length; } }
     gaze(a, 0, what || clip === 'phone' ? 0.3 : 0, dt);
   }
   zdarzenie(a, what, t) {

@@ -34,7 +34,7 @@ export function startle(pool, F, dt, t, hosts) {
   for (const a of pool.actors) if (a.dodge !== undefined && a.live && !a.inside && (a.dodge || F.near(a) || (Math.abs(a.x - P.x) < 20 && Math.abs(a.z - P.z) < 20))) { a.r = 0.25; F.still.push(a); if (a.dodge) pool.startled++; }
   for (const a of F.still) {
     const c = a.dodge ? a.rest : a.clip; if (!c || FIXED.test(c)) continue; if (a.y < -1) { const l = underground().levels; a.floor = (x, z) => l.floor(x, z, a.y + 0.45); } else a.floor = null;
-    if (!a.dodge) { a.rest = CLIPS[c]?.low ? 'idle' : a.play ? a.play.own : c; a.age = a.who?.age; a.old = a.age > 0.74; a.v = 0; }
+    if (!a.dodge) { if (!a.wlasny) { a.rest = CLIPS[c]?.low ? 'idle' : a.play ? a.play.own : c; a.v = 0; } a.age = a.who?.age; a.old = a.age > 0.74; }
     const sits = /^sit/.test(a.rest), on = F.step(a, 'dodge', dt, 0.27, { home: true, sits, led: a.grip === 8 }), L = a.dodge; if (L) pool.startled++; if (!L || L.stage === 'wait') { if (on) { a.play = null; a.clip = a.rest; a.rowA = a.rowB = rowOf(a.rest, t / (CLIPS[a.rest].dur * L_RATE(a)) + a.shift); a.mix = 0; } continue; }
     const x = a.x, z = a.z; leapPose(a, L, dt, t, P, a.rest, L_RATE(a)); if (L.stage === 'go' && L.d) L.view = [L.ox, L.oz]; else L.view = null; if (a.grip === 8) for (const h of hosts) if (h.spot === a.spot) { h.x = x; h.z = z; h.ang = a.ang; }
   }
