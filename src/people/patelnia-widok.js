@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { paint, box, cyl, propMaterial } from '../world/parts.js';
+import { paint, box, cyl, propMaterial, isFine, sweep, flat } from '../world/parts.js';
 import { worldUniforms } from '../world/shared.js';
 import { gaze, stride } from './crowd.js';
 import { CLIPS, rowOf, clipTexture } from './human.js';
@@ -94,13 +94,27 @@ function flags(n) {
   m.onBeforeCompile = (sh) => { sh.uniforms.uTime = worldUniforms.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float w = max(position.x - 0.02, 0.), f = uTime * 5.2 + instanceMatrix[3].x * 3.; transformed.z += w * 0.16 * sin(position.x * 6.5 - f + position.y * 1.5); transformed.y -= w * w * 0.16 + w * 0.03 * sin(f * 0.7); }'); };
   return new THREE.InstancedMesh(g, m, n);
 }
+// Akordeon z bliska: miech jako jedna harmonijka (każda krawędź ma własne aSide, więc fałdy się rozchylają), białe klawisze osobno, guziki basów, kratka, narożniki i pasy.
+// Barwy tylko z listy CZESCI w grajkowie-widok.js, bo po nich części dostają materiał.
+function akordeonHd(put) {
+  const FA = 17, brzeg = (k) => { const big = k % 2 === 0, a = big ? 0.094 : 0.081, b = big ? 0.168 : 0.153, c = 0.014; return [[a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c], [-a + c, -b], [a - c, -b], [a, -b + c]]; }, P = [], N = [], K = [], U = [], n = 2 * FA, C = ['#e4ddcc', '#5d1620'].map((h) => new THREE.Color(h)), z = (u) => u * 0.17;
+  for (let k = 0; k < n; k++) { const u = [k, k + 1].map((q) => (q / n) * 2 - 1), A = brzeg(k), B = brzeg(k + 1), c = C[k % 4 < 2 ? 1 : 0]; for (let j = 0; j < 8; j++) { const i = (j + 1) % 8, q = [[A[j], 0], [A[i], 0], [B[i], 1], [B[j], 1]], v = ([p, e]) => new THREE.Vector3(p[0], p[1], z(u[e])), m = v(q[1]).sub(v(q[0])).cross(v(q[3]).sub(v(q[0]))).normalize(), o = m.x * (A[j][0] + A[i][0]) + m.y * (A[j][1] + A[i][1]) < 0; if (o) m.negate(); for (const w of o ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { const [p, e] = q[w]; P.push(p[0], p[1], -u[e] * 0.07); N.push(m.x, m.y, m.z); K.push(c.r, c.g, c.b); U.push(u[e]); } } } // −0,07 chowa końce w skrzynkach przy każdym rozwarciu
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); put(g, 0); g.setAttribute('aSide', new THREE.Float32BufferAttribute(U, 1));
+  for (let i = 0; i < 16; i++) put(col(box(0.002, 0.0012, 0.03, 0.1105, -0.16 + i * 0.0213, 0.035), '#17181a'), 1); // szpary między białymi klawiszami
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) put(col(cyl(0.0042, 0.0045, 0.005, 10, 0, 0, 0).rotateZ(-Math.PI / 2).translate(0.102, -0.13 + i * 0.0225 + r * 0.004, -0.004 + r * 0.0125), '#f1efe6'), -1); // guziki basów
+  for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) put(col(box(0.003, 0.05, 0.0022, 0.1005, 0.15, -s * 0.03 - 0.03 + i * 0.01), '#c9b48c'), s); for (const y of [-1, 1]) for (const x of [-1, 1]) put(col(box(0.026, 0.026, 0.103, x * 0.0885, y * 0.1685, -s * 0.03), '#c9b48c'), s); // kratka i okucia
+    put(col(sweep([[-0.1, 0.15, -s * 0.03], [-0.15, 0.1, -s * 0.03], [-0.165, 0, -s * 0.03], [-0.15, -0.1, -s * 0.03], [-0.1, -0.15, -s * 0.03]], flat(0.034, 0.004), { bend: 0.08, up: [0, 0, 1] }), '#17181a'), s); }
+}
 // Akordeon: skrzynki i miech rozsuwa uniform (połowa szerokości w metrach).
-export function accordion(open) {
+const akordeonG = () => {
   const parts = [], put = (g, side) => { const n = g.attributes.position.count; g.setAttribute('aSide', new THREE.BufferAttribute(new Float32Array(n).fill(side), 1)); parts.push(g); };
   for (const s of [-1, 1]) { put(col(box(0.2, 0.36, 0.1, 0, 0, -s * 0.03), '#8f1f2b'), s); put(col(box(0.21, 0.02, 0.104, 0, 0.12, -s * 0.03), '#c9b48c'), s); } put(col(box(0.05, 0.34, 0.03, 0.085, 0, 0.035), '#f1efe6'), 1); for (let i = 0; i < 9; i++) put(col(box(0.03, 0.012, 0.032, 0.1, -0.14 + i * 0.035, 0.036), '#17181a'), 1);
-  for (let i = 0; i < 9; i++) put(col(box(i % 2 ? 0.19 : 0.165, i % 2 ? 0.34 : 0.31, 0.022, 0, 0, 0), i % 2 ? '#e4ddcc' : '#5d1620'), ((i - 4) / 4) * 0.62);
+  if (isFine()) akordeonHd(put); else for (let i = 0; i < 9; i++) put(col(box(i % 2 ? 0.19 : 0.165, i % 2 ? 0.34 : 0.31, 0.022, 0, 0, 0), i % 2 ? '#e4ddcc' : '#5d1620'), ((i - 4) / 4) * 0.62);
+  return mergeGeometries(parts);
+};
+export function accordion(open) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.customProgramCacheKey = () => 'patelnia-akordeon'; m.onBeforeCompile = (sh) => { sh.uniforms.uOpen = open; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSide; uniform float uOpen;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.z += aSide * uOpen;'); };
-  return new THREE.Mesh(mergeGeometries(parts), m);
+  const A = new THREE.Mesh(akordeonG(), m); A.userData.make = akordeonG; return A;
 }
 
 export class Patelnia {

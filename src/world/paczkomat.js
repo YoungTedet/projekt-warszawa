@@ -1,19 +1,30 @@
 // Paczkomat OutPost: szafa, szyld i nadruk frontu (skrytki różnych wielkości, ekran). Układ skrytek jest jeden dla wszystkich; górną środkową otwiera scenka 183 (people/scenki-paczkomat.js, skrytka [0, 1,79], 0,44 × 0,3 m).
-// Geometria ma szerokość 1, bo furniture.js rozciąga ją do długości przedmiotu (2,4 m).
+// Szafa jest funkcją długości (furniture.js robi z niej wersję prostą i dokładną), a nadruk ma szerokość 1 i jest rozciągany do długości przedmiotu (2,4 m).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { paint, box } from './parts.js';
-import { made, withMaterial } from './przedmioty.js';
+import { paint, box, cyl, isFine } from './parts.js';
+import { made, mat, withMaterial } from './przedmioty.js';
 
 const L = 2.4, BOK = 0.44, GORA = 1.94, DOL = 0.1, LICO = 0.306, SKALA = 1024 / L, H = 2.02, SZYLD = 0.3; // m; SKALA = pikseli na metr
 // Wysokości skrytek od góry, kolumnami od lewej; 0 = panel z ekranem. Ostatnia w kolumnie bierze resztę.
 const KOLUMNY = [[0.41, 0.41, 0.2, 0.2, 0.2, 0.1, 0.1, 0.2], [0.2, 0.2, 0.2, 0.2, 0.41, 0.41, 0.2], [0.3, 0, 0.2, 0.2, 0.41], [0.1, 0.1, 0.1, 0.1, 0.2, 0.2, 0.41, 0.41, 0.2], [0.41, 0.2, 0.2, 0.2, 0.41, 0.41]], PANEL = 0.66;
 const CZARNY = [0.012, 0.013, 0.015], ZOLTY = [0.93, 0.56, 0.012];
-export const SZAFA = made('lakier', mergeGeometries([
-  paint(box(1, 2.05, 0.6, 0, 1.025, 0), ...CZARNY), ...[-1, 1].map((k) => paint(box(0.034, 2.0, 0.604, k * 0.4835, 1.03, 0), ...ZOLTY)), paint(box(0.915, 1.86, 0.004, 0, 1.02, 0.299), 0.4, 0.41, 0.42), // z daleka, gdy nadruku nie ma, widać szary front
-  paint(box(1, SZYLD + 0.04, 0.5, 0, 2.05 + SZYLD / 2, 0.05), ...CZARNY), paint(box(1.012, 0.035, 0.72, 0, 2.4, 0.05), 0.03), paint(box(0.96, 0.07, 0.5, 0, 0.02, 0), 0.05)]));
+export const szafa = (W) => made('lakier', mergeGeometries([
+  paint(box(W, 2.05, 0.6, 0, 1.025, 0), ...CZARNY), ...[-1, 1].map((k) => paint(box(0.034 * W, 2.0, 0.604, k * 0.4835 * W, 1.03, 0), ...ZOLTY)), paint(box(0.915 * W, 1.86, 0.004, 0, 1.02, 0.299), 0.4, 0.41, 0.42), // z daleka, gdy nadruku nie ma, widać szary front
+  paint(box(W, SZYLD + 0.04, 0.5, 0, 2.05 + SZYLD / 2, 0.05), ...CZARNY), paint(box(1.012 * W, 0.035, 0.72, 0, 2.4, 0.05), 0.03), paint(box(0.96 * W, 0.07, 0.5, 0, 0.02, 0), 0.05), paint(box(0.94 * W, 0.012, 0.05, 0, 2.3765, 0.36), 3, 2.9, 2.6), ...(isFine() ? okucia(W) : [])])); // na końcu listwa świetlna pod daszkiem
 
 const pole = (w, h, u0, v0, u1, v1) => { const g = new THREE.PlaneGeometry(w, h), a = g.attributes.uv; for (let i = 0; i < 4; i++) a.setXY(i, a.getX(i) ? u1 : u0, a.getY(i) ? v1 : v0); return g; };
+// Z bliska: uszczelki między drzwiczkami, guziki zamków tam, gdzie są na nadruku, ramka ekranu, czytnik, kamera, zawiasy z boku. Nic nie wystaje poza 0,312 m przy skrytkach, bo tam otwiera się scenka 183 (LICO 0,31).
+function okucia(W) {
+  const k = W / L, l = [], guma = mat('guma', 0.02), y0 = LICO + 0.0015;
+  KOLUMNY.forEach((K, i) => { const x = (-2.5 * BOK + (i + 0.5) * BOK) * k; let y = GORA; l.push(paint(box(0.006, GORA - DOL, 0.003, x - (BOK / 2) * k, (GORA + DOL) / 2, y0), ...guma)); if (i === 4) l.push(paint(box(0.006, GORA - DOL, 0.003, x + (BOK / 2) * k, (GORA + DOL) / 2, y0), ...guma));
+    K.forEach((h0, j) => { const h = h0 || PANEL, dol = j === K.length - 1 ? DOL : y - h, sr = (y + dol) / 2; l.push(paint(box(BOK * k - 0.006, 0.005, 0.003, x, dol, y0), ...guma)); if (h0) l.push(paint(cyl(0.0095, 0.0095, 0.004, 14, 0, 0, 0).rotateX(Math.PI / 2).translate(x + (BOK / 2 - 15 / SKALA) * k, sr, LICO + 0.0025), ...mat('stal', 0.32)));
+      else { const ew = (BOK - 56 / SKALA) * k, eh = 118 / SKALA, ey = y - 46 / SKALA - eh / 2, r = 0.014, ram = mat('plastik', 0.02); for (const s of [-1, 1]) l.push(paint(box(ew + 2 * r, r, 0.016, x, ey + s * (eh / 2 + r / 2), LICO + 0.006), ...ram), paint(box(r, eh, 0.016, x + s * (ew / 2 + r / 2), ey, LICO + 0.006), ...ram)); l.push(paint(box(ew + 0.05, 0.008, 0.05, x, ey + eh / 2 + r + 0.006, LICO + 0.02), ...ram)); // daszek nad ekranem
+        const cx = x + (-BOK / 2 + 55 / SKALA) * k, cy = ey - eh / 2 - 56 / SKALA; for (const s of [-1, 1]) l.push(paint(box(0.006, 0.17, 0.014, cx + s * 0.071 * k, cy, LICO + 0.005), ...ram)); l.push(paint(box(0.148 * k, 0.006, 0.014, cx, cy + 0.0875, LICO + 0.005), ...ram), paint(cyl(0.007, 0.0085, 0.006, 16, 0, 0, 0).rotateX(Math.PI / 2).translate(x, y - 36 / SKALA, LICO + 0.002), ...mat('plastik', 0.01))); }
+      y = dol; }); });
+  for (const s of [-1, 1]) { for (const y of [0.45, 1.1, 1.75]) l.push(paint(box(0.006, 0.09, 0.03, s * (W / 2 + 0.0025), y, 0.24), ...mat('stal', 0.3))); for (let i = 0; i < 6; i++) l.push(paint(box(0.004, 0.008, 0.2, s * (W / 2 + 0.0035), 0.28 + i * 0.024, -0.1), 0.004)); for (const z of [-0.2, 0.2]) l.push(paint(cyl(0.025, 0.03, 0.02, 14, s * (W / 2 - 0.12), 0.01, z), ...mat('stal', 0.3))); } // zawiasy, kratka wentylacji, stopki
+  return l;
+}
 const V = (px) => 1 - px / 1024, SY = 868, SH = SZYLD * SKALA; // szyld leży na atlasie pod frontem
 // Nadruk ma białą barwę wierzchołków z kodem lakieru, więc blacha pod farbą ma tę samą fakturę co szafa.
 const bialy = (g) => { g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return made('lakier', g); };

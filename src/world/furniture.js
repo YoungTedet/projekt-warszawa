@@ -9,7 +9,7 @@ import { made, mat, withMaterial } from './przedmioty.js';
 import { wallMaterial } from './surface.js';
 import { worldUniforms } from './shared.js';
 import { cafeMaterial } from './tkaniny.js';
-import { SZAFA, NADRUK, nadrukMaterial } from './paczkomat.js';
+import { szafa, NADRUK, nadrukMaterial } from './paczkomat.js';
 import { STYLE, cafeSet, cafeCanopy } from './ogrodek.js';
 
 const { PI, sin, cos } = Math, S2 = [-1, 1], screw = (x, y, z, axis = 'y', r = 0.008) => { const g = cyl(r, r * 1.1, 0.005, 8, 0, 0, 0); if (axis === 'x') g.rotateZ(PI / 2); if (axis === 'z') g.rotateX(PI / 2); return paint(g.translate(x, y, z), ...mat('stal', 0.45)); };
@@ -67,7 +67,6 @@ const shelter = () => { // tył w osi x, dach w stronę +z; szyby osobno (GLASS)
 const rack = () => { const C = [0.5, 0.52, 0.54]; return made('ocynk', mergeGeometries(isFine() // stojak rowerowy: gięta rura na dwóch stopach
   ? [paint(pipe([[-0.4, 0.006, 0], [-0.4, 0.79, 0], [0.4, 0.79, 0], [0.4, 0.006, 0]], 0.0245, 0.14, 20), ...C), paint(pipe([[-0.4, 0.34, 0], [0.4, 0.34, 0]], 0.014), ...C), ...S2.flatMap((k) => [paint(cyl(0.075, 0.078, 0.009, 24, k * 0.4, 0.0045, 0), ...C), ...[0, 1, 2, 3].map((q) => screw(k * 0.4 + cos((q + 0.5) * PI / 2) * 0.055, 0.0105, sin((q + 0.5) * PI / 2) * 0.055))])]
   : [...[-0.4, 0.4].map((x) => paint(box(0.045, 0.78, 0.045, x, 0.39, 0), ...C)), paint(box(0.845, 0.045, 0.045, 0, 0.79, 0), ...C)])); };
-const locker = (L) => SZAFA.clone().scale(L, 1, 1);
 const kiosk = (L) => { // przeszklony z trzech stron, z tyłu żaluzja i drzwi
   const f = isFine(), K = [0.13, 0.16, 0.165], out = [paint(box(L, 0.55, 2.1, 0, 0.275, 0), 0.10, 0.12, 0.125), paint(box(0.98 * L, 1.6, 2.04, 0, 1.35, 0), ...mat('zwykly', 0.035, 0.045, 0.05)), paint(box(1.07 * L, 0.34, 2.35, 0, 2.32, 0.06), ...K), paint(box(1.09 * L, 0.05, 2.41, 0, 2.52, 0.06), 0.30, 0.31, 0.31), paint(box(0.9 * L, 0.16, 0.02, 0, 2.32, 1.24), 3, 2.9, 2.6),
     ...[-0.485, 0.485].flatMap((x) => [-1.02, 1.02].map((z) => paint(box(0.098, 1.62, 0.09, x * L, 1.35, z), ...K))), ...[-0.2, 0.2].map((x) => paint(box(0.045, 1.6, 0.05, x * L, 1.35, 1.03), ...K)), paint(box(1.02 * L, 0.05, 0.4, 0, 0.98, 1.16), 0.45, 0.46, 0.46),
@@ -100,7 +99,7 @@ const bin = () => { // kosz uliczny: walec z daszkiem na czterech wspornikach
 const ledge = (L) => made('beton', mergeGeometries([paint(box(L, 0.40, 0.68, 0, 0.2, 0), ...STONE), paint(box(L, 0.025, 0.7, 0, 0.4075, 0), 0.48, 0.47, 0.46), ...[-0.34, 0.34].map((z) => paint(box(L, 0.035, 0.03, 0, 0.405, z), ...mat('stal', 0.75, 0.68, 0.45)))]));
 const rail = (L) => { const f = isFine(), n = f ? Math.max(3, Math.round(L / 2) + 1) : 3; return made('lakier', mergeGeometries([paint(f ? softBox(L, 0.06, 0.06, 0.007, 2).translate(0, 0.37, 0) : box(L, 0.06, 0.06, 0, 0.37, 0), 0.72, 0.16, 0.1), ...Array.from({ length: n }, (_, i) => (-0.46 + (0.92 * i) / (n - 1)) * L).flatMap((x) => [paint(box(0.045, 0.34, 0.045, x, 0.17, 0), 0.3, 0.3, 0.32), paint(box(0.16, 0.012, 0.3, x, 0.006, 0), 0.3, 0.3, 0.32), ...(f ? [-0.11, 0.11].map((z) => screw(x, 0.015, z, 'y', 0.011)) : [])])])); };
 // Model danego przedmiotu: długość w metrach albo wariant. Bez wpisu typ rysuje street.js.
-const MODEL = { [PROP.LEDGE]: ledge, [PROP.RAIL]: rail, [PROP.BOLLARD]: bollard, [PROP.COLUMN]: column, [PROP.SHELTER]: shelter, [PROP.RACK]: rack, [PROP.LOCKER]: locker, [PROP.KIOSK]: kiosk, [PROP.POST]: post, [PROP.BILLBOARD]: billboard, [PROP.BIN]: bin };
+const MODEL = { [PROP.LEDGE]: ledge, [PROP.RAIL]: rail, [PROP.BOLLARD]: bollard, [PROP.COLUMN]: column, [PROP.SHELTER]: shelter, [PROP.RACK]: rack, [PROP.LOCKER]: szafa, [PROP.KIOSK]: kiosk, [PROP.POST]: post, [PROP.BILLBOARD]: billboard, [PROP.BIN]: bin };
 const GLASS = mergeGeometries([new THREE.BoxGeometry(3.94, 1.70, 0.012).translate(0, 1.18, 0), new THREE.BoxGeometry(4.26, 0.014, 1.66).translate(0, 2.49, 0.71), new THREE.BoxGeometry(0.012, 1.70, 1.0).translate(-2, 1.18, 0.55)]);
 const glassMaterial = new THREE.MeshLambertMaterial({ color: '#9fc0c4', transparent: true, opacity: 0.22, depthWrite: false });
 const CLOTH = ['#e9e2d0', '#e9e2d0', '#a63c34', '#3d6b57', '#d9a441'].map((c) => new THREE.Color(c));

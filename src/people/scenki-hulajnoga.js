@@ -1,10 +1,10 @@
 // Scenka 204: chłopak z fryzurą „na brokuła” na dużej hulajnodze, dziadek i wnuczka. Przebieg zdarzenia i ruch hulajnogi liczy `Zdarzenie` w data/scenki.js, tu jest wygląd.
 // Wymiary podestu i kierownicy są takie jak w hulajnodze z traffic/models.js, bo do nich pasuje ruch `scoot`.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { paint, box, cyl, propMaterial } from '../world/parts.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paint, box, cyl, isFine, turned, sweep, pipe, flat, arc } from '../world/parts.js';
 import { mat, made } from '../world/przedmioty.js';
-import { noszone } from './scenki-material.js';
+import { siatka, noszone } from './scenki-material.js';
 import { Zdarzenie, naSwiat, gest } from '../data/scenki.js';
 import { BONE } from './rig.js';
 import { wrap } from './dog-rig.js';
@@ -17,28 +17,38 @@ import { ubierz } from './scenki-wyglad.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => v * v * (3 - 2 * v), KOLO = 0.125, LEAP = 0.9;
 const c3 = (s) => new THREE.Color(s).toArray();
-function rura(a, b, r, kolor, n = 10) { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), g = new THREE.CylinderGeometry(r, r, d.length(), n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); const m = A.addScaledVector(d, 0.5); g.translate(m.x, m.y, m.z); return paint(g, ...kolor); }
+function rura(a, b, r, kolor, n = isFine() ? 20 : 10) { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), g = new THREE.CylinderGeometry(r, r, d.length(), n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); const m = A.addScaledVector(d, 0.5); g.translate(m.x, m.y, m.z); return paint(g, ...kolor); }
 // Rama: grube opony, wahacze, szeroki podest, dwie rury kolumny, wyświetlacz. Bez logo.
 function rama() {
   const czarny = c3('#17181b'), guma = mat('guma', '#0d0d0e'), akcent = c3('#d4471f'), stal = mat('stal', '#6c7076'), l = [paint(box(0.62, 0.075, 0.23, -0.06, 0.15, 0), ...czarny), paint(box(0.56, 0.006, 0.2, -0.07, 0.19, 0), ...guma), paint(box(0.5, 0.02, 0.236, -0.06, 0.135, 0), ...akcent), paint(box(0.16, 0.02, 0.1, -0.46, 0.27, 0), ...czarny), paint(box(0.012, 0.03, 0.09, -0.545, 0.26, 0), ...mat('plastik', '#b3130f'))];
   for (const z of [-0.075, 0.075]) l.push(rura([-0.3, 0.16, z], [-0.52, KOLO, z], 0.018, stal), rura([0.42, 0.33, z * 0.9], [0.5, KOLO, z], 0.02, akcent)); // wahacz i widelec
   l.push(rura([0.22, 0.17, 0], [0.43, 0.33, 0], 0.034, czarny), rura([0.455, 0.3, 0], [0.375, 1.14, 0], 0.026, czarny), rura([0.375, 1.15, -0.3], [0.375, 1.15, 0.3], 0.014, czarny), rura([0.375, 1.15, 0.18], [0.375, 1.15, 0.31], 0.019, guma), rura([0.375, 1.15, -0.31], [0.375, 1.15, -0.18], 0.019, guma), paint(box(0.06, 0.035, 0.09, 0.4, 1.175, 0), ...mat('plastik', '#17181b')), paint(box(0.05, 0.06, 0.075, 0.475, 0.62, 0), ...mat('plastik', '#f1efe4')));
+  if (isFine()) {
+    const plast = mat('plastik', '#17181b'), P = (l, r, k = plast) => paint(pipe(l, r), ...k), sruba = (x, y, z, r = 0.007) => paint(cyl(r, r, 0.006, 10, 0, 0, 0).rotateX(Math.PI / 2).translate(x, y, z), ...stal);
+    for (let i = 0; i < 9; i++) l.push(paint(box(0.036, 0.003, 0.17, -0.31 + i * 0.06, 0.1935, 0), ...guma)); // żłobiona guma podestu
+    for (const [x, a, b] of [[-0.52, 0.5, 2.5], [0.5, 0.75, 2.3]]) l.push(paint(sweep(arc(a, b, 12, (c, s) => [x + c * 0.142, KOLO + s * 0.142, 0]), flat(0.005, 0.1, 0.002), { up: [0, 1, 0] }), ...plast)); // błotniki
+    for (const z of [-1, 1]) { l.push(P([[0.385, 1.148, z * 0.13], [0.43, 1.142, z * 0.17], [0.435, 1.138, z * 0.27]], 0.0055, stal), P([[0.385, 1.152, z * 0.13], [0.46, 1.1, z * 0.07], [0.478, 0.75, z * 0.03], [0.5, 0.4, z * 0.05], [0.5, 0.2, z * 0.06]], 0.0032), paint(cyl(0.021, 0.021, 0.008, 18, 0, 0, 0).rotateX(Math.PI / 2).translate(0.375, 1.15, z * 0.309), ...plast)); for (const x of [-0.52, 0.5]) l.push(sruba(x, KOLO, z * 0.094, 0.011)); for (const x of [-0.3, 0.42]) l.push(sruba(x, x < 0 ? 0.16 : 0.33, z * 0.09)); }
+    l.push(P([[-0.12, 0.12, 0.11], [-0.2, 0.05, 0.15], [-0.25, 0.045, 0.16]], 0.008, stal)); // nóżka złożona wzdłuż podestu
+    l.push(paint(cyl(0.034, 0.034, 0.03, 24, 0.425, 0.52, 0), ...stal), paint(box(0.02, 0.075, 0.024, 0.395, 0.53, 0), ...akcent), paint(box(0.05, 0.004, 0.072, 0.4, 1.1935, 0), ...mat('zwykly', 0.02, 0.05, 0.06)), paint(turned([[0, 0], [0.026, 0], [0.027, 0.01], [0.018, 0.024], [0, 0.028]], 24).translate(0.375, 1.164, -0.13), ...stal), paint(cyl(0.024, 0.024, 0.008, 24, 0, 0, 0).rotateZ(Math.PI / 2).translate(0.502, 0.62, 0), ...mat('plastik', '#fffdf2')));
+  }
   return made('lakier', mergeGeometries(l.map((g) => (g.index ? g.toNonIndexed() : g))));
 }
-function kolo() { const l = [paint(new THREE.TorusGeometry(KOLO - 0.042, 0.042, 12, 28), ...mat('guma', '#0d0d0e')), paint(cyl(0.062, 0.062, 0.07, 18, 0, 0, 0).rotateX(Math.PI / 2), ...mat('stal', '#5d6167'))]; for (let i = 0; i < 5; i++) l.push(paint(box(0.012, 0.05, 0.076, 0, 0.032, 0).rotateZ((i * 2 * Math.PI) / 5), ...mat('lakier', '#17181b'))); return mergeGeometries(l.map((g) => g.toNonIndexed())); }
+function kolo() { const f = isFine(), l = [paint(new THREE.TorusGeometry(KOLO - 0.042, 0.042, f ? 18 : 12, f ? 56 : 28), ...mat('guma', '#0d0d0e')), paint(cyl(0.062, 0.062, 0.07, 18, 0, 0, 0).rotateX(Math.PI / 2), ...mat('stal', '#5d6167'))]; for (let i = 0; i < 5; i++) l.push(paint(box(0.012, 0.05, 0.076, 0, 0.032, 0).rotateZ((i * 2 * Math.PI) / 5), ...mat('lakier', '#17181b')));
+  if (f) { for (let i = 0; i < 30; i++) for (const s of [-1, 1]) l.push(paint(box(0.013, 0.004, 0.026, 0, KOLO - 0.0005, s * 0.0135).rotateZ(((i + (s > 0 ? 0.5 : 0)) * 2 * Math.PI) / 30), ...mat('guma', '#0d0d0e'))); // klocki bieżnika
+    l.push(paint(turned([[0.02, -0.001], [0.058, -0.001], [0.058, 0.001], [0.02, 0.001], [0.02, -0.001]], 40).rotateX(Math.PI / 2).translate(0, 0, 0.046), ...mat('stal', 0.6))); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) l.push(paint(cyl(0.005, 0.005, 0.006, 8, 0, 0, 0).rotateX(Math.PI / 2).translate(Math.cos(i * 1.2566) * 0.042, Math.sin(i * 1.2566) * 0.042, s * 0.037), ...mat('stal', 0.35))); }
+  return mergeGeometries(l.map((g) => (g.index ? g.toNonIndexed() : g))); }
 // Brokuł: wysoka czapa loków, szersza od głowy, nad krótko obciętymi bokami. Środek układu = środek czaszki (y = 1,635 m), +x = twarz; czoło siatki m20 kończy się na x ≈ 0,12, czubek na y ≈ 0,147.
 function brokul(kolor) {
-  const l = [], C = new THREE.Color(kolor); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, kula = (x, y, z, R, q, i) => { const g = new THREE.IcosahedronGeometry(R, 2), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const a = P.getX(k) / R, b = P.getY(k) / R, c = P.getZ(k) / R, w = 1 + 0.13 * Math.sin(a * 5 + i) * Math.sin(b * 5 + i * 2) + 0.09 * Math.sin(c * 9 + a * 6 + i * 3); P.setXYZ(k, P.getX(k) * w, P.getY(k) * w, P.getZ(k) * w); } g.computeVertexNormals(); g.translate(x, y, z); l.push(paint(g, C.r * q, C.g * q, C.b * q)); };
+  const l = [], C = new THREE.Color(kolor); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, kula = (x, y, z, R, q, i) => { let g = new THREE.IcosahedronGeometry(R, 2); if (isFine()) { g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g, 1e-5); } /* wspólne wierzchołki = gładkie loki */ const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const a = P.getX(k) / R, b = P.getY(k) / R, c = P.getZ(k) / R, w = 1 + 0.13 * Math.sin(a * 5 + i) * Math.sin(b * 5 + i * 2) + 0.09 * Math.sin(c * 9 + a * 6 + i * 3); P.setXYZ(k, P.getX(k) * w, P.getY(k) * w, P.getZ(k) * w); } g.computeVertexNormals(); g.translate(x, y, z); l.push(paint(g, C.r * q, C.g * q, C.b * q)); };
   kula(0.012, 0.1, 0, 0.108, 0.55, 1); // ciemny środek, żeby między lokami nie było widać czaszki
   for (let i = 0; i < 120; i++) { const t = Math.sqrt((i + 0.5) / 120), a = i * 2.39996, up = Math.sqrt(1 - t * t * 0.86), g = 0.92 + r() * 0.16; kula(0.022 + Math.cos(a) * t * 0.146 * g, 0.045 + up * 0.165 * g, Math.sin(a) * t * 0.138 * g, 0.026 + r() * 0.014, 0.55 + 0.55 * up + r() * 0.4, i); }
   return mergeGeometries(l.map((g) => (g.index ? g.toNonIndexed() : g)));
 }
-const siatka = (g, name) => { const m = new THREE.Mesh(g, propMaterial); m.castShadow = m.receiveShadow = true; m.name = name; return m; };
 
 export class Hulajnoga {
   constructor(scene, s) {
-    this.s = s; this.Z = new Zdarzenie(s.S); this.P = this.Z.P; const G = (this.group = new THREE.Group()); G.name = 'kukiriniarz'; G.userData.place = 'up'; this.kola = [-0.52, 0.5].map((x) => { const k = noszone(siatka(this.kg ??= kolo(), 'koło')); k.position.set(x, KOLO, 0); G.add(k); return k; }); G.add(siatka(rama(), 'hulajnoga')); G.rotation.order = 'YXZ';
-    this.wlosy = siatka(brokul(s.S.osoby[0].opt.hair), 'brokuł'); this.wlosy.matrixAutoUpdate = false; scene.add(G, this.wlosy); G.visible = this.wlosy.visible = false; this.M = new THREE.Matrix4(); this.O = new THREE.Matrix4(); this.obrot = 0; this.goscie = s.osoby.map((a, i) => ({ id: -1, spot: true, host: a, live: true, gap: 0, x: 1e6, y: 0, z: 1e6, v: 0, ang: 0, r: i ? 0.34 : 0.5, go: false, straszy: i ? null : 'hulajnoga' })); this.reset();
+    this.s = s; this.Z = new Zdarzenie(s.S); this.P = this.Z.P; const G = (this.group = new THREE.Group()); G.name = 'kukiriniarz'; G.userData.place = 'up'; this.kola = [-0.52, 0.5].map((x) => { const k = noszone(siatka(kolo, 'koło')); k.position.set(x, KOLO, 0); G.add(k); return k; }); G.add(siatka(rama, 'hulajnoga', 20)); G.rotation.order = 'YXZ';
+    this.wlosy = siatka(() => brokul(s.S.osoby[0].opt.hair), 'brokuł'); this.wlosy.matrixAutoUpdate = false; scene.add(G, this.wlosy); G.visible = this.wlosy.visible = false; this.M = new THREE.Matrix4(); this.O = new THREE.Matrix4(); this.obrot = 0; this.goscie = s.osoby.map((a, i) => ({ id: -1, spot: true, host: a, live: true, gap: 0, x: 1e6, y: 0, z: 1e6, v: 0, ang: 0, r: i ? 0.34 : 0.5, go: false, straszy: i ? null : 'hulajnoga' })); this.reset();
   }
   reset() { this.Z.reset(); this.stan = null; }
   get faza() { return this.Z.faza; }
@@ -84,8 +94,8 @@ export class Hulajnoga {
 export class WMiescie {
   constructor(scene, sim, a, osoba, podglad) {
     this.sim = sim; this.a = a; this.b = a.b; this.podglad = podglad; this.K = new Krazenie(sim, this.b); this.K.wlacz(); this.M = new THREE.Matrix4(); this.O = new THREE.Matrix4(); this.E = new THREE.Euler(); this.V = new THREE.Vector3(); this.T = new THREE.Matrix4().makeTranslation(0, 1.635, 0);
-    const G = (this.group = new THREE.Group()); G.name = 'kukiriniarz w mieście'; G.userData.place = 'up'; G.rotation.order = 'YXZ'; const kg = kolo(); this.kola = [-0.52, 0.5].map((x) => { const k = noszone(siatka(kg, 'koło')); k.position.set(x, KOLO, 0); G.add(k); return k; }); G.add(siatka(rama(), 'hulajnoga'));
-    this.wlosy = siatka(brokul(osoba.opt.hair), 'brokuł'); this.wlosy.matrixAutoUpdate = false; scene.add(G, this.wlosy); this.osoba = osoba; if (podglad) { this.K.cd = 4; this.postaw = true; }
+    const G = (this.group = new THREE.Group()); G.name = 'kukiriniarz w mieście'; G.userData.place = 'up'; G.rotation.order = 'YXZ'; this.kola = [-0.52, 0.5].map((x) => { const k = noszone(siatka(kolo, 'koło')); k.position.set(x, KOLO, 0); G.add(k); return k; }); G.add(siatka(rama, 'hulajnoga', 20));
+    this.wlosy = siatka(() => brokul(osoba.opt.hair), 'brokuł'); this.wlosy.matrixAutoUpdate = false; scene.add(G, this.wlosy); this.osoba = osoba; if (podglad) { this.K.cd = 4; this.postaw = true; }
   }
   // Na drogę rowerową blisko gracza, najlepiej taką, przy której ktoś chodzi.
   blisko(C) { const q = {}, b = this.b; let best = null, top = 1e9; for (const e of this.sim.lanes) if (e.length > 25) for (let u = 4; u < e.length - 18; u += 6) { e.point(u, e.off, q); const d = Math.abs(Math.hypot(q.x - C.x, q.z - C.z) - 22); if (d < top) { top = d; best = [e, u]; } } if (!best || top > 60) return; const [e, u] = best; e.point(u, e.off, q); Object.assign(b, { edge: e, s: u, x: q.x, z: q.z, ang: q.ang, v: 3, off: e.off, next: this.sim.nextLane(e), stuck: 0, onRoad: false }); }
