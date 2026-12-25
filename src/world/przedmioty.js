@@ -95,7 +95,7 @@ const COLOR = `#include <color_fragment>
     if (id == ${ID.drewno}) { float old = smoothstep(0.35, 0.75, nVal(oP.xz * 2.3 + float(lot) * 5.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.40, 0.40, 0.20))), 0.40 * old); } // drewno na dworze szarzeje płatami
     diffuseColor.rgb *= k; }`;
 // Połysk: niebo i słońce odbite w lakierze, stali i plastiku. Bez tego metal i drewno różniłyby się tylko barwą.
-const SHINE = `if (oSmooth > 0.02) { vec3 V = normalize(cameraPosition - kwP), R = reflect(-V, kwN); float g = min(oSmooth, 1.), f = oBare + (1. - oBare) * pow(1. - max(dot(kwN, V), 0.), 5.) * g, soft = mix(0.9, 0.12, g);
+export const SHINE = `if (oSmooth > 0.02) { vec3 V = normalize(cameraPosition - kwP), R = reflect(-V, kwN); float g = min(oSmooth, 1.), f = oBare + (1. - oBare) * pow(1. - max(dot(kwN, V), 0.), 5.) * g, soft = mix(0.9, 0.12, g);
     vec3 around = mix(uSkyLow * 0.30, mix(uSkyLow, uSkyTop, smoothstep(0., 0.7, R.y)), smoothstep(-soft, soft, R.y)); outgoingLight += around * kwSky * f * g * (oBare > 0.1 ? diffuseColor.rgb * 1.6 : vec3(1.));
     #if NUM_DIR_LIGHTS > 0
       float p = exp2(2. + 6. * g); outgoingLight += directLight.color * f * g * (p + 8.) * 0.0398 * pow(max(dot(geometryNormal, normalize(directLight.direction + geometryViewDir)), 0.), p) * max(dot(geometryNormal, directLight.direction), 0.);
