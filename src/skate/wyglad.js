@@ -48,7 +48,7 @@ function material(U) {
 export function unpack(buf) {
   const n = new DataView(buf).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n, g = new THREE.BufferGeometry(), A = { f: Float32Array, i16: Int16Array, i8: Int8Array, u8: Uint8Array, u16: Uint16Array };
   for (const [name, [type, offset, size, norm]] of Object.entries(info.at)) g.setAttribute(name, new THREE.BufferAttribute(new A[type](buf, at + offset, info.v * size), size, !!norm));
-  g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, at + info.idx, info.i), 1)); return { info, g };
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, at + info.idx, info.i), 1)); g.setDrawRange(0, info.blisko ?? info.i); return { info, g }; // za trójkątami z bliska leży prostsza wersja na daleko
 }
 
 // To samo, co Solo z human.js: `mesh`, `data`, `tex`, `pose(P)`. Do tego `touchPoints` dla gleby i `update(dt)` dla kabla.
@@ -58,6 +58,7 @@ export class Skater {
     const U = this.uniforms = { tBones: { value: this.tex }, uTall: { value: info.tall ?? 1 }, uFist: { value: new THREE.Vector2() }, uKabel: { value: this.kabel?.points ?? Array.from({ length: PUNKTY }, () => new THREE.Vector3()) }, uSkora: { value: new THREE.Color(...(info.skora ?? [1, 1, 1])) }, uLamps: worldUniforms.uLamps, tTkaniny: { value: maps.tTkaniny ?? null }, uTkanina: { value: info.tkanina ?? 9 } };
     for (const k of ['tGlowa', 'tCialo', 'tUbior', 'tWlosy', 'tGlowaN', 'tUbiorN']) U[k] = { value: maps[k] ?? null };
     const { m, d } = material(U); this.mesh = new THREE.Mesh(g, m); this.mesh.customDepthMaterial = d; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.name = `skater ${info.id}`;
+    this.mesh.onBeforeRender = (r, s, cam) => { if (!info.blisko) return; const e = cam.matrixWorld.elements, w = this.mesh.matrixWorld.elements, far = Math.hypot(e[12] - w[12], e[13] - w[13] - 1, e[14] - w[14]) > (this.far ? 11 : 12); if (far !== this.far) this.far = far; if (far) g.setDrawRange(info.blisko, info.i - info.blisko); else g.setDrawRange(0, info.blisko); };
     // Zgodność z Solo: iFx.array[0] niesie zaciśnięcie dłoni (+4 obie, +8 prawa).
     const fig = this; this.grip = [0, 0]; this.mesh.iFx = { array: new Float32Array(4), set needsUpdate(v) { const k = Math.floor(this.array[0] / 4); fig.grip = k & 1 ? [1, 1] : k & 2 ? [0, 1] : [0, 0]; } };
   }

@@ -10,7 +10,7 @@ export function angles(D) {
 }
 
 export function skinCheck(geometry) {
-  const { position: p, aSkin: s, aMat: m, aMeta: M, aBone: B, aWeight: Wt } = geometry.attributes, idx = geometry.index.array, V = [], at = new Map();
+  const { position: p, aSkin: s, aMat: m, aMeta: M, aBone: B, aWeight: Wt } = geometry.attributes, idx = geometry.index.array.subarray(0, geometry.drawRange?.count < Infinity ? geometry.drawRange.count : undefined), V = [], at = new Map();
   if (M) { // siatka z wyglad.js: do czterech kości na wierzchołek; ręka = skóra dłoni i nadgarstka oraz walec łokcia i przedramienia ukryty w rękawie
     for (let i = 0; i < p.count; i++) {
       const g = M.getX(i), k = [0, 1, 2, 3].map((j) => [B.getComponent(i, j), Wt.getComponent(i, j)]).filter((q) => q[1] > 0.004), arm = k.reduce((q, [b, w]) => q + (b >= 4 && b <= 9 ? w : 0), 0), x = p.getX(i), y = p.getY(i), z = p.getZ(i), leg = k.some(([b, w]) => b >= 10 && w > 0.1); if (g > 2 || leg || (g === 2 && k[0][0] === 3) || (g === 0 && y > 1.56)) continue;

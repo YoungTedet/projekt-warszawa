@@ -24,9 +24,10 @@ export class Postoj {
   }
 }
 // Tor deski w układzie postaci (x przód, z wzdłuż deski): od ziemi łukiem przed ciałem nad głowę, w drugiej połowie obrót kółkami do góry.
-export const raise = (u, y0) => { const e = ease(u), arc = Math.sin(Math.PI * clamp(u)); return { at: [SIDE * e + 0.04 * e + 0.2 * arc, y0 + (1.9 - y0) * e, 0], roll: Math.PI * ease(clamp((u - 0.25) / 0.6)), tip: 0.09 * e }; };
+const TOP = 1.93; // m: osie deski nad ziemią; blat wypada tuż nad włosami (przy lekko ugiętych kolanach sięgają 1,79)
+export const raise = (u, y0) => { const e = ease(u), arc = Math.sin(Math.PI * clamp(u)); return { at: [SIDE * e + 0.04 * e + 0.2 * arc, y0 + (TOP - y0) * e, 0], roll: Math.PI * ease(clamp((u - 0.25) / 0.6)), tip: 0.09 * e }; };
 // Ciało nad głową: stopy na szerokość bioder, lekki skręt, wzrok w bok; bend = przykucnięcie po deskę.
-export const body = (q, T) => { const s = 0.012 * Math.sin(T * 1.3), low = q.bend, e = ease(q.lift); return { hip: [SIDE + 0.02 - 0.1 * low + s * 0.5, 0.925 - 0.47 * low, 0.02 + s], pelvis: [0.05 * e, 0.7 * low, 0.02 * e], spine: [0.05 * e, 0.46 * low - 0.03 * e, 0], chest: [0.08 * e, 0.36 * low - 0.05 * e, -0.03 * e], look: [0.7 * e, 0.75 * low - 0.08 * e, 0.05 * e] }; };
-// Nadgarstki przy końcach blatu, w układzie deski.
-export const ENDS = [[0, 0.1, -0.36], [0, 0.1, 0.36]];
+export const body = (q, T) => { const s = 0.012 * Math.sin(T * 1.3), low = q.bend, e = ease(q.lift); return { hip: [SIDE + 0.02 - 0.1 * low + s * 0.5, 0.925 - 0.47 * low - 0.03 * e, 0.02 + s], pelvis: [0.05 * e, 0.7 * low, 0.02 * e], spine: [0.05 * e, 0.46 * low - 0.03 * e, 0], chest: [0.08 * e, 0.36 * low - 0.05 * e, -0.03 * e], look: [0.7 * e, 0.75 * low + -0.08 * e, 0.05 * e] }; };
+// Nadgarstki przy końcach blatu, w układzie deski; UNDER: nad głową dłonie podpierają blat od spodu, o tyle niżej.
+export const ENDS = [[0, 0.1, -0.36], [0, 0.1, 0.36]], UNDER = 0.06;
 export { mix, SIDE };

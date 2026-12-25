@@ -54,3 +54,9 @@ Wygaszanie różnicy zamiast sprężyn (inertialization): wzór na tłumienie kr
   - Quaternius: książka (poly.pizza/m/JEDMpG0UIR), awokado (poly.pizza/m/ZUN3itcCyX),
   - por (poly.pizza/m/jnfaimryxs) i kapusta (poly.pizza/m/6urnIRBhzr).
 - Szklanka, puszka, mata, torba z piłką, klucze, laska i naklejki na laptopie są własne i nie mają marek.
+
+## Inni skaterzy w mieście
+
+- Jazda, triki, gleba i wejście na deskę to ruch naszego deskorolkarza (oparty na nagraniach CMU opisanych wyżej), nagrany skryptem `scripts/skaterzy.mjs` z fizyki `src/skate/skater.js`. Wynik: `public/ruchy/skaterzy.bin` i `src/people/skaterzy-dane.js`. Po zmianie jazdy gracza, Zagrody albo miejscówki uruchom ten skrypt i `npm run test:skaterzy`.
+- Chód, bieg i stanie z deską w ręce oraz piątka: nogi i ciało z nagrań CMU (`nCool2`, `nJog2`, `nWaitB`), ręce policzone w tym samym skrypcie.
+- Nie znaleźliśmy otwartych nagrań jazdy na deskorolce ani gotowych skaterów do three.js. Baza KIT ma ruch z CMU bez podanej licencji, zbiór Swinburne opisuje składowe trików i nie ma licencji, a SkateboardAI to filmy.

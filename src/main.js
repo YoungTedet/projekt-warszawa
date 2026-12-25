@@ -57,7 +57,7 @@ if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: [city.skate.
 if (hasZagroda(city.bounds)) PLACES.push({ name: 'Skatepark Zagroda', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
 hud.setPlaces(PLACES);
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post;
-const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
+const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; return skate.carry.pose(legPose(m, st, back), body.legs.yaw + Math.PI / 2, body.legs.sway); }; // deska niesiona w dłoni (skate/carry.js) underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
 const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
 const view = () => { skate.wide = graphics.get('fov') - 70; if (!skate.active) { camera.fov = graphics.get('fov'); camera.updateProjectionMatrix(); } counter.show(!!graphics.get('counter')); };
@@ -76,14 +76,15 @@ function onAction(type, v) {
 }
 function toggleBoard() {
   const from = { t: 0, p: camera.position.clone(), q: camera.quaternion.clone() };
-  if (skate.active) { const { dir, v, state } = skate.skater, run = state === 'bail' || state === 'off' ? 0 : Math.min(5.5, Math.max(0, v)), p = skate.leave(); /* zejście w ruchu: pęd zostaje, nogi go wybiegają; kamera patrzy dalej tam, gdzie patrzyła */ view(); controls.yaw = p.yaw; controls.pitch = p.pitch; Object.assign(mover, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, vx: -Math.sin(dir) * run, vy: 0, vz: -Math.cos(dir) * run, flying: false }); mover.calm(); mover.held = true; /* spacja skraca wstawanie i nie może od razu dać skoku */ stride.reset(); body.reset(); glide = from; return; }
+  if (skate.active) { const { dir, v, state } = skate.skater, run = state === 'bail' || state === 'off' ? 0 : Math.min(5.5, Math.max(0, v)), p = skate.leave(); /* zejście w ruchu: pęd zostaje, nogi go wybiegają; kamera patrzy dalej tam, gdzie patrzyła */ view(); controls.yaw = p.yaw; controls.pitch = p.pitch; Object.assign(mover, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, vx: -Math.sin(dir) * run, vy: 0, vz: -Math.cos(dir) * run, flying: false }); mover.calm(); mover.held = true; /* spacja skraca wstawanie i nie może od razu dać skoku */ stride.reset(); body.reset(); glide = from; if (p.hand) from.time = 0.75; return; }
   const run = mover.flying ? 0 : Math.max(0, -Math.sin(controls.yaw) * mover.vx - Math.cos(controls.yaw) * mover.vz), near = !mover.flying && body.root.visible;
   skate.enter(mover.x, mover.z, controls.yaw, mover.y, mover.flying); skate.skater.v = Math.min(5.5, run); glide = near && !skate.far ? from : null; mover.flying = false; // z rozbiegu deska od razu jedzie
   hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
 }
 // Przejazd kamery między oczami a widokiem zza deski; zwraca true, dopóki trwa.
 function slide(dt) {
-  if (!glide) return false; glide.t += dt / 0.45; const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; return true;
+  if (!glide) return false; glide.t += dt / (skate.carry.quick ? 0.38 : glide.time ?? 0.45); // ruch gracza przyspiesza przejazd
+  const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; return true;
 }
 function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
 function nextTime() { hud.setTime(sky.next().label); }
@@ -125,12 +126,13 @@ function frame(now) {
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
-    mover.update(controls.input(), dt); const o = stride.update(mover, dt), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
+    const go = controls.input(); skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); mover.update(go, dt); const o = stride.update(mover, dt), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
     camera.position.set(mover.x + c * o.x + stride.wx, mover.y + mover.profile.eye + o.y, mover.z - s * o.x + stride.wz);
     camera.rotation.set(controls.pitch + o.pitch, controls.yaw + o.yaw, o.roll);
     slide(dt);
-    body.update(mover, stride, dt, { pitch: controls.pitch, show: !mover.flying, outside: !!glide && camera.position.distanceTo(eye.set(mover.x, mover.y + mover.profile.eye, mover.z)) > 0.45 });
-    skate.walk(dt, mover);
+    const away = glide ? camera.position.distanceTo(eye.set(mover.x, mover.y + mover.profile.eye, mover.z)) : 0; body.update(mover, stride, dt, { pitch: controls.pitch, show: !mover.flying, outside: away > 0.45 });
+    if (away <= 0.45) body.bare.mesh.visible = away < 0.1; // ciało bez głowy dopiero z oczu: kamera nad karkiem widziałaby pusty kołnierz
+    skate.walk(dt, mover, body.legs); for (const f of [body.full, body.bare]) { const held = skate.carry.grip > 0.5; if (f.grip) f.grip[1] = held ? 1 : 0; else if (held && f.mesh.iFx.array[0] !== 8) { f.mesh.iFx.array[0] = 8; f.mesh.iFx.needsUpdate = true; } } // prawa dłoń zaciśnięta na desce
   }
   const turned = aim(camera); // co jest w kadrze: pule kafli, aut i dalekich drzew
   if (traffic) {

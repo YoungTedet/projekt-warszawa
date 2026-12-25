@@ -1,10 +1,11 @@
+import { headOn } from './carry.js';
 import * as THREE from 'three';
 import { Solo } from '../people/human.js';
 import { person, writeLook } from '../people/wardrobe.js';
 import { rx, ry, rz, app, add, cross, euler, solve } from '../people/rig.js';
 import { FLIPS } from './tricks.js';
 import { Fall } from './fall.js';
-import { Postoj, raise, body as above, ENDS } from './postoj.js';
+import { Postoj, raise, body as above, ENDS, UNDER } from './postoj.js';
 import { flightOf, footwork } from './flight.js';
 import { airArms, cruise as rampPose, grindPose, manualPose, noise, GRAB } from './pose.js';
 import { cruise, Push, STYLES, styled } from './ruch.js';
@@ -13,7 +14,7 @@ import { TUNE } from './skater.js';
 
 const DECK = 0.115, V = (x, y, z) => new THREE.Vector3(x, y, z), ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
-function boardModel() {
+export function boardModel() {
   const g = new THREE.Group(), grip = new THREE.MeshLambertMaterial({ color: '#23262b' }), wood = new THREE.MeshLambertMaterial({ color: '#d6452f' }), steel = new THREE.MeshPhongMaterial({ color: '#a7adb3', shininess: 60 }), pu = new THREE.MeshLambertMaterial({ color: '#eadfbd' }), ply = new THREE.MeshLambertMaterial({ color: '#d2ad74', side: THREE.DoubleSide });
   // Blat: zaokrąglony obrys z podniesionym nosem i ogonem.
   const deck = (y, m) => {
@@ -189,7 +190,7 @@ export class Rider {
       }
       if (!slideGrind) { const m = Math.abs(slide); hF = [lerp(hF[0], 0.34, m), hip[1] + 0.3, lerp(hF[2], -0.5, m)]; hB = [lerp(hB[0], -0.05, m), hip[1] + lerp(0.1, 0.34, m), lerp(hB[2], 0.55, m)]; }
     }
-    if (s.rev) { const q = Math.sin(clamp(s.rev.t / 0.34) * Math.PI), d = s.rev.dir * sg; chest[0] += d * 0.45 * q; look[0] += d * 0.4 * q; hF = [0.26, hip[1] + 0.24, -0.5]; hB = [0.0, hip[1] + 0.3, 0.52]; F.z = lerp(F.z, -0.26, q); } // barki prowadzą, ciężar na przodzie
+    if (s.rev) { const q = Math.sin(clamp(s.rev.t / 0.34) * Math.PI), d = s.rev.dir * sg; chest[0] += d * 0.45 * q; look[0] += d * 0.4 * q; const in0 = ease(clamp(s.rev.t / 0.32)); hF = mixv(hF, [0.26, hip[1] + 0.24, -0.5], in0); hB = mixv(hB, [0.0, hip[1] + 0.3, 0.52], in0); F.z = lerp(F.z, -0.26, q); } // barki prowadzą, ciężar na przodzie
     if (wob > 0.02) { const w = wob * wob, q = Math.sin(T * 17); hF[1] += 0.3 * w * (0.6 + q); hB[1] += 0.3 * w * (0.6 - q); hF[0] += 0.15 * w * Math.cos(T * 15); hB[0] += 0.15 * w * Math.sin(T * 14); hip[0] += 0.05 * w * q; chest[2] += 0.12 * w * Math.sin(T * 13); }
     const show = this.show; if (show) this.step = null; else if (this.idle.from) { this.step = { t: this.idle.from }; this.idle.from = null; } this.idle.full = s.mongo; // z pozy z deską nad głową: krok trwa dalej
     if ((!push && !this.step && !show) || push?.lead >= 1 && !(this.from?.u < 1)) this.from = null; if (this.step && push && !this.from && !s.mongo) this.from = { ...this.stepK, u: 0 }; // odepchnięcie w trakcie wchodzenia: tylna stopa idzie łukiem nad deską prosto z ziemi
@@ -249,7 +250,7 @@ export class Rider {
     const e = rel.elements, dir = (x, y, z) => [e[0] * x + e[4] * y + e[8] * z, e[1] * x + e[5] * y + e[9] * z, e[2] * x + e[6] * y + e[10] * z];
     this.hold = null; if (!grabbed && !GR) this.reachH = null; const arm = (n, k) => {
       const s1 = n === 'L' ? -1 : 1; if (show?.reach > 0) { // obie dłonie na końcach blatu; łokcie na boki
-        const E = ENDS[(s1 < 0) === (dir(0, 0, 1)[2] > 0) ? 0 : 1], c = dir(...E).map((v, i) => v + e[12 + i]), w = show.reach, g = hands[k], to0 = q(`h${n}`, q(`i${n}`, g, HAND[0], 1), HAND[1], HAND[2]), to = to0.map((v, i) => lerp(v, c[i], w)); S.x[`h${n}`] = S.x[`i${n}`] = [...to]; this.hold = { ...this.hold, [n]: c };
+        const E = ENDS[(s1 < 0) === (dir(0, 0, 1)[2] > 0) ? 0 : 1], c = dir(E[0], E[1] + UNDER * ease(clamp((show.lift - 0.5) / 0.5)), E[2]).map((v, i) => v + e[12 + i]), w = show.reach, g = hands[k], to0 = q(`h${n}`, q(`i${n}`, g, HAND[0], 1), HAND[1], HAND[2]), to = to0.map((v, i) => lerp(v, c[i], w)); S.x[`h${n}`] = S.x[`i${n}`] = [...to]; this.hold = { ...this.hold, [n]: c };
         return { to, pole: mixv([-0.55, -0.75, s1 * 0.5], [-0.1, -0.35, s1], show.lift), hand: [0.2, 0.3] };
       }
       const G = GR?.at.find((q) => (q[0] === 'F') === (k === 'F')), w = G ? ease(clamp(this.grip * 1.25)) : 0; let goal = hands[k], M = null;
@@ -287,6 +288,15 @@ export class Rider {
     const b = this.board, over = Math.cos(B.roll), h = (over > 0 ? 0.081 * over : -0.05 * over) + 0.095 * Math.abs(Math.sin(B.roll)), g = slope ?? [0, 0], k = 1 - Math.exp(-dt * 12); this.fig.mesh.visible = false; this.root.visible = true; this.last = null;
     const n = (this.lie ??= [0, 0]); n[0] += (g[0] - n[0]) * k; n[1] += (g[1] - n[1]) * k; const l = Math.hypot(n[0], 1, n[1]);
     this.root.position.set(B.x, B.y, B.z); this.root.quaternion.setFromUnitVectors(UP.set(0, 1, 0), AT.set(-n[0] / l, 1 / l, -n[1] / l)); b.position.set(0, h, 0); b.rotation.order = 'YXZ'; b.rotation.set(0, B.dir + B.yaw, B.roll); this.wheel(null, dt);
+  }
+  // Zejście z deską do ręki: ostatnia poza i położenie deski względem miejsca jazdy (carry.js).
+  handOver(C, s) {
+    this.root.updateMatrixWorld(true); const m = this.fig.mesh.matrixWorld.elements, d = this.fig.data.slice(), o = [m[12] - s.x, m[13] - s.y, m[14] - s.z], yaw = Math.atan2(-m[2], m[0]), c = Math.cos(yaw), q = Math.sin(yaw), l = [o[0] * c - o[2] * q, o[1], o[0] * q + o[2] * c]; for (let k = 0; k < 16; k++) for (let r = 0; r < 3; r++) d[k * 12 + r * 4 + 3] += l[r];
+    const b = this.board.matrixWorld.elements; C.start(d, yaw, { p: [b[12] - s.x, b[13] - s.y, b[14] - s.z], yaw: Math.atan2(b[10], -b[8]) }, s.dir + Math.PI / 2, this.show && (this.show.reach > 0.5 || this.show.lift > 0.08) ? { fwd: [-b[8], -b[9], -b[10]], up: [b[4], b[5], b[6]] } : null);
+  }
+  // Deska niesiona: q z Carry.board() w układzie postaci stojącej w `me` i obróconej o `yaw`.
+  carried(me, yaw, q, dt) {
+    this.fig.mesh.visible = false; this.root.visible = true; this.last = null; this.root.position.set(me.x, me.y, me.z); this.root.quaternion.setFromAxisAngle(UP.set(0, 1, 0), yaw); const f = q.fwd, u = q.up, b = this.board; b.position.set(...q.mid); b.quaternion.setFromRotationMatrix(this.tm.set(u[2] * f[1] - u[1] * f[2], u[0], -f[0], 0, u[0] * f[2] - u[2] * f[0], u[1], -f[1], 0, u[1] * f[0] - u[0] * f[1], u[2], -f[2], 0, 0, 0, 0, 1)); this.wheel(null, dt);
   }
   // Z powrotem na deskę: B = deska, na którą gracz wszedł (dosuwa się i odwraca pod stopami), null = przywołana.
   mount(s, B) {
@@ -341,7 +351,7 @@ export class Rider {
     this.loose = { x: b.position.x, y: b.position.y - DECK + 0.035, z: b.position.z, yaw: b.rotation.y, roll, turn };
     this.root.rotation.x = 0; this.tilt.rotation.set(0, 0, 0); this.turn.rotation.y = turn;
     if (P.body) { // cały korpus obraca się swobodnie (bark, bok, siad): głowa względem klatki, kolana i łokcie zgodnie z miednicą
-      const st = S.x, go = P.o, w = this.fall.kind === 'bark' ? 46 : 24; if (!st.hed) { const h = st.hea ?? [1.2, 0.1, 0], sum = (i) => (st.pel?.[i] ?? 0) + (st.spi?.[i] ?? 0) + (st.che?.[i] ?? 0); st.hed = [h[0] - sum(0), h[1] - sum(1), 0]; S.v.hed = [0, 0, 0]; }
+      const st = S.x, go = P.o, w = this.fall.kind === 'bark' ? 46 : 24; if (!st.hed) { st.hed = st.hea ? headOn(this.fig.data) : [0, 0, 0]; /* głowa rusza dokładnie stamtąd, gdzie była */ S.v.hed = [0, 0, 0]; }
       if (st.pel && Math.abs(go[1] - st.pel[1]) > Math.PI) st.pel[1] += Math.round((go[1] - st.pel[1]) / (2 * Math.PI)) * 2 * Math.PI; // pełny obrót przez bark liczymy od nowa
       const hip = q('hip', P.hip, 26, 0.85), pel = q('pel', go, w, 0.9), R = euler(pel), up = R[1][1], flat = ease(clamp((up - 0.2) / 0.45)), QF = QI.clone().setFromRotationMatrix(m4(this.tm, R)), foot = (n, i) => {
         const p = q(`f${n}`, P.feet[i], t < 0.12 ? 30 : w + 10, 1), a = q(`a${n}`, [i ? -0.14 : 0.14, P.pitch?.[i] ?? 0, 0, 0], 26, 1), m = this.tm.makeRotationFromQuaternion(QF.clone().slerp(QA.setFromRotationMatrix(m4(this.tm, dot(ry(a[0]), rz(-a[1])))), flat)).elements;
