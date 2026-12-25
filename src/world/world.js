@@ -1,3 +1,4 @@
+import { karta, Porcje, rozszerzenia, wgrajPlotna, zwolnijPlotna } from './porcje.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildBuildings } from './buildings.js';
@@ -154,25 +155,50 @@ export class World {
     }
     this.fill();
   }
+  // three trzyma dla materiału jeden program. Gdy ten sam materiał mają siatki zwykłe i instancje, albo gdy szkło jest dwustronne (rysowane w dwóch przebiegach),
+  // przy każdym przełączeniu układa klucz programu od nowa: ok. 25 razy na klatkę. Tu każdy rodzaj siatki dostaje własną kopię, a szkło osobny materiał na tył i przód.
+  osobneMaterialy() {
+    const by = new Map(), kopia = (m, side) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; if (Object.hasOwn(m, 'customProgramCacheKey')) c.customProgramCacheKey = m.customProgramCacheKey; if (side !== undefined) c.side = side; return c; };
+    this.scene.traverse((o) => { const m = o.material; if (!o.isMesh || Array.isArray(m)) return; const k = `${!!o.isInstancedMesh},${!!o.instanceColor}`; if (!by.has(m)) by.set(m, new Map()); const v = by.get(m); if (!v.has(k)) v.set(k, []); v.get(k).push(o); });
+    for (const [m, v] of by) {
+      const szklo = m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass, kinds = [...v].sort((a, b) => a[0].localeCompare(b[0])); // oryginał zostaje przy zwykłych siatkach
+      if (szklo && m.blendEquation === THREE.MinEquation) m.forceSinglePass = true; // przy MIN kolejność stron nic nie zmienia
+      kinds.forEach(([, list], i) => {
+        if (szklo && !m.forceSinglePass) {
+          if (m.isShaderMaterial || list.some((o) => o.castShadow || o.geometry.groups.length)) return; const strony = [kopia(m, THREE.BackSide), kopia(m, THREE.FrontSide)];
+          for (const o of list) { for (const g of new Set([o.geometry, o.userData.lod?.near, o.userData.lod?.far])) if (g && !g.groups.length) { g.addGroup(0, Infinity, 0); g.addGroup(0, Infinity, 1); } o.material = strony; }
+        } else if (i && !m.isShaderMaterial) { const c = kopia(m); for (const o of list) o.material = c; }
+      });
+    }
+  }
+  // Scena i grupy, które nigdy się nie ruszają, mają w three włączone `matrixAutoUpdate`, a to co klatkę przelicza macierze wszystkich ok. 2000 obiektów pod nimi.
+  // Po wyłączeniu liczą się tylko te, które się ruszają. Kto sam wpisuje `matrix`, musi ustawić `matrixWorldNeedsUpdate` (updateMatrix() robi to samo).
+  nieruchome() {
+    const zero = new THREE.Matrix4(), stop = (o) => { o.updateMatrix(); if (o.matrix.equals(zero)) o.matrixAutoUpdate = false; }; stop(this.scene);
+    for (const o of this.scene.children) if (/^(dalekie tło|ruch|metro Centrum|dworzec podziemia|zaparkowane auta)$/.test(o.name)) stop(o);
+  }
   // Przygotowuje na karcie shadery wszystkiego, co stoi w scenie, zanim gracz na to spojrzy. Bez tego pierwszy obrót kamery zatrzymywał grę nawet na sekundę.
   // Po kilka naraz, w tle; `target` = cel, do którego rysujemy miasto (od niego zależy wariant shadera), null = wprost na ekran.
   async warm(renderer, camera, target = null) {
+    this.osobneMaterialy(); this.nieruchome();
+    rozszerzenia(renderer);
     const found = new Map(); this.scene.traverse((o) => { if (!o.isMesh && !o.isPoints && !o.isLine) return; for (const m of [].concat(o.material)) { const k = [m.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, o.castShadow && (o.customDepthMaterial?.uuid ?? true), Object.keys(o.geometry.attributes).sort().join()].join('|'); if (!found.has(k)) found.set(k, o); } });
     const list = [...new Set(found.values())];
     for (let i = 0; i < list.length; i += 4) { submit(renderer, list.slice(i, i + 4), camera, this.scene, target); await new Promise((r) => setTimeout(r, 8)); } // wysłanie jest krótkie, kompilują się wszystkie naraz
-    await ready(renderer, 30000);
+    await ready(renderer, 30000); await wgrajPlotna(renderer, new Set(list.flatMap((o) => o.material))); // bramka jeszcze nie wpuściła tych siatek, więc pustej tekstury nie widać
     if (this.gate) { for (const q of this.gate.kinds.values()) this.enter(q); this.gate = null; } this.warmed = true;
     await this.prime(renderer, camera, target);
   }
   // Gotowy shader to za mało: przy pierwszym użyciu three czyta jego opis, karta składa stan rysowania i dostaje wierzchołki, a to zatrzymywało obrót kamery na 50–100 ms.
   // Dlatego każda siatka rysuje się raz na próbę, po jednym trójkącie, partiami po kilka MB, do `target`, który następna klatka i tak czyści.
-  async prime(renderer, camera, target, budget = 5) {
-    const rest = () => new Promise((r) => setTimeout(r, 8)), { scene } = this, sm = renderer.shadowMap;
-    let t0 = performance.now(); for (const p of [...renderer.info.programs]) { p.getUniforms(); if (performance.now() - t0 > budget) { await rest(); t0 = performance.now(); } }
+  async prime(renderer, camera, target, budget = 5, only = null) { // `only` = lista siatek spoza sceny, które dopiero do niej wejdą
+    const rest = () => karta(renderer), porcje = new Porcje(renderer), { scene } = this, sm = renderer.shadowMap;
+    let t0 = performance.now(); for (const p of [...renderer.info.programs]) { const t1 = performance.now(); p.getUniforms(); if (performance.now() - t0 > budget || performance.now() - t1 > 1) { await rest(); t0 = performance.now(); } }
     if (!target) return; // rysowanie próbne wprost na ekran by mignęło
     // Osobno próbny cień (własne światło i mapa 16 × 16), bo cienie mają swoje shadery i siatki kafli na warstwie 1.
-    const jobs = [], had = new Set(), lamps = [], stage = new THREE.Object3D(), probe = new THREE.DirectionalLight(); probe.castShadow = true; probe.shadow.mapSize.set(16, 16); probe.shadow.camera.layers.mask = -1; scene.updateMatrixWorld();
-    scene.traverse((o) => {
+    const jobs = [], had = new Set(), lamps = [], stage = new THREE.Object3D(), probe = new THREE.DirectionalLight(); probe.castShadow = true; probe.shadow.mapSize.set(16, 16); probe.shadow.camera.layers.mask = -1; if (only) { for (const o of only) o.updateMatrixWorld(); await rest(); } else scene.updateMatrixWorld();
+    if (only) scene.traverse((o) => { if (o.isLight) lamps.push(o); });
+    (only ? (f) => only.forEach(f) : (f) => scene.traverse(f))((o) => {
       if (o.isLight) lamps.push(o); if ((!o.isMesh && !o.isPoints && !o.isLine) || o.isSkinnedMesh) return; const hidden = !o.layers.test(camera.layers);
       for (const g of new Set([o.geometry, o.userData.lod?.near, o.userData.lod?.far])) for (const cast of [false, true]) {
         if (!g?.attributes?.position || (cast ? !o.castShadow || !o.isMesh : hidden)) continue; const k = [cast, g.uuid, [].concat(o.material).map((m) => m.uuid), !!o.isInstancedMesh, cast ? hidden && o.uuid : o.receiveShadow].join(); if (!had.has(k)) { had.add(k); jobs.push([o, g, cast]); }
@@ -184,7 +210,7 @@ export class World {
     jobs.sort((a, b) => a[2] - b[2]); const sent = new Set(), bytes = (g) => { if (sent.has(g)) return 0; sent.add(g); let n = g.index?.array.byteLength ?? 0; for (const k in g.attributes) n += (g.attributes[k].data ?? g.attributes[k]).array?.byteLength ?? 0; return n; };
     for (let i = 0; i < jobs.length;) {
       const cast = +jobs[i][2], part = new Set(), used = new Set(), back = [];
-      for (let n = 0; i < jobs.length && +jobs[i][2] === cast && part.size < (cast ? 40 : 12) && n < 4e6; i++) { const [o, g] = jobs[i]; if (part.has(o)) break; n += bytes(g); part.add(o); back.push([o, o.geometry, o.children, o.visible, o.frustumCulled, o.count, g]); used.add(g); }
+      let n = 0; for (; i < jobs.length && +jobs[i][2] === cast && part.size < (cast ? 40 : 12) && n < 4e6; i++) { const [o, g] = jobs[i]; if (part.has(o)) break; n += bytes(g); part.add(o); back.push([o, o.geometry, o.children, o.visible, o.frustumCulled, o.count, g]); used.add(g); }
       const all = scene.children, auto = scene.matrixWorldAutoUpdate, old = renderer.getRenderTarget(), dirty = sm.needsUpdate, self = sm.autoUpdate, shade = sm.render, range = [...used].map((g) => [g, g.drawRange.start, g.drawRange.count]);
       try {
         for (const [o, , , , , n, g] of back) { o.geometry = g; o.children = []; o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh) o.count = Math.min(1, o.instanceMatrix.count) || n; if (!Array.isArray(o.material)) g.setDrawRange(0, 3); }
@@ -194,9 +220,18 @@ export class World {
         scene.children = all; scene.matrixWorldAutoUpdate = auto; sm.render = shade; sm.needsUpdate = dirty; sm.autoUpdate = self; renderer.setRenderTarget(old);
         for (const [o, geo, kids, seen, cull, n] of back) { o.geometry = geo; o.children = kids; o.visible = seen; o.frustumCulled = cull; if (o.isInstancedMesh) o.count = n; } for (const [g, from, count] of range) g.setDrawRange(from, count);
       }
-      await rest();
+      await porcje.krok(n);
     }
-    stage.children = []; probe.shadow.dispose();
+    stage.children = []; probe.shadow.dispose(); if (!only) this.zwolnij(renderer, jobs);
+  }
+  // Wierzchołki dużych nieruchomych siatek są już na karcie, a kopia w pamięci strony zajmowała ok. 400 MB. Kto potrzebuje ich później, musi czytać je przed warm().
+  zwolnij(renderer, jobs) {
+    zwolnijPlotna(renderer, new Set(jobs.flatMap(([o]) => o.material))); const puste = new Map(), DUZE = /^(blok |nawierzchnie |ulica$|dalekie tło|drobiazgi|krawężniki|głębia|boki Pałacu|lokale|skórki miasto|fontanny)/;
+    for (const [o, g] of jobs) {
+      if (o.isInstancedMesh || g.isInstancedBufferGeometry || !(DUZE.test(o.name) || (!o.name && /^dalekie tło/.test(o.parent?.name ?? '')))) continue; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();
+      for (const a of [g.index, ...Object.values(g.attributes)]) if (a?.isBufferAttribute && !a.isInstancedBufferAttribute && a.usage === THREE.StaticDrawUsage && a.array.length) { const T = a.array.constructor; if (!puste.has(T)) puste.set(T, new T(0)); a.array = puste.get(T); }
+    }
+    renderer.domElement.addEventListener('webglcontextrestored', () => location.reload(), { once: true }); // po utracie karty nie ma z czego odtworzyć siatek
   }
   // Kamera obróciła się albo przesunęła o więcej, niż wynosi zapas stożka.
   turn(x, y, z) { parkedCars.update(x, y, z, true); this.fill(); }

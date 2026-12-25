@@ -55,7 +55,7 @@ export class Windows {
     const t = performance.now(); while (this.wait.length && performance.now() - t < ms) {
       const o = this.wait.pop(), g = o.geometry, b = new THREE.Box3(), a = g.attributes.position; if (!a) continue; o.updateWorldMatrix(true, false);
       if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); o.boundingSphere.getBoundingBox(b); }
-      else if (g.isInstancedBufferGeometry || !a.array?.length) { if (!g.boundingSphere) continue; g.boundingSphere.getBoundingBox(b); }
+      else if (g.isInstancedBufferGeometry || (!a.array?.length && !g.boundingBox)) { if (!g.boundingSphere) continue; g.boundingSphere.getBoundingBox(b); }
       else { if (!g.boundingBox) g.computeBoundingBox(); b.copy(g.boundingBox); }
       if (b.isEmpty() || !Number.isFinite(b.max.x + b.min.x + b.max.y)) continue; b.applyMatrix4(o.matrixWorld).expandByScalar(0.5); this.known.set(o, b); this.list.push(o); if (!this.wait.length) this.stamp++;
     }

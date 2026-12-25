@@ -161,6 +161,9 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - `src/main.js`: `underground.keep(...)` musi stać w osobnej linii; w komentarzu gracz znika pod ziemią (pilnuje `test:znika`).
 - Gra zaczyna się o złotej godzinie; do porównań i pomiarów zawsze podawaj `&pora=day|golden|night`.
 - Meble nie stoją w pasie przejścia: `src/data/przejscia.js` liczy pas, `settle()` go pilnuje (`LANE`: które meble i jak daleko wolno odsunąć), `blocked()` sprawdza w `test:geometry`. Miejsce urządzone ręcznie dopisz do `CELOWE`, mebel rozmowy lub scenki do `ROZMOWY`.
+- `src/audio/skaterzy.js` (`Ekipa`): dźwięki desek skaterów z flag stanu toru (LOT 1, GLEBA 2, PCHA 4); po zmianie flag w `src/people/skaterzy.js` popraw też ten plik. Krzesła i naczynia odzywają się tylko przy stolikach `PROP.CAFE` i ruchu `barista` (`src/audio/street.js`).
+- Skater gracza (`loki`) pobiera się przed pierwszą klatką i wchodzi do gry zaraz po niej (`src/main.js`); nie przenoś tego za wczytywanie miasta, bo gracz zobaczy postać zastępczą.
+- `npm run test:shadery` szuka kodu połkniętego przez `//` w napisach z GLSL.
 
 ## Deskorolka: gdzie jest trudność
 

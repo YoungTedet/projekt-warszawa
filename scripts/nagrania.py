@@ -118,10 +118,11 @@ LOOPS = {
     'pociag:hamulec': lambda: grains('dworzec-peron/*', [(24.5, 29.4)], 6, 1.3, lo=1500),
     'wiatr': lambda: grains(D + 'WIND_Steady*', [(1.0, 15.4)], 11, 2.5, lo=70),
     'liscie': lambda: grains('ap-13863_30109/*', [(88.0, 116.0)], 14, 3, lo=300),
+    'opony': lambda: grains('ap-68329_79118/*', [(65.0, 82.0)], 10, 2.5, lo=350),
     'woda': lambda: grains('fontanna-warszawa/*', [(10, 30)], 10, 2, lo=150),
 }
 K = 'wws-klaksony/*'
-J, X = 'usc-kroki2/', [(0, 2.4)]  # kroki gracza: nagrania studyjne zaczynają się zapowiedzią lektora
+J, G, X = 'usc-kroki2/', 'usc-kawiarnia/', [(0, 2.4)]  # kroki gracza: nagrania studyjne zaczynają się zapowiedzią lektora
 HITS = {
     'krok:plyty': lambda: clean(J + 'R11-06*', 8, skip=[(0, 1), (2.6, 4.4)]),
     'krok:asfalt': lambda: clean(J + 'R10-48*', 6),
@@ -137,6 +138,8 @@ HITS = {
     'zeskok': lambda: [both(a, b, t) for a, b, t in zip(clean(J + 'R11-09*', 5, skip=X, rise=9, gap=0.18, lo=45), clean(J + 'R11-08*', 5, skip=X, rise=9, gap=0.18, lo=45), (0.012, 0.028, 0.019, 0.034, 0.009))],
     'odbicie': lambda: clean(J + 'R10-48*', 4, 0.2, down=0.12, every=(1, 1)),
     'gruchanie': lambda: [cut(D + 'R01-28*', a, b, lo=150, up=0.02, down=0.12) for a, b in ((3.35, 5.4), (5.85, 8.1), (8.55, 10.4), (12.05, 13.9))],
+    'krzeslo': lambda: [cut(G + 'R21-40a*', a, b, lo=120, up=0.03, down=0.2) for a, b in ((4.2, 5.05), (10.95, 11.7), (13.1, 13.8))],
+    'naczynia': lambda: [strike(G + 'R19-11*', a, b, 0.4, lo=120, down=0.25) for a, b in ((5.3, 5.8), (7.1, 7.6), (11.2, 11.8), (12.6, 13.2))] + clean(G + 'R17-08*', 6, 0.45, skip=[(2.4, 4.5)], lo=200, down=0.25) + clean(G + 'R16-12*', 4, 0.4, lo=200, down=0.22),
     'metro:odjazd': lambda: [cut('metro-wws/WWS_Metro.ogg', 47.0, 58.0, lo=45, up=0.6, down=4)],
     'drzwiPociagu': lambda: [cut('metro-kabaty/*', 51.9, 53.8, lo=90, up=0.03, down=0.5), cut('metro-kabaty/*', 64.4, 66.6, lo=90, up=0.03, down=0.6)],
     'drzwiWindy': lambda: [cut('usc-rozne/MACHElev*', 0.4, 4.4, lo=70, up=0.02, down=0.5)],
@@ -169,11 +172,11 @@ def save(name, x):
 
 # Prędkość przejazdu w nagraniach toczenia nie jest znana: 5 m/s to szacunek. Głośność (gain) dobrana pomiarem do poprzednich dźwięków.
 MORE = {**{k: {'v': 5, 'gain': 1.0} for k in ('toczenie:beton', 'toczenie:granit', 'toczenie:plyty', 'toczenie:asfalt')},
-    'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85},
-    'wiatr': {'gain': 1.5}, 'gruchanie': {'gain': 0.5},
+    'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85}, 'opony': {'v': 4.5},
+    'wiatr': {'gain': 1.5}, 'gruchanie': {'gain': 0.5}, 'naczynia': {'gain': 1.3},
     **{k: {'gain': g} for k, g in {'krok:plyty': 0.56, 'krok:kostka': 1.2, 'krok:asfalt': 1, 'krok:granit': 0.6, 'krok:drewno': 0.77, 'krok:trawa': 1, 'krok:metal': 0.85,
        'bieg:plyty': 0.55, 'bieg:asfalt': 0.9, 'bieg:drewno': 0.55, 'bieg:trawa': 0.67, 'zeskok': 0.4, 'odbicie': 0.75}.items()}}
-DROP = {'krok:plyty': [0], 'krok:kostka': [4], 'krok:drewno': [0], 'bieg:asfalt': [1]}  # wycinki, w których wykrywacz mowy (Silero) dał ponad 0,35
+DROP = {'krok:plyty': [0], 'krok:kostka': [4], 'krok:drewno': [0], 'bieg:asfalt': [1], 'krzeslo': [0], 'naczynia': [5]}  # wycinki, w których wykrywacz mowy (Silero) dał ponad 0,35
 only, files = sys.argv[1:], {}
 listing = ROOT + '/scripts/nagrania.json'
 if os.path.exists(listing): files = json.load(open(listing))

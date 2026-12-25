@@ -74,6 +74,9 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Gruchanie gołębi | `gruchanie` | 4 | USC ptaki |
 | Wiatr na wysokości i w locie | `wiatr` | 1 (pętla) | USC wiatr |
 | Liście na wietrze | `liscie` | 1 (pętla) | Topole Tempelhof |
+| Rowery i hulajnogi: szum opon (nagrany rower) | `opony` | 1 (pętla) | Rower Dublin |
+| Ogródki: kubki, miski i butelki | `naczynia` | 13 | USC rekwizyty 1, USC rekwizyty 2 |
+| Ogródki: przesunięcie krzesła | `krzeslo` | 2 | USC rekwizyty 2 |
 
 ## Autorzy i licencje
 
@@ -111,12 +114,15 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Poczdam | [City center with trams and other traffic, Potsdam](https://archive.org/details/aporee_59500_68305) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Praga | [Brzdící a skákající tramvaj](https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Radiowóz | [Police car siren](https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg) | Work With Sounds / Konrad Gutkowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Rower Dublin | [Kilmainham Lane, Dublin, Evening bicycle ride](https://archive.org/details/aporee_68329_79118) | aleknowak.net (radio aporee) | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Schody Bruksela | [WWS Escalator](https://commons.wikimedia.org/wiki/File:WWS_Escalator.ogg) | Work With Sounds / La Fonderie | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Topole Tempelhof | [Tempelhofer Feld, Berlin, wind in poplar trees](https://archive.org/details/aporee_13863_30109) | udo noll (radio aporee) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | USC bójki | [R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC drewno | [Wooden object falls but does not break](https://archive.org/details/SSE_Library_WOOD) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC głuchy upadek | [R15-19 Muffled Body Fall](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC ptaki | [R01-28 Pigeon Coos](https://archive.org/details/Red_Library_Animals_Birds) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC rekwizyty 1 | [R16-12 Wooden Spoon and Bowl, R17-08 Bottles and Dishes](https://archive.org/details/Red_Library_Foley_Props_1) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC rekwizyty 2 | [R19-11 Set Cup Down on Table, R21-40a Bed or Chair Movement](https://archive.org/details/Red_Library_Foley_Props_2) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC upadek | [Fight and body falls on stone](https://archive.org/details/SSE_Library_FIGHT) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC wiatr | [Steady wind](https://archive.org/details/SSE_Library_WIND) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC winda | [Elevator door open & close](https://archive.org/details/SSE_Library_MACHINES) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -145,11 +151,12 @@ Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
 | Metro i Dworzec: sygnał drzwi, napęd pociągu, hamulce i podmuch metra | synteza |
 | Bramki i gong windy | synteza (prawdziwe też są elektroniczne) |
 | Sygnalizatory dla niewidomych | synteza (prawdziwe też są elektroniczne) |
-| Kebab: skwierczenie, naczynia | synteza |
+| Kebab: skwierczenie | synteza |
 | Kliknięcia menu, zegar Pałacu | synteza |
 | Gitarzysta na Patelni (gdy nie gra akordeonista) | synteza; akordeonista gra z prawdziwych próbek, patrz „Muzyka grajka” |
 | Gwar rozmów | zmontowany z nagrań ElevenLabs, pliki poza tym repozytorium |
 | Rozmowy, okrzyki, reakcje | ElevenLabs, zostają |
+| Silnik elektryczny hulajnogi | nie ma go w grze: nie znaleźliśmy wolnego nagrania |
 
 ## Odrzucone
 

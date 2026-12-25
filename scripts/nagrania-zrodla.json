@@ -282,11 +282,29 @@
    "l": "CC0",
    "u": "https://archive.org/details/Red_Library_Animals_Birds"
   },
+  "USC rekwizyty 1": {
+   "t": "R16-12 Wooden Spoon and Bowl, R17-08 Bottles and Dishes",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Foley_Props_1"
+  },
+  "USC rekwizyty 2": {
+   "t": "R19-11 Set Cup Down on Table, R21-40a Bed or Chair Movement",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Foley_Props_2"
+  },
   "Topole Tempelhof": {
    "t": "Tempelhofer Feld, Berlin, wind in poplar trees",
    "a": "udo noll (radio aporee)",
    "l": "CC BY 3.0",
    "u": "https://archive.org/details/aporee_13863_30109"
+  },
+  "Rower Dublin": {
+   "t": "Kilmainham Lane, Dublin, Evening bicycle ride",
+   "a": "aleknowak.net (radio aporee)",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_68329_79118"
   }
  },
  "dzwieki": {
@@ -709,6 +727,25 @@
    "z": [
     "Topole Tempelhof"
    ]
+  },
+  "opony": {
+   "co": "Rowery i hulajnogi: szum opon (nagrany rower)",
+   "z": [
+    "Rower Dublin"
+   ]
+  },
+  "naczynia": {
+   "co": "Ogródki: kubki, miski i butelki",
+   "z": [
+    "USC rekwizyty 1",
+    "USC rekwizyty 2"
+   ]
+  },
+  "krzeslo": {
+   "co": "Ogródki: przesunięcie krzesła",
+   "z": [
+    "USC rekwizyty 2"
+   ]
   }
  },
  "wygenerowane": [
@@ -733,7 +770,7 @@
    "synteza (prawdziwe też są elektroniczne)"
   ],
   [
-   "Kebab: skwierczenie, naczynia",
+   "Kebab: skwierczenie",
    "synteza"
   ],
   [
@@ -751,6 +788,10 @@
   [
    "Rozmowy, okrzyki, reakcje",
    "ElevenLabs, zostają"
+  ],
+  [
+   "Silnik elektryczny hulajnogi",
+   "nie ma go w grze: nie znaleźliśmy wolnego nagrania"
   ]
  ],
  "odrzucone": [

@@ -340,9 +340,9 @@ export class Traffic {
   }
   // Krawężniki wszystkich chodników z góry, w tle, od miejsc szybkiego przejścia: liczone dopiero po skoku w nowe miejsce zatrzymywały grę na 50–120 ms.
   // Zwraca false, gdy nie ma już nic do policzenia; `ms` = najdłuższa praca naraz.
-  prepare(ms = 3) {
+  prepare(ms = 2) {
     const W = this.walkers, t = performance.now(); if (!this.left) { const at = PLACES.map((p) => [p.x, p.z]); this.left = this.walks.filter((e) => !e.dry).map((e) => [Math.min(...at.map(([x, z]) => Math.hypot(e.p[0][0] - x, e.p[0][1] - z))), e]).sort((a, b) => b[0] - a[0]).map((q) => q[1]); }
-    while (this.left.length) { const e = this.left.at(-1); if (!e.dry) W.kerb(e, 8); if (e.dry) this.left.pop(); if (performance.now() - t > ms) return true; } return false;
+    while (this.left.length) { const e = this.left.at(-1); if (!e.dry) W.kerb(e, 2); if (e.dry) this.left.pop(); if (performance.now() - t > ms) return true; } return false;
   }
   // Pojazd daleko i poza kadrem liczy się ok. 20 razy na sekundę (tym samym krokiem jeździ tester), każdy w innej klatce według numeru, żeby praca rozkładała się równo.
   // Pominięty czas zbiera się w `debt` i wraca naraz. Zwraca czas do policzenia, 0 = nie w tej klatce.

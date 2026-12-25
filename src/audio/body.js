@@ -7,7 +7,7 @@ export class Body {
   // k: siła kroku (chód ok. 0,75, bieg 1,5, lądowanie do 2,2)
   step(ground, k = 1) {
     const n = SOLE[ground] ?? 'plyty', fast = k > 1.15; this.side = -this.side;
-    this.bank.play(`${fast ? 'bieg' : 'krok'}:${n}`, { to: this.bus, gain: 0.34 * clamp(k, 0.3, 1.7) * (LEVEL[n] ?? 1), rate: 1 + 0.025 * this.side }); // lewa i prawa noga różnią się wysokością
+    this.bank.play(`${fast ? 'bieg' : 'krok'}:${n}`, { to: this.bus, gain: 0.34 * clamp(k, 0.3, 1.7) * (fast ? 0.72 : 1) * (LEVEL[n] ?? 1), rate: 1 + 0.025 * this.side }); // lewa i prawa noga różnią się wysokością
     if (rnd() < (fast ? 0.9 : 0.45)) this.bank.play('ubranie', { to: this.bus, gain: fast ? 0.05 : 0.022, delay: 0.05 + rnd() * 0.06, rate: fast ? 1.15 : 0.95 });
   }
   jump() { this.bank.play('odbicie', { to: this.bus, gain: 0.3 }); this.bank.play('ubranie', { to: this.bus, gain: 0.08, delay: 0.05 }); }

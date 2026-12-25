@@ -35,7 +35,8 @@ export function groupsOf(spots) {
 const TOUR = [[-150, 320, 150], [0, 0, 170], [-216, 60, 80], [400, 260, 70], [-40, 440, 70]], EN = { tour: 0.3, town: 0.05, guest: 0.7 }, luck = (n, k) => { const v = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 export const touristy = (p) => TOUR.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r);
 export const guest = (g) => luck(g.id, 1) < (touristy(g) ? EN.tour : EN.town);
-export const tongue = (g, who, talks) => (g.jezyk ??= talks.some((r) => r.jezyk === 'en' && match(r.osoby, who)) && (guest(g) || (who.some((w) => w?.guest) && luck(g.id, 2) < EN.guest)) ? 'en' : 'pl');
+// Cztery osoby i więcej mówią po angielsku tylko, gdy pasują do nich co najmniej trzy takie rozmowy; przy dwóch grupa milczała po dwie minuty.
+export const tongue = (g, who, talks) => (g.jezyk ??= talks.filter((r) => r.jezyk === 'en' && match(r.osoby, who)).length > (who.length > 3 ? 2 : 0) && (guest(g) || (who.some((w) => w?.guest) && luck(g.id, 2) < EN.guest)) ? 'en' : 'pl');
 // Składy dla grupy n osób: obsada rozmowy, a gdy jest mniejsza, z jedną osobą, która słucha i pozwala na więcej rozmów. Przy każdym lista pasujących rozmów. Liczone raz dla danego zbioru nagrań.
 const LISTEN = [22, 30, 45, 68].flatMap((wiek) => [{ plec: 'k', wiek }, { plec: 'm', wiek }]), body = (o) => ({ woman: o.plec === 'k', age: looks(o.wiek) }), MANY = 4, FEW = 3, known = new WeakMap();
 function sets(talks, n, lang, zone) {

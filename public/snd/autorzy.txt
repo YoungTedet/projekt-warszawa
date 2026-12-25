@@ -160,6 +160,11 @@ Police car siren
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg
 
+Kilmainham Lane, Dublin, Evening bicycle ride
+  autor: aleknowak.net (radio aporee)
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_68329_79118
+
 WWS Escalator
   autor: Work With Sounds / La Fonderie
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
@@ -189,6 +194,16 @@ R01-28 Pigeon Coos
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://archive.org/details/Red_Library_Animals_Birds
+
+R16-12 Wooden Spoon and Bowl, R17-08 Bottles and Dishes
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Foley_Props_1
+
+R19-11 Set Cup Down on Table, R21-40a Bed or Chair Movement
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Foley_Props_2
 
 Fight and body falls on stone
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
