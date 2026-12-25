@@ -1,13 +1,12 @@
 // Okna i drzwi z głębią (GLSL dla cityWall w facade.js). Okno to wgłębienie, więc wszystko, co w nim widać, da się policzyć dokładnie z promienia wzroku:
 // ościeże, lico i bok ramy, szyba, zasłona za szybą, krata przed oknem. Nie potrzeba do tego otworów w siatce ani podmiany modeli, dlatego przejście z daleka jest niewidoczne.
-// To, co wystaje przed ścianę (parapety, rury, stopnie), robią siatki z detal.js i przyziemie.js.
+// To, co wystaje przed ścianę (parapety, rury, kinkiety), robią siatki z detal.js i przyziemie.js.
 
 // Los wspólny dla shadera i siatek. h21 mnoży błąd zaokrąglenia do pełnego zakresu, więc JavaScript nie umie go powtórzyć; ten zmienia się łagodnie. k numer przęsła, s ziarno budynku.
 export const LOT_GLSL = 'float lot(float k, float s){ float v = fract(k * 0.61803 + s * 61.7); return fract(v * (v + 7.31) * 5.77); }';
 const fr = (v) => v - Math.floor(v);
 export const lot = (k, seed) => { const v = fr(k * 0.61803 + Math.fround(seed) * 61.7); return fr(v * (v + 7.31) * 5.77); };
-export const PIPE_FLAG = 4096; // dodatek do aFace.y: rury spustowe tej ściany mają z bliska siatkę (przyziemie.js), a los bierze się z lot()
-export const PIPE = { street: 0.94, yard: 0.80, r: 0.062, off: 0.085, tone: 500 }; // progi losu, promień, odsunięcie osi od ściany, przesunięcie losu barwy
+export const PIPE_FLAG = 4096; // dodatek do aFace.y: rury spustowe tej ściany to prawdziwe siatki (przyziemie.js), więc shader ich nie maluje
 
 export const SASH_GLSL = `
   ${LOT_GLSL}

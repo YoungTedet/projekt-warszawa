@@ -7,7 +7,7 @@ import { buildWires } from './wires.js';
 import { buildBalconies } from './balconies.js';
 import { buildStuff } from './drobiazgi.js';
 import { detailMesh } from './detal.js';
-import { closeMesh } from './przyziemie.js';
+import { closeMeshes } from './przyziemie.js';
 import { NEW_LOOK } from '../look.js';
 import { buildTrees } from './trees.js';
 import { propMaterial } from './parts.js';
@@ -261,7 +261,7 @@ export class World {
     if (stuff.length) group.add(...buildStuff(stuff));
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
     if (near) group.add(detailMesh(near, this.material));
-    if (close) group.add(closeMesh(close, this.material));
+    const extra = close ? closeMeshes(close, this.material) : []; if (extra.length) group.add(...extra);
     const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
     if (extras.length) group.add(...extras);
     const trees = buildTrees(tile, key);
