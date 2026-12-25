@@ -1,0 +1,14 @@
+./docs/ruch-zrodla.md
+./package.json
+./public/ruchy/skaterzy.bin
+./scripts/dodge-test.mjs
+./scripts/murek-test.mjs
+./scripts/skaterzy-test.mjs
+./scripts/skaterzy.mjs
+./src/people/idlers.js
+./src/people/nagrania.js
+./src/people/odskok-widok.js
+./src/people/odskok.js
+./src/people/skaterzy-dane.js
+./src/people/skaterzy-spis.js
+./src/people/skaterzy.js

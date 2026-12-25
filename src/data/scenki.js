@@ -4,6 +4,7 @@
 // Bez nagrań scenka żyje bez słów (akty z `cicho`). `zastepcza` = nagrana rozmowa tylko do podglądu ?scenka=<id>, zanim powstaną właściwe nagrania.
 import { P as wMetrze, angle } from '../underground/metro-frame.js';
 import { BREEDS, sizeOf, wrap } from '../people/dog-rig.js';
+import { ROZMOWY } from './scenki-rozmowy.js';
 
 const rasa = (id) => BREEDS.findIndex((b) => b.id === id), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const peron = (s, t) => { const [x, z] = wMetrze(s, t); return { x, z, y: -14.5, ang: angle(s) }; }; // q wzdłuż peronu na południe, p na zachód
@@ -126,7 +127,7 @@ export const SCENKI = [{
   ],
   akty: [[0, 'osiemnastka'], [8, 'krzeslo'], [12, 'nagranie']],
   gesty: [[1, 3, 1, 'temple', null], [2, 4, 0, null, 1], [5, 6, 1, 'shame', null], [4, 5, 0, null, 'tunel'], [9, 10, 1, null, 0], [11, 12, 1, 'shame', null], [12, 15, 0, 'phone', 'telefon'], [13, 14, 1, null, 0], [14, 15, 1, 'temple', 'bok']],
-}];
+}, ...ROZMOWY];
 
 export const zeSwiata = (S, x, z) => { const c = Math.cos(S.ang), s = Math.sin(S.ang), a = x - S.x, b = z - S.z; return [a * c + b * s, b * c - a * s]; };
 // Sekundy do końca okna, w którym rozmowa skończy się przed najbliższym pasującym pociągiem: koniec najwyżej 40 s przed przyjazdem i 8 s po nim. Ujemne = jeszcze nie pora.

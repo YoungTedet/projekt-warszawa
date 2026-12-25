@@ -46,7 +46,7 @@ export function* planSteps(city, collision, stops = []) {
       if (floor(x + Math.sign(-s) * 0.2, z + Math.sign(c) * 0.2) === base) add(x, z, p.a + Math.PI / 2 + (rnd(k, p.x) - 0.5) * 2.2, some(['wait', 'phone', 'phone', 'wait', 'bag', 'crossed', 'idle', 'call'], q * 3), q, {}, base);
     }
     if (p.type === PROP.BENCH) { // siedzi się przodem do +z ławki z oparciem; tam, gdzie nogi trafiłyby w ścianę, nikt nie siada
-      const base = floor(p.x, p.z), n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2, legs = (b) => [-0.38, 0, 0.38].every((u) => !collision.hits(p.x + Math.cos(p.a) * u + Math.cos(b.a) * 0.45, p.z + Math.sin(p.a) * u + Math.sin(b.a) * 0.45, base + 0.5, 0.1, 0.6));
+      const base = floor(p.x, p.z), n = s0 < 0.5 ? 0 : s0 < 0.62 ? 1 : 2 /* tyle samo osób co dawniej (0,88 na ławkę), ale częściej we dwoje */, legs = (b) => [-0.38, 0, 0.38].every((u) => !collision.hits(p.x + Math.cos(p.a) * u + Math.cos(b.a) * 0.45, p.z + Math.sin(p.a) * u + Math.sin(b.a) * 0.45, base + 0.5, 0.1, 0.6));
       const flip = rnd(p.z, 1) <= 0.5, b = [benchSeat(p, flip), benchSeat(p, !flip)].find(legs); if (!b) continue; const x = p.x - Math.cos(b.a) * b.deep, z = p.z - Math.sin(b.a) * b.deep;
       if (!n && !base) seats.push({ x, z, a: b.a }); // wolna ławka: może na niej usiąść przechodzień
       for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(x + Math.cos(p.a) * u, z + Math.sin(p.a) * u, b.a + (n > 1 ? (k ? -0.3 : 0.3) * b.side : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s, {}, base); if (n === 1) zajecie(rnd(p.z + 2, p.x), s); }
@@ -67,7 +67,7 @@ export function* planSteps(city, collision, stops = []) {
       const ax = p.p[i - 2] / 100, az = p.p[i - 1] / 100, dx = p.p[i] / 100 - ax, dz = p.p[i + 1] / 100 - az, L = Math.hypot(dx, dz) || 1;
       for (; carry < L; carry += 34) {
         const s = rnd(ax + carry, az), side = s > 0.5 ? 1 : -1, x = ax + (dx * carry) / L, z = az + (dz * carry) / L, o = side * (p.w / 200 + 0.75), X = x - (dz / L) * o, Z = z + (dx / L) * o; if (!free(X, Z, 0.75) || on(X, Z, 0.25, 'p')) continue;
-        const q = rnd(z, x); if (q > 0.44 && q < 0.5) para(X, Z, s); else if (q < 0.5) group(X, Z, 2 + Math.floor(rnd(x, 6) * 2.6), s); else { add(X, Z, Math.atan2(dx * side, -dz * side) + (s - 0.5) * 1.5, some(['phone', 'call', 'wait', 'drink', 'phone', 'crossed'], s * 7), s); if (rnd(x, 84) < 0.1) { const p = spots.at(-1); p.clip = 'idle'; p.rzecz = 'bookS'; p.opt = { ...p.opt, clip: 'idle', with: [], without: STILL }; } taken.push([X, Z, 0.6]); }
+        const q = rnd(z, x); if (q > 0.44 && q < 0.5) para(X, Z, s); else if (q < 0.5) group(X, Z, 2 + Math.floor(rnd(x, 6) * 2.6), s); else if (rnd(x, 91) < 0.35) continue; else if (rnd(x, 91) < 0.7) group(X, Z, 2, s); /* z samotnych robią się pary: co trzecie miejsce puste, co trzecie podwójne */ else { add(X, Z, Math.atan2(dx * side, -dz * side) + (s - 0.5) * 1.5, some(['phone', 'call', 'wait', 'drink', 'phone', 'crossed'], s * 7), s); if (rnd(x, 84) < 0.1) { const p = spots.at(-1); p.clip = 'idle'; p.rzecz = 'bookS'; p.opt = { ...p.opt, clip: 'idle', with: [], without: STILL }; } taken.push([X, Z, 0.6]); }
       }
       carry -= L;
     }
@@ -90,7 +90,9 @@ export function* planSteps(city, collision, stops = []) {
       const X = x + (rnd(x, z + 1) - 0.5) * 7, Z = z + (rnd(x + 1, z) - 0.5) * 7; if (!inPolygon(X, Z, rings) || !free(X, Z, 1.3) || on(X, Z, 1.6, 'p')) continue; taken.push([X, Z, 2]);
       const h = rnd(X, Z), ang = h * TAU, c = Math.cos(ang), s = Math.sin(ang), at = (p, q, turn, clip, k, opt) => add(X + p * c - q * s, Z + p * s + q * c, ang + turn, clip, rnd(X + k, Z), { without: ['hat'], ...opt }, 0.015), k = u / (near ? 0.42 : 0.1);
       if (k < 0.62) props.push({ kind: 'blanket', x: X, z: Z, ang, tint: h });
-      if (k < 0.18) { at(0, -0.42, 0, 'lieBack', 1, { fit: rnd(X, 2) < 0.5 ? 'tankshorts' : undefined, with: ['sun'] }); at(0, 0.42, 0, some(['lieRead', 'lieBack', 'lean'], h * 9), 2); }
+      if (k < 0.18 && rnd(X, 92) < 0.6) { at(-0.1, -0.42, 0.15, 'lean', 1); at(-0.1, 0.42, -0.15, some(['lean', 'hug', 'lotus'], h * 9), 2); } // para na kocu rozmawia, opalają się pozostałe
+      else if (k < 0.18) { at(0, -0.42, 0, 'lieBack', 1, { fit: rnd(X, 2) < 0.5 ? 'tankshorts' : undefined, with: ['sun'] }); at(0, 0.42, 0, some(['lieRead', 'lieBack', 'lean'], h * 9), 2); }
+      else if ((k < 0.34 || k >= 0.86) && rnd(X, 93) < 0.4) { if (k < 0.34) props.pop(); } else if ((k < 0.34 || k >= 0.86) && rnd(X, 93) < 0.8) { at(-0.45, 0, 0, 'lotus', 6); at(0.55, 0.1, Math.PI, some(['hug', 'lotus', 'lean'], h * 7), 7); } // samotni na trawie: część miejsc pusta, część we dwoje
       else if (k < 0.34) at(-0.1, 0, 0, some(['lieRead', 'lieBack', 'lieSide'], h * 11), 3); else if (k < 0.5) { at(-0.1, -0.4, 0.15, 'lean', 4); at(-0.1, 0.4, -0.15, some(['lotus', 'hug'], h * 5), 5); }
       else if (k < 0.62) { at(-0.45, 0, 0, 'lotus', 6); at(0.55, 0.1, Math.PI, some(['hug', 'lotus', 'lean'], h * 7), 7); }
       else if (k < 0.86) { const n = 3 + Math.floor(h * 3); for (let i = 0; i < n; i++) { const b = (i / n) * TAU; at(Math.cos(b) * 0.95, Math.sin(b) * 0.95, b + Math.PI, some(['lotus', 'hug', 'lotus', 'lean'], rnd(i, X) * 4), 10 + i); } } else at(0, 0, 0, some(['lotus', 'hug', 'lean'], h * 5), 8, { with: ['phones'] });

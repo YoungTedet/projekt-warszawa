@@ -1,0 +1,643 @@
+diff -ruN -x node_modules -x dist skaterzy-117/package.json ziarno-117/package.json
+--- skaterzy-117/package.json	2026-12-25 09:40:03
++++ ziarno-117/package.json	2026-12-25 10:33:53
+@@ -14,14 +14,14 @@
+     "inspect": "node scripts/inspect-osm.mjs",
+     "test:dzwiek": "node scripts/audio-test.mjs",
+     "test:glosy": "node scripts/glosy-test.mjs",
+-    "test:skaterzy": "node scripts/skaterzy-test.mjs", "test:murek": "node scripts/murek-test.mjs",
++    "test:skaterzy": "node scripts/skaterzy-test.mjs", "test:murek": "node scripts/murek-test.mjs", "test:ziarno": "node scripts/ziarno-test.mjs",
+     "test:stroje": "node scripts/stroje-test.mjs",
+     "test:dogs": "node scripts/dogs-test.mjs",
+     "test:spacer": "node scripts/spacer-test.mjs",
+     "test:siedzacy": "node scripts/sit-test.mjs",
+     "test:dworzec": "node scripts/dworzec-test.mjs",
+     "test:gracz": "node scripts/player-test.mjs",
+-    "test": "npm run test:geometry && npm run test:walk && npm run test:skate && npm run test:traffic && npm run test:metro && npm run test:graphics && npm run test:domy && npm run test:gracz && npm run test:dworzec && npm run test:dzwiek && npm run test:glosy && npm run test:dogs && npm run test:skaterzy && npm run test:murek && npm run test:stroje && npm run test:siedzacy",
++    "test": "npm run test:geometry && npm run test:walk && npm run test:skate && npm run test:traffic && npm run test:metro && npm run test:graphics && npm run test:domy && npm run test:gracz && npm run test:dworzec && npm run test:dzwiek && npm run test:glosy && npm run test:dogs && npm run test:skaterzy && npm run test:murek && npm run test:ziarno && npm run test:stroje && npm run test:siedzacy",
+     "test:geometry": "node scripts/geometry-test.mjs",
+     "test:walk": "node scripts/walk-test.mjs",
+     "test:skate": "node scripts/gesture-test.mjs && node scripts/grind-test.mjs && node scripts/kerb-test.mjs && node scripts/ride-test.mjs && node scripts/skate-test.mjs",
+diff -ruN -x node_modules -x dist skaterzy-117/scripts/ziarno-test.mjs ziarno-117/scripts/ziarno-test.mjs
+--- skaterzy-117/scripts/ziarno-test.mjs	1970-01-01 01:00:00
++++ ziarno-117/scripts/ziarno-test.mjs	2026-12-25 10:34:48
+@@ -0,0 +1,50 @@
++// Ziarno obsady (src/people/ziarno.js, obsada.js): node scripts/ziarno-test.mjs. Trzy ziarna dają różne obsady, to samo ziarno identyczną, liczba ludzi się nie zmienia, rzeczy stałe stoją w miejscu,
++// dzieci nie są same, nikt nie stoi w ścianie ani na jezdni, a wymiana w trakcie gry działa tylko poza wzrokiem gracza i niczego nie gubi.
++import { readFileSync } from 'node:fs';
++globalThis.location = { search: '' };
++const I = (p) => import(`../src/${p}`), [{ Traffic }, { planScenes }, { CollisionWorld }, { applyLandmarks }, { person }, O, Z, { groupsOf }, { SPOTS }, { ROZMOWY }, { Ground, YARD }] = await Promise.all(['traffic/traffic.js', 'people/scenes.js', 'player/collision.js', 'landmarks/registry.js', 'people/wardrobe.js', 'people/obsada.js', 'people/ziarno.js', 'audio/grupy.js', 'audio/glosy.js', 'people/miejsca-rozmow.js', 'people/podloze.js'].map(I));
++let zle = 0; const ok = (c, ...t) => { if (!c) zle++; console.log(c ? 'OK  ' : 'BŁĄD', ...t); }, KATALOG = new URL('../', import.meta.url), dane = readFileSync(new URL('public/data/city.json', KATALOG));
++// Każde ziarno dostaje świeże miasto, bo plan dodaje do kolizji foodtrucki.
++function miasto(ziarno) { const city = applyLandmarks(JSON.parse(dane)), w = CollisionWorld.fromCity(city), T = new Traffic(city, { ziarno, blocked: (x, z, y = 0) => w.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => w.hits(x, z, y + 0.4, r, 1) }); return { city, w, T, plan: ziarno === undefined ? planScenes(city, w, T.walkers.board.stops) : planScenes(city, w, T.walkers.board.stops, ziarno) }; }
++const opis = (s) => [s.x, s.y, s.z, s.ang].map((v) => v.toFixed(3)).join() + s.clip + s.seed.toFixed(6) + (s.rzecz ?? '') + JSON.stringify(s.opt), odcisk = (M) => M.plan.spots.map(opis).join('\n') + M.T.people.map((p) => p.seed + p.role).join();
++
++// ---------- ziarno ----------
++ok(Z.ziarnoGry('?ziarno=123') === 123 && Z.ziarnoGry('?ziarno=0') === 0 && Z.ziarnoGry('?x=1', () => 0.5) > 0 && Z.ziarnoGry('?ziarno=abc', () => 0.5) > 0 && Z.ziarnoGry('?ziarno=', () => 0.5) > 0, 'adres: liczba ustala ziarno, brak albo błędna wartość losuje');
++ok(Z.losOd(0) === Z.rnd && Z.ciagOd(0) === 20261, 'ziarno 0 to dawne losy'); ok([1, 2, 3, 999999, Z.NAJWIEKSZE].every((z) => { const c = Z.ciagOd(z), r = Z.ciag(c); return Number.isInteger(c) && c > 0 && c < 2147483647 && Array.from({ length: 50 }, r).every((v) => v > 0 && v < 1); }), 'ciągi mieszczą się w zakresie');
++{ let r = 0, n = 0; for (let i = 0; i < 4000; i++) { const s = i / 4000 + 1e-5; for (const opt of [{}, { woman: true }]) { n++; if (O.dziecko(s, opt) !== person(s, opt).age < 0.2) r++; } } ok(!r, `rozpoznawanie dzieci zgodne z garderobą (${n} osób, różnic ${r})`); }
++ok(Object.values(SPOTS).every((p) => ROZMOWY.some(([x, z, y = 0]) => x === p.x && z === p.z && y === (p.y ?? 0))), 'miejsca-rozmow.js zawiera wszystkie miejsca z rozmowy.json');
++
++// ---------- obsady ----------
++const DOM = miasto(undefined), A = [101, 202, 303].map(miasto), A2 = miasto(101); ok(odcisk(DOM) === odcisk(miasto(0)), 'bez ziarna w Node zawsze ta sama obsada'); ok(odcisk(A[0]) === odcisk(A2), 'to samo ziarno: identyczna obsada'); const n0 = DOM.plan.spots.length;
++const klucz = (s) => `${s.x.toFixed(1)},${s.z.toFixed(1)}`, WZ = (l) => l.filter(O.wymienny), siedzi = (M) => new Set(M.plan.spots.filter((s) => /^sit/.test(s.clip) && O.wymienny(s)).map(klucz));
++for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) {
++  const S = new Map(WZ(A[a].plan.spots).map((s) => [klucz(s), s])), W = WZ(A[b].plan.spots), wspolne = W.filter((s) => S.has(klucz(s))), tacy = wspolne.filter((s) => Math.abs(S.get(klucz(s)).seed - s.seed) < 1e-4).length, X = siedzi(A[a]), Y = siedzi(A[b]), te = [...Y].filter((k) => X.has(k)).length / Y.size, p = A[a].T.people.filter((q, i) => Math.abs(q.seed - A[b].T.people[i].seed) < 1e-4).length;
++  ok(tacy < 0.02 * W.length && te < 0.75 && p < 5, `ziarna ${a + 1} i ${b + 1}: te same osoby ${tacy}/${W.length}, te same zajęte siedzenia ${(te * 100).toFixed(0)}%, ci sami przechodnie ${p}/${A[a].T.people.length}`);
++}
++const stale = (M) => M.plan.spots.filter((s) => s.rola || s.dog || s.clip === 'guitar' || s.clip === 'barista').map((s) => klucz(s) + s.clip + (s.dog ? '' : s.seed)).sort().join('|'), rzeczy = (M) => JSON.stringify([M.plan.flocks, M.plan.sounds, M.plan.props.filter((p) => !/blanket|board/.test(p.kind))]);
++ok(A.every((M) => stale(M) === stale(A[0]) && rzeczy(M) === rzeczy(A[0])), `sprzedawcy, grajek, wiec, psy, gołębie i foodtrucki w tych samych miejscach (${stale(A[0]).split('|').length} osób)`);
++{ const f = (M) => M.plan.props.filter((p) => /lody|burger|case/.test(p.kind)).map((p) => [p.x, p.z]), a = f(DOM), b = f(A[0]); console.log('    przesunięcie względem ziarna 0:', a.map((p, i) => (b[i] ? Math.hypot(p[0] - b[i][0], p[1] - b[i][1]).toFixed(1) : 'brak') + ' m').join(', ')); ok(a.length === b.length, 'lodziarnia, foodtruck i grajek są przy każdym ziarnie'); }
++for (const [i, M] of A.entries()) {
++  const { spots } = M.plan, n = spots.length, L = new Map(); for (const s of spots) L.set(s.miejsce, [...(L.get(s.miejsce) ?? []), s]); const wiek = (s) => person(s.seed, s.opt).age, same = [...L.values()].filter((l) => O.wymienny(l[0]) && l.every((s) => wiek(s) < 0.2) && l[0].wzor.opt.age === undefined).length, typy = (P) => { const w = P.spots.filter(O.wymienny); return w.filter((s) => s.opt.typ).length / w.length; }, z = spots.filter((s) => O.wymienny(s) && ROZMOWY.some(([x, q, y = 0]) => Math.abs(y - s.y) < 1.5 && Math.hypot(x - s.x, q - s.z) < 1.2)).length;
++  const mur = spots.filter((s) => !/^(sit|barista)/.test(s.clip) && M.w.hits(s.x, s.z, s.y, 0.14, 1.7)).length, G = Ground.of(M.city), ulica = spots.filter((s) => { const k = s.y > -0.5 ? G.at(s.x, s.z, 0.25, false) : 0; return k && k !== YARD; }).length;
++  ok(Math.abs(n / n0 - 1) < 0.08, `ziarno ${i + 1}: ${n} osób (stała obsada ${n0})`); ok(!same, `ziarno ${i + 1}: samotnych dzieci ${same}`); ok(!mur && !ulica, `ziarno ${i + 1}: w ścianie ${mur}, na jezdni ${ulica}`); ok(Math.abs(typy(M.plan) - typy(DOM.plan)) < 0.06, `ziarno ${i + 1}: udział „typów z miasta” ${(typy(M.plan) * 100).toFixed(0)}% (stała obsada ${(typy(DOM.plan) * 100).toFixed(0)}%)`); console.log(`    osoby w miejscach rozmów z obsadą: ${z} (stałe miejsca przy budce i na patelni)`);
++}
++
++// ---------- wymiana w trakcie gry ----------
++{
++  const M = A[0], P = { x: 249, z: 76 }, seen = (x, z) => Math.hypot(x - P.x, z - P.z) < 60, ob = new O.Obsada(M.plan, { rand: Z.ciag(5), seen }), G = groupsOf(M.plan.spots), ile = M.plan.spots.length, fazy = new Set(M.plan.spots.map((s) => s.lp)).size; ok(fazy === ile, 'numery miejsc się nie powtarzają');
++  const przed = new Map(M.plan.spots.map((s) => [s, opis(s)])), zmian0 = ob.krok(1e-6, P); ok(!zmian0.length, 'na starcie nikt się nie zmienia'); const ktorzy = new Set(); { const B = new O.Obsada(miasto(101).plan, { rand: Z.ciag(5) }); let r = 0; for (let t = 0; t < 900; t += 2) for (const s of B.krok(2, P)) if (B.spots.filter((q) => q.miejsce === s.miejsce).length > 1) r++; ok(!r, 'bez połączenia z rozmowami zmieniają się tylko samotni'); }
++  ob.polacz(G.map((g) => g.spots)); let wKadrze = 0, bezZmiany = 0, rozbite = 0, naSobie = 0, dzieci = 0, wzywane = 0; ob.poZmianie.push((l) => { wzywane += l.length; }); const trzymana = G.find((g) => g.spots.every((s) => !seen(s.x, s.z) && O.wymienny(s))), nieRusz = new Set(trzymana.spots); ob.wolno = (l) => !l.some((s) => nieRusz.has(s));
++  let czas = 0; const minuta = []; for (let t = 0; t < 1200; t += 0.5) {
++    const poz = new Map(M.plan.spots.map((s) => [s, [s.x, s.z, s.zmiana]])), t0 = performance.now(), l = ob.krok(0.5, P); czas = Math.max(czas, performance.now() - t0); if (!l.length) continue; const zm = new Set(l);
++    for (const [s, [x, z, k]] of poz) { if (zm.has(s)) { if (seen(x, z) || seen(s.x, s.z)) wKadrze++; if (s.zmiana !== k + 1) bezZmiany++; ktorzy.add(s); } else if (s.zmiana !== k || s.x !== x) bezZmiany++; }
++    for (const g of G) { const n = g.spots.filter((s) => zm.has(s)).length; if (n && n < g.spots.length && g.spots.every(O.wymienny)) rozbite++; }
++    for (const s of l) { if (M.plan.spots.some((q) => q !== s && Math.hypot(q.x - s.x, q.z - s.z) < 0.38 && Math.abs(q.y - s.y) < 1)) naSobie++; const L = M.plan.spots.filter((q) => q.miejsce === s.miejsce); if (s.wzor.opt.age === undefined && L.every((q) => person(q.seed, q.opt).age < 0.2)) dzieci++; }
++    if (t < 300) minuta.push(...l);
++  }
++  const ukryci = M.plan.spots.filter((s) => O.wymienny(s) && !seen(s.x, s.z)).length; ok(!wKadrze, `zmiany na oczach gracza: ${wKadrze}`); ok(!bezZmiany, 'numer `zmiana` rośnie dokładnie przy nowej osobie, reszta się nie rusza'); ok(!rozbite, 'grupy rozmów zmieniają się w całości'); ok(!naSobie && !dzieci, `na sobie ${naSobie}, samotne dzieci ${dzieci}`);
++  ok(M.plan.spots.length === ile, 'liczba ludzi bez zmian'); ok(minuta.length > 0.1 * ukryci && ktorzy.size > 0.75 * ukryci, `po 5 minutach zmienionych miejsc ${minuta.length}, po 20 minutach ${ktorzy.size} z ${ukryci}`); ok(ob.ile.gdzieindziej > 10, `przeniesione na wolne ławki i stoliki: ${ob.ile.gdzieindziej}, wymienione na miejscu: ${ob.ile.tu}`);
++  ok([...nieRusz].every((s) => opis(s) === przed.get(s) && !s.zmiana), 'grupa, która rozmawia, zostaje'); ok([...przed].every(([s, o]) => O.wymienny(s) || (opis(s) === o && !s.zmiana)), 'grajkowie, sprzedawcy, wiec, psy i pary z telefonem bez zmian'); ok(wzywane > 0, 'rozmowy dostają wiadomość o zmianie');
++  const lawki = M.plan.miejsca.filter((m) => m.co === 'lawka' && m.siad); ok(M.plan.seats.every((q) => !M.plan.spots.some((s) => /^sit/.test(s.clip) && Math.hypot(s.x - q.x, s.z - q.z) < 0.5 && Math.abs(s.y) < 0.3)), `wolnych ławek dla przechodniów ${M.plan.seats.length} z ${lawki.length}, żadna nie jest zajęta`); console.log(`    najdłuższy krok wymiany ${czas.toFixed(2)} ms`);
++}
++console.log(zle ? `BŁĄD: ${zle}` : 'OK  ziarno obsady'); process.exit(zle ? 1 : 0);
+diff -ruN -x node_modules -x dist skaterzy-117/src/people/idlers.js ziarno-117/src/people/idlers.js
+--- skaterzy-117/src/people/idlers.js	2026-12-25 07:17:20
++++ ziarno-117/src/people/idlers.js	2026-12-25 10:34:46
+@@ -5,6 +5,8 @@
+ import { person } from './wardrobe.js';
+ import { CLIPS, rowOf } from './human.js';
+ import { planScenes } from './scenes.js';
++import { Obsada } from './obsada.js';
++import { ciag, ciagOd } from './ziarno.js';
+ import { buildProps } from './props.js';
+ import { Birds } from './birds.js';
+ import { Patelnia } from './patelnia-widok.js';
+@@ -21,9 +23,10 @@
+ 
+ // Ludzie, którzy nie idą: goście ogródków, czekający, leżący na trawie, kolejki, widzowie. Stała pula postaci obsadza miejsca najbliższe graczowi.
+ export class Idlers {
+-  // plan: gotowy wynik planSteps albo lista przystanków, z których powstanie tutaj.
+-  constructor(scene, city, collision, plan) {
+-    if (!plan?.spots) plan = planScenes(city, collision, plan); const skaterzy = zajmuje(city); plan.spots = plan.spots.filter((s) => s.rola || s.dog || !(zajete(s.x, s.z, s.y) || skaterzy.some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r))); przydziel(plan.spots); this.spots = plan.spots; this.seats = plan.seats; this.sounds = plan.sounds; this.pool = People.of(scene); this.pool.dogs = plan.spots; this.owners = plan.spots.filter((s) => s.dog); scene.add(...buildProps(plan.props));
++  // plan: gotowy wynik planSteps albo lista przystanków, z których powstanie tutaj; sim: Traffic (ziarno obsady i to, co widzi gracz).
++  constructor(scene, city, collision, plan, sim = null) {
++    this.sim = sim;
++    if (!plan?.spots) plan = planScenes(city, collision, plan); const skaterzy = zajmuje(city); const cudze = (s) => zajete(s.x, s.z, s.y) || skaterzy.some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r); plan.spots = plan.spots.filter((s) => s.rola || s.dog || !cudze(s)); przydziel(plan.spots); this.spots = plan.spots; this.seats = plan.seats; this.obsada = new Obsada({ ...plan, miejsca: plan.miejsca.filter((m) => !cudze({ ...m.p, y: m.y })) }, { rand: ciag(ciagOd(sim?.ziarno ?? 0, 1)), seen: (x, z) => !sim || sim.seen(x, z) }); this.sounds = plan.sounds; this.pool = People.of(scene); this.pool.dogs = plan.spots; this.owners = plan.spots.filter((s) => s.dog); scene.add(...buildProps(plan.props));
+     // Trawa nie przebija przez koce ani siedzących: te miejsca trafiają do mapy trawnika jako przykryte.
+     const pad = (x, z, ang, a, b) => { const c = Math.cos(ang), s = Math.sin(ang); return [[[-a, -b], [a, -b], [a, b], [-a, b]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c])]; };
+     markGround({ grass: [], lines: [], beds: [], cover: [...plan.props.filter((p) => p.kind === 'blanket').map((p) => pad(p.x, p.z, p.ang, 1.3, 1.15)), ...plan.spots.filter((p) => /^(lotus|hug|lean|lie)/.test(p.clip)).map((p) => pad(p.x, p.z, p.ang, 0.55, 0.45))] });
+@@ -36,9 +39,14 @@
+     for (const p of this.people) if (p.spot && (p.talk || p.dodge || want.has(p.spot))) want.delete(p.spot); else free.push(p);
+     for (const p of free) {
+       const s = want.values().next().value; p.spot = s ?? null; p.live = this.awake(s); if (!s) continue; want.delete(s);
+-      Object.assign(p, { inside: s.opt.inside ?? 0, x: s.x, y: s.y, z: s.z, ang: s.ang, clip: s.clip, shift: s.seed * 7, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, play: null, grip: s.dog ? 8 : 0 }); this.pool.dress(p, (s.who ??= person(s.seed, s.opt)));
++      Object.assign(p, { inside: s.opt.inside ?? 0, x: s.x, y: s.y, z: s.z, ang: s.ang, clip: s.clip, shift: s.seed * 7, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, play: null, zach: null, byl: null, grip: s.dog ? 8 : 0 }); this.pool.dress(p, (s.who ??= person(s.seed, s.opt)));
+       if (/^sit/.test(s.clip)) p.y += seatLift(s.who);
+     }
++  }
++  // Co kilka minut na części miejsc poza wzrokiem gracza siadają i stają inni ludzie (obsada.js). Obiekty miejsc zostają te same.
++  wymiana(dt, P) {
++    const l = this.obsada.krok(dt, P, (s) => this.people.some((p) => p.spot === s && (p.dodge || (p.talk && !p.talk.hum)))); if (!l.length) return; przydziel(l); const nowi = new Set(l);
++    for (const p of this.people) if (nowi.has(p.spot)) { p.talk = p.play = p.zach = p.byl = null; p.live = false; p.spot = null; } this.refresh(P.x, P.z);
+   }
+   awake(s) { return !!s && !(this.birds?.night && (s.rola || /^(lotus|hug|lean|lie)/.test(s.clip))); } // nocą nikt nie leży na trawnikach
+   // Rozglądanie się stojących i siedzących; rozmówcy trzymają wzrok na grupie, a kto patrzy w telefon, podnosi go rzadko.
+diff -ruN -x node_modules -x dist skaterzy-117/src/people/miejsca-rozmow.js ziarno-117/src/people/miejsca-rozmow.js
+--- skaterzy-117/src/people/miejsca-rozmow.js	1970-01-01 01:00:00
++++ ziarno-117/src/people/miejsca-rozmow.js	2026-12-25 10:33:53
+@@ -0,0 +1,60 @@
++// Gdzie stają obsady rozmów (miejsca z src/data/glosy/rozmowy.json): x, z, y. Losowi ludzie z scenes.js omijają te punkty. Osobny spis, bo plik rozmów wczytuje się dopiero z dźwiękiem; zgodność sprawdza ziarno-test.mjs.
++export const ROZMOWY = [
++  [116.49, 287.77], // lessi
++  [270.17, 72.9, -14.5], // metro-peron
++  [321.8, 167.4, -4], // metro-centrum
++  [99.5, -27], // palac
++  [39.1, 75.8], // palac-bok
++  [-115.6, 51.3], // kongresowa
++  [63.23, 112.66], // palac-lawka
++  [-71.11, -192.48], // park-lawka
++  [472.7, 211.4], // przystanek-bus
++  [428.2, 201.8, 0.22], // przystanek-tram
++  [446.3, 161.8], // rotunda
++  [-180.8, 342.5], // dworzec
++  [-135.9, 312], // taxi
++  [330, 112], // marszalkowska
++  [424.7, 204.5, -4], // przejscie
++  [433.7, 231.5, -4], // metro-pasaz
++  [292.6, 178.6, -4], // metro-schody
++  [131.5, -244.7], // skatepark
++  [-216, -62], // wiezowiec
++  [299.4, -301], // srodmiescie
++  [135.2, -255.59], // zagroda-niecka
++  [108.95, -245.8], // zagroda-lawka
++  [221.62, 62.23], // pies
++  [438.9, 175], // patelnia-a
++  [451, 222.1], // patelnia-b
++  [417.2, 225.1], // patelnia-c
++  [346.6, 174.4], // patelnia-d
++  [335.8, 180, -4], // patelnia-e
++  [336.6, 154.4, -4], // patelnia-f
++  [349, 61.5], // domy-a
++  [340.6, 36.4], // domy-b
++  [336.2, 12.8], // domy-c
++  [331.7, -10.8], // domy-d
++  [327, -31.9], // domy-e
++  [316.8, -85.9], // marszalkowska-a
++  [321.4, -131.9], // marszalkowska-b
++  [312.4, -167.7], // marszalkowska-c
++  [306.6, -203.4], // marszalkowska-d
++  [304.5, -236.8], // marszalkowska-e
++  [396.6, 47.5], // pasaz-a
++  [404.9, 0.8], // pasaz-b
++  [405.9, -36.4], // pasaz-c
++  [419.4, -152], // pasaz-d
++  [422.7, -123.7], // pasaz-e
++  [127.1, 8], // defilad-a
++  [81.5, 43.8], // defilad-b
++  [19.7, 68.7], // defilad-c
++  [-30.3, 60.8], // defilad-d
++  [-101, -2.8], // defilad-e
++  [-63, -84.3], // defilad-f
++  [-58.2, -139.7], // defilad-g
++  [-26.4, -149.5], // defilad-h
++  [101.4, -205], // defilad-i
++  [159.4, -150], // defilad-j
++  [260.79, 50.61, -14.5], // peron-b
++  [285.56, 66.67, -14.5], // peron-c
++  [276.87, 44.5, -14.5], // peron-d
++];
+diff -ruN -x node_modules -x dist skaterzy-117/src/people/obsada.js ziarno-117/src/people/obsada.js
+--- skaterzy-117/src/people/obsada.js	1970-01-01 01:00:00
++++ ziarno-117/src/people/obsada.js	2026-12-25 10:32:26
+@@ -0,0 +1,84 @@
++// Obsada stałych miejsc: kto siedzi przy stoliku i na ławce oraz wymiana ludzi w trakcie gry, zawsze poza wzrokiem gracza. Bez three.js.
++// Miejsce (`spot`) ma `lp` (stały numer), `miejsce` (numer grupki) i `zmiana` (rośnie, gdy zajmuje je ktoś inny): osoba to para lp i zmiana.
++import { CHAIR } from './siedziska.js';
++import { ubierzMiejsca } from './typy.js';
++import { rnd } from './ziarno.js';
++
++export const STILL = ['tote', 'backpack', 'cross'];
++const HOLD = { phone: 'phone', call: 'phone', photo: 'phone', sitPhone: 'phone', lieRead: 'phone', drink: 'cup', sitDrink: 'cup', eat: 'wrap', guitar: 'guitar', bag: 'tote' };
++export const some = (l, u) => l[Math.floor(u * l.length) % l.length];
++// Rzeczy w rękach i zakazane dodatki dla ruchu.
++export function oprawa(clip, opt = {}) { const hold = HOLD[clip], sits = /^(sit|lotus|lean|hug|lie)/.test(clip); return { ...opt, clip, with: [...(hold ? [hold] : []), ...(opt.with ?? [])], without: [...(sits || clip === 'crossed' || clip === 'eat' || clip === 'guitar' ? STILL : []), ...(opt.without ?? [])] }; }
++// Część samotnych na ławkach czyta albo pracuje na laptopie; dzieci bez laptopa.
++export function zajecie(s, u) { const co = u < 0.2 ? 'book' : u < 0.34 ? 'laptop' : null; if (!co) return; s.clip = 'sit'; s.rzecz = co; s.opt = { ...s.opt, clip: 'sit', with: [], without: STILL, ...(co === 'laptop' ? { age: 0.24 + 0.36 * rnd(s.seed, 81) } : {}) }; }
++export const ksiazka = (s) => { s.clip = 'idle'; s.rzecz = 'bookS'; s.opt = { ...s.opt, clip: 'idle', with: [], without: STILL }; };
++export const osoba = (s) => ({ woman: s.opt.woman ?? rnd(s.seed, 85) < 0.52, age: s.opt.age ?? 0.24 + 0.42 * rnd(s.seed, 86) });
++
++// Czy garderoba zrobi z tego ziarna dziecko (te same losy co na początku person() w wardrobe.js; pilnuje tego ziarno-test.mjs).
++export function dziecko(seed, opt = {}) { if (opt.age !== undefined) return opt.age < 0.2; let q = Math.floor(seed * 233280) + 7; const r = () => (q = (q * 9301 + 49297) % 233280) / 233280; r(); r(); if ((opt.woman ?? null) === null) r(); return r() < 0.05; }
++// Dziecko nie siedzi ani nie stoi samo: w grupce bez dorosłego pierwsza osoba dostaje inne ziarno.
++export function zDoroslym(l) { if (!l.length || !l.every((s) => dziecko(s.seed, s.opt))) return; const s = l.find((q) => q.opt?.age === undefined); if (!s) return; for (let i = 0; i < 40 && dziecko(s.seed, s.opt); i++) s.seed = (s.seed + 0.381966) % 1; }
++
++// ---------- stoliki i ławki ----------
++// `los(k)` to ziarno k-tej osoby, `u` położenie samotnego na ławce.
++export function stolik(p, y, n, los) {
++  return Array.from({ length: n }, (_, k) => { const f = p.a - (((k * 2) % 4 + (k > 1 ? 1 : 0)) * Math.PI) / 2 - Math.PI / 4, s = los(k); return { x: p.x + Math.cos(f) * CHAIR.r, z: p.z + Math.sin(f) * CHAIR.r, y, ang: f + Math.PI, clip: n > 1 ? some(['sitTalk', 'sitDrink', 'sitTalk', 'sit'], s * 7) : some(['sitPhone', 'sitDrink', 'sitPhone'], s * 5), seed: s }; });
++}
++export function lawka(p, b, y, n, los, u = 0) {
++  const x = p.x - Math.cos(b.a) * b.deep, z = p.z - Math.sin(b.a) * b.deep;
++  return Array.from({ length: n }, (_, k) => { const d = n === 1 ? (u - 0.5) * 0.9 : k ? 0.38 : -0.38, s = los(k); return { x: x + Math.cos(p.a) * d, z: z + Math.sin(p.a) * d, y, ang: b.a + (n > 1 ? (k ? -0.3 : 0.3) * b.side : 0), clip: n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), seed: s }; });
++}
++export const siedzisko = (p, b) => ({ x: p.x - Math.cos(b.a) * b.deep, z: p.z - Math.sin(b.a) * b.deep, a: b.a });
++
++// ---------- wymiana ----------
++const CO = 2, NARAZ = 4, BLISKO = 12, ZASIEG = 170, PUSTE = [], KTO = /^(barista|guitar|leash|board)/; // co ile sekund, ile grupek naraz, jak daleko od gracza, jak daleko przenosi się wolne miejsce
++const CZAS = (s) => (/^(lie|lotus|lean|hug)/.test(s.clip) ? [600, 1500] : /^sit/.test(s.clip) ? [240, 720] : [150, 420]);
++export const wymienny = (s) => !s.rola && !s.dog && !s.para && !s.opt?.inside && !KTO.test(s.clip);
++export class Obsada {
++  // spots i seats: listy z planu, zmieniane w miejscu; miejsca: stoliki i ławki { nr, co, p, b, y, maks, siad }; rand: ciąg losowy; seen(x, z): czy gracz może to zobaczyć.
++  constructor({ spots, seats, miejsca = [] }, { rand = Math.random, seen = () => false } = {}) {
++    this.spots = spots; this.seats = seats; this.rand = rand; this.seen = seen; this.t = 0; this.za = CO; this.od = 0; this.polaczone = false; this.wolno = () => true; this.poZmianie = []; this.ile = { tu: 0, gdzieindziej: 0 };
++    const M = new Map(), gdzie = new Map(miejsca.map((m) => [m.nr, m])); for (const s of spots) M.has(s.miejsce) ? M.get(s.miejsce).push(s) : M.set(s.miejsce, [s]);
++    this.grupy = [...M].filter(([, l]) => l.every(wymienny)).map(([nr, l]) => ({ spots: l, m: gdzie.get(nr) ?? null, kiedy: 0 })); for (const g of this.grupy) g.kiedy = this.czas(g) * (0.1 + 0.9 * rand());
++    this.wolne = miejsca.filter((m) => !M.has(m.nr) && m.maks > 0);
++  }
++  czas(g) { const [a, b] = CZAS(g.spots[0]); return a + (b - a) * this.rand(); }
++  // Grupy rozmów (audio/grupy.js): ich ludzie zmieniają się tylko razem. Grupka złożona z kilku stolików nie zmienia miejsca.
++  polacz(listy) {
++    this.polaczone = true; const czyja = new Map(); for (const g of this.grupy) for (const s of g.spots) czyja.set(s, g);
++    for (const l of listy) {
++      const G = new Set(l.map((s) => czyja.get(s))); if (G.has(undefined)) { for (const g of G) if (g) g.stoi = true; continue; } if (G.size < 2) continue;
++      const [a, ...reszta] = G; a.m = null; for (const g of reszta) { for (const s of g.spots) { s.miejsce = a.spots[0].miejsce; a.spots.push(s); czyja.set(s, a); } if (g.stoi) a.stoi = true; g.stoi = true; g.spots = []; }
++    }
++    this.grupy = this.grupy.filter((g) => !g.stoi);
++  }
++  // Zwraca miejsca z nowymi ludźmi. `zajeci(s)`: osoba właśnie mówi albo odskakuje; P: gracz.
++  krok(dt, P, zajeci = () => false) {
++    this.t += dt; if ((this.za -= dt) > 0) return PUSTE; this.za = CO; const out = [], n = this.grupy.length, ukryte = (q) => Math.hypot(q.x - P.x, q.z - P.z) > BLISKO && !this.seen(q.x, q.z), od = this.od; let ile = 0;
++    for (let i = 0; i < n && ile < NARAZ; i++) {
++      const g = this.grupy[(od + i) % n]; if (g.kiedy > this.t || (g.spots.length > 1 && !this.polaczone) || !g.spots.every(ukryte) || !this.wolno(g.spots) || g.spots.some(zajeci)) continue;
++      const nowe = g.m && this.rand() < 0.6 ? this.szukaj(g, ukryte) : null; if (nowe) this.przenies(g, nowe.m); this.nowi(g, nowe); this.ile[nowe ? 'gdzieindziej' : 'tu']++; g.kiedy = this.t + this.czas(g); out.push(...g.spots); ile++; this.od = (od + i + 1) % n;
++    }
++    if (out.length) for (const f of this.poZmianie) f(out); return out;
++  }
++  // Wolny stolik albo wolna ławka w pobliżu, gdzie nikt nie siedzi, nie siada i czego gracz nie widzi.
++  szukaj(g, ukryte) {
++    const A = g.m, k = g.spots.length, l = this.wolne.filter((m) => m.co === A.co && m.maks >= k && Math.hypot(m.p.x - A.p.x, m.p.z - A.p.z) < ZASIEG); for (let i = 0; i < 6 && l.length; i++) {
++      const m = l.splice(Math.floor(this.rand() * l.length), 1)[0]; if (!ukryte(m.p)) continue; if (m.co === 'lawka' && !m.y) { const s = this.siedzenie(m); if (!s || s.who?.goal?.seat === s) continue; }
++      const q = this.uklad(m, k); if (q.every((a) => !this.spots.some((s) => !g.spots.includes(s) && Math.hypot(s.x - a.x, s.z - a.z) < 0.5 && Math.abs(s.y - a.y) < 1))) return { m, q };
++    }
++    return null;
++  }
++  siedzenie(m) { const q = siedzisko(m.p, m.b); return this.seats.find((s) => Math.abs(s.x - q.x) < 0.01 && Math.abs(s.z - q.z) < 0.01); } // brak na liście: ławkę zajmuje scena rozmowy
++  uklad(m, n) { const los = () => this.rand(); return m.co === 'stolik' ? stolik(m.p, m.y, n, los) : lawka(m.p, m.b, m.y, n, los, this.rand()); }
++  przenies(g, m) {
++    const A = g.m; if (m.co === 'lawka' && !m.y) this.seats.splice(this.seats.indexOf(this.siedzenie(m)), 1); if (A.co === 'lawka' && A.siad) this.seats.push(siedzisko(A.p, A.b)); // zwolniona ławka jest dla przechodniów
++    this.wolne[this.wolne.indexOf(m)] = A; g.m = m;
++  }
++  nowi(g, nowe) {
++    const q = nowe?.q ?? null; g.spots.forEach((s, i) => {
++      if (q) { s.x = q[i].x; s.y = q[i].y; s.z = q[i].z; s.ang = q[i].ang; } s.seed = this.rand(); s.clip = q ? q[i].clip : s.lista ? some(s.lista, this.rand()) : s.wzor.clip; s.opt = oprawa(s.clip, s.losuj ? s.losuj(this.rand() * 1000) : s.wzor.opt); s.rzecz = s.who = s.zach = undefined; s.zmiana++;
++    });
++    zDoroslym(g.spots); if (g.spots.length === 1) { const s = g.spots[0]; if (g.m?.co === 'lawka') zajecie(s, this.rand()); else if (s.czyta && this.rand() < 0.1) ksiazka(s); } ubierzMiejsca(g.spots, osoba, null);
++  }
++}
+diff -ruN -x node_modules -x dist skaterzy-117/src/people/scenes.js ziarno-117/src/people/scenes.js
+--- skaterzy-117/src/people/scenes.js	2026-12-25 04:05:14
++++ ziarno-117/src/people/scenes.js	2026-12-25 10:33:53
+@@ -4,6 +4,11 @@
+ import { MEADOWS } from './dogs.js';
+ import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
+ import { benchSeat, CHAIR } from './siedziska.js';
++import { rnd, losOd } from './ziarno.js';
++import { STILL, some, oprawa, zajecie, ksiazka, osoba, zDoroslym, stolik, lawka, siedzisko } from './obsada.js';
++import { zajete } from '../data/scenki.js';
++import { MIEJSCA as GRAJKOWIE } from './grajkowie.js';
++import { ROZMOWY } from './miejsca-rozmow.js';
+ import { planTypow, planZiomka, ubierzMiejsca, ustawKawiarnie } from './typy.js';
+ import { patelniaMiejsca, patelniaBryly, WIEC, Y as WIEC_Y, OBROT as WIEC_OBROT } from './patelnia-scena.js';
+ import { lessiPeople } from '../landmarks/lessi.js';
+@@ -11,16 +16,15 @@
+ 
+ // Gdzie i kto stoi, siedzi albo leży. Bez three.js: zwraca opisy miejsc, a rysują je idlers.js i props.js.
+ // Miejsce: { x, y, z, ang, clip, seed, opt } – opt trafia do person() w wardrobe.js.
+-const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
+-const TAU = Math.PI * 2, HOLD = { phone: 'phone', call: 'phone', photo: 'phone', sitPhone: 'phone', lieRead: 'phone', drink: 'cup', sitDrink: 'cup', eat: 'wrap', guitar: 'guitar', bag: 'tote' };
++// Losy: `los` zależy od ziarna obsady (ziarno.js) i ustala ludzi, `rnd` jest zawsze takie samo i służy rzeczom stałym: sprzedawcom, grajkom, stronie ławki.
++const TAU = Math.PI * 2;
+ const DOG_STOPS = [[222, 62, 2.6], [300, 214, 0.5], [418, 196, 1.2], [-92, 240, -1.2], [30, -206, 0.4], [250, -66, 3], [120, 150, -0.6]]; // przystanęli z psem: x, z, dokąd patrzą
+-const STILL = ['tote', 'backpack', 'cross'];
+ 
+-// `stops`: przystanki obsługiwane przez boarding.js [{ cx, cz }]; tam czekają prawdziwi pasażerowie, więc pod wiatami nikt nie stoi na stałe.
++// `ziarno`: obsada miasta, 0 = stała (ziarno.js). `stops`: przystanki obsługiwane przez boarding.js [{ cx, cz }]; tam czekają prawdziwi pasażerowie, więc pod wiatami nikt nie stoi na stałe.
+ export function planScenes(...a) { const g = planSteps(...a); for (;;) { const { done, value } = g.next(); if (done) return value; } }
+ // To samo w krokach: między nimi gra może narysować klatkę.
+-export function* planSteps(city, collision, stops = []) {
+-  const spots = [], seats = [], props = [], tiles = Object.values(city.tiles), B = city.bounds;
++export function* planSteps(city, collision, stops = [], ziarno = 0) {
++  const los = losOd(ziarno), miejsca = [], spots = [], seats = [], props = [], sounds = [], flocks = [], tiles = Object.values(city.tiles), B = city.bounds;
+   // Siatka linii: czy punkt leży na jezdni (r), torach albo na osi chodnika (p).
+   const cells = new Map(), put = (p, w, k) => { for (let i = 2; i < p.length; i += 2) { const s = [p[i - 2] / 100, p[i - 1] / 100, p[i] / 100, p[i + 1] / 100, w, k], n = Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 8) + 1; for (let q = 0, last = ''; q <= n; q++) for (const dx of [-8, 0, 8]) for (const dz of [-8, 0, 8]) { const c = `${Math.floor((s[0] + ((s[2] - s[0]) * q) / n + dx) / 16)},${Math.floor((s[1] + ((s[3] - s[1]) * q) / n + dz) / 16)}`; if (c === last) continue; last = c; if (!cells.has(c)) cells.set(c, new Set()); cells.get(c).add(s); } } };
+   for (const t of tiles) { for (const r of t.roads) put(r.p, r.w / 200 + 0.4, 'r'); for (const r of t.rails) put(r, 1.6, 'r'); for (const p of t.paths) put(p.p, p.w / 200, p.k === 'c' ? 'r' : 'p'); }
+@@ -31,43 +35,79 @@
+   const T = 6, held = new Map(), around = (x, z, r, f) => { for (let i = Math.floor((x - r) / T); i <= Math.floor((x + r) / T); i++) for (let j = Math.floor((z - r) / T); j <= Math.floor((z + r) / T); j++) if (f(i * 10007 + j)) return true; return false; };
+   const taken = { push(...l) { for (const q of l) around(q[0], q[1], q[2], (k) => { held.get(k)?.push(q) ?? held.set(k, [q]); }); }, some: (x, z, r) => around(x, z, r, (k) => { const l = held.get(k); if (l) for (const q of l) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + r) return true; return false; }) };
+   const free = (x, z, r = 0.35) => x > B.minX + 4 && x < B.maxX - 4 && z > B.minZ + 4 && z < B.maxZ - 4 && !collision.hits(x, z, 0, r, 1.7) && !pitY(x, z) && !tree(x, z, r + 0.35) && !on(x, z, r, 'r') && !taken.some(x, z, r); yield;
+-  const add = (x, z, ang, clip, seed, opt = {}, y = 0) => { const hold = HOLD[clip], sits = /^(sit|lotus|lean|hug|lie)/.test(clip); spots.push({ x, z, y, ang, clip, seed, opt: { ...opt, clip, with: [...(hold ? [hold] : []), ...(opt.with ?? [])], without: [...(sits || clip === 'crossed' || clip === 'eat' || clip === 'guitar' ? STILL : []), ...(opt.without ?? [])] } }); };
+-  // Część samotnych na ławkach czyta albo pracuje na laptopie; dzieci bez laptopa. Zmienia się tylko ostatnio dodane miejsce, więc reszta miasta zostaje taka sama.
+-  const zajecie = (u, seed) => { const s = spots.at(-1), co = u < 0.2 ? 'book' : u < 0.34 ? 'laptop' : null; if (!co) return; Object.assign(s, { clip: 'sit', rzecz: co }); s.opt = { ...s.opt, clip: 'sit', with: [], without: STILL, ...(co === 'laptop' ? { age: 0.24 + 0.36 * rnd(seed, 81) } : {}) }; };
+-  const some = (l, u) => l[Math.floor(u * l.length) % l.length];
++  // Każde miejsce ma własny numer grupki; `razem` daje jeden numer wszystkim dodanym w środku. `wzor` to ruch i wygląd miejsca bez osoby, z niego powstaje następna (obsada.js).
++  let nr = 0, wspolny = 0; const razem = (f) => { wspolny = ++nr; const od = spots.length; f(); wspolny = 0; if (ziarno) zDoroslym(spots.slice(od)); return nr; };
++  const add = (x, z, ang, clip, seed, opt = {}, y = 0) => { const s = { x, z, y, ang, clip, seed, opt: oprawa(clip, opt), lp: spots.length, miejsce: wspolny || ++nr, zmiana: 0, wzor: { clip, opt } }; if (ziarno && !wspolny) zDoroslym([s]); spots.push(s); return s; };
++  const usiada = (l) => l.map((q) => add(q.x, q.z, q.ang, q.clip, q.seed, {}, q.y));
++  // Losowi ludzie nie wchodzą na miejsca scenek, rozmów z obsadą i grajków, które pojawiają się tam później.
++  const scena = (x, z, r = 0.3, y = 0) => !!ziarno && (zajete(x, z, y, 1.4 + r) || ROZMOWY.some(([a, b, c = 0]) => Math.abs(c - y) < 1.5 && Math.hypot(a - x, b - z) < 1.7 + r) || GRAJKOWIE.some((m) => Math.abs(m.y - y) < 1.5 && Math.hypot(m.x + Math.cos(m.ang) * 1.2 - x, m.z + Math.sin(m.ang) * 1.2 - z) < 2.6 + r));
+ 
+   yield; // ogródki, przystanki i ławki z danych miasta
+   const slabs = tiles.flatMap((t) => readSlabs(t.slabs)), floor = (x, z) => slabs.find((q) => inPolygon(x, z, [q.ring]))?.h ?? 0;
+   for (const t of tiles) for (const p of readProps(t.props)) {
+-    const s0 = rnd(p.x, p.z);
+-    if (p.type === PROP.CAFE) { const n = s0 < 0.2 ? 0 : s0 < 0.45 ? 1 : s0 < 0.85 ? 2 : 3; for (let k = 0; k < n; k++) { const f = p.a - (((k * 2) % 4 + (k > 1 ? 1 : 0)) * Math.PI) / 2 - Math.PI / 4, s = rnd(p.x + k, p.z); add(p.x + Math.cos(f) * CHAIR.r, p.z + Math.sin(f) * CHAIR.r, f + Math.PI, n > 1 ? some(['sitTalk', 'sitDrink', 'sitTalk', 'sit'], s * 7) : some(['sitPhone', 'sitDrink', 'sitPhone'], s * 5), s, { fit: undefined }, floor(p.x, p.z) + CHAIR.up); } }
++    const s0 = los(p.x, p.z);
++    if (p.type === PROP.CAFE) { const y = floor(p.x, p.z) + CHAIR.up, n = scena(p.x, p.z, 0.9, y) || s0 < 0.2 ? 0 : s0 < 0.45 ? 1 : s0 < 0.85 ? 2 : 3; const nr = razem(() => usiada(stolik(p, y, n, (k) => los(p.x + k, p.z)))); miejsca.push({ nr, co: 'stolik', p: { x: p.x, z: p.z, a: p.a }, y, maks: 3 }); }
+     if (p.type === PROP.SHELTER && !stops.some((q) => Math.hypot(q.cx - p.x, q.cz - p.z) < 24)) for (let k = 0, n = 2 + Math.floor(s0 * 4); k < n; k++) {
+-      const base = floor(p.x, p.z), u = (rnd(p.x + k, 3) - 0.5) * 6, v = 0.7 + rnd(p.z + k, 5) * 1.1, c = Math.cos(p.a), s = Math.sin(p.a), x = p.x + u * c - v * s, z = p.z + u * s + v * c, q = rnd(p.x + k, p.z + 2); // przód wiaty to lokalna oś +z
+-      if (floor(x + Math.sign(-s) * 0.2, z + Math.sign(c) * 0.2) === base) add(x, z, p.a + Math.PI / 2 + (rnd(k, p.x) - 0.5) * 2.2, some(['wait', 'phone', 'phone', 'wait', 'bag', 'crossed', 'idle', 'call'], q * 3), q, {}, base);
++      const base = floor(p.x, p.z), u = (los(p.x + k, 3) - 0.5) * 6, v = 0.7 + los(p.z + k, 5) * 1.1, c = Math.cos(p.a), s = Math.sin(p.a), x = p.x + u * c - v * s, z = p.z + u * s + v * c, q = los(p.x + k, p.z + 2); // przód wiaty to lokalna oś +z
++      if (floor(x + Math.sign(-s) * 0.2, z + Math.sign(c) * 0.2) === base && !scena(x, z, 0.3, base)) { const l = ['wait', 'phone', 'phone', 'wait', 'bag', 'crossed', 'idle', 'call']; add(x, z, p.a + Math.PI / 2 + (los(k, p.x) - 0.5) * 2.2, some(l, q * 3), q, {}, base).lista = l; }
+     }
+     if (p.type === PROP.BENCH) { // siedzi się przodem do +z ławki z oparciem; tam, gdzie nogi trafiłyby w ścianę, nikt nie siada
+-      const base = floor(p.x, p.z), n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2, legs = (b) => [-0.38, 0, 0.38].every((u) => !collision.hits(p.x + Math.cos(p.a) * u + Math.cos(b.a) * 0.45, p.z + Math.sin(p.a) * u + Math.sin(b.a) * 0.45, base + 0.5, 0.1, 0.6));
+-      const flip = rnd(p.z, 1) <= 0.5, b = [benchSeat(p, flip), benchSeat(p, !flip)].find(legs); if (!b) continue; const x = p.x - Math.cos(b.a) * b.deep, z = p.z - Math.sin(b.a) * b.deep;
+-      if (!n && !base) seats.push({ x, z, a: b.a }); // wolna ławka: może na niej usiąść przechodzień
+-      for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(x + Math.cos(p.a) * u, z + Math.sin(p.a) * u, b.a + (n > 1 ? (k ? -0.3 : 0.3) * b.side : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s, {}, base); if (n === 1) zajecie(rnd(p.z + 2, p.x), s); }
++      const base = floor(p.x, p.z), n = scena(p.x, p.z, 0.3, base) || s0 < 0.5 ? 0 : s0 < 0.62 ? 1 : 2 /* 0,88 osoby na ławkę, częściej we dwoje */, legs = (b) => [-0.38, 0, 0.38].every((u) => !collision.hits(p.x + Math.cos(p.a) * u + Math.cos(b.a) * 0.45, p.z + Math.sin(p.a) * u + Math.sin(b.a) * 0.45, base + 0.5, 0.1, 0.6));
++      const flip = rnd(p.z, 1) <= 0.5, b = [benchSeat(p, flip), benchSeat(p, !flip)].find(legs); if (!b) continue;
++      if (!n && !base) seats.push(siedzisko(p, b)); // wolna ławka: może na niej usiąść przechodzień
++      const nr = razem(() => { const l = usiada(lawka(p, b, base, n, (k) => los(p.x + k * 3, p.z + 8), los(p.x, 4))); if (n === 1) zajecie(l[0], los(p.z + 2, p.x)); }); miejsca.push({ nr, co: 'lawka', p: { x: p.x, z: p.z, a: p.a }, b: { a: b.a, deep: b.deep, side: b.side }, y: base, maks: scena(p.x, p.z, 0.3, base) ? 0 : 2, siad: !base });
+     }
+   }
+ 
+   yield;
+   // Budka z kebabem: obsługa, kolejka i jedzący przy stolikach, także nocą.
+-  lessiPeople().forEach(([x, z, a, clip, opt], k) => { add(x, z, a, clip, rnd(k, 71), clip === 'barista' ? { ...opt, inside: 2 } : opt ?? {}); taken.push([x, z, 0.6]); });
++  lessiPeople().forEach(([x, z, a, clip, opt], k) => { add(x, z, a, clip, (clip === 'barista' ? rnd : los)(k, 71), clip === 'barista' ? { ...opt, inside: 2 } : opt ?? {}); taken.push([x, z, 0.6]); });
+ 
++  yield;
++  // Wolny prostokąt najbliżej wskazanego punktu, poza jezdnią i osią chodnika.
++  const lawns = tiles.flatMap((t) => t.areas.filter((q) => q.k === 'grass').map((q) => { const f = q.r[0], o = [1e9, -1e9, 1e9, -1e9]; for (let i = 0; i < f.length; i += 2) { o[0] = Math.min(o[0], f[i] / 100); o[1] = Math.max(o[1], f[i] / 100); o[2] = Math.min(o[2], f[i + 1] / 100); o[3] = Math.max(o[3], f[i + 1] / 100); } return { o, r: q.r.map((l) => { const p = []; for (let i = 0; i < l.length; i += 2) p.push([l[i] / 100, l[i + 1] / 100]); return p; }) }; }));
++  const lawn = (x, z) => lawns.some(({ o, r }) => x > o[0] && x < o[1] && z > o[2] && z < o[3] && inPolygon(x, z, r));
++  const place = (x, z, ang, hl, hw, relaxed = false) => { for (let d = 0; d < 45; d += 1.5) for (let k = 0, n = Math.max(1, Math.ceil(d * 2)); k < n; k++) { const X = x + Math.cos((k / n) * TAU) * d, Z = z + Math.sin((k / n) * TAU) * d; let ok = true; for (let u = -hl; ok && u <= hl; u += 0.9) for (let v = -hw; ok && v <= hw; v += 0.9) { const px = X + u * Math.cos(ang) - v * Math.sin(ang), pz = Z + u * Math.sin(ang) + v * Math.cos(ang); ok = free(px, pz, 0.3) && (relaxed || !on(px, pz, 0.05, 'p')) && !lawn(px, pz); } if (ok) return [X, Z]; } return null; };
++  // Lodziarnia i foodtruck z kolejką. Okienko po stronie +v.
++  const lodziarnie = () => {
++    [{ kind: 'lody', near: [176, 172], ang: -0.33, n: 7 }, { kind: 'burger', near: [292, 208], ang: 1.24, n: 6 }].forEach((q, j) => {
++      const at = place(...q.near, q.ang, 4.2, 4.4); if (!at) return; if (ziarno) taken.push([...at, 5.5]); const [X, Z] = at, c = Math.cos(q.ang), s = Math.sin(q.ang), P = (u, v) => [X + u * c - (v - 2) * s, Z + u * s + (v - 2) * c]; const [tx, tz] = P(0, 0); props.push({ kind: q.kind, x: tx, z: tz, ang: q.ang });
++      collision.add({ id: 'foodtruck', y0: 0, y1: 2.6, rings: [[[-2.3, -1.05], [2.3, -1.05], [2.3, 1.05], [-2.3, 1.05]].map(([u, v]) => P(u, v))] });
++      { const [x, z] = P(0.35, 0.1); add(x, z, q.ang + Math.PI / 2, 'barista', rnd(j, 41), { age: 0.3, fit: 'jeans', without: [...STILL, 'sun', 'hat'], with: ['cap'] }, 0.42); }
++      for (let k = 0; k < q.n; k++) { const [x, z] = P(0.4 + Math.min(k, 3) * -0.04 - Math.max(0, k - 3) * 0.55, 1.95 + Math.min(k, 3) * 0.78 + Math.max(0, k - 3) * 0.28), u = los(k + j * 9, 42); const l = ['wait', 'phone', 'idle', 'crossed', 'bag', 'phone'], p = add(x, z, q.ang - Math.PI / 2 + (k > 3 ? 0.6 : 0) + (u - 0.5) * 0.5, k === 0 ? 'talk' : some(l, u * 7), u, k === 3 ? { age: 0.1, without: STILL } : {}); if (k && k !== 3) p.lista = l; }
++      for (let k = 0; k < 3; k++) { const [x, z] = P(2.6 + k * 0.62, 2.6 + (k % 2) * 0.7), u = los(k + j * 5, 44); add(x, z, q.ang + [0.7, -1.7, 2.6][k], 'drink', u, q.kind === 'lody' ? { with: ['ice'], without: ['cup', ...STILL] } : {}); }
++    });
++  };
++  // Grajek przy wejściu do metra Centrum i słuchacze w półkolu.
++  const grajek = () => {
++    const m = place(312, 204, 0, 2.6, 2.6);
++    if (m) { const [x, z] = m, a = -2.1; add(x, z, a, 'guitar', 0.37, { woman: false, age: 0.36, fit: 'jeans', style: 'curly', without: [...STILL, 'sun', 'phones', 'cap'] }); props.push({ kind: 'case', x: x + Math.cos(a) * 1.15, z: z + Math.sin(a) * 1.15, ang: a + Math.PI / 2 }, { kind: 'amp', x: x - Math.sin(a) * 0.9 - Math.cos(a) * 0.3, z: z + Math.cos(a) * 0.9 - Math.sin(a) * 0.3, ang: a }); sounds.push({ kind: 'guitar', x, z });
++      ['clap', 'photo', 'listen', 'crossed', 'drink', 'talk', 'clap', 'idle'].forEach((clip, k) => { const b = a - 0.95 + k * 0.27, r = 2.9 + (k % 2) * 0.55 + rnd(k, 51) * 0.3, X = x + Math.cos(b) * r, Z = z + Math.sin(b) * r; if (free(X, Z, 0.3)) add(X, Z, b + Math.PI, clip, los(k, 52), k === 2 ? { age: 0.12 } : {}); }); if (ziarno) taken.push([...m, 3.8]); }
++  };
++  // Właściciele psów: na łące psy biegają luzem, a pan stoi z boku; dalej ludzie, którzy przystanęli z psem na smyczy.
++  const psy = () => {
++    MEADOWS.forEach(([X, Z, r, n], j) => { for (let k = 0; k < n; k++) for (let q = 0; q < 14; q++) { const a = j * 1.7 + (k / n) * 1.6 + q * 0.45, x = X + Math.cos(a) * (r + 0.6), z = Z + Math.sin(a) * (r + 0.6); if (!free(x, z, 0.5)) continue; add(x, z, a + Math.PI, 'leashStand', los(k + j * 7, 91), { without: ['tote'] }); spots.at(-1).dog = { n: 1, home: [X, Z, r] }; taken.push([x, z, 0.9]); break; } });
++    DOG_STOPS.forEach(([x, z, ang], k) => { const p = place(x, z, 0, 0.9, 0.9, true); if (!p) return; add(p[0], p[1], ang, 'leashStand', los(k, 93), { without: ['tote'] }); spots.at(-1).dog = { n: 1 }; taken.push([p[0], p[1], 1.6]); });
++  };
++  // Stada gołębi: otwarte miejsca na placach z dala od jezdni.
++  const golebie = () => {
++    for (const [x, z] of [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) { flocks.push(p); if (ziarno) taken.push([...p, 1.6]); } }
++  };
++  // Rzeczy stałe mają pierwszeństwo przed losowymi ludźmi, więc przy każdym ziarnie stoją w tych samych miejscach. Dla ziarna 0 zostaje dawna kolejność.
++  if (ziarno) { lodziarnie(); yield; grajek(); yield; psy(); yield; golebie(); yield; }
++
+   // Rozmowy w grupkach obok chodników i na placach.
+-  const group = (x, z, n, seed, clips = ['talk', 'listen', 'listen', 'drink', 'idle', 'crossed']) => { const r = 0.42 + n * 0.09, a0 = seed * 40; for (let k = 0; k < n; k++) { const a = a0 + (k / n) * TAU * (n === 2 ? 1 : 0.92) + (rnd(seed, k) - 0.5) * 0.25, s = rnd(seed + k, x); add(x + Math.cos(a) * r, z + Math.sin(a) * r, a + Math.PI + (rnd(k, seed) - 0.5) * 0.3, k === 0 ? 'talk' : some(clips, s * 9), s); } taken.push([x, z, r + 0.5]); };
++  const group = (x, z, n, seed, clips = ['talk', 'listen', 'listen', 'drink', 'idle', 'crossed']) => { const r = 0.42 + n * 0.09, a0 = seed * 40; razem(() => { for (let k = 0; k < n; k++) { const a = a0 + (k / n) * TAU * (n === 2 ? 1 : 0.92) + (los(seed, k) - 0.5) * 0.25, s = los(seed + k, x), q = add(x + Math.cos(a) * r, z + Math.sin(a) * r, a + Math.PI + (los(k, seed) - 0.5) * 0.3, k === 0 ? 'talk' : some(clips, s * 9), s); if (k) q.lista = clips; } }); taken.push([x, z, r + 0.5]); };
+   // Dwoje ogląda coś w telefonie i podaje go sobie: biodra dokładnie co 1,15 m, twarzą w twarz, bo tak liczone są ruchy pGive i pTake.
+-  const para = (x, z, seed) => { const a = seed * 40, P = { ma: 0, t0: null, kiedy: 0, seed, kto: [null, null], byl: [0, 0] }; for (const nr of [0, 1]) { const b = a + nr * Math.PI; add(x - Math.cos(b) * 0.575, z - Math.sin(b) * 0.575, b, 'listen', rnd(seed + nr, x), { age: 0.24 + 0.3 * rnd(seed, 83), with: nr ? [] : ['phone'], without: ['phones'] }); Object.assign(spots.at(-1), { para: P, nr }); } taken.push([x, z, 1.1]); };
++  const para = (x, z, seed) => { const a = seed * 40, P = { ma: 0, t0: null, kiedy: 0, seed, kto: [null, null], byl: [0, 0] }; razem(() => { for (const nr of [0, 1]) { const b = a + nr * Math.PI; add(x - Math.cos(b) * 0.575, z - Math.sin(b) * 0.575, b, 'listen', los(seed + nr, x), { age: 0.24 + 0.3 * los(seed, 83), with: nr ? [] : ['phone'], without: ['phones'] }); Object.assign(spots.at(-1), { para: P, nr }); } }); taken.push([x, z, 1.1]); };
+   let m0 = 0; for (const t of tiles) for (const p of t.paths) {
+-    if (++m0 % 400 === 0) yield; if (p.k !== 'f' || p.w < 180) continue; let carry = 9 + rnd(p.p[0], p.p[1]) * 34;
++    if (++m0 % 400 === 0) yield; if (p.k !== 'f' || p.w < 180) continue; let carry = 9 + los(p.p[0], p.p[1]) * 34;
+     for (let i = 2; i < p.p.length; i += 2) {
+       const ax = p.p[i - 2] / 100, az = p.p[i - 1] / 100, dx = p.p[i] / 100 - ax, dz = p.p[i + 1] / 100 - az, L = Math.hypot(dx, dz) || 1;
+       for (; carry < L; carry += 34) {
+-        const s = rnd(ax + carry, az), side = s > 0.5 ? 1 : -1, x = ax + (dx * carry) / L, z = az + (dz * carry) / L, o = side * (p.w / 200 + 0.75), X = x - (dz / L) * o, Z = z + (dx / L) * o; if (!free(X, Z, 0.75) || on(X, Z, 0.25, 'p')) continue;
+-        const q = rnd(z, x); if (q > 0.44 && q < 0.5) para(X, Z, s); else if (q < 0.5) group(X, Z, 2 + Math.floor(rnd(x, 6) * 2.6), s); else { add(X, Z, Math.atan2(dx * side, -dz * side) + (s - 0.5) * 1.5, some(['phone', 'call', 'wait', 'drink', 'phone', 'crossed'], s * 7), s); if (rnd(x, 84) < 0.1) { const p = spots.at(-1); p.clip = 'idle'; p.rzecz = 'bookS'; p.opt = { ...p.opt, clip: 'idle', with: [], without: STILL }; } taken.push([X, Z, 0.6]); }
++        const s = los(ax + carry, az), side = s > 0.5 ? 1 : -1, x = ax + (dx * carry) / L, z = az + (dz * carry) / L, o = side * (p.w / 200 + 0.75), X = x - (dz / L) * o, Z = z + (dx / L) * o; if (!free(X, Z, 0.75) || on(X, Z, 0.25, 'p') || scena(X, Z, 1)) continue;
++        const q = los(z, x); if (q > 0.44 && q < 0.5) para(X, Z, s); else if (q < 0.5) group(X, Z, 2 + Math.floor(los(x, 6) * 2.6), s); else if (los(x, 91) < 0.35) continue; else if (los(x, 91) < 0.7) group(X, Z, 2, s); /* z samotnych robią się pary: co trzecie miejsce puste, co trzecie podwójne */
++        else { const l = ['phone', 'call', 'wait', 'drink', 'phone', 'crossed'], p = add(X, Z, Math.atan2(dx * side, -dz * side) + (s - 0.5) * 1.5, some(l, s * 7), s); p.lista = l; p.czyta = true; if (los(x, 84) < 0.1) ksiazka(p); taken.push([X, Z, 0.6]); }
+       }
+       carry -= L;
+     }
+@@ -76,8 +116,8 @@
+   yield;
+   // Turyści przed Pałacem: jedni robią zdjęcia, drudzy pozują.
+   for (let k = 0; k < 11; k++) {
+-    const x = 196 + rnd(k, 31) * 62, z = -4 + rnd(k, 32) * 104, to = Math.atan2(-4 - z, 4 - x), s = rnd(k, 33); if (!free(x, z, 0.6)) continue; add(x, z, to, 'photo', s); taken.push([x, z, 1]);
+-    const px = x + Math.cos(to) * 2.6, pz = z + Math.sin(to) * 2.6; if (s < 0.6 && free(px, pz, 0.5)) { add(px, pz, to + Math.PI, some(['idle', 'listen', 'crossed'], s * 11), rnd(k, 34)); if (s < 0.3) add(px - Math.sin(to) * 0.55, pz + Math.cos(to) * 0.55, to + Math.PI, 'idle', rnd(k, 35)); taken.push([px, pz, 0.9]); }
++    const x = 196 + los(k, 31) * 62, z = -4 + los(k, 32) * 104, to = Math.atan2(-4 - z, 4 - x), s = los(k, 33); if (!free(x, z, 0.6) || scena(x, z, 1)) continue; taken.push([x, z, 1]);
++    razem(() => { add(x, z, to, 'photo', s); const px = x + Math.cos(to) * 2.6, pz = z + Math.sin(to) * 2.6; if (s < 0.6 && free(px, pz, 0.5)) { add(px, pz, to + Math.PI, some(['idle', 'listen', 'crossed'], s * 11), los(k, 34)); if (s < 0.3) add(px - Math.sin(to) * 0.55, pz + Math.cos(to) * 0.55, to + Math.PI, 'idle', los(k, 35)); taken.push([px, pz, 0.9]); } });
+   }
+ 
+   // Trawniki: koce, opalanie, siedzenie w kółku. Najgęściej w parku Świętokrzyskim.
+@@ -86,14 +126,18 @@
+     if (a.k !== 'grass') continue; if (++m0 % 25 === 0) yield; const rings = a.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; }), xs = rings[0].map((p) => p[0]), zs = rings[0].map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+     if ((x1 - x0) * (z1 - z0) < 500) continue; const step = 11;
+     for (let x = Math.ceil(x0 / step) * step; x < x1; x += step) for (let z = Math.ceil(z0 / step) * step; z < z1; z += step) {
+-      const u = rnd(x, z), near = Math.hypot(x - park.x, z - park.z) < park.r; if (u > (near ? 0.42 : 0.1)) continue;
+-      const X = x + (rnd(x, z + 1) - 0.5) * 7, Z = z + (rnd(x + 1, z) - 0.5) * 7; if (!inPolygon(X, Z, rings) || !free(X, Z, 1.3) || on(X, Z, 1.6, 'p')) continue; taken.push([X, Z, 2]);
+-      const h = rnd(X, Z), ang = h * TAU, c = Math.cos(ang), s = Math.sin(ang), at = (p, q, turn, clip, k, opt) => add(X + p * c - q * s, Z + p * s + q * c, ang + turn, clip, rnd(X + k, Z), { without: ['hat'], ...opt }, 0.015), k = u / (near ? 0.42 : 0.1);
++      const u = los(x, z), near = Math.hypot(x - park.x, z - park.z) < park.r; if (u > (near ? 0.42 : 0.1)) continue;
++      const X = x + (los(x, z + 1) - 0.5) * 7, Z = z + (los(x + 1, z) - 0.5) * 7; if (!inPolygon(X, Z, rings) || !free(X, Z, 1.3) || on(X, Z, 1.6, 'p') || scena(X, Z, 1.2)) continue; taken.push([X, Z, 2]);
++      const h = los(X, Z), ang = h * TAU, c = Math.cos(ang), s = Math.sin(ang), at = (p, q, turn, clip, k, opt) => add(X + p * c - q * s, Z + p * s + q * c, ang + turn, clip, los(X + k, Z), { without: ['hat'], ...opt }, 0.015), k = u / (near ? 0.42 : 0.1);
+       if (k < 0.62) props.push({ kind: 'blanket', x: X, z: Z, ang, tint: h });
+-      if (k < 0.18) { at(0, -0.42, 0, 'lieBack', 1, { fit: rnd(X, 2) < 0.5 ? 'tankshorts' : undefined, with: ['sun'] }); at(0, 0.42, 0, some(['lieRead', 'lieBack', 'lean'], h * 9), 2); }
++      razem(() => {
++      if (k < 0.18 && los(X, 92) < 0.6) { at(-0.1, -0.42, 0.15, 'lean', 1); at(-0.1, 0.42, -0.15, some(['lean', 'hug', 'lotus'], h * 9), 2); } // para na kocu rozmawia, opalają się pozostałe
++      else if (k < 0.18) { at(0, -0.42, 0, 'lieBack', 1, { fit: los(X, 2) < 0.5 ? 'tankshorts' : undefined, with: ['sun'] }); at(0, 0.42, 0, some(['lieRead', 'lieBack', 'lean'], h * 9), 2); }
++      else if ((k < 0.34 || k >= 0.86) && los(X, 93) < 0.4) { if (k < 0.34) props.pop(); } else if ((k < 0.34 || k >= 0.86) && los(X, 93) < 0.8) { at(-0.45, 0, 0, 'lotus', 6); at(0.55, 0.1, Math.PI, some(['hug', 'lotus', 'lean'], h * 7), 7); } // samotni na trawie: część miejsc pusta, część we dwoje
+       else if (k < 0.34) at(-0.1, 0, 0, some(['lieRead', 'lieBack', 'lieSide'], h * 11), 3); else if (k < 0.5) { at(-0.1, -0.4, 0.15, 'lean', 4); at(-0.1, 0.4, -0.15, some(['lotus', 'hug'], h * 5), 5); }
+       else if (k < 0.62) { at(-0.45, 0, 0, 'lotus', 6); at(0.55, 0.1, Math.PI, some(['hug', 'lotus', 'lean'], h * 7), 7); }
+-      else if (k < 0.86) { const n = 3 + Math.floor(h * 3); for (let i = 0; i < n; i++) { const b = (i / n) * TAU; at(Math.cos(b) * 0.95, Math.sin(b) * 0.95, b + Math.PI, some(['lotus', 'hug', 'lotus', 'lean'], rnd(i, X) * 4), 10 + i); } } else at(0, 0, 0, some(['lotus', 'hug', 'lean'], h * 5), 8, { with: ['phones'] });
++      else if (k < 0.86) { const n = 3 + Math.floor(h * 3); for (let i = 0; i < n; i++) { const b = (i / n) * TAU; at(Math.cos(b) * 0.95, Math.sin(b) * 0.95, b + Math.PI, some(['lotus', 'hug', 'lotus', 'lean'], los(i, X) * 4), 10 + i); } } else at(0, 0, 0, some(['lotus', 'hug', 'lean'], h * 5), 8, { with: ['phones'] });
++      });
+     }
+   }
+ 
+@@ -101,54 +145,31 @@
+   if (hasZagroda(B)) {
+     const A = (FRAME.angle * Math.PI) / 180, [b0, b1, bv, , bh] = BENCHES[0], N = -Math.PI / 2;
+     const clear = (u, v) => !(u > SLAB.u0 - 1.2 && u < SLAB.u1 + 1.2 && v > SLAB.v0 - 1.2 && v < SLAB.v1 + 1.2) && !(u > b0 && u < b1 && v > -1.5 && v < 1.5) && !PITS.some(([a, c, r]) => Math.hypot(u - a, v - c) < r + 0.4);
+-    const at = (u, v, turn, clip, s, opt, y = 0) => { if (!clear(u, v)) return; const [x, z] = toWorld(u, v); add(x, z, A + turn, clip, s, opt, y); }, board = (u, v, turn, s) => { const [x, z] = toWorld(u, v); props.push({ kind: 'board', x, z, ang: A + turn, tint: s }); };
+-    const kid = (k) => ({ age: 0.24 + rnd(k, 3) * 0.12, woman: rnd(k, 4) < 0.25, fit: rnd(k, 5) < 0.55 ? 'jeans' : 'shorts', with: rnd(k, 6) < 0.55 ? ['cap'] : [], without: [...STILL, 'hat', 'sun'] });
++    const at = (u, v, turn, clip, s, opt, y = 0, losuj) => { if (!clear(u, v)) return; const [x, z] = toWorld(u, v); add(x, z, A + turn, clip, s, opt, y).losuj = losuj; }, board = (u, v, turn, s) => { const [x, z] = toWorld(u, v); props.push({ kind: 'board', x, z, ang: A + turn, tint: s }); };
++    const kid = (k) => ({ age: 0.24 + los(k, 3) * 0.12, woman: los(k, 4) < 0.25, fit: los(k, 5) < 0.55 ? 'jeans' : 'shorts', with: los(k, 6) < 0.55 ? ['cap'] : [], without: [...STILL, 'hat', 'sun'] });
+     // Siedzący mają biodra 30 cm od przedniej krawędzi; deski leżą za ławką, żeby nie wchodziły na linię jazdy.
+-    ['sitTalk', 'sit', 'sitDrink', 'sitPhone', 'sitTalk', 'sitLegs', 'sit'].forEach((clip, k, l) => { const u = b0 + 1 + ((b1 - b0 - 2) * (k + rnd(k, 7) * 0.5)) / (l.length - 0.5); at(u, bv + 0.3, N, clip, rnd(k, 8), kid(k), bh - 0.435); if (k % 3 === 0) board(u + 0.2, BENCHES[0][3] + 0.35, 0.3, rnd(k, 8)); });
++    ['sitTalk', 'sit', 'sitDrink', 'sitPhone', 'sitTalk', 'sitLegs', 'sit'].forEach((clip, k, l) => { const u = b0 + 1 + ((b1 - b0 - 2) * (k + rnd(k, 7) * 0.5)) / (l.length - 0.5); at(u, bv + 0.3, N, clip, los(k, 8), kid(k), bh - 0.435, kid); if (k % 3 === 0) board(u + 0.2, BENCHES[0][3] + 0.35, 0.3, los(k, 8)); });
+     // Trawnikowa ławka patrzy na taras, dwie krótkie przy pawilonie na boiska.
+-    { const [c0, c1, , cv, ch] = BENCHES[1]; ['sitDrink', 'sitTalk', 'sitPhone'].forEach((clip, k) => at(c0 + 1 + (k * (c1 - c0 - 2)) / 2, cv - 0.3, -N, clip, rnd(k, 14), {}, ch - 0.45)); }
+-    BENCHES.slice(2).forEach(([u0, , v0, v1, h], j) => ['sitPhone', 'sitTalk'].slice(0, 2 - j).forEach((clip, k) => at(u0 + 0.22, v0 + ((k + 1) * (v1 - v0)) / 3, Math.PI, clip, rnd(k + j * 4, 15), {}, h - 0.45)));
++    { const [c0, c1, , cv, ch] = BENCHES[1]; ['sitDrink', 'sitTalk', 'sitPhone'].forEach((clip, k) => at(c0 + 1 + (k * (c1 - c0 - 2)) / 2, cv - 0.3, -N, clip, los(k, 14), {}, ch - 0.45)); }
++    BENCHES.slice(2).forEach(([u0, , v0, v1, h], j) => ['sitPhone', 'sitTalk'].slice(0, 2 - j).forEach((clip, k) => at(u0 + 0.22, v0 + ((k + 1) * (v1 - v0)) / 3, Math.PI, clip, los(k + j * 4, 15), {}, h - 0.45)));
+     // Stołki wokół stolika pod zadaszeniem i kopuły: na dużych siedzi się tam, gdzie powierzchnia ma 45 cm wysokości.
+-    ['sitTalk', 'sitDrink', null, 'sitTalk'].forEach((clip, k) => { const a = (k / 4) * TAU; if (clip) at(CANOPY.u + Math.cos(a) * 0.85, CANOPY.v + Math.sin(a) * 0.85, a + Math.PI, clip, rnd(k, 16), {}, 0.025); });
+-    DOMES.forEach(([u, v, r], j) => { if (r < 1) return; const R = r * Math.sqrt(1 - (0.45 / (0.74 * r)) ** 2) - 0.07; [2.7, 3.6].slice(0, 2 - j).forEach((a, k) => at(u + Math.cos(a) * R, v + Math.sin(a) * R, a, k ? 'sitPhone' : 'sitDrink', rnd(k + j * 3, 17), kid(k + 30 + j))); });
++    ['sitTalk', 'sitDrink', null, 'sitTalk'].forEach((clip, k) => { const a = (k / 4) * TAU; if (clip) at(CANOPY.u + Math.cos(a) * 0.85, CANOPY.v + Math.sin(a) * 0.85, a + Math.PI, clip, los(k, 16), {}, 0.025); });
++    DOMES.forEach(([u, v, r], j) => { if (r < 1) return; const R = r * Math.sqrt(1 - (0.45 / (0.74 * r)) ** 2) - 0.07; [2.7, 3.6].slice(0, 2 - j).forEach((a, k) => at(u + Math.cos(a) * R, v + Math.sin(a) * R, a, k ? 'sitPhone' : 'sitDrink', los(k + j * 3, 17), kid(k + 30 + j), 0, kid)); });
+     // Skejci z deską pod stopą czekają na swoją kolej; widzowie stoją za długą ławką, przy zadaszeniu i przed pawilonem.
+-    [[-38.6, 1.2], [-16.6, 1.9], [-7.3, 0.4], [-6.6, -1.9]].forEach(([u, v], k) => { const turn = N + (u < -30 ? 0.6 : u > -10 ? -0.8 : 0) + (rnd(k, 9) - 0.5) * 0.4; if (!clear(u, v)) return; at(u, v, turn, 'board', rnd(k, 10), { ...kid(k + 20), without: [...STILL, 'phone', 'hat'] }); board(u + 0.17 * Math.cos(turn), v + 0.17 * Math.sin(turn), turn + Math.PI / 2, rnd(k, 10)); });
+-    const P = PAVILION.front[0]; [[-29.4, 3.6, 'photo'], [-28.3, 3.75, 'clap'], [-22.6, 3.8, 'crossed'], [-16.2, 3.2, 'drink'], [-8.2, 3.3, 'phone'], [P - 2.2, 3.2, 'talk', 0.2], [P - 1.3, 3.5, 'listen', 3.3], [P - 1.9, 4.1, 'drink', -1.4], [10.2, -7.6, 'photo', 2.6]].forEach(([u, v, clip, turn], k) => at(u, v, turn ?? N + (rnd(k, 12) - 0.5) * 0.7, clip, rnd(k, 13)));
++    [[-38.6, 1.2], [-16.6, 1.9], [-7.3, 0.4], [-6.6, -1.9]].forEach(([u, v], k) => { const turn = N + (u < -30 ? 0.6 : u > -10 ? -0.8 : 0) + (los(k, 9) - 0.5) * 0.4; if (!clear(u, v)) return; at(u, v, turn, 'board', los(k, 10), { ...kid(k + 20), without: [...STILL, 'phone', 'hat'] }); board(u + 0.17 * Math.cos(turn), v + 0.17 * Math.sin(turn), turn + Math.PI / 2, los(k, 10)); });
++    const P = PAVILION.front[0]; [[-29.4, 3.6, 'photo'], [-28.3, 3.75, 'clap'], [-22.6, 3.8, 'crossed'], [-16.2, 3.2, 'drink'], [-8.2, 3.3, 'phone'], [P - 2.2, 3.2, 'talk', 0.2], [P - 1.3, 3.5, 'listen', 3.3], [P - 1.9, 4.1, 'drink', -1.4], [10.2, -7.6, 'photo', 2.6]].forEach(([u, v, clip, turn], k) => at(u, v, turn ?? N + (los(k, 12) - 0.5) * 0.7, clip, los(k, 13)));
+   }
+ 
+   yield;
+-  // Wolny prostokąt najbliżej wskazanego punktu, poza jezdnią i osią chodnika.
+-  const lawns = tiles.flatMap((t) => t.areas.filter((q) => q.k === 'grass').map((q) => { const f = q.r[0], o = [1e9, -1e9, 1e9, -1e9]; for (let i = 0; i < f.length; i += 2) { o[0] = Math.min(o[0], f[i] / 100); o[1] = Math.max(o[1], f[i] / 100); o[2] = Math.min(o[2], f[i + 1] / 100); o[3] = Math.max(o[3], f[i + 1] / 100); } return { o, r: q.r.map((l) => { const p = []; for (let i = 0; i < l.length; i += 2) p.push([l[i] / 100, l[i + 1] / 100]); return p; }) }; }));
+-  const lawn = (x, z) => lawns.some(({ o, r }) => x > o[0] && x < o[1] && z > o[2] && z < o[3] && inPolygon(x, z, r));
+-  const place = (x, z, ang, hl, hw, relaxed = false) => { for (let d = 0; d < 45; d += 1.5) for (let k = 0, n = Math.max(1, Math.ceil(d * 2)); k < n; k++) { const X = x + Math.cos((k / n) * TAU) * d, Z = z + Math.sin((k / n) * TAU) * d; let ok = true; for (let u = -hl; ok && u <= hl; u += 0.9) for (let v = -hw; ok && v <= hw; v += 0.9) { const px = X + u * Math.cos(ang) - v * Math.sin(ang), pz = Z + u * Math.sin(ang) + v * Math.cos(ang); ok = free(px, pz, 0.3) && (relaxed || !on(px, pz, 0.05, 'p')) && !lawn(px, pz); } if (ok) return [X, Z]; } return null; };
+-  // Lodziarnia i foodtruck z kolejką. Okienko po stronie +v.
+-  [{ kind: 'lody', near: [176, 172], ang: -0.33, n: 7 }, { kind: 'burger', near: [292, 208], ang: 1.24, n: 6 }].forEach((q, j) => {
+-    const at = place(...q.near, q.ang, 4.2, 4.4); if (!at) return; const [X, Z] = at, c = Math.cos(q.ang), s = Math.sin(q.ang), P = (u, v) => [X + u * c - (v - 2) * s, Z + u * s + (v - 2) * c]; const [tx, tz] = P(0, 0); props.push({ kind: q.kind, x: tx, z: tz, ang: q.ang });
+-    collision.add({ id: 'foodtruck', y0: 0, y1: 2.6, rings: [[[-2.3, -1.05], [2.3, -1.05], [2.3, 1.05], [-2.3, 1.05]].map(([u, v]) => P(u, v))] });
+-    { const [x, z] = P(0.35, 0.1); add(x, z, q.ang + Math.PI / 2, 'barista', rnd(j, 41), { age: 0.3, fit: 'jeans', without: [...STILL, 'sun', 'hat'], with: ['cap'] }, 0.42); }
+-    for (let k = 0; k < q.n; k++) { const [x, z] = P(0.4 + Math.min(k, 3) * -0.04 - Math.max(0, k - 3) * 0.55, 1.95 + Math.min(k, 3) * 0.78 + Math.max(0, k - 3) * 0.28), u = rnd(k + j * 9, 42); add(x, z, q.ang - Math.PI / 2 + (k > 3 ? 0.6 : 0) + (u - 0.5) * 0.5, k === 0 ? 'talk' : some(['wait', 'phone', 'idle', 'crossed', 'bag', 'phone'], u * 7), u, k === 3 ? { age: 0.1, without: STILL } : {}); }
+-    for (let k = 0; k < 3; k++) { const [x, z] = P(2.6 + k * 0.62, 2.6 + (k % 2) * 0.7), u = rnd(k + j * 5, 44); add(x, z, q.ang + [0.7, -1.7, 2.6][k], 'drink', u, q.kind === 'lody' ? { with: ['ice'], without: ['cup', ...STILL] } : {}); }
+-  });
++  if (!ziarno) { lodziarnie(); yield; grajek(); yield; psy(); }
+ 
+-  yield;
+-  // Grajek przy wejściu do metra Centrum i słuchacze w półkolu.
+-  const m = place(312, 204, 0, 2.6, 2.6), sounds = [];
+-  if (m) { const [x, z] = m, a = -2.1; add(x, z, a, 'guitar', 0.37, { woman: false, age: 0.36, fit: 'jeans', style: 'curly', without: [...STILL, 'sun', 'phones', 'cap'] }); props.push({ kind: 'case', x: x + Math.cos(a) * 1.15, z: z + Math.sin(a) * 1.15, ang: a + Math.PI / 2 }, { kind: 'amp', x: x - Math.sin(a) * 0.9 - Math.cos(a) * 0.3, z: z + Math.cos(a) * 0.9 - Math.sin(a) * 0.3, ang: a }); sounds.push({ kind: 'guitar', x, z });
+-    ['clap', 'photo', 'listen', 'crossed', 'drink', 'talk', 'clap', 'idle'].forEach((clip, k) => { const b = a - 0.95 + k * 0.27, r = 2.9 + (k % 2) * 0.55 + rnd(k, 51) * 0.3, X = x + Math.cos(b) * r, Z = z + Math.sin(b) * r; if (free(X, Z, 0.3)) add(X, Z, b + Math.PI, clip, rnd(k, 52), k === 2 ? { age: 0.12 } : {}); }); }
+-
+-  yield;
+-  // Właściciele psów: na łące psy biegają luzem, a pan stoi z boku; dalej ludzie, którzy przystanęli z psem na smyczy.
+-  MEADOWS.forEach(([X, Z, r, n], j) => { for (let k = 0; k < n; k++) for (let q = 0; q < 14; q++) { const a = j * 1.7 + (k / n) * 1.6 + q * 0.45, x = X + Math.cos(a) * (r + 0.6), z = Z + Math.sin(a) * (r + 0.6); if (!free(x, z, 0.5)) continue; add(x, z, a + Math.PI, 'leashStand', rnd(k + j * 7, 91), { without: ['tote'] }); spots.at(-1).dog = { n: 1, home: [X, Z, r] }; taken.push([x, z, 0.9]); break; } });
+-  DOG_STOPS.forEach(([x, z, ang], k) => { const p = place(x, z, 0, 0.9, 0.9, true); if (!p) return; add(p[0], p[1], ang, 'leashStand', rnd(k, 93), { without: ['tote'] }); spots.at(-1).dog = { n: 1 }; taken.push([p[0], p[1], 1.6]); });
+-
+-  if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, rnd(k, 61), {}, pitY(x, z) + (/^sit/.test(clip) ? 0.035 : 0)); }); // dno patelni
++  if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, los(k, 61), {}, pitY(x, z) + (/^sit/.test(clip) ? 0.035 : 0)); }); // dno patelni
+   const lowSolids = []; if (collision.floor(...lower(0, 25), 0) < 0) { // zgromadzenie, grajek i handel
+     for (const s of patelniaBryly()) { collision.add(s); lowSolids.push(s); } for (const { x, z, y, ang, clip, seed, opt, ...who } of patelniaMiejsca()) { add(x, z, ang, clip, seed, opt, y); Object.assign(spots.at(-1), who); }
+   }
+ 
+   yield;
+-  // Stada gołębi: otwarte miejsca na placach z dala od jezdni.
+-  const flocks = []; for (const [x, z] of [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) flocks.push(p); }
++  if (!ziarno) golebie();
+   yield;
+   // Nikt nie stoi na jezdni, w ścianie ani w kimś innym: przy zbyt bliskich miejscach zostaje pierwsze z nich.
+   const room = new Map(), ground = Ground.of(city), ok = spots.filter((s) => {
+@@ -158,8 +179,12 @@
+     const k = `${i},${j}`; room.has(k) ? room.get(k).push(s) : room.set(k, [s]); return true;
+   });
+   yield; // typy z miasta: styl stojących i scenki przy kawiarniach
+-  const kawiarnie = tiles.flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.CAFE), osoba = (s) => ({ woman: s.opt.woman ?? rnd(s.seed, 85) < 0.52, age: s.opt.age ?? 0.24 + 0.42 * rnd(s.seed, 86) }); ustawKawiarnie(kawiarnie); ubierzMiejsca(ok, osoba); yield;
+-  const typy = planTypow({ kawiarnie, miejsca: ok.map(({ x, z }) => ({ x, z })), floor, free: (x, z, r) => !collision.hits(x, z, floor(x, z), r, 1.7) && !pitY(x, z) && !tree(x, z, r + 0.3) && !on(x, z, r, 'r') });
++  const kawiarnie = tiles.flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.CAFE); ustawKawiarnie(kawiarnie); ubierzMiejsca(ok, osoba); yield;
++  const typy = planTypow({ ziarno, kawiarnie, miejsca: ok.map(({ x, z }) => ({ x, z })), floor, free: (x, z, r) => !scena(x, z, r, floor(x, z)) && !collision.hits(x, z, floor(x, z), r, 1.7) && !pitY(x, z) && !tree(x, z, r + 0.3) && !on(x, z, r, 'r') });
+   if (lowSolids.length) typy.push(planZiomka(WIEC, lower, WIEC_Y, WIEC_OBROT));
+-  return { typy, spots: ok, seats: seats.filter((s) => { const k = ground.at(s.x + Math.cos(s.a) * 0.4, s.z + Math.sin(s.a) * 0.4, 0.2, false); return !k || k === YARD; }), props, flocks, sounds, lowSolids };
++  // Gdzie wolno kogoś posadzić w trakcie gry: siedzenia poza jezdnią i poza drogami scenek z typy.js.
++  const nogi = (s) => { const k = ground.at(s.x + Math.cos(s.a) * 0.4, s.z + Math.sin(s.a) * 0.4, 0.2, false); return !k || k === YARD; }, tory = typy.flatMap((P) => { const l = P.droga ?? [P.od, P.do], r = P.co === 'rodzina' ? 1.9 : 0.7; return [...l.slice(1).map((b, i) => [...l[i], ...b, r]), ...(P.krzesla ?? []).map((q) => [q.x, q.z, q.x, q.z, 0.7])]; });
++  const wolne = (q) => { const k = q.y > -0.5 ? ground.at(q.x, q.z, 0.25, false) : 0; return (!k || k === YARD) && !scena(q.x, q.z, 0, q.y) && !tory.some(([a, b, c, d, r]) => { const u = c - a, v = d - b, w = Math.max(0, Math.min(1, ((q.x - a) * u + (q.z - b) * v) / (u * u + v * v || 1))); return Math.hypot(a + u * w - q.x, b + v * w - q.z) < r; }); };
++  for (const m of miejsca) { if (m.co === 'lawka') { m.siad &&= nogi(siedzisko(m.p, m.b)); if (!lawka(m.p, m.b, m.y, 2, () => 0).every(wolne) || (!m.y && !m.siad)) m.maks = 0; } else while (m.maks && !stolik(m.p, m.y, m.maks, () => 0).every(wolne)) m.maks--; }
++  return { typy, miejsca, spots: ok, seats: seats.filter(nogi), props, flocks, sounds, lowSolids };
+ }
+diff -ruN -x node_modules -x dist skaterzy-117/src/people/typy.js ziarno-117/src/people/typy.js
+--- skaterzy-117/src/people/typy.js	2026-12-25 04:05:14
++++ ziarno-117/src/people/typy.js	2026-12-25 10:33:25
+@@ -15,7 +15,8 @@
+ const ODSTEP = { biegacz: 110, freelancer: 75, story: 45, matcha: 40, rodzina: 150 }, ILE = { biegacz: 5, freelancer: 8, rodzina: 4 }, KRZESLO = 0.735, SIAD = 0.4; // odległość bioder od środka stolika; od miejsca stania do siedzenia (SEAT w clips.js)
+ const krzeslo = (p, k) => { const f = p.a - (k * Math.PI) / 2 - Math.PI / 4; return { x: p.x + Math.cos(f) * KRZESLO, z: p.z + Math.sin(f) * KRZESLO, ang: f + Math.PI, f }; };
+ // `free(x, z, r)`: nic tam nie stoi i to nie jezdnia; `miejsca`: stojący i siedzący, których scenki nie mogą potrącić.
+-export function planTypow({ kawiarnie, miejsca, free, floor }) {
++export function planTypow({ kawiarnie, miejsca, free, floor, ziarno = 0 }) {
++  const z0 = ziarno ? 1 + (ziarno % 9973) * 0.37 : 0; // inne osoby w tych samych scenkach
+   const blisko = (p) => Math.min(...GORACE.map(([x, z]) => Math.hypot(p.x - x, p.z - z))); kawiarnie = [...kawiarnie].sort((a, b) => blisko(a) - blisko(b)); // najpierw kawiarnie w ruchliwej części miasta
+   const out = [], daleko = (co, x, z) => !out.some((o) => o.co === co && Math.hypot(o.x - x, o.z - z) < ODSTEP[co]), pusto = (x, z, r) => !miejsca.some((s) => Math.abs(s.x - x) < r && Math.hypot(s.x - x, s.z - z) < r), ile = (co) => out.filter((o) => o.co === co).length;
+   const prosto = (a, b, r = 0.4) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 0.4)); for (let i = 0; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; if (!free(x, z, r) || !pusto(x, z, 0.65)) return false; } return true; };
+@@ -24,13 +25,13 @@
+   for (const A of wolne) { if (ile('freelancer') >= ILE.freelancer) break; if (!A.l.length || !daleko('freelancer', A.p.x, A.p.z)) continue;
+     szukaj: for (const B of wolne) { const d = Math.hypot(B.p.x - A.p.x, B.p.z - A.p.z); if (B === A || d < 2.2 || d > 16 || floor(B.p.x, B.p.z) !== floor(A.p.x, A.p.z)) continue; for (const a of A.l) for (const b of B.l) {
+       let droga = prosto(a.od, b.od, 0.3) ? [a.od, b.od] : null; if (!droga) for (let k = 0; k < 10 && !droga; k++) { const t = (k / 10) * TAU, m = [(a.od[0] + b.od[0]) / 2 + Math.cos(t) * 3, (a.od[1] + b.od[1]) / 2 + Math.sin(t) * 3]; if (prosto(a.od, m, 0.3) && prosto(m, b.od, 0.3)) droga = [a.od, m, b.od]; } if (!droga) continue;
+-      out.push({ co: 'freelancer', typ: 6, x: A.p.x, z: A.p.z, y: floor(A.p.x, A.p.z), seed: los(A.p.x + A.p.z, 5), krzesla: [a, b], droga }); miejsca.push({ x: a.x, z: a.z }, { x: b.x, z: b.z }); break szukaj; } } }
++      out.push({ co: 'freelancer', typ: 6, x: A.p.x, z: A.p.z, y: floor(A.p.x, A.p.z), seed: los(A.p.x + A.p.z + z0, 5), krzesla: [a, b], droga }); miejsca.push({ x: a.x, z: a.z }, { x: b.x, z: b.z }); break szukaj; } } }
+   // Biegacz: 20 m prostego, pustego chodnika przy kawiarni.
+   for (const p of kawiarnie) { if (ile('biegacz') >= ILE.biegacz) break; if (!daleko('biegacz', p.x, p.z)) continue;
+-    szukaj: for (const r of [2.6, 3.6]) for (let k = 0; k < 12; k++) { const t = (k / 12) * TAU, s = [p.x + Math.cos(t) * r, p.z + Math.sin(t) * r]; if (!free(...s, 0.5) || !pusto(...s, 1)) continue; for (let j = 0; j < 16; j++) { const q = (j / 16) * TAU, e = [s[0] + Math.cos(q) * 20, s[1] + Math.sin(q) * 20]; if (floor(...e) === floor(...s) && prosto(s, e, 0.5)) { out.push({ co: 'biegacz', typ: 1, x: s[0], z: s[1], y: floor(...s), seed: los(p.x - p.z, 6), od: s, do: e, ang: Math.atan2(p.z - s[1], p.x - s[0]) }); miejsca.push({ x: s[0], z: s[1] }); break szukaj; } } } }
++    szukaj: for (const r of [2.6, 3.6]) for (let k = 0; k < 12; k++) { const t = (k / 12) * TAU, s = [p.x + Math.cos(t) * r, p.z + Math.sin(t) * r]; if (!free(...s, 0.5) || !pusto(...s, 1)) continue; for (let j = 0; j < 16; j++) { const q = (j / 16) * TAU, e = [s[0] + Math.cos(q) * 20, s[1] + Math.sin(q) * 20]; if (floor(...e) === floor(...s) && prosto(s, e, 0.5)) { out.push({ co: 'biegacz', typ: 1, x: s[0], z: s[1], y: floor(...s), seed: los(p.x - p.z + z0, 6), od: s, do: e, ang: Math.atan2(p.z - s[1], p.x - s[0]) }); miejsca.push({ x: s[0], z: s[1] }); break szukaj; } } } }
+   // Rodzina czworga: szeroki, prosty odcinek, na którym jest miejsce na obejście kogoś łukiem.
+   for (const p of kawiarnie) { if (ile('rodzina') >= ILE.rodzina) break; if (!daleko('rodzina', p.x, p.z)) continue;
+-    szukaj: for (const r of [4, 6, 9]) for (let k = 0; k < 12; k++) { const t = (k / 12) * TAU, s = [p.x + Math.cos(t) * r, p.z + Math.sin(t) * r]; if (!free(...s, 1.4) || !pusto(...s, 1.8) || out.some((o) => Math.hypot(o.x - s[0], o.z - s[1]) < 35)) continue; for (let j = 0; j < 16; j++) { const q = (j / 16) * TAU, e = [s[0] + Math.cos(q) * 22, s[1] + Math.sin(q) * 22]; if (floor(...e) === floor(...s) && prosto(s, e, 1.9)) { out.push({ co: 'rodzina', typ: 7, x: s[0], z: s[1], y: floor(...s), seed: los(p.x + 2 * p.z, 7), od: s, do: e, ang: q }); break szukaj; } } } }
++    szukaj: for (const r of [4, 6, 9]) for (let k = 0; k < 12; k++) { const t = (k / 12) * TAU, s = [p.x + Math.cos(t) * r, p.z + Math.sin(t) * r]; if (!free(...s, 1.4) || !pusto(...s, 1.8) || out.some((o) => Math.hypot(o.x - s[0], o.z - s[1]) < 35)) continue; for (let j = 0; j < 16; j++) { const q = (j / 16) * TAU, e = [s[0] + Math.cos(q) * 22, s[1] + Math.sin(q) * 22]; if (floor(...e) === floor(...s) && prosto(s, e, 1.9)) { out.push({ co: 'rodzina', typ: 7, x: s[0], z: s[1], y: floor(...s), seed: los(p.x + 2 * p.z + z0, 7), od: s, do: e, ang: q }); break szukaj; } } } }
+   return out;
+ }
+ // „Chodźmy bliżej” na patelni: wchodzi w półkole słuchaczy wiecu i kończy za najwyższym w tłumie. Punkty w osiach muru (p wzdłuż, q w stronę placu).
+@@ -39,11 +40,12 @@
+   return { co: 'ziomek', typ: 9, x, z, y, seed: 0.41, ang, droga: [T(6.3, 5.7), T(4.4, 5.45), T(2.85, 5.4), T(1.75, 6.75), T(0.2, 7.4)], wysoki: { x: W[0], z: W[1] } };
+ }
+ // Stojący i siedzący w stałych miejscach: drobne rzeczy często, scenki z odstępem. Zmienia gotowe miejsca po ułożeniu planu, więc reszta miasta zostaje taka sama.
+-export function ubierzMiejsca(miejsca, osoba) {
+-  const sceny = []; for (const s of miejsca) {
++// `sceny` = null: sam strój, bez scenek (nowi ludzie w trakcie gry, obsada.js).
++export function ubierzMiejsca(miejsca, osoba, sceny = []) {
++  for (const s of miejsca) {
+     if (s.rola || s.dog || s.para || s.opt?.inside || s.opt?.fit || s.opt?.age < 0.2 || /^(barista|guitar|board|lie|lotus|hug|lean)/.test(s.clip)) continue; const { woman, age } = osoba(s), styl = stylOsoby(s.seed, age, woman, s.x, s.z); if (!styl) continue; const { typ } = styl;
+     s.opt = { ...s.opt, typ, woman, age }; if (s.rzecz || /^sit/.test(s.clip)) { if (!s.rzecz && s.clip === 'sitDrink' && los(s.seed, 8) < 0.6) szklanka(s); continue; }
+-    const wolno = (co) => !sceny.some((q) => q.co === co && Math.hypot(q.x - s.x, q.z - s.z) < ODSTEP[co]), wez = (co) => sceny.push({ co, x: s.x, z: s.z });
++    const wolno = (co) => !!sceny && !sceny.some((q) => q.co === co && Math.hypot(q.x - s.x, q.z - s.z) < ODSTEP[co]), wez = (co) => sceny.push({ co, x: s.x, z: s.z });
+     if (typ === 8 && /^(phone|wait|idle|photo)$/.test(s.clip) && wolno('story')) { wez('story'); s.clip = 'phone'; s.rzecz = 'story'; s.opt = { ...s.opt, clip: 'phone', with: ['phone'] }; }
+     else if (typ === 3 && /^(wait|idle|drink|crossed)$/.test(s.clip) && wolno('matcha')) { wez('matcha'); s.clip = 'drink'; szklanka(s); } else if (s.clip === 'drink' && los(s.seed, 8) < 0.45) szklanka(s);
+   }
+diff -ruN -x node_modules -x dist skaterzy-117/src/people/ziarno.js ziarno-117/src/people/ziarno.js
+--- skaterzy-117/src/people/ziarno.js	1970-01-01 01:00:00
++++ ziarno-117/src/people/ziarno.js	2026-12-25 10:32:26
+@@ -0,0 +1,11 @@
++// Ziarno obsady miasta: każde uruchomienie gry ma innych przechodniów i gości, a ?ziarno=<liczba> powtarza wybraną obsadę. 0 = obsada stała, domyślna w Node (testy, zrzuty, pomiary). Bez three.js.
++export const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
++export const NAJWIEKSZE = 2147483646;
++const liczba = (v) => { const n = Math.abs(Math.trunc(Number(v))); return Number.isFinite(n) && String(v ?? '').trim() !== '' ? n % (NAJWIEKSZE + 1) : null; };
++// Ziarno z adresu, a bez niego losowe: najwyżej sześć cyfr, żeby dało się je przepisać z __app.traffic.sim.ziarno.
++export const ziarnoGry = (adres = '', losowa = Math.random) => liczba(new URLSearchParams(adres).get('ziarno')) ?? 1 + Math.floor(losowa() * 999999);
++// Losowanie po miejscu, zależne od ziarna. Dla 0 daje dokładnie `rnd`.
++export function losOd(ziarno) { if (!ziarno) return rnd; const a0 = 3 + rnd(ziarno, 0.5) * 997, b0 = 3 + rnd(ziarno, 1.5) * 991; return (a, b) => rnd(a + a0, b + b0); }
++// Początek ciągu dla Traffic i wymiany ludzi; sąsiednie ziarna dają odległe liczby.
++export const ciagOd = (ziarno, k = 0) => (ziarno ? 1 + Math.floor(rnd(ziarno, 7 + k) * (NAJWIEKSZE - 1)) : 20261 + k);
++export function ciag(start) { let q = start; return () => (q = (q * 16807) % 2147483647) / 2147483647; }
+diff -ruN -x node_modules -x dist skaterzy-117/src/traffic/render.js ziarno-117/src/traffic/render.js
+--- skaterzy-117/src/traffic/render.js	2026-12-25 01:30:17
++++ ziarno-117/src/traffic/render.js	2026-12-25 10:33:53
+@@ -5,6 +5,7 @@
+ import { pool, glaze, contactPool, flags } from '../world/vehicle.js';
+ import { Crowd } from '../people/crowd.js';
+ import { Idlers } from '../people/idlers.js';
++import { ziarnoGry } from '../people/ziarno.js';
+ import { planSteps } from '../people/scenes.js';
+ import { Crew, Riders, busCrew } from '../people/crew.js';
+ import { readProps, signalLenses, PROP } from '../data/props.js';
+@@ -21,7 +22,7 @@
+   static async make(rest, ...a) { const v = new TrafficView(); let t = performance.now(); for (const _ of v.build(...a)) if (performance.now() - t > 6) { await rest(); t = performance.now(); } return v; }
+   *build(scene, city, collision) {
+     const blocked = (x, z, y = 0) => collision.hits(x, z, y, 0.18, 1.7), wall = (x, z, r, y = 0) => collision.hits(x, z, y + 0.4, r, 1), graphs = yield* Traffic.graphs(city, blocked, wall);
+-    this.sim = new Traffic(city, { blocked, wall, graphs }); this.sim.seen = (x, z) => this.visible(x, z, collision);
++    this.sim = new Traffic(city, { blocked, wall, graphs, ziarno: ziarnoGry(globalThis.location?.search) }); this.sim.seen = (x, z) => this.visible(x, z, collision);
+     this.o = new THREE.Object3D(); this.group = new THREE.Group(); yield;
+     const ahead = () => { if (this.sim.prepare()) setTimeout(ahead, 10); }; setTimeout(ahead, 300); // chodniki całego miasta, po trochu w tle
+     // Auta korzystają z tego samego stada co zaparkowane; autobusy, tramwaje i rowery mają własne pule.
+@@ -46,8 +47,8 @@
+         float u = p.x + 0.45, s = 0.; for (int i = -1; i < 2; i += 2) { float v = p.y - float(i) * 0.26; s += exp(-v * v / (0.02 + 0.10 * max(u, 0.))) * smoothstep(0.0, 0.18, u) * smoothstep(1.45, 0.25, u); }
+         vec3 c = vec3(1., 0.95, 0.84) * s * 0.42 + vec3(1., 0.06, 0.03) * exp(-pow((p.x + 0.86) / 0.07, 2.) - p.y * p.y * 7.) * 0.30; gl_FragColor = vec4(c * uLamps * smoothstep(1., 0.8, abs(p.y)), 1.); }` }), this.sim.cars.length);
+     this.beam.frustumCulled = false; this.beam.renderOrder = 5; this.group.add(this.beam);
+-    const plan = yield* planSteps(city, collision, this.sim.walkers.board.stops); yield; scene.add(this.group); // odtąd do pierwszego update() bez przerwy
+-    this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city, collision, plan); this.idlers.sim = this.sim; this.sim.walkers.seats = this.idlers.seats; for (const s of this.idlers.spots) if (!/^(lie|sit)/.test(s.clip)) this.sim.walkers.post(s.x, s.z, 0.55); // idący omijają stojących
++    const plan = yield* planSteps(city, collision, this.sim.walkers.board.stops, this.sim.ziarno); yield; scene.add(this.group); // odtąd do pierwszego update() bez przerwy
++    this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city, collision, plan, this.sim); this.sim.walkers.seats = this.idlers.seats; for (const s of this.idlers.spots) if (!/^(lie|sit)/.test(s.clip)) this.sim.walkers.post(s.x, s.z, 0.55); // idący omijają stojących
+     this.near = [1e9, 1e9];
+     // Soczewki sygnalizatorów: czerwona, żółta, zielona od góry.
+     this.lights = Object.values(city.tiles).flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.SIGNAL || p.type === PROP.PEDSIG).flatMap((p) => signalLenses(p).map((l) => ({ ...l, p, walk: p.type === PROP.PEDSIG })));
+@@ -85,7 +86,7 @@
+       this.cycle.flush(); this.scoot.flush();
+     }
+     this.under.flush();
+-    this.crowd.update();
++    this.crowd.update(); if (player) this.idlers.wymiana(dt, player);
+     if (player && Math.hypot(player.x - this.near[0], player.z - this.near[1]) > 8) { this.near = [player.x, player.z]; this.idlers.refresh(player.x, player.z); }
+     const st = [0, Math.PI / 2].map((a) => signalState((71 * Math.PI) / 180 + a, S.time)).join();
+     if (st !== this.state) { this.state = st; this.lights.forEach(({ p, s, walk }, i) => { const q = signalState(p.a, S.time), on = walk ? (s === 0) === (q === 0) : s === q; this.lens.setColorAt(i, OFF[s][on ? 1 : 0]); }); this.lens.instanceColor.needsUpdate = true; }
+diff -ruN -x node_modules -x dist skaterzy-117/src/traffic/traffic.js ziarno-117/src/traffic/traffic.js
+--- skaterzy-117/src/traffic/traffic.js	2026-12-25 06:12:16
++++ ziarno-117/src/traffic/traffic.js	2026-12-25 10:33:53
+@@ -1,4 +1,5 @@
+ // Ruch uliczny: auta, autobusy, tramwaje, rowery, hulajnogi i piesi. Sama logika; siatki są w render.js.
++import { ciagOd } from '../people/ziarno.js';
+ import { roadGraph, railGraph, walkGraph, cycleGraph, laneOffset, turn, track, link, at, crosses } from './network.js';
+ import { onDeck } from '../landmarks/wiadukt.js';
+ import { pickLine } from './lines.js';
+@@ -49,9 +50,9 @@
+   fx: 0.5, fz: 0.5, ang: 0.5, ang2: 0.5, rx: 0.5, rz: 0.5, fade: 0.5, board: undefined, debt: 0, y: 0, tilt: 0, yield: -1, block: null, look: 0, sight: false };
+ const TRAMCAR = { id: 0, type: '', set: null, hist: null, edge: null, s: 0.5, door: 0.5, v: 0.5, acc: 0.5, wait: 0.5, done: null, side: 1, busy: 0, over: 0.5, poses: null, pax: null, x: 0.5, z: 0.5, ang: 0.5, board: undefined, spots: null };
+ export class Traffic {
+-  constructor(city, { cars = 236, buses = 14, trams = 11, people = 260, bikes = 44, blocked = () => false, wall = () => false, graphs = null } = {}) {
++  constructor(city, { cars = 236, buses = 14, trams = 11, people = 260, bikes = 44, blocked = () => false, wall = () => false, graphs = null, ziarno = 0 } = {}) {
+     this.share = { cars: 1 }; this.fleet = { cars, buses }; // share.cars 0…1: jaka część aut osobowych jeździ (opcje graficzne); nadmiar znika poza wzrokiem gracza
+-    this.rng = 20261; this.time = 0; this.blocked = blocked; this.wall = wall; this.player = { x: 1e6, z: 1e6, y: 0, v: 0 }; this.q = {}; this.crossers = []; this.hot = []; this.rail = []; this.phase = [0, 0]; this.X = new Float64Array(cars + buses).fill(1e6); this.Z = new Float64Array(cars + buses).fill(1e6); this.plots = Array.from({ length: ROW * ROW }, () => []); this.plotOf = new Int32Array(cars + buses).fill(-1); this.around = []; this.walk = new Float64Array(256); this.track = new Float64Array(512);
++    this.ziarno = ziarno; this.rng = ciagOd(ziarno); /* 0: zawsze ten sam ruch i ci sami ludzie (testy); gra losuje, ziarno.js */ this.time = 0; this.blocked = blocked; this.wall = wall; this.player = { x: 1e6, z: 1e6, y: 0, v: 0 }; this.q = {}; this.crossers = []; this.hot = []; this.rail = []; this.phase = [0, 0]; this.X = new Float64Array(cars + buses).fill(1e6); this.Z = new Float64Array(cars + buses).fill(1e6); this.plots = Array.from({ length: ROW * ROW }, () => []); this.plotOf = new Int32Array(cars + buses).fill(-1); this.around = []; this.walk = new Float64Array(256); this.track = new Float64Array(512);
+     this.seen = (x, z) => Math.hypot(x - this.player.x, z - this.player.z) < 300; // widok podmienia na prawdziwą widoczność z kamery
+     if (!graphs) { const g = Traffic.graphs(city, blocked, wall); while (!graphs) graphs = g.next().value; } Object.assign(this, graphs); // sieć dróg można policzyć wcześniej, w krokach
+     this.box = city.bounds;

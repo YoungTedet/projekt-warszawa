@@ -63,7 +63,7 @@ export class Scenki {
   // Dwie pierwsze kwestie wczytane zawczasu: okrzyk musi paść w chwili przejazdu. Po 12 s czekania rusza mimo to.
   gotowe(s, L) { if (!s.scene || !L.load) return true; if (!s.nagr) { s.nagr = { ok: false, t: s.hul.tf }; Promise.all((L.files(s.scene) ?? []).slice(0, 2).map((id) => L.load(id))).then(() => { if (s.nagr) s.nagr.ok = true; }); } return s.nagr.ok || s.hul.tf - s.nagr.t > 12; }
   // Lektor zdąży zacząć: nikt nie rozmawia obok (dalsza rozmowa nie przeszkadza, tak samo liczy to lektor.js).
-  cisza(s, L) { const l = L.live.filter((q) => q.talk); return l.length < 2 && !L.queue.some((q) => q.talk) && l.every((q) => (q.cast ?? []).every((a) => Math.hypot(a.x - s.x, a.z - s.z) > 12)); }
+  cisza(s, L) { const l = L.live.filter((q) => q.talk); return l.length < 4 && !L.queue.some((q) => q.talk) && l.every((q) => (q.cast ?? []).every((a) => Math.hypot(a.x - s.x, a.z - s.z) > 12)); }
   // Scenka z hulajnogą: rozmowa rusza razem z okrzykiem; gdy lektor nie zdąży, zanim chłopak odjedzie, tym razem kończy się na strachu.
   jazda(s, dt, t, C) {
     const L = this.lektor, nr = s.koniec ? -1 : this.kwestia(s); if (L && nr < 0 && s.hul.faza === 'okrzyk' && L.calm > 0) L.calm = 0; /* okrzyk nie może czekać na swoją kolej */ if (nr >= 0) { s.scena = s.slowa = true; s.nr = nr; } else if (s.slowa && s.nr >= s.S.kwestii - 2) { s.koniec = t; s.slowa = s.scena = false; }

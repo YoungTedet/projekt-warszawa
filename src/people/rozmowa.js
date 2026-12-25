@@ -1,5 +1,6 @@
 // Ruch rozmówców: gesty mówiącego, słuchanie, spojrzenia, usta i wyraz twarzy. Kto mówi, ustala dźwięk (`a.talk` z lektor.js):
 // a.talk = { mate, says, open, mood }: na kogo patrzy, czy mówi, rozwarcie ust 0–1 z głośności nagrania (bez niego usta idą sylabami), nastrój kwestii.
+// phone: zerka w telefon (cicha przerwa między rozmowami, grupy.js).
 // Nastroje: 'krzyk', 'wstyd', 'smiech'; każdy inny to spokój. Nastrój dotyczy bieżącej kwestii i mają go wszyscy z obsady.
 import { CLIPS, rowOf } from './human.js';
 
@@ -30,17 +31,17 @@ function blend(a, P, want, dt, t) {
 // Działa też bez `a.talk`: wtedy osoba tylko stoi i patrzy po swoich. `still` nie obraca ciała, gdy kierunek prowadzi kto inny; siedzący obraca tylko głowę i tułów.
 export function act(a, dt, t, group = null, { rest = null, rate = 0.9 + 0.2 * (((a.shift % 1) + 1) % 1), still = false } = {}) {
   const T = a.talk, id = ((a.shift % 1) + 1) % 1, base = rest ?? a.base ?? 'listen', from = CLIPS[a.clip] && !CLIPS[a.clip].low ? a.clip : base, P = (a.play ??= { from, to: from, k: 0, rate, own: base, next: 0, nods: 0, off: 0, said: null, look: null, until: 0, at: t, n: 0, side: 1, fun: false, go: false });
-  const says = !!T?.says, mood = T?.mood, sits = /^sit/.test(base), fixed = base === 'call' || base === 'phone';
+  const says = !!T?.says, mood = T?.mood, low = /^(lotus|hug|lean)$/.test(base) /* siedzi na trawie: zostaje w swojej pozie, rusza się głowa i tułów */, sits = low || /^sit/.test(base), phone = T?.phone && !low ? (sits ? 'sitPhone' : 'phone') : null, fixed = base === 'call' || base === 'phone';
   // Nowa kwestia: słuchacz decyduje, czy kiwnie głową, odwróci wzrok albo się zaśmieje.
   const now = T ? `${says}${mood}${T.mate?.row}` : null; if (now !== P.said) { P.said = now; P.at = t; P.n++; const u = hash(id, P.n), v = hash(id, P.n + 40); P.nods = T && !says && mood !== 'krzyk' && u < 0.6 ? t + 0.4 + v : 0; P.off = T && !says && u > (mood === 'krzyk' || mood === 'wstyd' ? 0.45 : 0.82) ? t + 0.3 + v * 0.8 : 0; P.side = v < 0.5 ? 1 : -1; P.fun = !!T && mood === 'smiech' && v < 0.55; if (says) tell(P, hash(id, P.n + 80), hash(id, P.n + 120)); P.told = t; }
   if (says && t - P.told > 6) { P.told = t; tell(P, Math.random(), Math.random()); } // długa kwestia
   if (t > P.next) { P.next = t + (SEAT.includes(base) ? 14 : 7) + (SEAT.includes(base) ? 16 : 9) * Math.random(); P.own = SEAT.includes(base) ? SEAT[P.own === 'sit' ? 1 : 0] : P.own !== base && Math.random() < 0.6 ? base : ((l) => l[Math.floor(Math.random() * l.length)])(REST.filter((c) => c !== P.own)); } // zawsze inny niż przed chwilą
-  blend(a, P, fixed || (!T && !group) ? base : sits ? (says ? 'sitTalk' : base === 'sitTalk' ? 'sit' : SEAT.includes(base) ? P.own : base) : says ? SAYS[mood] ?? P.tell ?? 'talk' : P.fun ? 'laugh' : P.own, dt, t);
+  blend(a, P, phone && !fixed ? phone : low || fixed || (!T && !group) ? base : sits ? (says ? 'sitTalk' : base === 'sitTalk' ? 'sit' : SEAT.includes(base) ? P.own : base) : says ? SAYS[mood] ?? P.tell ?? 'talk' : P.fun ? 'laugh' : P.own, dt, t);
   // Wzrok: słuchacz na mówiącym, mówiący na adresacie, co kilka sekund na kimś innym.
   let to = T?.mate; if (to === a) to = null; if (t > P.until) { P.until = t + (says ? 2 : 3) + Math.random() * 3.5; const l = group?.filter((b) => b && b !== a && b.live) ?? []; P.look = l.length && (!to || (says && Math.random() < 0.35)) ? l[Math.floor(Math.random() * l.length)] : null; } if (P.look?.live && (says || !to)) to = P.look;
   let w = to ? wrap(Math.atan2(to.z - a.z, to.x - a.x) - a.ang) : 0, nod = to ? clamp(((a.tall ?? 1) - (to.tall ?? 1)) * 0.9, -0.2, 0.4) : 0; const s = t - P.at;
   if (still || sits) P.go = false; else if (Math.abs(w) > 0.6) P.go = true; if (P.go) { const v = Math.min(Math.abs(w), dt * 1.1) * Math.sign(w); a.ang += v; w -= v; if (Math.abs(w) < 0.15) P.go = false; }
   if (P.nods && t > P.nods) { const q = (t - P.nods) / 0.9; if (q > 1) P.nods = t + 2.5 + 3 * hash(id, P.n + 9); else nod += 0.42 * Math.max(0, Math.sin(q * Math.PI * 4)) * (1 - q * 0.5); }
   let off = 0; if (P.off && t > P.off) { off = clamp((t - P.off) * 3, 0, 1) * clamp((P.off + 2.2 - t) * 3, 0, 1); if (t > P.off + 2.2) P.off = 0; }
-  if (says && mood === 'wstyd') off = Math.max(off, 0.5 + 0.5 * Math.sin(s * 1.1 + 1.2)); gaze(a, -w + off * P.side * 0.85, nod + off * (mood === 'krzyk' ? -0.05 : 0.22), dt, sits ? 0.2 : 0.3);
+  if (phone) { w *= 0.15; nod = 0.32; } if (says && mood === 'wstyd') off = Math.max(off, 0.5 + 0.5 * Math.sin(s * 1.1 + 1.2)); gaze(a, -w + off * P.side * 0.85, nod + off * (mood === 'krzyk' ? -0.05 : 0.22), dt, sits ? 0.2 : 0.3);
 }

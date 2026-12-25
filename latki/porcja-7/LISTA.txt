@@ -1,0 +1,14 @@
+Baza: indeks117 + robocze/ruch/uklad-115 + robocze/scenki/porcja-6. Kolejność: 117, uklad-115, porcja-6, porcja-7.
+patch -p1 < porcja-7.patch
+
+src/data/scenki.js
+src/data/scenki-uliczne.js
+src/people/scenki-widok.js
+src/people/scenki-stoja.js
+src/people/scenki-rzeczy.js
+src/people/scenki-ruchy.js
+src/people/scenki-spacer.js
+src/people/patelnia-ruchy.js
+src/people/clips.js
+scripts/scenki-test.mjs
+docs/scenki-rzeczy-zrodla.md

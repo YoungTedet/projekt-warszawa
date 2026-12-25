@@ -1,0 +1,549 @@
+--- a/docs/scenki-rzeczy-zrodla.md	1970-01-01 01:00:00
++++ b/docs/scenki-rzeczy-zrodla.md	2026-12-25 10:20:26
+@@ -0,0 +1,16 @@
++# Rzeczy i ruchy w siedmiu scenkach ulicznych: co sprawdzono
++
++Stan na 25 grudnia 2026. Niczego nie pobrano; w grze są bryły i ruchy napisane w kodzie (`src/people/scenki-rzeczy.js`, `src/people/scenki-ruchy.js`).
++
++| Czego szukano | Znalezione | Licencja | Decyzja |
++|---|---|---|---|
++| arbuz | „A watermelon”, https://opengameart.org/content/a-watermelon (cały i połówka) | CC0 | nie wzięty: scenka potrzebuje arbuza, który znika plaster po plastrze |
++| kot | „Simple Cat”, https://opengameart.org/content/simple-cat | CC0 | nie wzięty: w transporterze widać tylko głowę i łapy |
++| transporter, balony z cyframi, strój pieroga | w dwóch wyszukiwaniach tylko modele płatne albo z licencją „Royalty Free” (CGTrader, Superhive) | nie pasuje | własne bryły |
++| taniec | `Dance_Loop`, Quaternius, Universal Animation Library 1 (już w `robocze/ruch`) | CC0 | nie wzięty: czwarta osoba myli strony, więc potrzebny jest układ i jego dokładne lustro w tym samym rytmie |
++| taniec | CMU Motion Capture Database (np. serie 05, 15, 55, 60) | wolno używać, także komercyjnie | nie pobrane; do rozważenia, jeśli własny układ wyjdzie sztucznie |
++| taniec | 100STYLE (CC BY 4.0), Microsoft Rocketbox (MIT) | | nie mają tańca |
++
++Gesty rozmów (`nShrug`, `nLaugh1`, `nLaugh4`) to nagrania używane już wcześniej: `docs/ruch-zrodla.md`.
++
++Dołożone później, też w całości z brył w kodzie: teczka pana, który wchodzi w kadr, butelka przewracająca się osobno od telefonu, cyfry jako dwa oddzielne balony i środek arbuza podawany na nożu.
+--- a/scripts/scenki-test.mjs	2026-12-25 06:37:02
++++ b/scripts/scenki-test.mjs	2026-12-25 10:19:50
+@@ -41,7 +41,18 @@
+     const pool = { trzyma(a, k, tak) { if (a.who.slots.has(k) === tak) return; const l = new Set(a.who.slots); tak ? l.add(k) : l.delete(k); a.who = { ...a.who, slots: l }; zmian++; } }, lektor = { live: [{ who: osoby.map((a) => a.who) }], queue: [], held: new Map([['x', { who: osoby.map((a) => a.who) }]]) }; usiadz(s);
+     for (let nr = 0; nr < S.kwestii; nr++) for (let i = 0; i < 20; i++) { siedza(s, pool, lektor, 0.05, nr + i / 20, nr, () => {}); osoby.forEach((a, k) => { if (lektor.live[0].who[k] !== a.who || lektor.held.get('x').who[k] !== a.who) zgubieni++; }); } ok(`${S.id}: rzecz w dłoni nie przerywa rozmowy`, zmian > 1 && !zgubieni, `${zmian} zmian`); }
+ }
+-for (const S of SCENKI.filter((q) => q.stoja)) { const O = S.osoby; let blisko = 9; O.forEach((a, i) => O.forEach((b, j) => { if (j > i) blisko = Math.min(blisko, Math.hypot(a.q - b.q, a.p - b.p)); })); ok(`${S.id}: nikt na nikim nie stoi`, blisko > 0.6, `${(blisko * 100).toFixed(0)} cm`); ok(`${S.id}: spojrzenia mają cel`, S.gesty.every(([, , , , w]) => w === null || w === undefined || ['bok', 'telefon'].includes(w) || (typeof w === 'number' ? !!O[w] : !!S.cele?.[w]))); }
++for (const S of SCENKI.filter((q) => q.stoja)) { const O = S.osoby; let blisko = 9; O.forEach((a, i) => O.forEach((b, j) => { if (j > i) blisko = Math.min(blisko, Math.hypot(a.q - b.q, a.p - b.p)); })); ok(`${S.id}: nikt na nikim nie stoi`, blisko > 0.6, `${(blisko * 100).toFixed(0)} cm`); ok(`${S.id}: spojrzenia mają cel`, S.gesty.every(([, , , , w]) => w === null || w === undefined || ['bok', 'telefon', 'gracz'].includes(w) || (typeof w === 'number' ? !!O[w] : !!(S.celeQP ?? S.cele)?.[w]))); }
++{ // scenki uliczne: numer rozmowy w jednym miejscu, bez nagrania ich nie ma, a rzecz przy ciele wymaga ruchów z clips.js (nagrane są tylko na karcie, więc nie da się po nich prowadzić rzeczy)
++  const { ULICZNE, ROZMOWY } = await import('../src/data/scenki-uliczne.js'), { DEFS } = await import('../src/people/clips.js'), { SPIS } = await import('../src/people/nagrania.js'), { TALKS } = await import('../src/audio/glosy.js');
++  ok('uliczne: każda ma swój wiersz w ROZMOWY', ULICZNE.length === Object.keys(ROZMOWY).length && ULICZNE.every((S) => ROZMOWY[S.id]?.nr === S.rozmowa && S.tylkoNagrane)); ok('scenki: numery rozmów się nie powtarzają', new Set(SCENKI.map((S) => S.rozmowa)).size === SCENKI.length);
++  for (const S of ULICZNE) {
++    const ruchy = [...S.osoby.flatMap((o, i) => [[i, o.robi], [i, o.cicho?.[0]], [i, o.zabiera]]), ...S.osoby.map((o, i) => [i, o.potem?.[1]]), ...S.gesty.map((g) => [g[2], g[3]])].filter(([, c]) => c); ok(`${S.id}: ruchy istnieją`, ruchy.every(([, c]) => DEFS[c] || SPIS.has(c)), ruchy.filter(([, c]) => !DEFS[c] && !SPIS.has(c)).join(' '));
++    const przy = (S.rzeczy ?? []).filter((r) => r.osoba !== undefined && ['kij', 'pierog', 'noz', 'balony', 'teczka'].includes(r.co)).map((r) => r.osoba); ok(`${S.id}: osoba z rzeczą przy ciele ma ruchy z clips.js i swój ruch podstawowy`, ruchy.every(([i, c]) => !przy.includes(i) || DEFS[c]) && (S.trasa || przy.every((i) => S.osoby[i].robi)));
++    ok(`${S.id}: gesty mieszczą się w rozmowie`, S.gesty.every(([a, b, i]) => a >= 0 && a < b && b <= S.kwestii && S.osoby[i]));
++    for (const [i, o] of S.osoby.entries()) if (o.miejsca) { const M = o.miejsca, inni = (nr, j) => { const q = S.osoby[j]; let m = [0, q.q, q.p]; for (const k of q.miejsca ?? []) if (nr >= k[0]) m = k; return m; }; let blisko = 9; for (let nr = 0; nr < S.kwestii; nr++) { const [, q, p] = inni(nr, i); for (let j = 0; j < S.osoby.length; j++) if (j !== i) { const [, u, v] = inni(nr, j); blisko = Math.min(blisko, Math.hypot(u - q, v - p)); } } ok(`${S.id}: ${o.kto} po przejściu nie staje na nikim`, blisko > 0.6 && M.every((m, k) => m[0] < S.kwestii && (!k || m[0] > M[k - 1][0])), `${(blisko * 100).toFixed(0)} cm`); }
++    const r = TALKS.find((q) => q.id === S.rozmowa); if (r) { ok(`${S.id}: osoby w tej samej kolejności co w rozmowie (płeć)`, r.osoby.every((o, i) => (o.plec === 'k') === !!S.osoby[i]?.opt.woman)); ok(`${S.id}: numery osób w kwestiach`, r.kwestie.every((k) => S.osoby[k.o])); } if (r) ok(`${S.id}: rozmowa ${S.rozmowa} pasuje do obsady i liczby kwestii`, r.osoby.length === (S.mowi ?? S.osoby.length) && r.kwestie.length === S.kwestii && r.gdzie === S.id, `${r.osoby.length} osób, ${r.kwestie.length} kwestii, gdzie: ${r.gdzie}`); else console.log(`   ${S.id}: rozmowy ${S.rozmowa} jeszcze nie ma`);
++  }
++}
+ { // peron metra: rozmowa rusza o takiej porze, że po niej przyjeżdża właściwy pociąg i jest czas wsiąść
+   const { MetroSim, ARRIVE, TRACKS } = await import('../src/underground/metro-sim.js'), { doPociagu } = await import('../src/data/scenki.js'), { ST } = await import('../src/underground/metro-frame.js'), { EDGE } = await import('../src/underground/metro-plan.js'), { SPOTS } = await import('../src/underground/metro-routes.js');
+   for (const S of SCENKI.filter((q) => q.pociag)) { let start = 0, max = 0, najdluzej = 0, seria = 0, spoznieni = 0, proby = 0; for (let c = 0; c < 450; c += 0.5) { const sim = new MetroSim(); sim.clock = c; if (doPociagu(S, sim) < 0) { seria += 0.5; najdluzej = Math.max(najdluzej, seria); continue; } seria = 0; start++; proby++; sim.clock = c + S.dlugosc; let t = 0; for (; t < 200; t += 0.1) { sim.update(0.1, null); const q = sim.trains[S.pociag.tor]; if (q.on && q.v === 0 && q.door > 0.85 && !q.closing && sim.tau(TRACKS[S.pociag.tor]) - ARRIVE <= 12) break; } max = Math.max(max, t); if (t > 46) spoznieni++; }
+@@ -58,10 +69,21 @@
+   for (const S of SCENKI.filter((q) => q.stoja && q.y > -2)) { const at = (q, p) => naSwiat(S, q, p), zle = S.osoby.filter((o) => w.hits(...at(o.q, o.p), S.y, 0.2, 1.7) || [1, 3].includes(g.at(...at(o.q, o.p))) || Math.abs(w.floor(...at(o.q, o.p), S.y + 0.4) - S.y) > 0.03); ok(`${S.id}: wszyscy stoją na wolnym chodniku`, !zle.length, zle.map((o) => o.kto).join(', '));
+     for (const o of S.osoby.filter((v) => v.wyjscie)) { let n = 0, gdzie = '', [q, b] = [o.q, o.p]; for (const [Q, B] of o.wyjscie) { const L = Math.hypot(Q - q, B - b); for (let k = 0; k <= L; k += 0.1) { const [x, z] = at(q + ((Q - q) * k) / L, b + ((B - b) * k) / L); if (w.hits(x, z, S.y, 0.2, 1.7) || [1, 3].includes(g.at(x, z))) { n++; gdzie ||= `q ${(q + ((Q - q) * k) / L).toFixed(1)} p ${(b + ((B - b) * k) / L).toFixed(1)}`; } } [q, b] = [Q, B]; } ok(`${S.id}: ${o.kto} ma wolną drogę odejścia`, !n, n ? `${n} kolizji od ${gdzie}` : ''); }
+   }
+-  for (const S of SCENKI.filter((q) => !q.siedza && !q.stoja)) { let hit = 0, road = 0; const [Q0, Q1, P0] = S.paczka ? [0.7, 2, -1.8] : S.jazda ? [S.jazda.od - 1, S.jazda.do + 1, -1.8] : [-1.2, 2.4, -2.2]; for (let q = Q0; q <= Q1; q += 0.3) for (let p = P0; p <= 2.2; p += 0.3) { const [x, z] = naSwiat(S, q, p), k = g.at(x, z); if (w.hits(x, z, S.y, 0.2, 1.7)) hit++; if (S.y === 0 && (k === 1 || k === 3)) road++; } ok(`${S.id}: miejsce wolne`, !hit && !road, `kolizje ${hit}, jezdnia lub tor ${road}`); }
++  for (const S of SCENKI.filter((q) => !q.siedza && !q.stoja && !q.trasa)) { let hit = 0, road = 0; const [Q0, Q1, P0] = S.paczka ? [0.7, 2, -1.8] : S.jazda ? [S.jazda.od - 1, S.jazda.do + 1, -1.8] : [-1.2, 2.4, -2.2]; for (let q = Q0; q <= Q1; q += 0.3) for (let p = P0; p <= 2.2; p += 0.3) { const [x, z] = naSwiat(S, q, p), k = g.at(x, z); if (w.hits(x, z, S.y, 0.2, 1.7)) hit++; if (S.y === 0 && (k === 1 || k === 3)) road++; } ok(`${S.id}: miejsce wolne`, !hit && !road, `kolizje ${hit}, jezdnia lub tor ${road}`); }
++  // `--miejsca`: najbliższe miejsce, w którym zmieści się cała scenka z rzeczami i drogą odejścia (do 40 m, kąt bez zmian).
++  if (process.argv.includes('--miejsca')) for (const S of SCENKI.filter((q) => q.tylkoNagrane && q.stoja)) {
++    const pkt = [...S.osoby.map((o) => [o.q, o.p, 0.35]), ...(S.rzeczy ?? []).filter((r) => r.q !== undefined).map((r) => [r.q, r.p, 0.6])]; for (const o of S.osoby) { let [q, b] = [o.q, o.p]; for (const [Q, B] of [...(o.miejsca ?? []).map((m) => [m[1], m[2]]), ...(o.wyjscie ?? [])]) { const L = Math.hypot(Q - q, B - b); for (let k = 0; k <= L; k += 0.4) pkt.push([q + ((Q - q) * k) / L, b + ((B - b) * k) / L, 0.25]); [q, b] = [Q, B]; } }
++    const trawa = Object.values(city.tiles).flatMap((t) => t.areas.filter((a) => a.k === 'grass').map((a) => a.r[0])), naTrawie = (x, z) => trawa.some((r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] / 100 > z !== r[j + 1] / 100 > z && x < ((r[j] - r[i]) * (z * 100 - r[i + 1])) / (r[j + 1] - r[i + 1]) / 100 + r[i] / 100) c = !c; return c; }), chce = S.id === 'arbuz', inne = SCENKI.filter((q) => q !== S && !q.trasa && Math.abs(q.y) < 1);
++    const dobre = (x, z) => inne.every((q) => Math.hypot(q.x - x, q.z - z) > 14) && naTrawie(x, z) === chce && pkt.every(([q, p, r]) => { const [X, Z] = naSwiat({ ...S, x, z }, q, p); return !w.hits(X, Z, 0, r, 1.7) && g.at(X, Z) === 0 && Math.abs(w.floor(X, Z, 0.4)) < 0.03; }); let znal = null; for (let r = 0; r <= 40 && !znal; r += 1) for (let k = 0; k < Math.max(1, r * 6) && !znal; k++) { const a = (k / Math.max(1, r * 6)) * 2 * Math.PI, x = S.x + Math.cos(a) * r, z = S.z + Math.sin(a) * r; if (dobre(x, z)) znal = [x, z, r]; } console.log(`   miejsce ${S.id}: ${znal ? `x: ${znal[0].toFixed(1)}, z: ${znal[1].toFixed(1)} (${znal[2]} m od wpisanego)` : 'brak w promieniu 40 m'}`);
++  }
+   // Prawdziwy tłum, a gracz cały czas stoi przy parze i na nią patrzy: zdarzenie ma dojść do skutku w minutę.
+   const ROZGRZEWKA = +(process.argv.find((o) => o.startsWith('--rozgrzewka='))?.split('=')[1] ?? 40); // inna liczba sekund = inny układ tłumu
+   const { Traffic } = await import('../src/traffic/traffic.js'), T = new Traffic(city, { blocked: (x, z, y = 0) => w.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => w.hits(x, z, y + 0.4, r, 1) }), W = T.walkers;
++  for (const S of SCENKI.filter((q) => q.trasa)) { // spacer: 4 minuty w tłumie
++    const { Spacer, Towarzysz } = await import('../src/people/scenki-spacer.js'), P = new Spacer(W, S), a = { x: 0, y: 0, z: 0, ang: 0, v: 0, krok: 0 }, me = { x: S.x + 6, z: S.z + 6, y: 0, v: 0, ang: 0 }, DT = 1 / 30; let czekal = 0; while (!P.gotowy() && czekal < 60) { T.update(DT, me); czekal += DT; } ok(`${S.id}: znajduje chodnik`, !!P.e?.room, `${czekal.toFixed(1)} s, odcinek ${P.e?.length.toFixed(0)} m`); if (!P.e) continue;
++    P.wejdz(a); const za = new Towarzysz(P), b = { x: 0, y: 0, z: 0, ang: 0, v: 0 }; za.wejdz(b); let mokroB = 0, scianaB = 0, skokB = 0, odB = 0, razem = 0; let droga = 0, sciana = 0, mokro = 0, dalej = 0, skok = 0, blisko = 9, stoi = 0, naj = 0; for (let t = 0; t < 240; t += DT) { me.x = a.x + 4; me.z = a.z + 4; T.update(DT, me); const x = a.x, z = a.z, k = a.ang; const x2 = b.x, z2 = b.z, tryb = t < 100 ? 'idzie' : t < 125 ? 'rozmowa' : 'wraca'; if (tryb === 'rozmowa') P.pauza = 0.5; P.krok(a, DT, null); za.krok(b, DT, null, tryb, a); skokB = Math.max(skokB, Math.hypot(b.x - x2, b.z - z2)); if (w.hits(b.x, b.z, 0, 0.2, 1.7)) scianaB++; if (W.wet(b.x, b.z)) mokroB++; if (tryb === 'idzie') odB = Math.max(odB, Math.hypot(a.x - b.x, a.z - b.z)); if (t > 120 && t < 125) razem = Math.max(razem, Math.hypot(a.x - b.x, a.z - b.z)); const d = Math.hypot(a.x - x, a.z - z); droga += d; skok = Math.max(skok, d, Math.abs(Math.atan2(Math.sin(a.ang - k), Math.cos(a.ang - k))) / 4); if (w.hits(a.x, a.z, 0, 0.2, 1.7)) sciana++; if (W.wet(a.x, a.z)) mokro++; dalej = Math.max(dalej, Math.hypot(a.x - S.x, a.z - S.z)); stoi = a.v < 0.05 ? stoi + DT : 0; naj = Math.max(naj, stoi); if (a.v > 0.3) for (const p of W.people) if (p.live) blisko = Math.min(blisko, Math.hypot(p.x - a.x, p.z - a.z)); } P.zejdz(); za.zejdz(); ok(`${S.id}: przechodzień idzie za nim, podchodzi do rozmowy i wraca, bez ścian, jezdni i skoków`, !scianaB && !mokroB && skokB < 0.08 && odB < 14 && razem > 1 && razem < 2.6, `ściana ${scianaB}, jezdnia ${mokroB}, krok ${(skokB * 100).toFixed(1)} cm, najdalej ${odB.toFixed(1)} m, w rozmowie ${razem.toFixed(1)} m`);
++    ok(`${S.id}: chodzi, a nie stoi`, droga > 90 && naj < 25, `${droga.toFixed(0)} m, najdłuższy postój ${naj.toFixed(0)} s`); ok(`${S.id}: nie wchodzi w ściany ani na jezdnię`, !sciana && !mokro, `ściana ${sciana}, jezdnia ${mokro} klatek`); ok(`${S.id}: zostaje w okolicy, bez skoków i zderzeń`, dalej < S.trasa.zasieg + 40 && skok < 0.06 && blisko > 0.35, `${dalej.toFixed(0)} m, krok ${(skok * 100).toFixed(1)} cm, najbliżej człowieka ${(blisko * 100).toFixed(0)} cm`);
++  }
+   for (const S of SCENKI) {
+     if (!S.jazda) continue; const J = S.jazda, DT = 1 / 30, c = Math.cos(S.ang), z0 = Math.sin(S.ang), gosc = S.osoby.map((o, i) => { const [x, z] = naSwiat(S, o.q ?? J.od, o.p ?? J.tor); return { id: -1, spot: true, host: {}, live: true, gap: 0, x, y: 0, z, v: 0, ang: S.ang, r: i ? 0.34 : 0.5, go: false, straszy: null }; }); W.fright.goscie.push(...gosc); for (const q of slupki(S)) W.post(...q);
+     const me = { x: 152.2, z: 227.6, y: 0, v: 0, ang: 0 }; T.seen = (x, z) => { const X = x - me.x, Z = z - me.z, d = Math.hypot(X, Z); return d < 170 && (d < 8 || ((S.x - me.x) * X + (S.z - me.z) * Z) / (d * Math.hypot(S.x - me.x, S.z - me.z)) > 0.6); }; for (let i = 0; i < ROZGRZEWKA / DT; i++) T.update(DT, me);
+--- a/src/data/scenki-uliczne.js	1970-01-01 01:00:00
++++ b/src/data/scenki-uliczne.js	2026-12-25 10:21:28
+@@ -0,0 +1,62 @@
++// Siedem scenek ulicznych: streamer, pieróg, kot na dwa domy, arbuz, urodziny, taniec, dwóch kolegów po upadku gracza. Same dane, bez three.js; dokładane na końcu SCENKI w scenki.js.
++// Bez nagrania scenka się nie pojawia (`tylkoNagrane`); wyjątkiem jest podgląd ?scenka=<id>, w którym leci rozmowa zastępcza.
++// NUMER ROZMOWY I LICZBA KWESTII SĄ TYLKO TUTAJ. Po zmianie numeru wystarczy poprawić ten wiersz; po zmianie tekstu także gesty niżej, bo są przypięte do kwestii. `gdzie` w rozmowy.json = id scenki.
++// KOLEJNOŚĆ OSÓB W `osoby` JEST TAKA JAK W ROZMOWIE: według pierwszej kwestii w tekście (`kto` = imię z tekstu). W rozmowy.json musi być ta sama.
++export const ROZMOWY = {
++  streamer: { nr: '258', kwestii: 21 },
++  pierog: { nr: '276', kwestii: 15 },
++  kot: { nr: '287', kwestii: 15 },
++  arbuz: { nr: '285', kwestii: 19 }, // milczące „…” taty nie jest nagrane, jest dłuższą pauzą
++  urodziny: { nr: '281', kwestii: 13 },
++  taniec: { nr: '228', kwestii: 18 },
++  gra: { nr: '248', kwestii: 17 },
++};
++// Gesty: [od kwestii, do kwestii (bez niej), osoba, ruch, wzrok]; kwestie liczone od zera.
++const rozmowa = (id, zastepcza) => ({ id, rozmowa: ROZMOWY[id].nr, kwestii: ROZMOWY[id].kwestii, zastepcza, tylkoNagrane: true, y: 0 });
++const BEZ = ['tote', 'backpack', 'phones', 'sun', 'cap', 'cross', 'bag', 'phone'], ktos = (kto, model, q, p, patrz, ziarno, woman, age, reszta = {}) => ({ kto, model, q, p, patrz, ziarno, opt: { woman, age, fit: 'jeans', without: BEZ }, ...reszta });
++const w = (x) => ({ akty: [[0, 'rozmowa']], ...x });
++
++// Miejsca (x, z, ang) są wstępne: `node scripts/scenki-test.mjs --miejsca` podaje najbliższe wolne.
++export const ULICZNE = [w({
++  // Fabian idzie chodnikami w okolicy (x, z) i mówi do telefonu na kiju; trasę układa scenki-spacer.js. Przechodzień idzie tą samą drogą kilka metrów za nim, więc jest w scence od początku. W `staje` Fabian zatrzymuje się i pokazuje widzom Pałac, od `zagaduje` rozmawia z przechodniem, w `koniec` przechodzień wraca, skąd szedł, a Fabian rusza dalej.
++  ...rozmowa('streamer', '30'), nazwa: 'Na żywo: Pozdrawiam Mławę', x: 330, z: 40, ang: 0, noc: true, trasa: { zasieg: 70, tempo: 1.05, postoj: [3, 8], co: [14, 30] }, spotkanie: { staje: 4, zagaduje: 5, koniec: 19 },
++  osoby: [ktos('Fabian', 'm16', 0, 0, [1, 0], 0.348, false, 0.24, { opt: { woman: false, age: 0.24, fit: 'jeans', with: ['cap'], without: BEZ.filter((k) => k !== 'cap') } }), ktos('Przechodzień', 'm12', -6, 0, [0, 0], 0.571, false, 0.56)],
++  rzeczy: [{ co: 'kij', osoba: 0 }], gesty: [[6, 7, 1, 'nShrug'], [12, 13, 1, 'gape'], [14, 15, 1, 'fist'], [16, 17, 1, 'nShrug']],
++}), w({
++  // Pieróg stoi przodem do kolegów i nie może opuścić rąk; po rozmowie zostaje w pracy, a oni idą.
++  ...rozmowa('pierog', '61'), nazwa: 'Wielki pieróg i koledzy z liceum', x: 371, z: 6, ang: 1.23, noc: false, stoja: true, dlugosc: 55,
++  osoby: [ktos('Pieróg', 'm09', 0, 0, [1.4, 0], 0.271, false, 0.23, { robi: 'pierog', cicho: ['pierogMacha', 'bok'], bok: 0.5 }), ktos('Adrian', 'm01', 1.5, -0.5, [0, 0], 0.615, false, 0.23, { zwloka: 1.2, wyjscie: [[3, -1.2], [11, -1]] }), ktos('Sławek', 'm08', 1.45, 0.55, [0, 0], 0.842, false, 0.24, { zwloka: 1.8, wyjscie: [[3, 0], [11, 0.2]] })],
++  rzeczy: [{ co: 'pierog', osoba: 0 }],
++  gesty: [[0, 1, 0, 'pierogMacha', 1], [1, 2, 1, 'nShrug', 0], [2, 3, 0, 'pierogRece', 1], [3, 4, 2, 'nLaugh1', 0], [3, 4, 0, 'pierogMacha', 2], [4, 5, 0, 'pierogRece', 2], [6, 7, 0, 'pierogRece', 1], [7, 8, 2, 'crossed', 0], [8, 9, 1, 'nLaugh4', 2], [10, 11, 0, 'pierogRece', 1], [10, 11, 2, 'laugh', 1], [12, 13, 0, 'pierogMacha', 2], [13, 14, 1, 'nShrug', 0], [14, 15, 0, 'pierog', 1], [14, 15, 2, 'laugh', 1]],
++}), w({
++  // Transporter stoi między nimi; na koniec on bierze kota i odchodzi. Dopóki rozmawiają, kot się rozgląda.
++  ...rozmowa('kot', '68'), nazwa: 'Rozstanie i wspólny kot', x: 405.5, z: -151, ang: 0.46, noc: true, stoja: true, dlugosc: 60, celeQP: { kot: [-0.42, 0.36, 0.2] },
++  osoby: [ktos('Alicja', 'k11', 0.75, 0, [0, 0], 0.557, true, 0.31, { zwloka: 3.4, wyjscie: [[2.2, -0.8], [10, -0.6]] }), ktos('Michał', 'm07', -0.75, 0, [0, 0], 0.193, false, 0.33, { zwloka: 1.8, zabiera: 'schylaPrawa', wyjscie: [[-2, 1], [-10, 1.2]] })],
++  rzeczy: [{ co: 'transporter', osoba: 1, q: -0.42, p: 0.36 }],
++  gesty: [[0, 1, 0, null, 'kot'], [1, 2, 1, null, 'kot'], [2, 4, 0, 'crossed', 1], [3, 4, 1, 'nShrug', 0], [4, 5, 0, 'phone', 'telefon'], [5, 6, 1, 'phone', 'telefon'], [6, 7, 0, null, 'kot'], [8, 9, 0, 'hip', 1], [9, 10, 1, null, 'kot'], [10, 11, 0, 'nShrug', 'bok'], [12, 13, 0, 'hip', 1], [13, 14, 1, null, 'kot'], [14, 15, 0, null, 'kot'], [14, 15, 1, null, 0]],
++}), w({
++  // Park Świętokrzyski: tata za składanym stołem kroi, Marysia i Szymon stoją naprzeciw. `cisza`: jego gesty trwają tylko, dopóki ktoś mówi, a w długich przerwach nóż pracuje dalej i plastrów przybywa. Na „Trzymaj” podaje Szymonowi środek.
++  ...rozmowa('arbuz', '59'), nazwa: 'Tata kroi arbuza', x: 64, z: -238, ang: 0.3, noc: false, stoja: true, dlugosc: 75, celeQP: { arbuz: [0, 0, 0.85] },
++  osoby: [ktos('Marysia', 'k08', 1.0, -0.52, [0, 0], 0.702, true, 0.24), ktos('Tata', 'm14', -0.62, 0, [0.6, 0], 0.418, false, 0.58, { robi: 'kroi', cicho: ['kroi', 'arbuz'], cisza: true }), ktos('Szymon', 'm20', 1.02, 0.5, [0, 0], 0.126, false, 0.25, { potem: [16, 'eat'] })],
++  rzeczy: [{ co: 'arbuz', q: 0, p: 0, osoba: 1 }, { co: 'noz', osoba: 1 }, { co: 'kawalek', osoba: 1, dla: 2, od: 14, bierze: 15 }],
++  gesty: [[0, 1, 0, 'nShrug', 1], [1, 2, 1, 'nozStoi', 2], [2, 3, 2, 'shame', 1], [3, 4, 2, null, 'arbuz'], [5, 6, 0, 'hip', 1], [7, 8, 2, null, 'arbuz'], [8, 9, 1, 'nozStoi', 2], [9, 10, 0, 'crossed', 1], [12, 13, 1, 'nozStoi', 2], [13, 14, 2, 'shame', 1], [14, 15, 1, 'ulotka', 2], [14, 16, 2, 'lapie', 1], [16, 17, 1, 'nozStoi', 2], [16, 19, 2, 'eat', 1], [17, 18, 0, 'hip', 1], [18, 19, 1, 'nozStoi', 0]],
++}), w({
++  // Hanka trzyma balony z cyframi. Od `luzna` piątka wyrywa się w górę, a od `leci` odlatuje; dwójka zostaje. `dzien: false`: tylko o złotej godzinie i w nocy, bo rozmowa jest o 21:30; podgląd ?scenka=urodziny działa zawsze.
++  ...rozmowa('urodziny', '60'), nazwa: 'Jestem już stara: balony 2 i 5', x: 176, z: 84, ang: 0.6, noc: true, dzien: false, stoja: true, dlugosc: 55, celeQP: { niebo: [1.2, 0.4, 6] },
++  osoby: [ktos('Hanka', 'k17', -0.75, 0, [0.4, 0], 0.334, true, 0.25, { robi: 'balony', zwloka: 0.6, wyjscie: [[-2, 1.2], [-10, 1.4]] }), ktos('Mela', 'k11', 0.55, -0.6, [-0.7, 0], 0.785, true, 0.25, { zwloka: 1.4, wyjscie: [[-1, -1.6], [-9, -0.6]] }), ktos('Kuba', 'm06', 0.6, 0.6, [-0.7, 0], 0.219, false, 0.26, { zwloka: 2.4, wyjscie: [[-0.6, 2], [-9, 2.4]] })],
++  rzeczy: [{ co: 'balony', osoba: 0, cyfry: '25', luzna: 11, leci: 12 }],
++  gesty: [[1, 2, 1, 'nLaugh1', 0], [2, 3, 0, 'kolano', null], [3, 4, 2, 'nShrug', 0], [4, 5, 0, 'balonySmiech', 1], [4, 5, 2, 'laugh', 1], [5, 6, 1, 'clap', 0], [7, 8, 2, 'phone', 'telefon'], [8, 9, 0, 'balonySmiech', 2], [9, 10, 1, 'hip', 0], [10, 11, 2, 'laugh', 0], [11, 12, 2, 'shout', 'niebo'], [11, 12, 1, null, 'niebo'], [12, 13, 0, 'balony', 'niebo'], [12, 13, 1, null, 'niebo'], [12, 13, 2, null, 'niebo']],
++}), w({
++  // Telefon stoi oparty o butelkę, cztery dziewczyny tańczą do niego w rzędzie, Gabi w drugą stronę. Pan z teczką czeka z boku kadru, na „Pan nam wszedł” staje między nimi a telefonem i po swojej kwestii idzie dalej w prawo. Potem butelka się przewraca, Hania podnosi telefon i wszystkie schodzą się do niej.
++  // `miejsca`: [od kwestii, q, p, patrzy na q, p]; między nimi osoba przechodzi sama.
++  ...rozmowa('taniec', '86'), nazwa: 'Taniec do telefonu: Jeszcze raz od refrenu', x: -101, z: 228, ang: -1.29, noc: true, stoja: true, rowno: true, dlugosc: 60, celeQP: { telefon2: [2.9, 0, 0.1] },
++  osoby: [ktos('Hania', 'ks2', 0.25, -0.5, [3, -0.4], 0.476, true, 0.2, { robi: 'taniec', wzrost: 0.96, miejsca: [[11, 2.4, -0.1, 2.9, 0], [13, 2.4, -0.1, 1.2, 0]], zwloka: 1.4, wyjscie: [[1.4, -2.5], [1.4, -10]] }), ktos('Wika', 'k12', 0, -1.65, [3, -1.4], 0.143, true, 0.2, { robi: 'taniec', wzrost: 0.94, miejsca: [[13, 1.6, -0.75, 2.4, -0.1]], zwloka: 0.6, wyjscie: [[0.6, -2.5], [0.6, -10]] }), ktos('Gabi', 'kp1', 0, 1.85, [3, 1.5], 0.928, true, 0.2, { robi: 'taniecLustro', wzrost: 0.95, miejsca: [[14, 2.05, 0.95, 2.4, -0.1]], zwloka: 3, wyjscie: [[0.9, -1.5], [0.7, -10]] }), ktos('Nel', 'k01', 0.25, 0.65, [3, 0.5], 0.691, true, 0.21, { robi: 'taniec', wzrost: 0.93, miejsca: [[13, 1.45, 0.2, 2.4, -0.1]], zwloka: 2.2, wyjscie: [[0.2, -1.8], [0, -10]] }),
++    ktos('Pan z teczką', 'm14', 1.6, -4.6, [1.6, 0], 0.274, false, 0.55, { robi: 'idle', cicho: ['idle', 'bok'], miejsca: [[3, 1.55, -0.1, 0, 0.1], [8, 1.7, 6.6, 1.7, 9]] })],
++  rzeczy: [{ co: 'telefon', q: 2.9, p: 0, spada: 11, zabiera: 13 }, { co: 'teczka', osoba: 4 }],
++  gesty: [[1, 2, 1, 'hip', 2], [2, 3, 2, 'nShrug', 1], [2, 5, 3, 'listen', 2], [2, 5, 0, 'listen', 2], [2, 5, 1, 'hip', 2], [3, 5, 2, 'nShrug', 1], [5, 8, 0, 'listen', 4], [5, 8, 1, 'crossed', 4], [5, 8, 2, 'listen', 4], [5, 8, 3, 'hip', 4], [9, 10, 3, 'hip', 0], [11, 12, 2, 'shame', 0], [11, 13, 1, 'hip', 'telefon2'], [11, 13, 3, 'listen', 'telefon2'], [11, 13, 0, 'schylaPrawa', 'telefon2'], [12, 14, 2, 'listen', 0], [13, 18, 0, 'phone', 'telefon'], [13, 15, 1, 'listen', 0], [13, 14, 3, 'listen', 0], [14, 16, 3, 'laugh', 0], [14, 17, 2, 'listen', 0], [15, 16, 1, 'laugh', 0], [16, 18, 1, 'listen', 2], [16, 18, 3, 'listen', 2], [17, 18, 2, 'nShrug', 'bok']],
++}), w({
++  // Stoją przy miejscówce i patrzą na jazdę, a na końcu Patryk patrzy prosto na gracza (`gracz`); rozmowa rusza dopiero po glebie gracza w pobliżu (`poGlebie` = promień w metrach).
++  ...rozmowa('gra', '30'), nazwa: 'Dwóch kolegów: my chyba żyjemy w grze', x: 160.5, z: -66, ang: 1.24, noc: true, stoja: true, dlugosc: 45, poGlebie: 22,
++  osoby: [ktos('Sebastian', 'm09', -0.5, 0, [0.3, 1.2], 0.382, false, 0.25), ktos('Patryk', 'ms4', 0.5, 0.05, [-0.3, 1.2], 0.827, false, 0.26, { cicho: ['phone', 'telefon'] })],
++  gesty: [[0, 1, 0, null, 1], [1, 2, 1, 'nShrug', 0], [2, 3, 0, 'nLaugh4', 1], [4, 5, 0, null, 1], [5, 6, 1, null, 'bok'], [6, 7, 0, 'nShrug', 'bok'], [7, 8, 1, 'crossed', 'bok'], [8, 9, 0, 'nShrug', 1], [9, 10, 1, 'temple', 0], [10, 12, 0, 'hip', 1], [12, 13, 0, 'fist', 1], [13, 14, 1, 'temple', null], [14, 15, 0, null, 'gracz'], [15, 16, 1, null, 'bok'], [16, 17, 0, null, 1], [16, 17, 1, null, 'gracz']],
++})];
+--- a/src/data/scenki.js	2026-12-25 08:47:23
++++ b/src/data/scenki.js	2026-12-25 10:04:24
+@@ -2,6 +2,7 @@
+ // Miejsce: x, z, ang; układ sceny ma oś q w przód (kierunek ang) i p w bok. Akty są przypięte do numerów kwestii rozmowy (od zera): akt trwa do początku następnego.
+ // `model` = siatka z people/postacie-spis.js (bez niej dobiera się sama z wieku i płci).
+ // Bez nagrań scenka żyje bez słów (akty z `cicho`). `zastepcza` = nagrana rozmowa tylko do podglądu ?scenka=<id>, zanim powstaną właściwe nagrania.
++import { ULICZNE } from './scenki-uliczne.js';
+ import { P as wMetrze, angle } from '../underground/metro-frame.js';
+ import { BREEDS, sizeOf, wrap } from '../people/dog-rig.js';
+ 
+@@ -126,7 +127,7 @@
+   ],
+   akty: [[0, 'osiemnastka'], [8, 'krzeslo'], [12, 'nagranie']],
+   gesty: [[1, 3, 1, 'temple', null], [2, 4, 0, null, 1], [5, 6, 1, 'shame', null], [4, 5, 0, null, 'tunel'], [9, 10, 1, null, 0], [11, 12, 1, 'shame', null], [12, 15, 0, 'phone', 'telefon'], [13, 14, 1, null, 0], [14, 15, 1, 'temple', 'bok']],
+-}];
++}, ...ULICZNE];
+ 
+ export const zeSwiata = (S, x, z) => { const c = Math.cos(S.ang), s = Math.sin(S.ang), a = x - S.x, b = z - S.z; return [a * c + b * s, b * c - a * s]; };
+ // Sekundy do końca okna, w którym rozmowa skończy się przed najbliższym pasującym pociągiem: koniec najwyżej 40 s przed przyjazdem i 8 s po nim. Ujemne = jeszcze nie pora.
+@@ -134,7 +135,7 @@
+ export const wPore = (S, sim) => doPociagu(S, sim) >= 0;
+ export const naSwiat = (S, q, p) => { const c = Math.cos(S.ang), s = Math.sin(S.ang); return [S.x + c * q - s * p, S.z + s * q + c * p]; };
+ // Czy w tym miejscu stoi ktoś ze scenki: stałe postacie z idlers.js nie dostają tam miejsca.
+-export const zajete = (x, z, y = 0, r = 1.7) => SCENKI.some((S) => Math.abs(S.y - y) < 1.5 && S.osoby.some((o) => { if (o.q === undefined) return false; const [X, Z] = naSwiat(S, o.q, o.p); return Math.hypot(X - x, Z - z) < r; }));
++export const zajete = (x, z, y = 0, r = 1.7) => SCENKI.some((S) => Math.abs(S.y - y) < 1.5 && !S.trasa && S.osoby.some((o) => { if (o.q === undefined) return false; const [X, Z] = naSwiat(S, o.q, o.p); return Math.hypot(X - x, Z - z) < r; }));
+ // Miejsce przy torze hulajnogi wyłączone z chodzenia: [x, z, promień] (wspólne dla gry i testu).
+ export const tor = (S) => { const T = [[0.3, 1.1, 1.3]]; for (let q = S.jazda.od - 1; q < 6; q += 1) T.push([q, S.jazda.tor, q > -S.jazda.luka - 2 ? 0.95 : 0.75]); return T; };
+ export const slupki = (S) => tor(S).map(([q, p, r]) => [...naSwiat(S, q, p), r]);
+--- a/src/people/clips.js	2026-12-25 08:47:22
++++ b/src/people/clips.js	2026-12-25 10:03:40
+@@ -238,7 +238,7 @@
+     armL: { to: [0.78, 0.13, -0.1], pole: [0.3, -1, -0.4], handM: palm(L, [0.7, 0.3, 0.6], [-0.5, 0.8, 0]) }, armR: { to: [0.78, 0.15, 0.08], pole: [0.3, -1, 0.4], handM: palm(R, [0.7, 0.5, -0.45], [-0.7, 0.7, 0]) } })),
+   lieSide: loop(10, 40, (t) => ({ hip: [0, 0.16, 0], pelvis: [0, 0, 1.38], spine: [0, 0.05, -0.25], chest: [0, 0.05, -0.4], head: [0, 0.12, -0.35], footL: { p: [0.1, 0.17, -0.8], yaw: 0, pitch: 0.7, pole: [1, 0.2, 0] }, footR: { p: [-0.05, 0.07, -0.8], yaw: 0, pitch: 0.7, pole: [1, 0, 0] }, // podparty na łokciu
+     armR: { to: [0.2, 0.42, 0.62], pole: [0.1, -1, 0.3], hand: [0.4, 0.3] }, armL: { to: [0.32, 0.1, 0.22], pole: [0.5, 0.6, -0.6], handM: palm(L, [0.8, -0.1, 0.4], [0, -1, 0]) } })),
+-  ...PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }),
++  ...PATELNIA_RUCHY({ loop, stand, sit, walk, palm, gesture }),
+ };
+ 
+ // Wszystkie klatki w jednej tablicy; każda pętla ma na końcu powtórzony pierwszy wiersz, żeby filtr liniowy domykał cykl.
+--- a/src/people/patelnia-ruchy.js	2026-12-25 06:37:01
++++ b/src/people/patelnia-ruchy.js	2026-12-25 10:03:40
+@@ -1,9 +1,9 @@
+ // Ruchy sceny na patelni: mówca z mikrofonem, ludzie z plakatami, ulotki, akordeon. Dokładane na końcu DEFS w clips.js, który podaje swoje narzędzia.
+-// Mało klatek (n), bo tekstura ruchów ma granicę 8192 wierszy.
++import { SCENKI_RUCHY } from './scenki-ruchy.js';
+ const { sin: S, PI } = Math, TAU = PI * 2, L = -1, R = 1, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
+ export const MIECH = (f) => 0.5 + 0.5 * S(TAU * f); // rozciągnięcie miecha 0–1 w fazie ruchu; to samo liczy patelnia-widok.js
+ 
+-export function PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }) {
++export function PATELNIA_RUCHY({ loop, stand, sit, walk, palm, gesture }) {
+   // Lewa dłoń trzyma mikrofon przy ustach, prawa przemawia.
+   const mike = { to: [0.2, 1.425, -0.07], pole: [-0.2, -1, -0.5], handM: palm(L, [0.72, 0.42, 0.6], [-0.55, 0, 0.8]) };
+   const speech = (dur, right, o = {}) => loop(dur, o.n ?? 24, (t) => { const a = TAU * t, P = stand(t, { shift: o.shift ?? 0.6, width: 0.125 }), q = 0.5 + 0.5 * S(a * (o.beat ?? 4)); return { ...P, spine: [0.08 * S(a), (o.lean ?? 0.04) + 0.03 * q, 0.02 * S(a)], chest: [0.1 * S(a), 0.03, 0], head: [0, -0.02 - 0.04 * q, 0.04 * S(a * 2)], armL: mike, armR: right(t, q, a) }; });
+@@ -34,5 +34,6 @@
+     siega: loop(2.4, 20, (t) => { const P = stand(t, { shift: 0.1, width: 0.09 }), q = 0.5 + 0.5 * S(TAU * 2 * t), y = 0.05 + 0.035 * q, f = (F) => ({ ...F, p: [F.p[0], F.p[1] + y * 0.8, F.p[2]], pitch: (F.pitch ?? 0) - 0.55 - 0.3 * q }); return { ...P, hip: [P.hip[0] + 0.06, P.hip[1] + y, P.hip[2]], spine: [0, -0.02, 0.05], head: [0, -0.42, 0], footL: f(P.footL), footR: f(P.footR), armR: { to: [0.36, 1.83 + 0.05 * q, 0.09 + 0.05 * S(TAU * t)], pole: [0.2, -0.6, 1], handM: palm(R, [0.35, 1, 0], [0.9, -0.3, 0]) } }; }),
+     ...Object.fromEntries([['paczkaGora', [0.47, 1.6, 0], 0.02, -0.12], ['paczkaTrzyma', [0.36, 1.1, 0], -0.05, 0.12], ['paczkaStawia', [0.5, 0.42, 0], 0.62, 0.3]].map(([k, [x, y], lean, head]) => [k, loop(3, 14, (t) => { const P = stand(t, { weight: 0.1, shift: 0.1, width: 0.13 }), w = 0.008 * S(TAU * 2 * t), niski = y < 0.6, arm = (s) => ({ to: [x, y + w, s * 0.2], pole: [-0.3, -0.8, s], handM: palm(s, [0.9, 0.35, 0], [0, 0.1, -s]) }); return { ...P, hip: niski ? [P.hip[0] - 0.12, P.hip[1] - 0.24, P.hip[2]] : P.hip, spine: [0, lean, 0], chest: [0, niski ? 0.35 : 0, 0], head: [0, head, 0], armR: arm(R), armL: arm(L) }; })])),
+     akordeon: squeeze(0), akordeonGra: squeeze(1), // faza = rozciągnięcie miecha według nagrania (grajkowie.js), drugi klip = palce wciśnięte
++    ...SCENKI_RUCHY({ loop, stand, walk, palm }),
+   };
+ }
+--- a/src/people/scenki-ruchy.js	1970-01-01 01:00:00
++++ b/src/people/scenki-ruchy.js	2026-12-25 10:05:12
+@@ -0,0 +1,45 @@
++// Ruchy siedmiu scenek ulicznych: streamer z kijem, strój pieroga, taniec, krojenie arbuza, sznurki balonów, podnoszenie transportera. Dokładane do DEFS w clips.js przez patelnia-ruchy.js.
++// Taniec jest własny, a nie z nagrania, bo czwarta osoba ma mylić strony: `taniecLustro` to dokładne odbicie `taniec` w tej samej chwili.
++const { sin: S, PI } = Math, TAU = PI * 2, L = -1, R = 1, lerp = (a, b, k) => a + (b - a) * k, ease = (v) => v * v * (3 - 2 * v), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
++
++// Osiem miar układu: z = biodra w bok, l i p = stopy w bok, dl i dp = nadgarstki [x, y, z], kl i kp = kierunek palców, obr = skręt klatki. Prawa strona to +z.
++const MIARY = [
++  { z: 0.17, l: -0.1, p: 0.36, dl: [0.3, 1.42, 0.12], dp: [0.1, 1.66, 0.56], kl: [0.2, 0.3, 1], kp: [0.1, 0.4, 1], obr: -0.35 },
++  { z: 0.24, l: 0.14, p: 0.36, dl: [0.32, 1.24, 0.0], dp: [0.32, 1.24, 0.09], kl: [0.7, 0.7, 0.2], kp: [0.7, 0.7, -0.2], obr: 0 },
++  { z: -0.02, l: -0.3, p: 0.12, dl: [0.1, 1.66, -0.56], dp: [0.3, 1.42, -0.12], kl: [0.1, 0.4, -1], kp: [0.2, 0.3, -1], obr: 0.35 },
++  { z: -0.09, l: -0.3, p: -0.02, dl: [0.32, 1.24, -0.09], dp: [0.32, 1.24, 0.0], kl: [0.7, 0.7, 0.2], kp: [0.7, 0.7, -0.2], obr: 0 },
++  { z: 0.03, l: -0.13, p: 0.17, dl: [0.02, 1.02, -0.22], dp: [0.1, 1.87, 0.22], kl: [0.6, -0.5, 0.6], kp: [0.1, 1, 0.1], obr: 0.2 },
++  { z: -0.03, l: -0.13, p: 0.17, dl: [0.02, 1.02, -0.22], dp: [0.36, 1.2, 0.26], kl: [0.6, -0.5, 0.6], kp: [1, 0.1, 0], obr: -0.2 },
++  { z: 0.06, l: -0.13, p: 0.17, dl: [0.24, 1.12, 0.08], dp: [0.27, 1.24, -0.08], kl: [0.1, 0.1, 1], kp: [0.1, 0.1, -1], obr: 0.12 },
++  { z: 0.02, l: -0.13, p: 0.17, dl: [0.05, 1.78, -0.36], dp: [0.05, 1.78, 0.36], kl: [0, 1, -0.3], kp: [0, 1, 0.3], obr: 0 },
++];
++const TRZY = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
++
++export function SCENKI_RUCHY({ loop, stand, walk, palm }) {
++  // `m` = −1 daje lustro: zamienia strony i odwraca wszystko, co idzie w bok.
++  const taniec = (m) => loop(4.2, 64, (t) => {
++    const u = t * 8, i = Math.floor(u) % 8, A = MIARY[(i + 7) % 8], B = MIARY[i], f = u - Math.floor(u), k = ease(clamp(f / 0.62)), beat = Math.abs(S(PI * f)), z = lerp(A.z, B.z, k), bok = (q) => m * q;
++    const stopa = (a, b) => ({ z: lerp(a, b, k), y: 0.085 + (Math.abs(a - b) > 0.02 ? 0.055 * S(PI * k) : 0) }), l = stopa(A.l, B.l), p = stopa(A.p, B.p), roz = Math.max(Math.abs(l.z - (z - 0.088)), Math.abs(p.z - (z + 0.088))), hip = Math.min(0.9, 0.085 + Math.sqrt(0.82 ** 2 - roz * roz)) - 0.022 - 0.03 * beat, obr = lerp(A.obr, B.obr, k);
++    const noga = (s, q, dz) => ({ p: [dz, q.y, bok(q.z)], yaw: -m * s * 0.2, pitch: q.y > 0.09 ? 0.12 : 0, pole: [1, 0, m * s * 0.3] }), reka = (s, a, b, ka, kb) => { const w = m * s, d = TRZY(ka, kb, k), n = [-0.25, 0.1, -s]; return { to: TRZY(a, b, k).map((v, j) => (j === 2 ? bok(v) : v)), pole: [-0.25, -0.75, w], handM: palm(w, [d[0], d[1], bok(d[2])], [n[0], n[1], bok(n[2])]) }; };
++    const lewa = noga(-1, l, 0.03), prawa = noga(1, p, -0.02), lr = reka(-1, A.dl, B.dl, A.kl, B.kl), pr = reka(1, A.dp, B.dp, A.kp, B.kp);
++    return { hip: [0, hip, bok(z)], pelvis: [m * obr * 0.35, 0.03, 0], spine: [m * obr * 0.4, 0.03 + 0.03 * beat, 0], chest: [m * obr * 0.5, 0.02, 0], head: [-m * obr * 0.9, 0.04 + 0.05 * beat, bok(0.05 * S(TAU * t))], footL: m > 0 ? lewa : prawa, footR: m > 0 ? prawa : lewa, armL: m > 0 ? lr : pr, armR: m > 0 ? pr : lr };
++  });
++  const kij = (w) => ({ to: [0.4, 1.3 + w, 0.17], pole: [-0.35, -1, 0.5], handM: palm(R, [0.72, 0.62, -0.1], [-0.25, 0.3, -1]) }); // wyciągnięta ręka z kijem
++  const miska = (s, y = 1.12, x = 0.12) => ({ to: [x, y, s * 0.53], pole: [-0.1, -0.25, s], handM: palm(s, [0.35, -0.35, s], [0.2, -1, 0]) }); // ręce wystają ze stroju pieroga na boki
++  const sznurek = { to: [0.2, 1.12, -0.24], pole: [-0.5, -1, -0.5], handM: palm(L, [0.55, 0.75, 0.15], [0, 0.1, 1]) };
++  return {
++    streamIdzie: walk({ stride: 1.16, swing: 0.2, lean: 0.01, head: [-0.12, -0.05, 0.02], over: (P, u) => ({ armR: kij(0.008 * Math.cos(2 * TAU * u)) }) }),
++    streamStoi: loop(8, 40, (t) => ({ ...stand(t, { weight: 0.4, shift: 0.5 }), head: [-0.12 + 0.12 * S(TAU * t), -0.05 + 0.03 * S(TAU * 2 * t), 0.03], armR: kij(0.012 * S(TAU * 2 * t)) })),
++    pierog: loop(6, 32, (t) => ({ ...stand(t, { shift: 0.9, width: 0.13 }), spine: [0, 0, 0.05 * S(TAU * t)], armL: miska(L, 1.12 + 0.02 * S(TAU * 2 * t)), armR: miska(R, 1.12 - 0.02 * S(TAU * 2 * t)) })),
++    pierogMacha: loop(1.8, 28, (t) => ({ ...stand(t, { shift: 0.3, width: 0.13 }), armL: miska(L), armR: { to: [0.16, 1.62, 0.5 + 0.07 * S(TAU * 2 * t)], pole: [-0.1, -0.7, 1], handM: palm(R, [0.05, 1, 0.35 * S(TAU * 2 * t)], [1, 0, 0]) } })),
++    pierogRece: loop(3, 28, (t) => { const q = 0.5 + 0.5 * S(TAU * t); return { ...stand(t, { shift: 0.5, width: 0.13 }), spine: [0, 0.03, 0], armL: miska(L, 1.12 + 0.2 * q, 0.2), armR: miska(R, 1.12 + 0.2 * q, 0.2) }; }), // rozkłada ręce
++    taniec: taniec(1), taniecLustro: taniec(-1),
++    // Prawa dłoń prowadzi nóż tam i z powrotem, lewa przytrzymuje arbuza; stół jest przed krojącym (scenki-rzeczy.js).
++    kroi: loop(2.8, 36, (t) => { const P = stand(t, { shift: 0.15, width: 0.13 }), a = TAU * t, dol = 0.5 - 0.5 * Math.cos(a), tam = 0.035 * S(a * 4) * dol; return { ...P, spine: [0, 0.13, 0], chest: [0, 0.07, 0], head: [0, 0.34, 0], armR: { to: [0.36 + tam, 1.15 - 0.2 * dol, 0.12], pole: [-0.5, -0.8, 0.8], handM: palm(R, [0.95, -0.3, -0.05], [0, -0.15, -1]) }, armL: { to: [0.36, 1.0, -0.21], pole: [-0.5, -0.8, -0.8], handM: palm(L, [0.8, -0.45, 0.4], [0.1, -1, 0.2]) } }; }),
++    nozStoi: loop(8, 32, (t) => ({ ...stand(t, { shift: 0.4, width: 0.12 }), head: [0.1 * S(TAU * t), 0.02, 0], armR: { to: [0.33, 1.06, 0.14], pole: [-0.5, -0.8, 0.8], handM: palm(R, [0.95, -0.3, -0.05], [0, -0.15, -1]) } })), // przestaje kroić i patrzy
++    balony: loop(9, 36, (t) => ({ ...stand(t, { weight: -0.3, shift: 0.6 }), armL: sznurek })),
++    balonySmiech: loop(4, 40, (t) => { const P = stand(t, { shift: 0.4 }), k = 0.5 - 0.5 * Math.cos(TAU * t), h = S(TAU * 14 * t) * k; return { ...P, spine: [0, 0.05 + 0.1 * k + 0.012 * h, 0], chest: [0, 0.04 + 0.06 * k + 0.02 * h, 0], head: [0.1 * S(TAU * t), -0.04 + 0.1 * k, 0.04], armL: sznurek }; }),
++    kolano: loop(4, 32, (t) => { const P = stand(t, { weight: -0.7, shift: 0.1 }), q = 0.5 + 0.5 * S(TAU * 3 * t); return { ...P, hip: [P.hip[0] - 0.12, P.hip[1] - 0.09, P.hip[2]], spine: [0, 0.5, 0], chest: [0, 0.4, 0], head: [0, 0.1, 0], armL: sznurek, armR: { to: [0.27, 0.69 + 0.02 * q, 0.15], pole: [-0.5, -0.4, 1], handM: palm(R, [0.6, -0.75, -0.1], [-0.6, -0.6, 0]) } }; }), // maca prawe kolano
++    schylaPrawa: loop(3, 16, (t) => { const P = stand(t, { shift: 0.1, width: 0.13 }), w = 0.01 * S(TAU * t); return { ...P, hip: [P.hip[0] - 0.14, P.hip[1] - 0.26, P.hip[2]], spine: [0, 0.62, 0.05], chest: [0, 0.4, 0], head: [0, 0.1, 0], armR: { to: [0.26, 0.5 + w, 0.27], pole: [-0.6, -0.5, 0.8], handM: palm(R, [0.1, -1, 0], [0, 0, -1]) } }; }), // chwyta uchwyt stojący na ziemi
++  };
++}
+--- a/src/people/scenki-rzeczy.js	1970-01-01 01:00:00
++++ b/src/people/scenki-rzeczy.js	2026-12-25 10:20:17
+@@ -0,0 +1,117 @@
++// Rzeczy siedmiu scenek ulicznych: kij z telefonem, strój pieroga, transporter z kotem, stół z arbuzem i nóż, balony z cyframi, telefon oparty o butelkę, teczka. Dane: `rzeczy` w data/scenki-uliczne.js.
++// Wszystko z brył w kodzie (docs/scenki-rzeczy-zrodla.md). To, co ktoś trzyma lub ma na sobie, idzie za kością z clipTexture(), a tam są tylko ruchy z clips.js: osoba z taką rzeczą nie może grać nagranego ruchu.
++import * as THREE from 'three';
++import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
++import { paint, box, cyl, propMaterial } from '../world/parts.js';
++import { BONE } from './rig.js';
++import { Hulajnoga } from './scenki-hulajnoga.js';
++import { naSwiat } from '../data/scenki.js';
++
++const { sin, cos, PI } = Math, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => v * v * (3 - 2 * v), los = (i) => { const v = sin(i * 91.7 + 4.1) * 43758.5; return v - Math.floor(v); };
++const siatka = (g, name, mat = propMaterial) => { const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.name = name; return m; };
++const kula = (r, x, y, z, a = 16, b = 12) => new THREE.SphereGeometry(r, a, b).translate(x, y, z), scal = (l) => mergeGeometries(l), telefon = (x, y, z) => [paint(box(0.0085, 0.15, 0.073, x, y, z), 0.02), paint(box(0.001, 0.14, 0.066, x - 0.0048, y, z), 0.1, 0.14, 0.2), paint(box(0.001, 0.05, 0.05, x - 0.0052, y + 0.02, z), 0.45, 0.36, 0.3)]; // ekran po stronie −x
++
++// Punkt w dłoni i macierz kości osoby w świecie.
++const M = new THREE.Matrix4(), O = new THREE.Matrix4(), E = new THREE.Euler(), V = new THREE.Vector3(), nosnik = { M };
++const kosc = (a, k) => { O.makeRotationFromEuler(E.set(a.lean || 0, -a.ang, 0, 'YXZ')).scale(V.set(a.tall, a.tall, a.tall)).setPosition(a.x, a.y, a.z); return O.multiply(Hulajnoga.prototype.kosc.call(nosnik, a, k)); };
++const dlon = (a, prawa, out) => out.set(0.012, 0.8, prawa ? 0.178 : -0.178).applyMatrix4(kosc(a, prawa ? BONE.handR : BONE.handL));
++
++// ---------- strój pieroga ----------
++// Półksiężyc z ciasta: oś w górę od kolan, z przodu otwór na twarz, wokół karbowany brzeg. Wymiary w układzie postaci o wzroście 1,76 m.
++export const PIEROG = { y0: 0.56, w: 0.49, h: 1.42, d: 0.3, oko: 1.6, r: 0.135 };
++export const grubosc = (y, z) => { const P = PIEROG, q = 1 - (z / P.w) ** 2 - ((y - P.y0) / P.h) ** 2; return q > 0 ? P.d * Math.sqrt(q) : 0; };
++function pierog() {
++  const P = PIEROG, NR = 26, NT = 64, pos = [], kol = [], tri = (a, b, c, k) => { for (const p of [a, b, c]) { pos.push(...p); const pl = 0.94 + 0.06 * sin(p[1] * 17 + p[2] * 11) * sin(p[2] * 23 - p[1] * 7); kol.push(k[0] * pl, k[1] * pl, k[2] * pl); } }, ciasto = [0.72, 0.6, 0.41];
++  const pt = (i, j, s) => { const r = i / NR, t = (j / NT) * PI, z = P.w * r * cos(t), y = P.y0 + P.h * r * sin(t); return [s * grubosc(y, z), y, z]; };
++  for (const s of [1, -1]) for (let i = 0; i < NR; i++) for (let j = 0; j < NT; j++) {
++    const a = pt(i, j, s), b = pt(i + 1, j, s), c = pt(i + 1, j + 1, s), d = pt(i, j + 1, s); if (s > 0 && [a, b, c, d].some((p) => Math.hypot(p[1] - P.oko, p[2]) < P.r)) continue;
++    if (s > 0) { tri(a, c, b, ciasto); if (i) tri(a, d, c, ciasto); } else { tri(a, b, c, ciasto); if (i) tri(a, c, d, ciasto); }
++  }
++  for (let j = 0; j < 32; j++) { const q = (k) => { const z = -P.w + (2 * P.w * k) / 32, x = P.d * Math.sqrt(Math.max(0, 1 - (z / P.w) ** 2)); return [x, z]; }, [x0, z0] = q(j), [x1, z1] = q(j + 1); const A = [x0, P.y0, z0], B = [x1, P.y0, z1], C = [-x1, P.y0, z1], D = [-x0, P.y0, z0]; tri(A, B, C, [0.5, 0.4, 0.26]); tri(A, C, D, [0.5, 0.4, 0.26]); } // spód
++  // Karbowany brzeg: dwie strony tej samej fali.
++  const F = 96, rant = (j, q, s) => { const t = (j / F) * PI, r = 0.985 + 0.115 * q, f = 0.022 * q * sin(t * 44); return [f + s * 0.013 * (1 - 0.5 * q), P.y0 + P.h * r * sin(t), P.w * r * cos(t)]; };
++  for (const s of [1, -1]) for (let j = 0; j < F; j++) for (let k = 0; k < 2; k++) { const a = rant(j, k / 2, s), b = rant(j, (k + 1) / 2, s), c = rant(j + 1, (k + 1) / 2, s), d = rant(j + 1, k / 2, s), w = [0.76, 0.63, 0.42]; if (s > 0) { tri(a, c, b, w); tri(a, d, c, w); } else { tri(a, b, c, w); tri(a, c, d, w); } }
++  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(kol, 3)); g.computeVertexNormals();
++  // Gładkie normalne z elipsoidy; brzeg i spód zostają płaskie.
++  { const p = g.attributes.position, n = g.attributes.normal, ile = p.count; for (let i = 0; i < ile; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (Math.abs(Math.abs(x) - grubosc(y, z)) > 1e-5 || y < P.y0 + 0.004 || Math.abs(x) < 0.03) continue; V.set(x / P.d ** 2, (y - P.y0) / P.h ** 2, z / P.w ** 2).normalize(); n.setXYZ(i, V.x, V.y, V.z); } }
++  // Otwór na twarz: obrzeże, tunel do środka i ciemne tło za głową, żeby nie było widać na wylot.
++  const x = grubosc(P.oko, 0), tunel = new THREE.CylinderGeometry(P.r + 0.012, P.r - 0.012, x, 28, 1, true).rotateZ(-PI / 2).translate(x / 2, P.oko, 0).toNonIndexed(); { const q = tunel.attributes.position.array, m = tunel.attributes.normal.array; for (let i = 0; i < q.length; i += 9) for (let k = 0; k < 3; k++) { const b = q[i + 3 + k]; q[i + 3 + k] = q[i + 6 + k]; q[i + 6 + k] = b; } for (let i = 0; i < m.length; i++) m[i] *= -1; }
++  const oczy = [-1, 1].flatMap((s) => { const y = 1.835, z = s * 0.075, X = grubosc(y, z); return [paint(kula(0.027, X - 0.004, y, z), 0.02), paint(kula(0.008, X + 0.02, y + 0.01, z + 0.006, 8, 6), 0.9)]; }), rum = [-1, 1].map((s) => { const y = 1.42, z = s * 0.2, X = grubosc(y, z); return paint(new THREE.SphereGeometry(0.045, 14, 10).scale(0.25, 1, 1.2).rotateY(-s * 0.35).translate(X - 0.002, y, z), 0.72, 0.36, 0.27); });
++  const usmiech = paint(new THREE.TorusGeometry(0.075, 0.009, 6, 18, PI * 0.8).rotateZ(PI * 1.1).rotateY(PI / 2).translate(grubosc(1.4, 0) + 0.004, 1.42, 0), 0.25, 0.1, 0.07);
++  return scal([g, paint(new THREE.TorusGeometry(P.r + 0.012, 0.034, 9, 34).rotateY(PI / 2).translate(x - 0.012, P.oko, 0), 0.78, 0.65, 0.44), paint(tunel, 0.3, 0.23, 0.15), paint(new THREE.CircleGeometry(P.r + 0.01, 28).rotateY(PI / 2).translate(0.0, P.oko, 0), 0.05, 0.04, 0.03), ...oczy, ...rum, usmiech]);
++}
++
++// ---------- arbuz ----------
++export const STOL = { h: 0.74, a: 0.56, b: 1.1, L: 0.19, R: 0.13, n: 8 }; // stół a × b, arbuz: półoś L wzdłuż stołu, promień R, n plastrów
++const promien = (z) => STOL.R * Math.sqrt(Math.max(0, 1 - (z / STOL.L) ** 2));
++// Plaster od z0 do z1: pasiasta skórka, biały pierścień, miąższ, pestki. Środek plastra w (0, 0, 0), oś wzdłuż z.
++function plaster(i, pestki = true) {
++  const { L, n } = STOL, z0 = -L * 0.97 + (i * L * 1.94) / n, z1 = z0 + (L * 1.94) / n, h = z1 - z0, g = new THREE.CylinderGeometry(Math.max(0.03, promien(z1)), Math.max(0.03, promien(z0)), h, 36, 1, true).rotateX(PI / 2).toNonIndexed(), p = g.attributes.position, c = new Float32Array(p.count * 3); // góra walca trafia na +z
++  for (let k = 0; k < p.count; k += 3) { const a = Math.atan2(p.getY(k) + p.getY(k + 1) + p.getY(k + 2), p.getX(k) + p.getX(k + 1) + p.getX(k + 2)), s = sin(a * 9) > 0.15; for (let j = 0; j < 3; j++) c.set(s ? [0.025, 0.1, 0.03] : [0.16, 0.34, 0.09], (k + j) * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv');
++  const l = [g]; for (const [s, r] of [[1, Math.max(0.03, promien(z1))], [-1, Math.max(0.03, promien(z0))]]) { const kr = (R, dz, ...k) => { const q = new THREE.CircleGeometry(R, 32); if (s < 0) q.rotateY(PI); return paint(q.translate(0, 0, s * (h / 2 + dz)), ...k); }; l.push(kr(r, 0, 0.62, 0.72, 0.45), kr(r * 0.88, 0.0006, 0.72, 0.055, 0.05)); for (let k = 0; k < (pestki ? 9 : 0); k++) { const a = (k / 9) * 2 * PI + i, R = r * (0.42 + 0.22 * los(k + i * 9)); l.push(paint(box(0.0045, 0.008, 0.0016, 0, 0, 0).rotateZ(a - PI / 2).translate(cos(a) * R, sin(a) * R, s * (h / 2 + 0.001)), 0.02)); } }
++  const m = siatka(scal(l), 'plaster arbuza'); m.userData = { z: (z0 + z1) / 2, h }; return m;
++}
++const stol = () => { const { h, a, b } = STOL, N = [[-1, -1], [-1, 1], [1, -1], [1, 1]]; return scal([paint(box(a, 0.028, b, 0, h - 0.014, 0), 0.62, 0.6, 0.55), paint(box(a + 0.012, 0.02, b + 0.012, 0, h - 0.032, 0), 0.32), ...N.map(([x, z]) => paint(cyl(0.013, 0.013, h - 0.03, 8, (x * a) / 2 - x * 0.05, (h - 0.03) / 2, (z * b) / 2 - z * 0.07), 0.45)), ...[-1, 1].map((z) => paint(box(a - 0.1, 0.018, 0.018, 0, 0.24, z * (b / 2 - 0.07)), 0.4)), paint(box(0.32, 0.014, 0.48, -0.03, h + 0.007, 0.0), 0.5, 0.31, 0.15), paint(cyl(0.15, 0.11, 0.016, 28, 0.06, h + 0.008, 0.4), 0.8, 0.79, 0.76), ...[0, 1, 2].map((k) => paint(cyl(0.036 , 0.028, 0.095, 14, 0.16, h + 0.0475, -0.34 - k * 0.075), 0.75, 0.72, 0.66))]); };
++
++// ---------- cyfry z folii ----------
++const CYFRY = { 0: [[0, 1], [0.6, 0.8], [0.6, 0.2], [0, 0], [-0.6, 0.2], [-0.6, 0.8], [0, 1]], 1: [[-0.35, 0.75], [0.1, 1], [0.1, 0.5], [0.1, 0]], 2: [[-0.5, 0.75], [-0.2, 1], [0.4, 0.92], [0.45, 0.6], [0, 0.3], [-0.5, 0], [0, 0], [0.55, 0]], 3: [[-0.5, 0.9], [0.1, 1], [0.45, 0.76], [0, 0.53], [0.5, 0.28], [0.1, 0], [-0.5, 0.1]], 4: [[0.25, 0], [0.25, 0.5], [0.25, 1], [-0.5, 0.35], [0.5, 0.35]], 5: [[0.5, 1], [-0.35, 1], [-0.42, 0.57], [0.15, 0.62], [0.5, 0.33], [0.15, 0], [-0.5, 0.08]], 6: [[0.35, 1], [-0.25, 0.75], [-0.5, 0.3], [0, 0], [0.45, 0.28], [0, 0.55], [-0.45, 0.35]], 7: [[-0.5, 1], [0.5, 1], [0.15, 0.5], [-0.1, 0]], 8: [[0, 0.53], [0.4, 0.76], [0, 1], [-0.4, 0.76], [0, 0.53], [0.5, 0.26], [0, 0], [-0.5, 0.26], [0, 0.53]], 9: [[0.45, 0.65], [0, 0.45], [-0.45, 0.72], [0, 1], [0.5, 0.7], [0.25, 0.25], [-0.35, 0]] };
++function cyfra(c, x) { const H = 0.52, W = 0.27, r = 0.062, P = CYFRY[c].map(([a, b]) => new THREE.Vector3(x + a * W * 0.62, b * H, 0)), k = new THREE.CatmullRomCurve3(P, false, 'centripetal'), kon = [P[0], P.at(-1)].map((p) => paint(kula(r, p.x, p.y, 0, 12, 10), 0.75, 0.5, 0.12)); return [paint(new THREE.TubeGeometry(k, 48, r, 12, false), 0.75, 0.5, 0.12), ...kon]; }
++const balon = (r, ...k) => scal([paint(new THREE.SphereGeometry(r, 22, 18).scale(1, 1.16, 1).translate(0, r * 1.16, 0), ...k), paint(new THREE.ConeGeometry(0.018, 0.028, 10).translate(0, 0.0, 0), ...k)]);
++
++// Każda rzecz: konstruktor zwraca { klatka(s, dt, t), reset() }; `G` to grupa sceny (x = q, z = p), a `W` grupa w świecie.
++const NOWA = {
++  kij(D, S, G, W) {
++    const dx = 0.62, dy = 0.46, L = 0.78, d = Math.hypot(dx, dy), k = new THREE.Group(), x = (dx / d) * L, y = (dy / d) * L; k.add(siatka(scal([paint(cyl(0.007, 0.0095, L + 0.12, 10, 0, L / 2 - 0.06, 0).rotateZ(-Math.atan2(dx, dy)), 0.06), paint(cyl(0.015, 0.015, 0.13, 12, 0, 0, 0).rotateZ(-Math.atan2(dx, dy)), 0.03), paint(box(0.018, 0.03, 0.05, x, y, 0), 0.05), ...telefon(x + 0.004, y + 0.085, 0)]), 'telefon na kiju')); W.add(k); const p = new THREE.Vector3();
++    return { klatka(s) { const a = s.osoby[D.osoba]; dlon(a, true, p); k.position.copy(p); k.rotation.y = -a.ang; } };
++  },
++  pierog(D, S, G, W) { const m = siatka(pierog(), 'strój pieroga'); m.matrixAutoUpdate = false; m.frustumCulled = false; W.add(m); return { klatka(s) { m.matrix.copy(kosc(s.osoby[D.osoba], BONE.chest)); m.matrixWorldNeedsUpdate = true; } }; },
++  transporter(D, S, G, W) {
++    const a = 0.46, b = 0.28, h = 0.29, k = new THREE.Group(), dol = [0.42, 0.44, 0.46], gora = [0.1, 0.3, 0.33], kraty = [];
++    for (let i = -3; i <= 3; i++) kraty.push(paint(cyl(0.003, 0.003, h - 0.06, 6, a / 2 + 0.004, h / 2, i * 0.031), 0.5)); for (let i = 0; i < 4; i++) kraty.push(paint(box(0.005, 0.005, b - 0.07, a / 2 + 0.004, 0.055 + i * 0.06, 0), 0.5));
++    k.add(siatka(scal([paint(box(a, 0.02, b, 0, 0.01, 0), ...dol), ...[-1, 1].flatMap((s) => [paint(box(a, h * 0.5, 0.012, 0, h * 0.25, s * (b / 2)), ...dol), paint(box(a - 0.02, h * 0.42, 0.012, 0, h * 0.71, s * (b / 2 - 0.008)), ...gora), ...[-1, 0, 1].map((i) => paint(box(0.07, 0.012, 0.004, i * 0.11, h * 0.72, s * (b / 2)), 0.02))]), paint(box(0.012, h * 0.92, b, -a / 2, h * 0.46, 0), ...gora), paint(box(a - 0.02, 0.014, b - 0.03, 0, h - 0.01, 0), ...gora), paint(box(a + 0.012, 0.016, b + 0.016, 0, h * 0.5, 0), 0.3), ...[-1, 1].map((s) => paint(box(0.016, h, 0.034, a / 2, h / 2, s * (b / 2 - 0.012)), ...dol)), paint(box(0.016, 0.03, b, a / 2, h - 0.012, 0), ...gora), ...[-1, 1].map((s) => paint(box(0.016, 0.045, 0.02, s * 0.075, h + 0.018, 0), 0.05)), paint(box(0.17, 0.016, 0.026, 0, h + 0.044, 0), 0.05), ...kraty, paint(box(a - 0.05, 0.012, b - 0.05, 0, 0.026, 0), 0.5, 0.18, 0.16)]), 'transporter'));
++    const f = [0.36, 0.17, 0.06], glowa = siatka(scal([paint(new THREE.SphereGeometry(0.05, 16, 12).scale(0.92, 0.9, 1.05), ...f), paint(new THREE.SphereGeometry(0.024, 10, 8).scale(0.9, 0.7, 1.2).translate(0.04, -0.013, 0), 0.72, 0.66, 0.58), ...[-1, 1].flatMap((s) => [paint(new THREE.ConeGeometry(0.02, 0.042, 4).translate(-0.004, 0.055, s * 0.03), ...f), paint(kula(0.0105, 0.04, 0.012, s * 0.02, 10, 8), 0.5, 0.52, 0.08), paint(new THREE.SphereGeometry(0.006, 8, 6).scale(0.6, 1.4, 0.55).translate(0.0495, 0.012, s * 0.0205), 0.01)]), paint(kula(0.005, 0.0615, -0.006, 0, 8, 6), 0.4, 0.14, 0.12)]), 'głowa kota'); glowa.position.set(0.12, 0.155, 0);
++    k.add(glowa, siatka(scal([paint(new THREE.SphereGeometry(0.075, 16, 12).scale(1.7, 0.85, 1).translate(-0.02, 0.095, 0), ...f), ...[-1, 1].map((s) => paint(kula(0.017, 0.13, 0.045, s * 0.03, 10, 8), 0.72, 0.66, 0.58))]), 'kot')); W.add(k); const p = new THREE.Vector3(), q = new THREE.Vector3(); let niesie = 0;
++    return { reset() { niesie = 0; }, klatka(s, dt, t) {
++      const c = s.osoby[D.osoba], o = S.osoby[D.osoba], [x, z] = naSwiat(S, D.q, D.p); niesie = s.koniec && t - s.koniec > (o.zwloka ?? 1) - 0.35 ? clamp(niesie + dt / 0.55) : 0; const e = ease(niesie); q.set(x, S.y, z); if (e > 0) { dlon(c, true, p); p.y -= h + 0.044; q.lerp(p, e); } k.position.copy(q); k.rotation.y = -(e > 0 ? S.ang + Math.atan2(sin(c.ang - S.ang), cos(c.ang - S.ang)) * e : S.ang); k.rotation.z = e * 0.05 * sin(t * 5.2);
++      const m = Math.floor(t / 2.7), r = ease(clamp(((t / 2.7) % 1) * 3)); glowa.rotation.y = (los(m) + (los(m + 1) - los(m)) * r - 0.5) * 1.5; glowa.position.y = 0.155 + 0.006 * sin(t * 1.9); } };
++  },
++  arbuz(D, S, G) {
++    const g = new THREE.Group(), l = Array.from({ length: STOL.n }, (_, i) => plaster(i)); g.position.set(D.q, 0, D.p); g.add(siatka(stol(), 'stół z arbuzem'), ...l); G.add(g); let ile = 0, praca = 0; const stan = l.map(() => 0);
++    return { reset() { ile = 0; praca = 0; stan.fill(0); }, klatka(s, dt) { // plastrów przybywa od samego krojenia, także w ciszy między kwestiami; ukrojony nie wraca
++      if (s.osoby[D.osoba].clip === 'kroi' && s.slowa) praca += dt; ile = Math.min(STOL.n - 2, Math.floor(praca / 9)); // co 9 s jeden, dwa zostają na desce
++      l.forEach((m, i) => { const nr = STOL.n - 1 - i, ma = nr < ile; stan[i] = clamp(stan[i] + (ma ? dt : -dt) / 0.7); const k = ease(stan[i]), u = m.userData, wys = STOL.h + 0.016 + nr * 0.047 + 0.024; m.position.set(-0.05 + (0.11 + 0.012 * sin(nr * 2.3)) * k, (STOL.h + 0.014 + STOL.R) * (1 - k) + wys * k + 0.14 * sin(PI * k), u.z * (1 - k) + (0.4 + 0.012 * cos(nr * 3.1)) * k); m.rotation.x = (PI / 2) * k; }); } };
++  },
++  // Środek arbuza: od kwestii `od` leży na nożu taty, w `bierze` przechodzi do ręki chłopaka i tam zostaje.
++  kawalek(D, S, G, W) {
++    const m = plaster(3, false), p = new THREE.Vector3(), q = new THREE.Vector3(); W.add(m); let k = 0;
++    return { reset() { k = 0; }, klatka(s, dt) {
++      m.visible = s.nr >= D.od; if (!m.visible) { k = 0; return; } const a = s.osoby[D.osoba], b = s.osoby[D.dla]; k = clamp(k + (s.nr >= D.bierze ? dt : -dt) / 0.6); const e = ease(k);
++      dlon(a, true, p); p.x += cos(a.ang) * 0.22; p.z += sin(a.ang) * 0.22; p.y += 0.035; if (e > 0) { dlon(b, true, q); q.x += cos(b.ang) * 0.05; q.z += sin(b.ang) * 0.05; q.y += 0.1; p.lerp(q, e); } m.position.copy(p); m.rotation.set((PI / 2) * (1 - e), -(e < 0.5 ? a.ang : b.ang), 0, 'YXZ'); } };
++  },
++  noz(D, S, G, W) { const m = siatka(scal([paint(box(0.12, 0.024, 0.016, 0, 0, 0), 0.03), paint(box(0.23, 0.034, 0.002, 0.173, -0.004, 0), 0.55, 0.56, 0.58), paint(new THREE.CylinderGeometry(0.017, 0.017, 0.002, 12, 1, false, 0, PI).rotateX(PI / 2).translate(0.288, -0.004, 0), 0.55, 0.56, 0.58)]), 'nóż'), p = new THREE.Vector3(); W.add(m); return { klatka(s) { const a = s.osoby[D.osoba]; dlon(a, true, p); m.position.copy(p); m.rotation.set(0, -a.ang, -0.12, 'YXZ'); } }; },
++  // Każda cyfra jest osobnym balonem na swojej wstążce. Ostatnia od kwestii `luzna` wyrywa się w górę, a od `leci` odlatuje.
++  balony(D, S, G, W) {
++    const l = [...[...D.cyfry].map((c, i, q) => ({ g: scal(cyfra(c, 0)), dol: [0, 1.0, 0], obok: (i - (q.length - 1) / 2) * 0.44, cyfry: true, ostatnia: i === q.length - 1 })), { g: balon(0.14, 0.55, 0.03, 0.05), dol: [-0.12, 0.72, 0.32] }, { g: balon(0.13, 0.05, 0.16, 0.42), dol: [-0.1, 0.66, -0.34] }].map((o) => { const m = siatka(o.g, 'balon'), n = siatka(paint(cyl(0.0022, 0.0022, 1, 5, 0, 0.5, 0), 0.7), 'wstążka'); n.castShadow = false; W.add(m, n); return { ...o, m, n, p: null, v: new THREE.Vector3(), c: new THREE.Vector3() }; }), H = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
++    return { reset() { for (const o of l) { o.p = null; o.v.set(0, 0, 0); o.lot = 0; o.m.visible = o.n.visible = true; } }, klatka(s, dt, t) { // balon na sprężynie nad dłonią: spóźnia się za ruchem i buja na wietrze
++      const a = s.osoby[D.osoba], ca = cos(a.ang), sa = sin(a.ang); dlon(a, false, H); l.forEach((o, i) => {
++        if (o.ostatnia && o.p && s.nr >= D.leci) { o.lot += dt; o.v.x += (0.5 + 0.2 * sin(t) - o.v.x) * dt * 0.5; o.v.y += (1.5 - o.v.y) * dt; o.v.z += (0.2 * cos(t * 0.7) - o.v.z) * dt * 0.5; o.p.addScaledVector(o.v, dt); if (!(o.m.visible = o.n.visible = o.lot < 45)) return; o.m.position.copy(o.p); o.m.rotation.set(0.12 * sin(t), PI / 2 - a.ang + o.lot * 0.5, 0.1 * sin(t * 1.3)); o.n.position.copy(o.p); o.n.position.y -= 1; o.n.scale.set(1, 1, 1); o.n.quaternion.identity(); return; }
++        const rwie = o.ostatnia && s.nr >= D.luzna, kat = 0.35 * sin(t * 0.45), [q0, y0, p0] = o.dol, q = q0 - (o.obok ?? 0) * sin(kat), y = y0 + (rwie ? 0.4 + 0.1 * sin(t * 6) : 0), p = p0 - (o.obok ?? 0) * cos(kat), /* oś x cyfr patrzy w −p */ wx = 0.06 * sin(t * 0.9 + i * 2.1) + 0.03 * sin(t * 2.3 + i), wz = 0.05 * sin(t * 0.7 + i * 1.3); o.c.set(H.x + ca * q - sa * p + wx, H.y + y + 0.02 * sin(t * 1.3 + i), H.z + sa * q + ca * p + wz); o.p ??= o.c.clone(); const h = Math.min(dt, 0.05); o.v.addScaledVector(V.subVectors(o.c, o.p), 16 * h).multiplyScalar(Math.exp(-3.2 * h)); o.p.addScaledVector(o.v, h);
++        o.m.position.copy(o.p); o.m.rotation.set(clamp(o.v.z * 0.25, -0.4, 0.4), o.cyfry ? PI / 2 - a.ang + kat : 0, clamp(-o.v.x * 0.25, -0.4, 0.4)); V.subVectors(o.p, H); const d = V.length(); o.n.position.copy(H); o.n.scale.set(1, d, 1); o.n.quaternion.setFromUnitVectors(UP, V.multiplyScalar(1 / (d || 1))); }); } };
++  },
++  // Telefon oparty o butelkę: od kwestii `spada` oboje leżą, od `zabiera` telefon ma już w ręce ta, która po niego poszła (gest `phone`).
++  telefon(D, S, G) {
++    const g = new THREE.Group(), but = siatka(scal([paint(cyl(0.031, 0.033, 0.17, 18, 0, 0.085, 0), 0.16, 0.32, 0.42), paint(cyl(0.012, 0.03, 0.045, 18, 0, 0.192, 0), 0.16, 0.32, 0.42), paint(cyl(0.0145, 0.0145, 0.022, 14, 0, 0.225, 0), 0.7, 0.12, 0.1), paint(cyl(0.0338, 0.0338, 0.06, 18, 0, 0.1, 0), 0.75)]), 'butelka'), tel = siatka(scal(telefon(0, 0.075, 0)), 'telefon oparty o butelkę'); g.position.set(D.q, 0, D.p); g.add(but, tel); G.add(g); let k = 0;
++    return { reset() { k = 0; }, klatka(s, dt) { k = clamp(k + (s.nr >= D.spada ? dt : -dt) / 0.45); const e = k * k; but.position.set(0.05 + 0.05 * e, 0.033 * e, 0.12 * e); but.rotation.set(1.571 * e, 0, 0); tel.position.set(0, 0.006 * e, 0); tel.rotation.z = -0.2 - 1.37 * e; tel.visible = !(s.nr >= D.zabiera); } };
++  },
++  teczka(D, S, G, W) { const m = siatka(scal([paint(box(0.4, 0.28, 0.075, 0, -0.19, 0), 0.13, 0.07, 0.04), paint(box(0.405, 0.012, 0.079, 0, -0.13, 0), 0.07, 0.04, 0.02), ...[-1, 1].map((x) => paint(box(0.03, 0.035, 0.083, x * 0.11, -0.13, 0), 0.55, 0.45, 0.2)), ...[-1, 1].map((x) => paint(box(0.012, 0.05, 0.014, x * 0.06, -0.03, 0), 0.06, 0.04, 0.03)), paint(box(0.132, 0.014, 0.02, 0, 0, 0), 0.06, 0.04, 0.03)]), 'teczka'), p = new THREE.Vector3(); W.add(m); return { klatka(s) { const a = s.osoby[D.osoba]; dlon(a, false, p); m.position.copy(p); m.rotation.y = -a.ang; } }; },
++};
++
++export class Rzeczy {
++  constructor(scene, S) {
++    const G = (this.group = new THREE.Group()), W = (this.swiat = new THREE.Group()); G.name = W.name = `rzeczy: ${S.id}`; G.userData.place = W.userData.place = 'up'; G.position.set(S.x, S.y, S.z); G.rotation.y = -S.ang;
++    this.l = S.rzeczy.map((D) => NOWA[D.co](D, S, G, W)); scene.add(G, W); this.schowaj();
++  }
++  reset() { for (const r of this.l) r.reset?.(); }
++  schowaj() { this.group.visible = this.swiat.visible = false; }
++  klatka(s, dt, t) { this.group.visible = this.swiat.visible = true; for (const r of this.l) r.klatka(s, dt, t); }
++}
+--- a/src/people/scenki-spacer.js	1970-01-01 01:00:00
++++ b/src/people/scenki-spacer.js	2026-12-25 10:19:50
+@@ -0,0 +1,53 @@
++// Spacer streamera po tych samych odcinkach chodników, po których chodzą piesi (sim.walkers): bez ulic, dołów i zagrodzonych przejść, w promieniu `zasieg` od miejsca scenki. Bez three.js, sprawdza to scripts/scenki-test.mjs.
++const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LEAD = 1.2;
++
++export class Spacer {
++  constructor(W, S) { this.W = W; this.S = S; this.e = null; this.s = 0; this.off = 0; this.pauza = 0; this.do = 20; let q = 9973; this.rand = () => (q = (q * 16807) % 2147483647) / 2147483647; this.p = {}; this.gosc = { id: -1, spot: true, host: this, live: true, gap: 0, x: 1e6, y: 0, z: 1e6, v: 0, ang: 0, r: 0.32, go: false, straszy: null }; }
++  dobry(e) { if (e.crossing || e.low || e.up || e.length < 1.5) return false; const m = e.point(e.length / 2, 0, this.p); return Math.hypot(m.x - this.S.x, m.z - this.S.z) < this.S.trasa.zasieg; }
++  // Pierwszy odcinek: długi i blisko miejsca scenki. Wolne pasy liczą się po trochu, więc przez kilka klatek odpowiedź brzmi „jeszcze nie”.
++  gotowy() {
++    const W = this.W; if (this.e && this.e.room && !this.e.shut) return true;
++    this.l ??= W.edges.filter((e) => e.length > 9 && this.dobry(e)).map((e) => { const m = e.point(e.length / 2, 0, this.p); return [Math.hypot(m.x - this.S.x, m.z - this.S.z) - Math.min(30, e.length) * 0.5, e]; }).sort((a, b) => a[0] - b[0]).slice(0, 12).map((v) => v[1]);
++    const e = this.l[0]; if (!e) return false; if (e.shut || (e.room && W.lane(e, e.length / 2, 0) === null)) { this.l.shift(); return false; } W.want(e); if (!e.room) return false; this.e = e; this.s = e.length / 2; this.off = W.lane(e, this.s, 0); return true;
++  }
++  gdzie() { const q = this.e.point(this.s, this.off, this.p); return [q.x, q.z]; }
++  wejdz(a) { const q = this.e.point(this.s, this.off, this.p); a.x = q.x; a.z = q.z; a.ang = q.ang; a.v = 0; a.krok = 0; this.pauza = 0; const F = this.W.fright; if (F && !F.goscie.includes(this.gosc)) F.goscie.push(this.gosc); this.zglos(a); }
++  zejdz() { const F = this.W.fright; if (F) F.goscie = F.goscie.filter((g) => g !== this.gosc); this.gosc.x = this.gosc.z = 1e6; }
++  zglos(a) { Object.assign(this.gosc, { x: a.x, y: a.y ?? 0, z: a.z, v: a.v, ang: a.ang }); }
++  // Następny odcinek: raczej prosto, w zasięgu; bez wyjścia zawraca tym samym chodnikiem.
++  dalej() {
++    const e = this.e, W = this.W, l = []; for (const n of e.next) { if (n === e.twin || !this.dobry(n)) continue; W.want(n); if (n.shut || !n.room) continue; l.push([Math.exp(-Math.abs(wrap(n.headIn - e.headOut)) * 1.2) * Math.min(20, n.length), n]); }
++    let r = this.rand() * l.reduce((q, v) => q + v[0], 0); for (const [w, n] of l) if ((r -= w) <= 0) return n; return e.twin ?? null;
++  }
++  // Czy ktoś stoi albo idzie tuż przed nim: odległość do najbliższego w pasie 0,55 m.
++  przed(a, C) { const c = Math.cos(a.ang), s = Math.sin(a.ang); let u0 = 9; const G = this.W.fright?.at ?? (C?.ready ? C : null); for (const p of [...this.W.people, G]) { if (!p || p.live === false || p.trip?.state === 'inside' || Math.abs((p.y || 0) - (a.y || 0)) > 2.5) continue; const x = p.x - a.x, z = p.z - a.z; if (Math.abs(x) > 3 || Math.abs(z) > 3) continue; const u = x * c + z * s; if (u > 0 && u < 3 && Math.abs(z * c - x * s) < 0.55 + (p.gap || 0) / 2) u0 = Math.min(u0, u); } return u0; }
++  krok(a, dt, C) {
++    const T = this.S.trasa, W = this.W; dt = Math.min(dt, 0.1); let e = this.e; if ((this.do -= dt) < 0) { const f = (q) => q[0] + this.rand() * (q[1] - q[0]); this.pauza = f(T.postoj); this.do = this.pauza + f(T.co); } this.pauza -= dt;
++    if (this.s > e.length - 0.05) { const n = this.dalej(); if (!n) { a.v = 0; this.zglos(a); return; } W.want(n); if (n === e.twin && !n.room) { a.v = Math.max(0, a.v - 2 * dt); this.zglos(a); return; } this.off = n === e.twin ? -this.off : this.off; this.e = e = n; this.s = 0.05; }
++    const lim = W.wide(e), chce = W.lane(e, this.s + 0.75, clamp(0.35 * lim, 0, 0.9)); if (chce !== null) this.off += clamp(chce - this.off, -0.5 * dt, 0.5 * dt);
++    // Idzie do punktu wysuniętego przed siebie, więc na zakrętach skręca łukiem; punkt czeka, gdy on stoi.
++    const q = e.point(this.s, this.off, this.p), dx = q.x - a.x, dz = q.z - a.z, L = Math.hypot(dx, dz), kat = L > 0.05 ? wrap(Math.atan2(dz, dx) - a.ang) : 0, u = this.przed(a, C), cel = this.pauza > 0 ? 0 : T.tempo * clamp((u - 0.75) / 0.9, 0, 1) * clamp(Math.cos(kat) * 1.4, 0, 1) * clamp(L / 0.5, 0, 1);
++    a.v += clamp(cel - a.v, -2.6 * dt, 1.4 * dt); if (this.pauza <= 0) { a.ang += clamp(kat, -1.9 * dt, 1.9 * dt); if (L < LEAD) this.s = Math.min(e.length, this.s + Math.min(LEAD - L, 2 * dt)); } a.x += Math.cos(a.ang) * a.v * dt; a.z += Math.sin(a.ang) * a.v * dt; a.y = W.ground?.height(a.x, a.z) ?? 0; this.zglos(a);
++  }
++}
++
++// Przechodzień na tej samej trasie: idzie po śladzie prowadzącego (punkty co 0,25 m, więc nigdzie nie skraca), podchodzi do niego na rozmowę, a potem wraca tą samą drogą. Tryby: `idzie`, `blisko`, `rozmowa`, `wraca`.
++export const ODSTEP = { idzie: 9, blisko: 5, rozmowa: 1.9 };
++export class Towarzysz {
++  constructor(P) { this.P = P; this.slad = []; this.gosc = { ...P.gosc, id: -2 }; this.u = 0; }
++  wejdz(b) {
++    const P = this.P, e = P.e, W = P.W, q = {}; this.slad.length = 0; let d = 0; for (let u = Math.max(0.2, P.s - ODSTEP.idzie); ; u += 0.25) { const v = Math.min(u, P.s); e.point(v, W.lane(e, v, P.off) ?? P.off, q); const l = this.slad.at(-1); if (l) d += Math.hypot(q.x - l.x, q.z - l.z); this.slad.push({ x: q.x, z: q.z, d }); if (v >= P.s) break; }
++    this.u = 0; const k = this.slad[0], n = this.slad[1] ?? k; Object.assign(b, { x: k.x, z: k.z, y: W.ground?.height(k.x, k.z) ?? 0, ang: Math.atan2(n.z - k.z, n.x - k.x), v: 0, krok: 0, cel: null, mix: 0 }); const F = W.fright; if (F && !F.goscie.includes(this.gosc)) F.goscie.push(this.gosc); this.zglos(b);
++  }
++  zejdz() { const F = this.P.W.fright; if (F) F.goscie = F.goscie.filter((g) => g !== this.gosc); this.gosc.x = this.gosc.z = 1e6; }
++  zglos(b) { Object.assign(this.gosc, { x: b.x, y: b.y ?? 0, z: b.z, v: b.v, ang: b.ang }); }
++  // Punkt śladu w odległości u od jego początku.
++  punkt(u) { const l = this.slad; let i = 1; while (i < l.length - 1 && l[i].d < u) i++; const a = l[i - 1], b = l[i] ?? a, k = clamp((u - a.d) / (b.d - a.d || 1), 0, 1); return [a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k]; }
++  krok(b, dt, C, tryb, a) {
++    dt = Math.min(dt, 0.1); const l = this.slad, k = l.at(-1), D = Math.hypot(a.x - k.x, a.z - k.z); if (D > 0.25) l.push({ x: a.x, z: a.z, d: k.d + D }); while (l.length > 2 && l[1].d < Math.min(this.u, l.at(-1).d) - 45) l.shift();
++    const kon = l.at(-1).d, wraca = tryb === 'wraca', w = wraca ? -1 : 1, brak = w * ((wraca ? l[0].d : kon - ODSTEP[tryb]) - this.u); // brak: ile drogi zostało; ujemny = stoi bliżej, niż trzeba, i nie cofa się
++    const [x1, z1] = this.punkt(clamp(this.u + w * 0.5, l[0].d, kon)), rusza = brak > (b.v > 0.05 ? 0.05 : 0.5), kat = rusza ? wrap(Math.atan2(z1 - b.z, x1 - b.x) - b.ang) : tryb === 'rozmowa' ? wrap(Math.atan2(a.z - b.z, a.x - b.x) - b.ang) : 0;
++    b.ang += clamp(kat, -2.6 * dt, 2.6 * dt); const wolno = clamp((this.P.przed(b, C) - 0.7) / 0.9, 0, 1), cel = rusza ? (wraca ? 1.2 : tryb === 'idzie' ? 1.25 : 1.6) * clamp(brak / 0.8, 0.2, 1) * clamp(Math.cos(kat) * 1.4, 0, 1) * wolno : 0;
++    b.v = Math.max(0, b.v + clamp(cel - b.v, -2.8 * dt, 1.6 * dt)); this.u = clamp(this.u + w * b.v * dt, l[0].d, kon); [b.x, b.z] = this.punkt(this.u); b.y = this.P.W.ground?.height(b.x, b.z) ?? 0; this.zglos(b);
++  }
++}
+--- a/src/people/scenki-stoja.js	2026-12-25 06:37:01
++++ b/src/people/scenki-stoja.js	2026-12-25 10:20:06
+@@ -11,27 +11,35 @@
+ import { ruch, wDloni } from './scenki-siedza.js';
+ 
+ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TELEFON = ['photo', 'phone'];
+-const jestRuch = (c) => !!CLIPS[c] && (!SPIS.has(c) || jest(c)); // nagrane ruchy doczytują się po starcie
+-export const zacznie = (s) => !s.S.pociag || s.slowa || wPore(s.S, metro.sim);
+-export function ustaw(s) { s.osoby.forEach((a, i) => { const o = s.S.osoby[i]; Object.assign(a, { cel: null, kk: 1, clip: o.robi ?? 'listen', play: null, mix: 0, rowA: rowOf(o.robi ?? 'listen', a.shift), rowB: rowOf(o.robi ?? 'listen', a.shift), trasa: null, zniknal: false }); }); s.rusza = null; }
++export const jestRuch = (c) => !!CLIPS[c] && (!SPIS.has(c) || jest(c)); // nagrane ruchy doczytują się po starcie
++export const zacznie = (s) => s.slowa || (s.S.pociag ? wPore(s.S, metro.sim) : !s.S.poGlebie || s.gleba > 0); // `poGlebie`: tylko chwilę po upadku gracza
++export function ustaw(s) { s.osoby.forEach((a, i) => { const o = s.S.osoby[i]; Object.assign(a, { cel: null, kk: 1, clip: o.robi ?? 'listen', play: null, mix: 0, rowA: rowOf(o.robi ?? 'listen', a.shift), rowB: rowOf(o.robi ?? 'listen', a.shift), trasa: null, zniknal: false, idzie: 0, krok: 0, mie: null }); if (s.S.rowno) { a.shift = 0; a.rowA = a.rowB = rowOf(a.clip, 0); } }); s.rusza = null; }
+ // Pociąg stoi z otwartymi drzwiami i zostało dość czasu, żeby dojść.
+ function wsiadaja(s, t) {
+   const S = s.S, sim = metro.sim, k = S.pociag.tor, q = sim?.trains[k]; if (!q || s.rusza !== null || !q.on || q.v !== 0 || q.door < 0.85 || q.closing || sim.tau(TRACKS[k]) - ARRIVE > 12) return;
+   const [s0] = ST(S.x, S.z), d = DOORS.reduce((b, v) => (Math.abs(v - s0) < Math.abs(b - s0) ? v : b)), side = Math.sign(q.t); s.rusza = t; for (const a of s.osoby) { a.trasa = [[d, side * 5.7], [d, side * 3.4]].map((p) => zeSwiata(S, ...P(...p))); a.droga = 0; a.idzie = 0; a.krok = 0; }
+ }
++// Osoba z `miejsca` ([od kwestii, q, p, patrzy na q, p]) przechodzi sama tam, gdzie ma stać przy tej kwestii. Zwraca true, dopóki idzie. Numer kwestii zostaje po przerwanej rozmowie, więc nikt się nie cofa.
++export function chodzi(s, a, o, dt, t) {
++  const S = s.S; let m = null; for (const k of o.miejsca) if (s.nr >= k[0]) m = k; const [, q, p, u, v] = m ?? [0, o.q, o.p, ...o.patrz], [x, z] = naSwiat(S, q, p); a.kat = Math.atan2(v - p, u - q); a.stale = !m;
++  const L = Math.hypot(x - a.x, z - a.z); if (L < 0.06 && a.idzie < 0.35) { a.x = x; a.z = z; a.idzie = 0; if (a.mie) { a.mie = null; a.cel = null; a.rowA = rowOf('idle', t / CLIPS.idle.dur + a.shift); a.mix = 0; } return false; }
++  const r = wrap(Math.atan2(z - a.z, x - a.x) - a.ang); if (L > 0.08) a.ang += clamp(r, -3.4 * dt, 3.4 * dt); const chce = 1.35 * clamp(L / 0.5, 0.22, 1) * clamp(Math.cos(r) * 1.5, 0, 1); a.idzie += clamp(chce - a.idzie, -3 * dt, 2.2 * dt); const v1 = Math.min(L, Math.max(0, a.idzie) * dt); a.x += ((x - a.x) / (L || 1)) * v1; a.z += ((z - a.z) / (L || 1)) * v1; a.mie = true;
++  const chod = a.woman ? 'walkW' : 'walkM'; a.krok += v1 / ((CLIPS[chod].stride ?? 1.3) * a.tall); a.rowA = rowOf('idle', t / CLIPS.idle.dur + a.shift); a.rowB = rowOf(chod, a.krok); a.mix = clamp(a.idzie / 0.7, 0, 1); a.clip = 'idle'; a.play = null; a.cel = null; gaze(a, 0, 0.05, dt, 0.1); return true;
++}
+ // Raz na klatkę; true = wszyscy odjechali i scenkę można zdjąć. `idzie(i)` prowadzi odchodzącego (scenki-widok.js).
+ export function stoja(s, pool, lektor, dt, t, nr, idzie) {
+-  const S = s.S, koniec = !!s.koniec, mowia = s.osoby.slice(0, S.mowi ?? s.osoby.length); if (koniec && S.pociag) wsiadaja(s, t);
++  const S = s.S, koniec = !!s.koniec, mowia = s.osoby.slice(0, S.mowi ?? s.osoby.length), milczy = !s.osoby.some((a) => a.talk?.says); if (koniec && S.pociag) wsiadaja(s, t);
+   s.osoby.forEach((a, i) => {
+     const o = S.osoby[i]; if (a.zniknal || (a.dodge && a.dodge.stage !== 'wait')) return;
+     const od = S.pociag ? s.rusza : koniec && o.wyjscie ? s.koniec : null, zwloka = o.zwloka ?? 0.8 + i * 0.7;
+     if (od !== null && t - od > zwloka) { for (const k of [SLOT.phone]) wDloni(pool, lektor, a, k, false); idzie(i); if (S.pociag && Math.abs(ST(a.x, a.z)[1]) < 3.9) { a.live = false; a.zniknal = true; } return; }
+-    [a.x, a.z] = naSwiat(S, o.q, o.p); a.y = S.y;
+-    let g = nr >= 0 ? gest(S, nr, i) : null, clip = g?.[3] ?? null, wz = g?.[4] ?? null; if (!g && (nr < 0 || o.robi) && od === null) { const faza = Math.floor(t / 5.5 + o.ziarno * 9) % 5; if (o.robi) clip = o.robi; if (o.cicho && faza < 2) [clip, wz] = [o.cicho[0] ?? clip, o.cicho[1]]; }
+-    if (od !== null) { clip = 'idle'; wz = null; } if (clip && !jestRuch(clip)) clip = o.robi ?? null;
++    a.y = S.y; if (o.miejsca) { if (chodzi(s, a, o, dt, t)) { wDloni(pool, lektor, a, SLOT.phone, false); return; } } else [a.x, a.z] = naSwiat(S, o.q, o.p);
++    let g = nr >= 0 && !(o.cisza && milczy) ? gest(S, nr, i) : null, clip = g?.[3] ?? null, wz = g?.[4] ?? null; if (!g && (nr < 0 || o.robi) && od === null) { const faza = Math.floor(t / 5.5 + o.ziarno * 9) % 5; if (o.robi) clip = o.robi; if (o.cicho && faza < 2) [clip, wz] = [o.cicho[0] ?? clip, o.cicho[1]]; }
++    if (!g && o.potem && s.nr >= o.potem[0]) clip = o.potem[1]; if (!g && o.miejsca && !a.stale && o.robi !== 'idle') clip = 'listen'; /* zeszła z miejsca, więc już nie tańczy */
++    if (od !== null) { clip = o.zabiera ?? 'idle'; wz = null; } if (clip && !jestRuch(clip)) clip = o.miejsca ? 'listen' : o.robi ?? null;
+     wDloni(pool, lektor, a, SLOT.phone, TELEFON.includes(clip));
+-    // Kierunek spojrzenia: `telefon`, `bok`, numer osoby albo nazwany punkt [x, z, wysokość] z `S.cele`.
+-    const T = [a.turn, a.nod, a.twist], baza = S.ang + a.kat, C = typeof wz === 'number' ? [s.osoby[wz].x, s.osoby[wz].z, S.y + 1.55] : S.cele?.[wz]; let w = 0, nod = 0, want = baza;
++    // Kierunek spojrzenia: `telefon`, `bok`, `gracz`, numer osoby albo nazwany punkt [x, z, wysokość] z `S.cele` lub [q, p, wysokość] z `S.celeQP`.
++    const T = [a.turn, a.nod, a.twist], baza = S.ang + a.kat, C = wz === 'gracz' ? s.gracz : typeof wz === 'number' ? [s.osoby[wz].x, s.osoby[wz].z, S.y + 1.55] : S.celeQP?.[wz] ? [...naSwiat(S, S.celeQP[wz][0], S.celeQP[wz][1]), S.y + S.celeQP[wz][2]] : S.cele?.[wz]; let w = 0, nod = 0, want = baza;
+     if (C) { const D = Math.max(0.6, Math.hypot(C[0] - a.x, C[1] - a.z)), k = Math.atan2(C[1] - a.z, C[0] - a.x), r = wrap(k - baza); if (Math.abs(r) > 0.7) want = baza + r - 0.6 * Math.sign(r); w = wrap(k - a.ang); nod = -Math.atan2(C[2] - (S.y + 1.55), D); } else if (wz === 'bok') w = o.bok ?? 0.9; else if (wz === 'telefon') nod = 0.12;
+     if (clip) ruch(a, clip, dt, t); else { if (a.cel) { a.cel = null; a.play = null; } if (o.robi === undefined || nr >= 0) act(a, dt, t, i < mowia.length ? mowia : null, { rest: 'listen', still: true }); }
+     a.ang += clamp(wrap(want - a.ang), -1.6 * dt, 1.6 * dt); if (wz !== null || clip) { [a.turn, a.nod, a.twist] = T; gaze(a, -clamp(w, -1.1, 1.1), nod, dt, 0.3); }
+--- a/src/people/scenki-widok.js	2026-12-25 08:47:23
++++ b/src/people/scenki-widok.js	2026-12-25 10:21:28
+@@ -9,11 +9,15 @@
+ import { Paczkomat } from './scenki-paczkomat.js';
+ import { Stol } from './scenki-stol.js';
+ import { worldUniforms } from '../world/shared.js';
+-import { siedza, usiadz } from './scenki-siedza.js';
+-import { stoja, ustaw, zacznie } from './scenki-stoja.js';
++import { ruch, siedza, usiadz, wDloni } from './scenki-siedza.js';
++import { SLOT } from './body.js';
++import { FRAME } from '../landmarks/palac-kultury.js';
++import { jestRuch, stoja, ustaw, zacznie } from './scenki-stoja.js';
++import { Rzeczy } from './scenki-rzeczy.js';
++import { Spacer, Towarzysz } from './scenki-spacer.js';
+ import { ubierz } from './scenki-wyglad.js';
+ 
+-const NEAR = 95, FAR = 130, KOLANO = 0.42, CZAS = 420, clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v); // CZAS: po rozejściu się wracają najwcześniej po tylu sekundach
++const NEAR = 95, FAR = 130, KOLANO = 0.42, CZAS = 420, WIECZOR = 0.07 /* uNight: dzień 0, złota godzina 0,14, noc 1 (TIMES w sky.js) */, PALAC = [FRAME.x, FRAME.z], clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v); // CZAS: po rozejściu się wracają najwcześniej po tylu sekundach
+ export class Scenki {
+   constructor(scene, idlers) {
+     this.scene = scene; this.idlers = idlers; this.pool = idlers.pool; this.tylko = new URLSearchParams(globalThis.location?.search ?? '').get('scenka'); this.lista = []; this.talks = null; this.post = false;
+@@ -25,8 +29,10 @@
+   // Sceny dla lektora: te, które stoją i mają nagrania (w podglądzie także zastępcze).
+   sceny(lektor) {
+     this.lektor = lektor; if (!this.talks) { this.talks = []; import('../audio/glosy.js').then((m) => { this.talks = m.TALKS; }); }
+-    this.lista.length = 0; for (const s of this.wszystkie) { if (!s.live || s.koniec) continue; if (!s.scene && this.talks.length) { const f = (id) => { const r = id && this.talks.find((q) => q.id === id); return r && lektor.files(r) ? r : null; }; s.scene = f(s.S.rozmowa) ?? (this.wybrana(s.S) ? f(s.S.zastepcza) : null); } if (s.scene && this.wybrana(s.S) && !lektor.live.some((q) => q.talk === s.scene) && !lektor.held.has(s.scene.id)) lektor.said.delete(s.scene.id); /* w podglądzie rozmowa może się powtarzać */ if (s.scene && (!s.hul || s.hul.faza === 'okrzyk' || s.scena || !(lektor.ago(s.scene.id) < 900))) this.lista.push(s); /* para czekająca na hulajnogę też jest na liście, żeby inna grupka obok nie zaczęła rozmowy; rusza dopiero z okrzykiem, bo wcześniej `cast` zwraca null */ } return this.lista;
++    this.lista.length = 0; for (const s of this.wszystkie) { if (s.S.tylkoNagrane && !s.live) s.scene = this.znajdz(s.S, lektor); if (!s.live || s.koniec) continue; s.scene ??= this.znajdz(s.S, lektor); if (s.scene && this.wybrana(s.S) && !lektor.live.some((q) => q.talk === s.scene) && !lektor.held.has(s.scene.id)) lektor.said.delete(s.scene.id); /* w podglądzie rozmowa może się powtarzać */ if (s.S.poGlebie && !s.slowa && !(s.gleba > 0)) continue; /* czeka na upadek gracza i do tego czasu nie blokuje innych rozmów */ if (s.scene && (!s.hul || s.hul.faza === 'okrzyk' || s.scena || !(lektor.ago(s.scene.id) < 900))) this.lista.push(s); /* para czekająca na hulajnogę też jest na liście, żeby inna grupka obok nie zaczęła rozmowy; rusza dopiero z okrzykiem, bo wcześniej `cast` zwraca null */ } return this.lista;
+   }
++  // Rozmowa scenki, jeśli ma nagrania i mieści się w obsadzie; w podglądzie także zastępcza.
++  znajdz(S, lektor) { const f = (id) => { const r = id && this.talks.find((q) => q.id === id); return r && r.osoby.length <= (S.mowi ?? S.osoby.length) && lektor.files(r) ? r : null; }; return f(S.rozmowa) ?? (this.wybrana(S) ? f(S.zastepcza) : null); }
+   wybrana(S) { return this.tylko !== null && (this.tylko === S.id || this.tylko === S.rozmowa); }
+   postaw(s) {
+     const S = s.S; s.osoby ??= S.osoby.map((o) => this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, grip: o.jedzie ? 4 : S.psy ? 8 : 0, lean: 0, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, dodge: S.jazda ? undefined : null, open: 0, smile: 0, brow: 0, shift: 0, clip: 'leashStand' }));
+@@ -35,27 +41,30 @@
+     }
+     S.osoby.forEach((o, i) => { const a = s.osoby[i], [x, z] = naSwiat(S, o.q, o.p); ubierz(this.pool, a, o); Object.assign(a, { live: true, x, y: S.y, z, q: o.q, p: o.p, kat: Math.atan2(o.patrz[1] - o.p, o.patrz[0] - o.q), clip: 'leashStand', shift: o.ziarno * 7, talk: null, play: null, turn: 0, nod: 0, twist: 0, droga: 0, krok: 0, g: null, idzie: 0 }); a.ang = a.kat + S.ang; });
+     if (S.paczka) { s.osoby.forEach((a, i) => { a.clip = 'listen'; a.cel = null; a.rowA = a.rowB = rowOf('listen', a.shift); a.mix = 0; }); s.pacz ??= new Paczkomat(this.scene, s); s.pacz.reset(); s.live = true; s.koniec = 0; s.nr = 0; s.slowa = false; this.zajmij(s, [[1.1, 0, 0.9], [1.4, -1.2, 0.7], [1.4, 1.3, 0.6]]); return; }
+-    if (S.stoja) { ustaw(s); s.live = true; s.koniec = 0; s.nr = 0; s.slowa = false; if (S.y > -2) this.zajmij(s, S.osoby.map((o) => [o.q, o.p, 0.6])); return; }
++    if (S.trasa) { s.spacer ??= new Spacer(this.idlers.sim.walkers, S); s.spacer.wejdz(s.osoby[0]); s.za ??= new Towarzysz(s.spacer); s.za.wejdz(s.osoby[1]); s.przerwa = 0; s.live = true; s.koniec = 0; s.nr = 0; s.slowa = false; this.dajRzeczy(s); return; }
++    if (S.rzeczy) this.dajRzeczy(s); if (S.stoja) { ustaw(s); s.gleba = 0; s.live = true; s.koniec = 0; s.nr = 0; s.slowa = false; if (S.y > -2) this.zajmij(s, [...S.osoby.flatMap((o) => [[o.q, o.p, 0.6], ...(o.miejsca ?? []).map((m) => [m[1], m[2], 0.6])]), ...(S.rzeczy ?? []).filter((r) => r.q !== undefined).map((r) => [r.q, r.p, 0.6])]); return; }
+     if (S.siedza) { usiadz(s); s.live = true; s.koniec = 0; s.nr = 0; s.slowa = false; return; }
+     s.psy = new ParaPsow(S); s.rys = s.psy.psy.map((d) => ({ breed: d.breed, coat: d.coat, seed: d.seed, long: d.long, loose: false, y: S.y })); s.zwis = s.psy.psy.map((d) => ({ seed: d.seed, long: 0.8, loose: false })); s.live = true; s.koniec = 0; s.nr = 0; s.mowi = false; s.akt = S.cicho[0][0]; s.cykl = 0; s.t = 0; s.ludzie = s.osoby.map(() => ({ x: 0, z: 0, ang: 0 }));
+     const W = this.idlers.sim?.walkers; if (W && !s.post) { s.post = true; W.post(...naSwiat(S, 0.6, 0), 2); }
+   }
++  dajRzeczy(s) { (s.rzeczy ??= new Rzeczy(this.scene, s.S)).reset(); }
+   // Miejsce wyłączone z chodzenia, dopóki scenka stoi: [q, p, promień]. Pasy na okolicznych odcinkach liczą się od nowa.
+   zajmij(s, T) { const W = this.idlers.sim?.walkers; if (!W || s.slupki) return; s.slupki = T.map(([q, p, r]) => { const o = [...naSwiat(s.S, q, p), r]; W.post(...o); return o; }); this.policz(s, W); }
+   zwolnij(s) { const W = this.idlers.sim?.walkers; if (!W || !s.slupki) return; for (const [k, l] of W.posts) { const n = l.filter((a) => !s.slupki.some((o) => o[0] === a[0] && o[1] === a[1] && o[2] === a[2])); if (n.length !== l.length) W.posts.set(k, n); } this.policz(s, W); s.slupki = null; }
+   policz(s, W) { const q = {}; for (const e of W.edges) { if (!e.room) continue; let near = false; for (let u = 0; u <= e.length && !near; u += 2) { e.point(u, 0, q); near = s.slupki.some((o) => Math.hypot(o[0] - q.x, o[1] - q.z) < 4); } if (near) { e.room = null; e.asked = false; W.want(e); } } }
+-  zdejmij(s, t) { s.live = false; s.stol?.schowaj(); if (s.pacz) { s.pacz.schowaj(); this.zwolnij(s); } if (s.S.stoja) this.zwolnij(s); if (s.hul) { s.hul.schowaj(); this.zwolnij(s); const F = this.idlers.sim?.walkers.fright; if (F) F.goscie = F.goscie.filter((o) => !s.hul.goscie.includes(o)); } for (const a of s.osoby) { a.live = false; a.talk = null; } s.nagr = null; if (s.koniec) s.wraca = t + CZAS; s.koniec = 0; }
++  zdejmij(s, t) { s.live = false; s.stol?.schowaj(); s.rzeczy?.schowaj(); s.spacer?.zejdz(); s.za?.zejdz(); if (s.pacz) { s.pacz.schowaj(); this.zwolnij(s); } if (s.S.stoja) this.zwolnij(s); if (s.hul) { s.hul.schowaj(); this.zwolnij(s); const F = this.idlers.sim?.walkers.fright; if (F) F.goscie = F.goscie.filter((o) => !s.hul.goscie.includes(o)); } for (const a of s.osoby) { a.live = false; a.talk = null; } s.nagr = null; if (s.koniec) s.wraca = t + CZAS; s.koniec = 0; }
+   // Numer kwestii: z trwającej albo przerwanej rozmowy; zastępcza ma inną długość, więc jest rozciągnięta na akty scenki.
+   kwestia(s) {
+     const L = this.lektor, r = s.scene; if (!L || !r) return -1; const v = L.live.find((q) => q.talk === r)?.v, h = L.held.get(r.id), i = v ? v.i ?? -1 : h ? h.i : -1; s.mowi = !!v; if (i < 0) return -1; return r.id === s.S.rozmowa ? i : Math.floor((i * s.S.kwestii) / r.kwestie.length);
+   }
+   frame(dt, t, C) {
++    const gleby = this.lektor?.falls ?? 0, upadl = gleby > (this.gleby ?? gleby); this.gleby = gleby; // ta sama liczba, po której lektor puszcza reakcje na glebę
+     for (const s of this.wszystkie) {
+       const d = Math.hypot(C.x - s.x, C.z - s.z) + Math.abs(C.y - s.y) * 0.5;
+-      const spi = (s.S.noc === false && worldUniforms.uNight.value > 0.5) || (s.y < -2 && C.y > -2); /* ogródki nocą puste */ if (!s.live) { if (!spi && d < NEAR && t >= s.wraca && C.ready && (!this.widac(s, C) || this.wybrana(s.S) || !this.byl)) this.postaw(s); else continue; }
++      const spi = (s.S.noc === false && worldUniforms.uNight.value > 0.5) || (s.S.dzien === false && worldUniforms.uNight.value < WIECZOR && !this.wybrana(s.S)) || (s.y < -2 && C.y > -2); /* ogródki nocą puste */ if (!s.live) { if (!spi && d < NEAR && t >= s.wraca && C.ready && (!s.S.tylkoNagrane || s.scene) && (!s.S.trasa || this.jestTrasa(s)) && (!this.widac(s, C) || this.wybrana(s.S) || !this.byl)) this.postaw(s); else continue; }
+       else if (d > FAR || (spi && !this.widac(s, C)) || (s.koniec && t - s.koniec > 12 && !this.widac(s, C) && !(s.S.pociag && C.y < -6))) { this.zdejmij(s, t); continue; }
+-      s.osoby.forEach((q, i) => ubierz(this.pool, q, s.S.osoby[i])); // siatki z postacie.js wczytują się po mieście
+-      if (s.hul) this.jazda(s, dt, t, C); else if (s.pacz) this.przyPaczkomacie(s, dt, t); else if (s.S.siedza) this.naSiedzaco(s, dt, t); else if (s.S.stoja) this.naStojaco(s, dt, t); else this.graj(s, dt, t, d > 45);
++      (s.gracz ??= [0, 0, 0]).splice(0, 3, C.x, C.z, C.y); s.osoby.forEach((q, i) => ubierz(this.pool, q, s.S.osoby[i])); // siatki z postacie.js wczytują się po mieście
++      if (s.hul) this.jazda(s, dt, t, C); else if (s.pacz) this.przyPaczkomacie(s, dt, t); else if (s.S.siedza) this.naSiedzaco(s, dt, t); else if (s.S.trasa) this.naSpacerze(s, dt, t, C); else if (s.S.stoja) { if (upadl && s.S.poGlebie && d < s.S.poGlebie) s.gleba = 25; else s.gleba -= dt; this.naStojaco(s, dt, t); } if (s.live) s.rzeczy?.klatka(s, dt, t); else this.graj(s, dt, t, d > 45);
+     }
+     if (C.ready) this.byl = true;
+     // Chłopak na hulajnodze poza scenką: jedna z hulajnóg w ruchu ulicznym.
+@@ -78,6 +87,19 @@
+   naStojaco(s, dt, t) {
+     const nr = s.koniec ? -1 : this.kwestia(s); if (nr >= 0) { s.nr = nr; s.slowa = true; } else if (s.slowa) { if (s.nr >= s.S.kwestii - 2) { s.koniec = t; s.scene = null; for (const a of s.osoby) { a.droga = 0; a.idzie = 0; a.krok = 0; } } s.slowa = false; }
+     if (stoja(s, this.pool, this.lektor, dt, t, nr, (i) => this.osoba(s, s.osoby[i], i, -1, dt, t))) this.zdejmij(s, t);
++  }
++  jestTrasa(s) { const W = this.idlers.sim?.walkers; if (!W) return false; s.spacer ??= new Spacer(W, s.S); if (!s.spacer.gotowy()) return false; const [x, z] = s.spacer.gdzie(); s.x = x; s.z = z; return true; }
++  // Fabian chodzi i mówi do telefonu; lektor mierzy odległość do s.x, s.z, więc miejsce scenki idzie razem z nim. Spotkanie z przechodniem opisuje `spotkanie` w danych.
++  naSpacerze(s, dt, t, C) {
++    const nr = s.koniec ? -1 : this.kwestia(s); if (nr >= 0) { s.nr = nr; s.slowa = true; } else if (s.slowa) { if (s.nr >= s.S.kwestii - 2) { s.koniec = t; s.scene = null; } s.slowa = false; }
++    const [a, b] = s.osoby, Z = s.S.spotkanie, P = s.spacer; s.przerwa = nr >= 0 ? 0 : (s.przerwa ?? 0) + dt; // przerwana rozmowa: po 20 s idą dalej, a po wznowieniu znów się schodzą
++    const po = s.nr >= Z.koniec, razem = !po && s.nr >= Z.staje && s.przerwa < 20, gada = razem && s.nr >= Z.zagaduje, blisko = razem || (nr >= 0 && nr >= Z.staje - 1); if (razem) P.pauza = Math.max(P.pauza, 0.5); else if (nr >= Z.koniec) P.pauza = Math.min(P.pauza, 0);
++    P.krok(a, dt, C); s.x = a.x; s.z = a.z; if (razem && a.v < 0.3) { const k = gada ? Math.atan2(b.z - a.z, b.x - a.x) + 0.4 : Math.atan2(a.z - PALAC[1], a.x - PALAC[0]); a.ang += Math.max(-1.9 * dt, Math.min(1.9 * dt, wrap(k - a.ang))); } // Pałac ma być za nim, na ekranie telefonu; rozmówca stoi obok kija
++    a.krok += (a.v * dt) / (CLIPS.streamIdzie.stride * a.tall); a.rowA = rowOf('streamStoi', t / CLIPS.streamStoi.dur + a.shift); a.rowB = rowOf('streamIdzie', a.krok); a.mix = clamp(a.v / 0.6); a.clip = 'streamStoi'; a.play = null; gaze(a, gada ? 0.25 * Math.sin(t * 0.9) : 0, 0, dt, 0.1);
++    if (!b.live) return; s.za.krok(b, dt, C, po ? 'wraca' : gada ? 'rozmowa' : blisko ? 'blisko' : 'idzie', a);
++    if (po && Math.hypot(b.x - a.x, b.z - a.z) > 22 && !this.widac({ x: b.x, y: s.y, z: b.z }, C)) { b.live = false; b.talk = null; s.za.zejdz(); return; }
++    b.krok += (b.v * dt) / (CLIPS.walkM.stride * b.tall); const stoi = b.v < 0.25; let clip = 'idle'; if (stoi) { const g = nr >= 0 ? gest(s.S, nr, 1)?.[3] : null; clip = g && jestRuch(g) ? g : gada ? (b.talk?.says ? 'talk' : 'listen') : razem ? 'listen' : 'phone'; }
++    wDloni(this.pool, this.lektor, b, SLOT.phone, clip === 'phone' || clip === 'photo'); if (stoi) ruch(b, clip, dt, t); else { b.cel = null; b.rowA = rowOf('idle', t / CLIPS.idle.dur + b.shift); b.rowB = rowOf('walkM', b.krok); b.mix = clamp(b.v / 0.7); b.clip = 'idle'; b.play = null; } gaze(b, 0, clip === 'phone' ? 0.12 : 0.03, dt, 0.2);
+   }
+   przyPaczkomacie(s, dt, t) {
+     const nr = s.koniec ? -1 : this.kwestia(s); if (nr >= 0) { s.nr = nr; s.slowa = true; } else if (s.slowa && s.nr >= s.S.kwestii - 2) { s.koniec = t; s.slowa = false; s.scene = null; for (const a of s.osoby) { a.droga = 0; a.idzie = 0; a.krok = 0; } } else if (s.slowa) s.slowa = false;

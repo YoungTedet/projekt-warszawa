@@ -3,7 +3,7 @@
 import { turn } from '../traffic/network.js';
 import { pitY } from '../landmarks/patelnia.js';
 import { GATES } from '../data/bramy.js';
-import { roleOf, hash } from './roles.js';
+import { roleOf, hash, PAIRED } from './roles.js';
 import { Ground, YARD } from './podloze.js';
 import { Boarding } from './boarding.js';
 import { Odskok } from './odskok.js';
@@ -29,7 +29,7 @@ export class Walkers {
       const m = e.point(e.length / 2), shops = this.shopsNear(m.x, m.z).filter((s) => Math.hypot(s.x - m.x, s.z - m.z) < 22).length; e.busy = 0.3 + (e.main ? 0.95 : 0) + Math.min(1.1, shops * 0.28); for (const [x, z, r, k] of BUSY) e.busy += k * Math.exp(-((m.x - x) ** 2 + (m.z - z) ** 2) / (r * r)); for (const G of GATES) { const [a, b, c, d] = G.line, L = Math.hypot(c - a, d - b), u = ((m.x - a) * (c - a) + (m.z - b) * (d - b)) / L; if (u > 1 && u < L + 32 && Math.hypot(m.x - c, m.z - d) < 34) e.busy = u < L ? 1.1 : 0.6; } // brama i podwórko: pojedyncze osoby
       if (e.crossing || e.length < 1.5) continue; const c = `${Math.floor(m.x / 60)},${Math.floor(m.z / 60)}`; if (!this.cells.has(c)) this.cells.set(c, { x: (Math.floor(m.x / 60) + 0.5) * 60, z: (Math.floor(m.z / 60) + 0.5) * 60, list: [], sum: 0 }); const C = this.cells.get(c); C.list.push(e); C.sum += e.length * e.busy;
     }
-    this.people = Array.from({ length: n }, (_, id) => { const seed = sim.rand(), R = roleOf(seed); return { ...BLANK, id, seed, ...R, pad: R.gap || R.role === 'dog' ? BIN : 0, tall: 1, x: 1e6, z: 1e6, y: 0, ang: 0, v: 0, turn: 0, hold: 0, slow: 1, lost: 0, rest: 9, off: 0, wide: R.gap, file: 0, live: false, mode: 'walk', lat: hash(seed, 24) * 2 - 1 }; });
+    this.people = Array.from({ length: Math.round(n * PAIRED) }, (_, id) => { const seed = sim.rand(), R = roleOf(seed); return { ...BLANK, id, seed, ...R, pad: R.gap || R.role === 'dog' ? BIN : 0, tall: 1, x: 1e6, z: 1e6, y: 0, ang: 0, v: 0, turn: 0, hold: 0, slow: 1, lost: 0, rest: 9, off: 0, wide: R.gap, file: 0, live: false, mode: 'walk', lat: hash(seed, 24) * 2 - 1 }; });
     { let n = 0; for (const p of this.people) if (n < 14 && !['dog', 'stroller'].includes(p.role)) { p.spare = true; n++; } } // rezerwa: chodzą po mieście dopiero po wyjściu z autobusu albo tramwaju
     this.dt = 0; this.people.board = this.board = new Boarding(this); // przystanki, wsiadanie i wysiadanie
     this.pack = new Dogs(this); // psy: dogs.js; `heel` (0…1,1) to wpływ smyczy na tempo pana
@@ -221,7 +221,7 @@ export class Walkers {
     // Prędkość gracza z jego ruchu, żeby ustępowali mu z wyprzedzeniem.
     const m = (this.me ??= { x: P.x, z: P.z, X: P.x, Z: P.z, v: 0, ang: 0, r: 0.34 }), dx = P.x - m.X, dz = P.z - m.Z, sp = dt > 0 ? Math.hypot(dx, dz) / dt : 0; if (sp > 0.1 && sp < 14) m.ang = Math.atan2(dz, dx); m.v += ((sp < 14 ? sp : 0) - m.v) * 0.3; if (this.tick === 1 || sp * dt > 60) { this.fresh = 30; this.around = null; } else this.fresh--; // start albo skok w inne miejsce: od razu zapełnia okolicę
     m.X = P.x; m.Z = P.z; m.x = P.y > 2 ? 1e6 : P.x; m.z = P.z; // w locie nikt gracza nie omija
-    if (!this.around || this.tick % 30 === 0) { this.around = []; this.total = 0; for (const c of this.cells.values()) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d > REACH) continue; const w = c.sum / (1 + (d / 60) ** 2); this.around.push({ c, w }); this.total += w; } this.quota = Math.round(Math.min(this.people.length, this.total * 0.075) * sim.share.people); }
+    if (!this.around || this.tick % 30 === 0) { this.around = []; this.total = 0; for (const c of this.cells.values()) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d > REACH) continue; const w = c.sum / (1 + (d / 60) ** 2); this.around.push({ c, w }); this.total += w; } this.quota = Math.round(Math.min(this.people.length, this.total * 0.075 * PAIRED) * sim.share.people); }
     for (const l of this.used) l.length = 0; this.used.length = 0; this.fence++; this.dt = dt; this.board.update(); if (this.grid.size > 6000) this.grid.clear(); for (const p of this.people) if (p.live && p.trip?.state !== 'inside') { const k = key(p.x, p.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(p); }
     const F = this.fright; F.begin(Math.min(dt, 0.1), P); F.holds();
     this.pack.crowd((d) => { const k = key(d.x, d.z); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); if (!l.length) this.used.push(l); l.push(d); }); this.fence++;

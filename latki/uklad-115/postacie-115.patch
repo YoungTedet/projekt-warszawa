@@ -1,0 +1,37 @@
+--- indeks115/src/people/postacie.js	2026-12-25 04:05:14
++++ agent7-b110/src/people/postacie.js	2026-12-25 08:06:48
+@@ -4,7 +4,8 @@
+ import * as THREE from 'three';
+ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+ import { SLOT as S } from './body.js';
+-import { J, ROW } from './rig.js';
++import { J } from './rig.js';
++import { uklad, UKLAD } from './uklad.js';
+ import { clipTexture, MAX_PEOPLE } from './human.js';
+ import { MODELE, KSZTALTY, NA_PATELNI } from './postacie-spis.js';
+ import { person } from './wardrobe.js';
+@@ -26,12 +27,12 @@
+     #define gl_DrawID _gl_DrawID
+     uniform int _gl_DrawID;
+   #endif
+-  attribute vec4 aBone, aWeight, aMeta; vec4 iA, iB, iFx, iTurn, iMouth; vec2 iHand; float iId; uniform highp sampler2D tOsoby; uniform int uDalej, uOd[${MODELE.length}]; uniform sampler2D tBones, tLook;
++  attribute vec4 aBone, aWeight, aMeta; vec4 iA, iB, iFx, iTurn, iMouth; vec2 iHand; float iId; uniform highp sampler2D tOsoby; uniform int uDalej, uOd[${MODELE.length}]; uniform sampler2D tLook; ${UKLAD}
+   vec4 pole(int k, int w){ return texelFetch(tOsoby, ivec2(k, w), 0); }
+   void osoba(){ int k = ${near ? 'gl_DrawID' : `gl_DrawID < uDalej ? gl_DrawID + ${BLISKO} : gl_DrawID - uDalej`}; iA = pole(k, 0); iB = pole(k, 1); iFx = pole(k, 2); iTurn = pole(k, 3); iMouth = pole(k, 4); iId = pole(k >> 2, 5)[k & 3]; vec4 h = pole(k >> 1, 6); iHand = (k & 1) == 0 ? h.xy : h.zw; }
+-  ${near ? '/* numer wierzchołka w swoim modelu, bo tak ułożona jest tFace */ int nr(){ return gl_VertexID - uOd[int(aMeta.z + .5)]; }' : ''} uniform float uRows, uCols; uniform vec4 uInfo[${MODELE.length}]; ${near ? 'uniform highp sampler2D tFace; uniform float uTime;' : ''}
++  ${near ? '/* numer wierzchołka w swoim modelu, bo tak ułożona jest tFace */ int nr(){ return gl_VertexID - uOd[int(aMeta.z + .5)]; }' : ''} uniform vec4 uInfo[${MODELE.length}]; ${near ? 'uniform highp sampler2D tFace; uniform float uTime;' : ''}
+   varying vec2 vMapa; varying vec4 vMeta; ${shade ? '' : 'varying vec3 vTop, vLow; varying vec4 vZ; varying float vIn;'} vec3 pN;
+-  vec4 bx(float x, float row){ float y = row / uRows, q = floor(y); return textureLod(tBones, vec2((x + .5 + q * ${ROW}.) / (${ROW}. * uCols), y - q), 0.); } // nagrane ruchy leżą w dalszych kolumnach, jak w human.js
++  vec4 bx(float x, float row){ return kosc(klatka(row), x); }
+   void bone(float b, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < .004) return; float k = iB.z, x = b * 3.; vec4 a = bx(x, iB.x), c = bx(x + 1., iB.x), d = bx(x + 2., iB.x); if (k > .004) { a = mix(a, bx(x, iB.y), k); c = mix(c, bx(x + 1., iB.y), k); d = mix(d, bx(x + 2., iB.y), k); } r0 += w * a; r1 += w * c; r2 += w * d; }
+   ${near ? `void ksztalt(int k, float w, inout vec3 p){ if (abs(w) > .004) p += w * texelFetch(tFace, ivec2(nr(), int(aMeta.z + .5) * ${K} + k), 0).xyz; }` : ''}
+   ${near ? `// Dłoń: 0 rozluźniona, 1 pięść, −1 wskazuje. Układy (połowa, pięść, wskazanie; przesunięcie i normalna) leżą w tFace za kolumnami twarzy.
+@@ -97,7 +98,7 @@
+     // Kształty twarzy: wiersz = model × kształt, kolumna = numer wierzchołka.
+     const wide = Math.max(...info.modele.map((m) => m.lod[0].fv + (m.lod[0].dv ?? 0))), face = new Uint16Array(wide * 4 * MODELE.length * K); info.modele.forEach((m, i) => m.lod[0].face.forEach(([o, s], k) => { const a = new Int8Array(buf, at + o, m.lod[0].fv * 3); for (let v = 0; v < m.lod[0].fv; v++) for (let c = 0; c < 3; c++) face[((i * K + k) * wide + v) * 4 + c] = THREE.DataUtils.toHalfFloat((a[v * 3 + c] / 127) * s); })); info.modele.forEach((m, i) => m.lod[0].dlon?.forEach(([o, s], k) => { const l = m.lod[0], a = new Int8Array(buf, at + o, l.dv * 3); for (let v = 0; v < l.dv; v++) for (let c = 0; c < 3; c++) face[((i * K + k) * wide + l.fv + v) * 4 + c] = THREE.DataUtils.toHalfFloat((a[v * 3 + c] / 127) * s); }));
+     const tFace = new THREE.DataTexture(face, wide, MODELE.length * K, THREE.RGBAFormat, THREE.HalfFloatType); tFace.needsUpdate = true; const clips = clipTexture(), v4 = (f) => ({ value: MODELE.map((m, i) => new THREE.Vector4(...f(m, info.modele[i]))) });
+-    const U = { tBones: { value: clips }, uRows: { value: clips.image.height }, uCols: { value: clips.image.width / ROW }, tLook: { value: this.pool.look }, tFace: { value: tFace }, tKolor: { value: kolor }, tRzezba: { value: rzezba }, tOsoby: { value: this.osoby() }, uDalej: this.uDalej, uOd: { value: null }, uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps, uInfo: v4((m, q) => [...q.mean, (m.gora ? 1 : 0) + (m.dol ? 2 : 0) + (m.nogi ? 4 : 0), q.lod[0].fv]), uSkora: v4((m, q) => [...q.skin, m.kraj]) }, mats = [materials(U, true), materials(U, false)];
++    const U = { ...uklad(clips), tLook: { value: this.pool.look }, tFace: { value: tFace }, tKolor: { value: kolor }, tRzezba: { value: rzezba }, tOsoby: { value: this.osoby() }, uDalej: this.uDalej, uOd: { value: null }, uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps, uInfo: v4((m, q) => [...q.mean, (m.gora ? 1 : 0) + (m.dol ? 2 : 0) + (m.nogi ? 4 : 0), q.lod[0].fv]), uSkora: v4((m, q) => [...q.skin, m.kraj]) }, mats = [materials(U, true), materials(U, false)];
+     this.near = this.mesh(info.modele, [0], buf, at, mats[0], 0, BLISKO, 'postacie blisko'); this.wide = this.mesh(info.modele, [1, 2], buf, at, mats[1], BLISKO, DALEKO, 'postacie dalej'); U.uOd.value = this.near.od[0]; this.near.castShadow = false;
+     this.wide.onBeforeShadow = () => { this.wide._multiDrawCount = this.wide.n + this.near.n; }; this.wide.onAfterShadow = () => { this.wide._multiDrawCount = this.wide.n; }; // cień bliskich osób rzuca siatka średnia, jak w crowd.js
+     this.meshes = [this.near, this.wide]; this.pool.scene.add(...this.meshes); for (const t of [kolor, rzezba, tFace]) { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); } await compile(renderer, this.meshes, camera, this.pool.scene, target); for (const m of this.meshes) m.visible = false; this.on = true; return this;

@@ -37,6 +37,8 @@ export class People {
   dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, gdy się wczyta
   // Ta sama osoba z innym zestawem rzeczy w dłoniach (`slots`); nowy wygląd z postacie.js zostaje.
   rzeczy(a, slots) { const stary = a.who, P = { ...stary, slots }; this.nowe?.dalej(stary, P); this.dress(a, P); }
+  // Telefon na chwilę w dłoni stojącej osoby; potem wraca ten sam strój (ten sam obiekt `who`, po którym lektor poznaje rozmówców).
+  telefon(a, on) { if (on) { if (a.bez || !a.who) return; a.bez = a.who; this.trzyma(a, SLOT.phone, true); a.tel = a.who; } else if (a.bez) { if (a.who === a.tel) this.dress(a, a.bez); a.bez = a.tel = null; } }
   trzyma(a, slot, tak) { if (a.who.slots.has(slot) === tak) return; const q = new Set(a.who.slots); if (tak) q.add(slot); else q.delete(slot); this.rzeczy(a, q); }
   // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
   update() {
@@ -67,12 +69,12 @@ export class People {
 // Krok zgodny z przebytą drogą. `gait` od 0 (pełny krok) przez 1 (krótki) do 2 (postój): długość kroku maleje z prędkością, a faza rośnie o drogę podzieloną przez tę długość.
 // Stopa podporowa stoi w miejscu także wtedy, gdy krok się wydłuża albo skraca: faza bierze poprawkę na zmianę `gait`. Przy zatrzymaniu to tułów dochodzi nad stopę
 // (`ox`, `oz`: przesunięcie samego obrazu, do 22 cm), a w marszu ta różnica powoli znika. Włącza je `glide`, a dodaje ten, kto rysuje: w metrze a.x to stan ruchu. Rusza się z fazy PASS, w której jedna noga stoi pod biodrem, a druga ją mija.
-const PASS = 0.275, REACH = 0.22;
+const soft = (w) => w * w * (3 - 2 * w), PASS = 0.275, REACH = 0.22;
 export function stride(a, dt) {
   const c = CLIPS[a.clip], dx = a.x - a.px, dz = a.z - a.pz, d = Math.hypot(dx, dz), C = Math.cos(a.ang), Q = Math.sin(a.ang); a.px = a.x; a.pz = a.z; a.ox ??= 0; a.oz ??= 0; if (d >= 2) a.ox = a.oz = 0;
   if (d < 2 && dt > 0) { let f = dx * C + dz * Q; a.speed += (f / dt - a.speed) * Math.min(1, dt * 9);
     const v = Math.max(0, a.speed); a.acc = (a.acc ?? 0) + (clamp((v - (a.was ?? v)) / dt, -6, 6) - (a.acc ?? 0)) * Math.min(1, dt * 14); a.was = v;
-    const full = c.stride * a.tall, g = Math.min(1, a.gait), S = full * (1 - (1 - SHORT) * g), ahead = S * (PASS - (((a.f % 0.5) + 0.5) % 0.5)); // ahead = jak daleko przed biodrem stoi stopa podporowa
+    const full = (a.wave > 0 ? c.stride + (CLIPS.walkTalk.stride - c.stride) * soft(a.wave) : c.stride) * a.tall, g = Math.min(1, a.gait), S = full * (1 - (1 - SHORT) * g), ahead = S * (PASS - (((a.f % 0.5) + 0.5) % 0.5)); // ahead = jak daleko przed biodrem stoi stopa podporowa
     let goal = v > 0.25 || (a.acc > 0.3 && v > 0.02) ? clamp((1 - (v / a.pace) ** 0.65) / (1 - SHORT), 0, 1) : clamp(1 + (0.25 - v) / 0.2, 1, 2); if (goal < 1 && a.bit) goal = a.bit + goal * (1 - a.bit); // bit = krótszy krok tej osoby
     if (a.fix || v > 0.45) { const k = Math.min(1, dt * (a.fix ? 4 : 0.9)), x = -a.ox * k, z = -a.oz * k; a.ox += x; a.oz += z; f += x * C + z * Q; }
     else if (a.glide && goal > 1 && a.gait < 1.1 && Math.abs(ahead) > 0.015) { const k = clamp(ahead, -dt * 0.45, dt * 0.45), x = a.ox + k * C, z = a.oz + k * Q; if (Math.hypot(x, z) < REACH) { a.ox = x; a.oz = z; f += k; goal = 1; } }
@@ -84,6 +86,12 @@ export function stride(a, dt) {
 const swap = (a, d, pool) => { if (a.want && jest(a.want) && (d > 70 || a.gait >= 2)) { if (!a.lost) { a.clip = a.want; if (a.want === 'pCane') { a.calm = 'pCaneS'; a.postoj = null; pool.trzyma(a, SLOT.cane, true); } if (a.want === 'pLapW') { a.calm = 'pLapS'; a.postoj = null; for (const q of [SLOT.tote, SLOT.cross, SLOT.phone, SLOT.cup, SLOT.glass]) pool.trzyma(a, q, false); pool.trzyma(a, SLOT.lapclosed, true); } } a.want = null; } if (a.postoj && a.gait < 1 && jest(a.postoj) && !a.talk && !a.play) { a.okno = a.calm; a.calm = a.postoj; a.postoj = null; } }; // postawa na postoju zmienia się w marszu, bo wtedy jej nie widać
 const rzecz = (a, pace) => { if (pace > 1.5) return; if (a.clip === 'walkCall' && SPIS.has('pCallR')) a.want = 'pCallR'; else if (a.clip === 'walkPocket' && SPIS.has('sPocket')) { a.want = 'sPocket'; if (SPIS.has('sPocketS')) a.postoj = 'sPocketS'; } };
 const walker = (x) => ({ live: false, x: 0, y: 0, z: 0, ang: 0, f: x, shift: x, speed: 1, pace: 1.3, gait: 0, mix: 0, rowA: 1, rowB: 1, px: 0, pz: 0, rest: 'idle', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, walk: null, open: 0, smile: 0, brow: 0 });
+
+// Gest w marszu: mówiący przechodzi z tych chodów w `walkTalk`, który ma tę samą fazę nóg; długość kroku miesza `stride()`.
+const WAVE = /^(walkM|walkW|stroll)$/, waving = (b, says, v, dt) => {
+  const on = !b.want && WAVE.test(b.clip) && v > 0.6 && !b.who.slots.has(SLOT.cup), beat = on && says && Math.sin(worldUniforms.uTime.value * 0.8 + b.shift * 9) > -0.5; if (on && b.full === undefined) { b.full = b.bit ?? 0; b.bit = 0; } // na czas rozmowy pełny krok
+  b.wave = clamp((b.wave ?? 0) + (beat && b.gait < 0.05 ? dt * 1.8 : -dt * 2.2), 0, 1); if (b.wave > 0) { b.rowB = rowOf('walkTalk', b.f); b.mix = soft(b.wave); }
+};
 
 const GRIP = { push: 4, leash: 8, trolley: 8 }, CALM = { push: 'pushStand', trolley: 'tow', leash: 'leashStand', walkPhone: 'phone', walkCall: 'call', walkBag: 'bag' };
 export class Crowd {
@@ -106,7 +114,7 @@ export class Crowd {
       if (p.gap) {
         const m = (a.mate = this.pool.add(walker(hash(s, 11)))), kid = role === 'kid', left = p.hold || kid; m.right = left || hash(s, 18) < 0.5; m.pace = p.pace; m.clip = kid ? 'kid' : p.hold ? 'handsL' : old ? 'old' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM'; m.calm = m.rest = 'idle';
         this.pool.dress(m, person(hash(s, 13), kid ? { age: 0.1, without: ['tote'] } : { age: clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), woman: hash(s, 15) < 0.75 ? !w : w, ...(old ? null : stylOsoby(hash(s, 13), clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), hash(s, 15) < 0.75 ? !w : w, p.x, p.z)), without: left ? ['tote', 'cross'] : [] }));
-        const s2 = hash(s, 35); if (!kid && !p.hold) manner(m, s2, false, a.style); Object.assign(m, traits(s2, m.style)); if (Math.abs(m.bit - a.bit) < 0.08) m.bit = a.bit > 0.12 ? a.bit - 0.1 : a.bit + 0.1; // obok siebie różny krok, więc nie idą równo
+        const s2 = hash(s, 35); if (!kid && !p.hold) manner(m, s2, false, a.style); Object.assign(m, traits(s2, m.style)); if (hash(s, 62) < 0.6) for (const b of [a, m]) if (WAVE.test(b.clip)) b.want = null; /* część par zostaje przy chodzie z clips.js, bo tylko w nim da się gestykulować w marszu */ if (Math.abs(m.bit - a.bit) < 0.08) m.bit = a.bit > 0.12 ? a.bit - 0.1 : a.bit + 0.1; // obok siebie różny krok, więc nie idą równo
       }
       return a;
     });
@@ -157,12 +165,12 @@ else if (p.pet) p.pet.tall = a.tall;
   }
   // Rozmowa z dźwiękiem (`talk` z lektor.js): kto stoi, dostaje gesty i zwraca się do mówiącego, kto idzie, zerka na niego. `p.talks` trzyma go na miejscu: 1 = para w marszu, 2 = stoi z obcymi.
   talking(a, m, p, dt, now) {
-    const on = !!(a.talk || m?.talk); if (!on && !a.play && !m?.play) { p.talks = 0; return false; }
+    const on = !!(a.talk || m?.talk); if (!on) for (const b of m ? [a, m] : [a]) { if (b.wave > 0) waving(b, false, p.v, dt); else if (b.full !== undefined) { b.bit = b.full; b.full = undefined; } } if (!on && !a.play && !m?.play) { p.talks = 0; return false; }
     if (on) { const o = (a.talk ?? m.talk).mate, own = !o || o === a || o === m; if (!own) p.face = Math.atan2(o.z - p.z, o.x - p.x); p.talks = own && p.talks !== 2 ? 1 : 2; } else { p.talks = 0; p.face = null; }
     for (const b of m ? [a, m] : [a]) {
       if (!b.talk && !b.play) continue;
       if (b.gait >= 1.9 && p.v < 0.05 && !b.sit) { b.walk = b.clip; b.clip = b.rest; act(b, dt, now, null, { rest: b.rest, rate: 1, still: true }); b.clip = b.walk; if (!b.talk && b.play.from === b.rest && b.play.to === b.rest) b.play = null; } // wrócił do zwykłego stania
-      else { b.play = null; const o = b.talk?.mate, w = o && o !== b ? clamp(-wrap(Math.atan2(o.z - b.z, o.x - b.x) - b.ang), -1, 1) * (0.55 + 0.45 * Math.sin(now * 0.9 + b.shift)) : 0; gaze(b, w, w ? 0.05 : 0, dt, p.v > 0.3 ? 0.14 : 0.3); }
+      else { b.play = null; if (m) waving(b, !!b.talk?.says, p.v, dt); const o = b.talk?.mate, w = o && o !== b ? clamp(-wrap(Math.atan2(o.z - b.z, o.x - b.x) - b.ang), -1, 1) * (0.55 + 0.45 * Math.sin(now * 0.9 + b.shift)) : 0; gaze(b, w, w ? 0.05 : 0, dt, p.v > 0.3 ? 0.14 : 0.3); }
     }
     return true;
   }

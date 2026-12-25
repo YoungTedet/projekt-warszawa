@@ -1,0 +1,379 @@
+--- a/src/people/skaterzy.js
++++ b/src/people/skaterzy.js
+@@ -1,5 +1,5 @@
+ // Inni skaterzy w mieście (kto i gdzie: skaterzy-spis.js). Przejazdy są nagrane z fizyki i postaci gracza (scripts/skaterzy.mjs), więc tu tylko odtwarzamy klatki i tor:
+-// na jezdni przejazd zwalnia i czeka, gdy ktoś stoi na drodze, a w locie i na krawędzi biegnie zawsze swoim tempem. Daleko od obu miejsc klasa liczy tylko dwie odległości.
++// na ziemi jeździec łagodnie objeżdża kogoś na torze, a gdy nie ma miejsca, zwalnia i czeka; w locie i na krawędzi przejazd biegnie zawsze swoim tempem. Daleko od obu miejsc klasa liczy tylko dwie odległości.
+ import * as THREE from 'three';
+ import { CLIPS, rowOf } from './human.js';
+ import { jest, tory } from './nagrania.js';
+@@ -15,6 +15,15 @@
+ const STOI = [MONTAZ + 0.3, MONTAZ + POSTOJ - 0.2], LUZ = 0.72, PRZOD = 1.7; // s: odcinek nagrania odtwarzany na postoju tam i z powrotem; m: wolne miejsce wokół toru; s: na ile naprzód patrzy jeździec
+ const BLATY = ['#d6452f', '#2f6fb0', '#e0a92e', '#3f8f5a', '#8a4fa0', '#e8e2d2', '#c2562b', '#26a3a0', '#b03a5b'];
+ const KLIP = new Map(PRZEJAZDY.map((c) => [c.id, c]));
++// Objazd: przesunięcie w bok od toru prowadzi sprężyna krytyczna (OB.w), a obwiednia wolnego miejsca (`boki` z nagrania) schodzi do zera OB.zapas sekund przed skokiem, krawędzią i postojem.
++const OB = { w: 3.2, tempo: 0.65, zapas: 1.5, wzrok: 3.4, luz: 0.95 }, CELE = [0.4, 0.7, 1, 1.3].flatMap((v) => [v, -v]);
++function bok(id) {
++  const c = KLIP.get(id); if (c.lim) return c; const T = tory(), n = c.n, L = (c.lim = [new Float32Array(n + 1), new Float32Array(n + 1)]), S = (c.st = new Float32Array(2 * n + 2)), o = (i) => (c.row + i) * TOR;
++  for (const s of [0, 1]) { const w = Array.from({ length: n + 1 }, (_, k) => parseInt(c.boki?.[k * 2 + s] ?? '0', 16) / 10); for (let k = n; k >= 0; k--) { let m = w[k]; for (let j = k + 1; j <= n; j++) { const q = (T[o(j)] - T[o(k)]) / 240 - OB.zapas; if (q > 3) break; m = Math.min(m, w[j] + OB.tempo * Math.max(0, q)); } L[s][k] = m; } }
++  let ux = 1, uz = 0; for (let k = 0; k <= n; k++) { const a = o(Math.max(0, k - 3)), b = o(Math.min(n, k + 3)), dx = T[b + 1] - T[a + 1], dz = T[b + 3] - T[a + 3], d = Math.hypot(dx, dz); if (d > 0.05 * MM) { ux = dx / d; uz = dz / d; } S[2 * k] = ux; S[2 * k + 1] = uz; } return c;
++}
++// Krok sprężyny w czasie nagrania; `k` to klatka, z której bierze się obwiednia. [przesunięcie, prędkość]
++const sprez = (b, v, cel, c, k, dt) => { const g = clamp(cel, -c.lim[0][k], c.lim[1][k]), a = OB.w * OB.w * (g - b) - 2 * OB.w * v; v += a * dt; return [b + v * dt, v]; };
+ const { idz, obroc, widac } = Typy.prototype;
+ 
+ // Jedna siatka na wszystkie deski: model gracza scalony w jedną geometrię, a kolor instancji barwi tylko spód blatu.
+@@ -30,7 +39,7 @@
+ export function klatka(id, t, s = {}) {
+   const c = KLIP.get(id), T = tory(), o = (i) => (c.row + i) * TOR; let k = clamp(s.id === id ? s.k : 0, 0, c.n - 1); t = clamp(t, c.od, c.dur) * 240; s.id = id;
+   while (k > 0 && T[o(k)] > t) k--; while (k < c.n - 1 && T[o(k + 1)] <= t) k++; s.k = k;
+-  const a = o(k), b = a + TOR, u = clamp((t - T[a]) / Math.max(1, T[b] - T[a])), w = (i) => lerp(T[a + i], T[b + i], u);
++  const a = o(k), b = a + TOR, u = (s.u = clamp((t - T[a]) / Math.max(1, T[b] - T[a]))), w = (i) => lerp(T[a + i], T[b + i], u);
+   return { wiersz: CLIPS[id].row + 0.5 + k + u, x: w(1) / MM, y: w(2) / MM, z: w(3) / MM, ang: T[a + 4] / 1e4 + wrap((T[b + 4] - T[a + 4]) / 1e4) * u, stan: T[a + 5], d: [w(6) / MM, w(7) / MM, w(8) / MM], q: [w(9), w(10), w(11), w(12)] };
+ }
+ const naZiemi = (id, i) => { const T = tory(), o = (KLIP.get(id).row + i) * TOR; return (T[o + 5] & 3) === 0 && T[o + 2] < 0.03 * MM; };
+@@ -82,11 +91,29 @@
+ 
+   // ---------- jazda ----------
+   zKlatki(m, s, K) { const a = s.a, R = m.R; a.x = R.x + K.x; a.y = K.y; a.z = R.z + K.z; a.ang = K.ang; s.K = K; a.rowA = a.rowB = K.wiersz; a.mix = 0; (s.D ??= { q: new THREE.Quaternion() }).x = R.x + K.d[0]; s.D.y = K.d[1]; s.D.z = R.z + K.d[2]; s.D.q.set(...K.q).normalize(); }
+-  // Czy tor jest wolny od chwili t do bezpiecznego miejsca za najbliższym skokiem albo ślizgiem.
++  // Kto jest w pobliżu: postacie i gracz. Kto się rusza, jest brany tam, gdzie będzie najdalej za 1,2 s.
++  obok(m, s) { const L = [], a0 = s.a, F = this.idlers.sim?.walkers.fright, W = this.idlers.sim?.walkers.me, put = (b, v, ang) => L.push([b.x, b.z, v > 0.3 ? Math.cos(ang) * v : 0, v > 0.3 ? Math.sin(ang) * v : 0]); for (const b of this.pool.actors) if (b.live && b !== a0 && b !== m.kumpel && Math.abs(b.x - a0.x) < 18 && Math.abs(b.z - a0.z) < 18 && Math.abs(b.y - a0.y) < 1.4) put(b, Math.abs(b.p?.v ?? b.v ?? 0), b.ang); if (F?.at && Math.abs((F.at.y || 0) - a0.y) < 1.4) put(F.at, Math.min(W?.v ?? 0, 8), W?.ang ?? 0); return L; }
++  // Czy przejazd z objazdem `cel` mija wszystkich od chwili t: przez OB.wzrok s, a hamowanie patrzy na PRZOD s i do bezpiecznego miejsca za najbliższym skokiem albo ślizgiem. Zwraca czas do przeszkody (s) i najmniejszy odstęp.
++  proba(m, s, t, L, cel, luz) {
++    const c = bok(s.id), T = tory(), o = (i) => (c.row + i) * TOR; let k = s.kl.k ?? 0, kon = t + OB.wzrok, b = s.b ?? 0, v = s.vb ?? 0, t0 = t; const w = { za: 99, twardo: 99 };
++    for (; k <= c.n; k++) {
++      const j = o(k), tk = T[j] / 240; if (!naZiemi(s.id, k)) kon = Math.max(kon, tk + 0.5); if (tk > kon) break; for (; t0 < tk - 1e-4; t0 += 0.04) [b, v] = sprez(b, v, cel, c, k, Math.min(0.04, tk - t0)); const x = m.R.x + T[j + 1] / MM - c.st[2 * k + 1] * b, z = m.R.z + T[j + 3] / MM + c.st[2 * k] * b, za = Math.max(0, tk - t), q = Math.min(za, 1.2);
++      for (const p of L) { const d = Math.min(Math.hypot(p[0] - x, p[1] - z), p[2] || p[3] ? Math.hypot(p[0] + p[2] * q - x, p[1] + p[3] * q - z) : 99); if (d < luz) w.za = Math.min(w.za, za); if (d < LUZ) w.twardo = Math.min(w.twardo, za); }
++    } return w;
++  }
++  // Wybiera objazd i mówi, czy można jechać. Bez nikogo w pobliżu wraca na tor.
+   wolna(m, s, t) {
+-    const c = KLIP.get(s.id), T = tory(), o = (i) => (c.row + i) * TOR, F = this.idlers.sim?.walkers.fright, L = [], a0 = s.a; let k = s.kl.k ?? 0, kon = t + PRZOD; for (const b of this.pool.actors) if (b.live && b !== a0 && b !== m.kumpel && Math.abs(b.x - a0.x) < 16 && Math.abs(b.z - a0.z) < 16 && Math.abs(b.y - a0.y) < 1.4) L.push(b); if (F?.at) L.push(F.at); if (!L.length) return true;
+-    for (; k <= c.n; k++) { const j = o(k), tk = T[j] / 240; if (!naZiemi(s.id, k)) kon = Math.max(kon, tk + 0.5); if (tk > kon) break; const x = m.R.x + T[j + 1] / MM, z = m.R.z + T[j + 3] / MM; for (const b of L) if (Math.abs(b.x - x) < LUZ && Math.abs(b.z - z) < LUZ && Math.hypot(b.x - x, b.z - z) < LUZ) { s.za = tk - t; return false; } } return true;
++    const L = this.obok(m, s); if (!L.length) { s.cel = 0; return true; } const jazda = s.stan === 'jazda', akt = s.cel ?? 0, prosto = this.proba(m, s, t, L, 0, akt ? OB.luz + 0.1 : LUZ); if (prosto.za > 90) { s.cel = 0; return true; }
++    let naj = null; if (jazda || s.stan === 'postoj') for (const c of [akt, ...CELE]) { if (!c) continue; const w = this.proba(m, s, t, L, c, OB.luz), cena = (w.za > 90 ? 0 : 10 - w.za) + Math.abs(c) * 0.5 + Math.abs(c - akt) * 0.6; if (!naj || cena < naj.cena) naj = { c, cena, w }; }
++    let w = prosto; if (naj && (naj.w.za > 90 || naj.w.twardo > prosto.twardo + 0.2)) { s.cel = naj.c; w = naj.w; } else s.cel = 0;
++    s.za = w.twardo; const c = KLIP.get(s.id), T = tory(); let kon = PRZOD; for (let k = s.kl.k ?? 0; k <= c.n; k++) { const tk = T[(c.row + k) * TOR] / 240 - t; if (!naZiemi(s.id, k)) kon = Math.max(kon, tk + 0.5); if (tk > kon) break; } return w.twardo > kon;
+   }
++  // Przesuwa jeźdźca i deskę w bok i skręca ich w stronę ruchu.
++  objazd(s, dt) {
++    const c = bok(s.id), k = s.kl.k ?? 0, u = s.kl.u ?? 0, K = Math.min(k + 1, c.n), a = s.a, r = s.stan === 'jazda' ? ease(s.r) ** 0.5 : 0; for (let h = dt * r; h > 1e-6; h -= 0.02) [s.b, s.vb] = sprez(s.b ?? 0, s.vb ?? 0, s.cel ?? 0, c, k, Math.min(h, 0.02));
++    if (!s.b || Math.abs(s.b) < 1e-4) return; let ux = lerp(c.st[2 * k], c.st[2 * K], u), uz = lerp(c.st[2 * k + 1], c.st[2 * K + 1], u); const d = Math.hypot(ux, uz) || 1, T = tory(), i = (c.row + k) * TOR, v = (Math.hypot(T[i + TOR + 1] - T[i + 1], T[i + TOR + 3] - T[i + 3]) / MM / Math.max(1, T[i + TOR] - T[i])) * 240; ux /= d; uz /= d;
++    const f = (s.kat = lerp(s.kat ?? 0, v > 0.3 ? clamp(Math.atan2(s.vb, v), -0.5, 0.5) : s.kat ?? 0, Math.min(1, dt * 12))), D = s.D, C = Math.cos(f), S = Math.sin(f), dx = D.x - a.x, dz = D.z - a.z; a.x -= uz * s.b; a.z += ux * s.b; a.ang += f; D.x = a.x + dx * C - dz * S; D.z = a.z + dx * S + dz * C; D.q.premultiply(this.q.setFromAxisAngle(OY, -f));
++  }
+   jedzie(m, s, dt, t) {
+     const a = s.a, c = KLIP.get(s.id), x0 = a.x, z0 = a.z; a.turn += -a.turn * Math.min(1, dt * 4); a.nod += -a.nod * Math.min(1, dt * 4); a.twist = 0;
+     if ((s.spr -= dt) < 0 && (s.stan === 'postoj' || s.stan === 'jazda')) { s.spr = 0.15; s.wolno = this.wolna(m, s, s.t); }
+@@ -99,13 +126,13 @@
+     } else if (s.stan === 'gleba') { s.t += dt; if (s.t >= c.dur) { s.lezy = true; s.stan = 'idzie'; this.pieszo(m, s); return; } }
+     else if (s.stan === 'idzie') return this.poDeske(m, s, dt, t);
+     else if (s.stan === 'wsiada') { s.t += dt; s.mig = Math.min(1, s.mig + dt * 4); if (s.t > MONTAZ + 0.2 && s.mig >= 1) { s.stan = 'jazda'; s.gleba = false; s.r = 1; } }
+-    this.zKlatki(m, s, klatka(s.id, s.t, s.kl));
++    this.zKlatki(m, s, klatka(s.id, s.t, s.kl)); if (s.stan === 'jazda' || s.stan === 'postoj') this.objazd(s, dt); else { s.b = s.vb = s.kat = s.cel = 0; }
+     if (s.stan === 'piatka') { const P = CLIPS.tPiatkaA; s.piatka += dt / P.dur; const u = clamp(s.piatka); a.rowB = P.row + 0.5 + u * P.n; a.mix = Math.min(ease(clamp(s.piatka * P.dur * 4)), ease(clamp((1 - u) * P.dur * 4))); if (s.piatka >= 1) s.stan = 'postoj'; }
+-    if (s.stan === 'jazda' && s.r < 0.98 && naZiemi(s.id, s.kl.k)) { a.rowB = klatka(`t_${s.p.trasy[0]}`, (STOI[0] + STOI[1]) / 2 + 0.5 * Math.sin(t)).wiersz; a.mix = ease(1 - s.r); } // zwolnił, bo ktoś stoi na drodze: przestaje się odpychać i stoi na desce
++    if (s.stan === 'jazda' && s.r < 0.98) { a.rowB = klatka(`t_${s.p.trasy[0]}`, (STOI[0] + STOI[1]) / 2 + 0.5 * Math.sin(t)).wiersz; a.mix = ease(1 - s.r); } // zwolnił, bo ktoś stoi na drodze: przestaje się odpychać i stoi na desce
+     if (s.mig < 1 && s.z) this.przejscie(s, dt);
+     a.v = dt > 0 ? Math.hypot(a.x - x0, a.z - z0) / dt : 0; this.zglos(s, m);
+   }
+-  zapamietaj(s) { const a = s.a; return { wiersz: s.K.wiersz, x: a.x, y: a.y, z: a.z, ang: a.ang, D: { x: s.D.x, y: s.D.y, z: s.D.z, q: s.D.q.clone() } }; }
++  zapamietaj(s) { const a = s.a; s.b = s.vb = s.kat = s.cel = 0; return { wiersz: s.K.wiersz, x: a.x, y: a.y, z: a.z, ang: a.ang, D: { x: s.D.x, y: s.D.y, z: s.D.z, q: s.D.q.clone() } }; }
+   // Łagodne przejście między dwoma nagraniami albo między chodem a nagraniem: początek układu i kąt mieszają się tak samo jak kości, więc biodra zostają w miejscu.
+   przejscie(s, dt) { const a = s.a, z = s.z; if (s.stan !== 'wsiada') s.mig = Math.min(1, s.mig + dt * 2.5); const k = ease(s.mig); a.rowB = a.mix > 0.5 ? a.rowB : a.rowA; a.rowA = z.wiersz; a.mix = k; a.x = lerp(z.x, a.x, k); a.y = lerp(z.y, a.y, k); a.z = lerp(z.z, a.z, k); a.ang = z.ang + wrap(a.ang - z.ang) * k; if (z.D) { const D = s.D; D.x = lerp(z.D.x, D.x, k); D.y = lerp(z.D.y, D.y, k); D.z = lerp(z.D.z, D.z, k); this.q.copy(D.q); D.q.copy(z.D.q).slerp(this.q, k); } if (s.mig >= 1) s.z = null; }
+   // Dla pieszych: kto jedzie szybko, ten straszy, a stojący na desce jest zwykłą przeszkodą.
+@@ -126,11 +153,11 @@
+   siedzi(a, dt, t, cel) { this.petla(a, a.nr === 6 && Math.sin(t * 0.11) > 0.2 ? 'sitTalk' : a.nr === 5 && Math.sin(t * 0.083 + 2) > 0.5 ? 'sit' : 'sitLegs', dt, t); this.naKogo(a, cel, dt, 0.25); }
+   // Kolega stoi obok pasa jazdy, patrzy na przejazd i przybija piątkę, gdy trik się udał.
+   kumpel(m, dt, t, cel) { const a = m.kumpel, s = m.jazda.find((q) => q.p.kolega); if (s.stan === 'piatka') { const P = CLIPS.tPiatkaB, u = clamp(s.piatka); a.rowA = rowOf('nWaitB', t / CLIPS.nWaitB.dur + a.shift); a.rowB = P.row + 0.5 + u * P.n; a.mix = Math.min(ease(clamp(s.piatka * P.dur * 4)), ease(clamp((1 - u) * P.dur * 4))); a.k = 1; gaze(a, 0, 0, dt, 0.1); return; } this.petla(a, 'nWaitB', dt, t); this.naKogo(a, cel, dt); }
+-  // Chodzi albo biega tam i z powrotem z deską w ręce, na końcach chwilę stoi. Przed graczem i jadącymi się zatrzymuje.
++  // Chodzi albo biega tam i z powrotem z deską w ręce, na końcach chwilę stoi. Gracza i innych mija bokiem.
+   idzie(m, s, dt, t) {
+     const a = s.a, D = s.D, G = this.idlers.sim?.walkers.fright?.at; if (s.stoi > 0) { s.stoi -= dt; a.v = 0; const c = D[s.i]; obroc.call(this, a, Math.atan2(c[1] - a.z, c[0] - a.x), s.stoi < 2 ? dt : 0); stride(a, dt); if (s.stoi > 2) this.naKogo(a, G, dt); return; }
+-    if (G && Math.abs(G.y - a.y) < 1.5) { const dx = G.x - a.x, dz = G.z - a.z, u = dx * Math.cos(a.ang) + dz * Math.sin(a.ang), w = -dx * Math.sin(a.ang) + dz * Math.cos(a.ang); if (u > 0 && u < 0.9 + a.v * 0.6 && Math.abs(w) < 0.6) { a.v = Math.max(0, a.v - dt * 6); a.x += Math.cos(a.ang) * a.v * dt; a.z += Math.sin(a.ang) * a.v * dt; stride(a, dt); return; } }
+-    const last = s.kier > 0 ? s.i === D.length - 1 : s.i === 0; if (idz.call(this, a, D[s.i], dt, a.pace, last)) { if (last) { s.kier *= -1; s.stoi = 4 + 5 * Math.random(); } s.i += s.kier; }
++    const blisko = (this.lista ??= []); blisko.length = 0; for (const b of this.pool.actors) if (b !== a && b.live && Math.abs(b.x - a.x) < 5 && Math.abs(b.z - a.z) < 5) blisko.push(b); if (G) blisko.push({ x: G.x, y: G.y || 0, z: G.z, live: true }); // gracza mija tak samo jak innych
++    const last = s.kier > 0 ? s.i === D.length - 1 : s.i === 0; if (idz.call({ pool: { actors: blisko } }, a, D[s.i], dt, a.pace, last)) { if (last) { s.kier *= -1; s.stoi = 4 + 5 * Math.random(); } s.i += s.kier; }
+   }
+ }
+ const OY = new THREE.Vector3(0, 1, 0);
+--- a/src/people/skaterzy-dane.js
++++ b/src/people/skaterzy-dane.js
+@@ -1,12 +1,12 @@
+ // Plik generowany: node scripts/skaterzy.mjs. Przejazdy skaterów nagrane z fizyki i postaci gracza; klatki i tory leżą w public/ruchy/skaterzy.bin.
+ export const KLATEK = 2282, MONTAZ = 0.8, POSTOJ = 2.4;
+ export const PRZEJAZDY = [
+-  {"id":"t_rampy","name":"skater: rampy","row":0,"n":322,"od":0,"dur":20.5,"stride":0,"low":0,"rama":"zagroda","udane":[6.68],"biodra":[-0.22,-0.02,-0.4889]},
+-  {"id":"t_pad","name":"skater: pad","row":323,"n":335,"od":0,"dur":19.75,"stride":0,"low":0,"rama":"zagroda","udane":[7.2],"biodra":[-0.22,-0.02,-0.4889]},
+-  {"id":"t_gleba","name":"skater: gleba","row":659,"n":57,"od":6.5,"dur":8.4,"stride":0,"low":0,"rama":"zagroda","udane":[],"biodra":[0,0,0]},
+-  {"id":"t_wraca","name":"skater: wraca","row":717,"n":172,"od":0,"dur":11.767,"stride":0,"low":0,"rama":"zagroda","udane":[],"biodra":[-0.22,-0.02,-0.4889]},
+-  {"id":"t_murek","name":"skater: murek","row":890,"n":550,"od":0,"dur":31.417,"stride":0,"low":0,"rama":"miejscowka","udane":[8.8,8.8,23.22,23.22],"biodra":[-0.22,-0.02,-0.4889]},
+-  {"id":"t_slalom","name":"skater: slalom","row":1441,"n":587,"od":0,"dur":36.917,"stride":0,"low":0,"rama":"miejscowka","udane":[],"biodra":[-0.22,0.02,0.4889]},
++  {"id":"t_rampy","name":"skater: rampy","row":0,"n":322,"od":0,"dur":20.5,"stride":0,"low":0,"rama":"zagroda","udane":[6.68],"biodra":[-0.22,-0.02,-0.4889],"boki":"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e800000000000000000000000000000000000000000000e9eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeae8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e9eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000000000eeeeeeeeeeeeeeee0000000000000000000000"},
++  {"id":"t_pad","name":"skater: pad","row":323,"n":335,"od":0,"dur":19.75,"stride":0,"low":0,"rama":"zagroda","udane":[7.2],"biodra":[-0.22,-0.02,-0.4889],"boki":"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeededededededededededededededededededededededededededededededededededededededededededededededededededededededededededededededededececececececececececececececececececececececececececececececececededeeeeeeeeeeeeeeeeeeeeeee7e7e7e8e9ebedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0000000000000000000000"},
++  {"id":"t_gleba","name":"skater: gleba","row":659,"n":57,"od":6.5,"dur":8.4,"stride":0,"low":0,"rama":"zagroda","udane":[],"biodra":[0,0,0],"boki":"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},
++  {"id":"t_wraca","name":"skater: wraca","row":717,"n":172,"od":0,"dur":11.767,"stride":0,"low":0,"rama":"zagroda","udane":[],"biodra":[-0.22,-0.02,-0.4889],"boki":"00000000000000000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeaebeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000"},
++  {"id":"t_murek","name":"skater: murek","row":890,"n":550,"od":0,"dur":31.417,"stride":0,"low":0,"rama":"miejscowka","udane":[8.8,8.8,23.22,23.22],"biodra":[-0.22,-0.02,-0.4889],"boki":"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeededededededededededededededededededededededededededededededededededededeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedededededededededededededededeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0000000000000000000000"},
++  {"id":"t_slalom","name":"skater: slalom","row":1441,"n":587,"od":0,"dur":36.917,"stride":0,"low":0,"rama":"miejscowka","udane":[],"biodra":[-0.22,0.02,0.4889],"boki":"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0000000000000000000000"},
+   {"id":"tNiesie","name":"idzie z deską","row":2029,"n":28,"dur":1.367,"stride":1.261,"low":29,"reka":true},
+   {"id":"tBiegnie","name":"biegnie z deską","row":2087,"n":28,"dur":0.8,"stride":2.247,"low":29,"reka":true},
+   {"id":"tCzeka","name":"stoi z deską","row":2145,"n":54,"dur":6.7,"stride":0,"low":0,"reka":true},
+--- a/src/people/odskok.js
++++ b/src/people/odskok.js
+@@ -5,7 +5,7 @@
+ import { hash } from './roles.js';
+ 
+ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), HALF = Math.PI / 2, NAMES = ['F', 'R', 'B', 'L'];
+-export const FEAR = { slow: 1.7, time: 1.25, side: 0.34, far: 20, fast: 3.4, wild: 6 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; zasięg; od tych prędkości skok i skok z zachwianiem
++export const FEAR = { slow: 1.7, time: 1.25, side: 0.34, far: 20, fast: 3.4, wild: 6, murek: 0.25, wzrok: 3 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; zasięg; od tych prędkości skok i skok z zachwianiem; dodatkowy zapas, gdy deska jedzie wyżej (murek, schody), bo jeździec się wychyla; z ilu metrów w bok ludzie się oglądają
+ 
+ // Czym człowiek ucieka: zależy od wieku, prędkości deski i rzeczy w ręku; ziarno i czas losują jedną z możliwości.
+ export const pick = (l, u) => l[Math.min(l.length - 1, Math.floor(u * l.length))];
+@@ -24,19 +24,23 @@
+     this.list.length = 0; if (!(dt > 0)) return; const put = (k, x, y, z, on, r) => {
+       const m = this.was.get(k); if (!m) { this.was.set(k, { x, y, z, vx: 0, vz: 0, vy: 0, n: 0 }); return; } const dx = x - m.x, dz = z - m.z, dy = y - m.y, d = Math.hypot(dx, dz); m.x = x; m.y = y; m.z = z; if (!on || d > 25 * dt + 0.6) { m.vx = m.vz = m.vy = 0; m.n = 0; return; } // teleport albo wejście na deskę
+       if (m.n >= 4 && !m.odd && Math.hypot(dx / dt - m.vx, dz / dt - m.vz) > 6) { m.odd = true; if (Math.hypot(m.vx, m.vz) < FEAR.slow) return; } else { m.odd = false; // jednorazowe przestawienie deski to nie prędkość; dwie takie klatki z rzędu już tak
+-      const q = Math.min(1, dt * 14); m.vx += (dx / dt - m.vx) * q; m.vz += (dz / dt - m.vz) * q; m.vy += (dy / dt - m.vy) * q; } const v = Math.hypot(m.vx, m.vz); if (++m.n < 4 || v < FEAR.slow) return; this.list.push({ x, y, z, v, ux: m.vx / v, uz: m.vz / v, vy: m.vy, r });
++      const q = Math.min(1, dt * 14); m.vx += (dx / dt - m.vx) * q; m.vz += (dz / dt - m.vz) * q; m.vy += (dy / dt - m.vy) * q; } const v = Math.hypot(m.vx, m.vz); if (++m.n < 4 || v < FEAR.slow) return; this.list.push({ nr: k, x, y, z, v, ux: m.vx / v, uz: m.vz / v, vy: m.vy, r });
+     };
+     put('gracz', P.x, P.y || 0, P.z, P.board ?? P.v > 0, 0.3); const B = P.loose; if (B) put('deska', B.x, B.y || 0, B.z, !B.rest, 0.1); else this.was.delete('deska'); for (const o of this.goscie) if (o.straszy) put(o.straszy, o.x, o.y || 0, o.z, o.v > FEAR.slow, 0.3);
+   }
+   near(p) { for (const T of this.list) if (Math.abs(p.x - T.x) < FEAR.far && Math.abs(p.z - T.z) < FEAR.far) return true; return false; }
+   // Zagrożenie dla osoby `p` o promieniu `r`: czas do minięcia i położenie w bok od toru (w prawo dodatnio), albo null.
+   risk(T, p, r, more = 0) {
+-    const dx = p.x - T.x, dz = p.z - T.z; if (Math.abs(dx) > FEAR.far || Math.abs(dz) > FEAR.far) return null; const v = (p.v || 0), c = Math.cos(p.ang), s = Math.sin(p.ang), rx = T.ux * T.v - c * v, rz = T.uz * T.v - s * v, w = Math.hypot(rx, rz); if (w < FEAR.slow) return null;
+-    const u = (dx * rx + dz * rz) / w, t = Math.max(0, u - 0.35) / w; if (u < 0.1 || t > FEAR.time + more) return null; const mx = dx + c * v * t, mz = dz + s * v * t, lat = mz * T.ux - mx * T.uz; // miejsce osoby w chwili minięcia względem prostej, po której jedzie deska
+-    if (Math.abs(lat) > r + T.r + FEAR.side + Math.min(0.3, 0.035 * T.v)) return null;
+-    const dy = T.y + (Math.abs(T.vy) > 1 ? T.vy * t - 4.9 * t * t * (T.y > (p.y || 0) + 0.4 ? 1 : 0) : 0) - (p.y || 0); if (dy < -1.4 || dy > 2.1) return null; return { t, lat, T };
++    const dx = p.x - T.x, dz = p.z - T.z; if (Math.abs(dx) > FEAR.far || Math.abs(dz) > FEAR.far) return null; const v = (p.v || 0), c = Math.cos(p.ang), s = Math.sin(p.ang), rx = T.ux * T.v - c * v, rz = T.uz * T.v - s * v, w = Math.hypot(rx, rz); if (w < 0.7) return null; /* idący w tę samą stronę: wolno, ale jednak go dogania */
++    const u = (dx * rx + dz * rz) / w, t = Math.max(0, u - 0.35) / w; if (u < 0.1 || t > FEAR.time + more) return null; const mx = dx + c * v * t, mz = dz + s * v * t, idac = mz * T.ux - mx * T.uz, lat = v ? dz * T.ux - dx * T.uz : idac, /* miejsce osoby względem prostej, po której jedzie deska: w chwili minięcia, gdy idzie dalej, i gdyby teraz stanęła (kto odskakuje, ten staje) */ blisko = !v || t > 0.8 || (lat * idac > 0 && Math.abs(idac) > Math.abs(lat) && Math.abs(lat) > r + T.r + 0.3) /* minął tor z zapasem i odchodzi */ ? Math.abs(idac) : lat * idac < 0 ? 0 : Math.min(Math.abs(lat), Math.abs(idac));
++    if (blisko > r + T.r + FEAR.side + Math.min(0.3, 0.035 * T.v) + (T.y - (p.y || 0) > 0.25 ? FEAR.murek : 0)) return null;
++    const h = T.y - (p.y || 0), dy = Math.abs(T.vy) > 1 ? Math.max(Math.min(h, 0), h + T.vy * t - 4.9 * t * t) : h; // lot: łuk, który kończy się na ziemi, a nie pod nią
++    if (dy < -1.4 || dy > 2.1) return null; return { t, lat, T };
+   }
+ 
++  // Deska, która zaraz minie albo właśnie minęła osobę w zasięgu wzroku: kto nie musi uciekać, ten się choć obejrzy.
++  mija(p) { for (const T of this.list) { const dx = p.x - T.x, dz = p.z - T.z, u = dx * T.ux + dz * T.uz; if (u < T.v * 1.2 && u > -1.5 && Math.abs(dz * T.ux - dx * T.uz) < FEAR.wzrok && Math.abs(T.y - (p.y || 0)) < 2.5) return T; } return null; }
++
+   // ---------- dokąd można odskoczyć ----------
+   floor(p, x, z) { return p.floor ? p.floor(x, z) : p.edge?.low ? this.W.pack.floor({ edge: p.edge }, x, z) : this.W.ground.height(x, z); }
+   // Cała droga sucha, bez ściany, stopnia i słupka. Kto już stoi ciasno, może się od przeszkody oddalać.
+@@ -69,11 +73,12 @@
+   mark(s) { const p = s.host, L = p[s.key], go = L.stage === 'go' && L.d; s.x = go ? L.x1 : p.x; s.z = go ? L.z1 : p.z; s.y = p.y || 0; s.ang = L.ang1; s.gap = p.gap || 0; s.wide = p.wide ?? s.gap; s.r = 0.27 + s.gap / 2; s.go = !!go; this.W.mark(s); }
+   holds() { for (const o of this.goscie) if (o.x < 1e5) this.W.mark(o); this.spots = this.spots.filter((s) => { const L = s.host[s.key]; if (!L || s.host.live === false || (s.key === 'leap' && L.stage !== 'go')) return false; this.mark(s); return true; }); }
+   plan(p, q, r, L) {
+-    const { T, lat } = q, side = Math.abs(lat) < 0.06 ? (hash(p.seed ?? 0.5, 91) < 0.5 ? 1 : -1) : Math.sign(lat), out = Math.atan2(side * T.ux, -side * T.uz), need = r + T.r + 0.5 + Math.min(0.25, T.v * 0.025), cap = LEAP * (p.tall ?? 1) * (p.old ? 0.75 : 1), free = !!LEAPS[L.kind].jump, opts = [];
++    const { T, lat } = q, side = Math.abs(lat) < 0.06 ? (hash(p.seed ?? 0.5, 91) < 0.5 ? 1 : -1) : Math.sign(lat), out = Math.atan2(side * T.ux, -side * T.uz), need = r + T.r + 0.5 + Math.min(0.25, T.v * 0.025) + (T.y - (p.y || 0) > 0.25 ? FEAR.murek : 0), cap = LEAP * (p.tall ?? 1) * (p.old ? 0.75 : 1), free = !!LEAPS[L.kind].jump, opts = [];
+     if (free && !p.gap) for (const a of [0, 0.5, -0.5, 1, -1]) opts.push([out + a, a]); else for (let i = 0; i < 4; i++) opts.push([p.ang + i * HALF, 0, i]);
+-    let best = null, top = -1e9; for (const flip of [false, true]) { if (flip && (best || Math.abs(lat) > 0.42 || q.t < 0.35)) break; // na drugą stronę toru tylko wtedy, gdy po swojej nie ma miejsca
+-      for (const [dir0, off, axis] of opts) { const dir = flip && axis === undefined ? dir0 + Math.PI : dir0, k = Math.cos(wrap(dir - out)) * (flip ? -1 : 1); if (k < 0.4) continue; const want = clamp((need + (flip ? 1 : -1) * Math.abs(lat)) / k, 0.35, cap);
+-        for (const d of [want, want * 0.7, 0.34]) { if (d > want + 1e-6) continue; const x = p.x + Math.cos(dir) * d, z = p.z + Math.sin(dir) * d; if (!this.clear(p, x, z, r)) continue; const got = Math.min(need, (flip ? -1 : 1) * Math.abs(lat) + d * k), sc = got * 3 - d * 0.3 - Math.abs(off) * 0.12; if (sc > top) { top = sc; best = { dir, d, x, z, axis }; } break; } } }
++    let best = null, top = -1e9; for (const [flip, szer] of [[false, 0.4], [true, 0.4], [false, 0.12]]) { if (best) break; if (flip && (Math.abs(lat) > 0.42 || q.t < 0.35)) continue; // na drugą stronę toru tylko wtedy, gdy po swojej nie ma miejsca; na końcu skok prawie wzdłuż toru i krótszy
++      if (szer < 0.4 && free && !p.gap) for (const a of [1.35, -1.35, 0.25, -0.25, 0.75, -0.75]) opts.push([out + a, a]);
++      for (const [dir0, off, axis] of opts) { const dir = flip && axis === undefined ? dir0 + Math.PI : dir0, k = Math.cos(wrap(dir - out)) * (flip ? -1 : 1); if (k < szer) continue; const want = clamp((need + (flip ? 1 : -1) * Math.abs(lat)) / Math.max(k, 0.3), 0.35, cap);
++        for (const d of szer < 0.4 ? [want, want * 0.7, 0.34, 0.22] : [want, want * 0.7, 0.34]) { if (d > want + 1e-6) continue; const x = p.x + Math.cos(dir) * d, z = p.z + Math.sin(dir) * d; if (!this.clear(p, x, z, r)) continue; const got = Math.min(need, (flip ? -1 : 1) * Math.abs(lat) + d * k), sc = got * 3 - d * 0.3 - Math.abs(off) * 0.12; if (sc > top) { top = sc; best = { dir, d, x, z, axis }; } break; } } }
+     return best;
+   }
+ 
+@@ -91,6 +96,11 @@
+     this.aim(p, L, b); this.hold(p, L === p.leap ? 'leap' : 'dodge'); this.stat.leaps++; return true;
+   }
+   stay(p, L, name, T) { Object.assign(L, { stage: 'go', t: 0, name, dur: (STAY[name] ?? 1) / L.rate, d: 0, T: { ...T }, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang }); if (L.act === 'pick' && !p.zgubil) L.act = null; this.stat.duck++; return true; }
++  // Skulił się w miejscu, a deska dalej jedzie prosto na niego (tor się zmienił albo zrobiło się miejsce): próbuje jednak uskoczyć.
++  znowu(p, L, r) {
++    L.nowa = L.t + 0.12; let q = null; for (const T of this.list) { const n = this.risk(T, p, r); if (n && Math.abs(n.lat) < r + T.r + 0.1 && n.t > 0.12 && (!q || n.t < q.t)) q = n; } if (!q) return false;
++    const stary = L.kind; if (STAY[L.kind]) L.kind = p.old ? 'step' : 'hop'; this.own = L.home; const b = this.plan(p, q, r, L); if (!b) { L.kind = stary; return false; } Object.assign(L, { t: 0, T: { ...q.T }, x0: p.x, z0: p.z, ang0: p.ang, ang1: p.ang }); this.aim(p, L, b); this.hold(p, L === p.leap ? 'leap' : 'dodge'); this.stat.leaps++; return true;
++  }
+   aim(p, L, b) {
+     const wall = !p.gap && LEAPS[L.kind].move !== 'drop' && !['tow', 'led', 'cart', 'trip', 'stum'].includes(L.kind) && this.W.sim.blocked(b.x + Math.cos(b.dir) * 0.36, b.z + Math.sin(b.dir) * 0.36, (p.y || 0) + 1.05); if (wall) L.kind = 'wall'; // tuż za nim ściana: opiera się o nią
+     this.turnTo(p, L, b); }
+@@ -104,9 +114,10 @@
+   step(p, key, dt, r, o = {}) {
+     let L = p[key]; if (!L) { if (!this.list.length) return false; let q = null; for (const T of this.list) { const n = this.risk(T, p, r); if (n && (!q || n.t < q.t)) q = n; } if (!q || (p.scared > this.t && q.t > 0.6)) return false; L = this.start(p, key, q, o, r); }
+     L.t += dt; if (L.stage === 'wait') { if (L.t < L.wait) return false; if (!this.launch(p, L, r)) { if (p.zgubil) { L.stage = 'after'; L.t = 0; L.act = 'pick'; return true; } if (L.hx === undefined) { p[key] = null; return false; } L.stage = 'after'; L.t = L.calm + 0.3; L.act = null; return true; } }
++    if (L.stage === 'go' && !L.d && !L.sits && !L.back && L.t > 0.18 && L.t > (L.nowa ?? 0) && !p.zgubil && this.znowu(p, L, r)) return true;
+     if (L.stage === 'go') { this.pose(p, L); if (L.t < L.dur) return true; L.stage = 'after'; L.t = L.back ? L.calm + 0.5 : 0; if (L.back) return true; p.scared = this.t + 1; return true; }
+     // Po odskoku stoi chwilę i patrzy za deską; nowe zagrożenie zaczyna wszystko od nowa.
+-    if (L.t > 0.15) for (const T of this.list) { const q = this.risk(T, p, r); if (q && q.t < 0.8 && L.t > (L.d ? 0.15 : 0.6)) { const H = L.home && [L.hx ?? L.x0, L.hz ?? L.z0, L.ha ?? L.ang0]; L = this.start(p, key, q, o, r); if (L.kind !== 'vault') L.wait *= 0.5; if (H) [L.hx, L.hz, L.ha] = H; if (p.zgubil && !this.launch(p, L, r)) { L.stage = 'after'; L.t = 0; L.act = 'pick'; } return true; } }
++    if (L.t > 0.15) for (const T of this.list) { const q = this.risk(T, p, r); if (q && q.t < (L.d || L.t > 0.6 ? 0.8 : 0.5) && L.t > 0.15) { const H = L.home && [L.hx ?? L.x0, L.hz ?? L.z0, L.ha ?? L.ang0]; L = this.start(p, key, q, o, r); if (L.kind !== 'vault') L.wait *= 0.5; if (H) [L.hx, L.hz, L.ha] = H; if (p.zgubil && !this.launch(p, L, r)) { L.stage = 'after'; L.t = 0; L.act = 'pick'; } return true; } }
+     if (L.t < L.calm + (L.act === 'pick' ? 1.7 : L.act ? 1.3 : 0) + (L.home ? 0.8 : 0)) return true; if (!L.home || !(L.d || L.hx !== undefined)) { p[key] = null; return !!L.home; }
+     // Powrót na swoje miejsce: krok wzdłuż ciała i krok w bok (stopy bez ślizgania), na końcu obrót do dawnego kierunku.
+     L.hx ??= L.x0; L.hz ??= L.z0; L.ha ??= L.ang0; const dx = L.hx - p.x, dz = L.hz - p.z, d = Math.hypot(dx, dz), gone = Math.abs(p.x - this.at.x) + Math.abs(p.z - this.at.z) > 150; if (gone) { p.x = L.hx; p.z = L.hz; p.ang = L.ha; p[key] = null; return true; }
+--- a/src/people/odskok-widok.js
++++ b/src/people/odskok-widok.js
+@@ -6,7 +6,7 @@
+ 
+ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (k) => k * k * (3 - 2 * k), IN = 0.08, OUT = 0.28;
+ const FACE = { laugh: [0, 1, 0.5], clap: [0, 1, 0.15], phew: [1, 0, 0.3], gape: [1, 0, 0.35], pick: [1, 0, 0], shoo: [-1, 0, 0.3] }; // brwi, uśmiech, usta przy geście
+-const FIXED = /^(lotus|lean|hug|lie|guitar|barista|ride|scoot|drive|car)/;
++const FIXED = /^(lotus|lean|lie|guitar|barista|ride|scoot|drive|car)/, SLEPI = /^(lie|ride|scoot|drive|car|sitDoze|barista)/; // SLEPI: nie obejrzą się nawet za deską
+ 
+ // Klatki jednej postaci. (x, z, ang) ustawia wołający; `rest` = ruch, z którego przyszła i do którego wraca, `rate` = jego tempo (dur · rate).
+ export function leapPose(a, L, dt, t, at, rest, rate = 1, name = L.name) {
+@@ -32,11 +32,15 @@
+ export function startle(pool, F, dt, t, hosts) {
+   F.still.length = 0; if (!F.list.length && !pool.startled) return; pool.startled = 0; const P = F.at;
+   for (const a of pool.actors) if (a.dodge !== undefined && a.live && !a.inside && (a.dodge || F.near(a) || (Math.abs(a.x - P.x) < 20 && Math.abs(a.z - P.z) < 20))) { a.r = 0.25; F.still.push(a); if (a.dodge) pool.startled++; }
++  if (F.list.length) for (const a of pool.actors) if (a.live && !a.inside && Math.abs(a.x - P.x) < 16 && Math.abs(a.z - P.z) < 16 && !SLEPI.test(a.clip)) { const L = a.p?.leap ?? a.dodge; if (L && L.stage !== 'wait') continue; const T = F.mija(a); if (T) a.zerka = [t + 0.9, T]; } // odskakujący i tak patrzą
++  for (const a of pool.actors) if (a.zerka) { const [do_, T] = a.zerka, L = a.p?.leap ?? a.dodge; if (t > do_ || !a.live || (L && L.stage !== 'wait')) { a.zerka = null; continue; } pool.startled++; const g = T.nr === 'gracz' ? P : T, w = -wrap(Math.atan2(g.z - a.z, g.x - a.x) - a.ang); if (Math.abs(w) < 2.3) gaze(a, w, 0.05, dt * 3, 0.35); } // `gaze` prowadzącego ciągnie z powrotem, więc spojrzenie samo łagodnie wraca
+   for (const a of F.still) {
+     const c = a.dodge ? a.rest : a.clip; if (!c || FIXED.test(c)) continue; if (a.y < -1) { const l = underground().levels; a.floor = (x, z) => l.floor(x, z, a.y + 0.45); } else a.floor = null;
+     if (!a.dodge) { if (!a.wlasny) { a.rest = CLIPS[c]?.low ? 'idle' : a.play ? a.play.own : c; a.v = 0; } a.age = a.who?.age; a.old = a.age > 0.74; }
+     const sits = /^sit/.test(a.rest), on = F.step(a, 'dodge', dt, 0.27, { home: true, sits, led: a.grip === 8 }), L = a.dodge; if (L) pool.startled++; if (!L || L.stage === 'wait') { if (on) { a.play = null; a.clip = a.rest; a.rowA = a.rowB = rowOf(a.rest, t / (CLIPS[a.rest].dur * L_RATE(a)) + a.shift); a.mix = 0; } continue; }
+-    const x = a.x, z = a.z; leapPose(a, L, dt, t, P, a.rest, L_RATE(a)); if (L.stage === 'go' && L.d) L.view = [L.ox, L.oz]; else L.view = null; if (a.grip === 8) for (const h of hosts) if (h.spot === a.spot) { h.x = x; h.z = z; h.ang = a.ang; }
++    const x = a.x, z = a.z; leapPose(a, L, dt, t, P, a.rest, L_RATE(a)); if (L.stage === 'go' && L.d) L.view = [L.ox, L.oz]; else L.view = null; if (a.rest === 'hug') objeci(pool, F, a, L); if (a.grip === 8) for (const h of hosts) if (h.spot === a.spot) { h.x = x; h.z = z; h.ang = a.ang; }
+   }
+ }
+ const L_RATE = (a) => 0.9 + 0.2 * (((a.shift % 1) + 1) % 1);
++// Kto stoi w objęciach z kimś, kto właśnie odskoczył, puszcza go i czeka, aż wróci.
++function objeci(pool, F, a, L) { if (L.stage !== 'go' || L.back) return; for (const b of F.still) if (b !== a && !b.dodge && b.clip === 'hug' && Math.hypot(b.x - L.x0, b.z - L.z0) < 0.8) { b.rest = 'hug'; b.age = b.who?.age; b.old = b.age > 0.74; b.v = 0; const M = F.start(b, 'dodge', { T: L.T, lat: 0.6, t: 0.3 }, { home: true }); F.stay(b, M, 'flinch', L.T); M.calm = 3; M.act = null; } }
+--- a/scripts/skaterzy.mjs
++++ b/scripts/skaterzy.mjs
+@@ -1,6 +1,7 @@
+ // Nagrywa przejazdy innych skaterów: bot steruje prawdziwą fizyką gracza (src/skate/skater.js) po prawdziwych kolizjach miasta, a pozę liczy Rider gracza.
+ //   node scripts/skaterzy.mjs            zapisuje public/ruchy/skaterzy.bin i src/people/skaterzy-dane.js
+ //   node scripts/skaterzy.mjs --probuj   tylko wypisuje przebieg, bez zapisu
++//   node scripts/skaterzy.mjs --pobocza  liczy od nowa tylko wolne miejsce po bokach torów (po zmianie kolizji), bez nagrywania
+ // W grze tłum odtwarza te klatki (src/people/skaterzy.js), więc nie ma drugiego silnika jazdy. Uruchom ponownie po zmianie src/skate, Zagrody albo miejscówki.
+ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+ import { applyLandmarks } from '../src/landmarks/registry.js'; import { CollisionWorld } from '../src/player/collision.js'; import { cityEdges } from '../src/skate/edges.js'; import { Kerbs } from '../src/skate/kerbs.js';
+@@ -8,10 +9,23 @@
+ import { solve, app, J, euler, cross, norm, add, sub } from '../src/people/rig.js'; import { packPose, readPose, angles, POSE } from '../src/people/nagrania-format.js';
+ import { ramy, TOR, MM, PLAN, ROLKA, LOT, GLEBA, PCHA } from '../src/people/skaterzy-spis.js'; import { NAGRANIA, WIERSZE } from '../src/people/nagrania-spis.js'; import * as THREE from 'three';
+ 
++import { Places } from '../src/audio-places.js';
+ const ROOT = new URL('../', import.meta.url).pathname, PROBA = process.argv.includes('--probuj'), DT = 1 / 60, clamp = (v, a = -1, b = 1) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+ globalThis.location ??= { search: '' };
+ const city = applyLandmarks(JSON.parse(readFileSync(`${ROOT}public/data/city.json`))), W = CollisionWorld.fromCity(city), kerbs = new Kerbs(city.tiles), edges = cityEdges(city, W, kerbs), RAMY = ramy(city);
+ 
++// ---------- pobocza ----------
++// Ile miejsca jest po lewej i po prawej stronie toru (dm, cyfry szesnastkowe, dwie na klatkę), żeby jeździec mógł kogoś objechać. Zero tam, gdzie tor musi być dokładny: w locie, na krawędzi, na rampie i przy postoju.
++const miejsca = new Places(city), MAX = 14;
++function pobocza(c, R) {
++  const F = RAMY[c.rama], P = Array.from({ length: c.n + 1 }, (_, k) => { const r = R(c.row + k); return { t: r[0] / 240, x: F.x + r[1] / MM, y: r[2] / MM, z: F.z + r[3] / MM, st: r[5] & 3 }; }); let out = '';
++  P.forEach((p, k) => {
++    const a = P[Math.max(0, k - 2)], b = P[Math.min(c.n, k + 2)], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), v = d / Math.max(0.01, b.t - a.t); if (p.st || p.y > 0.03 || v < 0.7) { out += '00'; return; }
++    const co = miejsca.at(p.x, p.z), h = kerbs.height(p.x, p.z); for (const s of [-1, 1]) { let w = 0; for (let q = 1; q <= MAX; q++) { const x = p.x - (dz / d) * s * q * 0.1, z = p.z + (dx / d) * s * q * 0.1, tu = miejsca.at(x, z); if (W.hits(x, z, 0.02, 0.3, 1.7, 0, 0.05) || Math.abs(W.floor(x, z, 0.05) - p.y) > 0.03 || Math.abs(kerbs.height(x, z) - h) > 0.01 || ((tu === 'trawa' || tu === 'asfalt' || tu === 'szyna') && tu !== co)) break; w = q; } out += Math.max(0, w).toString(16); }
++  }); return out;
++}
++const zapiszDane = (spis, klatek) => writeFileSync(`${ROOT}src/people/skaterzy-dane.js`, `// Plik generowany: node scripts/skaterzy.mjs. Przejazdy skaterów nagrane z fizyki i postaci gracza; klatki i tory leżą w public/ruchy/skaterzy.bin.\nexport const KLATEK = ${klatek}, MONTAZ = ${MONTAZ}, POSTOJ = ${POSTOJ};\nexport const PRZEJAZDY = [\n${spis.map((c) => `  ${JSON.stringify(c)},`).join('\n')}\n];\n`);
++
+ // ---------- kości → poza ----------
+ const kol = (d, o) => [[d[o], d[o + 4], d[o + 8]], [d[o + 1], d[o + 5], d[o + 9]], [d[o + 2], d[o + 6], d[o + 10]]], tr = (d, o) => [d[o + 3], d[o + 7], d[o + 11]], T = (M) => [0, 1, 2].map((i) => M.map((c) => c[i])), mm = (A, B) => B.map((c) => app(A, c));
+ // d: 16 macierzy z solve(), G: macierz three.js, która stawia postać w układzie aktora (x przód, z prawo).
+@@ -44,6 +58,7 @@
+   hamuj() { this.az(() => this.s.v < 0.06, () => ({ back: 1, side: 0 }), 5); this.czekaj(0.8); }
+ }
+ const MONTAZ = 0.8, POSTOJ = 2.4; // s: wejście na deskę od strony pięt, potem spokojne stanie
++if (process.argv.includes('--pobocza')) { const D = await import('../src/people/skaterzy-dane.js'), b = readFileSync(`${ROOT}public/ruchy/skaterzy.bin`), T = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), L = D.PRZEJAZDY.map((c) => (c.rama ? { ...c, boki: pobocza(c, (r) => T.subarray(D.KLATEK * POSE + r * TOR)) } : c)); zapiszDane(L, D.KLATEK); for (const c of L) if (c.boki) { const w = [...c.boki].map((q) => parseInt(q, 16)); console.log(c.id, `klatek z miejscem po którejś stronie: ${Math.round((100 * w.filter((q, k) => k % 2 === 0 && Math.max(q, w[k + 1]) >= 8).length) / (w.length / 2))}%`); } process.exit(0); }
+ const balans = (s) => { const q = s.bal + s.balV * 0.35; return q > 0.02 ? -1 : q < -0.02 ? 1 : 0; };
+ // Każdy przejazd zaczyna się postojem (gra odtwarza go tam i z powrotem), a kończy w tym samym miejscu, chyba że ma `dalej`.
+ const ZIARNO = +(process.argv.find((a) => a.startsWith('--ziarno='))?.slice(9) ?? 499955); // ziarno, przy którym deska po glebie staje na kółkach; szuka go --szukaj;
+@@ -145,4 +160,4 @@
+ // Kontrola zapisu: poza po spakowaniu ma te same stawy co Rider.
+ { let naj = 0, gdzie = ''; const o = new Float32Array(192); let r = 0; for (const w of wynik) for (const k of klatki(w)) { solve(readPose(A, r++ * POSE), o); const G = k.G.elements; for (const [i, p] of [[3, [0, 1.6, 0]], [8, [0, J.wristY, -J.shoulderZ]], [9, [0, J.wristY, J.shoulderZ]], [14, [0, J.ankleY, -J.hipZ]], [15, [0, J.ankleY, J.hipZ]], [12, [0, J.kneeY, -J.hipZ]], [6, [0, J.elbowY, -J.shoulderZ]]]) { const M = (d) => add(app(kol(d, i * 12), p), tr(d, i * 12)), a = M(o), b0 = M(k.kosci), b = add(app([[G[0], G[1], G[2]], [G[4], G[5], G[6]], [G[8], G[9], G[10]]], b0), [G[12], G[13], G[14]]), d = Math.hypot(...sub(a, b)); if (d > naj) { naj = d; gdzie = `${w.id} ${k.t.toFixed(2)} s, kość ${i}`; } } } console.log(`${naj < 0.05 ? 'OK  ' : 'BŁĄD'} zapis kości: największa różnica ${(naj * 100).toFixed(1)} cm (${gdzie})`); if (naj >= 0.05) process.exitCode = 1; }
+ console.log(`klatek ${poza.length}, plik ${(A.byteLength / 1024).toFixed(0)} kB, wolne miejsce w kolumnie: ${8182 - WIERSZE - poza.length} wierszy`);
+-if (!PROBA && !process.exitCode) { mkdirSync(`${ROOT}public/ruchy`, { recursive: true }); writeFileSync(`${ROOT}public/ruchy/skaterzy.bin`, Buffer.from(A.buffer)); writeFileSync(`${ROOT}src/people/skaterzy-dane.js`, `// Plik generowany: node scripts/skaterzy.mjs. Przejazdy skaterów nagrane z fizyki i postaci gracza; klatki i tory leżą w public/ruchy/skaterzy.bin.\nexport const KLATEK = ${poza.length}, MONTAZ = ${MONTAZ}, POSTOJ = ${POSTOJ};\nexport const PRZEJAZDY = [\n${spis.map((c) => `  ${JSON.stringify(c)},`).join('\n')}\n];\n`); }
++if (!PROBA && !process.exitCode) { mkdirSync(`${ROOT}public/ruchy`, { recursive: true }); writeFileSync(`${ROOT}public/ruchy/skaterzy.bin`, Buffer.from(A.buffer)); for (const c of spis) if (c.rama) c.boki = pobocza(c, (r) => A.subarray(poza.length * POSE + r * TOR)); zapiszDane(spis, poza.length); }
+--- a/scripts/skaterzy-test.mjs
++++ b/scripts/skaterzy-test.mjs
+@@ -33,19 +33,20 @@
+   Object.assign(C, { x: M.x - 8, z: M.z + 10 }); V.krok(DT, 49.9, C); const was = new Map(); let stoj = null; const stany = new Map();
+   try { for (let i = 0; i < 60 * 420; i++) {
+     const t = 50 + i * DT, co = Math.floor(t / 20) % 4, zi = V.miejsca.find((q) => q.id === m), jazda = zi?.jazda ?? [], cel = jazda[Math.floor(t / 80) % 2]; U.uTime.value = t; const P = { x: M.x + 60, z: M.z + 60, y: 0, v: 0, board: false };
+-    if (cel && co === 1) { stoj ??= (() => { const L = slad[cel.id] ?? slad.t_pad, [x, z] = L[Math.floor(L.length * 0.42)]; return { x, z, od: t }; })(); P.x = stoj.x; P.z = stoj.z; } else stoj = null; // staje na torze
++if (cel && co === 1) { if (!stoj && cel.stan === 'jazda' && slad[cel.id]) { const L = slad[cel.id], [x, z] = L[Math.min(L.length - 1, Math.floor((cel.t + 2.6 + ((r.postaw = (r.postaw ?? 0) + 1) % 5) * 0.8) / 0.05))]; stoj = { x, z, od: t }; } if (stoj) { P.x = stoj.x; P.z = stoj.z; if (t > stoj.od + 9) stoj = null; } } else stoj = null; // staje na torze
+     if (cel && co === 2) { P.x = cel.a.x + Math.cos(t) * 3; P.z = cel.a.z + Math.sin(t) * 3; P.v = 3; P.board = true; } if (co === 3) { const [x, z] = M.swiat(((t % 20) - 10) * 4, m === 'zagroda' ? 5.2 : -8.8); P.x = x; P.z = z; P.v = 4; P.board = true; }
+     F.begin(DT, P); V.krok(DT, t, C); startle(pool, F, DT, t, []);
+     for (const a of pool.actors) {
+       if (![a.x, a.y, a.z, a.ang, a.rowA, a.rowB, a.mix, a.tall].every(Number.isFinite)) throw new Error(`NaN nr ${a.nr} ${t.toFixed(1)}`); const s = jazda.find((q) => q.a === a), st = s?.stan ?? 'x', b = staw(a, ...BIODRA), f = STOPY.map((q) => staw(a, ...q)), p = was.get(a);
+       if (p) { const d = dist(b, p.b); if (d > r.biodra) { r.biodra = d; r.gdzie = `nr ${a.nr} ${st} ${s?.id ?? ''} ${(s?.t ?? t).toFixed(2)}`; } if (!s || st === 'idzie' || st === 'piatka' || st === 'postoj') { const j = f[0][1] < f[1][1] ? 0 : 1, sl = Math.max(f[j][1], p.f[j][1]) > J.ankleY + (a.nr === 9 ? 0.012 : 0.02) ? 0 : Math.hypot(f[j][0] - p.f[j][0], f[j][2] - p.f[j][2]) / DT; /* tylko stopa oparta o ziemię */ r.razem++; if (process.env.STOPY && sl > 0.45 && i % 7 === 0) console.log(`  nr ${a.nr} ${st} t ${t.toFixed(2)} ${sl.toFixed(2)} v ${a.v.toFixed(2)} gait ${a.gait.toFixed(2)} y ${f[j][1].toFixed(3)} mix ${a.mix.toFixed(2)}`); if (sl > 0.45) r.zla++; if (sl > r.stopa) { r.stopa = sl; r.gdzieS = `nr ${a.nr} ${st} t ${(s?.t ?? t).toFixed(2)}`; } } }
+-      was.set(a, { b, f }); if (s) { const D = s.D, q = r.d?.get(a); (r.d ??= new Map()).set(a, [D.x, D.y, D.z]); if (q) r.deska = Math.max(r.deska, dist(q, [D.x, D.y, D.z])); if (a.v > 0.3) s.ruszal = t; if (s.stan === 'jazda' && stoj && s.ruszal > stoj.od + 1.7 && s.r < 0.02) { r.stoi++; const d = Math.hypot(P.x - a.x, P.z - a.z); r.gracz = Math.min(r.gracz, d); } if (s.stan === 'jazda' && stoj && t > stoj.od + 2.5 && s.a.v > 1 && stany.get(a) === 'jazda' && Math.hypot(P.x - a.x, P.z - a.z) < 0.4 && a.y < 0.02) r.wpadl = (r.wpadl ?? 0) + 1; if (stany.get(a) !== st) { if (st === 'gleba') r.gleby++; if (st === 'jazda') r.przejazdy++; if (st === 'piatka') r.piatki++; } stany.set(a, st); r.stany.add(st); }
++      if (a.live && a.y < 0.02 && (!s || s.stan === 'jazda')) { if (w.hits(a.x, a.z, 0.32, 0.14, 1.3)) { r.sciana = (r.sciana ?? 0) + 1; r.gdzieW = `nr ${a.nr} ${s?.id ?? ''} ${(s?.t ?? t).toFixed(1)} bok ${(s?.b ?? a.bok).toFixed(2)}`; } const v = p ? dist([a.x, 0, a.z], p.q) / DT : 0; if (stoj && t > stoj.od + 2.5 && v > 0.8) { const d = Math.hypot(P.x - a.x, P.z - a.z); if (d < 1.6) { r.mija = Math.min(r.mija ?? 9, d); (r.obj ??= new Set()).add(`${a.nr} ${r.postaw}`); } } if (s) r.bok = Math.max(r.bok ?? 0, Math.abs(s.b ?? 0)); }
++      was.set(a, { b, f, q: [a.x, 0, a.z] }); if (s) { const D = s.D, q = r.d?.get(a); (r.d ??= new Map()).set(a, [D.x, D.y, D.z]); if (q) r.deska = Math.max(r.deska, dist(q, [D.x, D.y, D.z])); if (a.v > 0.3) s.ruszal = t; if (s.stan === 'jazda' && stoj && s.ruszal > stoj.od + 1.7 && s.r < 0.02) { r.stoi++; const d = Math.hypot(P.x - a.x, P.z - a.z); r.gracz = Math.min(r.gracz, d); } if (s.stan === 'jazda' && stoj && t > stoj.od + 2.5 && s.a.v > 1 && stany.get(a) === 'jazda' && Math.hypot(P.x - a.x, P.z - a.z) < 0.4 && a.y < 0.02) r.wpadl = (r.wpadl ?? 0) + 1; if (stany.get(a) !== st) { if (st === 'gleba') r.gleby++; if (st === 'jazda') r.przejazdy++; if (st === 'piatka') r.piatki++; } stany.set(a, st); r.stany.add(st); }
+     }
+     if (zi?.kumpel) { const s = jazda.find((q) => q.p.kolega); if (s.stan === 'piatka') r.dlonie = Math.min(r.dlonie, dist(staw(s.a, ...DLON), staw(zi.kumpel, ...DLON))); }
+     for (const a of pool.actors) for (const b of pool.actors) if (a !== b && a.nr < b.nr) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d < r.obok) { r.obok = d; r.kto = `${a.nr} i ${b.nr}`; } }
+   } } catch (e) { r.blad = e.stack.split('\n').slice(0, 3).join(' '); }
+   const Z = m === 'zagroda'; wynik(!r.blad && r.przejazdy >= 8, `${m}: ${pool.actors.length} osób, przejazdów ${r.przejazdy}, stany ${[...r.stany].join(' ')}`, r.blad); wynik(r.biodra < 0.13, `${m}: największy ruch bioder w klatce ${(r.biodra * 100).toFixed(1)} cm (${r.gdzie}), deski ${(r.deska * 100).toFixed(1)} cm`); wynik(r.deska < 0.16, `${m}: deska nie przeskakuje`);
+-  wynik(r.zla / r.razem < 0.025, /* zostają ruszanie i stawanie: to samo przejście mają wszyscy piesi */ `${m}: stopa podporowa szybciej niż 0,45 m/s w ${((100 * r.zla) / r.razem).toFixed(2)}% klatek, najwięcej ${r.stopa.toFixed(2)} (${r.gdzieS})`); wynik(!r.wpadl && r.stoi > 60 && r.gracz > 0.5, `${m}: przed graczem na torze czeka (${(r.stoi / 60).toFixed(0)} s, najbliżej ${r.gracz.toFixed(2)} m), wjechał ${r.wpadl ?? 0}`); wynik(r.obok > 0.5, `${m}: skaterzy między sobą najbliżej ${r.obok.toFixed(2)} m (nr ${r.kto})`);
++  wynik(r.zla / r.razem < 0.025, /* zostają ruszanie i stawanie: to samo przejście mają wszyscy piesi */ `${m}: stopa podporowa szybciej niż 0,45 m/s w ${((100 * r.zla) / r.razem).toFixed(2)}% klatek, najwięcej ${r.stopa.toFixed(2)} (${r.gdzieS})`); wynik(!r.sciana, `${m}: objeżdżając i mijając nikt nie wjeżdża w ścianę (${r.sciana ?? 0} ${r.gdzieW ?? ''})`); wynik((r.obj?.size ?? 0) >= 3 && r.mija > 0.6, `${m}: gracza stojącego na drodze minęli bokiem ${r.obj?.size ?? 0} razy, najbliżej ${(r.mija ?? 9).toFixed(2)} m, największy objazd ${(r.bok ?? 0).toFixed(2)} m`); wynik(!r.wpadl && r.gracz > 0.5, `${m}: przed graczem na torze czeka (${(r.stoi / 60).toFixed(0)} s, najbliżej ${r.gracz.toFixed(2)} m), wjechał ${r.wpadl ?? 0}`); wynik(r.obok > 0.5, `${m}: skaterzy między sobą najbliżej ${r.obok.toFixed(2)} m (nr ${r.kto})`);
+   if (Z) { wynik(r.piatki > 0 && r.dlonie < 0.09, `piątek ${r.piatki}, dłonie spotykają się na ${(r.dlonie * 100).toFixed(1)} cm`); wynik(r.gleby > 0 && ['gleba', 'idzie', 'wsiada'].every((s) => r.stany.has(s)), `gleb ${r.gleby}, po każdej wstaje, idzie po deskę i odjeżdża`); }
+   Object.assign(C, { x: M.x + 9000 }); V.krok(DT, 900, C); wynik(pool.actors.every((a) => !a.live) && !F.goscie.length && !V.siatka.visible, `${m}: po odejściu gracza znika bez śladu`);
+ }
+--- /dev/null
++++ b/scripts/murek-test.mjs
+@@ -0,0 +1,26 @@
++// Ślizg po murku obok ludzi: node scripts/murek-test.mjs. Gracz przejeżdża wszystkie krawędzie, przy których ktoś stoi w stałym miejscu (także pod Pałacem, zgłoszenie z 25.12.2026).
++// Kto jest tuż przy torze, ma się odsunąć albo choć skulić, a reszta w zasięgu wzroku obejrzeć się za deską. Pilnuje też przeskoków ciała i powrotu na miejsce.
++import { readFileSync } from 'node:fs'; globalThis.location ??= { search: '' }; const K = new URL('../', import.meta.url).pathname;
++const { Traffic } = await import('../src/traffic/traffic.js'), { planScenes } = await import('../src/people/scenes.js'), { CollisionWorld } = await import('../src/player/collision.js'), { applyLandmarks } = await import('../src/landmarks/registry.js'), { cityEdges } = await import('../src/skate/edges.js'), { CLIPS, rowOf } = await import('../src/people/human.js'), { startle } = await import('../src/people/odskok-widok.js'), { gaze } = await import('../src/people/rozmowa.js');
++let zle = 0; const DT = 1 / 60, wynik = (ok, ...t) => { if (!ok) zle++; console.log(ok ? 'OK  ' : 'BŁĄD', ...t); }, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
++const city = applyLandmarks(JSON.parse(readFileSync(K + 'public/data/city.json'))), w = CollisionWorld.fromCity(city), T = new Traffic(city, { blocked: (x, z, y = 0) => w.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => w.hits(x, z, y + 0.4, r, 1) }), plan = planScenes(city, w, T.walkers.board.stops), F = T.walkers.fright;
++T.walkers.pack.settle(plan.spots); for (const s of plan.spots) if (s.y > -0.5) T.walkers.post(s.x, s.z, 0.55);
++const PALAC = { ax: -70.7, az: 129.8, bx: -74, bz: 121.1, y: 0.5, nazwa: 'pod Pałacem' };
++const bok = (e, s) => { const L = Math.hypot(e.bx - e.ax, e.bz - e.az), ux = (e.bx - e.ax) / L, uz = (e.bz - e.az) / L, dx = s.x - e.ax, dz = s.z - e.az, u = dx * ux + dz * uz; return u > 0.5 && u < L - 0.5 ? Math.abs(dz * ux - dx * uz) : 99; };
++const stoi = plan.spots.filter((s) => !/^(lie|barista|guitar|akordeon|mowa|plakat|transparent)/.test(s.clip) && CLIPS[s.clip]), E = [PALAC, ...cityEdges(city, w).filter((e) => e.y > 0.25 && e.y < 0.9 && Math.hypot(e.bx - e.ax, e.bz - e.az) > 3 && stoi.some((s) => !/^sit|^lotus/.test(s.clip) && Math.abs(s.y) < 0.3 && bok(e, s) < 1.5))].slice(0, 60);
++const n = { osob: 0, tuz: 0, odskok: 0, skul: 0, nic: 0, patrzy: 0, wzrok: 0, skok: 0, dom: 0, blisko: 0 }, gdzie = [];
++for (const e of E) for (const v of [1.9, 5, 8]) {
++  const L = Math.hypot(e.bx - e.ax, e.bz - e.az), ux = (e.bx - e.ax) / L, uz = (e.bz - e.az) / L, ludzie = stoi.filter((s) => Math.abs(s.y) < 0.6 && Math.abs(s.x - (e.ax + e.bx) / 2) < L / 2 + 6 && Math.abs(s.z - (e.az + e.bz) / 2) < L / 2 + 6), pool = { startled: 0, actors: ludzie.map((s) => ({ live: true, spot: s, x: s.x, y: s.y, z: s.z, ang: s.ang, clip: s.clip, rest: s.clip, shift: s.seed * 7, tall: 1, who: { age: 0.3 + 0.5 * s.seed }, dodge: null, turn: 0, twist: 0, nod: 0, mix: 0, rowA: rowOf(s.clip, 0), rowB: rowOf(s.clip, 0), grip: 0 })) }, st = new Map(pool.actors.map((a) => [a, { min: 9, d: bok(e, a.spot), byl: '', patrz: 9 }]));
++  F.was.clear(); F.t += 100; for (let i = 0; i < 60 * (12 / v + L / v + 9); i++) {
++    const d = Math.min(-6 + v * i * DT, L + 6), x = e.ax + ux * d, z = e.az + uz * d, me = { x, z, y: d > 0 && d < L ? e.y : 0, board: true, v: d < L + 6 ? v : 0 }; F.begin(DT, me); for (const a of pool.actors) if (!a.dodge || a.dodge.stage === 'wait') gaze(a, 0, 0, DT, 0.2); const was = pool.actors.map((a) => [a.x, a.z]); startle(pool, F, DT, i * DT, []); F.holds();
++    pool.actors.forEach((a, j) => { const s = st.get(a), g = Math.hypot(a.x - x, a.z - z); if (d < L) s.min = Math.min(s.min, g); if (Math.hypot(a.x - was[j][0], a.z - was[j][1]) > 0.16) n.skok++; const k = a.dodge; if (k && k.stage === 'go' && !k.back) s.byl = k.d ? 'odskok' : s.byl || 'skul'; if (g < 4 && d > 0 && d < L) { const h = -wrap(Math.atan2(z - a.z, x - a.x) - a.ang); if (Math.abs(h) < 1.6) s.moze = true; if (Math.abs(h) < 1.6) s.patrz = Math.min(s.patrz, Math.abs(h - a.turn - a.twist)); } });
++  }
++  for (const [a, s] of st) { if (/^sit|^lotus/.test(a.spot.clip)) continue; n.osob++; if (s.d < 1.1) { n.tuz++; if (s.byl) n[s.byl]++; else if (/^lean/.test(a.spot.clip) && s.patrz < 0.7) n.patrzy++; else { n.nic++; gdzie.push(`${e.nazwa ?? ''} ${a.spot.clip} ${a.spot.x.toFixed(1)},${a.spot.z.toFixed(1)} v ${v} bok ${s.d.toFixed(2)}`); } if (s.min < 0.5) n.blisko++; } else if (s.d < 2.6 && s.moze) { n.wzrok++; if (s.byl || s.patrz < 0.7) n.patrzy++; else gdzie.push(`nie patrzy ${a.spot.clip} ${a.spot.x.toFixed(1)},${a.spot.z.toFixed(1)} v ${v} bok ${s.d.toFixed(2)} ${s.patrz.toFixed(2)}`); } if (Math.hypot(a.x - a.spot.x, a.z - a.spot.z) > 0.05 && !a.dodge) n.dom++; }
++}
++console.log(`murków ${E.length}, przejazdów ${E.length * 3}: tuż przy torze ${n.tuz}, odskoczyło ${n.odskok}, skuliło się ${n.skul}, bliżej niż 0,5 m ${n.blisko}; dalej w zasięgu wzroku ${n.wzrok}, obejrzało się ${n.patrzy}`); if (gdzie.length) console.log(gdzie.slice(0, 12).join(' | '));
++wynik(E.length > 3 && n.tuz > 10, 'są murki, przy których ktoś stoi'); wynik(n.nic <= n.tuz * 0.03, `bez żadnej reakcji tuż przy torze: ${n.nic} z ${n.tuz}`); wynik(n.patrzy >= n.wzrok * 0.9, `obejrzało się ${n.patrzy} z ${n.wzrok}`); wynik(!n.skok, `przeskoki ciała ${n.skok}`); wynik(!n.dom, `nie wrócili na miejsce ${n.dom}`);
++// Idący przechodzień (w tłumie ma `p`, a nie `dodge`) 2 m od toru też ogląda się za deską, a potem wraca wzrokiem przed siebie.
++{ const a = { live: true, p: { leap: null }, x: 0, y: 0, z: 2, ang: 0, clip: 'walk', turn: 0, twist: 0, nod: 0 }, pool = { startled: 0, actors: [a] }; let naj = 9, koniec = 9; F.was.clear(); F.t += 100;
++  for (let i = 0; i < 420; i++) { const x = Math.min(-8 + (5 * i) / 60, 12); F.begin(DT, { x, y: 0.5, z: 0, board: true, v: x < 12 ? 5 : 0 }); gaze(a, 0, 0, DT, 0.14); startle(pool, F, DT, 500 + i * DT, []); if (x > 0.5 && x < 2) naj = Math.min(naj, Math.abs(-Math.atan2(-2, x) - a.turn - a.twist)); koniec = Math.abs(a.turn + a.twist); }
++  wynik(naj < 0.7, `idący patrzy na deskę z dokładnością ${naj.toFixed(2)} rad`); wynik(koniec < 0.05, `potem patrzy przed siebie (${koniec.toFixed(2)} rad)`); }
++console.log(zle ? `BŁĄD murek: ${zle}` : 'OK   murek'); process.exit(zle ? 1 : 0);
+--- a/scripts/dodge-test.mjs
++++ b/scripts/dodge-test.mjs
+@@ -12,7 +12,7 @@
+ for (const p of W.people) if (p.role === 'solo' && p.id % 4 === 0) p.carry = p.id % 8 ? 'phone' : 'cup'; // w grze ustawia to crowd.js
+ const plan = planScenes(city, w, W.board.stops); W.pack.settle(plan.spots); for (const s of plan.spots) if (s.y > -0.5) W.post(s.x, s.z, 0.55); // jak w render.js
+ const still = plan.spots.filter((s) => !/^(lotus|lean|hug|lie|guitar|barista)/.test(s.clip)).map((s) => ({ x: s.x, y: s.y, z: s.z, ang: s.ang, v: 0, tall: 1, r: 0.25, live: true, shift: s.seed * 7, dodge: null, home: [s.x, s.z, s.ang], sits: /^sit/.test(s.clip), led: !!s.dog }));
+-const LAYOUT = +(process.argv[3] ?? 0); let k = 4242 + LAYOUT * 977; /* drugi argument: inny układ ludzi */ const rnd = () => (k = (k * 16807) % 2147483647) / 2147483647, n = { rides: 0, leaps: 0, duck: 0, sit: 0, street: 0, wall: 0, body: 0, step: 0, far: 0, slow: 0, jump: 0, lost: 0, nan: 0, near: 0, above: 0, crawl: 0, over: 0, fly: 0, back: 0, late: 0 }, kinds = {}, hits = {}, where = [], by = Object.fromEntries(SPEEDS.map((v) => [v, [0, 0]])); let cost = 0, steps = 0, idle = 0, idleN = 0;
++const LAYOUT = +(process.argv[3] ?? 0); let k = 4242 + LAYOUT * 977; /* drugi argument: inny układ ludzi */ const rnd = () => (k = (k * 16807) % 2147483647) / 2147483647, n = { rides: 0, leaps: 0, duck: 0, sit: 0, street: 0, wall: 0, body: 0, step: 0, far: 0, slow: 0, jump: 0, lost: 0, nan: 0, near: 0, above: 0, crawl: 0, over: 0, fly: 0, nagle: 0, back: 0, late: 0 }, kinds = {}, hits = {}, where = [], by = Object.fromEntries(SPEEDS.map((v) => [v, [0, 0]])); let cost = 0, steps = 0, idle = 0, idleN = 0;
+ const st = (p) => (p.role ? p.leap : p.dodge), gap = (a, b) => { let dx = a.x - b.x, dz = a.z - b.z; for (const o of [a, b]) if (o.gap) { const s = Math.sin(o.ang), c = Math.cos(o.ang), g = (o.wide ?? o.gap) / 2, q = Math.max(-g, Math.min(g, -dx * s + dz * c)); dx += q * s; dz -= q * c; } return Math.hypot(dx, dz); };
+ const all = () => [...W.people.filter((p) => p.live && p.trip?.state !== 'inside'), ...still];
+ // `fly`: 'land' = spada z 1,8 m i ląduje przy osobie, 'over' = leci 3,4 m nad ziemią
+@@ -32,7 +32,7 @@
+         for (const b of all()) if (b !== p && Math.abs((b.y || 0) - y) < 1 && gap(b, p) < 0.34 && !o[2].includes(b)) { n.body++; where.push(`osoba ${at} ${gap(b, p).toFixed(2)}`); }
+       }
+     }
+-    for (const p of list) if (t < Math.min(3.2, stop) && Math.abs(p.x - me.x) < 2 && Math.abs(p.z - me.z) < 2) { const d = gap(p, me); if (d < 0.3 && !p.near) { if (fly === 'over') n.above++; else if (slow) n.crawl++; else n.near++; if (!fly || fly === 'land') { const y0 = fly === 'land' && me.y - (p.y || 0) > 1; if (y0) n.near--; } const q = st(p); if (!slow && fly !== 'over') hits[q ? q.stage + ' ' + (q.name || q.kind) : p.free ? 'w drzwiach' : p.scared > F.t ? 'po odskoku' : 'bez reakcji'] = (hits[q ? q.stage + ' ' + (q.name || q.kind) : p.free ? 'w drzwiach' : p.scared > F.t ? 'po odskoku' : 'bez reakcji'] || 0) + 1; p.near = 1; if (by[v] && !slow && fly !== 'over') by[v][1]++; } if (d > 1.5) p.near = 0; }
++    for (const p of list) if (t < Math.min(3.2, stop) && Math.abs(p.x - me.x) < 2 && Math.abs(p.z - me.z) < 2) { const d = Math.abs((p.y || 0) - me.y) > 2.2 ? 9 : gap(p, me); if (d < 0.3 && !p.near && t < 0.45) { p.near = 1; n.nagle++; } /* deska w teście pojawia się znikąd: kto stał tuż obok, nie miał czasu */ if (d < 0.3 && !p.near) { if (fly === 'over') n.above++; else if (slow) n.crawl++; else n.near++; if (!fly || fly === 'land') { const y0 = fly === 'land' && me.y - (p.y || 0) > 1; if (y0) n.near--; } const q = st(p); if (!slow && fly !== 'over') hits[q ? q.stage + ' ' + (q.name || q.kind) : p.free ? 'w drzwiach' : p.scared > F.t ? 'po odskoku' : 'bez reakcji'] = (hits[q ? q.stage + ' ' + (q.name || q.kind) : p.free ? 'w drzwiach' : p.scared > F.t ? 'po odskoku' : 'bez reakcji'] || 0) + 1; p.near = 1; if (by[v] && !slow && fly !== 'over') by[v][1]++; } if (d > 1.5) p.near = 0; }
+   }
+   n.rides++; for (const p of still) if (!p.dodge && Math.hypot(p.x - p.home[0], p.z - p.home[1]) > 0.02) n.lost++; else if (p.dodge) n.late++;
+ }
+@@ -42,5 +42,5 @@
+ }
+ console.log(`przejazdy ${n.rides}, odskoki ${n.leaps}, skulenia ${n.duck}, siedzący ${n.sit} | ${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map((e) => e.join(' ')).join(', ')}`);
+ console.log(`po odskoku: jezdnia i tory ${n.street}, ściana ${n.wall}, uskok ${n.step}, w innej osobie ${n.body}, skoki obrazu ${n.jump}, NaN ${n.nan} | przy powolnej jeździe ${n.slow}, za daleko od toru ${n.far} | przed lądującą deską ${n.fly}, pod przelatującą wysoko ${n.over} | nie wrócili ${n.lost} (jeszcze wraca ${n.late})`);
+-console.log(`przejechani (bliżej niż 30 cm): ${n.near} na ${n.rides} przejazdów (osobno: przelot nad głową ${n.above}, powolna jazda 1,5 m/s ${n.crawl}) ${JSON.stringify(hits)}; według prędkości [odskoki, przejechani]: ${Object.entries(by).map(([v, a]) => `${v} m/s ${a.join('/')}`).join(', ')}`); console.log(`krok symulacji: ${(cost / Math.max(1, steps)).toFixed(3)} ms z deską w ruchu, ${(idle / Math.max(1, idleN)).toFixed(3)} ms bez`); if (where.length) console.log(where.slice(0, 14).join(' | '));
++console.log(`przejechani (bliżej niż 30 cm): ${n.near} na ${n.rides} przejazdów (osobno: deska wyrosła obok ${n.nagle}, przelot nad głową ${n.above}, powolna jazda 1,5 m/s ${n.crawl}) ${JSON.stringify(hits)}; według prędkości [odskoki, przejechani]: ${Object.entries(by).map(([v, a]) => `${v} m/s ${a.join('/')}`).join(', ')}`); console.log(`krok symulacji: ${(cost / Math.max(1, steps)).toFixed(3)} ms z deską w ruchu, ${(idle / Math.max(1, idleN)).toFixed(3)} ms bez`); if (where.length) console.log(where.slice(0, 14).join(' | '));
+ if (process.argv[4]) console.log(`część ${JSON.stringify(n)}`); const bad = judge(n, !process.argv[4]); console.log(bad.length ? `BŁĄD odskoki: ${bad.join(', ')}` : 'OK   odskoki'); process.exit(bad.length ? 1 : 0);
+--- a/package.json
++++ b/package.json
+@@ -14,15 +14,14 @@
+     "inspect": "node scripts/inspect-osm.mjs",
+     "test:dzwiek": "node scripts/audio-test.mjs",
+     "test:glosy": "node scripts/glosy-test.mjs",
+-    "test:znika": "node scripts/znika-test.mjs",
+-    "test:skaterzy": "node scripts/skaterzy-test.mjs",
++    "test:skaterzy": "node scripts/skaterzy-test.mjs", "test:murek": "node scripts/murek-test.mjs",
+     "test:stroje": "node scripts/stroje-test.mjs",
+     "test:dogs": "node scripts/dogs-test.mjs",
+     "test:spacer": "node scripts/spacer-test.mjs",
+     "test:siedzacy": "node scripts/sit-test.mjs",
+     "test:dworzec": "node scripts/dworzec-test.mjs",
+     "test:gracz": "node scripts/player-test.mjs",
+-    "test": "npm run test:geometry && npm run test:walk && npm run test:skate && npm run test:traffic && npm run test:metro && npm run test:graphics && npm run test:domy && npm run test:gracz && npm run test:dworzec && npm run test:dzwiek && npm run test:glosy && npm run test:dogs && npm run test:znika && npm run test:skaterzy && npm run test:stroje && npm run test:siedzacy",
++    "test": "npm run test:geometry && npm run test:walk && npm run test:skate && npm run test:traffic && npm run test:metro && npm run test:graphics && npm run test:domy && npm run test:gracz && npm run test:dworzec && npm run test:dzwiek && npm run test:glosy && npm run test:dogs && npm run test:skaterzy && npm run test:murek && npm run test:stroje && npm run test:siedzacy",
+     "test:geometry": "node scripts/geometry-test.mjs",
+     "test:walk": "node scripts/walk-test.mjs",
+     "test:skate": "node scripts/gesture-test.mjs && node scripts/grind-test.mjs && node scripts/kerb-test.mjs && node scripts/ride-test.mjs && node scripts/skate-test.mjs",

@@ -1,0 +1,191 @@
+import { SLOT } from './body.js';
+import * as THREE from 'three';
+import { worldUniforms } from '../world/shared.js';
+import { CLIPS, rowOf, nagrania, clipTexture, lookTexture, humanMaterial, humanMesh, contactMesh, MAX_PEOPLE } from './human.js';
+import { SHORT, SEAT } from './clips.js';
+import { person, writeLook } from './wardrobe.js';
+import { hash } from './roles.js';
+import { Extras } from './extras.js';
+import { act, gaze, mouth } from './rozmowa.js';
+import { clipOf, wantOf, styleOf, traits } from './chody.js';
+import { jest, SPIS } from './nagrania.js';
+import { postoj } from './zachowania.js';
+import { stylOsoby } from './typy.js';
+import { Dropped } from './upuszczone.js';
+import { seatLift } from './siedziska.js';
+import { leapPose, startle } from './odskok-widok.js';
+export { gaze };
+
+// Tłum: wszyscy ludzie miasta w kilku siatkach instancjonowanych (płeć × dokładność). Szkielet i ubrania liczy shader (human.js).
+const NEAR = 7.2, MID = 36, CAP = [70, 420, 640];
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export class People {
+  static of(scene) { return (scene.userData.people ??= new People(scene)); }
+  constructor(scene) {
+    this.scene = scene; this.roof = Infinity; this.out = null; this.look = lookTexture(); this.free = 0; this.actors = new Set(); this.hooks = []; this.cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: false }; this.time = 0;
+    const near = humanMaterial(clipTexture(), this.look), far = humanMaterial(clipTexture(), this.look, true);
+    this.sets = [0, 1, 2].map((lod) => [false, true].map((w) => { const m = humanMesh(w, lod, lod === 2 ? far : near, CAP[lod]); scene.add(m); return m; }));
+    for (const m of this.sets[0]) m.castShadow = false; for (const m of this.sets[1]) { m.onBeforeShadow = () => { m.geometry.instanceCount = m.own + m.extra; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.own; }; }
+    this.contact = contactMesh(256); this.contact.userData.place = 'both'; scene.add(this.contact);
+    this.extras = new Extras(scene);
+    this.sets[2][0].onBeforeRender = (r, s, c) => { this.gl = r; const e = c.matrixWorld.elements, L = Math.hypot(e[8], e[10]) || 1; Object.assign(this.cam, { x: e[12], y: e[13], z: e[14], fx: -e[8] / L, fz: -e[10] / L, flat: L, k: Math.tan((c.fov * Math.PI) / 360) * c.aspect, ready: true }); };
+  }
+  add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
+  // Postać z cudzym wierszem wyglądu: pasażerowie dzielą wspólną garderobę i nie zajmują miejsca w teksturze.
+  borrow(a) { this.actors.add(a); return a; }
+  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, gdy się wczyta
+  // Ta sama osoba z innym zestawem rzeczy w dłoniach (`slots`); nowy wygląd z postacie.js zostaje.
+  rzeczy(a, slots) { const stary = a.who, P = { ...stary, slots }; this.nowe?.dalej(stary, P); this.dress(a, P); }
+  trzyma(a, slot, tak) { if (a.who.slots.has(slot) === tak) return; const q = new Set(a.who.slots); if (tak) q.add(slot); else q.delete(slot); this.rzeczy(a, q); }
+  // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
+  update() {
+    const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; const C = this.cam; this.extras.begin(); nagrania().tick(this.gl);
+    for (const h of this.hooks) h(dt, t, C);
+    const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array, N = this.nowe, late = N?.wait.size > 0; let g = 0; N?.begin();
+    for (const a of this.actors) {
+      if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) { if (late) N.swap(a); continue; } /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
+      if (late && (d > 90 || (C.ready && C.flat > 0.75 && dx * C.fx + dz * C.fz < -2))) N.swap(a); if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) { if (late) N.swap(a); continue; } } // poza kadrem (z zapasem na cień)
+      const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ const V = a.dodge?.view /* w odskoku stałej postaci a.x to miejsce ciała, a siatka ma inny początek */, face = (a.talk || a.open || a.smile || a.brow) && d < 40 && mouth(a, dt, t); // usta i mimika rozmówcy
+      const own = N?.take(a, l); if (own) { const i = own.n++; this.put(own, i, a, V, face); N.lips(a, own, i, dt); if (l === 0) l = 1; } // siatka z postacie.js; nasza dorysowuje tylko rzeczy noszone
+      if (!own || !N.bare[a.row]) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, face); }
+      if (d < 34 && g < 256 && !a.inside && !a.lean) { gA[g * 4] = V ? V[0] : a.x; gA[g * 4 + 1] = a.y; gA[g * 4 + 2] = V ? V[1] : a.z; gA[g * 4 + 3] = a.ang; gB[g * 4] = a.rowA; gB[g * 4 + 1] = a.rowB; gB[g * 4 + 2] = a.mix; gB[g * 4 + 3] = a.tall; g++; } // plamy pod stopami
+    }
+    // Cień z bliska rzuca siatka średnia: ma ósmą część wierzchołków, a w mapie cieni wygląda tak samo.
+    for (const w of [0, 1]) { const a = this.sets[0][w], m = this.sets[1][w], k = Math.min(n[0][w], CAP[1] - n[1][w]), o = n[1][w]; m.extra = k; for (const b of ['iA', 'iB', 'iId', 'iFx', 'iTurn']) { const z = a[b].itemSize; m[b].array.set(a[b].array.subarray(0, k * z), o * z); } }
+    G.geometry.instanceCount = g; G.visible = g > 0; if (g) for (const b of [G.iA, G.iB]) { b.clearUpdateRanges(); b.addUpdateRange(0, g * 4); b.needsUpdate = true; }
+    this.count = n; this.sets.forEach((s, l) => s.forEach((m, w) => { const all = n[l][w] + (m.extra ?? 0); m.geometry.instanceCount = m.own = n[l][w]; m.visible = all > 0 || (l === 2 && w === 0); if (!all) return; for (const b of [m.iA, m.iB, m.iId, m.iFx, m.iTurn]) { b.clearUpdateRanges(); b.addUpdateRange(0, all * b.itemSize); b.needsUpdate = true; } }));
+    N?.end(); this.extras.end();
+  }
+  // Jedna osoba w buforach siatki.
+  put(m, i, a, V, face) {
+    const A = m.iA.array, B = m.iB.array, T = m.iTurn.array, F = m.iFx.array, j = i * 4; A[j] = V ? V[0] : a.x; A[j + 1] = a.y; A[j + 2] = V ? V[1] : a.z; A[j + 3] = a.ang; B[j] = a.rowA; B[j + 1] = a.rowB; B[j + 2] = a.mix; B[j + 3] = a.tall; m.iId.array[i] = a.row; F[j] = (a.inside ?? 0) + (a.grip ?? 0); F[j + 1] = a.lean ?? 0; T[j] = a.turn ?? 0; T[j + 1] = a.nod ?? 0; T[j + 2] = a.twist ?? 0;
+    if (face) { F[j + 2] = a.smile; F[j + 3] = a.brow; T[j + 3] = a.open; } else F[j + 2] = F[j + 3] = T[j + 3] = 0;
+  }
+}
+
+// Krok zgodny z przebytą drogą. `gait` od 0 (pełny krok) przez 1 (krótki) do 2 (postój): długość kroku maleje z prędkością, a faza rośnie o drogę podzieloną przez tę długość.
+// Stopa podporowa stoi w miejscu także wtedy, gdy krok się wydłuża albo skraca: faza bierze poprawkę na zmianę `gait`. Przy zatrzymaniu to tułów dochodzi nad stopę
+// (`ox`, `oz`: przesunięcie samego obrazu, do 22 cm), a w marszu ta różnica powoli znika. Włącza je `glide`, a dodaje ten, kto rysuje: w metrze a.x to stan ruchu. Rusza się z fazy PASS, w której jedna noga stoi pod biodrem, a druga ją mija.
+const PASS = 0.275, REACH = 0.22;
+export function stride(a, dt) {
+  const c = CLIPS[a.clip], dx = a.x - a.px, dz = a.z - a.pz, d = Math.hypot(dx, dz), C = Math.cos(a.ang), Q = Math.sin(a.ang); a.px = a.x; a.pz = a.z; a.ox ??= 0; a.oz ??= 0; if (d >= 2) a.ox = a.oz = 0;
+  if (d < 2 && dt > 0) { let f = dx * C + dz * Q; a.speed += (f / dt - a.speed) * Math.min(1, dt * 9);
+    const v = Math.max(0, a.speed); a.acc = (a.acc ?? 0) + (clamp((v - (a.was ?? v)) / dt, -6, 6) - (a.acc ?? 0)) * Math.min(1, dt * 14); a.was = v;
+    const full = c.stride * a.tall, g = Math.min(1, a.gait), S = full * (1 - (1 - SHORT) * g), ahead = S * (PASS - (((a.f % 0.5) + 0.5) % 0.5)); // ahead = jak daleko przed biodrem stoi stopa podporowa
+    let goal = v > 0.25 || (a.acc > 0.3 && v > 0.02) ? clamp((1 - (v / a.pace) ** 0.65) / (1 - SHORT), 0, 1) : clamp(1 + (0.25 - v) / 0.2, 1, 2); if (goal < 1 && a.bit) goal = a.bit + goal * (1 - a.bit); // bit = krótszy krok tej osoby
+    if (a.fix || v > 0.45) { const k = Math.min(1, dt * (a.fix ? 4 : 0.9)), x = -a.ox * k, z = -a.oz * k; a.ox += x; a.oz += z; f += x * C + z * Q; }
+    else if (a.glide && goal > 1 && a.gait < 1.1 && Math.abs(ahead) > 0.015) { const k = clamp(ahead, -dt * 0.45, dt * 0.45), x = a.ox + k * C, z = a.oz + k * Q; if (Math.hypot(x, z) < REACH) { a.ox = x; a.oz = z; f += k; goal = 1; } }
+    const was = a.gait; a.gait += clamp(goal - was, -dt * 4, dt * 4); a.f += (f - (Math.min(1, a.gait) - g) * (1 - SHORT) * (full / S) * ahead) / S; if (a.gait >= 2 && v < 0.05) a.f = Math.round((a.f - PASS) * 2) / 2 + PASS;
+    if (v < 0.3 && Math.abs(a.swing ?? 0) > 0.7) { a.gait = Math.min(a.gait, 1.45); a.f += dt * 0.55; } } // obrót w miejscu: drobi nogami
+  const full = rowOf(a.clip, a.f); if (a.gait <= 1) { a.rowA = full; a.rowB = full + c.low; a.mix = a.gait; } else { a.rowA = full + c.low; a.rowB = rowOf(a.rest, worldUniforms.uTime.value / CLIPS[a.rest].dur + a.shift); a.mix = a.gait - 1; }
+}
+// Nagrany chód zastępuje ruch z clips.js, gdy klatki już doszły, a zmiany nie widać: z daleka albo na postoju.
+const swap = (a, d, pool) => { if (a.want && jest(a.want) && (d > 70 || a.gait >= 2)) { if (!a.lost) { a.clip = a.want; if (a.want === 'pCane') { a.calm = 'pCaneS'; a.postoj = null; pool.trzyma(a, SLOT.cane, true); } if (a.want === 'pLapW') { a.calm = 'pLapS'; a.postoj = null; for (const q of [SLOT.tote, SLOT.cross, SLOT.phone, SLOT.cup, SLOT.glass]) pool.trzyma(a, q, false); pool.trzyma(a, SLOT.lapclosed, true); } } a.want = null; } if (a.postoj && a.gait < 1 && jest(a.postoj) && !a.talk && !a.play) { a.okno = a.calm; a.calm = a.postoj; a.postoj = null; } }; // postawa na postoju zmienia się w marszu, bo wtedy jej nie widać
+const rzecz = (a, pace) => { if (pace > 1.5) return; if (a.clip === 'walkCall' && SPIS.has('pCallR')) a.want = 'pCallR'; else if (a.clip === 'walkPocket' && SPIS.has('sPocket')) { a.want = 'sPocket'; if (SPIS.has('sPocketS')) a.postoj = 'sPocketS'; } };
+const walker = (x) => ({ live: false, x: 0, y: 0, z: 0, ang: 0, f: x, shift: x, speed: 1, pace: 1.3, gait: 0, mix: 0, rowA: 1, rowB: 1, px: 0, pz: 0, rest: 'idle', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, walk: null, open: 0, smile: 0, brow: 0 });
+
+const GRIP = { push: 4, leash: 8, trolley: 8 }, CALM = { push: 'pushStand', trolley: 'tow', leash: 'leashStand', walkPhone: 'phone', walkCall: 'call', walkBag: 'bag' };
+export class Crowd {
+  constructor(scene, people) {
+    this.pool = People.of(scene); this.dropped = new Dropped(scene); this.dropped.pool = this.pool; this.walkers = people.map((p) => {
+      const s = p.seed, a = this.pool.add(walker(hash(s, 1))), role = p.role, solo = !p.gap && role === 'solo', slow = p.pace < 1.2, fast = p.pace > 1.55, w = p.woman, old = p.old; a.p = p; a.role = role; a.pace = p.pace;
+      let clip = old ? 'old' : fast ? 'brisk' : slow ? 'stroll' : w ? 'walkW' : 'walkM'; const q = hash(s, 7);
+      if (role === 'stroller') clip = 'push'; else if (role === 'dog') clip = 'leash'; else if (role === 'trolley') clip = 'trolley'; else if (role === 'sack') clip = 'walkSack'; else if (role === 'kid' || p.hold) clip = 'hands';
+      else if (solo && !old) clip = fast ? (q < 0.12 ? 'walkCall' : clip) : q < 0.13 ? 'walkPhone' : q < 0.2 ? 'walkCall' : q < 0.28 ? 'walkCup' : q < 0.42 ? (w ? 'walkBag' : 'walkPocket') : clip; else if (role === 'pair' && !old && q < 0.4) clip = 'walkTalk';
+      const opt = { age: p.age, woman: w }; opt.with = clip === 'walkPhone' || clip === 'walkCall' ? ['phone'] : clip === 'walkCup' ? [hash(s, 8) < 0.45 ? 'ice' : 'cup'] : clip === 'walkBag' ? ['tote'] : role === 'trolley' ? ['trolley'] : role === 'sack' ? ['sack'] : [];
+      opt.without = ['hands', 'push', 'leash', 'walkPocket', 'trolley', 'walkTalk'].includes(clip) ? ['tote'] : clip === 'walkBag' ? ['backpack', 'cross'] : []; if (role === 'sack') opt.without = ['cross'];
+      // Styl z miasta (typy.js) i drobne rzeczy, które do niego pasują.
+      const typ = role === 'kid' || old ? null : stylOsoby(s, p.age, w, p.x, p.z)?.typ; if (typ) opt.typ = typ; if (typ && clip === 'walkCup' && hash(s, 41) < 0.6) opt.with = [typ === 4 ? 'latte' : 'glass'];
+      const luzem = solo && typ && !opt.with.length, los = hash(s, 43); let torby = false; // rekwizyty typów: tylko dla idących bez niczego w rękach
+      if (luzem && typ === 2 && los < 0.65) { opt.with = [los < 0.35 ? 'mat' : 'ballbag']; opt.without = ['tote', 'backpack', 'cross']; } else if (luzem && typ === 4 && los < 0.4 && clip !== 'walkPocket') opt.with = ['keys'];
+      else if (typ === 5 && (solo || (role === 'pair' && !p.hold)) && !opt.with.length && los < 0.6 && SPIS.has('pBagsW')) { torby = true; opt.with = ['vegL', 'vegR']; opt.without = ['tote', 'backpack', 'cross', 'phone', 'cup', 'ice', 'glass']; clip = 'walkSack'; }
+      a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt)); a.style = null; p.carry = clip === 'walkPhone' ? 'phone' : clip === 'walkCup' ? 'cup' : null;
+      const manner = (b, seed, own, not = null) => { const k = b.who.slots, st = styleOf(seed, { woman: !!b.who.woman, age: own ? p.age : b.who.age, old, pace: p.pace, pack: k.has(SLOT.backpack), bag: k.has(SLOT.tote) || k.has(SLOT.cross), dressy: k.has(SLOT.dress) || k.has(SLOT.skirt) || k.has(SLOT.jacket), not }); b.clip = clipOf(st, b.who.woman); b.want = wantOf(st, b.who.woman); b.style = st; b.postoj = postoj(seed, { woman: !!b.who.woman, old, age: own ? p.age : b.who.age, bag: k.has(SLOT.backpack) || k.has(SLOT.tote) || k.has(SLOT.cross) }, b.want); };
+      if (['old', 'brisk', 'stroll', 'walkW', 'walkM'].includes(a.clip)) manner(a, s, true); else rzecz(a, p.pace); if (solo && typ === 8 && a.clip === 'walkPhone' && SPIS.has('pSelfW')) { a.want = 'pSelfW'; a.postoj = 'pSelfS'; } if (solo && typ === 6 && !p.carry && !a.grip && !/walkCall|walkBag/.test(clip) && hash(s, 42) < 0.3 && SPIS.has('pLapW')) a.want = 'pLapW'; if (torby) { a.want = 'pBagsW'; a.postoj = 'pBagsS'; } else if (opt.with.includes('keys')) a.want = a.postoj = null; /* klucze w dłoni, nie w kieszeni */ Object.assign(a, traits(s, a.style)); if (a.style === 'plecak' || a.style === 'turysta') a.grip = 0;
+      if (p.gap) {
+        const m = (a.mate = this.pool.add(walker(hash(s, 11)))), kid = role === 'kid', left = p.hold || kid; m.right = left || hash(s, 18) < 0.5; m.pace = p.pace; m.clip = kid ? 'kid' : p.hold ? 'handsL' : old ? 'old' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM'; m.calm = m.rest = 'idle';
+        this.pool.dress(m, person(hash(s, 13), kid ? { age: 0.1, without: ['tote'] } : { age: clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), woman: hash(s, 15) < 0.75 ? !w : w, ...(old ? null : stylOsoby(hash(s, 13), clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), hash(s, 15) < 0.75 ? !w : w, p.x, p.z)), without: left ? ['tote', 'cross'] : [] }));
+        const s2 = hash(s, 35); if (!kid && !p.hold) manner(m, s2, false, a.style); Object.assign(m, traits(s2, m.style)); if (Math.abs(m.bit - a.bit) < 0.08) m.bit = a.bit > 0.12 ? a.bit - 0.1 : a.bit + 0.1; // obok siebie różny krok, więc nie idą równo
+      }
+      return a;
+    });
+    // Pasażer w pojeździe wygląda tak jak na przystanku: miejsca w pojazdach dostają numer wiersza wyglądu pieszego (crew.js).
+    for (const a of this.walkers) { a.p.dress = { row: a.row, who: a.who }; if (a.mate) a.p.dress2 = { row: a.mate.row, who: a.mate.who }; }
+    this.pack = people.board?.W.pack; this.fright = people.board?.W.fright; this.hand = [0, 0, 0];
+    const S = people.board?.W.sim, buses = S?.cars.filter((c) => c.kind.big); if (S) people.board.crew = (v, unit) => { const l = this.pool.crew?.lists; return l?.get(v.kind ? `bus${buses.indexOf(v) + 32 * unit}` : `tram${S.trams.indexOf(v) + 31 * unit}`); };
+    this.pool.hooks.push((dt, t, C) => this.step(dt, C));
+  }
+  step(dt, C) {
+    const X = this.pool.extras, now = this.pool.time;
+    for (const a of this.walkers) {
+      const p = a.p; a.live = p.live && p.x < 9e5; if (a.mate && !a.live) a.mate.live = false; if (!a.live) continue; const deep = p.trip?.state === 'inside'; a.inside = deep ? 2 : 0; if (a.mate) a.mate.inside = a.inside;
+      if (p.leap && p.leap.stage !== 'wait') { this.leaping(a, p, p.leap, dt, now, X); this.drop(a, p, p.leap); continue; } a.saw = null; if (a.lost === 'phone' && !p.leap) this.dropped.back(a);
+      const c = Math.cos(p.ang), s = Math.sin(p.ang), m = a.mate; a.swing = p.turn;
+      // Lider i towarzysz idą po obu stronach punktu z symulacji; w ciasnym miejscu jedno chowa się za drugim. Na pogawędkę obracają się do siebie.
+      const chat = p.mode === 'go' && p.arrived && p.goal?.what === 'chat', look = p.mode === 'go' && p.arrived && p.goal?.what === 'window', half = p.wide / 2, side = m?.right === false ? -1 : 1;
+      if (m) { a.half = half; a.back = 0.85 * (1 - (p.wide - 0.2) / Math.max(0.05, p.gap - 0.2)); } // gęsiego, gdy brakuje miejsca
+      const h = m ? a.half * side : 0, face = m && chat ? side * 1.05 : 0; a.face = (a.face ?? 0) + (face - (a.face ?? 0)) * Math.min(1, dt * 2.5);
+      a.x = p.x + s * h; a.z = p.z - c * h; a.y = p.y || 0; a.ang = p.ang - a.face; if (deep) { a.px = a.x - c * p.v * dt; a.pz = a.z - s * p.v * dt; } // krok po podłodze, bez drogi pojazdu
+       const fresh = Math.hypot(a.x - a.px, a.z - a.pz) > 2; if (fresh) { a.px = a.x; a.pz = a.z; a.speed = p.v; a.gait = 0; }
+      a.fix = !!(p.goal?.seat || a.sit); a.rest = chat && m ? 'talk' : look && (a.okno ?? a.calm) === 'idle' ? 'window' : a.calm; a.glide = true; stride(a, dt); a.x += a.ox; a.z += a.oz; const d = Math.hypot(a.x - C.x, a.z - C.z); if (a.want || a.postoj) swap(a, d, this.pool); if (m && (m.want || m.postoj)) swap(m, d, this.pool);
+      if (p.goal?.seat || a.sit) this.sitting(a, p, c, s, dt);
+      if (m) {
+        if (d > 170) { m.live = false; continue; } m.swing = p.turn; m.ang = p.ang + a.face; m.x = p.x - s * h - c * a.back; m.z = p.z + c * h - s * a.back; m.y = a.y; if (deep) { m.px = m.x - c * p.v * dt; m.pz = m.z - s * p.v * dt; } m.rest = chat ? 'listen' : look ? 'hip' : m.calm; if (fresh || !m.live) { m.px = m.x; m.pz = m.z; m.speed = p.v; m.gait = 0; } m.live = true; m.fix = a.fix; m.glide = true; stride(m, dt); m.x += m.ox; m.z += m.oz;
+      } else if (d < 90) {
+        if (a.role === 'stroller') { const r = 0.80 * a.tall; X.stroller(a.x + c * r, a.y, a.z + s * r, a.ang, p.seed); }
+else if (p.pet) p.pet.tall = a.tall;
+      }
+      if (this.talking(a, m, p, dt, now)) continue;
+      if (d < 50) { this.glance(a, m, p, C, d, now, dt, 1); if (m) this.glance(m, a, p, C, d, now, dt, -1); }
+    }
+    if (this.fright?.at) startle(this.pool, this.fright, dt, now, this.pack.hosts); this.dropped.update(dt); this.walkDogs(dt, C, X);
+  }
+  // Kawa albo telefon wypada z ręki na początku skoku; telefon wraca do dłoni w połowie podnoszenia.
+  drop(a, p, L) {
+    if (L.back) return; if (L.stage === 'go') { if (L.kind === 'drop' && L.d && !a.lost && p.carry && L.t > 0.14 * L.dur) this.dropped.let(a, p.carry, this.fright.floor(p, L.x1, L.z1), L); } else if (a.lost === 'phone' && L.act === 'pick' && L.t > 1.1) this.dropped.back(a);
+  }
+  // Odskok pieszego i jego towarzysza: oboje robią to samo o tyle samo, więc odstęp zostaje.
+  leaping(a, p, L, dt, now, X) {
+    const m = a.mate, c = Math.cos(p.ang), s = Math.sin(p.ang), go = L.stage === 'go' && L.d > 0, ox = go ? L.ox : p.x, oz = go ? L.oz : p.z, side = m?.right === false ? -1 : 1, h = m ? (a.half ?? p.wide / 2) * side : 0, k = Math.max(0, 1 - dt * 7); a.face = (a.face ?? 0) * k;
+    if (a.role === 'stroller') { const r = 0.80 * a.tall; X.stroller(p.x + c * r, a.y, p.z + s * r, p.ang, p.seed); } else if (p.pet) p.pet.tall = a.tall;
+    for (const [b, j, back] of m ? [[a, h, 0], [m, -h, a.back ?? 0]] : [[a, 0, 0]]) {
+      b.ox = (b.ox ?? 0) * k; b.oz = (b.oz ?? 0) * k; b.live = true; b.inside = 0; b.y = p.y || 0; b.x = ox + s * j - c * back + b.ox; b.z = oz - c * j - s * back + b.oz; b.ang = p.ang + (b === a ? -a.face : a.face); b.play = null; if (L.name === 'sitFlinch') { const o = 0.4 * b.tall; b.x -= c * o; b.z -= s * o; b.y += 0.45 * (1 - b.tall); }
+      leapPose(b, L, dt, now, this.fright.at, L.name === 'sitFlinch' ? 'sit' : b.calm ?? 'idle', 1, L.kind === 'pull' && L.d && !L.back && (b === a) !== (m?.right !== false) ? L.name.replace('pull', 'pulled') : L.name); b.px = b.x - b.ox; b.pz = b.z - b.oz; b.gait = 2; b.speed = b.was = b.acc = 0; b.rest = b.calm ?? 'idle';
+    }
+    a.half = h * side || a.half;
+  }
+  // Rozmowa z dźwiękiem (`talk` z lektor.js): kto stoi, dostaje gesty i zwraca się do mówiącego, kto idzie, zerka na niego. `p.talks` trzyma go na miejscu: 1 = para w marszu, 2 = stoi z obcymi.
+  talking(a, m, p, dt, now) {
+    const on = !!(a.talk || m?.talk); if (!on && !a.play && !m?.play) { p.talks = 0; return false; }
+    if (on) { const o = (a.talk ?? m.talk).mate, own = !o || o === a || o === m; if (!own) p.face = Math.atan2(o.z - p.z, o.x - p.x); p.talks = own && p.talks !== 2 ? 1 : 2; } else { p.talks = 0; p.face = null; }
+    for (const b of m ? [a, m] : [a]) {
+      if (!b.talk && !b.play) continue;
+      if (b.gait >= 1.9 && p.v < 0.05 && !b.sit) { b.walk = b.clip; b.clip = b.rest; act(b, dt, now, null, { rest: b.rest, rate: 1, still: true }); b.clip = b.walk; if (!b.talk && b.play.from === b.rest && b.play.to === b.rest) b.play = null; } // wrócił do zwykłego stania
+      else { b.play = null; const o = b.talk?.mate, w = o && o !== b ? clamp(-wrap(Math.atan2(o.z - b.z, o.x - b.x) - b.ang), -1, 1) * (0.55 + 0.45 * Math.sin(now * 0.9 + b.shift)) : 0; gaze(b, w, w ? 0.05 : 0, dt, p.v > 0.3 ? 0.14 : 0.3); }
+    }
+    return true;
+  }
+  // Psy pieszych i ludzi stojących w stałych miejscach (te zgłasza idlers.js przez `pool.dogs`).
+  walkDogs(dt, C, X) {
+    const K = this.pack; if (!K) return; if (this.pool.dogs) { K.settle(this.pool.dogs); this.pool.dogs = null; }
+    for (const d of K.list) { if (!d.live || d.y > this.pool.roof || this.pool.out?.(d.x, d.y, d.z)) continue; const h = d.host, r = Math.hypot(d.x - C.x, d.z - C.z); if (r > 90 || (r > 12 && (d.x - C.x) * C.fx + (d.z - C.z) * C.fz < -4)) continue; if (h.spot) d.tall = h.spot.who?.tall ?? 1; X.dog(d, K.hand(h, d.tall, this.hand), (x, z) => K.floor(h, x, z), dt, r > 30); }
+  }
+  // Siadanie na ławce i wstawanie: ruch `sitDown` tam i z powrotem, a pomiędzy nimi pętla `sit` od klatki zerowej. Po zejściu z ruchu postać stoi SEAT przed miejscem, więc nic nie przeskakuje.
+  sitting(a, p, c, s, dt) {
+    const down = p.arrived && p.goal?.what === 'sit' && Math.abs(wrap(p.goal.ang - p.ang)) < 0.2, q = (a.sit ??= { k: 0, f: 0, out: 0 }), D = CLIPS.sitDown, Z = CLIPS.sit, rest = a.mix > 0.5 ? a.rowB : a.rowA;
+    if (down || (q.k >= 1 && q.out < 1)) { q.k = Math.min(1, q.k + dt / D.dur); if (q.k >= 1) { q.f += dt / Z.dur; q.out = down ? Math.max(0, q.out - dt * 2) : Math.min(1, q.out + dt * 3); } } else { q.k -= dt / D.dur; q.f = 0; if (q.k <= 0) { a.sit = null; return; } }
+    if (q.k >= 1) { const o = SEAT * a.tall; a.x -= c * o; a.z -= s * o; a.rowA = Z.row + 0.5 + (q.f % 1) * Z.n; a.rowB = Z.row + 0.5; a.mix = q.out; } else { a.rowA = D.row + 0.5 + q.k * D.n; a.rowB = rest; a.mix = Math.max(0, 1 - q.k * 7); }
+    a.y += seatLift(a.who) * q.k; a.shifted = q.k >= 1;
+  }
+  // Dokąd patrzy idący: przed siebie, w bok, na rozmówcę, na jezdnię przed przejściem, w stronę skrętu, a z bliska czasem na gracza.
+  glance(a, mate, p, C, d, now, dt, lead) {
+    if (now > a.until) {
+      const u = Math.random(), busy = a.clip === 'walkPhone'; a.until = now + 0.8 + Math.random() * 2.6; a.eyeY = 0; a.at = null;
+      if (busy) a.eye = u < 0.15 ? (Math.random() - 0.5) * 0.5 : 0; else if (p.hold) a.eye = u < 0.4 ? 1 : u < 0.7 ? -1 : 0; else if (d < 7 && u < 0.35) a.at = 'gracz'; else if (mate && u < 0.6 && a.clip !== 'kid') a.at = 'para'; else if (a.clip === 'kid') { a.eye = (Math.random() - 0.5) * 1.8; a.eyeY = -0.25 * Math.random(); } else if (u < 0.75) { a.eye = 0; a.eyeY = 0.1 * Math.random(); } else a.eye = Math.random() < (a.look ?? 0.5) + 0.3 ? (Math.random() - 0.5) * (a.style === 'turysta' ? 2.2 : 1.7) : 0; if (a.style === 'turysta') a.eyeY = -0.22 * Math.random();
+    }
+    let want = a.eye, nod = a.eyeY; if (a.at === 'gracz') { const b = -wrap(Math.atan2(C.z - a.z, C.x - a.x) - a.ang); if (Math.abs(b) < 1.3) want = b; else a.at = null; } else if (a.at === 'para' && mate) { const b = -wrap(Math.atan2(mate.z - a.z, mate.x - a.x) - a.ang); want = clamp(b, -1, 1) * 0.8; nod = clamp((a.tall - mate.tall) * 0.9, -0.2, 0.35); }
+    if (p.v > 0.3) want -= clamp(p.turn * 0.22, -0.5, 0.5); gaze(a, want, nod + (a.slouch ?? 0), dt, p.v > 0.3 ? 0.14 : 0.3);
+  }
+  update() { this.pool.update(); }
+}

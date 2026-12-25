@@ -1,0 +1,10 @@
+package.json
+scripts/ziarno-test.mjs
+src/people/idlers.js
+src/people/miejsca-rozmow.js
+src/people/obsada.js
+src/people/scenes.js
+src/people/typy.js
+src/people/ziarno.js
+src/traffic/render.js
+src/traffic/traffic.js
