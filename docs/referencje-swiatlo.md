@@ -11,7 +11,7 @@ Zdjęcia z Wikimedia Commons, tylko oglądane; nic nie zostało odrysowane ani d
 | „Warszawa PKiN noca (1).jpg” i „(3).jpg” (29.08.2025) | plac Defilad z góry: kałuże światła pod masztami, jasne muzeum, barwy Pałacu |
 | „Green transformation of the square next to Rondo Dmowskiego … December 2026 (1).jpg” i „(4).jpg” | witryny i światło na chodniku |
 
-Przybliżone: natężenia i zasięgi lamp są dobrane na oko do zdjęć, nie zmierzone. Złota godzina (azymut 278°, wysokość 20°, jak w Warszawie około 20 maja i 24 lipca, mniej więcej o 18:10) i dzień (212°, 50°) to położenia słońca wybrane dla czytelnych cieni; nie znaleziono zdjęć porównawczych złotej godziny.
+Przybliżone: natężenia i zasięgi lamp są dobrane na oko do zdjęć, nie zmierzone. Złota godzina (azymut 257°, wysokość 13°, jak w Warszawie na początku września) i dzień (212°, 50°) to położenia słońca wybrane dla czytelnych cieni; nie znaleziono zdjęć porównawczych złotej godziny.
 
 ## Nawierzchnie: barwa jezdni, płyt i torów (Wikimedia Commons, tylko do porównania wzrokowego i pomiaru barw)
 
@@ -44,3 +44,9 @@ Porównanie z „Ulica Marszałkowska w Warszawie 2024”, „Ulica Marszałkows
 | najciemniejsze 5% obrazu | 31–33 | 43–57 | 29–44 |
 
 Wniosek: `leaf` w `TIMES` przyciemnia zieleń w krzywej tonalnej, niebo daje w cieniu mniej światła, a kontrast dnia jest większy.
+
+## Detale ścian przy ulicy (25.12.2026)
+
+`src/world/detal.js` buduje z bliska (do 80 m, do ok. 8 m wysokości) opaski, parapety, gzymsy, zworniki, boniowanie i okienka piwnic. Podział i wymiary okien pochodzą z tego samego wzoru co w `facade.js`; same ozdoby są typowe dla epoki budynku, a nie odrysowane z konkretnej kamienicy. Okienka piwnic i osprzęt na szczytach przychodni (kratki, rury, skrzynka, tabliczka) są wymyślone.
+
+Szukane gotowe rozwiązania: zestawy gzymsów i okien w wynikach wyszukiwania były płatne albo bez licencji CC0 (CGTrader, TurboSquid), więc żadnego nie pobrano. Tynk, beton i cegła zostają z Poly Haven (CC0, spis w `docs/tekstury.md`). Manekiny i towar w witrynach to własne obrazy z atlasu opisanego w `docs/grafiki.md`.

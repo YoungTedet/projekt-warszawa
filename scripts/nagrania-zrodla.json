@@ -269,6 +269,24 @@
    "a": "dudleyconnor24 (radio aporee)",
    "l": "PD",
    "u": "https://archive.org/details/aporee_16676_19377"
+  },
+  "USC wiatr": {
+   "t": "Steady wind",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/SSE_Library_WIND"
+  },
+  "USC ptaki": {
+   "t": "R01-28 Pigeon Coos",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Animals_Birds"
+  },
+  "Topole Tempelhof": {
+   "t": "Tempelhofer Feld, Berlin, wind in poplar trees",
+   "a": "udo noll (radio aporee)",
+   "l": "CC BY 3.0",
+   "u": "https://archive.org/details/aporee_13863_30109"
   }
  },
  "dzwieki": {
@@ -577,6 +595,120 @@
    "z": [
     "USC winda"
    ]
+  },
+  "krok:plyty": {
+   "co": "Gracz: chód po płytach",
+   "z": [
+    "USC, kroki 3"
+   ]
+  },
+  "krok:asfalt": {
+   "co": "Gracz: chód po asfalcie",
+   "z": [
+    "USC, kroki 2"
+   ]
+  },
+  "krok:kostka": {
+   "co": "Gracz: chód i bieg po kostce",
+   "z": [
+    "USC, kroki 2"
+   ]
+  },
+  "krok:granit": {
+   "co": "Gracz: chód i bieg po granicie i schodach",
+   "z": [
+    "USC, kroki 2"
+   ]
+  },
+  "krok:drewno": {
+   "co": "Gracz: chód po drewnie",
+   "z": [
+    "USC, kroki 4"
+   ]
+  },
+  "krok:trawa": {
+   "co": "Gracz: chód po trawie (nagrana ziemia)",
+   "z": [
+    "USC, kroki 3"
+   ]
+  },
+  "krok:metal": {
+   "co": "Gracz: chód i bieg po metalu",
+   "z": [
+    "USC, kroki 2"
+   ]
+  },
+  "bieg:plyty": {
+   "co": "Gracz: bieg po płytach",
+   "z": [
+    "USC, kroki 3"
+   ]
+  },
+  "bieg:asfalt": {
+   "co": "Gracz: bieg po asfalcie",
+   "z": [
+    "USC, kroki 3"
+   ]
+  },
+  "bieg:drewno": {
+   "co": "Gracz: bieg po drewnie",
+   "z": [
+    "USC, kroki 3"
+   ]
+  },
+  "bieg:trawa": {
+   "co": "Gracz: bieg po trawie (nagrana ziemia)",
+   "z": [
+    "USC, kroki 1"
+   ]
+  },
+  "bieg:kostka": {
+   "co": "Gracz: bieg po kostce, te same nagrania co chód",
+   "z": [
+    "USC, kroki 2"
+   ]
+  },
+  "bieg:granit": {
+   "co": "Gracz: bieg po granicie, te same nagrania co chód",
+   "z": [
+    "USC, kroki 2"
+   ]
+  },
+  "bieg:metal": {
+   "co": "Gracz: bieg po metalu, te same nagrania co chód",
+   "z": [
+    "USC, kroki 2"
+   ]
+  },
+  "odbicie": {
+   "co": "Gracz: wybicie do skoku",
+   "z": [
+    "USC, kroki 2"
+   ]
+  },
+  "zeskok": {
+   "co": "Gracz: lądowanie, dwa nałożone kroki",
+   "z": [
+    "USC, kroki 3"
+   ]
+  },
+  "gruchanie": {
+   "co": "Gruchanie gołębi",
+   "z": [
+    "USC ptaki"
+   ]
+  },
+  "wiatr": {
+   "co": "Wiatr na wysokości i w locie",
+   "z": [
+    "USC wiatr"
+   ]
+  },
+  "liscie": {
+   "co": "Liście na wietrze",
+   "z": [
+    "Topole Tempelhof"
+   ]
   }
  },
  "wygenerowane": [
@@ -585,7 +717,7 @@
    "synteza; nie ma dość czystego nagrania"
   ],
   [
-   "Kroki, skok i oddech gracza",
+   "Oddech gracza i szelest ubrania",
    "synteza"
   ],
   [
@@ -602,14 +734,6 @@
   ],
   [
    "Kebab: skwierczenie, naczynia",
-   "synteza"
-  ],
-  [
-   "Wiatr i liście",
-   "synteza"
-  ],
-  [
-   "Gruchanie gołębi",
    "synteza"
   ],
   [
