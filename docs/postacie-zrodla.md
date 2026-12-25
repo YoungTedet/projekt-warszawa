@@ -80,3 +80,5 @@ Sploty tkanin (`t1`–`t4`): [rough_linen](https://polyhaven.com/a/rough_linen),
 - Uproszczenie siatek: meshoptimizer, MIT. Ubrania, włosy i dodatki: własne.
 
 Zmiany przy pakowaniu: osie i numery kości gry, trzecia dokładność (ok. 1200 trójkątów), węższe rękawy (do 20%), tekstury 512 px w KTX2.
+
+Dokładne tekstury setki (`u0`–`u14.ktx2`, opcja grafiki „Tekstury ludzi”): kolor 2048 px i mapy wypukłości 1024 px z pełnych modeli tych samych pięciu postaci, źródła i licencje jak wyżej. Pakuje je `scripts/setka-ultra.mjs`. Włosy i oczy zostają w 512 px.

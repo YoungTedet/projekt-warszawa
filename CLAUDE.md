@@ -166,6 +166,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - `npm run test:shadery` szuka kodu połkniętego przez `//` w napisach z GLSL.
 
 - `src/people/setka.js` – 100 zestawów młodych przechodniów, osobna siatka obok `postacie.js`; `UDZIAL` = jaka część pasujących osób je nosi. Zestaw wybiera `wybierz()`; seniorzy, dzieci, role ze scen i skaterzy zostają przy dawnych modelach. Dane pakuje `scripts/setka.mjs`, a `?setka=0` wyłącza całość.
+- Opcja „Tekstury ludzi” (`skin` w `graphics.js`) woła `Setka.ultra()`: pliki `u*.ktx2` pobierają się dopiero po włączeniu, a po wyłączeniu zwalniają ok. 105 MB pamięci karty. Lista warstw: `setka-ultra.js`.
 
 ## Deskorolka: gdzie jest trudność
 

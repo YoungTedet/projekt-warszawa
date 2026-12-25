@@ -1,0 +1,2 @@
+// Warstwy setki z dokładnymi teksturami: [numer warstwy w setka.dat, plik GLB, obraz koloru, obraz wypukłości]. Kolejność = numer pliku u*.ktx2 (scripts/setka-ultra.mjs).
+export const ULTRA = [[0, '01', 0, 1], [3, '01', 5, 6], [4, '01', 8, 9], [6, '11', 0, 1], [9, '11', 5, 6], [10, '11', 8, 9], [11, '16', 0, 1], [15, '16', 6, 7], [16, '16', 9, 10], [17, '17', 0, 1], [20, '17', 5, 6], [21, '17', 8, 9], [22, '21', 0, 1], [24, '21', 5, 6], [25, '21', 8, 9]];

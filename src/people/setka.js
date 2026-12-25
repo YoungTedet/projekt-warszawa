@@ -7,7 +7,9 @@ import { MAX_PEOPLE } from './human.js';
 import { hash } from './roles.js';
 import { worldUniforms } from '../world/shared.js';
 import { compile } from '../world/shaders.js';
-import { tablicaKTX2, wgrajSiatke } from '../world/porcje.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { ULTRA } from './setka-ultra.js';
+import { Porcje, tablicaKTX2, wgrajSiatke } from '../world/porcje.js';
 
 export const UDZIAL = 0.6; // jaka część pasujących osób (18–60 lat, jasna karnacja, bez stylu z typy.js) dostaje zestaw
 const CAP = 512, POLA = ['iA', 'iB', 'iFx', 'iTurn'], ZOSTAJE = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop], F = (v) => v.toFixed(4), KAT = (42 * Math.PI) / 180; // części mają ręce odwiedzione o 42°, a nasz szkielet opuszczone
@@ -31,14 +33,18 @@ const VERT = (shade) => `#undef USE_BATCHING
     p = o * iB.w; n = u; if (iTurn.z != 0.) { float t = iTurn.z * up, cy = cos(t), sy = sin(t); p.xz = vec2(p.x * cy + p.z * sy, p.z * cy - p.x * sy); n.xz = vec2(n.x * cy + n.z * sy, n.z * cy - n.x * sy); }
     if (iFx.y != 0.) { float r = sin(iFx.y), c = cos(iFx.y); p.yz = vec2(p.y * c - p.z * r, p.z * c + p.y * r); n.yz = vec2(n.y * c - n.z * r, n.z * c + n.y * r); }
     float s = sin(iA.w), c = cos(iA.w); pN = normalize(vec3(n.x * c - n.z * s, n.y, n.x * s + n.z * c)); return vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c) + iA.xyz; }`;
-const HEAD = 'varying vec4 vTk; varying vec3 vPig; varying float vIn; uniform highp sampler2DArray tSetka; uniform float uLamps;';
-const COLOR = `{ vec4 t = vTk.z < -.5 ? vec4(1.) : texture(tSetka, vec3(vTk.xy, floor(vTk.z + .5))); if (vTk.w > .5 && t.a < .32) discard; diffuseColor.rgb *= vPig * t.rgb; }`;
+const HEAD = 'varying vec4 vTk; varying vec3 vPig; varying float vIn; uniform highp sampler2DArray tSetka, tUltra, tWypuk; uniform float uLamps; uniform int uUltra, uMapa[32]; int gU = -1;';
+const COLOR = `{ vec2 gx = dFdx(vTk.xy), gy = dFdy(vTk.xy); int w = int(floor(vTk.z + .5)); if (uUltra == 1 && w >= 0) gU = uMapa[w]; vec4 t = w < 0 ? vec4(1.) : gU >= 0 ? textureGrad(tUltra, vec3(vTk.xy, float(gU)), gx, gy) : textureGrad(tSetka, vec3(vTk.xy, float(w)), gx, gy); if (vTk.w > .5 && t.a < .32) discard; diffuseColor.rgb *= vPig * t.rgb; }`;
+// Wypukłość z pełnych modeli: styczne z pochodnych, jak w postacie.js; zanika z odległością.
+const BUMP = `#include <normal_fragment_maps>
+  if (gU >= 0) { vec2 s0 = dFdx(vTk.xy), s1 = dFdy(vTk.xy), px = abs(s0) + abs(s1); float blisko = 1. - smoothstep(.003, .012, max(px.x, px.y)); vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), q1p = cross(q1, normal), q0p = cross(normal, q0), T = q1p * s0.x + q0p * s1.x, B = q1p * s0.y + q0p * s1.y; float det = max(dot(T, T), dot(B, B)), sc = det == 0. ? 0. : inversesqrt(det);
+    vec2 r = (textureGrad(tWypuk, vec3(vTk.xy, float(gU)), s0, s1).xy * 2. - 1.) * vec2(1., -1.) * blisko; normal = normalize(T * sc * r.x + B * sc * r.y + normal * sqrt(max(.05, 1. - dot(r, r)))); }`;
 const LIGHT = `#include <lights_fragment_end>
   if (vIn > .5) { reflectedLight.directDiffuse *= .12; reflectedLight.indirectDiffuse *= .8; if (vIn > 1.5) reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., .93, .8) * (.08 + .75 * uLamps) * .6; }`;
 function materials(U) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.BasicDepthPacking, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'setka'; d.customProgramCacheKey = () => 'setka-cien';
   const vert = (sh, shade) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT(shade).replace('varying vec3 vPig;', 'varying vec3 vPig;')}`).replace('#include <beginnormal_vertex>', 'vec3 pP = postac(position, normal); vec3 objectNormal = pN;').replace('#include <begin_vertex>', shade ? 'vec3 transformed = postac(position, vec3(0., 1., 0.));' : 'vec3 transformed = pP;'); };
-  m.onBeforeCompile = (sh) => { vert(sh, false); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <color_fragment>', COLOR).replace('#include <lights_fragment_end>', LIGHT); };
+  m.onBeforeCompile = (sh) => { vert(sh, false); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <color_fragment>', COLOR).replace('#include <normal_fragment_maps>', BUMP).replace('#include <lights_fragment_end>', LIGHT); };
   d.onBeforeCompile = (sh) => { vert(sh, true); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <map_fragment>', 'if (vTk.w > .5 && texture(tSetka, vec3(vTk.xy, floor(vTk.z + .5))).a < .5) discard;'); };
   return { m, d };
 }
@@ -48,18 +54,27 @@ export class Setka {
   // `U` = wspólne uniformy ruchu z postacie.js, `loader` = KTX2Loader ustawiony na BC7.
   async load({ renderer, loader, base, U, porcje, camera, target, world }) {
     const res = await fetch(`${base}setka.dat`); if (!res.ok) throw new Error(`setka: ${res.status}`); const buf = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(buf).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), P = {}; for (const [k, o, l] of info.pola) P[k] = [4 + n + o, l]; await porcje.krok();
-    this.zestawy = info.zestawy; this.uzyte = this.zestawy.map(() => 0); const kolor = await tablicaKTX2(renderer, loader, Array.from({ length: info.obrazy }, (_, i) => `${base}z${i}.ktx2`), { kolor: true, powtarzaj: true, porcje });
+    this.renderer = renderer; this.base = base; this.zestawy = info.zestawy; this.uzyte = this.zestawy.map(() => 0); const kolor = await tablicaKTX2(renderer, loader, Array.from({ length: info.obrazy }, (_, i) => `${base}z${i}.ktx2`), { kolor: true, powtarzaj: true, porcje });
     const g = new THREE.BufferGeometry(), A = (k, T, size, norm) => new THREE.BufferAttribute(new T(buf, P[k][0], P[k][1]), size, norm); for (const [nazwa, k, T, size, norm] of [['position', 'pos', Int16Array, 4, true], ['normal', 'nor', Int8Array, 4, true], ['uv', 'uv', Int16Array, 2, true], ['aBone', 'bone', Uint8Array, 4, false], ['aWeight', 'wag', Uint8Array, 4, true], ['aKol', 'kol', Uint8Array, 4, true], ['aMeta', 'meta', Uint8Array, 4, false]]) g.setAttribute(nazwa, A(k, T, size, norm));
     // Listy trójkątów zestawów, po jednej na dokładność; te same części w innych kolorach dzielą listę.
     const I = new Uint32Array(buf, P.idx[0], P.idx[1]), L = [], mapa = new Map(); let at = 0; this.zakres = [0, 1, 2].map((l) => this.zestawy.map((z) => { const klucz = l + z.czesci.join(); let q = mapa.get(klucz); if (!q) { const od = at; for (const c of z.czesci) { const [o, k] = info.czesci[c][l]; L.push(I.subarray(o, o + k)); at += k; } mapa.set(klucz, (q = [od * 4, at - od])); } return q; }));
     const idx = new Uint32Array(at); let o = 0; for (const l of L) { idx.set(l, o); o += l.length; await porcje.krok(); } g.setIndex(new THREE.BufferAttribute(idx, 1));
     const barwy = new Float32Array(4 * 4 * this.zestawy.length); this.zestawy.forEach((z, i) => z.kolor.forEach((c, k) => barwy.set(c, (i * 4 + k) * 4))); const tB = new THREE.DataTexture(barwy, 4, this.zestawy.length, THREE.RGBAFormat, THREE.FloatType); tB.needsUpdate = true;
-    const D = (this.dane = new THREE.DataTexture(new Float32Array(CAP * 5 * 4), CAP, 5, THREE.RGBAFormat, THREE.FloatType)); D.needsUpdate = true; const { m, d } = materials({ tBones: U.tBones, uRows: U.uRows, uCols: U.uCols, tKto: { value: D }, tBarwy: { value: tB }, tSetka: { value: kolor }, uLamps: worldUniforms.uLamps }), e = (this.mesh = new THREE.Mesh(g, m));
+    const D = (this.dane = new THREE.DataTexture(new Float32Array(CAP * 5 * 4), CAP, 5, THREE.RGBAFormat, THREE.FloatType)); D.needsUpdate = true; const { m, d } = materials({ tBones: U.tBones, uRows: U.uRows, uCols: U.uCols, tKto: { value: D }, tBarwy: { value: tB }, tSetka: { value: kolor }, ...this.ultraU(kolor), uLamps: worldUniforms.uLamps }), e = (this.mesh = new THREE.Mesh(g, m));
     Object.assign(e, { isBatchedMesh: true, _matricesTexture: null, _indirectTexture: null, _colorsTexture: null, _multiDrawStarts: new Int32Array(CAP), _multiDrawCounts: new Int32Array(CAP), _multiDrawCount: 0, iId: { array: new Float32Array(CAP) }, n: 0 }); POLA.forEach((k, i) => { e[k] = { array: D.image.data.subarray(i * CAP * 4, (i + 1) * CAP * 4) }; }); this.co = D.image.data.subarray(4 * CAP * 4);
     // Do cienia idą prostsze siatki.
     const C = { s: new Int32Array(CAP), c: new Int32Array(CAP) }, zamien = () => { [e._multiDrawStarts, C.s] = [C.s, e._multiDrawStarts]; [e._multiDrawCounts, C.c] = [C.c, e._multiDrawCounts]; }; this.cien = C; e.onBeforeShadow = zamien; e.onAfterShadow = zamien;
     e.customDepthMaterial = d; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; e.name = 'postacie setka'; e.userData.place = 'both'; e.visible = false; await wgrajSiatke(renderer, g, porcje); await compile(renderer, [e], camera, this.pool.scene, target); await porcje.krok(Infinity);
     e._multiDrawCounts[0] = C.c[0] = 3; e._multiDrawCount = 1; await world?.prime(renderer, camera, target, 4, [e]).catch((q) => console.warn('Setka, próba:', q.message)); e._multiDrawCount = 0; e.visible = false; this.pool.scene.add(e); return this;
+  }
+  // Dokładne tekstury (opcja grafiki „Tekstury ludzi”): pobierane dopiero po włączeniu, a po wyłączeniu zwalniają pamięć karty.
+  ultraU(kolor) { const mapa = new Int32Array(32).fill(-1); ULTRA.forEach((q, i) => { mapa[q[0]] = i; }); this.zwykle = kolor; return (this.U = { uUltra: { value: 0 }, uMapa: { value: mapa }, tUltra: { value: kolor }, tWypuk: { value: kolor } }); }
+  async ultra(tak) {
+    this.chce = tak; if (this.trwa) return this.trwa; const U = this.U; if (!tak) { if (U.uUltra.value) { U.uUltra.value = 0; for (const k of ['tUltra', 'tWypuk']) { const t = U[k].value; U[k].value = this.zwykle; t.dispose(); } } return; } if (U.uUltra.value) return;
+    const praca = async () => {
+      const loader = new KTX2Loader().setTranscoderPath(`${this.base}basis/`).detectSupport(this.renderer), W = loader.workerConfig, T = []; for (const k in W) if (k.endsWith('Supported')) W[k] = k === 'bptcSupported'; const porcje = new Porcje(this.renderer), pliki = (k) => ULTRA.map((_, i) => `${this.base}u${i}${k}.ktx2`);
+      try { T.push(await tablicaKTX2(this.renderer, loader, pliki(''), { kolor: true, powtarzaj: true, porcje, naraz: 2 })); T.push(await tablicaKTX2(this.renderer, loader, pliki('-n'), { powtarzaj: true, porcje, naraz: 2 })); [U.tUltra.value, U.tWypuk.value] = T; U.uUltra.value = 1; } catch (e) { for (const t of T) t.dispose(); console.warn('Dokładne tekstury ludzi:', e.message); this.chce = false; } finally { loader.dispose(); }
+    }; this.trwa = praca(); await this.trwa; this.trwa = null; if (!this.chce) await this.ultra(false); // zmiana zdania w trakcie pobierania
   }
   // Numer zestawu dla osoby albo −1. Najrzadziej noszony z pasujących, więc w tłumie pojawia się cała setka i nikt nie ma sobowtóra obok.
   wybierz(P, clip = '') {
