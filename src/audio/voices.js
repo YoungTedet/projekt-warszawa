@@ -32,14 +32,14 @@ const mute = (ctx, l) => ctx.createBuffer(1, Math.round(8000 * (0.7 + l.tekst.le
 export class Voices {
   constructor(sound, files, { rand, get = (u) => fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)), show = () => {}, say = () => {}, hush = () => {}, silent = false, memory = new Pamiec() } = {}) {
     this.sound = sound; this.files = files; this.get = get; this.show = show; this.say = say; this.hush = hush; this.silent = silent; this.cache = new Map(); this.playing = new Set(); this.me = { x: 0, y: 0, z: 0, yaw: 0 };
-    this.lektor = new Lektor({ has: (id) => files.has(id), play: (job) => this.play(job), rand, memory }); if (files.size && !silent) sound.mixer.voices = true;
+    this.lektor = new Lektor({ has: (id) => files.has(id), play: (job) => this.play(job), rand, memory }); this.lektor.load = (id) => (files.has(id) ? this.load(id) : null); if (files.size && !silent) sound.mixer.voices = true; // load: scenki wczytują pierwsze kwestie zawczasu
   }
   load(id) {
     let q = this.cache.get(id); this.cache.delete(id);
     q ??= (async () => { try { if (this.silent) return mute(this.sound.ctx, LINES.get(id)); const d = await this.get(this.files.get(id)); if (!d) return null; const b = await this.sound.ctx.decodeAudioData(d); b.mouth = envelope(b); return b; } catch { return null; } })().then((b) => { if (!b) this.files.delete(id); return b; }); // popsutego pliku nie próbuje drugi raz
     this.cache.set(id, q); if (this.cache.size > KEEP) this.cache.delete(this.cache.keys().next().value); return q;
   }
-  // v.i: numer kwestii, v.parts: zaplanowane źródła (przy wchodzeniu w słowo grają dwa), v.held: od której kwestii wznowić rozmowę przerwaną odejściem gracza, v.loud: ktoś właśnie mówi.
+  // v.i: numer kwestii, v.parts: zaplanowane źródła (przy wchodzeniu w słowo grają dwa), v.held: od której kwestii wznowić rozmowę przerwaną odejściem gracza albo zniknięciem mówiącego, v.loud: ktoś właśnie mówi.
   play(job) {
     const v = { job, done: false, i: job.first ?? 0, loud: false, last: [], parts: [], shown: -1 }; this.playing.add(v); v.stop = () => this.end(v, 0.15);
     if (job.scene) this.turn(v, v.i, 0); else Promise.all(job.ids.map((id) => this.load(id))).then((list) => { if (v.done) return; if (list.some((b) => !b) || this.late(v)) { this.end(v); return; } let t = this.sound.ctx.currentTime + 0.05; list.forEach((b, i) => { t = this.part(v, i, b, t) + GAP; }); });
@@ -66,7 +66,7 @@ export class Voices {
     const x = this.sound.ctx; if (!x || !this.sound.mixer.bus.glosy || !(dt > 0)) return; Object.assign(this.me, e.me, { yaw: e.yaw }); this.lektor.update(dt, { metro: metro.sim, dworzec: dworzec.sim, ...e }); const now = x.currentTime; let near = 0;
     for (const v of [...this.playing]) {
       if (!v.parts.length) continue; const { job } = v, last = v.parts.at(-1), more = job.scene && last.i + 1 < job.ids.length;
-      if (now > last.t1 && !v.wait && (v.over || !more || last.silent)) { if (job.scene && last.silent && !v.over) v.held = last.i; this.end(v); continue; } // koniec zawsze między kwestiami, nigdy w pół słowa
+      if (now > last.t1 && !v.wait && (v.over || !more || last.silent)) { if (job.scene && (last.silent || (v.over && more))) v.held = last.i; this.end(v); continue; } // koniec zawsze między kwestiami, nigdy w pół słowa
       if (more && !v.wait && !v.over && !last.silent && !job.busy()) { const t = last.t1 + job.pause(last.i + 1); // busy: ktoś z grupy odskoczył przed deską, rozmowa czeka
         if (now > t - 0.3) this.turn(v, last.i + 1, t); } // pauza ujemna: następny wchodzi w słowo
       if (v.parts.length > 2 && job.scene) v.parts = v.parts.filter((p) => p === last || now < p.t1); let q = null; for (const p of v.parts) if (now >= p.t0) q = p;

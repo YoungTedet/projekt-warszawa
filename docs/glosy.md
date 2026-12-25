@@ -1652,6 +1652,19 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.107.13` | Ile stąd jest stacji do domu? | Paweł | 28 | dopada go kac | 29 |
 | `rozmowa.107.14` | Pięć. | Kaśka | 28 | ma wodę | 5 |
 | `rozmowa.107.15` | To nie ma szans. | Paweł | 28 | dopada go kac | 16 |
+| `rozmowa.108.01` | Widać, że to wczorajsza? | Tomek | 33 | we wczorajszej koszuli | 24 |
+| `rozmowa.108.02` | Koszula czy ty? | Iza | 31 | koleżanka z pracy, zauważyła koszulę | 15 |
+| `rozmowa.108.03` | Koszula. | Tomek | 33 | we wczorajszej koszuli | 8 |
+| `rozmowa.108.04` | Trochę. Co tu masz? | Iza | 31 | koleżanka z pracy, zauważyła koszulę | 19 |
+| `rozmowa.108.05` | To jest barszcz. | Tomek | 33 | we wczorajszej koszuli | 16 |
+| `rozmowa.108.06` | Skąd barszcz? | Iza | 31 | koleżanka z pracy, zauważyła koszulę | 13 |
+| `rozmowa.108.07` | Ze Starych Bielan. Tyle pamiętam. | Tomek | 33 | we wczorajszej koszuli | 33 |
+| `rozmowa.108.08` | Masz jakieś spotkania dzisiaj? | Iza | 31 | koleżanka z pracy, zauważyła koszulę | 30 |
+| `rozmowa.108.09` | O dziewiątej. Z zarządem. | Tomek | 33 | we wczorajszej koszuli | 25 |
+| `rozmowa.108.10` | Zapnij marynarkę. | Iza | 31 | koleżanka z pracy, zauważyła koszulę | 17 |
+| `rozmowa.108.11` | Nie mam marynarki. | Tomek | 33 | we wczorajszej koszuli | 18 |
+| `rozmowa.108.12` | A miałeś? | Iza | 31 | koleżanka z pracy, zauważyła koszulę | 9 |
+| `rozmowa.108.13` | …Miałem.<br>czytaj: Miałem. | Tomek | 33 | we wczorajszej koszuli | 7 |
 | `rozmowa.110.01` | Nie wsiadajmy jeszcze. Poczekajmy na następne. | Magda | 31 | jest jej duszno | 46 |
 | `rozmowa.110.02` | Ale czemu? | Grzesiek | 33 | boi się spóźnić na film | 10 |
 | `rozmowa.110.03` | Duszno mi. Już na Marymoncie było mi duszno. | Magda | 31 | jest jej duszno | 44 |
@@ -1692,6 +1705,50 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.114.13` | Mieszany, na cienkim. | Damian | 24 | wiezie kebaby | 21 |
 | `rozmowa.114.14` | Pan ich jeszcze zachęca! | Pani | 55 | pilnuje porządku | 24 |
 | `rozmowa.114.15` | Ja tylko pytam. Od rana nic nie jadłem. | Pan | 50 | głodny pasażer | 39 |
+| `rozmowa.116.01` | On na mnie patrzy. | Hubert | 26 | nie wie, czy ustąpić | 18 |
+| `rozmowa.116.02` | Bo chce usiąść. | Zosia | 25 | doradza mu | 15 |
+| `rozmowa.116.03` | To czemu nic nie powie? | Hubert | 26 | nie wie, czy ustąpić | 23 |
+| `rozmowa.116.04` | Bo jest kulturalny. | Zosia | 25 | doradza mu | 19 |
+| `rozmowa.116.05` | A jak wstanę, a on się obrazi, że wygląda staro? | Hubert | 26 | nie wie, czy ustąpić | 48 |
+| `rozmowa.116.06` | Ile on może mieć? | Zosia | 25 | doradza mu | 17 |
+| `rozmowa.116.07` | No właśnie. Sześćdziesiąt? To mój ojciec ma sześćdziesiąt i chodzi po górach. | Hubert | 26 | nie wie, czy ustąpić | 77 |
+| `rozmowa.116.08` | Wstań po prostu, jakby już jechało. | Zosia | 25 | doradza mu | 35 |
+| `rozmowa.116.09` | Ale na tablicy jest sześć minut. | Hubert | 26 | nie wie, czy ustąpić | 32 |
+| `rozmowa.116.10` | To się przejdziesz po peronie. | Zosia | 25 | doradza mu | 30 |
+| `rozmowa.116.11` | Przepraszam, może pan chce usiąść? | Hubert | 26 | nie wie, czy ustąpić | 34 |
+| `rozmowa.116.12` | Nie, nie, dziękuję. Ja tylko czytam. Ma pan plan metra za głową, a ja szukam Politechniki. | Pan | 66 | szuka stacji na planie | 90 |
+| `rozmowa.118.01` | Nie będziemy o tym teraz rozmawiać. | On | 33 | odpisał byłej | 35 |
+| `rozmowa.118.02` | Ja szeptem mówię. | Ona | 32 | kłóci się szeptem | 17 |
+| `rozmowa.118.03` | Cały peron słyszy, jak szepczesz. | On | 33 | odpisał byłej | 33 |
+| `rozmowa.118.04` | To powiedz mi tylko, czemu jej odpisałeś. | Ona | 32 | kłóci się szeptem | 41 |
+| `rozmowa.118.05` | Bo zapytała, jak się robi rosół. | On | 33 | odpisał byłej | 32 |
+| `rozmowa.118.06` | Twoja była pyta cię o rosół. | Ona | 32 | kłóci się szeptem | 28 |
+| `rozmowa.118.07` | Bo robię dobry rosół. | On | 33 | odpisał byłej | 21 |
+| `rozmowa.118.08` | Mnie nigdy nie zrobiłeś rosołu. | Ona | 32 | kłóci się szeptem | 31 |
+| `rozmowa.118.09` | Bo ty nie lubisz zup! | On | 33 | odpisał byłej | 21 |
+| `rozmowa.118.10` | Nie krzycz. | Ona | 32 | kłóci się szeptem | 11 |
+| `rozmowa.118.11` | Nie krzyczę. Szeptałem głośniej. | On | 33 | odpisał byłej | 32 |
+| `rozmowa.118.12` | I co jej napisałeś? | Ona | 32 | kłóci się szeptem | 19 |
+| `rozmowa.118.13` | Że na małym ogniu. | On | 33 | odpisał byłej | 18 |
+| `rozmowa.118.14` | No jasne. Na małym ogniu. | Ona | 32 | kłóci się szeptem | 25 |
+| `rozmowa.118.15` | Czy my się serio kłócimy o rosół? | On | 33 | odpisał byłej | 33 |
+| `rozmowa.118.16` | Nie. My się o nic nie kłócimy. Jadę do domu. | Ona | 32 | kłóci się szeptem | 44 |
+| `rozmowa.118.17` | Racławicka jest z drugiej strony peronu. | On | 33 | odpisał byłej | 40 |
+| `rozmowa.118.18` | Wiem, kurwa, gdzie jest Racławicka. | Ona | 32 | kłóci się szeptem | 35 |
+| `rozmowa.120.01` | Zostało jeszcze? | Aga | 28 | dopija wino | 16 |
+| `rozmowa.120.02` | Na dwa łyki. | Krzysiek | 29 | jutro ma na szóstą | 12 |
+| `rozmowa.120.03` | To dopijmy, bo się wyleje. | Aga | 28 | dopija wino | 26 |
+| `rozmowa.120.04` | Na ulicy nie wolno. | Krzysiek | 29 | jutro ma na szóstą | 19 |
+| `rozmowa.120.05` | Przecież jesteśmy na przystanku. | Aga | 28 | dopija wino | 32 |
+| `rozmowa.120.06` | Na przystanku też nie wolno. | Krzysiek | 29 | jutro ma na szóstą | 28 |
+| `rozmowa.120.07` | To gdzie wolno? | Aga | 28 | dopija wino | 15 |
+| `rozmowa.120.08` | W domu, na Wilanowskiej. | Krzysiek | 29 | jutro ma na szóstą | 24 |
+| `rozmowa.120.09` | W domu mamy całe. | Aga | 28 | dopija wino | 17 |
+| `rozmowa.120.10` | Otwarte? | Krzysiek | 29 | jutro ma na szóstą | 8 |
+| `rozmowa.120.11` | Nie, ale to jest akurat kwestia chwili. | Aga | 28 | dopija wino | 39 |
+| `rozmowa.120.12` | Jutro mam na szóstą. | Krzysiek | 29 | jutro ma na szóstą | 20 |
+| `rozmowa.120.13` | To nie jutro, to już dzisiaj. | Aga | 28 | dopija wino | 29 |
+| `rozmowa.120.14` | …Daj te dwa łyki.<br>czytaj: Daj te dwa łyki. | Krzysiek | 29 | jutro ma na szóstą | 16 |
 | `rozmowa.125.01` | Bardzo ładna była ta osiemnastka. | Mama | 52 | zachwycona osiemnastką | 33 |
 | `rozmowa.125.02` | Mamo, ciszej. Strasznie boli mnie głowa, a my jeszcze musimy dojechać na Natolin. | Syn | 23 | boli go głowa | 81 |
 | `rozmowa.125.03` | Ja mówię normalnie. | Mama | 52 | zachwycona osiemnastką | 19 |
@@ -1707,6 +1764,54 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.125.13` | Ciocia ma wszystko nagrane. Wyśle na grupę. | Mama | 52 | zachwycona osiemnastką | 43 |
 | `rozmowa.125.14` | Na którą grupę? | Syn | 23 | boli go głowa | 15 |
 | `rozmowa.125.15` | Na rodzinną. Babcia już dała serduszko. | Mama | 52 | zachwycona osiemnastką | 39 |
+| `rozmowa.135.01` | Pokaż jeszcze raz. | Antek | 17 | licealista, dopytuje | 18 |
+| `rozmowa.135.02` | Nie rzucaj tym tak po oczach. | Stasiek | 17 | licealista z lewą legitymacją | 29 |
+| `rozmowa.135.03` | Stary, ty na tym zdjęciu masz osiem lat. | Witek | 17 | licealista, śmieje się ze zdjęcia | 40 |
+| `rozmowa.135.04` | Dziewięć. | Stasiek | 17 | licealista z lewą legitymacją | 9 |
+| `rozmowa.135.05` | A tu pisze, że masz dwadzieścia jeden. | Antek | 17 | licealista, dopytuje | 38 |
+| `rozmowa.135.06` | Bo się nie starzeję. | Stasiek | 17 | licealista z lewą legitymacją | 20 |
+| `rozmowa.135.07` | To jest zdjęcie z komunii? | Witek | 17 | licealista, śmieje się ze zdjęcia | 26 |
+| `rozmowa.135.08` | Skąd wiesz? | Stasiek | 17 | licealista z lewą legitymacją | 11 |
+| `rozmowa.135.09` | Bo masz świecę. | Witek | 17 | licealista, śmieje się ze zdjęcia | 15 |
+| `rozmowa.135.10` | Ile za to dałeś? | Antek | 17 | licealista, dopytuje | 16 |
+| `rozmowa.135.11` | Dwie stówy. | Stasiek | 17 | licealista z lewą legitymacją | 11 |
+| `rozmowa.135.12` | I co, działa gdzieś? | Antek | 17 | licealista, dopytuje | 20 |
+| `rozmowa.135.13` | W kinie mi dali zniżkę. | Stasiek | 17 | licealista z lewą legitymacją | 23 |
+| `rozmowa.135.14` | Jaką? | Witek | 17 | licealista, śmieje się ze zdjęcia | 5 |
+| `rozmowa.135.15` | Dziecięcą. | Stasiek | 17 | licealista z lewą legitymacją | 10 |
+| `rozmowa.139.01` | Napisał: pod Rotundą, będę w czapce. | Olek | 21 | kupuje buty z internetu | 36 |
+| `rozmowa.139.02` | Tu wszyscy są w czapkach. | Tymek | 21 | kolega | 25 |
+| `rozmowa.139.03` | No widzę. | Olek | 21 | kupuje buty z internetu | 9 |
+| `rozmowa.139.04` | A jakiej? | Tymek | 21 | kolega | 9 |
+| `rozmowa.139.05` | Napisał, że normalnej. | Olek | 21 | kupuje buty z internetu | 22 |
+| `rozmowa.139.06` | Zadzwoń do niego. | Tymek | 21 | kolega | 17 |
+| `rozmowa.139.07` | Pisze, że nie odbiera, bo mu zimno w ręce. | Olek | 21 | kupuje buty z internetu | 42 |
+| `rozmowa.139.08` | To może ten? | Tymek | 21 | kolega | 12 |
+| `rozmowa.139.09` | Przepraszam, pan od butów? | Olek | 21 | kupuje buty z internetu | 26 |
+| `rozmowa.139.10` | Nie. A jakie buty? | Pan | 55 | obcy pan, też chce buty | 18 |
+| `rozmowa.139.11` | Białe, czterdzieści trzy. | Olek | 21 | kupuje buty z internetu | 25 |
+| `rozmowa.139.12` | Po ile? | Pan | 55 | obcy pan, też chce buty | 7 |
+| `rozmowa.139.13` | Trzysta. | Olek | 21 | kupuje buty z internetu | 8 |
+| `rozmowa.139.14` | O, to ja też bym wziął. Mogę z panami poczekać? | Pan | 55 | obcy pan, też chce buty | 47 |
+| `rozmowa.140.01` | Domek kosztuje tysiąc osiemset. Na trzy to po sześćset. | Ada | 25 | dzieli koszt domku | 55 |
+| `rozmowa.140.02` | Ale ja przyjeżdżam dopiero w sobotę. | Bruno | 26 | przyjeżdża w sobotę | 36 |
+| `rozmowa.140.03` | To wychodzi z soboty na niedzielę. | Ada | 25 | dzieli koszt domku | 34 |
+| `rozmowa.140.04` | No to jedna noc. Czyli trzysta. | Bruno | 26 | przyjeżdża w sobotę | 31 |
+| `rozmowa.140.05` | A ja śpię na podłodze. | Lidka | 25 | śpi na podłodze | 22 |
+| `rozmowa.140.06` | Sama chciałaś na podłodze. | Ada | 25 | dzieli koszt domku | 26 |
+| `rozmowa.140.07` | Bo wy bierzecie łóżko. | Lidka | 25 | śpi na podłodze | 22 |
+| `rozmowa.140.08` | Bo podłoga ci dobrze robi na plecy. Tak mówiłaś. | Ada | 25 | dzieli koszt domku | 48 |
+| `rozmowa.140.09` | Ale podłoga nie kosztuje sześćset. | Lidka | 25 | śpi na podłodze | 34 |
+| `rozmowa.140.10` | A ile jest warta podłoga? | Bruno | 26 | przyjeżdża w sobotę | 25 |
+| `rozmowa.140.11` | Dwieście. Z ręcznikiem. | Lidka | 25 | śpi na podłodze | 23 |
+| `rozmowa.140.12` | Czyli ja płacę tysiąc trzysta? | Ada | 25 | dzieli koszt domku | 30 |
+| `rozmowa.140.13` | Ale masz łóżko. | Bruno | 26 | przyjeżdża w sobotę | 15 |
+| `rozmowa.142.01` | Ona się mnie pyta: co pan rozumie przez „wielowymiarową synergię”? | Dawid | 21 | student, oddał referat z czata | 66 |
+| `rozmowa.142.02` | I co powiedziałeś? | Norbert | 22 | kolega | 18 |
+| `rozmowa.142.03` | Że to jest synergia, która ma wiele wymiarów. | Dawid | 21 | student, oddał referat z czata | 45 |
+| `rozmowa.142.04` | No i dobrze. | Norbert | 22 | kolega | 12 |
+| `rozmowa.142.05` | I ona: a ile? | Dawid | 21 | student, oddał referat z czata | 13 |
+| `rozmowa.142.06` | O kurde. | Norbert | 22 | kolega | 8 |
 | `rozmowa.183.01` | No i gdzie mi się otworzyło? | Halina | 67 | starsza pani przy paczkomacie | 28 |
 | `rozmowa.183.02` | Na górze, proszę pani. O, tam. | Bartosz | 30 | pomaga, zwraca garnek | 30 |
 | `rozmowa.183.03` | No oczywiście. | Halina | 67 | starsza pani przy paczkomacie | 14 |
@@ -1760,6 +1865,64 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.184.28` | Dobra. Figa, idziemy. To do jutra. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 34 |
 | `rozmowa.184.29` | Do jutra. O dwudziestej. | Pan z labradorem | 48 | właściciel labradora Rambo | 24 |
 | `rozmowa.184.30` | Miło było poznać. | Pan z jamnikiem | 45 | właściciel jamniczki Figi, pamięta psy | 17 |
+| `rozmowa.202.01` | Muszę dzisiaj dokończyć ten program, gdzie się zaręczają przez ścianę. | Ona | 34 | ogląda program randkowy | 70 |
+| `rozmowa.202.02` | Jak ty możesz to oglądać? | On | 35 | obejrzał bez niej | 25 |
+| `rozmowa.202.03` | Normalnie. Relaksuje mnie. | Ona | 34 | ogląda program randkowy | 26 |
+| `rozmowa.202.04` | Dorośli ludzie. Nie widzą się i mówią, że kochają. | On | 35 | obejrzał bez niej | 50 |
+| `rozmowa.202.05` | No. | Ona | 34 | ogląda program randkowy | 3 |
+| `rozmowa.202.06` | A potem ta Sandra się dziwi, że on nie zmywa. | On | 35 | obejrzał bez niej | 45 |
+| `rozmowa.202.07` | …Skąd wiesz, że Sandra?<br>czytaj: Skąd wiesz, że Sandra? | Ona | 34 | ogląda program randkowy | 22 |
+| `rozmowa.202.08` | Bo grało w tle. | On | 35 | obejrzał bez niej | 15 |
+| `rozmowa.202.09` | Ty wtedy byłeś w kuchni. | Ona | 34 | ogląda program randkowy | 24 |
+| `rozmowa.202.10` | Bo słychać z kuchni. | On | 35 | obejrzał bez niej | 20 |
+| `rozmowa.202.11` | A że on nie zmywa, to było w szóstym odcinku. Ja jestem na czwartym. | Ona | 34 | ogląda program randkowy | 68 |
+| `rozmowa.202.12` | Obejrzałeś beze mnie? | Ona | 34 | ogląda program randkowy | 21 |
+| `rozmowa.202.13` | Nie mogłem spać. | On | 35 | obejrzał bez niej | 16 |
+| `rozmowa.202.14` | Ile obejrzałeś? | Ona | 34 | ogląda program randkowy | 15 |
+| `rozmowa.202.15` | Do końca. | On | 35 | obejrzał bez niej | 9 |
+| `rozmowa.202.16` | Nic nie mów. | Ona | 34 | ogląda program randkowy | 12 |
+| `rozmowa.202.17` | Nic nie mówię. Ale nie przywiązuj się do Sandry. | On | 35 | obejrzał bez niej | 48 |
+| `rozmowa.203.01` | I jak ci się podobała „Lalka”? | Renata | 56 | była w kinie z Heńkiem | 30 |
+| `rozmowa.203.02` | Piękna. Ale długa. | Dorota | 55 | widziała serial | 18 |
+| `rozmowa.203.03` | No dwie godziny z kawałkiem, bez przesady. | Renata | 56 | była w kinie z Heńkiem | 42 |
+| `rozmowa.203.04` | Jakie dwie? Ja trzy wieczory siedziałam. | Dorota | 55 | widziała serial | 40 |
+| `rozmowa.203.05` | W kinie? | Renata | 56 | była w kinie z Heńkiem | 8 |
+| `rozmowa.203.06` | W domu. | Dorota | 55 | widziała serial | 7 |
+| `rozmowa.203.07` | To już jest w domu? | Renata | 56 | była w kinie z Heńkiem | 19 |
+| `rozmowa.203.08` | No od dawna. Z odcinkami. | Dorota | 55 | widziała serial | 25 |
+| `rozmowa.203.09` | Jakimi odcinkami? To jest film. | Renata | 56 | była w kinie z Heńkiem | 31 |
+| `rozmowa.203.10` | Serial. | Dorota | 55 | widziała serial | 7 |
+| `rozmowa.203.11` | Dorota, ja byłam w kinie. Z Heńkiem. Kupiliśmy nachosy. | Renata | 56 | była w kinie z Heńkiem | 55 |
+| `rozmowa.203.12` | To ty widziałaś inną. | Dorota | 55 | widziała serial | 21 |
+| `rozmowa.203.13` | Ile może być „Lalek”? | Renata | 56 | była w kinie z Heńkiem | 21 |
+| `rozmowa.203.14` | Dwie są. W jednym roku zrobili. | Dorota | 55 | widziała serial | 31 |
+| `rozmowa.203.15` | Po co? | Renata | 56 | była w kinie z Heńkiem | 6 |
+| `rozmowa.203.16` | Nie wiem. Może jedni nie wiedzieli o drugich. | Dorota | 55 | widziała serial | 45 |
+| `rozmowa.203.17` | Czekaj, to ten twój Wokulski jaki był? | Renata | 56 | była w kinie z Heńkiem | 38 |
+| `rozmowa.203.18` | Smutny. | Dorota | 55 | widziała serial | 7 |
+| `rozmowa.203.19` | Mój też smutny. | Renata | 56 | była w kinie z Heńkiem | 15 |
+| `rozmowa.203.20` | Z brodą? | Dorota | 55 | widziała serial | 8 |
+| `rozmowa.203.21` | No z brodą. | Renata | 56 | była w kinie z Heńkiem | 11 |
+| `rozmowa.203.22` | To może jednak ten sam. | Dorota | 55 | widziała serial | 23 |
+| `rozmowa.203.23` | A Łęcka? | Renata | 56 | była w kinie z Heńkiem | 8 |
+| `rozmowa.203.24` | Okropna. | Dorota | 55 | widziała serial | 8 |
+| `rozmowa.203.25` | Moja też okropna. Ale jakie suknie. | Renata | 56 | była w kinie z Heńkiem | 35 |
+| `rozmowa.203.26` | Ja jej nawet trochę rozumiem. | Dorota | 55 | widziała serial | 29 |
+| `rozmowa.203.27` | Co ty tam rozumiesz? Chłop miał sklep, pieniądze, za nią by w ogień poszedł. | Renata | 56 | była w kinie z Heńkiem | 76 |
+| `rozmowa.203.28` | Ale go nie kochała. | Dorota | 55 | widziała serial | 19 |
+| `rozmowa.203.29` | Ja Heńka też nie od razu. | Renata | 56 | była w kinie z Heńkiem | 25 |
+| `rozmowa.203.30` | A Heniek co na film? | Dorota | 55 | widziała serial | 20 |
+| `rozmowa.203.31` | Spał. Obudził się na koniec i mówi: „i co, zeszli się?”. | Renata | 56 | była w kinie z Heńkiem | 56 |
+| `rozmowa.203.32` | I co mu powiedziałaś? | Dorota | 55 | widziała serial | 21 |
+| `rozmowa.203.33` | Że tak. Niech ma. | Renata | 56 | była w kinie z Heńkiem | 17 |
+| `rozmowa.203.34` | A ty w szkole to w ogóle czytałaś? | Dorota | 55 | widziała serial | 34 |
+| `rozmowa.203.35` | Pierwszy tom. | Renata | 56 | była w kinie z Heńkiem | 13 |
+| `rozmowa.203.36` | Ja streszczenie. | Dorota | 55 | widziała serial | 16 |
+| `rozmowa.203.37` | To jak się kończy? Bo w filmie to tak niejasno zrobili. | Renata | 56 | była w kinie z Heńkiem | 55 |
+| `rozmowa.203.38` | W serialu też niejasno. | Dorota | 55 | widziała serial | 23 |
+| `rozmowa.203.39` | To zapytajmy kogoś, kto czytał. | Renata | 56 | była w kinie z Heńkiem | 31 |
+| `rozmowa.203.40` | A znasz kogoś? | Dorota | 55 | widziała serial | 14 |
+| `rozmowa.203.41` | …Nie. Bierzemy jeszcze to z malinami?<br>czytaj: Nie. Bierzemy jeszcze to z malinami? | Renata | 56 | była w kinie z Heńkiem | 36 |
 | `rozmowa.204.01` | Z drogi, z drogi! Sorki! | Chłopak | 17 | pędzi na hulajnodze, fryzura na brokuła, krzyczy z oddali | 24 |
 | `rozmowa.204.02` | Jezus Maria! | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 12 |
 | `rozmowa.204.03` | Widziałaś go? Co on miał na głowie? | Dziadek | 76 | dziadek, odskoczył przed hulajnogą | 35 |
@@ -1823,6 +1986,23 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.207.15` | Śpi. Już od godziny. | Konrad | 34 | zmęczony ojciec z wózkiem | 20 |
 | `rozmowa.207.16` | To co ty masz włączone w telefonie? | Tomek | 33 | drugi zmęczony ojciec | 35 |
 | `rozmowa.207.17` | …Chcę zobaczyć, jak się skończy.<br>czytaj: Chcę zobaczyć, jak się skończy. | Konrad | 34 | zmęczony ojciec z wózkiem | 31 |
+| `rozmowa.208.01` | Oglądałeś ten wywiad na Kanale Prawie Zero? | Artur | 47 | ogląda długie wywiady | 43 |
+| `rozmowa.208.02` | Który? | Zbyszek | 52 | kolega na ławce | 6 |
+| `rozmowa.208.03` | Ten czterogodzinny. | Artur | 47 | ogląda długie wywiady | 19 |
+| `rozmowa.208.04` | One wszystkie są czterogodzinne. | Zbyszek | 52 | kolega na ławce | 32 |
+| `rozmowa.208.05` | No ten z tym gościem od wojska. Albo od pszczół. | Artur | 47 | ogląda długie wywiady | 48 |
+| `rozmowa.208.06` | To są dwa różne. | Zbyszek | 52 | kolega na ławce | 16 |
+| `rozmowa.208.07` | Bo ja słucham na podwójnej prędkości i mi się zlewa. | Artur | 47 | ogląda długie wywiady | 52 |
+| `rozmowa.208.08` | I co mówił? | Zbyszek | 52 | kolega na ławce | 11 |
+| `rozmowa.208.09` | Że będzie źle. | Artur | 47 | ogląda długie wywiady | 14 |
+| `rozmowa.208.10` | Z wojskiem? | Zbyszek | 52 | kolega na ławce | 11 |
+| `rozmowa.208.11` | Z pszczołami. | Artur | 47 | ogląda długie wywiady | 13 |
+| `rozmowa.208.12` | A ten prowadzący co na to? | Zbyszek | 52 | kolega na ławce | 26 |
+| `rozmowa.208.13` | Mówi: „czekaj, czekaj, czekaj”. | Artur | 47 | ogląda długie wywiady | 31 |
+| `rozmowa.208.14` | On tak zawsze. | Zbyszek | 52 | kolega na ławce | 14 |
+| `rozmowa.208.15` | Żona mówi, żebym z nią tak porozmawiał cztery godziny. | Artur | 47 | ogląda długie wywiady | 54 |
+| `rozmowa.208.16` | I co? | Zbyszek | 52 | kolega na ławce | 5 |
+| `rozmowa.208.17` | Próbowaliśmy. Po dwudziestu minutach zapytała, kiedy będą reklamy. | Artur | 47 | ogląda długie wywiady | 66 |
 | `rozmowa.209.01` | Ty jeszcze to nosisz? | Nikola | 20 | śmieje się z maskotki | 21 |
 | `rozmowa.209.02` | Co? | Wiktoria | 21 | ma potworka przy torebce | 3 |
 | `rozmowa.209.03` | Tego potworka. | Nikola | 20 | śmieje się z maskotki | 14 |
@@ -1931,8 +2111,23 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.215.12` | Ja wam powiem tak: ja w trójce spędziłem czterysta godzin. | Oskar | 29 | gracz | 58 |
 | `rozmowa.215.13` | I uratowałeś Ciri? | Mikołaj | 27 | wrażliwy, ogląda serial | 18 |
 | `rozmowa.215.14` | Nie. Grałem w karty. | Oskar | 29 | gracz | 20 |
+| `rozmowa.216.01` | Pamiętasz, jak stałem za tymi lodami od youtuberów? | Tata | 45 | ojciec, wspomina lody | 51 |
+| `rozmowa.216.02` | Tato, błagam. | Córka | 14 | nastoletnia córka | 13 |
+| `rozmowa.216.03` | Sześć sklepów objechałem. W ostatnim pani mi spod lady dała. | Tata | 45 | ojciec, wspomina lody | 60 |
+| `rozmowa.216.04` | Miałam dziewięć lat. | Córka | 14 | nastoletnia córka | 20 |
+| `rozmowa.216.05` | I nawet ich nie zjadłaś. Chciałaś papierek. | Tata | 45 | ojciec, wspomina lody | 43 |
+| `rozmowa.216.06` | Bo papierki były coś warte. | Córka | 14 | nastoletnia córka | 27 |
+| `rozmowa.216.07` | Ile? | Tata | 45 | ojciec, wspomina lody | 4 |
+| `rozmowa.216.08` | W szkole za jeden można było dostać dwie karty i kanapkę. | Córka | 14 | nastoletnia córka | 57 |
+| `rozmowa.216.09` | A gdzie one teraz są? | Tata | 45 | ojciec, wspomina lody | 21 |
+| `rozmowa.216.10` | Oni właśnie skończyli nagrywać. Po pięciu latach. Płakałam. | Córka | 14 | nastoletnia córka | 59 |
+| `rozmowa.216.11` | Pytałem o papierki. | Tata | 45 | ojciec, wspomina lody | 19 |
+| `rozmowa.216.12` | …W pudełku pod łóżkiem.<br>czytaj: W pudełku pod łóżkiem. | Córka | 14 | nastoletnia córka | 22 |
+| `rozmowa.216.13` | Ile masz? | Tata | 45 | ojciec, wspomina lody | 9 |
+| `rozmowa.216.14` | Jedenaście. | Córka | 14 | nastoletnia córka | 11 |
+| `rozmowa.216.15` | Nie wyrzucaj. To jest inwestycja. | Tata | 45 | ojciec, wspomina lody | 33 |
 
-Razem: 1439 plików, 42 696 znaków.
+Razem: 1634 plików, 47 785 znaków.
 
 ### Reakcje na upadek deskorolkarza
 
@@ -2074,8 +2269,8 @@ Razem: 52 plików, 2563 znaków.
 | Metro | 10 | 678 |
 | Dworzec | 144 | 3523 |
 | Tramwaje i autobusy | 96 | 2356 |
-| Rozmowy i reakcje | 1465 | 43 628 |
+| Rozmowy i reakcje | 1660 | 48 717 |
 | W tym niezatwierdzone szkice | 250 | 6557 |
-| **Razem** | **1801** | **53 401** |
+| **Razem** | **1996** | **58 490** |
 
 <!-- spis: koniec -->

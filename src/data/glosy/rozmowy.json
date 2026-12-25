@@ -231,7 +231,7 @@
    "wolne": 4
   },
   "marszalkowska-d": {
-   "x": 308.1,
+   "x": 306.6,
    "z": -203.4,
    "ang": -0.94,
    "wolne": 4
@@ -270,6 +270,66 @@
    "x": 422.7,
    "z": -123.7,
    "ang": 0.9,
+   "wolne": 4
+  },
+  "defilad-a": {
+   "x": 127.1,
+   "z": 8,
+   "ang": -0.6,
+   "wolne": 4
+  },
+  "defilad-b": {
+   "x": 81.5,
+   "z": 43.8,
+   "ang": 1.8,
+   "wolne": 4
+  },
+  "defilad-c": {
+   "x": 19.7,
+   "z": 68.7,
+   "ang": 2.6,
+   "wolne": 4
+  },
+  "defilad-d": {
+   "x": -30.3,
+   "z": 60.8,
+   "ang": -1.2,
+   "wolne": 4
+  },
+  "defilad-e": {
+   "x": -101,
+   "z": -2.8,
+   "ang": 0.3,
+   "wolne": 4
+  },
+  "defilad-f": {
+   "x": -63,
+   "z": -84.3,
+   "ang": -2.4,
+   "wolne": 4
+  },
+  "defilad-g": {
+   "x": -58.2,
+   "z": -139.7,
+   "ang": 2.1,
+   "wolne": 4
+  },
+  "defilad-h": {
+   "x": -26.4,
+   "z": -149.5,
+   "ang": 1.2,
+   "wolne": 4
+  },
+  "defilad-i": {
+   "x": 96.7,
+   "z": -178.5,
+   "ang": -1.9,
+   "wolne": 4
+  },
+  "defilad-j": {
+   "x": 159.4,
+   "z": -150,
+   "ang": 0.7,
    "wolne": 4
   },
   "peron-b": {
@@ -7920,6 +7980,99 @@
    ]
   },
   {
+   "id": "108",
+   "tytul": "Pod biurowcem: wczorajsza koszula",
+   "stan": "gotowe",
+   "strefy": [
+    "ulica",
+    "biuro"
+   ],
+   "metro": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Tomek",
+     "plec": "m",
+     "wiek": 33,
+     "ton": "we wczorajszej koszuli"
+    },
+    {
+     "kto": "Iza",
+     "plec": "k",
+     "wiek": 31,
+     "ton": "koleżanka z pracy, zauważyła koszulę"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Widać, że to wczorajsza?"
+    },
+    {
+     "o": 1,
+     "tekst": "Koszula czy ty?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Koszula.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Trochę. Co tu masz?",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "To jest barszcz.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Skąd barszcz?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Ze Starych Bielan. Tyle pamiętam.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Masz jakieś spotkania dzisiaj?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "O dziewiątej. Z zarządem.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Zapnij marynarkę.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Nie mam marynarki.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "A miałeś?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "…Miałem.",
+     "mowa": "Miałem.",
+     "pauza": 1
+    }
+   ]
+  },
+  {
    "id": "110",
    "tytul": "Peron metra: duszno",
    "stan": "gotowe",
@@ -8211,6 +8364,307 @@
    ]
   },
   {
+   "id": "116",
+   "tytul": "Ławka na peronie: czy on chce usiąść",
+   "stan": "gotowe",
+   "metro": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Hubert",
+     "plec": "m",
+     "wiek": 26,
+     "ton": "nie wie, czy ustąpić"
+    },
+    {
+     "kto": "Zosia",
+     "plec": "k",
+     "wiek": 25,
+     "ton": "doradza mu"
+    },
+    {
+     "kto": "Pan",
+     "plec": "m",
+     "wiek": 66,
+     "ton": "szuka stacji na planie"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "On na mnie patrzy."
+    },
+    {
+     "o": 1,
+     "tekst": "Bo chce usiąść.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "To czemu nic nie powie?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Bo jest kulturalny.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "A jak wstanę, a on się obrazi, że wygląda staro?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Ile on może mieć?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No właśnie. Sześćdziesiąt? To mój ojciec ma sześćdziesiąt i chodzi po górach.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Wstań po prostu, jakby już jechało.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Ale na tablicy jest sześć minut.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "To się przejdziesz po peronie.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Przepraszam, może pan chce usiąść?",
+     "pauza": 0.9
+    },
+    {
+     "o": 2,
+     "tekst": "Nie, nie, dziękuję. Ja tylko czytam. Ma pan plan metra za głową, a ja szukam Politechniki.",
+     "pauza": 0.4
+    }
+   ]
+  },
+  {
+   "id": "118",
+   "tytul": "Peron metra: kłótnia szeptem",
+   "stan": "gotowe",
+   "metro": true,
+   "ostra": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 33,
+     "ton": "odpisał byłej"
+    },
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 32,
+     "ton": "kłóci się szeptem"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Nie będziemy o tym teraz rozmawiać."
+    },
+    {
+     "o": 1,
+     "tekst": "Ja szeptem mówię.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Cały peron słyszy, jak szepczesz.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "To powiedz mi tylko, czemu jej odpisałeś.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Bo zapytała, jak się robi rosół.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Twoja była pyta cię o rosół.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Bo robię dobry rosół.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Mnie nigdy nie zrobiłeś rosołu.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Bo ty nie lubisz zup!",
+     "pauza": 0.1
+    },
+    {
+     "o": 1,
+     "tekst": "Nie krzycz.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "Nie krzyczę. Szeptałem głośniej.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "I co jej napisałeś?",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Że na małym ogniu.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "No jasne. Na małym ogniu.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Czy my się serio kłócimy o rosół?",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Nie. My się o nic nie kłócimy. Jadę do domu.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Racławicka jest z drugiej strony peronu.",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "Wiem, kurwa, gdzie jest Racławicka.",
+     "pauza": 0.3
+    }
+   ]
+  },
+  {
+   "id": "120",
+   "tytul": "Przystanek w nocy: resztka wina",
+   "stan": "gotowe",
+   "strefy": [
+    "przystanek"
+   ],
+   "metro": true,
+   "noc": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Aga",
+     "plec": "k",
+     "wiek": 28,
+     "ton": "dopija wino"
+    },
+    {
+     "kto": "Krzysiek",
+     "plec": "m",
+     "wiek": 29,
+     "ton": "jutro ma na szóstą"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Zostało jeszcze?"
+    },
+    {
+     "o": 1,
+     "tekst": "Na dwa łyki.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "To dopijmy, bo się wyleje.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Na ulicy nie wolno.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Przecież jesteśmy na przystanku.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Na przystanku też nie wolno.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "To gdzie wolno?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "W domu, na Wilanowskiej.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "W domu mamy całe.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "Otwarte?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Nie, ale to jest akurat kwestia chwili.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Jutro mam na szóstą.",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "To nie jutro, to już dzisiaj.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "…Daj te dwa łyki.",
+     "mowa": "Daj te dwa łyki.",
+     "pauza": 1.1
+    }
+   ]
+  },
+  {
    "id": "125",
    "tytul": "Peron metra: ból głowy i Natolin",
    "stan": "gotowe",
@@ -8305,6 +8759,356 @@
      "o": 0,
      "tekst": "Na rodzinną. Babcia już dała serduszko.",
      "pauza": 0.35
+    }
+   ]
+  },
+  {
+   "id": "135",
+   "tytul": "Trzech licealistów: legitymacja",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Antek",
+     "plec": "m",
+     "wiek": 17,
+     "ton": "licealista, dopytuje"
+    },
+    {
+     "kto": "Stasiek",
+     "plec": "m",
+     "wiek": 17,
+     "ton": "licealista z lewą legitymacją"
+    },
+    {
+     "kto": "Witek",
+     "plec": "m",
+     "wiek": 17,
+     "ton": "licealista, śmieje się ze zdjęcia"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Pokaż jeszcze raz."
+    },
+    {
+     "o": 1,
+     "tekst": "Nie rzucaj tym tak po oczach.",
+     "pauza": 0.2
+    },
+    {
+     "o": 2,
+     "tekst": "Stary, ty na tym zdjęciu masz osiem lat.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Dziewięć.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "A tu pisze, że masz dwadzieścia jeden.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Bo się nie starzeję.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "To jest zdjęcie z komunii?",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Skąd wiesz?",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "Bo masz świecę.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Ile za to dałeś?",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "Dwie stówy.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "I co, działa gdzieś?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "W kinie mi dali zniżkę.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Jaką?",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Dziecięcą.",
+     "pauza": 0.8
+    }
+   ]
+  },
+  {
+   "id": "139",
+   "tytul": "Buty od gościa z internetu",
+   "stan": "gotowe",
+   "gdzie": "rotunda",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Olek",
+     "plec": "m",
+     "wiek": 21,
+     "ton": "kupuje buty z internetu"
+    },
+    {
+     "kto": "Tymek",
+     "plec": "m",
+     "wiek": 21,
+     "ton": "kolega"
+    },
+    {
+     "kto": "Pan",
+     "plec": "m",
+     "wiek": 55,
+     "ton": "obcy pan, też chce buty"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Napisał: pod Rotundą, będę w czapce."
+    },
+    {
+     "o": 1,
+     "tekst": "Tu wszyscy są w czapkach.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No widzę.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "A jakiej?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Napisał, że normalnej.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Zadzwoń do niego.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Pisze, że nie odbiera, bo mu zimno w ręce.",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "To może ten?",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "Przepraszam, pan od butów?",
+     "pauza": 0.5
+    },
+    {
+     "o": 2,
+     "tekst": "Nie. A jakie buty?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Białe, czterdzieści trzy.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "Po ile?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Trzysta.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "O, to ja też bym wziął. Mogę z panami poczekać?",
+     "pauza": 0.35
+    }
+   ]
+  },
+  {
+   "id": "140",
+   "tytul": "Kto ile płaci za domek",
+   "stan": "gotowe",
+   "strefy": [
+    "stolik"
+   ],
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ada",
+     "plec": "k",
+     "wiek": 25,
+     "ton": "dzieli koszt domku"
+    },
+    {
+     "kto": "Bruno",
+     "plec": "m",
+     "wiek": 26,
+     "ton": "przyjeżdża w sobotę"
+    },
+    {
+     "kto": "Lidka",
+     "plec": "k",
+     "wiek": 25,
+     "ton": "śpi na podłodze"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Domek kosztuje tysiąc osiemset. Na trzy to po sześćset."
+    },
+    {
+     "o": 1,
+     "tekst": "Ale ja przyjeżdżam dopiero w sobotę.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "To wychodzi z soboty na niedzielę.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "No to jedna noc. Czyli trzysta.",
+     "pauza": 0.3
+    },
+    {
+     "o": 2,
+     "tekst": "A ja śpię na podłodze.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Sama chciałaś na podłodze.",
+     "pauza": 0.25
+    },
+    {
+     "o": 2,
+     "tekst": "Bo wy bierzecie łóżko.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Bo podłoga ci dobrze robi na plecy. Tak mówiłaś.",
+     "pauza": 0.35
+    },
+    {
+     "o": 2,
+     "tekst": "Ale podłoga nie kosztuje sześćset.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "A ile jest warta podłoga?",
+     "pauza": 0.4
+    },
+    {
+     "o": 2,
+     "tekst": "Dwieście. Z ręcznikiem.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Czyli ja płacę tysiąc trzysta?",
+     "pauza": 0.6
+    },
+    {
+     "o": 1,
+     "tekst": "Ale masz łóżko.",
+     "pauza": 0.35
+    }
+   ]
+  },
+  {
+   "id": "142",
+   "tytul": "Referat z czata",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Dawid",
+     "plec": "m",
+     "wiek": 21,
+     "ton": "student, oddał referat z czata"
+    },
+    {
+     "kto": "Norbert",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "kolega"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Ona się mnie pyta: co pan rozumie przez „wielowymiarową synergię”?"
+    },
+    {
+     "o": 1,
+     "tekst": "I co powiedziałeś?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Że to jest synergia, która ma wiele wymiarów.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "No i dobrze.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "I ona: a ile?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "O kurde.",
+     "pauza": 0.5
     }
    ]
   },
@@ -8626,6 +9430,348 @@
      "o": 1,
      "tekst": "Miło było poznać.",
      "pauza": 0.4
+    }
+   ]
+  },
+  {
+   "id": "202",
+   "tytul": "Randka w ciemno na ekranie",
+   "stan": "gotowe",
+   "strefy": [
+    "przystanek"
+   ],
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Ona",
+     "plec": "k",
+     "wiek": 34,
+     "ton": "ogląda program randkowy"
+    },
+    {
+     "kto": "On",
+     "plec": "m",
+     "wiek": 35,
+     "ton": "obejrzał bez niej"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Muszę dzisiaj dokończyć ten program, gdzie się zaręczają przez ścianę."
+    },
+    {
+     "o": 1,
+     "tekst": "Jak ty możesz to oglądać?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Normalnie. Relaksuje mnie.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "Dorośli ludzie. Nie widzą się i mówią, że kochają.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "A potem ta Sandra się dziwi, że on nie zmywa.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "…Skąd wiesz, że Sandra?",
+     "mowa": "Skąd wiesz, że Sandra?",
+     "pauza": 0.9
+    },
+    {
+     "o": 1,
+     "tekst": "Bo grało w tle.",
+     "pauza": 0.15
+    },
+    {
+     "o": 0,
+     "tekst": "Ty wtedy byłeś w kuchni.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Bo słychać z kuchni.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "A że on nie zmywa, to było w szóstym odcinku. Ja jestem na czwartym.",
+     "pauza": 0.45
+    },
+    {
+     "o": 0,
+     "tekst": "Obejrzałeś beze mnie?",
+     "pauza": 1.4
+    },
+    {
+     "o": 1,
+     "tekst": "Nie mogłem spać.",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "Ile obejrzałeś?",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Do końca.",
+     "pauza": 0.7
+    },
+    {
+     "o": 0,
+     "tekst": "Nic nie mów.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "Nic nie mówię. Ale nie przywiązuj się do Sandry.",
+     "pauza": 0.4
+    }
+   ]
+  },
+  {
+   "id": "203",
+   "tytul": "Dwie „Lalki” (długa)",
+   "stan": "gotowe",
+   "strefy": [
+    "stolik"
+   ],
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Renata",
+     "plec": "k",
+     "wiek": 56,
+     "ton": "była w kinie z Heńkiem"
+    },
+    {
+     "kto": "Dorota",
+     "plec": "k",
+     "wiek": 55,
+     "ton": "widziała serial"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "I jak ci się podobała „Lalka”?"
+    },
+    {
+     "o": 1,
+     "tekst": "Piękna. Ale długa.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No dwie godziny z kawałkiem, bez przesady.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Jakie dwie? Ja trzy wieczory siedziałam.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "W kinie?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "W domu.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "To już jest w domu?",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "No od dawna. Z odcinkami.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Jakimi odcinkami? To jest film.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Serial.",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Dorota, ja byłam w kinie. Z Heńkiem. Kupiliśmy nachosy.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "To ty widziałaś inną.",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "Ile może być „Lalek”?",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Dwie są. W jednym roku zrobili.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Po co?",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Nie wiem. Może jedni nie wiedzieli o drugich.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Czekaj, to ten twój Wokulski jaki był?",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Smutny.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Mój też smutny.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Z brodą?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No z brodą.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "To może jednak ten sam.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "A Łęcka?",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "Okropna.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Moja też okropna. Ale jakie suknie.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Ja jej nawet trochę rozumiem.",
+     "pauza": 0.5
+    },
+    {
+     "o": 0,
+     "tekst": "Co ty tam rozumiesz? Chłop miał sklep, pieniądze, za nią by w ogień poszedł.",
+     "pauza": 0.15
+    },
+    {
+     "o": 1,
+     "tekst": "Ale go nie kochała.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Ja Heńka też nie od razu.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "A Heniek co na film?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Spał. Obudził się na koniec i mówi: „i co, zeszli się?”.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "I co mu powiedziałaś?",
+     "pauza": 0.25
+    },
+    {
+     "o": 0,
+     "tekst": "Że tak. Niech ma.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "A ty w szkole to w ogóle czytałaś?",
+     "pauza": 0.6
+    },
+    {
+     "o": 0,
+     "tekst": "Pierwszy tom.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "Ja streszczenie.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "To jak się kończy? Bo w filmie to tak niejasno zrobili.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "W serialu też niejasno.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "To zapytajmy kogoś, kto czytał.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "A znasz kogoś?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "…Nie. Bierzemy jeszcze to z malinami?",
+     "mowa": "Nie. Bierzemy jeszcze to z malinami?",
+     "pauza": 1.1
     }
    ]
   },
@@ -9056,6 +10202,113 @@
      "tekst": "…Chcę zobaczyć, jak się skończy.",
      "mowa": "Chcę zobaczyć, jak się skończy.",
      "pauza": 1
+    }
+   ]
+  },
+  {
+   "id": "208",
+   "tytul": "Kanał Prawie Zero",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Artur",
+     "plec": "m",
+     "wiek": 47,
+     "ton": "ogląda długie wywiady"
+    },
+    {
+     "kto": "Zbyszek",
+     "plec": "m",
+     "wiek": 52,
+     "ton": "kolega na ławce"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Oglądałeś ten wywiad na Kanale Prawie Zero?"
+    },
+    {
+     "o": 1,
+     "tekst": "Który?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Ten czterogodzinny.",
+     "pauza": 0.25
+    },
+    {
+     "o": 1,
+     "tekst": "One wszystkie są czterogodzinne.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "No ten z tym gościem od wojska. Albo od pszczół.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "To są dwa różne.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Bo ja słucham na podwójnej prędkości i mi się zlewa.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "I co mówił?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Że będzie źle.",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Z wojskiem?",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Z pszczołami.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "A ten prowadzący co na to?",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Mówi: „czekaj, czekaj, czekaj”.",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "On tak zawsze.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "Żona mówi, żebym z nią tak porozmawiał cztery godziny.",
+     "pauza": 0.45
+    },
+    {
+     "o": 1,
+     "tekst": "I co?",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Próbowaliśmy. Po dwudziestu minutach zapytała, kiedy będą reklamy.",
+     "pauza": 0.4
     }
    ]
   },
@@ -9794,6 +11047,104 @@
     {
      "o": 1,
      "tekst": "Nie. Grałem w karty.",
+     "pauza": 0.5
+    }
+   ]
+  },
+  {
+   "id": "216",
+   "tytul": "Kolejka po lody, wspomnienie",
+   "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "osoby": [
+    {
+     "kto": "Tata",
+     "plec": "m",
+     "wiek": 45,
+     "ton": "ojciec, wspomina lody"
+    },
+    {
+     "kto": "Córka",
+     "plec": "k",
+     "wiek": 14,
+     "ton": "nastoletnia córka"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Pamiętasz, jak stałem za tymi lodami od youtuberów?"
+    },
+    {
+     "o": 1,
+     "tekst": "Tato, błagam.",
+     "pauza": 0.2
+    },
+    {
+     "o": 0,
+     "tekst": "Sześć sklepów objechałem. W ostatnim pani mi spod lady dała.",
+     "pauza": 0.2
+    },
+    {
+     "o": 1,
+     "tekst": "Miałam dziewięć lat.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "I nawet ich nie zjadłaś. Chciałaś papierek.",
+     "pauza": 0.3
+    },
+    {
+     "o": 1,
+     "tekst": "Bo papierki były coś warte.",
+     "pauza": 0.3
+    },
+    {
+     "o": 0,
+     "tekst": "Ile?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "W szkole za jeden można było dostać dwie karty i kanapkę.",
+     "pauza": 0.35
+    },
+    {
+     "o": 0,
+     "tekst": "A gdzie one teraz są?",
+     "pauza": 0.4
+    },
+    {
+     "o": 1,
+     "tekst": "Oni właśnie skończyli nagrywać. Po pięciu latach. Płakałam.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Pytałem o papierki.",
+     "pauza": 0.5
+    },
+    {
+     "o": 1,
+     "tekst": "…W pudełku pod łóżkiem.",
+     "mowa": "W pudełku pod łóżkiem.",
+     "pauza": 1
+    },
+    {
+     "o": 0,
+     "tekst": "Ile masz?",
+     "pauza": 0.35
+    },
+    {
+     "o": 1,
+     "tekst": "Jedenaście.",
+     "pauza": 0.4
+    },
+    {
+     "o": 0,
+     "tekst": "Nie wyrzucaj. To jest inwestycja.",
      "pauza": 0.5
     }
    ]

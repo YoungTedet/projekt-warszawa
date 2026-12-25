@@ -11,7 +11,7 @@ import { looks as AGE } from './grupy.js';
 
 const DECK = 0.1, RIDE = 1.7, AIR = 0.62, POP = 0.42; // deska rozmówcy: wysokość blatu (m), odjazd przed trikiem (m), czas (s) i wysokość kickflipa (m)
 const ease = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v));
-const SETS = 5, EACH = 6, NEAR = 85, FAR = 110;
+const SETS = 7, EACH = 6, NEAR = 85, AHEAD = 125, FAR = 145; // obsady naraz; dalej niż NEAR nikt nie zauważy pojawienia się, więc miejsca przed idącym graczem obsadzamy między NEAR a AHEAD
 const hash = (s, k) => { const v = Math.sin(s * 91.7 + k * 47.3) * 43758.5453; return v - Math.floor(v); };
 
 export class Aktorzy {
@@ -29,10 +29,10 @@ export class Aktorzy {
     this.t -= dt; if (this.t > 0) return this.sets; this.t = 0.25; this.jump = !this.at || Math.hypot(me.x - this.at.x, me.z - this.at.z) + Math.abs(me.y - this.at.y) > 25; this.at = { x: me.x, y: me.y, z: me.z };
     const away = (p) => Math.hypot(p.x - me.x, p.z - me.z) + Math.abs((p.y ?? 0) - me.y) * 2;
     for (const q of this.sets) if (q.place) {
-      const p = SPOTS[q.place], busy = q.used.some((a) => a?.talk) || this.lektor.held.has(q.scene.id); if (busy || !this.hidden(p)) continue;
-      if (away(p) > FAR) { this.clear(q); continue; } const heard = this.lektor.ago(q.scene.id) < 1e8, off = (q.scene.noc && !night) || !this.lektor.files(q.scene); if (heard || off) { const next = this.lektor.pick(q.place, night); if (next && next !== q.scene) this.put(q, q.place, next); else if (off) this.clear(q); }
+      const p = SPOTS[q.place], busy = q.used.some((a) => a?.talk); if (busy || !this.hidden(p)) continue;
+      if (away(p) > FAR) { this.clear(q); continue; } if (this.lektor.kept(null, q.place)) continue; const heard = this.lektor.ago(q.scene.id) < 1e8, off = (q.scene.noc && !night) || !this.lektor.files(q.scene); if (heard || off) { const next = this.lektor.pick(q.place, night); if (next && next !== q.scene) this.put(q, q.place, next); else if (off) this.clear(q); }
     }
-    const free = Object.keys(SPOTS).filter((k) => away(SPOTS[k]) < NEAR && !this.sets.some((q) => q.place === k)).sort((a, b) => away(SPOTS[a]) - away(SPOTS[b]));
+    const free = Object.keys(SPOTS).filter((k) => away(SPOTS[k]) < AHEAD && !this.sets.some((q) => q.place === k)).sort((a, b) => away(SPOTS[a]) - away(SPOTS[b]));
     for (const k of free) { const q = this.sets.find((s) => !s.place); if (!q) break; if (!this.hidden(SPOTS[k])) continue; const r = this.lektor.pick(k, night); if (r) this.put(q, k, r); }
     return this.sets;
   }

@@ -28,7 +28,7 @@ async function walk(seed, stand = null) {
   const cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: true }, pool = { cam, actors, hooks: [], add: (a) => { actors.add(a); return a; }, dress: (a, who) => { a.who = who; } }, S = new Aktorzy({ userData: { people: pool }, add() {} }, L, { seen: (x, z) => { const dx = x - cam.x, dz = z - cam.z, d = Math.hypot(dx, dz), u = dx * cam.fx + dz * cam.fz; return d < 45 || (Math.abs(dz * cam.fx - dx * cam.fz) <= Math.max(0, u) * 1.4 + 25 && !world.hidden(cam.x, cam.z, x, z, cam.y + 1.5)); }, post() {}, seats: null });
   const spots = plan.map((s) => ({ ...s, opt: s.opt && { ...s.opt } })), idle = { spots, people: [], refresh() { for (const a of all) if (!a.spot) { a.spot = a.home; a.live = true; a.who = person(a.home.seed, a.home.opt); } } }, G = new Grupy(idle, (r) => !!L.files(r), rand, (r) => L.ago(r.id) < 1e8); G.hidden = (p) => S.hidden?.(p) ?? false;
   const all = spots.map((s) => ({ live: true, home: s, spot: s, x: s.x, y: s.y, z: s.z, ang: s.ang, clip: s.clip, talk: null, dodge: null, who: person(s.seed, s.opt) })), R = stand ? [stand] : ROUTES[name], me = { x: R[0][0], y: R[0][2] ?? 0, z: R[0][1] }; let to = 1, stop = null, had = null, turn = 0;
-  let loudAt = stand ? -1 : 0; const heard = [], open = new Map(), quiet = { since: 0, most: 0 };
+  let loudAt = stand ? -1 : 0; const heard = [], open = new Map(), quiet = { since: 0, most: 0, gaps: [] };
   for (let t = 0; t < (stand ? 180 : MIN * 60); t += DT) {
     clock += DT; ctx.currentTime += DT; if ((turn = (turn + 1) % 10) === 1) idle.people = all.filter((a) => Math.hypot(a.x - me.x, a.z - me.z) < 45);
     // Gracz idzie; przy części rozmów przystaje i słucha do końca, resztę mija.
@@ -36,12 +36,12 @@ async function walk(seed, stand = null) {
     if (!stop && !stand) { const g = R[to], dx = g[0] - me.x, dz = g[1] - me.z, d = Math.hypot(dx, dz); if (d < 1) { me.y = g[2] ?? 0; to = (to + 1) % R.length; } else { me.x += (dx / d) * PACE * DT; me.z += (dz / d) * PACE * DT; cam.fx = dx / d; cam.fz = dz / d; } } Object.assign(cam, { x: me.x, y: me.y + 1.7, z: me.z });
     V.update(DT, { me, yaw: 0, metro: null, dworzec: null, actors: [...idle.people, ...actors], stages: S.update(DT, me, false), groups: G.update(DT, me), night: false }); for (let i = 0; i < 6; i++) await null;
     let loud = false; for (const q of L.live) if (q.scene && q.v?.loud && !q.v.done && q.v.parts.at(-1)?.level > 0.03) { loud = true; let h = open.get(q.key); if (!h || t - h.end > 60) { h = { id: q.key, t, end: t, sec: 0 }; open.set(q.key, h); heard.push(h); } h.end = t; h.sec += DT; }
-    if (loud) { quiet.since = t; loudAt = t; } else quiet.most = Math.max(quiet.most, t - quiet.since);
+    if (loud) { if (t - quiet.since > 45) quiet.gaps.push([t - quiet.since, quiet.x, quiet.z, me.x, me.z].map(Math.round)); quiet.since = t; quiet.x = me.x; quiet.z = me.z; loudAt = t; } else quiet.most = Math.max(quiet.most, t - quiet.since);
   }
   if (loudAt < 0) quiet.most = 180;
-  return { heard: heard.filter((h) => h.sec > 4), quiet: quiet.most };
+  return { heard: heard.filter((h) => h.sec > 4), quiet: quiet.most, gaps: quiet.gaps };
 }
-const show = (n, r, old) => { const ids = r.heard.map((h) => h.id), set = new Set(ids), again = ids.length - set.size, known = old ? [...set].filter((i) => old.has(i)).length : 0; console.log(`${name} ${n}: ${set.size} różnych, powtórek ${again}${old ? `, znanych z pierwszego spaceru ${known}` : ''}, najdłuższa cisza ${r.quiet.toFixed(0)} s | ${ids.join(' ')}`); return { set, again, known }; };
+const show = (n, r, old) => { const ids = r.heard.map((h) => h.id), set = new Set(ids), again = ids.length - set.size, known = old ? [...set].filter((i) => old.has(i)).length : 0; console.log(`${name} ${n}: ${set.size} różnych, powtórek ${again}${old ? `, znanych z pierwszego spaceru ${known}` : ''}, najdłuższa cisza ${r.quiet.toFixed(0)} s | ${ids.join(' ')}${r.gaps.length ? ` | cisza ponad 45 s: ${r.gaps.map(([s, a, b, c, d]) => `${s} s od ${a}, ${b} do ${c}, ${d}`).join('; ')}` : ''}`); return { set, again, known }; };
 if (name === 'stanie') {
   const { groupsOf } = await I('audio/grupy.js'), list = groupsOf(plan).filter((g) => g.y > -1), at = [[249, 76], [446, 160], [340, 60], [320, -120], [66, 110], [-60, -190], [-150, 320], [410, -60], [430, 390], [110, 290]], got = []; let bad = 0, most = 0, rep = 0;
   for (const [x, z] of at) {

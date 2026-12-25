@@ -14,7 +14,7 @@ import { toLocal } from '../landmarks/dworzec-hala.js';
 import { BOARDS } from '../traffic/lines.js';
 
 export { years };
-export const VOICES = 6, REST = { talk: [8, 20], group: [12, 25], lull: 2.5, again: 300, apart: 80, react: 14, back: 60, chance: 0.65, second: 0.3, same: 900, soon: 210, hear: 14, notice: 150, tannoy: 9, shout: 0.5, echo: 14, praise: 4 }; // najwięcej głosów naraz; przerwy w sekundach; group = przerwa jednej grupy, lull = cisza między rozmowami różnych grup, again i apart = gdy wszystkie pasujące już padły, wraca najdawniejsza, po tylu sekundach i co najmniej tyle metrów dalej; same = najwcześniejsza powtórka; soon = najwcześniejsza powtórka tam, gdzie nic innego nie pasuje; chance = jak często ktoś komentuje glebę, second = jak często odzywa się druga osoba; shout = cisza po okrzyku, echo = najwcześniejsza powtórka tego samego okrzyku, praise = tyle po triku młodzi chwalą; back = tak długo przerwana rozmowa czeka na powrót gracza
+export const VOICES = 6, REST = { talk: [8, 20], group: [12, 25], lull: 2.5, again: 300, apart: 80, react: 14, back: 900, chance: 0.65, second: 0.3, same: 900, soon: 210, hear: 14, notice: 150, tannoy: 9, shout: 0.5, echo: 14, praise: 4 }; // najwięcej głosów naraz; przerwy w sekundach; group = przerwa jednej grupy, lull = cisza między rozmowami różnych grup, again i apart = gdy wszystkie pasujące już padły, wraca najdawniejsza, po tylu sekundach i co najmniej tyle metrów dalej; same = najwcześniejsza powtórka; soon = najwcześniejsza powtórka tam, gdzie nic innego nie pasuje; chance = jak często ktoś komentuje glebę, second = jak często odzywa się druga osoba; shout = cisza po okrzyku, echo = najwcześniejsza powtórka tego samego okrzyku, praise = tyle po triku młodzi chwalą; back = tak długo przerwana rozmowa czeka na powrót gracza
 const PRAISE = 8; // „O, ładnie!”: tylko młodzi i tylko tuż po triku
 const clamp = (v) => Math.max(0, Math.min(1, v)), beyond = (v, a, b) => Math.max(0, a - v, v - b);
 // Świadek widzi gracza, gdy jest przed nim (150° w bok od kierunku patrzenia włącznie z ruchem głowy).
@@ -40,12 +40,12 @@ export class Lektor {
   update(dt, e) {
     this.t += dt; this.tick += dt; if (this.tick < 0.1) return; this.tick = 0; this.e = e;
     for (const q of this.live) if (q.talk) this.listen(q, e.me);
-    this.live = this.live.filter((q) => { if (!q.v.done) return true; if (q.v.held === undefined && q.talk && !q.known) this.forget(q.key, q.was); if (q.v.held !== undefined) this.held.set(q.key, { was: q.was, heard: q.heard, known: q.known, place: q.place, i: q.v.held, t: this.t, cast: q.cast, team: q.team, rest: q.rest, who: q.cast.map((a) => a.who) }); this.free[q.ch] = this.t + (q.lull ?? (q.scene ? 0 : q.shout ? REST.shout : 1.2)); if (q.shout) this.cried = this.t; if (q.scene) this.lull = this.t + REST.lull; if (q.team) q.team.rest = this.t + REST.group[0] + this.rand() * (REST.group[1] - REST.group[0]); else if (q.scene) this.calm = Math.max(this.calm, REST.talk[0] + this.rand() * (REST.talk[1] - REST.talk[0])); return false; });
+    this.live = this.live.filter((q) => { if (!q.v.done) return true; if (q.v.held === undefined && q.talk && !q.known) this.forget(q.key, q.was); if (q.v.held !== undefined) this.held.set(q.key, { was: q.was, heard: q.heard, known: q.known, place: q.place, i: q.v.held, t: this.t, team: q.team, at: q.at, who: q.who }); this.free[q.ch] = this.t + (q.lull ?? (q.scene ? 0 : q.shout ? REST.shout : 1.2)); if (q.shout) this.cried = this.t; if (q.scene) this.lull = this.t + REST.lull; if (q.team) q.team.rest = this.t + REST.group[0] + this.rand() * (REST.group[1] - REST.group[0]); else if (q.scene) this.calm = Math.max(this.calm, REST.talk[0] + this.rand() * (REST.talk[1] - REST.talk[0])); return false; });
     if (e.metro) this.metro(e); if (e.dworzec) this.dworzec(e); if (e.traffic && !e.flying) this.vehicles(e); if (!e.flying) this.people(e); if (e.patelnia) this.wiec.update(e);
     this.queue = this.queue.filter((q) => q.until > this.t); this.look();
     for (const q of [...this.queue].sort((a, b) => b.pri - a.pri)) {
       if (this.live.length >= VOICES) break; if ((q.from ?? 0) > this.t || this.live.some((v) => v.ch === q.ch) || (this.free[q.ch] ?? 0) > this.t) continue;
-      if (!q.src(0)) continue; this.queue.splice(this.queue.indexOf(q), 1); if (!q.first) q.was = this.said.get(q.key); this.said.set(q.key, this.t); if (q.group) this.said.set(q.group, this.t); if (q.scene && !q.first) { this.final = q.key; if (q.talk.metro) this.metroAt[q.cast[0].y < -3 ? 0 : 1]++; } if (q.scene) this.where.set(q.key, { x: q.cast[0].x, z: q.cast[0].z }); q.v = this.play(q); this.live.push(q);
+      if (!q.src(0)) continue; this.queue.splice(this.queue.indexOf(q), 1); if (!q.again) q.was = this.said.get(q.key); this.said.set(q.key, this.t); if (q.group) this.said.set(q.group, this.t); if (q.scene && !q.again) { this.final = q.key; if (q.talk.metro) this.metroAt[q.cast[0].y < -3 ? 0 : 1]++; } if (q.scene) this.where.set(q.key, { x: q.cast[0].x, z: q.cast[0].z }); q.v = this.play(q); this.live.push(q);
     }
   }
   // Niedosłuchana rozmowa wraca do stanu sprzed odtworzenia.
@@ -108,8 +108,9 @@ export class Lektor {
   // Następna scena w danym miejscu: najpierw niesłyszane, potem najdawniej słyszana, ale nie wcześniej niż po REST.same.
   // Rozmowa dla obsady stałego miejsca: najpierw własne niesłyszane, potem niesłyszane ze wspólnej puli, na końcu najdawniej słyszana.
   pick(place, night) {
+    for (const h of this.held.values()) if (h.at?.place === place) { const r = TALKS.find((q) => q.id === h.at.scene); if (r && this.open(r, night) && this.files(r)) return r; } // przerwana rozmowa czeka na tych samych ludzi
     const own = TALKS.filter((r) => r.gdzie === place), p = SPOTS[place], zone = p?.strefa ?? 'ulica', most = p?.wolne ? p.wolne : p?.stala || own.some((r) => r.jezyk !== 'pl' || r.kiedy !== 'rozmowa') ? 0 : p?.lawka ? (p.bok ? 3 : 2) : Math.max(0, ...own.map((r) => r.osoby.length)), spare = TALKS.filter((r) => r.gdzie !== place && anywhere(r) && zoned(r, zone) && r.jezyk === 'pl' && r.osoby.length > 1 && r.osoby.length <= most);
-    const l = [...own, ...spare].filter((r) => this.open(r, night) && this.ago(r.id) > REST.same && !(this.busyAt?.(r.id, place)) && this.files(r)).map((r) => [this.worth(r, zone), this.rand() + (r.noc ? 1 : 0) + (r.gdzie === place ? 2 : 0), r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]); return l[0]?.[2] ?? null;
+    const l = [...own, ...spare].filter((r) => this.open(r, night) && !this.held.has(r.id) && this.ago(r.id) > REST.same && !(this.busyAt?.(r.id, place)) && this.files(r)).map((r) => [this.worth(r, zone), this.rand() + (r.noc ? 1 : 0) + (r.gdzie === place ? 2 : 0), r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]); return l[0]?.[2] ?? null;
   }
   // Obsada z przechodniów, dla scen bez stałego miejsca: pierwsza osoba pasuje do osoby 0, reszta stoi najwyżej 3,5 m od niej.
   cast(r, near) {
@@ -126,16 +127,16 @@ export class Lektor {
     const live = [...this.live, ...this.queue].filter((q) => q.scene);
     if (what && this.react <= 0 && this.witness(what, near())) { this.react = REST.react; return; }
     this.front = live.length > 1 ? live.reduce((p, q) => (gap(q, me) < gap(p, me) ? q : p)) : null; // wyraźna jest tylko najbliższa rozmowa
-    if (what === 'gleba' || live.length > 1 || (!what && !live.length && this.resume(near))) return; if (!what && live.length && gap(live[0], me) < 8) return; // druga rusza dopiero, gdy gracz odszedł od pierwszej
+    if (what === 'gleba' || live.length > 1 || (!what && !live.length && this.resume())) return; if (!what && live.length && gap(live[0], me) < 8) return; // druga rusza dopiero, gdy gracz odszedł od pierwszej
     if (!what && this.team(e, live[0], me)) return; if (live.length) return;
     if (what ? this.react > 0 : this.calm > 0) return; if (!what) this.calm = 1;
-    const fit = (r) => (what ? r.kiedy === what : r.kiedy !== 'trik') && this.ago(r.id) > REST.same, begin = (r, c, more) => { if (!c || !this.scene(r, c, 0, 3, more)) return false; if (what) this.react = REST.react; return true; };
+    const fit = (r) => (what ? r.kiedy === what : r.kiedy !== 'trik') && !this.held.has(r.id) && this.ago(r.id) > REST.same, begin = (r, c, more) => { if (!c || !this.scene(r, c, 0, 3, more)) return false; if (what) this.react = REST.react; return true; };
     for (const q of (e.stages ?? []).filter((q) => q.scene && fit(q.scene) && (what || !this.stale(q, e.night)) && Math.abs(q.y - me.y) < 3 && dist(q, me) < (what ? 18 : 12)).sort((a, b) => dist(a, me) - dist(b, me))) if (begin(q.scene, q.cast(), { place: q.place })) return;
     const free = TALKS.filter((r) => !r.gdzie && r.kiedy !== 'rozmowa' && fit(r) && this.files(r)).sort((a, b) => this.ago(b.id) - this.ago(a.id)); if (!free.length) return; const l = near(); for (const r of free) if (begin(r, this.cast(r, l))) return;
   }
   // Rozmowa dla najbliższej grupki. Najpierw niesłyszane, potem najdawniej słyszana; niedawna wraca tylko daleko od miejsca, gdzie padła, i nigdy dwa razy pod rząd.
   team(e, other, me) {
-    if (this.t < this.lull) return false; const spare = this.spares(e, me), stage = (e.stages ?? []).find((q) => q.scene && !spare.some((g) => g.stage === q) && dist(q, me) < 9 && Math.abs(q.y - me.y) < 3 && this.calm < 4 && this.ago(q.scene.id) > REST.same);
+    if (this.t < this.lull) return false; const spare = this.spares(e, me), stage = (e.stages ?? []).find((q) => q.scene && !spare.some((g) => g.stage === q) && dist(q, me) < 9 && Math.abs(q.y - me.y) < 3 && this.calm < 4 && !this.held.has(q.scene.id) && this.ago(q.scene.id) > REST.same);
     for (const g of [...(e.groups ?? []), ...spare].sort((a, b) => a.d - b.d)) {
       if (g.d > 10) break; if (this.t < (g.rest ?? 0) || (stage && dist(stage, me) < g.d) || (other && gap(other, g) < 7) || g.members.some((a) => busy(a) || (a.dodge && a.dodge.stage !== 'wait'))) continue; const c = this.choose(g, e.night); if (!c) { g.rest = this.t + 8; continue; }
       const [r, order] = c, cast = order.map((k) => g.members[k]); if (this.scene(r, cast, 0, 3, { team: g, place: g.stage?.place, rest: g.members.filter((a) => !cast.includes(a)) })) return true;
@@ -147,7 +148,7 @@ export class Lektor {
   troupe(q) { const all = (q.used ?? []).filter((a) => a?.live && a.who); if (all.length < 2) return null; let g = this.stand.get(q.place); if (!g || g.scene !== q.scene) this.stand.set(q.place, (g = { id: 0, jezyk: 'pl', scene: q.scene, rest: g?.rest })); return Object.assign(g, { stage: q, members: all, x: q.x, y: q.y, z: q.z }); }
   spares(e, me) { const out = []; for (const q of e.stages ?? []) if (q.scene && Math.abs(q.y - me.y) < 3 && dist(q, me) <= 10 && this.stale(q, e.night)) out.push(Object.assign(this.troupe(q), { d: dist(q, me) })); return out; }
   choose(g, night) {
-    const who = g.members.map((a) => a.who), l = [], zone = (g.strefa ??= g.stage ? SPOTS[g.stage.place]?.strefa ?? 'ulica' : zoneOf(g)), all = TALKS.filter((r) => anywhere(r) && zoned(r, zone) && this.open(r, night) && this.files(r)), lang = tongue(g, who, all), back = []; for (const r of all) {
+    const who = g.members.map((a) => a.who), l = [], zone = (g.strefa ??= g.stage ? SPOTS[g.stage.place]?.strefa ?? 'ulica' : zoneOf(g)), all = TALKS.filter((r) => anywhere(r) && zoned(r, zone) && this.open(r, night) && !this.held.has(r.id) && this.files(r)), lang = tongue(g, who, all), back = []; for (const r of all) {
       if ((r.jezyk === 'en') !== (lang === 'en') || r.osoby.length > who.length) continue; const ago = this.ago(r.id), at = this.where.get(r.id); if (ago < REST.same && (r.id === this.final || ago < REST.again || !at || dist(at, g) < REST.apart)) { if (ago > REST.soon && r.id !== this.final) back.push(r); continue; }
       const m = match(r.osoby, who); if (m) l.push([this.worth(r, zone) + (r.noc ? 2 : 0) + (r.osoby.length === who.length ? 1 : 0) + this.rand(), r, m]);
     }
@@ -155,15 +156,23 @@ export class Lektor {
     if (!l.length) for (const r of back) { const m = match(r.osoby, who); if (m) l.push([this.ago(r.id), r, m]); } if (!l.length) return null; const [, r, m] = l.sort((a, b) => b[0] - a[0])[0]; return [r, m];
   }
   scene(r, cast, first, wait, more = {}) {
-    const who = cast.map((a) => a.who), ids = this.files(r); return !!ids && this.add({ key: r.id, ch: [...this.live, ...this.queue].some((q) => q.ch === 'ludzie') ? 'ludzie2' : 'ludzie', scene: true, place: more.place, was: more.was, heard: more.heard, known: more.known, team: more.team, rest: more.rest, vol: () => (this.front && this.front.talk !== r ? 0.4 : 1), talk: r, first, pri: 2, ids, cast, turn: (i) => r.kwestie[i].o, pause: (i) => pauseOf(r, i), mood: (i) => r.kwestie[i].gest, busy: () => cast.some((a) => a.dodge), until: this.t + wait, room: SPOTS[more.place ?? (more.team ? '' : r.gdzie)]?.pod ?? cast[0].y < -2, person: true, heads: () => cast.filter((a) => a.live), head: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? head(a) : null; }, src: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? mouthOf(a) : null; } });
+    const who = cast.map((a) => a.who), ids = this.files(r), st = more.place && (this.e.stages ?? []).find((q) => q.place === more.place), all = st?.cast?.(), at = all ? { place: more.place, scene: st.scene.id, slots: cast.map((a) => all.indexOf(a)) } : null; return !!ids && this.add({ key: r.id, ch: [...this.live, ...this.queue].some((q) => q.ch === 'ludzie') ? 'ludzie2' : 'ludzie', scene: true, place: more.place, at, who, again: more.again, was: more.was, heard: more.heard, known: more.known, team: more.team, rest: more.rest, vol: () => (this.front && this.front.talk !== r ? 0.4 : 1), talk: r, first, pri: 2, ids, cast, turn: (i) => r.kwestie[i].o, pause: (i) => pauseOf(r, i), mood: (i) => r.kwestie[i].gest, busy: () => cast.some((a) => a.dodge), until: this.t + wait, room: SPOTS[more.place ?? (more.team ? '' : r.gdzie)]?.pod ?? cast[0].y < -2, person: true, heads: () => cast.filter((a) => a.live), head: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? head(a) : null; }, src: (i) => { const n = r.kwestie[i].o, a = cast[n]; return a.live && a.who === who[n] ? mouthOf(a) : null; } });
   }
-  // Gracz wrócił do przerwanej rozmowy: leci dalej z tymi samymi osobami. Po dłuższej przerwie zacznie się od nowa.
-  resume(near) {
-    for (const [id, h] of this.held) {
-      const same = h.cast.every((a, i) => a.live && a.who === h.who[i]); if (this.t - h.t > REST.back || !same) { this.held.delete(id); if (!h.known) this.forget(id, h.was); continue; }
-      if (dist(h.cast[0], this.e.me) > 14 || !near().includes(h.cast[0])) continue; this.held.delete(id); return this.scene(TALKS.find((r) => r.id === id), h.cast, h.i, 2, h);
+  // Czy grupa (g) właśnie rozmawia albo na nią lub na miejsce czeka przerwana rozmowa; wtedy jej skład się nie zmienia.
+  kept(g, place) { if (g && [...this.live, ...this.queue].some((q) => q.team === g)) return true; for (const h of this.held.values()) if (place ? h.at?.place === place : h.team === g) return true; return false; }
+  // Ci sami ludzie po powrocie gracza: w stałym miejscu ta sama scena i kolejność, na ulicy te same postacie (`who`), choć ktoś mógł w międzyczasie zniknąć i stanąć od nowa. `actors` to w grze Set, nie tablica.
+  again(h) {
+    const at = h.at, e = this.e; let l; if (at) { const c = (e.stages ?? []).find((q) => q.place === at.place && q.scene?.id === at.scene)?.cast?.(); l = c && at.slots.map((i) => c[i]); }
+    else { l = h.who.map(() => null); for (const a of e.actors ?? []) if (a.live && !a.inside) { const i = h.who.indexOf(a.who); if (i >= 0) l[i] = a; } }
+    return l?.length && l.every((a) => a?.live && !busy(a) && !(a.dodge && a.dodge.stage !== 'wait')) ? l : null;
+  }
+  // Gracz wrócił do przerwanej rozmowy: leci dalej od kwestii, której już nie słyszał. Po REST.back przepada i może zacząć się od nowa.
+  resume() {
+    const me = this.e.me; let best = null, near = 14; for (const [id, h] of this.held) {
+      if (this.t - h.t > REST.back) { this.held.delete(id); if (!h.known) this.forget(id, h.was); continue; }
+      const p = this.where.get(id); if (p && dist(p, me) > 30) continue; const c = this.again(h), d = c ? dist(c[0], me) : 99; if (d <= near && Math.abs(c[0].y - me.y) < 3) { near = d; best = [id, h, c]; }
     }
-    return false;
+    if (!best) return false; const [id, h, c] = best; this.held.delete(id); return this.scene(TALKS.find((r) => r.id === id), c, h.i, 2, { ...h, again: true, rest: (h.team?.members ?? []).filter((a) => a.live && !c.includes(a)) });
   }
   // Okrzyki odskakujących przed deską: stan odskoku czytamy z `leap` (idący) i `dodge` (stojący). Woła większość osób, którym deska przejechała blisko lub szybko, ale nigdy dwie naraz.
   cry(e) {

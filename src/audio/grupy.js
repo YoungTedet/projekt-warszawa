@@ -61,15 +61,15 @@ const HUM = 6, SEE = 24, LEAVE = 30;
 export class Grupy {
   // idlers: people/idlers.js; ready(r): czy rozmowa ma komplet nagrań.
   constructor(idlers, ready, rand = Math.random, heard = undefined) {
-    this.idlers = idlers; this.rand = rand; this.list = groupsOf(idlers.spots); this.of = new Map(); this.t = 0; this.live = []; this.hums = new Map(); this.talks = TALKS.filter((r) => anywhere(r) && ready(r)); this.heard = heard ?? (() => false); this.hidden = () => false; const set = castGroups(this.list, this.talks, this.heard), fresh = new Set(set.flatMap((g) => g.spots));
+    this.idlers = idlers; this.rand = rand; this.list = groupsOf(idlers.spots); this.of = new Map(); this.t = 0; this.live = []; this.hums = new Map(); this.talks = TALKS.filter((r) => anywhere(r) && ready(r)); this.heard = heard ?? (() => false); this.hidden = () => false; this.kept = () => false; const set = castGroups(this.list, this.talks, this.heard), fresh = new Set(set.flatMap((g) => g.spots));
     for (const r of TALKS) for (const o of r.osoby) if (o.stala && r.gdzie && SPOTS[r.gdzie]?.stala) { const p = SPOTS[r.gdzie], s = idlers.spots.filter((q) => q.clip === o.stala && dist(q, p) < 4)[0]; if (s && ready(r)) { s.opt = { ...s.opt, woman: o.plec === 'k', age: looks(o.wiek) }; fresh.add(s); } } // np. właściciel psa
     for (const g of this.list) for (const s of g.spots) this.of.set(s, g);
     this.undress(fresh);
   }
   undress(fresh) { for (const s of fresh) s.who = undefined; for (const p of this.idlers.people) if (fresh.has(p.spot)) { p.talk = null; p.live = false; p.spot = null; } } // kto już stoi, ubiera się od nowa przy najbliższym odświeżeniu
-  // Gracz słyszał już wszystko, co pasuje do grupy, i jej teraz nie widzi: stają tu inni ludzie, z nowymi rozmowami. `hidden(p)` podaje main.js; świeżo wymieniona czeka, żeby skład nie zmieniał się w kółko.
+  // Gracz słyszał już wszystko, co pasuje do grupy, i jej teraz nie widzi: stają tu inni ludzie, z nowymi rozmowami. `hidden(p)` i `kept(g)` (czeka na nią przerwana rozmowa) podaje main.js; świeżo wymieniona czeka, żeby skład nie zmieniał się w kółko.
   renew(me, night) {
-    const l = this.list.filter((g) => g.free && g.fit && dist(g, me) < 150 && Math.abs(g.y - me.y) < 6 && !(g.until > this.t) && g.fit.every((r) => this.heard(r) || (r.noc && !night)) && !(g.members ?? []).some((a) => a.talk && !a.talk.hum) && this.hidden(g)).slice(0, 4); if (!l.length) return;
+    const l = this.list.filter((g) => g.free && g.fit && dist(g, me) < 150 && Math.abs(g.y - me.y) < 6 && !(g.until > this.t) && g.fit.every((r) => this.heard(r) || (r.noc && !night)) && !(g.members ?? []).some((a) => a.talk && !a.talk.hum) && !this.kept(g) && this.hidden(g)).slice(0, 4); if (!l.length) return;
     const set = castGroups(l, this.talks, this.heard); for (const g of set) { g.until = this.t + 120; g.rest = 0; } if (set.length) { this.undress(new Set(set.flatMap((g) => g.spots))); this.idlers.refresh?.(me.x, me.z); }
   }
   // Raz na klatkę: grupy blisko gracza z osobami, które właśnie tam są.
