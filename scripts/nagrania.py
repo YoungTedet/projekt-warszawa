@@ -95,10 +95,19 @@ LOOPS = {
     'toczenie:beton': lambda: grains(M1, [(275.4, 276.6), (85.6, 86.8), (208.0, 209.2), (17.8, 19.0)], 7, 0.5, lo=70),
     'toczenie:granit': lambda: grains(M1, [(85.6, 86.8), (208.0, 209.2)], 6, 0.6, lo=70),
     'toczenie:plyty': lambda: grains('deska-cambre/*', [(145.2, 146.4)], 6, 0.5, lo=70),
+    'toczenie:asfalt': lambda: grains('deska-boulder/*', [(150.95, 152.55), (140.2, 141.8), (147.8, 149.4), (143.65, 145.25)], 7, 0.7, lo=120),
+    'metro:jazda': lambda: grains('metro-wws/WWS_Metro.ogg', [(16.5, 23.0)], 8, 1.4, lo=40),
+    'metro:stoi': lambda: grains('metro-kabaty/*', [(37.0, 50.0)], 8, 1.6, lo=50),
+    'schody': lambda: grains('metro-wws/WWS_Escalator.ogg', [(2.0, 38.0)], 12, 2.5, lo=50),
+    'pociag:jazda': lambda: grains('dworzec-peron/*', [(15.0, 22.0)], 8, 1.5, lo=45),
+    'pociag:hamulec': lambda: grains('dworzec-peron/*', [(24.5, 29.4)], 6, 1.3, lo=1500),
     'woda': lambda: grains('fontanna-warszawa/*', [(10, 30)], 10, 2, lo=150),
 }
 K = 'wws-klaksony/*'
 HITS = {
+    'metro:odjazd': lambda: [cut('metro-wws/WWS_Metro.ogg', 47.0, 58.0, lo=45, up=0.6, down=4)],
+    'drzwiPociagu': lambda: [cut('metro-kabaty/*', 51.9, 53.8, lo=90, up=0.03, down=0.5), cut('metro-kabaty/*', 64.4, 66.6, lo=90, up=0.03, down=0.6)],
+    'drzwiWindy': lambda: [cut('usc-rozne/MACHElev*', 0.4, 4.4, lo=70, up=0.02, down=0.5)],
     'pop': lambda: board([(M1, 151.959), (M1, 213.688), (M1, 293.731), (M1, 60.556), (M1, 65.823), (M2, 284.896), (M2, 616.718), (M2, 436.482)], 0.26),
     'land': lambda: board([(M1, 152.572), (M1, 214.280), (M1, 294.359), (M1, 61.691), (M1, 233.544), (M1, 298.255), (M2, 285.389), (M2, 617.247), ('deska-montreal/*', 486.623)], 0.34),
     'catch': lambda: board([('deska-antwerpia/*', 84.542), ('deska-antwerpia/*', 73.692), (M2, 250.544)], 0.14, lo=200),
@@ -127,7 +136,7 @@ def save(name, x):
     os.makedirs(OUT, exist_ok=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '96k', OUT + name], input=x.astype(np.float32).tobytes(), check=True)
 
 # Prędkość przejazdu w nagraniach toczenia nie jest znana: 5 m/s to szacunek. Głośność (gain) dobrana pomiarem do poprzednich dźwięków.
-MORE = {**{k: {'v': 5, 'gain': 1.0} for k in ('toczenie:beton', 'toczenie:granit', 'toczenie:plyty')},
+MORE = {**{k: {'v': 5, 'gain': 1.0} for k in ('toczenie:beton', 'toczenie:granit', 'toczenie:plyty', 'toczenie:asfalt')},
     'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85}}
 only, files = sys.argv[1:], {}
 listing = ROOT + '/scripts/nagrania.json'

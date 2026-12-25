@@ -1,6 +1,7 @@
 // Test dźwięku. Bez argumentów: logika i przepisy w Node, na atrapie WebAudio.
 // `--deska` pomija długi test miasta.
 // `node scripts/audio-test.mjs --chrome PORT`: prawdziwe brzmienie przez OfflineAudioContext w Chrome z robocze/narzedzia/chrome.mjs (serwer deweloperski na 5199).
+import './ziarno.mjs'; // stałe losowanie, musi być pierwsze
 import { HITS, LOOPS, makeHit, makeLoop, rms, peak, band } from '../src/audio/recipes.js';
 import { Mixer, bend, volume, volumeItems, curve } from '../src/audio/mixer.js';
 import { Bank } from '../src/audio/bank.js';
@@ -171,8 +172,15 @@ async function city(part) {
   const folk = [0, 1, 2].map((i) => ({ live: true, row: i, x: e.x + 2 + i, z: e.z, y: 0, f: i * 0.3, speed: 1.4, gait: 0, clip: i ? 'walkM' : 'trolley', who: { woman: i === 1, slots: new Set([8]) } })); view.crowd = { pool: { actors: new Set(folk) } }; const none = go(1, { y: 0 }).length >= 0; let steps = 0; go(10, { y: 0 }, () => { for (const a of folk) { const f = a.f; a.f += 0.05; if (Math.floor(f * 2) !== Math.floor(a.f * 2)) steps++; } });
   const did = heard.filter((h) => h.n.startsWith('przechodzien')).length; ok('krok przechodnia przypada na każde postawienie stopy', none && Math.abs(did - steps) <= 6, `${did} dźwięków na ${steps} kroków`); ok('walizka turkocze przy idącym', s.walkers.wheels.track.g.gain.value > 0.03); view.crowd = null;
   ok('gwar: cisza przy jednej osobie, rośnie z tłumem, cichnie przy rozmowie', murmur('ulica', [3]) === 0 && murmur('ulica', Array(12).fill(6)) > murmur('ulica', Array(4).fill(6)) && murmur('ulica', Array(12).fill(6), 1) < murmur('ulica', Array(12).fill(6)) * 0.5);
-  // Długi spacer: nic nie narasta.
+  // Długi spacer: nic nie narasta. Musi iść przed metrem: pod ziemią pętle aut są wyłączone, więc zaraz po nim punkt odniesienia byłby o kilkanaście stałych pętli za niski.
   let a = 0; const start = x.live.size; go(300, { y: 0 }, (t) => { a += 0.0125; e.x = 230 + Math.cos(a) * 160; e.z = 70 + Math.sin(a) * 160; e.step = Math.round(t * 20) % 10 === 0 ? 0.8 : 0; }); e.step = 0; for (let i = 0; i < 100; i++) x.tick(0.05); ok('5 minut spaceru: źródła nie narastają', x.live.size <= start + 6 && s.bank.live <= 2, `najwięcej naraz ${most}, na końcu ${x.live.size} (stałe pętle)`);
+  // Metro z nagrań: jazda głośna przy wjeździe, cicha między pociągami, rozruch raz na odjazd, a na ulicy cisza.
+  const { MetroSim, current: line } = await import('../src/underground/metro-sim.js'), { P: under } = await import('../src/underground/metro-frame.js'), sub = (line.sim = new MetroSim()), [mx, mz] = under(0, 0), drive = [], doors = { drzwi: 0, 'sygnał': 0 }, gone = [0, 0], still = [false, false];
+  // Zdarzenia liczymy w chwili zgłoszenia, bo dźwięk zabiera je z listy co drugi krok i przeglądanie listy liczyło część dwa razy. Każde otwarcie i zamknięcie drzwi musi mieć swój dźwięk.
+  const add = sub.events.push.bind(sub.events); sub.events.push = (q) => { if (q.kind in doors) doors[q.kind]++; return add(q); };
+  go(320, { x: mx, z: mz, y: -14.5 }, () => { sub.update(0.05, e); sub.trains.forEach((q, i) => { if (q.on && q.v < 0.05) still[i] = true; else if (q.v > 0.3) { if (still[i]) gone[i]++; still[i] = false; } }); drive.push(s.rails.t.jazda.g.gain.value); });
+  const peak = Math.max(...drive), rest = drive.filter((g) => g < 0.01).length / drive.length; ok('metro: nagrana jazda zamiast szumu, rozruch raz na odjazd', peak > 0.4 && peak < 1 && rest > 0.2 && s.loops.metroLow.g.value === 0 && Math.abs(count('metro:odjazd') - gone[0] - gone[1]) <= 1 && count('metro:odjazd') > 2 && doors.drzwi > 2 && count('drzwiPociagu') >= doors.drzwi + doors['sygnał'], `najgłośniej ${peak.toFixed(2)}, cisza przez ${Math.round(rest * 100)}% czasu, odjazdy ${gone[0] + gone[1]}, rozruchy ${count('metro:odjazd')}, drzwi: otwarcia ${doors.drzwi}, zamknięcia ${doors['sygnał']}, dźwięki ${count('drzwiPociagu')}`);
+  go(4, { x: 230, z: 70, y: 0 }); ok('na ulicy nie słychać metra', Object.values(s.rails.t).every((t) => t.g.gain.value < 0.001 && t.name === null)); line.sim = null;
   }
   ok('miasto: koszt na klatkę', cost.ms < 0.6, cost.info); ok('miasto: żadnych złych wartości', !x.bad.length, x.bad.slice(0, 2).join(' | '));
 }

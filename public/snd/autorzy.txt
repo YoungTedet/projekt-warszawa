@@ -15,6 +15,11 @@ Rush hour traffic rhythms, ticking lights, tyres on rails, Berlin
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_54353_62175
 
+University of Colorado Boulder, 2055 Regent Drive, Boulder, Skateboarding the Norlin Quad
+  autor: dudleyconnor24 (radio aporee)
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_16676_19377
+
 Brest tramway passing
   autor: Benjamin Trimoreau
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
@@ -39,6 +44,11 @@ Citroën 2CV6 Charleston, horn
   autor: Work With Sounds / Technical Museum of Slovenia
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg
+
+Warsaw, central train station, platform 3, train arival commotion
+  autor: maciej janasik
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_16309_18911
 
 Bicycle-bell-1
   autor: Soundscape_Leuphana
@@ -110,6 +120,16 @@ Skatepark de la friche de la Belle de Mai, Marseille (z pociągami)
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_73184_85458
 
+WWS Metro
+  autor: Work With Sounds / La Fonderie
+  licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  źródło: https://commons.wikimedia.org/wiki/File:WWS_Metro.ogg
+
+Kabaty, Warsaw, Metro station Kabaty
+  autor: pape.martin (radio aporee)
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_16812_19557
+
 4 Rue Cloutier, Montréal, Skatepark
   autor: mustafa
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
@@ -140,6 +160,11 @@ Police car siren
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg
 
+WWS Escalator
+  autor: Work With Sounds / La Fonderie
+  licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  źródło: https://commons.wikimedia.org/wiki/File:WWS_Escalator.ogg
+
 R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
@@ -159,6 +184,11 @@ Fight and body falls on stone
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://archive.org/details/SSE_Library_FIGHT
+
+Elevator door open & close
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/SSE_Library_MACHINES
 
 Red Library: Bells, Horns, Whistles
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)

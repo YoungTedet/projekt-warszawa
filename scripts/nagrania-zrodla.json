@@ -233,6 +233,42 @@
    "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
    "l": "CC0",
    "u": "https://archive.org/details/SSE_Library_WOOD"
+  },
+  "Metro Kabaty": {
+   "t": "Kabaty, Warsaw, Metro station Kabaty",
+   "a": "pape.martin (radio aporee)",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_16812_19557"
+  },
+  "Metro Bruksela": {
+   "t": "WWS Metro",
+   "a": "Work With Sounds / La Fonderie",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_Metro.ogg"
+  },
+  "Schody Bruksela": {
+   "t": "WWS Escalator",
+   "a": "Work With Sounds / La Fonderie",
+   "l": "CC BY 4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:WWS_Escalator.ogg"
+  },
+  "Dworzec Centralny": {
+   "t": "Warsaw, central train station, platform 3, train arival commotion",
+   "a": "maciej janasik",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_16309_18911"
+  },
+  "USC winda": {
+   "t": "Elevator door open & close",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/SSE_Library_MACHINES"
+  },
+  "Boulder jazda": {
+   "t": "University of Colorado Boulder, 2055 Regent Drive, Boulder, Skateboarding the Norlin Quad",
+   "a": "dudleyconnor24 (radio aporee)",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_16676_19377"
   }
  },
  "dzwieki": {
@@ -487,11 +523,65 @@
    "z": [
     "Bruksela skatepark"
    ]
+  },
+  "toczenie:asfalt": {
+   "co": "Deska: toczenie po asfalcie",
+   "z": [
+    "Boulder jazda"
+   ]
+  },
+  "metro:jazda": {
+   "co": "Metro: jazda",
+   "z": [
+    "Metro Bruksela"
+   ]
+  },
+  "metro:stoi": {
+   "co": "Metro: postój przy peronie",
+   "z": [
+    "Metro Kabaty"
+   ]
+  },
+  "metro:odjazd": {
+   "co": "Metro: odjazd",
+   "z": [
+    "Metro Bruksela"
+   ]
+  },
+  "drzwiPociagu": {
+   "co": "Drzwi metra i pociągów",
+   "z": [
+    "Metro Kabaty"
+   ]
+  },
+  "schody": {
+   "co": "Hala metra i schody ruchome",
+   "z": [
+    "Schody Bruksela"
+   ]
+  },
+  "pociag:jazda": {
+   "co": "Dworzec: jazda pociągu",
+   "z": [
+    "Dworzec Centralny"
+   ]
+  },
+  "pociag:hamulec": {
+   "co": "Dworzec: hamulce",
+   "z": [
+    "Dworzec Centralny"
+   ]
+  },
+  "drzwiWindy": {
+   "co": "Drzwi windy",
+   "z": [
+    "USC winda"
+   ]
   }
  },
  "wygenerowane": [
   [
-   "Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po asfalcie, kostce, drewnie, trawie i szynie",
+   "Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po kostce, drewnie, trawie i szynie",
    "synteza; nie ma dość czystego nagrania"
   ],
   [
@@ -499,12 +589,12 @@
    "synteza"
   ],
   [
-   "Metro i pociągi na Dworcu: jazda, hamulce, drzwi, sygnał",
+   "Metro i Dworzec: sygnał drzwi, napęd pociągu, hamulce i podmuch metra",
    "synteza"
   ],
   [
-   "Bramki, windy, schody ruchome",
-   "synteza"
+   "Bramki i gong windy",
+   "synteza (prawdziwe też są elektroniczne)"
   ],
   [
    "Sygnalizatory dla niewidomych",

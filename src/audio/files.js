@@ -40,4 +40,13 @@ export const FILES = {
   'bail': {"list": ["bail-1.mp3", "bail-2.mp3", "bail-3.mp3", "bail-4.mp3"], "gain": 0.5},
   'push': {"list": ["push-1.mp3", "push-2.mp3", "push-3.mp3", "push-4.mp3", "push-5.mp3", "push-6.mp3", "push-7.mp3"], "gain": 0.85},
   'brush': {"list": ["brush-1.mp3", "brush-2.mp3", "brush-3.mp3", "brush-4.mp3"]},
+  'metro:jazda': {"list": ["metro-jazda.mp3"], "dl": 7.6998},
+  'metro:stoi': {"list": ["metro-stoi.mp3"], "dl": 8.0},
+  'schody': {"list": ["schody.mp3"], "dl": 12.5},
+  'pociag:jazda': {"list": ["pociag-jazda.mp3"], "dl": 8.25},
+  'pociag:hamulec': {"list": ["pociag-hamulec.mp3"], "dl": 5.85},
+  'metro:odjazd': {"list": ["metro-odjazd-1.mp3"]},
+  'drzwiPociagu': {"list": ["drzwiPociagu-1.mp3", "drzwiPociagu-2.mp3"]},
+  'drzwiWindy': {"list": ["drzwiWindy-1.mp3"]},
+  'toczenie:asfalt': {"list": ["toczenie-asfalt.mp3"], "dl": 6.9995, "v": 5, "gain": 1.0},
 };

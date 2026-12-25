@@ -15,7 +15,7 @@ Dźwięki miasta i większość dźwięków deski to wolne nagrania z `public/sn
 
 ## Deska
 
-- Z nagrań: wybicie, lądowanie, złapanie stopami, klekot, głuche uderzenie, upadek, szurnięcie przy odpychaniu, otarcie o przechodnia (`brush`) oraz toczenie po betonie, granicie i płytach (asfalt jest syntezą, bo w nagraniu mogła być mowa). Prędkość nagranych przejazdów jest nieznana, 5 m/s to szacunek.
+- Z nagrań: wybicie, lądowanie, złapanie stopami, klekot, głuche uderzenie, upadek, szurnięcie przy odpychaniu, otarcie o przechodnia (`brush`) oraz toczenie po betonie, granicie, płytach i asfalcie. Prędkość nagranych przejazdów jest nieznana, 5 m/s to szacunek.
 - Z syntezy: ślizgi, krawędzie, fugi, poślizg i toczenie po kostce, drewnie, trawie i szynie.
 - Szurnięcie trwa tyle, ile stopa pcha (`contactOf` w `src/skate/ruch.js`); zdarzenie `push` przychodzi w chwili dotknięcia ziemi.
 
@@ -25,6 +25,12 @@ Dźwięki miasta i większość dźwięków deski to wolne nagrania z `public/sn
 - Fugi płyt, betonu, granitu i szyn to osobne stuki przedniej i tylnej osi. Powyżej 11 na sekundę gra tylko część, żeby nie terkotały. Kostka i deski mają je w pętli.
 - Lądowanie: siła wynika z prędkości spadania od najwyższego punktu lotu.
 - Ślizg: osobno osie i blat, osobno metal i kamień. Wejście na metal dzwoni ok. sekundy.
+
+## Metro i Dworzec
+
+- `src/audio/tory.js` (`Rails`): nagrane pętle pociągów. Prędkość zmienia głośność, wysokość i jasność jazdy. Gdy nagrania nie ma, `ready()` zwraca `false` i gra synteza.
+- Metro (`metro()` w `src/audio.js`): jazda, postój, hala ze schodami, drzwi, winda i rozruch, który gra raz na odjazd (`leave()`). Dworzec (`src/audio/station.js`): jazda, hamulce i drzwi.
+- Fragmenty z prawdziwych stacji nie mogą zawierać komunikatów ani zrozumiałych rozmów. Po zmianie wycinka sprawdź go lokalną transkrypcją.
 
 ## Nagrania
 
