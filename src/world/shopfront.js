@@ -6,13 +6,14 @@ import { GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
 import { worldUniforms } from './shared.js';
 import { LOOK, ICON } from '../data/shops.js';
 import { FOTO_GLSL, fotoUniforms, fotoCrop } from './grafiki.js';
+import { SZYLD_GLSL, szyld, szyldUniforms } from './szyldy.js';
 import { ZNAK } from '../data/domy-centrum.js';
 import { ATLAS, ATLAS2, GRID, BRANZE, KARTKI, MARKI, STRIP, shopAds, towarOf } from '../data/grafiki.js';
 
 // Przyziemia handlowe. Otwór lokalu to jeden prostokąt: głębokość ościeża, podziały stolarki, drzwi, wystawę i wnętrze liczy shader,
 // a z geometrii są tylko rzeczy, które wystają ze ściany: portal, listwa z nazwą, kaseton, semafor, markiza, lampki.
 // Wszystko w kaflu leży w jednej siatce i jednym materiale; kod w aA.w mówi, co rysować.
-const CODE = { SOLID: 0, PANE: 1, PLATE: 2, LETTERS: 3, LAMP: 4, STRIPES: 5, FOTO: 6, FLAT: 7 }; // FLAT: szyba cofnięta naprawdę, bez udawanego ościeża
+const CODE = { SOLID: 0, PANE: 1, PLATE: 2, LETTERS: 3, LAMP: 4, STRIPES: 5, FOTO: 6, FLAT: 7, SZYLD: 8 }; // FLAT: szyba cofnięta naprawdę, bez udawanego ościeża; SZYLD: projekt z atlasu szyldów, aB = [siła blasku, 0 płyta | 1 same litery | 2 litery w barwie wierzchołka, światło lamp]
 const COLS = 10, CW = 384, CH = 72, GLYPHS = 5, FONT = ['600 40px Georgia, serif', '700 38px "Helvetica Neue", Arial, sans-serif', 'italic 600 41px Georgia, serif', '600 39px "Avenir Next", Futura, sans-serif'];
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUWXYZŁŚŻĆÓ';
 export const INSIDE = { SHELF: 0, CAFE: 1, SERVICE: 2, CLOTHES: 3, BAKERY: 4, GIFTS: 5 };
@@ -23,9 +24,10 @@ const ICONS = { // rysowane kodem, bez cudzych znaków
   [ICON.CROSS]: (x) => { x.fillRect(-7, -21, 14, 42); x.fillRect(-21, -7, 42, 14); },
 };
 let atlas = null;
-// Napisy w masce jednokanałowej; pod nazwami rząd znaków na okrągłe szyldy: ikony i litery.
-function makeAtlas(names) {
-  const rows = Math.ceil(names.length / COLS), all = rows + Math.ceil((ALPHA.length + 4) / (COLS * GLYPHS)), c = document.createElement('canvas'); c.width = COLS * CW; c.height = all * CH;
+// Napisy w masce jednokanałowej, tylko dla nazw bez własnego projektu szyldu; pod nazwami rząd znaków na okrągłe szyldy: ikony i litery.
+function makeAtlas(all0) {
+  const slot = [], names = []; for (const n of all0) slot.push(szyld(n[0]) ? -1 : names.push(n) - 1);
+  const rows = Math.max(1, Math.ceil(names.length / COLS)), all = rows + Math.ceil((ALPHA.length + 4) / (COLS * GLYPHS)), c = document.createElement('canvas'); c.width = COLS * CW; c.height = all * CH;
   const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.textAlign = 'center'; x.textBaseline = 'middle'; const wide = [];
   names.forEach(([n, look, icon], i) => {
     const X = (i % COLS) * CW, Y = Math.floor(i / COLS) * CH, pad = icon ? 62 : 0; x.fillStyle = '#fff'; x.font = FONT[(i + look) % FONT.length];
@@ -37,9 +39,9 @@ function makeAtlas(names) {
   for (const k of [1, 2, 3]) at(k, () => { x.scale(0.92, 0.92); ICONS[k](x); });
   [...ALPHA].forEach((l, i) => at(i + 4, () => { x.font = FONT[i % 2 ? 0 : 3].replace(/\d\dpx/, '54px'); x.fillText(l, 0, 3); }));
   const t = new THREE.CanvasTexture(c); t.format = THREE.RedFormat; t.anisotropy = 8;
-  return { t, all, rows, wide };
+  return { t, all, rows, wide: slot.map((i) => wide[i] ?? 1), slot };
 }
-const nameUv = (i) => [(i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / atlas.all, (i % COLS + 1) / COLS, 1 - Math.floor(i / COLS) / atlas.all];
+const nameUv = (n, i = Math.max(0, atlas.slot[n])) => [(i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / atlas.all, (i % COLS + 1) / COLS, 1 - Math.floor(i / COLS) / atlas.all];
 const glyphUv = (g) => { const n = COLS * GLYPHS, r = atlas.rows + Math.floor(g / n); return [(g % n) / n, 1 - (r + 1) / atlas.all, ((g % n) + 1) / n, 1 - r / atlas.all]; };
 
 const SHOP = `
@@ -113,23 +115,23 @@ function shopMaterial() {
   if (shared) return shared;
   const m = shared = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, maleUniforms, fotoUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
+    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, maleUniforms, fotoUniforms, szyldUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec4 aA, aB; varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvA = aA; vB = aB; vNw = normal;
-        if ((aA.w > 4.5 && aA.w < 5.5 || aA.w > 1.5 && aA.w < 2.5) && aA.z != 0.) { // markiza: podmuchy idą ulicą, a płótno drga szybciej niż one
+        if ((aA.w > 4.5 && aA.w < 5.5 || aA.w > 1.5 && aA.w < 2.5 || aA.w > 7.5) && aA.z != 0.) { // markiza: podmuchy idą ulicą, a płótno drga szybciej niż one
           float g = dot(position.xz, vec2(0.21, 0.17)), gust = 0.35 + 0.65 * smoothstep(-0.2, 1., sin(uTime * 0.43 + g) * sin(uTime * 0.19 + g * 0.6 + 2.)), w = sin(uTime * 3.1 + dot(position.xz, vec2(2.3, 2.9))) + 0.5 * sin(uTime * 5.7 + dot(position.xz, vec2(5.1, 4.3)));
           transformed += normal * aA.z * gust * (w * 0.017 + 0.020); }
         vP = transformed;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw; uniform sampler2D tText; uniform float uLamps, uNight; uniform vec3 uSkyTop, uSkyLow;
-      ${NOISE} ${TEX_GLSL} ${MALE_GLSL} ${FOTO_GLSL} ${CLOTH_GLSL}`)
+      ${NOISE} ${TEX_GLSL} ${MALE_GLSL} ${FOTO_GLSL} ${SZYLD_GLSL} ${CLOTH_GLSL}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP_FOTO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5); bool sFlat = code == 7; if (sFlat) code = 1;
         vec2 sw = fwidth(vA.xy); gX = dFdx(vA.xy); gY = dFdy(vA.xy); gF1 = floor(vA.z + 0.5); gF3 = floor(gF1 / 16384.); gF1 -= 16384. * gF3; gF2 = floor(gF1 / 128.); gF1 -= 128. * gF2; // pochodne muszą być liczone poza gałęzią
         // Farba i drewno listew, portali i ram: położenie na powierzchni w metrach i jedna tekstura; brązowe części to drewno, reszta malowany metal.
         vec2 mQ = abs(sN.y) > 0.98 ? vP.xz : vec2(dot(vP.xz, vec2(-sN.z, sN.x) / max(length(sN.xz), 0.1)), vP.y * (abs(sN.y) < 0.3 ? 1. : 2.6)), mX = dFdx(mQ), mY = dFdy(mQ); float mPx = max(length(mX), length(mY)), mOn = texOn() * maleOn() * (1. - smoothstep(0.03, 0.12, mPx));
-        if (mOn > 0. && code != 4 && code != 5 && code != 6) { bool brown = diffuseColor.r > diffuseColor.g * 1.2 && diffuseColor.g > diffuseColor.b * 1.12 && diffuseColor.r < 0.45; diffuseColor.rgb *= mix(1., brown ? maleAt(${MALE.drewno}, mQ, vec2(0.), mX, mY).x : maleAt(${MALE['metal-malowany']}, mQ, vec2(0.), mX, mY).x, (brown ? 1.4 : 1.2) * mOn); }
+        if (mOn > 0. && code != 4 && code != 5 && code != 6 && code != 8) { bool brown = diffuseColor.r > diffuseColor.g * 1.2 && diffuseColor.g > diffuseColor.b * 1.12 && diffuseColor.r < 0.45; diffuseColor.rgb *= mix(1., brown ? maleAt(${MALE.drewno}, mQ, vec2(0.), mX, mY).x : maleAt(${MALE['metal-malowany']}, mQ, vec2(0.), mX, mY).x, (brown ? 1.4 : 1.2) * mOn); }
         if (code == 1) {
           float W = vB.x, H = vB.y, dx = vB.z, pk = vB.w, lay = mod(pk, 8.), kind = mod(floor(pk / 8.), 8.), dbl = mod(floor(pk / 64.), 2.), s = mod(floor(pk / 128.), 4096.) / 4096.; gTw = floor(pk / 524288.); sdS = s;
           vec3 D = vec3(dot(sV, vec3(-sN.z, 0., sN.x)), sV.y, max(-dot(sV, sN), 0.04)), fr = diffuseColor.rgb; vec2 p = vA.xy; float w = max(sw.x, sw.y), dw = dbl > 0.5 ? 0.86 : 0.48, R = sFlat ? 0.001 : 0.15, open = 1.; bool side = false;
@@ -169,6 +171,9 @@ function shopMaterial() {
           if (code == 2) { vec3 fg = vec3(mod(floor(vB.y / 65536.), 256.), mod(floor(vB.y / 256.), 256.), mod(vB.y, 256.)) / 255.; fg *= fg; diffuseColor.rgb = mix(diffuseColor.rgb, fg, ink); extra = uLamps * mix(vB.z, vB.x, ink); } else { alpha = ink; extra = uLamps * vB.x; }
           if (alpha < 0.02) discard;
         } else if (code == 6) { if (uFoto > 0.5) diffuseColor.rgb = fotoTex(vA.xy, gX, gY); extra = uLamps * vB.x; }
+        else if (code == 8) { if (uSzyld < 0.5) { if (vB.y > 0.5) discard; } else { vec2 ms = szyldMaska(vA.xy, gX, gY);
+            if (vB.y > 0.5) { float iw = clamp(fwidth(ms.x) * 0.7, 0.06, 0.5); alpha = mix(smoothstep(0.5 - iw, 0.5 + iw, ms.x), ms.x, smoothstep(0.3, 0.5, iw)); if (alpha < 0.02) discard; }
+            if (vB.y < 1.5) diffuseColor.rgb = max(szyldKolor(vA.xy, gX, gY), vec3(0.012)); extra = uLamps * (vB.x * ms.y + vB.z); } }
         else if (code == 4) extra = 0.25 + uLamps * vB.x;
         else if (code == 0) extra = uLamps * vB.x;
         else if (code == 5) { float v = vA.x, wv = sw.x; diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb, mix(smoothstep(0.5 - wv, 0.5 + wv, abs(fract(v) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., wv))); extra = 0.10 * uLamps; // płótno markizy: splot, plamy, zwisy między prętami i falująca frędzla
@@ -244,13 +249,19 @@ function stolarka(m, W, H, door, dbl, lay, col) {
 // Lakier i płótno nigdy nie są zupełnie czarne: odbijają co najmniej kilka procent światła, inaczej w cieniu witryna traci krawędzie i wygląda jak wycięta.
 const lakier = (c, least = 0.045) => { const l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; return l < least ? c.clone().addScalar((least - l) * 0.8) : c; };
 
+// Lampka na wysięgniku nad szyldem.
+function lampka(m, u, top) { m.box(u - 0.012, u + 0.012, top + 0.02, top + 0.045, 0.1, 0.46, STEEL); m.box(u - 0.05, u + 0.05, top - 0.06, top + 0.03, 0.38, 0.50, STEEL); m.quad([[u - 0.04, top - 0.062, 0.49], [u - 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.49]], [0, -1, 0], WARM, CODE.LAMP, null, [3, 0, 0, 0]); }
+
 // s: {x, z, a, name, W, d, H, F, base, era, wall, row} – środek otworu, pół szerokości, przesunięcie drzwi, wysokość otworu i pasa nad nim, epoka i barwa ściany, row: ciąg lokali w pawilonie.
 function shopFront(mb, fine, s, names) {
   const [text, look, icon, kind0] = names[s.name], kind = kind0 === INSIDE.SERVICE && /Rozmaz|Jubiler|Lombard|Zegarmistrz|Optyk|Szewc|Krawiec/.test(text) ? INSIDE.GIFTS : kind0, [ad1, ad2, note] = shopAds(text, s.x, s.z), r = (k) => frac(Math.sin(s.x * 12.9898 + s.z * 78.233 + k * 37.719) * 43758.5453), chain = icon === ICON.TOAD, [bg0, fg0] = TINT[look], light = (c) => c.getHSL({}, THREE.SRGBColorSpace).l;
-  const logo = ZNAK[text]; // sieć ze znakiem z atlasu: szyld-listwa we własnym kolorze, zawsze ten sam
-  const st = chain || logo ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
-  const deep = deepAt(s.x, s.z) ? DEEP : 0; if (deep) s = { ...s, off: s.off + deep }; mb.at(s); fine.at(s); const bg = logo ? bg0 : tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
-  const frame0 = lakier(st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)]), frame = deep ? frame0.clone().lerp(C('#7d8385'), 0.4) : frame0; // głębsza stolarka jest jaśniejsza, inaczej w podcieniu zlewa się w czarną plamę
+  const logo = ZNAK[text], P = logo ? null : szyld(text); // sieć ze znakiem z atlasu: szyld-listwa we własnym kolorze, zawsze ten sam; reszta ma własny projekt
+  const st = P ? { P: 0, L: 1, R: 2, M: 4, K: 5 }[P.typ] : chain || logo ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W } = s, loose = st === 1 || st === 4, dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
+  // Wysokość szyldu wynika z projektu: wyższy schodzi na otwór i wchodzi do 20 cm w górę, jeśli pozwalają okna piętra (lid).
+  const plate = P && !loose, top0 = s.H + s.F, up = Math.max(0, Math.min(0.2, (s.lid ?? top0) - top0 - 0.04)), q = P ? Math.min(1, (2 * W + 0.1) / P.w, plate ? (top0 + up - 2.42) / P.h : 1) : 1, aw = P ? P.w * q / 2 : 0, ah = P ? P.h * q : 0, full = !P || st === 2 || P.pelny || aw > W - 0.3;
+  const F = plate ? ah : s.F, top = top0 + (P ? Math.min(up, Math.max(0, (st === 1 ? ah - 0.2 : F) - s.F)) : 0), Hs = top - F, H = st === 1 ? top - (P ? ah + 0.19 : 0.52) : st === 4 ? top0 - 0.3 : Hs - (full ? 0 : 0.09);
+  const deep = deepAt(s.x, s.z) ? DEEP : 0; if (deep) s = { ...s, off: s.off + deep }; mb.at(s); fine.at(s); const bg = P ? P.lewa : logo ? bg0 : tame(bg0, 0.78, 0.96), fg = P ? P.napis : fg0, dark = P && light(P.dodatek) < 0.4 && light(bg) >= 0.45 && light(fg) >= 0.45 ? P.dodatek : light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
+  const frame0 = lakier(st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : P && r(4) < 0.4 ? tame(dark, 0.85, 0.9) : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)]), frame = deep ? frame0.clone().lerp(C('#7d8385'), 0.4) : frame0; // głębsza stolarka jest jaśniejsza, inaczej w podcieniu zlewa się w czarną plamę
   const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d)), seed0 = Math.floor(r(2) * 4096), seed = MARKI[text] ? posterSeed(seed0, W, door, dbl ? 0.86 : 0.48) : openSeed(seed0, logo);
   const pk = lay + 8 * kind + 64 * dbl + 128 * seed + 524288 * towarOf(text, kind0); mb.front(-W, W, 0, H, 0.035 - deep, frame, deep ? CODE.FLAT : CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 128 * ad2 + 16384 * note);
   // obramienie otworu
@@ -261,7 +272,18 @@ function shopFront(mb, fine, s, names) {
   // nazwa
   const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B, id) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B, id); };
   const shift = r(7) < 0.6 ? 0 : Math.max(0, W - tw(F * 0.92) * wide / 2 - 0.15) * (r(7) < 0.8 ? -1 : 1);
-  if (st === 0 || st === 2 || st === 3) {
+  if (plate) {
+    // Projekt z atlasu na skrzynce. Dłuższa witryna przedłuża skrzynkę w barwach brzegów projektu; krótsza tablica wisi na murze, czasem z boku.
+    const E = full ? W + (st === 2 ? T : 0.05) : aw, u0 = full || r(7) < 0.6 ? 0 : (W - aw) * (r(7) < 0.8 ? -1 : 1), o = st === 5 ? 0.20 : st === 2 ? 0.16 : full || r(8) < 0.5 ? 0.12 : 0.05, glow = st === 5 ? 0.55 : 0;
+    if (!full) mb.box(-W - T, W + T, H, H + 0.07, 0, O + 0.01, trim);
+    mb.box(u0 - E, u0 + E, Hs, top, 0, o, lakier(P.lewa, 0.02), [glow, 0, 0, 0]); if (E - aw > 0.03) mb.front(u0 - E, u0 - aw + 0.01, Hs, top, o + 0.006, lakier(P.prawa, 0.02), CODE.SOLID, null, [glow, 0, 0, 0]);
+    mb.text(u0 - aw, u0 + aw, Hs, top, o + 0.009, WHITE, P.uv, CODE.SZYLD, [1, 0, st === 2 ? 0.30 : 0.05, 0]);
+    if (st === 2) mb.box(-E - 0.07, E + 0.07, top, top + 0.09, 0, 0.27, frame); else if (st === 5) for (const y of [Hs, top - 0.02]) fine.box(u0 - E - 0.008, u0 + E + 0.008, y - 0.005, y + 0.025, 0, o + 0.014, frame);
+    if ((st === 2 || (st === 0 && r(20) < 0.4)) && E > 1.2) for (let k = 0, n = Math.max(2, Math.round(E * 1.1)); k < n; k++) lampka(fine, u0 - E + ((k + 0.5) / n) * 2 * E, top);
+  } else if (P && st === 1) { // same litery na murze; gdy ich barwa ginie na ścianie, zostaje kształt w kolorze, który się odcina
+    const u0 = r(7) < 0.6 ? 0 : Math.max(0, W - aw - 0.1) * (r(7) < 0.8 ? -1 : 1), y = H + 0.17, lw = light(wall), mono = Math.abs(lw - light(fg)) < 0.24, col = !mono ? fg : lw > 0.45 ? (light(P.dodatek) < 0.3 ? P.dodatek : C('#26241f')) : WHITE, t = (m, o, c, b) => m.text(u0 - aw, u0 + aw, y, y + ah, o, c, P.uv, CODE.SZYLD, b);
+    t(fine, 0.045, col.clone().multiplyScalar(0.4), [0, 2, 0, 0]); t(fine, 0.065, col.clone().multiplyScalar(0.55), [0, 2, 0, 0]); t(mb, 0.085, col, [1.2, mono ? 2 : 1, 0.04, 0]);
+  } else if (st === 0 || st === 2 || st === 3) {
     const plate = st === 2 ? frame : st === 3 ? lakier(r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = logo ? 0.3 : st === 0 && lit > 0.8 ? 0.45 : 0;
     mb.box(-E, E, s.H, top, 0, st === 2 ? 0.16 : 0.12, plate, [glow, 0, 0, 0]); const tall = /ccc|slon/.test(logo) ? 4 : 5, zw = Math.min(W, (F - 0.03) * tall / 2);
     if (logo) mb.text(-zw, zw, s.H + F / 2 - zw / tall, s.H + F / 2 + zw / tall, 0.128, plate, fotoCrop(logo, tall), CODE.FOTO, [0.3, 0, 0, 0]);
@@ -269,30 +291,30 @@ function shopFront(mb, fine, s, names) {
     // Zdjęcie na szyldzie obok nazwy, gdy zostaje na nie miejsce.
     if (!logo && st !== 2 && F > 0.42 && r(18) < 0.62) { const half = tw(F * 0.92) * wide / 2 + 0.12; [-1, 1].forEach((k) => { const from = shift + k * half, room = k > 0 ? W - from : from + W, w = Math.min(room, F * 2.3); if (room < F * 1.3 || (shift === 0 && k > 0 && r(19) < 0.5)) return; const a = k > 0 ? W - w : -W, id = k > 0 ? ad2 : ad1; if (!STRIP[BRANZE[id]]) return; mb.text(a, a + w, s.H + 0.03, top - 0.03, 0.128, plate, fotoCrop(BRANZE[id], w / (F - 0.06), STRIP[BRANZE[id]]), CODE.FOTO, [glow + 0.35, 0, 0, 0]); }); }
     if (st === 2) mb.box(-E - 0.07, E + 0.07, top, top + 0.09, 0, 0.27, frame);
-    if ((st === 2 || (st === 3 && lit === 0)) && W > 1.3) for (let k = 0, n = Math.max(2, Math.round(W * 1.1)); k < n; k++) { const u = -W + ((k + 0.5) / n) * 2 * W; fine.box(u - 0.012, u + 0.012, top + 0.02, top + 0.045, 0.1, 0.46, STEEL); fine.box(u - 0.05, u + 0.05, top - 0.06, top + 0.03, 0.38, 0.50, STEEL); fine.quad([[u - 0.04, top - 0.062, 0.49], [u - 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.39], [u + 0.04, top - 0.062, 0.49]], [0, -1, 0], WARM, CODE.LAMP, null, [3, 0, 0, 0]); }
+    if ((st === 2 || (st === 3 && lit === 0)) && W > 1.3) for (let k = 0, n = Math.max(2, Math.round(W * 1.1)); k < n; k++) lampka(fine, -W + ((k + 0.5) / n) * 2 * W, top);
   } else if (st === 1) { // litery przestrzenne na murze, czasem podświetlone
     const h = Math.min(0.5, F * 0.85) * (0.8 + 0.35 * r(8)), deep = light(wall) > 0.42 ? (r(9) < 0.5 ? C('#2c2a28') : tame(dark, 0.8, 0.8)) : WHITE, y = top - 0.12;
     put(fine, shift, y, h, 0.055, deep.clone().multiplyScalar(0.55), CODE.LETTERS, [0, 0, 0, 0]); put(fine, shift, y, h, 0.085, deep, CODE.LETTERS, [lit * 1.4, 0, 0, 0]);
   } else if (st === 5) { const w = Math.min(W, tw(F) * wide / 2 + 0.12); mb.box(-W - 0.05, W + 0.05, s.H, s.H + 0.09, 0, 0.09, frame); mb.box(-w, w, s.H + 0.06, top, 0, 0.24, bg, [0.7, 0, 0, 0]); mb.text(-w, w, s.H + 0.06, top, 0.247, bg, [uv[0] + (uv[2] - uv[0]) * (0.5 - wide / 2), uv[1], uv[0] + (uv[2] - uv[0]) * (0.5 + wide / 2), uv[3]], CODE.PLATE, [1.1, pack(fg), 0.7, 0]); }
   // markiza: skośne płótno i frędzla z nazwą
   if (st === 4 || (kind === INSIDE.CAFE && st !== 5 && r(10) < 0.42) || (kind !== INSIDE.SERVICE && !chain && s.era === 1 && r(10) < 0.10)) {
-    const y = st === 4 ? H + 0.05 : s.H - 0.02, out = 1.15 + 0.35 * r(11), dn = 0.42 + 0.2 * r(12), v = 0.20, E = W + 0.03, cloth = st === 4 ? lakier(tame(dark, 0.75), 0.075) : CLOTH[Math.floor(r(13) * CLOTH.length)], two = r(14) < 0.45 && st !== 4, k = E * 2 / 0.44, b = two ? [0.62, 0.59, 0.50, 0] : [cloth.r, cloth.g, cloth.b, 0], q = [[E, y - dn, out], [E, y, 0.1], [-E, y, 0.1], [-E, y - dn, out]], sl = Math.hypot(out, dn), un = [[k, 0], [k, 1], [0, 1], [0, 0]];
+    const y = st === 4 ? H + 0.05 : H - 0.02, out = 1.15 + 0.35 * r(11), dn = 0.42 + 0.2 * r(12), v = 0.20, E = W + 0.03, cloth = st === 4 ? lakier(P ? P.lewa : tame(dark, 0.75), 0.075) : P && r(21) < 0.65 ? lakier(tame(dark, 0.85), 0.075) : CLOTH[Math.floor(r(13) * CLOTH.length)], two = r(14) < 0.45 && st !== 4, k = E * 2 / 0.44, b = two ? [0.62, 0.59, 0.50, 0] : [cloth.r, cloth.g, cloth.b, 0], q = [[E, y - dn, out], [E, y, 0.1], [-E, y, 0.1], [-E, y - dn, out]], sl = Math.hypot(out, dn), un = [[k, 0], [k, 1], [0, 1], [0, 0]];
     // Płótno zwisa między krokwiami i napina się przy brzegach, falbana jest wycięta w ząbki; jedno i drugie rusza się na wietrze (vertex shader).
     const bays = Math.max(2, Math.round(E * 2 / 1.1)), pt = (k, t) => { const f = k * bays, bow = 4 * (f % 1) * (1 - (f % 1)); return [E - 2 * E * k, y - dn * t - 0.028 * bow * Math.sin(Math.PI * Math.min(1, t * 1.15)) - 0.02 * Math.sin(Math.PI * t), 0.1 + (out - 0.1) * t]; }, teeth = Math.max(4, Math.round(E * 2 / 0.22)), soft = st === 4 ? 0.35 : 1;
     mb.sheet(bays * 6, 5, pt, cloth, CODE.STRIPES, (h, t) => [k * (1 - h), 1 - t], b, (h, t) => 0.35 * soft * Math.sin(Math.PI * t));
     mb.sheet(teeth * 4, 2, (h, t) => { const f = (h * teeth) % 1; return [E - 2 * E * h, y - dn - v * t * (0.74 + 0.26 * Math.sqrt(Math.max(0, 1 - (2 * f - 1) ** 2))) , out + 0.006 * Math.sin(h * teeth * Math.PI * 0.9) * t]; }, cloth, CODE.STRIPES, (h, t) => [k * (1 - h), -t * 0.3], b, (h, t) => soft * (0.15 + 0.85 * t));
     fine.box(-E, E, y - 0.03, y + 0.075, 0, 0.135, STEEL); fine.box(-E, E, y - dn - 0.022, y - dn - 0.002, out - 0.035, out - 0.012, STEEL);
-    for (const k2 of [-1, 1]) { fine.box(k2 * E - 0.015, k2 * E + 0.015, y - dn - 0.03, y - dn, 0.05, out - 0.012, STEEL); } if (st === 4) put(fine, 0, y - dn - v / 2, v * 0.9, out + 0.016, cloth, CODE.PLATE, [0.25, pack(CREAM), 0.1, 0], soft * 0.6);
+    for (const k2 of [-1, 1]) { fine.box(k2 * E - 0.015, k2 * E + 0.015, y - dn - 0.03, y - dn, 0.05, out - 0.012, STEEL); } if (P && st === 4) { const w = Math.min(aw, E - 0.1), h = ah * w / aw; fine.text(-w, w, y - dn - v * 0.44 - h / 2, y - dn - v * 0.44 + h / 2, out + 0.018, fg, P.uv, CODE.SZYLD, [0.3, 1, 0.06, 0], soft * 0.6); } else if (st === 4) put(fine, 0, y - dn - v / 2, v * 0.9, out + 0.016, cloth, CODE.PLATE, [0.25, pack(CREAM), 0.1, 0], soft * 0.6);
   }
   // semafor na wysięgniku, prostopadle do ściany
-  if (!(logo && s.row) && r(15) < (chain ? 0.9 : s.era ? 0.42 : 0.22)) {
-    const k = r(16) < 0.5 ? -1 : 1, u = k * (W + T * 0.5), y = Math.min(top + 0.05, s.lid ?? 9) - 0.42, round = icon || r(17) < 0.55, w = round ? 0.56 : 0.8, h = round ? 0.56 : 0.30, col = st === 0 || chain ? bg : dark, ink = pack(light(col) > 0.5 ? C('#2b2622') : CREAM);
+  if (P ? P.tarcza : !(logo && s.row) && r(15) < (chain ? 0.9 : s.era ? 0.42 : 0.22)) {
+    const k = r(16) < 0.5 ? -1 : 1, u = k * (W + T * 0.5), y = Math.min(top + 0.05, s.lid ?? 9) - 0.42, round = P ? P.okragla : icon || r(17) < 0.55, w = P ? 0.5 + 0.2 * r(17) : round ? 0.56 : 0.8, h = P ? w : round ? 0.56 : 0.30, col = st === 0 || chain ? bg : dark, ink = pack(light(col) > 0.5 ? C('#2b2622') : CREAM);
     fine.box(u - 0.012, u + 0.012, y + h / 2 + 0.03, y + h / 2 + 0.055, 0, 0.22 + w, STEEL);
-    const first = [...text.replace(/^.*\s(?=\S+$)/, '').toUpperCase()][0], g = icon || Math.max(4, ALPHA.indexOf(first) + 4), U = round ? glyphUv(g) : uv; // litera albo znak na okrągłej tarczy
+    const first = [...text.replace(/^.*\s(?=\S+$)/, '').toUpperCase()][0], g = icon || Math.max(4, ALPHA.indexOf(first) + 4), U = P ? P.tarcza : round ? glyphUv(g) : uv, code = P ? CODE.SZYLD : CODE.PLATE, B = P ? [1, 0, 0.12, 0] : [0.8, ink, 0.35, 0]; // litera albo znak na okrągłej tarczy
     for (const f of [-1, 1]) { // dwie strony tarczy
       const x = u + f * 0.03, n = [f, 0, 0], c0 = 0.2 + w / 2;
-      if (round) { const N = 14; for (let i = 0; i < N; i += 2) { const P = [i, i + 1, i + 2].map((j) => { const t = (j / N) * Math.PI * 2; return [Math.cos(t), Math.sin(t)]; }), uvOf = ([p, q]) => [(U[0] + U[2]) / 2 + (-f * p) * (U[2] - U[0]) / 2 * -1 * 0.98, (U[1] + U[3]) / 2 + q * (U[3] - U[1]) / 2 * 0.98], Q = [[0, 0], ...(f > 0 ? P : [...P].reverse())]; fine.quad(Q.map(([p, q]) => [x, y + q * h / 2, c0 + p * w / 2]), n, col, CODE.PLATE, Q.map(uvOf), [0.8, ink, 0.35, 0]); } }
-      else { const L = [x, y - h / 2, c0 - w / 2], Rr = [x, y + h / 2, c0 + w / 2], q = [[x, L[1], Rr[2]], [x, Rr[1], Rr[2]], [x, Rr[1], L[2]], [x, L[1], L[2]]], t = [[U[0], U[1]], [U[0], U[3]], [U[2], U[3]], [U[2], U[1]]]; fine.quad(f > 0 ? [q[3], q[2], q[1], q[0]] : q, n, col, CODE.PLATE, t, [0.8, ink, 0.35, 0]); }
+      if (round) { const N = 14; for (let i = 0; i < N; i += 2) { const P = [i, i + 1, i + 2].map((j) => { const t = (j / N) * Math.PI * 2; return [Math.cos(t), Math.sin(t)]; }), uvOf = ([p, q]) => [(U[0] + U[2]) / 2 + (-f * p) * (U[2] - U[0]) / 2 * -1 * 0.98, (U[1] + U[3]) / 2 + q * (U[3] - U[1]) / 2 * 0.98], Q = [[0, 0], ...(f > 0 ? P : [...P].reverse())]; fine.quad(Q.map(([p, q]) => [x, y + q * h / 2, c0 + p * w / 2]), n, col, code, Q.map(uvOf), B); } }
+      else { const L = [x, y - h / 2, c0 - w / 2], Rr = [x, y + h / 2, c0 + w / 2], q = [[x, L[1], Rr[2]], [x, Rr[1], Rr[2]], [x, Rr[1], L[2]], [x, L[1], L[2]]], t = [[U[0], U[1]], [U[0], U[3]], [U[2], U[3]], [U[2], U[1]]]; fine.quad(f > 0 ? [q[3], q[2], q[1], q[0]] : q, n, col, code, t, B); }
     }
     if (!round) for (const f of [0, 1]) fine.box(u - 0.03, u + 0.03, y - h / 2 - 0.02 + f * (h + 0.02), y - h / 2 + f * (h + 0.02), 0.2, 0.2 + w, STEEL);
   }
@@ -301,6 +323,7 @@ function shopFront(mb, fine, s, names) {
 // Dwie siatki na kafel: otwory z listwami (do 300 m) i drobiazgi (do 110 m).
 export function buildShops(list, names) {
   if (!list.length || typeof document === 'undefined') return [];
+  if (import.meta.env.DEV) (window.__lokale ??= []).push(...list.map(({ x, z, a, name, W, H, F, lid, era, row }) => ({ n: names[name][0], x, z, a, W, H, F, lid, era, row })));
   atlas ||= makeAtlas(names); const mb = new Mesh(), fine = new Mesh();
   for (const s of list) shopFront(mb, fine, s, names);
   return [mb.build('lokale', 300, true), fine.build('lokale drobne', 110, false)].filter(Boolean);
