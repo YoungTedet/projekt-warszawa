@@ -7,6 +7,7 @@ import { buildWires } from './wires.js';
 import { buildBalconies } from './balconies.js';
 import { buildStuff } from './drobiazgi.js';
 import { detailMesh } from './detal.js';
+import { closeMeshes } from './przyziemie.js';
 import { NEW_LOOK } from '../look.js';
 import { buildTrees } from './trees.js';
 import { propMaterial } from './parts.js';
@@ -19,20 +20,22 @@ import { buildFountains } from './fountains.js';
 import { view, sees } from './view.js';
 import { layout } from './geometry.js';
 import { compile, submit, ready } from './shaders.js';
+import { Litter } from './sciolka.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
   constructor(scene, city, { buildingMaterial, onTile = () => {}, onLevel = () => {} }) {
-    this.detail = 1; this.wide = true; /* opcje graficzne: mnożnik zasięgów lod i dalekie tło */ this.level = 'up'; this.onLevel = onLevel; this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
+    this.detail = 1; this.models = 1; this.wide = true; /* opcje graficzne: mnożnik zasięgów lod i dalekie tło */ this.level = 'up'; this.onLevel = onLevel; this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles); this.lods = [];
-    scene.add(buildBasePlane(), parkedCars.group, ...buildFountains(city));
+    scene.add(buildBasePlane(), parkedCars.group, ...buildFountains(city)); this.sciolka = new Litter(scene, city);
   }
   // Co rysujemy: 'up' = miasto bez podziemi, 'both' = jedno i drugie (przy wyjściach), 'down' = same podziemia, bez cieni słońca.
   // O przynależności decyduje userData.place obiektu leżącego wprost w scenie: 'below' = podziemia, 'both' = zawsze (gracz, ludzie), brak = miasto.
   setLevel(level) { if (level !== this.level) { this.level = level; this.onLevel(level); } }
+  litter(v) { this.sciolka.set(v); } // liście, piach i drobiazgi na ziemi: 0 brak, 1 mniej, 2 wszystko
   // Na czas rysowania podmienia listę dzieci sceny, więc nie rusza `visible`, którym sterują LOD i pule. W trakcie render() nie wolno nic dodawać do sceny.
   draw(render) {
-    if (!this.admit()) return; if (this.level === 'both') return render();
+    this.sciolka.step(); if (!this.admit()) return; if (this.level === 'both') return render();
     const S = this.scene, all = S.children, down = this.level === 'down';
     S.children = all.filter((o) => o.isLight || o.userData.place === 'both' || (o.userData.place === 'below') === down);
     try { render(); } finally { S.children = all; }
@@ -142,9 +145,9 @@ export class World {
     });
     const pools = new Map(); this.chunks = [];
     const pool = (g, o) => { const key = [g.uuid, o.material.uuid, o.renderOrder, o.receiveShadow, !!o.instanceColor].join(); if (!pools.has(key)) pools.set(key, { g, o, room: 0, n: 0, sign: 0, was: -1 }); const p = pools.get(key); p.room += o.count; return p; };
-    for (const list of found.values()) if (list.length > 2) for (const o of list) {
+    for (const list of found.values()) if (list.length > 2 || list[0].userData.lod?.hd) for (const o of list) {
       const lod = o.userData.lod, at = new Map(); for (const g of new Set([o.geometry, lod?.near, lod?.far])) if (g) at.set(g, pool(g, o));
-      this.chunks.push({ o, at, s: o.boundingSphere, d: 0, far: /^dalekie/.test(o.parent?.name || o.parent?.parent?.name || '') });
+      this.chunks.push({ o, at, s: o.boundingSphere, d: 0, far: /^dalekie/.test(o.parent?.name || o.parent?.parent?.name || ''), fine: lod?.hd ? pool(lod.hd, o) : null, ids: [] });
       if (o.castShadow) o.layers.set(1); else o.removeFromParent();
     }
     this.pools = [...pools.values()];
@@ -180,7 +183,7 @@ export class World {
   // Przygotowuje na karcie shadery wszystkiego, co stoi w scenie, zanim gracz na to spojrzy. Bez tego pierwszy obrót kamery zatrzymywał grę nawet na sekundę.
   // Po kilka naraz, w tle; `target` = cel, do którego rysujemy miasto (od niego zależy wariant shadera), null = wprost na ekran.
   async warm(renderer, camera, target = null) {
-    this.osobneMaterialy(); this.nieruchome();
+    this.sciolka.step(); this.osobneMaterialy(); this.nieruchome();
     rozszerzenia(renderer);
     const found = new Map(); this.scene.traverse((o) => { if (!o.isMesh && !o.isPoints && !o.isLine) return; for (const m of [].concat(o.material)) { const k = [m.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, o.castShadow && (o.customDepthMaterial?.uuid ?? true), Object.keys(o.geometry.attributes).sort().join()].join('|'); if (!found.has(k)) found.set(k, o); } });
     const list = [...new Set(found.values())];
@@ -226,7 +229,7 @@ export class World {
   }
   // Wierzchołki dużych nieruchomych siatek są już na karcie, a kopia w pamięci strony zajmowała ok. 400 MB. Kto potrzebuje ich później, musi czytać je przed warm().
   zwolnij(renderer, jobs) {
-    zwolnijPlotna(renderer, new Set(jobs.flatMap(([o]) => o.material))); const puste = new Map(), DUZE = /^(blok |nawierzchnie |ulica$|dalekie tło|drobiazgi|krawężniki|głębia|boki Pałacu|lokale|skórki miasto|fontanny)/;
+    zwolnijPlotna(renderer, new Set(jobs.flatMap(([o]) => o.material))); const puste = new Map(), DUZE = /^(blok |nawierzchnie |ulica$|dalekie tło|drobiazgi|przyziemie|krawężniki|głębia|boki Pałacu|lokale|skórki miasto|fontanny)/;
     for (const [o, g] of jobs) {
       if (o.isInstancedMesh || g.isInstancedBufferGeometry || !(DUZE.test(o.name) || (!o.name && /^dalekie tło/.test(o.parent?.name ?? '')))) continue; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();
       for (const a of [g.index, ...Object.values(g.attributes)]) if (a?.isBufferAttribute && !a.isInstancedBufferAttribute && a.usage === THREE.StaticDrawUsage && a.array.length) { const T = a.array.constructor; if (!puste.has(T)) puste.set(T, new T(0)); a.array = puste.get(T); }
@@ -236,30 +239,44 @@ export class World {
   // Kamera obróciła się albo przesunęła o więcej, niż wynosi zapas stożka.
   turn(x, y, z) { parkedCars.update(x, y, z, true); this.fill(); }
   // Wypełnia pule od najbliższych kafli; pula o niezmienionym składzie nie jest wysyłana na kartę.
+  // Model z wersją dokładną (lod.hd, parts.js) wybiera ją osobno dla każdej sztuki bliżej niż hdAt; reszta kafla zostaje w puli prostej.
   fill() {
     if (!this.pools) return; for (const p of this.pools) { p.n = 0; p.sign = 0; p.list = []; }
     for (const c of this.chunks) {
       if (!c.o.visible || (c.far && !this.wide)) continue; const { center: q, radius } = c.s; if (!sees(q.x, q.y, q.z, radius)) continue;
       const p = c.at.get(c.o.geometry); c.d = Math.hypot(q.x - view.x, q.z - view.z); p.list.push(c);
+      if (c.fine) this.near(c, q, radius);
     }
     for (const p of this.pools) {
-      p.list.sort((a, b) => a.d - b.d); for (const c of p.list) p.sign = (Math.imul(p.sign, 31) + c.o.id) | 0; if (p.sign === p.was) continue; p.was = p.sign;
+      p.list.sort((a, b) => a.d - b.d); for (const c of p.list) { p.sign = (Math.imul(p.sign, 31) + c.o.id) | 0; for (const i of c.ids) p.sign = (Math.imul(p.sign, 31) + i + 1) | 0; } if (p.sign === p.was) continue; p.was = p.sign;
       const { m } = p, M = m.instanceMatrix, C = m.instanceColor; let n = 0;
-      for (const { o } of p.list) { M.array.set(o.instanceMatrix.array.subarray(0, o.count * 16), n * 16); C?.array.set(o.instanceColor.array.subarray(0, o.count * 3), n * 3); n += o.count; }
+      const copy = (o, i, k) => { M.array.set(o.instanceMatrix.array.subarray(i * 16, (i + k) * 16), n * 16); C?.array.set(o.instanceColor.array.subarray(i * 3, (i + k) * 3), n * 3); n += k; };
+      for (const c of p.list) {
+        if (!c.ids.length) copy(c.o, 0, c.o.count); else if (p === c.fine) for (const i of c.ids) copy(c.o, i, 1);
+        else for (let i = 0, k = 0; k <= c.ids.length; k++) { const e = c.ids[k] ?? c.o.count; if (e > i) copy(c.o, i, e - i); i = e + 1; }
+      }
       m.count = n; m.visible = n > 0; for (const b of [M, C]) if (b) { b.clearUpdateRanges(); if (n) { b.addUpdateRange(0, n * b.itemSize); b.needsUpdate = true; } }
     }
   }
+  near(c, q, radius) {
+    c.ids.length = 0; const R = c.o.userData.lod.hdAt * this.models * Math.min(1.2, this.detail); if (!R || c.d - radius > R || c.o.geometry === c.o.userData.lod.far) return;
+    const M = c.o.instanceMatrix.array; for (let i = 0; i < c.o.count; i++) if ((M[i * 16 + 12] - view.x) ** 2 + (M[i * 16 + 13] - view.y) ** 2 + (M[i * 16 + 14] - view.z) ** 2 < R * R) c.ids.push(i);
+    if (c.ids.length) c.fine.list.push(c);
+  }
+  // Dokładne modele przedmiotów (opcja graficzna): mnożnik zasięgu, 0 = wszędzie proste.
+  setModels(k) { if (k !== this.models) { this.models = k; this.fill(); } }
   buildTile(key) {
     const tile = this.city.tiles[key], group = new THREE.Group();
     group.name = `kafel ${key}`;
     group.add(...buildGround(tile));
-    const { geometry: g, near, balconies, signs, stuff } = buildBuildings(tile, { near: NEW_LOOK });
+    const { geometry: g, near, close, balconies, signs, stuff } = buildBuildings(tile, { near: NEW_LOOK });
     const more = [...buildSigns(signs, this.city.names ?? []), ...buildWires(tile)];
     if (more.length) group.add(...more);
     if (balconies.length) group.add(...buildBalconies(balconies));
     if (stuff.length) group.add(...buildStuff(stuff));
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
     if (near) group.add(detailMesh(near, this.material));
+    const extra = close ? closeMeshes(close, this.material) : []; if (extra.length) group.add(...extra);
     const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
     if (extras.length) group.add(...extras);
     const trees = buildTrees(tile, key);

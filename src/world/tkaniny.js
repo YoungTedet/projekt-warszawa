@@ -1,44 +1,46 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE } from './noise.js';
+import { isFine } from './parts.js';
 import { MALE, TEX_GLSL, MALE_GLSL, texUniforms, maleUniforms } from './textures.js';
 
-// Ogródek z płóciennym parasolem i drewnianymi krzesłami oraz płótno markiz dla shopfront.js.
-// aK opisuje powierzchnię: [rodzaj, u, v w metrach, szew 0…1 między żebrami]. Kolor instancji barwi tylko płótno; wcześniej barwił też krzesła i stolik.
-const METAL = 0, WOOD = 1, CLOTH = 2, TOP = 3, { sin, cos, PI } = Math;
-const put = (g, kind, [r, gg, b], uv) => {
-  g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, p = g.attributes.position, c = new Float32Array(n * 3), k = new Float32Array(n * 4), was = g.attributes.aK;
-  for (let i = 0; i < n; i++) { c.set([r, gg, b], i * 3); if (was) for (let j = 0; j < 4; j++) k[i * 4 + j] = was.array[i * 4 + j]; else k.set([kind, ...(uv ? uv(p.getX(i), p.getY(i), p.getZ(i)) : [0, 0]), 0], i * 4); }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('aK', new THREE.BufferAttribute(k, 4)); g.deleteAttribute('uv'); return g;
-};
-const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), cyl = (a, b, h, n, x, y, z) => new THREE.CylinderGeometry(a, b, h, n).translate(x, y, z);
+// Czasze parasoli w ogródkach (meble: ogrodek.js) oraz płótno markiz dla shopfront.js.
+// aK opisuje płótno: [rodzaj, u, v w metrach, szew 0…1 między żebrami]. Barwę daje instancja.
+const CLOTH = 2, { sin, cos, exp, abs, max, PI } = Math;
+// 0: okrągły z falbaną, 1: kwadratowy z daszkiem wentylacyjnym. sag: zwis płótna pośrodku klina, val: długość falbany.
+export const OPEN = [{ N: 8, R: 1.45, top: 2.80, rim: 2.30, pow: 1.12, sag: 0.055, val: 0.15 }, { N: 8, R: 1.30, top: 2.80, rim: 2.27, pow: 1.04, sag: 0.035, val: 0.17, square: true }];
+export function ribPoint(kind, i, t) { const S = OPEN[kind], a = ((i + (S.square ? 0 : 0.5)) / S.N) * 2 * PI, r = 0.04 + (S.R / (S.square ? max(abs(cos(a)), abs(sin(a))) : 1) - 0.04) * t; return [cos(a) * r, S.top - (S.top - S.rim) * t ** S.pow, sin(a) * r]; }
 
-// Czasza: osiem klinów napiętych między żebrami. Płótno zwisa pośrodku klina, tym mocniej, im bliżej brzegu, a falbana faluje.
-function canopy() {
-  const N = 8, U = 4, V = 4, R = 1.45, TOPY = 2.80, RIM = 2.30, out = [];
-  const rib = (i, t) => { const a = ((i + 0.5) / N) * 2 * PI, r = 0.04 + (R - 0.04) * t; return [cos(a) * r, sin(a) * r]; };
-  const at = (i, w, t) => { const [ax, az] = rib(i, t), [bx, bz] = rib(i + 1, t), bow = 4 * w * (1 - w); return [ax + (bx - ax) * w, TOPY - (TOPY - RIM) * t ** 1.12 - 0.055 * bow * t * t, az + (bz - az) * w]; };
-  const sheet = (rows, point, uv) => {
-    for (let i = 0; i < N; i++) {
-      const p = [], k = [], ix = []; for (let j = 0; j <= rows; j++) for (let q = 0; q <= U; q++) { const w = q / U, t = j / rows; p.push(...point(i, w, t)); k.push(CLOTH, ...uv(i, w, t), w); }
-      for (let j = 0; j < rows; j++) for (let q = 0; q < U; q++) { const a = j * (U + 1) + q, b = a + 1, c = a + U + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(k, 4)); g.setIndex(ix); g.computeVertexNormals(); out.push(put(g, CLOTH, [1, 1, 1]));
-    }
-  }, wide = 2 * R * sin(PI / N);
-  sheet(V, at, (i, w, t) => [i * 3 + (w - 0.5) * wide * t, t * 1.53]);
-  sheet(1, (i, w, t) => { const [x, y, z] = at(i, w, 1), k = 1 + 0.012 * sin(w * 4 * PI) * t; return [x * k, y - t * (0.15 + 0.012 * cos(w * 2 * PI)), z * k]; }, (i, w, t) => [i * 3 + (w - 0.5) * wide, 1.53 + t * 0.16]);
-  return out;
-}
-
-export function cafeGeometry() {
-  const pale = [0.60, 0.55, 0.46], wood = [0.36, 0.235, 0.135], iron = [0.055, 0.057, 0.06], pole = [0.42, 0.30, 0.18];
-  const chair = (k) => {
-    const turn = (g) => g.translate(0.72, 0, 0).rotateY((k * PI) / 2 + PI / 4), slat = (g, along, across, id) => turn(put(g, WOOD, wood, (x, y, z) => [(along === 'x' ? x : z) + 7 * (k * 6 + id), across === 'x' ? x : across === 'y' ? y : z]));
-    return [ // siedzisko z czterech listew i oparcie z dwóch na metalowym stelażu; wysokości i miejsca takie jak wcześniej, bo siedzą na nich goście
-      ...[-0.15, -0.05, 0.05, 0.15].map((x, i) => slat(box(0.084, 0.022, 0.40, x, 0.4565, 0), 'z', 'x', i)), ...[0.66, 0.82].map((y, i) => slat(box(0.018, 0.095, 0.40, 0.205, y, 0), 'z', 'y', 4 + i)),
-      ...[-0.18, 0.18].flatMap((z) => [turn(put(box(0.022, 0.445, 0.022, -0.17, 0.2225, z), METAL, iron)), turn(put(box(0.022, 0.88, 0.022, 0.19, 0.44, z), METAL, iron)), turn(put(box(0.36, 0.02, 0.02, 0.01, 0.436, z), METAL, iron))])];
+// Kliny napięte między żebrami. Płótno zwisa pośrodku klina, tym mocniej, im bliżej brzegu, a falbana faluje. Wersja dokładna (parts.js) ma ten sam kształt z gęstszą siatką,
+// zmarszczkami przy żebrach i daszkiem na szczycie.
+export function canopyGeometry(kind) {
+  if (kind === 2) return closed(); const S = OPEN[kind], { N, R } = S, f = isFine(), U = f ? 12 : 4, V = f ? 12 : 4, out = [];
+  const at = (i, w, t) => {
+    const [ax, ay, az] = ribPoint(kind, i, t), [bx, , bz] = ribPoint(kind, i + 1, t), bow = 4 * w * (1 - w), k = f ? 1 - 0.010 * bow * t : 1;
+    const fold = f ? 0.0045 * t * sin(t * 23 + i * 2.1) * (exp(-w * 9) + exp((w - 1) * 9)) * bow * 3 + 0.004 * sin(w * 19 + i) * exp(-t * 6) * bow : 0;
+    return [(ax + (bx - ax) * w) * k, ay - S.sag * bow * t * t + fold, (az + (bz - az) * w) * k];
   };
-  return mergeGeometries([put(cyl(0.38, 0.38, 0.03, 20, 0, 0.74, 0), TOP, pale, (x, y, z) => [x, z]), put(cyl(0.386, 0.386, 0.014, 20, 0, 0.728, 0), METAL, iron), put(cyl(0.024, 0.024, 2.56, 8, 0, 1.28, 0), WOOD, pole, (x, y, z) => [y, x + z]), put(cyl(0.22, 0.25, 0.06, 14, 0, 0.03, 0), METAL, [0.20, 0.20, 0.20]), ...canopy(), ...[0, 1, 2, 3].flatMap(chair)]);
+  const sheet = (rows, point, uv) => { for (let i = 0; i < N; i++) out.push(cloth(rows, U, (w, t) => point(i, w, t), (w, t) => uv(i, w, t))); };
+  const wide = 2 * R * sin(PI / N), long = R + 0.08, q = f ? 6 : 1;
+  sheet(V, at, (i, w, t) => [i * 3 + (w - 0.5) * wide * t, t * long]);
+  sheet(q, (i, w, t) => { const [x, y, z] = at(i, w, 1), k = 1 + (0.010 * sin(w * 4 * PI) + (f ? 0.007 * sin(w * 9 * PI + i * 1.9) : 0)) * t; return [x * k, y - t * (S.val + (S.square ? 0.004 : 0.012) * cos(w * 2 * PI)), z * k]; }, (i, w, t) => [i * 3 + (w - 0.5) * wide, long + t * 0.16]);
+  if (f) { // daszek nad otworem wentylacyjnym
+    const r = S.square ? 0.26 : 0.24, k = (i, w, t) => { const [ax, , az] = ribPoint(kind, i, t * r), [bx, , bz] = ribPoint(kind, i + 1, t * r), s = 1.16; return [(ax + (bx - ax) * w) * s, S.top + 0.035 - (S.top - S.rim) * (t * r) ** S.pow * 0.86 - 0.008 * sin(w * PI) * t, (az + (bz - az) * w) * s]; };
+    sheet(4, k, (i, w, t) => [i * 3 + 1 + (w - 0.5) * wide * t * r, t * long * r]); sheet(1, (i, w, t) => { const [x, y, z] = k(i, w, 1); return [x, y - 0.03 * t, z]; }, (i, w, t) => [i * 3 + 1 + (w - 0.5) * wide * r, long * r + t * 0.03]);
+  }
+  return mergeGeometries(out);
+}
+// Złożony parasol: płótno w fałdach wokół masztu, spięte paskiem.
+function closed() {
+  const f = isFine(), U = f ? 10 : 2, V = f ? 18 : 6, N = 8, out = [], r = (t) => 0.035 + 0.075 * t ** 0.7 + 0.03 * t * t - 0.045 * exp(-(((t - 0.56) / 0.07) ** 2));
+  for (let i = 0; i < N; i++) out.push(cloth(V, U, (w, t) => { const fold = 1 + 0.34 * t * (cos(w * 2 * PI) + 0.35 * cos(w * 4 * PI + i)) * (1 - 0.6 * exp(-(((t - 0.56) / 0.08) ** 2))), a = ((i + w + 0.12 * sin(t * 5 + i * 2)) / N) * 2 * PI, k = r(t) * fold; return [cos(a) * k, 2.78 - 1.42 * t - 0.03 * t * sin(i * 2.7 + w * 3), sin(a) * k]; }, (w, t) => [i * 3 + (w - 0.5) * 0.9 * t, t * 1.4]));
+  return mergeGeometries(out);
+}
+function cloth(rows, cols, point, uv) {
+  const p = [], k = [], ix = []; for (let j = 0; j <= rows; j++) for (let q = 0; q <= cols; q++) { const w = q / cols, t = j / rows; p.push(...point(w, t)); k.push(CLOTH, ...uv(w, t), w); }
+  for (let j = 0; j < rows; j++) for (let q = 0; q < cols; q++) { const a = j * (cols + 1) + q, b = a + 1, c = a + cols + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(k, 4)); g.setIndex(ix); g.computeVertexNormals();
+  const o = g.toNonIndexed(); o.setAttribute('color', new THREE.BufferAttribute(new Float32Array(o.attributes.position.count * 3).fill(1), 3)); return o;
 }
 
 // Płótno. p: położenie w metrach wzdłuż wątku i osnowy, s: los, px: piksel w metrach. Zwraca mnożnik barwy: splot, zgrubienia nitek, plamy i spłowienie; każdy wzór gaśnie, zanim zrówna się z pikselem.
@@ -69,15 +71,10 @@ cafeMaterial.onBeforeCompile = (sh) => {
     vK = aK; vS = 0.;
     #ifdef USE_INSTANCING
       vS = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
-    #endif
-    #ifdef USE_INSTANCING_COLOR
-      if (aK.x < 1.5 || aK.x > 2.5) vColor.rgb = color.rgb; // drewno, metal i blat mają własną barwę
     #endif`);
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vK; varying float vS; ${NOISE} ${TEX_GLSL} ${MALE_GLSL} ${CLOTH_GLSL}`)
     .replace('#include <color_fragment>', `#include <color_fragment>
       int mk = int(vK.x + 0.5); { vec2 q = vK.yz, qx = dFdx(q), qy = dFdy(q); float px = max(length(qx), length(qy)), seam = fwidth(vK.w), on = texOn() * maleOn();
-        if (mk == ${CLOTH}) {${photo('plotno', 0.9)} diffuseColor.rgb *= 0.88 * plotno(q, vS, min(px, 0.2)); diffuseColor.rgb *= 1. - 0.22 * (1. - smoothstep(0.006, 0.014 + seam, min(vK.w, 1. - vK.w))) * (1. - smoothstep(0.05, 0.2, seam)); diffuseColor.rgb *= mix(1., 0.86, smoothstep(1.2, 1.69, q.y) * nVal(vec2(q.x * 7., vS * 40.))); } // szew na żebrze i przybrudzony brzeg
-        else if (mk == ${WOOD}) {${photo('drewno', 1)} float dull = ${MALE.drewno === undefined ? '1.' : '1. - 0.8 * on'}, n = nVal(vec2(q.x * 5., q.y * 170.) + vS * 60.), g = nVal(vec2(q.x * 1.6, q.y * 46.) + vS * 20.), tone = nHash(vec2(floor(q.x / 7. + 0.5), vS * 91.)); diffuseColor.rgb *= (0.74 + 0.42 * vS) * (0.86 + 0.28 * tone); diffuseColor.rgb *= 1. + (g - 0.5) * 0.40 * dull * (1. - smoothstep(0.004, 0.012, px)) + (n - 0.5) * 0.36 * dull * (1. - smoothstep(0.0012, 0.004, px)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.333))) * 1.15, 0.25 * tone); } // matowe, miejscami spłowiałe
-        else if (mk == ${TOP}) {${photo('gres', 0.9)} diffuseColor.rgb *= 1. + (nVal(q * 22. + vS * 50.) - 0.5) * 0.12 * (1. - smoothstep(0.01, 0.04, px)); } }`)
+        if (mk == ${CLOTH}) {${photo('plotno', 0.9)} diffuseColor.rgb *= 0.88 * plotno(q, vS, min(px, 0.2)); diffuseColor.rgb *= 1. - 0.22 * (1. - smoothstep(0.006, 0.014 + seam, min(vK.w, 1. - vK.w))) * (1. - smoothstep(0.05, 0.2, seam)); diffuseColor.rgb *= mix(1., 0.86, smoothstep(1.2, 1.69, q.y) * nVal(vec2(q.x * 7., vS * 40.))); } }`) // szew na żebrze i przybrudzony brzeg
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${clothThrough(`mk == ${CLOTH}`)}`);
 };

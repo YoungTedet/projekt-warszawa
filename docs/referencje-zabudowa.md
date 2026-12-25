@@ -12,3 +12,17 @@ Zdjęcia z Wikimedia Commons, tylko do oglądania; w projekcie nie ma żadnego z
 
 Przybliżone albo wymyślone: rozmieszczenie bram, balkonów, mansard i urządzeń na dachach, barwy budynków bez koloru w OSM, wnętrza sklepów i biur, wzór tabliczki z numerem (z pamięci).
 Poprawki do danych OSM na podstawie zdjęć są w tabeli `KNOWN` w `src/data/facades.js`.
+
+## Ściany z bliska: okna, wejścia, rury (25.12.2026)
+
+Kod: `src/world/okna.js` (shader: ościeże, rama, zasłona, krata, ślady wieku), `src/world/przyziemie.js` (siatki: rury, kinkiety, skrzynki gazowe, kratki, parapety podwórek). Szczegóły są wymyślone i nie mają oparcia w zdjęciach konkretnych domów; okna i drzwi z `KNOWN` zostają w swoich miejscach.
+
+Nie pobrano żadnego pliku i nie skopiowano cudzego kodu. Sprawdzone gotowe rozwiązania:
+
+| Co | Licencja | Dlaczego nie |
+|---|---|---|
+| [three-fenestra](https://github.com/codedgar/three-fenestra) 0.3.0 | MIT | pokoje za szybą dla MeshStandardMaterial; pokoje mamy już w `glass.js`, a chodziło o ościeże i ramy w materiale Lambert |
+| [three-interior-mapping](https://github.com/mohsenheydari/three-interior-mapping) | MIT | to samo: wnętrze pokoju, bez stolarki |
+| [Modular Urban Apartments Facade](https://polyhaven.com/a/modular_urban_apartments_facade), Poly Haven | CC0 | 118 tys. trójkątów, a okna nie trafiłyby w podział ścian z `facade.js` |
+| Rollershutter Window 01–03, Poly Haven | CC0 | przemysłowe rolety; prosta roleta w shaderze nic nie waży |
+| Facade 001–025, Door 001–002, [ambientCG](https://docs.ambientcg.com/license/) | CC0 | gotowe układy okien i drzwi, których nie da się dopasować do przęseł i epoki domu |

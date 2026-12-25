@@ -15,6 +15,8 @@ export const OPTIONS = [
   { id: 'bloom', group: 'Światło', label: 'Poświata', sub: 'Rozjaśnia okolice lamp, okien i słońca.', cost: 'średni', v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'shafts', group: 'Światło', label: 'Smugi światła', sub: 'Promienie słońca między budynkami i drzewami, gdy patrzysz w stronę słońca.', cost: 'mały', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'tex', group: 'Szczegóły', label: 'Tekstury', sub: 'Zdjęciowe faktury nawierzchni, ścian i kory oraz ich wypukłość.', cost: 'mały', v: [0, 1, 2], name: ['proste wzory', 'płaskie', 'pełne'] },
+  { id: 'models', group: 'Szczegóły', label: 'Modele przedmiotów', sub: 'Zaokrąglone, dokładne parasole, ławki, znaki i rowery blisko Ciebie. Dalej stoją proste.', cost: 'mały', v: [0, 1, 2], name: ['proste', 'dokładne z bliska', 'dokładne'] },
+  { id: 'litter', group: 'Szczegóły', label: 'Drobiazgi na ziemi', sub: 'Liście, piasek przy krawężnikach, chwasty i papierki.', cost: 'mały', v: [0, 1, 2], name: ['wyłączone', 'trochę', 'dużo'] },
   { id: 'grass', group: 'Szczegóły', label: 'Trawa', sub: 'Gęstość kępek na trawnikach wokół Ciebie.', cost: 'mały', v: [0, 0.5, 1, 1.5], name: ['wyłączona', 'rzadka', 'gęsta', 'bardzo gęsta'] },
   { id: 'trees', group: 'Szczegóły', label: 'Drzewa', sub: 'Jak daleko drzewa mają pełne korony.', cost: 'mały', v: [0, 1, 2], name: ['proste', 'średnie', 'pełne'] },
   { id: 'detail', group: 'Szczegóły', label: 'Zasięg szczegółów', sub: 'Z jakiej odległości widać balkony, szyldy, ławki i dokładne auta.', cost: 'średni', v: [0.5, 0.75, 1, 1.4], name: ['mały', 'średni', 'duży', 'bardzo duży'] },
@@ -30,10 +32,10 @@ export const nameOf = (id, v) => { const o = BY_ID[id]; return typeof o.name ===
 
 // Rozdzielczość ma dwie wartości: dla ekranów gęstych (Retina) i zwykłych, na których 50% byłoby nieczytelne.
 const SETS = {
-  niska: { res: [0.5, 0.75], aa: 0, shadows: 1, range: 200, ao: 0, gi: 0, glass: 0, bloom: 0, shafts: 0, tex: 0, grass: 0.5, trees: 0, detail: 0.5, far: 1, people: 0.35, cars: 0.35 },
-  srednia: { res: [0.6, 0.85], aa: 2, shadows: 2, range: 320, ao: 1, gi: 0, glass: 1, bloom: 1, shafts: 0, tex: 1, grass: 1, trees: 1, detail: 0.75, far: 1, people: 0.65, cars: 0.65 },
-  wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, gi: 1, glass: 2, bloom: 1, shafts: 1, tex: 2, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
-  ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, gi: 1, glass: 2, bloom: 1, shafts: 1, tex: 2, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
+  niska: { res: [0.5, 0.75], aa: 0, shadows: 1, range: 200, ao: 0, gi: 0, glass: 0, bloom: 0, shafts: 0, tex: 0, models: 0, litter: 0, grass: 0.5, trees: 0, detail: 0.5, far: 1, people: 0.35, cars: 0.35 },
+  srednia: { res: [0.6, 0.85], aa: 2, shadows: 2, range: 320, ao: 1, gi: 0, glass: 1, bloom: 1, shafts: 0, tex: 1, models: 1, litter: 1, grass: 1, trees: 1, detail: 0.75, far: 1, people: 0.65, cars: 0.65 },
+  wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, gi: 1, glass: 2, bloom: 1, shafts: 1, tex: 2, models: 2, litter: 2, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
+  ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, gi: 1, glass: 2, bloom: 1, shafts: 1, tex: 2, models: 2, litter: 2, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
 };
 const OWN = { fov: 70, limit: 0, counter: 0 };
 export const PRESETS = [

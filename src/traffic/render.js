@@ -48,7 +48,7 @@ export class TrafficView {
     this.beam.frustumCulled = false; this.beam.renderOrder = 5; this.group.add(this.beam);
     const plan = yield* planSteps(city, collision, this.sim.walkers.board.stops); yield; scene.add(this.group); // odtąd do pierwszego update() bez przerwy
     this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city, collision, plan); this.idlers.sim = this.sim; this.sim.walkers.seats = this.idlers.seats; for (const s of this.idlers.spots) if (!/^(lie|sit)/.test(s.clip)) this.sim.walkers.post(s.x, s.z, 0.55); // idący omijają stojących
-    this.near = [1e9, 1e9];
+    this.near = [1e9, 1e9]; this.collision = collision; this.me = null; scene.userData.ruch = this; // liście i papierki (world/sciolka.js) czytają stąd auta, kolizje i gracza
     // Soczewki sygnalizatorów: czerwona, żółta, zielona od góry.
     this.lights = Object.values(city.tiles).flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.SIGNAL || p.type === PROP.PEDSIG).flatMap((p) => signalLenses(p).map((l) => ({ ...l, p, walk: p.type === PROP.PEDSIG })));
     this.lens = new THREE.InstancedMesh(new THREE.CircleGeometry(0.095, 14).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({ toneMapped: false }), this.lights.length);
@@ -57,7 +57,7 @@ export class TrafficView {
   }
   pool(g, m, n, o) { const p = pool(g, m, n, o); p.matrixAutoUpdate = false; this.group.add(p); return p; }
   update(dt, player) {
-    const S = this.sim, o = this.o; S.update(Math.min(dt, 0.1), player); this.later.shift()?.(); // modele powstają po jednym na klatkę
+    this.me = player; const S = this.sim, o = this.o; S.update(Math.min(dt, 0.1), player); this.later.shift()?.(); // modele powstają po jednym na klatkę
     const px = player?.x ?? 0, py = player?.y ?? 0, pz = player?.z ?? 0; let b = 0; this.beam.visible = worldUniforms.uLamps.value > 0; this.under.count = 0;
     for (const f of this.fleet.cars) { const c = f.sim, h = c.kind.length / 2; f.x = c.fx - Math.cos(c.ang) * h; f.z = c.fz - Math.sin(c.ang) * h; f.a = c.ang; f.roll = c.roll; f.steer = c.steer; f.lit = 1 + c.brake; f.turn = c.turn; f.pitch = c.pitch; f.sway = c.sway; f.y = c.y; f.tilt = c.tilt; f.fade = c.fade; }
     this.crew.begin(); this.fleet.refresh(px, py, pz);

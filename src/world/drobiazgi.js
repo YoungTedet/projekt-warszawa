@@ -33,7 +33,7 @@ export class Stamp { // dokleja obrócone kopie modeli do jednego bufora
   }
 }
 const frac = (v) => v - Math.floor(v), pick = (l, r) => l[Math.floor(frac(r) * l.length)];
-const PIPE = M(paint(new THREE.CylinderGeometry(0.055, 0.055, 1, 7, 1, true).translate(0, 0.5, -0.1), ...TINT)), CLAMP = paint(box(0.15, 0.035, 0.16, 0, 0, -0.08), ...mat('ocynk', 0.2)), FOOT = tint(new THREE.CylinderGeometry(0.055, 0.055, 0.26, 7, 1, true).rotateX(-0.95).translate(0, 0.16, -0.2)), HOPPER = tint(new THREE.CylinderGeometry(0.13, 0.06, 0.24, 7).translate(0, 0, -0.12)), ZINC = ['#8d9294', '#6f5d4c', '#a9adad'].map((c) => matColor('ocynk', c));
+const PIPE = M(paint(new THREE.CylinderGeometry(0.055, 0.055, 1, 7, 1, true).translate(0, 0.5, -0.1), ...TINT)), CLAMP = paint(box(0.15, 0.035, 0.16, 0, 0, -0.08), ...mat('ocynk', 0.2)), FOOT = tint(new THREE.CylinderGeometry(0.055, 0.055, 0.26, 7, 1, true).rotateX(0.95).translate(0, 0.175, -0.205)), HOPPER = tint(new THREE.CylinderGeometry(0.13, 0.06, 0.24, 7).translate(0, 0, -0.12)), ZINC = ['#8d9294', '#6f5d4c', '#a9adad'].map((c) => matColor('ocynk', c));
 
 export function buildStuff(list) {
   if (!list?.length) return [];
