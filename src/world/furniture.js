@@ -9,6 +9,7 @@ import { made, mat, withMaterial } from './przedmioty.js';
 import { wallMaterial } from './surface.js';
 import { worldUniforms } from './shared.js';
 import { cafeMaterial } from './tkaniny.js';
+import { szafa, NADRUK, nadrukMaterial } from './paczkomat.js';
 import { STYLE, cafeSet, cafeCanopy } from './ogrodek.js';
 
 const { PI, sin, cos } = Math, S2 = [-1, 1], screw = (x, y, z, axis = 'y', r = 0.008) => { const g = cyl(r, r * 1.1, 0.005, 8, 0, 0, 0); if (axis === 'x') g.rotateZ(PI / 2); if (axis === 'z') g.rotateX(PI / 2); return paint(g.translate(x, y, z), ...mat('stal', 0.45)); };
@@ -66,17 +67,6 @@ const shelter = () => { // tył w osi x, dach w stronę +z; szyby osobno (GLASS)
 const rack = () => { const C = [0.5, 0.52, 0.54]; return made('ocynk', mergeGeometries(isFine() // stojak rowerowy: gięta rura na dwóch stopach
   ? [paint(pipe([[-0.4, 0.006, 0], [-0.4, 0.79, 0], [0.4, 0.79, 0], [0.4, 0.006, 0]], 0.0245, 0.14, 20), ...C), paint(pipe([[-0.4, 0.34, 0], [0.4, 0.34, 0]], 0.014), ...C), ...S2.flatMap((k) => [paint(cyl(0.075, 0.078, 0.009, 24, k * 0.4, 0.0045, 0), ...C), ...[0, 1, 2, 3].map((q) => screw(k * 0.4 + cos((q + 0.5) * PI / 2) * 0.055, 0.0105, sin((q + 0.5) * PI / 2) * 0.055))])]
   : [...[-0.4, 0.4].map((x) => paint(box(0.045, 0.78, 0.045, x, 0.39, 0), ...C)), paint(box(0.845, 0.045, 0.045, 0, 0.79, 0), ...C)])); };
-const locker = (L) => { // paczkomat: skrytki w rzędach różnej wysokości, w środku kolumna z ekranem
-  const f = isFine(), out = [paint(box(L, 2.05, 0.6, 0, 1.03, 0), 0.72, 0.62, 0.12), paint(box(L * 1.02, 0.08, 0.72, 0, 2.1, 0.04), 0.1)];
-  if (!f) return made('lakier', mergeGeometries([...out, ...Array.from({ length: 8 }, (_, i) => paint(box(0.105 * L, 1.8, 0.01, (-0.43 + i * 0.123) * L, 1.05, 0.305), 0.52, 0.53, 0.54)), ...[0.45, 0.8, 1.15, 1.5].map((y) => paint(box(0.98 * L, 0.012, 0.012, 0, y, 0.308), 0.2))]));
-  const n = Math.round(L / 0.48), w = (L - 0.06) / n, mid = n >> 1;
-  for (let i = 0; i < n; i++) {
-    const x = -L / 2 + 0.03 + (i + 0.5) * w; if (i === mid) { // ekran, czytnik i klawiatura
-      out.push(paint(box(w - 0.016, 1.84, 0.016, x, 1.07, 0.304), 0.62, 0.53, 0.10), paint(box(0.30, 0.22, 0.014, 0, 0, 0).rotateX(-0.12).translate(x, 1.42, 0.318), ...mat('plastik', 0.02)), paint(box(0.255, 0.165, 0.004, 0, 0, 0).rotateX(-0.12).translate(x, 1.424, 0.3265), ...mat('zwykly', 0.05, 0.10, 0.16)), paint(box(0.12, 0.05, 0.02, x, 1.20, 0.314), ...mat('plastik', 0.03)), paint(box(0.09, 0.09, 0.016, x, 1.08, 0.314), ...steel), paint(box(w - 0.06, 0.05, 0.10, 0, 0, 0).translate(x, 1.62, 0.34), 0.1)); continue; }
-    let y = 0.15; for (const h of [0.41, 0.19, 0.19, 0.38, 0.08 + 0.11 * (i % 2), 0.19, 0.19, 0.30 - 0.11 * (i % 2)]) { out.push(paint(box(w - 0.014, h - 0.012, 0.018, x, y + h / 2, 0.303), 0.52, 0.53, 0.54), paint(box(0.016, 0.034, 0.008, x + w / 2 - 0.035, y + h / 2, 0.3145), ...mat('plastik', 0.03))); y += h; }
-  }
-  out.push(paint(box(L + 0.01, 0.10, 0.02, 0, 0.055, 0.29), 0.05), paint(box(L * 0.96, 0.012, 0.05, 0, 2.055, 0.375), 3, 2.9, 2.6), ...S2.map((k) => paint(box(0.006, 1.8, 0.50, k * (L / 2 + 0.002), 1.05, 0), 0.66, 0.565, 0.11))); return made('lakier', mergeGeometries(out));
-};
 const kiosk = (L) => { // przeszklony z trzech stron, z tyłu żaluzja i drzwi
   const f = isFine(), K = [0.13, 0.16, 0.165], out = [paint(box(L, 0.55, 2.1, 0, 0.275, 0), 0.10, 0.12, 0.125), paint(box(0.98 * L, 1.6, 2.04, 0, 1.35, 0), ...mat('zwykly', 0.035, 0.045, 0.05)), paint(box(1.07 * L, 0.34, 2.35, 0, 2.32, 0.06), ...K), paint(box(1.09 * L, 0.05, 2.41, 0, 2.52, 0.06), 0.30, 0.31, 0.31), paint(box(0.9 * L, 0.16, 0.02, 0, 2.32, 1.24), 3, 2.9, 2.6),
     ...[-0.485, 0.485].flatMap((x) => [-1.02, 1.02].map((z) => paint(box(0.098, 1.62, 0.09, x * L, 1.35, z), ...K))), ...[-0.2, 0.2].map((x) => paint(box(0.045, 1.6, 0.05, x * L, 1.35, 1.03), ...K)), paint(box(1.02 * L, 0.05, 0.4, 0, 0.98, 1.16), 0.45, 0.46, 0.46),
@@ -109,7 +99,7 @@ const bin = () => { // kosz uliczny: walec z daszkiem na czterech wspornikach
 const ledge = (L) => made('beton', mergeGeometries([paint(box(L, 0.40, 0.68, 0, 0.2, 0), ...STONE), paint(box(L, 0.025, 0.7, 0, 0.4075, 0), 0.48, 0.47, 0.46), ...[-0.34, 0.34].map((z) => paint(box(L, 0.035, 0.03, 0, 0.405, z), ...mat('stal', 0.75, 0.68, 0.45)))]));
 const rail = (L) => { const f = isFine(), n = f ? Math.max(3, Math.round(L / 2) + 1) : 3; return made('lakier', mergeGeometries([paint(f ? softBox(L, 0.06, 0.06, 0.007, 2).translate(0, 0.37, 0) : box(L, 0.06, 0.06, 0, 0.37, 0), 0.72, 0.16, 0.1), ...Array.from({ length: n }, (_, i) => (-0.46 + (0.92 * i) / (n - 1)) * L).flatMap((x) => [paint(box(0.045, 0.34, 0.045, x, 0.17, 0), 0.3, 0.3, 0.32), paint(box(0.16, 0.012, 0.3, x, 0.006, 0), 0.3, 0.3, 0.32), ...(f ? [-0.11, 0.11].map((z) => screw(x, 0.015, z, 'y', 0.011)) : [])])])); };
 // Model danego przedmiotu: długość w metrach albo wariant. Bez wpisu typ rysuje street.js.
-const MODEL = { [PROP.LEDGE]: ledge, [PROP.RAIL]: rail, [PROP.BOLLARD]: bollard, [PROP.COLUMN]: column, [PROP.SHELTER]: shelter, [PROP.RACK]: rack, [PROP.LOCKER]: locker, [PROP.KIOSK]: kiosk, [PROP.POST]: post, [PROP.BILLBOARD]: billboard, [PROP.BIN]: bin };
+const MODEL = { [PROP.LEDGE]: ledge, [PROP.RAIL]: rail, [PROP.BOLLARD]: bollard, [PROP.COLUMN]: column, [PROP.SHELTER]: shelter, [PROP.RACK]: rack, [PROP.LOCKER]: szafa, [PROP.KIOSK]: kiosk, [PROP.POST]: post, [PROP.BILLBOARD]: billboard, [PROP.BIN]: bin };
 const GLASS = mergeGeometries([new THREE.BoxGeometry(3.94, 1.70, 0.012).translate(0, 1.18, 0), new THREE.BoxGeometry(4.26, 0.014, 1.66).translate(0, 2.49, 0.71), new THREE.BoxGeometry(0.012, 1.70, 1.0).translate(-2, 1.18, 0.55)]);
 const glassMaterial = new THREE.MeshLambertMaterial({ color: '#9fc0c4', transparent: true, opacity: 0.22, depthWrite: false });
 const CLOTH = ['#e9e2d0', '#e9e2d0', '#a63c34', '#3d6b57', '#d9a441'].map((c) => new THREE.Color(c));
@@ -212,6 +202,7 @@ export function buildFurniture(tile) {
       }
     } else if (MODEL[type]) { // pozostałe typy składa street.js
       if (type === PROP.SHELTER) { const g = instances(GLASS, glassMaterial, list, false); g.userData.lod = { at: 160, near: GLASS, far: null }; g.renderOrder = 2; out.push(g); }
+      if (type === PROP.LOCKER) { const n = instances(NADRUK, nadrukMaterial(), list, false, (p) => o.scale.set(p[3], 1, 1)); n.receiveShadow = true; n.userData.lod = { at: 130, near: NADRUK, far: null }; out.push(n); }
       const poster = type === PROP.COLUMN || type === PROP.BILLBOARD, lit = type === PROP.SHELTER || type === PROP.KIOSK || type === PROP.LOCKER, reach = { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260 }[type] ?? 700, fine = { [PROP.BOLLARD]: 26, [PROP.RACK]: 26, [PROP.BIN]: 28, [PROP.COLUMN]: 45, [PROP.BILLBOARD]: 45, [PROP.SHELTER]: 40, [PROP.KIOSK]: 40 }[type] ?? 34;
       for (const [L, l] of group(list, (p) => p[3])) out.push(doubled(pair(`${type} ${L}`, () => MODEL[type](L)), lit ? lampMaterial : propMaterial, l, reach, fine, poster ? (p, i, mesh) => mesh.setColorAt(i, POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]) : null));
     }

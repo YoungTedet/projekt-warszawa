@@ -10,7 +10,7 @@ import { detailMesh } from './detal.js';
 import { closeMeshes } from './przyziemie.js';
 import { NEW_LOOK } from '../look.js';
 import { buildTrees } from './trees.js';
-import { propMaterial } from './parts.js';
+import { propMaterial, dokladnosc } from './parts.js';
 import { worldUniforms } from './shared.js';
 import { buildFurniture, lampMaterial } from './furniture.js';
 import { parkedCars } from './cars.js';
@@ -264,7 +264,7 @@ export class World {
     if (c.ids.length) c.fine.list.push(c);
   }
   // Dokładne modele przedmiotów (opcja graficzna): mnożnik zasięgu, 0 = wszędzie proste.
-  setModels(k) { if (k !== this.models) { this.models = k; this.fill(); } }
+  setModels(k) { if (k !== this.models) { this.models = dokladnosc.k = k; this.fill(); } }
   buildTile(key) {
     const tile = this.city.tiles[key], group = new THREE.Group();
     group.name = `kafel ${key}`;

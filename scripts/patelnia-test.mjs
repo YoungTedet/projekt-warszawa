@@ -5,6 +5,8 @@ import { planScenes } from '../src/people/scenes.js';
 import { CollisionWorld } from '../src/player/collision.js';
 import { applyLandmarks } from '../src/landmarks/registry.js';
 import { bakeClips } from '../src/people/clips.js';
+import { KOLUMNA, kolumn } from '../src/people/uklad.js';
+import { ROW } from '../src/people/rig.js';
 import { toWorld } from '../src/landmarks/patelnia.js';
 import { Y, OSOBY, RZECZY, HASLA, BANER, TABLICZKI, GLOSY, patelniaMiejsca, patelniaBryly, patelniaChodzacy } from '../src/people/patelnia-scena.js';
 
@@ -29,7 +31,7 @@ for (const c of patelniaChodzacy()) { const P = c.kroki.map((k) => k[0]); along(
 // 5. Hasła: tylko zatwierdzone tematy, bez nazwisk i nazw prawdziwych partii; głosy wskazują istniejące osoby.
 const texts = [BANER, ...HASLA, ...Object.values(TABLICZKI)]; for (const t of texts) if (/tusk|kaczy|duda|trzask|nawroc|platform|koalic|prawo i|konfeder|lewic|psl|\bpo\b|\bpis\b/i.test(t)) say('niedozwolone hasło', t);
 for (const g of GLOSY) if (!OSOBY.some((o) => o.id === g.id) || !Number.isFinite(g.x + g.y + g.z)) say('głos bez osoby', g.id);
-const H = bakeClips().height; if (H > 8192) say('tekstura ruchów za wysoka', H); const C = bakeClips().CLIPS; for (const s of [...S, ...patelniaChodzacy().flatMap((c) => c.kroki.map((k) => ({ id: c.id, clip: k[2] })))]) if (!C[s.clip]) say('nie ma ruchu', s.clip);
+const H = bakeClips().height; if (KOLUMNA > 4096 || kolumn(H) * ROW > 4096) say('tekstura ruchów za duża', H); /* układ sprawdza ruchy-uklad-test.mjs */ const C = bakeClips().CLIPS; for (const s of [...S, ...patelniaChodzacy().flatMap((c) => c.kroki.map((k) => ({ id: c.id, clip: k[2] })))]) if (!C[s.clip]) say('nie ma ruchu', s.clip);
 
 console.log(`patelnia: osób ${S.length} + ${patelniaChodzacy().length} chodzących, przedmiotów ${RZECZY.length}, haseł ${HASLA.length}, miejsc głosu ${GLOSY.length}; najbliżej siebie ${near.toFixed(2)} m, najbliżej osi ścieżki ${Math.min(...S.map((s) => dist(s.x, s.z))).toFixed(2)} m, wierszy ruchów ${H}`);
 console.log(`błędów: ${bad.length}`, [...new Set(bad)].slice(0, 12)); process.exit(bad.length ? 1 : 0);
