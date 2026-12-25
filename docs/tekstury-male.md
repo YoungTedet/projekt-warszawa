@@ -15,3 +15,16 @@ Włókna drewna i sklejki, szlif stali i pasy wikliny biegną wzdłuż x obrazu.
 | `stal` | poręcze, okucia, stal szczotkowana | <https://ambientcg.com/a/Metal009> | ambientCG | 0,5 m (na oko) | mocniejsza rzeźba |
 | `plastik` | pojemniki, obudowy, zderzaki, krzesła | groszek: <https://ambientcg.com/a/Plastic013A>, rysy: <https://ambientcg.com/a/Plastic006> | ambientCG | 0,4 m (na oko) | wzmocniony groszek, rysy bardzo słabe |
 | `wiklina` | krzesła ogródków | <https://ambientcg.com/a/Wicker010A> | ambientCG | 0,5 m (na oko) | bez zmian |
+| `zeliwo` | włazy, kratki, pachołki, nogi ławek | <https://ambientcg.com/a/Rust004> | ambientCG | 0,6 m (na oko) | sama ziarnista rzeźba, barwa rdzy prawie usunięta |
+| `ocynk` | słupy znaków, barierki, rury, obudowy | <https://ambientcg.com/a/Metal038> | ambientCG | 0,6 m (na oko) | duże plamy wyrównane, zostaje drobny wzór |
+| `papier` | plakaty, ogłoszenia, kartony | <https://ambientcg.com/a/Paper006> | ambientCG | 0,5 m (na oko) | duże plamy wyrównane |
+| `rdza` | stare elementy stalowe, tory | <https://ambientcg.com/a/Rust007> | ambientCG | 0,8 m (na oko) | plamy wyrównane |
+| `guma` | opony, odbojnice, maty | <https://ambientcg.com/a/Rubber004> | ambientCG | 0,4 m (na oko) | kontrast ziarna o połowę mniejszy |
+| `blacha` | dachy i ściany z blachy trapezowej; żebra wzdłuż x | <https://polyhaven.com/a/box_profile_metal_sheet> | Amal Kumar | 2,0 m (jak w źródle) | obrót o 90°, słabsza rzeźba |
+| `dachowka` | dachy; rzędy wzdłuż x, spadek dachu wzdłuż y | <https://ambientcg.com/a/RoofingTiles006> | ambientCG | 2,4 m (na oko, 8 rzędów) | osłabione cieniowanie w barwie |
+| `kostka` | chodniki z kostki „behaton” | <https://polyhaven.com/a/brick_pavement_03> | Charlotte Baglioni | 2,5 m (jak w źródle) | wyrównane jasne kostki, mocniejsze spoiny |
+| `gres` | posadzki metra i przejść, płytki ze spoiną | <https://ambientcg.com/a/Tiles040> | ambientCG | 2,4 m (na oko, płytka 30 cm) | plamy wyrównane |
+| `dzins` | spodnie, kurtki | <https://polyhaven.com/a/denim_fabric_03> | colormass (zdjęcia), Rico Cilliers (obróbka) | 0,27 m (jak w źródle) | mocniejsza rzeźba |
+| `bawelna` | koszulki, bluzy | <https://polyhaven.com/a/cotton_jersey> | colormass (zdjęcia), Rico Cilliers (obróbka) | 0,26 m (jak w źródle) | mocniejszy splot |
+| `dzianina` | swetry, czapki, szaliki | <https://polyhaven.com/a/knitted_fleece> | colormass (zdjęcia), Rico Cilliers (obróbka) | 0,27 m (jak w źródle) | mocniejsza rzeźba |
+| `skora` | buty, paski, kurtki, siedzenia | <https://ambientcg.com/a/Leather037> | ambientCG | 0,3 m (na oko) | mocniejsza rzeźba |
