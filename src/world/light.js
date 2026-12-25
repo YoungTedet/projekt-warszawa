@@ -1,4 +1,5 @@
 import { NEW_LOOK } from '../look.js';
+import { proba } from './proby.js';
 import * as THREE from 'three';
 import { ready } from './shaders.js';
 import { under, UNDER_GLSL } from '../underground/light.js';
@@ -109,6 +110,8 @@ float kwOpenness(vec3 p, vec3 n){
   ${NEW_LOOK ? `if (kwUnder > 0.) { float side = 0.40, low = 1. - smoothstep(6., 11., s.w - p.y); if (low > 0.) side = mix(0.40, 0.17 + 0.85 * kwAside(uv, p.y), low); o = max(o, side * mix(1., 0.33, smoothstep(0.3, 0.9, -n.y))); }` : 'o = max(o, 0.12 * kwUnder);'} // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
   return mix(1., o / (1. - 0.55 * (1. - o)) * 0.94 + 0.06, e); // światło odbija się między ścianami kilka razy, więc wąska ulica nie jest czarna
 }
+// 1 w pełnym dniu, 0 o złotej godzinie i nocą.
+float kwNoon(){ return (1. - kwSunDir.w) * smoothstep(0.42, 0.58, kwSunDir.y); }
 // Światło pośrednie: niebo widoczne z punktu oraz ziemia i ściany oświetlone słońcem.
 vec3 kwAmbient(vec3 p, vec3 n){
   float o = kwSky = kwOpenness(p, n), up = 0.5 + 0.5 * n.y;
@@ -119,6 +122,7 @@ vec3 kwAmbient(vec3 p, vec3 n){
     ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x * mix(0.85, 1.9, exp(-max(p.y, 0.) / 5.))) * (1. - up); // słoneczny chodnik rozjaśnia przede wszystkim dół ścian, spody markiz i podcienie
   ${NEW_LOOK ? 'if (kwUnder > 0.) sky = mix(sky, dot(sky, vec3(0.33)) * (0.45 + 0.55 * kwGround.rgb / max(dot(kwGround.rgb, vec3(0.33)), 1e-3)), 0.75);' : ''} // pod daszek zagląda horyzont i słoneczny chodnik, a nie błękit z góry, więc cień jest tam cieplejszy
   sky *= 1. + ${NEW_LOOK ? '0.18' : '0.6'} * smoothstep(0.35, 0.8, o) * max(n.y, 0.) * smoothstep(0.4, 0.7, kwSunDir.y) * (1. - kwSunDir.w); // przy wysokim słońcu otwarty plac w cieniu dostaje więcej nieba, zakamarki zostają ciemne
+  ${NEW_LOOK && proba('cien') ? 'sky = mix(sky, dot(sky, vec3(0.30, 0.45, 0.25)) * vec3(1.78, 1.80, 1.88), 0.70 * kwNoon() * smoothstep(0.6, 0.95, n.y));' : ''} // cień na ziemi: światło odbite od słonecznych ścian i ulicy rozjaśnia go i odbiera mu granat
   float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
   return sky + ground + kwGround.rgb * vec3(1.45, 1.36, 1.20) * side;
 }

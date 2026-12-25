@@ -1,5 +1,6 @@
 // Budynki w środku kwartału, których obrys z OSM jest dobry, a wysokość albo podział brył nie: Kaskada, przychodnia na Śliskiej 5 i wykusze Siennej 45.
 // Wymiary odczytane ze zdjęć są przybliżone, źródła: docs/referencje-podworka.md.
+import { NEW_LOOK } from '../look.js';
 import { createKit, STYLE } from './kit.js';
 import { SKINS, MODE } from './skorki.js';
 
@@ -7,8 +8,9 @@ const SKIN = 'kwartal'; // jedna skórka na wszystkie bryły tego pliku = jedno 
 const skin = (b, o) => { SKINS.push({ g: SKIN, r: b.r, y0: b.y0, y1: b.y1, w: b.w, o }); return b; };
 
 // Kaskada (al. Jana Pawła II 12): brązoworóżowy granit z rzędami okien, nad nim dwa cofnięte piętra z zielonego szkła, od ronda szklana wieżyczka.
+const near = (deep, frame, sill) => (NEW_LOOK ? { deep, frame, sill, fh: 14 } : {}); // z bliska prawdziwe ościeża i ramy (decor/glebia.js); przy chodniku razem ze skórką najwyżej 12 cm
 const GRANITE = 0x8d7a70, TEAL = 0x3f7d74, GLASS = 0x18302e;
-const STONE = { mode: MODE.PUNCH, panel: GRANITE, glass: 0x1d2927, bay: 2.55, floor: 3.2, lo: 0.2, hi: 0.76, fx: 0.2, base: 4.4, lobby: { h: 4.4, bay: 5.1, panel: 0x6a5a52, wall: 0x9c8468, fx: 0.11, head: 0.7 } };
+const STONE = { mode: MODE.PUNCH, panel: GRANITE, glass: 0x1d2927, bay: 2.55, floor: 3.2, lo: 0.2, hi: 0.76, fx: 0.2, base: 4.4, ...near(0.12, 0x3f4a48, 0x6d6059), lobby: { h: 4.4, bay: 5.1, panel: 0x6a5a52, wall: 0x9c8468, fx: 0.11, head: 0.7 } };
 const SHEER = { mode: MODE.CURTAIN, panel: TEAL, glass: GLASS, bay: 1.45, floor: 3.2, lo: 0.05, hi: 0.95, fx: 0.045, base: 30 };
 export const kaskada = {
   id: 'kaskada', name: 'Kaskada', osm: ['w30621661'],
@@ -28,7 +30,7 @@ export const kaskada = {
 };
 
 // Przychodnia (Śliska 5): czterokondygnacyjne skrzydło wzdłuż parkingu i dwukondygnacyjne przy ulicy, różowe pionowe żebra między oknami, białe szczyty.
-const RIBS = { mode: MODE.PUNCH, panel: 0xcfa49c, glass: 0x2c3438, bay: 1.7, floor: 3.2, lo: 0.3, hi: 0.93, fx: 0.13, base: 0.35 }, PLAIN = { mode: MODE.PANEL, panel: 0xd3d2cc, bay: 3.2, floor: 1.6, lo: 0 };
+const RIBS = { mode: MODE.PUNCH, panel: 0xcfa49c, glass: 0x2c3438, bay: 1.7, floor: 3.2, lo: 0.3, hi: 0.93, fx: 0.13, base: 0.35, ...near(0.06, 0xc9c9c4, 0x8b8f90) }, PLAIN = { mode: MODE.PANEL, panel: 0xd3d2cc, bay: 3.2, floor: 1.6, lo: 0 };
 export const przychodnia = {
   id: 'przychodnia', name: 'Przychodnia', osm: ['w30612857'],
   build() {

@@ -9,8 +9,9 @@ import { BOWLS, BOWL, FRAME, DEPTH as D, EAST, SOUTH, WEST, RAMPWALL, FRONT, GAT
 import { PAVILION_WELLS } from '../../underground/metro-plan.js'; // otwory w posadzce nad schodami pawilonu
 import { signedArea } from '../../geo/polygon.js';
 import { STATION_DRAWN as OPEN } from '../../underground/plan.js'; // OPEN: wnętrza rysuje stacja, tu zostaje to, co widać z zewnątrz
+import { mat } from '../../world/przedmioty.js';
 
-const BLUE = 0x2b4a88, NAVY = 0x1a2c5c, STONE = 0xc9b9ab, WHITE = 0xdedcd4, GREY = 0x8d8f90, STEP = 0x9a978f, DARK = 0x33353a, STEEL = 0xa9adb0;
+const BLUE = mat('lakier', 0x2b4a88), NAVY = mat('lakier', 0x1a2c5c), STONE = mat('kamien', 0xc9b9ab), WHITE = mat('tynk', 0xdedcd4), GREY = mat('lany', 0x8d8f90), STEP = mat('granit', 0x9a978f), DARK = mat('lakier', 0x33353a), STEEL = mat('stal', 0xa9adb0);
 const PX = 2048, PY = 2300, CELL = { east: [0, 0, 2048, 400], south: [0, 400, 2048, 400], portal: [0, 802, 1024, 128], under: [1026, 802, 1020, 128], m: [0, 934, 252, 252], back: [0, 1590, 900, 256], white: [2004, 2260, 30, 30], tile: [1500, 1592, 480, 250], gate: [904, 1592, 590, 250] };
 const poster = (i) => [258 + (i % 9) * 198, 934, 192, 252], shop = (i) => [(i % 4) * 512 + 2, i % 8 < 4 ? 1190 : 1850, 508, 396];
 
@@ -107,7 +108,7 @@ function paving(worldUniforms) {
 }
 
 export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
-  const c = new Carver(FRAME), gl = new Carver(FRAME), lm = new Carver(FRAME), T = new Print(c), PI = Math.PI;
+  const c = new Carver({ ...FRAME, as: 'granit' }), gl = new Carver(FRAME), lm = new Carver(FRAME), T = new Print(c), PI = Math.PI;
   const wood = (a, b, y0, y1, t, col) => { // ściana o grubości t po lewej stronie kierunku a → b
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], A = [a[0] + n[0] * t, a[1] + n[1] * t], B = [b[0] + n[0] * t, b[1] + n[1] * t], s = Math.sign(t);
     c.face([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], col, [-n[0] * s, 0, -n[1] * s]); c.face([[A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y1, B[1]], [A[0], y1, A[1]]], col, [n[0] * s, 0, n[1] * s]);
@@ -154,7 +155,7 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
   };
   const disc = (cu, y, v, r = 0.62) => { c.box(cu - 0.05, cu + 0.05, v - 0.12, v, y - 0.75, y, BLUE); T.wall([cu - r, v], [cu + r, v], y - r, y + r, CELL.m, 0.45, 0.06); T.wall([cu + r, v - 0.1], [cu - r, v - 0.1], y - r, y + r, CELL.m, 0.45, 0.06); };
 
-  const bin = (u, v, y) => { c.lathe(u, v, [[0.27, y], [0.3, y + 0.04], [0.3, y + 0.82], [0.2, y + 0.86], [0.19, y + 0.7]], 12, 0xa8a49a); };
+  const bin = (u, v, y) => { c.lathe(u, v, [[0.27, y], [0.3, y + 0.04], [0.3, y + 0.82], [0.2, y + 0.86], [0.19, y + 0.7]], 12, mat('ocynk', 0xa8a49a)); };
   for (const [i, t] of TUBES.entries()) {
     const cu = (t.u0 + t.u1) / 2, r = (t.u1 - t.u0) / 2 - 0.12, y = -D + 0.75, rise = 0.5 - y; vault(cu, r, rise, y, t.v0 + 0.1, t.v1, 8);
     for (const k of [-1, 1]) c.box(cu + k * (r + 0.1), cu + k * (r - 0.18), t.v0, t.v1, -D, y + 0.05, STONE);
@@ -170,18 +171,18 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
   for (const [a, b] of [[-24.8, 25.7]]) { wood([a, FRONT], [b, FRONT], OPEN ? -0.55 : -D, 0.55, -0.3, WHITE); c.box(a, b, FRONT - 0.36, FRONT + 0.06, 0.55, 0.63, BLUE); rail([[a, FRONT], [b, FRONT]], -0.15, 0.63, 1.12, 0.16); c.box(a, b, FRONT - 0.02, FRONT + 0.1, -0.55, -0.3, BLUE); }
   [[-24.6, -21.2, 3], [-11.2, -7.5, 4], [-7.4, -3.7, 5], [5.2, 8.9, 2], [9, 12.7, 1], [21.2, 24.8, 7]].forEach(([a, b, i]) => T.wall([a, FRONT], [b, FRONT], -D + 0.08, -1.05, shop(i), 0.55, 0.04));
   // Niski przeszklony pawilon: ciemny pas reklam, niebieska rama i ażurowa balustrada na dachu z papy.
-  { const { u0, u1, v1, h } = PAVILION, y = -D + h; if (!OPEN) c.box(u0, u1, 0, v1, -D, -D + 0.35, STONE); else for (const u of [u0, u1 - 0.14]) c.box(u, u + 0.14, 0, v1, -D, -D + 0.35, STONE); c.box(u0 - 0.15, u1 + 0.15, 0, v1 + 0.15, y - 0.5, y, NAVY, { top: 0x4c4d4e }); c.box(u0 - 0.2, u1 + 0.2, 0, v1 + 0.2, y, y + 0.08, BLUE, { top: 0x4c4d4e }); rail([[u0, 0], [u0, v1], [u1, v1], [u1, 0]], 0, y + 0.08, y + 0.85, 0.22);
+  { const { u0, u1, v1, h } = PAVILION, y = -D + h; if (!OPEN) c.box(u0, u1, 0, v1, -D, -D + 0.35, STONE); else for (const u of [u0, u1 - 0.14]) c.box(u, u + 0.14, 0, v1, -D, -D + 0.35, STONE); c.box(u0 - 0.15, u1 + 0.15, 0, v1 + 0.15, y - 0.5, y, NAVY, { top: mat('beton', 0x4c4d4e) }); c.box(u0 - 0.2, u1 + 0.2, 0, v1 + 0.2, y, y + 0.08, BLUE, { top: mat('beton', 0x4c4d4e) }); rail([[u0, 0], [u0, v1], [u1, v1], [u1, 0]], 0, y + 0.08, y + 0.85, 0.22);
     for (let k = 0; k < 4; k++) { const a = 0.2 + k * 3.6; T.wall([u0, a], [u0, a + 3.5], -D + 0.35, y - 0.5, shop([6, 0, 3, 5][k]), 0.6, 0.03); T.wall([u1, a + 3.5], [u1, a], -D + 0.35, y - 0.5, shop([2, 4, 7, 6][k]), 0.6, 0.03); } if (OPEN) for (const u of [u0 + 0.06, -0.7, 2.1, u1 - 0.06]) c.bar([u, -D, v1], [u, y - 0.5, v1], 0.06, WHITE); else for (let k = 0; k < 2; k++) T.wall([u0 + 0.1 + k * 4.2, v1], [u0 + 4.2 + k * 4.2, v1], -D + 0.35, y - 0.5, shop([6, 3][k]), 0.6, 0.03);
-    for (let k = 0; k < 6; k++) T.wall([u0 - 0.15, 0.6 + k * 2.3], [u0 - 0.15, 2.4 + k * 2.3], y - 0.47, y - 0.03, CELL.white, 0.02, 0.02, 0, 0.1); for (const [u, v] of [[-1, 4], [2.6, 9]]) { c.box(u - 0.7, u + 0.7, v - 0.5, v + 0.5, y, y + 0.7, 0xb9bbbb); } }
+    for (let k = 0; k < 6; k++) T.wall([u0 - 0.15, 0.6 + k * 2.3], [u0 - 0.15, 2.4 + k * 2.3], y - 0.47, y - 0.03, CELL.white, 0.02, 0.02, 0, 0.1); for (const [u, v] of [[-1, 4], [2.6, 9]]) { c.box(u - 0.7, u + 0.7, v - 0.5, v + 0.5, y, y + 0.7, mat('ocynk', 0xb9bbbb)); } }
   for (const [u, v] of [[5.6, 40.6], [-8, 37.2], [-21.8, 26.5], [21.6, 16], [6.4, 15.4]]) bin(u, v, -D);
   // Ławy wokół donic i słupy informacyjne na środku.
-  for (const [u, v] of BOWLS) { c.lathe(u, v, [[1.25, -D], [1.25, -D + 0.42], [1.7, -D + 0.42], [1.7, -D + 0.5], [1.1, -D + 0.5], [1.05, -D + 0.75], [0.95, -D + 0.75], [0.95, -D + 0.6]], 28, 0xbdb7aa); c.lathe(u, v, [[BOWL.r, -D + BOWL.y], [0.01, -D + BOWL.y]], 28, 0x33281e); }
+  for (const [u, v] of BOWLS) { c.lathe(u, v, [[1.25, -D], [1.25, -D + 0.42], [1.7, -D + 0.42], [1.7, -D + 0.5], [1.1, -D + 0.5], [1.05, -D + 0.75], [0.95, -D + 0.75], [0.95, -D + 0.6]], 28, mat('lany', 0xbdb7aa)); c.lathe(u, v, [[BOWL.r, -D + BOWL.y], [0.01, -D + BOWL.y]], 28, mat('beton', 0x33281e)); }
 
   // Poziom ulicy: wieże wind z różowobeżowych płytek, billboard na niebieskiej kratownicy, świetliki.
-  const tiled = (u0, u1, v0, v1, y0, y1) => { const nu = Math.round((u1 - u0) / 0.42), nv = Math.round((v1 - v0) / 0.42), ny = Math.round((y1 - y0) / 0.42), tone = (i, j, s) => { const k = ((i * 7 + j * 13 + s * 5) % 9) / 9; return [0.52 + k * 0.05, 0.44 + k * 0.045, 0.38 + k * 0.04]; }, G = 0.012;
+  const tiled = (u0, u1, v0, v1, y0, y1) => { const nu = Math.round((u1 - u0) / 0.42), nv = Math.round((v1 - v0) / 0.42), ny = Math.round((y1 - y0) / 0.42), tone = (i, j, s) => { const k = ((i * 7 + j * 13 + s * 5) % 9) / 9; return mat('granit', 0.52 + k * 0.05, 0.44 + k * 0.045, 0.38 + k * 0.04); }, G = 0.012;
     c.box(u0, u1, v0, v1, y0, y1, 0x7a6d62);
     for (const [s, n, len, at2] of [[0, nu, u1 - u0, (t, o) => [u0 + t, v0 - o]], [1, nu, u1 - u0, (t, o) => [u0 + t, v1 + o]], [2, nv, v1 - v0, (t, o) => [u0 - o, v0 + t]], [3, nv, v1 - v0, (t, o) => [u1 + o, v0 + t]]]) for (let i = 0; i < n; i++) for (let j = 0; j < ny; j++) { const a = at2((len * i) / n + G, 0.012), b = at2((len * (i + 1)) / n - G, 0.012), p = y0 + ((y1 - y0) * j) / ny + G, q = y0 + ((y1 - y0) * (j + 1)) / ny - G; c.face([[a[0], p, a[1]], [b[0], p, b[1]], [b[0], q, b[1]], [a[0], q, a[1]]], tone(i, j, s), [[0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]][s]); } };
-  for (const l of LIFTS) { const cu = (l.u0 + l.u1) / 2; tiled(l.u0, l.u1, l.v0, l.v1, 0, 3.3); c.box(l.u0 - 0.12, l.u1 + 0.12, l.v0 - 0.12, l.v1 + 0.12, 3.3, 3.5, BLUE); c.box(cu - 0.55, cu + 0.55, l.v0 - 0.05, l.v0, 0, 2.15, 0x9ea4a8); c.bar([cu, 0.05, l.v0 - 0.07], [cu, 2.1, l.v0 - 0.07], 0.02, DARK); vault(cu, 1.05, 0.75, 2.35, l.v0 - 1.7, l.v0, 2, 0.07, 14); for (const k of [-1, 1]) c.bar([cu + k * 1.05, 0, l.v0 - 1.6], [cu + k * 1.05, 2.35, l.v0 - 1.6], 0.08, BLUE); disc(cu, 3.95, l.v0 + 0.4, 0.45); }
+  for (const l of LIFTS) { const cu = (l.u0 + l.u1) / 2; tiled(l.u0, l.u1, l.v0, l.v1, 0, 3.3); c.box(l.u0 - 0.12, l.u1 + 0.12, l.v0 - 0.12, l.v1 + 0.12, 3.3, 3.5, BLUE); c.box(cu - 0.55, cu + 0.55, l.v0 - 0.05, l.v0, 0, 2.15, mat('stal', 0x9ea4a8)); c.bar([cu, 0.05, l.v0 - 0.07], [cu, 2.1, l.v0 - 0.07], 0.02, DARK); vault(cu, 1.05, 0.75, 2.35, l.v0 - 1.7, l.v0, 2, 0.07, 14); for (const k of [-1, 1]) c.bar([cu + k * 1.05, 0, l.v0 - 1.6], [cu + k * 1.05, 2.35, l.v0 - 1.6], 0.08, BLUE); disc(cu, 3.95, l.v0 + 0.4, 0.45); }
   { const b = BOARD; for (const u of [b.u0 + 1.2, 0.5, b.u1 - 1.2]) { c.box(u - 0.13, u + 0.13, b.v - 0.13, b.v + 0.13, 0, b.y1, BLUE); c.bar([u, 0.1, b.v - 1.7], [u, b.y1 - 0.8, b.v - 0.2], 0.12, BLUE); } for (let k = 0; k < 8; k++) { const u = b.u0 + ((b.u1 - b.u0) * k) / 8, e = b.u0 + ((b.u1 - b.u0) * (k + 1)) / 8; c.bar([u, b.y0 - 0.05, b.v], [e, b.y0 - 0.65, b.v], 0.06, BLUE); c.bar([u, b.y0 - 0.65, b.v], [e, b.y0 - 0.05, b.v], 0.06, BLUE); } c.bar([b.u0, b.y0 - 0.65, b.v], [b.u1, b.y0 - 0.65, b.v], 0.09, BLUE);
     c.box(b.u0, b.u1, b.v - 0.22, b.v + 0.22, b.y0, b.y1, DARK); T.wall([b.u0 + 0.1, b.v + 0.22], [b.u1 - 0.1, b.v + 0.22], b.y0 + 0.1, b.y1 - 0.1, CELL.back, 0.12); T.wall([b.u1 - 0.1, b.v - 0.22], [b.u0 + 0.1, b.v - 0.22], b.y0 + 0.1, b.y1 - 0.1, CELL.back, 0.12); }
   for (const u of [-4.5, 5.5]) { c.box(u - 1, u + 1, -5.4, -2.2, 0, 0.3, STONE); vault(u, 0.9, 0.7, 0.3, -5.3, -2.3, 3, 0.05, 14); }
@@ -189,7 +190,7 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
   { const R = CABIN, m = [R.reduce((s, p) => s + p[0], 0) / 4, R.reduce((s, p) => s + p[1], 0) / 4]; R.forEach((a, i) => { const b = R[(i + 1) % 4], o = [(a[0] + b[0]) / 2 - m[0], 0, (a[1] + b[1]) / 2 - m[1]]; gl.face([[a[0], -D, a[1]], [b[0], -D, b[1]], [b[0], 2.45, b[1]], [a[0], 2.45, a[1]]], 0xa9bccb, o); c.bar([a[0], -D, a[1]], [a[0], 2.5, a[1]], 0.1, STEEL); for (const y of [0.05, 2.45]) c.bar([a[0], y, a[1]], [b[0], y, b[1]], 0.1, STEEL); }); c.face(R.map(([u, v]) => [u, 2.55, v]), 0x6f7478, [0, 1, 0]); c.box(m[0] - 0.6, m[0] + 0.6, m[1] - 0.6, m[1] + 0.6, 0.05, 2.2, 0x8f989d); }
 
   // Latarnie: mleczne kule na krótkich słupkach wzdłuż murów.
-  const globe = (u, v, y) => { c.lathe(u, v, [[0.07, y], [0.05, y + 0.1], [0.035, y + 0.2], [0.035, y + 1.75], [0.09, y + 1.8]], 8, 0xd8d8d4); lm.lathe(u, v, [[0.02, y + 1.8], [0.13, y + 1.84], [0.21, y + 1.95], [0.235, y + 2.06], [0.2, y + 2.19], [0.11, y + 2.28], [0.005, y + 2.3]], 12, [2.5, 2.5, 2.5]); };
+  const globe = (u, v, y) => { c.lathe(u, v, [[0.07, y], [0.05, y + 0.1], [0.035, y + 0.2], [0.035, y + 1.75], [0.09, y + 1.8]], 8, mat('lakier', 0xd8d8d4)); lm.lathe(u, v, [[0.02, y + 1.8], [0.13, y + 1.84], [0.21, y + 1.95], [0.235, y + 2.06], [0.2, y + 2.19], [0.11, y + 2.28], [0.005, y + 2.3]], 12, [2.5, 2.5, 2.5]); };
   { let s = 3; for (const [line, y, t] of [[SOUTH, 0.5, 0.18], [WEST.slice(4), 0.5, 0.18]]) lines(line, (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L]; for (; s < L; s += 7.5) globe(a[0] + ((b[0] - a[0]) * s) / L + n[0] * t, a[1] + ((b[1] - a[1]) * s) / L + n[1] * t, y); s -= L; }); }
 
   // Posadzka na dnie; w przedsionku i tubach ciemniejsza.

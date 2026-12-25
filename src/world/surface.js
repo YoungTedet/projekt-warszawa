@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { NEW_LOOK } from '../look.js';
+import { proba } from './proby.js';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 import { GRASS_TONE, GRASS_UNIFORMS } from './grass.js';
@@ -201,7 +202,19 @@ const PATTERN = {
         vec2 o = f - (lane ? vec2(0.95, 0.) : vec2(0.)) - (vec2(nHash(c + 1.1), nHash(c + 2.2)) - 0.5) * 0.7; float e = length(o) / r + (nVal(gp * 13.) - 0.5) * 0.7;
         k *= 1. - 0.34 * step(lane ? 0.84 : 0.74, h) * (1. - smoothstep(0.1, 1.15, e)) * fade(3.);
       }
-    }`, CALM_ASPHALT),
+    }`, CALM_ASPHALT) + (proba('jezdnia') ? ` // suchy asfalt w pełnym dniu jest jasnoszary i prawie neutralny; wieczorem i nocą zostaje ciemny
+    if (rd.w >= -0.5) diffuseColor.rgb *= mix(vec3(1.), vec3(1.50, 1.46, 1.42), (1. - kwSunDir.w) * smoothstep(0.42, 0.58, kwSunDir.y));` : '') + (proba('asfalt') ? `
+    if (rd.w >= -0.5) {
+      k *= 1. + (nVal(gp * 1.1 + 13.) - 0.5) * 0.16 * fade(1.1);
+      float sf = fade(85.); if (sf > 0.) { // kruszywo 6–12 mm: jaśniejsze i ciemniejsze ziarna w czarnym lepiszczu, wypukłe, więc łapią słońce z boku
+        vec2 q = gp * 85., i = floor(q); float h = nHash(i + 3.3), g = nHash(i + 71.); vec2 f = fract(q) - 0.5 - (vec2(g, fract(h * 57.)) - 0.5) * 0.30; float r = 0.30 + 0.16 * fract(g * 31.), st = 1. - smoothstep(r - 0.14, r, length(f));
+        k *= 1. + sf * mix(-0.30, 0.12 + (h - 0.45) * 0.95, st); gSlope += f * st * sf * 1.1; }
+      if (rd.z > 0.) { // suche liście, które wiatr zgarnął do krawężnika; pojedyncze leżą dalej
+        float d = rd.z - abs(rd.y), heap = smoothstep(0.42, 0.66, nFbm(gp * 0.33 + 60.)); vec3 lc; float l = litter(gp + 11., 6.5, 0.02 + 0.42 * heap * exp(-max(d, 0.) / 0.55), lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc * 1.6 / max(k, 0.3), l); }
+    }` : '') + (proba('mokre') ? `
+    if (rd.w >= -0.5) { // zagłębienia po deszczu: wilgotna plama, a w środku cienka warstwa wody; częściej przy krawężniku
+      float d = rd.z > 0. ? rd.z - abs(rd.y) : 3., deep = nFbm(gp * 0.31 + 80.) + 0.10 * exp(-max(d, 0.) / 0.7) + (nVal(gp * 7.) - 0.5) * 0.018 * fade(7.), damp = smoothstep(0.60, 0.70, deep); kPud = smoothstep(0.685, 0.70, deep) * fade(0.6);
+      k *= (1. - 0.38 * damp) * (1. - 0.30 * kPud); gSlope *= 1. - kPud; kGloss *= 1. + 1.2 * damp; }` : ''),
   // Chodniki: układ i kolor płyt zależą od ulicy (PAVING).
   slab: SLAB,
   // Ścieżki: 0 jak tło, 1 płyty (przez trawnik), 5 obrzeże.
@@ -284,7 +297,7 @@ const gloss = ([sky, sun, power, grain, wet = 0.16]) => `
     if (low || lamp) { float gr = fade(190.); if (gr > 0.02) N = normalize(N + vec3(nVal(gp * 130.) - 0.5, 0., nVal(gp * 130. + 31.) - 0.5) * ${grain.toFixed(3)} * gr); }
     vec3 Ns = kwN.y > 0.7 ? normalize(vec3(N.x * 0.15, 1., N.z * 0.15)) : N; // odblaski latarni i niskiego słońca: prawie sama płaszczyzna, bo pełna faktura dawała iskrzenie w ruchu
     vec3 air = mix(uSkyLow, uSkyTop, smoothstep(0.05, 0.6, 2. * dot(V, N) * N.y - V.y)) * mix(0.35, 1., kwSky) * 0.75;
-    outgoingLight = mix(outgoingLight, air, clamp(F * ${sky.toFixed(2)} * g, 0., 0.9));
+    outgoingLight = mix(outgoingLight, air, clamp(F * ${sky.toFixed(2)} * g, 0., 0.9));${proba('mokre') && wet === 0.32 ? '\n    if (kPud > 0.) outgoingLight = mix(outgoingLight, air / 0.75, kPud * (0.02 + 0.98 * q * q * q * q * q));' : ''}
     #if NUM_DIR_LIGHTS > 0
       if (low && kwLit > 0.) { vec3 L = kwSunDir.xyz, H = normalize(L + V); float fh = 0.04 + 0.96 * pow(1. - clamp(dot(L, H), 0., 1.), 5.); outgoingLight += directionalLights[0].color * kwLit * smoothstep(0., 0.08, dot(kwN, L)) * fh * pow(clamp(dot(normalize(N + Ns), H), 0., 1.), ${power.toFixed(1)}) * ${sun.toFixed(2)} * g; }
     #endif
@@ -319,7 +332,7 @@ export function surfaceMaterial(kind, params = {}) {
     Object.assign(sh.uniforms, texUniforms); sh.uniforms.uSkyTop = worldUniforms.uSkyTop; if (kind === 'grass' || kind === 'kerb') Object.assign(sh.uniforms, GRASS_UNIFORMS); sh.uniforms.uSkyLow = worldUniforms.uSkyLow;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRoad; varying vec4 rd; varying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz; rd = aRoad;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.; ${NOISE} ${TEX_GLSL}
+      .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.;${proba('mokre') ? ' float kPud = 0.;' : ''} ${NOISE} ${TEX_GLSL}
         float gpw; vec2 gdx, gdy; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS} ${PATTERN[kind].includes('paving(') ? PAVING : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { gdx = dFdx(gp); gdy = dFdy(gp); gpw = max(length(gdx), length(gdy)); float k = 1.; ${PATTERN[kind]} diffuseColor.rgb *= k; if (uTex > 1.5) kwBump = vec3(gSlope.x, 0., gSlope.y); }`);

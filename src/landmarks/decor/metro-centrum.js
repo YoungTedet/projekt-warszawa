@@ -4,8 +4,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Carver } from './rzezbiarz.js';
 import { Glass } from './szklo.js';
 import { SHEDS, LIFTS, VENTS } from '../metro-centrum.js';
+import { mat } from '../../world/przedmioty.js';
 
-const STEEL = 0x8f9496, DARK = 0x24272a, STONE = 0x8b8984, TINT = new THREE.MeshLambertMaterial({ color: 0xa9b832, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
+const STEEL = mat('stal', 0x8f9496), DARK = mat('lakier', 0x24272a), STONE = mat('granit', 0x8b8984), TINT = new THREE.MeshLambertMaterial({ color: 0xa9b832, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
 export default function metroCentrum({ propMaterial, lampMaterial }) {
   if (!LIFTS.length) return [];
   const list = [], glow = [], tinted = new Glass(), clear = new Glass(), LIGHT = new THREE.Color(3, 2.9, 2.6);

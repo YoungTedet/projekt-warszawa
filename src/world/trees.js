@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { proba } from './proby.js';
 import { NEW_LOOK } from '../look.js';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
@@ -207,7 +208,7 @@ function makeMaterial(far) {
           lf.a *= smoothstep(0.16, 0.46, abs(dot(normalize(fn), normalize(vViewPosition)))); if (lf.a < 0.02) discard;
           diffuseColor = vec4(tTint * (0.27 + 1.14 * lf.r), lf.a); float pale = smoothstep(0.86, 0.95, lf.g);
           diffuseColor.rgb *= mix(vec3(0.84, 0.95, 1.12), vec3(1.08, 1.02, 0.88), lf.g * 0.5 + tLeaf.y * 0.5); // liście chłodniejsze i żółtsze
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.31, 0.13) * lf.r, pale * 0.75); // kwiaty lipy
+${proba('liscie') ? '          diffuseColor.rgb *= mix(vec3(0.78, 0.88, 0.96), vec3(1.34, 1.16, 0.70), smoothstep(0.15, 0.85, lf.b * 0.6 + tLeaf.y * 0.4)); // każdy liść ma własny odcień, od ciemnej zieleni po żółtawą\n' : ''}          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.31, 0.13) * lf.r, pale * 0.75); // kwiaty lipy
         } else {
           float near = 1. - smoothstep(0.010, 0.045, length(fwidth(tPos))${far ? '' : ' * (tFoto.x > -1.5 ? 0.5 : 1.)'}), y = tUv.y; diffuseColor.rgb = tTint * mix(0.62, 1., smoothstep(0., 0.45, y))${far ? '' : ' * (tFoto.x > -1.5 ? mix(1., 0.84, tFoto.y) : 1.)'}; diffuseColor.a = 1.; // u podstawy ciemniej i wilgotno
           ${far ? '' : `if (near > 0.) { // faktura kory tylko tam, gdzie ją widać
@@ -240,7 +241,9 @@ function makeMaterial(far) {
         if (leaf) {
           float nl = dot(normal, directLight.direction), soft = saturate((nl + 0.45) / 1.45) - saturate(nl), back = saturate(dot(-geometryViewDir, directLight.direction));
           float thru = 0.30 * saturate(0.7 - nl) + 0.55 * pow(back, 3.) + 0.9 * pow(back, 14.); // słońce prześwitujące przez liście
-          float under = smoothstep(0.05, 0.75, normalize(tPos - cameraPosition).y); // patrząc w górę widać światło nieba i słońca przechodzące przez blaszki
+${proba('liscie') ? `          { // prześwit zależny od nachylenia liścia i jego grubości (pomysł: SubsurfaceScatteringShader z three.js, MIT, i model podpowierzchniowy Filamentu, Apache 2.0)
+            float thin = 0.45 + 1.05 * lf.r, through = saturate(dot(-geometryViewDir, normalize(directLight.direction + normal * 0.45))); thru += thin * (0.60 * through * through * through + 0.30 * saturate(-nl)); }
+` : ''}          float under = smoothstep(0.05, 0.75, normalize(tPos - cameraPosition).y); // patrząc w górę widać światło nieba i słońca przechodzące przez blaszki
           reflectedLight.indirectDiffuse += diffuseColor.rgb * kwSkyLight.rgb * vec3(0.85, 1., 0.42) * under * (0.05 + 0.30 * ao) * (0.35 + 0.9 * lf.r);
           reflectedLight.directDiffuse *= mix(1., ao, 0.6);
           thru += 0.30 * under; ${far ? '' : 'if (foto) thru *= mix(1., 0.55 + 1.15 * lf.r, tFoto.y); // jasne nerwy i ciemniejsza blaszka pod słońce'}

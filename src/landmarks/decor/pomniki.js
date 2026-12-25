@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { OBELISKS, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
 import { Carver } from './rzezbiarz.js';
+import { mat } from '../../world/przedmioty.js';
 
-const at = ([x, z], angle = AXIS) => new Carver({ x, z, angle });
+const at = ([x, z], angle = AXIS) => new Carver({ x, z, angle, as: 'kamien' });
 
 // Obelisk z ciosów piaskowca, 21 m (oszacowane ze zdjęć): dwa stopnie, cokół, nadstawa z girlandami, zwężający się trzon i ostrosłup.
 function obelisk(mb, spot, n) {
@@ -25,7 +26,7 @@ function obelisk(mb, spot, n) {
 // Szkielet liter z prostych pociągnięć w polu 0…1.
 const GLYPH = { W: [0.95, [[0, 1, 0.24, 0], [0.24, 0, 0.47, 0.92], [0.47, 0.92, 0.71, 0], [0.71, 0, 0.95, 1]]], A: [0.8, [[0, 0, 0.4, 1], [0.4, 1, 0.8, 0], [0.17, 0.36, 0.63, 0.36]]], R: [0.62, [[0, 0, 0, 1], [0, 1, 0.38, 1], [0.38, 1, 0.55, 0.86], [0.55, 0.86, 0.55, 0.64], [0.55, 0.64, 0.38, 0.5], [0.38, 0.5, 0, 0.5], [0.3, 0.5, 0.62, 0]]], S: [0.55, [[0.53, 0.86, 0.38, 1], [0.38, 1, 0.16, 1], [0.16, 1, 0.02, 0.86], [0.02, 0.86, 0.04, 0.66], [0.04, 0.66, 0.5, 0.4], [0.5, 0.4, 0.54, 0.18], [0.54, 0.18, 0.4, 0], [0.4, 0, 0.14, 0], [0.14, 0, 0, 0.15]]], Z: [0.62, [[0.02, 1, 0.6, 1], [0.6, 1, 0, 0], [0, 0, 0.62, 0]]] };
 function neon(frame, tubes) { // czytany od strony Marszałkowskiej (−v), więc biegnie w stronę −u
-  const H = 1.15, text = 'WARSZAWA', gap = 0.16, wide = [...text].reduce((s, ch) => s + GLYPH[ch][0] * H + gap, -gap), DARK = 0x33383a, RED = 0xa8191e; let u = wide / 2;
+  const H = 1.15, text = 'WARSZAWA', gap = 0.16, wide = [...text].reduce((s, ch) => s + GLYPH[ch][0] * H + gap, -gap), DARK = mat('lakier', 0x33383a), RED = mat('lakier', 0xa8191e); let u = wide / 2;
   for (const ch of text) { const [w, st] = GLYPH[ch], f = (a, b, d) => [u - a * H, 1.25 + b * H, d]; for (const [a, b, p, q] of st) { frame.bar(f(a, b, 0.03), f(p, q, 0.03), 0.15, RED); tubes.bar(f(a, b, -0.06), f(p, q, -0.06), 0.045, 0xe8483c); } u -= w * H + gap; }
   for (const s of [-3.4, 0, 3.4]) { frame.bar([s, 0.03, 0.14], [s, 2.35, 0.14], 0.09, DARK); frame.bar([s, 0.04, -0.6], [s, 0.04, 0.7], 0.09, DARK); frame.bar([s, 0.05, -0.5], [s, 0.8, 0.14], 0.06, DARK); frame.bar([s, 0.05, 0.62], [s, 0.8, 0.14], 0.06, DARK); }
   for (const y of [1.3, 2.25]) frame.bar([-wide / 2, y, 0.14], [wide / 2, y, 0.14], 0.06, DARK);

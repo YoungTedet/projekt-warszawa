@@ -9,6 +9,7 @@ import { person } from './wardrobe.js';
 import { graj, trzymaj } from './grajkowie-widok.js';
 import { Repertuar } from './grajkowie.js';
 import { Y, WIEC, KOSZ, FUTERAL, BANER, HASLA, TABLICZKI, GLOSY, patelniaRzeczy, patelniaChodzacy } from './patelnia-scena.js';
+import { made } from '../world/przedmioty.js';
 import { toWorld, FRAME } from '../landmarks/patelnia.js';
 
 // Zgromadzenie, grajek i handel na patelni: przedmioty, rzeczy w dłoniach i zachowanie ludzi. Miejsca i hasła: patelnia-scena.js.
@@ -41,7 +42,7 @@ function atlas() {
 function card(w, h, [x, y, cw, ch]) { const g = new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2), q = g.attributes.uv; for (let i = 0; i < q.count; i++) q.setXY(i, ...uv(x + q.getX(i) * cw, y + (1 - q.getY(i)) * ch)); return g; }
 
 // ---------- przedmioty stałe (+x = w stronę placu) ----------
-const rod = (a, b, r, c) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), L = d.length(); return col(new THREE.CylinderGeometry(r, r, L, 7).translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize())).translate(...a), c); };
+const rod = (a, b, r, c) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), L = d.length(); return made('lakier', col(new THREE.CylinderGeometry(r, r, L, 7).translate(0, L / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize())).translate(...a), c)); };
 const BLOOM = ['#d8343f', '#f0b429', '#e58aa0', '#f4f0e4', '#c23a7a', '#e8793a', '#8a5fb0'];
 const CUP = new THREE.LatheGeometry([[0.003, 0], [0.024, 0.012], [0.031, 0.034], [0.025, 0.06], [0.008, 0.072]].map((p) => new THREE.Vector2(...p)), 7); // kielich tulipana
 const bunch = (x, y, z, c, seed, n = 9) => Array.from({ length: n }, (_, i) => { const a = i * 2.4, r = 0.03 + 0.026 * Math.sqrt(i), h = 0.2 + 0.1 * rnd(seed + i), X = x + Math.cos(a) * r * 1.7, Z = z + Math.sin(a) * r * 1.7; return [rod([x + Math.cos(a) * r * 0.5, y, z + Math.sin(a) * r * 0.5], [X, y + h, Z], 0.005, '#4d7a3c'), col(CUP.clone().scale(...Array(3).fill(0.85 + 0.3 * rnd(seed * 3 + i))).rotateY(i).translate(X, y + h - 0.012, Z), c)]; }).flat();
@@ -58,7 +59,8 @@ const MAKE = {
     out.push(rod([-0.3, 0, -0.66], [-0.3, 2.25, -0.66], 0.018, '#c9ccce')); const cloth = []; for (let i = 0; i < 8; i++) { const g = new THREE.ConeGeometry(1.05, 0.36, 1, 1, true, (i * Math.PI) / 4, Math.PI / 4); for (const under of [0, 1]) { const q = g.toNonIndexed(); if (under) { for (const k of ['position', 'normal']) { const A = q.attributes[k]; for (let j = 0; j < A.count; j += 3) { const a = [A.getX(j), A.getY(j), A.getZ(j)]; A.setXYZ(j, A.getX(j + 1), A.getY(j + 1), A.getZ(j + 1)); A.setXYZ(j + 1, ...a); } } q.attributes.normal.array.forEach((v, j, N) => { N[j] = -v; }); } const c = col(q, i % 2 ? '#e8e2d2' : '#c65f57'); c.translate(-0.3, 2.2, -0.66); cloth.push(c); } } return [...out, ...cloth]; },
   wieszak: () => { const out = [rod([0, 1.45, -0.8], [0, 1.45, 0.8], 0.014, '#a9adb0')]; for (const z of [-0.8, 0.8]) out.push(rod([0, 0, z], [0, 1.45, z], 0.014, '#a9adb0'), rod([-0.25, 0.02, z], [0.25, 0.02, z], 0.014, '#a9adb0')); for (let i = 0; i < 13; i++) { const c = ['#3f6fb5', '#c96f5d', '#f0ede4', '#2a4a42', '#d9b45c', '#6b5068', '#23262b'][(i * 3) % 7], z = -0.68 + i * 0.113, h = 0.62 + 0.25 * rnd(i); out.push(col(new THREE.CylinderGeometry(0.09, 0.23, h, 8, 1).scale(1, 1, 0.16).translate(0, 1.38 - h / 2, z), c)); } return out; },
 };
-export function still(list, M, y0 = Y) { return mergeGeometries(list.flatMap((r) => MAKE[r.kind](M).map((g) => (g.index ? g.toNonIndexed() : g).rotateY(-r.ang).translate(r.x, y0, r.z)))); }
+const STUFF = { stolik: 'plastik', karton: 'papier', kosz: 'lakier', stolek: 'plotno', krzeslo: 'plotno', futeral: 'skora', kolumna: 'plastik', wieszak: 'plotno' }; // materiał części bez własnego
+export function still(list, M, y0 = Y) { return mergeGeometries(list.flatMap((r) => MAKE[r.kind](M).map((g) => made(STUFF[r.kind] ?? 'zwykly', g)).map((g) => (g.index ? g.toNonIndexed() : g).rotateY(-r.ang).translate(r.x, y0, r.z)))); }
 // Gotowe modele z Poly Haven (scripts/patelnia-modele.mjs): kwiaty w doniczkach, rogale, krzesło. Zanim się wczytają, stoją prostsze zamienniki z klocków.
 async function models() {
   const res = await fetch(`${import.meta.env.BASE_URL}data/patelnia.bin`); if (!res.ok) return null; const buf = await res.arrayBuffer(), text = new TextDecoder(); if (text.decode(new Uint8Array(buf, 0, 4)) !== 'PAT1') return null; const kit = {}, c = new THREE.Color();

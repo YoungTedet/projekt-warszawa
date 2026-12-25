@@ -126,6 +126,8 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 
 - Postawy ślizgu są w `STANCE` (`src/skate/pose.js`, klucz = id z `GRINDS`), manuali w `manualPose()`. Nowy ślizg = wpis w `GRINDS` i `STANCE`.
 - Styk ciała z ziemią przy glebie liczy `Rider.settle()` ze skrajnych wierzchołków siatki (`touchPoints`). Po zmianie ubrania deskorolkarza popraw tę listę; pilnuje tego `ride-test.mjs`. `fall.more` wydłuża leżenie przy szybkiej glebie, klatki w `fall.js` są pisane dla `more = 0`.
+- Każdy przedmiot ma materiał z `src/world/przedmioty.js`: `mat('drewno', kolor)` zwraca barwę z ujemnym r (w niej kod materiału), `made('stal', geometria)` oznacza części bez własnego, `new Carver({ …, as: 'granit' })` ustawia materiał dla całego detalu. Mnóż barwę przed `mat()` albo przez `shade()`, nigdy po nim. Ujemne r rozumie tylko shader z `withMaterial(sh)` (`propMaterial`, `lampMaterial`), więc nie dawaj go siatkom z `facadeMaterial`. Nowy rodzaj = wpis w `KINDS` (najwyżej 32).
+- Małe tekstury przedmiotów: `public/tex/male` (512 × 2048), lista `SMALL` w `textures.js`, źródła w `docs/tekstury-male.md`. W innym shaderze użyj `maleSkin()` z `MALE_GLSL`; do czasu wczytania plików oddaje fakturę obojętną.
 - Nowa tekstura: plik 1024 × 4096 (format w `docs/tekstury.md`), wpis na końcu `LAYERS` w `textures.js`; numery warstw są wpisane w `surface.js`, więc kolejności nie zmieniaj.
 - `kwSun` w `light.js` wygasza słońce na ścianach prawie równoległych do promieni; właściwe cienie liczy `kwSunFull`.
 - Na bokach krawężników faktury licz z `kp` (`surface.js`), nie z `gp`, bo zostają pionowe smugi.

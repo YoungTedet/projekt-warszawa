@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Carver } from './rzezbiarz.js';
 import { WELLS, FAKE, wellAt } from '../schody.js';
 import { worldUniforms } from '../../world/shared.js';
+import { mat } from '../../world/przedmioty.js';
 
 const material = new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false });
 material.onBeforeCompile = (sh) => {
@@ -61,7 +62,7 @@ material.onBeforeCompile = (sh) => {
 };
 
 export default function schody({ propMaterial }) {
-  const p = [], well = [], at = [], C = new Carver(), STEEL = 0x9da1a3, fake = FAKE();
+  const p = [], well = [], at = [], C = new Carver(), STEEL = mat('stal', 0x9da1a3), fake = FAKE();
   for (const s of WELLS) {
     const q = [[0, -1], [s.L, -1], [s.L, 1], [0, 1]].map(([u, k]) => [u, (k * s.w) / 2]);
     if (fake.includes(s)) for (const i of [0, 2, 1, 0, 3, 2]) { const [u, v] = q[i], [x, z] = wellAt(s, u, v); p.push(x, 0, z); well.push(s.ux, s.uz, s.L, s.w); at.push(u, v, s.n); }

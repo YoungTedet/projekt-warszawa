@@ -5,6 +5,7 @@ import { tarasyMaterial } from './tarasy-dach.js';
 import { szyldy } from './tarasy-szyldy.js';
 import { ATRIUM, roofTarget, edgeHeights } from '../zlote-tarasy.js';
 import { paint } from '../../world/parts.js';
+import { mat, made } from '../../world/przedmioty.js';
 
 const STEPS = 46;
 export default function zloteTarasy({ propMaterial, lampMaterial, worldUniforms }) {
@@ -52,8 +53,8 @@ export default function zloteTarasy({ propMaterial, lampMaterial, worldUniforms 
   for (const [xa, za, xb, zb] of DOORS) {
     const a = Math.atan2(zb - za, xb - xa), w = Math.max(3.2, Math.hypot(xb - xa, zb - za)), big = w > 5, sx = -Math.sin(a), sz = Math.cos(a), mx = (xa + xb) / 2, mz = (za + zb) / 2;
     const out = (mx + sx - cx) ** 2 + (mz + sz - cz) ** 2 > (mx - cx) ** 2 + (mz - cz) ** 2 ? 1 : -1, x = mx - sx * out * 0.4, z = mz - sz * out * 0.4;
-    const add = (g, r, gg, b) => parts.push(paint(place(g, x, 0, z, a), r, gg, b));
-    add(bx(w, 3.0, 1.6, 0, 1.5, -0.35 * out), 0.05, 0.065, 0.075);
+    const add = (g, ...k) => parts.push(paint(place(g, x, 0, z, a), ...k));
+    add(bx(w, 3.0, 1.6, 0, 1.5, -0.35 * out), ...mat('lakier', 0.05, 0.065, 0.075));
     for (const u of [-w / 2, -w / 6, w / 6, w / 2]) add(bx(0.12, 3.1, 0.14, u, 1.55, 0.5 * out), 0.56, 0.58, 0.6);
     for (const y of [2.35, 3.06]) add(bx(w, 0.12, 0.14, 0, y, 0.5 * out), 0.56, 0.58, 0.6);
     add(bx(w + 1.2, 0.1, big ? 4 : 2.6, 0, 3.5, (big ? 0.6 : 0.3) * out), 0.42, 0.54, 0.53);
@@ -71,11 +72,11 @@ export default function zloteTarasy({ propMaterial, lampMaterial, worldUniforms 
   }
   // Rotunda: biały pierścień z promienistymi żebrami i ciemny szklany środek.
   const rx = -232, rz = 234.2, R = 13.4;
-  parts.push(paint(new THREE.CylinderGeometry(R, R, 0.7, 48, 1, true).translate(rx, 30.3, rz), 0.80, 0.81, 0.80));
-  parts.push(paint(new THREE.RingGeometry(6.2, R, 48, 1).rotateX(-Math.PI / 2).translate(rx, 30.65, rz), 0.84, 0.85, 0.83));
+  parts.push(paint(new THREE.CylinderGeometry(R, R, 0.7, 48, 1, true).translate(rx, 30.3, rz), ...mat('tynk', 0.80, 0.81, 0.80)));
+  parts.push(paint(new THREE.RingGeometry(6.2, R, 48, 1).rotateX(-Math.PI / 2).translate(rx, 30.65, rz), ...mat('tynk', 0.84, 0.85, 0.83)));
   parts.push(paint(new THREE.SphereGeometry(9.2, 32, 6, 0, Math.PI * 2, 0, Math.asin(6.25 / 9.2)).translate(rx, 30.65 - Math.sqrt(9.2 ** 2 - 6.25 ** 2), rz), 0.06, 0.10, 0.14));
   for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; parts.push(paint(new THREE.BoxGeometry(R - 6.2, 0.05, 0.09).translate((R + 6.2) / 2, 30.7, 0).rotateY(a).translate(rx, 0, rz), 0.5)); }
   for (const r of [8.5, 11]) parts.push(paint(new THREE.TorusGeometry(r, 0.05, 3, 48).rotateX(Math.PI / 2).translate(rx, 30.7, rz), 0.5));
-  const props = new THREE.Mesh(mergeGeometries(parts), propMaterial); props.castShadow = props.receiveShadow = true;
+  const props = new THREE.Mesh(made('stal', mergeGeometries(parts)), propMaterial); props.castShadow = props.receiveShadow = true;
   return [roof, props, new THREE.Mesh(mergeGeometries(glow), lampMaterial), ...szyldy({ propMaterial, worldUniforms })];
 }

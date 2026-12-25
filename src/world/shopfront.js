@@ -1,3 +1,5 @@
+import { CLOTH_GLSL, clothThrough } from './tkaniny.js';
+import { MALE, TEX_GLSL, MALE_GLSL, texUniforms, maleUniforms } from './textures.js';
 import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
@@ -111,16 +113,19 @@ function shopMaterial() {
   if (shared) return shared;
   const m = shared = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh); Object.assign(sh.uniforms, fotoUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps });
+    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, maleUniforms, fotoUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aA, aB; varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vB = aB; vP = position; vNw = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw; uniform sampler2D tText; uniform float uLamps, uNight; uniform vec3 uSkyTop, uSkyLow;
-      ${NOISE} ${FOTO_GLSL}`)
+      ${NOISE} ${TEX_GLSL} ${MALE_GLSL} ${FOTO_GLSL} ${CLOTH_GLSL}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP_FOTO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5); bool sFlat = code == 7; if (sFlat) code = 1;
         vec2 sw = fwidth(vA.xy); gX = dFdx(vA.xy); gY = dFdy(vA.xy); gF1 = floor(vA.z + 0.5); gF3 = floor(gF1 / 16384.); gF1 -= 16384. * gF3; gF2 = floor(gF1 / 128.); gF1 -= 128. * gF2; // pochodne muszą być liczone poza gałęzią
+        // Farba i drewno listew, portali i ram: położenie na powierzchni w metrach i jedna tekstura; brązowe części to drewno, reszta malowany metal.
+        vec2 mQ = abs(sN.y) > 0.98 ? vP.xz : vec2(dot(vP.xz, vec2(-sN.z, sN.x) / max(length(sN.xz), 0.1)), vP.y * (abs(sN.y) < 0.3 ? 1. : 2.6)), mX = dFdx(mQ), mY = dFdy(mQ); float mPx = max(length(mX), length(mY)), mOn = texOn() * maleOn() * (1. - smoothstep(0.03, 0.12, mPx));
+        if (mOn > 0. && code != 4 && code != 5 && code != 6) { bool brown = diffuseColor.r > diffuseColor.g * 1.2 && diffuseColor.g > diffuseColor.b * 1.12 && diffuseColor.r < 0.45; diffuseColor.rgb *= mix(1., brown ? maleAt(${MALE.drewno}, mQ, vec2(0.), mX, mY).x : maleAt(${MALE['metal-malowany']}, mQ, vec2(0.), mX, mY).x, (brown ? 1.4 : 1.2) * mOn); }
         if (code == 1) {
           float W = vB.x, H = vB.y, dx = vB.z, pk = vB.w, lay = mod(pk, 8.), kind = mod(floor(pk / 8.), 8.), dbl = mod(floor(pk / 64.), 2.), s = mod(floor(pk / 128.), 4096.) / 4096.; gTw = floor(pk / 524288.); sdS = s;
           vec3 D = vec3(dot(sV, vec3(-sN.z, 0., sN.x)), sV.y, max(-dot(sV, sN), 0.04)), fr = diffuseColor.rgb; vec2 p = vA.xy; float w = max(sw.x, sw.y), dw = dbl > 0.5 ? 0.86 : 0.48, R = sFlat ? 0.001 : 0.15, open = 1.; bool side = false;
@@ -162,8 +167,10 @@ function shopMaterial() {
         } else if (code == 6) { if (uFoto > 0.5) diffuseColor.rgb = fotoTex(vA.xy, gX, gY); extra = uLamps * vB.x; }
         else if (code == 4) extra = 0.25 + uLamps * vB.x;
         else if (code == 0) extra = uLamps * vB.x;
-        else if (code == 5) { float v = vA.x, wv = sw.x; diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb, mix(smoothstep(0.5 - wv, 0.5 + wv, abs(fract(v) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., wv))); extra = 0.10 * uLamps; }
+        else if (code == 5) { float v = vA.x, wv = sw.x; diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb, mix(smoothstep(0.5 - wv, 0.5 + wv, abs(fract(v) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., wv))); extra = 0.10 * uLamps; // płótno markizy: splot, plamy, zwisy między prętami i falująca frędzla
+          { vec2 q = mQ; float px = mPx; if (mOn > 0.) diffuseColor.rgb *= mix(1., maleAt(${MALE.plotno}, q, vec2(0.), mX, mY).x, 1.2 * mOn); diffuseColor.rgb *= 0.92 * plotno(q, fract(dot(vB.rgb, vec3(17.3, 5.1, 9.7))), min(px, 0.2)); vec3 T = vec3(-sN.z, 0., sN.x); kwBump = T * (abs(sN.y) < 0.3 ? 0.30 * cos(v * 6.2832) + 0.10 * cos(v * 2.1 + 1.) : 0.09 * cos(v * 3.1416)) * (1. - smoothstep(0.02, 0.10, px)); } }
         diffuseColor.a = 1.;`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${clothThrough('code == 5 && sN.y < -0.2')}`)
       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * extra; if (extra > 0. && code != 1 && code != 4) outgoingLight = fotoCap(outgoingLight, uLamps);
         if (glassy > 0.004) { outgoingLight = mix(outgoingLight, inner, glassy); float sDet = 1. - smoothstep(0.1, 0.5, max(sw.x, sw.y)); vec2 at = vec2(dot(vP.xz, vec2(-sN.z, sN.x)), vP.y);
           outgoingLight = gReflect(outgoingLight, vP, sN, gBend(sN, sCell, at, sdS, 0.006, sDet, sDet), glassy, vec4(0.96, 0.98, 1., 0.10), length(fwidth(sV)) * 0.7, kwLit, sDet); }

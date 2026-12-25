@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint } from '../../world/parts.js';
 import { HALL, PLATFORMS, toWorld, soffit, roofTop } from '../dworzec-centralny.js';
+import { mat, made } from '../../world/przedmioty.js';
 
 // Litery z nazwą dworca na obu szczytach (zdjęcia z 2022 i 2025): jasne w dzień, podświetlone nocą.
 function letters(worldUniforms) {
@@ -76,19 +77,19 @@ export default function dworzec({ propMaterial, lampMaterial, worldUniforms }) {
   for (const v of [-24.2, 24.2]) for (let u = -60; u <= 60; u += 6) glow.push(paint(put(new THREE.BoxGeometry(1.6, 0.06, 0.18), u, soffit(v) - 0.35, v * 1.12), 3, 2.9, 2.7));
   for (const v of [-V + 0.7, V - 0.7]) for (let u = -64; u <= 64; u += 2) glow.push(paint(put(new THREE.BoxGeometry(0.16, 0.05, 0.16), u, soffit(v) - 0.03, v), 3, 2.9, 2.6)); // linia punktów pod okapem
   // Żółte wiaty: pas słupów, wygięte wsporniki i szklane pokrycie.
-  const Y = [0.86, 0.55, 0.06];
+  const Y = mat('lakier', 0.86, 0.55, 0.06);
   for (const [a, b, , d] of PLATFORMS) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), w = Math.hypot(d[0] - a[0], d[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, vx = (d[0] - a[0]) / w, vz = (d[1] - a[1]) / w, ang = -Math.atan2(uz, ux), side = -uz * vx + ux * vz > 0 ? 1 : -1;
     const at = (g, s, t) => g.rotateY(ang).translate(a[0] + ux * s + vx * t, 0, a[1] + uz * s + vz * t), arc = (t) => 3.35 + 1.0 * Math.sin((t / w) * Math.PI * 0.62 + 0.35);
     const K = 6, seg = (t0, t1) => [arc(t0), arc(t1), Math.hypot(t1 - t0, arc(t1) - arc(t0)), Math.atan2(arc(t1) - arc(t0), t1 - t0)];
     for (let k = 0; k < K; k++) {
       const t0 = (k / K) * w, t1 = ((k + 1) / K) * w, [y0, y1, l, p] = seg(t0, t1), my = (y0 + y1) / 2;
-      parts.push(paint(at(new THREE.BoxGeometry(L, 0.03, l).rotateX(-p * side).translate(0, my + 0.16, 0), L / 2, (t0 + t1) / 2), 0.46, 0.56, 0.60));
+      parts.push(paint(at(new THREE.BoxGeometry(L, 0.03, l).rotateX(-p * side).translate(0, my + 0.16, 0), L / 2, (t0 + t1) / 2), ...mat('plastik', 0.46, 0.56, 0.60)));
       for (let s = 1.5; s < L; s += 3) parts.push(paint(at(new THREE.BoxGeometry(0.12, 0.22, l + 0.04).rotateX(-p * side).translate(0, my, 0), s, (t0 + t1) / 2), ...Y));
     }
     for (const t of [0.05, w * 0.5, w - 0.05]) parts.push(paint(at(new THREE.BoxGeometry(L, 0.2, 0.12).translate(0, arc(t) - 0.02, 0), L / 2, t), ...Y));
     for (let s = 4.5; s < L; s += 9) { parts.push(paint(at(new THREE.CylinderGeometry(0.11, 0.13, 3.9, 8).translate(0, 1.95, 0), s, w * 0.5), 0.42, 0.44, 0.46)); glow.push(paint(at(new THREE.BoxGeometry(1.4, 0.05, 0.14).translate(0, 3.85, 0), s + 3, w * 0.5), 3, 2.9, 2.6)); }
   }
-  const props = new THREE.Mesh(mergeGeometries(parts), propMaterial); props.castShadow = props.receiveShadow = true;
+  const props = new THREE.Mesh(made('lakier', mergeGeometries(parts)), propMaterial); props.castShadow = props.receiveShadow = true;
   return [m, props, new THREE.Mesh(mergeGeometries(glow), lampMaterial), letters(worldUniforms)];
 }
