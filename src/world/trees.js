@@ -9,13 +9,18 @@ import { trample, GRASS_UNIFORMS } from './grass.js';
 import { leafUniforms, loadLeaves, LEAVES_GLSL } from './leaves.js';
 import { unpack } from '../data/load.js';
 import { PROP } from '../data/props.js';
+import { isBed, isLawn } from './grass.js';
+import { heroModels, heroGLSL, uHero, season, CLEAR, SHARE, AUTUMN, FALL, MOST, REACH } from './konary.js';
+import { sprigUniforms, sprigs, loadSprigs } from './pedy.js';
+import { pitMesh, PIT } from './misy.js';
 
 // Drzewa: pień z konarami i korona z kart z gałązkami (atlas rysowany w kodzie).
 // Wszystkie gatunki mają tę samą liczbę wierzchołków i leżą w jednej teksturze (wiersze = gatunek), a wierzchołek sam odczytuje swoje dane.
 // Dzięki temu kafel rysuje swoje drzewa jednym wywołaniem, niezależnie od liczby gatunków.
 // Karty są ułożone według ważności: z odległością ubywa ich po jednej, a pozostałe rosną, więc korona rzednie płynnie.
+// Do ok. 38 m karty bliskiego modelu ustępują pędom i gałązkom z konary.js. Każdy gatunek ma trzy odmiany kształtu (VARS), wspólne dla wszystkich odległości.
 // Model bliski, daleki i najdalszy to początek tej samej listy, dlatego podmiana siatki niczego nie zmienia na ekranie.
-const NEAR = 62, CARDS = 540, FAR = 104, DIST = 40, DIST_AT = 230;
+const NEAR = 62, CARDS = 540, FAR = 104, DIST = 40, DIST_AT = 230, VARS = 3;
 
 // Generator modeli jest powtarzalny. Wysokość modelu = 1, wymiary w ułamkach wysokości.
 let seed = 1;
@@ -44,7 +49,7 @@ const K = Object.fromEntries(SPECIES.map((s, i) => [s.name, i]));
 // W korze trzeci teksel to [kąt, wysokość, 0, −1], a w bryle rzucającej cień [0, 0, 0, −2].
 // Nabiegi korzeniowe: nierówne garby wokół podstawy pnia (−0,4…1), gasnące ku górze według lobe.
 const nabieg = (t) => 0.42 * Math.cos(3 * t + 0.6) + 0.33 * Math.cos(5 * t + 2.1) + 0.25 * Math.cos(2 * t + 4.0), lobe = [1, 0.62, 0.34, 0.12, 0, 0, 0, 0, 0];
-const LIMBS = 12, LOBES = 36, PER = CARDS / LOBES, BODIES = 10;
+const TRUNK = 19 * 5 + 10 * 5, LIMBS = 12, LOBES = 36, PER = CARDS / LOBES, BODIES = 10;
 class Model {
   constructor() { this.d = []; this.i = []; }
   get n() { return this.d.length / 12; }
@@ -63,15 +68,17 @@ class Model {
 const ICO = new THREE.IcosahedronGeometry(1, 0), icoP = [], icoI = [];
 for (let i = 0; i < 60; i++) { const v = V().fromBufferAttribute(ICO.attributes.position, i); let k = icoP.findIndex((q) => q.distanceTo(v) < 1e-3); if (k < 0) k = icoP.push(v) - 1; icoI.push(k); }
 
-function grow(S, order) {
-  seed = 4000 + order * 77;
+// Odmiany: ta sama lipa raz jest szersza u dołu, raz ma wyżej osadzoną i węższą koronę.
+const variety = (S, v) => (v ? { ...S, t0: S.t0 * [1, 1.14, 0.92][v], r: S.r * [1, 0.92, 1.04][v], prof: (t) => S.prof(Math.max(0, t) ** [1, 0.80, 1.22][v]), up: S.up * [1, 1.25, 0.85][v] } : S);
+function grow(S, order, v) {
+  seed = 4000 + order * 77 + v * 1009;
   const H = 1 - S.t0, m = new Model(), index = {}, bend = V(rr(-0.03, 0.03), 0, rr(-0.03, 0.03)), axis = (y) => V(bend.x * Math.sin(y * 3), y, bend.z * Math.sin(y * 3));
   const env = (p) => { const t = Math.min(1, Math.max(0, (p.y - S.t0) / H)); return Math.hypot(p.x, p.z) / (S.r * Math.max(0.12, S.prof(t))); }; // 1 = na obrysie korony
   const limbs = [], lobes = [], top = S.conifer ? 0.97 : S.t0 + H * 0.66, R = S.trunk;
   for (let i = 0; i < LIMBS; i++) {
     const t = Math.min(0.96, (i + rr(0.25, 0.75)) / LIMBS), a = i * 2.399 + rr(-0.3, 0.3), reach = S.r * S.prof(t) * rr(0.62, 0.86), y1 = S.t0 + H * (0.05 + 0.88 * t);
     const end = axis(y1).add(V(Math.cos(a) * reach, 0, Math.sin(a) * reach)), y0 = Math.max(S.t0 * 0.80 + 0.02 * i, Math.min(top * 0.96, y1 - reach * S.up - 0.02)), from = axis(y0), mid = from.clone().lerp(end, 0.5); mid.y += (S.up > 1 ? -0.10 : 0.10) * reach;
-    const at = (u) => from.clone().multiplyScalar((1 - u) ** 2).addScaledVector(mid, 2 * u * (1 - u)).addScaledVector(end, u * u);
+    const across = V(-Math.sin(a), 0, Math.cos(a)), kink = reach * (0.05 + 0.03 * Math.sin(i * 5.1 + v)), at = (u) => { const p = from.clone().multiplyScalar((1 - u) ** 2).addScaledVector(mid, 2 * u * (1 - u)).addScaledVector(end, u * u), q = Math.sin(Math.min(1, u) * 6.2832) * kink; p.addScaledVector(across, i % 2 ? q : -q); p.y += Math.sin(Math.min(1, u) * 9.4248) * kink * 0.45; return p; }; // konar nie jest równym łukiem
     limbs.push({ at, r: R * (0.62 - 0.30 * t) });
     const size = S.r * S.k * (0.75 + 0.35 * S.prof(t)), side = V(-Math.sin(a), 0, Math.cos(a));
     lobes.push({ c: end, R: size * rr(0.88, 1.2), twig: null });
@@ -81,7 +88,10 @@ function grow(S, order) {
   for (const { c } of lobes) { const e = env(c), low = inner(c.y) * 1.25, d = Math.hypot(c.x, c.z) || 1e-3; if (e > 0.82) { const k = rr(0.66, 0.98) / e; c.x *= k; c.z *= k; } else if (d < low) { c.x *= low / d; c.z *= low / d; } c.y = Math.max(c.y, S.t0 + 0.05 + H * 0.13 * (1 - Math.min(1, Math.hypot(c.x, c.z) / (S.r * 0.85)))); }
   for (const l of lobes) if (l.from) l.twig = l.from(); // konary sięgają przesuniętych kęp
   // Karty: w każdej kępie rozłożone po kuli; ważność przeplata kępy, żeby korona rzedła równomiernie.
-  const cards = [];
+  const cards = [], shade = (p, dir) => { // kierunek i zacienienie liścia według głębokości w koronie
+    const q = p.clone().sub(axis(S.t0 + H * 0.42)); q.set(q.x / S.r, q.y / (H * 0.56), q.z / S.r); const depth = Math.min(1.1, Math.max(env(p) * 0.9, q.length()));
+    return { n: q.normalize().multiplyScalar(0.62).addScaledVector(dir, 0.62).add(V(0, 0.10, 0)).normalize(), ao: (0.10 + 0.90 * THREE.MathUtils.smoothstep(depth, 0.30, 1.05)) * (0.66 + 0.34 * (0.5 + 0.5 * dir.y)) };
+  };
   for (let L = 0; L < LOBES; L++) for (let j = 0; j < PER; j++) {
     const i = L * PER + j, y = 1 - (2 * (((j * 0.7549 + L * 0.31) % 1) + 0.02)) / 1.04, a = 6.2832 * ((j * 0.5698 + L * 0.77) % 1), s = Math.sqrt(1 - y * y), dir = V(Math.cos(a) * s, y, Math.sin(a) * s); let p, plane, n, ao;
     if (S.conifer) {
@@ -110,8 +120,8 @@ function grow(S, order) {
   const ys = [0, 0.008, 0.02, 0.042, S.t0 * 0.6], rs = [1.72, 1.36, 1.15, 1.04, 0.95], up = [S.t0 * 0.58, S.t0, S.t0 + (top - S.t0) * 0.35, S.t0 + (top - S.t0) * 0.7, top];
   m.tube(ys.map(axis), rs.map((r) => r * R), 18, S.conifer || R < 0.01 ? 0.10 : 0.42); // odziomek gęściej niż reszta pnia, bo stoi na wysokości oczu
   m.tube(up.map(axis), [0.945, 0.88, 0.64, 0.38, 0.12].map((r) => r * R), 9);
-  for (const l of limbs) m.tube([0, 0.25, 0.5, 0.8, 1.14].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1, 0.78, 0.58, 0.32, 0.04].map((r) => (S.conifer ? 0 : r * l.r)), 5);
-  for (const l of lobes) if (l.twig) { const a = S.conifer ? axis(0.1) : l.twig, b = S.conifer ? a : l.c, q = a.clone().lerp(b, 0.55); q.y += 0.012; m.tube([a, q, b], [0.33, 0.22, 0.06].map((r) => (S.conifer ? 0 : r * R)), 3); }
+  for (const l of limbs) m.tube([0, 0.25, 0.5, 0.8, 1.14].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1, 0.78, 0.58, 0.32, 0.04].map((r) => (S.conifer ? 0 : r * l.r)), 6);
+  for (const l of lobes) if (l.twig) { const a = S.conifer ? axis(0.1) : l.twig, b = S.conifer ? a : l.c, q = a.clone().lerp(b, 0.55); q.y += 0.012; m.tube([a, q, b], [0.33, 0.22, 0.06].map((r) => (S.conifer ? 0 : r * R)), 4); }
   index.near = m.i; m.i = [];
   m.tube([axis(0), axis(S.t0), axis(top * 0.85)], [R * 1.12, R * 0.9, R * 0.35], 4); for (let i = 0; i < LIMBS; i += 2) m.tube([limbs[i].at(0), limbs[i].at(0.6)], S.conifer ? [0, 0] : [limbs[i].r * 0.9, limbs[i].r * 0.4], 2);
   index.wood = m.i; m.i = []; const body = m.n; m.tube([axis(0), axis(top * 0.9)], [R * 0.9, R * 0.3], 4);
@@ -121,11 +131,11 @@ function grow(S, order) {
   }
   for (let i = body; i < m.n; i++) m.d[i * 12 + 11] = -2;
   index.body = m.i;
-  return { data: m.d, index };
+  return { data: m.d, index, bones: { limbs, lobes, axis, env, shade, S } };
 }
-const GROWN = SPECIES.map(grow), VERTS = GROWN[0].data.length / 12;
+const GROWN = SPECIES.flatMap((S, k) => Array.from({ length: VARS }, (_, v) => grow(variety(S, v), k, v))), HERO = heroModels(GROWN.map((g) => g.bones)), VERTS = GROWN[0].data.length / 12;
 const modelTexture = (() => {
-  const w = VERTS, h = 3 * SPECIES.length, d = new Float32Array(w * h * 4);
+  const w = VERTS, h = 3 * GROWN.length, d = new Float32Array(w * h * 4);
   GROWN.forEach(({ data }, k) => { for (let v = 0; v < VERTS; v++) for (let q = 0; q < 3; q++) for (let c = 0; c < 4; c++) d[((3 * k + q) * w + v) * 4 + c] = data[v * 12 + q * 4 + c]; });
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t;
 })();
@@ -145,12 +155,13 @@ const READ = `
   uniform highp sampler2D tModel; uniform float uTime, uTreeK; uniform vec4 uTreeLod;
   ${arr('float', ['S_R', (s) => s.r.toFixed(3)])}
   float tHash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  // k = numer modelu: gatunek razy liczba odmian plus odmiana (mk z HEAD)
   vec4 model(int k, int row){ return texelFetch(tModel, ivec2(gl_VertexID, 3 * k + row), 0); }
   // Każdy egzemplarz ma trochę inny kształt: wybrzuszenia korony, pochylenie, kołysanie.
   vec3 shaped(vec3 p, float r, float ph, vec2 o){
     float a = ph * 6.2832, k = smoothstep(0.16, 0.5, p.y), sw = sin(uTime * 0.9 + a * 5.) + 0.5 * sin(uTime * 2.1 + a * 9.); vec2 q = p.xz / r, d = vec2(cos(a), sin(a)), e = vec2(cos(a * 7.), sin(a * 7.)); float m = dot(q, e);
     p.xz *= 1. + k * clamp(0.17 * dot(q, d) + 0.14 * (2. * m * m - dot(q, q)), -0.26, 0.26); p.y += k * 0.05 * dot(q, e.yx); p.xz += e.yx * 0.05 * p.y * p.y + vec2(0.75, 0.6) * sw * 0.0042 * p.y * p.y; return p; }`;
-const HEAD = 'int kind = int(instanceColor.x * 0.25); vec3 org = instanceMatrix[3].xyz; float ph = fract(dot(org.xz, vec2(0.1371, 0.2193)));';
+const HEAD = `int kind = int(instanceColor.x * 0.25); vec3 org = instanceMatrix[3].xyz; float ph = fract(dot(org.xz, vec2(0.1371, 0.2193))); int mk = kind * ${VARS} + min(int(fract(ph * 91.7) * ${VARS}.), ${VARS - 1});`;
 // Cień na liściach: dwie próbki zamiast kilkunastu z light.js (krawędź i tak ginie między liśćmi). Liść odwrócony od słońca też dostaje
 // cień, bo prześwieca. Kod światła bierzemy dopiero przy kompilacji, gdy light.js podmienił już fragmenty three.js.
 const LEAF_SUN = `
@@ -163,49 +174,55 @@ const LEAF_SUN = `
       return 0.5 * (kwTap(directionalShadowMap[0], a, d * 0.60, kwUp.w, vec2(0.), 0.7) + kwTap(directionalShadowMap[0], a, -d * 0.25, kwUp.w, vec2(0.), 0.7));
     }
   #endif`;
-function makeMaterial(far) {
+const FALLEN = AUTUMN(N, SPECIES.map((s) => (FALL[s.name] ? lin(FALL[s.name]) : 'vec3(-1.)'))), HG = heroGLSL(HERO, SPECIES.map((s) => s.name));
+// mode: 'far' z daleka, 'near' do ok. 62 m, 'hero' = same pędy i gałązki tuż przy graczu; wszystkie trzy mają wspólne światło i barwy.
+function makeMaterial(mode) {
+  const far = mode === 'far', hero = mode === 'hero';
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: 0.5, alphaToCoverage: true });
-  m.customProgramCacheKey = () => `tree-${far}-foto-8`;
+  m.customProgramCacheKey = () => `tree-${mode}-9`;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, texUniforms, far ? {} : leafUniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
+    Object.assign(sh.uniforms, texUniforms, season, far ? {} : { uHero, ...(hero ? { ...sprigUniforms, tHero: { value: HERO.tex } } : leafUniforms) }, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        ${READ} varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${far ? '' : `varying vec2 tFoto; uniform float uLeafIn; ${LEAVES_GLSL}`}
+        ${READ} varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${FALLEN} ${far ? '' : `${CLEAR} ${SHARE} varying vec2 tFoto; ${hero ? HG.common : `uniform float uLeafIn; ${LEAVES_GLSL}`}`}
         ${arr('vec3', ['S_TINT', (s) => lin(s.tint)])} ${arr('vec3', ['S_BARK', (s) => lin(s.bark[0])])} ${arr('vec4', ['S_UV', (s) => `vec4(${tileUV(s.tile).map((v) => v.toFixed(5)).join(', ')})`])} ${arr('float', ['S_KIND', (s) => `${s.bark[1]}.`])}`)
-      .replace('#include <beginnormal_vertex>', `${HEAD}
-        vec4 q2 = model(kind, 2), q0 = vec4(0.), q1 = vec4(0., 1., 0., 0.); float D = distance(org, cameraPosition) * uTreeK, grow = 0.; vec4 mid = viewMatrix * vec4(org + vec3(0., 0.55 * length(instanceMatrix[1].xyz), 0.), 1.); float rad = 0.62 * length(instanceMatrix[1].xyz) + 1.; vec2 lens = vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
+      .replace('#include <beginnormal_vertex>', hero ? HEAD + HG.normal : `${HEAD}
+        vec4 q2 = model(mk, 2), q0 = vec4(0.), q1 = vec4(0., 1., 0., 0.); float D = distance(org, cameraPosition) * uTreeK, grow = 0.; vec4 mid = viewMatrix * vec4(org + vec3(0., 0.55 * length(instanceMatrix[1].xyz), 0.), 1.); float rad = 0.62 * length(instanceMatrix[1].xyz) + 1.; vec2 lens = vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
         bool gone = ${far ? 'distance(org, uTreeLod.xyz) < uTreeLod.w || ' : ''}mid.z > rad || any(greaterThan(abs(mid.xy) * lens, vec2(max(-mid.z, 0.)) + rad * sqrt(1. + lens * lens))), card = q2.w > -0.5;
         if (card && !gone) { // ile kart zostaje w tej odległości i o ile rosną
           float n = ${CARDS}. * pow(${(FAR / CARDS).toFixed(4)}, clamp((D - 21.) / ${(NEAR - 8 - 21).toFixed(1)}, 0., 1.)) * pow(${(DIST / FAR).toFixed(4)}, clamp((D - 105.) / ${(DIST_AT - 8 - 105).toFixed(1)}, 0., 1.));
-          grow = clamp((n - q2.w) / (0.14 * n), 0., 1.) * pow(${CARDS}. / n, 0.45); gone = gone || grow <= 0.;
+          grow = clamp((n - q2.w) / (0.14 * n), 0., 1.) * pow(${CARDS}. / n, 0.45); ${far ? '' : `if (kind != ${K.iglak}) grow *= clamp(((1. - sprigs(D)) * 1.15 - q2.w / n) / 0.15, 0., 1.);`} gone = gone || grow <= 0. || q2.w > ${CARDS}. * (1. - 0.38 * uAutumn); // blisko karty ustępują pędom
         }
-        if (!gone) { q0 = model(kind, 0); q1 = model(kind, 1); if (card && tHash(vec2(floor(q1.w), floor(ph * 911.))) < 0.07) gone = true; } // brakujące kępy
+        if (!gone) { q0 = model(mk, 0); q1 = model(mk, 1); if (card && tHash(vec2(floor(q1.w), floor(ph * 911.))) < 0.07) gone = true; } // brakujące kępy
         vec3 objectNormal = q1.xyz;`)
-      .replace('#include <begin_vertex>', `
+      .replace('#include <begin_vertex>', `${hero ? `${HG.position} vec4 q0 = h0, q1 = h1;` : `
         vec3 size = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)), transformed = shaped(q0.xyz, S_R[kind], ph, org.xz); float hue = fract(q1.w);
-        float bough = tHash(vec2(floor(q1.w) * 1.7, floor(ph * 911.) + 3.)); // każda gałąź ma własny odcień: od chłodnego i ciemnego po żółtawy, wierzchołek jaśniejszy
+        float bough = tHash(vec2(floor(q1.w) * 1.7, floor(ph * 911.) + 3.));`} // każda gałąź ma własny odcień: od chłodnego i ciemnego po żółtawy, wierzchołek jaśniejszy
         tTint = card ? S_TINT[kind] * vec3(instanceColor.x - 4. * float(kind), instanceColor.yz) * mix(vec3(0.74, 0.86, 0.96), vec3(1.34, 1.17, 0.84), bough) * (0.88 + 0.26 * smoothstep(0.35, 0.95, q0.y)) : S_BARK[kind] * (0.85 + 0.3 * ph);
-        if (card) {
+        ${hero ? 'if (!card) tTint *= 0.82;' : `if (card) {
           int c = gl_VertexID & 3; vec4 r = S_UV[kind]; tUv = vec2(c == 0 || c == 3 ? r.x : r.z, c < 2 ? r.y : r.w); float w = sin(uTime * (2.2 + hue * 1.5) + hue * 40. + ph * 9.);
           transformed += (q2.xyz * grow * sqrt(size.y / 12.) + vec3(0.7, 1., -0.6) * w * 0.022 + vec3(0.5, 0.3, 0.4) * sin(uTime * 5. + float(c) * 1.6 + hue * 50.) * 0.010) / size;
-          float foot = transformed.y * size.y; if (kind != ${K.iglak} && foot < 2.7) transformed.y = (2.7 - (2.7 - foot) * 0.12) / size.y; // skrajnia nad chodnikiem
-        } else tUv = vec2(q2.x, q2.y * size.y);
+          float foot = transformed.y * size.y, lim = 2.7; ${far ? '' : 'lim = mix(clearAt((mat3(instanceMatrix) * vec3(transformed.x, 0., transformed.z)).xz), lim, smoothstep(48., 60., D));'} if (kind != ${K.iglak} && foot < lim) transformed.y = (lim - (lim - foot) * 0.12) / size.y; // skrajnia nad chodnikiem i jezdnią
+        } else { tUv = vec2(q2.x, q2.y * size.y);
+          ${far ? '' : `if (gl_VertexID >= ${CARDS * 4 + TRUNK} && kind != ${K.iglak} && D < 60.) { vec2 away = (mat3(instanceMatrix) * vec3(transformed.x, 0., transformed.z)).xz; float foot = transformed.y * size.y; transformed.y = mix(foot, raised(foot, clearAt(away)), smoothstep(0.35, 1.6, length(away)) * (1. - smoothstep(48., 60., D))) / size.y; }`}
+        }`}
         ${NEW_LOOK ? `if (card) { // drzewa nie są z jednej farby: każde ma własny odcień, od szarozielonego po oliwkowy i przyżółcony, a kępy w koronie różnią się między sobą
-          float own = tHash(vec2(floor(ph * 911.), 17.)), clump = tHash(vec2(floor(q1.w) * 0.7 + 5., floor(ph * 911.) + 29.)); tTint = mix(vec3(dot(tTint, vec3(0.30, 0.60, 0.10))), tTint, 0.80);
-          tTint *= mix(mix(vec3(0.86, 0.93, 1.06), vec3(1.0), smoothstep(0., 0.5, own)), vec3(1.24, 1.03, 0.76), smoothstep(0.5, 1., own)) * mix(0.72, 1.22, clump); }` : ''}
-        tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), max(0.6, (D - 20.) / 28.)); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
-      .replace('#include <project_vertex>', `#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; ${far ? '' : `{ float pole = kind == ${K.iglak} ? -1. : kind == ${K.lipa} || kind == ${K.topola} ? 0. : kind == ${K.klon} || kind == ${K.platan} || kind == ${K.kasztan} ? 1. : 2.; tFoto = vec2(uLeafIn < 0.5 || leafZone(org.xz) < 0.5 ? -2. : pole, 1. - smoothstep(30., 56., D)); if (tFoto.x > -0.5) tFine = step(fract(hue * 57.), max(0.3, (D - 20.) / 28.)); }`} if (gone) gl_Position = vec4(2., 2., 2., 1.);`);
+          float self = tHash(vec2(floor(ph * 911.), 17.)), clump = tHash(vec2(floor(${hero ? 'id * 511.' : 'q1.w'}) * 0.7 + 5., floor(ph * 911.) + 29.)); tTint = mix(vec3(dot(tTint, vec3(0.30, 0.60, 0.10))), tTint, 0.80);
+          tTint *= mix(mix(vec3(0.86, 0.93, 1.06), vec3(1.0), smoothstep(0., 0.5, self)), vec3(1.24, 1.03, 0.76), smoothstep(0.5, 1., self)) * mix(0.72, 1.22, clump); }` : ''}
+        if (card) tTint = fallen(tTint, kind, tHash(vec2(floor(ph * 911.), 17.)), bough);
+        tLeaf = vec4(${hero ? 'card ? h0.w : h2.w' : 'q0.w'}, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), max(0.6, (D - 20.) / 28.)); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\ntPos = (instanceMatrix * vec4(transformed, 1.)).xyz; ${far ? '' : hero ? 'tFoto = vec2(card ? 0. : -2., smoothstep(0.05, 0.6, share));' : `{ float pole = kind == ${K.iglak} ? -1. : kind == ${K.lipa} || kind == ${K.topola} ? 0. : kind == ${K.klon} || kind == ${K.platan} || kind == ${K.kasztan} ? 1. : 2.; tFoto = vec2(uLeafIn < 0.5 || leafZone(org.xz) < 0.5 ? -2. : pole, 1. - smoothstep(30., 56., D)); if (tFoto.x > -0.5) tFine = step(fract(hue * 57.), max(0.3, (D - 20.) / 28.)); }`} if (gone) gl_Position = vec4(2., 2., 2., 1.);`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}${far ? '' : `${TEX_GLSL} varying vec2 tFoto; uniform sampler2D tLeaves;`}`)
+      .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}${far ? '' : `${TEX_GLSL} varying vec2 tFoto; uniform sampler2D ${hero ? 'tSprig' : 'tLeaves'};`}`)
       .replace('#include <color_fragment>', `
         bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x, bump = 0.; vec2 grain = vec2(0.); vec2 au = tUv * vec2(${COLS}., ${ROWS}.), ac = floor(au), as = au - ac;
         if (tFine > 0.5) as = clamp(abs(mod(as * 2., 2.) - 1.), 0.012, 0.988); // odbicie lustrzane 2 × 2, bez szwów
-        vec4 lf; ${far ? '' : 'bool foto = tFoto.x > -0.5; if (foto) { vec2 fu = vec2((tFoto.x + as.x) / 3., as.y); lf = texture2D(tLeaves, fu, 0.6); } else'} // przy wzorcowym odcinku liście ze zdjęć (leaves.js)
+        vec4 lf; ${hero ? 'bool foto = leaf; if (leaf) lf = texture2D(tSprig, tUv, -0.35); else' : far ? '' : 'bool foto = tFoto.x > -0.5; if (foto) { vec2 fu = vec2((tFoto.x + as.x) / 3., as.y); lf = texture2D(tLeaves, fu, 0.6); } else'} // przy wzorcowym odcinku liście ze zdjęć (leaves.js)
           lf = texture2D(tFoliage, (ac + as) / vec2(${COLS}., ${ROWS}.));
         if (leaf) {
-          ${far ? '' : 'lf.a *= smoothstep(0.7, 1.8, distance(tPos, cameraPosition)); // karty tuż przy oku znikają'}
+          ${far ? '' : `lf.a *= smoothstep(${hero ? '0.30, 0.85' : '0.7, 1.8'}, distance(tPos, cameraPosition)); // karty tuż przy oku znikają`}
           vec3 fn = cross(dFdx(vViewPosition), dFdy(vViewPosition)); // karta widziana z boku zanika, zamiast rysować smugę
-          lf.a *= smoothstep(0.16, 0.46, abs(dot(normalize(fn), normalize(vViewPosition)))); if (lf.a < 0.02) discard;
+          lf.a *= smoothstep(${hero ? '0.05, 0.20' : '0.16, 0.46'}, abs(dot(normalize(fn), normalize(vViewPosition)))); if (lf.a < 0.02) discard;
           diffuseColor = vec4(tTint * (0.27 + 1.14 * lf.r), lf.a); float pale = smoothstep(0.86, 0.95, lf.g);
           diffuseColor.rgb *= mix(vec3(0.84, 0.95, 1.12), vec3(1.08, 1.02, 0.88), lf.g * 0.5 + tLeaf.y * 0.5); // liście chłodniejsze i żółtsze
 ${proba('liscie') ? '          diffuseColor.rgb *= mix(vec3(0.78, 0.88, 0.96), vec3(1.34, 1.16, 0.70), smoothstep(0.15, 0.85, lf.b * 0.6 + tLeaf.y * 0.4)); // każdy liść ma własny odcień, od ciemnej zieleni po żółtawą\n' : ''}          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.31, 0.13) * lf.r, pale * 0.75); // kwiaty lipy
@@ -249,18 +266,22 @@ ${proba('liscie') ? `          { // prześwit zależny od nachylenia liścia i j
           thru += 0.30 * under; ${far ? '' : 'if (foto) thru *= mix(1., 0.55 + 1.15 * lf.r, tFoto.y); // jasne nerwy i ciemniejsza blaszka pod słońce'}
           reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(diffuseColor.rgb) * ao * (soft * 0.5 + thru * vec3(1.15, 1.25, 0.42));
           reflectedLight.directDiffuse += directLight.color * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 18.) * 0.020 * lf.r * ao; // połysk blaszek
+          ${hero ? `{ // każda blaszka oświetlona z osobna: strona od słońca jasna, pod światło żółtozielona z ciemniejszymi brzegami
+            vec3 gf = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); gf *= sign(dot(gf, geometryViewDir) + 1e-5); gf = normalize(gf + (lf.b - 0.5) * 0.9 * normal); float s = dot(gf, directLight.direction);
+            vec3 lit = vec3(0.95 * max(s, 0.)) + vec3(1.10, 1.30, 0.34) * max(-s, 0.) * (0.45 + 0.75 * lf.r) * (1. + 0.9 * back * back);
+            reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, directLight.color * BRDF_Lambert(diffuseColor.rgb) * lit * mix(0.45, 1., ao), 0.62 * tFoto.y); }` : ''}
         }`);
   };
   return m;
 }
-const nearMaterial = makeMaterial(false), farMaterial = makeMaterial(true);
+const nearMaterial = makeMaterial('near'), farMaterial = makeMaterial('far'), heroMaterial = makeMaterial('hero');
 // Do mapy cieni trafiają tylko bryły cienia, z dziurami między liśćmi: stąd plamy światła na chodniku.
 const depthMaterial = new THREE.MeshDepthMaterial();
 depthMaterial.customProgramCacheKey = () => 'tree-shadow';
 depthMaterial.onBeforeCompile = (sh) => {
   Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tModel: { value: modelTexture }, tGrain: GRASS_UNIFORMS.tGrain });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${READ} varying vec4 dPos;`)
-    .replace('#include <begin_vertex>', `${HEAD} float type = model(kind, 2).w; bool gone = type > -1.5; vec4 q0 = vec4(0.); if (!gone) q0 = model(kind, 0); vec3 transformed = shaped(q0.xyz, S_R[kind], ph, org.xz);`)
+    .replace('#include <begin_vertex>', `${HEAD} float type = model(mk, 2).w; bool gone = type > -1.5; vec4 q0 = vec4(0.); if (!gone) q0 = model(mk, 0); vec3 transformed = shaped(q0.xyz, S_R[kind], ph, org.xz);`)
     .replace('#include <project_vertex>', '#include <project_vertex>\ndPos = vec4((instanceMatrix * vec4(transformed, 1.)).xyz, q0.w); if (gone) gl_Position = vec4(2., 2., 2., 1.);');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 dPos; uniform sampler2D tGrain;`)
     .replace('void main() {', 'void main() {\nif (dPos.w > 0.999 && textureLod(tGrain, (dPos.xz + dPos.y * vec2(0.62, 0.38)) * 0.030, 0.).r * 0.6 + textureLod(tGrain, (dPos.zx - dPos.y * vec2(0.41, 0.57)) * 0.085, 0.).r * 0.4 > 0.52) discard;');
@@ -270,10 +291,11 @@ depthMaterial.onBeforeCompile = (sh) => {
 // Pełne modele wokół kamery. Zbiór wybieramy po przejściu paru metrów; liczba i strefa zmieniają się klatkę później,
 // razem z buforem na karcie graficznej, dlatego podmiana modelu bliskiego na daleki jest niewidoczna.
 const all = { m: [], c: [] };
-let nearMesh = null, dirty = true, pending = null;
+let nearMesh = null, heroMesh = null, pits = null, dirty = true, pending = null, reachNow = REACH;
 const last = new THREE.Vector3(1e9, 0, 0);
 function refill(camera) {
-  if (pending) { nearMesh.count = pending.n; uTreeLod.value.copy(pending.zone); pending = null; }
+  if (pending) { nearMesh.count = pending.n; heroMesh.count = pending.h; pits.count = pending.p; reachNow = pending.reach; uTreeLod.value.copy(pending.zone); pending = null; }
+  const U = uHero.value, on = sprigs.ready && reach >= 0.5 ? 1 : 0; U.y += Math.max(-0.02, Math.min(0.02, on - U.y)); U.x += (reachNow - U.x) * 0.12; // pędy pojawiają się i zmieniają zasięg płynnie; w ustawieniu „proste” ich nie ma
   const e = camera.matrixWorld.elements, x = e[12], y = e[13], z = e[14];
   if (!dirty && Math.hypot(x - last.x, y - last.y, z - last.z) < 5) return;
   dirty = false; last.set(x, y, z);
@@ -285,10 +307,57 @@ function refill(camera) {
     for (let q = 0; q < 3; q++) C.array[n * 3 + q] = c[t + q];
     n++;
   }
+  // Pędy dla najbliższych drzew. Gdy w parku jest ich więcej niż MOST, zasięg maleje tak, by żadne pominięte się w nim nie znalazło.
+  const HM = heroMesh.instanceMatrix, HC = heroMesh.instanceColor, wide = REACH * reach + 6; let h = 0, p = 0;
+  for (const [d, i] of near) { if (h >= MOST || d > wide || reach < 0.5) break; if (Math.floor(c[(i / 16) * 3] / 4) === K.iglak) continue; for (let q = 0; q < 16; q++) HM.array[h * 16 + q] = m[i + q]; for (let q = 0; q < 3; q++) HC.array[h * 3 + q] = c[(i / 16) * 3 + q]; roomAt(i / 16, heroRoom.array, h * 4); h++; }
+  const rest = h >= MOST ? near.filter(([, i]) => Math.floor(c[(i / 16) * 3] / 4) !== K.iglak)[MOST]?.[0] ?? 1e3 : 1e3, target = Math.max(8, Math.min(REACH, (rest - 10.5) / reach));
+  for (let k = 0; k < n; k++) roomAt(near[k][1] / 16, nearRoom.array, k * 4);
+  for (const [d, i] of near) { if (p >= PITS || d > 58) break; if (pitAt(i / 16, pits.instanceMatrix.array, p * 16)) p++; }
+  for (const [a, size] of [[HM, h * 16], [HC, h * 3], [heroRoom, h * 4], [nearRoom, n * 4], [pits.instanceMatrix, p * 16]]) { a.clearUpdateRanges(); a.addUpdateRange(0, size); a.needsUpdate = true; }
   M.clearUpdateRanges(); C.clearUpdateRanges(); M.addUpdateRange(0, n * 16); C.addUpdateRange(0, n * 3); M.needsUpdate = C.needsUpdate = true;
-  loadLeaves(); pending = { n, zone: new THREE.Vector4(x, 0, z, Math.sqrt(Math.max(0, R * R - y * y))) };
+  loadLeaves(); loadSprigs(); pending = { n, h, p, reach: target, zone: new THREE.Vector4(x, 0, z, Math.sqrt(Math.max(0, R * R - y * y))) };
+}
+// Miejsce wokół pnia: krawędzie jezdni i torów z kafli, które już powstały. Wynik pamiętamy, dopóki nie przybędzie kafli.
+const PITS = 160, heroRoom = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), nearRoom = new THREE.InstancedBufferAttribute(new Float32Array(3600), 4), streets = new Map(), rooms = new Map();
+const cellOf = (i, j) => i * 100003 + j;
+function addStreets(tile) {
+  const add = (flat, half) => { const p = unpack(flat); for (let k = 1; k < p.length; k++) {
+    const [ax, az] = p[k - 1], [bx, bz] = p[k], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 6)); // krótkie odcinki, więc każdy leży w jednym polu 8 m
+    for (let q = 0; q < n; q++) { const s = [ax + ((bx - ax) * q) / n, az + ((bz - az) * q) / n, ax + ((bx - ax) * (q + 1)) / n, az + ((bz - az) * (q + 1)) / n, half], key = cellOf(Math.floor((s[0] + s[2]) / 16), Math.floor((s[1] + s[3]) / 16)); if (!streets.has(key)) streets.set(key, []); streets.get(key).push(s); }
+  } };
+  for (const r of tile.roads ?? []) if (!r.up) add(r.p, r.w / 200); for (const r of tile.rails ?? []) add(r, 1.4); rooms.clear();
+}
+function roomOf(t) {
+  let e = rooms.get(t); if (e) return e; const x = all.m[t * 16 + 12], z = all.m[t * 16 + 14], i = Math.floor(x / 8), j = Math.floor(z / 8), found = [];
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const [ax, az, bx, bz, half] of streets.get(cellOf(i + a, j + b)) ?? []) {
+    const ux = bx - ax, uz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))), dx = ax + ux * k - x, dz = az + uz * k - z, L = Math.hypot(dx, dz); if (L - half < 11) found.push([L - half, Math.atan2(dz, dx)]);
+  }
+  found.sort((a, b) => a[0] - b[0]); const one = found[0], two = one && found.find((f) => Math.cos(f[1] - one[1]) < 0.3); // druga jezdnia po przeciwnej stronie, np. na pasie rozdziału
+  e = [one?.[1] ?? 0, one?.[0] ?? 1e3, two?.[1] ?? 0, two?.[0] ?? 1e3]; e.pit = null; rooms.set(t, e); return e;
+}
+function roomAt(t, out, o) { const e = roomOf(t); for (let q = 0; q < 4; q++) out[o + q] = e[q]; }
+// Misa ziemi: tylko w bruku, poza jezdnią i poza placem Centralnym, gdzie drzewa mają własne kręgi i skrzynie.
+function pitAt(t, out, o) {
+  const e = roomOf(t), x = all.m[t * 16 + 12], z = all.m[t * 16 + 14];
+  if (e.pit === null) { const soft = (a, b) => isLawn(x + a, z + b) || isBed(x + a, z + b); e.pit = Math.min(e[1], e[3]) > PIT * 0.9 && Math.hypot(x - YOUNG.x, z - YOUNG.z) > YOUNG.all && !soft(0, 0) && !soft(1, 1) && !soft(-1, 1) && !soft(1, -1) && !soft(-1, -1); }
+  if (!e.pit) return false; const k = PIT * (all.m[t * 16 + 5] > 13 ? 1.2 : 1), a = e[1] < 1e2 ? e[0] : 0, s = Math.min(k, Math.min(e[1], e[3]) - 0.05), q = [Math.cos(a) * s, 0, Math.sin(a) * s, 0, 0, 1, 0, 0, -Math.sin(a) * s, 0, Math.cos(a) * s, 0, x, 0, z, 1]; for (let i = 0; i < 16; i++) out[o + i] = q[i]; return true;
+}
+// Drzewo rosnące najbliżej punktu, z kafli już zbudowanych: null albo { name, kind, x, z, h, crown, tint }; h i crown (promień) w metrach, tint liniowo razem z odcieniem egzemplarza.
+const places = new Map(); let placed = 0;
+export function treeAt(x, z, r = 6) {
+  for (; placed < all.m.length / 16; placed++) { const k = cellOf(Math.floor(all.m[placed * 16 + 12] / 8), Math.floor(all.m[placed * 16 + 14] / 8)); if (!places.has(k)) places.set(k, []); places.get(k).push(placed); }
+  let best = -1, d = r; const n = Math.ceil(r / 8), i = Math.floor(x / 8), j = Math.floor(z / 8);
+  for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const t of places.get(cellOf(i + a, j + b)) ?? []) { const q = Math.hypot(all.m[t * 16 + 12] - x, all.m[t * 16 + 14] - z); if (q < d) { d = q; best = t; } }
+  if (best < 0) return null; const m = best * 16, [cr, cg, cb] = all.c.slice(best * 3, best * 3 + 3), kind = Math.floor(cr / 4), S = SPECIES[kind], tint = new THREE.Color(S.tint); tint.r *= cr - 4 * kind; tint.g *= cg; tint.b *= cb;
+  return { name: S.name, kind, x: all.m[m + 12], z: all.m[m + 14], h: all.m[m + 5], crown: Math.hypot(all.m[m], all.m[m + 2]) * S.r, tint };
+}
+function makeHero() {
+  const m = heroMesh = new THREE.InstancedMesh(HERO.geometry, heroMaterial, MOST); m.geometry.setAttribute('aDrzewo', heroRoom); heroRoom.setUsage(THREE.DynamicDrawUsage);
+  m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  m.count = 0; m.frustumCulled = false; m.receiveShadow = true; m.name = 'drzewa tuż'; return m;
 }
 function makeNear() {
+  GEOMETRY[0].setAttribute('aDrzewo', nearRoom); nearRoom.setUsage(THREE.DynamicDrawUsage); pits = pitMesh(PITS);
   const m = nearMesh = new THREE.InstancedMesh(GEOMETRY[0], nearMaterial, 900);
   m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(2700), 3);
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -334,6 +403,7 @@ function clearance(x, z, walls) {
 
 export function buildTrees(tile, key) {
   for (let i = 0, p = tile.props ?? []; i < p.length; i += 5) if (p[i] === PROP.BENCH) trample(p[i + 1] / 100, p[i + 2] / 100, 1.35, 0.80); // wydeptane przed ławkami
+  addStreets(tile); dirty = true;
   const n = tile.trees.length / 2;
   if (!n) return null;
   seed = [...key].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
@@ -358,6 +428,6 @@ export function buildTrees(tile, key) {
   m.onBeforeShadow = (r, q, cam, light, g) => g.setDrawRange(0, BODY); m.onAfterShadow = (r, q, cam, light, g) => g.setDrawRange(BODY, Infinity);
   m.userData.lod = { get at() { return DIST_AT * reach; }, own: true, near: GEOMETRY[1], far: GEOMETRY[2] };
   group.add(m); dirty = true;
-  if (!nearMesh) group.add(makeNear());
+  if (!nearMesh) group.add(makeHero(), makeNear(), pits);
   return group;
 }
