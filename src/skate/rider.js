@@ -85,6 +85,8 @@ export const SKATER = [0.42, { woman: false, age: 0.3, tall: 1, girth: 0.97, hea
 const unit3 = (v) => { const n = Math.hypot(...v) || 1; return v.map((q) => q / n); };
 const STRAIGHT = 0.745, SOFT = 0.032, SAG = 1; // m, m, m/s: miękki wyprost nogi przy wybiciu i tempo, w jakim puszcza
 const CROSS = 0.34; // s: przeniesienie nogi nad deską
+// Tylna stopa w pierwszej chwili wchodzenia na deskę: gdy gracz wskakuje z wciśniętym W, odepchnięcie rusza, zanim powstanie poza wchodzenia.
+const START = { on: 0, fx: -0.29, fy: -TOP, fz: 0.12, fyaw: 0.05, pitch: 0 };
 export class Rider {
   constructor(scene) {
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.turn = new THREE.Group(); this.board = boardModel();
@@ -193,7 +195,7 @@ export class Rider {
     if (s.rev) { const q = Math.sin(clamp(s.rev.t / 0.34) * Math.PI), d = s.rev.dir * sg; chest[0] += d * 0.45 * q; look[0] += d * 0.4 * q; const in0 = ease(clamp(s.rev.t / 0.32)); hF = mixv(hF, [0.26, hip[1] + 0.24, -0.5], in0); hB = mixv(hB, [0.0, hip[1] + 0.3, 0.52], in0); F.z = lerp(F.z, -0.26, q); } // barki prowadzą, ciężar na przodzie
     if (wob > 0.02) { const w = wob * wob, q = Math.sin(T * 17); hF[1] += 0.3 * w * (0.6 + q); hB[1] += 0.3 * w * (0.6 - q); hF[0] += 0.15 * w * Math.cos(T * 15); hB[0] += 0.15 * w * Math.sin(T * 14); hip[0] += 0.05 * w * q; chest[2] += 0.12 * w * Math.sin(T * 13); }
     const show = this.show; if (show) this.step = null; else if (this.idle.from) { this.step = { t: this.idle.from }; this.idle.from = null; } this.idle.full = s.mongo; // z pozy z deską nad głową: krok trwa dalej
-    if ((!push && !this.step && !show) || push?.lead >= 1 && !(this.from?.u < 1)) this.from = null; if (this.step && push && !this.from && !s.mongo) this.from = { ...this.stepK, u: 0 }; // odepchnięcie w trakcie wchodzenia: tylna stopa idzie łukiem nad deską prosto z ziemi
+    if ((!push && !this.step && !show) || push?.lead >= 1 && !(this.from?.u < 1)) this.from = null; if (this.step && push && !this.from && !s.mongo) this.from = { ...(this.stepK ?? START), u: 0 }; // odepchnięcie w trakcie wchodzenia: tylna stopa idzie łukiem nad deską prosto z ziemi
     if (this.step && (this.step.t > 0.72 || push || airborne || grind || s.charging || s.v > 2)) this.step = null;
     if (this.step || show) { // wejście na deskę: postać staje przed nią od strony pięt, wchodzi przednią stopą, przenosi ciężar i dostawia tylną
       const a = show ? show.step : (this.step.t += dt), hop = (u) => Math.sin(Math.PI * clamp(u)), w = 1 - ease(clamp((a - 0.14) / (show?.go ? 0.34 : 0.46))), side = -0.27;
@@ -213,7 +215,7 @@ export class Rider {
     if (roll0 && !s.charging && !s.rev && !man && !this.step && !show) { const w = push?.W ?? 0, S = mode, m = 1 + ((push?.m ?? 1) - 1) * S.vary; this.power = (this.power ?? 1) + (m - (this.power ?? 1)) * Math.min(1, dt * 8); if (push) { const e = push.ext, g = w * this.pushing.drive; pelvis[1] += e[1] * 0.5 * g; spine[1] += e[1] * 0.3 * g; chest[1] += e[1] * 0.2 * g; look[1] += e[1] * 0.3 * g; hip[1] -= e[2] * g; for (const h of [hF, hB]) { h[1] -= (e[2] + e[1] * 0.14) * g + e[5] * w; h[2] -= (e[3] - e[5] * 0.4) * g; } } styled({ hip, pelvis, spine, chest, hF, hB }, S, T, this.power, Math.max(w, 0.6) * (1 - clamp((this.tran ?? 0) * 3)) * clamp(1 - Math.abs(slide) * 4)); } // styl jazdy
     this.out = clamp((this.out ?? 0) + (push || this.from ? dt : -dt) / 0.18); this.plant = push?.down ?? false; // kolano nogi odpychającej skręca na zewnątrz płynnie, nie w jednej klatce
  this.board1 = [F.on, K.on]; this.yawF = (s.mongo && push ? K : F).yaw; // do testów
-    if (grabbed) { // kolana pod klatkę, ciało składa się do trzymanej krawędzi; dokładne miejsce dłoni niżej, przy ramionach
+    if (grabbed && GR) { // kolana pod klatkę, ciało składa się do trzymanej krawędzi; dokładne miejsce dłoni niżej, przy ramionach
       const u = ease(clamp(s.grabT / 0.16)), h0 = [hF, hB]; hip = mixv(hip, [GR.hip[0], TOP + GR.hip[1] + 0.012 * noise(T * 2, 3), GR.hip[2]], u); pelvis = mixv(pelvis, GR.pelvis, u); spine = mixv(spine, GR.spine, u); chest = mixv(chest, GR.chest, u); look = mixv(look, GR.look, u); hF = [GR.free[0], hip[1] + GR.free[1] + 0.05 * noise(T * 2.3, 1), GR.free[2]]; hB = mixv(h0[1], hF, u); hF = mixv(h0[0], hF, u); { const o = 0.3 * Math.sin(Math.PI * u); hF[2] -= o; hB[2] += o; } // wolna ręka idzie bokiem, obok ciała
     }
     // Tułów zostaje bliżej pionu, gdy deska się pochyla (manual, rampa).
@@ -300,7 +302,7 @@ export class Rider {
   }
   // Z powrotem na deskę: B = deska, na którą gracz wszedł (dosuwa się i odwraca pod stopami), null = przywołana.
   mount(s, B) {
-    this.down = false; this.sp = new Springs(); this.off = null; this.lie = null; this.last = null; this.flipWas = null; this.bend = [{}, {}]; this.fig.mesh.visible = true; this.step = { t: 0 }; this.show = null; this.idle.reset(); this.pushing.stop(); this.back = null; if (!B) return;
+    this.down = false; this.sp = new Springs(); this.off = null; this.lie = null; this.last = null; this.flipWas = null; this.bend = [{}, {}]; this.fig.mesh.visible = true; this.step = { t: 0 }; this.stepK = this.from = null; this.reach = 0; this.show = null; this.idle.reset(); this.pushing.stop(); this.back = null; if (!B) return;
     const c = Math.cos(s.dir), d = Math.sin(s.dir), dx = B.x - s.x, dz = B.z - s.z, facing = s.body + (s.switched ? Math.PI : 0), yaw = B.dir + B.yaw - s.dir - facing; this.back = { x: dx * c - dz * d, y: B.y - s.y, z: dx * d + dz * c, yaw: yaw - Math.round(yaw / Math.PI) * Math.PI, roll: B.roll - Math.round(B.roll / (2 * Math.PI)) * 2 * Math.PI, turn: 0, t: 0 };
   }
   wheel(v, dt) { if (v !== null) this.spin = v / 0.029; else this.spin *= Math.exp(-dt * 0.9); for (const w of this.wheels) w.rotation.x -= Math.min(this.spin, 60) * dt; } // powyżej 60 rad/s koło na ekranie i tak migocze
