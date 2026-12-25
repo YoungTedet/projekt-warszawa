@@ -30,4 +30,6 @@ function jazda({ v = 0, scheme = 'gesty', goofy = false, sek = 3, pad = false, w
 const test = (nazwa, o) => { let q; try { q = jazda(o); } catch (e) { ok(false, `${nazwa}: ${e.message}`); return; } ok(!q.bad && !q.far, `${nazwa}: ${q.klatki} klatek, zła poza ${q.bad}, ciało poza deską ${q.far}`); };
 for (const scheme of ['gesty', 'proste']) for (const goofy of [false, true]) for (const v of [0, 1.5, 5]) test(`pierwsze wejście z wciśniętym W, ${scheme}, ${goofy ? 'goofy' : 'regular'}, ${v} m/s`, { v, scheme, goofy });
 test('pierwsze wejście bez klawiszy', { w: false }); test('pierwsze wejście z padem i wciśniętym A', { pad: true });
+// Pod ziemią rysuje się tylko to, co zgłosi underground.keep(): wywołanie nie może zniknąć ani trafić do komentarza (raz tak się stało i skater znikał w metrze).
+{ const kod = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').split('\n').map((l) => l.replace(/(^|\s)\/\/.*$/, '')).join('\n'); ok(/underground\.keep\(skate\.rider\.root, body\.root/.test(kod), 'skater, deska i gracz są zgłoszeni do rysowania pod ziemią'); }
 console.log(zle ? `Błędów: ${zle}` : 'Skater zostaje na desce.'); process.exit(zle ? 1 : 0);
