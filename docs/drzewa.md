@@ -24,3 +24,7 @@ Sprawdzone i niewzięte: ez-tree (Daniel Greenheck, MIT, <https://github.com/dgr
 Karty dawnego modelu ubywają w tym samym tempie, w jakim przybywa pędów. Ustawienie „Drzewa: proste” wyłącza pędy, „średnie” skraca zasięg.
 
 Jesień: `season.uAutumn.value = 1` w `konary.js`. Domyślnie 0 i nie ma jej w menu.
+
+## Sprawdzenie
+
+`npm run test:drzewa` (`scripts/drzewa-test.mjs`, ok. 0,5 s, bez grafiki) liczy w Node to samo co shader: najdłuższy odcinek gałązki i konaru, odległość od pnia, skrajnię nad chodnikiem i jezdnią, gałązki kończące się bez liści oraz wypełnienie korony piętrami i w środku (`--pietra` wypisuje szczegóły). Po zmianie `shaped()`, `clearAt()`, `raised()` lub `wavy()` w shaderze popraw odpowiedniki w teście.
