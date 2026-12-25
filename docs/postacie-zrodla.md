@@ -44,3 +44,10 @@ W zestawie nie ma żadnej starszej kobiety (przejrzane wszystkie 115 postaci). S
 
 - Rhubarb Lip Sync 1.14.0, Daniel S. Wolf, licencja MIT: <https://github.com/DanielSWolf/rhubarb-lip-sync>. Tylko narzędzie: liczy kształty ust przed grą.
 - TalkingHead, Mika Suominen, licencja MIT: <https://github.com/met4citizen/TalkingHead>. Wzięty sam pomysł na mruganie, wzrok i nastroje, bez kodu.
+
+## Skater gracza
+
+- Głowa: Male_Adult_06, dłonie i przedramiona: Male_Adult_16, obie z Microsoft Rocketbox (licencja MIT, opis wyżej). Twarz nie przedstawia żadnej prawdziwej osoby.
+- Kurtka, koszulka, bokserki, pasek, spodnie, buty, włosy i słuchawki są własne: wykroje i tekstury powstały w Blenderze i numpy. Pliki gry: `public/skaterzy/loki*`.
+- Splot tkanin (`public/skaterzy/tkaniny.webp`): Rough Linen, Denim Fabric 04, Cotton Jersey i Scuba Suede z Poly Haven (polyhaven.com), zdjęcia colormass, obróbka Rico Cilliers, licencja CC0. Pomniejszone do kafli 27 cm: normalna w kanałach RG, jasność w B.
+- Sprawdzone i niewzięte: spodnie mindfront_male_trousers_1 (Mindfront, CC BY 4.0, MakeHuman), bo są wąskie, a krój skatera ma być luźny.

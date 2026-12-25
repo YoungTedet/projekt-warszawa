@@ -7,16 +7,25 @@ import { propSolid, propEdges, PROP } from '../src/data/props.js';
 import { skinCheck } from './skora.mjs';
 import { Kerbs } from '../src/skate/kerbs.js';
 import { zagrodaSolids, toWorld, FRAME } from '../src/skate/zagroda.js';
+// Ten sam test na siatce, którą widać w grze (public/skaterzy); SKATER=stary mierzy postać startową.
+const { readFileSync } = await import('node:fs'), nowa = process.env.SKATER !== 'stary' && await import(new URL('../src/skate/wyglad.js', import.meta.url)), plik = nowa && readFileSync(new URL('../public/skaterzy/loki.bin', import.meta.url));
+let szpara = [0, '', 0], ile = 0; // największa odległość brzegu spodni od paska we wszystkich klatkach testu
+const ubierz = (r) => { if (!nowa) return r; const f = new nowa.Skater(nowa.unpack(plik.buffer.slice(plik.byteOffset, plik.byteOffset + plik.byteLength))); r.wear(f);
+  const g = f.mesh.geometry.attributes, at = (D, i) => { const p = [g.position.getX(i), g.position.getY(i), g.position.getZ(i)], q = [0, 0, 0]; let s = 0; for (let j = 0; j < 4; j++) { const w = g.aWeight.getComponent(i, j), o = g.aBone.getComponent(i, j) * 12; s += w; for (let k = 0; k < 3; k++) q[k] += w * (D[o + k * 4] * p[0] + D[o + k * 4 + 1] * p[1] + D[o + k * 4 + 2] * p[2] + D[o + k * 4 + 3]); } return q.map((v) => v / s); }, rest = f.info.pas.map(([a, b]) => Math.hypot(g.position.getX(a) - g.position.getX(b), g.position.getY(a) - g.position.getY(b), g.position.getZ(a) - g.position.getZ(b)));
+  const u = r.update.bind(r); r.update = (s, dt) => { u(s, dt); if (s.state === 'off' || !Number.isFinite(f.data[3])) return; ile++; f.info.pas.forEach(([a, b], k) => { const A = at(f.data, a), B = at(f.data, b), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]) - rest[k]; if (d > szpara[0]) szpara = [d, s.state + (s.flip ? ' ' + s.flip.type : ''), s.clock ?? 0]; }); }; return r; };
+process.on('exit', () => { if (nowa) console.log(`${szpara[0] < 0.01 && ile > 1000 ? 'OK  ' : 'BŁĄD'} pas: spodnie nie odchodzą od paska: najwyżej ${(szpara[0] * 100).toFixed(2)} cm (${szpara[1]}, ${szpara[2].toFixed(2)} s) w ${ile} klatkach`); });
 
 const base = process.argv[2] ? pathToFileURL(`${process.argv[2]}/`).href : new URL('../src/', import.meta.url).href;
-const { Rider, touchPoints } = await import(`${base}skate/rider.js`), { Skater, LEVELS } = await import(`${base}skate/skater.js`), { FLIPS } = await import(`${base}skate/tricks.js`), { solve, app } = await import(`${base}people/rig.js`), { grindPose } = await import(`${base}skate/pose.js`).catch(() => ({}));
+const { Rider, touchPoints: skrajne } = await import(`${base}skate/rider.js`), { Skater, LEVELS } = await import(`${base}skate/skater.js`), { FLIPS } = await import(`${base}skate/tricks.js`), { solve, app } = await import(`${base}people/rig.js`), { grindPose } = await import(`${base}skate/pose.js`).catch(() => ({}));
+// Nowa siatka niesie własne skrajne punkty (pakuj.py), te same, na których postać kładzie się w grze.
+const touchPoints = (m) => m.geometry.attributes.aMeta ? nowa.unpack(plik.buffer.slice(plik.byteOffset, plik.byteOffset + plik.byteLength)).info.points : skrajne(m);
 const DT = 1 / 60, DEG = Math.PI / 180, clamp1 = (v) => Math.max(-1, Math.min(1, v)), none = { fwd: 0, back: 0, side: 0, crouch: 0, gest: true }, V = (...a) => new THREE.Vector3(...a);
 const HALF = new THREE.Quaternion(0, 1, 0, 0); let failed = 0; const ok = (name, good, info = '') => { if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ${name}${info !== '' ? `: ${info}` : ''}`); };
 const BONEP = { biodra: [0, [0, 0.92, 0]], klatka: [2, [0, 1.3, 0]], głowa: [3, [0, 1.62, 0]], 'łokieć L': [6, [0, 1.125, -0.172]], 'łokieć P': [7, [0, 1.125, 0.172]], 'kolano L': [12, [0, 0.495, -0.088]], 'kolano P': [13, [0, 0.495, 0.088]], 'dłoń L': [8, [0, 0.875, -0.172]], 'dłoń P': [9, [0, 0.875, 0.172]] }; // punkty ciała w pozycji wyjściowej
 const HARD = []; for (const x of [-0.088, 0.088]) for (const z of [-0.205, 0.205]) HARD.push(V(x, -0.081, z)); for (const z of [-0.4, 0.4]) HARD.push(V(0, 0.065, z)); // spód kółek, nos i ogon w układzie deski
 
 export function play({ flick = 'ollie', id = null, v = 5, k = 1, hold = 0.5, sw = false, nollie = false, time = 2.2, level = 'normalny', plan = () => ({}), prop = null, goofy = false, bail = null, z0 = 0, x0 = 0, dir = 0, each = null, kerbs = null, mount = false } = {}) {
-  const w = new CollisionWorld({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }), ev = [], s = new Skater(w, prop ? propEdges(prop) : [], (type, d) => ev.push({ type, t: s.clock, ...d })), r = new Rider({ add() {} }), data = r.fig.data; let joints; if (prop) w.add(propSolid(prop));
+  const w = new CollisionWorld({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }), ev = [], s = new Skater(w, prop ? propEdges(prop) : [], (type, d) => ev.push({ type, t: s.clock, ...d })), r = ubierz(new Rider({ add() {} })), data = r.fig.data; let joints; if (prop) w.add(propSolid(prop));
   s.kerbs = kerbs; s.help = LEVELS[level]; s.goofy = goofy; s.place(x0, z0, dir); if (goofy) sw = !sw; s.v = v; s.switched = sw; s.clock = 0; r.fig.pose = (P) => { joints = solve(P, data); joints.hip = P.hip; for (const [n, f] of [['ballL', P.footL], ['ballR', P.footR]]) if (f?.R) joints[n] = app(f.R, [0.13, -0.085, 0]).map((v, i) => v + f.p[i]); return joints; };
   if (mount) r.mount(s, null);
   const F = []; let flicked = false;
@@ -140,7 +149,7 @@ for (const [n, , r] of down) { let low = 1, at = ''; for (const f of r.F) if (f.
 // Sylwetka na quarterze Zagrody: przysiad przed łukiem, tułów blisko pionu także po obrocie o 180°, kolana pod sobą, dłoń naprawdę na desce.
 { const w = new CollisionWorld({ minX: -500, maxX: 500, minZ: -500, maxZ: 500 }), fi = (FRAME.angle * Math.PI) / 180, B = (d, [b, q], M) => V(...[0, 4, 8].map((r) => d[b * 12 + r] * q[0] + d[b * 12 + r + 1] * q[1] + d[b * 12 + r + 2] * q[2] + d[b * 12 + r + 3])).applyMatrix4(M); zagrodaSolids().forEach((q) => w.add(q));
   const quarter = ({ goofy = false, turn = 0, grab = null, each = null } = {}) => {
-    const s = new Skater(w, [], () => {}), r = new Rider({ add() {} }), [x, z] = toWorld(-20, -7.2), F = []; let j; r.fig.pose = (P) => { j = solve(P, r.fig.data); j.hip = P.hip; return j; }; s.help = LEVELS.normalny; s.goofy = goofy; s.place(x, z, Math.atan2(-Math.cos(fi), -Math.sin(fi))); s.v = 7.2;
+    const s = new Skater(w, [], () => {}), r = ubierz(new Rider({ add() {} })), [x, z] = toWorld(-20, -7.2), F = []; let j; r.fig.pose = (P) => { j = solve(P, r.fig.data); j.hip = P.hip; return j; }; s.help = LEVELS.normalny; s.goofy = goofy; s.place(x, z, Math.atan2(-Math.cos(fi), -Math.sin(fi))); s.v = 7.2;
     for (let t = 0; t < 2.9; t += DT) {
       const up = s.state === 'air'; s.update({ ...none, side: up && Math.abs(s.body) + Math.abs(s.spin) / 5.5 < Math.PI ? turn : 0, grab: grab && up && s.vy > -1.6 ? 1 : 0, grabId: grab }, DT); r.update(s, DT); r.root.updateMatrixWorld(true); each?.(r.fig.data, s, r.fig.mesh.geometry);
       const M = r.fig.mesh.parent.matrixWorld, d = r.fig.data, hip = B(d, BONEP.biodra, M), chest = B(d, BONEP.klatka, M).sub(hip), inv = r.board.matrixWorld.clone().invert(), W = (p) => V(...p).applyMatrix4(M), feet = [W(j.footL), W(j.footR)];
@@ -167,7 +176,7 @@ for (const [reason, variant] of [['Krawężnik', 'bark'], ['Krawężnik', 'bok']
 }
 // Styk z ziemią na prawdziwej siatce: przy glebie nic nie wchodzi w podłoże, a leżące ciało naprawdę go dotyka.
 for (const [reason, variant] of [['Krawężnik', 'bark'], ['Krawężnik', 'bok'], ['Krawężnik', 'brzuch'], ['Za mocno na ogon', 'siad'], ['Za mocno na ogon', 'plecy']]) {
-  const w = new CollisionWorld({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }), s = new Skater(w, [], () => {}), r = new Rider({ add() {} }); s.help = LEVELS.normalny; s.place(0, 0, 0); s.v = 5; let low = 9, high = 0, still = 0;
+  const w = new CollisionWorld({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }), s = new Skater(w, [], () => {}), r = ubierz(new Rider({ add() {} })); s.help = LEVELS.normalny; s.place(0, 0, 0); s.v = 5; let low = 9, high = 0, still = 0;
   for (let t = 0; t < 1.5; t += DT) { if (t >= 0.3 && !s.told) { s.told = true; s.bail(reason); s.fall.variant = variant; } s.update({ ...none }, DT); r.update(s, DT); if (s.state !== 'bail') continue; let m = 9; const D = r.fig.data; r.pts.forEach((l, k) => { const up = (b, x, y, z) => D[b * 12 + 4] * x + D[b * 12 + 5] * y + D[b * 12 + 6] * z + D[b * 12 + 7]; for (const [x, y, z, k2, w] of l) m = Math.min(m, s.y + (1 - w) * up(k, x, y, z) + (w ? w * up(k2, x, y, z) : 0)); /* dwie kości z wagą, jak w shaderze */ }); low = Math.min(low, m); if (s.bailT > 0.5) high = Math.max(high, m); if (s.v < 0.05 && !still) still = s.bailT; }
   ok(`gleba ${variant}: siatka leży na ziemi`, low > -0.035 && high < 0.04, `najniżej ${cm(low)} cm, unosi się najwyżej ${cm(high)} cm, stoi po ${still.toFixed(2)} s`);
 }

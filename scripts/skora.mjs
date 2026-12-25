@@ -10,8 +10,14 @@ export function angles(D) {
 }
 
 export function skinCheck(geometry) {
-  const { position: p, aSkin: s, aMat: m } = geometry.attributes, idx = geometry.index.array, V = [], at = new Map();
-  for (let i = 0; i < p.count; i++) {
+  const { position: p, aSkin: s, aMat: m, aMeta: M, aBone: B, aWeight: Wt } = geometry.attributes, idx = geometry.index.array, V = [], at = new Map();
+  if (M) { // siatka z wyglad.js: do czterech kości na wierzchołek; ręka = skóra dłoni i nadgarstka oraz walec łokcia i przedramienia ukryty w rękawie
+    for (let i = 0; i < p.count; i++) {
+      const g = M.getX(i), k = [0, 1, 2, 3].map((j) => [B.getComponent(i, j), Wt.getComponent(i, j)]).filter((q) => q[1] > 0.004), arm = k.reduce((q, [b, w]) => q + (b >= 4 && b <= 9 ? w : 0), 0), x = p.getX(i), y = p.getY(i), z = p.getZ(i), leg = k.some(([b, w]) => b >= 10 && w > 0.1); if (g > 2 || leg || (g === 2 && k[0][0] === 3) || (g === 0 && y > 1.56)) continue;
+      at.set(i, V.length); V.push({ x, y, z, y0: y, k, kind: g === 0 ? 'szyja' : g === 1 ? 'ręka' : arm > 0.5 ? 'rękaw' : 'tułów', side: z });
+    }
+    for (const [sd, o] of [[-1, 0], [1, 1]]) for (const [y, r, w] of [[1.17, 0.047, 0.5], [1.13, 0.045, 1], [1.08, 0.043, 1], [1.02, 0.039, 1], [0.96, 0.034, 1], [0.9, 0.03, 1]]) for (let a = 0; a < 12; a++) V.push({ x: r * Math.cos(a * Math.PI / 6), y, z: sd * 0.172 + r * Math.sin(a * Math.PI / 6), y0: y, k: [[6 + o, w], [4 + o, 1 - w]], kind: 'ręka', side: sd });
+  } else for (let i = 0; i < p.count; i++) {
     const slot = s.getW(i), side = m.getY(i), hand = slot === BASE && m.getX(i) === SKIN && s.getX(i) >= 6 && s.getX(i) <= 9, neck = slot === BASE && m.getX(i) === SKIN && s.getX(i) >= 1 && s.getX(i) < 2.5, y0 = p.getY(i); if (!(slot === TEE || slot === ARMS || hand || neck)) continue;
     let x = p.getX(i), y = y0, z = p.getZ(i); if (neck) { const k = 1 - 0.1 * smooth(1.462, 1.438, y); x *= k; z *= k; } if (slot === ARMS) { const up = 0.42 * smooth(1.21, 1.28, y); x *= 1 - up; z -= (z - side) * up; y -= 0.055 * smooth(1.32, 1.42, y); }
     at.set(i, V.length); V.push({ x, y, z, y0, a: s.getX(i), b: s.getY(i), w: s.getZ(i), kind: neck ? 'szyja' : slot === TEE ? (Math.abs(side) > 0.12 ? 'rękaw' : 'tułów') : 'ręka', side });
@@ -21,7 +27,7 @@ export function skinCheck(geometry) {
   const rings = []; for (let y = 0.9; y < 1.42; y += 0.04) { const l = V.filter((v) => v.kind === 'tułów' && Math.abs(v.y - y) < 0.03); if (l.length) rings.push({ y, f: Math.max(...l.map((v) => v.x)), b: -Math.min(...l.map((v) => v.x)), w: Math.max(...l.map((v) => Math.abs(v.z))) }); }
   const P = new Float64Array(V.length * 3);
   return (D) => { // D: 16 macierzy 3×4 z solve()
-    V.forEach((v, i) => { for (let r = 0; r < 3; r++) { let q = 0; for (const [k, w] of [[v.a, 1 - v.w], [v.b, v.w]]) if (w > 0.004) { const o = k * 12 + r * 4; q += w * (D[o] * v.x + D[o + 1] * v.y + D[o + 2] * v.z + D[o + 3]); } P[i * 3 + r] = q; } });
+    V.forEach((v, i) => { for (let r = 0; r < 3; r++) { let q = 0; for (const [k, w] of v.k ?? [[v.a, 1 - v.w], [v.b, v.w]]) if (w > 0.004) { const o = k * 12 + r * 4; q += w * (D[o] * v.x + D[o + 1] * v.y + D[o + 2] * v.z + D[o + 3]); } P[i * 3 + r] = q; } });
     const out = { wejście: 0, szyja: 0, rękaw: 0, tułów: 0, ...angles(D) };
     for (const [u, v, L] of edges) { const e = Math.hypot(P[u * 3] - P[v * 3], P[u * 3 + 1] - P[v * 3 + 1], P[u * 3 + 2] - P[v * 3 + 2]) / L, k = V[u].kind; if (e > out[k]) out[k] = e; }
     // Łokieć, przedramię i dłoń (skóra poniżej rękawa) cofnięte do układu miednicy, kręgosłupa i klatki: głębokość pod powierzchnią koszulki.
