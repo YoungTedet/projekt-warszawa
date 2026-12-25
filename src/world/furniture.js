@@ -14,7 +14,7 @@ import { STYLE, cafeSet, cafeCanopy } from './ogrodek.js';
 
 const { PI, sin, cos } = Math, S2 = [-1, 1], screw = (x, y, z, axis = 'y', r = 0.008) => { const g = cyl(r, r * 1.1, 0.005, 8, 0, 0, 0); if (axis === 'x') g.rotateZ(PI / 2); if (axis === 'z') g.rotateX(PI / 2); return paint(g.translate(x, y, z), ...mat('stal', 0.45)); };
 // Para modeli: prosty i dokładny (parts.js), budowane raz.
-const cache = new Map(), pair = (key, make) => { if (!cache.has(key)) cache.set(key, [make(), hd(make)]); return cache.get(key); };
+const cache = new Map(), pair = (key, make) => { if (!cache.has(key)) { const l = [make(), hd(make)]; for (const g of l) g.name = key; cache.set(key, l); } return cache.get(key); }; // nazwy czyta scripts/sit-test.mjs
 
 // Latarnia uliczna: czarny maszt 10,5 m z krótkim wysięgnikiem i płaską oprawą LED.
 const MAST = [0.028, 0.03, 0.033], HEAD = { reach: 1.75, y: 10.42 };

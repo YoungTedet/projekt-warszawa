@@ -31,20 +31,20 @@ const CHAIR = {
   },
   wiklina() { // fotelik z technorattanu na aluminiowych nogach, z poduszką
     const f = isFine(), W = mat('wiklina', 0.16, 0.115, 0.08), W2 = mat('wiklina', 0.21, 0.155, 0.11), A = mat('ocynk', 0.42, 0.43, 0.44), T = 2.05, n = f ? 14 : 4;
-    const ring = (y, k = 1) => arc(-T, T, n, (c, s) => [0.02 + 0.215 * c * k, y, 0.255 * s * k]), out = [paint(box(0.42, 0.055, 0.44, 0.0, 0.415, 0), ...W)];
-    out.push(paint(sweep(arc(-T, T, n, (c, s) => [0.02 + 0.215 * c, 0.61 + 0.085 * Math.max(0, c), 0.255 * s]), flat(0.33, 0.02), { up: [0, 1, 0] }), ...W));
+    const ring = (y, k = 1) => arc(-T, T, n, (c, s) => [0.022 + 0.222 * c * k, y, 0.286 * s * k]), out = [paint(box(0.42, 0.055, 0.48, 0.0, 0.415, 0), ...W)];
+    out.push(paint(sweep(arc(-T, T, n, (c, s) => [0.022 + 0.222 * c, 0.61 + 0.085 * Math.max(0, c), 0.286 * s]), flat(0.33, 0.02), { up: [0, 1, 0] }), ...W));
     out.push(...[-0.17, 0.17].flatMap((z) => [paint(pipe([[-0.17, 0, z * 1.12], [-0.165, 0.40, z]], 0.013), ...A), paint(pipe([[0.21, 0, z * 1.05], [0.185, 0.40, z * 0.95]], 0.013), ...A)]));
-    out.push(paint(box(0.38, 0.04, 0.40, -0.005, 0.455, 0), ...mat('plotno', 0.55, 0.52, 0.45)));
+    out.push(paint(box(0.38, 0.04, 0.44, -0.005, 0.455, 0), ...mat('plotno', 0.55, 0.52, 0.45)));
     if (!f) return out;
-    out.push(paint(sweep(arc(-T, T, 18, (c, s) => [0.02 + 0.215 * c, 0.775 + 0.085 * Math.max(0, c), 0.255 * s]), flat(0.028, 0.036, 0.012, 3), { up: [0, 1, 0] }), ...W2), paint(sweep(ring(0.447), flat(0.02, 0.026), { up: [0, 1, 0] }), ...W2));
+    out.push(paint(sweep(arc(-T, T, 18, (c, s) => [0.022 + 0.222 * c, 0.775 + 0.085 * Math.max(0, c), 0.286 * s]), flat(0.028, 0.036, 0.012, 3), { up: [0, 1, 0] }), ...W2), paint(sweep(ring(0.447), flat(0.02, 0.026), { up: [0, 1, 0] }), ...W2));
     for (const z of [-0.15, -0.05, 0.05, 0.15]) out.push(paint(box(0.40, 0.006, 0.012, 0, 0.445, z), ...W2)); // sploty pod poduszką widać od przodu
     out.push(paint(pipe([[-0.166, 0.16, -0.18], [-0.166, 0.16, 0.18]], 0.008), ...A)); return out;
   },
   blacha() { // tłoczone metalowe krzesło z otworem w siedzisku i trzema szprychami oparcia
     const f = isFine(), C = mat('lakier', 0.16, 0.06, 0.045), out = [paint(box(0.36, 0.018, 0.36, -0.005, 0.459, 0), ...C)];
     for (const x of S) for (const z of S) out.push(paint(f ? sweep([[x * 0.205 + 0.005, 0, z * 0.205], [x * 0.155, 0.45, z * 0.155]], flat(0.034, 0.02, 0.007), { up: [z, 0, -x] }) : box(0.026, 0.45, 0.026, x * 0.18, 0.225, z * 0.18), ...C));
-    out.push(paint(f ? pipe([[0.165, 0.45, -0.165], [0.225, 0.84, -0.15], [0.225, 0.84, 0.15], [0.165, 0.45, 0.165]], 0.0125, 0.09) : pipe([[0.165, 0.45, -0.165], [0.225, 0.82, -0.14], [0.225, 0.82, 0.14], [0.165, 0.45, 0.165]], 0.0125, 0), ...C));
-    out.push(paint(sweep([[0.168, 0.45, 0], [0.212, 0.68, 0], [0.222, 0.835, 0]], flat(0.10, 0.008), { bend: 0.1, up: [0, 0, 1] }), ...C)); if (!f) return out;
+    out.push(paint(f ? pipe([[0.178, 0.45, -0.165], [0.250, 0.84, -0.15], [0.250, 0.84, 0.15], [0.178, 0.45, 0.165]], 0.0125, 0.09) : pipe([[0.178, 0.45, -0.165], [0.250, 0.82, -0.14], [0.250, 0.82, 0.14], [0.178, 0.45, 0.165]], 0.0125, 0), ...C));
+    out.push(paint(sweep([[0.180, 0.45, 0], [0.236, 0.66, 0], [0.250, 0.835, 0]], flat(0.10, 0.008), { bend: 0.1, up: [0, 0, 1] }), ...C)); if (!f) return out;
     out.push(...[-0.18, 0.18].map((z) => paint(box(0.36, 0.034, 0.012, -0.005, 0.442, z), ...C)), ...[-0.18, 0.17].map((x) => paint(box(0.012, 0.034, 0.36, x, 0.442, 0), ...C)));
     out.push(paint(pipe([[-0.19, 0.15, -0.19], [0.19, 0.17, 0.19]], 0.006), ...C), paint(pipe([[0.19, 0.15, -0.19], [-0.19, 0.17, 0.19]], 0.006), ...C), paint(cyl(0.022, 0.022, 0.0012, 20, 0, 0.4686, 0), ...mat('zwykly', 0.008)));
     for (const x of S) for (const z of S) out.push(paint(box(0.03, 0.014, 0.03, x * 0.203 + 0.005, 0.007, z * 0.203), ...mat('guma', 0.02))); return out;
