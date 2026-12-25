@@ -241,13 +241,16 @@ function stolarka(m, W, H, door, dbl, lay, col) {
   for (const k of dbl ? [-1, 1] : [1]) { const u = dbl ? door + k * 0.11 : door + dw - 0.14; m.box(u - 0.016, u + 0.016, 0.72, 1.62, a + 0.07, a + 0.10, STEEL); for (const y of [0.82, 1.52]) m.box(u - 0.01, u + 0.01, y - 0.01, y + 0.01, a, a + 0.07, STEEL); }
 }
 
+// Lakier i płótno nigdy nie są zupełnie czarne: odbijają co najmniej kilka procent światła, inaczej w cieniu witryna traci krawędzie i wygląda jak wycięta.
+const lakier = (c, least = 0.045) => { const l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; return l < least ? c.clone().addScalar((least - l) * 0.8) : c; };
+
 // s: {x, z, a, name, W, d, H, F, base, era, wall, row} – środek otworu, pół szerokości, przesunięcie drzwi, wysokość otworu i pasa nad nim, epoka i barwa ściany, row: ciąg lokali w pawilonie.
 function shopFront(mb, fine, s, names) {
   const [text, look, icon, kind0] = names[s.name], kind = kind0 === INSIDE.SERVICE && /Rozmaz|Jubiler|Lombard|Zegarmistrz|Optyk|Szewc|Krawiec/.test(text) ? INSIDE.GIFTS : kind0, [ad1, ad2, note] = shopAds(text, s.x, s.z), r = (k) => frac(Math.sin(s.x * 12.9898 + s.z * 78.233 + k * 37.719) * 43758.5453), chain = icon === ICON.TOAD, [bg0, fg0] = TINT[look], light = (c) => c.getHSL({}, THREE.SRGBColorSpace).l;
   const logo = ZNAK[text]; // sieć ze znakiem z atlasu: szyld-listwa we własnym kolorze, zawsze ten sam
   const st = chain || logo ? 0 : draw(STYLE[s.row || !s.era || s.era === 3 || s.era === 4 ? 'block' : s.era === 1 ? 'old' : 'stone'], r(1)), { W, F } = s, loose = st === 1 || st === 4, H = st === 1 ? s.H + F - 0.52 : st === 4 ? s.H + F - 0.3 : s.H, top = s.H + F, dbl = W > 1.9 && r(3) > 0.45 ? 1 : 0;
   const deep = deepAt(s.x, s.z) ? DEEP : 0; if (deep) s = { ...s, off: s.off + deep }; mb.at(s); fine.at(s); const bg = logo ? bg0 : tame(bg0, 0.78, 0.96), fg = fg0, dark = light(bg) < 0.45 ? bg : light(fg) < 0.45 ? tame(fg, 0.8) : C('#2b2d2f');
-  const frame0 = st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)], frame = deep ? frame0.clone().lerp(C('#7d8385'), 0.4) : frame0; // głębsza stolarka jest jaśniejsza, inaczej w podcieniu zlewa się w czarną plamę
+  const frame0 = lakier(st === 2 ? tame(dark, 0.7, 0.85) : chain ? FRAMES[1] : s.row ? FRAMES[Math.floor(r(4) * 3)] : FRAMES[Math.floor(r(4) * FRAMES.length)]), frame = deep ? frame0.clone().lerp(C('#7d8385'), 0.4) : frame0; // głębsza stolarka jest jaśniejsza, inaczej w podcieniu zlewa się w czarną plamę
   const lay = st === 2 ? (r(5) < 0.6 ? 2 : 4) : s.era === 1 ? [0, 1, 1, 2, 3][Math.floor(r(5) * 5)] : [0, 0, 3, 3, 5, 1][Math.floor(r(5) * 6)], door = Math.max(-W + (dbl ? 0.95 : 0.58), Math.min(W - (dbl ? 0.95 : 0.58), s.d)), seed0 = Math.floor(r(2) * 4096), seed = MARKI[text] ? posterSeed(seed0, W, door, dbl ? 0.86 : 0.48) : openSeed(seed0, logo);
   const pk = lay + 8 * kind + 64 * dbl + 128 * seed + 524288 * towarOf(text, kind0); mb.front(-W, W, 0, H, 0.035 - deep, frame, deep ? CODE.FLAT : CODE.PANE, [[W, 0], [W, H], [-W, H], [-W, 0]], [W, H, door, pk], ad1 + 128 * ad2 + 16384 * note);
   // obramienie otworu
@@ -259,7 +262,7 @@ function shopFront(mb, fine, s, names) {
   const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B, id) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B, id); };
   const shift = r(7) < 0.6 ? 0 : Math.max(0, W - tw(F * 0.92) * wide / 2 - 0.15) * (r(7) < 0.8 ? -1 : 1);
   if (st === 0 || st === 2 || st === 3) {
-    const plate = st === 2 ? frame : st === 3 ? (r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = logo ? 0.3 : st === 0 && lit > 0.8 ? 0.45 : 0;
+    const plate = st === 2 ? frame : st === 3 ? lakier(r(8) < 0.7 ? FRAMES[Math.floor(r(9) * 3)] : wall.clone().multiplyScalar(0.45)) : bg, ink = st === 2 ? CREAM : st === 3 ? (light(fg) > 0.55 ? fg : WHITE) : fg, E = W + (st === 2 ? T : 0.05), glow = logo ? 0.3 : st === 0 && lit > 0.8 ? 0.45 : 0;
     mb.box(-E, E, s.H, top, 0, st === 2 ? 0.16 : 0.12, plate, [glow, 0, 0, 0]); const tall = /ccc|slon/.test(logo) ? 4 : 5, zw = Math.min(W, (F - 0.03) * tall / 2);
     if (logo) mb.text(-zw, zw, s.H + F / 2 - zw / tall, s.H + F / 2 + zw / tall, 0.128, plate, fotoCrop(logo, tall), CODE.FOTO, [0.3, 0, 0, 0]);
     else put(mb, shift, s.H + F / 2, F * 0.92, st === 2 ? 0.168 : 0.128, plate, CODE.PLATE, [st === 2 ? lit * 0.4 : Math.max(0.5, lit), pack(ink), glow, 0]);
@@ -273,7 +276,7 @@ function shopFront(mb, fine, s, names) {
   } else if (st === 5) { const w = Math.min(W, tw(F) * wide / 2 + 0.12); mb.box(-W - 0.05, W + 0.05, s.H, s.H + 0.09, 0, 0.09, frame); mb.box(-w, w, s.H + 0.06, top, 0, 0.24, bg, [0.7, 0, 0, 0]); mb.text(-w, w, s.H + 0.06, top, 0.247, bg, [uv[0] + (uv[2] - uv[0]) * (0.5 - wide / 2), uv[1], uv[0] + (uv[2] - uv[0]) * (0.5 + wide / 2), uv[3]], CODE.PLATE, [1.1, pack(fg), 0.7, 0]); }
   // markiza: skośne płótno i frędzla z nazwą
   if (st === 4 || (kind === INSIDE.CAFE && st !== 5 && r(10) < 0.42) || (kind !== INSIDE.SERVICE && !chain && s.era === 1 && r(10) < 0.10)) {
-    const y = st === 4 ? H + 0.05 : s.H - 0.02, out = 1.15 + 0.35 * r(11), dn = 0.42 + 0.2 * r(12), v = 0.20, E = W + 0.03, cloth = st === 4 ? tame(dark, 0.75) : CLOTH[Math.floor(r(13) * CLOTH.length)], two = r(14) < 0.45 && st !== 4, k = E * 2 / 0.44, b = two ? [0.62, 0.59, 0.50, 0] : [cloth.r, cloth.g, cloth.b, 0], q = [[E, y - dn, out], [E, y, 0.1], [-E, y, 0.1], [-E, y - dn, out]], sl = Math.hypot(out, dn), un = [[k, 0], [k, 1], [0, 1], [0, 0]];
+    const y = st === 4 ? H + 0.05 : s.H - 0.02, out = 1.15 + 0.35 * r(11), dn = 0.42 + 0.2 * r(12), v = 0.20, E = W + 0.03, cloth = st === 4 ? lakier(tame(dark, 0.75), 0.075) : CLOTH[Math.floor(r(13) * CLOTH.length)], two = r(14) < 0.45 && st !== 4, k = E * 2 / 0.44, b = two ? [0.62, 0.59, 0.50, 0] : [cloth.r, cloth.g, cloth.b, 0], q = [[E, y - dn, out], [E, y, 0.1], [-E, y, 0.1], [-E, y - dn, out]], sl = Math.hypot(out, dn), un = [[k, 0], [k, 1], [0, 1], [0, 0]];
     // Płótno zwisa między krokwiami i napina się przy brzegach, falbana jest wycięta w ząbki; jedno i drugie rusza się na wietrze (vertex shader).
     const bays = Math.max(2, Math.round(E * 2 / 1.1)), pt = (k, t) => { const f = k * bays, bow = 4 * (f % 1) * (1 - (f % 1)); return [E - 2 * E * k, y - dn * t - 0.028 * bow * Math.sin(Math.PI * Math.min(1, t * 1.15)) - 0.02 * Math.sin(Math.PI * t), 0.1 + (out - 0.1) * t]; }, teeth = Math.max(4, Math.round(E * 2 / 0.22)), soft = st === 4 ? 0.35 : 1;
     mb.sheet(bays * 6, 5, pt, cloth, CODE.STRIPES, (h, t) => [k * (1 - h), 1 - t], b, (h, t) => 0.35 * soft * Math.sin(Math.PI * t));
