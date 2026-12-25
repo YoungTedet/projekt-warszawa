@@ -8,6 +8,7 @@ import { yardSolids } from './podworka.js';
 import { distToSegment, inRing, inPolygon, bounds } from '../geo/polygon.js';
 import { zagrodaSolids, hasZagroda } from '../skate/zagroda.js';
 import { patelniaSolids, hasPatelnia } from '../landmarks/patelnia.js';
+import { Przejscia } from './przejscia.js';
 
 const P = PROP, RAIL = 1.45, MARGIN = 0.06; // połowa skrajni tramwaju; zapas przy stawianiu, żeby zaokrąglenie do centymetrów nie psuło testu
 // Obrys rysowanego modelu w jego osiach: [od u, do u, od v, do v]; L = długość z danych. Obrys kolizji bywa mniejszy (wiata to tylko tylna ściana).
@@ -24,6 +25,8 @@ const FIXED = (k, L) => k === P.METRO || k === P.UNDERPASS || k === P.LEDGE || k
 // Kto wybiera miejsce pierwszy i jak daleko (w metrach) może się odsunąć. Stojaki w rzędzie się nie przesuwają: zły wypada z rzędu.
 const ORDER = [[P.SIGNAL, 1.6], [P.PEDSIG, 1.2], ['poles', 0], [P.SHELTER, 7], [P.BOARD, 2], ['lamps', 2], [P.KIOSK, 6], [P.LOCKER, 5], ['signs', 1.5], ['plates', 1.5], [P.COLUMN, 3], [P.TOTEM, 2], [P.BILLBOARD, 4], [P.CABINET, 1.5], [P.HYDRANT, 1.5],
   [P.RACK, 0], [P.RENTAL, 0], [P.POST, 2], [P.BENCH, 3], [P.PLANTER, 1.5], ['parkLamps', 2], [P.BIN, 1.5], [P.BOLLARD, 0.3], [P.CAFE, 1.2], [P.ASIGN, 0.6], [P.SCOOTER, 0]];
+// Meble, które nie mogą stać w pasie przejścia (przejscia.js), i jak daleko wolno je wtedy odsunąć. Znaki, sygnalizatory, słupki, wiaty i zejścia mają swoje miejsce przy ruchu.
+const LANE = { [P.BENCH]: 9, [P.BIN]: 5, [P.PLANTER]: 4, [P.COLUMN]: 5, [P.KIOSK]: 6, [P.LOCKER]: 6, [P.CABINET]: 5, [P.HYDRANT]: 4, [P.BILLBOARD]: 5, [P.POST]: 4, [P.TOTEM]: 4, [P.ASIGN]: 3, [P.SCOOTER]: 4, [P.RACK]: 5, [P.RENTAL]: 5, lamps: 5, parkLamps: 5 };
 export const NAME = { ...Object.fromEntries(Object.entries(P).map(([k, v]) => [v, k.toLowerCase()])), lamps: 'latarnia', parkLamps: 'latarnia parkowa', signs: 'znak', plates: 'tablica ulicy', poles: 'słup trakcji', cars: 'auto' };
 
 // ---------- geometria: prostokąt { x, z, c, s, f: [u0, u1, v0, v1] } wobec odcinka i wielokąta ----------
@@ -77,6 +80,11 @@ function things(city) {
 }
 const foot = (o) => (typeof o.k === 'string' ? [-POST[o.k], POST[o.k], -POST[o.k], POST[o.k]] : FOOT[o.k](o.L / 100));
 const onAsphalt = (o) => (o.k === 'lamps' || o.k === 'parkLamps' || o.k === P.BOLLARD || o.k === P.RACK || FIXED(o.k, o.L)) ? (why) => why === 'parking' : null; // latarnie, słupki i stojaki rowerowe bywają na parkingach
+const ROW = (k) => k === P.RACK || k === P.RENTAL;
+// Ławka za ławką: równoległe, jedna zasłania drugiej widok albo plecy; oparcia do siebie są w porządku.
+const behind = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; if (Math.abs(dx) > 3 || Math.abs(dz) > 3 || Math.abs(Math.sin(a.a - b.a)) > 0.35) return false; const c = Math.cos(a.a), s = Math.sin(a.a), u = Math.abs(dx * c + dz * s), v = -dx * s + dz * c; return u < (a.L + b.L) / 333 && Math.abs(v) < 2.4 && !(Math.cos(a.a - b.a) < 0 && v < 0); };
+const stacked = (a, b) => behind(a, b) || behind(b, a);
+const tight = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; return Math.hypot(dx, dz) < (a.L + b.L) / 200 + 0.2; };
 const carRing = (t, i) => carSolid(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000).rings;
 
 // ---------- słupy trakcji co 34 m, przesuwane wzdłuż toru albo dalej od niego (dłuższy wysięgnik), gdy miejsce jest zajęte: x, z, kąt, odległość od osi ----------
@@ -106,16 +114,37 @@ function pushShelters(city, g, report) {
   }
 }
 
+// Stojaki rowerowe w rzędzie odsuwa się z przejścia całym rzędem, a dopiero potem pojedynczo sprawdza.
+const line = (l) => { const out = []; for (const o of l) { const p = out.at(-1)?.at(-1); if (p && Math.abs(p.a - o.a) < 0.01 && Math.hypot(p.x - o.x, p.z - o.z) < 1.1) out.at(-1).push(o); else out.push([o]); } return out; };
+
 export function settle(city) {
   const T = city.tileSize, g = new Ground(city), report = { moved: 0, dropped: 0, cars: 0, by: {} }, note = (o, why) => { const k = `${NAME[o.k]}: ${why}`; report.by[k] = (report.by[k] ?? 0) + 1; };
   pushShelters(city, g, report); plantPoles(city, g); const all = things(city), kinds = new Map(); for (const o of all) { const k = FIXED(o.k, o.L) ? 'fixed' : o.k; if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(o); }
   const keep = [], add = (o) => { keep.push(o); g.solid([ringOf(rect(o.x, o.z, o.a, foot(o)))], NAME[o.k]); };
   for (const o of kinds.get('fixed') ?? []) add(o);
   for (const t of Object.values(city.tiles)) { const cars = []; for (let i = 0; i < (t.cars?.length ?? 0); i += 3) { const r = carRing(t, i), q = rect(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000, [-2.15, 2.15, -0.9, 0.9]); if (g.hit(q, (w) => /jezdnia|droga|krawężnik|parking/.test(w))) { report.cars++; continue; } cars.push(...t.cars.slice(i, i + 3)); g.solid(r, 'auto'); } t.cars = cars; }
-  for (const [k, reach] of ORDER) for (const o of kinds.get(k) ?? []) {
-    const f = foot(o), skip = onAsphalt(o), why = k === 'poles' ? null : g.hit(rect(o.x, o.z, o.a, f), skip); if (!why) { add(o); continue; }
-    let done = false; for (let d = 0.1; !done && d <= reach; d += d < 1 ? 0.1 : 0.25) for (let i = 0; i < 16; i++) { const w = o.a + (i * Math.PI) / 8, x = o.x + Math.cos(w) * d, z = o.z + Math.sin(w) * d; if (g.hit(rect(x, z, o.a, f, MARGIN), skip)) continue; o.x = x; o.z = z; o.v = o.v.slice(); const at = typeof k === 'string' ? 0 : 1; o.v[at] = Math.round(x * 100); o.v[at + 1] = Math.round(z * 100); done = true; break; }
-    note(o, why); if (done) { report.moved++; add(o); } else report.dropped++;
+  const lanes = new Przejscia(city), inLane = (o, x, z, a, f) => o.k in LANE && !o.cel && lanes.hit(x, z, ringOf(rect(x, z, a, f))) !== null, benches = [];
+  const move = (o, x, z, a = o.a) => { o.x = Math.round(x * 100) / 100; o.z = Math.round(z * 100) / 100; o.v = o.v.slice(); const at = typeof o.k === 'string' ? 0 : 1; o.v[at] = Math.round(x * 100); o.v[at + 1] = Math.round(z * 100); if (a !== o.a) { o.v[3] = Math.round(a * 1000); o.a = o.v[3] / 1000; } };
+  for (const o of all) o.cel = o.k in LANE && lanes.celowe(o.x, o.z) !== null;
+  for (const [k, reach] of ORDER) {
+    let list = kinds.get(k) ?? [];
+    if (ROW(k)) for (const row of line(list)) {
+      if (!row.some((o) => inLane(o, o.x, o.z, o.a, foot(o)))) continue;
+      find: for (let d = 0.25; d <= LANE[k]; d += 0.25) for (let i = 0; i < 16; i++) { const w = row[0].a + (i * Math.PI) / 8, dx = Math.cos(w) * d, dz = Math.sin(w) * d; if (row.some((o) => g.hit(rect(o.x + dx, o.z + dz, o.a, foot(o), MARGIN), onAsphalt(o)) || inLane(o, o.x + dx, o.z + dz, o.a, foot(o)))) continue; for (const o of row) move(o, o.x + dx, o.z + dz); report.moved += row.length; note(row[0], 'przejście (rząd)'); break find; }
+    }
+    if (k === P.BENCH) { const ok = [], bad = []; for (const o of list) (g.hit(rect(o.x, o.z, o.a, foot(o)), onAsphalt(o)) || inLane(o, o.x, o.z, o.a, foot(o)) ? bad : ok).push(o); list = [...ok.filter((o) => o.cel), ...ok.filter((o) => !o.cel), ...bad]; } // najpierw te, które stoją dobrze
+    for (const o of list) {
+      const f = foot(o), skip = onAsphalt(o), lane = inLane(o, o.x, o.z, o.a, f), pile = k === P.BENCH && !o.cel && benches.some((b) => stacked(b, o)), why = k === 'poles' ? null : g.hit(rect(o.x, o.z, o.a, f), skip) ?? (lane ? 'przejście' : pile ? 'ławka przed ławką' : null);
+      if (!why) { add(o); if (k === P.BENCH) benches.push(o); continue; }
+      let done = false; if (k === P.BENCH && (lane || pile)) { // przy krawędzi alejki, z miejscem na nogi
+        const l = [f[0], f[1], f[2], 0.75], q = lanes.brzeg(o.x, o.z, f[3], LANE[k]).find((c) => !lanes.celowe(c.x, c.z) && !benches.some((b) => tight(b, { ...c, L: o.L }) || stacked(b, { ...c, L: o.L })) && !g.hit(rect(c.x, c.z, c.a, l, MARGIN)) && !inLane(o, c.x, c.z, c.a, f)); if (q) { move(o, q.x, q.z, q.a); done = true; }
+      }
+      if (k === P.BIN && lane) for (const b of benches.filter((q) => Math.hypot(q.x - o.x, q.z - o.z) < 4.5).sort((p, q) => Math.hypot(p.x - o.x, p.z - o.z) - Math.hypot(q.x - o.x, q.z - o.z))) for (const e of [1, -1]) { // kosz przy końcu ławki
+        const u = e * (b.L / 200 + 0.5), x = b.x + Math.cos(b.a) * u, z = b.z + Math.sin(b.a) * u; if (done || g.hit(rect(x, z, b.a, f, MARGIN)) || inLane(o, x, z, b.a, f)) continue; move(o, x, z, b.a); done = true;
+      }
+      const far = lane ? LANE[k] : reach; if (k !== P.BENCH || !(lane || pile)) for (let d = 0.1; !done && d <= far; d += d < 1 ? 0.1 : 0.25) for (let i = 0; i < 16; i++) { const w = o.a + (i * Math.PI) / 8, x = o.x + Math.cos(w) * d, z = o.z + Math.sin(w) * d; if (g.hit(rect(x, z, o.a, f, MARGIN), skip) || inLane(o, x, z, o.a, f) || (k === P.BENCH && !o.cel && benches.some((b) => stacked(b, { x, z, a: o.a, L: o.L })))) continue; move(o, x, z); done = true; break; }
+      note(o, why); if (done) { report.moved++; add(o); if (k === P.BENCH) benches.push(o); } else report.dropped++;
+    }
   }
   for (const t of Object.values(city.tiles)) { t.props = []; for (const k of Object.keys(POST)) t[k] = []; }
   const kept = new Set(keep); for (const o of all) if (kept.has(o)) { const t = city.tiles[`${Math.floor(o.x / T)},${Math.floor(o.z / T)}`] ?? o.t; t[typeof o.k === 'string' ? o.k : 'props'].push(...o.v); }
@@ -130,5 +159,15 @@ export function clashes(city) {
   for (const { b, o } of shelters(city)) { const why = g.hit(shove(o, -0.01), (w) => !BAD(w)); if (why) out.push({ what: `wiata z OSM ${b.id}`, why, x: Math.round(o.x), z: Math.round(o.z) }); }
   const pairs = new Ground({ bounds: city.bounds, tiles: {} }); // dwa biegi jednego wejścia do metra stykają się celowo
   done.forEach(([o, f]) => { const r = rect(o.x, o.z, o.a, f, -0.01), why = pairs.hit(r, (w) => o.k === P.METRO && w === 'metro'); if (why) out.push({ what: NAME[o.k], why, x: +o.x.toFixed(1), z: +o.z.toFixed(1) }); pairs.solid([ringOf(rect(o.x, o.z, o.a, f))], NAME[o.k]); });
+  return out;
+}
+
+// Meble w pasie przejścia i ławki ustawione jedna za drugą: { zle, celowe }; `celowe` to miejsca urządzone ręcznie, których reguła nie rusza.
+export function blocked(city) {
+  const lanes = new Przejscia(city), out = { zle: [], celowe: [] }, benches = [];
+  for (const o of things(city)) {
+    if (!(o.k in LANE) || FIXED(o.k, o.L)) continue; const w = lanes.hit(o.x, o.z, ringOf(rect(o.x, o.z, o.a, foot(o))), 0.05), cel = lanes.celowe(o.x, o.z), pile = o.k === P.BENCH && !cel && benches.some((b) => stacked(b, o)); if (o.k === P.BENCH && !cel) benches.push(o);
+    if (w || pile) (cel ? out.celowe : out.zle).push({ what: NAME[o.k], why: cel ?? (w ? `przejście ${w.deep.toFixed(2)} m` : 'ławka przed ławką'), x: +o.x.toFixed(1), z: +o.z.toFixed(1) });
+  }
   return out;
 }

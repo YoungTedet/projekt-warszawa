@@ -9,11 +9,11 @@ import { worldUniforms } from './shared.js';
 // Kolumny: warstwa tekstury, siła jasności, wypukłość, gładkość 0…1, odbicie na wprost (0,04 farba i plastik, 0,3–0,5 goły metal).
 const small = (name) => MALE[name] ?? -1, big = (name) => -2 - TEX[name]; // ujemne od −2 w dół: warstwa wspólna z ulicą i ścianami, −1: brak pliku
 const KINDS = {
-  zwykly:    [small('metal-malowany'), 0.80, 0.10, 0.30, 0.03],
-  lakier:    [small('metal-malowany'), 1.50, 0.30, 0.55, 0.04],
+  zwykly:    [small('metal-malowany'), 1.10, 0.15, 0.30, 0.03],
+  lakier:    [small('metal-malowany'), 1.90, 0.40, 0.55, 0.04],
   stal:      [small('stal'), 1.40, 0.20, 0.72, 0.34],
-  ocynk:     [small('ocynk'), 1.20, 0.15, 0.50, 0.22],
-  zeliwo:    [small('zeliwo'), 1.20, 0.50, 0.42, 0.05],
+  ocynk:     [small('ocynk'), 1.60, 0.20, 0.50, 0.22],
+  zeliwo:    [small('zeliwo'), 1.50, 0.60, 0.42, 0.05],
   rdza:      [small('rdza'), 1.00, 0.50, 0.10, 0.03],
   plastik:   [small('plastik'), 1.30, 0.30, 0.45, 0.04],
   guma:      [small('guma'), 0.80, 0.40, 0.15, 0.03],
@@ -43,6 +43,8 @@ export const mat = (name, r, g = r, b = r) => {
   return [-(ID[name] * 4 + r), g, b];
 };
 export const matColor = (name, ...c) => new THREE.Color(...mat(name, ...c));
+// Część, której nie barwi instanceColor (np. koła przy barwionej ramie): bit 9 kodu.
+export const staly = ([r, g, b]) => [(r < 0 ? r : -r) - 4 * 512, g, b];
 export const shade = ([r, g, b], k) => [r < 0 ? 4 * Math.ceil(r / 4) - plain(r) * k : r * k, g * k, b * k]; // ta sama powierzchnia, jaśniejsza lub ciemniejsza
 export const plain = (r) => (r < 0 ? -r - 4 * Math.floor(-r / 4) : r); // sama barwa, dla kodu czytającego kolory poza shaderem
 
@@ -69,13 +71,13 @@ const VERT = `#include <color_vertex>
     #endif
     if (color.r < 0.) { vColor.r = -color.r - code * 4.;
       #ifdef USE_INSTANCING_COLOR
-        vColor.r *= instanceColor.r;
+        if (code > 511.5) vColor.gb = color.gb; else vColor.r *= instanceColor.r;
       #endif
     } }`;
 // Tekstura leży na ścianach pionowych wzdłuż ich własnego kierunku, a na poziomych w osiach x i z. Kierunek na obłych przedmiotach zmienia się co 1/16 obrotu,
 // więc wystarcza jeden odczyt, a wzór nigdzie się nie rozciąga.
 const COLOR = `#include <color_fragment>
-  { vec3 dx = dFdx(oP), dy = dFdy(oP); float px = max(length(dx), length(dy)), on = texOn() * maleOn(); int code = int(oK + 0.5), id = code & 31, axis = (code >> 5) & 3, lot = code >> 7; vec4 S = O_S[id];
+  { vec3 dx = dFdx(oP), dy = dFdy(oP); float px = max(length(dx), length(dy)), on = texOn() * maleOn(); int code = int(oK + 0.5), id = code & 31, axis = (code >> 5) & 3, lot = (code >> 7) & 3; vec4 S = O_S[id];
     oSmooth = S.z; oBare = S.w; float k = 1. + (nVal(oP.xz * 1.7 + oP.y * 1.3) - 0.5) * 0.10 * (1. - smoothstep(0.1, 0.4, px));
     if (on > 0. && px < 0.30 && O_L[id] != -1) {
       vec3 T = vec3(1., 0., 0.), B = vec3(0., 0., 1.);
@@ -85,6 +87,9 @@ const COLOR = `#include <color_fragment>
       vec4 t = O_L[id] >= 0 ? maleAt(O_L[id], uv, shift, gx, gy) : texAt(-2 - O_L[id], uv, shift, gx, gy);
       float near = 1. - smoothstep(0.10, 0.30, px); k *= mix(1., t.x, S.x * on * near); oSmooth *= mix(1., clamp(1.55 - 1.1 * t.w, 0.35, 1.5), on);
       if (code > 31 && (id == ${ID.drewno} || id == ${ID.olejne})) k *= 0.84 + 0.30 * fract(float(lot) * 0.37 + 0.2);
+      if ((id >= ${ID.lakier} && id <= ${ID.guma}) || id == ${ID.blacha}) { // kurz i zacieki: ciemną farbę rozjaśniają, jasną przyciemniają
+        float side = axis == 2 ? uv.y : uv.x, run = abs(oN.y) < 0.7071 ? smoothstep(0.50, 0.95, nVal(vec2(side * 16. + 3., oP.y * 1.3))) * smoothstep(0.25, 0.75, nVal(vec2(side * 2.7, oP.y * 2.1 + 5.))) : 0.8 * nVal(oP.xz * 5.);
+        float spot = smoothstep(0.55, 0.85, nVal(uv * 6.3 + 9.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.25, 0.22), on * near * (0.24 * run + 0.12 * spot)); }
       if (uTex > 1.5 && px < 0.02) { vec3 n = normalize(vNormal), pu = dFdx(-vViewPosition), pv = dFdy(-vViewPosition), ru = cross(pv, n), rv = cross(n, pu); float det = dot(pu, ru);
         if (abs(det) > 1e-12) kwBump = ((dot(t.yz, gx) * ru + dot(t.yz, gy) * rv) / det) * mat3(viewMatrix) * S.y * on * (1. - smoothstep(0.004, 0.02, px)); }
     }

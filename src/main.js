@@ -108,7 +108,7 @@ stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem
 skate.menu.extend('Ustawienia', () => sound.settings()); // suwaki głośności: src/audio/mixer.js
 let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (captions ? captions.items() : [])); // głosy: docs/glosy.md
 goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
-if (q.has('pora')) sky.set(Math.max(0, TIMES.findIndex((t) => t.id === q.get('pora'))));
+sky.set(Math.max(0, TIMES.findIndex((t) => t.id === (q.get('pora') ?? 'golden')))); // zaczynamy o złotej godzinie
 hud.setTime(sky.current.label);
 hud.help(!q.has('x') && !q.has('deska'));
 if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
