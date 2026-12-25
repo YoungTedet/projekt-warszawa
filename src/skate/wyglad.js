@@ -17,7 +17,8 @@ const VERT = `attribute vec4 aBone, aWeight, aMeta; attribute vec3 aHalf, aFist;
     if (szmata) { float L = p.z < 0. ? 0. : 1., q = p.z < 0. ? -1. : 1.;
       if (aMeta.y > 1.5 && aMeta.y < 2.5) { vFa = zgiecie(10. + L, 12. + L, p, vec3(0., .495, .088 * q), .105, -1.); vFb = zgiecie(0., 10. + L, p, vec3(0., .875, .088 * q), .075, -1.); }
       else if (aBone.x > 3.5) vFa = zgiecie(4. + L, 6. + L, p, vec3(0., 1.125, .172 * q), .095, -1.); else vFa = zgiecie(0., 2., p, vec3(0., 1.06, 0.), .085, 1.);
-      p += aFist * .005 * (vFa.x * max(vFa.y, 0.) + vFb.x * max(vFb.y, 0.)); } // ściśnięty materiał wybrzusza się po wewnętrznej stronie vMapa = uv; vMeta = aMeta.xyz; vKol = vec4(aCol.rgb * 1.4, min(1., aCol.a * 1.4));
+      p += aFist * .005 * (vFa.x * max(vFa.y, 0.) + vFb.x * max(vFb.y, 0.)); } // ściśnięty materiał wybrzusza się po wewnętrznej stronie
+    vMapa = uv; vMeta = aMeta.xyz; vKol = vec4(aCol.rgb * 1.4, min(1., aCol.a * 1.4));
     if (aMeta.x > 3.5) { int i = int(aMeta.y + .5); vec3 c = uKabel[i], d = normalize(uKabel[min(i + 1, ${PUNKTY - 1})] - uKabel[max(i - 1, 0)] + vec3(1e-5)), s = normalize(cross(d, abs(d.x) < .8 ? vec3(1., 0., 0.) : vec3(0., 0., 1.))), t = cross(d, s); sN = s * cos(aMeta.z * 1.0472) + t * sin(aMeta.z * 1.0472); return (c + sN * aWeight.x * .012) * uTall; }
     if (aMeta.x > .5 && aMeta.x < 1.5) { float f = aBone.x == 8. || aBone.x == 6. ? uFist.x : uFist.y; p += f < .5 ? aHalf * f * 2. : mix(aHalf, aFist, f * 2. - 1.); }
     vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); for (int i = 0; i < 4; i++) { float w = aWeight[i], x = aBone[i] * 3.; if (w < .004) continue; a += w * bx(x); b += w * bx(x + 1.); c += w * bx(x + 2.); }
