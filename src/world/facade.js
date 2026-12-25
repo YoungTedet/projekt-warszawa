@@ -4,6 +4,7 @@ import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
 import { TEX, TEX_GLSL, texUniforms } from './textures.js';
 import { FOTO_GLSL, fotoUniforms } from './grafiki.js';
 import { ATLAS2, GRID, TOWARY } from '../data/grafiki.js';
+import { NEW_LOOK } from '../look.js';
 
 // Towar w lokalach bez witryny z shopfront.js: zdjęcia z drugiego atlasu (3,3 × 2,2 m), dobrane do rodzaju wnętrza. Zanim atlas dojdzie (uTowar = 0), widać ciemne regały.
 const G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
@@ -165,6 +166,7 @@ const COMMON = `
     if (door) { W = dw; S = -0.2; H = min(0.86, (era < 1.5 && !yard ? 3.0 : 2.45) / M.y); rec = era < 1.5 ? 0.35 : 0.16; }
     W = min(W, M.x - 0.36); vec2 a = vec2(W * 0.5, (H - S) * M.y * 0.5), c = vec2(0., (H + S) * M.y * 0.5); float y0 = S * M.y, y1 = H * M.y;
     if (cell.y > floors - 0.5) { S = 0.09; H = 0.90; W = M.x - 0.40; rec = 0.10; a = vec2(W * 0.5, (H - S) * M.y * 0.5); c = vec2(0., (H + S) * M.y * 0.5); y0 = S * M.y; y1 = H * M.y; } // okno lukarny
+    ${NEW_LOOK ? 'if (!shop && !door && cell.y < floors - 0.5) rec = max(rec * 1.3, 0.17);' : ''}
     bool none = blind || fin > 4.5 || M.x < 1.0 || W < 0.5 || (ground && gr > 0.5 && gr < 1.5) || (yard && era < 5.5 && !door && !stairs && colr > 0.86) || (era > 5.5 && !door && colr > 0.45) || (stairs && !door && cell.y > floors - 1.5);
     float win = none ? 0. : rect(p, c, a, dm), area = none ? 0. : W * (y1 - y0) / (M.x * M.y);
 

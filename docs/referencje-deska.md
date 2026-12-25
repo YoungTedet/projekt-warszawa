@@ -83,3 +83,30 @@ Częstość: Crockett i Jensen (ISBS 2007, ojs.ub.uni-konstanz.de/cpa/article/vi
 Opisy techniki (własnymi słowami): surfertoday.com, the-house.com, brailleskateboarding.com. Zgodnie mówią: przednia stopa nad śrubami i skręcona ku jeździe, ciężar na niej, tylna wraca na ogon, na końcu przednia obraca się w poprzek.
 
 W kodzie: `src/skate/ruch.js` (fazy, `PACE`), `src/skate/ruch-dane.js` (krzywe). Inne nagranie podmienia się przez `scripts/deska-ruch.mjs`.
+
+## Pozy i rytm odepchnięcia z filmów
+
+Filmy obejrzane w odtwarzaczu, bez pobierania i bez zapisywania klatek w projekcie. Kąty i czasy są odczytane okiem z zatrzymanego obrazu (±10°, ±0,05 s), a szeroki obiektyw w pierwszym filmie przesadza skłon, więc styl domyślny bierze 60% tego, co dokładamy do nagrania CMU.
+
+- Seria „Classic Cruising” nr 3, Nowy Jork: youtube.com/watch?v=Mg4T-s3chb8, 0:06–0:09 (cały cykl z boku), 0:40 i 0:44 (jazda ulicą, widok z tyłu).
+- Lekcja „How to PUSH Like A Pro Skater”: youtube.com/watch?v=bvXAHL_oaY8, 4:16–4:17 (kontakt stopy z boku).
+- Jazda przez centrum Los Angeles: youtube.com/watch?v=45k-8YUX9ls, 0:36–0:39 (spokojne odepchnięcie, widok z tyłu).
+
+Mocne odepchnięcie zawodowca (pierwszy film, cykl od zdjęcia stopy ok. 1,3 s):
+
+| Chwila (s) | Część cyklu | Co się dzieje | Przednie kolano | Skłon tułowia | Ręce |
+|---|---|---|---|---|---|
+| 0 | 0 | tylna stopa schodzi z deski piętą do góry | 30° | 10° | przy udach |
+| 0,15 | 0,12 | noga mija przednią, sylwetka najwyższa | 15° | 15° | tylna cofa się za plecy |
+| 0,3 | 0,23 | stopa staje na ziemi przed przednią stopą | 20° | 25–30° | tylna najdalej z tyłu |
+| 0,5 | 0,4 | koniec pchania, palce za ogonem, noga prosta | 95° | 65° | obie z przodu, łokcie zgięte |
+| 0,65 | 0,5 | noga leci dalej w tył, stopa na wysokości kolana | 80° | 65° | złożone pod klatką |
+| 0,8 | 0,6 | kolano zgina się i wraca | 70° | 50° | opadają |
+| 1,0 | 0,77 | stopa nad ogonem | 45° | 35° | zwisają przed udami |
+| 1,3 | 1 | obie stopy na desce, ciało bokiem | 25° | 15° | luźno przy biodrach |
+
+Wzrok cały czas idzie kilka metrów przed deskę, na ogon nikt nie patrzy. Kontakt trwa ok. 0,2 s, lot nogi po odbiciu dwa razy dłużej.
+
+Spokojna jazda (trzeci film): skłon 5–15°, przednie kolano lekko ugięte, stopa w powrocie najwyżej do wysokości łydki i ok. 25 cm obok deski, ręce blisko ciała, po powrocie stopy stoją blisko siebie.
+
+W grze: `DRIVE` w `src/skate/ruch.js` dokłada do nagrania CMU skłon, siad i dłuższą nogę w tyle, a `STYLES` mówi, ile z tego bierze dany styl.

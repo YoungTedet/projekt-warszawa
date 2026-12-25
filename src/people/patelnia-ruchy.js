@@ -24,6 +24,8 @@ export function PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }) {
     transparent: loop(9, 20, (t) => board(stand(t, { shift: 0.5, width: 0.12 }), 0.02 * S(TAU * 2 * t))),
     transparentHej: loop(2.4, 24, (t) => board(stand(t, { shift: 0.2, width: 0.13 }), 0.03 + 0.035 * S(TAU * 3 * t))),
     ulotka: offer(3.2, 1), ulotkaCzeka: offer(8, 0.25),
+    // Scenka z hulajnogą: łapie i podtrzymuje kogoś obiema rękami za ramię.
+    lapie: loop(2, 12, (t) => { const P = stand(t, { weight: 0.3, shift: 0.1 }), w = 0.008 * S(TAU * 2 * t); return { ...P, hip: [P.hip[0] + 0.05, P.hip[1] - 0.03, P.hip[2]], spine: [0, 0.16, 0], chest: [0, 0.06, 0], armR: { to: [0.47, 1.24 + w, 0.17], pole: [-0.3, -0.9, 0.7], handM: palm(R, [0.95, 0.15, -0.2], [-0.1, 0, -1]) }, armL: { to: [0.45, 1.12 - w, -0.15], pole: [-0.3, -0.9, -0.7], handM: palm(L, [0.95, 0.1, 0.2], [-0.1, 0, 1]) } }; }),
     // Scenka z psami: ktoś ma podnieść nogę zaplątaną w smycz (P prawa, L lewa). Dłoń ze smyczą jak w `leashStand`.
     ...Object.fromEntries([['nogaP', R], ['nogaL', L]].map(([k, s]) => [k, loop(3, 12, (t) => { const P = stand(t, { weight: -s * 1.2, shift: 0.15 }), f = s > 0 ? 'footR' : 'footL', y = 0.36 + 0.02 * S(TAU * t); return { ...P, spine: [0, 0.16, 0.05 * s], head: [0.1 * s, 0.4, 0], [f]: { ...P[f], p: [0.2, y, s * 0.13], pitch: 0.45 }, armR: { to: [0.24, 1.0, 0.26], pole: [-0.7, -1, 0.3], handM: palm(R, [0.9, -0.35, 0.1], [0, -0.2, -1]) }, armL: { to: [0.12, 1.05, -0.42], pole: [-0.4, -0.6, -1], handM: palm(L, [0.5, -0.4, -0.7], [0, 1, 0]) } }; })])),
     akordeon: squeeze(0), akordeonGra: squeeze(1), // faza = rozciągnięcie miecha według nagrania (grajkowie.js), drugi klip = palce wciśnięte

@@ -220,5 +220,117 @@
    "golebieStart-1.mp3",
    "golebieStart-2.mp3"
   ]
+ },
+ "toczenie:beton": {
+  "list": [
+   "toczenie-beton.mp3"
+  ],
+  "dl": 7.0,
+  "v": 5,
+  "gain": 1.0
+ },
+ "toczenie:granit": {
+  "list": [
+   "toczenie-granit.mp3"
+  ],
+  "dl": 6.0,
+  "v": 5,
+  "gain": 1.0
+ },
+ "toczenie:plyty": {
+  "list": [
+   "toczenie-plyty.mp3"
+  ],
+  "dl": 6.0,
+  "v": 5,
+  "gain": 1.0
+ },
+ "toczenie:asfalt": {
+  "list": [
+   "toczenie-asfalt.mp3"
+  ],
+  "dl": 6.0,
+  "v": 5,
+  "gain": 1.0
+ },
+ "pop": {
+  "list": [
+   "pop-1.mp3",
+   "pop-2.mp3",
+   "pop-3.mp3",
+   "pop-4.mp3",
+   "pop-5.mp3",
+   "pop-6.mp3",
+   "pop-7.mp3",
+   "pop-8.mp3"
+  ],
+  "gain": 1.15
+ },
+ "land": {
+  "list": [
+   "land-1.mp3",
+   "land-2.mp3",
+   "land-3.mp3",
+   "land-4.mp3",
+   "land-5.mp3",
+   "land-6.mp3",
+   "land-7.mp3",
+   "land-8.mp3",
+   "land-9.mp3"
+  ],
+  "gain": 1.25
+ },
+ "catch": {
+  "list": [
+   "catch-1.mp3",
+   "catch-2.mp3",
+   "catch-3.mp3"
+  ],
+  "gain": 1.1
+ },
+ "clatter": {
+  "list": [
+   "clatter-1.mp3",
+   "clatter-2.mp3",
+   "clatter-3.mp3"
+  ],
+  "gain": 0.8
+ },
+ "thud": {
+  "list": [
+   "thud-1.mp3",
+   "thud-2.mp3",
+   "thud-3.mp3"
+  ],
+  "gain": 0.3
+ },
+ "bail": {
+  "list": [
+   "bail-1.mp3",
+   "bail-2.mp3",
+   "bail-3.mp3",
+   "bail-4.mp3"
+  ],
+  "gain": 0.5
+ },
+ "push": {
+  "list": [
+   "push-1.mp3",
+   "push-2.mp3",
+   "push-3.mp3",
+   "push-4.mp3",
+   "push-5.mp3",
+   "push-6.mp3",
+   "push-7.mp3"
+  ],
+  "gain": 0.85
+ },
+ "brush": {
+  "list": [
+   "brush-1.mp3",
+   "brush-2.mp3",
+   "brush-3.mp3",
+   "brush-4.mp3"
+  ]
  }
 }

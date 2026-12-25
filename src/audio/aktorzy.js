@@ -33,7 +33,9 @@ export class Aktorzy {
       if (away(p) > FAR) { this.clear(q); continue; } if (this.lektor.kept(null, q.place)) continue; const heard = this.lektor.ago(q.scene.id) < 1e8, off = (q.scene.noc && !night) || !this.lektor.files(q.scene); if (heard || off) { const next = this.lektor.pick(q.place, night); if (next && next !== q.scene) this.put(q, q.place, next); else if (off) this.clear(q); }
     }
     const free = Object.keys(SPOTS).filter((k) => away(SPOTS[k]) < AHEAD && !this.sets.some((q) => q.place === k)).sort((a, b) => away(SPOTS[a]) - away(SPOTS[b]));
-    for (const k of free) { const q = this.sets.find((s) => !s.place); if (!q) break; if (!this.hidden(SPOTS[k])) continue; const r = this.lektor.pick(k, night); if (r) this.put(q, k, r); }
+    for (const k of free) {
+      if (!this.hidden(SPOTS[k])) continue; let q = this.sets.find((s) => !s.place); if (!q) { const far = this.sets.filter((s) => !s.used.some((a) => a?.talk) && this.hidden(SPOTS[s.place])).sort((a, b) => away(SPOTS[b.place]) - away(SPOTS[a.place]))[0]; if (!far || away(SPOTS[far.place]) < away(SPOTS[k]) + 30) break; this.clear(far); q = far; } // komplet zajęty: obsada, od której gracz odszedł, przechodzi w bliższe miejsce
+      const r = this.lektor.pick(k, night); if (r) this.put(q, k, r); }
     return this.sets;
   }
   // Deski rozmówców: leżą obok nóg albo ktoś na niej stoi (`deska` w danych). Siatki powstają dopiero przy pierwszej takiej scenie.

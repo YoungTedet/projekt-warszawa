@@ -8,3 +8,5 @@ Projekt: Marcin Kwietowicz i Michał Sikorski, otwarcie w czerwcu 2020. Zdjęcia
 
 Ze zdjęć, a nie z rzutu, pochodzą wysokości: quarter 1,1 m, bank 0,95 m, pady 0,3 m, ogrodzenie 2,6 m, niecki 0,4 m (przybliżone).
 Graffiti jest własne, bo prawdziwe prace mają autorów. Napis TARAS PSW jest ze zdjęć z 2020 roku; nie wiadomo, czy nadal wisi.
+
+Oświetlenie nocne (girlanda żarówek pod przednią belką pergoli i cztery oprawy pod okrągłym zadaszeniem) jest wymyślone: na tarasie nie ma latarni, a bez światła nocą nie było widać przeszkód. Modele są w `src/landmarks/decor/zagroda.js`, światło liczy z nich `LightMaps`.

@@ -1,6 +1,7 @@
 import { Track } from './bank.js';
+import { contactOf } from '../skate/ruch.js';
 
-// Dźwięki deski: zdarzenia i stan fizyki (src/skate/skater.js) zamienione na uderzenia i pętle z Bank.
+// Dźwięki deski (nagrania ze skateparków, a gdzie ich brak, synteza): zdarzenia i stan fizyki (src/skate/skater.js) zamienione na uderzenia i pętle z Bank.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = Math.random, G = 9.4;
 // Nawierzchnia: roll głośność toczenia, cut górna granica stuku (Hz), rate wysokość stuku, body ile odpowiada podłoże, as = pętla innej nawierzchni.
 const SURF = {
@@ -25,7 +26,8 @@ export class Board {
     else if (type === 'catch') this.play('catch', d.perfect ? 0.5 : 0.36, { hard: true, rate: d.perfect ? 1.08 : 0.94 });
     else if (type === 'grind') this.hitEdge(s.grind, d.swap);
     else if (type === 'kerb') { const g = 0.32 + (d.k ?? 0.3); this.play('kerb', g); if (d.scrape) this.play('stone', 0.3, { hard: true }); else if (!d.stop) this.play('kerb', g * 0.8, { delay: 0.41 / Math.max(1.2, s.v ?? 2) }); } // druga oś chwilę później
-    else if (type === 'push') this.play('push', 0.34, { cut: soft ? 1500 : 7000 });
+    else if (type === 'push') this.play('push', 0.34, { cut: soft ? 1500 : 7000, long: contactOf(Math.max(0.1, s.v ?? 1)) }); // szurnięcie trwa tyle, ile stopa pcha
+    else if (type === 'brush') this.play('brush', 0.3 + 0.3 * clamp((s.v ?? 2) / 6), { hard: true });
     else if (type === 'bail') {
       const v = clamp((s.fall?.v0 ?? s.v ?? 3) / 8);
       if (s.fall?.kind === 'zbieg') { this.play('push', 0.4); this.play('push', 0.3, { delay: 0.24 }); } else { this.play('bail', 0.55 + 0.45 * v, { rate: 1.05 - 0.12 * v }); this.play('push', 0.15 + 0.2 * v, { delay: 0.16, rate: 0.8 }); }

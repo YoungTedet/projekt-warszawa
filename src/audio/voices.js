@@ -74,7 +74,7 @@ export class Voices {
         if (now > p.t1) continue; const src = job.src(p.i); if (src) v.last[p.i] = src; else v.over = true; const h = hear(src ?? v.last[p.i], this.me); if (h.g > 0.01 && now >= p.t0) p.silent = false; if (now >= p.t0 && !p.said) { p.said = true; job.begin?.(p.t1 - now); if (job.person) this.say({ group: job, ...caption(job, p.i), mood: job.mood?.(p.i), dur: p.t1 - now, src: () => job.head(p.i), all: job.heads }); } // mówiący zniknął: kończy kwestię tam, gdzie był
         p.g.gain.setTargetAtTime(h.g * (job.vol?.() ?? 1), now, src?.k !== undefined || job.scene ? 0.3 : 0.12); p.p.pan.setTargetAtTime(h.pan, now, 0.06); if (p === q) p.level = h.g;
       }
-      v.loud = !!q && now < q.t1; v.open = !v.loud ? 0 : q.mouth ? (q.mouth[((now - q.t0) * 50) | 0] ?? 0) / 255 : undefined; job.mouthed?.(v.open); if (v.loud) near = Math.max(near, q.level); if (!q) continue; v.i = q.i; if (!v.loud) continue;
+      v.loud = !!q && now < q.t1; v.open = !v.loud ? 0 : q.mouth ? (q.mouth[((now - q.t0) * 50) | 0] ?? 0) / 255 : undefined; job.mouthed?.(v.open); if (v.loud) near = Math.max(near, q.level * (job.vol?.() ?? 1)); if (!q) continue; v.i = q.i; if (!v.loud) continue;
       const n = job.scene ? q.i : 0, loud = q.level > 0.03; if (loud && (v.shown !== n || !v.text)) { v.shown = n; v.text = true; this.show(caption(job, n), job, job.person); } else if (!loud && v.text) { v.text = false; this.show(null, job, job.person); }
     }
     this.sound.mixer.talk = this.silent ? 0 : Math.min(1, near / 0.25); // 0–1: ktoś mówi blisko; mikser lekko ścisza wtedy miasto

@@ -46,12 +46,12 @@ function sets(talks, n, lang, zone) {
 }
 // Skład grup jest losowy, więc dobieramy go do rozmów, które są: tylko składy z co najmniej 3–4 pasującymi, częściej te z większą liczbą niesłyszanych. heard(r): już słyszana, waży mało. Zwraca grupy ze zmienionym składem.
 export function castGroups(groups, talks, heard = () => false) {
-  const uses = new Map(), near = [], changed = [], sums = new Map(), old = new Set(talks.filter(heard)), sum = (q) => { if (!sums.has(q)) sums.set(q, q.fit.reduce((s, r) => s + (r.noc ? 0 : old.has(r) ? 0.05 : r.osoby.length === q.cast.length ? 1 : 0.8), 0.01)); return sums.get(q); };
+  const uses = new Map(), near = [], changed = [], cover = new Map(), old = new Set(talks.filter(heard)), sum = (q) => q.fit.reduce((s, r) => s + ((r.noc ? 0 : old.has(r) ? 0.05 : r.osoby.length === q.cast.length ? 1 : 0.8) * (r.strefy ? 2 : 1)) / (1 + (cover.get(r) ?? 0) / 5), 0.01); // im więcej grup może już daną rozmowę powiedzieć, tym mniej waży; przypisana do strefy waży podwójnie
   for (const g of groups) {
     if (!g.free && g.spots.some((s) => s.opt?.woman !== undefined || s.opt?.age !== undefined)) continue; const zone = (g.strefa ??= zoneOf(g)), n = g.spots.length, adult = g.spots.filter((s) => !/rink|crossed|hip|bag|wait/.test(s.clip)); // dziecko nie stoi z kubkiem ani założonymi rękami
     let abroad = guest(g), l = abroad ? sets(talks, n, 'en', zone) : []; if (!l.length || (g.free && l.every((q) => q.fit.every((r) => old.has(r))))) { abroad = false; l = sets(talks, n, 'pl', zone); } let best = null, low = Infinity;
     for (const q of l) { if (q.cast.filter((o) => o.wiek < 14).length > adult.length) continue; let c = ((uses.get(q.id) ?? 0) + 1) / sum(q); for (const v of near) if (v.id === q.id && dist(v, g) < 70) c *= 1.6; if (c < low) { low = c; best = q; } }
-    if (!best) continue; uses.set(best.id, (uses.get(best.id) ?? 0) + 1); near.push({ id: best.id, x: g.x, z: g.z }); g.free = true; g.fit = best.fit;
+    if (!best) continue; uses.set(best.id, (uses.get(best.id) ?? 0) + 1); near.push({ id: best.id, x: g.x, z: g.z }); g.free = true; g.fit = best.fit; for (const r of best.fit) cover.set(r, (cover.get(r) ?? 0) + 1);
     const pick = Math.floor(luck(g.id, 3) * best.cast.length); let k = 0; const left = [...g.spots].sort((a, b) => adult.includes(a) - adult.includes(b)); for (const o of [...best.cast].sort((a, b) => a.wiek - b.wiek)) { const s = o.wiek < 14 ? left.pop() : left.shift(); s.opt = { ...s.opt, ...body(o) }; delete s.opt.guest; delete s.opt.shade; if (abroad) { s.opt.guest = true; if (k++ === pick) s.opt.shade = 2; } } g.jezyk = abroad ? 'en' : 'pl'; changed.push(g);
   }
   return changed;

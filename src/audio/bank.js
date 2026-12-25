@@ -11,21 +11,32 @@ export class Bank {
   hit(name) { let v = this.hits.get(name); if (!v) { if (!HITS[name]) return NONE; this.hits.set(name, (v = { gain: 1, list: Array.from({ length: HITS[name][0] }, () => null) })); } return v; }
   // Czy jest z czego zagrać: nagranie już wczytane albo przepis na syntezę.
   has(name) { return this.hits.has(name) || this.loops.has(name) || !!HITS[name] || !!LOOPS[name]; }
-  loop(name) { let v = this.loops.get(name); if (!v && LOOPS[name]) this.loops.set(name, (v = { v: LOOPS[name][0], gain: 1, buffer: this.buffer(makeLoop(name, LOOP_RATE), LOOP_RATE) })); return v; }
-  // Liczy wszystko po kawałku, żeby nie zatrzymać klatki; co potrzebne wcześniej, powstaje przy pierwszym użyciu.
+  loop(name) { let v = this.loops.get(name); if (!v && LOOPS[name] && this.worker) return void this.hurry(name); if (!v && LOOPS[name]) this.loops.set(name, (v = { v: LOOPS[name][0], gain: 1, buffer: this.buffer(makeLoop(name, LOOP_RATE), LOOP_RATE) })); return v; }
+  // Liczy wszystko w osobnym wątku (synteza.js): razem to kilka do kilkunastu sekund obliczeń, które po trochu na wątku gry zacinały ją przez pierwsze kilkanaście sekund.
+  // Co potrzebne wcześniej, wychodzi na początek kolejki, a do tego czasu milczy. Bez wątków (testy, stara przeglądarka, błąd) liczy się po kawałku tutaj, przy pierwszym użyciu od razu.
   prepare(later = (f) => setTimeout(f, 12)) {
     const work = [...Object.keys(HITS).flatMap((n) => Array.from({ length: HITS[n][0] }, (_, i) => () => this.variant(n, i))), ...Object.keys(LOOPS).map((n) => () => this.loop(n))];
-    const next = () => { work.shift()?.(); if (work.length) later(next); }; later(next);
+    const next = () => { work.shift()?.(); if (work.length) later(next); }, here = () => { this.worker?.terminate(); this.worker = null; later(next); };
+    if (typeof Worker === 'undefined' || typeof window === 'undefined') return here();
+    try { this.worker = new Worker(new URL('./synteza.js', import.meta.url), { type: 'module' }); } catch { return here(); }
+    this.queue = [...Object.keys(HITS).flatMap((n) => Array.from({ length: HITS[n][0] }, (_, i) => ({ name: n, i, rate: HIT_RATE }))), ...Object.keys(LOOPS).map((n) => ({ name: n, i: null, rate: LOOP_RATE }))];
+    const send = () => { let q; do q = this.queue.shift(); while (q && this.ready(q)); if (q) this.worker.postMessage(q); else { this.worker.terminate(); this.worker = null; } };
+    this.worker.onerror = here; this.worker.onmessage = ({ data: q }) => { if (!this.ready(q)) { const b = this.buffer(q.x, q.rate); if (q.i === null) this.loops.set(q.name, { v: LOOPS[q.name][0], gain: 1, buffer: b }); else this.hit(q.name).list[q.i] = b; } send(); }; send();
   }
+  ready({ name, i }) { return i === null ? this.loops.has(name) : this.hit(name).list[i] !== null; } // także wtedy, gdy syntezę zastąpiło nagranie z inną liczbą wariantów
+  hurry(name) { if (this.queue[0]?.name !== name) this.queue.sort((a, b) => (b.name === name) - (a.name === name)); }
   variant(name, i) { const l = this.hit(name).list; i %= l.length; return (l[i] ??= this.buffer(makeHit(name, HIT_RATE), HIT_RATE)); }
   // Losowy wariant, nigdy dwa razy z rzędu ten sam.
-  pick(name) { const n = this.hit(name).list.length; let i = Math.floor(Math.random() * n); if (n > 1 && i === this.last[name]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; this.last[name] = i; return this.variant(name, i); }
-  // cut: górna granica pasma w Hz (miękkie podłoże, ściana); rate: wysokość; exact: bez losowej zmiany wysokości i siły; far: dźwięk tła, zostawia miejsce desce i krokom.
-  play(name, { to, gain = 1, rate = 1, delay = 0, cut = 0, exact = false, far = false } = {}) {
+  pick(name) {
+    if (this.worker) { const l = this.hit(name).list.filter(Boolean); if (l.length < this.hit(name).list.length) { this.hurry(name); return l[Math.floor(Math.random() * l.length)]; } }
+    const n = this.hit(name).list.length; let i = Math.floor(Math.random() * n); if (n > 1 && i === this.last[name]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; this.last[name] = i; return this.variant(name, i);
+  }
+  // cut: górna granica pasma w Hz (miękkie podłoże, ściana); rate: wysokość; exact: bez losowej zmiany wysokości i siły; far: dźwięk tła, zostawia miejsce desce i krokom; long: po tylu sekundach dźwięk cichnie.
+  play(name, { to, gain = 1, rate = 1, delay = 0, cut = 0, exact = false, far = false, long = 0 } = {}) {
     if (!(gain > 0.002) || this.live >= (far ? MAX - 14 : MAX) || !this.hit(name).list.length) return false;
-    const x = this.ctx, s = x.createBufferSource(), g = x.createGain(); s.buffer = this.pick(name); s.playbackRate.value = rate * (exact ? 1 : 0.97 + Math.random() * 0.06); g.gain.value = gain * (exact ? 1 : 0.9 + Math.random() * 0.2) * this.hit(name).gain;
+    const b = this.pick(name); if (!b) return false; const x = this.ctx, s = x.createBufferSource(), g = x.createGain(); s.buffer = b; s.playbackRate.value = rate * (exact ? 1 : 0.97 + Math.random() * 0.06); g.gain.value = gain * (exact ? 1 : 0.9 + Math.random() * 0.2) * this.hit(name).gain;
     if (cut) { const f = x.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 0.5; s.connect(f).connect(g); } else s.connect(g);
-    g.connect(to); this.live++; s.onended = () => { this.live--; g.disconnect(); }; s.start(x.currentTime + delay); return true;
+    g.connect(to); this.live++; s.onended = () => { this.live--; g.disconnect(); }; s.start(x.currentTime + delay); if (long) g.gain.setTargetAtTime(0, x.currentTime + delay + long, 0.03); return true;
   }
   // Nagrania z public/snd (spis w files.js), wczytywane po starcie gry. Zwraca liczbę wczytanych plików.
   async load(files = FILES, get = (f) => fetch(`${import.meta.env?.BASE_URL ?? '/'}snd/${f}`)) {

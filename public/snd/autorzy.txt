@@ -1,5 +1,10 @@
 Nagrania w grze Warszawa 3D. Wszystkie są przycięte, zamienione na mono i wyrównane głośnością.
 
+Skatepark in Park Spoor Noord 1, Antwerpia
+  autor: Maarten Van Overveldt
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_17274_20113
+
 House sparrows
   autor: Mark Wilkinson
   licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
@@ -14,6 +19,11 @@ Brest tramway passing
   autor: Benjamin Trimoreau
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_41187_47001
+
+Avenue Victoria, Brussel, Skaters
+  autor: Flavien Gillié
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_65687_75871
 
 Archetype traffic light clicks, passing trams
   autor: Peter Cusack
@@ -90,6 +100,21 @@ City Bus MAN SG 220, engine
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220engine.ogg
 
+Skatepark de la friche de la Belle de Mai, Marseille (z bliska)
+  autor: Jean-François Cavro
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_73187_85468
+
+Skatepark de la friche de la Belle de Mai, Marseille (z pociągami)
+  autor: Jean-François Cavro
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_73184_85458
+
+4 Rue Cloutier, Montréal, Skatepark
+  autor: mustafa
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_56912_65096
+
 Prinz NSU 1200 C, horn
   autor: Work With Sounds / Technical Museum of Slovenia
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
@@ -105,6 +130,11 @@ City center with trams and other traffic, Potsdam
   licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
   źródło: https://archive.org/details/aporee_59500_68305
 
+Poznan, Marcinkowski's Park, skatepark
+  autor: maciej janasik
+  licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+  źródło: https://archive.org/details/aporee_29863_34344
+
 Brzdící a skákající tramvaj
   autor: Juan de Vojníkov
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
@@ -114,6 +144,26 @@ Police car siren
   autor: Work With Sounds / Konrad Gutkowski
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg
+
+R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Fights
+
+Wooden object falls but does not break
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/SSE_Library_WOOD
+
+R15-19 Muffled Body Fall
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Fights
+
+Fight and body falls on stone
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/SSE_Library_FIGHT
 
 Red Library: Bells, Horns, Whistles
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)

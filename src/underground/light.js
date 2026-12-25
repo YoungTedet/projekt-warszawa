@@ -39,10 +39,12 @@ vec3 kwDeep(vec3 p, vec3 n, vec3 sky){
 `;
 
 const slice = (floors, y) => { let b = 0; floors.forEach((f, i) => { if (Math.abs(f - y) < Math.abs(floors[b] - y)) b = i; }); return b; };
-export function bakeLight() {
+export function bakeLight() { for (const _ of bakeSteps()); }
+// To samo w krokach; mapa trafia na kartę dopiero na końcu.
+export function* bakeSteps() {
   const { levels, lamps } = underground(), lit = new Float32Array(W * H * 4), hole = under.kwHole.value.image.data, best = new Float32Array(W * H).fill(-6);
   for (const [x, y, z, w = 1] of lamps) {
-    const A = ZONES.find((q) => within(q, x, z)); if (!A) continue;
+    yield; const A = ZONES.find((q) => within(q, x, z)); if (!A) continue;
     const p = levels.piece(x, y - 0.6, z), f = p ? p.floorAt(x, z) : y - 2.7, s = slice(A.floors, f), h = Math.max(1.6, y - f), R = 11, [X, Z] = A.to(x, z);
     for (let j = Math.max(0, Math.floor(Z - R * RES)); j < Math.min(A.h, Z + R * RES); j++) for (let i = Math.max(0, Math.floor(X - R * RES)); i < Math.min(A.w, X + R * RES); i++) {
       const r2 = ((i + 0.5 - X) ** 2 + (j + 0.5 - Z) ** 2) / RES / RES, k = 1 - r2 / (R * R); if (k <= 0) continue;
@@ -51,12 +53,13 @@ export function bakeLight() {
   }
   const out = under.kwLit4.value.image.data; for (let i = 0; i < out.length; i++) out[i] = Math.min(255, (lit[i] / (1 + lit[i] * 0.12)) * 63.75); // przy wielu oprawach jasność rośnie coraz wolniej
   for (const p of levels.holes) {
-    const A = ZONES.find((q) => within(q, ...p.ring[0])); if (!A) continue; const b = bounds(p.ring.map((q) => A.to(...q))), m = 6 * RES, deep = Math.min(255, Math.round((-(p.shaft ?? p.lo) / 16) * 255));
+    yield; const A = ZONES.find((q) => within(q, ...p.ring[0])); if (!A) continue; const b = bounds(p.ring.map((q) => A.to(...q))), m = 6 * RES, deep = Math.min(255, Math.round((-(p.shaft ?? p.lo) / 16) * 255));
     for (let j = Math.max(0, Math.floor(b[1] - m)); j < Math.min(A.h, b[3] + m); j++) for (let i = Math.max(0, Math.floor(b[0] - m)); i < Math.min(A.w, b[2] + m); i++) {
       const [x, z] = A.from(i + 0.5, j + 0.5), k = (j + A.j0) * W + i; let d = 1e9; p.ring.forEach((a, q) => { d = Math.min(d, distToSegment(x, z, ...a, ...p.ring[(q + 1) % p.ring.length])); });
       if (!inRing(x, z, p.ring)) d = -d; if (d > best[k]) { best[k] = Math.min(6, d); hole[k * 2 + 1] = deep; }
     }
   }
+  yield;
   // Sąsiednie otwory dają wspólny brzeg: wewnątrz któregokolwiek kawałka brzeg drugiego się nie liczy.
   for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (best[k] > 0 && best[k] < 0.5 && Math.min(best[k - 1], best[k + 1], best[k - W], best[k + W]) > 0) best[k] = 0.5; }
   for (let k = 0; k < W * H; k++) hole[k * 2] = Math.round((best[k] / 12 + 0.5) * 255);

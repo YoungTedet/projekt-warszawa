@@ -13,9 +13,11 @@ export class Wiec {
   say(n, ch, a, who, more = {}) {
     const f = n && placeFile(n, this.L.has, this.L.mild), P = this.on, q = PLACE.get(n); if (!f || !a) return false; const me = a.who, on = () => a.live && a.who === me && this.on === P;
     const at = () => (on() ? { x: a.x, y: a.y + 1.5 * (a.tall ?? 1), z: a.z, reach: 26, open: true, ...more.at } : null), head = () => (on() ? { x: a.x, y: a.y + 1.62 * (a.tall ?? 1), z: a.z, top: a.y + 1.62 * (a.tall ?? 1) + 0.26 } : null);
-    return this.L.add({ key: `miejsce.${n}`, ch, pri: more.pri ?? 1, ids: [f], mouth: true, person: true, lull: 0, until: this.L.t + 0.6, slack: 1.5, src: more.src ?? at, head, mood: () => more.mood ?? (q.rozmowa <= 72 ? 'krzyk' : undefined), shout: who ? undefined : a,
+    return this.L.add({ key: `miejsce.${n}`, ch, pri: more.pri ?? 1, ids: [f], mouth: true, person: true, lull: 0, vol: /^wiec/.test(ch) ? () => this.beside() : undefined, until: this.L.t + 0.6, slack: 1.5, src: more.src ?? at, head, mood: () => more.mood ?? (q.rozmowa <= 72 ? 'krzyk' : undefined), shout: who ? undefined : a,
       begin: (dur) => { if (who) P.mow(who, { czas: dur, nr: q.nr }); }, mouthed: (v) => { if (who) P.otworz(who, v ?? null); }, end: () => { if (who) P.cisza(who); more.end?.(); } });
   }
+  // Przy grającym akordeoniście wiec jest tylko tłem: do 4 m trzecia część głośności, od 14 m pełna.
+  beside() { const P = this.on, A = P?.gra && P.kto?.grajek, d = A?.live ? dist(A, this.L.e.me) : 99; return 0.3 + 0.7 * Math.max(0, Math.min(1, (d - 4) / 10)); }
   wait(k, a, b) { this.next[k] = this.L.t + a + this.L.rand() * (b - a); }
   due(k, a = 1, b = 5) { if (this.next[k] === undefined) { this.wait(k, a, b); return false; } return this.L.t > this.next[k]; }
   link(P) { this.off?.(); this.on = P; this.off = P?.sluchaj((e) => { if (e.co === 'ulotka') this.gift = { id: e.id, t: this.L.t, took: e.bierze }; else if (e.co === 'moneta') this.coin = true; }); }

@@ -56,6 +56,27 @@ def onsets(x, count, length, rise=16, gap=0.28):
 def steps(path, count, length=0.34, **o):
     return [cut(path, max(0, a - 0.004), b, lo=90, up=0.002, down=0.14) for a, b in onsets(load(path), count, length, **o)]
 
+def scuffs(path, count, length=0.3, lo=250):
+    """Najbardziej szumiące pojedyncze szurnięcia: wzgórek głośności z dołkami po bokach, bez pisku i mowy."""
+    x = load(path); n = SR // 50; y = band(x, lo); m = len(y) // n; d = 20 * np.log10(np.sqrt((y[:m * n].reshape(m, n) ** 2).mean(1)) + 1e-6); found = []
+    for i in range(8, m - 14):
+        if d[i] < d[i - 4:i + 5].max(): continue
+        a = i - int(np.argmin(d[i:i - 8:-1])); b = i + int(np.argmin(d[i:i + 14]))
+        if min(d[i] - d[a], d[i] - d[b]) < 5 or b - a < 5: continue
+        w = y[a * n:b * n]; h = np.abs(np.fft.rfft(w * np.hanning(len(w)))) ** 2; f = np.fft.rfftfreq(len(w), 1 / SR); k = max(3, int(300 / f[1])); q = (f > 300) & (f < 6000)
+        found.append((10 * np.log10((h / (np.convolve(h, np.ones(k) / k, 'same') + 1e-12))[q].max()), a * n / SR, min(length, (b - a) * n / SR)))
+    found = sorted(found)[:count]; return [cut(path, a, a + t, lo=lo, up=0.012, down=min(0.12, t * 0.5)) for _, a, t in sorted(found, key=lambda q: q[1])]
+
+D, M1, M2 = 'usc-rozne/', 'deska-marsylia-blisko/*', 'deska-marsylia-pociagi/*'
+def strike(path, a, b, length, lo=60, down=0.4):
+    """Wycinek zaczynający się dokładnie w chwili uderzenia, które leży gdzieś między a i b."""
+    n = SR // 200; y = band(load(path)[int(a * SR):int(b * SR)], 120); d = 20 * np.log10(np.sqrt((y[:len(y) // n * n].reshape(-1, n) ** 2).mean(1)) + 1e-6)
+    t = a + int(np.argmax(d > d.max() - 9)) * n / SR - 0.006; return cut(path, t, t + length, lo=lo, up=0.003, down=down)
+
+def board(spots, length=0.3, lo=110, hi=0):
+    """Uderzenia deski z nagrań ze skateparków: (plik, początek w s). Wygaszanie chowa tło miejsca."""
+    return [cut(p, a - 0.004, a + length, lo=lo, hi=hi, up=0.002, down=length * 0.75) for p, a in spots]
+
 T, F, B, P = 'tramwaj-', 'usc-kroki/', 'wws-autobus/*', 'usc-pojazdy/'
 LOOPS = {
     'tramwaj:stary': lambda: grains(T + 'frankfurt/*', [(36.9, 39.3)], 7, 1.1),
@@ -71,10 +92,22 @@ LOOPS = {
     'walizka': lambda: grains('walizka-erfurt/*3.flac', [(103.0, 109.0)], 6, 1.5, lo=380),
     'wroble': lambda: grains('wroble/*', [(60, 86)], 16, 4, lo=1100),
     'ulica': lambda: grains('ruch-berlin2/*', [(86, 104)], 18, 5),
+    'toczenie:beton': lambda: grains(M1, [(275.4, 276.6), (85.6, 86.8), (208.0, 209.2), (17.8, 19.0)], 7, 0.5, lo=70),
+    'toczenie:granit': lambda: grains(M1, [(85.6, 86.8), (208.0, 209.2)], 6, 0.6, lo=70),
+    'toczenie:plyty': lambda: grains('deska-cambre/*', [(120.2, 121.4), (145.2, 146.4)], 6, 0.5, lo=70),
+    'toczenie:asfalt': lambda: grains('deska-poznan/*', [(126.6, 128.6)], 6, 0.6, lo=70),
     'woda': lambda: grains('fontanna-warszawa/*', [(10, 30)], 10, 2, lo=150),
 }
 K = 'wws-klaksony/*'
 HITS = {
+    'pop': lambda: board([(M1, 151.959), (M1, 213.688), (M1, 293.731), (M1, 60.556), (M1, 65.823), (M2, 284.896), (M2, 616.718), (M2, 436.482)], 0.26),
+    'land': lambda: board([(M1, 152.572), (M1, 214.280), (M1, 294.359), (M1, 61.691), (M1, 233.544), (M1, 298.255), (M2, 285.389), (M2, 617.247), ('deska-montreal/*', 486.623)], 0.34),
+    'catch': lambda: board([('deska-antwerpia/*', 84.542), ('deska-antwerpia/*', 73.692), (M2, 250.544)], 0.14, lo=200),
+    'clatter': lambda: [cut('deska-antwerpia/*', 16.785, 17.56, lo=110, up=0.002, down=0.25), cut('usc-szur/WOOD*', 0, 0.8, lo=90, up=0.002, down=0.4), cut(M1, 298.25, 298.95, lo=110, up=0.002, down=0.35)],
+    'thud': lambda: [cut(D + 'R15-19*', a, b, lo=40, hi=900, up=0.004, down=0.25) for a, b in ((1.85, 2.2), (2.55, 3.0), (6.15, 6.5))],
+    'bail': lambda: [strike(D + 'FGHT*', a, b, 0.7) for a, b in ((4.25, 4.9), (8.05, 8.7), (15.9, 16.5), (18.35, 19.0))],
+    'push': lambda: scuffs('usc-szur/R23-04*', 7, 0.3),
+    'brush': lambda: scuffs('usc-szur/R19-01*', 5, 0.34, 300)[1:],
     'klakson': lambda: [cut(K + 'NSU*', 0.29, 0.81), cut(K + 'NSU*', 2.85, 3.53), cut(K + 'NSU*', 13.22, 14.44), cut(K + 'CITROEN*', 2.73, 3.27), cut(K + 'CITROEN*', 13.51, 14.33), cut(K + 'Horn.wav', 0.53, 0.84), cut(K + 'Horn.wav', 1.92, 2.3), cut('usc-klaksony/R12-45*', 0.27, 1.57), cut('usc-klaksony/R04-22*', 0.4, 1.35)],
     'klaksonBus': lambda: [cut(B + 'horn*', a, b) for a, b in [(0.42, 1.57), (4.72, 5.55), (11.41, 11.74), (3.97, 4.6), (12.0, 13.46)]],
     'klaksonDaleko': lambda: [cut(P + '*jam*', 2.0, 7.0, up=0.3, down=0.6), cut(P + '*jam*', 12.0, 14.2, up=0.1, down=0.4), cut(P + '*drive_by_with_horn*', 5.0, 11.0, up=0.5, down=0.8), cut('usc-klaksony/R12-48*', 0.6, 4.6, down=0.5)],
@@ -94,6 +127,9 @@ HITS = {
 def save(name, x):
     os.makedirs(OUT, exist_ok=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '96k', OUT + name], input=x.astype(np.float32).tobytes(), check=True)
 
+# Prędkość przejazdu w nagraniach toczenia nie jest znana: 5 m/s to szacunek. Głośność (gain) dobrana pomiarem do poprzednich dźwięków.
+MORE = {**{k: {'v': 5, 'gain': 1.0} for k in ('toczenie:beton', 'toczenie:granit', 'toczenie:plyty', 'toczenie:asfalt')},
+    'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85}}
 only, files = sys.argv[1:], {}
 listing = ROOT + '/scripts/nagrania.json'
 if os.path.exists(listing): files = json.load(open(listing))
@@ -106,6 +142,7 @@ for name, make in {**LOOPS, **HITS}.items():
     else:
         for i, y in enumerate(x): save(f'{base}-{i + 1}.mp3', y * 0.9 / np.abs(y).max())
         files[name] = {'list': [f'{base}-{i + 1}.mp3' for i in range(len(x))]}
+    files[name].update(MORE.get(name, {}))
     print(name, len(files[name]['list']), files[name].get('dl', ''))
 json.dump(files, open(listing, 'w'), indent=1)
 with open(ROOT + '/src/audio/files.js', 'w') as f:

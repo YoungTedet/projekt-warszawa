@@ -35,14 +35,28 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Wróble | `wroble` | 1 (pętla) | Barwick |
 | Tło ulicy | `ulica` | 1 (pętla) | Brunszwik |
 | Fontanna przy Pałacu | `woda` | 1 (pętla) | Pałac Kultury |
+| Deska: wybicie | `pop` | 8 | Marsylia, Marsylia 2 |
+| Deska: lądowanie | `land` | 9 | Marsylia, Marsylia 2, Montreal skatepark |
+| Deska: złapanie stopami | `catch` | 3 | Antwerpia skatepark, Marsylia 2 |
+| Deska: klekot i toczenie się luzem | `clatter` | 3 | Antwerpia skatepark, Marsylia, USC drewno |
+| Deska: głuche uderzenie o podłoże | `thud` | 3 | USC głuchy upadek |
+| Upadek jeźdźca | `bail` | 4 | USC upadek |
+| Deska: szurnięcie stopy przy odpychaniu | `push` | 7 | USC bójki |
+| Otarcie o przechodnia | `brush` | 4 | USC bójki |
+| Deska: toczenie po betonie | `toczenie:beton` | 1 (pętla) | Marsylia |
+| Deska: toczenie po granicie | `toczenie:granit` | 1 (pętla) | Marsylia |
+| Deska: toczenie po płytach | `toczenie:plyty` | 1 (pętla) | Bruksela skatepark |
+| Deska: toczenie po asfalcie | `toczenie:asfalt` | 1 (pętla) | Poznań skatepark |
 
 ## Autorzy i licencje
 
 | Źródło | Tytuł | Autor | Licencja |
 |---|---|---|---|
+| Antwerpia skatepark | [Skatepark in Park Spoor Noord 1, Antwerpia](https://archive.org/details/aporee_17274_20113) | Maarten Van Overveldt | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Barwick | [House sparrows](https://archive.org/details/aporee_47202_53635) | Mark Wilkinson | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Berlin | [Rush hour traffic rhythms, ticking lights, tyres on rails, Berlin](https://archive.org/details/aporee_54353_62175) | Peter Cusack | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Brest | [Brest tramway passing](https://archive.org/details/aporee_41187_47001) | Benjamin Trimoreau | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Bruksela skatepark | [Avenue Victoria, Brussel, Skaters](https://archive.org/details/aporee_65687_75871) | Flavien Gillié | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Brunszwik | [Archetype traffic light clicks, passing trams](https://archive.org/details/aporee_59751_68595) | Peter Cusack | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Car Horn | [Car Horn](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) | 15HPanska_Ruttner_Jan | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Citroen, klakson | [Citroën 2CV6 Charleston, horn](https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -58,11 +72,19 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | MAN, drzwi | [City Bus MAN SG 220, door opening and closing](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220dooropeningclosing.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | MAN, klakson | [City Bus MAN SG 220, horn](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | MAN, silnik | [City Bus MAN SG 220, engine](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220engine.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Marsylia | [Skatepark de la friche de la Belle de Mai, Marseille (z bliska)](https://archive.org/details/aporee_73187_85468) | Jean-François Cavro | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Marsylia 2 | [Skatepark de la friche de la Belle de Mai, Marseille (z pociągami)](https://archive.org/details/aporee_73184_85458) | Jean-François Cavro | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Montreal skatepark | [4 Rue Cloutier, Montréal, Skatepark](https://archive.org/details/aporee_56912_65096) | mustafa | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | NSU, klakson | [Prinz NSU 1200 C, horn](https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Pałac Kultury | [Fontanna Muzeum Techniki, Warszawa](https://archive.org/details/aporee_19355_22478) | Anton Mobin | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Poczdam | [City center with trams and other traffic, Potsdam](https://archive.org/details/aporee_59500_68305) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Poznań skatepark | [Poznan, Marcinkowski's Park, skatepark](https://archive.org/details/aporee_29863_34344) | maciej janasik | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Praga | [Brzdící a skákající tramvaj](https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Radiowóz | [Police car siren](https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg) | Work With Sounds / Konrad Gutkowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| USC bójki | [R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC drewno | [Wooden object falls but does not break](https://archive.org/details/SSE_Library_WOOD) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC głuchy upadek | [R15-19 Muffled Body Fall](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC upadek | [Fight and body falls on stone](https://archive.org/details/SSE_Library_FIGHT) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, klaksony | [Red Library: Bells, Horns, Whistles](https://archive.org/details/Red_Library_Bells_Horns_Whistles) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, kroki 1 | [Red Library: Footsteps 1](https://archive.org/details/Red_Library_Footsteps_1) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, kroki 2 | [Red Library: Footsteps 2](https://archive.org/details/Red_Library_Footsteps_2) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -83,7 +105,7 @@ Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
 
 | Dźwięk | Skąd jest dziś |
 |---|---|
-| Deska: toczenie, fugi, wybicie, lądowanie, ślizgi, gleba | synteza |
+| Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po kostce, drewnie, trawie i szynie | synteza; nie ma dość czystego nagrania |
 | Kroki, skok i oddech gracza | synteza |
 | Metro i pociągi na Dworcu: jazda, hamulce, drzwi, sygnał | synteza |
 | Bramki, windy, schody ruchome | synteza |

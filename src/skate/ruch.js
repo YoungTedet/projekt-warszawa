@@ -17,6 +17,23 @@ export function pushAt(clip, u) { const q = clamp(u, 0, 3.9999), p = Math.floor(
 export const pickPush = (n, v) => (v < 0.7 ? PUSH.find((c) => c.n === 14) : PUSH[[0, 3, 1, 4, 2, 0, 4, 3, 2, 1][n % 10]]); // z miejsca osobne nagranie, potem na zmianę pięć innych
 
 // Zwykła jazda: krótkie nagrania przechodzą jedno w drugie i idą tam i z powrotem, każde w innym tempie, więc nie widać pętli.
+// Styl jazdy to warstwa na nagraniu, bez wpływu na fizykę: drive: ile z mocnego odepchnięcia zawodowca (skłon, siad na przedniej nodze, noga daleko w tyle), low: biodra niżej (m; ujemne: wyżej, na prostszych nogach), lean pochylenie tułowia (rad), twist skręt barków i arm zamach rąk (1 = nagranie),
+// hang ręce niżej (m), sway kołysanie bioder i barków, vary o ile kolejne odepchnięcia różnią się od siebie. Wybór: ?styl=uliczny | szybki | cruising
+export const STYLES = {
+  uliczny: { drive: 0.6, low: -0.05, lean: 0.03, twist: 1.1, arm: 1, hang: 0.05, sway: 1.15, vary: 0.16 },
+  szybki: { drive: 1, low: -0.015, lean: 0.1, twist: 1.25, arm: 1.3, hang: 0.01, sway: 0.8, vary: 0.1 },
+  cruising: { drive: 0.25, low: -0.055, lean: -0.03, twist: 0.85, arm: 0.75, hang: 0.07, sway: 1.3, vary: 0.2 },
+};
+// Czego osoba z nagrań CMU nie robi, bo pcha ostrożnie, a widać to u dobrych skaterów (pomiar w docs/referencje-deska.md): [faza, skłon tułowia (rad), biodra niżej (m), dłonie w przód (m), stopa wyżej po odbiciu (m), dłonie opadają przy powrocie nogi (m; w każdym stylu tak samo)].
+const DRIVE = [[0, 0, 0, 0, 0, 0], [0.7, 0.02, -0.01, -0.04, 0, 0], [1, 0.1, -0.01, -0.03, 0, 0], [2, 0.5, 0.04, 0.03, 0, 0.02], [2.4, 0.52, 0.045, 0.01, 0.17, 0.06], [3, 0.24, 0.02, -0.04, 0, 0.17], [3.6, 0.04, 0, 0, 0, 0.08], [4, 0, 0, 0, 0, 0]];
+const driveAt = (u) => { for (let i = 1; i < DRIVE.length; i++) { const a = DRIVE[i - 1], b = DRIVE[i]; if (u <= b[0]) return mix(a, b, ease(clamp((u - a[0]) / (b[0] - a[0])))); } return DRIVE.at(-1); };
+// Nakłada styl na pozę tułowia i rąk: q = { hip, pelvis, spine, chest, hF, hB }, m: siła tego odepchnięcia (ok. 1), k: udział stylu.
+export function styled(q, S, T, m = 1, k = 1) {
+  const s = 0.5 * noise(T * 0.8, 11) * S.sway * k, a = 1 + (S.arm * m - 1) * k, t = 1 + (S.twist * m - 1) * k, l = S.lean * k;
+  q.hip[1] -= S.low * m * k; q.hip[0] += 0.012 * s; q.pelvis[1] += l * 0.45; q.spine[1] += l * 0.35; q.chest[1] += l * 0.2; q.pelvis[2] += 0.03 * s; q.chest[2] -= 0.045 * s; q.spine[0] *= t; q.chest[0] *= t;
+  for (const [h, z] of [[q.hF, -0.2], [q.hB, 0.12]]) { h[1] -= (S.low * m + S.hang) * k; h[2] = q.hip[2] + z + (h[2] - q.hip[2] - z) * a; }
+}
+
 const hash = (n) => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); }, SPAN = 3.1;
 const one = (n, T) => { const c = RIDE[Math.floor(hash(n) * RIDE.length)], k = 0.5 - 0.5 * Math.cos(T * lerp(1.1, 1.9, hash(n + 0.5)) + hash(n + 0.2) * 6.28); return row(c.rows, k * (c.rows.length - 1)); };
 export function rideAt(T) { const x = T / SPAN, n = Math.floor(x), f = ease(clamp((x - n - 0.55) / 0.45)), a = one(n, T); return f > 0 ? mix(a, one(n + 1, T), f) : a; }
@@ -43,6 +60,7 @@ export class Push {
   // Następne nagranie jest znane już w czasie lotu nogi, więc ciało płynnie do niego dochodzi, a nie przeskakuje przy zetknięciu z ziemią.
   get after() { return (this.then ??= pickPush(this.n++, 5)); }
   take(v) { const c = v < 0.7 ? pickPush(0, v) : this.after; this.then = null; return c; }
+  drive = 0; // ustawia rider.js według stylu
   stop() { this.on = this.join = false; this.W = 0; }
   // s: Skater, ok: czy wolno (jazda bez ładowania, reverta i manuala). Zwraca { body, W, foot, deck, yaw, down, next } albo null.
   step(s, dt, ok) {
@@ -55,9 +73,9 @@ export class Push {
     const lead = s.lead ?? PACE.lead; this.t += dt; this.at += dt;
     if (this.join && this.at >= lead) Object.assign(this, { join: false, end: 0, p: 0, g: 0, back: 0, next: 0, chain: true, t: lead, clip: this.take(s.v) }); // seria: stopa znów na ziemi
     if (this.t < lead || !this.stride) this.stride = strideOf(s.v); if (!this.end && this.t >= lead) { this.p = Math.min(1, this.p + Math.max((s.v * dt) / this.stride, dt / 0.42)); if (this.p >= 1) this.end = this.t; }
-    const z0 = PACE.reach - this.stride; let body, W = 1, foot, deck = 0, yaw;
+    const z0 = PACE.reach - this.stride; let ext, body, W = 1, foot, deck = 0, yaw;
     if (!this.end) {
-      const u = this.t < lead ? this.t / lead : 1 + this.p; body = pushAt(this.clip, u); W = this.chain ? 1 : Math.max(this.W0, ease(clamp(this.t / (lead * 0.9))));
+      const u = this.t < lead ? this.t / lead : 1 + this.p; body = pushAt(this.clip, u); ext = driveAt(u); if (this.chain && u < 1.6) ext = mix(driveAt(1), ext, ease(clamp((u - 1) / 0.6))); W = this.chain ? 1 : Math.max(this.W0, ease(clamp(this.t / (lead * 0.9))));
       if (u < 1) { deck = 1 - ease(clamp(u / 0.45)); foot = [lerp(-0.02, 0.18, ease(clamp(u / 0.7))), (0.02 + 0.13 * Math.sin(Math.PI * clamp(0.25 + u * 0.75)) * (1 - u * 0.5)) * (1 - ease(clamp((u - 0.6) / 0.4))), lerp(0.4, z0, ease(u)) + pull(u, s.v, lead), lerp(0.5, 1.42, ease(u)), 0]; }
       else { const e = ease(clamp((this.p - 0.62) / 0.38)); foot = [0.18, rise(OFF * e), z0 + this.stride * this.p - ahead(OFF * e), 1.46, OFF * e]; } // pięta odrywa się pierwsza, noga kończy na palcach
       yaw = lerp(this.chain ? 0.88 : 0.3, 0.88, ease(clamp(this.t / (lead * 0.8))));
@@ -69,8 +87,8 @@ export class Push {
       const off = rise(OFF), far = PACE.reach - ahead(OFF) + Math.sin(clamp(r / 0.3) * Math.PI) * 0.09, S = (a, b) => ease(clamp((uR - a) / b)); // noga jeszcze chwilę leci w tył, potem wraca luźnym łukiem
       const A = [lerp(0.18, -0.03, S(2.35, 0.6)), off + 0.2 * Math.sin(Math.PI * clamp((uR - 2) * 0.92)) + (0.15 - off) * S(2.4, 0.5), lerp(far, 0.42, S(2.12, 0.8)), lerp(1.46, 0.35, S(2.4, 0.6)), lerp(OFF, 0, clamp((uR - 2.3) / 0.6)) + 0.35 * Math.sin(Math.PI * clamp(uR - 2))];
       const B = [0.18 + 0.02 * Math.sin(g * Math.PI), (off * (1 - g) + 0.17 * Math.sin(Math.PI * g)) * (1 - ease(clamp((g - 0.72) / 0.28))), lerp(far, PACE.reach - strideOf(s.v), ease(clamp((g - 0.1) / 0.9))) + pull(g, s.v, total), 1.44, OFF * (1 - ease(clamp(g / 0.45))) + 0.45 * Math.sin(Math.PI * clamp(g / 0.6)) - 0.12 * Math.sin(Math.PI * clamp((g - 0.6) / 0.4))];
-      foot = mix(A, B, this.next); deck = S(2.78, 0.22) * (1 - this.next); if (deck > 0.95) this.set += dt; yaw = lerp(0.88, 0.3, ease(clamp((this.set - 0.04) / 0.25))); // najpierw tylna stopa staje na desce, dopiero potem przednia obraca się w poprzek
+      ext = mix(driveAt(uR), mix(driveAt(2 + 0.9 * g), driveAt(1), ease(clamp((g - 0.35) / 0.65))), this.next); foot = mix(A, B, this.next); foot[1] += ext[4] * this.drive; foot[2] += ext[4] * this.drive * 0.5; deck = S(2.78, 0.22) * (1 - this.next); if (deck > 0.95) this.set += dt; yaw = lerp(0.88, 0.3, ease(clamp((this.set - 0.04) / 0.25))); // najpierw tylna stopa staje na desce, dopiero potem przednia obraca się w poprzek
     }
-    this.W = W; return { body, W, foot, deck, yaw, load: this.load = (this.load ?? 0) + (((this.end ? this.next * clamp((this.g - 0.7) / 0.2) : 1)) - (this.load ?? 0)) * Math.min(1, dt * 12), down: !this.end && this.t >= lead, next: this.next };
+    this.W = W; return { body, W, foot, deck, yaw, ext, m: 1 + (hash(this.n * 3.1) - 0.5) * 2, load: this.load = (this.load ?? 0) + (((this.end ? this.next * clamp((this.g - 0.7) / 0.2) : 1)) - (this.load ?? 0)) * Math.min(1, dt * 12), down: !this.end && this.t >= lead, next: this.next };
   }
 }

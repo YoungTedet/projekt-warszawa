@@ -69,7 +69,7 @@ function graffiti() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-export function zagroda({ propMaterial }) {
+export function zagroda({ propMaterial, lampMaterial }) {
   const c = new Carver(FRAME), out = [], T = TERRACE, TAU = Math.PI * 2;
   { const mb = new MeshBuilder(); polygon(mb, earcut, [OUTLINE], 0, new THREE.Color(1, 1, 1)); const m = new THREE.Mesh(mb.build(), floorMaterial()); m.renderOrder = -2; m.receiveShadow = true; out.push(m); }
   // Ziemia nie zapisuje głębi, więc taras dostaje niewidoczną maskę z otworami: dzięki niej niecki widać tylko przez otwory.
@@ -117,6 +117,12 @@ export function zagroda({ propMaterial }) {
     // Tor sprawnościowy: półki na różnych wysokościach i lina.
     for (let i = 0; i < 9; i++) { const u = 8.9 + i * 0.86, y = [0.35, 0.6, 0.42, 0.85, 0.55, 0.3, 0.72, 0.48, 0.66][i]; c.box(u, u + 0.52, V - 0.48, V - 0.07, y, y + 0.07, 0x7f8eab, { bottom: true }); }
     for (let i = 0; i < 40; i++) { const q = (k) => { const u = 7.4 + k * 0.25, m = (u - 7.4) % 2.5 / 2.5; return [u, 1.55 - 0.55 * m * (1 - m), V - 0.16]; }; c.bar(q(i), q(i + 1), 0.03, 0xc9ccd2); } }
+  // Girlanda żarówek pod przednią belką pergoli i oprawy pod zadaszeniem. Wymyślone: na tarasie nie ma latarni, a bez nich nocą nie widać przeszkód. Światło na deski liczy z nich LightMaps (light.js).
+  const lm = new Carver(FRAME), GLOW = [3, 2.8, 2.3];
+  { const G = PERGOLA, a = T.u0 + 0.1, step = (T.u1 - T.u0 - 0.2) / G.bays, sag = (m) => G.h - 0.03 - 0.6 * m * (1 - m);
+    for (let i = 0; i < G.bays; i++) for (let k = 0; k < 4; k++) { const u = a + (i + k / 4) * step, w = u + step / 4, y = sag(k / 4), z = G.v0 - 0.07; c.bar([u, y, z], [w, sag((k + 1) / 4), z], 0.012, 0x26282b);
+      const q = u + step / 8, h = sag((k + 0.5) / 4); c.box(q - 0.014, q + 0.014, z - 0.014, z + 0.014, h - 0.05, h, 0x26282b); lm.lathe(q, z, [[0.012, h - 0.12], [0.034, h - 0.1], [0.036, h - 0.075], [0.016, h - 0.05]], 6, GLOW); }
+    for (const [x, z] of [[1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]]) lm.box(CANOPY.u + x - 0.16, CANOPY.u + x + 0.16, CANOPY.v + z - 0.16, CANOPY.v + z + 0.16, CANOPY.h - 0.06, CANOPY.h - 0.03, GLOW, { bottom: true }); }
   // Okrągłe zadaszenie: ciemny dach, jasny otok, lustrzany spód; pod nim stolik do szachów i kosze.
   { const P = CANOPY, ring = (r, y) => Array.from({ length: 48 }, (_, i) => [P.u + Math.cos((i / 48) * TAU) * r, y, P.v + Math.sin((i / 48) * TAU) * r]), a = ring(P.r, P.h), b = ring(P.r, P.h + 0.3);
     c.face(b, 0x35353a, [0, 1, 0]); c.face(a, 0xa7adb4, [0, -1, 0]); for (let i = 0; i < 48; i++) { const j = (i + 1) % 48; c.face([a[i], a[j], b[j], b[i]], 0xb4b6b8, [a[i][0] - P.u, 0, a[i][2] - P.v]); }
@@ -143,7 +149,7 @@ export function zagroda({ propMaterial }) {
     c.face([[f0 - 0.04, 0.02, -3.6], [f0 - 0.04, 0.02, -2.2], [f0 - 0.04, 2.1, -2.2], [f0 - 0.04, 2.6, -3.6]], 0x101114, [-1, 0, 0]);
     for (const v of [2.4, 4.3]) { c.box(m0 - 0.42, m0, v, v + 0.95, 3.4, 4.25, 0xd6d8d9, { bottom: true }); c.face(Array.from({ length: 16 }, (_, i) => [m0 - 0.43, 3.82 + Math.sin((i / 16) * TAU) * 0.33, v + 0.47 + Math.cos((i / 16) * TAU) * 0.33]), 0x3b3e42, [-1, 0, 0]); } }
   { const [a, b, q, w, h] = KIOSK; c.box(a, b, q, w, 0, h, 0xe4e3df); c.box(a - 0.05, b + 0.05, q - 0.05, w + 0.05, h, h + 0.12, 0x9b9c9b); }
-  out.push(c.mesh(propMaterial));
+  out.push(c.mesh(propMaterial)); { const m = lm.mesh(lampMaterial, { cast: false }); m.name = 'żarówki Zagrody'; out.push(m); }
 
   // Graffiti: płaty dopasowane do powierzchni. at(s, t) = [u, y, v]; s i t od 0 do 1, s w prawo, t w górę; k0–k1 = wycinek pasa tekstury.
   const P = [], N = [], UV = [], I = [], k = new Carver(FRAME);

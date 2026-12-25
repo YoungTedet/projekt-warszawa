@@ -9,7 +9,7 @@
 // stóp schodów (dalej strop zasłania wszystko nad górnym stopniem), dlatego 'both' włącza się blisko portali, a nie wtedy, gdy je tylko widać.
 import * as THREE from 'three';
 import { underground as plan, hasUnderground } from './plan.js';
-import { bakeLight } from './light.js';
+import { bakeSteps } from './light.js';
 import { buildPassage, buildRailings } from './render.js';
 import { buildMask } from './maska.js';
 import { createDworzec } from './dworzec-widok.js';
@@ -35,9 +35,14 @@ export class Underground {
     this.blind = levels.walls.filter((w) => !w.open && !w.p.sky);
   }
   // Siatki przejścia, balustrady, maska i mapa światła. Wołać raz, po wczytaniu miasta.
-  build() {
-    if (!this.on || this.built) return; this.built = true; const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); this.add(this.station = createStation(this.scene)); this.station.near = (me) => me.x > -40; { const d = this.add(createDworzec(this.scene)); d.board.updateMatrixWorld(true); this.scene.add(d.board); this.world.lods.push(d.board); }
-    const rail = buildRailings(); for (const o of [rail, buildMask()]) { o.matrixAutoUpdate = false; this.scene.add(o); } this.world.lods.push(rail); bakeLight();
+  // `rest` oddaje wątek grze między krokami; bez niego (start pod ziemią, za zasłoną) wszystko powstaje naraz.
+  async build(rest = null) {
+    if (!this.on || this.built) return; this.built = true; let t = performance.now(); const breath = async () => { if (rest && performance.now() - t > 6) { await rest(); t = performance.now(); } };
+    for (const _ of bakeSteps()) if (rest && performance.now() - t > 6) await breath(); await breath();
+    const rail = buildRailings(); for (const o of [rail, buildMask()]) { o.matrixAutoUpdate = false; this.scene.add(o); } this.world.lods.push(rail); await breath();
+    const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); await breath();
+    const st = createStation(this.scene); st.near = (me) => me.x > -40; this.add((this.station = st)); await breath();
+    const d = this.add(createDworzec(this.scene)); d.board.updateMatrixWorld(true); this.scene.add(d.board); this.world.lods.push(d.board);
   }
   add(part) { part.group.userData.place = 'below'; part.group.updateMatrixWorld(true); this.scene.add(part.group); this.parts.push(part); return part; }
   keep(...list) { for (const o of list.flat(3)) if (o) o.userData.place = 'both'; }

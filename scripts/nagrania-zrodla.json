@@ -173,6 +173,66 @@
    "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
    "l": "CC0",
    "u": "https://archive.org/details/Red_Library_Footsteps_4"
+  },
+  "Marsylia": {
+   "t": "Skatepark de la friche de la Belle de Mai, Marseille (z bliska)",
+   "a": "Jean-François Cavro",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_73187_85468"
+  },
+  "Marsylia 2": {
+   "t": "Skatepark de la friche de la Belle de Mai, Marseille (z pociągami)",
+   "a": "Jean-François Cavro",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_73184_85458"
+  },
+  "Bruksela skatepark": {
+   "t": "Avenue Victoria, Brussel, Skaters",
+   "a": "Flavien Gillié",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_65687_75871"
+  },
+  "Antwerpia skatepark": {
+   "t": "Skatepark in Park Spoor Noord 1, Antwerpia",
+   "a": "Maarten Van Overveldt",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_17274_20113"
+  },
+  "Montreal skatepark": {
+   "t": "4 Rue Cloutier, Montréal, Skatepark",
+   "a": "mustafa",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_56912_65096"
+  },
+  "Poznań skatepark": {
+   "t": "Poznan, Marcinkowski's Park, skatepark",
+   "a": "maciej janasik",
+   "l": "CC BY 3.0",
+   "u": "https://archive.org/details/aporee_29863_34344"
+  },
+  "USC bójki": {
+   "t": "R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Fights"
+  },
+  "USC upadek": {
+   "t": "Fight and body falls on stone",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/SSE_Library_FIGHT"
+  },
+  "USC głuchy upadek": {
+   "t": "R15-19 Muffled Body Fall",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Fights"
+  },
+  "USC drewno": {
+   "t": "Wooden object falls but does not break",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/SSE_Library_WOOD"
   }
  },
  "dzwieki": {
@@ -355,12 +415,90 @@
    "z": [
     "Pałac Kultury"
    ]
+  },
+  "pop": {
+   "co": "Deska: wybicie",
+   "z": [
+    "Marsylia",
+    "Marsylia 2"
+   ]
+  },
+  "land": {
+   "co": "Deska: lądowanie",
+   "z": [
+    "Marsylia",
+    "Marsylia 2",
+    "Montreal skatepark"
+   ]
+  },
+  "catch": {
+   "co": "Deska: złapanie stopami",
+   "z": [
+    "Antwerpia skatepark",
+    "Marsylia 2"
+   ]
+  },
+  "clatter": {
+   "co": "Deska: klekot i toczenie się luzem",
+   "z": [
+    "Antwerpia skatepark",
+    "Marsylia",
+    "USC drewno"
+   ]
+  },
+  "thud": {
+   "co": "Deska: głuche uderzenie o podłoże",
+   "z": [
+    "USC głuchy upadek"
+   ]
+  },
+  "bail": {
+   "co": "Upadek jeźdźca",
+   "z": [
+    "USC upadek"
+   ]
+  },
+  "push": {
+   "co": "Deska: szurnięcie stopy przy odpychaniu",
+   "z": [
+    "USC bójki"
+   ]
+  },
+  "brush": {
+   "co": "Otarcie o przechodnia",
+   "z": [
+    "USC bójki"
+   ]
+  },
+  "toczenie:beton": {
+   "co": "Deska: toczenie po betonie",
+   "z": [
+    "Marsylia"
+   ]
+  },
+  "toczenie:granit": {
+   "co": "Deska: toczenie po granicie",
+   "z": [
+    "Marsylia"
+   ]
+  },
+  "toczenie:plyty": {
+   "co": "Deska: toczenie po płytach",
+   "z": [
+    "Bruksela skatepark"
+   ]
+  },
+  "toczenie:asfalt": {
+   "co": "Deska: toczenie po asfalcie",
+   "z": [
+    "Poznań skatepark"
+   ]
   }
  },
  "wygenerowane": [
   [
-   "Deska: toczenie, fugi, wybicie, lądowanie, ślizgi, gleba",
-   "synteza"
+   "Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po kostce, drewnie, trawie i szynie",
+   "synteza; nie ma dość czystego nagrania"
   ],
   [
    "Kroki, skok i oddech gracza",

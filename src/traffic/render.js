@@ -5,6 +5,7 @@ import { CarFleet, carLook } from '../world/cars.js';
 import { pool, glaze, contactPool, flags } from '../world/vehicle.js';
 import { Crowd } from '../people/crowd.js';
 import { Idlers } from '../people/idlers.js';
+import { planSteps } from '../people/scenes.js';
 import { Crew, Riders, busCrew } from '../people/crew.js';
 import { readProps, signalLenses, PROP } from '../data/props.js';
 import { worldUniforms } from '../world/shared.js';
@@ -15,14 +16,18 @@ const OFF = [['#123d1c', '#2dff74'], ['#4a3a08', '#ffc02e'], ['#4a0f0c', '#ff352
 
 // Pokazuje stan z Traffic: pojazdy, plamy reflektorów, sygnalizatory i tłum.
 export class TrafficView {
-  constructor(scene, city, collision) {
-    this.sim = new Traffic(city, { blocked: (x, z, y = 0) => collision.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => collision.hits(x, z, y + 0.4, r, 1) }); this.sim.seen = (x, z) => this.visible(x, z, collision);
-    this.o = new THREE.Object3D(); this.group = new THREE.Group(); scene.add(this.group);
+  constructor(...a) { if (a.length) for (const _ of this.build(...a)); }
+  // To samo z oddechem między krokami: `rest` oddaje wątek grze. Zbudowane naraz zatrzymywało obraz na ponad sekundę.
+  static async make(rest, ...a) { const v = new TrafficView(); let t = performance.now(); for (const _ of v.build(...a)) if (performance.now() - t > 6) { await rest(); t = performance.now(); } return v; }
+  *build(scene, city, collision) {
+    const blocked = (x, z, y = 0) => collision.hits(x, z, y, 0.18, 1.7), wall = (x, z, r, y = 0) => collision.hits(x, z, y + 0.4, r, 1), graphs = yield* Traffic.graphs(city, blocked, wall);
+    this.sim = new Traffic(city, { blocked, wall, graphs }); this.sim.seen = (x, z) => this.visible(x, z, collision);
+    this.o = new THREE.Object3D(); this.group = new THREE.Group(); yield;
     const ahead = () => { if (this.sim.prepare()) setTimeout(ahead, 10); }; setTimeout(ahead, 300); // chodniki całego miasta, po trochu w tle
     // Auta korzystają z tego samego stada co zaparkowane; autobusy, tramwaje i rowery mają własne pule.
     const S = this.sim; this.buses = S.cars.filter((c) => c.kind.big); this.crew = new Crew(scene); this.fleet = new CarFleet(this.group, this.crew);
     this.fleet.add(S.cars.filter((c) => !c.kind.big).map((c) => ({ sim: c, ...carLook(c.kind.id, c.tint * 13, (c.id * 37 + 11) % 1024), taxi: c.taxi, x: 1e6, z: 0, a: 0, lit: 1 })));
-    // Każdy człon autobusu i tramwaju ma dwie pule: bliską (odsłonięte wnętrze, osobna szyba) i zwykłą. `seed` niesie numer tablicy i wiersz załogi.
+    yield; // Każdy człon autobusu i tramwaju ma dwie pule: bliską (odsłonięte wnętrze, osobna szyba) i zwykłą. `seed` niesie numer tablicy i wiersz załogi.
     const set = (M, n) => { const o = { far: this.pool(M.geometry, M.material, n), near: this.pool(M.geometry, M.material.near, n) }; o.glass = glaze(o.near, M.material.glass); this.group.add(o.glass); o.reset = () => { o.far.count = o.near.count = 0; }; o.flush = () => { o.far.flush(); o.near.flush(); o.glass.sync(); }; return o; };
     // Numer wybiera wiersz załogi, tablicę rejestracyjną (co 32) i numer boczny (co 31), więc człony jednego pojazdu różnią się o wielokrotność.
     this.busSeed = (i, k) => i + 32 * k; this.tramSeed = (i, k) => i + 31 * k; const list = (kind, seed, cab) => this.crew.list(kind, seed, () => busCrew(seed, cab, 1)), num = (type) => S.trams.filter((t) => t.type === type).length;
@@ -41,7 +46,8 @@ export class TrafficView {
         float u = p.x + 0.45, s = 0.; for (int i = -1; i < 2; i += 2) { float v = p.y - float(i) * 0.26; s += exp(-v * v / (0.02 + 0.10 * max(u, 0.))) * smoothstep(0.0, 0.18, u) * smoothstep(1.45, 0.25, u); }
         vec3 c = vec3(1., 0.95, 0.84) * s * 0.42 + vec3(1., 0.06, 0.03) * exp(-pow((p.x + 0.86) / 0.07, 2.) - p.y * p.y * 7.) * 0.30; gl_FragColor = vec4(c * uLamps * smoothstep(1., 0.8, abs(p.y)), 1.); }` }), this.sim.cars.length);
     this.beam.frustumCulled = false; this.beam.renderOrder = 5; this.group.add(this.beam);
-    this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city, collision, this.sim.walkers.board.stops); this.sim.walkers.seats = this.idlers.seats; for (const s of this.idlers.spots) if (!/^(lie|sit)/.test(s.clip)) this.sim.walkers.post(s.x, s.z, 0.55); // idący omijają stojących
+    const plan = yield* planSteps(city, collision, this.sim.walkers.board.stops); yield; scene.add(this.group); // odtąd do pierwszego update() bez przerwy
+    this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city, collision, plan); this.idlers.sim = this.sim; this.sim.walkers.seats = this.idlers.seats; for (const s of this.idlers.spots) if (!/^(lie|sit)/.test(s.clip)) this.sim.walkers.post(s.x, s.z, 0.55); // idący omijają stojących
     this.near = [1e9, 1e9];
     // Soczewki sygnalizatorów: czerwona, żółta, zielona od góry.
     this.lights = Object.values(city.tiles).flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.SIGNAL || p.type === PROP.PEDSIG).flatMap((p) => signalLenses(p).map((l) => ({ ...l, p, walk: p.type === PROP.PEDSIG })));

@@ -17,7 +17,7 @@ function manner(p, v, u) {
 const after = (p, v, u) => pick(p.old ? ['phew', 'phew', 'shoo', 'temple', 'fist', 'shrug', null, null] : v < FEAR.fast ? ['shoo', 'shrug', null, null, null, null] : (p.age ?? 0.5) < 0.42 ? ['laugh', 'clap', 'temple', 'gape', 'shrug', 'shout', 'fist', null, null] : ['temple', 'fist', 'shout', 'shrug', 'shoo', 'gape', 'phew', 'laugh', null, null], u);
 
 export class Odskok {
-  constructor(W) { this.W = W; let q = 7919; this.rand = () => (q = (q * 16807) % 2147483647) / 2147483647; /* własne losy, żeby odskoki nie zmieniały ruchu miasta */ this.list = []; this.still = []; this.spots = []; this.t = 0; this.was = new Map(); this.stat = { leaps: 0, duck: 0 }; }
+  constructor(W) { this.W = W; let q = 7919; this.rand = () => (q = (q * 16807) % 2147483647) / 2147483647; /* własne losy, żeby odskoki nie zmieniały ruchu miasta */ this.list = []; this.goscie = []; /* postacie i pojazdy ze scenek, które piesi mają omijać: { x, z, y, v, ang, r, spot: true, host, straszy } */ this.still = []; this.spots = []; this.t = 0; this.was = new Map(); this.stat = { leaps: 0, duck: 0 }; }
   // ---------- co jedzie ----------
   // Gracz na desce i deska tocząca się sama (`player.loose`); prędkość z przebytej drogi, więc działa tak samo w locie, na ślizgu i na rampie.
   track(dt, P) {
@@ -26,7 +26,7 @@ export class Odskok {
       if (m.n >= 4 && !m.odd && Math.hypot(dx / dt - m.vx, dz / dt - m.vz) > 6) { m.odd = true; if (Math.hypot(m.vx, m.vz) < FEAR.slow) return; } else { m.odd = false; // jednorazowe przestawienie deski to nie prędkość; dwie takie klatki z rzędu już tak
       const q = Math.min(1, dt * 14); m.vx += (dx / dt - m.vx) * q; m.vz += (dz / dt - m.vz) * q; m.vy += (dy / dt - m.vy) * q; } const v = Math.hypot(m.vx, m.vz); if (++m.n < 4 || v < FEAR.slow) return; this.list.push({ x, y, z, v, ux: m.vx / v, uz: m.vz / v, vy: m.vy, r });
     };
-    put('gracz', P.x, P.y || 0, P.z, P.board ?? P.v > 0, 0.3); const B = P.loose; if (B) put('deska', B.x, B.y || 0, B.z, !B.rest, 0.1); else this.was.delete('deska');
+    put('gracz', P.x, P.y || 0, P.z, P.board ?? P.v > 0, 0.3); const B = P.loose; if (B) put('deska', B.x, B.y || 0, B.z, !B.rest, 0.1); else this.was.delete('deska'); for (const o of this.goscie) if (o.straszy) put(o.straszy, o.x, o.y || 0, o.z, o.v > FEAR.slow, 0.3);
   }
   near(p) { for (const T of this.list) if (Math.abs(p.x - T.x) < FEAR.far && Math.abs(p.z - T.z) < FEAR.far) return true; return false; }
   // Zagrożenie dla osoby `p` o promieniu `r`: czas do minięcia i położenie w bok od toru (w prawo dodatnio), albo null.
@@ -67,7 +67,7 @@ export class Odskok {
   // Zajęte miejsce widzą w siatce sąsiadów wszyscy: piesi, psy i kolejni skaczący. Dotyczy to też postaci stałych, których walkers.js nie zna.
   hold(p, key) { let s = this.spots.find((q) => q.host === p); if (!s) this.spots.push(s = { host: p, key, spot: true, id: -1, v: 0 }); this.mark(s); }
   mark(s) { const p = s.host, L = p[s.key], go = L.stage === 'go' && L.d; s.x = go ? L.x1 : p.x; s.z = go ? L.z1 : p.z; s.y = p.y || 0; s.ang = L.ang1; s.gap = p.gap || 0; s.wide = p.wide ?? s.gap; s.r = 0.27 + s.gap / 2; s.go = !!go; this.W.mark(s); }
-  holds() { this.spots = this.spots.filter((s) => { const L = s.host[s.key]; if (!L || s.host.live === false || (s.key === 'leap' && L.stage !== 'go')) return false; this.mark(s); return true; }); }
+  holds() { for (const o of this.goscie) if (o.x < 1e5) this.W.mark(o); this.spots = this.spots.filter((s) => { const L = s.host[s.key]; if (!L || s.host.live === false || (s.key === 'leap' && L.stage !== 'go')) return false; this.mark(s); return true; }); }
   plan(p, q, r, L) {
     const { T, lat } = q, side = Math.abs(lat) < 0.06 ? (hash(p.seed ?? 0.5, 91) < 0.5 ? 1 : -1) : Math.sign(lat), out = Math.atan2(side * T.ux, -side * T.uz), need = r + T.r + 0.5 + Math.min(0.25, T.v * 0.025), cap = LEAP * (p.tall ?? 1) * (p.old ? 0.75 : 1), free = !!LEAPS[L.kind].jump, opts = [];
     if (free && !p.gap) for (const a of [0, 0.5, -0.5, 1, -1]) opts.push([out + a, a]); else for (let i = 0; i < 4; i++) opts.push([p.ang + i * HALF, 0, i]);

@@ -1,6 +1,6 @@
 # Dźwięk
 
-Wszystko jest syntezowane w przeglądarce, bez plików. Dźwięk rusza po pierwszym kliknięciu lub klawiszu.
+Dźwięki miasta i większość dźwięków deski to wolne nagrania z `public/snd` (spis: `dzwieki-zrodla.md`), reszta jest syntezowana w przeglądarce. Dźwięk rusza po pierwszym kliknięciu lub klawiszu.
 
 ## Droga sygnału
 
@@ -9,11 +9,15 @@ Wszystko jest syntezowane w przeglądarce, bez plików. Dźwięk rusza po pierws
 - `src/audio.js`: klasa `Sound`, dźwięki miasta, ludzi i kroków, wywołanie raz na klatkę (`world`).
 - `src/audio/mixer.js`: szyny, suwaki w Ustawieniach, zapis `warszawa3d.dzwiek` w przeglądarce. Wartość spoza 0–1 wraca do 100%.
 - `src/audio/recipes.js`: przepisy bez WebAudio. `HITS` to uderzenia w 4–8 wariantach, `LOOPS` to pętle.
-- `src/audio/bank.js`: gotowe bufory, losowanie wariantu (nigdy dwa razy z rzędu ten sam), najwyżej 32 krótkie dźwięki naraz.
+- `src/audio/bank.js`: gotowe bufory, losowanie wariantu (nigdy dwa razy z rzędu ten sam), najwyżej 44 krótkie dźwięki naraz.
 - `src/audio/board.js`: zdarzenia i stan deski zamienione na dźwięki.
-- `src/audio/files.js`: spis nagrań; na razie pusty.
+- `src/audio/files.js`: spis nagrań, tworzy go `scripts/nagrania.py`.
 
 ## Deska
+
+- Z nagrań: wybicie, lądowanie, złapanie stopami, klekot, głuche uderzenie, upadek, szurnięcie przy odpychaniu, otarcie o przechodnia (`brush`) oraz toczenie po betonie, granicie, płytach i asfalcie. Prędkość nagranych przejazdów jest nieznana, 5 m/s to szacunek.
+- Z syntezy: ślizgi, krawędzie, fugi, poślizg i toczenie po kostce, drewnie, trawie i szynie.
+- Szurnięcie trwa tyle, ile stopa pcha (`contactOf` w `src/skate/ruch.js`); zdarzenie `push` przychodzi w chwili dotknięcia ziemi.
 
 - Pętla toczenia opisuje nawierzchnię przy 5 m/s. Tempo odtwarzania idzie za prędkością, więc ton rośnie sam.
 - Osiem pętli toczenia: asfalt, beton, granit, płyty (także chodnik), kostka, drewno, trawa, szyna. „Granit” to posadzka pod ziemią, schody i podesty. Place mają kostkę.
@@ -24,7 +28,7 @@ Wszystko jest syntezowane w przeglądarce, bez plików. Dźwięk rusza po pierws
 
 ## Nagrania
 
-W `files.js` wpisz `nazwa: { list: ['plik.m4a'], gain, v }`, a pliki włóż do `public/snd/`. Wczytują się 1,5 s po starcie dźwięku. Brak pliku lub błąd odczytu zostawia syntezę. Każde nagranie musi mieć tu wpis: nazwa, autor, adres, licencja, data, użycie. Na razie nie ma żadnych.
+W `files.js` wpisz `nazwa: { list: ['plik.m4a'], gain, v }`, a pliki włóż do `public/snd/`. Wczytują się 1,5 s po starcie dźwięku. Brak pliku lub błąd odczytu zostawia syntezę. Każde nagranie musi mieć tu wpis: nazwa, autor, adres, licencja, data, użycie. Dla plików z `nagrania.py` robi to `nagrania-spis.py`.
 
 Nagrań z BigSoundBank nie używamy: serwis prosi, żeby programy i asystenci AI nie pobierali stamtąd audio.
 

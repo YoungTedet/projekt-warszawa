@@ -6,7 +6,7 @@ import { FLIPS } from './tricks.js';
 import { Fall } from './fall.js';
 import { flightOf, footwork } from './flight.js';
 import { airArms, cruise as rampPose, grindPose, manualPose, noise, GRAB } from './pose.js';
-import { cruise, Push } from './ruch.js';
+import { cruise, Push, STYLES, styled } from './ruch.js';
 import { limitTorso, freeArm } from './joints.js';
 import { TUNE } from './skater.js';
 
@@ -126,7 +126,7 @@ export class Rider {
     this.wheel(airborne || grind ? null : s.v, dt); const steer = airborne ? 0 : s.lean * 0.2 * clamp(s.v / 2); this.trucks[0].rotation.y = -steer; this.trucks[1].rotation.y = steer;
 
     // ---------- poza w układzie jeźdźca regular: +x klatka piersiowa, −z nos deski ----------
-    const push = this.pushing.step(s, dt, s.state === 'roll' && !s.charging && !s.rev && !man && Math.abs(slide) < 0.05), breathe = Math.sin(T * 1.7) * 0.006;
+    const mode = STYLES[this.style] ?? STYLES.uliczny; this.pushing.drive = mode.drive * (this.power ?? 1); const push = this.pushing.step(s, dt, s.state === 'roll' && !s.charging && !s.rev && !man && Math.abs(slide) < 0.05), breathe = Math.sin(T * 1.7) * 0.006;
     const falling = airborne && s.vy < -0.4 ? clamp((-s.vy - 0.4) / 2) : 0;
     const C = blend(cruise(T, s.v, toe, this.dist), rampPose(T, s.v, toe, this.dist), clamp(this.tran ?? 0)), G = this.G, A = G ?? C, live = s.charging ? 1 - pre : 1;
     // Rampa: przysiad tuż przed łukiem (pump), wyprost razem z nim, a po zjeździe miękkie nogi zamiast głębokiego skłonu (tran wygasa po rampie).
@@ -183,10 +183,11 @@ export class Rider {
       const { body: q, W: w, foot, deck } = push, stay = s.mongo ? K : F, move = s.mongo ? F : K, z0 = s.mongo ? 0.06 : -0.16, amp = lerp(1.1, 0.92, clamp(s.v / 8)), y = TOP + 0.085 + 0.72 + (q[1] - 0.72) * amp;
       stay.yaw = lerp(stay.yaw, push.yaw, w); stay.z = lerp(stay.z, z0, w); stay.x = lerp(stay.x, -0.03, w); stay.roll = lerp(stay.roll ?? 0, 0.06 * (q[2] - 0.15) / 0.15, w);
       const at = [0.17 + foot[0] - 0.18, -TOP + foot[1], z0 + foot[2]]; Object.assign(move, { on: deck, fx: at[0], fy: at[1], fz: at[2], fyaw: foot[3], pitch: foot[4], down: push.down });
-      const Hp = [q[0] * 0.6, y - 0.045 * push.load, z0 + q[2]]; { const ax = at[0], ay = at[1] + TOP + 0.085, d = Math.hypot(ax - Hp[0], at[2] - Hp[2]), m = (1 - deck) * Math.max(0, Hp[1] - ay - Math.sqrt(Math.max(0.05, 0.84 ** 2 - d * d))); this.reach = Math.max(m, (this.reach ?? 0) - dt * 0.35); Hp[1] -= Math.min(0.09, this.reach); } // noga sięga ziemi: brakujące centymetry daje niższe biodro, a nie rozciągnięta noga
+      const Hp = [q[0] * 0.6, y + 0.02 - 0.012 * push.load, z0 + q[2]]; { const ax = at[0], ay = at[1] + TOP + 0.085, d = Math.hypot(ax - Hp[0], at[2] - Hp[2]), m = (1 - deck) * Math.max(0, Hp[1] - ay - Math.sqrt(Math.max(0.05, 0.84 ** 2 - d * d))); this.reach = Math.max(m, (this.reach ?? 0) - dt * 0.35); Hp[1] -= Math.min(0.15, this.reach); } // noga sięga ziemi: brakujące centymetry daje niższe biodro, a nie rozciągnięta noga
       hip = mixv(hip, Hp, w); pelvis = mixv(pelvis, [q[3], q[4] * amp, q[5]], w); spine = mixv(spine, [q[6], q[7], q[8]], w); chest = mixv(chest, [q[9], q[10], q[11]], w); look = mixv(look, [lerp(q[12], 1.45, 0.12), 0.06 + q[13] * 0.9, q[14] * 0.9], w);
       hF = mixv(hF, [q[15], hip[1] + q[16], z0 + q[17]], w); hB = mixv(hB, [q[18], hip[1] + q[19], z0 + q[20]], w);
     }
+    if (roll0 && !s.charging && !s.rev && !man && !this.step) { const w = push?.W ?? 0, S = mode, m = 1 + ((push?.m ?? 1) - 1) * S.vary; this.power = (this.power ?? 1) + (m - (this.power ?? 1)) * Math.min(1, dt * 8); if (push) { const e = push.ext, g = w * this.pushing.drive; pelvis[1] += e[1] * 0.5 * g; spine[1] += e[1] * 0.3 * g; chest[1] += e[1] * 0.2 * g; look[1] += e[1] * 0.3 * g; hip[1] -= e[2] * g; for (const h of [hF, hB]) { h[1] -= (e[2] + e[1] * 0.14) * g + e[5] * w; h[2] -= (e[3] - e[5] * 0.4) * g; } } styled({ hip, pelvis, spine, chest, hF, hB }, S, T, this.power, Math.max(w, 0.6) * (1 - clamp((this.tran ?? 0) * 3)) * clamp(1 - Math.abs(slide) * 4)); } // styl jazdy
     this.plant = push?.down ?? false; this.board1 = [F.on, K.on]; this.yawF = (s.mongo && push ? K : F).yaw; // do testów
     if (grabbed) { // kolana pod klatkę, ciało składa się do trzymanej krawędzi; dokładne miejsce dłoni niżej, przy ramionach
       hip = [GR.hip[0], TOP + GR.hip[1] + 0.012 * noise(T * 2, 3), GR.hip[2]]; pelvis = [...GR.pelvis]; spine = [...GR.spine]; chest = [...GR.chest]; look = [...GR.look]; hF = [GR.free[0], hip[1] + GR.free[1] + 0.05 * noise(T * 2.3, 1), GR.free[2]]; hB = [...hF];
@@ -214,6 +215,8 @@ export class Rider {
     };
     const lagY = 0.13 * Math.tanh(this.lag[0] / 0.13); P.hip = [P.hip[0], P.hip[1] + lagY + Math.min(1, this.onKerb * 6) * P.hip[2] * sg * Math.sin(this.root.rotation.x), P.hip[2]]; // już za sprężynami, żeby biodra nie szarpnęły razem z deską
     P.footL = legs('L', left); P.footR = legs('R', left === 'F' ? 'K' : 'F');
+    // Kolano nogi stojącej na desce nigdy się nie blokuje: prosta noga ciągnęłaby stopę po blacie i wyglądała sztywno. Liczone za sprężynami, z prawdziwych miejsc stóp.
+    this.loose = (this.loose ?? 0) + ((roll0 && !s.charging && !s.rev && !man && !this.step ? 1 : 0) - (this.loose ?? 0)) * Math.min(1, dt * 10); if (this.loose > 0.01) { let low = 0; for (const [n, z] of [['L', -0.088], ['R', 0.088]]) { const p = P[`foot${n}`].p, h = add(P.hip, app(euler(P.pelvis), [0, 0, z])), far = Math.hypot(p[0] - h[0], p[2] - h[2]), over = h[1] - p[1] - Math.sqrt(Math.max(0.05, 0.812 ** 2 - far * far)); low = Math.max(low, clamp(S.x[`n${n}`][0] * 4 - 3) * 0.01 * Math.log(1 + Math.exp(clamp(over / 0.01, -20, 20)))); } P.hip[1] -= low * this.loose; }
     // Trzymająca dłoń jedzie z deską tak samo sztywno jak stopy: nadgarstek nad krawędzią, palce zawinięte pod blat.
     const e = rel.elements, dir = (x, y, z) => [e[0] * x + e[4] * y + e[8] * z, e[1] * x + e[5] * y + e[9] * z, e[2] * x + e[6] * y + e[10] * z];
     this.hold = null; const arm = (n, k) => {

@@ -16,6 +16,10 @@ export const OUT = [
   { side: -1, y: -14.5, p: [[16, -13], [13.5, -17], [12.4, -17], [4.4, -17], [nw.s, -15.5], [nw.s, -10.5], [-7, 0], [-7, 11], ...up] },
   { side: 1, y: -14.5, p: [[22, 15], [21, 20.6], [17.4, 20.6], [9.6, 20.6], [6, 19], [3, ne.t], [-3, ne.t], ...up] },
 ];
+// Na obu peronach stoi tu grupka rozmówców (peron-c i metro-peron w rozmowy.json): [s, |t|].
+const TALK = [40, 8.3];
 // Miejsca czekania między słupami i drzwi stojącego składu.
-export const SPOTS = [-1, 1].map((k) => Array.from({ length: 30 }, (_, i) => [24 + i * 2.35, k * (6.2 + ((i * 7) % 5) * 0.42)]));
+export const SPOTS = [-1, 1].map((k) => Array.from({ length: 30 }, (_, i) => [24 + i * 2.35, k * (6.2 + ((i * 7) % 5) * 0.42)]).filter(([s, t]) => Math.hypot(s - TALK[0], Math.abs(t) - TALK[1]) > 2));
+// Kto przechodzi wzdłuż peronu obok grupki, omija ją od strony torów.
+export const past = (from, to) => { const u = (TALK[0] - from) / (to[0] - from), side = Math.sign(to[1]); return u > 0 && u < 1 ? [[TALK[0] - 1.6 * Math.sign(to[0] - from), side * 6], [TALK[0] + 1.6 * Math.sign(to[0] - from), side * 6], to] : [to]; };
 export const DOORS = Array.from({ length: TRAIN.cars * 4 }, (_, i) => TRAIN.stop + (Math.floor(i / 4) - (TRAIN.cars - 1) / 2) * TRAIN.car + [-7.2, -2.4, 2.4, 7.2][i % 4]).filter((s) => s > 8 && s < COLS.at(-1));

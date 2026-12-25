@@ -193,7 +193,7 @@ export class Patelnia {
     const night = worldUniforms.uNight.value > 0.5, d = Math.hypot(C.x - this.x, C.z - this.z, (C.y - Y) * 0.5); if (night !== this.night) { this.night = night; for (const s of this.solids) s.off = night; }
     this.on = !night && d < NEAR * Math.max(1, this.pool.far ?? 1) && Y <= this.pool.roof && !this.pool.out?.(this.x, Y, this.z); this.group.visible = this.on; const K = (this.kto = {}); for (const p of this.idlers.people) if (p.spot?.rola && p.live) K[p.spot.id] = p;
     if (!this.on) { for (const p of this.idlers.people) if (p.ruch && p.talk === p.ruch.talk) p.talk = null; for (const a of this.ludzie) a.live = false; if (this.dary.size) this.dary.clear(); this.muzyka = null; return; } this.beat(t); this.rep.step(dt);
-    { const g = K.grajek; if (!g) this.muzyka = null; else { const m = (this.muzyka ??= { rep: this.rep, pod: false }); m.x = g.x; m.y = Y + 0.9; m.z = g.z; m.glos = this.glos.grajek > t ? 0.3 : this.faza === 'mowi' ? 0.45 : 1; } } // cichnie, gdy sam mówi albo przemawia mówca
+    { const g = K.grajek; if (!g) this.muzyka = null; else { const m = (this.muzyka ??= { rep: this.rep, pod: false }); m.x = g.x; m.y = Y + 0.9; m.z = g.z; m.glos = this.glos.grajek > t ? 0.3 : this.faza === 'mowi' ? 1 - 0.55 * Math.max(0, Math.min(1, (Math.hypot(C.x - g.x, C.z - g.z) - 4) / 10)) : 1; } } // cichnie, gdy sam mówi; przy przemowie tylko dla słuchacza z daleka (od 4 do 14 m)
   }
   // Po ruchu osób: rzeczy w dłoniach, kartki, moneta, miech.
   end(dt, t) {

@@ -112,6 +112,10 @@ async function board() {
     s.v = 5 + 4 * Math.sin(t / 3); s.slide = r() < 0.1 ? r() : 0; s.peak = s.y + r() * 3; if (r() < 0.03) b.event(['pop', 'touch', 'grind', 'bail', 'push', 'clatter', 'catch', 'kerb'][Math.floor(r() * 8)], { k: r(), power: r() });
     b.frame(r() < 0.002 ? null : s); b.joints(s.v / 60); x.tick(1 / 60); most = Math.max(most, x.live.size);
   });
+  // Zdarzenia deski trafiają w dźwięki, a szurnięcie kończy się razem z odepchnięciem.
+  { const names = [], play = bank.play; bank.play = function (n, o) { names.push([n, o.long]); return play.call(this, n, o); }; b.frame({ ...s, state: 'roll', v: 2, grind: null }); const has = bank.has('brush'); if (!has) bank.hits.set('brush', { gain: 1, list: [x.createBuffer(1, 4410, 44100)] });
+    b.event('brush', { side: 1 }); b.event('push', {}); b.frame({ ...s, state: 'roll', v: 6, grind: null }); b.event('push', {}); bank.play = play; const L = names.filter((q) => q[0] === 'push').map((q) => q[1]);
+    ok('otarcie o przechodnia i szurnięcie stopy', names[0][0] === 'brush' && L.length === 2 && L[0] > L[1] && L[1] > 0.08 && L[0] < 0.36, `szurnięcie ${L.map((q) => q.toFixed(2)).join(' → ')} s`); if (!has) { x.tick(1); bank.hits.delete('brush'); } }
   b.frame(null); x.tick(3); ok('źródła nie narastają przez 5 minut', most < 60 && x.live.size === 0 && bank.live === 0, `najwięcej naraz ${most}, po zejściu z deski ${x.live.size}`); ok('koszt logiki na klatkę', cost.ms < 0.2, cost.info);
   // Nagrania: dobre zastępują syntezę, brak pliku i uszkodzony plik nic nie psują.
   x.decodeAudioData = async (a) => { if (a === 'zły') throw new Error('format'); return x.createBuffer(1, 4410, 44100); }; const files = { pop: { list: ['a', 'b', 'c'], gain: 0.8 }, land: { list: ['brak'] }, thud: { list: ['zły'] }, 'toczenie:asfalt': { list: ['a'], v: 3 }, nieznane: { list: ['a'] } };

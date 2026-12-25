@@ -42,7 +42,7 @@ export function volumeItems(mixer, sample = () => {}) {
     item('deska', 'Deska', 'Kółka, wybicia, lądowania, ślizgi i gleby.'), item('miasto', 'Miasto', 'Auta, tramwaje, klaksony, metro, ptaki i woda.'), item('ludzie', 'Ludzie i kroki', 'Kroki Twoje i przechodniów, oddech, grajek.'),
     ...(mixer.crowd ? [item('gwar', 'Gwar', 'Niewyraźne rozmowy w tle, tam gdzie jest dużo ludzi.')] : []),
     ...(mixer.voices ? [item('glosy', 'Głosy', 'Zapowiedzi, rozmowy i zaczepki przechodniów.')] : []),
-    { label: 'Autorzy nagrań', value: '', sub: 'CC BY: Niklas Dahlmann, Mark Wilkinson, Work With Sounds (Kraków, Lublana, Bochum). CC0 i domena publiczna: USC, Peter Cusack, Benjamin Trimoreau i inni. Pełna lista: /snd/autorzy.txt' },
+    { label: 'Autorzy nagrań', value: '', sub: 'CC BY: Niklas Dahlmann, Mark Wilkinson, Maciej Janasik, Work With Sounds (Kraków, Lublana, Bochum). CC0 i domena publiczna: USC, Jean-François Cavro, Peter Cusack, Benjamin Trimoreau i inni. Pełna lista: /snd/autorzy.txt' },
     { label: 'Muzyka akordeonisty', value: '', sub: 'François (Adam Karasiński) i Siekiera, motyka (melodia bezimienna), zagrane z nut na próbkach: juskiddink „accordion notes”, freesound.org/s/120715, CC BY 4.0 (creativecommons.org/licenses/by/4.0), pocięte i przestrojone. Bas: Miles_Thompson, CC0.' },
   ];
 }

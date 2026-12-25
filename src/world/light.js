@@ -284,14 +284,16 @@ export class LightMaps {
     for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 36 : 21); dir.push(0, 0, 0, (y > 6 ? 430 : 120) * age); } }
     for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 11); dir.push(nx, nz, 1, 13); }
     for (let i = 0; i < hallSpots.length; i += 4) { const [x, z, nx, nz] = hallSpots.slice(i, i + 4); at.push(x + nx * 0.4, 2, z + nz * 0.4, 12); dir.push(nx, nz, 1, 9); }
-    // Oprawy landmarków (maszty placu, podcienie, wejścia): ich świecące wierzchołki łączymy w źródła co 2,6 m.
+    // Oprawy landmarków (maszty placu, podcienie, wejścia): ich świecące wierzchołki łączymy w źródła co 2,6 m. Źródła leżą w siatce, bo przeglądanie wszystkich przy każdym wierzchołku zatrzymywało grę.
+    const C = 2.6, cells = new Map(), key = (x, z) => Math.floor(x / C) * 100003 + Math.floor(z / C); let n = 0;
+    const index = () => { for (; n < at.length; n += 4) if (dir[n + 2] !== 1) { const k = key(at[n], at[n + 2]); cells.get(k)?.push(n) ?? cells.set(k, [n]); } }; index();
     for (const o of fixed) {
       const p = o.geometry.attributes.position, c = o.geometry.attributes.color; o.updateWorldMatrix(true, false); const v = new THREE.Vector3();
       for (let i = 0; i < p.count; i++) {
         if (c.getX(i) <= 2) continue; v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (!(v.y > 2.2 && v.y < 13)) continue;
-        let near = false; for (let j = 0; j < at.length && !near; j += 4) near = dir[j + 2] !== 1 && Math.abs(at[j] - v.x) < 2.6 && Math.abs(at[j + 2] - v.z) < 2.6 && Math.abs(at[j + 1] - v.y) < 3;
+        let near = false; for (let a = -1; a < 2 && !near; a++) for (let b = -1; b < 2 && !near; b++) for (const j of cells.get(key(v.x, v.z) + a * 100003 + b) ?? []) if (Math.abs(at[j] - v.x) < C && Math.abs(at[j + 2] - v.z) < C && Math.abs(at[j + 1] - v.y) < 3) { near = true; break; }
         if (near) continue; const mast = v.y > 7.5; at.push(v.x, v.y, v.z, mast ? 28 : 11); dir.push(0, 0, mast ? 0 : 2, mast ? 330 : 2.6 * v.y);
-        if (!mast && v.y > 5.5) { at.push(v.x, v.y, v.z, 24); dir.push(0, 0, 0, 210); } // kandelabry placu Defilad: niższe od masztów, ale świecą na całą okolicę; pod dachem to źródło gasi mapa wysokości
+        if (!mast && v.y > 5.5) { at.push(v.x, v.y, v.z, 24); dir.push(0, 0, 0, 210); } index(); // kandelabry placu Defilad: niższe od masztów, ale świecą na całą okolicę; pod dachem to źródło gasi mapa wysokości
       }
     }
     if (!at.length) return;

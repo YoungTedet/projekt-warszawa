@@ -168,9 +168,9 @@ world.stream().then(async () => {
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
   stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer); // zdjęcia reklam i witryn dochodzą na końcu
   await rest();
-  traffic = parts.traffic = new TrafficView(scene, city, collision); skate.walkers = traffic.sim.walkers; applied.all(); if (import.meta.env.DEV) window.__app.traffic = traffic;
+  traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); skate.walkers = traffic.sim.walkers; applied.all(); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
-  underground.keep(traffic.crowd.pool.sets); underground.build();
+  underground.keep(traffic.crowd.pool.sets); await underground.build(rest);
   // Głosy dochodzą po starcie; bez nagrań (bare) rozmowy idą na samych dymkach. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.
   const trial = import.meta.env.DEV && new URLSearchParams(location.search).get('glosy') === 'proba';
   (trial ? import('./audio/proba.js') : import('./audio/pliki.js')).then(async ({ URLS, get }) => {

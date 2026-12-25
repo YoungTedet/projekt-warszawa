@@ -3,7 +3,7 @@ import { People, stride, gaze } from '../people/crowd.js';
 import { person } from '../people/wardrobe.js';
 import { P, ST } from './metro-frame.js';
 import { RUNS } from './metro-plan.js';
-import { IN, OUT, SPOTS, DOORS } from './metro-routes.js';
+import { IN, OUT, SPOTS, DOORS, past } from './metro-routes.js';
 import { underground } from './plan.js';
 
 const N = 46, B = -14.5, HIDE = 18, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -32,7 +32,7 @@ export class Passengers {
     this.awake = false; this.shown = true; const { sim, list, r } = this, folk = (sim.folk.length = 0, sim.folk); dt = Math.min(dt, 0.1);
     const M = this.me;
     sim.trains.forEach((q, i) => { // po otwarciu drzwi część ukrytych postaci wysiada
-      const side = q.t > 0 ? 1 : -1; if (q.door > 0.6 && this.was[i] <= 0.6) { let n = 5 + Math.floor(r() * 5); for (const p of list) if (n && p.mode === 'off' && p.side === side) { n--; const d = DOORS[Math.floor(r() * DOORS.length)], o = OUT.filter((e) => e.side === side)[d > 58 ? 0 : 1]; this.put(p, d, side * 3.7, B); p.mode = 'out'; p.path = [[d, side * 5.7], [d, side * 7.4], ...o.p]; p.i = 0; p.t = -r() * 2.5; } } this.was[i] = q.door;
+      const side = q.t > 0 ? 1 : -1; if (q.door > 0.6 && this.was[i] <= 0.6) { let n = 5 + Math.floor(r() * 5); for (const p of list) if (n && p.mode === 'off' && p.side === side) { n--; const d = DOORS[Math.floor(r() * DOORS.length)], o = OUT.filter((e) => e.side === side)[d > 58 ? 0 : 1]; this.put(p, d, side * 3.7, B); p.mode = 'out'; p.path = [[d, side * 5.7], ...past(d, [o.p[0][0], side * 7.4]).slice(0, -1), ...(Math.abs(d - 40) < 2 ? [] : [[d, side * 7.4]]), ...o.p]; p.i = 0; p.t = -r() * 2.5; } } this.was[i] = q.door;
     });
     for (const p of list) {
       const a = p.a, train = sim.trains[p.side > 0 ? 1 : 0], up = M.y > -5 && p.y < -9;
@@ -40,7 +40,7 @@ export class Passengers {
         a.live = !up; if (a.live) { folk.push([...ST(a.x, a.z), p.y]); continue; } a.x = a.px; a.z = a.pz;
       }
       if (up) a.dodge = undefined; if (p.walk) a.clip = p.walk; p.t += p.mode === 'off' ? -dt : dt;
-      if (p.mode === 'off') { a.live = false; if (p.t > 0) continue; const o = IN.filter((e) => e.side === p.side)[r() < 0.6 ? 0 : 1]; if (!this.hidden(...o.p[0], o.y)) { p.t = 3; continue; } this.put(p, ...o.p[0], o.y); p.path = [...o.p, this.seat(p)]; p.i = 1; p.mode = 'in'; }
+      if (p.mode === 'off') { a.live = false; if (p.t > 0) continue; const o = IN.filter((e) => e.side === p.side)[r() < 0.6 ? 0 : 1]; if (!this.hidden(...o.p[0], o.y)) { p.t = 3; continue; } this.put(p, ...o.p[0], o.y); p.path = [...o.p, ...past(o.p.at(-1)[0], this.seat(p))]; p.i = 1; p.mode = 'in'; }
       a.live = true; let [s, t] = ST(a.x, a.z), goal = null, pace = a.pace;
       if (p.mode === 'wait') {
         if (train.on && train.v === 0 && train.door > 0.85 && !train.closing && p.t > 0) { p.t = p.wait ??= 1 + r() * 4; p.mode = 'queue'; }

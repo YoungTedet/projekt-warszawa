@@ -3,6 +3,7 @@ import { roadGraph, railGraph, walkGraph, cycleGraph, laneOffset, turn, track, l
 import { onDeck } from '../landmarks/wiadukt.js';
 import { pickLine } from './lines.js';
 import { fill, hold } from './doors.js'; // drzwi i pasażerowie; tam też opis dla kodu pieszych
+import { Ground } from '../people/podloze.js';
 import { Walkers } from '../people/walkers.js';
 import { PLACES } from '../../config/places.js';
 
@@ -39,11 +40,11 @@ const CAR = { id: 0, kind: null, tint: 0, pace: 0.5, room: 0.5, lag: 0.5, taxi: 
   fx: 0.5, fz: 0.5, ang: 0.5, ang2: 0.5, rx: 0.5, rz: 0.5, fade: 0.5, board: undefined, debt: 0, y: 0, tilt: 0, yield: -1, block: null, look: 0, sight: false };
 const TRAMCAR = { id: 0, type: '', set: null, hist: null, edge: null, s: 0.5, door: 0.5, v: 0.5, acc: 0.5, wait: 0.5, done: null, side: 1, busy: 0, over: 0.5, poses: null, pax: null, x: 0.5, z: 0.5, ang: 0.5, board: undefined, spots: null };
 export class Traffic {
-  constructor(city, { cars = 236, buses = 14, trams = 11, people = 260, bikes = 44, blocked = () => false, wall = () => false } = {}) {
+  constructor(city, { cars = 236, buses = 14, trams = 11, people = 260, bikes = 44, blocked = () => false, wall = () => false, graphs = null } = {}) {
     this.share = { cars: 1 }; this.fleet = { cars, buses }; // share.cars 0…1: jaka część aut osobowych jeździ (opcje graficzne); nadmiar znika poza wzrokiem gracza
     this.rng = 20261; this.time = 0; this.blocked = blocked; this.wall = wall; this.player = { x: 1e6, z: 1e6, y: 0, v: 0 }; this.q = {}; this.crossers = []; this.hot = []; this.rail = []; this.phase = [0, 0]; this.X = new Float64Array(cars + buses).fill(1e6); this.Z = new Float64Array(cars + buses).fill(1e6);
     this.seen = (x, z) => Math.hypot(x - this.player.x, z - this.player.z) < 300; // widok podmienia na prawdziwą widoczność z kamery
-    this.roads = roadGraph(city, wall); this.rails = railGraph(city); this.walks = walkGraph(city).filter((e) => e.length > 1.5); this.lanes = cycleGraph(city, this.roads, blocked);
+    if (!graphs) { const g = Traffic.graphs(city, blocked, wall); while (!graphs) graphs = g.next().value; } Object.assign(this, graphs); // sieć dróg można policzyć wcześniej, w krokach
     this.box = city.bounds;
     this.into = new Map(); for (const e of this.roads) { e.gone = []; if (!this.into.has(e.b)) this.into.set(e.b, []); this.into.get(e.b).push(e); }
     this.sources = this.roads.filter((e) => this.faded(...e.p[0]) === 1 && e.next.length); this.linkCrossings();
@@ -55,6 +56,9 @@ export class Traffic {
     for (let i = 0; i < trams; i++) { const t = { ...TRAMCAR, id: i, type: SET_OF[i % 4], set: SETS[SET_OF[i % 4]], hist: [] }; this.trams.push(t); this.putTram(t, this.rails.filter((e) => e.length > 30)[0] ? this.pick(this.rails.filter((e) => e.length > 20)) : this.rails[0], this.rand()); }
     this.walkers = new Walkers(this, city, people); this.people = this.walkers.people; // piesi: people/walkers.js
     this.bikes = []; const free = this.lanes.filter((e) => e.length > 6); for (let i = 0; i < (free.length ? bikes : 0); i++) { const b = { id: i, scooter: i % 3 === 2, seed: this.rand(), pace: i % 3 === 2 ? 4.6 + this.rand() * 0.9 : 3.9 + this.rand() * 2.4, x: 1e6, z: 1e6 }; this.bikes.push(b); this.putBike(b, free); }
+  }
+  static *graphs(city, blocked, wall) {
+    const roads = roadGraph(city, wall); yield; const rails = railGraph(city); yield; const walks = walkGraph(city).filter((e) => e.length > 1.5); yield; const lanes = cycleGraph(city, roads, blocked); yield; Ground.of(city); yield; return { roads, rails, walks, lanes };
   }
   light(st) { return this.phase[(st.cls ??= CLS(st.ang))]; } // 0 zielone, 1 żółte, 2 czerwone w bieżącym kroku
   // Położenia aut w zwartych tablicach (indeks = id auta): szukanie sąsiadów przegląda liczby, a nie obiekty.
