@@ -243,3 +243,14 @@ SOFTWARE.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+4. Ubrania z MakeHuman: http://www.makehumancommunity.org
+   female_casualsuit02 (dół), autor MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier, CC0: https://creativecommons.org/publicdomain/zero/1.0/
+   male_casualsuit02 (góra), autor MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier, CC0: https://creativecommons.org/publicdomain/zero/1.0/
+   male_casualsuit03 (góra), autor MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier, CC0: https://creativecommons.org/publicdomain/zero/1.0/
+   male_casualsuit06 (góra), autor MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier, CC0: https://creativecommons.org/publicdomain/zero/1.0/
+   mindfront_male_trousers_1 (dół), autor Mindfront, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+   punkduck_running_shoes_01 (buty), autor punkduck, CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+   toigo_fisherman_sweater (góra), autor Margaret Toigo, CC0: https://creativecommons.org/publicdomain/zero/1.0/
+   Zmiany: dopasowanie do innej sylwetki i głów, zmienione długości i szerokości, uproszczone dalsze wersje siatek, tekstury odbarwione do szarej bazy i zmniejszone, usunięte naszywki, dołożone ściągacze.
+   Sploty tkanin: Poly Haven (rough_linen, denim_fabric_04, cotton_jersey, scuba_suede), CC0.

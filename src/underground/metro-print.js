@@ -57,7 +57,7 @@ export function print() {
 
 // Tablice odjazdów: dwa pola jedno pod drugim, po jednym na kierunek.
 export class Boards {
-  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 512; this.cv.height = 400; this.t = new THREE.CanvasTexture(this.cv); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 4; this.last = ''; }
+  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 512; this.cv.height = 400; this.t = new THREE.CanvasTexture(this.cv); this.t.userData.zmienna = true; this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 4; this.last = ''; }
   update(sim, tracks) {
     const fmt = (v) => (v < 1 ? '' : v < 180 ? `${Math.floor(v / 60)}:${String(Math.floor((v % 60) / 10) * 10).padStart(2, '0')}` : `${Math.round(v / 60)} min`), rows = tracks.map((k, i) => sim.next(i).map(fmt)), now = new Date(), hm = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`, key = rows.join() + hm;
     if (key === this.last) return; this.last = key; const g = this.cv.getContext('2d'); g.textBaseline = 'middle';

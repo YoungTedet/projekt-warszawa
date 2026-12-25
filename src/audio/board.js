@@ -4,7 +4,7 @@ import { contactOf } from '../skate/ruch.js';
 // Dźwięki deski (nagrania ze skateparków, a gdzie ich brak, synteza): zdarzenia i stan fizyki (src/skate/skater.js) zamienione na uderzenia i pętle z Bank.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = Math.random, G = 9.4;
 // Nawierzchnia: roll głośność toczenia, cut górna granica stuku (Hz), rate wysokość stuku, body ile odpowiada podłoże, as = pętla innej nawierzchni.
-const SURF = {
+export const SURF = {
   asfalt: { roll: 0.40, cut: 9000, rate: 1, body: 0.8 }, plyty: { roll: 0.30, cut: 12000, rate: 1.03, body: 0.9 }, chodnik: { roll: 0.31, cut: 12000, rate: 1.03, body: 0.9, as: 'plyty' }, kostka: { roll: 0.48, cut: 11000, rate: 1.02, body: 0.85 },
   granit: { roll: 0.19, cut: 15000, rate: 1.06, body: 0.95 }, beton: { roll: 0.24, cut: 13000, rate: 1, body: 1 }, drewno: { roll: 0.36, cut: 5200, rate: 0.78, body: 1.6 }, trawa: { roll: 0.3, cut: 750, rate: 0.85, body: 0.7 }, szyna: { roll: 0.40, cut: 14000, rate: 1.05, body: 0.9 },
 };

@@ -1,5 +1,6 @@
 import { Track } from './bank.js';
 import { doorsOf } from '../traffic/doors.js';
+import { PROP, readProps } from '../data/props.js';
 import { FRAME as LESSI, SIZE as LESSI_SIZE } from '../landmarks/lessi.js';
 
 // Dźwięki ulicy w miejscach, które naprawdę są w grze: drzwi autobusów i tramwajów, sygnalizatory, klakson, dzwonek roweru, budka z kebabem, fontanny,
@@ -16,13 +17,13 @@ export function mood({ night, golden, near, green, y, deep }) {
 // Pętla stojąca w jednym miejscu.
 export class Spot {
   constructor(snd, name, bus) { this.snd = snd; this.pan = snd.ctx.createStereoPanner(); this.pan.connect(bus); this.track = new Track(snd.bank, this.pan); this.name = name; }
-  set(x, z, gain, cut = 14000) { if (gain < 0.002) { if (this.track.name) { this.track.set(0, 1, cut, 0.3); this.quiet = (this.quiet ?? 0) + 1; if (this.quiet > 20) this.track.use(null); } return; } this.quiet = 0; this.track.use(this.name); this.track.set(gain, 1, cut, 0.2); if (x !== undefined) this.pan.pan.setTargetAtTime(this.snd.side(x, z), this.snd.ctx.currentTime, 0.1); }
+  set(x, z, gain, cut = 14000, v = 1) { if (gain < 0.002) { if (this.track.name) { this.track.set(0, 1, cut, 0.3); this.quiet = (this.quiet ?? 0) + 1; if (this.quiet > 20) this.track.use(null); } return; } this.quiet = 0; this.track.use(this.name); this.track.set(gain, v, cut, 0.2); if (x !== undefined) this.pan.pan.setTargetAtTime(this.snd.side(x, z), this.snd.ctx.currentTime, 0.1); }
 }
 
 export class Street {
   constructor(snd) {
     this.snd = snd; this.bank = snd.bank; const { miasto, ludzie } = snd.bus; this.stops = new Map(); this.ticks = new Map(); this.hornAt = 4 + rnd() * 8; this.farAt = 6 + rnd() * 10; this.sirenAt = 40 + rnd() * 80; this.ringAt = 12 + rnd() * 20; this.rung = new Map(); this.t = 0;
-    this.grill = new Spot(snd, 'skwierczenie', ludzie); this.water = new Spot(snd, 'woda', miasto); this.leaves = new Spot(snd, 'liscie', miasto); this.birds = new Spot(snd, 'wroble', miasto); this.bed = new Spot(snd, 'ulica', miasto); this.wind = new Spot(snd, 'wiatr', miasto);
+    this.grill = new Spot(snd, 'skwierczenie', ludzie); this.water = new Spot(snd, 'woda', miasto); this.leaves = new Spot(snd, 'liscie', miasto); this.birds = new Spot(snd, 'wroble', miasto); this.bed = new Spot(snd, 'ulica', miasto); this.wind = new Spot(snd, 'wiatr', miasto); this.tyres = [0, 1].map(() => ({ b: null, spot: new Spot(snd, 'opony', miasto) }));
   }
   // Pojedynczy dźwięk w miejscu (x, z); false, gdy za daleko.
   at(name, x, z, { reach = 45, ref, y = 1.2, gain = 1, bus, ...o } = {}) { if (!this.bank.has(name)) return false; const q = this.snd.at(x, z, reach, y, bus, ref); return q ? this.bank.play(name, { to: q.to, gain, far: true, ...o, delay: q.delay + (o.delay ?? 0) }) : false; }
@@ -78,20 +79,31 @@ export class Street {
     if (e.y < 3) for (const b of sim.bikes) if (b.v > 1.2 && ahead(b.x, b.z, b.ang, 9, 1.3) && this.t - (this.rung.get(b) ?? -99) > 7) { this.rung.set(b, this.t); this.at('dzwonek', b.x, b.z, { reach: 40, gain: 0.5 }); }
   }
 
+  // ---------- rowery i hulajnogi ----------
+  // Szum opon dwóch najbliższych jadących. Kto już ma głos, zachowuje go do 22 m, żeby dźwięk nie przeskakiwał między ludźmi.
+  rolling(sim, e) {
+    const L = this.snd.me, far = (b) => Math.hypot(b.x - L.x, b.z - L.z, Math.max(0, e.y)); if (!this.bank.has('opony')) return;
+    for (const q of this.tyres) { if (q.b && !(q.b.v > 0.8 && far(q.b) < 22)) q.b = null; if (!q.b) { let best = 16; for (const b of sim.bikes) { const d = far(b); if (b.v > 0.8 && d < best && !this.tyres.some((t) => t.b === b)) { best = d; q.b = b; } } }
+      const b = q.b, d = b ? far(b) : 99; q.spot.set(b?.x, b?.z, b ? (0.3 * Math.min(1, b.v / 5) * (22 - d)) / 22 / (1 + (d / 4) ** 2) : 0, 14000 / (1 + d / 9), b ? b.v * (b.scooter ? 1.2 : 1) : 5); } // małe kółka hulajnogi szumią wyżej
+  }
+
   // ---------- budka, ogródki, gołębie, woda, wiatr ----------
   spots(e, T, low, pools, green) {
     const d = Math.hypot(GRILL[0] - e.x, GRILL[1] - e.z, Math.max(0, e.y)); this.grill.set(...GRILL, d < 30 ? (0.42 / (1 + (d / 3.2) ** 2)) * low : 0, 13000 / (1 + d / 12));
     let best = null, wet = 0; for (const f of pools) { const q = Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - f.r); if (q > 70) continue; const g = Math.min(1, f.r / 6) / (1 + (Math.hypot(q, Math.max(0, e.y)) / 5) ** 1.7); wet += g; if (!best || g > best[0]) best = [g, f]; } this.water.set(best?.[1].x, best?.[1].z, Math.min(0.5, wet * 0.42) * low, 12000);
     const gust = 0.6 + 0.25 * Math.sin(this.t * 0.41) + 0.15 * Math.sin(this.t * 0.97 + 2), L = this.snd.me, v = Math.hypot(L.vx, L.vz); this.leaves.set(undefined, undefined, 0.075 * green * gust * low);
-    this.birds.set(undefined, undefined, e.night ? 0 : (0.03 + 0.3 * green) * (e.golden ? 1.3 : 1) * (0.75 + 0.35 * gust) * low); this.bed.set(undefined, undefined, (e.night ? 0.16 : 0.36) * (0.6 + 0.6 * (e.near ?? 0)) * (1 - 0.3 * green) * low, 9000);
+    this.birds.set(undefined, undefined, e.night ? 0 : (0.02 + 0.13 * green) * (e.golden ? 1.3 : 1) * (0.75 + 0.35 * gust) * low); this.bed.set(undefined, undefined, (e.night ? 0.16 : 0.36) * (0.6 + 0.6 * (e.near ?? 0)) * (1 - 0.3 * green) * low, 9000);
     const air = e.flying ? Math.min(0.3, 0.02 + Math.max(0, e.y) / 1400 + v / 160) : Math.max(0, e.y - 6) / 700 + 0.012 * (1 - 0.5 * green); this.wind.set(undefined, undefined, air * (0.7 + 0.5 * gust) * (e.flying ? 1 : low), 900 + Math.min(5000, 60 * v + 8 * Math.max(0, e.y)));
     const I = T?.idlers; if (!I || low < 0.3) return;
-    const eat = I.people.filter((p) => p.live && /[Dd]rink|[Ee]at|barista/.test(p.clip) && Math.hypot(p.x - e.x, p.z - e.z) < 16); if (eat.length && rnd() < 0.1 * Math.min(0.9, 0.12 * eat.length)) { const p = eat[Math.floor(rnd() * eat.length)]; this.at('naczynia', p.x, p.z, { reach: 22, y: 0.8, gain: 0.16, bus: this.snd.bus.ludzie }); }
+    // Ogródki: naczynia przy pijących i jedzących, rzadziej przesunięte krzesło. Liczą się tylko goście przy stolikach z danych miasta i obsługa budek, a nie ławki i kubki na wynos.
+    this.stoliki ??= Object.values(e.city?.tiles ?? {}).flatMap((t) => readProps(t.props).filter((p) => p.type === PROP.CAFE)); const obok = this.stoliki.filter((q) => Math.hypot(q.x - e.x, q.z - e.z) < 18), guests = I.people.filter((p) => p.live && Math.hypot(p.x - e.x, p.z - e.z) < 16 && (p.clip === 'barista' || obok.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.7)));
+    if (guests.length && rnd() < 0.1 * Math.min(0.9, 0.12 * guests.length)) { const p = guests[Math.floor(rnd() * guests.length)]; this.at('naczynia', p.x, p.z, { reach: 22, y: 0.8, gain: 0.16, bus: this.snd.bus.ludzie }); }
+    const seated = guests.filter((p) => /^sit/.test(p.clip)); if (seated.length > 1 && rnd() < 0.008) { const p = seated[Math.floor(rnd() * seated.length)]; this.at('krzeslo', p.x, p.z, { reach: 20, y: 0.1, gain: 0.14, bus: this.snd.bus.ludzie }); }
     const B = I.birds; if (!B || e.night || e.flying) return; const f = B.flocks?.find((f) => Math.hypot(f.x - e.x, f.z - e.z) < 13); if (f && !f.birds[0].mode && rnd() < 0.045) { const b = f.birds[Math.floor(rnd() * f.birds.length)]; this.at('gruchanie', b.x, b.z, { reach: 20, y: 0.2, gain: 0.3 }); }
   }
   flap(f) { if (this.bank.has('golebieStart')) { this.at('golebieStart', f.x, f.z, { gain: 0.9, ref: 9 }); return; } for (let i = 0; i < 12; i++) this.at('skrzydla', f.x, f.z, { gain: 0.8 * (1 - i / 14), rate: 0.9 + rnd() * 0.25, delay: i * 0.075 + rnd() * 0.05 }); }
 
-  frame(e, dt, low, pools, green) { this.t += dt; const T = e.traffic, near = e.y < 40 && low > 0.3; if (T?.sim && near) { this.doors(T.sim); if (e.y < 8) this.signals(T.sim); this.horns(T.sim, e, dt); } this.spots(e, T, low, pools, green); }
+  frame(e, dt, low, pools, green) { this.t += dt; const T = e.traffic, near = e.y < 40 && low > 0.3; if (T?.sim && near) { this.doors(T.sim); if (e.y < 8) this.signals(T.sim); this.horns(T.sim, e, dt); } if (T?.sim) this.rolling(near ? T.sim : { bikes: [] }, e); this.spots(e, T, low, pools, green); }
 }
 
 // Kliknięcia menu: obserwuje zaznaczenie, więc działają tak samo dla myszy, klawiatury i pada.

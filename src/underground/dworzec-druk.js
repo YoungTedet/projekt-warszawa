@@ -40,7 +40,7 @@ const clock = () => { const d = new Date(); return `${String(d.getHours()).padSt
 // Ekrany nad krawędziami: osiem pól, po jednym na tor; odrysowywane tylko po zmianie treści.
 export const screen = (tor) => [((tor - 1) % 4) * 512, tor > 4 ? 300 : 0, 512, 300];
 export class Screens {
-  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 2048; this.cv.height = 600; this.t = new THREE.CanvasTexture(this.cv); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.last = []; }
+  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 2048; this.cv.height = 600; this.t = new THREE.CanvasTexture(this.cv); this.t.userData.zmienna = true; this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.last = []; }
   update(sim) {
     const time = clock(); let dirty = false;
     for (let tor = 1; tor <= 8; tor++) {
@@ -58,7 +58,7 @@ export class Screens {
 // Tablica odjazdów w hali: 18 najbliższych pociągów w dwóch polach po 9 wierszy, z tego samego rozkładu co ekrany na peronach.
 export const HALL_CELL = [[0, 0, 1024, 512], [1024, 0, 1024, 512], [0, 516, 512, 744]];
 export class HallBoard {
-  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 2048; this.cv.height = 1264; this.t = new THREE.CanvasTexture(this.cv); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.wait = 0; }
+  constructor() { this.cv = document.createElement('canvas'); this.cv.width = 2048; this.cv.height = 1264; this.t = new THREE.CanvasTexture(this.cv); this.t.userData.zmienna = true; this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.wait = 0; }
   update(sim, dt) {
     if ((this.wait -= dt) > 0) return; this.wait = 0.5; const time = clock(), list = sim.departures(18), key = time + list.map((k) => k.name + k.at + k.here).join(); if (key === this.last) return; this.last = key;
     const g = this.cv.getContext('2d'), fill = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, text = (s, x, y, px, c = '#fff', al = 'left', max = 400, wt = 700) => { g.font = `${wt} ${px}px "Avenir Next", "Helvetica Neue", Arial, sans-serif`; g.textAlign = al; g.fillStyle = c; g.fillText(s, x, y, max); }; g.textBaseline = 'middle';

@@ -7,6 +7,7 @@ import { Bank } from './audio/bank.js';
 import { Board } from './audio/board.js';
 import { Body } from './audio/body.js';
 import { Street, Spot, mood, watchMenu } from './audio/street.js';
+import { Ekipa } from './audio/skaterzy.js';
 import { Station } from './audio/station.js';
 import { Rails } from './audio/tory.js';
 import { Vehicles, Walkers } from './audio/miasto.js';
@@ -32,7 +33,7 @@ export class Sound {
     this.bank = new Bank(x); this.board = new Board(this.bank, deska); this.body = new Body(this.bank, ludzie); this.loop('whir', 'bandpass', 3100, 6, deska);
     this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5);
     this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6);
-    this.street = new Street(this); this.vehicles = new Vehicles(this); this.walkers = new Walkers(this); this.walkers.wheels = new Spot(this, 'walizka', ludzie); if (!ctx) this.crowdFiles(); this.station = new Station(this); this.rails = new Rails(this.bank, miasto, { jazda: 'metro:jazda', stoi: 'metro:stoi', hala: 'schody' }); if (!ctx) watchMenu(this);
+    this.street = new Street(this); this.ekipa = new Ekipa(this); this.vehicles = new Vehicles(this); this.walkers = new Walkers(this); this.walkers.wheels = new Spot(this, 'walizka', ludzie); if (!ctx) this.crowdFiles(); this.station = new Station(this); this.rails = new Rails(this.bank, miasto, { jazda: 'metro:jazda', stoi: 'metro:stoi', hala: 'schody' }); if (!ctx) watchMenu(this);
     this.bank.prepare(); setTimeout(() => this.bank.load(), 1500);
   }
   loop(name, type, f, q, to = this.out) {
@@ -116,7 +117,7 @@ export class Sound {
     const p = this.me ?? { ...e, vx: 0, vz: 0 }, dx = e.x - p.x, dz = e.z - p.z, moved = Math.hypot(dx, dz), jump = moved > 4, k = Math.min(1, dt * 8); this.me = { x: e.x, y: e.y, z: e.z, yaw: e.yaw, vx: jump ? 0 : p.vx + (dx / dt - p.vx) * k, vz: jump ? 0 : p.vz + (dz / dt - p.vz) * k };
     this.t += dt; const slow = (this.t - (this.tick ?? -1)) > 0.1; if (slow) { this.tick = this.t; this.ground = underfoot(this.places.at(e.x, e.z), e.y, e.board && this.rider?.state === 'air'); this.board.ground = this.ground; this.green = e.y < -1.5 ? 0 : this.places.trees(e.x, e.z); }
     if (!jump && !e.flying) { if (e.board) this.board.joints(moved); else if (e.step !== undefined) this.body.frame(e, this.ground); else { this.walked += moved; const L = moved / dt > 3.5 ? 1.25 : 0.74; if (this.walked > L) { this.walked = 0; this.step(this.ground, L > 1 ? 1.5 : 1); } } }
-    const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); const folk = T?.crowd?.pool?.actors; if (slow) { if (T?.sim) this.vehicles.frame(T.sim, low, 0.1); if (folk) this.walkers.frame(folk, this.places, 0.1); this.chatter(e, folk); }
+    const T = e.traffic, deep = clamp((-e.y - 1.5) / 5), low = (1 - deep) / (1 + Math.max(0, e.y) / 45); this.ekipa.frame(T?.idlers?.skaterzy, this.places, dt, low); const folk = T?.crowd?.pool?.actors; if (slow) { if (T?.sim) this.vehicles.frame(T.sim, low, 0.1); if (folk) this.walkers.frame(folk, this.places, 0.1); this.chatter(e, folk); }
     if (slow) {
       const near = T ? T.loudness(e.x, e.z) : 0, m = mood({ ...e, near, green: this.green, deep }); this.metro(e, deep); this.station.frame(e, deep, 0.1); this.street.frame({ ...e, near }, 0.1, low, this.pools, this.green); (this.grajek ??= new Grajek(this)).frame(e, 0.1); const real = this.bank.has('ulica') ? 0.45 : 1; this.set('city', m.city * real, m.cityF, 0.4); this.set('hum', m.hum * real, m.humF, 0.4);
       if (T?.idlers) { const I = T.idlers; for (const s of I.sounds) if (e.y < 30 && !this.grajek?.slychac) this.play(s.x, s.z); const f = I.birds?.flap; if (f && f.id !== this.last.flap) { this.last.flap = f.id; this.street.flap(f); } }

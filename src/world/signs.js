@@ -26,7 +26,7 @@ const NAME = 'Śródmieście', PW = 112, PH = 84, PC = 18, PR = 24, plates = { m
 function plateCell(ad) {
   if (!plates.c) {
     plates.c = document.createElement('canvas'); plates.c.width = PW * PC; plates.c.height = PH * PR; plates.x = plates.c.getContext('2d'); plates.x.fillStyle = '#000'; plates.x.fillRect(0, 0, plates.c.width, plates.c.height); plates.x.fillStyle = '#fff'; plates.x.textAlign = 'center'; plates.x.textBaseline = 'middle';
-    plates.t = new THREE.CanvasTexture(plates.c); plates.t.format = THREE.RedFormat; plates.t.anisotropy = 8; plates.m = new THREE.MeshLambertMaterial();
+    plates.t = new THREE.CanvasTexture(plates.c); plates.t.format = THREE.RedFormat; plates.t.userData.zmienna = true; plates.t.anisotropy = 8; plates.m = new THREE.MeshLambertMaterial();
     plates.m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, { tText: { value: plates.t }, uLamps: worldUniforms.uLamps });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float iCell; varying vec2 vT, vP;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvP = uv; vT = (vec2(mod(iCell, ${PC}.), ${PR - 1}. - floor(iCell / ${PC}.)) + clamp(uv, 0.02, 0.98)) / vec2(${PC}., ${PR}.);`);

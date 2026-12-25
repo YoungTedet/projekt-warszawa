@@ -22,7 +22,7 @@ export class TrafficView {
   *build(scene, city, collision) {
     const blocked = (x, z, y = 0) => collision.hits(x, z, y, 0.18, 1.7), wall = (x, z, r, y = 0) => collision.hits(x, z, y + 0.4, r, 1), graphs = yield* Traffic.graphs(city, blocked, wall);
     this.sim = new Traffic(city, { blocked, wall, graphs }); this.sim.seen = (x, z) => this.visible(x, z, collision);
-    this.o = new THREE.Object3D(); this.group = new THREE.Group(); yield;
+    this.o = new THREE.Object3D(); this.group = new THREE.Group(); this.group.name = 'ruch'; yield;
     const ahead = () => { if (this.sim.prepare()) setTimeout(ahead, 10); }; setTimeout(ahead, 300); // chodniki całego miasta, po trochu w tle
     // Auta korzystają z tego samego stada co zaparkowane; autobusy, tramwaje i rowery mają własne pule.
     const S = this.sim; this.buses = S.cars.filter((c) => c.kind.big); this.crew = new Crew(scene); this.fleet = new CarFleet(this.group, this.crew);

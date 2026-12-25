@@ -51,3 +51,21 @@ W zestawie nie ma żadnej starszej kobiety (przejrzane wszystkie 115 postaci). S
 - Kurtka, koszulka, bokserki, pasek, spodnie, buty, włosy i słuchawki są własne: wykroje i tekstury powstały w Blenderze i numpy. Pliki gry: `public/skaterzy/loki*`.
 - Splot tkanin (`public/skaterzy/tkaniny.webp`): Rough Linen, Denim Fabric 04, Cotton Jersey i Scuba Suede z Poly Haven (polyhaven.com), zdjęcia colormass, obróbka Rico Cilliers, licencja CC0. Pomniejszone do kafli 27 cm: normalna w kanałach RG, jasność w B.
 - Sprawdzone i niewzięte: spodnie mindfront_male_trousers_1 (Mindfront, CC BY 4.0, MakeHuman), bo są wąskie, a krój skatera ma być luźny.
+
+## Ubrania z MakeHuman
+
+Gotowe siatki i tekstury ubrań, butów i włosów dopasowane do sylwetek z Rocketbox (`public/postacie/szafa.dat`, `s*.ktx2`), z paczek na [files.makehumancommunity.org](https://files.makehumancommunity.org/asset_packs/). Licencję sprawdzono w każdym pliku osobno (`.mhclo`, `.obj`, `.mhmat`), nie tylko w opisie paczki; pozycje z nagłówkiem AGPL3 pominięto, nawet jeśli paczka podaje CC BY lub CC0.
+
+| Plik | Do czego | Autor | Licencja | Paczka |
+|---|---|---|---|---|
+| female_casualsuit02 | dół | MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | makehuman_system_assets |
+| male_casualsuit02 | góra | MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | makehuman_system_assets |
+| male_casualsuit03 | góra | MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | makehuman_system_assets |
+| male_casualsuit06 | góra | MakeHuman: Data Collection AB, Joel Palmius, Jonas Hauquier | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | makehuman_system_assets |
+| mindfront_male_trousers_1 | dół | Mindfront | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | pants02_ccby |
+| punkduck_running_shoes_01 | buty | punkduck | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | shoes02_ccby |
+| toigo_fisherman_sweater | góra | Margaret Toigo | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | shirts01_cc0 |
+
+Zmiany: dopasowanie do innej sylwetki i głów, zmienione długości i szerokości, uproszczone dalsze wersje siatek, tekstury odbarwione do szarej bazy i zmniejszone, usunięte naszywki, dołożone ściągacze. Do dopasowania służy siatka bazowa MakeHuman (CC0). Koszulki, bluzy, jersey i koszule mają własne, malowane tkaniny i napisy na fałdach z oryginału. Pozostałe części (czapki, okulary, skarpety, spodenki, biżuteria, torebka, bandana, tatuaż) są własne.
+
+Sploty tkanin (`t1`–`t4`): [rough_linen](https://polyhaven.com/a/rough_linen), [denim_fabric_04](https://polyhaven.com/a/denim_fabric_04), [cotton_jersey](https://polyhaven.com/a/cotton_jersey), [scuba_suede](https://polyhaven.com/a/scuba_suede), Poly Haven, CC0.

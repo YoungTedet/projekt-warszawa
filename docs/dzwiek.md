@@ -33,6 +33,13 @@ Dźwięki miasta i większość dźwięków deski to wolne nagrania z `public/sn
 - `even()` wyrównuje głośność kroków jednej nawierzchni; wartości `gain` w `MORE` zrównują je z dawną syntezą.
 - Klakson na gracza działa na tym samym poziomie, na którym hamują auta (`sim.level` w `traffic.js`), więc auto z wiaduktu nie trąbi na kogoś pod nim.
 
+## Skaterzy, rowery i ogródki
+
+- `src/audio/skaterzy.js` (`Ekipa`): deski innych skaterów z tych samych nagrań co deska gracza, ciszej (`CISZEJ`) i do 26 m (`ZASIEG`). Zdarzenia wynikają ze stanu klatki przejazdu; ślizg poznaje po tym, że deska w „locie” trzyma stałą wysokość. Kółka i ślizg mają dwaj najbliżsi.
+- Szum opon (`Street.rolling`) mają dwa najbliższe jadące rowery lub hulajnogi. Hulajnoga używa nagrania roweru w szybszym tempie. Silnika nie słychać, bo nie ma wolnego nagrania.
+- Naczynia i przesuwane krzesła odzywają się rzadko, tylko przy stolikach ogródków (`PROP.CAFE`) i przy obsłudze budek.
+- Poziomy zmierzone w grze, dB(A): ulica −37 do −39, kroki w chodzie ok. −36, rozmowa z bliska do −30. Wróble i kroki w biegu były za głośne i są ściszone.
+
 ## Metro i Dworzec
 
 - `src/audio/tory.js` (`Rails`): nagrane pętle pociągów. Prędkość zmienia głośność, wysokość i jasność jazdy. Gdy nagrania nie ma, `ready()` zwraca `false` i gra synteza.
