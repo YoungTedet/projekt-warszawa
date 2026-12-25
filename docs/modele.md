@@ -2,7 +2,7 @@
 
 Wszystkie na licencji CC0 (https://polyhaven.com/license). Pobrane przez api.polyhaven.com jako glTF 1K, sumy MD5 zgodne. Uproszczone programem meshoptimizer (MIT), tekstury zapisane jako WebP.
 
-Razem 26 modeli: pobieranie 4.12 MB, na karcie ok. 53 MB (obliczone: RGBA z mipmapami i siatki).
+Razem 26 modeli: pobieranie 4.06 MB, na karcie ok. 46 MB (obliczone: RGBA z mipmapami i siatki).
 
 ## Jak używać
 
@@ -17,11 +17,11 @@ Razem 26 modeli: pobieranie 4.12 MB, na karcie ok. 53 MB (obliczone: RGBA z mipm
 
 | Model | Autor | Licencja | Trójkąty przed → po | Wymiary x × y × z (m) | Plik (KB) | Karta (MB) | Punkt | Uwagi |
 |---|---|---|---|---|---|---|---|---|
-| [outdoor_table_chair_set_01](https://polyhaven.com/a/outdoor_table_chair_set_01) | James Ray Cock | CC0 | 9828 → 5198 | krzeslo 0.47 × 0.86 × 0.60; stol 0.69 × 0.73 × 0.69 | 333 | 6.6 | dol | dwie siatki: „krzeslo” i „stol”, wspólny materiał |
+| [outdoor_table_chair_set_01](https://polyhaven.com/a/outdoor_table_chair_set_01) | James Ray Cock | CC0 | 9828 → 5198 | krzeslo 0.47 × 0.86 × 0.60; stol 0.69 × 0.73 × 0.69 | 325 | 4.5 | dol | dwie siatki: „krzeslo” i „stol”, wspólny materiał |
 | [plastic_monobloc_chair_01](https://polyhaven.com/a/plastic_monobloc_chair_01) | Kuutti Siitonen | CC0 | 3356 → 2000 | 0.64 × 0.88 × 0.63 | 116 | 0.9 | dol |  |
-| [wooden_picnic_table](https://polyhaven.com/a/wooden_picnic_table) | Ulan Cabanilla | CC0 | 10210 → 3599 | 2.24 × 0.74 × 3.02 | 211 | 6.5 | dol |  |
+| [wooden_picnic_table](https://polyhaven.com/a/wooden_picnic_table) | Ulan Cabanilla | CC0 | 10210 → 3599 | 2.24 × 0.74 × 3.02 | 191 | 4.4 | dol |  |
 | [standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) | ParzivalCG | CC0 | 2372 → 1500 | 0.92 × 1.51 × 0.76 | 87 | 2.2 | dol |  |
-| [modular_street_seating](https://polyhaven.com/a/modular_street_seating) | Stuart Attenborrow | CC0 | 25156 → 5000 | 2.08 × 0.87 × 0.67 | 297 | 6.6 | dol | ławka złożona z modułów (w źródle leży w częściach) |
+| [modular_street_seating](https://polyhaven.com/a/modular_street_seating) | Stuart Attenborrow | CC0 | 25156 → 5000 | 2.08 × 0.87 × 0.67 | 268 | 4.5 | dol | ławka złożona z modułów (w źródle leży w częściach) |
 | [utility_box_01](https://polyhaven.com/a/utility_box_01) | James Ray Cock | CC0 | 4404 → 2200 | 0.52 × 1.12 × 0.43 | 113 | 2.2 | dol | przemalowana na szaro, usunięty napis DANGER |
 | [utility_box_02](https://polyhaven.com/a/utility_box_02) | James Ray Cock | CC0 | 6268 → 2600 | 0.92 × 1.12 × 0.43 | 131 | 2.2 | dol | jw. |
 | [power_box_01](https://polyhaven.com/a/power_box_01) | Rico Cilliers, Yann Kervran | CC0 | 21272 → 2200 | 0.35 × 0.50 × 0.11 | 101 | 0.9 | sciana | drzwi zamknięte, wnętrze i nazwa producenta usunięte |
