@@ -168,6 +168,8 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - `src/people/setka.js` – 219 zestawów ludzi (100 z garderoby i 119 z Miasto-02), osobna siatka obok `postacie.js`; `UDZIAL` = jaka część pasujących osób je nosi. Zestaw wybiera `wybierz()` według płci, wieku, stylu (`typ`) i wagi; stroje skejtów (`skater`) trafiają tylko do miejsc z `opt.skejt` w Zagrodzie (`scenes.js`). Role ze scen i jeżdżący skaterzy zostają przy dawnych modelach. Ruch ust: `aUsta`. Dane pakuje `scripts/setka.mjs` (`zwin`), odczytuje `rozwin()`; zmieniaj oba naraz. `?setka=0` wyłącza całość.
 - Opcja „Tekstury ludzi” (`skin` w `graphics.js`) woła `Setka.ultra()`: opcja jest włączona we wszystkich zestawach (decyzja Tadeusza), pliki `u*.ktx2` pobierają się po wczytaniu ludzi, a po wyłączeniu zwalniają ok. 105 MB pamięci karty. Lista warstw: `setka-ultra.js`.
 
+- Nos i ogon w ślizgu: `Feet.want` i `fresh` w `gestures.js` (nowy ruch gałki albo gałka zostawiona po wybiciu, ta druga liczy się tylko w poprzek), `TUNE.aim` = najmniejszy obrót z zamiarem. Przyciąganie do krawędzi (`reach`, `near`, `lift`, `pull` w `LEVELS`) jest celowo słabe (decyzja Tadeusza): `node scripts/grind-test.mjs --losowe` pokazuje, jak często gra wkleja skok obok krawędzi, a niedokładnego gracza na padzie udaje `human()` w `gesture-test.mjs`.
+
 ## Deskorolka: gdzie jest trudność
 
 Wszystkie progi są w `TUNE` (`src/skate/skater.js`): okno idealnego wybicia, tolerancja łapania deski, kąt lądowania, chwyt i balans na krawędzi. Strony (frontside, backside) liczymy dla ustawienia regular i odwracamy po zmianie na switch. Nowa sztuczka z obrotem deski to wpis w `FLIPS`. Po zmianie progów uruchom `npm run test:skate`: bot sprawdza, że dobre wyczucie wychodzi, a złe kończy się glebą.

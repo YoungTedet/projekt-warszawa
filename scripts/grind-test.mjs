@@ -16,7 +16,7 @@ import { CollisionWorld } from '../src/player/collision.js';
 import { propSolid, propEdges, PROP } from '../src/data/props.js';
 import { zagrodaSolids, zagrodaEdges, toWorld, FRAME } from '../src/skate/zagroda.js';
 
-const old = process.argv[2], { Skater, LEVELS, SIMPLE } = await import(old ? pathToFileURL(resolve(old)).href : '../src/skate/skater.js');
+const old = process.argv.slice(2).find((q) => !q.startsWith('--')), { Skater, LEVELS, SIMPLE } = await import(old ? pathToFileURL(resolve(old)).href : '../src/skate/skater.js');
 const DT = 1 / 60, DEG = Math.PI / 180, none = { fwd: 0, back: 0, side: 0, crouch: 0 };
 const flat = () => new CollisionWorld({ minX: -500, maxX: 500, minZ: -500, maxZ: 500 });
 const prop = (type, w, h, len) => { const p = { type, x: 0, z: 0, a: 0, len, w, h }, W = flat(); W.add(propSolid(p)); return { world: W, edges: propEdges(p) }; };
@@ -45,6 +45,10 @@ export function jump(place, { ang, off = 0, pow = 1, v = 5, mode = 'gesty', leve
 // Wysokość nad krawędzią w chwili, gdy tor ją przecina.
 const crossing = (level, v, o, y) => { const vy = 4.1 * LEVELS[level].pop, d = Math.sqrt(vy * vy - 2 * 9.4 * y), t = o.off / (v * Math.sin(o.ang * DEG)); return d * t - 4.7 * t * t; };
 const pct = (a, b) => `${((a / Math.max(1, b)) * 100).toFixed(0)}%`;
+// Losowe skoki w pobliżu krawędzi: jak często gra sama wkleja w ślizg. „Obok” = tor mija krawędź o ponad 0,3 m, więc bez pomocy ślizgu by nie było; „w cel” = najwyżej 0,15 m.
+const random = (mode, level) => { let q = 4242; const rnd = (a, b) => { q = (q * 48271) % 2147483647; return a + ((b - a) * q) / 2147483647; }, R = { obok: [0, 0], cel: [0, 0] }, all = Object.values(PLACES); for (let k = 0; k < 900; k++) { const o = { ang: rnd(3, 55), off: rnd(-1.1, 1.1), pow: rnd(0.4, 1), v: rnd(3, 7), mode, level }, d = Math.abs(o.off), w = d > 0.3 ? 'obok' : d < 0.15 ? 'cel' : null; if (w === 'cel') o.pow = Math.max(0.8, o.pow); if (!w) continue; const r = jump(all[k % all.length], o); if (!r) continue; R[w][1]++; if (r.grind) R[w][0]++; } return R; };
+const RND = {}; for (const m of ['gesty', 'proste']) for (const l of Object.keys(LEVELS)) { const r = (RND[`${m} ${l}`] = random(m, l)); console.log(`losowe skoki, ${m}, ${l}: obok krawędzi ${((r.obok[0] / r.obok[1]) * 100).toFixed(0)}% z ${r.obok[1]}, w cel ${((r.cel[0] / r.cel[1]) * 100).toFixed(0)}% z ${r.cel[1]}`); }
+if (process.argv.includes('--losowe')) process.exit(0);
 const out = {}, why = {}; let leapMax = 0;
 for (const mode of ['gesty', 'proste']) for (const level of Object.keys(LEVELS)) {
   const R = { n: 0, ok: 0, place: {}, ang: {}, off: {}, pow: {}, v: {} }, tick = (k, v, g) => { const r = (R[k][v] ??= [0, 0]); r[1]++; if (g) r[0]++; };
@@ -71,7 +75,8 @@ if (old) process.exit(0);
 let failed = 0; const ok = (name, good, info = '') => { if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ${name}${info ? `: ${info}` : ''}`); };
 const rate = (k) => out[k].R.ok / out[k].R.n;
 for (const m of ['gesty', 'proste']) {
-  ok(`${m}: udane wejścia według poziomu`, rate(`${m} latwy`) > 0.95 && rate(`${m} normalny`) > 0.85 && rate(`${m} hardcore`) > 0.3 && rate(`${m} hardcore`) < 0.65, ['latwy', 'normalny', 'hardcore'].map((l) => `${l} ${pct(out[`${m} ${l}`].R.ok, out[`${m} ${l}`].R.n)}`).join(', '));
+  ok(`${m}: udane wejścia według poziomu`, rate(`${m} latwy`) > 0.65 && rate(`${m} normalny`) > 0.5 && rate(`${m} hardcore`) > 0.3 && rate(`${m} hardcore`) < 0.65, ['latwy', 'normalny', 'hardcore'].map((l) => `${l} ${pct(out[`${m} ${l}`].R.ok, out[`${m} ${l}`].R.n)}`).join(', '));
+  ok(`${m}: gra nie wkleja w ślizg na siłę, a skok w krawędź wchodzi`, ['latwy', 'normalny'].every((l) => { const r = RND[`${m} ${l}`]; return r.obok[0] / r.obok[1] < 0.45 && r.cel[0] / r.cel[1] > 0.9; }));
   ok(`${m}: bez fałszywych ślizgów`, ['latwy', 'normalny', 'hardcore'].every((l) => out[`${m} ${l}`].F.bad === 0), JSON.stringify(['latwy', 'normalny', 'hardcore'].map((l) => out[`${m} ${l}`].F.list)));
 }
 ok('deska nie przeskakuje na krawędź', leapMax < 0.12, `${(leapMax * 100).toFixed(0)} cm`);

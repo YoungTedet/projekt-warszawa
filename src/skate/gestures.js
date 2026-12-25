@@ -9,6 +9,7 @@ export const GEST = {
   slow: 0.24, settle: 0.045, memory: 0.32, quick: 4.5, // najdłuższe wybicie, czas na ustalenie kierunku, pamięć ruchu przed wybiciem (s), prędkość gałki uznawana za ruch
   straight: 20, wide: 72, scoop: 25, scoop2: 66, // granice kątów: ollie, flip, brak obrotu deski, obrót o 360
   keys: 0.085, soft: 0.2, side: 0.42, wait: 0.09, // czas na drugi klawisz skosu; manual: najmniejsze wychylenie, dopuszczalne na bok, czas przytrzymania
+  hold: 0.3, holdNew: 0.05, holdLeft: 0.3, // nos i ogon w ślizgu: najmniejsze wychylenie w górę lub w dół, czas dla nowego ruchu i dla gałki zostawionej po wybiciu
 };
 // Nazwa rodzaju obrotu: r = flip (1 kick, −1 heel), s = obrót deski w połówkach (dodatni backside, ujemny frontside).
 const TABLE = { '1,0': 'kick', '-1,0': 'heel', '0,1': 'shove', '0,-1': 'fshove', '0,2': 'shove360', '0,-2': 'fshove360', '1,1': 'varial', '1,2': 'tre', '1,-1': 'hard', '1,-2': 'hard360', '-1,-1': 'vheel', '-1,-2': 'laser', '-1,1': 'inward', '-1,2': 'inward360' };
@@ -16,14 +17,18 @@ export const trickOf = (r, s) => TABLE[`${r},${s}`] ?? null;
 
 export class Feet {
   constructor() { this.reset(); }
-  reset() { this.path = []; this.state = 'free'; this.load = 1; this.armed = true; this.mode = null; this.tip = 0; this.softT = 0; this.t = 0; this.x = this.y = 0; this.fly = null; this.events = []; this.last = null; }
+  reset() { this.path = []; this.state = 'free'; this.load = 1; this.armed = true; this.mode = null; this.tip = 0; this.softT = 0; this.t = 0; this.x = this.y = 0; this.fly = null; this.events = []; this.last = null; this.way = 0; this.wayT = 0; this.popWay = 0; }
   take() { const e = this.events; this.events = []; return e; }
   get crouch() { return this.state === 'load'; }
+  // Zamiar „nos” albo „ogon” do ślizgu: gałka w górze lub w dole przy dowolnym wychyleniu. `fresh` = to nowy ruch, a nie palec, który został po wybiciu.
+  get fresh() { return !this.popWay; }
+  get want() { return this.way && this.wayT >= (this.fresh ? GEST.holdNew : GEST.holdLeft) ? (this.way > 0 ? 'nose' : 'manual') : null; }
   // ctx: mirror (1 regular, −1 goofy albo switch), air (w locie), flip (deska się obraca), busy (gałka steruje chwytem), settle (dłuższe czekanie na kierunek przy strzałkach)
   sample(t, x, y, ctx = {}) {
     if (t <= this.t && this.path.length) return; const dt = this.path.length ? t - this.t : 0; this.t = t; this.x = x; this.y = y;
     const G = GEST, m = ctx.mirror ?? 1, r = Math.hypot(x, y), p = this.path; p.push({ t, x: x * m, y, r }); while (p.length && t - p[0].t > 0.6) p.shift();
     if (r < G.neutral) this.armed = true;
+    const way = Math.abs(y) > G.hold && Math.abs(y) > Math.abs(x) * 0.8 ? Math.sign(y) : 0; if (way !== this.way) { this.way = way; this.wayT = 0; } else this.wayT += dt; if (way !== this.popWay) this.popWay = 0;
     if (ctx.busy) { this.state = 'free'; this.fly = null; this.mode = null; this.armed = false; return; }
     if (ctx.flip) { this.mode = null; if (this.armed && r > G.full) { this.armed = false; this.events.push({ type: 'catch' }); } if (this.state !== 'settle') { this.state = 'free'; return; } } // ręczne łapanie: każde pchnięcie gałki ze środka
 
@@ -51,7 +56,7 @@ export class Feet {
   }
   launch(t) {
     this.state = 'settle'; this.fly.t1 = t; const tempo = t - this.fly.t0; // im szybszy ruch do obwodu, tym mocniejsze wybicie
-    this.fly.k = 1 - 0.5 * clamp((tempo - 0.055) / 0.11); this.events.push({ type: 'pop', k: this.fly.k, nollie: this.load < 0, tempo });
+    this.fly.k = 1 - 0.5 * clamp((tempo - 0.055) / 0.11); this.popWay = this.way; this.events.push({ type: 'pop', k: this.fly.k, nollie: this.load < 0, tempo });
   }
   resolve() {
     const G = GEST, { t0, t1 } = this.fly, p = this.path, far = p.filter((q) => q.t >= t1 - 0.02).reduce((a, b) => (b.r >= a.r - 0.03 ? b : a)), out = this.from(far.x, far.y, -this.load); // kąt wyjścia od osi wybicia: lewo ujemne

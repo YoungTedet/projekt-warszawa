@@ -74,15 +74,15 @@ Deską steruje się gestami stóp: przysiad w jedną stronę i szybki ruch w dru
 | 360 flip, laser flip | start z prawej, przez dół, w górę w lewo; lustrzanie |
 | manual, nose manual | lekko w dół; lekko w górę; ze strzałkami trzymaj Shift, balans W i S |
 
-**Ślizgi.** Wystarczy wyskoczyć w stronę murka, ławki lub poręczy: gra sama wyczuwa krawędź i dociąga do niej deskę, w każdym sterowaniu i bez przycisku. Rodzaj wynika z ustawienia deski: wzdłuż wychodzi 50-50, w poprzek boardslide lub lipslide, a z lekkim ruchem gałki stóp w dół lub w górę 5-0 i tailslide albo nosegrind i noseslide. Najlepszy jest skos do 45°; skok wzdłuż w odległości ponad metra, od krawędzi albo wysoko nad nią kończy się zwykłym lądowaniem.
+**Ślizgi.** Wystarczy wyskoczyć w stronę murka, ławki lub poręczy: gra sama wyczuwa krawędź i dociąga do niej deskę, w każdym sterowaniu i bez przycisku. Rodzaj wynika z ustawienia deski: wzdłuż wychodzi 50-50, w poprzek boardslide lub lipslide. Gałka stóp wychylona w locie w dół daje 5-0 i tailslide, a w górę nosegrind i noseslide. Z takim zamiarem wystarczy obrót o ok. 30°, resztę deska dokręca sama, a po wejściu w ślizg gałkę można puścić. Po ollie na noseslide wystarczy zostawić gałkę w górze. Najlepszy jest skos do 45°; skok wzdłuż w odległości ponad pół metra, od krawędzi albo wysoko nad nią kończy się zwykłym lądowaniem.
 
-W ślizgu balansuje lewa gałka albo A i D. Lekki ruch stopami w dół lub w górę przenosi ciężar na ogon albo nos, a przytrzymanie w bok obraca deskę o 90°. Zeskok to zwykłe ollie albo flip, także z obrotem.
+W ślizgu balansuje lewa gałka albo A i D. Lekki ruch stopami w dół albo dowolny w górę przenosi ciężar na ogon albo nos (pełne wychylenie w dół to przysiad do zeskoku), a przytrzymanie w bok obraca deskę o 90°. Zeskok to zwykłe ollie albo flip, także z obrotem.
 
 **Krawężniki.** Wjazd z jezdni w wysoki krawężnik zatrzymuje kółka i kończy się glebą; przy prędkości spacerowej deska tylko staje, a pod bardzo małym kątem zsuwa się wzdłuż kamienia. Na chodnik wskakuje się ollie, wjeżdża w manualu z nosem w górze albo obniżeniem przy przejściu lub bramie. Zjazd na jezdnię nie wymaga niczego. Po wysokich krawężnikach da się ślizgać jak po murkach: ollie pod skosem do 45° albo slappy, czyli najazd w przysiadzie pod małym kątem bez wyskoku. Kamień hamuje mocniej niż stal.
 
  Po czystym lądowaniu przez chwilę można przedłużyć linię manualem albo revertem. Różne triki podnoszą mnożnik, powtórki dają połowę punktów.
 
-Poziomy trudności (Ustawienia): **łatwy** wybija wysoko, mocno przyciąga do krawędzi i pomaga w balansie, **normalny** sam łapie deskę i wyraźnie dociąga do krawędzi, a **hardcore** wybija niżej, nie pomaga, a deskę łapie się osobnym pchnięciem gałki. Zapisują się: poziom, sterowanie, ustawienie stóp, rekordy i zaliczone wyzwania (dziesięć miejsc w kwartale).
+Poziomy trudności (Ustawienia): **łatwy** wybija wysoko, lekko przyciąga do krawędzi i pomaga w balansie, **normalny** sam łapie deskę i delikatnie dociąga do krawędzi, a **hardcore** wybija niżej, nie pomaga, a deskę łapie się osobnym pchnięciem gałki. Zapisują się: poziom, sterowanie, ustawienie stóp, rekordy i zaliczone wyzwania (dziesięć miejsc w kwartale).
 
 ### Sterowanie proste
 
