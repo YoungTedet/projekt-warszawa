@@ -44,3 +44,18 @@ Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden p
 | krzew | <https://polyhaven.com/a/shrub_04> | Rico Cilliers | jaśniejsza zieleń |
 
 Gatunki dobrano z wyglądu; nie są to gatunki rosnące na placu Defilad.
+
+## Liście i drobiazgi na ziemi
+
+`public/tex/sciolka.webp` (0,1 MB, 1024 × 512, 8 × 4 pola): zdjęcia z ambientCG, licencja CC0 (<https://docs.ambientcg.com/license/>), pobrane 25.12.2026 w wersji 1K-JPG. Składa je `scripts/sciolka/atlas.py`.
+
+| Pola | Źródło | Zmiany |
+|---|---|---|
+| świeże liście | <https://ambientcg.com/a/LeafSet004>, <https://ambientcg.com/a/LeafSet010>, <https://ambientcg.com/a/LeafSet024> | sama jasność; barwę gatunku daje shader, taką jak na drzewach |
+| więdnące | <https://ambientcg.com/a/LeafSet006>, <https://ambientcg.com/a/LeafSet013> | bez zmian barw |
+| suche | <https://ambientcg.com/a/LeafSet012>, <https://ambientcg.com/a/LeafSet008>, <https://ambientcg.com/a/LeafSet028> oraz zestawy 004, 010 i 024 | trzy ostatnie przebarwione na brąz |
+| jesienne (nieużywane latem) | <https://ambientcg.com/a/LeafSet028>, <https://ambientcg.com/a/LeafSet008>, <https://ambientcg.com/a/LeafSet006> | bez zmian barw |
+| karton | <https://ambientcg.com/a/CardboardSet001> | bez zmian |
+| niedopałek, paragon, ulotka, kapsel, płatek, gałązka, serwetka | rysunek własny w `atlas.py` | bez marek i czytelnych napisów |
+
+Piach i kubki powstają w kodzie (`src/world/sciolka.js`), a chwasty używają rysowanego atlasu traw. Rozmieszczenie jest wymyślone. Gotowe nawierzchnie z liśćmi (ScatteredLeaves) odrzucone: powtarzałyby się jak dywan i nie dałyby się poruszyć.

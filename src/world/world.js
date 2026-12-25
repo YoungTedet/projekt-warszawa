@@ -19,20 +19,22 @@ import { buildFountains } from './fountains.js';
 import { view, sees } from './view.js';
 import { layout } from './geometry.js';
 import { compile, submit, ready } from './shaders.js';
+import { Litter } from './sciolka.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
   constructor(scene, city, { buildingMaterial, onTile = () => {}, onLevel = () => {} }) {
     this.detail = 1; this.wide = true; /* opcje graficzne: mnożnik zasięgów lod i dalekie tło */ this.level = 'up'; this.onLevel = onLevel; this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles); this.lods = [];
-    scene.add(buildBasePlane(), parkedCars.group, ...buildFountains(city));
+    scene.add(buildBasePlane(), parkedCars.group, ...buildFountains(city)); this.sciolka = new Litter(scene, city);
   }
   // Co rysujemy: 'up' = miasto bez podziemi, 'both' = jedno i drugie (przy wyjściach), 'down' = same podziemia, bez cieni słońca.
   // O przynależności decyduje userData.place obiektu leżącego wprost w scenie: 'below' = podziemia, 'both' = zawsze (gracz, ludzie), brak = miasto.
   setLevel(level) { if (level !== this.level) { this.level = level; this.onLevel(level); } }
+  litter(v) { this.sciolka.set(v); } // liście, piach i drobiazgi na ziemi: 0 brak, 1 mniej, 2 wszystko
   // Na czas rysowania podmienia listę dzieci sceny, więc nie rusza `visible`, którym sterują LOD i pule. W trakcie render() nie wolno nic dodawać do sceny.
   draw(render) {
-    if (!this.admit()) return; if (this.level === 'both') return render();
+    this.sciolka.step(); if (!this.admit()) return; if (this.level === 'both') return render();
     const S = this.scene, all = S.children, down = this.level === 'down';
     S.children = all.filter((o) => o.isLight || o.userData.place === 'both' || (o.userData.place === 'below') === down);
     try { render(); } finally { S.children = all; }
@@ -180,7 +182,7 @@ export class World {
   // Przygotowuje na karcie shadery wszystkiego, co stoi w scenie, zanim gracz na to spojrzy. Bez tego pierwszy obrót kamery zatrzymywał grę nawet na sekundę.
   // Po kilka naraz, w tle; `target` = cel, do którego rysujemy miasto (od niego zależy wariant shadera), null = wprost na ekran.
   async warm(renderer, camera, target = null) {
-    this.osobneMaterialy(); this.nieruchome();
+    this.sciolka.step(); this.osobneMaterialy(); this.nieruchome();
     rozszerzenia(renderer);
     const found = new Map(); this.scene.traverse((o) => { if (!o.isMesh && !o.isPoints && !o.isLine) return; for (const m of [].concat(o.material)) { const k = [m.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, o.castShadow && (o.customDepthMaterial?.uuid ?? true), Object.keys(o.geometry.attributes).sort().join()].join('|'); if (!found.has(k)) found.set(k, o); } });
     const list = [...new Set(found.values())];
