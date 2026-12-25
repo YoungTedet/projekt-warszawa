@@ -14,6 +14,7 @@ export const paint = (g, r, gg = r, b = r) => {
 // Model musi więc być funkcją bez argumentów, a nie geometrią policzoną przy imporcie. Dokładna bryła nie może odstawać od prostej o więcej niż ok. 2 cm, bo cień rzuca prosta.
 let fine = false;
 export const isFine = () => fine;
+export const dokladnosc = { k: 1 }; // mnożnik zasięgu z opcji graficznej dla modeli poza kaflami (people/scenki-material.js); ustawia go World.setModels()
 export const hd = (make) => { const was = fine; fine = true; try { return make(); } finally { fine = was; } };
 
 // Skrzynka z zaokrąglonymi krawędziami: ściany płaskie, a na łuku normalna przechodzi gładko. 44 trójkąty przy jednym odcinku łuku, 92 przy dwóch

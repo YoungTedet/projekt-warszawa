@@ -27,6 +27,7 @@ const ORDER = [[P.SIGNAL, 1.6], [P.PEDSIG, 1.2], ['poles', 0], [P.SHELTER, 7], [
   [P.RACK, 0], [P.RENTAL, 0], [P.POST, 2], [P.BENCH, 3], [P.PLANTER, 1.5], ['parkLamps', 2], [P.BIN, 1.5], [P.BOLLARD, 0.3], [P.CAFE, 1.2], [P.ASIGN, 0.6], [P.SCOOTER, 0]];
 // Meble, które nie mogą stać w pasie przejścia (przejscia.js), i jak daleko wolno je wtedy odsunąć. Znaki, sygnalizatory, słupki, wiaty i zejścia mają swoje miejsce przy ruchu.
 const LANE = { [P.BENCH]: 9, [P.BIN]: 5, [P.PLANTER]: 4, [P.COLUMN]: 5, [P.KIOSK]: 6, [P.LOCKER]: 6, [P.CABINET]: 5, [P.HYDRANT]: 4, [P.BILLBOARD]: 5, [P.POST]: 4, [P.TOTEM]: 4, [P.ASIGN]: 3, [P.SCOOTER]: 4, [P.RACK]: 5, [P.RENTAL]: 5, lamps: 5, parkLamps: 5 };
+const BIG = (k) => k in LANE && k !== P.HYDRANT && typeof k !== 'string'; // te trzymają się co najmniej 3 m od wejścia na pasy
 export const NAME = { ...Object.fromEntries(Object.entries(P).map(([k, v]) => [v, k.toLowerCase()])), lamps: 'latarnia', parkLamps: 'latarnia parkowa', signs: 'znak', plates: 'tablica ulicy', poles: 'słup trakcji', cars: 'auto' };
 
 // ---------- geometria: prostokąt { x, z, c, s, f: [u0, u1, v0, v1] } wobec odcinka i wielokąta ----------
@@ -123,7 +124,7 @@ export function settle(city) {
   const keep = [], add = (o) => { keep.push(o); g.solid([ringOf(rect(o.x, o.z, o.a, foot(o)))], NAME[o.k]); };
   for (const o of kinds.get('fixed') ?? []) add(o);
   for (const t of Object.values(city.tiles)) { const cars = []; for (let i = 0; i < (t.cars?.length ?? 0); i += 3) { const r = carRing(t, i), q = rect(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000, [-2.15, 2.15, -0.9, 0.9]); if (g.hit(q, (w) => /jezdnia|droga|krawężnik|parking/.test(w))) { report.cars++; continue; } cars.push(...t.cars.slice(i, i + 3)); g.solid(r, 'auto'); } t.cars = cars; }
-  const lanes = new Przejscia(city), inLane = (o, x, z, a, f) => o.k in LANE && !o.cel && lanes.hit(x, z, ringOf(rect(x, z, a, f))) !== null, benches = [];
+  const lanes = new Przejscia(city), inLane = (o, x, z, a, f) => { if (!(o.k in LANE) || o.cel) return false; const r = ringOf(rect(x, z, a, f)); return lanes.hit(x, z, r) !== null || (BIG(o.k) && lanes.wejscie(x, z, r) > 0.03); }, benches = [];
   const move = (o, x, z, a = o.a) => { o.x = Math.round(x * 100) / 100; o.z = Math.round(z * 100) / 100; o.v = o.v.slice(); const at = typeof o.k === 'string' ? 0 : 1; o.v[at] = Math.round(x * 100); o.v[at + 1] = Math.round(z * 100); if (a !== o.a) { o.v[3] = Math.round(a * 1000); o.a = o.v[3] / 1000; } };
   for (const o of all) o.cel = o.k in LANE && lanes.celowe(o.x, o.z) !== null;
   for (const [k, reach] of ORDER) {
@@ -166,8 +167,8 @@ export function clashes(city) {
 export function blocked(city) {
   const lanes = new Przejscia(city), out = { zle: [], celowe: [] }, benches = [];
   for (const o of things(city)) {
-    if (!(o.k in LANE) || FIXED(o.k, o.L)) continue; const w = lanes.hit(o.x, o.z, ringOf(rect(o.x, o.z, o.a, foot(o))), 0.05), cel = lanes.celowe(o.x, o.z), pile = o.k === P.BENCH && !cel && benches.some((b) => stacked(b, o)); if (o.k === P.BENCH && !cel) benches.push(o);
-    if (w || pile) (cel ? out.celowe : out.zle).push({ what: NAME[o.k], why: cel ?? (w ? `przejście ${w.deep.toFixed(2)} m` : 'ławka przed ławką'), x: +o.x.toFixed(1), z: +o.z.toFixed(1) });
+    if (!(o.k in LANE) || FIXED(o.k, o.L)) continue; const pasy = BIG(o.k) ? lanes.wejscie(o.x, o.z, ringOf(rect(o.x, o.z, o.a, foot(o)))) : 0, w = lanes.hit(o.x, o.z, ringOf(rect(o.x, o.z, o.a, foot(o))), 0.05), cel = lanes.celowe(o.x, o.z), pile = o.k === P.BENCH && !cel && benches.some((b) => stacked(b, o)); if (o.k === P.BENCH && !cel) benches.push(o);
+    if (w || pile || pasy > 0.05) (cel ? out.celowe : out.zle).push({ what: NAME[o.k], why: cel ?? (w ? `przejście ${w.deep.toFixed(2)} m` : pasy > 0.05 ? `za blisko pasów o ${pasy.toFixed(2)} m` : 'ławka przed ławką'), x: +o.x.toFixed(1), z: +o.z.toFixed(1) });
   }
   return out;
 }

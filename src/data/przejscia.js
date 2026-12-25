@@ -6,12 +6,12 @@ const CELOWE = { 'plac Centralny': [170, -46, 0, 70, 54], Zagroda: [127, -258, -
 // Meble nagranych rozmów i scenek: dwie ławki (miejsca z `lawka` w glosy/rozmowy.json) i paczkomat (scenka 183).
 const ROZMOWY = [[63.2, 112.6], [-71.1, -192.5], [330.67, 487.37]];
 
-const STEP = 3, LANE = 1, STRIP = 1.5; // m: długość kawałka osi, połowa wolnego pasa na chodniku, pas mebli przy brzegu szerokiego deptaka
+const STEP = 3, LANE = 1, STRIP = 1.5, ZEBRA = 3; // m: długość kawałka osi, połowa wolnego pasa na chodniku, pas mebli przy brzegu szerokiego deptaka, wolne miejsce wokół wejścia na pasy
 export class Przejscia {
   constructor(city) {
     this.cells = new Map(); this.spot = city.skate; const lawns = new Map(), key = (x, z) => Math.floor(x / 10) * 100003 + Math.floor(z / 10), ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; };
     for (const t of Object.values(city.tiles)) for (const a of t.areas) if (a.k === 'grass') { const r = a.r.map(ring), b = bounds(r[0]); for (let x = Math.floor(b[0] / 10); x <= Math.floor(b[2] / 10); x++) for (let z = Math.floor(b[1] / 10); z <= Math.floor(b[3] / 10); z++) { const k = x * 100003 + z; if (!lawns.has(k)) lawns.set(k, []); lawns.get(k).push(r); } }
-    const lawn = (x, z) => (lawns.get(key(x, z)) ?? []).some((r) => inPolygon(x, z, r)); this.lawn = lawn;
+    const lawn = (x, z) => (lawns.get(key(x, z)) ?? []).some((r) => inPolygon(x, z, r)); this.lawn = lawn; this.pasy(city);
     for (const t of Object.values(city.tiles)) for (const p of t.paths) {
       const l = ring(p.p), h = p.w / 200; for (let i = 1; i < l.length; i++) {
         const [ax, az] = l[i - 1], dx = l[i][0] - ax, dz = l[i][1] - az, L = Math.hypot(dx, dz); if (L < 0.05) continue; const ux = dx / L, uz = dz / L, n = Math.ceil(L / STEP);
@@ -20,6 +20,16 @@ export class Przejscia {
           this.add({ s: [ax + ux * s + ox, az + uz * s + oz, ax + ux * e + ox, az + uz * e + oz], u: [ux, uz], h: H, r: alley || p.x || p.k === 'c' ? (h > 2 ? Math.max(2, H - STRIP) : H) : h > 2 ? Math.max(LANE, h - STRIP) : Math.min(h, LANE), alley }); }
       }
     }
+  }
+  // Wejścia na przejścia: końce ścieżek przez jezdnię, płyty dla niewidomych i pasy zebry (skrajne leżą przy krawężniku).
+  pasy(city) {
+    this.gates = new Map(); const put = (x, z) => { for (let i = Math.floor((x - 7) / 10); i <= Math.floor((x + 7) / 10); i++) for (let j = Math.floor((z - 7) / 10); j <= Math.floor((z + 7) / 10); j++) { const k = i * 100003 + j; if (!this.gates.has(k)) this.gates.set(k, []); this.gates.get(k).push([x, z]); } };
+    for (const t of Object.values(city.tiles)) { for (const p of t.paths) if (p.x) { put(p.p[0] / 100, p.p[1] / 100); put(p.p.at(-2) / 100, p.p.at(-1) / 100); } for (const [l, n] of [[t.zebra, 3], [t.tact, 4]]) for (let i = 0; i < (l?.length ?? 0); i += n) put(l[i] / 100, l[i + 1] / 100); }
+  }
+  // O ile metrów obrys wchodzi w wolne miejsce przed pasami (0 = wcale).
+  wejscie(x, z, ring) {
+    if (!this.gates) return 0; let R = 0, deep = 0; for (const [u, v] of ring) R = Math.max(R, Math.hypot(u - x, v - z));
+    for (const [a, b] of this.gates.get(Math.floor(x / 10) * 100003 + Math.floor(z / 10)) ?? []) { if (Math.hypot(a - x, b - z) - R > ZEBRA - deep) continue; let d = inPolygon(a, b, [ring]) ? 0 : Infinity; for (let i = 0; i < ring.length; i++) d = Math.min(d, distToSegment(a, b, ...ring[i], ...ring[(i + 1) % ring.length])); deep = Math.max(deep, ZEBRA - d); } return deep;
   }
   add(q) { const m = q.h + 4, [a, b, c, d] = q.s; for (let i = Math.floor((Math.min(a, c) - m) / 10); i <= Math.floor((Math.max(a, c) + m) / 10); i++) for (let j = Math.floor((Math.min(b, d) - m) / 10); j <= Math.floor((Math.max(b, d) + m) / 10); j++) { const k = i * 100003 + j; if (!this.cells.has(k)) this.cells.set(k, []); this.cells.get(k).push(q); } }
   near(x, z) { return this.cells.get(Math.floor(x / 10) * 100003 + Math.floor(z / 10)) ?? []; }

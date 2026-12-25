@@ -1,9 +1,9 @@
 // Ruchy sceny na patelni: mówca z mikrofonem, ludzie z plakatami, ulotki, akordeon. Dokładane na końcu DEFS w clips.js, który podaje swoje narzędzia.
-// Mało klatek (n), bo tekstura ruchów ma granicę 8192 wierszy.
+import { SCENKI_RUCHY } from './scenki-ruchy.js';
 const { sin: S, PI } = Math, TAU = PI * 2, L = -1, R = 1, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 export const MIECH = (f) => 0.5 + 0.5 * S(TAU * f); // rozciągnięcie miecha 0–1 w fazie ruchu; to samo liczy patelnia-widok.js
 
-export function PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }) {
+export function PATELNIA_RUCHY({ loop, stand, sit, walk, palm, gesture }) {
   // Lewa dłoń trzyma mikrofon przy ustach, prawa przemawia.
   const mike = { to: [0.2, 1.425, -0.07], pole: [-0.2, -1, -0.5], handM: palm(L, [0.72, 0.42, 0.6], [-0.55, 0, 0.8]) };
   const speech = (dur, right, o = {}) => loop(dur, o.n ?? 24, (t) => { const a = TAU * t, P = stand(t, { shift: o.shift ?? 0.6, width: 0.125 }), q = 0.5 + 0.5 * S(a * (o.beat ?? 4)); return { ...P, spine: [0.08 * S(a), (o.lean ?? 0.04) + 0.03 * q, 0.02 * S(a)], chest: [0.1 * S(a), 0.03, 0], head: [0, -0.02 - 0.04 * q, 0.04 * S(a * 2)], armL: mike, armR: right(t, q, a) }; });
@@ -34,5 +34,6 @@ export function PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }) {
     siega: loop(2.4, 20, (t) => { const P = stand(t, { shift: 0.1, width: 0.09 }), q = 0.5 + 0.5 * S(TAU * 2 * t), y = 0.05 + 0.035 * q, f = (F) => ({ ...F, p: [F.p[0], F.p[1] + y * 0.8, F.p[2]], pitch: (F.pitch ?? 0) - 0.55 - 0.3 * q }); return { ...P, hip: [P.hip[0] + 0.06, P.hip[1] + y, P.hip[2]], spine: [0, -0.02, 0.05], head: [0, -0.42, 0], footL: f(P.footL), footR: f(P.footR), armR: { to: [0.36, 1.83 + 0.05 * q, 0.09 + 0.05 * S(TAU * t)], pole: [0.2, -0.6, 1], handM: palm(R, [0.35, 1, 0], [0.9, -0.3, 0]) } }; }),
     ...Object.fromEntries([['paczkaGora', [0.47, 1.6, 0], 0.02, -0.12], ['paczkaTrzyma', [0.36, 1.1, 0], -0.05, 0.12], ['paczkaStawia', [0.5, 0.42, 0], 0.62, 0.3]].map(([k, [x, y], lean, head]) => [k, loop(3, 14, (t) => { const P = stand(t, { weight: 0.1, shift: 0.1, width: 0.13 }), w = 0.008 * S(TAU * 2 * t), niski = y < 0.6, arm = (s) => ({ to: [x, y + w, s * 0.2], pole: [-0.3, -0.8, s], handM: palm(s, [0.9, 0.35, 0], [0, 0.1, -s]) }); return { ...P, hip: niski ? [P.hip[0] - 0.12, P.hip[1] - 0.24, P.hip[2]] : P.hip, spine: [0, lean, 0], chest: [0, niski ? 0.35 : 0, 0], head: [0, head, 0], armR: arm(R), armL: arm(L) }; })])),
     akordeon: squeeze(0), akordeonGra: squeeze(1), // faza = rozciągnięcie miecha według nagrania (grajkowie.js), drugi klip = palce wciśnięte
+    ...SCENKI_RUCHY({ loop, stand, walk, palm }),
   };
 }

@@ -43,6 +43,8 @@ export const mat = (name, r, g = r, b = r) => {
   return [-(ID[name] * 4 + r), g, b];
 };
 export const matColor = (name, ...c) => new THREE.Color(...mat(name, ...c));
+// Część, której nie barwi instanceColor (np. koła przy barwionej ramie): bit 9 kodu.
+export const staly = ([r, g, b]) => [(r < 0 ? r : -r) - 4 * 512, g, b];
 export const shade = ([r, g, b], k) => [r < 0 ? 4 * Math.ceil(r / 4) - plain(r) * k : r * k, g * k, b * k]; // ta sama powierzchnia, jaśniejsza lub ciemniejsza
 export const plain = (r) => (r < 0 ? -r - 4 * Math.floor(-r / 4) : r); // sama barwa, dla kodu czytającego kolory poza shaderem
 
@@ -69,13 +71,13 @@ const VERT = `#include <color_vertex>
     #endif
     if (color.r < 0.) { vColor.r = -color.r - code * 4.;
       #ifdef USE_INSTANCING_COLOR
-        vColor.r *= instanceColor.r;
+        if (code > 511.5) vColor.gb = color.gb; else vColor.r *= instanceColor.r;
       #endif
     } }`;
 // Tekstura leży na ścianach pionowych wzdłuż ich własnego kierunku, a na poziomych w osiach x i z. Kierunek na obłych przedmiotach zmienia się co 1/16 obrotu,
 // więc wystarcza jeden odczyt, a wzór nigdzie się nie rozciąga.
 const COLOR = `#include <color_fragment>
-  { vec3 dx = dFdx(oP), dy = dFdy(oP); float px = max(length(dx), length(dy)), on = texOn() * maleOn(); int code = int(oK + 0.5), id = code & 31, axis = (code >> 5) & 3, lot = code >> 7; vec4 S = O_S[id];
+  { vec3 dx = dFdx(oP), dy = dFdy(oP); float px = max(length(dx), length(dy)), on = texOn() * maleOn(); int code = int(oK + 0.5), id = code & 31, axis = (code >> 5) & 3, lot = (code >> 7) & 3; vec4 S = O_S[id];
     oSmooth = S.z; oBare = S.w; float k = 1. + (nVal(oP.xz * 1.7 + oP.y * 1.3) - 0.5) * 0.10 * (1. - smoothstep(0.1, 0.4, px));
     if (on > 0. && px < 0.30 && O_L[id] != -1) {
       vec3 T = vec3(1., 0., 0.), B = vec3(0., 0., 1.);

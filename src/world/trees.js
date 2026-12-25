@@ -120,8 +120,8 @@ function grow(S, order, v) {
   const ys = [0, 0.008, 0.02, 0.042, S.t0 * 0.6], rs = [1.72, 1.36, 1.15, 1.04, 0.95], up = [S.t0 * 0.58, S.t0, S.t0 + (top - S.t0) * 0.35, S.t0 + (top - S.t0) * 0.7, top];
   m.tube(ys.map(axis), rs.map((r) => r * R), 18, S.conifer || R < 0.01 ? 0.10 : 0.42); // odziomek gęściej niż reszta pnia, bo stoi na wysokości oczu
   m.tube(up.map(axis), [0.945, 0.88, 0.64, 0.38, 0.12].map((r) => r * R), 9);
-  for (const l of limbs) m.tube([0, 0.25, 0.5, 0.8, 1.14].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1, 0.78, 0.58, 0.32, 0.04].map((r) => (S.conifer ? 0 : r * l.r)), 6);
-  for (const l of lobes) if (l.twig) { const a = S.conifer ? axis(0.1) : l.twig, b = S.conifer ? a : l.c, q = a.clone().lerp(b, 0.55); q.y += 0.012; m.tube([a, q, b], [0.33, 0.22, 0.06].map((r) => (S.conifer ? 0 : r * R)), 4); }
+  for (const l of limbs) m.tube([0, 0.17, 0.34, 0.5, 0.67, 0.84, 1].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1, 0.84, 0.70, 0.56, 0.40, 0.22, 0].map((r) => (S.conifer ? 0 : r * l.r)), 5); // konar kończy się w kępie liści
+  for (const l of lobes) if (l.twig) { const a = S.conifer ? axis(0.1) : l.twig, b = S.conifer ? a : l.c, d = b.clone().sub(a), L = d.length(), s = V(-d.z, 0, d.x).multiplyScalar(l.limb % 2 ? 0.16 : -0.16), on = (t, k) => a.clone().addScaledVector(d, t).addScaledVector(s, k).add(V(0, L * 0.12 * k, 0)); m.tube([a, on(0.34, 0.8), on(0.70, 0.8), b], [0.33, 0.24, 0.13, 0].map((r) => (S.conifer ? 0 : r * R)), 3); }
   index.near = m.i; m.i = [];
   m.tube([axis(0), axis(S.t0), axis(top * 0.85)], [R * 1.12, R * 0.9, R * 0.35], 4); for (let i = 0; i < LIMBS; i += 2) m.tube([limbs[i].at(0), limbs[i].at(0.6)], S.conifer ? [0, 0] : [limbs[i].r * 0.9, limbs[i].r * 0.4], 2);
   index.wood = m.i; m.i = []; const body = m.n; m.tube([axis(0), axis(top * 0.9)], [R * 0.9, R * 0.3], 4);
@@ -139,6 +139,7 @@ const modelTexture = (() => {
   GROWN.forEach(({ data }, k) => { for (let v = 0; v < VERTS; v++) for (let q = 0; q < 3; q++) for (let c = 0; c < 4; c++) d[((3 * k + q) * w + v) * 4 + c] = data[v * 12 + q * 4 + c]; });
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t;
 })();
+export const models = { GROWN, HERO, SPECIES, VARS, CARDS, TRUNK }; // dla scripts/drzewa-test.mjs
 const BODY = GROWN[0].index.body.length; // na początku indeksu bryły cienia; kolor ich nie rysuje, a mapa cieni rysuje tylko je
 const GEOMETRY = (() => { // [bliski, daleki, najdalszy]
   const I = GROWN[0].index;
@@ -179,7 +180,7 @@ const FALLEN = AUTUMN(N, SPECIES.map((s) => (FALL[s.name] ? lin(FALL[s.name]) : 
 function makeMaterial(mode) {
   const far = mode === 'far', hero = mode === 'hero';
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: 0.5, alphaToCoverage: true });
-  m.customProgramCacheKey = () => `tree-${mode}-9`;
+  m.customProgramCacheKey = () => `tree-${mode}-10`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, texUniforms, season, far ? {} : { uHero, ...(hero ? { ...sprigUniforms, tHero: { value: HERO.tex } } : leafUniforms) }, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
     sh.vertexShader = sh.vertexShader
@@ -237,8 +238,11 @@ ${proba('liscie') ? '          diffuseColor.rgb *= mix(vec3(0.78, 0.88, 0.96), v
             else if (tLeaf.z < 2.5) tone = 0.82 + 0.30 * big + 0.14 * nVal3(vec3(c * 1.5, y * 26.));
             else { float f = nVal3(vec3(c * 3.4, y * 9.)); tone = 0.62 + 0.75 * f; bump = f * 0.010; }
             if ((tLeaf.z < 0.5 || (tFoto.x > -1.5 && tLeaf.z > 1.5 && tLeaf.z < 2.5)) && uTexIn > 0. && uTex > 0.) { // spękana kora z tekstury: jeden kafel na obwód pnia
-              vec2 dx = dFdx(tUv), dy = dFdy(tUv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5); vec4 t = texUnpack(textureGrad(tMat, vec3(vec2(tUv.x + ao * 3., -y * TEX_M[${TEX.kora}]), ${TEX.kora}.), vec2(dx.x, -dx.y * TEX_M[${TEX.kora}]), vec2(dy.x, -dy.y * TEX_M[${TEX.kora}])));
-              float deep = tLeaf.z > 0.5 ? 0.35 : tFoto.x > -1.5 ? 1.15 : 0.8; tone = mix(tone, max(0.2, mix(1., t.x, deep)) * (0.84 + 0.32 * big), texOn()); bump *= 1. - texOn(); vec2 q = vec2(1.2, -1.); grain = -vec2(dot(t.yz, dx * q), dot(t.yz, dy * q)) * 0.7 * deep * texOn(); } // rzeźba z normalnej tekstury: różnice jasności między pikselami dawały kratkę 2 × 2
+              vec2 dx = dFdx(tUv), dy = dFdy(tUv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5); vec2 gx = vec2(dx.x, -dx.y * TEX_M[${TEX.kora}]), gy = vec2(dy.x, -dy.y * TEX_M[${TEX.kora}]);
+              // Zmienność co 0,5–1 m: bruzdy skręcają, w plamach przechodzą w inny fragment kory, raz są głębsze, raz prawie gładkie.
+              float wob = nVal3(vec3(c * 0.7 + 3., y * 1.7)) - 0.5, spot = nVal3(vec3(c * 0.9 + 9., y * 1.15)), wear = nVal3(vec3(c * 1.3 + 21., y * 2.1)); vec2 at = vec2(tUv.x + ao * 3. + wob * 0.24, -y * TEX_M[${TEX.kora}] + wob * 0.18);
+              vec4 t = texUnpack(mix(textureGrad(tMat, vec3(at, ${TEX.kora}.), gx, gy), textureGrad(tMat, vec3(at * vec2(1., 0.62) + vec2(0.41, 0.27), ${TEX.kora}.), gx, gy), smoothstep(0.40, 0.60, spot)));
+              float deep = (tLeaf.z > 0.5 ? 0.35 : tFoto.x > -1.5 ? 1.15 : 0.8) * mix(0.50, 1.25, smoothstep(0.25, 0.75, wear)); tone = mix(tone, max(0.2, mix(1., t.x, deep)) * (0.84 + 0.32 * big) * mix(0.86, 1.12, spot), texOn()); bump *= 1. - texOn(); vec2 q = vec2(1.2, -1.); grain = -vec2(dot(t.yz, dx * q), dot(t.yz, dy * q)) * 0.7 * deep * texOn(); } // rzeźba z normalnej tekstury: różnice jasności między pikselami dawały kratkę 2 × 2
             diffuseColor.rgb *= mix(vec3(0.94), col * tone, near);
           }`}
         }`)
