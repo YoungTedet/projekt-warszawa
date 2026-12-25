@@ -1,0 +1,868 @@
+diff --git a/src/landmarks/decor/index.js b/src/landmarks/decor/index.js
+index f8cae7f..0c85865 100644
+--- a/src/landmarks/decor/index.js
++++ b/src/landmarks/decor/index.js
+@@ -25,12 +25,13 @@ import zielna from './zielna.js';
+ import srodmiescie from './srodmiescie.js';
+ import obwod from './obwod.js';
+ import { budka } from './lessi.js';
++import przychodnia from './przychodnia.js';
+ // Detale landmarków, których nie da się zapisać bryłami z kit.js (faliste dachy, neony, kratownice, zieleń placu).
+ // Każdy plik eksportuje funkcję ({ facadeMaterial, propMaterial, lampMaterial, worldUniforms }) → Object3D[]; tu dopisujemy tylko import i wpis.
+ export const DECOR = [
+   zloteTarasy, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
+   palacKultury,
+-  muzeumSztuki, placCentralny, placMeble, pomniki, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka,
++  muzeumSztuki, placCentralny, placMeble, pomniki, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, przychodnia,
+ ];
+ // Start pod ziemią: bez tych brył w kadrze widać niebo zamiast posadzki i ścian, więc powstają pierwsze, jeszcze za zasłoną (World.open).
+ export const BELOW = { wschod: [patelnia, metroCentrum, schody], zachod: [dworzec, hala, schody] };
+diff --git a/src/landmarks/decor/przychodnia.js b/src/landmarks/decor/przychodnia.js
+new file mode 100644
+index 0000000..65e98ab
+--- /dev/null
++++ b/src/landmarks/decor/przychodnia.js
+@@ -0,0 +1,24 @@
++// Przychodnia (Śliska 5): białe szczyty bez okien z bliska. Płyty z prawdziwymi spoinami, cokół, blacha na attyce, rury spustowe, kratki i skrzynka.
++// Podział płyt jest ten sam co w skórce PLAIN (landmarks/kwartal.js), więc z daleka zostaje jej wzór. Osprzęt jest wymyślony, wystaje najwyżej 12 cm i nie ma kolizji.
++import { Carver } from './rzezbiarz.js';
++import { Wall } from './sciana.js';
++import { NEW_LOOK } from '../../look.js';
++
++const X = -318, Z = -15.9, A = (-19.3 * Math.PI) / 180, at = (u, v) => [X + u * Math.cos(A) - v * Math.sin(A), Z + u * Math.sin(A) + v * Math.cos(A)];
++const ENDS = [[[0.03, 0], [16, 0], 13.4, 1], [[16, -38.3], [0.03, -38.3], 13.4, 0], [[-21.55, -38.33], [-21.55, -27.08], 7, 0]]; // szczyt od Siennej, tylny i zachodni niższego skrzydła
++const STONE = 0x74726d, ZINC = 0x7f8588, STEEL = 0x55595b, HOLE = 0x101112, tone = (k) => { const h = Math.abs(Math.sin(k * 127.1) * 43758.5) % 1, v = Math.round(214 + h * 16); return (v << 16) | ((v - 1) << 8) | (v - 7); };
++
++export default function przychodnia({ facadeMaterial }) {
++  if (!NEW_LOOK) return [];
++  const C = new Carver();
++  ENDS.forEach(([a, b, H, street], e) => {
++    const F = new Wall(C, at(...a), at(...b), -1), n = Math.max(1, Math.round(F.L / 3.2)), w = F.L / n, G = 0.014, plaster = (t, y) => [0.02, 0.5, 1, 0.31]; // styl tynku bez okien
++    for (let r = 0; r * 1.6 < H - 0.3; r++) for (let i = 0; i < n; i++) { const t0 = i * w + G, t1 = (i + 1) * w - G, y0 = Math.max(0.55, r * 1.6 + G), y1 = Math.min(H - 0.16, (r + 1) * 1.6 - G), c = tone(e * 91 + r * 17 + i); if (y1 - y0 < 0.1) continue; F.block(t0, t1, y0, y1, 0.05, 0.088, c); F.quad(t0, t1, y0, y1, 0.09, c, [0, 1, 2, 3].map(plaster)); }
++    F.block(-0.1, F.L + 0.1, 0, 0.5, 0, 0.115, STONE); F.block(-0.1, F.L + 0.1, 0.5, 0.55, 0, 0.12, ZINC); F.block(-0.12, F.L + 0.12, H - 0.16, H + 0.03, 0, 0.12, ZINC);
++    for (const t of [0.35, F.L - 0.35]) { F.block(t - 0.05, t + 0.05, 0.2, H - 0.16, 0.085, 0.12, ZINC); for (let y = 1.5; y < H - 1; y += 2.4) F.block(t - 0.075, t + 0.075, y, y + 0.04, 0.085, 0.12, STEEL); }
++    const grille = (t, y, W, h) => { F.quad(t - W / 2, t + W / 2, y, y + h, 0.093, HOLE); for (const [p, q, r, s] of [[t - W / 2 - 0.03, t + W / 2 + 0.03, y + h, y + h + 0.03], [t - W / 2 - 0.03, t + W / 2 + 0.03, y - 0.03, y], [t - W / 2 - 0.03, t - W / 2, y, y + h], [t + W / 2, t + W / 2 + 0.03, y, y + h]]) F.block(p, q, r, s, 0.085, 0.118, ZINC); for (let k = 0; k < 5; k++) F.block(t - W / 2, t + W / 2, y + (h * (k + 0.35)) / 5, y + (h * (k + 0.7)) / 5, 0.093, 0.11, STEEL); };
++    for (let i = 0; i < n; i += 2) grille((i + 0.5) * w, 2.25, 0.55, 0.32); if (H > 10) for (const i of [1, 3]) grille((i + 0.5) * w, 10.3, 0.4, 0.4);
++    if (street) { F.block(F.L - 2.6, F.L - 1.95, 0.75, 1.65, 0.085, 0.115, 0x9a9c98); F.quad(F.L - 2.57, F.L - 1.98, 0.78, 1.62, 0.118, 0xaaaca7); F.quad(F.L - 2.05, F.L - 2.02, 1.12, 1.24, 0.12, STEEL); F.block(4.1, 4.3, 1.9, 2.1, 0.085, 0.095, 0xb02a22); } // skrzynka i tabliczka hydrantu
++  });
++  const m = C.mesh(facadeMaterial, { cast: false }); m.name = 'przychodnia drobne'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 140, near: m.geometry, far: null }; return [m];
++}
+diff --git a/src/landmarks/kwartal.js b/src/landmarks/kwartal.js
+index 09b28fe..63becbb 100644
+--- a/src/landmarks/kwartal.js
++++ b/src/landmarks/kwartal.js
+@@ -1,5 +1,6 @@
+ // Budynki w środku kwartału, których obrys z OSM jest dobry, a wysokość albo podział brył nie: Kaskada, przychodnia na Śliskiej 5 i wykusze Siennej 45.
+ // Wymiary odczytane ze zdjęć są przybliżone, źródła: docs/referencje-podworka.md.
++import { NEW_LOOK } from '../look.js';
+ import { createKit, STYLE } from './kit.js';
+ import { SKINS, MODE } from './skorki.js';
+ 
+@@ -7,8 +8,9 @@ const SKIN = 'kwartal'; // jedna skórka na wszystkie bryły tego pliku = jedno
+ const skin = (b, o) => { SKINS.push({ g: SKIN, r: b.r, y0: b.y0, y1: b.y1, w: b.w, o }); return b; };
+ 
+ // Kaskada (al. Jana Pawła II 12): brązoworóżowy granit z rzędami okien, nad nim dwa cofnięte piętra z zielonego szkła, od ronda szklana wieżyczka.
++const near = (deep, frame, sill) => (NEW_LOOK ? { deep, frame, sill, fh: 14 } : {}); // z bliska prawdziwe ościeża i ramy (decor/glebia.js); przy chodniku razem ze skórką najwyżej 12 cm
+ const GRANITE = 0x8d7a70, TEAL = 0x3f7d74, GLASS = 0x18302e;
+-const STONE = { mode: MODE.PUNCH, panel: GRANITE, glass: 0x1d2927, bay: 2.55, floor: 3.2, lo: 0.2, hi: 0.76, fx: 0.2, base: 4.4, lobby: { h: 4.4, bay: 5.1, panel: 0x6a5a52, wall: 0x9c8468, fx: 0.11, head: 0.7 } };
++const STONE = { mode: MODE.PUNCH, panel: GRANITE, glass: 0x1d2927, bay: 2.55, floor: 3.2, lo: 0.2, hi: 0.76, fx: 0.2, base: 4.4, ...near(0.12, 0x3f4a48, 0x6d6059), lobby: { h: 4.4, bay: 5.1, panel: 0x6a5a52, wall: 0x9c8468, fx: 0.11, head: 0.7 } };
+ const SHEER = { mode: MODE.CURTAIN, panel: TEAL, glass: GLASS, bay: 1.45, floor: 3.2, lo: 0.05, hi: 0.95, fx: 0.045, base: 30 };
+ export const kaskada = {
+   id: 'kaskada', name: 'Kaskada', osm: ['w30621661'],
+@@ -28,7 +30,7 @@ export const kaskada = {
+ };
+ 
+ // Przychodnia (Śliska 5): czterokondygnacyjne skrzydło wzdłuż parkingu i dwukondygnacyjne przy ulicy, różowe pionowe żebra między oknami, białe szczyty.
+-const RIBS = { mode: MODE.PUNCH, panel: 0xcfa49c, glass: 0x2c3438, bay: 1.7, floor: 3.2, lo: 0.3, hi: 0.93, fx: 0.13, base: 0.35 }, PLAIN = { mode: MODE.PANEL, panel: 0xd3d2cc, bay: 3.2, floor: 1.6, lo: 0 };
++const RIBS = { mode: MODE.PUNCH, panel: 0xcfa49c, glass: 0x2c3438, bay: 1.7, floor: 3.2, lo: 0.3, hi: 0.93, fx: 0.13, base: 0.35, ...near(0.06, 0xc9c9c4, 0x8b8f90) }, PLAIN = { mode: MODE.PANEL, panel: 0xd3d2cc, bay: 3.2, floor: 1.6, lo: 0 };
+ export const przychodnia = {
+   id: 'przychodnia', name: 'Przychodnia', osm: ['w30612857'],
+   build() {
+diff --git a/src/main.js b/src/main.js
+index bd299c7..91af101 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -183,6 +183,6 @@ world.stream().then(async () => {
+   }).catch((e) => console.warn('Głosy:', e.message));
+   const joined = world.decorate().then(() => world.joinGround());
+   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
+-  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); if (q.get('skater') !== 'stary') import('./skate/wyglad.js').then(async ({ wyglad }) => { const f = await wyglad('loki'); skate.rider.wear(f); body.wear(f.blizniak(), f.blizniak()); await world.warm(renderer, camera, post.enabled ? post.main : null); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => console.warn('Wygląd skatera:', e.message)); if (q.get('postacie') !== 'stare') import('./people/postacie.js').then((m) => m.wlacz(traffic.crowd, traffic.idlers, renderer, camera, post.enabled ? post.main : null, q.get('postacie') !== 'patelnia')).then((n) => { skate.menu.extend('Ustawienia', () => [n.credits]); if (import.meta.env.DEV) window.__app.postacie = n; }).catch((e) => console.warn('Nowe postacie:', e.message)); });
++  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); if (q.get('skater') !== 'stary') import('./skate/wyglad.js').then(async ({ wyglad }) => { const [f, { Porcje, wgrajSiatke }, { compile }] = await Promise.all([wyglad('loki'), import('./world/porcje.js'), import('./world/shaders.js')]), cel = post.enabled ? post.main : null, porcje = new Porcje(renderer); for (const u of Object.values(f.uniforms)) if (u.value?.isTexture) { renderer.initTexture(u.value); await porcje.krok(Infinity); } await wgrajSiatke(renderer, f.mesh.geometry, porcje); await compile(renderer, [f.mesh], camera, scene, cel); await world.prime(renderer, camera, cel, 4, [f.mesh]); skate.rider.wear(f); body.wear(f.blizniak(), f.blizniak()); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => console.warn('Wygląd skatera:', e.message)); if (q.get('postacie') !== 'stare') import('./people/postacie.js').then((m) => m.wlacz(traffic.crowd, traffic.idlers, renderer, camera, post.enabled ? post.main : null, q.get('postacie') !== 'patelnia', world)).then((n) => { skate.menu.extend('Ustawienia', () => [n.credits]); if (import.meta.env.DEV) window.__app.postacie = n; }).catch((e) => console.warn('Nowe postacie:', e.message)); });
+ });
+ if (import.meta.env.DEV) window.__app = { stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };
+diff --git a/src/world/buildings.js b/src/world/buildings.js
+index 329df84..06cc29c 100644
+--- a/src/world/buildings.js
++++ b/src/world/buildings.js
+@@ -9,6 +9,8 @@ import { ERA, ROOF } from '../data/facades.js';
+ import { RESTYLE } from '../landmarks/registry.js';
+ import { SURFACE } from './facade.js';
+ import { inQuarter } from '../data/podworka.js';
++import { detail } from './detal.js';
++import { SKINS } from '../landmarks/skorki.js';
+ 
+ const PALETTE = [
+   ['#8fa3b0', '#7f95a6', '#9aabb3', '#86999f'], // szkło
+@@ -29,12 +31,12 @@ class WallBuilder extends MeshBuilder {
+   vert(...a) { this.f.push(...this.face); return super.vert(...a); }
+   build() { const g = super.build(); g?.setAttribute('aFace', new THREE.Float32BufferAttribute(this.f, 4)); return g; }
+ }
+-const PLAIN = [0, 0, 0, 0];
++const PLAIN = [0, 0, 0, 0], skinned = (b) => SKINS.some((s) => s.r === b.r && !(s.o.from > 2)); // ściana pod skórką elewacji nie dostaje detali
+ 
+-export function buildBuildings(tile) {
+-  const mb = new WallBuilder();
++export function buildBuildings(tile, { near = false } = {}) { // near: osobna siatka detali z bliska (detal.js)
++  const mb = new WallBuilder(); if (near) mb.near = new WallBuilder();
+   for (const b of tile.buildings) { mb.face = PLAIN; addSolid(mb, b, tile); }
+-  return { geometry: mb.build(), balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
++  return { geometry: mb.build(), near: mb.near?.build() ?? null, balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
+ }
+ 
+ // Zwykła zabudowa według epoki (ERA w data/facades.js): przęsło, kondygnacja i barwy tynku ze zdjęć śródmieścia.
+@@ -91,6 +93,7 @@ function addSolid(mb, b, tile) {
+         return;
+       }
+       const iv = b.w?.[`${ri}:${i}`]?.map((v) => v / 100) ?? [y0, top], q = r[j];
++      if (!era && mb.near && osm && !hand && !b.k && y0 < 0.5 && style > 0 && !skinned(b)) detail(mb.near, { p, q, ua, ub, bw: ub - ua > 0.01 ? Math.hypot(q[0] - p[0], q[1] - p[1]) / (ub - ua) : 0, fh, floors, era: 0, style, seed, col, y0, iv });
+       if (!era) { for (let k = 0; k < iv.length; k += 2) wall(p, q, iv[k], iv[k + 1], ua, ub); return; }
+       // Ściana dzieli się w pionie tylko tam, gdzie zmienia się rodzaj przęsła (lokal, drzwi, balkon).
+       const kind = { s: 1, y: 2, b: 3 }[side(ri, i)] ?? 2, L = Math.hypot(q[0] - p[0], q[1] - p[1]), bw = ub - ua > 0.01 ? L / (ub - ua) : 0, mark = marks.get(`${ri}:${i}`), own = kind === 1 ? col : kind === 2 ? colY : colB; tint = own;
+@@ -107,6 +110,7 @@ function addSolid(mb, b, tile) {
+         const gap = !ri && b.gaps?.find((v) => v.i === i), ga = gap ? Math.max(a, ua + gap.a / bw) : 0, gb = gap ? Math.min(e, ua + gap.b / bw) : 0, parts = gap && gb - ga > 1e-4 ? [[a, ga, 0], [ga, gb, gap.h], [gb, e, 0]] : [[a, e, 0]];
+         for (const [c, d, from] of parts) for (let k = 0; (parts.length === 1 || d - c > 1e-5) && k < iv.length; k += 2) { const lo = Math.max(iv[k], from), hi = attic?.on(ri, i) ? Math.min(iv[k + 1], Math.max(eaves, foot(ri, i))) : iv[k + 1]; if (hi - lo > 0.02) wall(c === ua ? p : P(c), d === ub ? q : P(d), lo, hi, c, d); }
+       }
++      if (mb.near && kind === 1 && y0 < 0.5 && !skinned(b)) detail(mb.near, { p, q, ua, ub, bw, fh, floors: attic ? floors - 1 : floors, era, seed, finish, col: own, y0, iv, mark, face: (g) => [kind + 4 * g, era + 8 * floors + 512 * finish, bw, fh] });
+       if (attic?.on(ri, i)) {
+         mb.face = [kind, era + 8 * floors + 512 * 5, bw, fh]; tint = slate; const lo = Math.max(eaves, foot(ri, i)), rise = top - lo; wall(p, q, lo, top, ua, ub, attic.rings[ri][i], attic.rings[ri][j]); tint = own;
+         if (L > 4 && bw > 1.6) { const every = bw < 2.2 || rnd(seed, 22) > 0.55 ? 2 : 1; for (let k = Math.ceil(ua - 0.01) + (every > 1 && ub - ua > 3 ? 1 : 0); k <= ub - 0.99; k += every) dormer(mb, P(k + 0.5), [(q[0] - p[0]) / L, (q[1] - p[1]) / L], { k, y: lo + 0.12, h: Math.min(2.35, rise * 0.74), fh: rise, inset: 0.95, era, floors, kind, seed, wall: col, slate }); }
+diff --git a/src/world/detal.js b/src/world/detal.js
+new file mode 100644
+index 0000000..78ab7ec
+--- /dev/null
++++ b/src/world/detal.js
+@@ -0,0 +1,101 @@
++// Prawdziwe detale ścian od ulicy, do ok. 8 m nad ziemią: opaski i gzymsy nad oknami, parapety, naczółki, zworniki, boniowanie parteru, gzymsy międzypiętrowe, lizeny i okienka piwnic.
++// Miejsca i wymiary są te same co w shaderze (cityWall w facade.js), więc z daleka siatka znika, a namalowany wzór zostaje w tym samym miejscu; po zmianie okna popraw oba pliki.
++// Nic nie wystaje dalej niż OUT i nic nie ma kolizji.
++import * as THREE from 'three';
++import { ERA } from '../data/facades.js';
++
++export const DETAIL_AT = 80, OUT = 0.12; // zasięg siatki i największe wysunięcie w metrach
++const TOP = 8, PALE = new THREE.Color('#e6e0d2'), DARK = new THREE.Color(0x141415), IRON = new THREE.Color(0x3a3b3c), PANE = new THREE.Color(0x23292d), METAL = new THREE.Color(0x868b8d), PLAIN = [0, 0, 0, 0], frac = (v) => v - Math.floor(v);
++
++// Okno w przęśle: W szerokość, S i H dół i góra jako ułamek kondygnacji. null = kształt losuje shader, więc siatka by do niego nie trafiła.
++function opening(era, look, bw, fh, ground, last, balcony) {
++  let W = 1.16, S = 0.24, H = 0.80;
++  if (era === ERA.TENEMENT) { if (last) H -= 0.07; } else if (era === ERA.MDM) { W = 1.44; S = 0.25; H = 0.77; } else if (era === ERA.BLOCK) { W = bw * (look >= 0.4 ? 0.74 : 0.56); S = 0.29; } else if (era === ERA.OFFICE) { W = bw * 0.74; S = 0.20; H = 0.86; } else return null;
++  if (balcony && !ground) S = 0.035; if (ground) S = Math.max(S, 0.31);
++  W = Math.min(W, bw - 0.36); return bw < 1 || W < 0.5 ? null : { a: W / 2, y0: S * fh, y1: H * fh };
++}
++
++// Rysowanie na ścianie: t metry wzdłuż, y wysokość, o wysunięcie. `wall` = rodzaj przęsła, gdy lico ma dostać ten sam tynk i brud co ściana.
++function tools(mb, w, { p, q, L, tx, tz, nx, nz, flat }) {
++  const { ua, bw, fh, seed, y0, style = 1 } = w;
++  const quad = (pts, n, col, e) => { // wprost do tablic: przy 400 tys. trójkątów wywołania vert() z rozwijaniem list wydłużały wczytywanie o sekundę
++    const { p: P, n: N, c: C, e: E, f: G, i: I } = mb, v = P.length / 3, m = mb.face;
++    for (let i = 0; i < 4; i++) { const [t, y, o] = pts[i], q = e ? e[i] : flat; P.push(p[0] + tx * t + nx * o, y, p[1] + tz * t + nz * o); N.push(n[0], n[1], n[2]); C.push(col.r, col.g, col.b); E.push(q[0], q[1], q[2], q[3]); G.push(m[0], m[1], m[2], m[3]); }
++    I.push(v, v + 1, v + 2, v, v + 2, v + 3);
++  };
++  const F = [nx, 0, nz], A = [-tx, 0, -tz], B = [tx, 0, tz], box = (t0, t1, a, b, o, col, { from = 0, ends = true, wall = null, under = true, over = true } = {}) => {
++    if (t1 - t0 < 0.02 || b - a < 0.01) return;
++    if (wall !== null) { mb.face = wall < 0 ? PLAIN : w.face(wall); const e = (t, y) => [ua + t / bw, (y - y0) / fh, style, seed]; quad([[t0, a, o], [t0, b, o], [t1, b, o], [t1, a, o]], F, w.col, [e(t0, a), e(t0, b), e(t1, b), e(t1, a)]); mb.face = PLAIN; } else quad([[t0, a, o], [t0, b, o], [t1, b, o], [t1, a, o]], F, col);
++    if (over) quad([[t0, b, o], [t0, b, from], [t1, b, from], [t1, b, o]], [0, 1, 0], col); if (under) quad([[t0, a, from], [t0, a, o], [t1, a, o], [t1, a, from]], [0, -1, 0], col);
++    if (ends) { quad([[t0, a, from], [t0, b, from], [t0, b, o], [t0, a, o]], A, col); quad([[t1, a, o], [t1, b, o], [t1, b, from], [t1, a, from]], B, col); }
++  };
++  return { quad, box, F };
++}
++
++// Budynki bez epoki (style 1–3 w facade.js): wysunięte filary i pasy między oknami oraz parapety, w podziale z shadera.
++const HOLES = { 1: [0.27, 0.73, 0.30, 0.78], 2: [0.30, 0.70, 0.20, 0.84], 3: [0.06, 0.94, 0.16, 0.80] };
++function plainWall(mb, w) {
++  const { p, q, ua, ub, bw, fh, seed, y0, iv, style } = w, L = Math.hypot(q[0] - p[0], q[1] - p[1]), r = HOLES[style]; if (!r || L < 3 || ub - ua < 0.8 || bw < 1) return;
++  const tx = (q[0] - p[0]) / L, tz = (q[1] - p[1]) / L, { box } = tools(mb, w, { p, q, L, tx, tz, nx: tz, nz: -tx, flat: [0, y0, -1, seed] }), free = (lo, hi) => { for (let k = 0; k < iv.length; k += 2) if (iv[k] <= lo + 0.01 && iv[k + 1] >= hi - 0.01) return true; return false; };
++  mb.face = PLAIN; const T = (u) => (u - ua) * bw, dim = w.col.clone().multiplyScalar(0.7), first = Math.ceil(ua - 0.01), last = Math.floor(ub + 0.01) - 1;
++  for (let f = 0; f < w.floors && y0 + f * fh + 1 < TOP; f++) { const y = y0 + f * fh, lo = y + r[2] * fh, hi = y + r[3] * fh; if (!free(y + 0.1, y + fh - 0.1)) continue;
++    for (let k = first; k <= last + 1; k++) box(Math.max(0, T(k - 1 + r[1]) + 0.03), Math.min(L, T(k + r[0]) - 0.03), f ? y : y + 0.02, y + fh, 0.07, dim, { wall: -1, over: false, under: false }); // filary
++    for (let k = first; k <= last; k++) box(T(k + r[0]) - 0.02, T(k + r[1]) + 0.02, lo - 0.06, lo, 0.11, METAL); }
++}
++
++// w: { p, q końce ściany, ua, ub numery przęseł, bw, fh, floors, era, seed, finish, col, y0, iv odsłonięte przedziały, mark rodzaje przęseł, face(g) atrybut ściany }
++export function detail(mb, w) {
++  if (!w.era) { plainWall(mb, w); return; }
++  const { p, q, ua, ub, bw, fh, era, seed, y0, iv, mark, finish } = w, L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 1.2 || ub - ua < 0.8 || finish > 4.5) return;
++  const tx = (q[0] - p[0]) / L, tz = (q[1] - p[1]) / L, nx = tz, nz = -tx, look = frac(seed * 23.7), floors = w.floors, flat = [0, y0, -1, seed];
++  const light = w.col.clone().lerp(PALE, 0.22), trim = w.col.clone().lerp(PALE, 0.10), dim = w.col.clone().multiplyScalar(0.62);
++  const free = (lo, hi) => { for (let k = 0; k < iv.length; k += 2) if (iv[k] <= lo + 0.01 && iv[k + 1] >= hi - 0.01) return true; return false; };
++  const { quad, box, F } = tools(mb, w, { p, q, L, tx, tz, nx, nz, flat });
++  mb.face = PLAIN;
++  const first = Math.ceil(ua - 0.01), last = Math.floor(ub + 0.01) - 1, T = (k) => (k - ua) * bw, kind = (k) => mark?.get(k) ?? 0, holes = mark?.holes ?? [];
++  const tenement = era === ERA.TENEMENT, rich = tenement && look >= 0.60, framed = tenement ? look > 0.28 : era === ERA.MDM || era === ERA.OFFICE;
++
++  // --- okna ---
++  for (let f = 0; f < floors && y0 + f * fh + 1 < TOP; f++) for (let k = first; k <= last; k++) {
++    const g = kind(k), ground = f === 0; if (ground && g > 0.5 && g < 3.5) continue;
++    const o = opening(era, look, bw, fh, ground, f > floors - 1.5, g === 4); if (!o) continue;
++    const t = T(k + 0.5), y = y0 + f * fh, lo = y + o.y0, hi = y + o.y1, a = o.a; if (!free(lo - 0.1, Math.min(hi + 0.4, y + fh))) continue;
++    if (o.y0 > 0.3) { box(t - a - 0.10, t + a + 0.10, lo - 0.08, lo, OUT, era === ERA.BLOCK || era === ERA.OFFICE ? METAL : light); if (tenement && !ground) for (const s of [-1, 1]) box(t + s * (a - 0.04) - 0.06, t + s * (a - 0.04) + 0.06, lo - 0.26, lo - 0.08, 0.07, trim, { over: false }); }
++    if (ground && tenement) { // zwornik nad oknem parteru i okienko piwnicy pod nim
++      box(t - 0.13, t + 0.13, hi - 0.02, Math.min(hi + 0.42, y + fh - 0.2), 0.10, trim);
++      const h = frac(Math.sin(seed * 971 + k * 12.98) * 437.5), every = 2 + Math.floor(frac(seed * 57.3) * 3); // piwnice nie pod każdym oknem: co 2–4 przęsła, z przerwami, część zamurowana albo ze szkłem
++      if (y0 < 0.1 && frac(seed * 91.7) > 0.3 && (k + Math.floor(seed * 40)) % every === 0 && h > 0.22) {
++        const c = a * (0.42 + 0.25 * frac(seed * 13.3)), y1 = 0.30 + 0.12 * frac(seed * 29.1), x0 = t + (frac(h * 17) - 0.5) * 0.3, shut = h > 0.8, glass = h < 0.45;
++        quad([[x0 - c, 0.12, 0.054], [x0 - c, y1, 0.054], [x0 + c, y1, 0.054], [x0 + c, 0.12, 0.054]], F, shut ? dim : glass ? PANE : DARK); box(x0 - c - 0.05, x0 + c + 0.05, y1, y1 + 0.05, 0.085, dim); for (const s of [-1, 1]) box(x0 + s * (c + 0.02) - 0.02, x0 + s * (c + 0.02) + 0.02, 0.08, y1, 0.07, dim, { over: false, under: false });
++        if (!shut) for (let i = 1; i < 6; i++) { const x = x0 - c + (i * 2 * c) / 6; box(x - 0.008, x + 0.008, 0.12, y1, 0.068, IRON, { ends: false, under: false, over: false }); }
++      }
++    }
++    if (!framed || ground) continue;
++    const office = era === ERA.OFFICE, b = tenement ? 0.17 : office ? 0.07 : 0.15, d = tenement ? 0.055 : 0.075, foot = o.y0 > 0.3 ? lo : lo + 0.02; // opaska: dwa boki i nadproże
++    for (const s of [-1, 1]) box(Math.min(t + s * a, t + s * (a + b)), Math.max(t + s * a, t + s * (a + b)), foot, hi + b, d, office ? METAL : trim, { over: false });
++    box(t - a, t + a, hi, hi + b, d, office ? METAL : trim, { ends: false, over: false });
++    if (!tenement) continue;
++    const c = hi + 0.30, h = a + 0.30; box(t - h, t + h, c - 0.075, c + 0.02, 0.095, light); box(t - h - 0.02, t + h + 0.02, c + 0.02, c + 0.075, OUT, light);
++    if (rich) for (const s of [-1, 1]) box(t + s * (a + 0.13) - 0.055, t + s * (a + 0.13) + 0.055, c - 0.36, c - 0.075, 0.085, trim, { over: false }); // konsole
++    if (rich && f === 1 && o.y1 + 0.85 < fh + 0.12) { // naczółek trójkątny albo odcinkowy
++      const tri = frac(look * 7) > 0.5, n = tri ? 2 : 8, y1 = c + 0.075, Y = (x) => y1 + 0.02 + 0.34 * (tri ? 1 - Math.abs(x) : Math.sqrt(Math.max(0, 1 - x * x)));
++      for (let i = 0; i < n; i++) { const x0 = -1 + (2 * i) / n, x1 = x0 + 2 / n, l = Y(x0), r = Y(x1), t0 = t + x0 * h, t1 = t + x1 * h, m = Math.hypot(t1 - t0, r - l), s = -(r - l) / m, u = (t1 - t0) / m;
++        quad([[t0, y1, 0.05], [t0, l, 0.05], [t1, r, 0.05], [t1, y1, 0.05]], F, trim); quad([[t0, l - 0.02, OUT], [t0, l + 0.06, OUT], [t1, r + 0.06, OUT], [t1, r - 0.02, OUT]], F, light);
++        quad([[t0, l + 0.06, OUT], [t0, l + 0.06, 0], [t1, r + 0.06, 0], [t1, r + 0.06, OUT]], [tx * s, u, tz * s], light); quad([[t0, l - 0.02, 0], [t0, l - 0.02, OUT], [t1, r - 0.02, OUT], [t1, r - 0.02, 0]], [-tx * s, -u, -tz * s], trim); }
++    }
++  }
++
++  // --- pasy przez całą ścianę ---
++  if (tenement && look > 0.45) for (let f = 2; f < floors && y0 + f * fh < TOP; f++) if (free(y0 + f * fh, y0 + f * fh + 0.3)) box(0, L, y0 + f * fh + 0.10, y0 + f * fh + 0.20, 0.09, light); // gzyms kordonowy
++  if (era === ERA.MDM && look > 0.5) for (let k = first; k <= last + 1; k++) { const hi = Math.min(TOP, y0 + floors * fh - 1.1); if (hi > y0 + fh + 0.6 && free(y0 + fh, hi)) box(Math.max(0, T(k) - 0.18), Math.min(L, T(k) + 0.18), y0 + fh + 0.14, hi, 0.05, w.col, { wall: 0, over: false }); } // lizeny
++  if (tenement && y0 < 0.1 && (finish < 0.5 || finish === 4)) { // boniowanie: kolejne warstwy kamienia wysunięte o 3 cm, w przerwach między oknami, drzwiami i lokalami
++    const cuts = holes.map(([a, b]) => [a - 0.32, b + 0.32, -1, 99]); for (let k = first; k <= last; k++) { const g = kind(k); if (g > 0.5 && g < 3.5) { if (g < 2.5) cuts.push([T(k), T(k + 1), -1, 99]); continue; } const o = opening(era, look, bw, fh, true, floors < 2, false); if (o) cuts.push([T(k + 0.5) - o.a - 0.02, T(k + 0.5) + o.a + 0.02, y0 + o.y0 - 0.1, y0 + o.y1]); }
++    cuts.sort((a, b) => a[0] - b[0]);
++    for (let r = 0; ; r++) { const lo = 0.5 + r * 0.4 + 0.034, hi = 0.5 + (r + 1) * 0.4; if (hi > Math.min(fh - 0.2, 4.2)) break; if (!free(lo, hi) || lo < 0.55) continue;
++      let t = 0; const put = (a, b) => { if (b - a > 0.12) box(a, b, lo, hi, 0.03, dim, { wall: 0, over: hi < 1.7, under: lo > 1.5 }); }; for (const [a, b, y, z] of cuts) if (y < hi && z > lo) { put(t, Math.min(a, L)); t = Math.max(t, b); } put(t, L); }
++  }
++}
++
++export function detailMesh(geometry, material) {
++  const m = new THREE.Mesh(geometry, material); m.name = 'detale ścian'; m.castShadow = m.receiveShadow = true; m.boundingSphere = geometry.boundingSphere; m.userData.lod = { at: DETAIL_AT, near: geometry, far: null }; return m;
++}
+diff --git a/src/world/facade.js b/src/world/facade.js
+index b3562b4..4b2abd8 100644
+--- a/src/world/facade.js
++++ b/src/world/facade.js
+@@ -5,14 +5,18 @@ import { TEX, TEX_GLSL, texUniforms } from './textures.js';
+ import { FOTO_GLSL, fotoUniforms } from './grafiki.js';
+ import { ATLAS2, GRID, TOWARY } from '../data/grafiki.js';
+ import { NEW_LOOK } from '../look.js';
++import { proba } from './proby.js';
+ 
+ // Towar w lokalach bez witryny z shopfront.js: zdjęcia z drugiego atlasu (3,3 × 2,2 m), dobrane do rodzaju wnętrza. Zanim atlas dojdzie (uTowar = 0), widać ciemne regały.
+-const G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
++const Y = GRID.SYLWETKI, G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
+ const STOCK = `
+   uniform sampler2D tTowarY, tTowarC; uniform float uTowar;
+   vec3 stock(vec2 p, float id, float w){ vec3 dim = vec3(0.115, 0.105, 0.092) * (0.8 + 0.4 * smoothstep(0.06, 0.02, abs(fract(p.y / 0.44) - 0.5))); if (uTowar <= 0.) return dim;
+     const vec2 c = ${duo(G.w, G.h)}, m = vec2(3.3, 2.2); float u = p.x / m.x, i = floor(u); u -= i; if (mod(i, 2.) > 0.5) u = 1. - u;
+     vec2 o = ${duo(G.x, ATLAS2.h - G.y - G.h)} + vec2(mod(id, ${G.cols}.), -floor(id / ${G.cols}.)) * ${duo(G.dx, G.dy)}; return mix(dim, fotoKolor(tTowarY, tTowarC, o + vec2(clamp(u, 0.004, 0.996), clamp(p.y / m.y, 0.004, 0.996)) * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m) * 0.95, uTowar); }
++  // Sylwetka ze zdjęcia, pole 0,8 × 1,82 m na zielonym tle; te same co w shopfront.js, numery 6–11 to manekiny. p.x od osi, p.y od podłogi, w = krycie.
++  vec4 figure(vec2 p, float id, float w){ if (uTowar <= 0.) return vec4(0.); const vec2 c = ${duo(Y.w, Y.h)}, m = vec2(0.8, 1.82); vec2 st = p / m + vec2(0.5, 0.); if (st.x < 0.01 || st.x > 0.99 || st.y < 0.005 || st.y > 0.995) return vec4(0.);
++    vec2 o = ${duo(Y.x, ATLAS2.h - Y.y - Y.h)} + vec2(mod(id, ${Y.cols}.), -floor(id / ${Y.cols}.)) * ${duo(Y.dx, Y.dy)}; vec3 k = fotoKolor(tTowarY, tTowarC, o + st * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m); float e = max(k.r, k.b); return vec4(k.r, min(k.g, e), k.b, uTowar * (1. - smoothstep(0.06, 0.30, k.g - e))); }
+   const float RACK[4] = ${pick(['spozywczy', 'ksiazki', 'kosmetyki', 'drobiazgi'])}, WEAR[4] = ${pick(['odziez', 'kurtki', 'buty', 'torebki'])};`;
+ 
+ // Jeden materiał na wszystkie budynki. Okna i materiały powstają w shaderze z atrybutów wierzchołków:
+@@ -34,7 +38,7 @@ const COMMON = `
+   float band(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
+   // Prostokąt o środku c i połowach boków h, brzeg rozmyty na piksel.
+   float rect(vec2 p, vec2 c, vec2 h, vec2 w){ vec2 d = (abs(p - c) - h) / w; return (1. - smoothstep(-0.5, 0.5, d.x)) * (1. - smoothstep(-0.5, 0.5, d.y)); }
+-  float gWin, gLit, gGlass, gKind, gRnd, gDet, gIn; vec2 gCell; vec3 gLamp, gRoom;
++  float ${proba('szyby') ? 'gDust = 1., ' : ''}gWin, gLit, gGlass, gKind, gRnd, gDet, gIn; vec2 gCell; vec3 gLamp, gRoom;
+ 
+   // Słońce na rzeźbie ściany: gSun to udział światła bezpośredniego, gLs przesunięcie cienia na metr wysunięcia. relief() daje cień prostokątnego występu o głębokości d.
+   // gAmb to to samo dla światła rozproszonego: niebo świeci z góry, więc pod gzymsem i we wnęce jest ciemniej także w cieniu i w nocy (eaves).
+@@ -51,7 +55,13 @@ const COMMON = `
+   bool texNear(float mw){ return uTexIn > 0. && uTex > 0. && mw < 0.25; }
+   void texAdd(inout vec3 c, vec4 t, float mw, float str, float rel){ float on = texOn() * (1. - smoothstep(0.12, 0.25, mw)); c *= mix(1., t.x, str * on); gRel += vec2(t.y, -t.z) * rel * on; }
+   void texWall(inout vec3 c, int layer, vec2 at, float mw, float str, float rel){ if (texNear(mw)) texAdd(c, texWide(layer, vec2(at.x, -at.y), gdx, gdy), mw, str, rel); }
+-  void texBlock(inout vec3 c, int layer, vec2 at, vec2 id, float mw, float str, float rel){ if (texNear(mw)) texAdd(c, texCell(layer, vec2(at.x, -at.y), id, gdx, gdy), mw, str, rel); }
++${proba('tynk') ? `  // Tynk w skali metrów: ta sama tekstura drugi raz, cztery razy większa (dwie skale zacierają powtarzanie), i plamy barwy. Widać je z kilkunastu metrów, gdy drobne ziarno już zanikło.
++  void plasterWide(inout vec3 c, vec2 mt, float s, float mw, float str){
++    float on = 1. - smoothstep(0.10, 0.45, mw); if (on <= 0.) return;
++    if (uTexIn > 0. && uTex > 0.) { vec4 t = texWide(${TEX['tynk-stary']}, vec2(mt.x, -mt.y) * 0.23 + s * 53., gdx * 0.23, gdy * 0.23); c *= mix(1., clamp(t.x, 0.55, 1.4), 0.60 * str * on * texOn()); }
++    float a = nVal(mt * vec2(0.62, 0.95) + s * 19.), b = nVal(mt * vec2(2.3, 1.5) + s * 47.); c *= 1. + str * on * ((a - 0.5) * 0.26 + (b - 0.5) * 0.18); c = mix(c, c * vec3(1.06, 1., 0.90), str * on * smoothstep(0.45, 0.85, a));
++  }
++` : ''}  void texBlock(inout vec3 c, int layer, vec2 at, vec2 id, float mw, float str, float rel){ if (texNear(mw)) texAdd(c, texCell(layer, vec2(at.x, -at.y), id, gdx, gdy), mw, str, rel); }
+   vec3 bricks(vec3 c, vec2 mt, float mw, float s){
+     if (texNear(mw)) { // cegła z tekstury ma własny układ, więc wzór z kodu ustępuje jej w całości
+       float m = TEX_M[5], on = texOn() * (1. - smoothstep(0.12, 0.25, mw)); vec4 t = texUnpack(textureGrad(tMat, vec3(vec2(mt.x, -mt.y) * m, 5.), gdx * m, gdy * m)); gRel += vec2(t.y, -t.z) * 1.3 * on;
+@@ -70,7 +80,29 @@ const COMMON = `
+   // Barwy towaru i ubrań: beż, granat, bordo, oliwka, biel, brąz, szarość, musztarda.
+   vec3 goods(float k){ k = floor(k * 8.); return k < 1. ? vec3(0.50, 0.42, 0.31) : k < 2. ? vec3(0.07, 0.10, 0.19) : k < 3. ? vec3(0.30, 0.07, 0.08) : k < 4. ? vec3(0.17, 0.19, 0.11) : k < 5. ? vec3(0.62, 0.60, 0.56) : k < 6. ? vec3(0.21, 0.13, 0.08) : k < 7. ? vec3(0.16, 0.16, 0.17) : vec3(0.46, 0.31, 0.09); }
+ 
+-  // Lokal za witryną: sufit z punktami światła, regały albo wieszaki, manekiny. Położenie at (m wzdłuż ściany, m nad podłogą), fh wysokość kondygnacji, mw piksel w metrach. Pokoje i biura liczy glass.js.
++  ${NEW_LOOK ? `// Lokal za witryną z głębią: podest z wierzchem i manekinami (obrazy z atlasu), niski regał z towarem, za nimi ściana z towarem. Położenie at (m wzdłuż ściany, m nad podłogą), fh wysokość kondygnacji, mw piksel w metrach.
++  // Każdy piksel czyta najwyżej jeden towar i jedną sylwetkę: osobne odczyty dla każdej warstwy kosztowały 1–2 ms na wszystkich ścianach.
++  vec3 shopView(vec2 at, float fh, float s, float mw){
++    vec3 V = normalize(vWPos - cameraPosition); vec2 T = vec2(-vWNor.z, vWNor.x); float vn = max(-dot(V, vWNor), 0.10), hc = fh - 0.35; vec2 D = vec2(dot(V.xz, T), V.y) / vn;
++    float zc = D.y > 1e-3 ? max(hc - at.y, 0.) / D.y : 1e3, zf = D.y < -1e-3 ? at.y / -D.y : 1e3, z = min(4.4, min(zc, zf)), unit = floor(at.x / 7.2), u1 = nHash(vec2(unit, s * 611. + 3.)), px = mw * (1. + z * 0.5), fd = 1. - smoothstep(0.06, 0.35, px);
++    vec2 h = at + D * z; vec3 warm = mix(vec3(1., 0.86, 0.66), vec3(0.98, 0.97, 0.93), step(0.45, u1)), c = vec3(0.44, 0.42, 0.39); bool wear = u1 <= 0.62; float k = nHash(vec2(unit, s * 173. + 9.)) * 3.99, far = 0.45 + 0.75 * exp(-z * 0.16); vec3 sp = vec3(h, 0.);
++    if (z == zc) { vec2 g = vec2(fract(h.x / 1.8), fract(z / 2.4)); c = vec3(0.40) + mix(0.02, rect(g, vec2(0.5), vec2(0.07, 0.05), vec2(px / 1.8, px / 2.4) + 0.01) * 2.2, fd) * 1.5; }
++    else if (z == zf) c = vec3(0.30, 0.26, 0.21) * (0.9 + 0.2 * step(0.5, fract(h.x / 0.6 + step(0.5, fract(z / 0.6)) * 0.5)));
++${proba('witryny') ? `    else {
++      vec2 r = at + D * 2.4; float rx = fract(r.x / 2.4 + u1 * 7.); if (z > 2.4 && r.y > 0.05 && r.y < 1.45 && rx < 0.62) { sp = vec3(r, 0.95); far = 0.95; if (r.y > 1.41 || rx < 0.015 || rx > 0.605) { c = vec3(0.24, 0.23, 0.22); sp.z = 0.; } } // wolno stojący wieszak albo regał w głębi
++      else if (h.y < 2.2) sp.z = 0.75 + 0.25 * smoothstep(0., 0.10, 2.2 - h.y); }
++    vec2 e = at + D * 0.45; float zp = D.y < -1e-3 ? (at.y - 0.28) / -D.y : 1e3, d = wear ? 0.55 + 0.25 * fract(u1 * 23.) : 0.65, u = (at.x + D.x * d) / 1.15, id = floor(u), n = nHash(vec2(id, s * 37. + 1.)), mid0 = (id + 0.5 + (n - 0.5) * 0.2) * 1.15;` : `    else if (u1 > 0.28 && h.y < 2.2) sp.z = 0.75 + 0.25 * smoothstep(0., 0.10, 2.2 - h.y);
++    vec2 e = at + D * 0.45; float zp = D.y < -1e-3 ? (at.y - 0.28) / -D.y : 1e3, d = wear ? 0.8 + 0.5 * fract(u1 * 23.) : 0.65, u = (at.x + D.x * d) / 1.15, id = floor(u), n = nHash(vec2(id, s * 37. + 1.)), mid0 = (id + 0.5 + (n - 0.5) * 0.2) * 1.15;`}
++    if (e.y < 0.28) { c = vec3(0.34, 0.32, 0.29) * (0.55 + 1.2 * max(e.y, 0.)); sp.z = 0.; far = 1.; }
++${proba('witryny') ? `    else if (zp < min(2.3, z)) { vec2 q = vec2(at.x + D.x * zp - mid0, zp - d); c = vec3(0.46, 0.44, 0.40) * (1. - (wear ? 0.55 * step(0.12, n) * exp(-dot(q, q) * 14.) : 0.)); sp.z = 0.; far = 1.05; }` : `    else if (zp < min(2.3, z)) { vec2 q = vec2(at.x + D.x * zp - mid0, zp - d); c = vec3(0.46, 0.44, 0.40) * (1. - (wear ? 0.55 * step(0.2, n) * exp(-dot(q, q) * 14.) : 0.)); sp.z = 0.; far = 1.05; }`}
++    if (!wear && n > 0.20) { // niski regał tuż za szybą
++      vec2 m = at + D * 0.65; float hi = 0.95 + 0.35 * n; if (m.y < hi && m.y > 0.28 && abs(m.x - mid0) < 0.5) { far = 1.05; if (m.y > hi - 0.03 || abs(m.x - mid0) > 0.48) { c = vec3(0.27, 0.25, 0.23); sp.z = 0.; } else sp = vec3(m.x + n * 5., (m.y - 0.28) * 1.2, 0.75 + 0.35 * smoothstep(0.2, hi, m.y)); }
++      else { float zt = D.y < -1e-3 ? (at.y - hi) / -D.y : 1e3; if (zt > 0.65 && zt < 1.1 && abs(at.x + D.x * zt - mid0) < 0.5) { c = vec3(0.42, 0.38, 0.32); sp.z = 0.; far = 1.05; } } }
++    if (sp.z > 0.) c = stock(sp.xy, wear ? WEAR[int(k)] : RACK[int(k)], px) * sp.z;
++    c *= warm * far;
++${proba('witryny') ? `    if (wear && n > 0.12 && d < z) { vec2 m = at + D * d; vec4 v = figure(vec2(m.x - mid0, m.y - 0.28), 6. + floor(fract(n * 13.) * 6.), mw * (1. + d * 0.5)); c = mix(c, v.rgb * warm * 1.25, v.w * fd); }` : `    if (wear && n > 0.20 && d < z) { vec2 m = at + D * d; vec4 v = figure(vec2(m.x - mid0, m.y - 0.28), 6. + floor(fract(n * 13.) * 6.), mw * (1. + d * 0.5)); c = mix(c, v.rgb * warm * (1.12 - 0.15 * d), v.w * fd); }`}
++    return c;
++  }` : `// Lokal za witryną: sufit z punktami światła, regały albo wieszaki, manekiny. Położenie at (m wzdłuż ściany, m nad podłogą), fh wysokość kondygnacji, mw piksel w metrach. Pokoje i biura liczy glass.js.
+   vec3 shopView(vec2 at, float fh, float s, float mw){
+     vec3 V = normalize(vWPos - cameraPosition); vec2 T = vec2(-vWNor.z, vWNor.x); float vn = max(-dot(V, vWNor), 0.10), tx = dot(V.xz, T) / vn, ty = V.y / vn;
+     float hc = fh - 0.35, zc = ty > 1e-3 ? max(hc - at.y, 0.) / ty : 1e3, zf = ty < -1e-3 ? at.y / -ty : 1e3, zb = 4.4, z = min(zb, min(zc, zf));
+@@ -99,7 +131,7 @@ const COMMON = `
+       c = mix(c, vec3(0.40, 0.38, 0.35) * (0.9 + 0.1 * step(0.28, m.y)), step(m.y, 0.30));
+     }
+     return c;
+-  }
++  }`}
+ 
+   // Zwykła zabudowa: okna, detal i zabrudzenia zależnie od epoki i strony. Wszystko w metrach względem przęsła.
+   vec3 cityWall(vec3 wall, vec2 mt){
+@@ -170,7 +202,12 @@ const COMMON = `
+     bool none = blind || fin > 4.5 || M.x < 1.0 || W < 0.5 || (ground && gr > 0.5 && gr < 1.5) || (yard && era < 5.5 && !door && !stairs && colr > 0.86) || (era > 5.5 && !door && colr > 0.45) || (stairs && !door && cell.y > floors - 1.5);
+     float win = none ? 0. : rect(p, c, a, dm), area = none ? 0. : W * (y1 - y0) / (M.x * M.y);
+ 
+-    if (mid < 0.003) { // daleko: sama średnia, bez detalu, którego i tak nie widać
++${proba('tynk') ? `    plasterWide(wall, mt, s, mw, fin < 0.5 || abs(fin - 4.) < 0.5 ? 1. : 0.45);
++    if (!none && !shop && !door && mid > 0.) { // woda spływa z końców parapetu: smuga najmocniejsza tuż pod nim, każda innej długości
++      float dn = p.y < y0 ? y0 - p.y : p.y > y1 && cell.y < floors - 1.5 ? M.y + y0 - p.y : 9., col = nVal(vec2(mt.x * 11., cell.y * 3.7 + s * 31.)), h = h21(vec2(cell.x * 2. + step(0., p.x), cell.y) + s * 71.), u = (abs(p.x) - a.x) / 0.075;
++      float run = max(exp(-u * u) * step(0.25, h), 0.55 * smoothstep(0.52, 0.85, col) * step(abs(p.x), a.x + 0.06)) * exp(-dn / (0.25 + 1.1 * h)) * smoothstep(0., 0.05, dn);
++      wall = mix(wall, wall * vec3(0.56, 0.54, 0.51), run * mid * (1. - win)); }
++` : ''}    if (mid < 0.003) { // daleko: sama średnia, bez detalu, którego i tak nie widać
+       float sh = era > 4.5 && era < 5.5 ? 0.42 : 0.36; gWin = area * 0.92; gRnd = 0.5; gLit = sh * 0.50 * gWin; gLamp = vec3(1.0, 0.76, 0.50);
+       return mix(wall, vec3(0.1315, 0.1385, 0.142), area);
+     }
+@@ -254,7 +291,7 @@ const COMMON = `
+       gGlass *= glassy * (1. - grille); gWin = win * inside * mid; gLit = glassy * 0.55 * gWin; gLamp = vec3(1., 0.78, 0.48); return mix(wall, mix(reveal, pane, inside), win * mid);
+     }
+     vec3 pane = vec3(0.022, 0.024, 0.025); float clothLit = 0., ck = fract(rnd * 7.7), sway = sin(uTime * (0.5 + ck) + rnd * 40.) * step(0.72, fract(rnd * 19.)) * 0.035;
+-    if (shop) { pane = vec3(0.10); gRoom = shopView(vec2(vWPos.x * T.x + vWPos.z * T.y, q.y), M.y, s, mw); gIn = fine; }
++    if (shop) { pane = vec3(0.10); gRoom = shopView(vec2(vWPos.x * T.x + vWPos.z * T.y, q.y), M.y, s, mw); gIn = fine; ${NEW_LOOK && proba('witryny') ? 'gGlass *= mix(0.40, 1., uNight);' : ''} ${proba('szyby') ? 'gDust = 0.3;' : ''} }
+     else {
+       vec3 cloth = ck < 0.62 ? vec3(0.52, 0.50, 0.46) : ck < 0.75 ? vec3(0.42, 0.30, 0.17) : ck < 0.86 ? vec3(0.20, 0.26, 0.30) : vec3(0.36, 0.16, 0.13);
+       float fold = 0.86 + 0.14 * sin((lp.x + sway * lp.y) * W * 42. + 2. * sin(lp.y * 3. + rnd * 6.)) * fine;
+@@ -288,7 +325,7 @@ const COMMON = `
+     gIn *= win * inside * (1. - bar) * mid;
+     if (clothLit > 0.3 && ck > 0.62 && office < 0.5) gLamp *= mix(vec3(1.), ck < 0.75 ? vec3(1., 0.72, 0.40) : ck < 0.86 ? vec3(1., 0.90, 0.72) : vec3(1., 0.45, 0.34), clothLit);
+     float room = shop ? 0.6 : (0.34 + 0.66 * fract(rnd * 17.3)) * (0.62 + 0.38 * lp.y) * mix(1., 0.62, clothLit) * mix(0.75, 1.15, smoothstep(0.75, 0., length(lp - vec2(0.3 + 0.4 * tone, 0.75))));
+-    gWin = mix(area * 0.95, win * inside, mid); gLit = mix(share * 0.55, on * room * (1. - bar * 0.85), mid) * gWin * (1. - gIn); if (shop) gRoom *= mix(${NEW_LOOK ? '0.24' : '0.62'}, 0.95, uNight);
++${proba('witryny') ? `    gWin = mix(area * 0.95, win * inside, mid); gLit = mix(share * 0.55, on * room * (1. - bar * 0.85), mid) * gWin * (1. - gIn); if (shop) gRoom *= mix(${NEW_LOOK ? '0.50' : '0.62'}, 0.95, uNight);` : `    gWin = mix(area * 0.95, win * inside, mid); gLit = mix(share * 0.55, on * room * (1. - bar * 0.85), mid) * gWin * (1. - gIn); if (shop) gRoom *= mix(${NEW_LOOK ? '0.24' : '0.62'}, 0.95, uNight);`}
+     ${NEW_LOOK ? 'reveal *= 0.80;' : ''} vec3 seen = mix(reveal, pane, inside), avg = mix(wall, mix(vec3(0.085, 0.095, 0.10), vec3(0.24), 0.30), area);
+     return mix(avg, mix(wall, seen, win), mid);
+   }
+@@ -367,7 +404,7 @@ export function createFacadeMaterial() {
+             vec2 q = mt / (vWPos.y < 4.2 ? vec2(1.1, 0.52) : vec2(1.5, 0.75)); q.x += 0.5 * mod(floor(q.y), 2.); vec2 bf = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.02, 0.10, mw);
+             wall *= 1. + (nHash(floor(q)) - 0.5) * 0.10 * fd; wall *= 1. - (vWPos.y < 4.2 ? 0.34 : 0.16) * max(smoothstep(0.465, 0.485, bf.y), smoothstep(0.48, 0.49, bf.x)) * fd;
+             texBlock(wall, ${TEX.kamien}, mt, floor(q), mw, 0.35, 1.2);
+-          } else if (!sheer) texWall(wall, ${TEX.tynk}, mt, mw, 0.9, 1.2);
++          } else if (!sheer) { texWall(wall, ${TEX.tynk}, mt, mw, 0.9, 1.2); ${proba('tynk') ? 'plasterWide(wall, mt, vKind.y, mw, 0.7);' : ''} }
+           if (style > 0.5 && style < 1.5) wall *= mix(1., 0.94, band(f.y, 0., 0.05, w.y) * detail);        // gzyms między piętrami
+           if (style > 1.5 && style < 2.5) wall *= mix(1., 1.07, band(f.x, 0.86, 1.14, w.x) * detail);       // lizeny
+           if (vWPos.y < 4.0 && style > 0.5) wall *= 0.88;
+@@ -407,7 +444,7 @@ export function createFacadeMaterial() {
+                 vec3 Vr = normalize(vWPos - cameraPosition); float n = office > 0.5 ? 4. : 1., ux = floor(cell.x / n);
+                 gRoom = mix(gRoom, gRoomView(vec2((vBay.x - ux * n) * M.x, f.y * M.y), vec2(M.x * n, M.y - 0.35), vec3(dot(Vr.xz, vec2(-vWNor.z, vWNor.x)), Vr.y, max(-dot(Vr, vWNor), 0.05)), office, vec2(ux, cell.y) + vKind.y * 443., lamp, mw), near); }
+             }
+-            if (shop) gRoom *= mix(${NEW_LOOK ? '0.22' : '0.55'}, 0.90, uNight); else if (sheer) gRoom *= mix(vec3(1.), wall / max(max(wall.r, wall.g), max(wall.b, 0.05)), 0.5);
++            ${proba('szyby') ? 'if (shop) gDust = 0.3; ' : ''}if (shop) { ${NEW_LOOK && proba('witryny') ? 'gGlass *= mix(0.40, 1., uNight);' : ''} gRoom *= mix(${NEW_LOOK ? proba('witryny') ? '0.46' : '0.22' : '0.55'}, 0.90, uNight); } else if (sheer) gRoom *= mix(vec3(1.), wall / max(max(wall.r, wall.g), max(wall.b, 0.05)), 0.5);
+             gIn = gWin * (1. - frame) * (1. - veil);
+           }
+           gLit = (1. - frame) * veil * li.x * 0.6 * gWin;
+@@ -419,7 +456,11 @@ export function createFacadeMaterial() {
+         vec3 kwEye = normalize(vWPos - cameraPosition); float pa = length(fwidth(kwEye)) * 0.7; // kąt piksela
+         outgoingLight = mix(outgoingLight, gRoom, gIn) + gLit * uNight * gLamp * 0.80;
+         if (gWin * gGlass > 0.004) { int gk = int(gKind + 0.5); vec3 N = normalize(vWNor);
+-          outgoingLight = gReflect(outgoingLight, vWPos, N, gBend(N, gCell, mt, gRnd, GK_B[gk].x, gDet, 1. - smoothstep(0.05, 0.25, fwidth(mt.x) + fwidth(mt.y))), gWin * gGlass * mix(1., gAmb, 0.75), GK_A[gk], pa, kwLit, gDet); }
++          outgoingLight = gReflect(outgoingLight, vWPos, N, gBend(N, gCell, mt, gRnd, GK_B[gk].x, gDet, 1. - smoothstep(0.05, 0.25, fwidth(mt.x) + fwidth(mt.y))), gWin * gGlass * mix(1., gAmb, 0.75), GK_A[gk], pa, kwLit, gDet);${proba('szyby') ? `
++          { // kurz na szybie rozprasza słońce i niebo: tafla w słońcu lekko mlecznieje, najbardziej w dolnych rogach i pod smugami deszczu; każde okno myto kiedy indziej, witryny najczęściej (gDust)
++            float own = fract(gRnd * 37.7), run = nVal(vec2(mt.x * 13., mt.y * 0.9 + gRnd * 40.)), low = exp(-max(gCell.y, 0.) * 9.) + 0.6 * exp(-max(min(gCell.x, 1. - gCell.x), 0.) * 14.);
++            float amt = gDust * (0.25 + 0.75 * own * own) * (0.035 + gDet * (0.06 * smoothstep(0.45, 0.80, run) + 0.09 * clamp(low, 0., 1.))) * (1. - uNight * 0.6);
++            vec3 seen = (irradiance + directLight.color * max(dot(geometryNormal, directLight.direction), 0.)) * RECIPROCAL_PI; outgoingLight = mix(outgoingLight, seen * vec3(0.46, 0.44, 0.40), gWin * gGlass * amt); }` : ''} }
+         #include <opaque_fragment>`);
+   };
+   return m;
+diff --git a/src/world/furniture.js b/src/world/furniture.js
+index f991332..46165ce 100644
+--- a/src/world/furniture.js
++++ b/src/world/furniture.js
+@@ -7,6 +7,8 @@ import { parkCars } from './cars.js';
+ import { paint, box, cyl, propMaterial } from './parts.js';
+ import { wallMaterial } from './surface.js';
+ import { worldUniforms } from './shared.js';
++import { proba } from './proby.js';
++import { cafeGeometry, cafeMaterial } from './tkaniny.js';
+ 
+ // Latarnia uliczna: czarny maszt 10,5 m z krótkim wysięgnikiem i płaską oprawą LED.
+ const MAST = [0.028, 0.03, 0.033], HEAD = { reach: 1.75, y: 10.42 };
+@@ -45,6 +47,7 @@ const PROPS = {
+   [PROP.BIN]: mergeGeometries([paint(new THREE.CylinderGeometry(0.48, 0.48, 0.76, 14).translate(0, 0.44, 0), 0.055, 0.06, 0.06), paint(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 12).translate(0, 0.04, 0), 0.03), ...[0.2, 0.68].map((y) => paint(new THREE.CylinderGeometry(0.492, 0.492, 0.03, 14, 1, true).translate(0, y, 0), ...steel)),
+     ...[0, 1, 2, 3].map((k) => paint(box(0.12, 0.17, 0.05, 0, 0.9, 0.44).rotateY(k * Math.PI / 2), 0.055, 0.06, 0.06)), paint(new THREE.CylinderGeometry(0.30, 0.51, 0.09, 14).translate(0, 1.02, 0), 0.055, 0.06, 0.06), paint(new THREE.CylinderGeometry(0.40, 0.40, 0.02, 12).translate(0, 0.83, 0), 0.008)]),
+ };
++const FABRIC = proba('tkaniny'); if (FABRIC) PROPS[PROP.CAFE] = cafeGeometry();
+ // Ławka z oparciem po stronie −z; bez kolizji oparcia, więc deskorolka dalej wjeżdża na siedzisko niskiej wersji.
+ const BACKED = mergeGeometries([PROPS[PROP.BENCH], ...[0.60, 0.74].map((y, i) => paint(box(1, 0.105, 0.035, 0, 0, 0).rotateX(-0.2).translate(0, y, -0.265 - i * 0.03), ...WOOD)), ...[-0.4, 0.4].map((x) => paint(box(0.03, 0.44, 0.04, 0, 0, 0).rotateX(-0.2).translate(x, 0.61, -0.25), ...IRON)), ...[-0.4, 0.4].map((x) => paint(box(0.03, 0.03, 0.4, x, 0.64, -0.03), ...IRON))]);
+ const GLASS = mergeGeometries([box(3.94, 1.70, 0.012, 0, 1.18, 0), box(4.26, 0.014, 1.66, 0, 2.49, 0.71), box(0.012, 1.70, 1.0, -2, 1.18, 0.55)]);
+@@ -142,7 +145,7 @@ export function buildFurniture(tile) {
+       continue;
+     }
+     const poster = type === PROP.COLUMN || type === PROP.BILLBOARD || type === PROP.CAFE, solid = type === PROP.BENCH || type === PROP.LEDGE || type === PROP.RAIL || type === PROP.LOCKER || type === PROP.KIOSK || type === PROP.BILLBOARD, lit = type === PROP.SHELTER || type === PROP.KIOSK;
+-    const m = instances(PROPS[type], lit ? lampMaterial : propMaterial, list, true, (p, i, mesh) => { o.scale.set(solid || type === PROP.BIN ? p[3] : 1, 1, type === PROP.BIN ? p[3] : 1); if (poster) mesh.setColorAt(i, type === PROP.CAFE ? CLOTH[Math.abs(Math.round((p[0] + p[1]) / 12)) % CLOTH.length] : POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]); });
++    const m = instances(PROPS[type], lit ? lampMaterial : FABRIC && type === PROP.CAFE ? cafeMaterial : propMaterial, list, true, (p, i, mesh) => { o.scale.set(solid || type === PROP.BIN ? p[3] : 1, 1, type === PROP.BIN ? p[3] : 1); if (poster) mesh.setColorAt(i, type === PROP.CAFE ? CLOTH[Math.abs(Math.round((p[0] + p[1]) / 12)) % CLOTH.length] : POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]); });
+     m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320, [PROP.CAFE]: 380 }[type] ?? 700, near: PROPS[type], far: null }; out.push(m);
+   }
+   if (cars.length) parkCars(cars, tile.trees); // rysuje je wspólne stado z poziomami szczegółów
+diff --git a/src/world/light.js b/src/world/light.js
+index 850f16d..f855026 100644
+--- a/src/world/light.js
++++ b/src/world/light.js
+@@ -1,4 +1,5 @@
+ import { NEW_LOOK } from '../look.js';
++import { proba } from './proby.js';
+ import * as THREE from 'three';
+ import { ready } from './shaders.js';
+ import { under, UNDER_GLSL } from '../underground/light.js';
+@@ -109,6 +110,8 @@ float kwOpenness(vec3 p, vec3 n){
+   ${NEW_LOOK ? `if (kwUnder > 0.) { float side = 0.40, low = 1. - smoothstep(6., 11., s.w - p.y); if (low > 0.) side = mix(0.40, 0.17 + 0.85 * kwAside(uv, p.y), low); o = max(o, side * mix(1., 0.33, smoothstep(0.3, 0.9, -n.y))); }` : 'o = max(o, 0.12 * kwUnder);'} // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
+   return mix(1., o / (1. - 0.55 * (1. - o)) * 0.94 + 0.06, e); // światło odbija się między ścianami kilka razy, więc wąska ulica nie jest czarna
+ }
++// 1 w pełnym dniu, 0 o złotej godzinie i nocą.
++float kwNoon(){ return (1. - kwSunDir.w) * smoothstep(0.42, 0.58, kwSunDir.y); }
+ // Światło pośrednie: niebo widoczne z punktu oraz ziemia i ściany oświetlone słońcem.
+ vec3 kwAmbient(vec3 p, vec3 n){
+   float o = kwSky = kwOpenness(p, n), up = 0.5 + 0.5 * n.y;
+@@ -119,6 +122,7 @@ vec3 kwAmbient(vec3 p, vec3 n){
+     ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x * mix(0.85, 1.9, exp(-max(p.y, 0.) / 5.))) * (1. - up); // słoneczny chodnik rozjaśnia przede wszystkim dół ścian, spody markiz i podcienie
+   ${NEW_LOOK ? 'if (kwUnder > 0.) sky = mix(sky, dot(sky, vec3(0.33)) * (0.45 + 0.55 * kwGround.rgb / max(dot(kwGround.rgb, vec3(0.33)), 1e-3)), 0.75);' : ''} // pod daszek zagląda horyzont i słoneczny chodnik, a nie błękit z góry, więc cień jest tam cieplejszy
+   sky *= 1. + ${NEW_LOOK ? '0.18' : '0.6'} * smoothstep(0.35, 0.8, o) * max(n.y, 0.) * smoothstep(0.4, 0.7, kwSunDir.y) * (1. - kwSunDir.w); // przy wysokim słońcu otwarty plac w cieniu dostaje więcej nieba, zakamarki zostają ciemne
++  ${NEW_LOOK && proba('cien') ? 'sky = mix(sky, dot(sky, vec3(0.30, 0.45, 0.25)) * vec3(1.78, 1.80, 1.88), 0.70 * kwNoon() * smoothstep(0.6, 0.95, n.y));' : ''} // cień na ziemi: światło odbite od słonecznych ścian i ulicy rozjaśnia go i odbiera mu granat
+   float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
+   return sky + ground + kwGround.rgb * vec3(1.45, 1.36, 1.20) * side;
+ }
+diff --git a/src/world/porcje.js b/src/world/porcje.js
+new file mode 100644
+index 0000000..b4d201d
+--- /dev/null
++++ b/src/world/porcje.js
+@@ -0,0 +1,83 @@
++// Dokładanie dużych rzeczy w trakcie gry po kawałku: najwyżej kilka milisekund liczenia i kilka MB dla karty na klatkę. Bez tego postacie zatrzymywały grę na 0,3–0,75 s.
++// Tekstury KTX2 idą warstwa po warstwie przez `layerUpdates` z three, więc w pamięci nie powstaje kopia całej tablicy.
++import * as THREE from 'three';
++
++// Zadanie po następnej klatce, a nie w jej środku; karta przeglądarki w tle nie rysuje klatek, więc jest też limit czasu.
++export const klatka = () => new Promise((ok) => { let done = false; const end = () => { if (!done) { done = true; clearTimeout(t); setTimeout(ok, 0); } }, t = setTimeout(end, 60); if (typeof requestAnimationFrame === 'function') requestAnimationFrame(end); });
++
++// Czeka, aż karta skończy to, co dostała (najwyżej 2 s). Pytanie o znacznik nie zatrzymuje gry, a zwykłe pytania do WebGL (rozszerzenia, uniformy) stoją, dopóki kolejka nie zejdzie.
++export async function karta(renderer) {
++  const gl = renderer.getContext(), s = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return klatka(); gl.flush(); const t0 = performance.now();
++  do await klatka(); while (gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < 2000 && !gl.isContextLost()); gl.deleteSync(s);
++}
++
++// `await porcje.krok(bajty)` po każdym kawałku pracy: puszcza klatkę, gdy minął czas, a gdy do karty poszło dość danych, czeka też, aż je przyjmie.
++// Na wolnym albo zajętym komputerze klatka trwa dłużej, więc porcja rośnie do ok. 30% jej czasu (najwyżej 12 ms). Ze stałą porcją wczytywanie ciągnęło się tam minutami.
++export class Porcje {
++  constructor(renderer = null, ms = 4, bajty = 6e6) { this.renderer = renderer; this.ms = this.min = ms; this.limit = bajty; this.t0 = performance.now(); this.n = 0; }
++  async krok(bajty = 0) {
++    this.n += bajty; const pelne = this.n >= this.limit, t = performance.now(); if (!pelne && t - this.t0 < this.ms) return;
++    if (pelne && this.renderer) await karta(this.renderer); else { await klatka(); this.ms = Math.max(this.min, Math.min(12, 0.3 * (performance.now() - t))); } this.t0 = performance.now(); this.n = 0;
++  }
++}
++
++// Osobne pliki KTX2 tego samego formatu i rozmiaru jako jedna tablica na karcie. `pliki` = adresy, null = warstwa pusta (przezroczysta czerń). Naraz wczytuje się `naraz` plików, a po wysłaniu każdy zwalnia pamięć.
++// Tablicę można potem uzupełniać: `await t.userData.warstwa(numer, adres)`; warstwy zapasowe zamów jako null.
++export async function tablicaKTX2(renderer, loader, pliki, { kolor = false, powtarzaj = false, anizotropia = 4, porcje = new Porcje(renderer), naraz = 4 } = {}) {
++  const praca = pliki.map((p, i) => [p, i]).filter((q) => q[0]); let t = null, teraz = null, kolej = Promise.resolve();
++  const zaloz = (a) => { // sam przydział pamięci, bez danych; three woła potem subarray() tylko dla zgłoszonej warstwy
++    t = new THREE.CompressedArrayTexture(a.mipmaps.map((m, l) => ({ width: m.width, height: m.height, data: { BYTES_PER_ELEMENT: 1, subarray: () => teraz.mipmaps[l].data } })), a.mipmaps[0].width, a.mipmaps[0].height, pliki.length, a.format, a.type);
++    t.minFilter = a.mipmaps.length > 1 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.colorSpace = kolor ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = anizotropia; if (powtarzaj) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.userData.warstwa = warstwa;
++    t.source.dataReady = false; t.needsUpdate = true; renderer.initTexture(t); t.source.dataReady = true;
++  };
++  const warstwa = async (nr, plik, l = loader) => {
++    const a = await l.loadAsync(plik); const wyslij = async () => {
++      if (!t) { zaloz(a); await porcje.krok(Infinity); } const p = t.mipmaps; if (a.format !== t.format || a.mipmaps.length !== p.length || a.mipmaps[0].width !== p[0].width || a.mipmaps[0].height !== p[0].height) throw new Error(`KTX2: inny format lub rozmiar: ${plik}`);
++      teraz = a; t.addLayerUpdate(nr); t.needsUpdate = true; try { renderer.initTexture(t); } finally { teraz = null; } const n = a.mipmaps.reduce((s, m) => s + m.data.byteLength, 0); a.dispose(); await porcje.krok(n);
++    };
++    const moja = kolej.then(wyslij); kolej = moja.catch(() => {}); return moja; // na kartę zawsze po jednej, w kolejności przyjścia
++  };
++  await Promise.all(Array.from({ length: Math.min(naraz, praca.length) }, async () => { while (praca.length) { const [p, i] = praca.shift(); await warstwa(i, p); } })); return t;
++}
++
++// Tekstura danych RGBA wgrywana pasami wierszy. Pas to osobny wycinek danych, bo przy `updateRanges` Safari przegląda całą tablicę od początku i każdy następny pas trwa dłużej (20–47 ms).
++export async function wgrajPasami(renderer, t, porcje = new Porcje(renderer)) {
++  const { width, height, data } = t.image, W = width * 4, pas = Math.max(1, Math.floor(1e6 / (W * data.BYTES_PER_ELEMENT))), od = new THREE.Vector2(); t.source.dataReady = false; t.needsUpdate = true; renderer.initTexture(t); t.source.dataReady = true; await porcje.krok(Infinity);
++  for (let y = 0; y < height; y += pas) { const n = Math.min(pas, height - y), d = new THREE.DataTexture(data.subarray(y * W, (y + n) * W), width, n, t.format, t.type); renderer.copyTextureToTexture(d, t, null, od.set(0, y)); await porcje.krok(n * W * data.BYTES_PER_ELEMENT); }
++}
++
++// Wierzchołki siatki wysyłane po jednym atrybucie: siatka z niewidocznym materiałem trafia w three do kolejki, więc bufor idzie na kartę, ale nic się nie rysuje.
++export async function wgrajSiatke(renderer, g, porcje = new Porcje(renderer)) {
++  const scena = new THREE.Scene(), cel = new THREE.WebGLRenderTarget(1, 1), kamera = new THREE.Camera(), m = new THREE.MeshBasicMaterial({ visible: false });
++  for (const k in g.attributes) {
++    const a = g.attributes[k], q = new THREE.BufferGeometry(), o = new THREE.Mesh(q, m); q.setAttribute(k, a); o.frustumCulled = false; scena.children = [o]; const stary = renderer.getRenderTarget(), cien = renderer.shadowMap.autoUpdate, dirty = renderer.shadowMap.needsUpdate;
++    try { renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false; renderer.setRenderTarget(cel); renderer.render(scena, kamera); } finally { renderer.setRenderTarget(stary); renderer.shadowMap.autoUpdate = cien; renderer.shadowMap.needsUpdate = dirty; q.deleteAttribute(k); q.dispose(); } await porcje.krok((a.data ?? a).array.byteLength);
++  }
++  cel.dispose(); m.dispose();
++}
++
++// Duże płótno (atlas szyldów, reklam) wysłane w całości zatrzymuje grę na 30–150 ms. Tu idzie pasami: najpierw sam przydział, potem wiersze jako zwykłe dane, a na końcu pomniejszenia.
++// W trakcie tekstura jest pusta, więc wywołuj to, zanim siatka się pokaże.
++export async function wgrajPlotno(renderer, t, porcje = new Porcje(renderer), pas = 4e6) {
++  const c = t.image, { width: w, height: h } = c, g = c.getContext('2d'); if (!g || t.premultiplyAlpha || t.format !== THREE.RGBAFormat || t.type !== THREE.UnsignedByteType) return false;
++  const n = Math.max(1, Math.floor(pas / (w * 4))), auto = t.mipmapsAutoUpdate, od = new THREE.Vector2(); t.source.dataReady = false; try { renderer.initTexture(t); } finally { t.source.dataReady = true; } await porcje.krok(Infinity);
++  for (let y = 0; y < h; y += n) {
++    const k = Math.min(n, h - y), d = new THREE.DataTexture(g.getImageData(0, y, w, k).data, w, k); od.set(0, t.flipY ? h - y - k : y);
++    t.mipmapsAutoUpdate = auto && y + k >= h; renderer.copyTextureToTexture(d, t, null, od); await porcje.krok(Infinity);
++  }
++  t.mipmapsAutoUpdate = auto; return true;
++}
++// Wszystkie jeszcze nie wysłane płótna z materiałów (także z własnych uniformów shaderów, znanych po kompilacji) większe niż `od` pikseli.
++export async function wgrajPlotna(renderer, materialy, od = 3e5) {
++  const P = renderer.properties, porcje = new Porcje(renderer), lista = new Set(), dodaj = (t) => { const c = t?.isTexture && t.image; if (c && t.version > 0 && P.get(t).__version === undefined && typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && c.width * c.height >= od) lista.add(t); };
++  for (const m of materialy) { for (const k in m) dodaj(m[k]); const U = P.get(m).uniforms ?? m.uniforms; for (const k in U) dodaj(U[k]?.value); }
++  for (const t of lista) if (P.get(t).__version === undefined) try { await wgrajPlotno(renderer, t, porcje); } catch (e) { console.warn('Tekstura pójdzie w całości:', e.message); t.needsUpdate = true; } return lista.size;
++}
++// Płótna, które są już na karcie, oddają pamięć: ok. 50 atlasów to prawie 500 MB. Płótno, na którym coś się jeszcze rysuje, musi mieć `texture.userData.zmienna = true`.
++export function zwolnijPlotna(renderer, materialy) {
++  if (typeof HTMLCanvasElement === 'undefined') return; const P = renderer.properties, dla = new Map(), dodaj = (t) => { const c = t?.isTexture && t.image; if (c instanceof HTMLCanvasElement && c.width * c.height >= 3e5) { if (!dla.has(c)) dla.set(c, new Set()); dla.get(c).add(t); } };
++  for (const m of materialy) { for (const k in m) dodaj(m[k]); const U = P.get(m).uniforms ?? m.uniforms; for (const k in U) dodaj(U[k]?.value); }
++  for (const [c, l] of dla) if (!c.isConnected && [...l].every((t) => !t.userData.zmienna && P.get(t).__version === t.version)) { const wymiary = { width: c.width, height: c.height }; for (const t of l) t.source.data = wymiary; c.width = c.height = 0; }
++}
++// Pytania o rozszerzenia czekają na kartę, więc zadajemy je na ekranie wczytywania; three pamięta odpowiedzi.
++export function rozszerzenia(renderer) { for (const n of ['WEBGL_multi_draw', 'WEBGL_compressed_texture_astc', 'WEBGL_compressed_texture_etc1', 'WEBGL_compressed_texture_etc', 'WEBGL_compressed_texture_s3tc', 'EXT_texture_compression_bptc', 'WEBGL_compressed_texture_pvrtc', 'WEBKIT_WEBGL_compressed_texture_pvrtc']) renderer.extensions.has(n); }
+diff --git a/src/world/proby.js b/src/world/proby.js
+new file mode 100644
+index 0000000..4c2f94c
+--- /dev/null
++++ b/src/world/proby.js
+@@ -0,0 +1,4 @@
++// Próbne zmiany obrazu, domyślnie wyłączone. Włącza je adres, np. ?proby=tynk,asfalt,szyby,liscie,tkaniny,witryny,mokre,jezdnia,cien.
++// „wszystko” to komplet bez „mokre” (opcja) oraz bez „jezdnia” i „cien”, które zmieniają jasność dnia i trzeba je oceniać osobno.
++const chosen = new Set(typeof location === 'undefined' ? [] : (new URLSearchParams(location.search).get('proby') ?? '').split(',').filter(Boolean));
++export const proba = (name) => chosen.has(name) || (chosen.has('wszystko') && !['mokre', 'jezdnia', 'cien'].includes(name));
+diff --git a/src/world/shopfront.js b/src/world/shopfront.js
+index ad9d791..18b8315 100644
+--- a/src/world/shopfront.js
++++ b/src/world/shopfront.js
+@@ -1,3 +1,5 @@
++import { proba } from './proby.js';
++import { CLOTH_GLSL, clothThrough } from './tkaniny.js';
+ import * as THREE from 'three';
+ import { NOISE } from './noise.js';
+ import { GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
+@@ -116,7 +118,7 @@ function shopMaterial() {
+       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vB = aB; vP = position; vNw = normal;');
+     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+       varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw; uniform sampler2D tText; uniform float uLamps, uNight; uniform vec3 uSkyTop, uSkyLow;
+-      ${NOISE} ${FOTO_GLSL}`)
++      ${NOISE} ${FOTO_GLSL}${proba('tkaniny') ? CLOTH_GLSL : ''}`)
+       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP_FOTO}`)
+       .replace('#include <color_fragment>', `#include <color_fragment>
+         int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5); bool sFlat = code == 7; if (sFlat) code = 1;
+@@ -162,8 +164,10 @@ function shopMaterial() {
+         } else if (code == 6) { if (uFoto > 0.5) diffuseColor.rgb = fotoTex(vA.xy, gX, gY); extra = uLamps * vB.x; }
+         else if (code == 4) extra = 0.25 + uLamps * vB.x;
+         else if (code == 0) extra = uLamps * vB.x;
+-        else if (code == 5) { float v = vA.x, wv = sw.x; diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb, mix(smoothstep(0.5 - wv, 0.5 + wv, abs(fract(v) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., wv))); extra = 0.10 * uLamps; }
++        else if (code == 5) { float v = vA.x, wv = sw.x; diffuseColor.rgb = mix(diffuseColor.rgb, vB.rgb, mix(smoothstep(0.5 - wv, 0.5 + wv, abs(fract(v) - 0.5) * 2.), 0.5, smoothstep(0.3, 1., wv))); extra = 0.10 * uLamps; ${proba('tkaniny') ? ` // płótno markizy: splot, plamy, zwisy między prętami i falująca frędzla
++          { vec2 q = vec2(dot(vP.xz, vec2(-sN.z, sN.x) / max(length(sN.xz), 0.1)), vP.y * (abs(sN.y) < 0.3 ? 1. : 2.6)); float px = max(length(dFdx(q)), length(dFdy(q))); diffuseColor.rgb *= 0.92 * plotno(q, fract(dot(vB.rgb, vec3(17.3, 5.1, 9.7))), min(px, 0.2)); vec3 T = vec3(-sN.z, 0., sN.x); kwBump = T * (abs(sN.y) < 0.3 ? 0.30 * cos(v * 6.2832) + 0.10 * cos(v * 2.1 + 1.) : 0.09 * cos(v * 3.1416)) * (1. - smoothstep(0.02, 0.10, px)); }` : ''} }
+         diffuseColor.a = 1.;`)
++      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${proba('tkaniny') ? clothThrough('code == 5 && sN.y < -0.2') : ''}`)
+       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * extra; if (extra > 0. && code != 1 && code != 4) outgoingLight = fotoCap(outgoingLight, uLamps);
+         if (glassy > 0.004) { outgoingLight = mix(outgoingLight, inner, glassy); float sDet = 1. - smoothstep(0.1, 0.5, max(sw.x, sw.y)); vec2 at = vec2(dot(vP.xz, vec2(-sN.z, sN.x)), vP.y);
+           outgoingLight = gReflect(outgoingLight, vP, sN, gBend(sN, sCell, at, sdS, 0.006, sDet, sDet), glassy, vec4(0.96, 0.98, 1., 0.10), length(fwidth(sV)) * 0.7, kwLit, sDet); }
+diff --git a/src/world/surface.js b/src/world/surface.js
+index 0fb257c..e716563 100644
+--- a/src/world/surface.js
++++ b/src/world/surface.js
+@@ -1,5 +1,6 @@
+ import * as THREE from 'three';
+ import { NEW_LOOK } from '../look.js';
++import { proba } from './proby.js';
+ import { NOISE } from './noise.js';
+ import { worldUniforms } from './shared.js';
+ import { GRASS_TONE, GRASS_UNIFORMS } from './grass.js';
+@@ -201,7 +202,19 @@ const PATTERN = {
+         vec2 o = f - (lane ? vec2(0.95, 0.) : vec2(0.)) - (vec2(nHash(c + 1.1), nHash(c + 2.2)) - 0.5) * 0.7; float e = length(o) / r + (nVal(gp * 13.) - 0.5) * 0.7;
+         k *= 1. - 0.34 * step(lane ? 0.84 : 0.74, h) * (1. - smoothstep(0.1, 1.15, e)) * fade(3.);
+       }
+-    }`, CALM_ASPHALT),
++    }`, CALM_ASPHALT) + (proba('jezdnia') ? ` // suchy asfalt w pełnym dniu jest jasnoszary i prawie neutralny; wieczorem i nocą zostaje ciemny
++    if (rd.w >= -0.5) diffuseColor.rgb *= mix(vec3(1.), vec3(1.50, 1.46, 1.42), (1. - kwSunDir.w) * smoothstep(0.42, 0.58, kwSunDir.y));` : '') + (proba('asfalt') ? `
++    if (rd.w >= -0.5) {
++      k *= 1. + (nVal(gp * 1.1 + 13.) - 0.5) * 0.16 * fade(1.1);
++      float sf = fade(85.); if (sf > 0.) { // kruszywo 6–12 mm: jaśniejsze i ciemniejsze ziarna w czarnym lepiszczu, wypukłe, więc łapią słońce z boku
++        vec2 q = gp * 85., i = floor(q); float h = nHash(i + 3.3), g = nHash(i + 71.); vec2 f = fract(q) - 0.5 - (vec2(g, fract(h * 57.)) - 0.5) * 0.30; float r = 0.30 + 0.16 * fract(g * 31.), st = 1. - smoothstep(r - 0.14, r, length(f));
++        k *= 1. + sf * mix(-0.30, 0.12 + (h - 0.45) * 0.95, st); gSlope += f * st * sf * 1.1; }
++      if (rd.z > 0.) { // suche liście, które wiatr zgarnął do krawężnika; pojedyncze leżą dalej
++        float d = rd.z - abs(rd.y), heap = smoothstep(0.42, 0.66, nFbm(gp * 0.33 + 60.)); vec3 lc; float l = litter(gp + 11., 6.5, 0.02 + 0.42 * heap * exp(-max(d, 0.) / 0.55), lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc * 1.6 / max(k, 0.3), l); }
++    }` : '') + (proba('mokre') ? `
++    if (rd.w >= -0.5) { // zagłębienia po deszczu: wilgotna plama, a w środku cienka warstwa wody; częściej przy krawężniku
++      float d = rd.z > 0. ? rd.z - abs(rd.y) : 3., deep = nFbm(gp * 0.31 + 80.) + 0.10 * exp(-max(d, 0.) / 0.7) + (nVal(gp * 7.) - 0.5) * 0.018 * fade(7.), damp = smoothstep(0.60, 0.70, deep); kPud = smoothstep(0.685, 0.70, deep) * fade(0.6);
++      k *= (1. - 0.38 * damp) * (1. - 0.30 * kPud); gSlope *= 1. - kPud; kGloss *= 1. + 1.2 * damp; }` : ''),
+   // Chodniki: układ i kolor płyt zależą od ulicy (PAVING).
+   slab: SLAB,
+   // Ścieżki: 0 jak tło, 1 płyty (przez trawnik), 5 obrzeże.
+@@ -284,7 +297,7 @@ const gloss = ([sky, sun, power, grain, wet = 0.16]) => `
+     if (low || lamp) { float gr = fade(190.); if (gr > 0.02) N = normalize(N + vec3(nVal(gp * 130.) - 0.5, 0., nVal(gp * 130. + 31.) - 0.5) * ${grain.toFixed(3)} * gr); }
+     vec3 Ns = kwN.y > 0.7 ? normalize(vec3(N.x * 0.15, 1., N.z * 0.15)) : N; // odblaski latarni i niskiego słońca: prawie sama płaszczyzna, bo pełna faktura dawała iskrzenie w ruchu
+     vec3 air = mix(uSkyLow, uSkyTop, smoothstep(0.05, 0.6, 2. * dot(V, N) * N.y - V.y)) * mix(0.35, 1., kwSky) * 0.75;
+-    outgoingLight = mix(outgoingLight, air, clamp(F * ${sky.toFixed(2)} * g, 0., 0.9));
++    outgoingLight = mix(outgoingLight, air, clamp(F * ${sky.toFixed(2)} * g, 0., 0.9));${proba('mokre') && wet === 0.32 ? '\n    if (kPud > 0.) outgoingLight = mix(outgoingLight, air / 0.75, kPud * (0.02 + 0.98 * q * q * q * q * q));' : ''}
+     #if NUM_DIR_LIGHTS > 0
+       if (low && kwLit > 0.) { vec3 L = kwSunDir.xyz, H = normalize(L + V); float fh = 0.04 + 0.96 * pow(1. - clamp(dot(L, H), 0., 1.), 5.); outgoingLight += directionalLights[0].color * kwLit * smoothstep(0., 0.08, dot(kwN, L)) * fh * pow(clamp(dot(normalize(N + Ns), H), 0., 1.), ${power.toFixed(1)}) * ${sun.toFixed(2)} * g; }
+     #endif
+@@ -319,7 +332,7 @@ export function surfaceMaterial(kind, params = {}) {
+     Object.assign(sh.uniforms, texUniforms); sh.uniforms.uSkyTop = worldUniforms.uSkyTop; if (kind === 'grass' || kind === 'kerb') Object.assign(sh.uniforms, GRASS_UNIFORMS); sh.uniforms.uSkyLow = worldUniforms.uSkyLow;
+     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRoad; varying vec4 rd; varying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz; rd = aRoad;');
+     sh.fragmentShader = sh.fragmentShader
+-      .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.; ${NOISE} ${TEX_GLSL}
++      .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.;${proba('mokre') ? ' float kPud = 0.;' : ''} ${NOISE} ${TEX_GLSL}
+         float gpw; vec2 gdx, gdy; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS} ${PATTERN[kind].includes('paving(') ? PAVING : ''}`)
+       .replace('#include <color_fragment>', `#include <color_fragment>
+         { gdx = dFdx(gp); gdy = dFdy(gp); gpw = max(length(gdx), length(gdy)); float k = 1.; ${PATTERN[kind]} diffuseColor.rgb *= k; if (uTex > 1.5) kwBump = vec3(gSlope.x, 0., gSlope.y); }`);
+diff --git a/src/world/tkaniny.js b/src/world/tkaniny.js
+new file mode 100644
+index 0000000..88283d0
+--- /dev/null
++++ b/src/world/tkaniny.js
+@@ -0,0 +1,79 @@
++import * as THREE from 'three';
++import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
++import { NOISE } from './noise.js';
++
++// Próba „tkaniny” (proby.js): ogródek z płóciennym parasolem i drewnianymi krzesłami oraz płótno markiz w shopfront.js.
++// aK opisuje powierzchnię: [rodzaj, u, v w metrach, szew 0…1 między żebrami]. Kolor instancji barwi tylko płótno; wcześniej barwił też krzesła i stolik.
++const METAL = 0, WOOD = 1, CLOTH = 2, TOP = 3, { sin, cos, PI } = Math;
++const put = (g, kind, [r, gg, b], uv) => {
++  g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, p = g.attributes.position, c = new Float32Array(n * 3), k = new Float32Array(n * 4), was = g.attributes.aK;
++  for (let i = 0; i < n; i++) { c.set([r, gg, b], i * 3); if (was) for (let j = 0; j < 4; j++) k[i * 4 + j] = was.array[i * 4 + j]; else k.set([kind, ...(uv ? uv(p.getX(i), p.getY(i), p.getZ(i)) : [0, 0]), 0], i * 4); }
++  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('aK', new THREE.BufferAttribute(k, 4)); g.deleteAttribute('uv'); return g;
++};
++const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), cyl = (a, b, h, n, x, y, z) => new THREE.CylinderGeometry(a, b, h, n).translate(x, y, z);
++
++// Czasza: osiem klinów napiętych między żebrami. Płótno zwisa pośrodku klina, tym mocniej, im bliżej brzegu, a falbana faluje.
++function canopy() {
++  const N = 8, U = 4, V = 4, R = 1.45, TOPY = 2.80, RIM = 2.30, out = [];
++  const rib = (i, t) => { const a = ((i + 0.5) / N) * 2 * PI, r = 0.04 + (R - 0.04) * t; return [cos(a) * r, sin(a) * r]; };
++  const at = (i, w, t) => { const [ax, az] = rib(i, t), [bx, bz] = rib(i + 1, t), bow = 4 * w * (1 - w); return [ax + (bx - ax) * w, TOPY - (TOPY - RIM) * t ** 1.12 - 0.055 * bow * t * t, az + (bz - az) * w]; };
++  const sheet = (rows, point, uv) => {
++    for (let i = 0; i < N; i++) {
++      const p = [], k = [], ix = []; for (let j = 0; j <= rows; j++) for (let q = 0; q <= U; q++) { const w = q / U, t = j / rows; p.push(...point(i, w, t)); k.push(CLOTH, ...uv(i, w, t), w); }
++      for (let j = 0; j < rows; j++) for (let q = 0; q < U; q++) { const a = j * (U + 1) + q, b = a + 1, c = a + U + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
++      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(k, 4)); g.setIndex(ix); g.computeVertexNormals(); out.push(put(g, CLOTH, [1, 1, 1]));
++    }
++  }, wide = 2 * R * sin(PI / N);
++  sheet(V, at, (i, w, t) => [i * 3 + (w - 0.5) * wide * t, t * 1.53]);
++  sheet(1, (i, w, t) => { const [x, y, z] = at(i, w, 1), k = 1 + 0.012 * sin(w * 4 * PI) * t; return [x * k, y - t * (0.15 + 0.012 * cos(w * 2 * PI)), z * k]; }, (i, w, t) => [i * 3 + (w - 0.5) * wide, 1.53 + t * 0.16]);
++  return out;
++}
++
++export function cafeGeometry() {
++  const pale = [0.60, 0.55, 0.46], wood = [0.36, 0.235, 0.135], iron = [0.055, 0.057, 0.06], pole = [0.42, 0.30, 0.18];
++  const chair = (k) => {
++    const turn = (g) => g.translate(0.72, 0, 0).rotateY((k * PI) / 2 + PI / 4), slat = (g, along, across, id) => turn(put(g, WOOD, wood, (x, y, z) => [(along === 'x' ? x : z) + 7 * (k * 6 + id), across === 'x' ? x : across === 'y' ? y : z]));
++    return [ // siedzisko z czterech listew i oparcie z dwóch na metalowym stelażu; wysokości i miejsca takie jak wcześniej, bo siedzą na nich goście
++      ...[-0.15, -0.05, 0.05, 0.15].map((x, i) => slat(box(0.084, 0.022, 0.40, x, 0.4565, 0), 'z', 'x', i)), ...[0.66, 0.82].map((y, i) => slat(box(0.018, 0.095, 0.40, 0.205, y, 0), 'z', 'y', 4 + i)),
++      ...[-0.18, 0.18].flatMap((z) => [turn(put(box(0.022, 0.445, 0.022, -0.17, 0.2225, z), METAL, iron)), turn(put(box(0.022, 0.88, 0.022, 0.19, 0.44, z), METAL, iron)), turn(put(box(0.36, 0.02, 0.02, 0.01, 0.436, z), METAL, iron))])];
++  };
++  return mergeGeometries([put(cyl(0.38, 0.38, 0.03, 20, 0, 0.74, 0), TOP, pale, (x, y, z) => [x, z]), put(cyl(0.386, 0.386, 0.014, 20, 0, 0.728, 0), METAL, iron), put(cyl(0.024, 0.024, 2.56, 8, 0, 1.28, 0), WOOD, pole, (x, y, z) => [y, x + z]), put(cyl(0.22, 0.25, 0.06, 14, 0, 0.03, 0), METAL, [0.20, 0.20, 0.20]), ...canopy(), ...[0, 1, 2, 3].flatMap(chair)]);
++}
++
++// Płótno. p: położenie w metrach wzdłuż wątku i osnowy, s: los, px: piksel w metrach. Zwraca mnożnik barwy: splot, zgrubienia nitek, plamy i spłowienie; każdy wzór gaśnie, zanim zrówna się z pikselem.
++export const CLOTH_GLSL = `
++  vec3 plotno(vec2 p, float s, float px){
++    float k = 1. + 0.16 * sin(p.x * 2513.) * sin(p.y * 2513.) * (1. - smoothstep(0.0004, 0.0011, px)); // nitka co 2,5 mm
++    k *= 1. + ((nVal(vec2(p.x * 240., p.y * 13. + s * 9.)) + nVal(vec2(p.x * 13., p.y * 240. + s * 5.))) * 0.5 - 0.5) * 0.24 * (1. - smoothstep(0.0012, 0.0036, px));
++    float a = nVal(p * 2.7 + s * 31.), b = nVal(p * 9. + s * 17.); k *= 1. + ((a - 0.5) * 0.20 + (b - 0.5) * 0.10) * (1. - smoothstep(0.03, 0.10, px)); return k * mix(vec3(1.), vec3(1.03, 1., 0.95), a); }`;
++// Światło, które przeszło przez płótno, widziane od spodu: barwa nasyca się po drodze. Cień sprawdzamy po drugiej stronie, bo od spodu płótno zasłania samo siebie.
++export const clothThrough = (when) => `
++  if (${when}) { vec3 thru = diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, 0.45), back = -kwN; reflectedLight.indirectDiffuse += thru * kwSkyLight.rgb * kwSky * 0.10 * max(back.y, 0.);
++    #if NUM_DIR_LIGHTS > 0
++      float face = dot(back, kwSunDir.xyz); if (face > 0. && kwSunDir.w < 0.5) { float lt = 1.;
++        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
++          if (receiveShadow) { vDirectionalShadowCoord[0] = kwMatA * vec4(kwP + back * 0.14, 1.); vDirectionalShadowCoord[1] = kwMatB * vec4(kwP + back * 0.06, 1.); lt = kwSun(back); }
++        #endif
++        reflectedLight.directDiffuse += directionalLights[0].color * lt * thru * face * RECIPROCAL_PI * 0.55; }
++    #endif
++  }`;
++
++export const cafeMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
++cafeMaterial.customProgramCacheKey = () => 'ogrodek';
++cafeMaterial.onBeforeCompile = (sh) => {
++  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aK; varying vec4 vK; varying float vS;').replace('#include <color_vertex>', `#include <color_vertex>
++    vK = aK; vS = 0.;
++    #ifdef USE_INSTANCING
++      vS = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
++    #endif
++    #ifdef USE_INSTANCING_COLOR
++      if (aK.x < 1.5 || aK.x > 2.5) vColor.rgb = color.rgb; // drewno, metal i blat mają własną barwę
++    #endif`);
++  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vK; varying float vS; ${NOISE} ${CLOTH_GLSL}`)
++    .replace('#include <color_fragment>', `#include <color_fragment>
++      int mk = int(vK.x + 0.5); { vec2 q = vK.yz; float px = max(length(dFdx(q)), length(dFdy(q))), seam = fwidth(vK.w);
++        if (mk == ${CLOTH}) { diffuseColor.rgb *= 0.88 * plotno(q, vS, min(px, 0.2)); diffuseColor.rgb *= 1. - 0.22 * (1. - smoothstep(0.006, 0.014 + seam, min(vK.w, 1. - vK.w))) * (1. - smoothstep(0.05, 0.2, seam)); diffuseColor.rgb *= mix(1., 0.86, smoothstep(1.2, 1.69, q.y) * nVal(vec2(q.x * 7., vS * 40.))); } // szew na żebrze i przybrudzony brzeg
++        else if (mk == ${WOOD}) { float n = nVal(vec2(q.x * 5., q.y * 170.) + vS * 60.), g = nVal(vec2(q.x * 1.6, q.y * 46.) + vS * 20.), tone = nHash(vec2(floor(q.x / 7. + 0.5), vS * 91.)); diffuseColor.rgb *= (0.74 + 0.42 * vS) * (0.86 + 0.28 * tone); diffuseColor.rgb *= 1. + (g - 0.5) * 0.40 * (1. - smoothstep(0.004, 0.012, px)) + (n - 0.5) * 0.36 * (1. - smoothstep(0.0012, 0.004, px)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.333))) * 1.15, 0.25 * tone); } // matowe, miejscami spłowiałe
++        else if (mk == ${TOP}) diffuseColor.rgb *= 1. + (nVal(q * 22. + vS * 50.) - 0.5) * 0.12 * (1. - smoothstep(0.01, 0.04, px)); }`)
++    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${clothThrough(`mk == ${CLOTH}`)}`);
++};
+diff --git a/src/world/trees.js b/src/world/trees.js
+index fdfe057..93db580 100644
+--- a/src/world/trees.js
++++ b/src/world/trees.js
+@@ -1,4 +1,5 @@
+ import * as THREE from 'three';
++import { proba } from './proby.js';
+ import { NEW_LOOK } from '../look.js';
+ import { NOISE } from './noise.js';
+ import { worldUniforms } from './shared.js';
+@@ -207,7 +208,7 @@ function makeMaterial(far) {
+           lf.a *= smoothstep(0.16, 0.46, abs(dot(normalize(fn), normalize(vViewPosition)))); if (lf.a < 0.02) discard;
+           diffuseColor = vec4(tTint * (0.27 + 1.14 * lf.r), lf.a); float pale = smoothstep(0.86, 0.95, lf.g);
+           diffuseColor.rgb *= mix(vec3(0.84, 0.95, 1.12), vec3(1.08, 1.02, 0.88), lf.g * 0.5 + tLeaf.y * 0.5); // liście chłodniejsze i żółtsze
+-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.31, 0.13) * lf.r, pale * 0.75); // kwiaty lipy
++${proba('liscie') ? '          diffuseColor.rgb *= mix(vec3(0.78, 0.88, 0.96), vec3(1.34, 1.16, 0.70), smoothstep(0.15, 0.85, lf.b * 0.6 + tLeaf.y * 0.4)); // każdy liść ma własny odcień, od ciemnej zieleni po żółtawą\n' : ''}          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.31, 0.13) * lf.r, pale * 0.75); // kwiaty lipy
+         } else {
+           float near = 1. - smoothstep(0.010, 0.045, length(fwidth(tPos))${far ? '' : ' * (tFoto.x > -1.5 ? 0.5 : 1.)'}), y = tUv.y; diffuseColor.rgb = tTint * mix(0.62, 1., smoothstep(0., 0.45, y))${far ? '' : ' * (tFoto.x > -1.5 ? mix(1., 0.84, tFoto.y) : 1.)'}; diffuseColor.a = 1.; // u podstawy ciemniej i wilgotno
+           ${far ? '' : `if (near > 0.) { // faktura kory tylko tam, gdzie ją widać
+@@ -240,7 +241,9 @@ function makeMaterial(far) {
+         if (leaf) {
+           float nl = dot(normal, directLight.direction), soft = saturate((nl + 0.45) / 1.45) - saturate(nl), back = saturate(dot(-geometryViewDir, directLight.direction));
+           float thru = 0.30 * saturate(0.7 - nl) + 0.55 * pow(back, 3.) + 0.9 * pow(back, 14.); // słońce prześwitujące przez liście
+-          float under = smoothstep(0.05, 0.75, normalize(tPos - cameraPosition).y); // patrząc w górę widać światło nieba i słońca przechodzące przez blaszki
++${proba('liscie') ? `          { // prześwit zależny od nachylenia liścia i jego grubości (pomysł: SubsurfaceScatteringShader z three.js, MIT, i model podpowierzchniowy Filamentu, Apache 2.0)
++            float thin = 0.45 + 1.05 * lf.r, through = saturate(dot(-geometryViewDir, normalize(directLight.direction + normal * 0.45))); thru += thin * (0.60 * through * through * through + 0.30 * saturate(-nl)); }
++` : ''}          float under = smoothstep(0.05, 0.75, normalize(tPos - cameraPosition).y); // patrząc w górę widać światło nieba i słońca przechodzące przez blaszki
+           reflectedLight.indirectDiffuse += diffuseColor.rgb * kwSkyLight.rgb * vec3(0.85, 1., 0.42) * under * (0.05 + 0.30 * ao) * (0.35 + 0.9 * lf.r);
+           reflectedLight.directDiffuse *= mix(1., ao, 0.6);
+           thru += 0.30 * under; ${far ? '' : 'if (foto) thru *= mix(1., 0.55 + 1.15 * lf.r, tFoto.y); // jasne nerwy i ciemniejsza blaszka pod słońce'}
+diff --git a/src/world/world.js b/src/world/world.js
+index fc3507d..95646aa 100644
+--- a/src/world/world.js
++++ b/src/world/world.js
+@@ -1,3 +1,4 @@
++import { karta, Porcje, rozszerzenia, wgrajPlotna, zwolnijPlotna } from './porcje.js';
+ import * as THREE from 'three';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { buildBuildings } from './buildings.js';
+@@ -5,6 +6,8 @@ import { buildSigns } from './signs.js';
+ import { buildWires } from './wires.js';
+ import { buildBalconies } from './balconies.js';
+ import { buildStuff } from './drobiazgi.js';
++import { detailMesh } from './detal.js';
++import { NEW_LOOK } from '../look.js';
+ import { buildTrees } from './trees.js';
+ import { propMaterial } from './parts.js';
+ import { worldUniforms } from './shared.js';
+@@ -152,25 +155,50 @@ export class World {
+     }
+     this.fill();
+   }
++  // three trzyma dla materiału jeden program. Gdy ten sam materiał mają siatki zwykłe i instancje, albo gdy szkło jest dwustronne (rysowane w dwóch przebiegach),
++  // przy każdym przełączeniu układa klucz programu od nowa: ok. 25 razy na klatkę. Tu każdy rodzaj siatki dostaje własną kopię, a szkło osobny materiał na tył i przód.
++  osobneMaterialy() {
++    const by = new Map(), kopia = (m, side) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; if (Object.hasOwn(m, 'customProgramCacheKey')) c.customProgramCacheKey = m.customProgramCacheKey; if (side !== undefined) c.side = side; return c; };
++    this.scene.traverse((o) => { const m = o.material; if (!o.isMesh || Array.isArray(m)) return; const k = `${!!o.isInstancedMesh},${!!o.instanceColor}`; if (!by.has(m)) by.set(m, new Map()); const v = by.get(m); if (!v.has(k)) v.set(k, []); v.get(k).push(o); });
++    for (const [m, v] of by) {
++      const szklo = m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass, kinds = [...v].sort((a, b) => a[0].localeCompare(b[0])); // oryginał zostaje przy zwykłych siatkach
++      if (szklo && m.blendEquation === THREE.MinEquation) m.forceSinglePass = true; // przy MIN kolejność stron nic nie zmienia
++      kinds.forEach(([, list], i) => {
++        if (szklo && !m.forceSinglePass) {
++          if (m.isShaderMaterial || list.some((o) => o.castShadow || o.geometry.groups.length)) return; const strony = [kopia(m, THREE.BackSide), kopia(m, THREE.FrontSide)];
++          for (const o of list) { for (const g of new Set([o.geometry, o.userData.lod?.near, o.userData.lod?.far])) if (g && !g.groups.length) { g.addGroup(0, Infinity, 0); g.addGroup(0, Infinity, 1); } o.material = strony; }
++        } else if (i && !m.isShaderMaterial) { const c = kopia(m); for (const o of list) o.material = c; }
++      });
++    }
++  }
++  // Scena i grupy, które nigdy się nie ruszają, mają w three włączone `matrixAutoUpdate`, a to co klatkę przelicza macierze wszystkich ok. 2000 obiektów pod nimi.
++  // Po wyłączeniu liczą się tylko te, które się ruszają. Kto sam wpisuje `matrix`, musi ustawić `matrixWorldNeedsUpdate` (updateMatrix() robi to samo).
++  nieruchome() {
++    const zero = new THREE.Matrix4(), stop = (o) => { o.updateMatrix(); if (o.matrix.equals(zero)) o.matrixAutoUpdate = false; }; stop(this.scene);
++    for (const o of this.scene.children) if (/^(dalekie tło|ruch|metro Centrum|dworzec podziemia|zaparkowane auta)$/.test(o.name)) stop(o);
++  }
+   // Przygotowuje na karcie shadery wszystkiego, co stoi w scenie, zanim gracz na to spojrzy. Bez tego pierwszy obrót kamery zatrzymywał grę nawet na sekundę.
+   // Po kilka naraz, w tle; `target` = cel, do którego rysujemy miasto (od niego zależy wariant shadera), null = wprost na ekran.
+   async warm(renderer, camera, target = null) {
++    this.osobneMaterialy(); this.nieruchome();
++    rozszerzenia(renderer);
+     const found = new Map(); this.scene.traverse((o) => { if (!o.isMesh && !o.isPoints && !o.isLine) return; for (const m of [].concat(o.material)) { const k = [m.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, o.castShadow && (o.customDepthMaterial?.uuid ?? true), Object.keys(o.geometry.attributes).sort().join()].join('|'); if (!found.has(k)) found.set(k, o); } });
+     const list = [...new Set(found.values())];
+     for (let i = 0; i < list.length; i += 4) { submit(renderer, list.slice(i, i + 4), camera, this.scene, target); await new Promise((r) => setTimeout(r, 8)); } // wysłanie jest krótkie, kompilują się wszystkie naraz
+-    await ready(renderer, 30000);
++    await ready(renderer, 30000); await wgrajPlotna(renderer, new Set(list.flatMap((o) => o.material))); // bramka jeszcze nie wpuściła tych siatek, więc pustej tekstury nie widać
+     if (this.gate) { for (const q of this.gate.kinds.values()) this.enter(q); this.gate = null; } this.warmed = true;
+     await this.prime(renderer, camera, target);
+   }
+   // Gotowy shader to za mało: przy pierwszym użyciu three czyta jego opis, karta składa stan rysowania i dostaje wierzchołki, a to zatrzymywało obrót kamery na 50–100 ms.
+   // Dlatego każda siatka rysuje się raz na próbę, po jednym trójkącie, partiami po kilka MB, do `target`, który następna klatka i tak czyści.
+-  async prime(renderer, camera, target, budget = 5) {
+-    const rest = () => new Promise((r) => setTimeout(r, 8)), { scene } = this, sm = renderer.shadowMap;
+-    let t0 = performance.now(); for (const p of [...renderer.info.programs]) { p.getUniforms(); if (performance.now() - t0 > budget) { await rest(); t0 = performance.now(); } }
++  async prime(renderer, camera, target, budget = 5, only = null) { // `only` = lista siatek spoza sceny, które dopiero do niej wejdą
++    const rest = () => karta(renderer), porcje = new Porcje(renderer), { scene } = this, sm = renderer.shadowMap;
++    let t0 = performance.now(); for (const p of [...renderer.info.programs]) { const t1 = performance.now(); p.getUniforms(); if (performance.now() - t0 > budget || performance.now() - t1 > 1) { await rest(); t0 = performance.now(); } }
+     if (!target) return; // rysowanie próbne wprost na ekran by mignęło
+     // Osobno próbny cień (własne światło i mapa 16 × 16), bo cienie mają swoje shadery i siatki kafli na warstwie 1.
+-    const jobs = [], had = new Set(), lamps = [], stage = new THREE.Object3D(), probe = new THREE.DirectionalLight(); probe.castShadow = true; probe.shadow.mapSize.set(16, 16); probe.shadow.camera.layers.mask = -1; scene.updateMatrixWorld();
+-    scene.traverse((o) => {
++    const jobs = [], had = new Set(), lamps = [], stage = new THREE.Object3D(), probe = new THREE.DirectionalLight(); probe.castShadow = true; probe.shadow.mapSize.set(16, 16); probe.shadow.camera.layers.mask = -1; if (only) { for (const o of only) o.updateMatrixWorld(); await rest(); } else scene.updateMatrixWorld();
++    if (only) scene.traverse((o) => { if (o.isLight) lamps.push(o); });
++    (only ? (f) => only.forEach(f) : (f) => scene.traverse(f))((o) => {
+       if (o.isLight) lamps.push(o); if ((!o.isMesh && !o.isPoints && !o.isLine) || o.isSkinnedMesh) return; const hidden = !o.layers.test(camera.layers);
+       for (const g of new Set([o.geometry, o.userData.lod?.near, o.userData.lod?.far])) for (const cast of [false, true]) {
+         if (!g?.attributes?.position || (cast ? !o.castShadow || !o.isMesh : hidden)) continue; const k = [cast, g.uuid, [].concat(o.material).map((m) => m.uuid), !!o.isInstancedMesh, cast ? hidden && o.uuid : o.receiveShadow].join(); if (!had.has(k)) { had.add(k); jobs.push([o, g, cast]); }
+@@ -182,7 +210,7 @@ export class World {
+     jobs.sort((a, b) => a[2] - b[2]); const sent = new Set(), bytes = (g) => { if (sent.has(g)) return 0; sent.add(g); let n = g.index?.array.byteLength ?? 0; for (const k in g.attributes) n += (g.attributes[k].data ?? g.attributes[k]).array?.byteLength ?? 0; return n; };
+     for (let i = 0; i < jobs.length;) {
+       const cast = +jobs[i][2], part = new Set(), used = new Set(), back = [];
+-      for (let n = 0; i < jobs.length && +jobs[i][2] === cast && part.size < (cast ? 40 : 12) && n < 4e6; i++) { const [o, g] = jobs[i]; if (part.has(o)) break; n += bytes(g); part.add(o); back.push([o, o.geometry, o.children, o.visible, o.frustumCulled, o.count, g]); used.add(g); }
++      let n = 0; for (; i < jobs.length && +jobs[i][2] === cast && part.size < (cast ? 40 : 12) && n < 4e6; i++) { const [o, g] = jobs[i]; if (part.has(o)) break; n += bytes(g); part.add(o); back.push([o, o.geometry, o.children, o.visible, o.frustumCulled, o.count, g]); used.add(g); }
+       const all = scene.children, auto = scene.matrixWorldAutoUpdate, old = renderer.getRenderTarget(), dirty = sm.needsUpdate, self = sm.autoUpdate, shade = sm.render, range = [...used].map((g) => [g, g.drawRange.start, g.drawRange.count]);
+       try {
+         for (const [o, , , , , n, g] of back) { o.geometry = g; o.children = []; o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh) o.count = Math.min(1, o.instanceMatrix.count) || n; if (!Array.isArray(o.material)) g.setDrawRange(0, 3); }
+@@ -192,9 +220,18 @@ export class World {
+         scene.children = all; scene.matrixWorldAutoUpdate = auto; sm.render = shade; sm.needsUpdate = dirty; sm.autoUpdate = self; renderer.setRenderTarget(old);
+         for (const [o, geo, kids, seen, cull, n] of back) { o.geometry = geo; o.children = kids; o.visible = seen; o.frustumCulled = cull; if (o.isInstancedMesh) o.count = n; } for (const [g, from, count] of range) g.setDrawRange(from, count);
+       }
+-      await rest();
++      await porcje.krok(n);
++    }
++    stage.children = []; probe.shadow.dispose(); if (!only) this.zwolnij(renderer, jobs);
++  }
++  // Wierzchołki dużych nieruchomych siatek są już na karcie, a kopia w pamięci strony zajmowała ok. 400 MB. Kto potrzebuje ich później, musi czytać je przed warm().
++  zwolnij(renderer, jobs) {
++    zwolnijPlotna(renderer, new Set(jobs.flatMap(([o]) => o.material))); const puste = new Map(), DUZE = /^(blok |nawierzchnie |ulica$|dalekie tło|drobiazgi|krawężniki|głębia|boki Pałacu|lokale|skórki miasto|fontanny)/;
++    for (const [o, g] of jobs) {
++      if (o.isInstancedMesh || g.isInstancedBufferGeometry || !(DUZE.test(o.name) || (!o.name && /^dalekie tło/.test(o.parent?.name ?? '')))) continue; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();
++      for (const a of [g.index, ...Object.values(g.attributes)]) if (a?.isBufferAttribute && !a.isInstancedBufferAttribute && a.usage === THREE.StaticDrawUsage && a.array.length) { const T = a.array.constructor; if (!puste.has(T)) puste.set(T, new T(0)); a.array = puste.get(T); }
+     }
+-    stage.children = []; probe.shadow.dispose();
++    renderer.domElement.addEventListener('webglcontextrestored', () => location.reload(), { once: true }); // po utracie karty nie ma z czego odtworzyć siatek
+   }
+   // Kamera obróciła się albo przesunęła o więcej, niż wynosi zapas stożka.
+   turn(x, y, z) { parkedCars.update(x, y, z, true); this.fill(); }
+@@ -216,12 +253,13 @@ export class World {
+     const tile = this.city.tiles[key], group = new THREE.Group();
+     group.name = `kafel ${key}`;
+     group.add(...buildGround(tile));
+-    const { geometry: g, balconies, signs, stuff } = buildBuildings(tile);
++    const { geometry: g, near, balconies, signs, stuff } = buildBuildings(tile, { near: NEW_LOOK });
+     const more = [...buildSigns(signs, this.city.names ?? []), ...buildWires(tile)];
+     if (more.length) group.add(...more);
+     if (balconies.length) group.add(...buildBalconies(balconies));
+     if (stuff.length) group.add(...buildStuff(stuff));
+     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
++    if (near) group.add(detailMesh(near, this.material));
+     const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
+     if (extras.length) group.add(...extras);
+     const trees = buildTrees(tile, key);
