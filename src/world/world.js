@@ -7,6 +7,7 @@ import { buildWires } from './wires.js';
 import { buildBalconies } from './balconies.js';
 import { buildStuff } from './drobiazgi.js';
 import { detailMesh } from './detal.js';
+import { closeMesh } from './przyziemie.js';
 import { NEW_LOOK } from '../look.js';
 import { buildTrees } from './trees.js';
 import { propMaterial } from './parts.js';
@@ -226,7 +227,7 @@ export class World {
   }
   // Wierzchołki dużych nieruchomych siatek są już na karcie, a kopia w pamięci strony zajmowała ok. 400 MB. Kto potrzebuje ich później, musi czytać je przed warm().
   zwolnij(renderer, jobs) {
-    zwolnijPlotna(renderer, new Set(jobs.flatMap(([o]) => o.material))); const puste = new Map(), DUZE = /^(blok |nawierzchnie |ulica$|dalekie tło|drobiazgi|krawężniki|głębia|boki Pałacu|lokale|skórki miasto|fontanny)/;
+    zwolnijPlotna(renderer, new Set(jobs.flatMap(([o]) => o.material))); const puste = new Map(), DUZE = /^(blok |nawierzchnie |ulica$|dalekie tło|drobiazgi|przyziemie|krawężniki|głębia|boki Pałacu|lokale|skórki miasto|fontanny)/;
     for (const [o, g] of jobs) {
       if (o.isInstancedMesh || g.isInstancedBufferGeometry || !(DUZE.test(o.name) || (!o.name && /^dalekie tło/.test(o.parent?.name ?? '')))) continue; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();
       for (const a of [g.index, ...Object.values(g.attributes)]) if (a?.isBufferAttribute && !a.isInstancedBufferAttribute && a.usage === THREE.StaticDrawUsage && a.array.length) { const T = a.array.constructor; if (!puste.has(T)) puste.set(T, new T(0)); a.array = puste.get(T); }
@@ -253,13 +254,14 @@ export class World {
     const tile = this.city.tiles[key], group = new THREE.Group();
     group.name = `kafel ${key}`;
     group.add(...buildGround(tile));
-    const { geometry: g, near, balconies, signs, stuff } = buildBuildings(tile, { near: NEW_LOOK });
+    const { geometry: g, near, close, balconies, signs, stuff } = buildBuildings(tile, { near: NEW_LOOK });
     const more = [...buildSigns(signs, this.city.names ?? []), ...buildWires(tile)];
     if (more.length) group.add(...more);
     if (balconies.length) group.add(...buildBalconies(balconies));
     if (stuff.length) group.add(...buildStuff(stuff));
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
     if (near) group.add(detailMesh(near, this.material));
+    if (close) group.add(closeMesh(close, this.material));
     const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
     if (extras.length) group.add(...extras);
     const trees = buildTrees(tile, key);
