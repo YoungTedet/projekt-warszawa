@@ -7,19 +7,25 @@ import { worldUniforms } from '../world/shared.js';
 import { Kabel, PUNKTY } from './kabel.js';
 
 // Rodzaj powierzchni w aMeta.x: 0 głowa, 1 dłonie i przedramiona, 2 ubranie, 3 włosy, 4 kabel (aMeta.y numer punktu, aMeta.z kąt na obwodzie).
-const VERT = `attribute vec4 aBone, aWeight, aMeta; attribute vec3 aHalf, aFist; attribute vec4 aCol; uniform sampler2D tBones; uniform float uTall; uniform vec2 uFist; uniform vec3 uKabel[${PUNKTY}];
+const VERT = `attribute vec4 aBone, aWeight, aMeta; attribute vec3 aHalf, aFist; attribute vec4 aCol; uniform sampler2D tBones; uniform float uTall; uniform vec2 uFist; uniform vec3 uKabel[${PUNKTY}], uPed; uniform float uDetal, uTime;
   varying vec2 vMapa; varying vec3 vMeta; varying vec4 vKol; vec3 sN;
   vec4 bx(float x){ return texelFetch(tBones, ivec2(int(x + .5), 0), 0); }
   vec3 skater(vec3 p, vec3 n){ vMapa = uv; vMeta = aMeta.xyz; vKol = vec4(aCol.rgb * 1.4, min(1., aCol.a * 1.4));
     if (aMeta.x > 3.5) { int i = int(aMeta.y + .5); vec3 c = uKabel[i], d = normalize(uKabel[min(i + 1, ${PUNKTY - 1})] - uKabel[max(i - 1, 0)] + vec3(1e-5)), s = normalize(cross(d, abs(d.x) < .8 ? vec3(1., 0., 0.) : vec3(0., 0., 1.))), t = cross(d, s); sN = s * cos(aMeta.z * 1.0472) + t * sin(aMeta.z * 1.0472); return (c + sN * aWeight.x * .012) * uTall; }
     if (aMeta.x > .5 && aMeta.x < 1.5) { float f = aBone.x == 8. || aBone.x == 6. ? uFist.x : uFist.y; p += f < .5 ? aHalf * f * 2. : mix(aHalf, aFist, f * 2. - 1.); }
     vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); for (int i = 0; i < 4; i++) { float w = aWeight[i], x = aBone[i] * 3.; if (w < .004) continue; a += w * bx(x); b += w * bx(x + 1.); c += w * bx(x + 2.); }
-    vec4 q = vec4(p, 1.); sN = normalize(vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n))); return vec3(dot(a, q), dot(b, q), dot(c, q)) * uTall; }`;
-const HEAD = 'varying vec2 vMapa; varying vec3 vMeta; varying vec4 vKol; uniform sampler2D tGlowa, tCialo, tUbior, tWlosy, tGlowaN, tUbiorN; uniform float uLamps; uniform vec3 uSkora; uniform highp sampler2DArray tTkaniny; uniform float uTkanina; float cloth;';
+    vec4 q = vec4(p, 1.); sN = normalize(vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n))); vec3 r = vec3(dot(a, q), dot(b, q), dot(c, q));
+    if (aMeta.x > 2.5 && uDetal > .5) { float w = smoothstep(.085, .165, length(p - vec3(0., 1.675, 0.))), v = length(uPed); r += uPed * w * (.75 + .5 * fract(p.x * 91. + p.z * 57.)) + .22 * v * w * w * vec3(sin(uTime * 13. + p.y * 60.), sin(uTime * 17. + p.x * 70.), sin(uTime * 15. + p.z * 65.)); } // loki zostają za głową i drżą w pędzie
+    return r * uTall; }`;
+const HEAD = 'varying vec2 vMapa; varying vec3 vMeta; varying vec4 vKol; uniform sampler2D tGlowa, tCialo, tUbior, tWlosy, tGlowaN, tUbiorN; uniform float uLamps; uniform vec3 uSkora; uniform highp sampler2DArray tTkaniny; uniform float uTkanina, uDetal; float cloth; vec3 pasmo;';
 // Barwy; w kanale A mapy ubrania siedzi zacienienie fałd, w aCol odcień wierzchołka i jego odsłonięcie.
 const COLOR = `{ float k = vMeta.x; vec4 t; vec2 dx = dFdx(vMapa), dy = dFdy(vMapa); cloth = 0.; vec3 c;
     if (k < .5) { t = textureGrad(tGlowa, vMapa, dx, dy); c = t.rgb * uSkora; } else if (k < 1.5) { t = textureGrad(tCialo, vMapa, dx, dy); c = t.rgb * uSkora; } else if (k < 2.5) { t = textureGrad(tUbior, vMapa, dx, dy); c = t.rgb; cloth = 1.; if (vMeta.y > .5) c *= mix(1., texture(tTkaniny, vec3(vMapa * uTkanina, floor(vMeta.y - .5))).b * 2., .85); }
-    else if (k < 3.5) { t = textureGrad(tWlosy, vMapa, dx, dy); float lod = max(0., log2(max(length(dx), length(dy)) * 512.)); diffuseColor.a = min(1., t.a * (1. + .4 * lod)); if (diffuseColor.a < .25) discard; c = t.rgb; } else c = vec3(.80, .79, .76);
+    else if (k < 3.5) { t = textureGrad(tWlosy, vMapa, dx, dy); float lod = max(0., log2(max(length(dx), length(dy)) * 512.)); diffuseColor.a = min(1., t.a * (1. + .4 * lod)); if (uDetal > .5) { // karta widziana z kanta znika, a brzeg fryzury jest rzadszy: zostają pojedyncze włosy
+        vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), fn = cross(q0, q1); float kant = abs(dot(fn, normalize(vViewPosition))) / max(length(fn), 1e-12); pasmo = q1 * dx.x - q0 * dy.x; pasmo /= max(length(pasmo), 1e-9);
+        diffuseColor.a *= smoothstep(.04, .30, kant); diffuseColor.a = smoothstep(.10, .92, diffuseColor.a); c = t.rgb * mix(.80, 1.22, fract(sin(floor(vMapa.x * 420.) * 12.99) * 43758.5)) * mix(vec3(1.), vec3(1.22, 1.08, .90), smoothstep(.55, 1., vMapa.y) * smoothstep(.25, .6, vKol.a)); // co pasmo inny odcień, końce wypłowiałe od słońca
+      } else c = t.rgb;
+      if (diffuseColor.a < (uDetal > .5 ? .12 : .25)) discard; } else c = vec3(.80, .79, .76);
     diffuseColor.rgb = c * vKol.rgb * mix(.35, 1., vKol.a); }`;
 const BUMP = `#include <normal_fragment_maps>
   if (vMeta.x > 1.5 && vMeta.x < 2.5) { vec3 fn = normalize(cross(dFdx(-vViewPosition), dFdy(-vViewPosition))); normal = normalize(mix(fn, normal, smoothstep(-.2, .6, dot(fn, normal)))); } /* mocno zgięty materiał: normalna nie odbiega od powierzchni */
@@ -30,7 +36,14 @@ const LIGHT = `#include <lights_fragment_end>
   #if NUM_DIR_LIGHTS > 0
     vec3 Ld = directionalLights[0].direction, H = normalize(Ld + V); float nl = dot(normal, Ld), lit = min(1., reflectedLight.directDiffuse.g / max(.02, diffuseColor.g));
     if (vMeta.x < 1.5) reflectedLight.directDiffuse += directionalLights[0].color * (diffuseColor.rgb * vec3(.020, .0085, .0055) * smoothstep(-.35, .05, nl) * smoothstep(.45, .05, nl) * (.35 + .65 * lit) + lit * .012 * pow(max(dot(normal, H), 0.), 18.));
-    if (vMeta.x > 2.5 && vMeta.x < 3.5) reflectedLight.directDiffuse += directionalLights[0].color * lit * (diffuseColor.rgb * .9 + .012) * pow(max(dot(normal, H), 0.), 22.) * .5; // połysk loków
+    if (vMeta.x > 2.5 && vMeta.x < 3.5 && uDetal < .5) reflectedLight.directDiffuse += directionalLights[0].color * lit * (diffuseColor.rgb * .9 + .012) * pow(max(dot(normal, H), 0.), 22.) * .5; // połysk loków
+    if (vMeta.x > 2.5 && vMeta.x < 3.5 && uDetal > .5) { // połysk w poprzek pasma (Kajiya i Kay): wąski biały przy nasadzie, szerszy w barwie włosa; pod słońce włosy przepuszczają światło
+      vec3 t1 = normalize(pasmo + normal * .12), t2 = normalize(pasmo - normal * .18); float s1 = sqrt(max(0., 1. - dot(t1, H) * dot(t1, H))), s2 = sqrt(max(0., 1. - dot(t2, H) * dot(t2, H))), odsl = smoothstep(.12, .7, vKol.a), pod = pow(max(dot(-V, Ld), 0.), 3.) * odsl, przez = 1.;
+      reflectedLight.directDiffuse += directionalLights[0].color * lit * smoothstep(-.1, .5, nl) * odsl * (vec3(.030, .027, .024) * pow(s1, 90.) + diffuseColor.rgb * .75 * pow(s2, 18.));
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && defined( SHADOWMAP_TYPE_PCF )
+        if (pod > .01) przez = kwSunDir.w < .5 ? kwSun(kwSunDir.xyz) : 0.;
+      #endif
+      if (kwU) przez = 0.; reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(2.3, 1.55, .95) * pod * przez * .8; }
   #endif
     if (vMeta.x > 2.5 && vMeta.x < 3.5 || vMeta.y < .5 && cloth > .5) reflectedLight.indirectDiffuse *= 1.7; // włosy w cieniu zostają brązowe
     if (cloth > .5) { float l = dot(reflectedLight.indirectDiffuse, vec3(.3, .6, .1)); reflectedLight.indirectDiffuse = mix(l * diffuseColor.rgb / max(.02, dot(diffuseColor.rgb, vec3(.3, .6, .1))), reflectedLight.indirectDiffuse, .2) * 1.06; } // odbicie od jasnego podłoża: cień pod pachą nie jest niebieski
@@ -55,16 +68,23 @@ export function unpack(buf) {
 export class Skater {
   constructor({ info, g }, maps = {}) {
     this.info = info; this.maps = maps; this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); this.touchPoints = info.points; this.coat = info.coat ?? [0.03, 0.07]; /* o ile kurtka odstaje z przodu i na bokach: rider.js odsuwa o tyle ręce */ this.kabel = info.kabel ? new Kabel(info.kabel) : null;
-    const U = this.uniforms = { tBones: { value: this.tex }, uTall: { value: info.tall ?? 1 }, uFist: { value: new THREE.Vector2() }, uKabel: { value: this.kabel?.points ?? Array.from({ length: PUNKTY }, () => new THREE.Vector3()) }, uSkora: { value: new THREE.Color(...(info.skora ?? [1, 1, 1])) }, uLamps: worldUniforms.uLamps, tTkaniny: { value: maps.tTkaniny ?? null }, uTkanina: { value: info.tkanina ?? 9 } };
+    const U = this.uniforms = { tBones: { value: this.tex }, uTall: { value: info.tall ?? 1 }, uFist: { value: new THREE.Vector2() }, uPed: { value: new THREE.Vector3() }, uDetal: { value: 0 }, uTime: worldUniforms.uTime, uKabel: { value: this.kabel?.points ?? Array.from({ length: PUNKTY }, () => new THREE.Vector3()) }, uSkora: { value: new THREE.Color(...(info.skora ?? [1, 1, 1])) }, uLamps: worldUniforms.uLamps, tTkaniny: { value: maps.tTkaniny ?? null }, uTkanina: { value: info.tkanina ?? 9 } };
     for (const k of ['tGlowa', 'tCialo', 'tUbior', 'tWlosy', 'tGlowaN', 'tUbiorN']) U[k] = { value: maps[k] ?? null };
     const { m, d } = material(U); this.mesh = new THREE.Mesh(g, m); this.mesh.customDepthMaterial = d; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.name = `skater ${info.id}`;
-    this.mesh.onBeforeRender = (r, s, cam) => { if (!info.blisko) return; const e = cam.matrixWorld.elements, w = this.mesh.matrixWorld.elements, far = Math.hypot(e[12] - w[12], e[13] - w[13] - 1, e[14] - w[14]) > (this.far ? 11 : 12); if (far !== this.far) this.far = far; if (far) g.setDrawRange(info.blisko, info.i - info.blisko); else g.setDrawRange(0, info.blisko); };
+    this.mesh.onBeforeRender = (r, s, cam) => { const e = cam.matrixWorld.elements, w = this.mesh.matrixWorld.elements, d = Math.hypot(e[12] - w[12], e[13] - w[13] - 1, e[14] - w[14]), far = d > (this.far ? 11 : 12); this.uniforms.uDetal.value = worldUniforms.uTex.value > 1.5 && d < 12 ? 1 : 0; /* dokładny wygląd tylko z bliska i przy najwyższych teksturach */ if (!info.blisko) return; if (far !== this.far) this.far = far; if (far) g.setDrawRange(info.blisko, info.i - info.blisko); else g.setDrawRange(0, info.blisko); };
     // Zgodność z Solo: iFx.array[0] niesie zaciśnięcie dłoni (+4 obie, +8 prawa).
     const fig = this; this.grip = [0, 0]; this.mesh.iFx = { array: new Float32Array(4), set needsUpdate(v) { const k = Math.floor(this.array[0] / 4); fig.grip = k & 1 ? [1, 1] : k & 2 ? [0, 1] : [0, 0]; } };
   }
   pose(P) { const j = solve(P, this.data), h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; return j; }
   update(dt) { const f = this.uniforms.uFist.value, k = 1 - Math.exp(-Math.max(0, dt) * 14); for (const [n, i] of [['x', 0], ['y', 1]]) f[n] += (Math.max(0.3, this.grip[i]) - f[n]) * k; // luźna dłoń ma lekko zgięte palce
-    this.kabel?.update(dt, this.data); }
+    this.ped(dt); this.kabel?.update(dt, this.data); }
+  // Włosy na sprężynie: `uPed` to wychylenie końców w układzie siatki, liczone z ruchu głowy w świecie.
+  ped(dt) {
+    const S = this.lina ??= { p: new THREE.Vector3(), was: new THREE.Vector3(), v: new THREE.Vector3(), x: new THREE.Vector3(), s: new THREE.Vector3(), d: new THREE.Vector3(), on: false }, D = this.data, o = 36, h = Math.min(dt, 0.05); if (!(dt > 0) || !Number.isFinite(D[o + 3])) return;
+    S.p.set(D[o + 1] * 1.68 + D[o + 3], D[o + 5] * 1.68 + D[o + 7], D[o + 9] * 1.68 + D[o + 11]).applyMatrix4(this.mesh.matrixWorld); const jump = !S.on || S.p.distanceToSquared(S.was) > 4; if (jump) { S.was.copy(S.p); S.x.set(0, 0, 0); S.s.set(0, 0, 0); S.v.set(0, 0, 0); S.on = true; }
+    S.d.copy(S.p).sub(S.was).divideScalar(dt); S.was.copy(S.p); S.v.lerp(S.d, 1 - Math.exp(-dt * 20)); const n = Math.ceil(h / 0.012), q = h / n; for (let i = 0; i < n; i++) for (const k of ['x', 'y', 'z']) { const cel = -S.v[k] * 0.0028; S.s[k] += ((cel - S.x[k]) * 330 - S.s[k] * 11) * q; S.x[k] += S.s[k] * q; }
+    const l = S.x.length(); if (l > 0.024) S.x.multiplyScalar(0.024 / l); const e = this.mesh.matrixWorld.elements, { x, y, z } = S.x; this.uniforms.uPed.value.set(e[0] * x + e[1] * y + e[2] * z, e[4] * x + e[5] * y + e[6] * z, e[8] * x + e[9] * y + e[10] * z);
+  }
   // Druga siatka z tych samych buforów i obrazów (ciało gracza widziane z oczu); bez kabla.
   blizniak() { const f = new Skater({ info: { ...this.info, kabel: null }, g: this.mesh.geometry }, this.maps); return f; }
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.customDepthMaterial.dispose(); this.tex.dispose(); for (const k in this.uniforms) if (k[0] === 't' && k !== 'tBones' && k !== 'tTkaniny') this.uniforms[k].value?.dispose(); }

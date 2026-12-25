@@ -1,4 +1,5 @@
 import { headOn } from './carry.js';
+import { dokladna } from './deska-detal.js';
 import * as THREE from 'three';
 import { Solo } from '../people/human.js';
 import { person, writeLook } from '../people/wardrobe.js';
@@ -89,7 +90,7 @@ const CROSS = 0.34; // s: przeniesienie nogi nad deską
 const START = { on: 0, fx: -0.29, fy: -TOP, fz: 0.12, fyaw: 0.05, pitch: 0 };
 export class Rider {
   constructor(scene) {
-    this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.turn = new THREE.Group(); this.board = boardModel();
+    this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.turn = new THREE.Group(); this.board = dokladna(boardModel());
     this.fig = new Solo(person(...SKATER), writeLook);
     this.pts = touchPoints(this.fig.mesh); this.turn.add(this.fig.mesh); this.tilt.add(this.turn); this.root.add(this.tilt, this.board); this.root.visible = false; scene.add(this.root);
     this.time = 0; this.sp = new Springs(); this.bend = [{}, {}]; this.last = null; this.fall = new Fall(); this.snap = { roll: 0, yaw: 0, y: 0 }; this.back = null; this.sink = 0; this.spin = 0; this.pushing = new Push(); this.step = null; this.idle = new Postoj(); this.show = null; this.lag = [0, 0]; this.onKerb = 0; this.feet = {}; this.face = 0; this.trucks = ['truckF', 'truckK'].map((n) => this.board.getObjectByName(n)); this.wheels = this.trucks.flatMap((q) => q.children.filter((o) => o.name === 'wheel')); this.rel = new THREE.Matrix4(); this.rq = new THREE.Quaternion(); this.tm = new THREE.Matrix4();
@@ -305,7 +306,7 @@ export class Rider {
     this.down = false; this.sp = new Springs(); this.off = null; this.lie = null; this.last = null; this.flipWas = null; this.bend = [{}, {}]; this.fig.mesh.visible = true; this.step = { t: 0 }; this.stepK = this.from = null; this.reach = 0; this.show = null; this.idle.reset(); this.pushing.stop(); this.back = null; if (!B) return;
     const c = Math.cos(s.dir), d = Math.sin(s.dir), dx = B.x - s.x, dz = B.z - s.z, facing = s.body + (s.switched ? Math.PI : 0), yaw = B.dir + B.yaw - s.dir - facing; this.back = { x: dx * c - dz * d, y: B.y - s.y, z: dx * d + dz * c, yaw: yaw - Math.round(yaw / Math.PI) * Math.PI, roll: B.roll - Math.round(B.roll / (2 * Math.PI)) * 2 * Math.PI, turn: 0, t: 0 };
   }
-  wheel(v, dt) { if (v !== null) this.spin = v / 0.029; else this.spin *= Math.exp(-dt * 0.9); for (const w of this.wheels) w.rotation.x -= Math.min(this.spin, 60) * dt; } // powyżej 60 rad/s koło na ekranie i tak migocze
+  wheel(v, dt) { this.board.userData.detal(); if (v !== null) this.spin = v / 0.029; else this.spin *= Math.exp(-dt * 0.9); for (const w of this.wheels) w.rotation.x -= Math.min(this.spin, 60) * dt; } // powyżej 60 rad/s koło na ekranie i tak migocze
 
   // Kierunek zgięcia kolana przy glebie obraca się płynnie, zamiast przeskakiwać na drugą stronę nogi.
   bow(n, h, f, g, dt) {
