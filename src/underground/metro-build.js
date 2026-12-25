@@ -12,8 +12,8 @@ const LOKAL = ['Papiernia', 'Telefony', 'Księgarnia', 'Bank', 'Kwiaty', 'Krawie
 const A = Y.gallery, B = Y.platform, G = Y.grid, N = Y.navy, BED = Y.bed, UNDER = A - 0.4;
 // Barwy ze zdjęć z 2025 i 2026 r.
 const C = {
-  granite: 0xa39c8f, dark: 0x35312c, yellow: 0xc79a34, brown: 0x7a4632, beige: 0xb7a48c, pink: 0xb59a86, sand: 0xae9368, tan: 0xae8038, brick: 0xab8a76, white: 0xcdc8bb, navy: 0x14205c, black: 0x0b0b14,
-  steel: 0xa3a6a8, panel: 0x9a9da3, door: 0xd9a21a, ochre: 0x9c7444, band: 0x9a6b52, frame: 0xa3282c, orange: 0xc2481c, rail: 0x8a7f76, bed: 0x2b2420, line: 0xd9a92c, tactile: 0xb4ab9a, concrete: 0xa8a293, step: 0x9b958a, rubber: 0x18181a, red: 0xb3242c,
+  granite: 0xa39c8f, dark: 0x35312c, yellow: 0xc79a34, brown: 0x7a4632, beige: 0xb7a48c, pink: 0xb59a86, sand: 0xae9368, tan: 0xae8038, brick: 0xab8a76, white: 0xcdc8bb, navy: 0x14205c, pier: 0x232c55, black: 0x0b0b14,
+  steel: 0xa3a6a8, panel: 0x9a9da3, door: 0xd9a21a, ochre: 0x9c7444, band: 0x9a6b52, frame: 0xa3282c, orange: 0xc2481c, rail: 0x8a7f76, bed: 0x4a4038, line: 0xd9a92c, tactile: 0xb4ab9a, concrete: 0xa8a293, step: 0x9b958a, rubber: 0x18181a, red: 0xb3242c,
 };
 const E = 107.5, HB = 8.6; // koniec pustki nad torami i krawędź galerii
 // Pustka nad torami: między galeriami, bez łącznika, ze ściętymi narożnikami.
@@ -130,10 +130,10 @@ export function buildStation() {
 
   // ---------- słupy ----------
   for (const s of COLS) {
-    const hole = inVoid(s, 0); m.cyl(s, 0, 0.5, BED, hole ? N : UNDER, 0x0c1030, K.navy, 0, 18);
+    const hole = inVoid(s, 0); m.cyl(s, 0, 0.5, BED, hole ? N : UNDER, C.pier, K.navy, 0, 18);
     for (const t of [COL_T.w, COL_T.e]) { m.cyl(s, t, COL_R, B, UNDER, C.tan, K.stripes, 2, 22); m.cyl(s, t, COL_R, A, G, C.sand, K.stripes, 0, 22); m.slab(s - 0.85, s + 0.85, t - 0.75, t + 0.75, B + 0.003, C.dark, K.granite); }
   }
-  for (const s of [-0.2, 113.5, 119.5, 125.5]) m.cyl(s, 0, 0.5, BED, UNDER, 0x0c1030, K.navy, 0, 18);
+  for (const s of [-0.2, 113.5, 119.5, 125.5]) m.cyl(s, 0, 0.5, BED, UNDER, C.pier, K.navy, 0, 18);
   for (const [s, t] of HALL_COLS) { m.cyl(s, t, 0.75, A, G - 0.02, C.brick, K.stripes, 1, 26); m.slab(s - 1, s + 1, t - 1, t + 1, A + 0.003, C.dark, K.granite); m.cyl(s, t, 1.05, G - 0.1, G, C.white, 0, 0, 20); }
 
   // ---------- peron: lampy na wysięgnikach, drzwi, tablice ----------

@@ -269,3 +269,42 @@ qYes | quaternius2/ual.glb#Yes | raz | przytakuje
 # odpada po obejrzeniu: nGiveB | 23_12 | raz | podaje rzecz, osoba B
 # odpada po obejrzeniu: nTurn104 | 104_13 | chod | zwykły krok, 10
 # odpada po obejrzeniu: nCrowd18 | 18_04 | stoi | wita się | od=1 min=3
+# --- Microsoft Rocketbox (MIT), plik animacji już używany przez nowe postacie ---
+rReadM | rocketbox/m.glb#newspaper | siedzi | czyta, mężczyzna | min=6 max=11
+rReadW | rocketbox/k.glb#newspaper | siedzi | czyta, kobieta | min=6 max=11
+rTypeM | rocketbox/m.glb#work_table | siedzi | pracuje przy stole, mężczyzna | min=5 max=10
+rTypeW | rocketbox/k.glb#work_table | siedzi | pracuje przy stole, kobieta | min=5 max=10
+rYawnM | rocketbox/m.glb#yawn | raz | ziewa, mężczyzna
+rYawnW | rocketbox/k.glb#yawn | raz | ziewa, kobieta
+rLook | rocketbox/k.glb#idle_look_around | raz | rozgląda się
+sCaneR | 100style/WalkingStickRight_FW.bvh | chod | z laską, prawa ręka
+sCaneS | 100style/WalkingStickRight_ID.bvh | stoi | stoi z laską | od=1
+# --- scenki z przedmiotami, liczy je scripts/ruch-sceny.mjs ---
+pRead | =sceny | siedzi | czyta książkę
+pRead2 | =sceny | siedzi | czyta pochylony
+pReadS | =sceny | stoi | czyta na stojąco
+pType | =sceny | siedzi | pisze na laptopie
+pThink | =sceny | siedzi | myśli nad laptopem
+pLaceS | =sceny | siedzi | wiąże but na ławce
+pLace | =sceny | raz | wiąże but, przysiad
+pBag | =sceny | stoi | szuka w torbie na ramieniu
+pBagC | =sceny | stoi | szuka w torebce
+pGive | =sceny | raz | podaje telefon
+pTake | =sceny | raz | bierze telefon
+pCane | =sceny | chod | idzie z laską
+pCaneS | =sceny | stoi | stoi z laską
+pSelfS | =sceny | stoi | nagrywa siebie
+pSelfT | =sceny | stoi | nagrywa siebie, zmienia kadr
+pSelfW | =sceny | chod | idzie i nagrywa siebie
+pFit | =sceny | stoi | nagrywa strój i buty
+pTab | =sceny | siedzi | pisze przy stoliku
+pTabThink | =sceny | siedzi | myśli przy stoliku
+pTabSip | =sceny | siedzi | pije z puszki przy stoliku
+pLapW | =sceny | chod | idzie z laptopem pod pachą
+pLapS | =sceny | stoi | stoi z laptopem pod pachą
+pBagsW | =sceny | chod | niesie torby w obu rękach
+pBagsS | =sceny | stoi | stoi z torbami w obu rękach
+pSqz | =sceny | chod | przeciska się bokiem
+pPeek | =sceny | stoi | wygląda zza wysokiego
+pCallR | =sceny | chod | rozmawia przez telefon, dłoń przy uchu
+pCallRS | =sceny | stoi | stoi i rozmawia, dłoń przy uchu

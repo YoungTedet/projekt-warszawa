@@ -1,19 +1,26 @@
 // Dłuższy postój: skater schodzi z deski, podnosi ją za nos i ogon i trzyma oburącz nad głową, kółkami do góry. Bez three.js.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export const WAIT = 15, HOLD = 9, LONG = 3; // s: po ilu sekundach bezruchu, jak długo trzyma, ile trwa podnoszenie
+export const DROP = 0.47, GO = 0.38; // s: opadanie deski puszczonej znad głowy; krok, przy którym przednia stopa stoi na blacie i można się odepchnąć
 const OFF = 0.72, SIDE = -0.27; // zejście to odwrócone wejście z rider.js (step), od strony pięt
 
 export class Postoj {
-  constructor() { this.idle = 0; this.t = 0; this.up = this.cut = false; }
-  reset() { this.idle = 0; this.t = 0; this.up = this.cut = false; }
+  constructor() { this.reset(); this.push = false; this.last = null; }
+  reset() { this.idle = 0; this.t = 0; this.up = this.cut = false; this.c = undefined; this.from = null; }
   // Gracz coś wcisnął. true = skater jeszcze wraca na deskę i ruszenie musi chwilę poczekać, bo inaczej stopy sunęłyby po ziemi.
-  wake(inp) { if (this.t <= 0) return false; if (inp.fwd || inp.back || inp.side || inp.crouch || inp.flick || inp.trick || inp.kick || inp.heel || inp.shove || inp.manual || inp.man) this.cut = true; return true; }
+  wake(inp) { if (this.t <= 0) return false; if (inp.fwd || inp.back || inp.side || inp.crouch || inp.flick || inp.trick || inp.kick || inp.heel || inp.shove || inp.manual || inp.man) this.cut = true; this.push = !!inp.fwd && !inp.crouch && !inp.flick && !inp.trick; return true; }
   // still: nic się nie dzieje i gracz nic nie wciska. Zwraca null albo { step, reach, lift, k } (0…1).
   update(still, dt, air = false) {
     this.idle = still ? this.idle + dt : 0; this.up = still && this.idle > WAIT && this.idle < WAIT + LONG + HOLD; if (this.idle > 2 * WAIT + LONG + HOLD) this.idle = WAIT;
-    if (!still && this.t > 0) this.cut = true; if (this.cut) { this.idle = 0; this.up = false; } // gracz rusza: skater opuszcza deskę do piersi, puszcza ją i wchodzi, gdy spadnie
-    this.t = clamp(this.t + (this.up && !this.cut ? dt : -dt * (air ? 20 : this.cut ? (this.t > 1.4 ? 2.4 : 1.9) : 0.7)), 0, LONG); if (this.cut && this.t < 1.4 && this.t > 0.9) this.t = 0.9; if (this.t <= 0) { this.cut = false; return null; }
-    const t = this.t, b = this.up ? t : t - 0.12 /* przy odkładaniu ciało schyla się przed deską */, up = clamp((t - 1.4) / 1.5); if (this.cut) return { step: OFF * (1 - clamp(t / 0.9)), bend: 0, reach: ease(clamp(up / 0.9)), lift: up, k: ease(clamp((t - 0.5) / 0.6)) }; return { step: OFF * (1 - clamp(t / 0.9)), bend: ease(clamp((b - 0.6) / 0.6)) * (1 - ease(clamp((b - 1.5) / 0.75))), reach: ease(clamp((t - 0.75) / 0.6)), lift: up, k: ease(clamp((t - 0.7) / 0.5)) };
+    if (!still && this.t > 0) this.cut = true;
+    if (this.cut) { // gracz rusza: skater od razu rzuca deskę przed siebie i wchodzi na nią, zanim opuści ręce; najwyżej ok. 0,6 s
+      this.idle = 0; this.up = false; const c = (this.c ??= { t: 0, u: clamp((this.t - 1.4) / 1.5), a: OFF * (1 - clamp(this.t / 0.9)), last: this.last }); c.t += air ? 9 : dt;
+      const T = DROP * Math.sqrt(ease(c.u)), e = T > 0 ? ease(c.u) * (1 - clamp(c.t / T) ** 1.7) : 0, a = c.a + Math.max(0, c.t - Math.max(0, T - 0.22)), end = this.push && !this.full ? GO : OFF;
+      if (a >= end) { this.reset(); this.from = air ? null : a; return null; }
+      return { go: end === GO, step: a, bend: c.last.bend * (1 - ease(clamp(c.t / 0.25))), reach: c.last.reach * (1 - ease(clamp(c.t / 0.42))), lift: 0.5 - Math.sin(Math.asin(1 - 2 * e) / 3), k: c.last.k * (1 - ease(clamp(c.t / Math.max(0.25, T)))) };
+    }
+    this.t = clamp(this.t + (this.up ? dt : -dt * (air ? 20 : 0.7)), 0, LONG); if (this.t <= 0) return null;
+    const t = this.t, b = this.up ? t : t - 0.12 /* przy odkładaniu ciało schyla się przed deską */, up = clamp((t - 1.4) / 1.5); return (this.last = { step: OFF * (1 - clamp(t / 0.9)), bend: ease(clamp((b - 0.6) / 0.6)) * (1 - ease(clamp((b - 1.5) / 0.75))), reach: ease(clamp((t - 0.75) / 0.6)), lift: up, k: ease(clamp((t - 0.7) / 0.5)) });
   }
 }
 // Tor deski w układzie postaci (x przód, z wzdłuż deski): od ziemi łukiem przed ciałem nad głowę, w drugiej połowie obrót kółkami do góry.

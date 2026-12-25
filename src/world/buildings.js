@@ -137,7 +137,7 @@ function addSolid(mb, b, tile) {
   if (steep) pitchedRoof(mb, rings[0], y1 + 0.02, steep.rise, steep.kind, roofCol, col, flat);
   detailRoof(mb, b, attic?.rings ?? rings, y1, col, { seed, tile, era, hand, steep, roof });
   mb.face = PLAIN;
-  if (y0 > 0) polygon(mb, earcut, rings, y0, roofCol, flat, true);
+  if (y0 > 0) polygon(mb, earcut, rings, y0, y0 > 2.5 && b.s === 0 ? roofCol.clone().lerp(new THREE.Color('#9b9c9a'), 0.6) : roofCol, flat, true); // nadwieszone szklane piętra mają od spodu jasną okładzinę, nie kolor ścian
   if (b.k && y0 > 1) posts(mb, rings[0], y0, roofCol, flat);
 }
 
@@ -181,7 +181,9 @@ const MIX = { // progi losowania kolejnych materiałów
   [ERA.BLOCK]: [[0.85, ROOF.FELT], [1, ROOF.GRAVEL]], [ERA.NEW]: [[0.35, ROOF.GRAVEL], [0.6, ROOF.GREEN], [1, ROOF.FELT]], [ERA.OFFICE]: [[0.4, ROOF.GRAVEL], [0.75, ROOF.SLAB], [0.85, ROOF.GREEN], [1, ROOF.FELT]],
   [ERA.UTILITY]: [[0.7, ROOF.FELT], [1, ROOF.SHEET]], 0: [[0.35, ROOF.GRAVEL], [0.72, ROOF.SLAB], [0.8, ROOF.GREEN], [1, ROOF.FELT]] };
 function roofFinish(b, plain, era, seed, rings, wallCol) {
-  if (!plain) return { kind: 0, face: PLAIN, col: calm(b.rc !== undefined ? new THREE.Color(b.rc) : wallCol.clone().lerp(new THREE.Color('#6f7072'), 0.6)) };
+  // Płaskie dachy budynków modelowanych ręcznie też mają papę albo żwir; gładka płyta wyglądała z góry jak makieta.
+  const wide = !plain && !b.k && !b.rs && !b.loft && b.s >= -1 && b.y1 > 600 && Math.abs(signedArea(rings[0])) > (b.s < 0 ? 300 : 90), along = () => { let e = 0, best = 0; rings[0].forEach((p, i) => { const q = rings[0][(i + 1) % rings[0].length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L > best) { best = L; e = Math.atan2(q[1] - p[1], q[0] - p[0]); } }); return e; }, turn = wide ? along() : 0;
+  if (!plain) return { kind: 0, face: wide ? [SURFACE + (hash(b.id) < 0.33 ? ROOF.GRAVEL : ROOF.FELT), turn, 0, 0] : PLAIN, a: turn, col: calm(b.rc !== undefined ? new THREE.Color(b.rc) : wallCol.clone().lerp(new THREE.Color('#6f7072'), 0.6)) };
   let e = 0, best = 0; rings[0].forEach((p, i) => { const q = rings[0][(i + 1) % rings[0].length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L > best) { best = L; e = Math.atan2(q[1] - p[1], q[0] - p[0]); } });
   const own = hash(b.id), low = b.rs && b.rs !== 'd' ? (rnd(seed, 7) > 0.5 ? ROOF.TILES : ROOF.SHEET) : b.rs ? ROOF.COPPER : 0;
   let kind = b.rm ?? (low || MIX[era].find(([t]) => rnd(own, 6) <= t)[1]);

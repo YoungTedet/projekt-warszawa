@@ -5,7 +5,7 @@ import { SLOT } from './body.js';
 import { clipOf } from './chody.js';
 
 // Rzeczy wypuszczone z ręki przy odskoku: kubek zostaje na chodniku z plamą kawy, telefon właściciel podnosi (ruch `pick`).
-const HAND = { phone: [SLOT.phone], cup: [SLOT.cup, SLOT.ice] }, MAX = 12, STAYS = 40, G = 9.81;
+const HAND = { phone: [SLOT.phone], cup: [SLOT.cup, SLOT.ice, SLOT.glass] }, MAX = 12, STAYS = 40, G = 9.81;
 const C = (g, h) => paint(g, ...new THREE.Color(h).toArray());
 export class Dropped {
   constructor(scene) {
@@ -19,10 +19,10 @@ export class Dropped {
   let(a, what, floor, L) {
     const c = Math.cos(a.ang), s = Math.sin(a.ang), k = a.tall, u = 0.36 * k, v = 0.42 * k, f = ((a.shift % 1) + 1) % 1, C1 = Math.cos(L.ang1), S1 = Math.sin(L.ang1), far = what === 'cup' ? 0.75 + 0.4 * f : 0.40, side = what === 'cup' ? 0.45 : 0.2, x = a.x + c * u - s * v, z = a.z + s * u + c * v, T = (1.1 + Math.sqrt(1.21 + 2 * G * 1.24 * k)) / G; if (this.list.length >= MAX) this.list.shift();
     this.list.push({ what, x, z, y: a.y + 1.25 * k, vx: (L.x1 + (C1 * far - S1 * side) * k - x) / T, vz: (L.z1 + (S1 * far + C1 * side) * k - z) / T, vy: 1.1, spin: 5 + 4 * f, roll: 0, yaw: f * 6.28, floor, t: 0, by: a });
-    this.hide(a, what); a.lost = what; if (what === 'cup') { a.clip = clipOf('zwykły', a.woman); a.p.carry = null; }
+    this.hide(a, what); a.lost = what; if (what === 'phone' && a.p) a.p.zgubil = true; if (what === 'cup') { a.clip = clipOf('zwykły', a.woman); a.p.carry = null; }
   }
   hide(a, what) { a.had = a.who; this.pool.rzeczy(a, new Set([...a.who.slots].filter((q) => !HAND[what].includes(q)))); }
-  back(a) { this.pool.dress(a, a.had); a.had = null; a.lost = null; this.list = this.list.filter((q) => q.by !== a || q.what !== 'phone'); }
+  back(a) { this.pool.dress(a, a.had); a.had = null; a.lost = null; if (a.p) a.p.zgubil = false; this.list = this.list.filter((q) => q.by !== a || q.what !== 'phone'); }
   update(dt) {
     if (!this.list.length && !this.cup.count && !this.phone.count) return; const n = { cup: 0, phone: 0 }, o = this.o; let m = 0; this.list = this.list.filter((q) => (q.t += dt) < STAYS);
     for (const q of this.list) {

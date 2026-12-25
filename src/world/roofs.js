@@ -8,13 +8,13 @@ const face = (k, a = 0) => [SURFACE + k, a, 0, 0], M_BRICK = 9, M_LOUVRE = 10, M
 
 // Krawędź dachu (attyka albo obróbka blacharska) oraz kominy, świetliki, wyłazy, wentylacja, klimatyzacja i anteny. Tylko bryły z OSM; landmarki modelujemy ręcznie.
 export function detailRoof(mb, b, rings, y, wallCol, { seed, tile, era, hand, steep, roof }) {
-  if (!/^[wr]\d/.test(b.g) || b.k || b.rs || b.loft || b.s < 0 || y < (era === ERA.UTILITY ? 2.4 : 6)) return;
+  if (!/^[wr]\d/.test(b.g) || b.k || b.rs || b.loft || b.s < -1 || y < (era === ERA.UTILITY ? 2.4 : 6)) return;
   const area = Math.abs(signedArea(rings[0]));
-  if (area < 12) return;
+  if (area < 12 || (b.s < 0 && area < 300)) return;
   const old = era === ERA.TENEMENT, flat = [0, y, -1, seed], H = b.s === 0 ? 1.1 : era === ERA.UTILITY ? 0.18 : old ? 0.22 + ((seed * 31) % 1 > 0.7 ? 0.5 : 0) : era === ERA.MDM ? 0.9 : 0.6, T = old || era === ERA.UTILITY ? 0.22 : 0.35;
   const rim = old && H < 0.4 ? ZINC.clone().multiplyScalar(0.7) : wallCol.clone().multiplyScalar(0.92), lid = era && !hand ? ZINC.clone().multiplyScalar(0.62 + ((seed * 17) % 1) * 0.4) : rim;
   mb.face = face(M_FLAT);
-  for (const r of rings) {
+  if (b.s >= 0) for (const r of rings) { // gładkie bryły (zaplecza domów towarowych) mają własne krawędzie, dostają tylko urządzenia
     const n = r.length, normal = r.map((p, i) => { const q = r[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[1] - p[1]) / L, -(q[0] - p[0]) / L]; });
     const inner = r.map((p, i) => { const a = normal[(i + n - 1) % n], c = normal[i], k = Math.min(3, 1 / Math.max(0.2, 1 + a[0] * c[0] + a[1] * c[1])); return [p[0] - (a[0] + c[0]) * T * k, p[1] - (a[1] + c[1]) * T * k]; });
     r.forEach((p, i) => {

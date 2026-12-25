@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { BONE as B, J } from './rig.js';
+import { rekwizyty } from './rzeczy.js';
 
 // Siatki ciała, ubrań, fryzur i dodatków dla jednej płci. Wszystkie warianty są w jednej geometrii; shader zwija te, których dana osoba nie nosi.
-export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33, fringe: 34, open: 35, watch: 36, sack: 37, trolley: 38, vee: 39, side: 40, crop: 41, wrap: 42, hood: 43, belt: 44 };
-export const MAT = { skin: 0, head: 1, top: 2, bottom: 3, shoe: 4, hair: 5, bag: 6, dark: 7, second: 8, cap: 9, screen: 10, jacket: 11, cream: 12, wood: 13, cone: 14, lace: 15 };
+export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33, fringe: 34, open: 35, watch: 36, sack: 37, trolley: 38, vee: 39, side: 40, crop: 41, wrap: 42, hood: 43, belt: 44, cane: 45, book: 46, laptop: 47, glass: 48, can: 49, vegL: 50, vegR: 51, mat: 52, ballbag: 53, latte: 54, keys: 55, lapclosed: 56 };
+export const MAT = { skin: 0, head: 1, top: 2, bottom: 3, shoe: 4, hair: 5, bag: 6, dark: 7, second: 8, cap: 9, screen: 10, jacket: 11, cream: 12, wood: 13, cone: 14, lace: 15, lime: 16, green: 17, white: 18, pink: 19, drink: 20 };
 export const CHIN = 1.53;
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, G = (x, s) => Math.exp(-(x * x) / (2 * s * s));
@@ -292,6 +293,7 @@ export function buildBody(woman, q) {
     b.solid(lie(new THREE.CylinderGeometry(0.041, 0.03, 0.115, q ? 9 : 18)).translate(0.03, 0.805, zP - 0.047), { ...hd, slot: T.cup, mat: M.second }); b.solid(lie(new THREE.CylinderGeometry(0.0435, 0.0435, 0.012, q ? 9 : 18)).translate(0.092, 0.805, zP - 0.047), { ...hd, slot: T.cup, mat: M.dark });
     b.solid(lie(new THREE.CylinderGeometry(0.034, 0.024, 0.135, q ? 7 : 14)).translate(0.035, 0.805, zP - 0.043), { ...hd, slot: T.wrap, mat: M.cream }); b.solid(lie(new THREE.SphereGeometry(0.032, q ? 7 : 14, q ? 5 : 9).scale(1, 0.85, 0.8)).translate(0.108, 0.805, zP - 0.043), { ...hd, slot: T.wrap, mat: M.wood }); // kebab w papierze
     b.solid(lie(new THREE.CylinderGeometry(0.027, 0.005, 0.125, q ? 7 : 14)).translate(0.02, 0.8, zP - 0.034), { ...hd, slot: T.ice, mat: M.cone }); b.solid(new THREE.SphereGeometry(0.034, q ? 8 : 16, q ? 6 : 12).translate(0.1, 0.8, zP - 0.034), { ...hd, slot: T.ice, mat: M.cream });
+    rekwizyty(b, { T, M, B, q, fix, J });
     if (!woman) { // gitara: pudło w kształcie ósemki, gryf w lewo i w górę
       const g = { slot: T.guitar, bind: fix(B.spine) }, dir = [0, 0.33, -0.944], up = [0, 0.944, 0.33], O = [0.165, 1.05, 0.02], at = (u, v, x) => [O[0] + x, O[1] + dir[1] * u + up[1] * v, O[2] + dir[2] * u + up[2] * v], wd = (t) => 0.075 + 0.115 * G(t - 0.27, 0.2) + 0.078 * G(t - 0.78, 0.15), n = 14;
       const ring = (x, e) => Array.from({ length: n * 2 }, (_, i) => { const top = i < n, t = ((top ? i : 2 * n - 1 - i) + 0.5) / n, end = Math.sqrt(Math.max(0.02, 1 - (2 * t - 1) ** 6)); return at(-0.27 + 0.47 * t, (top ? 1 : -1) * wd(t) * end * e, x); });

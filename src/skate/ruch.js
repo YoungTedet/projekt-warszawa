@@ -89,6 +89,6 @@ export class Push {
       const B = [0.18 + 0.02 * Math.sin(g * Math.PI), (off * (1 - g) + 0.17 * Math.sin(Math.PI * g)) * (1 - ease(clamp((g - 0.72) / 0.28))), lerp(far, PACE.reach - strideOf(s.v), ease(clamp((g - 0.1) / 0.9))) + pull(g, s.v, total), 1.44, OFF * (1 - ease(clamp(g / 0.45))) + 0.45 * Math.sin(Math.PI * clamp(g / 0.6)) - 0.12 * Math.sin(Math.PI * clamp((g - 0.6) / 0.4))];
       ext = mix(driveAt(uR), mix(driveAt(2 + 0.9 * g), driveAt(1), ease(clamp((g - 0.35) / 0.65))), this.next); foot = mix(A, B, this.next); foot[1] += ext[4] * this.drive; foot[2] += ext[4] * this.drive * 0.5; deck = S(2.78, 0.22) * (1 - this.next); if (deck > 0.95) this.set += dt; yaw = lerp(0.88, 0.3, ease(clamp((this.set - 0.04) / 0.25))); // najpierw tylna stopa staje na desce, dopiero potem przednia obraca się w poprzek
     }
-    this.W = W; return { body, W, foot, deck, yaw, ext, m: 1 + (hash(this.n * 3.1) - 0.5) * 2, load: this.load = (this.load ?? 0) + (((this.end ? this.next * clamp((this.g - 0.7) / 0.2) : 1)) - (this.load ?? 0)) * Math.min(1, dt * 12), down: !this.end && this.t >= lead, next: this.next };
+    this.W = W; return { body, W, foot, deck, yaw, ext, lead: this.end || this.chain ? 1 : this.t / lead, m: 1 + (hash(this.n * 3.1) - 0.5) * 2, load: this.load = (this.load ?? 0) + (((this.end ? this.next * clamp((this.g - 0.7) / 0.2) : 1)) - (this.load ?? 0)) * Math.min(1, dt * 12), down: !this.end && this.t >= lead, next: this.next };
   }
 }

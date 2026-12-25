@@ -12,7 +12,7 @@ const FIXED = /^(lotus|lean|hug|lie|guitar|barista|ride|scoot|drive|car)/;
 export function leapPose(a, L, dt, t, at, rest, rate = 1, name = L.name) {
   const row = (c) => rowOf(c, t / (CLIPS[c].dur * rate) + a.shift);
   if (L.stage === 'go') {
-    if (a.saw !== name + L.x0) { a.saw = name + L.x0; a.from = a.mix > 0.5 ? a.rowB : a.rowA; } // ostatnia klatka sprzed skoku
+    if (a.saw !== name + L.x0 || a.sawL !== L) { a.saw = name + L.x0; a.sawL = L; a.from = a.mix > 0.5 ? a.rowB : a.rowA; } // ostatnia klatka sprzed skoku
     const c = CLIPS[name], k = Math.min(1, L.t / IN);
     if (!c) { a.rowA = a.from; a.rowB = row(rest); a.mix = ease(Math.min(1, L.t / OUT)); } else { const f = c.row + 0.5 + clamp(L.t / L.dur, 0, 1) * c.n; if (k < 1) { a.rowA = a.from; a.rowB = L.full > 0.5 || !c.low ? f : f + c.low; a.mix = k; } else { a.rowA = f; a.rowB = f + c.low; a.mix = c.low ? 1 - clamp(L.full, 0, 1) : 0; } }
     if (!L.back && !a.talk?.says) { a.open = Math.max(a.open ?? 0, 0.6 * clamp(1 - L.t / L.dur, 0, 1) + 0.1); a.brow = 1; }

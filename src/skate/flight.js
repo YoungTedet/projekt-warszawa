@@ -37,7 +37,7 @@ export function flightOf(s, g, floor) {
 export function footwork(type, a) {
   const F = FLIPS[type], rolls = F.axis === 'roll', heel = rolls && F.dir < 0, turn = rolls ? F.spin : F.dir * (F.period > 4 ? 2 : 1), big = Math.abs(turn) > 1.5, hard = rolls && !heel && F.spin < 0; // turn: w którą stronę ucieka ogon i jak mocno
   const kick = rolls ? Math.sin(clamp(a / 0.42) * Math.PI) * (big ? 0.72 : 1) : 0, hang = ease(clamp((a - 0.14) / 0.26)) * (1 - ease(clamp((a - 0.62) / 0.38))), scoop = Math.sin(clamp(a / 0.5) * Math.PI) * Math.sign(turn) * Math.min(1, Math.abs(turn) * 0.45 + 0.25) * (turn ? 1 : 0);
-  const back = rolls ? [0.03, 0.15, 0.85, 0.97] : [0.02, 0.14, 0.8, 0.96], cross = rolls && F.dir * F.spin < 0, front = cross ? [0.01, 0.09, 0.89, 1] : rolls ? [0.05, 0.16, 0.89, 1] : [0.06, 0.2, 0.86, 1], on = ([p, q, r, t]) => 1 - ease(clamp((a - p) / (q - p))) * (1 - ease(clamp((a - r) / (t - r))));
+  const back = rolls ? [0.03, 0.26, 0.85, 0.97] : [0.02, 0.14, 0.8, 0.96], cross = rolls && F.dir * F.spin < 0, front = cross ? [0.01, 0.09, 0.89, 1] : rolls ? [0.05, 0.16, 0.89, 1] : [0.06, 0.2, 0.86, 1], on = ([p, q, r, t]) => 1 - ease(clamp((a - p) / (q - p))) * (1 - ease(clamp((a - r) / (t - r))));
   const skip = cross ? (heel ? 0.1 : 0.06) * Math.sin(clamp(a / 0.34) * Math.PI) : 0; // nos idzie w górę prosto pod stopą, więc ta najpierw przed nim ucieka
   const side = hard ? -0.13 : heel ? 0.27 : -0.24, wide = hard ? 0.05 * hang : 0; // kickflip: stopa zjeżdża z krawędzi od pięt, heelflip: pięta wychodzi przed palce, hardflip: kopnięcie prosto do przodu, nogi szeroko
   return {

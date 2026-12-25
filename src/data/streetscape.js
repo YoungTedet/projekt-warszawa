@@ -162,8 +162,10 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
   }
   for (const r of roads) {
     if (r.m) continue;
-    let carry = 9 + 20 * hash(...r.p[0]); const lanes = Math.max(1, r.l || (r.o ? 1 : 2)), lane = Math.floor(hash(...r.p[0], 5) * lanes);
-    for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], [ux, uz] = dir(a, r.p[i]), L = dist(a, r.p[i]); for (; carry < L; carry += 37) { const o = -r.h + (2 * r.h * (lane + 0.5)) / lanes + 0.25, x = a[0] + ux * carry - uz * o, z = a[1] + uz * carry + ux * o; if (inBox(x, z)) cover(COVER.MANHOLE, x, z, Math.atan2(uz, ux)); } carry -= L; }
+    let carry = 9 + 20 * hash(...r.p[0]); const lanes = Math.max(1, r.l || (r.o ? 1 : 2));
+    for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], [ux, uz] = dir(a, r.p[i]), L = dist(a, r.p[i]); for (; carry < L; carry += 16 + 22 * hash(a[0] + carry, a[1], 6)) { // studzienki w nierównych odstępach i na różnych pasach, przy części z nich mały zawór wodociągowy
+      const h = hash(a[0], a[1] + carry, 7), lane = Math.floor(h * lanes), o = -r.h + (2 * r.h * (lane + 0.5)) / lanes + 0.25 + 0.5 * (hash(a[0] - carry, a[1], 8) - 0.5), at = (s, t) => [a[0] + ux * (carry + s) - uz * (o + t), a[1] + uz * (carry + s) + ux * (o + t)], p = at(0, 0), v = at(1.7, h > 0.5 ? 0.6 : -0.6);
+      if (inBox(...p)) cover(COVER.MANHOLE, ...p, Math.atan2(uz, ux)); if ((h * 7.3) % 1 < 0.4 && inBox(...v)) cover(COVER.VALVE, ...v, Math.atan2(uz, ux)); } carry -= L; }
   }
 
   // ---------- 6a. tory: zwrotnice, odwodnienia i torowisko z rozchodnikiem ----------

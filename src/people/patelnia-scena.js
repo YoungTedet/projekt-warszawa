@@ -3,6 +3,7 @@
 import { FRAME, DEPTH, toWorld } from '../landmarks/patelnia.js';
 
 const TURN = (FRAME.angle * Math.PI) / 180;
+export const OBROT = TURN;
 export const Y = -DEPTH;
 // Układ przy murze: p wzdłuż niego, q w stronę placu. `to(p, q, P, Q)` = kąt patrzenia z (p, q) na (P, Q); `ang(k)`: 0 = plecami do muru.
 const wall = (o, t) => { const L = Math.hypot(...t), T = [t[0] / L, t[1] / L], N = [T[1], -T[0]], a = Math.atan2(N[1], N[0]), ang = (k = 0) => a + k; return { uv: (p, q) => [o[0] + T[0] * p + N[0] * q, o[1] + T[1] * p + N[1] * q], ang, to: (p, q, P, Q) => ang(Math.atan2(P - p, Q - q)) }; };

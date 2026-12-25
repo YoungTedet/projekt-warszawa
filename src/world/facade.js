@@ -301,6 +301,11 @@ const COMMON = `
     if (vWNor.y < 0.985) { vec2 d = normalize(vWNor.xz); P = vec2(dot(vWPos.xz, vec2(-d.y, d.x)), dot(vWPos.xz, d) / max(vWNor.y, 0.2)); }
     float w = max(fwidth(P.x), fwidth(P.y)), fine = 1. - smoothstep(0.04, 0.20, w), mid = 1. - smoothstep(0.3, 1.4, w), big = nFbm(P * 0.13 + s * 71.);
     if (texNear(w)) { int l = m < 1.5 || m > 4.5 && m < 5.5 ? ${TEX.papa} : m > 5.5 && m < 6.5 ? ${TEX.trawa} : m > 7.5 && m < 8.5 ? ${TEX.beton} : -1; if (l >= 0) texWall(col, l, vec2(P.x, -P.y), w, 0.7, 1.2); }
+    if (m < 1.5 || m > 4.5 && m < 5.5 || m > 7.5 && m < 8.5) { // płaski dach z daleka: zastoiny wody, zacieki i większe naprawy; wzory po kilka metrów, więc zostają widoczne z lotu
+      float far = 1. - smoothstep(1.6, 5., w), run = far > 0. ? nVal(P * vec2(0.42, 0.05) + s * 19.) : 0.5; // tylko jeden tani szum: dachy zajmują z lotu pół ekranu
+      col *= mix(1., 0.70 + 0.60 * big, far); col = mix(col, col * vec3(0.60, 0.58, 0.55), smoothstep(0.58, 0.85, run) * 0.6 * far);
+      vec2 pc = floor(P / vec2(11., 7.)), pl = fract(P / vec2(11., 7.)) * vec2(11., 7.) - 1.; float ph = nHash(pc + s * 23.); if (ph > 0.74) col *= mix(1., ph > 0.87 ? 1.26 : 0.72, band(pl.x, 0., 3. + ph * 5., w) * band(pl.y, 0., 2.4 + fract(ph * 9.) * 2.6, w) * far);
+    }
     if (m < 1.5) { // papa: pasy metrowej szerokości, zakłady, łaty i ślady po kałużach
       float row = floor(P.y), off = nHash(vec2(row, s * 50.)) * 7.; vec2 roll = vec2(floor((P.x + off) / 7.5), row); float fy = fract(P.y), fx = fract((P.x + off) / 7.5) * 7.5;
       col *= 1. + (nHash(roll + s * 9.) - 0.5) * 0.24 * mid; col *= 1. - 0.32 * fine * max(1. - smoothstep(0.015, 0.05, fy), 1. - smoothstep(0.015, 0.05, fx)); col *= 1. + 0.16 * mid * band(fy, 0.05, 0.16, w);

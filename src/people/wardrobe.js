@@ -75,8 +75,8 @@ export function person(seed, opt = {}) {
   return P;
 }
 
-const bitsOf = (slots) => { const o = [0, 0, 0]; for (const s of slots) o[s >> 4] += 2 ** (s & 15); return o; };
+const bitsOf = (slots) => { const o = [0, 0, 0, 0]; for (const s of slots) o[s >> 4] += 2 ** (s & 15); return o; };
 export function writeLook(tex, row, { slots, look: L }) {
   const far = new Set(slots); if (far.delete(S.shirt)) far.add(L.flags & 1 ? S.tee : S.jacket); if (far.delete(S.tank)) far.add(S.tee); for (const k of [S.curly, S.side, S.crop]) if (far.delete(k)) far.add(S.short); if (far.delete(S.hat)) far.add(S.cap); for (const s of [S.bust, S.collar]) far.delete(s);
-  const a = bitsOf(slots), b = bitsOf(far); tex.image.data.set([...L.top, L.pat, ...L.bottom, L.denim, ...L.skin, L.beard, ...L.hair, L.paint, ...L.bag, L.girth, ...L.shoes, L.head, ...L.second, L.seed, ...L.cap, L.age, a[0], a[1], b[0], b[1], ...L.jacket, L.lips, a[2], b[2], L.flags, L.recede, L.cut, L.length, L.belly ?? 0, L.volume, ...L.figure], row * LOOK_W * 4); tex.needsUpdate = true;
+  const a = bitsOf(slots), b = bitsOf(far); tex.image.data.set([...L.top, L.pat, ...L.bottom, L.denim, ...L.skin, L.beard, ...L.hair, L.paint, ...L.bag, L.girth, ...L.shoes, L.head, ...L.second, L.seed, ...L.cap, L.age, a[0], a[1], b[0], b[1], ...L.jacket, L.lips, a[2], b[2], L.flags, L.recede, L.cut, L.length, L.belly ?? 0, L.volume, ...L.figure, a[3], b[3], 0, 0], row * LOOK_W * 4); tex.needsUpdate = true;
 }

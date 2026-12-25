@@ -7,7 +7,7 @@ import { worldUniforms } from '../world/shared.js';
 import { dopisz, Nagrania, PARTIA } from './nagrania.js';
 
 // Materiał postaci: kości z tekstury klatek, wygląd osoby z tekstury `tLook`, twarz i wzory tkanin liczone w shaderze.
-export const LOOK_W = 13, MAX_PEOPLE = 1024;
+export const LOOK_W = 14, MAX_PEOPLE = 1024;
 const baked = bakeClips();
 export const CLIPS = baked.CLIPS, COLS = dopisz(CLIPS, baked.height); // nagrania (nagrania.js) leżą w dalszych kolumnach tekstury
 export const rowOf = (clip, f) => { const c = CLIPS[clip]; return c.row + 0.5 + (f - Math.floor(f)) * c.n; };
@@ -28,8 +28,8 @@ const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying v
   vec3 human(vec3 p, vec3 n, float shade){
     vFace = vec3(0.);
     vIn = mod(iFx.x, 4.); if (shade > 0.5 && vIn > 0.5) { sN = n; return vec3(0.); } // kto siedzi w pojeździe, nie rzuca własnego cienia
-    vec4 m = look(8); float slot = aSkin.w, bits0 = ${far ? 'm.z' : 'm.x'}, bits = slot < 15.5 ? ${far ? 'm.z' : 'm.x'} : slot < 31.5 ? ${far ? 'm.w' : 'm.y'} : look(10).${far ? 'y' : 'x'}; if (((uint(bits + 0.5) >> uint(mod(slot + 0.5, 16.))) & 1u) == 0u) { sN = n; return vec3(0.); }
-    if (aMat.x > 14.5 && (uint(look(10).z + 0.5) & 6u) != 0u) { sN = n; return vec3(0.); } // sandały i buty bez sznurówek
+    vec4 m = look(8); float slot = aSkin.w, bits0 = ${far ? 'm.z' : 'm.x'}, bits = slot < 15.5 ? ${far ? 'm.z' : 'm.x'} : slot < 31.5 ? ${far ? 'm.w' : 'm.y'} : slot < 47.5 ? look(10).${far ? 'y' : 'x'} : look(13).${far ? 'y' : 'x'}; if (((uint(bits + 0.5) >> uint(mod(slot + 0.5, 16.))) & 1u) == 0u) { sN = n; return vec3(0.); }
+    if (aMat.x > 14.5 && aMat.x < 15.5 && (uint(look(10).z + 0.5) & 6u) != 0u) { sN = n; return vec3(0.); } // sandały i buty bez sznurówek
     float girth = look(4).a - 1., hs = look(5).a; vec4 sec = look(6), cut = look(11), fig = look(12); uint flag = uint(look(10).z + 0.5);
     bool men = (slot > 10.5 && slot < 11.5) || slot > 39.5; if ((men || (slot > 11.5 && slot < 12.5)) && p.y > ${F(CHIN + 0.08)}) { float up = smoothstep(${F(CHIN + 0.165)}, ${F(CHIN + 0.21)}, p.y) * smoothstep(-0.05, 0.07, p.x); if (men) { p.y += (cut.w - 0.35) * 0.024 * up; p.x += (cut.w - 0.5) * 0.014 * up; p.z += (fract(cut.w * 7.) - 0.5) * 0.022 * up; } else { vec3 k = vec3(0.004, ${F(CHIN + 0.115)}, 0.); p = k + (p - k) * (1. + (cut.w - 0.45) * 0.32 * smoothstep(${F(CHIN + 0.08)}, ${F(CHIN + 0.13)}, p.y)); } } // objętość fryzury
     if (slot > 12.5 && slot < 15.5 && ((uint(m.${far ? 'w' : 'y'} + 0.5) & 6u) != 0u || (uint(look(10).${far ? 'y' : 'x'} + 0.5) & 1u) != 0u)) p.y = min(p.y, ${F(CHIN + 0.153)}); // długie włosy wychodzą spod ronda, nie przez kapelusz
@@ -78,7 +78,7 @@ const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying v
   }`;
 const PAINT = `
     vec4 sec = look(6); int mt = int(aMat.x + 0.5); vec4 c0 = look(mt == 0 || mt == 1 ? 2 : mt == 2 ? 0 : mt == 3 ? 1 : mt == 4 ? 5 : mt == 5 ? 3 : mt == 6 ? 4 : mt == 8 ? 6 : mt == 9 ? 7 : mt == 11 ? 9 : 2);
-    vec3 col = mt == 7 ? vec3(0.018, 0.018, 0.02) : mt == 10 ? vec3(0.05, 0.07, 0.1) : mt == 12 ? vec3(0.86, 0.72, 0.58) : mt == 13 ? vec3(0.42, 0.2, 0.075) : mt == 14 ? vec3(0.62, 0.38, 0.17) : mt == 15 ? mix(look(5).rgb * 1.25 + 0.05, vec3(0.74, 0.73, 0.70), step(0.35, fract(sec.a * 37.))) : c0.rgb;
+    vec3 col = mt == 7 ? vec3(0.018, 0.018, 0.02) : mt == 10 ? vec3(0.05, 0.07, 0.1) : mt == 12 ? vec3(0.86, 0.72, 0.58) : mt == 13 ? vec3(0.42, 0.2, 0.075) : mt == 14 ? vec3(0.62, 0.38, 0.17) : mt == 16 ? vec3(0.30, 0.42, 0.09) : mt == 17 ? vec3(0.07, 0.16, 0.04) : mt == 18 ? vec3(0.72, 0.72, 0.60) : mt == 19 ? vec3(0.78, 0.25, 0.36) : mt == 20 ? (fract(sec.a * 53.) < 0.5 ? vec3(0.33, 0.46, 0.14) : vec3(0.23, 0.11, 0.045)) /* matcha albo mrożona kawa */ : mt == 15 ? mix(look(5).rgb * 1.25 + 0.05, vec3(0.74, 0.73, 0.70), step(0.35, fract(sec.a * 37.))) : c0.rgb;
     vCol = vec4(col, aMat.x); vec4 hair = look(3); vSec = vec4(mt == 1 || mt == 5 ? hair.rgb : mt == 11 || mt == 2 ? sec.rgb : mt == 4 ? look(2).rgb : look(5).rgb, mt == 1 ? hair.a : mt == 2 ? look(0).a : mt == 3 ? look(1).a : 0.); vBind = vec4(position, aMat.y); vMisc = vec4(look(2).a, look(7).a, sec.a, look(9).a); vPlus = vec4(look(10).zw, look(11).w, aSkin.w); vHair = aUv; vSkin = look(2).rgb;
     { float ax = abs(aMat.y), y = position.y, az = abs(position.z), d = (position.z - aMat.y) * sign(aMat.y); vAo = 1.; bool cloth = mt == 2 || mt == 3 || mt == 11; // stałe cienie tam, gdzie ciało zasłania samo siebie: pachy, wewnętrzna strona rąk i ud, pod brzegiem ubrania, pod brodą
       if (mt == 0 || cloth) {

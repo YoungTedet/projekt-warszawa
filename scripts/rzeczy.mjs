@@ -1,0 +1,31 @@
+// Gotowe modele rzeczy trzymanych przez ludzi → src/people/rzeczy-dane.js (małe tablice liczb, bez plików do pobrania).
+//   node scripts/rzeczy.mjs info | [katalog z src]     źródła i licencje: docs/ruch-zrodla.md
+// Pliki .glb leżą poza gitem w robocze/zachowania/rzeczy: laptop – Kenney (CC0), otwarta książka – Quaternius (CC0), oba z poly.pizza.
+import { readFileSync, writeFileSync } from 'node:fs'; import { ksiazkaWDloni, laptopNaUdach } from './ruch-sceny.mjs';
+const ROOT = new URL('../', import.meta.url).pathname, OUT = (process.argv[2] ?? ROOT).replace(/\/?$/, '/');
+const mul = (a, b) => { const o = Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
+const local = (n) => { if (n.matrix) return n.matrix; const [x, y, z, w] = n.rotation ?? [0, 0, 0, 1], [a, b, c] = n.scale ?? [1, 1, 1], t = n.translation ?? [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * a, 2 * (x * y + z * w) * a, 2 * (x * z - y * w) * a, 0, 2 * (x * y - z * w) * b, (1 - 2 * (x * x + z * z)) * b, 2 * (y * z + x * w) * b, 0, 2 * (x * z + y * w) * c, 2 * (y * z - x * w) * c, (1 - 2 * (x * x + y * y)) * c, 0, ...t, 1]; };
+export function mesh(file) {
+  const b = readFileSync(file), n = b.readUInt32LE(12), g = JSON.parse(b.subarray(20, 20 + n)), B = b.subarray(28 + n), parts = {};
+  const read = (k) => { const a = g.accessors[k], v = g.bufferViews[a.bufferView], c = { SCALAR: 1, VEC3: 3 }[a.type], w = { 5126: 4, 5125: 4, 5123: 2, 5121: 1 }[a.componentType], s = v.byteStride ?? c * w, o = (v.byteOffset ?? 0) + (a.byteOffset ?? 0), get = { 5126: 'readFloatLE', 5125: 'readUInt32LE', 5123: 'readUInt16LE', 5121: 'readUInt8' }[a.componentType]; return Array.from({ length: a.count }, (_, i) => Array.from({ length: c }, (_, j) => B[get](o + i * s + j * w))); };
+  const walk = (i, M) => { const q = g.nodes[i], W = mul(M, local(q)); if (q.mesh != null) for (const p of g.meshes[q.mesh].primitives) { const name = g.materials[p.material].name, P = read(p.attributes.POSITION).map(([x, y, z]) => [0, 1, 2].map((r) => W[r] * x + W[4 + r] * y + W[8 + r] * z + W[12 + r])), I = p.indices != null ? read(p.indices).map((v) => v[0]) : P.map((_, k) => k), T = (parts[name] ??= []); for (let k = 0; k < I.length; k += 3) T.push([P[I[k]], P[I[k + 1]], P[I[k + 2]]]); } for (const c of q.children ?? []) walk(c, W); };
+  for (const r of g.scenes[g.scene ?? 0].nodes) walk(r, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); return parts;
+}
+const box = (parts) => { const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (const T of Object.values(parts)) for (const t of T) for (const p of t) p.forEach((v, k) => { a[k] = Math.min(a[k], v); b[k] = Math.max(b[k], v); }); return [a, b]; };
+const SRC = `${ROOT}robocze/zachowania/rzeczy/`;
+if (process.argv[2] === 'info') for (const f of ['GnbwSUiVty', 'JEDMpG0UIR']) { const p = mesh(`${SRC}${f}.glb`); console.log(f, box(p).map((v) => v.map((x) => +x.toFixed(3))), Object.entries(p).map(([k, T]) => [k, T.length, ...box({ k: T }).map((v) => v.map((x) => +x.toFixed(3)).join(' '))])); }
+else {
+  // Książka: grzbiet wzdłuż strony, 30 cm po otwarciu, środek w połowie grubości. Laptop: 32 cm, ekran od siedzącego.
+  const K = 0.30 / 0.872, W = 0.32 / 0.264, zapis = (parts, map, put) => Object.entries(parts).map(([k, T]) => [map[k], T.flatMap((t) => t.flatMap((p) => put(p).map((v) => Math.round(v * 10000))))]);
+  const book = zapis(mesh(`${SRC}JEDMpG0UIR.glb`), { Beige: 'cream', DarkRed: 'bag' }, ([x, y, z]) => ksiazkaWDloni([-z * K * 0.9, y * K, x * K])); // góra strony = −z modelu
+  const top = zapis(mesh(`${SRC}GnbwSUiVty.glb`), { metalDark: 'dark', metal: 'screen', metalMedium: 'dark' }, ([x, y, z]) => laptopNaUdach([z * W, y * W, -(x + 0.132) * W]));
+  // Na stolik: początek na środku przedniej krawędzi. Wieko: od dołu (z 0,16; y 0,013) do góry (z 0,24; y 0,162) w modelu.
+  const stol = zapis(mesh(`${SRC}GnbwSUiVty.glb`), { metalDark: 'dark', metal: 'screen', metalMedium: 'dark' }, ([x, y, z]) => [z * W, y * W, -(x + 0.132) * W]), g = [0.24 - 0.176, 0.162 - 0.013], l = Math.hypot(...g), wieko = { od: [0.212 * W, 0.0875 * W, 0], w: [g[0] / l, g[1] / l, 0], n: [g[1] / l, -g[0] / l, 0] };
+  // Warzywa: podstawa w zerze, wysokość 1 (skalę nadaje rzeczy.js). Zerowe trójkąty odpadają.
+  const V = `${ROOT}robocze/zachowania/warzywa/`, warzywo = (f, map) => { const m = mesh(`${V}${f}.glb`), [a, b] = box(m), h = b[1] - a[1], x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2; return zapis(m, new Proxy(map, { get: (o, k) => o[k] ?? o.inne }), (p) => [(p[0] - x) / h, (p[1] - a[1]) / h, (p[2] - z) / h]); };
+  const warzywa = { por: warzywo('jnfaimryxs', { green: 'lime', greenDark: 'green', inne: 'white' }), kapusta: warzywo('6urnIRBhzr', { green: 'lime', inne: 'white' }), ananas: warzywo('VFFBOLXqB2', { yellow: 'wood', green: 'green', inne: 'wood' }), awokado: warzywo('ZUN3itcCyX', { inne: 'green' }) };
+  // Książka ze średniej odległości: pudełko w tym samym miejscu dłoni (okładka od spodu i z boków, kartki od góry).
+  const [lo, hi] = box({ k: Object.values(mesh(`${SRC}JEDMpG0UIR.glb`)).flat() }), rog = (i, j, k) => [[lo, hi][i][0], [lo, hi][j][1], [lo, hi][k][2]], Q = (a, b, c, d) => [[a, b, c], [a, c, d]], dol = [rog(0, 0, 0), rog(1, 0, 0), rog(1, 0, 1), rog(0, 0, 1)], gora = [rog(0, 1, 0), rog(1, 1, 0), rog(1, 1, 1), rog(0, 1, 1)];
+  const bookMala = zapis({ Beige: Q(gora[3], gora[2], gora[1], gora[0]), DarkRed: [...Q(...dol), ...[0, 1, 2, 3].flatMap((i) => Q(dol[i], gora[i], gora[(i + 1) % 4], dol[(i + 1) % 4]))] }, { Beige: 'cream', DarkRed: 'bag' }, ([x, y, z]) => ksiazkaWDloni([-z * K * 0.9, y * K, x * K]));
+  writeFileSync(`${OUT}src/people/rzeczy-dane.js`, `// Plik generowany: node scripts/rzeczy.mjs. Książka: Quaternius (CC0), laptop, por, kapusta i ananas: Kenney (CC0), awokado: Quaternius (CC0). [materiał, trójkąty x, y, z w 0,1 mm]\nexport const KSIAZKA = ${JSON.stringify(book)};\nexport const KSIAZKA_MALA = ${JSON.stringify(bookMala)};\nexport const LAPTOP = ${JSON.stringify(top)};\nexport const WARZYWA = ${JSON.stringify(warzywa)};\nexport const LAPTOP_STOL = ${JSON.stringify({ siatka: stol, wieko })};\n`); console.log('książka i laptop:', [book, top].map((q) => q.reduce((s, [, p]) => s + p.length / 9, 0)));
+}

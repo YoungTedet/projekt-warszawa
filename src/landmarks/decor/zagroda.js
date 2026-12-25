@@ -4,7 +4,8 @@ import earcut from 'earcut';
 import { NOISE } from '../../world/noise.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { Carver } from './rzezbiarz.js';
-import { FRAME, TERRACE, OUTLINE, SLAB, RAMPS, RAIL, PADS, BENCHES, DOMES, PITS, PIT_DEPTH, CANOPY, PERGOLA, MAT, PAVILION, KIOSK, FENCE } from '../../skate/zagroda.js';
+import { floodSpots } from '../../world/light.js';
+import { toWorld, FRAME, TERRACE, OUTLINE, SLAB, RAMPS, RAIL, PADS, BENCHES, DOMES, PITS, PIT_DEPTH, CANOPY, PERGOLA, MAT, PAVILION, KIOSK, FENCE } from '../../skate/zagroda.js';
 
 const CONCRETE = 0xb3b1aa, EDGE = 0xa6a49d, SLATD = 0x62728f, POST = 0x9aa2ac, CLAD = 0x8f9193, CLADD = 0x474b53;
 const F = (v) => v.toFixed(3);
@@ -123,6 +124,11 @@ export function zagroda({ propMaterial, lampMaterial }) {
     for (let i = 0; i < G.bays; i++) for (let k = 0; k < 4; k++) { const u = a + (i + k / 4) * step, w = u + step / 4, y = sag(k / 4), z = G.v0 - 0.07; c.bar([u, y, z], [w, sag((k + 1) / 4), z], 0.012, 0x26282b);
       const q = u + step / 8, h = sag((k + 0.5) / 4); c.box(q - 0.014, q + 0.014, z - 0.014, z + 0.014, h - 0.05, h, 0x26282b); lm.lathe(q, z, [[0.012, h - 0.12], [0.034, h - 0.1], [0.036, h - 0.075], [0.016, h - 0.05]], 6, GLOW); }
     for (const [x, z] of [[1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]]) lm.box(CANOPY.u + x - 0.16, CANOPY.u + x + 0.16, CANOPY.v + z - 0.16, CANOPY.v + z + 0.16, CANOPY.h - 0.06, CANOPY.h - 0.03, GLOW, { bottom: true }); }
+  // Reflektory na wysięgnikach z istniejących słupków pergoli, skierowane na taras: bez nowych słupów na drodze deski.
+  { const G = PERGOLA, step = (T.u1 - T.u0 - 0.2) / G.bays, first = !floodSpots.length;
+    for (const i of [2, 6, 10, 14, 18]) { const u = T.u0 + 0.1 + i * step, z = G.v0, h = G.h + 1.15; c.box(u - 0.03, u + 0.03, z - 0.03, z + 0.03, G.h, h, POST); c.box(u - 0.2, u + 0.2, z - 0.16, z + 0.04, h, h + 0.24, 0x26282b, { bottom: true, top: 0x26282b });
+      c.face([[u - 0.17, h + 0.03, z - 0.165], [u + 0.17, h + 0.03, z - 0.165], [u + 0.17, h + 0.21, z - 0.165], [u - 0.17, h + 0.21, z - 0.165]], 0x26282b, [0, 0, -1]); lm.face([[u - 0.16, h + 0.04, z - 0.17], [u + 0.16, h + 0.04, z - 0.17], [u + 0.16, h + 0.2, z - 0.17], [u - 0.16, h + 0.2, z - 0.17]], GLOW, [0, 0, -1]);
+      if (first) { const [x, w] = toWorld(u, z - 1.2); floodSpots.push(x, h + 0.6, w, 27, 150); } } }
   // Okrągłe zadaszenie: ciemny dach, jasny otok, lustrzany spód; pod nim stolik do szachów i kosze.
   { const P = CANOPY, ring = (r, y) => Array.from({ length: 48 }, (_, i) => [P.u + Math.cos((i / 48) * TAU) * r, y, P.v + Math.sin((i / 48) * TAU) * r]), a = ring(P.r, P.h), b = ring(P.r, P.h + 0.3);
     c.face(b, 0x35353a, [0, 1, 0]); c.face(a, 0xa7adb4, [0, -1, 0]); for (let i = 0; i < 48; i++) { const j = (i + 1) % 48; c.face([a[i], a[j], b[j], b[i]], 0xb4b6b8, [a[i][0] - P.u, 0, a[i][2] - P.v]); }

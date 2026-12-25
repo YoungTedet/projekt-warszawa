@@ -34,25 +34,6 @@ Sprawdzone gotowe narzędzia: `BVHLoader` z three.js czyta te pliki, ale nie zas
 
 Wygaszanie różnicy zamiast sprężyn (inertialization): wzór na tłumienie krytyczne z `spring.h`, Daniel Holden, github.com/orangeduck/Motion-Matching, licencja MIT. Zapisany na nowo w `Springs.follow` w `src/skate/rider.js`; plików projektu nie dołączamy.
 
-Ręka sięgająca do deski w chwycie: tor najmniejszego szarpnięcia (minimum jerk), T. Flash i N. Hogan, „The coordination of arm movements”, Journal of Neuroscience 5 (1985). Bierzemy sam wzór.
-
-### Granice ludzkiego ruchu w testach
-
-`LIMITS` w `scripts/cialo.mjs` to największe wartości z 31 nagrań CMU: 15 z deskorolki (temat 134) i 16 żywych ruchów innych osób. Miary liczone są względem tułowia, a dla nóg względem bioder.
-
-| Miara | Granica |
-|---|---|
-| zgięcie łokcia | 148° |
-| ramię od zwisu | 126° |
-| dłoń za plecami | 0,41 m |
-| dłoń po drugiej stronie ciała | 0,10 m |
-| dłoń nad barkiem | 0,37 m |
-| prędkość dłoni i łokcia | 5,44 i 3,24 m/s |
-| przyspieszenie dłoni i łokcia | 91 i 69 m/s² |
-| prędkość kolana i stopy | 6,4 i 7,9 m/s |
-
-`ride-test.mjs` sprawdza każdą klatkę wszystkich ruchów z `scripts/cialo-proby.mjs` w obu ustawieniach. Jazda, skręt, hamowanie i skoki muszą się mieścić we wszystkich granicach. Dla pozostałych ruchów `KNOWN` to liczba ruchów, które jeszcze którąś przekraczają; wolno ją tylko zmniejszać. Granice zmienia się wyłącznie po nowym pomiarze nagrań.
-
 ## 100STYLE
 
 - Autorzy: Ian Mason, Sebastian Starke, Taku Komura. Strona: ianxmason.github.io/100style, pliki: zenodo.org/records/8127870. Licencja CC BY 4.0 (creativecommons.org/licenses/by/4.0), sprawdzona 24.12.2026 w opisie zbioru na Zenodo.
@@ -64,3 +45,12 @@ Ręka sięgająca do deski w chwycie: tor najmniejszego szarpnięcia (minimum je
 - Autor: Quaternius (quaternius.com). Licencja CC0, sprawdzona w `License.txt` w obu paczkach. Pobrane 25.12.2026 z opengameart.org (wersje Standard, 25 MB).
 - W grze: rozmowa z gestami na stojąco i na siedząco, telefon, siedzenie, kciuk w górę (klipy `q…`).
 - Paczka 1 ma inne nazwy kości, więc przed przeróbką zmieniliśmy je w kopii pliku GLB.
+
+## Scenki z przedmiotami i „typy z miasta”
+
+- Klipy `p…` w `scripts/ruch-spis.txt` (książka, laptop, laska, sznurowadło, torba, telefon, nagrywanie stroju, torby z warzywami, przeciskanie się) liczy `scripts/ruch-sceny.mjs`. Nogi i drobny ruch ciała pochodzą z nagrań CMU, a chód z laską ze 100STYLE. Ręce prowadzi przedmiot, bo otwartych nagrań takich czynności nie znaleźliśmy.
+- Modele przerabia `scripts/rzeczy.mjs`. Wszystkie są na licencji CC0, sprawdzonej 25.12.2026 na stronach poly.pizza:
+  - Kenney: laptop (poly.pizza/m/GnbwSUiVty), ananas (poly.pizza/m/VFFBOLXqB2),
+  - Quaternius: książka (poly.pizza/m/JEDMpG0UIR), awokado (poly.pizza/m/ZUN3itcCyX),
+  - por (poly.pizza/m/jnfaimryxs) i kapusta (poly.pizza/m/6urnIRBhzr).
+- Szklanka, puszka, mata, torba z piłką, klucze, laska i naklejki na laptopie są własne i nie mają marek.

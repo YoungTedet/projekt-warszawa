@@ -88,16 +88,22 @@ export const toneBack = (contrast) => {
 // ---------- słońce, niebo, odbicia, latarnie ----------
 C.lights_pars_begin += `
 uniform sampler2D kwOpen, kwBounce, kwLamp; float kwShare = 1.; // udział światła bezpośredniego w jasności piksela; trafia do alfy, bo zacienienie zakamarków (post.js) dotyczy tylko reszty
+float kwUnder = 0.; // ile punktu jest pod dachem (0…1), z kwOpenness
 float kwSky = 1.; // odsłonięcie nieba policzone przez kwAmbient, do użycia w odblaskach
 uniform vec4 kwBox, kwRight, kwUp, kwShade, kwSkyLight, kwGround, kwLampCol;
 float kwEdge(vec2 uv){ vec2 e = min(uv, 1. - uv); return smoothstep(0., 0.03, min(e.x, e.y)); }
+// Światło z boku pod dachem: ile z czterech stron w odległości 3,5 m jest już poza dachem. Przy krawędzi daszka jest jasno, przy witrynie ciemniej.
+float kwAside(vec2 uv, float y){ vec4 d = vec4(3.31, 1.14, -1.14, 3.31) * kwBox.zwzw; float a = 0.;
+  { vec4 t = textureLod(kwOpen, uv + d.xy, 0.); a += t.x * (1. - smoothstep(y + 0.6, y + 2.4, t.w)); } { vec4 t = textureLod(kwOpen, uv - d.xy, 0.); a += t.x * (1. - smoothstep(y + 0.6, y + 2.4, t.w)); }
+  { vec4 t = textureLod(kwOpen, uv + d.zw, 0.); a += t.x * (1. - smoothstep(y + 0.6, y + 2.4, t.w)); } { vec4 t = textureLod(kwOpen, uv - d.zw, 0.); a += t.x * (1. - smoothstep(y + 0.6, y + 2.4, t.w)); } return a * 0.25; }
 // Odsłonięcie nieba nad punktem: x, y, z – udział nieba na 0, 12 i 35 m, w – wysokość dachu w tym miejscu.
 float kwOpenness(vec3 p, vec3 n){
   vec2 uv = (p.xz + n.xz * 3.5 - kwBox.xy) * kwBox.zw; float e = kwEdge(uv); if (e <= 0.) return 1.;
   vec4 s = textureLod(kwOpen, uv, 0.); float o;
   if (s.w > 2. && p.y > s.w - 1.5) o = s.y;
   else o = p.y < 12. ? mix(s.x, s.y, p.y / 12.) : p.y < 35. ? mix(s.y, s.z, (p.y - 12.) / 23.) : mix(s.z, 1., smoothstep(35., 130., p.y));
-  o = max(o, s.w > 2. && s.w > p.y + 1.5 ? ${NEW_LOOK ? 'mix(0.40, 0.13, smoothstep(0.3, 0.9, -n.y))' : '0.12'} : 0.); // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
+  kwUnder = s.w > 2. && s.w > p.y + 1.5 ? 1. : 0.;
+  ${NEW_LOOK ? `if (kwUnder > 0.) { float side = 0.40, low = 1. - smoothstep(6., 11., s.w - p.y); if (low > 0.) side = mix(0.40, 0.17 + 0.85 * kwAside(uv, p.y), low); o = max(o, side * mix(1., 0.33, smoothstep(0.3, 0.9, -n.y))); }` : 'o = max(o, 0.12 * kwUnder);'} // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
   return mix(1., o / (1. - 0.55 * (1. - o)) * 0.94 + 0.06, e); // światło odbija się między ścianami kilka razy, więc wąska ulica nie jest czarna
 }
 // Światło pośrednie: niebo widoczne z punktu oraz ziemia i ściany oświetlone słońcem.
@@ -108,6 +114,7 @@ vec3 kwAmbient(vec3 p, vec3 n){
   vec2 uv = (p.xz + n.xz * 3.5 - kwBox.xy) * kwBox.zw; float e = kwEdge(uv); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), e);
   float az = dot(n.xz, kwSunDir.xz) * (1. - kwSunDir.w); vec3 sky = kwSkyLight.rgb * (1. + az * vec3(0.42, 0.26, 0.05)) * o * up, // niebo wokół słońca jest jaśniejsze i cieplejsze, więc bryły mają kształt także w cieniu
     ground = (kwSkyLight.rgb * o * kwSkyLight.w + kwGround.rgb * b.x * mix(0.85, 1.9, exp(-max(p.y, 0.) / 5.))) * (1. - up); // słoneczny chodnik rozjaśnia przede wszystkim dół ścian, spody markiz i podcienie
+  ${NEW_LOOK ? 'if (kwUnder > 0.) sky = mix(sky, dot(sky, vec3(0.33)) * (0.45 + 0.55 * kwGround.rgb / max(dot(kwGround.rgb, vec3(0.33)), 1e-3)), 0.75);' : ''} // pod daszek zagląda horyzont i słoneczny chodnik, a nie błękit z góry, więc cień jest tam cieplejszy
   sky *= 1. + 0.6 * smoothstep(0.35, 0.8, o) * max(n.y, 0.) * smoothstep(0.4, 0.7, kwSunDir.y) * (1. - kwSunDir.w); // przy wysokim słońcu otwarty plac w cieniu dostaje więcej nieba, zakamarki zostają ciemne
   float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
   return sky + ground + kwGround.rgb * vec3(1.45, 1.36, 1.20) * side;
@@ -121,10 +128,11 @@ vec3 kwFoliage(vec3 p){
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
-  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * ${NEW_LOOK ? '0.085' : '0.12'} * mix(exp(-max(p.y, 0.) / 20.), 1., 0.38 * (1. - max(n.y, 0.))) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy; wyżej łuna miasta, która świeci od dołu i z boku, więc widać ją na ścianach, a nie na dachach
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * ${NEW_LOOK ? '0.12' : '0.12'} * mix(exp(-max(p.y, 0.) / 20.), 1., 0.38 * (1. - max(n.y, 0.))) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy; wyżej łuna miasta, która świeci od dołu i z boku, więc widać ją na ścianach, a nie na dachach
   vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
   float gain = min((r2 + H * H) / (r2 + dy * dy), 3.2) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
+  stray += kwLampCol.rgb * s.x * 0.16 * max(-n.y, 0.) * exp(-max(p.y, 0.) / 14.) * kwSunDir.w; // spód nadwieszenia: światło odbite od oświetlonego chodnika
   return stray + kwLampCol.rgb * s.x * gain * (0.09 + 0.91 * max(dot(n, dir), 0.)) * kwSunDir.w;
 }
 ${UNDER_GLSL}`;
@@ -223,6 +231,8 @@ const LAMP_F = `varying vec2 w; varying vec4 vAt, vDir; ${HEAD.replace('varying 
 
 // Szklane hole wieżowców i hoteli: czwórki x, z, nx, nz dopisuje decor/skorki.js.
 export const hallSpots = [];
+// Reflektory bez własnej latarni (Zagroda): piątki x, y, z, zasięg, siła.
+export const floodSpots = [];
 // Materiał opraw (lampMaterial w furniture.js) poznajemy po shaderze, bo import stamtąd zamknąłby pętlę modułów.
 const GLOWING = new WeakMap(), glowing = (m) => { if (!m?.isMaterial) return false; let g = GLOWING.get(m); if (g === undefined) GLOWING.set(m, g = String(m.onBeforeCompile).includes('bool head = vColor.r > 2.')); return g; };
 
@@ -258,7 +268,7 @@ export class LightMaps {
       else if (o.isPoints && o.renderOrder === 6) { heads.push(o); k += at.position.count; }
       else if (o.isInstancedMesh && at.iShop) { shops.push(o); k += o.count; }
     });
-    k += hallSpots.length; const sign = `${solid.length}|${heads.length}|${shops.length}|${k}`; if (!solid.length) return;
+    k += hallSpots.length + floodSpots.length; const sign = `${solid.length}|${heads.length}|${shops.length}|${k}`; if (!solid.length) return;
     if (sign === this.sign) { this.calm++; return; } this.calm = 0;
     if (sign !== this.seen) { this.seen = sign; return; } // czekamy, aż przestanie przybywać
     this.sign = sign; if (!this.fitted) this.fit(solid);
@@ -281,9 +291,10 @@ export class LightMaps {
   }
   lamps(heads, shops, fixed = []) {
     const at = [], dir = [], M = new THREE.Matrix4();
-    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 36 : 21); dir.push(0, 0, 0, (y > 6 ? 430 : 120) * age); } }
+    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 42 : 23); dir.push(0, 0, 0, (y > 6 ? 540 : 145) * age); } }
     for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 11); dir.push(nx, nz, 1, 13); }
     for (let i = 0; i < hallSpots.length; i += 4) { const [x, z, nx, nz] = hallSpots.slice(i, i + 4); at.push(x + nx * 0.4, 2, z + nz * 0.4, 12); dir.push(nx, nz, 1, 9); }
+    for (let i = 0; i < floodSpots.length; i += 5) { at.push(...floodSpots.slice(i, i + 4)); dir.push(0, 0, 0, floodSpots[i + 4]); }
     // Oprawy landmarków (maszty placu, podcienie, wejścia): ich świecące wierzchołki łączymy w źródła co 2,6 m. Źródła leżą w siatce, bo przeglądanie wszystkich przy każdym wierzchołku zatrzymywało grę.
     const C = 2.6, cells = new Map(), key = (x, z) => Math.floor(x / C) * 100003 + Math.floor(z / C); let n = 0;
     const index = () => { for (; n < at.length; n += 4) if (dir[n + 2] !== 1) { const k = key(at[n], at[n + 2]); cells.get(k)?.push(n) ?? cells.set(k, [n]); } }; index();

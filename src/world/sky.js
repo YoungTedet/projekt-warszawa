@@ -18,9 +18,9 @@ export const TIMES = [
 ];
 // Nowy wygląd (look.js): ciepłe słońce, chłodny cień, mocniejszy kontrast.
 if (NEW_LOOK) Object.assign(TIMES[0], { az: 153, el: 39, sun: '#ffd6a0', sunI: 6.3, disk: 0.0052, sky: '#c4d3f2', skyI: 2.2, ev: 1.45, see: -1.85, tone: [1.48, 0.97], leaf: 1.9, lift: 2.2, low: '#bccde2', mid: '#6695cc', top: '#2b5d9f' });
-if (NEW_LOOK) { // Złota godzina: ciepłe jest tylko słońce, cień zostaje chłodny. Noc: granatowe niebo i chłodny półmrok między ciepłymi plamami lamp.
+if (NEW_LOOK) { // Złota godzina: ciepłe jest tylko słońce, cień zostaje chłodny. Noc: łuna miasta nad dachami, wyżej niebo prawie czarne i szarobrunatne (docs/referencje-swiatlo.md), chłodny półmrok między ciepłymi plamami lamp.
   Object.assign(TIMES[1], { sun: '#ffb678', sunI: 8.2, sky: '#b4c2e4', skyI: 1.75, tone: [1.42, 1.04, 0.15], leaf: 1, see: -2.2 });
-  Object.assign(TIMES[2], { sky: '#8a9ccc', skyI: 0.36, tone: [1.44, 1.06], leaf: 0.6, top: '#0a1024', mid: '#1c2542', low: '#4f4c5a', lit: '#4c4a58', dark: '#2a2e40' });
+  Object.assign(TIMES[2], { sky: '#98a0b8', skyI: 0.42, see: -2.72, tone: [1.40, 1.08], leaf: 0.8, top: '#0b0d16', mid: '#25252d', low: '#735c4c', glow: '#a88c78', glowI: 0.42, lit: '#63564f', dark: '#2f2c30' });
 }
 const GROUND_ALBEDO = 0.22, WALL_ALBEDO = 0.40, NEAR = 46;
 const SHADOWS = [[1024, 512], [2048, 1024], [3072, 2048], [4096, 3072], [6144, 4096]]; // boki map cieni [daleka, bliska] dla poziomów jakości; 0 = bez cieni

@@ -45,11 +45,49 @@ const CALM_SLABS = [
   ['.x, 0.70 * texOn()); // zacieki', '.x, 0.16 * texOn()); // zacieki'],
 ];
 const CALM_ASPHALT = [
-  ['vec3(0.775, 0.825, 0.905);', 'vec3(0.795, 0.825, 0.885);'],
+  ['vec3(0.775, 0.825, 0.905);', 'vec3(0.875, 0.905, 0.965);'],
   ['k *= 0.88 + 0.24 * big; k *= 0.94 + 0.12 * mid;', 'k *= 0.94 + 0.12 * big; k *= 0.97 + 0.06 * mid;'],
   ['(nVal(gp * 17.) - 0.5) * 0.24 * fade(17.) + (nVal(gp * 6.7) - 0.5) * 0.15 * fade(6.7) + (nVal(gp * 2.4) - 0.5) * 0.10 * fade(2.4)', '(nVal(gp * 17.) - 0.5) * 0.10 * fade(17.)'],
-  ['(rd.z > 0. ? 0.75 : 1.) * texOn())', '0.30 * texOn())'],
-  ['k *= 1. + (0.24 * rut * (0.45 + run) - 0.31 * mid2 *', 'k *= 1. + (0.12 * rut * (0.45 + run) - 0.17 * mid2 *'],
+  ['(rd.z > 0. ? 0.75 : 1.) * texOn())', '0.52 * texOn())'],
+  // Ślady używania (grudzień 2026): smuga oleju i gumy środkiem pasa, postrzępiona wzdłuż jazdy, więc ostra, a nie rozmyta.
+  ['k *= 1. + (0.24 * rut * (0.45 + run) - 0.31 * mid2 * (0.45 + 1.0 * nVal(vec2(q.x * 0.11, n * 9.1 + 4.)))) * across;',
+   `float fine9 = fade(9.), comb = fine9 > 0. ? nVal(vec2(q.x * 0.16, q.y * 13.)) * 0.6 + nVal(vec2(q.x * 0.55, q.y * 31.)) * 0.4 : 0.5, thick = nVal(vec2(q.x * 0.11, n * 9.1 + 4.));
+        k *= 1. + (0.13 * rut * (0.45 + run) - (0.13 + 0.40 * smoothstep(0.30, 0.72, mix(0.5, comb, fine9) * 0.55 + thick * 0.45)) * exp(-pow((v + (thick - 0.5) * 0.3) / 0.44, 2.))) * across;
+        { // ślady hamowania: dwa pasy gumy w rozstawie kół, z odciskiem bieżnika, na końcu mocniejsze
+          vec2 c = vec2(floor(q.x / 23.), n); float h = nHash(c + 91.3), a = 1. + 9. * nHash(c + 33.1), l = 3. + 8. * nHash(c + 47.9), t = (q.x - c.x * 23. - a) / l, y = v - (nHash(c + 13.7) - 0.5) * 0.9 - (h - 0.8) * 2.2 * t * t;
+          if (h > 0.5 && t > 0. && t < 1.02 && abs(y) < 1.1) { float tyre = crk(abs(y) - 0.74, 0.085, pq.y + 0.12 * pq.x) * smoothstep(0., 0.55, t) * smoothstep(1.02, 0.97, t); k *= 1. - 0.62 * tyre * (0.55 + 0.45 * mix(0.5, nVal(vec2(q.x * 1.3, q.y * 60.)), fade(60.))) * (y > 0. ? 1. : 0.35 + 0.65 * nHash(c + 3.3)); } }`],
+  ['k *= 1. - worn * (0.10 + 0.22 * mid2 *', 'k *= 1. - worn * (0.12 + 0.34 * mid2 *'],
+  ['+ 0.16 * side * (0.6', '+ 0.27 * side * (0.6'],
+  ['k *= 1. - 0.42 * worn * step(0.35,', 'k *= 1. - 0.55 * worn * step(0.30,'],
+  // Popękana, starsza masa częściej, a obok dużych łat drobne: po studzienkach i dziurach, z inną ziarnistością i zalaną krawędzią.
+  ['(rd.z > 0. ? -0.05 : rd.z < -0.5 ? -0.07 : 0.04)', '(rd.z > 0. ? -0.015 : rd.z < -0.5 ? -0.07 : 0.04)'],
+  ['float on = step(lane ? 0.70 : 0.84, h), in_', 'float on = step(lane ? 0.62 : 0.84, h), in_'],
+  ['{ // plamy oleju: krople', `if (lane) { // małe łaty: 0,4–1,3 m
+        vec2 g = vec2(q.x / 8.3, n), c = floor(g); float h = nHash(c + 131.7), a = nHash(c + 57.1), b = nHash(c + 83.3); vec2 d = abs(vec2((fract(g.x) - 0.25 - 0.5 * a) * 8.3, v - (b - 0.5) * lw * 0.55)) - vec2(0.22 + 0.45 * b, 0.20 + 0.34 * a); if (h > 0.80 && max(d.x, d.y) < 0.08 + 2. * px) { float e = max(d.x, d.y) + (nVal(gp * 7.) - 0.5) * 0.05;
+        float in_ = 1. - smoothstep(-px, px, e); k *= 1. + in_ * (h > 0.95 ? 0.20 : -0.30) * fade(0.9); k *= 1. + in_ * (nVal(gp * 29.) - 0.5) * 0.5 * fade(29.); k *= 1. - 0.45 * crk(e, 0.018, d.x > d.y ? pq.x : pq.y); }
+      }
+      if (lane && rd.z - abs(rd.y) < 1.65) { // kurz i piasek zmiecione kołami na skraj jezdni
+        float d = rd.z - abs(rd.y), sand = smoothstep(1.15, 0.05, d + (nVal(gp * 1.3) - 0.5) * 0.9) * (0.35 + 0.65 * nVal(vec2(q.x * 0.13, 7.))); sand *= mix(0.5, smoothstep(0.25, 0.75, nVal(gp * 23.) * 0.6 + nVal(gp * 71.) * 0.4), fade(23.));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.185, 0.165, 0.135), 0.55 * sand);
+      }
+      { // plamy oleju: krople`],
+];
+// Rynsztok: pas piachu ciągły zamiast kępek, w nim suche liście i śmieci; z daleka zostaje ich średnia barwa, więc nic nie znika skokiem.
+const CALM_GUTTER = [
+  ['min(0.05 + 0.50 * smoothstep(0.34, 0.74, heap) * (0.30 + 1.3 * edge), 0.70)', 'min(0.10 + 0.62 * smoothstep(0.26, 0.66, heap) * (0.35 + 1.2 * edge), 0.74)'],
+  ['litter(gp, 8.0, 0.62 * smoothstep(0.42, 0.62, heap) * smoothstep(0.62, 0.10, rd.y), lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc / max(k, 0.3), l); l = butt(gp, 3.1, 0.30, lc);',
+   'litter(gp, 9.0, 0.80 * smoothstep(0.34, 0.58, heap) * smoothstep(0.70, 0.12, rd.y), lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc * 1.7 / max(k, 0.3), l); float pile = 0.80 * smoothstep(0.34, 0.58, heap) * smoothstep(0.70, 0.12, rd.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.185, 0.075), 0.45 * pile * (1. - fade(13.))); l = litter(gp + 37., 5.3, 0.6 * pile, lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc * 1.5 / max(k, 0.3), l); l = butt(gp, 3.1, 0.42, lc);'],
+];
+// Torowisko: beton szary i przybrudzony, każda płyta inna; przy szynie rdza i smar, środkiem toru ciemny pas z kapiącego oleju, od spoin zacieki.
+const CALM_TRACK = [
+  ['k *= 1. + (nHash(id + 3.) - 0.5) * 0.24 * fade(0.5);', 'diffuseColor.rgb *= vec3(0.80, 0.815, 0.83); k *= 1. + (nHash(id + 3.) - 0.5) * 0.34 * fade(0.5);'],
+  ['.x, 0.60 * texOn()); matWide(k, 2, 0.9, 1.);', '.x, 0.95 * texOn()); matWide(k, 2, 1., 1.2);'],
+  ['float near = smoothstep(0.26, 0.05, abs(v - 0.7175)); diffuseColor.rgb *= mix(vec3(1.), vec3(0.66, 0.58, 0.51), near * (0.55 + 0.45 * nVal(gp * 1.7))); k *= 1. - 0.16 * smoothstep(0.5, 0.0, v) * nFbm(gp * vec2(1.1));',
+   `float away = abs(v - 0.7175), smear = nVal(vec2(rd.x * 0.45, rd.y * 11.)) * 0.55 + nVal(vec2(rd.x * 2.3, rd.y * 5.)) * 0.45, reach = 0.10 + 0.34 * nVal(vec2(rd.x * 0.33, sign(rd.y) * 5. + side * 3.)) * (0.5 + smear);
+    float rust = smoothstep(reach, reach * 0.25, away) * (0.55 + 0.45 * smear), oil = exp(-pow(rd.y / 0.36, 2.)) * smoothstep(0.25, 0.75, nVal(vec2(rd.x * 0.12, 3.)) * 0.5 + smear * 0.5);
+    diffuseColor.rgb *= mix(vec3(1.), vec3(0.46, 0.345, 0.27), rust); k *= 1. - 0.42 * oil; k *= 1. - 0.30 * smoothstep(0.075, 0.06, away) * step(0.05, away);
+    k *= 1. - 0.30 * smoothstep(0.30, 0.02, jt) * smoothstep(0.35, 0.75, nVal(vec2(rd.y * 6., id.x * 3.7)) ) * fade(3.); k *= 1. - 0.35 * smoothstep(1.02, 1.33, v) * smoothstep(0.30, 0.70, nVal(vec2(rd.x * 0.6, sign(rd.y) * 9.)) * 0.6 + nVal(gp * 5.) * 0.4);`],
+  ['k *= 1. - 0.5 * max(joint, edge) * fade(1.5);', 'k *= 1. - 0.62 * max(joint, edge) * fade(1.5);'],
 ];
 const PAVING = calm(`
   void paving(inout vec3 col, inout float k){
@@ -177,20 +215,20 @@ const PATTERN = {
   stone: `matWide(k, 1, 0.9, 1.); k *= 0.90 + 0.2 * nFbm(gp * 0.5); k *= 1. + (nVal(gp * 90.) - 0.5) * 0.24 * fade(90.);`,
   // Ściek przy krawężniku z dwóch rzędów kostki i ciemna spoina; zbierają się w nim piach i liście.
   // rd = [wzdłuż, odległość od kamienia, −1, 0 ściek z kostki, 1 piach wychodzący na asfalt]. Brud zbiera się przy samym kamieniu, kępami.
-  gutter: `float heap = nFbm(vec2(gp * 0.55 + 21.)), edge = nVal(gp * 6.3) * 0.6 + nVal(gp * 21.) * 0.4, reach = min(0.05 + 0.50 * smoothstep(0.34, 0.74, heap) * (0.30 + 1.3 * edge), 0.70), dirt = smoothstep(0.04, -0.16, rd.y - reach); vec3 lc;
+  gutter: calm(`float heap = nFbm(vec2(gp * 0.55 + 21.)), edge = nVal(gp * 6.3) * 0.6 + nVal(gp * 21.) * 0.4, reach = min(0.05 + 0.50 * smoothstep(0.34, 0.74, heap) * (0.30 + 1.3 * edge), 0.70), dirt = smoothstep(0.04, -0.16, rd.y - reach); vec3 lc;
     if (rd.w > 0.5 && dirt < 0.15 + 0.75 * mix(0.5, nVal(gp * 60.), fade(90.))) discard;
     vec2 b = bond(gp, vec2(0.14, 0.14), 0.016, 7.); if (rd.w < 0.5) { k *= (1. + b.x * 0.35) * (1. - 0.4 * b.y) * (0.76 + 0.30 * nFbm(gp * 0.7)); k *= 1. - 0.35 * smoothstep(0.10, 0., rd.y); } else { diffuseColor.rgb = vec3(0.100, 0.096, 0.088); }
     { vec3 soil = mix(vec3(0.070, 0.061, 0.049), vec3(0.200, 0.172, 0.130), smoothstep(0.35, 0.70, nVal(gp * 4.1 + 9.) * 0.7 + 0.3 * edge)); soil *= 1. + (nVal(gp * 90.) - 0.5) * 0.5 * fade(120.) + (nVal(gp * 31.) - 0.5) * 0.5 * fade(31.); diffuseColor.rgb = mix(diffuseColor.rgb, soil, dirt * (rd.w > 0.5 ? 0.70 : 0.72 - 0.35 * b.y)); }
-    { float l = litter(gp, 8.0, 0.62 * smoothstep(0.42, 0.62, heap) * smoothstep(0.62, 0.10, rd.y), lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc / max(k, 0.3), l); l = butt(gp, 3.1, 0.30, lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc / max(k, 0.3), l); }`,
+    { float l = litter(gp, 8.0, 0.62 * smoothstep(0.42, 0.62, heap) * smoothstep(0.62, 0.10, rd.y), lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc / max(k, 0.3), l); l = butt(gp, 3.1, 0.30, lc); diffuseColor.rgb = mix(diffuseColor.rgb, lc / max(k, 0.3), l); }`, CALM_GUTTER),
   // Torowisko: płyty betonowe (wąskie po bokach, szerokie między szynami), zalewane spoiny, rdza i brud przy szynach.
-  track: `if (rd.w > 1.5) { // torowisko zielone: rozchodnik między betonowymi obrzeżami, przy szynach wkładki
+  track: calm(`if (rd.w > 1.5) { // torowisko zielone: rozchodnik między betonowymi obrzeżami, przy szynach wkładki
       float v = abs(rd.y), w = max(gpw, 1e-4), rail = 1. - smoothstep(0.13, 0.13 + w, abs(v - 0.7175)), rim = smoothstep(rd.z - 0.10 - w, rd.z - 0.10, v), big = nFbm(gp * 0.35), fine = nVal(gp * 13.), leaf = nVal(gp * 47.);
       diffuseColor.rgb = mix(diffuseColor.rgb * mix(0.72, 1.25, big), vec3(0.20, 0.105, 0.055), smoothstep(0.52, 0.78, nFbm(gp * 0.9 + 9.)) * 0.5) * (1. + (fine - 0.5) * 0.6 * fade(13.)) * (1. + (leaf - 0.5) * 0.9 * fade(42.)); matWide(k, 6, 0.75, 0.8);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.054, 0.052), rail); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.29, 0.27) * (0.85 + 0.3 * fine), rim); } else { float v = abs(rd.y), w = max(gpw, 1e-4), side = step(0.7175, v), len = 3.0 - 1.5 * side, s = rd.x / len + side * step(0., rd.y) * 0.5; vec2 id = vec2(floor(s), side * (1. + step(0., rd.y)));
     float jt = (0.5 - abs(fract(s) - 0.5)) * len, joint = 1. - smoothstep(0.008, 0.008 + w * 1.5, jt), edge = 1. - smoothstep(0.012, 0.012 + w * 1.5, abs(v - 1.335));
     k *= 1. + (nHash(id + 3.) - 0.5) * 0.24 * fade(0.5); k *= 0.88 + 0.24 * nFbm(gp * 0.8); k *= 1. + (nVal(gp * 70.) - 0.5) * 0.22 * fade(70.); k *= 1. - 0.5 * max(joint, edge) * fade(1.5); if (uTexIn > 0. && uTex > 0.) k *= mix(1., texWide(11, gp * 2.1 + 3., gdx * 2.1, gdy * 2.1).x, 0.60 * texOn()); matWide(k, 2, 0.9, 1.);
     float near = smoothstep(0.26, 0.05, abs(v - 0.7175)); diffuseColor.rgb *= mix(vec3(1.), vec3(0.66, 0.58, 0.51), near * (0.55 + 0.45 * nVal(gp * 1.7))); k *= 1. - 0.16 * smoothstep(0.5, 0.0, v) * nFbm(gp * vec2(1.1));
-    vec2 lift = vec2(abs(jt - 0.35), abs(v - 0.42)); k *= 1. - 0.6 * (1. - side) * (1. - smoothstep(0.022, 0.03, length(lift))) * fade(14.); }`,
+    vec2 lift = vec2(abs(jt - 0.35), abs(v - 0.42)); k *= 1. - 0.6 * (1. - side) * (1. - smoothstep(0.022, 0.03, length(lift))) * fade(14.); }`, CALM_TRACK),
   // Szyna rowkowa: masa zalewowa, wytarta główka, rowek po stronie środka toru. rd.w = strona.
   rail: `float v = -rd.y * sign(rd.w), w = max(gpw, 1e-4) * 0.7; float head = smoothstep(-0.040 - w, -0.040 + w, v) * smoothstep(0.022 + w, 0.022 - w, v), groove = smoothstep(0.022 - w, 0.022 + w, v) * smoothstep(0.052 + w, 0.052 - w, v), lip = smoothstep(0.052 - w, 0.052 + w, v) * smoothstep(0.066 + w, 0.066 - w, v);
     kGloss = head; diffuseColor.rgb = vec3(0.045, 0.044, 0.043) + head * vec3(0.40, 0.405, 0.41) * (0.85 + 0.3 * nVal(vec2(rd.x * 0.7, 4.))) + lip * vec3(0.17, 0.15, 0.13) - groove * 0.03;`,

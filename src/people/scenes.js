@@ -4,7 +4,8 @@ import { Ground, YARD } from './podloze.js';
 import { MEADOWS } from './dogs.js';
 import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
 import { benchSeat, CHAIR } from './siedziska.js';
-import { patelniaMiejsca, patelniaBryly } from './patelnia-scena.js';
+import { planTypow, planZiomka, ubierzMiejsca, ustawKawiarnie } from './typy.js';
+import { patelniaMiejsca, patelniaBryly, WIEC, Y as WIEC_Y, OBROT as WIEC_OBROT } from './patelnia-scena.js';
 import { lessiPeople } from '../landmarks/lessi.js';
 import { toWorld, FRAME, BENCHES, SLAB, PITS, CANOPY, DOMES, PAVILION, hasZagroda } from '../skate/zagroda.js';
 
@@ -31,6 +32,8 @@ export function* planSteps(city, collision, stops = []) {
   const taken = { push(...l) { for (const q of l) around(q[0], q[1], q[2], (k) => { held.get(k)?.push(q) ?? held.set(k, [q]); }); }, some: (x, z, r) => around(x, z, r, (k) => { const l = held.get(k); if (l) for (const q of l) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + r) return true; return false; }) };
   const free = (x, z, r = 0.35) => x > B.minX + 4 && x < B.maxX - 4 && z > B.minZ + 4 && z < B.maxZ - 4 && !collision.hits(x, z, 0, r, 1.7) && !pitY(x, z) && !tree(x, z, r + 0.35) && !on(x, z, r, 'r') && !taken.some(x, z, r); yield;
   const add = (x, z, ang, clip, seed, opt = {}, y = 0) => { const hold = HOLD[clip], sits = /^(sit|lotus|lean|hug|lie)/.test(clip); spots.push({ x, z, y, ang, clip, seed, opt: { ...opt, clip, with: [...(hold ? [hold] : []), ...(opt.with ?? [])], without: [...(sits || clip === 'crossed' || clip === 'eat' || clip === 'guitar' ? STILL : []), ...(opt.without ?? [])] } }); };
+  // Część samotnych na ławkach czyta albo pracuje na laptopie; dzieci bez laptopa. Zmienia się tylko ostatnio dodane miejsce, więc reszta miasta zostaje taka sama.
+  const zajecie = (u, seed) => { const s = spots.at(-1), co = u < 0.2 ? 'book' : u < 0.34 ? 'laptop' : null; if (!co) return; Object.assign(s, { clip: 'sit', rzecz: co }); s.opt = { ...s.opt, clip: 'sit', with: [], without: STILL, ...(co === 'laptop' ? { age: 0.24 + 0.36 * rnd(seed, 81) } : {}) }; };
   const some = (l, u) => l[Math.floor(u * l.length) % l.length];
 
   yield; // ogródki, przystanki i ławki z danych miasta
@@ -46,7 +49,7 @@ export function* planSteps(city, collision, stops = []) {
       const base = floor(p.x, p.z), n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2, legs = (b) => [-0.38, 0, 0.38].every((u) => !collision.hits(p.x + Math.cos(p.a) * u + Math.cos(b.a) * 0.45, p.z + Math.sin(p.a) * u + Math.sin(b.a) * 0.45, base + 0.5, 0.1, 0.6));
       const flip = rnd(p.z, 1) <= 0.5, b = [benchSeat(p, flip), benchSeat(p, !flip)].find(legs); if (!b) continue; const x = p.x - Math.cos(b.a) * b.deep, z = p.z - Math.sin(b.a) * b.deep;
       if (!n && !base) seats.push({ x, z, a: b.a }); // wolna ławka: może na niej usiąść przechodzień
-      for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(x + Math.cos(p.a) * u, z + Math.sin(p.a) * u, b.a + (n > 1 ? (k ? -0.3 : 0.3) * b.side : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s, {}, base); }
+      for (let k = 0; k < n; k++) { const u = n === 1 ? (rnd(p.x, 4) - 0.5) * 0.9 : k ? 0.38 : -0.38, s = rnd(p.x + k * 3, p.z + 8); add(x + Math.cos(p.a) * u, z + Math.sin(p.a) * u, b.a + (n > 1 ? (k ? -0.3 : 0.3) * b.side : 0), n > 1 ? some(['sitTalk', 'sitLegs', 'sitDrink', 'sit'], s * 5) : some(['sitPhone', 'sitLegs', 'sit', 'sitPhone', 'sitDrink'], s * 5), s, {}, base); if (n === 1) zajecie(rnd(p.z + 2, p.x), s); }
     }
   }
 
@@ -56,13 +59,15 @@ export function* planSteps(city, collision, stops = []) {
 
   // Rozmowy w grupkach obok chodników i na placach.
   const group = (x, z, n, seed, clips = ['talk', 'listen', 'listen', 'drink', 'idle', 'crossed']) => { const r = 0.42 + n * 0.09, a0 = seed * 40; for (let k = 0; k < n; k++) { const a = a0 + (k / n) * TAU * (n === 2 ? 1 : 0.92) + (rnd(seed, k) - 0.5) * 0.25, s = rnd(seed + k, x); add(x + Math.cos(a) * r, z + Math.sin(a) * r, a + Math.PI + (rnd(k, seed) - 0.5) * 0.3, k === 0 ? 'talk' : some(clips, s * 9), s); } taken.push([x, z, r + 0.5]); };
+  // Dwoje ogląda coś w telefonie i podaje go sobie: biodra dokładnie co 1,15 m, twarzą w twarz, bo tak liczone są ruchy pGive i pTake.
+  const para = (x, z, seed) => { const a = seed * 40, P = { ma: 0, t0: null, kiedy: 0, seed, kto: [null, null], byl: [0, 0] }; for (const nr of [0, 1]) { const b = a + nr * Math.PI; add(x - Math.cos(b) * 0.575, z - Math.sin(b) * 0.575, b, 'listen', rnd(seed + nr, x), { age: 0.24 + 0.3 * rnd(seed, 83), with: nr ? [] : ['phone'], without: ['phones'] }); Object.assign(spots.at(-1), { para: P, nr }); } taken.push([x, z, 1.1]); };
   let m0 = 0; for (const t of tiles) for (const p of t.paths) {
     if (++m0 % 400 === 0) yield; if (p.k !== 'f' || p.w < 180) continue; let carry = 9 + rnd(p.p[0], p.p[1]) * 34;
     for (let i = 2; i < p.p.length; i += 2) {
       const ax = p.p[i - 2] / 100, az = p.p[i - 1] / 100, dx = p.p[i] / 100 - ax, dz = p.p[i + 1] / 100 - az, L = Math.hypot(dx, dz) || 1;
       for (; carry < L; carry += 34) {
         const s = rnd(ax + carry, az), side = s > 0.5 ? 1 : -1, x = ax + (dx * carry) / L, z = az + (dz * carry) / L, o = side * (p.w / 200 + 0.75), X = x - (dz / L) * o, Z = z + (dx / L) * o; if (!free(X, Z, 0.75) || on(X, Z, 0.25, 'p')) continue;
-        const q = rnd(z, x); if (q < 0.5) group(X, Z, 2 + Math.floor(rnd(x, 6) * 2.6), s); else { add(X, Z, Math.atan2(dx * side, -dz * side) + (s - 0.5) * 1.5, some(['phone', 'call', 'wait', 'drink', 'phone', 'crossed'], s * 7), s); taken.push([X, Z, 0.6]); }
+        const q = rnd(z, x); if (q > 0.44 && q < 0.5) para(X, Z, s); else if (q < 0.5) group(X, Z, 2 + Math.floor(rnd(x, 6) * 2.6), s); else { add(X, Z, Math.atan2(dx * side, -dz * side) + (s - 0.5) * 1.5, some(['phone', 'call', 'wait', 'drink', 'phone', 'crossed'], s * 7), s); if (rnd(x, 84) < 0.1) { const p = spots.at(-1); p.clip = 'idle'; p.rzecz = 'bookS'; p.opt = { ...p.opt, clip: 'idle', with: [], without: STILL }; } taken.push([X, Z, 0.6]); }
       }
       carry -= L;
     }
@@ -152,5 +157,9 @@ export function* planSteps(city, collision, stops = []) {
     for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (room.get(`${i + a},${j + b}`)?.some((q) => Math.hypot(q.x - s.x, q.z - s.z) < gap && Math.abs(q.y - s.y) < 1)) return false;
     const k = `${i},${j}`; room.has(k) ? room.get(k).push(s) : room.set(k, [s]); return true;
   });
-  return { spots: ok, seats: seats.filter((s) => { const k = ground.at(s.x + Math.cos(s.a) * 0.4, s.z + Math.sin(s.a) * 0.4, 0.2, false); return !k || k === YARD; }), props, flocks, sounds, lowSolids };
+  yield; // typy z miasta: styl stojących i scenki przy kawiarniach
+  const kawiarnie = tiles.flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.CAFE), osoba = (s) => ({ woman: s.opt.woman ?? rnd(s.seed, 85) < 0.52, age: s.opt.age ?? 0.24 + 0.42 * rnd(s.seed, 86) }); ustawKawiarnie(kawiarnie); ubierzMiejsca(ok, osoba); yield;
+  const typy = planTypow({ kawiarnie, miejsca: ok.map(({ x, z }) => ({ x, z })), floor, free: (x, z, r) => !collision.hits(x, z, floor(x, z), r, 1.7) && !pitY(x, z) && !tree(x, z, r + 0.3) && !on(x, z, r, 'r') });
+  if (lowSolids.length) typy.push(planZiomka(WIEC, lower, WIEC_Y, WIEC_OBROT));
+  return { typy, spots: ok, seats: seats.filter((s) => { const k = ground.at(s.x + Math.cos(s.a) * 0.4, s.z + Math.sin(s.a) * 0.4, 0.2, false); return !k || k === YARD; }), props, flocks, sounds, lowSolids };
 }
