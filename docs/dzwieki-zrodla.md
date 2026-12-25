@@ -1,6 +1,6 @@
 # Źródła dźwięków
 
-Tabelę tworzy `scripts/nagrania-spis.py` ze `scripts/nagrania-zrodla.json`. Nagrania pobrano 24.12.2026 bez zakładania kont. Licencja była sprawdzona na stronie konkretnego pliku.
+Tabelę tworzy `scripts/nagrania-spis.py` ze `scripts/nagrania-zrodla.json`. Nagrania pobrano 24 i 25.12.2026 bez zakładania kont. Licencja była sprawdzona na stronie konkretnego pliku.
 Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnoprzepustowy, wyrównanie głośności, krótkie wejście i wyjście, zapis do MP3 96 kb/s. „Pętla” to dodatkowo wycinki tego samego nagrania nałożone na siebie po okręgu.
 
 ## Prawdziwe nagrania w grze
@@ -55,6 +55,25 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Dworzec: jazda pociągu | `pociag:jazda` | 1 (pętla) | Dworzec Centralny |
 | Dworzec: hamulce | `pociag:hamulec` | 1 (pętla) | Dworzec Centralny |
 | Drzwi windy | `drzwiWindy` | 1 | USC winda |
+| Gracz: chód po płytach | `krok:plyty` | 7 | USC, kroki 3 |
+| Gracz: chód po asfalcie | `krok:asfalt` | 6 | USC, kroki 2 |
+| Gracz: chód i bieg po kostce | `krok:kostka` | 7 | USC, kroki 2 |
+| Gracz: chód i bieg po granicie i schodach | `krok:granit` | 8 | USC, kroki 2 |
+| Gracz: chód po drewnie | `krok:drewno` | 7 | USC, kroki 4 |
+| Gracz: chód po trawie (nagrana ziemia) | `krok:trawa` | 4 | USC, kroki 3 |
+| Gracz: chód i bieg po metalu | `krok:metal` | 8 | USC, kroki 2 |
+| Gracz: bieg po płytach | `bieg:plyty` | 7 | USC, kroki 3 |
+| Gracz: bieg po asfalcie | `bieg:asfalt` | 6 | USC, kroki 3 |
+| Gracz: bieg po drewnie | `bieg:drewno` | 8 | USC, kroki 3 |
+| Gracz: bieg po trawie (nagrana ziemia) | `bieg:trawa` | 6 | USC, kroki 1 |
+| Gracz: bieg po kostce, te same nagrania co chód | `bieg:kostka` | 7 | USC, kroki 2 |
+| Gracz: bieg po granicie, te same nagrania co chód | `bieg:granit` | 8 | USC, kroki 2 |
+| Gracz: bieg po metalu, te same nagrania co chód | `bieg:metal` | 8 | USC, kroki 2 |
+| Gracz: wybicie do skoku | `odbicie` | 4 | USC, kroki 2 |
+| Gracz: lądowanie, dwa nałożone kroki | `zeskok` | 5 | USC, kroki 3 |
+| Gruchanie gołębi | `gruchanie` | 4 | USC ptaki |
+| Wiatr na wysokości i w locie | `wiatr` | 1 (pętla) | USC wiatr |
+| Liście na wietrze | `liscie` | 1 (pętla) | Topole Tempelhof |
 
 ## Autorzy i licencje
 
@@ -93,10 +112,13 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Praga | [Brzdící a skákající tramvaj](https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Radiowóz | [Police car siren](https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg) | Work With Sounds / Konrad Gutkowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Schody Bruksela | [WWS Escalator](https://commons.wikimedia.org/wiki/File:WWS_Escalator.ogg) | Work With Sounds / La Fonderie | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Topole Tempelhof | [Tempelhofer Feld, Berlin, wind in poplar trees](https://archive.org/details/aporee_13863_30109) | udo noll (radio aporee) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | USC bójki | [R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC drewno | [Wooden object falls but does not break](https://archive.org/details/SSE_Library_WOOD) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC głuchy upadek | [R15-19 Muffled Body Fall](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC ptaki | [R01-28 Pigeon Coos](https://archive.org/details/Red_Library_Animals_Birds) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC upadek | [Fight and body falls on stone](https://archive.org/details/SSE_Library_FIGHT) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC wiatr | [Steady wind](https://archive.org/details/SSE_Library_WIND) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC winda | [Elevator door open & close](https://archive.org/details/SSE_Library_MACHINES) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, klaksony | [Red Library: Bells, Horns, Whistles](https://archive.org/details/Red_Library_Bells_Horns_Whistles) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, kroki 1 | [Red Library: Footsteps 1](https://archive.org/details/Red_Library_Footsteps_1) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -119,13 +141,11 @@ Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
 | Dźwięk | Skąd jest dziś |
 |---|---|
 | Deska: ślizgi, krawędzie, fugi, poślizg, toczenie po kostce, drewnie, trawie i szynie | synteza; nie ma dość czystego nagrania |
-| Kroki, skok i oddech gracza | synteza |
+| Oddech gracza i szelest ubrania | synteza |
 | Metro i Dworzec: sygnał drzwi, napęd pociągu, hamulce i podmuch metra | synteza |
 | Bramki i gong windy | synteza (prawdziwe też są elektroniczne) |
 | Sygnalizatory dla niewidomych | synteza (prawdziwe też są elektroniczne) |
 | Kebab: skwierczenie, naczynia | synteza |
-| Wiatr i liście | synteza |
-| Gruchanie gołębi | synteza |
 | Kliknięcia menu, zegar Pałacu | synteza |
 | Gitarzysta na Patelni (gdy nie gra akordeonista) | synteza; akordeonista gra z prawdziwych próbek, patrz „Muzyka grajka” |
 | Gwar rozmów | zmontowany z nagrań ElevenLabs, pliki poza tym repozytorium |

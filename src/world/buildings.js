@@ -9,6 +9,8 @@ import { ERA, ROOF } from '../data/facades.js';
 import { RESTYLE } from '../landmarks/registry.js';
 import { SURFACE } from './facade.js';
 import { inQuarter } from '../data/podworka.js';
+import { detail } from './detal.js';
+import { SKINS } from '../landmarks/skorki.js';
 
 const PALETTE = [
   ['#8fa3b0', '#7f95a6', '#9aabb3', '#86999f'], // szkło
@@ -29,12 +31,12 @@ class WallBuilder extends MeshBuilder {
   vert(...a) { this.f.push(...this.face); return super.vert(...a); }
   build() { const g = super.build(); g?.setAttribute('aFace', new THREE.Float32BufferAttribute(this.f, 4)); return g; }
 }
-const PLAIN = [0, 0, 0, 0];
+const PLAIN = [0, 0, 0, 0], skinned = (b) => SKINS.some((s) => s.r === b.r && !(s.o.from > 2)); // ściana pod skórką elewacji nie dostaje detali
 
-export function buildBuildings(tile) {
-  const mb = new WallBuilder();
+export function buildBuildings(tile, { near = false } = {}) { // near: osobna siatka detali z bliska (detal.js)
+  const mb = new WallBuilder(); if (near) mb.near = new WallBuilder();
   for (const b of tile.buildings) { mb.face = PLAIN; addSolid(mb, b, tile); }
-  return { geometry: mb.build(), balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
+  return { geometry: mb.build(), near: mb.near?.build() ?? null, balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
 }
 
 // Zwykła zabudowa według epoki (ERA w data/facades.js): przęsło, kondygnacja i barwy tynku ze zdjęć śródmieścia.
@@ -91,6 +93,7 @@ function addSolid(mb, b, tile) {
         return;
       }
       const iv = b.w?.[`${ri}:${i}`]?.map((v) => v / 100) ?? [y0, top], q = r[j];
+      if (!era && mb.near && osm && !hand && !b.k && y0 < 0.5 && style > 0 && !skinned(b)) detail(mb.near, { p, q, ua, ub, bw: ub - ua > 0.01 ? Math.hypot(q[0] - p[0], q[1] - p[1]) / (ub - ua) : 0, fh, floors, era: 0, style, seed, col, y0, iv });
       if (!era) { for (let k = 0; k < iv.length; k += 2) wall(p, q, iv[k], iv[k + 1], ua, ub); return; }
       // Ściana dzieli się w pionie tylko tam, gdzie zmienia się rodzaj przęsła (lokal, drzwi, balkon).
       const kind = { s: 1, y: 2, b: 3 }[side(ri, i)] ?? 2, L = Math.hypot(q[0] - p[0], q[1] - p[1]), bw = ub - ua > 0.01 ? L / (ub - ua) : 0, mark = marks.get(`${ri}:${i}`), own = kind === 1 ? col : kind === 2 ? colY : colB; tint = own;
@@ -107,6 +110,7 @@ function addSolid(mb, b, tile) {
         const gap = !ri && b.gaps?.find((v) => v.i === i), ga = gap ? Math.max(a, ua + gap.a / bw) : 0, gb = gap ? Math.min(e, ua + gap.b / bw) : 0, parts = gap && gb - ga > 1e-4 ? [[a, ga, 0], [ga, gb, gap.h], [gb, e, 0]] : [[a, e, 0]];
         for (const [c, d, from] of parts) for (let k = 0; (parts.length === 1 || d - c > 1e-5) && k < iv.length; k += 2) { const lo = Math.max(iv[k], from), hi = attic?.on(ri, i) ? Math.min(iv[k + 1], Math.max(eaves, foot(ri, i))) : iv[k + 1]; if (hi - lo > 0.02) wall(c === ua ? p : P(c), d === ub ? q : P(d), lo, hi, c, d); }
       }
+      if (mb.near && kind === 1 && y0 < 0.5 && !skinned(b)) detail(mb.near, { p, q, ua, ub, bw, fh, floors: attic ? floors - 1 : floors, era, seed, finish, col: own, y0, iv, mark, face: (g) => [kind + 4 * g, era + 8 * floors + 512 * finish, bw, fh] });
       if (attic?.on(ri, i)) {
         mb.face = [kind, era + 8 * floors + 512 * 5, bw, fh]; tint = slate; const lo = Math.max(eaves, foot(ri, i)), rise = top - lo; wall(p, q, lo, top, ua, ub, attic.rings[ri][i], attic.rings[ri][j]); tint = own;
         if (L > 4 && bw > 1.6) { const every = bw < 2.2 || rnd(seed, 22) > 0.55 ? 2 : 1; for (let k = Math.ceil(ua - 0.01) + (every > 1 && ub - ua > 3 ? 1 : 0); k <= ub - 0.99; k += every) dormer(mb, P(k + 0.5), [(q[0] - p[0]) / L, (q[1] - p[1]) / L], { k, y: lo + 0.12, h: Math.min(2.35, rise * 0.74), fh: rise, inset: 0.95, era, floors, kind, seed, wall: col, slate }); }

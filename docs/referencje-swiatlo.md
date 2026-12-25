@@ -44,3 +44,9 @@ Porównanie z „Ulica Marszałkowska w Warszawie 2024”, „Ulica Marszałkows
 | najciemniejsze 5% obrazu | 31–33 | 43–57 | 29–44 |
 
 Wniosek: `leaf` w `TIMES` przyciemnia zieleń w krzywej tonalnej, niebo daje w cieniu mniej światła, a kontrast dnia jest większy.
+
+## Detale ścian przy ulicy (25.12.2026)
+
+`src/world/detal.js` buduje z bliska (do 80 m, do ok. 8 m wysokości) opaski, parapety, gzymsy, zworniki, boniowanie i okienka piwnic. Podział i wymiary okien pochodzą z tego samego wzoru co w `facade.js`; same ozdoby są typowe dla epoki budynku, a nie odrysowane z konkretnej kamienicy. Okienka piwnic i osprzęt na szczytach przychodni (kratki, rury, skrzynka, tabliczka) są wymyślone.
+
+Szukane gotowe rozwiązania: zestawy gzymsów i okien w wynikach wyszukiwania były płatne albo bez licencji CC0 (CGTrader, TurboSquid), więc żadnego nie pobrano. Tynk, beton i cegła zostają z Poly Haven (CC0, spis w `docs/tekstury.md`). Manekiny i towar w witrynach to własne obrazy z atlasu opisanego w `docs/grafiki.md`.

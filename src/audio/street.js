@@ -56,11 +56,13 @@ export class Street {
 
   // ---------- klakson i dzwonek ----------
   // Każde auto ma swój ton; dalszy klakson jest stłumiony.
-  honk(c, gain, n = 1) { const bus = c.kind.big && this.bank.has('klaksonBus'), d = Math.hypot(c.fx - this.snd.me.x, c.fz - this.snd.me.z), rate = c.kind.big ? (bus ? 1 : 0.72) : 0.9 + ((c.id * 7) % 10) / 45; for (let i = 0; i < n; i++) this.at(bus ? 'klaksonBus' : 'klakson', c.fx, c.fz, { reach: 260, ref: 17, y: 0.8, gain, rate, delay: i * 0.42, cut: 14000 / (1 + d / 28) }); }
+  honk(c, gain, n = 1) { const bus = c.kind.big && this.bank.has('klaksonBus'), d = Math.hypot(c.fx - this.snd.me.x, c.fz - this.snd.me.z), rate = c.kind.big ? (bus ? 1 : 0.72) : 0.9 + ((c.id * 7) % 10) / 45; for (let i = 0; i < n; i++) this.at(bus ? 'klaksonBus' : 'klakson', c.fx, c.fz, { reach: 260, ref: 17, y: (c.y || 0) + 0.8, gain, rate, delay: i * 0.42, cut: 14000 / (1 + d / 28) }); }
   horns(sim, e, dt) {
     const L = this.snd.me, ahead = (x, z, ang, far, wide) => { const dx = L.x - x, dz = L.z - z, u = dx * Math.cos(ang) + dz * Math.sin(ang); return u > 0 && u < far && Math.abs(dz * Math.cos(ang) - dx * Math.sin(ang)) < wide; };
-    this.hornAt -= dt; if (e.y < 3 && this.hornAt < 0) {
-      const c = sim.cars.find((c) => !c.away && c.v < 0.4 && !(c.dwell > 0) && c.stuck > 2.5 && ahead(c.fx, c.fz, c.ang, c.kind.length / 2 + 4, 1.3)) // gracz stoi przed maską
+    // Ten sam poziom co auto, bo wiadukt al. Jana Pawła II biegnie nad ulicą. Reguła jest wspólna z hamowaniem aut.
+    const level = (c) => sim.level(e.y, L.x, L.z, c.ang);
+    this.hornAt -= dt; if (e.y < 12 && this.hornAt < 0) {
+      const c = sim.cars.find((c) => !c.away && c.v < 0.4 && !(c.dwell > 0) && c.stuck > 2.5 && ahead(c.fx, c.fz, c.ang, c.kind.length / 2 + 4, 1.3) && level(c)) // gracz stoi przed maską
         ?? (rnd() < 0.02 ? sim.cars.find((c) => !c.away && c.stuck > 8 && !(c.dwell > 0) && c.edge && !sim.held(c, c.edge) && Math.hypot(c.fx - L.x, c.fz - L.z) < 90) : null); // ktoś utknął bez czerwonego światła
       if (c) { const mine = Math.hypot(c.fx - L.x, c.fz - L.z) < 9; this.honked = this.honked && this.t - this.honked.t < 200 ? { t: this.t, n: this.honked.n + 1 } : { t: this.t, n: 0 }; this.hornAt = mine ? (6 + rnd() * 4) * 2 ** Math.min(4, this.honked.n) : 14 + rnd() * 22; // kto długo stoi przed maskami, słyszy klakson coraz rzadziej
       this.honk(c, 0.8, mine && rnd() < 0.4 ? 2 : 1); }

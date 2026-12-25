@@ -7,12 +7,15 @@ import { ATLAS2, GRID, TOWARY } from '../data/grafiki.js';
 import { NEW_LOOK } from '../look.js';
 
 // Towar w lokalach bez witryny z shopfront.js: zdjęcia z drugiego atlasu (3,3 × 2,2 m), dobrane do rodzaju wnętrza. Zanim atlas dojdzie (uTowar = 0), widać ciemne regały.
-const G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
+const Y = GRID.SYLWETKI, G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
 const STOCK = `
   uniform sampler2D tTowarY, tTowarC; uniform float uTowar;
   vec3 stock(vec2 p, float id, float w){ vec3 dim = vec3(0.115, 0.105, 0.092) * (0.8 + 0.4 * smoothstep(0.06, 0.02, abs(fract(p.y / 0.44) - 0.5))); if (uTowar <= 0.) return dim;
     const vec2 c = ${duo(G.w, G.h)}, m = vec2(3.3, 2.2); float u = p.x / m.x, i = floor(u); u -= i; if (mod(i, 2.) > 0.5) u = 1. - u;
     vec2 o = ${duo(G.x, ATLAS2.h - G.y - G.h)} + vec2(mod(id, ${G.cols}.), -floor(id / ${G.cols}.)) * ${duo(G.dx, G.dy)}; return mix(dim, fotoKolor(tTowarY, tTowarC, o + vec2(clamp(u, 0.004, 0.996), clamp(p.y / m.y, 0.004, 0.996)) * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m) * 0.95, uTowar); }
+  // Sylwetka ze zdjęcia, pole 0,8 × 1,82 m na zielonym tle; te same co w shopfront.js, numery 6–11 to manekiny. p.x od osi, p.y od podłogi, w = krycie.
+  vec4 figure(vec2 p, float id, float w){ if (uTowar <= 0.) return vec4(0.); const vec2 c = ${duo(Y.w, Y.h)}, m = vec2(0.8, 1.82); vec2 st = p / m + vec2(0.5, 0.); if (st.x < 0.01 || st.x > 0.99 || st.y < 0.005 || st.y > 0.995) return vec4(0.);
+    vec2 o = ${duo(Y.x, ATLAS2.h - Y.y - Y.h)} + vec2(mod(id, ${Y.cols}.), -floor(id / ${Y.cols}.)) * ${duo(Y.dx, Y.dy)}; vec3 k = fotoKolor(tTowarY, tTowarC, o + st * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m); float e = max(k.r, k.b); return vec4(k.r, min(k.g, e), k.b, uTowar * (1. - smoothstep(0.06, 0.30, k.g - e))); }
   const float RACK[4] = ${pick(['spozywczy', 'ksiazki', 'kosmetyki', 'drobiazgi'])}, WEAR[4] = ${pick(['odziez', 'kurtki', 'buty', 'torebki'])};`;
 
 // Jeden materiał na wszystkie budynki. Okna i materiały powstają w shaderze z atrybutów wierzchołków:
@@ -70,7 +73,26 @@ const COMMON = `
   // Barwy towaru i ubrań: beż, granat, bordo, oliwka, biel, brąz, szarość, musztarda.
   vec3 goods(float k){ k = floor(k * 8.); return k < 1. ? vec3(0.50, 0.42, 0.31) : k < 2. ? vec3(0.07, 0.10, 0.19) : k < 3. ? vec3(0.30, 0.07, 0.08) : k < 4. ? vec3(0.17, 0.19, 0.11) : k < 5. ? vec3(0.62, 0.60, 0.56) : k < 6. ? vec3(0.21, 0.13, 0.08) : k < 7. ? vec3(0.16, 0.16, 0.17) : vec3(0.46, 0.31, 0.09); }
 
-  // Lokal za witryną: sufit z punktami światła, regały albo wieszaki, manekiny. Położenie at (m wzdłuż ściany, m nad podłogą), fh wysokość kondygnacji, mw piksel w metrach. Pokoje i biura liczy glass.js.
+  ${NEW_LOOK ? `// Lokal za witryną z głębią: podest z wierzchem i manekinami (obrazy z atlasu), niski regał z towarem, za nimi ściana z towarem. Położenie at (m wzdłuż ściany, m nad podłogą), fh wysokość kondygnacji, mw piksel w metrach.
+  // Każdy piksel czyta najwyżej jeden towar i jedną sylwetkę: osobne odczyty dla każdej warstwy kosztowały 1–2 ms na wszystkich ścianach.
+  vec3 shopView(vec2 at, float fh, float s, float mw){
+    vec3 V = normalize(vWPos - cameraPosition); vec2 T = vec2(-vWNor.z, vWNor.x); float vn = max(-dot(V, vWNor), 0.10), hc = fh - 0.35; vec2 D = vec2(dot(V.xz, T), V.y) / vn;
+    float zc = D.y > 1e-3 ? max(hc - at.y, 0.) / D.y : 1e3, zf = D.y < -1e-3 ? at.y / -D.y : 1e3, z = min(4.4, min(zc, zf)), unit = floor(at.x / 7.2), u1 = nHash(vec2(unit, s * 611. + 3.)), px = mw * (1. + z * 0.5), fd = 1. - smoothstep(0.06, 0.35, px);
+    vec2 h = at + D * z; vec3 warm = mix(vec3(1., 0.86, 0.66), vec3(0.98, 0.97, 0.93), step(0.45, u1)), c = vec3(0.44, 0.42, 0.39); bool wear = u1 <= 0.62; float k = nHash(vec2(unit, s * 173. + 9.)) * 3.99, far = 0.45 + 0.75 * exp(-z * 0.16); vec3 sp = vec3(h, 0.);
+    if (z == zc) { vec2 g = vec2(fract(h.x / 1.8), fract(z / 2.4)); c = vec3(0.40) + mix(0.02, rect(g, vec2(0.5), vec2(0.07, 0.05), vec2(px / 1.8, px / 2.4) + 0.01) * 2.2, fd) * 1.5; }
+    else if (z == zf) c = vec3(0.30, 0.26, 0.21) * (0.9 + 0.2 * step(0.5, fract(h.x / 0.6 + step(0.5, fract(z / 0.6)) * 0.5)));
+    else if (u1 > 0.28 && h.y < 2.2) sp.z = 0.75 + 0.25 * smoothstep(0., 0.10, 2.2 - h.y);
+    vec2 e = at + D * 0.45; float zp = D.y < -1e-3 ? (at.y - 0.28) / -D.y : 1e3, d = wear ? 0.8 + 0.5 * fract(u1 * 23.) : 0.65, u = (at.x + D.x * d) / 1.15, id = floor(u), n = nHash(vec2(id, s * 37. + 1.)), mid0 = (id + 0.5 + (n - 0.5) * 0.2) * 1.15;
+    if (e.y < 0.28) { c = vec3(0.34, 0.32, 0.29) * (0.55 + 1.2 * max(e.y, 0.)); sp.z = 0.; far = 1.; }
+    else if (zp < min(2.3, z)) { vec2 q = vec2(at.x + D.x * zp - mid0, zp - d); c = vec3(0.46, 0.44, 0.40) * (1. - (wear ? 0.55 * step(0.2, n) * exp(-dot(q, q) * 14.) : 0.)); sp.z = 0.; far = 1.05; }
+    if (!wear && n > 0.20) { // niski regał tuż za szybą
+      vec2 m = at + D * 0.65; float hi = 0.95 + 0.35 * n; if (m.y < hi && m.y > 0.28 && abs(m.x - mid0) < 0.5) { far = 1.05; if (m.y > hi - 0.03 || abs(m.x - mid0) > 0.48) { c = vec3(0.27, 0.25, 0.23); sp.z = 0.; } else sp = vec3(m.x + n * 5., (m.y - 0.28) * 1.2, 0.75 + 0.35 * smoothstep(0.2, hi, m.y)); }
+      else { float zt = D.y < -1e-3 ? (at.y - hi) / -D.y : 1e3; if (zt > 0.65 && zt < 1.1 && abs(at.x + D.x * zt - mid0) < 0.5) { c = vec3(0.42, 0.38, 0.32); sp.z = 0.; far = 1.05; } } }
+    if (sp.z > 0.) c = stock(sp.xy, wear ? WEAR[int(k)] : RACK[int(k)], px) * sp.z;
+    c *= warm * far;
+    if (wear && n > 0.20 && d < z) { vec2 m = at + D * d; vec4 v = figure(vec2(m.x - mid0, m.y - 0.28), 6. + floor(fract(n * 13.) * 6.), mw * (1. + d * 0.5)); c = mix(c, v.rgb * warm * (1.12 - 0.15 * d), v.w * fd); }
+    return c;
+  }` : `// Lokal za witryną: sufit z punktami światła, regały albo wieszaki, manekiny. Położenie at (m wzdłuż ściany, m nad podłogą), fh wysokość kondygnacji, mw piksel w metrach. Pokoje i biura liczy glass.js.
   vec3 shopView(vec2 at, float fh, float s, float mw){
     vec3 V = normalize(vWPos - cameraPosition); vec2 T = vec2(-vWNor.z, vWNor.x); float vn = max(-dot(V, vWNor), 0.10), tx = dot(V.xz, T) / vn, ty = V.y / vn;
     float hc = fh - 0.35, zc = ty > 1e-3 ? max(hc - at.y, 0.) / ty : 1e3, zf = ty < -1e-3 ? at.y / -ty : 1e3, zb = 4.4, z = min(zb, min(zc, zf));
@@ -99,7 +121,7 @@ const COMMON = `
       c = mix(c, vec3(0.40, 0.38, 0.35) * (0.9 + 0.1 * step(0.28, m.y)), step(m.y, 0.30));
     }
     return c;
-  }
+  }`}
 
   // Zwykła zabudowa: okna, detal i zabrudzenia zależnie od epoki i strony. Wszystko w metrach względem przęsła.
   vec3 cityWall(vec3 wall, vec2 mt){

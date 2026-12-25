@@ -56,6 +56,21 @@ def onsets(x, count, length, rise=16, gap=0.28):
 def steps(path, count, length=0.34, **o):
     return [cut(path, max(0, a - 0.004), b, lo=90, up=0.002, down=0.14) for a, b in onsets(load(path), count, length, **o)]
 
+def clean(path, count, length=0.34, skip=(), rise=12, gap=0.24, every=(0, 1), lo=70, hi=0, down=0.16):
+    """Pojedyncze kroki z pominięciem miejsc z zapowiedzią lektora (skip: pary sekund); every = (od którego, co ile) dzieli jedno nagranie na dwa zestawy."""
+    x = load(path).copy()
+    for a, b in skip: x[int(a * SR):int(b * SR)] = 0
+    spots = [q for q in onsets(x, 60, length, rise, gap) if not any(a - 0.4 < q[0] < b + 0.4 for a, b in skip)][every[0]::every[1]]
+    k = max(1, len(spots) // count); return [cut(path, max(0, a - 0.004), b, lo=lo, hi=hi, up=0.002, down=min(down, (b - a) * 0.6)) for a, b in spots[::k][:count]]
+
+def even(x):
+    """Kroki jednej osoby: różnica głośności między nagranymi krokami (mikrofon stał w miejscu) maleje do jednej czwartej."""
+    e = [np.sqrt((band(y, 300) ** 2).sum()) for y in x]; y = [q * (min(e) / k) ** 0.75 for q, k in zip(x, e)]; top = max(np.abs(q).max() for q in y); return [q / top for q in y]
+
+def both(x, y, late):
+    """Dwie stopy prawie razem: drugi krok spóźniony o `late` sekund."""
+    d = int(late * SR); o = np.zeros(max(len(x), len(y) + d)); o[:len(x)] += x / np.abs(x).max(); o[d:d + len(y)] += 0.8 * y / np.abs(y).max(); return o
+
 def scuffs(path, count, length=0.3, lo=250):
     """Najbardziej szumiące pojedyncze szurnięcia: wzgórek głośności z dołkami po bokach, bez pisku i mowy."""
     x = load(path); n = SR // 50; y = band(x, lo); m = len(y) // n; d = 20 * np.log10(np.sqrt((y[:m * n].reshape(m, n) ** 2).mean(1)) + 1e-6); found = []
@@ -101,10 +116,27 @@ LOOPS = {
     'schody': lambda: grains('metro-wws/WWS_Escalator.ogg', [(2.0, 38.0)], 12, 2.5, lo=50),
     'pociag:jazda': lambda: grains('dworzec-peron/*', [(15.0, 22.0)], 8, 1.5, lo=45),
     'pociag:hamulec': lambda: grains('dworzec-peron/*', [(24.5, 29.4)], 6, 1.3, lo=1500),
+    'wiatr': lambda: grains(D + 'WIND_Steady*', [(1.0, 15.4)], 11, 2.5, lo=70),
+    'liscie': lambda: grains('ap-13863_30109/*', [(88.0, 116.0)], 14, 3, lo=300),
     'woda': lambda: grains('fontanna-warszawa/*', [(10, 30)], 10, 2, lo=150),
 }
 K = 'wws-klaksony/*'
+J, X = 'usc-kroki2/', [(0, 2.4)]  # kroki gracza: nagrania studyjne zaczynają się zapowiedzią lektora
 HITS = {
+    'krok:plyty': lambda: clean(J + 'R11-06*', 8, skip=[(0, 1), (2.6, 4.4)]),
+    'krok:asfalt': lambda: clean(J + 'R10-48*', 6),
+    'krok:kostka': lambda: clean(F + 'R10-39*', 8, rise=10),
+    'krok:granit': lambda: clean(F + 'R10-50*', 8),
+    'krok:drewno': lambda: clean(J + 'R19-07*', 8, skip=[(0, 1), (9.5, 12.3), (18.7, 22.3)]),
+    'krok:trawa': lambda: clean(J + 'R11-22*', 6, 0.4, skip=[(0, 3.3)], rise=9, down=0.2),
+    'krok:metal': lambda: clean(J + 'R10-56*', 8, 0.42, down=0.25),
+    'bieg:plyty': lambda: clean(J + 'R11-09*', 7, skip=X, rise=9, gap=0.18, every=(0, 2)),
+    'bieg:asfalt': lambda: clean(J + 'R11-09*', 7, skip=X, rise=9, gap=0.18, every=(1, 2)),
+    'bieg:drewno': lambda: clean(J + 'R11-08*', 8, skip=X, rise=9, gap=0.18),
+    'bieg:trawa': lambda: clean(J + 'R10-18*', 6, 0.36, rise=8, gap=0.18),
+    'zeskok': lambda: [both(a, b, t) for a, b, t in zip(clean(J + 'R11-09*', 5, skip=X, rise=9, gap=0.18, lo=45), clean(J + 'R11-08*', 5, skip=X, rise=9, gap=0.18, lo=45), (0.012, 0.028, 0.019, 0.034, 0.009))],
+    'odbicie': lambda: clean(J + 'R10-48*', 4, 0.2, down=0.12, every=(1, 1)),
+    'gruchanie': lambda: [cut(D + 'R01-28*', a, b, lo=150, up=0.02, down=0.12) for a, b in ((3.35, 5.4), (5.85, 8.1), (8.55, 10.4), (12.05, 13.9))],
     'metro:odjazd': lambda: [cut('metro-wws/WWS_Metro.ogg', 47.0, 58.0, lo=45, up=0.6, down=4)],
     'drzwiPociagu': lambda: [cut('metro-kabaty/*', 51.9, 53.8, lo=90, up=0.03, down=0.5), cut('metro-kabaty/*', 64.4, 66.6, lo=90, up=0.03, down=0.6)],
     'drzwiWindy': lambda: [cut('usc-rozne/MACHElev*', 0.4, 4.4, lo=70, up=0.02, down=0.5)],
@@ -137,21 +169,30 @@ def save(name, x):
 
 # Prędkość przejazdu w nagraniach toczenia nie jest znana: 5 m/s to szacunek. Głośność (gain) dobrana pomiarem do poprzednich dźwięków.
 MORE = {**{k: {'v': 5, 'gain': 1.0} for k in ('toczenie:beton', 'toczenie:granit', 'toczenie:plyty', 'toczenie:asfalt')},
-    'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85}}
+    'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85},
+    'wiatr': {'gain': 1.5}, 'gruchanie': {'gain': 0.5},
+    **{k: {'gain': g} for k, g in {'krok:plyty': 0.56, 'krok:kostka': 1.2, 'krok:asfalt': 1, 'krok:granit': 0.6, 'krok:drewno': 0.77, 'krok:trawa': 1, 'krok:metal': 0.85,
+       'bieg:plyty': 0.55, 'bieg:asfalt': 0.9, 'bieg:drewno': 0.55, 'bieg:trawa': 0.67, 'zeskok': 0.4, 'odbicie': 0.75}.items()}}
+DROP = {'krok:plyty': [0], 'krok:kostka': [4], 'krok:drewno': [0], 'bieg:asfalt': [1]}  # wycinki, w których wykrywacz mowy (Silero) dał ponad 0,35
 only, files = sys.argv[1:], {}
 listing = ROOT + '/scripts/nagrania.json'
 if os.path.exists(listing): files = json.load(open(listing))
 for name, make in {**LOOPS, **HITS}.items():
     if only and name not in only: continue
     base, x = name.replace(':', '-'), make()
+    if name in DROP: x = [y for i, y in enumerate(x) if i not in DROP[name]]
     if name in LOOPS:
         x = x * 0.16 / np.sqrt((x ** 2).mean()); a = np.abs(x); x = np.where(a > 0.6, np.sign(x) * (0.6 + 0.36 * np.tanh((a - 0.6) / 0.36)), x)
         save(base + '.mp3', np.concatenate([x[-int(LEAD * SR):], x, x[:int(0.4 * SR)]])); files[name] = {'list': [base + '.mp3'], 'dl': round(len(x) / SR, 4)}
     else:
-        for i, y in enumerate(x): save(f'{base}-{i + 1}.mp3', y * 0.9 / np.abs(y).max())
+        x = [y / np.abs(y).max() for y in x]
+        if name[:5] in ('krok:', 'bieg:', 'zesko'): x = even(x)
+        for i, y in enumerate(x): save(f'{base}-{i + 1}.mp3', y * 0.9)
         files[name] = {'list': [f'{base}-{i + 1}.mp3' for i in range(len(x))]}
     files[name].update(MORE.get(name, {}))
     print(name, len(files[name]['list']), files[name].get('dl', ''))
+for a, b in {'bieg:kostka': 'krok:kostka', 'bieg:granit': 'krok:granit', 'bieg:metal': 'krok:metal'}.items():  # te same nagrania, bo osobnego biegu nie mamy
+    if b in files: files[a] = {**files[b]}
 json.dump(files, open(listing, 'w'), indent=1)
 with open(ROOT + '/src/audio/files.js', 'w') as f:
     f.write("// Nagrania z public/snd. Plik tworzy scripts/nagrania.py; źródła i licencje: docs/dzwieki-zrodla.md.\n// nazwa → { list: pliki, dl: długość pętli w s (plik ma 0,1 s zapasu na początku), gain, v: prędkość w m/s, przy której nagrano pętlę }\nexport const FILES = {\n" + ''.join(f"  '{k}': {json.dumps(v)},\n" for k, v in files.items()) + '};\n')
