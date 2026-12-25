@@ -1,0 +1,357 @@
+[
+ {
+  "id": "tagi-1",
+  "rodzaj": "tagi",
+  "proporcje": "4:3",
+  "napisy": [
+   "KEFIR",
+   "PYZA",
+   "MOKRY",
+   "ŻBIK",
+   "SZUM",
+   "OGÓR",
+   "NOCNY",
+   "BAJZEL"
+  ],
+  "prompt": "Sheet with 8 separate graffiti TAGS in a clean 2 columns x 4 rows grid. Authentic European street handstyle, single confident strokes, black fat spray cap with soft overspray edges and a few drips. Each tag has a different hand and a different rhythm: some with a crown, arrow, halo, underline swoosh, quotation marks or a small star. Not a computer font, real writer flow. The words, one per cell: \"KEFIR\"; \"PYZA\"; \"MOKRY\"; \"ŻBIK\"; \"SZUM\"; \"OGÓR\"; \"NOCNY\"; \"BAJZEL\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "tagi-2",
+  "rodzaj": "tagi",
+  "proporcje": "4:3",
+  "napisy": [
+   "KOMPOT",
+   "MEWA",
+   "DZIK",
+   "RYMEK",
+   "FIRANKA",
+   "WAFEL",
+   "SIANO",
+   "ZUPA"
+  ],
+  "prompt": "Sheet with 8 separate graffiti TAGS in a clean 2 columns x 4 rows grid. Authentic European street handstyle, single confident strokes, black chisel-tip marker, sharp edges, ink pooling at stroke ends. Each tag has a different hand and a different rhythm: some with a crown, arrow, halo, underline swoosh, quotation marks or a small star. Not a computer font, real writer flow. The words, one per cell: \"KOMPOT\"; \"MEWA\"; \"DZIK\"; \"RYMEK\"; \"FIRANKA\"; \"WAFEL\"; \"SIANO\"; \"ZUPA\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "tagi-3",
+  "rodzaj": "tagi",
+  "proporcje": "4:3",
+  "napisy": [
+   "KLUCHA",
+   "TRZEPAK",
+   "PIORUN",
+   "LISEK",
+   "BRUK",
+   "GUMIŚ",
+   "SZPARAG",
+   "TRAMWAJ 9"
+  ],
+  "prompt": "Sheet with 8 separate graffiti TAGS in a clean 2 columns x 4 rows grid. Authentic European street handstyle, single confident strokes, deep blue and dark violet ink mop marker with long running drips. Each tag has a different hand and a different rhythm: some with a crown, arrow, halo, underline swoosh, quotation marks or a small star. Not a computer font, real writer flow. The words, one per cell: \"KLUCHA\"; \"TRZEPAK\"; \"PIORUN\"; \"LISEK\"; \"BRUK\"; \"GUMIŚ\"; \"SZPARAG\"; \"TRAMWAJ 9\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "tagi-4",
+  "rodzaj": "tagi",
+  "proporcje": "4:3",
+  "napisy": [
+   "PRAGA PN",
+   "WOLA 01",
+   "MOKO",
+   "OCHOTA",
+   "SŁUŻEW",
+   "GROCHÓW",
+   "ŻOLI",
+   "POWIŚLE"
+  ],
+  "prompt": "Sheet with 8 separate graffiti TAGS in a clean 2 columns x 4 rows grid. Authentic European street handstyle, single confident strokes, red and black skinny-cap spray paint, tall stretched letters. Each tag has a different hand and a different rhythm: some with a crown, arrow, halo, underline swoosh, quotation marks or a small star. Not a computer font, real writer flow. The words, one per cell: \"PRAGA PN\"; \"WOLA 01\"; \"MOKO\"; \"OCHOTA\"; \"SŁUŻEW\"; \"GROCHÓW\"; \"ŻOLI\"; \"POWIŚLE\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "throw-1",
+  "rodzaj": "bąble",
+  "proporcje": "4:3",
+  "napisy": [
+   "PYZA",
+   "KEFIR",
+   "OGÓR",
+   "SZUM"
+  ],
+  "prompt": "Sheet with 4 separate graffiti THROW-UPS in a 2 x 2 grid, fast bubble letters by different writers, silver chrome fill with black outline, bold outline, thin inner shine marks, a few drips and overspray clouds, authentic street energy, not clean vector art. The words, one per cell: \"PYZA\"; \"KEFIR\"; \"OGÓR\"; \"SZUM\". Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "throw-2",
+  "rodzaj": "bąble",
+  "proporcje": "4:3",
+  "napisy": [
+   "WAWA",
+   "MEWA",
+   "DZIK",
+   "BRUK"
+  ],
+  "prompt": "Sheet with 4 separate graffiti THROW-UPS in a 2 x 2 grid, fast bubble letters by different writers, each in its own two-colour fill (pink and white, sky blue and white, orange and cream, lilac and white) with dark outline, bold outline, thin inner shine marks, a few drips and overspray clouds, authentic street energy, not clean vector art. The words, one per cell: \"WAWA\"; \"MEWA\"; \"DZIK\"; \"BRUK\". Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "throw-3",
+  "rodzaj": "bąble",
+  "proporcje": "4:3",
+  "napisy": [
+   "NOC",
+   "ŻUR",
+   "TAK",
+   "BLOK"
+  ],
+  "prompt": "Sheet with 4 separate graffiti THROW-UPS in a 2 x 2 grid, fast bubble letters by different writers, white fill with red, black, navy or purple outline, bold outline, thin inner shine marks, a few drips and overspray clouds, authentic street energy, not clean vector art. The words, one per cell: \"NOC\"; \"ŻUR\"; \"TAK\"; \"BLOK\". Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "praca-wawa",
+  "rodzaj": "duża praca",
+  "proporcje": "16:9",
+  "napisy": [
+   "WARSZAWA"
+  ],
+  "prompt": "One large, masterful graffiti PIECE spelling exactly \"WARSZAWA\". Dynamic interlocking semi-wildstyle letters, warm sunset fill from yellow through coral to magenta, tiny city skyline inside the letters, navy outline, cyan glow. Museum-quality European street art, spray can texture, crisp outlines, fades, highlights, 3D block shadow, readable letters. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "praca-syrena",
+  "rodzaj": "duża praca",
+  "proporcje": "16:9",
+  "napisy": [
+   "SYRENA"
+  ],
+  "prompt": "One large, masterful graffiti PIECE spelling exactly \"SYRENA\". Flowing letters like waves and fish scales, turquoise, deep blue and gold, the last letter ends in a mermaid tail, black outline, white highlights. Museum-quality European street art, spray can texture, crisp outlines, fades, highlights, 3D block shadow, readable letters. Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "praca-jutro",
+  "rodzaj": "duża praca",
+  "proporcje": "16:9",
+  "napisy": [
+   "JUTRO BĘDZIE FUTRO"
+  ],
+  "prompt": "One large, masterful graffiti PIECE spelling exactly \"JUTRO BĘDZIE FUTRO\". Three stacked lines, 1980s Polish poster lettering mixed with graffiti, cream, brick red and mustard, furry texture on the last word. Museum-quality European street art, spray can texture, crisp outlines, fades, highlights, 3D block shadow, readable letters. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "praca-praga",
+  "rodzaj": "duża praca",
+  "proporcje": "16:9",
+  "napisy": [
+   "PRAGA"
+  ],
+  "prompt": "One large, masterful graffiti PIECE spelling exactly \"PRAGA\". Heavy industrial wildstyle, rusted steel and bricks inside letters, orange and graphite, sparks and arrows. Museum-quality European street art, spray can texture, crisp outlines, fades, highlights, 3D block shadow, readable letters. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "praca-nocny",
+  "rodzaj": "duża praca",
+  "proporcje": "16:9",
+  "napisy": [
+   "NOCNY"
+  ],
+  "prompt": "One large, masterful graffiti PIECE spelling exactly \"NOCNY\". Letters made of neon tubes and night-bus lights, violet, electric blue and pink, drips turning into stars. Museum-quality European street art, spray can texture, crisp outlines, fades, highlights, 3D block shadow, readable letters. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "praca-pyza",
+  "rodzaj": "duża praca",
+  "proporcje": "16:9",
+  "napisy": [
+   "PYZA"
+  ],
+  "prompt": "One large, masterful graffiti PIECE spelling exactly \"PYZA\". Soft puffy dumpling-like letters, cream and butter yellow with crispy bacon bits and steam, burgundy outline, funny and tasty. Museum-quality European street art, spray can texture, crisp outlines, fades, highlights, 3D block shadow, readable letters. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "praca-cisza",
+  "rodzaj": "duża praca",
+  "proporcje": "16:9",
+  "napisy": [
+   "CISZA"
+  ],
+  "prompt": "One large, masterful graffiti PIECE spelling exactly \"CISZA\". Minimal geometric abstract graffiti, overlapping transparent shapes in mint, sand, coral and black, very modern. Museum-quality European street art, spray can texture, crisp outlines, fades, highlights, 3D block shadow, readable letters. Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "praca-oddychaj",
+  "rodzaj": "duża praca",
+  "proporcje": "16:9",
+  "napisy": [
+   "ODDYCHAJ"
+  ],
+  "prompt": "One large, masterful graffiti PIECE spelling exactly \"ODDYCHAJ\". Calm hand-painted lettering with leaves and linden branches growing through it, sage, olive, warm white, small bees. Museum-quality European street art, spray can texture, crisp outlines, fades, highlights, 3D block shadow, readable letters. Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "postac-golab",
+  "rodzaj": "postać",
+  "proporcje": "1:1",
+  "napisy": [],
+  "prompt": "A cool city pigeon in a gold chain and oversized puffer jacket, holding a spray can under its wing, confident look, spray-painted character with bold outline and soft fades. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "postac-syrena",
+  "rodzaj": "postać",
+  "proporcje": "1:1",
+  "napisy": [],
+  "prompt": "A modern Warsaw mermaid riding a skateboard on her tail, short blue hair, raised spray can instead of a sword and a round shield with a smiley, fully clothed in a cropped denim jacket and tank top, bold spray-painted character. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "postac-babcia",
+  "rodzaj": "postać",
+  "proporcje": "1:1",
+  "napisy": [],
+  "prompt": "A tiny stylish Polish grandma with a floral headscarf and a shopping trolley, wearing huge sneakers and sunglasses, spraying a red heart, spray-painted character. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "postac-paczek",
+  "rodzaj": "postać",
+  "proporcje": "1:1",
+  "napisy": [],
+  "prompt": "A grumpy glazed Polish doughnut with thin arms and legs, smoking steam from its ears, waiting with a tram ticket in hand, 1930s rubber-hose cartoon style, spray-painted. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "postac-szczur",
+  "rodzaj": "postać",
+  "proporcje": "1:1",
+  "napisy": [],
+  "prompt": "A street rat in a bucket hat eating a kebab on top of a stack of books, detailed fur, dramatic orange and blue light, spray-painted realism. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "postac-tramwaj",
+  "rodzaj": "postać",
+  "proporcje": "1:1",
+  "napisy": [],
+  "prompt": "A yellow and red city tram drawn as a friendly dragon with teeth and glowing eyes, long body curving in an S shape, bold spray-painted character. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "milosc-1",
+  "rodzaj": "miłość",
+  "proporcje": "4:3",
+  "napisy": [
+   "KOCHAM CIĘ ANIA / WRÓĆ DO MNIE",
+   "ZUZA + OLEK = WNM",
+   "KASIA PRZEPRASZAM / ZA SYLWESTRA",
+   "MISIA WYJDŹ ZA MNIE"
+  ],
+  "prompt": "Sheet with 4 separate handwritten WALL SCRIBBLES in a 2 x 2 grid, each written by a different ordinary person, not an artist: different tools and colours (black spray, blue marker, red spray, white-out style grey paint), small hearts. Honest, slightly crooked, uneven letter sizes, real spray or marker texture, a few drips. Keep line breaks marked with /. The words, one per cell: \"KOCHAM CIĘ ANIA / WRÓĆ DO MNIE\"; \"ZUZA + OLEK = WNM\"; \"KASIA PRZEPRASZAM / ZA SYLWESTRA\"; \"MISIA WYJDŹ ZA MNIE\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "milosc-2",
+  "rodzaj": "miłość",
+  "proporcje": "4:3",
+  "napisy": [
+   "ANIA MA JUŻ MARKA",
+   "MAREK TU BYŁ / ANIA TEŻ",
+   "TĘSKNIĘ / NAWET ZA TWOJĄ MAMĄ",
+   "MAGDA / ODDAJ ŁADOWARKĘ"
+  ],
+  "prompt": "Sheet with 4 separate handwritten WALL SCRIBBLES in a 2 x 2 grid, each written by a different ordinary person, not an artist: different tools and colours (black spray, blue marker, red spray, white-out style grey paint), one line crossed out and corrected. Honest, slightly crooked, uneven letter sizes, real spray or marker texture, a few drips. Keep line breaks marked with /. The words, one per cell: \"ANIA MA JUŻ MARKA\"; \"MAREK TU BYŁ / ANIA TEŻ\"; \"TĘSKNIĘ / NAWET ZA TWOJĄ MAMĄ\"; \"MAGDA / ODDAJ ŁADOWARKĘ\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "pierdoly-1",
+  "rodzaj": "pierdoły",
+  "proporcje": "4:3",
+  "napisy": [
+   "TU BYŁEM / NIE POLECAM",
+   "KTO TO CZYTA / TEN GOŁĄB",
+   "ZADZWOŃ DO MAMY",
+   "ZARAZ WRACAM"
+  ],
+  "prompt": "Sheet with 4 separate handwritten WALL SCRIBBLES in a 2 x 2 grid, each written by a different ordinary person, not an artist: different tools and colours (black spray, blue marker, red spray, white-out style grey paint). Honest, slightly crooked, uneven letter sizes, real spray or marker texture, a few drips. Keep line breaks marked with /. The words, one per cell: \"TU BYŁEM / NIE POLECAM\"; \"KTO TO CZYTA / TEN GOŁĄB\"; \"ZADZWOŃ DO MAMY\"; \"ZARAZ WRACAM\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "pierdoly-2",
+  "rodzaj": "pierdoły",
+  "proporcje": "4:3",
+  "napisy": [
+   "TEN MUR BYŁ ŁADNIEJSZY / PRZED TOBĄ",
+   "ŚPIĘ U BARTKA",
+   "NIE MA WI-FI / ROZMAWIAJCIE",
+   "PONIEDZIAŁEK TO STAN UMYSŁU"
+  ],
+  "prompt": "Sheet with 4 separate handwritten WALL SCRIBBLES in a 2 x 2 grid, each written by a different ordinary person, not an artist: different tools and colours (black spray, blue marker, red spray, white-out style grey paint). Honest, slightly crooked, uneven letter sizes, real spray or marker texture, a few drips. Keep line breaks marked with /. The words, one per cell: \"TEN MUR BYŁ ŁADNIEJSZY / PRZED TOBĄ\"; \"ŚPIĘ U BARTKA\"; \"NIE MA WI-FI / ROZMAWIAJCIE\"; \"PONIEDZIAŁEK TO STAN UMYSŁU\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "pierdoly-3",
+  "rodzaj": "pierdoły",
+  "proporcje": "4:3",
+  "napisy": [
+   "MIAŁEM TU NAPISAĆ / COŚ MĄDREGO",
+   "JESTEM MUREM",
+   "GDZIE JEST KRZYSIEK?",
+   "DZIŚ BEZ CEBULI"
+  ],
+  "prompt": "Sheet with 4 separate handwritten WALL SCRIBBLES in a 2 x 2 grid, each written by a different ordinary person, not an artist: different tools and colours (black spray, blue marker, red spray, white-out style grey paint). Honest, slightly crooked, uneven letter sizes, real spray or marker texture, a few drips. Keep line breaks marked with /. The words, one per cell: \"MIAŁEM TU NAPISAĆ / COŚ MĄDREGO\"; \"JESTEM MUREM\"; \"GDZIE JEST KRZYSIEK?\"; \"DZIŚ BEZ CEBULI\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "polityka-1",
+  "rodzaj": "polityka",
+  "proporcje": "4:3",
+  "napisy": [
+   "PeŁo, PiSk / JEDEN PISK",
+   "MIESZKANIE / TO NIE LUKSUS",
+   "DONALD / GDZIE MOJE M3?",
+   "WYBORY WYGRAŁ GOŁĄB"
+  ],
+  "prompt": "Sheet with 4 separate political STREET SLOGANS in a 2 x 2 grid, painted by different hands: black roller paint, red spray, blue spray, black stencil letters. Raw protest energy, imperfect but readable. No party logos, no flags, no faces. Keep line breaks marked with /. The words, one per cell: \"PeŁo, PiSk / JEDEN PISK\"; \"MIESZKANIE / TO NIE LUKSUS\"; \"DONALD / GDZIE MOJE M3?\"; \"WYBORY WYGRAŁ GOŁĄB\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "polityka-2",
+  "rodzaj": "polityka",
+  "proporcje": "4:3",
+  "napisy": [
+   "CZYNSZ 4200 / KAWALERKA 19 M",
+   "MNIEJ BETONU / WIĘCEJ CIENIA",
+   "PiSk NA LEWO / PeŁo NA PRAWO / JA NA PIWO",
+   "GŁOSUJĘ NA KEBAB"
+  ],
+  "prompt": "Sheet with 4 separate political STREET SLOGANS in a 2 x 2 grid, painted by different hands: red roller paint, green-black brush, black spray, violet marker. Raw protest energy, imperfect but readable. No party logos, no flags, no faces. Keep line breaks marked with /. The words, one per cell: \"CZYNSZ 4200 / KAWALERKA 19 M\"; \"MNIEJ BETONU / WIĘCEJ CIENIA\"; \"PiSk NA LEWO / PeŁo NA PRAWO / JA NA PIWO\"; \"GŁOSUJĘ NA KEBAB\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "polityka-3",
+  "rodzaj": "polityka",
+  "proporcje": "4:3",
+  "napisy": [
+   "WOLNOŚĆ / RÓWNOŚĆ / NOCNY AUTOBUS",
+   "DRZAGOWSKI / ODDAJ ŁAWKI",
+   "NIE MA PLANETY B / JEST LINIA B?",
+   "KOBIETY / GŁOŚNIEJ"
+  ],
+  "prompt": "Sheet with 4 separate political STREET SLOGANS in a 2 x 2 grid, painted by different hands: violet spray, black spray, blue brush, red spray with a lightning-free simple underline. Raw protest energy, imperfect but readable. No party logos, no flags, no faces. Keep line breaks marked with /. The words, one per cell: \"WOLNOŚĆ / RÓWNOŚĆ / NOCNY AUTOBUS\"; \"DRZAGOWSKI / ODDAJ ŁAWKI\"; \"NIE MA PLANETY B / JEST LINIA B?\"; \"KOBIETY / GŁOŚNIEJ\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "polityka-4",
+  "rodzaj": "polityka",
+  "proporcje": "4:3",
+  "napisy": [
+   "ANI W LEWO ANI W PRAWO / PROSTO DO DOMU",
+   "PATODEWELOPERKA / WYJDŹ Z SZAFY",
+   "OBIECANKI CACANKI",
+   "TU BĘDZIE PARK / (MOŻE)"
+  ],
+  "prompt": "Sheet with 4 separate political STREET SLOGANS in a 2 x 2 grid, painted by different hands: black spray, orange spray, red stencil letters, black marker. Raw protest energy, imperfect but readable. No party logos, no flags, no faces. Keep line breaks marked with /. The words, one per cell: \"ANI W LEWO ANI W PRAWO / PROSTO DO DOMU\"; \"PATODEWELOPERKA / WYJDŹ Z SZAFY\"; \"OBIECANKI CACANKI\"; \"TU BĘDZIE PARK / (MOŻE)\". Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "szablon-1",
+  "rodzaj": "szablon",
+  "proporcje": "4:3",
+  "napisy": [],
+  "prompt": "Sheet with 4 separate one-colour STENCIL street art pieces in a 2 x 2 grid, black spray paint with soft overspray and stencil bridges: a pigeon in a business suit with a briefcase; an old lady doing a skateboard trick; a security camera with small wings and a halo; a child letting go of a balloon shaped like a pierogi. Original compositions, not copies of any known artist. Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "szablon-2",
+  "rodzaj": "szablon",
+  "proporcje": "4:3",
+  "napisy": [
+   "UWAGA MARZENIA",
+   "TU WOLNO SIEDZIEĆ",
+   "ODPOCZNIJ",
+   "PATRZ W GÓRĘ"
+  ],
+  "prompt": "Sheet with 4 separate one-colour STENCIL street art pieces in a 2 x 2 grid, dark red, black or navy spray paint, stencil lettering each with a small pictogram: \"UWAGA MARZENIA\" with a sleeping cat; \"TU WOLNO SIEDZIEĆ\" with a bench; \"ODPOCZNIJ\" with a cup of tea; \"PATRZ W GÓRĘ\" with a swift bird. Isolated on a perfectly flat, uniform pure white background, no wall, no bricks, no shadows, no frame, no mockup, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ },
+ {
+  "id": "vlepki-1",
+  "rodzaj": "wlepki",
+  "proporcje": "4:3",
+  "napisy": [
+   "CZEŚĆ, JESTEM KEFIR",
+   "GOŁĘBIE GÓRĄ",
+   "NIE KLIKAJ",
+   "WAWA BLUES",
+   "0% PLANU",
+   "PYZA CREW"
+  ],
+  "prompt": "Sheet with 12 separate worn street STICKERS in a 4 x 3 grid, slightly torn corners and scratches, different shapes and styles: a red name-tag sticker with handwritten \"CZEŚĆ, JESTEM KEFIR\"; round sticker \"GOŁĘBIE GÓRĄ\" with a pigeon; black sticker \"NIE KLIKAJ\"; blue vinyl label \"WAWA BLUES\"; yellow sticker \"0% PLANU\"; oval \"PYZA CREW\" with a dumpling; a skateboarding skeleton; an angry onion; an eye with a tram inside; a frog in a crown; two postal labels with marker tags. No real brands. Isolated on a perfectly flat, uniform bright green (#00FF00) background, no green anywhere in the artwork, no wall, no shadows, no frame, no extra text, no signature. Straight-on view, wide empty margins, elements never touch each other. Spell every letter exactly as given, including Polish diacritics."
+ }
+]
