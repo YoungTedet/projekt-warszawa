@@ -198,7 +198,7 @@ function makeMaterial(far) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; ${NOISE}${far ? '' : `${TEX_GLSL} varying vec2 tFoto; uniform sampler2D tLeaves;`}`)
       .replace('#include <color_fragment>', `
-        bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x, bump = 0.; vec2 au = tUv * vec2(${COLS}., ${ROWS}.), ac = floor(au), as = au - ac;
+        bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x, bump = 0.; vec2 grain = vec2(0.); vec2 au = tUv * vec2(${COLS}., ${ROWS}.), ac = floor(au), as = au - ac;
         if (tFine > 0.5) as = clamp(abs(mod(as * 2., 2.) - 1.), 0.012, 0.988); // odbicie lustrzane 2 × 2, bez szwów
         vec4 lf; ${far ? '' : 'bool foto = tFoto.x > -0.5; if (foto) { vec2 fu = vec2((tFoto.x + as.x) / 3., as.y); lf = texture2D(tLeaves, fu, 0.6); } else'} // przy wzorcowym odcinku liście ze zdjęć (leaves.js)
           lf = texture2D(tFoliage, (ac + as) / vec2(${COLS}., ${ROWS}.));
@@ -221,14 +221,14 @@ ${proba('liscie') ? '          diffuseColor.rgb *= mix(vec3(0.78, 0.88, 0.96), v
             else { float f = nVal3(vec3(c * 3.4, y * 9.)); tone = 0.62 + 0.75 * f; bump = f * 0.010; }
             if ((tLeaf.z < 0.5 || (tFoto.x > -1.5 && tLeaf.z > 1.5 && tLeaf.z < 2.5)) && uTexIn > 0. && uTex > 0.) { // spękana kora z tekstury: jeden kafel na obwód pnia
               vec2 dx = dFdx(tUv), dy = dFdy(tUv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5); vec4 t = texUnpack(textureGrad(tMat, vec3(vec2(tUv.x + ao * 3., -y * TEX_M[${TEX.kora}]), ${TEX.kora}.), vec2(dx.x, -dx.y * TEX_M[${TEX.kora}]), vec2(dy.x, -dy.y * TEX_M[${TEX.kora}])));
-              float deep = tLeaf.z > 0.5 ? 0.35 : tFoto.x > -1.5 ? 1.15 : 0.8; tone = mix(tone, max(0.2, mix(1., t.x, deep)) * (0.84 + 0.32 * big), texOn()); bump = mix(bump, (t.x - 1.) * 0.015 * deep, texOn()); }
+              float deep = tLeaf.z > 0.5 ? 0.35 : tFoto.x > -1.5 ? 1.15 : 0.8; tone = mix(tone, max(0.2, mix(1., t.x, deep)) * (0.84 + 0.32 * big), texOn()); bump *= 1. - texOn(); vec2 q = vec2(1.2, -1.); grain = -vec2(dot(t.yz, dx * q), dot(t.yz, dy * q)) * 0.7 * deep * texOn(); } // rzeźba z normalnej tekstury: różnice jasności między pikselami dawały kratkę 2 × 2
             diffuseColor.rgb *= mix(vec3(0.94), col * tone, near);
           }`}
         }`)
       // Normalne kuliste: bez odwracania na tylnej stronie karty, inaczej korona migocze jasnym i ciemnym. Każdy liść jest odrobinę inaczej pochylony (B w atlasie).
       .replace('#include <normal_fragment_begin>', `vec3 normal = normalize(vNormal);
         if (leaf) normal = normalize(normal + (lf.b - 0.5) * 1.5 * vec3(tLeaf.y - 0.5, 0.75, 0.5 - tLeaf.y));
-        ${far ? '' : 'else' } ${far ? '' : `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), l = (1. - smoothstep(0.01, 0.04, length(sx) + length(sy))) * (1. - smoothstep(0.05, 0.16, length(fwidth(vec2(cos(tUv.x * 6.2832), sin(tUv.x * 6.2832)))))) * smoothstep(0.15, 0.50, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2) * l); }`}
+        ${far ? '' : 'else' } ${far ? '' : `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), l = (1. - smoothstep(0.01, 0.04, length(sx) + length(sy))) * (1. - smoothstep(0.05, 0.16, length(fwidth(vec2(cos(tUv.x * 6.2832), sin(tUv.x * 6.2832)))))) * smoothstep(0.15, 0.50, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - sign(det) * ((dFdx(bump) + grain.x) * r1 + (dFdy(bump) + grain.y) * r2) * l); }`}
         vec3 nonPerturbedNormal = normal;`)
       .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${LEAF_SUN}`)
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('kwLit = kwSun(kwN)', 'kwLit = leaf ? leafSun() : kwSun(kwN)').replace('= kwAmbient(kwP, kwN)', '= leaf ? kwFoliage(kwP) * vec3(1.04, 1.07, 0.90) : kwAmbient(kwP, kwN)'))
