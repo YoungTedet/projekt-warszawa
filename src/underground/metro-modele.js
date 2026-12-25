@@ -62,11 +62,16 @@ export function gate(f, half, d, h, { lid = 0x3a3d40, steel = false, arms = fals
 
 // ---------- poręcze ----------
 // Biegnie od [u0, y0] do [u1, y1] na wysokościach `high` nad stopniami, mocowana do ściany po stronie k albo na słupkach.
-export function handrail(f, v, u0, y0, u1, y1, { high = [0.95, 0.68], r = 0.022, posts = [], foot = true, out = 0.12 } = {}) {
+export function handrail(f, v, u0, y0, u1, y1, { high = [0.95, 0.68], r = 0.022, posts = [], foot = true, out = 0.12, out1 = out } = {}) {
   const T = Math.max(...high), at = (u) => y0 + ((y1 - y0) * (u - u0)) / (u1 - u0), ends = Math.min(...high);
   if (high.length > 1) { f.tube(Fit.bend([[u0 + 0.02, at(u0) + ends, v], [u0 - out, at(u0) + ends, v], [u0 - out, at(u0) + T, v], [u0, at(u0) + T, v], [u1, at(u1) + T, v], [u1 + out, at(u1) + T, v], [u1 + out, at(u1) + ends, v], [u1 - 0.02, at(u1) + ends, v]], 0.07), r, STEEL, { n: 10, caps: false }); f.tube([[u0, at(u0) + ends, v], [u1, at(u1) + ends, v]], r, STEEL, { n: 10, caps: false }); }
-  else f.tube(Fit.bend([[u0 - out, at(u0) + T - 0.09, v], [u0 - out, at(u0) + T, v], [u0, at(u0) + T, v], [u1, at(u1) + T, v], [u1 + out, at(u1) + T, v], [u1 + out, at(u1) + T - 0.09, v]], 0.05), r, STEEL, { n: 10 });
+  else f.tube(Fit.bend([[u0 - out, at(u0) + T - 0.09, v], [u0 - out, at(u0) + T, v], [u0, at(u0) + T, v], [u1, at(u1) + T, v], [u1 + out1, at(u1) + T, v], [u1 + out1, at(u1) + T - 0.09, v]], 0.05), r, STEEL, { n: 10 });
   for (const u of posts) { const y = at(u); f.tube([[u, y, v], [u, y + T - r, v]], 0.018, STEEL, { n: 10, caps: false }); if (foot) { f.lathe(u, v, [[0.055, y], [0.055, y + 0.008], [0.03, y + 0.014], [0.019, y + 0.03]], STEEL, { ...S, n: 14 }); } for (const h of high) f.lathe(u, v, [[0.018, y + h - r - 0.02], [0.026, y + h - r - 0.012], [0.026, y + h - r + 0.006]], STEEL, { ...S, n: 10 }); }
+}
+// Poręcz po łamanej pts [[u, y, v], …] ze słupkami w posts [u, y podłogi, v] o wysokości h; końce zawinięte w dół.
+export function railLine(f, pts, r, posts, h) {
+  const a = pts[0], b = pts.at(-1), n = Math.sign(b[0] - a[0]) || 1; f.tube(Fit.bend([[a[0] - n * 0.02, a[1] - 0.12, a[2]], [a[0] - n * 0.02, a[1], a[2]], ...pts.slice(1, -1), b, [b[0] + n * 0.1, b[1], b[2]], [b[0] + n * 0.1, b[1] - 0.12, b[2]]], 0.09), r, STEEL, { n: 12 });
+  for (const [u, y, v] of posts) { f.tube([[u, y, v], [u, y + h - r, v]], 0.018, STEEL, { n: 10, caps: false }); f.lathe(u, v, [[0.055, y], [0.055, y + 0.008], [0.03, y + 0.014], [0.019, y + 0.03]], STEEL, { ...S, n: 14 }); f.lathe(u, v, [[0.018, y + h - r - 0.02], [0.028, y + h - r - 0.01], [0.028, y + h - r + 0.006]], STEEL, { ...S, n: 10 }); }
 }
 // Uchwyt ścienny pod poręczą: talerzyk na ścianie, gięty pręt i dwie śruby; k = strona ściany.
 export function wallBracket(f, u, y, v, k, gap = 0.09) {
@@ -138,23 +143,81 @@ export function callPanel(f) {
   f.box(-0.06, 0.06, -0.02, 0.02, -0.11, 0.11, 0xb0b3b5, { r: 0.008, ...S }); for (const [y, on] of [[0.035, 1], [-0.03, 0]]) { f.tube([[0, y, -0.019], [0, y, -0.026]], 0.024, 0x2f3235, { k: 0, n: 16 }); f.tube([[0, y, -0.025], [0, y, -0.029]], 0.017, on ? 0xffb43a : 0xd6d7d5, { k: on ? K.glow : K.steel, n: 16, a: 0.9 }); }
   for (const u of [-0.045, 0.045]) for (const y of [-0.095, 0.095]) f.bolt([u, y, -0.02], [0, 0, -1], 0.004); f.box(-0.035, 0.035, -0.024, -0.019, 0.075, 0.09, 0x151617, { r: 0.001 });
 }
-// Poręcz schodów ruchomych z zaokrąglonymi głowicami. u od 0 do L wzdłuż biegu, y0 i y1 = poziom posadzki na końcach, w = szerokość balustrady.
-// Balustrada w metro-build.js zaczyna się i kończy 0,3 m za biegiem, więc poręcz ma tę samą linię pochyłą.
-export function movingRail(f, L, y0, y1, w) {
-  const e = 0.45, up = 0.94, y = (u) => y0 + ((y1 - y0) * (u + 0.3)) / (L + 0.6), end = (u, s, b) => [[u - s * 0.10, b + 0.24, 0], [u + s * 0.11, b + 0.30, 0], [u + s * 0.15, b + 0.60, 0], [u + s * 0.11, b + 0.86, 0], [u - s * 0.06, b + up, 0]];
-  const A = end(-e, -1, y0), B = end(L + e, 1, y1).reverse(), path = Fit.bend([...A, [-0.25, y(-0.25) + up, 0], [L + 0.25, y(L + 0.25) + up, 0], ...B], 0.16, 4);
+// Gumowa poręcz o spłaszczonym przekroju, wzdłuż łamanej [[u, y, v], …] w płaszczyźnie v.
+export function belt(f, path) {
+  const w = path[0][2];
   const P = path.map(([u, h]) => [u, h]), n = P.length, N = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
   const prof = [[-0.040, -0.018], [-0.046, 0.004], [-0.034, 0.020], [0, 0.026], [0.034, 0.020], [0.046, 0.004], [0.040, -0.018]]; // przekrój gumy: spłaszczone C
   const pn = prof.map((q, i) => { const a = prof[Math.max(0, i - 1)], b = prof[Math.min(prof.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
-  const pt = (i, j) => [P[i][0] + N[i][0] * prof[j][1], P[i][1] + N[i][1] * prof[j][1], prof[j][0]], nn = (i, j) => [N[i][0] * pn[j][1], N[i][1] * pn[j][1], pn[j][0]];
+  const pt = (i, j) => [P[i][0] + N[i][0] * prof[j][1], P[i][1] + N[i][1] * prof[j][1], w + prof[j][0]], nn = (i, j) => [N[i][0] * pn[j][1], N[i][1] * pn[j][1], pn[j][0]];
   for (let i = 1; i < n; i++) for (let j = 1; j < prof.length; j++) f.face([pt(i - 1, j - 1), pt(i, j - 1), pt(i, j), pt(i - 1, j)], [nn(i - 1, j - 1), nn(i, j - 1), nn(i, j), nn(i - 1, j)], RUBBER, null, 0);
+}
+// Poręcz schodów ruchomych z zaokrąglonymi głowicami. u od 0 do L wzdłuż biegu, y0 i y1 = poziom posadzki na końcach, w = szerokość balustrady.
+// `e`: jak daleko za biegiem stoi głowica, `over`: o ile za bieg sięga pochyła balustrada, `up`: wysokość poręczy.
+export function movingRail(f, L, y0, y1, w, { e = 0.45, over = 0.3, up = 0.94, plinth = 0x55585a } = {}) {
+  const y = (u) => y0 + ((y1 - y0) * (u + over)) / (L + 2 * over), end = (u, s, b) => [[u - s * 0.10, b + 0.24, 0], [u + s * 0.11, b + 0.30, 0], [u + s * 0.15, b + 0.60, 0], [u + s * 0.11, b + 0.86, 0], [u - s * 0.06, b + up, 0]];
+  const A = end(-e, -1, y0), B = end(L + e, 1, y1).reverse(), path = Fit.bend([...A, [0.05 - over, y(0.05 - over) + up, 0], [L + over - 0.05, y(L + over - 0.05) + up, 0], ...B], 0.16, 4);
+  belt(f, path);
   for (const [u, s, b] of [[-e, -1, y0], [L + e, 1, y1]]) { // głowica: zaokrąglona blacha, gumowa tulejka wlotu poręczy, tabliczka i przycisk stop
     const c = [u - s * 0.02, b + 0.55], ring = Array.from({ length: 13 }, (_, i) => { const t = -1.5708 + (i / 12) * 3.14159; return [c[0] + s * Math.cos(t) * 0.12, c[1] + Math.sin(t) * 0.36]; }), back = [[u - s * 0.12, b + 0.91], [u - s * 0.12, b + 0.19]], R = [...ring, ...back], q = w / 2 - 0.02;
     for (const k of [-1, 1]) for (let i = 1; i < R.length - 1; i++) f.face([R[0], R[i], R[i + 1]].map(([a, h]) => [a, h, k * q]), Array(3).fill([0, 0, k]), 0x9a9da0, null, K.steel);
     R.forEach((a, i) => { const d = R[(i + 1) % R.length], l = Math.hypot(d[0] - a[0], d[1] - a[1]) || 1, m = [(a[0] + d[0]) / 2 - c[0], (a[1] + d[1]) / 2 - c[1]]; let g = [(d[1] - a[1]) / l, -(d[0] - a[0]) / l]; if (g[0] * m[0] + g[1] * m[1] < 0) g = g.map((v) => -v); f.face([[a[0], a[1], -q], [d[0], d[1], -q], [d[0], d[1], q], [a[0], a[1], q]], Array(4).fill([g[0], g[1], 0]), 0x9a9da0, null, K.steel); });
-    f.box(Math.min(u - s * 0.12, u + s * 0.06), Math.max(u - s * 0.12, u + s * 0.06), -q - 0.004, q + 0.004, b, b + 0.24, 0x55585a, { r: 0.01, ...S, bottom: false }); f.tube([[u + s * 0.02, b + 0.275, 0], [u + s * 0.10, b + 0.29, 0]], 0.062, RUBBER, { k: 0, n: 14 });
+    f.box(Math.min(u - s * 0.12, u + s * 0.06), Math.max(u - s * 0.12, u + s * 0.06), -q - 0.004, q + 0.004, b, b + 0.24, plinth, { r: 0.01, ...S, bottom: false }); f.tube([[u + s * 0.02, b + 0.275, 0], [u + s * 0.10, b + 0.29, 0]], 0.062, RUBBER, { k: 0, n: 14 });
     for (const k of [-1, 1]) { f.box(u - s * 0.05 - 0.03, u - s * 0.05 + 0.03, k > 0 ? q : -q - 0.006, k > 0 ? q + 0.006 : -q, b + 0.42, b + 0.52, 0xd9a21a, { r: 0.002 }); f.tube([[u - s * 0.05, b + 0.47, k * (q + 0.004)], [u - s * 0.05, b + 0.47, k * (q + 0.018)]], 0.017, 0xc0202a, { k: 0, n: 14 }); }
   }
 }
 // Stalowy słupek kwadratowy 2·w z zaokrąglonymi krawędziami, stopką i śrubami.
 export function post(f, w, h, c, k = 0) { f.box(-w, w, -w, w, 0, h, c, { r: Math.min(0.012, w * 0.3), k, bottom: false }); f.box(-w - 0.02, w + 0.02, -w - 0.02, w + 0.02, 0, 0.01, c, { r: 0.003, k, bottom: false }); for (const [a, b] of [[1, 1], [-1, -1]]) f.bolt([a * (w + 0.009), 0.01, b * (w + 0.009)], [0, 1, 0], 0.006); }
+
+// ---------- przejścia i dworzec ----------
+// Belka z dwiema świetlówkami w oprawkach: L po u, W po v; y = 0 to dół rur, h = wysokość do stropu.
+export function twinTube(f, L, W, h, c = 0xfff6e6, glow = 1.5) {
+  const u = L / 2; f.box(-u, u, -W * 0.5, W * 0.5, h * 0.55, h, 0xd8d8d4, { r: 0.006 }); f.box(-u + 0.01, u - 0.01, -0.03, 0.03, h * 0.2, h * 0.6, 0xc6c6c1, { r: 0.008 });
+  for (const v of [-W * 0.25, W * 0.25]) { f.tube([[-u + 0.03, 0.016, v], [u - 0.03, 0.016, v]], 0.016, c, { k: K.glow, a: glow, n: 8, caps: false }); for (const k of [-1, 1]) f.box(Math.min(k * u, k * (u - 0.035)), Math.max(k * u, k * (u - 0.035)), v - 0.022, v + 0.022, -0.004, h * 0.6, 0xb9b9b4, { r: 0.006 }); }
+}
+// Okrągła oprawa sufitowa: pierścień i mleczny klosz; `h` = jak głęboko schodzi klosz, r = promień z pierścieniem. y = 0 to sufit.
+export function dome(f, r, h, c, glow, ring = 0x8f8874) {
+  f.lathe(0, 0, [[r * 0.86, -0.036], [r * 0.93, -0.041], [r * 0.985, -0.034], [r, -0.02], [r, 0]], ring, { n: 28 }); const n = 6, prof = Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * 1.5708; return [r * 0.86 * Math.sin(t), -0.03 - (h - 0.03) * Math.cos(t)]; }); f.lathe(0, 0, prof, c, { k: K.glow, a: glow, n: 28 });
+}
+// Stalowa obręcz na słupie: walec z zaokrąglonym brzegiem, szew i dwie śruby. y0..y1 od posadzki.
+export function hoop(f, r, y0, y1, c = STEEL) { const e = 0.012; f.lathe(0, 0, [[r - 0.05, y0], [r - e, y0], [r, y0 + e], [r, y1 - e], [r - e, y1], [r - 0.05, y1]], c, { ...S, n: 48 }); f.box(r - 0.01, r + 0.006, -0.02, 0.02, y0 + 0.004, y1 - 0.004, SEAM, { r: 0.002 }); for (const v of [-0.034, 0.034]) f.bolt([r, (y0 + y1) / 2, v], [1, 0, 0], 0.008); }
+// Portal windy: stalowe węgary i nadproże wokół drzwi o szerokości w i wysokości h, próg i strzałka piętra. Lico w −v, ściana na v = 0.
+export function liftFrame(f, w, h) {
+  for (const k of [-1, 1]) f.box(k > 0 ? w / 2 : -w / 2 - 0.06, k > 0 ? w / 2 + 0.06 : -w / 2, -0.045, 0.01, 0, h, 0xb4b7b9, { r: 0.008, ...S, bottom: false }); f.box(-w / 2 - 0.06, w / 2 + 0.06, -0.045, 0.01, h, h + 0.12, 0xb4b7b9, { r: 0.008, ...S });
+  f.box(-w / 2, w / 2, -0.05, 0, 0, 0.012, 0x8a8d8f, { r: 0.003, ...S, bottom: false }); f.box(-0.11, 0.11, -0.05, -0.04, h + 0.025, h + 0.095, 0x101215, { r: 0.003 }); f.face([[-0.045, h + 0.045, -0.0505], [0.045, h + 0.045, -0.0505], [0, h + 0.08, -0.0505]], Array(3).fill([0, 0, -1]), 0xff8a2a, null, K.glow, 1);
+}
+// Bankomat: przód w +v; ramki dopasowane do pola `machine` z druk.js (nadruk leży 1 cm przed obudową, od 0,02 do 1,88 m).
+export function atm(f) {
+  const Q = 0.36, D = 0x26292d; f.prism(round(0.42, Q, 0.03), 0, 1.9, D, { soft: false }); f.box(-0.415, 0.415, Q - 0.03, Q + 0.004, 0.004, 1.896, 0xe5b317, { r: 0.012 });
+  const ring = (a, b, p, q, w, d, c, o = {}) => { for (const [u0, u1, y0, y1] of [[a - w, b + w, q, q + w], [a - w, b + w, p - w, p], [a - w, a, p, q], [b, b + w, p, q]]) f.box(u0, u1, Q, Q + d, y0, y1, c, { r: 0.005, ...o }); };
+  ring(-0.322, 0.322, 1.053, 1.604, 0.022, 0.035, D); f.box(-0.36, 0.36, Q, Q + 0.075, 1.63, 1.655, D, { r: 0.008 }); // ekran i daszek
+  ring(-0.28, -0.042, 0.764, 0.943, 0.014, 0.03, 0x74787b, S); f.box(-0.24, -0.08, Q, Q + 0.03, 0.845, 0.875, 0x3bbf6a, { r: 0.004, k: K.glow, a: 0.6 }); // czytnik kart
+  ring(0.042, 0.28, 0.626, 0.943, 0.014, 0.045, 0x74787b, S); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) f.box(0.062 + j * 0.052, 0.103 + j * 0.052, Q, Q + 0.022, 0.65 + i * 0.07, 0.70 + i * 0.07, j === 3 ? [0xc0202a, 0xd9a21a, 0x2f9b4f, 0x9da1a4][3 - i] : 0xb4b7b9, { r: 0.004, ...(j === 3 ? {} : S) }); // klawiatura
+  ring(-0.28, 0.28, 0.227, 0.461, 0.018, 0.03, 0x74787b, S); f.box(-0.27, 0.27, Q, Q + 0.026, 0.335, 0.350, DARK, { r: 0.003 });
+  for (const k of [-1, 1]) for (let i = 0; i < 6; i++) f.box(k * 0.42 - 0.003, k * 0.42 + 0.003, -0.2, 0.1, 0.25 + i * 0.035, 0.265 + i * 0.035, 0x111214, { r: 0.001 });
+}
+// Rynna na rower: korytko z podwiniętymi brzegami od punktu [u0, y0] do [u1, y1], szerokość 2·w, środek na v.
+export function gutter(f, v, u0, y0, u1, y1, w, c) {
+  const L = Math.hypot(u1 - u0, y1 - y0), n = [-(y1 - y0) / L, (u1 - u0) / L, 0], P = (u, y, e) => [u, y, v + e]; f.face([P(u0, y0, -w), P(u0, y0, w), P(u1, y1, w), P(u1, y1, -w)], Array(4).fill(n), c, [[0, 0], [0, 2 * w], [L, 2 * w], [L, 0]], K.steel);
+  for (const e of [-w, w]) f.tube([P(u0, y0 + 0.02, e), P(u1, y1 + 0.02, e)], 0.025, c, { n: 10 }); for (let i = 1, q = Math.max(2, Math.round(L / 1.2)); i < q; i++) for (const e of [-w * 0.6, w * 0.6]) f.bolt([u0 + ((u1 - u0) * i) / q, y0 + ((y1 - y0) * i) / q, v + e], n, 0.009);
+}
+// Balustrada wokół zejścia z ulicy: okrągłe rury nałożone na kanciaste z render.js (te same promienie), stopki, obejmy i kule. u od 0 do L.
+export function parapet(f, L, k, top, c) {
+  f.tube([[0, top, 0], [L, top, 0]], 0.0305, c, { k: 0, n: 14 }); f.tube([[0, 0.28, 0], [L, 0.28, 0]], 0.0165, c, { k: 0, n: 8, caps: false });
+  for (let i = 0; i <= k; i++) { const u = (L * i) / k; if (i % 12 === 0 || i === k) { f.tube([[u, 0.2, 0], [u, top, 0]], 0.0265, c, { k: 0, n: 12, caps: false }); f.lathe(u, 0, [[0.06, 0.2], [0.06, 0.212], [0.038, 0.222], [0.028, 0.25]], c, { n: 14 }); f.lathe(u, 0, [[0.034, top + 0.012], [0.036, top + 0.03], [0.026, top + 0.052], [0, top + 0.06]], c, { n: 14 }); for (const [a, b] of [[1, 1], [-1, -1]]) f.bolt([u + a * 0.034, 0.212, b * 0.034], [0, 1, 0], 0.007, c); } else f.tube([[u, 0.28, 0], [u, top, 0]], 0.0085, c, { k: 0, n: 6, caps: false }); }
+}
+// Ławka peronowa dworca: dwa siedziska po bokach wspólnego oparcia, z giętych stalowych listew. u wzdłuż, |u| ≤ 1,45, |v| ≤ 0,49.
+export function stationBench(f) {
+  const c = 0x6a6e70, d = 0x3a3c3e; for (const k of [-1, 1]) {
+    for (let i = 0; i < 6; i++) f.box(-1.45, 1.45, k * (0.085 + i * 0.074) - 0.031, k * (0.085 + i * 0.074) + 0.031, 0.425, 0.45, c, { r: 0.008, ...S }); f.tube([[-1.45, 0.43, k * 0.478], [1.45, 0.43, k * 0.478]], 0.012, c, { n: 10 });
+    for (let i = 0; i < 4; i++) f.box(-1.45, 1.45, k * 0.03 - 0.008, k * 0.03 + 0.008, 0.52 + i * 0.085, 0.585 + i * 0.085, c, { r: 0.006, ...S });
+  }
+  for (const u of [-1.1, 1.1]) { f.box(u - 0.04, u + 0.04, -0.45, 0.45, 0.385, 0.425, d, { r: 0.01, ...S }); f.box(u - 0.025, u + 0.025, -0.022, 0.022, 0.42, 0.85, d, { r: 0.008, ...S }); for (const k of [-1, 1]) { f.tube([[u, 0.012, k * 0.36], [u, 0.39, k * 0.30]], 0.03, d, { n: 12, caps: false }); f.lathe(u, k * 0.36, [[0.065, 0], [0.065, 0.01], [0.034, 0.024]], d, { ...S, n: 16 }); f.bolt([u, 0.45, k * 0.27], [0, 1, 0], 0.01); } }
+  for (const u of [-1.4, -0.36, 0.36, 1.4]) for (const k of [-1, 1]) f.tube(Fit.bend([[u, 0.45, k * 0.44], [u, 0.66, k * 0.44], [u, 0.66, k * 0.035]], 0.06), 0.014, d, { n: 8 }); // podłokietniki
+}
+// Kosz peronowy o boku 2·w: obudowa z blachy, wlot z czterech stron pod daszkiem, popielniczka i drzwiczki z zamkiem.
+export function squareBin(f, w, h, c = 0x8f9294) {
+  f.prism(round(w - 0.02, w - 0.02, 0.03), 0, 0.05, DARK, { top: false }); f.prism(round(w, w, 0.035), 0.05, h - 0.24, c, S); f.prism(round(w - 0.03, w - 0.03, 0.02), h - 0.24, h - 0.05, 0x17191b, { top: false }); f.prism(round(w, w, 0.035), h - 0.05, h - 0.008, c, { ...S, bottom: true }); f.prism(round(w - 0.012, w - 0.012, 0.03), h - 0.008, h, c, S);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) f.box(a * (w - 0.03) - 0.02, a * (w - 0.03) + 0.02, b * (w - 0.03) - 0.02, b * (w - 0.03) + 0.02, h - 0.24, h - 0.05, c, { r: 0.006, ...S }); f.lathe(0, 0, [[0.09, h], [0.09, h + 0.006], [0.075, h + 0.006], [0.07, h + 0.001], [0, h + 0.001]], 0x55595c, { ...S, n: 20 });
+  for (const k of [-1, 1]) { for (const u of [-w + 0.045, w - 0.045]) f.box(u - 0.002, u + 0.002, k * w - 0.002, k * w + 0.002, 0.08, h - 0.27, SEAM, { r: 0.0008 }); f.tube([[w - 0.08, h * 0.45, k * w], [w - 0.08, h * 0.45, k * (w + 0.007)]], 0.012, BOLT, { n: 10 }); }
+}

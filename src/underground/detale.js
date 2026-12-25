@@ -1,20 +1,20 @@
 // Dwie wersje wyposażenia pod ziemią: prosta (dotychczasowa) i dokładna. Dokładna wchodzi z bliska według opcji „Modele przedmiotów”.
 // Ulica ma od tego hd() w parts.js i World.fill(); tu potrzebna jest osobna droga, bo materiał stacji nie zna instancji, a hale leżą nad peronami.
-// Model to funkcja rysująca do zbioru wierzchołków; parę zgłasza się przez `put(punkt, prosty, dokładny)`, a Parts skleja je w grupy po ok. 20 m,
-// więc z jednej grupy rysuje się zawsze tylko jedna siatka. Wymiary i środek obu wersji muszą być te same: kolizje biorą się z planów.
+// Model to funkcja rysująca do zbioru wierzchołków; parę zgłasza się przez `put(punkt, prosty, dokładny)`. Wymiary i środek obu wersji muszą być te same: kolizje biorą się z planów.
 import * as THREE from 'three';
 import { Mesh3, K } from './metro-mesh.js';
 
 export const fine = { k: 1 }; // mnożnik zasięgu dokładnych modeli (0 = tylko proste), ustawia graphics-apply.js
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const tint = new THREE.Color();
+const tint = new THREE.Color(), eye = new THREE.Vector3();
 
 // Klocki we własnym układzie przedmiotu: u i v poziomo, y w górę od podłogi. `U` i `V` to kierunki osi w świecie [x, z].
 export class Fit {
   constructor(m, o, U = [1, 0], V = [-U[1], U[0]]) { this.m = m; this.o = o; this.U = U; this.V = V; }
   p(u, y, v) { const { o, U, V } = this; return [o[0] + U[0] * u + V[0] * v, o[1] + y, o[2] + U[1] * u + V[1] * v]; }
   d(u, y, v) { const { U, V } = this; return [U[0] * u + V[0] * v, y, U[1] * u + V[1] * v]; }
+  shift(u, y, v) { return new Fit(this.m, this.p(u, y, v), this.U, this.V); }
   // Trójkąt lub czworokąt z osobną normalną w każdym rogu; punkty i normalne w układzie przedmiotu. Kolejność wierzchołków wynika z normalnych.
   face(P, N, c, uv, k = 0, a = 0) {
     const C = c.isColor ? c : tint.set(c), W = P.map((q) => this.p(...q)), M = N.map((q) => this.d(...q)), n = W.length, b = this.m.count;
@@ -80,23 +80,34 @@ export class Fit {
 // Obrys prostokąta z zaokrąglonymi rogami do prism(): połówki boków, promień, punkty na róg.
 export const round = (hu, hv, r, n = 4) => [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]].flatMap(([a, b, q]) => Array.from({ length: n + 1 }, (_, i) => { const t = (q + i / n) * 1.57079633; return [a * (hu - r) + Math.cos(t) * r, b * (hv - r) + Math.sin(t) * r]; }));
 
-// Zbiera pary modeli i skleja je w grupy: bok komórki `cell` w poziomie, osobno każdy poziom stacji.
+// Zbiera pary modeli w grupy: bok komórki `cell` w poziomie, osobno każdy poziom stacji.
+// Modele proste trafiają do siatki hali (`join`), więc bez dokładnych liczba obiektów jest taka jak bez tego pliku. Grupa dokładna to osobna siatka: powstaje,
+// gdy gracz pierwszy raz podejdzie, a jej proste odpowiedniki znikają wtedy z indeksu hali. Każda siatka hali ma własny Parts.
 export class Parts {
-  constructor(cell = 20) { this.cell = cell; this.map = new Map(); }
-  put(q, low, high) {
-    const key = [Math.floor(q[0] / this.cell), Math.round(q[1] / 3.4), Math.floor(q[2] / this.cell)].join(); let g = this.map.get(key); if (!g) this.map.set(key, (g = { low: new Mesh3(), high: new Mesh3() })); low(g.low); (high ?? low)(g.high);
+  constructor(cell = 24, Kind = Mesh3) { this.cell = cell; this.Kind = Kind; this.map = new Map(); } // Kind: klasa zbioru z własnymi klockami, np. Hall3 dworca
+  // q: środek [x, y, z]; more: dalsze punkty, jeśli przedmiot jest długi, a nie ma prostego odpowiednika.
+  put(q, low, high, more = []) {
+    const key = [Math.floor(q[0] / this.cell), Math.round(q[1] / 3.4), Math.floor(q[2] / this.cell)].join(); let g = this.map.get(key); if (!g) this.map.set(key, (g = { low: new this.Kind(), high: [], box: new THREE.Box3(), mesh: null, on: false })); low(g.low); g.high.push(high); for (const p of [q, ...more]) g.box.expandByPoint(eye.set(...p));
   }
-  // Siatki do sceny; `hdAt` to odległość od brzegu grupy, przy której wchodzi wersja dokładna.
-  meshes(material, name, hdAt = 14) {
-    return [...this.map.values()].map(({ low, high }) => {
-      const near = low.build(), hd = high.build(), o = new THREE.Mesh(near, material); near.computeBoundingBox(); hd.computeBoundingBox(); o.name = name; o.matrixAutoUpdate = false; o.receiveShadow = true;
-      o.userData.lod = { at: Infinity, near, far: null, hd, hdAt }; o.boundingSphere = near.boundingSphere; o.userData.box = near.boundingBox.clone().union(hd.boundingBox); return o;
-    });
+  // Dokleja proste modele do zbioru `base` i zwraca siatkę hali. Grupy dokładne trafią do `group` pod nazwą `name`; `hdAt` = zasięg od brzegu grupy w metrach.
+  join(base, material, group, name, hdAt = 14) {
+    this.start = base.i.length; this.list = [...this.map.values()]; this.name = name; this.group = group; this.hdAt = hdAt;
+    for (const g of this.list) { const l = g.low, b = base.count; for (const k of ['p', 'n', 'c', 'e']) for (const v of l[k]) base[k].push(v); for (let i = 0; i < l.p.length; i += 3) g.box.expandByPoint(eye.set(l.p[i], l.p[i + 1], l.p[i + 2])); g.i = l.i.map((v) => v + b); for (const v of g.i) base.i.push(v); g.low = null; }
+    this.mesh = new THREE.Mesh(base.build(), material); return this.mesh;
   }
-}
-// Pod ziemią odległość liczymy w trzech wymiarach, bo hale leżą nad peronami. `me` = położenie gracza ze stopami w y.
-const eye = new THREE.Vector3();
-export function choose(list, me) {
-  eye.set(me.x, me.y + 1.6, me.z);
-  for (const o of list) { const { near, hd, hdAt } = o.userData.lod, d = o.userData.box.distanceToPoint(eye), was = o.geometry === hd, g = fine.k && d < hdAt * fine.k + (was ? 2 : 0) ? hd : near; if (o.geometry !== g) o.geometry = g; }
+  // Co klatkę, gdy podziemia są widoczne. Pod ziemią odległość liczymy w trzech wymiarach, bo hale leżą nad peronami. `me` = położenie gracza ze stopami w y.
+  choose(me) {
+    eye.set(me.x, me.y + 1.6, me.z); let changed = false, end = 0; // modele powstają po kawałku, najwyżej 3 ms na klatkę; do tego czasu stoją proste
+    for (const g of this.list) {
+      const on = fine.k > 0 && g.box.distanceToPoint(eye) < this.hdAt * fine.k + (g.on ? 2 : 0); if (on === g.on) continue;
+      if (on && !g.mesh) { end ||= performance.now() + 3; if (!this.make(g, end)) break; this.group.add(g.mesh); g.mesh.updateMatrixWorld(true); } g.on = g.mesh.visible = on; changed = true;
+    }
+    if (!changed) return; const ix = this.mesh.geometry.index; let n = this.start; for (const g of this.list) if (!g.on) { ix.array.set(g.i, n); n += g.i.length; }
+    ix.addUpdateRange(this.start, n - this.start); ix.needsUpdate = true; this.mesh.geometry.setDrawRange(0, n);
+  }
+  // Zwraca true, gdy grupa jest gotowa; siatka składa się w osobnym kroku, już po ostatnim modelu.
+  make(g, end = Infinity) {
+    const w = (g.work ??= { m: new this.Kind(), i: 0 }); while (w.i < g.high.length) { if (performance.now() > end) return false; g.high[w.i++](w.m); } if (performance.now() > end - 1) return false;
+    const o = (g.mesh = new THREE.Mesh(w.m.build(), this.mesh.material)); o.name = this.name; o.matrixAutoUpdate = false; o.receiveShadow = this.mesh.receiveShadow; o.userData.place = this.mesh.userData.place; g.work = g.high = null; return true;
+  }
 }

@@ -41,7 +41,7 @@ export function stairs(m, a, b, L, y0, y1, w, n, col = C.step, D = null) {
 }
 
 export function buildStation() {
-  const m = new Mesh3(), g = new Mesh3(), { at: U, ads } = print(), pr = new Prints(), shops = new Witryny(), bd = new Prints(), all = underground().levels.walls, D = new Parts();
+  const m = new Mesh3(), g = new Mesh3(), { at: U, ads } = print(), pr = new Prints(), shops = new Witryny(), bd = new Prints(), all = underground().levels.walls, D = new Parts(32);
   // Para modeli w punkcie (s, t, y). `U`, `V`: osie przedmiotu w świecie; bez nich u biegnie wzdłuż torów, a v w bok.
   const pair = (s, t, y, low, high, U = along(s), V = across(s)) => D.put(m.at(s, t, y), low, (q) => high(new Fit(q, m.at(s, t, y), U, V))), turn = (v, k) => [v[0] * k, v[1] * k];
   const both = (s0, s1, t0, t1, y0, y1, c, k = 0, a = 0, r = 0.008) => pair((s0 + s1) / 2, (t0 + t1) / 2, y0, (q) => q.box(s0, s1, t0, t1, y0, y1, c, k, a, { bottom: true }), (f) => { const u = (s1 - s0) / 2, v = (t1 - t0) / 2; f.box(-u, u, -v, v, 0, y1 - y0, c, { k, a, r }); }); // skrzynka ostra i ta sama z zaokrąglonymi krawędziami
