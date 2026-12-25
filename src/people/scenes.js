@@ -102,7 +102,7 @@ export function* planSteps(city, collision, stops = []) {
     const A = (FRAME.angle * Math.PI) / 180, [b0, b1, bv, , bh] = BENCHES[0], N = -Math.PI / 2;
     const clear = (u, v) => !(u > SLAB.u0 - 1.2 && u < SLAB.u1 + 1.2 && v > SLAB.v0 - 1.2 && v < SLAB.v1 + 1.2) && !(u > b0 && u < b1 && v > -1.5 && v < 1.5) && !PITS.some(([a, c, r]) => Math.hypot(u - a, v - c) < r + 0.4);
     const at = (u, v, turn, clip, s, opt, y = 0) => { if (!clear(u, v)) return; const [x, z] = toWorld(u, v); add(x, z, A + turn, clip, s, opt, y); }, board = (u, v, turn, s) => { const [x, z] = toWorld(u, v); props.push({ kind: 'board', x, z, ang: A + turn, tint: s }); };
-    const kid = (k) => ({ age: 0.24 + rnd(k, 3) * 0.12, woman: rnd(k, 4) < 0.25, fit: rnd(k, 5) < 0.55 ? 'jeans' : 'shorts', with: rnd(k, 6) < 0.55 ? ['cap'] : [], without: [...STILL, 'hat', 'sun'] });
+    const kid = (k) => ({ skejt: true, age: 0.24 + rnd(k, 3) * 0.12, woman: rnd(k, 4) < 0.25, fit: rnd(k, 5) < 0.55 ? 'jeans' : 'shorts', with: rnd(k, 6) < 0.55 ? ['cap'] : [], without: [...STILL, 'hat', 'sun'] });
     // Siedzący mają biodra 30 cm od przedniej krawędzi; deski leżą za ławką, żeby nie wchodziły na linię jazdy.
     ['sitTalk', 'sit', 'sitDrink', 'sitPhone', 'sitTalk', 'sitLegs', 'sit'].forEach((clip, k, l) => { const u = b0 + 1 + ((b1 - b0 - 2) * (k + rnd(k, 7) * 0.5)) / (l.length - 0.5); at(u, bv + 0.3, N, clip, rnd(k, 8), kid(k), bh - 0.435); if (k % 3 === 0) board(u + 0.2, BENCHES[0][3] + 0.35, 0.3, rnd(k, 8)); });
     // Trawnikowa ławka patrzy na taras, dwie krótkie przy pawilonie na boiska.

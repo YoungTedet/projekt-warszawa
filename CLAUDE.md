@@ -165,7 +165,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Skater gracza (`loki`) pobiera się przed pierwszą klatką i wchodzi do gry zaraz po niej (`src/main.js`); nie przenoś tego za wczytywanie miasta, bo gracz zobaczy postać zastępczą.
 - `npm run test:shadery` szuka kodu połkniętego przez `//` w napisach z GLSL.
 
-- `src/people/setka.js` – 100 zestawów młodych przechodniów, osobna siatka obok `postacie.js`; `UDZIAL` = jaka część pasujących osób je nosi. Zestaw wybiera `wybierz()`; seniorzy, dzieci, role ze scen i skaterzy zostają przy dawnych modelach. Dane pakuje `scripts/setka.mjs`, a `?setka=0` wyłącza całość.
+- `src/people/setka.js` – 219 zestawów ludzi (100 z garderoby i 119 z Miasto-02), osobna siatka obok `postacie.js`; `UDZIAL` = jaka część pasujących osób je nosi. Zestaw wybiera `wybierz()` według płci, wieku, stylu (`typ`) i wagi; stroje skejtów (`skater`) trafiają tylko do miejsc z `opt.skejt` w Zagrodzie (`scenes.js`). Role ze scen i jeżdżący skaterzy zostają przy dawnych modelach. Ruch ust: `aUsta`. Dane pakuje `scripts/setka.mjs` (`zwin`), odczytuje `rozwin()`; zmieniaj oba naraz. `?setka=0` wyłącza całość.
 - Opcja „Tekstury ludzi” (`skin` w `graphics.js`) woła `Setka.ultra()`: opcja jest włączona we wszystkich zestawach (decyzja Tadeusza), pliki `u*.ktx2` pobierają się po wczytaniu ludzi, a po wyłączeniu zwalniają ok. 105 MB pamięci karty. Lista warstw: `setka-ultra.js`.
 
 ## Deskorolka: gdzie jest trudność
