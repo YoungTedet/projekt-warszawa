@@ -106,7 +106,7 @@ export class Dogs {
     // Skręt i prędkość; w ostrym skręcie zwalnia.
     const da = wrap(head - d.ang), top = d.v > 2.5 ? 3.2 : 4.6, spin = Math.abs(da) < 0.03 ? 0 : clamp(da * 5, -top, top); d.turn += (spin - d.turn) * Math.min(1, dt * 10); if (pace) pace *= clamp(Math.cos(da) * 1.3, 0.1, 1);
     // Smycz: przy końcu długości pies zwalnia, a pan czeka albo daje się lekko ciągnąć.
-    const col = d.neck * 0.8, reach = Math.sqrt(Math.max(0.3, d.long ** 2 - (H[1] - (h.y || 0) - d.neck) ** 2)) - 0.04, cx = d.x + Math.cos(d.ang) * col - H[0], cz = d.z + Math.sin(d.ang) * col - H[2], R = Math.hypot(cx, cz) || 1e-6, k = R / reach; h.heel = 1; let taut = 0;
+    const col = d.neck * 0.8, reach = Math.sqrt(Math.max(0.3, d.long ** 2 - (H[1] - d.y - d.neck) ** 2)) - 0.04, cx = d.x + Math.cos(d.ang) * col - H[0], cz = d.z + Math.sin(d.ang) * col - H[2], R = Math.hypot(cx, cz) || 1e-6, k = R / reach; h.heel = 1; let taut = 0;
     if (!d.loose) {
       taut = clamp((k - 0.82) / 0.16, 0, 1); const out = (Math.cos(d.ang) * cx + Math.sin(d.ang) * cz) / R, hout = (c * cx + s * cz) / R; if (taut && out > 0) { const lim = Math.max(0, h.v * Math.max(0, hout)) + (1 - taut) * 1.2; pace = Math.min(pace, lim / Math.max(0.3, out)); }
       if (taut && d.act === 'go' && d.want === 'go' && u < 0 && walking) pace = Math.max(pace, h.v * 1.15);

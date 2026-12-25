@@ -90,7 +90,7 @@ export class Walkers {
       let r = sim.rand() * this.total, c = l[0]; for (c of l) if ((r -= c.w) <= 0) break; r = sim.rand() * c.c.sum; let e = c.c.list[0]; for (e of c.c.list) if ((r -= e.length * e.busy) <= 0) break;
       this.want(e); if (e.shut || (e.crossing && this.blind(e))) continue; const s = sim.rand() * e.length, off = this.lane(e, s, p.lat * this.wide(e), e.kerb ? p.pad : 0); if (off === null) continue; const q = e.point(s, off), d = Math.hypot(q.x - P.x, q.z - P.z); if (e.kerb && this.wet(q.x, q.z, 0.2 + p.gap / 2)) continue;
       if (e.shut || d < rMin * 0.8 || d > rMax || sim.blocked(q.x, q.z, e.low ? pitY(q.x, q.z, true) : 0) || this.people.some((o) => o.live && o !== p && Math.abs(o.x - q.x) < 1.2 && Math.abs(o.z - q.z) < 1.2) || (rMin > 10 && d < 160 && (--this.looks < 0 || sim.seen(q.x, q.z)))) continue;
-      this.board.quit(p); this.leave(p); Object.assign(p, { edge: e, next: null, s, off, base: off, x: q.x, z: q.z, ang: q.ang, v: p.pace, hold: 0, slow: 1, mode: 'walk', live: true, lost: 0, wide: p.gap, file: 0, rest: 4 + sim.rand() * 20 }); this.want(e); return true;
+      this.board.quit(p); this.leave(p); Object.assign(p, { edge: e, next: null, s, off, base: off, x: q.x, z: q.z, y: e.low ? pitY(q.x, q.z, true) : this.ground.height(q.x, q.z), /* od razu na swoim poziomie: inaczej przez klatkę wisi nad patelnią */ ang: q.ang, v: p.pace, hold: 0, slow: 1, mode: 'walk', live: true, lost: 0, wide: p.gap, file: 0, rest: 4 + sim.rand() * 20 }); this.want(e); return true;
     }
     p.live = false; p.x = 1e6; return false;
   }

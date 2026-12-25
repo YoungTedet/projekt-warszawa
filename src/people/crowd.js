@@ -31,25 +31,30 @@ export class People {
   add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
   // Postać z cudzym wierszem wyglądu: pasażerowie dzielą wspólną garderobę i nie zajmują miejsca w teksturze.
   borrow(a) { this.actors.add(a); return a; }
-  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, P); }
+  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, tylko z ?postacie=nowe
   // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
   update() {
     const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; const C = this.cam; this.extras.begin();
     for (const h of this.hooks) h(dt, t, C);
-    const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array; let g = 0;
+    const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array, N = this.nowe, late = N?.wait.size > 0; let g = 0; N?.begin();
     for (const a of this.actors) {
-      if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) continue; /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
-      if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) continue; } // poza kadrem (z zapasem na cień)
-      const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] >= CAP[l]) continue;
-      const i = n[l][w]++, m = this.sets[l][w], A = m.iA.array, B = m.iB.array, T = m.iTurn.array, V = a.dodge?.view /* w odskoku stałej postaci a.x to miejsce ciała, a siatka ma inny początek */; A[i * 4] = V ? V[0] : a.x; A[i * 4 + 1] = a.y; A[i * 4 + 2] = V ? V[1] : a.z; A[i * 4 + 3] = a.ang; B[i * 4] = a.rowA; B[i * 4 + 1] = a.rowB; B[i * 4 + 2] = a.mix; B[i * 4 + 3] = a.tall; m.iId.array[i] = a.row; const F = m.iFx.array; F[i * 4] = (a.inside ?? 0) + (a.grip ?? 0); F[i * 4 + 1] = a.lean ?? 0; T[i * 4] = a.turn ?? 0; T[i * 4 + 1] = a.nod ?? 0; T[i * 4 + 2] = a.twist ?? 0;
-      if ((a.talk || a.open || a.smile || a.brow) && d < 40 && mouth(a, dt, t)) { F[i * 4 + 2] = a.smile; F[i * 4 + 3] = a.brow; T[i * 4 + 3] = a.open; } else F[i * 4 + 2] = F[i * 4 + 3] = T[i * 4 + 3] = 0; // usta i mimika rozmówcy
+      if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) { if (late) N.swap(a); continue; } /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
+      if (late && (d > 90 || (C.ready && C.flat > 0.75 && dx * C.fx + dz * C.fz < -2))) N.swap(a); if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) { if (late) N.swap(a); continue; } } // poza kadrem (z zapasem na cień)
+      const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ const V = a.dodge?.view /* w odskoku stałej postaci a.x to miejsce ciała, a siatka ma inny początek */, face = (a.talk || a.open || a.smile || a.brow) && d < 40 && mouth(a, dt, t); // usta i mimika rozmówcy
+      const own = N?.take(a, l); if (own) { const i = own.n++; this.put(own, i, a, V, face); N.lips(a, own, i, dt); if (l === 0) l = 1; } // siatka z postacie.js; nasza dorysowuje tylko rzeczy noszone
+      if (!own || !N.bare[a.row]) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, face); }
       if (d < 34 && g < 256 && !a.inside && !a.lean) { gA[g * 4] = V ? V[0] : a.x; gA[g * 4 + 1] = a.y; gA[g * 4 + 2] = V ? V[1] : a.z; gA[g * 4 + 3] = a.ang; gB[g * 4] = a.rowA; gB[g * 4 + 1] = a.rowB; gB[g * 4 + 2] = a.mix; gB[g * 4 + 3] = a.tall; g++; } // plamy pod stopami
     }
     // Cień z bliska rzuca siatka średnia: ma ósmą część wierzchołków, a w mapie cieni wygląda tak samo.
     for (const w of [0, 1]) { const a = this.sets[0][w], m = this.sets[1][w], k = Math.min(n[0][w], CAP[1] - n[1][w]), o = n[1][w]; m.extra = k; for (const b of ['iA', 'iB', 'iId', 'iFx', 'iTurn']) { const z = a[b].itemSize; m[b].array.set(a[b].array.subarray(0, k * z), o * z); } }
     G.geometry.instanceCount = g; G.visible = g > 0; if (g) for (const b of [G.iA, G.iB]) { b.clearUpdateRanges(); b.addUpdateRange(0, g * 4); b.needsUpdate = true; }
     this.count = n; this.sets.forEach((s, l) => s.forEach((m, w) => { const all = n[l][w] + (m.extra ?? 0); m.geometry.instanceCount = m.own = n[l][w]; m.visible = all > 0 || (l === 2 && w === 0); if (!all) return; for (const b of [m.iA, m.iB, m.iId, m.iFx, m.iTurn]) { b.clearUpdateRanges(); b.addUpdateRange(0, all * b.itemSize); b.needsUpdate = true; } }));
-    this.extras.end();
+    N?.end(); this.extras.end();
+  }
+  // Jedna osoba w buforach siatki.
+  put(m, i, a, V, face) {
+    const A = m.iA.array, B = m.iB.array, T = m.iTurn.array, F = m.iFx.array, j = i * 4; A[j] = V ? V[0] : a.x; A[j + 1] = a.y; A[j + 2] = V ? V[1] : a.z; A[j + 3] = a.ang; B[j] = a.rowA; B[j + 1] = a.rowB; B[j + 2] = a.mix; B[j + 3] = a.tall; m.iId.array[i] = a.row; F[j] = (a.inside ?? 0) + (a.grip ?? 0); F[j + 1] = a.lean ?? 0; T[j] = a.turn ?? 0; T[j + 1] = a.nod ?? 0; T[j + 2] = a.twist ?? 0;
+    if (face) { F[j + 2] = a.smile; F[j + 3] = a.brow; T[j + 3] = a.open; } else F[j + 2] = F[j + 3] = T[j + 3] = 0;
   }
 }
 

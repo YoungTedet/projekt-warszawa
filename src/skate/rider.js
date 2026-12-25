@@ -63,13 +63,13 @@ class Springs {
   // Wygaszanie według D. Holdena, github.com/orangeduck/Motion-Matching (spring.h, MIT). half: czas połowicznego zaniku (s).
   follow(key, goal, half, dt) {
     const x = (this.x[key] ??= [...goal]), v = (this.v[key] ??= goal.map(() => 0)); if (dt <= 0) return x;
-    const old = this.g[key], m = old && old.n === this.n - 1 ? old : { g: [...goal], v: goal.map(() => 0), j: true, n: 0 }, y = 1.386 / half, e = Math.exp(-y * dt), most = 90 * dt; let cut = false;
+    const old = this.g[key], m = old && old.n === this.n - 1 ? old : { g: [...goal], v: goal.map(() => 0), j: goal.map(() => true), n: 0 }, y = 1.386 / half, e = Math.exp(-y * dt), most = 90 * dt;
     for (let i = 0; i < goal.length; i++) {
       let o = x[i] - m.g[i], w = v[i] - m.v[i], d = goal[i] - m.g[i], gv = d / dt; const off = d - m.v[i] * dt;
-      if (Math.abs(off) > 0.012 + most * dt) { o -= off; gv = m.v[i]; cut = true; } else { const a = gv - m.v[i]; w -= m.j ? a : a - Math.max(-most, Math.min(most, a)); } // skok pozy albo nagła zmiana prędkości przechodzi do różnicy
+      const cut = !m.j[i] && Math.abs(off) > 0.012 + most * dt; if (cut) { o -= off; gv = m.v[i]; } else { const a = gv - m.v[i]; w -= m.j[i] ? a : a - Math.max(-most, Math.min(most, a)); } m.j[i] = cut; // skok pozy albo nagła zmiana prędkości przechodzi do różnicy; po skoku prędkość celu trzeba zmierzyć od nowa, bo ze starą każda następna klatka też wygląda na skok i ręka odlatuje
       const j = w + o * y; o = e * (o + j * dt); w = e * (w - j * y * dt); x[i] = goal[i] + o; v[i] = gv + w; m.g[i] = goal[i]; m.v[i] = gv;
     }
-    m.j = cut; m.n = this.n; this.g[key] = m; return x;
+    m.n = this.n; this.g[key] = m; return x;
   }
 }
 
@@ -205,7 +205,7 @@ export class Rider {
     // Stopy: miejsce na blacie jest liczone w układzie deski i jedzie z nią sztywno, więc stopa nie ślizga się ani nie przenika; w powietrzu ma własny tor.
     b.updateMatrix(); this.tilt.updateMatrix(); this.turn.updateMatrix(); const rel = this.rel.multiplyMatrices(this.tilt.matrix, this.turn.matrix).invert().multiply(b.matrix); if (Math.round(yaw / Math.PI) % 2) rel.multiply(HALF); // blat jest symetryczny, więc po obrocie o 180° nos i ogon zamieniają się rolami
     const RQ = this.rq.setFromRotationMatrix(rel);
-    const rigid = (k, x) => { const o = S.x[k] ?? x; S.v[k] = x.map((v, i) => (dt > 0 ? (v - o[i]) / dt : 0)); S.g[k] = { g: [...x], v: [...S.v[k]], j: false, n: S.n }; return (S.x[k] = [...x]); }; // stopa na ziemi: dokładnie tam, gdzie każe droga, bez opóźnienia sprężyny
+    const rigid = (k, x) => { const o = S.x[k] ?? x; S.v[k] = x.map((v, i) => (dt > 0 ? (v - o[i]) / dt : 0)); S.g[k] = { g: [...x], v: [...S.v[k]], j: x.map(() => false), n: S.n }; return (S.x[k] = [...x]); }; // stopa na ziemi: dokładnie tam, gdzie każe droga, bez opóźnienia sprężyny
     const hands = { F: m3(hF), K: m3(hB) }, legs = (n, k) => {
       const f = k === 'F' ? F : K, s1 = n === 'L' ? -1 : 1, L = q(`l${n}`, [f.x, f.up ?? 0, f.z * sg, f.yaw * sg, f.roll ?? 0], airborne ? 60 : 42, 1), on = q(`n${n}`, [f.on], 70, 1)[0], w = clamp(on), G = (f.down ? rigid : q)(`g${n}`, [f.fx ?? f.x, TOP + (f.fy ?? 0.02) + 0.085, (f.fz ?? f.z) * sg, (f.fyaw ?? f.yaw) * sg, f.pitch ?? 0], push ? 75 : 60, 1), bow = Math.max(0, Math.abs(L[2]) - 0.215), e = rel.elements;
       const X = L[0], Y = 0.097 + bow * 0.36 + L[1], Z = L[2], on3 = [e[0] * X + e[4] * Y + e[8] * Z + e[12], e[1] * X + e[5] * Y + e[9] * Z + e[13], e[2] * X + e[6] * Y + e[10] * Z + e[14]], p = on3.map((v, i) => lerp(G[i], v, w));
