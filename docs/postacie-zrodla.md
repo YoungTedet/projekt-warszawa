@@ -69,3 +69,14 @@ Gotowe siatki i tekstury ubrań, butów i włosów dopasowane do sylwetek z Rock
 Zmiany: dopasowanie do innej sylwetki i głów, zmienione długości i szerokości, uproszczone dalsze wersje siatek, tekstury odbarwione do szarej bazy i zmniejszone, usunięte naszywki, dołożone ściągacze. Do dopasowania służy siatka bazowa MakeHuman (CC0). Koszulki, bluzy, jersey i koszule mają własne, malowane tkaniny i napisy na fałdach z oryginału. Pozostałe części (czapki, okulary, skarpety, spodenki, biżuteria, torebka, bandana, tatuaż) są własne.
 
 Sploty tkanin (`t1`–`t4`): [rough_linen](https://polyhaven.com/a/rough_linen), [denim_fabric_04](https://polyhaven.com/a/denim_fabric_04), [cotton_jersey](https://polyhaven.com/a/cotton_jersey), [scuba_suede](https://polyhaven.com/a/scuba_suede), Poly Haven, CC0.
+
+
+## Setka zestawów (`setka.dat`, `z0`–`z25.ktx2`)
+
+100 zestawów młodych przechodniów z 5 głów i wymiennych części ubrań. Modele, ubrania i zestawienia kolorów przygotował ChatGPT na zlecenie Tadeusza (25 grudnia 2026). Pakuje je `scripts/setka.mjs`, rysuje `src/people/setka.js`, a `?setka=0` wyłącza.
+
+- Głowy, dłonie, ciało i skóra: [MakeHuman hm08 i system assets](https://static.makehumancommunity.org/assets/assetpacks.html), Data Collection AB, Joel Palmius, Jonas Hauquier, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- Szkielet i poza wyjściowa: Microsoft Rocketbox w wersji rocketbox-threejs, MIT (jak wyżej).
+- Uproszczenie siatek: meshoptimizer, MIT. Ubrania, włosy i dodatki: własne.
+
+Zmiany przy pakowaniu: osie i numery kości gry, trzecia dokładność (ok. 1200 trójkątów), węższe rękawy (do 20%), tekstury 512 px w KTX2.

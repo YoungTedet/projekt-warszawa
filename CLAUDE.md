@@ -165,6 +165,8 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Skater gracza (`loki`) pobiera się przed pierwszą klatką i wchodzi do gry zaraz po niej (`src/main.js`); nie przenoś tego za wczytywanie miasta, bo gracz zobaczy postać zastępczą.
 - `npm run test:shadery` szuka kodu połkniętego przez `//` w napisach z GLSL.
 
+- `src/people/setka.js` – 100 zestawów młodych przechodniów, osobna siatka obok `postacie.js`; `UDZIAL` = jaka część pasujących osób je nosi. Zestaw wybiera `wybierz()`; seniorzy, dzieci, role ze scen i skaterzy zostają przy dawnych modelach. Dane pakuje `scripts/setka.mjs`, a `?setka=0` wyłącza całość.
+
 ## Deskorolka: gdzie jest trudność
 
 Wszystkie progi są w `TUNE` (`src/skate/skater.js`): okno idealnego wybicia, tolerancja łapania deski, kąt lądowania, chwyt i balans na krawędzi. Strony (frontside, backside) liczymy dla ustawienia regular i odwracamy po zmianie na switch. Nowa sztuczka z obrotem deski to wpis w `FLIPS`. Po zmianie progów uruchom `npm run test:skate`: bot sprawdza, że dobre wyczucie wychodzi, a złe kończy się glebą.

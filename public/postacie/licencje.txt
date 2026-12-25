@@ -254,3 +254,6 @@ SOFTWARE.
    toigo_fisherman_sweater (góra), autor Margaret Toigo, CC0: https://creativecommons.org/publicdomain/zero/1.0/
    Zmiany: dopasowanie do innej sylwetki i głów, zmienione długości i szerokości, uproszczone dalsze wersje siatek, tekstury odbarwione do szarej bazy i zmniejszone, usunięte naszywki, dołożone ściągacze.
    Sploty tkanin: Poly Haven (rough_linen, denim_fabric_04, cotton_jersey, scuba_suede), CC0.
+
+Setka zestawów (setka.dat, z*.ktx2): baza ciała, głowy i tekstury skóry MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), CC0: https://creativecommons.org/publicdomain/zero/1.0/
+   Szkielet i poza: Microsoft Rocketbox i rocketbox-threejs, MIT (wyżej). Ubrania własne.

@@ -13,6 +13,7 @@ import { person } from './wardrobe.js';
 import { hash } from './roles.js';
 import { worldUniforms } from '../world/shared.js';
 import { compile } from '../world/shaders.js';
+import { Setka } from './setka.js';
 import { karta, Porcje, tablicaKTX2, wgrajPasami, wgrajSiatke } from '../world/porcje.js';
 // Barwa skóry (liniowo) tam, gdzie pomiar z dłoni w siatki.dat trafił na mankiety kurtki.
 const SKORA_POPR = { m12: [0.155, 0.066, 0.036] };
@@ -128,7 +129,7 @@ export class Postacie {
     const buf = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(buf).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n; await krok(); MODELE.forEach((m, i) => { if (SKORA_POPR[m.id]) info.modele[i].skin = SKORA_POPR[m.id]; });
     const sz = await szafaDane(base); // bez pliku szafy zostają same postacie
     const layers = Array(info.warstwy).fill(null); MODELE.forEach((m, i) => info.modele[i].w.forEach((l, k) => { if (k < 2 || l) layers[l] = `${(k === 1 && m.cialo) || m.id}-${k}`; })); const adres = (l) => l.map((n) => n && `${base}${n}.ktx2`);
-    const kolor = await tablicaKTX2(renderer, loader, adres([...layers, ...sz.kolor]), { kolor: true, porcje }), rzezba = await tablicaKTX2(renderer, loader, adres([...MODELE.flatMap((m) => [`${m.id}-n0`, `${m.cialo ?? m.id}-n1`]), ...sz.rzezba]), { powtarzaj: true, porcje }); loader.dispose();
+    const kolor = await tablicaKTX2(renderer, loader, adres([...layers, ...sz.kolor]), { kolor: true, porcje }), rzezba = await tablicaKTX2(renderer, loader, adres([...MODELE.flatMap((m) => [`${m.id}-n0`, `${m.cialo ?? m.id}-n1`]), ...sz.rzezba]), { powtarzaj: true, porcje });
     // Kształty twarzy: wiersz = model × kształt, kolumna = numer wierzchołka.
     const wide = Math.max(...info.modele.map((m) => m.lod[0].fv + (m.lod[0].dv ?? 0)), ...sz.ciala.map((c) => c.dv)), face = new Uint16Array(wide * 4 * (M + 2) * K); const half = new Uint16Array(256);
     const wpisz = async (o, s, n, i, k, od, plik = buf, baza = at) => { const a = new Int8Array(plik, baza + o, n * 3), w = ((i * K + k) * wide + od) * 4; for (let b = -128; b < 128; b++) half[b + 128] = THREE.DataUtils.toHalfFloat((b / 127) * s); for (let v = 0; v < n; v++) for (let c = 0; c < 3; c++) face[w + v * 4 + c] = half[a[v * 3 + c] + 128]; await krok(); };
@@ -140,7 +141,9 @@ export class Postacie {
     this.near = await this.mesh(info.modele, [0], buf, at, mats[0], 0, BLISKO, 'postacie blisko', krok); this.wide = await this.mesh(info.modele, [1, 2], buf, at, mats[1], BLISKO, DALEKO, 'postacie dalej', krok); U.uOd.value = [...this.near.od[0], 0, 0, 0].slice(0, NUM); this.near.castShadow = false;
     this.wide.onBeforeShadow = () => { this.wide._multiDrawCount = this.wide.n + this.near.n; }; this.wide.onAfterShadow = () => { this.wide._multiDrawCount = this.wide.n; }; // cień bliskich osób rzuca siatka średnia, jak w crowd.js
     this.meshes = [this.near, this.wide]; for (const m of this.meshes) { m.visible = false; await wgrajSiatke(renderer, m.geometry, porcje); } for (const m of this.meshes) { await compile(renderer, [m], camera, this.pool.scene, target); await krok(Infinity); }
-    for (const m of this.meshes) { m._multiDrawStarts[0] = 0; m._multiDrawCounts[0] = 3; m._multiDrawCount = m.n = 1; } await world?.prime(renderer, camera, target, 4, this.meshes).catch((e) => console.warn('Postacie, próba:', e.message)); for (const m of this.meshes) { m._multiDrawCount = m.n = 0; m.visible = false; } this.pool.scene.add(...this.meshes); this.on = true; return this;
+    for (const m of this.meshes) { m._multiDrawStarts[0] = 0; m._multiDrawCounts[0] = 3; m._multiDrawCount = m.n = 1; } await world?.prime(renderer, camera, target, 4, this.meshes).catch((e) => console.warn('Postacie, próba:', e.message)); for (const m of this.meshes) { m._multiDrawCount = m.n = 0; m.visible = false; } this.pool.scene.add(...this.meshes);
+    if (new URLSearchParams(location.search).get('setka') !== '0') await new Setka(this.pool).load({ renderer, loader, base, U, porcje, camera, target, world }).then((s) => { this.setka = s; }, (e) => console.warn('Setka:', e.message)); // bez niej zostają same dawne siatki
+    loader.dispose(); this.on = true; return this;
   }
   // Tekstura osób; siatki dostają jej wycinki jako iA, iB…, więc People.put() i lips() piszą do nich jak do zwykłych buforów.
   osoby() { const w = BLISKO + DALEKO, h = POLA.length + 2, t = (this.dane = new THREE.DataTexture(new Float32Array(w * h * 4), w, h, THREE.RGBAFormat, THREE.FloatType)); t.needsUpdate = true; return t; }
@@ -177,17 +180,18 @@ export class Postacie {
     const w = dobierz(this.zest, this.uzyte, P, typ, wariant, obok); if (!w) return -1; this.uzyte[w[0]]++; this.nry.set(P, w[1]); this.ubrani.set(P, { z: this.zest[w[0]], nr: w[1], x, y: z }); return M + w[0];
   }
   barwy(a, i, P, nr) { const D = this.stroj.image.data, o = a.row * 32; if (i < M) { if (D[o + 23] || D[o + 4]) { D.fill(0, o, o + 32); this.stroj.needsUpdate = true; } return; } const z = this.zest[i - M], s = z.T.skora ?? this.info.modele[z.glowa].skin, c = this.sz.ciala[z.w ? 1 : 0].skora, w = wiersz(z, P, nr ?? this.nry.get(P) ?? Math.floor(hash(P.seed, 63) * 997), s.map((v, k) => v / c[k])); w[31] = z.glowa; D.set(w, o); this.stroj.needsUpdate = true; }
-  cast(actors) { this.all = true; const para = new Map(); for (const a of actors) if (a.mate) para.set(a.mate, a.who); for (const a of actors) { const i = this.pick(a.who, a.clip, a.x, a.z, para.get(a) ?? null); if (i >= 0) this.wait.set(a.row, [i, a, a.who]); } }
+  cast(actors) { this.all = true; const para = new Map(); for (const a of actors) if (a.mate) para.set(a.mate, a.who); for (const a of actors) { const s = this.setka?.wybierz(a.who, a.clip) ?? -1; if (s >= 0) { this.wait.set(a.row, [-1, a, a.who, s]); continue; } const i = this.pick(a.who, a.clip, a.x, a.z, para.get(a) ?? null); if (i >= 0) this.wait.set(a.row, [i, a, a.who]); } }
   // Zmiana wyglądu wtedy, gdy nikt nie patrzy: poza kadrem, daleko albo gdy osoby nie ma na ulicy.
   // Najwyżej kilka osób na klatkę, bo na początku poza kadrem jest ich kilkaset.
-  swap(a) { if (!this.on || this.zmian <= 0) return; const q = this.wait.get(a.row); if (!q || q[1] !== a) return; this.zmian--; this.wait.delete(a.row); this.by.set(q[2], q[0]); if (this.kto(a.who) === q[2]) this.pool.dress(a, a.who); }
+  swap(a) { if (!this.on || this.zmian <= 0) return; const q = this.wait.get(a.row); if (!q || q[1] !== a) return; this.zmian--; this.wait.delete(a.row); if (q[3] >= 0) this.setka.by.set(q[2], q[3]); else this.by.set(q[2], q[0]); if (this.kto(a.who) === q[2]) this.pool.dress(a, a.who); }
   // Osoba odkłada albo bierze rzecz (telefon, kubek): nowy opis `P` prowadzi do pierwotnego, więc model zostaje ten sam także po oddaniu rzeczy.
   kto(P) { return this.wzor.get(P) ?? P; }
   dalej(stary, P) { this.wzor.set(P, this.kto(stary)); }
   // Osoby w stałych miejscach: `list` = { id miejsca: id modelu }. Pula idlers.js przebiera ludzi przy zmianie miejsca, dlatego model idzie za osobą (`by`), a nie za wierszem.
   place(idlers, list) { for (const s of idlers.spots) { const i = MODELE.findIndex((m) => m.id === list[s.id]); if (i < 0) continue; s.who ??= person(s.seed, s.opt); const a = idlers.people.find((p) => p.spot === s); this.by.set(s.who, i); if (a) this.pool.dress(a, s.who); } }
-  worn(a, P) { if (P.skater && !this.by.has(this.kto(P))) this.by.set(this.kto(P), this.pick(P)); if (this.all && a.spot && !a.spot.rola && !a.spot.opt.fit && !a.spot.opt.style && !this.by.has(this.kto(P))) this.by.set(this.kto(P), this.pick(P, a.spot.clip, a.spot.x, a.spot.z)); const i = this.by.get(this.kto(P)) ?? -1; this.model[a.row] = i; this.barwy(a, i, this.kto(P)); if (i < 0) return P; if (i >= M && (a.style === 'plecak' || a.style === 'turysta')) { a.style = null; a.want = a.postoj = null; if (a.clip === 'straps' || a.clip === 'tourist') a.clip = P.woman ? 'walkW' : 'walkM'; } /* bez plecaka dłonie nie trzymają szelek */ const slots = new Set(KEEP.filter((s) => P.slots.has(s) && (s !== S.backpack || (P.woman && i < M)) && (s !== S.tote || i < M))); /* paski plecaka wchodzą w męskie marynarki, a plecaka i torby na ramię w ubrania z szafy */ this.bare[a.row] = slots.size ? 0 : 1; return { slots, look: P.look }; }
-  begin() { this.zmian = 10; for (const m of this.meshes) m.n = 0; }
+  worn(a, P) { if (this.setka) { const S1 = this.setka, k = this.kto(P); if (this.all && a.spot && !a.spot.rola && !a.spot.opt.fit && !a.spot.opt.style && !this.by.has(k) && !S1.by.has(k)) { const i = S1.wybierz(k, a.spot.clip); if (i >= 0) S1.by.set(k, i); } const s = S1.worn(a, P, k); if (s) { this.model[a.row] = -1; this.bare[a.row] = s.slots.size ? 0 : 1; return s; } }
+    if (P.skater && !this.by.has(this.kto(P))) this.by.set(this.kto(P), this.pick(P)); if (this.all && a.spot && !a.spot.rola && !a.spot.opt.fit && !a.spot.opt.style && !this.by.has(this.kto(P))) this.by.set(this.kto(P), this.pick(P, a.spot.clip, a.spot.x, a.spot.z)); const i = this.by.get(this.kto(P)) ?? -1; this.model[a.row] = i; this.barwy(a, i, this.kto(P)); if (i < 0) return P; if (i >= M && (a.style === 'plecak' || a.style === 'turysta')) { a.style = null; a.want = a.postoj = null; if (a.clip === 'straps' || a.clip === 'tourist') a.clip = P.woman ? 'walkW' : 'walkM'; } /* bez plecaka dłonie nie trzymają szelek */ const slots = new Set(KEEP.filter((s) => P.slots.has(s) && (s !== S.backpack || (P.woman && i < M)) && (s !== S.tote || i < M))); /* paski plecaka wchodzą w męskie marynarki, a plecaka i torby na ramię w ubrania z szafy */ this.bare[a.row] = slots.size ? 0 : 1; return { slots, look: P.look }; }
+  begin() { this.zmian = 10; for (const m of this.meshes) m.n = 0; if (this.setka) this.setka.mesh.n = 0; }
   // Siatka, w której osoba dostaje następne miejsce (`n`), albo null, gdy wygląda po staremu.
   take(a, l) {
     const i = this.model[a.row]; if (i < 0) return null; let m = l ? this.wide : this.near; if (m.n >= m.room) m = this.wide; if (m.n >= m.room) return null;
@@ -200,6 +204,7 @@ export class Postacie {
     const u = hash(a.row * 0.013 + 0.1, L.k), kind = u < 0.42 ? 0 : u < 0.68 ? 1 : 2, says = !!a.talk?.says, k = Math.min(1, dt * 22); for (let j = 0; j < 4; j++) { const want = j === 3 ? (says && o < 0.1 ? 0.45 : 0) : j === kind ? Math.min(1, o * (j ? 1.15 : 0.75)) : 0.12 * o; L.w[j] += (want - L.w[j]) * k; m.iMouth.array[i * 4 + j] = L.w[j] < 0.004 ? 0 : L.w[j]; }
   }
   end() {
+    this.setka?.end();
     const N = this.near, W = this.wide; for (let j = 0; j < N.n; j++) { W._multiDrawStarts[W.n + j] = W.start[0][N.kto[j]]; W._multiDrawCounts[W.n + j] = W.ile[0][N.kto[j]]; }
     N._multiDrawCount = N.n; W._multiDrawCount = this.uDalej.value = W.n; N.visible = N.n > 0; W.visible = N.n + W.n > 0; if (W.visible) this.dane.needsUpdate = true;
   }
