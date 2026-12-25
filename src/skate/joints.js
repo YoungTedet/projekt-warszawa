@@ -18,17 +18,17 @@ export function limitTorso(P) {
 }
 
 // Tułów jako dwa eliptyczne walce, klatka i pas, każdy w układzie swojej kości, razem z grubością ręki: poniżej 1 punkt jest w środku.
-const A1 = J.shoulderY - J.elbowY, A2 = J.elbowY - J.wristY, GAP = 0.06, REACH = Math.sqrt(A1 * A1 + A2 * A2 + 2 * A1 * A2 * Math.cos(0.4)),  oval = (q, r) => Math.hypot((q[0] + 0.004) / (0.121 + r), q[2] / (0.182 + r));
+const A1 = J.shoulderY - J.elbowY, A2 = J.elbowY - J.wristY, GAP = 0.06, REACH = Math.sqrt(A1 * A1 + A2 * A2 + 2 * A1 * A2 * Math.cos(0.4)),  oval = (q, r, c) => Math.hypot((q[0] + 0.004) / (0.121 + r + c[0]), q[2] / (0.182 + r + c[1])), BARE = [0, 0];
 const elbow = (s, h, pole) => { const d = sub(h, s), n0 = Math.hypot(...d) || 1, L = clamp(n0, 0.06, (A1 + A2) * 0.9995), u = d.map((v) => v / n0), k = pole.reduce((a, v, i) => a + v * u[i], 0), p = pole.map((v, i) => v - u[i] * k), n = Math.hypot(...p) || 1, x = (A1 * A1 - A2 * A2 + L * L) / (2 * L), r = Math.sqrt(Math.max(0, A1 * A1 - x * x)); return s.map((v, i) => v + u[i] * x + (p[i] / n) * r); };
 // Kierunek łokcia idzie za klatką; gdy przedramię weszłoby w tułów, łokieć odchodzi na zewnątrz, a potem odsuwa się dłoń (chyba że trzyma deskę).
 // arm.keep: punktem wyjścia jest własny kierunek łokcia z pozy (gleba). ease: pamięć z poprzedniej klatki { a, o, p }: łokieć i dłoń ustępują płynnie; dt = 0 ustawia je od razu.
-export function freeArm(arm, s1, { Rc, jC, Rs, jS }, ease, dt = 0) {
+export function freeArm(arm, s1, { Rc, jC, Rs, jS, coat = BARE }, ease, dt = 0) { // coat: o ile ubranie odstaje od tułowia z przodu i z boku (m)
   const I = T(Rc), W = mm(T(Rs), Rc), off = app(T(Rs), sub(jC, jS)), sh = [0, J.shoulderY - J.chestY, s1 * J.shoulderZ], hand = app(I, sub(arm.to, jC)), hold = !!arm.handM;
   if (arm.keep && !hold) { const y = hand[1], f = clamp((y + 0.52) / 0.12) * clamp((0.46 - y) / 0.1), X = hand[0] / 0.28, Z = hand[2] / 0.32, k = f * clamp((1.04 - Math.hypot(X, Z)) / 0.12), n = Math.hypot(X + 0.3, Z) || 1; hand[0] += (0.28 * (X + 0.3) / n - hand[0]) * k; hand[2] += (0.32 * Z / n - hand[2]) * k; } // przy glebie dłoń omija klatkę i szyję, najchętniej z przodu
   if (!hold && !arm.keep && hand[0] < 0) hand[0] = soft(hand[0], LIMIT.back); // zakres barku: w nagraniach żywych ludzi dłoń nie cofa się dalej za plecy (99,9%: 0,33 m)
   if (!hold && !arm.keep) { const m = lerp(0.03, -0.06, clamp(hand[0] / 0.15)), q = (hand[2] * s1 - m) / 0.05; hand[2] = s1 * (m + 0.05 * (q > 20 ? q : Math.log(1 + Math.exp(q)))); } // ręka nie przechodzi na drugą stronę ciała, za plecami wcale (w nagraniach najwyżej 0,10 m)
   const near = (q) => { const d = sub(q, sh), n = Math.hypot(...d); return hold || arm.keep || n < 0.01 ? q : add(sh, d.map((v) => (v / n) * (n > 0.3 ? soft(n, REACH) : 0.165 + 0.03 * Math.log(1 + Math.exp((n - 0.165) / 0.03))))); /* i nie bliżej barku, niż pozwala najmocniej zgięty łokieć */ }; { const q = near(hand); hand[0] = q[0]; hand[1] = q[1]; hand[2] = q[2]; } // dłoń nie dalej, niż sięga lekko zgięta ręka: wyprost wygląda sztywno, a przy powrocie łokieć strzela w bok
-  const inside = (q, g = GAP) => { let m = 9; if (q[1] > -0.02 && q[1] < 0.23) m = oval(q, g); const w = add(app(W, q), off); if (w[1] > -0.16 && w[1] < 0.18) m = Math.min(m, oval(w, g)); return m; };
+  const inside = (q, g = GAP) => { let m = 9; if (q[1] > -0.02 && q[1] < 0.23) m = oval(q, g, coat); const w = add(app(W, q), off); if (w[1] > -0.16 && w[1] < 0.18) m = Math.min(m, oval(w, g, coat)); return m; };
   const own = arm.keep ? unit(app(I, arm.pole)) : null, axis = unit(sub(hand, sh)), pole = (a) => own ? app(about(axis, a), own) : [-0.5 * Math.cos(a) + 0.1 * Math.sin(a), -0.65 * Math.cos(a) + 0.25 * Math.sin(a), s1 * (0.6 * Math.cos(a) + 0.9 * Math.sin(a))], way = -0.5 + 1.2 * ramp(clamp((hand[0] + 0.12) / 0.2)), move = (o) => own ? [hand[0] + 0.85 * o, hand[1], hand[2] + s1 * 0.35 * o] : [hand[0] + way * o, hand[1], hand[2] + s1 * 0.8 * o];
   const free = (h, q) => { const e = elbow(sh, h, q); let m = 9; for (let t = 0; t <= (own ? 1.51 : 1.7); t += 0.12) /* do czubków palców */ m = Math.min(m, inside(e.map((v, i) => v + (h[i] - v) * t), t > 1.1 && !own ? GAP + 0.02 : GAP)); return m; }, clear = (a, o) => free(move(o), pole(a));
   // Gleba: łokieć szuka najbliższego położenia obok tułowia i nad ziemią (y w układzie postaci = wysokość), w obie strony wokół ręki.
@@ -51,6 +51,8 @@ export function freeArm(arm, s1, { Rc, jC, Rs, jS }, ease, dt = 0) {
     if (!ease.own && ease.h) { ease.r = sub(ease.h, h); ease.w = 1; } ease.own = true;
     if (ease.r) { ease.w *= Math.exp(-dt * 13); const g = h.map((v, i) => v + ease.r[i] * ease.w), d = unit(sub(g, sh)), fl = (v) => { const c = v[0] * d[0] + v[1] * d[1] + v[2] * d[2]; return unit(v.map((q, i) => q - d[i] * c)); }, a = fl(ease.q), b = fl(ease.p), x = cross(d, a), s = Math.atan2(b[0] * x[0] + b[1] * x[1] + b[2] * x[2], b[0] * a[0] + b[1] * a[1] + b[2] * a[2]), k = clamp(s * (1 - ease.w), -14 * dt, 14 * dt), q = Math.abs(s) > 1e-3 ? a.map((v, i) => v * Math.cos(k) + x[i] * Math.sin(k)) : b; if (free(g, q) >= Math.min(1, free(h, ease.p))) { h = g; ease.p = q; } if (ease.w < 0.02) ease.r = null; }
   } else if (!own) { ease.own = false; ease.r = null; }
+  // Gleba: omijając klatkę, dłoń nie przeskakuje na drugą stronę w jednej klatce, tylko jedzie najwyżej 5 m/s względem tułowia (arm.fast: przy przetoczeniu 6,2). Szybciej wolno jej tylko wyjść z ciała.
+  if (own && dt && !hold && ease.h) { const d = sub(h, ease.h), n = Math.hypot(...d), L = (arm.fast ?? 5) * dt; if (n > L) { const at = (k) => ease.h.map((v, i) => v + d[i] * k), full = Math.min(1, free(h, ease.p)); let k = L / n; while (k < 1 && free(at(k), ease.p) < Math.min(full, 0.97)) k += 0.1; h = at(Math.min(1, k)); } }
   ease.h = h; ease.q = ease.p;
   return { ...arm, to: hold ? arm.to : add(jC, app(Rc, h)), pole: app(Rc, ease.p) };
 }

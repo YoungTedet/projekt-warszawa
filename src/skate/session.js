@@ -136,7 +136,7 @@ export class SkateSession {
     if (this.hand !== this.input.device) { this.hand = this.input.device; this.L = null; this.card(); } // podpowiedzi idą za urządzeniem, którego gracz użył ostatnio
     s.help = !gest && this.set.level === 'normalny' ? SIMPLE : LEVELS[this.set.level];
     if (s.fall && s.state === 'bail') s.fall.look = C.yaw;
-    s.update(inp, dt); if (!this.active) return; if (s.state === 'off') { this.view(camera, dt); this.onToggle(); return; } // postać wstała: dalej pieszo, na deskę wchodzi się klawiszem
+    s.update(this.rider.idle.wake(inp) ? { ...NONE, gest: inp.gest } : inp, dt); if (!this.active) return; if (s.state === 'off') { this.view(camera, dt); this.onToggle(); return; } // postać wstała: dalej pieszo, na deskę wchodzi się klawiszem
     if (side !== this.feetSide() && gest && s.state === 'roll') this.card();
     const l = LESSONS[this.lesson]; if (l?.ok?.(s, this.memo, dt)) this.learned();
     if (s.state === 'grind' && this.input.device === 'pad' && now - this.hum > 90) { this.hum = now; C.pad.rumble(s.grind.rail ? 0.05 : 0.18, s.grind.rail ? 0.3 : 0.2, 110); }
