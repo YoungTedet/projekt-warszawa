@@ -1,30 +1,59 @@
-// Nowe postacie (?postacie=nowe): które modele Microsoft Rocketbox są w public/postacie i kto może tak wyglądać. Bez three.js, bo czyta to też scripts/postacie.mjs.
-// w kobieta, wiek od–do jak w roles.js, shade jak w wardrobe.js (0 jasna, 2 czarnoskóra), kraj = wysokość dolnego brzegu góry ubrania w m, gora i dol = czy wolno przebarwić, nogi = gołe nogi (tam przebarwianie omija odcień skóry).
-// Kolejność ustala numery w siatki.bin: po zmianie listy uruchom scripts/postacie.mjs.
+// Które modele Microsoft Rocketbox są w public/postacie i kto może tak wyglądać. Bez three.js, bo czyta to też scripts/postacie.mjs.
+// w kobieta, wiek od–do jak w roles.js, shade jak w wardrobe.js (0 jasna, 2 czarnoskóra), kraj = wysokość dolnego brzegu góry ubrania w m, gora i dol = czy wolno przebarwić, trawa: false = nie siada na trawie (spódnica, garnitur), nogi = gołe nogi (tam przebarwianie omija odcień skóry), starsza = głowa postarzona przez scripts/postacie-starsze.py, cialo = tekstura ubrania wspólna z tym modelem, stary = strój sprzed lat: nikt go nie losuje, zostaje tylko w miejscach wpisanych wprost.
+// Kolejność ustala numery w siatki.dat: po zmianie listy uruchom scripts/postacie.mjs.
 export const MODELE = [
   { id: 'k01', plik: 'Female_Adult_01', w: true, wiek: [0.24, 0.5], shade: 0, kraj: 0.93, gora: true, dol: true },
-  { id: 'k02', plik: 'Female_Adult_02', w: true, wiek: [0.45, 0.8], shade: 0, kraj: 0.93, gora: true, dol: true, nogi: true },
+  { id: 'k02', plik: 'Female_Adult_02', w: true, wiek: [0.45, 0.8], shade: 0, kraj: 0.93, gora: true, dol: true, nogi: true, trawa: false },
   { id: 'k08', plik: 'Female_Adult_08', w: true, wiek: [0.2, 0.45], shade: 0, kraj: 0.93, gora: true, dol: true },
   { id: 'k13', plik: 'Female_Adult_13', w: true, wiek: [0.3, 0.6], shade: 0, kraj: 0.93, gora: true, dol: true },
   { id: 'k17', plik: 'Female_Adult_17', w: true, wiek: [0.2, 0.45], shade: 0, kraj: 0.93, gora: true, dol: true },
   { id: 'ks2', plik: 'Sports_Female_02', w: true, wiek: [0.2, 0.45], shade: 0, kraj: 0.93, gora: true, dol: true },
-  { id: 'kb2', plik: 'Business_Female_02', w: true, wiek: [0.5, 1], shade: 0, kraj: 0.88, gora: false, dol: true },
+  { id: 'kb2', plik: 'Business_Female_02', w: true, wiek: [0.5, 1], shade: 0, kraj: 0.88, gora: false, dol: true, trawa: false, stary: true },
   { id: 'm01', plik: 'Male_Adult_01', w: false, wiek: [0.2, 0.45], shade: 0, kraj: 0.93, gora: true, dol: false, nogi: true },
   { id: 'm06', plik: 'Male_Adult_06', w: false, wiek: [0.24, 0.5], shade: 0, kraj: 0.93, gora: true, dol: true },
   { id: 'm08', plik: 'Male_Adult_08', w: false, wiek: [0.24, 0.5], shade: 0, kraj: 0.93, gora: true, dol: true },
   { id: 'm11', plik: 'Male_Adult_11', w: false, wiek: [0.24, 0.55], shade: 0, kraj: 0.93, gora: true, dol: true },
   { id: 'm14', plik: 'Male_Adult_14', w: false, wiek: [0.5, 0.8], shade: 0, kraj: 0.97, gora: true, dol: true },
-  { id: 'mb7', plik: 'Business_Male_07', w: false, wiek: [0.7, 1], shade: 0, kraj: 0.97, gora: true, dol: true },
+  { id: 'mb7', plik: 'Business_Male_07', w: false, wiek: [0.7, 1], shade: 0, kraj: 0.97, gora: true, dol: true, trawa: false },
   { id: 'm12', plik: 'Male_Adult_12', w: false, wiek: [0.2, 0.7], shade: 2, kraj: 0.93, gora: false, dol: true },
+  { id: 'k03', plik: 'Female_Adult_03', w: true, wiek: [0.2, 0.45], shade: 0, kraj: 0.86, gora: true, dol: true, stary: true },
+  { id: 'k05', plik: 'Female_Adult_05', w: true, wiek: [0.3, 0.65], shade: 0, kraj: 0.93, gora: false, dol: true },
+  { id: 'k07', plik: 'Female_Adult_07', w: true, wiek: [0.24, 0.5], shade: 0, kraj: 0.93, gora: false, dol: true, stary: true },
+  { id: 'k09', plik: 'Female_Adult_09', w: true, wiek: [0.24, 0.5], shade: 0, kraj: 0.8, gora: false, dol: true },
+  { id: 'k11', plik: 'Female_Adult_11', w: true, wiek: [0.24, 0.5], shade: 1, kraj: 0.93, gora: false, dol: false, nogi: true, trawa: false },
+  { id: 'k12', plik: 'Female_Adult_12', w: true, wiek: [0.2, 0.35], shade: 0, kraj: 0.93, gora: true, dol: false, nogi: true },
+  { id: 'k14', plik: 'Female_Adult_14', w: true, wiek: [0.35, 0.7], shade: 0, kraj: 0.88, gora: true, dol: true},
+  { id: 'k15', plik: 'Female_Adult_15', w: true, wiek: [0.24, 0.5], shade: 0, kraj: 0.93, gora: true, dol: false, nogi: true, trawa: false, stary: true },
+  { id: 'kp1', plik: 'Female_Party_01', w: true, wiek: [0.2, 0.35], shade: 0, kraj: 0.93, gora: true, dol: false, nogi: true },
+  { id: 'kp2', plik: 'Female_Party_02', w: true, wiek: [0.2, 0.45], shade: 1, kraj: 0.93, gora: true, dol: false, nogi: true, trawa: false },
+  { id: 'kb3', plik: 'Business_Female_03', w: true, wiek: [0.35, 0.7], shade: 0, kraj: 0.88, gora: false, dol: false, nogi: true, trawa: false, stary: true },
+  { id: 'kb4', plik: 'Business_Female_04', w: true, wiek: [0.24, 0.5], shade: 0, kraj: 0.88, gora: true, dol: true, trawa: false },
+  { id: 's02', plik: 'Female_Adult_02', w: true, wiek: [0.7, 1], shade: 0, kraj: 0.93, gora: true, dol: true, nogi: true, cialo: 'k02', starsza: true, trawa: false },
+  { id: 's09', plik: 'Female_Adult_09', w: true, wiek: [0.7, 1], shade: 0, kraj: 0.8, gora: false, dol: true, cialo: 'k09', starsza: true },
+  { id: 's14', plik: 'Female_Adult_14', w: true, wiek: [0.7, 1], shade: 0, kraj: 0.88, gora: true, dol: true, cialo: 'k14', starsza: true },
+  { id: 's05', plik: 'Female_Adult_05', w: true, wiek: [0.7, 1], shade: 0, kraj: 0.93, gora: false, dol: true, cialo: 'k05', starsza: true },
+  { id: 's13', plik: 'Female_Adult_13', w: true, wiek: [0.7, 1], shade: 0, kraj: 0.93, gora: true, dol: true, cialo: 'k13', starsza: true },
+  { id: 'sb2', plik: 'Business_Female_02', w: true, wiek: [0.7, 1], shade: 0, kraj: 0.88, gora: false, dol: true, cialo: 'kb2', starsza: true, trawa: false, stary: true },
+  { id: 'sb3', plik: 'Business_Female_03', w: true, wiek: [0.7, 1], shade: 0, kraj: 0.88, gora: false, dol: false, nogi: true, cialo: 'kb3', starsza: true, trawa: false, stary: true },
+  { id: 'm02', plik: 'Male_Adult_02', w: false, wiek: [0.24, 0.5], shade: 0, kraj: 0.93, gora: true, dol: true, stary: true },
+  { id: 'm03', plik: 'Male_Adult_03', w: false, wiek: [0.65, 1], shade: 0, kraj: 0.93, gora: false, dol: true },
+  { id: 'm07', plik: 'Male_Adult_07', w: false, wiek: [0.24, 0.6], shade: 0, kraj: 0.93, gora: true, dol: true },
+  { id: 'm09', plik: 'Male_Adult_09', w: false, wiek: [0.2, 0.45], shade: 0, kraj: 0.93, gora: true, dol: true },
+  { id: 'm10', plik: 'Male_Adult_10', w: false, wiek: [0.2, 0.45], shade: 1, kraj: 0.93, gora: true, dol: true },
+  { id: 'm16', plik: 'Male_Adult_16', w: false, wiek: [0.2, 0.45], shade: 0, kraj: 0.93, gora: true, dol: true },
+  { id: 'm20', plik: 'Male_Adult_20', w: false, wiek: [0.2, 0.45], shade: 0, kraj: 0.93, gora: false, dol: true },
+  { id: 'mb6', plik: 'Business_Male_06', w: false, wiek: [0.24, 0.55], shade: 0, kraj: 0.93, gora: true, dol: true },
+  { id: 'mb3', plik: 'Business_Male_03', w: false, wiek: [0.24, 0.6], shade: 0, kraj: 0.93, gora: true, dol: true, trawa: false, stary: true },
+  { id: 'ms4', plik: 'Sports_Male_04', w: false, wiek: [0.2, 0.45], shade: 0, kraj: 0.93, gora: true, dol: true, nogi: true },
 ];
 // Kształty twarzy złożone z kształtów źródła: 0 otwarte „a”, 1 okrągłe „o, u”, 2 szerokie „e, i”, 3 zwarte „p, b, m”, 4 uśmiech, 5 kąciki w dół, 6 brwi w górę, 7 brwi ściągnięte, 8 powieki.
 export const KSZTALTY = [
   { aa: 1, jawopen: 0.12 }, { o: 0.75, u: 0.35 }, { e: 0.7, i: 0.3 }, { pp: 1 },
-  { mouthsmileleft: 1.15, mouthsmileright: 1.15, cheeksquintleft: 0.7, cheeksquintright: 0.7, eyesquintleft: 0.3, eyesquintright: 0.3 },
+  { mouthsmileleft: 1.5, mouthsmileright: 1.5, mouthstretchleft: 0.25, mouthstretchright: 0.25, mouthdimpleleft: 0.4, mouthdimpleright: 0.4, mouthupperupleft: 0.3, mouthupperupright: 0.3, cheeksquintleft: 1, cheeksquintright: 1, eyesquintleft: 0.45, eyesquintright: 0.45 },
   { mouthfrownleft: 0.7, mouthfrownright: 0.7, mouthpressleft: 0.2, mouthpressright: 0.2, nosesneerleft: 0.2, nosesneerright: 0.2 },
   { browinnerup: 0.8, browouterupleft: 0.7, browouterupright: 0.7, eyewideleft: 0.4, eyewideright: 0.4 },
   { browdownleft: 0.95, browdownright: 0.95, nosesneerleft: 0.3, nosesneerright: 0.3, eyesquintleft: 0.3, eyesquintright: 0.3 },
   { eyeblinkleft: 1, eyeblinkright: 1 },
 ];
-// Pierwsza grupa na patelni (?postacie=patelnia): miejsce z OSOBY w patelnia-scena.js → model. Wiek i płeć osoby zostają, wybrane są lżejsze ubrania.
-export const NA_PATELNI = { mowca: 'mb7', nagrywa: 'm01', tlum3: 'm11', tlum4: 'k13', tlum7: 'k08', tlum8: 'm14', flaga2: 'k17', przechodzien: 'm08' };
+// Osoby na patelni: miejsce z OSOBY w patelnia-scena.js → model. Wiek i płeć osoby zostają, wybrane są lżejsze ubrania.
+export const NA_PATELNI = { mowca: 'mb7', nagrywa: 'm01', tlum1: 'k14', tlum2: 'm03', tlum3: 'm11', tlum4: 'k13', tlum5: 'm07', tlum6: 's02', tlum7: 'k08', tlum8: 'm14', plakat1: 's14', plakat2: 'm20', flaga2: 'k17', grazynka: 's05', przechodzien: 'm08', zwolennik: 'mb6', ulotki1: 's09', ulotki2: 'm16', sluchacz: 'k05', kwiaciarka: 's13', klient: 'ms4', bulki: 'k01', 'bulki-klient': 'm06' };

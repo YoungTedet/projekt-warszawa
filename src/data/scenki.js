@@ -26,12 +26,15 @@ export const SCENKI = [{
     { kto: 'Dziadek', q: 0, p: 0.5, kat: 0.12, skok: 'heartR', ziarno: 0.871, opt: { woman: false, age: 0.93, fit: 'shirt', with: ['glasses'], without: ['tote', 'cross', 'backpack', 'phones', 'sun'] } },
     { kto: 'Wnuczka', q: 0.62, p: 1.62, kat: -2.2, lapie: true, ziarno: 0.529, opt: { woman: true, age: 0.3, fit: 'jeans', style: 'tail', without: ['tote', 'phones', 'sun', 'backpack'] } },
   ],
-  jazda: { od: -30, do: 40, v: 6.6, tor: -0.22, szer: 1.5, okrzyk: 14, najblizej: 8 }, // m i m/s; okrzyk = odległość przed dziadkiem, od której rusza rozmowa (nagranie potrzebuje chwili na wczytanie), najblizej = później już nie woła
+  jazda: { od: -30, do: 40, v: 6.6, tor: -0.22, szer: 1.5, okrzyk: 12.5, najblizej: 5, luka: 14.5, cierpi: 7, rozbieg: 10 }, // m i m/s; okrzyk = odległość przed dziadkiem, od której rusza rozmowa (nagranie potrzebuje chwili na wczytanie), najblizej = później już nie woła, luka = tyle metrów przed dziadkiem czeka na wolny tor, cierpi = po tylu sekundach czekania zadowala się mniejszą prędkością
   akty: [[0, 'przejazd'], [2, 'po']],
   gesty: [[2, 3, 1, 'gape', 'jazda'], [4, 5, 1, 'temple', 'on'], [6, 7, 1, 'gape', 'on'], [7, 8, 2, 'shrug', 'on'], [8, 9, 1, 'shrug', 'on'], [10, 11, 1, 'fist', 'jazda'], [14, 15, 1, 'shoo', 'jazda'], [15, 16, 2, 'shame', 'on'], [16, 17, 1, 'laugh', 'on']],
 }];
 
 export const naSwiat = (S, q, p) => { const c = Math.cos(S.ang), s = Math.sin(S.ang); return [S.x + c * q - s * p, S.z + s * q + c * p]; };
+// Miejsce przy torze hulajnogi wyłączone z chodzenia: [x, z, promień] (wspólne dla gry i testu).
+export const tor = (S) => { const T = [[0.3, 1.1, 1.3]]; for (let q = S.jazda.od - 1; q < 6; q += 1) T.push([q, S.jazda.tor, q > -S.jazda.luka - 2 ? 0.95 : 0.75]); return T; };
+export const slupki = (S) => tor(S).map(([q, p, r]) => [...naSwiat(S, q, p), r]);
 export const aktDla = (S, nr) => { let a = S.akty[0][1]; for (const [od, co] of S.akty) if (nr >= od) a = co; return a; };
 export const gest = (S, nr, kto) => S.gesty.find(([a, b, k]) => k === kto && nr >= a && nr < b) ?? null;
 
@@ -76,11 +79,11 @@ export class ParaPsow {
 // Przejazd hulajnogi wzdłuż osi sceny: pełna prędkość, ale nikogo nie dotyka: omija bokiem, a gdy nie ma którędy, hamuje. `ludzie` = [{ q, p, vq, vp, r }], r = wymagany odstęp osi od środka osoby, swoj = dziadek ze sceny, przy którym nie zwalnia.
 export class Przejazd {
   constructor(J) { this.J = J; this.reset(); }
-  reset() { Object.assign(this, { q: this.J.od, p: this.J.tor, v: 0, dp: 0, jedzie: false, koniec: false, stoi: 0, ciasno: 0 }); }
-  // Próba na sucho: czy przy obecnym ruchu ludzi minie dziadka z pełną prędkością po swoim torze. Tylko wtedy rusza i tylko wtedy woła.
-  proba(ludzie) {
+  reset() { Object.assign(this, { q: this.J.od, p: this.J.tor, v: 0, dp: 0, jedzie: false, koniec: false, stoi: 0, ciasno: 0, do: null }); } // `do` = miejsce, w którym ma się zatrzymać
+  // Próba na sucho: czy przy obecnym ruchu ludzi minie dziadka po swoim torze, nie zwalniając poniżej `tempo`.
+  proba(ludzie, tempo = 5) {
     const c = (this.kopia ??= new Przejazd(this.J)), L = ludzie.map((o) => ({ ...o })); Object.assign(c, { q: this.q, p: this.p, v: this.v, dp: this.dp, jedzie: true, koniec: false, stoi: 0, ciasno: 0 });
-    for (let t = 0; t < 12; t += 0.05) { c.krok(0.05, L); for (const o of L) if (!o.swoj) { o.q += (o.vq || 0) * 0.05; o.p += (o.vp || 0) * 0.05; } if (c.q > 1.2) return true; if (c.q > -this.J.okrzyk && c.v < 5) return false; if (c.q > -4 && Math.abs(c.p - this.J.tor) > 0.35) return false; } return false;
+    for (let t = 0; t < 12; t += 0.05) { c.krok(0.05, L); for (const o of L) if (!o.swoj) { o.q += (o.vq || 0) * 0.05; o.p += (o.vp || 0) * 0.05; } if (c.q > 1.2) return true; if (c.q > -5 && c.v < tempo) return false; if (c.q > -4 && Math.abs(c.p - this.J.tor) > 0.35) return false; } return false;
   }
   // Odległość osoby od hulajnogi, czyli odcinka o długości 1,2 m wzdłuż jazdy.
   od(q, p) { return Math.hypot(Math.max(0, Math.abs(q - this.q) - 0.6), p - this.p); }
@@ -91,8 +94,29 @@ export class Przejazd {
     let best = J.tor, top = -1e9, stop = 1e9; for (let c = -J.szer; c <= J.szer + 1e-6; c += 0.25) for (const k of [c, J.tor]) { const [m, st] = wolne(k), sc = Math.min(m, 0.1) * 40 - Math.abs(k - J.tor) - 0.6 * Math.abs(k - this.p); if (sc > top) { top = sc; best = k; stop = st; } }
     const teraz = wolne(this.p)[1]; let bok = clamp((best - this.p) * 2.6, -1.9, 1.9) * clamp(this.v / (M < 1 ? 0.4 : 1.2), M < 1 ? 0.25 : 0, 1);
     for (const o of ludzie) { const d = o.q - this.q, z = o.p - this.p, r = M * (o.r ?? 0.75) + 0.1; if (Math.abs(d) < 1.3 && Math.abs(z) < r) { if (bok * z > 0) bok = 0; bok -= Math.sign(z) * 1.2 * (r - Math.abs(z)) * clamp(this.v, 0, 1); } } // nie skręca w kogoś, kto jest tuż obok, tylko się odsuwa
-    this.dp += clamp(bok - this.dp, -7 * dt, 7 * dt); this.wolny = stop > 1e8; let cel = Math.min(J.v, Math.sqrt(Math.max(0, 2 * 2.2 * L))); const near = Math.min(stop, teraz < (this.v * this.v) / 8 + 1.8 ? teraz : 1e9); if (near < 1e8) cel = Math.min(cel, Math.max(stop > 1e8 && near > (M < 1 ? 0.6 : 1.35) ? 0.7 : 0, Math.sqrt(Math.max(0, 2 * 4 * (near - 1.6))))); // gdy obok jest wolno, powoli objeżdża
+    this.dp += clamp(bok - this.dp, -7 * dt, 7 * dt); this.wolny = stop > 1e8; let cel = Math.min(J.v, Math.sqrt(Math.max(0, 2 * 2.2 * L))); if (this.do !== null && this.do > this.q - 0.3) cel = Math.min(cel, Math.sqrt(2 * 2.2 * Math.max(0, this.do - this.q))); const near = Math.min(stop, teraz < (this.v * this.v) / 8 + 1.8 ? teraz : 1e9); if (near < 1e8) cel = Math.min(cel, Math.max(stop > 1e8 && near > (M < 1 ? 0.6 : 1.35) ? 0.7 : 0, Math.sqrt(Math.max(0, 2 * 4 * (near - 1.6))))); // gdy obok jest wolno, powoli objeżdża
     for (const o of ludzie) { const d = o.q - this.q, z = Math.abs(o.p - this.p); if (!o.swoj && d > 0 && d < 9 && z < 0.55 * M) cel = Math.min(cel, Math.sqrt(12 * Math.max(0, d - 1.45))); if (!o.swoj && d > -0.2 && d < 2.4 && z < M * (o.r ?? 0.75) + 0.15 && (d > 0.6 || z < 0.5)) cel = Math.min(cel, d < 1.35 && z < 0.55 * M ? 0 : 1.1); }
+    if (this.v < 2.5 && this.ciasno <= 0) for (const o of ludzie) { if (o.swoj || o.q < this.q - 0.6 || Math.hypot(o.vq || 0, o.vp || 0) < 0.3) continue; const g = Math.max(0, (o.r ?? 0.85) - 0.85), a = this.od(o.q, o.p) - g, b = this.od(o.q + (o.vq || 0) * 0.4, o.p + (o.vp || 0) * 0.4) - g; if (b < 0.7 && b < a) cel = 0; } // ktoś właśnie na niego wchodzi: staje i go przepuszcza
     this.v += clamp(cel - this.v, -8 * dt, 2.6 * dt); this.v = Math.max(0, this.v); this.q += this.v * dt; this.p += this.dp * dt;
+  }
+}
+// Przebieg zdarzenia z hulajnogą, bez three.js: podjeżdża, na `luka` metrów przed dziadkiem w razie potrzeby staje i czeka na wolny tor, potem się rozpędza, woła i mija dziadka o włos.
+// Fazy: czeka → jedzie → rozped → okrzyk → po; `nic` = przejechał spokojnie, bo nie doczekał się przerwy w ruchu. Po J.cierpi sekundach czekania rusza mimo ludzi, a ci odskakują; sam `Przejazd` nadal przed nimi hamuje.
+export class Zdarzenie {
+  constructor(S) { this.J = S.jazda; this.D = S.osoby[1]; this.P = new Przejazd(S.jazda); this.reset(); }
+  reset() { this.P.reset(); this.faza = 'czeka'; this.tf = 0; this.spr = 0; this.czekal = 0; this.mus = false; this.tyl = false; this.cofa = 0; }
+  // Kiedy piesi odskakują: od okrzyku, a po długim czekaniu już od ruszenia, bo wtedy rozpędza się mimo ludzi na torze.
+  get straszy() { return this.faza === 'okrzyk' || this.faza === 'po' || (this.mus && this.faza === 'rozped'); }
+  // `wolno` = scenka może ruszyć (gracz blisko i patrzy, lektor wolny). Zwraca true w chwili okrzyku.
+  krok(dt, L, wolno) {
+    const P = this.P, J = this.J, dq = this.D.q - P.q; this.tf += dt; if (this.faza === 'czeka' && wolno) { this.faza = 'jedzie'; P.jedzie = true; P.do = this.D.q - J.luka; }
+    if (this.faza === 'jedzie' && !this.tyl && dq < J.luka + 5 && (this.spr -= dt) < 0) { this.spr = 0.12; if (P.v < 0.8) this.czekal += 0.12; const c = this.czekal; this.mus = c >= J.cierpi; if (this.mus || P.proba(L, c < J.cierpi * 0.5 ? 5 : 4)) { this.faza = 'rozped'; P.do = null; } }
+    this.cofa = 0; if (this.faza === 'rozped' && P.stoi > 4) this.wroc(); // utknął w ludziach: próbuje jeszcze raz
+    if (this.faza === 'jedzie' && this.tyl && P.v < 0.1) { this.czekal += dt; if (dq >= J.rozbieg || this.czekal > J.cierpi + 8) this.tyl = false; else { if (!L.some((o) => !o.swoj && o.q < P.q && o.q > P.q - 1.9 && Math.abs(o.p - P.p) < (o.r ?? 0.75))) { this.cofa = 1.1; P.q -= 1.1 * Math.min(dt, 0.05); } P.v = 0; P.do = P.q; return false; } }
+    P.krok(Math.min(dt, 0.05), L); if (this.faza !== 'rozped') return false;
+    if (dq < J.okrzyk && dq > J.najblizej && P.v > 3.6 && (P.proba(L, 3) || (P.wolny && (this.mus || dq < J.najblizej + 2)))) { this.faza = 'okrzyk'; return true; }
+    if (dq <= J.najblizej && dq > J.najblizej - 1) this.wroc(); /* ktoś wszedł w tor: hamuje przed dziadkiem, cofa się i rusza jeszcze raz */ else if (dq < 2.5) this.faza = 'nic'; return false;
+  }
+  wroc() { const P = this.P; this.faza = 'jedzie'; this.tyl = true; this.czekal = this.J.cierpi; P.do = P.q + Math.max(0.3, (P.v * P.v) / 12);
   }
 }

@@ -27,6 +27,19 @@ Obejrzane klatka po klatce w przeglądarce (nic nie pobrano), przeliczone na uł
 | nose manual, manual | youtu.be/XBimbXnqJQE | Noga nad kółkami prawie prosta, druga mocno ugięta, tułów w pionie, ręce uniesione nad barki i ruchome. |
 | gleba | youtu.be/zW7U4l0Iq1o, 56–71 s i 112–143 s | Gdy deska staje, ciało leci dalej: dłonie na ziemi, biodra, bok lub plecy, nogi w górę. Gdy deska ucieka do przodu: siad z podparciem dłońmi za plecami, noga w górze. Deska odjeżdża osobno. |
 
+### Całe ciało w trikach: ugięcie, ramiona, amortyzacja
+
+Obejrzane w odtwarzaczu, pojedyncze chwile co 0,15–0,4 s, nic nie pobrano. Stała kamera z boku, cała sylwetka. Sekundy są z filmu; nie wiemy, czy tempo nie jest zwolnione, więc do gry wzięliśmy pozy i kolejność, a nie czasy. Kąty z obrazu, na oko, ok. 10°.
+
+| Trik | Źródło | Co widać |
+|---|---|---|
+| ollie (z obrotem FS 180) | youtu.be/_7omy5Vqi-0, 13,5–15,0 s | 13,85 wybicie: tylna noga prosta, przednie kolano w górze, obie ręce już uniesione. 14,05: tylna ręka nad głową, przednia na wysokości barku w stronę jazdy, przednia stopa przy nosie. 14,3–14,65 szczyt: kolana wysoko, tułów 30–45° w przód, przednia ręka opada. 14,95 lądowanie: kolana ok. 40–50°, tułów ok. 35°, ręce rozłożone na boki. |
+| kickflip (switch, czyli w lustrze) | youtu.be/4qY73xywpzk, 12,7–15,5 s | 12,7 najgłębszy przysiad, dłonie przy kolanach. 13,1 już w połowie wyprostu, ręce odchodzą na boki. 13,5 wybicie, obie ręce zgięte na wysokości barków. 13,75 kopnięcie: nogi szeroko, ręce szeroko i niżej. 14,0 deska prawie obrócona, kolana najwyżej, tułów ok. 30°. 14,2 złapana. 14,35–14,5 nogi wysunięte, styk, jedna ręka w bok. 14,75 najniżej: kolana tylko ok. 45–55°, tułów ok. 20°. 15,5 zwykła postawa. |
+| pop shove-it | youtu.be/v5OsgpOsUOE, 13,6–15,4 s | 13,6 bardzo głęboki przysiad, uda poziomo, dłonie przy desce. 14,0 wyprost, przednia ręka w stronę jazdy. 14,3 tylna noga prosta za ogonem, obie ręce w górze. 14,5–14,75 przednia ręka nad głową, stopy z dala od deski. 15,0 najpierw przednia stopa na desce. 15,2 styk na prawie prostych nogach. 15,4 najniżej: kolana ok. 60–70°, tułów ok. 30°, ręce przed ciałem. |
+| 50-50 | youtu.be/SKrntystOnE, 13,0–15,5 s | 13,3 wybicie: tylna noga prosta, przednia ręka na wysokości barku. 13,5 przednia oś nad krawędzią, tylna jeszcze pod nią. 13,75 ślizg z nosem lekko w górze, potem płasko. 14,0–14,4 kolana 30–45°, tułów 10–15°, przednia ręka wyciągnięta, tylna luźno w dół. 14,7 koniec krawędzi: przednia oś schodzi pierwsza, nos w górze o 20–25°, tylna noga prawie prosta. 15,25 deska poziomo, nogi wysunięte. 15,45 na ziemi, kolana ok. 30°. |
+
+Wnioski w grze: tułów w locie i po zwykłym lądowaniu zostaje bliżej pionu, a pracują nogi (głęboki skłon tylko po lądowaniu z wysoka); amortyzacja rośnie z prędkością opadania, zamiast zawsze dochodzić do końca; w kickflipie ręce idą na boki, nie nad głowę; w 50-50 tylna ręka jest nisko, a na końcu krawędzi nos podnosi się (`lip` w `rider.js`).
+
 ### Flipy łączone (opisy ze streszczeń wyszukiwarki, nie nagrania)
 
 - Hardflip: frontside pop shove-it z kickflipem; deska obraca się w poziomie o 180° i robi flip, a częstym błędem jest przednia noga na drodze deski (doseskateboarding.com, brailleskateboarding.com, skateboardhere.com/hardflip.html). Przejście deski pionowo między nogami to popularny styl, a nie warunek zaliczenia triku; w grze wybraliśmy go, bo odróżnia hardflip od varial kickflipa.

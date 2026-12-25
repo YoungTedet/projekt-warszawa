@@ -1,6 +1,8 @@
 # Postacie i mimika: źródła
 
-W grze, tylko z parametrem `?postacie=nowe`, jest 14 postaci Microsoft Rocketbox: `public/postacie` (teksty licencji w `licencje.txt`), lista w `src/people/postacie-spis.js`. Pliki wypieka `scripts/postacie.mjs` z wydania rocketbox-threejs v0.2.1 (`mid` i `low`). Pozostałe źródła posłużyły tylko do prób poza grą.
+W grze (chyba że adres ma `?postacie=stare`) są 43 postacie Microsoft Rocketbox: `public/postacie` (teksty licencji w `licencje.txt`), lista w `src/people/postacie-spis.js`. Pozostałe źródła posłużyły tylko do prób poza grą.
+
+Jak odtworzyć pliki: z wydania rocketbox-threejs v0.2.1 potrzebne są paczki `mid` i `low`. `scripts/postacie-starsze.py` robi tekstury starszych kobiet (parametry niżej), a `scripts/postacie.mjs` wypieka siatki i tekstury.
 
 ## Microsoft Rocketbox
 
@@ -8,6 +10,20 @@ W grze, tylko z parametrem `?postacie=nowe`, jest 14 postaci Microsoft Rocketbox
 - Autorzy: Mar Gonzalez-Franco i Eyal Ofek (Microsoft Research), Markus Wojcik (Rocketbox, zespół, który stworzył postacie), Fang Ma (Goldsmiths, kształty twarzy ARKit i Vive) oraz współautorzy artykułu.
 - Artykuł: M. Gonzalez-Franco i in., „The Rocketbox Library and the Utility of Freely Available Rigged Avatars”, Frontiers in Virtual Reality 1:561558, 2020, <https://doi.org/10.3389/frvir.2020.561558>.
 - Pochodzenie twarzy: modele są rzeźbione, a zdjęcia osób ze studia posłużyły jako wzór i źródło tekstur, potem mocno zmienione i wymieszane (według artykułu). O zgodach fotografowanych osób przeczytana część artykułu nie mówi.
+
+## Starsze kobiety
+
+W zestawie nie ma żadnej starszej kobiety (przejrzane wszystkie 115 postaci). Siedem odmian (`starsza: true` w spisie) powstało z tekstur tego samego zestawu: włosy są rozjaśnione do siwych, a zmarszczki i fałdy skóry pochodzą z tekstury starszego mężczyzny. Skrypt: nazwa kobiety, nazwa mężczyzny, siwizna, siła zmarszczek.
+
+| Kobieta | Zmarszczki z | Siwizna | Siła |
+|---|---|---|---|
+| Female_Adult_02 | Business_Male_07 | 1 | 1 |
+| Female_Adult_05 | Male_Adult_03 | 0,85 | 1 |
+| Female_Adult_09 | Male_Adult_03 | 0,9 | 1 |
+| Female_Adult_13 | Business_Male_07 | 1 | 1 |
+| Female_Adult_14 | Business_Male_07 | 0,85 | 1 |
+| Business_Female_02 | Business_Male_07 | 1 | 1 |
+| Business_Female_03 | Male_Adult_03 | 1 | 1 |
 
 ## rocketbox-threejs
 

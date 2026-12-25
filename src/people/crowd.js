@@ -33,7 +33,10 @@ export class People {
   add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
   // Postać z cudzym wierszem wyglądu: pasażerowie dzielą wspólną garderobę i nie zajmują miejsca w teksturze.
   borrow(a) { this.actors.add(a); return a; }
-  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, tylko z ?postacie=nowe
+  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, gdy się wczyta
+  // Ta sama osoba z innym zestawem rzeczy w dłoniach (`slots`); nowy wygląd z postacie.js zostaje.
+  rzeczy(a, slots) { const stary = a.who, P = { ...stary, slots }; this.nowe?.dalej(stary, P); this.dress(a, P); }
+  trzyma(a, slot, tak) { if (a.who.slots.has(slot) === tak) return; const q = new Set(a.who.slots); if (tak) q.add(slot); else q.delete(slot); this.rzeczy(a, q); }
   // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
   update() {
     const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; const C = this.cam; this.extras.begin(); nagrania().tick(this.gl);

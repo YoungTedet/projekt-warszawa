@@ -8,10 +8,10 @@ export const noise = (T, k = 0) => (Math.sin(T * 1.13 + k * 2.1) + 0.6 * Math.si
 // Lot: [ułamek lotu, dłoń przednia x y z, dłoń tylna x y z, skręt barków, przechył barków, pochylenie tułowia]
 const LOW = [0, 0.16, -0.04, -0.34, 0.0, -0.08, 0.36, 0, 0.05, 0], END = [1, 0.27, -0.02, -0.42, 0.04, 0.12, 0.46, 0.04, 0, 0.05];
 const ARMS = {
-  ollie: [LOW, [0.1, 0.26, 0.14, -0.46, -0.06, 0.38, 0.4, 0.04, 0.22, -0.04], [0.26, 0.3, 0.2, -0.54, -0.14, 0.76, 0.33, -0.12, 0.17, 0.04], [0.48, 0.26, 0.14, -0.52, -0.18, 0.66, 0.44, 0.06, -0.1, 0.16], [0.72, 0.3, 0.08, -0.48, -0.03, 0.4, 0.54, 0.1, -0.08, 0.1], END],
-  kick: [LOW, [0.1, 0.34, 0.22, -0.28, -0.18, 0.34, 0.42, -0.1, 0.2, 0.04], [0.26, 0.44, 0.02, -0.3, -0.32, 0.6, 0.4, -0.32, 0.16, 0.16], [0.48, 0.4, 0.1, -0.42, -0.3, 0.74, 0.36, -0.26, 0, 0.18], [0.72, 0.32, 0.04, -0.5, -0.1, 0.44, 0.54, -0.04, -0.08, 0.1], END], // noga kopie w tył i do przodu, więc przednia ręka idzie nisko przed ciało, tylna wysoko za plecy
+  ollie: [LOW, [0.1, 0.26, 0.14, -0.46, 0.02, 0.34, 0.42, 0.04, 0.22, -0.04], [0.26, 0.3, 0.2, -0.54, 0.02, 0.52, 0.5, -0.04, 0.17, 0.04], [0.48, 0.26, 0.14, -0.52, 0.0, 0.5, 0.54, 0.04, -0.1, 0.16], [0.72, 0.3, 0.08, -0.48, 0.04, 0.4, 0.54, 0.1, -0.08, 0.1], END],
+  kick: [LOW, [0.1, 0.34, 0.22, -0.28, -0.04, 0.34, 0.44, -0.06, 0.2, 0.04], [0.26, 0.42, 0.08, -0.38, -0.06, 0.46, 0.54, -0.16, 0.12, 0.12], [0.48, 0.36, 0.08, -0.5, -0.04, 0.4, 0.58, -0.12, 0, 0.14], [0.72, 0.32, 0.02, -0.52, 0.0, 0.34, 0.58, -0.04, -0.08, 0.1], END], // noga kopie w tył i do przodu, ręce rozchodzą się na boki na wysokości barków i przy złapaniu deski opadają
   heel: [LOW, [0.1, 0.1, 0.36, -0.46, 0.16, 0.18, 0.38, 0.12, 0.16, -0.06], [0.26, -0.14, 0.62, -0.46, 0.36, 0.08, 0.32, 0.34, 0.08, -0.1], [0.48, -0.12, 0.6, -0.48, 0.34, 0.14, 0.38, 0.28, -0.06, 0.02], [0.72, 0.12, 0.3, -0.52, 0.16, 0.2, 0.5, 0.1, -0.08, 0.08], END], // stopa wychodzi przed palce: ręce odwrotnie niż w kickflipie
-  shove: [LOW, [0.1, 0.2, 0.1, -0.38, 0.2, 0.16, 0.34, 0.2, 0.14, 0], [0.26, 0.02, 0.12, -0.46, 0.4, 0.2, 0.16, 0.42, 0.06, 0.08], [0.48, 0.06, 0.26, -0.5, 0.3, 0.36, 0.3, 0.28, -0.06, 0.12], [0.72, 0.22, 0.1, -0.5, 0.06, 0.38, 0.5, 0.06, -0.06, 0.08], END], // barki skręcają się przeciw zgarnięciu ogona
+  shove: [LOW, [0.1, 0.2, 0.1, -0.38, 0.2, 0.16, 0.34, 0.2, 0.14, 0], [0.26, 0.02, 0.1, -0.46, 0.4, 0.26, 0.16, 0.42, 0.06, 0.08], [0.48, 0.06, 0.2, -0.5, 0.3, 0.44, 0.3, 0.28, -0.06, 0.12], [0.72, 0.22, 0.1, -0.5, 0.06, 0.38, 0.5, 0.06, -0.06, 0.08], END], // barki skręcają się przeciw zgarnięciu ogona
   tre: [LOW, [0.1, 0.3, 0.14, -0.26, 0.12, 0.4, 0.4, 0.12, 0.24, 0.06], [0.26, 0.42, -0.06, -0.26, 0.26, 0.68, 0.28, 0.4, 0.22, 0.2], [0.48, 0.34, 0.04, -0.4, 0.12, 0.8, 0.34, 0.32, 0.04, 0.16], [0.72, 0.3, 0.06, -0.52, -0.04, 0.52, 0.52, 0.1, -0.08, 0.1], END],
 }; 
 // Pozostałe flipy składają się z kopnięcia i zgarnięcia. Odwrotne zgarnięcie: dłonie zamieniają się wysunięciem, a barki skręcają w drugą stronę.
@@ -53,12 +53,12 @@ export const GRAB = {
 // kolana), balansu z fizyki (biodra uciekają w jedną stronę, ręce i barki w drugą) i stałych drobnych poprawek, większych przy dużej prędkości.
 // [ugięcie, biodra ku ogonowi, skręt miednicy, skręt klatki, pochylenie, przechył ku ogonowi, dłoń przednia, dłoń tylna, stopa przednia z, stopa tylna z]
 const STANCE = {
-  '5050': [0.74, 0.0, 0.16, 0.26, 0.1, 0, [0.24, 0.12, -0.5], [-0.12, 0.34, 0.44], -0.2, 0.235],
+  '5050': [0.66, 0.03, 0.16, 0.26, 0.06, 0, [0.22, 0.24, -0.54], [-0.04, 0.1, 0.4], -0.2, 0.235],
   '50': [0.8, 0.17, 0.24, 0.3, 0.02, 0.2, [0.24, 0.27, -0.52], [-0.08, 0.12, 0.52], -0.2, 0.3], // ciężar na tylnej osi, przednia noga prawie prosta, przednia ręka wysoko
-  nosegrind: [0.82, -0.15, 0.3, 0.2, 0.16, -0.12, [0.3, 0.02, -0.5], [-0.16, 0.56, 0.4], -0.3, 0.2], // pochylony nad nosem, tylna ręka wysoko
+  nosegrind: [0.82, -0.15, 0.3, 0.2, 0.16, -0.12, [0.3, 0.02, -0.5], [0.0, 0.5, 0.48], -0.3, 0.2], // pochylony nad nosem, tylna ręka wysoko
   board: [0.8, 0.0, 0.14, 0.3, 0.16, 0, [0.16, 0.2, -0.58], [-0.04, 0.3, 0.56], -0.235, 0.255], // rura między stopami, stopy szeroko, ręce szeroko
-  lipslide: [0.88, 0.02, 0.06, 0.4, 0.12, 0.04, [0.3, 0.06, -0.52], [-0.16, 0.44, 0.5], -0.22, 0.285], // ogon przeszedł nad przeszkodą: siad głębiej, tylna noga dalej, tylna ręka wysoko
-  noseslide: [0.78, -0.13, 0.2, 0.3, 0.12, -0.08, [0.24, 0.08, -0.54], [-0.14, 0.46, 0.42], -0.3, 0.2],
+  lipslide: [0.88, 0.02, 0.06, 0.4, 0.12, 0.04, [0.3, 0.06, -0.52], [-0.02, 0.42, 0.52], -0.22, 0.285], // ogon przeszedł nad przeszkodą: siad głębiej, tylna noga dalej, tylna ręka wysoko
+  noseslide: [0.78, -0.13, 0.2, 0.3, 0.12, -0.08, [0.24, 0.08, -0.54], [0.0, 0.42, 0.48], -0.3, 0.2],
   tailslide: [0.84, 0.21, 0.24, 0.34, 0.07, 0.13, [0.24, 0.3, -0.52], [-0.04, 0.06, 0.56], -0.21, 0.31], // ciężar nad ogonem, przednia noga prawie prosta
 }; STANCE.boardslide = STANCE.board;
 const hump = (t, p) => (t <= 0 ? 0 : (t / p) * Math.exp(1 - t / p)); // szybko w górę, wolniej w dół, szczyt 1 w chwili p

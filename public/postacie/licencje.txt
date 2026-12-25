@@ -1,7 +1,7 @@
 Postacie przechodniów (tryb ?postacie=nowe)
 
 1. Microsoft Rocketbox: https://github.com/microsoft/Microsoft-Rocketbox
-   Autorzy: Mar Gonzalez-Franco, Eyal Ofek, Markus Wojcik, Fang Ma i współautorzy. Zmiany: nowa poza, uproszczone siatki, połączone kształty twarzy, tekstury KTX2.
+   Autorzy: Mar Gonzalez-Franco, Eyal Ofek, Markus Wojcik, Fang Ma i współautorzy. Zmiany: nowa poza, uproszczone siatki, połączone kształty twarzy, tekstury KTX2, układy dłoni; siedmiu kobietom dodano zmarszczki i siwe włosy.
 
 MIT License
 

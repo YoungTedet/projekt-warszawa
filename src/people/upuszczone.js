@@ -21,7 +21,7 @@ export class Dropped {
     this.list.push({ what, x, z, y: a.y + 1.25 * k, vx: (L.x1 + (C1 * far - S1 * side) * k - x) / T, vz: (L.z1 + (S1 * far + C1 * side) * k - z) / T, vy: 1.1, spin: 5 + 4 * f, roll: 0, yaw: f * 6.28, floor, t: 0, by: a });
     this.hide(a, what); a.lost = what; if (what === 'cup') { a.clip = clipOf('zwykły', a.woman); a.p.carry = null; }
   }
-  hide(a, what) { a.had = a.who; this.pool.dress(a, { ...a.who, slots: new Set([...a.who.slots].filter((q) => !HAND[what].includes(q))) }); }
+  hide(a, what) { a.had = a.who; this.pool.rzeczy(a, new Set([...a.who.slots].filter((q) => !HAND[what].includes(q)))); }
   back(a) { this.pool.dress(a, a.had); a.had = null; a.lost = null; this.list = this.list.filter((q) => q.by !== a || q.what !== 'phone'); }
   update(dt) {
     if (!this.list.length && !this.cup.count && !this.phone.count) return; const n = { cup: 0, phone: 0 }, o = this.o; let m = 0; this.list = this.list.filter((q) => (q.t += dt) < STAYS);
