@@ -9,11 +9,11 @@ import { worldUniforms } from './shared.js';
 // Kolumny: warstwa tekstury, siła jasności, wypukłość, gładkość 0…1, odbicie na wprost (0,04 farba i plastik, 0,3–0,5 goły metal).
 const small = (name) => MALE[name] ?? -1, big = (name) => -2 - TEX[name]; // ujemne od −2 w dół: warstwa wspólna z ulicą i ścianami, −1: brak pliku
 const KINDS = {
-  zwykly:    [small('metal-malowany'), 0.80, 0.10, 0.30, 0.03],
-  lakier:    [small('metal-malowany'), 1.50, 0.30, 0.55, 0.04],
+  zwykly:    [small('metal-malowany'), 1.10, 0.15, 0.30, 0.03],
+  lakier:    [small('metal-malowany'), 1.90, 0.40, 0.55, 0.04],
   stal:      [small('stal'), 1.40, 0.20, 0.72, 0.34],
-  ocynk:     [small('ocynk'), 1.20, 0.15, 0.50, 0.22],
-  zeliwo:    [small('zeliwo'), 1.20, 0.50, 0.42, 0.05],
+  ocynk:     [small('ocynk'), 1.60, 0.20, 0.50, 0.22],
+  zeliwo:    [small('zeliwo'), 1.50, 0.60, 0.42, 0.05],
   rdza:      [small('rdza'), 1.00, 0.50, 0.10, 0.03],
   plastik:   [small('plastik'), 1.30, 0.30, 0.45, 0.04],
   guma:      [small('guma'), 0.80, 0.40, 0.15, 0.03],
@@ -85,6 +85,9 @@ const COLOR = `#include <color_fragment>
       vec4 t = O_L[id] >= 0 ? maleAt(O_L[id], uv, shift, gx, gy) : texAt(-2 - O_L[id], uv, shift, gx, gy);
       float near = 1. - smoothstep(0.10, 0.30, px); k *= mix(1., t.x, S.x * on * near); oSmooth *= mix(1., clamp(1.55 - 1.1 * t.w, 0.35, 1.5), on);
       if (code > 31 && (id == ${ID.drewno} || id == ${ID.olejne})) k *= 0.84 + 0.30 * fract(float(lot) * 0.37 + 0.2);
+      if ((id >= ${ID.lakier} && id <= ${ID.guma}) || id == ${ID.blacha}) { // kurz i zacieki: ciemną farbę rozjaśniają, jasną przyciemniają
+        float side = axis == 2 ? uv.y : uv.x, run = abs(oN.y) < 0.7071 ? smoothstep(0.50, 0.95, nVal(vec2(side * 16. + 3., oP.y * 1.3))) * smoothstep(0.25, 0.75, nVal(vec2(side * 2.7, oP.y * 2.1 + 5.))) : 0.8 * nVal(oP.xz * 5.);
+        float spot = smoothstep(0.55, 0.85, nVal(uv * 6.3 + 9.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.25, 0.22), on * near * (0.24 * run + 0.12 * spot)); }
       if (uTex > 1.5 && px < 0.02) { vec3 n = normalize(vNormal), pu = dFdx(-vViewPosition), pv = dFdy(-vViewPosition), ru = cross(pv, n), rv = cross(n, pu); float det = dot(pu, ru);
         if (abs(det) > 1e-12) kwBump = ((dot(t.yz, gx) * ru + dot(t.yz, gy) * rv) / det) * mat3(viewMatrix) * S.y * on * (1. - smoothstep(0.004, 0.02, px)); }
     }
