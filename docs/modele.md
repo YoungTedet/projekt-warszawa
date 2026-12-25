@@ -1,15 +1,17 @@
-# Modele z Poly Haven dla gry
+# Gotowe modele w grze: źródła i licencje
 
-Wszystkie na licencji CC0 (https://polyhaven.com/license). Pobrane przez api.polyhaven.com jako glTF 1K, sumy MD5 zgodne. Uproszczone programem meshoptimizer (MIT), tekstury zapisane jako WebP.
+Prawie wszystkie z Poly Haven na licencji CC0 (https://polyhaven.com/license), pobrane przez api.polyhaven.com jako glTF 1K, sumy MD5 zgodne. Uproszczone programem meshoptimizer (MIT), tekstury zapisane jako WebP.
 
-Razem 26 modeli: pobieranie 4.06 MB, na karcie ok. 46 MB (obliczone: RGBA z mipmapami i siatki).
+Uznanie autorstwa: „Garbage” (`pojemnik-240l`), autor Poly by Google, licencja CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), źródło https://poly.pizza/m/0QdIPYIA_qe, model zmieniony.
+
+Razem 28 modeli: pobieranie 4.27 MB, na karcie ok. 49 MB (obliczone: RGBA z mipmapami i siatki).
 
 ## Jak używać
 
 - Jeden materiał i jeden atlas na plik, więc każda siatka to jedno wywołanie rysowania i nadaje się do `InstancedMesh`.
 - Metry, oś y w górę, spód na y = 0, środek w x i z. Krzesła i ławka stoją przodem do +z (oparcie od −z). Modele „sciana” mają tył na z = 0 i patrzą w +z.
 - Tekstury: `map` (barwa), `normalMap`, a w jednym obrazie ARM: R zacienienie, G chropowatość, B metal. Format `EXT_texture_webp`, czyta go `GLTFLoader`.
-- Materiał po wczytaniu to `MeshStandardMaterial`; żeby dostał światło gry, trzeba przepisać mapy do materiału Lambert lub Phong.
+- Materiał po wczytaniu to `MeshStandardMaterial`; światło i połysk gry daje `src/world/modele.js`.
 - Stolik i krzesło mają prawdziwe wymiary, więc gości trzeba posadzić według nowej wysokości siedziska.
 - Powtórzenie całości: `node narzedzia/buduj.mjs [nazwy]`, potem `node narzedzia/sprawdz.mjs`.
 
@@ -43,6 +45,8 @@ Razem 26 modeli: pobieranie 4.06 MB, na karcie ok. 46 MB (obliczone: RGBA z mipm
 | [watering_can_metal_01](https://polyhaven.com/a/watering_can_metal_01) | Charles Nderitu | CC0 | 11837 → 2750 | 0.19 × 0.20 × 0.45 | 123 | 0.9 | dol |  |
 | [plastic_broom](https://polyhaven.com/a/plastic_broom) | L | CC0 | 18736 → 2199 | 0.42 × 1.20 × 0.57 | 105 | 0.9 | dol | usunięta nazwa |
 | [wooden_ladder](https://polyhaven.com/a/wooden_ladder) | Miroslav Turura | CC0 | 8492 → 1799 | 0.96 × 1.33 × 0.50 | 123 | 0.9 | dol |  |
+| [pojemnik-240l](https://poly.pizza/m/0QdIPYIA_qe) | Poly by Google | CC BY 3.0 | 848 → 848 | 0.58 × 1.07 × 0.73 | 43 | 0.0 | dol | bez tekstur, materiały gry w wierzchołkach; zmienione proporcje i barwy |
+| [paleta-st](https://www.sharetextures.com/models/equipments/pallet-1) | Taha Arslan, ShareTextures | CC0 | 16764 → 2000 | 1.20 × 0.18 × 1.20 | 160 | 2.3 | dol | drewno odbarwione z pomarańczowego na szare |
 
 Części rynny: `modular_metal_gutter_outlet` 0.15 × 0.40 × 0.26 (851 tr.); `modular_metal_gutter_coupler` 0.16 × 0.15 × 0.16 (440 tr.); `modular_metal_gutter_funnel` 0.34 × 0.36 × 0.34 (1758 tr.); `modular_metal_gutter_bend` 0.16 × 0.34 × 0.35 (915 tr.); `modular_metal_gutter_bracing` 0.20 × 0.10 × 0.28 (1947 tr.); `modular_metal_gutter_gutter_plug` 0.01 × 0.14 × 0.39 (260 tr.); `modular_metal_gutter` 1.51 × 0.14 × 0.39 (358 tr.); `modular_metal_gutter_gutter_bracing` 0.04 × 0.48 × 0.40 (350 tr.); `modular_metal_gutter_corner` 1.51 × 0.14 × 1.51 (654 tr.); `modular_metal_gutter_shower_receiver` 0.42 × 0.31 × 0.39 (1930 tr.); `modular_metal_gutter_gutter_coupler` 0.03 × 0.15 × 0.39 (722 tr.); `modular_metal_gutter_section` 0.16 × 1.00 × 0.16 (434 tr.).
 
