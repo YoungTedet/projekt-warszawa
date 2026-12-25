@@ -26,5 +26,6 @@ Zdjęcia służyły tylko do oglądania (Wikimedia Commons, 2025 i starsze). Nic
 - Podwórka: wiaty śmietnikowe i pojemniki, trzepaki, stoły z szachownicą, tablice ogłoszeń, niskie płotki, żywopłot, część ławek i koszy.
 - Place zabaw: miejsca są z OSM, a urządzenia i ogrodzenie przy Pańskiej 5 wymyślone.
 - Parkingi przy Śliskiej: szlabany, blaszany garaż, palety, okna i drzwi budki. Budka i układ alejek są z OSM.
+- Szczyty przychodni z bliska (`decor/przychodnia.js`): spoiny płyt, cokół, rury, kratki, skrzynka i tabliczka hydrantu; ze zdjęć pewny jest tylko biały kolor i brak okien.
 - Mural na Siennej 45 (własny wzór, w tym miejscu jest inny), bazgroły, treść ogłoszeń, okienka na ścianie od al. Jana Pawła II, wejście do przychodni i szyld „PRZYCHODNIA”.
 - Drobiazgi na budynkach: rzeczy na balkonach, klimatyzatory, rury spustowe, okienka piwnic, łaty i rysy tynku, chwasty.

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { NOISE } from './noise.js';
 import { GLASS, GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
-import { TEX, TEX_GLSL, texUniforms } from './textures.js';
+import { TEX, MALE, TEX_GLSL, MALE_GLSL, texUniforms, maleUniforms } from './textures.js';
 import { FOTO_GLSL, fotoUniforms } from './grafiki.js';
 import { ATLAS2, GRID, TOWARY } from '../data/grafiki.js';
 import { NEW_LOOK } from '../look.js';
@@ -52,6 +52,8 @@ const COMMON = `
 
   // Faktura z plików: gRel to nachylenie wzdłuż ściany i w górę, gdx i gdy pochodne położenia na ścianie.
   vec2 gRel, gdx, gdy;
+  // Mała faktura (blacha, dachówka) na dachach i kominach; p w metrach, druga oś w dół ściany albo połaci.
+  void skinAdd(inout vec3 c, int layer, vec2 p, bool along, float tone, float rel){ vec4 t = maleSkin(layer, p, dFdx(p), dFdy(p), along, tone, rel); c *= t.x; gRel += vec2(t.y, -t.z); }
   bool texNear(float mw){ return uTexIn > 0. && uTex > 0. && mw < 0.25; }
   void texAdd(inout vec3 c, vec4 t, float mw, float str, float rel){ float on = texOn() * (1. - smoothstep(0.12, 0.25, mw)); c *= mix(1., t.x, str * on); gRel += vec2(t.y, -t.z) * rel * on; }
   void texWall(inout vec3 c, int layer, vec2 at, float mw, float str, float rel){ if (texNear(mw)) texAdd(c, texWide(layer, vec2(at.x, -at.y), gdx, gdy), mw, str, rel); }
@@ -335,6 +337,7 @@ ${proba('witryny') ? `    gWin = mix(area * 0.95, win * inside, mid); gLit = mix
     float m = floor(vFace.x - ${SURFACE}. + 0.5), s = vKind.y, cs = cos(vFace.y), sn = sin(vFace.y); vec2 P = vec2(vWPos.x * cs + vWPos.z * sn, -vWPos.x * sn + vWPos.z * cs);
     if (vWNor.y < 0.5) { vec2 mt = vec2(dot(vWPos.xz, vec2(-vWNor.z, vWNor.x)), vWPos.y); float w = max(fwidth(mt.x), fwidth(mt.y));
       if (m > 8.5 && m < 9.5) return bricks(col, mt, w, s);
+      if (m > 9.5) skinAdd(col, m < 10.5 ? ${MALE['metal-malowany']} : ${MALE['beton-gladki']}, vec2(mt.x, -mt.y), false, 0.8, 0.2);
       if (m > 9.5 && m < 10.5) return col * (1. - 0.45 * smoothstep(0.35, 0.75, fract(mt.y / 0.11)) * (1. - smoothstep(0.03, 0.10, w)));
       return col; }
     if (vWNor.y < 0.985) { vec2 d = normalize(vWNor.xz); P = vec2(dot(vWPos.xz, vec2(-d.y, d.x)), dot(vWPos.xz, d) / max(vWNor.y, 0.2)); }
@@ -354,8 +357,9 @@ ${proba('witryny') ? `    gWin = mix(area * 0.95, win * inside, mid); gLit = mix
       float k = P.x / 0.58, g = fract(k), id = floor(k), sm = floor(P.y / 2.1 + 0.5 * mod(id, 2.)); col *= 1. + (nHash(vec2(id, sm) + s * 5.) - 0.5) * 0.16 * mid;
       col *= 1. + fine * (0.30 * band(g, 0.0, 0.05, w) - 0.36 * band(g, 0.05, 0.11, w)); col *= 1. - 0.18 * fine * step(fract(P.y / 2.1 + 0.5 * mod(id, 2.)), 0.015);
       if (m < 2.5) col = mix(col, col * vec3(1.05, 0.72, 0.52), smoothstep(0.60, 0.82, big) * 0.55); else col = mix(col, vec3(0.17, 0.13, 0.10), smoothstep(0.62, 0.80, big) * 0.6);
-      col *= 0.90 + 0.2 * nVal(P * vec2(0.9, 0.14));
+      col *= 0.90 + 0.2 * nVal(P * vec2(0.9, 0.14)); skinAdd(col, m < 2.5 ? ${MALE['metal-malowany']} : ${MALE.ocynk}, P + vec2(id * 0.37, id * 0.59), true, 0.9, 0.15); // każdy arkusz z innego kawałka blachy
     } else if (m < 4.5) { // dachówka
+      float real = maleOn() * (1. - smoothstep(0.10, 0.30, w)); fine *= 1. - real; skinAdd(col, ${MALE.dachowka}, P, false, 1., 0.8); // z bliska dachówka ze zdjęcia, dalej wzór z kodu
       vec2 k = P / vec2(0.24, 0.34), g = fract(k); col *= 1. + (nHash(floor(k)) - 0.5) * 0.34 * fine; col *= 1. - 0.42 * fine * smoothstep(0.80, 1., g.y); col *= 1. + 0.22 * fine * (sin(g.x * 6.2832) * 0.5); col *= 0.82 + 0.36 * big;
       col = mix(col, vec3(0.10, 0.10, 0.07), smoothstep(0.62, 0.8, nFbm(P * 0.5 + 9.)) * 0.45);
     } else if (m < 5.5) { // żwir z chodnikiem z płyt
@@ -364,20 +368,21 @@ ${proba('witryny') ? `    gWin = mix(area * 0.95, win * inside, mid); gLit = mix
       float n1 = nFbm(P * 1.3 + s * 17.), n2 = nVal(P * 5.); col = mix(vec3(0.085, 0.115, 0.035), vec3(0.17, 0.17, 0.06), smoothstep(0.35, 0.65, n1)); col = mix(col, vec3(0.23, 0.10, 0.07), smoothstep(0.62, 0.74, nFbm(P * 0.6 + 40.)) * 0.6); col *= 0.75 + 0.5 * n2 * mid + 0.12;
     } else if (m < 7.5) { vec2 g = abs(fract(P / vec2(1.1, 1.8)) - 0.5); float b = max(smoothstep(0.46, 0.47, g.x), smoothstep(0.475, 0.48, g.y)) * fine; col = mix(col * 0.5, vec3(0.42), b); gWin = 1. - b; gLamp = vec3(1., 0.86, 0.66); gLit = 0.35 * step(0.5, fract(s * 9.1)) * gWin; }
     else if (m < 8.5) { vec2 g = abs(fract(P / 2.4) - 0.5); col *= 1. + (nHash(floor(P / 2.4)) - 0.5) * 0.10 * mid; col *= 1. - 0.25 * fine * max(smoothstep(0.488, 0.494, g.x), smoothstep(0.488, 0.494, g.y)); col *= 0.80 + 0.36 * big; }
+    else if (m > 10.5) skinAdd(col, ${MALE['metal-malowany']}, P, false, 0.9, 0.15); // obróbki blacharskie, wierzchy kominów i urządzeń
     return col;
   }`;
 
 export function createFacadeMaterial() {
   const m = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, fotoUniforms);
+    glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, maleUniforms, fotoUniforms);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec4 aWall, aFace; varying vec2 vBay; flat varying vec2 vKind; varying vec3 vWPos; varying vec3 vWNor; flat varying vec4 vFace;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vBay = aWall.xy; vKind = aWall.zw; vWPos = position; vWNor = normal; vFace = aFace;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n#define KW_WALL\n${HEAD}\n${TEX_GLSL}`)
+      .replace('#include <common>', `#include <common>\n#define KW_WALL\n${HEAD}\n${TEX_GLSL}\n${MALE_GLSL}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${FOTO_GLSL}\n${STOCK}\n${COMMON}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         gWin = gLit = gIn = gKind = gDet = 0.; gSun = gAmb = 1.; gLs = vec2(0.); if (kwSunDir.w < 0.5 && abs(vWNor.y) < 0.3) { float ln = dot(kwSunDir.xyz, vWNor); if (ln > 0.03) { gLs = vec2(dot(kwSunDir.xz, vec2(-vWNor.z, vWNor.x)), kwSunDir.y) / ln; gLs *= min(1., 4. / length(gLs)); } } gGlass = 1.; gRnd = 0.5; gCell = vec2(0.5); gRoom = vec3(0.); gLamp = mix(vec3(1.0, 0.56, 0.22), vec3(0.95, 0.82, 0.62), step(0.6, fract(vKind.y * 13.7)));

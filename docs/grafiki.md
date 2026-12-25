@@ -193,6 +193,8 @@ Nocą świecące szyldy, plakaty i ekrany na ulicy przechodzą przez `fotoCap()`
 
 ## Wnętrza lokali
 
+Manekiny (`SYLWETKI` 6–11, arkusz `lu_2`: obraz z AI, bez głów, napisów i znaków) stoją od 25.12.2026 także w witrynach zwykłych budynków (`shopView` i `figure` w `src/world/facade.js`), w dwóch rzędach na podeście. Żadnego nowego zdjęcia nie pobrano.
+
 Wnętrze za szybą liczy shader `sInside` w `src/world/shopfront.js`; w przejściach używa go `src/underground/witryny.js`. Ściany, regały i lada biorą zdjęcie z grupy `TOWARY` (31 branż, pole 3,3 × 2,2 m, co drugie jest odbiciem), a ludzie i manekiny z grupy `SYLWETKI` (0–5 ludzie, 6–11 manekiny). Numer 31 oznacza brak zdjęcia i dawny rysunek z kodu. Shader mieści najwyżej 31 branż. Nowy lokal o nietypowej nazwie dopisz do `TOWAR` w `scripts/grafiki/grafiki-dane.js`, bo inaczej dostanie towar według rodzaju wnętrza.
 
 Szyld w przejściu przy muzeum mieści się między filarami. Sprawdzone promieniami dla wszystkich 81 lokali z pięciu stron (0°, ±35°, ±55°): żaden filar ani sąsiedni szyld nie zasłania napisu. Jedyny wynik dodatni to okrągły słup stojący na środku skrzyżowania.

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import earcut from 'earcut';
 import { P, ST, along, across } from './metro-frame.js';
 import { NOISE } from '../world/noise.js';
-import { TEX, TEX_GLSL, texUniforms } from '../world/textures.js';
+import { TEX, MALE, TEX_GLSL, MALE_GLSL, texUniforms, maleUniforms } from '../world/textures.js';
 
 // Rodzaje powierzchni (trzecia liczba aTile); czwarta to parametr wzoru.
 export const K = { plain: 0, granite: 1, tile: 2, stripes: 3, grid: 4, navy: 5, concrete: 6, steel: 7, glow: 8, dots: 9, ribs: 10, bed: 11, panel: 12, plaster: 13 };
@@ -64,8 +64,8 @@ export class Mesh3 {
   }
   // Pręt między punktami świata [x, y, z] o przekroju sześciokątnym.
   bar(A, B, r, c, k = K.steel, n = 6) {
-    const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize(), p = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize(), q = new THREE.Vector3().crossVectors(d, p), C = col(c), b = this.count;
-    for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, N = [p.x * Math.cos(a) + q.x * Math.sin(a), p.y * Math.cos(a) + q.y * Math.sin(a), p.z * Math.cos(a) + q.z * Math.sin(a)]; for (const E of [A, B]) this.vert(E[0] + N[0] * r, E[1] + N[1] * r, E[2] + N[2] * r, N, C, 0, 0, k, 0); }
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize(), p = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize(), q = new THREE.Vector3().crossVectors(d, p), C = col(c), b = this.count;
+    for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, N = [p.x * Math.cos(a) + q.x * Math.sin(a), p.y * Math.cos(a) + q.y * Math.sin(a), p.z * Math.cos(a) + q.z * Math.sin(a)]; for (const E of [A, B]) this.vert(E[0] + N[0] * r, E[1] + N[1] * r, E[2] + N[2] * r, N, C, E === A ? 0 : L, (i / n) * 6.28319 * r, k, 0); }
     for (let i = 0; i < n; i++) { const e = b + i * 2; this.i.push(e, e + 2, e + 1, e + 1, e + 2, e + 3); }
   }
   at(s, t, y) { const [x, z] = P(s, t); return [x, y, z]; }
@@ -82,10 +82,12 @@ float mHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 3
 float mNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mHash(i), mHash(i + vec2(1, 0)), f.x), mix(mHash(i + vec2(0, 1)), mHash(i + vec2(1, 1)), f.x), f.y); }
 float mLine(float x, float h) { float w = max(fwidth(x), 1e-4), d = abs(fract(x + .5) - .5); return w > .6 ? 2. * h : clamp((h - d) / w + .5, 0., 1.) * min(1., 2. * h / w + .35); }
 float mFade(vec2 p) { vec2 w = fwidth(p); return 1. - smoothstep(.3, .9, max(w.x, w.y)); }
-vec3 mGlow = vec3(0.); float mGloss = 0.;
+vec3 mGlow = vec3(0.); float mGloss = 0.; vec2 mRel = vec2(0.); // mRel = nachylenie faktury w osiach vTile.xy
 vec3 mPaint(vec3 c) {
   int k = int(vTile.z + .5); vec2 p = vTile.xy, dx = dFdx(p), dy = dFdy(p); float a = vTile.w, tk = texOn(), px = max(length(dx), length(dy));
-  if (k == 1) { // granit lastryko: ciemne i jasne ziarna, płyty 60 x 60; a = siła ziarna (0 = pełna)
+  int skin = -1; vec2 at = p, force = vec2(1., .2); // faktura materiału z maleSkin: warstwa, miejsce, siła jasności i rzeźby
+  if (k == 0) { skin = ${MALE['metal-malowany']}; force = vec2(.8, .10); }
+  else if (k == 1) { // granit lastryko: ciemne i jasne ziarna, płyty 60 x 60; a = siła ziarna (0 = pełna)
     vec2 q = p * 62., r = p * 26.; float f = mFade(q), g = mFade(r);
     float n = (mHash(floor(q)) - .5) * .26 * f + (mNoise(r) - .5) * .34 * g + (mNoise(p * .55) - .5) * .1;
     c *= 1. + n * (a > 0. ? a : 1.); c = mix(c, c * .72, max(mLine(p.x / .6, .004), mLine(p.y / .6, .004)) * .5);
@@ -97,11 +99,13 @@ vec3 mPaint(vec3 c) {
   } else if (k == 2) { // kafle z ciemną fugą; a = bok kafla
     vec2 q = p / a; c *= 1. + (mHash(floor(q)) - .5) * .1 * mFade(q) + (mNoise(p * 34.) - .5) * .1 * mFade(p * 34.);
     c = mix(c, vec3(.16, .11, .08), max(mLine(q.x, .011), mLine(q.y, .011)) * .8); mGloss = .30;
+    skin = ${MALE['beton-gladki']}; at = p + 7. * vec2(mHash(floor(q) + 3.), mHash(floor(q) + 9.)); force = vec2(.40, .15); // plamy szkliwa, inne na każdym kaflu
   } else if (k == 3) { // słup: pionowe pasy z kafli o dwóch barwach; a = 0 piaskowe, 1 ceglane, 2 żółtobrązowe
     vec2 q = p / vec2(.2, .3); float s = smoothstep(.3, .7, abs(fract(q.x * .5) - .5) * 2.);
     float m = mod(floor(q.x), 2.); vec3 d = a < .5 ? vec3(.30, .165, .075) : a < 1.5 ? vec3(.255, .098, .052) : vec3(.33, .135, .045);
     c = mix(mix(c, d, m), mix(c, d, .5), smoothstep(.4, 1.2, fwidth(q.x))); c *= 1. + (mHash(floor(q)) - .5) * .09 * mFade(q);
     c = mix(c, vec3(.13, .08, .05), max(mLine(q.x, .012), mLine(q.y, .012)) * .8);
+    skin = ${MALE['beton-gladki']}; at = p + 7. * vec2(mHash(floor(q) + 3.), mHash(floor(q) + 9.)); force = vec2(.40, .15);
   } else if (k == 4) { // raster sufitowy: kratownica 12 cm głęboka na 10 cm, nad nią świetlówki co a metrów
     vec3 v = normalize(vAt - cameraPosition); vec2 d = vec2(dot(v.xz, uAxis.xy), dot(v.xz, uAxis.zw)) / max(v.y, .05);
     vec2 q = p / .16, e = d * .12 / .16, h = fract(q) + e; float f = mFade(q * 1.4);
@@ -112,29 +116,30 @@ vec3 mPaint(vec3 c) {
     vec3 blade = c * (.40 + .62 * lamp), top = vec3(.02) + c * lamp * 1.0;
     c = mix(mix(top, blade * .75, side), blade, rib); mGlow += vec3(1., .93, .80) * lamp * (mix(1.7, .42, side) * (1. - rib) + .12);
   } else if (k == 5) { // granatowa farba na betonie, łuszcząca się
-    float n = mNoise(p * vec2(1.7, .8)) * .6 + mNoise(p * vec2(7., 3.)) * .3 + mNoise(p * 23.) * .1 * mFade(p * 23.); c *= .3 + n * 1.15; c = mix(c, vec3(.055, .06, .085), smoothstep(.66, .8, n) * .6);
+    float n = mNoise(p * vec2(1.7, .8)) * .6 + mNoise(p * vec2(7., 3.)) * .3 + mNoise(p * 23.) * .1 * mFade(p * 23.); c *= .3 + n * 1.15; c = mix(c, vec3(.055, .06, .085), smoothstep(.66, .8, n) * .6); skin = ${MALE['beton-gladki']}; force = vec2(.8, .5);
   } else if (k == 6) { float n = mNoise(p * 1.3) * .5 + mNoise(p * 7.) * .3 + mNoise(p * 40.) * .2 * mFade(p * 40.); c *= .82 + n * .36; c *= 1. - mLine(p.x / 1.2, .008) * .25; if (tk > 0.) c *= mix(1., texWide(${TEX.beton}, p, dx, dy).x, tk * .8); }
-  else if (k == 7) { float n = mNoise(vec2(p.x * 3., p.y * 90.)); c *= .92 + .16 * n; }
+  else if (k == 7) { float n = mNoise(vec2(p.x * 3., p.y * 90.)); c *= .96 + .08 * n; skin = ${MALE.stal}; force = vec2(1.3, .2); mGloss = .20; }
   else if (k == 8) { mGlow += c * a; }
   else if (k == 9) { vec2 q = p / .1; float r = length(fract(q) - .5), f = mFade(q); c = mix(c, c * mix(.42, 1.12, step(r, .2)), smoothstep(.34, .24, r) * f); c *= 1. - .16 * (1. - f); }
-  else if (k == 10) { float q = (a < .5 ? p.y : p.x) / .055, f = 1. - smoothstep(.3, .9, fwidth(q)); c *= mix(.9, .74 + .4 * smoothstep(.2, .45, abs(fract(q) - .5)), f); }
-  else if (k == 11) { float n = mNoise(p * 2.) * .5 + mNoise(p * 11.) * .5; c *= .6 + n * .8; }
-  else if (k == 12) { c *= 1. - .35 * max(mLine(p.x / a, .004), 0.) ; c *= .96 + .08 * mNoise(p * .8); }
+  else if (k == 10) { float q = (a < .5 ? p.y : p.x) / .055, f = 1. - smoothstep(.3, .9, fwidth(q)); c *= mix(.9, .74 + .4 * smoothstep(.2, .45, abs(fract(q) - .5)), f); skin = ${MALE['metal-malowany']}; }
+  else if (k == 11) { float n = mNoise(p * 2.) * .5 + mNoise(p * 11.) * .5; c *= .6 + n * .8; if (tk > 0.) c *= mix(1., texWide(${TEX.papa}, p, dx, dy).x, tk * .8); }
+  else if (k == 12) { c *= 1. - .35 * max(mLine(p.x / a, .004), 0.) ; c *= .96 + .08 * mNoise(p * .8); skin = ${MALE['metal-malowany']}; force = vec2(1.2, .15); }
   else if (k == 13) { // gładki tynk sufitowy: duże plamy tonu, zatarte pasma łączeń co ok. 3 m, kurz i delikatne ziarno
     float big = mNoise(p * .22 + 7.), mid = mNoise(p * .9 + 3.), near = 1. - smoothstep(.02, .10, px), bend = (mNoise(p * .6) - .5) * .10;
     c *= .88 + .16 * big + .06 * mid; c *= 1. - .05 * near * smoothstep(.10, .0, abs(fract(p.x / 3.1 + bend) - .5) * 3.1) + .04 * near * smoothstep(.02, .0, abs(fract(p.x / 3.1 + bend) - .5) * 3.1);
     c = mix(c, c * vec3(.86, .83, .78), .5 * smoothstep(.45, .85, big * .6 + mid * .4)); if (tk > 0.) c *= mix(1., texWide(${TEX.tynk}, p, dx, dy).x, tk * .45 * (1. - smoothstep(.006, .04, px))); mGloss = .04;
   }
+  if (skin >= 0) { vec4 t = maleSkin(skin, at, dx, dy, false, force.x, force.y); c *= t.x; mRel = t.yz; mGloss *= mix(1., clamp(1.55 - 1.1 * t.w, .35, 1.5), maleOn()); }
   return c;
 }`;
 export function stationMaterial() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true }), [a, b] = along(60), [c, d] = across(60);
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, texUniforms); sh.uniforms.uAxis = { value: new THREE.Vector4(a, b, c, d) };
+    Object.assign(sh.uniforms, texUniforms, maleUniforms); sh.uniforms.uAxis = { value: new THREE.Vector4(a, b, c, d) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aTile; varying vec4 vTile; varying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTile = aTile; vAt = (modelMatrix * vec4(position, 1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}\n${TEX_GLSL}\n${GLSL}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mPaint(diffuseColor.rgb);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mGlow;').replace('#include <opaque_fragment>', `if (mGloss > 0.) { vec3 V = normalize(cameraPosition - vAt); float nv = clamp(abs(dot(V, normalize(kwN))), 0., 1.), F = mGloss * (.02 + .98 * pow(1. - nv, 4.)); // wypolerowana posadzka i szkliwo odbijają pod kątem jasność otoczenia
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}\n${TEX_GLSL}\n${MALE_GLSL}\n${GLSL}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mPaint(diffuseColor.rgb);\n{ vec2 gx = dFdx(vTile.xy), gy = dFdy(vTile.xy); vec3 n = normalize(vNormal), pu = dFdx(-vViewPosition), pv = dFdy(-vViewPosition), ru = cross(pv, n), rv = cross(n, pu); float det = dot(pu, ru); if (uTex > 1.5 && dot(mRel, mRel) > 0. && abs(det) > 1e-12) kwBump = ((dot(mRel, gx) * ru + dot(mRel, gy) * rv) / det) * mat3(viewMatrix); }').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mGlow;').replace('#include <opaque_fragment>', `if (mGloss > 0.) { vec3 V = normalize(cameraPosition - vAt); float nv = clamp(abs(dot(V, normalize(kwN))), 0., 1.), F = mGloss * (.02 + .98 * pow(1. - nv, 4.)); // wypolerowana posadzka i szkliwo odbijają pod kątem jasność otoczenia
  outgoingLight = mix(outgoingLight, outgoingLight / max(diffuseColor.rgb, vec3(.06)) * .42, F * step(.05, dot(diffuseColor.rgb, vec3(1.)))); }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'metro'; m.name = 'metro'; return m;
+  m.customProgramCacheKey = () => 'metro2'; m.name = 'metro'; return m;
 }

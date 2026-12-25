@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { worldUniforms } from './shared.js';
 import { NOISE } from './noise.js';
+import { MALE, TEX_GLSL, MALE_GLSL, texUniforms, maleUniforms } from './textures.js';
 import { bindGlass, glassUniforms } from './glass.js';
 import { crewTexture } from '../people/crew.js';
 import { BOARDS } from '../traffic/lines.js';
@@ -167,7 +168,7 @@ const ENV_IN = `${NOISE}
 // Wnętrze za szybą: promień od oka przecina fotele, kierownicę i ludzi. Bez dodatkowej geometrii.
 // W wariancie REAL_FOLK ludzi rysuje People, a shader podaje tylko głębię wnętrza (cabinT), żeby fotele i słupki ich zasłaniały.
 const CABIN = `
-  uniform vec4 uCab, uSeat; uniform float uCabZ, uBus, uCrew; uniform sampler2D tCrew; float cabinT;
+  uniform vec4 uCab, uSeat; uniform float uCabZ, uBus, uCrew; uniform sampler2D tCrew; float cabinT, cabPx = 1.; // cabPx = metry na piksel na karoserii
   vec4 crew(int k, float seed){ return texelFetch(tCrew, ivec2(k, int(uCrew + seed + 0.5)), 0); }
   vec3 skinOf(float k){ return mix(vec3(0.09, 0.045, 0.028), vec3(0.62, 0.42, 0.31), k); }
   float bx(vec3 o, vec3 d, vec3 c, vec3 h, inout vec3 n){ vec3 q = (o - c) / d, k = abs(h / d), a = -q - k, b = -q + k; float t = max(max(a.x, a.y), a.z), e = min(min(b.x, b.y), b.z); if (t > e || t < 0.) return 1e5; n = -sign(d) * step(a.yzx, a.xyz) * step(a.zxy, a.xyz); return t; }
@@ -180,16 +181,16 @@ const CABIN = `
     q = el(o, d, g, vec3(0.098, 0.122, 0.08)); if (q < t) { t = q; vec3 p = (o + d * q - g) / vec3(0.098, 0.122, 0.08); n = normalize(p); c = p.y > 0.45 - 0.25 * smoothstep(0.2, -0.5, p.x) || p.x < -0.3 ? hair.rgb * hair.rgb : skinOf(hair.a) * (1. - 0.45 * step(0.6, p.x) * step(abs(p.y - 0.12), 0.09) * step(abs(abs(p.z) - 0.38), 0.18)); pane = false; } }
   vec3 cabin(vec3 o, vec3 d, float seed, float lit, vec3 through){
     float up = uBus > 0.2 ? uBus - 0.38 : 0.; o.y -= up; // wysoka podłoga podnosi całe wyposażenie
-    d += vec3(1e-4); vec3 n = vec3(0., 1., 0.), m; float t, q; vec3 c;
+    d += vec3(1e-4); vec3 n = vec3(0., 1., 0.), m; float t, q; vec3 c; float soft = 1e5, rug = 1e5; // odległość, przy której promień trafił w siedzenie albo podłogę
     // wyjście z kabiny: podłoga, sufit, przeciwległa ściana
     vec3 lo = vec3(uCab.w, uBus > 0.2 ? 0.38 : 0.28, -uCabZ), hi = vec3(uCab.z, uCab.y - up, uCabZ), e = max((lo - o) / d, (hi - o) / d); t = min(min(e.x, e.y), e.z); vec3 x = o + d * t; bool pane = false;
-    if (t == e.y) c = d.y > 0. ? vec3(0.42, 0.41, 0.39) : vec3(0.05); else { pane = x.y > uCab.x - up; c = pane ? through : vec3(0.06); if (t == e.z) { float s = uBus > 0.2 ? smoothstep(0.05, 0.03, abs(fract(x.x / 1.45) - 0.5) * 1.45) : smoothstep(0.07, 0.05, abs(x.x - uSeat.w)); c = mix(c, vec3(0.04), s); } }
+    if (t == e.y) c = d.y > 0. ? vec3(0.42, 0.41, 0.39) : vec3(0.05), rug = d.y > 0. ? 1e5 : t; else { pane = x.y > uCab.x - up; c = pane ? through : vec3(0.06); if (t == e.z) { float s = uBus > 0.2 ? smoothstep(0.05, 0.03, abs(fract(x.x / 1.45) - 0.5) * 1.45) : smoothstep(0.07, 0.05, abs(x.x - uSeat.w)); c = mix(c, vec3(0.04), s); } }
     if (uBus > 0.2) {
       if (d.y > 0. && t == e.y) c += (0.25 + 1.6 * uLamps) * smoothstep(0.12, 0.08, abs(abs(x.z) - 0.55));
       float P = 0.78, k = floor(o.x / P), s = sign(d.x);
       for (int i = 0; i < 7; i++) { float cx = (k + 0.5) * P; int col = (int(k) + 8) * 6; bool in_ = cx > uCab.w + 0.4 && cx < uCab.z - 1.5 && k > -8.5 && k < 7.5; if (in_) for (int j = 0; j < 2; j++) { float sz = j == 0 ? -0.78 : 0.78; vec4 who = crew(col + j * 2, seed); if (who.a < 0.2) continue;
-          q = bx(o, d, vec3(cx - 0.25, 1.12, sz), vec3(0.035, 0.34, 0.42), m); if (q < t) { t = q; n = m; c = vec3(0.30, 0.03, 0.035); pane = false; }
-          q = bx(o, d, vec3(cx - 0.02, 0.80, sz), vec3(0.22, 0.05, 0.42), m); if (q < t) { t = q; n = m; c = vec3(0.26, 0.03, 0.03); pane = false; }
+          q = bx(o, d, vec3(cx - 0.25, 1.12, sz), vec3(0.035, 0.34, 0.42), m); if (q < t) { t = q; n = m; c = vec3(0.30, 0.03, 0.035); soft = t; pane = false; }
+          q = bx(o, d, vec3(cx - 0.02, 0.80, sz), vec3(0.22, 0.05, 0.42), m); if (q < t) { t = q; n = m; c = vec3(0.26, 0.03, 0.03); soft = t; pane = false; }
           #ifndef REAL_FOLK
             if (who.a > 0.9) folk(o, d, vec3(cx - 0.08, 1.60, sz), who, crew(col + j * 2 + 1, seed), 0., t, n, c, pane);
           #endif
@@ -215,10 +216,10 @@ const CABIN = `
     } else {
       const float SH = 0.22; vec3 oo = o, dd = d; oo.x += (o.y - 0.5) * SH; dd.x += d.y * SH; // oparcia pochylone do tyłu
       for (int j = 0; j < 2; j++) { float z = j == 0 ? -0.36 : 0.36;
-        q = bx(oo, dd, vec3(uSeat.x, uSeat.z - 0.32, z), vec3(0.06, 0.32, 0.23), m); if (q < t) { t = q; n = m; c = vec3(0.055, 0.055, 0.06); pane = false; }
+        q = bx(oo, dd, vec3(uSeat.x, uSeat.z - 0.32, z), vec3(0.06, 0.32, 0.23), m); if (q < t) { t = q; n = m; c = vec3(0.055, 0.055, 0.06); soft = t; pane = false; }
         q = bx(oo, dd, vec3(uSeat.x + 0.01, uSeat.z + 0.10, z), vec3(0.045, 0.075, 0.12), m); if (q < t) { t = q; n = m; c = vec3(0.05); pane = false; }
         q = bx(oo, dd, vec3(uSeat.y + 0.01, uSeat.z + 0.05, z), vec3(0.04, 0.06, 0.12), m); if (q < t) { t = q; n = m; c = vec3(0.05); pane = false; } }
-      q = bx(oo, dd, vec3(uSeat.y, uSeat.z - 0.32, 0.), vec3(0.07, 0.33, 0.62), m); if (q < t) { t = q; n = m; c = vec3(0.055, 0.055, 0.06); pane = false; }
+      q = bx(oo, dd, vec3(uSeat.y, uSeat.z - 0.32, 0.), vec3(0.07, 0.33, 0.62), m); if (q < t) { t = q; n = m; c = vec3(0.055, 0.055, 0.06); soft = t; pane = false; }
       q = bx(o, d, vec3(uCab.z - 0.1, uCab.x - 0.28, 0.), vec3(0.5, 0.27, 0.72), m); if (q < t) { t = q; n = m; c = vec3(0.045); pane = false; }
       vec3 w = vec3(uSeat.x + 0.56, uSeat.z - 0.235, -0.36), wn = normalize(vec3(-0.9, 0.42, 0.)); q = dot(w - o, wn) / dot(d, wn); if (q > 0. && q < t) { vec3 p = o + d * q - w; float r = length(p); vec2 e = vec2(p.z, p.y / 0.91); e = vec2(e.x * cos(vD.y * 2.) + e.y * sin(vD.y * 2.), e.y * cos(vD.y * 2.) - e.x * sin(vD.y * 2.)); if (abs(r - 0.18) < 0.017 || (r < 0.18 && abs(e.y) < 0.02) || r < 0.055) { t = q; n = wn; c = vec3(0.03); pane = false; } }
       #ifndef REAL_FOLK
@@ -227,19 +228,20 @@ const CABIN = `
     }
     cabinT = max(t, 0.);
     if (pane) return c;
-    vec3 p = o + d * t; float g = (0.30 + 0.30 * max(n.y, 0.) + 0.18 * abs(n.z)) * smoothstep(0.1, 1.15, p.y); // światło wpada przez szyby
+    vec3 p = o + d * t; if (soft <= t || rug <= t) { vec3 e = abs(n); float px = cabPx * (1. + t / max(distance(vEye, vP), 0.5)); c *= maleSkin(soft <= t ? ${MALE.dzianina} : ${MALE.guma}, e.y > e.x && e.y > e.z ? p.xz : e.x > e.z ? p.zy : p.xy, vec2(px, 0.), vec2(0., px), false, 1.3, 0.).x; } // splot siedzeń i guma na podłodze
+    float g = (0.30 + 0.30 * max(n.y, 0.) + 0.18 * abs(n.z)) * smoothstep(0.1, 1.15, p.y); // światło wpada przez szyby
     return c * (uSkyLow * g * (uBus > 0.2 ? 1.7 : 2.6) + (uBus > 0.2 ? vec3(1., 0.93, 0.8) * (0.12 + 0.75 * uLamps * lit) : vec3(0.))); }`;
 
 // Materiał jednego typu pojazdu. skin = { map, mask, rects, L, W, H }, cab = { belt, roof, front, rear, z, seats, pillar }.
 // `crew` = pierwszy wiersz załogi w crewTexture. Wariant `near` odsłania wnętrze dla prawdziwych postaci, a `glass` dokłada na to szybę.
 export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0, taxi = [0, 0, 0], duo = 99, green = 0, lamp = [0, 0, 0, 0] }, mode = '') {
-  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `pojazd5${mode}`; bindGlass(m);
+  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `pojazd6${mode}`; bindGlass(m);
   if (mode) m.defines = { REAL_FOLK: '' }; if (glass) Object.assign(m, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, forceSinglePass: true });
   const r = skin?.rects ?? Array(5).fill(new THREE.Vector4()), v = (value) => ({ value });
   const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? cab.floor ?? 0.38 : 0), uTaxi: v(new THREE.Vector4(...taxi, duo)), uDoor: v(new THREE.Vector4(...[0, 1, 2, 3].map((i) => (bus ? cab.doors?.[i] : null) ?? 1e3))), uDoorY: v(new THREE.Vector4(...(cab?.doorY ?? [0, 0]), green, 0)), uLamp: v(new THREE.Vector4(...lamp)), uCrew: v(crew), tCrew: v(crewTexture()),
     uCab: v(new THREE.Vector4(cab?.belt ?? 1, cab?.roof ?? 1, cab?.front ?? 1, cab?.rear ?? -1)), uCabZ: v(cab?.z ?? 1), uSeat: v(new THREE.Vector4(...(cab?.seats ?? [0, -1, 1]), cab?.pillar ?? 0)) };
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh); Object.assign(sh.uniforms, own, { uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
+    glassUniforms(sh); Object.assign(sh.uniforms, own, texUniforms, maleUniforms, { uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aMat, aHub, iData; attribute vec2 aUv, iTilt; uniform vec4 uDoorY; flat varying vec4 vX; varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade;
       vec2 turn2(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(p.x * c + p.y * s, p.y * c - p.x * s); }`)
@@ -250,7 +252,7 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
           if (aHub.w < 4.5) spun += vec3(aHub.x * 0.62 * smoothstep(0.12, 1., door), 0., aHub.z * 0.085 * smoothstep(0., 0.25, door)); if (off) spun = vec3(0.);
         } else if (aHub.w > 0.5) { float a = aHub.w > 2.5 ? iData.y : iData.x; spun.xy = aHub.xy + turn2(position.xy - aHub.xy, a); objectNormal.xy = turn2(normal.xy, a); if (aHub.w > 1.5 && aHub.w < 2.5) { spun.xz = aHub.xz + turn2(spun.xz - aHub.xz, -iData.y); objectNormal.xz = turn2(objectNormal.xz, -iData.y); } }`)
       .replace('#include <begin_vertex>', `if (aHub.w < 0.5 || aHub.w > 3.5) { if (aHub.w < 0.5) vP = spun; float h = spun.y - 0.45; spun += vec3(-h * iTilt.x, spun.x * iTilt.x - spun.z * iTilt.y, h * iTilt.y); } else vP = spun; // nadwozie nurkuje i przechyla się na kołach
-        vec3 transformed = spun; vN = objectNormal; vMat = aMat; vD = vec4(iData.xy, seed, lit8 > 2.5 ? (lit8 > 3.5 ? 2.4 : 0.4) : lit8); vFade = iData.z - seed;
+        vec3 transformed = spun; vN = objectNormal; vMat = aMat; if (aHub.w > 0.5 && aHub.w < 2.5 && aMat.w < 0.5) vMat.w = 0.25; vD = vec4(iData.xy, seed, lit8 > 2.5 ? (lit8 > 3.5 ? 2.4 : 0.4) : lit8); vFade = iData.z - seed;
         if (aHub.w > 0.5 && aHub.w < 2.5 && aMat.w > 0.5 && aMat.w < 1.5) { float a = fract(seed * 0.7548777); vMat.rgb *= a < 0.24 ? 0.14 : 0.55 + 0.6 * a; } // felgi: czarne, szare, jasne
         mat4 iw = modelMatrix * instanceMatrix; vRot = mat3(iw); vEye = transpose(vRot) * (cameraPosition - iw[3].xyz) / dot(vRot[0], vRot[0]); vW = (iw * vec4(spun, 1.)).xyz;
         vec4 cell = vec4(mod(seed, 4.) * 256. + (uDoorY.z > 0.5 || (uDoorY.z > -0.5 && fract(seed * 0.38196) < 0.07) ? 1024. : 0.), floor(mod(seed, 32.) / 4.) * 64., 256., 64.); // tablica; co czternaste auto jest elektryczne
@@ -259,12 +261,12 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
         vS = vec2(cell.x + aUv.x * cell.z, 2048. - cell.y - (1. - aUv.y) * cell.w) / 2048.;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade; flat varying vec4 vX; uniform mat4 projectionMatrix; uniform vec4 uLamp, uTaxi, uDoor, uDoorY; float kHole = 0.;
-      uniform sampler2D tMap, tMask, tSign; uniform vec4 uV[5], uDim, uArch; float kGlass, kPaint, kLight, kGloss; ${ENV_IN} ${CABIN}`)
+      uniform sampler2D tMap, tMask, tSign; uniform vec4 uV[5], uDim, uArch; float kGlass, kPaint, kLight, kGloss; ${ENV_IN} ${TEX_GLSL} ${MALE_GLSL} ${CABIN}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>${ENV}`)
       .replace('#include <color_fragment>', `
         if (vFade > 0.004 && nHash(gl_FragCoord.xy) < vFade * 1.02) discard; // rozpływa się za skrajem mapy
         ${mode === 'near' ? 'if (uBus > 0.2 && vMat.w < 2.5 && vP.y > uBus && vP.y < uCab.x && abs(vP.z) < uCabZ - 0.03 && vP.x < uCab.z && vP.x > uCab.w) { vec2 g = mix(vP.xy, vEye.xy, clamp((sign(vEye.z) * uCabZ - vP.z) / (vEye.z - vP.z), 0., 1.)); if (min(distance(g, uArch.xz), distance(g, uArch.yz)) > uArch.w + 0.02) discard; } // przez szybę nie widać kół i nadkoli ponad podłogą' : ''}
-        int kind = int(vMat.w + 0.5); vec3 base = vMat.rgb; kGlass = 0.; kPaint = 0.; kLight = 0.; kGloss = kind == 1 ? 1. : 0.; float eyeD = distance(vP, vEye);
+        int kind = int(vMat.w + 0.5); vec3 base = vMat.rgb; kGlass = 0.; kPaint = 0.; kLight = 0.; kGloss = kind == 1 ? 1. : 0.; float eyeD = distance(vP, vEye); vec3 vx = dFdx(vP), vy = dFdy(vP); cabPx = max(length(vx), length(vy));
         if (kind == 3 || kind == 4) {
           vec3 n = normalize(vN), a = abs(n) * vec3(1., uDim.w, 1.08), dx = dFdx(vP), dy = dFdy(vP), D = 1. / uDim.xyz; vec2 uv, gx, gy; vec4 q;
           if (kind == 3 && min(distance(vP.xy, uArch.xz), distance(vP.xy, uArch.yz)) < uArch.w) discard;
@@ -281,6 +283,9 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
             float open = abs(vX.w); if (open > 0.01 && vP.z * vX.w > 0. && vP.y > uDoorY.x && vP.y < uDoorY.y && kind == 3) { vec4 dd = abs(uDoor - vP.x); if (min(min(dd.x, dd.y), min(dd.z, dd.w)) < 0.64 * smoothstep(0.12, 1., open)) { kHole = 1.; kPaint = kLight = kGloss = 0.; kGlass = 1.; base = vec3(0.);
               if (vP.y < uBus + 0.02) { float st = fract((uBus - vP.y) / 0.27); kGlass = 0.; base = mix(vec3(0.035), vec3(0.62, 0.42, 0.02), step(0.86, st)); } } } } // otwarte drzwi: widać wnętrze, a pod podłogą stopnie z żółtą krawędzią
         } else if (kind == 9) { vec4 t = texture2D(tSign, vS); if (t.a < 0.45) discard; base = t.rgb / t.a; kGloss = 0.3; } else if (kind == 2) kPaint = 1.; else if (kind == 5) { base = texture2D(tSign, vS).rgb; kGloss = 0.3; } else if (kind == 6) base = vec3(0.02);
+        else if (kind == 0 && cabPx < 0.30) { // matowe części: opony z gumy, zderzaki, listwy i podwozie z tworzywa (ułamek w vMat.w = koło)
+          vec3 e = abs(normalize(vN)), T = vec3(1., 0., 0.), B = vec3(0., 1., 0.); if (e.y > e.x && e.y > e.z) B = vec3(0., 0., 1.); else if (e.x > e.z) T = vec3(0., 0., 1.);
+          vec4 t = maleSkin(fract(vMat.w) > 0.1 ? ${MALE.guma} : ${MALE.plastik}, vec2(dot(vP, T), dot(vP, B)), vec2(dot(vx, T), dot(vx, B)), vec2(dot(vy, T), dot(vy, B)), false, 1.5, 0.35); base *= t.x; if (uTex > 1.5) kwBump = vRot * (T * t.y + B * t.z); }
         #ifdef USE_COLOR
           base *= mix(vec3(1.), vColor.rgb, kPaint); if (vP.y > uTaxi.w && kPaint > 0.5 && fract(vD.z * 0.6180339) < 0.3) base = vec3(0.012); // czarny dach
           if (uBus < 0.2 && kPaint > 0.01) { // lakier metaliczny ciemnieje ku krawędziom; kurz osiada przy progach i za kołami
