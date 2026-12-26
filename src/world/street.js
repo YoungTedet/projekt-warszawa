@@ -1,3 +1,4 @@
+import { readyMaterial, readyModel, readyLod } from './gotowe.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { readProps, signalLenses, PROP, ENTRANCE_WIDTH } from '../data/props.js';
@@ -86,13 +87,15 @@ const BIKE = (() => {
   return mergeGeometries([...wheel(-0.52), ...wheel(0.54), tube(-0.06, 0.30, -0.20, 0.82), tube(-0.06, 0.30, 0.36, 0.76), tube(-0.17, 0.72, 0.34, 0.84), tube(-0.52, 0.345, -0.06, 0.30, 0.012), tube(-0.52, 0.345, -0.17, 0.70, 0.011), tube(0.32, 0.92, 0.54, 0.345, 0.015), tube(0.32, 0.92, 0.29, 1.02, 0.014, T),
     paint(box(0.05, 0.03, 0.54, 0.30, 1.03, 0), ...T), paint(box(0.25, 0.05, 0.14, -0.22, 0.90, 0), ...T), tube(-0.20, 0.82, -0.215, 0.90, 0.013, [0.5, 0.5, 0.5]), paint(tilt(cyl(0.085, 0.085, 0.012, 10, 0, 0, 0), 'X', Math.PI / 2).translate(-0.06, 0.30, 0.05), 0.2), paint(box(0.03, 0.02, 0.32, -0.06, 0.18, 0), ...T)]);
 })();
+// Tablica przed lokalem i donica z dwóch rzędów skrzyń (jedna skrzynia: 0,9 × 0,54 m); z daleka nasze proste modele.
+const READY = { board: readyModel('board', MODEL.sandwich), planter: readyModel('planter', MODEL.planter.clone().scale(0.9, 1, 0.48), [0.07, 0.042, 0.022, 0.3]) };
 const FRAMES = ['#1b1c1f', '#2a3550', '#7a1f22', '#c9cbca', '#2f5a4a', '#8a6a35', '#3b3d42'].map((c) => new THREE.Color(c)), RENT = new THREE.Color('#d8dfe2');
 const FLEET = [[0.10, 0.42, 0.20], [0.62, 0.50, 0.04], [0.60, 0.12, 0.05]]; // hulajnogi trzech zmyślonych wypożyczalni
 const pick = (x, z, n) => Math.abs(Math.round(x * 13.7 + z * 7.9)) % n;
 
 export function buildStreet(tile, streets = []) {
   if (typeof document === 'undefined') return [];
-  const A = printAtlas(streets), S = new Stamp(), P = new PrintBuilder(), props = readProps(tile.props), out = [], bikes = [], pots = [], F = (p, u, v) => [p.x + u * Math.cos(p.a) - v * Math.sin(p.a), p.z + u * Math.sin(p.a) + v * Math.cos(p.a)];
+  const A = printAtlas(streets), S = new Stamp(), P = new PrintBuilder(), props = readProps(tile.props), out = [], bikes = [], pots = [], ready = { board: [], planter: [] }, F = (p, u, v) => [p.x + u * Math.cos(p.a) - v * Math.sin(p.a), p.z + u * Math.sin(p.a) + v * Math.cos(p.a)];
   const both = (x, y, z, a, w, h, cell, glow, off, foto) => { for (const q of [0, Math.PI]) P.quad(x + Math.cos(a + q) * off, y, z + Math.sin(a + q) * off, a + q, w, h, cell, glow, foto); };
 
   const signs = tile.signs ?? [], plates = tile.plates ?? [];
@@ -110,10 +113,10 @@ export function buildStreet(tile, streets = []) {
     else if (p.type === PROP.BOARD) { S.add(MODEL.board, p.x, p.z, p.a); both(p.x, 3.0, p.z, p.a, 1.44, 0.54, A.board, 0.8, 0.085); both(p.x, 2.42, p.z, p.a, 0.5, 0.5, A.sign[ART.STOP], 0, 0.07); }
     else if (p.type === PROP.TOTEM) { S.add(MODEL.totem, p.x, p.z, p.a); both(p.x, 1.17, p.z, p.a + Math.PI / 2, 0.56, 1.12, A.totem, 0.25, 0.115); }
     else if (p.type === PROP.SCOOTER) S.add(MODEL.scooter, p.x, p.z, p.a, 0, 1, FLEET[pick(p.x / 9, p.z / 9, FLEET.length)]);
-    else if (p.type === PROP.ASIGN) S.add(MODEL.sandwich, p.x, p.z, p.a);
+    else if (p.type === PROP.ASIGN) ready.board.push([p.x, p.z, p.a, 1]);
     else if (p.type === PROP.HYDRANT) S.add(MODEL.hydrant, p.x, p.z, p.a);
     else if (p.type === PROP.CABINET) { S.add(MODEL.cabinet, p.x, p.z, p.a, 0, p.len); for (const k of [-1, 1]) P.quad(...at(F(p, p.len * 0.3, k * 0.189), 0.95), p.a + k * Math.PI / 2, 0.16, 0.16, A.sign[ART.VOLTAGE]); }
-    else if (p.type === PROP.PLANTER) { S.add(MODEL.planter, p.x, p.z, p.a, 0, p.len); for (const u of p.len > 1.5 ? [-0.42, 0.42] : [0]) { const [x, z] = F(p, u, 0); pots.push({ x, z, r: 0.42, h: 0.62, y: 0.7 }); } }
+    else if (p.type === PROP.PLANTER) { const n = p.len > 1.5 ? 2 : 1; for (let k = 0; k < n; k++) for (const v of [-0.27, 0.27]) ready.planter.push([...F(p, (k - (n - 1) / 2) * 0.9, v), p.a, n > 1 ? 1 : p.len / 0.9]); for (const u of p.len > 1.5 ? [-0.42, 0.42] : [0]) { const [x, z] = F(p, u, 0); pots.push({ x, z, r: 0.42, h: 0.62, y: 0.7 }); } }
     else if (p.type === PROP.METRO || p.type === PROP.UNDERPASS) {
       const L = p.len, metro = p.type === PROP.METRO, gate = metro && (gateAt(p.x, p.z) ?? shedAt(p.x, p.z)); S.add(once(`e${L}${gate ? 'g' : ''}`, () => entranceModel(L, !!gate)), p.x, p.z, p.a);
       P.quad(...at(F(p, -L / 2 + 1.32, 0), 1.35), p.a + Math.PI, ENTRANCE_WIDTH - 0.36, 2.66, A.stairs, 0.45);
@@ -138,6 +141,10 @@ export function buildStreet(tile, streets = []) {
   if (bikes.length) {
     const m = new THREE.InstancedMesh(BIKE, propMaterial, bikes.length), o = new THREE.Object3D(); bikes.forEach(([x, z, a, c], i) => { o.position.set(x, 0, z); o.rotation.set(0, -a, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); });
     m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at: 60, near: BIKE, far: null }; out.push(m);
+  }
+  for (const [k, l] of Object.entries(ready)) if (l.length) {
+    const G = READY[k], m = new THREE.InstancedMesh(G.near, readyMaterial, l.length), o = new THREE.Object3D(); l.forEach(([x, z, a, s], i) => { o.position.set(x, 0, z); o.rotation.set(0, -a, 0); o.scale.set(s, 1, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+    m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = readyLod(G, 40, 150); out.push(m);
   }
   const hedges = buildHedges((tile.fences ?? []).filter((f) => f.k === 'h').map((f) => ({ p: unpack(f.p), h: f.h / 100, w: FENCE_WIDTH.h + 0.12 })), pots);
   if (hedges) out.push(hedges);

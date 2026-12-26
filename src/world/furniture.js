@@ -7,6 +7,7 @@ import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { wallMaterial } from './surface.js';
 import { worldUniforms } from './shared.js';
+import { readyMaterial, readyModel, readyLod } from './gotowe.js';
 
 // Latarnia uliczna: czarny maszt 10,5 m z krótkim wysięgnikiem i płaską oprawą LED.
 const MAST = [0.028, 0.03, 0.033], HEAD = { reach: 1.75, y: 10.42 };
@@ -38,15 +39,17 @@ const PROPS = {
     ...Array.from({ length: 7 }, (_, i) => paint(box(0.42, 0.05, 0.02, 0.22, 0.75 + i * 0.2, -1.03), 0.20, 0.23, 0.235)), paint(box(0.3, 1.95, 0.02, -0.25, 1.0, -1.055), 0.15, 0.18, 0.19), paint(box(0.012, 0.14, 0.05, -0.13, 1.05, -1.08), 0.5)]),
   [PROP.POST]: mergeGeometries([paint(box(0.45, 0.8, 0.36, 0, 0.9, 0), 0.62, 0.05, 0.06), paint(cyl(0.05, 0.05, 0.5, 6, 0, 0.25, 0), 0.2), paint(box(0.3, 0.03, 0.02, 0, 1.15, 0.185), 0.05)]),
   [PROP.BILLBOARD]: mergeGeometries([paint(box(1, 2.2, 0.16, 0, 3.0, 0), 0.9), paint(box(1.03, 0.1, 0.22, 0, 1.88, 0), 0.15), paint(box(1.03, 0.1, 0.22, 0, 4.1, 0), 0.15), paint(cyl(0.05, 0.09, 1.9, 8, 0, 0.95, 0), 0.2)]),
-  [PROP.CAFE]: mergeGeometries([ // stolik, cztery krzesła, parasol (tkanina przyjmuje kolor instancji)
-    paint(cyl(0.38, 0.38, 0.03, 14, 0, 0.74, 0), 0.75, 0.73, 0.68), paint(cyl(0.03, 0.03, 2.5, 6, 0, 1.25, 0), 0.55, 0.42, 0.28), paint(cyl(0.22, 0.25, 0.06, 10, 0, 0.03, 0), 0.25),
-    paint(new THREE.CylinderGeometry(0.04, 1.45, 0.5, 8, 1, true).rotateY(Math.PI / 8).translate(0, 2.55, 0), 1), paint(new THREE.CylinderGeometry(1.44, 0.03, 0.46, 8, 1, true).scale(1, -1, 1).rotateY(Math.PI / 8).translate(0, 2.52, 0), 0.55), paint(new THREE.CylinderGeometry(1.45, 1.45, 0.16, 8, 1, true).rotateY(Math.PI / 8).translate(0, 2.23, 0), 1),
-    ...[0, 1, 2, 3].flatMap((k) => { const r = (g) => g.translate(0.72, 0, 0).rotateY((k * Math.PI) / 2 + Math.PI / 4); return [paint(r(box(0.4, 0.035, 0.4, 0, 0.45, 0)), 0.42, 0.29, 0.18), paint(r(box(0.03, 0.42, 0.4, 0.2, 0.68, 0)), 0.42, 0.29, 0.18), ...[[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].map(([x, z]) => paint(r(box(0.028, 0.44, 0.028, x, 0.22, z)), 0.2, 0.2, 0.21))]; })]),
+  [PROP.CAFE]: mergeGeometries([ // parasol z podstawą (tkanina przyjmuje kolor instancji); stolik i krzesła to TABLE
+    paint(cyl(0.03, 0.03, 2.5, 6, 0, 1.25, 0), 0.55, 0.42, 0.28), paint(cyl(0.22, 0.25, 0.06, 10, 0, 0.03, 0), 0.25),
+    paint(new THREE.CylinderGeometry(0.04, 1.45, 0.5, 8, 1, true).rotateY(Math.PI / 8).translate(0, 2.55, 0), 1), paint(new THREE.CylinderGeometry(1.44, 0.03, 0.46, 8, 1, true).scale(1, -1, 1).rotateY(Math.PI / 8).translate(0, 2.52, 0), 0.55), paint(new THREE.CylinderGeometry(1.45, 1.45, 0.16, 8, 1, true).rotateY(Math.PI / 8).translate(0, 2.23, 0), 1)]),
   [PROP.BIN]: mergeGeometries([paint(new THREE.CylinderGeometry(0.48, 0.48, 0.76, 14).translate(0, 0.44, 0), 0.055, 0.06, 0.06), paint(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 12).translate(0, 0.04, 0), 0.03), ...[0.2, 0.68].map((y) => paint(new THREE.CylinderGeometry(0.492, 0.492, 0.03, 14, 1, true).translate(0, y, 0), ...steel)),
     ...[0, 1, 2, 3].map((k) => paint(box(0.12, 0.17, 0.05, 0, 0.9, 0.44).rotateY(k * Math.PI / 2), 0.055, 0.06, 0.06)), paint(new THREE.CylinderGeometry(0.30, 0.51, 0.09, 14).translate(0, 1.02, 0), 0.055, 0.06, 0.06), paint(new THREE.CylinderGeometry(0.40, 0.40, 0.02, 12).translate(0, 0.83, 0), 0.008)]),
 };
 // Ławka z oparciem po stronie −z; bez kolizji oparcia, więc deskorolka dalej wjeżdża na siedzisko niskiej wersji.
 const BACKED = mergeGeometries([PROPS[PROP.BENCH], ...[0.60, 0.74].map((y, i) => paint(box(1, 0.105, 0.035, 0, 0, 0).rotateX(-0.2).translate(0, y, -0.265 - i * 0.03), ...WOOD)), ...[-0.4, 0.4].map((x) => paint(box(0.03, 0.44, 0.04, 0, 0, 0).rotateX(-0.2).translate(x, 0.61, -0.25), ...IRON)), ...[-0.4, 0.4].map((x) => paint(box(0.03, 0.03, 0.4, x, 0.64, -0.03), ...IRON))]);
+const TABLE = readyModel('cafe', mergeGeometries([paint(cyl(0.38, 0.38, 0.03, 14, 0, 0.74, 0), 0.75, 0.73, 0.68),
+    ...[0, 1, 2, 3].flatMap((k) => { const r = (g) => g.translate(0.72, 0, 0).rotateY((k * Math.PI) / 2 + Math.PI / 4); return [paint(r(box(0.4, 0.035, 0.4, 0, 0.45, 0)), 0.42, 0.29, 0.18), paint(r(box(0.03, 0.42, 0.4, 0.2, 0.68, 0)), 0.42, 0.29, 0.18), ...[[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].map(([x, z]) => paint(r(box(0.028, 0.44, 0.028, x, 0.22, z)), 0.2, 0.2, 0.21))]; })]), [0.26, 0.12, 0.045, 0.25]);
+const TIMBER = [0.14, 0.06, 0.028, 0.25], BENCH = readyModel('bench', PROPS[PROP.BENCH], TIMBER), BENCH_BACK = readyModel('backed', BACKED, TIMBER);
 const GLASS = mergeGeometries([box(3.94, 1.70, 0.012, 0, 1.18, 0), box(4.26, 0.014, 1.66, 0, 2.49, 0.71), box(0.012, 1.70, 1.0, -2, 1.18, 0.55)]);
 const glassMaterial = new THREE.MeshLambertMaterial({ color: '#9fc0c4', transparent: true, opacity: 0.22, depthWrite: false });
 const CLOTH = ['#e9e2d0', '#e9e2d0', '#a63c34', '#3d6b57', '#d9a441'].map((c) => new THREE.Color(c));
@@ -138,9 +141,10 @@ export function buildFurniture(tile) {
     if (type === PROP.SHELTER) { const g = instances(GLASS, glassMaterial, list, false); g.userData.lod = { at: 160, near: GLASS, far: null }; g.renderOrder = 2; out.push(g); }
     if (type === PROP.BENCH) { // część ławek ma oparcie; ławka miejscówki (2,4 m) zostaje niska, bo jeździ po niej deska
       const tall = (p) => benchBack(p[0], p[1], p[3]), backed = list.filter(tall), low = list.filter((p) => !tall(p));
-      for (const [G, l] of [[BACKED, backed], [PROPS[type], low]]) if (l.length) { const m = instances(G, propMaterial, l, true, (p) => o.scale.set(p[3], 1, 1)); m.userData.lod = { at: 220, near: G, far: null }; out.push(m); }
+      for (const [G, l] of [[BENCH_BACK, backed], [BENCH, low]]) if (l.length) { const m = instances(G.near, readyMaterial, l, true, (p) => o.scale.set(p[3], 1, 1)); m.userData.lod = readyLod(G, 40, 220); out.push(m); }
       continue;
     }
+    if (type === PROP.CAFE) { const m = instances(TABLE.near, readyMaterial, list, true); m.userData.lod = readyLod(TABLE, 40, 380); out.push(m); }
     const poster = type === PROP.COLUMN || type === PROP.BILLBOARD || type === PROP.CAFE, solid = type === PROP.BENCH || type === PROP.LEDGE || type === PROP.RAIL || type === PROP.LOCKER || type === PROP.KIOSK || type === PROP.BILLBOARD, lit = type === PROP.SHELTER || type === PROP.KIOSK;
     const m = instances(PROPS[type], lit ? lampMaterial : propMaterial, list, true, (p, i, mesh) => { o.scale.set(solid || type === PROP.BIN ? p[3] : 1, 1, type === PROP.BIN ? p[3] : 1); if (poster) mesh.setColorAt(i, type === PROP.CAFE ? CLOTH[Math.abs(Math.round((p[0] + p[1]) / 12)) % CLOTH.length] : POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]); });
     m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320, [PROP.CAFE]: 380 }[type] ?? 700, near: PROPS[type], far: null }; out.push(m);
