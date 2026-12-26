@@ -88,3 +88,6 @@ Licencja z pliku w paczce: wolno używać prywatnie i komercyjnie, bez podawania
 - `src/people/orca.js`: algorytm ORCA przeniesiony do JavaScriptu z biblioteki [RVO2](https://github.com/snape/RVO2) (Jur van den Berg, Stephen J. Guy, Jamie Snape, Ming C. Lin, Dinesh Manocha; University of North Carolina at Chapel Hill), licencja Apache 2.0. Zmiany: zwarta tablica zamiast obiektów, udział w ustępowaniu, osobne ograniczenia od ścian i krawężników.
 - Sprawdzone i niewzięte: pakiet `rvo2` z npm (moduł C++, nie działa w przeglądarce), `recast-navigation-js` z tłumem Detour (MIT; potrzebuje siatki nawigacji i WebAssembly, a my mamy już ścieżki z OSM).
 - `src/people/cele.js`: cele pieszych i najkrótsze drogi (algorytm Dijkstry), kod własny.
+## Życie miasta: osobny plik `zycie.bin`
+
+Klipy `z…` (`scripts/ruch-spis.txt`) robi `node scripts/ruch.mjs zycie`: klatki w `public/ruchy/zycie.bin`, opis w `src/people/zycie-spis.js` (`ZYCIE`, `WIERSZE_ZYCIE`), zapis i pola jak w `klipy.bin`, wiersze liczone od zera. `src` to nagranie: `rohr/…` = paczki Andersona Rohra, numer `07_01` = CMU, `100style/…` = 100STYLE; licencje opisane wyżej. Opcja `lok` wygładza kierunek łokcia przy prawie prostej ręce (`elbows()`), `luz` rozszerza granice szukania pętli. Każdy klip obejrzany na postaciach z setki; odrzucone są w spisie z powodem.

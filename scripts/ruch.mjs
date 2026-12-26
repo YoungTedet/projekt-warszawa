@@ -2,6 +2,7 @@
 //   node scripts/ruch.mjs przeglad [plik…]     rodzaj, czas, prędkość, wysokość bioder: pomaga pisać spis
 //   node scripts/ruch.mjs buduj [id…]          robi klipy ze spisu scripts/ruch-spis.txt; złe odrzuca i mówi dlaczego (z id: sama próba, bez zapisu)
 //   node scripts/ruch.mjs dodaj id…            dopisuje nowe klipy na koniec plików gry
+//   node scripts/ruch.mjs zycie               klipy `z…` do osobnego pliku: public/ruchy/zycie.bin + src/people/zycie-spis.js
 //   node scripts/ruch.mjs czesc 1 3            liczy co trzeci klip do pamięci podręcznej, bez zapisu do gry
 // Kolejność: przeniesienie na szkielet (bvh.mjs), wycięcie, wygładzenie, pętla, stopy przyklejone do ziemi, ręce poza tułowiem, próba.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
@@ -49,6 +50,14 @@ const TORSO = [[0.86, 1.02, 0.135, 0.175, 0], [1.02, 1.2, 0.125, 0.155, 1], [1.2
 function frames(P) { const j = solve(P, buf), M = (b) => [0, 1, 2].map((c) => [buf[b * 12 + c], buf[b * 12 + 4 + c], buf[b * 12 + 8 + c]]), t = (b) => [buf[b * 12 + 3], buf[b * 12 + 7], buf[b * 12 + 11]], G = [0, 1, 2, 4, 5].reduce((o, b) => ({ ...o, [b]: [M(b), t(b)] }), {}); return { j, to: (b, p) => app(T(G[b][0]), sub(p, G[b][1])), from: (b, p) => add(app(G[b][0], p), G[b][1]), elbow: (s) => add(app(G[4 + s][0], [0, J.elbowY, (s ? 1 : -1) * J.shoulderZ]), G[4 + s][1]) }; }
 export function inside(B, p, pad) { let worst = 0, out = null; for (const [y0, y1, a, c, b] of TORSO) { const q = B.to(b, p); if (q[1] < y0 || q[1] > y1) continue; const r = Math.hypot(q[0] / (a + pad), q[2] / (c + pad)); if (r < 1 && 1 - r > worst) { worst = 1 - r; const k = 1 / Math.max(r, 0.15); out = B.from(b, [q[0] * k, q[1], q[2] * k]); } } return { worst, out }; }
 function arms(F) { for (const P of F) for (let r = 0; r < 3; r++) for (const s of [0, 1]) { const A = P[ARMS[s]], B = frames(P), w = s ? B.j.handR : B.j.handL, e = B.elbow(s), h = inside(B, w, 0.035), g = inside(B, e, 0.045), f = mix(w, e, 0.5), m = inside(B, f, 0.03); if (h.out) A.to = h.out; else if (m.out) A.to = add(A.to, sub(m.out, f)); if (g.out) A.pole = add(A.pole, sub(g.out, e).map((v) => v * 6)); } }
+
+// Łokcie: przy prawie prostej ręce kierunek łokcia z nagrania to szum i ramię potrafi przeskoczyć w jednej klatce. Im prostsza ręka, tym bliżej naturalnego kierunku (w tył i w dół), a całość jest wygładzona w czasie z wagą ugięcia.
+export function elbows(F, wrap) {
+  const n = F.length; for (const s of [0, 1]) {
+    const L = F.map((P) => { const B = frames(P), A = P[ARMS[s]], sh = B.from(2, [0, J.shoulderY, (s ? 1 : -1) * J.shoulderZ]), l = sub(A.to, sh), len = Math.hypot(...l), u = l.map((v) => v / len), perp = (v) => { const q = sub(v, u.map((x) => x * dot3(u, v))), m = Math.hypot(...q); return m > 1e-4 ? q.map((x) => x / m) : [0, 0, 0]; }, w = ease(clamp((0.545 - len) / 0.06, 0.02)); return { d: perp(app(B.j.Rc, [-0.6, -0.5, (s ? 1 : -1) * 0.35])), p: perp(A.pole), w }; });
+    F.forEach((P, i) => { let v = [0, 0, 0], g = 0; for (let k = -5; k <= 5; k++) { const q = L[wrap ? (i + k + n) % n : clamp(i + k, 0, n - 1)], h = Math.exp(-((k / 2.2) ** 2)), a = h * q.w, b = h * (1 - q.w) * 0.35; v = v.map((x, c) => x + q.p[c] * a + q.d[c] * b); g += a + b; } const m = Math.hypot(...v); P[ARMS[s]].pole = m > 0.05 * g ? v.map((x) => x / m) : L[i].d; });
+  }
+}
 
 // ---------- pętle ----------
 const V = (P) => [...P.hip, ...P.footL.p, ...P.footR.p, ...P.armL.to, ...P.armR.to, ...P.headAbs.map((v) => v * 0.2), ...P.pelvis.map((v) => v * 0.4), ...P.chest.map((v) => v * 0.3)], dist = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += (a[i] - b[i]) ** 2; return Math.sqrt(d); };
@@ -157,23 +166,23 @@ export function check(c) {
 
 // ---------- spis: id | plik | rodzaj (chod, stoi, siedzi, raz, gest) | nazwa | opcje (od= do= min= max= w sekundach, n= klatek, mimo = przyjmij mimo próby) ----------
 export const list = () => readFileSync(`${ROOT}scripts/ruch-spis.txt`, 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => { const [id, file, kind, name, o = ''] = l.split('|').map((s) => s.trim()); return { id, file, kind, name, ...Object.fromEntries(o.split(/\s+/).filter(Boolean).map((q) => { const [k, v = '1'] = q.split('='); return [k, isNaN(+v) ? v : +v]; })) }; });
-function walk(d, { F, stride, gap }) { const C = d.cykle ?? 1; walkFeet(F, stride, C); reachable(F); knees(F, 0.5); arms(F); const low = short(F), n = (d.n ?? 28) * C; knees(low, 0.5); arms(low); return { ...d, stride, dur: F.length / C / FPS, gap, rows: resample(F, n, true), low: resample(low, n, true) }; }
+function walk(d, { F, stride, gap }) { const C = d.cykle ?? 1; walkFeet(F, stride, C); reachable(F); knees(F, 0.5); arms(F); if (d.lok) { elbows(F, true); arms(F); } const low = short(F), n = (d.n ?? 28) * C; knees(low, 0.5); arms(low); return { ...d, stride, dur: F.length / C / FPS, gap, rows: resample(F, n, true), low: resample(low, n, true) }; }
 // Gest nakładany w grze na dowolny chód: liczy się góra ciała, a na początku i końcu (we=, wy= w sekundach) poza przechodzi w zwykłe stanie z opuszczonymi rękami.
 let REST; export const rest = () => { if (REST) return REST; const F = load('rocketbox/m.glb#idle', 0, 4), a = F.reduce((q, P) => q + P.pelvis[0], 0) / F.length, m = F.map((P) => spin(P, a)).reduce((q, P, i) => (i ? mix(q, P, 1 / (i + 1)) : P)); shift(m, [-(m.footL.p[0] + m.footR.p[0]) / 2, 0, -(m.footL.p[2] + m.footR.p[2]) / 2]); plant([m]); return (REST = fixR(m)); };
 function gest(d, F0) {
   const n = F0.length, a = Math.atan2(F0.reduce((s, P) => s + Math.sin(P.pelvis[0]), 0), F0.reduce((s, P) => s + Math.cos(P.pelvis[0]), 0)), Z = rest(), we = Math.round((d.we ?? 0.4) * FPS), wy = Math.round((d.wy ?? 0.5) * FPS);
   const F = F0.map((P, i) => { const Q = spin(P, a); shift(Q, [Z.hip[0] - Q.hip[0], 0, Z.hip[2] - Q.hip[2]]); raise(Q, Z.hip[1] - Q.hip[1]); Q.spine = add(Q.spine, [Q.pelvis[0] * 0.5, Q.pelvis[1] - Z.pelvis[1], Q.pelvis[2] - Z.pelvis[2]]); Q.pelvis = [Q.pelvis[0] * 0.5, Z.pelvis[1], Z.pelvis[2]]; for (const [k] of FEET) Q[k] = structuredClone(Z[k]); const w = Math.min(ease(clamp(i / we)), ease(clamp((n - 1 - i) / wy))); return fixR(mix(Z, Q, w)); });
-  arms(F); const dur = (n - 1) / FPS; return { ...d, dur, gap: 0, once: true, fixed: true, rows: resample(F, d.n ?? clamp(Math.round(dur * 12), 20, 72), false) };
+  arms(F); if (d.lok) { elbows(F, false); arms(F); } const dur = (n - 1) / FPS; return { ...d, dur, gap: 0, once: true, fixed: true, rows: resample(F, d.n ?? clamp(Math.round(dur * 12), 20, 72), false) };
 }
 export function make(d) {
   if (d.kind === 'chod' && d.file.includes('*')) { const Q = d.file.split('+').map((q) => { const [f, c] = q.split('*'); return gaits(load(f, d.od ?? 0.15, d.do ?? Infinity), +c, d.skret); }); d = { ...d, cykle: Q.reduce((s, q) => s + q.C, 0) }; return walk(d, chain(Q)); }
   const F0 = load(d.file, d.od ?? 0.15, d.do ?? Infinity); if (F0.length < 15) throw new Error('za krótkie nagranie');
   if (d.kind === 'gest') return gest(d, F0);
   if (d.kind === 'chod') return walk(d, d.cykle > 1 ? chain([gaits(F0, d.cykle, d.skret)]) : gait(F0));
-  const sits = d.kind === 'siedzi', wrap = d.kind !== 'raz'; let F, gap = 0; if (wrap) { const q = bestLoop(F0, Math.min(d.min ?? 4, (F0.length / FPS) * 0.6), d.max ?? 11, LIMIT[d.kind]); gap = q.gap; F = seam(F0, q.i, q.j); } else F = F0;
+  const sits = d.kind === 'siedzi', wrap = d.kind !== 'raz'; let F, gap = 0; if (wrap) { const q = bestLoop(F0, Math.min(d.min ?? 4, (F0.length / FPS) * 0.6), d.max ?? 11, d.luz ? Object.fromEntries(Object.entries(LIMIT[d.kind]).map(([k, v]) => [k, v * d.luz])) : LIMIT[d.kind]); gap = q.gap; F = seam(F0, q.i, q.j); } else F = F0;
   const yaw = wrap ? Math.atan2(F.reduce((s, P) => s + Math.sin(P.pelvis[0]), 0), F.reduce((s, P) => s + Math.cos(P.pelvis[0]), 0)) : F[0].pelvis[0]; F = F.map((P) => spin(P, yaw));
   const mid = (i) => (sits ? median(F.map((P) => P.hip[i])) : wrap ? median(F.map((P) => (P.footL.p[i] + P.footR.p[i]) / 2)) : (F[0].footL.p[i] + F[0].footR.p[i]) / 2), move = [-mid(0), sits ? 0.533 - median(F.map((P) => P.hip[1])) : 0, -mid(2)]; F.forEach((P) => shift(P, move)); // siedzący: biodra w (0, 0) na siedzisku 45 cm, stojący: stopy
-  const fixed = !sits && plant(F); if (!sits && !fixed) narrow(F, d.stopy ?? 0.3); for (const [k] of FEET) stick(F, k, wrap); reachable(F); knees(F, sits ? 1.4 : 0.6); arms(F); const dur = F.length / FPS, n = d.n ?? clamp(Math.round(dur * (sits ? 6 : 8)), 16, 96); return { ...d, dur, gap, once: !wrap, fixed, rows: resample(F, n, wrap) };
+  const fixed = !sits && plant(F); if (!sits && !fixed) narrow(F, d.stopy ?? 0.3); for (const [k] of FEET) stick(F, k, wrap); reachable(F); knees(F, sits ? 1.4 : 0.6); arms(F); if (d.lok) { elbows(F, wrap); arms(F); } const dur = F.length / FPS, n = d.n ?? clamp(Math.round(dur * (sits ? 6 : 8)), 16, 96); return { ...d, dur, gap, once: !wrap, fixed, rows: resample(F, n, wrap) };
 }
 // Policzony klip zostaje w robocze/zachowania/klipy; przelicza się po zmianie jego wiersza w spisie albo skryptów. `part` = [nr, z ilu], żeby liczyć w kilku procesach.
 const CACHE = `${ROOT}robocze/zachowania/klipy/`, VERSION = ['./ruch.mjs', './bvh.mjs', '../src/people/rig.js'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\/\/ BEZ PRZELICZANIA[\s\S]*/, '')).join();
@@ -198,5 +207,8 @@ if (process.argv[1]?.endsWith('/ruch.mjs')) {
   } else if (cmd === 'dodaj') { // dodaj <id…>: nowe klipy na koniec plików gry, dotychczasowe zostają co do bajtu
     const S = `${ROOT}src/people/nagrania-spis.js`, B = `${ROOT}public/ruchy/klipy.bin`, old = readFileSync(S, 'utf8'), bin = readFileSync(B); let row = +old.match(/WIERSZE = (\d+)/)[1]; if (bin.length !== row * POSE * 2) throw new Error('spis nie pasuje do pliku klipów'); const { out } = build(a.filter((id) => !old.includes(`"id":"${id}"`))), start = row, rows = out.reduce((s, c) => s + c.rows.length + (c.low?.length ?? 0), 0), data = new Int16Array(rows * POSE);
     const lines = out.map((c) => { const o = opis(c, row); for (const P of [...c.rows, ...(c.low ?? [])]) packPose(P, data, (row++ - start) * POSE); return `  ${JSON.stringify(o)},\n`; }); writeFileSync(B, Buffer.concat([bin, Buffer.from(data.buffer)])); writeFileSync(S, old.replace(/WIERSZE = \d+/, `WIERSZE = ${row}`).replace(/\];\s*$/, `${lines.join('')}];\n`)); console.log(`dodane ${out.length}, wierszy ${row}, plik ${((row * POSE * 2) / 1024).toFixed(0)} kB`);
-  } else console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 5).join('\n'));
+  } else if (cmd === 'zycie') { // osobny plik, ten sam zapis co klipy.bin; numery wierszy liczone od zera
+    const { out } = build(list().filter((d) => /^z[A-Z]/.test(d.id)).map((d) => d.id)), data = new Int16Array(out.reduce((s, c) => s + c.rows.length + (c.low?.length ?? 0), 0) * POSE); let row = 0;
+    const clips = out.map((c) => { const o = opis(c, row); for (const P of [...c.rows, ...(c.low ?? [])]) packPose(P, data, row++ * POSE); return o; }); writeFileSync(`${ROOT}public/ruchy/zycie.bin`, Buffer.from(data.buffer)); writeFileSync(`${ROOT}src/people/zycie-spis.js`, `// Plik generowany: node scripts/ruch.mjs zycie. Ruchy z życia miasta (docs/ruch-zrodla.md); klatki leżą w public/ruchy/zycie.bin, w tym samym zapisie co klipy.bin.\nexport const WIERSZE_ZYCIE = ${row};\nexport const ZYCIE = [\n${clips.map((c) => `  ${JSON.stringify(c)},`).join('\n')}\n];\n`); console.log(`życie: klipów ${out.length}, wierszy ${row}, plik ${(data.byteLength / 1024).toFixed(0)} kB`);
+  } else console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 6).join('\n'));
 }

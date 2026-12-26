@@ -422,3 +422,47 @@ wWalizka | =sceny | chod | ciągnie walizkę prawą ręką (k16)
 wSmycz | =sceny | chod | smycz w prawej (k35)
 wReka | =sceny | chod | trzyma kogoś za lewą rękę (k16)
 wWozek | =sceny | chod | pcha wózek oburącz (k35)
+
+# --- życie miasta, partia 1: rozmowa, czekanie, telefon (osobny plik: node scripts/ruch.mjs zycie) ---
+zRozmowa1 | rohr/21_Coffee_Conversation.bvh | stoi | rozmowa przy kawie, opowiada | od=0.5 do=15 min=6 max=11 n=130 lok
+zRozmowa2 | rohr/21_Coffee_Conversation.bvh | stoi | rozmowa przy kawie, słucha | od=14 do=28.5 min=6 max=11 n=130 lok
+zRozmowa3 | 18_08 | stoi | tłumaczy coś rękami | od=6 do=17 min=5 max=9 n=110 lok
+zRozmowa4 | 19_08 | stoi | odpowiada i przytakuje | od=6 do=17 min=5 max=9 n=110 lok
+# odpada po obejrzeniu, ruchy policjanta kierującego ruchem: zRozmowa5 | 13_27 | stoi | opowiada, szerokie gesty | od=0.5 do=17 min=5 max=10 n=120 lok
+zKlotnia1 | 18_10 | stoi | kłótnia, osoba A | od=0.5 min=2.5 max=7 luz=2 n=80 lok
+# odpada po obejrzeniu, brak pętli: zKlotnia2 | 19_10 | stoi | kłótnia, osoba B | od=0.5 min=2.5 max=7 luz=2 n=80 lok
+zKlotnia3 | 18_11 | stoi | kłótnia, osoba A, ostrzej | od=0.5 min=2.5 max=7 luz=2 n=80 lok
+zKlotnia4 | 19_11 | stoi | kłótnia, osoba B, ostrzej | od=0.5 min=2.5 max=7 luz=2 n=80 lok
+zSmiech1 | 13_14 | stoi | śmieje się w głos | od=0.5 min=2.5 max=7 luz=2 n=80 lok
+zSmiech2 | 13_15 | stoi | śmieje się, zgina wpół | od=0.5 min=2.5 max=7 luz=2 n=80 lok
+zSmiech3 | 13_16 | stoi | śmieje się, klepie w udo | od=0.5 min=2.5 max=7 luz=1.6 n=80 lok
+# odpada po obejrzeniu, odwraca się i macha: zSmiech4 | 14_18 | stoi | chichocze | od=0.5 min=2.5 max=7 luz=2 n=80 lok
+# odpada po obejrzeniu, ręce nad głową: zSmiech5 | 14_19 | stoi | śmieje się z kimś | od=0.5 min=2.5 max=7 luz=2 n=80 lok
+# odpada po obejrzeniu, brak pętli: zDroga1 | 13_26 | stoi | pokazuje drogę | od=0.5 min=3 max=9 luz=1.6 lok
+# odpada po obejrzeniu, ruchy policjanta kierującego ruchem: zDroga2 | 14_24 | stoi | pokazuje drogę ręką | od=0.5 do=16 min=4 max=9 n=100 lok
+# odpada po obejrzeniu, w kucki: zDroga3 | 139_25 | raz | tłumaczy, jak dojść | od=0.3 n=60 mimo lok
+zWita1 | 141_16 | raz | macha na powitanie | od=0.2 n=40 lok
+zWita2 | 143_25 | raz | macha do kogoś | od=0.3 do=3.4 n=40 lok
+zWita3 | 113_27 | raz | krótko macha | od=0.2 n=40 lok
+zCzeka1 | 137_19 | stoi | czeka, przestępuje, chłopak | od=0.5 min=3 max=8 luz=2 lok
+zCzeka2 | 137_19 | stoi | czeka i się nudzi, chłopak | od=14 do=30 min=3 max=8 luz=2 lok
+zCzeka3 | 137_19 | stoi | czeka, kręci się, chłopak | od=28 do=44 min=3 max=8 luz=2 lok
+zCzeka4 | 137_23 | stoi | czeka spokojnie, kobieta | od=0.5 do=19 min=3 max=8 luz=2 lok
+zCzeka5 | 137_23 | stoi | czeka i zerka, kobieta | od=18 do=37 min=6 max=11 n=96 lok
+# odpada po obejrzeniu, zgięty wpół: zCzeka6 | 137_32 | stoi | czeka, starszy człowiek | od=0.5 min=6 max=11 n=96 mimo lok
+zPodnosi1 | 137_36 | stoi | podnosi coś z ziemi, kobieta | od=0.5 min=4 max=9 lok
+zCzeka8 | 40_10 | stoi | przystanek, przestępuje | od=20 do=51 min=3 max=8 luz=2 lok
+zCzeka9 | 40_11 | stoi | przystanek, ogląda się | od=20 do=49 min=3 max=8 luz=2 lok
+zCzeka10 | 113_21 | stoi | stoi, rozluźnia kark | od=0.5 min=5 max=10 lok
+zCzeka11 | 77_02 | stoi | stoi pewnie | od=0.3 min=4 max=7 lok
+# odpada po obejrzeniu, skrada się: zCzeka12 | 139_03 | stoi | rozgląda się po ulicy | od=0.3 min=4 max=8 lok
+# odpada po obejrzeniu, skrada się: zCzeka13 | 77_04 | stoi | wypatruje kogoś | od=0.3 min=2 max=6 luz=1.5 lok
+zTelefon1 | rohr/16_Standing_Wall_Lean_Video_Call.bvh | stoi | oparty o ścianę, wideorozmowa | od=0.5 do=17 min=6 max=11 n=110 lok
+zTelefon2 | rohr/16_Standing_Wall_Lean_Video_Call.bvh | stoi | oparty o ścianę, wideorozmowa, 2 | od=16 do=33.5 min=6 max=11 n=110 lok
+zTelefon3 | rohr/08_Walk_Video_Call_Phone_01.bvh | stoi | wideorozmowa na stojąco | od=0.5 min=5 max=10 n=110 lok
+zTelefon4 | rohr/09_Walk_Video_Call_Phone_02.bvh | stoi | nagrywa i pokazuje miasto | od=0.5 min=5 max=10 n=110 lok
+zTelefon5 | rohr/17_Standing_Wall_Lean_Phone_Use.bvh | stoi | przegląda telefon, zerka | od=16 do=32.5 min=6 max=11 lok
+zTelefon6 | rohr/12_Standing_Selfie.bvh | stoi | selfie, zmienia pozę | od=9 do=20 min=4 max=9 n=110 lok
+zTelefon7 | rohr/09_Peace_Sign_Pose.bvh | stoi | pozuje do zdjęcia, ręce w górze | od=0.5 min=4 max=9 n=96 lok
+zTelefon8 | 79_37 | stoi | wybiera numer | od=0.3 min=3 max=8 lok
+zTelefon9 | 80_25 | stoi | odbiera i rozmawia | od=0.3 min=3 max=9 lok
