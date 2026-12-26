@@ -1,6 +1,6 @@
 # Metro Świętokrzyska (M1 i M2): źródła i plan budowy
 
-Stan: gotowe części 1 i 2 (kod dla wielu stacji, antresola z zejściami). Peronów jeszcze nie ma. Zdjęcia służyły tylko do oglądania. Google Maps i Street View nie były używane.
+Stan: gotowe części 1–3 (kod dla wielu stacji, antresola z zejściami, peron M1 z pociągami). Peronu M2 i łącznika jeszcze nie ma. Zdjęcia służyły tylko do oglądania. Google Maps i Street View nie były używane.
 
 ## Źródła
 
@@ -105,7 +105,7 @@ Rama to układ `s` (wzdłuż torów) i `t` (w bok). Tworzy ją `lineFrame(x, z, 
 
 | Stacja | Rama | s rośnie | t rośnie | Peron |
 |---|---|---|---|---|
-| M1 | `lineFrame(98.6, -453.9, 70)` | na południe | na wschód | s od −60 do 60, t od −5,5 do 5,5; osie torów z OSM: t = ±7,5 |
+| M1 | `lineFrame(98.6, -453.9, 70)` | na południe | na wschód | s od −60,15 do 60,15, t od −5,8 do 5,8; osie torów t = ±7,28 |
 | M2 | `lineFrame(207.3, -390.3, -18.4)` | na wschód | na północ | s od −60,45 do 60,45, t od −6 do 6 |
 
 - **Siatki:** `new Mesh3(rama)`, `new Prints(rama)`, `stationMaterial(rama)`. Wszystkie stacje dzielą jeden program shadera.
@@ -140,12 +140,31 @@ Rama to układ `s` (wzdłuż torów) i `t` (w bok). Tworzy ją `lineFrame(x, z, 
 
 Sprawdza to `scripts/swieto-test.mjs` (w `npm run test:metro`): każde wejście w dół i w górę w trzech torach, stopnie dla deski, droga z każdego wejścia do środka hali, bramki, windy i losowe błądzenie.
 
+### Peron M1 (`M1P`, `DESC`, `M1RUNS`, `M1COLS` w `swieto-plan.js`, rysunek w `swieto-m1.js`)
+
+To wzór dla peronu M2:
+
+- **Kawałki peronu mają `m1: true`**, żeby `swieto-build.js` ich nie rysował. Peron M2 potrzebuje własnego znacznika i takich samych wyjątków w dwóch pętlach tego pliku.
+- **Tunel schodów** (`DESC`): biegi mają `walls: false`, a ściany i balustrady są zwykłymi bryłami. Kawałki peronu omijają tunel, dlatego peron składa się z siedmiu części.
+- **Krawędź peronu** jest ścianą kolizji, jak na stacji Centrum. Na tory nie da się wejść.
+- **Tor:** oś leży w odległości połowy peronu + 0,14 m szczeliny + 1,34 m połowy wagonu. Przesunięcia `shift` są zgrane ze stacją Centrum: pociąg do Kabat jest tu 90 s wcześniej, a do Młocin 90 s później.
+- **Widoczność:** cały peron to osobna grupa w `swieto-view.js`, włączana pod ziemią przy schodach lub na peronie.
+- **Szyb windy** ma `shaft: -2.6`, czyli głębokość, do której sięga w nim światło dnia. To musi być liczba, inaczej na posadzce pod windą pojawi się plama słońca.
+
+**Różnice wobec źródeł:** peron ma szerokość 11,6 m z Wikipedii, bo w OSM jest 11,0 m. Tory stoją 22 cm bliżej niż w OSM, żeby nie było szpary przy pociągu.
+
+**Przyjęte bez źródła:** słupy co 6 m, dwoje schodów ruchomych na każdym końcu, układ schodów w tunelu, płytki na ścianach czołowych bez schodkowego wzoru zieleni i błękitu, miejsca plakatów i ławek.
+
+**Brakuje:** podróżnych na peronie (trasy `metro-routes.js` są tylko dla stacji Centrum), dźwięku pociągów (`src/audio.js` zna tylko `current.sim`) i samego przejścia do M2, na które wskazują strzałki.
+
+**Gotowe modele:** pobrany model schodów ruchomych (Sergey Burov, CC BY 4.0) ma ok. 63 tys. trójkątów na sztukę i nie wszedł do gry. Użyte są schody, balustrady i pociągi ze stacji Centrum, bo już się ruszają i są lekkie.
+
 ## Podział budowy
 
 1. **Rama i symulacja dla wielu stacji: gotowe.** Stacja Centrum po zmianie jest identyczna co do wierzchołka i ruchu.
 2. **Antresola i 9 wejść: gotowe.** Posadzki, ściany, schody, windy, bramki, lokale, kolizje, otwory w ziemi, światło.
 3. **Peron M2 i zejścia.** Sufit, słupy, ściany z własnym pasem liter, prześwietlone tunele, pociągi M2.
-4. **Peron M1.** Zieleń, granat, wrzos, kratownice, pociągi M1.
+4. **Peron M1: gotowy.** Zieleń, granat, wrzos, kratownice, pociągi M1.
 5. **Łącznik M1–M2 i winda.**
 6. **Podróżni, bramki, tablice, lokale, dźwięk i komunikaty.** Trasy obu linii i przesiadki.
 7. **Testy i wydajność.** Podziemia rysują się tylko pod ziemią, a z obu stacji naraz tylko ta, przy której jest gracz.
