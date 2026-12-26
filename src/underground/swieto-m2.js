@@ -37,7 +37,7 @@ export function buildM2() {
   for (const k of [-1, 1]) {
     const S = (a, b) => (k > 0 ? [a, b] : [-b, -a]), strip = (a, b, col, kind, z = 0) => m.slab(-E, E, ...S(a, b), B, col, kind, z);
     strip(W - 0.1, W, c.edge, K.plain); strip(W - 0.75, W - 0.1, c.floor, K.granite, 0.45); strip(W - 0.85, W - 0.75, c.edge, K.plain); strip(W - 1.35, W - 0.85, 0xa9a69e, K.dots);
-    m.wallS(k * W, -E, E, B - 0.25, B, k, 0xc9c7c0, K.concrete); m.slab(-E, E, ...S(W - 0.4, W), B - 0.25, c.concrete, K.plain, 0, -1); m.wallS(k * (W - 0.4), -E, E, BED, B - 0.25, k, 0x35302b, K.concrete); m.slab(-E, E, ...S(W - 0.4, ZW), BED, c.bed, K.bed);
+    m.wallS(k * W, -E, E, B - 0.25, B, k, 0xc9c7c0, K.concrete); m.slab(-E, E, ...S(W - 0.4, W), B - 0.25, c.concrete, K.plain, 0, -1); m.wallS(k * (W - 0.4), -E, E, BED, B - 0.25, k, 0x35302b, K.concrete); m.slab(-E, E, ...S(W - 0.4, ZW), BED, c.bed, K.bed, T);
     for (const d of [-0.72, 0.72]) { m.box(-E, E, k * T + d - 0.035, k * T + d + 0.035, BED + 0.12, R, c.rail, K.steel); m.box(-E, E, k * T + d - 0.17, k * T + d + 0.17, BED, BED + 0.12, 0x4a4742, K.ribs, 1); }
     m.box(-E, E, ...S(ZW - 0.42, ZW - 0.2), R + 0.1, R + 0.42, c.edge, K.plain, 0, { bottom: true });
     // Ściana zatorowa: pomarańczowe panele z emalii, na nich pas liter i tabliczki z nazwą.

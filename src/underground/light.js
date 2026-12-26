@@ -15,6 +15,7 @@ const shared = (o) => { o.clone = function () { return this; }; return o; };
 const tex = (fmt, n) => { const t = shared(new THREE.DataTexture(new Uint8Array(W * H * n), W, H, fmt)); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
 export const under = {
   kwLit4: { value: tex(THREE.RGBAFormat, 4) },  // natężenie z opraw na poziomach z ZONES
+  kwRefl: { value: tex(THREE.RGBAFormat, 4) },  // te same oprawy, ale wąsko: odbicia świetlówek w posadzce i kaflach
   kwHole: { value: tex(THREE.RGFormat, 2) },    // r: odległość od brzegu otworu (wewnątrz > 0,5), g: głębokość jego dna
   kwUBox: { value: shared(new THREE.Vector4(AREA.x, AREA.z, AREA.w, AREA.h)) },
   kwUBox2: { value: shared(new THREE.Vector4(...AREA2.o, AREA2.c, AREA2.s)) }, kwUSize: { value: shared(new THREE.Vector4(AREA2.w, AREA2.h, RES / W, RES / H)) },
@@ -22,7 +23,7 @@ export const under = {
   kwUCol: { value: shared(new THREE.Vector4(1.0, 0.97, 0.90, 3.8)) }, // barwa opraw, w = natężenie
 };
 export const UNDER_GLSL = `
-uniform sampler2D kwLit4, kwHole; uniform vec4 kwUBox, kwUBox2, kwUBox3, kwUSize, kwUCol;
+uniform sampler2D kwLit4, kwHole, kwRefl; uniform vec4 kwUBox, kwUBox2, kwUBox3, kwUSize, kwUCol;
 bool kwInBox(vec2 q, vec2 size){ return all(greaterThan(q, vec2(0.))) && all(lessThan(q, size)); }
 vec2 kwHall(vec2 p){ p -= kwUBox2.xy; return vec2(dot(p, kwUBox2.zw), dot(p, vec2(-kwUBox2.w, kwUBox2.z))); } // osie dworca
 bool kwBelow(vec3 p){ return p.y < -0.06 && (kwInBox(p.xz - kwUBox.xy, kwUBox.zw) || kwInBox(kwHall(p.xz), kwUSize.xy) || kwInBox(p.xz - kwUBox3.xy, kwUBox3.zw)); }
@@ -30,10 +31,13 @@ vec2 kwUv(vec2 p){ vec2 q = p - kwUBox.xy; if (!kwInBox(q, kwUBox.zw)) { vec2 r 
 float kwRim(vec2 q, out float deep){ vec2 h = textureLod(kwHole, kwUv(q), 0.).rg; deep = h.g * -16.; return (h.r - 0.5) * 12.; }
 // Słońce: promień musi przejść przez otwór w ziemi. Zejście w Dworcu jest pod dachem hali, więc słońca nie ma.
 float kwShaft(vec3 p, vec3 sun){ if (p.x < kwUBox.x) return 0.; float deep, k = -p.y / max(sun.y, 0.05), d = kwRim(p.xz + sun.xz * k, deep); return smoothstep(-0.05, 0.1, d) * step(deep - 0.4, p.y); }
+float kwLevel(vec4 s, vec3 p){ return p.x < kwUBox.x ? mix(s.y, s.x, smoothstep(-4.6, -4.1, p.y)) : p.z < kwUBox.y ? mix(mix(mix(s.w, s.z, smoothstep(-17.6, -17.1, p.y)), s.y, smoothstep(-12.6, -12.1, p.y)), s.x, smoothstep(-7.6, -7.1, p.y)) : mix(mix(mix(s.w, s.z, smoothstep(-11.5, -10.95, p.y)), s.y, smoothstep(-8., -7.4, p.y)), s.x, smoothstep(-4.7, -4.1, p.y)); } // kanał mapy dla poziomu, na którym leży punkt
+// Odbicie opraw: promień trafia w płaszczyznę sufitu h metrów wyżej. Bez rysowania sceny drugi raz.
+float kwMirror(vec3 p, vec3 r, float h){ if (r.y < 0.03) return 0.; float d = h / r.y; return kwLevel(textureLod(kwRefl, kwUv(p.xz + r.xz * min(d, 26.)), 0.), p) * smoothstep(26., 12., d); }
 vec3 kwDeep(vec3 p, vec3 n, vec3 sky){
   float deep, d = kwRim(p.xz + n.xz * 0.6, deep), h = max(-p.y, 0.3), o = d > 5.8 ? 1. : clamp((0.5 + 0.5 * d / sqrt(d * d + h * h * 0.6)) * smoothstep(-5.9, -3., d), 0., 1.) * smoothstep(deep - 2.5, deep - 0.4, p.y);
   o = mix(o, 1., smoothstep(-0.7, -0.06, p.y) * step(-0.3, d)); kwSky *= o;
-  vec4 s = textureLod(kwLit4, kwUv(p.xz + n.xz * 0.4), 0.) * 4.; float e = p.x < kwUBox.x ? mix(s.y, s.x, smoothstep(-4.6, -4.1, p.y)) : p.z < kwUBox.y ? mix(mix(mix(s.w, s.z, smoothstep(-17.6, -17.1, p.y)), s.y, smoothstep(-12.6, -12.1, p.y)), s.x, smoothstep(-7.6, -7.1, p.y)) : mix(mix(mix(s.w, s.z, smoothstep(-11.5, -10.95, p.y)), s.y, smoothstep(-8., -7.4, p.y)), s.x, smoothstep(-4.7, -4.1, p.y));
+  vec4 s = textureLod(kwLit4, kwUv(p.xz + n.xz * 0.4), 0.) * 4.; float e = kwLevel(s, p);
   if (n.y < -0.5) return sky * o + kwUCol.rgb * kwUCol.w * (min(e * clamp(e * 4.4, 0.45, 1.7), max(0.56, e)) + 0.06); // sufit: jasna smuga wzdłuż opraw i ciemniej między rzędami, reszta to światło odbite od posadzki
   float up = n.y > 0.5 ? 1. : 0.80;
   return sky * o + kwUCol.rgb * kwUCol.w * (e * up + 0.10);
@@ -44,13 +48,13 @@ const slice = (floors, y) => { let b = 0; floors.forEach((f, i) => { if (Math.ab
 export function bakeLight() { for (const _ of bakeSteps()); }
 // To samo w krokach; mapa trafia na kartę dopiero na końcu.
 export function* bakeSteps() {
-  const { levels, lamps } = underground(), lit = new Float32Array(W * H * 4), hole = under.kwHole.value.image.data, best = new Float32Array(W * H).fill(-6);
+  const { levels, lamps } = underground(), lit = new Float32Array(W * H * 4), refl = under.kwRefl.value.image.data.fill(0), hole = under.kwHole.value.image.data, best = new Float32Array(W * H).fill(-6);
   for (const [x, y, z, w = 1] of lamps) {
-    yield; const A = ZONES.find((q) => within(q, x, z)); if (!A) continue;
-    const p = levels.piece(x, y - 0.6, z), f = p ? p.floorAt(x, z) : y - 2.7, s = slice(A.floors, f), h = Math.max(1.6, y - f), R = 11, [X, Z] = A.to(x, z);
+    yield; const A = ZONES.find((q) => within(q, x, z)); if (!A) continue; // `spot`: w metrze światło skupia się pod oprawą, więc między rzędami jest ciemniej
+    const p = levels.piece(x, y - 0.6, z), f = p ? p.floorAt(x, z) : y - 2.7, s = slice(A.floors, f), h = Math.max(1.6, y - f), R = 11, spot = f < -6 && A !== ZONES[1], [X, Z] = A.to(x, z);
     for (let j = Math.max(0, Math.floor(Z - R * RES)); j < Math.min(A.h, Z + R * RES); j++) for (let i = Math.max(0, Math.floor(X - R * RES)); i < Math.min(A.w, X + R * RES); i++) {
       const r2 = ((i + 0.5 - X) ** 2 + (j + 0.5 - Z) ** 2) / RES / RES, k = 1 - r2 / (R * R); if (k <= 0) continue;
-      lit[((j + A.j0) * W + i) * 4 + s] += (w * k * k * h * 1.5) / (r2 + h * h) ** 1.25;
+      const q = ((j + A.j0) * W + i) * 4 + s; lit[q] += w * k * k * (spot ? (h ** 1.7 * 1.7) / (r2 + h * h) ** 1.6 : (h * 1.5) / (r2 + h * h) ** 1.25); if (r2 < 2.6) refl[q] = Math.min(255, refl[q] + 255 * Math.min(1, w) * Math.exp(-r2 / 0.55));
     }
   }
   const out = under.kwLit4.value.image.data; for (let i = 0; i < out.length; i++) out[i] = Math.min(255, (lit[i] / (1 + lit[i] * 0.12)) * 63.75); // przy wielu oprawach jasność rośnie coraz wolniej
@@ -65,5 +69,5 @@ export function* bakeSteps() {
   // Sąsiednie otwory dają wspólny brzeg: wewnątrz któregokolwiek kawałka brzeg drugiego się nie liczy.
   for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (best[k] > 0 && best[k] < 0.5 && Math.min(best[k - 1], best[k + 1], best[k - W], best[k + W]) > 0) best[k] = 0.5; }
   for (let k = 0; k < W * H; k++) hole[k * 2] = Math.round((best[k] / 12 + 0.5) * 255);
-  under.kwLit4.value.needsUpdate = under.kwHole.value.needsUpdate = true;
+  under.kwLit4.value.needsUpdate = under.kwRefl.value.needsUpdate = under.kwHole.value.needsUpdate = true;
 }
