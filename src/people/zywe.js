@@ -1,10 +1,9 @@
-// Żywa twarz i bezwładność włosów oraz ubrań dla zestawów z setka.js: mruganie, ruch oczu, włosy i brzegi ubrań dochodzące za ciałem z opóźnieniem.
-// Stan liczy procesor raz na klatkę dla osób bliżej niż ZYWE metrów, a rusza wierzchołkami shader setki (`wepnijZycie`). Jedenastka ma własne powieki i oczy w warszawa.js.
+// Żywa twarz i bezwładność włosów oraz ubrań dla mieszkańców z miasto.js: mruganie, ruch oczu, włosy i brzegi ubrań dochodzące za ciałem z opóźnieniem.
+// Stan liczy procesor raz na klatkę dla osób bliżej niż ZYWE metrów, a rusza wierzchołkami shader z miasto.js (`wepnijZycie`).
 
 export const ZYWE = 16; // m
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), r = Math.random;
-// Obrazy oczu w setce; oko patrzy w środek obrazu, a jego przód jest rozłożony równo: 1 m = ok. 33 jednostki UV. Sprawdza scripts/zywe-test.mjs.
-export const OCZY = [1, 7, 12, 18, 23, 27, 32, 37], POWIEKA = [0.829, 0.548]; // POWIEKA: miejsce górnej powieki w obrazie skóry MakeHuman, wspólne dla wszystkich głów
+// Oko patrzy w środek swojego obrazu, a jego przód jest rozłożony równo: 1 m = ok. 33 jednostki UV. Numer obrazu oka i miejsce powieki podaje dla każdej osoby miasto.dat; sprawdza scripts/zywe-test.mjs.
 const KROK_OKA = 0.4; // o tyle UV przesuwa się źrenica przy obrocie o sin = 1
 
 // Oczy wyprzedzają głowę: idą od razu do celu (`gaze` zapisuje go w a.patrzy), a głowa dogania je wolniej. Do tego drobne skoki wzroku i mruganie, częstsze przy dużej zmianie kierunku.
@@ -30,12 +29,11 @@ export function zywe(tabO, tabW, i, a, dt, t) {
   tabO[o] = S.b; tabO[o + 1] = Math.sin(S.x) * KROK_OKA; tabO[o + 2] = Math.sin(S.y) * KROK_OKA; tabO[o + 3] = 1; tabW[o] = S.w * k; tabW[o + 1] = S.z * k; tabW[o + 2] = S.u * k; tabW[o + 3] = S.o * k;
 }
 
-const MASKA = [0, 1].map((k) => OCZY.reduce((m, w) => (w >> 5 === k ? m | (1 << (w & 31)) : m), 0) >>> 0);
-// `wiersz` = pierwszy z dwóch wierszy w tKto. Piąty kolor zestawu w tBarwy: x = numer obrazu skóry, y = czy dół jest spódnicą.
+// `wiersz` = pierwszy z dwóch wierszy w tKto. Stałe dane osoby (tOsoby): 0 = numer obrazu skóry głowy, czy dół jest spódnicą, numer obrazu oka; 1 = miejsce górnej powieki na obrazie skóry; 2 = odcień skóry.
 export function wepnijZycie(vert, wiersz) {
   const a = 'vec3 postac(vec3 p, vec3 n){', b = 'float s = sin(iA.w), c = cos(iA.w); pN'; if (!vert.includes(a) || !vert.includes(b)) throw new Error('żywe: zmienił się shader setki');
-  return vert.replace(a, `varying vec4 vOko;\n  ${a} vOko = vec4(0.);`).replace(b, `{ int slot = int(aMeta.w + .5), ob = int(aMeta.x + .5) - 1; vec4 zest = texelFetch(tBarwy, ivec2(4, int(kto.x + .5)), 0); float h = position.y * 2.;
-      if (slot == 2 && ob >= 0 && ob < 64 && ((ob < 32 ? ${MASKA[0]}u : ${MASKA[1]}u) >> uint(ob & 31) & 1u) == 1u) { vec4 o = texelFetch(tKto, ivec2(k, ${wiersz}), 0); if (o.w > .5) vOko = vec4(mix(.315, .655, min(1., o.x)), o.yz, zest.x + 1.); }
+  return vert.replace(a, `varying vec4 vOko; varying vec2 vPow; varying vec3 vLid;\n  ${a} vOko = vec4(0.); vPow = vec2(0.); vLid = vec3(1.);`).replace(b, `{ int slot = int(aMeta.w + .5), ob = int(aMeta.x + 256. * floor(aMeta.y * .5) + .5) - 1; int kt = int(mod(kto.x + .5, 1000.)); vec4 zest = texelFetch(tOsoby, ivec2(0, kt), 0); float h = position.y * 2.;
+      if (slot == 2 && ob >= 0 && ob == int(zest.z + .5)) { vec4 o = texelFetch(tKto, ivec2(k, ${wiersz}), 0); if (o.w > .5) { vOko = vec4(mix(.315, .655, min(1., o.x)), o.yz, zest.x + 1.); vPow = texelFetch(tOsoby, ivec2(1, kt), 0).xy; vLid = texelFetch(tOsoby, ivec2(2, kt), 0).rgb; } }
       float w = slot == 3 ? smoothstep(1.68, 1.38, h) : slot == 0 ? .55 * smoothstep(1.02, .72, h) : slot == 1 ? zest.y * smoothstep(.98, .42, h) : 0.;
       if (w > .001 && kto.x >= 0.) { vec4 l = texelFetch(tKto, ivec2(k, ${wiersz + 1}), 0); if (slot == 3 && l.w != 0.) { float q = -l.w * w, cy = cos(q), sy = sin(q); p.xz = vec2(p.x * cy + p.z * sy, p.z * cy - p.x * sy); }
         // Tkanina i włosy odchodzą od ciała tylko po stronie, w którą je niesie, więc nic nie wchodzi w skórę.
@@ -43,12 +41,7 @@ export function wepnijZycie(vert, wiersz) {
         float luz = slot == 3 ? smoothstep(.12, .18, length(position.xz) * 2.) : 0.; vec2 g = l.xy * w * (1. + 1.1 * luz); float len = length(g); if (len > 1e-5) p.xz += g * mix(smoothstep(-.35, .6, dot(g / len, normalize(n.xz + vec2(1e-4)))), 1., luz); p.y += l.z * w; } }
     ${b}`);
 }
-export const OKO_GLSL = `varying vec4 vOko;`;
+export const OKO_GLSL = `varying vec4 vOko; varying vec2 vPow; varying vec3 vLid;`;
 // Wstawka do koloru: `t` to już pobrany kolor oka, `gx`, `gy` pochodne UV.
-export const OKO_KOLOR = `if (vOko.w > .5) { float q = vTk.y, e = vOko.x, m = clamp(abs(gx.y) + abs(gy.y), .004, .08); vec3 skora = textureLod(tSetka, vec3(${POWIEKA.map((v) => v.toFixed(3)).join(', ')}, vOko.w - 1.), 1.).rgb; float pow_ = smoothstep(e + m, e - m, q), rzesy = smoothstep(.045 + m, .0, abs(q - e + .015));
+export const OKO_KOLOR = `if (vOko.w > .5) { float q = vTk.y, e = vOko.x, m = clamp(abs(gx.y) + abs(gy.y), .004, .08); vec3 skora = textureLod(tLudzie, vec3(vPow, vOko.w - 1.), 1.).rgb * vLid; float pow_ = smoothstep(e + m, e - m, q), rzesy = smoothstep(.045 + m, .0, abs(q - e + .015));
     t.rgb *= mix(.42, 1., smoothstep(e - .01, e + .17, q)) * mix(.75, 1., smoothstep(.70, .60, q)); t.rgb = mix(t.rgb, skora * mix(.80, .58, smoothstep(e - .22, e, q)), pow_); t.rgb *= 1. - .72 * rzesy; }`;
-// Obraz skóry głowy każdego zestawu: najczęstszy obraz w części `head`, który nie jest okiem.
-export function skoraGlowy(info, meta, idx, z) {
-  const c = z.czesci.find((q) => q.startsWith('head')); if (!c) return -1; const [o, k] = info.czesci[c][2] ?? info.czesci[c][0], ile = new Map(); for (let i = o; i < o + k; i += 3) { const w = meta[idx[i] * 4] - 1; if (w >= 0 && !OCZY.includes(w)) ile.set(w, (ile.get(w) ?? 0) + 1); }
-  let best = -1, n = 0; for (const [w, q] of ile) if (q > n) { n = q; best = w; } return best;
-}

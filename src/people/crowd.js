@@ -16,7 +16,7 @@ import { stylOsoby } from './typy.js';
 import { Dropped } from './upuszczone.js';
 import { gestykuluj, kolej, telefon, ZASIEG, NIESIE } from './gesty.js';
 import { seatLift } from './siedziska.js';
-import { ZOSTAJE } from './setka.js';
+import { Obsada, RZECZY as TRZYMANE } from './obsada.js';
 import { leapPose, startle } from './odskok-widok.js';
 import { WSTAWKI, WPLYW, wstawka, zacznij, zostalo, spotkanie, faza, doWejscia, odstep, SPOTKANIE } from './wstawki.js';
 export { gaze };
@@ -29,7 +29,7 @@ const ease = (k) => k * k * (3 - 2 * k), wrap = (a) => Math.atan2(Math.sin(a), M
 export class People {
   static of(scene) { return (scene.userData.people ??= new People(scene)); }
   constructor(scene) {
-    this.scene = scene; this.roof = Infinity; this.out = null; this.look = lookTexture(); this.free = 0; this.actors = new Set(); this.hooks = []; this.cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: false }; this.time = 0;
+    this.scene = scene; this.roof = Infinity; this.out = null; this.look = lookTexture(); this.free = 0; this.actors = new Set(); this.hooks = []; this.cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: false }; this.time = 0; this.obsada = new Obsada(); this.kto = new Int16Array(MAX_PEOPLE).fill(-1); this.gole = new Uint8Array(MAX_PEOPLE).fill(1); this.miasto = null; // miasto.js, gdy się wczyta; do tego czasu ludzi nie widać
     const near = humanMaterial(clipTexture(), this.look, clipTexture().image.height), far = humanMaterial(clipTexture(), this.look, clipTexture().image.height, true);
     this.sets = [0, 1, 2].map((lod) => [false, true].map((w) => { const m = humanMesh(w, lod, lod === 2 ? far : near, CAP[lod]); scene.add(m); return m; }));
     for (const m of this.sets[0]) m.castShadow = false; for (const m of this.sets[1]) { m.onBeforeShadow = () => { m.geometry.instanceCount = m.own + m.extra; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.own; }; }
@@ -40,9 +40,11 @@ export class People {
   add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
   // Postać z cudzym wierszem wyglądu: pasażerowie dzielą wspólną garderobę i nie zajmują miejsca w teksturze.
   borrow(a) { this.actors.add(a); return a; }
-  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; if (a.paczka) { const slots = new Set(ZOSTAJE.filter((s) => P.slots.has(s))); a.tall = a.skala; a.paczka = slots.size ? 2 : 1; writeLook(this.look, a.row, { slots, look: P.look }); return; } /* jedenastka: nasza sylwetka dorysowuje tylko rzeczy w dłoniach */ writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, gdy się wczyta
-  // Ta sama osoba z innym zestawem rzeczy w dłoniach (`slots`); nowy wygląd z postacie.js zostaje.
-  rzeczy(a, slots) { const stary = a.who, P = { ...stary, slots }; this.nowe?.dalej(stary, P); this.dress(a, P); this.zmiana?.(stary, P); }
+  // Wygląd osoby bierze się z obsady (obsada.js); dawna siatka dorysowuje tylko rzeczy trzymane w dłoniach (`gole` = 1, gdy ich nie ma).
+  dress(a, P, co) { this.ubierz(a.row, P, a, co); a.who = P; a.woman = P.woman; a.tall = P.tall; }
+  ubierz(row, P, a = null, co) { this.kto[row] = this.obsada.obsadz(P, a, co); const slots = new Set(TRZYMANE.filter((s) => P.slots.has(s))); this.gole[row] = slots.size ? 0 : 1; writeLook(this.look, row, { slots, look: P.look }); }
+  // Ta sama osoba z innym zestawem rzeczy w dłoniach (`slots`).
+  rzeczy(a, slots) { const stary = a.who, P = { ...stary, slots }; this.dress(a, P); this.zmiana?.(stary, P); }
   // Rzecz, o której mowa w rozmowie: na ten czas zastępuje to, co osoba miała w prawej dłoni.
   rozmowna(a, t) {
     const co = wDloni(a, t), R = a.naRozmowe; if (R && a.who !== R.who) a.naRozmowe = null; else if (R && R.co !== co) { a.naRozmowe = null; this.rzeczy(a, R.bylo); } if (!co || a.naRozmowe || a.who.slots.has(SLOT[co])) return;
@@ -53,22 +55,20 @@ export class People {
   update() {
     const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; this.dt = dt; const C = this.cam; this.extras.begin(); nagrania().tick(this.gl);
     for (const h of this.hooks) h(dt, t, C);
-    const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array, N = this.nowe, late = N?.wait.size > 0; let g = 0; N?.begin();
+    const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array, N = this.miasto; let g = 0; N?.begin();
     for (const a of this.actors) {
-      if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) { if (late) N.swap(a); continue; } /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
-      if (late && (d > 90 || (C.ready && C.flat > 0.75 && dx * C.fx + dz * C.fz < -2))) N.swap(a); if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) { if (late) N.swap(a); continue; } } // poza kadrem (z zapasem na cień)
-      a.d = d; if (a.talk?.trzyma || a.naRozmowe || a.play?.daj) this.rozmowna(a, t); const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ const V = a.dodge?.view /* w odskoku stałej postaci a.x to miejsce ciała, a siatka ma inny początek */, face = (a.talk || a.open || a.smile || a.brow) && d < 40 && mouth(a, dt, t); // usta i mimika rozmówcy
-      if (d < PALCE) { if (N?.setka?.nr[a.row] >= 0 || this.jedenastka?.map.has(a)) palce(a, dt, { CLIPS, NIESIE, d, t, wiersze: true }); } else if (a.palce) a.palce = null; // palce mają tylko nowe postacie
-      const X11 = this.jedenastka; if (X11 && X11.take(a, d, V)) { if (a.paczka > 1) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, false); } continue; } /* postać z paczki rysuje się sama, razem z plamami pod stopami */
-      const sto = N?.setka?.take(a, l), own = sto ?? N?.take(a, l); if (own) { const i = own.n++; this.put(own, i, a, V, face); if (!sto) N.lips(a, own, i, dt); if (l === 0) l = 1; } // siatka z postacie.js; nasza dorysowuje tylko rzeczy noszone
-      if (!own || !N.bare[a.row]) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, face); }
-      if (d < 34 && g < 256 && !a.inside && !a.lean) { gA[g * 4] = V ? V[0] : a.x; gA[g * 4 + 1] = a.y; gA[g * 4 + 2] = V ? V[1] : a.z; gA[g * 4 + 3] = a.ang; gB[g * 4] = a.rowA; gB[g * 4 + 1] = a.rowB; gB[g * 4 + 2] = a.mix; gB[g * 4 + 3] = sto ? -a.tall : a.tall; g++; } // plamy pod stopami
+      if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) { a.widac = false; continue; } /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
+      a.d = d; if (d > 260 * far) { a.widac = false; continue; } if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) { a.widac = false; continue; } } // poza kadrem (z zapasem na cień)
+      a.widac = true; if (!N) continue; if (a.talk?.trzyma || a.naRozmowe || a.play?.daj) this.rozmowna(a, t); const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ const V = a.dodge?.view /* w odskoku stałej postaci a.x to miejsce ciała, a siatka ma inny początek */, face = (a.talk || a.open || a.smile || a.brow) && d < 40 && mouth(a, dt, t); // usta i mimika rozmówcy
+      if (d < PALCE) palce(a, dt, { CLIPS, NIESIE, d, t, wiersze: true }); else if (a.palce) a.palce = null;
+      const own = N.take(a, this.kto[a.row]); if (own) this.put(own, own.n++, a, V, face); if (!this.gole[a.row]) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, false); }
+      if (d < 34 && g < 256 && !a.inside && !a.lean) { gA[g * 4] = V ? V[0] : a.x; gA[g * 4 + 1] = a.y; gA[g * 4 + 2] = V ? V[1] : a.z; gA[g * 4 + 3] = a.ang; gB[g * 4] = a.rowA; gB[g * 4 + 1] = a.rowB; gB[g * 4 + 2] = a.mix; gB[g * 4 + 3] = -a.tall; g++; } // plamy pod stopami
     }
     // Cień z bliska rzuca siatka średnia: ma ósmą część wierzchołków, a w mapie cieni wygląda tak samo.
     for (const w of [0, 1]) { const a = this.sets[0][w], m = this.sets[1][w], k = Math.min(n[0][w], CAP[1] - n[1][w]), o = n[1][w]; m.extra = k; for (const b of ['iA', 'iB', 'iId', 'iFx', 'iTurn', 'iUp']) { const z = a[b].itemSize; m[b].array.set(a[b].array.subarray(0, k * z), o * z); } }
     G.geometry.instanceCount = g; G.visible = g > 0; if (g) for (const b of [G.iA, G.iB]) { b.clearUpdateRanges(); b.addUpdateRange(0, g * 4); b.needsUpdate = true; }
     this.count = n; this.sets.forEach((s, l) => s.forEach((m, w) => { const all = n[l][w] + (m.extra ?? 0); m.geometry.instanceCount = m.own = n[l][w]; m.visible = all > 0 || (l === 2 && w === 0); if (!all) return; for (const b of [m.iA, m.iB, m.iId, m.iFx, m.iTurn, m.iUp]) { b.clearUpdateRanges(); b.addUpdateRange(0, all * b.itemSize); b.needsUpdate = true; } }));
-    N?.end(); this.jedenastka?.stopy.end(); this.extras.end();
+    N?.end(); this.extras.end();
   }
   // Jedna osoba w buforach siatki.
   put(m, i, a, V, face) {
@@ -122,7 +122,7 @@ export class Crowd {
       const luzem = solo && typ && !opt.with.length, los = hash(s, 43); let torby = false; // rekwizyty typów: tylko dla idących bez niczego w rękach
       if (luzem && typ === 2 && los < 0.65) { opt.with = [los < 0.35 ? 'mat' : 'ballbag']; opt.without = ['tote', 'backpack', 'cross']; } else if (luzem && typ === 4 && los < 0.4 && clip !== 'walkPocket') opt.with = ['keys'];
       else if (typ === 5 && (solo || (role === 'pair' && !p.hold)) && !opt.with.length && los < 0.6 && SPIS.has('pBagsW')) { torby = true; opt.with = ['vegL', 'vegR']; opt.without = ['tote', 'backpack', 'cross', 'phone', 'cup', 'ice', 'glass']; clip = 'walkSack'; }
-      a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt)); a.style = null; p.carry = clip === 'walkPhone' ? 'phone' : clip === 'walkCup' ? 'cup' : null;
+      a.clip = clip; { const q = hash(s, 17); a.calm = a.rest = CALM[clip] ?? (['walkCup', 'walkSack', 'hands', 'walkTalk'].includes(clip) || old ? 'idle' : q < 0.2 ? 'hip' : q < 0.4 ? 'wait' : q < 0.52 ? 'crossed' : 'idle'); } a.grip = GRIP[clip] ?? 0; this.pool.dress(a, person(hash(s, 9), opt)); a.style = null; if (clip === 'walkBag' && !a.who.slots.has(SLOT.tote)) a.clip = clip = w ? 'walkW' : 'walkM'; /* z ręką na torbie idzie tylko ten, kto ma torbę */ p.carry = clip === 'walkPhone' ? 'phone' : clip === 'walkCup' ? 'cup' : null;
       const nogi = (b, seed, nies) => { const w = CALE[nies] && SPIS.has(CALE[nies]) ? CALE[nies] : wantOf(styleOf(hash(seed, 36), { woman: !!b.who.woman, age: b.who.age, old, pace: p.pace, bag: true, nagrane: true }), b.who.woman); if (w) { b.want = w; b.nies = w === CALE[nies] ? null : nies; } };
       const manner = (b, seed, own, not = null) => { const k = b.who.slots, st = styleOf(seed, { woman: !!b.who.woman, age: own ? p.age : b.who.age, old, pace: p.pace, pack: k.has(SLOT.backpack), bag: k.has(SLOT.tote) || k.has(SLOT.cross), dressy: k.has(SLOT.dress) || k.has(SLOT.skirt) || k.has(SLOT.jacket), not }); b.clip = clipOf(st, b.who.woman); b.want = wantOf(st, b.who.woman); b.style = st; if (SZELKI[st]) nogi(b, seed, SZELKI[st]); b.postoj = postoj(seed, { woman: !!b.who.woman, old, age: own ? p.age : b.who.age, bag: k.has(SLOT.backpack) || k.has(SLOT.tote) || k.has(SLOT.cross) }, b.want); };
       if (['old', 'brisk', 'stroll', 'walkW', 'walkM', 'walkTalk', 'walkPocket'].includes(a.clip)) manner(a, s, true); else if (RZECZY.includes(clip)) nogi(a, s, clip); else if (clip === 'hands') nogi(a, s, role === 'kid' ? 'zaDziecko' : 'zaPrawa'); if (solo && typ === 8 && a.clip === 'walkPhone' && SPIS.has('pSelfW')) { a.want = 'pSelfW'; a.nies = null; a.postoj = 'pSelfS'; } if (solo && typ === 6 && !p.carry && !a.grip && !/walkCall|walkBag/.test(clip) && hash(s, 42) < 0.3 && SPIS.has('pLapW')) a.want = 'pLapW'; if (torby) { a.nies = null; a.want = SPIS.has('wSiatki') ? 'wSiatki' : 'pBagsW'; a.postoj = 'pBagsS'; } else if (opt.with.includes('keys')) a.want = a.postoj = null; /* klucze w dłoni, nie w kieszeni */ Object.assign(a, traits(s, a.style)); if (a.style === 'plecak' || a.style === 'turysta') a.grip = 0;

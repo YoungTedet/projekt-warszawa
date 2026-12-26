@@ -84,7 +84,7 @@ export class Typy {
   }
   // „Chodźmy bliżej”: przeciska się przez słuchaczy bokiem z przepraszającym gestem, staje za bardzo wysokim i próbuje coś zobaczyć, w końcu wraca.
   ziomekStart(s) {
-    const P = s.P, W = P.wysoki; if (!s.osoby) { const a = this.pool.add(AKTOR(P.seed)), w = this.pool.add(AKTOR(0.77)), wysoki = person(0.77, { typ: 9, kto: 'wysoki', age: 0.36, woman: false, without: [...BEZ, 'hat'] }); wysoki.tall = 1.125; /* 198 cm */ this.pool.dress(a, person(P.seed, { typ: 9, age: 0.34, woman: false, style: 'bald', without: [...BEZ, 'cap', 'hat'] })); this.pool.dress(w, wysoki); s.osoby = [a, w]; s.a = a; }
+    const P = s.P, W = P.wysoki; if (!s.osoby) { const a = this.pool.add(AKTOR(P.seed)), w = this.pool.add(AKTOR(0.77)), wysoki = person(0.77, { typ: 9, kto: 'wysoki', age: 0.36, woman: false, without: [...BEZ, 'hat'] }); wysoki.miara = [1.125, 1.125]; /* 198 cm */ this.pool.dress(a, person(P.seed, { typ: 9, age: 0.34, woman: false, style: 'bald', without: [...BEZ, 'cap', 'hat'] })); this.pool.dress(w, wysoki); s.osoby = [a, w]; s.a = a; }
     const [a, w] = s.osoby; Object.assign(w, { live: true, x: W.x, z: W.z, px: W.x, pz: W.z, y: P.y, ang: P.ang, rest: 'crossed', clip: 'walkM', k: 1, przed: null }); [a.x, a.z] = P.droga[0]; Object.assign(a, { live: true, px: a.x, pz: a.z, y: P.y, ang: Math.atan2(P.droga[1][1] - a.z, P.droga[1][0] - a.x), rest: 'idle', clip: 'pSqz', pace: 1, gait: 2, speed: 0, v: 0, bok: 0, k: 1, przed: null }); Object.assign(s, { live: true, krok: 0, t: 0, trasa: P.droga.slice(1) });
   }
   ziomek(s, dt, t) {

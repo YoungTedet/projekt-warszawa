@@ -12,7 +12,7 @@ const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + 17.3) * 
 
 // Wspólna garderoba: część bez bagażu (siedzący), część z plecakami (stojący). Wzrost dobrany tak, żeby głowa nie sięgała dachu.
 let folk; const wardrobe = () => (folk ??= Array.from({ length: LOOKS }, (_, i) => {
-  const stand = i >= 78, P = person((i * 0.6180339 + 0.137) % 1, { woman: i % 2 === 1, age: 0.24 + ((i * 0.381966) % 1) * (stand ? 0.45 : 0.62), without: stand ? ['tote', 'cross', 'hat'] : ['tote', 'cross', 'hat', 'backpack', 'phones'] }); P.tall = Math.min(stand ? 1.06 : 1, Math.max(0.9, P.tall)); return P;
+  const stand = i >= 78, P = person((i * 0.6180339 + 0.137) % 1, { woman: i % 2 === 1, age: 0.24 + ((i * 0.381966) % 1) * (stand ? 0.45 : 0.62), without: stand ? ['tote', 'cross', 'hat'] : ['tote', 'cross', 'hat', 'backpack', 'phones'] }); P.miara = [0.9, stand ? 1.06 : 1]; return P;
 }));
 const SIT = 78, sitter = (h) => Math.floor(h * SIT), stander = (h) => SIT + Math.floor(h * (LOOKS - SIT));
 
@@ -58,7 +58,7 @@ export class Crew {
     this.pool = People.of(scene); this.pool.crew = this; this.rows = []; this.lists = new Map(); this.n = 0;
     this.actors = Array.from({ length: size }, () => this.pool.borrow({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, row: 0, inside: 1 }));
   }
-  look(i) { return (this.rows[i] ??= (() => { const row = this.pool.free++; writeLook(this.pool.look, row, wardrobe()[i]); return row; })()); }
+  look(i) { return (this.rows[i] ??= (() => { const row = this.pool.free++; this.pool.ubierz(row, wardrobe()[i]); return row; })()); }
   // Załoga pojazdu; liczona raz i zapisywana do tekstury dla dalszych planów.
   list(kind, seed, make) { const k = `${kind}${seed}`; let l = this.lists.get(k); if (!l) { const r = make(); l = r.people ?? r; if (r.seats) { l.sort((a, b) => (b.driver ? 1 : 0) - (a.driver ? 1 : 0) || hash(seed, a.slot) - hash(seed, b.slot)); l.seats = [...r.seats.keys()].map((s) => [s, false]); } paint(kind, seed, l, l.seats); this.lists.set(k, l); } return l; }
   // Widoczna liczba pasażerów członu: pierwszych n z listy (kierowca zawsze). Bez zmian nic nie kosztuje.
@@ -85,7 +85,7 @@ export class Riders {
       const h = (k) => hash(b.seed * 97, k), courier = !b.scooter && h(1) < 0.22, helmet = h(2) < (b.scooter ? 0.22 : 0.58), woman = !courier && h(3) < 0.42, age = 0.24 + h(4) * (b.scooter ? 0.2 : 0.42);
       const fit = woman ? ['jeans', 'shorts', 'tankshorts', 'tankjeans'][Math.floor(h(5) * 4)] : ['shorts', 'jeans', 'shorts', 'shirt', 'polo', 'shirtshorts'][Math.floor(h(5) * 6)];
       const P = person(h(6), { woman, age, fit, ...(courier ? { bag: COURIER[Math.floor(h(7) * 4)], top: COURIER[Math.floor(h(7) * 4)] } : {}), ...(helmet ? { cap: SHELL[Math.floor(h(8) * 6)] } : {}), with: [...(helmet ? ['helmet'] : []), ...(courier ? ['box'] : h(9) < 0.4 ? ['backpack'] : [])], without: ['tote', 'cross', 'hat', 'phones', ...(h(9) < 0.4 ? [] : ['backpack'])] });
-      P.tall = Math.min(1.07, Math.max(0.92, P.tall)); const a = this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 1, grip: 4, lean: 0, shift: h(10) }); this.pool.dress(a, P); a.b = b; b.size = P.tall; return a;
+      P.miara = [0.92, 1.07]; const a = this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 1, grip: 4, lean: 0, shift: h(10) }); this.pool.dress(a, P, { rower: !b.scooter }); a.b = b; b.size = P.tall; return a;
     });
   }
   // Pozycja, korba i przechył wprost z symulacji, więc stopy trzymają się pedałów.
