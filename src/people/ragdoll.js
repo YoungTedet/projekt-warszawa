@@ -120,6 +120,16 @@ export class Ragdoll {
   stan() { return { q: KOSC.map((i) => [...this.b[i].q]), hip: this.punkt(0, [0, J.hipY, 0]) }; }
 }
 
+// Dwa bezwładne ciała nie leżą jedno w drugim: rozsuwa tułowia, głowy i uda (sama poprawka położenia, bez dodawania pędu). Woła się raz na klatkę.
+const GRUBE = [[0, [0, 0.95, 0], 0.17], [2, [0, 1.28, 0], 0.19], [3, [0, 1.6, 0], 0.12], [8, [0, 0.7, -HZ], 0.09], [9, [0, 0.7, HZ], 0.09]];
+export function rozsun(A, C) {
+  if (Math.abs(A.b[0].x[0] - C.b[0].x[0]) > 2.2 || Math.abs(A.b[0].x[2] - C.b[0].x[2]) > 2.2) return;
+  for (const [i, p, r] of GRUBE) for (const [j, q, u] of GRUBE) {
+    const a = A.punkt(i, p), c = C.punkt(j, q), d = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], l = len(d), R = r * A.s + u * C.s; if (l >= R || l < 1e-4) continue; const n = d.map((v) => v / l), k = Math.min(0.03, (R - l) * 0.4), P = A.b[i], Q = C.b[j];
+    C.pull(null, null, Q, C.ramie(Q, q), n.map((v) => v * k)); A.pull(null, null, P, A.ramie(P, p), n.map((v) => -v * k)); const w = dot(Q.v, n) - dot(P.v, n); if (w < 0) for (let m = 0; m < 3; m++) { Q.v[m] -= n[m] * w * 0.4; P.v[m] += n[m] * w * 0.4; }
+  }
+}
+
 // Kość: rodzic i miejsce stawu, żeby z samych obrotów złożyć całe ciało bez rozciągania.
 const STAW = [[-1, [0, J.hipY, 0]], [0, [0, J.spineY, 0]], [1, [0, J.chestY, 0]], [2, [0, J.neckY, 0]], ...[-SH, SH].map((z) => [2, [0, J.shoulderY, z]]), ...[-SH, SH].map((z, i) => [4 + i, [0, J.elbowY, z]]), ...[-SH, SH].map((z, i) => [6 + i, [0, J.wristY, z]]), ...[-HZ, HZ].map((z) => [0, [0, J.hipY, z]]), ...[-HZ, HZ].map((z, i) => [10 + i, [0, J.kneeY, z]]), ...[-HZ, HZ].map((z, i) => [12 + i, [0, J.ankleY, z]])];
 // Obroty i biodra ze świata (stan) → 16 macierzy 3×4 w układzie postaci stojącej w `root`.

@@ -15,6 +15,7 @@ import { BOARDS } from '../traffic/lines.js';
 
 export { years };
 export const VOICES = 9, REST = { chorus: 4, side: 3, phone: 60, talk: [8, 20], group: [5, 12], lull: 2.5, again: 300, apart: 80, react: 14, back: 900, chance: 0.65, second: 0.3, same: 900, soon: 210, hear: 14, notice: 150, tannoy: 9, shout: 0.5, echo: 14, praise: 4 }; // najwięcej głosów naraz; chorus = tyle rozmów toczy się naraz wokół gracza (wyraźna jest najbliższa, reszta cicho w tle), side = tyle metrów dzieli dwie rozmawiające grupy, phone = po tylu sekundach ta sama osoba dzwoni znowu; przerwy w sekundach; group = przerwa jednej grupy, lull = cisza między rozmowami różnych grup, again i apart = gdy wszystkie pasujące już padły, wraca najdawniejsza, po tylu sekundach i co najmniej tyle metrów dalej; same = najwcześniejsza powtórka; soon = najwcześniejsza powtórka tam, gdzie nic innego nie pasuje; chance = jak często ktoś komentuje glebę, second = jak często odzywa się druga osoba; shout = cisza po okrzyku, echo = najwcześniejsza powtórka tego samego okrzyku, praise = tyle po triku młodzi chwalą; back = tak długo przerwana rozmowa czeka na powrót gracza
+const PADA = [7, 1, 3], ZLY = [2, 3, 5, 6, 4, 1]; // okrzyk w chwili potrącenia i to, co człowiek woła, gdy już wstanie
 const PRAISE = 8; // „O, ładnie!”: tylko młodzi i tylko tuż po triku
 const clamp = (v) => Math.max(0, Math.min(1, v)), beyond = (v, a, b) => Math.max(0, a - v, v - b);
 // Świadek widzi gracza, gdy jest przed nim (150° w bok od kierunku patrzenia włącznie z ruchem głowy).
@@ -26,7 +27,7 @@ export function metroK(me) { if (me.y > -6) return 0; const [s, t] = ST(me.x, me
 export function stationK(me) { const [u, v] = toLocal(me.x, me.z); if (me.y < -2.5) return clamp(1 - Math.hypot(beyond(u, U0, U1), beyond(v, -42, 42)) / 30); return me.y > 9 ? 0 : 0.6 * clamp(1 - Math.hypot(beyond(u, -37, 33.7), beyond(v, -25, 25)) / 10); }
 
 // Usta (źródło głosu) i głowa (dymek: `top` = tuż nad włosami); siedzący jest niżej.
-const low = (a) => (/^sit/.test(a.clip ?? '') ? 0.43 : 0), mouthOf = (a) => ({ x: a.x, y: a.y + (1.55 - low(a)) * (a.tall ?? 1), z: a.z, reach: 24 });
+const low = (a) => (a.wiotko ? 1.2 : /^sit/.test(a.clip ?? '') ? 0.43 : 0), mouthOf = (a) => ({ x: a.x, y: a.y + (1.55 - low(a)) * (a.tall ?? 1), z: a.z, reach: 24 });
 const head = (a) => { const y = a.y + (1.62 - low(a)) * (a.tall ?? 1); return { x: a.x, y, z: a.z, top: y + 0.26 }; };
 export class Lektor {
   constructor({ play, has, rand = Math.random, memory = null, month = new Date().getMonth() + 1 }) { this.month = month; this.metroAt = [0, 0]; this.play = play; this.has = has; this.rand = rand; this.t = 0; this.tick = 0; this.queue = []; this.live = []; this.said = new Map((memory?.ages() ?? []).map(([id, s]) => [id, -s])); this.memory = memory; this.final = memory?.last?.(); this.stand = new Map(); this.seen = new Map(); this.free = {}; this.calm = 6; this.react = 0; this.old = null; this.bags = new Map(); this.pairs = new Set(); this.held = new Map(); this.leaps = new WeakSet(); this.wiec = new Wiec(this); this.where = new Map(); this.lull = 0; this.front = null; this.next = 0; this.duos = new WeakMap(); this.calls = new WeakMap(); this.cried = -9; this.nice = -99; this.mild = false; }
@@ -124,7 +125,7 @@ export class Lektor {
     let what = null; const me = e.me, near = () => { const out = []; for (const a of e.actors) if (a.live && a.who && !a.inside && Math.abs(a.y - me.y) < 3 && dist(a, me) < 16) out.push(a); return out.sort((a, b) => dist(a, me) - dist(b, me)); };
     const falls = e.falls ?? this.falls, fell = this.falls !== undefined && falls > this.falls; this.falls = falls;
     if (fell || (e.falls === undefined && now?.bail && was && !was.bail)) what = 'gleba'; else if (now && was) { if (now.score - was.score >= 150) what = 'trik'; }
-    if (now && was && now.score - was.score >= 40) this.nice = this.t; if (e.actors) this.cry(e);
+    if (now && was && now.score - was.score >= 40) this.nice = this.t; if (e.actors) { this.wscieka(e); this.cry(e); }
     const live = [...this.live, ...this.queue].filter((q) => q.scene);
     if (what && this.react <= 0 && this.witness(what, near())) { this.react = REST.react; return; }
     this.front = live.length > 1 ? live.reduce((p, q) => (gap(q, me) < gap(p, me) ? q : p)) : null; // wyraźna jest tylko najbliższa rozmowa
@@ -197,6 +198,20 @@ export class Lektor {
       const p = this.where.get(id); if (p && dist(p, me) > 30) continue; const c = this.again(h), d = c ? dist(c[0], me) : 99; if (d <= near && Math.abs(c[0].y - me.y) < 3) { near = d; best = [id, h, c]; }
     }
     if (!best) return false; const [id, h, c] = best; this.held.delete(id); return this.scene(TALKS.find((r) => r.id === id), c, h.i, 2, { ...h, again: true, rest: (h.team?.members ?? []).filter((a) => a.live && !c.includes(a)) });
+  }
+  // Potrącony przez gracza (odskok.js, stan z ciałem w `c`): krzyczy, padając, a po wstaniu wygarnia. Przerywa to rozmowę, w której był.
+  wscieka(e) {
+    for (const a of e.actors) {
+      const L = a.padl; if (!L || !a.live || L.stage === 'wraca') continue; const po = L.stage === 'zly' && L.t > 0.25, q = (this.padli ??= new WeakMap()).get(L) ?? 0; if (q === 2 || (q === 1 && !po)) continue; this.padli.set(L, po ? 2 : 1);
+      if (!q) for (const v of [...this.live]) if (v.scene && v.cast.includes(a) && !v.v.done) { v.v.held = v.v.i ?? 0; v.v.stop?.(); } this.queue = this.queue.filter((v) => !v.scene || !v.cast?.includes(a));
+      if (po) for (const v of this.live) if (v.ch === 'okrzyk' && v.shout === a) { v.v.stop?.(); } if (dist(a, e.me) < 30) this.krzyk(a, po ? ZLY : PADA);
+    }
+  }
+  krzyk(a, nry) {
+    const y = years(a.who?.age ?? 0.4), sex = a.who?.woman ? 'k' : 'm', all = []; if (!a.who) return false;
+    for (const nr of nry) { const q = SHOUTS.find((o) => o.nr === nr); for (const g of q?.glosy ?? []) { const id = shoutFile(q, g, this.has, this.mild); if (!id || g.plec !== sex) continue; const off = Math.max(0, g.wiek[0] - y, y - g.wiek[1]); if ((g.wiek[0] >= 60) !== (y >= 58)) continue; all.push([off + nry.indexOf(nr) * 3 + (this.ago(`okrzyk${nr}`) < 60 ? 12 : 0) + this.rand() * 9, id, nr]); } }
+    if (!all.length) return false; const [, id, nr] = all.sort((p, q) => p[0] - q[0])[0], who = a.who, on = () => a.live && a.who === who; this.queue = this.queue.filter((q) => q.ch !== 'okrzyk'); this.free.okrzyk = 0;
+    return this.add({ key: `okrzyk${nr}`, ch: 'okrzyk', shout: a, pri: 9, ids: [id], until: this.t + 1.5, slack: 1.5, room: a.y < -2, person: true, mouth: true, mood: () => 'krzyk', head: () => (on() ? head(a) : null), src: () => (on() ? mouthOf(a) : null) });
   }
   // Okrzyki odskakujących przed deską: stan odskoku czytamy z `leap` (idący) i `dodge` (stojący). Woła większość osób, którym deska przejechała blisko lub szybko, ale nigdy dwie naraz.
   cry(e) {

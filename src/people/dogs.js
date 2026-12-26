@@ -27,7 +27,7 @@ export class Dogs {
   // Czy w tym miejscu zmieści się punkt psa; `m` = zapas od słupka i pnia.
   free(h, x, z, m, wet = true) { const W = this.W, y = this.floor(h, x, z); if (W.sim.blocked(x, z, y)) return false; if (W.posted(x, z, m - TRUNK)) return false; return !(wet && !h.edge?.low && W.wet(x, z, 0.06)); }
   fits(d, x, z, a) { const h = d.host, c = Math.cos(a), s = Math.sin(a), n = d.size.nose; return this.free(h, x, z, d.size.half) && this.free(h, x + c * n, z + s * n, 0.04); }
-  hand(h, T, out) { const c = Math.cos(h.ang), s = Math.sin(h.ang); out[0] = h.x + (HAND[0] * c - HAND[2] * s) * T; out[1] = (h.y || 0) + HAND[1] * T; out[2] = h.z + (HAND[0] * s + HAND[2] * c) * T; return out; }
+  hand(h, T, out) { const c = Math.cos(h.ang), s = Math.sin(h.ang); out[0] = h.x + (HAND[0] * c - HAND[2] * s) * T; out[1] = (h.y || 0) + HAND[1] * T * (h.leap?.stage === 'pad' ? 0.25 : 1); out[2] = h.z + (HAND[0] * s + HAND[2] * c) * T; return out; }
   // Czy smycz od (ax, az) do (bx, bz) zahacza o słupek, pień albo ścianę.
   snag(h, ax, az, bx, bz) {
     const L = Math.hypot(bx - ax, bz - az), y = h.y || 0, W = this.W; if (L < 0.3) return false; const n = Math.ceil(L / 0.35); for (let i = 1; i < n; i++) if (W.sim.blocked(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, y)) return true;

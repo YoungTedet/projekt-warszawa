@@ -23,7 +23,7 @@ export class TrafficView {
   static async make(rest, ...a) { const v = new TrafficView(); let t = performance.now(); for (const _ of v.build(...a)) if (performance.now() - t > 6) { await rest(); t = performance.now(); } return v; }
   *build(scene, city, collision) {
     const blocked = (x, z, y = 0) => collision.hits(x, z, y, 0.18, 1.7), wall = (x, z, r, y = 0) => collision.hits(x, z, y + 0.4, r, 1), graphs = yield* Traffic.graphs(city, blocked, wall);
-    this.sim = new Traffic(city, { blocked, wall, graphs }); this.sim.seen = (x, z) => this.visible(x, z, collision); this.hidden = (x, z) => { const C = this.crowd.pool.cam; return C.y < 14 && collision.hidden(C.x, C.z, x, z, C.y + 1.5); };
+    this.sim = new Traffic(city, { blocked, wall, graphs }); this.sim.walkers.fright.swiat = collision; /* potrąceni leżą na tej samej ziemi co skater */ this.sim.seen = (x, z) => this.visible(x, z, collision); this.hidden = (x, z) => { const C = this.crowd.pool.cam; return C.y < 14 && collision.hidden(C.x, C.z, x, z, C.y + 1.5); };
     this.o = new THREE.Object3D(); this.group = new THREE.Group(); this.group.name = 'ruch'; this.fumes = new Spaliny(this.group); yield;
     const ahead = () => { if (this.sim.prepare()) setTimeout(ahead, 10); }; setTimeout(ahead, 300); // chodniki całego miasta, po trochu w tle
     // Auta korzystają z tego samego stada co zaparkowane; autobusy, tramwaje i rowery mają własne pule.

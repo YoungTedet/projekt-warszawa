@@ -114,6 +114,7 @@ export class SkateSession {
 
   event(type, d) {
     this.sound.event(type, d); const s = this.skater, ui = this.ui, pad = this.input.device === 'pad' ? this.controls.pad : null; if (!this.active && type !== 'wrocil') return;
+    if (type === 'knock') { this.walkers?.fright?.knock(d.person, { v: d.v, ux: -Math.sin(d.dir), uz: -Math.cos(d.dir), x: s.x, z: s.z, rag: s.fall?.rag ?? null }); return; } // człowiek też się przewraca
     if (LESSONS[this.lesson]?.ev?.(type, d)) this.learned();
     if (type === 'pop') pad?.rumble(0.12, 0.35 * d.power, 45); else if (type === 'touch') pad?.rumble(0.2 + s.impact * 0.7, 0.3, 90); else if (type === 'bail') pad?.rumble(1, 0.8, 260); else if (type === 'catch') pad?.rumble(0, 0.4, 40); else if (type === 'grind' || type === 'revert') pad?.rumble(0.3, 0.5, 80); else if (type === 'kerb') pad?.rumble(0.3 * (d.k ?? 0.3) + 0.15, 0.25, 60);
     if (type === 'land' && d.points) {

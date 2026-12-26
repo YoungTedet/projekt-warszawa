@@ -1,6 +1,6 @@
 // Cały upadek jednej osoby: bezwładne ciało (ragdoll.js), chwila leżenia i wstawanie z nagrania (wstawanie-spis.js). Wspólne dla skatera i przechodniów; bez three.js.
 // `root` { x, y, z, ang } to miejsce i kierunek postaci, `kosci(out)` zapisuje 16 macierzy względem niego, `x`, `y`, `z` to miejsce ciała dla kamery, kolizji i dźwięku.
-import { Ragdoll, zapisz, odczytaj, miedzy } from './ragdoll.js';
+import { Ragdoll, zapisz, odczytaj, miedzy, rozsun, najnizej } from './ragdoll.js';
 import { solve } from './rig.js';
 import { readPose, odbijPoze, POSE } from './nagrania-format.js';
 import { WSTAWANIE, WIERSZE_WSTAWANIA } from './wstawanie-spis.js';
@@ -26,14 +26,14 @@ export class Upadek {
   step(dt, szybciej = false) {
     if (!(dt > 0) || this.etap === 'koniec') return; this.t += dt; const R = this.rag;
     if (this.etap === 'leci' || this.etap === 'lezy') {
-      const vy = R.b[2].v[1]; R.step(dt); this.v = Math.hypot(R.b[0].v[0], R.b[0].v[2]); this.S = R.stan(); const h = this.S.hip; [this.x, , this.z] = h; const f = this.W.floor(h[0], h[2], h[1], 0.1); this.y = Math.max(Number.isFinite(f) ? f : h[1], h[1] - 0.92 * this.s);
+      const vy = R.b[2].v[1], O = this.inny; if (O && O.etap === 'leci' && this.t < 1.5) rozsun(R, O.rag); R.step(dt); this.v = Math.hypot(R.b[0].v[0], R.b[0].v[2]); this.S = R.stan(); const h = this.S.hip; [this.x, , this.z] = h; const f = this.W.floor(h[0], h[2], h[1], 0.1); this.y = Math.max(Number.isFinite(f) ? f : h[1], h[1] - 0.92 * this.s);
       if (!this.uderzyl && vy < -1.2 && R.b[2].v[1] > vy * 0.4) this.uderzyl = -vy; // tułów dotknął ziemi: chwila na dźwięk
       this.root = this.t < 0.12 ? this.start : { x: h[0], y: this.y, z: h[2], ang: this.start.ang };
       if (this.etap === 'leci') { if ((R.still > 0.2 && this.t > 0.7) || this.t > NAJDLUZEJ) { this.etap = 'lezy'; this.t1 = 0; } } else if ((this.t1 += dt * (szybciej ? 4 : 1)) > this.lezy) this.wstan(); return;
     }
     this.t1 += dt * (szybciej ? 2 : 1); const { klip: c, cel } = this, T = this.czas, s = this.s; let S;
     if (c) { const u = clamp(this.t1 * 30 * c.tempo * this.tempo, 0, c.n - 0.001), i = Math.floor(u), A = odczytaj(klatka(c, i, this.lustro), cel, s), B = odczytaj(klatka(c, i + 1, this.lustro), cel, s); S = miedzy(A, B, u - i); } else S = odczytaj(STOI, cel, s);
-    const k = ease(this.t1 / (c ? WEJSCIE : 1.1)); if (k < 1) S = miedzy(this.od, S, k); const e = ease((this.t1 - T + WYJSCIE) / WYJSCIE); if (e > 0) S = miedzy(S, odczytaj(STOI, cel, s), e); this.S = S; this.root = cel; this.v = 0;
+    const k = ease(this.t1 / (c ? WEJSCIE : 1.1)); if (k < 1) S = miedzy(this.od, S, k); const e = ease((this.t1 - T + WYJSCIE) / WYJSCIE); if (e > 0) S = miedzy(S, odczytaj(STOI, cel, s), e); const dol = najnizej(zapisz(S, cel, s, TMP)) * s; if (dol < 0) S.hip = [S.hip[0], S.hip[1] - dol, S.hip[2]]; /* mieszanie dwóch póz mogło opuścić łokieć albo kolano pod ziemię */ this.S = S; this.root = cel; this.v = 0;
     const q = ease(this.t1 / T); this.x = this.z0[0] + (cel.x - this.z0[0]) * q; this.z = this.z0[1] + (cel.z - this.z0[1]) * q; this.y = cel.y; if (this.t1 >= T) this.etap = 'koniec';
   }
   // Czy w tym miejscu da się stanąć: płasko, bez ścian i wody.
@@ -49,7 +49,7 @@ export class Upadek {
     if (!best.ok) szukaj: for (let r = 0.3; r < 4; r += 0.3) for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * Math.PI, x = best.cel.x + Math.cos(a) * r, z = best.cel.z + Math.sin(a) * r, y = this.miejsce(x, z, this.y); if (y !== null && (!this.wolno || r > 2 || this.wolno(x, z))) { Object.assign(best.cel, { x, y, z }); break szukaj; } }
     Object.assign(this, { etap: 'wstaje', t1: 0, klip: best.c, lustro: best.m, cel: best.cel, od: this.S, z0: [this.x, this.z], czas: best.c ? best.c.n / (30 * best.c.tempo * this.tempo) : 1.3 });
   }
-  kosci(out, o = 0, root = this.root) { return zapisz(this.S, root, this.s, out, o); }
+  kosci(out, o = 0, root = this.root, s = this.s) { return zapisz(this.S, root, s, out, o); }
 }
 // Poza z ekranu: macierze kości `data` pomnożone przez macierz siatki `m` (kolumnami, jak w three.js) → macierze względem punktu `at` i kierunku siatki.
 export function poza(data, m, at) {

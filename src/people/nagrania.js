@@ -18,8 +18,11 @@ let tor = null; export const tory = () => tor; const zPliku = new Set(PRZEJAZDY)
 // Dopisuje nagrania do CLIPS za ruchami z clips.js. Klip nie przechodzi przez granicę kolumny, bo sąsiednie wiersze są mieszane przez kartę. Zwraca liczbę kolumn.
 export function dopisz(CLIPS, height) {
   let row = height; for (const c of [...NAGRANIA, ...PRZEJAZDY, ...KLIPY_DODATKOW]) { const n = c.n + 1 + (c.low || 0), left = height - (row % height); if (n > left) row += left; CLIPS[c.id] = { row, n: c.n, stride: c.stride, dur: c.dur, low: c.low, cykle: c.cykle ?? 1 }; row += n; }
+  if (WIOTKIE > height - (row % height)) row += height - (row % height); zapas = row; row += WIOTKIE;
   return Math.max(1, Math.ceil(row / height));
 }
+// Wiersze na pozy liczone na żywo (bezwładne ciała, odskok-widok.js): tyle osób naraz może leżeć. Dopisane za wszystkimi klipami.
+export const WIOTKIE = 6; let zapas = 0;
 // Klatka albo liczy kilka wierszy, albo wysyła gotowy blok, nigdy jedno i drugie; razem najwyżej 1,2 ms. Blok jest ciągły, bo w Safari liczy się każde wywołanie (docs/ruch-zrodla.md).
 // Pierwsze klatki liczą po jednym, dwa wiersze, bo kod nie jest jeszcze skompilowany.
 export class Nagrania {
@@ -46,6 +49,14 @@ export class Nagrania {
     }
     this.wyslij = send || (this.at >= KOLEJ.length && this.n > 0) || this.koniec();
   }
+  // Wiersz dla jednej osoby: wez() → numer albo −1, wpisz(numer, 16 macierzy), oddaj(numer). `wiersz(numer)` = wartość do rowA lub rowB. Wysyła je razem dosun(), raz na klatkę, po policzeniu ruchu wszystkich.
+  wez() { const Z = (this.zajete ??= new Array(WIOTKIE).fill(false)), i = Z.indexOf(false); if (i >= 0) Z[i] = true; return i; }
+  oddaj(i) { if (i >= 0) this.zajete[i] = false; }
+  wiersz(i) { return zapas + i + 0.5; }
+  wpisz(i, D) {
+    const W = ROW * 4, T = this.zywe.image.data, I = this.tex.image, r = zapas + i, o = ((r % this.height) * I.width + Math.floor(r / this.height) * ROW) * 4; for (let k = 0; k < W; k++) I.data[o + k] = T[i * W + k] = this.half(D[k]); this.nowe = true; // także do kopii w pamięci: czytają ją przedmioty trzymane w dłoni
+  }
+  dosun(renderer) { if (!this.nowe || !renderer) return; this.nowe = false; this.box.max.set(ROW, WIOTKIE); this.to.set(Math.floor(zapas / this.height) * ROW, zapas % this.height, 0); renderer.copyTextureToTexture(this.zywe, this.tex, this.box, this.to); }
   koniec() { return this.at >= KOLEJ.length && this.czeka < 1; } // wszystkie pliki już doszły albo ich nie będzie
   send(renderer) {
     this.wyslij = false; if (this.n) { this.box.max.set(ROW, this.n); this.to.set(Math.floor(this.row / this.height) * ROW, this.row % this.height, 0); renderer.copyTextureToTexture(this.blok, this.tex, this.box, this.to); } this.n = 0; for (const id of this.done) gotowe.add(id); this.done.length = 0; if (this.koniec()) { this.state = 'gotowe'; this.src = this.src2 = null; this.dod = {}; }
