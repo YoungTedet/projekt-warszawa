@@ -53,7 +53,7 @@ W `public/modele/meble.dat` (`node scripts/modele/meble.mjs <folder z GLB>`), z 
 | antena na dachu | [Antenna_Roof_TV - 5MB](https://sketchfab.com/3d-models/antenna-roof-tv-5mb-2bcae1a760d641339eb1ad63e1f7cf89) | Mehdi Shahsavan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 1313 i 2085 trójkątów, jedna barwa |
 | talerz na dachu | [Satellite Dish](https://sketchfab.com/3d-models/satellite-dish-c40081238c7645009a1a883803eba786) | Whostea | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 32 tys. trójkątów na 1135 i 1914, bez znaku na czaszy, na naszym maszcie |
 
-Klimatyzatory, rury spustowe, gzymsy, kominy, domofony i kraty zostały nasze: leżą w połączonych siatkach kafli albo w shaderze elewacji, więc osobne modele dołożyłyby rysowania.
+Rury spustowe, gzymsy, kominy, domofony i kraty zostały nasze: leżą w połączonych siatkach kafli albo w shaderze elewacji, więc osobne modele dołożyłyby rysowania.
 
 ## Wrona i kot
 
@@ -63,6 +63,7 @@ Dane robi `node scripts/modele/zwierzeta.mjs <folder z GLB>` → `src/people/wro
 |---|---|---|---|---|
 | wrona w co trzecim stadzie gołębi | [Crow](https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9) | zixisun02 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 5690 trójkątów na 800, skrzydła w locie nasze |
 | kot na podwórku | [An Animated Cat](https://sketchfab.com/3d-models/an-animated-cat-aec25699660043a29595f9572149d1e8) | Evil_Katz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 7372 trójkątów na 1100, bez wąsów, ruch zapisany w 24 klatkach |
+| klimatyzator na ścianie (`src/world/klimatyzator-dane.js`) | [Lowpoly Air Conditioner Outdoor Unit](https://sketchfab.com/3d-models/lowpoly-air-conditioner-outdoor-unit-cbb20b6c0e0f4312bce9ceb0a6bedcd8) | l0wpoly | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | barwa przeniesiona z tekstury na 100 trójkątów, bez znaku producenta, kratka wentylatora nasza |
 
 Golden retriever i jamnik nie weszły: wszystkie psy mają wspólną siatkę i kości (`dog-rig.js`), a pobrane modele mają inną budowę, więc straciłyby chód.
 

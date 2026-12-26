@@ -68,7 +68,7 @@ export class Szybkie {
   // Hamulec awaryjny, liczony co klatkę: pas przed maską na drogę hamowania, z ludźmi i autami przesuniętymi tam, gdzie będą, gdy auto dojedzie. Zwraca najwyższe dozwolone przyspieszenie.
   guard(c) {
     const S = this.sim, q = S.q, v = c.v, reach = 2.6 + v * 0.25 + (v * v) / 16, half = c.kind.width / 2, near = this.close, P = S.player; near.length = 0;
-    for (const p of S.people) if (p.live && p.trip?.state !== 'inside' && Math.abs(p.x - c.fx) < reach + 6 && Math.abs(p.z - c.fz) < reach + 6) near.push(p); if (P.y < 2.5 && Math.abs(P.x - c.fx) < reach + 6 && Math.abs(P.z - c.fz) < reach + 6) near.push(P);
+    for (const p of S.people) if (p.live && !(p.y < -1.5) /* przejście pod jezdnią */ && p.trip?.state !== 'inside' && Math.abs(p.x - c.fx) < reach + 6 && Math.abs(p.z - c.fz) < reach + 6) near.push(p); if (P.y < 2.5 && P.y > -1.5 && Math.abs(P.x - c.fx) < reach + 6 && Math.abs(P.z - c.fz) < reach + 6) near.push(P);
     const cars = S.cars.filter((o) => o !== c && !o.away && Math.abs(o.fx - c.fx) < reach + 20 && Math.abs(o.fz - c.fz) < reach + 20 && Math.abs((o.y || 0) - (c.y || 0)) < 2).flatMap((o) => carBodies(o).map((b) => ({ ...b, v: o.v })));
     if (v < 4) { const ca = Math.cos(c.ang), sa = Math.sin(c.ang); for (const p of near) { const dx = p.x - c.fx, dz = p.z - c.fz, u = dx * ca + dz * sa; if (u < 0.3 && u > -c.kind.length && Math.abs(dz * ca - dx * sa) < half + 0.05) return v > 0.3 ? -8 : -0.5; } } /* ktoś przeciska się obok stojącego auta: rusza dopiero, gdy przejdzie */
     for (let d = 0; d < reach; d += 0.7) {
