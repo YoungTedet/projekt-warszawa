@@ -11,6 +11,7 @@ import { stairLeap, gain } from './leap.js';
 const PI = Math.PI, DEG = PI / 180;
 export const TUNE = {
   gravity: 9.4, radius: 0.3, height: 1.75, step: 0.09,
+  dive: 0.5, water: 0.5, // kałuża: strata prędkości przy wjeździe (m/s) i na każdym metrze wody (m/s)
   maxPush: 9.7, push: 3.1, roll: 0.1, air: 0.004, rush: 12, // do tylu m/s da się odpychać, siła odepchnięcia z miejsca, opór toczenia (m/s²) i powietrza (razy v²); od rush opór rośnie szybciej, więc na zjazdach kończy się na ok. 14 m/s
   popMin: 2.5, popRange: 1.6, chargeFull: 0.42, chargeHold: 0.32, // idealne wybicie: 0,42–0,74 s ładowania
   flickMin: 1.7, flickRange: 2.4, // wybicie gestem: większa różnica między niedbałym a pełnym
@@ -52,13 +53,13 @@ export class Skater {
       this.grid.get(k).push(e);
       for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (!this.ends.has(q)) this.ends.set(q, []); this.ends.get(q).push(e); }
     }
-    this.score = 0; this.done = new Set(); this.rng = 1; this.surface = null; this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
+    this.score = 0; this.done = new Set(); this.rng = 1; this.surface = null; this.water = null; /* water(x, z) = metry od brzegu kałuży w głąb, 0 = sucho */ this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
     this.place(0, 0, 0);
   }
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
   place(x, z, yaw, y = 0) {
     if (this.tail) this.commit();
-    Object.assign(this, { x, y, z, rubP: null, rubT: 0, rubS: 0, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, lead: PACE.lead, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, shock: 0, hitN: 0, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
+    Object.assign(this, { x, y, z, soaked: false, rubP: null, rubT: 0, rubS: 0, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, lead: PACE.lead, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, shock: 0, hitN: 0, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
       flip: null, flips: [], line: [], ids: [], points: 0, quality: 1, bal: 0, balV: 0, grind: null, grindT: 0, regrind: 0, exitGoal: 0, exitSlide: false, airT: 0, bailT: 0, popY: y, peak: y, popped: false, combo: 1, idle: 9, landT: 9, prevCrouch: false, from: [x, z] });
   }
   get yaw() { return this.dir + this.body; }
@@ -167,6 +168,10 @@ export class Skater {
     if (this.pushV) { if (this.charging || this.man) this.pushV = 0; else if (this.sincePush > (this.lead < PACE.lead ? 0.1 : PACE.lead)) { if (this.toe && this.sincePush > this.lead) { this.toe = false; this.emit('push'); } const k = Math.min(1, dt / this.pushTime); this.pushed = (this.pushed ?? 0) + k; this.v += this.pushV * Math.min(k, 1 - this.pushed + k); if (this.pushed >= 1) this.pushV = this.pushed = 0; } } else this.pushed = 0;
     if (this.surface && (this.dragT -= dt) <= 0) { this.dragT = 0.12; this.drag = this.surface(this.x, this.z) || 0; }
     this.v = Math.max(0, this.v - (TUNE.roll + this.drag * Math.min(1, this.v / 2) + TUNE.air * this.v * this.v + 0.4 * Math.max(0, this.v - TUNE.rush) ** 2 + (inp.back && !this.man && !this.slide ? 5.5 + 0.3 * this.v : 0) + Math.abs(this.lean) * this.v * 0.035 + Math.abs(this.slide) * TUNE.slideDrag) * dt);
+    // Kałuża: szarpnięcie przy wjeździe, potem woda zabiera część prędkości na każdym metrze; stanąć w niej nie sposób.
+    const wet = this.water && Math.abs(this.y) < 0.06 ? this.water(this.x, this.z) > 0.02 : false;
+    if (wet && (!this.soaked || this.landT < 0.02)) { this.emit('splash', { k: Math.min(1, this.v / 7) }); if (this.v > 2) { this.v -= TUNE.dive * Math.min(1, this.v / 4); this.wob = Math.max(this.wob, 0.25 + 0.3 * Math.min(1, this.v / 7)); } }
+    if (wet && this.v > 1.2) this.v = Math.max(1.2, this.v * Math.exp(-TUNE.water * dt)); this.soaked = wet;
     // Powerslide: hamowanie ze skrętem stawia deskę w poprzek i zdziera prędkość.
     const want = inp.back && inp.side && !this.man && !this.rev && !this.charging && this.v > (this.slide ? 1 : TUNE.slideMin) ? Math.max(-1, Math.min(1, inp.side * 1.4)) : 0;
     if (want && !this.slide) this.emit('slide');

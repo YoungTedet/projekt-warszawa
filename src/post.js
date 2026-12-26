@@ -3,6 +3,7 @@ import { ready } from './world/shaders.js';
 import { worldUniforms } from './world/shared.js';
 import { light, meter, toneBack } from './world/light.js';
 import { LOOK_GLSL } from './efekty.js';
+import { kaluzeMapa } from './world/kaluze.js';
 
 // Etap końcowy: zacienienie zakamarków (AO) z głębi, poświata jasnych punktów i lekka korekcja barw.
 // Scena trafia do bufora już po mapowaniu tonów i w sRGB (isXRRenderTarget), dokładnie tak jak na ekran, więc materiały się nie zmieniają.
@@ -59,13 +60,13 @@ const BITS = 11, LOG0 = -9, LOG1 = 3.5; // 10 bitów wyniku i jeden: czy w kadrz
 const TALLY = `precision highp float; uniform highp sampler2D tMap, tBack; uniform float uBit;
   void main(){ float s = 0., w = 0.; for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++) { vec2 t = texelFetch(tMap, ivec2(i, j), 0).rg; float q = t.g * (1. - 0.6 * abs(float(i) - 7.5) / 8.) * (j < 6 ? 1. : 0.6); s += q * texelFetch(tBack, ivec2(int(t.r * 255. + 0.5), 0), 0).r; w += q; }
     int n = int(uBit + 0.5), v = int(clamp((s / max(w, 1e-3) - (${LOG0.toFixed(1)})) / ${(LOG1 - LOG0).toFixed(1)}, 0., 1.) * 1023. + 0.5), on = n == 10 ? (w > 4. ? 1 : 0) : (v >> n) & 1; if (on == 0) discard; gl_FragColor = vec4(1.); }`;
-const FINAL = (head = 'varying vec2 vUv;', tools = '', wet = '', film = '') => `${head} uniform sampler2D tMap, tAo, tBloom, tShaft; uniform float uAo, uBloom, uLamps, uT, uSharp; uniform vec2 uPx; uniform vec4 uRays; ${tools}
+const FINAL = (head = 'varying vec2 vUv;', tools = '', woda = '', film = '') => `${head} uniform sampler2D tMap, tAo, tBloom, tShaft; uniform float uAo, uBloom, uLamps, uT, uSharp; uniform vec2 uPx; uniform vec4 uRays; ${tools}
   void main(){
     vec4 m = texture2D(tMap, vUv); vec3 c = m.rgb;
     if (uSharp > 0.) { // ostrość zależna od kontrastu: miękkie faktury zyskują, a ostre krawędzie nie dostają obwódek
       vec3 a = texture2D(tMap, vUv + vec2(uPx.x, 0.)).rgb, b = texture2D(tMap, vUv - vec2(uPx.x, 0.)).rgb, d = texture2D(tMap, vUv + vec2(0., uPx.y)).rgb, e = texture2D(tMap, vUv - vec2(0., uPx.y)).rgb;
       vec3 lo = min(c, min(min(a, b), min(d, e))), up = max(c, max(max(a, b), max(d, e))), w = -0.2 * uSharp * sqrt(clamp(min(lo, 1. - up) / max(up, 1e-3), 0., 1.)); c = clamp((c + (a + b + d + e) * w) / (1. + 4. * w), lo, up); }
-    ${wet}float hi = max(c.r, max(c.g, c.b)), ao = mix(1., texture2D(tAo, vUv).r, uAo * (1. - 0.85 * m.a) * smoothstep(0., 0.05, 1. - m.a) * (1. - uLamps * smoothstep(0.55, 1., hi))); // świecące okna bez zacienienia
+    ${woda}float hi = max(c.r, max(c.g, c.b)), ao = mix(1., texture2D(tAo, vUv).r, uAo * (1. - 0.85 * m.a) * smoothstep(0., 0.05, 1. - m.a) * (1. - uLamps * smoothstep(0.55, 1., hi))); // świecące okna bez zacienienia
     c *= pow(vec3(ao), 1.1 - 0.85 * c); // jasna powierzchnia odbija światło wewnątrz zakamarka, więc ciemnieje słabiej
     vec3 b = sqrt(max(texture2D(tBloom, vUv).rgb, 0.)) * uBloom; c = 1. - (1. - min(c, 1.)) * (1. - min(b, 1.));
     if (uRays.w > 0.) c = 1. - (1. - c) * (1. - min(uRays.rgb * uRays.w * texture2D(tShaft, vUv).r, 1.));
@@ -76,7 +77,7 @@ const FINAL = (head = 'varying vec2 vUv;', tools = '', wet = '', film = '') => `
 
 export class Post {
   constructor(renderer, scene, camera) {
-    Object.assign(this, { r: renderer, scene, camera, enabled: true, lazy: true, samples: 4, ao: 2, bloom: true, shafts: true, wet: false, film: false, sharp: 0.6, w: 0, h: 0, size: new THREE.Vector2(), levels: [] });
+    Object.assign(this, { r: renderer, scene, camera, enabled: true, lazy: true, samples: 4, ao: 2, bloom: true, shafts: true, film: false, sharp: 0.6, w: 0, h: 0, size: new THREE.Vector2(), levels: [] });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.quad.frustumCulled = false;
     const mat = (fragmentShader, uniforms, extra) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...extra }), v = (value) => ({ value });
@@ -88,7 +89,7 @@ export class Post {
     this.mMeter = mat(METER, { ...eye, tMap: v(null) }); this.tiles = new THREE.WebGLRenderTarget(16, 9, { depthBuffer: false }); this.tick = 0;
     this.back = new THREE.DataTexture(new Float32Array(256), 256, 1, THREE.RedFormat, THREE.FloatType); this.mTally = mat(TALLY, { tMap: v(this.tiles.texture), tBack: v(this.back), uBit: v(0) }); this.dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }); this.asked = [];
     this.mFinal = mat(FINAL(), { tShaft: v(null), uRays: v(new THREE.Vector4()), uSharp: v(0), uPx: v(new THREE.Vector2()), tMap: v(null), tAo: v(null), tBloom: v(null), uAo: v(1), uBloom: v(0), uLamps: worldUniforms.uLamps, uT: v(0) });
-    this.mLook = mat(FINAL(DEPTH, LOOK_GLSL, 'if (uWet > 0.) c = wet(c); ', 'if (uFilm > 0.) c = film(c); '), { ...this.mFinal.uniforms, ...eye, uWet: v(0), uFilm: v(0), uAt: v(new THREE.Vector3()), kwOpen: light.kwOpen, kwBox: light.kwBox });
+    this.mLook = mat(FINAL(DEPTH, LOOK_GLSL, 'if (uKal.w > 0.) c = kaluza(c); ', 'if (uFilm > 0.) c = film(c); '), { ...this.mFinal.uniforms, ...eye, ...kaluzeMapa, uFilm: v(0), uAt: v(new THREE.Vector3()) });
   }
   resize(w, h) {
     this.w = w; this.h = h; this.was = this.samples; [this.main, this.aoA, this.aoB, this.rayA, this.rayB, ...this.levels].forEach((t) => t?.dispose());
@@ -108,10 +109,11 @@ export class Post {
     ready(r, 15000).finally(() => { this.hold = false; });
   }
   pass(material, target) { this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.quad, this.cam); }
-  // Ostatnie przejście z mokrymi ulicami lub kliszą; kompiluje się dopiero po włączeniu któregoś z nich.
+  // Ostatnie przejście z odbiciami w kałużach lub kliszą; kompiluje się dopiero, gdy któreś jest potrzebne.
+  get mirror() { return worldUniforms.uGlass.value > 1.5 && !!kaluzeMapa.tKal.value && this.camera.matrixWorld.elements[13] > 0; }
   look() {
     const u = this.mLook.uniforms, f = this.mFinal.uniforms; for (const k in f) u[k] = f[k];
-    u.uWet.value = this.wet ? 1 : 0; u.uFilm.value = this.film ? 1 : 0; u.uAt.value.setFromMatrixPosition(this.camera.matrixWorld); return this.mLook;
+    kaluzeMapa.uKal.value.w = this.mirror ? 1 : 0; u.uFilm.value = this.film ? 1 : 0; u.uAt.value.setFromMatrixPosition(this.camera.matrixWorld); return this.mLook;
   }
   // Siła smug: tylko za dnia, gdy słońce jest w kadrze lub tuż obok, najmocniej przy niskim słońcu; pod ziemią ich nie ma.
   rays() {
@@ -150,7 +152,7 @@ export class Post {
     }
     const rays = this.rays();
     if (rays || (this.shafts && !this.ready)) { this.ready = true; const q = this.mShaft.uniforms; /* pierwszy raz na próbę: inaczej shader kompilowałby się przy pierwszym spojrzeniu w słońce */ q.uAspect.value = camera.aspect; q.tMap.value = this.main.texture; q.uStep.value = 0.6 / 64; this.pass(this.mShaft, this.rayA); q.tMap.value = this.rayA.texture; q.uStep.value = 0.6 / 8; this.pass(this.mShaft, this.rayB); }
-    const f = this.mFinal.uniforms; f.uAo.value = this.ao ? 1 : 0; f.uBloom.value = this.bloom ? worldUniforms.uBloom.value : 0; f.uSharp.value = this.sharp; f.uRays.value.w = rays; if (rays) { const g = light.kwGlow.value; f.uRays.value.set(g.x, g.y, g.z, rays); } f.uT.value = (f.uT.value + 7.3) % 97; this.pass(this.wet || this.film ? this.look() : this.mFinal, null);
+    const f = this.mFinal.uniforms; f.uAo.value = this.ao ? 1 : 0; f.uBloom.value = this.bloom ? worldUniforms.uBloom.value : 0; f.uSharp.value = this.sharp; f.uRays.value.w = rays; if (rays) { const g = light.kwGlow.value; f.uRays.value.set(g.x, g.y, g.z, rays); } f.uT.value = (f.uT.value + 7.3) % 97; this.pass(this.mirror || this.film ? this.look() : this.mFinal, null);
     r.autoClear = auto; r.info.autoReset = info;
   }
 }

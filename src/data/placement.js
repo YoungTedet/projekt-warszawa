@@ -31,7 +31,7 @@ const BIG = (k) => k in LANE && k !== P.HYDRANT && typeof k !== 'string'; // te 
 export const NAME = { ...Object.fromEntries(Object.entries(P).map(([k, v]) => [v, k.toLowerCase()])), lamps: 'latarnia', parkLamps: 'latarnia parkowa', signs: 'znak', plates: 'tablica ulicy', poles: 'słup trakcji', cars: 'auto' };
 
 // ---------- geometria: prostokąt { x, z, c, s, f: [u0, u1, v0, v1] } wobec odcinka i wielokąta ----------
-const rect = (x, z, a, f, m = 0) => ({ x, z, c: Math.cos(a), s: Math.sin(a), f: m ? [f[0] - m, f[1] + m, f[2] - m, f[3] + m] : f });
+export const rect = (x, z, a, f, m = 0) => ({ x, z, c: Math.cos(a), s: Math.sin(a), f: m ? [f[0] - m, f[1] + m, f[2] - m, f[3] + m] : f });
 const loc = (r, x, z) => { const a = x - r.x, b = z - r.z; return [a * r.c + b * r.s, -a * r.s + b * r.c]; };
 const ringOf = (r) => { const [a, b, c, d] = r.f; return [[a, c], [b, c], [b, d], [a, d]].map(([u, v]) => [r.x + u * r.c - v * r.s, r.z + u * r.s + v * r.c]); };
 const cuts = (f, p, q) => { // czy odcinek (w osiach prostokąta) przechodzi przez jego wnętrze
@@ -44,7 +44,7 @@ const gap = (r, ring, s) => { // odległość prostokąta od odcinka
 const over = (r, ring, rings) => { for (const g of rings) for (let i = 0, j = g.length - 1; i < g.length; j = i++) if (cuts(r.f, loc(r, ...g[j]), loc(r, ...g[i]))) return true; return inPolygon(ring[0][0], ring[0][1], rings); };
 
 // ---------- przeszkody ----------
-class Ground {
+export class Ground {
   constructor(city) {
     this.cells = new Map(); this.B = city.bounds; const tiles = Object.values(city.tiles), ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; };
     const line = (p, h, why) => { for (let i = 2; i < p.length; i += 2) this.strip([p[i - 2] / 100, p[i - 1] / 100, p[i] / 100, p[i + 1] / 100], h, why); };
@@ -149,7 +149,7 @@ export function settle(city) {
   }
   for (const t of Object.values(city.tiles)) { t.props = []; for (const k of Object.keys(POST)) t[k] = []; }
   const kept = new Set(keep); for (const o of all) if (kept.has(o)) { const t = city.tiles[`${Math.floor(o.x / T)},${Math.floor(o.z / T)}`] ?? o.t; t[typeof o.k === 'string' ? o.k : 'props'].push(...o.v); }
-  return report;
+  report.ground = g; return report; // ground: przeszkody po ustawieniu wszystkiego, czyta je kaluze.js
 }
 
 // Naruszenia reguły w gotowym mieście: [{ what, why, x, z }].

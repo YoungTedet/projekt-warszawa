@@ -10,7 +10,7 @@ export const OPTIONS = [
   { id: 'shadows', group: 'Światło', label: 'Cienie', sub: 'Ostrość cieni słońca. Nocą bez znaczenia.', cost: 'średni', v: [0, 1, 2, 3, 4], name: ['wyłączone', 'niskie', 'średnie', 'wysokie', 'ultra'] },
   { id: 'range', group: 'Światło', label: 'Zasięg cieni', sub: 'Jak daleko od Ciebie budynki i drzewa rzucają cień.', cost: 'mały', v: [200, 320, 500], name: ['200 m', '320 m', '500 m'] },
   { id: 'ao', group: 'Światło', label: 'Cieniowanie zakamarków', sub: 'Miękkie zacienienie pod autami, we wnękach i przy ścianach.', cost: 'średni', v: [0, 1, 2], name: ['wyłączone', 'oszczędne', 'pełne'] },
-  { id: 'glass', group: 'Światło', label: 'Szyby', sub: 'Odbicia sąsiednich budynków i pokoje za oknami.', cost: 'mały', v: [0, 1, 2], name: ['samo niebo', 'niebo i pokoje', 'pełne odbicia'] },
+  { id: 'glass', group: 'Światło', label: 'Szyby', sub: 'Odbicia w oknach i kałużach oraz pokoje za szybą.', cost: 'mały', v: [0, 1, 2], name: ['samo niebo', 'niebo i pokoje', 'pełne odbicia'] },
   { id: 'bloom', group: 'Światło', label: 'Poświata', sub: 'Rozjaśnia okolice lamp, okien i słońca.', cost: 'średni', v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'shafts', group: 'Światło', label: 'Smugi światła', sub: 'Promienie słońca między budynkami i drzewami, gdy patrzysz w stronę słońca.', cost: 'mały', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'tex', group: 'Szczegóły', label: 'Tekstury', sub: 'Zdjęciowe faktury nawierzchni, ścian i kory oraz ich wypukłość.', cost: 'mały', v: [0, 1, 2], name: ['proste wzory', 'płaskie', 'pełne'] },
@@ -21,7 +21,6 @@ export const OPTIONS = [
   { id: 'far', group: 'Szczegóły', label: 'Dalekie tło', sub: 'Miasto za granicą mapy, widoczne głównie z lotu i na końcu ulic.', cost: 'średni', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'people', group: 'Ruch', label: 'Ludzie', sub: 'Ilu pieszych chodzi po mieście. Nadmiarowi znikają dopiero poza kadrem.', cost: 'mały', v: [0.35, 0.65, 1], name: ['mało', 'średnio', 'dużo'] },
   { id: 'cars', group: 'Ruch', label: 'Auta w ruchu', sub: 'Ile aut jeździ po ulicach. Nadmiarowe odjeżdżają poza kadr.', cost: 'mały', v: [0.35, 0.65, 1], name: ['mało', 'średnio', 'dużo'] },
-  { id: 'wet', group: 'Klimat', label: 'Mokre ulice', sub: 'Jak po deszczu: kałuże odbijają budynki, światła i ludzi. Pod dachami jest sucho.', own: true, v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'film', group: 'Klimat', label: 'Klisza filmowa', sub: 'Cieplejsze światła, chłodniejsze cienie i lekkie ziarno, jak na taśmie.', own: true, v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'fov', group: 'Ekran', label: 'Pole widzenia', sub: 'Większy kąt pokazuje więcej po bokach. Na desce dochodzi jeszcze efekt prędkości.', own: true, v: [55, 60, 65, 70, 75, 80, 85, 90, 95], name: (v) => `${v}°` },
   { id: 'limit', group: 'Ekran', label: 'Limit klatek', sub: 'Niższy limit mniej grzeje komputer i oszczędza baterię.', own: true, v: [30, 60, 120, 0], name: ['30', '60', '120', 'bez limitu'] },
@@ -37,7 +36,7 @@ const SETS = {
   wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, skin: 1, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
   ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, skin: 1, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
 };
-const OWN = { wet: 0, film: 0, fov: 70, limit: 0, counter: 0 };
+const OWN = { film: 0, fov: 70, limit: 0, counter: 0 };
 export const PRESETS = [
   { id: 'auto', name: 'Automatyczna', sub: 'Sama obniża i podnosi jakość, żeby gra szła płynnie.' },
   { id: 'niska', name: 'Niska', sub: 'Dla słabszych komputerów i pracy na baterii.' }, { id: 'srednia', name: 'Średnia', sub: 'Dobry obraz przy wyraźnie mniejszym obciążeniu.' },
