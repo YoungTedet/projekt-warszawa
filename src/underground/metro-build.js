@@ -275,13 +275,9 @@ export function buildStation() {
   }
 
   // ---------- drobiazgi ----------
-  for (const [s, t, y, k] of BENCHES) { for (const d of [-0.7, 0.7]) m.box(s + d - 0.03, s + d + 0.03, t - 0.24, t + 0.24, y, y + 0.42, C.steel, K.steel); for (let i = 0; i < 4; i++) m.box(s - 0.9, s + 0.9, t - k * (0.22 - i * 0.12) - 0.05, t - k * (0.22 - i * 0.12) + 0.05, y + 0.42, y + 0.46, 0x7a4a2a, 0, 0, { bottom: true }); for (let i = 0; i < 3; i++) m.box(s - 0.9, s + 0.9, t + k * 0.24 - 0.02, t + k * 0.24 + 0.02, y + 0.55 + i * 0.12, y + 0.64 + i * 0.12, 0x7a4a2a, 0, 0, { bottom: true }); }
   for (const [s, t] of BINS) { m.cyl(s, t, 0.21, B, B + 0.85, 0x5a5d60, K.steel, 0, 12); m.slab(s - 0.15, s + 0.15, t - 0.15, t + 0.15, B + 0.851, C.black); }
   for (const [s, t] of TICKETS) { const f = s < 50 ? 1 : -1; m.box(s - 0.33, s + 0.33, t - 0.48, t + 0.48, A, A + 1.85, 0x8c8f92, K.steel); pr.sign(U.bilety, s + f * 0.335, t, A + 1.05, f > 0 ? 's1' : 's0', 1.5, 0.35, 0.93); }
   // Oprawy pod galeriami i w korytarzach.
-  for (const c of COLS) for (const k of [-1, 1]) m.box(c + 2.3, c + 3.7, k * 10.4 - 0.08, k * 10.4 + 0.08, UNDER - 0.38, UNDER - 0.3, 0xfff0d2, K.glow, 1.7, { bottom: true });
-  for (const s of [-62, -56, -50, -44, -38]) m.box(s - 0.7, s + 0.7, 7.9, 8.1, Y.hall + 2.82, Y.hall + 2.88, 0xfff0d2, K.glow, 1.6, { bottom: true });
-  for (const [s, t] of [[14.5, -15], [17, -19], [19, 15], [22, 19], [94, -15.4], [98, -15.4], [94, 16.2], [98, 16.2]]) m.box(s - 0.7, s + 0.7, t - 0.1, t + 0.1, UNDER - 0.08, UNDER, 0xfff0d2, K.glow, 1.7, { bottom: true });
   for (const q of SHAFTS) for (let i = 1; i < 5; i++) { const s = (q.a + q.b) / 2, t = q.k * (i % 2 ? q.near - 0.7 : q.far + 0.7), y = -i * 2.16 + (i === 1 ? 1.95 : 2.0); m.box(s - 0.5, s + 0.5, t - 0.06, t + 0.06, y - 0.05, y, 0xfff0d2, K.glow, 1.6, { bottom: true }); }
   return { solid: m, glass: g, prints: pr, boards: bd, shops };
 }

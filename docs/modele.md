@@ -76,3 +76,16 @@ Dane robi `scripts/modele/drobne.mjs <folder z GLB>` → `src/people/drobne-dane
 | gołąb | [Pigeon](https://sketchfab.com/3d-models/pigeon-ddd5ef4a94eb4159937a9de25c45697c) | kenchoo | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 6928 trójkątów na 900 i 260, tekstura 512 px (27 kB), w locie nasze rozłożone skrzydła |
 | telefon w dłoni | [Smart Phone (School Project)](https://sketchfab.com/3d-models/smart-phone-school-project-5134059a9eb844c1b106e4cb7eafd88c) | Ole Gunnar Isager | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 475 trójkątów na 135, bez napisu na obudowie, wymiary 7,3 × 15 cm |
 | kubek z kawą | [Coffee Shop Cup](https://sketchfab.com/3d-models/coffee-shop-cup-37e6805f2b7a4158a1d61fe75f8e2a33) | David Zerba | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | przekrój modelu obrócony wokół osi: z 5760 trójkątów na kilkaset |
+
+## Wyposażenie stacji metra
+
+Robi je `scripts/modele/metro.mjs <folder z GLB>` → `public/modele/metro.dat`, a ustawia `src/underground/metro-modele.js` (listy miejsc: `centrumPlaces`, `m1Places`, `hallPlaces`). Każdy model ma dwie wersje: lżejszą na niskiej i średniej, dokładniejszą na wysokiej i ultra. Tekstury zastępuje jedna barwa na część; świecące rurki lamp mają kod 1. Modele są na licencji [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+| W grze | Model | Autor | Zmiany |
+|---|---|---|---|
+| świetlówki pod stropem peronów i w dojściach | [Fluorescent Light Fixtures - 4x 4096px²](https://sketchfab.com/3d-models/fluorescent-light-fixtures-4x-4096px2-2a05034d61dc49bf81b33de44add7aa8) | Mark Peters | dwie z czterech opraw, uproszczone, bez tekstur |
+| ławki na peronach stacji Centrum | [Station Bench](https://sketchfab.com/3d-models/station-bench-68e1c476459e455bb4e43afcea98bd9f) | Prem Mane | uproszczona, wymiary dopasowane do kolizji |
+| szafki hydrantowe | [Fire Hose Cabinet](https://sketchfab.com/3d-models/fire-hose-cabinet-befe18817b094900ad2290654f655cb8) | RED2000 | uproszczona, bez szyby i napisów |
+| skrzynki elektryczne | [Electrical Panel](https://sketchfab.com/3d-models/electrical-panel-75367f3627374636ad1d9ad858a66c6b) | Prstk | uproszczone, szare, bez napisów |
+| głośniki sufitowe | [Ceiling Speaker](https://sketchfab.com/3d-models/ceiling-speaker-58580cd22a144b64b2aa9873d429a0b5) | spy_dogg | uproszczony |
+| kamery kopułkowe | [Security Cameras (Low Polygon / Game Ready)](https://sketchfab.com/3d-models/d7ff3d89fcda42f189064a7b2eadabd1) | Renend Studio | jedna z dwóch kamer, uproszczona |

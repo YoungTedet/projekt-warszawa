@@ -40,7 +40,8 @@ function swap() {
   return true;
 }
 // Mnożnik zasięgu szczegółów z ustawień grafiki; zwraca true, gdy siatki się zmieniły.
-export const readyDetail = (v) => { want = v; const a = swap(), b = swapWalls(); return a || b; };
+const watch = []; export const onDetail = (f) => watch.push(f), detailNow = () => want; // stacje metra (underground/metro-modele.js) mają własny plik
+export const readyDetail = (v) => { want = v; const a = swap(), b = swapWalls(); for (const f of watch) f(); return a || b; };
 const unpack = async (r) => { const buffer = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(buffer).getUint32(0, true); return { buffer, at: 4 + n, head: JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n))) }; };
 export async function loadReady() {
   try {

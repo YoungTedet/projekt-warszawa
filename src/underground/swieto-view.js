@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { buildSwieto } from './swieto-build.js';
 import { stationMaterial } from './metro-mesh.js';
+import { furnish, m1Places, hallPlaces } from './metro-modele.js';
 import { print } from './metro-print.js';
 import { machines, steps } from './metro-view.js';
 import { Boards } from './metro-print.js';
@@ -14,7 +15,7 @@ import { M1, M2, Y, M1P, M2P, M1RUNS, BANKS, HOLES, LINE1, LINE2 } from './swiet
 export function createSwieto() {
   const group = new THREE.Group(); group.name = 'metro Świętokrzyska'; const put = (o, name) => { o.name = `swieto ${name}`; o.matrixAutoUpdate = false; group.add(o); return o; };
   const { solid, glass, prints, shops } = buildSwieto(), sims = [new MetroSim(LINE1), new MetroSim(LINE2)];
-  put(new THREE.Mesh(solid.build(), stationMaterial(M2)), 'antresola');
+  put(new THREE.Mesh(solid.build(), stationMaterial(M2)), 'antresola'); for (const F of [M1, M2]) put(furnish(F, hallPlaces(F)), 'wyposażenie');
   put(new THREE.Mesh(glass.build(), new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, shininess: 60, specular: 0x333333 })), 'szkło').renderOrder = 4;
   prints.forEach((p, i) => put(p.mesh(print().t, 'druk'), `druk ${i + 1}`)); put(shops.mesh(), 'witryny');
   const ticks = sims.map((s) => machines(s, put)), small = group.children.filter((o) => !/antresola/.test(o.name)); // z ulicy drobiazgi pod ziemią widać tylko tuż przy zejściach
@@ -24,7 +25,7 @@ export function createSwieto() {
     const { solid, prints: p, boards } = built, table = new Boards(); q.into(new THREE.Mesh(solid.build(), stationMaterial(q.frame)), 'peron'); q.into(p.mesh(print().t, 'druk'), 'druk'); q.into(boards.mesh(table.t, 'tablice'), 'tablice').material.customProgramCacheKey = () => 'metro druk';
     const esc = q.into(steps(runs), 'schody ruchome'), trains = new Trains(q.g, { frame: q.frame, rail }); return (dt) => { esc.userData.time.value = (esc.userData.time.value + dt) % 3600; if (q.g.visible) { trains.update(sim); table.update(sim, line.tracks); } };
   };
-  const one = part('peron M1', M1), two = part('peron M2', M2), link = part('łącznik', M1), run1 = platform(one, buildM1(), M1RUNS, M1P.rail, sims[0], LINE1), run2 = platform(two, buildM2(), BANKS.filter((b) => b.F === M2).flatMap((b) => b.runs), M2P.rail, sims[1], LINE2);
+  const one = part('peron M1', M1), two = part('peron M2', M2), link = part('łącznik', M1), _ = one.into(furnish(M1, m1Places()), 'wyposażenie'), run1 = platform(one, buildM1(), M1RUNS, M1P.rail, sims[0], LINE1), run2 = platform(two, buildM2(), BANKS.filter((b) => b.F === M2).flatMap((b) => b.runs), M2P.rail, sims[1], LINE2);
   { const l = buildLink(); link.into(new THREE.Mesh(l.solids[0].build(), stationMaterial(M1)), 'ściany'); link.into(new THREE.Mesh(l.solids[1].build(), stationMaterial(M2)), 'ściany M2'); l.prints.forEach((p, i) => link.into(p.mesh(print().t, 'druk'), `druk ${i + 1}`)); }
   const slide = link.into(steps(BANKS.filter((b) => b.F === M1).flatMap((b) => b.runs)), 'schody ruchome');
   function look(me) { // co widać z miejsca gracza
