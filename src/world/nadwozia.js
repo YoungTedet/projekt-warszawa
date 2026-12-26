@@ -15,7 +15,7 @@ export function unpack(bytes) {
   const take = (count, T) => { const a = plane(bytes, at, count, T); at += a.byteLength; return a; };
   const lods = head.lods.map(([V, K]) => {
     const ix = take(K, Int32Array), pos = take(V * 3, Int16Array), nor = take(V * 3, Int16Array), ao = take(V, Uint8Array), mat = take(V, Uint8Array), at2 = head.uv ? take(V * 2, Uint16Array) : null, g = new THREE.BufferGeometry(), P = new Float32Array(V * 3), N = new Float32Array(V * 3), M = new Float32Array(V * 4), H = new Float32Array(V * 4), T = new Float32Array(V * 2).fill(-1);
-    for (let i = 0, s = 0; i < K; i++) ix[i] = s += ix[i]; for (let i = 0; i < V * 3; i++) { P[i] = pos[i] / 1e4; N[i] = nor[i] / 32000; }
+    for (let i = 0, s = 0; i < K; i++) ix[i] = s += ix[i]; for (let i = 0; i < V * 3; i++) { P[i] = pos[i] / (head.metr ?? 1e4); N[i] = nor[i] / 32000; }
     for (let i = 0; i < V; i++) { const [m, hub] = head.mats[mat[i]], a = ao[i] / 255; M.set([m[0] * a, m[1] * a, m[2] * a, m[3]], i * 4); H.set(hub, i * 4); if (at2 && at2[i * 2] < 65535) { T[i * 2] = at2[i * 2] / 65534; T[i * 2 + 1] = at2[i * 2 + 1] / 65534; } } // −1: część bez tekstury
     for (const [k, a, c] of [['position', P, 3], ['normal', N, 3], ['aUv', T, 2], ['aMat', M, 4], ['aHub', H, 4]]) g.setAttribute(k, new THREE.BufferAttribute(a, c)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix), 1)); return g;
   });

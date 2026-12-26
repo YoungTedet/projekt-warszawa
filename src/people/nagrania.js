@@ -10,12 +10,12 @@ const PARTIA = 48, LIMIT = 0.5, NARAZ = 8, WOLNO = 20, gotowe = new Set(); // wi
 export const jest = (id) => gotowe.has(id), SPIS = new Map(NAGRANIA.map((c) => [c.id, c]));
 export const dlaTestu = () => { for (const c of NAGRANIA) gotowe.add(c.id); }; // testy w Node nie wczytują klatek
 // Ruchy scenek (typy-widok.js) liczymy pierwsze: bez nich scenka nie może stanąć, a później nowe osoby pojawiają się już tylko poza kadrem.
-const PIERWSZE = ['pFit', 'nJog2', 'pSelfS', 'pTab', 'pTabThink', 'pTabSip', 'pLapW', 'pLapS', 'pSqz', 'pPeek'], KOLEJ = [...PIERWSZE.map((id) => SPIS.get(id)).filter(Boolean), ...NAGRANIA.filter((c) => !PIERWSZE.includes(c.id))], SAME = KOLEJ.length;
+const PIERWSZE = ['pFit', 'nJog2', 'pSelfS', 'pTab', 'pTabThink', 'pTabSip', 'pLapW', 'pLapS', 'pSqz', 'pPeek'], KOLEJ = [...PIERWSZE.map((id) => SPIS.get(id)).filter(Boolean), ...NAGRANIA.filter((c) => !PIERWSZE.includes(c.id)).sort((a, b) => (b.stride > 0) - (a.stride > 0)) /* potem chody, bo idących widać najwięcej */], SAME = KOLEJ.length;
 // Przejazdy innych skaterów (scripts/skaterzy.mjs) mają własny plik i wchodzą do kolejki zaraz po ruchach scenek, żeby ekipa stanęła jak najwcześniej; gdy go nie ma, reszta działa bez nich. `tory()` to ich droga i ruch deski, null = jeszcze nie ma.
 let tor = null; export const tory = () => tor; const zPliku = new Set(PRZEJAZDY);
 // Dopisuje nagrania do CLIPS za ruchami z clips.js. Klip nie przechodzi przez granicę kolumny, bo sąsiednie wiersze są mieszane przez kartę. Zwraca liczbę kolumn.
 export function dopisz(CLIPS, height) {
-  let row = height; for (const c of [...NAGRANIA, ...PRZEJAZDY]) { const n = c.n + 1 + (c.low || 0), left = height - (row % height); if (n > left) row += left; CLIPS[c.id] = { row, n: c.n, stride: c.stride, dur: c.dur, low: c.low }; row += n; }
+  let row = height; for (const c of [...NAGRANIA, ...PRZEJAZDY]) { const n = c.n + 1 + (c.low || 0), left = height - (row % height); if (n > left) row += left; CLIPS[c.id] = { row, n: c.n, stride: c.stride, dur: c.dur, low: c.low, cykle: c.cykle ?? 1 }; row += n; }
   return Math.max(1, Math.ceil(row / height));
 }
 // Klatka albo liczy kilka wierszy, albo wysyła gotowy blok, nigdy jedno i drugie; razem najwyżej 1,2 ms. Blok jest ciągły, bo w Safari liczy się każde wywołanie (docs/ruch-zrodla.md).

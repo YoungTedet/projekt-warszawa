@@ -252,8 +252,8 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
       .replace('#include <beginnormal_vertex>', `vec3 objectNormal = normal, spun = position; float F = floor(iData.w), lit8 = mod(F, 8.), seed = floor(iData.z), door = iData.w - F;
         vX = vec4(mod(floor(F / 8.), 4.), mod(floor(F / 32.), 2.), floor(F / 64.), iData.y < -0.5 ? -door : door); vP = position;
         if (aHub.w > 3.5) { // skrzydło drzwi wysuwa się przed burtę i odjeżdża na bok; koguty i napisy firm znikają tam, gdzie ich nie ma
-          bool off = aHub.w > 5.5 ? mod(seed, 10.) > 5.5 : aHub.w > 4.5 ? vX.y < 0.5 : door < 0.01 || (uDoorY.w < 0.5 && aHub.z * vX.w < 0.);
-          if (aHub.w < 4.5) spun += vec3(aHub.x * 0.62 * smoothstep(0.12, 1., door), 0., aHub.z * 0.085 * smoothstep(0., 0.25, door)); if (off) spun = vec3(0.);
+          bool wrong = uDoorY.w < 0.5 && aHub.z * vX.w < 0., off = aHub.w > 5.5 ? mod(seed, 10.) > 5.5 : aHub.w > 4.5 ? vX.y < 0.5 : aHub.w < 4.1 && (door < 0.01 || wrong); // 4,25: skrzydło z pobranego modelu, widoczne także zamknięte
+          if (aHub.w < 4.5 && !wrong) spun += vec3(aHub.x * 0.62 * smoothstep(0.12, 1., door), 0., aHub.z * 0.085 * smoothstep(0., 0.25, door)); if (off) spun = vec3(0.);
         } else if (aHub.w > 0.5) { float a = aHub.w > 2.5 ? iData.y : fract(aHub.w) > 0.1 ? 0. : iData.x; spun.xy = aHub.xy + turn2(position.xy - aHub.xy, a); objectNormal.xy = turn2(normal.xy, a); if (aHub.w > 1.5 && aHub.w < 2.5) { spun.xz = aHub.xz + turn2(spun.xz - aHub.xz, -iData.y); objectNormal.xz = turn2(objectNormal.xz, -iData.y); } }`)
       .replace('#include <begin_vertex>', `if (aHub.w < 0.5 || aHub.w > 3.5) { if (aHub.w < 0.5) vP = spun; float h = spun.y - 0.45; spun += vec3(-h * iTilt.x, spun.x * iTilt.x - spun.z * iTilt.y, h * iTilt.y); } else vP = spun; // nadwozie nurkuje i przechyla się na kołach
         vec3 transformed = spun; vN = objectNormal; vMat = aMat; vD = vec4(iData.xy, seed, lit8 > 2.5 ? (lit8 > 3.5 ? 2.4 : 0.4) : lit8); vFade = iData.z - seed;
@@ -269,7 +269,7 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>${ENV}`)
       .replace('#include <color_fragment>', `
         if (vFade > 0.004 && nHash(gl_FragCoord.xy) < vFade * 1.02) discard; // rozpływa się za skrajem mapy
-        ${mode === 'near' ? 'if (uBus > 0.2 && vMat.w < 2.5 && vP.y > uBus && vP.y < uCab.x && abs(vP.z) < uCabZ - 0.03 && vP.x < uCab.z && vP.x > uCab.w) { vec2 g = mix(vP.xy, vEye.xy, clamp((sign(vEye.z) * uCabZ - vP.z) / (vEye.z - vP.z), 0., 1.)); if (min(distance(g, uArch.xz), distance(g, uArch.yz)) > uArch.w + 0.02) discard; } // przez szybę nie widać kół i nadkoli ponad podłogą' : ''}
+        ${mode === 'near' ? 'if (uBus > 0.2 && vMat.w < 1.5 && vP.y > uBus && vP.y < uCab.x && abs(vP.z) < uCabZ - 0.03 && vP.x < uCab.z && vP.x > uCab.w) { vec2 g = mix(vP.xy, vEye.xy, clamp((sign(vEye.z) * uCabZ - vP.z) / (vEye.z - vP.z), 0., 1.)); if (min(distance(g, uArch.xz), distance(g, uArch.yz)) > uArch.w + 0.02) discard; } // przez szybę nie widać kół i nadkoli ponad podłogą' : ''}
         int kind = int(vMat.w + 0.5); vec3 base = vMat.rgb; kGlass = 0.; kPaint = 0.; kLight = 0.; kGloss = kind == 1 ? 1. : 0.; float eyeD = distance(vP, vEye);${atlas ? ' vec4 skin = vec4(1.); if ((kind < 5 || kind > 9) && vS.x > -0.001) { skin = texture2D(tAtlas, vS); base *= skin.rgb; }' : ''}
         if (kind == 3 || kind == 4) {
           vec3 n = normalize(vN), a = abs(n) * vec3(1., uDim.w, 1.08), dx = dFdx(vP), dy = dFdy(vP), D = 1. / uDim.xyz; vec2 uv, gx, gy; vec4 q;

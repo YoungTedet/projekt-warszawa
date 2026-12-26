@@ -10,7 +10,8 @@ import { dopisz, Nagrania, PARTIA } from './nagrania.js';
 export const LOOK_W = 14, MAX_PEOPLE = 1024;
 const baked = bakeClips();
 export const CLIPS = baked.CLIPS, COLS = dopisz(CLIPS, baked.height); // nagrania (nagrania.js) leżą w dalszych kolumnach tekstury
-export const rowOf = (clip, f) => { const c = CLIPS[clip]; return c.row + 0.5 + (f - Math.floor(f)) * c.n; };
+// `cykle`: ile pełnych kroków ma nagranie chodu; f zawsze liczy pojedyncze cykle.
+export const rowOf = (clip, f) => { const c = CLIPS[clip]; if (c.cykle > 1) f /= c.cykle; return c.row + 0.5 + (f - Math.floor(f)) * c.n; };
 
 export function boneTexture(data, height, cols = 1) {
   const h = new Uint16Array(data.length * cols), W = ROW * 4; for (let i = 0; i < data.length; i++) h[cols === 1 ? i : Math.floor(i / W) * W * cols + (i % W)] = THREE.DataUtils.toHalfFloat(data[i]);
@@ -21,10 +22,20 @@ let clipTex; export const clipTexture = () => (clipTex ??= boneTexture(baked.dat
 let recorded; export const nagrania = () => { if (!recorded) { const b = new THREE.DataTexture(new Uint16Array(ROW * 4 * PARTIA), ROW, PARTIA, THREE.RGBAFormat, THREE.HalfFloatType); recorded = new Nagrania(CLIPS, clipTexture(), baked.height, THREE.DataUtils.toHalfFloat, b); recorded.box = new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()); recorded.to = new THREE.Vector3(); } return recorded; }; // People.update() woła tick(), main.js start()
 
 const F = (v) => v.toFixed(4);
-const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying vec3 vHair, vSkin; attribute vec4 iA, iB; attribute float iId; attribute vec4 iFx, iTurn; varying float vIn; uniform sampler2D tBones, tLook; uniform float uRows, uCols;
+// Druga warstwa ruchu: głowa i ręce z innego klipu niż nogi (gesty w marszu, gesty.js). iUp = (wiersz, waga gestu, maska, ±(1 + waga rzeczy w dłoni)). Maska: 1 głowa, 2 lewa ręka, 4 prawa ręka gestu, 8, 16 i 32 to samo dla rzeczy niesionej; minus = odbicie lustrzane (gest nagrany prawą ręką robi lewa).
+// Kości z warstwy liczymy względem jej klatki piersiowej i przenosimy na klatkę z chodu, więc tułów dalej pracuje w rytmie kroku. `kosc(x, wiersz)` = teksel z tekstury ruchu.
+export const GORA = (kosc) => `
+  float gora(float b){ float p = abs(iUp.w) - 1.; if (b < 2.5 || b > 9.5 || max(p, iUp.y) < .004) return 0.; int bit = b < 3.5 ? 1 : mod(b + .5, 2.) < 1. ? 2 : 4, m = int(iUp.z + .5); return max((m & (bit << 3)) != 0 ? p : 0., (m & bit) != 0 ? iUp.y : 0.); }
+  // Teksel kości z warstwy; w odbiciu bierze kość z drugiej strony i odwraca oś z.
+  vec4 gest(float x){ if (iUp.w > -.5) return ${kosc}(x, iUp.x); float b = floor(x / 3. + .01), i = x - b * 3.; if (b > 3.5) b += mod(b + .5, 2.) < 1. ? 1. : -1.; return ${kosc}(b * 3. + i, iUp.x) * (i < 1.5 ? vec4(1., 1., -1., 1.) : vec4(-1., -1., 1., -1.)); }
+  void naklad(vec4 g0, vec4 g1, vec4 g2, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ float k = iB.z; vec4 c0 = ${kosc}(6., iB.x), c1 = ${kosc}(7., iB.x), c2 = ${kosc}(8., iB.x), h0 = gest(6.), h1 = gest(7.), h2 = gest(8.); if (k > .004) { c0 = mix(c0, ${kosc}(6., iB.y), k); c1 = mix(c1, ${kosc}(7., iB.y), k); c2 = mix(c2, ${kosc}(8., iB.y), k); }
+    vec3 a = vec3(dot(c0.xyz, h0.xyz), dot(c0.xyz, h1.xyz), dot(c0.xyz, h2.xyz)), b = vec3(dot(c1.xyz, h0.xyz), dot(c1.xyz, h1.xyz), dot(c1.xyz, h2.xyz)), c = vec3(dot(c2.xyz, h0.xyz), dot(c2.xyz, h1.xyz), dot(c2.xyz, h2.xyz)), t = vec3(h0.w, h1.w, h2.w);
+    r0 += a.x * g0 + a.y * g1 + a.z * g2; r1 += b.x * g0 + b.y * g1 + b.z * g2; r2 += c.x * g0 + c.y * g1 + c.z * g2; r0.w += w * (c0.w - dot(a, t)); r1.w += w * (c1.w - dot(b, t)); r2.w += w * (c2.w - dot(c, t)); }`;
+const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying vec3 vHair, vSkin; attribute vec4 iA, iB; attribute float iId; attribute vec4 iFx, iTurn, iUp; varying float vIn; uniform sampler2D tBones, tLook; uniform float uRows, uCols;
   varying vec4 vCol, vSec; varying vec4 vBind; varying vec4 vMisc; varying vec4 vPlus; varying vec3 vFace; varying float vAo; vec3 sN;
   vec4 look(int k){ return texelFetch(tLook, ivec2(k, int(iId + 0.5)), 0); }
   void addBone(float b, float row, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ if (w < 0.004) return; float y = row / uRows, q = floor(y), W = ${ROW}. * uCols, x = b * 3. + 0.5 + q * ${ROW}.; y -= q; r0 += w * textureLod(tBones, vec2(x / W, y), 0.); r1 += w * textureLod(tBones, vec2((x + 1.) / W, y), 0.); r2 += w * textureLod(tBones, vec2((x + 2.) / W, y), 0.); }
+  vec4 klatka(float x, float row){ float y = row / uRows, q = floor(y); return textureLod(tBones, vec2((x + .5 + q * ${ROW}.) / (${ROW}. * uCols), y - q), 0.); }${GORA('klatka')}
   vec3 human(vec3 p, vec3 n, float shade){
     vFace = vec3(0.);
     vIn = mod(iFx.x, 4.); if (shade > 0.5 && vIn > 0.5) { sN = n; return vec3(0.); } // kto siedzi w pojeździe, nie rzuca własnego cienia
@@ -69,8 +80,9 @@ const VERT = (far) => `attribute vec4 aSkin; attribute vec3 aMat, aUv; varying v
       float cy = cos(iTurn.x * w), sy = sin(iTurn.x * w), cp = cos(iTurn.y * w), sp = sin(iTurn.y * w); vec3 q = p - vec3(0., ${F(J.neckY)}, 0.); q.xy = vec2(q.x * cp + q.y * sp, q.y * cp - q.x * sp); q.xz = vec2(q.x * cy + q.z * sy, q.z * cy - q.x * sy); p = q + vec3(0., ${F(J.neckY)}, 0.); n.xy = vec2(n.x * cp + n.y * sp, n.y * cp - n.x * sp); n.xz = vec2(n.x * cy + n.z * sy, n.z * cy - n.x * sy); } }
     vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); float k = iB.z;
     float hem = aSkin.x < 0.5 && aSkin.y > 9.5 && aSkin.y < 11.5 && slot > 0.5 ? (slot > 6.5 && slot < 8.5 ? smoothstep(-0.15, 0.15, position.z) : smoothstep(-0.075, 0.075, position.z)) : -1.;
-    addBone(aSkin.x, iB.x, (1. - aSkin.z) * (1. - k), a, b, c); if (hem < 0.) addBone(aSkin.y, iB.x, aSkin.z * (1. - k), a, b, c); else { addBone(10., iB.x, aSkin.z * (1. - hem) * (1. - k), a, b, c); addBone(11., iB.x, aSkin.z * hem * (1. - k), a, b, c); }
-    if (k > 0.004) { addBone(aSkin.x, iB.y, (1. - aSkin.z) * k, a, b, c); if (hem < 0.) addBone(aSkin.y, iB.y, aSkin.z * k, a, b, c); else { addBone(10., iB.y, aSkin.z * (1. - hem) * k, a, b, c); addBone(11., iB.y, aSkin.z * hem * k, a, b, c); } }
+    float g0 = gora(aSkin.x), g1 = hem < 0. ? gora(aSkin.y) : 0., wx = (1. - aSkin.z) * (1. - g0), wy = aSkin.z * (1. - g1); addBone(aSkin.x, iB.x, wx * (1. - k), a, b, c); if (hem < 0.) addBone(aSkin.y, iB.x, wy * (1. - k), a, b, c); else { addBone(10., iB.x, aSkin.z * (1. - hem) * (1. - k), a, b, c); addBone(11., iB.x, aSkin.z * hem * (1. - k), a, b, c); }
+    if (k > 0.004) { addBone(aSkin.x, iB.y, wx * k, a, b, c); if (hem < 0.) addBone(aSkin.y, iB.y, wy * k, a, b, c); else { addBone(10., iB.y, aSkin.z * (1. - hem) * k, a, b, c); addBone(11., iB.y, aSkin.z * hem * k, a, b, c); } }
+    if (g0 + g1 > 0.) { float x = (1. - aSkin.z) * g0, y = aSkin.z * g1, s = aSkin.x * 3., t = aSkin.y * 3.; vec4 u = vec4(0.), v = u, w = u; if (x > .004) { u += x * gest(s); v += x * gest(s + 1.); w += x * gest(s + 2.); } if (y > .004) { u += y * gest(t); v += y * gest(t + 1.); w += y * gest(t + 2.); } naklad(u, v, w, x + y, a, b, c); } // gest w marszu
     vec4 q = vec4(p, 1.); p = vec3(dot(a, q), dot(b, q), dot(c, q)) * iB.w; n = vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n));
     if (iTurn.z != 0.) { vec2 up = clamp((aSkin.xy - 0.5) * 0.5 + 0.25, 0., 1.); up = mix(up, vec2(0.), step(9.5, aSkin.xy)); float t = iTurn.z * mix(up.x, up.y, aSkin.z), cy = cos(t), sy = sin(t); p.xz = vec2(p.x * cy + p.z * sy, p.z * cy - p.x * sy); n.xz = vec2(n.x * cy + n.z * sy, n.z * cy - n.x * sy); } // skręt tułowia nad biodrami
     if (iFx.y != 0.) { float r = sin(iFx.y), k = cos(iFx.y); p.yz = vec2(p.y * k - p.z * r, p.z * k + p.y * r); n.yz = vec2(n.y * k - n.z * r, n.z * k + n.y * r); } // przechył w zakręcie
@@ -260,13 +272,13 @@ export function humanMaterial(tBones, tLook, rows, far = false) {
   return { material: m, depth: d };
 }
 
-// Siatka z buforami instancji: iA = pozycja i kąt, iB = wiersze klatek, mieszanie, wzrost, iId = wiersz wyglądu, iFx = (0 ulica, 1 auto, 2 autobus lub tramwaj, do tego +4 obie dłonie zaciśnięte, +8 tylko prawa; przechył w prawo; uśmiech i brwi od -1 do 1), iTurn = skręt głowy w lewo, pochylenie głowy, skręt tułowia w lewo, rozwarcie ust 0–1.
+// Siatka z buforami instancji: iA = pozycja i kąt, iB = wiersze klatek, mieszanie, wzrost, iId = wiersz wyglądu, iFx = (0 ulica, 1 auto, 2 autobus lub tramwaj, do tego +4 obie dłonie zaciśnięte, +8 tylko prawa; przechył w prawo; uśmiech i brwi od -1 do 1), iTurn = skręt głowy w lewo, pochylenie głowy, skręt tułowia w lewo, rozwarcie ust 0–1, iUp = gest nałożony na chód (GORA).
 const bodies = new Map();
 export function humanMesh(woman, lod, mats, capacity) {
   const key = `${woman}${lod}`; if (!bodies.has(key)) bodies.set(key, buildBody(woman, lod));
   const src = bodies.get(key), g = new THREE.InstancedBufferGeometry(); g.index = src.index; for (const k in src.attributes) g.setAttribute(k, src.attributes[k]);
   const at = (n, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
-  const o = new THREE.Mesh(g, mats.material); o.iA = at('iA', 4); o.iB = at('iB', 4); o.iId = at('iId', 1); o.iFx = at('iFx', 4); o.iTurn = at('iTurn', 4); g.instanceCount = 0; o.customDepthMaterial = mats.depth; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.name = `ludzie ${woman ? 'k' : 'm'}${lod}`; return o;
+  const o = new THREE.Mesh(g, mats.material); o.iA = at('iA', 4); o.iB = at('iB', 4); o.iId = at('iId', 1); o.iFx = at('iFx', 4); o.iTurn = at('iTurn', 4); o.iUp = at('iUp', 4); g.instanceCount = 0; o.customDepthMaterial = mats.depth; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.name = `ludzie ${woman ? 'k' : 'm'}${lod}`; return o;
 }
 export { SLOT, MAT };
 

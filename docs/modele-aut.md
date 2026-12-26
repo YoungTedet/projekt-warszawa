@@ -22,6 +22,10 @@ Auta w grze powstały z gotowych modeli. Wszystkie są na licencji [CC BY 4.0](h
 | karetka | [Ambulance](https://sketchfab.com/3d-models/ambulance-1061168f9ec345db81cffb81c17f3649) | RCC Design (retrovalorem) | CC BY 4.0 | bez znaku, napis AMBULANS |
 | zestaw | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | CC BY 4.0 | dziewięć aut bez marki: compact, hatchback, sedan, wagon, coupe, suv, offroad, minivan, pickup |
 
+## Tramwaj
+
+Skład `rotem` (nowe tramwaje dwukierunkowe) powstał z modelu [Adelaide Alstom Citadis 302 (Original)](https://sketchfab.com/3d-models/adelaide-alstom-citadis-302-original-6ee414e9f05347ca9b3f1e0e062b99c0), autor MiguelRamos, CC BY 4.0. Zmiany: warszawskie barwy, nasze tablice z linią i kierunkiem, bez napisów i znaków przewoźnika i producenta, podział na pięć członów, trzy poziomy szczegółów. Przeróbka: `node scripts/pojazdy/tramwaj.mjs <plik.glb>`, wymiary w `src/data/tramwaj.js`, wynik w `public/modele/pojazdy/tramwaj.dat`.
+
 Napisy na tablicach i znaczkach: krój DejaVu Sans Bold (licencja DejaVu, wolna).
 
 ## Co zmieniliśmy

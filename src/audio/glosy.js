@@ -3,10 +3,11 @@
 import zap from '../data/glosy/zapowiedzi.json' with { type: 'json' };
 import roz from '../data/glosy/rozmowy.json' with { type: 'json' };
 import stops from '../data/glosy/przystanki.json' with { type: 'json' };
+import tel from '../data/glosy/telefony.json' with { type: 'json' };
 
 const PL = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z' };
 export const slug = (s) => String(s).toLowerCase().replace(/[ąćęłńóśźż]/g, (c) => PL[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const STOPS = stops, SPEAKERS = zap.mowcy, TALKS = roz.rozmowy, SPOTS = roz.miejsca, REACTIONS = roz.reakcje, SHOUTS = roz.okrzyki ?? []; // reakcje: chwila → [{ id, kto, plec, wiek: [od, do], teksty }]
+export const STOPS = stops, SPEAKERS = zap.mowcy, TALKS = roz.rozmowy, SPOTS = roz.miejsca, REACTIONS = roz.reakcje, SHOUTS = roz.okrzyki ?? [], CALLERS = tel.osoby, BRIDGES = tel.mosty; // reakcje: chwila → [{ id, kto, plec, wiek: [od, do], teksty }]
 
 // Wszystkie kwestie pod nazwą pliku: { id, grupa, tekst, mowa, kto, plec, wiek, ton, jezyk, stan, pl }. mowa = zapis dla syntezatora.
 export const LINES = new Map();
@@ -16,11 +17,22 @@ for (const [grupa, { mowca, teksty }] of Object.entries(zap.grupy)) for (const [
 }
 // Rozmowa: `rozmowa.<numer>.<kwestia>`, wersja bez przekleństw z końcówką `.czysta`. Reakcja: `reakcja.<chwila>.<numer>`.
 const nn = (i) => String(i + 1).padStart(2, '0');
-export const talkId = (r, i) => `rozmowa.${r.id}.${nn(i)}`;
+export const talkId = (r, i) => r.kwestie[i].plik ?? `rozmowa.${r.id}.${nn(i)}`; // `plik`: kwestia złożonej rozmowy telefonicznej
 export const reactionId = (chwila, t) => `reakcja.${chwila}.${t.nr}`;
 const clean = (id, q, l) => { put({ id, tekst: q.tekst, mowa: q.mowa ?? q.tekst, pl: q.pl, ...l }); if (q.zamiast) put({ id: `${id}.czysta`, tekst: q.zamiast, pl: q.zamiastPl, mowa: q.zamiast.replace(/^…\s*/, ''), ...l }); };
 export const addTalk = (r) => r.kwestie.forEach((q, i) => clean(talkId(r, i), q, { grupa: 'rozmowa', ...r.osoby[q.o], mowca: `${r.id}/${q.o}`, jezyk: r.jezyk ?? 'pl', stan: r.stan }));
 TALKS.forEach(addTalk);
+
+// Rozmowy przez telefon: `rozmowa.<numer>.00` powitanie, .01… środek, .99 pożegnanie, `most.<skąd>.<dokąd>` zdanie, którym ta sama osoba przechodzi do następnej sprawy.
+const bridge = (a, b) => `most.${a}.${b}`;
+for (const o of CALLERS) { const l = { grupa: 'telefon', kto: o.kto, plec: o.plec, wiek: o.wiek, ton: o.ton, mowca: `telefon/${o.id}`, jezyk: 'pl' }; for (const c of o.rozmowy) { clean(`rozmowa.${c.id}.00`, c.start, { ...l, stan: c.stan }); c.kwestie.forEach((q, i) => clean(`rozmowa.${c.id}.${nn(i)}`, q, { ...l, stan: c.stan })); clean(`rozmowa.${c.id}.99`, c.koniec, { ...l, stan: c.stan }); for (const [to, tekst] of Object.entries(BRIDGES[c.id] ?? {})) clean(bridge(c.id, to), { tekst }, { ...l, stan: c.stan }); } }
+// Łączy rozmowy osoby `o` w jedną: powitanie, środek, przejście, środek następnej… pożegnanie. `ids` = kolejność; `calls` w wyniku mówi, które kwestie należą do której rozmowy.
+const TAKE = 1.1; // tyle druga strona odpowiada przed zmianą tematu
+export function chain(o, ids) {
+  const kwestie = [], calls = [], put = (q, plik, pauza) => kwestie.push({ o: 0, tekst: q.tekst, zamiast: q.zamiast, pauza, plik });
+  ids.forEach((id, k) => { const c = o.rozmowy.find((q) => q.id === id), from = kwestie.length; if (k) put({ tekst: BRIDGES[ids[k - 1]][id] }, bridge(ids[k - 1], id), TAKE); else put(c.start, `rozmowa.${id}.00`, 0.05); c.kwestie.forEach((q, i) => put(q, `rozmowa.${id}.${nn(i)}`, q.pauza)); if (k === ids.length - 1) put(c.koniec, `rozmowa.${id}.99`, TAKE); calls.push({ id, from, to: kwestie.length - 1 }); });
+  return { id: `telefon.${o.id}`, tytul: ids.join(', '), kiedy: 'telefon', jezyk: 'pl', osoby: [o], kwestie, calls };
+}
 for (const [chwila, typy] of Object.entries(REACTIONS)) for (const q of typy) for (const t of q.teksty) clean(reactionId(chwila, t), t, { grupa: `reakcja.${chwila}`, kto: q.kto, plec: q.plec, wiek: q.wiek, ton: q.ton, mowca: `reakcja/${q.id}`, jezyk: 'pl', stan: q.stan });
 
 // Okrzyk przed deską: `okrzyk.<numer>.<głos>`; ten sam tekst ma kilka głosów.
