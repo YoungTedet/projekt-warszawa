@@ -28,15 +28,15 @@ Object.assign(TYPES, SPORT);
 for (const t of ['octavia', 'passat', 'mazda']) TYPES[t].cab_ = true; // cab_: bywa taksówką
 export const CAR_TYPES = ['combo', 'van']; // typy budowane z przekrojów
 // Podobne nadwozia dzielą dalekie modele (typ, skala): powyżej 85 i 220 m różnica to ułamek piksela, a każda pula to osobne wywołanie rysowania.
-const like = (to, ids) => ids.map((id) => [id, [to, TYPES[id].L / TYPES[to].L]]), CLASS = [...like('hatchback', ['compact', 'milano', 'maluch']), ...like('mazda', ['octavia', 'passat', 'logan', 'taxi', 'sedan', 'lada', 'coupe']), ...like('suv', ['offroad', 'pickup']), ...like('van', ['combo'])];
+const like = (to, ids) => ids.map((id) => [id, [to, TYPES[id].L / TYPES[to].L]]), CLASS = [...like('hatchback', ['compact', 'milano', 'maluch']), ...like('mazda', ['octavia', 'passat', 'logan', 'taxi', 'sedan', 'lada', 'coupe']), ...like('suv', ['offroad', 'pickup', 'duster']), ...like('van', ['combo', 'ducato'])];
 const SHARE = [Object.fromEntries(CLASS), Object.fromEntries([...CLASS, ...like('mazda', ['wagon']), ...like('minivan', ['zuk'])])];
 // Co parkuje w centrum: najwięcej zwykłych aut, maluch, Łada i Żuk jako rzadkie smaczki. Udziały oszacowane.
-const SHAREOF = { suv: 14, octavia: 13, hatchback: 11, passat: 10, mazda: 9, wagon: 9, compact: 7, logan: 5, minivan: 4, milano: 4, combo: 4, sedan: 3, van: 3, offroad: 2, pickup: 1, coupe: 2, maluch: 3, lada: 1, zuk: 1 };
+const SHAREOF = { suv: 14, octavia: 13, hatchback: 11, passat: 10, mazda: 9, wagon: 9, compact: 7, logan: 5, minivan: 4, milano: 4, combo: 4, sedan: 3, van: 3, offroad: 2, pickup: 1, coupe: 2, maluch: 3, lada: 1, zuk: 1, duster: 4, ducato: 2 };
 const CABBY = ['taxi', 'octavia', 'passat'], DECK = Object.entries(SHAREOF).flatMap(([t, n]) => Array(n).fill(t));
 // Barwy polskich ulic: biel, czerń, srebro i szarości, do tego granat, błękit, czerwień i kilka rzadszych.
 export const PAINTS = [['#eceded', 25], ['#17181a', 16], ['#6a6e72', 13], ['#b3b7ba', 14], ['#3b3f43', 5], ['#1f3354', 6], ['#8c1319', 6], ['#2f69a8', 4], ['#8a8577', 3], ['#5f7f97', 2], ['#46584a', 2], ['#b5461b', 2], ['#d9d3c3', 1], ['#c79a1c', 1]].flatMap(([c, n]) => Array(n).fill(new THREE.Color(c)));
 // Stare auta mają dawne lakiery, a taksówka swój żółty.
-const OWN = Object.fromEntries(Object.entries({ taxi: ['#e2b007'], maluch: ['#e4dcc4', '#b3261c', '#d3a32a', '#4d7a52', '#7ea3bd', '#c8541d', '#dfe0dc'], lada: ['#6d1420', '#d9cfb4', '#22385c', '#e4e2d8', '#4c6148'], zuk: ['#3f86a8', '#d9d0b6', '#7f8f55', '#b0522c'] }).map(([t, l]) => [t, l.map((c) => new THREE.Color(c))]));
+const OWN = Object.fromEntries(Object.entries({ taxi: ['#e2b007'], maluch: ['#e4dcc4', '#b3261c', '#d3a32a', '#4d7a52', '#7ea3bd', '#c8541d', '#dfe0dc'], lada: ['#6d1420', '#d9cfb4', '#22385c', '#e4e2d8', '#4c6148'], ducato: ['#eceded', '#eceded', '#eceded', '#b3b7ba', '#7d1f22', '#23344f'], zuk: ['#3f86a8', '#d9d0b6', '#7f8f55', '#b0522c'] }).map(([t, l]) => [t, l.map((c) => new THREE.Color(c))]));
 const VANS = ['#eceded', '#eceded', '#eceded', '#eceded', '#b3b7ba', '#3b3f43', '#1f3354'].map((c) => new THREE.Color(c)), FIRM_PAINT = FIRMS.map((f) => new THREE.Color(f[4]));
 // Auto z liczby losowej: typ, lakier, numer, rozmiar w obrębie klasy, taksówka. Wspólne dla zaparkowanych i jadących (render.js).
 export function carLook(type, k, seed) {

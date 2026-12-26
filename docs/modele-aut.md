@@ -16,6 +16,8 @@ Auta w grze powstały z gotowych modeli. Wszystkie są na licencji [CC BY 4.0](h
 | mazda | [Free Mazda 6 Sedan 2011 AR/VR, LowPoly 3D Model](https://sketchfab.com/3d-models/free-mazda-6-sedan-2011-arvr-lowpoly-3d-model-5742c2b07f224d53916307cc1e0f9cc5) | 3D_Mill | CC BY 4.0 | GWIAZDA 6 |
 | milano | [Milano '95 - Low poly model](https://sketchfab.com/3d-models/milano-95-low-poly-model-122a22d210234596ad23623588d0d166) | Daniel Zhabotinsky | CC BY 4.0 | PUNKT |
 | taxi | [Taxi 2](https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf) | solid3DDD | CC BY 4.0 | DACZA, taksówka |
+| duster | [Dacia Duster Low Poly](https://sketchfab.com/3d-models/dacia-duster-low-poly-ea275644cd634593b6a97eacf0ede405) | Danut_Stanciu | CC BY 4.0 | DUSTEK |
+| ducato | [2014 Fiat Ducato](https://sketchfab.com/3d-models/2014-fiat-ducato-8a651ad182414bb0a8b6c6d8d5bd7c01) | razor24 | CC BY 4.0 | DUKATO |
 | zestaw | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | CC BY 4.0 | dziewięć aut bez marki: compact, hatchback, sedan, wagon, coupe, suv, offroad, minivan, pickup |
 
 Napisy na tablicach i znaczkach: krój DejaVu Sans Bold (licencja DejaVu, wolna).

@@ -16,5 +16,7 @@
   "pickup": { "pack": ["Body_4", 25, "Optics_4", "Wheel_3", 23], "paint": [0, 105, 45] },
   "sedan": { "pack": ["Body_5", 27, "Optics_5", "Wheel_4", 29], "paint": [160, 145, 45] },
   "suv": { "pack": ["Body_7", 35, "Optics_7", "Wheel_6", 23], "paint": [36, 36, 36], "grey": true },
-  "wagon": { "pack": ["Body_8", 37, "Optics_8", "Wheel_7", 29], "paint": [95, 160, 170] }
+  "wagon": { "pack": ["Body_8", 37, "Optics_8", "Wheel_7", 29], "paint": [95, 160, 170] },
+  "duster": { "size": [1536, 1024], "sign": ["D", "DUSTEK"], "at": [1024, 0], "fields": { "material": { "tex": 0, "box": [0, 0, 1024, 1024], "paint": [209, 127, 43], "normal": 2, "cover": [[50, 594, 78, 748], [74, 650, 102, 690], [1000, 306, 1024, 398], [348, 806, 381, 845], [662, 854, 694, 893], [963, 612, 996, 654], [247, 892, 262, 907]] } } },
+  "ducato": { "size": [512, 128], "sign": ["F", "DUKATO"], "at": [0, 0], "fields": {} }
 }
