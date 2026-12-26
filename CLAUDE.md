@@ -179,6 +179,10 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Opcja „Tekstury ludzi” (`skin` w `graphics.js`) woła `Setka.ultra()`: opcja jest włączona we wszystkich zestawach (decyzja Tadeusza), pliki `u*.ktx2` pobierają się po wczytaniu ludzi, a po wyłączeniu zwalniają ok. 105 MB pamięci karty. Lista warstw: `setka-ultra.js`.
 
 - Nos i ogon w ślizgu: bez ruchu gałki liczy je sam lot (`end`, `short`, `land` z `lock.js`, `lock.tip` w `seek()`): środek deski kończy tor dalej niż oś (`TUNE.tip`) przed krawędzią i nie na wierzchu przeszkody, więc leży na niej koniec deski, a dociąganie celuje w to miejsce (`lock.aim`). Świadomy ruch gałki (`Feet.want`, `fresh` w `gestures.js`) ma pierwszeństwo, `TUNE.aim` = najmniejszy obrót z zamiarem. Przyciąganie do krawędzi (`reach`, `near`, `lift`, `pull` w `LEVELS`) jest celowo słabe (decyzja Tadeusza): `node scripts/grind-test.mjs --losowe` pokazuje, jak często gra wkleja skok obok krawędzi, a niedokładnego gracza na padzie udaje `human()` w `gesture-test.mjs`.
+- Bezwładne upadki: `src/people/ragdoll.js` (14 brył, XPBD, zderzenia wprost z `CollisionWorld`), `upadek.js` (lot → leżenie → wstawanie z nagrania, wspólne dla skatera i przechodniów). Skater: `wiotko()` w `skater.js`, próg `TUNE.limp`; `s.bezwladnie = false` wymusza klatki z `fall.js` (tak mierzą je testy). `ubranie` = o ile siatka odstaje od ciała. Po zmianie: `npm run test:ragdoll` i `ride-test.mjs`.
+- Potrącony przechodzień: `fright.knock()` w `odskok.js` (stan z ciałem w `L.c`, etapy `pad`, `zly`, `wraca`), widok `lezyPose()` w `odskok-widok.js`, głosy `wscieka()` w `lektor.js`. Kości leżącego idą do 6 wierszy tekstury liczonych na żywo (`WIOTKIE` w `nagrania.js`).
+- Pierwsza kolumna tekstury ruchów (klipy z `clips.js`) ma granicę 8192 wierszy, a zostało ok. 40 wolnych; po przekroczeniu ludzie znikają na słabszych kartach.
+- Płytki dla niewidomych: `src/skate/plytki.js` bierze te same miejsca, które rysują `tile.tact`, perony i metro; progi `stud*` w `TUNE` i `studs` w `LEVELS`, `s.drga` = drżenie 0–1. Terkot składa `scripts/terkot.py`. Test: `npm run test:plytki`.
 
 ## Deskorolka: gdzie jest trudność
 
