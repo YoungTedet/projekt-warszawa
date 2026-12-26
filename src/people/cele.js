@@ -27,7 +27,7 @@ export class Cele {
     if (!this.n) { J.c.D = J.D; J.c.wer = J.wer; this.job = null; this.ready = this.list.filter((c) => c.D).length > 12; }
   }
   // Nowy cel dla osoby na odcinku `e`: ważne miejsca częściej, dalekie rzadziej; `not` = cel, od którego właśnie odchodzi.
-  pick(e, not = null) { const i = this.no.get(e), t = e.twin ? this.no.get(e.twin) : i, [x, z] = this.mid[i], L = this.list; let sum = 0; const w = (this.w ??= new Float64Array(L.length)); for (let k = 0; k < L.length; k++) { const c = L[k], d = c === not || !c.D || Math.min(c.D[i], c.D[t]) > 1e8 ? 0 : Math.hypot(c.x - x, c.z - z); sum += w[k] = d < NEAR ? 0 : c.w * Math.exp(-d / FAR); } if (!sum) return null; let r = this.W.sim.rand() * sum; for (let k = 0; k < L.length; k++) if (w[k] && (r -= w[k]) <= 0) return L[k]; return null; }
+  pick(e, not = null) { const i = this.no.get(e), t = e.twin ? this.no.get(e.twin) : i, [x, z] = this.mid[i], L = this.list; let sum = 0; const w = (this.w ??= new Float64Array(L.length)); for (let k = 0; k < L.length; k++) { const c = L[k], d = c === not || !c.D || Math.min(c.D[i], c.D[t]) > 1e8 ? 0 : Math.hypot(c.x - x, c.z - z); sum += w[k] = d < NEAR ? 0 : c.w * Math.exp(-d / FAR) * (c.D[i] > c.D[t] + this.edges[i].length ? 0.06 : 1); } /* za plecami: rzadko, bo kto idzie, ten idzie dalej */ if (!sum) return null; let r = this.W.sim.rand() * sum; for (let k = 0; k < L.length; k++) if (w[k] && (r -= w[k]) <= 0) return L[k]; return null; }
   left(c, e) { return c.D[this.no.get(e)]; } // ile metrów zostaje do celu z końca odcinka
 }
 
