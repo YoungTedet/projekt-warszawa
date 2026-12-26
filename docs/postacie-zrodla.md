@@ -88,3 +88,7 @@ Dłonie: w paczkach palce są proste i rozstawione, a cała dłoń to jedna koś
 ### Miasto-02 (te same pliki `setka.dat` oraz `z26`–`z106.ktx2`)
 
 119 dalszych postaci od ChatGPT na zlecenie Tadeusza (25 grudnia 2026): seniorzy, dzieci, pracownicy biur, metal i punk, młodzi z kręconą grzywką, skejci (S1–S8, tylko w Zagrodzie) i ubrania inspirowane krojami z filmów o modzie, bez ich kadrów i twarzy. Ciała, twarze i tekstury skóry: MakeHuman hm08, MPFB i zasoby systemowe (Data Collection AB, Joel Palmius, Jonas Hauquier), CC0. Szkielet i pozy: Microsoft Rocketbox (MIT) i rocketbox-threejs, Bassem Chagra (MIT). Twarze są fikcyjne. Wypukły znak W na 12 koszulkach usuwa `scripts/setka.mjs`, bo przypominał znak z filmu.
+
+### Skóra bez wąsów
+
+Z1 i S4 (rudy i blond) miały wspólną skórę z czarnymi wąsami, które z daleka wyglądały jak otwarte usta. `scripts/setka.mjs` (`zamaluj`) robi z niej kopię bez wąsów i dopisuje ją jako ostatnią warstwę (`z107.ktx2`, 23 KB). Pozostałe 21 osób ma skórę bez zmian.
