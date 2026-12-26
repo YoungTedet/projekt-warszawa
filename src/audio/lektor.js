@@ -115,7 +115,7 @@ export class Lektor {
   }
   // Obsada z przechodniów, dla scen bez stałego miejsca: pierwsza osoba pasuje do osoby 0, reszta stoi najwyżej 3,5 m od niej.
   cast(r, near) {
-    for (const a of near.filter((q) => fits(q.who, r.osoby[0]) && !busy(q) && (r.kiedy !== 'telefon' || onCall(q)))) { const got = [a]; for (const o of r.osoby.slice(1)) { const b = near.filter((q) => !got.includes(q) && !busy(q) && !onCall(q) && dist(q, a) < 3.5 && Math.abs(q.y - a.y) < 1 && fits(q.who, o)).sort((p, q) => dist(p, a) - dist(q, a))[0]; if (!b) break; got.push(b); } if (got.length === r.osoby.length) return got; }
+    for (const a of near.filter((q) => fits(q.who, r.osoby[0]) && !busy(q) && (r.kiedy !== 'telefon' || (onCall(q) && !this.calls.has(q.who))))) { const got = [a]; for (const o of r.osoby.slice(1)) { const b = near.filter((q) => !got.includes(q) && !busy(q) && !onCall(q) && dist(q, a) < 3.5 && Math.abs(q.y - a.y) < 1 && fits(q.who, o)).sort((p, q) => dist(p, a) - dist(q, a))[0]; if (!b) break; got.push(b); } if (got.length === r.osoby.length) return got; }
     return null;
   }
   // e.stages: sceny ustawione przez aktorzy.js: { x, y, z, scene, cast() }, cast() = null, gdy kogoś brakuje.
