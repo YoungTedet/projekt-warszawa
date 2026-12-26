@@ -1,0 +1,345 @@
+[
+ {
+  "plik": "s2-chaos.jpg",
+  "id": "s2-chaos",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "022",
+   "BLEF",
+   "SIEMA!"
+  ]
+ },
+ {
+  "plik": "s2-logo.jpg",
+  "id": "s2-logo",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "NIE ŚPIĘ",
+   "ZGRZYT",
+   "KOCHAJ BRUD",
+   "SMOG",
+   "RDZA",
+   "HAJS",
+   "ZERO LITOŚCI",
+   "PIEKŁO",
+   "ZOSTAŃ DZIWNY",
+   "KWAS",
+   "WIERZĘ",
+   "UCIEKAJ"
+  ]
+ },
+ {
+  "plik": "s2-parodie.jpg",
+  "id": "s2-parodie",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "SLOWSILVER",
+   "SANTA KLAUZ",
+   "TRASHER",
+   "VENS",
+   "ON THE MALL",
+   "SPÓŹNIFY",
+   "ŻTV",
+   "JUST DON'T",
+   "BABCIA ADVISORY",
+   "DEPENDENT",
+   "BRUDABONG",
+   "OLD ERA"
+  ],
+  "uwaga": "SANTA KLAUZ i TRASHER są najbliżej oryginałów; na BABCIA ADVISORY dopisane EXPLICIT CONTENT"
+ },
+ {
+  "plik": "s2-dzieciaki.jpg",
+  "id": "s2-dzieciaki",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "SNEAK",
+   "IT"
+  ]
+ },
+ {
+  "plik": "s2-tagi-1.jpg",
+  "id": "s2-tagi-1",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "SMOG",
+   "KWAS",
+   "PSYKO",
+   "ZONK",
+   "GRIM",
+   "HYCEL",
+   "TOXIK",
+   "MORDA",
+   "ZERO22",
+   "JINX",
+   "NERW",
+   "GHOST"
+  ]
+ },
+ {
+  "plik": "s2-tagi-2.jpg",
+  "id": "s2-tagi-2",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "SKAZA",
+   "ZGRZYT",
+   "VOLT",
+   "FUZZ",
+   "KOBRA",
+   "WIRUS",
+   "CHAOS",
+   "BZIK",
+   "KRAKEN",
+   "SYF",
+   "GLITCH",
+   "DYM"
+  ]
+ },
+ {
+  "plik": "s2-bable-1.jpg",
+  "id": "s2-bable-1",
+  "rodzaj": "bąble",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "ZONK",
+   "SQUISH",
+   "KOSMO",
+   "HAJS",
+   "FREAK",
+   "SYF"
+  ]
+ },
+ {
+  "plik": "s2-bable-2.jpg",
+  "id": "s2-bable-2",
+  "rodzaj": "bąble",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "SWIRL",
+   "TOXIK",
+   "GHOST",
+   "MORDA",
+   "VOLT",
+   "JINX"
+  ]
+ },
+ {
+  "plik": "s2-wild.jpg",
+  "id": "s2-wild",
+  "rodzaj": "wildstyle",
+  "udany": true,
+  "siatka": {
+   "kolumny": 1,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "KRAKEN",
+   "CHAOS",
+   "ZGRZYT"
+  ]
+ },
+ {
+  "plik": "s2-polityka-1.jpg",
+  "id": "s2-polityka-1",
+  "rodzaj": "polityka",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "TV KŁAMIE / POGODA TEŻ",
+   "PRECZ Z KOMORNYM",
+   "STRZELAJ SELFIE / ALBO EMIGRUJ",
+   "DONALD MUSI ODEJŚĆ / PREZES TEŻ",
+   "WRONA GOŁĘBIA / NIE POKONA",
+   "WOLNE SĄDY? / BARDZO WOLNE",
+   "***** KORKI",
+   "PeŁo PiSk / ODDAJCIE CZAS"
+  ],
+  "wzory": [
+   {
+    "napis": "TV KŁAMIE / POGODA TEŻ",
+    "haslo": "TV kłamie",
+    "zrodlo": "https://przystanekhistoria.pl/pa2/tematy/stan-wojenny/89152,Jaruzelski-klamie.pdf"
+   },
+   {
+    "napis": "PRECZ Z KOMORNYM",
+    "haslo": "Precz z PZPR",
+    "zrodlo": "przystanekhistoria.pl"
+   },
+   {
+    "napis": "STRZELAJ SELFIE / ALBO EMIGRUJ",
+    "haslo": "Strzelaj albo emigruj",
+    "zrodlo": "https://dzieje.pl/node/102182"
+   },
+   {
+    "napis": "DONALD MUSI ODEJŚĆ / PREZES TEŻ",
+    "haslo": "Balcerowicz musi odejść",
+    "zrodlo": "https://www.parkiet.com/felietony/art38316881-felieton-niepoprawny-i-niesymetryczny-czyli-balcerowicz-musi-wrocic"
+   },
+   {
+    "napis": "WRONA GOŁĘBIA / NIE POKONA",
+    "haslo": "Orła wrona nie pokona",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "WOLNE SĄDY? / BARDZO WOLNE",
+    "haslo": "Wolne sądy",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "***** KORKI",
+    "haslo": "osiem gwiazdek",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "PeŁo PiSk / ODDAJCIE CZAS",
+    "haslo": null,
+    "zrodlo": null,
+    "uwaga": "własne"
+   }
+  ]
+ },
+ {
+  "plik": "s2-polityka-2.jpg",
+  "id": "s2-polityka-2",
+  "rodzaj": "polityka",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "MIASTO TO / NIE PARKING",
+   "ZJEDZ BOGATYCH / SĄ BEZ GLUTENU",
+   "MIESZKANIE PRAWEM / NIE APARTAMENTEM",
+   "PUNKS NOT DEAD / TYLKO ŚPI",
+   "WSZYSTKICH NAS / NIE EKSMITUJECIE",
+   "JP 100% / JEM PIEROGI",
+   "KAPITALIZM ZABIJA / KREDYT DOBIJA",
+   "MOJE CIAŁO / MOJA SPRAWA"
+  ],
+  "wzory": [
+   {
+    "napis": "MIASTO TO / NIE PARKING",
+    "haslo": "Miasto to nie firma",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "ZJEDZ BOGATYCH / SĄ BEZ GLUTENU",
+    "haslo": "Eat the rich",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "MIESZKANIE PRAWEM / NIE APARTAMENTEM",
+    "haslo": "Mieszkanie prawem, nie towarem",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "PUNKS NOT DEAD / TYLKO ŚPI",
+    "haslo": "Punk's not dead",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "WSZYSTKICH NAS / NIE EKSMITUJECIE",
+    "haslo": "Wszystkich nas nie spalicie",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "JP 100% / JEM PIEROGI",
+    "haslo": "JP 100%",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "KAPITALIZM ZABIJA / KREDYT DOBIJA",
+    "haslo": "Kapitalizm zabija",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   },
+   {
+    "napis": "MOJE CIAŁO / MOJA SPRAWA",
+    "haslo": "Moje ciało, mój wybór",
+    "zrodlo": null,
+    "uwaga": "hasło powszechnie znane, źródła nie znalazłem"
+   }
+  ]
+ },
+ {
+  "plik": "w2-skate.jpg",
+  "id": "w2-skate",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "SKAZA",
+   "SYF",
+   "BLEF",
+   "BEZ HAMULCOW",
+   "GLEBA"
+  ],
+  "uwaga": "arkusz próbny; pominąć 1 (za podobne do Screaming Hand), 7 (literówka: HAMULCOW), 10 (zielony stwór na zielonym tle)"
+ }
+]
