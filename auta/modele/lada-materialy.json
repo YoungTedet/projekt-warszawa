@@ -1,0 +1,380 @@
+{
+ "nr": 5,
+ "tytul": "LADA 2107",
+ "autor": "tiunov.se (https://sketchfab.com/tiunov.se)",
+ "link": "https://sketchfab.com/3d-models/lada-2107-31201f80892b404a8e49c272490a664c",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "lada_2107.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "hrom",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.3219094004441811,
+     0.3219094004441811,
+     0.3219094004441811,
+     1.0
+    ],
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.7725271730527099
+    }
+   },
+   "name": "rezina",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.7968848904910087,
+    "roughnessFactor": 0.3767142646803535
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.0
+    }
+   },
+   "name": "Wheel",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.8456003253676065,
+    "roughnessFactor": 0.6872751620186639
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "plastik",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.001124537869447726,
+     0.001124537869447726,
+     0.001124537869447726,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.6020231509846179
+    }
+   },
+   "name": "BaseColorCuzov",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.01194092245125355,
+     0.037058684817120394,
+     1.0
+    ],
+    "metallicFactor": 0.20621024261226148,
+    "roughnessFactor": 0.09051108478034192
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "steclo",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.06714242564787955,
+     0.06714242564787955,
+     0.06714242564787955,
+     0.44978741699525004
+    ],
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "indicator",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.2896155380481928,
+     0.2466394832072298,
+     0.0,
+     1.0
+    ],
+    "roughnessFactor": 0.8029743198505835
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "povorotniki",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.13134290111732635,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "obshivka",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 1
+    },
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "stopari",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    0.8906457158816821,
+    0.6675514360663051,
+    0.028759781289930654
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "svet",
+   "pbrMetallicRoughness": {
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "material",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     0.0417956499037442
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    0.8904311368844913,
+    0.3101743002515277
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    },
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "Fari",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.40281697699185026,
+     0.40281697699185026,
+     0.40281697699185026,
+     1.0
+    ],
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "material_13",
+   "pbrMetallicRoughness": {
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "material_14",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.21866919410649463,
+     0.0,
+     1.0
+    ],
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 1.0
+    }
+   },
+   "name": "zerkalo",
+   "pbrMetallicRoughness": {
+    "roughnessFactor": 0.0
+   }
+  }
+ ]
+}

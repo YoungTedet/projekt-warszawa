@@ -1,0 +1,907 @@
+{
+ "nr": 1,
+ "tytul": "Polski Fiat (Fiat 126p)",
+ "autor": "Martin Trafas (https://sketchfab.com/Bexxie)",
+ "link": "https://sketchfab.com/3d-models/polski-fiat-fiat-126p-edc1b9d866484e048b4c54d917cca900",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "polski_fiat_fiat_126p.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 3,
+   "plik": "03.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 4,
+   "plik": "04.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 5,
+   "plik": "05.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 6,
+   "plik": "06.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 7,
+   "plik": "07.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 8,
+   "plik": "08.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 9,
+   "plik": "09.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 10,
+   "plik": "10.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 11,
+   "plik": "11.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 12,
+   "plik": "12.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 13,
+   "plik": "13.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 14,
+   "plik": "14.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 15,
+   "plik": "15.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 16,
+   "plik": "16.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 17,
+   "plik": "17.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 18,
+   "plik": "18.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 19,
+   "plik": "19.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 20,
+   "plik": "20.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 21,
+   "plik": "21.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 22,
+   "plik": "22.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 23,
+   "plik": "23.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 24,
+   "plik": "24.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 25,
+   "plik": "25.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 26,
+   "plik": "26.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 27,
+   "plik": "27.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 28,
+   "plik": "28.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 29,
+   "plik": "29.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 30,
+   "plik": "30.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 31,
+   "plik": "31.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 32,
+   "plik": "32.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 33,
+   "plik": "33.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 34,
+   "plik": "34.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  },
+  {
+   "sampler": 0,
+   "source": 4
+  },
+  {
+   "sampler": 0,
+   "source": 5
+  },
+  {
+   "sampler": 0,
+   "source": 6
+  },
+  {
+   "sampler": 0,
+   "source": 7
+  },
+  {
+   "sampler": 0,
+   "source": 8
+  },
+  {
+   "sampler": 0,
+   "source": 9
+  },
+  {
+   "sampler": 0,
+   "source": 10
+  },
+  {
+   "sampler": 0,
+   "source": 11
+  },
+  {
+   "sampler": 0,
+   "source": 12
+  },
+  {
+   "sampler": 0,
+   "source": 13
+  },
+  {
+   "sampler": 0,
+   "source": 14
+  },
+  {
+   "sampler": 0,
+   "source": 15
+  },
+  {
+   "sampler": 0,
+   "source": 16
+  },
+  {
+   "sampler": 0,
+   "source": 17
+  },
+  {
+   "sampler": 0,
+   "source": 18
+  },
+  {
+   "sampler": 0,
+   "source": 19
+  },
+  {
+   "sampler": 0,
+   "source": 20
+  },
+  {
+   "sampler": 0,
+   "source": 21
+  },
+  {
+   "sampler": 0,
+   "source": 22
+  },
+  {
+   "sampler": 0,
+   "source": 23
+  },
+  {
+   "sampler": 0,
+   "source": 24
+  },
+  {
+   "sampler": 0,
+   "source": 25
+  },
+  {
+   "sampler": 0,
+   "source": 26
+  },
+  {
+   "sampler": 0,
+   "source": 27
+  },
+  {
+   "sampler": 0,
+   "source": 28
+  },
+  {
+   "sampler": 0,
+   "source": 29
+  },
+  {
+   "sampler": 0,
+   "source": 30
+  },
+  {
+   "sampler": 0,
+   "source": 31
+  },
+  {
+   "sampler": 0,
+   "source": 32
+  },
+  {
+   "sampler": 0,
+   "source": 33
+  },
+  {
+   "sampler": 0,
+   "source": 34
+  }
+ ],
+ "materialy": [
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "Scene",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "baseColorTexture": {
+     "index": 0
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.46988338227872734,
+     "clearcoatRoughnessFactor": 0.0
+    }
+   },
+   "name": "Fiat_126P_Car_paint",
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.7409556523337896,
+     0.7409556523337896,
+     0.7409556523337896,
+     1.0
+    ],
+    "metallicRoughnessTexture": {
+     "index": 1
+    },
+    "roughnessFactor": 0.8407739452419605
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Shadow",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Metal",
+   "normalTexture": {
+    "index": 4
+   },
+   "occlusionTexture": {
+    "index": 3
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 2
+    },
+    "metallicRoughnessTexture": {
+     "index": 3
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Plastic",
+   "normalTexture": {
+    "index": 7
+   },
+   "occlusionTexture": {
+    "index": 6
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 5
+    },
+    "metallicRoughnessTexture": {
+     "index": 6
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Fiat_Front_Emblem",
+   "normalTexture": {
+    "index": 10
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 8
+    },
+    "metallicRoughnessTexture": {
+     "index": 9
+    }
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "Fiat_126P_Windows",
+   "occlusionTexture": {
+    "index": 11
+   },
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.22653400390734113,
+     0.22653400390734113,
+     0.22653400390734113,
+     0.09899281931549411
+    ],
+    "metallicFactor": 0.0,
+    "metallicRoughnessTexture": {
+     "index": 11
+    },
+    "roughnessFactor": 0.0321109145188455
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Windshield_wipers",
+   "normalTexture": {
+    "index": 14
+   },
+   "occlusionTexture": {
+    "index": 13
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 12
+    },
+    "metallicRoughnessTexture": {
+     "index": 13
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Rear_Emblem",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Mirror",
+   "occlusionTexture": {
+    "index": 15
+   },
+   "pbrMetallicRoughness": {
+    "metallicRoughnessTexture": {
+     "index": 15
+    },
+    "roughnessFactor": 0.15979455094881104
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_License_plate",
+   "normalTexture": {
+    "index": 18
+   },
+   "occlusionTexture": {
+    "index": 17
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 16
+    },
+    "metallicRoughnessTexture": {
+     "index": 17
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Exhaust",
+   "normalTexture": {
+    "index": 21
+   },
+   "occlusionTexture": {
+    "index": 20
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 19
+    },
+    "metallicRoughnessTexture": {
+     "index": 20
+    }
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 1.0,
+     "clearcoatRoughnessFactor": 0.0
+    },
+    "KHR_materials_transmission": {
+     "transmissionFactor": 0.9070873538478376
+    }
+   },
+   "name": "Fiat_126P_Brake_Lights",
+   "normalTexture": {
+    "index": 23,
+    "scale": 0.14155403145881595
+   },
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     0.25
+    ],
+    "baseColorTexture": {
+     "index": 22
+    },
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 1.0,
+     "clearcoatRoughnessFactor": 0.0
+    },
+    "KHR_materials_transmission": {
+     "transmissionFactor": 1.0
+    }
+   },
+   "name": "Fiat_126P_Headlight_Glass",
+   "normalTexture": {
+    "index": 24
+   },
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     0.25
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 1.0,
+     "clearcoatRoughnessFactor": 0.04
+    },
+    "KHR_materials_transmission": {
+     "transmissionFactor": 1.0
+    }
+   },
+   "name": "Fiat_126P_Turnsignal_Glass",
+   "normalTexture": {
+    "index": 25,
+    "scale": 0.15979455094881104
+   },
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.24430740808702658,
+     0.01870494395527295,
+     0.25
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    0.9602083826516892,
+    0.09415772610845774,
+    0.03876120365265882
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "Fiat_126P_Reflector_Headlight",
+   "normalTexture": {
+    "index": 28
+   },
+   "occlusionTexture": {
+    "index": 27
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 26
+    },
+    "metallicRoughnessTexture": {
+     "index": 27
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    0.472307320362618,
+    0.015971825885849552,
+    0.0
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "Fiat_126P_Reflector_Turnsignal_Left",
+   "normalTexture": {
+    "index": 28
+   },
+   "occlusionTexture": {
+    "index": 27
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 26
+    },
+    "metallicRoughnessTexture": {
+     "index": 27
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    0.03709710925778372,
+    0.0
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "Fiat_126P_Reflector_Turnsignal_Right",
+   "normalTexture": {
+    "index": 28
+   },
+   "occlusionTexture": {
+    "index": 27
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 26
+    },
+    "metallicRoughnessTexture": {
+     "index": 27
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "Fiat_126P_Reflector_Brake",
+   "normalTexture": {
+    "index": 28
+   },
+   "occlusionTexture": {
+    "index": 27
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 26
+    },
+    "metallicRoughnessTexture": {
+     "index": 27
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Rim",
+   "normalTexture": {
+    "index": 31
+   },
+   "occlusionTexture": {
+    "index": 30
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 29
+    },
+    "metallicRoughnessTexture": {
+     "index": 30
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Fiat_126P_Tire",
+   "normalTexture": {
+    "index": 34
+   },
+   "occlusionTexture": {
+    "index": 33
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 32
+    },
+    "metallicRoughnessTexture": {
+     "index": 33
+    }
+   }
+  }
+ ]
+}

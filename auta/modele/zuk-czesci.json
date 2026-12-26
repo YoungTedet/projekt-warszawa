@@ -1,0 +1,38 @@
+[
+ {
+  "wezel": 3,
+  "nazwa": "Plane.018_0",
+  "rodzic": "Plane.018",
+  "siatka": 0,
+  "material": "material",
+  "trojkaty": 11761,
+  "min": [
+   -0.314,
+   -0.154,
+   -0.625
+  ],
+  "max": [
+   0.32,
+   0.487,
+   0.723
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Plane.003_0",
+  "rodzic": "Plane.003",
+  "siatka": 1,
+  "material": "material",
+  "trojkaty": 10,
+  "min": [
+   0.232,
+   0.285,
+   0.488
+  ],
+  "max": [
+   0.243,
+   0.311,
+   0.498
+  ]
+ }
+]

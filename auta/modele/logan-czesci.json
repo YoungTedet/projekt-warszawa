@@ -1,0 +1,416 @@
+[
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "GLTF_created_0",
+  "siatka": 0,
+  "material": "exterior",
+  "trojkaty": 6111,
+  "min": [
+   -2.021,
+   0.188,
+   -0.808
+  ],
+  "max": [
+   2.067,
+   1.432,
+   0.808
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "GLTF_created_0",
+  "siatka": 1,
+  "material": "interior",
+  "trojkaty": 5874,
+  "min": [
+   -1.897,
+   0.29,
+   -0.688
+  ],
+  "max": [
+   1.163,
+   1.376,
+   0.688
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "Object_9",
+  "rodzic": "GLTF_created_0",
+  "siatka": 2,
+  "material": "exterior_transparent",
+  "trojkaty": 226,
+  "min": [
+   -1.941,
+   0.333,
+   -0.645
+  ],
+  "max": [
+   1.174,
+   1.364,
+   0.645
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "Object_10",
+  "rodzic": "GLTF_created_0",
+  "siatka": 3,
+  "material": "exterior_transparent",
+  "trojkaty": 180,
+  "min": [
+   1.636,
+   0.327,
+   -0.728
+  ],
+  "max": [
+   1.959,
+   0.813,
+   0.728
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Object_11",
+  "rodzic": "GLTF_created_0",
+  "siatka": 4,
+  "material": "exterior_transparent",
+  "trojkaty": 154,
+  "min": [
+   -1.903,
+   0.741,
+   -0.744
+  ],
+  "max": [
+   -1.557,
+   0.962,
+   0.744
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Object_13",
+  "rodzic": "GLTF_created_0",
+  "siatka": 5,
+  "material": "exterior",
+  "trojkaty": 658,
+  "min": [
+   -0.171,
+   0.27,
+   -0.913
+  ],
+  "max": [
+   0.948,
+   1.406,
+   -0.497
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "Object_14",
+  "rodzic": "GLTF_created_0",
+  "siatka": 6,
+  "material": "interior",
+  "trojkaty": 354,
+  "min": [
+   -0.018,
+   0.358,
+   -0.762
+  ],
+  "max": [
+   0.842,
+   0.944,
+   -0.59
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "Object_15",
+  "rodzic": "GLTF_created_0",
+  "siatka": 7,
+  "material": "exterior_transparent",
+  "trojkaty": 52,
+  "min": [
+   -0.096,
+   0.902,
+   -0.703
+  ],
+  "max": [
+   0.683,
+   1.338,
+   -0.557
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Object_17",
+  "rodzic": "GLTF_created_0",
+  "siatka": 8,
+  "material": "exterior",
+  "trojkaty": 648,
+  "min": [
+   -0.171,
+   0.268,
+   0.497
+  ],
+  "max": [
+   0.948,
+   1.406,
+   0.913
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "Object_18",
+  "rodzic": "GLTF_created_0",
+  "siatka": 9,
+  "material": "interior",
+  "trojkaty": 354,
+  "min": [
+   -0.018,
+   0.358,
+   0.59
+  ],
+  "max": [
+   0.842,
+   0.944,
+   0.762
+  ]
+ },
+ {
+  "wezel": 19,
+  "nazwa": "Object_19",
+  "rodzic": "GLTF_created_0",
+  "siatka": 10,
+  "material": "exterior_transparent",
+  "trojkaty": 52,
+  "min": [
+   -0.096,
+   0.902,
+   0.557
+  ],
+  "max": [
+   0.683,
+   1.338,
+   0.704
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "Object_21",
+  "rodzic": "GLTF_created_0",
+  "siatka": 11,
+  "material": "exterior",
+  "trojkaty": 533,
+  "min": [
+   -1.076,
+   0.28,
+   -0.796
+  ],
+  "max": [
+   -0.053,
+   1.407,
+   -0.495
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "Object_22",
+  "rodzic": "GLTF_created_0",
+  "siatka": 12,
+  "material": "interior",
+  "trojkaty": 194,
+  "min": [
+   -0.995,
+   0.362,
+   -0.772
+  ],
+  "max": [
+   -0.135,
+   1.004,
+   -0.609
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Object_23",
+  "rodzic": "GLTF_created_0",
+  "siatka": 13,
+  "material": "exterior_transparent",
+  "trojkaty": 64,
+  "min": [
+   -1.018,
+   0.946,
+   -0.697
+  ],
+  "max": [
+   -0.163,
+   1.351,
+   -0.55
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "Object_25",
+  "rodzic": "GLTF_created_0",
+  "siatka": 14,
+  "material": "exterior",
+  "trojkaty": 535,
+  "min": [
+   -1.076,
+   0.28,
+   0.495
+  ],
+  "max": [
+   -0.053,
+   1.407,
+   0.796
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "Object_26",
+  "rodzic": "GLTF_created_0",
+  "siatka": 15,
+  "material": "interior",
+  "trojkaty": 194,
+  "min": [
+   -0.995,
+   0.362,
+   0.609
+  ],
+  "max": [
+   -0.135,
+   1.004,
+   0.772
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "Object_27",
+  "rodzic": "GLTF_created_0",
+  "siatka": 16,
+  "material": "exterior_transparent",
+  "trojkaty": 64,
+  "min": [
+   -1.018,
+   0.946,
+   0.55
+  ],
+  "max": [
+   -0.163,
+   1.351,
+   0.697
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "Object_29",
+  "rodzic": "GLTF_created_0",
+  "siatka": 17,
+  "material": "exterior",
+  "trojkaty": 814,
+  "min": [
+   -1.956,
+   0.65,
+   -0.573
+  ],
+  "max": [
+   -1.45,
+   1.095,
+   0.573
+  ]
+ },
+ {
+  "wezel": 30,
+  "nazwa": "Object_30",
+  "rodzic": "GLTF_created_0",
+  "siatka": 18,
+  "material": "interior",
+  "trojkaty": 92,
+  "min": [
+   -1.938,
+   0.745,
+   -0.451
+  ],
+  "max": [
+   -1.63,
+   1.066,
+   0.451
+  ]
+ },
+ {
+  "wezel": 32,
+  "nazwa": "Object_32",
+  "rodzic": "GLTF_created_0",
+  "siatka": 19,
+  "material": "exterior",
+  "trojkaty": 1314,
+  "min": [
+   0.997,
+   -0.001,
+   -0.791
+  ],
+  "max": [
+   1.616,
+   0.618,
+   -0.596
+  ]
+ },
+ {
+  "wezel": 34,
+  "nazwa": "Object_34",
+  "rodzic": "GLTF_created_0",
+  "siatka": 20,
+  "material": "exterior",
+  "trojkaty": 1314,
+  "min": [
+   0.997,
+   -0.001,
+   0.599
+  ],
+  "max": [
+   1.615,
+   0.617,
+   0.794
+  ]
+ },
+ {
+  "wezel": 36,
+  "nazwa": "Object_36",
+  "rodzic": "GLTF_created_0",
+  "siatka": 21,
+  "material": "exterior",
+  "trojkaty": 1058,
+  "min": [
+   -1.509,
+   -0.001,
+   -0.791
+  ],
+  "max": [
+   -0.891,
+   0.617,
+   -0.596
+  ]
+ },
+ {
+  "wezel": 38,
+  "nazwa": "Object_38",
+  "rodzic": "GLTF_created_0",
+  "siatka": 22,
+  "material": "exterior",
+  "trojkaty": 1058,
+  "min": [
+   -1.51,
+   -0.001,
+   0.599
+  ],
+  "max": [
+   -0.891,
+   0.618,
+   0.794
+  ]
+ }
+]

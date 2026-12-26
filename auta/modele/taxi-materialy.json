@@ -1,0 +1,551 @@
+{
+ "nr": 25,
+ "tytul": "Taxi 2",
+ "autor": "solid3DDD (https://sketchfab.com/solid3ddd)",
+ "link": "https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "taxi_2.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 3,
+   "plik": "03.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 4,
+   "plik": "04.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 5,
+   "plik": "05.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 6,
+   "plik": "06.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 7,
+   "plik": "07.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 8,
+   "plik": "08.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 9,
+   "plik": "09.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 10,
+   "plik": "10.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 11,
+   "plik": "11.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 12,
+   "plik": "12.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 13,
+   "plik": "13.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 14,
+   "plik": "14.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 15,
+   "plik": "15.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 16,
+   "plik": "16.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 17,
+   "plik": "17.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 18,
+   "plik": "18.webp",
+   "nazwa": null,
+   "oryginal": [
+    128,
+    128
+   ]
+  },
+  {
+   "nr": 19,
+   "plik": "19.webp",
+   "nazwa": null,
+   "oryginal": [
+    128,
+    128
+   ]
+  },
+  {
+   "nr": 20,
+   "plik": "20.webp",
+   "nazwa": null,
+   "oryginal": [
+    128,
+    128
+   ]
+  },
+  {
+   "nr": 21,
+   "plik": "21.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 22,
+   "plik": "22.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 23,
+   "plik": "23.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  },
+  {
+   "sampler": 0,
+   "source": 4
+  },
+  {
+   "sampler": 0,
+   "source": 5
+  },
+  {
+   "sampler": 0,
+   "source": 6
+  },
+  {
+   "sampler": 0,
+   "source": 7
+  },
+  {
+   "sampler": 0,
+   "source": 8
+  },
+  {
+   "sampler": 0,
+   "source": 9
+  },
+  {
+   "sampler": 0,
+   "source": 10
+  },
+  {
+   "sampler": 0,
+   "source": 11
+  },
+  {
+   "sampler": 0,
+   "source": 12
+  },
+  {
+   "sampler": 0,
+   "source": 13
+  },
+  {
+   "sampler": 0,
+   "source": 14
+  },
+  {
+   "sampler": 0,
+   "source": 15
+  },
+  {
+   "sampler": 0,
+   "source": 16
+  },
+  {
+   "sampler": 0,
+   "source": 17
+  },
+  {
+   "sampler": 0,
+   "source": 18
+  },
+  {
+   "sampler": 0,
+   "source": 19
+  },
+  {
+   "sampler": 0,
+   "source": 20
+  },
+  {
+   "sampler": 0,
+   "source": 21
+  },
+  {
+   "sampler": 0,
+   "source": 22
+  },
+  {
+   "sampler": 0,
+   "source": 23
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 0.3452723544836733,
+     "clearcoatRoughnessFactor": 0.04
+    }
+   },
+   "name": "body",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicRoughnessTexture": {
+     "index": 1
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material",
+   "normalTexture": {
+    "index": 5
+   },
+   "occlusionTexture": {
+    "index": 4
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 3
+    },
+    "metallicRoughnessTexture": {
+     "index": 4
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_2",
+   "normalTexture": {
+    "index": 8
+   },
+   "occlusionTexture": {
+    "index": 7
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 6
+    },
+    "metallicRoughnessTexture": {
+     "index": 7
+    }
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "glass",
+   "normalTexture": {
+    "index": 11
+   },
+   "occlusionTexture": {
+    "index": 10
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 9
+    },
+    "metallicRoughnessTexture": {
+     "index": 10
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "parts",
+   "normalTexture": {
+    "index": 14
+   },
+   "occlusionTexture": {
+    "index": 13
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 12
+    },
+    "metallicRoughnessTexture": {
+     "index": 13
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "undercar",
+   "normalTexture": {
+    "index": 17
+   },
+   "occlusionTexture": {
+    "index": 16
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 15
+    },
+    "metallicRoughnessTexture": {
+     "index": 16
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    0.679303,
+    0.568163,
+    0.52254
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "headlight",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.659158,
+     0.677315,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.5
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    0.284372,
+    0.0010268899999999978,
+    0.0
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "tailight",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.7999999999999999,
+     0.02695740000000001,
+     0.02982329999999993,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.5
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "lgnGascap",
+   "normalTexture": {
+    "index": 20
+   },
+   "occlusionTexture": {
+    "index": 19
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 18
+    },
+    "metallicRoughnessTexture": {
+     "index": 19
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emissiveTexture": {
+    "index": 21
+   },
+   "name": "taxiSignGlass",
+   "normalTexture": {
+    "index": 23
+   },
+   "occlusionTexture": {
+    "index": 22
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 21
+    },
+    "metallicRoughnessTexture": {
+     "index": 22
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "taxiSign",
+   "normalTexture": {
+    "index": 23
+   },
+   "occlusionTexture": {
+    "index": 22
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 21
+    },
+    "metallicRoughnessTexture": {
+     "index": 22
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,542 @@
+[
+ {
+  "wezel": 5,
+  "nazwa": "Milano95_Suspension_UCB_BOTTOM_0",
+  "rodzic": "Object_4",
+  "siatka": 0,
+  "material": "UCB_BOTTOM",
+  "trojkaty": 748,
+  "min": [
+   -1.418,
+   0.141,
+   -0.674
+  ],
+  "max": [
+   1.285,
+   0.714,
+   0.677
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Milano95_interior_UCB_Interiors_2_0",
+  "rodzic": "Object_7",
+  "siatka": 1,
+  "material": "UCB_Interiors_2",
+  "trojkaty": 3745,
+  "min": [
+   -1.788,
+   0.237,
+   -0.722
+  ],
+  "max": [
+   0.914,
+   1.392,
+   0.733
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Milano95_Bottom_UCB_BOTTOM_0",
+  "rodzic": "Object_10",
+  "siatka": 2,
+  "material": "UCB_BOTTOM",
+  "trojkaty": 3646,
+  "min": [
+   -1.865,
+   0.134,
+   -0.959
+  ],
+  "max": [
+   1.848,
+   1.332,
+   0.971
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "Milano95_Body_Milano95_Bodymat_0",
+  "rodzic": "Object_13",
+  "siatka": 3,
+  "material": "Milano95_Bodymat",
+  "trojkaty": 1510,
+  "min": [
+   -1.871,
+   0.236,
+   -0.801
+  ],
+  "max": [
+   0.723,
+   1.433,
+   0.808
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Milano95_Headlights_Glass_UCB_Lights_and_Glass_Transperent_0",
+  "rodzic": "Object_16",
+  "siatka": 4,
+  "material": "UCB_Lights_and_Glass_Transperent",
+  "trojkaty": 62,
+  "min": [
+   1.494,
+   0.579,
+   -0.74
+  ],
+  "max": [
+   1.813,
+   0.679,
+   0.747
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "Milano95_Bumper_front_Milano95_Bodymat_0",
+  "rodzic": "Object_19",
+  "siatka": 5,
+  "material": "Milano95_Bodymat",
+  "trojkaty": 580,
+  "min": [
+   1.255,
+   0.227,
+   -0.806
+  ],
+  "max": [
+   1.907,
+   0.588,
+   0.812
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Milano95_Hood_Milano95_Bodymat_0",
+  "rodzic": "Object_22",
+  "siatka": 6,
+  "material": "Milano95_Bodymat",
+  "trojkaty": 436,
+  "min": [
+   0.897,
+   0.618,
+   -0.662
+  ],
+  "max": [
+   1.839,
+   0.925,
+   0.673
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "Milano95_Bumper_rear_Milano95_Bodymat_0",
+  "rodzic": "Object_25",
+  "siatka": 7,
+  "material": "Milano95_Bodymat",
+  "trojkaty": 588,
+  "min": [
+   -1.946,
+   0.231,
+   -0.803
+  ],
+  "max": [
+   -1.454,
+   0.604,
+   0.809
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "Milano95_Bumper_front_inner_UCB_BOTTOM_0",
+  "rodzic": "Object_28",
+  "siatka": 8,
+  "material": "UCB_BOTTOM",
+  "trojkaty": 164,
+  "min": [
+   1.255,
+   0.227,
+   -0.806
+  ],
+  "max": [
+   1.896,
+   0.588,
+   0.812
+  ]
+ },
+ {
+  "wezel": 32,
+  "nazwa": "Milano95_Bumper_rear_inner_UCB_BOTTOM_0",
+  "rodzic": "Object_31",
+  "siatka": 9,
+  "material": "UCB_BOTTOM",
+  "trojkaty": 226,
+  "min": [
+   -1.947,
+   0.231,
+   -0.803
+  ],
+  "max": [
+   -1.454,
+   0.602,
+   0.809
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "Milano95_Glass_UCB_Lights_and_Glass_Transperent_0",
+  "rodzic": "Object_34",
+  "siatka": 10,
+  "material": "UCB_Lights_and_Glass_Transperent",
+  "trojkaty": 56,
+  "min": [
+   -1.324,
+   0.928,
+   -0.722
+  ],
+  "max": [
+   -0.613,
+   1.315,
+   0.733
+  ]
+ },
+ {
+  "wezel": 38,
+  "nazwa": "Milano95_Taillights_Glass_UCB_Lights_and_Glass_Transperent_0",
+  "rodzic": "Object_37",
+  "siatka": 11,
+  "material": "UCB_Lights_and_Glass_Transperent",
+  "trojkaty": 80,
+  "min": [
+   -1.675,
+   0.919,
+   -0.671
+  ],
+  "max": [
+   -1.363,
+   1.267,
+   0.683
+  ]
+ },
+ {
+  "wezel": 41,
+  "nazwa": "Milano95_Stock_Trim_UCB_BOTTOM_0",
+  "rodzic": "Object_40",
+  "siatka": 12,
+  "material": "UCB_BOTTOM",
+  "trojkaty": 230,
+  "min": [
+   -1.821,
+   0.161,
+   -0.446
+  ],
+  "max": [
+   1.062,
+   0.328,
+   0.085
+  ]
+ },
+ {
+  "wezel": 44,
+  "nazwa": "Milano95_StockKit_Milano95_Bodymat_0",
+  "rodzic": "Object_43",
+  "siatka": 13,
+  "material": "Milano95_Bodymat",
+  "trojkaty": 1374,
+  "min": [
+   -1.762,
+   0.134,
+   -0.813
+  ],
+  "max": [
+   1.641,
+   1.353,
+   0.82
+  ]
+ },
+ {
+  "wezel": 47,
+  "nazwa": "Milano95_Windshield_UCB_Lights_and_Glass_Transperent_0",
+  "rodzic": "Object_46",
+  "siatka": 14,
+  "material": "UCB_Lights_and_Glass_Transperent",
+  "trojkaty": 122,
+  "min": [
+   0.213,
+   0.969,
+   -0.591
+  ],
+  "max": [
+   0.892,
+   1.318,
+   0.603
+  ]
+ },
+ {
+  "wezel": 50,
+  "nazwa": "Milano95_Glass_Rear_UCB_Lights_and_Glass_Transperent_0",
+  "rodzic": "Object_49",
+  "siatka": 15,
+  "material": "UCB_Lights_and_Glass_Transperent",
+  "trojkaty": 86,
+  "min": [
+   -1.765,
+   0.957,
+   -0.515
+  ],
+  "max": [
+   -1.471,
+   1.271,
+   0.527
+  ]
+ },
+ {
+  "wezel": 53,
+  "nazwa": "Milano95_Glass_Driver_UCB_Lights_and_Glass_Transperent_0",
+  "rodzic": "Object_52",
+  "siatka": 16,
+  "material": "UCB_Lights_and_Glass_Transperent",
+  "trojkaty": 20,
+  "min": [
+   -0.5,
+   0.853,
+   -0.72
+  ],
+  "max": [
+   0.474,
+   1.307,
+   -0.533
+  ]
+ },
+ {
+  "wezel": 56,
+  "nazwa": "Milano95_Glass_Passanger_UCB_Lights_and_Glass_Transperent_0",
+  "rodzic": "Object_55",
+  "siatka": 17,
+  "material": "UCB_Lights_and_Glass_Transperent",
+  "trojkaty": 20,
+  "min": [
+   -0.5,
+   0.845,
+   0.548
+  ],
+  "max": [
+   0.474,
+   1.301,
+   0.731
+  ]
+ },
+ {
+  "wezel": 59,
+  "nazwa": "Milano95_Steering_Wheel_UCB_Interiors_2_0",
+  "rodzic": "Object_58",
+  "siatka": 18,
+  "material": "UCB_Interiors_2",
+  "trojkaty": 257,
+  "min": [
+   0.171,
+   0.663,
+   -0.502
+  ],
+  "max": [
+   0.323,
+   1.001,
+   -0.148
+  ]
+ },
+ {
+  "wezel": 62,
+  "nazwa": "Milano95_Headlights_UCB_Lights_and_Glass_0",
+  "rodzic": "Object_61",
+  "siatka": 19,
+  "material": "UCB_Lights_and_Glass",
+  "trojkaty": 124,
+  "min": [
+   1.644,
+   0.579,
+   -0.658
+  ],
+  "max": [
+   1.813,
+   0.678,
+   0.665
+  ]
+ },
+ {
+  "wezel": 65,
+  "nazwa": "Milano95_Blinkers_UCB_Lights_and_Glass_0",
+  "rodzic": "Object_64",
+  "siatka": 20,
+  "material": "UCB_Lights_and_Glass",
+  "trojkaty": 44,
+  "min": [
+   -1.675,
+   0.579,
+   -0.74
+  ],
+  "max": [
+   1.659,
+   1.017,
+   0.747
+  ]
+ },
+ {
+  "wezel": 68,
+  "nazwa": "Milano95_Brakelights_UCB_Lights_and_Glass_0",
+  "rodzic": "Object_67",
+  "siatka": 21,
+  "material": "UCB_Lights_and_Glass",
+  "trojkaty": 32,
+  "min": [
+   -1.603,
+   1.056,
+   -0.641
+  ],
+  "max": [
+   -1.363,
+   1.267,
+   0.654
+  ]
+ },
+ {
+  "wezel": 71,
+  "nazwa": "Milano95_Reverse_UCB_Lights_and_Glass_0",
+  "rodzic": "Object_70",
+  "siatka": 22,
+  "material": "UCB_Lights_and_Glass",
+  "trojkaty": 16,
+  "min": [
+   -1.628,
+   1.003,
+   -0.658
+  ],
+  "max": [
+   -1.477,
+   1.065,
+   0.67
+  ]
+ },
+ {
+  "wezel": 74,
+  "nazwa": "Milano95_WheelStock_FL_RB1c_Tire_1k_0",
+  "rodzic": "Object_73",
+  "siatka": 23,
+  "material": "RB1c_Tire_1k",
+  "trojkaty": 925,
+  "min": [
+   0.848,
+   0.004,
+   -0.798
+  ],
+  "max": [
+   1.402,
+   0.559,
+   -0.607
+  ]
+ },
+ {
+  "wezel": 77,
+  "nazwa": "Milano95_WheelStock_RL_RB1c_Tire_1k_0",
+  "rodzic": "Object_76",
+  "siatka": 24,
+  "material": "RB1c_Tire_1k",
+  "trojkaty": 925,
+  "min": [
+   -1.575,
+   0.004,
+   -0.798
+  ],
+  "max": [
+   -1.021,
+   0.559,
+   -0.607
+  ]
+ },
+ {
+  "wezel": 80,
+  "nazwa": "Milano95_WheelStock_FR_RB1c_Tire_1k_0",
+  "rodzic": "Object_79",
+  "siatka": 25,
+  "material": "RB1c_Tire_1k",
+  "trojkaty": 925,
+  "min": [
+   0.848,
+   -0.005,
+   0.611
+  ],
+  "max": [
+   1.402,
+   0.55,
+   0.802
+  ]
+ },
+ {
+  "wezel": 83,
+  "nazwa": "Milano95_WheelStock_RR_RB1c_Tire_1k_0",
+  "rodzic": "Object_82",
+  "siatka": 26,
+  "material": "RB1c_Tire_1k",
+  "trojkaty": 925,
+  "min": [
+   -1.575,
+   -0.005,
+   0.611
+  ],
+  "max": [
+   -1.021,
+   0.55,
+   0.802
+  ]
+ },
+ {
+  "wezel": 86,
+  "nazwa": "Milano95_Numberplates_Rear_Numberplates_Misk_U_0",
+  "rodzic": "Object_85",
+  "siatka": 27,
+  "material": "Numberplates_Misk_U",
+  "trojkaty": 80,
+  "min": [
+   -1.849,
+   0.676,
+   -0.146
+  ],
+  "max": [
+   -1.82,
+   0.826,
+   0.155
+  ]
+ },
+ {
+  "wezel": 89,
+  "nazwa": "Milano95_Body_Badges_Carbadges_misc_U_0",
+  "rodzic": "Object_88",
+  "siatka": 28,
+  "material": "Carbadges_misc_U",
+  "trojkaty": 22,
+  "min": [
+   -1.821,
+   0.592,
+   -0.535
+  ],
+  "max": [
+   1.836,
+   0.704,
+   0.552
+  ]
+ },
+ {
+  "wezel": 92,
+  "nazwa": "Milano95_Numberplates_Front_Numberplates_Misk_U_0",
+  "rodzic": "Object_91",
+  "siatka": 29,
+  "material": "Numberplates_Misk_U",
+  "trojkaty": 80,
+  "min": [
+   1.887,
+   0.317,
+   -0.148
+  ],
+  "max": [
+   1.905,
+   0.468,
+   0.153
+  ]
+ }
+]

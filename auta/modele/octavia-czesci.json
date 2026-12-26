@@ -1,0 +1,488 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "1_0",
+  "siatka": 0,
+  "material": "material",
+  "trojkaty": 1156,
+  "min": [
+   -1.627,
+   -0.312,
+   -0.601
+  ],
+  "max": [
+   1.466,
+   0.28,
+   0.601
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "Object_5",
+  "rodzic": "1_0",
+  "siatka": 1,
+  "material": "material_1",
+  "trojkaty": 1452,
+  "min": [
+   -0.71,
+   -0.279,
+   -0.601
+  ],
+  "max": [
+   1.228,
+   0.487,
+   0.601
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "1_0",
+  "siatka": 2,
+  "material": "material_2",
+  "trojkaty": 1845,
+  "min": [
+   -1.618,
+   -0.328,
+   -0.674
+  ],
+  "max": [
+   1.516,
+   0.523,
+   0.674
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "1_0",
+  "siatka": 3,
+  "material": "material_3",
+  "trojkaty": 124,
+  "min": [
+   -1.475,
+   -0.191,
+   -0.671
+  ],
+  "max": [
+   -0.47,
+   0.276,
+   0.671
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "1_0",
+  "siatka": 4,
+  "material": "material_4",
+  "trojkaty": 4360,
+  "min": [
+   -1.615,
+   -0.29,
+   -0.547
+  ],
+  "max": [
+   1.516,
+   0.527,
+   0.547
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "Object_9",
+  "rodzic": "1_0",
+  "siatka": 5,
+  "material": "material_5",
+  "trojkaty": 1250,
+  "min": [
+   -1.62,
+   -0.219,
+   -0.547
+  ],
+  "max": [
+   1.477,
+   0.204,
+   0.547
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "Object_10",
+  "rodzic": "1_0",
+  "siatka": 6,
+  "material": "material_6",
+  "trojkaty": 54,
+  "min": [
+   -0.814,
+   0.198,
+   -0.525
+  ],
+  "max": [
+   1.228,
+   0.469,
+   0.525
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Object_11",
+  "rodzic": "1_0",
+  "siatka": 7,
+  "material": "material_7",
+  "trojkaty": 63,
+  "min": [
+   -1.53,
+   -0.191,
+   -0.542
+  ],
+  "max": [
+   1.453,
+   0.18,
+   0.542
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "Object_12",
+  "rodzic": "1_0",
+  "siatka": 8,
+  "material": "material_8",
+  "trojkaty": 132,
+  "min": [
+   -0.526,
+   0.111,
+   -0.676
+  ],
+  "max": [
+   1.446,
+   0.242,
+   0.676
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Object_13",
+  "rodzic": "1_0",
+  "siatka": 9,
+  "material": "material_9",
+  "trojkaty": 46,
+  "min": [
+   1.17,
+   -0.206,
+   -0.54
+  ],
+  "max": [
+   1.487,
+   0.178,
+   0.54
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "Object_15",
+  "rodzic": "2_1",
+  "siatka": 10,
+  "material": "material_4",
+  "trojkaty": 120,
+  "min": [
+   -1.226,
+   -0.453,
+   0.424
+  ],
+  "max": [
+   -0.804,
+   -0.008,
+   0.592
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "Object_16",
+  "rodzic": "2_1",
+  "siatka": 11,
+  "material": "material_5",
+  "trojkaty": 684,
+  "min": [
+   -1.18,
+   -0.404,
+   0.573
+  ],
+  "max": [
+   -0.85,
+   -0.057,
+   0.592
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "Object_18",
+  "rodzic": "3.001_2",
+  "siatka": 12,
+  "material": "material_5",
+  "trojkaty": 452,
+  "min": [
+   -1.134,
+   -0.355,
+   0.521
+  ],
+  "max": [
+   -0.896,
+   -0.105,
+   0.573
+  ]
+ },
+ {
+  "wezel": 19,
+  "nazwa": "Object_19",
+  "rodzic": "3.001_2",
+  "siatka": 13,
+  "material": "material",
+  "trojkaty": 167,
+  "min": [
+   -1.153,
+   -0.295,
+   0.513
+  ],
+  "max": [
+   -1.103,
+   -0.165,
+   0.571
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "Object_21",
+  "rodzic": "2.1_3",
+  "siatka": 14,
+  "material": "material_4",
+  "trojkaty": 120,
+  "min": [
+   0.562,
+   -0.453,
+   0.424
+  ],
+  "max": [
+   0.985,
+   -0.008,
+   0.592
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "Object_22",
+  "rodzic": "2.1_3",
+  "siatka": 15,
+  "material": "material_5",
+  "trojkaty": 684,
+  "min": [
+   0.609,
+   -0.404,
+   0.573
+  ],
+  "max": [
+   0.938,
+   -0.057,
+   0.592
+  ]
+ },
+ {
+  "wezel": 24,
+  "nazwa": "Object_24",
+  "rodzic": "3.002_4",
+  "siatka": 16,
+  "material": "material_5",
+  "trojkaty": 452,
+  "min": [
+   0.654,
+   -0.355,
+   0.521
+  ],
+  "max": [
+   0.893,
+   -0.105,
+   0.573
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "Object_25",
+  "rodzic": "3.002_4",
+  "siatka": 17,
+  "material": "material",
+  "trojkaty": 167,
+  "min": [
+   0.636,
+   -0.295,
+   0.513
+  ],
+  "max": [
+   0.686,
+   -0.165,
+   0.571
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "Object_27",
+  "rodzic": "2.2_5",
+  "siatka": 18,
+  "material": "material_4",
+  "trojkaty": 120,
+  "min": [
+   0.562,
+   -0.453,
+   -0.592
+  ],
+  "max": [
+   0.985,
+   -0.008,
+   -0.424
+  ]
+ },
+ {
+  "wezel": 28,
+  "nazwa": "Object_28",
+  "rodzic": "2.2_5",
+  "siatka": 19,
+  "material": "material_5",
+  "trojkaty": 684,
+  "min": [
+   0.609,
+   -0.404,
+   -0.592
+  ],
+  "max": [
+   0.938,
+   -0.057,
+   -0.573
+  ]
+ },
+ {
+  "wezel": 30,
+  "nazwa": "Object_30",
+  "rodzic": "3.003_6",
+  "siatka": 20,
+  "material": "material_5",
+  "trojkaty": 452,
+  "min": [
+   0.654,
+   -0.355,
+   -0.573
+  ],
+  "max": [
+   0.893,
+   -0.105,
+   -0.521
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "Object_31",
+  "rodzic": "3.003_6",
+  "siatka": 21,
+  "material": "material",
+  "trojkaty": 167,
+  "min": [
+   0.636,
+   -0.295,
+   -0.571
+  ],
+  "max": [
+   0.686,
+   -0.165,
+   -0.513
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "Object_33",
+  "rodzic": "2.3_7",
+  "siatka": 22,
+  "material": "material_4",
+  "trojkaty": 120,
+  "min": [
+   -1.226,
+   -0.453,
+   -0.592
+  ],
+  "max": [
+   -0.804,
+   -0.008,
+   -0.424
+  ]
+ },
+ {
+  "wezel": 34,
+  "nazwa": "Object_34",
+  "rodzic": "2.3_7",
+  "siatka": 23,
+  "material": "material_5",
+  "trojkaty": 684,
+  "min": [
+   -1.18,
+   -0.404,
+   -0.592
+  ],
+  "max": [
+   -0.85,
+   -0.057,
+   -0.573
+  ]
+ },
+ {
+  "wezel": 36,
+  "nazwa": "Object_36",
+  "rodzic": "3.004_8",
+  "siatka": 24,
+  "material": "material_5",
+  "trojkaty": 452,
+  "min": [
+   -1.134,
+   -0.355,
+   -0.573
+  ],
+  "max": [
+   -0.896,
+   -0.105,
+   -0.521
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "Object_37",
+  "rodzic": "3.004_8",
+  "siatka": 25,
+  "material": "material",
+  "trojkaty": 167,
+  "min": [
+   -1.153,
+   -0.295,
+   -0.571
+  ],
+  "max": [
+   -1.103,
+   -0.165,
+   -0.513
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "Object_39",
+  "rodzic": "1.001_9",
+  "siatka": 26,
+  "material": "material_2",
+  "trojkaty": 176,
+  "min": [
+   -0.161,
+   0.054,
+   -0.604
+  ],
+  "max": [
+   0.663,
+   0.118,
+   0.604
+  ]
+ }
+]

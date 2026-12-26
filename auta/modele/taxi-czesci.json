@@ -1,0 +1,524 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "lgnTrunk_0",
+  "siatka": 0,
+  "material": "body",
+  "trojkaty": 396,
+  "min": [
+   -0.66,
+   0.744,
+   1.886
+  ],
+  "max": [
+   0.65,
+   1.252,
+   2.392
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "Object_5",
+  "rodzic": "lgnTrunk_0",
+  "siatka": 1,
+  "material": "material",
+  "trojkaty": 356,
+  "min": [
+   -0.521,
+   0.852,
+   1.813
+  ],
+  "max": [
+   0.51,
+   1.219,
+   2.371
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "lgnWFL_1",
+  "siatka": 2,
+  "material": "material_2",
+  "trojkaty": 1314,
+  "min": [
+   -0.891,
+   0.007,
+   -1.692
+  ],
+  "max": [
+   -0.668,
+   0.715,
+   -0.984
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "Object_9",
+  "rodzic": "lgnSteer_2",
+  "siatka": 3,
+  "material": "material",
+  "trojkaty": 1168,
+  "min": [
+   -0.561,
+   0.812,
+   -0.608
+  ],
+  "max": [
+   -0.122,
+   1.212,
+   -0.416
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Object_11",
+  "rodzic": "lgnDRR_3",
+  "siatka": 4,
+  "material": "body",
+  "trojkaty": 406,
+  "min": [
+   0.561,
+   0.321,
+   0.216
+  ],
+  "max": [
+   0.905,
+   1.609,
+   1.385
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "Object_12",
+  "rodzic": "lgnDRR_3",
+  "siatka": 5,
+  "material": "material",
+  "trojkaty": 158,
+  "min": [
+   0.647,
+   0.415,
+   0.309
+  ],
+  "max": [
+   0.877,
+   1.516,
+   1.294
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Object_13",
+  "rodzic": "lgnDRR_3",
+  "siatka": 6,
+  "material": "glass",
+  "trojkaty": 39,
+  "min": [
+   0.641,
+   1.107,
+   0.401
+  ],
+  "max": [
+   0.792,
+   1.544,
+   1.304
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "Object_15",
+  "rodzic": "lgnDFR_4",
+  "siatka": 7,
+  "material": "body",
+  "trojkaty": 462,
+  "min": [
+   0.563,
+   0.307,
+   -0.929
+  ],
+  "max": [
+   1.039,
+   1.608,
+   0.351
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "Object_16",
+  "rodzic": "lgnDFR_4",
+  "siatka": 8,
+  "material": "material",
+  "trojkaty": 361,
+  "min": [
+   0.669,
+   0.41,
+   -0.807
+  ],
+  "max": [
+   0.866,
+   1.246,
+   0.178
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Object_17",
+  "rodzic": "lgnDFR_4",
+  "siatka": 9,
+  "material": "glass",
+  "trojkaty": 23,
+  "min": [
+   0.651,
+   1.046,
+   -0.609
+  ],
+  "max": [
+   0.799,
+   1.53,
+   0.239
+  ]
+ },
+ {
+  "wezel": 19,
+  "nazwa": "Object_19",
+  "rodzic": "lgnBody_5",
+  "siatka": 10,
+  "material": "body",
+  "trojkaty": 2354,
+  "min": [
+   -0.929,
+   0.256,
+   -2.207
+  ],
+  "max": [
+   0.919,
+   1.638,
+   2.466
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "Object_20",
+  "rodzic": "lgnBody_5",
+  "siatka": 11,
+  "material": "glass",
+  "trojkaty": 464,
+  "min": [
+   -0.856,
+   0.375,
+   -2.084
+  ],
+  "max": [
+   0.845,
+   1.561,
+   2.375
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "Object_21",
+  "rodzic": "lgnBody_5",
+  "siatka": 12,
+  "material": "parts",
+  "trojkaty": 1335,
+  "min": [
+   -0.84,
+   0.215,
+   -2.192
+  ],
+  "max": [
+   0.829,
+   0.931,
+   2.33
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "Object_22",
+  "rodzic": "lgnBody_5",
+  "siatka": 13,
+  "material": "material",
+  "trojkaty": 4317,
+  "min": [
+   -0.792,
+   0.332,
+   -1.186
+  ],
+  "max": [
+   0.77,
+   1.573,
+   2.328
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Object_23",
+  "rodzic": "lgnBody_5",
+  "siatka": 14,
+  "material": "undercar",
+  "trojkaty": 348,
+  "min": [
+   -0.924,
+   0.261,
+   -2.166
+  ],
+  "max": [
+   0.913,
+   0.774,
+   2.412
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "Object_25",
+  "rodzic": "lgnDRL_6",
+  "siatka": 15,
+  "material": "body",
+  "trojkaty": 406,
+  "min": [
+   -0.915,
+   0.321,
+   0.216
+  ],
+  "max": [
+   -0.571,
+   1.609,
+   1.385
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "Object_26",
+  "rodzic": "lgnDRL_6",
+  "siatka": 16,
+  "material": "material",
+  "trojkaty": 158,
+  "min": [
+   -0.888,
+   0.415,
+   0.309
+  ],
+  "max": [
+   -0.657,
+   1.516,
+   1.294
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "Object_27",
+  "rodzic": "lgnDRL_6",
+  "siatka": 17,
+  "material": "glass",
+  "trojkaty": 39,
+  "min": [
+   -0.803,
+   1.107,
+   0.401
+  ],
+  "max": [
+   -0.652,
+   1.544,
+   1.304
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "Object_29",
+  "rodzic": "lgnDFl_7",
+  "siatka": 18,
+  "material": "body",
+  "trojkaty": 462,
+  "min": [
+   -1.049,
+   0.307,
+   -0.929
+  ],
+  "max": [
+   -0.574,
+   1.608,
+   0.351
+  ]
+ },
+ {
+  "wezel": 30,
+  "nazwa": "Object_30",
+  "rodzic": "lgnDFl_7",
+  "siatka": 19,
+  "material": "material",
+  "trojkaty": 361,
+  "min": [
+   -0.877,
+   0.41,
+   -0.807
+  ],
+  "max": [
+   -0.68,
+   1.246,
+   0.178
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "Object_31",
+  "rodzic": "lgnDFl_7",
+  "siatka": 20,
+  "material": "glass",
+  "trojkaty": 23,
+  "min": [
+   -0.81,
+   1.046,
+   -0.609
+  ],
+  "max": [
+   -0.662,
+   1.53,
+   0.239
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "Object_33",
+  "rodzic": "lgnWRL_8",
+  "siatka": 21,
+  "material": "material_2",
+  "trojkaty": 1314,
+  "min": [
+   -0.891,
+   0.007,
+   1.173
+  ],
+  "max": [
+   -0.668,
+   0.715,
+   1.881
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "Object_35",
+  "rodzic": "lgnWFR_9",
+  "siatka": 22,
+  "material": "material_2",
+  "trojkaty": 1314,
+  "min": [
+   0.658,
+   0.007,
+   -1.691
+  ],
+  "max": [
+   0.881,
+   0.715,
+   -0.983
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "Object_37",
+  "rodzic": "lgnWRR_10",
+  "siatka": 23,
+  "material": "material_2",
+  "trojkaty": 1314,
+  "min": [
+   0.658,
+   0.007,
+   1.174
+  ],
+  "max": [
+   0.881,
+   0.715,
+   1.882
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "Object_39",
+  "rodzic": "lights_11",
+  "siatka": 24,
+  "material": "headlight",
+  "trojkaty": 24,
+  "min": [
+   -0.753,
+   0.806,
+   -1.805
+  ],
+  "max": [
+   0.743,
+   0.889,
+   -1.782
+  ]
+ },
+ {
+  "wezel": 40,
+  "nazwa": "Object_40",
+  "rodzic": "lights_11",
+  "siatka": 25,
+  "material": "tailight",
+  "trojkaty": 32,
+  "min": [
+   -0.754,
+   0.956,
+   2.173
+  ],
+  "max": [
+   0.754,
+   0.979,
+   2.236
+  ]
+ },
+ {
+  "wezel": 42,
+  "nazwa": "Object_42",
+  "rodzic": "gasCap_12",
+  "siatka": 26,
+  "material": "lgnGascap",
+  "trojkaty": 120,
+  "min": [
+   -0.906,
+   0.914,
+   1.441
+  ],
+  "max": [
+   -0.827,
+   1.099,
+   1.69
+  ]
+ },
+ {
+  "wezel": 44,
+  "nazwa": "Object_44",
+  "rodzic": "signGlass_13",
+  "siatka": 27,
+  "material": "taxiSignGlass",
+  "trojkaty": 160,
+  "min": [
+   -0.177,
+   1.644,
+   0.268
+  ],
+  "max": [
+   0.177,
+   1.744,
+   0.39
+  ]
+ },
+ {
+  "wezel": 46,
+  "nazwa": "Object_46",
+  "rodzic": "taxiSignLgn_14",
+  "siatka": 28,
+  "material": "taxiSign",
+  "trojkaty": 688,
+  "min": [
+   -0.176,
+   1.631,
+   0.262
+  ],
+  "max": [
+   0.176,
+   1.779,
+   0.396
+  ]
+ }
+]

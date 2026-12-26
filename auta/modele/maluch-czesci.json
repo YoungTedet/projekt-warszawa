@@ -1,0 +1,488 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "Scene_0",
+  "siatka": 0,
+  "material": "Scene",
+  "trojkaty": 2,
+  "min": [
+   -1.833,
+   -0.001,
+   -1.833
+  ],
+  "max": [
+   1.833,
+   -0.001,
+   1.833
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 1,
+  "material": "Fiat_126P_Car_paint",
+  "trojkaty": 59504,
+  "min": [
+   -0.685,
+   0.178,
+   -1.493
+  ],
+  "max": [
+   0.685,
+   1.31,
+   1.454
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 2,
+  "material": "Fiat_126P_Shadow",
+  "trojkaty": 3194,
+  "min": [
+   -0.645,
+   0.168,
+   -1.405
+  ],
+  "max": [
+   0.645,
+   1.274,
+   1.304
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 3,
+  "material": "Fiat_126P_Metal",
+  "trojkaty": 11100,
+  "min": [
+   -0.762,
+   0.342,
+   -1.519
+  ],
+  "max": [
+   0.762,
+   0.896,
+   1.502
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "Object_9",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 4,
+  "material": "Fiat_126P_Plastic",
+  "trojkaty": 33350,
+  "min": [
+   -0.763,
+   0.232,
+   -1.502
+  ],
+  "max": [
+   0.763,
+   1.246,
+   1.431
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "Object_10",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 5,
+  "material": "Fiat_126P_Fiat_Front_Emblem",
+  "trojkaty": 150,
+  "min": [
+   -0.053,
+   0.536,
+   1.451
+  ],
+  "max": [
+   0.052,
+   0.575,
+   1.456
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Object_11",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 6,
+  "material": "Fiat_126P_Windows",
+  "trojkaty": 2026,
+  "min": [
+   -0.574,
+   0.84,
+   -1.219
+  ],
+  "max": [
+   0.574,
+   1.226,
+   0.731
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "Object_12",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 7,
+  "material": "Fiat_126P_Windshield_wipers",
+  "trojkaty": 6792,
+  "min": [
+   -0.471,
+   0.821,
+   0.65
+  ],
+  "max": [
+   0.459,
+   0.932,
+   0.787
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Object_13",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 8,
+  "material": "Fiat_126P_Rear_Emblem",
+  "trojkaty": 1305,
+  "min": [
+   -0.401,
+   0.559,
+   -1.475
+  ],
+  "max": [
+   -0.294,
+   0.601,
+   -1.459
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "Object_14",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 9,
+  "material": "Fiat_126P_Mirror",
+  "trojkaty": 128,
+  "min": [
+   -0.757,
+   0.822,
+   0.464
+  ],
+  "max": [
+   0.757,
+   0.892,
+   0.478
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "Object_15",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 10,
+  "material": "Fiat_126P_License_plate",
+  "trojkaty": 44,
+  "min": [
+   -0.237,
+   0.239,
+   -1.498
+  ],
+  "max": [
+   0.237,
+   0.559,
+   1.425
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "Object_16",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 11,
+  "material": "Fiat_126P_Exhaust",
+  "trojkaty": 1240,
+  "min": [
+   -0.443,
+   0.17,
+   -1.285
+  ],
+  "max": [
+   -0.326,
+   0.243,
+   -0.917
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Object_17",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 12,
+  "material": "Fiat_126P_Brake_Lights",
+  "trojkaty": 384,
+  "min": [
+   -0.582,
+   0.452,
+   -1.464
+  ],
+  "max": [
+   0.582,
+   0.657,
+   -1.378
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "Object_18",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 13,
+  "material": "Fiat_126P_Headlight_Glass",
+  "trojkaty": 968,
+  "min": [
+   -0.541,
+   0.529,
+   1.362
+  ],
+  "max": [
+   0.541,
+   0.66,
+   1.396
+  ]
+ },
+ {
+  "wezel": 19,
+  "nazwa": "Object_19",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 14,
+  "material": "Fiat_126P_Turnsignal_Glass",
+  "trojkaty": 844,
+  "min": [
+   -0.642,
+   0.425,
+   0.705
+  ],
+  "max": [
+   0.642,
+   0.691,
+   1.429
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "Object_20",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 15,
+  "material": "Fiat_126P_Reflector_Headlight",
+  "trojkaty": 1900,
+  "min": [
+   -0.521,
+   0.542,
+   1.313
+  ],
+  "max": [
+   0.521,
+   0.648,
+   1.365
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "Object_21",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 16,
+  "material": "Fiat_126P_Reflector_Turnsignal_Left",
+  "trojkaty": 602,
+  "min": [
+   0.38,
+   0.426,
+   -1.44
+  ],
+  "max": [
+   0.636,
+   0.688,
+   1.413
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "Object_22",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 17,
+  "material": "Fiat_126P_Reflector_Turnsignal_Right",
+  "trojkaty": 602,
+  "min": [
+   -0.636,
+   0.426,
+   -1.44
+  ],
+  "max": [
+   -0.38,
+   0.688,
+   1.413
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Object_23",
+  "rodzic": "Fiat_126P_1",
+  "siatka": 18,
+  "material": "Fiat_126P_Reflector_Brake",
+  "trojkaty": 948,
+  "min": [
+   -0.566,
+   0.465,
+   -1.425
+  ],
+  "max": [
+   0.566,
+   0.566,
+   -1.36
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "Object_25",
+  "rodzic": "Fiat_126P_Wheel_Front_Left_2",
+  "siatka": 19,
+  "material": "Fiat_126P_Rim",
+  "trojkaty": 5926,
+  "min": [
+   0.411,
+   0.081,
+   0.834
+  ],
+  "max": [
+   0.673,
+   0.419,
+   1.204
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "Object_26",
+  "rodzic": "Fiat_126P_Wheel_Front_Left_2",
+  "siatka": 20,
+  "material": "Fiat_126P_Tire",
+  "trojkaty": 1280,
+  "min": [
+   0.388,
+   -0.001,
+   0.767
+  ],
+  "max": [
+   0.696,
+   0.5,
+   1.271
+  ]
+ },
+ {
+  "wezel": 28,
+  "nazwa": "Object_28",
+  "rodzic": "Fiat_126P_Wheel_Front_Right_3",
+  "siatka": 21,
+  "material": "Fiat_126P_Rim",
+  "trojkaty": 5926,
+  "min": [
+   -0.673,
+   0.081,
+   0.756
+  ],
+  "max": [
+   -0.411,
+   0.419,
+   1.126
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "Object_29",
+  "rodzic": "Fiat_126P_Wheel_Front_Right_3",
+  "siatka": 22,
+  "material": "Fiat_126P_Tire",
+  "trojkaty": 1280,
+  "min": [
+   -0.696,
+   -0.001,
+   0.689
+  ],
+  "max": [
+   -0.388,
+   0.5,
+   1.193
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "Object_31",
+  "rodzic": "Fiat_126P_Wheel_Rear_Left_4",
+  "siatka": 23,
+  "material": "Fiat_126P_Rim",
+  "trojkaty": 5926,
+  "min": [
+   0.5,
+   0.081,
+   -1.032
+  ],
+  "max": [
+   0.658,
+   0.419,
+   -0.694
+  ]
+ },
+ {
+  "wezel": 32,
+  "nazwa": "Object_32",
+  "rodzic": "Fiat_126P_Wheel_Rear_Left_4",
+  "siatka": 24,
+  "material": "Fiat_126P_Tire",
+  "trojkaty": 1280,
+  "min": [
+   0.494,
+   -0.001,
+   -1.114
+  ],
+  "max": [
+   0.664,
+   0.5,
+   -0.613
+  ]
+ },
+ {
+  "wezel": 34,
+  "nazwa": "Object_34",
+  "rodzic": "Fiat_126P_Wheel_Rear_Right_5",
+  "siatka": 25,
+  "material": "Fiat_126P_Rim",
+  "trojkaty": 5926,
+  "min": [
+   -0.658,
+   0.081,
+   -1.032
+  ],
+  "max": [
+   -0.5,
+   0.419,
+   -0.694
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "Object_35",
+  "rodzic": "Fiat_126P_Wheel_Rear_Right_5",
+  "siatka": 26,
+  "material": "Fiat_126P_Tire",
+  "trojkaty": 1280,
+  "min": [
+   -0.664,
+   -0.001,
+   -1.114
+  ],
+  "max": [
+   -0.494,
+   0.5,
+   -0.613
+  ]
+ }
+]

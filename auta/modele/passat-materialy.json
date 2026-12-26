@@ -1,0 +1,145 @@
+{
+ "nr": 11,
+ "tytul": "low-poly Volkswagen Passat B8",
+ "autor": "D.U. (https://sketchfab.com/D.U.)",
+ "link": "https://sketchfab.com/3d-models/low-poly-volkswagen-passat-b8-de203c04b4da40c8beb9a460ffe3eb7e",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "low-poly_volkswagen_passat_b8.glb",
+ "obrazy": [],
+ "tekstury": null,
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "material",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.031896,
+     0.031896,
+     0.031896,
+     1.0
+    ],
+    "roughnessFactor": 0.5
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_1",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_2",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "roughnessFactor": 0.3
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "material_3",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.01499303941969177,
+     0.01499303941969177,
+     0.01499303941969177,
+     0.8
+    ]
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "material_4",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     0.5
+    ]
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_5",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.031896,
+     0.031896,
+     0.031896,
+     1.0
+    ],
+    "roughnessFactor": 0.3
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_6",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.5
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_7",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.5
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_8",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_9",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.7
+   }
+  }
+ ]
+}
