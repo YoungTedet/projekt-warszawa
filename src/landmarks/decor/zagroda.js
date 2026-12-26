@@ -5,7 +5,7 @@ import { NOISE } from '../../world/noise.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { Carver } from './rzezbiarz.js';
 import { floodSpots } from '../../world/light.js';
-import { atlas } from '../../world/graffiti.js';
+import { withWorks } from '../../world/graffiti.js';
 import { PRACE } from '../../data/graffiti-atlas.js';
 import { toWorld, FRAME, TERRACE, OUTLINE, SLAB, RAMPS, RAIL, PADS, BENCHES, DOMES, PITS, PIT_DEPTH, CANOPY, PERGOLA, MAT, PAVILION, KIOSK, FENCE } from '../../skate/zagroda.js';
 
@@ -48,7 +48,7 @@ const ROWS = 8;
 function graffiti() {
   const W = 2048, H = 256 * ROWS, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  atlas(0, (img) => {
+  withWorks((img) => {
     const kind = (k) => Object.keys(PRACE).filter((n) => PRACE[n][0] === k).map(Number), big = kind('babel'), tags = kind('tag'), INK = ['#d9d4c8', '#c7d3d8', '#e3c9cf', '#cfd8c4', '#d8c9e0'];
     const put = (nr, cx, cy, h, a) => { const [, , x, y, w, q] = PRACE[nr], l = (h * w) / q; g.save(); g.translate(cx, cy); g.rotate(a); g.drawImage(img, x, y, w, q, -l / 2, -h / 2, l, h); g.restore(); };
     for (let k = 0; k < ROWS; k++) {

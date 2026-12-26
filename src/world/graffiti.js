@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { ATLAS, PRACE } from '../data/graffiti-atlas.js';
 import { GRAFFITI } from '../data/graffiti.js';
 import { NOISE } from './noise.js';
+import { Porcje } from './porcje.js';
 
 const FAR = 60; // m, dalej wlepek nie widać, więc znikają w shaderze wierzchołków
 
@@ -15,7 +16,7 @@ function build(sheet, rows) {
     for (let j = 0; j <= 1; j++) for (let i = 0; i <= n; i++) {
       const s = (i / n) * 2 - 1, q = j * 2 - 1, u = s * hw * Math.cos(t) - q * hh * Math.sin(t), v = s * hw * Math.sin(t) + q * hh * Math.cos(t), b = r ? a + u / r : a, nx = Math.sin(b), nz = Math.cos(b);
       if (r) P.push(x + nx * (r + 0.002), y + v, z + nz * (r + 0.002)); else P.push(x + u * nz + nx * 0.004, y + v, z - u * nx + nz * 0.004);
-      N.push(nx, 0, nz); UV.push((u0 + (w * i) / n) / S[1], 1 - (v0 + h * (1 - j)) / S[2]); G.push(u, v, seed);
+      N.push(nx, 0, nz); UV.push((u0 + (w * i) / n) / S[1], (v0 + h * (1 - j)) / S[2]); G.push(u, v, seed);
     }
     for (let i = 0; i < n; i++) { const p = o + i, q = p + n + 1; I.push(p, p + 1, q + 1, p, q + 1, q); }
   }
@@ -23,17 +24,30 @@ function build(sheet, rows) {
   for (const [k, d, s] of [['position', P, 3], ['normal', N, 3], ['uv', UV, 2], ['aFarba', G, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(d, s)); g.setIndex(I); g.computeBoundingSphere(); return g;
 }
 
-// Atlas jako tekstura, wczytywany raz; then(obraz) po wczytaniu (z tych samych prac korzysta skatepark).
-const sheets = [];
-export function atlas(sheet, then) {
-  const s = sheets[sheet] ??= { wait: [] }; if (then) if (s.done) then(s.map.image); else s.wait.push(then);
-  if (!s.map) { s.map = new THREE.TextureLoader().load(`${import.meta.env?.BASE_URL ?? '/'}img/${ATLAS[sheet][0]}`, (t) => { s.done = true; for (const f of s.wait) f(t.image); }); s.map.colorSpace = THREE.SRGBColorSpace; s.map.anisotropy = 8; }
-  return s.map;
+// Atlasy: tekstury bez obrazu, dopóki loadGraffiti() nie wgra ich na kartę; do tego czasu materiały są niewidoczne.
+const STRIP = 512; // wierszy na jedną porcję, ok. 8 MB
+const sheets = ATLAS.map(([file, w, h]) => { const map = new THREE.Texture(); Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8, flipY: false }); map.image = { width: w, height: h }; return { file, w, h, map, mats: [], ready: false }; });
+let tell; const works = new Promise((ok) => { tell = ok; }); // obraz atlasu murów dla skateparku
+
+/** Woła draw(obraz) raz, gdy prace na mury są wczytane. */
+export async function withWorks(draw) { const img = await works; draw(img); img.close(); }
+
+/** Wczytuje atlasy po uruchomieniu miasta. Obraz rozpakowuje się poza głównym wątkiem, a na kartę idzie pasami, więc gra się nie zacina. */
+export async function loadGraffiti(renderer) {
+  const load = new Porcje(renderer), raw = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, at = new THREE.Vector2();
+  for (const [i, s] of sheets.entries()) try {
+    const res = await fetch(`${import.meta.env?.BASE_URL ?? '/'}img/${s.file}`); if (!res.ok) throw new Error(res.status);
+    const img = await createImageBitmap(await res.blob(), raw), t = s.map; t.source.dataReady = false; t.needsUpdate = true; renderer.initTexture(t); t.source.dataReady = true; await load.krok(Infinity);
+    for (let y = 0; y < s.h; y += STRIP) {
+      const h = Math.min(STRIP, s.h - y), part = new THREE.Texture(await createImageBitmap(img, 0, y, s.w, h, raw)); t.mipmapsAutoUpdate = y + h >= s.h;
+      renderer.copyTextureToTexture(part, t, null, at.set(0, y)); part.image.close(); await load.krok(Infinity);
+    }
+    s.ready = true; for (const m of s.mats) m.visible = true; if (i) img.close(); else tell(img);
+  } catch (e) { console.warn(`Graffiti ${s.file}:`, e.message); }
 }
 
 function paint(sheet) {
-  const map = atlas(sheet);
-  const m = new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false }), tag = sheet ? 'wlepki' : 'mury'; m.name = `graffiti ${tag}`;
+  const s = sheets[sheet], m = new THREE.MeshLambertMaterial({ map: s.map, transparent: true, depthWrite: false }), tag = sheet ? 'wlepki' : 'mury'; m.name = `graffiti ${tag}`; m.visible = s.ready; s.mats.push(m);
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aFarba; varying vec3 vFarba;')
       // Przybliżenie do oka o 0,15% nie zmienia obrazu, a z daleka chroni przed migotaniem ze ścianą.

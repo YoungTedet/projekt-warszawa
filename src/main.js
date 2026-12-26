@@ -29,6 +29,7 @@ import { TrafficView } from './traffic/render.js';
 import { Underground } from './underground/index.js';
 import { PLACES, START } from '../config/places.js';
 import { loadFoto } from './world/grafiki.js';
+import { loadGraffiti } from './world/graffiti.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
@@ -174,7 +175,7 @@ world.stream().then(async () => {
   const rest = () => new Promise((r) => setTimeout(r, 0)); // oddaje wątek między krokami, bo gracz może już chodzić
   streets = new StreetIndex(city); await rest();
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
-  stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer); // zdjęcia reklam i witryn dochodzą na końcu
+  stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer).then(() => loadGraffiti(renderer)); // zdjęcia reklam i witryn oraz graffiti dochodzą na końcu
   await rest();
   traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); skate.walkers = traffic.sim.walkers; applied.all(); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
