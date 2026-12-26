@@ -1,4 +1,4 @@
-// Wrona i kot z pobranych modeli (CC BY, docs/modele.md): node scripts/modele/zwierzeta.mjs <folder z GLB> → src/people/wrona-dane.js, public/modele/kot.dat
+// Wrona, kot i klimatyzator z pobranych modeli (CC BY, docs/modele.md): node scripts/modele/zwierzeta.mjs <folder z GLB> → src/people/wrona-dane.js, src/world/klimatyzator-dane.js, public/modele/kot.dat
 // Barwa z tekstury siedzi w wierzchołkach. Kot ma w pliku kości i sześciosekundowy ruch: zapisujemy gotowe położenia punktów w 24 klatkach (raz na 0,25 s).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -24,6 +24,12 @@ const b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('b
   const p = o.attributes.position, n = p.count, u = o.attributes.uv, c = new Uint8Array(n * 3); for (let i = 0; i < n; i++) c.set(look(I, u.getX(i), u.getY(i)).map((v) => Math.round(Math.sqrt(v) * 255)), i * 3);
   const D = { p: b64(Int16Array.from(p.array, (v) => Math.round(v * 5e4))), n: b64(Int8Array.from(o.attributes.normal.array, (v) => Math.round(v * 127))), c: b64(c), i: b64(Uint16Array.from(o.index.array)) };
   console.log('wrona', tris(o), 'z', tris(g), box(o)); writeFileSync(new URL('../../src/people/wrona-dane.js', import.meta.url), `// Plik generowany: node scripts/modele/zwierzeta.mjs. Autor i licencja (CC BY 4.0): docs/modele.md. base64 { p: 0,02 mm, n, c: pierwiastek barwy, i }.\nexport const WRONA = ${JSON.stringify(D)};\n`); }
+
+// Klimatyzator na ścianę (100 trójkątów): trafia do wspólnej siatki kafla bez tekstury, więc każdy trójkąt dostaje średnią barwę ze swojego kawałka obrazka. Kratkę wentylatora dokłada drobiazgi.js.
+{ const F = 'lowpoly_air_conditioner_outdoor_unit.glb', I = open(F).image(0), g = clean(readGlb(`${R}/${F}`)[0].g, true).toNonIndexed().rotateY(Math.PI), k = 0.82 / 54.41, p = g.attributes.position, u = g.attributes.uv, n = p.count, c = new Uint8Array(n * 3); g.scale(k, k, k).translate(0, 0.42, -0.06); const dark = [0, 0, 0];
+  for (let i = 0; i < n; i += 3) { const s = [0, 0, 0]; let m = 0; for (let a = 0.1; a < 1; a += 0.1) for (let b = 0.1; a + b < 1; b += 0.1) { const w = [a, b, 1 - a - b], q = look(I, w.reduce((t, x, j) => t + x * u.getX(i + j), 0), w.reduce((t, x, j) => t + x * u.getY(i + j), 0)); q.forEach((v, j) => (s[j] += v)); m++; } const v = s.map((x) => x / m); for (let j = 0; j < 3; j++) c.set(v.map((x) => Math.round(Math.sqrt(x) * 255)), (i + j) * 3); if (v[0] < 0.12 && g.attributes.normal.getZ(i) < -0.9) for (let j = 0; j < 3; j++) { dark[0] += p.getX(i + j); dark[1] += p.getY(i + j); dark[2]++; } }
+  const D = { p: b64(Int16Array.from(p.array, (v) => Math.round(v * 1e4))), n: b64(Int8Array.from(g.attributes.normal.array, (v) => Math.round(v * 127))), c: b64(c) }; console.log('klimatyzator', n / 3, box(g), 'środek wentylatora', dark[0] / dark[2], dark[1] / dark[2]);
+  writeFileSync(new URL('../../src/world/klimatyzator-dane.js', import.meta.url), `// Plik generowany: node scripts/modele/zwierzeta.mjs. Autor i licencja (CC BY 4.0): docs/modele.md. base64 { p: 0,1 mm, n, c: pierwiastek barwy }, po trzy punkty na trójkąt.\nexport const KLIMA = ${JSON.stringify(D)};\n`); }
 
 // Kot
 { const { j, get, image } = open('an_animated_cat.glb'), A = j.animations[0], N = j.nodes, up = new Map(); N.forEach((q, i) => (q.children ?? []).forEach((c) => up.set(c, i)));
