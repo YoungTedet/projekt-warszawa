@@ -130,6 +130,11 @@ Type 4N tram doors
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_Type4Ntramdoors.ogg
 
+Water Step Splashes (Yo Frankie!)
+  autor: Blender Foundation
+  licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+  źródło: https://opengameart.org/content/water-step-splashes-yo-frankie
+
 City Bus MAN SG 220, door opening and closing
   autor: Work With Sounds / Technical Museum of Slovenia
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
@@ -189,6 +194,16 @@ Fontanna Muzeum Techniki, Warszawa
   autor: Anton Mobin
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_19355_22478
+
+Water Splashes
+  autor: Michel Baradari
+  licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+  źródło: https://opengameart.org/content/water-splashes
+
+40 CC0 water / splash / slime SFX
+  autor: rubberduck
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://opengameart.org/content/40-cc0-water-splash-slime-sfx
 
 City center with trams and other traffic, Potsdam
   autor: Niklas Dahlmann

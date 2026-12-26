@@ -99,6 +99,8 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Rondo i duże skrzyżowania ze światłami | `skrzyzowanie` | 1 (pętla) | Skrzyżowanie w Paryżu |
 | Skatepark przy Zagrodzie | `skatepark` | 1 (pętla) | Mały skatepark |
 | Śmieciarka za rogiem | `smieciarka` | 2 | Śmieciarka |
+| Rozbryzg kałuży pod kołami | `kaluza:kola` | 4 | Pluski Baradari, Pluski rubberduck |
+| Krok w kałuży | `kaluza:krok` | 3 | Kroki w wodzie, Pluski rubberduck |
 
 ## Autorzy i licencje
 
@@ -130,6 +132,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Kopenhaga | [Frederiksholms Kanal, canal cyclists and pedestrians](https://archive.org/details/aporee_41201_47015) | Benjamin Trimoreau | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Krakowskie Przedmieście | [Krakowskie Przedmieście, Evening traffic and church bells ringing](https://archive.org/details/aporee_39783_45461) | Karol Walkowski | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Kraków, drzwi | [Type 4N tram doors](https://commons.wikimedia.org/wiki/File:WWS_Type4Ntramdoors.ogg) | Work With Sounds / Museum of Municipal Engineering (Kraków) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Kroki w wodzie | [Water Step Splashes (Yo Frankie!)](https://opengameart.org/content/water-step-splashes-yo-frankie) | Blender Foundation | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | MAN, drzwi | [City Bus MAN SG 220, door opening and closing](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220dooropeningclosing.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | MAN, klakson | [City Bus MAN SG 220, horn](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | MAN, silnik | [City Bus MAN SG 220, engine](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220engine.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -142,6 +145,8 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | NSU, klakson | [Prinz NSU 1200 C, horn](https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Ogród Saski | [Ogród Saski, Warszawa: a grove in the Saxon Garden](https://archive.org/details/aporee_56814_64983) | sanefungus | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Pałac Kultury | [Fontanna Muzeum Techniki, Warszawa](https://archive.org/details/aporee_19355_22478) | Anton Mobin | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Pluski Baradari | [Water Splashes](https://opengameart.org/content/water-splashes) | Michel Baradari | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Pluski rubberduck | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Poczdam | [City center with trams and other traffic, Potsdam](https://archive.org/details/aporee_59500_68305) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Praga | [Brzdící a skákající tramvaj](https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Radiowóz | [Police car siren](https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg) | Work With Sounds / Konrad Gutkowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |

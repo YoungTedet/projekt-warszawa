@@ -93,4 +93,6 @@ export const FILES = {
   'skrzyzowanie': {"list": ["skrzyzowanie.mp3"], "dl": 24.0},
   'skatepark': {"list": ["skatepark.mp3"], "dl": 36.0},
   'smieciarka': {"list": ["smieciarka-1.mp3", "smieciarka-2.mp3"]},
+  'kaluza:kola': {"list": ["kaluza-kola-1.mp3", "kaluza-kola-2.mp3", "kaluza-kola-3.mp3", "kaluza-kola-4.mp3"]},
+  'kaluza:krok': {"list": ["kaluza-krok-1.mp3", "kaluza-krok-2.mp3", "kaluza-krok-3.mp3"]},
 };
