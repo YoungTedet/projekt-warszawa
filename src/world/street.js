@@ -131,7 +131,7 @@ export function buildStreet(tile, streets = []) {
     }
     else if (p.type === PROP.BILLBOARD) for (const k of [0, 1]) P.quad(p.x + Math.cos(p.a + Math.PI * (k + 0.5)) * 0.09, 3, p.z + Math.sin(p.a + Math.PI * (k + 0.5)) * 0.09, p.a + Math.PI * (k + 0.5), p.len * 0.98, 2.1, A.poster[(pick(p.x, p.z, 5) + k) % 5], 0.3, fotoOn(fotoCrop(hang(SZEROKIE, p.x, p.z, k), (p.len * 0.98) / 2.1), LOOK.TABLICA, p.x + k * 3, p.z));
     else if (p.type === PROP.SHELTER) {
-      for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.65), 1.28), p.a + k, 1.1, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1, fotoOn(fotoUv(hang(PLAKATY, p.x, p.z, k ? 1 : 0)), LOOK.GABLOTA, p.x + k, p.z));
+      for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.56), 1.28), p.a + k, 1.0, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1, fotoOn(fotoUv(hang(PLAKATY, p.x, p.z, k ? 1 : 0)), LOOK.GABLOTA, p.x + k, p.z));
       P.quad(...at(F(p, -1.2, 0.03), 1.5), p.a + Math.PI / 2, 0.62, 0.93, A.poster[TIMETABLE_CELL]); const [x, z] = F(p, -2.55, 1.45); S.add(POST, x, z, 0); both(x, 2.68, z, p.a, 0.55, 0.55, A.sign[ART.STOP], 0, 0.035);
     }
   }

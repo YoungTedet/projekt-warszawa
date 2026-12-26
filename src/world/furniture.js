@@ -7,7 +7,7 @@ import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { wallMaterial } from './surface.js';
 import { worldUniforms } from './shared.js';
-import { readyMaterial, readyModel, readyLod } from './gotowe.js';
+import { readyMaterial, readyModel, readyWall, readyLod } from './gotowe.js';
 
 // Latarnia uliczna: czarny maszt 10,5 m z krótkim wysięgnikiem i płaską oprawą LED.
 const MAST = [0.028, 0.03, 0.033], HEAD = { reach: 1.75, y: 10.42 };
@@ -50,6 +50,7 @@ const BACKED = mergeGeometries([PROPS[PROP.BENCH], ...[0.60, 0.74].map((y, i) =>
 const TABLE = readyModel('cafe', mergeGeometries([paint(cyl(0.38, 0.38, 0.03, 14, 0, 0.74, 0), 0.75, 0.73, 0.68),
     ...[0, 1, 2, 3].flatMap((k) => { const r = (g) => g.translate(0.72, 0, 0).rotateY((k * Math.PI) / 2 + Math.PI / 4); return [paint(r(box(0.4, 0.035, 0.4, 0, 0.45, 0)), 0.42, 0.29, 0.18), paint(r(box(0.03, 0.42, 0.4, 0.2, 0.68, 0)), 0.42, 0.29, 0.18), ...[[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].map(([x, z]) => paint(r(box(0.028, 0.44, 0.028, x, 0.22, z)), 0.2, 0.2, 0.21))]; })]), [0.26, 0.12, 0.045, 0.25]);
 const TIMBER = [0.14, 0.06, 0.028, 0.25], BENCH = readyModel('bench', PROPS[PROP.BENCH], TIMBER), BENCH_BACK = readyModel('backed', BACKED, TIMBER);
+const LIGHT = paint(box(3.6, 0.03, 0.09, 0, 2.40, 0.72), 3, 2.9, 2.6), STOP = readyWall('shelter', PROPS[PROP.SHELTER], LIGHT); // wiata z meble.dat; świetlówka zostaje nasza
 const GLASS = mergeGeometries([box(3.94, 1.70, 0.012, 0, 1.18, 0), box(4.26, 0.014, 1.66, 0, 2.49, 0.71), box(0.012, 1.70, 1.0, -2, 1.18, 0.55)]);
 const glassMaterial = new THREE.MeshLambertMaterial({ color: '#9fc0c4', transparent: true, opacity: 0.22, depthWrite: false });
 const CLOTH = ['#e9e2d0', '#e9e2d0', '#a63c34', '#3d6b57', '#d9a441'].map((c) => new THREE.Color(c));
@@ -147,7 +148,7 @@ export function buildFurniture(tile) {
     if (type === PROP.CAFE) { const m = instances(TABLE.near, readyMaterial, list, true); m.userData.lod = readyLod(TABLE, 40, 380); out.push(m); }
     const poster = type === PROP.COLUMN || type === PROP.BILLBOARD || type === PROP.CAFE, solid = type === PROP.BENCH || type === PROP.LEDGE || type === PROP.RAIL || type === PROP.LOCKER || type === PROP.KIOSK || type === PROP.BILLBOARD, lit = type === PROP.SHELTER || type === PROP.KIOSK;
     const m = instances(PROPS[type], lit ? lampMaterial : propMaterial, list, true, (p, i, mesh) => { o.scale.set(solid || type === PROP.BIN ? p[3] : 1, 1, type === PROP.BIN ? p[3] : 1); if (poster) mesh.setColorAt(i, type === PROP.CAFE ? CLOTH[Math.abs(Math.round((p[0] + p[1]) / 12)) % CLOTH.length] : POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]); });
-    m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320, [PROP.CAFE]: 380 }[type] ?? 700, near: PROPS[type], far: null }; out.push(m);
+    m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320, [PROP.CAFE]: 380 }[type] ?? 700, near: PROPS[type], far: null }; if (type === PROP.SHELTER) { m.geometry = STOP.near; m.userData.lod = readyLod(STOP, 70, 700); } out.push(m);
   }
   if (cars.length) parkCars(cars, tile.trees); // rysuje je wspólne stado z poziomami szczegółów
   return out;

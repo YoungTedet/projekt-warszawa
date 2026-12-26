@@ -26,6 +26,14 @@ Robi je `scripts/modele/elewacja.mjs <folder z GLB>` → `public/modele/elewacja
 | kuta balustrada balkonów kamienic | [Metal Railing Modular](https://sketchfab.com/3d-models/metal-railing-modular-2048px2-fe569b1c83ba4daab50787c9e4bb181f) | Mark Peters | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 14 tys. trójkątów na 804 (ultra) i 452 (wysoka) razem z bokami, bez tekstur |
 | kamienne tralki balkonów MDM | [Balustrade Balcony](https://sketchfab.com/3d-models/balustrade-balcony-83bf8e57aba441de9f2a9ef7442db59d) | Esther3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jedna tralka, z 1080 trójkątów na 120 (ultra) i 48 (wysoka), bez tekstur |
 
+## Meble uliczne
+
+Dane robi `node scripts/modele/meble.mjs <folder z GLB>` → `public/modele/meble.dat` (bez tekstur, barwa w wierzchołkach). Podmienia je `readyWall()` z `src/world/gotowe.js`, więc materiał i liczba rysowanych siatek zostają. Na niskiej i średniej, z daleka i bez pliku stoją nasze proste modele. Szyby, plakaty i rozkład są nasze.
+
+| W grze | Model | Autor | Licencja | Zmiany |
+|---|---|---|---|---|
+| wiata przystankowa | [Modern Bus Stop Shelter](https://sketchfab.com/3d-models/modern-bus-stop-shelter-2904d92a65b947e7bed44319bc320e84) | Ottto3d | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 4840 trójkątów na 996, poszerzona do 4,4 m, odbita w lewo–prawo, bez śrub, map i napisów, własne kolory |
+
 ## Gołąb, telefon i kubek
 
 Dane robi `scripts/modele/drobne.mjs <folder z GLB>` → `src/people/drobne-dane.js`, teksturę gołębia `scripts/modele/golab.py`. Rysują: `birds.js` (gołąb: 900 trójkątów do 14 m, dalej 260), `rzeczy.js` (telefon i kubek w dłoni; z daleka prostsze).

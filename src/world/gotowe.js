@@ -5,7 +5,7 @@ import * as THREE from 'three';
 const WHITE = [0.5, 1032 / 1040]; // biały pas atlasu: tu trafiają części barwione wierzchołkami
 const dot = () => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
 export const readyMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, map: dot() });
-const near = {}, walls = {}; let data = null, wall = null, fine = -1, want = 1;
+const near = {}, walls = {}; let data = null, packs = null, fine = -1, want = 1;
 
 // `old` to dotychczasowa geometria z kolorem w wierzchołkach. Zwraca { near, far }: near podmieni się w miejscu, więc pule i siatki kafli trzymają ten sam obiekt.
 // `tone`: [r, g, b, od jakiej jasności] przemalowuje jaśniejsze części dalekiego modelu na barwę gotowego, żeby zmiana poziomu nie rzucała się w oczy.
@@ -15,15 +15,16 @@ export function readyModel(name, old, tone) {
   far.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return (near[name] = { near: far.clone(), far });
 }
 // Element elewacji (elewacja.dat): bez tekstury, z własną barwą. `base` to części naszego modelu, które zostają (płyta, wsporniki), a na niskiej i średniej stoi cały stary model.
+// Mebel z meble.dat ma barwy w wierzchołkach (`h.k`), więc rysuje go ten sam materiał co stary model.
 export function readyWall(name, old, base) { return (walls[name] = { near: old.clone(), far: old, base }); }
 export const readyLod = (m, at, gone) => ({ at, near: m.near, far: m.far, gone });
 const count = (g) => g.attributes.position.count;
 function swapWalls() {
-  const k = want > 1.2 ? 2 : want >= 1 ? 1 : 0; if (!wall || k === wall.fine) return false; wall.fine = k;
+  const k = want > 1.2 ? 2 : want >= 1 ? 1 : 0; if (!packs || k === packs.fine) return false; packs.fine = k;
   for (const [name, m] of Object.entries(walls)) {
-    const h = wall.head[name]?.[k], g = m.near, b = m.base, n = h ? count(b) : 0; g.dispose(); if (!h) { for (const a of ['position', 'normal', 'color']) g.setAttribute(a, m.far.attributes[a].clone()); g.setIndex(m.far.index?.clone() ?? null); continue; }
-    const mix = (a, T, at, div) => { const o = new Float32Array((n + h.v) * 3); o.set(b.attributes[a].array); const q = T && new T(wall.buffer, wall.at + at, h.v * 3); for (let i = 0; i < h.v * 3; i++) o[n * 3 + i] = q ? q[i] / div : h.c[i % 3]; g.setAttribute(a, new THREE.BufferAttribute(o, 3)); };
-    mix('position', Int16Array, h.p, 1e4); mix('normal', Int8Array, h.n, 127); mix('color', null, 0, 1);
+    const wall = packs.find((q) => q.head[name]), h = wall?.head[name][k], g = m.near, b = m.base, n = h ? count(b) : 0; g.dispose(); if (!h) { for (const a of ['position', 'normal', 'color']) g.setAttribute(a, m.far.attributes[a].clone()); g.setIndex(m.far.index?.clone() ?? null); continue; }
+    const mix = (a, T, at, div) => { const o = new Float32Array((n + h.v) * 3); o.set(b.attributes[a].array); const q = T && new T(wall.buffer, wall.at + at, h.v * 3); for (let i = 0; i < h.v * 3; i++) o[n * 3 + i] = q ? q[i] / div : h.c?.[i % 3] ?? 0; g.setAttribute(a, new THREE.BufferAttribute(o, 3)); };
+    mix('position', Int16Array, h.p, 1e4); mix('normal', Int8Array, h.n, 127); mix('color', null, 0, 1); if (h.k !== undefined) { const c = new Uint8Array(wall.buffer, wall.at + h.k, h.v * 3), o = g.attributes.color.array; for (let i = 0; i < c.length; i++) o[n * 3 + i] = (c[i] / 255) ** 2; }
     const old = b.index ? Array.from(b.index.array) : [...Array(n).keys()], add = new Uint16Array(wall.buffer, wall.at + h.x, h.i); g.setIndex(new THREE.BufferAttribute(Uint16Array.from([...old, ...Array.from(add, (i) => i + n)]), 1)); g.computeBoundingSphere(); g.boundingBox = null;
   }
   return true;
@@ -42,8 +43,8 @@ export const readyDetail = (v) => { want = v; const a = swap(), b = swapWalls();
 const unpack = async (r) => { const buffer = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(buffer).getUint32(0, true); return { buffer, at: 4 + n, head: JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n))) }; };
 export async function loadReady() {
   try {
-    const url = (f) => `${import.meta.env.BASE_URL}modele/${f}`, [r, w, map] = await Promise.all([fetch(url('ulica.dat')), fetch(url('elewacja.dat')), new THREE.TextureLoader().loadAsync(url('ulica.webp'))]); if (!r.ok || !w.ok) throw new Error(`${r.status} ${w.status}`);
+    const url = (f) => `${import.meta.env.BASE_URL}modele/${f}`, [r, w, f, map] = await Promise.all([fetch(url('ulica.dat')), fetch(url('elewacja.dat')), fetch(url('meble.dat')), new THREE.TextureLoader().loadAsync(url('ulica.webp'))]); if (!r.ok || !w.ok || !f.ok) throw new Error(`${r.status} ${w.status} ${f.status}`);
     map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-    [data, wall] = await Promise.all([unpack(r), unpack(w)]); const old = readyMaterial.map; readyMaterial.map = map; old.dispose(); return readyDetail(want);
+    [data, ...packs] = await Promise.all([unpack(r), unpack(w), unpack(f)]); const old = readyMaterial.map; readyMaterial.map = map; old.dispose(); return readyDetail(want);
   } catch (e) { console.warn('gotowe modele ulicy', e); return false; } // bez pliku zostają proste modele
 }
