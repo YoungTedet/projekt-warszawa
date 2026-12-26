@@ -131,9 +131,9 @@ def cavity(T, n, size):
     q = np.asarray(tex(T, n, size)).astype(np.float32) / 127.5 - 1; t = np.hypot(q[..., 0], q[..., 1]); return 1 - 0.6 * ramp(0.12, 0.6, t)
 
 
-def sign(mark, word):
-    """Pasek 512 × 128: okrągły znak (128 × 128) i napis na klapę. Tło napisu to lakier, więc zlewa się z autem."""
-    k = 4; c = Image.new('L', (128 * k, 128 * k)); d = ImageDraw.Draw(c); F = lambda s: ImageFont.truetype(FONT, int(s * k)); im = Image.new('RGB', (512, 128), (232, 232, 232)); al = Image.new('L', (512, 128), 255)
+def sign(mark, word, dark=False):
+    """Pasek 512 × 128: okrągły znak (128 × 128) i napis na klapę. Tło napisu to lakier (dark: czarna klapa), więc zlewa się z autem."""
+    k = 4; c = Image.new('L', (128 * k, 128 * k)); d = ImageDraw.Draw(c); F = lambda s: ImageFont.truetype(FONT, int(s * k)); im = Image.new('RGB', (512, 128), (24, 24, 26) if dark else (232, 232, 232)); al = Image.new('L', (512, 128), 90 if dark else 255)
     q = Image.new('RGB', (128 * k, 128 * k), (188, 191, 195)); e = ImageDraw.Draw(q); e.ellipse((9 * k, 9 * k, 119 * k, 119 * k), fill=(26, 28, 32))
     if len(mark) == 2:
         for ch, y in zip(mark, (42, 84)): e.text((64 * k, y * k), ch, font=F(50 if ch == 'W' else 46), fill=(214, 217, 220), anchor='mm')
