@@ -105,6 +105,11 @@ Frederiksholms Kanal, canal cyclists and pedestrians
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_41201_47015
 
+Krakowskie Przedmieście, Evening traffic and church bells ringing
+  autor: Karol Walkowski
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_39783_45461
+
 Type 4N tram doors
   autor: Work With Sounds / Museum of Municipal Engineering (Kraków)
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
@@ -154,6 +159,11 @@ Prinz NSU 1200 C, horn
   autor: Work With Sounds / Technical Museum of Slovenia
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg
+
+Ogród Saski, Warszawa: a grove in the Saxon Garden
+  autor: sanefungus
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_56814_64983
 
 Fontanna Muzeum Techniki, Warszawa
   autor: Anton Mobin
@@ -284,6 +294,11 @@ SSE Library: Vehicles
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://archive.org/details/SSE_Library_VEHICLES
+
+Red Library: Animals, Dogs
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Animals_Dogs
 
 Henkilöauto, lähtö asfaltilla: a car pulling away on asphalt, Lada 1500 Combi, 1981
   autor: Yle Arkisto

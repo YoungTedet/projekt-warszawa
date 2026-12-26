@@ -385,7 +385,7 @@
    "u": "https://archive.org/details/aporee_19352_22475"
   },
   "Ogród Saski": {
-   "t": "A grove in the Saxon Garden, Warszawa",
+   "t": "Ogród Saski, Warszawa: a grove in the Saxon Garden",
    "a": "sanefungus",
    "l": "PD",
    "u": "https://archive.org/details/aporee_56814_64983"
@@ -395,6 +395,12 @@
    "a": "alas23/sala",
    "l": "PD",
    "u": "https://archive.org/details/aporee_70173_81771"
+  },
+  "USC, psy": {
+   "t": "Red Library: Animals, Dogs",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Animals_Dogs"
   }
  },
  "dzwieki": {
@@ -907,6 +913,36 @@
    "co": "Sygnał cofania ciężarówki na budowie",
    "z": [
     "Cofanie"
+   ]
+  },
+  "szczek:duzy": {
+   "co": "Szczekanie dużego psa",
+   "z": [
+    "USC, psy"
+   ]
+  },
+  "szczek": {
+   "co": "Szczekanie średniego psa",
+   "z": [
+    "USC, psy"
+   ]
+  },
+  "szczek:maly": {
+   "co": "Szczekanie małego psa",
+   "z": [
+    "USC, psy"
+   ]
+  },
+  "wrona": {
+   "co": "Wrona w parku",
+   "z": [
+    "Ogród Saski"
+   ]
+  },
+  "dzwony": {
+   "co": "Dalekie dzwony kościoła",
+   "z": [
+    "Krakowskie Przedmieście"
    ]
   }
  },

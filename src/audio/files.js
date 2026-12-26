@@ -82,4 +82,9 @@ export const FILES = {
   'skuter': {"list": ["skuter-1.mp3", "skuter-2.mp3"]},
   'mlot': {"list": ["mlot-1.mp3", "mlot-2.mp3", "mlot-3.mp3"]},
   'cofanie': {"list": ["cofanie-1.mp3"], "gain": 0.5},
+  'szczek:duzy': {"list": ["szczek-duzy-1.mp3", "szczek-duzy-2.mp3"]},
+  'szczek': {"list": ["szczek-1.mp3", "szczek-2.mp3", "szczek-3.mp3", "szczek-4.mp3", "szczek-5.mp3", "szczek-6.mp3"]},
+  'szczek:maly': {"list": ["szczek-maly-1.mp3", "szczek-maly-2.mp3", "szczek-maly-3.mp3", "szczek-maly-4.mp3"]},
+  'wrona': {"list": ["wrona-1.mp3"]},
+  'dzwony': {"list": ["dzwony-1.mp3"]},
 };
