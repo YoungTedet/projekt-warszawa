@@ -1,0 +1,464 @@
+[
+ {
+  "id": "s3-legia-duza",
+  "rodzaj": "duża praca",
+  "siatka": {
+   "kolumny": 1,
+   "wiersze": 1
+  },
+  "tlo": "magenta",
+  "opis": "Jeden duży, dopracowany napis na całą ścianę: ostre litery 3D, zielone wypełnienie z białymi refleksami, czarny cień, czerwony obrys zewnętrzny, iskry i zacieki. Barwy: zieleń, biel, czerwień, czerń. Bez herbu klubu i bez jego oficjalnego kroju liter: wszystko malowane ręką, jak robią to kibice na murach.",
+  "napisy": [
+   "LEGIA"
+  ]
+ },
+ {
+  "id": "s3-legia-wild",
+  "rodzaj": "wildstyle",
+  "siatka": {
+   "kolumny": 1,
+   "wiersze": 3
+  },
+  "tlo": "magenta",
+  "opis": "Trzy szerokie prace: 1) grube, proste litery malowane wałkiem, zielone z białym obrysem, 2) chromowane litery z czarnym cieniem i zieloną poświatą, 3) poszarpany wildstyle w zieleni i czerwieni. Barwy: zieleń, biel, czerwień, czerń. Bez herbu klubu i bez jego oficjalnego kroju liter: wszystko malowane ręką, jak robią to kibice na murach.",
+  "napisy": [
+   "CWKS",
+   "LEGIA",
+   "STOLICA"
+  ]
+ },
+ {
+  "id": "s3-legia-bable",
+  "rodzaj": "bąble",
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 3
+  },
+  "tlo": "magenta",
+  "opis": "Sześć szybkich throw-upów, każdy innym układem barw. Barwy: zieleń, biel, czerwień, czerń. Bez herbu klubu i bez jego oficjalnego kroju liter: wszystko malowane ręką, jak robią to kibice na murach.",
+  "napisy": [
+   "LEGIA",
+   "ŻYLETA",
+   "CWKS",
+   "1916",
+   "ELKA",
+   "WWA"
+  ]
+ },
+ {
+  "id": "s3-legia-hasla",
+  "rodzaj": "polityka",
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Osiem haseł nabazgranych sprayem, każde jednym kolorem farby (zielony, czarny albo czerwony), nierówne litery, zacieki, różne charaktery pisma.",
+  "napisy": [
+   "LEGIA TO MY",
+   "TYLKO LEGIA",
+   "LEGIA PANY",
+   "SEN O WARSZAWIE",
+   "W NIEDZIELĘ / JEST MECZ",
+   "BABCIA TEŻ / ZA LEGIĄ",
+   "LEGIA / WARSZAWA",
+   "GRAMY U SIEBIE"
+  ]
+ },
+ {
+  "id": "s3-legia-tagi",
+  "rodzaj": "tagi",
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Dwanaście szybkich podpisów markerem lub cienkim sprayem, czarne, każdy innym pismem.",
+  "napisy": [
+   "LEGIA",
+   "CWKS",
+   "LEGIA WOLA",
+   "LEGIA PRAGA",
+   "LEGIA BRÓDNO",
+   "LEGIA MOKO",
+   "LEGIA OCHOTA",
+   "ŻYLETA",
+   "1916",
+   "ELKA",
+   "LEGIA 22",
+   "TYLKO L"
+  ]
+ },
+ {
+  "id": "s3-legia-wlepki",
+  "rodzaj": "wlepki",
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "magenta",
+  "opis": "Dwanaście kibicowskich wlepek, każda inna: pasy barw, szalik, buldog w szaliku, gołąb z racą, syrenka w szaliku, czaszka w czapce, raca z dymem, but na piłce, bęben, stara pocztówka, pasek z kasety, komiksowy wybuch. Papier z białą krawędzią cięcia, ziarno druku. Barwy: zieleń, biel, czerwień, czerń. Bez herbu klubu i bez jego oficjalnego kroju liter: wszystko malowane ręką, jak robią to kibice na murach.",
+  "napisy": [
+   "LEGIA",
+   "ŻYLETA",
+   "CWKS",
+   "WARSZAWA",
+   "TYLKO LEGIA",
+   "ELKA",
+   "1916",
+   "GRAMY U SIEBIE",
+   "STOLICA",
+   "WWA",
+   "(bez napisu)",
+   "(bez napisu)"
+  ]
+ },
+ {
+  "id": "s3-legia-postacie",
+  "rodzaj": "postać",
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 2
+  },
+  "tlo": "magenta",
+  "opis": "Cztery postacie w stylu dużych prac z puszki: gołąb w zielono-białym szaliku z czerwoną racą, syrenka w kibicowskiej czapce i szaliku, buldog w dresie z bębnem, babcia w szaliku z megafonem. Barwy: zieleń, biel, czerwień, czerń. Bez herbu klubu i bez jego oficjalnego kroju liter: wszystko malowane ręką, jak robią to kibice na murach.",
+  "napisy": []
+ },
+ {
+  "id": "s3-tagi-1",
+  "rodzaj": "tagi",
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Dwanaście podpisów prawdziwego writera, każdy INNYM charakterem pisma i narzędziem (marker, gruby spray, fat cap z zaciekami, cienka końcówka, squeezer), dużo rozmachu, korony, strzałki, aureole, podkreślenia. Czarny tusz.",
+  "napisy": [
+   "BLIK",
+   "OSA",
+   "KRET",
+   "MOLOH",
+   "SZRAM",
+   "DRUT",
+   "KLAPS",
+   "FOBIA",
+   "SZOK",
+   "KNUR",
+   "LICHO",
+   "ZMORA"
+  ]
+ },
+ {
+  "id": "s3-tagi-2",
+  "rodzaj": "tagi",
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Dwanaście podpisów prawdziwego writera, każdy INNYM charakterem pisma i narzędziem (marker, gruby spray, fat cap z zaciekami, cienka końcówka, squeezer), dużo rozmachu, korony, strzałki, aureole, podkreślenia. Czarny tusz.",
+  "napisy": [
+   "ECHO",
+   "RAVE",
+   "SPLIT",
+   "NOIR",
+   "BUZZ",
+   "DRIP",
+   "HYPE",
+   "RIOT",
+   "VIBE",
+   "ACID",
+   "BLAZE",
+   "SONAR"
+  ]
+ },
+ {
+  "id": "s3-tagi-3",
+  "rodzaj": "tagi",
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Dwanaście podpisów prawdziwego writera, każdy INNYM charakterem pisma i narzędziem (marker, gruby spray, fat cap z zaciekami, cienka końcówka, squeezer), dużo rozmachu, korony, strzałki, aureole, podkreślenia. Czarny tusz.",
+  "napisy": [
+   "KOMAR",
+   "PUMEKS",
+   "SAJGON",
+   "WARIAT",
+   "BETON",
+   "KABEL",
+   "ISKRA",
+   "MGŁA",
+   "POPIÓŁ",
+   "SIARKA",
+   "TLEN",
+   "GROM"
+  ]
+ },
+ {
+  "id": "s3-tagi-4",
+  "rodzaj": "tagi",
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Dwanaście podpisów prawdziwego writera, każdy INNYM charakterem pisma i narzędziem (marker, gruby spray, fat cap z zaciekami, cienka końcówka, squeezer), dużo rozmachu, korony, strzałki, aureole, podkreślenia. Czarny tusz.",
+  "napisy": [
+   "UFO",
+   "ZOMBI",
+   "LUPA",
+   "GRYF",
+   "FEN",
+   "OMEN",
+   "ATOM",
+   "IKAR",
+   "ONYX",
+   "PIXEL",
+   "NOC5",
+   "TRZY7"
+  ]
+ },
+ {
+  "id": "s3-tagi-5",
+  "rodzaj": "tagi",
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Dwanaście podpisów prawdziwego writera, każdy INNYM charakterem pisma i narzędziem (marker, gruby spray, fat cap z zaciekami, cienka końcówka, squeezer), dużo rozmachu, korony, strzałki, aureole, podkreślenia. Czarny tusz.",
+  "napisy": [
+   "WKD",
+   "NPK",
+   "DZK",
+   "KRC",
+   "BTF",
+   "MZK",
+   "SOK",
+   "TNT",
+   "RPM",
+   "ZLO",
+   "GRZ",
+   "22K"
+  ]
+ },
+ {
+  "id": "s3-tagi-6",
+  "rodzaj": "tagi",
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Dwanaście podpisów prawdziwego writera, każdy INNYM charakterem pisma i narzędziem (marker, gruby spray, fat cap z zaciekami, cienka końcówka, squeezer), dużo rozmachu, korony, strzałki, aureole, podkreślenia. Czarny tusz.",
+  "napisy": [
+   "SLEEPY",
+   "DUCHU",
+   "BAZYL",
+   "RUDA",
+   "CICHY",
+   "LUNA",
+   "SZYNA",
+   "FALA",
+   "NOVA",
+   "TYTAN",
+   "MANIAK",
+   "PLUSZ"
+  ]
+ },
+ {
+  "id": "s3-potwory",
+  "rodzaj": "wlepki",
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Potwory, czaszki i demony, kreska lat 90., mocne kontury: stopa z okiem, płonąca puszka, diabeł na wrotkach, zębaty trampek, ośmiornica w kapturze, czaszka z lodem, wampir z kebabem, oko ze skrzydłami, dłoń z paznokciami, robot, duch z papierosem, język z pinezką. Papier z białą krawędzią cięcia, ziarno druku, jak zestaw naklejek ze skateshopu. Każda w innym stylu, kształcie i barwach.",
+  "napisy": []
+ },
+ {
+  "id": "s3-ksero",
+  "rodzaj": "wlepki",
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Zwierzęta jak z kserokopii: raster, jeden lub dwa kolory: sroka z łańcuchem, szczur w okularach, wilk, kot ziewający, karp, dzik, nietoperz, mewa z frytką, jeż, pająk, żaba, lis. Papier z białą krawędzią cięcia, ziarno druku, jak zestaw naklejek ze skateshopu. Każda w innym stylu, kształcie i barwach.",
+  "napisy": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ },
+ {
+  "id": "s3-parodie",
+  "rodzaj": "wlepki",
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Parodie marek deskorolkowych i ulicznych. Własna litera i własny układ, tylko nawiązanie, NIE kopia znaku. Papier z białą krawędzią cięcia, ziarno druku, jak zestaw naklejek ze skateshopu. Każda w innym stylu, kształcie i barwach.",
+  "napisy": [
+   "PAŁAC",
+   "SUPER JA",
+   "SZUSY",
+   "KARTOFL",
+   "SPITFAJER",
+   "ELEMENTARZ",
+   "RUDY BYK",
+   "KROKODYL",
+   "AC/DZIŚ",
+   "POTWÓR",
+   "GLEBA CO.",
+   "KRAWĘŻNIK"
+  ]
+ },
+ {
+  "id": "s3-zderzak",
+  "rodzaj": "wlepki",
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Naklejki na zderzak i ostrzegawcze, proste litery, wytarty nadruk. Papier z białą krawędzią cięcia, ziarno druku, jak zestaw naklejek ze skateshopu. Każda w innym stylu, kształcie i barwach.",
+  "napisy": [
+   "HAMUJĘ NA GOŁĘBIE",
+   "MOJE DRUGIE AUTO TO TRAMWAJ",
+   "NIE TRĄB, PŁACZĘ",
+   "KOCHAM KORKI",
+   "JEŻDŻĘ JAK BABCIA",
+   "UWAGA KRAWĘŻNIK",
+   "TU BYŁA ŁAWKA",
+   "ZARAZ SPADNĘ",
+   "GOŁĄB NA POKŁADZIE",
+   "BEZ SENSU ALE SZYBKO",
+   "NIE MAM PLANU",
+   "JUTRO TEŻ NIE"
+  ]
+ },
+ {
+  "id": "s3-imiona",
+  "rodzaj": "wlepki",
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Etykiety pocztowe i plakietki, na których writerzy wypisali markerem swoje podpisy: różne druki, różne pisma, kolorowe mazaki. Papier z białą krawędzią cięcia, ziarno druku, jak zestaw naklejek ze skateshopu. Każda w innym stylu, kształcie i barwach.",
+  "napisy": [
+   "OSA",
+   "RIOT",
+   "BLIK",
+   "ECHO",
+   "KRET",
+   "ACID",
+   "UFO",
+   "NOIR",
+   "DRUT",
+   "LUNA",
+   "OMEN",
+   "BUZZ"
+  ]
+ },
+ {
+  "id": "s3-wawa",
+  "rodzaj": "wlepki",
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Warszawa na wesoło: Pałac z oczami, syrenka-szkielet, stary tramwaj z zębami, pyza z tatuażem, neonowy kieliszek, blok z twarzą, hulajnoga w ogniu, znak zakazu smutku, pączek z zębami, kawka w okularach, Wisła jako wąż, palma w dresie. Papier z białą krawędzią cięcia, ziarno druku, jak zestaw naklejek ze skateshopu. Każda w innym stylu, kształcie i barwach.",
+  "napisy": [
+   "WWA",
+   "022",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ },
+ {
+  "id": "s3-bable-1",
+  "rodzaj": "bąble",
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Sześć szybkich throw-upów, każdy innymi barwami i innym krojem.",
+  "napisy": [
+   "OSA",
+   "RIOT",
+   "KRET",
+   "ECHO",
+   "UFO",
+   "BLIK"
+  ]
+ },
+ {
+  "id": "s3-bable-2",
+  "rodzaj": "bąble",
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Sześć szybkich throw-upów, każdy innymi barwami i innym krojem.",
+  "napisy": [
+   "DRIP",
+   "LUNA",
+   "KNUR",
+   "ACID",
+   "GROM",
+   "OMEN"
+  ]
+ },
+ {
+  "id": "s3-wild",
+  "rodzaj": "wildstyle",
+  "siatka": {
+   "kolumny": 1,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "opis": "Trzy duże, dopracowane prace, każda w innym stylu i barwach.",
+  "napisy": [
+   "MOLOH",
+   "ISKRA",
+   "SONAR"
+  ]
+ },
+ {
+  "id": "s3-szablony",
+  "rodzaj": "szablon",
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "opis": "Osiem szablonów jednym kolorem (czarny): gołąb z walizką, kot z parasolem, astronauta z zakupami, kobieta z ptakami zamiast włosów, chłopiec z balonem-kłódką, stary telefon, ryba na rowerze, dłoń puszczająca samolot.",
+  "napisy": []
+ }
+]
