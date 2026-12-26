@@ -1,5 +1,5 @@
 // Plik generowany: node scripts/ruch.mjs buduj. Ruchy z nagrań CMU, 100STYLE i Quaternius (docs/ruch-zrodla.md); klatki leżą w public/ruchy/klipy.bin.
-export const WIERSZE = 5407;
+export const WIERSZE = 8204;
 export const NAGRANIA = [
   {"id":"nWalk","name":"zwykły krok","src":"07_01","kind":"chod","row":0,"n":28,"dur":1.067,"stride":1.526,"low":29,"once":false,"seat":false,"fixed":false},
   {"id":"nSlow","name":"powolny krok","src":"07_04","kind":"chod","row":58,"n":28,"dur":1.433,"stride":1.37,"low":29,"once":false,"seat":false,"fixed":false},
@@ -105,4 +105,31 @@ export const NAGRANIA = [
   {"id":"pPeek","name":"wygląda zza wysokiego","src":"=sceny","kind":"stoi","row":5227,"n":84,"dur":9.7,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
   {"id":"pCallR","name":"rozmawia przez telefon, dłoń przy uchu","src":"=sceny","kind":"chod","row":5312,"n":28,"dur":1.467,"stride":1.202,"low":29,"once":false,"seat":false,"fixed":false},
   {"id":"pCallRS","name":"stoi i rozmawia, dłoń przy uchu","src":"=sceny","kind":"stoi","row":5370,"n":36,"dur":7.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aTalk1","name":"rozmowa, opowiada","src":"rohr/02_Standing_Conversation_01.bvh","kind":"stoi","row":5407,"n":130,"dur":8.2,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aTalk2","name":"rozmowa, tłumaczy","src":"rohr/02_Standing_Conversation_01.bvh","kind":"stoi","row":5538,"n":130,"dur":10.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aTalk3","name":"rozmowa, dopowiada","src":"rohr/02_Standing_Conversation_01.bvh","kind":"stoi","row":5669,"n":130,"dur":10.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aTalk4","name":"rozmowa, gestykuluje","src":"rohr/03_Standing_Conversation_02.bvh","kind":"stoi","row":5800,"n":130,"dur":9.4,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aTalk5","name":"rozmowa, przekonuje","src":"rohr/03_Standing_Conversation_02.bvh","kind":"stoi","row":5931,"n":130,"dur":8.4,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aTalk6","name":"rozmowa, spokojna","src":"rohr/03_Standing_Conversation_02.bvh","kind":"stoi","row":6062,"n":130,"dur":10,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aLook1","name":"rozgląda się","src":"rohr/01_Standing_Looking_Around.bvh","kind":"stoi","row":6193,"n":96,"dur":6.8,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aLook2","name":"rozgląda się, przestępuje","src":"rohr/01_Standing_Looking_Around.bvh","kind":"stoi","row":6290,"n":96,"dur":9.1,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aLaugh","name":"pokazuje palcem i się śmieje","src":"rohr/22_Pointing_And_Laughing.bvh","kind":"stoi","row":6387,"n":130,"dur":9.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aText","name":"pisze na telefonie","src":"rohr/18_Standing_Texting.bvh","kind":"stoi","row":6518,"n":87,"dur":10.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aSelfie","name":"robi selfie","src":"rohr/12_Standing_Selfie.bvh","kind":"stoi","row":6606,"n":130,"dur":10.6,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aClap","name":"klaszcze","src":"rohr/02_Standing_Clapping.bvh","kind":"stoi","row":6737,"n":90,"dur":6.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aClap2","name":"klaszcze i przytakuje","src":"rohr/04_Clapping_And_Agree.bvh","kind":"stoi","row":6828,"n":90,"dur":6.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aClapUp","name":"klaszcze nad głową","src":"rohr/03_Clapping_Hands_Up.bvh","kind":"stoi","row":6919,"n":90,"dur":6.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aCheer","name":"kibicuje, palec w górę","src":"rohr/17_Pointing_Up_Cheering.bvh","kind":"stoi","row":7010,"n":96,"dur":8.5,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aFist","name":"kibicuje, pięść w górę","src":"rohr/05_Fist_Up_Cheering.bvh","kind":"stoi","row":7107,"n":96,"dur":7.4,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aDrink","name":"pije na stojąco","src":"rohr/20_Standing_Drinking.bvh","kind":"stoi","row":7204,"n":65,"dur":8.1,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aCup","name":"z kubkiem, kiwa się","src":"rohr/21_Holding_Cup_Nodding.bvh","kind":"stoi","row":7270,"n":86,"dur":10.7,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aNod","name":"kiwa głową do muzyki","src":"rohr/14_Head_Dancing.bvh","kind":"stoi","row":7357,"n":96,"dur":8.2,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aSway","name":"kołysze się do muzyki","src":"rohr/06_Swaying_Arms.bvh","kind":"stoi","row":7454,"n":96,"dur":7.8,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aNeck","name":"drapie się po karku","src":"rohr/16_Scratch_Neck.bvh","kind":"stoi","row":7551,"n":79,"dur":9.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aWall","name":"oparty o ścianę, telefon","src":"rohr/17_Standing_Wall_Lean_Phone_Use.bvh","kind":"stoi","row":7631,"n":87,"dur":10.9,"stride":0,"low":0,"once":false,"seat":false,"fixed":true},
+  {"id":"aSitTalk1","name":"siedzi i gestykuluje","src":"rohr/10_Sitting_Chair_Conversation_Gesturing.bvh","kind":"siedzi","row":7719,"n":130,"dur":10.4,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
+  {"id":"aSitTalk2","name":"siedzi i rozmawia","src":"rohr/19_Seated_Conversation.bvh","kind":"siedzi","row":7850,"n":130,"dur":10.6,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
+  {"id":"aSitCafe","name":"rozmowa przy kawie","src":"rohr/11_Sitting_Coffee_Conversation.bvh","kind":"siedzi","row":7981,"n":65,"dur":10.9,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
+  {"id":"aSitText","name":"siedzi i pisze","src":"rohr/18_Seated_Phone_Texting.bvh","kind":"siedzi","row":8047,"n":65,"dur":10.9,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
+  {"id":"aSitClap","name":"siedzi i klaszcze","src":"rohr/01_Sitting_Clapping.bvh","kind":"siedzi","row":8113,"n":90,"dur":6.9,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
 ];

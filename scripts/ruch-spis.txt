@@ -308,3 +308,39 @@ pSqz | =sceny | chod | przeciska się bokiem
 pPeek | =sceny | stoi | wygląda zza wysokiego
 pCallR | =sceny | chod | rozmawia przez telefon, dłoń przy uchu
 pCallRS | =sceny | stoi | stoi i rozmawia, dłoń przy uchu
+# --- Anderson Rohr, Free mocap packs 01, 03, 04, 07 (FBX → BVH: scripts/fbx.mjs) ---
+aTalk1 | rohr/02_Standing_Conversation_01.bvh | stoi | rozmowa, opowiada | od=0.5 do=16 min=6 max=11 n=130
+aTalk2 | rohr/02_Standing_Conversation_01.bvh | stoi | rozmowa, tłumaczy | od=15 do=31 min=6 max=11 n=130
+aTalk3 | rohr/02_Standing_Conversation_01.bvh | stoi | rozmowa, dopowiada | od=30 do=44.5 min=6 max=11 n=130
+aTalk4 | rohr/03_Standing_Conversation_02.bvh | stoi | rozmowa, gestykuluje | od=0.5 do=18 min=6 max=11 n=130
+aTalk5 | rohr/03_Standing_Conversation_02.bvh | stoi | rozmowa, przekonuje | od=17 do=36 min=6 max=11 n=130
+aTalk6 | rohr/03_Standing_Conversation_02.bvh | stoi | rozmowa, spokojna | od=35 do=53 min=6 max=11 n=130
+aLook1 | rohr/01_Standing_Looking_Around.bvh | stoi | rozgląda się | od=0.5 do=20 min=6 max=11 n=96
+aLook2 | rohr/01_Standing_Looking_Around.bvh | stoi | rozgląda się, przestępuje | od=19 do=38.5 min=6 max=11 n=96
+aLaugh | rohr/22_Pointing_And_Laughing.bvh | stoi | pokazuje palcem i się śmieje | od=0.5 min=5 max=11 n=130
+aText | rohr/18_Standing_Texting.bvh | stoi | pisze na telefonie | od=0.5 min=6 max=11
+aSelfie | rohr/12_Standing_Selfie.bvh | stoi | robi selfie | od=0.5 min=5 max=11 n=130
+aClap | rohr/02_Standing_Clapping.bvh | stoi | klaszcze | od=0.5 min=3 max=7 n=90
+aClap2 | rohr/04_Clapping_And_Agree.bvh | stoi | klaszcze i przytakuje | od=0.5 min=3 max=7 n=90
+aClapUp | rohr/03_Clapping_Hands_Up.bvh | stoi | klaszcze nad głową | od=0.5 min=3 max=7 n=90
+aCheer | rohr/17_Pointing_Up_Cheering.bvh | stoi | kibicuje, palec w górę | od=0.5 min=4 max=9 n=96
+aFist | rohr/05_Fist_Up_Cheering.bvh | stoi | kibicuje, pięść w górę | od=0.5 min=4 max=9 n=96
+aDrink | rohr/20_Standing_Drinking.bvh | stoi | pije na stojąco | od=0.5 min=5 max=11
+aCup | rohr/21_Holding_Cup_Nodding.bvh | stoi | z kubkiem, kiwa się | od=0.5 min=5 max=11
+aNod | rohr/14_Head_Dancing.bvh | stoi | kiwa głową do muzyki | od=0.5 min=4 max=9 n=96
+aSway | rohr/06_Swaying_Arms.bvh | stoi | kołysze się do muzyki | od=0.5 min=4 max=9 n=96
+aNeck | rohr/16_Scratch_Neck.bvh | stoi | drapie się po karku | od=0.5 min=5 max=11
+aWall | rohr/17_Standing_Wall_Lean_Phone_Use.bvh | stoi | oparty o ścianę, telefon | od=0.5 min=6 max=11
+aSitTalk1 | rohr/10_Sitting_Chair_Conversation_Gesturing.bvh | siedzi | siedzi i gestykuluje | od=0.5 min=5 max=11 n=130
+aSitTalk2 | rohr/19_Seated_Conversation.bvh | siedzi | siedzi i rozmawia | od=0.5 min=5 max=11 n=130
+aSitCafe | rohr/11_Sitting_Coffee_Conversation.bvh | siedzi | rozmowa przy kawie | od=0.5 min=6 max=11
+aSitText | rohr/18_Seated_Phone_Texting.bvh | siedzi | siedzi i pisze | od=0.5 min=6 max=11
+aSitClap | rohr/01_Sitting_Clapping.bvh | siedzi | siedzi i klaszcze | od=0.5 min=3 max=7 n=90
+# odpada, za wolny krok: aWalk1 | rohr/04_Stand_Point_And_Walk.bvh | chod | naturalny krok
+# odpada, za wolny krok: aWalk2 | rohr/05_Stand_Agree_And_Walk.bvh | chod | naturalny krok, swobodny
+# odpada, za wolny krok: aWalk3 | rohr/06_Walk_Stop_Point_And_Continue.bvh | chod | naturalny krok, spokojny
+# odpada, za wolny krok: aWalk4 | rohr/07_Walk_Stop_Agree_And_Continue.bvh | chod | naturalny krok, luźny
+# odpada, za wolny krok: aWalk5 | rohr/15_Walk_And_Wave.bvh | chod | naturalny krok, pogodny
+# odpada, za wolny krok: aDog | rohr/12_Walk_Dog_Remove_Harness.bvh | chod | spacer z psem
+# odpada, za wolny krok: aWalkV1 | rohr/08_Walk_Video_Call_Phone_01.bvh | chod | idzie i prowadzi wideorozmowę
+# odpada, za wolny krok: aWalkV2 | rohr/09_Walk_Video_Call_Phone_02.bvh | chod | idzie z telefonem przed sobą
