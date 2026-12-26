@@ -137,5 +137,5 @@ export class Sound {
   toggle() { return this.mixer.mute(); }
   get on() { return this.mixer.on; }
   // Pozycje do menu Ustawienia; po zmianie suwaka słychać krótką próbkę z tej szyny.
-  settings() { return volumeItems(this.mixer, (n) => { if (!this.ctx || n === 'glosy' || n === 'gwar') return; if (n === 'deska') this.bank.play('pop', { to: this.bus.deska, gain: 0.6 }); else if (n === 'ludzie') this.step('plyty', 1.4); else this.tone(1180, 0.7, 0.14, { to: n === 'miasto' ? this.bus.miasto : this.mixer.main, attack: 0.002 }); }); }
+  settings() { return volumeItems(this.mixer, (n) => { if (!this.ctx || n === 'glosy' || n === 'gwar' || n === 'radio') return; if (n === 'deska') this.bank.play('pop', { to: this.bus.deska, gain: 0.6 }); else if (n === 'ludzie') this.step('plyty', 1.4); else this.tone(1180, 0.7, 0.14, { to: n === 'miasto' ? this.bus.miasto : this.mixer.main, attack: 0.002 }); }); }
 }

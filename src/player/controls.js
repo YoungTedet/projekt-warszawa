@@ -4,7 +4,7 @@ import { Pad, B } from './gamepad.js';
 export class Controls {
   constructor(dom, { onAction = () => {} } = {}) {
     this.keys = new Set(); this.yaw = 0; this.pitch = 0; this.dom = dom; this.locked = false; this.drag = false; this.lastLook = 0;
-    this.onAction = onAction; this.pad = new Pad(); this.menu = null; this.steal = false; this.mouse = [0, 0]; this.sens = 1; this.padT = performance.now(); // menu i steal ustawia sesja deski: steal = mysz steruje stopami, a nie widokiem
+    this.onAction = onAction; this.pad = new Pad(); this.menu = null; this.telefon = null; this.steal = false; this.mouse = [0, 0]; this.sens = 1; this.padT = performance.now(); // menu i steal ustawia sesja deski: steal = mysz steruje stopami, a nie widokiem
     const look = (e) => {
       if (!this.locked && !this.drag) return;
       if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return; // skoki przy łapaniu kursora
@@ -21,6 +21,7 @@ export class Controls {
     addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (this.menu?.open) { if (/^(Arrow|Space|Tab|Enter)/.test(e.code)) e.preventDefault(); this.menu.key(e.code, { repeat: e.repeat, shift: e.shiftKey }); return; }
+      if (this.telefon?.klawisz(e)) { e.preventDefault(); this.keys.delete(e.code); return; }
       if (e.code === 'Enter' && this.menu && !e.repeat && !/^(BUTTON|SUMMARY)$/.test(document.activeElement?.tagName)) { this.menu.show(); return; }
       if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
       if (!e.repeat) onAction('key', e.code);
@@ -33,9 +34,10 @@ export class Controls {
   takeMouse() { const m = this.mouse; this.mouse = [0, 0]; return m; }
   // Pad pieszo i w locie: lewa gałka chodzi, prawa rozgląda, A biega, X skacze, spusty w locie unoszą i opuszczają.
   foot() {
-    const now = performance.now(), dt = Math.min(0.1, (now - this.padT) / 1000), p = this.pad.poll(); this.padT = now; if (!p) return null;
+    const now = performance.now(), dt = Math.min(0.1, (now - this.padT) / 1000); let p = this.pad.poll(); this.padT = now; if (!p) return null;
     if (this.menu?.open) { this.menu.pad(p, now, B); return null; }
     if (p.hit(B.MENU) || p.hit(B.VIEW)) { this.menu?.show(); return null; }
+    p = this.telefon?.pad(p, now) ?? p;
     if (p.hit(B.Y)) { this.onAction('key', 'KeyB'); return null; }
     if (p.any && !this.padUsed) { this.padUsed = true; this.onAction('key', 'KeyW'); } // chowa pomoc startową tak samo jak pierwszy krok z klawiatury
     if (p.rx || p.ry) { const k = (v) => v * (0.35 + 0.65 * Math.abs(v)); this.yaw -= k(p.rx) * 2.9 * dt; this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch + k(p.ry) * 1.9 * dt)); this.lastLook = now; }
