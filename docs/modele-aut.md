@@ -25,6 +25,10 @@ Auta w grze powstały z gotowych modeli. Wszystkie są na licencji [CC BY 4.0](h
 
 Skład `rotem` (nowe tramwaje dwukierunkowe) powstał z modelu [Adelaide Alstom Citadis 302 (Original)](https://sketchfab.com/3d-models/adelaide-alstom-citadis-302-original-6ee414e9f05347ca9b3f1e0e062b99c0), autor MiguelRamos, CC BY 4.0. Zmiany: warszawskie barwy, nasze tablice z linią i kierunkiem, bez napisów i znaków przewoźnika i producenta, podział na pięć członów, trzy poziomy szczegółów. Przeróbka: `node scripts/pojazdy/tramwaj.mjs <plik.glb>`, wymiary w `src/data/tramwaj.js`, wynik w `public/modele/pojazdy/tramwaj.dat`.
 
+## Autobus
+
+Krótki autobus 12 m (`solo`) powstał z modelu [MAN Lion's City 12G EfficiencyHybrid](https://sketchfab.com/3d-models/man-lions-city-12g-efficiencyhybrid-f4910577387c491bb37832d4abb1b01e), autor KarpWorkz, CC BY 4.0. Zmiany: siatka uproszczona do dwóch wersji (z bliska i z daleka), barwy warszawskie zamiast oryginalnych, usunięte znaki i napisy producenta, nasze koła, tablice kierunkowe, numery boczne i rozsuwane drzwi. Dane robi `node scripts/pojazdy/autobus.mjs <autobus.glb>`. Na niskim „Zasięgu szczegółów” jeździ dawny, prosty model.
+
 Napisy na tablicach i znaczkach: krój DejaVu Sans Bold (licencja DejaVu, wolna).
 
 ## Co zmieniliśmy

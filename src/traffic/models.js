@@ -4,6 +4,7 @@ import { DOORS } from './doors.js';
 import { crewRow } from '../people/crew.js';
 import { unpack } from '../world/nadwozia.js';
 import { TRAM } from '../data/tramwaj.js';
+import { AUTOBUS } from '../data/autobus.js';
 
 // Tabor warszawski: autobus przegubowy i krótki elektryczny, dwa pięcioczłonowe tramwaje niskopodłogowe i wysokopodłogowy skład dwuwagonowy,
 // w barwach miasta, bez znaków przewoźnika i producenta,
@@ -36,7 +37,7 @@ function hood(L, w, y0, y1, x, col) { const g = new THREE.BoxGeometry(L, y1 - y0
 export const BUS = { front: 10.7, rear: 6.9, gap: 0.75, axle: 3.75, solo: 12 }; // długości członów, przerwa na przegub, odległość ostatniej osi od przegubu
 // `solo`: krótki autobus elektryczny (przód i tył w jednej bryle, baterie na dachu, zielone tablice).
 function busPart(first, solo = false) {
-  const last = !first || solo, L = solo ? BUS.solo : first ? BUS.front : BUS.rear, W = 2.55, H = 3.08, h = L / 2, wheels = solo ? [-2.55, 3.3] : first ? [-3.25, 2.62] : [-0.35], r = 0.48, YELLOW = LEMON;
+  const last = !first || solo, L = solo ? BUS.solo : first ? BUS.front : BUS.rear, W = 2.55, H = 3.08, h = L / 2, wheels = solo ? AUTOBUS.wheels : first ? [-3.25, 2.62] : [-0.35], r = 0.48, YELLOW = LEMON;
   const nose = first ? [[h - 0.05, 0.3], [h, 0.6], [h - 0.01, 1.05], [h - 0.07, 1.9], [h - 0.16, 2.6], [h - 0.3, 2.92], [h - 0.62, 3.05]] : [[h, 0.3], [h, 1.6], [h, 3.0], [h - 0.03, 3.06]], tail = !last ? [[-h, 0.3], [-h, 1.6], [-h, 3.0], [-h + 0.03, 3.06]] : [[-h + 0.05, 0.32], [-h, 0.6], [-h, 1.6], [-h + 0.05, 2.7], [-h + 0.16, 2.98], [-h + 0.4, 3.06]];
   const sh = new Shell({ L, W, H, yb: 0.28, r, arch: 0.58, wheels, flare: 0, lift: 0.02, tumble: 0.035, ledge: 0, edge: 0.17, power: 4, bowF: first ? 0.2 : 0, bowR: last ? 0.06 : 0, prof: [...tail, [0, 3.08], ...nose.reverse()], side: [[0, 0.98], [0.2, 1], [1, 1]],
     plan: [...(last ? [[-h, 1.12], [-h + 0.1, 1.23], [-h + 0.5, 1.275]] : [[-h, 1.27]]), ...(first ? [[h - 0.8, 1.275], [h - 0.3, 1.24], [h - 0.08, 1.14], [h, 0.98]] : [[h, 1.27]])], belt: [[-h, 1.0], [h, 1.0]] });
@@ -69,7 +70,7 @@ function busPart(first, solo = false) {
     for (const s of [1, -1]) parts.push(pipe([x - 0.35, 2.75, s * 1.15], [x + 0.18, 2.62, s * 1.36], 0.025, MATTE, BLACK), blob(0.09, 0.24, 0.12, x + 0.18, 2.34, s * 1.38, GLOSS, BLACK, 12)); }
   if (!first) parts.push(...bellows(h + BUS.gap / 2, BUS.gap + 0.3, 2.42, 0.42, 2.98));
   if (last) parts.push(board(-h + 0.04, 2.76, 0, 0.5, 0.205, -Math.PI / 2, true), part(new THREE.PlaneGeometry(0.52, 0.114).rotateY(-Math.PI / 2).translate(-h - 0.012, 0.52, 0), MAT.PLATE));
-  const cab = { belt: 1.0, roof: 2.58, front: first ? h - 0.12 : h + 0.4, rear: last ? -h + 0.35 : -h - 0.4, z: 1.2, seats: [first ? h - 1.3 : 99, -0.55, 1.12], pillar: 0, doors: doorsR, doorY: [0.34, 2.56] };
+  const cab = { belt: 1.0, roof: 2.58, front: solo ? AUTOBUS.cab : first ? h - 0.12 : h + 0.4, rear: last ? -h + 0.35 : -h - 0.4, z: 1.2, seats: [first ? h - 1.3 : 99, -0.55, 1.12], pillar: 0, doors: doorsR, doorY: [0.34, 2.56] };
   return { geometry: merge(parts), L, cab: { ...cab, driver: first ? cab.seats : null }, material: vehicleMaterial({ skin, bus: true, green: solo ? 1 : -1, crew: crewRow.bus, arch: [wheels[0], wheels[1] ?? 99, r, 0.58], top: 0.8, cab }) };
 }
 
@@ -99,12 +100,15 @@ function tramPart(nose) {
   return { geometry: merge(parts), L: 6.2, cab: { ...cab, both: true, driver: nose ? cab.seats : null }, material: vehicleMaterial({ skin, bus: true, crew: crewRow.tram, top: 0.75, cab }) };
 }
 // Skład z pobranego modelu (docs/modele-aut.md): czoło, człon z drzwiami i człon środkowy, każdy z bliska i z daleka. Podwozie, przeguby i wnętrze za drzwiami dokładamy tutaj.
-let tram; export const loadTram = () => (tram ??= fetch(`${import.meta.env.BASE_URL}modele/pojazdy/tramwaj.dat`).then(async (r) => { if (!r.ok) throw new Error(r.status); return unpack(new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())); }));
+const files = {}, load = (id) => (files[id] ??= fetch(`${import.meta.env.BASE_URL}modele/pojazdy/${id}.dat`).then(async (r) => { if (!r.ok) throw new Error(r.status); return unpack(new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())); }));
+export const loadTram = () => load('tramwaj'), loadSolo = () => load('autobus');
+// Otwór drzwi pokazuje samo wnętrze (cała skórka to szyba), a za zamkniętymi skrzydłami go nie ma (kod 4 w aHub).
+function paneSkin() { const D = { L: 4, W: 2.4, H: 3.4 }, k = new Skin({ ...D, w: 64, side: 32, end: 32 }); k.m.fillStyle = '#0f0'; k.m.fillRect(0, 0, k.w, k.h); k.c.fillStyle = PANE; k.c.fillRect(0, 0, k.w, k.h); return { ...k.textures(), rects: k.rects(), ...D }; }
+const opening = (d, DOOR, z, s) => part(new THREE.PlaneGeometry(DOOR.w * 2 - 0.06, DOOR.y[1] - DOOR.y[0]).rotateY(s > 0 ? 0 : Math.PI).translate(d, (DOOR.y[0] + DOOR.y[1]) / 2, s * z), BODY, [1, 1, 1], [0, 0, s, 4]);
 export function buildTram({ lods }) {
-  // Otwór drzwi pokazuje samo wnętrze, a za zamkniętymi skrzydłami go nie ma (kod 4 w aHub).
-  const k = new Skin({ L: 4, W: 2.4, H: 3.4, w: 64, side: 32, end: 32 }); k.m.fillStyle = '#0f0'; k.m.fillRect(0, 0, k.w, k.h); k.c.fillStyle = PANE; k.c.fillRect(0, 0, k.w, k.h); const skin = { ...k.textures(), rects: k.rects(), L: 4, W: 2.4, H: 3.4 }, { DOOR } = TRAM.model;
+  const skin = paneSkin(), { DOOR } = TRAM.model;
   return [0, 1, 2].map((i) => {
-    const L = TRAM.len[i], h = L / 2, doors = TRAM.doors[i], r = 0.3, bogie = i === 1 ? [] : i ? [0] : [-1.9], hole = doors.flatMap((d) => [1, -1].map((s) => part(new THREE.PlaneGeometry(DOOR.w * 2 - 0.06, DOOR.y[1] - DOOR.y[0]).rotateY(s > 0 ? 0 : Math.PI).translate(d, (DOOR.y[0] + DOOR.y[1]) / 2, s * 1.085), BODY, [1, 1, 1], [0, 0, s, 4])));
+    const L = TRAM.len[i], h = L / 2, doors = TRAM.doors[i], r = 0.3, bogie = i === 1 ? [] : i ? [0] : [-1.9], hole = doors.flatMap((d) => [1, -1].map((s) => opening(d, DOOR, 1.085, s)));
     const under = [block(L * 0.94, 0.26, 1.7, i ? 0 : -0.25, 0.24, 0, MATTE, BLACK), ...bogie.flatMap((b) => [-0.9, 0.9].flatMap((x) => [1, -1].map((s) => part(new THREE.CylinderGeometry(r, r, 0.1, 20).rotateX(Math.PI / 2).translate(b + x, r, s * 0.72), GLOSS, [0.2, 0.19, 0.18], [b + x, r, 0, 1])))), ...(i === 1 ? [hood(3.6, 1.7, 3.26, 3.5, 0, [0.13, 0.134, 0.14])] : i ? [] : [hood(3.4, 1.7, 3.26, 3.5, -1.2, [0.13, 0.134, 0.14])])];
     const joint = [-1, 1].flatMap((s) => (i || s < 0 ? bellows(s * h, TRAM.gap + 0.08, 2.24, 0.32, 3.2, GREY.map((c) => c * 0.5)) : [])), cab = { belt: 1.2, roof: 2.72, front: i ? h + 0.4 : h - 0.9, last: i ? undefined : 0.9, rear: -h - 0.4, z: 1.13, seats: [i ? 99 : h - 2.3, 0, 1.15], pillar: 0, doors, doorY: DOOR.y };
     const build = (g) => merge([...hole, g, ...under, ...joint]);
@@ -153,6 +157,12 @@ const scooter = () => merge([...[-0.52, 0.50].flatMap((x) => [part(new THREE.Tor
 
 export const buildBus = () => [busPart(true), busPart(false)];
 export const buildSolo = () => busPart(true, true);
+// Krótki autobus z pobranego modelu (docs/modele-aut.md): z bliska i z daleka. Koła, spód, wnętrze za drzwiami i tablice rejestracyjne dokładamy tutaj.
+export function buildSoloModel({ lods }) {
+  const { L, wheels, r, doors, DOOR, plates } = AUTOBUS, h = L / 2, cab = { belt: 1.0, roof: 2.58, front: AUTOBUS.cab, rear: -h + 0.35, z: 1.2, seats: [h - 1.3, -0.55, 1.12], pillar: 0, doors, doorY: DOOR.y };
+  const own = [...doors.map((d) => opening(d, DOOR, 1.2, 1)), ...wheelSet(wheels, r, 1.24, [wheels[1]]), block(L - 0.8, 0.12, 1.5, 0, 0.34, 0, MATTE, BLACK), ...plates.map(([x, y]) => part(new THREE.PlaneGeometry(0.52, 0.114).rotateY((Math.sign(x) * Math.PI) / 2).translate(x, y, 0), MAT.PLATE))];
+  return { geometry: merge([...own, lods[0]]), far: merge([...own, lods[1]]), L, cab: { ...cab, driver: cab.seats }, material: vehicleMaterial({ skin: paneSkin(), bus: true, green: -1, crew: crewRow.bus, arch: [...wheels, r, 0.58], top: 0.8, cab }) };
+}
 export const buildSwing = () => ({ nose: tramPart(true), mid: tramPart(false), panto: panto() });
 export const buildOld = () => carPart();
 export const buildBikes = () => ({ bike: bike(), scooter: scooter(), material: vehicleMaterial({}) });

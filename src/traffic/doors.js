@@ -3,11 +3,12 @@
 // otwarcie: v.door 0…1. Bez three.js.
 import { carBodies } from './traffic.js';
 import { TRAM } from '../data/tramwaj.js';
+import { AUTOBUS } from '../data/autobus.js';
 
 // Środki drzwi w układzie członu (x do przodu od jego środka), po prawej stronie; `y` = podłoga nad jezdnią, `hw` = połowa szerokości.
 export const DOORS = {
   bus: { y: 0.38, hw: 1.275, units: [[4, 0.35, -4.35], [1.75]] },
-  solo: { y: 0.38, hw: 1.275, units: [[4.65, 0.35, -4.35]] },
+  solo: { y: 0.38, hw: 1.275, units: [AUTOBUS.doors] },
   low: { y: 0.38, hw: 1.2, both: true, units: [[-0.55], [0], [0], [0], [0.55]] }, // ostatni człon to odwrócone czoło
   rotem: { y: 0.38, hw: 1.2, both: true, units: [0, 1, 2, 1, 0].map((k, i) => TRAM.doors[k].map((x) => (i === 4 ? -x : x))) },
   old: { y: 0.9, hw: 1.2, units: [[5.35, 1.8, -1.8, -5.35], [5.35, 1.8, -1.8, -5.35]] },

@@ -33,6 +33,7 @@ async function load(id) {
 // Na starcie, zanim powstanie miasto: same poziomy podstawowe zwykłych aut.
 export const preloadBodies = () => { for (const id in AUTA) base(id); };
 export const loadBodies = async () => { on = true; await Promise.all(Object.keys(AUTA).map(load)); await Promise.all(FAST.map(load)); };
+export const bodyLevel = () => level;
 // Zmiana ustawienia grafiki w trakcie gry: nowa wersja podmienia starą dopiero po pobraniu.
 export function bodyDetail(v) { level = STEPS.reduce((b, s, i) => (Math.abs(s - v) < Math.abs(STEPS[b] - v) ? i : b), 0); if (on) IDS.forEach(load); }
 // Kogut i numer boczny auta, które bywa taksówką; shader chowa je (aHub.w = 5), gdy auto nią nie jest.
