@@ -612,7 +612,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 1554,
    "tekstury": 4,
-   "link": "https://sketchfab.com/3d-models/none-967a3d04c49e46e68b9c7ae42aa23791"
+   "link": "https://sketchfab.com/3d-models/none-967a3d04c49e46e68b9c7ae42aa23791",
+   "plik": "glb/wejscie-kamienica.glb",
+   "px": 1024
   },
   {
    "nr": 32,
@@ -634,7 +636,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 824,
    "tekstury": 5,
-   "link": "https://sketchfab.com/3d-models/none-5ab1321da2b74521bbf9c1baa47ad496"
+   "link": "https://sketchfab.com/3d-models/none-5ab1321da2b74521bbf9c1baa47ad496",
+   "plik": "glb/drzwi-niebieskie.glb",
+   "px": 1024
   },
   {
    "nr": 34,
@@ -645,7 +649,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 5326,
    "tekstury": 1,
-   "link": "https://sketchfab.com/3d-models/none-447f7c5908fa4082a1ef8f1f807b750b"
+   "link": "https://sketchfab.com/3d-models/none-447f7c5908fa4082a1ef8f1f807b750b",
+   "plik": "glb/witryna.glb",
+   "px": 512
   },
   {
    "nr": 35,
@@ -689,7 +695,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 14028,
    "tekstury": 4,
-   "link": "https://sketchfab.com/3d-models/none-fe569b1c83ba4daab50787c9e4bb181f"
+   "link": "https://sketchfab.com/3d-models/none-fe569b1c83ba4daab50787c9e4bb181f",
+   "plik": "glb/balustrada.glb",
+   "px": 512
   },
   {
    "nr": 39,
@@ -744,7 +752,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 19999,
    "tekstury": 5,
-   "link": "https://sketchfab.com/3d-models/none-3fe89c52344c42a0a0fd327a9d5839ff"
+   "link": "https://sketchfab.com/3d-models/none-3fe89c52344c42a0a0fd327a9d5839ff",
+   "plik": "glb/rura-spustowa.glb",
+   "px": 512
   },
   {
    "nr": 44,
@@ -799,7 +809,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 39012,
    "tekstury": 0,
-   "link": "https://sketchfab.com/3d-models/none-a7dd5362515d4720ab76baa3de58f7b3"
+   "link": "https://sketchfab.com/3d-models/none-a7dd5362515d4720ab76baa3de58f7b3",
+   "plik": "glb/krata-okienna.glb",
+   "px": 0
   },
   {
    "nr": 49,
