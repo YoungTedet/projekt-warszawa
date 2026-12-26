@@ -466,3 +466,143 @@ zTelefon6 | rohr/12_Standing_Selfie.bvh | stoi | selfie, zmienia pozę | od=9 do
 zTelefon7 | rohr/09_Peace_Sign_Pose.bvh | stoi | pozuje do zdjęcia, ręce w górze | od=0.5 min=4 max=9 n=96 lok
 zTelefon8 | 79_37 | stoi | wybiera numer | od=0.3 min=3 max=8 lok
 zTelefon9 | 80_25 | stoi | odbiera i rozmawia | od=0.3 min=3 max=9 lok
+
+# --- życie miasta, partia 2 ---
+zSiedzi1 | rohr/12_Sitting_Sofa_Conversation_Look_Laugh.bvh | siedzi | siedzi, rozmawia i się śmieje | od=0.5 do=13 min=5 max=10 n=120 lok
+# odpada, prawie nieruchomy: zSiedzi2 | rohr/12_Sitting_Sofa_Conversation_Look_Laugh.bvh | siedzi | siedzi, słucha i się śmieje | od=12 do=25 min=5 max=10 n=120 lok
+zSiedzi3 | rohr/13_Sitting_Sofa_Conversation_Agree.bvh | siedzi | siedzi i przytakuje | od=0.5 min=5 max=10 n=110 lok
+zSiedzi4 | rohr/15_Sitting_Sofa_Video_Call_Phone.bvh | siedzi | siedzi, wideorozmowa | od=0.5 do=18 min=6 max=11 n=110 lok
+zSiedzi5 | rohr/15_Sitting_Sofa_Video_Call_Phone.bvh | siedzi | siedzi, wideorozmowa, 2 | od=17 do=35.5 min=6 max=11 n=110 lok
+zSiedzi6 | rohr/13_Sitting_Phone_Video.bvh | siedzi | siedzi i ogląda film w telefonie | od=0.5 min=5 max=10 lok
+zSiedzi7 | rohr/19_Sitting_Texting_And_Video.bvh | siedzi | siedzi i pisze na telefonie | od=0.5 do=22 min=6 max=11 lok
+zSiedzi8 | rohr/19_Sitting_Texting_And_Video.bvh | siedzi | siedzi i pokazuje coś w telefonie | od=21 do=44 min=6 max=11 lok
+zSiedzi9 | rohr/10_Sitting_Chair_Conversation_Gesturing.bvh | siedzi | siedzi i opowiada | od=7 min=4 max=8 n=100 lok
+zSiedzi10 | rohr/20_Virtual_Meeting.bvh | siedzi | siedzi przy stole i mówi | od=0.5 do=17 min=6 max=11 n=110 lok
+zSiedzi11 | rohr/20_Virtual_Meeting.bvh | siedzi | siedzi przy stole i słucha | od=16 do=34 min=6 max=11 n=110 lok
+zSiedzi12 | rohr/06_Have_Breakfast.bvh | siedzi | je przy stole | od=0.5 do=13 min=5 max=10 n=110 lok
+zSiedzi13 | rohr/06_Have_Breakfast.bvh | siedzi | je i pije przy stole | od=11 do=23.5 min=5 max=10 n=110 lok
+zSiedzi14 | rohr/15_Watch_TV_v1.bvh | siedzi | siedzi rozparty | od=0.5 min=4 max=9 lok
+# odpada, celuje pilotem: zSiedzi15 | rohr/16_Watch_TV_v2.bvh | siedzi | siedzi rozparty, 2 | od=0.5 min=5 max=10 lok
+zSiedzi16 | rohr/17_Seated_Typing.bvh | siedzi | pisze na laptopie | od=0.5 min=6 max=11 n=110 lok
+# odpada, puste ręce, jest pRead: zSiedzi17 | rohr/08_Read_Book.bvh | siedzi | czyta | od=0.5 min=6 max=11 lok
+zSiedzi18 | rohr/11_Sitting_Coffee_Conversation.bvh | siedzi | rozmowa przy kawie, słucha | od=11 min=5 max=10 n=110 lok
+zSiedzi19 | 86_15 | siedzi | siedzi i mówi rękami | od=8 do=30 min=5 max=10 n=110 lok
+# odpada, salutuje: zSiedzi20 | 86_15 | siedzi | siedzi i tłumaczy | od=29 do=52 min=5 max=10 n=110 lok
+zSiedzi21 | 13_06 | siedzi | siedzi z brodą na dłoni | od=2 do=18 min=6 max=11 lok
+zSiedzi22 | 13_06 | siedzi | siedzi i się wierci | od=16 do=32 min=6 max=11 lok
+# odpada, brak pętli: zSiedzi23 | 14_36 | siedzi | siedzi nisko, na murku | od=2 do=15 min=5 max=10 lok
+zSiedzi24 | 19_12 | siedzi | siedzi i gada ze znajomym | od=0.5 min=4 max=9 lok
+# odpada, składa się wpół: zSiedzi25 | 114_16 | siedzi | siedzi i się przeciąga | od=2 min=4 max=9 lok
+# odpada, za krótki: zSiedzi26 | 22_21 | siedzi | siedzi, uderza dłonią w kolano | od=0.2 min=1.5 max=3 lok
+# odpada, kolana na boki: zSiedzi27 | rohr/13_Sit_Beach_Chair.bvh | siedzi | siedzi na leżaku | od=7 min=4 max=9 lok
+# odpada, brak nagrania: zSiedzi28 | 82_05 | siedzi | siedzi na ziemi | od=2 min=4 max=9 mimo lok
+# odpada, nie siada: zSiada1 | rohr/14_Sit_Sofa.bvh | raz | siada na ławce | od=0.5 do=8 mimo lok
+zSiada2 | 143_18 | raz | siada i wstaje | od=0.3 mimo lok
+# odpada, wysoki stołek: zWstaje1 | 143_19 | raz | wstaje ze stołka | od=0.3 mimo lok
+zWstaje2 | rohr/22_Stretch_Stand_And_Walk.bvh | raz | przeciąga się na siedząco | od=0.5 do=9 mimo lok
+zSiada3 | 14_27 | raz | siada na murku | od=0.3 do=8 mimo lok
+zPije1 | 13_07 | stoi | odkręca butelkę i pije | od=0.5 min=5 max=11 n=110 lok
+zPije2 | 13_08 | stoi | pije z butelki i zakręca | od=0.5 min=5 max=11 n=110 lok
+zPije3 | 13_09 | stoi | pije z puszki | od=0.5 min=3 max=8 lok
+zPije4 | 14_04 | stoi | pije i zakręca butelkę | od=0.3 min=3 max=6 lok
+zPije5 | 14_37 | stoi | pije szybko | od=0.2 min=2 max=4 lok
+zPije6 | 79_33 | stoi | pije do dna | od=0.3 min=2.5 max=5 lok
+# odpada, nieruchomy: zPije7 | rohr/07_Fill_Glass_And_Drink.bvh | stoi | pije na stojąco, spokojnie | od=5 min=4 max=10 n=100 lok
+zJe1 | 79_12 | stoi | je na stojąco | od=0.3 min=4 max=8 lok
+zJe2 | 80_33 | stoi | je łyżką na stojąco | od=0.5 min=5 max=10 lok
+zJe3 | 79_42 | stoi | je zupę z kubka | od=0.3 min=3 max=6 lok
+# odpada, nieruchomy: zPodaje1 | 22_13 | stoi | podaje puszkę koledze | od=0.3 min=4 max=7 lok
+zPodaje2 | 23_13 | stoi | pije puszkę i rozmawia | od=0.3 min=4 max=7 lok
+zParasol1 | 62_14 | raz | otwiera parasol | od=0.2 n=60 lok
+zParasol2 | 62_15 | raz | otwiera parasol, 2 | od=0.2 n=60 lok
+zParasol3 | 62_16 | raz | zamyka parasol | od=0.2 n=60 lok
+zUbiera1 | 80_15 | raz | zakłada kurtkę | od=0.3 n=96 lok
+zUbiera2 | 80_11 | raz | zakłada bluzę | od=0.3 n=72 lok
+zUbiera3 | rohr/13_Get_Ready_And_Leave_01.bvh | stoi | poprawia ubranie | od=3 do=18 min=4 max=9 n=100 lok
+# odpada, brak pętli: zUbiera4 | rohr/14_Get_Ready_And_Leave_02.bvh | stoi | poprawia ubranie i włosy | od=3 do=17 min=4 max=9 n=100 lok
+zZamiata1 | 13_23 | stoi | zamiata chodnik | od=0.5 do=16 min=3 max=8 luz=1.5 n=96 lok
+zZamiata2 | 13_24 | stoi | zamiata, szeroko | od=0.5 do=17 min=3 max=8 luz=1.5 n=96 lok
+zZamiata3 | 14_16 | stoi | zamiata w miejscu | od=2 do=24 min=3 max=8 luz=1.5 n=96 lok
+zZamiata4 | 80_61 | stoi | zamiata krótkimi ruchami | od=0.3 min=3 max=7 n=90 lok
+# odpada, odchodzi: zSzyba1 | 13_20 | stoi | myje szybę | od=0.5 do=15 min=3 max=8 n=90 lok
+zSzyba2 | 14_10 | stoi | myje szybę, drugą ręką | od=0.5 do=15 min=3 max=8 n=90 lok
+zSzyba3 | 80_50 | stoi | przeciera witrynę | od=0.3 min=3 max=8 n=90 lok
+zPies1 | rohr/10_Pet_Dog.bvh | stoi | głaszcze psa | od=1 min=3 max=9 mimo lok
+# odpada, odchodzi: zPies2 | rohr/11_Put_Dog_Harness_And_Walk.bvh | raz | zakłada psu szelki | od=0.5 do=9 mimo lok
+# odpada, odchodzi: zPodnosi2 | 69_72 | raz | podnosi rzecz i odkłada | od=0.3 mimo lok
+zPodnosi3 | 26_09 | raz | schyla się i podnosi | od=0.2 mimo lok
+# odpada, brak nagrania: zPodnosi4 | 113_24 | raz | wyrzuca coś do kosza | od=0.2 mimo lok
+# odpada, odchodzi: zPodnosi5 | 111_33 | raz | rzuca coś | od=0.2 mimo lok
+# odpada, bez drugiej osoby nieczytelne: zPociesza1 | 22_04 | raz | kładzie dłoń na ramieniu | od=0.2 lok
+# odpada, przechyla się: zPociesza2 | 23_04 | raz | ktoś kładzie mu dłoń na ramieniu | od=0.2 lok
+# odpada, bez drugiej osoby nieczytelne: zPociesza3 | 22_06 | raz | obejmuje za ramiona | od=0.2 lok
+# odpada, bez drugiej osoby nieczytelne: zPociesza4 | 23_06 | raz | jest obejmowany | od=0.2 lok
+# odpada, odchodzi: zReka1 | 18_01 | raz | podchodzi i podaje rękę, A | od=0.1 mimo lok
+# odpada, odchodzi: zReka2 | 141_23 | raz | podaje rękę | od=0.1 mimo lok
+zReka3 | 79_06 | stoi | ściska dłoń | od=0.2 min=2 max=5 lok
+zReka4 | 80_01 | stoi | ściska dłoń, 2 | od=0.2 min=2 max=5 lok
+# odpada, odchodzi: zPiatka | 141_22 | raz | przybija piątkę | od=0 mimo lok
+# odpada, przechyla się: zSmutny | 79_71 | stoi | smutny, spuszcza głowę | od=0.3 min=3 max=8 lok
+zZmeczony | 62_12 | stoi | zmęczony, przeciera czoło | od=0.3 min=3 max=7 luz=1.4 lok
+# odpada, nie widać gestu: zRamiona1 | 113_16 | raz | wzrusza ramionami | od=0.2 do=4 lok
+zRamiona2 | 141_21 | raz | wzrusza ramionami, 2 | od=0.1 lok
+zZiewa1 | 113_23 | raz | ziewa i się przeciąga | od=0.2 lok
+zZiewa2 | 141_13 | raz | ziewa krótko | od=0.1 lok
+zZiewa3 | 56_02 | stoi | ziewa i przeciera oczy | od=8 do=20 min=3 max=8 lok
+zRozciaga1 | 114_12 | stoi | rozciąga plecy | od=0.3 min=3 max=8 lok
+# odpada, wymach nogą: zRozciaga2 | 77_21 | stoi | rozciąga ręce | od=0.3 min=4 max=9 lok
+zMuzyka1 | rohr/07_Hands_Up_Swaying.bvh | stoi | buja się z rękami w górze | od=0.5 min=3 max=8 lok
+zMuzyka2 | rohr/11_Rock_On_Pose.bvh | stoi | bawi się na koncercie | od=0.5 min=4 max=9 n=100 lok
+zMuzyka3 | rohr/08_Hands_Up_Looking_Up.bvh | stoi | patrzy w górę, ręce w górze | od=0.5 min=4 max=9 lok
+zMuzyka4 | rohr/10_Hang_Loose_Pose.bvh | stoi | luzacki gest dłonią | od=0.3 min=3 max=8 lok
+zMuzyka5 | rohr/15_Clap_Twice_Hand_Up.bvh | stoi | klaszcze i podnosi rękę | od=0.3 min=2.5 max=7 lok
+zPuka | rohr/11_Greet_Visitor_Door.bvh | stoi | zaprasza do środka | od=5 do=15 min=3 max=8 luz=1.5 lok
+zZaluzja | rohr/06_Close_Curtain_Adjust.bvh | stoi | poprawia roletę sklepu | od=1 min=4 max=9 n=100 lok
+zUklada | rohr/09_Organize_Objects.bvh | stoi | układa towar na ladzie | od=0.3 min=2.5 max=7 luz=1.4 lok
+zDrzwi1 | rohr/08_Open_Door.bvh | raz | otwiera drzwi | od=0.5 lok
+zDrzwi2 | rohr/10_Close_Door.bvh | raz | zamyka drzwi | od=0.5 lok
+# odpada, nieruchomy: zObrot1 | 69_16 | stoi | obraca się w miejscu | od=0.3 min=2 max=5 luz=2 lok
+# odpada, pół kroku w pętli: zIdzie1 | 138_26 | chod | idzie i opowiada |  lok
+# odpada, za wolny: zIdzie2 | 138_28 | chod | idzie i opowiada, gestykuluje |  lok
+# odpada, za wolny: zIdzie3 | 138_31 | chod | idzie i tłumaczy |  lok
+zIdzie4 | 138_34 | chod | idzie i zagaduje |  cykle=3 lok
+zIdzie5 | 138_37 | chod | idzie i żywo opowiada |  cykle=3 lok
+zIdzie6 | 138_40 | chod | idzie i dopowiada |  cykle=3 lok
+# odpada, brak czterech równych kroków: zIdzie7 | 138_33 | chod | idzie zamyślony |  cykle=4 lok
+# odpada, ręka przy oczach: zIdzie8 | 138_36 | chod | idzie i słucha |  lok
+# odpada, za wolny: zIdzie9 | 111_36 | chod | niesie pudło |  lok
+# odpada, puste ręce: zIdzie10 | 113_26 | chod | niesie coś przed sobą |  lok
+zIdzie11 | 141_27 | chod | idzie przybity |  lok
+# odpada, za wolny: zIdzie12 | 111_14 | chod | snuje się |  lok
+# odpada, za wolny: zIdzie13 | 70_12 | chod | niesie walizkę |  lok
+# odpada, brak podpory: zIdzie14 | 104_11 | chod | radosny krok |  lok
+zIdzie15 | 141_29 | chod | szybki krok |  lok
+# odpada, brak pętli: zIdzie16 | 142_07 | chod | starszy człowiek |  lok
+# odpada, za wolny: zIdzie17 | 18_09 | chod | idzie i tłumaczy rękami |  lok
+zTrucht1 | 143_32 | chod | trucht do autobusu |  lok
+
+# --- życie miasta: gesty nakładane na chód ---
+zgMacha | 141_16 | gest | macha | od=0.2 lok
+zgMacha2 | 113_27 | gest | krótko macha | od=0.2 lok
+zgMacha3 | 143_25 | gest | macha do kogoś | od=0.3 do=3.4 lok
+zgRamiona | 141_21 | gest | wzrusza ramionami | od=0.1 lok
+zgZiewa | 141_13 | gest | ziewa | od=0.1 lok
+zgPije | 13_09 | gest | pije z puszki | od=0.3 do=6 lok
+zgPije2 | 80_28 | gest | pije | od=0.5 do=6 lok
+zgPije3 | 14_37 | gest | szybki łyk | od=0.1 lok
+zgJe | 79_15 | gest | gryzie kanapkę | od=0.5 do=6 lok
+# odpada, nie widać gestu: zgMowi1 | 18_08 | gest | tłumaczy rękami | od=0.5 do=5 lok
+# odpada, nie widać gestu: zgMowi2 | 18_08 | gest | podkreśla dłońmi | od=6 do=10.5 lok
+zgMowi3 | 18_08 | gest | rozkłada ręce | od=11 do=16 lok
+zgMowi4 | 19_08 | gest | odpowiada | od=1 do=6 lok
+# odpada, ręce nad głową: zgMowi5 | 19_08 | gest | macha ręką na coś | od=7 do=12 lok
+zgMowi6 | 18_10 | gest | mówi z oburzeniem | od=2 do=7 lok
+# odpada, odwraca się: zgMowi7 | 18_11 | gest | upiera się przy swoim | od=3 do=8 lok
+zgMowi8 | rohr/21_Coffee_Conversation.bvh | gest | poprawia włosy i mówi | od=5 do=11 lok
+zgMowi9 | rohr/02_Standing_Conversation_01.bvh | gest | opowiada spokojnie | od=20 do=25 lok
+zgMowi10 | rohr/03_Standing_Conversation_02.bvh | gest | słucha i zerka na bok | od=24 do=29 lok
+zgMowi11 | rohr/10_Sitting_Chair_Conversation_Gesturing.bvh | gest | opowiada żywo | od=3 do=8 lok
+zgMowi12 | rohr/10_Sitting_Chair_Conversation_Gesturing.bvh | gest | wskazuje i mówi | od=10 do=15 lok
+# odpada, schyla się: zgOglada | rohr/01_Standing_Looking_Around.bvh | gest | ogląda się przez ramię | od=12 do=17 lok
+# odpada, schyla się: zgOglada2 | 139_26 | gest | rozgląda się | od=0.5 do=5 lok
+# odpada, schyla się: zgPoprawia | rohr/13_Get_Ready_And_Leave_01.bvh | gest | poprawia bluzę | od=6 do=11 lok
