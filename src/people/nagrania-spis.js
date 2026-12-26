@@ -1,5 +1,5 @@
 // Plik generowany: node scripts/ruch.mjs buduj. Ruchy z nagrań CMU, 100STYLE i Quaternius (docs/ruch-zrodla.md); klatki leżą w public/ruchy/klipy.bin.
-export const WIERSZE = 8256;
+export const WIERSZE = 11602;
 export const NAGRANIA = [
   {"id":"nWalk","name":"zwykły krok","src":"07_01","kind":"chod","row":0,"n":28,"dur":1.067,"stride":1.526,"low":29,"once":false,"seat":false,"fixed":false},
   {"id":"nSlow","name":"powolny krok","src":"07_04","kind":"chod","row":58,"n":28,"dur":1.433,"stride":1.37,"low":29,"once":false,"seat":false,"fixed":false},
@@ -134,4 +134,25 @@ export const NAGRANIA = [
   {"id":"aSitClap","name":"siedzi i klaszcze","src":"rohr/01_Sitting_Clapping.bvh","kind":"siedzi","row":8113,"n":90,"dur":6.9,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
   {"id":"aSitDown","name":"siada na krześle","src":"rohr/12_Sit.bvh","kind":"raz","row":8204,"n":30,"dur":1.833,"stride":0,"low":0,"once":true,"seat":false,"fixed":true},
   {"id":"aStandUp","name":"wstaje z kanapy","src":"rohr/14_Sitting_Sofa_Stand_Wave_And_Walk.bvh","kind":"raz","row":8235,"n":20,"dur":0.867,"stride":0,"low":0,"once":true,"seat":false,"fixed":true},
+  {"id":"k07","name":"zwykły krok, osoba 7","src":"07_06*2+07_01*1+07_02*1","kind":"chod","row":8256,"n":112,"dur":1.133,"stride":1.498,"low":113,"once":false,"seat":false,"fixed":false,"cykle":4},
+  {"id":"k16","name":"zwykły krok, osoba 16","src":"16_32*2+16_47*2","kind":"chod","row":8482,"n":112,"dur":1.1,"stride":1.402,"low":113,"once":false,"seat":false,"fixed":false,"cykle":4},
+  {"id":"k16b","name":"zwykły krok, osoba 16, inny dzień","src":"16_58*1+16_31*1","kind":"chod","row":8708,"n":56,"dur":1.1,"stride":1.423,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"k35","name":"zwykły krok, osoba 35","src":"35_03*2+35_32*2","kind":"chod","row":8822,"n":112,"dur":1.167,"stride":1.374,"low":113,"once":false,"seat":false,"fixed":false,"cykle":4},
+  {"id":"k38","name":"zwykły krok, osoba 38","src":"38_04*3","kind":"chod","row":9048,"n":84,"dur":1.067,"stride":1.438,"low":85,"once":false,"seat":false,"fixed":false,"cykle":3},
+  {"id":"k38b","name":"zwykły krok, osoba 38, krótkie nagranie","src":"38_01*1","kind":"chod","row":9218,"n":28,"dur":1.133,"stride":1.435,"low":29,"once":false,"seat":false,"fixed":false},
+  {"id":"k39","name":"żwawy zwykły krok, osoba 39","src":"39_04*2+39_14*2","kind":"chod","row":9276,"n":112,"dur":1.067,"stride":1.557,"low":113,"once":false,"seat":false,"fixed":false,"cykle":4},
+  {"id":"k39b","name":"żwawy zwykły krok, osoba 39, dłuższy","src":"39_12*2+39_05*2","kind":"chod","row":9502,"n":112,"dur":1.067,"stride":1.612,"low":113,"once":false,"seat":false,"fixed":false,"cykle":4},
+  {"id":"k43","name":"zwykły krok, osoba 43","src":"43_01*2","kind":"chod","row":9728,"n":56,"dur":1.1,"stride":1.562,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"k02","name":"zwykły krok, osoba 2","src":"02_01*1+02_02*1","kind":"chod","row":9842,"n":56,"dur":1.033,"stride":1.46,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"k82","name":"wesoły krok, osoba 82","src":"82_12*2","kind":"chod","row":9956,"n":56,"dur":1.033,"stride":1.513,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"kObok","name":"drobny krok, zerka za siebie","src":"100style/Followed_FW.bvh*2","kind":"chod","row":10070,"n":56,"dur":0.933,"stride":1.234,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"k35b","name":"spokojny krok, osoba 35","src":"35_31*2+35_06*2","kind":"chod","row":10184,"n":112,"dur":1.167,"stride":1.324,"low":113,"once":false,"seat":false,"fixed":false,"cykle":4},
+  {"id":"k10","name":"spokojny krok, osoba 10","src":"10_04*2","kind":"chod","row":10410,"n":56,"dur":1.167,"stride":1.331,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"k16c","name":"spacer, osoba 16","src":"16_15*2+16_16*2","kind":"chod","row":10524,"n":112,"dur":1.2,"stride":1.25,"low":113,"once":false,"seat":false,"fixed":false,"cykle":4},
+  {"id":"k55","name":"spacer, osoba 55","src":"55_04*2","kind":"chod","row":10750,"n":56,"dur":1.267,"stride":1.325,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"k113","name":"spacer, osoba 113","src":"113_25*2","kind":"chod","row":10864,"n":56,"dur":1.3,"stride":1.358,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"k06","name":"spacer, osoba 6","src":"06_01*2","kind":"chod","row":10978,"n":56,"dur":1.233,"stride":1.224,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
+  {"id":"k39c","name":"szybki krok, osoba 39","src":"39_13*2+39_03*2","kind":"chod","row":11092,"n":112,"dur":1.067,"stride":1.634,"low":113,"once":false,"seat":false,"fixed":false,"cykle":4},
+  {"id":"k08","name":"szybki, długi krok, osoba 8","src":"08_03*2+08_02*1","kind":"chod","row":11318,"n":84,"dur":1.033,"stride":1.635,"low":85,"once":false,"seat":false,"fixed":false,"cykle":3},
+  {"id":"k16d","name":"bardzo szybki krok, osoba 16","src":"16_21*1+16_22*1","kind":"chod","row":11488,"n":56,"dur":0.967,"stride":1.597,"low":57,"once":false,"seat":false,"fixed":false,"cykle":2},
 ];

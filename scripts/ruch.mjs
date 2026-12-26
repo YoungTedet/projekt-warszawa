@@ -1,6 +1,7 @@
 // Fabryka klipów: nagrania z robocze/ruch → public/ruchy/klipy.bin + src/people/nagrania-spis.js (wczytuje je src/people/nagrania.js).
 //   node scripts/ruch.mjs przeglad [plik…]     rodzaj, czas, prędkość, wysokość bioder: pomaga pisać spis
 //   node scripts/ruch.mjs buduj [id…]          robi klipy ze spisu scripts/ruch-spis.txt; złe odrzuca i mówi dlaczego (z id: sama próba, bez zapisu)
+//   node scripts/ruch.mjs dodaj id…            dopisuje nowe klipy na koniec plików gry
 //   node scripts/ruch.mjs czesc 1 3            liczy co trzeci klip do pamięci podręcznej, bez zapisu do gry
 // Kolejność: przeniesienie na szkielet (bvh.mjs), wycięcie, wygładzenie, pętla, stopy przyklejone do ziemi, ręce poza tułowiem, próba.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
@@ -97,15 +98,41 @@ function gait(F) {
   const zs = out.map((P) => P.hip[2]), z = (Math.min(...zs) + Math.max(...zs)) / 2; out.forEach((P) => shift(P, [0, 0, -z]));
   const on = stance(out, 'footR', (S * FPS) / m, true); let hit = 0, len = -1; for (let q = 0; q < m; q++) if (on[q] && !on[(q + m - 1) % m]) { let c = 0; while (c < m && on[(q + c) % m]) c++; if (c > len) { len = c; hit = q; } } return { F: [...out.slice(hit), ...out.slice(0, hit)], stride: S, gap: g };
 }
-function walkFeet(F, S) {
-  const n = F.length, vx = (S * FPS) / n, info = {};
+// Kilka różnych kroków pod rząd (cykle=4): C pełnych cykli od jednego wykroku prawej stopy do następnego, każdy sprowadzony do tej samej liczby klatek i tej samej długości kroku.
+function gaits(F, C, most = 0.42) {
+  const n = F.length, W = 14, dir = F.map((_, i) => { const a = F[Math.max(0, i - W)].hip, b = F[Math.min(n - 1, i + W)].hip, d = [b[0] - a[0], b[2] - a[2]], l = Math.hypot(...d) || 1; return [d[0] / l, d[1] / l]; });
+  const fwd = F.map((P, i) => (P.footR.p[0] - P.hip[0]) * dir[i][0] + (P.footR.p[2] - P.hip[2]) * dir[i][1]), top = []; for (let i = 4; i < n - 4; i++) { let is = fwd[i] > 0.1; for (let k = -9; k <= 9 && is; k++) if (fwd[clamp(i + k, 0, n - 1)] > fwd[i] || (k < 0 && fwd[clamp(i + k, 0, n - 1)] === fwd[i])) is = false; if (is) { const a = fwd[i - 1], b = fwd[i], c = fwd[i + 1], q = a - 2 * b + c; top.push(i + (q ? clamp((a - c) / (2 * q), -0.5, 0.5) : 0)); } }
+  const H = (t) => at(F, t).hip, way = (i) => { const a = H(top[i]), b = H(top[i + 1]); return [b[0] - a[0], b[2] - a[2]]; }, ang = (d) => Math.atan2(-d[1], d[0]), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); let best = null;
+  for (let i = 0; i + C < top.length; i++) {
+    const L = Array.from({ length: C }, (_, c) => top[i + c + 1] - top[i + c]), D = L.map((_, c) => way(i + c)), S = D.map((d) => Math.hypot(...d)), A = D.map(ang), mL = median(L), mS = median(S); if (L.some((l) => l < 18 || l > 60 || Math.abs(l / mL - 1) > 0.14) || S.some((l) => l < 0.6 || Math.abs(l / mS - 1) > 0.17)) continue;
+    const turn = Math.max(...A.map((a) => Math.abs(wrap(a - A[0])))); if (turn > most) continue; const still = (t, a) => { const P = spin(at(F, t), a); return V(shift(P, [-P.hip[0], 0, -P.hip[2]])); }, a0 = A[0], a1 = A[C - 1], b = i + C; let g = dist(still(top[i], a0), still(top[b], a1)); if (top[i] > 3) g += 0.6 * dist(still(top[i] - 3, a0), still(top[b] - 3, a1)); g += turn * 0.4; if (!best || g < best.g) best = { i, g, A, S, L };
+  }
+  if (!best) throw new Error(`nie ma ${C} równych kroków pod rząd (wykroków ${top.length})`);
+  const { i, g, A, S, L } = best, M = Math.round(L.reduce((q, v) => q + v, 0) / C), mS = S.reduce((q, v) => q + v, 0) / C, turnTo = A.map((a) => A[0] + wrap(a - A[0])), get = (u) => { // u = numer cyklu z ułamkiem; poza odcinkiem idzie tempem skrajnego cyklu
+    const c = clamp(Math.floor(u), 0, C - 1), t = clamp(top[i + c] + (u - c) * L[c], 0, n - 1), e = clamp(u - 0.5, 0, C - 1), k = Math.min(C - 1, Math.floor(e) + 1), a = lerp(turnTo[Math.floor(e)], turnTo[k], e - Math.floor(e)), p0 = H(top[i + c]), d = way(i + c), P = at(F, t), h = [P.hip[0] - p0[0] - d[0] * (u - c), P.hip[2] - p0[2] - d[1] * (u - c)], o = spin(P, a), x = h[0] * Math.cos(turnTo[c]) - h[1] * Math.sin(turnTo[c]), z = h[0] * Math.sin(turnTo[c]) + h[1] * Math.cos(turnTo[c]); return shift(o, [clamp(x, -0.07, 0.07) - o.hip[0], 0, clamp(z, -0.1, 0.1) - o.hip[2]]); };
+  return { get, C, L: M, S: mS, g, w: Math.min(8, Math.floor(top[i])) };
+}
+// Kawałki tej samej osoby (np. 39_04*2+39_14*2) jeden za drugim: koniec każdego przechodzi w to, co było przed początkiem następnego, a ostatni w pierwszy.
+function chain(Q) {
+  const C = Q.reduce((q, p) => q + p.C, 0), avg = (k) => Q.reduce((q, p) => q + p[k] * p.C, 0) / C, M = Math.round(avg('L')), S = avg('S'), mid = (p) => { const z = Array.from({ length: p.C * M }, (_, k) => p.get(k / M).hip[2]); return (Math.min(...z) + Math.max(...z)) / 2; }, Z = Q.map(mid), get = (q, u) => shift(Q[q].get(u), [0, 0, -Z[q]]), out = []; let gap = 0;
+  Q.forEach((p, q) => { const nx = (q + 1) % Q.length, w = Q[nx].w, part = Array.from({ length: p.C * M }, (_, k) => get(q, k / M)), n = part.length; gap = Math.max(gap, dist(V(get(q, p.C)), V(get(nx, 0)))); for (let k = 0; k < w; k++) part[n - w + k] = mix(part[n - w + k], get(nx, (k - w) / M), ease((k + 1) / (w + 1))); out.push(...part); });
+  const m = out.length, on = stance(out, 'footR', (S * FPS) / M, true); let hit = 0, len = -1; for (let q = 0; q < m; q++) if (on[q] && !on[(q + m - 1) % m]) { let c = 0; while (c < m && on[(q + c) % m]) c++; if (c > len) { len = c; hit = q; } } return { F: [...out.slice(hit), ...out.slice(0, hit)], stride: S, gap };
+}
+function walkFeet(F, S, C = 1) {
+  const n = F.length, M = n / C, vx = (S * FPS) / M, info = {};
   for (const key of ['footR', 'footL']) {
-    const on = stance(F, key, vx, true); ground(F, key, on); const len = on.filter(Boolean).length / n; if (len < 0.2) throw new Error('stopa nie ma podpory');
+    const on = stance(F, key, vx, true); ground(F, key, on); if (C > 1) { info[key] = many(F, key, on, S, C); continue; } const len = on.filter(Boolean).length / n; if (len < 0.2) throw new Error('stopa nie ma podpory');
     let hit = 0, run = -1; for (let q = 0; q < n; q++) if (on[q] && !on[(q + n - 1) % n]) { let c = 0; while (c < n && on[(q + c) % n]) c++; if (c > run) { run = c; hit = q; } } for (let i = 0; i < n; i++) on[i] = ((i - hit + n) % n) < run; // jedna podpora na krok, bez przypadkowych muśnięć
     const z = median(F.filter((_, i) => on[i]).map((P) => point(P[key], BALL)[2])), line = (i) => S * 0.275 + BALL[0] - (S * ((i - hit + n) % n)) / n, e = F.map((P, i) => { if (!on[i]) return null; const b = point(P[key], BALL); return [line(i) - b[0], (z - b[2]) * 0.8]; });
     info[key] = { hit: hit / n, len, fix: median(e.filter(Boolean).map((v) => v[0])), e: spread(e, true) };
   }
   const all = (info.footR.fix + info.footL.fix) / 2; F.forEach((P, i) => { P.hip[0] += all; for (const k of ARMS) P[k].to[0] += all; for (const [k] of FEET) P[k].p = add(P[k].p, [info[k].e[i][0], 0, info[k].e[i][1]]); }); return info; // biodra idą za średnią poprawką, więc zostają nad stopami
+}
+// Jedna podpora na każdy z C cykli, każda na własnej linii: stopa idzie do tyłu dokładnie tempem chodu.
+function many(F, key, on, S, C) {
+  const n = F.length, M = n / C, runs = []; for (let q = 0; q < n; q++) if (on[q] && !on[(q + n - 1) % n]) { let c = 0; while (c < n && on[(q + c) % n]) c++; runs.push([q, c]); } if (!runs.length) throw new Error('stopa nie ma podpory'); const h0 = runs.reduce((a, b) => (b[1] > a[1] ? b : a))[0], off = (a, b) => { const d = (((a - b) % n) + n) % n; return d > n / 2 ? d - n : d; }, e = Array(n).fill(null), all = []; let sum = 0;
+  for (let c = 0; c < C; c++) { const own = runs.filter(([q]) => Math.abs(off(q, h0 + c * M)) < M * 0.3).sort((a, b) => b[1] - a[1])[0]; if (!own || own[1] < M * 0.2) throw new Error('stopa nie ma podpory w każdym kroku'); sum += own[1]; for (let k = 0; k < own[1]; k++) { const i = (own[0] + k) % n, b = point(F[i][key], BALL); all.push(b[2]); e[i] = [S * 0.275 + BALL[0] - (S * k) / M - b[0], b[2]]; } }
+  const z = median(all); for (let i = 0; i < n; i++) if (e[i]) e[i][1] = (z - e[i][1]) * 0.6; return { hit: h0 / n, len: sum / n, fix: median(e.filter(Boolean).map((v) => v[0])), e: spread(e, true) };
 }
 // Wersja krótkim krokiem (SHORT z clips.js): stopy bliżej i niżej, wymach o połowę mniejszy.
 const SHORT = 0.55;
@@ -121,7 +148,7 @@ const resample = (F, n, wrap) => { const G = wrap ? [...F, F[0]] : F; return Arr
 
 // ---------- próba ----------
 export function check(c) {
-  const R = c.rows, bad = [], n = R.length - 1, dt = c.dur / n, v = c.stride ? c.stride / c.dur : 0, jo = []; let slip = 0, time = 0, inn = 0, jump = 0, under = 0, bend = 0;
+  const R = c.rows, bad = [], n = R.length - 1, dt = (c.dur * (c.cykle ?? 1)) / n, v = c.stride ? c.stride / c.dur : 0, jo = []; let slip = 0, time = 0, inn = 0, jump = 0, under = 0, bend = 0;
   for (const P of R) { const B = frames(P); jo.push(B.j); for (const s of [0, 1]) { inn = Math.max(inn, inside(B, s ? B.j.handR : B.j.handL, 0).worst, inside(B, B.elbow(s), 0).worst); const f = P[FEET[s][0]]; under = Math.min(under, bottom(f)); bend = Math.max(bend, Math.hypot(...sub(f.p, s ? B.j.footR : B.j.footL))); } }
   for (let i = 1; i <= n; i++) { for (const k of ['handL', 'handR', 'neck', 'footL', 'footR']) jump = Math.max(jump, Math.hypot(...sub(jo[i][k], jo[i - 1][k])) / dt); for (const [k] of FEET) { const a = point(R[i - 1][k], BALL), b = point(R[i][k], BALL); if (a[1] < 0.006 && b[1] < 0.006) { slip += Math.hypot(b[0] - a[0] + v * dt, b[2] - a[2]); time += dt; } } }
   const S = time ? slip / time : 0; if (![...jo.flatMap((j) => [...j.handL, ...j.handR, ...j.neck, ...j.footL, ...j.footR])].every(Number.isFinite)) bad.push('NaN'); if (S > (v ? 0.12 : 0.06)) bad.push(`poślizg ${(S * 100).toFixed(0)} cm/s`); if (inn > 0.3) bad.push(`ręka w tułowiu ${inn.toFixed(2)}`); if (under < -0.02) bad.push(`stopa pod ziemią ${(under * 100).toFixed(0)} cm`); if (jump > (v ? 11 : 7.5)) bad.push(`skok ${jump.toFixed(1)} m/s`); if (bend > 0.09) bad.push(`noga za krótka o ${(bend * 100).toFixed(0)} cm`); const hips = median(R.map((P) => P.hip[1])), yaw = R.map((P) => P.pelvis[0]); if (c.kind !== 'siedzi' && hips < 0.83) bad.push(`w kucki, biodra ${hips.toFixed(2)}`); if (c.once && Math.max(...yaw) - Math.min(...yaw) > 1.6) bad.push('odwraca się tyłem'); if (!c.once && c.gap > (v ? 0.75 : 0.62)) bad.push(`szew ${c.gap.toFixed(2)}`);
@@ -130,9 +157,11 @@ export function check(c) {
 
 // ---------- spis: id | plik | rodzaj (chod, stoi, siedzi, raz) | nazwa | opcje (od= do= min= max= w sekundach, n= klatek, mimo = przyjmij mimo próby) ----------
 export const list = () => readFileSync(`${ROOT}scripts/ruch-spis.txt`, 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => { const [id, file, kind, name, o = ''] = l.split('|').map((s) => s.trim()); return { id, file, kind, name, ...Object.fromEntries(o.split(/\s+/).filter(Boolean).map((q) => { const [k, v = '1'] = q.split('='); return [k, isNaN(+v) ? v : +v]; })) }; });
+function walk(d, { F, stride, gap }) { const C = d.cykle ?? 1; walkFeet(F, stride, C); reachable(F); knees(F, 0.5); arms(F); const low = short(F), n = (d.n ?? 28) * C; knees(low, 0.5); arms(low); return { ...d, stride, dur: F.length / C / FPS, gap, rows: resample(F, n, true), low: resample(low, n, true) }; }
 export function make(d) {
+  if (d.kind === 'chod' && d.file.includes('*')) { const Q = d.file.split('+').map((q) => { const [f, c] = q.split('*'); return gaits(load(f, d.od ?? 0.15, d.do ?? Infinity), +c, d.skret); }); d = { ...d, cykle: Q.reduce((s, q) => s + q.C, 0) }; return walk(d, chain(Q)); }
   const F0 = load(d.file, d.od ?? 0.15, d.do ?? Infinity); if (F0.length < 15) throw new Error('za krótkie nagranie');
-  if (d.kind === 'chod') { const { F, stride, gap } = gait(F0); walkFeet(F, stride); reachable(F); knees(F, 0.5); arms(F); const low = short(F), n = d.n ?? 28; knees(low, 0.5); arms(low); return { ...d, stride, dur: F.length / FPS, gap, rows: resample(F, n, true), low: resample(low, n, true) }; }
+  if (d.kind === 'chod') return walk(d, d.cykle > 1 ? chain([gaits(F0, d.cykle, d.skret)]) : gait(F0));
   const sits = d.kind === 'siedzi', wrap = d.kind !== 'raz'; let F, gap = 0; if (wrap) { const q = bestLoop(F0, Math.min(d.min ?? 4, (F0.length / FPS) * 0.6), d.max ?? 11, LIMIT[d.kind]); gap = q.gap; F = seam(F0, q.i, q.j); } else F = F0;
   const yaw = wrap ? Math.atan2(F.reduce((s, P) => s + Math.sin(P.pelvis[0]), 0), F.reduce((s, P) => s + Math.cos(P.pelvis[0]), 0)) : F[0].pelvis[0]; F = F.map((P) => spin(P, yaw));
   const mid = (i) => (sits ? median(F.map((P) => P.hip[i])) : wrap ? median(F.map((P) => (P.footL.p[i] + P.footR.p[i]) / 2)) : (F[0].footL.p[i] + F[0].footR.p[i]) / 2), move = [-mid(0), sits ? 0.533 - median(F.map((P) => P.hip[1])) : 0, -mid(2)]; F.forEach((P) => shift(P, move)); // siedzący: biodra w (0, 0) na siedzisku 45 cm, stojący: stopy
@@ -147,6 +176,7 @@ export function one(d) {
 }
 export function build(ids, part = [0, 1]) { const out = [], drop = []; list().forEach((d, i) => { if ((ids.length && !ids.includes(d.id)) || i % part[1] !== part[0]) return; const c = one(d), ok = c.clip && (!c.r.bad.length || !!d.mimo); (ok ? out : drop).push(c.clip); console.log(`${ok ? 'OK  ' : 'NIE '} ${d.id} ${d.name} [${d.file}] ${c.line}`); }); return { out, drop }; }
 // BEZ PRZELICZANIA: poniżej nic nie zmienia klatek
+const opis = (c, row) => ({ id: c.id, name: c.name, src: c.file, kind: c.kind, row, n: c.rows.length - 1, dur: +c.dur.toFixed(3), stride: +(c.stride ?? 0).toFixed(3), low: c.low ? c.rows.length : 0, once: !!c.once, seat: c.kind === 'siedzi', fixed: !!c.fixed, ...(c.cykle > 1 ? { cykle: c.cykle } : {}) });
 if (process.argv[1]?.endsWith('/ruch.mjs')) {
   const [cmd, ...a] = process.argv.slice(2);
   if (cmd === 'przeglad') { for (const f of a.length ? a : readdirSync(`${BASE}cmu`).filter((f) => f.endsWith('.bvh')).map((f) => f.slice(0, -4))) try { const s = survey(f); console.log(`${f} ${s.kind} ${s.sec.toFixed(1)}s v${s.v.toFixed(2)} b${s.hip.toFixed(2)} nisko${(s.low * 100).toFixed(0)}% d${s.hand.toFixed(2)}`); } catch (e) { console.log(`${f} BŁĄD ${e.message}`); } }
@@ -154,8 +184,11 @@ if (process.argv[1]?.endsWith('/ruch.mjs')) {
   else if (cmd === 'buduj' || cmd === 'wydaj') {
     const to = cmd === 'wydaj' ? a.shift().replace(/\/?$/, '/') : ROOT, save = cmd === 'wydaj' || !a.length; // wydaj <katalog> <id…>: sama porcja klipów do osobnego katalogu
     const { out, drop } = build(a), rows = out.reduce((s, c) => s + c.rows.length + (c.low?.length ?? 0), 0), data = new Int16Array(rows * POSE); let row = 0;
-    const clips = out.map((c) => { const o = { id: c.id, name: c.name, src: c.file, kind: c.kind, row, n: c.rows.length - 1, dur: +c.dur.toFixed(3), stride: +(c.stride ?? 0).toFixed(3), low: c.low ? c.rows.length : 0, once: !!c.once, seat: c.kind === 'siedzi', fixed: !!c.fixed }; for (const P of [...c.rows, ...(c.low ?? [])]) packPose(P, data, row++ * POSE); return o; });
+    const clips = out.map((c) => { const o = opis(c, row); for (const P of [...c.rows, ...(c.low ?? [])]) packPose(P, data, row++ * POSE); return o; });
     if (save) { for (const d of ['public/ruchy', 'src/people']) mkdirSync(to + d, { recursive: true }); writeFileSync(`${to}public/ruchy/klipy.bin`, Buffer.from(data.buffer)); writeFileSync(`${to}src/people/nagrania-spis.js`, `// Plik generowany: node scripts/ruch.mjs buduj. Ruchy z nagrań CMU, 100STYLE i Quaternius (docs/ruch-zrodla.md); klatki leżą w public/ruchy/klipy.bin.\nexport const WIERSZE = ${rows};\nexport const NAGRANIA = [\n${clips.map((c) => `  ${JSON.stringify(c)},`).join('\n')}\n];\n`); }
     console.log(`klipów ${out.length}, odrzuconych ${drop.length}, wierszy ${rows}, plik ${(data.byteLength / 1024).toFixed(0)} kB, w teksturze ${((rows * 384) / 1048576).toFixed(2)} MB`);
+  } else if (cmd === 'dodaj') { // dodaj <id…>: nowe klipy na koniec plików gry, dotychczasowe zostają co do bajtu
+    const S = `${ROOT}src/people/nagrania-spis.js`, B = `${ROOT}public/ruchy/klipy.bin`, old = readFileSync(S, 'utf8'), bin = readFileSync(B); let row = +old.match(/WIERSZE = (\d+)/)[1]; if (bin.length !== row * POSE * 2) throw new Error('spis nie pasuje do pliku klipów'); const { out } = build(a.filter((id) => !old.includes(`"id":"${id}"`))), start = row, rows = out.reduce((s, c) => s + c.rows.length + (c.low?.length ?? 0), 0), data = new Int16Array(rows * POSE);
+    const lines = out.map((c) => { const o = opis(c, row); for (const P of [...c.rows, ...(c.low ?? [])]) packPose(P, data, (row++ - start) * POSE); return `  ${JSON.stringify(o)},\n`; }); writeFileSync(B, Buffer.concat([bin, Buffer.from(data.buffer)])); writeFileSync(S, old.replace(/WIERSZE = \d+/, `WIERSZE = ${row}`).replace(/\];\s*$/, `${lines.join('')}];\n`)); console.log(`dodane ${out.length}, wierszy ${row}, plik ${((row * POSE * 2) / 1024).toFixed(0)} kB`);
   } else console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 5).join('\n'));
 }
