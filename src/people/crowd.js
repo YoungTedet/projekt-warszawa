@@ -79,7 +79,9 @@ export function stride(a, dt) {
     let goal = v > 0.25 || (a.acc > 0.3 && v > 0.02) ? clamp((1 - (v / a.pace) ** 0.65) / (1 - SHORT), 0, 1) : clamp(1 + (0.25 - v) / 0.2, 1, 2); if (goal < 1 && a.bit) { const b = a.bit * (1 + 0.45 * Math.sin(worldUniforms.uTime.value * 0.31 + a.shift * 50)); goal = b + goal * (1 - b); } if (Z) goal = 0; // bit = krótszy krok tej osoby, raz trochę dłuższy, raz krótszy; w przejściu na inny chód krok jest pełny
     if (a.fix || v > 0.45) { const k = Math.min(1, dt * (a.fix ? 4 : 0.9)), x = -a.ox * k, z = -a.oz * k; a.ox += x; a.oz += z; f += x * C + z * Q; }
     else if (a.glide && goal > 1 && a.gait < 1.1 && Math.abs(ahead) > 0.015) { const k = clamp(ahead, -dt * 0.45, dt * 0.45), x = a.ox + k * C, z = a.oz + k * Q; if (Math.hypot(x, z) < REACH) { a.ox = x; a.oz = z; f += k; goal = 1; } }
-    const was = a.gait; a.gait += clamp(goal - was, -dt * 4, dt * 4); a.f += (f - (Math.min(1, a.gait) - g) * (1 - SHORT) * (full / S) * ahead) / S; if (a.gait >= 2 && v < 0.05) a.f = Math.round((a.f - PASS) * 2) / 2 + PASS;
+    const was = a.gait; a.gait += clamp((goal - was) * Math.min(1, dt * 7) + Math.sign(goal - was) * Math.min(Math.abs(goal - was), dt * 0.12), -dt * 4, dt * 4); // długość kroku dochodzi płynnie: skoki `goal` cofały fazę i nogi drżały
+    { const df = (f - (Math.min(1, a.gait) - g) * (1 - SHORT) * (full / S) * ahead) / S; a.f += v > 0.3 ? Math.max(f > 0 ? (f / S) * 0.35 : 0, df) : df; } // w marszu noga nigdy się nie cofa
+    if (a.gait >= 2 && v < 0.05) a.f = Math.round((a.f - PASS) * 2) / 2 + PASS;
     if (v < 0.3 && Math.abs(a.swing ?? 0) > 0.7) { a.gait = Math.min(a.gait, 1.45); a.f += dt * 0.55; } } // obrót w miejscu: drobi nogami
   if (a.zm && a.gait < 0.03) { const Z = a.zm; if (Z.k < 1) { a.rowA = rowOf(a.clip, a.f); a.rowB = rowOf(Z.c, a.f); a.mix = ease(Math.max(0, Z.k)); return; } Z.koniec(); a.zm = null; return stride(a, 0); }
   const full = rowOf(a.clip, a.f); if (a.gait <= 1) { a.rowA = full; a.rowB = full + c.low; a.mix = a.gait; } else { a.rowA = full + c.low; a.rowB = rowOf(a.rest, worldUniforms.uTime.value / CLIPS[a.rest].dur + a.shift); a.mix = a.gait - 1; }
@@ -132,19 +134,20 @@ export class Crowd {
     for (const a of this.walkers) {
       const p = a.p; a.live = p.live && p.x < 9e5; if (a.mate && !a.live) a.mate.live = false; if (!a.live) continue; const deep = p.trip?.state === 'inside'; a.inside = deep ? 2 : 0; if (a.mate) a.mate.inside = a.inside;
       if (p.leap && p.leap.stage !== 'wait') { this.leaping(a, p, p.leap, dt, now, X); this.drop(a, p, p.leap); continue; } a.saw = null; if (a.lost === 'phone' && !p.leap) this.dropped.back(a);
-      const c = Math.cos(p.ang), s = Math.sin(p.ang), m = a.mate; a.swing = p.turn;
+      // Dalsi i niewidoczni są liczeni co kilka klatek (`p.owe` = czas od ostatniego kroku symulacji), więc między krokami obraz idzie dalej tym samym tempem; bez tego stali dwie klatki i przeskakiwali.
+      const po = p.leap || deep ? 0 : Math.min(0.1, p.owe || 0), pa = p.ang + (p.turn || 0) * po, c = Math.cos(pa), s = Math.sin(pa), m = a.mate, wx = p.x + c * p.v * po, wz = p.z + s * p.v * po; a.swing = p.turn;
       // Lider i towarzysz idą po obu stronach punktu z symulacji; w ciasnym miejscu jedno chowa się za drugim. Na pogawędkę obracają się do siebie.
       const chat = p.mode === 'go' && p.arrived && p.goal?.what === 'chat', look = p.mode === 'go' && p.arrived && p.goal?.what === 'window', half = p.wide / 2, side = m?.right === false ? -1 : 1;
       if (m) { a.half = half; a.back = 0.85 * (1 - (p.wide - 0.2) / Math.max(0.05, p.gap - 0.2)); } // gęsiego, gdy brakuje miejsca
       const h = m ? a.half * side : 0, face = m && chat ? side * 1.05 : 0; a.face = (a.face ?? 0) + (face - (a.face ?? 0)) * Math.min(1, dt * 2.5);
-      a.x = p.x + s * h; a.z = p.z - c * h; a.y = p.y || 0; a.ang = p.ang - a.face; if (deep) { a.px = a.x - c * p.v * dt; a.pz = a.z - s * p.v * dt; } // krok po podłodze, bez drogi pojazdu
+      a.x = wx + s * h; a.z = wz - c * h; a.y = p.y || 0; a.ang = pa - a.face; if (deep) { a.px = a.x - c * p.v * dt; a.pz = a.z - s * p.v * dt; } // krok po podłodze, bez drogi pojazdu
        const fresh = Math.hypot(a.x - a.px, a.z - a.pz) > 2; if (fresh) { a.px = a.x; a.pz = a.z; a.speed = p.v; a.gait = 0; }
       a.fix = !!(p.goal?.seat || a.sit); a.rest = chat && m ? 'talk' : look && (a.okno ?? a.calm) === 'idle' ? 'window' : a.calm; a.glide = true; stride(a, dt); a.x += a.ox; a.z += a.oz; const d = Math.hypot(a.x - C.x, a.z - C.z); if (a.want || a.postoj) swap(a, d, this.pool); if (m && (m.want || m.postoj)) swap(m, d, this.pool);
       if (p.goal?.seat || a.sit) this.sitting(a, p, c, s, dt);
       if (m) {
-        if (d > 170) { m.live = false; continue; } m.swing = p.turn; m.ang = p.ang + a.face; m.x = p.x - s * h - c * a.back; m.z = p.z + c * h - s * a.back; m.y = a.y; if (deep) { m.px = m.x - c * p.v * dt; m.pz = m.z - s * p.v * dt; } m.rest = chat ? 'listen' : look ? 'hip' : m.calm; if (fresh || !m.live) { m.px = m.x; m.pz = m.z; m.speed = p.v; m.gait = 0; } m.live = true; m.fix = a.fix; m.glide = true; stride(m, dt); m.x += m.ox; m.z += m.oz;
+        if (d > 170) { m.live = false; continue; } m.swing = p.turn; m.ang = pa + a.face; m.x = wx - s * h - c * a.back; m.z = wz + c * h - s * a.back; m.y = a.y; if (deep) { m.px = m.x - c * p.v * dt; m.pz = m.z - s * p.v * dt; } m.rest = chat ? 'listen' : look ? 'hip' : m.calm; if (fresh || !m.live) { m.px = m.x; m.pz = m.z; m.speed = p.v; m.gait = 0; } m.live = true; m.fix = a.fix; m.glide = true; stride(m, dt); m.x += m.ox; m.z += m.oz;
       } else if (d < 90) {
-        if (a.role === 'stroller') { const r = 0.80 * a.tall; X.stroller(a.x + c * r, a.y, a.z + s * r, a.ang, p.seed); }
+        if (a.role === 'stroller') { const r = 0.94 * a.tall; X.stroller(a.x + c * r, a.y, a.z + s * r, a.ang, p.seed); }
 else if (p.pet) p.pet.tall = a.tall;
       }
       this.rece(a, m, p, dt, now, d); if (this.talking(a, m, p, dt, now)) continue;
@@ -166,7 +169,7 @@ else if (p.pet) p.pet.tall = a.tall;
   // Odskok pieszego i jego towarzysza: oboje robią to samo o tyle samo, więc odstęp zostaje.
   leaping(a, p, L, dt, now, X) {
     for (const b of [a, a.mate]) if (b?.gest) { b.gest.w = b.gest.stale = 0; b.gra = null; } const m = a.mate, c = Math.cos(p.ang), s = Math.sin(p.ang), go = L.stage === 'go' && L.d > 0, ox = go ? L.ox : p.x, oz = go ? L.oz : p.z, side = m?.right === false ? -1 : 1, h = m ? (a.half ?? p.wide / 2) * side : 0, k = Math.max(0, 1 - dt * 7); a.face = (a.face ?? 0) * k;
-    if (a.role === 'stroller') { const r = 0.80 * a.tall; X.stroller(p.x + c * r, a.y, p.z + s * r, p.ang, p.seed); } else if (p.pet) p.pet.tall = a.tall;
+    if (a.role === 'stroller') { const r = 0.94 * a.tall; X.stroller(p.x + c * r, a.y, p.z + s * r, p.ang, p.seed); } else if (p.pet) p.pet.tall = a.tall;
     for (const [b, j, back] of m ? [[a, h, 0], [m, -h, a.back ?? 0]] : [[a, 0, 0]]) {
       b.ox = (b.ox ?? 0) * k; b.oz = (b.oz ?? 0) * k; b.live = true; b.inside = 0; b.y = p.y || 0; b.x = ox + s * j - c * back + b.ox; b.z = oz - c * j - s * back + b.oz; b.ang = p.ang + (b === a ? -a.face : a.face); b.play = null; if (L.name === 'sitFlinch') { const o = 0.4 * b.tall; b.x -= c * o; b.z -= s * o; b.y += 0.45 * (1 - b.tall); }
       leapPose(b, L, dt, now, this.fright.at, L.name === 'sitFlinch' ? 'sit' : b.calm ?? 'idle', 1, L.kind === 'pull' && L.d && !L.back && (b === a) !== (m?.right !== false) ? L.name.replace('pull', 'pulled') : L.name); b.px = b.x - b.ox; b.pz = b.z - b.oz; b.gait = 2; b.speed = b.was = b.acc = 0; b.rest = b.calm ?? 'idle';

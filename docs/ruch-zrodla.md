@@ -82,3 +82,9 @@ Licencja z pliku w paczce: wolno używać prywatnie i komercyjnie, bez podawania
 40 gestów (`g…`, rodzaj `gest` w `scripts/ruch-spis.txt`): liczy się góra ciała, ruch zaczyna się i kończy z opuszczonymi rękami. Pole `reka` w `nagrania-spis.js` mówi, która ręka się rusza (`P`, `L`, `PL`).
 35 wycięto z nagrań już opisanych wyżej (Rohr, CMU, Rocketbox, 100STYLE). Dla pięciu nie znalazłem otwartego nagrania w pobranych paczkach, więc ręce prowadzi `scripts/ruch-sceny.mjs`: zegarek, okulary, kaszel w łokieć, szelki plecaka, torba.
 11 chodów z rzeczami (`w…`) bierze nogi, miednicę i tułów z chodów CMU (`k…`), a ręce prowadzi przedmiot, w tych samych miejscach co w `clips.js`.
+
+## Omijanie się pieszych
+
+- `src/people/orca.js`: algorytm ORCA przeniesiony do JavaScriptu z biblioteki [RVO2](https://github.com/snape/RVO2) (Jur van den Berg, Stephen J. Guy, Jamie Snape, Ming C. Lin, Dinesh Manocha; University of North Carolina at Chapel Hill), licencja Apache 2.0. Zmiany: zwarta tablica zamiast obiektów, udział w ustępowaniu, osobne ograniczenia od ścian i krawężników.
+- Sprawdzone i niewzięte: pakiet `rvo2` z npm (moduł C++, nie działa w przeglądarce), `recast-navigation-js` z tłumem Detour (MIT; potrzebuje siatki nawigacji i WebAssembly, a my mamy już ścieżki z OSM).
+- `src/people/cele.js`: cele pieszych i najkrótsze drogi (algorytm Dijkstry), kod własny.
