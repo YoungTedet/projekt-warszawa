@@ -81,8 +81,8 @@ export function buildM1() {
 
   // ---------- czoła i tunele ----------
   for (const f of [-1, 1]) {
-    const s = f * E, i0 = T - 2.02, y1 = B + 2.75, face = (a, b, y, z, col, k) => m.wallT(s, a, b, y, z, -f, col, k, 0.3); face(-i0, i0, B, C, c.end, K.tile); for (const k of [-1, 1]) { const S = (a, b) => (k > 0 ? [a, b] : [-b, -a]); face(...S(i0, ZW), y1, C, 0x35343a, K.concrete); face(...S(W - 0.4, i0), BED, B, 0x35302b, K.concrete); }
-    for (const t of [-1.6, 1.6]) { m.box(Math.min(s, s - f * 0.05), Math.max(s, s - f * 0.05), t - 0.95, t + 0.95, B, B + 2.15, c.heather, K.ribs, 1); m.box(Math.min(s, s - f * 0.09), Math.max(s, s - f * 0.09), t - 0.012, t + 0.012, B, B + 2.15, c.violet); }
+    const s = f * E, i0 = T - 2.02, y1 = B + 2.75, face = (a, b, y, z, col, k) => m.wallT(s, a, b, y, z, -f, col, k, 0.3); if (f < 0) face(-i0, i0, B, C, c.end, K.tile); else { face(-i0, -4.5, B, C, c.end, K.tile); face(4.5, i0, B, C, c.end, K.tile); face(-4.5, 4.5, B + 3, C, c.end, K.tile); } /* na południu wejście do łącznika */ for (const k of [-1, 1]) { const S = (a, b) => (k > 0 ? [a, b] : [-b, -a]); face(...S(i0, ZW), y1, C, 0x35343a, K.concrete); face(...S(W - 0.4, i0), BED, B, 0x35302b, K.concrete); }
+    if (f < 0) for (const t of [-1.6, 1.6]) { m.box(Math.min(s, s - f * 0.05), Math.max(s, s - f * 0.05), t - 0.95, t + 0.95, B, B + 2.15, c.heather, K.ribs, 1); m.box(Math.min(s, s - f * 0.09), Math.max(s, s - f * 0.09), t - 0.012, t + 0.012, B, B + 2.15, c.violet); }
     for (const k of [-1, 1]) for (let j = 0; j < 5; j++) { // rura tunelu ciemnieje w głąb
       const a = s + f * j * 7, b = s + f * (j + 1) * 7, [p, q] = a < b ? [a, b] : [b, a], z = 0.5 * 0.55 ** j, dim = (h) => (Math.round(((h >> 16) & 255) * z) << 16) | (Math.round(((h >> 8) & 255) * z) << 8) | Math.round((h & 255) * z), S = (x, y) => (k > 0 ? [x, y] : [-y, -x]), L = i0, N = ZW;
       m.slab(p, q, ...S(L, N), BED, dim(c.bed), K.bed); m.slab(p, q, ...S(L, N), y1, dim(0x5a564f), K.concrete, 0, -1); m.wallS(k * L, p, q, BED, y1, k, dim(0x5a564f), K.concrete); m.wallS(k * N, p, q, BED, y1, -k, dim(0x5a564f), K.concrete);

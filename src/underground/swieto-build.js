@@ -1,7 +1,7 @@
 // Wygląd antresoli i zejść stacji Świętokrzyska: ciemny kamień, czarny bazalt, betonowe kielichy, szklane ścianki z żółtym pasem, świecące ściany z reklamami.
 // Dane: swieto-plan.js, klocki: metro-mesh.js. Zdjęcia, z których pochodzi opis: docs/referencje-metro-swietokrzyska.md.
 import { Mesh3, K } from './metro-mesh.js';
-import { M1, M2, Y, TOP, swieto, ENTRANCES, GATES, GATE, GLASS, LIFTS, COLS, COL_R, CORES, SHOPS, TICKETS, BENCHES, SPOTS, WALL_LIGHTS } from './swieto-plan.js';
+import { M1, M2, Y, TOP, swieto, ENTRANCES, GATES, GATE, GLASS, LIFTS, HOLES, COLS, COL_R, CORES, SHOPS, TICKETS, BENCHES, SPOTS, WALL_LIGHTS } from './swieto-plan.js';
 import { stairs } from './metro-build.js';
 import { underground } from './plan.js';
 import { print, Prints } from './metro-print.js';
@@ -15,9 +15,10 @@ export function buildSwieto() {
   const of = (F) => (F === M1 ? a : b), gl = (F) => (F === M1 ? ga : gb), pr = (F) => (F === M1 ? pa : pb), drop = (F) => (F === M1 ? 0.004 : 0); // osie M1 i M2 mają różne płyty: na styku jedna leży 4 mm niżej
 
   // ---------- posadzki, sufity, stropy biegów ----------
+  const cuts = [...HOLES, ...LIFTS.m2.filter((l) => l.stops[0].y < H).map((l) => [...l.s, ...l.t])]; // nad schodami i windami do M2 posadzki nie ma
   for (const p of swieto.pieces) {
-    if (p.lift || p.shaft || p.m1) continue; const m = of(p.F), d = drop(p.F), r = p.ramp;
-    if (!r) { m.area(p.ring, p.y - d, /spocznik/.test(p.id) ? C.step : C.floor, K.granite, 0.6); if (!p.sky) m.area(p.ring, p.top + d, C.ceil, K.concrete, 0, -1); continue; }
+    if (p.lift || p.shaft || p.m1 || p.own) continue; const m = of(p.F), d = drop(p.F), r = p.ramp;
+    if (!r) { const hit = p.F === M2 && p.y === H ? cuts.filter((q) => q[0] < p.st[1] && q[1] > p.st[0] && q[2] < p.st[3] && q[3] > p.st[2]) : []; if (hit.length) for (const q of minus(p.st, hit)) m.slab(...q, p.y - d, C.floor, K.granite, 0.6); else m.area(p.ring, p.y - d, /spocznik/.test(p.id) ? C.step : C.floor, K.granite, 0.6); if (!p.sky) m.area(p.ring, p.top + d, C.ceil, K.concrete, 0, -1); continue; }
     if (p.sky) continue; const dx = r.hi[0] - r.lo[0], dz = r.hi[1] - r.lo[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, h = p.w / 2, at = (e, k, y) => [e[0] - uz * h * k, y + p.clear, e[1] + ux * h * k], k = (r.y1 - p.y) / L;
     m.quad([at(r.lo, -1, p.y), at(r.hi, -1, r.y1), at(r.hi, 1, r.y1), at(r.lo, 1, p.y)], [ux * k, -1, uz * k], C.ceil, [[0, 0], [L, 0], [L, p.w], [0, p.w]], K.concrete);
   }
@@ -28,7 +29,7 @@ export function buildSwieto() {
 
   // ---------- ściany ----------
   for (const w of underground().levels.walls) {
-    const p = w.p; if (!p.id.startsWith('swieto ') || p.m1) continue; const m = of(p.F), stair = p.id.startsWith('swieto wejście'), top = p.sky ? [0, 0] : w.y1, put = (y0, y1, c, k, z) => m.wall(w.a, w.b, w.n, y0, y1, c, k, z);
+    const p = w.p; if (!p.id.startsWith('swieto ') || p.m1 || p.own) continue; const m = of(p.F), stair = p.id.startsWith('swieto wejście'), top = p.sky ? [0, 0] : w.y1, put = (y0, y1, c, k, z) => m.wall(w.a, w.b, w.n, y0, y1, c, k, z);
     if (w.open) { // nadproże nad niższym przejściem
       if (!w.q || w.q.lift || w.q.sky) continue; const q = [w.q.topAt(...w.a), w.q.topAt(...w.b)]; if (Math.max(top[0] - q[0], top[1] - q[1]) > 0.04) put(q, top, stair ? C.concrete : C.basalt, stair ? K.concrete : K.plain, 0);
       if (p.sky) parapet(m, w); continue;
@@ -70,15 +71,15 @@ export function buildSwieto() {
 
   // ---------- windy ----------
   for (const l of [...LIFTS.m1, ...LIFTS.m2]) { // betonowy szyb z otworem drzwi na każdym poziomie pod ziemią
-    const m = of(l.F), g = gl(l.F), [s0, s1] = l.s, [t0, t1] = l.t, lo = l.stops[0].y - 0.6, md = l.mid[1];
-    m.slab(s0, s1, t0, t1, lo, C.dark); for (const t of [t0 - 0.1, t1]) m.box(s0, s1, t, t + 0.1, lo, -0.01, C.concrete, K.concrete, 0, { top: false });
+    const roof = l.stops.at(-1).y === 0 ? -0.01 : TOP, m = of(l.F), g = gl(l.F), [s0, s1] = l.s, [t0, t1] = l.t, lo = l.stops[0].y - 0.6, md = l.mid[1];
+    m.slab(s0, s1, t0, t1, lo, C.dark); for (const t of [t0 - 0.1, t1]) m.box(s0, s1, t, t + 0.1, lo, roof, C.concrete, K.concrete, 0, { top: false });
     for (const [side, e, f] of [['s0', s0, -1], ['s1', s1, 1]]) {
       const put = (a, b, y0, y1, c, k) => m.box(Math.min(e, e + f * 0.1), Math.max(e, e + f * 0.1), a, b, y0, y1, c, k, 0, { top: false, bottom: true }); let y = lo;
       for (const q of l.stops.filter((v) => v.door === side && v.y < -1)) {
         put(t0 - 0.1, t1 + 0.1, y, q.y, C.concrete, K.concrete); for (const [a, b] of [[t0 - 0.1, md - 0.6], [md + 0.6, t1 + 0.1]]) put(a, b, q.y, q.y + 2.3, C.steel, K.steel); g.wallT(e, md - 0.6, md + 0.6, q.y + 2.2, q.y + 2.3, f, C.glass); y = q.y + 2.3;
         m.box(e + f * 0.12 - 0.02, e + f * 0.12 + 0.02, md + 0.72, md + 0.84, q.y + 1, q.y + 1.22, C.dark); pr(l.F).sign(U.winda, e + f * 0.115, md, q.y + 2.62, side, 0.46, 0.35);
       }
-      put(t0 - 0.1, t1 + 0.1, y, -0.01, C.concrete, K.concrete);
+      put(t0 - 0.1, t1 + 0.1, y, roof, C.concrete, K.concrete);
     }
   }
 
@@ -101,5 +102,7 @@ export function buildSwieto() {
 
   return { solid: join(b, a), glass: join(gb, ga), prints: [pa, pb], shops };
 }
+// Prostokąt bez podanych prostokątów, jako lista prostokątów.
+export function minus(box, holes) { let out = [box]; for (const [a, b, c, d] of holes) out = out.flatMap(([s0, s1, t0, t1]) => (a >= s1 || b <= s0 || c >= t1 || d <= t0 ? [[s0, s1, t0, t1]] : [[s0, a, t0, t1], [b, s1, t0, t1], [Math.max(s0, a), Math.min(s1, b), t0, c], [Math.max(s0, a), Math.min(s1, b), d, t1]].filter((q) => q[1] - q[0] > 0.01 && q[3] - q[2] > 0.01))); return out; }
 // Dokleja drugą siatkę do pierwszej: wierzchołki są już w metrach świata, więc osie nie grają roli.
 function join(m, o) { const n = m.count, add = (x, y) => { for (const v of y) x.push(v); }; for (const k of ['p', 'n', 'c', 'e']) add(m[k], o[k]); for (const i of o.i) m.i.push(i + n); return m; }
