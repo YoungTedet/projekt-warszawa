@@ -1,0 +1,974 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "ducato-14_brakelights_glass_brakelights_red_0",
+  "rodzic": "ducato-14_brakelights_glass",
+  "siatka": 0,
+  "material": "brakelights_red",
+  "trojkaty": 470,
+  "min": [
+   -101.964,
+   51.103,
+   -244.328
+  ],
+  "max": [
+   101.964,
+   215.346,
+   -230.058
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "ducato-14_backlights_right_blinker_glass_back_blinkers_0",
+  "rodzic": "ducato-14_backlights_right_blinker_glass",
+  "siatka": 1,
+  "material": "back_blinkers",
+  "trojkaty": 20,
+  "min": [
+   -97.827,
+   110.81,
+   -235.398
+  ],
+  "max": [
+   -94.412,
+   114.753,
+   -233.817
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "ducato-14_backlights_left_blinker_glass_back_blinkers_0",
+  "rodzic": "ducato-14_backlights_left_blinker_glass",
+  "siatka": 2,
+  "material": "back_blinkers",
+  "trojkaty": 20,
+  "min": [
+   94.412,
+   110.81,
+   -235.398
+  ],
+  "max": [
+   97.827,
+   114.753,
+   -233.817
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "ducato-14_rearlamps_glass_rearlights_white_0",
+  "rodzic": "ducato-14_rearlamps_glass",
+  "siatka": 3,
+  "material": "rearlights_white",
+  "trojkaty": 40,
+  "min": [
+   -89.107,
+   100.673,
+   -235.375
+  ],
+  "max": [
+   89.107,
+   102.622,
+   -234.593
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "ducato-14_backlights_chrome_0",
+  "rodzic": "ducato-14_backlights",
+  "siatka": 4,
+  "material": "chrome",
+  "trojkaty": 198,
+  "min": [
+   -101.116,
+   95.436,
+   -238.755
+  ],
+  "max": [
+   101.116,
+   125.637,
+   -232.723
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "ducato-14_backlights_black_plastic_0",
+  "rodzic": "ducato-14_backlights",
+  "siatka": 5,
+  "material": "black_plastic",
+  "trojkaty": 110,
+  "min": [
+   -102.247,
+   86.635,
+   -239.208
+  ],
+  "max": [
+   102.247,
+   141.696,
+   -229.799
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "ducato-14_backlights_glass_0",
+  "rodzic": "ducato-14_backlights",
+  "siatka": 6,
+  "material": "glass",
+  "trojkaty": 280,
+  "min": [
+   -102.401,
+   86.635,
+   -239.404
+  ],
+  "max": [
+   102.401,
+   141.696,
+   -229.799
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "ducato-14_mirror_right_blinker_glass_blinker_lamps_0",
+  "rodzic": "ducato-14_mirror_right_blinker_glass",
+  "siatka": 7,
+  "material": "blinker_lamps",
+  "trojkaty": 16,
+  "min": [
+   -125.089,
+   141.66,
+   126.633
+  ],
+  "max": [
+   -124.707,
+   145.855,
+   127.987
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "ducato-14_mirror_left_blinker_glass_blinker_lamps_0",
+  "rodzic": "ducato-14_mirror_left_blinker_glass",
+  "siatka": 8,
+  "material": "blinker_lamps",
+  "trojkaty": 16,
+  "min": [
+   124.707,
+   141.66,
+   126.633
+  ],
+  "max": [
+   125.089,
+   145.855,
+   127.987
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "ducato-14_frontlights_right_blinker_glass_blinker_lamps_0",
+  "rodzic": "ducato-14_frontlights_right_blinker_glass",
+  "siatka": 9,
+  "material": "blinker_lamps",
+  "trojkaty": 12,
+  "min": [
+   -90.213,
+   110.444,
+   189.498
+  ],
+  "max": [
+   -87.436,
+   118.72,
+   197.69
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "ducato-14_frontlights_left_blinker_glass_blinker_lamps_0",
+  "rodzic": "ducato-14_frontlights_left_blinker_glass",
+  "siatka": 10,
+  "material": "blinker_lamps",
+  "trojkaty": 12,
+  "min": [
+   87.436,
+   110.444,
+   189.498
+  ],
+  "max": [
+   90.213,
+   118.72,
+   197.69
+  ]
+ },
+ {
+  "wezel": 24,
+  "nazwa": "ducato-14_frontlamps_glass_front_lamps_0",
+  "rodzic": "ducato-14_frontlamps_glass",
+  "siatka": 11,
+  "material": "front_lamps",
+  "trojkaty": 68,
+  "min": [
+   -87.378,
+   101.061,
+   195.218
+  ],
+  "max": [
+   87.378,
+   118.563,
+   228.256
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "ducato-14_frontlights_black_plastic_0",
+  "rodzic": "ducato-14_frontlights",
+  "siatka": 12,
+  "material": "black_plastic",
+  "trojkaty": 370,
+  "min": [
+   -94.811,
+   99.795,
+   179.407
+  ],
+  "max": [
+   94.811,
+   124.214,
+   230.986
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "ducato-14_frontlights_glass_0",
+  "rodzic": "ducato-14_frontlights",
+  "siatka": 13,
+  "material": "glass",
+  "trojkaty": 228,
+  "min": [
+   -94.866,
+   99.835,
+   180.608
+  ],
+  "max": [
+   94.866,
+   124.214,
+   230.986
+  ]
+ },
+ {
+  "wezel": 28,
+  "nazwa": "ducato-14_frontlights_chrome_0",
+  "rodzic": "ducato-14_frontlights",
+  "siatka": 14,
+  "material": "chrome",
+  "trojkaty": 1146,
+  "min": [
+   -93.622,
+   100.467,
+   172.825
+  ],
+  "max": [
+   93.622,
+   123.056,
+   229.718
+  ]
+ },
+ {
+  "wezel": 30,
+  "nazwa": "ducato-14_driving_wheel_sits_leather_0",
+  "rodzic": "ducato-14_driving_wheel",
+  "siatka": 15,
+  "material": "sits_leather",
+  "trojkaty": 984,
+  "min": [
+   36.297,
+   125.172,
+   103.052
+  ],
+  "max": [
+   74.568,
+   160.686,
+   119.564
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "ducato-14_driving_wheel_black_plastic_0",
+  "rodzic": "ducato-14_driving_wheel",
+  "siatka": 16,
+  "material": "black_plastic",
+  "trojkaty": 150,
+  "min": [
+   38.356,
+   127.584,
+   103.97
+  ],
+  "max": [
+   72.508,
+   150.158,
+   137.272
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "ducato-14_interior_interior_0",
+  "rodzic": "ducato-14_interior",
+  "siatka": 17,
+  "material": "interior",
+  "trojkaty": 324,
+  "min": [
+   -98.558,
+   127.081,
+   31.701
+  ],
+  "max": [
+   98.558,
+   213.602,
+   168.493
+  ]
+ },
+ {
+  "wezel": 34,
+  "nazwa": "ducato-14_interior_varnish_0",
+  "rodzic": "ducato-14_interior",
+  "siatka": 18,
+  "material": "varnish",
+  "trojkaty": 92,
+  "min": [
+   -99.509,
+   127.566,
+   38.46
+  ],
+  "max": [
+   99.509,
+   201.429,
+   106.83
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "ducato-14_interior_black_plastic_0",
+  "rodzic": "ducato-14_interior",
+  "siatka": 19,
+  "material": "black_plastic",
+  "trojkaty": 348,
+  "min": [
+   -97.644,
+   115.446,
+   36.926
+  ],
+  "max": [
+   97.644,
+   202.476,
+   179.001
+  ]
+ },
+ {
+  "wezel": 36,
+  "nazwa": "ducato-14_interior_panel_0",
+  "rodzic": "ducato-14_interior",
+  "siatka": 20,
+  "material": "panel",
+  "trojkaty": 642,
+  "min": [
+   -97.644,
+   38.438,
+   31.98
+  ],
+  "max": [
+   97.644,
+   159.976,
+   177.336
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "ducato-14_interior_metal_0",
+  "rodzic": "ducato-14_interior",
+  "siatka": 21,
+  "material": "metal",
+  "trojkaty": 76,
+  "min": [
+   -26.171,
+   126.047,
+   118.554
+  ],
+  "max": [
+   26.171,
+   154.422,
+   150.407
+  ]
+ },
+ {
+  "wezel": 38,
+  "nazwa": "ducato-14_interior_sits_leather_0",
+  "rodzic": "ducato-14_interior",
+  "siatka": 22,
+  "material": "sits_leather",
+  "trojkaty": 876,
+  "min": [
+   -90.045,
+   81.746,
+   32.319
+  ],
+  "max": [
+   90.251,
+   193.819,
+   101.713
+  ]
+ },
+ {
+  "wezel": 40,
+  "nazwa": "ducato-14_FR_wheel_metal_0",
+  "rodzic": "ducato-14_FR_wheel",
+  "siatka": 23,
+  "material": "metal",
+  "trojkaty": 1660,
+  "min": [
+   -103.118,
+   12.968,
+   131.826
+  ],
+  "max": [
+   -79.126,
+   56.786,
+   175.645
+  ]
+ },
+ {
+  "wezel": 41,
+  "nazwa": "ducato-14_FR_wheel_black_plastic_0",
+  "rodzic": "ducato-14_FR_wheel",
+  "siatka": 24,
+  "material": "black_plastic",
+  "trojkaty": 302,
+  "min": [
+   -103.43,
+   16.893,
+   135.751
+  ],
+  "max": [
+   -96.524,
+   52.861,
+   171.72
+  ]
+ },
+ {
+  "wezel": 42,
+  "nazwa": "ducato-14_FR_wheel_chrome_0",
+  "rodzic": "ducato-14_FR_wheel",
+  "siatka": 25,
+  "material": "chrome",
+  "trojkaty": 42,
+  "min": [
+   -103.199,
+   32.041,
+   150.9
+  ],
+  "max": [
+   -102.978,
+   37.713,
+   156.572
+  ]
+ },
+ {
+  "wezel": 43,
+  "nazwa": "ducato-14_FR_wheel_wheel_rubber_0",
+  "rodzic": "ducato-14_FR_wheel",
+  "siatka": 26,
+  "material": "wheel_rubber",
+  "trojkaty": 360,
+  "min": [
+   -102.527,
+   -0.168,
+   118.691
+  ],
+  "max": [
+   -77.091,
+   69.922,
+   188.78
+  ]
+ },
+ {
+  "wezel": 44,
+  "nazwa": "ducato-14_FR_wheel_brakes_0",
+  "rodzic": "ducato-14_FR_wheel",
+  "siatka": 27,
+  "material": "brakes",
+  "trojkaty": 24,
+  "min": [
+   -95.147,
+   26.19,
+   137.354
+  ],
+  "max": [
+   -89.818,
+   43.431,
+   143.363
+  ]
+ },
+ {
+  "wezel": 45,
+  "nazwa": "ducato-14_FR_wheel_metal_dark_0",
+  "rodzic": "ducato-14_FR_wheel",
+  "siatka": 28,
+  "material": "metal_dark",
+  "trojkaty": 128,
+  "min": [
+   -97.808,
+   21.279,
+   140.138
+  ],
+  "max": [
+   -91.556,
+   48.475,
+   167.334
+  ]
+ },
+ {
+  "wezel": 47,
+  "nazwa": "ducato-14_BR_wheel_metal_0",
+  "rodzic": "ducato-14_BR_wheel",
+  "siatka": 29,
+  "material": "metal",
+  "trojkaty": 1660,
+  "min": [
+   -103.118,
+   12.968,
+   -168.427
+  ],
+  "max": [
+   -79.126,
+   56.786,
+   -124.608
+  ]
+ },
+ {
+  "wezel": 48,
+  "nazwa": "ducato-14_BR_wheel_black_plastic_0",
+  "rodzic": "ducato-14_BR_wheel",
+  "siatka": 30,
+  "material": "black_plastic",
+  "trojkaty": 302,
+  "min": [
+   -103.43,
+   16.893,
+   -164.502
+  ],
+  "max": [
+   -96.524,
+   52.861,
+   -128.533
+  ]
+ },
+ {
+  "wezel": 49,
+  "nazwa": "ducato-14_BR_wheel_chrome_0",
+  "rodzic": "ducato-14_BR_wheel",
+  "siatka": 31,
+  "material": "chrome",
+  "trojkaty": 42,
+  "min": [
+   -103.199,
+   32.041,
+   -149.354
+  ],
+  "max": [
+   -102.978,
+   37.713,
+   -143.681
+  ]
+ },
+ {
+  "wezel": 50,
+  "nazwa": "ducato-14_BR_wheel_wheel_rubber_0",
+  "rodzic": "ducato-14_BR_wheel",
+  "siatka": 32,
+  "material": "wheel_rubber",
+  "trojkaty": 360,
+  "min": [
+   -102.527,
+   -0.168,
+   -181.562
+  ],
+  "max": [
+   -77.091,
+   69.922,
+   -111.473
+  ]
+ },
+ {
+  "wezel": 51,
+  "nazwa": "ducato-14_BR_wheel_brakes_0",
+  "rodzic": "ducato-14_BR_wheel",
+  "siatka": 33,
+  "material": "brakes",
+  "trojkaty": 24,
+  "min": [
+   -95.147,
+   26.19,
+   -162.9
+  ],
+  "max": [
+   -89.818,
+   43.431,
+   -156.891
+  ]
+ },
+ {
+  "wezel": 52,
+  "nazwa": "ducato-14_BR_wheel_metal_dark_0",
+  "rodzic": "ducato-14_BR_wheel",
+  "siatka": 34,
+  "material": "metal_dark",
+  "trojkaty": 128,
+  "min": [
+   -97.808,
+   21.279,
+   -160.115
+  ],
+  "max": [
+   -91.556,
+   48.475,
+   -132.92
+  ]
+ },
+ {
+  "wezel": 54,
+  "nazwa": "ducato-14_BL_wheel_metal_0",
+  "rodzic": "ducato-14_BL_wheel",
+  "siatka": 35,
+  "material": "metal",
+  "trojkaty": 1660,
+  "min": [
+   79.126,
+   12.968,
+   -168.427
+  ],
+  "max": [
+   103.118,
+   56.786,
+   -124.608
+  ]
+ },
+ {
+  "wezel": 55,
+  "nazwa": "ducato-14_BL_wheel_black_plastic_0",
+  "rodzic": "ducato-14_BL_wheel",
+  "siatka": 36,
+  "material": "black_plastic",
+  "trojkaty": 302,
+  "min": [
+   96.524,
+   16.893,
+   -164.502
+  ],
+  "max": [
+   103.43,
+   52.861,
+   -128.533
+  ]
+ },
+ {
+  "wezel": 56,
+  "nazwa": "ducato-14_BL_wheel_chrome_0",
+  "rodzic": "ducato-14_BL_wheel",
+  "siatka": 37,
+  "material": "chrome",
+  "trojkaty": 42,
+  "min": [
+   102.978,
+   32.041,
+   -149.354
+  ],
+  "max": [
+   103.199,
+   37.713,
+   -143.681
+  ]
+ },
+ {
+  "wezel": 57,
+  "nazwa": "ducato-14_BL_wheel_wheel_rubber_0",
+  "rodzic": "ducato-14_BL_wheel",
+  "siatka": 38,
+  "material": "wheel_rubber",
+  "trojkaty": 360,
+  "min": [
+   77.091,
+   -0.168,
+   -181.562
+  ],
+  "max": [
+   102.527,
+   69.922,
+   -111.473
+  ]
+ },
+ {
+  "wezel": 58,
+  "nazwa": "ducato-14_BL_wheel_brakes_0",
+  "rodzic": "ducato-14_BL_wheel",
+  "siatka": 39,
+  "material": "brakes",
+  "trojkaty": 24,
+  "min": [
+   89.818,
+   26.19,
+   -162.9
+  ],
+  "max": [
+   95.147,
+   43.431,
+   -156.891
+  ]
+ },
+ {
+  "wezel": 59,
+  "nazwa": "ducato-14_BL_wheel_metal_dark_0",
+  "rodzic": "ducato-14_BL_wheel",
+  "siatka": 40,
+  "material": "metal_dark",
+  "trojkaty": 128,
+  "min": [
+   91.556,
+   21.279,
+   -160.115
+  ],
+  "max": [
+   97.808,
+   48.475,
+   -132.92
+  ]
+ },
+ {
+  "wezel": 61,
+  "nazwa": "ducato-14_FL_wheel_metal_0",
+  "rodzic": "ducato-14_FL_wheel",
+  "siatka": 41,
+  "material": "metal",
+  "trojkaty": 1660,
+  "min": [
+   79.126,
+   12.968,
+   131.826
+  ],
+  "max": [
+   103.118,
+   56.786,
+   175.645
+  ]
+ },
+ {
+  "wezel": 62,
+  "nazwa": "ducato-14_FL_wheel_black_plastic_0",
+  "rodzic": "ducato-14_FL_wheel",
+  "siatka": 42,
+  "material": "black_plastic",
+  "trojkaty": 302,
+  "min": [
+   96.524,
+   16.893,
+   135.751
+  ],
+  "max": [
+   103.43,
+   52.861,
+   171.72
+  ]
+ },
+ {
+  "wezel": 63,
+  "nazwa": "ducato-14_FL_wheel_chrome_0",
+  "rodzic": "ducato-14_FL_wheel",
+  "siatka": 43,
+  "material": "chrome",
+  "trojkaty": 42,
+  "min": [
+   102.978,
+   32.041,
+   150.9
+  ],
+  "max": [
+   103.199,
+   37.713,
+   156.572
+  ]
+ },
+ {
+  "wezel": 64,
+  "nazwa": "ducato-14_FL_wheel_wheel_rubber_0",
+  "rodzic": "ducato-14_FL_wheel",
+  "siatka": 44,
+  "material": "wheel_rubber",
+  "trojkaty": 360,
+  "min": [
+   77.091,
+   -0.168,
+   118.691
+  ],
+  "max": [
+   102.527,
+   69.922,
+   188.78
+  ]
+ },
+ {
+  "wezel": 65,
+  "nazwa": "ducato-14_FL_wheel_brakes_0",
+  "rodzic": "ducato-14_FL_wheel",
+  "siatka": 45,
+  "material": "brakes",
+  "trojkaty": 24,
+  "min": [
+   89.818,
+   26.19,
+   137.354
+  ],
+  "max": [
+   95.147,
+   43.431,
+   143.363
+  ]
+ },
+ {
+  "wezel": 66,
+  "nazwa": "ducato-14_FL_wheel_metal_dark_0",
+  "rodzic": "ducato-14_FL_wheel",
+  "siatka": 46,
+  "material": "metal_dark",
+  "trojkaty": 128,
+  "min": [
+   91.556,
+   21.279,
+   140.138
+  ],
+  "max": [
+   97.808,
+   48.475,
+   167.334
+  ]
+ },
+ {
+  "wezel": 68,
+  "nazwa": "ducato-14_exterior_black_plastic_0",
+  "rodzic": "ducato-14_exterior",
+  "siatka": 47,
+  "material": "black_plastic",
+  "trojkaty": 8932,
+  "min": [
+   -124.564,
+   24.355,
+   -250.436
+  ],
+  "max": [
+   124.564,
+   215.605,
+   249.483
+  ]
+ },
+ {
+  "wezel": 69,
+  "nazwa": "ducato-14_exterior_varnish_0",
+  "rodzic": "ducato-14_exterior",
+  "siatka": 48,
+  "material": "varnish",
+  "trojkaty": 7100,
+  "min": [
+   -103.971,
+   33.19,
+   -245.522
+  ],
+  "max": [
+   103.971,
+   224.349,
+   233.554
+  ]
+ },
+ {
+  "wezel": 70,
+  "nazwa": "ducato-14_exterior_metal_0",
+  "rodzic": "ducato-14_exterior",
+  "siatka": 49,
+  "material": "metal",
+  "trojkaty": 572,
+  "min": [
+   -102.811,
+   29.672,
+   -213.445
+  ],
+  "max": [
+   87.666,
+   142.082,
+   245.297
+  ]
+ },
+ {
+  "wezel": 71,
+  "nazwa": "ducato-14_exterior_glass_0",
+  "rodzic": "ducato-14_exterior",
+  "siatka": 50,
+  "material": "glass",
+  "trojkaty": 794,
+  "min": [
+   -125.382,
+   35.765,
+   -244.557
+  ],
+  "max": [
+   125.382,
+   215.605,
+   229.368
+  ]
+ },
+ {
+  "wezel": 72,
+  "nazwa": "ducato-14_exterior_chrome_0",
+  "rodzic": "ducato-14_exterior",
+  "siatka": 51,
+  "material": "chrome",
+  "trojkaty": 1486,
+  "min": [
+   -125.094,
+   35.765,
+   -240.112
+  ],
+  "max": [
+   125.094,
+   150.283,
+   244.807
+  ]
+ },
+ {
+  "wezel": 73,
+  "nazwa": "ducato-14_exterior_mirror_left_0",
+  "rodzic": "ducato-14_exterior",
+  "siatka": 52,
+  "material": "mirror_left",
+  "trojkaty": 20,
+  "min": [
+   107.655,
+   128.242,
+   125.069
+  ],
+  "max": [
+   122.969,
+   160.979,
+   129.458
+  ]
+ },
+ {
+  "wezel": 74,
+  "nazwa": "ducato-14_exterior_mirror_right_0",
+  "rodzic": "ducato-14_exterior",
+  "siatka": 53,
+  "material": "mirror_right",
+  "trojkaty": 20,
+  "min": [
+   -122.969,
+   128.242,
+   125.069
+  ],
+  "max": [
+   -107.655,
+   160.979,
+   129.458
+  ]
+ }
+]

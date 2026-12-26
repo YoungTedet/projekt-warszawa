@@ -1,0 +1,259 @@
+{
+ "nr": 26,
+ "tytul": "2014 Fiat Ducato",
+ "autor": "razor24 (https://sketchfab.com/razor24)",
+ "link": "https://sketchfab.com/3d-models/2014-fiat-ducato-8a651ad182414bb0a8b6c6d8d5bd7c01",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "2014_fiat_ducato.glb",
+ "obrazy": [],
+ "tekstury": null,
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "brakelights_red",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9387814165991546
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "back_blinkers",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.188923,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9387814165991546
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "rearlights_white",
+   "pbrMetallicRoughness": {
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9387814165991546
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "chrome",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "black_plastic",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0141671,
+     0.0141671,
+     0.0141671,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8816666343029544
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "glass",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.672855,
+     0.760076,
+     0.8,
+     0.05659298780487805
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8117858460526206
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "blinker_lamps",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.188923,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9387814165991546
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "front_lamps",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.737674,
+     0.50572,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "sits_leather",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0240788,
+     0.0240788,
+     0.0240788,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "interior",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.249409,
+     0.171999,
+     0.122813,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8337071316474255
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "varnish",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.304926,
+     0.0157759,
+     0.0157759,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "panel",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0506771,
+     0.0506771,
+     0.0506771,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8337071316474255
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "metal",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "wheel_rubber",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0430873,
+     0.0430873,
+     0.0448159,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "brakes",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.069403,
+     0.069403,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "metal_dark",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.539162,
+     0.539162,
+     0.539162,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "mirror_left",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "mirror_right",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8239417257461427
+   }
+  }
+ ]
+}
