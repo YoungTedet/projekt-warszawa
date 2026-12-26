@@ -1,0 +1,331 @@
+{
+ "maluch": {
+  "nr": 1,
+  "tytul": "Polski Fiat (Fiat 126p)",
+  "autor": "Martin Trafas (https://sketchfab.com/Bexxie)",
+  "link": "https://sketchfab.com/3d-models/polski-fiat-fiat-126p-edc1b9d866484e048b4c54d917cca900",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 150711,
+  "czesci": 25,
+  "wymiary": [
+   1.53,
+   1.31,
+   3.02
+  ],
+  "przod": "+z",
+  "kola": [
+   "25:Fiat_126P_Rim",
+   "26:Fiat_126P_Tire",
+   "28:Fiat_126P_Rim",
+   "29:Fiat_126P_Tire",
+   "31:Fiat_126P_Rim",
+   "32:Fiat_126P_Tire",
+   "34:Fiat_126P_Rim",
+   "35:Fiat_126P_Tire"
+  ],
+  "szyby": [
+   "11:Fiat_126P_Windows",
+   "18:Fiat_126P_Headlight_Glass",
+   "19:Fiat_126P_Turnsignal_Glass"
+  ],
+  "lampy": [
+   "17:Fiat_126P_Brake_Lights",
+   "18:Fiat_126P_Headlight_Glass",
+   "20:Fiat_126P_Reflector_Headlight"
+  ],
+  "znaczki": [
+   "10:Fiat_126P_Fiat_Front_Emblem",
+   "13:Fiat_126P_Rear_Emblem",
+   "15:Fiat_126P_License_plate"
+  ]
+ },
+ "zuk": {
+  "nr": 2,
+  "tytul": "(FREE) Żuk 3D model",
+  "autor": "Karol Miklas (https://sketchfab.com/karolmiklas)",
+  "link": "https://sketchfab.com/3d-models/free-zuk-3d-model-bb4OJb5V4L0hgYjM3vtGvPB7ZMt",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 11771,
+  "czesci": 2,
+  "wymiary": [
+   0.63,
+   0.64,
+   1.35
+  ],
+  "przod": "+z",
+  "kola": [],
+  "szyby": [],
+  "lampy": [],
+  "znaczki": []
+ },
+ "lada": {
+  "nr": 5,
+  "tytul": "LADA 2107",
+  "autor": "tiunov.se (https://sketchfab.com/tiunov.se)",
+  "link": "https://sketchfab.com/3d-models/lada-2107-31201f80892b404a8e49c272490a664c",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 105171,
+  "czesci": 62,
+  "wymiary": [
+   1.99,
+   1.54,
+   4.56
+  ],
+  "przod": "-z",
+  "kola": [
+   "12:rezina",
+   "5:hrom",
+   "6:rezina",
+   "79:hrom",
+   "7:Wheel",
+   "80:rezina",
+   "81:Wheel",
+   "82:plastik",
+   "85:hrom",
+   "86:rezina",
+   "87:Wheel",
+   "88:plastik",
+   "8:plastik",
+   "91:hrom"
+  ],
+  "szyby": [
+   "13:steclo",
+   "30:steclo",
+   "37:steclo",
+   "59:steclo",
+   "63:steclo",
+   "70:steclo",
+   "76:steclo"
+  ],
+  "lampy": [
+   "16:povorotniki",
+   "18:stopari",
+   "20:svet",
+   "22:Fari"
+  ],
+  "znaczki": []
+ },
+ "logan": {
+  "nr": 8,
+  "tytul": "Dacia Logan Low Poly",
+  "autor": "Dan (https://sketchfab.com/solidmodelsproject)",
+  "link": "https://sketchfab.com/3d-models/dacia-logan-low-poly-aedc2d2f43fb40639d17b77f3f5c8d47",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 21897,
+  "czesci": 23,
+  "wymiary": [
+   4.09,
+   1.43,
+   1.83
+  ],
+  "przod": "+x",
+  "kola": [],
+  "szyby": [
+   "10:exterior_transparent",
+   "11:exterior_transparent",
+   "15:exterior_transparent",
+   "19:exterior_transparent",
+   "23:exterior_transparent",
+   "27:exterior_transparent",
+   "9:exterior_transparent"
+  ],
+  "lampy": [],
+  "znaczki": []
+ },
+ "octavia": {
+  "nr": 10,
+  "tytul": "low-poly Škoda Octavia RS 2020",
+  "autor": "D_U (https://sketchfab.com/DU1701)",
+  "link": "https://sketchfab.com/3d-models/low-poly-skoda-octavia-rs-2020-d567807ce57e415ba9a1ffdf07e0cf5b",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 16350,
+  "czesci": 27,
+  "wymiary": [
+   3.14,
+   0.98,
+   1.35
+  ],
+  "przod": "-x",
+  "kola": [],
+  "szyby": [],
+  "lampy": [],
+  "znaczki": []
+ },
+ "passat": {
+  "nr": 11,
+  "tytul": "low-poly Volkswagen Passat B8",
+  "autor": "D.U. (https://sketchfab.com/D.U.)",
+  "link": "https://sketchfab.com/3d-models/low-poly-volkswagen-passat-b8-de203c04b4da40c8beb9a460ffe3eb7e",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 12598,
+  "czesci": 17,
+  "wymiary": [
+   2.95,
+   0.92,
+   1.28
+  ],
+  "przod": "-x",
+  "kola": [],
+  "szyby": [],
+  "lampy": [],
+  "znaczki": []
+ },
+ "mazda": {
+  "nr": 15,
+  "tytul": "Free Mazda 6 Sedan 2011 AR/VR, LowPoly 3D Model",
+  "autor": "3D_Mill (https://sketchfab.com/3D_Mill)",
+  "link": "https://sketchfab.com/3d-models/free-mazda-6-sedan-2011-arvr-lowpoly-3d-model-5742c2b07f224d53916307cc1e0f9cc5",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 15496,
+  "czesci": 5,
+  "wymiary": [
+   4.79,
+   1.46,
+   2.02
+  ],
+  "przod": "-x",
+  "kola": [],
+  "szyby": [],
+  "lampy": [],
+  "znaczki": []
+ },
+ "milano": {
+  "nr": 18,
+  "tytul": "Milano '95 - Low poly model",
+  "autor": "Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky)",
+  "link": "https://sketchfab.com/3d-models/milano-95-low-poly-model-122a22d210234596ad23623588d0d166",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 18048,
+  "czesci": 30,
+  "wymiary": [
+   3.85,
+   1.44,
+   1.93
+  ],
+  "przod": "+x",
+  "kola": [
+   "41:UCB_BOTTOM",
+   "59:UCB_Interiors_2",
+   "74:RB1c_Tire_1k",
+   "77:RB1c_Tire_1k",
+   "80:RB1c_Tire_1k",
+   "83:RB1c_Tire_1k"
+  ],
+  "szyby": [
+   "17:UCB_Lights_and_Glass_Transperent",
+   "35:UCB_Lights_and_Glass_Transperent",
+   "38:UCB_Lights_and_Glass_Transperent",
+   "47:UCB_Lights_and_Glass_Transperent",
+   "50:UCB_Lights_and_Glass_Transperent",
+   "53:UCB_Lights_and_Glass_Transperent",
+   "56:UCB_Lights_and_Glass_Transperent",
+   "62:UCB_Lights_and_Glass",
+   "65:UCB_Lights_and_Glass",
+   "68:UCB_Lights_and_Glass",
+   "71:UCB_Lights_and_Glass"
+  ],
+  "lampy": [
+   "17:UCB_Lights_and_Glass_Transperent",
+   "35:UCB_Lights_and_Glass_Transperent",
+   "38:UCB_Lights_and_Glass_Transperent",
+   "47:UCB_Lights_and_Glass_Transperent",
+   "50:UCB_Lights_and_Glass_Transperent",
+   "53:UCB_Lights_and_Glass_Transperent",
+   "56:UCB_Lights_and_Glass_Transperent",
+   "62:UCB_Lights_and_Glass",
+   "65:UCB_Lights_and_Glass",
+   "68:UCB_Lights_and_Glass",
+   "71:UCB_Lights_and_Glass"
+  ],
+  "znaczki": [
+   "86:Numberplates_Misk_U",
+   "89:Carbadges_misc_U",
+   "92:Numberplates_Misk_U"
+  ]
+ },
+ "taxi": {
+  "nr": 25,
+  "tytul": "Taxi 2",
+  "autor": "solid3DDD (https://sketchfab.com/solid3ddd)",
+  "link": "https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 19916,
+  "czesci": 29,
+  "wymiary": [
+   2.09,
+   1.77,
+   4.67
+  ],
+  "przod": "-z",
+  "kola": [],
+  "szyby": [
+   "13:glass",
+   "17:glass",
+   "20:glass",
+   "27:glass",
+   "31:glass",
+   "44:taxiSignGlass"
+  ],
+  "lampy": [
+   "39:headlight",
+   "40:tailight"
+  ],
+  "znaczki": []
+ },
+ "zestaw": {
+  "nr": 28,
+  "tytul": "Generic passenger car pack",
+  "autor": "Comrade1280 (https://sketchfab.com/comrade1280)",
+  "link": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+  "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "trojkaty": 69312,
+  "czesci": 75,
+  "wymiary": [
+   19.27,
+   1.76,
+   19.27
+  ],
+  "przod": null,
+  "kola": [
+   "100:Wheel_6",
+   "101:Body_7",
+   "107:Wheel_6",
+   "108:Body_7",
+   "10:Wheel",
+   "110:Wheel_6",
+   "111:Body_7",
+   "113:Wheel_6",
+   "114:Body_7",
+   "120:Wheel_7",
+   "122:Wheel_7",
+   "124:Wheel_7",
+   "126:Wheel_7",
+   "20:Wheel_0"
+  ],
+  "szyby": [
+   "104:Glass_7",
+   "117:Glass_8",
+   "13:Glass",
+   "17:Glass_0",
+   "29:Glass_1",
+   "43:Glass_2",
+   "55:Glass_3",
+   "67:Glass_4",
+   "77:Glass_5",
+   "97:Glass_6"
+  ],
+  "lampy": [
+   "105:Optics_7",
+   "118:Optics_8",
+   "14:Optics",
+   "18:Optics_0",
+   "30:Optics_1",
+   "44:Optics_2",
+   "56:Optics_3",
+   "68:Optics_4",
+   "78:Optics_5",
+   "98:Optics_6"
+  ],
+  "znaczki": []
+ }
+}
