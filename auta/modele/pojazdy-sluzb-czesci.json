@@ -1,0 +1,128 @@
+[
+ {
+  "wezel": 2,
+  "nazwa": "Object_2",
+  "rodzic": "Maintenance vehicles.obj.cleaner.materialmerger.gles",
+  "siatka": 0,
+  "material": "vehicle1",
+  "trojkaty": 4678,
+  "min": [
+   -0.967,
+   0.0,
+   3.749
+  ],
+  "max": [
+   0.97,
+   2.484,
+   8.65
+  ]
+ },
+ {
+  "wezel": 3,
+  "nazwa": "Object_3",
+  "rodzic": "Maintenance vehicles.obj.cleaner.materialmerger.gles",
+  "siatka": 1,
+  "material": "vehicle2",
+  "trojkaty": 4498,
+  "min": [
+   -6.266,
+   -0.001,
+   0.958
+  ],
+  "max": [
+   -3.746,
+   2.283,
+   6.618
+  ]
+ },
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "Maintenance vehicles.obj.cleaner.materialmerger.gles",
+  "siatka": 2,
+  "material": "vehicle3",
+  "trojkaty": 0,
+  "min": [
+   4.518,
+   2.1,
+   5.89
+  ],
+  "max": [
+   4.518,
+   2.155,
+   5.89
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "Object_5",
+  "rodzic": "Maintenance vehicles.obj.cleaner.materialmerger.gles",
+  "siatka": 3,
+  "material": "vehicle3",
+  "trojkaty": 6142,
+  "min": [
+   3.928,
+   -0.002,
+   0.749
+  ],
+  "max": [
+   6.06,
+   2.723,
+   6.61
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "Maintenance vehicles.obj.cleaner.materialmerger.gles",
+  "siatka": 4,
+  "material": "vehicle4",
+  "trojkaty": 2624,
+  "min": [
+   -0.987,
+   -0.003,
+   -4.198
+  ],
+  "max": [
+   1.057,
+   2.38,
+   0.858
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "Maintenance vehicles.obj.cleaner.materialmerger.gles",
+  "siatka": 5,
+  "material": "vehicle5",
+  "trojkaty": 5548,
+  "min": [
+   -6.118,
+   0.0,
+   -7.887
+  ],
+  "max": [
+   -3.885,
+   2.655,
+   -1.1
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "Maintenance vehicles.obj.cleaner.materialmerger.gles",
+  "siatka": 6,
+  "material": "vehicle6",
+  "trojkaty": 6042,
+  "min": [
+   3.884,
+   -0.003,
+   -8.62
+  ],
+  "max": [
+   6.121,
+   2.604,
+   -2.166
+  ]
+ }
+]

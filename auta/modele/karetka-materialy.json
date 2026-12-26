@@ -1,0 +1,200 @@
+{
+ "nr": 81,
+ "tytul": "Ambulance",
+ "autor": "RCC Design (https://sketchfab.com/retrovalorem)",
+ "link": "https://sketchfab.com/3d-models/ambulance-1061168f9ec345db81cffb81c17f3649",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "ambulance.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 3,
+   "plik": "03.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  }
+ ],
+ "materialy": [
+  {
+   "alphaMode": "BLEND",
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      1.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     "diffuseTexture": {
+      "index": 0
+     },
+     "glossinessFactor": 0.0,
+     "specularFactor": [
+      0.001511811278582317,
+      0.001511811278582317,
+      0.001511811278582317
+     ]
+    }
+   },
+   "name": "BASE",
+   "normalTexture": {
+    "index": 1
+   }
+  },
+  {
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.59434,
+      0.59434,
+      0.59434,
+      1.0
+     ],
+     "diffuseTexture": {
+      "index": 2
+     },
+     "glossinessFactor": 1.0,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "Paint"
+  },
+  {
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "diffuseTexture": {
+      "index": 2
+     },
+     "glossinessFactor": 1.0,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "Lamps"
+  },
+  {
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.168627,
+      0.176471,
+      0.168627,
+      1.0
+     ],
+     "glossinessFactor": 0.0,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "01_-_Default"
+  },
+  {
+   "alphaMode": "BLEND",
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.79717,
+      0.79717,
+      0.79717,
+      0.180392
+     ],
+     "diffuseTexture": {
+      "index": 3
+     },
+     "glossinessFactor": 0.4,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "Glass"
+  },
+  {
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.773585,
+      0.773585,
+      0.773585,
+      1.0
+     ],
+     "diffuseTexture": {
+      "index": 2
+     },
+     "glossinessFactor": 0.4895198170731707,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "Plastic"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "nr": 56,
+ "tytul": "Smart Phone (School Project)",
+ "autor": "Ole Gunnar Isager (https://sketchfab.com/FrenchBaguette)",
+ "link": "https://sketchfab.com/3d-models/smart-phone-school-project-5134059a9eb844c1b106e4cb7eafd88c",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "smart_phone_school_project.glb",
+ "obrazy": [],
+ "tekstury": null,
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "MetalRim",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.714286,
+     0.714286,
+     0.714286,
+     1.0
+    ],
+    "roughnessFactor": 0.5200076219512195
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "PhoneGlass",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.00649351,
+     0.00649351,
+     0.00649351,
+     1.0
+    ],
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "typeBlinn1",
+   "pbrMetallicRoughness": {
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9207483816249483
+   }
+  }
+ ]
+}

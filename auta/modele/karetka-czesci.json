@@ -1,0 +1,218 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "BASE_0",
+  "siatka": 0,
+  "material": "BASE",
+  "trojkaty": 28,
+  "min": [
+   -5.6,
+   0.0,
+   -5.569
+  ],
+  "max": [
+   5.6,
+   0.0,
+   5.569
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "ambulance_1",
+  "siatka": 1,
+  "material": "Paint",
+  "trojkaty": 4486,
+  "min": [
+   -3.118,
+   0.331,
+   -0.974
+  ],
+  "max": [
+   3.351,
+   2.758,
+   1.127
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "blue_lamps_2",
+  "siatka": 2,
+  "material": "Lamps",
+  "trojkaty": 76,
+  "min": [
+   0.524,
+   2.742,
+   -0.595
+  ],
+  "max": [
+   0.828,
+   2.887,
+   0.749
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "Object_10",
+  "rodzic": "lamps_3",
+  "siatka": 3,
+  "material": "Lamps",
+  "trojkaty": 140,
+  "min": [
+   -3.106,
+   0.599,
+   -0.961
+  ],
+  "max": [
+   3.297,
+   1.281,
+   1.115
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "Object_12",
+  "rodzic": "lamps2_4",
+  "siatka": 4,
+  "material": "Lamps",
+  "trojkaty": 78,
+  "min": [
+   2.672,
+   0.599,
+   -0.964
+  ],
+  "max": [
+   3.231,
+   1.038,
+   1.118
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "Object_14",
+  "rodzic": "mirrors_5",
+  "siatka": 5,
+  "material": "01_-_Default",
+  "trojkaty": 20,
+  "min": [
+   2.436,
+   1.352,
+   -1.177
+  ],
+  "max": [
+   2.463,
+   1.638,
+   1.331
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "Object_16",
+  "rodzic": "Object001_6",
+  "siatka": 6,
+  "material": "Glass",
+  "trojkaty": 498,
+  "min": [
+   1.538,
+   1.384,
+   -0.904
+  ],
+  "max": [
+   2.712,
+   2.08,
+   1.057
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "Object_18",
+  "rodzic": "Plastic_7",
+  "siatka": 7,
+  "material": "Plastic",
+  "trojkaty": 3748,
+  "min": [
+   -3.187,
+   0.241,
+   -1.184
+  ],
+  "max": [
+   3.406,
+   2.903,
+   1.338
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "Object_20",
+  "rodzic": "wheel_fl_8",
+  "siatka": 8,
+  "material": "Plastic",
+  "trojkaty": 500,
+  "min": [
+   2.237,
+   0.007,
+   -0.983
+  ],
+  "max": [
+   2.952,
+   0.711,
+   -0.756
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "Object_22",
+  "rodzic": "wheel_fr_9",
+  "siatka": 9,
+  "material": "Plastic",
+  "trojkaty": 500,
+  "min": [
+   2.237,
+   0.007,
+   0.91
+  ],
+  "max": [
+   2.952,
+   0.711,
+   1.136
+  ]
+ },
+ {
+  "wezel": 24,
+  "nazwa": "Object_24",
+  "rodzic": "wheel_rl_10",
+  "siatka": 10,
+  "material": "Plastic",
+  "trojkaty": 792,
+  "min": [
+   -1.998,
+   0.007,
+   -1.057
+  ],
+  "max": [
+   -1.283,
+   0.711,
+   -0.606
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "Object_26",
+  "rodzic": "wheel_rr_11",
+  "siatka": 11,
+  "material": "Plastic",
+  "trojkaty": 792,
+  "min": [
+   -1.998,
+   0.007,
+   0.76
+  ],
+  "max": [
+   -1.283,
+   0.711,
+   1.21
+  ]
+ }
+]
