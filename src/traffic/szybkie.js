@@ -30,7 +30,7 @@ export class Szybkie {
       const q = e.point(s), D = Math.hypot(q.x - P.x, q.z - P.z); if (D < 110 || D > 420 || S.faded(q.x, q.z) > 0) continue; const w = this.pass(e, s); if (w.miss > 150 || w.at < 100) continue;
       if (S.seen(q.x, q.z) || S.seen(q.x - Math.cos(q.ang) * 6, q.z - Math.sin(q.ang) * 6)) continue; best.push({ e, s, at: w.at, k: w.miss + Math.abs(w.at - 230) * 0.25 });
     }
-    best.sort((a, b) => a.k - b.k); this.tries = (this.tries ?? 0) + 1; const wave = best.filter((b) => this.green(b.e, b.s, b.at + 90)); if (!wave.length && this.tries < 40) return false; // czeka na zielone, najdłużej minutę
+    best.sort((a, b) => a.k - b.k); this.tries = (this.tries ?? 0) + 1; const wave = best.filter((b) => this.green(b.e, b.s, b.at + 90)); if (!wave.length && this.tries < (this.only ? 8 : 40)) return false; // czeka na zielone, najdłużej minutę
     let i = this.only ? this.only - 1 : Math.floor(Math.random() * 3); if (!this.only && i === this.last) i = (i + 1) % 3; const c = this.cars[i];
     for (const b of (wave.length ? wave : best).slice(0, 24)) for (let n = 0; n < 2; n++) if (S.putCar(c, b.e, b.s / b.e.length)) { c.v = Math.min(18, Math.max(3, S.gap(c)[0] * 0.45)); this.on = c; this.last = i; this.tries = 0; this.age = 0; this.calm = 0; Object.assign(this.engine, { gear: 1, gas: 1, cut: 0, left: 0 }); return true; }
     return false;

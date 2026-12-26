@@ -163,3 +163,11 @@ Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
 - Nagrania CC BY-SA (tramwaje z Wiednia, Melbourne, Sydney), NC i ND.
 - Dźwięki przerobione z YouTube.
 - Patelnia (maciej janasik): na nagraniu gra cudza piosenka.
+
+## Silniki szybkich aut
+
+Pliki `silnik-*.mp3` i `strzal-*.mp3` składa `scripts/silniki.py`: fragmenty nagrań wyrównane do stałych obrotów, a do nich dopisane komputerowo wybuchy cylindrów i strzały z wydechu.
+
+- „2002 Honda F20C”, Tyler Riddle (Triddle), CC BY 3.0, https://commons.wikimedia.org/wiki/File:2002-Honda-F20C.ogg: wycięte fragmenty, zmieniona wysokość, zmieszane. Używane we wszystkich trzech autach.
+- „Racing car engine sound loops”, domasx2, CC0, https://opengameart.org/content/racing-car-engine-sound-loops: domieszka w obu BWM.
+- Nagrań prawdziwego BMW i Ferrari na wolnej licencji i bez konta nie znaleźliśmy.

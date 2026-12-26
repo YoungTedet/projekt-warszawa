@@ -185,7 +185,7 @@ else if (p.pet) p.pet.tall = a.tall;
       if (busy) a.eye = u < 0.15 ? (Math.random() - 0.5) * 0.5 : 0; else if (p.hold) a.eye = u < 0.4 ? 1 : u < 0.7 ? -1 : 0; else if (d < 7 && u < 0.35) a.at = 'gracz'; else if (mate && u < 0.6 && a.clip !== 'kid') a.at = 'para'; else if (a.clip === 'kid') { a.eye = (Math.random() - 0.5) * 1.8; a.eyeY = -0.25 * Math.random(); } else if (u < 0.75) { a.eye = 0; a.eyeY = 0.1 * Math.random(); } else a.eye = Math.random() < (a.look ?? 0.5) + 0.3 ? (Math.random() - 0.5) * (a.style === 'turysta' ? 2.2 : 1.7) : 0; if (a.style === 'turysta') a.eyeY = -0.22 * Math.random();
     }
     let want = a.eye, nod = a.eyeY; if (a.at === 'gracz') { const b = -wrap(Math.atan2(C.z - a.z, C.x - a.x) - a.ang); if (Math.abs(b) < 1.3) want = b; else a.at = null; } else if (a.at === 'para' && mate) { const b = -wrap(Math.atan2(mate.z - a.z, mate.x - a.x) - a.ang); want = clamp(b, -1, 1) * 0.8; nod = clamp((a.tall - mate.tall) * 0.9, -0.2, 0.35); }
-    if (p.v > 0.3) want -= clamp(p.turn * 0.22, -0.5, 0.5); gaze(a, want, nod + (a.slouch ?? 0), dt, p.v > 0.3 ? 0.14 : 0.3);
+    { const F = this.sport?.on; if (F && Math.abs(F.fx - p.x) < 45 && Math.abs(F.fz - p.z) < 45 && (p.seed * 7919) % 1 < 0.8) want = clamp(-wrap(Math.atan2(F.fz - p.z, F.fx - p.x) - p.ang), -1, 1); } /* głowy obracają się za rykiem */ if (p.v > 0.3) want -= clamp(p.turn * 0.22, -0.5, 0.5); gaze(a, want, nod + (a.slouch ?? 0), dt, p.v > 0.3 ? 0.14 : 0.3);
   }
   update() { this.pool.update(); }
 }

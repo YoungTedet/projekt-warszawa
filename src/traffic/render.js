@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Traffic, signalState, carBodies } from './traffic.js';
 import { buildBus, buildSolo, buildTram, buildSwing, buildOld, buildBikes } from './models.js';
 import { CarFleet, carLook } from '../world/cars.js';
+import { Spaliny } from './spaliny.js';
 import { pool, glaze, contactPool, flags } from '../world/vehicle.js';
 import { Crowd } from '../people/crowd.js';
 import { Idlers } from '../people/idlers.js';
@@ -21,8 +22,8 @@ export class TrafficView {
   static async make(rest, ...a) { const v = new TrafficView(); let t = performance.now(); for (const _ of v.build(...a)) if (performance.now() - t > 6) { await rest(); t = performance.now(); } return v; }
   *build(scene, city, collision) {
     const blocked = (x, z, y = 0) => collision.hits(x, z, y, 0.18, 1.7), wall = (x, z, r, y = 0) => collision.hits(x, z, y + 0.4, r, 1), graphs = yield* Traffic.graphs(city, blocked, wall);
-    this.sim = new Traffic(city, { blocked, wall, graphs }); this.sim.seen = (x, z) => this.visible(x, z, collision);
-    this.o = new THREE.Object3D(); this.group = new THREE.Group(); this.group.name = 'ruch'; yield;
+    this.sim = new Traffic(city, { blocked, wall, graphs }); this.sim.seen = (x, z) => this.visible(x, z, collision); this.hidden = (x, z) => { const C = this.crowd.pool.cam; return C.y < 14 && collision.hidden(C.x, C.z, x, z, C.y + 1.5); };
+    this.o = new THREE.Object3D(); this.group = new THREE.Group(); this.group.name = 'ruch'; this.fumes = new Spaliny(this.group); yield;
     const ahead = () => { if (this.sim.prepare()) setTimeout(ahead, 10); }; setTimeout(ahead, 300); // chodniki całego miasta, po trochu w tle
     // Auta korzystają z tego samego stada co zaparkowane; autobusy, tramwaje i rowery mają własne pule.
     const S = this.sim; this.buses = S.cars.filter((c) => c.kind.big); this.crew = new Crew(scene); this.fleet = new CarFleet(this.group, this.crew);
@@ -57,7 +58,7 @@ export class TrafficView {
   }
   pool(g, m, n, o) { const p = pool(g, m, n, o); p.matrixAutoUpdate = false; this.group.add(p); return p; }
   update(dt, player) {
-    const S = this.sim, o = this.o; S.update(Math.min(dt, 0.1), player); this.later.shift()?.(); // modele powstają po jednym na klatkę
+    const S = this.sim, o = this.o; S.update(Math.min(dt, 0.1), player); this.fumes.update(Math.min(dt, 0.1), S.sport); this.crowd.sport = S.sport; this.later.shift()?.(); // modele powstają po jednym na klatkę
     const px = player?.x ?? 0, py = player?.y ?? 0, pz = player?.z ?? 0; let b = 0; this.beam.visible = worldUniforms.uLamps.value > 0; this.under.count = 0;
     for (const f of this.fleet.cars) { const c = f.sim, h = c.kind.length / 2; f.x = c.fx - Math.cos(c.ang) * h; f.z = c.fz - Math.sin(c.ang) * h; f.a = c.ang; f.roll = c.roll; f.steer = c.steer; f.lit = 1 + c.brake; f.turn = c.turn; f.pitch = c.pitch; f.sway = c.sway; f.y = c.y; f.tilt = c.tilt; f.fade = c.fade; }
     this.crew.begin(); this.fleet.refresh(px, py, pz);
