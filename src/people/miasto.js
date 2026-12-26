@@ -69,18 +69,23 @@ function siatka(g, cap, U, klucz) {
 // Usta: rozwarcie z głośności nagrania, kształt zmienia się z sylabą, a w przerwach mówiący zamyka wargi. Uśmiech poszerza usta.
 function usta(C, o, nr, a) { const q = a.open ?? 0, s = Math.sin((a.row ?? 0) + (a.f ?? 0) + worldUniforms.uTime.value * 7); C[o] = nr; C[o + 1] = q; C[o + 2] = q * 0.6 * s + 0.4 * Math.max(0, a.smile ?? 0) * (1 - q); C[o + 3] = a.talk?.says && q < 0.1 ? 0.5 : 0; }
 
+// Trzy punkty stałych danych osoby: obraz skóry, spódnica, obraz oka; miejsce powieki; odcień skóry (zywe.js).
+const stala = (o) => new Float32Array([o.skora - 1, +!!o.dluga, (o.oko ?? 0) - 1, 0, ...o.powieka, 0, 0, ...(o.odcien ?? [1, 1, 1]), 0]);
+// Jeden format dla obrazów z przezroczystością i bez niej: BC7, a gdzie go nie ma, ASTC albo to, co wybierze three (różne formaty nie złożą się w tablicę i `tablicaKTX2` to zgłosi).
+function ktx(renderer, base) { const l = new KTX2Loader().setTranscoderPath(`${base}basis/`).detectSupport(renderer), W = l.workerConfig, jeden = ['bptcSupported', 'astcSupported'].find((k) => W[k]); if (jeden) for (const k in W) if (k.endsWith('Supported')) W[k] = k === jeden; return l; }
+
 export class Miasto {
-  constructor(pool) { this.pool = pool; this.on = false; this.gdzie = new Int16Array(OSOBY.length).fill(-1); this.miejsca = Array.from({ length: BLISKO }, () => ({ kto: -1, uzyte: -1, ile: 0 })); this.kolejka = new Map(); this.wToku = 0; this.zle = new Set(); this.licznik = [0, 0, 0, 0]; }
+  constructor(pool) { this.pool = pool; this.on = false; this.blisko = true; /* opcja grafiki „Ludzie z bliska” */ this.gdzie = new Int16Array(OSOBY.length).fill(-1); this.miejsca = Array.from({ length: BLISKO }, () => ({ kto: -1, uzyte: -1, ile: 0 })); this.kolejka = new Map(); this.wToku = 0; this.zle = new Set(); this.licznik = [0, 0, 0, 0]; }
   credits = { label: 'Mieszkańcy miasta', value: '', sub: '238 osób przygotował ChatGPT na zlecenie Tadeusza. Bazy ciał, twarzy i ubrań: MakeHuman (CC0). Teksty licencji: /miasto/licencje.txt' };
   async load({ renderer, camera, target, world = null, base = `${import.meta.env.BASE_URL}miasto/` }) {
     const porcje = (this.porcje = new Porcje(renderer)); this.renderer = renderer; this.base = base;
-    const loader = new KTX2Loader().setTranscoderPath(`${base}basis/`).detectSupport(renderer), W = loader.workerConfig; if (W.bptcSupported) for (const k in W) if (k.endsWith('Supported')) W[k] = k === 'bptcSupported'; // jeden format dla obrazów z przezroczystością i bez niej: BC7, a gdzie go nie ma, to, co wybierze three (`tablicaKTX2` zgłosi różnice)
+    const loader = ktx(renderer, base);
     const { buf, info, P } = await otworz(`${base}miasto.dat`); await porcje.krok(); this.info = info; const N = info.osoby.length; if (N !== OSOBY.length || info.osoby.some((o, i) => o.id !== OSOBY[i].id)) throw new Error('miasto.dat z innej wersji niż obsada-spis.js');
     const V = info.v, I = P.idx[1], g = new THREE.BufferGeometry(); this.V = V; this.I = I;
     for (const [nazwa, k, T, size, norm] of ATRYBUTY) { const a = new T((V + BLISKO * MAX_V) * size); await rozwin(buf, P[k], a.subarray(0, V * size), size, porcje); g.setAttribute(nazwa, new THREE.BufferAttribute(a, size, norm)); }
     const idx = new Uint32Array(I + BLISKO * MAX_I); await rozwin(buf, P.idx, idx.subarray(0, I), 1, porcje); this.zakres = [1, 2, 3].map((l) => info.osoby.map((o) => [o.poziomy[l][0] * 4, o.poziomy[l][1]]));
     for (const o of info.osoby) { let od = Infinity, k = 0; for (const l of [1, 2, 3]) { od = Math.min(od, o.poziomy[l][0]); k = Math.max(k, o.poziomy[l][0] + o.poziomy[l][1]); } for (let i = od; i < k; i++) idx[i] += o.v0; } g.setIndex(new THREE.BufferAttribute(idx, 1)); this.g = g; await porcje.krok(); // w pliku numery wierzchołków są liczone od początku osoby
-    const stale = new Float32Array(N * 3 * 4); info.osoby.forEach((o, i) => stale.set([o.skora - 1, +!!o.dluga, (o.oko ?? 0) - 1, 0, ...o.powieka, 0, 0, ...(o.odcien ?? [1, 1, 1]), 0], i * 12)); const tO = new THREE.DataTexture(stale, 3, N, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true;
+    const stale = new Float32Array(N * 12); info.osoby.forEach((o, i) => stale.set(stala(o), i * 12)); const tO = new THREE.DataTexture(stale, 3, N, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true;
     const obrazy = await tablicaKTX2(renderer, loader, Array.from({ length: info.obrazy }, (_, i) => `${base}t${i + 1}.ktx2`), { kolor: true, powtarzaj: true, porcje, naraz: 6 }); loader.dispose();
     const clips = clipTexture(), U = (this.U = { tBones: { value: clips }, uRows: { value: clips.image.height }, uCols: { value: clips.image.width / ROW }, tOsoby: { value: tO }, uUv: { value: info.uv }, tLudzie: { value: obrazy }, uLamps: worldUniforms.uLamps }), e = (this.mesh = siatka(g, CAP, U));
     const C = (this.cien = { s: new Int32Array(CAP), c: new Int32Array(CAP) }), zamien = () => { [e._multiDrawStarts, C.s] = [C.s, e._multiDrawStarts]; [e._multiDrawCounts, C.c] = [C.c, e._multiDrawCounts]; }; e.onBeforeShadow = zamien; e.onAfterShadow = zamien; // do cienia idą prostsze siatki
@@ -90,9 +95,9 @@ export class Miasto {
   begin() { this.mesh.n = 0; this.licznik.fill(0); this.klatka = (this.klatka ?? 0) + 1; }
   // Miejsce osoby w tej klatce albo null, gdy się nie mieści. Poziom zależy od odległości; najdokładniejszy tylko wtedy, gdy jest już wgrany.
   take(a, nr) {
-    const e = this.mesh; if (nr < 0 || e.n >= CAP) return null; const far = this.pool.far ?? 1, d = a.d / far; if (d < PO_PLIK) this.popros(nr, d); const m = d < PROGI[0] ? this.gdzie[nr] : -1, l = m >= 0 ? 0 : d < PROGI[1] ? 1 : d < PROGI[2] ? 2 : 3, k = e.n, C = this.cien, [cs, cc] = this.zakres[Math.min(3, l + 1) - 1][nr];
+    const e = this.mesh; if (nr < 0 || e.n >= CAP) return null; const far = this.pool.far ?? 1, d = a.d / far; if (d < PO_PLIK && this.blisko) this.popros(nr, d); const m = d < PROGI[0] && this.blisko ? this.gdzie[nr] : -1, l = m >= 0 ? 0 : d < PROGI[1] ? 1 : d < PROGI[2] ? 2 : 3, k = e.n, C = this.cien, [cs, cc] = this.zakres[Math.min(3, l + 1) - 1][nr];
     if (l === 0) { const M = this.miejsca[m]; M.uzyte = this.klatka; e._multiDrawStarts[k] = (this.I + m * MAX_I) * 4; e._multiDrawCounts[k] = M.ile; } else [e._multiDrawStarts[k], e._multiDrawCounts[k]] = this.zakres[l - 1][nr];
-    C.s[k] = cs; C.c[k] = cc; this.licznik[l]++; usta(e.kto, k * 4, nr + (a.who?.kid ? 1000 : 0), a); palceSetki(e.palce, k, a); zywe(e.oczy, e.wlosy, k, a, this.pool.dt, worldUniforms.uTime.value); return e;
+    C.s[k] = cs; C.c[k] = d > 75 && this.pool.cam.y < 12 ? 0 : cc; /* okno cieni przy graczu ma ±46 m */ this.licznik[l]++; usta(e.kto, k * 4, nr + (a.who?.kid ? 1000 : 0), a); palceSetki(e.palce, k, a); zywe(e.oczy, e.wlosy, k, a, this.pool.dt, worldUniforms.uTime.value); return e;
   }
   end() { const e = this.mesh; e._multiDrawCount = e.n; e.visible = e.n > 0; if (e.n) e.dane.needsUpdate = true; if (this.kolejka.size && this.wToku < 3) this.nastepny(); }
   // ---------- najdokładniejszy poziom ----------
@@ -110,27 +115,32 @@ export class Miasto {
   }
 }
 
-// Jedna osoba sterowana pozą z kodu (gracz): najdokładniejsza siatka na własnej teksturze kości. Ma to samo, czego rider.js i body.js oczekują od Solo: `mesh`, `data`, `tex`, `pose(P)`, `touchPoints`, `update(dt)`, `grip`.
-export async function solo(miasto, id) {
-  const nr = OSOBY.findIndex((o) => o.id === id), { buf, info, P } = await otworz(`${miasto.base}m/${id}.dat`), porcje = new Porcje(), g = new THREE.BufferGeometry(); for (const [nazwa, k, T, size, norm] of ATRYBUTY) g.setAttribute(nazwa, new THREE.BufferAttribute(await rozwin(buf, P[k], new T(info.v * size), size, porcje), size, norm)); g.setIndex(new THREE.BufferAttribute(await rozwin(buf, P.idx, new Uint32Array(P.idx[1]), 1, porcje), 1));
-  return new Osoba(miasto, nr, g);
+// Jedna osoba sterowana pozą z kodu (gracz): najdokładniejsza siatka, własna tekstura kości i tylko te obrazy, których używa, więc jest gotowa przed resztą miasta.
+// Ma to samo, czego rider.js i body.js oczekują od Solo: `mesh`, `data`, `tex`, `pose(P)`, `touchPoints`, `update(dt)`, `grip`. Bez `renderer` (testy w Node) zostaje sama siatka.
+export async function gracz(id, renderer = null, { base = `${import.meta.env?.BASE_URL ?? '/'}miasto/`, plik = null } = {}) {
+  const { buf, info, P } = plik ?? (await otworz(`${base}m/${id}.dat`)), porcje = new Porcje(renderer), g = new THREE.BufferGeometry(); for (const [nazwa, k, T, size, norm] of ATRYBUTY) g.setAttribute(nazwa, new THREE.BufferAttribute(await rozwin(buf, P[k], new T(info.v * size), size, porcje), size, norm)); g.setIndex(new THREE.BufferAttribute(await rozwin(buf, P.idx, new Uint32Array(P.idx[1]), 1, porcje), 1));
+  const o = info.osoba, M = g.attributes.aMeta.array, nowe = new Map(), numer = (w) => { if (!w) return 0; if (!nowe.has(w)) nowe.set(w, nowe.size + 1); return nowe.get(w); }; for (let i = 0; i < M.length; i += 4) { const w = numer(M[i] + 256 * (M[i + 1] >> 1)); M[i] = w; M[i + 1] = 0; }
+  const tO = new THREE.DataTexture(stala({ ...o, skora: numer(o.skora), oko: numer(o.oko) }), 3, 1, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true; let obrazy = null; if (renderer) { const loader = ktx(renderer, base); obrazy = await tablicaKTX2(renderer, loader, [...nowe.keys()].map((w) => `${base}t${w}.ktx2`), { kolor: true, powtarzaj: true, porcje, anizotropia: 8 }); loader.dispose(); }
+  return new Osoba(id, g, { tOsoby: { value: tO }, uUv: { value: info.uv }, tLudzie: { value: obrazy }, uLamps: worldUniforms.uLamps });
 }
 export class Osoba {
-  constructor(miasto, nr, g) {
-    this.miasto = miasto; this.nr = nr; this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); this.grip = [0, 0]; this.a = { row: 0, d: 1, ang: 0, speed: 0, turn: 0, nod: 0, tall: OSOBY[nr].skala }; const e = (this.mesh = siatka(g, 1, { ...miasto.U, tBones: { value: this.tex }, uRows: { value: 1 }, uCols: { value: 1 } }, 'ludzie'));
-    e.iB.array.set([0.5, 0.5, 0, this.a.tall]); e._multiDrawCounts[0] = g.index.count; e._multiDrawCount = 1; e.name = `gracz ${OSOBY[nr].id}`; this.touchPoints = punkty(g); const f = this; e.iFx = { array: new Float32Array(4), set needsUpdate(v) { const k = Math.floor(this.array[0] / 4); f.grip = k & 1 ? [1, 1] : k & 2 ? [0, 1] : [0, 0]; } }; this.update(0);
+  constructor(id, g, U) {
+    this.id = id; this.U = U; this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); this.grip = [0, 0]; this.coat = [0.02, 0.05]; this.a = { row: 0, d: 1, ang: 0, speed: 0, turn: 0, nod: 0, tall: OSOBY.find((o) => o.id === id).skala }; const e = (this.mesh = siatka(g, 1, { ...U, tBones: { value: this.tex }, uRows: { value: 1 }, uCols: { value: 1 } }));
+    e.iB.array.set([0.5, 0.5, 0, this.a.tall]); e._multiDrawCounts[0] = g.index.count; e._multiDrawCount = 1; e.name = `gracz ${id}`; this.touchPoints = punkty(g); const f = this; e.iFx = { array: new Float32Array(4), set needsUpdate(v) { const k = Math.floor(this.array[0] / 4); f.grip = k & 1 ? [1, 1] : k & 2 ? [0, 1] : [0, 0]; } }; this.update(0);
   }
   pose(P) { const j = solve(P, this.data), h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; return j; }
-  update(dt) { const e = this.mesh, a = this.a, t = worldUniforms.uTime.value, S = (a.palce ??= { v: new Float32Array(12).fill(0.35) }), k = 1 - Math.exp(-Math.max(0, dt) * 14); for (let i = 0; i < 12; i++) { const z = this.grip[i < 6 ? 0 : 1]; S.v[i] += ((z ? (i % 6 === 5 ? 0.25 : 0.85) : i % 6 === 5 ? 0.45 : 0.3) - S.v[i]) * k; } usta(e.kto, 0, this.nr, a); palceSetki(e.palce, 0, a); zywe(e.oczy, e.wlosy, 0, a, dt, t); e.dane.needsUpdate = true; }
-  blizniak() { return new Osoba(this.miasto, this.nr, this.mesh.geometry); }
+  update(dt) { const e = this.mesh, a = this.a, t = worldUniforms.uTime.value, S = (a.palce ??= { v: new Float32Array(12).fill(0.35) }), k = 1 - Math.exp(-Math.max(0, dt) * 14); for (let i = 0; i < 12; i++) { const z = this.grip[i < 6 ? 0 : 1]; S.v[i] += ((z ? (i % 6 === 5 ? 0.25 : 0.85) : i % 6 === 5 ? 0.45 : 0.3) - S.v[i]) * k; } usta(e.kto, 0, 0, a); palceSetki(e.palce, 0, a); zywe(e.oczy, e.wlosy, 0, a, dt, t); e.dane.needsUpdate = true; }
+  blizniak() { return new Osoba(this.id, this.mesh.geometry, this.U); } // druga siatka z tych samych buforów i obrazów
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.customDepthMaterial.dispose(); this.tex.dispose(); this.mesh.dane.dispose(); }
 }
+// Punkt ręki z siatki (ręce odwiedzione o KAT) przeniesiony do pozycji wyjściowej kości z rig.js (ręce opuszczone).
+export function opusc([x, y, z]) { const o = z > 0 ? 1 : -1, c = Math.cos(KAT), s = Math.sin(KAT), a = y - J.shoulderY, b = z - o * J.shoulderZ; return [x, a * c - b * o * s + J.shoulderY, a * o * s + b * c + o * J.shoulderZ]; }
 // Skrajne wierzchołki siatki w 26 kierunkach dla każdej kości: nimi ciało dotyka ziemi przy glebie. Wpis: punkt w pozycji wyjściowej (ręce opuszczone jak w rig.js), druga kość i jej waga; tak samo czyta je Rider.settle.
 export function punkty(g) {
-  const { position: p, aBone: b, aWeight: w } = g.attributes, D = [], by = Array.from({ length: 16 }, () => []), c = Math.cos(KAT), s = Math.sin(KAT); for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) D.push([x, y, z]);
+  const { position: p, aBone: b, aWeight: w } = g.attributes, D = [], by = Array.from({ length: 16 }, () => []); for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) D.push([x, y, z]);
   for (let i = 0; i < p.count; i++) {
     let k = 0, drugi = -1; for (let q = 1; q < 4; q++) if (w.getComponent(i, q) > w.getComponent(i, k)) k = q; for (let q = 0; q < 4; q++) if (q !== k && w.getComponent(i, q) > 0.02 && (drugi < 0 || w.getComponent(i, q) > w.getComponent(i, drugi))) drugi = q;
-    const kosc = b.getComponent(i, k), v = [p.getX(i) * 2, p.getY(i) * 2, p.getZ(i) * 2]; if (kosc > 3.5 && kosc < 9.5) { const o = kosc % 2 ? 1 : -1, y = v[1] - J.shoulderY, z = v[2] - o * J.shoulderZ; v[1] = y * c - z * o * s + J.shoulderY; v[2] = y * o * s + z * c + o * J.shoulderZ; }
+    const kosc = b.getComponent(i, k), q = [p.getX(i) * 2, p.getY(i) * 2, p.getZ(i) * 2], v = kosc > 3.5 && kosc < 9.5 ? opusc(q) : q;
     const wpis = [...v, drugi < 0 ? kosc : b.getComponent(i, drugi), drugi < 0 ? 0 : w.getComponent(i, drugi) / (w.getComponent(i, drugi) + w.getComponent(i, k))], L = by[kosc]; D.forEach((d, j) => { const u = d[0] * v[0] + d[1] * v[1] + d[2] * v[2]; if (!L[j] || u > L[j][0]) L[j] = [u, wpis]; });
   }
   return by.map((l) => [...new Set(l.filter(Boolean).map((q) => q[1]))]);

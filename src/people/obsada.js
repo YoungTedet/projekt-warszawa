@@ -11,6 +11,7 @@ export const RZECZY = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can,
 const DODATKI = { hat: 'kapelusz', cap: 'czapka', sun: 'przeciwsloneczne', glasses: 'okulary', phones: 'sluchawki', backpack: 'plecak', tote: 'torba', cross: 'ukos', hood: 'kaptur' }; // slot z wardrobe.js → nazwa w `ma` obsady
 // Osoby stałe: miejsce na patelni albo imię w scence → ID. Kto ma własne imię w paczce, gra pod nim.
 export const STALI = { mowca: 'G01', grazynka: 'H07', kwiaciarka: 'H08', grajek: 'G04', 'bulki': 'H02', Kinga: 'A02', Halina: 'H03', Ola: 'B04', Dziadek: 'G02', skater1: 'A12', skater2: 'C06', skater3: 'B03', skater5: 'A11', skater6: 'B04', skater7: 'B09', skater8: 'B11' };
+export const GRACZ = 'A11'; // postać gracza, na desce i pieszo: Irek z własną deską
 // „Typy z miasta” (typy.js) → style i osoby, które do nich pasują.
 const TYP = { 1: ['trening'], 2: ['trening'], 3: ['ulica', 'B09', 'C03'], 4: ['klasyka', 'C02'], 5: ['lato', 'weekend'], 6: ['weekend', 'miasto'], 7: ['klasyka', 'biuro'], 8: ['ulica', 'lato', 'B10'], 9: ['ulica', 'lato'], 10: ['ulica', 'warstwy'] };
 const MLODY = 0.4, STARY = 0.72, SIEDZI = /sit|lotus|hug|lie|drive|^car|lap/i;

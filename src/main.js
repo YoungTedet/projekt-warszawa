@@ -1,5 +1,6 @@
 import { loadReady } from './world/gotowe.js';
 import * as THREE from 'three';
+import { GRACZ } from './people/obsada.js';
 import { nagrania } from './people/human.js';
 import { wczytajPalce } from './people/palce.js';
 import { loadCity } from './data/load.js';
@@ -112,7 +113,7 @@ function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
 
 // Widok z adresu: ?x=&z=&y=&yaw=&pitch=&pora=day|golden|night. Przydaje się do zrzutów i zgłaszania błędów.
 const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
-const loki = q.get('skater') === 'stary' ? null : import('./skate/wyglad.js').then((m) => m.wyglad('loki')); loki?.catch(() => {}); // plik skatera pobiera się od razu, zanim powstanie pierwsza klatka
+const loki = import('./people/miasto.js').then((m) => m.gracz(GRACZ, renderer)); loki.catch(() => {}); // postać gracza pobiera się od razu, zanim powstanie pierwsza klatka
 stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem(stride)]);
 skate.menu.extend('Ustawienia', () => sound.settings()); // suwaki głośności: src/audio/mixer.js
 let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (captions ? captions.items() : [])); // głosy: docs/glosy.md
@@ -177,8 +178,8 @@ if (mover.y < -0.6) world.open(world.decorate(mover.x > -40 ? 'wschod' : 'zachod
 const stats = { interactive: performance.now(), complete: 0 };
 renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
 // Właściwy skater wchodzi do gry, gdy tylko karta jest gotowa, obok wczytywania miasta. Postać zastępcza pokazuje się dopiero, gdy nie zdąży w 4 s od pierwszej klatki albo gdy pliku nie ma.
-if (loki) { skate.rider.turn.visible = false; setTimeout(() => { skate.rider.turn.visible = true; }, 4000); }
-if (loki) loki.then(async () => { const [f, { Porcje, wgrajSiatke }, { compile }] = await Promise.all([loki, import('./world/porcje.js'), import('./world/shaders.js')]), cel = post.enabled ? post.main : null, porcje = new Porcje(renderer); for (const u of Object.values(f.uniforms)) if (u.value?.isTexture) { renderer.initTexture(u.value); await porcje.krok(Infinity); } await wgrajSiatke(renderer, f.mesh.geometry, porcje); await compile(renderer, [f.mesh], camera, scene, cel); await world.prime(renderer, camera, cel, 4, [f.mesh]); skate.rider.wear(f); body.wear(f.blizniak(), f.blizniak()); skate.rider.turn.visible = true; performance.mark('skater'); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => { skate.rider.turn.visible = true; console.warn('Wygląd skatera:', e.message); });
+skate.rider.turn.visible = false; // postaci nie widać, dopóki się nie wczyta
+loki.then(async () => { const [f, { Porcje, wgrajSiatke }, { compile }] = await Promise.all([loki, import('./world/porcje.js'), import('./world/shaders.js')]), cel = post.enabled ? post.main : null, porcje = new Porcje(renderer); await wgrajSiatke(renderer, f.mesh.geometry, porcje); await compile(renderer, [f.mesh], camera, scene, cel); await world.prime(renderer, camera, cel, 4, [f.mesh]); skate.rider.wear(f); body.wear(f.blizniak(), f.blizniak()); skate.rider.turn.visible = true; performance.mark('skater'); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => console.warn('Postać gracza:', e.message));
 world.stream().then(async () => {
   const rest = () => new Promise((r) => setTimeout(r, 0)); // oddaje wątek między krokami, bo gracz może już chodzić
   streets = new StreetIndex(city); await rest();
@@ -189,7 +190,7 @@ world.stream().then(async () => {
   await rest();
   underground.keep(traffic.crowd.pool.sets); await underground.build(rest);
   // Mieszkańcy (238 osób) wczytują się porcjami od razu po ruchu ulicznym; do tego czasu ulice są puste, bo dawnych postaci już nie ma.
-  import('./people/miasto.js').then(({ Miasto }) => new Miasto(traffic.crowd.pool).load({ renderer, camera, target: post.enabled ? post.main : null, world })).then((n) => { traffic.crowd.pool.miasto = parts.ludzie = n; stats.ludzie = performance.now(); skate.menu.extend('Ustawienia', () => [n.credits]); if (import.meta.env.DEV) window.__app.ludzie = n; }).catch((e) => console.warn('Mieszkańcy:', e.message));
+  import('./people/miasto.js').then(({ Miasto }) => new Miasto(traffic.crowd.pool).load({ renderer, camera, target: post.enabled ? post.main : null, world })).then((n) => { traffic.crowd.pool.miasto = parts.ludzie = n; n.blisko = !!graphics.get('skin'); stats.ludzie = performance.now(); skate.menu.extend('Ustawienia', () => [n.credits]); if (import.meta.env.DEV) window.__app.ludzie = n; }).catch((e) => console.warn('Mieszkańcy:', e.message));
   // Głosy dochodzą po starcie; bez nagrań (bare) rozmowy idą na samych dymkach. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.
   const trial = import.meta.env.DEV && new URLSearchParams(location.search).get('glosy') === 'proba';
   (trial ? import('./audio/proba.js') : import('./audio/pliki.js')).then(async ({ URLS, get }) => {

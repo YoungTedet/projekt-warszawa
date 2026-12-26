@@ -1,5 +1,5 @@
 // Płynność i fizyczność animacji: postać i deska liczone w Node, bez rysowania. Mierzy skoki między klatkami, stopy na desce, przenikanie i odbicia lustrzane.
-// `node scripts/ride-test.mjs <folder ze starym src>` mierzy starszą wersję tym samym miernikiem.
+// `node scripts/ride-test.mjs <folder z innym src>` mierzy inną wersję fizyki tym samym miernikiem i na tej samej siatce.
 import * as THREE from 'three';
 import { pathToFileURL } from 'node:url';
 import { CollisionWorld } from '../src/player/collision.js';
@@ -7,18 +7,14 @@ import { propSolid, propEdges, PROP } from '../src/data/props.js';
 import { skinCheck } from './skora.mjs';
 import { Kerbs } from '../src/skate/kerbs.js';
 import { zagrodaSolids, toWorld, FRAME } from '../src/skate/zagroda.js';
-// Ten sam test na siatce, którą widać w grze (public/skaterzy); SKATER=stary mierzy postać startową.
-const { readFileSync } = await import('node:fs'), nowa = process.env.SKATER !== 'stary' && await import(new URL('../src/skate/wyglad.js', import.meta.url)), plik = nowa && readFileSync(new URL('../public/skaterzy/loki.bin', import.meta.url));
-let szpara = [0, '', 0], ile = 0; // największa odległość brzegu spodni od paska we wszystkich klatkach testu
-const ubierz = (r) => { if (!nowa) return r; const f = new nowa.Skater(nowa.unpack(plik.buffer.slice(plik.byteOffset, plik.byteOffset + plik.byteLength))); r.wear(f);
-  const g = f.mesh.geometry.attributes, at = (D, i) => { const p = [g.position.getX(i), g.position.getY(i), g.position.getZ(i)], q = [0, 0, 0]; let s = 0; for (let j = 0; j < 4; j++) { const w = g.aWeight.getComponent(i, j), o = g.aBone.getComponent(i, j) * 12; s += w; for (let k = 0; k < 3; k++) q[k] += w * (D[o + k * 4] * p[0] + D[o + k * 4 + 1] * p[1] + D[o + k * 4 + 2] * p[2] + D[o + k * 4 + 3]); } return q.map((v) => v / s); }, rest = f.info.pas.map(([a, b]) => Math.hypot(g.position.getX(a) - g.position.getX(b), g.position.getY(a) - g.position.getY(b), g.position.getZ(a) - g.position.getZ(b)));
-  const u = r.update.bind(r); r.update = (s, dt) => { u(s, dt); if (s.state === 'off' || !Number.isFinite(f.data[3])) return; ile++; f.info.pas.forEach(([a, b], k) => { const A = at(f.data, a), B = at(f.data, b), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]) - rest[k]; if (d > szpara[0]) szpara = [d, s.state + (s.flip ? ' ' + s.flip.type : ''), s.clock ?? 0]; }); }; return r; };
-process.on('exit', () => { if (nowa) console.log(`${szpara[0] < 0.01 && ile > 1000 ? 'OK  ' : 'BŁĄD'} pas: spodnie nie odchodzą od paska: najwyżej ${(szpara[0] * 100).toFixed(2)} cm (${szpara[1]}, ${szpara[2].toFixed(2)} s) w ${ile} klatkach`); });
+// Siatka postaci gracza ta sama, którą widać w grze (public/miasto/m).
+import { gracz } from '../src/people/miasto.js';
+import { GRACZ } from '../src/people/obsada.js';
+import { plik } from './osoba.mjs';
+const wzor = await gracz(GRACZ, null, { plik: plik(`m/${GRACZ}.dat`) }), ubierz = (r) => { r.wear(wzor.blizniak()); return r; };
 
 const base = process.argv[2] ? pathToFileURL(`${process.argv[2]}/`).href : new URL('../src/', import.meta.url).href;
-const { Rider, touchPoints: skrajne } = await import(`${base}skate/rider.js`), { Skater, LEVELS } = await import(`${base}skate/skater.js`), { FLIPS } = await import(`${base}skate/tricks.js`), { solve, app } = await import(`${base}people/rig.js`), { grindPose } = await import(`${base}skate/pose.js`).catch(() => ({}));
-// Nowa siatka niesie własne skrajne punkty (pakuj.py), te same, na których postać kładzie się w grze.
-const touchPoints = (m) => m.geometry.attributes.aMeta ? nowa.unpack(plik.buffer.slice(plik.byteOffset, plik.byteOffset + plik.byteLength)).info.points : skrajne(m);
+const { Rider } = await import(`${base}skate/rider.js`), { Skater, LEVELS } = await import(`${base}skate/skater.js`), { FLIPS } = await import(`${base}skate/tricks.js`), { solve, app } = await import(`${base}people/rig.js`), { grindPose } = await import(`${base}skate/pose.js`).catch(() => ({}));
 const DT = 1 / 60, DEG = Math.PI / 180, clamp1 = (v) => Math.max(-1, Math.min(1, v)), none = { fwd: 0, back: 0, side: 0, crouch: 0, gest: true }, V = (...a) => new THREE.Vector3(...a);
 const HALF = new THREE.Quaternion(0, 1, 0, 0); let failed = 0; const ok = (name, good, info = '') => { if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ${name}${info !== '' ? `: ${info}` : ''}`); };
 const BONEP = { biodra: [0, [0, 0.92, 0]], klatka: [2, [0, 1.3, 0]], głowa: [3, [0, 1.62, 0]], 'łokieć L': [6, [0, 1.125, -0.172]], 'łokieć P': [7, [0, 1.125, 0.172]], 'kolano L': [12, [0, 0.495, -0.088]], 'kolano P': [13, [0, 0.495, 0.088]], 'dłoń L': [8, [0, 0.875, -0.172]], 'dłoń P': [9, [0, 0.875, 0.172]] }; // punkty ciała w pozycji wyjściowej
@@ -186,7 +182,7 @@ for (const [reason, variant] of [['Krawężnik', 'bark'], ['Krawężnik', 'bok']
   const top = (vin) => Math.max(...Array.from({ length: 30 }, (_, i) => grindPose(3, { time: i * DT, vin }).c)); ok('ślizg: szybsze opadanie = głębsze ugięcie na wejściu', top(4) > top(1) + 0.15, `${top(1).toFixed(2)} → ${top(4).toFixed(2)}`); }
 // Gleba z wysokości: nogi od razu się składają (nie ma stania na prostych nogach ani spokojnego odbiegnięcia), a ciało dłużej leży i nie wchodzi w ziemię ani w koszulkę.
 for (const [h, turned] of [[3.5, 80], [5, 80], [6.5, 0]]) { let deep = 0, at = '', low = 9, high = 0, crash = 0, late = 9, jump = 0, lie = 9; const kinds = new Set();
-  for (const goofy of [false, true]) for (const v of [1.5, 4.5, 8]) { let chk = null, pts = null, went = false; const { F } = play({ flick: null, v, goofy, time: 4.4, plan: (s, t) => { if (t > 0.3 && !went) { went = true; s.y = h; s.startAir(); s.popY = s.peak = h; s.vy = 0; } if (s.state === 'air') s.body = turned * DEG; return {}; }, each: (D, s, g) => { if (s.state !== 'bail') return; kinds.add(s.fall.kind); const q = (chk ??= skinCheck(g))(D).wejście; if (q > deep) { deep = q; at = `${s.bailT.toFixed(2)} s, ${v} m/s${goofy ? ', goofy' : ''}`; } let m = 9; (pts ??= touchPoints({ geometry: g })).forEach((l, k) => { const up = (b, x, y, z) => D[b * 12 + 4] * x + D[b * 12 + 5] * y + D[b * 12 + 6] * z + D[b * 12 + 7]; for (const [x, y, z, k2, w] of l) m = Math.min(m, (1 - w) * up(k, x, y, z) + (w ? w * up(k2, x, y, z) : 0)); }); low = Math.min(low, m); if (s.bailT > 0.45 && s.bailT < 1) high = Math.max(high, m); } });
+  for (const goofy of [false, true]) for (const v of [1.5, 4.5, 8]) { let chk = null, pts = null, went = false; const { F } = play({ flick: null, v, goofy, time: 4.4, plan: (s, t) => { if (t > 0.3 && !went) { went = true; s.y = h; s.startAir(); s.popY = s.peak = h; s.vy = 0; } if (s.state === 'air') s.body = turned * DEG; return {}; }, each: (D, s, g) => { if (s.state !== 'bail') return; kinds.add(s.fall.kind); const q = (chk ??= skinCheck(g))(D).wejście; if (q > deep) { deep = q; at = `${s.bailT.toFixed(2)} s, ${v} m/s${goofy ? ', goofy' : ''}`; } let m = 9; (pts ??= wzor.touchPoints).forEach((l, k) => { const up = (b, x, y, z) => D[b * 12 + 4] * x + D[b * 12 + 5] * y + D[b * 12 + 6] * z + D[b * 12 + 7]; for (const [x, y, z, k2, w] of l) m = Math.min(m, (1 - w) * up(k, x, y, z) + (w ? w * up(k2, x, y, z) : 0)); }); low = Math.min(low, m); if (s.bailT > 0.45 && s.bailT < 1) high = Math.max(high, m); } });
     const B = F.filter((f) => f.state === 'bail'); crash = Math.max(crash, B.find((f) => f.bailT > 0.2).hip.y); lie = Math.min(lie, B.filter((f) => f.hip.y < 0.35).length / 60); jump = Math.max(jump, ...B.slice(2).map((f, i) => Math.abs(f.hip.y - B[i + 1].hip.y))); }
   const n = `gleba z ${h} m`; ok(`${n}: nogi składają się od razu`, crash < 0.55 && !kinds.has('zbieg') && lie > 0.7, `po 0,2 s biodra najwyżej ${cm(crash)} cm, leży co najmniej ${lie.toFixed(2)} s`); ok(`${n}: siatka na ziemi, bez skoków`, low > -0.035 && high < 0.04 && jump < 0.12, `najniżej ${cm(low)}, unosi się najwyżej ${cm(high)}, biodra ${cm(jump)} cm/kl.`); ok(`${n}: ręka nie przebija koszulki`, deep < 0.025, `${cm(deep)} cm (${at || 'nigdzie'})`); }
 // Zjazd z krawężnika: gdy deska opada, nogi prostują się za nią, a po dotknięciu jezdni uginają. Ciało nie jedzie sztywno razem z blatem.
