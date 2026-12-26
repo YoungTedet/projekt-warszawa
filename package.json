@@ -15,6 +15,7 @@
     "test:shadery": "node scripts/shader-test.mjs",
     "test:graffiti": "node scripts/graffiti-test.mjs",
     "data:graffiti": "node scripts/graffiti/rozmiesc.mjs",
+    "test:szybkie": "node scripts/szybkie-test.mjs 15",
     "test:zejscie": "node scripts/zejscie-test.mjs",
     "test:odskok": "node scripts/typy-odskok-test.mjs",
     "test:patelnia": "node scripts/patelnia-test.mjs",

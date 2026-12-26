@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial, ramp, pool, glaze, contactPool, flags, firm, FIRMS } from './vehicle.js';
 import { carCrew } from '../people/crew.js';
 import { sees } from './view.js';
+import { SPORT } from './szybkie.js';
 
 // Samochody: osiem typów nadwozi, wspólnych dla aut zaparkowanych i jadących. Taksówka to nie typ, tylko flaga (`taxi`). Zarysy wymyślone, proporcje jak w prawdziwych klasach aut.
 // prof: linia boczna [x, y] od dołu tyłu do dołu przodu; plan: połowa szerokości; belt: dolna krawędź okien.
@@ -58,6 +59,7 @@ for (const id of ['hatch', 'kombi', 'sedan', 'suv', 'mini', 'kompakt']) { const 
   S.prof = S.prof.map(([x, y]) => [y > 0.8 ? x - back * ramp(0, 0.5, x) * (1 - ramp(a + 0.1, e - 0.35, x)) : x, f(y) + (y > 0.6 ? 0.05 * ramp(a, a + 0.4, x) * (1 - ramp(e - 0.22, e - 0.03, x)) : 0)]);
   S.glass.front -= back; S.doors[0] -= back; S.cab.front -= back; S.belt = S.belt.map(([x, y]) => [x, y + 0.055 * ramp(0.6, 0.85, y) + 0.03 * ramp(a, a + 0.4, x)]); S.back = [S.back[0] + 0.035, f(S.back[1])]; S.H = f(S.H); S.r += 0.02; S.arch += 0.014; S.scoop = 0.026; S.flare = 0.024;
   S.side = [[0, 0.9], [0.1, 0.955], [0.3, 0.982], [0.55, 0.986], [0.69, 0.99], [0.755, 1.002], [0.80, 0.984], [0.9, 0.967], [1, 0.945]]; } // ostra krawędź pod oknami
+Object.assign(TYPES, SPORT); // trzy szybkie auta mają własne proporcje, bez poprawek powyżej
 const ROWS = [0, 0.05, 0.12, 0.2, 0.28, 0.36, 0.45, 0.55, 0.65, 0.71, 0.755, 0.79, 0.84, 0.92];
 TYPES.suv.duo = 1.12; for (const t of ['kompakt', 'kombi', 'sedan']) TYPES[t].cab_ = true; // cab_: bywa taksówką
 export const CAR_TYPES = ['mini', 'hatch', 'kompakt', 'kombi', 'sedan', 'suv', 'combo', 'van'];
@@ -71,7 +73,7 @@ export const PAINTS = [['#eceded', 25], ['#17181a', 16], ['#6a6e72', 13], ['#b3b
 const VANS = ['#eceded', '#eceded', '#eceded', '#eceded', '#b3b7ba', '#3b3f43', '#1f3354'].map((c) => new THREE.Color(c)), FIRM_PAINT = FIRMS.map((f) => new THREE.Color(f[4]));
 // Auto z liczby losowej: typ, lakier, numer, rozmiar w obrębie klasy, taksówka. Wspólne dla zaparkowanych i jadących (render.js).
 export function carLook(type, k, seed) {
-  const van = TYPES[type].van, f = van ? firm(seed) : -1; return { type, seed, color: f >= 0 ? FIRM_PAINT[f] : van ? VANS[k % VANS.length] : PAINTS[k % PAINTS.length], size: type === 'suv' ? 0.95 + (seed % 7) * 0.016 : van ? 1 : 0.98 + (seed % 5) * 0.01 };
+  if (TYPES[type].color) return { type, seed: 40, color: new THREE.Color(TYPES[type].color), size: 1 }; const van = TYPES[type].van, f = van ? firm(seed) : -1; return { type, seed, color: f >= 0 ? FIRM_PAINT[f] : van ? VANS[k % VANS.length] : PAINTS[k % PAINTS.length], size: type === 'suv' ? 0.95 + (seed % 7) * 0.016 : van ? 1 : 0.98 + (seed % 5) * 0.01 };
 }
 
 // ---------- rysunek nadwozia ----------
@@ -100,14 +102,14 @@ function paintSkin(S, sh) {
   if (S.van) { // drzwi przesuwne z szyną, ściana ładunkowa z przetłoczeniem
     k.gap('S', [[dB, S.H - 0.2], [dC, S.H - 0.2], [dC, sill], [dB, sill]].map(([x, y]) => [x, y, 0])); side([[dC, S.H * 0.5], [-S.L * 0.425, S.H * 0.5]], 'dark', INK, { open: true, line: 0.03 });
     for (const [a, b] of [[dB - 0.12, dC + 0.12], [dC - 0.14, 0.2 - S.L / 2]]) for (const y of [1.36, S.H - 0.34]) side([[a, y], [b, y]], 'paint', 'rgba(0,0,0,.16)', { open: true, line: 0.02 }); side([[dC - 0.14, 1.36], [dC - 0.14, S.H - 0.34]], 'paint', 'rgba(0,0,0,.14)', { open: true, line: 0.02 });
-  } else { const arc = []; for (let a = 0.18; a < 1.25; a += 0.15) arc.push([rear + Math.cos(a) * arcR, S.r + Math.sin(a) * arcR]); k.gap('S', [[dB, sill + 0.05], [dB - 0.05, sill], [rear + arcR + 0.02, sill], ...arc, [dC + 0.02, 0.86], [dC - 0.01, bt(dC)]].map(([x, y]) => [x, y, 0])); }
+  } else if (!S.coupe) { const arc = []; for (let a = 0.18; a < 1.25; a += 0.15) arc.push([rear + Math.cos(a) * arcR, S.r + Math.sin(a) * arcR]); k.gap('S', [[dB, sill + 0.05], [dB - 0.05, sill], [rear + arcR + 0.02, sill], ...arc, [dC + 0.02, 0.86], [dC - 0.01, bt(dC)]].map(([x, y]) => [x, y, 0])); }
   k.gap('S', [[S.wheels[1] + S.arch * 0.8, S.r + S.arch * 0.72], [S.wheels[1] + 0.5, S.clad ? 0.72 : 0.62], [S.L / 2 - 0.25, S.head[0][1] - 0.02]].map(([x, y]) => [x, y, 0])); // błotnik i zderzak
   k.gap('S', [[rear - S.arch * 0.75, S.r + S.arch * 0.76], [rear - 0.52, 0.68], [-S.L / 2 + 0.05, 0.7]].map(([x, y]) => [x, y, 0]));
   side([[-S.L / 2, S.yb - 0.1], [S.L / 2, S.yb - 0.1], [S.L / 2, S.yb + 0.055], [-S.L / 2, S.yb + 0.055]], 'dark', '#101112');
   { const y = S.yb + (S.van ? 0.26 : 0.16), a = rear - S.arch, b = S.wheels[1] + S.arch; side([[-S.L / 2, y], [a, S.yb + 0.09], [a, S.yb - 0.1], [-S.L / 2, S.yb - 0.1]], 'dark', '#121314'); side([[S.L / 2, S.yb + 0.09], [b, S.yb + 0.07], [b, S.yb - 0.1], [S.L / 2, S.yb - 0.1]], 'dark', '#121314'); }
   if (S.clad) for (const x of S.wheels) k.run('S', 'dark', (g, m) => { const [a, b] = k.px('S', [x, S.r, 0]); g.fillStyle = m ?? '#17181a'; g.beginPath(); g.ellipse(a, b, (S.arch + 0.055) * k.v.S[2] / S.L, (S.arch + 0.055) * k.scale('S'), 0, 0, 7); g.fill(); });
   if (S.clad) side([[rear, S.yb], [S.wheels[1], S.yb], [S.wheels[1], S.yb + 0.15], [rear, S.yb + 0.15]], 'dark', '#17181a');
-  for (const x of [dB + 0.17, ...(S.van ? [dB - 0.16] : [dC + 0.2])]) { const y = (S.van ? 1.02 : sh.beltAt(x) - 0.105); side([[x - 0.07, y - 0.034], [x + 0.07, y - 0.034], [x + 0.07, y + 0.026], [x - 0.07, y + 0.026]], 'paint', 'rgba(0,0,0,.55)', { round: 0.03 }); side([[x - 0.12, y - 0.012], [x + 0.12, y - 0.012]], 'paint', 'rgba(0,0,0,.4)', { open: true, line: 0.014 }); }
+  for (const x of [dB + 0.17, ...(S.van ? [dB - 0.16] : S.coupe ? [] : [dC + 0.2])]) { const y = (S.van ? 1.02 : sh.beltAt(x) - 0.105); side([[x - 0.07, y - 0.034], [x + 0.07, y - 0.034], [x + 0.07, y + 0.026], [x - 0.07, y + 0.026]], 'paint', 'rgba(0,0,0,.55)', { round: 0.03 }); side([[x - 0.12, y - 0.012], [x + 0.12, y - 0.012]], 'paint', 'rgba(0,0,0,.4)', { open: true, line: 0.014 }); }
   side([[dA + 0.1, S.clad ? 0.8 : 0.68], [dA + 0.17, S.clad ? 0.81 : 0.69]], 'light', '#8a4c12', { open: true, line: 0.018 }); // kierunkowskaz
   for (const x of S.wheels) k.run('S', 'dark', (g, m) => { const [a, b] = k.px('S', [x, S.r, 0]); g.fillStyle = m ?? '#040404'; g.beginPath(); g.ellipse(a, b, S.arch * k.v.S[2] / S.L, S.arch * k.scale('S'), 0, 0, 7); g.fill(); }); // nadkole dla dalekiego modelu
 
@@ -156,6 +158,7 @@ function paintSkin(S, sh) {
   else wrap('R', [[S.tail[3][0] + 0.02, S.tail[3][1] + 0.055], [S.tail[2][0] - 0.03, S.tail[2][1] + 0.03]], 'light', '#b05a08', { open: true, line: 0.028 }); // kierunkowskazy
   const low = S.yb + (S.van ? 0.3 : 0.17); wrap('R', mirror([[S.W / 2, low], [S.W / 2, S.yb - 0.1]]), 'dark', '#121314', { round: 0.03 }, false);
   wrap('R', [[0.60, low + 0.045], [0.76, low + 0.05]], 'light', '#6d0a08', { open: true, line: 0.022 });
+  S.draw?.(k, S, sh);
   return { ...k.textures(), rects: k.rects(), L: S.L, W: S.W, H: S.H };
 }
 
@@ -178,7 +181,7 @@ function plate(x, y, dir) { const g = new THREE.PlaneGeometry(0.52, 0.114).rotat
 
 export function buildCar(id) {
   const S = { id, ...TYPES[id] }, sh = new Shell(S), skin = paintSkin(S, sh), hub = (x) => sh.zAt(x, S.r + S.arch * 0.9);
-  const wheels = (near) => S.wheels.flatMap((x, i) => [1, -1].flatMap((s) => wheel(x, S.r, s * (hub(x) - (near ? 0.022 : 0.0)), s, i === 1, { mini: 8, hatch: 5, kompakt: 5, kombi: 5, sedan: 10, suv: 5, van: 9, combo: 8 }[id], near)));
+  const wheels = (near) => S.wheels.flatMap((x, i) => [1, -1].flatMap((s) => wheel(x, S.r, s * (hub(x) - (near ? 0.022 : 0.0)), s, i === 1, S.spokes ?? { mini: 8, hatch: 5, kompakt: 5, kombi: 5, sedan: 10, suv: 5, van: 9, combo: 8 }[id], near)));
   const under = (z = 0.82) => block(S.L - 0.5, 0.1, S.W * z, 0, S.yb + 0.03, 0, MATTE, BLACK), ONLY = [0, 0, 0, 5], sticker = (w, h, x, y, z, turn, set, hub) => part(new THREE.PlaneGeometry(w, h).rotateY(turn).translate(x, y, z), DECAL, [set, 0, 0], hub), dx = (S.doors[0] + S.doors[1]) / 2;
   // Kogut z napisem i numer boczny (tylko taksówki), napis firmy na skrzyni (tylko auta firmowe).
   const taxi = S.cab_ ? [block(0.14, 0.13, 0.52, -0.15, S.H + 0.03, 0, MAT.HEAD, [0.86, 0.62, 0.05], ONLY), ...[1, -1].map((q) => sticker(0.44, 0.11, -0.15 + q * 0.072, S.H + 0.035, 0, (q * Math.PI) / 2, 2, ONLY)), ...[1, -1].map((q) => sticker(0.34, 0.085, dx, 0.60, q * (sh.zAt(dx, 0.6) + 0.006), q > 0 ? 0 : Math.PI, 1, ONLY))] : [];
@@ -196,15 +199,15 @@ export function buildCar(id) {
       extra.push(mk(pos, ix, MATTE, [0.006, 0.006, 0.006]), mk(pos, [...ix].reverse(), MATTE, [0.006, 0.006, 0.006]), mk(lip, li, S.clad ? GLOSS : PAINT, S.clad ? BLACK : undefined), part(floor(new THREE.CircleGeometry(S.arch, 20).rotateY(s > 0 ? 0 : Math.PI).translate(x, S.r, s * (z - 0.3))), MATTE, [0.004, 0.004, 0.004]));
     }
   }
-  for (const x of [S.doors[1] + 0.17, S.van ? S.doors[1] - 0.16 : S.doors[2] + 0.2]) { const y = S.van ? 1.02 : sh.beltAt(x) - 0.105; for (const s of [1, -1]) { const z = Math.max(sh.zAt(x - 0.1, y), sh.zAt(x + 0.1, y)); extra.push(blob(0.112, 0.013, 0.012, x, y + 0.004, s * (z + 0.021), S.van ? GLOSS : PAINT, S.van ? BLACK : undefined, 8), block(0.02, 0.018, 0.03, x + 0.085, y + 0.004, s * (z + 0.006), GLOSS, BLACK), block(0.02, 0.018, 0.03, x - 0.085, y + 0.004, s * (z + 0.006), GLOSS, BLACK)); } } // klamki
-  const pf = S.van ? 0.62 : (S.slot[1] + S.grille[0][1]) / 2 + 0.01, pr = S.van ? S.H * 0.333 : S.hatch ? (S.clad ? 0.80 : 0.70) : 0.55;
+  for (const x of [S.doors[1] + 0.17, ...(S.coupe ? [] : [S.van ? S.doors[1] - 0.16 : S.doors[2] + 0.2])]) { const y = S.van ? 1.02 : sh.beltAt(x) - 0.105; for (const s of [1, -1]) { const z = Math.max(sh.zAt(x - 0.1, y), sh.zAt(x + 0.1, y)); extra.push(blob(0.112, 0.013, 0.012, x, y + 0.004, s * (z + 0.021), S.van ? GLOSS : PAINT, S.van ? BLACK : undefined, 8), block(0.02, 0.018, 0.03, x + 0.085, y + 0.004, s * (z + 0.006), GLOSS, BLACK), block(0.02, 0.018, 0.03, x - 0.085, y + 0.004, s * (z + 0.006), GLOSS, BLACK)); } } // klamki
+  const pf = S.pf ? S.pf : S.van ? 0.62 : (S.slot[1] + S.grille[0][1]) / 2 + 0.01, pr = S.van ? S.H * 0.333 : S.hatch ? (S.clad ? 0.80 : 0.70) : 0.55;
   extra.push(plate(sh.endX(1, 0, pf) + 0.012, pf, 1), block(0.02, 0.13, 0.54, sh.endX(1, 0, pf) + 0.0, pf, 0, MATTE, BLACK), plate(sh.endX(-1, 0, pr) - 0.012, pr, -1), block(0.02, 0.13, 0.54, sh.endX(-1, 0, pr) - 0.0, pr, 0, MATTE, BLACK));
   if (!S.van) { const x = S.van || S.hatch ? -S.L * 0.33 : -0.85, y = sh.line.reduce((a, p) => (Math.abs(p[0] - x) < 0.02 ? Math.max(a, p[1]) : a), 0); extra.push(blob(0.09, 0.045, 0.016, x, y + 0.004, 0, PAINT)); }
-  const near = merge([sh.mesh(66, 11, 5, 7, BODY, S.van ? null : ROWS), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo]);
-  const mid = merge([sh.mesh(26, 5, 3, 4, FAR), ...wheels(false), under(), ...taxi, ...logo, plate(sh.endX(1, 0, pf) + 0.02, pf, 1), plate(sh.endX(-1, 0, pr) - 0.02, pr, -1), ...[1, -1].map((s) => block(0.1, 0.12, 0.2, mx, my + 0.02, s * (mz + 0.13), S.van ? MATTE : PAINT, S.van ? BLACK : undefined))]);
+  const near = merge([sh.mesh(66, 11, 5, 7, BODY, S.van ? null : ROWS), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo, ...(S.more?.(sh) ?? [])]);
+  const mid = merge([sh.mesh(26, 5, 3, 4, FAR), ...wheels(false), under(), ...taxi, ...logo, ...(S.more?.(sh) ?? []), plate(sh.endX(1, 0, pf) + 0.02, pf, 1), plate(sh.endX(-1, 0, pr) - 0.02, pr, -1), ...[1, -1].map((s) => block(0.1, 0.12, 0.2, mx, my + 0.02, s * (mz + 0.13), S.van ? MATTE : PAINT, S.van ? BLACK : undefined))]);
   const far = merge([sh.mesh(12, 2, 2, 2, FAR), ...S.wheels.map((x) => block(S.r * 1.7, S.r * 1.5, S.W * 0.97, x, S.r * 0.78, 0, MATTE, BLACK))]);
   const dot = sh.mesh(10, 1, 1, 2, FAR); // kilkanaście pikseli: sam zarys, koła i szyby są na rysunku nadwozia
-  return { S, lods: [near, mid, far, dot], material: vehicleMaterial({ skin, duo: S.duo, lamp: [Math.min(...S.head.map((p) => p[0])), S.W / 2, Math.min(...S.head.map((p) => p[1])), Math.max(...S.head.map((p) => p[1]))], taxi: [S.doors[S.van ? 1 : 2] + 0.16, S.doors[0] - 0.06, 0.735], arch: [...S.wheels, S.r, S.arch], cab: { belt: sh.beltAt(-0.3) + 0.02, roof: S.H - 0.05, z: S.W / 2 - 0.12, pillar: S.glass.b, ...S.cab } }) };
+  return { S, lods: [near, mid, far, dot], material: vehicleMaterial({ skin, clean: S.clean, duo: S.duo, lamp: [Math.min(...S.head.map((p) => p[0])), S.W / 2, Math.min(...S.head.map((p) => p[1])), Math.max(...S.head.map((p) => p[1]))], taxi: [S.doors[S.van ? 1 : 2] + 0.16, S.doors[0] - 0.06, 0.735], arch: [...S.wheels, S.r, S.arch], cab: { belt: sh.beltAt(-0.3) + 0.02, roof: S.H - 0.05, z: S.W / 2 - 0.12, pillar: S.glass.b, ...S.cab } }) };
 }
 const cache = {};
 export const carModel = (id) => (cache[id] ??= buildCar(id));
@@ -240,7 +243,7 @@ export class CarFleet {
       if (d < M2 && !c.y) this.under.put(c.x, c.z, c.a, TYPES[c.type].L, TYPES[c.type].W); put(c, s, d); if (d < N2 && c.crew) this.crew.seat(c.crew, c.x, c.z, c.a, c.steer || 0, 1, c.y, c.tilt);
     }
     const pools = [...new Set(Object.values(this.sets).flatMap((s) => s.m))], seen = pools.map((m) => m.count); for (let i = 0; i < rest.length; i += 3) put(rest[i], rest[i + 1], rest[i + 2]);
-    pools.forEach((m, i) => { m.flush(); m.total = m.count; m.count = seen[i]; });
+    pools.forEach((m, i) => { m.flush(); m.total = m.count; m.count = seen[i]; m.visible = m.total > 0; }); // pusta pula nie zajmuje karty
     for (const id in this.sets) this.sets[id].glass?.sync(); this.under.flush();
   }
   // Dla aut stojących: przelicza dopiero po ruchu gracza albo dołożeniu kafla. Zwraca true, gdy coś się zmieniło.
