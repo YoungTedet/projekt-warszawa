@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GOLAB } from './drobne-dane.js';
+import { WRONA } from './wrona-dane.js';
+import { Koty } from './koty.js';
 
 // Gołębie na placach, które zrywają się przed graczem i siadają gdzie indziej, oraz jerzyki krążące nad otwartymi miejscami.
 const BLISKO = 14, TAU = Math.PI * 2, rnd = Math.random, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -11,12 +13,14 @@ const poly = (pts, tri) => { const g = new THREE.BufferGeometry(); g.setAttribut
 
 // Gołąb: pobrany model (kenchoo, CC BY, docs/modele.md) w dwóch wersjach, 900 i 260 trójkątów, z teksturą. Model ma skrzydła złożone, więc rozłożone w locie są nasze, barwione wierzchołkami.
 const BIALY = [0.99, 0.99], bajty = (T, s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+// Wrona: ten sam układ i shader co gołąb, barwa z wierzchołków zamiast tekstury; w stadzie stoi powiększona (WRONA_SKALA).
+const WRONA_SKALA = 1.45;
 function pigeon(k) {
-  const D = GOLAB[k], P = bajty(Int16Array, D.p), N = bajty(Int8Array, D.n), U = bajty(Uint16Array, D.u), n = P.length / 3, w = new Float32Array(n * 2), g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(P, (v) => v / 5e4), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(N, (v) => v / 127), 3)); g.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from(U, (v) => v / 65535), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+  const D = GOLAB[k] ?? WRONA, crow = D === WRONA, P = bajty(Int16Array, D.p), N = bajty(Int8Array, D.n), n = P.length / 3, U = crow ? null : bajty(Uint16Array, D.u), K = crow ? bajty(Uint8Array, D.c) : null, w = new Float32Array(n * 2), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(P, (v) => v / 5e4), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(N, (v) => v / 127), 3)); g.setAttribute('uv', new THREE.BufferAttribute(U ? Float32Array.from(U, (v) => v / 65535) : Float32Array.from({ length: n * 2 }, () => BIALY[0]), 2)); g.setAttribute('color', new THREE.BufferAttribute(K ? Float32Array.from(K, (v) => (v / 255) ** 2) : new Float32Array(n * 3).fill(1), 3));
   for (let i = 0; i < n; i++) { w[i * 2] = 2; const x = P[i * 3] / 5e4, y = P[i * 3 + 1] / 5e4; w[i * 2 + 1] = clamp((y - 0.135) / 0.075) * clamp((x + 0.01) / 0.05); } // głowa rusza się cała, szyja się naciąga
   g.setAttribute('aW', new THREE.BufferAttribute(w, 2)); g.setIndex(new THREE.BufferAttribute(bajty(Uint16Array, D.i), 1)); const p = [g.toNonIndexed()];
-  for (const s of [-1, 1]) { const W = [[0.06, 0.155, s * 0.035], [-0.065, 0.155, s * 0.035], [0.065, 0.155, s * 0.17], [-0.075, 0.155, s * 0.17], [0.025, 0.155, s * 0.33], [-0.05, 0.155, s * 0.3]], T = [0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4], f = tag(poly(W, [...T, ...[...T].reverse()]), '#8f867c', s, 'z'), c = f.attributes.position.count, C = f.attributes.color; for (let i = 0; i < c; i++) if (f.attributes.position.getX(i) < -0.04 || Math.abs(f.attributes.position.getZ(i)) > 0.29) C.setXYZ(i, 0.045, 0.04, 0.038); f.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: c }, () => BIALY).flat(), 2)); p.push(f); }
+  for (const s of [-1, 1]) { const W = [[0.06, 0.155, s * 0.035], [-0.065, 0.155, s * 0.035], [0.065, 0.155, s * 0.17], [-0.075, 0.155, s * 0.17], [0.025, 0.155, s * 0.33], [-0.05, 0.155, s * 0.3]], T = [0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4], f = tag(poly(W, [...T, ...[...T].reverse()]), crow ? '#24242a' : '#8f867c', s, 'z'), c = f.attributes.position.count, C = f.attributes.color; for (let i = 0; i < c; i++) if (crow || f.attributes.position.getX(i) < -0.04 || Math.abs(f.attributes.position.getZ(i)) > 0.29) C.setXYZ(i, 0.045, 0.04, 0.038); f.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: c }, () => BIALY).flat(), 2)); p.push(f); }
   return mergeGeometries(p);
 }
 function swift() { // sierp skrzydeł i widlasty ogon, przód w +x
@@ -35,8 +39,9 @@ function material(key) {
 export class Birds {
   constructor(scene, homes, pool) {
     this.homes = homes; this.flap = null; const mesh = (g, n, key) => { const f = (g.f = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('iF', f); const [m, d] = material(key), o = new THREE.InstancedMesh(g, m, n); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = key === 'golab'; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.count = 0; scene.add(o); return o; };
-    const N = 9; this.flocks = homes.map(([x, z]) => ({ x, z, busy: 0, birds: Array.from({ length: 5 + Math.floor(rnd() * N) }, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 1.5; return { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, y: 0, ang: rnd() * TAU, t: rnd() * 3, mode: 0, walk: 0, tone: 0.7 + rnd() * 0.5 }; }) }));
-    { const n = this.flocks.reduce((n, f) => n + f.birds.length, 0) || 1; this.pigeons = [0, 1].map((k) => mesh(pigeon(k), n, 'golab')); this.pigeons[1].material = this.pigeons[0].material; } /* bliżej niż BLISKO m i dalej */ this.swifts = mesh(swift(), 42, 'jerzyk'); this.o = new THREE.Object3D(); this.col = new THREE.Color(); this.last = null;
+    const N = 9; this.flocks = homes.map(([x, z]) => ({ x, z, busy: 0, birds: Array.from({ length: 5 + Math.floor(rnd() * N) }, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 1.5; return { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, y: 0, ang: rnd() * TAU, t: rnd() * 3, mode: 0, walk: 0, crow: false, tone: 0.7 + rnd() * 0.5 }; }) }));
+    this.flocks.forEach((f, i) => { if (i % 3 === 0) f.birds.slice(0, 2).forEach((b) => { b.crow = true; b.tone = 0.9 + rnd() * 0.25; }); }); new Koty(scene, pool);
+    { const n = this.flocks.reduce((n, f) => n + f.birds.length, 0) || 1; this.pigeons = [0, 1, 2].map((k) => mesh(pigeon(k), k === 2 ? Math.ceil(this.flocks.length / 3) * 2 || 1 : n, 'golab')); this.pigeons[1].material = this.pigeons[2].material = this.pigeons[0].material; } /* gołębie bliżej niż BLISKO m i dalej, wrony */ this.swifts = mesh(swift(), 42, 'jerzyk'); this.o = new THREE.Object3D(); this.col = new THREE.Color(); this.last = null;
     this.sky = [[205, 60], [60, -225], [320, 190], [-110, 230], [-330, 60], [400, -60]]; this.sw = Array.from({ length: 42 }, (_, i) => ({ g: i % 3, r: 16 + rnd() * 38, h: 24 + rnd() * 24, w: (rnd() < 0.5 ? -1 : 1) * (0.24 + rnd() * 0.2), p: (i % 7) * 0.24 + rnd() * 0.3, q: rnd() * TAU, k: 0.3 + rnd() * 0.5 }));
     pool.hooks.push((dt, t, C) => this.update(dt, t, C));
   }
@@ -46,7 +51,7 @@ export class Birds {
     for (const b of f.birds) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 1.6, e = away + (rnd() - 0.5) * 0.9, R = 7 + rnd() * 6; Object.assign(b, { mode: 1, t: -rnd() * 0.45, T: 2.6 + D / 8.5 + rnd() * 1.6, a: [b.x, 0, b.z], b: [b.x + Math.cos(e) * R, 7 + rnd() * 3, b.z + Math.sin(e) * R], c: [to[0] + (b.x - to[0]) * 0.25 + Math.sin(e) * 10, 11 + rnd() * 6, to[1] + (b.z - to[1]) * 0.25 - Math.cos(e) * 10], d: [to[0] + Math.cos(a) * r, 0, to[1] + Math.sin(a) * r] }); }
   }
   update(dt, t, C) {
-    const o = this.o, ile = [0, 0]; const v = this.last && dt > 0 ? Math.hypot(C.x - this.last[0], C.z - this.last[1]) / dt : 0; this.last = [C.x, C.z];
+    const o = this.o, ile = [0, 0, 0]; const v = this.last && dt > 0 ? Math.hypot(C.x - this.last[0], C.z - this.last[1]) / dt : 0; this.last = [C.x, C.z];
     for (const f of this.flocks) {
       const D = Math.hypot(f.x - C.x, f.z - C.z); if (D > 150 && !f.birds.some((b) => b.mode)) continue;
       if (!this.night && C.y < 5 && !f.birds[0].mode && v < 60 && f.birds.some((b) => Math.hypot(b.x - C.x, b.z - C.z) < 2.9 + Math.min(4, v * 0.55))) this.scare(f, C);
@@ -61,7 +66,7 @@ export class Birds {
           if (b.t > 0 && b.t > (b.next ?? 0)) { b.t = 0; b.next = 0.8 + rnd() * 2.6; b.walk = rnd() < 0.55 ? 1 : 0; b.aim = Math.hypot(b.x - f.x, b.z - f.z) > 1.7 ? Math.atan2(f.z - b.z, f.x - b.x) + (rnd() - 0.5) : b.ang + (rnd() - 0.5) * 2.4; b.ph = rnd() * 9; }
           if (b.walk) { b.ang += Math.atan2(Math.sin(b.aim - b.ang), Math.cos(b.aim - b.ang)) * Math.min(1, dt * 5); b.x += Math.cos(b.ang) * 0.3 * dt; b.z += Math.sin(b.ang) * 0.3 * dt; head = 0.5 + 0.5 * Math.sin(b.t * 17); } else head = clamp(Math.sin(b.t * 6 + (b.ph ?? 0)) * 1.8 - 0.3, 0, 1) * 1.05 + (Math.sin(b.t * 6 + (b.ph ?? 0)) > 0.6 ? 0.9 : 0);
         }
-        o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.ang, pitch, 'YXZ'); o.scale.setScalar(1.12); o.updateMatrix(); const z = Math.hypot(b.x - C.x, b.y - C.y, b.z - C.z) < BLISKO ? 0 : 1, m = this.pigeons[z], i = ile[z]++; m.setMatrixAt(i, o.matrix); m.setColorAt(i, this.col.setScalar(b.tone)); m.geometry.f.setXYZ(i, flap, open, head);
+        o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.ang, pitch, 'YXZ'); o.scale.setScalar(b.crow ? WRONA_SKALA : 1.12); o.updateMatrix(); const z = b.crow ? 2 : Math.hypot(b.x - C.x, b.y - C.y, b.z - C.z) < BLISKO ? 0 : 1, m = this.pigeons[z], i = ile[z]++; m.setMatrixAt(i, o.matrix); m.setColorAt(i, this.col.setScalar(b.tone)); m.geometry.f.setXYZ(i, flap, open, head);
       }
     }
     this.pigeons.forEach((m, k) => { m.count = ile[k]; m.visible = ile[k] > 0 && !this.night; m.instanceMatrix.needsUpdate = m.geometry.f.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });

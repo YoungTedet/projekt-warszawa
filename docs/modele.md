@@ -43,6 +43,17 @@ Dane robi `node scripts/modele/meble.mjs <folder z GLB>` → `public/modele/mebl
 
 Liczby trójkątów: wysoka i ultra. Nie weszły: światła drogowe (nasze mają układ i komory jak w Warszawie), pachołek (nasz prosty zachowuje biały pas), kubły Toter (amerykański kształt), bariery z napisem policji.
 
+## Wrona i kot
+
+Dane robi `node scripts/modele/zwierzeta.mjs <folder z GLB>` → `src/people/wrona-dane.js` i `public/modele/kot.dat`. Barwa z tekstury siedzi w wierzchołkach.
+
+| W grze | Model | Autor | Licencja | Zmiany |
+|---|---|---|---|---|
+| wrona w co trzecim stadzie gołębi | [Crow](https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9) | zixisun02 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 5690 trójkątów na 800, skrzydła w locie nasze |
+| kot na podwórku | [An Animated Cat](https://sketchfab.com/3d-models/an-animated-cat-aec25699660043a29595f9572149d1e8) | Evil_Katz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 7372 trójkątów na 1100, bez wąsów, ruch zapisany w 24 klatkach |
+
+Golden retriever i jamnik nie weszły: wszystkie psy mają wspólną siatkę i kości (`dog-rig.js`), a pobrane modele mają inną budowę, więc straciłyby chód.
+
 ## Gołąb, telefon i kubek
 
 Dane robi `scripts/modele/drobne.mjs <folder z GLB>` → `src/people/drobne-dane.js`, teksturę gołębia `scripts/modele/golab.py`. Rysują: `birds.js` (gołąb: 900 trójkątów do 14 m, dalej 260), `rzeczy.js` (telefon i kubek w dłoni; z daleka prostsze).
