@@ -1,0 +1,542 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 0,
+  "material": "BMW_E30_M3_PAINT",
+  "trojkaty": 30820,
+  "min": [
+   -0.872,
+   0.14,
+   -2.24
+  ],
+  "max": [
+   0.872,
+   1.351,
+   2.122
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "Object_5",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 1,
+  "material": "BMW_E30_M3_PLASTIC",
+  "trojkaty": 26996,
+  "min": [
+   -0.832,
+   0.421,
+   -2.23
+  ],
+  "max": [
+   0.832,
+   1.309,
+   2.116
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 2,
+  "material": "BMW_E30_M3_CHROME",
+  "trojkaty": 4824,
+  "min": [
+   -0.789,
+   0.188,
+   -2.192
+  ],
+  "max": [
+   0.789,
+   0.722,
+   2.049
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 3,
+  "material": "BMW_E30_M3_WINDOWS",
+  "trojkaty": 1948,
+  "min": [
+   -0.687,
+   0.844,
+   -1.74
+  ],
+  "max": [
+   0.687,
+   1.293,
+   0.898
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 4,
+  "material": "BMW_E30_M3_BLACKOUT",
+  "trojkaty": 2521,
+  "min": [
+   -0.841,
+   0.14,
+   -2.147
+  ],
+  "max": [
+   0.841,
+   1.293,
+   2.027
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "Object_9",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 5,
+  "material": "BMW_E30_M3_SIDE_MIRROR",
+  "trojkaty": 390,
+  "min": [
+   -0.861,
+   0.907,
+   0.429
+  ],
+  "max": [
+   0.861,
+   0.994,
+   0.492
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "Object_10",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 6,
+  "material": "BMW_E30_M3_TAILLIGHT_REFLECTOR",
+  "trojkaty": 4086,
+  "min": [
+   -0.767,
+   0.371,
+   -2.152
+  ],
+  "max": [
+   0.767,
+   0.732,
+   2.04
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Object_11",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 7,
+  "material": "BMW_E30_M3_HEADLIGHT_REFLECTOR",
+  "trojkaty": 3748,
+  "min": [
+   -0.658,
+   0.534,
+   1.919
+  ],
+  "max": [
+   0.658,
+   0.669,
+   1.976
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "Object_12",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 8,
+  "material": "BMW_E30_M3_EMBLEMS",
+  "trojkaty": 2798,
+  "min": [
+   -0.64,
+   0.573,
+   -2.154
+  ],
+  "max": [
+   0.287,
+   0.865,
+   2.017
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Object_13",
+  "rodzic": "BMW_E30_M3_BODY_0",
+  "siatka": 9,
+  "material": "BMW_E30_M3_LENS",
+  "trojkaty": 3394,
+  "min": [
+   -0.767,
+   0.371,
+   -2.152
+  ],
+  "max": [
+   0.767,
+   0.732,
+   2.04
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "Object_15",
+  "rodzic": "BMW_E30_M3_RIM_1",
+  "siatka": 10,
+  "material": "BMW_E30_M3_RIM",
+  "trojkaty": 3840,
+  "min": [
+   0.482,
+   0.091,
+   1.098
+  ],
+  "max": [
+   0.912,
+   0.53,
+   1.603
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Object_17",
+  "rodzic": "BMW_E30_M3_TIRE_2",
+  "siatka": 11,
+  "material": "BMW_E30_M3_TIRE",
+  "trojkaty": 3000,
+  "min": [
+   0.46,
+   -0.001,
+   1.038
+  ],
+  "max": [
+   0.935,
+   0.622,
+   1.663
+  ]
+ },
+ {
+  "wezel": 19,
+  "nazwa": "Object_19",
+  "rodzic": "Brake_disc_3",
+  "siatka": 12,
+  "material": "Brake_Disc",
+  "trojkaty": 840,
+  "min": [
+   0.619,
+   0.163,
+   1.217
+  ],
+  "max": [
+   0.784,
+   0.459,
+   1.489
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "Object_21",
+  "rodzic": "Brembo_Calipers_5",
+  "siatka": 13,
+  "material": "Brembo_Calipers",
+  "trojkaty": 1252,
+  "min": [
+   0.579,
+   0.261,
+   1.344
+  ],
+  "max": [
+   0.724,
+   0.474,
+   1.512
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Object_23",
+  "rodzic": "Logo_Plane_4",
+  "siatka": 14,
+  "material": "Logo_Plane",
+  "trojkaty": 2,
+  "min": [
+   0.613,
+   0.342,
+   1.432
+  ],
+  "max": [
+   0.66,
+   0.416,
+   1.463
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "Object_25",
+  "rodzic": "BMW_E30_M3_RIM.002_6",
+  "siatka": 15,
+  "material": "BMW_E30_M3_RIM",
+  "trojkaty": 3840,
+  "min": [
+   -0.912,
+   0.091,
+   1.098
+  ],
+  "max": [
+   -0.482,
+   0.53,
+   1.603
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "Object_27",
+  "rodzic": "BMW_E30_M3_TIRE.002_7",
+  "siatka": 16,
+  "material": "BMW_E30_M3_TIRE",
+  "trojkaty": 3000,
+  "min": [
+   -0.935,
+   -0.001,
+   1.038
+  ],
+  "max": [
+   -0.46,
+   0.622,
+   1.663
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "Object_29",
+  "rodzic": "Brake_disc.002_8",
+  "siatka": 17,
+  "material": "Brake_Disc",
+  "trojkaty": 840,
+  "min": [
+   -0.784,
+   0.163,
+   1.212
+  ],
+  "max": [
+   -0.619,
+   0.459,
+   1.484
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "Object_31",
+  "rodzic": "Brembo_Calipers.002_10",
+  "siatka": 18,
+  "material": "Brembo_Calipers",
+  "trojkaty": 1252,
+  "min": [
+   -0.809,
+   0.261,
+   1.348
+  ],
+  "max": [
+   -0.663,
+   0.474,
+   1.516
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "Object_33",
+  "rodzic": "Logo_Plane.002_9",
+  "siatka": 19,
+  "material": "Logo_Plane",
+  "trojkaty": 2,
+  "min": [
+   -0.765,
+   0.342,
+   1.417
+  ],
+  "max": [
+   -0.757,
+   0.416,
+   1.473
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "Object_35",
+  "rodzic": "BMW_E30_M3_RIM.001_11",
+  "siatka": 20,
+  "material": "BMW_E30_M3_RIM",
+  "trojkaty": 3840,
+  "min": [
+   0.582,
+   0.091,
+   -1.46
+  ],
+  "max": [
+   0.837,
+   0.53,
+   -1.021
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "Object_37",
+  "rodzic": "BMW_E30_M3_TIRE.001_12",
+  "siatka": 21,
+  "material": "BMW_E30_M3_TIRE",
+  "trojkaty": 3000,
+  "min": [
+   0.582,
+   -0.001,
+   -1.552
+  ],
+  "max": [
+   0.837,
+   0.622,
+   -0.929
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "Object_39",
+  "rodzic": "Brake_disc.001_13",
+  "siatka": 22,
+  "material": "Brake_Disc",
+  "trojkaty": 840,
+  "min": [
+   0.701,
+   0.163,
+   -1.389
+  ],
+  "max": [
+   0.757,
+   0.459,
+   -1.093
+  ]
+ },
+ {
+  "wezel": 41,
+  "nazwa": "Object_41",
+  "rodzic": "Brembo_Calipers.001_15",
+  "siatka": 23,
+  "material": "Brembo_Calipers",
+  "trojkaty": 1252,
+  "min": [
+   0.651,
+   0.261,
+   -1.227
+  ],
+  "max": [
+   0.759,
+   0.474,
+   -1.075
+  ]
+ },
+ {
+  "wezel": 43,
+  "nazwa": "Object_43",
+  "rodzic": "Logo_Plane.001_14",
+  "siatka": 24,
+  "material": "Logo_Plane",
+  "trojkaty": 2,
+  "min": [
+   0.759,
+   0.342,
+   -1.166
+  ],
+  "max": [
+   0.759,
+   0.416,
+   -1.109
+  ]
+ },
+ {
+  "wezel": 45,
+  "nazwa": "Object_45",
+  "rodzic": "BMW_E30_M3_RIM.003_16",
+  "siatka": 25,
+  "material": "BMW_E30_M3_RIM",
+  "trojkaty": 3840,
+  "min": [
+   -0.837,
+   0.091,
+   -1.46
+  ],
+  "max": [
+   -0.582,
+   0.53,
+   -1.021
+  ]
+ },
+ {
+  "wezel": 47,
+  "nazwa": "Object_47",
+  "rodzic": "BMW_E30_M3_TIRE.003_17",
+  "siatka": 26,
+  "material": "BMW_E30_M3_TIRE",
+  "trojkaty": 3000,
+  "min": [
+   -0.837,
+   -0.001,
+   -1.552
+  ],
+  "max": [
+   -0.582,
+   0.622,
+   -0.929
+  ]
+ },
+ {
+  "wezel": 49,
+  "nazwa": "Object_49",
+  "rodzic": "Brake_disc.003_18",
+  "siatka": 27,
+  "material": "Brake_Disc",
+  "trojkaty": 840,
+  "min": [
+   -0.757,
+   0.163,
+   -1.389
+  ],
+  "max": [
+   -0.701,
+   0.459,
+   -1.093
+  ]
+ },
+ {
+  "wezel": 51,
+  "nazwa": "Object_51",
+  "rodzic": "Brembo_Calipers.003_20",
+  "siatka": 28,
+  "material": "Brembo_Calipers",
+  "trojkaty": 1252,
+  "min": [
+   -0.759,
+   0.261,
+   -1.227
+  ],
+  "max": [
+   -0.651,
+   0.474,
+   -1.075
+  ]
+ },
+ {
+  "wezel": 53,
+  "nazwa": "Object_53",
+  "rodzic": "Logo_Plane.003_19",
+  "siatka": 29,
+  "material": "Logo_Plane",
+  "trojkaty": 2,
+  "min": [
+   -0.759,
+   0.342,
+   -1.166
+  ],
+  "max": [
+   -0.759,
+   0.416,
+   -1.109
+  ]
+ }
+]

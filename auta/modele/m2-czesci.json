@@ -1,0 +1,1471 @@
+[
+ {
+  "wezel": 3,
+  "nazwa": "defaultMaterial",
+  "rodzic": "d_red_chrome_01",
+  "siatka": 0,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 4698,
+  "min": [
+   -0.179,
+   0.0,
+   -0.459
+  ],
+  "max": [
+   0.179,
+   0.055,
+   -0.387
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "defaultMaterial",
+  "rodzic": "r_glass_02",
+  "siatka": 1,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 3028,
+  "min": [
+   -0.173,
+   0.007,
+   -0.456
+  ],
+  "max": [
+   0.173,
+   0.024,
+   -0.412
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "defaultMaterial",
+  "rodzic": "o_glass_01",
+  "siatka": 2,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 64,
+  "min": [
+   -0.163,
+   0.027,
+   -0.449
+  ],
+  "max": [
+   0.164,
+   0.049,
+   -0.425
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_05",
+  "siatka": 3,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 528,
+  "min": [
+   -0.129,
+   0.026,
+   -0.456
+  ],
+  "max": [
+   0.13,
+   0.038,
+   -0.447
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_02",
+  "siatka": 4,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 240,
+  "min": [
+   -0.141,
+   0.041,
+   -0.435
+  ],
+  "max": [
+   0.143,
+   0.048,
+   -0.432
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "defaultMaterial",
+  "rodzic": "red_01",
+  "siatka": 5,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 216,
+  "min": [
+   -0.163,
+   0.023,
+   -0.454
+  ],
+  "max": [
+   0.164,
+   0.05,
+   -0.411
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "defaultMaterial",
+  "rodzic": "d_red_chrome_03",
+  "siatka": 6,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 660,
+  "min": [
+   -0.177,
+   0.011,
+   -0.416
+  ],
+  "max": [
+   0.177,
+   0.044,
+   -0.392
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "defaultMaterial",
+  "rodzic": "red_02",
+  "siatka": 7,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 804,
+  "min": [
+   -0.173,
+   0.006,
+   -0.453
+  ],
+  "max": [
+   0.173,
+   0.025,
+   -0.405
+  ]
+ },
+ {
+  "wezel": 19,
+  "nazwa": "defaultMaterial",
+  "rodzic": "red_09",
+  "siatka": 8,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 816,
+  "min": [
+   -0.15,
+   0.037,
+   -0.445
+  ],
+  "max": [
+   0.151,
+   0.051,
+   -0.434
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "defaultMaterial",
+  "rodzic": "red_010",
+  "siatka": 9,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 1600,
+  "min": [
+   -0.163,
+   0.025,
+   -0.456
+  ],
+  "max": [
+   0.165,
+   0.05,
+   -0.42
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "defaultMaterial",
+  "rodzic": "red_012",
+  "siatka": 10,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 528,
+  "min": [
+   -0.173,
+   0.007,
+   -0.456
+  ],
+  "max": [
+   0.173,
+   0.024,
+   -0.394
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_04",
+  "siatka": 11,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 962,
+  "min": [
+   -0.15,
+   0.037,
+   -0.444
+  ],
+  "max": [
+   0.151,
+   0.052,
+   -0.431
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "defaultMaterial",
+  "rodzic": "d_red_chrome_02",
+  "siatka": 12,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 8838,
+  "min": [
+   -0.177,
+   0.012,
+   -0.416
+  ],
+  "max": [
+   0.177,
+   0.044,
+   -0.392
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "defaultMaterial",
+  "rodzic": "red_08",
+  "siatka": 13,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 128,
+  "min": [
+   -0.149,
+   0.037,
+   -0.444
+  ],
+  "max": [
+   0.151,
+   0.051,
+   -0.428
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "defaultMaterial",
+  "rodzic": "glass_04",
+  "siatka": 14,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 800,
+  "min": [
+   -0.162,
+   -0.022,
+   0.42
+  ],
+  "max": [
+   0.162,
+   0.004,
+   0.422
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "defaultMaterial",
+  "rodzic": "d_glass_03",
+  "siatka": 15,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 720,
+  "min": [
+   -0.156,
+   -0.018,
+   0.414
+  ],
+  "max": [
+   0.156,
+   0.002,
+   0.416
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "defaultMaterial",
+  "rodzic": "lights_02",
+  "siatka": 16,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 3320,
+  "min": [
+   -0.162,
+   -0.021,
+   0.417
+  ],
+  "max": [
+   0.161,
+   0.004,
+   0.421
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "defaultMaterial",
+  "rodzic": "pPlane22",
+  "siatka": 17,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 32,
+  "min": [
+   -0.17,
+   0.014,
+   -0.456
+  ],
+  "max": [
+   0.17,
+   0.049,
+   -0.393
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "defaultMaterial",
+  "rodzic": "lights_01",
+  "siatka": 18,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 920,
+  "min": [
+   -0.174,
+   -0.007,
+   0.398
+  ],
+  "max": [
+   0.174,
+   0.007,
+   0.454
+  ]
+ },
+ {
+  "wezel": 41,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_01",
+  "siatka": 19,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 828,
+  "min": [
+   -0.179,
+   -0.032,
+   0.392
+  ],
+  "max": [
+   0.179,
+   -0.008,
+   0.467
+  ]
+ },
+ {
+  "wezel": 43,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_13",
+  "siatka": 20,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 6880,
+  "min": [
+   -0.179,
+   -0.021,
+   0.385
+  ],
+  "max": [
+   0.179,
+   0.007,
+   0.405
+  ]
+ },
+ {
+  "wezel": 45,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_14",
+  "siatka": 21,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 2240,
+  "min": [
+   -0.18,
+   -0.022,
+   0.385
+  ],
+  "max": [
+   0.18,
+   0.008,
+   0.406
+  ]
+ },
+ {
+  "wezel": 47,
+  "nazwa": "defaultMaterial",
+  "rodzic": "glass_07",
+  "siatka": 22,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 820,
+  "min": [
+   -0.134,
+   -0.023,
+   0.432
+  ],
+  "max": [
+   0.134,
+   0.0,
+   0.434
+  ]
+ },
+ {
+  "wezel": 49,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_34",
+  "siatka": 23,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 408,
+  "min": [
+   -0.15,
+   -0.012,
+   0.406
+  ],
+  "max": [
+   0.15,
+   -0.004,
+   0.413
+  ]
+ },
+ {
+  "wezel": 51,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_35",
+  "siatka": 24,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 408,
+  "min": [
+   -0.124,
+   -0.015,
+   0.419
+  ],
+  "max": [
+   0.124,
+   -0.007,
+   0.426
+  ]
+ },
+ {
+  "wezel": 53,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_010",
+  "siatka": 25,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 44,
+  "min": [
+   -0.18,
+   -0.027,
+   0.366
+  ],
+  "max": [
+   0.18,
+   0.009,
+   0.436
+  ]
+ },
+ {
+  "wezel": 55,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_29",
+  "siatka": 26,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 864,
+  "min": [
+   -0.132,
+   -0.023,
+   0.421
+  ],
+  "max": [
+   0.131,
+   0.0,
+   0.429
+  ]
+ },
+ {
+  "wezel": 57,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_30",
+  "siatka": 27,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 2760,
+  "min": [
+   -0.135,
+   -0.024,
+   0.411
+  ],
+  "max": [
+   0.135,
+   -0.0,
+   0.432
+  ]
+ },
+ {
+  "wezel": 59,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_31",
+  "siatka": 28,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 864,
+  "min": [
+   -0.159,
+   -0.021,
+   0.407
+  ],
+  "max": [
+   0.159,
+   0.005,
+   0.417
+  ]
+ },
+ {
+  "wezel": 61,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_32",
+  "siatka": 29,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 2160,
+  "min": [
+   -0.165,
+   -0.024,
+   0.403
+  ],
+  "max": [
+   0.165,
+   0.005,
+   0.42
+  ]
+ },
+ {
+  "wezel": 63,
+  "nazwa": "defaultMaterial",
+  "rodzic": "lights_03",
+  "siatka": 30,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 2800,
+  "min": [
+   -0.134,
+   -0.023,
+   0.429
+  ],
+  "max": [
+   0.133,
+   0.001,
+   0.434
+  ]
+ },
+ {
+  "wezel": 65,
+  "nazwa": "defaultMaterial",
+  "rodzic": "d_glass_04",
+  "siatka": 31,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 720,
+  "min": [
+   -0.129,
+   -0.02,
+   0.426
+  ],
+  "max": [
+   0.129,
+   -0.003,
+   0.428
+  ]
+ },
+ {
+  "wezel": 67,
+  "nazwa": "defaultMaterial",
+  "rodzic": "pCube18",
+  "siatka": 32,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 144,
+  "min": [
+   -0.11,
+   -0.016,
+   0.426
+  ],
+  "max": [
+   0.11,
+   -0.01,
+   0.455
+  ]
+ },
+ {
+  "wezel": 69,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_011",
+  "siatka": 33,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 312,
+  "min": [
+   -0.181,
+   -0.008,
+   0.369
+  ],
+  "max": [
+   0.181,
+   0.01,
+   0.456
+  ]
+ },
+ {
+  "wezel": 71,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chrome_012",
+  "siatka": 34,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 284,
+  "min": [
+   -0.182,
+   -0.01,
+   0.371
+  ],
+  "max": [
+   0.182,
+   0.01,
+   0.457
+  ]
+ },
+ {
+  "wezel": 73,
+  "nazwa": "defaultMaterial",
+  "rodzic": "black_m_20",
+  "siatka": 35,
+  "material": "MAT_FRONTLIGHT",
+  "trojkaty": 32,
+  "min": [
+   -0.181,
+   -0.008,
+   0.377
+  ],
+  "max": [
+   0.181,
+   0.009,
+   0.393
+  ]
+ },
+ {
+  "wezel": 75,
+  "nazwa": "defaultMaterial",
+  "rodzic": "glass_05",
+  "siatka": 36,
+  "material": "MAT_GLASS",
+  "trojkaty": 1664,
+  "min": [
+   -0.185,
+   -0.032,
+   0.367
+  ],
+  "max": [
+   0.185,
+   0.011,
+   0.467
+  ]
+ },
+ {
+  "wezel": 77,
+  "nazwa": "defaultMaterial",
+  "rodzic": "r_glass_01",
+  "siatka": 37,
+  "material": "MAT_GLASS",
+  "trojkaty": 5096,
+  "min": [
+   -0.18,
+   0.0,
+   -0.461
+  ],
+  "max": [
+   0.181,
+   0.057,
+   -0.38
+  ]
+ },
+ {
+  "wezel": 79,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Side_radiator",
+  "siatka": 38,
+  "material": "MAT_MECHS",
+  "trojkaty": 1332,
+  "min": [
+   -0.149,
+   -0.103,
+   0.427
+  ],
+  "max": [
+   0.147,
+   -0.06,
+   0.432
+  ]
+ },
+ {
+  "wezel": 81,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Back_Window",
+  "siatka": 39,
+  "material": "MAT_GLASS",
+  "trojkaty": 320,
+  "min": [
+   -0.139,
+   0.072,
+   -0.387
+  ],
+  "max": [
+   0.141,
+   0.138,
+   -0.234
+  ]
+ },
+ {
+  "wezel": 83,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Front_Window",
+  "siatka": 40,
+  "material": "MAT_GLASS",
+  "trojkaty": 320,
+  "min": [
+   -0.162,
+   0.029,
+   0.047
+  ],
+  "max": [
+   0.164,
+   0.138,
+   0.209
+  ]
+ },
+ {
+  "wezel": 85,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Window_Left",
+  "siatka": 41,
+  "material": "MAT_GLASS",
+  "trojkaty": 480,
+  "min": [
+   -0.168,
+   0.049,
+   -0.272
+  ],
+  "max": [
+   0.17,
+   0.139,
+   0.147
+  ]
+ },
+ {
+  "wezel": 87,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Muffler",
+  "siatka": 42,
+  "material": "MAT_MECHS",
+  "trojkaty": 5760,
+  "min": [
+   -0.104,
+   -0.106,
+   -0.488
+  ],
+  "max": [
+   0.102,
+   -0.071,
+   -0.394
+  ]
+ },
+ {
+  "wezel": 89,
+  "nazwa": "defaultMaterial",
+  "rodzic": "m5",
+  "siatka": 43,
+  "material": "MAT_MECHS",
+  "trojkaty": 728,
+  "min": [
+   0.052,
+   -0.017,
+   0.472
+  ],
+  "max": [
+   0.066,
+   -0.014,
+   0.477
+  ]
+ },
+ {
+  "wezel": 91,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Bumper_Grid",
+  "siatka": 44,
+  "material": "MAT_MECHS",
+  "trojkaty": 5092,
+  "min": [
+   -0.097,
+   -0.121,
+   0.46
+  ],
+  "max": [
+   0.095,
+   -0.071,
+   0.466
+  ]
+ },
+ {
+  "wezel": 93,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Radiator_Grid",
+  "siatka": 45,
+  "material": "MAT_MECHS",
+  "trojkaty": 37632,
+  "min": [
+   -0.068,
+   -0.042,
+   0.451
+  ],
+  "max": [
+   0.068,
+   -0.001,
+   0.481
+  ]
+ },
+ {
+  "wezel": 95,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Radiator_Holes",
+  "siatka": 46,
+  "material": "MAT_MECHS",
+  "trojkaty": 5440,
+  "min": [
+   -0.079,
+   -0.043,
+   0.463
+  ],
+  "max": [
+   0.078,
+   -0.002,
+   0.489
+  ]
+ },
+ {
+  "wezel": 97,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Wipers",
+  "siatka": 47,
+  "material": "MAT_MECHS",
+  "trojkaty": 2728,
+  "min": [
+   -0.139,
+   0.036,
+   0.161
+  ],
+  "max": [
+   0.134,
+   0.059,
+   0.209
+  ]
+ },
+ {
+  "wezel": 99,
+  "nazwa": "defaultMaterial",
+  "rodzic": "BottomPlate",
+  "siatka": 48,
+  "material": "MAT_MECHS",
+  "trojkaty": 374,
+  "min": [
+   -0.205,
+   -0.123,
+   -0.491
+  ],
+  "max": [
+   0.205,
+   0.075,
+   0.456
+  ]
+ },
+ {
+  "wezel": 101,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Mirror_mechs",
+  "siatka": 49,
+  "material": "MAT_MECHS",
+  "trojkaty": 15472,
+  "min": [
+   -0.221,
+   0.048,
+   0.088
+  ],
+  "max": [
+   0.223,
+   0.087,
+   0.146
+  ]
+ },
+ {
+  "wezel": 103,
+  "nazwa": "defaultMaterial",
+  "rodzic": "pCube17",
+  "siatka": 50,
+  "material": "MAT_MECHS",
+  "trojkaty": 7328,
+  "min": [
+   -0.196,
+   0.001,
+   0.188
+  ],
+  "max": [
+   0.197,
+   0.013,
+   0.224
+  ]
+ },
+ {
+  "wezel": 105,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Big_radiator",
+  "siatka": 51,
+  "material": "MAT_MECHS",
+  "trojkaty": 1078,
+  "min": [
+   -0.086,
+   -0.116,
+   0.451
+  ],
+  "max": [
+   0.086,
+   0.0,
+   0.461
+  ]
+ },
+ {
+  "wezel": 107,
+  "nazwa": "defaultMaterial",
+  "rodzic": "hood_hole",
+  "siatka": 52,
+  "material": "MAT_MECHS",
+  "trojkaty": 2144,
+  "min": [
+   -0.129,
+   -0.119,
+   -0.494
+  ],
+  "max": [
+   0.126,
+   -0.071,
+   0.481
+  ]
+ },
+ {
+  "wezel": 109,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Mechs_Mirror_L1",
+  "siatka": 53,
+  "material": "MAT_MECHS",
+  "trojkaty": 7700,
+  "min": [
+   -0.169,
+   0.046,
+   -0.277
+  ],
+  "max": [
+   0.171,
+   0.143,
+   0.156
+  ]
+ },
+ {
+  "wezel": 111,
+  "nazwa": "defaultMaterial",
+  "rodzic": "hood_hole2",
+  "siatka": 54,
+  "material": "MAT_MECHS",
+  "trojkaty": 6528,
+  "min": [
+   -0.181,
+   -0.033,
+   0.357
+  ],
+  "max": [
+   0.181,
+   0.01,
+   0.468
+  ]
+ },
+ {
+  "wezel": 113,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Bumper_Grid1",
+  "siatka": 55,
+  "material": "MAT_MECHS",
+  "trojkaty": 1216,
+  "min": [
+   -0.15,
+   -0.103,
+   0.432
+  ],
+  "max": [
+   0.147,
+   -0.07,
+   0.449
+  ]
+ },
+ {
+  "wezel": 115,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Mechs_Mirror_L2",
+  "siatka": 56,
+  "material": "MAT_MECHS",
+  "trojkaty": 320,
+  "min": [
+   -0.162,
+   0.03,
+   0.151
+  ],
+  "max": [
+   0.164,
+   0.059,
+   0.227
+  ]
+ },
+ {
+  "wezel": 117,
+  "nazwa": "defaultMaterial",
+  "rodzic": "pCube16",
+  "siatka": 57,
+  "material": "MAT_MECHS",
+  "trojkaty": 8320,
+  "min": [
+   -0.194,
+   -0.001,
+   0.191
+  ],
+  "max": [
+   0.194,
+   0.018,
+   0.222
+  ]
+ },
+ {
+  "wezel": 119,
+  "nazwa": "defaultMaterial",
+  "rodzic": "pPlane17",
+  "siatka": 58,
+  "material": "MAT_MECHS",
+  "trojkaty": 34,
+  "min": [
+   -0.219,
+   0.054,
+   0.091
+  ],
+  "max": [
+   0.221,
+   0.085,
+   0.103
+  ]
+ },
+ {
+  "wezel": 121,
+  "nazwa": "defaultMaterial",
+  "rodzic": "black_m_012",
+  "siatka": 59,
+  "material": "MAT_MECHS",
+  "trojkaty": 976,
+  "min": [
+   -0.166,
+   0.056,
+   -0.126
+  ],
+  "max": [
+   0.168,
+   0.14,
+   -0.097
+  ]
+ },
+ {
+  "wezel": 123,
+  "nazwa": "defaultMaterial",
+  "rodzic": "hood_hole1",
+  "siatka": 60,
+  "material": "MAT_MECHS",
+  "trojkaty": 13536,
+  "min": [
+   -0.176,
+   -0.108,
+   0.409
+  ],
+  "max": [
+   0.174,
+   -0.068,
+   0.475
+  ]
+ },
+ {
+  "wezel": 125,
+  "nazwa": "defaultMaterial",
+  "rodzic": "m6",
+  "siatka": 61,
+  "material": "MAT_MECHS",
+  "trojkaty": 728,
+  "min": [
+   -0.107,
+   0.044,
+   -0.465
+  ],
+  "max": [
+   -0.093,
+   0.048,
+   -0.459
+  ]
+ },
+ {
+  "wezel": 127,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Livery",
+  "siatka": 62,
+  "material": "MAT_LIVERY",
+  "trojkaty": 123109,
+  "min": [
+   -0.221,
+   -0.129,
+   -0.496
+  ],
+  "max": [
+   0.223,
+   0.156,
+   0.497
+  ]
+ },
+ {
+  "wezel": 128,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Livery",
+  "siatka": 63,
+  "material": "MAT_LIVERY",
+  "trojkaty": 76615,
+  "min": [
+   -0.207,
+   -0.121,
+   -0.496
+  ],
+  "max": [
+   0.207,
+   0.159,
+   0.496
+  ]
+ },
+ {
+  "wezel": 130,
+  "nazwa": "defaultMaterial",
+  "rodzic": "BMW_LOGO",
+  "siatka": 64,
+  "material": "MAT_LIVERY",
+  "trojkaty": 920,
+  "min": [
+   -0.011,
+   -0.002,
+   0.462
+  ],
+  "max": [
+   0.011,
+   0.01,
+   0.481
+  ],
+  "znaczek": {
+   "trojkaty": 531,
+   "min": [
+    -0.01,
+    -0.0,
+    0.462
+   ],
+   "max": [
+    0.011,
+    0.01,
+    0.481
+   ]
+  }
+ },
+ {
+  "wezel": 132,
+  "nazwa": "defaultMaterial",
+  "rodzic": "BMW_LOGO5",
+  "siatka": 65,
+  "material": "MAT_LIVERY",
+  "trojkaty": 920,
+  "min": [
+   -0.007,
+   0.041,
+   -0.477
+  ],
+  "max": [
+   0.008,
+   0.056,
+   -0.473
+  ],
+  "znaczek": {
+   "trojkaty": 531,
+   "min": [
+    -0.007,
+    0.041,
+    -0.477
+   ],
+   "max": [
+    0.008,
+    0.056,
+    -0.474
+   ]
+  }
+ },
+ {
+  "wezel": 134,
+  "nazwa": "defaultMaterial",
+  "rodzic": "glass_01",
+  "siatka": 66,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 944,
+  "min": [
+   -0.163,
+   0.026,
+   -0.458
+  ],
+  "max": [
+   0.165,
+   0.049,
+   -0.423
+  ]
+ },
+ {
+  "wezel": 136,
+  "nazwa": "defaultMaterial",
+  "rodzic": "r_glass_04",
+  "siatka": 67,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 2880,
+  "min": [
+   -0.152,
+   0.036,
+   -0.445
+  ],
+  "max": [
+   0.153,
+   0.052,
+   -0.432
+  ]
+ },
+ {
+  "wezel": 138,
+  "nazwa": "defaultMaterial",
+  "rodzic": "glass_02",
+  "siatka": 68,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 10,
+  "min": [
+   -0.129,
+   0.026,
+   -0.458
+  ],
+  "max": [
+   0.13,
+   0.038,
+   -0.45
+  ]
+ },
+ {
+  "wezel": 140,
+  "nazwa": "defaultMaterial",
+  "rodzic": "orange_01",
+  "siatka": 69,
+  "material": "MAT_BACKLIGHT",
+  "trojkaty": 1472,
+  "min": [
+   -0.163,
+   0.027,
+   -0.449
+  ],
+  "max": [
+   0.164,
+   0.049,
+   -0.425
+  ]
+ },
+ {
+  "wezel": 142,
+  "nazwa": "defaultMaterial",
+  "rodzic": "BMW_LOGO6",
+  "siatka": 70,
+  "material": "MAT_LIVERY",
+  "trojkaty": 920,
+  "min": [
+   -0.193,
+   -0.091,
+   0.316
+  ],
+  "max": [
+   -0.188,
+   -0.077,
+   0.33
+  ],
+  "znaczek": {
+   "trojkaty": 533,
+   "min": [
+    -0.193,
+    -0.091,
+    0.317
+   ],
+   "max": [
+    -0.188,
+    -0.077,
+    0.33
+   ]
+  }
+ },
+ {
+  "wezel": 144,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Rim2",
+  "siatka": 71,
+  "material": "MAT_RIM1",
+  "trojkaty": 70921,
+  "min": [
+   -0.223,
+   -0.159,
+   0.241
+  ],
+  "max": [
+   -0.126,
+   -0.009,
+   0.395
+  ]
+ },
+ {
+  "wezel": 146,
+  "nazwa": "defaultMaterial",
+  "rodzic": "BMW_LOGO1",
+  "siatka": 72,
+  "material": "MAT_LIVERY",
+  "trojkaty": 920,
+  "min": [
+   0.188,
+   -0.091,
+   0.305
+  ],
+  "max": [
+   0.193,
+   -0.077,
+   0.319
+  ],
+  "znaczek": {
+   "trojkaty": 532,
+   "min": [
+    0.189,
+    -0.091,
+    0.305
+   ],
+   "max": [
+    0.193,
+    -0.077,
+    0.319
+   ]
+  }
+ },
+ {
+  "wezel": 148,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Rim",
+  "siatka": 73,
+  "material": "MAT_RIM1",
+  "trojkaty": 70921,
+  "min": [
+   0.126,
+   -0.159,
+   0.241
+  ],
+  "max": [
+   0.223,
+   -0.009,
+   0.395
+  ]
+ },
+ {
+  "wezel": 150,
+  "nazwa": "defaultMaterial",
+  "rodzic": "pPlane23",
+  "siatka": 74,
+  "material": "Piano",
+  "trojkaty": 2,
+  "min": [
+   -1.0,
+   -0.159,
+   -1.0
+  ],
+  "max": [
+   1.0,
+   -0.159,
+   1.0
+  ]
+ },
+ {
+  "wezel": 152,
+  "nazwa": "defaultMaterial",
+  "rodzic": "BMW_LOGO2",
+  "siatka": 75,
+  "material": "MAT_LIVERY",
+  "trojkaty": 1840,
+  "min": [
+   -0.191,
+   -0.091,
+   -0.289
+  ],
+  "max": [
+   0.191,
+   -0.077,
+   -0.275
+  ],
+  "znaczek": {
+   "trojkaty": 1065,
+   "min": [
+    -0.191,
+    -0.091,
+    -0.289
+   ],
+   "max": [
+    0.191,
+    -0.077,
+    -0.275
+   ]
+  }
+ },
+ {
+  "wezel": 154,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Rim1",
+  "siatka": 76,
+  "material": "MAT_RIM1",
+  "trojkaty": 100327,
+  "min": [
+   -0.205,
+   -0.159,
+   -0.357
+  ],
+  "max": [
+   0.205,
+   -0.009,
+   -0.207
+  ]
+ },
+ {
+  "wezel": 155,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Rim1",
+  "siatka": 77,
+  "material": "MAT_RIM1",
+  "trojkaty": 41131,
+  "min": [
+   -0.203,
+   -0.138,
+   -0.324
+  ],
+  "max": [
+   -0.149,
+   -0.031,
+   -0.228
+  ]
+ }
+]
