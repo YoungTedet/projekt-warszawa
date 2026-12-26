@@ -1,3 +1,4 @@
+import { readyDetail } from './world/gotowe.js';
 import { worldUniforms } from './world/shared.js';
 import { setGrass } from './world/grass.js';
 import { setTrees } from './world/trees.js';
@@ -15,7 +16,7 @@ export function applyGraphics(graphics, parts) {
     glass: (v) => { worldUniforms.uGlass.value = v; }, tex: (v) => { worldUniforms.uTex.value = v; parts.textures?.setAnisotropy(v ? 8 : 2); },
     skin: (v) => { parts.postacie?.setka?.ultra(!!v); }, // ludzie wczytują się po mieście; wtedy main.js ustawia to raz
     grass: setGrass, trees: (v) => { setTrees(TREES[v]); sky.refresh(); },
-    detail: (v) => { world.detail = parkedCars.detail = v; if (parts.traffic) { parts.traffic.fleet.detail = v; parts.traffic.crowd.pool.far = 0.4 + 0.6 * v; } sky.refresh(); },
+    detail: (v) => { readyDetail(v); world.detail = parkedCars.detail = v; if (parts.traffic) { parts.traffic.fleet.detail = v; parts.traffic.crowd.pool.far = 0.4 + 0.6 * v; } sky.refresh(); },
     far: (v) => { world.wide = !!v; if (parts.far) parts.far.group.visible = !!v; sky.setFar(!!v); world.fill(); },
     people: (v) => { if (parts.traffic) parts.traffic.sim.share.people = v; }, cars: (v) => { if (parts.traffic) parts.traffic.sim.share.cars = v; },
   };
