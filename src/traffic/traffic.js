@@ -7,16 +7,18 @@ import { Ground } from '../people/podloze.js';
 import { Walkers } from '../people/walkers.js';
 import { PLACES } from '../../config/places.js';
 import { Szybkie, FAST_KINDS } from './szybkie.js';
+import { AUTA } from '../data/auta.js';
 
 const GRID = (71 * Math.PI) / 180, CYCLE = 46;
+// Osobowe mają wymiary z gotowych modeli (data/auta.js); base: od przodu auta do tylnej osi.
+const PACE = { maluch: [10.5, 1.5], lada: [11.5, 1.7], zuk: [10.5, 1.3], suv: [12, 2], offroad: [12, 2], pickup: [12, 2], minivan: [12, 1.9] };
 export const KINDS = [
-  { id: 'hatch', length: 4.05, width: 1.76, base: 3.3, vmax: 12.5, accel: 2.2 }, { id: 'kombi', length: 4.62, width: 1.8, base: 3.65, vmax: 12.5, accel: 2.2 }, { id: 'sedan', length: 4.68, width: 1.83, base: 3.7, vmax: 12.5, accel: 2.3 },
-  { id: 'suv', length: 4.46, width: 1.86, base: 3.55, vmax: 12, accel: 2.0 }, { id: 'van', length: 5.42, width: 2.02, base: 4.35, vmax: 11.5, accel: 1.7 }, { id: 'mini', length: 3.6, width: 1.63, base: 2.92, vmax: 12.3, accel: 2.2 },
-  { id: 'kompakt', length: 4.35, width: 1.79, base: 3.47, vmax: 12.5, accel: 2.3 }, { id: 'combo', length: 4.44, width: 1.84, base: 3.6, vmax: 12, accel: 1.9 },
+  ...Object.entries(AUTA).map(([id, A]) => ({ id, length: A.L, width: A.W, base: +(A.L / 2 - A.wheels[0]).toFixed(2), vmax: PACE[id]?.[0] ?? 12.5, accel: PACE[id]?.[1] ?? 2.2 })),
+  { id: 'van', length: 5.42, width: 2.02, base: 4.35, vmax: 11.5, accel: 1.7 }, { id: 'combo', length: 4.44, width: 1.84, base: 3.6, vmax: 12, accel: 1.9 },
   { id: 'bus', length: 18.35, width: 2.55, base: 8.6, vmax: 11, accel: 1.1, big: true, joint: 11.05, axle: 3.85, parts: [10.7, 6.9] }, // przegubowy: przegub i długości członów
   { id: 'solo', length: 12, width: 2.55, base: 8.55, vmax: 11, accel: 1.2, big: true },
 ];
-const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k])), MIX = 'suv kompakt hatch sedan suv kombi kompakt mini suv sedan hatch van suv kompakt sedan suv combo hatch kombi kompakt suv hatch sedan suv kompakt mini kombi suv combo kompakt suv sedan hatch van kompakt suv'.split(' '), CABS = new Set(['kompakt', 'kombi', 'sedan']);
+const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k])), MIX = 'suv octavia hatchback passat taxi wagon mazda compact suv octavia van passat logan hatchback mazda maluch combo minivan octavia suv milano taxi wagon hatchback passat sedan mazda suv compact octavia van coupe hatchback wagon lada combo passat offroad suv zuk'.split(' '), CABS = new Set(['octavia', 'passat', 'mazda']);
 // Prostokąty zajęte przez pojazd: środek, kąt, długość; autobus ma dwa człony.
 export function carBodies(c) {
   const K = c.kind, ca = Math.cos(c.ang), sa = Math.sin(c.ang); if (!K.joint) return [{ x: c.fx - (ca * K.length) / 2, z: c.fz - (sa * K.length) / 2, ang: c.ang, L: K.length, W: K.width }];

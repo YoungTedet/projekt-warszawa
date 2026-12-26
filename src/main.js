@@ -30,7 +30,7 @@ import { Underground } from './underground/index.js';
 import { PLACES, START } from '../config/places.js';
 import { loadFoto } from './world/grafiki.js';
 import { loadGraffiti } from './world/graffiti.js';
-import { loadBodies, ready } from './world/nadwozia.js';
+import { loadBodies, preloadBodies, ready } from './world/nadwozia.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
@@ -62,7 +62,7 @@ const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(),
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; return skate.carry.pose(legPose(m, st, back), body.legs.yaw + Math.PI / 2, body.legs.sway); }; // deska niesiona w dłoni (skate/carry.js)
 underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
-const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
+preloadBodies(); const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
 const view = () => { skate.wide = graphics.get('fov') - 70; if (!skate.active) { camera.fov = graphics.get('fov'); camera.updateProjectionMatrix(); } counter.show(!!graphics.get('counter')); };
 graphics.on(view); graphics.on(() => skate.menu.redraw()); view();
 

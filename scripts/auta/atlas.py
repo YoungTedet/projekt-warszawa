@@ -116,5 +116,52 @@ def gruchot(path, T):
     finish('gruchot', (2048, 1536), [(body, shine, 0, 0), (rim, 0.4, 1536, 0), (tex(T, 4, 512), 1, 1536, 512), (sign.resize((256, 256), Image.LANCZOS), 0.8, 1536, 1024), (tex(T, 15, 256), 0.3, 1792, 1024), (tex(T, 12, 256), 0.3, 1536, 1280)])
 
 
+def neutral(a, f):
+    """Lakier z tekstury → jasna szarość (barwę da gra, każdemu autu inną) i maska lakieru w alfie; reszta (plastik, chrom, lampy) zostaje."""
+    p = np.array(f['paint'], np.float32); mx, mn = a.max(-1), a.min(-1); v = mx / p.max()
+    if f.get('grey'): mask = ramp(5, 11, mx) * ramp(70, 48, mx) * ramp(14, 8, mx - mn)
+    else:
+        h = lambda c: np.degrees(np.arctan2(1.7320508 * (c[..., 1] - c[..., 2]), 2 * c[..., 0] - c[..., 1] - c[..., 2])); d = np.abs((h(a) - h(p) + 180) % 360 - 180); sat = (mx - mn) / np.maximum(mx, 1); sp = (p.max() - p.min()) / p.max()
+        mask = ramp(f.get('hue', 28) * 1.5, f.get('hue', 28) * 0.8, d) * ramp(sp * 0.3, sp * 0.55, sat) * ramp(4, 14, mx - mn)
+    g = np.clip(v, 0, 1.15) ** f.get('gamma', 0.55) * 232; return a * (1 - mask[..., None]) + np.minimum(g, 250)[..., None] * mask[..., None], mask
+
+
+def cavity(T, n, size):
+    """Szczeliny drzwi i przetłoczenia, które model ma tylko w mapie normalnych, jako przyciemnienie."""
+    q = np.asarray(tex(T, n, size)).astype(np.float32) / 127.5 - 1; t = np.hypot(q[..., 0], q[..., 1]); return 1 - 0.6 * ramp(0.12, 0.6, t)
+
+
+def sign(mark, word):
+    """Pasek 512 × 128: okrągły znak (128 × 128) i napis na klapę. Tło napisu to lakier, więc zlewa się z autem."""
+    k = 4; c = Image.new('L', (128 * k, 128 * k)); d = ImageDraw.Draw(c); F = lambda s: ImageFont.truetype(FONT, int(s * k)); im = Image.new('RGB', (512, 128), (232, 232, 232)); al = Image.new('L', (512, 128), 255)
+    q = Image.new('RGB', (128 * k, 128 * k), (188, 191, 195)); e = ImageDraw.Draw(q); e.ellipse((9 * k, 9 * k, 119 * k, 119 * k), fill=(26, 28, 32))
+    if len(mark) == 2:
+        for ch, y in zip(mark, (42, 84)): e.text((64 * k, y * k), ch, font=F(50 if ch == 'W' else 46), fill=(214, 217, 220), anchor='mm')
+    else: e.text((64 * k, 65 * k), mark, font=F(84), fill=(214, 217, 220), anchor='mm')
+    im.paste(q.resize((128, 128), Image.LANCZOS), (0, 0)); al.paste(90, (0, 0, 128, 128)); m = Image.new('L', (384 * k, 128 * k)); d = ImageDraw.Draw(m); s = 100
+    while d.textlength(word, font=F(s)) > 372 * k: s -= 2
+    d.text((192 * k, 64 * k), word, font=F(s), fill=255, anchor='mm'); m = m.resize((384, 128), Image.LANCZOS); im.paste((150, 153, 157), (128, 0), m); al.paste(40, (128, 0), m); return im, al
+
+
+def flota(cid, T):
+    """Auta z ruchu: układ pól w atlasy.json (czyta go też flota.mjs)."""
+    A = json.loads((HERE / 'atlasy.json').read_text())[cid]; out = []
+    if 'pack' in A:
+        body, tb, _, _, tw = A['pack']; A = {'size': [1536, 1024], 'fields': {body: {**A, 'tex': tb, 'box': [0, 0, 1024, 1024]}, 'o': {'tex': 6, 'box': [1024, 0, 512, 512], 'gloss': 1}, 'w': {'tex': tw, 'box': [1024, 512, 512, 512], 'gloss': 0.45}}}
+    for name, f in A['fields'].items():
+        x, y, w, h = f['box']; a = np.asarray(tex(T, f['tex'], w)).astype(np.float32); al = np.full(a.shape[:2], f.get('gloss', 0.15), np.float32)
+        for x0, y0, x1, y1 in f.get('cover', []): a[y0:y1, x0:x1] = np.median(a[y0:y1, x0:x1].reshape(-1, 3), 0)  # cudze napisy
+        if f.get('white'): mask = ramp(70, 130, a.max(-1)) * ramp(34, 16, a.max(-1) - a.min(-1)); a = a * (1 - mask[..., None]) + np.minimum(255 * (a.max(-1) / 215) ** 0.6, 250)[..., None] * mask[..., None]; al = np.maximum(mask, 0.12)
+        elif 'paint' in f:
+            b, mask = neutral(a, f)
+            if f.get('keep'): b = b * (1 - mask[..., None] * f['keep']) + a * mask[..., None] * f['keep']
+            a = b; al = np.maximum(mask, 0.12)
+        if 'normal' in f: a = a * cavity(T, f['normal'], w)[..., None]
+        out.append((Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), Image.fromarray((np.clip(al, 0, 1) * 255).astype(np.uint8)), x, y))
+    if 'sign' in A: im, al = sign(*A['sign']); out.append((im, al, *A['at']))
+    finish(cid, tuple(A['size']), out)
+
+
 if __name__ == '__main__':
-    globals()[sys.argv[1]](sys.argv[2], sys.argv[3])
+    if sys.argv[1] in ('bawaria', 'gruchot'): globals()[sys.argv[1]](sys.argv[2], sys.argv[3])
+    else: flota(sys.argv[1], sys.argv[3])
