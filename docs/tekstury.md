@@ -35,9 +35,20 @@ Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden p
 
 ## Materiały ścian z odcieniem
 
-Ostatnie dziesięć warstw (od `cegla-czerwona`) robi `scripts/tekstury/sciany.py` ze zdjęć CC0 w rozmiarze 1K: `python3 -I scripts/tekstury/sciany.py <folder ze zdjęciami>`. Czwarty kanał jest tu położeniem barwy między dwoma skrajnymi odcieniami materiału, a same odcienie (względem średniej) skrypt zapisuje w `src/world/sciany-barwy.js`. Dzięki temu cegła prześwituje spod tynku swoim kolorem, a tynk zachowuje kolor budynku. Nakłada je `texSkin()` w `facade.js`; który materiał dostanie ściana, zależy od epoki, strony domu i ziarna budynku.
+Dziesięć warstw od `cegla-czerwona` do `plytki-biale` robi `scripts/tekstury/sciany.py` ze zdjęć CC0 w rozmiarze 1K: `python3 -I scripts/tekstury/sciany.py <folder ze zdjęciami>`. Czwarty kanał jest tu położeniem barwy między dwoma skrajnymi odcieniami materiału, a same odcienie (względem średniej) skrypt zapisuje w `src/world/sciany-barwy.js`. Dzięki temu cegła prześwituje spod tynku swoim kolorem, a tynk zachowuje kolor budynku. Nakłada je `texSkin()` w `facade.js`; który materiał dostanie ściana, zależy od epoki, strony domu i ziarna budynku.
 
-Pamięć karty: 24 warstwy po 1024 × 1024 to około 128 MB przy „Teksturach: pełne” (wysoka, ultra). Niżej wczytuje się połowa boku (512), czyli około 32 MB.
+## Drzwi z modeli
+
+`drzwi.webp` robi `scripts/tekstury/drzwi.py`: fotografuje pobrane modele na wprost i układa je w jednej warstwie, więc drzwi w `facade.js` nie mają własnych trójkątów. Kolor farby losuje ziarno budynku. Modele są na licencji [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+| Część | Model | Autor | Zmiany |
+|---|---|---|---|
+| brama kamienicy (lewa połowa) | [Tenement doors in the night](https://sketchfab.com/3d-models/tenement-doors-in-the-night-967a3d04c49e46e68b9c7ae42aa23791) | Orzechu | sam front, bez muru i graffiti, inne kolory farby |
+| drzwi podwórkowe (prawa połowa) | [Old_Door_Blue](https://sketchfab.com/3d-models/old-door-blue-5ab1321da2b74521bbf9c1baa47ad496) | goodronx | sam front, inne kolory farby |
+
+## Pamięć
+
+Pamięć karty: 25 warstw po 1024 × 1024 to około 133 MB przy „Teksturach: pełne” (wysoka, ultra). Niżej wczytuje się połowa boku (512), czyli około 33 MB.
 
 ## Niebo dnia
 
