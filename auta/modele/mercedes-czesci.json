@@ -1,0 +1,1586 @@
+[
+ {
+  "wezel": 9,
+  "nazwa": "mesh_BrakeFL_mat_brakes_0",
+  "rodzic": "Object_8",
+  "siatka": 0,
+  "material": "mat_brakes",
+  "trojkaty": 968,
+  "min": [
+   -0.837,
+   0.16,
+   -1.405
+  ],
+  "max": [
+   -0.771,
+   0.498,
+   -1.305
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "mesh_BrakeFR_mat_brakes_0",
+  "rodzic": "Object_12",
+  "siatka": 1,
+  "material": "mat_brakes",
+  "trojkaty": 968,
+  "min": [
+   0.768,
+   0.16,
+   -1.405
+  ],
+  "max": [
+   0.834,
+   0.498,
+   -1.305
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "mesh_BrakeRL_mat_brakes_0",
+  "rodzic": "Object_16",
+  "siatka": 2,
+  "material": "mat_brakes",
+  "trojkaty": 968,
+  "min": [
+   -0.837,
+   0.16,
+   1.46
+  ],
+  "max": [
+   -0.771,
+   0.498,
+   1.56
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "mesh_BrakeRR_mat_brakes_0",
+  "rodzic": "Object_20",
+  "siatka": 3,
+  "material": "mat_brakes",
+  "trojkaty": 1722,
+  "min": [
+   0.769,
+   0.145,
+   1.226
+  ],
+  "max": [
+   0.852,
+   0.483,
+   1.559
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "mesh_DoorFL_mat_rubber_0",
+  "rodzic": "Object_24",
+  "siatka": 4,
+  "material": "mat_rubber",
+  "trojkaty": 1914,
+  "min": [
+   -0.93,
+   0.266,
+   -0.868
+  ],
+  "max": [
+   -0.626,
+   1.375,
+   0.396
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "mesh_DoorFL_mat_glass_0",
+  "rodzic": "Object_24",
+  "siatka": 5,
+  "material": "mat_glass",
+  "trojkaty": 1231,
+  "min": [
+   -1.068,
+   0.938,
+   -0.62
+  ],
+  "max": [
+   -0.64,
+   1.362,
+   0.343
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "mesh_DoorFL_mat_plastic_0",
+  "rodzic": "Object_24",
+  "siatka": 6,
+  "material": "mat_plastic",
+  "trojkaty": 5842,
+  "min": [
+   -1.073,
+   0.916,
+   -0.778
+  ],
+  "max": [
+   -0.633,
+   1.374,
+   0.395
+  ]
+ },
+ {
+  "wezel": 28,
+  "nazwa": "mesh_DoorFL_mat_chrome_0",
+  "rodzic": "Object_24",
+  "siatka": 7,
+  "material": "mat_chrome",
+  "trojkaty": 1672,
+  "min": [
+   -1.065,
+   0.265,
+   -0.836
+  ],
+  "max": [
+   -0.812,
+   1.077,
+   0.31
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "mesh_DoorFL_mat_lights_0",
+  "rodzic": "Object_24",
+  "siatka": 8,
+  "material": "mat_lights",
+  "trojkaty": 94,
+  "min": [
+   -1.065,
+   0.999,
+   -0.616
+  ],
+  "max": [
+   -0.925,
+   1.035,
+   -0.48
+  ]
+ },
+ {
+  "wezel": 30,
+  "nazwa": "mesh_DoorFL_mat_leather_0",
+  "rodzic": "Object_24",
+  "siatka": 9,
+  "material": "mat_leather",
+  "trojkaty": 186,
+  "min": [
+   -0.76,
+   0.503,
+   -0.675
+  ],
+  "max": [
+   -0.746,
+   0.822,
+   0.15
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "mesh_DoorFL_mat_inside_panel_0",
+  "rodzic": "Object_24",
+  "siatka": 10,
+  "material": "mat_inside_panel",
+  "trojkaty": 1029,
+  "min": [
+   -0.792,
+   0.519,
+   -0.671
+  ],
+  "max": [
+   -0.686,
+   1.018,
+   0.164
+  ]
+ },
+ {
+  "wezel": 32,
+  "nazwa": "mesh_DoorFL_mat_salon_0",
+  "rodzic": "Object_24",
+  "siatka": 11,
+  "material": "mat_salon",
+  "trojkaty": 3428,
+  "min": [
+   -0.832,
+   0.307,
+   -0.761
+  ],
+  "max": [
+   -0.609,
+   1.367,
+   0.358
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "mesh_DoorFL_mat_body_0",
+  "rodzic": "Object_24",
+  "siatka": 12,
+  "material": "mat_body",
+  "trojkaty": 6050,
+  "min": [
+   -1.073,
+   0.283,
+   -0.894
+  ],
+  "max": [
+   -0.768,
+   1.087,
+   0.31
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "mesh_DoorFR_mat_body_0",
+  "rodzic": "Object_36",
+  "siatka": 13,
+  "material": "mat_body",
+  "trojkaty": 6050,
+  "min": [
+   0.768,
+   0.283,
+   -0.894
+  ],
+  "max": [
+   1.073,
+   1.087,
+   0.31
+  ]
+ },
+ {
+  "wezel": 38,
+  "nazwa": "mesh_DoorFR_mat_rubber_0",
+  "rodzic": "Object_36",
+  "siatka": 14,
+  "material": "mat_rubber",
+  "trojkaty": 1914,
+  "min": [
+   0.626,
+   0.266,
+   -0.868
+  ],
+  "max": [
+   0.93,
+   1.375,
+   0.396
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "mesh_DoorFR_mat_glass_0",
+  "rodzic": "Object_36",
+  "siatka": 15,
+  "material": "mat_glass",
+  "trojkaty": 1231,
+  "min": [
+   0.64,
+   0.938,
+   -0.62
+  ],
+  "max": [
+   1.068,
+   1.362,
+   0.343
+  ]
+ },
+ {
+  "wezel": 40,
+  "nazwa": "mesh_DoorFR_mat_plastic_0",
+  "rodzic": "Object_36",
+  "siatka": 16,
+  "material": "mat_plastic",
+  "trojkaty": 5842,
+  "min": [
+   0.633,
+   0.916,
+   -0.778
+  ],
+  "max": [
+   1.073,
+   1.374,
+   0.395
+  ]
+ },
+ {
+  "wezel": 41,
+  "nazwa": "mesh_DoorFR_mat_chrome_0",
+  "rodzic": "Object_36",
+  "siatka": 17,
+  "material": "mat_chrome",
+  "trojkaty": 1672,
+  "min": [
+   0.812,
+   0.265,
+   -0.836
+  ],
+  "max": [
+   1.065,
+   1.077,
+   0.31
+  ]
+ },
+ {
+  "wezel": 42,
+  "nazwa": "mesh_DoorFR_mat_lights_0",
+  "rodzic": "Object_36",
+  "siatka": 18,
+  "material": "mat_lights",
+  "trojkaty": 94,
+  "min": [
+   0.925,
+   0.999,
+   -0.616
+  ],
+  "max": [
+   1.065,
+   1.035,
+   -0.48
+  ]
+ },
+ {
+  "wezel": 43,
+  "nazwa": "mesh_DoorFR_mat_leather_0",
+  "rodzic": "Object_36",
+  "siatka": 19,
+  "material": "mat_leather",
+  "trojkaty": 186,
+  "min": [
+   0.746,
+   0.503,
+   -0.675
+  ],
+  "max": [
+   0.76,
+   0.822,
+   0.15
+  ]
+ },
+ {
+  "wezel": 44,
+  "nazwa": "mesh_DoorFR_mat_inside_panel_0",
+  "rodzic": "Object_36",
+  "siatka": 20,
+  "material": "mat_inside_panel",
+  "trojkaty": 1029,
+  "min": [
+   0.686,
+   0.519,
+   -0.671
+  ],
+  "max": [
+   0.792,
+   1.018,
+   0.164
+  ]
+ },
+ {
+  "wezel": 45,
+  "nazwa": "mesh_DoorFR_mat_salon_0",
+  "rodzic": "Object_36",
+  "siatka": 21,
+  "material": "mat_salon",
+  "trojkaty": 2904,
+  "min": [
+   0.609,
+   0.307,
+   -0.761
+  ],
+  "max": [
+   0.832,
+   1.367,
+   0.358
+  ]
+ },
+ {
+  "wezel": 49,
+  "nazwa": "mesh_DoorRL_mat_rubber_0",
+  "rodzic": "Object_48",
+  "siatka": 22,
+  "material": "mat_rubber",
+  "trojkaty": 2296,
+  "min": [
+   -0.93,
+   0.28,
+   0.251
+  ],
+  "max": [
+   -0.622,
+   1.378,
+   1.424
+  ]
+ },
+ {
+  "wezel": 50,
+  "nazwa": "mesh_DoorRL_mat_glass_0",
+  "rodzic": "Object_48",
+  "siatka": 23,
+  "material": "mat_glass",
+  "trojkaty": 115,
+  "min": [
+   -0.814,
+   1.0,
+   0.396
+  ],
+  "max": [
+   -0.636,
+   1.363,
+   1.403
+  ]
+ },
+ {
+  "wezel": 51,
+  "nazwa": "mesh_DoorRL_mat_plastic_0",
+  "rodzic": "Object_48",
+  "siatka": 24,
+  "material": "mat_plastic",
+  "trojkaty": 1220,
+  "min": [
+   -0.82,
+   0.998,
+   0.311
+  ],
+  "max": [
+   -0.631,
+   1.375,
+   1.404
+  ]
+ },
+ {
+  "wezel": 52,
+  "nazwa": "mesh_DoorRL_mat_chrome_0",
+  "rodzic": "Object_48",
+  "siatka": 25,
+  "material": "mat_chrome",
+  "trojkaty": 925,
+  "min": [
+   -0.905,
+   0.285,
+   0.269
+  ],
+  "max": [
+   -0.778,
+   1.039,
+   1.423
+  ]
+ },
+ {
+  "wezel": 53,
+  "nazwa": "mesh_DoorRL_mat_leather_0",
+  "rodzic": "Object_48",
+  "siatka": 26,
+  "material": "mat_leather",
+  "trojkaty": 236,
+  "min": [
+   -0.738,
+   0.57,
+   0.43
+  ],
+  "max": [
+   -0.713,
+   0.929,
+   1.292
+  ]
+ },
+ {
+  "wezel": 54,
+  "nazwa": "mesh_DoorRL_mat_inside_panel_0",
+  "rodzic": "Object_48",
+  "siatka": 27,
+  "material": "mat_inside_panel",
+  "trojkaty": 923,
+  "min": [
+   -0.777,
+   0.581,
+   0.431
+  ],
+  "max": [
+   -0.645,
+   1.038,
+   1.308
+  ]
+ },
+ {
+  "wezel": 55,
+  "nazwa": "mesh_DoorRL_mat_salon_0",
+  "rodzic": "Object_48",
+  "siatka": 28,
+  "material": "mat_salon",
+  "trojkaty": 2703,
+  "min": [
+   -0.811,
+   0.312,
+   0.326
+  ],
+  "max": [
+   -0.615,
+   1.366,
+   1.397
+  ]
+ },
+ {
+  "wezel": 56,
+  "nazwa": "mesh_DoorRL_mat_body_0",
+  "rodzic": "Object_48",
+  "siatka": 29,
+  "material": "mat_body",
+  "trojkaty": 3618,
+  "min": [
+   -0.932,
+   0.296,
+   0.241
+  ],
+  "max": [
+   -0.778,
+   1.039,
+   1.423
+  ]
+ },
+ {
+  "wezel": 60,
+  "nazwa": "mesh_DoorRR_mat_body_0",
+  "rodzic": "Object_59",
+  "siatka": 30,
+  "material": "mat_body",
+  "trojkaty": 3616,
+  "min": [
+   0.778,
+   0.296,
+   0.241
+  ],
+  "max": [
+   0.932,
+   1.039,
+   1.423
+  ]
+ },
+ {
+  "wezel": 61,
+  "nazwa": "mesh_DoorRR_mat_rubber_0",
+  "rodzic": "Object_59",
+  "siatka": 31,
+  "material": "mat_rubber",
+  "trojkaty": 2296,
+  "min": [
+   0.622,
+   0.28,
+   0.251
+  ],
+  "max": [
+   0.93,
+   1.378,
+   1.424
+  ]
+ },
+ {
+  "wezel": 62,
+  "nazwa": "mesh_DoorRR_mat_glass_0",
+  "rodzic": "Object_59",
+  "siatka": 32,
+  "material": "mat_glass",
+  "trojkaty": 115,
+  "min": [
+   0.636,
+   1.0,
+   0.396
+  ],
+  "max": [
+   0.814,
+   1.363,
+   1.403
+  ]
+ },
+ {
+  "wezel": 63,
+  "nazwa": "mesh_DoorRR_mat_plastic_0",
+  "rodzic": "Object_59",
+  "siatka": 33,
+  "material": "mat_plastic",
+  "trojkaty": 1220,
+  "min": [
+   0.631,
+   0.998,
+   0.311
+  ],
+  "max": [
+   0.82,
+   1.375,
+   1.404
+  ]
+ },
+ {
+  "wezel": 64,
+  "nazwa": "mesh_DoorRR_mat_chrome_0",
+  "rodzic": "Object_59",
+  "siatka": 34,
+  "material": "mat_chrome",
+  "trojkaty": 925,
+  "min": [
+   0.778,
+   0.285,
+   0.269
+  ],
+  "max": [
+   0.905,
+   1.039,
+   1.423
+  ]
+ },
+ {
+  "wezel": 65,
+  "nazwa": "mesh_DoorRR_mat_leather_0",
+  "rodzic": "Object_59",
+  "siatka": 35,
+  "material": "mat_leather",
+  "trojkaty": 236,
+  "min": [
+   0.713,
+   0.57,
+   0.43
+  ],
+  "max": [
+   0.738,
+   0.929,
+   1.292
+  ]
+ },
+ {
+  "wezel": 66,
+  "nazwa": "mesh_DoorRR_mat_inside_panel_0",
+  "rodzic": "Object_59",
+  "siatka": 36,
+  "material": "mat_inside_panel",
+  "trojkaty": 923,
+  "min": [
+   0.645,
+   0.581,
+   0.431
+  ],
+  "max": [
+   0.777,
+   1.038,
+   1.308
+  ]
+ },
+ {
+  "wezel": 67,
+  "nazwa": "mesh_DoorRR_mat_salon_0",
+  "rodzic": "Object_59",
+  "siatka": 37,
+  "material": "mat_salon",
+  "trojkaty": 2703,
+  "min": [
+   0.615,
+   0.312,
+   0.326
+  ],
+  "max": [
+   0.811,
+   1.366,
+   1.397
+  ]
+ },
+ {
+  "wezel": 71,
+  "nazwa": "mesh_Hood_mat_body_0",
+  "rodzic": "Object_70",
+  "siatka": 38,
+  "material": "mat_body",
+  "trojkaty": 7428,
+  "min": [
+   -0.848,
+   0.667,
+   -2.208
+  ],
+  "max": [
+   0.848,
+   0.982,
+   -0.801
+  ]
+ },
+ {
+  "wezel": 72,
+  "nazwa": "mesh_Hood_mat_plastic_0",
+  "rodzic": "Object_70",
+  "siatka": 39,
+  "material": "mat_plastic",
+  "trojkaty": 234,
+  "min": [
+   -0.644,
+   0.833,
+   -1.905
+  ],
+  "max": [
+   0.644,
+   0.951,
+   -1.222
+  ]
+ },
+ {
+  "wezel": 73,
+  "nazwa": "mesh_Hood_mat_chrome_0",
+  "rodzic": "Object_70",
+  "siatka": 40,
+  "material": "mat_chrome",
+  "trojkaty": 216,
+  "min": [
+   -0.023,
+   0.805,
+   -2.144
+  ],
+  "max": [
+   0.023,
+   0.82,
+   -2.099
+  ]
+ },
+ {
+  "wezel": 77,
+  "nazwa": "mesh_Trunk_mat_plastic_0",
+  "rodzic": "Object_76",
+  "siatka": 41,
+  "material": "mat_plastic",
+  "trojkaty": 2562,
+  "min": [
+   -0.639,
+   0.72,
+   1.738
+  ],
+  "max": [
+   0.639,
+   1.016,
+   2.459
+  ]
+ },
+ {
+  "wezel": 78,
+  "nazwa": "mesh_Trunk_mat_chrome_0",
+  "rodzic": "Object_76",
+  "siatka": 42,
+  "material": "mat_chrome",
+  "trojkaty": 653,
+  "min": [
+   -0.494,
+   0.863,
+   2.395
+  ],
+  "max": [
+   0.494,
+   1.006,
+   2.464
+  ]
+ },
+ {
+  "wezel": 79,
+  "nazwa": "mesh_Trunk_mat_lights_glass_0",
+  "rodzic": "Object_76",
+  "siatka": 43,
+  "material": "mat_lights_glass",
+  "trojkaty": 632,
+  "min": [
+   -0.639,
+   0.72,
+   2.347
+  ],
+  "max": [
+   0.639,
+   0.914,
+   2.448
+  ]
+ },
+ {
+  "wezel": 80,
+  "nazwa": "mesh_Trunk_mat_lights_glass2_0",
+  "rodzic": "Object_76",
+  "siatka": 44,
+  "material": "mat_lights_glass2",
+  "trojkaty": 1098,
+  "min": [
+   -0.624,
+   0.765,
+   2.351
+  ],
+  "max": [
+   0.624,
+   0.886,
+   2.433
+  ]
+ },
+ {
+  "wezel": 81,
+  "nazwa": "mesh_Trunk_mat_lights_0",
+  "rodzic": "Object_76",
+  "siatka": 45,
+  "material": "mat_lights",
+  "trojkaty": 1916,
+  "min": [
+   -0.621,
+   0.733,
+   2.356
+  ],
+  "max": [
+   0.621,
+   0.886,
+   2.446
+  ]
+ },
+ {
+  "wezel": 82,
+  "nazwa": "mesh_Trunk_mat_body_0",
+  "rodzic": "Object_76",
+  "siatka": 46,
+  "material": "mat_body",
+  "trojkaty": 5585,
+  "min": [
+   -0.692,
+   0.596,
+   1.78
+  ],
+  "max": [
+   0.692,
+   1.07,
+   2.482
+  ]
+ },
+ {
+  "wezel": 86,
+  "nazwa": "mesh_WheelFL_mat_wheels_0",
+  "rodzic": "Object_85",
+  "siatka": 47,
+  "material": "mat_wheels",
+  "trojkaty": 10300,
+  "min": [
+   -0.914,
+   0.061,
+   -1.749
+  ],
+  "max": [
+   -0.68,
+   0.598,
+   -1.212
+  ]
+ },
+ {
+  "wezel": 87,
+  "nazwa": "mesh_WheelFL_mat_tires_0",
+  "rodzic": "Object_85",
+  "siatka": 48,
+  "material": "mat_tires",
+  "trojkaty": 3528,
+  "min": [
+   -0.929,
+   0.0,
+   -1.81
+  ],
+  "max": [
+   -0.675,
+   0.659,
+   -1.151
+  ]
+ },
+ {
+  "wezel": 91,
+  "nazwa": "mesh_WheelFR_mat_wheels_0",
+  "rodzic": "Object_90",
+  "siatka": 49,
+  "material": "mat_wheels",
+  "trojkaty": 10300,
+  "min": [
+   0.68,
+   0.061,
+   -1.749
+  ],
+  "max": [
+   0.914,
+   0.598,
+   -1.212
+  ]
+ },
+ {
+  "wezel": 92,
+  "nazwa": "mesh_WheelFR_mat_tires_0",
+  "rodzic": "Object_90",
+  "siatka": 50,
+  "material": "mat_tires",
+  "trojkaty": 3528,
+  "min": [
+   0.675,
+   0.0,
+   -1.81
+  ],
+  "max": [
+   0.929,
+   0.659,
+   -1.151
+  ]
+ },
+ {
+  "wezel": 96,
+  "nazwa": "mesh_WheelRR_mat_wheels_0",
+  "rodzic": "Object_95",
+  "siatka": 51,
+  "material": "mat_wheels",
+  "trojkaty": 10300,
+  "min": [
+   -0.914,
+   0.061,
+   1.116
+  ],
+  "max": [
+   -0.68,
+   0.597,
+   1.653
+  ]
+ },
+ {
+  "wezel": 97,
+  "nazwa": "mesh_WheelRR_mat_tires_0",
+  "rodzic": "Object_95",
+  "siatka": 52,
+  "material": "mat_tires",
+  "trojkaty": 3528,
+  "min": [
+   -0.929,
+   0.0,
+   1.055
+  ],
+  "max": [
+   -0.675,
+   0.659,
+   1.714
+  ]
+ },
+ {
+  "wezel": 101,
+  "nazwa": "mesh_WheelRR_mat_wheels_0",
+  "rodzic": "Object_100",
+  "siatka": 53,
+  "material": "mat_wheels",
+  "trojkaty": 10300,
+  "min": [
+   0.68,
+   0.061,
+   1.116
+  ],
+  "max": [
+   0.914,
+   0.597,
+   1.653
+  ]
+ },
+ {
+  "wezel": 102,
+  "nazwa": "mesh_WheelRR_mat_tires_0",
+  "rodzic": "Object_100",
+  "siatka": 54,
+  "material": "mat_tires",
+  "trojkaty": 3528,
+  "min": [
+   0.675,
+   0.0,
+   1.055
+  ],
+  "max": [
+   0.929,
+   0.659,
+   1.714
+  ]
+ },
+ {
+  "wezel": 106,
+  "nazwa": "mesh_Wipper1_mat_plastic_0",
+  "rodzic": "Object_105",
+  "siatka": 55,
+  "material": "mat_plastic",
+  "trojkaty": 428,
+  "min": [
+   -0.689,
+   0.908,
+   -0.966
+  ],
+  "max": [
+   0.154,
+   0.988,
+   -0.897
+  ]
+ },
+ {
+  "wezel": 111,
+  "nazwa": "mesh_Wipper2_1_mat_plastic_0",
+  "rodzic": "Object_110",
+  "siatka": 56,
+  "material": "mat_plastic",
+  "trojkaty": 120,
+  "min": [
+   0.001,
+   0.914,
+   -1.117
+  ],
+  "max": [
+   0.096,
+   0.956,
+   -0.986
+  ]
+ },
+ {
+  "wezel": 115,
+  "nazwa": "mesh_Wipper2_2_mat_plastic_0",
+  "rodzic": "Object_114",
+  "siatka": 57,
+  "material": "mat_plastic",
+  "trojkaty": 132,
+  "min": [
+   0.117,
+   0.92,
+   -1.079
+  ],
+  "max": [
+   0.251,
+   0.957,
+   -0.985
+  ]
+ },
+ {
+  "wezel": 118,
+  "nazwa": "mesh_Wipper2_mat_plastic_0",
+  "rodzic": "Object_117",
+  "siatka": 58,
+  "material": "mat_plastic",
+  "trojkaty": 410,
+  "min": [
+   0.005,
+   0.935,
+   -1.037
+  ],
+  "max": [
+   0.714,
+   0.984,
+   -0.838
+  ]
+ },
+ {
+  "wezel": 121,
+  "nazwa": "mesh_Body_mat_body_0",
+  "rodzic": "Object_120",
+  "siatka": 59,
+  "material": "mat_body",
+  "trojkaty": 51221,
+  "min": [
+   -0.942,
+   0.177,
+   -2.339
+  ],
+  "max": [
+   0.942,
+   1.449,
+   2.527
+  ]
+ },
+ {
+  "wezel": 122,
+  "nazwa": "mesh_Body_mat_bottom_0",
+  "rodzic": "Object_120",
+  "siatka": 60,
+  "material": "mat_bottom",
+  "trojkaty": 17085,
+  "min": [
+   -0.937,
+   0.157,
+   -2.204
+  ],
+  "max": [
+   0.937,
+   0.967,
+   2.332
+  ]
+ },
+ {
+  "wezel": 123,
+  "nazwa": "mesh_Body_mat_glass_0",
+  "rodzic": "Object_120",
+  "siatka": 61,
+  "material": "mat_glass",
+  "trojkaty": 2416,
+  "min": [
+   -0.874,
+   0.554,
+   -2.172
+  ],
+  "max": [
+   0.874,
+   1.352,
+   1.982
+  ]
+ },
+ {
+  "wezel": 124,
+  "nazwa": "mesh_Body_mat_plastic_0",
+  "rodzic": "Object_120",
+  "siatka": 62,
+  "material": "mat_plastic",
+  "trojkaty": 14024,
+  "min": [
+   -0.871,
+   0.171,
+   -2.333
+  ],
+  "max": [
+   0.871,
+   1.377,
+   2.518
+  ]
+ },
+ {
+  "wezel": 125,
+  "nazwa": "mesh_Body_mat_chrome_0",
+  "rodzic": "Object_120",
+  "siatka": 63,
+  "material": "mat_chrome",
+  "trojkaty": 21630,
+  "min": [
+   -0.895,
+   0.155,
+   -2.344
+  ],
+  "max": [
+   0.895,
+   1.387,
+   2.522
+  ]
+ },
+ {
+  "wezel": 126,
+  "nazwa": "mesh_Body_mat_lights_glass_0",
+  "rodzic": "Object_120",
+  "siatka": 64,
+  "material": "mat_lights_glass",
+  "trojkaty": 7774,
+  "min": [
+   -0.854,
+   0.568,
+   -2.139
+  ],
+  "max": [
+   0.854,
+   0.925,
+   2.428
+  ]
+ },
+ {
+  "wezel": 127,
+  "nazwa": "mesh_Body_mat_lights_glass2_0",
+  "rodzic": "Object_120",
+  "siatka": 65,
+  "material": "mat_lights_glass2",
+  "trojkaty": 1998,
+  "min": [
+   -0.84,
+   0.773,
+   2.065
+  ],
+  "max": [
+   0.84,
+   0.9,
+   2.409
+  ]
+ },
+ {
+  "wezel": 128,
+  "nazwa": "mesh_Body_mat_lights_0",
+  "rodzic": "Object_120",
+  "siatka": 66,
+  "material": "mat_lights",
+  "trojkaty": 8398,
+  "min": [
+   -0.853,
+   0.569,
+   -2.14
+  ],
+  "max": [
+   0.853,
+   1.085,
+   2.425
+  ]
+ },
+ {
+  "wezel": 129,
+  "nazwa": "mesh_Body_mat_inside_gauges_0",
+  "rodzic": "Object_120",
+  "siatka": 67,
+  "material": "mat_inside_gauges",
+  "trojkaty": 6080,
+  "min": [
+   -0.551,
+   0.567,
+   -0.66
+  ],
+  "max": [
+   0.148,
+   1.383,
+   1.085
+  ]
+ },
+ {
+  "wezel": 130,
+  "nazwa": "mesh_Body_mat_leather_0",
+  "rodzic": "Object_120",
+  "siatka": 68,
+  "material": "mat_leather",
+  "trojkaty": 19250,
+  "min": [
+   -0.735,
+   0.258,
+   -0.747
+  ],
+  "max": [
+   0.735,
+   1.291,
+   1.499
+  ]
+ },
+ {
+  "wezel": 131,
+  "nazwa": "mesh_Body_mat_inside_panel_0",
+  "rodzic": "Object_120",
+  "siatka": 69,
+  "material": "mat_inside_panel",
+  "trojkaty": 10936,
+  "min": [
+   -0.734,
+   0.54,
+   -0.695
+  ],
+  "max": [
+   0.735,
+   1.328,
+   1.205
+  ]
+ },
+ {
+  "wezel": 132,
+  "nazwa": "mesh_Body_mat_salon_0",
+  "rodzic": "Object_120",
+  "siatka": 70,
+  "material": "mat_salon",
+  "trojkaty": 32119,
+  "min": [
+   -0.771,
+   0.25,
+   -1.04
+  ],
+  "max": [
+   0.771,
+   1.402,
+   1.998
+  ]
+ },
+ {
+  "wezel": 133,
+  "nazwa": "mesh_Body_mat_rubber_0",
+  "rodzic": "Object_120",
+  "siatka": 71,
+  "material": "mat_rubber",
+  "trojkaty": 9739,
+  "min": [
+   -0.777,
+   0.303,
+   -0.766
+  ],
+  "max": [
+   0.777,
+   1.346,
+   2.431
+  ]
+ },
+ {
+  "wezel": 137,
+  "nazwa": "mesh_Pedal001_mat_inside_panel_0",
+  "rodzic": "Object_136",
+  "siatka": 72,
+  "material": "mat_inside_panel",
+  "trojkaty": 118,
+  "min": [
+   -0.3,
+   0.292,
+   -0.905
+  ],
+  "max": [
+   -0.204,
+   0.495,
+   -0.842
+  ]
+ },
+ {
+  "wezel": 138,
+  "nazwa": "mesh_Pedal001_mat_salon_0",
+  "rodzic": "Object_136",
+  "siatka": 73,
+  "material": "mat_salon",
+  "trojkaty": 54,
+  "min": [
+   -0.3,
+   0.268,
+   -0.852
+  ],
+  "max": [
+   -0.204,
+   0.294,
+   -0.839
+  ]
+ },
+ {
+  "wezel": 142,
+  "nazwa": "mesh_Pedal002_mat_inside_panel_0",
+  "rodzic": "Object_141",
+  "siatka": 74,
+  "material": "mat_inside_panel",
+  "trojkaty": 192,
+  "min": [
+   -0.463,
+   0.343,
+   -1.057
+  ],
+  "max": [
+   -0.341,
+   0.546,
+   -0.908
+  ]
+ },
+ {
+  "wezel": 146,
+  "nazwa": "mesh_Pedal_003_mat_inside_panel_0",
+  "rodzic": "Object_145",
+  "siatka": 75,
+  "material": "mat_inside_panel",
+  "trojkaty": 144,
+  "min": [
+   -0.691,
+   0.388,
+   -0.983
+  ],
+  "max": [
+   -0.643,
+   0.562,
+   -0.845
+  ]
+ },
+ {
+  "wezel": 150,
+  "nazwa": "mesh_SteeringWheel_mat_inside_gauges_0",
+  "rodzic": "Object_149",
+  "siatka": 76,
+  "material": "mat_inside_gauges",
+  "trojkaty": 2792,
+  "min": [
+   -0.496,
+   0.844,
+   -0.4
+  ],
+  "max": [
+   -0.222,
+   0.896,
+   -0.375
+  ]
+ },
+ {
+  "wezel": 151,
+  "nazwa": "mesh_SteeringWheel_mat_leather_0",
+  "rodzic": "Object_149",
+  "siatka": 77,
+  "material": "mat_leather",
+  "trojkaty": 3392,
+  "min": [
+   -0.556,
+   0.683,
+   -0.487
+  ],
+  "max": [
+   -0.161,
+   1.043,
+   -0.32
+  ]
+ },
+ {
+  "wezel": 152,
+  "nazwa": "mesh_SteeringWheel_mat_inside_panel_0",
+  "rodzic": "Object_149",
+  "siatka": 78,
+  "material": "mat_inside_panel",
+  "trojkaty": 867,
+  "min": [
+   -0.443,
+   0.709,
+   -0.44
+  ],
+  "max": [
+   -0.274,
+   0.918,
+   -0.322
+  ]
+ },
+ {
+  "wezel": 153,
+  "nazwa": "mesh_SteeringWheel_mat_salon_0",
+  "rodzic": "Object_149",
+  "siatka": 79,
+  "material": "mat_salon",
+  "trojkaty": 1666,
+  "min": [
+   -0.511,
+   0.682,
+   -0.506
+  ],
+  "max": [
+   -0.206,
+   0.917,
+   -0.32
+  ]
+ },
+ {
+  "wezel": 157,
+  "nazwa": "mesh_Gauge_Temp_mat_inside_gauges_0",
+  "rodzic": "Object_156",
+  "siatka": 80,
+  "material": "mat_inside_gauges",
+  "trojkaty": 53,
+  "min": [
+   -0.513,
+   0.908,
+   -0.658
+  ],
+  "max": [
+   -0.461,
+   0.942,
+   -0.655
+  ]
+ },
+ {
+  "wezel": 161,
+  "nazwa": "mesh_Gauge_Speed_mat_inside_gauges_0",
+  "rodzic": "Object_160",
+  "siatka": 81,
+  "material": "mat_inside_gauges",
+  "trojkaty": 5,
+  "min": [
+   -0.417,
+   0.921,
+   -0.659
+  ],
+  "max": [
+   -0.398,
+   0.933,
+   -0.659
+  ]
+ },
+ {
+  "wezel": 165,
+  "nazwa": "mesh_Gauge_RPM_mat_inside_gauges_0",
+  "rodzic": "Object_164",
+  "siatka": 82,
+  "material": "mat_inside_gauges",
+  "trojkaty": 41,
+  "min": [
+   -0.256,
+   0.906,
+   -0.658
+  ],
+  "max": [
+   -0.204,
+   0.942,
+   -0.655
+  ]
+ },
+ {
+  "wezel": 169,
+  "nazwa": "mesh_Gauge_Fuel_mat_inside_gauges_0",
+  "rodzic": "Object_168",
+  "siatka": 83,
+  "material": "mat_inside_gauges",
+  "trojkaty": 53,
+  "min": [
+   -0.54,
+   0.907,
+   -0.656
+  ],
+  "max": [
+   -0.488,
+   0.942,
+   -0.653
+  ]
+ },
+ {
+  "wezel": 173,
+  "nazwa": "mesh_BrakeDiskRL_mat_brakes_0",
+  "rodzic": "Object_172",
+  "siatka": 84,
+  "material": "mat_brakes",
+  "trojkaty": 754,
+  "min": [
+   -0.854,
+   0.171,
+   1.226
+  ],
+  "max": [
+   -0.77,
+   0.488,
+   1.543
+  ]
+ },
+ {
+  "wezel": 177,
+  "nazwa": "mesh_BrakeDiskRR_mat_brakes_0",
+  "rodzic": "Object_176",
+  "siatka": 85,
+  "material": "mat_brakes",
+  "trojkaty": 754,
+  "min": [
+   0.769,
+   0.171,
+   1.226
+  ],
+  "max": [
+   0.852,
+   0.488,
+   1.543
+  ]
+ },
+ {
+  "wezel": 181,
+  "nazwa": "mesh_BrakeDiskFR_mat_brakes_0",
+  "rodzic": "Object_180",
+  "siatka": 86,
+  "material": "mat_brakes",
+  "trojkaty": 754,
+  "min": [
+   0.767,
+   0.171,
+   -1.639
+  ],
+  "max": [
+   0.851,
+   0.488,
+   -1.322
+  ]
+ },
+ {
+  "wezel": 185,
+  "nazwa": "mesh_BrakeDiskFL_mat_brakes_0",
+  "rodzic": "Object_184",
+  "siatka": 87,
+  "material": "mat_brakes",
+  "trojkaty": 754,
+  "min": [
+   -0.854,
+   0.171,
+   -1.639
+  ],
+  "max": [
+   -0.77,
+   0.488,
+   -1.322
+  ]
+ }
+]

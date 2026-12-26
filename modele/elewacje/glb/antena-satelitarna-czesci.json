@@ -1,0 +1,56 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "DishHolder_Checker_0",
+  "rodzic": "DishHolder",
+  "siatka": 0,
+  "material": "Checker",
+  "trojkaty": 9956,
+  "min": [
+   -0.046,
+   0.038,
+   -0.018
+  ],
+  "max": [
+   0.046,
+   0.349,
+   0.412
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Holder_Checker.001_0",
+  "rodzic": "Holder",
+  "siatka": 1,
+  "material": "Checker.001",
+  "trojkaty": 18230,
+  "min": [
+   -0.061,
+   -0.061,
+   -0.104
+  ],
+  "max": [
+   0.061,
+   0.339,
+   0.015
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Dish_Checker.002_0",
+  "rodzic": "Dish",
+  "siatka": 2,
+  "material": "Checker.002",
+  "trojkaty": 4096,
+  "min": [
+   -0.21,
+   0.114,
+   0.058
+  ],
+  "max": [
+   0.21,
+   0.523,
+   0.167
+  ]
+ }
+]

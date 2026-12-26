@@ -625,7 +625,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 16368,
    "tekstury": 5,
-   "link": "https://sketchfab.com/3d-models/none-f2dd02e03ded432eb0ef080de0751b4a"
+   "link": "https://sketchfab.com/3d-models/none-f2dd02e03ded432eb0ef080de0751b4a",
+   "plik": "glb/drzwi-drewniane.glb",
+   "px": 1024
   },
   {
    "nr": 33,
@@ -673,7 +675,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 17342,
    "tekstury": 0,
-   "link": "https://sketchfab.com/3d-models/none-39f735f9523c42589f1c9d8a441d038a"
+   "link": "https://sketchfab.com/3d-models/none-39f735f9523c42589f1c9d8a441d038a",
+   "plik": "glb/balkon-francuski.glb",
+   "px": 0
   },
   {
    "nr": 37,
@@ -684,7 +688,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 21846,
    "tekstury": 8,
-   "link": "https://sketchfab.com/3d-models/none-83bf8e57aba441de9f2a9ef7442db59d"
+   "link": "https://sketchfab.com/3d-models/none-83bf8e57aba441de9f2a9ef7442db59d",
+   "plik": "glb/balkon-kamienny.glb",
+   "px": 512
   },
   {
    "nr": 38,
@@ -708,7 +714,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 19604,
    "tekstury": 0,
-   "link": "https://sketchfab.com/3d-models/none-1275296dd7bd4347b3b115184d926f5e"
+   "link": "https://sketchfab.com/3d-models/none-1275296dd7bd4347b3b115184d926f5e",
+   "plik": "glb/gzymsy.glb",
+   "px": 0
   },
   {
    "nr": 40,
@@ -730,7 +738,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 39994,
    "tekstury": 5,
-   "link": "https://sketchfab.com/3d-models/none-5a9cccf2421645658d684ba559d2b421"
+   "link": "https://sketchfab.com/3d-models/none-5a9cccf2421645658d684ba559d2b421",
+   "plik": "glb/ornament-gipsowy.glb",
+   "px": 512
   },
   {
    "nr": 42,
@@ -741,7 +751,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 24184,
    "tekstury": 1,
-   "link": "https://sketchfab.com/3d-models/none-15ddd6410c32416785fde5124b524d27"
+   "link": "https://sketchfab.com/3d-models/none-15ddd6410c32416785fde5124b524d27",
+   "plik": "glb/rura-spustowa-2.glb",
+   "px": 512
   },
   {
    "nr": 43,
@@ -776,7 +788,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 100,
    "tekstury": 3,
-   "link": "https://sketchfab.com/3d-models/none-cbb20b6c0e0f4312bce9ceb0a6bedcd8"
+   "link": "https://sketchfab.com/3d-models/none-cbb20b6c0e0f4312bce9ceb0a6bedcd8",
+   "plik": "glb/klimatyzator.glb",
+   "px": 512
   },
   {
    "nr": 46,
@@ -787,7 +801,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 32282,
    "tekstury": 12,
-   "link": "https://sketchfab.com/3d-models/none-c40081238c7645009a1a883803eba786"
+   "link": "https://sketchfab.com/3d-models/none-c40081238c7645009a1a883803eba786",
+   "plik": "glb/antena-satelitarna.glb",
+   "px": 512
   },
   {
    "nr": 47,
@@ -798,7 +814,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 6226,
    "tekstury": 4,
-   "link": "https://sketchfab.com/3d-models/none-2bcae1a760d641339eb1ad63e1f7cf89"
+   "link": "https://sketchfab.com/3d-models/none-2bcae1a760d641339eb1ad63e1f7cf89",
+   "plik": "glb/antena-dachowa.glb",
+   "px": 512
   },
   {
    "nr": 48,
@@ -822,7 +840,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 16866,
    "tekstury": 0,
-   "link": "https://sketchfab.com/3d-models/none-3a664dcd8baa499d8b4bbad8fbba3b33"
+   "link": "https://sketchfab.com/3d-models/none-3a664dcd8baa499d8b4bbad8fbba3b33",
+   "plik": "glb/schody-stalowe.glb",
+   "px": 0
   },
   {
    "nr": 50,
@@ -833,7 +853,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 656,
    "tekstury": 5,
-   "link": "https://sketchfab.com/3d-models/none-47e5fd8a6b194b48aad20425869d15ba"
+   "link": "https://sketchfab.com/3d-models/none-47e5fd8a6b194b48aad20425869d15ba",
+   "plik": "glb/markiza.glb",
+   "px": 512
   },
   {
    "nr": 51,
@@ -855,7 +877,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 19950,
    "tekstury": 40,
-   "link": "https://sketchfab.com/3d-models/none-53535fc3005741758c35a4b7227aaff5"
+   "link": "https://sketchfab.com/3d-models/none-53535fc3005741758c35a4b7227aaff5",
+   "plik": "glb/wentylacja-dachowa.glb",
+   "px": 512
   },
   {
    "nr": 53,
@@ -866,7 +890,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 252,
    "tekstury": 4,
-   "link": "https://sketchfab.com/3d-models/none-7bbe99b4ba664863b3dcaa40619d3cef"
+   "link": "https://sketchfab.com/3d-models/none-7bbe99b4ba664863b3dcaa40619d3cef",
+   "plik": "glb/komin.glb",
+   "px": 512
   },
   {
    "nr": 54,
@@ -877,7 +903,9 @@
    "licencja": "CC BY 4.0",
    "trojkaty": 269,
    "tekstury": 5,
-   "link": "https://sketchfab.com/3d-models/none-3603f3b2152e4a9fac41fcf0c98e7b3a"
+   "link": "https://sketchfab.com/3d-models/none-3603f3b2152e4a9fac41fcf0c98e7b3a",
+   "plik": "glb/domofon.glb",
+   "px": 512
   }
  ]
 }
