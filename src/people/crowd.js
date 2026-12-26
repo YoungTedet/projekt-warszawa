@@ -159,7 +159,8 @@ else if (p.pet) p.pet.tall = a.tall;
   rece(a, m, p, dt, now, d) {
     const idzie = p.mode === 'walk' && !a.inside && !a.sit && !p.goal?.seat && p.v > 0.35; let kto = -1; if (m && a.role === 'pair' && d < ZASIEG) { a.rozm ??= { kto: -1, t: Math.random() * 4 }; kto = kolej(a.rozm, dt, a.talk?.says ? 0 : m.talk?.says ? 1 : -1); }
     if (!m && a.role === 'solo' && (a.tel || !p.stoi)) telefon(a, dt, now, d, idzie, (tak) => { this.pool.trzyma(a, SLOT.phone, tak); p.carry = tak ? 'phone' : null; });
-    gestykuluj(a, dt, now, d, { ruch: idzie, mowi: kto === 0, slucha: kto === 1, para: !!m }); if (m) gestykuluj(m, dt, now, d, { ruch: idzie, mowi: kto === 1, slucha: kto === 0, para: true });
+    const czeka = (b) => !b.inside && !b.sit && !b.talk && !b.play && !p.goal?.seat && p.v < 0.05 && b.gait >= 2; // na światłach i na przystanku też się drapią, ziewają i zerkają na zegarek
+    gestykuluj(a, dt, now, d, { ruch: idzie || czeka(a), mowi: kto === 0, slucha: kto === 1, para: !!m }); if (m) gestykuluj(m, dt, now, d, { ruch: idzie || czeka(m), mowi: kto === 1, slucha: kto === 0, para: true });
     if (kto >= 0 && idzie) { const s = kto ? a : m; if (s.at !== 'gracz') s.at = 'para'; } // kto słucha, zerka na mówiącego
   }
   // Kawa albo telefon wypada z ręki na początku skoku; telefon wraca do dłoni w połowie podnoszenia.

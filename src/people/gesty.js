@@ -24,15 +24,17 @@ export const GESTY = [
   g('gKark', R, 0.8), g('gKark2', R, 0.8), g('gTwarz', R, 1), g('gTwarz2', R, 1), g('gBroda', L, 0.8), g('gWlosy', R, 1, (a) => a.woman), g('gWlosy2', L | R, 0.6, (a) => a.woman), g('gCzapka', L | R, 2, ma('cap', 'hat')),
   g('gZiewa', G | R, 0.6), g('gKaszel', G | R, 0.7), g('gPrzeciaga', L | R, 0.3), g('gKieszen', L | R, 1.4, (a) => !ma('skirt', 'dress')(a)), g('gZegarek', G | L, 1.1), g('gOkulary', R, 1.8, ma('glasses', 'sun'), { bezLustra: true }),
   g('gSzelki', L | R, 2.2, ma('backpack')), g('gTorba', G | L | R, 2, ma('cross', 'tote')), g('gMacha', R, 0.12), g('gMacha2', R, 0.12), g('gMacha3', L, 0.12), g('nPalm', G | L | R, 0.5),
+  g('zgMacha', G | R, 0.12), g('zgMacha2', G | R, 0.15), g('zgZiewa', G | L | R, 0.25), g('zgRamiona', G | L | R, 0.2), // `zg…` to gesty nagrane u jednego aktora, gęściej niż `g…`
   g('rLook', G, 1.2), g('aLook1', G, 0.9), g('aLook2', G, 0.8, null, { do: 0.7 }), g('rYawnW', G | R, 0.4, (a) => a.woman, { od: 0.15, do: 0.88 }),
 ];
 // Mowa w marszu, w słuchawkę wolną ręką (`TEL`) i to, co robi ten, kto słucha. Bez gestów z ręką długo wyprostowaną w bok: w ruchu wyglądały jak drogowskaz i trafiały w osobę obok.
 export const MOWA = [
   ...['gMowiP', 'gMowiP2', 'gMowiS'].map((c) => g(c, R, 1)), g('gMowiL2', L, 1), g('gMowiL3', L, 1), g('gMowiL4', L, 0.3), ...['gMowiPL', 'gMowiPL2', 'gMowiS2'].map((c) => g(c, L | R, 1.2)),
-  g('gRamiona', L | R, 0.5), g('gPokazuje', L, 0.2), g('gPokazuje2', L, 0.1), g('gSmiech2', G, 0.4), ...[['aTalk4', 0.29, 0.59], ['aTalk6', 0.2, 0.44]].map(([c, od, k]) => g(c, R, 0.8, null, { od, do: k })),
+  g('zgMowi8', G | L, 0.9), g('zgMowi9', G | L, 1.6), g('zgMowi11', G | L | R, 1.8), g('zgMowi12', G | L | R, 0.8), g('zgMowi4', G | L | R, 0.35), g('zgMowi6', G | L | R, 0.35), g('zgMowi3', G | L | R, 0.25),
+  g('gRamiona', L | R, 0.3), g('zgRamiona', G | L | R, 0.5), g('gPokazuje', L, 0.2), g('gPokazuje2', L, 0.1), g('gSmiech2', G, 0.4), ...[['aTalk4', 0.29, 0.59], ['aTalk6', 0.2, 0.44]].map(([c, od, k]) => g(c, R, 0.8, null, { od, do: k })),
 ];
-export const TEL = [g('gTelL', L, 1.5), g('gMowiL2', L, 1), g('gMowiL3', L, 1), g('gMowiPL', L, 0.8), g('gMowiPL2', L, 0.6), g('gMowiS2', L, 1), g('gMowiP2', R, 0.6), g('gMowiS', R, 1), g('gKieszen', L, 0.3)];
-export const SLUCHA = [g('gTak', G, 1), g('gTak2', G, 1), g('gSmiech2', G, 0.4), g('gTwarz', R, 0.3), g('gBroda', L, 0.3)];
+export const TEL = [g('gTelL', L, 1.5), g('zgMowi9', L, 1.6), g('zgMowi8', L, 0.7), g('zgMowi11', L, 1.2), g('gMowiL2', L, 1), g('gMowiL3', L, 1), g('gMowiPL', L, 0.8), g('gMowiPL2', L, 0.6), g('gMowiS2', L, 1), g('gMowiP2', R, 0.6), g('gMowiS', R, 1), g('gKieszen', L, 0.3)];
+export const SLUCHA = [g('zgMowi10', G, 1.6), g('gTak', G, 1), g('gTak2', G, 1), g('gSmiech2', G, 0.4), g('gTwarz', R, 0.3), g('gBroda', L, 0.3)];
 const los = (l) => { let q = Math.random() * l.reduce((s, g) => s + (g.waga ?? 1), 0); for (const g of l) if ((q -= g.waga ?? 1) < 0) return g; return l[0]; };
 
 // Wolne ręce idącego: bez tej, która coś trzyma, prowadzi psa, wózek lub walizkę albo jest podana drugiej osobie.
@@ -62,10 +64,10 @@ export function gestykuluj(a, dt, now, d, { ruch = true, mowi = false, slucha = 
     return;
   }
   T.stale = 0; const P = a.gra; if (P) { // gest w toku
-    P.t += dt; const K = P.D, konczy = !ruch || a.gait > 1.05 || P.stop; if (konczy) { P.stop = true; } T.w = Math.min(P.stop ? Math.max(0, T.w - dt * 3) : clamp(Math.min(P.t / P.na, (K - P.t) / P.na)) * P.moc, 1); T.row = wiersz(P.g.c, P.g.od + (Math.min(P.t, K) / K) * (P.g.do - P.g.od) * 0.999); if (P.t >= K || (P.stop && T.w <= 0)) { a.gra = null; T.w = 0; a.gestAt = now + (P.mowa ? 0.2 + Math.random() * 1.5 : 7 + Math.random() * 16); } return;
+    P.t += dt; const K = P.D, konczy = !ruch || (a.gait > 1.05 && a.gait < 1.9 && !P.stoi) || (P.stoi && a.gait < 1.9) || P.stop; if (konczy) { P.stop = true; } T.w = Math.min(P.stop ? Math.max(0, T.w - dt * 3) : clamp(Math.min(P.t / P.na, (K - P.t) / P.na)) * P.moc, 1); T.row = wiersz(P.g.c, P.g.od + (Math.min(P.t, K) / K) * (P.g.do - P.g.od) * 0.999); if (P.t >= K || (P.stop && T.w <= 0)) { a.gra = null; T.w = 0; a.gestAt = now + (P.mowa ? 0.2 + Math.random() * 1.5 : 7 + Math.random() * 16); } return;
   }
-  if (!ruch || d > ZASIEG || a.gait > 0.95 || a.zm) { T.w = 0; return; } a.gestAt ??= now + Math.random() * 16; if (mowi && !a.mowil) a.gestAt = Math.min(a.gestAt, now + 0.2); a.mowil = mowi; const telefon = a.clip === 'wTelefon'; if (now < a.gestAt) return;
-  const q = dobierz(a, telefon ? TEL : mowi ? MOWA : slucha ? SLUCHA : GESTY); if (!q) { a.gestAt = now + 6; return; } const D = CLIPS[q.g.c].dur * (q.g.do - q.g.od); a.gra = { g: q.g, t: 0, D, na: Math.min(q.g.c[0] === 'g' ? 0.3 : 0.55, D * 0.3), mowa: mowi || telefon, moc: mowi || telefon ? 0.78 + Math.random() * 0.22 : 1 }; T.maska = q.maska; T.lustro = q.lustro; T.w = 0; T.row = wiersz(q.g.c, q.g.od);
+  const stoi = a.gait >= 2; if (!ruch || d > ZASIEG || (a.gait > 0.95 && !stoi) || a.zm) { T.w = 0; return; } a.gestAt ??= now + Math.random() * 16; if (mowi && !a.mowil) a.gestAt = Math.min(a.gestAt, now + 0.2); a.mowil = mowi; const telefon = a.clip === 'wTelefon'; if (now < a.gestAt) return;
+  const q = dobierz(a, telefon ? TEL : mowi ? MOWA : slucha ? SLUCHA : GESTY); if (!q) { a.gestAt = now + 6; return; } const D = CLIPS[q.g.c].dur * (q.g.do - q.g.od); a.gra = { g: q.g, stoi, t: 0, D, na: Math.min(q.g.c[0] === 'g' ? 0.3 : 0.55, D * 0.3), mowa: mowi || telefon, moc: mowi || telefon ? 0.78 + Math.random() * 0.22 : 1 }; T.maska = q.maska; T.lustro = q.lustro; T.w = 0; T.row = wiersz(q.g.c, q.g.od);
 }
 // Para w marszu rozmawia także bez dźwięku: raz mówi jedno, raz drugie, z przerwami. Zwraca, kto mówi (0, 1) albo −1.
 export function kolej(P, dt, glos) { if (glos >= 0) { P.kto = glos; P.t = 1; return glos; } if ((P.t -= dt) < 0) { const u = Math.random(); if (P.kto >= 0 && u < 0.35) { P.kto = -1; P.t = 1 + Math.random() * 5; } else { P.kto = P.kto === 0 ? 1 : P.kto === 1 ? 0 : u < 0.67 ? 0 : 1; P.t = 2.5 + Math.random() * 5; } } return P.kto; }
