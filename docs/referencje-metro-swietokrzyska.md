@@ -1,6 +1,6 @@
 # Metro Świętokrzyska (M1 i M2): źródła i plan budowy
 
-Stan: same źródła i plan, nic jeszcze nie zbudowano. Zdjęcia służyły tylko do oglądania. Google Maps i Street View nie były używane.
+Stan: gotowa część 1 (kod dla wielu stacji). Reszta to na razie źródła i plan. Zdjęcia służyły tylko do oglądania. Google Maps i Street View nie były używane.
 
 ## Źródła
 
@@ -99,9 +99,28 @@ Ramę i symulację Centrum czytają też `src/audio.js`, `src/audio/voices.js`, 
 
 Zadaszenia wejść 1, 2, 3, 5 i 6 już stoją (`SHEDS` w `landmarks/metro-centrum.js`). Zmienić trzeba tylko to, co jest pod nimi.
 
+## Osie i układ nowej stacji w kodzie
+
+Rama to układ `s` (wzdłuż torów) i `t` (w bok). Tworzy ją `lineFrame(x, z, kąt)` dla stacji prostej albo `arcFrame(…)` dla łuku, oba w `metro-frame.js`.
+
+| Stacja | Rama | s rośnie | t rośnie | Peron |
+|---|---|---|---|---|
+| M1 | `lineFrame(95.7, -456.6, 69.7)` | na południe | na wschód | s od −60 do 60, t od −5,8 do 5,8 |
+| M2 | `lineFrame(207.3, -390.3, -18.4)` | na wschód | na północ | s od −60,45 do 60,45, t od −6 do 6 |
+
+- **Siatki:** `new Mesh3(rama)`, `new Prints(rama)`, `stationMaterial(rama)`. Wszystkie stacje dzielą jeden program shadera.
+- **Pociągi:** `new Trains(grupa, { frame, rail })`, gdzie `rail` to wysokość główki szyny.
+- **Symulacja:** `new MetroSim(układ)`. Wzór układu to `CENTRUM` w `metro-sim.js`:
+  - `tracks`: lista `{ dir, t, side, to, shift }`. `dir` to kierunek jazdy wzdłuż s, `shift` przesuwa rozkład w sekundach.
+  - `side` mówi, po której stronie toru jest peron (1 = większe t). **Przy peronie wyspowym trzeba je podać**, inaczej drzwi otworzą się od strony ściany.
+  - `stop`: s środka stojącego składu; `flaps` i `lifts`: jak w `metro-plan.js`; `types` i `share`: typy składów i progi losowania.
+  - `deep` i `low`: wysokości, poniżej których czuć podmuch pociągu.
+- **Bramki i windy:** `machines(sim, put)` w `metro-view.js` rysuje je z układu.
+- Bez parametru wszystko liczy dla stacji Centrum. `current.sim` nadal oznacza Centrum, bo czyta je dźwięk.
+
 ## Podział budowy
 
-1. **Rama i symulacja dla wielu stacji.** Bez zmiany wyglądu; `npm run test:metro` daje ten sam wynik co przed zmianą.
+1. **Rama i symulacja dla wielu stacji: gotowe.** Stacja Centrum po zmianie jest identyczna co do wierzchołka i ruchu.
 2. **Bryła antresoli i 9 wejść.** Posadzki, ściany, schody, windy, kolizje, otwory w ziemi, światło. Da się zejść i przejść pod skrzyżowaniem.
 3. **Peron M2 i zejścia.** Sufit, słupy, ściany z własnym pasem liter, prześwietlone tunele, pociągi M2.
 4. **Peron M1.** Zieleń, granat, wrzos, kratownice, pociągi M1.

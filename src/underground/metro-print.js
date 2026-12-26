@@ -1,7 +1,7 @@
 // Druk stacji metra: tablice, kierunki, witryny lokali, reklamy i plan linii w jednym atlasie oraz tablice odjazdów rysowane na bieżąco.
 // Nazwa stacji, linia i ulice są prawdziwe; nazwy lokali i reklamy zmyślone, bez cudzych logotypów.
 import * as THREE from 'three';
-import { P, along, across } from './metro-frame.js';
+import { CENTRUM_FRAME } from './metro-frame.js';
 import { FotoBuilder, fotoFit, fotoOn, LOOK } from '../world/grafiki.js';
 import { PLAKATY, SZEROKIE, hang } from '../data/grafiki.js';
 
@@ -72,7 +72,7 @@ export class Boards {
 
 // Zbiór prostokątów z atlasu; glow = własne światło (reklamy na ekranach, kasetony).
 export class Prints {
-  constructor() { this.p = []; this.n = []; this.uv = []; this.g = []; this.i = []; this.foto = null; }
+  constructor(frame = CENTRUM_FRAME) { this.f = frame; this.p = []; this.n = []; this.uv = []; this.g = []; this.i = []; this.foto = null; }
   // Zdjęcie w pełnym kadrze; poziome bywa szersze niż pole, więc u góry i u dołu zostaje czarny pas gabloty.
   ad(c, n, w, h) {
     const wide = w > h, H = wide ? Math.min(h, w / 2.09) : h, name = hang(wide ? SZEROKIE : PLAKATY, c[0], c[2] + 1e4, 60), rx = n[1], rz = -n[0], o = (a, d) => [c[0] + n[0] * 0.012 + (rx * a * w) / 2, c[1] + (d * H) / 2, c[2] + n[1] * 0.012 + (rz * a * w) / 2];
@@ -86,7 +86,7 @@ export class Prints {
     this.i.push(b, b + 1, b + 2, b, b + 2, b + 3);
   }
   // Tablica w układzie stacji: side 's1'/'s0' = czytana od południa/północy, 't1'/'t0' = od wschodu/zachodu.
-  sign(uv, s, t, y, side, h, glow = 0, w = h * (uv[4] ?? 1)) { const [x, z] = P(s, t), v = side[0] === 's' ? along(s) : across(s), k = side[1] === '1' ? 1 : -1; this.put(uv, [x, y, z], [v[0] * k, v[1] * k], w, h, glow); }
+  sign(uv, s, t, y, side, h, glow = 0, w = h * (uv[4] ?? 1)) { const { P, along, across } = this.f, [x, z] = P(s, t), v = side[0] === 's' ? along(s) : across(s), k = side[1] === '1' ? 1 : -1; this.put(uv, [x, y, z], [v[0] * k, v[1] * k], w, h, glow); }
   mesh(map, name) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(this.g, 1)); g.setIndex(this.i); g.computeBoundingSphere();
     const m = new THREE.MeshLambertMaterial({ map }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow;'); };
