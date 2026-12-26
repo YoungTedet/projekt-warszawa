@@ -55,6 +55,6 @@ export function buildStuff(list) {
   }
   if (!st.p.length) return [];
   const g = new THREE.BufferGeometry(); for (const [k, d] of [['position', st.p], ['normal', st.n], ['color', st.c]]) g.setAttribute(k, new THREE.Float32BufferAttribute(d, 3)); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, propMaterial); m.name = 'drobiazgi'; m.receiveShadow = true; m.castShadow = list[0].x < 0; // na wschodzie jest ich trzy razy więcej, a cień rur i klimatyzatorów mało tam widać m.boundingSphere = g.boundingSphere; m.userData.lod = { at: 110, near: g, far: null };
+  const m = new THREE.Mesh(g, propMaterial); m.name = 'drobiazgi'; m.receiveShadow = true; m.castShadow = list[0].x < 0; /* na wschodzie jest ich trzy razy więcej, a cień rur i klimatyzatorów mało tam widać */ m.boundingSphere = g.boundingSphere; m.userData.lod = { at: 110, near: g, far: null };
   return [m];
 }
