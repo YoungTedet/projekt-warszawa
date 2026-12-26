@@ -91,3 +91,5 @@ Licencja z pliku w paczce: wolno używać prywatnie i komercyjnie, bez podawania
 ## Życie miasta: osobny plik `zycie.bin`
 
 Klipy `z…` (`scripts/ruch-spis.txt`) robi `node scripts/ruch.mjs zycie`: klatki w `public/ruchy/zycie.bin`, opis w `src/people/zycie-spis.js` (`ZYCIE`, `WIERSZE_ZYCIE`), zapis i pola jak w `klipy.bin`, wiersze liczone od zera. `src` to nagranie: `rohr/…` = paczki Andersona Rohra, numer `07_01` = CMU, `100style/…` = 100STYLE; licencje opisane wyżej. Opcja `lok` wygładza kierunek łokcia przy prawie prostej ręce (`elbows()`), `luz` rozszerza granice szukania pętli. Każdy klip obejrzany na postaciach z setki; odrzucone są w spisie z powodem.
+
+Partia 2: razem 119 klipów (60 postojów, 19 siedzących, 17 jednorazowych, 17 gestów `zg…` do nałożenia na chód, 6 chodów). Pole `reka` przy geście mówi, która ręka się unosi (`P`, `L`, `PL`). Odrzucone zostają w `ruch-spis.txt` jako `# odpada, powód: …`. Bandai Namco Research Motion Dataset odpada (CC BY-NC), Mixamo też (nie wolno rozpowszechniać plików).
