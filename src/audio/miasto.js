@@ -78,7 +78,7 @@ export class Walkers {
     const L = this.snd.me, R = HEAR.step.reach, near = []; for (const a of actors) { if (!a.live || a.inside || a.once || Math.abs(a.y - L.y) > 3.2 || !(a.speed > 0.3) || !(a.gait < 1.6)) continue; const d = Math.hypot(a.x - L.x, a.z - L.z); if (d < R) near.push([d, a]); }
     near.sort((a, b) => a[0] - b[0]); near.length = Math.min(near.length, 6); const now = new Map(); let bag = null;
     for (const [d, a] of near) {
-      const was = this.seen.get(a), f = a.f, w = { f, next: was?.next }; now.set(a, w); if (!bag && a.clip === 'trolley' && d < 20) bag = a; if (!was) continue; const v = (f - was.f) / dt; if (!(v > 0.1 && v < 4)) continue;
+      const was = this.seen.get(a), f = a.f, w = { f, next: was?.next }; now.set(a, w); if (!bag && (a.clip === 'trolley' || a.clip === 'wWalizka') && d < 20) bag = a; if (!was) continue; const v = (f - was.f) / dt; if (!(v > 0.1 && v < 4)) continue;
       const half = Math.floor(f * 2 + 1e-6) / 2 + 0.5, wait = (half - f) / v; if (wait > dt * 1.15 || w.next === half) continue; w.next = half; // następny krok wypada przed kolejnym wywołaniem
       const shoe = this.shoe(a), soft = a.y > -1 && places?.at(a.x, a.z) === 'trawa', k = clamp(a.speed / 1.4, 0.5, 1.3); this.snd.street.at(`przechodzien:${shoe}`, a.x, a.z, { reach: R, ref: HEAR.step.ref, y: a.y, gain: HEAR.step.top * k * (soft ? 0.35 : shoe === 'obcas' ? 0.9 : 1), cut: soft ? 700 : 0, delay: wait, bus: this.snd.bus.ludzie, rate: 0.93 + 0.14 * ((((a.row ?? 0) * 7) % 10) / 10) });
     }

@@ -19,7 +19,7 @@ const PRAISE = 8; // „O, ładnie!”: tylko młodzi i tylko tuż po triku
 const clamp = (v) => Math.max(0, Math.min(1, v)), beyond = (v, a, b) => Math.max(0, a - v, v - b);
 // Świadek widzi gracza, gdy jest przed nim (150° w bok od kierunku patrzenia włącznie z ruchem głowy).
 const sees = (a, me) => dist(a, me) < 2.5 || Math.cos(Math.atan2(me.z - a.z, me.x - a.x) - a.ang) > -0.25;
-const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), onCall = (a) => /^(walkCall|call)$/.test(a.clip) || (a.niesie === 'walkCall' && !(a.tel?.t < 12)), busy = (a) => !!a.talk && !a.talk.hum, gap = (q, p) => Math.min(...q.cast.map((a) => dist(a, p)));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), onCall = (a) => /^(walkCall|call|wTelefon)$/.test(a.clip) && !(a.tel?.t < 12), busy = (a) => !!a.talk && !a.talk.hum, gap = (q, p) => Math.min(...q.cast.map((a) => dist(a, p)));
 
 // Jak dobrze słychać głośniki stacji w tym miejscu.
 export function metroK(me) { if (me.y > -6) return 0; const [s, t] = ST(me.x, me.z); return clamp(1 - Math.hypot(beyond(s, -60, 145), beyond(t, -26, 26)) / 30); }
