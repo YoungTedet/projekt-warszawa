@@ -190,3 +190,4 @@ Model `eleven_v4`, te same ustawienia i obróbka co przy 219–488 (cisza ucięt
 | telefon/marek | kris | 108 kwestii |
 | telefon/kuba | maciek | 107 kwestii |
 | telefon/ola | maja | 108 kwestii |
+| telefon/halina | alicja | 127 kwestii |
