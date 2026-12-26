@@ -1,6 +1,6 @@
 // Biblioteka postaci w Node: GLB bez przeglądarki, obrazy WebP jako DataTexture (dwebp).
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-export const W = process.env.PRZYMIARKA; if (!W) throw new Error('Ustaw PRZYMIARKA=<folder web z Przymiarka-12>'); // obok folderu `web` musi leżeć node_modules z three
+export const W = process.env.PRZYMIARKA; if (!W) throw new Error('Ustaw PRZYMIARKA=<folder web z Przymiarka-15>'); // obok folderu `web` musi leżeć node_modules z three
  export const zwolnij = () => { obrazy.clear(); pamiec.clear(); }; const pamiec = new Map(), obrazy = new Map();
 const obraz = (klucz, daj) => { if (!obrazy.has(klucz)) { const pam = execFileSync('dwebp', ['-quiet', '-pam', '-o', '-', '--', '-'], { input: daj(), maxBuffer: 1 << 28 }), k = pam.indexOf('ENDHDR\n') + 7, h = pam.subarray(0, k).toString(); obrazy.set(klucz, { width: +h.match(/WIDTH (\d+)/)[1], height: +h.match(/HEIGHT (\d+)/)[1], data: new Uint8Array(pam.subarray(k)) }); } return obrazy.get(klucz); };
 export const load = async (p) => {
@@ -11,5 +11,5 @@ export const load = async (p) => {
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(c.buffer.slice(c.byteOffset, c.byteOffset + c.length), ''), juz = new Set();
   g.scene.traverse((o) => { for (const m of [].concat(o.material ?? [])) { if (juz.has(m) || m.userData.nrMat === undefined) continue; juz.add(m); for (const k of ['map', 'normalMap']) { const t = T[m.userData.nrMat][k]; if (!t) continue; const im = obraz(t.klucz, t.daj), x = new THREE.DataTexture(im.data, im.width, im.height); x.name = t.klucz; x.wrapS = t.wrap[0] === 33071 ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; x.wrapT = t.wrap[1] === 33071 ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; if (k === 'map') x.colorSpace = THREE.SRGBColorSpace; x.flipY = false; x.channel = t.kanal; if (t.tr) { if (t.tr.offset) x.offset.fromArray(t.tr.offset); if (t.tr.scale) x.repeat.fromArray(t.tr.scale); x.rotation = t.tr.rotation ?? 0; } m[k] = x; } delete m.userData.nrMat; } }); return g;
 };
-export const { createCityCast, cityMaterials } = await import(W + '/warszawa.js'); export const residents = JSON.parse(fs.readFileSync(W + '/closet/residents.json')); export const cast = createCityCast({ load, residents });
+export const { createCityCast, cityMaterials } = await import(W + '/warszawa.js'); export const residents = JSON.parse(fs.readFileSync(W + '/closet/residents.json')); export const cast = createCityCast({ load, residents, triangleBudget: +(process.env.TROJKATY ?? 15000) });
 export const widac = (o, root) => { for (let q = o; q && q !== root; q = q.parent) if (!q.visible) return false; return true; };
