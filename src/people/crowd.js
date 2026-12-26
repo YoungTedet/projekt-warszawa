@@ -16,6 +16,7 @@ import { stylOsoby } from './typy.js';
 import { Dropped } from './upuszczone.js';
 import { gestykuluj, kolej, telefon, ZASIEG, NIESIE } from './gesty.js';
 import { seatLift } from './siedziska.js';
+import { ZOSTAJE } from './setka.js';
 import { leapPose, startle } from './odskok-widok.js';
 import { WSTAWKI, WPLYW, wstawka, zacznij, zostalo, spotkanie, faza, doWejscia, odstep, SPOTKANIE } from './wstawki.js';
 export { gaze };
@@ -39,7 +40,7 @@ export class People {
   add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
   // Postać z cudzym wierszem wyglądu: pasażerowie dzielą wspólną garderobę i nie zajmują miejsca w teksturze.
   borrow(a) { this.actors.add(a); return a; }
-  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, gdy się wczyta
+  dress(a, P) { a.who = P; a.woman = P.woman; a.tall = P.tall; if (a.paczka) { const slots = new Set(ZOSTAJE.filter((s) => P.slots.has(s))); a.tall = a.skala; a.paczka = slots.size ? 2 : 1; writeLook(this.look, a.row, { slots, look: P.look }); return; } /* jedenastka: nasza sylwetka dorysowuje tylko rzeczy w dłoniach */ writeLook(this.look, a.row, this.nowe ? this.nowe.worn(a, P) : P); } // nowe: postacie.js, gdy się wczyta
   // Ta sama osoba z innym zestawem rzeczy w dłoniach (`slots`); nowy wygląd z postacie.js zostaje.
   rzeczy(a, slots) { const stary = a.who, P = { ...stary, slots }; this.nowe?.dalej(stary, P); this.dress(a, P); this.zmiana?.(stary, P); }
   // Rzecz, o której mowa w rozmowie: na ten czas zastępuje to, co osoba miała w prawej dłoni.
@@ -58,7 +59,7 @@ export class People {
       if (late && (d > 90 || (C.ready && C.flat > 0.75 && dx * C.fx + dz * C.fz < -2))) N.swap(a); if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) { if (late) N.swap(a); continue; } } // poza kadrem (z zapasem na cień)
       a.d = d; if (a.talk?.trzyma || a.naRozmowe || a.play?.daj) this.rozmowna(a, t); const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ const V = a.dodge?.view /* w odskoku stałej postaci a.x to miejsce ciała, a siatka ma inny początek */, face = (a.talk || a.open || a.smile || a.brow) && d < 40 && mouth(a, dt, t); // usta i mimika rozmówcy
       if (d < PALCE) { if (N?.setka?.nr[a.row] >= 0 || this.jedenastka?.map.has(a)) palce(a, dt, { CLIPS, NIESIE, d, t, wiersze: true }); } else if (a.palce) a.palce = null; // palce mają tylko nowe postacie
-      const X11 = this.jedenastka; if (X11 && X11.take(a, d, V)) { continue; } /* postać z paczki rysuje się sama, razem z plamami pod stopami */
+      const X11 = this.jedenastka; if (X11 && X11.take(a, d, V)) { if (a.paczka > 1) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, false); } continue; } /* postać z paczki rysuje się sama, razem z plamami pod stopami */
       const sto = N?.setka?.take(a, l), own = sto ?? N?.take(a, l); if (own) { const i = own.n++; this.put(own, i, a, V, face); if (!sto) N.lips(a, own, i, dt); if (l === 0) l = 1; } // siatka z postacie.js; nasza dorysowuje tylko rzeczy noszone
       if (!own || !N.bare[a.row]) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, face); }
       if (d < 34 && g < 256 && !a.inside && !a.lean) { gA[g * 4] = V ? V[0] : a.x; gA[g * 4 + 1] = a.y; gA[g * 4 + 2] = V ? V[1] : a.z; gA[g * 4 + 3] = a.ang; gB[g * 4] = a.rowA; gB[g * 4 + 1] = a.rowB; gB[g * 4 + 2] = a.mix; gB[g * 4 + 3] = sto ? -a.tall : a.tall; g++; } // plamy pod stopami

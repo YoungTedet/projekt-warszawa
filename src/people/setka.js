@@ -14,7 +14,8 @@ import { wepnijPalce, palceSetki } from './palce.js';
 import { wepnijZycie, zywe, skoraGlowy, OKO_GLSL, OKO_KOLOR } from './zywe.js';
 
 export const UDZIAL = 0.85; // jaka część pasujących osób o jasnej karnacji dostaje zestaw (dzieci 0,3, seniorzy 0,5, bo mają po kilka wyglądów)
-const CAP = 512, POLA = ['iA', 'iB', 'iFx', 'iTurn', 'iUp'], ZOSTAJE = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.butelka, S.paczek, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop, S.cane], F = (v) => v.toFixed(4), KAT = (42 * Math.PI) / 180; // części mają ręce odwiedzione o 42°, a nasz szkielet opuszczone
+export const ZOSTAJE = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.butelka, S.paczek, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop, S.cane]; // rzeczy, które dorysowuje dawna siatka
+const CAP = 512, POLA = ['iA', 'iB', 'iFx', 'iTurn', 'iUp'], F = (v) => v.toFixed(4), KAT = (42 * Math.PI) / 180; // części mają ręce odwiedzione o 42°, a nasz szkielet opuszczone
 const VERT = (shade) => `#undef USE_BATCHING
   #ifndef GL_ANGLE_multi_draw
     #define gl_DrawID _gl_DrawID
