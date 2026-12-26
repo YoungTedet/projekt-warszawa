@@ -99,3 +99,84 @@ Patelnia: efekt taniego głośnika u Mówcy i chór Tłumu (cztery głosy na okr
 Rozmowy 184 i 203: głos pana z jamnikiem i Doroty obniżony lokalnie (ffmpeg) o 7–8%, żeby różnił się od rozmówcy.
 
 Narzędzia: ElevenLabs (nagrania i 5 zaprojektowanych głosów), ffmpeg (przycięcie i głośność), faster-whisper (lokalne sprawdzanie słów), NumPy (montaż i gwar).
+
+## Rozmowy 219–488
+
+Ten sam model. Nazwa głosu to skrót z naszych narzędzi.
+
+| Głos | Role |
+|---|---|
+| adam | Sąsiad (250) |
+| adrian | Olek (225), Szymon (237), Patryk (248), Wojtek (261), Sylwek (349) |
+| aleks | Iga (226), Basia (230), Kaja (280), Patrycja (282), Edyta (371) |
+| alicja | Alina (312), Irmina (427), Helena (431), Bogumiła (437), Adela (448) |
+| alicja2 | Lena (227), Nel (228), Wiki (278), Klara (284), Natalia (288), Sara (356) |
+| ania | Wika (228), Aneta (231), Natalia (255), Paulina (262), Agata (271), Weronika (294), Zuza (343) |
+| anita | Mama (279), Bożena (289), Bożena (393) |
+| artur | Pan Heniek (267), Zenon (422) |
+| arturm | Damian (241), Tomasz (458) |
+| babcia1 | Teresa (289), Regina (397), Genowefa (429), Józefa (432), Urszula (440), Franciszka (451) |
+| babcia2 | Babcia (223), Mama (251), Jadwiga (299), Czesława (427), Leokadia (428), Zofia (429), Ludmiła (433), Stanisława (439), Rozalia (441), Jadwiga (448) |
+| bartosz | Igor (237), Szymon (285) |
+| cute | Syn (245), Wnuk (254), Leosia (283), Ignaś (292), Hania (312), Pola (349), Franek (394), Alan (394), Hela (419), Tymoteusz (438), Szymek (444), Kaja (445) |
+| damianc | Emil (238), Krystian (240), Miłosz (249) |
+| damianp | Paweł (236), Kuba (273) |
+| dorian | Radek (229), Jarosław (443) |
+| doriand | Mirek (266), Czarek (277), Mariusz (442) |
+| edmund | Antoni (451) |
+| emil | Janek (221), Grzesiek (230), Chłopak (232), Dominik (282) |
+| en_alice | Chloe (464) |
+| en_charlie | Tom (460) |
+| en_eric | Jake (460) |
+| en_liam | Marco (462) |
+| en_lidia | Lena (462) |
+| en_lily | Beth (464) |
+| gloss | Michał (224), Mikołaj (247), Adrian (276), Kacper (298) |
+| grzegorz | Tata (285), Adam (406) |
+| hanna | Ola (219), Karolina (251), Roksana (257), Weronika (260), Łucja (282), Justyna (366), Hanka (393), Karolina (422), Aneta (424) |
+| hasky | Darek (229), Kacper (246), Zenek (266), Marcin (419) |
+| irek | Wiesiek (297), Stefan (299), Sławek (406) |
+| jagna | Ekspedientka (240), Mama (245), Danuta (424), Halina (428), Aurelia (435) |
+| jerzy | Franek (242), Bruno (243), Rudy (274), Tomek (275), Kuba (389) |
+| julia | Kobieta z tyłu (277), Arleta (283), Ela (297), Joanna (321), Beata (423) |
+| kacper | Bartek (225), Kuba (269), Kosma (272), Bartek (293) |
+| kamil | Robert (241), Rysiek (266), Radek (333), Artur (437) |
+| kamilx | Kamil (225), Alan (253) |
+| klaudia | Ala (234), Julka (250), Tosia (263), Paulina (286), Gabrysia (345), Martyna (421), Zuza (467) |
+| kris | Konrad (283), Tomasz (311) |
+| kuba | Kuba (219), Mateusz (270), Kamil (288), Janek (359) |
+| lidia | Zuza (220), Gosia (231), Oliwia (234), Zuzka (270), Ada (278), Oliwia (359), Lena (389), Gaja (425) |
+| lunaris | Nina (219), Pola (227), Marta (232), Ania (257), Emilka (265), Wiola (268), Ewelina (280), Mela (281), Oksana (371), Łucja (423), Inka (440) |
+| maciejk | Staszek (247), Jacek (252), Tymek (253), Olek (298) |
+| maciek | Dawid (249), Olaf (277) |
+| maja | Ewa (233), Justyna (235), Hela (243), Kasia (259), Kasia (293), Aśka (333) |
+| maks | Marcin (233), Marek (273), Sławek (276), Robert (282), Adam (366) |
+| marcel | Mateusz (240), Bolek (252), Paweł (257), Sebastian (341) |
+| matt | Syn (222), Wiktor (242), Kacper (264), Wiktor (442) |
+| max | Krzysiek (266), Daniel (420) |
+| michalkz | Pan z walizką (240), Piotr (345) |
+| michals | Filip (221), Dżej (274), Oskar (445) |
+| mikolaj | Hubert (261), Igor (264), Oskar (389) |
+| natalia | Maja (220), Hania (228), Siostra (256), Magda (260), Sylwia (265), Iza (470) |
+| norbert | Sebastian (248), Fabian (258), Borys (467) |
+| oskar | Antek (249), Kajtek (256), Młody (274), Staś (305), Igor (391) |
+| patryk | Leon (246), Pieróg (276), Przemek (341) |
+| pawel | Oskar (244), Kuba (281), Rafał (286), Marcin (339) |
+| pilna | Ada (224), Daria (260), Renata (268), Hanka (281), Ania (339) |
+| pixi | Norbert (238), Hubert (239), Borys (256), Filip (443) |
+| rachela | Dorota (236), Monika (263), Alicja (287), Emilia (311), Małgosia (321), Joanna (425), Monika (438), Dorota (441) |
+| radek | Pan z teczką (228), Rafał (421) |
+| rafal | Tomek (226), Adam (242), Ignacy (270), Norbert (356), Bruno (391) |
+| rysiekf | Pan Edward (267), Wiesław (458) |
+| sebastian | Łukasz (259), Artur (284), Michał (287), Kamil (444) |
+| stary1 | Pan Stanisław (267), Roman (362), Lucjan (397), Czesław (433) |
+| stary2 | Dziadek (250), Władek (397), Tadeusz (431), Zygmunt (435) |
+| stary3 | Dziadek (254), Józef (292), Wacek (432) |
+| uk_nadiia | Оксана (466) |
+| uk_olha | Наталя (466) |
+| wes | Kinga (232), Sandra (235), Klaudia (238), Asia (255), Iza (275), Marysia (285), Nela (439), Lola (470) |
+| wiktor | Maks (257), Krzyś (279) |
+| windyk | Eryk (252), Bartek (271), Paweł (294), Natan (391) |
+| zibi | Tata (222), Przechodzień (258), Lech (362) |
+| zofia | Zosia (239), Marlena (262), Lidka (270), Bibi (272), Lena (305) |
+| zosia | Wnuczka (223), Gabi (228), Magda (244), Ola (269), Wiktoria (343), Zuzia (394), Amelia (420) |

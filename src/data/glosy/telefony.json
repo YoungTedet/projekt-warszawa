@@ -1,0 +1,1610 @@
+{
+ "opis": "Rozmowy przez telefon, słychać jedną stronę. Każda osoba ma kilka rozmów; `mosty` łączą je w jeden ciąg: rozmowa → zdanie przejścia → następna (bez jej `start`). `pauza` = ile mówi druga strona. Pliki: rozmowa.<nr>.00 start, .01… środek, .99 koniec, most.<skąd>.<dokąd>.",
+ "osoby": [
+  {
+   "id": "marek",
+   "kto": "Marek",
+   "plec": "m",
+   "wiek": 41,
+   "ton": "mąż dzwoni do żony, ciepły, trochę rozkojarzony",
+   "rozmowy": [
+    {
+     "id": "501",
+     "tytul": "Zakupy",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "No cześć, kochanie. Słuchaj, jestem pod Bożenką, co mam kupić?"
+     },
+     "kwestie": [
+      {
+       "tekst": "Mleko, no. Jakie mleko?",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Normalne. Ale oni mają osiem normalnych.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Dobra, to z krową. Co jeszcze?",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Czekaj, wolniej, bo ja nie zapisuję.",
+       "pauza": 3.0
+      },
+      {
+       "tekst": "No nie zapisuję, zapamiętuję. Mleko, masło, szczypiorek…",
+       "pauza": 1.2
+      },
+      {
+       "tekst": "Jaki proszek? Proszek do pieczenia czy do prania?",
+       "pauza": 1.5
+      },
+      {
+       "tekst": "No to mów „do prania”, bo ostatnio był problem.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Aśka, to był jeden raz. I ciasto wyszło.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Awokado? Ale miękkie czy twarde?",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "A skąd ja mam wiedzieć, jakie będzie w czwartek?",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Dobra. Wezmę dwa i zobaczymy, które wygra.",
+       "pauza": 2.2
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, wchodzę, bo mnie tu ludzie omijają. Pa, pa. Zadzwonię od kasy."
+     }
+    },
+    {
+     "id": "502",
+     "tytul": "Nowe BWM",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Halo, Asia? Możesz rozmawiać? Słuchaj, widziałaś to BWM, co ci wysłałem?"
+     },
+     "kwestie": [
+      {
+       "tekst": "No ale wejdź w zdjęcia. Nie w to pierwsze, w to z boku.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Granatowy, nie czarny. To się tak świeci.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Ile ma przejechane? No… sto osiemdziesiąt.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Tysięcy, Asia, no przecież nie metrów.",
+       "pauza": 1.2
+      },
+      {
+       "tekst": "Ale Niemiec nim jeździł. Starszy pan. Lekarz.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No tak pisze w ogłoszeniu.",
+       "pauza": 1.5
+      },
+      {
+       "tekst": "Wiem, że wszyscy tak piszą.",
+       "pauza": 2.6
+      },
+      {
+       "tekst": "Ja nie mówię, że kupujemy. Ja mówię, że jedziemy popatrzeć.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Do Radomia.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "No halo? Jesteś tam?",
+       "pauza": 2.8
+      },
+      {
+       "tekst": "To weźmiemy dzieci, będzie wycieczka. Tam jest zamek jakiś. Chyba.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, to jeszcze pogadamy. Ale zobacz to zdjęcie z boku! No pa."
+     }
+    },
+    {
+     "id": "503",
+     "tytul": "Zebranie w szkole",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Halo? No wyszedłem właśnie z tego zebrania. Trzymasz się czegoś?"
+     },
+     "kwestie": [
+      {
+       "tekst": "Nie, nie, nic złego. Znaczy… usiądź.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Kacper sprzedaje kanapki.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No kanapki. W szkole. Na przerwach.",
+       "pauza": 1.5
+      },
+      {
+       "tekst": "Te, co mu robisz rano. On je kroi na cztery i sprzedaje po trzy złote.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Mnie się nie śmiej, ja musiałem siedzieć poważny.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Pani mówi, że ma kolejkę. Że się dzieci zapisują.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Podobno najlepiej idą te z pastą jajeczną.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "No ja też byłem trochę dumny, co mam ci powiedzieć.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Powiedziałem, że z nim porozmawiam.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "No i porozmawiam. Muszę go spytać, gdzie są te pieniądze.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Bo to wychodzi z osiemset złotych, Asia.",
+       "pauza": 1.4
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, to nic mu nie mów, dopóki nie wrócę. Pa, kochanie."
+     }
+    },
+    {
+     "id": "504",
+     "tytul": "Mama na weekend",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "No hej. Dzwoniła twoja mama. Tak, do mnie. Nie wiem czemu do mnie."
+     },
+     "kwestie": [
+      {
+       "tekst": "Że przyjeżdża w piątek. Na weekend.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No tak, ale ona powiedziała „na weekend i zobaczymy”.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Mnie to „zobaczymy” trochę martwi.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Nie no, lubię ją. Lubię. Bardzo ją lubię.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Aśka, ostatnio przestawiła mi garnki.",
+       "pauza": 1.2
+      },
+      {
+       "tekst": "Ja dwa miesiące szukałem pokrywki.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Dobrze, ja wiem, że pomaga. Ona mi wyprasowała dżinsy. W kant.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Byłem w nich w pracy, wyglądałem jak listonosz.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Nie, nic jej nie powiedziałem. Podziękowałem.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Ty z nią porozmawiaj, ty jesteś córka.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "To chociaż schowaj te garnki.",
+       "pauza": 1.8
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, będzie fajnie. Będzie rosół. No, pa."
+     }
+    },
+    {
+     "id": "505",
+     "tytul": "Wakacje",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Asia, jesteś przy komputerze? Bo musimy dzisiaj zdecydować z tymi wakacjami."
+     },
+     "kwestie": [
+      {
+       "tekst": "No bo dzisiaj jest promocja. Jutro nie będzie.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Wiem, że wczoraj też tak pisali.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Dobra, to jest tak: albo Kreta, albo Łeba.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "No właśnie w tym rzecz, że kosztuje tyle samo.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Na Krecie masz jedzenie. W Łebie masz gofra za trzydzieści cztery złote.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Ale samolot jest o czwartej rano.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "O czwartej wylot. Czyli wstajemy o pierwszej.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "To się w ogóle nie kładziemy, no.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Z Kacprem. No. Wiem.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "A pamiętasz, jak w Łebie padało jedenaście dni?",
+       "pauza": 2.6
+      },
+      {
+       "tekst": "Dziesięć i pół. Bo raz poszliśmy na gofra.",
+       "pauza": 1.5
+      }
+     ],
+     "koniec": {
+      "tekst": "To klikam Kretę. Klikam, Asia! No, kliknięte chyba. Pa, sprawdzę maila."
+     }
+    },
+    {
+     "id": "506",
+     "tytul": "Remont łazienki",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "No cześć. Byłem w mieszkaniu, widziałem łazienkę. Spokojnie. Najpierw mnie wysłuchaj."
+     },
+     "kwestie": [
+      {
+       "tekst": "Płytki są. Położone. Ładnie, równo.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Tylko że to nie są nasze płytki.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "No nie nasze. Jakieś inne. Z rybkami.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Rybki, takie małe, co druga.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Pan Zenek mówi, że takie przyszły, to takie położył.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No spytałem! On mówi: „Myślałem, że dla dziecka”.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Kacper ma trzynaście lat, no wiem.",
+       "pauza": 2.6
+      },
+      {
+       "tekst": "A nasze, słuchaj, nasze ma jakiś pan na Bielanach. Już mu położyli.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Podobno zadowolony.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Nie płacz. Asia. Ty się śmiejesz czy płaczesz?",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No ja też nie wiem.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "Wyślę ci zdjęcie. Może się przyzwyczaimy. No pa, kocham cię."
+     }
+    }
+   ]
+  },
+  {
+   "id": "kuba",
+   "kto": "Kuba",
+   "plec": "m",
+   "wiek": 24,
+   "ton": "dzwoni do kumpla, szybki, luźny",
+   "rozmowy": [
+    {
+     "id": "507",
+     "tytul": "Poznałem dziewczynę",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Stary. Stary, odbierz szybciej następnym razem. Słuchaj, poznałem dziewczynę."
+     },
+     "kwestie": [
+      {
+       "tekst": "W tramwaju.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "No normalnie, w czwórce. Nadepnąłem jej na nogę.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Nie, no przeprosiłem! I ona mówi, że spoko, bo to nie jej buty.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No siostry. I tak żeśmy zaczęli gadać.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Zuzia. Studiuje weterynarię.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Przejechałem swój przystanek. Przejechałem, stary, pięć przystanków.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "No i wysiadła, a ja dalej jadę jak debil.",
+       "zamiast": "No i wysiadła, a ja dalej jadę jak głupek.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Nie, no mam numer! Mam! Tylko…",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Zapisałem i nie wiem, czy to jest siedem, czy jeden.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Na ręce pisałem, no, bateria mi padła.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Zadzwoniłem na ten z jedynką. Odebrał ksiądz.",
+       "pauza": 1.8
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, dzwonię na ten z siódemką. Trzymaj kciuki. Nara."
+     }
+    },
+    {
+     "id": "508",
+     "tytul": "Pokój do wynajęcia",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Siema, Bartek. Byłem oglądać ten pokój. Ten na Woli."
+     },
+     "kwestie": [
+      {
+       "tekst": "No na zdjęciach był duży.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Bo facet robił zdjęcie z szafy. Serio. Stał w szafie.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Łóżko jest, okno jest… znaczy okno jest na korytarz.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No na korytarz. Widzisz, kto idzie do kibla.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Tysiąc dziewięćset. Plus media.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "I jest jeden współlokator. Gra na perkusji.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Ale elektronicznej! W słuchawkach. Słychać tylko takie: tup, tup, tup.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No kurwa, wiem, że to jest dramat. Ale blisko do roboty.",
+       "zamiast": "No kurde, wiem, że to jest dramat. Ale blisko do roboty.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Powiedziałem, że się zastanowię.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "A on mi na to, że mam trzech chętnych za sobą. Odwracam się, nie ma nikogo.",
+       "pauza": 2.0
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, szukam dalej. Jak coś, to śpię u ciebie. No, nara."
+     }
+    },
+    {
+     "id": "509",
+     "tytul": "Siłownia",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "No siema. Nie mogę podnieść telefonu do ucha, wiesz? Byłem na siłowni."
+     },
+     "kwestie": [
+      {
+       "tekst": "No byłem! Pierwszy raz od marca.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Ręce. Ręce mnie bolą, plecy, wszystko. Śmiać się nie mogę.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Nie rozśmieszaj mnie, mówię serio.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Trener. No wziąłem trenera, bo pierwszy był za darmo.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Ma na imię Dorian. Czaisz? Dorian.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "I on mi mówi: „Pokaż, ile bierzesz”. No to wziąłem.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "No i mnie przygniotło.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Leżę, a jakaś babcia mi to zdjęła. Jedną ręką, stary.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Mówi: „Synku, oddychaj”.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "No i mam karnet. Na rok. Nie wiem, jak to się stało.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, idę, muszę znaleźć jakąś windę. Trzymaj się."
+     }
+    },
+    {
+     "id": "510",
+     "tytul": "Rzucam robotę",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Bartek, siedzisz? Zrobiłem to. Rzuciłem robotę."
+     },
+     "kwestie": [
+      {
+       "tekst": "No dzisiaj. Godzinę temu.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Wszedłem do szefa i mówię: „Panie Robercie, ja odchodzę”.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "A on do mnie: „Dobrze, a kto ty jesteś?”",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Dwa lata, stary. Dwa lata tam kurwa siedzę.",
+       "zamiast": "Dwa lata, stary. Dwa lata tam kurde siedzę.",
+       "pauza": 2.6
+      },
+      {
+       "tekst": "Mówię, Kuba, z magazynu. A on: „Kuba to ten wysoki”.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No nie jestem wysoki!",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Więc nie wiem, czy ja się zwolniłem, czy zwolniłem tego wysokiego.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Mam okres wypowiedzenia miesiąc. Znaczy jeden z nas ma.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Nie wiem, co będę robił. Coś się znajdzie. Mogę jeździć z jedzeniem.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No nie mam roweru, wiem. Nie wchodź w szczegóły.",
+       "pauza": 2.0
+      }
+     ],
+     "koniec": {
+      "tekst": "Nic nie mów mojej mamie, jak ją spotkasz. No. Dzięki, nara."
+     }
+    },
+    {
+     "id": "511",
+     "tytul": "Bilety na koncert",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Ej, słuchaj, mam problem. Pamiętasz te bilety na koncert? Na sobotę?"
+     },
+     "kwestie": [
+      {
+       "tekst": "No mam je. Mam. Tylko że one są na sobotę, ale w Gdańsku.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "No ja też myślałem, że oni grają w Warszawie!",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Bo grali! Wczoraj!",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Nie krzycz. Nie krzycz, bo ja jestem na ulicy.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Dwieście czterdzieści od łebka.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "No to są dwie opcje. Albo sprzedajemy, albo jedziemy.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Pociąg jest o ósmej. Wracamy o szóstej rano.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No nie śpimy. Kto śpi na koncertach.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Ty masz w niedzielę chrzciny? Jakie chrzciny?",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Jesteś chrzestnym?! Stary, od kiedy?",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "To pojedziesz prosto z dworca. W garniaku na koncert, i masz z głowy.",
+       "pauza": 2.0
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, kupuję pociąg, zanim się rozmyślisz. No, nara."
+     }
+    },
+    {
+     "id": "512",
+     "tytul": "Butelki na kaucję",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Siema. Słuchaj, ile ty masz pustych butelek w domu?"
+     },
+     "kwestie": [
+      {
+       "tekst": "No pytam poważnie. Bo ja właśnie zarobiłem czterdzieści dwa złote.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Na kaucji! Oddałem wszystkie po urodzinach Wojtka.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Dwa worki. Jechałem z tym autobusem, wszyscy na mnie patrzyli jak na Mikołaja.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "I automat mi zjadł osiem sztuk i się zaciął.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "No i stoję, za mną kolejka, a on miga.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Przyszła pani i kopnęła. Pracownica! I poszło.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "A jednej mi nie przyjął, bo zgnieciona.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Dmuchałem w nią, stary. Pół sklepu patrzyło, jak dmucham w butelkę.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "No pięćdziesiąt groszy to pięćdziesiąt groszy!",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "To ja wpadnę po twoje. Fifty-fifty.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, weź je nie zgniataj, dopóki nie przyjdę. Na razie."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ola",
+   "kto": "Ola",
+   "plec": "k",
+   "wiek": 31,
+   "ton": "dzwoni do przyjaciółki, mówi szybko, przeżywa",
+   "rozmowy": [
+    {
+     "id": "513",
+     "tytul": "Randka z wczoraj",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Madzia? No jestem, jestem. Dobra, opowiadam ci tę randkę."
+     },
+     "kwestie": [
+      {
+       "tekst": "Nie, no wyglądał jak na zdjęciach. To był jedyny plus.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Przyszedł z mamą.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No z mamą! Znaczy ona go przywiozła i pomachała mi z auta.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Trzydzieści cztery lata, Magda.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Potem było nawet miło. Zamówił rybę.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "I tę rybę mi przez godzinę opisywał. Skąd jest, co jadła.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "No jest z jakiejś firmy od ryb, to jego praca.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "A na koniec mówi, że mama pyta, czy ja jestem poważna.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Pisali sobie! Pod stołem! On jej zdawał relację!",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "No ale wiesz co… był uroczy. Trochę.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Napisał rano. Sam. Chyba sam.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, muszę kończyć. Jak napisze jego mama, to ci prześlę. Buziaki."
+     }
+    },
+    {
+     "id": "514",
+     "tytul": "Szefowa",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Hej. Masz minutę? Bo ja muszę komuś powiedzieć, co ta kobieta dzisiaj zrobiła."
+     },
+     "kwestie": [
+      {
+       "tekst": "No szefowa, a kto.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Zrobiła zebranie o tym, że mamy za dużo zebrań.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Dwie godziny. Przysięgam. Były slajdy.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "I potem mówi: „Umówmy się na kolejne spotkanie, żeby to podsumować”.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Ja się tak ugryzłam w policzek, że mi krew poleciała.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Nie, nie powiedziałam nic. Paweł powiedział.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Paweł powiedział „ja pierdolę” i miał włączony mikrofon.",
+       "zamiast": "Paweł powiedział „ja nie mogę” i miał włączony mikrofon.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "No online było, pół firmy słyszało. Zarząd słyszał.",
+       "pauza": 2.6
+      },
+      {
+       "tekst": "Cisza. Taka cisza, Magda, że słyszałam lodówkę.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "A ona mówi: „Dziękuję za szczery feedback”.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "I on dostał awans. Nie żartuję. Od poniedziałku.",
+       "pauza": 1.8
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, wracam tam, bo mam spotkanie. No właśnie. Pa."
+     }
+    },
+    {
+     "id": "515",
+     "tytul": "Sukienka na wesele",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Magda, ratuj. Wesele jest w sobotę, a ja mam sukienkę, która się nie zapina."
+     },
+     "kwestie": [
+      {
+       "tekst": "No kupiłam w kwietniu. W kwietniu się zapinała.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Do połowy. Do połowy się zapina, a potem jest życie.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Nie oddam, bo metkę odcięłam. Jak ostatnia kretynka.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Ta zielona? W zielonej byłam na ślubie Kingi.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Tam będą ci sami ludzie. I ten sam fotograf.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "No i co z tego, że nikt nie pamięta. Ja pamiętam.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Twoja? Ta czerwona? Ty byś mi dała?",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Ale ty masz sto siedemdziesiąt pięć, a ja sto sześćdziesiąt.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Na szpilkach, no. Na szpilkach i na krześle.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Dobra, to ja wpadnę i zmierzę. I weź agrafki.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Dużo agrafek.",
+       "pauza": 1.4
+      }
+     ],
+     "koniec": {
+      "tekst": "Jesteś kochana. Będę o siódmej. Pa, pa, pa."
+     }
+    },
+    {
+     "id": "516",
+     "tytul": "Kot u weterynarza",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Hej, no wychodzimy właśnie od weterynarza. Tak, z Prezesem."
+     },
+     "kwestie": [
+      {
+       "tekst": "Żyje, żyje. Ja mniej.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Zapłaciłam czterysta złotych, żeby się dowiedzieć, że on jest gruby.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Pani powiedziała „otyłość”. Przy nim. On to słyszał.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Osiem i pół kilo. Pani wołała koleżankę, żeby zobaczyła.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Ja go nie przekarmiam! On ma porcje. Z wagi.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "No i okazało się, że sąsiadka też mu daje. I ten pan z dołu.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "On ma trzy domy, Magda. On nas wszystkich oszukuje.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "U pana z dołu nazywa się Zbigniew.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "No zdrada. Czuję się zdradzona, jak Boga kocham.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Teraz siedzi w transporterze i na mnie nie patrzy.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, bo on zaczyna śpiewać i ludzie się oglądają. Pa."
+     }
+    },
+    {
+     "id": "517",
+     "tytul": "Weekend nad morzem",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "No cześć. Słuchaj, mam pomysł. Jedziemy w piątek nad morze."
+     },
+     "kwestie": [
+      {
+       "tekst": "No tak po prostu. Ty, ja, koc.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Wiem, że pracujesz. Wszyscy pracują. Weź chorobowe.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Nie na mnie, na siebie.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Pociągiem do Gdańska, potem kolejką, i o dziesiątej jesteś w morzu.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No w lodowatym, ale w morzu.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Znalazłam pokój. Jest tani, bo jest nad smażalnią.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Będziemy pachnieć rybą. Trudno.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Magda, kiedy my ostatnio gdzieś byłyśmy? No kiedy?",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Radom się nie liczy.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Bo w Radomiu byłyśmy przez pomyłkę!",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No właśnie. To pakuj się.",
+       "pauza": 1.4
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, rezerwuję! Nie ma odwrotu! Pa!"
+     }
+    },
+    {
+     "id": "518",
+     "tytul": "Były napisał",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Magda. Nie krzycz. Obiecaj, że nie będziesz krzyczeć. Łukasz napisał."
+     },
+     "kwestie": [
+      {
+       "tekst": "Prosiłam, żebyś nie krzyczała.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No napisał: „Hej, co u ciebie”. I taką emotkę.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "No tę z okiem.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Po dwóch latach, wiem. Po tym, jak zabrał blender.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Nie odpisałam! Znaczy… nie odpisałam dużo.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "„Hej”.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "No samo „hej”! „Hej” to jest nic!",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "I on zaraz: „Może kawa?” I ja mu na to: „A może blender?”",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No i nie odpisał. Dwie godziny już nie odpisuje.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Nie, nie czekam. Sprawdzam tylko.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Dobra, daj mi hasło, zmienisz mi hasło i nie powiesz jakie.",
+       "pauza": 1.8
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobra, kasuję numer. Kasuję… no potem skasuję. Pa."
+     }
+    }
+   ]
+  },
+  {
+   "id": "halina",
+   "kto": "Halina",
+   "plec": "k",
+   "wiek": 66,
+   "ton": "dzwoni do siostry, rzeczowa, opowiada po kolei",
+   "rozmowy": [
+    {
+     "id": "519",
+     "tytul": "Termin do kardiologa",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Krysiu? Dodzwoniłam się. Nie do ciebie, do przychodni się dodzwoniłam."
+     },
+     "kwestie": [
+      {
+       "tekst": "Byłam czterdziesta druga w kolejce. Czterdziesta druga!",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "No to włączyłam na głośnik i obrałam ziemniaki.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "I jak byłam trzecia, to mnie rozłączyło.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Nie, nie płakałam. Zrobiłam placki.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "I za drugim razem pani odbiera i mówi: marzec.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Który marzec, pytam. A ona, że za rok.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Mówię: proszę pani, ja mam sześćdziesiąt sześć lat i serce.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "A ona: „Wszyscy mają, proszę pani”.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No i co miałam powiedzieć. Zapisałam się.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "A prywatnie to jutro o ósmej. Trzysta złotych.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "No to ja już kończę, bo mi się denerwować nie wolno. Pa, Krysiu."
+     }
+    },
+    {
+     "id": "520",
+     "tytul": "Wnuczek na obiedzie",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Krysiu, to ja. Słuchaj, Antoś był wczoraj na obiedzie."
+     },
+     "kwestie": [
+      {
+       "tekst": "No sam przyjechał. Metrem. Urósł.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "I on mi mówi, że nie je mięsa.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No od kiedy, od wtorku.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "A ja zrobiłam schabowe. Sześć sztuk.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Mówię: Antosiu, a kurczak? A on, że kurczak to też zwierzę.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "To mu dałam rosół. No i patrzy w ten rosół.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Mówię mu, że to warzywny. Bóg mi wybaczy.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Dwa talerze zjadł! I mówi: „Babciu, nikt nie robi takiego warzywnego jak ty”.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "No nie powiedziałam mu. A ty byś powiedziała?",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Teraz chce przepis dla dziewczyny.",
+       "pauza": 1.8
+      }
+     ],
+     "koniec": {
+      "tekst": "I co ja mu teraz napiszę? No, pomyśl. Całuję cię."
+     }
+    },
+    {
+     "id": "521",
+     "tytul": "Sernik nie wyszedł",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Krysia, ty mi powiedz, ile się daje jajek do tego sernika mamy."
+     },
+     "kwestie": [
+      {
+       "tekst": "No właśnie, bo ja mam zapisane „siedem albo jak wyjdzie”.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Jej ręką napisane. I plama z masła.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "To ja dałam siedem. I opadł. Tak opadł, że można zupę nalać.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Otwierałam, no. Raz. Tylko zajrzałam.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Mama też zaglądała! Ona siedziała na taborecie i patrzyła w ten piekarnik jak w telewizor.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "A ty pamiętasz, jak go kot zjadł? Na Boże Ciało?",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "I ona dorobiła krem i powiedziała gościom, że tak ma być.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "No. To ja też dziś dorobię krem.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Tylko ten ser już nie jest taki. Ani te jajka.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Ani my, no właśnie.",
+       "pauza": 1.4
+      }
+     ],
+     "koniec": {
+      "tekst": "Dobrze, to ja wracam do kuchni, bo się coś przypala. Pa, kochana."
+     }
+    },
+    {
+     "id": "522",
+     "tytul": "Działka",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Halo, Krysiu? No jestem, jestem, z działki jadę. Ty wiesz, ile ja mam cukinii?"
+     },
+     "kwestie": [
+      {
+       "tekst": "Trzydzieści jeden.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "No nie wiem, jak to się stało. W niedzielę były cztery.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Dałam sąsiadce, dałam dozorcy, dałam panu w kiosku.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Pan w kiosku mi powiedział, że już ma. Od innej pani.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "One wszystkie teraz rozdają. Ludzie na mój widok przechodzą na drugą stronę.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "A w altance jest jeż. Wprowadził się.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No nie wyrzucę go, przecież to jego dom teraz.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Mój Stasiu by się ucieszył. On zawsze chciał jeża.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "No. Pięć lat będzie w sierpniu.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Posadziłam mu te malwy, co lubił. Przyjęły się.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "Przywiozę ci cukinii. Nie mów, że nie chcesz, już mam zapakowane. Pa."
+     }
+    },
+    {
+     "id": "523",
+     "tytul": "Telefon od „policjanta”",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Krysiu, siedzisz? Dzwonił do mnie policjant. Nie policjant, oszust."
+     },
+     "kwestie": [
+      {
+       "tekst": "Nic mi nie jest. Posłuchaj.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Mówi, że mam na koncie włamanie i mam wypłacić wszystko i oddać koledze.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Pod śmietnikiem. Dowód rzeczowy.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "A ja mu mówię: chwileczkę, synku, tylko okulary znajdę.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "I poszłam podlać kwiatki.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Wracam po dwudziestu minutach, on dalej czeka! Taki cierpliwy.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "To mu opowiedziałam o biodrze. Całą operację.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "I on w końcu mówi: „Proszę pani, ja mam jeszcze inne sprawy”.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "A ja: a mama wie, co ty robisz?",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Rozłączył się. Zgłosiłam to, pewnie. Zaraz potem.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Ale ręce mi się trzęsły, wiesz? Potem. Dopiero potem.",
+       "pauza": 2.0
+      }
+     ],
+     "koniec": {
+      "tekst": "Ty też nie odbieraj, jak nie znasz. Pamiętaj. No, z Bogiem."
+     }
+    },
+    {
+     "id": "524",
+     "tytul": "Sąsiadka spod czwórki",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Krysiu, ja tylko na chwilkę. Ta spod czwórki znowu to zrobiła."
+     },
+     "kwestie": [
+      {
+       "tekst": "No buty. Buty na klatce. Osiem par.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "Sama jest! Jedna osoba, osiem par. To ja się pytam, kto w nich chodzi.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Napisałam karteczkę. Grzecznie. „Prosimy o niepozostawianie obuwia”.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "A ona pod spodem dopisała: „A kto to jest my?”",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "No ja jestem my!",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Więc wczoraj wychodzę, a tam dziewiąta para. Kalosze. Różowe.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Ona mi robi na złość, Krysiu. Tymi kaloszami.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "A dzisiaj, słuchaj, dzwoni do drzwi. Z ciastem.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Że ma imieniny i że jest sama.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No i siedziałyśmy do ósmej. Bardzo porządna kobieta.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "Kalosze mi pożyczyła. Na działkę.",
+       "pauza": 1.4
+      }
+     ],
+     "koniec": {
+      "tekst": "No, to tyle chciałam. Pa, Krysiu, odezwij się."
+     }
+    },
+    {
+     "id": "525",
+     "tytul": "Sanatorium",
+     "stan": "propozycja",
+     "start": {
+      "tekst": "Krysiu, przyszło! Sanatorium przyszło! Ciechocinek, trzy tygodnie."
+     },
+     "kwestie": [
+      {
+       "tekst": "Dwa lata czekałam. Już myślałam, że mnie nie dożyją.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Za dwanaście dni mam jechać. I nie mam stroju.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "No kąpielowego. Mam ten granatowy, ale on pamięta Gierka.",
+       "pauza": 1.4
+      },
+      {
+       "tekst": "A Wandzia mi mówiła, że tam są tańce. Codziennie. I że trzeba uważać.",
+       "pauza": 2.2
+      },
+      {
+       "tekst": "No na panów, na co.",
+       "pauza": 1.6
+      },
+      {
+       "tekst": "Ona pojechała na kręgosłup, a wróciła z Henrykiem.",
+       "pauza": 2.0
+      },
+      {
+       "tekst": "Nie, ja nikogo nie szukam. Gdzie ja bym go postawiła.",
+       "pauza": 2.4
+      },
+      {
+       "tekst": "Ale sukienkę wezmę. Tę w grochy. Na wszelki wypadek.",
+       "pauza": 1.8
+      },
+      {
+       "tekst": "Nie śmiej się! Do kolacji też się trzeba ubrać.",
+       "pauza": 1.6
+      }
+     ],
+     "koniec": {
+      "tekst": "Jak spotkam Henryka, to ci dam znać. No, całuję, pa."
+     }
+    }
+   ]
+  }
+ ],
+ "mosty": {
+  "501": {
+   "502": "A właśnie, skoro mówimy o zakupach. Widziałaś to nowe BWM, co ci wysłałem?",
+   "503": "A ten szczypiorek to do kanapek? Bo właśnie, z tymi kanapkami… byłem u Kacpra na zebraniu.",
+   "504": "To może ja od razu wezmę więcej, bo dzwoniła twoja mama. Do mnie, nie wiem czemu do mnie.",
+   "505": "Czekaj, bo stoję przy kremach do opalania i mi się przypomniało. Musimy dzisiaj zdecydować z wakacjami.",
+   "506": "A, i jeszcze proszek do łazienki. Bo właśnie, byłem tam dzisiaj, widziałem łazienkę. Spokojnie."
+  },
+  "502": {
+   "501": "Dobra, zostawmy auto, bo ja tu stoję pod Bożenką. Co mam kupić?",
+   "503": "A skoro o pieniądzach mowa, to nasz syn ma więcej niż my. Byłem na tym zebraniu.",
+   "504": "Bo większe auto by się przydało, wiesz? Dzwoniła twoja mama.",
+   "505": "No dobra, to jak nie auto, to chociaż wakacje. Musimy dzisiaj zdecydować.",
+   "506": "Wiem, wiem, najpierw łazienka. Właśnie, byłem tam dzisiaj. Tylko spokojnie."
+  },
+  "503": {
+   "501": "Teraz to trzeba kupić więcej chleba, nie? Ja akurat jestem pod sklepem. Co mam wziąć?",
+   "502": "Jak on tak zarabia, to może się nam dorzuci. Widziałaś to BWM, co ci wysłałem?",
+   "504": "Twoja mama będzie zachwycona. A właśnie, dzwoniła. Do mnie.",
+   "505": "To chłopak sobie zarobił na wakacje. Właśnie, bo musimy dzisiaj z tymi wakacjami zdecydować.",
+   "506": "Dobrze, że chociaż jedna dobra wiadomość, bo byłem też zobaczyć łazienkę. Tylko spokojnie."
+  },
+  "504": {
+   "501": "To trzeba coś mieć w lodówce. Ja stoję pod Bożenką, co mam kupić?",
+   "502": "A jakbyśmy mieli większy samochód, tobyśmy po nią pojechali. Widziałaś to BWM, co ci wysłałem?",
+   "503": "Ona pewnie Kacpra zapyta o szkołę. No właśnie, bo ja byłem na tym zebraniu.",
+   "505": "A może byśmy wtedy akurat wyjechali, co? Bo z tymi wakacjami musimy dzisiaj zdecydować.",
+   "506": "Tylko gdzie ona się będzie myła? Bo widziałem dzisiaj łazienkę. Spokojnie, wysłuchaj mnie."
+  },
+  "505": {
+   "501": "Dobra, krem kupimy na miejscu. A teraz mi powiedz, bo stoję pod sklepem, co mam kupić?",
+   "502": "Albo byśmy pojechali samochodem. Widziałaś to BWM, co ci wysłałem?",
+   "503": "Tylko Kacprowi trzeba powiedzieć. A, z Kacprem to jest cała historia. Byłem na zebraniu.",
+   "504": "A twoja mama popilnuje kota. Właśnie, bo ona dzwoniła. Do mnie.",
+   "506": "Tam chociaż będzie normalna łazienka. Bo naszą dzisiaj widziałem. Tylko spokojnie."
+  },
+  "506": {
+   "501": "Dobra, to ja ci na pocieszenie coś kupię. Jestem pod Bożenką. Co mam wziąć?",
+   "502": "To może na poprawę humoru. Widziałaś to BWM, co ci wysłałem?",
+   "503": "Ale za to Kacper sobie radzi. Słuchaj, byłem na tym zebraniu.",
+   "504": "I jeszcze jedno. Dzwoniła twoja mama. No tak, akurat teraz.",
+   "505": "Wiesz co, ja bym już chciał być na wakacjach. Właśnie, bo musimy dzisiaj zdecydować."
+  },
+  "507": {
+   "508": "I teraz potrzebuję normalnego pokoju, no bo gdzie ją zaproszę? Właśnie, byłem oglądać ten na Woli.",
+   "509": "No i dlatego poszedłem na siłownię. Nie śmiej się. Byłem.",
+   "510": "A wiesz, co jej powiedziałem, jak spytała, gdzie pracuję? Bo właśnie… rzuciłem robotę.",
+   "511": "Może bym ją wziął na ten koncert. Tylko że właśnie, z tymi biletami jest problem.",
+   "512": "Na kawę muszę mieć, nie? Ej, ile ty masz pustych butelek w domu?"
+  },
+  "508": {
+   "507": "Ale słuchaj, jest też dobra wiadomość. Jak stamtąd wracałem, to poznałem dziewczynę.",
+   "509": "Ja tam nawet pudła nie wniosę, bo ręką nie ruszam. Byłem na siłowni.",
+   "510": "Zresztą i tak nie wiem, z czego bym płacił. Bo rzuciłem robotę.",
+   "511": "Dobra, nieważne, mieszkanie nie ucieknie. Ale z tymi biletami na koncert jest problem.",
+   "512": "Zanim się wyprowadzę, muszę oddać butelki. Właśnie, ile ty masz pustych w domu?"
+  },
+  "509": {
+   "507": "Ale opłaciło się, bo wracam stamtąd, ledwo stoję, i poznałem dziewczynę.",
+   "508": "I ten karnet to jest na Woli, wiesz czemu? Bo byłem tam oglądać pokój.",
+   "510": "Teraz mam czas chodzić codziennie. Bo wiesz… rzuciłem robotę.",
+   "511": "Do soboty mi przejdzie. Tylko właśnie, z tą sobotą i z tymi biletami jest problem.",
+   "512": "Jedyne, co dziś podniosłem, to worek z butelkami. Ty, a ile ty masz pustych w domu?"
+  },
+  "510": {
+   "507": "Ale słuchaj, bo to nie wszystko. Wsiadam potem do tramwaju, wkurzony, i poznałem dziewczynę.",
+   "508": "To teraz muszę znaleźć coś tańszego. Byłem oglądać pokój, ten na Woli.",
+   "509": "Z tych nerwów poszedłem na siłownię. Pierwszy raz od marca.",
+   "511": "Przynajmniej mam wolną sobotę. Tylko że z tymi biletami na koncert jest problem.",
+   "512": "Na razie to mam taki plan finansowy: ile ty masz pustych butelek w domu?"
+  },
+  "511": {
+   "507": "A mogę wziąć jeszcze jedną osobę? Bo słuchaj, poznałem dziewczynę.",
+   "508": "A tak w ogóle, to może ja się przeprowadzę do Gdańska. Bo byłem oglądać ten pokój na Woli…",
+   "509": "Tylko nie każ mi tam skakać, bo ja się ruszać nie mogę. Byłem na siłowni.",
+   "510": "Wrócę kiedy bądź, ja w poniedziałek nigdzie nie muszę. Rzuciłem robotę.",
+   "512": "Na bilet na pociąg to już prawie mam. Ty, ile ty masz pustych butelek w domu?"
+  },
+  "512": {
+   "507": "Ale czekaj, najlepsze. Wracam z tymi workami tramwajem i poznałem dziewczynę.",
+   "508": "Bo ja się muszę tego pozbyć przed przeprowadzką. Byłem oglądać ten pokój na Woli.",
+   "509": "Te worki tak mnie wykończyły? Nie, to nie worki. Byłem na siłowni.",
+   "510": "Śmiej się, śmiej, ale to jest teraz moja jedyna pensja. Rzuciłem robotę.",
+   "511": "I to by było na pociąg. Bo właśnie, z tymi biletami na koncert jest problem."
+  },
+  "513": {
+   "514": "Ale to nic. Jak ja dzisiaj z tą randką w głowie przyszłam do pracy, to nie uwierzysz, co zrobiła szefowa.",
+   "515": "I wiesz, że ja go chyba wezmę na to wesele? Tylko że właśnie, ratuj, sukienka mi się nie zapina.",
+   "516": "Powiedziałam mu, że mam kota, i on: „A co je?” Właśnie, byłam dziś z Prezesem u weterynarza.",
+   "517": "Ja się muszę przewietrzyć. Słuchaj, mam pomysł. Jedziemy w piątek nad morze.",
+   "518": "Ale to jeszcze nie koniec. Wracam z tej randki, patrzę w telefon, a tam… nie krzycz. Łukasz napisał."
+  },
+  "514": {
+   "513": "No i ja z tego wszystkiego nie opowiedziałam ci najważniejszego. Byłam wczoraj na tej randce.",
+   "515": "I ona też będzie na tym weselu, wiesz? A ja mam sukienkę, która się nie zapina.",
+   "516": "Wyszłam wcześniej, bo kot. Byliśmy u weterynarza z Prezesem.",
+   "517": "Ja muszę stąd wyjechać. Słuchaj, jedziemy w piątek nad morze.",
+   "518": "I w środku tego zebrania zerkam na telefon. Obiecaj, że nie będziesz krzyczeć. Łukasz napisał."
+  },
+  "515": {
+   "513": "A wiesz, kogo biorę? Bo ja ci jeszcze nie opowiedziałam tej randki.",
+   "514": "Tylko muszę się wyrwać z pracy. A propos, nie wiesz, co dziś zrobiła szefowa.",
+   "516": "Przynajmniej nie jestem w tej rodzinie najgrubsza. Byłam z Prezesem u weterynarza.",
+   "517": "Albo wiesz co, olejmy to wesele. Jedziemy nad morze.",
+   "518": "Bo ja muszę wyglądać. Tam może być Łukasz. No właśnie… nie krzycz. Napisał."
+  },
+  "516": {
+   "513": "Tylko on mnie wczoraj przywitał, jak wróciłam z tej randki. Bo ja ci jeszcze nie opowiedziałam!",
+   "514": "I jeszcze musiałam to odpracować. A w pracy, słuchaj, co ta kobieta dzisiaj zrobiła.",
+   "515": "Oboje musimy na dietę. Bo wesele w sobotę, a mnie się sukienka nie zapina.",
+   "517": "Sąsiadka się nim zajmie, skoro taka chętna. A my, słuchaj, jedziemy w piątek nad morze.",
+   "518": "A propos zdrady. Nie krzycz. Łukasz napisał."
+  },
+  "517": {
+   "513": "I tam ci wszystko opowiem na spokojnie. Albo dobra, teraz ci opowiem. Tę randkę.",
+   "514": "Bo ja w tej pracy zwariuję. Wiesz, co ta kobieta dzisiaj zrobiła?",
+   "515": "O matko, czekaj. Przecież w sobotę jest wesele. I ta sukienka się nie zapina!",
+   "516": "Tylko co z kotem. Właśnie, bo ja wychodzę od weterynarza, z Prezesem.",
+   "518": "I bez telefonów. Zwłaszcza ja. Bo… nie krzycz. Łukasz napisał."
+  },
+  "518": {
+   "513": "A ja byłam przecież na randce wczoraj! Z normalnym! Znaczy… no właśnie, posłuchaj.",
+   "514": "Dobra, zmieńmy temat, bo zwariuję. Wiesz, co dzisiaj zrobiła szefowa?",
+   "515": "I on będzie na tym weselu, Magda. A ja się nie dopinam. Sukienka się nie zapina.",
+   "516": "Jedyny facet w moim życiu to jest kot. I też nie jest łatwo, byliśmy dziś u weterynarza.",
+   "517": "Wiesz co? Dość. Jedziemy w piątek nad morze."
+  },
+  "519": {
+   "520": "Ale na obiad to jeszcze mam siły gotować. Właśnie, Antoś był wczoraj na obiedzie.",
+   "521": "Z tych nerwów wzięłam się za sernik. Ty mi powiedz, ile mama dawała jajek?",
+   "522": "Mnie to najlepiej na serce robi działka. Właśnie z niej jadę. Ty wiesz, ile ja mam cukinii?",
+   "523": "A serce to ja mam mocne, bo posłuchaj. Dzwonił do mnie policjant. Nie policjant, oszust.",
+   "524": "I jeszcze mi ta spod czwórki ciśnienie podnosi. Znowu to zrobiła.",
+   "525": "Ale jest też dobra wiadomość, Krysiu. Przyszło sanatorium! Ciechocinek!"
+  },
+  "520": {
+   "519": "Zdenerwowałam się trochę, a mnie nie wolno. Bo ja się do kardiologa dodzwoniłam. Do przychodni.",
+   "521": "Na deser chciałam mu dać sernik. I właśnie, ile się daje jajek do tego sernika mamy?",
+   "522": "To chociaż cukinię mu dam, to przecież nie zwierzę. Ty wiesz, ile ja mam cukinii?",
+   "523": "On mnie uczył, żeby nie odbierać obcych numerów. I dobrze. Bo dzwonił do mnie policjant. Oszust, nie policjant.",
+   "524": "Jednego schabowego zaniosłam sąsiadce. Tej spod czwórki. Bo ona znowu to zrobiła.",
+   "525": "Będzie musiał sobie sam gotować, bo ja wyjeżdżam. Przyszło sanatorium, Krysiu! Ciechocinek!"
+  },
+  "521": {
+   "519": "Mnie i tak za dużo nie wolno, przez to serce. Właśnie, dodzwoniłam się do przychodni.",
+   "520": "Antoś by zjadł i taki. On był wczoraj na obiedzie, wiesz?",
+   "522": "Następnym razem zrobię z cukinią. Bo ty wiesz, ile ja mam cukinii?",
+   "523": "A opadł, bo mnie telefon od piekarnika oderwał. Dzwonił policjant. Nie policjant, oszust.",
+   "524": "Kawałek zaniosę tej spod czwórki. Chociaż ona znowu to zrobiła.",
+   "525": "Nie dojadę z nim zresztą, bo wyjeżdżam. Przyszło sanatorium! Ciechocinek, trzy tygodnie!"
+  },
+  "522": {
+   "519": "Lekarz mi kazał się ruszać, to się ruszam. A właśnie, dodzwoniłam się. Do przychodni.",
+   "520": "Antosiowi dam z pięć. Bo wiesz, był u mnie wczoraj na obiedzie.",
+   "521": "I porzeczki mam, do sernika by były. Właśnie, ile się daje jajek do tego sernika mamy?",
+   "523": "Tam mnie chociaż nikt nie znajdzie. Bo do domu mi dzwonił policjant. Nie policjant, oszust.",
+   "524": "Dwie dałam tej spod czwórki. Bo ona, słuchaj, znowu to zrobiła.",
+   "525": "Tylko kto mi będzie podlewał, jak wyjadę. Bo przyszło sanatorium, Krysiu! Ciechocinek!"
+  },
+  "523": {
+   "519": "Potem sobie zmierzyłam ciśnienie i od razu do przychodni zadzwoniłam. No i dodzwoniłam się.",
+   "520": "Antoś był ze mnie dumny, jak mu opowiedziałam. Bo był wczoraj na obiedzie.",
+   "521": "Na uspokojenie upiekłam sernik. Tylko powiedz mi, ile mama dawała jajek?",
+   "522": "I pojechałam na działkę, żeby ochłonąć. Ty wiesz, ile ja mam cukinii?",
+   "524": "To już wolę prawdziwe kłopoty. Bo ta spod czwórki znowu to zrobiła.",
+   "525": "A następny telefon, myślę sobie, znowu oszust. A to sanatorium! Przyszło, Krysiu! Ciechocinek!"
+  },
+  "524": {
+   "519": "Ona zna jednego kardiologa, wiesz? Bo ja się dodzwoniłam. Do przychodni.",
+   "520": "Resztę ciasta schowałam dla Antosia. On był wczoraj na obiedzie.",
+   "521": "Ale jej ciasto lepsze od mojego. Mój sernik opadł. Ile się daje jajek, tak jak mama robiła?",
+   "522": "I w tych kaloszach byłam dziś na działce. Ty wiesz, ile ja mam cukinii?",
+   "523": "Ona też miała taki telefon jak ja. Bo do mnie, Krysiu, dzwonił policjant. Nie policjant, oszust.",
+   "525": "Klucze jej zostawię, jak wyjadę. Bo przyszło, Krysiu! Sanatorium przyszło! Ciechocinek!"
+  },
+  "525": {
+   "519": "Może mi tam to serce ktoś obejrzy, bo tutaj… Dodzwoniłam się wreszcie do przychodni.",
+   "520": "Tylko Antosia mi szkoda zostawić. On był wczoraj na obiedzie, wiesz?",
+   "521": "Na drogę upiekłam sernik. I powiedz mi, ile się daje jajek do tego sernika mamy?",
+   "522": "Tylko działka mi zarośnie przez te trzy tygodnie. Ty wiesz, ile ja mam cukinii?",
+   "523": "I nikomu nie mówię, że mnie nie będzie. Bo dzwonił do mnie policjant. Nie policjant, oszust.",
+   "524": "Kwiatki mi podleje ta spod czwórki. A, właśnie, bo ona znowu to zrobiła."
+  }
+ }
+}
