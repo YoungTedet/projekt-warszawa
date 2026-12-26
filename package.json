@@ -44,7 +44,7 @@
     "test:skate": "node scripts/gesture-test.mjs && node scripts/grind-test.mjs && node scripts/kerb-test.mjs && node scripts/ride-test.mjs && node scripts/skate-test.mjs",
     "test:kaluze": "node scripts/kaluze-test.mjs",
     "test:domy": "node scripts/domy-test.mjs",
-    "test:metro": "node scripts/metro-test.mjs",
+    "test:metro": "node scripts/metro-test.mjs && node scripts/swieto-test.mjs",
     "test:traffic": "node scripts/traffic-test.mjs",
     "test:graphics": "node scripts/graphics-test.mjs"
   },

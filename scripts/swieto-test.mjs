@@ -1,0 +1,46 @@
+// Test stacji Świętokrzyska: bot schodzi i wychodzi każdym z 9 wejść, przechodzi antresolę z końca w koniec, bramki, jeździ windami i próbuje przeniknąć przez ściany.
+import { readFile } from 'node:fs/promises';
+import { CollisionWorld } from '../src/player/collision.js';
+import { applyLandmarks } from '../src/landmarks/registry.js';
+import { Mover, PROFILES } from '../src/player/movement.js';
+import { M1, M2, Y, ENTRANCES, LINE1, LINE2, FLAPS, GATES } from '../src/underground/swieto-plan.js';
+import { MetroSim } from '../src/underground/metro-sim.js';
+import { underground, AREA3 } from '../src/underground/plan.js';
+
+const city = JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url))); applyLandmarks(city);
+const world = CollisionWorld.fromCity(city), { radius: R, height: H } = PROFILES.walk, sims = [new MetroSim(LINE1), new MetroSim(LINE2)], U = 0, A = Y.hall; let bad = 0;
+const say = (ok, name, more = '') => { if (!ok) bad++; if (!ok || process.argv.includes('-v')) console.log(`${ok ? 'ok ' : 'ŹLE'} ${name}${more ? ': ' + more : ''}`); };
+const where = (m) => `(M1 ${M1.ST(m.x, m.z).map((v) => v.toFixed(1))}; M2 ${M2.ST(m.x, m.z).map((v) => v.toFixed(1))}; y ${m.y.toFixed(2)}; x ${m.x.toFixed(1)}, z ${m.z.toFixed(1)})`, a = (...p) => M1.P(...p), b = (...p) => M2.P(...p);
+function walk(name, to, y0, y1) {
+  const m = new Mover(world); m.teleport(...to[0], 0, y0); let k = 1, best = 1e9, since = 0, time = 0;
+  while (k < to.length && time < 400) {
+    const [gx, gz] = to[k], d = Math.hypot(gx - m.x, gz - m.z); if (d < 0.45) { k++; best = 1e9; since = 0; continue; }
+    if (d < best - 0.01) { best = d; since = 0; } else since += 1 / 60; if (since > 3) { say(false, name, `stoi w ${where(m)} w drodze do punktu ${k}`); return m; }
+    m.yaw = Math.atan2(-(gx - m.x), -(gz - m.z)); for (const s of sims) s.update(1 / 60, m); m.update({ fwd: 1, side: 0, up: 0, fast: false }, 1 / 60); time += 1 / 60;
+    if (world.hits(m.x, m.z, m.y, R, H, 0.05)) { say(false, name, `w ścianie ${where(m)}`); return m; }
+  }
+  say(Math.abs(m.y - y1) < 0.25, name, `${where(m)}, ${time.toFixed(0)} s`); return m;
+}
+// Każde wejście: środkiem i przy obu poręczach, w dół i w górę; deska musi rozpoznać stopnie.
+for (const e of ENTRANCES) {
+  const at = (u, v) => e.F.P(e.lo[0] + e.dir[0] * u + e.dir[1] * v, e.lo[1] + e.dir[1] * u + e.dir[0] * v);
+  for (const v of [0, -e.w / 2 + 0.6, e.w / 2 - 0.6]) { const line = [at(e.L + 1.6, v), at(e.L - 0.5, v), at(-1, v)]; walk(`wejście ${e.nr} w dół (${v.toFixed(1)})`, line, U, A); walk(`wejście ${e.nr} w górę (${v.toFixed(1)})`, [...line].reverse(), A, U); }
+  let n = 0; for (const r of e.runs) for (let i = 1; i < 10; i++) { const x = r.a[0] + ((r.b[0] - r.a[0]) * i) / 10, z = r.a[1] + ((r.b[1] - r.a[1]) * i) / 10; if (!world.stairs(x, z, r.y0 + ((r.y1 - r.y0) * i) / 10)) n++; } say(!n, `wejście ${e.nr}: stopnie dla deski`, `${n} punktów bez stopni`);
+}
+// Z każdego wejścia do każdego: przez środek antresoli.
+const HUB = { 1: [b(-19.3, 24), b(-19.3, 9.9)], 2: [b(0.5, 13.7), b(-6, 12), b(-9, 9.9)], 3: [b(2.5, -9.3), b(-9.5, -9.4), b(-10.2, 0), b(-10.2, 9.8)], 4: [b(-3.6, -9.6), b(-10, -9), b(-10.2, 9.8)], 5: [b(-57.15, -34), b(-57.15, -9.5), b(-45, -5.4), b(-44.5, 9.8)], 6: [b(-96, -17.2), b(-86, -17), b(-78, -8), b(-45, -7), b(-44.5, 6)], 7: [b(-95, 31.1), b(-80, 31.1), b(-80, 12), b(-77, 8.8), b(-45, 7)], 8: [b(-66.8, 40), b(-66.8, 32), b(-80, 30), b(-80, 12), b(-77, 8.8), b(-45, 7)], 9: [a(-55.8, -14), a(-55.8, -8.5), a(62, -8.5), b(-80, 30), b(-80, 12), b(-77, 8.8), b(-45, 7)] };
+for (const [nr, p] of Object.entries(HUB)) { walk(`od wejścia ${nr} do środka hali`, [...p, b(-24, 6.8)], A, A); walk(`ze środka hali do wejścia ${nr}`, [b(-24, 6.8), ...[...p].reverse()], A, A); }
+// Bramki: każda przepuszcza w obie strony.
+for (const g of GATES) for (const f of FLAPS[g.F === M1 ? 'm1' : 'm2'].filter((q) => Math.abs((q.axis === 's' ? q.s : q.t) - g.at) < 0.01 && q.axis === g.axis && (q.axis === 's' ? q.t : q.s) > g.from && (q.axis === 's' ? q.t : q.s) < g.to)) { const p = (d) => (f.axis === 's' ? g.F.P(f.s + d, f.t) : g.F.P(f.s, f.t + d)); walk(`bramka ${g.id}`, [p(-1.6), p(1.6)], A, A); walk(`bramka ${g.id} z powrotem`, [p(1.6), p(-1.6)], A, A); }
+// Windy: na dole i na ulicy da się wejść, wjechać i wysiąść.
+for (const st of [LINE1, LINE2]) for (const l of st.lifts) for (const [from, to] of [[A, U], [U, A]]) {
+  const sim = sims[st === LINE1 ? 0 : 1], q = l.stops.find((v) => v.y === from), k = q.door === 's1' ? 1 : -1, out = st.frame.P(l.s[k > 0 ? 1 : 0] + k * 1.4, l.mid[1]), mid = st.frame.P(...l.mid), m = new Mover(world); m.teleport(...out, 0, from); let stage = 0;
+  for (let i = 0; i < 60 * 60 && stage < 2; i++) { const [gx, gz] = stage ? out : mid, d = Math.hypot(gx - m.x, gz - m.z); if (!stage && Math.abs(m.y - to) < 0.02 && d < 0.6) stage = 1; if (stage && d < 0.4) stage = 2; m.yaw = Math.atan2(-(gx - m.x), -(gz - m.z)); sim.update(1 / 60, m); m.update({ fwd: d > 0.2 ? 1 : 0, side: 0, up: 0, fast: false }, 1 / 60); if (world.hits(m.x, m.z, m.y, R, H, 0.05)) { say(false, `winda ${l.id}`, `w ścianie ${where(m)}`); break; } }
+  say(stage === 2 && Math.abs(m.y - to) < 0.05, `winda ${l.id} ${from} → ${to}`, where(m));
+}
+// Losowe błądzenie: nikt nie wypada poza posadzki ani nie wchodzi w ścianę.
+{ const { levels } = underground(); let r = 5, out = 0; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, rooms = levels.pieces.filter((p) => /^swieto (hala|korytarz|pasaż|skrzyż|bramki|łącznik|zatoka)/.test(p.id));
+  for (let i = 0; i < 160; i++) { const p = rooms[i % rooms.length], [x0, z0, x1, z1] = p.box; let x, z, n = 0; do { x = x0 + rnd() * (x1 - x0); z = z0 + rnd() * (z1 - z0); } while ((levels.piece(x, A + 0.1, z) !== p || world.hits(x, z, A, R + 0.05, H, 0.05)) && n++ < 400); if (n >= 400) continue;
+    const m = new Mover(world); m.teleport(x, z, 0, A); let yaw = rnd() * 6.28; for (let k = 0; k < 60 * 12; k++) { if (k % 50 === 0) yaw += (rnd() - 0.5) * 2.4; m.yaw = yaw; for (const s of sims) s.update(1 / 60, m); m.update({ fwd: 1, side: 0, up: 0, fast: i % 2 === 0 }, 1 / 60); if ([LINE1, LINE2].some((l) => l.lifts.some((q) => Math.hypot(...l.frame.P(...q.mid).map((v, j) => v - (j ? m.z : m.x))) < 2.6))) break; /* windy sprawdza osobny test */ if (m.y < A - 0.7 || world.hits(m.x, m.z, m.y, R, H, 0.05) || (m.y < -0.5 && !levels.piece(m.x, m.y + 0.1, m.z))) { out++; say(false, `błądzenie z „${p.id}”`, where(m)); break; } } }
+  say(!out, 'losowe błądzenie'); const far = levels.pieces.filter((p) => p.id.startsWith('swieto') && !(p.box[0] > AREA3.x + 2 && p.box[1] > AREA3.z + 2 && p.box[2] < AREA3.x + AREA3.w - 2 && p.box[3] < AREA3.z + AREA3.h - 2)); say(!far.length, 'zasięg światła', far.map((p) => p.id).join()); }
+console.log(bad ? `Świętokrzyska: ${bad} błędów` : 'Świętokrzyska: wszystko w porządku'); process.exit(bad ? 1 : 0);
