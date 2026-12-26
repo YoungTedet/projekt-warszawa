@@ -3,7 +3,7 @@
 
   python3 -I scripts/tekstury/drzwi.py <katalog z GLB i folderami *-tekstury>
 
-Lewa połowa warstwy: brama kamienicy, prawa: drzwi podwórkowe. Kanały jak w innych warstwach, a czwarty mówi, co to jest: 0 szyba, 0,4 malowane drewno, 0,7 jasna rama, 1 gołe drewno pod farbą."""
+Cztery pola 512 × 512: brama kamienicy, drzwi podwórkowe, drewniane drzwi z naświetlem i te same bez naświetla. Kanały jak w innych warstwach, a czwarty mówi, co to jest: 0 szyba, 0,4 malowane drewno, 0,7 jasna rama, 1 gołe drewno pod farbą."""
 import json, struct, sys
 from pathlib import Path
 import numpy as np
@@ -53,17 +53,18 @@ def na_wprost(siatki, os, kadr, tekstury, W, H):
 def main(src):
     warstwa = np.zeros((4, N, N), np.float32)
     # kadr bramy: sama rama z naświetlem, od progu do nadproża
-    for i, (nazwa, os, kadr) in enumerate([('wejscie-kamienica', 0, (-1.28, 1.27, -0.99, 3.26)), ('drzwi-niebieskie', 2, None)]):
+    for i, (nazwa, os, kadr) in enumerate([('wejscie-kamienica', 0, (-1.28, 1.27, -0.99, 3.26)), ('drzwi-niebieskie', 2, None), ('drzwi-drewniane', 2, (-1.0, 1.0, 0, 3.05)), ('drzwi-drewniane', 2, (-0.97, 0.97, 0, 2.42))]):
         siatki = wczytaj(src / f'{nazwa}.glb'); P = np.concatenate([p for p, _, _ in siatki]); kadr = kadr or (P[:, 0].min() + 0.01, P[:, 0].max() - 0.01, P[:, 1].min() + 0.01, P[:, 1].max() - 0.01)
-        kolor, mr, norm = na_wprost(siatki, os, kadr, [np.asarray(Image.open(src / f'{nazwa}-tekstury/0{k}.webp').convert('RGB'), np.float32) / 255 for k in range(3)], N // 2, N)
+        kolor, mr, norm = na_wprost(siatki, os, kadr, [np.asarray(Image.open(src / f'{nazwa}-tekstury/0{k}.webp').convert('RGB'), np.float32) / 255 for k in range(3)], N, N); kolor, mr, norm = [np.asarray(Image.fromarray((q * 255).astype(np.uint8)).resize((N // 2, N // 2), Image.BOX), np.float32) / 255 for q in (kolor, mr, norm)]
         L = (kolor ** 2.2) @ np.array([0.2126, 0.7152, 0.0722]); nasyc = (kolor.max(2) - kolor.min(2)) / np.maximum(kolor.max(2), 0.05)
         if i == 0: szyba = (kolor.max(2) < 0.30) | (mr[..., 1] < 0.25) | (kolor[..., 2] > kolor[..., 0] + 0.04); co = np.where(szyba, 0.0, np.where(nasyc > 0.35, 0.4, 0.7))
+        elif i > 1: co = np.where((mr[..., 1] < 0.25) & (mr[..., 0] > 0.7) & (nasyc < 0.1), 0.0, np.where(L > 0.18, 1.0, 0.4))
         else: co = np.where(kolor[..., 2] > kolor[..., 0] + 0.08, 0.4, 1.0)
         jas = np.full(L.shape, 0.5)
         for k in (0.4, 0.7, 1.0):
             m = co == k
             if m.any(): jas[m] = np.clip(L[m] / L[m].mean() * 0.5, 0, 1)
-        half = slice(i * N // 2, (i + 1) * N // 2); warstwa[:, :, half] = [jas, np.where(co == 0, 0.5, norm[..., 0]), np.where(co == 0, 0.5, norm[..., 1]), co]
+        h = N // 2; pole = (slice(None), slice((i // 2) * h, (i // 2 + 1) * h), slice((i % 2) * h, (i % 2 + 1) * h)); warstwa[pole] = [jas, np.where(co == 0, 0.5, norm[..., 0]), np.where(co == 0, 0.5, norm[..., 1]), co]
     out = ROOT / 'public/tex/drzwi.webp'; Image.fromarray((warstwa.reshape(4 * N, N) * 255 + 0.5).astype(np.uint8)).convert('RGB').save(out, quality=88, method=6); print(out.name, out.stat().st_size // 1024, 'KB')
     return warstwa
 

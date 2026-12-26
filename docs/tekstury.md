@@ -43,8 +43,9 @@ Dziesięć warstw od `cegla-czerwona` do `plytki-biale` robi `scripts/tekstury/s
 
 | Część | Model | Autor | Zmiany |
 |---|---|---|---|
-| brama kamienicy (lewa połowa) | [Tenement doors in the night](https://sketchfab.com/3d-models/tenement-doors-in-the-night-967a3d04c49e46e68b9c7ae42aa23791) | Orzechu | sam front, bez muru i graffiti, inne kolory farby |
-| drzwi podwórkowe (prawa połowa) | [Old_Door_Blue](https://sketchfab.com/3d-models/old-door-blue-5ab1321da2b74521bbf9c1baa47ad496) | goodronx | sam front, inne kolory farby |
+| brama kamienicy | [Tenement doors in the night](https://sketchfab.com/3d-models/tenement-doors-in-the-night-967a3d04c49e46e68b9c7ae42aa23791) | Orzechu | sam front, bez muru i graffiti, inne kolory farby |
+| drzwi podwórkowe | [Old_Door_Blue](https://sketchfab.com/3d-models/old-door-blue-5ab1321da2b74521bbf9c1baa47ad496) | goodronx | sam front, inne kolory farby |
+| drzwi wejściowe domów MDM i bloków | [Vintage Double Wooden Doors - 4096px²](https://sketchfab.com/3d-models/vintage-double-wooden-doors-4096px2-f2dd02e03ded432eb0ef080de0751b4a) | Mark Peters | same skrzydła, z naświetlem i bez, inne kolory farby |
 
 ## Pamięć
 

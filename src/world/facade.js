@@ -285,10 +285,11 @@ const COMMON = `
     if (door) {
       bool gate = era < 1.5 && !yard; vec3 paint = fract(s * 5.3) > 0.55 ? vec3(0.17, 0.085, 0.045) : fract(s * 5.3) > 0.25 ? vec3(0.055, 0.10, 0.075) : vec3(0.13, 0.13, 0.135); if (yard || era > 5.5) paint = mix(paint, vec3(0.20, 0.21, 0.20), 0.6);
       float split = gate ? 0.74 : yard ? 2. : 0.84, leaves = yard ? 1. : 2., lx = fract(lp.x * leaves), ly = clamp(lp.y / split, 0., 1.); vec2 lw = dm / vec2(W, y1 - y0);
-      if (texNear(mw) && (gate || yard) && fract(s * 91.7) < 0.75) { // drzwi z modelu: nic nie ważą, bo to płaskie zdjęcie z wypukłością w zagłębieniu wnęki
-        vec2 dv = vec2(clamp(lp.x, 0.004, 0.996) * 0.5 + (gate ? 0. : 0.5), -clamp((y0 + lp.y * (y1 - y0)) / y1, 0.004, 0.996)); vec4 t = texUnpack(textureGrad(tMat, vec3(dv, ${TEX.drzwi}.), gdx / vec2(W * 2., y1), gdy / vec2(W * 2., y1)));
-        float k = fract(s * 17.9); vec3 oil = k < 0.3 ? vec3(0.24, 0.11, 0.045) : k < 0.55 ? vec3(0.05, 0.115, 0.08) : k < 0.75 ? vec3(0.16, 0.035, 0.03) : k < 0.88 ? vec3(0.06, 0.09, 0.15) : vec3(0.11, 0.065, 0.04); if (!gate) oil = mix(oil, vec3(0.17, 0.18, 0.18), 0.35);
-        float pane2 = gate ? 1. - smoothstep(0.12, 0.26, t.w) : 0.; vec3 frame = fract(s * 29.3) < 0.55 ? vec3(0.50, 0.47, 0.41) : oil * 1.25; vec3 leaf2 = mix(mix(oil, frame, smoothstep(0.48, 0.62, t.w)), vec3(0.14, 0.10, 0.07), smoothstep(0.78, 0.92, t.w)) * mix(1., t.x, 0.9);
+      if (texNear(mw) && era < 3.5 && fract(s * 91.7) < 0.75) { // drzwi z modelu: nic nie ważą, bo to płaskie zdjęcie z wypukłością w zagłębieniu wnęki
+        vec2 dv = vec2(clamp(lp.x, 0.006, 0.994), 1. - clamp((y0 + lp.y * (y1 - y0)) / y1, 0.006, 0.994)) * 0.5, sc = vec2(W * 2., y1 * 2.); dv += gate ? vec2(0.) : yard ? vec2(0.5, 0.) : era < 2.5 ? vec2(0., 0.5) : vec2(0.5);
+        vec4 t = texUnpack(textureGrad(tMat, vec3(dv, ${TEX.drzwi}.), gdx / sc, gdy / sc));
+        float k = fract(s * 17.9); vec3 oil = k < 0.3 ? vec3(0.24, 0.11, 0.045) : k < 0.55 ? vec3(0.05, 0.115, 0.08) : k < 0.75 ? vec3(0.16, 0.035, 0.03) : k < 0.88 ? vec3(0.06, 0.09, 0.15) : vec3(0.11, 0.065, 0.04); if (yard) oil = mix(oil, vec3(0.17, 0.18, 0.18), 0.35);
+        float pane2 = yard ? 0. : 1. - smoothstep(0.12, 0.26, t.w); vec3 frame = fract(s * 29.3) < 0.55 ? vec3(0.50, 0.47, 0.41) : oil * 1.25; vec3 leaf2 = mix(mix(oil, frame, smoothstep(0.48, 0.62, t.w)), vec3(0.14, 0.10, 0.07), smoothstep(0.78, 0.92, t.w)) * mix(1., t.x, 0.9);
         leaf2 = mix(paint, leaf2, texOn()); pane2 *= texOn(); gRel = mix(gRel, vec2(t.y, -t.z) * 1.6 * texOn(), inside); gGlass *= pane2; gWin = win * inside * mid * pane2; gLit = 0.55 * gWin; gLamp = vec3(1., 0.78, 0.48);
         return mix(wall, mix(reveal, mix(leaf2, vec3(0.045, 0.05, 0.055), pane2), inside), win * mid); }
       vec2 pn = vec2(lx, fract(ly * 3.)); float pan = band(pn.x, 0.16, 0.84, lw.x * leaves) * band(pn.y, 0.10, 0.88, lw.y * 3.);

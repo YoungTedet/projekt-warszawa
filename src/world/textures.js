@@ -9,7 +9,7 @@ import { BARWY } from './sciany-barwy.js';
 const LAYERS = [['asfalt', 4.04], ['granit', 2.4], ['beton', 2.12], ['tynk', 2.0], ['kamien', 2.0], ['cegla', 1.4], ['trawa', 2.0], ['ziemia', 2.07], ['kora', 2.15], ['papa', 2.2], ['spekany', 3.0], ['plamy', 30.0], ['beton-lany', 2.71], ['tynk-stary', 1.0],
   // materiały ścian z odcieniem w czwartym kanale (scripts/tekstury/sciany.py)
   ['cegla-czerwona', 3.0], ['cegla-stara', 2.01], ['klinkier-ciemny', 1.9], ['tynk-drobny', 1.5], ['tynk-odpryski', 2.4], ['tynk-zacieki', 2.6], ['tynk-do-cegly', 2.6], ['beton-plyty', 2.4], ['beton-plukany', 1.4], ['plytki-biale', 1.27],
-  ['drzwi', 1]]; // drzwi z pobranych modeli (scripts/tekstury/drzwi.py): lewa połowa brama kamienicy, prawa drzwi podwórkowe. Wpis: plik w public/tex i bok kafla w metrach
+  ['drzwi', 1]]; // drzwi z pobranych modeli (scripts/tekstury/drzwi.py): cztery pola 512 × 512. Wpis: plik w public/tex i bok kafla w metrach
 export const TEX = Object.fromEntries(LAYERS.map(([k], i) => [k, i]));
 const FULL = 1024, HALF = 512; // bok warstwy: pełny tylko przy „Teksturach: pełne”, niżej połowa, czyli cztery razy mniej pamięci karty
 
