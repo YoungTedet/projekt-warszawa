@@ -689,3 +689,22 @@ rPociesza | 23_04 | tor | pociesza, kładzie dłoń na ramieniu | paczka lok do=
 rSpotkanie | 18_12 | tor | siedzi, dołącza znajomy | paczka lok nisko do=11 para=rSpotkanie2:19_12
 rSpotkanie2 | 19_12 | tor | podchodzi i siada obok | paczka lok nisko do=11
 rSiada6 | 143_18 | tor | siada i wstaje | paczka lok nisko do=3.2
+# Odskoki przed deską (node scripts/ruch.mjs odskok → public/ruchy/odskok.bin): od= tuż przed ruszeniem, do= gdy stoi pewnie
+oKrokA | 83_01 | tor | duży krok w bok | odskok lok n=28 od=2.05 do=4.4
+oKrokB | 83_04 | tor | duży krok w bok, wykrok | odskok lok n=28 od=0.4 do=2.5
+oKrokC | 83_05 | tor | bardzo duży krok w bok | odskok lok n=28 od=0.7 do=2.7
+oKrokD | 83_13 | tor | duży krok w bok, z obrotem | odskok lok n=28 od=0.85 do=2.7
+oKrokE | 83_19 | tor | krok w bok w lewo | odskok lok n=28 od=1.3 do=3.2
+oUnikDol | 83_07 | tor | krótki unik w bok i w dół | odskok lok nisko n=24 od=0.7 do=2.4
+oUnikGora | 83_23 | tor | krótki krok w bok i w górę | odskok lok n=28 od=1.4 do=3.3
+oKrotki | 83_66 | tor | krótki krok w bok | odskok lok n=24 od=3.2 do=5
+oWraca | 83_33 | tor | krok w bok i powrót | odskok lok n=32 od=0.8 do=4.9
+oTyl | 76_11 | tor | szybko cofa się dużymi krokami | odskok lok n=32 od=0.2 do=3.7
+oCofa | 76_03 | tor | cofa się przed kimś | odskok lok n=32 od=0.6 do=3.2
+oOmija | 76_06 | tor | uskakuje, żeby nie nadepnąć | odskok lok n=30 od=0.1 do=2.9
+oHamuje | 127_05 | tor | nagle hamuje z biegu | odskok lok nisko n=30 od=0.3 do=2.9
+oZaskok | 120_15 | tor | zaskoczenie, kilka szybkich kroków w przód | odskok lok n=30 od=3.3 do=5.8
+oZaskokB | 120_16 | tor | zaskoczenie, krok w przód | odskok lok n=30 od=1.6 do=4
+oPotkniecie | 22_12 | tor | potyka się i łapie równowagę | odskok lok n=28 od=0.2 do=2.3
+oRamie | 139_27 | tor | ogląda się przez ramię w marszu | odskok lok nisko n=32 od=2.6 do=4.8
+oStrach | 91_32 | chod | przestraszony chód | odskok lok od=4.4 do=12

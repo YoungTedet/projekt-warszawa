@@ -1,0 +1,56 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "1_low.001__0",
+  "rodzic": "1_low.001",
+  "siatka": 0,
+  "material": "Scene_-_Root",
+  "trojkaty": 284,
+  "min": [
+   -0.71,
+   0.183,
+   -0.164
+  ],
+  "max": [
+   0.71,
+   0.28,
+   0.164
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "2_low.001__0",
+  "rodzic": "2_low.001",
+  "siatka": 1,
+  "material": "Scene_-_Root",
+  "trojkaty": 3054,
+  "min": [
+   -0.435,
+   0.066,
+   -0.156
+  ],
+  "max": [
+   0.435,
+   0.186,
+   0.156
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "3_low.001__0",
+  "rodzic": "3_low.001",
+  "siatka": 2,
+  "material": "Scene_-_Root",
+  "trojkaty": 2126,
+  "min": [
+   -0.428,
+   0.102,
+   -0.16
+  ],
+  "max": [
+   0.428,
+   0.177,
+   0.16
+  ]
+ }
+]

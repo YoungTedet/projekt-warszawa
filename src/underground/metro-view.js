@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 import { buildStation } from './metro-build.js';
 import { stationMaterial } from './metro-mesh.js';
+import { furnish, centrumPlaces } from './metro-modele.js';
 import { print, Boards } from './metro-print.js';
 import { MetroSim, TRACKS, CENTRUM, current } from './metro-sim.js';
 import { Passengers } from './metro-people.js';
 import { Trains } from './metro-trains.js';
-import { ST } from './metro-frame.js';
+import { ST, CENTRUM_FRAME } from './metro-frame.js';
 import { RUNS } from './metro-plan.js';
 
 const STEP = 0.4; // głębokość stopnia schodów ruchomych
@@ -54,7 +55,7 @@ export function machines(sim, put) {
 export function createStation(scene) {
   const group = new THREE.Group(); group.name = 'metro Centrum'; group.userData.place = 'below';
   const { solid, glass, prints, boards, shops } = buildStation(), sim = new MetroSim(CENTRUM), put = (o, name) => { o.name = name; o.matrixAutoUpdate = false; group.add(o); return o; };
-  put(new THREE.Mesh(solid.build(), stationMaterial()), 'metro hala');
+  put(new THREE.Mesh(solid.build(), stationMaterial()), 'metro hala'); put(furnish(CENTRUM_FRAME, centrumPlaces()), 'metro wyposażenie');
   const pane = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, shininess: 60, specular: 0x333333 }); put(new THREE.Mesh(glass.build(), pane), 'metro szkło').renderOrder = 4;
   put(prints.mesh(print().t, 'metro druk'), 'metro druk'); put(shops.mesh(), 'metro witryny'); const table = new Boards(), tb = put(boards.mesh(table.t, 'metro tablice'), 'metro tablice'); tb.material.customProgramCacheKey = () => 'metro druk';
   const esc = steps(); put(esc, esc.name); const deepOnly = new THREE.Group(); group.add(deepOnly); const trains = new Trains(deepOnly);

@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 2,
+  "nazwa": "Object_2",
+  "rodzic": "ac.obj.cleaner.materialmerger.gles",
+  "siatka": 0,
+  "material": "material",
+  "trojkaty": 100,
+  "min": [
+   -27.243,
+   -18.369,
+   -0.757
+  ],
+  "max": [
+   27.174,
+   18.369,
+   22.099
+  ]
+ }
+]

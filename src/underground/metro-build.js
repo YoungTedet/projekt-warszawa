@@ -102,11 +102,19 @@ export function buildStation() {
   tri([[3, -HB], [6.4, -HB], [3, -5.2]]); tri([[3, HB], [6.4, HB], [3, 5.2]]); tri([[E, -HB], [E, -5.2], [104.1, -HB]]); tri([[E, HB], [E, 5.2], [104.1, HB]]);
   for (let s = 9; s < 105; s += 3) for (const [a, b] of [[-12.4, -HB - 0.3], [HB + 0.3, 13]]) m.box(s - 0.12, s + 0.12, a, b, UNDER - 0.3, UNDER, C.white, K.concrete, 0, { bottom: true, top: false });
 
+  // Korytka z kablami i rury pod żebrami nad peronami oraz pod granatowym stropem nad torami.
+  for (const k of [-1, 1]) {
+    const R = (a, b) => (k > 0 ? [a, b] : [-b, -a]);
+    m.box(4, 103, ...R(11.35, 11.6), UNDER - 0.37, UNDER - 0.31, 0x6f7072, K.steel, 0, { bottom: true }); m.box(4, 103, ...R(11.38, 11.57), UNDER - 0.31, UNDER - 0.26, 0x18181a);
+    for (const [t, r, c] of [[10.95, 0.045, 0x8f8b80], [10.78, 0.03, 0x8a2a22]]) for (let s = 4; s < 103; s += 9) m.bar(m.at(s, k * t, UNDER - 0.3 - r), m.at(s + 9, k * t, UNDER - 0.3 - r), r, c, K.plain, 6);
+    for (const [a, b] of [[8, BRIDGE[0] - 0.3], [BRIDGE[1] + 0.3, 102.4]]) { m.box(a, b, ...R(6.9, 7.2), N - 0.34, N - 0.28, 0x3c3f4a, K.steel, 0, { bottom: true }); m.box(a, b, ...R(6.94, 7.16), N - 0.28, N - 0.2, 0x101014); const n = Math.round((b - a) / 3); for (let i = 0; i <= n; i++) { const s = a + ((b - a) * i) / n; m.box(s - 0.02, s + 0.02, ...R(6.88, 6.92), N - 0.34, N, 0x3c3f4a, K.steel); } }
+  }
+
   // Betonowa belka przed południowym końcem pustki (zdjęcia 13 i 14 z 2026 r.) i żebra stropu hali.
   m.box(103.2, 104.4, -12.5, 13, G - 0.75, G + 0.4, 0x8d7550, K.concrete, 0, { bottom: true, top: false });
 
   // ---------- tory ----------
-  m.slab(-1, 129, -5.35, 5.35, BED, C.bed, K.bed);
+  m.slab(-1, 129, -5.35, 5.35, BED, C.bed, K.bed, 3.38);
   for (const k of [-1, 1]) {
     const R = (a, b) => (k > 0 ? [a, b] : [-b, -a]), edge = k * EDGE, S = [k < 0 ? 0.3 : -0.4, k < 0 ? 128.2 : 128.4];
     m.wallS(k * 5.3, S[0], S[1], BED, B - 0.28, -k, 0x3a332d, K.concrete); m.slab(S[0], S[1], ...R(EDGE, 5.35), B - 0.28, C.concrete, K.plain, 0, -1); m.wallS(edge, S[0], S[1], B - 0.28, B, -k, C.concrete, K.concrete);
@@ -121,9 +129,10 @@ export function buildStation() {
     for (const [a, b] of [[-12.6, -5.75], [-1.05, 1.05], [5.75, 13.3]]) m.wallT(s, a, b, BED, UNDER, f, 0x4a4540, K.concrete); m.wallT(s, -5.75, 5.75, -11.35, UNDER, f, 0x4a4540, K.concrete);
     for (const k of [-1, 1]) for (let i = 0; i < 17; i++) {
       const s0 = s - f * i * 10, s1 = s0 - f * 10, e = Math.pow(0.86, i), dim = (c) => { const v = (q) => Math.round(((c >> q) & 255) * e); return (v(16) << 16) | (v(8) << 8) | v(0); }, a = Math.min(s0, s1), b = Math.max(s0, s1), c = k * 3.4, col = dim(0x3b3733), n = 8;
-      m.slab(a, b, c - 2.35, c + 2.35, BED, dim(C.bed), K.bed); for (const d of [-0.72, 0.72]) m.box(a, b, k * 3.38 + d - 0.035, k * 3.38 + d + 0.035, BED + 0.02, Y.rail, dim(0x8a7f76), K.steel); m.box(a, b, k > 0 ? 1.72 : -1.94, k > 0 ? 1.94 : -1.72, Y.rail + 0.12, Y.rail + 0.24, dim(C.orange));
+      m.slab(a, b, c - 2.35, c + 2.35, BED, dim(C.bed), K.bed, 3.38); for (const d of [-0.72, 0.72]) m.box(a, b, k * 3.38 + d - 0.035, k * 3.38 + d + 0.035, BED + 0.02, Y.rail, dim(0x8a7f76), K.steel); m.box(a, b, k > 0 ? 1.72 : -1.94, k > 0 ? 1.94 : -1.72, Y.rail + 0.12, Y.rail + 0.24, dim(C.orange));
       m.wallS(c - 2.35, a, b, BED, -12.6, 1, col, K.concrete); m.wallS(c + 2.35, a, b, BED, -12.6, -1, col, K.concrete);
       for (let j = 0; j < n; j++) { const q = (v) => [c - Math.cos((v / n) * Math.PI) * 2.35, -12.6 + Math.sin((v / n) * Math.PI) * 1.25], [t0, h0] = q(j), [t1, h1] = q(j + 1), am = ((j + 0.5) / n) * Math.PI, [vx, vz] = across((a + b) / 2), pt = (S, T, h) => { const [x, z] = P(S, T); return [x, h, z]; }; m.quad([pt(a, t0, h0), pt(b, t0, h0), pt(b, t1, h1), pt(a, t1, h1)], [Math.cos(am) * vx, -Math.sin(am), Math.cos(am) * vz], col, [[a, t0], [b, t0], [b, t1], [a, t1]], K.concrete); }
+      for (const h of [-13.9, -13.72, -13.54]) m.box(a, b, ...(k > 0 ? [c + 2.27, c + 2.35] : [c - 2.35, c - 2.27]), h, h + 0.06, dim(0x1b1a1c), K.plain, 0, { bottom: true }); // kable na ścianie tunelu
       if (i % 2) m.box((a + b) / 2 - 0.35, (a + b) / 2 + 0.35, c + k * 2.24, c + k * 2.32, -12.9, -12.8, 0xfff0cf, K.glow, 1.6 * e);
     }
   }
@@ -266,13 +275,9 @@ export function buildStation() {
   }
 
   // ---------- drobiazgi ----------
-  for (const [s, t, y, k] of BENCHES) { for (const d of [-0.7, 0.7]) m.box(s + d - 0.03, s + d + 0.03, t - 0.24, t + 0.24, y, y + 0.42, C.steel, K.steel); for (let i = 0; i < 4; i++) m.box(s - 0.9, s + 0.9, t - k * (0.22 - i * 0.12) - 0.05, t - k * (0.22 - i * 0.12) + 0.05, y + 0.42, y + 0.46, 0x7a4a2a, 0, 0, { bottom: true }); for (let i = 0; i < 3; i++) m.box(s - 0.9, s + 0.9, t + k * 0.24 - 0.02, t + k * 0.24 + 0.02, y + 0.55 + i * 0.12, y + 0.64 + i * 0.12, 0x7a4a2a, 0, 0, { bottom: true }); }
   for (const [s, t] of BINS) { m.cyl(s, t, 0.21, B, B + 0.85, 0x5a5d60, K.steel, 0, 12); m.slab(s - 0.15, s + 0.15, t - 0.15, t + 0.15, B + 0.851, C.black); }
   for (const [s, t] of TICKETS) { const f = s < 50 ? 1 : -1; m.box(s - 0.33, s + 0.33, t - 0.48, t + 0.48, A, A + 1.85, 0x8c8f92, K.steel); pr.sign(U.bilety, s + f * 0.335, t, A + 1.05, f > 0 ? 's1' : 's0', 1.5, 0.35, 0.93); }
   // Oprawy pod galeriami i w korytarzach.
-  for (const c of COLS) for (const k of [-1, 1]) m.box(c + 2.3, c + 3.7, k * 10.4 - 0.08, k * 10.4 + 0.08, UNDER - 0.38, UNDER - 0.3, 0xfff0d2, K.glow, 1.7, { bottom: true });
-  for (const s of [-62, -56, -50, -44, -38]) m.box(s - 0.7, s + 0.7, 7.9, 8.1, Y.hall + 2.82, Y.hall + 2.88, 0xfff0d2, K.glow, 1.6, { bottom: true });
-  for (const [s, t] of [[14.5, -15], [17, -19], [19, 15], [22, 19], [94, -15.4], [98, -15.4], [94, 16.2], [98, 16.2]]) m.box(s - 0.7, s + 0.7, t - 0.1, t + 0.1, UNDER - 0.08, UNDER, 0xfff0d2, K.glow, 1.7, { bottom: true });
   for (const q of SHAFTS) for (let i = 1; i < 5; i++) { const s = (q.a + q.b) / 2, t = q.k * (i % 2 ? q.near - 0.7 : q.far + 0.7), y = -i * 2.16 + (i === 1 ? 1.95 : 2.0); m.box(s - 0.5, s + 0.5, t - 0.06, t + 0.06, y - 0.05, y, 0xfff0d2, K.glow, 1.6, { bottom: true }); }
   return { solid: m, glass: g, prints: pr, boards: bd, shops };
 }
