@@ -1,0 +1,56 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "StrLmp1_Lamp_M_Street_Lamp_1_0",
+  "rodzic": "StrLmp1_Lamp",
+  "siatka": 0,
+  "material": "M_Street_Lamp_1",
+  "trojkaty": 1120,
+  "min": [
+   -0.156,
+   2.325,
+   -0.156
+  ],
+  "max": [
+   0.156,
+   2.638,
+   0.156
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "StrLmp1_Post_M_Street_Lamp_1_0",
+  "rodzic": "StrLmp1_Post",
+  "siatka": 1,
+  "material": "M_Street_Lamp_1",
+  "trojkaty": 13184,
+  "min": [
+   -0.162,
+   -0.0,
+   -0.162
+  ],
+  "max": [
+   0.162,
+   2.246,
+   0.162
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "StrLmp1_Stand_M_Street_Lamp_1_0",
+  "rodzic": "StrLmp1_Stand",
+  "siatka": 2,
+  "material": "M_Street_Lamp_1",
+  "trojkaty": 3584,
+  "min": [
+   -0.07,
+   2.236,
+   -0.07
+  ],
+  "max": [
+   0.07,
+   2.327,
+   0.07
+  ]
+ }
+]

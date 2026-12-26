@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 3,
+  "nazwa": "defaultMaterial",
+  "rodzic": "g",
+  "siatka": 0,
+  "material": "initialShadingGroup",
+  "trojkaty": 1475,
+  "min": [
+   -1.0,
+   -0.813,
+   -0.254
+  ],
+  "max": [
+   1.0,
+   0.813,
+   0.254
+  ]
+ }
+]
