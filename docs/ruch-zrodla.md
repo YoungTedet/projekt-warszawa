@@ -63,10 +63,12 @@ Wygaszanie różnicy zamiast sprężyn (inertialization): wzór na tłumienie kr
 
 ## Anderson Rohr: rozmowy, oklaski, telefon, kawa
 
-27 klipów z identyfikatorem zaczynającym się od `a` (`aTalk1`, `aClap`, `aSitCafe`…) pochodzi z darmowych paczek nagrań ruchu Andersona Rohra: Mocap Pack 01, 03, 04 i 07 (`andersonrohr.gumroad.com/l/mocap_pack1`, `mocap_pack3`, `mocap_pack4`, `mocap_pack7`).
+29 klipów z identyfikatorem zaczynającym się od `a` (`aTalk1`, `aClap`, `aSitCafe`…) pochodzi z darmowych paczek nagrań ruchu Andersona Rohra: Mocap Pack 01, 03, 04 i 07 (`andersonrohr.gumroad.com/l/mocap_pack1`, `mocap_pack3`, `mocap_pack4`, `mocap_pack7`).
 Licencja z pliku w paczce: wolno używać prywatnie i komercyjnie, bez podawania autora; nie wolno rozprowadzać, odsprzedawać ani przepakowywać paczki jako osobnego produktu. Dlatego surowe pliki FBX i BVH zostają poza gitem (`robocze/ruch/rohr`), a w grze są tylko krótkie, przeliczone na nasz szkielet fragmenty.
 
 - `node scripts/fbx.mjs <folder> <pliki.fbx…>` zamienia FBX na BVH (FBXLoader z three.js, MIT), dalej działa zwykły `scripts/ruch.mjs`.
 - Osoby mówiące na głos biorą je przez `nagrany()` w `src/people/rozmowa.js`, pozostałe z tabel w `src/people/zachowania.js`.
+- `aSitDown` i `aStandUp` (paczka 01 i 07) to siadanie przechodnia na ławce i wstawanie: `src/people/siadanie.js`, sprawdza `npm run test:siadanie`.
+- Otwieranie drzwi z paczki 01 (`08_Open_Door`, `09_Open_and_Close_Door`, `10_Close_Door`) czeka: w grze żadne drzwi budynku się nie otwierają.
 - Chód z tych paczek odpadł: jest wolny (0,4–0,5 m/s), a w grze ludzie idą szybciej.
 - W paczkach nie ma uścisku, podania ręki ani kłótni.
