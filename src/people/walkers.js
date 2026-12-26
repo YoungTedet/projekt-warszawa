@@ -10,6 +10,7 @@ import { Odskok } from './odskok.js';
 import { Dogs } from './dogs.js';
 import { orca } from './orca.js';
 import { Cele, odciete } from './cele.js';
+import { krok, miejsce } from './wstawki.js';
 
 const LEAD = 1.3, STEP = 0.75, BINS = 13, BIN = 0.3, HALF = 6, CELL = 4, REACH = 190; // wysunięcie, siatka wolnego miejsca: co 0,75 m wzdłuż i 0,3 m w poprzek
 // Miejsca, przy których jest tłoczniej: x, z, zasięg, waga.
@@ -19,7 +20,7 @@ const key = (x, z) => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 // Wszystkie pola osoby od razu (jeden kształt obiektu = szybki odczyt); nowe pole dopisz tutaj.
 const BLANK = { id: 0, seed: 0.5, role: '', woman: false, age: 0.5, old: false, hold: 0.5, pace: 0.5, gap: 0.5, r: 0.5, front: 0.5, pad: 0.5, tall: 1, x: 0.5, z: 0.5, y: 0.5, ang: 0.5, v: 0.5, turn: 0.5, slow: 0.5, lost: 0.5, rest: 0.5, off: 0.5, base: undefined, wide: 0.5, file: 0.5, live: false, mode: 'walk', lat: 0.5, spare: undefined, owe: 0, look: 0, sight: false,
-  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0, carry: null, zgubil: false, stoi: false, sway: 0.01, dest: null, byl: null, wraca: false };
+  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0, carry: null, zgubil: false, stoi: false, sway: 0.01, dest: null, byl: null, wraca: false, wst: null, chce: null, znaj: null };
 
 // Promień, którym ktoś omija innych: para według tego, jak szeroko w tej chwili idzie.
 const size = (o) => (o.r ?? 0.3) - (o.gap || 0) / 2 + (o.gap ? (o.wide ?? o.gap) / 2 : 0) - 0.02;
@@ -96,7 +97,7 @@ export class Walkers {
       let r = sim.rand() * this.total, c = l[0]; for (c of l) if ((r -= c.w) <= 0) break; r = sim.rand() * c.c.sum; let e = c.c.list[0]; for (e of c.c.list) if ((r -= e.length * e.busy) <= 0) break;
       const dest = this.cele.pick(e); if (!dest && this.cele.ready && k < 5) continue; if (dest && e.twin && this.cele.left(dest, e.twin) < this.cele.left(dest, e)) e = e.twin; this.want(e); if (e.shut || (e.crossing && this.blind(e))) continue; const s = sim.rand() * e.length, off = this.lane(e, s, p.lat * this.wide(e), e.kerb ? p.pad : 0); if (off === null) continue; const q = e.point(s, off), d = Math.hypot(q.x - P.x, q.z - P.z); if (e.kerb && this.wet(q.x, q.z, 0.2 + p.gap / 2)) continue;
       if (e.shut || d < rMin * 0.8 || d > rMax || sim.blocked(q.x, q.z, e.low ? pitY(q.x, q.z, true) : 0) || this.people.some((o) => o.live && o !== p && Math.abs(o.x - q.x) < 1.2 && Math.abs(o.z - q.z) < 1.2) || (rMin > 10 && d < 160 && (--this.looks < 0 || sim.seen(q.x, q.z)))) continue;
-      this.board.quit(p); this.leave(p); Object.assign(p, { dest, edge: e, next: null, s, off, base: off, x: q.x, z: q.z, y: e.low ? pitY(q.x, q.z, true) : this.ground.height(q.x, q.z), /* od razu na swoim poziomie: inaczej przez klatkę wisi nad patelnią */ ang: q.ang, v: p.pace, hold: 0, slow: 1, mode: 'walk', live: true, lost: 0, wide: p.gap, file: 0, rest: 4 + sim.rand() * 20 }); this.want(e); return true;
+      this.board.quit(p); this.leave(p); Object.assign(p, { dest, edge: e, next: null, s, off, base: off, x: q.x, z: q.z, y: e.low ? pitY(q.x, q.z, true) : this.ground.height(q.x, q.z), /* od razu na swoim poziomie: inaczej przez klatkę wisi nad patelnią */ ang: q.ang, v: p.pace, hold: 0, slow: 1, mode: 'walk', live: true, wst: null, chce: null, znaj: null, lost: 0, wide: p.gap, file: 0, rest: 4 + sim.rand() * 20 }); this.want(e); return true;
     }
     p.live = false; p.x = 1e6; return false;
   }
@@ -117,14 +118,28 @@ export class Walkers {
     let r = this.sim.rand() * sum; for (let i = 0; i < n; i++) if ((r -= w[i]) <= 0) return l[i]; return n ? l[0] : e.twin ?? null;
   }
   // Nowy cel jest w drugą stronę: zawraca tu, gdzie stoi, zamiast iść do końca odcinka.
-  back(p) { p.wraca = false; const e = p.edge, t = e.twin, G = this.cele; if (!t || !p.dest || e.crossing || p.hold || e.length - p.s + G.left(p.dest, e) < p.s + G.left(p.dest, t) + 6) return; this.reverse(p); }
+  back(p) { p.wraca = false; const e = p.edge, t = e.twin, G = this.cele; if (!t || !p.dest || e.crossing || p.hold || e.length - p.s + G.left(p.dest, e) < p.s + G.left(p.dest, t) + 6) return; if (this.moze(p)) p.chce = { co: this.sim.rand() < 0.65 ? 'zawraca' : 'waha', t: 1.8, zwrot: true }; else this.reverse(p); }
+  // Wstawki (wstawki.js): `chce` = prośba; widok zaczyna ją, gdy krok trafi w początek nagrania (`wstaw`), a jeśli się nie uda, po `t` sekundach zawraca się po staremu. `nagrane` włącza crowd.js, gdy ruchy są wczytane, więc testy bez obrazu idą dawną drogą.
+  moze(p) { const P = this.sim.player; return !!this.nagrane && p.live && p.mode === 'walk' && !p.wst && !p.chce && p.role === 'solo' && !p.trip && !p.hold && !p.goal && !p.free && !p.leap && !p.carry && !p.talks && p.v > 0.75 && !p.edge.crossing && !p.next?.crossing && Math.abs(p.x - P.x) + Math.abs(p.z - P.z) < 45; }
+  // Czy na całej drodze jest chodnik i nikt na nią nie wejdzie.
+  wolne(p, q) {
+    const m = (this.m1 ??= {}), W = q.W, y = p.y, L = [...this.close(p.x, p.z)]; for (let k = 0; ; k = Math.min(W.n, k + 2)) {
+      miejsce(q, k, m); if (this.wet(m.x, m.z, 0.25) || this.sim.blocked(m.x, m.z, y) || (k && this.sim.wall?.(m.x, m.z, 0.26, y)) || this.posted(m.x, m.z, 0.1) || Math.abs(this.ground.height(m.x, m.z) - y) > 0.06) return false; const t = k / W.fps;
+      for (const o of L) if (o !== p && o !== q.z2 && o.host !== p && Math.hypot(o.x + Math.cos(o.ang ?? 0) * (o.v || 0) * t - m.x, o.z + Math.sin(o.ang ?? 0) * (o.v || 0) * t - m.z) < 0.26 + (o.r ?? 0.3)) return false; if (k >= W.n) return true;
+    }
+  }
+  // Krok wstawki. Na końcu wraca na ścieżkę tam, gdzie doszedł, a po nawrocie idzie nią w drugą stronę.
+  wstawiony(p, dt) {
+    const q = p.wst, m = (this.m1 ??= {}), x = p.x, z = p.z, koniec = krok(q, dt, m); p.x = m.x; p.z = m.z; p.ang = m.ang; p.v = Math.hypot(m.x - x, m.z - z) / Math.max(dt, 1e-3); p.turn = 0; p.sway = 0; p.lost = 0; p.y += clamp(this.ground.height(p.x, p.z) - p.y, -1.3 * dt, 1.3 * dt); if (!koniec) return;
+    p.wst = null; if (q.W.zwrot) { this.reverse(p); if (q.nowy) p.dest = null; } const e = p.edge, r = e.point(clamp(p.s, 0, e.length), 0, this.q0 ??= {}); p.s = clamp(p.s + (p.x - r.x) * Math.cos(r.ang) + (p.z - r.z) * Math.sin(r.ang), 0, e.length); p.off = this.side(p); p.next = null;
+  }
   reverse(p) { const e = p.edge; p.edge = e.twin; p.s = Math.max(0, e.length - p.s); p.off = -p.off; p.base = -(p.base ?? 0); p.next = null; }
   // Doszedł: ogląda witrynę, siada albo chwilę stoi, a potem idzie gdzie indziej.
   there(p) { const c = p.dest; p.byl = c; p.dest = this.cele.pick(p.edge, c); p.next = null; p.wraca = true; if (c.co !== 'dalej' && !p.edge.crossing && !p.edge.low) { p.rest = 10 + this.sim.rand() * 20; this.pause(p, true); } if (p.mode === 'walk') this.back(p); }
 
   // ---------- plan: kilka razy na sekundę ----------
   plan(p) {
-    if (p.trip) return this.yield(p); const sim = this.sim, e = p.edge, rest = e.length - p.s; if (p.dest && !p.hold && p.mode === 'walk' && this.cele.left(p.dest, e) === 0 && Math.hypot(p.dest.x - p.x, p.dest.z - p.z) < 9 + 8 * hash(p.seed, 41)) this.there(p); if (p.wraca && p.mode === 'walk') this.back(p); if (p.edge !== e) return; if (!p.next) p.next = this.choose(e, p);
+    if (p.wst) return; if (p.trip) return this.yield(p); const sim = this.sim, e = p.edge, rest = e.length - p.s; if (p.dest && !p.hold && p.mode === 'walk' && this.cele.left(p.dest, e) === 0 && Math.hypot(p.dest.x - p.x, p.dest.z - p.z) < 9 + 8 * hash(p.seed, 41)) this.there(p); if (p.wraca && p.mode === 'walk') this.back(p); if (p.edge !== e) return; if (!p.next) p.next = this.choose(e, p);
     // Przejście: czeka na swoim miejscu przy krawężniku i rusza chwilę po zmianie świateł, każdy w swoim tempie.
     if (!e.crossing && !p.hold && rest < 6 && p.next?.crossing && this.blind(p.next)) p.next = this.choose(e, p);
     if (!e.crossing && p.next?.crossing && rest < 3.2 && p.mode === 'walk') {
@@ -133,6 +148,7 @@ export class Walkers {
     } else if (p.hold) { p.hold = 0; this.leave(p); }
     if (!p.next?.crossing && !e.crossing) p.passed = null;
     if (p.hold || p.mode !== 'walk' || p.talks === 2) { p.slow = 1; return; }
+    if (p.znaj) { p.off = p.znaj.off; p.slow = p.znaj.slow; return; } // idzie przywitać się ze znajomym (crowd.js)
     // Witryna albo krótki postój z boku ścieżki.
     if ((p.rest -= 6 / 60) < 0 && !p.talks && !e.crossing && rest > 3 && p.s > 1 && !e.low) { p.rest = 14 + sim.rand() * 40; this.pause(p); if (p.mode !== 'walk') return; }
     // Boczne położenie: własny pas, a przy przeszkodzie najtańszy z kilku sąsiednich.
@@ -180,7 +196,9 @@ export class Walkers {
     // Daleki i niewidoczny czasem przenosi się bliżej, bo inaczej tłum z czasem rozchodzi się na boki.
     if (p.id >= this.quota && !p.trip && (p.id + this.tick) % 40 === 0 && !sim.seen(p.x, p.z)) { this.leave(p); p.live = false; p.x = 1e6; return; }
     if (!p.trip && this.tick % 6 === p.id % 6 && (p.id * 7 + Math.floor(this.tick / 6)) % 100 === 0 && Math.hypot(p.x - P.x, p.z - P.z) > 105 && !sim.seen(p.x, p.z)) { const o = { ...p }; if (!this.put(p, 45, 95)) Object.assign(p, o); return; }
+    if (p.wst) return this.wstawiony(p, dt);
     if (this.tick % 6 === p.id % 6) this.plan(p);
+    if (p.chce && ((p.chce.t -= dt) < 0 || p.mode !== 'walk' || p.hold)) { const c = p.chce; p.chce = null; if (c.zwrot && p.mode === 'walk' && !p.hold) this.reverse(p); }
     if (p.gap) { if (p.tight && p.v > 0.3) p.file = Math.max(p.file, 0.3); p.file -= dt; p.wide += clamp((p.file > 0 ? 0.2 : p.gap) - p.wide, -1.1 * dt, 0.5 * dt); }
     let e = p.edge, tx, tz, v = p.pace * p.slow * p.heel * (e.crossing && e.lit && this.hurry(e) ? 1.4 : 1) * (p.hold && !p.slot ? 0 : 1), face = null; const goal = p.mode !== 'walk' ? p.goal : p.hold ? p.slot : null;
     if (goal) { // dojście w konkretne miejsce i postój
@@ -229,7 +247,7 @@ export class Walkers {
   avoid(p, wx, wz, e, dt) {
     const L = this.close(p.x, p.z), O = orca, c = Math.cos(p.ang), s = Math.sin(p.ang), w = Math.hypot(wx, wz) || 1, f = p.role === 'stroller' ? 0.45 : 0, X = p.x + c * f, Z = p.z + s * f, r = size(p) + f * 0.35, vx = c * p.v, vz = s * p.v; O.begin(); let n = 0, right = 0;
     for (let i = 0; i < L.length && O.n < 20; i++) {
-      const o = L[i]; if (o === p || o.host === p || o.ghost || (o.trip && o.trip.state === 'inside')) continue; const h = o.role === 'stroller' ? 0.45 : 0, oc = Math.cos(o.ang ?? 0), os = Math.sin(o.ang ?? 0), rx = o.x + oc * h - X, rz = o.z + os * h - Z, q = rx * rx + rz * rz; if (q > 20) continue;
+      const o = L[i]; if (o === p || o.host === p || o.ghost || o === p.znaj?.kto || (o.trip && o.trip.state === 'inside')) continue; const h = o.role === 'stroller' ? 0.45 : 0, oc = Math.cos(o.ang ?? 0), os = Math.sin(o.ang ?? 0), rx = o.x + oc * h - X, rz = o.z + os * h - Z, q = rx * rx + rz * rz; if (q > 20) continue;
       const R = r + size(o) + h * 0.35, u = (rx * wx + rz * wz) / w, ov = (o.v || 0) > 0.12 ? o.v : 0, sees = -(rx * oc + rz * os) > -0.15; if (u < -0.1 && q > R * R) continue; // kto idzie z tyłu, sam uważa
       if (!n) { if (e && (e.room ?? e.dry)) this.walls(p, e, O); n = 1; }
       const same = o.id >= 0 && ov && sees && o.mode === 'walk' && !o.trip && !o.hold, across = (rz * wx - rx * wz) / w; if (oc * wx + os * wz < -0.4 * w && ov && Math.abs(across) < R) right = Math.max(right, across < 0.12 ? 0.3 : 0); // z naprzeciwka: oboje schodzą na prawo
@@ -247,7 +265,7 @@ export class Walkers {
   // Odskok przed deską: dopóki trwa, zastępuje zwykły krok. W drzwiach pojazdu i w środku nikt nie skacze, a siedzący tylko się odchyla.
   dodge(p, dt, P) {
     if (!p.live || p.free || p.trip?.state === 'inside') { p.leap = null; return false; } if (!p.leap && !this.fright.near(p)) return false;
-    const had = p.leap, sits = p.arrived && p.goal?.what === 'sit', on = this.fright.step(p, 'leap', dt, 0.27 + p.gap / 2, { sits }); if (on && p.leap?.stage !== 'wait') { p.v = 0; p.turn = 0; p.lost = 0; return true; }
+    const had = p.leap, sits = p.arrived && p.goal?.what === 'sit', on = this.fright.step(p, 'leap', dt, 0.27 + p.gap / 2, { sits }); if (on && p.leap?.stage !== 'wait') { p.wst = p.chce = p.znaj = null; p.v = 0; p.turn = 0; p.lost = 0; return true; }
     if (had && !p.leap && p.edge && !sits) { const e = p.edge, q = e.point(clamp(p.s, 0, e.length), 0, this.q0 ??= {}); p.s = clamp(p.s + (p.x - q.x) * Math.cos(q.ang) + (p.z - q.z) * Math.sin(q.ang), 0, e.length); p.off = this.side(p); } return false;
   }
   update(dt, player) {

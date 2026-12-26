@@ -17,6 +17,7 @@ import { Dropped } from './upuszczone.js';
 import { gestykuluj, kolej, telefon, ZASIEG, NIESIE } from './gesty.js';
 import { seatLift } from './siedziska.js';
 import { leapPose, startle } from './odskok-widok.js';
+import { WSTAWKI, WPLYW, wstawka, zacznij, zostalo, spotkanie, faza, doWejscia, odstep, SPOTKANIE } from './wstawki.js';
 export { gaze };
 
 // Tłum: wszyscy ludzie miasta w kilku siatkach instancjonowanych (płeć × dokładność). Szkielet i ubrania liczy shader (human.js).
@@ -78,7 +79,7 @@ export function stride(a, dt) {
   if (d < 2 && dt > 0) { let f = dx * C + dz * Q; a.speed += (f / dt - a.speed) * Math.min(1, dt * 9);
     const v = Math.max(0, a.speed); a.acc = (a.acc ?? 0) + (clamp((v - (a.was ?? v)) / dt, -6, 6) - (a.acc ?? 0)) * Math.min(1, dt * 14); a.was = v;
     const Z = a.zm; if (Z && a.gait < 0.03) Z.k += dt / 0.7; const full = (Z ? c.stride + (CLIPS[Z.c].stride - c.stride) * ease(Math.min(1, Z.k)) : c.stride) * a.tall, g = Math.min(1, a.gait), S = full * (1 - (1 - SHORT) * g), ahead = S * (PASS - (((a.f % 0.5) + 0.5) % 0.5)); // ahead = jak daleko przed biodrem stoi stopa podporowa
-    let goal = v > 0.25 || (a.acc > 0.3 && v > 0.02) ? clamp((1 - (v / a.pace) ** 0.65) / (1 - SHORT), 0, 1) : clamp(1 + (0.25 - v) / 0.2, 1, 2); if (goal < 1 && a.bit) { const b = a.bit * (1 + 0.45 * Math.sin(worldUniforms.uTime.value * 0.31 + a.shift * 50)); goal = b + goal * (1 - b); } if (Z) goal = 0; // bit = krótszy krok tej osoby, raz trochę dłuższy, raz krótszy; w przejściu na inny chód krok jest pełny
+    let goal = v > 0.25 || (a.acc > 0.3 && v > 0.02) ? clamp((1 - (v / a.pace) ** 0.65) / (1 - SHORT), 0, 1) : clamp(1 + (0.25 - v) / 0.2, 1, 2); if (goal < 1 && a.bit) { const b = a.bit * (1 + 0.45 * Math.sin(worldUniforms.uTime.value * 0.31 + a.shift * 50)); goal = b + goal * (1 - b); } if (Z || a.prosto) goal = 0; // prosto = czeka na wstawkę; bit = krótszy krok tej osoby, raz trochę dłuższy, raz krótszy; w przejściu na inny chód krok jest pełny
     if (a.fix || v > 0.45) { const k = Math.min(1, dt * (a.fix ? 4 : 0.9)), x = -a.ox * k, z = -a.oz * k; a.ox += x; a.oz += z; f += x * C + z * Q; }
     else if (a.glide && goal > 1 && a.gait < 1.1 && Math.abs(ahead) > 0.015) { const k = clamp(ahead, -dt * 0.45, dt * 0.45), x = a.ox + k * C, z = a.oz + k * Q; if (Math.hypot(x, z) < REACH) { a.ox = x; a.oz = z; f += k; goal = 1; } }
     const was = a.gait; a.gait += clamp((goal - was) * Math.min(1, dt * 7) + Math.sign(goal - was) * Math.min(Math.abs(goal - was), dt * 0.12), -dt * 4, dt * 4); // długość kroku dochodzi płynnie: skoki `goal` cofały fazę i nogi drżały
@@ -127,12 +128,12 @@ export class Crowd {
     });
     // Pasażer w pojeździe wygląda tak jak na przystanku: miejsca w pojazdach dostają numer wiersza wyglądu pieszego (crew.js).
     for (const a of this.walkers) { a.p.dress = { row: a.row, who: a.who }; if (a.mate) a.p.dress2 = { row: a.mate.row, who: a.mate.who }; }
-    this.pack = people.board?.W.pack; this.fright = people.board?.W.fright; this.hand = [0, 0, 0];
+    this.ludzie = people.board?.W; this.pack = people.board?.W.pack; this.fright = people.board?.W.fright; this.hand = [0, 0, 0];
     const S = people.board?.W.sim, buses = S?.cars.filter((c) => c.kind.big); if (S) people.board.crew = (v, unit) => { const l = this.pool.crew?.lists; return l?.get(v.kind ? `bus${buses.indexOf(v) + 32 * unit}` : `tram${S.trams.indexOf(v) + 31 * unit}`); };
     this.pool.hooks.push((dt, t, C) => this.step(dt, C));
   }
   step(dt, C) {
-    const X = this.pool.extras, now = this.pool.time;
+    const X = this.pool.extras, now = this.pool.time; this.zdarzenia(C, dt);
     for (const a of this.walkers) {
       const p = a.p; a.live = p.live && p.x < 9e5; if (a.mate && !a.live) a.mate.live = false; if (!a.live) continue; const deep = p.trip?.state === 'inside'; a.inside = deep ? 2 : 0; if (a.mate) a.mate.inside = a.inside;
       if (p.leap && p.leap.stage !== 'wait') { this.leaping(a, p, p.leap, dt, now, X); this.drop(a, p, p.leap); continue; } a.saw = null; if (a.lost === 'phone' && !p.leap) this.dropped.back(a);
@@ -144,7 +145,7 @@ export class Crowd {
       const h = m ? a.half * side : 0, face = m && chat ? side * 1.05 : 0; a.face = (a.face ?? 0) + (face - (a.face ?? 0)) * Math.min(1, dt * 2.5);
       a.x = wx + s * h; a.z = wz - c * h; a.y = p.y || 0; a.ang = pa - a.face; if (deep) { a.px = a.x - c * p.v * dt; a.pz = a.z - s * p.v * dt; } // krok po podłodze, bez drogi pojazdu
        const fresh = Math.hypot(a.x - a.px, a.z - a.pz) > 2; if (fresh) { a.px = a.x; a.pz = a.z; a.speed = p.v; a.gait = 0; }
-      a.fix = !!(p.goal?.seat || a.sit); a.rest = chat && m ? 'talk' : look && (a.okno ?? a.calm) === 'idle' ? 'window' : a.calm; a.glide = true; stride(a, dt); a.x += a.ox; a.z += a.oz; const d = Math.hypot(a.x - C.x, a.z - C.z); if (a.want || a.postoj) swap(a, d, this.pool); if (m && (m.want || m.postoj)) swap(m, d, this.pool);
+      a.fix = !!(p.goal?.seat || a.sit); a.rest = chat && m ? 'talk' : look && (a.okno ?? a.calm) === 'idle' ? 'window' : a.calm; a.glide = true; if (p.wst) this.wstawiony(a, p, dt); else { stride(a, dt); if (p.chce) this.prosba(a, p); else if (!p.znaj) a.prosto = 0; } a.x += a.ox; a.z += a.oz; const d = Math.hypot(a.x - C.x, a.z - C.z); if (p.wst) continue; if (a.want || a.postoj) swap(a, d, this.pool); if (m && (m.want || m.postoj)) swap(m, d, this.pool);
       if (p.goal?.seat || a.sit) this.sitting(a, p, c, s, dt);
       if (m) {
         if (d > 170) { m.live = false; continue; } m.swing = p.turn; m.ang = pa + a.face; m.x = wx - s * h - c * a.back; m.z = wz + c * h - s * a.back; m.y = a.y; if (deep) { m.px = m.x - c * p.v * dt; m.pz = m.z - s * p.v * dt; } m.rest = chat ? 'listen' : look ? 'hip' : m.calm; if (fresh || !m.live) { m.px = m.x; m.pz = m.z; m.speed = p.v; m.gait = 0; } m.live = true; m.fix = a.fix; m.glide = true; stride(m, dt); m.x += m.ox; m.z += m.oz;
@@ -156,6 +157,44 @@ else if (p.pet) p.pet.tall = a.tall;
       if (d < 50) { this.glance(a, m, p, C, d, now, dt, 1); if (m) this.glance(m, a, p, C, d, now, dt, -1); }
     }
     if (this.fright?.at) startle(this.pool, this.fright, dt, now, this.pack.hosts); this.dropped.update(dt); this.walkDogs(dt, C, X);
+  }
+  // Wstawki (wstawki.js): nagranie prowadzi osobę po ziemi, a tu dostaje pozę; na początku i na końcu miesza się z chodem w tej samej fazie kroku.
+  wstawiony(a, p, dt) {
+    const q = p.wst, W = q.W, c = CLIPS[W.id], S = CLIPS[a.clip].stride * a.tall, zost = zostalo(q), k = Math.exp(-dt * 5), C = Math.cos(a.ang), Q = Math.sin(a.ang); if (zost < WPLYW + 0.1 && !q.wyjscie) { q.wyjscie = true; const F = faza(a.clip, CLIPS[a.clip], W, true); if (F) { const f = F.reduce((x, y) => (y.blad < x.blad ? y : x)).f, d = odstep(a.clip, CLIPS[a.clip], W, f, true); a.f = f - (zost * p.v) / S; q.za = [d[0] * a.tall, d[1] * a.tall]; } } else a.f += (p.v * dt) / S;
+    a.px = a.x; a.pz = a.z; a.speed = a.was = p.v; a.acc = 0; a.gait = 0; a.prosto = 0; a.swing = 0; const przed = 1 - ease(Math.min(1, q.t / WPLYW)), po = q.za ? 1 - ease(Math.min(1, zost / WPLYW)) : 0; a.rowA = c.row + 0.5 + W.od + q.k; a.rowB = rowOf(a.clip, a.f); a.mix = Math.max(przed, po);
+    q.ox *= k; q.oz *= k; a.ox = q.ox + q.dx * przed; a.oz = q.oz + q.dz * przed; if (po) { a.ox += (C * q.za[0] - Q * q.za[1]) * po; a.oz += (Q * q.za[0] + C * q.za[1]) * po; } // tułów dochodzi nad stopę, która już stoi
+    if (a.gest) a.gest.w = a.gest.stale = 0; gaze(a, 0, 0, dt, 0.3);
+  }
+  // Początek wstawki ustawia się tak, żeby stopa podporowa została w miejscu, a nie pod biodrem z symulacji.
+  wejdz(a, p, q) { const d = odstep(a.clip, CLIPS[a.clip], q.W, a.f), C = Math.cos(p.ang), S = Math.sin(p.ang), x = (C * d[0] - S * d[1]) * a.tall, z = (S * d[0] + C * d[1]) * a.tall; q.x -= x; q.z -= z; if (q.do) { q.do.x += x; q.do.z += z; } q.dx = x; q.dz = z; q.ox = a.ox ?? 0; q.oz = a.oz ?? 0; p.x = q.x; p.z = q.z; p.wst = q; p.chce = null; a.prosto = 0; }
+  // Kto może wejść we wstawkę: idzie nagranym chodem, niczego nie trzyma, nie rozmawia i nie jest akurat w trakcie zmiany chodu.
+  gotow(a, p) { return !a.mate && !a.tel && !a.talk && !a.play && !a.niesie && !a.grip && !a.zm && !a.lost && !a.sit && jest(a.clip) && !!faza(a.clip, CLIPS[a.clip], wstawka('zawraca')) && !p.wst; }
+  // Prośba z symulacji: krok wydłuża się do pełnego, a gdy noga trafi w początek nagrania i droga jest wolna, zaczyna się wstawka.
+  prosba(a, p) {
+    if (!this.gotow(a, p)) { p.chce.t = 0; a.prosto = 0; return; } a.prosto = 1; if (a.gait > 0.06) return; const S = CLIPS[a.clip];
+    for (const l of p.seed < 0.5 ? [false, true] : [true, false]) { const W = wstawka(p.chce.co, l), d = jest(W.id) ? doWejscia(a.clip, S, W, a.f) : null; if (d === null || Math.abs(d) > 0.045) continue; const q = zacznij(W, p.x, p.z, p.ang, p.v, a.tall); if (!this.ludzie.wolne(p, q)) continue; q.nowy = p.chce.nowy; this.wejdz(a, p, q); return; }
+  }
+  // Co jakiś czas ktoś w pobliżu zmienia zdanie i zawraca, a dwoje mijających się znajomych przybija piątkę.
+  zdarzenia(C, dt) {
+    const L = this.ludzie; if (!L || C.y > 12) return; L.nagrane = jest(`${WSTAWKI.piatka2.klip}~`) && jest(WSTAWKI.piatka2.klip); if (!L.nagrane) return; this.namysl = (this.namysl ?? 15) - dt; this.znajomi = (this.znajomi ?? 6) - dt; if (this.namysl > 0 && this.znajomi > 0 && !this.umowieni) return;
+    const n = this.walkers.length, i = (this.kolejny = ((this.kolejny ?? 0) + 1) % n); if (this.namysl <= 0) { const a = this.walkers[i], p = a.p, d = Math.hypot(p.x - C.x, p.z - C.z); if (a.live && d > 5 && d < 32 && (p.x - C.x) * C.fx + (p.z - C.z) * C.fz > d * 0.6 && p.edge?.twin && L.moze(p) && this.gotow(a, p)) { p.chce = { co: Math.random() < 0.45 ? 'zawraca' : 'waha', t: 2.4, zwrot: false, nowy: true }; this.namysl = 25 + 45 * Math.random(); } }
+    if (this.umowieni) return this.podchodza(dt); if (this.znajomi > 0) return;
+    const a = this.walkers[i], p = a.p, e = p.edge; if (!a.live || !e?.twin || Math.hypot(p.x - C.x, p.z - C.z) > 26 || !L.moze(p) || !this.gotow(a, p)) return;
+    for (const b of this.walkers) {
+      const o = b.p; if (!b.live || o.edge !== e.twin || !L.moze(o)) continue; const D = e.length - p.s - o.s; if (D < 6 || D > 15 || e.length - p.s < D / 2 + 3 || e.length - o.s < D / 2 + 3 || !this.gotow(b, o)) continue;
+      const x = L.side(p), y = -L.side(o), l = y < x, m = (x + y) / 2, r = l ? -0.2 : 0.2; if (Math.abs(x - y) > 1.8) continue; p.znaj = { kto: o, off: m - r, slow: 1 }; o.znaj = { kto: p, off: -(m + r), slow: 1 }; this.umowieni = { a, b, l, t: 12 }; return;
+    }
+  }
+  // Dwoje znajomych idzie sobie naprzeciw: schodzą na wspólną linię i lekko zmieniają tempo, żeby w chwili spotkania oboje byli w tym kroku, od którego zaczyna się piątka.
+  podchodza(dt) {
+    const U = this.umowieni, { a, b, l } = U, p = a.p, o = b.p, L = this.ludzie, koniec = (s) => { a.prosto = b.prosto = 0; p.znaj = o.znaj = null; this.umowieni = null; this.znajomi = s; }; if ((U.t -= dt) < 0 || !a.live || !b.live || !L.moze(p) || !L.moze(o) || !this.gotow(a, p) || !this.gotow(b, o)) return koniec(4);
+    a.prosto = b.prosto = 1; const A = wstawka('piatka', l), B = wstawka('piatka2', l), t = (a.tall + b.tall) / 2, S = CLIPS[a.clip], Z = CLIPS[b.clip], D = (o.x - p.x) * Math.cos(p.ang) + (o.z - p.z) * Math.sin(p.ang) - SPOTKANIE * t, x = doWejscia(a.clip, S, A, a.f), y = doWejscia(b.clip, Z, B, b.f); if (x === null || y === null || D < -0.2) return koniec(4);
+    if (D < 0.16 && Math.abs(x) < 0.15 && Math.abs(y) < 0.15) {
+      const s = spotkanie(p, o, l, t); if (s) { const r = Math.max(0.85, Math.min(1.35, (p.v + o.v) / (A.v0 + B.v0))), q = zacznij(A, p.x, p.z, p.ang, p.v, a.tall, r), w = zacznij(B, o.x, o.z, o.ang, o.v, b.tall, r); q.r1 = w.r1 = (q.r1 + w.r1) / 2; q.do = s[0]; w.do = s[1]; q.z2 = o; w.z2 = p; if (!L.wolne(p, q) || !L.wolne(o, w)) return koniec(6); this.wejdz(a, p, q); this.wejdz(b, o, w); this.piatek = (this.piatek ?? 0) + 1; return koniec(30 + 50 * Math.random()); }
+    }
+    // Ile kto ma przejść do spotkania: całkowita liczba kroków plus brakująca część, najbliżej równego podziału; resztę różnicy dzielą po równo.
+    const s = S.stride * a.tall, z = Z.stride * b.tall, dl = (d) => (d < -0.1 ? d + 1 : d); let naj = 1e9, X = D / 2, Y = D / 2; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const u = (dl(x) + i) * s, v = (dl(y) + j) * z, r = u + v - D, c = Math.abs(r) + 0.5 * Math.abs(u / p.pace - v / o.pace); if (c < naj) { naj = c; X = u - r / 3; Y = v - r / 3; } }
+    const T = D / (p.pace + o.pace); if (D > 0.3) { p.znaj.slow = clamp(X / T / p.pace, 0.78, 1.22); o.znaj.slow = clamp(Y / T / o.pace, 0.78, 1.22); }
   }
   // Gesty w marszu, rzeczy w dłoniach, telefon z kieszeni i rozmowa pary (gesty.js).
   rece(a, m, p, dt, now, d) {
