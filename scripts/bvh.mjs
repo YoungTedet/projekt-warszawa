@@ -76,7 +76,7 @@ export function retarget(b, f0 = 0, f1 = b.n - 1, { heading = 'start', ground = 
     }
     return P;
   });
-  poses.lift = lift; poses.k = k; return poses;
+  poses.lift = lift; poses.k = k; if (heading === 'mean') poses.uklad = { k, X: mean, o: mid(raw[0]) }; return poses;
 }
 const tmp = new Float32Array(16 * 12);
 // Dłoń: palce i wnętrze dłoni z pozycji spoczynkowej (w T-pozie wnętrze w dół, przy opuszczonych rękach do ciała).

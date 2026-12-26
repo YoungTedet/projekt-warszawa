@@ -632,13 +632,13 @@ rBokiem | 141_32 | tor | przeciska się bokiem, krzyżuje nogi | paczka lok
 rBokiem2 | 141_33 | tor | przeciska się bokiem | paczka lok
 rBokiem4 | 82_15 | tor | idzie i obraca się bokiem | paczka lok
 rZadyszka | 22_18 | stoi | łapie oddech, dłonie na kolanach | paczka lok luz=1.8
-rPiatka | 20_11 | tor | przybija piątkę i idzie, osoba A | paczka lok
+rPiatka | 20_11 | tor | przybija piątkę i idzie, osoba A | paczka lok para=rPiatka2:21_11
 rPiatka2 | 21_11 | tor | przybija piątkę i idzie, osoba B | paczka lok
 rPiatka3 | 141_24 | tor | piątka górą i dołem | paczka lok
-rDlon | 18_02 | tor | podchodzi i ściska dłoń, osoba A | paczka lok
+rDlon | 18_02 | tor | podchodzi i ściska dłoń, osoba A | paczka lok para=rDlon2:19_02
 rDlon2 | 19_02 | tor | podchodzi i ściska dłoń, osoba B | paczka lok
-rPomaga | 22_01 | tor | podnosi kogoś z ławki | paczka lok
-rKlucze | 22_22 | tor | rzuca klucze znajomemu | paczka lok
+rPomaga | 22_01 | tor | podnosi kogoś z ławki | paczka lok para=rPodnosiB:23_01
+rKlucze | 22_22 | tor | rzuca klucze znajomemu | paczka lok para=rKlucze2:23_22
 rKlucze2 | 23_22 | tor | łapie klucze | paczka lok
 rRozgrzewka | 42_01 | tor | rozgrzewka: głowa, barki, ręce | paczka lok od=2 do=14
 rRozgrzewka2 | 83_22 | tor | rozciąga się | paczka lok do=12
@@ -674,3 +674,18 @@ rgDroga | 14_25 | gest | pokazuje drogę ręką | paczka lok od=2 do=6
 rgMacha | 13_28 | gest | macha i wskazuje | paczka lok od=2 do=7
 rgGlowa | 42_01 | gest | rozluźnia kark i barki | paczka lok do=5
 rgCzeka | 137_15 | gest | niecierpliwi się | paczka lok od=1 do=5
+# --- paczka, partia 2: pary i siadanie ---
+rPodReke | 18_07 | tor | prowadzi kogoś pod rękę przez tłum | paczka lok do=9 para=rPodReke2:19_07
+rPodReke2 | 19_07 | tor | daje się prowadzić pod rękę | paczka lok do=9
+rWstawaj | 22_02 | tor | siedzi, ktoś go podnosi | paczka lok nisko para=rWstawaj2:23_02
+rWstawaj2 | 23_02 | tor | podnosi siedzącego | paczka lok
+rPodnosiB | 23_01 | tor | siedzi i daje się podnieść | paczka lok nisko
+rPodRamie | 20_02 | tor | idą pod ramię, osoba A | paczka lok para=rPodRamie2:21_02
+rPodRamie2 | 21_02 | tor | idą pod ramię, osoba B | paczka lok
+rWpada | 22_12 | tor | potyka się i wpada na kogoś | paczka lok para=rWpada2:23_12
+rWpada2 | 23_12 | tor | ktoś na niego wpada | paczka lok
+rPociesza2 | 22_04 | tor | jest pocieszany | paczka lok do=9 para=rPociesza:23_04
+rPociesza | 23_04 | tor | pociesza, kładzie dłoń na ramieniu | paczka lok do=9
+rSpotkanie | 18_12 | tor | siedzi, dołącza znajomy | paczka lok nisko do=11 para=rSpotkanie2:19_12
+rSpotkanie2 | 19_12 | tor | podchodzi i siada obok | paczka lok nisko do=11
+rSiada6 | 143_18 | tor | siada i wstaje | paczka lok nisko do=3.2

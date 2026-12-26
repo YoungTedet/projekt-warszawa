@@ -1,5 +1,5 @@
 // Plik generowany: node scripts/palce-dane.mjs. Klip → [pierwszy wiersz w public/ruchy/palce.bin, liczba odcinków, 1 = palce z nagrania, 0 = policzone z ruchu ręki].
-export const WIERSZE_PALCE = 18243;
+export const WIERSZE_PALCE = 18956;
 export const PALCE_KLIPOW = {
   "nIdle1":[0,78,0],
   "nShift":[79,61,0],
@@ -297,4 +297,18 @@ export const PALCE_KLIPOW = {
   "rgMacha":[18074,60,0],
   "rgGlowa":[18135,58,0],
   "rgCzeka":[18194,48,0],
+  "rPodReke":[18243,27,0],
+  "rPodReke2":[18271,27,0],
+  "rWstawaj":[18299,46,0],
+  "rWstawaj2":[18346,46,0],
+  "rPodnosiB":[18393,76,0],
+  "rPodRamie":[18470,21,0],
+  "rPodRamie2":[18492,21,0],
+  "rWpada":[18514,29,0],
+  "rWpada2":[18544,29,0],
+  "rPociesza2":[18574,50,0],
+  "rPociesza":[18625,50,0],
+  "rSpotkanie":[18676,120,0],
+  "rSpotkanie2":[18797,120,0],
+  "rSiada6":[18918,37,0],
 };
