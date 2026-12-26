@@ -11,7 +11,7 @@ function build(sheet, rows) {
   const P = [], N = [], UV = [], G = [], I = [], S = ATLAS[sheet];
   for (let k = 0; k < rows.length; k += 8) {
     const [nr, X, Y, Z, A, H, T, R] = rows.slice(k, k + 8), [, at, u0, v0, w, h] = PRACE[nr]; if (at !== sheet) continue;
-    const hh = H / 200, hw = (hh * w) / h, a = A / 1000, t = T / 1000, r = R / 100, x = X / 100, y = Y / 100, z = Z / 100, o = P.length / 3, n = r ? Math.max(2, Math.ceil(hw / r / 0.3)) : 1, seed = Math.abs(Math.sin(X * 0.37 + Z * 0.71 + nr) * 43758.5) % 1;
+    const hh = H / 200, hw = (hh * w) / h, a = A / 1000, t = T / 1000, r = R / 1000, x = X / 100, y = Y / 100, z = Z / 100, o = P.length / 3, n = r ? Math.max(2, Math.ceil(hw / r / 0.3)) : 1, seed = Math.abs(Math.sin(X * 0.37 + Z * 0.71 + nr) * 43758.5) % 1;
     for (let j = 0; j <= 1; j++) for (let i = 0; i <= n; i++) {
       const s = (i / n) * 2 - 1, q = j * 2 - 1, u = s * hw * Math.cos(t) - q * hh * Math.sin(t), v = s * hw * Math.sin(t) + q * hh * Math.cos(t), b = r ? a + u / r : a, nx = Math.sin(b), nz = Math.cos(b);
       if (r) P.push(x + nx * (r + 0.002), y + v, z + nz * (r + 0.002)); else P.push(x + u * nz + nx * 0.004, y + v, z - u * nx + nz * 0.004);
@@ -23,8 +23,16 @@ function build(sheet, rows) {
   for (const [k, d, s] of [['position', P, 3], ['normal', N, 3], ['uv', UV, 2], ['aFarba', G, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(d, s)); g.setIndex(I); g.computeBoundingSphere(); return g;
 }
 
+// Atlas jako tekstura, wczytywany raz; then(obraz) po wczytaniu (z tych samych prac korzysta skatepark).
+const sheets = [];
+export function atlas(sheet, then) {
+  const s = sheets[sheet] ??= { wait: [] }; if (then) if (s.done) then(s.map.image); else s.wait.push(then);
+  if (!s.map) { s.map = new THREE.TextureLoader().load(`${import.meta.env?.BASE_URL ?? '/'}img/${ATLAS[sheet][0]}`, (t) => { s.done = true; for (const f of s.wait) f(t.image); }); s.map.colorSpace = THREE.SRGBColorSpace; s.map.anisotropy = 8; }
+  return s.map;
+}
+
 function paint(sheet) {
-  const map = new THREE.TextureLoader().load(`${import.meta.env?.BASE_URL ?? '/'}img/${ATLAS[sheet][0]}`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const map = atlas(sheet);
   const m = new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false }), tag = sheet ? 'wlepki' : 'mury'; m.name = `graffiti ${tag}`;
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aFarba; varying vec3 vFarba;')
@@ -35,7 +43,7 @@ function paint(sheet) {
         ${sheet ? `
         float dirt = nVal(p * 34.), scratch = nVal(p * vec2(160., 22.)); // papier: zabrudzenie i zdarte paski
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * vec3(1., 0.97, 0.9), 0.10 + 0.30 * age) * (0.70 + 0.12 * dirt);
-        diffuseColor.a *= 1. - near * smoothstep(0.86 - 0.2 * age, 0.92 - 0.2 * age, scratch) * 0.85;` : `
+        diffuseColor.a *= 1. - near * step(0.55, age) * smoothstep(0.93 - 0.24 * (age - 0.55), 0.97 - 0.24 * (age - 0.55), scratch) * 0.8;` : `
         float grain = mix(0.5, nVal(p * 130.) * 0.6 + nVal(p * 310.) * 0.4, near), blot = nFbm(p * 2.3), rub = nVal(p * 21.) * 0.6 + nVal(p * 57.) * 0.4; // tynk przebija przez farbę
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), 0.05 + 0.22 * age * blot) * (0.68 + 0.16 * grain + 0.06 * blot);
         diffuseColor.a *= (0.97 - 0.16 * age * blot) * (1. - 0.75 * smoothstep(0.80 - 0.24 * age, 0.95 - 0.16 * age, rub * 0.75 + grain * 0.35)); // starsze prace mają przetarcia`}
