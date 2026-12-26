@@ -17,7 +17,7 @@ export const KINDS = [
   ...Object.entries(AUTA).map(([id, A]) => ({ id, length: A.L, width: A.W, base: +(A.L / 2 - A.wheels[0]).toFixed(2), vmax: PACE[id]?.[0] ?? 12.5, accel: PACE[id]?.[1] ?? 2.2 })),
   { id: 'van', length: 5.42, width: 2.02, base: 4.35, vmax: 11.5, accel: 1.7 }, { id: 'combo', length: 4.44, width: 1.84, base: 3.6, vmax: 12, accel: 1.9 },
   { id: 'bus', length: 18.35, width: 2.55, base: 8.6, vmax: 11, accel: 1.1, big: true, joint: 11.05, axle: 3.85, parts: [10.7, 6.9] }, // przegubowy: przegub i długości członów
-  { id: 'solo', length: 12, width: 2.55, base: 8.55, vmax: 11, accel: 1.2, big: true },
+  { id: 'solo', length: 12, width: 2.55, base: 8.75, vmax: 11, accel: 1.2, big: true },
 ];
 const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k])), MIX = 'suv octavia hatchback passat taxi wagon mazda compact suv octavia van passat logan hatchback mazda maluch combo minivan octavia suv milano taxi wagon hatchback passat mercedes mazda suv compact octavia ducato coupe hatchback wagon lada combo passat offroad duster zuk'.split(' '), CABS = new Set(['octavia', 'passat', 'mazda', 'mercedes']);
 // Prostokąty zajęte przez pojazd: środek, kąt, długość; autobus ma dwa człony.

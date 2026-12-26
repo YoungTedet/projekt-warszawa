@@ -33,7 +33,7 @@ function sift(g, f) {
 const body = [], add = (g, m, hub) => { if (g?.index.count) body.push({ g, m, hub }); };
 // Poszycie: czerwony dół, żółty pas pod oknami i nad nimi, czarny pas okien, szary dach. Wnęki kół i spód są czarne.
 function paint(g, mat, hub) {
-  if (hub) { add(g, mat === 'Base_Color' ? YELLOW : INK, hub); return; }
+  if (hub) { add(g, INK, hub); return; }
   const [low, up] = cut(g, 1, BAND), [mid, over] = cut(up, 1, SILL), [band, head] = cut(over, 1, HEAD), [rim, top] = cut(head, 1, TOP);
   const out = (m, n) => (Math.abs(m.z) > 1.17 && Math.abs(n.z) > 0.35) || (m.x > 5.3 && n.x > 0.1) || (m.x < -5.75 && n.x < -0.1), ring = (m) => mat !== 'Base_Color' && BUS.wheels.some((x) => Math.hypot(m.x - x, m.y - BUS.r) < 0.64), badge = (m) => m.x > 5.5 && Math.abs(m.z) < 0.14 && m.y > 0.82; // znaczek producenta był na czarnej tabliczce w szczelinie
   for (const [q, c] of [[low, RED], [mid, YELLOW]]) { if (!q.index.count) continue; const [y, n] = sift(q, (m, k) => out(m, k) && !ring(m) && !badge(m) && k.y > -0.8); add(y, c); add(n, BLACK); }
@@ -44,7 +44,8 @@ function paint(g, mat, hub) {
 for (const p of parts) {
   let rest = [p.g];
   // Drzwi: wszystko w ich obrysie na prawej burcie staje się skrzydłami, które gra odsuwa (4,25 w aHub.w: skrzydło widać też zamknięte).
-  for (const d of BUS.doors) rest = rest.flatMap((g) => { const [lo, a] = cut(g, 0, d - DOOR.w), [mid, hi] = cut(a, 0, d + DOOR.w), [low, b] = cut(mid, 1, DOOR.y[0]), [door, top] = cut(b, 1, DOOR.y[1]), [far, side] = cut(door, 2, 1.0);
+  // Lakierowane skrawki przy krawędziach drzwi należą do burty, więc zostają na miejscu.
+  if (p.mat !== 'Base_Color') for (const d of BUS.doors) rest = rest.flatMap((g) => { const [lo, a] = cut(g, 0, d - DOOR.w), [mid, hi] = cut(a, 0, d + DOOR.w), [low, b] = cut(mid, 1, DOOR.y[0]), [door, top] = cut(b, 1, DOOR.y[1]), [far, side] = cut(door, 2, 1.0);
     for (const q of [-1, 1]) { const w = cut(side, 0, d)[q > 0 ? 1 : 0]; if (w.index.count) { if (p.m === SKIN) paint(w, p.mat, [q, 0, 1, 4.25]); else add(w, p.m, [q, 0, 1, 4.25]); } } return [lo, hi, low, top, far]; });
   for (const g of rest) if (g.index.count) { if (p.m === SKIN) paint(g, p.mat); else if (p.mat === 'Material') { const [lamp, pane] = sift(g, (m) => m.y < 0.95 && m.x > 5); add(pane, GLASS); } else add(g, p.m); }
 }
