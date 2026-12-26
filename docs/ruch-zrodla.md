@@ -76,3 +76,9 @@ Licencja z pliku w paczce: wolno używać prywatnie i komercyjnie, bez podawania
 ## Chody w naturalnym tempie
 
 21 klipów z identyfikatorem na `k` (`scripts/ruch-spis.txt`): nagrania CMU (osoby 2, 6, 7, 8, 10, 16, 35, 38, 39, 43, 55, 82, 113), jeden z 100STYLE (CC BY 4.0). Mają od 1 do 4 różnych kroków pod rząd (pole `cykle`); dłuższe są złożone z kilku nagrań tej samej osoby. `stride` i `dur` dotyczą jednego cyklu (dwóch kroków), więc naturalna prędkość to `stride / dur`: 12 zwykłych 1,18–1,51 m/s, 6 spokojnych 0,99–1,14 i 3 szybkie 1,53–1,65.
+
+## Gesty nakładane na chód i chody z rzeczami
+
+40 gestów (`g…`, rodzaj `gest` w `scripts/ruch-spis.txt`): liczy się góra ciała, ruch zaczyna się i kończy z opuszczonymi rękami. Pole `reka` w `nagrania-spis.js` mówi, która ręka się rusza (`P`, `L`, `PL`).
+35 wycięto z nagrań już opisanych wyżej (Rohr, CMU, Rocketbox, 100STYLE). Dla pięciu nie znalazłem otwartego nagrania w pobranych paczkach, więc ręce prowadzi `scripts/ruch-sceny.mjs`: zegarek, okulary, kaszel w łokieć, szelki plecaka, torba.
+11 chodów z rzeczami (`w…`) bierze nogi, miednicę i tułów z chodów CMU (`k…`), a ręce prowadzi przedmiot, w tych samych miejscach co w `clips.js`.

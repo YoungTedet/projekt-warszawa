@@ -368,3 +368,57 @@ k06 | 06_01*2 | chod | spacer, osoba 6
 k39c | 39_13*2+39_03*2 | chod | szybki krok, osoba 39
 k08 | 08_03*2+08_02*1 | chod | szybki, długi krok, osoba 8
 k16d | 16_21*1+16_22*1 | chod | bardzo szybki krok, osoba 16
+# Gesty nakładane na chód (sama góra ciała, z rąk opuszczonych do opuszczonych); reka = która się rusza: P, L albo PL.
+gKark | rohr/16_Scratch_Neck.bvh | gest | drapie się po karku | od=0.5 do=5.2 reka=P
+gKark2 | rohr/16_Scratch_Neck.bvh | gest | drapie się po karku, krótko | od=9.1 do=13.6 reka=P
+gTwarz | 40_10 | gest | pociera twarz | od=19.3 do=22.2 reka=P
+gTwarz2 | 40_11 | gest | pociera nos | od=26.3 do=29.2 reka=P
+gWlosy | 81_18 | gest | poprawia włosy | od=0.5 do=6.7 reka=P
+gWlosy2 | 79_84 | gest | zaczesuje włosy oburącz | od=0.4 do=6.9 reka=PL
+gCzapka | 79_28 | gest | poprawia czapkę | od=0.6 do=2.9 reka=PL
+gPije | 79_38 | gest | popija | od=0.5 do=4.2 reka=P
+gSaczy | 79_41 | gest | sączy kawę | od=0.9 do=8.8 reka=P
+gMacha | rocketbox/m.glb#wave | gest | macha | od=0 do=2.7 reka=P
+gMacha2 | rocketbox/k.glb#wave | gest | macha, drobniej | od=0.6 do=2.9 reka=P
+gMacha3 | rohr/15_Walk_And_Wave.bvh | gest | macha w marszu | od=1.9 do=4.4 reka=L
+gPokazuje | rohr/04_Stand_Point_And_Walk.bvh | gest | pokazuje palcem | od=3.4 do=5.4 reka=L
+gPokazuje2 | rohr/06_Walk_Stop_Point_And_Continue.bvh | gest | pokazuje kierunek | od=4.4 do=6.5 reka=L
+gSmiech | 79_70 | gest | śmieje się | od=0.7 do=6.1 reka=PL
+gSmiech2 | rohr/22_Pointing_And_Laughing.bvh | gest | śmieje się i pokazuje | od=1.6 do=5.8 reka=P
+gZiewa | rocketbox/m.glb#yawn | gest | ziewa w dłoń | od=1.6 do=7 reka=P
+gRamiona | 111_25 | gest | wzrusza ramionami | od=0.2 do=2.2 reka=PL
+gTak | rohr/05_Stand_Agree_And_Walk.bvh | gest | przytakuje | od=5.0 do=7.6 reka=PL
+gTak2 | rohr/07_Walk_Stop_Agree_And_Continue.bvh | gest | przytakuje w marszu | od=4 do=7.5 reka=PL
+gPrzeciaga | 143_30 | gest | przeciąga ramiona | od=0.3 do=2.8 reka=PL
+gMowiL | rohr/02_Standing_Conversation_01.bvh | gest | mówi, jedna ręka | od=4.2 do=7.4 reka=L
+gMowiL2 | rohr/02_Standing_Conversation_01.bvh | gest | mówi, jedna ręka, dłużej | od=19.2 do=24.1 reka=L
+gMowiPL | rohr/02_Standing_Conversation_01.bvh | gest | mówi, obie ręce | od=12.4 do=14.6 reka=PL
+gMowiPL2 | rohr/03_Standing_Conversation_02.bvh | gest | mówi, obie ręce, żywo | od=20.8 do=22.7 reka=PL
+gMowiP | rohr/03_Standing_Conversation_02.bvh | gest | mówi, prawa ręka | od=6.5 do=9.1 reka=P
+gMowiP2 | rohr/03_Standing_Conversation_02.bvh | gest | mówi, prawa ręka, wyjaśnia | od=28.7 do=31.0 reka=P
+gMowiL3 | rohr/03_Standing_Conversation_02.bvh | gest | mówi, lewa ręka, wylicza | od=15.3 do=17.8 reka=L
+gMowiS | rocketbox/m.glb#talk | gest | mówi spokojnie | od=0 do=4.6 reka=P
+gMowiS2 | rocketbox/k.glb#talk | gest | mówi spokojnie, obie ręce | od=5.3 do=9.8 reka=PL
+gTelL | rocketbox/m.glb#phone_talk | gest | wolna ręka przy telefonie w prawej | od=8.6 do=12.4 reka=L
+gMowiL4 | rohr/02_Standing_Conversation_01.bvh | gest | mówi, lewa ręka wysoko | od=26 do=28.7 reka=L
+gMowiL5 | rohr/02_Standing_Conversation_01.bvh | gest | mówi, lewa ręka, z naciskiem | od=35.1 do=38.5 reka=L
+gBroda | 137_41 | gest | dotyka brody, zastanawia się | od=9.1 do=15.5 reka=L
+gKieszen | 100style/HandsInPockets_ID.bvh | gest | szuka w kieszeniach | od=5.6 do=9 we=0.7 wy=0.7 reka=PL
+# Bez otwartych nagrań: ręce prowadzone w scripts/ruch-sceny.mjs, tułów z nagrania stania.
+gZegarek | =sceny | gest | patrzy na zegarek | reka=L
+gOkulary | =sceny | gest | poprawia okulary | reka=P
+gKaszel | =sceny | gest | kaszle w łokieć | reka=P
+gSzelki | =sceny | gest | poprawia szelki plecaka | reka=PL
+gTorba | =sceny | gest | szuka w torbie na ramieniu | reka=PL
+# Chody z rzeczami na nagranych nogach i tułowiu (scripts/ruch-sceny.mjs); prędkość jak w podstawie.
+wTelefon | =sceny | chod | rozmawia przez telefon, prawa ręka (k07)
+wEkran | =sceny | chod | patrzy w telefon w prawej (k16b)
+wKubek | =sceny | chod | niesie kubek w prawej (k16)
+wTorba | =sceny | chod | torba na prawym ramieniu (k38)
+wPlecak | =sceny | chod | trzyma szelki plecaka (k38b)
+wSiatka | =sceny | chod | siatka w prawej (k35)
+wSiatki | =sceny | chod | siatki w obu rękach (k35)
+wWalizka | =sceny | chod | ciągnie walizkę prawą ręką (k16)
+wSmycz | =sceny | chod | smycz w prawej (k35)
+wReka | =sceny | chod | trzyma kogoś za lewą rękę (k16)
+wWozek | =sceny | chod | pcha wózek oburącz (k35)

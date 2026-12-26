@@ -155,12 +155,20 @@ export function check(c) {
   return { bad, slip: S, inn, jump, under, bend };
 }
 
-// ---------- spis: id | plik | rodzaj (chod, stoi, siedzi, raz) | nazwa | opcje (od= do= min= max= w sekundach, n= klatek, mimo = przyjmij mimo próby) ----------
+// ---------- spis: id | plik | rodzaj (chod, stoi, siedzi, raz, gest) | nazwa | opcje (od= do= min= max= w sekundach, n= klatek, mimo = przyjmij mimo próby) ----------
 export const list = () => readFileSync(`${ROOT}scripts/ruch-spis.txt`, 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => { const [id, file, kind, name, o = ''] = l.split('|').map((s) => s.trim()); return { id, file, kind, name, ...Object.fromEntries(o.split(/\s+/).filter(Boolean).map((q) => { const [k, v = '1'] = q.split('='); return [k, isNaN(+v) ? v : +v]; })) }; });
 function walk(d, { F, stride, gap }) { const C = d.cykle ?? 1; walkFeet(F, stride, C); reachable(F); knees(F, 0.5); arms(F); const low = short(F), n = (d.n ?? 28) * C; knees(low, 0.5); arms(low); return { ...d, stride, dur: F.length / C / FPS, gap, rows: resample(F, n, true), low: resample(low, n, true) }; }
+// Gest nakładany w grze na dowolny chód: liczy się góra ciała, a na początku i końcu (we=, wy= w sekundach) poza przechodzi w zwykłe stanie z opuszczonymi rękami.
+let REST; export const rest = () => { if (REST) return REST; const F = load('rocketbox/m.glb#idle', 0, 4), a = F.reduce((q, P) => q + P.pelvis[0], 0) / F.length, m = F.map((P) => spin(P, a)).reduce((q, P, i) => (i ? mix(q, P, 1 / (i + 1)) : P)); shift(m, [-(m.footL.p[0] + m.footR.p[0]) / 2, 0, -(m.footL.p[2] + m.footR.p[2]) / 2]); plant([m]); return (REST = fixR(m)); };
+function gest(d, F0) {
+  const n = F0.length, a = Math.atan2(F0.reduce((s, P) => s + Math.sin(P.pelvis[0]), 0), F0.reduce((s, P) => s + Math.cos(P.pelvis[0]), 0)), Z = rest(), we = Math.round((d.we ?? 0.4) * FPS), wy = Math.round((d.wy ?? 0.5) * FPS);
+  const F = F0.map((P, i) => { const Q = spin(P, a); shift(Q, [Z.hip[0] - Q.hip[0], 0, Z.hip[2] - Q.hip[2]]); raise(Q, Z.hip[1] - Q.hip[1]); Q.spine = add(Q.spine, [Q.pelvis[0] * 0.5, Q.pelvis[1] - Z.pelvis[1], Q.pelvis[2] - Z.pelvis[2]]); Q.pelvis = [Q.pelvis[0] * 0.5, Z.pelvis[1], Z.pelvis[2]]; for (const [k] of FEET) Q[k] = structuredClone(Z[k]); const w = Math.min(ease(clamp(i / we)), ease(clamp((n - 1 - i) / wy))); return fixR(mix(Z, Q, w)); });
+  arms(F); const dur = (n - 1) / FPS; return { ...d, dur, gap: 0, once: true, fixed: true, rows: resample(F, d.n ?? clamp(Math.round(dur * 12), 20, 72), false) };
+}
 export function make(d) {
   if (d.kind === 'chod' && d.file.includes('*')) { const Q = d.file.split('+').map((q) => { const [f, c] = q.split('*'); return gaits(load(f, d.od ?? 0.15, d.do ?? Infinity), +c, d.skret); }); d = { ...d, cykle: Q.reduce((s, q) => s + q.C, 0) }; return walk(d, chain(Q)); }
   const F0 = load(d.file, d.od ?? 0.15, d.do ?? Infinity); if (F0.length < 15) throw new Error('za krótkie nagranie');
+  if (d.kind === 'gest') return gest(d, F0);
   if (d.kind === 'chod') return walk(d, d.cykle > 1 ? chain([gaits(F0, d.cykle, d.skret)]) : gait(F0));
   const sits = d.kind === 'siedzi', wrap = d.kind !== 'raz'; let F, gap = 0; if (wrap) { const q = bestLoop(F0, Math.min(d.min ?? 4, (F0.length / FPS) * 0.6), d.max ?? 11, LIMIT[d.kind]); gap = q.gap; F = seam(F0, q.i, q.j); } else F = F0;
   const yaw = wrap ? Math.atan2(F.reduce((s, P) => s + Math.sin(P.pelvis[0]), 0), F.reduce((s, P) => s + Math.cos(P.pelvis[0]), 0)) : F[0].pelvis[0]; F = F.map((P) => spin(P, yaw));
@@ -176,7 +184,7 @@ export function one(d) {
 }
 export function build(ids, part = [0, 1]) { const out = [], drop = []; list().forEach((d, i) => { if ((ids.length && !ids.includes(d.id)) || i % part[1] !== part[0]) return; const c = one(d), ok = c.clip && (!c.r.bad.length || !!d.mimo); (ok ? out : drop).push(c.clip); console.log(`${ok ? 'OK  ' : 'NIE '} ${d.id} ${d.name} [${d.file}] ${c.line}`); }); return { out, drop }; }
 // BEZ PRZELICZANIA: poniżej nic nie zmienia klatek
-const opis = (c, row) => ({ id: c.id, name: c.name, src: c.file, kind: c.kind, row, n: c.rows.length - 1, dur: +c.dur.toFixed(3), stride: +(c.stride ?? 0).toFixed(3), low: c.low ? c.rows.length : 0, once: !!c.once, seat: c.kind === 'siedzi', fixed: !!c.fixed, ...(c.cykle > 1 ? { cykle: c.cykle } : {}) });
+const opis = (c, row) => ({ id: c.id, name: c.name, src: c.file, kind: c.kind, row, n: c.rows.length - 1, dur: +c.dur.toFixed(3), stride: +(c.stride ?? 0).toFixed(3), low: c.low ? c.rows.length : 0, once: !!c.once, seat: c.kind === 'siedzi', fixed: !!c.fixed, ...(c.cykle > 1 ? { cykle: c.cykle } : {}), ...(c.reka ? { reka: c.reka } : {}) });
 if (process.argv[1]?.endsWith('/ruch.mjs')) {
   const [cmd, ...a] = process.argv.slice(2);
   if (cmd === 'przeglad') { for (const f of a.length ? a : readdirSync(`${BASE}cmu`).filter((f) => f.endsWith('.bvh')).map((f) => f.slice(0, -4))) try { const s = survey(f); console.log(`${f} ${s.kind} ${s.sec.toFixed(1)}s v${s.v.toFixed(2)} b${s.hip.toFixed(2)} nisko${(s.low * 100).toFixed(0)}% d${s.hand.toFixed(2)}`); } catch (e) { console.log(`${f} BŁĄD ${e.message}`); } }
