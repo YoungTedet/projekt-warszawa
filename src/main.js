@@ -31,6 +31,7 @@ import { Underground } from './underground/index.js';
 import { PLACES, START } from '../config/places.js';
 import { loadFoto } from './world/grafiki.js';
 import { loadGraffiti } from './world/graffiti.js';
+import { loadBodies, preloadBodies, ready } from './world/nadwozia.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
@@ -62,7 +63,7 @@ const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(),
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; return skate.carry.pose(legPose(m, st, back), body.legs.yaw + Math.PI / 2, body.legs.sway); }; // deska niesiona w dłoni (skate/carry.js)
 underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
-const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
+preloadBodies(); const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
 const view = () => { skate.wide = graphics.get('fov') - 70; if (!skate.active) { camera.fov = graphics.get('fov'); camera.updateProjectionMatrix(); } counter.show(!!graphics.get('counter')); };
 graphics.on(view); graphics.on(() => skate.menu.redraw()); view();
 
@@ -178,7 +179,7 @@ world.stream().then(async () => {
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
   stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer).then(() => loadGraffiti(renderer)); // zdjęcia reklam i witryn oraz graffiti dochodzą na końcu
   await rest();
-  traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); skate.walkers = traffic.sim.walkers; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
+  traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = traffic.sim.walkers; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
   underground.keep(traffic.crowd.pool.sets); await underground.build(rest);
   // Głosy dochodzą po starcie; bez nagrań (bare) rozmowy idą na samych dymkach. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.

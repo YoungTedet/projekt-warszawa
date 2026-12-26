@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
+import { readyWall } from './gotowe.js';
 
 // Balkon: szerokość 1 m wzdłuż x (skalowana), wysięg w stronę −z. Odmiany według epoki; do tego rośliny i anteny na dachach.
 const D = 1.0, IRON = [0.055, 0.055, 0.06], STONE = [0.56, 0.52, 0.44];
@@ -26,6 +27,8 @@ const GEO = {
   mast: M(paint(cyl(0.025, 0.03, 3.4, 5, 0, 1.7, 0), 0.30, 0.31, 0.32), paint(box(1.5, 0.03, 0.03, 0, 3.2, 0), 0.4, 0.41, 0.42), Array.from({ length: 7 }, (_, i) => paint(box(0.018, 0.018, 0.75 - i * 0.06, -0.7 + i * 0.22, 3.2, 0), 0.4, 0.41, 0.42)), paint(box(0.03, 0.03, 0.9, 0, 2.65, 0), 0.4, 0.41, 0.42), [-0.4, -0.13, 0.13, 0.4].map((z) => paint(box(0.018, 0.4, 0.018, 0, 2.65, z), 0.4, 0.41, 0.42))),
   dish: M(paint(cyl(0.025, 0.025, 0.9, 5, 0, 0.45, 0), 0.30, 0.31, 0.32), paint(new THREE.CylinderGeometry(0.42, 0.12, 0.13, 12).rotateX(-1.1).translate(0, 1, -0.12), 0.62, 0.62, 0.60), paint(new THREE.BoxGeometry(0.02, 0.02, 0.5).rotateX(0.35).translate(0, 0.98, -0.38), 0.25)),
 };
+// Z bliska (wysoka i ultra) kutą balustradę i kamienne tralki zastępują pobrane modele; płyta, poręcze i wsporniki zostają nasze. Dalej, od 45 m razy zasięg szczegółów, stoi dawna.
+const NEAR = { bars: readyWall('bars', GEO.bars, M(slab(0.85, 0.16), [-0.32, 0.32].map(bracket))), stone: readyWall('stone', GEO.stone, M(slab(0.95, 0.24), stone(1.03, 0.13, 0.2, 0, 0.98, -0.86), stone(1.03, 0.12, 0.2, 0, 0.14, -0.86), [-0.49, 0.49].map((x) => stone(0.045, 0.95, 0.95, x, 0.52, -0.48)), [-0.36, 0.36].map(bracket))) };
 const RANGE = { bars: 420, stone: 460, panel: 460, glass: 420, plants: 130, flowers: 90, shrub: 150, mast: 330, dish: 260 };
 const TINT = ['#c9c2b4', '#a8b4ae', '#b58d6b', '#8f9aa6', '#d6d2c8', '#a3a08f'].map((c) => new THREE.Color(c)), WHITE = new THREE.Color(1, 1, 1);
 const BLOOM = ['#d23a3a', '#e8607f', '#f0ece4', '#c43bb0', '#f0a83c', '#7d5bd0'].map((c) => new THREE.Color(c));
@@ -37,9 +40,9 @@ export function buildBalconies(list) {
     if (b.plants > 0.70) { const p = { ...b, w: Math.min(1.15, b.w * 0.6), deep: b.kind === 'bars' ? 0.86 : b.kind === 'glass' ? 1.2 : 1, bloom: Math.floor(b.plants * 997) }; (groups.plants ??= []).push(p); (groups.flowers ??= []).push(p); } else if (b.plants > 0.52 && b.plants < 0.60) (groups.shrub ??= []).push(b);
   }
   for (const [kind, l] of Object.entries(groups)) {
-    const g = GEO[kind], m = new THREE.InstancedMesh(g, propMaterial, l.length);
+    const R = NEAR[kind], g = R?.near ?? GEO[kind], m = new THREE.InstancedMesh(g, propMaterial, l.length);
     l.forEach((b, i) => { o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.a, 0); if (kind === 'mast' || kind === 'shrub') o.scale.setScalar(b.w && kind === 'mast' ? b.w : 1); else o.scale.set(b.w, 1, b.deep ?? 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, kind === 'panel' ? (b.col !== undefined ? new THREE.Color(b.col) : TINT[b.tint % TINT.length]) : kind === 'flowers' ? BLOOM[b.bloom % BLOOM.length] : WHITE); });
-    m.castShadow = !/plants|flowers|shrub/.test(kind); m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at: RANGE[kind], near: g, far: null }; out.push(m);
+    m.castShadow = !/plants|flowers|shrub/.test(kind); m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = R ? { at: 45, near: g, far: R.far, gone: RANGE[kind] } : { at: RANGE[kind], near: g, far: null }; out.push(m);
   }
   return out;
 }

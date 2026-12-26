@@ -300,6 +300,60 @@
    "l": "PD",
    "u": "https://archive.org/details/aporee_68329_79118"
   },
+  "USC, auta 1": {
+   "t": "Red Library: Cars 1",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Cars_1"
+  },
+  "USC, auta 2": {
+   "t": "Red Library: Cars 2",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Cars_2"
+  },
+  "USC, motocykle": {
+   "t": "Red Library: Motorcycles",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/Red_Library_Motorcycles"
+  },
+  "USC, narzędzia": {
+   "t": "SSE Library: Tools",
+   "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
+   "l": "CC0",
+   "u": "https://archive.org/details/SSE_Library_TOOLS"
+  },
+  "Łada": {
+   "t": "Henkilöauto, lähtö asfaltilla: a car pulling away on asphalt, Lada 1500 Combi, 1981",
+   "a": "Yle Arkisto",
+   "l": "CC BY 3.0",
+   "u": "https://commons.wikimedia.org/wiki/File:255122_ylearkisto_henkiloauto-lahto-asfaltilla-a-car-pulling-away-on-asphalt-lada-1500-combi-a-1981-model.wav"
+  },
+  "Auto na kostce": {
+   "t": "Auto jede po kostkách a brzdí",
+   "a": "Juan de Vojníkov",
+   "l": "PD",
+   "u": "https://commons.wikimedia.org/wiki/File:Auto_jede_po_kostk%C3%A1ch_a_brzd%C3%AD_(BxB_-_JdV).ogg"
+  },
+  "Cofanie": {
+   "t": "Back-up beeper",
+   "a": "Ke4roh",
+   "l": "CC0",
+   "u": "https://commons.wikimedia.org/wiki/File:Back-up_beeper.ogg"
+  },
+  "Budowa": {
+   "t": "Construction",
+   "a": "Dsw4",
+   "l": "PD",
+   "u": "https://commons.wikimedia.org/wiki/File:Construction.ogg"
+  },
+  "Karetka": {
+   "t": "Sec. 3, Zhongxiao E. Rd., Da’an Dist., Taipei City – Sound of an ambulance",
+   "a": "Wu, Tsan-Cheng",
+   "l": "CC BY 3.0",
+   "u": "https://archive.org/details/aporee_28673_33035"
+  },
   "Warszawa perony": {
    "t": "Warsaw Central, Railway platforms (99 BI)",
    "a": "Piotrek Zyla",
@@ -460,7 +514,8 @@
    "co": "Daleka syrena",
    "z": [
     "Radiowóz",
-    "USC, pojazdy"
+    "USC, pojazdy",
+    "Karetka"
    ]
   },
   "przechodzien:twardy": {
@@ -775,6 +830,83 @@
    "co": "Ogródki: przesunięcie krzesła",
    "z": [
     "USC rekwizyty 2"
+   ]
+  },
+  "auto:4": {
+   "co": "Przejazd auta 4",
+   "z": [
+    "USC, auta 1"
+   ]
+  },
+  "auto:5": {
+   "co": "Przejazd auta 5",
+   "z": [
+    "USC, auta 2"
+   ]
+  },
+  "auto:stoi": {
+   "co": "Silnik auta na postoju",
+   "z": [
+    "USC, pojazdy"
+   ]
+  },
+  "auto:rusza": {
+   "co": "Auto rusza spod świateł",
+   "z": [
+    "Łada",
+    "USC, auta 1"
+   ]
+  },
+  "hamulec": {
+   "co": "Piszczące hamulce",
+   "z": [
+    "Auto na kostce",
+    "USC, auta 2",
+    "USC, pojazdy"
+   ]
+  },
+  "pisk": {
+   "co": "Daleki pisk opon",
+   "z": [
+    "USC, auta 2"
+   ]
+  },
+  "drzwiAuta": {
+   "co": "Drzwi zaparkowanego auta",
+   "z": [
+    "USC, auta 1",
+    "USC, pojazdy"
+   ]
+  },
+  "motocykl": {
+   "co": "Motocykl na sąsiedniej ulicy",
+   "z": [
+    "USC, pojazdy",
+    "USC, motocykle"
+   ]
+  },
+  "skuter": {
+   "co": "Skuter na sąsiedniej ulicy",
+   "z": [
+    "USC, pojazdy"
+   ]
+  },
+  "budowa": {
+   "co": "Budowa na placu Centralnym",
+   "z": [
+    "Budowa"
+   ]
+  },
+  "mlot": {
+   "co": "Młot pneumatyczny na budowie",
+   "z": [
+    "USC, narzędzia"
+   ]
+  },
+  "cofanie": {
+   "co": "Sygnał cofania ciężarówki na budowie",
+   "z": [
+    "Cofanie"
    ]
   }
  },

@@ -11,3 +11,6 @@ data/raw/
 public/snd/grajek/czarna-manka.*
 public/snd/grajek/wladka-1917.*
 __pycache__/
+
+node_modules
+robocze

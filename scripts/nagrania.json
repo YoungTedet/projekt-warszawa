@@ -116,7 +116,8 @@
  "syrena": {
   "list": [
    "syrena-1.mp3",
-   "syrena-2.mp3"
+   "syrena-2.mp3",
+   "syrena-3.mp3"
   ]
  },
  "dzwonekTramwaju": {
@@ -609,5 +610,81 @@
    "krok-metal-8.mp3"
   ],
   "gain": 0.85
+ },
+ "auto:4": {
+  "list": [
+   "auto-4.mp3"
+  ],
+  "dl": 4.8
+ },
+ "auto:5": {
+  "list": [
+   "auto-5.mp3"
+  ],
+  "dl": 4.8997
+ },
+ "auto:stoi": {
+  "list": [
+   "auto-stoi.mp3"
+  ],
+  "dl": 6.9998
+ },
+ "budowa": {
+  "list": [
+   "budowa.mp3"
+  ],
+  "dl": 20.0
+ },
+ "auto:rusza": {
+  "list": [
+   "auto-rusza-1.mp3",
+   "auto-rusza-2.mp3",
+   "auto-rusza-3.mp3"
+  ]
+ },
+ "hamulec": {
+  "list": [
+   "hamulec-1.mp3",
+   "hamulec-2.mp3",
+   "hamulec-3.mp3"
+  ],
+  "gain": 0.6
+ },
+ "pisk": {
+  "list": [
+   "pisk-1.mp3"
+  ]
+ },
+ "drzwiAuta": {
+  "list": [
+   "drzwiAuta-1.mp3",
+   "drzwiAuta-2.mp3",
+   "drzwiAuta-3.mp3"
+  ]
+ },
+ "motocykl": {
+  "list": [
+   "motocykl-1.mp3",
+   "motocykl-2.mp3"
+  ]
+ },
+ "skuter": {
+  "list": [
+   "skuter-1.mp3",
+   "skuter-2.mp3"
+  ]
+ },
+ "mlot": {
+  "list": [
+   "mlot-1.mp3",
+   "mlot-2.mp3",
+   "mlot-3.mp3"
+  ]
+ },
+ "cofanie": {
+  "list": [
+   "cofanie-1.mp3"
+  ],
+  "gain": 0.5
  }
 }

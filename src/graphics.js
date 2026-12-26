@@ -17,10 +17,12 @@ export const OPTIONS = [
   { id: 'skin', group: 'Szczegóły', label: 'Tekstury ludzi', sub: 'Ostrzejsza skóra i tkaniny z widocznym splotem u części przechodniów. Pobiera ok. 10 MB.', cost: 'mały', v: [0, 1], name: ['zwykłe', 'dokładne'] },
   { id: 'grass', group: 'Szczegóły', label: 'Trawa', sub: 'Gęstość kępek na trawnikach wokół Ciebie.', cost: 'mały', v: [0, 0.5, 1, 1.5], name: ['wyłączona', 'rzadka', 'gęsta', 'bardzo gęsta'] },
   { id: 'trees', group: 'Szczegóły', label: 'Drzewa', sub: 'Jak daleko drzewa mają pełne korony.', cost: 'mały', v: [0, 1, 2], name: ['proste', 'średnie', 'pełne'] },
-  { id: 'detail', group: 'Szczegóły', label: 'Zasięg szczegółów', sub: 'Z jakiej odległości widać balkony, szyldy, ławki i dokładne auta.', cost: 'średni', v: [0.5, 0.75, 1, 1.4], name: ['mały', 'średni', 'duży', 'bardzo duży'] },
+  { id: 'detail', group: 'Szczegóły', label: 'Zasięg szczegółów', sub: 'Z jakiej odległości widać balkony, szyldy, ławki i dokładne auta. Od tego zależy też dokładność modeli szybkich aut.', cost: 'średni', v: [0.5, 0.75, 1, 1.4], name: ['mały', 'średni', 'duży', 'bardzo duży'] },
   { id: 'far', group: 'Szczegóły', label: 'Dalekie tło', sub: 'Miasto za granicą mapy, widoczne głównie z lotu i na końcu ulic.', cost: 'średni', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'people', group: 'Ruch', label: 'Ludzie', sub: 'Ilu pieszych chodzi po mieście. Nadmiarowi znikają dopiero poza kadrem.', cost: 'mały', v: [0.35, 0.65, 1], name: ['mało', 'średnio', 'dużo'] },
   { id: 'cars', group: 'Ruch', label: 'Auta w ruchu', sub: 'Ile aut jeździ po ulicach. Nadmiarowe odjeżdżają poza kadr.', cost: 'mały', v: [0.35, 0.65, 1], name: ['mało', 'średnio', 'dużo'] },
+  { id: 'wet', group: 'Klimat', label: 'Mokre ulice', sub: 'Jak po deszczu: kałuże odbijają budynki, światła i ludzi. Pod dachami jest sucho.', own: true, v: [0, 1], name: ['wyłączone', 'włączone'] },
+  { id: 'film', group: 'Klimat', label: 'Klisza filmowa', sub: 'Cieplejsze światła, chłodniejsze cienie i lekkie ziarno, jak na taśmie.', own: true, v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'fov', group: 'Ekran', label: 'Pole widzenia', sub: 'Większy kąt pokazuje więcej po bokach. Na desce dochodzi jeszcze efekt prędkości.', own: true, v: [55, 60, 65, 70, 75, 80, 85, 90, 95], name: (v) => `${v}°` },
   { id: 'limit', group: 'Ekran', label: 'Limit klatek', sub: 'Niższy limit mniej grzeje komputer i oszczędza baterię.', own: true, v: [30, 60, 120, 0], name: ['30', '60', '120', 'bez limitu'] },
   { id: 'counter', group: 'Ekran', label: 'Licznik klatek', sub: 'Klatki na sekundę i czas klatki w rogu ekranu.', own: true, v: [0, 1], name: ['ukryty', 'widoczny'] },
@@ -35,7 +37,7 @@ const SETS = {
   wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, skin: 1, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
   ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, skin: 1, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
 };
-const OWN = { fov: 70, limit: 0, counter: 0 };
+const OWN = { wet: 0, film: 0, fov: 70, limit: 0, counter: 0 };
 export const PRESETS = [
   { id: 'auto', name: 'Automatyczna', sub: 'Sama obniża i podnosi jakość, żeby gra szła płynnie.' },
   { id: 'niska', name: 'Niska', sub: 'Dla słabszych komputerów i pracy na baterii.' }, { id: 'srednia', name: 'Średnia', sub: 'Dobry obraz przy wyraźnie mniejszym obciążeniu.' },

@@ -3,48 +3,19 @@ import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial, ramp
 import { carCrew } from '../people/crew.js';
 import { sees } from './view.js';
 import { SPORT } from './szybkie.js';
+import { ready, modelCar } from './nadwozia.js';
+import { AUTA } from '../data/auta.js';
 
-// Samochody: osiem typów nadwozi, wspólnych dla aut zaparkowanych i jadących. Taksówka to nie typ, tylko flaga (`taxi`). Zarysy wymyślone, proporcje jak w prawdziwych klasach aut.
+// Samochody zaparkowane i jadące. Osobowe są z gotowych modeli (nadwozia.js, scripts/auta, docs/modele-aut.md), dwie furgonetki budujemy z przekrojów, dopóki nie ma dla nich modelu.
+// Taksówką bywa zwykłe auto z flagą `taxi` (kogut, pas) albo typ `taxi` z żółtym malowaniem.
 // prof: linia boczna [x, y] od dołu tyłu do dołu przodu; plan: połowa szerokości; belt: dolna krawędź okien.
 const { MATTE, GLOSS, PAINT, BODY, FAR, PLATE, DECAL } = MAT, INK = '#08090a', BLACK = [0.012, 0.012, 0.013], ALLOY = [0.62, 0.63, 0.65];
 const TYPES = {
-  hatch: { L: 4.05, W: 1.76, H: 1.5, yb: 0.19, r: 0.31, arch: 0.365, wheels: [-1.24, 1.32], tumble: 0.4,
-    prof: [[-1.93, 0.27], [-2.0, 0.37], [-2.02, 0.52], [-1.99, 0.72], [-1.93, 0.92], [-1.8, 1.14], [-1.64, 1.33], [-1.5, 1.425], [-1.1, 1.468], [-0.4, 1.48], [0.08, 1.45], [0.4, 1.365], [0.76, 1.165], [1.06, 0.995], [1.2, 0.95], [1.55, 0.89], [1.8, 0.80], [1.94, 0.69], [2.0, 0.54], [2.01, 0.4], [1.96, 0.27]],
-    plan: [[-2.02, 0.56], [-1.95, 0.74], [-1.75, 0.82], [-1.2, 0.866], [0, 0.875], [1.0, 0.87], [1.5, 0.845], [1.78, 0.78], [1.93, 0.66], [2.01, 0.46]], belt: [[-2, 0.95], [-1.3, 0.955], [0, 0.915], [1.0, 0.875], [1.6, 0.82], [2, 0.66]],
-    glass: { rear: -1.36, lean: 0.34, b: -0.12, c: -0.98, front: 0.98 }, doors: [1.0, -0.12, -0.98], cab: { front: 1.0, rear: -1.75, seats: [-0.02, -0.98, 1.16] },
-    head: [[0.42, 0.665], [0.5, 0.735], [0.72, 0.79], [0.80, 0.755], [0.77, 0.66], [0.6, 0.62]], tail: [[0.52, 0.93], [0.82, 1.0], [0.84, 0.78], [0.68, 0.72], [0.55, 0.77]], grille: [[0.44, 0.45], [0.54, 0.28]], slot: [0.655, 0.60, 0.40], back: [1.02, 1.385], hatch: true },
-  kombi: { L: 4.62, W: 1.8, H: 1.52, yb: 0.18, r: 0.325, arch: 0.38, wheels: [-1.33, 1.36], tumble: 0.42, rails: true,
-    prof: [[-2.22, 0.28], [-2.29, 0.38], [-2.3, 0.56], [-2.27, 0.77], [-2.2, 0.97], [-2.06, 1.2], [-1.92, 1.38], [-1.76, 1.45], [-1.0, 1.488], [-0.3, 1.49], [0.08, 1.46], [0.4, 1.375], [0.78, 1.16], [1.1, 0.985], [1.25, 0.94], [1.7, 0.885], [2.04, 0.79], [2.21, 0.68], [2.285, 0.53], [2.295, 0.39], [2.25, 0.27]],
-    plan: [[-2.3, 0.6], [-2.22, 0.77], [-2.0, 0.85], [-1.3, 0.892], [0, 0.898], [1.1, 0.892], [1.7, 0.865], [2.02, 0.79], [2.2, 0.66], [2.29, 0.46]], belt: [[-2.3, 0.97], [-1.4, 0.965], [0, 0.925], [1.1, 0.88], [1.8, 0.82], [2.28, 0.66]],
-    glass: { rear: -1.92, lean: 0.3, b: -0.14, c: -1.02, front: 1.02 }, doors: [1.04, -0.14, -1.02], cab: { front: 1.05, rear: -2.02, seats: [-0.02, -1.02, 1.15] },
-    head: [[0.40, 0.66], [0.46, 0.72], [0.74, 0.77], [0.82, 0.735], [0.78, 0.665], [0.6, 0.635]], tail: [[0.44, 0.92], [0.84, 0.975], [0.86, 0.80], [0.70, 0.765], [0.46, 0.81]], grille: [[0.5, 0.43], [0.62, 0.27]], slot: [0.695, 0.545, 0.38], back: [1.03, 1.4], hatch: true },
-  sedan: { L: 4.68, W: 1.83, H: 1.47, yb: 0.17, r: 0.33, arch: 0.385, wheels: [-1.37, 1.42], tumble: 0.44,
-    prof: [[-2.24, 0.28], [-2.31, 0.4], [-2.32, 0.6], [-2.3, 0.8], [-2.25, 0.96], [-2.16, 1.015], [-1.9, 1.03], [-1.68, 1.05], [-1.36, 1.195], [-1.0, 1.345], [-0.62, 1.425], [-0.12, 1.443], [0.2, 1.41], [0.5, 1.315], [0.86, 1.115], [1.15, 0.965], [1.3, 0.925], [1.76, 0.87], [2.08, 0.775], [2.24, 0.665], [2.315, 0.52], [2.32, 0.38], [2.27, 0.26]],
-    plan: [[-2.32, 0.58], [-2.24, 0.77], [-2.0, 0.855], [-1.35, 0.908], [0, 0.912], [1.15, 0.905], [1.76, 0.875], [2.06, 0.80], [2.23, 0.67], [2.32, 0.45]], belt: [[-2.3, 0.965], [-1.5, 0.965], [0, 0.915], [1.15, 0.865], [1.8, 0.81], [2.3, 0.64]],
-    glass: { rear: -1.5, lean: -0.55, b: -0.12, c: -0.98, front: 1.08 }, doors: [1.08, -0.12, -1.0], cab: { front: 1.1, rear: -1.55, seats: [0, -0.96, 1.12] },
-    head: [[0.43, 0.65], [0.50, 0.70], [0.78, 0.76], [0.84, 0.73], [0.80, 0.665], [0.62, 0.635]], tail: [[0.30, 0.86], [0.84, 0.955], [0.88, 0.84], [0.72, 0.775], [0.32, 0.80]], grille: [[0.52, 0.41], [0.66, 0.25]], slot: [0.68, 0.49, 0.36], back: [1.09, 1.385] },
-  suv: { L: 4.46, W: 1.86, H: 1.69, yb: 0.27, r: 0.355, arch: 0.42, wheels: [-1.33, 1.36], tumble: 0.34, clad: true, rails: true,
-    prof: [[-2.13, 0.36], [-2.2, 0.47], [-2.215, 0.66], [-2.18, 0.88], [-2.12, 1.07], [-1.98, 1.31], [-1.83, 1.52], [-1.62, 1.605], [-1.0, 1.65], [-0.3, 1.655], [0.1, 1.62], [0.42, 1.525], [0.78, 1.315], [1.06, 1.14], [1.2, 1.085], [1.6, 1.045], [1.95, 0.965], [2.11, 0.85], [2.195, 0.67], [2.215, 0.5], [2.16, 0.34]],
-    plan: [[-2.21, 0.64], [-2.13, 0.81], [-1.9, 0.885], [-1.3, 0.925], [0, 0.925], [1.0, 0.92], [1.6, 0.905], [1.94, 0.84], [2.11, 0.72], [2.21, 0.52]], belt: [[-2.2, 1.07], [-1.2, 1.075], [0, 1.03], [1, 0.995], [1.6, 0.95], [2.05, 0.82], [2.2, 0.75]],
-    glass: { rear: -1.72, lean: 0.4, b: -0.12, c: -0.98, front: 0.98 }, doors: [1.0, -0.12, -1.0], cab: { front: 1.0, rear: -1.95, seats: [-0.02, -0.98, 1.32] },
-    head: [[0.46, 0.80], [0.52, 0.86], [0.82, 0.92], [0.88, 0.88], [0.84, 0.81], [0.66, 0.785]], tail: [[0.46, 1.02], [0.87, 1.075], [0.90, 0.90], [0.74, 0.86], [0.48, 0.92]], grille: [[0.56, 0.47], [0.62, 0.34]], slot: [0.835, 0.60, 0.42], back: [1.14, 1.55], hatch: true },
   van: { L: 5.42, W: 2.02, H: 2.34, yb: 0.25, r: 0.345, arch: 0.405, wheels: [-1.66, 1.78], tumble: 0.085, edge: 0.11, ledge: 0.012, bowF: 0.16, bowR: 0.03, van: true,
     prof: [[-2.66, 0.38], [-2.7, 0.5], [-2.705, 1.2], [-2.69, 1.95], [-2.65, 2.2], [-2.52, 2.285], [-2.2, 2.305], [0, 2.315], [0.86, 2.27], [1.16, 2.16], [1.5, 1.87], [1.86, 1.5], [2.1, 1.265], [2.24, 1.18], [2.46, 1.1], [2.61, 0.95], [2.69, 0.7], [2.705, 0.5], [2.65, 0.33]],
     plan: [[-2.7, 0.92], [-2.62, 0.975], [-2.3, 1.0], [0, 1.005], [1.6, 0.995], [2.1, 0.95], [2.42, 0.85], [2.6, 0.7], [2.7, 0.48]], belt: [[-2.7, 1.22], [0.6, 1.2], [1.5, 1.13], [2.1, 1.04], [2.45, 0.93], [2.7, 0.8]],
     glass: { rear: 0.82, lean: 0, b: 0.82, c: 0.82, front: 1.98 }, doors: [2.02, 0.78, -0.55], cab: { front: 2.05, rear: 0.45, seats: [0.9, -8, 1.55] },
     head: [[0.56, 0.80], [0.62, 0.93], [0.82, 1.06], [0.90, 1.02], [0.86, 0.84], [0.74, 0.76]], tail: [[0.84, 1.5], [0.935, 1.5], [0.935, 0.98], [0.84, 0.98]], grille: [[0.58, 0.5], [0.66, 0.36]], slot: [0.80, 0.55, 0.52], back: [1.35, 1.95] },
-  // małe miejskie: krótka maska, wysoka kabina
-  mini: { L: 3.6, W: 1.63, H: 1.505, yb: 0.19, r: 0.295, arch: 0.35, wheels: [-1.12, 1.2], tumble: 0.36, duo: 1.0,
-    prof: [[-1.72, 0.27], [-1.78, 0.37], [-1.8, 0.54], [-1.775, 0.74], [-1.72, 0.94], [-1.62, 1.16], [-1.5, 1.35], [-1.36, 1.445], [-1.0, 1.49], [-0.4, 1.505], [0.05, 1.475], [0.36, 1.385], [0.72, 1.16], [0.98, 1.01], [1.1, 0.965], [1.4, 0.9], [1.62, 0.8], [1.74, 0.68], [1.79, 0.54], [1.8, 0.4], [1.75, 0.27]],
-    plan: [[-1.8, 0.54], [-1.73, 0.7], [-1.55, 0.775], [-1.05, 0.808], [0, 0.812], [0.9, 0.808], [1.32, 0.785], [1.58, 0.72], [1.72, 0.6], [1.8, 0.42]], belt: [[-1.8, 0.97], [-1.1, 0.975], [0, 0.935], [0.9, 0.9], [1.4, 0.84], [1.8, 0.66]],
-    glass: { rear: -1.26, lean: 0.3, b: -0.24, c: -0.98, front: 0.9 }, doors: [0.92, -0.24, -0.96], cab: { front: 0.92, rear: -1.6, seats: [-0.08, -0.92, 1.18] },
-    head: [[0.38, 0.67], [0.44, 0.76], [0.62, 0.80], [0.71, 0.76], [0.69, 0.67], [0.54, 0.63]], tail: [[0.5, 0.93], [0.73, 1.0], [0.76, 0.76], [0.64, 0.70], [0.52, 0.75]], grille: [[0.4, 0.45], [0.5, 0.28]], slot: [0.63, 0.59, 0.32], back: [1.04, 1.385], hatch: true },
-  // kompakt: najczęstsza klasa w mieście, niższy i dłuższy od miejskiego
-  kompakt: { L: 4.35, W: 1.79, H: 1.45, yb: 0.17, r: 0.32, arch: 0.375, wheels: [-1.3, 1.36], tumble: 0.43,
-    prof: [[-2.08, 0.27], [-2.15, 0.37], [-2.165, 0.54], [-2.14, 0.74], [-2.09, 0.93], [-1.97, 1.08], [-1.78, 1.25], [-1.58, 1.365], [-1.15, 1.415], [-0.4, 1.43], [0.08, 1.4], [0.42, 1.305], [0.82, 1.1], [1.12, 0.955], [1.26, 0.915], [1.66, 0.85], [1.94, 0.755], [2.09, 0.65], [2.16, 0.51], [2.17, 0.38], [2.12, 0.26]],
-    plan: [[-2.165, 0.57], [-2.09, 0.76], [-1.87, 0.84], [-1.28, 0.886], [0, 0.892], [1.05, 0.886], [1.6, 0.858], [1.9, 0.785], [2.07, 0.66], [2.17, 0.45]], belt: [[-2.15, 0.955], [-1.4, 0.955], [0, 0.905], [1.05, 0.86], [1.7, 0.8], [2.16, 0.64]],
-    glass: { rear: -1.52, lean: 0.42, b: -0.13, c: -1.0, front: 1.04 }, doors: [1.05, -0.13, -1.0], cab: { front: 1.06, rear: -1.85, seats: [-0.01, -1.0, 1.11] },
-    head: [[0.42, 0.635], [0.5, 0.685], [0.76, 0.745], [0.83, 0.715], [0.79, 0.65], [0.62, 0.62]], tail: [[0.44, 0.88], [0.84, 0.955], [0.865, 0.81], [0.7, 0.765], [0.46, 0.80]], grille: [[0.5, 0.42], [0.62, 0.26]], slot: [0.665, 0.53, 0.36], back: [1.0, 1.335], hatch: true },
   // mała furgonetka: kurierzy, serwisy, dostawy do lokali
   combo: { L: 4.44, W: 1.84, H: 1.83, yb: 0.21, r: 0.33, arch: 0.385, wheels: [-1.38, 1.38], tumble: 0.15, edge: 0.09, ledge: 0.015, bowF: 0.13, bowR: 0.03, van: true,
     prof: [[-2.16, 0.3], [-2.21, 0.42], [-2.215, 0.9], [-2.2, 1.4], [-2.15, 1.66], [-2.02, 1.76], [-1.7, 1.795], [-0.4, 1.815], [0.1, 1.78], [0.42, 1.68], [0.8, 1.42], [1.14, 1.17], [1.28, 1.1], [1.66, 1.03], [1.95, 0.93], [2.11, 0.8], [2.2, 0.62], [2.22, 0.44], [2.17, 0.3]],
@@ -52,28 +23,24 @@ const TYPES = {
     glass: { rear: -0.12, lean: 0, b: -0.12, c: -0.12, front: 1.06 }, doors: [1.08, -0.16, -1.12], cab: { front: 1.1, rear: -0.5, seats: [0, -8, 1.3] },
     head: [[0.46, 0.76], [0.52, 0.86], [0.74, 0.95], [0.83, 0.91], [0.79, 0.78], [0.66, 0.73]], tail: [[0.75, 1.42], [0.85, 1.42], [0.85, 0.92], [0.75, 0.92]], grille: [[0.52, 0.47], [0.6, 0.34]], slot: [0.77, 0.55, 0.42], back: [1.1, 1.55] },
 };
-// Proporcje aut osobowych: podstawa przedniej szyby cofnięta za koło, dłuższa i wyższa maska z pionowym przodem, wyższa linia okien, niższy dach, większe koła.
-// Fotele, długość i szerokość bez zmian.
-const lift = (H) => (y) => y + 0.04 * ramp(0.72, 0.9, y) - 0.07 * ramp(1, H, y);
-for (const id of ['hatch', 'kombi', 'sedan', 'suv', 'mini', 'kompakt']) { const S = TYPES[id], f = lift(S.H), e = S.L / 2, back = id === 'mini' ? 0.08 : id === 'suv' ? 0.12 : 0.15, a = S.glass.front;
-  S.prof = S.prof.map(([x, y]) => [y > 0.8 ? x - back * ramp(0, 0.5, x) * (1 - ramp(a + 0.1, e - 0.35, x)) : x, f(y) + (y > 0.6 ? 0.05 * ramp(a, a + 0.4, x) * (1 - ramp(e - 0.22, e - 0.03, x)) : 0)]);
-  S.glass.front -= back; S.doors[0] -= back; S.cab.front -= back; S.belt = S.belt.map(([x, y]) => [x, y + 0.055 * ramp(0.6, 0.85, y) + 0.03 * ramp(a, a + 0.4, x)]); S.back = [S.back[0] + 0.035, f(S.back[1])]; S.H = f(S.H); S.r += 0.02; S.arch += 0.014; S.scoop = 0.026; S.flare = 0.024;
-  S.side = [[0, 0.9], [0.1, 0.955], [0.3, 0.982], [0.55, 0.986], [0.69, 0.99], [0.755, 1.002], [0.80, 0.984], [0.9, 0.967], [1, 0.945]]; } // ostra krawędź pod oknami
-Object.assign(TYPES, SPORT); // trzy szybkie auta mają własne proporcje, bez poprawek powyżej
-const ROWS = [0, 0.05, 0.12, 0.2, 0.28, 0.36, 0.45, 0.55, 0.65, 0.71, 0.755, 0.79, 0.84, 0.92];
-TYPES.suv.duo = 1.12; for (const t of ['kompakt', 'kombi', 'sedan']) TYPES[t].cab_ = true; // cab_: bywa taksówką
-export const CAR_TYPES = ['mini', 'hatch', 'kompakt', 'kombi', 'sedan', 'suv', 'combo', 'van'];
+for (const id in AUTA) TYPES[id] = { ...AUTA[id], model: true };
+Object.assign(TYPES, SPORT);
+for (const t of ['octavia', 'passat', 'mazda']) TYPES[t].cab_ = true; // cab_: bywa taksówką
+export const CAR_TYPES = ['combo', 'van']; // typy budowane z przekrojów
 // Podobne nadwozia dzielą dalekie modele (typ, skala): powyżej 85 i 220 m różnica to ułamek piksela, a każda pula to osobne wywołanie rysowania.
-const SHARE = [{ mini: ['hatch', 0.9], kompakt: ['hatch', 1.05], combo: ['van', 0.82] }, { mini: ['hatch', 0.9], kompakt: ['hatch', 1.05], combo: ['van', 0.82], kombi: ['suv', 0.98] }];
-// Co jeździ i parkuje w centrum: dużo SUV-ów, kompaktów i miejskich, kombi co ósme. Udziały oszacowane.
-const SHAREOF = { suv: 27, kompakt: 21, hatch: 14, sedan: 13, kombi: 12, mini: 6, combo: 4, van: 3 };
-const CABBY = ['kompakt', 'kombi', 'sedan'], DECK = Object.entries(SHAREOF).flatMap(([t, n]) => Array(n).fill(t));
+const like = (to, ids) => ids.map((id) => [id, [to, TYPES[id].L / TYPES[to].L]]), CLASS = [...like('hatchback', ['compact', 'milano', 'maluch']), ...like('mazda', ['octavia', 'passat', 'logan', 'taxi', 'sedan', 'lada', 'coupe', 'mercedes']), ...like('suv', ['offroad', 'pickup', 'duster']), ...like('van', ['combo', 'ducato'])];
+const SHARE = [Object.fromEntries(CLASS), Object.fromEntries([...CLASS, ...like('mazda', ['wagon']), ...like('minivan', ['zuk'])])];
+// Co parkuje w centrum: najwięcej zwykłych aut, maluch, Łada i Żuk jako rzadkie smaczki. Udziały oszacowane.
+const SHAREOF = { suv: 14, octavia: 13, hatchback: 11, passat: 10, mazda: 9, wagon: 9, compact: 7, logan: 5, minivan: 4, milano: 4, combo: 4, sedan: 3, van: 3, offroad: 2, pickup: 1, coupe: 2, maluch: 3, lada: 1, zuk: 1, duster: 4, ducato: 2, mercedes: 4 };
+const CABBY = ['taxi', 'octavia', 'passat'], DECK = Object.entries(SHAREOF).flatMap(([t, n]) => Array(n).fill(t));
 // Barwy polskich ulic: biel, czerń, srebro i szarości, do tego granat, błękit, czerwień i kilka rzadszych.
 export const PAINTS = [['#eceded', 25], ['#17181a', 16], ['#6a6e72', 13], ['#b3b7ba', 14], ['#3b3f43', 5], ['#1f3354', 6], ['#8c1319', 6], ['#2f69a8', 4], ['#8a8577', 3], ['#5f7f97', 2], ['#46584a', 2], ['#b5461b', 2], ['#d9d3c3', 1], ['#c79a1c', 1]].flatMap(([c, n]) => Array(n).fill(new THREE.Color(c)));
+// Stare auta mają dawne lakiery, a taksówka swój żółty.
+const OWN = Object.fromEntries(Object.entries({ taxi: ['#e2b007'], maluch: ['#e4dcc4', '#b3261c', '#d3a32a', '#4d7a52', '#7ea3bd', '#c8541d', '#dfe0dc'], lada: ['#6d1420', '#d9cfb4', '#22385c', '#e4e2d8', '#4c6148'], ducato: ['#eceded', '#eceded', '#eceded', '#b3b7ba', '#7d1f22', '#23344f'], zuk: ['#3f86a8', '#d9d0b6', '#7f8f55', '#b0522c'] }).map(([t, l]) => [t, l.map((c) => new THREE.Color(c))]));
 const VANS = ['#eceded', '#eceded', '#eceded', '#eceded', '#b3b7ba', '#3b3f43', '#1f3354'].map((c) => new THREE.Color(c)), FIRM_PAINT = FIRMS.map((f) => new THREE.Color(f[4]));
 // Auto z liczby losowej: typ, lakier, numer, rozmiar w obrębie klasy, taksówka. Wspólne dla zaparkowanych i jadących (render.js).
 export function carLook(type, k, seed) {
-  if (TYPES[type].color) return { type, seed: 40, color: new THREE.Color(TYPES[type].color), size: 1 }; const van = TYPES[type].van, f = van ? firm(seed) : -1; return { type, seed, color: f >= 0 ? FIRM_PAINT[f] : van ? VANS[k % VANS.length] : PAINTS[k % PAINTS.length], size: type === 'suv' ? 0.95 + (seed % 7) * 0.016 : van ? 1 : 0.98 + (seed % 5) * 0.01 };
+  if (TYPES[type].color) return { type, seed: TYPES[type].seed, color: new THREE.Color(TYPES[type].color), size: 1 }; const van = TYPES[type].van, f = van ? firm(seed) : -1; return { type, seed, color: f >= 0 ? FIRM_PAINT[f] : (OWN[type] ?? (van ? VANS : PAINTS))[k % (OWN[type] ?? (van ? VANS : PAINTS)).length], size: 1 };
 }
 
 // ---------- rysunek nadwozia ----------
@@ -175,30 +142,14 @@ function wheel(x, r, z, s, front, spokes, near) { // z: zewnętrzna płaszczyzna
     g.setAttribute('position', new THREE.Float32BufferAttribute(q.flatMap((j) => p[j]), 3)); g.computeVertexNormals(); out.push(part(g, GLOSS, ALLOY, hub)); }
   return out;
 }
-// Koło szybkiego auta: niska opona, wklęsła felga z ramionami `arms` = [kąt u nasady, kąt przy obręczy, szerokość], nawiercana tarcza i zacisk. Zacisk nie kręci się z kołem.
-// Barwy felg dzielone przez 0,14, bo shader przyciemnia felgi według numeru auta, a szybkie auta mają stały numer (carLook).
-function sportWheel(x, r, z, s, front, W) {
-  const hub = [x, r, z - s * 0.1, front ? 2 : 1], R = r * W.rim, n = 40, FIN = W.matt ? MATTE : GLOSS, col = W.col.map((c) => (W.matt ? c : c / 0.14)), dark = col.map((c) => c * 0.45), out = [];
-  out.push(lathe([[R * 0.98, -0.23], [r * 0.95, -0.235], [r, -0.205], [r, -0.15], [r * 0.968, -0.147], [r * 0.968, -0.137], [r, -0.134], [r, -0.09], [r * 0.968, -0.087], [r * 0.968, -0.077], [r, -0.074], [r, -0.034], [r * 0.985, -0.012], [r * 0.96, 0.001], [r * 0.93, 0.006], [R * 1.03, 0.002], [R, -0.008]], n, x, r, z, s, MATTE, [0.02, 0.02, 0.021], hub));
-  out.push(lathe([[R, -0.008], [R * 0.985, -0.002], [R * 0.955, -0.006], [R * 0.94, -0.03], [R * 0.93, -0.19], [0, -0.195]], n, x, r, z, s, FIN, dark, hub), lathe([[r * 0.17, -0.055], [r * 0.15, -0.03], [r * 0.1, -0.026], [0, -0.026]], 18, x, r, z, s, FIN, col, hub));
-  out.push(lathe([[r * 0.6, -0.125], [r * 0.6, -0.105], [r * 0.3, -0.105], [r * 0.29, -0.09], [0, -0.09]], 32, x, r, z, s, MATTE, W.rust ? [0.16, 0.075, 0.035] : [0.3, 0.3, 0.31], hub)); // tarcza hamulcowa
-  if (!W.rust) for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.2832, q = r * (0.38 + 0.08 * (i % 3)); out.push(part(new THREE.CircleGeometry(0.0055, 6).rotateY(s > 0 ? 0 : Math.PI).translate(x + Math.cos(a) * q, r + Math.sin(a) * q, z - s * 0.1035), MATTE, [0.02, 0.02, 0.02], hub)); }
-  { const g = new THREE.CylinderGeometry(r * 0.64, r * 0.64, 0.06, 10, 1, false, 0, 1.0).rotateX(Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i), p.getY(i)) < 0.01) p.setXY(i, p.getX(i), p.getY(i)); const f = new THREE.RingGeometry(r * 0.36, r * 0.64, 12, 1, front ? 2.6 : -0.5, 1.05), b = f.clone().rotateY(Math.PI), k = new THREE.CylinderGeometry(r * 0.64, r * 0.64, 0.05, 12, 1, true, 0, 1.05).rotateX(Math.PI / 2); if (s < 0) f.rotateY(0); g.dispose(); k.dispose(); out.push(part((s > 0 ? f : new THREE.RingGeometry(r * 0.36, r * 0.64, 12, 1, front ? -0.5 : 2.6, 1.05).rotateY(Math.PI)).translate(x, r, z - s * 0.078), GLOSS, W.caliper)); b.dispose(); }
-  for (const [a0, a1, w] of W.arms) { // ramię: trzy przekroje po łuku w głąb felgi, płaskie lico i skośne boki
-    const rows = [[r * 0.13, 1.25, -0.036], [r * 0.34, 0.9, -0.05], [R * 0.72, 0.8, -0.036], [R * 0.96, 1.15, -0.006]].map(([q, k, d], i) => { const a = a0 + (a1 - a0) * (i / 3) ** 1.3, P = (u, dd) => [x + Math.cos(a) * q - Math.sin(a) * u, r + Math.sin(a) * q + Math.cos(a) * u, z + s * dd], e = w * k; return [P(e, d - 0.04), P(e * 0.7, d), P(-e * 0.7, d), P(-e, d - 0.04)]; }), pos = [];
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const A = rows[i][j], B = rows[i][j + 1], C = rows[i + 1][j + 1], D = rows[i + 1][j]; pos.push(...(s > 0 ? [A, B, C, A, C, D] : [A, C, B, A, D, C]).flat()); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); out.push(part(g, FIN, col, hub));
-  }
-  for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.2832 + 0.3, q = r * 0.115; out.push(part(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 6).rotateX(Math.PI / 2).translate(x + Math.cos(a) * q, r + Math.sin(a) * q, z - s * 0.024), FIN, dark, hub)); }
-  return out;
-}
 // Nic nie schodzi pod jezdnię, bo ziemia nie zasłania.
 function floor(g) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.max(0.01, p.getY(i))); return g; }
 function plate(x, y, dir) { const g = new THREE.PlaneGeometry(0.52, 0.114).rotateY((dir * Math.PI) / 2).translate(x, y, 0); return part(g, PLATE); }
 
 export function buildCar(id) {
+  if (TYPES[id].model) return modelCar(id, { id, ...TYPES[id] });
   const S = { id, ...TYPES[id] }, sh = new Shell(S), skin = paintSkin(S, sh), hub = (x) => sh.zAt(x, S.r + S.arch * 0.9);
-  const wheels = (near) => S.wheels.flatMap((x, i) => [1, -1].flatMap((s) => (near && S.rims ? sportWheel : wheel)(x, S.r, s * (hub(x) - (near ? 0.022 : 0.0)), s, i === 1, near && S.rims ? S.rims : S.spokes ?? { mini: 8, hatch: 5, kompakt: 5, kombi: 5, sedan: 10, suv: 5, van: 9, combo: 8 }[id], near)));
+  const wheels = (near) => S.wheels.flatMap((x, i) => [1, -1].flatMap((s) => wheel(x, S.r, s * (hub(x) - (near ? 0.022 : 0.0)), s, i === 1, { van: 9, combo: 8 }[id], near)));
   const under = (z = 0.82) => block(S.L - 0.5, 0.1, S.W * z, 0, S.yb + 0.03, 0, MATTE, BLACK), ONLY = [0, 0, 0, 5], sticker = (w, h, x, y, z, turn, set, hub) => part(new THREE.PlaneGeometry(w, h).rotateY(turn).translate(x, y, z), DECAL, [set, 0, 0], hub), dx = (S.doors[0] + S.doors[1]) / 2;
   // Kogut z napisem i numer boczny (tylko taksówki), napis firmy na skrzyni (tylko auta firmowe).
   const taxi = S.cab_ ? [block(0.14, 0.13, 0.52, -0.15, S.H + 0.03, 0, MAT.HEAD, [0.86, 0.62, 0.05], ONLY), ...[1, -1].map((q) => sticker(0.44, 0.11, -0.15 + q * 0.072, S.H + 0.035, 0, (q * Math.PI) / 2, 2, ONLY)), ...[1, -1].map((q) => sticker(0.34, 0.085, dx, 0.60, q * (sh.zAt(dx, 0.6) + 0.006), q > 0 ? 0 : Math.PI, 1, ONLY))] : [];
@@ -220,7 +171,7 @@ export function buildCar(id) {
   const pf = S.pf ? S.pf : S.van ? 0.62 : (S.slot[1] + S.grille[0][1]) / 2 + 0.01, pr = S.van ? S.H * 0.333 : S.hatch ? (S.clad ? 0.80 : 0.70) : 0.55;
   extra.push(plate(sh.endX(1, 0, pf) + 0.012, pf, 1), block(0.02, 0.13, 0.54, sh.endX(1, 0, pf) + 0.0, pf, 0, MATTE, BLACK), plate(sh.endX(-1, 0, pr) - 0.012, pr, -1), block(0.02, 0.13, 0.54, sh.endX(-1, 0, pr) - 0.0, pr, 0, MATTE, BLACK));
   if (!S.van) { const x = S.van || S.hatch ? -S.L * 0.33 : -0.85, y = sh.line.reduce((a, p) => (Math.abs(p[0] - x) < 0.02 ? Math.max(a, p[1]) : a), 0); extra.push(blob(0.09, 0.045, 0.016, x, y + 0.004, 0, PAINT)); }
-  const near = merge([sh.mesh(66, 11, 5, 7, BODY, S.van ? null : ROWS), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo, ...(S.more?.(sh, true) ?? [])]);
+  const near = merge([sh.mesh(66, 11, 5, 7, BODY, null), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo, ...(S.more?.(sh, true) ?? [])]);
   const mid = merge([sh.mesh(26, 5, 3, 4, FAR), ...wheels(false), under(), ...taxi, ...logo, ...(S.more?.(sh) ?? []), plate(sh.endX(1, 0, pf) + 0.02, pf, 1), plate(sh.endX(-1, 0, pr) - 0.02, pr, -1), ...[1, -1].map((s) => block(0.1, 0.12, 0.2, mx, my + 0.02, s * (mz + 0.13), S.van ? MATTE : PAINT, S.van ? BLACK : undefined))]);
   const far = merge([sh.mesh(12, 2, 2, 2, FAR), ...S.wheels.map((x) => block(S.r * 1.7, S.r * 1.5, S.W * 0.97, x, S.r * 0.78, 0, MATTE, BLACK))]);
   const dot = sh.mesh(10, 1, 1, 2, FAR); // kilkanaście pikseli: sam zarys, koła i szyby są na rysunku nadwozia
@@ -236,17 +187,18 @@ export class CarFleet {
   // `crew` (Crew) dostają auta w ruchu: z bliska widać w nich prawdziwe postacie za szybami.
   constructor(parent, crew = null) { this.group = parent; this.crew = crew; this.sets = {}; this.wide = {}; this.cars = []; this.at = [1e9, 0, 0]; this.detail = this.was = 1; /* mnożnik zasięgu poziomów szczegółów (opcje graficzne) */ this.under = contactPool(500); parent.add(this.under); }
   add(cars) { for (const c of cars) this.cars.push(c); this.dirty = true; }
-  // Tworzy pule dla brakujących typów, najwyżej jedną na wywołanie, żeby nie było przestoju.
+  // Tworzy pule dla brakujących typów, po kilka na wywołanie, żeby nie było przestoju.
   prepare() {
-    const need = {}, sum = [{}, {}]; for (const c of this.cars) need[c.type] = (need[c.type] || 0) + 1; let built = false;
+    const need = {}, sum = [{}, {}]; for (const c of this.cars) need[c.type] = (need[c.type] || 0) + 1; let built = 0;
     const mesh = (id, k, n) => { const M = carModel(id), m = pool(M.lods[k], this.crew && !k ? M.material.near : M.material, n, { colors: true }); m.onBeforeShadow = () => { m.seen = m.count; m.count = m.total ?? m.count; }; m.onAfterShadow = () => { m.count = m.seen; }; m.matrixAutoUpdate = false; this.group.add(m); return m; }, drop = (m) => { this.group.remove(m); m.dispose(); };
     for (const k of [0, 1]) for (const id in need) { const to = SHARE[k][id]?.[0] ?? id; sum[k][to] = (sum[k][to] || 0) + need[id]; }
+    for (const id in need) if (![id, ...[0, 1].map((k) => SHARE[k][id]?.[0] ?? id)].every(ready)) delete need[id]; // model z pliku jeszcze się pobiera
     for (const id in need) {
       // Pule 2 i 3 bywają wspólne dla kilku typów (SHARE), więc żyją osobno w this.wide i rosną według sumy aut; po podmianie odświeżają je wszystkie typy.
       const s = this.sets[id], wide = [0, 1].map((k) => { const to = SHARE[k][id]?.[0] ?? id; return { to, key: `${to}${k}`, n: sum[k][to], size: SHARE[k][id]?.[1] ?? 1 }; });
-      if (s && s.n >= need[id] && wide.every((w) => this.wide[w.key]?.n >= w.n)) continue; const miss = [id, ...wide.map((w) => w.to)].filter((t) => !cache[t]); if (miss.length) { if (built) continue; built = true; carModel(miss[0]); if (miss.some((t) => !cache[t])) continue; }
-      const M = carModel(id); if (!s || s.n < need[id]) { if (s) s.m.slice(0, 2).forEach(drop); const n = Math.ceil(need[id] * 1.3) + 4; this.sets[id] = { n, m: [mesh(id, 0, n), mesh(id, 1, n)], scale: [1, 1, wide[0].size, wide[1].size] };
-        if (this.crew) { if (s?.glass) this.group.remove(s.glass); this.group.add((this.sets[id].glass = glaze(this.sets[id].m[0], M.material.glass))); for (const c of this.cars) if (c.type === id) c.crew = this.crew.list('car', c.seed, () => carCrew(c.seed, M.S.cab.seats)); } }
+      if (s && s.v === cache[id]?.v && s.n >= need[id] && wide.every((w) => this.wide[w.key]?.n >= w.n)) continue; const miss = [id, ...wide.map((w) => w.to)].filter((t) => !cache[t]); if (miss.length) { if (built > 2) continue; for (const t of miss) { carModel(t); built += TYPES[t].model ? 1 : 3; } }
+      const M = carModel(id); if (!s || s.v !== M.v || s.n < need[id]) { if (s) { s.m.slice(0, 2).forEach(drop); if (s.v !== M.v) s.m[0].geometry.dispose(); } /* v: wersja modelu z bliska, zmienia się z ustawieniem grafiki */ const n = Math.ceil(need[id] * 1.3) + 4; this.sets[id] = { n, v: M.v, m: [mesh(id, 0, n), mesh(id, 1, n)], scale: [1, 1, wide[0].size, wide[1].size] };
+        if (this.crew) { if (s?.glass) this.group.remove(s.glass); this.group.add((this.sets[id].glass = glaze(this.sets[id].m[0], M.material.glass))); for (const c of this.cars) if (c.type === id) c.crew = this.crew.list('car', c.seed, () => carCrew(c.seed, M.S.cab.seats, M.S.cab.small)); } }
       wide.forEach((w, k) => { const old = this.wide[w.key]; if (old?.n >= w.n) return; if (old) drop(old.m); const n = Math.ceil(w.n * 1.3) + 4; this.wide[w.key] = { n, m: mesh(w.to, k + 2, n) }; });
       for (const t in this.sets) for (const k of [0, 1]) this.sets[t].m[k + 2] = this.wide[`${SHARE[k][t]?.[0] ?? t}${k}`]?.m ?? this.sets[t].m[1];
     }
@@ -266,7 +218,7 @@ export class CarFleet {
   // Dla aut stojących: przelicza dopiero po ruchu gracza albo dołożeniu kafla. Zwraca true, gdy coś się zmieniło.
   // Po samym obrocie kamery (turned) zmienia się tylko kolejność w pulach, nie skład, więc cienie zostają.
   update(x, y, z, turned = false) {
-    if (this.detail !== this.was) { this.was = this.detail; this.dirty = true; } const wait = this.cars.some((c) => !this.sets[c.type]), moved = this.dirty || wait || Math.hypot(x - this.at[0], y - this.at[1], z - this.at[2]) >= 4; if (!moved && !turned) return false;
+    if (this.detail !== this.was) { this.was = this.detail; this.dirty = true; } const wait = this.cars.some((c) => (this.sets[c.type] ? this.sets[c.type].v !== cache[c.type]?.v : ready(c.type))), moved = this.dirty || wait || Math.hypot(x - this.at[0], y - this.at[1], z - this.at[2]) >= 4; if (!moved && !turned) return false;
     if (moved) { this.at = [x, y, z]; this.dirty = false; this.group.userData.stamp = (this.group.userData.stamp ?? 0) + 1; } this.refresh(...this.at); return moved;
   }
 }
@@ -275,8 +227,8 @@ export const parkedCars = new CarFleet(new THREE.Group()); parkedCars.group.name
 // Drzewo stojące w obrysie odsuwa auto wzdłuż miejsca albo zmienia je na najkrótsze (trees: x, z w centymetrach, jak w kaflu).
 export function parkCars(list, trees = []) {
   parkedCars.add(list.map(([x, z, a]) => {
-    const h = Math.abs(Math.round(x * 7.3 + z * 13.1)), k = (h * 2654435761) >>> 0, ca = Math.cos(a), sa = Math.sin(a); const taxi = (k >>> 8) % 19 === 18; let type = taxi ? CABBY[(k >>> 17) % 3] : DECK[Math.floor((k >>> 8) / 19) % DECK.length]; // ten sam warunek ma postój przy dworcu (dworzec-hala.js)
-    for (let i = 0; i < trees.length; i += 2) { const dx = trees[i] / 100 - x, dz = trees[i + 1] / 100 - z; if (Math.abs(dx) > 4 || Math.abs(dz) > 4) continue; const u = dx * ca + dz * sa, v = Math.abs(dz * ca - dx * sa); if (v > 1.3) continue; let need = TYPES[type].L / 2 + 0.4 - Math.abs(u); if (need > 0.5) { type = 'mini'; need = TYPES.mini.L / 2 + 0.4 - Math.abs(u); } if (need > 0) { const m = -Math.sign(u) * Math.min(need, 0.8); x += ca * m; z += sa * m; } }
+    const h = Math.abs(Math.round(x * 7.3 + z * 13.1)), k = (h * 2654435761) >>> 0, ca = Math.cos(a), sa = Math.sin(a); const taxi = (k >>> 8) % 19 === 18; let type = taxi ? CABBY[(k >>> 17) % CABBY.length] : DECK[Math.floor((k >>> 8) / 19) % DECK.length]; // ten sam warunek ma postój przy dworcu (dworzec-hala.js)
+    for (let i = 0; i < trees.length; i += 2) { const dx = trees[i] / 100 - x, dz = trees[i + 1] / 100 - z; if (Math.abs(dx) > 4 || Math.abs(dz) > 4) continue; const u = dx * ca + dz * sa, v = Math.abs(dz * ca - dx * sa); if (v > 1.3) continue; let need = TYPES[type].L / 2 + 0.4 - Math.abs(u); if (need > 0.5) { type = 'compact'; need = TYPES.compact.L / 2 + 0.4 - Math.abs(u); } if (need > 0) { const m = -Math.sign(u) * Math.min(need, 0.8); x += ca * m; z += sa * m; } }
     return { x, z, a, ...carLook(type, k >>> 13, (k >>> 5) % 1024), taxi: taxi && !!TYPES[type].cab_, steer: ((k >>> 20) % 9) < 2 ? 0.35 : 0 };
   }));
 }

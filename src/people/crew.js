@@ -18,9 +18,9 @@ const SIT = 78, sitter = (h) => Math.floor(h * SIT), stander = (h) => SIT + Math
 
 // ---------- kto gdzie siedzi ----------
 // Auto: 0 kierowca, 1 pasażer z przodu, 2 i 3 z tyłu. seats = [x przedniego oparcia, x tylnego, wysokość zagłówka] jak w vehicle.js.
-export function carCrew(seed, seats) {
-  const y = seats[2] - 0.62, out = [{ slot: 0, x: seats[0] + 0.17, y, z: -0.36, clip: 'drive', who: sitter(hash(seed, 1)) }], back = seats[1] > -4;
-  if (hash(seed, 2) < 0.36) out.push({ slot: 1, x: seats[0] + 0.17, y, z: 0.36, clip: hash(seed, 3) < 0.35 ? 'carPhone' : 'carSit', who: sitter(hash(seed, 4)) });
+export function carCrew(seed, seats, small = 1) { // small: skala postaci w bardzo niskich autach, bo nasz ruch „drive” nie zna półleżącej pozycji
+  const y = seats[2] - 0.62, out = [{ slot: 0, x: seats[0] + 0.17, y, z: -0.36, clip: 'drive', small, who: sitter(hash(seed, 1)) }], back = seats[1] > -4;
+  if (hash(seed, 2) < 0.36) out.push({ slot: 1, x: seats[0] + 0.17, y, z: 0.36, clip: hash(seed, 3) < 0.35 ? 'carPhone' : 'carSit', small, who: sitter(hash(seed, 4)) });
   for (const k of [2, 3]) if (back && hash(seed, 3 + k) < 0.13) out.push({ slot: k, x: seats[1] + 0.17, y, z: k === 2 ? -0.36 : 0.36, clip: hash(seed, 7 + k) < 0.5 ? 'carPhone' : 'carSit', who: sitter(hash(seed, 9 + k)) });
   return out;
 }
@@ -68,7 +68,7 @@ export class Crew {
   seat(list, x, z, a, steer, inside, up = 0, tilt = 0) {
     const c = Math.cos(a), s = Math.sin(a), t = worldUniforms.uTime.value;
     for (const p of list.shown ?? list) {
-      if (p.hold) continue; if (this.n >= this.actors.length) return; const o = this.actors[this.n++], G = p.guest, P = G?.who ?? wardrobe()[p.who], T = Math.min(1.08, P.tall); o.live = true; o.row = G ? G.row : this.look(p.who); o.mix = 0; o.woman = P.woman; o.tall = T; o.inside = inside; o.grip = p.clip === 'drive' ? 4 : p.clip === 'pole' || p.clip === 'strap' ? 8 : 0;
+      if (p.hold) continue; if (this.n >= this.actors.length) return; const o = this.actors[this.n++], G = p.guest, P = G?.who ?? wardrobe()[p.who], T = Math.min(1.08, P.tall) * (p.small ?? 1); o.live = true; o.row = G ? G.row : this.look(p.who); o.mix = 0; o.woman = P.woman; o.tall = T; o.inside = inside; o.grip = p.clip === 'drive' ? 4 : p.clip === 'pole' || p.clip === 'strap' ? 8 : 0;
       o.x = x + p.x * c - p.z * s; o.z = z + p.x * s + p.z * c; o.ang = a + (p.ang ?? 0); o.y = p.clip === 'drive' || p.clip.startsWith('car') ? p.y - 0.54 * T : p.y + (p.clip.startsWith('sit') ? 0.45 * (1 - T) : 0); if (up) o.y += up + p.x * Math.sin(tilt);
       o.rowA = p.clip === 'drive' ? rowOf('drive', 0.5 + 0.45 * Math.max(-1, Math.min(1, steer * 2))) : rowOf(p.clip, t / CLIPS[p.clip].dur + p.who * 0.37 + p.x);
       if (p.fresh) { p.fresh = false; p.since = t; } if (p.since) { const k = (t - p.since) / 0.7; if (k >= 1) p.since = null; else { const e = 1 - k * k * (3 - 2 * k); o.rowB = rowOf('idle', t / CLIPS.idle.dur); o.mix = e; if (p.clip.startsWith('sit')) o.y -= 0.4 * e; } } // siada albo chwyta poręcz

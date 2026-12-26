@@ -1,0 +1,23 @@
+{
+  "maluch": { "size": [1024, 512], "sign": ["K", "KWIAT 126p"], "at": [0, 384], "fields": { "Fiat_126P_Rim": { "tex": 29, "box": [512, 0, 512, 512], "gloss": 0.5 }, "Fiat_126P_Brake_Lights": { "tex": 22, "box": [0, 0, 256, 256], "gloss": 1 } } },
+  "lada": { "size": [1024, 512], "sign": ["Ł", "ŁATA 2107"], "at": [0, 384], "fields": { "Wheel": { "tex": 0, "box": [512, 0, 512, 512], "gloss": 0.4 } } },
+  "octavia": { "size": [512, 128], "sign": ["S", "SZKODA", true], "at": [0, 0], "fields": {} },
+  "passat": { "size": [512, 128], "sign": ["WV", "PASAT"], "at": [0, 0], "fields": {} },
+  "mazda": { "size": [1536, 1024], "sign": ["G", "GWIAZDA 6"], "at": [1024, 0], "fields": { "Scene_-_Root": { "tex": 0, "box": [0, 0, 1024, 1024], "white": true, "cover": [[226, 98, 264, 120]] } } },
+  "logan": { "size": [1536, 1024], "sign": ["D", "DACZA"], "at": [1024, 0], "fields": { "exterior": { "tex": 0, "box": [0, 0, 1024, 1024], "paint": [0, 64, 112], "normal": 2, "cover": [[974, 375, 998, 456], [740, 130, 768, 212], [270, 272, 300, 304], [258, 318, 284, 350], [932, 928, 954, 952]] } } },
+  "taxi": { "size": [1536, 1024], "sign": ["D", "DACZA"], "at": [1024, 896], "fields": { "body": { "tex": 0, "box": [0, 0, 1024, 1024], "normal": 2, "paint": [218, 190, 28] }, "parts": { "tex": 12, "box": [1024, 0, 384, 384], "gloss": 0.3 }, "material_2": { "tex": 6, "box": [1024, 384, 384, 384], "gloss": 0.4 }, "taxiSign": { "tex": 21, "box": [1408, 0, 128, 128], "gloss": 0.5 } } },
+  "milano": { "size": [1536, 1024], "sign": ["P", "PUNKT"], "at": [1024, 0], "fields": { "UCB_Lights_and_Glass": { "tex": 7, "box": [0, 0, 1024, 1024], "gloss": 1 }, "RB1c_Tire_1k": { "tex": 8, "box": [1024, 512, 512, 512], "gloss": 0.5 }, "UCB_BOTTOM": { "tex": 0, "box": [1024, 128, 384, 384], "gloss": 0.1 } } },
+  "zuk": { "size": [1024, 1152], "sign": ["Ż", "ŻUCZEK"], "at": [0, 1024], "fields": { "material": { "tex": 0, "box": [0, 0, 1024, 1024], "paint": [64, 130, 165], "keep": 0.35, "normal": 3, "cover": [[100, 595, 210, 645], [20, 470, 160, 520], [575, 595, 645, 635], [272, 385, 296, 455], [350, 558, 374, 602]] } } },
+  "compact": { "pack": ["Body", 4, "Optics", "Wheel", 2], "paint": [0, 220, 250], "hue": 40 },
+  "coupe": { "pack": ["Body_0", 7, "Optics_0", "Wheel_0", 9], "paint": [0, 72, 240] },
+  "hatchback": { "pack": ["Body_1", 11, "Optics_1", "Wheek", 13], "paint": [250, 245, 0] },
+  "minivan": { "pack": ["Body_2", 17, "Optics_2", "Wheel_1", 15], "paint": [100, 0, 0] },
+  "offroad": { "pack": ["Body_3", 21, "Optics_3", "Wheel_2", 19], "paint": [42, 58, 0] },
+  "pickup": { "pack": ["Body_4", 25, "Optics_4", "Wheel_3", 23], "paint": [0, 105, 45] },
+  "sedan": { "pack": ["Body_5", 27, "Optics_5", "Wheel_4", 29], "paint": [160, 145, 45] },
+  "suv": { "pack": ["Body_7", 35, "Optics_7", "Wheel_6", 23], "paint": [36, 36, 36], "grey": true },
+  "wagon": { "pack": ["Body_8", 37, "Optics_8", "Wheel_7", 29], "paint": [95, 160, 170] },
+  "duster": { "size": [1536, 1024], "sign": ["D", "DUSTEK"], "at": [1024, 0], "fields": { "material": { "tex": 0, "box": [0, 0, 1024, 1024], "paint": [209, 127, 43], "normal": 2, "cover": [[50, 594, 78, 748], [74, 650, 102, 690], [1000, 306, 1024, 398], [348, 806, 381, 845], [662, 854, 694, 893], [963, 612, 996, 654], [247, 892, 262, 907]] } } },
+  "ducato": { "size": [512, 128], "sign": ["F", "DUKATO"], "at": [0, 0], "fields": {} },
+  "mercedes": {"size": [1024, 512], "sign": ["M", "MERCYŚ"], "at": [512, 256], "fields": {"mat_lights": {"tex": 13, "box": [0, 0, 512, 512], "normal": 16, "gloss": 1}, "mat_wheels": {"tex": 34, "box": [512, 0, 256, 256], "gloss": 0.6}, "mat_lights_glass": {"tex": 28, "box": [768, 0, 256, 256], "gloss": 1}}}
+}

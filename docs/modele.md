@@ -16,3 +16,12 @@ Meble uliczne z Poly Haven, licencja CC0 (podanie autora nie jest wymagane, poda
 - `src/world/gotowe.js` podmienia geometrię w miejscu po pobraniu plików. Bez nich i w testach zostają proste modele.
 - Kolizje, rozmieszczenie i wysokość siedzisk są bez zmian.
 - Nowy model: wpis w `CELLS` (oba skrypty) i `MODELS`, potem `readyModel()` i `readyLod()` tam, gdzie jest rysowany.
+
+## Elementy elewacji
+
+Robi je `scripts/modele/elewacja.mjs <folder z GLB>` → `public/modele/elewacja.dat`, a podmienia `readyWall()` w `gotowe.js`: na wysokiej i ultra, do 45 m razy zasięg szczegółów. Na niskiej, średniej i z daleka stoi nasz prosty model. Nowy element: wpis w `MODELS` skryptu i w `NEAR` tam, gdzie jest rysowany.
+
+| W grze | Model | Autor | Licencja | Zmiany |
+|---|---|---|---|---|
+| kuta balustrada balkonów kamienic | [Metal Railing Modular](https://sketchfab.com/3d-models/metal-railing-modular-2048px2-fe569b1c83ba4daab50787c9e4bb181f) | Mark Peters | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 14 tys. trójkątów na 804 (ultra) i 452 (wysoka) razem z bokami, bez tekstur |
+| kamienne tralki balkonów MDM | [Balustrade Balcony](https://sketchfab.com/3d-models/balustrade-balcony-83bf8e57aba441de9f2a9ef7442db59d) | Esther3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jedna tralka, z 1080 trójkątów na 120 (ultra) i 48 (wysoka), bez tekstur |

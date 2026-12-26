@@ -44,5 +44,10 @@ for (const [hz, limit] of [[60, 30], [60, 60], [120, 60], [120, 30], [144, 60], 
     if (out) faults.push(`${out} trójkątów poza siatką`); if (zero) faults.push(`${zero} zerowych normalnych`); g.computeBoundingSphere(); if (!(g.boundingSphere.radius > 0.05)) faults.push('zły promień'); if (faults.length) ok(`siatka ${name}: ${faults.join(', ')}`, false); };
   const walk = (name, v) => { if (v?.isBufferGeometry) check(name, v); else if (v && typeof v === 'object' && !v.isMaterial && !v.isTexture) for (const k in v) walk(`${name}.${k}`, v[k]); };
   for (const id of CAR_TYPES) walk(id, carModel(id).lods); for (const k of ['buildBus', 'buildSolo', 'buildTram', 'buildSwing', 'buildOld', 'buildBikes']) walk(k, M[k]());
-  ok(`modele pojazdów: ${count} siatek, w rysunkach ${wild} złych liczb`, count >= 40 && wild === 0); }
+  ok(`modele pojazdów: ${count} siatek, w rysunkach ${wild} złych liczb`, count >= 18 && wild === 0);
+  // Auta z plików: te same warunki, do tego rosnąca dokładność wersji (niska, średnia, wysoka, ultra) i tani daleki plan.
+  const { readFileSync } = await import('node:fs'), { gunzipSync } = await import('node:zlib'), { unpack } = await import('../src/world/nadwozia.js'), { AUTA } = await import('../src/data/auta.js'), was = count, heavy = [];
+  const read = (n) => { const l = unpack(new Uint8Array(gunzipSync(readFileSync(new URL(`../public/modele/auta/${n}.dat`, import.meta.url))))).lods; walk(n, l); return l.map((g) => g.index.count / 3); };
+  for (const id of [...Object.keys(AUTA), 'bawaria', 'gruchot', 'ferrati']) { const [mid, far, dot] = read(id), near = [0, 1, 2, 3].map((k) => read(`${id}-${k}`)[0]); if (near.some((n, k) => k && n < 0.9 * near[k - 1]) || far > mid || dot > far || (AUTA[id] && (near[0] > 11000 || near[2] > 31000 || mid > 5500 || far > 900 || dot > 300))) heavy.push(`${id} ${near.join('/')} ${mid}/${far}/${dot}`); }
+  ok(`auta z plików: ${count - was} siatek${heavy.length ? `, za ciężkie lub nie po kolei: ${heavy.join(', ')}` : ''}`, count - was >= 140 && !heavy.length); }
 console.log(bad ? `Błędy: ${bad}` : 'Ustawienia grafiki: wszystko w porządku'); process.exit(bad ? 1 : 0);

@@ -5,16 +5,16 @@ import { carBodies } from './traffic.js'; // używane dopiero w trakcie gry, wi�
 
 // top: prędkość na czerwonym polu w kolejnych biegach (m/s); red i idle: obroty; cut: przerwa na zmianę biegu; pops: ile strzałów po zdjęciu gazu.
 export const FAST = {
-  gruchot: { length: 4.43, width: 1.72, base: 2.7, vmax: 26, accel: 4.2, top: [12, 20, 29, 39], red: 6400, idle: 850, cut: 0.32, pops: 5 },
-  bawaria: { length: 4.8, width: 1.95, base: 2.86, vmax: 32, accel: 7, top: [14, 22, 31, 41, 52], red: 7200, idle: 900, cut: 0.1, pops: 4 },
-  ferrati: { length: 4.55, width: 1.96, base: 2.65, vmax: 35, accel: 8, top: [15, 23, 32, 42, 54], red: 8800, idle: 1100, cut: 0.07, pops: 2 },
+  gruchot: { length: 4.36, width: 1.74, base: 2.59, vmax: 26, accel: 4.2, top: [12, 20, 29, 39], red: 6400, idle: 850, cut: 0.32, pops: 5 },
+  bawaria: { length: 4.47, width: 1.86, base: 2.7, vmax: 32, accel: 7, top: [14, 22, 31, 41, 52], red: 7200, idle: 900, cut: 0.1, pops: 4 },
+  ferrati: { length: 4.49, width: 1.96, base: 2.89, vmax: 35, accel: 8, top: [15, 23, 32, 42, 54], red: 8800, idle: 1100, cut: 0.07, pops: 2 },
 };
 export const FAST_IDS = Object.keys(FAST);
 export const FAST_KINDS = FAST_IDS.map((id) => ({ id, ...FAST[id], fast: true }));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 export class Szybkie {
-  constructor(sim, cars) { this.sim = sim; this.cars = cars; this.all = sim.cars.filter((c) => !c.kind.fast).map((c) => c.id); this.close = []; this.on = null; this.wait = 120 + Math.random() * 60; this.only = 0; this.last = -1; this.engine = { rpm: 0, gear: 0, gas: 0, cut: 0, pop: 0, left: 0, seq: 0 }; }
+  constructor(sim, cars) { this.sim = sim; this.cars = cars; this.all = sim.cars.filter((c) => !c.kind.fast).map((c) => c.id); this.close = []; this.on = null; this.wait = 120 + Math.random() * 60; this.can = () => true; /* czy model auta jest już wczytany */ this.only = 0; this.last = -1; this.engine = { rpm: 0, gear: 0, gas: 0, cut: 0, pop: 0, left: 0, seq: 0 }; }
   // ?szybkie=1|2|3: przejazd wybranego auta po 5 s i potem co kilkanaście sekund.
   test(n) { this.only = clamp(Math.round(n), 1, 3); this.wait = 5; }
   // Najbardziej prosty dalszy ciąg ulicy, najlepiej też głównej.
@@ -32,7 +32,7 @@ export class Szybkie {
       if (S.seen(q.x, q.z) || S.seen(q.x - Math.cos(q.ang) * 6, q.z - Math.sin(q.ang) * 6)) continue; best.push({ e, s, at: w.at, k: w.miss + Math.abs(w.at - 230) * 0.25 });
     }
     best.sort((a, b) => a.k - b.k); this.tries = (this.tries ?? 0) + 1; const wave = best.filter((b) => this.green(b.e, b.s, b.at + 90)); if (!wave.length && this.tries < (this.only ? 8 : 40)) return false; // czeka na zielone, najdłużej minutę
-    let i = this.only ? this.only - 1 : Math.floor(Math.random() * 3); if (!this.only && i === this.last) i = (i + 1) % 3; const c = this.cars[i];
+    let i = this.only ? this.only - 1 : Math.floor(Math.random() * 3); if (!this.only && i === this.last) i = (i + 1) % 3; const c = this.cars[i]; if (!this.can(FAST_IDS[i])) return false;
     for (const b of (wave.length ? wave : best).slice(0, 24)) for (let n = 0; n < 2; n++) if (S.putCar(c, b.e, b.s / b.e.length)) { const w = (c.shift = this.lean(c.edge, c.lane)), sx = -Math.sin(c.ang) * w, sz = Math.cos(c.ang) * w; c.fx += sx; c.fz += sz; c.rx += sx; c.rz += sz; if (S.seen(c.fx, c.fz) || S.seen(c.fx - Math.cos(c.ang) * c.kind.length, c.fz - Math.sin(c.ang) * c.kind.length)) { S.park(c); continue; } /* pas leży obok środka jezdni, więc sprawdzam jeszcze raz */ c.v = Math.min(18, Math.max(3, S.gap(c)[0] * 0.45)); this.on = c; this.last = i; this.tries = 0; this.age = 0; this.calm = 0; Object.assign(this.engine, { gear: 1, gas: 1, cut: 0, left: 0 }); return true; }
     return false;
   }
