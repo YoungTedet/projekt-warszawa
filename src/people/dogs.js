@@ -55,7 +55,7 @@ export class Dogs {
     if (!d.home && e) { const park = d.bold < 0.55 && !close && !e.kerb && !h.next?.kerb && PARKS.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r); if (park && !d.loose && d.t < 0) d.loose = true; else if (!park && d.loose) { d.want = 'come'; if (Math.hypot(d.x - h.x, d.z - h.z) < 0.95) d.loose = false; } if (d.loose && park && d.want === 'come' && Math.hypot(d.x - h.x, d.z - h.z) < 2.5) d.want = 'go'; }
     if (d.loose) return this.play(d, h, rnd);
     const D = Math.hypot(d.x - h.x, d.z - h.z), c = Math.cos(h.ang), s = Math.sin(h.ang), snag = this.snag(h, h.x + c * 0.55, h.z + s * 0.55, d.x, d.z) || this.snag(h, h.x, h.z, d.x, d.z);
-    if (d.want === 'come' && d.stuck > 4) { d.stuck = 0; d.pass = 25; d.want = 'go'; d.near = 2.5; h.lost = 6; } if (d.pass > 0) { d.pass--; return; } // smycz owinięta: pan zawraca, aż się odplącze
+    if (d.want === 'come' && d.stuck > 2) { d.stuck = 0; d.pass = 25; d.want = 'go'; d.near = 2.5; h.lost = 6; } if (d.pass > 0) { d.pass--; return; } // smycz owinięta: pan zawraca, aż się odplącze
     if (snag && d.want !== 'come') { d.want = 'come'; d.t = 4; } if (d.want === 'come') { if (D < 0.8 || (!snag && d.t < 2.6)) { d.want = 'go'; d.near = 1.6; d.t = 2 + rnd() * 3; } return; }
     if (d.near > 0) { if (d.want !== 'go') { d.want = 'go'; d.t = 1; } if (!walking) d.want = D < 1.1 && d.t < 0 ? (d.bold < 0.7 ? 'sit' : 'stand') : 'go'; return; }
     if (!walking) { // pan stoi: pies po chwili siada, kładzie się albo obwąchuje okolicę

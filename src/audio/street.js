@@ -6,6 +6,7 @@ import { FRAME as LESSI, SIZE as LESSI_SIZE } from '../landmarks/lessi.js';
 // Dźwięki ulicy w miejscach, które naprawdę są w grze: drzwi autobusów i tramwajów, sygnalizatory, klakson, dzwonek roweru, budka z kebabem, fontanny,
 // ogródki, gołębie, wiatr. Wywołanie co 0,1 s z Sound.world(); przepisy w recipes.js.
 const rnd = Math.random, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), left = (v) => (v.kind ? v.dwell : v.wait);
+const BUDOWA = [99.5, -144]; // środek ogrodzenia budowy (SITE w landmarks/muzeum-sztuki.js)
 const GRILL = (() => { const a = (LESSI.angle * Math.PI) / 180, [u0, u1] = LESSI_SIZE.win, u = (u0 + u1) / 2, v = LESSI_SIZE.v; return [LESSI.x + u * Math.cos(a) - v * Math.sin(a), LESSI.z + u * Math.sin(a) + v * Math.cos(a)]; })();
 
 // Tło miasta: siła i barwa dalekiego szumu. near: ruch obok (0–1), green: drzewa, high: wysokość gracza, deep: pod ziemią.
@@ -22,8 +23,8 @@ export class Spot {
 
 export class Street {
   constructor(snd) {
-    this.snd = snd; this.bank = snd.bank; const { miasto, ludzie } = snd.bus; this.stops = new Map(); this.ticks = new Map(); this.hornAt = 4 + rnd() * 8; this.farAt = 6 + rnd() * 10; this.sirenAt = 40 + rnd() * 80; this.ringAt = 12 + rnd() * 20; this.rung = new Map(); this.t = 0;
-    this.grill = new Spot(snd, 'skwierczenie', ludzie); this.water = new Spot(snd, 'woda', miasto); this.leaves = new Spot(snd, 'liscie', miasto); this.birds = new Spot(snd, 'wroble', miasto); this.bed = new Spot(snd, 'ulica', miasto); this.wind = new Spot(snd, 'wiatr', miasto); this.tyres = [0, 1].map(() => ({ b: null, spot: new Spot(snd, 'opony', miasto) }));
+    this.snd = snd; this.bank = snd.bank; const { miasto, ludzie } = snd.bus; this.stops = new Map(); this.ticks = new Map(); this.hornAt = 4 + rnd() * 8; this.farAt = 6 + rnd() * 10; this.sirenAt = 40 + rnd() * 80; this.passAt = 20 + rnd() * 40; this.doorAt = 15 + rnd() * 30; this.siteAt = 8 + rnd() * 15; this.barkAt = 10 + rnd() * 20; this.crowAt = 15 + rnd() * 30; this.bellsAt = 90 + rnd() * 200; this.ringAt = 12 + rnd() * 20; this.rung = new Map(); this.t = 0;
+    this.grill = new Spot(snd, 'skwierczenie', ludzie); this.water = new Spot(snd, 'woda', miasto); this.leaves = new Spot(snd, 'liscie', miasto); this.birds = new Spot(snd, 'wroble', miasto); this.bed = new Spot(snd, 'ulica', miasto); this.wind = new Spot(snd, 'wiatr', miasto); this.site = new Spot(snd, 'budowa', miasto); this.tyres = [0, 1].map(() => ({ b: null, spot: new Spot(snd, 'opony', miasto) }));
   }
   // Pojedynczy dźwięk w miejscu (x, z); false, gdy za daleko.
   at(name, x, z, { reach = 45, ref, y = 1.2, gain = 1, bus, ...o } = {}) { if (!this.bank.has(name)) return false; const q = this.snd.at(x, z, reach, y, bus, ref); return q ? this.bank.play(name, { to: q.to, gain, far: true, ...o, delay: q.delay + (o.delay ?? 0) }) : false; }
@@ -75,6 +76,10 @@ export class Street {
     }
     // Karetka albo radiowóz daleko poza widokiem: kilkanaście sekund stłumionego sygnału.
     this.sirenAt -= dt; if (e.y < 60 && this.sirenAt < 0) { this.sirenAt = 110 + rnd() * 170; const a = rnd() * Math.PI * 2; this.at('syrena', L.x + Math.cos(a) * 150, L.z + Math.sin(a) * 150, { reach: 400, ref: 60, gain: 0.32, cut: 1500 }); }
+    // Motocykl albo skuter gdzieś na sąsiedniej ulicy, a bardzo rzadko pisk opon: dźwięk wychodzi z miejsca prawdziwego auta w ruchu.
+    this.passAt -= dt; if (e.y < 60 && this.passAt < 0) { const c = sim.cars.find((c) => { const d = !c.away && c.v > 3 ? Math.hypot(c.fx - L.x, c.fz - L.z) : 0; return d > 60 && d < 170; }); this.passAt = c ? (e.night ? 130 : 70) + rnd() * 110 : 5; if (c) { const r = rnd(); this.at(r < 0.5 ? 'motocykl' : r < 0.92 ? 'skuter' : 'pisk', c.fx, c.fz, { reach: 260, ref: 38, gain: r < 0.92 ? 0.42 : 0.25, cut: 4200 }); } }
+    // Drzwi zaparkowanego auta w pobliżu.
+    this.doorAt -= dt; if (e.y < 8 && this.doorAt < 0) { this.doorAt = (e.night ? 90 : 35) + rnd() * 60; const near = this.parked(e).filter((q) => { const d = Math.hypot(q[0] - L.x, q[1] - L.z); return d > 14 && d < 50; }); if (near.length) { const q = near[Math.floor(rnd() * near.length)]; this.at('drzwiAuta', q[0], q[1], { reach: 65, ref: 10, y: 0.8, gain: 0.4, cut: 6500 }); } }
     this.ringAt -= dt; if (e.y < 3 && this.ringAt < 0) { const b = sim.bikes.find((b) => b.v > 1 && !b.scooter && Math.hypot(b.x - L.x, b.z - L.z) < 45); this.ringAt = b ? 16 + rnd() * 26 : 2; if (b) this.at('dzwonek', b.x, b.z, { reach: 60, ref: 9, gain: 0.45 }); }
     if (e.y < 3) for (const b of sim.bikes) if (b.v > 1.2 && ahead(b.x, b.z, b.ang, 9, 1.3) && this.t - (this.rung.get(b) ?? -99) > 7) { this.rung.set(b, this.t); this.at('dzwonek', b.x, b.z, { reach: 40, gain: 0.5 }); }
   }
@@ -88,6 +93,22 @@ export class Street {
   }
 
   // ---------- budka, ogródki, gołębie, woda, wiatr ----------
+  // Zaparkowane auta z danych miasta jako [x, z].
+  parked(e) { return (this.auta ??= Object.values(e.city?.tiles ?? {}).flatMap((t) => { const o = [], a = t.cars ?? []; for (let i = 0; i < a.length; i += 3) o.push([a[i] / 100, a[i + 1] / 100]); return o; })); }
+  // Psy z ulicy szczekają rzadko, chętniej przy innym psie; w zieleni odzywa się wrona, a z północy czasem słychać dzwony.
+  nature(e, T, green, dt) {
+    const L = this.snd.me; if ((this.barkAt -= dt) < 0) {
+      this.barkAt = (e.night ? 50 : 22) + rnd() * 45; const near = (T?.crowd?.pack?.list ?? []).filter((d) => d.live && Math.hypot(d.x - L.x, d.z - L.z) < 55), d = near.find((d) => d.mate) ?? near[Math.floor(rnd() * near.length)];
+      if (d) { const h = d.size?.h ?? 0.5; this.at(h > 0.52 ? 'szczek:duzy' : h < 0.34 ? 'szczek:maly' : 'szczek', d.x, d.z, { reach: 90, ref: 11, y: (d.y || 0) + h, gain: 0.4, rate: h < 0.34 ? 1.22 : 1 }); }
+    }
+    if ((this.crowAt -= dt) < 0) { this.crowAt = 40 + rnd() * 70; const a = rnd() * 6.283; if (!e.night && green > 0.25) this.at('wrona', L.x + Math.cos(a) * 35, L.z + Math.sin(a) * 35, { reach: 120, ref: 16, y: 12, gain: 0.22 }); }
+    if ((this.bellsAt -= dt) < 0) { this.bellsAt = 420 + rnd() * 400; if (!e.night) this.at('dzwony', L.x - 25, L.z - 180, { reach: 400, ref: 60, y: 30, gain: 0.22, cut: 3000, exact: true }); }
+  }
+  // Budowa na placu Centralnym: w dzień praca, od czasu do czasu młot i sygnał cofania; nocą cicho.
+  build(e, low, dt) {
+    const d = Math.hypot(Math.max(0, Math.hypot(BUDOWA[0] - e.x, BUDOWA[1] - e.z) - 32), Math.max(0, e.y)), on = !e.night && d < 130; this.site.set(BUDOWA[0], BUDOWA[1], on ? (0.32 / (1 + (d / 26) ** 1.6)) * (1 - d / 130) * low : 0, 11000 / (1 + d / 40));
+    this.siteAt -= dt; if (!on || low < 0.3 || this.siteAt > 0) return; this.siteAt = 9 + rnd() * 26; const x = BUDOWA[0] + (rnd() - 0.5) * 30, z = BUDOWA[1] + (rnd() - 0.5) * 60; this.at(rnd() < 0.6 ? 'mlot' : 'cofanie', x, z, { reach: 170, ref: 26, gain: 0.4, cut: 9000 / (1 + d / 50) });
+  }
   spots(e, T, low, pools, green) {
     const d = Math.hypot(GRILL[0] - e.x, GRILL[1] - e.z, Math.max(0, e.y)); this.grill.set(...GRILL, d < 30 ? (0.42 / (1 + (d / 3.2) ** 2)) * low : 0, 13000 / (1 + d / 12));
     let best = null, wet = 0; for (const f of pools) { const q = Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - f.r); if (q > 70) continue; const g = Math.min(1, f.r / 6) / (1 + (Math.hypot(q, Math.max(0, e.y)) / 5) ** 1.7); wet += g; if (!best || g > best[0]) best = [g, f]; } this.water.set(best?.[1].x, best?.[1].z, Math.min(0.5, wet * 0.42) * low, 12000);
@@ -103,7 +124,7 @@ export class Street {
   }
   flap(f) { if (this.bank.has('golebieStart')) { this.at('golebieStart', f.x, f.z, { gain: 0.9, ref: 9 }); return; } for (let i = 0; i < 12; i++) this.at('skrzydla', f.x, f.z, { gain: 0.8 * (1 - i / 14), rate: 0.9 + rnd() * 0.25, delay: i * 0.075 + rnd() * 0.05 }); }
 
-  frame(e, dt, low, pools, green) { this.t += dt; const T = e.traffic, near = e.y < 40 && low > 0.3; if (T?.sim && near) { this.doors(T.sim); if (e.y < 8) this.signals(T.sim); this.horns(T.sim, e, dt); } if (T?.sim) this.rolling(near ? T.sim : { bikes: [] }, e); this.spots(e, T, low, pools, green); }
+  frame(e, dt, low, pools, green) { this.t += dt; const T = e.traffic, near = e.y < 40 && low > 0.3; if (T?.sim && near) { this.doors(T.sim); if (e.y < 8) this.signals(T.sim); this.horns(T.sim, e, dt); } if (T?.sim) this.rolling(near ? T.sim : { bikes: [] }, e); this.spots(e, T, low, pools, green); this.build(e, low, dt); if (near) this.nature(e, T, green, dt); }
 }
 
 // Kliknięcia menu: obserwuje zaznaczenie, więc działają tak samo dla myszy, klawiatury i pada.

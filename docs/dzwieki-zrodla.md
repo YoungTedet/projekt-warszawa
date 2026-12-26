@@ -25,7 +25,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Klaksony aut | `klakson` | 9 | NSU, klakson, Citroen, klakson, Car Horn, USC, klaksony |
 | Klakson autobusu | `klaksonBus` | 5 | MAN, klakson |
 | Dalekie trąbienie w korku | `klaksonDaleko` | 4 | USC, pojazdy, USC, klaksony |
-| Daleka syrena | `syrena` | 2 | Radiowóz, USC, pojazdy |
+| Daleka syrena | `syrena` | 3 | Radiowóz, USC, pojazdy, Karetka |
 | Kroki, twarda podeszwa | `przechodzien:twardy` | 14 | USC, kroki 2, USC, kroki 4 |
 | Kroki, miękka podeszwa | `przechodzien:miekki` | 13 | USC, kroki 3, USC, kroki 1 |
 | Kroki na obcasach | `przechodzien:obcas` | 14 | USC, kroki 1, USC, kroki 4 |
@@ -76,19 +76,39 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Rowery i hulajnogi: szum opon (nagrany rower) | `opony` | 1 (pętla) | Rower Dublin |
 | Ogródki: kubki, miski i butelki | `naczynia` | 13 | USC rekwizyty 1, USC rekwizyty 2 |
 | Ogródki: przesunięcie krzesła | `krzeslo` | 2 | USC rekwizyty 2 |
+| Przejazd auta 4 | `auto:4` | 1 (pętla) | USC, auta 1 |
+| Przejazd auta 5 | `auto:5` | 1 (pętla) | USC, auta 2 |
+| Silnik auta na postoju | `auto:stoi` | 1 (pętla) | USC, pojazdy |
+| Auto rusza spod świateł | `auto:rusza` | 3 | Łada, USC, auta 1 |
+| Piszczące hamulce | `hamulec` | 3 | Auto na kostce, USC, auta 2, USC, pojazdy |
+| Daleki pisk opon | `pisk` | 1 | USC, auta 2 |
+| Drzwi zaparkowanego auta | `drzwiAuta` | 3 | USC, auta 1, USC, pojazdy |
+| Motocykl na sąsiedniej ulicy | `motocykl` | 2 | USC, pojazdy, USC, motocykle |
+| Skuter na sąsiedniej ulicy | `skuter` | 2 | USC, pojazdy |
+| Budowa na placu Centralnym | `budowa` | 1 (pętla) | Budowa |
+| Młot pneumatyczny na budowie | `mlot` | 3 | USC, narzędzia |
+| Sygnał cofania ciężarówki na budowie | `cofanie` | 1 | Cofanie |
+| Szczekanie dużego psa | `szczek:duzy` | 2 | USC, psy |
+| Szczekanie średniego psa | `szczek` | 6 | USC, psy |
+| Szczekanie małego psa | `szczek:maly` | 4 | USC, psy |
+| Wrona w parku | `wrona` | 1 | Ogród Saski |
+| Dalekie dzwony kościoła | `dzwony` | 1 | Krakowskie Przedmieście |
 
 ## Autorzy i licencje
 
 | Źródło | Tytuł | Autor | Licencja |
 |---|---|---|---|
 | Antwerpia skatepark | [Skatepark in Park Spoor Noord 1, Antwerpia](https://archive.org/details/aporee_17274_20113) | Maarten Van Overveldt | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Auto na kostce | [Auto jede po kostkách a brzdí](https://commons.wikimedia.org/wiki/File:Auto_jede_po_kostk%C3%A1ch_a_brzd%C3%AD_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Barwick | [House sparrows](https://archive.org/details/aporee_47202_53635) | Mark Wilkinson | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Berlin | [Rush hour traffic rhythms, ticking lights, tyres on rails, Berlin](https://archive.org/details/aporee_54353_62175) | Peter Cusack | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Boulder jazda | [University of Colorado Boulder, 2055 Regent Drive, Boulder, Skateboarding the Norlin Quad](https://archive.org/details/aporee_16676_19377) | dudleyconnor24 (radio aporee) | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Brest | [Brest tramway passing](https://archive.org/details/aporee_41187_47001) | Benjamin Trimoreau | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Brunszwik | [Archetype traffic light clicks, passing trams](https://archive.org/details/aporee_59751_68595) | Peter Cusack | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Budowa | [Construction](https://commons.wikimedia.org/wiki/File:Construction.ogg) | Dsw4 | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Car Horn | [Car Horn](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) | 15HPanska_Ruttner_Jan | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Citroen, klakson | [Citroën 2CV6 Charleston, horn](https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Cofanie | [Back-up beeper](https://commons.wikimedia.org/wiki/File:Back-up_beeper.ogg) | Ke4roh | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Dworzec Centralny | [Warsaw, central train station, platform 3, train arival commotion](https://archive.org/details/aporee_16309_18911) | maciej janasik | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Dzwonek Leuphana 1 | [Bicycle-bell-1](https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav) | Soundscape_Leuphana | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Dzwonek Leuphana 3 | [Bicycle-bell-3](https://commons.wikimedia.org/wiki/File:Bicycle-bell-3.wav) | Soundscape_Leuphana | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -97,7 +117,9 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Erfurt | [Erfurt Main Station Forecourt 3](https://archive.org/details/aporee_50718_57840) | Samuel Kudjodzi | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Frankfurt | [Old tram passes by in quiet street, Frankfurt (Oder)](https://archive.org/details/aporee_64345_74261) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Kaliningrad | [Pigeons and passengers](https://archive.org/details/aporee_44867_50985) | alas23/sala | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Karetka | [Sec. 3, Zhongxiao E. Rd., Da’an Dist., Taipei City – Sound of an ambulance](https://archive.org/details/aporee_28673_33035) | Wu, Tsan-Cheng | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Kopenhaga | [Frederiksholms Kanal, canal cyclists and pedestrians](https://archive.org/details/aporee_41201_47015) | Benjamin Trimoreau | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Krakowskie Przedmieście | [Krakowskie Przedmieście, Evening traffic and church bells ringing](https://archive.org/details/aporee_39783_45461) | Karol Walkowski | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Kraków, drzwi | [Type 4N tram doors](https://commons.wikimedia.org/wiki/File:WWS_Type4Ntramdoors.ogg) | Work With Sounds / Museum of Municipal Engineering (Kraków) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | MAN, drzwi | [City Bus MAN SG 220, door opening and closing](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220dooropeningclosing.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | MAN, klakson | [City Bus MAN SG 220, horn](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -108,6 +130,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Metro Kabaty | [Kabaty, Warsaw, Metro station Kabaty](https://archive.org/details/aporee_16812_19557) | pape.martin (radio aporee) | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Montreal skatepark | [4 Rue Cloutier, Montréal, Skatepark](https://archive.org/details/aporee_56912_65096) | mustafa | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | NSU, klakson | [Prinz NSU 1200 C, horn](https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Ogród Saski | [Ogród Saski, Warszawa: a grove in the Saxon Garden](https://archive.org/details/aporee_56814_64983) | sanefungus | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Pałac Kultury | [Fontanna Muzeum Techniki, Warszawa](https://archive.org/details/aporee_19355_22478) | Anton Mobin | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Poczdam | [City center with trams and other traffic, Potsdam](https://archive.org/details/aporee_59500_68305) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Praga | [Brzdící a skákající tramvaj](https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
@@ -124,12 +147,18 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | USC upadek | [Fight and body falls on stone](https://archive.org/details/SSE_Library_FIGHT) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC wiatr | [Steady wind](https://archive.org/details/SSE_Library_WIND) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC winda | [Elevator door open & close](https://archive.org/details/SSE_Library_MACHINES) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, auta 1 | [Red Library: Cars 1](https://archive.org/details/Red_Library_Cars_1) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, auta 2 | [Red Library: Cars 2](https://archive.org/details/Red_Library_Cars_2) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, klaksony | [Red Library: Bells, Horns, Whistles](https://archive.org/details/Red_Library_Bells_Horns_Whistles) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, kroki 1 | [Red Library: Footsteps 1](https://archive.org/details/Red_Library_Footsteps_1) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, kroki 2 | [Red Library: Footsteps 2](https://archive.org/details/Red_Library_Footsteps_2) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, kroki 3 | [Red Library: Footsteps 3](https://archive.org/details/Red_Library_Footsteps_3) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, kroki 4 | [Red Library: Footsteps 4](https://archive.org/details/Red_Library_Footsteps_4) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, motocykle | [Red Library: Motorcycles](https://archive.org/details/Red_Library_Motorcycles) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, narzędzia | [SSE Library: Tools](https://archive.org/details/SSE_Library_TOOLS) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, pojazdy | [SSE Library: Vehicles](https://archive.org/details/SSE_Library_VEHICLES) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| USC, psy | [Red Library: Animals, Dogs](https://archive.org/details/Red_Library_Animals_Dogs) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Łada | [Henkilöauto, lähtö asfaltilla: a car pulling away on asphalt, Lada 1500 Combi, 1981](https://commons.wikimedia.org/wiki/File:255122_ylearkisto_henkiloauto-lahto-asfaltilla-a-car-pulling-away-on-asphalt-lada-1500-combi-a-1981-model.wav) | Yle Arkisto | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 
 ## Muzyka grajka
 
@@ -163,11 +192,3 @@ Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
 - Nagrania CC BY-SA (tramwaje z Wiednia, Melbourne, Sydney), NC i ND.
 - Dźwięki przerobione z YouTube.
 - Patelnia (maciej janasik): na nagraniu gra cudza piosenka.
-
-## Silniki szybkich aut
-
-Pliki `silnik-*.mp3` i `strzal-*.mp3` składa `scripts/silniki.py`: fragmenty nagrań wyrównane do stałych obrotów, a do nich dopisane komputerowo wybuchy cylindrów i strzały z wydechu.
-
-- „2002 Honda F20C”, Tyler Riddle (Triddle), CC BY 3.0, https://commons.wikimedia.org/wiki/File:2002-Honda-F20C.ogg: wycięte fragmenty, zmieniona wysokość, zmieszane. Używane we wszystkich trzech autach.
-- „Racing car engine sound loops”, domasx2, CC0, https://opengameart.org/content/racing-car-engine-sound-loops: domieszka w obu BWM.
-- Nagrań prawdziwego BMW i Ferrari na wolnej licencji i bez konta nie znaleźliśmy.

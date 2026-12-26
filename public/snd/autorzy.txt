@@ -5,6 +5,11 @@ Skatepark in Park Spoor Noord 1, Antwerpia
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_17274_20113
 
+Auto jede po kostkách a brzdí
+  autor: Juan de Vojníkov
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://commons.wikimedia.org/wiki/File:Auto_jede_po_kostk%C3%A1ch_a_brzd%C3%AD_(BxB_-_JdV).ogg
+
 House sparrows
   autor: Mark Wilkinson
   licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
@@ -25,15 +30,15 @@ Brest tramway passing
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_41187_47001
 
-Avenue Victoria, Brussel, Skaters
-  autor: Flavien Gillié
-  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
-  źródło: https://archive.org/details/aporee_65687_75871
-
 Archetype traffic light clicks, passing trams
   autor: Peter Cusack
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_59751_68595
+
+Construction
+  autor: Dsw4
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://commons.wikimedia.org/wiki/File:Construction.ogg
 
 Car Horn
   autor: 15HPanska_Ruttner_Jan
@@ -44,6 +49,11 @@ Citroën 2CV6 Charleston, horn
   autor: Work With Sounds / Technical Museum of Slovenia
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg
+
+Back-up beeper
+  autor: Ke4roh
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://commons.wikimedia.org/wiki/File:Back-up_beeper.ogg
 
 Warsaw, central train station, platform 3, train arival commotion
   autor: maciej janasik
@@ -85,10 +95,20 @@ Pigeons and passengers
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_44867_50985
 
+Sec. 3, Zhongxiao E. Rd., Da’an Dist., Taipei City – Sound of an ambulance
+  autor: Wu, Tsan-Cheng
+  licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+  źródło: https://archive.org/details/aporee_28673_33035
+
 Frederiksholms Kanal, canal cyclists and pedestrians
   autor: Benjamin Trimoreau
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_41201_47015
+
+Krakowskie Przedmieście, Evening traffic and church bells ringing
+  autor: Karol Walkowski
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_39783_45461
 
 Type 4N tram doors
   autor: Work With Sounds / Museum of Municipal Engineering (Kraków)
@@ -139,6 +159,11 @@ Prinz NSU 1200 C, horn
   autor: Work With Sounds / Technical Museum of Slovenia
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg
+
+Ogród Saski, Warszawa: a grove in the Saxon Garden
+  autor: sanefungus
+  licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
+  źródło: https://archive.org/details/aporee_56814_64983
 
 Fontanna Muzeum Techniki, Warszawa
   autor: Anton Mobin
@@ -220,6 +245,16 @@ Elevator door open & close
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://archive.org/details/SSE_Library_MACHINES
 
+Red Library: Cars 1
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Cars_1
+
+Red Library: Cars 2
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Cars_2
+
 Red Library: Bells, Horns, Whistles
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
@@ -245,10 +280,30 @@ Red Library: Footsteps 4
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://archive.org/details/Red_Library_Footsteps_4
 
+Red Library: Motorcycles
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Motorcycles
+
+SSE Library: Tools
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/SSE_Library_TOOLS
+
 SSE Library: Vehicles
   autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://archive.org/details/SSE_Library_VEHICLES
+
+Red Library: Animals, Dogs
+  autor: USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://archive.org/details/Red_Library_Animals_Dogs
+
+Henkilöauto, lähtö asfaltilla: a car pulling away on asphalt, Lada 1500 Combi, 1981
+  autor: Yle Arkisto
+  licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+  źródło: https://commons.wikimedia.org/wiki/File:255122_ylearkisto_henkiloauto-lahto-asfaltilla-a-car-pulling-away-on-asphalt-lada-1500-combi-a-1981-model.wav
 
 François, walc
   kompozytor: Adam Karasiński (zm. 1920)
@@ -261,8 +316,3 @@ Siekiera, motyka
   wykonanie: nowe wykonanie na próbkach akordeonu: juskiddink, Miles_Thompson
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://freesound.org/s/120715/
-
-Silniki szybkich aut
-  nagrania: 2002 Honda F20C, Tyler Riddle (zmienione); Racing car engine sound loops, domasx2
-  licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ ; CC0
-  źródło: https://commons.wikimedia.org/wiki/File:2002-Honda-F20C.ogg ; https://opengameart.org/content/racing-car-engine-sound-loops
