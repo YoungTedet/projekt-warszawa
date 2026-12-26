@@ -1,0 +1,866 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "b02_low_hot-dog_0",
+  "rodzic": "b02_low",
+  "siatka": 0,
+  "material": "hot-dog",
+  "trojkaty": 44,
+  "min": [
+   -0.241,
+   0.19,
+   -0.994
+  ],
+  "max": [
+   0.241,
+   0.65,
+   -0.059
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "b01_low_hot-dog_0",
+  "rodzic": "b01_low",
+  "siatka": 1,
+  "material": "hot-dog",
+  "trojkaty": 10,
+  "min": [
+   -0.151,
+   0.34,
+   -0.059
+  ],
+  "max": [
+   0.241,
+   0.65,
+   0.238
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "e05_low_hot-dog_0",
+  "rodzic": "e05_low",
+  "siatka": 2,
+  "material": "hot-dog",
+  "trojkaty": 20,
+  "min": [
+   -0.241,
+   0.16,
+   -0.146
+  ],
+  "max": [
+   0.241,
+   0.19,
+   -0.059
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "b08_low_hot-dog_0",
+  "rodzic": "b08_low",
+  "siatka": 3,
+  "material": "hot-dog",
+  "trojkaty": 44,
+  "min": [
+   -0.299,
+   0.19,
+   -0.97
+  ],
+  "max": [
+   0.299,
+   0.326,
+   -0.639
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "a04_low_hot-dog_0",
+  "rodzic": "a04_low",
+  "siatka": 4,
+  "material": "hot-dog",
+  "trojkaty": 222,
+  "min": [
+   -0.04,
+   0.65,
+   -0.043
+  ],
+  "max": [
+   0.225,
+   0.659,
+   0.222
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "a06_low_hot-dog_0",
+  "rodzic": "a06_low",
+  "siatka": 5,
+  "material": "hot-dog",
+  "trojkaty": 42,
+  "min": [
+   -0.15,
+   0.65,
+   -0.059
+  ],
+  "max": [
+   -0.048,
+   0.663,
+   0.238
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "b05_low_hot-dog_0",
+  "rodzic": "b05_low",
+  "siatka": 6,
+  "material": "hot-dog",
+  "trojkaty": 10,
+  "min": [
+   -0.019,
+   0.65,
+   -0.777
+  ],
+  "max": [
+   0.207,
+   0.664,
+   -0.099
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "a05_low_hot-dog_0",
+  "rodzic": "a05_low",
+  "siatka": 7,
+  "material": "hot-dog",
+  "trojkaty": 26,
+  "min": [
+   -0.019,
+   0.664,
+   -0.34
+  ],
+  "max": [
+   0.207,
+   0.705,
+   -0.099
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "a03_low_hot-dog_0",
+  "rodzic": "a03_low",
+  "siatka": 8,
+  "material": "hot-dog",
+  "trojkaty": 84,
+  "min": [
+   -0.227,
+   0.65,
+   -0.487
+  ],
+  "max": [
+   -0.022,
+   0.658,
+   -0.074
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "c01_low_hot-dog_0",
+  "rodzic": "c01_low",
+  "siatka": 9,
+  "material": "hot-dog",
+  "trojkaty": 18,
+  "min": [
+   -0.272,
+   0.19,
+   -0.09
+  ],
+  "max": [
+   -0.241,
+   0.65,
+   -0.059
+  ]
+ },
+ {
+  "wezel": 24,
+  "nazwa": "d05_low_hot-dog_0",
+  "rodzic": "d05_low",
+  "siatka": 10,
+  "material": "hot-dog",
+  "trojkaty": 44,
+  "min": [
+   -0.272,
+   0.508,
+   -0.089
+  ],
+  "max": [
+   -0.244,
+   0.8,
+   -0.061
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "d03_low_hot-dog_0",
+  "rodzic": "d03_low",
+  "siatka": 11,
+  "material": "hot-dog",
+  "trojkaty": 24,
+  "min": [
+   -0.27,
+   0.8,
+   -0.087
+  ],
+  "max": [
+   -0.246,
+   1.78,
+   -0.063
+  ]
+ },
+ {
+  "wezel": 28,
+  "nazwa": "d02_low_hot-dog_0",
+  "rodzic": "d02_low",
+  "siatka": 12,
+  "material": "hot-dog",
+  "trojkaty": 54,
+  "min": [
+   -0.951,
+   1.448,
+   -0.769
+  ],
+  "max": [
+   0.436,
+   1.781,
+   0.618
+  ]
+ },
+ {
+  "wezel": 30,
+  "nazwa": "a04-2_low_hot-dog_0",
+  "rodzic": "a04-2_low",
+  "siatka": 13,
+  "material": "hot-dog",
+  "trojkaty": 128,
+  "min": [
+   0.09,
+   0.659,
+   -0.038
+  ],
+  "max": [
+   0.096,
+   0.786,
+   0.216
+  ]
+ },
+ {
+  "wezel": 32,
+  "nazwa": "b03_low_hot-dog_0",
+  "rodzic": "b03_low",
+  "siatka": 14,
+  "material": "hot-dog",
+  "trojkaty": 58,
+  "min": [
+   -0.203,
+   0.65,
+   -0.994
+  ],
+  "max": [
+   0.207,
+   1.029,
+   -0.778
+  ]
+ },
+ {
+  "wezel": 34,
+  "nazwa": "b04_low_hot-dog_0",
+  "rodzic": "b04_low",
+  "siatka": 15,
+  "material": "hot-dog",
+  "trojkaty": 82,
+  "min": [
+   -0.016,
+   0.664,
+   -0.777
+  ],
+  "max": [
+   0.207,
+   1.029,
+   -0.341
+  ]
+ },
+ {
+  "wezel": 36,
+  "nazwa": "d04_low_hot-dog_0",
+  "rodzic": "d04_low",
+  "siatka": 16,
+  "material": "hot-dog",
+  "trojkaty": 24,
+  "min": [
+   -0.193,
+   0.901,
+   -0.777
+  ],
+  "max": [
+   -0.169,
+   2.033,
+   -0.753
+  ]
+ },
+ {
+  "wezel": 38,
+  "nazwa": "d01_low_hot-dog_0",
+  "rodzic": "d01_low",
+  "siatka": 17,
+  "material": "hot-dog",
+  "trojkaty": 60,
+  "min": [
+   -0.822,
+   1.7,
+   -1.406
+  ],
+  "max": [
+   0.46,
+   2.033,
+   -0.124
+  ]
+ },
+ {
+  "wezel": 40,
+  "nazwa": "b06_low_hot-dog_0",
+  "rodzic": "b06_low",
+  "siatka": 18,
+  "material": "hot-dog",
+  "trojkaty": 10,
+  "min": [
+   0.06,
+   0.34,
+   0.238
+  ],
+  "max": [
+   0.189,
+   0.6,
+   0.24
+  ]
+ },
+ {
+  "wezel": 42,
+  "nazwa": "c06_low_hot-dog_0",
+  "rodzic": "c06_low",
+  "siatka": 19,
+  "material": "hot-dog",
+  "trojkaty": 10,
+  "min": [
+   0.181,
+   0.462,
+   0.238
+  ],
+  "max": [
+   0.197,
+   0.478,
+   0.246
+  ]
+ },
+ {
+  "wezel": 44,
+  "nazwa": "b07_low_hot-dog_0",
+  "rodzic": "b07_low",
+  "siatka": 20,
+  "material": "hot-dog",
+  "trojkaty": 20,
+  "min": [
+   -0.246,
+   0.208,
+   -0.414
+  ],
+  "max": [
+   0.246,
+   0.632,
+   -0.094
+  ]
+ },
+ {
+  "wezel": 46,
+  "nazwa": "e06_low_hot-dog_0",
+  "rodzic": "e06_low",
+  "siatka": 21,
+  "material": "hot-dog",
+  "trojkaty": 248,
+  "min": [
+   -0.177,
+   0.0,
+   -0.194
+  ],
+  "max": [
+   0.177,
+   0.133,
+   -0.061
+  ]
+ },
+ {
+  "wezel": 48,
+  "nazwa": "e03_low_hot-dog_0",
+  "rodzic": "e03_low",
+  "siatka": 22,
+  "material": "hot-dog",
+  "trojkaty": 20,
+  "min": [
+   -0.204,
+   0.157,
+   -0.141
+  ],
+  "max": [
+   0.204,
+   0.16,
+   -0.065
+  ]
+ },
+ {
+  "wezel": 50,
+  "nazwa": "e02_low_hot-dog_0",
+  "rodzic": "e02_low",
+  "siatka": 23,
+  "material": "hot-dog",
+  "trojkaty": 72,
+  "min": [
+   -0.19,
+   0.052,
+   -0.141
+  ],
+  "max": [
+   0.19,
+   0.146,
+   -0.08
+  ]
+ },
+ {
+  "wezel": 52,
+  "nazwa": "e04_low_hot-dog_0",
+  "rodzic": "e04_low",
+  "siatka": 24,
+  "material": "hot-dog",
+  "trojkaty": 32,
+  "min": [
+   -0.18,
+   0.146,
+   -0.118
+  ],
+  "max": [
+   0.18,
+   0.157,
+   -0.088
+  ]
+ },
+ {
+  "wezel": 54,
+  "nazwa": "c02_low_hot-dog_0",
+  "rodzic": "c02_low",
+  "siatka": 25,
+  "material": "hot-dog",
+  "trojkaty": 64,
+  "min": [
+   -0.028,
+   0.727,
+   -0.37
+  ],
+  "max": [
+   -0.009,
+   0.78,
+   -0.362
+  ]
+ },
+ {
+  "wezel": 56,
+  "nazwa": "c03_low_hot-dog_0",
+  "rodzic": "c03_low",
+  "siatka": 26,
+  "material": "hot-dog",
+  "trojkaty": 64,
+  "min": [
+   -0.028,
+   0.727,
+   -0.757
+  ],
+  "max": [
+   -0.009,
+   0.78,
+   -0.748
+  ]
+ },
+ {
+  "wezel": 58,
+  "nazwa": "c04_low_hot-dog_0",
+  "rodzic": "c04_low",
+  "siatka": 27,
+  "material": "hot-dog",
+  "trojkaty": 56,
+  "min": [
+   -0.252,
+   0.412,
+   -0.443
+  ],
+  "max": [
+   0.252,
+   0.428,
+   -0.384
+  ]
+ },
+ {
+  "wezel": 60,
+  "nazwa": "a02_low_hot-dog_0",
+  "rodzic": "a02_low",
+  "siatka": 28,
+  "material": "hot-dog",
+  "trojkaty": 20,
+  "min": [
+   -0.226,
+   0.65,
+   -0.76
+  ],
+  "max": [
+   -0.04,
+   0.652,
+   -0.511
+  ]
+ },
+ {
+  "wezel": 62,
+  "nazwa": "a01_low_hot-dog_0",
+  "rodzic": "a01_low",
+  "siatka": 29,
+  "material": "hot-dog",
+  "trojkaty": 68,
+  "min": [
+   -0.218,
+   0.652,
+   -0.75
+  ],
+  "max": [
+   -0.171,
+   0.678,
+   -0.521
+  ]
+ },
+ {
+  "wezel": 64,
+  "nazwa": "c05_low_hot-dog_0",
+  "rodzic": "c05_low",
+  "siatka": 30,
+  "material": "hot-dog",
+  "trojkaty": 38,
+  "min": [
+   -0.212,
+   0.831,
+   -0.839
+  ],
+  "max": [
+   -0.203,
+   0.848,
+   -0.789
+  ]
+ },
+ {
+  "wezel": 66,
+  "nazwa": "e07_low_hot-dog_0",
+  "rodzic": "e07_low",
+  "siatka": 31,
+  "material": "hot-dog",
+  "trojkaty": 700,
+  "min": [
+   -0.294,
+   0.001,
+   -0.95
+  ],
+  "max": [
+   0.294,
+   0.292,
+   -0.659
+  ]
+ },
+ {
+  "wezel": 68,
+  "nazwa": "e01_low_hot-dog_0",
+  "rodzic": "e01_low",
+  "siatka": 32,
+  "material": "hot-dog",
+  "trojkaty": 16,
+  "min": [
+   -0.212,
+   0.134,
+   -0.817
+  ],
+  "max": [
+   0.212,
+   0.163,
+   -0.789
+  ]
+ },
+ {
+  "wezel": 70,
+  "nazwa": "b09_low_hot-dog_0",
+  "rodzic": "b09_low",
+  "siatka": 33,
+  "material": "hot-dog",
+  "trojkaty": 60,
+  "min": [
+   -0.128,
+   0.127,
+   -0.949
+  ],
+  "max": [
+   0.128,
+   0.19,
+   -0.657
+  ]
+ },
+ {
+  "wezel": 72,
+  "nazwa": "ketchup_low.001_props_0",
+  "rodzic": "ketchup_low.001",
+  "siatka": 34,
+  "material": "props",
+  "trojkaty": 164,
+  "min": [
+   0.048,
+   0.668,
+   -0.245
+  ],
+  "max": [
+   0.097,
+   0.802,
+   -0.197
+  ]
+ },
+ {
+  "wezel": 74,
+  "nazwa": "mustard_low.001_props_0",
+  "rodzic": "mustard_low.001",
+  "siatka": 35,
+  "material": "props",
+  "trojkaty": 164,
+  "min": [
+   0.023,
+   0.668,
+   -0.329
+  ],
+  "max": [
+   0.071,
+   0.802,
+   -0.281
+  ]
+ },
+ {
+  "wezel": 76,
+  "nazwa": "pretzel_low.001_props_0",
+  "rodzic": "pretzel_low.001",
+  "siatka": 36,
+  "material": "props",
+  "trojkaty": 480,
+  "min": [
+   0.049,
+   0.659,
+   0.048
+  ],
+  "max": [
+   0.143,
+   0.675,
+   0.144
+  ]
+ },
+ {
+  "wezel": 78,
+  "nazwa": "soda-coca-cola_low.001_props_0",
+  "rodzic": "soda-coca-cola_low.001",
+  "siatka": 37,
+  "material": "props",
+  "trojkaty": 116,
+  "min": [
+   0.148,
+   0.667,
+   -0.247
+  ],
+  "max": [
+   0.195,
+   0.758,
+   -0.2
+  ]
+ },
+ {
+  "wezel": 80,
+  "nazwa": "soda-sprite_low.001_props_0",
+  "rodzic": "soda-sprite_low.001",
+  "siatka": 38,
+  "material": "props",
+  "trojkaty": 116,
+  "min": [
+   0.129,
+   0.667,
+   -0.313
+  ],
+  "max": [
+   0.177,
+   0.758,
+   -0.265
+  ]
+ },
+ {
+  "wezel": 82,
+  "nazwa": "soda-sunkist_low.001_props_0",
+  "rodzic": "soda-sunkist_low.001",
+  "siatka": 39,
+  "material": "props",
+  "trojkaty": 116,
+  "min": [
+   0.098,
+   0.667,
+   -0.175
+  ],
+  "max": [
+   0.146,
+   0.758,
+   -0.127
+  ]
+ },
+ {
+  "wezel": 84,
+  "nazwa": "pretzel_low.002_props_0",
+  "rodzic": "pretzel_low.002",
+  "siatka": 40,
+  "material": "props",
+  "trojkaty": 480,
+  "min": [
+   0.052,
+   0.67,
+   0.044
+  ],
+  "max": [
+   0.139,
+   0.687,
+   0.142
+  ]
+ },
+ {
+  "wezel": 86,
+  "nazwa": "bottle-coca-cola_low.003_props_0",
+  "rodzic": "bottle-coca-cola_low.003",
+  "siatka": 41,
+  "material": "props",
+  "trojkaty": 270,
+  "min": [
+   0.145,
+   1.03,
+   -0.545
+  ],
+  "max": [
+   0.194,
+   1.191,
+   -0.496
+  ]
+ },
+ {
+  "wezel": 88,
+  "nazwa": "bottle-sprite_low.003_props_0",
+  "rodzic": "bottle-sprite_low.003",
+  "siatka": 42,
+  "material": "props",
+  "trojkaty": 294,
+  "min": [
+   0.119,
+   1.03,
+   -0.671
+  ],
+  "max": [
+   0.163,
+   1.194,
+   -0.628
+  ]
+ },
+ {
+  "wezel": 90,
+  "nazwa": "bottle-sunkist_low.003_props_0",
+  "rodzic": "bottle-sunkist_low.003",
+  "siatka": 43,
+  "material": "props",
+  "trojkaty": 342,
+  "min": [
+   0.145,
+   1.03,
+   -0.744
+  ],
+  "max": [
+   0.193,
+   1.187,
+   -0.695
+  ]
+ },
+ {
+  "wezel": 92,
+  "nazwa": "poland-sping_low.003_props_0",
+  "rodzic": "poland-sping_low.003",
+  "siatka": 44,
+  "material": "props",
+  "trojkaty": 246,
+  "min": [
+   0.143,
+   1.015,
+   -0.977
+  ],
+  "max": [
+   0.196,
+   1.178,
+   -0.924
+  ]
+ },
+ {
+  "wezel": 94,
+  "nazwa": "poland-sping_low.004_props_0",
+  "rodzic": "poland-sping_low.004",
+  "siatka": 45,
+  "material": "props",
+  "trojkaty": 246,
+  "min": [
+   0.076,
+   1.015,
+   -0.871
+  ],
+  "max": [
+   0.129,
+   1.178,
+   -0.817
+  ]
+ },
+ {
+  "wezel": 96,
+  "nazwa": "poland-sping_low.006_props_0",
+  "rodzic": "poland-sping_low.006",
+  "siatka": 46,
+  "material": "props",
+  "trojkaty": 246,
+  "min": [
+   -0.023,
+   1.015,
+   -0.941
+  ],
+  "max": [
+   0.031,
+   1.178,
+   -0.888
+  ]
+ },
+ {
+  "wezel": 98,
+  "nazwa": "bottle-coca-cola_low.004_props_0",
+  "rodzic": "bottle-coca-cola_low.004",
+  "siatka": 47,
+  "material": "props",
+  "trojkaty": 270,
+  "min": [
+   0.077,
+   1.03,
+   -0.607
+  ],
+  "max": [
+   0.126,
+   1.191,
+   -0.558
+  ]
+ }
+]
