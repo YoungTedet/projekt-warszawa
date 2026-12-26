@@ -5,7 +5,7 @@ import { CENTRUM_FRAME } from './metro-frame.js';
 import { FotoBuilder, fotoFit, fotoOn, LOOK } from '../world/grafiki.js';
 import { PLAKATY, SZEROKIE, hang } from '../data/grafiki.js';
 
-const W = 2048, H = 3328, NAVY = '#1b3a73', PAPER = '#ecebe4', INK = '#16264d';
+const W = 2048, H = 3712, NAVY = '#1b3a73', PAPER = '#ecebe4', INK = '#16264d';
 const F = (px, w = 500) => `${w} ${px}px "Helvetica Neue", Arial, sans-serif`;
 const STOPS = ['Kabaty', 'Natolin', 'Imielin', 'Stokłosy', 'Ursynów', 'Służew', 'Wilanowska', 'Wierzbno', 'Racławicka', 'Pole Mokotowskie', 'Politechnika', 'Centrum', 'Świętokrzyska', 'Ratusz Arsenał', 'Dworzec Gdański', 'Plac Wilsona', 'Marymont', 'Słodowiec', 'Stare Bielany', 'Wawrzyszew', 'Młociny'];
 const SHOPS = [['KSERO PASAŻ', '#e9c51f', '#1a1a1a', 'papier'], ['TELEFONY · SERWIS', '#d8362f', '#ffffff', 'szkło'], ['KSIĘGARNIA POD PERONEM', '#7c1f2d', '#fff3da', 'książki'], ['PUNKT INFORMACJI', '#c8202b', '#ffffff', 'biuro'], ['KWIATY STOKROTKA', '#2f7d4a', '#ffffff', 'kwiaty'], ['KRAWCOWA OD RĘKI', '#3a3f55', '#ffffff', 'ubrania'], ['OPTYK SOCZEWKA', '#1f6d8c', '#ffffff', 'szkło'], ['ODZIEŻ MODNA NITKA', '#17171a', '#f3efe6', 'ubrania']];
@@ -37,6 +37,18 @@ export function print() {
   put('sw-m2słup', 170, 100, (w, h) => { fill('#b8182a', 0, 0, w, h); text('M2', w / 2, 38, '#fff', F(58, 800), 'center'); text('zejście schodami', w / 2, 84, '#fff', F(18), 'center'); });
   put('sw-strzałka', 90, 300, (w, h) => { fill('#a7a39c', 0, 0, w, h); fill('#b8182a', 0, 200, w, 66); text('M2', w / 2, 236, '#fff', F(46, 800), 'center'); g.fillStyle = '#b8182a'; for (const y of [14, 78, 142]) { g.beginPath(); g.moveTo(w / 2, y); g.lineTo(w / 2 + 24, y + 40); g.lineTo(w / 2 - 24, y + 40); g.fill(); } });
   put('sw-antresola', 620, 100, (w, h) => { fill(NAVY, 0, 0, w, h); fill('#e0b41c', 0, 0, 14, h); text('wyjścia 1–9', 36, h / 2 + 3, '#fff', F(50)); fill('#c9202c', w - 280, 14, 104, 72); text('M2', w - 228, h / 2 + 3, '#fff', F(54, 800), 'center'); });
+  put('sw-nazwa2', 520, 56, (w, h) => { fill('#f4f3ee', 0, 0, w, h); fill('#c9202c', 0, 0, w, 8); text('Świętokrzyska', w / 2, h / 2 + 6, INK, F(38), 'center'); });
+  for (const n of ['1–4', '5–9']) put(`sw-wyjścia${n}`, 640, 96, (w, h) => { fill(PAPER, 0, 0, w, h); text('wyjścia', 24, h / 2, INK, F(62)); fill('#e0b41c', 270, 0, 150, h); text(n, 345, h / 2 + 4, '#1a1a1a', F(66, 700), 'center'); arrow(w - 70, h / 2, 34, 1, INK); });
+  line('sw-doM1ł', 640, [['M1', '#2b59a8'], ['przejście na peron']]);
+  // Pas liter na ścianie peronu M2: własna kompozycja z kół, łuków i pasów w czterech barwach, bez wzorowania liter na istniejących muralach.
+  put('sw-litery', 1950, 170, (w, h) => {
+    const Z = ['#d3202a', '#16171a', '#f4f1e8', '#f2c21a'], L = [...'ŚWIĘTOKRZYSKA'], n = L.length, a = w / n;
+    L.forEach((l, i) => {
+      const x0 = i * a, bg = Z[(i * 3 + 1) % 4], fg = Z[(i * 3 + 3) % 4], third = Z[(i * 3 + 2) % 4]; g.save(); g.beginPath(); g.rect(x0, 0, a + 1, h); g.clip(); fill(bg, x0, 0, a + 1, h); g.fillStyle = third;
+      if (i % 4 === 0) { g.beginPath(); g.arc(x0 + a, h, a * 0.95, 0, 7); g.fill(); } else if (i % 4 === 1) for (let k = 0; k < 4; k++) g.fillRect(x0, 12 + k * 42, a, 16); else if (i % 4 === 2) { g.beginPath(); g.arc(x0 + a / 2, 0, a * 0.62, 0, 7); g.fill(); } else for (let r = 0; r < 5; r++) for (let q = 0; q < 5; q++) { g.beginPath(); g.arc(x0 + 15 + q * 30, 17 + r * 34, 3 + r * 1.9, 0, 7); g.fill(); }
+      text(l, x0 + a / 2, h / 2 + 8, fg, F(168, 900), 'center', a * 0.92); g.restore();
+    });
+  });
   put('winda', 150, 190, (w, h) => { fill('#f2cf1d', 0, 0, w, h); g.strokeStyle = '#1a1a1a'; g.lineWidth = 8; g.strokeRect(42, 22, 66, 92); g.beginPath(); g.moveTo(75, 34); g.lineTo(90, 58); g.lineTo(60, 58); g.fillStyle = '#1a1a1a'; g.fill(); g.beginPath(); g.moveTo(75, 102); g.lineTo(90, 78); g.lineTo(60, 78); g.fill(); text('winda', w / 2, 152, '#1a1a1a', F(42), 'center'); });
   put('m', 190, 190, (w, h) => { fill('#c9202c', 0, 0, w, h); text('M', w / 2, h / 2 + 8, '#fff', F(170, 800), 'center'); });
   put('wc', 120, 190, (w, h) => { fill('#e8692a', 0, 0, w, h); arrow(60, 60, 34, -1, '#1a1a1a'); text('WC', w / 2, 140, '#1a1a1a', F(54), 'center'); });

@@ -155,17 +155,27 @@ To wzór dla peronu M2:
 
 **Przyjęte bez źródła:** słupy co 6 m, dwoje schodów ruchomych na każdym końcu, układ schodów w tunelu, płytki na ścianach czołowych bez schodkowego wzoru zieleni i błękitu, miejsca plakatów i ławek.
 
-**Brakuje:** podróżnych na peronie (trasy `metro-routes.js` są tylko dla stacji Centrum), dźwięku pociągów (`src/audio.js` zna tylko `current.sim`) i samego przejścia do M2, na które wskazują strzałki.
+**Brakuje:** podróżnych na peronie (trasy `metro-routes.js` są tylko dla stacji Centrum), dźwięku pociągów (`src/audio.js` zna tylko `current.sim`).
 
 **Gotowe modele:** pobrany model schodów ruchomych (Sergey Burov, CC BY 4.0) ma ok. 63 tys. trójkątów na sztukę i nie wszedł do gry. Użyte są schody, balustrady i pociągi ze stacji Centrum, bo już się ruszają i są lekkie.
+
+### Peron M2 i łącznik (`M2P`, `TUBES`, `M2COLS`, `ROUNDS`, `BANKS`, `LINKRUNS` w `swieto-plan.js`, rysunek w `swieto-m2.js`)
+
+- **Znacznik `own: true`** mówi `swieto-build.js`, że kawałek rysuje osobny plik. Otwory w posadzce antresoli liczy `minus()` z listy `HOLES`.
+- **Schody ruchome** daje `bank()`: 30°, biegi bez ścian, ściany tunelu jako zwykłe bryły. `shut` to ściana pod schodami, `mouth` koniec pełnych ścian przy wylocie.
+- **Łącznik:** trzy biegi z południowego końca M1 na płytę (−17), 5 i 8 stopni na zachodni koniec M2 (−19). Winda łączy −19, −17 i −7.
+- **Pociągi:** Varsovia; do Bródna na torze t = −7,48, na Bemowo na t = 7,48.
+- `wallSolids` w `levels.js` nie wycina już ściany balustradą, która leży piętro niżej.
+
+**Przyjęte bez źródła:** wysokość płyty −17 i 13 stopni, kierunki biegów, słupy co 7,2 m, położenie wind, rozkład jazdy. Pas liter na ścianach jest własnym projektem, a nie kopią dzieła Fangora.
 
 ## Podział budowy
 
 1. **Rama i symulacja dla wielu stacji: gotowe.** Stacja Centrum po zmianie jest identyczna co do wierzchołka i ruchu.
 2. **Antresola i 9 wejść: gotowe.** Posadzki, ściany, schody, windy, bramki, lokale, kolizje, otwory w ziemi, światło.
-3. **Peron M2 i zejścia.** Sufit, słupy, ściany z własnym pasem liter, prześwietlone tunele, pociągi M2.
+3. **Peron M2 i zejścia: gotowe.** Sufit, słupy, ściany z własnym pasem liter, prześwietlone tunele, pociągi M2.
 4. **Peron M1: gotowy.** Zieleń, granat, wrzos, kratownice, pociągi M1.
-5. **Łącznik M1–M2 i winda.**
+5. **Łącznik M1–M2 i winda: gotowe.**
 6. **Podróżni, bramki, tablice, lokale, dźwięk i komunikaty.** Trasy obu linii i przesiadki.
 7. **Testy i wydajność.** Podziemia rysują się tylko pod ziemią, a z obu stacji naraz tylko ta, przy której jest gracz.
 
