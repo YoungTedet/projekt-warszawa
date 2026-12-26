@@ -47,7 +47,7 @@ if (car.auto) hidden();
 const skin = treeOf(base.filter((p) => p.far && !glassy(p.m)).map((p) => clean(p.g.clone())));
 // Zwykłe auta: ile trójkątów ma nadwozie i jedno koło (bez opony) w wersjach niska, średnia, wysoka, ultra. Prostsze modele zostają w całości.
 const bodyTris = base.reduce((n, p) => n + tris(p.g), 0), wheelTris = wheel.reduce((n, p) => n + tris(p.g), 0), goal = (n, w, e, r) => ({ k: Math.min(1, n / bodyTris), w: Math.min(1, w / wheelTris), e, n: r });
-if (car.auto) car.versions = [goal(2600, 420, 24, 0.36), goal(5500, 1000, 12, 0.5), goal(12500, 1600, 4, 0.7), goal(26000, 3000, 1.6, 1)], car.mid = [Math.min(1, 1500 / bodyTris), 0.05], car.far = [Math.min(1, 330 / bodyTris), 0.1];
+if (car.auto) car.versions = [goal(2600, 420, 24, 0.36), goal(5500, 1000, 12, 0.5), goal(12500, 1600, 4, 0.7), goal(26000, 3000, 1.6, 1)], car.mid = [Math.min(1, 1500 / bodyTris), 0.05], car.far ??= [Math.min(1, 330 / bodyTris), 0.1];
 if (process.env.SPIS) console.log('nadwozie', bodyTris, 'koło', wheelTris);
 const Q = car.versions ?? [{ k: 0.09, e: 22, n: 0.36 }, { k: 0.19, e: 12, n: 0.5 }, { k: 0.52, e: 3.4, n: 0.75 }, { k: 1, e: 1, n: 1 }];
 // Drobnica (perełki w lampach, kratki) składa się z tysięcy osobnych kawałków, których zwykłe upraszczanie nie rusza: wtedy skleja je wersja zgrubna.
