@@ -80,7 +80,7 @@ export function fotoMaterial() {
     Object.assign(sh.uniforms, fotoUniforms, { uLamps: worldUniforms.uLamps });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aFoto; attribute float aBlask; varying vec4 vFoto; varying float vBlask;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoto = aFoto; vBlask = aBlask;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vFoto; varying float vBlask; uniform float uLamps; ${FOTO_GLSL}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nif (uFoto < 0.5) discard; diffuseColor.rgb = fotoLook(fotoTex(vFoto.xy, dFdx(vFoto.xy), dFdy(vFoto.xy)), vFoto.zw, fwidth(vFoto.zw));')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nbool pusta = uFoto < 0.5; if (pusta && floor(vFoto.z * 0.5 + 0.002) != 9.) discard; if (pusta) diffuseColor.rgb = vec3(0.62, 0.63, 0.61); else diffuseColor.rgb = fotoLook(fotoTex(vFoto.xy, dFdx(vFoto.xy), dFdy(vFoto.xy)), vFoto.zw, fwidth(vFoto.zw));')
       .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * (vBlask > 1.5 ? vBlask - 2. : vBlask * (0.06 + uLamps)); if (vBlask < 1.5 && vBlask > 0.01) outgoingLight = fotoCap(outgoingLight, uLamps); outgoingLight = fotoGlass(outgoingLight, vFoto.zw, vViewPosition, normal);\n#include <opaque_fragment>');
   };
   return shared;
