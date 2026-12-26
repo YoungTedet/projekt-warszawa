@@ -54,9 +54,11 @@ export class Vehicles {
   car(s, c, low) {
     const h = this.hear(c.fx, c.fz, c.v, c.ang), bus = c.kind.id === 'bus' || c.kind.big, T = s.t, go = (c.v / 13) ** 1.15, cut = 15000 / (1 + h.d / 30);
     s.place(HEAR.car.top * fade(h.d, HEAR.car) * low * (bus ? 1.35 : 1), h.pan, s.fresh ? 0.25 : 0.1);
-    T.roll.use(bus || c.kind.id === 'van' ? 'dostawczy' : `auto:${1 + (c.id % 3)}`); T.roll.set(clamp(go, 0, 1.3), h.dop * (bus ? 0.8 : 0.88) * (0.78 + 0.28 * clamp(c.v / 13)), cut, 0.1);
-    const quiet = (c.tint ?? 0) % 9 === 0 && !bus; T.idle.use(quiet ? null : 'autobus:stoi'); T.idle.set(bus ? 0.55 : 0.16, h.dop * (bus ? 0.95 + c.v / 26 : 1.35 + c.v / 20), bus ? cut : 1400, 0.15);
-    if (bus && !s.fresh && s.v < 0.2 && c.v >= 0.2) this.bank.play('autobus:rusza', { to: s.g, gain: 0.8, far: true }); s.v = c.v; s.fresh = false; // rusza spod świateł lub z przystanku, dźwięk jedzie razem z nim
+    T.roll.use(bus || c.kind.id === 'van' ? 'dostawczy' : `auto:${1 + (c.id % 5)}`); T.roll.set(clamp(go, 0, 1.3), h.dop * (bus ? 0.8 : 0.88) * (0.78 + 0.28 * clamp(c.v / 13)), cut, 0.1);
+    const quiet = (c.tint ?? 0) % 9 === 0 && !bus; const own = !bus && this.bank.loops.has('auto:stoi'); T.idle.use(quiet ? null : own ? 'auto:stoi' : 'autobus:stoi'); T.idle.set(bus ? 0.55 : own ? 0.2 : 0.16, h.dop * (bus ? 0.95 + c.v / 26 : own ? 0.92 + ((c.id * 5) % 8) / 50 + c.v / 20 : 1.35 + c.v / 20), bus ? cut : own ? 3200 : 1400, 0.15);
+    const go0 = !s.fresh && s.v < 0.2 && c.v >= 0.2; if (bus && go0) this.bank.play('autobus:rusza', { to: s.g, gain: 0.8, far: true });
+    if (!bus && !quiet && go0 && this.t - (s.went ?? -99) > 6 && rnd() < 0.6) { s.went = this.t; this.bank.play('auto:rusza', { to: s.g, gain: 0.32, far: true, cut: 7000, rate: 0.94 + ((c.id * 3) % 7) / 50 }); }
+    if (!s.fresh && c.id % 6 === 1 && s.v >= 1.5 && c.v < 1.5) this.bank.play('hamulec', { to: s.g, gain: 0.35, far: true, cut: 9000 }); /* co szóste auto ma piszczące hamulce */ s.v = c.v; s.fresh = false; // rusza spod świateł lub z przystanku, dźwięk jedzie razem z nim
   }
   frame(sim, low, dt) {
     const L = this.snd.me, close = (list, x, z, H, v) => (low < 0.02 || L.y > 140 ? [] : list.filter((o) => Math.abs(o[x] - L.x) < H.reach && Math.abs(o[z] - L.z) < H.reach).map((o) => [Math.hypot(o[x] - L.x, o[z] - L.z) - o.v * v, o]).sort((a, b) => a[0] - b[0]));

@@ -93,6 +93,7 @@ def board(spots, length=0.3, lo=110, hi=0):
     return [cut(p, a - 0.004, a + length, lo=lo, hi=hi, up=0.002, down=length * 0.75) for p, a in spots]
 
 T, F, B, P = 'tramwaj-', 'usc-kroki/', 'wws-autobus/*', 'usc-pojazdy/'
+Q, A = 'usc-auta/', 'commons-auta/'
 LOOPS = {
     'tramwaj:stary': lambda: grains(T + 'frankfurt/*', [(36.9, 39.3)], 7, 1.1),
     'tramwaj:nowy': lambda: grains(T + 'brest/*', [(15.4, 19.0)], 7, 1.2),
@@ -102,6 +103,10 @@ LOOPS = {
     'auto:1': lambda: grains('ruch-kopenhaga/*', [(78.0, 80.0)], 5, 0.6),
     'auto:2': lambda: grains(P + '*Car_by*', [(4.3, 6.8)], 5, 0.7),
     'auto:3': lambda: grains(P + '*Citroen*', [(8.3, 11.0)], 5, 0.7),
+    'auto:4': lambda: grains(Q + 'Red_Library_Cars*/R03-10*', [(9.0, 12.4)], 5, 0.8),
+    'auto:5': lambda: grains(Q + 'Red_Library_Cars*/R03-50*', [(10.4, 12.4)], 5, 0.7),
+    'auto:stoi': lambda: grains(Q + 'SSE*/VEHCar_Car_engine_start*', [(56.0, 84.0)], 7, 1.4, lo=45),
+    'budowa': lambda: grains(A + 'Construction.ogg', [(70.0, 118.0)], 20, 5, lo=70),
     'dostawczy': lambda: grains(P + '*Van*', [(10.2, 13.8)], 6, 0.9),
     'autobus:stoi': lambda: grains(B + 'engine*', [(14.5, 22.5)], 6, 1.2, lo=45),
     'walizka': lambda: grains('walizka-erfurt/*3.flac', [(103.0, 109.0)], 6, 1.5, lo=380),
@@ -153,12 +158,20 @@ HITS = {
     'klakson': lambda: [cut(K + 'NSU*', 0.29, 0.81), cut(K + 'NSU*', 2.85, 3.53), cut(K + 'NSU*', 13.22, 14.44), cut(K + 'CITROEN*', 2.73, 3.27), cut(K + 'CITROEN*', 13.51, 14.33), cut(K + 'Horn.wav', 0.53, 0.84), cut(K + 'Horn.wav', 1.92, 2.3), cut('usc-klaksony/R12-45*', 0.27, 1.57), cut('usc-klaksony/R04-22*', 0.4, 1.35)],
     'klaksonBus': lambda: [cut(B + 'horn*', a, b) for a, b in [(0.42, 1.57), (4.72, 5.55), (11.41, 11.74), (3.97, 4.6), (12.0, 13.46)]],
     'klaksonDaleko': lambda: [cut(P + '*jam*', 2.0, 7.0, up=0.3, down=0.6), cut(P + '*jam*', 12.0, 14.2, up=0.1, down=0.4), cut(P + '*drive_by_with_horn*', 5.0, 11.0, up=0.5, down=0.8), cut('usc-klaksony/R12-48*', 0.6, 4.6, down=0.5)],
-    'syrena': lambda: [cut(K + 'Police*', 0.1, 15.6, up=4, down=6), cut(P + '*siren*', 0.2, 8.9, up=0.5, down=0.6)],
+    'syrena': lambda: [cut(K + 'Police*', 0.1, 15.6, up=4, down=6), cut(P + '*siren*', 0.2, 8.9, up=0.5, down=0.6), cut('ap-28673_33035/*', 34.0, 52.0, lo=300, up=4, down=6)],
     'dzwonekTramwaju': lambda: [cut('usc-klaksony/R04-39*', 0.27, 3.4, down=0.4)],
     'stukot': lambda: [cut(T + 'berlin/*', max(0, a - 0.01), a + 0.42, lo=70, down=0.25) for a, _ in onsets(load(T + 'berlin/*')[:int(60 * SR)], 7, 0.4, rise=9, gap=0.1)],
     'drzwiTramwaju': lambda: [cut('wws-tramwaj/*Type4Ntramdoors*', 0.6, 2.75, down=0.3), cut('wws-tramwaj/*Type4Ntramdoors*', 5.3, 8.1, down=0.3)],
     'drzwiAutobusu': lambda: [cut(B + 'door*', a, b, down=0.3) for a, b in [(0.35, 3.95), (6.05, 9.6), (16.15, 19.9)]],
     'autobus:rusza': lambda: [cut(B + 'engine*', a, b, lo=45, up=0.4, down=1.6) for a, b in [(26.3, 33.5), (52.5, 59.5)]],
+    'auto:rusza': lambda: [cut(A + '255122*', 9.6, 16.4, lo=50, up=0.5, down=3), cut(Q + 'Red_Library_Cars*/R03-17*', 4.4, 9.0, lo=50, up=0.4, down=1.8), cut(Q + 'Red_Library_Cars*/R03-17*', 13.0, 18.2, lo=50, up=0.4, down=2)],
+    'hamulec': lambda: [cut(Q + 'Red_Library_Cars*/R04-08*', 7.95, 8.75, lo=1500, up=0.12, down=0.3), cut(Q + 'SSE*/VEHSkid_Car_drives_in*', 9.3, 10.35, lo=1500, up=0.15, down=0.3), cut(A + 'Auto_jede*', 4.3, 5.8, lo=1800, up=0.2, down=0.4)],
+    'pisk': lambda: [cut(Q + 'Red_Library_Cars*/R04-05*', 10.5, 12.4, lo=400, up=0.08, down=0.3)],
+    'drzwiAuta': lambda: [strike(Q + 'SSE*/VEHDoor*', 2.1, 2.7, 0.7), strike(Q + 'SSE*/VEHDoor*', 8.1, 8.6, 0.6), strike(Q + 'Red_Library_Cars*/R03-17*', 1.5, 1.9, 0.5)],
+    'motocykl': lambda: [cut(Q + 'SSE*/VEHMoto_Yamaha*', 4.0, 17.0, up=2, down=4), cut(Q + 'Red_Library_Motorcycles/R16-50*', 5.0, 20.0, up=3, down=3)],
+    'skuter': lambda: [cut(Q + 'SSE*/VEHMoto_Vespa*', 9.0, 26.0, up=2.5, down=4), cut(Q + 'SSE*/VEHMoto_Vespa*', 27.8, 41.0, up=1, down=4)],
+    'mlot': lambda: [cut(Q + 'SSE*/TOOLPneu_Pneumatic*', a, b, up=0.05, down=0.25) for a, b in [(3.5, 6.4), (7.3, 10.1), (14.6, 17.6)]],
+    'cofanie': lambda: [cut(A + 'Back-up*', 1.9, 4.6, lo=900, hi=4000, up=0.05, down=0.1)],
     'przechodzien:twardy': lambda: steps(F + 'R10-53*', 5) + steps(F + 'R10-55*', 5) + steps(F + 'R27-45*', 4),
     'przechodzien:miekki': lambda: steps(F + 'R11-07*', 8, 0.28) + steps(F + 'R10-05*', 5, 0.28),
     'przechodzien:obcas': lambda: steps(F + 'R10-19*', 7, 0.3) + steps(F + 'R11-35*', 7, 0.26),
@@ -171,7 +184,7 @@ def save(name, x):
 
 # Prędkość przejazdu w nagraniach toczenia nie jest znana: 5 m/s to szacunek. Głośność (gain) dobrana pomiarem do poprzednich dźwięków.
 MORE = {**{k: {'v': 5, 'gain': 1.0} for k in ('toczenie:beton', 'toczenie:granit', 'toczenie:asfalt')},
-    'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85}, 'opony': {'v': 4.5},
+    'pop': {'gain': 1.15}, 'land': {'gain': 1.25}, 'catch': {'gain': 1.1}, 'clatter': {'gain': 0.8}, 'thud': {'gain': 0.3}, 'bail': {'gain': 0.5}, 'push': {'gain': 0.85}, 'opony': {'v': 4.5}, 'cofanie': {'gain': 0.5}, 'hamulec': {'gain': 0.6},
     'wiatr': {'gain': 1.5}, 'gruchanie': {'gain': 0.5}, 'naczynia': {'gain': 1.3},
     **{k: {'gain': g} for k, g in {'krok:plyty': 0.56, 'krok:kostka': 1.2, 'krok:asfalt': 1, 'krok:granit': 0.6, 'krok:drewno': 0.77, 'krok:trawa': 1, 'krok:metal': 0.85,
        'bieg:plyty': 0.55, 'bieg:asfalt': 0.9, 'bieg:drewno': 0.55, 'bieg:trawa': 0.67, 'zeskok': 0.4, 'odbicie': 0.75}.items()}}
