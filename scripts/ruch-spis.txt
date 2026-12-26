@@ -344,3 +344,5 @@ aSitClap | rohr/01_Sitting_Clapping.bvh | siedzi | siedzi i klaszcze | od=0.5 mi
 # odpada, za wolny krok: aDog | rohr/12_Walk_Dog_Remove_Harness.bvh | chod | spacer z psem
 # odpada, za wolny krok: aWalkV1 | rohr/08_Walk_Video_Call_Phone_01.bvh | chod | idzie i prowadzi wideorozmowę
 # odpada, za wolny krok: aWalkV2 | rohr/09_Walk_Video_Call_Phone_02.bvh | chod | idzie z telefonem przed sobą
+aSitDown | rohr/12_Sit.bvh | raz | siada na krześle | od=7.05 do=8.85 n=30 mimo
+aStandUp | rohr/14_Sitting_Sofa_Stand_Wave_And_Walk.bvh | raz | wstaje z kanapy | od=6.75 do=7.6 n=20 mimo

@@ -2,13 +2,14 @@ import { SLOT } from './body.js';
 import * as THREE from 'three';
 import { worldUniforms } from '../world/shared.js';
 import { CLIPS, rowOf, nagrania, clipTexture, lookTexture, humanMaterial, humanMesh, contactMesh, MAX_PEOPLE } from './human.js';
-import { SHORT, SEAT } from './clips.js';
+import { SHORT } from './clips.js';
 import { person, writeLook } from './wardrobe.js';
 import { hash } from './roles.js';
 import { Extras } from './extras.js';
 import { act, gaze, mouth } from './rozmowa.js';
 import { clipOf, wantOf, styleOf, traits } from './chody.js';
 import { jest, SPIS } from './nagrania.js';
+import { siadanie } from './siadanie.js';
 import { postoj } from './zachowania.js';
 import { stylOsoby } from './typy.js';
 import { Dropped } from './upuszczone.js';
@@ -172,13 +173,8 @@ else if (p.pet) p.pet.tall = a.tall;
     const K = this.pack; if (!K) return; if (this.pool.dogs) { K.settle(this.pool.dogs); this.pool.dogs = null; }
     for (const d of K.list) { if (!d.live || d.y > this.pool.roof || this.pool.out?.(d.x, d.y, d.z)) continue; const h = d.host, r = Math.hypot(d.x - C.x, d.z - C.z); if (r > 90 || (r > 12 && (d.x - C.x) * C.fx + (d.z - C.z) * C.fz < -4)) continue; if (h.spot) d.tall = h.spot.who?.tall ?? 1; X.dog(d, K.hand(h, d.tall, this.hand), (x, z) => K.floor(h, x, z), dt, r > 30); }
   }
-  // Siadanie na ławce i wstawanie: ruch `sitDown` tam i z powrotem, a pomiędzy nimi pętla `sit` od klatki zerowej. Po zejściu z ruchu postać stoi SEAT przed miejscem, więc nic nie przeskakuje.
-  sitting(a, p, c, s, dt) {
-    const down = p.arrived && p.goal?.what === 'sit' && Math.abs(wrap(p.goal.ang - p.ang)) < 0.2, q = (a.sit ??= { k: 0, f: 0, out: 0 }), D = CLIPS.sitDown, Z = CLIPS.sit, rest = a.mix > 0.5 ? a.rowB : a.rowA;
-    if (down || (q.k >= 1 && q.out < 1)) { q.k = Math.min(1, q.k + dt / D.dur); if (q.k >= 1) { q.f += dt / Z.dur; q.out = down ? Math.max(0, q.out - dt * 2) : Math.min(1, q.out + dt * 3); } } else { q.k -= dt / D.dur; q.f = 0; if (q.k <= 0) { a.sit = null; return; } }
-    if (q.k >= 1) { const o = SEAT * a.tall; a.x -= c * o; a.z -= s * o; a.rowA = Z.row + 0.5 + (q.f % 1) * Z.n; a.rowB = Z.row + 0.5; a.mix = q.out; } else { a.rowA = D.row + 0.5 + q.k * D.n; a.rowB = rest; a.mix = Math.max(0, 1 - q.k * 7); }
-    a.y += seatLift(a.who) * q.k; a.shifted = q.k >= 1;
-  }
+  // Siadanie na ławce i wstawanie: siadanie.js.
+  sitting(a, p, c, s, dt) { siadanie(a, p.arrived && p.goal?.what === 'sit' && Math.abs(wrap(p.goal.ang - p.ang)) < 0.2, c, s, dt, CLIPS); }
   // Dokąd patrzy idący: przed siebie, w bok, na rozmówcę, na jezdnię przed przejściem, w stronę skrętu, a z bliska czasem na gracza.
   glance(a, mate, p, C, d, now, dt, lead) {
     if (now > a.until) {
