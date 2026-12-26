@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BONE as B, J } from './rig.js';
-import { rekwizyty } from './rzeczy.js';
+import { rekwizyty, telefon, kubek } from './rzeczy.js';
 
 // Siatki ciała, ubrań, fryzur i dodatków dla jednej płci. Wszystkie warianty są w jednej geometrii; shader zwija te, których dana osoba nie nosi.
 export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33, fringe: 34, open: 35, watch: 36, sack: 37, trolley: 38, vee: 39, side: 40, crop: 41, wrap: 42, hood: 43, belt: 44, cane: 45, book: 46, laptop: 47, glass: 48, can: 49, vegL: 50, vegR: 51, mat: 52, ballbag: 53, latte: 54, keys: 55, lapclosed: 56 };
@@ -288,9 +288,9 @@ export function buildBody(woman, q) {
       for (const z of [-0.15, 0.15]) b.solid(new THREE.CylinderGeometry(0.034, 0.034, 0.03, q ? 8 : 14).rotateX(Math.PI / 2).translate(...P(-0.005, 0.02, z)), { ...o, mat: M.dark }); }
     // Trzymane w prawej dłoni; wnętrze dłoni patrzy w −z.
     const hd = { bind: fix(B.handR) }, zP = J.shoulderZ;
-    { const o = { ...hd, slot: T.phone, mat: M.dark }; bx(0.073, 0.15, 0.0085, 0.004, 0.768, zP - 0.0235, o); bx(0.066, 0.142, 0.001, 0.004, 0.768, zP - 0.0285, { ...o, mat: M.screen }); }
+    { const o = { ...hd, slot: T.phone, mat: M.dark }; if (!q) telefon(b, [0.004, 0.768, zP - 0.0235], { M, o }); else { bx(0.073, 0.15, 0.0085, 0.004, 0.768, zP - 0.0235, o); bx(0.066, 0.142, 0.001, 0.004, 0.768, zP - 0.0285, { ...o, mat: M.screen }); } }
     const lie = (g) => g.rotateZ(-Math.PI / 2); // oś y → +x (w górę, gdy kciuk jest u góry)
-    b.solid(lie(new THREE.CylinderGeometry(0.041, 0.03, 0.115, q ? 9 : 18)).translate(0.03, 0.805, zP - 0.047), { ...hd, slot: T.cup, mat: M.second }); b.solid(lie(new THREE.CylinderGeometry(0.0435, 0.0435, 0.012, q ? 9 : 18)).translate(0.092, 0.805, zP - 0.047), { ...hd, slot: T.cup, mat: M.dark });
+    kubek(b, [-0.0275, 0.805, zP - 0.047], { M, q, lie, o: { ...hd, slot: T.cup } });
     b.solid(lie(new THREE.CylinderGeometry(0.034, 0.024, 0.135, q ? 7 : 14)).translate(0.035, 0.805, zP - 0.043), { ...hd, slot: T.wrap, mat: M.cream }); b.solid(lie(new THREE.SphereGeometry(0.032, q ? 7 : 14, q ? 5 : 9).scale(1, 0.85, 0.8)).translate(0.108, 0.805, zP - 0.043), { ...hd, slot: T.wrap, mat: M.wood }); // kebab w papierze
     b.solid(lie(new THREE.CylinderGeometry(0.027, 0.005, 0.125, q ? 7 : 14)).translate(0.02, 0.8, zP - 0.034), { ...hd, slot: T.ice, mat: M.cone }); b.solid(new THREE.SphereGeometry(0.034, q ? 8 : 16, q ? 6 : 12).translate(0.1, 0.8, zP - 0.034), { ...hd, slot: T.ice, mat: M.cream });
     rekwizyty(b, { T, M, B, q, fix, J });

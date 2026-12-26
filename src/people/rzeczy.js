@@ -3,10 +3,17 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { KSIAZKA, KSIAZKA_MALA, LAPTOP, LAPTOP_STOL, WARZYWA } from './rzeczy-dane.js';
+import { TELEFON } from './drobne-dane.js';
 
 const trojkaty = (p) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.map((v) => v / 10000), 3)); g.computeVertexNormals(); return g; };
 const NAKLEJKI = [[-0.10, 0.05, 0.028, 'cap'], [-0.03, 0.065, 0.022, 'cream'], [0.05, 0.05, 0.03, 'wood'], [0.115, 0.06, 0.02, 'second'], [-0.115, -0.02, 0.02, 'cone'], [-0.05, -0.005, 0.026, 'second'], [0.02, -0.02, 0.021, 'cap'], [0.09, -0.015, 0.027, 'cream'], [-0.08, -0.07, 0.024, 'wood'], [0.0, -0.075, 0.025, 'cone'], [0.075, -0.075, 0.02, 'second']]; // x wzdłuż wieka, y w poprzek, promień, materiał: kółka i kwadraty bez znaków
 const obrys = (R, fala = 0) => R.map(([y, r]) => new THREE.Vector2(r + fala * Math.sin(y * 150), y)); // od dołu do góry
+
+// Telefon (Ole Gunnar Isager) i kubek z pokrywką i opaską (David Zerba), oba CC BY: docs/modele.md. Kubek to przekrój pobranego modelu obrócony wokół osi, bo tak jest 15 razy lżejszy.
+export function telefon(b, at, { M, o }) { for (const [mat, p] of TELEFON) b.solid(trojkaty(p).translate(...at), { ...o, mat: M[mat] }); }
+const KUBEK = [['second', [[0, 0], [0.0257, 0], [0.029, 0.0303]]], ['second', [[0.0349, 0.0847], [0.0375, 0.109]]], ['wood', [[0.029, 0.0303], [0.0303, 0.0303], [0.0363, 0.0847], [0.0349, 0.0847]]], ['white', [[0.0375, 0.1085], [0.0403, 0.1088], [0.0403, 0.1125], [0.0377, 0.1152], [0.0352, 0.1247], [0.0289, 0.1247], [0.0264, 0.1238], [0, 0.1238]]]];
+const KUBEK_DALEJ = [['second', [[0.0257, 0], [0.0377, 0.11]]], ['wood', [[0.0305, 0.0303], [0.0365, 0.0847]]], ['white', [[0.0403, 0.109], [0.0352, 0.1247], [0, 0.1247]]]];
+export function kubek(b, at, { M, q, lie, o }) { for (const [mat, p] of q ? KUBEK_DALEJ : KUBEK) b.solid(lie(new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), q ? 7 : 14)).translate(...at), { ...o, mat: M[mat] }); }
 
 export function rekwizyty(b, { T, M, B, q, fix, J }) {
   const zR = J.shoulderZ, zL = -J.shoulderZ, R = { bind: fix(B.handR) }, L = { bind: fix(B.handL) }, n = q ? 6 : 18, lie = (g) => g.rotateZ(-Math.PI / 2); // oś y → +x, czyli w górę, gdy kciuk jest u góry
