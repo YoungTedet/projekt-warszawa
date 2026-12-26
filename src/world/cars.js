@@ -200,7 +200,7 @@ export function buildCar(id) {
     }
   }
   for (const x of [S.doors[1] + 0.17, ...(S.coupe ? [] : [S.van ? S.doors[1] - 0.16 : S.doors[2] + 0.2])]) { const y = S.van ? 1.02 : sh.beltAt(x) - 0.105; for (const s of [1, -1]) { const z = Math.max(sh.zAt(x - 0.1, y), sh.zAt(x + 0.1, y)); extra.push(blob(0.112, 0.013, 0.012, x, y + 0.004, s * (z + 0.021), S.van ? GLOSS : PAINT, S.van ? BLACK : undefined, 8), block(0.02, 0.018, 0.03, x + 0.085, y + 0.004, s * (z + 0.006), GLOSS, BLACK), block(0.02, 0.018, 0.03, x - 0.085, y + 0.004, s * (z + 0.006), GLOSS, BLACK)); } } // klamki
-  const pf = S.van ? 0.62 : (S.slot[1] + S.grille[0][1]) / 2 + 0.01, pr = S.van ? S.H * 0.333 : S.hatch ? (S.clad ? 0.80 : 0.70) : 0.55;
+  const pf = S.pf ? S.pf : S.van ? 0.62 : (S.slot[1] + S.grille[0][1]) / 2 + 0.01, pr = S.van ? S.H * 0.333 : S.hatch ? (S.clad ? 0.80 : 0.70) : 0.55;
   extra.push(plate(sh.endX(1, 0, pf) + 0.012, pf, 1), block(0.02, 0.13, 0.54, sh.endX(1, 0, pf) + 0.0, pf, 0, MATTE, BLACK), plate(sh.endX(-1, 0, pr) - 0.012, pr, -1), block(0.02, 0.13, 0.54, sh.endX(-1, 0, pr) - 0.0, pr, 0, MATTE, BLACK));
   if (!S.van) { const x = S.van || S.hatch ? -S.L * 0.33 : -0.85, y = sh.line.reduce((a, p) => (Math.abs(p[0] - x) < 0.02 ? Math.max(a, p[1]) : a), 0); extra.push(blob(0.09, 0.045, 0.016, x, y + 0.004, 0, PAINT)); }
   const near = merge([sh.mesh(66, 11, 5, 7, BODY, S.van ? null : ROWS), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo, ...(S.more?.(sh) ?? [])]);

@@ -169,7 +169,7 @@ export class Traffic {
     if (c.y > 2) return [gap, vLead, line]; // na wiadukcie nie widać ruchu dołem
     // Nadwozie innego auta na torze: ogon kolejki na skrzyżowaniu, ktoś wciskający się na pas. Z dwóch wzajemnie blokujących się aut jedno jedzie dalej.
     // Liczone co trzeci krok; `block` pamięta miejsce zatrzymania na odcinku.
-    if ((c.id + this.tick) % 3 === 0) { c.yield = -1; c.block = null; const ca = Math.cos(c.ang), sa = Math.sin(c.ang), far = Math.min(gap, 3 + (c.v * c.v) / (K.fast ? 11 : 5) + (K.fast ? c.v * 0.3 : 0)), wide = K.fast ? 90 : 26; let best = far; if (c.stuck < 8 && far > 1) for (let n = 0, N = K.fast ? this.sport.all : this.closeCars(c.fx, c.fz), X = this.X, Z = this.Z, x = c.fx, z = c.fz; n < N.length; n++) {
+    if ((c.id + this.tick) % 3 === 0) { c.yield = -1; c.block = null; const ca = Math.cos(c.ang), sa = Math.sin(c.ang), far = Math.min(gap, 3 + (c.v * c.v) / (K.fast ? 11 : 5) + (K.fast ? c.v * 0.3 : 0)), wide = K.fast ? 90 : 26; let best = far; if ((c.stuck < 8 || K.fast) && far > 1) for (let n = 0, N = K.fast ? this.sport.all : this.closeCars(c.fx, c.fz), X = this.X, Z = this.Z, x = c.fx, z = c.fz; n < N.length; n++) {
       const i = N[n]; if (Math.abs(X[i] - x) > wide || Math.abs(Z[i] - z) > wide) continue; const o = this.cars[i];
       if (o === c || o.away || (o.yield === c.id && !K.fast) || Math.abs((o.y || 0) - (c.y || 0)) > 2 || o === lead) continue;
       const ux = o.fx - c.fx, uz = o.fz - c.fz; if (ux * ca + uz * sa < -2 && !o.kind.joint || ux * ux + uz * uz > (far + o.kind.length + 2) ** 2) continue;
@@ -213,10 +213,11 @@ export class Traffic {
       if (!i && from && c.s < from.b) look(from, base - from.a); if (!l.track) l.track = track(l.e, l.lane, this.wall); for (let n = 0, S = l.track.slow; n < S.length; n++) { const s = S[n][0], v = S[n][1], d = base + s; if (d > -0.5 && d < FAR && s > (from?.b ?? 0) && s < l.e.length - (k?.a ?? 0)) v0 = Math.min(v0, Math.sqrt(v * v * lat * lat + 2 * soft * Math.max(0, d - 0.5))); }
       base += l.e.length; if (k) look(k, base - k.a);
     }
-    if (K.fast) { this.sport.overtake(c, dt); if (Math.abs(c.shift) > 1) v0 = Math.min(v0, c.v + 1); } // nie przyspiesza, dopóki nie minie boku poprzednika
+    if (K.fast) { this.sport.overtake(c, dt); if (Math.abs(c.shift - this.sport.lean(c.edge, c.lane)) > 1) v0 = Math.min(v0, c.v + 1); } // nie przyspiesza, dopóki nie minie boku poprzednika
     const [gap, vl, line] = this.gap(c), room = c.room, want = room + Math.max(0, c.v * (line ? 0.75 : c.lag) + (c.v * (c.v - vl)) / (2 * (K.fast ? 6.5 : Math.sqrt(K.accel * 2.2)))), g = Math.max(0.2, gap);
     let a = K.accel * (1 - Math.min(2.4, (c.v / Math.max(0.5, v0)) ** 4) - (want / g) ** 2); a = Math.max(K.fast ? -10 : -7.5, Math.min(K.accel, a)); if (gap < 0.5) a = -7.5; else if (c.v < 0.4 && gap < room + 0.6) a = Math.min(a, -0.8); // stoi, dopóki poprzednik naprawdę nie ruszy
     // Pedał nie skacze: ruszanie i puszczanie hamulca łagodne, ostre hamowanie tylko w potrzebie.
+    if (K.fast) a = Math.min(a, this.sport.guard(c));
     const da = a - c.acc; c.acc += Math.max(-(a < -4 ? 45 : 7) * dt, Math.min((c.acc < 0 ? 9 : K.fast ? 14 : 2.6) * dt, da)); if (c.v <= 0 && c.acc < 0) c.acc = 0;
     c.v = Math.max(0, c.v + c.acc * dt); c.brake = c.acc < -0.5 || c.v < 0.15 ? 1 : 0; c.stuck = c.v < 0.3 ? c.stuck + dt : 0;
     const q = this.where(c, 0, this.q); c.s += (c.v * dt) / q.stretch;
@@ -251,6 +252,7 @@ export class Traffic {
   // Auto po wyjeździe z mapy wraca przeważnie na jedną z czterech głównych ulic, ale tylko tam, gdzie gracz go nie zobaczy (`seen`);
   // inaczej wyłania się za skrajem mapy. Gdy nigdzie nie ma miejsca, czeka poza światem.
   retire(c, must = false) {
+    if (c.kind.fast) return this.park(c); // koniec trasy to koniec przejazdu, a nie nowe miejsce
     if (must && this.spare(c)) { this.park(c); return; }
     const spot = (e, f) => { const l = c.kind.length; for (const o of [0, -e.w / 2, e.w / 2]) { const q = e.point(e.length * f, o); if (this.seen(q.x, q.z) || this.seen(q.x - Math.cos(q.ang) * l, q.z - Math.sin(q.ang) * l)) return false; } return true; }; // oś i obie krawędzie, bo pas leży z boku osi
     if (this.rand() < 0.6) for (let i = 0; i < 6; i++) { const e = this.pick(this.mains), q = e.point(e.length * 0.3); if (Math.hypot(q.x - this.player.x, q.z - this.player.z) > 90 && spot(e, 0.3) && this.putCar(c, e, 0.3)) return; }
