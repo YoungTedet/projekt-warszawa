@@ -1,0 +1,218 @@
+[
+ {
+  "wezel": 2,
+  "nazwa": "Object_2",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 0,
+  "material": "Foglight",
+  "trojkaty": 34,
+  "min": [
+   1.632,
+   0.402,
+   -0.701
+  ],
+  "max": [
+   1.644,
+   0.469,
+   0.709
+  ]
+ },
+ {
+  "wezel": 3,
+  "nazwa": "Object_3",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 1,
+  "material": "Headlight",
+  "trojkaty": 192,
+  "min": [
+   1.459,
+   0.759,
+   -0.738
+  ],
+  "max": [
+   1.774,
+   0.944,
+   0.745
+  ]
+ },
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 2,
+  "material": "Reverselight",
+  "trojkaty": 20,
+  "min": [
+   -2.16,
+   0.754,
+   -0.62
+  ],
+  "max": [
+   1.794,
+   1.356,
+   0.536
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "Object_5",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 3,
+  "material": "Reverselight",
+  "trojkaty": 94,
+  "min": [
+   -2.188,
+   0.46,
+   -0.774
+  ],
+  "max": [
+   -2.081,
+   0.525,
+   0.782
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 4,
+  "material": "Taillight",
+  "trojkaty": 340,
+  "min": [
+   -2.219,
+   0.953,
+   -0.726
+  ],
+  "max": [
+   -2.132,
+   1.149,
+   0.734
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 5,
+  "material": "UV_glass_red",
+  "trojkaty": 114,
+  "min": [
+   -2.219,
+   0.927,
+   -0.733
+  ],
+  "max": [
+   -2.095,
+   1.167,
+   0.741
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 6,
+  "material": "material",
+  "trojkaty": 6243,
+  "min": [
+   -2.286,
+   0.006,
+   -0.981
+  ],
+  "max": [
+   1.423,
+   1.254,
+   0.989
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "Object_9",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 7,
+  "material": "material",
+  "trojkaty": 9048,
+  "min": [
+   -2.337,
+   0.227,
+   -0.867
+  ],
+  "max": [
+   1.893,
+   1.873,
+   0.873
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "Object_10",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 8,
+  "material": "UV_glass_clear",
+  "trojkaty": 968,
+  "min": [
+   -2.218,
+   1.056,
+   -0.749
+  ],
+  "max": [
+   0.864,
+   1.493,
+   0.756
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Object_11",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 9,
+  "material": "UV_body",
+  "trojkaty": 3958,
+  "min": [
+   -2.297,
+   0.394,
+   -0.868
+  ],
+  "max": [
+   1.871,
+   1.608,
+   0.876
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "Object_12",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 10,
+  "material": "UV_body_mir_cap",
+  "trojkaty": 184,
+  "min": [
+   0.375,
+   1.108,
+   -0.981
+  ],
+  "max": [
+   0.545,
+   1.212,
+   0.989
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Object_13",
+  "rodzic": "duster_sketchfab.obj.cleaner.materialmerger.gles",
+  "siatka": 11,
+  "material": "UV_int",
+  "trojkaty": 9907,
+  "min": [
+   -2.29,
+   0.379,
+   -0.853
+  ],
+  "max": [
+   0.866,
+   1.586,
+   0.861
+  ]
+ }
+]
