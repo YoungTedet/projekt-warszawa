@@ -6,13 +6,14 @@ Stan: same źródła i plan, nic jeszcze nie zbudowano. Zdjęcia służyły tylk
 
 - **Układ:** © autorzy OpenStreetMap, ODbL, odczyt 26.12.2026. Obrysy pomieszczeń, peronów, biegów, wind i torów w metrach gry: `docs/dane/osm-swietokrzyska.json`. Liczby stopni są w `data/raw/osm.json`.
 - **Tekst:** [Wikipedia PL](https://pl.wikipedia.org/wiki/%C5%9Awi%C4%99tokrzyska_(stacja_metra)) (CC BY-SA 4.0), przeczytana w całości; [Wikipedia DE](https://de.wikipedia.org/wiki/U-Bahnhof_%C5%9Awi%C4%99tokrzyska); [kb.pl o łączniku](https://kb.pl/aktualnosci/transport/absurdalne-rozwiazanie-na-warszawskiej-stacji-metra-co-mieli-na-mysli-projektanci/). Strony stacji na metro.waw.pl zwracają błąd 404.
-- **Zdjęcia:** Wikimedia Commons, [kategoria „Świętokrzyska metro station”](https://commons.wikimedia.org/wiki/Category:%C5%9Awi%C4%99tokrzyska_metro_station). Obejrzane 24:
+- **Zdjęcia:** Wikimedia Commons, [kategoria „Świętokrzyska metro station”](https://commons.wikimedia.org/wiki/Category:%C5%9Awi%C4%99tokrzyska_metro_station). Obejrzane 25:
 
 | Skrót | Pliki | Licencja |
 |---|---|---|
 | A1, A2 | 2024 Warszawa metro Świętokrzyska, przejście podziemne, 1 i 3 (antresola) | CC0 |
 | L1–L3 | 2025 Warszawa metro Świętokrzyska przy łączniku do M2, 1 i 2; łącznik, 1 | CC0 |
 | L4 | A14 Świętokrzyska – łącznik, Otwarcie M2, 2015-03-08 | CC BY-SA 4.0 |
+| P3 | 2024-08-10 Metro Świętokrzyska, Warszawa (cały peron M1) | CC0 |
 | P1 | Alstom Metropolis, M1 Świętokrzyska | CC0 |
 | P2 | Alstom Metropolis 98B, C11 Świętokrzyska, 2015-08-01 | CC BY-SA 4.0 |
 | W1 | 2026 Warszawa Central Point, wejście do metra, 1 | CC0 |
@@ -51,7 +52,7 @@ Proponowane wysokości: antresola −7,0, peron M1 −12,0, płyta pośrednia ł
 | 5 | 168, −327 | 35 | „motyl” |
 | 6 | 107, −339 | brak danych | „motyl” |
 | 7 | 94, −385 | 48 | budynek Central Point |
-| 8 | 126, −422 | brak danych | dawna niebieska tuba, od 2023 wymieniana na daszek w kształcie „M” |
+| 8 | 126, −422 | brak danych | prawdopodobnie dawna niebieska tuba, od 2023 wymieniana na daszek w kształcie „M” (wniosek z położenia, bez zdjęcia) |
 | 9 | 51, −496 | 42 | od strony ul. Zielnej |
 
 - **Antresola → M1:** po jednym zestawie schodów stałych i ruchomych na obu końcach peronu, winda na południu.
@@ -63,9 +64,9 @@ Proponowane wysokości: antresola −7,0, peron M1 −12,0, płyta pośrednia ł
 
 | Miejsce | Co widać | Źródło |
 |---|---|---|
-| M1: kolory | ciemnozielona ściana zatorowa, granatowy sufit, fioletowe kratownice nad krawędzią peronu, wrzosowe drzwi i ławki z blachy perforowanej | L1, L2, Wikipedia |
-| M1: słupy i ściany | grube okrągłe słupy w jasnych, prawie kwadratowych płytkach; ściany czołowe w beżowofioletowych płytkach ze schodkowym wzorem zieleni i błękitu | L1, L2 |
-| M1: światło | rzędy świetlówek nad krawędziami, lampy w kwadrat wokół słupów | L1, Wikipedia |
+| M1: kolory | ciemnozielona ściana zatorowa, granatowy sufit, fioletowe kratownice nad krawędzią peronu, wrzosowe drzwi i ławki z blachy perforowanej, biały pas z nazwą stacji przez całą ścianę, pionowe plakaty po trzy, czerwona osłona szyny prądowej | L1, L2, P3, Wikipedia |
+| M1: słupy i ściany | grube okrągłe słupy w jasnozielonych pionowych płytkach; ściany czołowe w beżowofioletowych płytkach ze schodkowym wzorem zieleni i błękitu | L1, L2 |
+| M1: światło | rzędy świetlówek nad krawędziami, lampy w kwadrat wokół każdego słupa | L1, P3, Wikipedia |
 | M1: posadzka | jasny nakrapiany kamień z ciemnymi pasami w poprzek, żółta linia, guzki, czerwone strzałki do M2 | L1, L2 |
 | Łącznik | czarny polerowany kamień, ukośne świetlówki, jasna posadzka, trzy biegi ruchome | L2–L4 |
 | M2: sufit | żółty, falujący, z aluminiowych kratek; duże okrągłe wnęki podświetlone na żółto | W |
