@@ -1,0 +1,395 @@
+[
+ {
+  "plik": "tagi-1.jpg",
+  "id": "tagi-1",
+  "rodzaj": "tagi",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "KEFIR",
+   "PYZA",
+   "MOKRY",
+   "ŻBIK",
+   "SZUM",
+   "OGÓR",
+   "NOCNY",
+   "BAJZEL"
+  ]
+ },
+ {
+  "plik": "tagi-2.jpg",
+  "id": "tagi-2",
+  "rodzaj": "tagi",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "KOMPOT",
+   "MEWA",
+   "DZIK",
+   "RYMEK",
+   "FIRANKA",
+   "WAFEL",
+   "SIANO",
+   "ZUPA"
+  ]
+ },
+ {
+  "plik": "tagi-3.jpg",
+  "id": "tagi-3",
+  "rodzaj": "tagi",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "KLUCHA",
+   "TRZEPAK",
+   "PIORUN",
+   "LISEK",
+   "BRUK",
+   "GUMIŚ",
+   "SZPARAG",
+   "TRAMWAJ 9"
+  ]
+ },
+ {
+  "plik": "tagi-4.jpg",
+  "id": "tagi-4",
+  "rodzaj": "tagi",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "PRAGA PN",
+   "WOLA 01",
+   "MOKO",
+   "OCHOTA",
+   "SŁUŻEW",
+   "GROCHÓW",
+   "ŻOLI",
+   "POWIŚLE"
+  ],
+  "uwaga": "cienka szara siatka między tagami, do wycięcia"
+ },
+ {
+  "plik": "throw-1.jpg",
+  "id": "throw-1",
+  "rodzaj": "bąble",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "PYZA",
+   "KEFIR",
+   "OGÓR",
+   "SZUM"
+  ]
+ },
+ {
+  "plik": "throw-2.jpg",
+  "id": "throw-2",
+  "rodzaj": "bąble",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "WAWA",
+   "MEWA",
+   "DZIK",
+   "BRUK"
+  ]
+ },
+ {
+  "plik": "throw-3.jpg",
+  "id": "throw-3",
+  "rodzaj": "bąble",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "NOC",
+   "ŻUR",
+   "TAK",
+   "BLOK"
+  ]
+ },
+ {
+  "plik": "praca-wawa.jpg",
+  "id": "praca-wawa",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "WARSZAWA"
+  ],
+  "uwaga": "mały odprysk nad S może wyglądać jak kreska (Ś)"
+ },
+ {
+  "plik": "praca-syrena.jpg",
+  "id": "praca-syrena",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "SYRENA"
+  ]
+ },
+ {
+  "plik": "praca-jutro.jpg",
+  "id": "praca-jutro",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "JUTRO BĘDZIE FUTRO"
+  ]
+ },
+ {
+  "plik": "praca-praga.jpg",
+  "id": "praca-praga",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "PRAGA"
+  ]
+ },
+ {
+  "plik": "praca-nocny.jpg",
+  "id": "praca-nocny",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "NOCNY"
+  ]
+ },
+ {
+  "plik": "praca-pyza.jpg",
+  "id": "praca-pyza",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "PYZA"
+  ]
+ },
+ {
+  "plik": "praca-cisza.jpg",
+  "id": "praca-cisza",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "CISZA"
+  ]
+ },
+ {
+  "plik": "praca-oddychaj.jpg",
+  "id": "praca-oddychaj",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "ODDYCHAJ"
+  ]
+ },
+ {
+  "plik": "postac-golab.jpg",
+  "id": "postac-golab",
+  "rodzaj": "postać",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": []
+ },
+ {
+  "plik": "postac-syrena.jpg",
+  "id": "postac-syrena",
+  "rodzaj": "postać",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": []
+ },
+ {
+  "plik": "postac-babcia.jpg",
+  "id": "postac-babcia",
+  "rodzaj": "postać",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": []
+ },
+ {
+  "plik": "postac-paczek.jpg",
+  "id": "postac-paczek",
+  "rodzaj": "postać",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": []
+ },
+ {
+  "plik": "postac-szczur.jpg",
+  "id": "postac-szczur",
+  "rodzaj": "postać",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": []
+ },
+ {
+  "plik": "postac-tramwaj.jpg",
+  "id": "postac-tramwaj",
+  "rodzaj": "postać",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": []
+ },
+ {
+  "plik": "milosc-1.jpg",
+  "id": "milosc-1",
+  "rodzaj": "miłość",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "KOCHAM CIĘ ANIA / WRÓĆ DO MNIE",
+   "ZUZA + OLEK = WNM",
+   "KASIA PRZEPRASZAM / ZA SYLWESTRA",
+   "MISIA WYJDŹ ZA MNIE"
+  ]
+ },
+ {
+  "plik": "milosc-2.jpg",
+  "id": "milosc-2",
+  "rodzaj": "miłość",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "ANIA MA JUŻ MARKA",
+   "MAREK TU BYŁ / ANIA TEŻ",
+   "TĘSKNIĘ / NAWET ZA TWOJĄ MAMĄ",
+   "MAGDA / ODDAJ ŁADOWARKĘ"
+  ],
+  "uwaga": "„ANIA MA” przekreślone (w opisie była prośba o jedną skreśloną linię)"
+ },
+ {
+  "plik": "pierdoly-1.jpg",
+  "id": "pierdoly-1",
+  "rodzaj": "pierdoły",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "TU BYŁEM / NIE POLECAM",
+   "KTO TO CZYTA / TEN GOŁĄB",
+   "ZADZWOŃ DO MAMY",
+   "ZARAZ WRACAM"
+  ]
+ },
+ {
+  "plik": "pierdoly-2.jpg",
+  "id": "pierdoly-2",
+  "rodzaj": "pierdoły",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "TEN MUR BYŁ ŁADNIEJSZY / PRZED TOBĄ",
+   "ŚPIĘ U BARTKA",
+   "NIE MA WI-FI / ROZMAWIAJCIE",
+   "PONIEDZIAŁEK TO STAN UMYSŁU"
+  ]
+ },
+ {
+  "plik": "pierdoly-3.jpg",
+  "id": "pierdoly-3",
+  "rodzaj": "pierdoły",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "MIAŁEM TU NAPISAĆ / COŚ MĄDREGO",
+   "JESTEM MUREM",
+   "GDZIE JEST KRZYSIEK?",
+   "DZIŚ BEZ CEBULI"
+  ]
+ },
+ {
+  "plik": "polityka-1.jpg",
+  "id": "polityka-1",
+  "rodzaj": "polityka",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "PeŁo, PiSk / JEDEN PISK",
+   "MIESZKANIE / TO NIE LUKSUS",
+   "DONALD / GDZIE MOJE M3?",
+   "WYBORY WYGRAŁ GOŁĄB"
+  ]
+ },
+ {
+  "plik": "polityka-2.jpg",
+  "id": "polityka-2",
+  "rodzaj": "polityka",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "CZYNSZ 4200 / KAWALERKA 19 M",
+   "MNIEJ BETONU / WIĘCEJ CIENIA",
+   "PiSk NA LEWO / PeŁo NA PRAWO / JA NA PIWO",
+   "GŁOSUJĘ NA KEBAB"
+  ]
+ },
+ {
+  "plik": "polityka-3.jpg",
+  "id": "polityka-3",
+  "rodzaj": "polityka",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "WOLNOŚĆ / RÓWNOŚĆ / NOCNY AUTOBUS",
+   "DRZAGOWSKI / ODDAJ ŁAWKI",
+   "NIE MA PLANETY B / JEST LINIA B?",
+   "KOBIETY / GŁOŚNIEJ"
+  ]
+ },
+ {
+  "plik": "polityka-4.jpg",
+  "id": "polityka-4",
+  "rodzaj": "polityka",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "ANI W LEWO ANI W PRAWO / PROSTO DO DOMU",
+   "PATODEWELOPERKA / WYJDŹ Z SZAFY",
+   "OBIECANKI CACANKI",
+   "TU BĘDZIE PARK / (MOŻE)"
+  ],
+  "uwaga": "„MOŻE” bez nawiasu"
+ },
+ {
+  "plik": "szablon-1.jpg",
+  "id": "szablon-1",
+  "rodzaj": "szablon",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": []
+ },
+ {
+  "plik": "szablon-2.jpg",
+  "id": "szablon-2",
+  "rodzaj": "szablon",
+  "udany": true,
+  "tlo": "białe",
+  "napisy": [
+   "UWAGA MARZENIA",
+   "TU WOLNO SIEDZIEĆ",
+   "ODPOCZNIJ",
+   "PATRZ W GÓRĘ"
+  ]
+ },
+ {
+  "plik": "vlepki-1.jpg",
+  "id": "vlepki-1",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "tlo": "zielone",
+  "napisy": [
+   "CZEŚĆ, JESTEM KEFIR",
+   "GOŁĘBIE GÓRĄ",
+   "NIE KLIKAJ",
+   "WAWA BLUES",
+   "0% PLANU",
+   "PYZA CREW"
+  ],
+  "uwaga": "dwie wlepki powtarzają teksty CZEŚĆ, KEFIR!! i WAWA BLUES!; na pierwszej dodatkowe HELLO"
+ }
+]
