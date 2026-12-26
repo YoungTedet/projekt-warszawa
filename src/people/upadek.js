@@ -1,6 +1,6 @@
 // Cały upadek jednej osoby: bezwładne ciało (ragdoll.js), chwila leżenia i wstawanie z nagrania (wstawanie-spis.js). Wspólne dla skatera i przechodniów; bez three.js.
 // `root` { x, y, z, ang } to miejsce i kierunek postaci, `kosci(out)` zapisuje 16 macierzy względem niego, `x`, `y`, `z` to miejsce ciała dla kamery, kolizji i dźwięku.
-import { Ragdoll, zapisz, odczytaj, miedzy, rozsun, najnizej } from './ragdoll.js';
+import { Ragdoll, zapisz, odczytaj, miedzy, rozsun, najnizej, odsunRece } from './ragdoll.js';
 import { solve } from './rig.js';
 import { readPose, odbijPoze, POSE } from './nagrania-format.js';
 import { WSTAWANIE, WIERSZE_WSTAWANIA } from './wstawanie-spis.js';
@@ -18,8 +18,8 @@ const KROK = new Float32Array(192); solve({ ...POZA, hip: [0, 0.885, 0], footL: 
 
 export class Upadek {
   // W: CollisionWorld; pose: 16 macierzy (domyślnie stanie albo krok), root: gdzie stoi, s: wzrost / 1,76. Opcje: stary, idzie, lezy (s leżenia), tempo, seed, wolno(x, z) = czy tu można stanąć, ku() = punkt, do którego chce się obrócić.
-  constructor(W, root, s = 1, { pose = null, idzie = false, stary = false, lezy = 0.5, tempo = 1, seed = 0.5, wolno = null, ku = null } = {}) {
-    Object.assign(this, { W, s, stary, lezy, tempo, seed, wolno, ku, etap: 'leci', t: 0, start: { ...root }, root: { ...root }, x: root.x, y: root.y, z: root.z, v: 0, uderzyl: false }); this.rag = new Ragdoll(W, pose ?? (idzie ? KROK : STOI), root, s); this.S = this.rag.stan();
+  constructor(W, root, s = 1, { pose = null, idzie = false, stary = false, lezy = 0.5, tempo = 1, seed = 0.5, wolno = null, ku = null, ubranie = 0.015 } = {}) {
+    Object.assign(this, { W, s, stary, lezy, tempo, seed, wolno, ku, ubranie, etap: 'leci', t: 0, start: { ...root }, root: { ...root }, x: root.x, y: root.y, z: root.z, v: 0, uderzyl: false }); this.rag = new Ragdoll(W, pose ?? (idzie ? KROK : STOI), root, s, undefined, ubranie); this.S = this.rag.stan();
   }
   // Pęd na starcie: f(wysokość w pozycji wyjściowej 0–1,76, strona −1/0/1) → [vx, vy, vz] dla każdej bryły.
   pchnij(f) { for (const b of this.rag.b) { const v = f(b.c[1], Math.sign(b.c[2])); for (let k = 0; k < 3; k++) b.v[k] += v[k]; } return this; }
@@ -33,7 +33,7 @@ export class Upadek {
     }
     this.t1 += dt * (szybciej ? 2 : 1); const { klip: c, cel } = this, T = this.czas, s = this.s; let S;
     if (c) { const u = clamp(this.t1 * 30 * c.tempo * this.tempo, 0, c.n - 0.001), i = Math.floor(u), A = odczytaj(klatka(c, i, this.lustro), cel, s), B = odczytaj(klatka(c, i + 1, this.lustro), cel, s); S = miedzy(A, B, u - i); } else S = odczytaj(STOI, cel, s);
-    const k = ease(this.t1 / (c ? WEJSCIE : 1.1)); if (k < 1) S = miedzy(this.od, S, k); const e = ease((this.t1 - T + WYJSCIE) / WYJSCIE); if (e > 0) S = miedzy(S, odczytaj(STOI, cel, s), e); const dol = najnizej(zapisz(S, cel, s, TMP)) * s; if (dol < 0) S.hip = [S.hip[0], S.hip[1] - dol, S.hip[2]]; /* mieszanie dwóch póz mogło opuścić łokieć albo kolano pod ziemię */ this.S = S; this.root = cel; this.v = 0;
+    const k = ease(this.t1 / (c ? WEJSCIE : 1.1)); if (k < 1) S = miedzy(this.od, S, k); const e = ease((this.t1 - T + WYJSCIE) / WYJSCIE); if (e > 0) S = miedzy(S, odczytaj(STOI, cel, s), e); odsunRece(S, s, this.ubranie); const dol = najnizej(zapisz(S, cel, s, TMP), this.ubranie) * s; if (dol < 0) S.hip = [S.hip[0], S.hip[1] - dol, S.hip[2]]; /* mieszanie dwóch póz mogło opuścić łokieć albo kolano pod ziemię */ this.S = S; this.root = cel; this.v = 0;
     const q = ease(this.t1 / T); this.x = this.z0[0] + (cel.x - this.z0[0]) * q; this.z = this.z0[1] + (cel.z - this.z0[1]) * q; this.y = cel.y; if (this.t1 >= T) this.etap = 'koniec';
   }
   // Czy w tym miejscu da się stanąć: płasko, bez ścian i wody.

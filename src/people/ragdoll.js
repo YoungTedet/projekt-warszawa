@@ -32,6 +32,9 @@ for (const [i, z] of [[0, -HZ], [1, HZ]]) PKT.push([8 + i, [0, 0.72, z], 0.075],
 const PARY = [[[6, [0, 0.8, -SH]], [0, [0, 0.95, 0]], 0.2], [[7, [0, 0.8, SH]], [0, [0, 0.95, 0]], 0.2], [[6, [0, 0.8, -SH]], [2, [0, 1.27, 0]], 0.19], [[7, [0, 0.8, SH]], [2, [0, 1.27, 0]], 0.19], [[6, [0, 1.12, -SH]], [1, [0, 1.12, 0]], 0.17], [[7, [0, 1.12, SH]], [1, [0, 1.12, 0]], 0.17],
   [[10, [0, 0.5, -HZ]], [11, [0, 0.5, HZ]], 0.13], [[10, [0, 0.2, -HZ]], [11, [0, 0.2, HZ]], 0.11], [[12, [0.04, 0.04, -HZ]], [13, [0.04, 0.04, HZ]], 0.11], [[6, [0, 0.82, -SH]], [3, [0.01, 1.6, 0]], 0.16], [[7, [0, 0.82, SH]], [3, [0.01, 1.6, 0]], 0.16], [[10, [0, 0.5, -HZ]], [2, [0, 1.27, 0]], 0.24], [[11, [0, 0.5, HZ]], [2, [0, 1.27, 0]], 0.24]];
 
+// Ile grubości ubrania dochodzi na danej bryle (razy `ubranie`): na stopach nic, bo podeszwa jest już w promieniu.
+const GRUBO = BODY.map((_, i) => (i > 11 ? 0.5 : i > 9 ? 1.4 : i === 3 ? 1.1 : 1));
+
 // ---------- wektory i kwaterniony ----------
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]), unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const rot = (q, v) => { const [x, y, z, w] = q, a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; };
@@ -49,8 +52,9 @@ const ZIEMIA = 0.5, G = 9.81, POZA = STAWY.map((s) => (typeof s.poza === 'number
 
 export class Ragdoll {
   // world: CollisionWorld (floor, slope, hits, move). pose: 16 macierzy 3×4 z solve() albo ze siatki w układzie postaci, root = { x, y, z, ang } jak w tłumie (przód = cos ang, sin ang w x, z), s = wzrost / 1,76.
-  constructor(world, pose, root, s = 1, v = [0, 0, 0]) {
-    this.W = world; this.s = s; this.t = 0; this.still = 0; this.tone = 1; const R = about([0, 1, 0], -root.ang), at = [root.x, root.y, root.z];
+  // ubranie: o ile metrów siatka z ubraniem odstaje od samego ciała (promieni w PKT).
+  constructor(world, pose, root, s = 1, v = [0, 0, 0], ubranie = 0) {
+    this.ubranie = ubranie; this.W = world; this.s = s; this.t = 0; this.still = 0; this.tone = 1; const R = about([0, 1, 0], -root.ang), at = [root.x, root.y, root.z];
     this.b = BODY.map(([c, d, m], i) => {
       const k = KOSC.indexOf(i), q = qmul(R, quatOf(pose, k * 12)), w = [0, 1, 2].map((r) => pose[k * 12 + r * 4] * c[0] + pose[k * 12 + r * 4 + 1] * c[1] + pose[k * 12 + r * 4 + 2] * c[2] + pose[k * 12 + r * 4 + 3]), x = rot(R, w.map((z) => z * s)).map((z, j) => z + at[j]), I = [d[1] ** 2 + d[2] ** 2, d[0] ** 2 + d[2] ** 2, d[0] ** 2 + d[1] ** 2].map((z) => 1 / ((m * z * s * s * 1.6) / 12)); // 1,6: mięśnie i ubranie, spokojniejszy ruch lekkich części
       return { c, x, q, px: [...x], pq: [...q], v: [...v], w: [0, 0, 0], im: 1 / m, I };
@@ -91,7 +95,7 @@ export class Ragdoll {
       }
       const ra = this.ramie(A, S.p), rb = this.ramie(Q, S.p); this.pull(A, ra, Q, rb, [A.x[0] + ra[0] - Q.x[0] - rb[0], A.x[1] + ra[1] - Q.x[1] - rb[1], A.x[2] + ra[2] - Q.x[2] - rb[2]]);
     });
-    for (const [[i, p], [j, q], r] of PARY) { const ra = this.ramie(b[i], p), rb = this.ramie(b[j], q), d = [0, 1, 2].map((k) => b[j].x[k] + rb[k] - b[i].x[k] - ra[k]), l = len(d), R = r * s; if (l < R && l > 1e-4) this.pull(b[i], ra, b[j], rb, d.map((v) => (v / l) * (R - l))); }
+    for (const [[i, p], [j, q], r] of PARY) { const ra = this.ramie(b[i], p), rb = this.ramie(b[j], q), d = [0, 1, 2].map((k) => b[j].x[k] + rb[k] - b[i].x[k] - ra[k]), l = len(d), R = (i > 3 && i < 8 && j < 3 ? r + this.ubranie : r) * s; if (l < R && l > 1e-4) this.pull(b[i], ra, b[j], rb, d.map((v) => (v / l) * (R - l))); }
     // Ziemia i ściany. Zapamiętujemy styk, bo tarcie i brak odbicia liczy się z prędkości.
     const C = (this.styk ??= []); C.length = 0;
     for (const [i, p, r0] of PKT) {
@@ -99,7 +103,7 @@ export class Ragdoll {
       if (W.hits(x, z, y - r, r, 2 * r, 0, 0.03)) { // bok bryły: cofnięcie do miejsca, w którym punkt jeszcze się mieści
         const bp = rot(o.pq, [(p[0] - o.c[0]) * s, (p[1] - o.c[1]) * s, (p[2] - o.c[2]) * s]), m = { x: o.px[0] + bp[0], z: o.px[2] + bp[2] }; W.move(m, x - m.x, z - m.z, y - r, r, 2 * r, 0.03); const d = [m.x - x, 0, m.z - z], l = len(d); if (l > 1e-5) { const k = Math.min(l, 0.05) / l, q = [d[0] * k, 0, d[2] * k], lam = this.pull(null, null, o, a, q); C.push({ o, p, n: [d[0] / l, 0, d[2] / l], lam }); a = this.ramie(o, p); x = o.x[0] + a[0]; y = o.x[1] + a[1]; z = o.x[2] + a[2]; }
       }
-      const f = W.floor(x, z, y - r, 0.12), d = f + r - y; if (d > 0) {
+      const f = W.floor(x, z, y - r, 0.12), d = f + r + this.ubranie * GRUBO[i] * s - y; if (d > 0) {
         const g = W.slope(x, z, f); let n3 = [0, 1, 0]; if (g) { const l = Math.hypot(g[0], 1, g[1]); n3 = [-g[0] / l, 1 / l, -g[1] / l]; } const k = Math.min(d * n3[1], 0.03), lam = this.pull(null, null, o, a, n3.map((v) => v * k)); C.push({ o, p, n: n3, lam });
       }
     }
@@ -130,6 +134,18 @@ export function rozsun(A, C) {
   }
 }
 
+// Odsuwa ręce od tułowia o grubość ubrania: cała ręka obraca się w barku. S = stan w świecie (zmieniany), s = skala. Nagrania i pozy są dla szczupłej postaci.
+const REKA = [[1.12, 0.18], [0.97, 0.195], [0.82, 0.2]], TULOW = [[0, 0.95], [1, 1.12], [2, 1.27], [2, 1.36]];
+export function odsunRece(S, s, ubranie) {
+  const at = [], miejsce = (k) => { const [par, p] = STAW[k]; if (par < 0) return (at[k] = [...S.hip]); const c = STAW[par][1], d = rot(S.q[par], [(p[0] - c[0]) * s, (p[1] - c[1]) * s, (p[2] - c[2]) * s]), o = at[par] ?? miejsce(par); return (at[k] = [o[0] + d[0], o[1] + d[1], o[2] + d[2]]); }, pkt = (k, p) => { const c = STAW[k][1], d = rot(S.q[k], [(p[0] - c[0]) * s, (p[1] - c[1]) * s, (p[2] - c[2]) * s]), o = at[k] ?? miejsce(k); return [o[0] + d[0], o[1] + d[1], o[2] + d[2]]; };
+  for (const [bark, z] of [[4, -SH], [5, SH]]) for (let n = 0; n < 3; n++) {
+    at[bark + 2] = null; const A = miejsce(bark), w = [0, 0, 0]; let ile = 0;
+    for (const [y, r] of REKA) { const P = pkt(bark + 2, [0, y, z]); for (const [t, h] of TULOW) { const T = pkt(t, [0, h, 0]), d = [P[0] - T[0], P[1] - T[1], P[2] - T[2]], l = len(d), R = (r + ubranie) * s; if (l >= R || l < 1e-4) continue; const e = [P[0] - A[0], P[1] - A[1], P[2] - A[2]], g = d.map((v) => (v / l) * (R - l)), c = cross(e, g), m = dot(e, e) || 1; for (let k = 0; k < 3; k++) w[k] += c[k] / m; ile++; } }
+    if (!ile) break; const a = len(w) / ile * 1.4; if (a < 1e-4) break; const q = about(unit(w), Math.min(a, 0.5)); for (const k of [bark, bark + 2, bark + 4]) S.q[k] = qmul(q, S.q[k]);
+  }
+  return S;
+}
+
 // Kość: rodzic i miejsce stawu, żeby z samych obrotów złożyć całe ciało bez rozciągania.
 const STAW = [[-1, [0, J.hipY, 0]], [0, [0, J.spineY, 0]], [1, [0, J.chestY, 0]], [2, [0, J.neckY, 0]], ...[-SH, SH].map((z) => [2, [0, J.shoulderY, z]]), ...[-SH, SH].map((z, i) => [4 + i, [0, J.elbowY, z]]), ...[-SH, SH].map((z, i) => [6 + i, [0, J.wristY, z]]), ...[-HZ, HZ].map((z) => [0, [0, J.hipY, z]]), ...[-HZ, HZ].map((z, i) => [10 + i, [0, J.kneeY, z]]), ...[-HZ, HZ].map((z, i) => [12 + i, [0, J.ankleY, z]])];
 // Obroty i biodra ze świata (stan) → 16 macierzy 3×4 w układzie postaci stojącej w `root`.
@@ -144,4 +160,4 @@ export function zapisz(S, root, s, out, o = 0) {
 export function odczytaj(D, root, s) { const R = about([0, 1, 0], -root.ang), p = STAW[0][1], q = []; for (let i = 0; i < 16; i++) q.push(qmul(R, quatOf(D, i * 12))); const h = [0, 1, 2].map((r) => (D[r * 4] * p[0] + D[r * 4 + 1] * p[1] + D[r * 4 + 2] * p[2] + D[r * 4 + 3]) * s), w = rot(R, h); return { q, hip: [w[0] + root.x, w[1] + root.y, w[2] + root.z] }; }
 export const miedzy = (A, C, t) => ({ q: A.q.map((q, i) => slerp(q, C.q[i], t)), hip: A.hip.map((v, i) => v + (C.hip[i] - v) * t) });
 // Najniższy punkt ciała nad ziemią dla pozy w układzie postaci (y ziemi = 0): ujemny = ciało wchodzi w ziemię. Używa go fabryka klipów wstawania.
-export function najnizej(D) { let m = 9; for (const [i, p, r] of PKT) { const k = KOSC.indexOf(i) * 12 + 4; m = Math.min(m, D[k] * p[0] + D[k + 1] * p[1] + D[k + 2] * p[2] + D[k + 3] - r); } return m; }
+export function najnizej(D, ubranie = 0) { let m = 9; for (const [i, p, r] of PKT) { const k = KOSC.indexOf(i) * 12 + 4; m = Math.min(m, D[k] * p[0] + D[k + 1] * p[1] + D[k + 2] * p[2] + D[k + 3] - r - ubranie * GRUBO[i]); } return m; }
