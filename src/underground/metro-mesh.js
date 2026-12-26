@@ -91,7 +91,7 @@ vec3 mPaint(vec3 c) {
     c *= 1. + n * (a > 0. ? a : 1.); c = mix(c, c * .72, max(mLine(p.x / .6, .004), mLine(p.y / .6, .004)) * .5);
     // Zdjęcie granitu (Poly Haven), osobne przesunięcie na płytę; płyty różnią się tonem, środek przejścia jest wytarty, przy fugach i plamami zostaje brud.
     vec2 id = floor(p / .6), e = abs(fract(p / .6) - .5); float s = 1. - smoothstep(.10, .5, px), wear = mNoise(p * .38 + 5.), spot = mNoise(p * 2.3 + 11.) * mNoise(p * .9);
-    if (tk > 0.) { vec4 t = texUnpack(textureGrad(tMat, vec3(p / 4.8, float(${TEX.lastryko})), dx / 4.8, dy / 4.8)); float q2 = tk * (a > 0. ? .5 + .5 * a : 1.); c *= mix(1., t.x, .9 * q2); mTilt = t.yz * .10 * q2 * s; wear = mix(wear, 1.25 - t.w, .5 * q2); }
+    if (tk > 0.) { vec4 t = texUnpack(textureGrad(tMat, vec3(p / 4.8, float(${TEX.lastryko})), dx / 4.8, dy / 4.8)); float q2 = tk * (a > 0. ? .5 + .5 * a : 1.); c *= mix(1., max(t.x, .55 + .45 * t.x), .75 * q2); mTilt = t.yz * .10 * q2 * s; wear = mix(wear, 1.25 - t.w, .5 * q2); }
     c *= mix(1., .90 + .20 * mHash(id + 3.), s); c *= 1. - .20 * smoothstep(.40, .5, max(e.x, e.y)) * s * (1. - .6 * wear); c *= .88 + .22 * wear; c = mix(c, c * vec3(.62, .58, .53), .45 * smoothstep(.40, .68, spot));
     mTilt += (vec2(mHash(id + 9.), mHash(id + 21.)) - .5) * .010; mGloss = .55 * (.55 + .45 * wear) * (1. - .7 * smoothstep(.34, .62, spot));
   } else if (k == 2) { // kafle z ciemną fugą; a = bok kafla
