@@ -9,7 +9,8 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { createHash } from 'node:crypto';
 import { open, retarget, smoothAngles, toEuler } from './bvh.mjs';
 import { J, solve, add, sub, app, euler } from '../src/people/rig.js';
-import { packPose, POSE } from '../src/people/nagrania-format.js';
+import { palceKlatek } from './palce-bvh.mjs';
+import { packPose, POSE, readPose } from '../src/people/nagrania-format.js';
 
 const ROOT = new URL('../', import.meta.url).pathname, BASE = `${ROOT}robocze/ruch/`, HEEL = [-0.055, -0.085, 0], BALL = [0.125, -0.085, 0], TIP = [0.19, -0.08, 0], FPS = 30;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, ease = (t) => t * t * (3 - 2 * t), T = (M) => [0, 1, 2].map((c) => [0, 1, 2].map((r) => M[r][c]));
@@ -18,7 +19,7 @@ const at = (F, x) => { const i = clamp(Math.floor(x), 0, F.length - 2); return m
 
 // Pozy 30 na sekundę, wygładzone oknem ok. 0,1 s, bez pozy startowej (pierwsze klatki CMU to T-poza).
 export function load(file, from = 0.15, to = Infinity) {
-  const [f, anim] = file.split('#'), b = open(existsSync(`${BASE}${f}`) ? `${BASE}${f}` : `${BASE}cmu/${f}.bvh`, anim), f0 = Math.max(anim ? 0 : 3, Math.round(from / b.dt)), f1 = Math.min(b.n - 1, Math.round(to / b.dt)), step = Math.max(1, Math.round(1 / FPS / b.dt / 2)), raw = smoothAngles(retarget(b, f0, f1, { heading: 'mean', step })), hop = 1 / FPS / (b.dt * step), out = [];
+  const [f, anim] = file.split('#'), b = open(existsSync(`${BASE}${f}`) ? `${BASE}${f}` : `${BASE}cmu/${f}.bvh`, anim), f0 = Math.max(anim ? 0 : 3, Math.round(from / b.dt)), f1 = Math.min(b.n - 1, Math.round(to / b.dt)), step = Math.max(1, Math.round(1 / FPS / b.dt / 2)), raw = smoothAngles(retarget(b, f0, f1, { heading: 'mean', step })), pal = palceKlatek(b, f0, f1, step), hop = 1 / FPS / (b.dt * step), out = []; if (pal) raw.forEach((P, i) => { P.pal = pal[i]; });
   for (let x = 0; x <= raw.length - 1; x += hop) { let P = null, w = 0; for (let j = -3; j <= 3; j++) { const q = at(raw, clamp(x + j, 0, raw.length - 1)), g = Math.exp(-((j / 1.8) ** 2)); w += g; P = P ? mix(P, q, g / w) : q; } out.push(P); }
   return out;
 }
@@ -171,7 +172,7 @@ function walk(d, { F, stride, gap }) { const C = d.cykle ?? 1; walkFeet(F, strid
 let REST; export const rest = () => { if (REST) return REST; const F = load('rocketbox/m.glb#idle', 0, 4), a = F.reduce((q, P) => q + P.pelvis[0], 0) / F.length, m = F.map((P) => spin(P, a)).reduce((q, P, i) => (i ? mix(q, P, 1 / (i + 1)) : P)); shift(m, [-(m.footL.p[0] + m.footR.p[0]) / 2, 0, -(m.footL.p[2] + m.footR.p[2]) / 2]); plant([m]); return (REST = fixR(m)); };
 function gest(d, F0) {
   const n = F0.length, a = Math.atan2(F0.reduce((s, P) => s + Math.sin(P.pelvis[0]), 0), F0.reduce((s, P) => s + Math.cos(P.pelvis[0]), 0)), Z = rest(), we = Math.round((d.we ?? 0.4) * FPS), wy = Math.round((d.wy ?? 0.5) * FPS);
-  const F = F0.map((P, i) => { const Q = spin(P, a); shift(Q, [Z.hip[0] - Q.hip[0], 0, Z.hip[2] - Q.hip[2]]); raise(Q, Z.hip[1] - Q.hip[1]); Q.spine = add(Q.spine, [Q.pelvis[0] * 0.5, Q.pelvis[1] - Z.pelvis[1], Q.pelvis[2] - Z.pelvis[2]]); Q.pelvis = [Q.pelvis[0] * 0.5, Z.pelvis[1], Z.pelvis[2]]; for (const [k] of FEET) Q[k] = structuredClone(Z[k]); const w = Math.min(ease(clamp(i / we)), ease(clamp((n - 1 - i) / wy))); return fixR(mix(Z, Q, w)); });
+  if (F0[0].pal) Z.pal = F0[0].pal.map(() => 0.35); else delete Z.pal; const F = F0.map((P, i) => { const Q = spin(P, a); shift(Q, [Z.hip[0] - Q.hip[0], 0, Z.hip[2] - Q.hip[2]]); raise(Q, Z.hip[1] - Q.hip[1]); Q.spine = add(Q.spine, [Q.pelvis[0] * 0.5, Q.pelvis[1] - Z.pelvis[1], Q.pelvis[2] - Z.pelvis[2]]); Q.pelvis = [Q.pelvis[0] * 0.5, Z.pelvis[1], Z.pelvis[2]]; for (const [k] of FEET) Q[k] = structuredClone(Z[k]); const w = Math.min(ease(clamp(i / we)), ease(clamp((n - 1 - i) / wy))); return fixR(mix(Z, Q, w)); });
   arms(F); if (d.lok) { elbows(F, false); arms(F); } const dur = (n - 1) / FPS; return { ...d, dur, gap: 0, once: true, fixed: true, rows: resample(F, d.n ?? clamp(Math.round(dur * 12), 20, 72), false) };
 }
 export function make(d) {
@@ -209,6 +210,10 @@ if (process.argv[1]?.endsWith('/ruch.mjs')) {
   } else if (cmd === 'dodaj') { // dodaj <id…>: nowe klipy na koniec plików gry, dotychczasowe zostają co do bajtu
     const S = `${ROOT}src/people/nagrania-spis.js`, B = `${ROOT}public/ruchy/klipy.bin`, old = readFileSync(S, 'utf8'), bin = readFileSync(B); let row = +old.match(/WIERSZE = (\d+)/)[1]; if (bin.length !== row * POSE * 2) throw new Error('spis nie pasuje do pliku klipów'); const { out } = build(a.filter((id) => !old.includes(`"id":"${id}"`))), start = row, rows = out.reduce((s, c) => s + c.rows.length + (c.low?.length ?? 0), 0), data = new Int16Array(rows * POSE);
     const lines = out.map((c) => { const o = opis(c, row); for (const P of [...c.rows, ...(c.low ?? [])]) packPose(P, data, (row++ - start) * POSE); return `  ${JSON.stringify(o)},\n`; }); writeFileSync(B, Buffer.concat([bin, Buffer.from(data.buffer)])); writeFileSync(S, old.replace(/WIERSZE = \d+/, `WIERSZE = ${row}`).replace(/\];\s*$/, `${lines.join('')}];\n`)); console.log(`dodane ${out.length}, wierszy ${row}, plik ${((row * POSE * 2) / 1024).toFixed(0)} kB`);
+  } else if (cmd === 'lokcie') { // lokcie <id chodu…>: wygładza kierunek łokci wprost w klipy.bin, reszta liczb zostaje co do bitu
+    const { NAGRANIA } = await import('../src/people/nagrania-spis.js'), B = `${ROOT}public/ruchy/klipy.bin`, bin = readFileSync(B), data = new Int16Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
+    for (const id of a) { const c = NAGRANIA.find((q) => q.id === id); if (!c?.stride) throw new Error(`nie ma chodu ${id}`); for (const [from, len] of [[c.row, c.n], [c.row + c.n + 1, c.low ? c.low - 1 : 0]]) { if (!len) continue; const F = Array.from({ length: len }, (_, i) => readPose(data, (from + i) * POSE)); elbows(F, true); for (let i = 0; i <= len; i++) for (const [k, o] of [['armL', 36], ['armR', 45]]) F[i % len][k].pole.forEach((v, x) => { data[(from + i) * POSE + o + x] = Math.round(v * 5000); }); } }
+    writeFileSync(B, Buffer.from(data.buffer)); console.log(`łokcie: ${a.length} klipów`);
   } else if (cmd === 'zycie') { // osobny plik, ten sam zapis co klipy.bin; numery wierszy liczone od zera
     const { out } = build(list().filter((d) => /^zg?[A-Z]/.test(d.id)).map((d) => d.id)), data = new Int16Array(out.reduce((s, c) => s + c.rows.length + (c.low?.length ?? 0), 0) * POSE); let row = 0;
     const clips = out.map((c) => { const o = opis(c, row); for (const P of [...c.rows, ...(c.low ?? [])]) packPose(P, data, row++ * POSE); return o; }); writeFileSync(`${ROOT}public/ruchy/zycie.bin`, Buffer.from(data.buffer)); writeFileSync(`${ROOT}src/people/zycie-spis.js`, `// Plik generowany: node scripts/ruch.mjs zycie. Ruchy z życia miasta (docs/ruch-zrodla.md); klatki leżą w public/ruchy/zycie.bin, w tym samym zapisie co klipy.bin.\nexport const WIERSZE_ZYCIE = ${row};\nexport const ZYCIE = [\n${clips.map((c) => `  ${JSON.stringify(c)},`).join('\n')}\n];\n`); console.log(`życie: klipów ${out.length}, wierszy ${row}, plik ${(data.byteLength / 1024).toFixed(0)} kB`);

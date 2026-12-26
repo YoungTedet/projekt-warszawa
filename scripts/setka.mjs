@@ -1,6 +1,7 @@
 // Pakuje 100 zestawów z garderoby i 119 postaci z paczki Miasto-02 (przygotował je ChatGPT dla Tadeusza) do public/postacie/setka.dat i z*.ktx2.
 // Użycie: node scripts/setka.mjs <garderoba setki> <garderoba Miasto-02> <ktx2-encoder/dist/node/index.js albo -> (w folderach czesci.bin.gz i zestawy.json; koduje tylko brakujące z*.ktx2)
 // Obraca części do osi gry (x przód, z w prawo), przepisuje numery kości na rig.js i dolicza trzecią, najprostszą siatkę (meshoptimizer, MIT). Potrzebny ffmpeg (WebP).
+import { PALCE } from '../src/people/palce.js';
 import fs from 'node:fs'; import path from 'node:path'; import { gunzipSync, gzipSync } from 'node:zlib'; import { execFileSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 import { MeshoptSimplifier as M } from 'three/addons/libs/meshopt_simplifier.module.js';
 const [IN, IN2, KODER = '-'] = process.argv.slice(2), OUT = new URL('../public/postacie/', import.meta.url).pathname, KOSCI = [0, 1, 2, 3, 4, 6, 8, 5, 7, 9, 10, 12, 14, 11, 13, 15], MIEJSCA = ['top', 'legs', 'head', 'hair', 'feet', 'shades', 'bag'], INNE = { upper: 'top', lower: 'legs', glasses: 'shades' }, UV = 3200;
@@ -15,24 +16,21 @@ const bezZnaku = (P, I) => {
 }; let znaki = 0;
 // Rozluźniona dłoń: w siatkach MakeHuman palce są proste i rozstawione, a cała dłoń to jedna kość, więc zginamy je raz tutaj. Paczki mają tylko dwa kształty dłoni (`K` i `M`), wspólne dla wszystkich.
 // Osie dłoni: t wzdłuż ramienia (42° od pionu), x do przodu, w od ciała. Palec: nasada, czubek (m), a potem w stopniach: do środkowego palca, zgięcie u nasady, zgięcie w połowie.
-const st = Math.PI / 180, PALCE = {
-  M: [[-0.29, -0.042, 1.066, -0.262, -0.057, 1.056, 25, 16, 30], [-0.29, -0.014, 1.071, -0.228, -0.039, 1.044, 10, 14, 30], [-0.29, 0.005, 1.064, -0.22, -0.008, 1.027, 1, 9, 27], [-0.29, 0.032, 1.049, -0.232, 0.029, 1.012, -4, 4, 23], [-0.352, 0.03, 1.032, -0.307, 0.054, 0.993, -9, -24, 0]],
-  K: [[-0.302, -0.033, 1.07, -0.2835, -0.0415, 1.06, 25, 16, 30], [-0.302, -0.008, 1.074, -0.2565, -0.025, 1.0495, 10, 14, 30], [-0.302, 0.0085, 1.065, -0.2505, 0, 1.0355, 1, 9, 27], [-0.302, 0.03, 1.052, -0.263, 0.0312, 1.0243, -4, 4, 23], [-0.362, 0.031, 1.036, -0.3255, 0.0462, 1.0056, -9, -24, 0]],
-};
-const dlonie = (P, N, J, W, n) => {
+const st = Math.PI / 180;
+const dlonie = (P, N, J, W, n) => { const kod = new Int8Array(n); // numer palca i położenie na nim dla silnika palców (palce.js), 0 = nie palec
   const c = Math.cos(0.733), s = Math.sin(0.733), gl = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   for (const [kosc, z] of [[8, -1], [9, 1]]) {
     const L = []; for (let i = 0; i < n; i++) { let w = 0; for (let k = 0; k < 4; k++) if (KOSCI[J[i * 4 + k]] === kosc) w += W[i * 4 + k]; if (w < 128) continue; const y = P[i * 3 + 1], q = -P[i * 3]; L.push([i, -c * y + z * s * q, P[i * 3 + 2], s * y + z * c * q]); }
     const czub = L.reduce((m, q) => Math.max(m, q[1]), -9); if (czub < -0.26) continue; rece++; // sam mankiet, bez dłoni
     for (const [i, t, x, w] of L) {
-      let best = 9, F, a = 0, len = 0; for (const f of PALCE[czub > -0.235 ? 'M' : 'K']) { const e = [f[3] - f[0], f[4] - f[1], f[5] - f[2]], l = Math.hypot(...e), v = [t - f[0], x - f[1], w - f[2]], h = (v[0] * e[0] + v[1] * e[1] + v[2] * e[2]) / l, o = Math.min(l, Math.max(0, h)) / l, d = Math.hypot(v[0] - e[0] * o, v[1] - e[1] * o, v[2] - e[2] * o); if (d < best) { best = d; F = f; a = h; len = l; } }
-      const k1 = gl(-0.009, 0.009, a), k2 = gl(len * 0.45 - 0.007, len * 0.45 + 0.007, a); if (!k1) continue;
+      let best = 9, F, a = 0, len = 0; const rodzaj = czub > -0.235 ? 'M' : 'K'; for (const f of PALCE[rodzaj]) { const e = [f[3] - f[0], f[4] - f[1], f[5] - f[2]], l = Math.hypot(...e), v = [t - f[0], x - f[1], w - f[2]], h = (v[0] * e[0] + v[1] * e[1] + v[2] * e[2]) / l, o = Math.min(l, Math.max(0, h)) / l, d = Math.hypot(v[0] - e[0] * o, v[1] - e[1] * o, v[2] - e[2] * o); if (d < best) { best = d; F = f; a = h; len = l; } }
+      const k1 = gl(-0.009, 0.009, a), k2 = gl(len * 0.45 - 0.007, len * 0.45 + 0.007, a); if (!k1) continue; kod[i] = (rodzaj === 'M' ? 1 : -1) * (PALCE[rodzaj].indexOf(F) * 25 + 1 + Math.round((k1 + k2) * 12));
       const y = N[i * 3 + 1], q = -N[i * 3]; let p = [t, x, w], m = [-c * y + z * s * q, N[i * 3 + 2], s * y + z * c * q];
       const obrot = (o, bok, zgiecie) => { const r = (v) => { const cb = Math.cos(bok * st), sb = Math.sin(bok * st), cz = Math.cos(zgiecie * st), sz = Math.sin(zgiecie * st), t1 = v[0] * cz + v[2] * sz; return [t1 * cb - v[1] * sb, v[1] * cb + t1 * sb, v[2] * cz - v[0] * sz]; }; p = r(p.map((v, k) => v - o[k])).map((v, k) => v + o[k]); m = r(m); };
       if (k2) obrot([0, 1, 2].map((k) => F[k] + (F[k + 3] - F[k]) * 0.45), 0, F[8] * k2); obrot(F, F[6] * k1, F[7] * k1);
       P[i * 3] = -z * (s * p[0] + c * p[2]); P[i * 3 + 1] = -c * p[0] + s * p[2]; P[i * 3 + 2] = p[1]; N[i * 3] = Math.round(-z * (s * m[0] + c * m[2])); N[i * 3 + 1] = Math.round(-c * m[0] + s * m[2]); N[i * 3 + 2] = Math.round(m[1]);
     }
-  }
+  } return kod;
 }; let rece = 0;
 // Czarne wąsy z obrazu skóry nie pasują do rudych i blond włosów i z daleka wyglądają jak otwarte usta: dwie głowy dostają na końcu listy kopię tej skóry z wąsami zamalowanymi kolorem dookoła.
 const bezWasow = ['head_Z1', 'head_S4'], WASY = 11; /* numer skóry w paczce Miasto-02, liczony od 1 */
@@ -48,8 +46,8 @@ for (const [nrP, { usta: dwa, meshes, p }] of PACZKI.entries()) for (const [nazw
   const [lod, slot] = nazwa.split('_'), D = m.data, F = (T, i) => new T(p, D[i][0], D[i][1] / T.BYTES_PER_ELEMENT), P = dwa ? Float32Array.from(F(Int16Array, 0), (x) => x / 14000) : F(Float32Array, 0), N = F(Int8Array, 1).slice(), U = dwa ? Float32Array.from(F(Int16Array, 2), (x) => x / 2048) : F(Float32Array, 2), J = F(Uint8Array, 3), W = F(Uint8Array, 4), K = F(Uint8Array, 5), A = F(Uint8Array, 6), I = dwa && slot === 'upper' ? bezZnaku(P, F(Uint16Array, 8)) : F(Uint16Array, dwa ? 8 : 7), Y = dwa ? F(Int8Array, 7) : null, n = P.length / 3, id = nazwa.slice(3);
   // Rękawy i ramiona były bardzo pękate: do 20% bliżej osi ramienia (w tej pozie 42° od pionu), płynnie według wagi kości ramienia.
   if (!dwa && slot === 'top') for (let i = 0; i < n; i++) { let w = 0, s = 1; for (let k = 0; k < 4; k++) { const c = KOSCI[J[i * 4 + k]]; if (c === 4 || c === 5) { w += W[i * 4 + k] / 255; s = c === 5 ? 1 : -1; } } if (w < 0.02) continue; const dy = -Math.cos(0.733), dz = s * Math.sin(0.733), x = P[i * 3 + 2], y = P[i * 3 + 1] - 1.415, z = -P[i * 3] - s * 0.172, t = y * dy + z * dz, f = 1 - 0.2 * w; P[i * 3 + 2] = x * f; P[i * 3 + 1] = 1.415 + dy * t + (y - dy * t) * f; P[i * 3] = -(s * 0.172 + dz * t + (z - dz * t) * f); }
-  dlonie(P, N, J, W, n);
-  for (let i = 0; i < n; i++) { const o = (v0 + i) * 4; [P[i * 3 + 2], P[i * 3 + 1], -P[i * 3]].forEach((q, k) => (pos[o + k] = Math.round((q / 2) * 32767))); [N[i * 3 + 2], N[i * 3 + 1], -N[i * 3]].forEach((q, k) => (nor[o + k] = Math.max(-127, q))); uv[(v0 + i) * 2] = Math.round(U[i * 2] * UV); uv[(v0 + i) * 2 + 1] = Math.round(U[i * 2 + 1] * UV); for (let k = 0; k < 4; k++) { bone[o + k] = KOSCI[J[i * 4 + k]]; wag[o + k] = W[i * 4 + k]; } for (let k = 0; k < 3; k++) { kol[o + k] = K[i * 3 + k]; meta[o + k] = A[i * 3 + k]; } if (nrP && meta[o]) meta[o] = bezWasow.includes(id) && meta[o] === WASY ? N_IMG + 1 : meta[o] + N1; meta[o + 3] = MIEJSCA.indexOf(INNE[slot] ?? slot); if (Y) for (let k = 0; k < 3; k++) usta[o + k] = Y[i * 3 + k]; }
+  const palec = dlonie(P, N, J, W, n);
+  for (let i = 0; i < n; i++) { const o = (v0 + i) * 4; [P[i * 3 + 2], P[i * 3 + 1], -P[i * 3]].forEach((q, k) => (pos[o + k] = Math.round((q / 2) * 32767))); [N[i * 3 + 2], N[i * 3 + 1], -N[i * 3]].forEach((q, k) => (nor[o + k] = Math.max(-127, q))); uv[(v0 + i) * 2] = Math.round(U[i * 2] * UV); uv[(v0 + i) * 2 + 1] = Math.round(U[i * 2 + 1] * UV); for (let k = 0; k < 4; k++) { bone[o + k] = KOSCI[J[i * 4 + k]]; wag[o + k] = W[i * 4 + k]; } for (let k = 0; k < 3; k++) { kol[o + k] = K[i * 3 + k]; meta[o + k] = A[i * 3 + k]; } if (nrP && meta[o]) meta[o] = bezWasow.includes(id) && meta[o] === WASY ? N_IMG + 1 : meta[o] + N1; meta[o + 3] = MIEJSCA.indexOf(INNE[slot] ?? slot); usta[o + 3] = palec[i]; if (Y) for (let k = 0; k < 3; k++) usta[o + k] = Y[i * 3 + k]; }
   const dodaj = (k, l) => { (czesci[id] ??= [])[k] = [idx.length, l.length]; for (const q of l) idx.push(q + v0); }; dodaj(lod === '8k' ? 0 : 1, I);
   if (lod === '4k') { const a = new Float32Array(n * 5); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) a[i * 5 + k] = N[i * 3 + k] / 127; a[i * 5 + 3] = U[i * 2]; a[i * 5 + 4] = U[i * 2 + 1]; } let [l] = M.simplifyWithAttributes(new Uint32Array(I), P, 3, a, 5, [0.01, 0.01, 0.01, 0.004, 0.004], null, Math.floor((I.length * 0.3) / 3) * 3, 1, ['Prune']); if (l.length > I.length * 0.45) [l] = M.simplifySloppy(new Uint32Array(I), P, 3, null, Math.floor((I.length * 0.33) / 3) * 3, 0.05); dodaj(2, l.length ? l : I); }
   v0 += n;
