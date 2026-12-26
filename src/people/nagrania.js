@@ -8,6 +8,7 @@ import { TOR } from './skaterzy-spis.js';
 
 const PARTIA = 48, LIMIT = 0.5, NARAZ = 8, WOLNO = 20, gotowe = new Set(); // wierszy w jednym dosłaniu; milisekundy pracy na klatkę obrazu i najwięcej wierszy liczonych w klatce; po klatce dłuższej niż WOLNO ms nie robimy nic
 export const jest = (id) => gotowe.has(id), SPIS = new Map(NAGRANIA.map((c) => [c.id, c]));
+export const dlaTestu = () => { for (const c of NAGRANIA) gotowe.add(c.id); }; // testy w Node nie wczytują klatek
 // Ruchy scenek (typy-widok.js) liczymy pierwsze: bez nich scenka nie może stanąć, a później nowe osoby pojawiają się już tylko poza kadrem.
 const PIERWSZE = ['pFit', 'nJog2', 'pSelfS', 'pTab', 'pTabThink', 'pTabSip', 'pLapW', 'pLapS', 'pSqz', 'pPeek'], KOLEJ = [...PIERWSZE.map((id) => SPIS.get(id)).filter(Boolean), ...NAGRANIA.filter((c) => !PIERWSZE.includes(c.id))], SAME = KOLEJ.length;
 // Przejazdy innych skaterów (scripts/skaterzy.mjs) mają własny plik i wchodzą do kolejki zaraz po ruchach scenek, żeby ekipa stanęła jak najwcześniej; gdy go nie ma, reszta działa bez nich. `tory()` to ich droga i ruch deski, null = jeszcze nie ma.
