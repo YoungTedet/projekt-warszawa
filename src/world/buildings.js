@@ -11,6 +11,7 @@ import { SURFACE } from './facade.js';
 import { inQuarter } from '../data/podworka.js';
 import { detail } from './detal.js';
 import { SKINS } from '../landmarks/skorki.js';
+import { SLEPE } from '../data/graffiti.js';
 
 const PALETTE = [
   ['#8fa3b0', '#7f95a6', '#9aabb3', '#86999f'], // szkło
@@ -33,8 +34,8 @@ class WallBuilder extends MeshBuilder {
 }
 const PLAIN = [0, 0, 0, 0], skinned = (b) => SKINS.some((s) => s.r === b.r && !(s.o.from > 2)); // ściana pod skórką elewacji nie dostaje detali
 
-export function buildBuildings(tile, { near = false } = {}) { // near: osobna siatka detali z bliska (detal.js)
-  const mb = new WallBuilder(); if (near) mb.near = new WallBuilder();
+export function buildBuildings(tile, { near = false, walls = null } = {}) { // near: osobna siatka detali z bliska (detal.js); walls: lista, do której trafia opis ścian (rozmieszczanie graffiti)
+  const mb = new WallBuilder(); if (near) mb.near = new WallBuilder(); mb.walls = walls;
   for (const b of tile.buildings) { mb.face = PLAIN; addSolid(mb, b, tile); }
   return { geometry: mb.build(), near: mb.near?.build() ?? null, balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
 }
@@ -97,6 +98,7 @@ function addSolid(mb, b, tile) {
       if (!era) { for (let k = 0; k < iv.length; k += 2) wall(p, q, iv[k], iv[k + 1], ua, ub); return; }
       // Ściana dzieli się w pionie tylko tam, gdzie zmienia się rodzaj przęsła (lokal, drzwi, balkon).
       const kind = { s: 1, y: 2, b: 3 }[side(ri, i)] ?? 2, L = Math.hypot(q[0] - p[0], q[1] - p[1]), bw = ub - ua > 0.01 ? L / (ub - ua) : 0, mark = marks.get(`${ri}:${i}`), own = kind === 1 ? col : kind === 2 ? colY : colB; tint = own;
+      if (mb.walls && y0 < 0.5) mb.walls.push({ b, ri, i, p, q, L, kind, ua, ub, bw, fh, era, floors, iv, mark, covered: skinned(b), wall: 0.2126 * own.r + 0.7152 * own.g + 0.0722 * own.b });
       const runs = [];
       for (let u = ua, g = 0; ;) {
         const e = mark ? Math.min(ub, Math.floor(u + 1e-6) + 1) : ub; g = mark?.get(Math.floor(u + 1e-6)) ?? 0;
@@ -236,6 +238,7 @@ function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, 
     const w = { key: `${ri}:${i}`, side: side(ri, i), p, dx: dx / L, dz: dz / L, nx: dz / L, nz: -dx / L, L, ua, ub, bw: L / (ub - ua), full: !b.w?.[`${ri}:${i}`], a: Math.atan2(dz, dx) }; walls.push(w);
     const first = Math.ceil(ua - 0.01), last = Math.floor(ub + 0.01) - 1; w.bays = Array.from({ length: Math.max(0, last - first + 1) }, (_, k) => first + k);
     w.spot = (k, o = 0) => { const t = (k + 0.5 - ua) * w.bw; return [p[0] + w.dx * t + w.nx * o, p[1] + w.dz * t + w.nz * o]; };
+    for (const k of SLEPE[`${b.id}:${w.key}`] ?? []) at(w.key).set(k, 1); // okna parteru zamurowane pod dużym graffiti
     for (const g of ri ? [] : b.gaps ?? []) if (g.i === i) { const m = at(w.key); for (let k = Math.floor(ua + g.a / w.bw - 0.12); k <= Math.floor(ua + g.b / w.bw + 0.12); k++) m.set(k, 1); (m.holes ??= []).push([g.a, g.b]); } // brama zajmuje całe przęsła
     for (const o of spans) if (o.key === w.key) { // przęsła zasłonięte witryną i sąsiednie okna tego samego lokalu
       const lo = ua + (o.t - o.W - 0.12) / w.bw, hi = ua + (o.t + o.W + 0.12) / w.bw, m = at(w.key); (m.holes ??= []).push([o.t - o.W - 0.12, o.t + o.W + 0.12]);
