@@ -39,7 +39,8 @@ export function wepnijZycie(vert, wiersz) {
       float w = slot == 3 ? smoothstep(1.68, 1.38, h) : slot == 0 ? .55 * smoothstep(1.02, .72, h) : slot == 1 ? zest.y * smoothstep(.98, .42, h) : 0.;
       if (w > .001 && kto.x >= 0.) { vec4 l = texelFetch(tKto, ivec2(k, ${wiersz + 1}), 0); if (slot == 3 && l.w != 0.) { float q = -l.w * w, cy = cos(q), sy = sin(q); p.xz = vec2(p.x * cy + p.z * sy, p.z * cy - p.x * sy); }
         // Tkanina i włosy odchodzą od ciała tylko po stronie, w którą je niesie, więc nic nie wchodzi w skórę.
-        vec2 g = l.xy * w; float len = length(g); if (len > 1e-5) p.xz += g * smoothstep(-.35, .6, dot(g / len, normalize(n.xz + vec2(1e-4)))); p.y += l.z * w; } }
+        // Kitka i pasma odstające od głowy wiszą swobodnie: kołyszą się całe i mocniej.
+        float luz = slot == 3 ? smoothstep(.12, .18, length(position.xz) * 2.) : 0.; vec2 g = l.xy * w * (1. + 1.1 * luz); float len = length(g); if (len > 1e-5) p.xz += g * mix(smoothstep(-.35, .6, dot(g / len, normalize(n.xz + vec2(1e-4)))), 1., luz); p.y += l.z * w; } }
     ${b}`);
 }
 export const OKO_GLSL = `varying vec4 vOko;`;
