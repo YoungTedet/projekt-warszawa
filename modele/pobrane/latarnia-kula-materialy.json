@@ -1,0 +1,70 @@
+{
+ "nr": 17,
+ "tytul": "Spherical Street Lamp",
+ "autor": "Alex.Latigun (https://sketchfab.com/Alex.Latigun)",
+ "link": "https://sketchfab.com/3d-models/spherical-street-lamp-08e4ea61b1134cf0865926e06dc6ed59",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "spherical_street_lamp.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  }
+ ],
+ "materialy": [
+  {
+   "name": "M_Street_Lamp_1",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicRoughnessTexture": {
+     "index": 1
+    }
+   }
+  }
+ ]
+}
