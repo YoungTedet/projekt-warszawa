@@ -55,7 +55,12 @@ const COMMON = `
   void texAdd(inout vec3 c, vec4 t, float mw, float str, float rel){ float on = texOn() * (1. - smoothstep(0.12, 0.25, mw)); c *= mix(1., t.x, str * on); gRel += vec2(t.y, -t.z) * rel * on; }
   void texWall(inout vec3 c, int layer, vec2 at, float mw, float str, float rel){ if (texNear(mw)) texAdd(c, texWide(layer, vec2(at.x, -at.y), gdx, gdy), mw, str, rel); }
   void texBlock(inout vec3 c, int layer, vec2 at, vec2 id, float mw, float str, float rel){ if (texNear(mw)) texAdd(c, texCell(layer, vec2(at.x, -at.y), id, gdx, gdy), mw, str, rel); }
+  // Materiał z własnym odcieniem (sciany-barwy.js): hue = ile jego barwy wchodzi na kolor budynku. grid: układ płyt lub cegieł, którego nie wolno przesuwać.
+  void texSkin(inout vec3 c, int layer, vec2 at, float mw, float str, float hue, float rel, bool grid){
+    if (!texNear(mw)) return; vec2 q = vec2(at.x, -at.y); float m = TEX_M[layer], on = texOn() * (1. - smoothstep(0.12, 0.25, mw)); vec4 t = grid ? texUnpack(textureGrad(tMat, vec3(q * m, float(layer)), gdx * m, gdy * m)) : texWide(layer, q, gdx, gdy);
+    c *= mix(vec3(1.), mix(1., t.x, str) * mix(vec3(1.), mix(TEX_A[layer], TEX_B[layer], t.w), hue), on); gRel += vec2(t.y, -t.z) * rel * on; }
   vec3 bricks(vec3 c, vec2 mt, float mw, float s){
+    float pick = fract(s * 71.3); if (texNear(mw) && pick > 0.30) { c *= 1. + (nVal(mt * 0.45 + s * 53.) - 0.5) * 0.24; int l = dot(c, vec3(0.3, 0.6, 0.1)) < 0.10 ? ${TEX['klinkier-ciemny']} : pick > 0.66 ? ${TEX['cegla-czerwona']} : ${TEX['cegla-stara']}; texSkin(c, l, mt, mw, l == ${TEX['klinkier-ciemny']} ? 0.6 : 0.85, 0.7, 1.4, true); return c; }
     if (texNear(mw)) { // cegła z tekstury ma własny układ, więc wzór z kodu ustępuje jej w całości
       float m = TEX_M[5], on = texOn() * (1. - smoothstep(0.12, 0.25, mw)); vec4 t = texUnpack(textureGrad(tMat, vec3(vec2(mt.x, -mt.y) * m, 5.), gdx * m, gdy * m)); gRel += vec2(t.y, -t.z) * 1.3 * on;
       c *= 1. + (nVal(mt * 0.45 + s * 53.) - 0.5) * 0.30; return mix(c * 0.93, mix(vec3(0.36, 0.33, 0.29) * (0.5 + 0.5 * t.x), c * t.x, t.w), on);
@@ -135,8 +140,16 @@ const COMMON = `
     vec3 light = min(wall * 1.20 + 0.03, vec3(0.86)), dark = wall * 0.62;
 
     // --- wykończenie ściany ---
-    if (fin < 0.5 && era < 2.5 && kind > 1.5) { if (texNear(mw)) texAdd(wall, texWide(${TEX['tynk-stary']}, vec2(mt.x, -mt.y) * 0.5 + s * 37., gdx * 0.5, gdy * 0.5), mw, 1., 1.4); } // stary tynk podwórek i ścian ślepych, w skali 2 m
-    else if (fin < 0.5 || abs(fin - 4.) < 0.5) texWall(wall, era > 2.5 && era < 3.5 ? ${TEX.beton} : ${TEX.tynk}, mt + s * 37., mw, ${NEW_LOOK ? 'era > 2.5 ? 1.2 : 1.6, 2.0' : 'era > 2.5 ? 0.8 : 1., 1.4'});
+    float mat = fract(s * 57.31); bool bloc = era > 2.5 && era < 3.5;
+    if (fin < 0.5 && era < 2.5 && kind > 1.5) { // podwórka i ściany ślepe starych domów: każdy dom ma własny stopień zniszczenia
+      if (mat < 0.32) texSkin(wall, ${TEX['tynk-odpryski']}, mt + s * 37., mw, 1., 0.9, 1.6, false); else if (mat < 0.58) texSkin(wall, ${TEX['tynk-do-cegly']}, mt + s * 37., mw, 1., 0.85, 1.8, false); else if (mat < 0.82) texSkin(wall, ${TEX['tynk-zacieki']}, mt + s * 37., mw, 1.1, 1., 1.4, false);
+      else if (texNear(mw)) texAdd(wall, texWide(${TEX['tynk-stary']}, vec2(mt.x, -mt.y) * 0.5 + s * 37., gdx * 0.5, gdy * 0.5), mw, 1., 1.4);
+    } else if (fin < 0.5 || abs(fin - 4.) < 0.5) {
+      if (bloc && kind < 1.5 && mat > 0.72 && ground) texSkin(wall, ${TEX['plytki-biale']}, mt, mw, 0.9, 0.7, 1.2, true); // kafelki na parterach bloków
+      else if (bloc && mat < 0.36) texSkin(wall, ${TEX['beton-plukany']}, mt, mw, 0.42, 0.5, 1.2, false); else if (bloc && mat < 0.72) texSkin(wall, ${TEX['beton-plyty']}, mt, mw, 1.3, 1., 1.6, true);
+      else if (!bloc && mat < 0.55) texSkin(wall, ${TEX['tynk-drobny']}, mt + s * 37., mw, 1.5, 1., 1.5, false);
+      else texWall(wall, era > 2.5 && era < 3.5 ? ${TEX.beton} : ${TEX.tynk}, mt + s * 37., mw, ${NEW_LOOK ? 'era > 2.5 ? 1.2 : 1.6, 2.0' : 'era > 2.5 ? 0.8 : 1., 1.4'});
+    }
     if (fin > 0.5 && fin < 1.5) wall = bricks(wall, mt, mw, s);
     else if (fin > 1.5 && fin < 2.5) { // płyty piaskowca
       vec2 q = mt / vec2(0.92, 0.46); q.x += 0.5 * mod(floor(q.y), 2.); vec2 b = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.06, 0.30, mw), h = nHash(floor(q) + s * 7.);

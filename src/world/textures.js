@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import { worldUniforms } from './shared.js';
+import { BARWY } from './sciany-barwy.js';
 
 // Prawdziwe faktury materiałów (CC0, Poly Haven; źródła i autorzy: docs/tekstury.md) w jednej tablicy tekstur. Każda warstwa niesie: r jasność względem
 // średniej (0,5 = bez zmiany), gb normalną, a czwarty kanał: chropowatość, w cegle 1 = cegła i 0 = spoina, w trawie 1 = zielona i 0 = sucha.
 // Kolor zostaje z danych i wzorów w kodzie, tekstura daje sam materiał, więc barwy budynków i układ płyt się nie zmieniają.
 // Pliki dochodzą po starcie; do tego czasu (uTexIn = 0) działa sam wzór z kodu, a potem faktura pojawia się płynnie.
-const LAYERS = [['asfalt', 4.04], ['granit', 2.4], ['beton', 2.12], ['tynk', 2.0], ['kamien', 2.0], ['cegla', 1.4], ['trawa', 2.0], ['ziemia', 2.07], ['kora', 2.15], ['papa', 2.2], ['spekany', 3.0], ['plamy', 30.0], ['beton-lany', 2.71], ['tynk-stary', 1.0]]; // plik w public/tex i bok kafla w metrach
+const LAYERS = [['asfalt', 4.04], ['granit', 2.4], ['beton', 2.12], ['tynk', 2.0], ['kamien', 2.0], ['cegla', 1.4], ['trawa', 2.0], ['ziemia', 2.07], ['kora', 2.15], ['papa', 2.2], ['spekany', 3.0], ['plamy', 30.0], ['beton-lany', 2.71], ['tynk-stary', 1.0],
+  // materiały ścian z odcieniem w czwartym kanale (scripts/tekstury/sciany.py)
+  ['cegla-czerwona', 3.0], ['cegla-stara', 2.01], ['klinkier-ciemny', 1.9], ['tynk-drobny', 1.5], ['tynk-odpryski', 2.4], ['tynk-zacieki', 2.6], ['tynk-do-cegly', 2.6], ['beton-plyty', 2.4], ['beton-plukany', 1.4], ['plytki-biale', 1.27]]; // plik w public/tex i bok kafla w metrach
 export const TEX = Object.fromEntries(LAYERS.map(([k], i) => [k, i]));
 const SIZE = 1024;
 
@@ -16,6 +19,7 @@ export const texUniforms = { tMat: { value: empty }, uTexIn: { value: 0 }, uTex:
 export const TEX_GLSL = `
   uniform highp sampler2DArray tMat; uniform float uTexIn, uTex;
   const float TEX_M[${LAYERS.length}] = float[${LAYERS.length}](${LAYERS.map((l) => (1 / l[1]).toFixed(5)).join(', ')});
+  const vec3 TEX_A[${LAYERS.length}] = vec3[${LAYERS.length}](${LAYERS.map(([k]) => `vec3(${(BARWY[k]?.[0] ?? [1, 1, 1]).map((v) => v.toFixed(3)).join(', ')})`).join(', ')}), TEX_B[${LAYERS.length}] = vec3[${LAYERS.length}](${LAYERS.map(([k]) => `vec3(${(BARWY[k]?.[1] ?? [1, 1, 1]).map((v) => v.toFixed(3)).join(', ')})`).join(', ')});
   float texOn(){ return uTexIn * min(uTex, 1.); }
   // p: metry na powierzchni, dx i dy: ich pochodne ekranowe policzone poza rozgałęzieniami. Wynik: x mnożnik jasności, yz nachylenie wzdłuż osi p, w czwarty kanał.
   vec4 texUnpack(vec4 t){ return vec4(t.r * 2., (t.gb * 2. - 1.) * vec2(1., -1.), t.a); }
