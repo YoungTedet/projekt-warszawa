@@ -25,11 +25,11 @@ export function carCrew(seed, seats, small = 1) { // small: skala postaci w bard
   return out;
 }
 // Autobus i tramwaj: rzędy co 0,78 m, w każdym fotele po obu stronach i miejsce stojące w przejściu; przy drzwiach foteli nie ma.
-// cab = { front, rear, floor: wysokość podłogi, doors: [x…] po prawej, both: drzwi z obu stron, driver: [x, z] }. Zwraca też mapę foteli dla shadera.
+// cab = { front, rear, last: skraj ostatniego rzędu przed kabiną, floor: wysokość podłogi, doors: [x…] po prawej, both: drzwi z obu stron, driver: [x, z] }. Zwraca też mapę foteli dla shadera.
 export const ROW = 0.78;
 export function busCrew(seed, cab, full = 0.5) {
   const FLOOR = cab.floor ?? 0.38, out = [], seats = new Map(); for (let k = -8; k < 8; k++) {
-    const cx = (k + 0.5) * ROW; if (cx <= cab.rear + 0.4 || cx >= cab.front - 1.5) continue; const door = cab.doors.some((d) => Math.abs(d - cx) < 1.0);
+    const cx = (k + 0.5) * ROW; if (cx <= cab.rear + 0.4 || cx >= (cab.last ?? cab.front - 1.5)) continue; const door = cab.doors.some((d) => Math.abs(d - cx) < 1.0);
     for (const j of [0, 1]) { const side = j ? 1 : -1, h = hash(seed * 3 + k, j + 1); if (door && (j || cab.both)) continue; const taken = h < full; seats.set((k + 8) * 3 + j, taken); if (!taken) continue;
       const c = hash(seed + k, j + 5); out.push({ slot: (k + 8) * 3 + j, x: cx - 0.1, y: FLOOR + 0.4, floor: true, z: side * (0.78 - (hash(seed + k, j + 9) > 0.55 ? 0.2 : -0.12)), clip: c < 0.5 ? 'sitPhone' : c < 0.6 ? 'sitTalk' : c < 0.72 ? 'sitLegs' : 'sit', who: sitter(hash(seed * 7 + k, j + 3)) }); }
     if (hash(seed + 31, k) < (door ? full * 1.25 : full * 0.6)) { const c = hash(seed + 7, k), who = stander(hash(seed * 5 + k, 11)), T = wardrobe()[who].tall, m = ((k % 4) + 4) % 4; let clip = c < 0.4 && !(k & 1) ? 'pole' : c < 0.82 ? 'strap' : c < 0.93 ? 'phone' : 'wait', x = cx + 0.12, z = k & 1 ? 0.12 : -0.12, side = k & 1 ? 1 : -1, ang = hash(seed + 9, k) < 0.4 ? side * 1.5 : side > 0 ? 0 : Math.PI;

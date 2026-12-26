@@ -1,6 +1,6 @@
 // Przystanki: przechodnie przychodzą i czekają, najpierw wysiadają pasażerowie, potem wchodzą czekający. Bez three.js.
 // Drzwi, otwarcie i liczbę pasażerów daje src/traffic/doors.js; `v.busy` mówi pojazdowi, ile osób jest jeszcze w drzwiach albo w drodze do nich.
-import { doorsOf, doorsOpen, freePlaces, getOn, getOff, bodiesOf, PLACES, DOORS } from '../traffic/doors.js';
+import { doorsOf, doorsOpen, freePlaces, getOn, getOff, bodiesOf, kindOf, PLACES, DOORS } from '../traffic/doors.js';
 import { hash } from './roles.js';
 
 const G = 0.5, U0 = -30, U1 = 12, V0 = 0, V1 = 20, NU = (U1 - U0) / G, NV = (V1 - V0) / G, ACTIVE = 135; // siatka wokół przystanku: u wzdłuż ulicy (0 = czoło pojazdu), v w głąb chodnika
@@ -163,4 +163,4 @@ export class Boarding {
     else if (T.state === 'door' && late) this.back(p);
   }
 }
-const dtOf = (W) => W.dt, typeOf = (v) => (v.kind ? v.kind.id : v.set.axles ? 'old' : 'low'), PLACES_OF = (v) => PLACES[typeOf(v)], doorY = (v) => DOORS[typeOf(v)].y;
+const dtOf = (W) => W.dt, PLACES_OF = (v) => PLACES[kindOf(v)], doorY = (v) => DOORS[kindOf(v)].y;

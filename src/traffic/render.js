@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Traffic, signalState, carBodies } from './traffic.js';
-import { buildBus, buildSolo, buildTram, buildSwing, buildOld, buildBikes } from './models.js';
+import { buildBus, buildSolo, buildTram, loadTram, buildSwing, buildOld, buildBikes } from './models.js';
 import { CarFleet, carLook } from '../world/cars.js';
 import { Spaliny } from './spaliny.js';
 import { pool, glaze, contactPool, flags } from '../world/vehicle.js';
@@ -29,15 +29,16 @@ export class TrafficView {
     const S = this.sim; this.buses = S.cars.filter((c) => c.kind.big); this.crew = new Crew(scene); this.fleet = new CarFleet(this.group, this.crew);
     this.fleet.add(S.cars.filter((c) => !c.kind.big).map((c) => ({ sim: c, ...carLook(c.kind.id, c.tint * 13, (c.id * 37 + 11) % 1024), taxi: c.taxi, x: 1e6, z: 0, a: 0, lit: 1 })));
     yield; // Każdy człon autobusu i tramwaju ma dwie pule: bliską (odsłonięte wnętrze, osobna szyba) i zwykłą. `seed` niesie numer tablicy i wiersz załogi.
-    const set = (M, n) => { const o = { far: this.pool(M.geometry, M.material, n), near: this.pool(M.geometry, M.material.near, n) }; o.glass = glaze(o.near, M.material.glass); this.group.add(o.glass); o.reset = () => { o.far.count = o.near.count = 0; }; o.flush = () => { o.far.flush(); o.near.flush(); o.glass.sync(); }; return o; };
+    const set = (M, n) => { const o = { far: this.pool(M.far ?? M.geometry, M.material, n), near: this.pool(M.geometry, M.material.near, n) }; o.glass = glaze(o.near, M.material.glass); this.group.add(o.glass); o.reset = () => { o.far.count = o.near.count = 0; }; o.flush = () => { o.far.flush(); o.near.flush(); o.glass.sync(); }; return o; };
     // Numer wybiera wiersz załogi, tablicę rejestracyjną (co 32) i numer boczny (co 31), więc człony jednego pojazdu różnią się o wielokrotność.
     this.busSeed = (i, k) => i + 32 * k; this.tramSeed = (i, k) => i + 31 * k; const list = (kind, seed, cab) => this.crew.list(kind, seed, () => busCrew(seed, cab, 1)), num = (type) => S.trams.filter((t) => t.type === type).length;
     this.busParts = {}; this.tramParts = {}; this.crews = new Map();
     const buses = (id, B) => { const L = this.buses.filter((c) => c.kind.id === id); this.buses.forEach((c, i) => { if (c.kind.id === id) this.crews.set(c, B.map((b, k) => list('bus', this.busSeed(i, k), b.cab))); }); this.busParts[id] = B.map((b) => set(b, L.length)); };
-    const trams = (type, ends, mid) => { S.trams.forEach((t, i) => { if (t.type !== type) return; const n = t.set.units; this.crews.set(t, t.poses.map((q, k) => { const c = (mid && k && k < n - 1 ? mid : ends).cab; return list('tram', this.tramSeed(i, k), k ? { ...c, driver: null } : c); })); }); this.tramParts[type] = set(ends, Math.max(1, num(type) * 2)); };
+    // `parts`: modele kolejnych członów; powtarzające się dzielą jedną pulę.
+    const trams = (type, parts) => { const N = num(type), of = new Map(); for (const p of parts) if (!of.has(p)) of.set(p, set(p, Math.max(1, N * parts.filter((q) => q === p).length))); S.trams.forEach((t, i) => { if (t.type === type) this.crews.set(t, parts.map(({ cab }, k) => list('tram', this.tramSeed(i, k), k ? { ...cab, driver: null } : cab))); }); this.tramParts[type] = parts.map((p) => of.get(p)); };
     this.later = [() => buses('bus', buildBus()), () => buses('solo', [buildSolo()]),
-      () => { const T = this.lowTram = buildTram(); trams('rotem', T.nose, T.mid); this.mid = set(T.mid, (num('rotem') + num('swing')) * 3); this.panto = this.pool(T.panto, T.mid.material, S.trams.length * 2); },
-      () => trams('swing', buildSwing(), this.lowTram.mid), () => trams('old', buildOld()),
+      () => { const { nose, mid, panto } = buildSwing(); trams('swing', [nose, mid, mid, mid, nose]); this.panto = this.pool(panto, mid.material, S.trams.length * 2); },
+      () => { const W = buildOld(); trams('old', [W, W]); }, () => { const get = () => loadTram().then((D) => this.later.push(() => { const [a, b, c] = buildTram(D); trams('rotem', [a, b, c, b, a]); })).catch((e) => console.warn('model tramwaju', e)); get(); },
       () => { const B = buildBikes(), n = S.bikes.length; if (!n) return; this.cycle = this.pool(B.bike, B.material, n, { colors: true }); this.scoot = this.pool(B.scooter, B.material, n, { colors: true }); this.riders = new Riders(scene, S.bikes); }];
     this.under = contactPool(this.buses.length * 2 + S.trams.length * 5 + S.bikes.length); this.group.add(this.under);
     this.beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -69,11 +70,11 @@ export class TrafficView {
     this.buses.forEach((c, i) => { const parts = this.busParts[c.kind.id]; if (!parts || c.away) return; const lit = flags(1 + c.brake, c); carBodies(c).forEach((q, k) => { this.crew.show('bus', this.busSeed(i, k), this.crews.get(c)[k], c.pax[k]); const up = c.y ? onDeck(q.x, q.z, q.ang) : null; place(parts[k], q, c.roll * 0.667, k ? 0 : c.steer, this.busSeed(i, k), lit, c.fade, this.crews.get(c)[k], up, k ? 0 : c.pitch, c.sway); if (c.fade < 0.5 && !up) this.under.put(q.x, q.z, q.ang, q.L, q.W); }); });
     for (const id in this.busParts) for (const m of this.busParts[id]) m.flush();
     if (this.panto) {
-      for (const k in this.tramParts) this.tramParts[k].reset(); this.mid.reset(); this.panto.count = 0;
+      for (const k in this.tramParts) for (const m of this.tramParts[k]) m.reset(); this.panto.count = 0;
       // Ostatni człon tramwaju niskopodłogowego to odwrócone czoło, dlatego jego drzwi od strony peronu (t.side) są po lewej (skręt −1), a świecą tylko lampy tylne.
-      S.trams.forEach((t, i) => { const ends = this.tramParts[t.type], n = t.poses.length, old = !!t.set.axles, stop = t.acc < -0.3 || t.wait > 0 ? 1 : 0; if (ends) t.poses.forEach((q, k) => { const last = k === n - 1, flip = last && !old, p = flip ? { x: q.x, z: q.z, ang: q.ang + Math.PI } : q; this.crew.show('tram', this.tramSeed(i, k), this.crews.get(t)[k], t.pax[k]);
-        place(old || !k || last ? ends : this.mid, p, (flip ? -1 : 1) * t.s / 0.33, !old && flip === t.side > 0 ? -1 : 0, this.tramSeed(i, k), flags(last ? 3 + stop : 1 + stop, t), q.fade, this.crews.get(t)[k]); if (q.fade > 0.5) return; if (old || k === 2) this.panto.put(q.x + (old ? Math.cos(q.ang) * 1.6 : 0), q.z + (old ? Math.sin(q.ang) * 1.6 : 0), q.ang, 0, 0, 0, 0); this.under.put(q.x, q.z, q.ang, q.L - 0.1, 2.4); }); });
-      for (const k in this.tramParts) this.tramParts[k].flush(); this.mid.flush(); this.panto.flush();
+      S.trams.forEach((t, i) => { const parts = this.tramParts[t.type], n = t.poses.length, old = !!t.set.axles, stop = t.acc < -0.3 || t.wait > 0 ? 1 : 0; if (parts) t.poses.forEach((q, k) => { const last = k === n - 1, flip = last && !old, p = flip ? { x: q.x, z: q.z, ang: q.ang + Math.PI } : q; this.crew.show('tram', this.tramSeed(i, k), this.crews.get(t)[k], t.pax[k]);
+        place(parts[k], p, (flip ? -1 : 1) * t.s / 0.33, !old && flip === t.side > 0 ? -1 : 0, this.tramSeed(i, k), flags(last ? 3 + stop : 1 + stop, t), q.fade, this.crews.get(t)[k]); if (q.fade > 0.5) return; if (old || k === 2) this.panto.put(q.x + (old ? Math.cos(q.ang) * 1.6 : 0), q.z + (old ? Math.sin(q.ang) * 1.6 : 0), q.ang, 0, 0, 0, 0); this.under.put(q.x, q.z, q.ang, q.L - 0.1, 2.4); }); });
+      for (const k in this.tramParts) for (const m of this.tramParts[k]) m.flush(); this.panto.flush();
     }
     this.crew.end();
     if (this.riders) {

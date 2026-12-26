@@ -8,6 +8,7 @@ import { Walkers } from '../people/walkers.js';
 import { PLACES } from '../../config/places.js';
 import { Szybkie, FAST_KINDS } from './szybkie.js';
 import { AUTA } from '../data/auta.js';
+import { TRAM as LOW } from '../data/tramwaj.js';
 
 const GRID = (71 * Math.PI) / 180, CYCLE = 46;
 // Osobowe mają wymiary z gotowych modeli (data/auta.js); base: od przodu auta do tylnej osi.
@@ -24,9 +25,10 @@ export function carBodies(c) {
   const K = c.kind, ca = Math.cos(c.ang), sa = Math.sin(c.ang); if (!K.joint) return [{ x: c.fx - (ca * K.length) / 2, z: c.fz - (sa * K.length) / 2, ang: c.ang, L: K.length, W: K.width }];
   const [a, b] = K.parts, jx = c.fx - ca * K.joint, jz = c.fz - sa * K.joint, t = c.ang2, o = b / 2 + 0.38; return [{ x: c.fx - (ca * a) / 2, z: c.fz - (sa * a) / 2, ang: c.ang, L: a, W: K.width }, { x: jx - Math.cos(t) * o, z: jz - Math.sin(t) * o, ang: t, L: b, W: K.width }];
 }
-// Składy: liczba członów, ich rozstaw i długość; `axles` = odległości wózków od czoła wagonu (sztywny wagon na dwóch wózkach zamiast przegubów).
+// Składy: `cuts` = miejsca przegubów liczone od czoła, `doors` = układ drzwi z doors.js; `axles` = odległości wózków od czoła wagonu (sztywny wagon na dwóch wózkach zamiast przegubów).
 export const TRAM = { width: 2.4 };
-export const SETS = { rotem: { units: 5, pitch: 6.3, len: 6.3 }, swing: { units: 5, pitch: 6.3, len: 6.3 }, old: { units: 2, pitch: 14.2, len: 13.5, axles: [3.75, 9.75] } };
+const joints = (l) => l.reduce((c, v) => [...c, c.at(-1) + v], [0]);
+export const SETS = { rotem: { units: 5, cuts: joints(LOW.len), doors: 'rotem' }, swing: { units: 5, cuts: joints(Array(5).fill(6.3)), doors: 'low' }, old: { units: 2, doors: 'old', pitch: 14.2, len: 13.5, axles: [3.75, 9.75] } };
 const SET_OF = ['old', 'rotem', 'swing', 'rotem']; // zgodne z numerami bocznymi w atlasie (vehicle.js)
 
 // 0 zielone, 1 żółte, 2 czerwone. Dwie fazy: ulice wzdłuż i w poprzek siatki miasta.
@@ -292,9 +294,9 @@ export class Traffic {
     const d = Math.hypot(p.x - l[0], p.z - l[1]); if (d >= 0.5) { h.push([p.x, p.z]); if (h.length > 90) h.shift(); }
     // Człony rozstawione wzdłuż przebytej drogi.
     const at = (dist) => { let a = [p.x, p.z], left = dist; for (let i = h.length - 1; i >= 0; i--) { const b = h[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L >= left && L > 0) return [a[0] + ((b[0] - a[0]) * left) / L, a[1] + ((b[1] - a[1]) * left) / L]; left -= L; a = b; } return a; };
-    const K = t.set, add = (a, b) => { const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; t.poses.push({ x, z, L: K.len, fade: this.faded(x, z), ang: Math.atan2(a[1] - b[1], a[0] - b[0]) }); }; t.poses = [];
-    if (K.axles) for (let i = 0; i < K.units; i++) add(at(i * K.pitch + K.axles[0]), at(i * K.pitch + K.axles[1]));
-    else { let a = at(0); for (let i = 0; i < K.units; i++) { const b = at((i + 1) * K.pitch); add(a, b); a = b; } }
+    const K = t.set, add = (a, b, L) => { const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; t.poses.push({ x, z, L, fade: this.faded(x, z), ang: Math.atan2(a[1] - b[1], a[0] - b[0]) }); }; t.poses = [];
+    if (K.axles) for (let i = 0; i < K.units; i++) add(at(i * K.pitch + K.axles[0]), at(i * K.pitch + K.axles[1]), K.len);
+    else { let a = at(0); for (let i = 0; i < K.units; i++) { const b = at(K.cuts[i + 1]); add(a, b, K.cuts[i + 1] - K.cuts[i]); a = b; } }
     t.spots = t.poses.flatMap((q) => (q.L > 8 ? [-0.3, 0.3] : [0]).map((k) => ({ x: q.x + Math.cos(q.ang) * q.L * k, z: q.z + Math.sin(q.ang) * q.L * k }))); // punkty co ok. 6 m, dla omijających tramwaj
     t.ang = t.poses[0].ang;
   }

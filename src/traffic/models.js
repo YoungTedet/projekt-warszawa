@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial } from '../world/vehicle.js';
 import { DOORS } from './doors.js';
 import { crewRow } from '../people/crew.js';
+import { unpack } from '../world/nadwozia.js';
+import { TRAM } from '../data/tramwaj.js';
 
 // Tabor warszawski: autobus przegubowy i krótki elektryczny, dwa pięcioczłonowe tramwaje niskopodłogowe i wysokopodłogowy skład dwuwagonowy,
 // w barwach miasta, bez znaków przewoźnika i producenta,
@@ -72,11 +74,11 @@ function busPart(first, solo = false) {
 }
 
 // ---------- tramwaj ----------
-// `swing`: druga odmiana, o ostro ściętym, spiczastym czole i z czarną listwą zderzaka; człony środkowe są wspólne.
-function tramPart(nose, swing = false) {
+// Skład o ostro ściętym, spiczastym czole i z czarną listwą zderzaka.
+function tramPart(nose) {
   const L = 6.3 - 0.42, W = 2.4, H = 3.32, h = L / 2, r = 0.3, f = h + (nose ? 0.35 : 0);
-  const prof = [[-h, 0.3], [-h, 1.6], [-h, 3.2], [-h + 0.03, 3.29], [0, 3.32], ...(nose && swing ? [[f - 2.0, 3.3], [f - 1.5, 3.16], [f - 1.1, 2.75], [f - 0.72, 2.12], [f - 0.36, 1.45], [f - 0.08, 0.98], [f, 0.78], [f - 0.02, 0.6], [f - 0.14, 0.4], [f - 0.2, 0.3]] : nose ? [[f - 1.55, 3.3], [f - 1.0, 3.18], [f - 0.62, 2.82], [f - 0.32, 2.1], [f - 0.12, 1.4], [f - 0.01, 0.95], [f, 0.7], [f - 0.05, 0.42], [f - 0.12, 0.3]] : [[h - 0.03, 3.29], [h, 3.2], [h, 1.6], [h, 0.3]])];
-  const sh = new Shell({ L: nose ? L + 0.7 : L, W, H, yb: 0.27, r, arch: 0.01, wheels: [], flare: 0, lift: 0, tumble: 0.03, ledge: 0, edge: 0.24, power: 3.2, bowF: nose ? (swing ? 0.62 : 0.42) : 0, bowR: 0, prof, side: [[0, 0.97], [0.15, 1], [1, 1]], plan: nose ? [[-h, 1.2], [f - 2.1, 1.2], [f - 1.2, 1.16], [f - 0.5, 1.03], [f - 0.12, 0.88], [f, 0.72]] : [[-h, 1.2], [h, 1.2]], belt: [[-h, 1.05], [f, 1.05]] });
+  const prof = [[-h, 0.3], [-h, 1.6], [-h, 3.2], [-h + 0.03, 3.29], [0, 3.32], ...(nose ? [[f - 2.0, 3.3], [f - 1.5, 3.16], [f - 1.1, 2.75], [f - 0.72, 2.12], [f - 0.36, 1.45], [f - 0.08, 0.98], [f, 0.78], [f - 0.02, 0.6], [f - 0.14, 0.4], [f - 0.2, 0.3]] : [[h - 0.03, 3.29], [h, 3.2], [h, 1.6], [h, 0.3]])];
+  const sh = new Shell({ L: nose ? L + 0.7 : L, W, H, yb: 0.27, r, arch: 0.01, wheels: [], flare: 0, lift: 0, tumble: 0.03, ledge: 0, edge: 0.24, power: 3.2, bowF: nose ? 0.62 : 0, bowR: 0, prof, side: [[0, 0.97], [0.15, 1], [1, 1]], plan: nose ? [[-h, 1.2], [f - 2.1, 1.2], [f - 1.2, 1.16], [f - 0.5, 1.03], [f - 0.12, 0.88], [f, 0.72]] : [[-h, 1.2], [h, 1.2]], belt: [[-h, 1.05], [f, 1.05]] });
   const D = { L: 2 * f, W, H: 3.36 }, k = new Skin({ ...D, w: 1536, side: 768, end: 512 }), y0 = 1.06, y1 = 2.62;
   k.run('S', 'dark', (g, m) => { g.fillStyle = m ? '#f00' : YELLOW; g.fillRect(0, 0, k.w, k.h); }); k.m.fillStyle = '#f00'; k.m.fillRect(0, 0, k.w, k.h); k.c.fillStyle = YELLOW; k.c.fillRect(0, 0, k.w, k.h);
   k.run('T', 'paint', (g, m) => { if (m) return; g.fillStyle = RED; g.fillRect(...k.v.T); });
@@ -84,22 +86,30 @@ function tramPart(nose, swing = false) {
   k.poly('S', rect(-f, nose ? f - 1.62 : f, y0 - 0.08, y1 + 0.08), 'dark', INK); glazing(k, 'S', -h + 0.12, nose ? h - 1.45 : h - 0.12, y0, y1, 1.35, nose ? [-0.55] : [0.0], 0.42);
   if (nose) { k.poly('S', [[f - 1.55, y0 - 0.08, 0], [f - 0.55, y0 - 0.02, 0], [f - 0.95, y1 + 0.08, 0], [f - 1.55, y1 + 0.08, 0]], 'dark', INK, { round: 0.08 }); k.poly('S', [[f - 1.5, y0, 0], [f - 0.66, y0 + 0.05, 0], [f - 1.0, y1, 0], [f - 1.5, y1, 0]], 'glass', PANE, { round: 0.08 }); }
   for (let x = -h + 1.1; x < f - 1; x += 1.45) k.poly('S', [[x, 0.36, 0], [x, 0.96, 0]], 'paint', 'rgba(0,0,0,.35)', { open: true, line: 0.008 }); k.poly('S', [[-f, 2.78, 0], [f, 2.78, 0]], 'paint', 'rgba(0,0,0,.25)', { open: true, line: 0.01 });
-  if (nose && swing) { // czoło: wielka szyba zwężająca się ku górze, żółta maska z ukośnymi reflektorami i czarna listwa
+  if (nose) { // czoło: wielka szyba zwężająca się ku górze, żółta maska z ukośnymi reflektorami i czarna listwa
     const both = (p) => [...p, ...[...p].reverse().map(([a, b, c]) => [a, b, -c])], pane = (o) => both([[0, 1.12 - o, 0], [0, 1.16 - o, 0.78 + o], [0, 1.42, 1.0 + o], [0, 2.5, 0.92 + o], [0, 2.98 + o, 0.7], [0, 3.0 + o, 0]]);
     k.poly('F', front(-1.3, 1.3, 3.08, 3.4), 'paint', RED); k.poly('F', pane(0.03), 'dark', INK, { round: 0.1 }); k.poly('F', pane(-0.05).map(([a, b, c]) => [a, Math.min(b, 2.5), c]), 'glass', PANE, { round: 0.08 }); k.poly('T', [[f - 1.4, 3, -0.8], [f, 1, -0.95], [f, 1, 0.95], [f - 1.4, 3, 0.8]], 'dark', INK, { round: 0.1 });
     for (const s of [-1, 1]) { k.poly('F', [[0, 0.80, s * 0.52], [0, 0.98, s * 1.0], [0, 0.86, s * 1.04], [0, 0.72, s * 0.6]], 'dark', '#1b1e20', { round: 0.04 }); for (const z of [0.66, 0.84]) k.poly('F', front(s * (z - 0.06), s * (z + 0.06), 0.77 + (z - 0.6) * 0.33, 0.87 + (z - 0.6) * 0.33), 'light', '#f4f5f2', { round: 0.05 }); k.poly('F', front(s * 0.94, s * 1.02, 0.7, 0.8), 'light', '#a80d0a', { round: 0.03 }); k.poly('F', front(s * 0.83, s * 0.92, 0.7, 0.77), 'light', '#c26a10', { round: 0.03 }); }
     k.poly('F', front(-1.05, 1.05, 0.5, 0.62), 'dark', '#0c0d0e', { round: 0.04 }); k.poly('S', [[f - 0.75, 0.5, 0], [f, 0.5, 0], [f, 0.62, 0], [f - 0.75, 0.6, 0]], 'dark', '#0c0d0e'); k.poly('F', [[0, 1.2, 0.1], [0, 2.2, -0.35]], 'dark', '#030303', { open: true, line: 0.03 });
-  } else if (nose) { // czoło: czarna owalna szyba w żółtej ramie, reflektory i ciemny „uśmiech” zderzaka
-    k.poly('F', front(-1.3, 1.3, 2.94, 3.4), 'paint', RED); const oval = (o) => [[0, 1.0 - o * 0.6, 0], [0, 1.02 - o * 0.6, 0.6 + o], [0, 1.16, 0.86 + o], [0, 2.0, 0.92 + o], [0, 2.62, 0.84 + o], [0, 2.84 + o, 0.55], [0, 2.86 + o, 0]], both = (p) => [...p, ...[...p].reverse().map(([a, b, c]) => [a, b, -c])];
-    k.poly('F', both(oval(0.03)), 'dark', INK, { round: 0.14 }); k.poly('F', both(oval(-0.05).map(([a, b, c]) => [a, Math.min(b, 2.45), c])), 'glass', PANE, { round: 0.12 }); k.poly('T', [[f - 0.86, 2.9, -0.8], [f, 1, -0.9], [f, 1, 0.9], [f - 0.86, 2.9, 0.8]], 'dark', INK, { round: 0.1 });
-    for (const s of [-1, 1]) { k.poly('F', [[0, 0.82, s * 0.46], [0, 0.99, s * 0.92], [0, 0.84, s * 0.95], [0, 0.72, s * 0.6]], 'dark', '#17191b', { round: 0.05 }); for (const z of [0.62, 0.79]) k.poly('F', front(s * (z - 0.055), s * (z + 0.055), 0.79 + (z - 0.62) * 0.35, 0.89 + (z - 0.62) * 0.35), 'light', '#f4f5f2', { round: 0.05 }); k.poly('F', front(s * 0.86, s * 0.95, 0.6, 0.67), 'light', '#a80d0a', { round: 0.03 }); k.poly('F', front(s * 0.74, s * 0.83, 0.6, 0.67), 'light', '#c26a10', { round: 0.03 }); }
-    k.poly('F', both([[0, 0.40, 0], [0, 0.43, 0.6], [0, 0.6, 0.82], [0, 0.55, 0.55], [0, 0.51, 0]]), 'dark', '#0c0d0e', { round: 0.03 }); k.poly('F', [[0, 1.12, -0.1], [0, 1.95, 0.42]], 'dark', '#030303', { open: true, line: 0.03 });
   }
   const skin = { ...k.textures(), rects: k.rects(), ...D }, parts = [sh.mesh(nose ? 40 : 10, 5, 4, 7, BODY), ...leaves([nose ? -0.55 : 0], 1.2, 0.4, 2.65, true), block(L * 0.5, 0.26, 1.7, -0.2, 0.2, 0, MATTE, BLACK), ...bellows(-h - 0.21, 0.6, 2.22, 0.45, 3.1, GREY.map((c) => c * 0.5)), block(L * 0.62, 0.2, 1.5, -0.3, 3.39, 0, GLOSS, [0.24, 0.245, 0.25]), block(L * 0.3, 0.16, 1.2, 1.0 - (nose ? 1 : 0), 3.42, 0, MATTE, GREY)];
   for (const x of nose ? [-1.1, 0.8] : [-0.9, 0.9]) for (const s of [1, -1]) parts.push(part(new THREE.CylinderGeometry(r, r, 0.1, 20).rotateX(Math.PI / 2).translate(x, r, s * 0.72), GLOSS, [0.2, 0.19, 0.18]));
-  if (nose) { parts.push(brow(sh, 2.62, 1.3, 0.17), board(h - 2.35, 2.48, 1.204, 1.1, 0.125, 0), board(h - 2.35, 2.48, -1.204, 1.1, 0.125, Math.PI), number(f + 0.005, swing ? 0.93 : 0.7, 0, 0.34, Math.PI / 2)); for (const s of [1, -1]) parts.push(pipe([f - 1.1, 2.5, s * 1.1], [f - 0.85, 2.45, s * 1.38], 0.02, MATTE, BLACK), blob(0.07, 0.22, 0.09, f - 0.85, 2.25, s * 1.4, GLOSS, BLACK, 10)); }
+  if (nose) { parts.push(brow(sh, 2.62, 1.3, 0.17), board(h - 2.35, 2.48, 1.204, 1.1, 0.125, 0), board(h - 2.35, 2.48, -1.204, 1.1, 0.125, Math.PI), number(f + 0.005, 0.93, 0, 0.34, Math.PI / 2)); for (const s of [1, -1]) parts.push(pipe([f - 1.1, 2.5, s * 1.1], [f - 0.85, 2.45, s * 1.38], 0.02, MATTE, BLACK), blob(0.07, 0.22, 0.09, f - 0.85, 2.25, s * 1.4, GLOSS, BLACK, 10)); }
   const cab = { belt: 1.04, roof: 2.7, front: nose ? f - 0.35 : h + 0.4, rear: -h - 0.4, z: 1.13, seats: [nose ? f - 1.75 : 99, 0, 1.15], pillar: 0, doors: [nose ? -0.55 : 0], doorY: [0.4, 2.64] };
   return { geometry: merge(parts), L: 6.2, cab: { ...cab, both: true, driver: nose ? cab.seats : null }, material: vehicleMaterial({ skin, bus: true, crew: crewRow.tram, top: 0.75, cab }) };
+}
+// Skład z pobranego modelu (docs/modele-aut.md): czoło, człon z drzwiami i człon środkowy, każdy z bliska i z daleka. Podwozie, przeguby i wnętrze za drzwiami dokładamy tutaj.
+let tram; export const loadTram = () => (tram ??= fetch(`${import.meta.env.BASE_URL}modele/pojazdy/tramwaj.dat`).then(async (r) => { if (!r.ok) throw new Error(r.status); return unpack(new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())); }));
+export function buildTram({ lods }) {
+  // Otwór drzwi pokazuje samo wnętrze, a za zamkniętymi skrzydłami go nie ma (kod 4 w aHub).
+  const k = new Skin({ L: 4, W: 2.4, H: 3.4, w: 64, side: 32, end: 32 }); k.m.fillStyle = '#0f0'; k.m.fillRect(0, 0, k.w, k.h); k.c.fillStyle = PANE; k.c.fillRect(0, 0, k.w, k.h); const skin = { ...k.textures(), rects: k.rects(), L: 4, W: 2.4, H: 3.4 }, { DOOR } = TRAM.model;
+  return [0, 1, 2].map((i) => {
+    const L = TRAM.len[i], h = L / 2, doors = TRAM.doors[i], r = 0.3, bogie = i === 1 ? [] : i ? [0] : [-1.9], hole = doors.flatMap((d) => [1, -1].map((s) => part(new THREE.PlaneGeometry(DOOR.w * 2 - 0.06, DOOR.y[1] - DOOR.y[0]).rotateY(s > 0 ? 0 : Math.PI).translate(d, (DOOR.y[0] + DOOR.y[1]) / 2, s * 1.085), BODY, [1, 1, 1], [0, 0, s, 4])));
+    const under = [block(L * 0.94, 0.26, 1.7, i ? 0 : -0.25, 0.24, 0, MATTE, BLACK), ...bogie.flatMap((b) => [-0.9, 0.9].flatMap((x) => [1, -1].map((s) => part(new THREE.CylinderGeometry(r, r, 0.1, 20).rotateX(Math.PI / 2).translate(b + x, r, s * 0.72), GLOSS, [0.2, 0.19, 0.18], [b + x, r, 0, 1])))), ...(i === 1 ? [hood(3.6, 1.7, 3.26, 3.5, 0, [0.13, 0.134, 0.14])] : i ? [] : [hood(3.4, 1.7, 3.26, 3.5, -1.2, [0.13, 0.134, 0.14])])];
+    const joint = [-1, 1].flatMap((s) => (i || s < 0 ? bellows(s * h, TRAM.gap + 0.08, 2.24, 0.32, 3.2, GREY.map((c) => c * 0.5)) : [])), cab = { belt: 1.2, roof: 2.72, front: i ? h + 0.4 : h - 0.9, last: i ? undefined : 0.9, rear: -h - 0.4, z: 1.13, seats: [i ? 99 : h - 2.3, 0, 1.15], pillar: 0, doors, doorY: DOOR.y };
+    const build = (g) => merge([...hole, g, ...under, ...joint]);
+    return { geometry: build(lods[i]), far: build(lods[i + 3]), L, cab: { ...cab, both: true, driver: i ? null : cab.seats }, material: vehicleMaterial({ skin, bus: true, crew: crewRow.tram, top: 0.75, cab }) };
+  });
 }
 // Wysokopodłogowy wagon z lat 80. (13,5 m, dwa wózki, czworo drzwi po prawej); w składzie jadą dwa takie same.
 function carPart() {
@@ -143,7 +153,6 @@ const scooter = () => merge([...[-0.52, 0.50].flatMap((x) => [part(new THREE.Tor
 
 export const buildBus = () => [busPart(true), busPart(false)];
 export const buildSolo = () => busPart(true, true);
-export const buildTram = () => ({ nose: tramPart(true), mid: tramPart(false), panto: panto() });
-export const buildSwing = () => tramPart(true, true);
+export const buildSwing = () => ({ nose: tramPart(true), mid: tramPart(false), panto: panto() });
 export const buildOld = () => carPart();
 export const buildBikes = () => ({ bike: bike(), scooter: scooter(), material: vehicleMaterial({}) });
