@@ -1,0 +1,71 @@
+{
+ "nr": null,
+ "tytul": "Rain Drainpipe",
+ "autor": "CrazyScans (https://sketchfab.com/RandomScan)",
+ "link": "https://sketchfab.com/3d-models/rain-drainpipe-3fe89c52344c42a0a0fd327a9d5839ff",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "rain_drainpipe.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "initialShadingGroup",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicRoughnessTexture": {
+     "index": 1
+    }
+   }
+  }
+ ]
+}

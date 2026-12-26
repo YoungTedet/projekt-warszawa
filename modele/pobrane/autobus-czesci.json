@@ -1,0 +1,3926 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Headlight Covers__0",
+  "rodzic": "Headlight Covers",
+  "siatka": 0,
+  "material": "Headlight_Covers__0",
+  "trojkaty": 56,
+  "min": [
+   -0.327,
+   0.143,
+   1.193
+  ],
+  "max": [
+   0.327,
+   0.203,
+   1.249
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Plane.013_Material.004_0",
+  "rodzic": "Plane.013",
+  "siatka": 1,
+  "material": "Material.004",
+  "trojkaty": 2,
+  "min": [
+   0.342,
+   1.612,
+   0.221
+  ],
+  "max": [
+   0.342,
+   1.67,
+   0.335
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Circle.001_Material.015_0",
+  "rodzic": "Circle.001",
+  "siatka": 2,
+  "material": "Material.015",
+  "trojkaty": 888,
+  "min": [
+   -0.062,
+   1.825,
+   0.174
+  ],
+  "max": [
+   0.062,
+   1.839,
+   0.652
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Plane.017_Material.016_0",
+  "rodzic": "Plane.017",
+  "siatka": 3,
+  "material": "Material.016",
+  "trojkaty": 202,
+  "min": [
+   0.179,
+   1.794,
+   -1.944
+  ],
+  "max": [
+   0.31,
+   1.862,
+   -1.585
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "Plane.017_Material.002_0",
+  "rodzic": "Plane.017",
+  "siatka": 4,
+  "material": "Material.002",
+  "trojkaty": 22,
+  "min": [
+   0.205,
+   1.817,
+   -1.927
+  ],
+  "max": [
+   0.284,
+   1.862,
+   -1.592
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "Plane.019_Material.001_0",
+  "rodzic": "Plane.019",
+  "siatka": 5,
+  "material": "Material.001",
+  "trojkaty": 304,
+  "min": [
+   -0.324,
+   1.246,
+   -2.03
+  ],
+  "max": [
+   0.324,
+   1.42,
+   -2.007
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Plane.019_Black Paint Inside_0",
+  "rodzic": "Plane.019",
+  "siatka": 6,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 124,
+  "min": [
+   -0.324,
+   1.246,
+   -2.03
+  ],
+  "max": [
+   0.324,
+   1.415,
+   -2.007
+  ]
+ },
+ {
+  "wezel": 19,
+  "nazwa": "Plane.006_Material_0",
+  "rodzic": "Plane.006",
+  "siatka": 7,
+  "material": "Material",
+  "trojkaty": 10,
+  "min": [
+   -0.285,
+   1.49,
+   -2.028
+  ],
+  "max": [
+   0.061,
+   1.65,
+   -2.024
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "Plane.020_Material.027_0",
+  "rodzic": "Plane.020",
+  "siatka": 8,
+  "material": "Material.027",
+  "trojkaty": 450,
+  "min": [
+   0.332,
+   1.206,
+   -1.971
+  ],
+  "max": [
+   0.348,
+   1.238,
+   -1.954
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Layer_001.002_Badge Color_0",
+  "rodzic": "Layer_001.002",
+  "siatka": 9,
+  "material": "Badge_Color",
+  "trojkaty": 148,
+  "min": [
+   -0.02,
+   1.479,
+   -2.028
+  ],
+  "max": [
+   0.028,
+   1.488,
+   -2.027
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "Circle.004_Material.036_0",
+  "rodzic": "Circle.004",
+  "siatka": 10,
+  "material": "Material.036",
+  "trojkaty": 948,
+  "min": [
+   -0.327,
+   1.0,
+   0.381
+  ],
+  "max": [
+   -0.252,
+   1.272,
+   0.653
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "Layer_001.003_Badge Color_0",
+  "rodzic": "Layer_001.003",
+  "siatka": 11,
+  "material": "Badge_Color",
+  "trojkaty": 140,
+  "min": [
+   -0.347,
+   1.134,
+   0.508
+  ],
+  "max": [
+   -0.347,
+   1.137,
+   0.526
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "Circle.008_Material.034_0",
+  "rodzic": "Circle.008",
+  "siatka": 12,
+  "material": "Material.034",
+  "trojkaty": 1255,
+  "min": [
+   -0.298,
+   1.092,
+   -1.165
+  ],
+  "max": [
+   -0.295,
+   1.18,
+   -1.082
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "Layer_001.004_Badge Color_0",
+  "rodzic": "Layer_001.004",
+  "siatka": 13,
+  "material": "Badge_Color",
+  "trojkaty": 148,
+  "min": [
+   -0.296,
+   1.134,
+   -1.132
+  ],
+  "max": [
+   -0.296,
+   1.137,
+   -1.115
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "Circle.009_Material.037_0",
+  "rodzic": "Circle.009",
+  "siatka": 14,
+  "material": "Material.037",
+  "trojkaty": 208,
+  "min": [
+   -0.334,
+   1.0,
+   -1.259
+  ],
+  "max": [
+   -0.186,
+   1.272,
+   -0.986
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "Layer_001.005_Badge Color_0",
+  "rodzic": "Layer_001.005",
+  "siatka": 15,
+  "material": "Badge_Color",
+  "trojkaty": 140,
+  "min": [
+   0.347,
+   1.134,
+   0.508
+  ],
+  "max": [
+   0.348,
+   1.137,
+   0.525
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "Layer_001.006_Badge Color_0",
+  "rodzic": "Layer_001.006",
+  "siatka": 16,
+  "material": "Badge_Color",
+  "trojkaty": 148,
+  "min": [
+   0.296,
+   1.134,
+   -1.132
+  ],
+  "max": [
+   0.296,
+   1.137,
+   -1.115
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "Plane.005_Material.074_0",
+  "rodzic": "Plane.005",
+  "siatka": 17,
+  "material": "Material.074",
+  "trojkaty": 39,
+  "min": [
+   -0.347,
+   1.34,
+   -2.02
+  ],
+  "max": [
+   0.332,
+   1.35,
+   0.771
+  ]
+ },
+ {
+  "wezel": 41,
+  "nazwa": "Plane.009_Material.007_0",
+  "rodzic": "Plane.009",
+  "siatka": 18,
+  "material": "Material.007",
+  "trojkaty": 542,
+  "min": [
+   -0.31,
+   1.081,
+   0.685
+  ],
+  "max": [
+   0.333,
+   1.75,
+   1.147
+  ]
+ },
+ {
+  "wezel": 43,
+  "nazwa": "Cube.003_Material.028_0",
+  "rodzic": "Cube.003",
+  "siatka": 19,
+  "material": "Material.028",
+  "trojkaty": 237,
+  "min": [
+   -0.19,
+   1.076,
+   0.772
+  ],
+  "max": [
+   0.332,
+   1.142,
+   1.124
+  ]
+ },
+ {
+  "wezel": 44,
+  "nazwa": "Cube.003_Material.030_0",
+  "rodzic": "Cube.003",
+  "siatka": 20,
+  "material": "Material.030",
+  "trojkaty": 68,
+  "min": [
+   0.024,
+   1.11,
+   0.787
+  ],
+  "max": [
+   0.133,
+   1.142,
+   0.982
+  ]
+ },
+ {
+  "wezel": 46,
+  "nazwa": "Circle.010_Material.018_0",
+  "rodzic": "Circle.010",
+  "siatka": 21,
+  "material": "Material.018",
+  "trojkaty": 56,
+  "min": [
+   0.068,
+   1.079,
+   0.761
+  ],
+  "max": [
+   0.076,
+   1.75,
+   0.769
+  ]
+ },
+ {
+  "wezel": 48,
+  "nazwa": "Plane.014_Material.007_0",
+  "rodzic": "Plane.014",
+  "siatka": 22,
+  "material": "Material.007",
+  "trojkaty": 338,
+  "min": [
+   0.004,
+   1.081,
+   0.762
+  ],
+  "max": [
+   0.076,
+   1.357,
+   0.987
+  ]
+ },
+ {
+  "wezel": 50,
+  "nazwa": "Layer_001.007_Badge Color_0",
+  "rodzic": "Layer_001.007",
+  "siatka": 23,
+  "material": "Badge_Color",
+  "trojkaty": 148,
+  "min": [
+   0.049,
+   1.329,
+   0.774
+  ],
+  "max": [
+   0.064,
+   1.339,
+   0.82
+  ]
+ },
+ {
+  "wezel": 52,
+  "nazwa": "Cube.004_Material.032_0",
+  "rodzic": "Cube.004",
+  "siatka": 24,
+  "material": "Material.032",
+  "trojkaty": 215,
+  "min": [
+   -0.333,
+   1.249,
+   1.03
+  ],
+  "max": [
+   0.33,
+   1.392,
+   1.235
+  ]
+ },
+ {
+  "wezel": 54,
+  "nazwa": "Circle.011_Steering Wheel_0",
+  "rodzic": "Circle.011",
+  "siatka": 25,
+  "material": "Steering_Wheel",
+  "trojkaty": 1730,
+  "min": [
+   0.108,
+   1.352,
+   0.954
+  ],
+  "max": [
+   0.252,
+   1.468,
+   1.048
+  ]
+ },
+ {
+  "wezel": 55,
+  "nazwa": "Circle.011_Material.069_0",
+  "rodzic": "Circle.011",
+  "siatka": 26,
+  "material": "Material.069",
+  "trojkaty": 80,
+  "min": [
+   0.17,
+   1.411,
+   0.992
+  ],
+  "max": [
+   0.191,
+   1.419,
+   0.998
+  ]
+ },
+ {
+  "wezel": 56,
+  "nazwa": "Circle.011_Material.038_0",
+  "rodzic": "Circle.011",
+  "siatka": 27,
+  "material": "Material.038",
+  "trojkaty": 18,
+  "min": [
+   0.17,
+   1.411,
+   0.992
+  ],
+  "max": [
+   0.19,
+   1.418,
+   0.998
+  ]
+ },
+ {
+  "wezel": 58,
+  "nazwa": "Layer_001.008_Badge Color_0",
+  "rodzic": "Layer_001.008",
+  "siatka": 28,
+  "material": "Badge_Color",
+  "trojkaty": 273,
+  "min": [
+   0.175,
+   3.412,
+   0.993
+  ],
+  "max": [
+   0.185,
+   3.417,
+   0.998
+  ]
+ },
+ {
+  "wezel": 60,
+  "nazwa": "Cube.005__0",
+  "rodzic": "Cube.005",
+  "siatka": 29,
+  "material": "Headlight_Covers__0",
+  "trojkaty": 200,
+  "min": [
+   0.117,
+   1.462,
+   1.06
+  ],
+  "max": [
+   0.241,
+   1.467,
+   1.085
+  ]
+ },
+ {
+  "wezel": 62,
+  "nazwa": "Cube.006_Material.041_0",
+  "rodzic": "Cube.006",
+  "siatka": 30,
+  "material": "Material.041",
+  "trojkaty": 2522,
+  "min": [
+   0.045,
+   1.393,
+   1.003
+  ],
+  "max": [
+   0.307,
+   1.462,
+   1.083
+  ]
+ },
+ {
+  "wezel": 64,
+  "nazwa": "Cube.007_Material.040_0",
+  "rodzic": "Cube.007",
+  "siatka": 31,
+  "material": "Material.040",
+  "trojkaty": 17,
+  "min": [
+   0.065,
+   1.419,
+   1.048
+  ],
+  "max": [
+   0.093,
+   1.427,
+   1.055
+  ]
+ },
+ {
+  "wezel": 66,
+  "nazwa": "Cube.008_Material.035_0",
+  "rodzic": "Cube.008",
+  "siatka": 32,
+  "material": "Material.035",
+  "trojkaty": 486,
+  "min": [
+   0.301,
+   1.44,
+   1.06
+  ],
+  "max": [
+   0.321,
+   1.455,
+   1.064
+  ]
+ },
+ {
+  "wezel": 67,
+  "nazwa": "Cube.008_Material.043_0",
+  "rodzic": "Cube.008",
+  "siatka": 33,
+  "material": "Material.043",
+  "trojkaty": 30,
+  "min": [
+   0.308,
+   1.44,
+   1.06
+  ],
+  "max": [
+   0.314,
+   1.455,
+   1.063
+  ]
+ },
+ {
+  "wezel": 69,
+  "nazwa": "Circle.013_Material.006_0",
+  "rodzic": "Circle.013",
+  "siatka": 34,
+  "material": "Material.006",
+  "trojkaty": 248,
+  "min": [
+   0.082,
+   1.435,
+   1.055
+  ],
+  "max": [
+   0.279,
+   1.458,
+   1.065
+  ]
+ },
+ {
+  "wezel": 71,
+  "nazwa": "Plane.024__0",
+  "rodzic": "Plane.024",
+  "siatka": 35,
+  "material": "Headlight_Covers__0",
+  "trojkaty": 136,
+  "min": [
+   0.069,
+   1.442,
+   1.053
+  ],
+  "max": [
+   0.29,
+   1.452,
+   1.064
+  ]
+ },
+ {
+  "wezel": 73,
+  "nazwa": "Cube.009_Material.044_0",
+  "rodzic": "Cube.009",
+  "siatka": 36,
+  "material": "Material.044",
+  "trojkaty": 344,
+  "min": [
+   0.038,
+   1.44,
+   1.047
+  ],
+  "max": [
+   0.059,
+   1.455,
+   1.054
+  ]
+ },
+ {
+  "wezel": 74,
+  "nazwa": "Cube.009_Material.039_0",
+  "rodzic": "Cube.009",
+  "siatka": 37,
+  "material": "Material.039",
+  "trojkaty": 172,
+  "min": [
+   0.046,
+   1.44,
+   1.048
+  ],
+  "max": [
+   0.052,
+   1.455,
+   1.053
+  ]
+ },
+ {
+  "wezel": 76,
+  "nazwa": "Cube.010_Material.023_0",
+  "rodzic": "Cube.010",
+  "siatka": 38,
+  "material": "Material.023",
+  "trojkaty": 60,
+  "min": [
+   0.127,
+   1.407,
+   1.061
+  ],
+  "max": [
+   0.231,
+   1.454,
+   1.065
+  ]
+ },
+ {
+  "wezel": 78,
+  "nazwa": "Cube.011_Material.024_0",
+  "rodzic": "Cube.011",
+  "siatka": 39,
+  "material": "Material.024",
+  "trojkaty": 143,
+  "min": [
+   0.063,
+   1.44,
+   1.052
+  ],
+  "max": [
+   0.078,
+   1.455,
+   1.056
+  ]
+ },
+ {
+  "wezel": 80,
+  "nazwa": "Cube.012_Material.025_0",
+  "rodzic": "Cube.012",
+  "siatka": 40,
+  "material": "Material.025",
+  "trojkaty": 143,
+  "min": [
+   0.281,
+   1.44,
+   1.06
+  ],
+  "max": [
+   0.297,
+   1.455,
+   1.064
+  ]
+ },
+ {
+  "wezel": 82,
+  "nazwa": "Cube.013_Cooling_0",
+  "rodzic": "Cube.013",
+  "siatka": 41,
+  "material": "Cooling",
+  "trojkaty": 102,
+  "min": [
+   0.068,
+   1.418,
+   1.046
+  ],
+  "max": [
+   0.093,
+   1.425,
+   1.054
+  ]
+ },
+ {
+  "wezel": 84,
+  "nazwa": "Cube.014_Material.042_0",
+  "rodzic": "Cube.014",
+  "siatka": 42,
+  "material": "Material.042",
+  "trojkaty": 72,
+  "min": [
+   0.291,
+   1.405,
+   1.032
+  ],
+  "max": [
+   0.298,
+   1.41,
+   1.042
+  ]
+ },
+ {
+  "wezel": 86,
+  "nazwa": "Cube.015_Material.051_0",
+  "rodzic": "Cube.015",
+  "siatka": 43,
+  "material": "Material.051",
+  "trojkaty": 72,
+  "min": [
+   0.291,
+   1.399,
+   1.019
+  ],
+  "max": [
+   0.298,
+   1.404,
+   1.03
+  ]
+ },
+ {
+  "wezel": 88,
+  "nazwa": "Cube.016_Material.047_0",
+  "rodzic": "Cube.016",
+  "siatka": 44,
+  "material": "Material.047",
+  "trojkaty": 188,
+  "min": [
+   0.072,
+   1.401,
+   1.01
+  ],
+  "max": [
+   0.093,
+   1.405,
+   1.02
+  ]
+ },
+ {
+  "wezel": 90,
+  "nazwa": "Cube.017_Material.049_0",
+  "rodzic": "Cube.017",
+  "siatka": 45,
+  "material": "Material.049",
+  "trojkaty": 432,
+  "min": [
+   0.052,
+   1.403,
+   1.019
+  ],
+  "max": [
+   0.1,
+   1.408,
+   1.037
+  ]
+ },
+ {
+  "wezel": 92,
+  "nazwa": "Cube.018_Material.053_0",
+  "rodzic": "Cube.018",
+  "siatka": 46,
+  "material": "material_0",
+  "trojkaty": 76,
+  "min": [
+   0.034,
+   1.387,
+   1.038
+  ],
+  "max": [
+   0.326,
+   1.405,
+   1.118
+  ]
+ },
+ {
+  "wezel": 94,
+  "nazwa": "Plane.015_Material.007_0",
+  "rodzic": "Plane.015",
+  "siatka": 47,
+  "material": "Material.007",
+  "trojkaty": 816,
+  "min": [
+   0.284,
+   1.081,
+   0.751
+  ],
+  "max": [
+   0.33,
+   1.374,
+   1.122
+  ]
+ },
+ {
+  "wezel": 96,
+  "nazwa": "Circle.015_Material.048_0",
+  "rodzic": "Circle.015",
+  "siatka": 48,
+  "material": "Material.048",
+  "trojkaty": 360,
+  "min": [
+   0.298,
+   1.321,
+   0.972
+  ],
+  "max": [
+   0.317,
+   1.348,
+   0.99
+  ]
+ },
+ {
+  "wezel": 98,
+  "nazwa": "Cube.019_Material.046_0",
+  "rodzic": "Cube.019",
+  "siatka": 49,
+  "material": "Material.046",
+  "trojkaty": 144,
+  "min": [
+   0.301,
+   1.329,
+   0.929
+  ],
+  "max": [
+   0.313,
+   1.334,
+   0.945
+  ]
+ },
+ {
+  "wezel": 100,
+  "nazwa": "Cube.020_Material.042_0",
+  "rodzic": "Cube.020",
+  "siatka": 50,
+  "material": "Material.042",
+  "trojkaty": 72,
+  "min": [
+   0.307,
+   1.324,
+   0.951
+  ],
+  "max": [
+   0.313,
+   1.329,
+   0.964
+  ]
+ },
+ {
+  "wezel": 102,
+  "nazwa": "Cube.021_Material.046_0",
+  "rodzic": "Cube.021",
+  "siatka": 51,
+  "material": "Material.046",
+  "trojkaty": 88,
+  "min": [
+   0.314,
+   1.324,
+   0.951
+  ],
+  "max": [
+   0.321,
+   1.332,
+   0.963
+  ]
+ },
+ {
+  "wezel": 104,
+  "nazwa": "Circle.016_Material.068_0",
+  "rodzic": "Circle.016",
+  "siatka": 52,
+  "material": "Material.068",
+  "trojkaty": 136,
+  "min": [
+   0.154,
+   1.218,
+   0.984
+  ],
+  "max": [
+   0.207,
+   1.416,
+   1.152
+  ]
+ },
+ {
+  "wezel": 106,
+  "nazwa": "Circle.017_Material.062_0",
+  "rodzic": "Circle.017",
+  "siatka": 53,
+  "material": "Material.062",
+  "trojkaty": 104,
+  "min": [
+   0.151,
+   1.203,
+   0.995
+  ],
+  "max": [
+   0.211,
+   1.334,
+   1.15
+  ]
+ },
+ {
+  "wezel": 108,
+  "nazwa": "Cube.022_Material.061_0",
+  "rodzic": "Cube.022",
+  "siatka": 54,
+  "material": "Material.061",
+  "trojkaty": 52,
+  "min": [
+   0.165,
+   1.138,
+   1.048
+  ],
+  "max": [
+   0.197,
+   1.316,
+   1.137
+  ]
+ },
+ {
+  "wezel": 110,
+  "nazwa": "Plane.025_Material.058_0",
+  "rodzic": "Plane.025",
+  "siatka": 55,
+  "material": "Material.058",
+  "trojkaty": 44,
+  "min": [
+   0.209,
+   1.149,
+   1.078
+  ],
+  "max": [
+   0.224,
+   1.195,
+   1.127
+  ]
+ },
+ {
+  "wezel": 112,
+  "nazwa": "Plane.026_Material.058_0",
+  "rodzic": "Plane.026",
+  "siatka": 56,
+  "material": "Material.058",
+  "trojkaty": 156,
+  "min": [
+   0.139,
+   1.138,
+   1.083
+  ],
+  "max": [
+   0.153,
+   1.163,
+   1.108
+  ]
+ },
+ {
+  "wezel": 114,
+  "nazwa": "Plane.027UV_Base Color_0",
+  "rodzic": "Plane.027UV",
+  "siatka": 57,
+  "material": "Base_Color",
+  "trojkaty": 86,
+  "min": [
+   0.325,
+   1.727,
+   -1.946
+  ],
+  "max": [
+   0.347,
+   1.786,
+   1.165
+  ]
+ },
+ {
+  "wezel": 116,
+  "nazwa": "Plane.016UV_Black Paint Inside_0",
+  "rodzic": "Plane.016UV",
+  "siatka": 58,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 350,
+  "min": [
+   -0.334,
+   1.749,
+   -1.947
+  ],
+  "max": [
+   0.334,
+   1.802,
+   1.198
+  ]
+ },
+ {
+  "wezel": 118,
+  "nazwa": "Plane.034UV_Black Paint Inside_0",
+  "rodzic": "Plane.034UV",
+  "siatka": 59,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 566,
+  "min": [
+   -0.344,
+   1.11,
+   -2.034
+  ],
+  "max": [
+   0.344,
+   1.795,
+   -1.936
+  ]
+ },
+ {
+  "wezel": 120,
+  "nazwa": "Plane.035UV_Base Color_0",
+  "rodzic": "Plane.035UV",
+  "siatka": 60,
+  "material": "Base_Color",
+  "trojkaty": 182,
+  "min": [
+   -0.339,
+   1.126,
+   -2.034
+  ],
+  "max": [
+   0.339,
+   1.786,
+   -1.94
+  ]
+ },
+ {
+  "wezel": 122,
+  "nazwa": "Plane.039UV_Black Paint Inside_0",
+  "rodzic": "Plane.039UV",
+  "siatka": 61,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 683,
+  "min": [
+   0.333,
+   1.173,
+   -1.937
+  ],
+  "max": [
+   0.353,
+   1.75,
+   1.16
+  ]
+ },
+ {
+  "wezel": 123,
+  "nazwa": "Plane.039UV_Material.009_0",
+  "rodzic": "Plane.039UV",
+  "siatka": 62,
+  "material": "Material.009",
+  "trojkaty": 264,
+  "min": [
+   0.336,
+   1.427,
+   -1.917
+  ],
+  "max": [
+   0.344,
+   1.699,
+   -1.696
+  ]
+ },
+ {
+  "wezel": 125,
+  "nazwa": "Plane.040UV_Material_0",
+  "rodzic": "Plane.040UV",
+  "siatka": 63,
+  "material": "Material",
+  "trojkaty": 52,
+  "min": [
+   0.347,
+   1.324,
+   -1.555
+  ],
+  "max": [
+   0.347,
+   1.686,
+   1.129
+  ]
+ },
+ {
+  "wezel": 127,
+  "nazwa": "Plane.041_Material.017_0",
+  "rodzic": "Plane.041",
+  "siatka": 64,
+  "material": "Material.017",
+  "trojkaty": 62,
+  "min": [
+   0.179,
+   1.794,
+   -1.944
+  ],
+  "max": [
+   0.31,
+   1.855,
+   -1.585
+  ]
+ },
+ {
+  "wezel": 129,
+  "nazwa": "Plane.008_Black Paint Inside_0",
+  "rodzic": "Plane.008",
+  "siatka": 65,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 522,
+  "min": [
+   -0.347,
+   1.066,
+   -1.936
+  ],
+  "max": [
+   0.347,
+   1.341,
+   1.255
+  ]
+ },
+ {
+  "wezel": 131,
+  "nazwa": "Plane.008UV.002_Base Color_0",
+  "rodzic": "Plane.008UV.002",
+  "siatka": 66,
+  "material": "Base_Color",
+  "trojkaty": 582,
+  "min": [
+   0.331,
+   1.066,
+   -1.937
+  ],
+  "max": [
+   0.351,
+   1.34,
+   1.158
+  ]
+ },
+ {
+  "wezel": 133,
+  "nazwa": "Plane.035UV.001_Base Color_0",
+  "rodzic": "Plane.035UV.001",
+  "siatka": 67,
+  "material": "Base_Color",
+  "trojkaty": 96,
+  "min": [
+   0.314,
+   1.11,
+   -2.009
+  ],
+  "max": [
+   0.347,
+   1.773,
+   -1.922
+  ]
+ },
+ {
+  "wezel": 135,
+  "nazwa": "Cube.025_Material.063_0",
+  "rodzic": "Cube.025",
+  "siatka": 68,
+  "material": "Material.063",
+  "trojkaty": 20,
+  "min": [
+   0.081,
+   1.647,
+   1.005
+  ],
+  "max": [
+   0.246,
+   1.714,
+   1.034
+  ]
+ },
+ {
+  "wezel": 137,
+  "nazwa": "Cube.026_Material.060_0",
+  "rodzic": "Cube.026",
+  "siatka": 69,
+  "material": "Material.060",
+  "trojkaty": 392,
+  "min": [
+   0.045,
+   1.634,
+   0.789
+  ],
+  "max": [
+   0.279,
+   1.742,
+   1.18
+  ]
+ },
+ {
+  "wezel": 139,
+  "nazwa": "Circle.018_Speaker_0",
+  "rodzic": "Circle.018",
+  "siatka": 70,
+  "material": "Speaker",
+  "trojkaty": 507,
+  "min": [
+   0.125,
+   1.719,
+   0.834
+  ],
+  "max": [
+   0.229,
+   1.723,
+   0.937
+  ]
+ },
+ {
+  "wezel": 141,
+  "nazwa": "Drivers Seat_Material.149_0",
+  "rodzic": "Drivers Seat",
+  "siatka": 71,
+  "material": "Material.149",
+  "trojkaty": 624,
+  "min": [
+   0.125,
+   1.206,
+   0.776
+  ],
+  "max": [
+   0.282,
+   1.455,
+   0.974
+  ]
+ },
+ {
+  "wezel": 143,
+  "nazwa": "Driver Seat Stabilizer_Material.156_0",
+  "rodzic": "Driver Seat Stabilizer",
+  "siatka": 72,
+  "material": "Material.156",
+  "trojkaty": 92,
+  "min": [
+   0.134,
+   1.148,
+   0.827
+  ],
+  "max": [
+   0.27,
+   1.212,
+   0.963
+  ]
+ },
+ {
+  "wezel": 145,
+  "nazwa": "Plane.002_Material.071_0",
+  "rodzic": "Plane.002",
+  "siatka": 73,
+  "material": "Material.071",
+  "trojkaty": 180,
+  "min": [
+   0.167,
+   1.662,
+   -1.903
+  ],
+  "max": [
+   0.332,
+   1.748,
+   0.205
+  ]
+ },
+ {
+  "wezel": 147,
+  "nazwa": "Plane.016_Material.071_0",
+  "rodzic": "Plane.016",
+  "siatka": 74,
+  "material": "Material.071",
+  "trojkaty": 216,
+  "min": [
+   -0.333,
+   1.662,
+   -1.993
+  ],
+  "max": [
+   -0.169,
+   1.748,
+   0.607
+  ]
+ },
+ {
+  "wezel": 149,
+  "nazwa": "Cube.027_Material.079_0",
+  "rodzic": "Cube.027",
+  "siatka": 75,
+  "material": "Material.079",
+  "trojkaty": 348,
+  "min": [
+   0.071,
+   1.08,
+   -2.023
+  ],
+  "max": [
+   0.332,
+   1.754,
+   -1.558
+  ]
+ },
+ {
+  "wezel": 151,
+  "nazwa": "Plane.027_Material.078_0",
+  "rodzic": "Plane.027",
+  "siatka": 76,
+  "material": "Material.078",
+  "trojkaty": 20,
+  "min": [
+   -0.141,
+   1.745,
+   -0.475
+  ],
+  "max": [
+   0.141,
+   1.745,
+   -0.136
+  ]
+ },
+ {
+  "wezel": 153,
+  "nazwa": "Plane.029_Material.074_0",
+  "rodzic": "Plane.029",
+  "siatka": 77,
+  "material": "Material.074",
+  "trojkaty": 65,
+  "min": [
+   -0.332,
+   1.748,
+   -2.013
+  ],
+  "max": [
+   0.332,
+   1.749,
+   1.168
+  ]
+ },
+ {
+  "wezel": 155,
+  "nazwa": "Plane.034_Material.077_0",
+  "rodzic": "Plane.034",
+  "siatka": 78,
+  "material": "Material.077",
+  "trojkaty": 36,
+  "min": [
+   -0.09,
+   1.764,
+   -1.367
+  ],
+  "max": [
+   0.09,
+   1.765,
+   0.596
+  ]
+ },
+ {
+  "wezel": 157,
+  "nazwa": "Plane.035_Material.070_0",
+  "rodzic": "Plane.035",
+  "siatka": 79,
+  "material": "Material.070",
+  "trojkaty": 6,
+  "min": [
+   -0.321,
+   1.729,
+   -1.84
+  ],
+  "max": [
+   0.194,
+   1.748,
+   -1.834
+  ]
+ },
+ {
+  "wezel": 158,
+  "nazwa": "Plane.035_Material.066_0",
+  "rodzic": "Plane.035",
+  "siatka": 80,
+  "material": "Material.066",
+  "trojkaty": 30,
+  "min": [
+   -0.321,
+   1.662,
+   -1.998
+  ],
+  "max": [
+   0.194,
+   1.748,
+   -1.834
+  ]
+ },
+ {
+  "wezel": 159,
+  "nazwa": "Plane.035_Material.071_0",
+  "rodzic": "Plane.035",
+  "siatka": 81,
+  "material": "Material.071",
+  "trojkaty": 36,
+  "min": [
+   0.194,
+   1.662,
+   -1.998
+  ],
+  "max": [
+   0.198,
+   1.748,
+   -1.834
+  ]
+ },
+ {
+  "wezel": 173,
+  "nazwa": "Layer_001.010_Badge Color_0",
+  "rodzic": "Layer_001.010",
+  "siatka": 82,
+  "material": "Badge_Color",
+  "trojkaty": 148,
+  "min": [
+   0.072,
+   1.467,
+   -1.861
+  ],
+  "max": [
+   0.075,
+   1.492,
+   -1.725
+  ]
+ },
+ {
+  "wezel": 175,
+  "nazwa": "Plane.036_Material.022_0",
+  "rodzic": "Plane.036",
+  "siatka": 83,
+  "material": "Material.022",
+  "trojkaty": 112,
+  "min": [
+   0.335,
+   1.135,
+   -1.991
+  ],
+  "max": [
+   0.35,
+   1.174,
+   0.73
+  ]
+ },
+ {
+  "wezel": 177,
+  "nazwa": "Circle.021_Material.033_0",
+  "rodzic": "Circle.021",
+  "siatka": 84,
+  "material": "Material.033",
+  "trojkaty": 3026,
+  "min": [
+   -0.349,
+   1.052,
+   0.433
+  ],
+  "max": [
+   -0.322,
+   1.22,
+   0.601
+  ]
+ },
+ {
+  "wezel": 179,
+  "nazwa": "Circle.022_Material.033_0",
+  "rodzic": "Circle.022",
+  "siatka": 85,
+  "material": "Material.033",
+  "trojkaty": 3026,
+  "min": [
+   0.322,
+   1.052,
+   0.433
+  ],
+  "max": [
+   0.349,
+   1.22,
+   0.601
+  ]
+ },
+ {
+  "wezel": 181,
+  "nazwa": "Circle.024_Material.034_0",
+  "rodzic": "Circle.024",
+  "siatka": 86,
+  "material": "Material.034",
+  "trojkaty": 1755,
+  "min": [
+   -0.351,
+   1.091,
+   0.474
+  ],
+  "max": [
+   -0.347,
+   1.181,
+   0.56
+  ]
+ },
+ {
+  "wezel": 183,
+  "nazwa": "Circle.033_Material.034_0",
+  "rodzic": "Circle.033",
+  "siatka": 87,
+  "material": "Material.034",
+  "trojkaty": 1755,
+  "min": [
+   0.347,
+   1.091,
+   0.474
+  ],
+  "max": [
+   0.351,
+   1.181,
+   0.56
+  ]
+ },
+ {
+  "wezel": 185,
+  "nazwa": "Circle.005_Material.034_0",
+  "rodzic": "Circle.005",
+  "siatka": 88,
+  "material": "Material.034",
+  "trojkaty": 1255,
+  "min": [
+   0.295,
+   1.092,
+   -1.165
+  ],
+  "max": [
+   0.298,
+   1.18,
+   -1.082
+  ]
+ },
+ {
+  "wezel": 187,
+  "nazwa": "Circle.023_Material.033_0",
+  "rodzic": "Circle.023",
+  "siatka": 89,
+  "material": "Material.033",
+  "trojkaty": 3576,
+  "min": [
+   -0.343,
+   1.054,
+   -1.205
+  ],
+  "max": [
+   -0.291,
+   1.218,
+   -1.04
+  ]
+ },
+ {
+  "wezel": 189,
+  "nazwa": "Circle.025_Material.057_0",
+  "rodzic": "Circle.025",
+  "siatka": 90,
+  "material": "Material.057",
+  "trojkaty": 3576,
+  "min": [
+   0.291,
+   1.054,
+   -1.205
+  ],
+  "max": [
+   0.343,
+   1.218,
+   -1.04
+  ]
+ },
+ {
+  "wezel": 191,
+  "nazwa": "Circle.026_Material.036_0",
+  "rodzic": "Circle.026",
+  "siatka": 91,
+  "material": "Material.036",
+  "trojkaty": 1848,
+  "min": [
+   -0.343,
+   1.0,
+   -1.259
+  ],
+  "max": [
+   -0.178,
+   1.272,
+   -0.986
+  ]
+ },
+ {
+  "wezel": 193,
+  "nazwa": "Circle.027_Material.036_0",
+  "rodzic": "Circle.027",
+  "siatka": 92,
+  "material": "Material.036",
+  "trojkaty": 1848,
+  "min": [
+   0.178,
+   1.0,
+   -1.259
+  ],
+  "max": [
+   0.343,
+   1.272,
+   -0.986
+  ]
+ },
+ {
+  "wezel": 195,
+  "nazwa": "Circle.029_Material.037_0",
+  "rodzic": "Circle.029",
+  "siatka": 93,
+  "material": "Material.037",
+  "trojkaty": 96,
+  "min": [
+   -0.253,
+   1.053,
+   -1.206
+  ],
+  "max": [
+   -0.178,
+   1.219,
+   -1.039
+  ]
+ },
+ {
+  "wezel": 197,
+  "nazwa": "Circle.030_Material.037_0",
+  "rodzic": "Circle.030",
+  "siatka": 94,
+  "material": "Material.037",
+  "trojkaty": 96,
+  "min": [
+   0.178,
+   1.053,
+   -1.206
+  ],
+  "max": [
+   0.253,
+   1.219,
+   -1.039
+  ]
+ },
+ {
+  "wezel": 199,
+  "nazwa": "Circle.007_Material.037_0",
+  "rodzic": "Circle.007",
+  "siatka": 95,
+  "material": "Material.037",
+  "trojkaty": 208,
+  "min": [
+   0.186,
+   1.0,
+   -1.259
+  ],
+  "max": [
+   0.334,
+   1.272,
+   -0.986
+  ]
+ },
+ {
+  "wezel": 201,
+  "nazwa": "Plane.042_Material.072_0",
+  "rodzic": "Plane.042",
+  "siatka": 96,
+  "material": "Material.072",
+  "trojkaty": 320,
+  "min": [
+   -0.344,
+   1.081,
+   -2.005
+  ],
+  "max": [
+   0.332,
+   1.36,
+   1.122
+  ]
+ },
+ {
+  "wezel": 203,
+  "nazwa": "Plane.043_Material.010_0",
+  "rodzic": "Plane.043",
+  "siatka": 97,
+  "material": "Material.010",
+  "trojkaty": 1090,
+  "min": [
+   -0.326,
+   1.081,
+   -1.289
+  ],
+  "max": [
+   0.326,
+   1.325,
+   0.684
+  ]
+ },
+ {
+  "wezel": 205,
+  "nazwa": "Plane.045_Material.073_0",
+  "rodzic": "Plane.045",
+  "siatka": 98,
+  "material": "Material.073",
+  "trojkaty": 12,
+  "min": [
+   -0.332,
+   1.081,
+   -0.661
+  ],
+  "max": [
+   -0.256,
+   1.081,
+   1.122
+  ]
+ },
+ {
+  "wezel": 207,
+  "nazwa": "Plane.046_Material.054_0",
+  "rodzic": "Plane.046",
+  "siatka": 99,
+  "material": "Material.054",
+  "trojkaty": 40,
+  "min": [
+   -0.332,
+   1.205,
+   -1.922
+  ],
+  "max": [
+   0.168,
+   1.36,
+   -1.287
+  ]
+ },
+ {
+  "wezel": 209,
+  "nazwa": "Plane.047_Material.001_0",
+  "rodzic": "Plane.047",
+  "siatka": 100,
+  "material": "Material.001",
+  "trojkaty": 10,
+  "min": [
+   0.262,
+   1.251,
+   -2.028
+  ],
+  "max": [
+   0.296,
+   1.415,
+   -2.023
+  ]
+ },
+ {
+  "wezel": 211,
+  "nazwa": "Plane.048_Material.001_0",
+  "rodzic": "Plane.048",
+  "siatka": 101,
+  "material": "Material.001",
+  "trojkaty": 12,
+  "min": [
+   0.276,
+   1.26,
+   -2.028
+  ],
+  "max": [
+   0.317,
+   1.399,
+   -2.014
+  ]
+ },
+ {
+  "wezel": 213,
+  "nazwa": "Plane.050_Material.001_0",
+  "rodzic": "Plane.050",
+  "siatka": 102,
+  "material": "Material.001",
+  "trojkaty": 10,
+  "min": [
+   -0.296,
+   1.251,
+   -2.028
+  ],
+  "max": [
+   -0.262,
+   1.415,
+   -2.023
+  ]
+ },
+ {
+  "wezel": 215,
+  "nazwa": "Plane.051_Material.001_0",
+  "rodzic": "Plane.051",
+  "siatka": 103,
+  "material": "Material.001",
+  "trojkaty": 12,
+  "min": [
+   -0.317,
+   1.26,
+   -2.028
+  ],
+  "max": [
+   -0.276,
+   1.399,
+   -2.014
+  ]
+ },
+ {
+  "wezel": 217,
+  "nazwa": "Plane.052_Material.001_0",
+  "rodzic": "Plane.052",
+  "siatka": 104,
+  "material": "Material.001",
+  "trojkaty": 7,
+  "min": [
+   -0.318,
+   1.274,
+   -2.023
+  ],
+  "max": [
+   -0.297,
+   1.33,
+   -2.013
+  ]
+ },
+ {
+  "wezel": 219,
+  "nazwa": "Plane.053_Material.001_0",
+  "rodzic": "Plane.053",
+  "siatka": 105,
+  "material": "Material.001",
+  "trojkaty": 10,
+  "min": [
+   -0.296,
+   1.251,
+   -2.028
+  ],
+  "max": [
+   -0.262,
+   1.415,
+   -2.023
+  ]
+ },
+ {
+  "wezel": 221,
+  "nazwa": "Plane.054_Material.001_0",
+  "rodzic": "Plane.054",
+  "siatka": 106,
+  "material": "Material.001",
+  "trojkaty": 12,
+  "min": [
+   -0.317,
+   1.26,
+   -2.028
+  ],
+  "max": [
+   -0.276,
+   1.399,
+   -2.014
+  ]
+ },
+ {
+  "wezel": 223,
+  "nazwa": "Plane.056_Material.001_0",
+  "rodzic": "Plane.056",
+  "siatka": 107,
+  "material": "Material.001",
+  "trojkaty": 10,
+  "min": [
+   0.262,
+   1.251,
+   -2.028
+  ],
+  "max": [
+   0.296,
+   1.415,
+   -2.023
+  ]
+ },
+ {
+  "wezel": 225,
+  "nazwa": "Plane.057_Material.001_0",
+  "rodzic": "Plane.057",
+  "siatka": 108,
+  "material": "Material.001",
+  "trojkaty": 12,
+  "min": [
+   0.276,
+   1.26,
+   -2.028
+  ],
+  "max": [
+   0.317,
+   1.399,
+   -2.014
+  ]
+ },
+ {
+  "wezel": 227,
+  "nazwa": "Plane.058_Material.001_0",
+  "rodzic": "Plane.058",
+  "siatka": 109,
+  "material": "Material.001",
+  "trojkaty": 7,
+  "min": [
+   0.297,
+   1.274,
+   -2.023
+  ],
+  "max": [
+   0.318,
+   1.33,
+   -2.013
+  ]
+ },
+ {
+  "wezel": 229,
+  "nazwa": "Plane.061_Material.005_0",
+  "rodzic": "Plane.061",
+  "siatka": 110,
+  "material": "Material.005",
+  "trojkaty": 2,
+  "min": [
+   0.314,
+   0.159,
+   1.195
+  ],
+  "max": [
+   0.315,
+   0.161,
+   1.203
+  ]
+ },
+ {
+  "wezel": 231,
+  "nazwa": "Plane.065_Material.005_0",
+  "rodzic": "Plane.065",
+  "siatka": 111,
+  "material": "Material.005",
+  "trojkaty": 2,
+  "min": [
+   -0.315,
+   1.159,
+   1.195
+  ],
+  "max": [
+   -0.314,
+   1.161,
+   1.203
+  ]
+ },
+ {
+  "wezel": 233,
+  "nazwa": "Cube.028_Base Color.001_0",
+  "rodzic": "Cube.028",
+  "siatka": 112,
+  "material": "Base_Color.001",
+  "trojkaty": 399,
+  "min": [
+   0.035,
+   1.397,
+   1.039
+  ],
+  "max": [
+   0.326,
+   1.459,
+   1.113
+  ]
+ },
+ {
+  "wezel": 235,
+  "nazwa": "Cube.029_Material.052_0",
+  "rodzic": "Cube.029",
+  "siatka": 113,
+  "material": "Material.052",
+  "trojkaty": 365,
+  "min": [
+   0.032,
+   1.45,
+   1.047
+  ],
+  "max": [
+   0.328,
+   1.469,
+   1.097
+  ]
+ },
+ {
+  "wezel": 237,
+  "nazwa": "Cube.030_Radio_0",
+  "rodzic": "Cube.030",
+  "siatka": 114,
+  "material": "Radio",
+  "trojkaty": 10,
+  "min": [
+   0.259,
+   1.416,
+   1.055
+  ],
+  "max": [
+   0.307,
+   1.43,
+   1.059
+  ]
+ },
+ {
+  "wezel": 239,
+  "nazwa": "Cube.031_Cooling_0",
+  "rodzic": "Cube.031",
+  "siatka": 115,
+  "material": "Cooling",
+  "trojkaty": 31,
+  "min": [
+   0.047,
+   1.414,
+   1.043
+  ],
+  "max": [
+   0.096,
+   1.429,
+   1.057
+  ]
+ },
+ {
+  "wezel": 241,
+  "nazwa": "Cube.032_Material.042_0",
+  "rodzic": "Cube.032",
+  "siatka": 116,
+  "material": "Material.042",
+  "trojkaty": 72,
+  "min": [
+   0.283,
+   1.405,
+   1.032
+  ],
+  "max": [
+   0.29,
+   1.41,
+   1.042
+  ]
+ },
+ {
+  "wezel": 243,
+  "nazwa": "Cube.033_Material.050_0",
+  "rodzic": "Cube.033",
+  "siatka": 117,
+  "material": "Material.050",
+  "trojkaty": 72,
+  "min": [
+   0.276,
+   1.405,
+   1.032
+  ],
+  "max": [
+   0.282,
+   1.41,
+   1.042
+  ]
+ },
+ {
+  "wezel": 245,
+  "nazwa": "Cube.034_Material.042_0",
+  "rodzic": "Cube.034",
+  "siatka": 118,
+  "material": "Material.042",
+  "trojkaty": 72,
+  "min": [
+   0.265,
+   1.405,
+   1.032
+  ],
+  "max": [
+   0.272,
+   1.41,
+   1.042
+  ]
+ },
+ {
+  "wezel": 247,
+  "nazwa": "Cube.035_Material.042_0",
+  "rodzic": "Cube.035",
+  "siatka": 119,
+  "material": "Material.042",
+  "trojkaty": 72,
+  "min": [
+   0.258,
+   1.405,
+   1.032
+  ],
+  "max": [
+   0.265,
+   1.41,
+   1.042
+  ]
+ },
+ {
+  "wezel": 249,
+  "nazwa": "Cube.036_Material.042_0",
+  "rodzic": "Cube.036",
+  "siatka": 120,
+  "material": "Material.042",
+  "trojkaty": 72,
+  "min": [
+   0.25,
+   1.405,
+   1.032
+  ],
+  "max": [
+   0.257,
+   1.41,
+   1.042
+  ]
+ },
+ {
+  "wezel": 251,
+  "nazwa": "Cube.037_Material.051_0",
+  "rodzic": "Cube.037",
+  "siatka": 121,
+  "material": "Material.051",
+  "trojkaty": 72,
+  "min": [
+   0.283,
+   1.399,
+   1.019
+  ],
+  "max": [
+   0.29,
+   1.404,
+   1.03
+  ]
+ },
+ {
+  "wezel": 253,
+  "nazwa": "Cube.038_Material.051_0",
+  "rodzic": "Cube.038",
+  "siatka": 122,
+  "material": "Material.051",
+  "trojkaty": 72,
+  "min": [
+   0.276,
+   1.399,
+   1.019
+  ],
+  "max": [
+   0.282,
+   1.404,
+   1.03
+  ]
+ },
+ {
+  "wezel": 255,
+  "nazwa": "Cube.039_Material.051_0",
+  "rodzic": "Cube.039",
+  "siatka": 123,
+  "material": "Material.051",
+  "trojkaty": 72,
+  "min": [
+   0.265,
+   1.399,
+   1.019
+  ],
+  "max": [
+   0.272,
+   1.404,
+   1.03
+  ]
+ },
+ {
+  "wezel": 257,
+  "nazwa": "Cube.040_Material.042_0",
+  "rodzic": "Cube.040",
+  "siatka": 124,
+  "material": "Material.042",
+  "trojkaty": 72,
+  "min": [
+   0.258,
+   1.399,
+   1.019
+  ],
+  "max": [
+   0.265,
+   1.404,
+   1.03
+  ]
+ },
+ {
+  "wezel": 259,
+  "nazwa": "Cube.041_Material.042_0",
+  "rodzic": "Cube.041",
+  "siatka": 125,
+  "material": "Material.042",
+  "trojkaty": 72,
+  "min": [
+   0.25,
+   1.399,
+   1.019
+  ],
+  "max": [
+   0.257,
+   1.404,
+   1.03
+  ]
+ },
+ {
+  "wezel": 261,
+  "nazwa": "Circle.031_Material.068_0",
+  "rodzic": "Circle.031",
+  "siatka": 126,
+  "material": "Material.068",
+  "trojkaty": 24,
+  "min": [
+   0.148,
+   1.38,
+   0.981
+  ],
+  "max": [
+   0.213,
+   1.421,
+   1.013
+  ]
+ },
+ {
+  "wezel": 263,
+  "nazwa": "Cube.042_Material.042_0",
+  "rodzic": "Cube.042",
+  "siatka": 127,
+  "material": "Material.042",
+  "trojkaty": 720,
+  "min": [
+   0.294,
+   1.329,
+   0.891
+  ],
+  "max": [
+   0.32,
+   1.344,
+   0.945
+  ]
+ },
+ {
+  "wezel": 265,
+  "nazwa": "Cube.043_Material.032_0",
+  "rodzic": "Cube.043",
+  "siatka": 128,
+  "material": "Material.032",
+  "trojkaty": 37,
+  "min": [
+   -0.333,
+   1.376,
+   1.03
+  ],
+  "max": [
+   0.33,
+   1.392,
+   1.149
+  ]
+ },
+ {
+  "wezel": 267,
+  "nazwa": "Plane.044_Material.070_0",
+  "rodzic": "Plane.044",
+  "siatka": 129,
+  "material": "Material.070",
+  "trojkaty": 30,
+  "min": [
+   0.167,
+   1.729,
+   -1.899
+  ],
+  "max": [
+   0.173,
+   1.748,
+   0.727
+  ]
+ },
+ {
+  "wezel": 269,
+  "nazwa": "Plane.072_Material.066_0",
+  "rodzic": "Plane.072",
+  "siatka": 130,
+  "material": "Material.066",
+  "trojkaty": 150,
+  "min": [
+   0.167,
+   1.662,
+   -1.899
+  ],
+  "max": [
+   0.332,
+   1.748,
+   0.727
+  ]
+ },
+ {
+  "wezel": 271,
+  "nazwa": "Plane.073_Material.070_0",
+  "rodzic": "Plane.073",
+  "siatka": 131,
+  "material": "Material.070",
+  "trojkaty": 36,
+  "min": [
+   -0.175,
+   1.729,
+   -1.989
+  ],
+  "max": [
+   -0.169,
+   1.748,
+   1.122
+  ]
+ },
+ {
+  "wezel": 273,
+  "nazwa": "Plane.074_Material.066_0",
+  "rodzic": "Plane.074",
+  "siatka": 132,
+  "material": "Material.066",
+  "trojkaty": 180,
+  "min": [
+   -0.333,
+   1.662,
+   -1.989
+  ],
+  "max": [
+   -0.169,
+   1.748,
+   1.122
+  ]
+ },
+ {
+  "wezel": 275,
+  "nazwa": "Plane.075_Material.065_0",
+  "rodzic": "Plane.075",
+  "siatka": 133,
+  "material": "Material.065",
+  "trojkaty": 212,
+  "min": [
+   -0.152,
+   1.745,
+   -0.486
+  ],
+  "max": [
+   0.152,
+   1.749,
+   -0.124
+  ]
+ },
+ {
+  "wezel": 277,
+  "nazwa": "Plane.076_Material.007_0",
+  "rodzic": "Plane.076",
+  "siatka": 134,
+  "material": "Material.007",
+  "trojkaty": 320,
+  "min": [
+   -0.102,
+   1.749,
+   -1.391
+  ],
+  "max": [
+   0.102,
+   1.765,
+   0.621
+  ]
+ },
+ {
+  "wezel": 279,
+  "nazwa": "Circle.035_Material.064_0",
+  "rodzic": "Circle.035",
+  "siatka": 135,
+  "material": "Material.064",
+  "trojkaty": 279,
+  "min": [
+   0.122,
+   1.723,
+   0.831
+  ],
+  "max": [
+   0.232,
+   1.725,
+   0.94
+  ]
+ },
+ {
+  "wezel": 281,
+  "nazwa": "Circle.020_Material.055_0",
+  "rodzic": "Circle.020",
+  "siatka": 136,
+  "material": "Material.055",
+  "trojkaty": 196,
+  "min": [
+   0.204,
+   1.399,
+   0.997
+  ],
+  "max": [
+   0.276,
+   1.41,
+   1.016
+  ]
+ },
+ {
+  "wezel": 283,
+  "nazwa": "Circle.036_Material.037_0",
+  "rodzic": "Circle.036",
+  "siatka": 137,
+  "material": "Material.037",
+  "trojkaty": 102,
+  "min": [
+   -0.318,
+   1.0,
+   0.381
+  ],
+  "max": [
+   -0.26,
+   1.272,
+   0.653
+  ]
+ },
+ {
+  "wezel": 285,
+  "nazwa": "Circle.038_Material.037_0",
+  "rodzic": "Circle.038",
+  "siatka": 138,
+  "material": "Material.037",
+  "trojkaty": 102,
+  "min": [
+   0.26,
+   1.0,
+   0.381
+  ],
+  "max": [
+   0.318,
+   1.272,
+   0.653
+  ]
+ },
+ {
+  "wezel": 287,
+  "nazwa": "Circle.039_Material.036_0",
+  "rodzic": "Circle.039",
+  "siatka": 139,
+  "material": "Material.036",
+  "trojkaty": 948,
+  "min": [
+   0.252,
+   1.0,
+   0.381
+  ],
+  "max": [
+   0.327,
+   1.272,
+   0.653
+  ]
+ },
+ {
+  "wezel": 289,
+  "nazwa": "Plane.079_Material.001_0",
+  "rodzic": "Plane.079",
+  "siatka": 140,
+  "material": "Material.001",
+  "trojkaty": 7,
+  "min": [
+   0.299,
+   1.33,
+   -2.022
+  ],
+  "max": [
+   0.318,
+   1.367,
+   -2.013
+  ]
+ },
+ {
+  "wezel": 291,
+  "nazwa": "Plane.080_Material.001_0",
+  "rodzic": "Plane.080",
+  "siatka": 141,
+  "material": "Material.001",
+  "trojkaty": 7,
+  "min": [
+   -0.318,
+   1.33,
+   -2.022
+  ],
+  "max": [
+   -0.299,
+   1.367,
+   -2.013
+  ]
+ },
+ {
+  "wezel": 293,
+  "nazwa": "Plane.049_Material.007_0",
+  "rodzic": "Plane.049",
+  "siatka": 142,
+  "material": "Material.007",
+  "trojkaty": 1529,
+  "min": [
+   -0.347,
+   1.081,
+   -2.02
+  ],
+  "max": [
+   0.346,
+   1.749,
+   1.246
+  ]
+ },
+ {
+  "wezel": 295,
+  "nazwa": "Plane.040_Material.007_0",
+  "rodzic": "Plane.040",
+  "siatka": 143,
+  "material": "Material.007",
+  "trojkaty": 352,
+  "min": [
+   -0.347,
+   1.324,
+   -1.999
+  ],
+  "max": [
+   0.346,
+   1.749,
+   1.168
+  ]
+ },
+ {
+  "wezel": 297,
+  "nazwa": "Plane.034UV.001_Material.031_0",
+  "rodzic": "Plane.034UV.001",
+  "siatka": 144,
+  "material": "Material.031",
+  "trojkaty": 23,
+  "min": [
+   -0.29,
+   1.675,
+   -2.025
+  ],
+  "max": [
+   -0.27,
+   1.73,
+   -2.023
+  ]
+ },
+ {
+  "wezel": 299,
+  "nazwa": "Plane.034UV.002_Material.031_0",
+  "rodzic": "Plane.034UV.002",
+  "siatka": 145,
+  "material": "Material.031",
+  "trojkaty": 23,
+  "min": [
+   0.27,
+   1.675,
+   -2.025
+  ],
+  "max": [
+   0.29,
+   1.73,
+   -2.023
+  ]
+ },
+ {
+  "wezel": 301,
+  "nazwa": "Plane.034UV.003_Material.081_0",
+  "rodzic": "Plane.034UV.003",
+  "siatka": 146,
+  "material": "Material.081",
+  "trojkaty": 14,
+  "min": [
+   -0.29,
+   1.689,
+   -2.025
+  ],
+  "max": [
+   -0.281,
+   1.73,
+   -2.023
+  ]
+ },
+ {
+  "wezel": 303,
+  "nazwa": "Plane.034UV.004_Material.081_0",
+  "rodzic": "Plane.034UV.004",
+  "siatka": 147,
+  "material": "Material.081",
+  "trojkaty": 14,
+  "min": [
+   0.281,
+   1.689,
+   -2.025
+  ],
+  "max": [
+   0.29,
+   1.73,
+   -2.023
+  ]
+ },
+ {
+  "wezel": 305,
+  "nazwa": "Cube.001_Material.017_0",
+  "rodzic": "Cube.001",
+  "siatka": 148,
+  "material": "Material.017",
+  "trojkaty": 112,
+  "min": [
+   -0.283,
+   1.769,
+   -0.287
+  ],
+  "max": [
+   0.283,
+   1.9,
+   0.749
+  ]
+ },
+ {
+  "wezel": 307,
+  "nazwa": "Cube.044_Base Color_0",
+  "rodzic": "Cube.044",
+  "siatka": 149,
+  "material": "Base_Color",
+  "trojkaty": 464,
+  "min": [
+   -0.283,
+   1.768,
+   -0.287
+  ],
+  "max": [
+   0.283,
+   1.907,
+   0.831
+  ]
+ },
+ {
+  "wezel": 309,
+  "nazwa": "Plane.007_Material.008_0",
+  "rodzic": "Plane.007",
+  "siatka": 150,
+  "material": "Material.008",
+  "trojkaty": 44,
+  "min": [
+   -0.266,
+   1.681,
+   1.202
+  ],
+  "max": [
+   0.266,
+   1.763,
+   1.226
+  ]
+ },
+ {
+  "wezel": 311,
+  "nazwa": "Plane.010_Material.005_0",
+  "rodzic": "Plane.010",
+  "siatka": 151,
+  "material": "Material.005",
+  "trojkaty": 35,
+  "min": [
+   0.298,
+   1.106,
+   1.197
+  ],
+  "max": [
+   0.318,
+   1.126,
+   1.212
+  ]
+ },
+ {
+  "wezel": 313,
+  "nazwa": "Plane_Material.013_0",
+  "rodzic": "Plane",
+  "siatka": 152,
+  "material": "Material.013",
+  "trojkaty": 224,
+  "min": [
+   0.352,
+   1.495,
+   1.131
+  ],
+  "max": [
+   0.406,
+   1.647,
+   1.153
+  ]
+ },
+ {
+  "wezel": 315,
+  "nazwa": "Plane.003_Material.012_0",
+  "rodzic": "Plane.003",
+  "siatka": 153,
+  "material": "Material.012",
+  "trojkaty": 48,
+  "min": [
+   0.347,
+   1.628,
+   1.131
+  ],
+  "max": [
+   0.373,
+   1.682,
+   1.153
+  ]
+ },
+ {
+  "wezel": 317,
+  "nazwa": "Plane.011_Material.020_0",
+  "rodzic": "Plane.011",
+  "siatka": 154,
+  "material": "Material.020",
+  "trojkaty": 11,
+  "min": [
+   0.274,
+   1.178,
+   1.189
+  ],
+  "max": [
+   0.315,
+   1.195,
+   1.217
+  ]
+ },
+ {
+  "wezel": 319,
+  "nazwa": "Circle.003_Material.026_0",
+  "rodzic": "Circle.003",
+  "siatka": 155,
+  "material": "Material.026",
+  "trojkaty": 662,
+  "min": [
+   -0.26,
+   1.299,
+   1.246
+  ],
+  "max": [
+   0.065,
+   1.37,
+   1.257
+  ]
+ },
+ {
+  "wezel": 321,
+  "nazwa": "Plane.021_Black Paint Inside_0",
+  "rodzic": "Plane.021",
+  "siatka": 156,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 109,
+  "min": [
+   -0.404,
+   1.554,
+   1.088
+  ],
+  "max": [
+   -0.347,
+   1.718,
+   1.328
+  ]
+ },
+ {
+  "wezel": 323,
+  "nazwa": "Plane.022__0",
+  "rodzic": "Plane.022",
+  "siatka": 157,
+  "material": "Headlight_Covers__0",
+  "trojkaty": 124,
+  "min": [
+   -0.397,
+   1.642,
+   1.266
+  ],
+  "max": [
+   -0.354,
+   1.672,
+   1.296
+  ]
+ },
+ {
+  "wezel": 325,
+  "nazwa": "Plane.023_Material.029_0",
+  "rodzic": "Plane.023",
+  "siatka": 158,
+  "material": "Material.029",
+  "trojkaty": 22,
+  "min": [
+   -0.401,
+   1.564,
+   1.292
+  ],
+  "max": [
+   -0.354,
+   1.64,
+   1.305
+  ]
+ },
+ {
+  "wezel": 327,
+  "nazwa": "Layer_001_Badge Color_0",
+  "rodzic": "Layer_001",
+  "siatka": 159,
+  "material": "Badge_Color",
+  "trojkaty": 148,
+  "min": [
+   -0.067,
+   1.173,
+   1.253
+  ],
+  "max": [
+   0.069,
+   1.198,
+   1.256
+  ]
+ },
+ {
+  "wezel": 329,
+  "nazwa": "Layer_001.001_Badge Color_0",
+  "rodzic": "Layer_001.001",
+  "siatka": 160,
+  "material": "Badge_Color",
+  "trojkaty": 273,
+  "min": [
+   -0.012,
+   1.236,
+   1.254
+  ],
+  "max": [
+   0.014,
+   1.252,
+   1.257
+  ]
+ },
+ {
+  "wezel": 331,
+  "nazwa": "Plane.028_Black Paint Inside_0",
+  "rodzic": "Plane.028",
+  "siatka": 161,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 1336,
+  "min": [
+   -0.347,
+   1.083,
+   1.152
+  ],
+  "max": [
+   0.347,
+   1.786,
+   1.257
+  ]
+ },
+ {
+  "wezel": 333,
+  "nazwa": "Plane.029UV_Material.004_0",
+  "rodzic": "Plane.029UV",
+  "siatka": 162,
+  "material": "Material.004",
+  "trojkaty": 104,
+  "min": [
+   -0.347,
+   1.134,
+   1.16
+  ],
+  "max": [
+   0.347,
+   1.249,
+   1.255
+  ]
+ },
+ {
+  "wezel": 335,
+  "nazwa": "Plane.030_Material.004_0",
+  "rodzic": "Plane.030",
+  "siatka": 163,
+  "material": "Material.004",
+  "trojkaty": 1263,
+  "min": [
+   -0.225,
+   1.226,
+   1.249
+  ],
+  "max": [
+   0.225,
+   1.26,
+   1.258
+  ]
+ },
+ {
+  "wezel": 337,
+  "nazwa": "Plane.031_Material.003_0",
+  "rodzic": "Plane.031",
+  "siatka": 164,
+  "material": "Material.003",
+  "trojkaty": 486,
+  "min": [
+   -0.347,
+   1.143,
+   1.158
+  ],
+  "max": [
+   0.347,
+   1.244,
+   1.25
+  ]
+ },
+ {
+  "wezel": 339,
+  "nazwa": "Plane.032_Material_0",
+  "rodzic": "Plane.032",
+  "siatka": 165,
+  "material": "Material",
+  "trojkaty": 44,
+  "min": [
+   -0.334,
+   1.351,
+   1.188
+  ],
+  "max": [
+   0.334,
+   1.65,
+   1.248
+  ]
+ },
+ {
+  "wezel": 341,
+  "nazwa": "Plane.033_Material.014_0",
+  "rodzic": "Plane.033",
+  "siatka": 166,
+  "material": "Material.014",
+  "trojkaty": 48,
+  "min": [
+   -0.261,
+   1.685,
+   1.202
+  ],
+  "max": [
+   0.261,
+   1.757,
+   1.212
+  ]
+ },
+ {
+  "wezel": 343,
+  "nazwa": "Plane.042UV_Base Color_0",
+  "rodzic": "Plane.042UV",
+  "siatka": 167,
+  "material": "Base_Color",
+  "trojkaty": 200,
+  "min": [
+   0.331,
+   1.083,
+   1.143
+  ],
+  "max": [
+   0.347,
+   1.749,
+   1.191
+  ]
+ },
+ {
+  "wezel": 345,
+  "nazwa": "Plane.042UV.001_Base Color_0",
+  "rodzic": "Plane.042UV.001",
+  "siatka": 168,
+  "material": "Base_Color",
+  "trojkaty": 201,
+  "min": [
+   -0.347,
+   1.083,
+   1.143
+  ],
+  "max": [
+   -0.331,
+   1.749,
+   1.191
+  ]
+ },
+ {
+  "wezel": 347,
+  "nazwa": "Glass Border_Material.014_0",
+  "rodzic": "Glass Border",
+  "siatka": 169,
+  "material": "Material.014",
+  "trojkaty": 48,
+  "min": [
+   -0.274,
+   1.683,
+   1.212
+  ],
+  "max": [
+   0.274,
+   1.764,
+   1.223
+  ]
+ },
+ {
+  "wezel": 349,
+  "nazwa": "Circle.028_Material.026_0",
+  "rodzic": "Circle.028",
+  "siatka": 170,
+  "material": "Material.026",
+  "trojkaty": 662,
+  "min": [
+   -0.067,
+   1.299,
+   1.245
+  ],
+  "max": [
+   0.26,
+   1.387,
+   1.257
+  ]
+ },
+ {
+  "wezel": 351,
+  "nazwa": "Plane.060_Material.005_0",
+  "rodzic": "Plane.060",
+  "siatka": 171,
+  "material": "Material.005",
+  "trojkaty": 8,
+  "min": [
+   0.281,
+   1.752,
+   1.202
+  ],
+  "max": [
+   0.302,
+   1.758,
+   1.215
+  ]
+ },
+ {
+  "wezel": 353,
+  "nazwa": "Plane.062_Material.005_0",
+  "rodzic": "Plane.062",
+  "siatka": 172,
+  "material": "Material.005",
+  "trojkaty": 286,
+  "min": [
+   0.219,
+   1.145,
+   1.188
+  ],
+  "max": [
+   0.324,
+   1.193,
+   1.246
+  ]
+ },
+ {
+  "wezel": 355,
+  "nazwa": "Plane.063_Material.005_0",
+  "rodzic": "Plane.063",
+  "siatka": 173,
+  "material": "Material.005",
+  "trojkaty": 35,
+  "min": [
+   -0.318,
+   1.106,
+   1.197
+  ],
+  "max": [
+   -0.298,
+   1.126,
+   1.212
+  ]
+ },
+ {
+  "wezel": 357,
+  "nazwa": "Plane.064_Material.005_0",
+  "rodzic": "Plane.064",
+  "siatka": 174,
+  "material": "Material.005",
+  "trojkaty": 8,
+  "min": [
+   -0.302,
+   1.752,
+   1.202
+  ],
+  "max": [
+   -0.281,
+   1.758,
+   1.215
+  ]
+ },
+ {
+  "wezel": 359,
+  "nazwa": "Plane.066_Material.005_0",
+  "rodzic": "Plane.066",
+  "siatka": 175,
+  "material": "Material.005",
+  "trojkaty": 286,
+  "min": [
+   -0.324,
+   1.145,
+   1.188
+  ],
+  "max": [
+   -0.219,
+   1.193,
+   1.246
+  ]
+ },
+ {
+  "wezel": 361,
+  "nazwa": "Plane.067_Material.019_0",
+  "rodzic": "Plane.067",
+  "siatka": 176,
+  "material": "Material.019",
+  "trojkaty": 550,
+  "min": [
+   -0.327,
+   1.143,
+   1.186
+  ],
+  "max": [
+   0.327,
+   1.203,
+   1.243
+  ]
+ },
+ {
+  "wezel": 363,
+  "nazwa": "Plane.068_Material.020_0",
+  "rodzic": "Plane.068",
+  "siatka": 177,
+  "material": "Material.020",
+  "trojkaty": 7,
+  "min": [
+   0.274,
+   1.162,
+   1.191
+  ],
+  "max": [
+   0.309,
+   1.177,
+   1.218
+  ]
+ },
+ {
+  "wezel": 365,
+  "nazwa": "Plane.069_Material.020_0",
+  "rodzic": "Plane.069",
+  "siatka": 178,
+  "material": "Material.020",
+  "trojkaty": 11,
+  "min": [
+   -0.315,
+   1.178,
+   1.189
+  ],
+  "max": [
+   -0.274,
+   1.195,
+   1.217
+  ]
+ },
+ {
+  "wezel": 367,
+  "nazwa": "Plane.070_Material.020_0",
+  "rodzic": "Plane.070",
+  "siatka": 179,
+  "material": "Material.020",
+  "trojkaty": 7,
+  "min": [
+   -0.309,
+   1.162,
+   1.191
+  ],
+  "max": [
+   -0.274,
+   1.177,
+   1.218
+  ]
+ },
+ {
+  "wezel": 369,
+  "nazwa": "Plane.004_Material.012_0",
+  "rodzic": "Plane.004",
+  "siatka": 180,
+  "material": "Material.012",
+  "trojkaty": 30,
+  "min": [
+   0.352,
+   1.496,
+   1.131
+  ],
+  "max": [
+   0.404,
+   1.652,
+   1.153
+  ]
+ },
+ {
+  "wezel": 371,
+  "nazwa": "Plane.078_Base Color_0",
+  "rodzic": "Plane.078",
+  "siatka": 181,
+  "material": "Base_Color",
+  "trojkaty": 129,
+  "min": [
+   -0.404,
+   1.554,
+   1.088
+  ],
+  "max": [
+   -0.347,
+   1.725,
+   1.335
+  ]
+ },
+ {
+  "wezel": 373,
+  "nazwa": "Plane.029UV.001_Base Color_0",
+  "rodzic": "Plane.029UV.001",
+  "siatka": 182,
+  "material": "Base_Color",
+  "trojkaty": 1002,
+  "min": [
+   -0.335,
+   1.088,
+   1.186
+  ],
+  "max": [
+   0.335,
+   1.33,
+   1.26
+  ]
+ },
+ {
+  "wezel": 375,
+  "nazwa": "Plane.012_Material.014_0",
+  "rodzic": "Plane.012",
+  "siatka": 183,
+  "material": "Material.014",
+  "trojkaty": 4,
+  "min": [
+   -0.347,
+   1.615,
+   0.218
+  ],
+  "max": [
+   -0.347,
+   1.671,
+   0.686
+  ]
+ },
+ {
+  "wezel": 377,
+  "nazwa": "Door_Material.021_0",
+  "rodzic": "Door",
+  "siatka": 184,
+  "material": "Material.021",
+  "trojkaty": 194,
+  "min": [
+   -0.351,
+   1.343,
+   1.05
+  ],
+  "max": [
+   -0.347,
+   1.376,
+   1.09
+  ]
+ },
+ {
+  "wezel": 379,
+  "nazwa": "Door.001_Material.021_0",
+  "rodzic": "Door.001",
+  "siatka": 185,
+  "material": "Material.021",
+  "trojkaty": 194,
+  "min": [
+   -0.351,
+   1.343,
+   0.786
+  ],
+  "max": [
+   -0.347,
+   1.376,
+   0.826
+  ]
+ },
+ {
+  "wezel": 381,
+  "nazwa": "Door.002_Spilter_0",
+  "rodzic": "Door.002",
+  "siatka": 186,
+  "material": "Spilter",
+  "trojkaty": 28,
+  "min": [
+   -0.347,
+   1.083,
+   -0.466
+  ],
+  "max": [
+   -0.325,
+   1.662,
+   -0.464
+  ]
+ },
+ {
+  "wezel": 383,
+  "nazwa": "Door.003_Spilter_0",
+  "rodzic": "Door.003",
+  "siatka": 187,
+  "material": "Spilter",
+  "trojkaty": 28,
+  "min": [
+   -0.347,
+   1.083,
+   -0.467
+  ],
+  "max": [
+   -0.325,
+   1.662,
+   -0.465
+  ]
+ },
+ {
+  "wezel": 385,
+  "nazwa": "Circle.002_Material.059_0",
+  "rodzic": "Circle.002",
+  "siatka": 188,
+  "material": "Material.059",
+  "trojkaty": 18,
+  "min": [
+   -0.348,
+   1.368,
+   0.644
+  ],
+  "max": [
+   -0.348,
+   1.381,
+   0.658
+  ]
+ },
+ {
+  "wezel": 387,
+  "nazwa": "Circle.014_Material.045_0",
+  "rodzic": "Circle.014",
+  "siatka": 189,
+  "material": "Material.045",
+  "trojkaty": 288,
+  "min": [
+   -0.347,
+   1.144,
+   -1.888
+  ],
+  "max": [
+   0.347,
+   1.191,
+   -1.842
+  ]
+ },
+ {
+  "wezel": 389,
+  "nazwa": "Plane.036UV_Black Paint Inside_0",
+  "rodzic": "Plane.036UV",
+  "siatka": 190,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 589,
+  "min": [
+   -0.349,
+   1.066,
+   -1.937
+  ],
+  "max": [
+   -0.325,
+   1.75,
+   1.16
+  ]
+ },
+ {
+  "wezel": 391,
+  "nazwa": "Plane.037_Door Border_0",
+  "rodzic": "Plane.037",
+  "siatka": 191,
+  "material": "Door_Border",
+  "trojkaty": 446,
+  "min": [
+   -0.35,
+   1.066,
+   -0.674
+  ],
+  "max": [
+   -0.325,
+   1.686,
+   1.13
+  ]
+ },
+ {
+  "wezel": 393,
+  "nazwa": "Plane.038UV_Material_0",
+  "rodzic": "Plane.038UV",
+  "siatka": 192,
+  "material": "Material",
+  "trojkaty": 36,
+  "min": [
+   -0.347,
+   1.357,
+   -1.912
+  ],
+  "max": [
+   -0.347,
+   1.686,
+   0.718
+  ]
+ },
+ {
+  "wezel": 395,
+  "nazwa": "Plane.008UV.011_Base Color_0",
+  "rodzic": "Plane.008UV.011",
+  "siatka": 193,
+  "material": "Base_Color",
+  "trojkaty": 505,
+  "min": [
+   -0.351,
+   1.066,
+   -1.937
+  ],
+  "max": [
+   -0.331,
+   1.34,
+   0.743
+  ]
+ },
+ {
+  "wezel": 397,
+  "nazwa": "Plane.027UV.001_Base Color_0",
+  "rodzic": "Plane.027UV.001",
+  "siatka": 194,
+  "material": "Base_Color",
+  "trojkaty": 86,
+  "min": [
+   -0.347,
+   1.727,
+   -1.946
+  ],
+  "max": [
+   -0.325,
+   1.786,
+   1.165
+  ]
+ },
+ {
+  "wezel": 399,
+  "nazwa": "UVDoor.004_Black Paint Inside_0",
+  "rodzic": "UVDoor.004",
+  "siatka": 195,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 380,
+  "min": [
+   -0.35,
+   1.104,
+   -0.659
+  ],
+  "max": [
+   -0.324,
+   1.662,
+   -0.473
+  ]
+ },
+ {
+  "wezel": 401,
+  "nazwa": "UVDoor.005_Material_0",
+  "rodzic": "UVDoor.005",
+  "siatka": 196,
+  "material": "Material",
+  "trojkaty": 68,
+  "min": [
+   -0.347,
+   1.131,
+   -0.644
+  ],
+  "max": [
+   -0.334,
+   1.641,
+   -0.488
+  ]
+ },
+ {
+  "wezel": 403,
+  "nazwa": "Door.006_Material.021_0",
+  "rodzic": "Door.006",
+  "siatka": 197,
+  "material": "Material.021",
+  "trojkaty": 194,
+  "min": [
+   -0.351,
+   1.343,
+   -0.617
+  ],
+  "max": [
+   -0.347,
+   1.376,
+   -0.578
+  ]
+ },
+ {
+  "wezel": 405,
+  "nazwa": "Door.007_Door Border_0",
+  "rodzic": "Door.007",
+  "siatka": 198,
+  "material": "Door_Border",
+  "trojkaty": 28,
+  "min": [
+   -0.347,
+   1.083,
+   -0.659
+  ],
+  "max": [
+   -0.325,
+   1.662,
+   -0.467
+  ]
+ },
+ {
+  "wezel": 407,
+  "nazwa": "UVDoor.008_Material_0",
+  "rodzic": "UVDoor.008",
+  "siatka": 199,
+  "material": "Material",
+  "trojkaty": 66,
+  "min": [
+   -0.347,
+   1.131,
+   0.96
+  ],
+  "max": [
+   -0.334,
+   1.641,
+   1.111
+  ]
+ },
+ {
+  "wezel": 409,
+  "nazwa": "Door.009_Door Border_0",
+  "rodzic": "Door.009",
+  "siatka": 200,
+  "material": "Door_Border",
+  "trojkaty": 36,
+  "min": [
+   -0.347,
+   1.083,
+   0.94
+  ],
+  "max": [
+   -0.325,
+   1.664,
+   1.121
+  ]
+ },
+ {
+  "wezel": 411,
+  "nazwa": "UVDoor.010_Black Paint Inside_0",
+  "rodzic": "UVDoor.010",
+  "siatka": 201,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 402,
+  "min": [
+   -0.35,
+   1.104,
+   0.947
+  ],
+  "max": [
+   -0.324,
+   1.664,
+   1.121
+  ]
+ },
+ {
+  "wezel": 413,
+  "nazwa": "Door.011_Spilter_0",
+  "rodzic": "Door.011",
+  "siatka": 202,
+  "material": "Spilter",
+  "trojkaty": 28,
+  "min": [
+   -0.347,
+   1.083,
+   0.938
+  ],
+  "max": [
+   -0.325,
+   1.664,
+   0.94
+  ]
+ },
+ {
+  "wezel": 415,
+  "nazwa": "Door.012_Door Border_0",
+  "rodzic": "Door.012",
+  "siatka": 203,
+  "material": "Door_Border",
+  "trojkaty": 40,
+  "min": [
+   -0.347,
+   1.083,
+   0.752
+  ],
+  "max": [
+   -0.325,
+   1.664,
+   0.935
+  ]
+ },
+ {
+  "wezel": 417,
+  "nazwa": "Door.013_Spilter_0",
+  "rodzic": "Door.013",
+  "siatka": 204,
+  "material": "Spilter",
+  "trojkaty": 28,
+  "min": [
+   -0.347,
+   1.083,
+   0.935
+  ],
+  "max": [
+   -0.325,
+   1.664,
+   0.938
+  ]
+ },
+ {
+  "wezel": 419,
+  "nazwa": "UVDoor.014_Black Paint Inside_0",
+  "rodzic": "UVDoor.014",
+  "siatka": 205,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 402,
+  "min": [
+   -0.35,
+   1.104,
+   0.752
+  ],
+  "max": [
+   -0.324,
+   1.664,
+   0.928
+  ]
+ },
+ {
+  "wezel": 421,
+  "nazwa": "UVDoor.015_Material_0",
+  "rodzic": "UVDoor.015",
+  "siatka": 206,
+  "material": "Material",
+  "trojkaty": 66,
+  "min": [
+   -0.347,
+   1.131,
+   0.764
+  ],
+  "max": [
+   -0.334,
+   1.641,
+   0.915
+  ]
+ },
+ {
+  "wezel": 423,
+  "nazwa": "UVDoor.016_Black Paint Inside_0",
+  "rodzic": "UVDoor.016",
+  "siatka": 207,
+  "material": "Black_Paint_Inside",
+  "trojkaty": 378,
+  "min": [
+   -0.35,
+   1.104,
+   -0.458
+  ],
+  "max": [
+   -0.324,
+   1.662,
+   -0.275
+  ]
+ },
+ {
+  "wezel": 425,
+  "nazwa": "UVDoor.017_Material_0",
+  "rodzic": "UVDoor.017",
+  "siatka": 208,
+  "material": "Material",
+  "trojkaty": 70,
+  "min": [
+   -0.347,
+   1.131,
+   -0.443
+  ],
+  "max": [
+   -0.334,
+   1.641,
+   -0.288
+  ]
+ },
+ {
+  "wezel": 427,
+  "nazwa": "Door.018_Material.021_0",
+  "rodzic": "Door.018",
+  "siatka": 209,
+  "material": "Material.021",
+  "trojkaty": 194,
+  "min": [
+   -0.351,
+   1.343,
+   -0.354
+  ],
+  "max": [
+   -0.347,
+   1.376,
+   -0.313
+  ]
+ },
+ {
+  "wezel": 429,
+  "nazwa": "Door.019_Door Border_0",
+  "rodzic": "Door.019",
+  "siatka": 210,
+  "material": "Door_Border",
+  "trojkaty": 28,
+  "min": [
+   -0.347,
+   1.083,
+   -0.464
+  ],
+  "max": [
+   -0.325,
+   1.662,
+   -0.275
+  ]
+ },
+ {
+  "wezel": 431,
+  "nazwa": "Plane.035UV.003_Base Color_0",
+  "rodzic": "Plane.035UV.003",
+  "siatka": 211,
+  "material": "Base_Color",
+  "trojkaty": 96,
+  "min": [
+   -0.347,
+   1.11,
+   -2.009
+  ],
+  "max": [
+   -0.314,
+   1.773,
+   -1.922
+  ]
+ },
+ {
+  "wezel": 433,
+  "nazwa": "Plane.077_Material.076_0",
+  "rodzic": "Plane.077",
+  "siatka": 212,
+  "material": "Material.076",
+  "trojkaty": 7,
+  "min": [
+   -0.347,
+   1.066,
+   -0.623
+  ],
+  "max": [
+   -0.334,
+   1.083,
+   -0.308
+  ]
+ },
+ {
+  "wezel": 435,
+  "nazwa": "Plane.039_Material.022_0",
+  "rodzic": "Plane.039",
+  "siatka": 213,
+  "material": "Material.022",
+  "trojkaty": 112,
+  "min": [
+   -0.35,
+   1.135,
+   -1.991
+  ],
+  "max": [
+   -0.335,
+   1.174,
+   0.73
+  ]
+ },
+ {
+  "wezel": 437,
+  "nazwa": "Plane.059_Material.027_0",
+  "rodzic": "Plane.059",
+  "siatka": 214,
+  "material": "Material.027",
+  "trojkaty": 450,
+  "min": [
+   -0.348,
+   1.206,
+   -1.971
+  ],
+  "max": [
+   -0.332,
+   1.238,
+   -1.954
+  ]
+ },
+ {
+  "wezel": 439,
+  "nazwa": "Circle.019_Material.026_0",
+  "rodzic": "Circle.019",
+  "siatka": 215,
+  "material": "Material.026",
+  "trojkaty": 120,
+  "min": [
+   -0.348,
+   1.363,
+   0.64
+  ],
+  "max": [
+   -0.347,
+   1.386,
+   0.662
+  ]
+ },
+ {
+  "wezel": 441,
+  "nazwa": "Plane.055_Material.080_0",
+  "rodzic": "Plane.055",
+  "siatka": 216,
+  "material": "Material.080",
+  "trojkaty": 152,
+  "min": [
+   -0.065,
+   1.098,
+   1.259
+  ],
+  "max": [
+   0.065,
+   1.135,
+   1.261
+  ]
+ },
+ {
+  "wezel": 442,
+  "nazwa": "Plane.055_Material.056_0",
+  "rodzic": "Plane.055",
+  "siatka": 217,
+  "material": "Material.056",
+  "trojkaty": 392,
+  "min": [
+   -0.067,
+   1.096,
+   1.255
+  ],
+  "max": [
+   0.067,
+   1.137,
+   1.261
+  ]
+ }
+]

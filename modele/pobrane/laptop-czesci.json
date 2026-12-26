@@ -1,0 +1,38 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Frame_ComputerFrame_0",
+  "rodzic": "Frame",
+  "siatka": 0,
+  "material": "ComputerFrame",
+  "trojkaty": 8164,
+  "min": [
+   -15.2,
+   -0.0,
+   -10.5
+  ],
+  "max": [
+   15.2,
+   0.976,
+   9.603
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Screen_ComputerScreen_0",
+  "rodzic": "Screen",
+  "siatka": 1,
+  "material": "ComputerScreen",
+  "trojkaty": 158,
+  "min": [
+   -15.2,
+   0.455,
+   -10.897
+  ],
+  "max": [
+   15.2,
+   20.558,
+   -9.892
+  ]
+ }
+]
