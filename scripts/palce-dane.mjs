@@ -4,12 +4,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { list, one } from './ruch.mjs';
 import { NAGRANIA } from '../src/people/nagrania-spis.js';
-import { ZYCIE } from '../src/people/zycie-spis.js';
+import { ZYCIE } from '../src/people/zycie-spis.js';  import { PACZKA } from '../src/people/paczka-spis.js';
 import { readPose, POSE } from '../src/people/nagrania-format.js';
 import { solve } from '../src/people/rig.js';
 const ROOT = new URL('../', import.meta.url).pathname, plik = (f) => { const b = readFileSync(`${ROOT}public/ruchy/${f}`); return new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, SP = new Map(list().map((d) => [d.id, d])), buf = new Float32Array(192), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), gl = (t) => { t = cl(t); return t * t * (3 - 2 * t); };
 const wiersze = [], spis = {}; let nagrane = 0, zRuchu = 0; const inne = [];
-for (const [K, A] of [[NAGRANIA, plik('klipy.bin')], [ZYCIE, plik('zycie.bin')]]) for (const c of K) {
+for (const [K, A] of [[NAGRANIA, plik('klipy.bin')], [ZYCIE, plik('zycie.bin')], [PACZKA, plik('paczka.bin')]]) for (const c of K) {
   const d = SP.get(c.id), P = Array.from({ length: c.n + 1 }, (_, i) => readPose(A, (c.row + i) * POSE)); let R = null, zn = 0;
   if (d && /rohr\//.test(d.file)) { const q = one(d).clip, dy = q ? Math.max(...q.rows.map((r, i) => (P[i] ? Math.abs(r.armR.to[1] - P[i].armR.to[1]) + Math.abs(r.armL.to[1] - P[i].armL.to[1]) : 9))) : 9; if (q?.rows[0].pal && q.rows.length === P.length && dy < 0.12) { R = q.rows.map((r) => r.pal); zn = 1; nagrane++; } else inne.push(`${c.id} ${dy.toFixed(2)}`); }
   if (!R && c.kind !== 'chod') {

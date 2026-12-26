@@ -606,3 +606,71 @@ zgMowi12 | rohr/10_Sitting_Chair_Conversation_Gesturing.bvh | gest | wskazuje i 
 # odpada, schyla się: zgOglada | rohr/01_Standing_Looking_Around.bvh | gest | ogląda się przez ramię | od=12 do=17 lok
 # odpada, schyla się: zgOglada2 | 139_26 | gest | rozgląda się | od=0.5 do=5 lok
 # odpada, schyla się: zgPoprawia | rohr/13_Get_Ready_And_Leave_01.bvh | gest | poprawia bluzę | od=6 do=11 lok
+
+# --- paczka: kolejne nagrania CMU wybrane ze spisu paczki RancidMilk (klipy do public/ruchy/paczka.bin) ---
+rCzekaB | 137_15 | stoi | czeka chwiejnie | paczka lok luz=1.8
+rPodnosi | 111_18 | tor | podnosi coś z ziemi | paczka lok
+rPodnosi2 | 115_06 | tor | podnosi pudełko z kolan | paczka lok
+rPodnosi3 | 115_01 | tor | podnosi pudełko, schyla się | paczka lok
+rPodnosi4 | 137_18 | tor | podnosi coś, nastolatek | paczka lok do=6
+rDroga | 13_28 | tor | pokazuje drogę i macha | paczka lok do=9
+rDroga2 | 14_25 | tor | kieruje, wskazuje ręką | paczka lok do=9
+rDroga3 | 14_26 | tor | kieruje i macha dalej | paczka lok do=9
+rPotyka | 105_59 | tor | potyka się i obraca | paczka lok
+rPotyka2 | 91_59 | tor | potyka się, lekko | paczka lok
+rStaje | 16_33 | tor | zwalnia i staje | paczka lok
+rStaje2 | 16_34 | tor | zwalnia i staje, 2 | paczka lok
+rLewo2 | 16_17 | tor | skręca w lewo | paczka lok
+rPrawo2 | 16_19 | tor | skręca w prawo | paczka lok
+rZawraca | 36_02 | tor | idzie, zawraca, wraca | paczka lok do=8
+rZawraca3 | 47_01 | tor | idzie, zawraca, wraca, 3 | paczka lok do=10
+rObrot | 69_17 | tor | obraca się w miejscu | paczka lok do=6
+rKaluza | 113_22 | tor | przestępuje kałużę | paczka lok do=6
+rKaluza2 | 141_09 | tor | przestępuje kałużę, 2 | paczka lok
+rKaluza3 | 143_14 | tor | przestępuje przeszkodę | paczka lok
+rBokiem | 141_32 | tor | przeciska się bokiem, krzyżuje nogi | paczka lok
+rBokiem2 | 141_33 | tor | przeciska się bokiem | paczka lok
+rBokiem4 | 82_15 | tor | idzie i obraca się bokiem | paczka lok
+rZadyszka | 22_18 | stoi | łapie oddech, dłonie na kolanach | paczka lok luz=1.8
+rPiatka | 20_11 | tor | przybija piątkę i idzie, osoba A | paczka lok
+rPiatka2 | 21_11 | tor | przybija piątkę i idzie, osoba B | paczka lok
+rPiatka3 | 141_24 | tor | piątka górą i dołem | paczka lok
+rDlon | 18_02 | tor | podchodzi i ściska dłoń, osoba A | paczka lok
+rDlon2 | 19_02 | tor | podchodzi i ściska dłoń, osoba B | paczka lok
+rPomaga | 22_01 | tor | podnosi kogoś z ławki | paczka lok
+rKlucze | 22_22 | tor | rzuca klucze znajomemu | paczka lok
+rKlucze2 | 23_22 | tor | łapie klucze | paczka lok
+rRozgrzewka | 42_01 | tor | rozgrzewka: głowa, barki, ręce | paczka lok od=2 do=14
+rRozgrzewka2 | 83_22 | tor | rozciąga się | paczka lok do=12
+rRozgrzewka3 | 114_10 | tor | rozciąga się przed biegiem | paczka lok do=12
+rStartBieg | 104_06 | tor | rusza truchtem | paczka lok
+rStartBieg2 | 104_53 | tor | rusza biegiem | paczka lok
+rStopBieg | 104_09 | tor | kończy trucht | paczka lok
+rStopBieg2 | 104_56 | tor | kończy bieg | paczka lok
+rStopBieg3 | 16_08 | tor | nagle staje w biegu | paczka lok
+rAutobus | 127_04 | tor | idzie i zrywa się do biegu | paczka lok
+rTrucht2 | 16_45 | chod | trucht, osoba 16 | paczka lok
+rTrucht3 | 35_18 | chod | trucht, osoba 35 | paczka lok
+rIdzie05 | 05_01 | chod | idzie lekko, osoba 5 | paczka lok
+rIdzie07 | 07_02 | chod | idzie, osoba 7 | paczka lok
+rIdzie08 | 08_01 | chod | idzie sprężyście, osoba 8 | paczka lok
+rIdzie12 | 12_01 | chod | idzie, osoba 12 | paczka lok
+rIdzie26 | 26_01 | chod | idzie, osoba 26 | paczka lok
+rIdzie29 | 29_01 | chod | idzie, osoba 29 | paczka lok
+rIdzie32 | 32_01 | chod | idzie, osoba 32 | paczka lok
+rIdzie37 | 37_01 | chod | idzie wolno, osoba 37 | paczka lok
+rIdzie45 | 45_01 | chod | idzie, osoba 45 | paczka lok
+rIdzie49 | 49_01 | chod | idzie, osoba 49 | paczka lok
+rIdzie91 | 91_02 | chod | idzie, osoba 91 | paczka lok
+rIdzie91s | 91_13 | chod | idzie smutno | paczka lok
+rIdzie91d | 91_30 | chod | idzie, kołysze biodrami | paczka lok
+rIdzie105 | 105_22 | chod | idzie szybko i swobodnie | paczka lok
+rIdzie105n | 105_20 | chod | idzie nieśmiało | paczka lok
+rIdzie105k | 105_16 | chod | utyka | paczka lok
+rIdzie136 | 136_21 | chod | idzie zwyczajnie, osoba 136 | paczka lok
+rWalizka | 70_02 | chod | niesie walizkę | paczka lok
+rWalizka2 | 70_05 | chod | niesie ciężką walizkę | paczka lok
+rgDroga | 14_25 | gest | pokazuje drogę ręką | paczka lok od=2 do=6
+rgMacha | 13_28 | gest | macha i wskazuje | paczka lok od=2 do=7
+rgGlowa | 42_01 | gest | rozluźnia kark i barki | paczka lok do=5
+rgCzeka | 137_15 | gest | niecierpliwi się | paczka lok od=1 do=5

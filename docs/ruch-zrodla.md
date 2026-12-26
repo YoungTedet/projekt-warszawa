@@ -92,3 +92,9 @@ Partia 2: razem 119 klipów (60 postojów, 19 siedzących, 17 jednorazowych, 17 
 ## Palce
 
 `node scripts/palce-dane.mjs` robi `public/ruchy/palce.bin` i `src/people/palce-spis.js`. 88 klipów z paczek Rohra ma prawdziwy ruch palców z nagrania (`scripts/palce-bvh.mjs`), 163 bez kości palców dostają ruch policzony z ruchu ręki. Silnik jest w `src/people/palce.js`: stan na osobę, pozy przy trzymanych rzeczach (`POZY`), zginanie w shaderze setki (`wepnijPalce`) i na kościach jedenastki (`palceJedenastki` w `jedenastka/dlonie.js`). Po zmianie `klipy.bin` lub `zycie.bin` uruchom generator i `npm run test:palce`.
+
+## Paczka: `public/ruchy/paczka.bin`, `src/people/paczka-spis.js`
+
+66 klipów z bazy CMU (mocap.cs.cmu.edu), wybranych ze spisu paczki „Free Character Animations” RancidMilk (rancidmilk.itch.io), którą Tadeusz pobrał 26.12.2026. Paczka to te same nagrania CMU przeniesione na inny szkielet, bez palców, więc klipy liczymy z oryginalnych plików BVH o tych samych numerach (`src` w spisie), a paczki nie trzymamy w repo. CMU: „may be copied, modified, or redistributed without permission”; nie wolno sprzedawać samych danych ruchu, także przerobionych. RancidMilk ma tę samą zasadę i prosi, by przekazywać ją dalej. Podziękowanie, o które prosi CMU: „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.”
+
+Klipy rodzaju `tor` mają drogę osobno: `tor` to trójki na klatkę [do przodu, w prawo, obrót w lewo] w cm i setnych radiana od początku klipu. Postać ustawiona w (x0, z0) z kierunkiem a stoi w klatce i w x = x0 + cos a · p − sin a · b, z = z0 + sin a · p + cos a · b (pomnożone przez wzrost), a jej kierunek to a − obrót. Budowanie: `node scripts/ruch.mjs buduj <id…>`, potem `node scripts/ruch.mjs paczka`.
