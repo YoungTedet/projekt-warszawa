@@ -7,6 +7,7 @@ import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { wallMaterial } from './surface.js';
 import { worldUniforms } from './shared.js';
+import { POST, postMaterial, postLod, postLean } from './slupki.js';
 import { readyMaterial, readyModel, readyWall, readyLod } from './gotowe.js';
 
 // Latarnia uliczna: czarny maszt 10,5 m z krótkim wysięgnikiem i płaską oprawą LED.
@@ -23,7 +24,7 @@ const PROPS = {
   [PROP.BENCH]: mergeGeometries([...[-0.2, -0.067, 0.067, 0.2].map((z) => paint(box(1, 0.042, 0.115, 0, 0.43, z), ...WOOD)), ...[-0.4, 0.4].flatMap((x) => [paint(box(0.03, 0.40, 0.05, x, 0.2, 0.19), ...IRON), paint(box(0.03, 0.40, 0.05, x, 0.2, -0.19), ...IRON), paint(box(0.03, 0.035, 0.46, x, 0.395, 0), ...IRON), paint(box(0.034, 0.03, 0.5, x, 0.015, 0), ...IRON)])]),
   [PROP.LEDGE]: mergeGeometries([paint(box(1, 0.40, 0.68, 0, 0.2, 0), ...STONE), paint(box(1, 0.025, 0.7, 0, 0.4075, 0), 0.48, 0.47, 0.46), ...[-0.34, 0.34].map((z) => paint(box(1, 0.035, 0.03, 0, 0.405, z), 0.75, 0.68, 0.45))]),
   [PROP.RAIL]: mergeGeometries([paint(box(1, 0.06, 0.06, 0, 0.37, 0), 0.72, 0.16, 0.1), ...[-0.46, 0, 0.46].map((x) => paint(box(0.008, 0.37, 0.05, x, 0.185, 0), 0.3, 0.3, 0.32)), ...[-0.46, 0, 0.46].map((x) => paint(box(0.03, 0.012, 0.3, x, 0.006, 0), 0.3, 0.3, 0.32))]),
-  [PROP.BOLLARD]: mergeGeometries([paint(cyl(0.04, 0.055, 0.86, 8, 0, 0.43, 0), 0.05, 0.052, 0.055), paint(cyl(0.062, 0.062, 0.04, 8, 0, 0.7, 0), 0.05, 0.052, 0.055), paint(cyl(0.075, 0.085, 0.1, 8, 0, 0.05, 0), 0.05, 0.052, 0.055), paint(new THREE.SphereGeometry(0.075, 8, 6).translate(0, 0.92, 0), 0.82, 0.58, 0.08)]),
+  [PROP.BOLLARD]: POST.near,
   [PROP.COLUMN]: mergeGeometries([paint(cyl(0.62, 0.66, 0.35, 20, 0, 0.175, 0), 0.25, 0.27, 0.26), paint(cyl(0.58, 0.58, 2.5, 20, 0, 1.6, 0), 0.9), paint(cyl(0.72, 0.64, 0.22, 20, 0, 2.95, 0), 0.14, 0.2, 0.17), paint(cyl(0.05, 0.66, 0.42, 20, 0, 3.27, 0), 0.14, 0.2, 0.17)]),
   [PROP.SHELTER]: mergeGeometries([ // tył w osi x, dach w stronę +z; szyby osobno (GLASS), plakaty i rozkład w street.js
     ...[-2, -0.67, 0.67, 2].map((x) => paint(box(0.06, 2.42, 0.06, x, 1.21, 0), ...FRAME)), ...[-2, 0.67].map((x) => paint(box(0.05, 0.05, 1.5, x, 2.40, 0.7), ...FRAME)), ...[0.32, 2.05].map((y) => paint(box(4, 0.045, 0.045, 0, y, 0), ...FRAME)),
@@ -147,9 +148,10 @@ export function buildFurniture(tile) {
       continue;
     }
     if (type === PROP.CAFE) { const m = instances(TABLE.near, readyMaterial, list, true); m.userData.lod = readyLod(TABLE, 40, 380); out.push(m); }
+    if (type === PROP.BOLLARD) { const m = instances(POST.near, postMaterial, list, true, (p) => { const [a, b] = postLean(p[0], p[1]); o.rotation.set(a, -p[2], b); }); m.userData.lod = postLod(); out.push(m); continue; }
     const poster = type === PROP.COLUMN || type === PROP.BILLBOARD || type === PROP.CAFE, solid = type === PROP.BENCH || type === PROP.LEDGE || type === PROP.RAIL || type === PROP.LOCKER || type === PROP.KIOSK || type === PROP.BILLBOARD, lit = type === PROP.SHELTER || type === PROP.KIOSK;
     const m = instances(PROPS[type], lit ? lampMaterial : propMaterial, list, true, (p, i, mesh) => { o.scale.set(solid || type === PROP.BIN ? p[3] : 1, 1, type === PROP.BIN ? p[3] : 1); if (poster) mesh.setColorAt(i, type === PROP.CAFE ? CLOTH[Math.abs(Math.round((p[0] + p[1]) / 12)) % CLOTH.length] : POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]); });
-    m.userData.lod = { at: { [PROP.BOLLARD]: 170, [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320, [PROP.CAFE]: 380 }[type] ?? 700, near: PROPS[type], far: null }; if (type === PROP.SHELTER) { m.geometry = STOP.near; m.userData.lod = readyLod(STOP, 70, 700); } out.push(m);
+    m.userData.lod = { at: { [PROP.RACK]: 200, [PROP.BIN]: 260, [PROP.BENCH]: 320, [PROP.CAFE]: 380 }[type] ?? 700, near: PROPS[type], far: null }; if (type === PROP.SHELTER) { m.geometry = STOP.near; m.userData.lod = readyLod(STOP, 70, 700); } out.push(m);
   }
   if (cars.length) parkCars(cars, tile.trees); // rysuje je wspólne stado z poziomami szczegółów
   return out;
