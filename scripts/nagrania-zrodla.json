@@ -299,6 +299,48 @@
    "a": "aleknowak.net (radio aporee)",
    "l": "PD",
    "u": "https://archive.org/details/aporee_68329_79118"
+  },
+  "Warszawa perony": {
+   "t": "Warsaw Central, Railway platforms (99 BI)",
+   "a": "Piotrek Zyla",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_54386_62209"
+  },
+  "Warszawa korytarze": {
+   "t": "Railway station hallways, Warszawa (98 BI)",
+   "a": "Piotrek Zyla",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_54385_62208"
+  },
+  "Krakowskie Przedmieście": {
+   "t": "Krakowskie Przedmieście, Evening traffic and church bells ringing",
+   "a": "Karol Walkowski",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_39783_45461"
+  },
+  "Warszawa komunikacja": {
+   "t": "Warsaw, Public Transport",
+   "a": "damir.kustic (radio aporee)",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_13074_15304"
+  },
+  "Pałac fontanna": {
+   "t": "Fontanna Pałac Kultury i Nauki (a), Warszawa",
+   "a": "Anton Mobin",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_19352_22475"
+  },
+  "Ogród Saski": {
+   "t": "A grove in the Saxon Garden, Warszawa",
+   "a": "sanefungus",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_56814_64983"
+  },
+  "Warszawa noc": {
+   "t": "Warsaw, night traffic ambience",
+   "a": "alas23/sala",
+   "l": "PD",
+   "u": "https://archive.org/details/aporee_70173_81771"
   }
  },
  "dzwieki": {
