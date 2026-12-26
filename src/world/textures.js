@@ -20,7 +20,6 @@ export const texUniforms = { tMat: { value: empty }, uTexIn: { value: 0 }, uTex:
 export const TEX_GLSL = `
   uniform highp sampler2DArray tMat; uniform float uTexIn, uTex;
   const float TEX_M[${LAYERS.length}] = float[${LAYERS.length}](${LAYERS.map((l) => (1 / l[1]).toFixed(5)).join(', ')});
-  const vec3 TEX_A[${LAYERS.length}] = vec3[${LAYERS.length}](${LAYERS.map(([k]) => `vec3(${(BARWY[k]?.[0] ?? [1, 1, 1]).map((v) => v.toFixed(3)).join(', ')})`).join(', ')}), TEX_B[${LAYERS.length}] = vec3[${LAYERS.length}](${LAYERS.map(([k]) => `vec3(${(BARWY[k]?.[1] ?? [1, 1, 1]).map((v) => v.toFixed(3)).join(', ')})`).join(', ')});
   float texOn(){ return uTexIn * min(uTex, 1.); }
   // p: metry na powierzchni, dx i dy: ich pochodne ekranowe policzone poza rozgałęzieniami. Wynik: x mnożnik jasności, yz nachylenie wzdłuż osi p, w czwarty kanał.
   vec4 texUnpack(vec4 t){ return vec4(t.r * 2., (t.gb * 2. - 1.) * vec2(1., -1.), t.a); }
@@ -29,10 +28,15 @@ export const TEX_GLSL = `
     float m = TEX_M[layer]; vec2 h = vec2(nHash(id + 3.1), nHash(id + 17.7)), s = step(0.5, fract(h * 7.)) * 2. - 1.;
     vec4 t = texUnpack(textureGrad(tMat, vec3(p * m * s + h * 7., float(layer)), dx * m * s, dy * m * s)); t.yz *= s; return t; }
   // Powierzchnia ciągła: dwa kafle o losowych przesunięciach, zmieniane wolnym szumem, zacierają powtarzanie.
-  vec4 texWide(int layer, vec2 p, vec2 dx, vec2 dy){
-    float m = TEX_M[layer], k = nVal(p * m * 0.55 + float(layer) * 9.) * 9., i = floor(k), f = k - i; dx *= m; dy *= m; vec2 a = vec2(nHash(vec2(i, 3.)), nHash(vec2(i, 7.))) * 9., b = vec2(nHash(vec2(i + 1., 3.)), nHash(vec2(i + 1., 7.))) * 9.;
+  // m podany wprost, bo odczyt TEX_M zmiennym numerem kopiuje na karcie całą tablicę przy każdym pikselu.
+  vec4 texWideM(int layer, float m, vec2 p, vec2 dx, vec2 dy){
+    float k = nVal(p * m * 0.55 + float(layer) * 9.) * 9., i = floor(k), f = k - i; dx *= m; dy *= m; vec2 a = vec2(nHash(vec2(i, 3.)), nHash(vec2(i, 7.))) * 9., b = vec2(nHash(vec2(i + 1., 3.)), nHash(vec2(i + 1., 7.))) * 9.;
     f = smoothstep(0.30, 0.70, f); if (f <= 0.) return texUnpack(textureGrad(tMat, vec3(p * m + a, float(layer)), dx, dy)); if (f >= 1.) return texUnpack(textureGrad(tMat, vec3(p * m + b, float(layer)), dx, dy));
-    return texUnpack(mix(textureGrad(tMat, vec3(p * m + a, float(layer)), dx, dy), textureGrad(tMat, vec3(p * m + b, float(layer)), dx, dy), f)); }`;
+    return texUnpack(mix(textureGrad(tMat, vec3(p * m + a, float(layer)), dx, dy), textureGrad(tMat, vec3(p * m + b, float(layer)), dx, dy), f)); }
+  vec4 texWide(int layer, vec2 p, vec2 dx, vec2 dy){ return texWideM(layer, TEX_M[layer], p, dx, dy); }`;
+// Stałe jednego materiału do wpisania w shader: numer warstwy, odwrotność boku kafla i dwa skrajne odcienie.
+export const texOf = (k, scale = 1) => ({ layer: TEX[k], m: (scale / LAYERS[TEX[k]][1]).toFixed(5), a: tone(BARWY[k]?.[0]), b: tone(BARWY[k]?.[1]) });
+const tone = (c = [1, 1, 1]) => `vec3(${c.map((v) => v.toFixed(3)).join(', ')})`;
 
 let tex = null, aniso = 8;
 export const textures = {
