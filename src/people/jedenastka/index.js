@@ -6,9 +6,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { designs, loadDesign, outfit, applyOutfit, cityMaterials } from './warszawa.js';
 import { scal } from './scal.js';
+import { palceJedenastki } from './dlonie.js';
 import { compile } from '../../world/shaders.js';
 import { worldUniforms } from '../../world/shared.js';
 
+const P = new THREE.Quaternion(), R = new THREE.Quaternion(), D = new THREE.Quaternion(), I = new THREE.Quaternion(), M = new THREE.Matrix4(), E = new THREE.Euler();
 const tau = Math.PI * 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const STARSI = new Set(['H07', 'H03', 'G01', 'G02']), ROWER = 'D14';
 const WIDAC = 40, DALEKO = 80; // m: dalej niż WIDAC idzie zwykła sylwetka, a za DALEKO pieszy traci postać
@@ -72,14 +74,20 @@ export class Jedenastka {
   take(a, d, V) {
     const e = this.map.get(a); if (!e || e.now < 0) return false; const { A, root } = e.lvl[e.now], x = V ? V[0] : a.x, z = V ? V[1] : a.z, dt = Math.min(0.1, worldUniforms.uTime.value - (e.t0 ?? 0)); e.t0 = worldUniforms.uTime.value;
     root.position.set(x, a.y, z); root.rotation.y = Math.PI / 2 - a.ang; if (a.b) { root.rotation.order = 'YXZ'; root.rotation.z = a.lean ?? 0; }
-    const v = Math.max(0, ((x - e.px) * Math.cos(a.ang) + (z - e.pz) * Math.sin(a.ang))); e.px = x; e.pz = z; if (d > 22 && (this.tick + a.row) % 2) { e.f += v < 1 ? v / this.miara(e, v, dt) : 0; return true; }
+    const v = Math.max(0, ((x - e.px) * Math.cos(a.ang) + (z - e.pz) * Math.sin(a.ang))); e.px = x; e.pz = z; if (d > 34 && (this.tick + a.row) % 2) { e.f += v < 1 ? v / this.miara(e, v, dt) : 0; return true; }
     if (a.b) { A.sample((((a.b.crank / tau) % 1) + 1) % 1 * this.obrot(A), 'cycle'); return true; }
-    if (v < 1) e.f += v / this.miara(e, v, dt); const T = e.krok.T, ph = (((e.f % 1) + 1) % 1) * T, stoi = clamp((a.gait ?? 0) - 1, 0, 1); e.w += clamp((stoi ? 0 : 1) - e.w, -dt * 4, dt * 4);
+    if (v < 1) e.f += v / this.miara(e, v, dt); const T = e.krok.T, ph = e.f * T /* bez zawijania: mruganie i ruch oczu liczą się z tego samego czasu, a klip zawija się sam */, stoi = clamp((a.gait ?? 0) - 1, 0, 1); e.w += clamp((stoi ? 0 : 1) - e.w, -dt * 4, dt * 4);
     if (e.w >= 1) A.sample(ph, 'walk'); else if (e.w <= 0) A.sample(this.t + e.f, 'idle'); else { // przejście między krokiem a postojem
       A.sample(this.t + e.f, 'idle'); const B = A.skeleton.bones; this.Q ??= Array.from({ length: 80 }, () => new THREE.Quaternion()); this.H ??= new THREE.Vector3(); let H = null; B.forEach((b, i) => { this.Q[i].copy(b.quaternion); if (b.name === 'Hips') { H = b; this.H.copy(b.position); } });
       A.sample(ph, 'walk'); const k = 1 - e.w * e.w * (3 - 2 * e.w); B.forEach((b, i) => b.quaternion.slerp(this.Q[i], k)); H?.position.lerp(this.H, k); root.updateMatrixWorld(true);
     }
-    return true;
+    if (d < 25) palceJedenastki(A, a); this.glowa(e, A, a); return true;
+  }
+  // Głowa i tułów idą za wzrokiem tak samo jak u reszty ludzi (`turn`, `nod`, `twist` z crowd.js). Obrót jest liczony wokół osi świata postaci, więc nie zależy od ustawienia kości w siatce.
+  glowa(e, A, a) {
+    const turn = a.turn ?? 0, nod = a.nod ?? 0, twist = a.twist ?? 0; if (Math.abs(turn) + Math.abs(nod) + Math.abs(twist) < 0.004) return; const K = (e.kosci ??= new Map()), B = K.get(A) ?? K.set(A, Object.fromEntries(['Spine2', 'Neck', 'Head'].map((n) => [n, A.skeleton.bones.find((b) => b.name === n)]))).get(A), { root } = A;
+    const obroc = (b, y, x) => { if (!b) return; b.updateWorldMatrix(true, false); P.setFromRotationMatrix(M.extractRotation(b.parent.matrixWorld)); R.copy(root.quaternion).multiply(D.setFromEuler(E.set(x, y, 0, 'YXZ'))).multiply(I.copy(root.quaternion).invert()); b.quaternion.premultiply(I.copy(P).invert().multiply(R).multiply(P)); };
+    obroc(B.Spine2, twist, 0); obroc(B.Neck, (turn - twist) * 0.4, -nod * 0.4); obroc(B.Head, (turn - twist) * 0.6, -nod * 0.6); (B.Spine2 ?? B.Neck).updateWorldMatrix(false, true);
   }
   // Przy wolnym marszu krok się skraca, a nie tylko zwalnia.
   miara(e, v, dt) { const k = e.krok; if (!k) return 1.2; const r = dt > 0 ? v / dt / (k.S / k.T) : 1; return k.S * clamp(Math.sqrt(r), 0.72, 1.12); }

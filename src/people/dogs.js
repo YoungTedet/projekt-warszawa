@@ -36,7 +36,7 @@ export class Dogs {
   drop(d) { // pojawia się przy nodze pana
     const h = d.host, c = Math.cos(h.ang), s = Math.sin(h.ang); if (d.home) { const a = hash(d.seed, 80) * 6.28, r = d.home[2] * 0.5; for (let k = 0; k < 12; k++) { const x = d.home[0] + Math.cos(a + k) * r, z = d.home[1] + Math.sin(a + k) * r; if (this.free(h, x, z, 0.3)) { d.x = x; d.z = z; break; } } }
     else for (const [u, v] of [[0.2, 0.62], [0.2, -0.62], [0.85, 0], [-0.75, 0], [0.7, 0.4], [-0.6, 0.4], [0, 0.45]]) { const x = h.x + u * c - v * s, z = h.z + u * s + v * c; d.x = x; d.z = z; d.side = v < 0 ? -1 : 1; if (this.fits(d, x, z, h.ang) && !this.snag(h, h.x, h.z, x, z)) break; }
-    d.ang = h.ang; d.y = this.floor(h, d.x, d.z); d.v = h.v; d.turn = 0; d.act = d.want = 'go'; d.t = 1 + hash(d.seed, 81) * 3; d.live = true; d.tight = d.wait = d.near = d.stuck = 0; d.rig = null; d.mid = null; d.u = 0.3; d.w = 0.6 * d.side; d.loose = !!d.home; h.heel = 1;
+    d.ang = h.ang; d.y = this.floor(h, d.x, d.z); d.v = h.v; d.turn = 0; d.act = d.want = 'go'; d.t = 1 + hash(d.seed, 81) * 3; d.live = true; d.tight = d.wait = d.near = d.stuck = 0; d.rig = null; d.mid = null; d.u = 0.3; d.w = (0.6 + d.size.half * 0.6) * d.side; d.loose = !!d.home; h.heel = 1;
   }
   update(dt) {
     const P = this.W.sim.player, W = this.W; this.tick = (this.tick || 0) + 1;
@@ -63,7 +63,7 @@ export class Dogs {
     }
     if (['sit', 'lie', 'stand'].includes(d.want)) { d.want = 'go'; d.t = 2; }
     if (d.want === 'mark' && d.wait < 0) { d.want = 'go'; d.t = 4 + rnd() * 5; } if (d.want === 'sniff') { if (d.t < 0 || d.tight > (d.post ? 2.6 : 1.4)) { d.want = 'go'; d.t = 3 + rnd() * 5; d.u = 0.2; } return; }
-    if (d.want === 'go' && d.t < 0) { const q = rnd(); d.t = 2.5 + rnd() * 6; if (q < 0.42 && this.scent(d, h, 0.8 * d.long + 0.5)) { d.want = 'sniff'; d.t = 7; d.wait = d.post ? 2.2 + rnd() * 2.6 : 1 + rnd() * 1.8; return; } d.u = q < 0.7 ? 0.55 + rnd() * 0.65 * d.long : q < 0.85 ? rnd() * 0.4 : -0.35 - rnd() * 0.45 * d.long; if (rnd() < 0.2) d.side = rnd() < 0.75 ? 1 : -1; d.w = d.side * (0.55 + rnd() * 0.4); }
+    if (d.want === 'go' && d.t < 0) { const q = rnd(); d.t = 2.5 + rnd() * 6; if (q < 0.42 && this.scent(d, h, 0.8 * d.long + 0.5)) { d.want = 'sniff'; d.t = 7; d.wait = d.post ? 2.2 + rnd() * 2.6 : 1 + rnd() * 1.8; return; } d.u = q < 0.7 ? 0.55 + rnd() * 0.65 * d.long : q < 0.85 ? rnd() * 0.4 : -0.35 - rnd() * 0.45 * d.long; if (rnd() < 0.2) d.side = rnd() < 0.75 ? 1 : -1; d.w = d.side * (0.58 + d.size.half * 0.6 + rnd() * 0.4); }
   }
   // Zapach: słupek albo drzewo przed panem, a jeśli go nie ma, kawałek chodnika z boku.
   scent(d, h, R) {

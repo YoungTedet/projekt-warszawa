@@ -15,6 +15,7 @@ export const NIESIE = {
   straps: { c: 'wPlecak', faza: true, stale: L | R }, tourist: { c: 'wPlecak', faza: true, stale: R }, pocketOne: { c: 'sPocket', faza: true, stale: L },
   zaPrawa: { c: 'wReka', faza: true, lustro: true, stale: R }, zaLewa: { c: 'wReka', faza: true, stale: L }, zaDziecko: { c: 'hands', faza: true, stale: R }, // para za ręce; dorosły z dzieckiem
 };
+const PISZE = [0.73, 0.62]; // część nagrania `aText` z telefonem przed sobą (początek, długość; przechodzi przez koniec pętli), odtwarzana tam i z powrotem
 const SAM = { aText: ['walkPhone', true], aDrink: ['walkCup', true] };
 
 // Gesty: część nagrania [od, do], które ręce (gdy jedna, gest można odbić na drugą), waga, kto. Czas to czas nagrania. Klipy `g…` zaczynają się i kończą z opuszczonymi rękami.
@@ -23,15 +24,17 @@ export const GESTY = [
   g('gKark', R, 0.8), g('gKark2', R, 0.8), g('gTwarz', R, 1), g('gTwarz2', R, 1), g('gBroda', L, 0.8), g('gWlosy', R, 1, (a) => a.woman), g('gWlosy2', L | R, 0.6, (a) => a.woman), g('gCzapka', L | R, 2, ma('cap', 'hat')),
   g('gZiewa', G | R, 0.6), g('gKaszel', G | R, 0.7), g('gPrzeciaga', L | R, 0.3), g('gKieszen', L | R, 1.4, (a) => !ma('skirt', 'dress')(a)), g('gZegarek', G | L, 1.1), g('gOkulary', R, 1.8, ma('glasses', 'sun'), { bezLustra: true }),
   g('gSzelki', L | R, 2.2, ma('backpack')), g('gTorba', G | L | R, 2, ma('cross', 'tote')), g('gMacha', R, 0.12), g('gMacha2', R, 0.12), g('gMacha3', L, 0.12), g('nPalm', G | L | R, 0.5),
+  g('zgMacha', G | R, 0.12), g('zgMacha2', G | R, 0.15), g('zgZiewa', G | L | R, 0.25), g('zgRamiona', G | L | R, 0.2), // `zg…` to gesty nagrane u jednego aktora, gęściej niż `g…`
   g('rLook', G, 1.2), g('aLook1', G, 0.9), g('aLook2', G, 0.8, null, { do: 0.7 }), g('rYawnW', G | R, 0.4, (a) => a.woman, { od: 0.15, do: 0.88 }),
 ];
-// Mowa w marszu, w słuchawkę lewą ręką (`TEL`) i to, co robi ten, kto słucha.
+// Mowa w marszu, w słuchawkę wolną ręką (`TEL`) i to, co robi ten, kto słucha. Bez gestów z ręką długo wyprostowaną w bok: w ruchu wyglądały jak drogowskaz i trafiały w osobę obok.
 export const MOWA = [
-  ...['gMowiP', 'gMowiP2', 'gMowiS'].map((c) => g(c, R, 1)), ...['gMowiL', 'gMowiL2', 'gMowiL3', 'gMowiL4', 'gMowiL5'].map((c) => g(c, L, 1)), ...['gMowiPL', 'gMowiPL2', 'gMowiS2'].map((c) => g(c, L | R, 1.2)),
-  g('gRamiona', L | R, 0.5), g('gPokazuje', L, 0.4), g('gPokazuje2', L, 0.4), g('gSmiech2', G | R, 0.3), ...[['aTalk1', 0.5, 0.8, L], ['aTalk2', 0.62, 0.87, L], ['aTalk3', 0.26, 0.54, L], ['aTalk4', 0.29, 0.59, R], ['aTalk6', 0.2, 0.44, R]].map(([c, od, k, m]) => g(c, m, 0.6, null, { od, do: k })),
+  ...['gMowiP', 'gMowiP2', 'gMowiS'].map((c) => g(c, R, 1)), g('gMowiL2', L, 1), g('gMowiL3', L, 1), g('gMowiL4', L, 0.3), ...['gMowiPL', 'gMowiPL2', 'gMowiS2'].map((c) => g(c, L | R, 1.2)),
+  g('zgMowi8', G | L, 0.9), g('zgMowi9', G | L, 1.6), g('zgMowi11', G | L | R, 1.8), g('zgMowi12', G | L | R, 0.8), g('zgMowi4', G | L | R, 0.35), g('zgMowi6', G | L | R, 0.35), g('zgMowi3', G | L | R, 0.25),
+  g('gRamiona', L | R, 0.3), g('zgRamiona', G | L | R, 0.5), g('gPokazuje', L, 0.2), g('gPokazuje2', L, 0.1), g('gSmiech2', G, 0.4), ...[['aTalk4', 0.29, 0.59], ['aTalk6', 0.2, 0.44]].map(([c, od, k]) => g(c, R, 0.8, null, { od, do: k })),
 ];
-export const TEL = [g('gTelL', L, 2), ...['gMowiL', 'gMowiL2', 'gMowiL3', 'gMowiL4', 'gMowiL5'].map((c) => g(c, L, 1)), g('gPokazuje2', L, 0.3), g('gKieszen', L, 0.3)];
-export const SLUCHA = [g('gTak', G, 1), g('gTak2', G, 1), g('gSmiech2', G, 0.4), g('gTwarz', R, 0.3), g('gBroda', L, 0.3)];
+export const TEL = [g('gTelL', L, 1.5), g('zgMowi9', L, 1.6), g('zgMowi8', L, 0.7), g('zgMowi11', L, 1.2), g('gMowiL2', L, 1), g('gMowiL3', L, 1), g('gMowiPL', L, 0.8), g('gMowiPL2', L, 0.6), g('gMowiS2', L, 1), g('gMowiP2', R, 0.6), g('gMowiS', R, 1), g('gKieszen', L, 0.3)];
+export const SLUCHA = [g('zgMowi10', G, 1.6), g('gTak', G, 1), g('gTak2', G, 1), g('gSmiech2', G, 0.4), g('gTwarz', R, 0.3), g('gBroda', L, 0.3)];
 const los = (l) => { let q = Math.random() * l.reduce((s, g) => s + (g.waga ?? 1), 0); for (const g of l) if ((q -= g.waga ?? 1) < 0) return g; return l[0]; };
 
 // Wolne ręce idącego: bez tej, która coś trzyma, prowadzi psa, wózek lub walizkę albo jest podana drugiej osobie.
@@ -56,15 +59,15 @@ export function gestykuluj(a, dt, now, d, { ruch = true, mowi = false, slucha = 
     if (faza) T.row = wiersz(c, a.f + (lustro ? 0.5 : 0)); else if (c === 'aDrink') { // trzyma kubek przed sobą, a co kilkanaście sekund pije
       a.lyk ??= now + 3 + Math.random() * 14; const u = now - a.lyk; if (u > 3.2) a.lyk = now + 9 + Math.random() * 20; a.pije = u > 0;
       const cel = u > 0 ? 0.8 : 0.46 + 0.09 * Math.sin(now * 0.4 + a.shift * 9), v = (dt * 1.2) / CLIPS.aDrink.dur; a.kubek ??= cel; a.kubek += clamp(cel - a.kubek, -v, v); T.row = wiersz('aDrink', a.kubek);
-    } else T.row = wiersz(c, now / CLIPS[c].dur + a.shift);
+    } else if (c === 'aText') { const q = (now / (CLIPS.aText.dur * PISZE[1]) + a.shift * 7) % 2; T.row = wiersz(c, PISZE[0] + PISZE[1] * (q > 1 ? 2 - q : q)); } else T.row = wiersz(c, now / CLIPS[c].dur + a.shift);
     if (N.gest) { a.mowa ??= { on: true, t: 0 }; const M = a.mowa; if ((M.t -= dt) < 0) { M.on = !M.on; M.t = (M.on ? 4 : 2) + Math.random() * 5; } T.w = clamp(T.w + (M.on && (wolne(a) & N.gest) === N.gest && ruch ? dt : -dt) * 2) * chod; } else T.w = 0;
     return;
   }
   T.stale = 0; const P = a.gra; if (P) { // gest w toku
-    P.t += dt; const K = P.D, konczy = !ruch || a.gait > 1.05 || P.stop; if (konczy) { P.stop = true; } T.w = clamp(P.stop ? T.w - dt * 3 : Math.min(P.t / P.na, (K - P.t) / P.na)); T.row = wiersz(P.g.c, P.g.od + (Math.min(P.t, K) / K) * (P.g.do - P.g.od) * 0.999); if (P.t >= K || (P.stop && T.w <= 0)) { a.gra = null; T.w = 0; a.gestAt = now + (P.mowa ? 0.2 + Math.random() * 1.5 : 7 + Math.random() * 16); } return;
+    P.t += dt; const K = P.D, konczy = !ruch || (a.gait > 1.05 && a.gait < 1.9 && !P.stoi) || (P.stoi && a.gait < 1.9) || P.stop; if (konczy) { P.stop = true; } T.w = Math.min(P.stop ? Math.max(0, T.w - dt * 3) : clamp(Math.min(P.t / P.na, (K - P.t) / P.na)) * P.moc, 1); T.row = wiersz(P.g.c, P.g.od + (Math.min(P.t, K) / K) * (P.g.do - P.g.od) * 0.999); if (P.t >= K || (P.stop && T.w <= 0)) { a.gra = null; T.w = 0; a.gestAt = now + (P.mowa ? 0.2 + Math.random() * 1.5 : 7 + Math.random() * 16); } return;
   }
-  if (!ruch || d > ZASIEG || a.gait > 0.95 || a.zm) { T.w = 0; return; } a.gestAt ??= now + Math.random() * 16; if (mowi && !a.mowil) a.gestAt = Math.min(a.gestAt, now + 0.2); a.mowil = mowi; const telefon = a.clip === 'wTelefon'; if (now < a.gestAt) return;
-  const q = dobierz(a, telefon ? TEL : mowi ? MOWA : slucha ? SLUCHA : GESTY); if (!q) { a.gestAt = now + 6; return; } const D = CLIPS[q.g.c].dur * (q.g.do - q.g.od); a.gra = { g: q.g, t: 0, D, na: Math.min(q.g.c[0] === 'g' ? 0.3 : 0.55, D * 0.3), mowa: mowi || telefon }; T.maska = q.maska; T.lustro = q.lustro; T.w = 0; T.row = wiersz(q.g.c, q.g.od);
+  const stoi = a.gait >= 2; if (!ruch || d > ZASIEG || (a.gait > 0.95 && !stoi) || a.zm) { T.w = 0; return; } a.gestAt ??= now + Math.random() * 16; if (mowi && !a.mowil) a.gestAt = Math.min(a.gestAt, now + 0.2); a.mowil = mowi; const telefon = a.clip === 'wTelefon'; if (now < a.gestAt) return;
+  const q = dobierz(a, telefon ? TEL : mowi ? MOWA : slucha ? SLUCHA : GESTY); if (!q) { a.gestAt = now + 6; return; } const D = CLIPS[q.g.c].dur * (q.g.do - q.g.od); a.gra = { g: q.g, stoi, t: 0, D, na: Math.min(q.g.c[0] === 'g' ? 0.3 : 0.55, D * 0.3), mowa: mowi || telefon, moc: mowi || telefon ? 0.78 + Math.random() * 0.22 : 1 }; T.maska = q.maska; T.lustro = q.lustro; T.w = 0; T.row = wiersz(q.g.c, q.g.od);
 }
 // Para w marszu rozmawia także bez dźwięku: raz mówi jedno, raz drugie, z przerwami. Zwraca, kto mówi (0, 1) albo −1.
 export function kolej(P, dt, glos) { if (glos >= 0) { P.kto = glos; P.t = 1; return glos; } if ((P.t -= dt) < 0) { const u = Math.random(); if (P.kto >= 0 && u < 0.35) { P.kto = -1; P.t = 1 + Math.random() * 5; } else { P.kto = P.kto === 0 ? 1 : P.kto === 1 ? 0 : u < 0.67 ? 0 : 1; P.t = 2.5 + Math.random() * 5; } } return P.kto; }

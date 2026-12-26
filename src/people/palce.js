@@ -2,6 +2,8 @@
 // Skąd cel: prawdziwe palce z nagrań albo policzone z ruchu ręki (public/ruchy/palce.bin, scripts/palce-dane.mjs), a przy trzymanych rzeczach pozy z POZY. Palce dochodzą do celu jeden po drugim, od małego do wskazującego.
 // Setka i Miasto-02 mają dłoń z jednej kości, więc zgina ją shader (`wepnijPalce`), jedenastka ma kości palców (`palceJedenastki`).
 import { PALCE_KLIPOW, WIERSZE_PALCE } from './palce-spis.js';
+import { ODBITE, KLIPY_DODATKOW } from './dodatki.js';
+import { SLOT } from './body.js';
 
 // Dwa kształty dłoni (M męska, K damska), od małego palca do kciuka. Osie dłoni: t wzdłuż ramienia (42° od pionu), x do przodu, w od ciała. Palec: nasada, czubek (m), a potem to, co wypala scripts/setka.mjs jako luźną dłoń, w stopniach: do środkowego palca, zgięcie u nasady, zgięcie w połowie.
 export const PALCE = {
@@ -24,21 +26,32 @@ let dane = null; export const wczytajPalce = async (base = import.meta.env?.BASE
 export function ustawDane(b) { if (b.length !== WIERSZE_PALCE * 12) throw new Error('palce.bin z innej wersji niż spis'); dane = b; }
 
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), tmp = new Float32Array(12);
+const KROKI = new Map(KLIPY_DODATKOW.filter((c) => c.pre).map((c) => [c.id, c])); // klipy z dojściem są dłuższe od swoich palców
 // Cel z klipu `c` w fazie `f` (liczona jak w rowOf) do out; `lustro` zamienia dłonie. Zwraca 2 = palce z nagrania, 1 = policzone lub poza, 0 = luźna dłoń.
 function zKlipu(c, f, cykle, out, lustro = false) {
-  const k = dane && PALCE_KLIPOW[c], T = trzyma(c); if (cykle > 1) f /= cykle; f -= Math.floor(f);
+  if (c.endsWith('~')) { c = c.slice(0, -1); lustro = !lustro; } if (ODBITE.has(c)) lustro = !lustro; // klipy wczytane w lustrze (dodatki.js)
+  const k = dane && PALCE_KLIPOW[c], T = trzyma(c); if (cykle > 1) f /= cykle; f -= Math.floor(f); const D = KROKI.get(c); if (D) f = cl((f * D.n - D.pre) / D.zn, 0, 0.9999);
   for (let i = 0; i < 12; i++) out[i] = LUZ[i % 6];
   if (k) { const x = f * k[1], i0 = Math.min(k[1] - 1, Math.floor(x)), u = x - i0, o = (k[0] + i0) * 12; for (let i = 0; i < 12; i++) out[i] = (dane[o + i] + (dane[o + 12 + i] - dane[o + i]) * u) / 200; }
-  if (T && !(k && k[2])) for (const s of [0, 1]) { const q = T[s + 1]; if (q) for (let i = 0; i < 6; i++) out[s * 6 + i] = q[i]; }
-  if (lustro) for (let i = 0; i < 6; i++) { const v = out[i]; out[i] = out[i + 6]; out[i + 6] = v; } return k?.[2] ? 2 : k || T ? 1 : 0;
+  if (lustro) for (let i = 0; i < 6; i++) { const v = out[i]; out[i] = out[i + 6]; out[i + 6] = v; }
+  if (T && !(k && k[2])) for (const s of [0, 1]) { const q = T[s + 1]; if (q) for (let i = 0; i < 6; i++) out[s * 6 + i] = q[i]; } return k?.[2] ? 2 : k || T ? 1 : 0;
 }
 // Ile sekund palec potrzebuje na ok. 2/3 drogi: mały rusza pierwszy, wskazujący ostatni.
 const CZAS = [0.12, 0.15, 0.12, 0.095, 0.07, 0.12], CEL = new Float32Array(12);
 // Raz na klatkę na osobę. `CLIPS` = tabela klipów z human.js; `reka` = [lewa, prawa]: nazwa pozy, która ma pierwszeństwo (rzecz w dłoni); `d` = odległość od gracza, `t` = zegar w sekundach.
-export function palce(a, dt, { CLIPS, NIESIE, d = 0, t = 0, reka = null }) {
+// `wiersze`: czyta klip z wiersza tekstury (rowA, rowB, mix), więc działa też u stojących, siedzących i w przejściach, a nie tylko w chodzie.
+let spis = null; const klip = (CLIPS, w) => { // wiersz tekstury → [nazwa klipu, faza]; wersja krótkim krokiem (`low`) leży zaraz za pełną
+  spis ??= Object.entries(CLIPS).map(([id, c]) => [c.row, id, c.n, c.low || 0]).sort((a, b) => a[0] - b[0]); let lo = 0, hi = spis.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (spis[m][0] <= w) lo = m; else hi = m - 1; }
+  const [r, id, n, low] = spis[lo]; let k = w - 0.5 - r; if (low && k > n + 0.01) k -= low; return [id, cl(k / n, 0, 0.9999)];
+};
+// Co osoba trzyma w prawej dłoni, gdy sam ruch o tym nie mówi.
+const W_DLONI = [['phone', 'telefon'], ['cup', 'kubek'], ['glass', 'kubek'], ['latte', 'kubek'], ['can', 'kubek'], ['ice', 'kubek'], ['vegR', 'uchwyt'], ['ballbag', 'uchwyt'], ['trolley', 'uchwyt']], rzecz = (a) => { const k = a.who?.slots; if (!k) return null; for (const [s, poza] of W_DLONI) if (k.has(SLOT[s])) return POZY[poza]; return null; };
+export function palce(a, dt, { CLIPS, NIESIE, d = 0, t = 0, reka = null, wiersze = false }) {
   if (d > ZASIEG) { a.palce = null; return null; }
-  const S = (a.palce ??= { v: Float32Array.of(...LUZ, ...LUZ), z: ((a.shift ?? a.row ?? 0) * 37.7) % 6.28, nowe: true }), C = CLIPS[a.clip], z = zKlipu(a.clip, a.f ?? 0, C?.cykle ?? 1, CEL), chod = C?.stride > 0 && !a.sit, G = a.gest;
+  const S = (a.palce ??= { v: Float32Array.of(...LUZ, ...LUZ), z: ((a.shift ?? a.row ?? 0) * 37.7) % 6.28, nowe: true }), C = CLIPS[a.clip], [idA, fA] = wiersze ? klip(CLIPS, a.rowA) : [a.clip, a.f ?? 0], z = zKlipu(idA, fA, wiersze ? 1 : C?.cykle ?? 1, CEL), chod = C?.stride > 0 && !a.sit, G = a.gest;
   const naloz = (id, waga, L, P) => { if (waga < 0.01 || !(L || P) || !CLIPS[id]) return; const c = CLIPS[id]; zKlipu(id, (G.row - c.row - 0.5) / c.n, 1, tmp, G.lustro); for (let i = 0; i < 12; i++) if (i < 6 ? L : P) CEL[i] += (tmp[i] - CEL[i]) * waga; };
+  if (wiersze && a.mix > 0.02) { const [idB, fB] = klip(CLIPS, a.rowB); if (idB !== idA) { zKlipu(idB, fB, 1, tmp); for (let i = 0; i < 12; i++) CEL[i] += (tmp[i] - CEL[i]) * a.mix; } }
+  if (wiersze && z < 2) { const q = rzecz(a), T = trzyma(idA); if (q && !T?.[2]) for (let i = 0; i < 6; i++) CEL[6 + i] = q[i]; }
   if (G) { const N = NIESIE?.[a.niesie]; if (N) { naloz(N.c, cl(G.stale ?? 0), G.maska & 16, G.maska & 32); if (N.gest) naloz(N.c, cl(G.w ?? 0), G.maska & 2, G.maska & 4); } else if (a.gra) naloz(a.gra.g.c, cl(G.w ?? 0), G.maska & 2, G.maska & 4); }
   if (reka) for (const s of [0, 1]) { const q = POZY[reka[s]]; if (q) for (let i = 0; i < 6; i++) CEL[s * 6 + i] = q[i]; }
   // Życie w dłoni: w marszu palce lekko pracują z ręką, na postoju co chwilę któryś drgnie; w zaciśniętej dłoni prawie wcale.
