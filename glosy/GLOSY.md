@@ -188,3 +188,4 @@ Model `eleven_v4`, te same ustawienia i obróbka co przy 219–488 (cisza ucięt
 | Osoba | Głos | Pliki |
 |---|---|---|
 | telefon/marek | kris | 108 kwestii |
+| telefon/kuba | maciek | 107 kwestii |
