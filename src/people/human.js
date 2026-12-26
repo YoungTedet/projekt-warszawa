@@ -283,18 +283,19 @@ export function humanMesh(woman, lod, mats, capacity) {
 export { SLOT, MAT };
 
 // Cienie kontaktowe: trzy miękkie plamy na osobę (lewa stopa, prawa stopa, tułów) na podłożu. Stopy biorą położenie z kości, więc plama znika, gdy but idzie w górę.
+// Ujemny wzrost w iB.w = nowa postać (setka): ciemniejszy, wyraźniejszy ślad tuż przy podeszwie.
 export function contactMesh(capacity) {
   const g = new THREE.InstancedBufferGeometry(), P = [], I = []; for (let k = 0; k < 3; k++) { for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.push(x, k, z); const o = k * 4; I.push(o, o + 2, o + 1, o, o + 3, o + 2); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const at = (n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
   const t = clipTexture(), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { tBones: { value: t }, uRows: { value: t.image.height }, uCols: { value: t.image.width / ROW } },
-    vertexShader: `attribute vec4 iA, iB; uniform sampler2D tBones; uniform float uRows, uCols; varying vec3 vQ; varying float vK;
+    vertexShader: `attribute vec4 iA, iB; uniform sampler2D tBones; uniform float uRows, uCols; varying vec3 vQ; varying float vK, vN;
       vec4 tx(float x, float row){ float y = row / uRows, q = floor(y); return textureLod(tBones, vec2((x + 0.5 + q * ${ROW}.) / (${ROW}. * uCols), y - q), 0.); }
-      vec3 at(float b, vec3 p){ vec4 q = vec4(p, 1.); vec3 u = vec3(dot(tx(b * 3., iB.x), q), dot(tx(b * 3. + 1., iB.x), q), dot(tx(b * 3. + 2., iB.x), q)); if (iB.z > 0.004) u = mix(u, vec3(dot(tx(b * 3., iB.y), q), dot(tx(b * 3. + 1., iB.y), q), dot(tx(b * 3. + 2., iB.y), q)), iB.z); return u * iB.w; }
-      void main(){ float k = position.y; vK = k; vec2 q = position.xz; vec3 c, h; vec2 d = vec2(1., 0.), r; float a;
-        if (k < 1.5) { float s = k < 0.5 ? -1. : 1., b = k < 0.5 ? ${BONE.footL}. : ${BONE.footR}.; c = at(b, vec3(-0.045, 0., s * ${F(J.hipZ)})); h = at(b, vec3(0.155, 0., s * ${F(J.hipZ)})); d = h.xz - c.xz; float L = max(length(d), 1e-3); d /= L; float lo = min(c.y, h.y), up = max(c.y, h.y); a = 0.88 * smoothstep(0.10, 0.0, lo) * (1. - 0.45 * smoothstep(0.02, 0.14, up)); c = mix(c, h, up == h.y ? 0.5 - min(up * 2.5, 0.35) : 0.5 + min(up * 2.5, 0.35)); r = vec2(0.10 + L * 0.52, 0.135); }
-        else { c = at(0., vec3(0.04, 0.95, 0.)); a = 0.50 * smoothstep(1.6, 0.5, c.y); r = vec2(0.46, 0.52); }
+      vec3 at(float b, vec3 p){ vec4 q = vec4(p, 1.); vec3 u = vec3(dot(tx(b * 3., iB.x), q), dot(tx(b * 3. + 1., iB.x), q), dot(tx(b * 3. + 2., iB.x), q)); if (iB.z > 0.004) u = mix(u, vec3(dot(tx(b * 3., iB.y), q), dot(tx(b * 3. + 1., iB.y), q), dot(tx(b * 3. + 2., iB.y), q)), iB.z); return u * abs(iB.w); }
+      void main(){ float k = position.y, nowa = step(iB.w, 0.); vK = k; vN = nowa; vec2 q = position.xz; vec3 c, h; vec2 d = vec2(1., 0.), r; float a;
+        if (k < 1.5) { float s = k < 0.5 ? -1. : 1., b = k < 0.5 ? ${BONE.footL}. : ${BONE.footR}.; c = at(b, vec3(-0.045, 0., s * ${F(J.hipZ)})); h = at(b, vec3(0.155, 0., s * ${F(J.hipZ)})); d = h.xz - c.xz; float L = max(length(d), 1e-3); d /= L; float lo = min(c.y, h.y), up = max(c.y, h.y); a = 0.88 * smoothstep(0.10, 0.0, lo) * (1. - 0.45 * smoothstep(0.02, 0.14, up)); c = mix(c, h, up == h.y ? 0.5 - min(up * 2.5, 0.35) : 0.5 + min(up * 2.5, 0.35)); r = vec2(0.10 + L * 0.52, 0.135); if (nowa > .5) { a *= 1.12; r = vec2(0.095 + L * 0.5, 0.115); } }
+        else { c = at(0., vec3(0.04, 0.95, 0.)); a = (0.50 + 0.12 * nowa) * smoothstep(1.6, 0.5, c.y); r = vec2(0.46, 0.52); }
         vec2 o = c.xz + d * q.x * r.x + vec2(-d.y, d.x) * q.y * r.y; float s = sin(iA.w), n = cos(iA.w); vec4 V = viewMatrix * vec4(o.x * n - o.y * s + iA.x, iA.y + 0.006, o.x * s + o.y * n + iA.z, 1.); vQ = vec3(q, a * smoothstep(34., 22., -V.z)); gl_Position = projectionMatrix * V; }`,
-    fragmentShader: `varying vec3 vQ; varying float vK; void main(){ float r = length(vQ.xy); if (r > 1.) discard; float f = 1. - r * r; gl_FragColor = vec4(0., 0., 0., vQ.z * f * (vK > 1.5 ? f : 0.35 + 0.65 * f)); }` });
+    fragmentShader: `varying vec3 vQ; varying float vK, vN; void main(){ float r = length(vQ.xy); if (r > 1.) discard; float f = 1. - r * r; gl_FragColor = vec4(0., 0., 0., vQ.z * (vK > 1.5 ? f * f : vN > .5 ? smoothstep(1., .42, r) : f * (0.35 + 0.65 * f))); }` });
   const o = new THREE.Mesh(g, m); o.iA = at('iA'); o.iB = at('iB'); g.instanceCount = 0; o.frustumCulled = false; o.renderOrder = -1; o.name = 'ludzie cienie stóp'; return o;
 }
 

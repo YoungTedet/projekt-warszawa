@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { designs, loadDesign, outfit, applyOutfit, cityMaterials } from './warszawa.js';
 import { scal } from './scal.js';
 import { palceJedenastki } from './dlonie.js';
+import { Stopy } from './stopy.js';
 import { compile } from '../../world/shaders.js';
 import { worldUniforms } from '../../world/shared.js';
 
@@ -23,7 +24,7 @@ export class Jedenastka {
     const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); this.read = (p) => L.loadAsync('/modele/' + p);
     this.list = designs.map((d) => ({ id: d.id, name: d.name, d, look: outfit(d.id, {}), woman: !/^(G|C|A12|D14)/.test(d.id), old: STARSI.has(d.id), who: null, b: null, lvl: [null, null, null, null], used: [0, 0, 0, 0], now: -1, f: 0, w: 1}));
     this.wolni = crowd.walkers.filter((a) => a.p.role === 'solo' && !a.mate && !a.p.spare && !a.grip && a.p.age > 0.2);
-    crowd.pool.jedenastka = this; crowd.pool.hooks.push((dt, t, C) => this.step(dt, t, C));
+    this.stopy = new Stopy(this.scene); crowd.pool.jedenastka = this; crowd.pool.hooks.push((dt, t, C) => this.step(dt, t, C));
   }
   // Zmiana osoby z daleka albo poza kadrem, żeby nikt nie przemieniał się na oczach gracza.
   skryte(x, z, C) { const dx = x - C.x, dz = z - C.z, d = Math.hypot(dx, dz); return d > WIDAC * 0.9 || (C.ready && C.flat > 0.75 && dx * C.fx + dz * C.fz < -2); }
@@ -81,7 +82,7 @@ export class Jedenastka {
       A.sample(this.t + e.f, 'idle'); const B = A.skeleton.bones; this.Q ??= Array.from({ length: 80 }, () => new THREE.Quaternion()); this.H ??= new THREE.Vector3(); let H = null; B.forEach((b, i) => { this.Q[i].copy(b.quaternion); if (b.name === 'Hips') { H = b; this.H.copy(b.position); } });
       A.sample(ph, 'walk'); const k = 1 - e.w * e.w * (3 - 2 * e.w); B.forEach((b, i) => b.quaternion.slerp(this.Q[i], k)); H?.position.lerp(this.H, k); root.updateMatrixWorld(true);
     }
-    if (d < 25) palceJedenastki(A, a); this.glowa(e, A, a); return true;
+    if (d < 25) palceJedenastki(A, a); this.glowa(e, A, a); if (d < 34) this.stopy.dodaj(A.skeleton, a.y); return true;
   }
   // Głowa i tułów idą za wzrokiem tak samo jak u reszty ludzi (`turn`, `nod`, `twist` z crowd.js). Obrót jest liczony wokół osi świata postaci, więc nie zależy od ustawienia kości w siatce.
   glowa(e, A, a) {

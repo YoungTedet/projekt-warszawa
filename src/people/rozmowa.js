@@ -20,7 +20,7 @@ const NAGRANE = { talk: ['aTalk1', 'aTalk2', 'aTalk3', 'aTalk4', 'aTalk5', 'aTal
 export function nagrany(P, c, u) { const l = NAGRANE[c]; if (!l) return c; const k = `${c}${P.told}`; if (P.klucz !== k) { P.klucz = k; const w = l.filter((q) => q === null || q !== P.nagr); P.nagr = w[Math.floor(u * w.length)] ?? null; } return P.nagr && jest(P.nagr) ? P.nagr : c; }
 
 // Spojrzenie: głowa dochodzi do celu, a za dużym skrętem idzie kawałek tułowia. `want` w radianach, w lewo dodatnio.
-export function gaze(a, want, nod, dt, body = 0.3) { const k = Math.min(1, dt * 4.5), y = clamp(want, -1.15, 1.15); a.twist += (y * body - a.twist) * k * 0.7; a.turn += (y - a.twist - a.turn) * k; a.nod += (nod - a.nod) * k; }
+export function gaze(a, want, nod, dt, body = 0.3) { const k = Math.min(1, dt * 4.5), y = clamp(want, -1.15, 1.15); a.twist += (y * body - a.twist) * k * 0.7; a.turn += (y - a.twist - a.turn) * k; a.nod += (nod - a.nod) * k; (a.patrzy ??= [0, 0])[0] = y; a.patrzy[1] = nod; }
 
 // Usta i mimika; People.update() woła to dla każdej postaci z `talk`, także sprzedawcy, którego ruchem steruje kto inny. Zwraca false, gdy twarz wróciła do spoczynku.
 export function mouth(a, dt, t) {
