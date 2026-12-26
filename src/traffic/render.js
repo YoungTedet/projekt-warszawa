@@ -81,6 +81,7 @@ export class TrafficView {
       for (const r of S.bikes) {
         if (Math.hypot(r.x - px, r.z - pz) > FAR) continue; const L = r.scooter ? SCOOTER_PAINT : BIKE_PAINT;
         if (r.brokul) { this.under.put(r.x, r.z, r.ang, 1.3, 0.35); continue; } // ma własny model (scenki-krazy.js), zostaje tylko cień pod kołami
+        if (r.wlasny) { this.under.put(r.x, r.z, r.ang, 1.3, 0.35); continue; } // Rysiek ma rower z paczki (jedenastka)
         (r.scooter ? this.scoot : this.cycle).put(r.x, r.z, r.ang, r.roll / r.size, r.scooter ? r.steer : r.crank, r.id, 1, L[Math.floor(r.seed * 97) % L.length], r.lean, r.size); this.under.put(r.x, r.z, r.ang, 1.3, 0.35);
       }
       this.cycle.flush(); this.scoot.flush();

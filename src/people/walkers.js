@@ -17,7 +17,7 @@ const key = (x, z) => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 // Wszystkie pola osoby od razu (jeden kształt obiektu = szybki odczyt); nowe pole dopisz tutaj.
 const BLANK = { id: 0, seed: 0.5, role: '', woman: false, age: 0.5, old: false, hold: 0.5, pace: 0.5, gap: 0.5, r: 0.5, front: 0.5, pad: 0.5, tall: 1, x: 0.5, z: 0.5, y: 0.5, ang: 0.5, v: 0.5, turn: 0.5, slow: 0.5, lost: 0.5, rest: 0.5, off: 0.5, base: undefined, wide: 0.5, file: 0.5, live: false, mode: 'walk', lat: 0.5, spare: undefined, owe: 0, look: 0, sight: false,
-  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0, carry: null, zgubil: false };
+  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0, carry: null, zgubil: false, stoi: false };
 
 export class Walkers {
   constructor(sim, city, n) {
@@ -155,7 +155,7 @@ export class Walkers {
     const at = (x, z, ang, what, t) => Object.assign(p, { mode: 'go', goal: { x, z, ang, what, t }, lost: 0 });
     if (p.role !== 'dog' && p.role !== 'stroller') for (const s of this.shopsNear(p.x, p.z)) { // tylko witryna przed nim, najwyżej 6 m w bok
       const d = p.r > 0.4 ? 1.25 : 0.95 + 0.4 * hash(p.seed, 31), x = s.x + Math.cos(s.a) * d, z = s.z + Math.sin(s.a) * d, dx = x - p.x, dz = z - p.z, u = dx * Math.cos(p.ang) + dz * Math.sin(p.ang); if (u < 0.5 || u > 7 || Math.hypot(dx, dz) > 8 || !free(x, z) || !clear(x, z)) continue; at(x, z, s.a + Math.PI, 'window', 5 + sim.rand() * 12); return; }
-    if (p.role === 'solo' && this.seats) for (const s of this.seats) { // wolna ławka przed nim
+    if (p.role === 'solo' && this.seats && !p.stoi) for (const s of this.seats) { // wolna ławka przed nim
       if (s.who?.goal?.seat === s || Math.abs(s.x - p.x) > 7 || Math.abs(s.z - p.z) > 7) continue; const x = s.x + Math.cos(s.a) * 0.4, z = s.z + Math.sin(s.a) * 0.4, dx = x - p.x, dz = z - p.z; if (dx * Math.cos(p.ang) + dz * Math.sin(p.ang) < 0.4 || sim.rand() > (p.old ? 0.9 : 0.5) || !free(x, z) || !clear(x, z)) continue; at(x, z, s.a, 'sit', 18 + sim.rand() * 45); p.goal.seat = s; s.who = p; return; }
     if (sim.rand() < (p.role === 'pair' ? 0.3 : 0.16)) { const lim = this.wide(e) + 0.35, o = (this.side(p) >= 0 ? 1 : -1) * lim, q = e.point(Math.min(e.length, p.s + 1.6), o); if (free(q.x, q.z) && clear(q.x, q.z)) at(q.x, q.z, q.ang + (o > 0 ? -1 : 1) * (0.5 + sim.rand() * 0.9), 'chat', 7 + sim.rand() * 16); }
   }
