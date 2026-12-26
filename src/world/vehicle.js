@@ -102,7 +102,7 @@ export class Skin {
     this.w = w; this.h = h; const y = h - end;
     this.v = { S: [0, 0, w, side], S2: both ? [0, side, w, side] : [0, 0, w, side], F: [0, y, ew, end], R: [ew, y, ew, end], T: [2 * ew, y, w - 2 * ew, end] };
     const mk = (k) => { const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const g = c.getContext('2d'); g.scale(k, k); return g; };
-    this.c = mk(1); this.m = mk(0.5); this.fillAll([255, 255, 255], 1);
+    this.c = mk(1); this.m = mk(0.5); this.fillAll([255, 255, 255], 1); this.r = mk(1); this.r.fillStyle = 'rgb(160,160,160)'; this.r.fillRect(0, 0, w, h); // r: relief, 160 = lico blachy, 10 stopni = 1 mm
   }
   fillAll(rgb, paint) { this.c.fillStyle = `rgb(${rgb})`; this.c.fillRect(0, 0, this.w, this.h); this.m.fillStyle = `rgb(${paint * 255},0,0)`; this.m.fillRect(0, 0, this.w, this.h); }
   // Punkt modelu [x, y, z] w pikselach danego rzutu.
@@ -115,6 +115,7 @@ export class Skin {
   }
   poly(v, pts, mat, col, { round = 0, line = 0, open = false, alpha = 1, blur = 0 } = {}) {
     const p = pts.map((q) => this.px(v, q)), k = this.scale(v);
+    if (mat !== 'paint' || blur) this.sink(v, p, mat === 'light' ? 150 : mat === 'glass' ? 138 : 122, line * k, open);
     this.run(v, mat, (g, m) => {
       if (m && mat === 'paint') return; g.globalAlpha = alpha; g.beginPath();
       const n = p.length, R = round * k;
@@ -125,11 +126,15 @@ export class Skin {
       const s = m ?? col; if (line) { g.lineWidth = line * k + (m || mat === 'paint' ? 0 : 2); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = s; g.stroke(); } else { g.fillStyle = s; g.fill(); if (!m && mat !== 'paint') { g.lineWidth = 2; g.strokeStyle = s; g.stroke(); } } // zapas, żeby maska nie odsłaniała bieli
     });
   }
+  // Zagłębienie w reliefie: szyby, lampy, wloty i kratki leżą kilka milimetrów za blachą.
+  sink(v, p, level, line, open) { const g = this.r; g.save(); g.beginPath(); g.rect(...this.v[v]); g.clip(); g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); if (!open) g.closePath(); g.lineCap = g.lineJoin = 'round'; const c = `rgb(${level},${level},${level})`; if (line) { g.strokeStyle = c; g.lineWidth = line; g.stroke(); } else { g.fillStyle = c; g.fill(); } g.restore(); }
   // Szczelina: ciemna linia z miękkim cieniem obok.
-  gap(v, pts, w = 0.0028) { this.poly(v, pts, 'paint', '#777', { open: true, line: w * 5, alpha: 0.4 }); this.poly(v, pts, 'dark', '#0e0f10', { open: true, line: w }); }
+  gap(v, pts, w = 0.0028) { const p = pts.map((q) => this.px(v, q)), k = this.scale(v); for (const [m, c] of [[5, 150], [3.4, 128], [1.8, 96]]) this.sink(v, p, c, Math.max(1.6, w * m * k), true); this.poly(v, pts, 'paint', '#777', { open: true, line: w * 5, alpha: 0.4 }); this.poly(v, pts, 'dark', '#0e0f10', { open: true, line: w }); }
   textures() {
     const t = (g, srgb) => { const x = new THREE.CanvasTexture(g.canvas); x.flipY = false; x.anisotropy = 8; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
-    return { map: t(this.c, true), mask: t(this.m, false) };
+    const W = this.r.canvas.width, H = this.r.canvas.height, s = this.r.getImageData(0, 0, W, H)?.data, d = new Uint8Array(W * H).fill(160); if (s) for (let i = 0; i < d.length; i++) d[i] = s[i * 4]; // w testach (Node) płótno jest atrapą
+    const relief = new THREE.DataTexture(d, W, H, THREE.RedFormat); relief.unpackAlignment = 1; relief.magFilter = THREE.LinearFilter; relief.minFilter = THREE.LinearMipmapLinearFilter; relief.generateMipmaps = true; relief.anisotropy = 4; relief.needsUpdate = true; this.r = null; // jeden bajt na punkt
+    return { map: t(this.c, true), mask: t(this.m, false), relief };
   }
   rects() { const f = (v) => new THREE.Vector4(this.v[v][0] / this.w, this.v[v][1] / this.h, this.v[v][2] / this.w, this.v[v][3] / this.h); return ['S', 'S2', 'F', 'R', 'T'].map(f); }
 }
@@ -233,10 +238,10 @@ const CABIN = `
 // Materiał jednego typu pojazdu. skin = { map, mask, rects, L, W, H }, cab = { belt, roof, front, rear, z, seats, pillar }.
 // `crew` = pierwszy wiersz załogi w crewTexture. Wariant `near` odsłania wnętrze dla prawdziwych postaci, a `glass` dokłada na to szybę.
 export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0, taxi = [0, 0, 0], duo = 99, green = 0, lamp = [0, 0, 0, 0], clean = false }, mode = '') {
-  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `${clean ? 'czysty' : ''}` + (`pojazd5${mode}`); bindGlass(m);
+  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `${clean ? 'czysty' : ''}` + (`pojazd6${bus ? 'b' : ''}${mode}`); bindGlass(m);
   if (mode) m.defines = { REAL_FOLK: '' }; if (glass) Object.assign(m, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, forceSinglePass: true });
   const r = skin?.rects ?? Array(5).fill(new THREE.Vector4()), v = (value) => ({ value });
-  const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? cab.floor ?? 0.38 : 0), uTaxi: v(new THREE.Vector4(...taxi, duo)), uDoor: v(new THREE.Vector4(...[0, 1, 2, 3].map((i) => (bus ? cab.doors?.[i] : null) ?? 1e3))), uDoorY: v(new THREE.Vector4(...(cab?.doorY ?? [0, 0]), green, 0)), uLamp: v(new THREE.Vector4(...lamp)), uCrew: v(crew), tCrew: v(crewTexture()),
+  const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tRelief: v(skin?.relief ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? cab.floor ?? 0.38 : 0), uTaxi: v(new THREE.Vector4(...taxi, duo)), uDoor: v(new THREE.Vector4(...[0, 1, 2, 3].map((i) => (bus ? cab.doors?.[i] : null) ?? 1e3))), uDoorY: v(new THREE.Vector4(...(cab?.doorY ?? [0, 0]), green, 0)), uLamp: v(new THREE.Vector4(...lamp)), uCrew: v(crew), tCrew: v(crewTexture()),
     uCab: v(new THREE.Vector4(cab?.belt ?? 1, cab?.roof ?? 1, cab?.front ?? 1, cab?.rear ?? -1)), uCabZ: v(cab?.z ?? 1), uSeat: v(new THREE.Vector4(...(cab?.seats ?? [0, -1, 1]), cab?.pillar ?? 0)) };
   m.onBeforeCompile = (sh) => {
     glassUniforms(sh); Object.assign(sh.uniforms, own, { uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
@@ -259,7 +264,7 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
         vS = vec2(cell.x + aUv.x * cell.z, 2048. - cell.y - (1. - aUv.y) * cell.w) / 2048.;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vP, vN, vW; varying vec2 vS; flat varying vec4 vMat, vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade; flat varying vec4 vX; uniform mat4 projectionMatrix; uniform vec4 uLamp, uTaxi, uDoor, uDoorY; float kHole = 0.;
-      uniform sampler2D tMap, tMask, tSign; uniform vec4 uV[5], uDim, uArch; float kGlass, kPaint, kLight, kGloss; ${ENV_IN} ${CABIN}`)
+      uniform sampler2D tMap, tMask, tSign, tRelief; vec3 kBump = vec3(0.); uniform vec4 uV[5], uDim, uArch; float kGlass, kPaint, kLight, kGloss; ${ENV_IN} ${CABIN}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>${ENV}`)
       .replace('#include <color_fragment>', `
         if (vFade > 0.004 && nHash(gl_FragCoord.xy) < vFade * 1.02) discard; // rozpływa się za skrajem mapy
@@ -275,6 +280,9 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
           vec3 k = textureGrad(tMask, uv, gx, gy).rgb; base = textureGrad(tMap, uv, gx, gy).rgb;
           // Reflektor: odbłyśnik leży 5 cm za kloszem, więc rysunek lampy przesuwa się względem krawędzi.
           if (kind == 3 && n.x > 0. && a.x >= a.z && a.x >= a.y && k.r < 0.3 && k.g < 0.3 && eyeD < 14. && abs(vP.z) > uLamp.x && abs(vP.z) < uLamp.y && vP.y > uLamp.z && vP.y < uLamp.w) { vec3 e = vP - vEye; vec2 o = clamp(e.zy / min(e.x, -0.3) * -0.05, -0.04, 0.04) * D.zy * -q.zw; vec3 k2 = textureGrad(tMask, uv + o, gx, gy).rgb; if (k2.r > 0.3 || k2.g > 0.3) base *= 0.35; else { base = textureGrad(tMap, uv + o, gx, gy).rgb; k = k2; } }
+          ${mode && !bus ? `{ vec2 px = 1. / vec2(textureSize(tRelief, 0)); float h0 = textureGrad(tRelief, uv, gx, gy).r, hu = textureGrad(tRelief, uv + vec2(px.x, 0.), gx, gy).r - h0, hv = textureGrad(tRelief, uv + vec2(0., px.y), gx, gy).r - h0; // relief: szczeliny, krawędzie lamp i wlotów łapią światło
+            vec2 m = vec2(hu, hv) * 0.0255 / (px / q.zw), e = m * (1. - smoothstep(16., 30., eyeD));
+            if (a.z > a.x && a.z > a.y) kBump = vec3(-e.x / uDim.x * (n.z < 0. && uV[1].y > 0. ? -1. : 1.), e.y / uDim.y, 0.); else if (a.y > a.x) kBump = vec3(-e.x / uDim.x, 0., -e.y / uDim.z); else kBump = vec3(0., e.y / uDim.y, -e.x / uDim.z * (n.x > 0. ? -1. : 1.)); float bl = length(kBump); kBump *= min(1., 0.9 / max(bl, 1e-4)); }` : ''}
           kPaint = k.r; kGlass = k.g; kLight = k.b; kGloss = 0.35;
           if (a.z > a.x && a.z > a.y) {
             if (vX.y > 0.5 && kPaint > 0.5 && vP.x > uTaxi.x && vP.x < uTaxi.y && abs(vP.y - uTaxi.z) < 0.05) { base = vP.y > uTaxi.z ? vec3(0.87, 0.52, 0.01) : vec3(0.55, 0.012, 0.015); kPaint = 0.; kGloss = 0.6; } // pas taksówki
@@ -290,8 +298,9 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
         #endif
         diffuseColor.rgb = mix(base, vec3(0.), kGlass);
         ${glass ? 'if (kGlass < 0.02 || kHole > 0.5) discard; kPaint = kLight = kGloss = 0.; diffuseColor.rgb = vec3(0.);' : ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${mode && !bus ? 'if (dot(kBump, kBump) > 1e-5 && kGlass < 0.5) normal = normalize(normal + mat3(viewMatrix) * (vRot * kBump));' : ''}`)
       .replace('#include <specularmap_fragment>', `float specularStrength = clamp(kPaint + ${mode === 'near' ? '' : 'kGlass * (1. - kHole) +'} kLight + kGloss * 0.5, 0., 1.) * (uBus > 0.2 ? 0.3 : 0.6);`)
-      .replace('#include <opaque_fragment>', `vec3 dir = normalize(vW - cameraPosition), wn = normalize(vRot * vN), R = reflect(dir, wn); float fr = pow(1. - clamp(dot(-dir, wn), 0., 1.), 5.), gl = max(max(kPaint, ${mode === 'near' ? '0.' : 'kGlass * (1. - kHole)'}), max(kLight, kGloss * 0.4)); cabinT = 0.;
+      .replace('#include <opaque_fragment>', `vec3 dir = normalize(vW - cameraPosition), wn = normalize(vRot * (normalize(vN) + (kGlass < 0.5 ? kBump : vec3(0.)))), R = reflect(dir, wn); float fr = pow(1. - clamp(dot(-dir, wn), 0., 1.), 5.), gl = max(max(kPaint, ${mode === 'near' ? '0.' : 'kGlass * (1. - kHole)'}), max(kLight, kGloss * 0.4)); cabinT = 0.;
         if (kGlass > 0.01 && ${!glass}) { vec3 od = normalize(vP - vEye), inside = vec3(0.05, 0.055, 0.06) * uSkyLow; float near = 1. - smoothstep(uBus > 0.2 ? 60. : 26., uBus > 0.2 ? 90. : 38., eyeD);
           if (near > 0.) inside = mix(inside, cabin(vP, od, vD.z, vD.w, envAt(vRot * od, vW) * 0.85), near); else if (uBus > 0.2) inside += vec3(0.5, 0.45, 0.36) * uLamps * vD.w;
           outgoingLight += inside * ${mode === 'near' ? '1.' : 'mix(0.62, 1., kHole)'} * kGlass; }

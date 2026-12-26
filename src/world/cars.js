@@ -175,13 +175,30 @@ function wheel(x, r, z, s, front, spokes, near) { // z: zewnętrzna płaszczyzna
     g.setAttribute('position', new THREE.Float32BufferAttribute(q.flatMap((j) => p[j]), 3)); g.computeVertexNormals(); out.push(part(g, GLOSS, ALLOY, hub)); }
   return out;
 }
+// Koło szybkiego auta: niska opona, wklęsła felga z ramionami `arms` = [kąt u nasady, kąt przy obręczy, szerokość], nawiercana tarcza i zacisk. Zacisk nie kręci się z kołem.
+// Barwy felg dzielone przez 0,14, bo shader przyciemnia felgi według numeru auta, a szybkie auta mają stały numer (carLook).
+function sportWheel(x, r, z, s, front, W) {
+  const hub = [x, r, z - s * 0.1, front ? 2 : 1], R = r * W.rim, n = 40, FIN = W.matt ? MATTE : GLOSS, col = W.col.map((c) => (W.matt ? c : c / 0.14)), dark = col.map((c) => c * 0.45), out = [];
+  out.push(lathe([[R * 0.98, -0.23], [r * 0.95, -0.235], [r, -0.205], [r, -0.15], [r * 0.968, -0.147], [r * 0.968, -0.137], [r, -0.134], [r, -0.09], [r * 0.968, -0.087], [r * 0.968, -0.077], [r, -0.074], [r, -0.034], [r * 0.985, -0.012], [r * 0.96, 0.001], [r * 0.93, 0.006], [R * 1.03, 0.002], [R, -0.008]], n, x, r, z, s, MATTE, [0.02, 0.02, 0.021], hub));
+  out.push(lathe([[R, -0.008], [R * 0.985, -0.002], [R * 0.955, -0.006], [R * 0.94, -0.03], [R * 0.93, -0.19], [0, -0.195]], n, x, r, z, s, FIN, dark, hub), lathe([[r * 0.17, -0.055], [r * 0.15, -0.03], [r * 0.1, -0.026], [0, -0.026]], 18, x, r, z, s, FIN, col, hub));
+  out.push(lathe([[r * 0.6, -0.125], [r * 0.6, -0.105], [r * 0.3, -0.105], [r * 0.29, -0.09], [0, -0.09]], 32, x, r, z, s, MATTE, W.rust ? [0.16, 0.075, 0.035] : [0.3, 0.3, 0.31], hub)); // tarcza hamulcowa
+  if (!W.rust) for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.2832, q = r * (0.38 + 0.08 * (i % 3)); out.push(part(new THREE.CircleGeometry(0.0055, 6).rotateY(s > 0 ? 0 : Math.PI).translate(x + Math.cos(a) * q, r + Math.sin(a) * q, z - s * 0.1035), MATTE, [0.02, 0.02, 0.02], hub)); }
+  { const g = new THREE.CylinderGeometry(r * 0.64, r * 0.64, 0.06, 10, 1, false, 0, 1.0).rotateX(Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i), p.getY(i)) < 0.01) p.setXY(i, p.getX(i), p.getY(i)); const f = new THREE.RingGeometry(r * 0.36, r * 0.64, 12, 1, front ? 2.6 : -0.5, 1.05), b = f.clone().rotateY(Math.PI), k = new THREE.CylinderGeometry(r * 0.64, r * 0.64, 0.05, 12, 1, true, 0, 1.05).rotateX(Math.PI / 2); if (s < 0) f.rotateY(0); g.dispose(); k.dispose(); out.push(part((s > 0 ? f : new THREE.RingGeometry(r * 0.36, r * 0.64, 12, 1, front ? -0.5 : 2.6, 1.05).rotateY(Math.PI)).translate(x, r, z - s * 0.078), GLOSS, W.caliper)); b.dispose(); }
+  for (const [a0, a1, w] of W.arms) { // ramię: trzy przekroje po łuku w głąb felgi, płaskie lico i skośne boki
+    const rows = [[r * 0.13, 1.25, -0.036], [r * 0.34, 0.9, -0.05], [R * 0.72, 0.8, -0.036], [R * 0.96, 1.15, -0.006]].map(([q, k, d], i) => { const a = a0 + (a1 - a0) * (i / 3) ** 1.3, P = (u, dd) => [x + Math.cos(a) * q - Math.sin(a) * u, r + Math.sin(a) * q + Math.cos(a) * u, z + s * dd], e = w * k; return [P(e, d - 0.04), P(e * 0.7, d), P(-e * 0.7, d), P(-e, d - 0.04)]; }), pos = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const A = rows[i][j], B = rows[i][j + 1], C = rows[i + 1][j + 1], D = rows[i + 1][j]; pos.push(...(s > 0 ? [A, B, C, A, C, D] : [A, C, B, A, D, C]).flat()); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); out.push(part(g, FIN, col, hub));
+  }
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.2832 + 0.3, q = r * 0.115; out.push(part(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 6).rotateX(Math.PI / 2).translate(x + Math.cos(a) * q, r + Math.sin(a) * q, z - s * 0.024), FIN, dark, hub)); }
+  return out;
+}
 // Nic nie schodzi pod jezdnię, bo ziemia nie zasłania.
 function floor(g) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.max(0.01, p.getY(i))); return g; }
 function plate(x, y, dir) { const g = new THREE.PlaneGeometry(0.52, 0.114).rotateY((dir * Math.PI) / 2).translate(x, y, 0); return part(g, PLATE); }
 
 export function buildCar(id) {
   const S = { id, ...TYPES[id] }, sh = new Shell(S), skin = paintSkin(S, sh), hub = (x) => sh.zAt(x, S.r + S.arch * 0.9);
-  const wheels = (near) => S.wheels.flatMap((x, i) => [1, -1].flatMap((s) => wheel(x, S.r, s * (hub(x) - (near ? 0.022 : 0.0)), s, i === 1, S.spokes ?? { mini: 8, hatch: 5, kompakt: 5, kombi: 5, sedan: 10, suv: 5, van: 9, combo: 8 }[id], near)));
+  const wheels = (near) => S.wheels.flatMap((x, i) => [1, -1].flatMap((s) => (near && S.rims ? sportWheel : wheel)(x, S.r, s * (hub(x) - (near ? 0.022 : 0.0)), s, i === 1, near && S.rims ? S.rims : S.spokes ?? { mini: 8, hatch: 5, kompakt: 5, kombi: 5, sedan: 10, suv: 5, van: 9, combo: 8 }[id], near)));
   const under = (z = 0.82) => block(S.L - 0.5, 0.1, S.W * z, 0, S.yb + 0.03, 0, MATTE, BLACK), ONLY = [0, 0, 0, 5], sticker = (w, h, x, y, z, turn, set, hub) => part(new THREE.PlaneGeometry(w, h).rotateY(turn).translate(x, y, z), DECAL, [set, 0, 0], hub), dx = (S.doors[0] + S.doors[1]) / 2;
   // Kogut z napisem i numer boczny (tylko taksówki), napis firmy na skrzyni (tylko auta firmowe).
   const taxi = S.cab_ ? [block(0.14, 0.13, 0.52, -0.15, S.H + 0.03, 0, MAT.HEAD, [0.86, 0.62, 0.05], ONLY), ...[1, -1].map((q) => sticker(0.44, 0.11, -0.15 + q * 0.072, S.H + 0.035, 0, (q * Math.PI) / 2, 2, ONLY)), ...[1, -1].map((q) => sticker(0.34, 0.085, dx, 0.60, q * (sh.zAt(dx, 0.6) + 0.006), q > 0 ? 0 : Math.PI, 1, ONLY))] : [];
@@ -203,7 +220,7 @@ export function buildCar(id) {
   const pf = S.pf ? S.pf : S.van ? 0.62 : (S.slot[1] + S.grille[0][1]) / 2 + 0.01, pr = S.van ? S.H * 0.333 : S.hatch ? (S.clad ? 0.80 : 0.70) : 0.55;
   extra.push(plate(sh.endX(1, 0, pf) + 0.012, pf, 1), block(0.02, 0.13, 0.54, sh.endX(1, 0, pf) + 0.0, pf, 0, MATTE, BLACK), plate(sh.endX(-1, 0, pr) - 0.012, pr, -1), block(0.02, 0.13, 0.54, sh.endX(-1, 0, pr) - 0.0, pr, 0, MATTE, BLACK));
   if (!S.van) { const x = S.van || S.hatch ? -S.L * 0.33 : -0.85, y = sh.line.reduce((a, p) => (Math.abs(p[0] - x) < 0.02 ? Math.max(a, p[1]) : a), 0); extra.push(blob(0.09, 0.045, 0.016, x, y + 0.004, 0, PAINT)); }
-  const near = merge([sh.mesh(66, 11, 5, 7, BODY, S.van ? null : ROWS), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo, ...(S.more?.(sh) ?? [])]);
+  const near = merge([sh.mesh(66, 11, 5, 7, BODY, S.van ? null : ROWS), ...wheels(true), ...extra, under(0.5), ...taxi, ...logo, ...(S.more?.(sh, true) ?? [])]);
   const mid = merge([sh.mesh(26, 5, 3, 4, FAR), ...wheels(false), under(), ...taxi, ...logo, ...(S.more?.(sh) ?? []), plate(sh.endX(1, 0, pf) + 0.02, pf, 1), plate(sh.endX(-1, 0, pr) - 0.02, pr, -1), ...[1, -1].map((s) => block(0.1, 0.12, 0.2, mx, my + 0.02, s * (mz + 0.13), S.van ? MATTE : PAINT, S.van ? BLACK : undefined))]);
   const far = merge([sh.mesh(12, 2, 2, 2, FAR), ...S.wheels.map((x) => block(S.r * 1.7, S.r * 1.5, S.W * 0.97, x, S.r * 0.78, 0, MATTE, BLACK))]);
   const dot = sh.mesh(10, 1, 1, 2, FAR); // kilkanaście pikseli: sam zarys, koła i szyby są na rysunku nadwozia
