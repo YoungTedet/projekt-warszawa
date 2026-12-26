@@ -25,6 +25,7 @@ const BLANK = { id: 0, seed: 0.5, role: '', woman: false, age: 0.5, old: false, 
 // Promień, którym ktoś omija innych: para według tego, jak szeroko w tej chwili idzie.
 const size = (o) => (o.r ?? 0.3) - (o.gap || 0) / 2 + (o.gap ? (o.wide ?? o.gap) / 2 : 0) - 0.02;
 
+const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1]; // sąsiednie pola
 export class Walkers {
   constructor(sim, city, n) {
     this.sim = sim; this.edges = sim.walks; this.ground = Ground.of(city); this.posts = new Map(); this.grid = new Map(); this.queue = []; this.tick = 0; this.near = []; this.used = []; this.later = []; this.st = []; this.hoods = new Map(); this.fence = 0;
@@ -92,7 +93,7 @@ export class Walkers {
   }
   // Z masek zostają tylko pasy, którymi da się przejść cały odcinek: ślepe kieszenie między meblami znikają, więc nikt w nie nie wchodzi. Gdy przejścia nie ma, odcinek jest zagrodzony, a `reach` mówi, dokąd z jego początku da się dojść.
   through(e) {
-    const M = e.room, n = M.length, all = 8191, near = (m) => (m | (m << 1) | (m >> 1) | (m << 2) | (m >> 2)) & all, flood = (m, k) => { for (let i = 0; i < 6; i++) m = (m | (m << 1) | (m >> 1)) & k; return m; }, F = (this.f1 ??= []), k0 = Math.ceil((this.wide(e) + 0.15) / BIN), wolno = [...Array(BINS).keys()].reduce((m, b) => (Math.abs(b - HALF) <= k0 ? m | (1 << b) : m), 0), at = (i) => (M[i] < 0 ? (i === 0 || i === n - 1 ? all : 0) : M[i] & wolno); /* skrajne pasy leżą dalej, niż ktokolwiek schodzi ze ścieżki */
+    const M = e.room, n = M.length, all = 8191, near = (m) => (m | (m << 1) | (m >> 1) | (m << 2) | (m >> 2)) & all, flood = (m, k) => { for (let i = 0; i < 6; i++) m = (m | (m << 1) | (m >> 1)) & k; return m; }, F = (this.f1 ??= []), k0 = Math.ceil((this.wide(e) + 0.15) / BIN), wolno = [...Array(BINS).keys()].reduce((m, b) => (Math.abs(b - HALF) <= k0 ? m | (1 << b) : m), 0), at = (i) => (M[i] < 0 ? (!e.link && (i === 0 || i === n - 1) ? all : 0) : M[i] & wolno); /* skrajne pasy leżą dalej, niż ktokolwiek schodzi ze ścieżki */
     F[0] = at(0); for (let i = 1; i < n; i++) { F[i] = flood(near(F[i - 1]) & at(i), at(i)); if (!F[i]) { e.reach = (i - 1) * STEP; e.shut = true; return; } }
     for (let i = n - 2; i >= 0; i--) F[i] = flood(near(F[i + 1]) & F[i], F[i]); for (let i = 0; i < n; i++) if (M[i] > 0) M[i] = F[i];
   }
@@ -132,9 +133,15 @@ export class Walkers {
   // Mając cel, idzie najkrótszą drogą (z odrobiną własnego zdania); bez celu raczej prosto i tam, gdzie jest ruch.
   choose(e, p = null) {
     let T = p?.dest ?? null; if (p && !T) T = p.dest = this.cele.pick(e, p.byl); const G = this.cele, l = (this.opts ??= []), w = (this.wagi ??= []); let n = 0, best = 1e9, sum = 0;
-    for (const o of e.next) { this.want(o); if (o.shut || (o.dead && !(T && G.left(T, o) < 1e8)) || (o.crossing && this.blind(o))) continue; const a = Math.abs(turn(e.headOut, o.headIn)); l[n] = o; w[n] = T ? G.left(T, o) + G.cost(o) + a * 2.5 + (o === e.twin ? 45 : 0) + this.jam(o) * 8 : a; if (w[n] < best) best = w[n]; n++; }
+    for (const o of e.next) { this.want(o); if (o.shut || (o.dead && !(T && G.left(T, o) < 1e8)) || (o.crossing && this.blind(o))) continue; const a = Math.abs(turn(e.headOut, o.headIn)); l[n] = o; w[n] = T ? G.left(T, o) + G.cost(o) + a * 2.5 + (o === e.twin ? 45 : a > 2.3 ? 18 : 0) /* ostry nawrót na równoległą ścieżkę */ + this.jam(o) * 8 : a; if (w[n] < best) best = w[n]; n++; }
     for (let i = 0; i < n; i++) { const o = l[i]; w[i] = T && best < 1e8 ? Math.exp(-(w[i] - best) / 5) : Math.exp(-Math.abs(turn(e.headOut, o.headIn)) * 1.1) * o.busy ** 0.7 * (o.next.length ? 1 : 0.25) * (o.length < 1 ? 0.4 : 1); sum += w[i]; }
     let r = this.sim.rand() * sum; for (let i = 0; i < n; i++) if ((r -= w[i]) <= 0) return l[i]; return n ? l[0] : e.twin ?? null;
+  }
+  // Następny odcinek biegnie z powrotem tuż obok (dwie równoległe ścieżki spotykają się dopiero na końcu): przechodzi na niego w poprzek, zamiast iść do końca i wracać.
+  skrot(p, e, n) {
+    if (n === e.twin || n.crossing || n.low !== e.low || e.length - p.s < 0.6 || Math.abs(turn(e.headOut, n.headIn)) < 2) return false; const q = (this.q7 ??= {}); let s = -1, b = 3.2; for (let k = 0.5; k <= Math.min(n.length, e.length - p.s + 2); k += 0.5) { n.point(k, 0, q); const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < b) { b = d; s = k; } } if (s < 0) return false;
+    n.point(s, 0, q); for (let d = 0.25; d < b; d += 0.25) { const x = p.x + ((q.x - p.x) * d) / b, z = p.z + ((q.z - p.z) * d) / b; if (this.sim.blocked(x, z, p.y) || (!e.low && this.wet(x, z, 0.1))) return false; }
+    this.leave(p); p.edge = n; p.s = s; p.next = null; p.off = clamp(this.side(p), -this.wide(n), this.wide(n)); this.want(n); this.anchor(p); return true;
   }
   // Nowy cel jest w drugą stronę: zawraca tu, gdzie stoi, zamiast iść do końca odcinka.
   back(p) { p.wraca = false; const e = p.edge, t = e.twin, G = this.cele; if (!t || !p.dest || e.crossing || p.hold || e.length - p.s + G.left(p.dest, e) < p.s + G.left(p.dest, t) + 6) return; if (this.moze(p)) p.chce = { co: this.sim.rand() < 0.65 ? 'zawraca' : 'waha', t: 1.8, zwrot: true }; else this.reverse(p); }
@@ -161,6 +168,7 @@ export class Walkers {
     if (p.wst) return; if (p.trip) return this.yield(p); const sim = this.sim, e = p.edge, rest = e.length - p.s; if (p.dest && !p.hold && p.mode === 'walk' && this.cele.left(p.dest, e) === 0 && Math.hypot(p.dest.x - p.x, p.dest.z - p.z) < 9 + 8 * hash(p.seed, 41)) this.there(p); if (p.wraca && p.mode === 'walk') this.back(p); if (p.edge !== e) return;
     if (e.shut && e.room && !p.hold && p.mode === 'walk' && e.twin && p.s < (e.reach ?? 0) + STEP) { const t = e.twin; if (!t.room || t.reach === undefined || e.length - p.s > t.reach + STEP || p.s < e.length * 0.5) { p.next = null; this.reverse(p); p.dest = null; return; } } // dalej jest zagrodzone: zawraca od razu
     if (!p.next || p.next.shut || (p.next.dead && !(p.dest && this.cele.left(p.dest, p.next) < 1e8))) p.next = this.choose(e, p); if (p.next === e.twin && p.skos && rest < 2.5 && p.mode === 'walk') { this.reverse(p); p.dest = null; return; }
+    if (p.next && p.mode === 'walk' && !p.hold && !e.crossing && this.skrot(p, e, p.next)) return;
     // Przejście: czeka na swoim miejscu przy krawężniku i rusza chwilę po zmianie świateł, każdy w swoim tempie.
     if (!e.crossing && !p.hold && rest < 6 && p.next?.crossing && this.blind(p.next)) p.next = this.choose(e, p);
     if (!e.crossing && p.next?.crossing && rest < 3.2 && p.mode === 'walk') {
@@ -240,7 +248,7 @@ export class Walkers {
     // Obejście przeszkody, której nie ma w maskach odcinka: czujki co plan, między nimi trzyma ten sam skos.
     if (v > 0.01 && face === null && !p.free && Math.abs(p.x - P.x) < 75 && Math.abs(p.z - P.z) < 75) { if (this.tick % 6 === p.id % 6 || this.rare) this.feel(p, e, tx, tz); if (p.objazd > 0) { p.objazd -= dt; if (Math.hypot(p.ox - p.x, p.oz - p.z) > 0.2) { tx = p.ox; tz = p.oz; } else p.objazd = 0; } else if (p.skos) { const c = Math.cos(p.skos), s = Math.sin(p.skos), dx = tx - p.x, dz = tz - p.z; tx = p.x + dx * c - dz * s; tz = p.z + dx * s + dz * c; } }
     // Omijanie ludzi: prędkość bez zderzenia najbliższa zamierzonej (orca.js); mały krok w bok pozwala minąć kogoś bez obracania całego ciała.
-    let sway = 0; if (v > 0.01 && face === null && !p.free && !p.trip && Math.abs(p.x - P.x) < 75 && Math.abs(p.z - P.z) < 75) { const d = Math.hypot(tx - p.x, tz - p.z) || 1; if (this.avoid(p, ((tx - p.x) / d) * v, ((tz - p.z) / d) * v, goal ? null : e, dt)) { const q = Math.hypot(orca.x, orca.z); sway = clamp(orca.z * Math.cos(p.ang) - orca.x * Math.sin(p.ang), -0.22, 0.22); if (q > 0.12) { tx = p.x + orca.x; tz = p.z + orca.z; } v = q < 0.12 ? 0 : q; } }
+    let sway = 0; if (v > 0.01 && face === null && !p.free && !p.trip && Math.abs(p.x - P.x) < 75 && Math.abs(p.z - P.z) < 75) { const d = Math.hypot(tx - p.x, tz - p.z) || 1; if (this.avoid(p, ((tx - p.x) / d) * v, ((tz - p.z) / d) * v, goal || p.objazd > 0 ? null : e /* objazd sam wie, gdzie jest wolne */, dt)) { const q = Math.hypot(orca.x, orca.z); sway = clamp(orca.z * Math.cos(p.ang) - orca.x * Math.sin(p.ang), -0.22, 0.22); if (q > 0.12) { tx = p.x + orca.x; tz = p.z + orca.z; } v = q < 0.12 ? 0 : q; } }
     p.sway += clamp(sway - p.sway, -1.2 * dt, 1.2 * dt);
     // Skręt najwyżej 160° na sekundę; w ostrym zakręcie zwalnia, zamiast sunąć bokiem.
     const da = face !== null ? turn(p.ang, face) : v > 0.01 ? turn(p.ang, Math.atan2(tz - p.z, tx - p.x)) : 0, spin = clamp(da * 4.5, -2.8, 2.8); p.ang += spin * dt; p.turn = spin; if (v) v *= clamp(Math.cos(da) * 1.15, 0.12, 1); const a = v > p.v ? 1.6 : 2.8; p.v = clamp(v, p.v - a * dt, p.v + a * dt);
@@ -314,17 +322,18 @@ export class Walkers {
   // Kto stoi w pobliżu (czeka, rozmawia): obchodzi się go tak samo jak mebel.
   standing(p) { const L = (this.st ??= []); L.length = 0; for (const o of this.close(p.x, p.z)) if (o !== p && o !== this.me && o.host !== p && !o.ghost && (o.v || 0) < 0.12 && (o.hold || o.trip || o.spot || o.arrived || o.talks === 2 || o.mode !== 'walk') && Math.abs((o.y || 0) - p.y) < 1 && Math.abs(o.x - p.x) < 2.6 && Math.abs(o.z - p.z) < 2.6) L.push(o); return L; }
   among(p, x, z) { for (const o of this.st) { const R = p.r + (o.r ?? 0.3) - 0.08, a = (o.x - x) ** 2 + (o.z - z) ** 2; if (a < R * R && a < (o.x - p.x) ** 2 + (o.z - p.z) ** 2) return true; } return false; }
-  // Objazd po siatce wolnych pasów odcinka: najkrótsza droga z pola, na którym stoi, do przekroju 2–3 m dalej. Idzie do najdalszego punktu tej drogi, który widać wprost.
+  // Objazd po siatce świata (pole 0,3 m, ±6,6 m): przeszukiwanie wszerz od osoby do pasa ścieżki 2,4–5,5 m dalej, także za końcem odcinka. Idzie do najdalszego punktu tej drogi, który widać wprost.
   detour(p, e) {
-    const M = e.raw; if (!M || p.trip) return false; const n = M.length, i0 = clamp(Math.round(p.s / STEP) - 5, 0, n - 1), N = Math.min(13, n - i0), W = BINS, from = (this.bf ??= new Int16Array(13 * BINS)), Q = (this.bq ??= new Int16Array(13 * BINS)), q = (this.q6 ??= {}), ok = (i, b) => b >= 0 && b < W && i >= 0 && i < N && M[i0 + i] > 0 && (M[i0 + i] >> b & 1) === 1 && (!this.st.length || (e.point(Math.min(e.length, (i0 + i) * STEP), (b - HALF) * BIN, q), !this.among(p, q.x, q.z)));
-    const at = (k, o) => e.point(Math.min(e.length, (i0 + Math.floor(k / W)) * STEP), ((k % W) - HALF) * BIN, o); from.fill(-1); let s0 = -1, near = 0.9; const side = this.side(p), r0 = Math.round(p.s / STEP) - i0;
-    for (let i = Math.max(0, r0 - 1); i <= Math.min(N - 1, r0 + 1); i++) for (let b = 0; b < W; b++) { if (!ok(i, b)) continue; at(i * W + b, q); const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < near && !this.sim.blocked((q.x + p.x) / 2, (q.z + p.z) / 2, p.y)) { near = d; s0 = i * W + b; } } if (s0 < 0) return false;
-    const goal = Math.min(N - 1, r0 + 4); let h = 0, t = 0, end = -1; Q[t++] = s0; from[s0] = s0; // przeszukiwanie wszerz; w bok i na skos bez ścinania narożników
-    while (h < t) { const k = Q[h++], i = Math.floor(k / W), b = k % W; if (i >= goal && (e.room[i0 + i] < 0 || e.room[i0 + i] >> b & 1)) { end = k; break; } for (const [di, db] of [[1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 0], [-1, 1], [-1, -1]]) { const j = i + di, c = b + db, m = j * W + c; if (!ok(j, c) || from[m] >= 0 || (di && db && !(ok(i, c) && ok(j, b)))) continue; from[m] = k; Q[t++] = m; } }
-    if (end < 0) return false; const path = (this.pt ??= []); path.length = 0; for (let k = end; k !== s0; k = from[k]) path.push(k); path.push(s0);
-    for (const k of path) { at(k, q); const D = Math.hypot(q.x - p.x, q.z - p.z); if (D < 0.35) break; let free = true; for (let d = 0.2; d <= D && free; d += 0.2) free = !this.sim.blocked(p.x + ((q.x - p.x) * d) / D, p.z + ((q.z - p.z) * d) / D, p.y); if (free) { p.ox = q.x; p.oz = q.z; p.objazd = Math.min(2.5, D / Math.max(0.6, p.pace) + 0.3); p.skos = 0; return true; } }
+    if (p.trip || this.objazdy <= 0) return false; this.objazdy--; const H = 0.3, R = 22, W = 2 * R + 1, n = p.next, q = (this.q6 ??= {}), from = (this.bf ??= new Int16Array(W * W)), Q = (this.bq ??= new Int16Array(W * W)), cel = (this.bg ??= new Uint8Array(W * W)), ox = Math.floor(p.x / H) - R, oz = Math.floor(p.z / H) - R, dry = (e.kerb || n?.kerb) && !e.low && !this.wet(p.x, p.z, 0.15);
+    const X = (k) => (ox + (k % W) + 0.5) * H, Z = (k) => (oz + Math.floor(k / W) + 0.5) * H, wolne = (k) => { const x = X(k), z = Z(k), v = this.pole(ox + (k % W), oz + Math.floor(k / W), x, z, p.y, e.low); return !(v & 1) && !(dry && v & 2) && !this.among(p, x, z); }, no = (x, z) => { const i = Math.floor(x / H) - ox, j = Math.floor(z / H) - oz; return i < 0 || j < 0 || i >= W || j >= W ? -1 : j * W + i; };
+    cel.fill(0); let sa = 0; const kres = e.length + (n && !(n.crossing && p.passed !== n) ? n.length : 0), od = Math.min(2.4, Math.max(0.6, kres - p.s - 0.3)); for (let d = od; d <= 5.5 && p.s + d <= kres + 0.01; d += 0.25) { const over = p.s + d - e.length, E = over > 0 ? n : e, w = this.wide(E); for (let o = -w; o <= w + 0.01; o += 0.25) { E.point(over > 0 ? over : p.s + d, o, q); const k = no(q.x, q.z); if (k >= 0 && !cel[k]) { cel[k] = 1; sa++; } } } if (!sa) return false;
+    from.fill(-1); const s0 = R * W + R; let h = 0, t = 0, end = -1; Q[t++] = s0; from[s0] = s0; // w bok i na skos bez ścinania narożników; z zajętego pola (ktoś dotyka przeszkody) wolno wyjść
+    while (h < t) { const k = Q[h++], i = k % W, j = Math.floor(k / W); if (cel[k] && k !== s0) { end = k; break; } for (let g = 0; g < 8; g++) { const a = i + DI[g], b = j + DJ[g], m = b * W + a; if (a < 0 || b < 0 || a >= W || b >= W || from[m] >= 0 || !wolne(m) || (g > 3 && !(wolne(j * W + a) && wolne(b * W + i)))) continue; from[m] = k; Q[t++] = m; } }
+    if (end < 0) return false; for (let k = end; k !== s0; k = from[k]) { const x = X(k), z = Z(k), D = Math.hypot(x - p.x, z - p.z); let ok = true; for (let d = 0.25; d < D && ok; d += 0.25) { const m = no(p.x + ((x - p.x) * d) / D, p.z + ((z - p.z) * d) / D); ok = m === s0 || wolne(m); } if (ok || from[k] === s0) { p.ox = x; p.oz = z; p.objazd = Math.min(2.5, D / Math.max(0.6, p.pace) + 0.3); p.skos = 0; return true; } }
     return false;
   }
+  // Co jest w polu siatki świata: 1 przeszkoda (bryła, słupek, drzewo), 2 jezdnia. Miasto stoi, więc wynik się pamięta.
+  pole(i, j, x, z, y, low) { if (low) return this.sim.blocked(x, z, y) || this.posted(x, z, 0.05) ? 1 : 0; const M = (this.pola ??= new Map()), k = i * 65536 + j; let v = M.get(k); if (v === undefined) { if (M.size > 60000) M.clear(); v = (this.sim.blocked(x, z, 0) || this.posted(x, z, 0.05) ? 1 : 0) | (this.wet(x, z, 0.15) ? 2 : 0); M.set(k, v); } return v; }
   may(p, w) { return !(w.lit && this.sim.greenFor(w) <= 0) && this.sim.mayCross(p, w); } // także krótkie przejście tylko na zielonym
   hurry(e) { return this.sim.greenFor(e) < 3; }
   // Odskok przed deską: dopóki trwa, zastępuje zwykły krok. W drzwiach pojazdu i w środku nikt nie skacze, a siedzący tylko się odchyla.
@@ -334,7 +343,7 @@ export class Walkers {
     if (had && !p.leap && p.edge && !sits) { const e = p.edge, q = e.point(clamp(p.s, 0, e.length), 0, this.q0 ??= {}); p.s = clamp(p.s + (p.x - q.x) * Math.cos(q.ang) + (p.z - q.z) * Math.sin(q.ang), 0, e.length); p.off = this.side(p); } return false;
   }
   update(dt, player) {
-    this.tick++; this.looks = 10; const P = player ?? this.sim.player, sim = this.sim; this.survey(this.tick < 600 ? 110 : 45); /* ok. 0,012 ms na przekrój */ this.scout(P); this.cele.update(P);
+    this.tick++; this.looks = 10; this.objazdy = 4; const P = player ?? this.sim.player, sim = this.sim; this.survey(this.tick < 600 ? 110 : 45); /* ok. 0,012 ms na przekrój */ this.scout(P); this.cele.update(P);
     // Prędkość gracza z jego ruchu, żeby ustępowali mu z wyprzedzeniem.
     const m = (this.me ??= { x: P.x, z: P.z, X: P.x, Z: P.z, v: 0, ang: 0, r: 0.34 }), dx = P.x - m.X, dz = P.z - m.Z, sp = dt > 0 ? Math.hypot(dx, dz) / dt : 0; if (sp > 0.1 && sp < 14) m.ang = Math.atan2(dz, dx); m.v += ((sp < 14 ? sp : 0) - m.v) * 0.3; if (this.tick === 1 || sp * dt > 60) { this.fresh = 30; this.around = null; } else this.fresh--; // start albo skok w inne miejsce: od razu zapełnia okolicę
     m.X = P.x; m.Z = P.z; m.x = P.y > 2 ? 1e6 : P.x; m.z = P.z; // w locie nikt gracza nie omija

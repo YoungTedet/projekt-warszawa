@@ -195,7 +195,7 @@ function joinEnds(lines) {
     const E = l.pts, [x, z] = E[end ? E.length - 1 : 0]; if (l.info.crossing || uses.get(key([x, z])) !== 1) continue;
     let q = null; for (const o of lines) { if (o === l || o.info.crossing || !o.info.low !== !l.info.low) continue; for (let i = 1; i < o.pts.length; i++) { const [a, b] = o.pts[i - 1], [c, d] = o.pts[i], L = (c - a) ** 2 + (d - b) ** 2; if (L < 1e-4 || Math.min(a, c) > x + 9 || Math.max(a, c) < x - 9 || Math.min(b, d) > z + 9 || Math.max(b, d) < z - 9) continue; const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / L)), D = Math.hypot(a + (c - a) * t - x, b + (d - b) * t - z); if (D < (q?.D ?? 9)) q = { o, i, D, p: [Math.round((a + (c - a) * t) * 100) / 100, Math.round((b + (d - b) * t) * 100) / 100] }; } }
     if (!q) continue; const P = q.o.pts, hit = P.find((p) => Math.hypot(p[0] - q.p[0], p[1] - q.p[1]) < 0.6), p = hit ?? q.p; if (!hit) P.splice(q.i, 0, p); uses.set(key([x, z]), 2);
-    if (Math.hypot(p[0] - x, p[1] - z) < 0.6) E[end ? E.length - 1 : 0] = p; else more.push({ pts: [[x, z], p], oneway: false, info: { w: Math.min(l.info.w, q.o.info.w), lanes: 1, crossing: false, ...(l.info.low ? { low: true } : {}) } });
+    if (Math.hypot(p[0] - x, p[1] - z) < 0.6) E[end ? E.length - 1 : 0] = p; else more.push({ pts: [[x, z], p], oneway: false, info: { w: Math.min(l.info.w, q.o.info.w), lanes: 1, crossing: false, link: true, ...(l.info.low ? { low: true } : {}) } });
   }
   return [...lines, ...more];
 }
