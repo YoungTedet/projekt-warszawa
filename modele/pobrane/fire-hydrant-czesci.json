@@ -1,0 +1,38 @@
+[
+ {
+  "wezel": 3,
+  "nazwa": "defaultMaterial",
+  "rodzic": "chain",
+  "siatka": 0,
+  "material": "Chain",
+  "trojkaty": 22,
+  "min": [
+   -2.145,
+   -1.224,
+   -0.317
+  ],
+  "max": [
+   -0.786,
+   1.607,
+   0.251
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "defaultMaterial",
+  "rodzic": "low",
+  "siatka": 1,
+  "material": "FireHydrant",
+  "trojkaty": 1527,
+  "min": [
+   -2.308,
+   -4.633,
+   -1.56
+  ],
+  "max": [
+   1.56,
+   5.126,
+   1.56
+  ]
+ }
+]
