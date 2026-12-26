@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { SLOT as S } from './body.js';
 import { J, ROW } from './rig.js';
-import { MAX_PEOPLE } from './human.js';
+import { MAX_PEOPLE, GORA } from './human.js';
 import { hash } from './roles.js';
 import { worldUniforms } from '../world/shared.js';
 import { compile } from '../world/shaders.js';
@@ -12,21 +12,22 @@ import { ULTRA } from './setka-ultra.js';
 import { Porcje, tablicaKTX2, wgrajSiatke } from '../world/porcje.js';
 
 export const UDZIAL = 0.85; // jaka część pasujących osób o jasnej karnacji dostaje zestaw (dzieci 0,3, seniorzy 0,5, bo mają po kilka wyglądów)
-const CAP = 512, POLA = ['iA', 'iB', 'iFx', 'iTurn'], ZOSTAJE = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop, S.cane], F = (v) => v.toFixed(4), KAT = (42 * Math.PI) / 180; // części mają ręce odwiedzione o 42°, a nasz szkielet opuszczone
+const CAP = 512, POLA = ['iA', 'iB', 'iFx', 'iTurn', 'iUp'], ZOSTAJE = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop, S.cane], F = (v) => v.toFixed(4), KAT = (42 * Math.PI) / 180; // części mają ręce odwiedzione o 42°, a nasz szkielet opuszczone
 const VERT = (shade) => `#undef USE_BATCHING
   #ifndef GL_ANGLE_multi_draw
     #define gl_DrawID _gl_DrawID
     uniform int _gl_DrawID;
   #endif
-  attribute vec4 aBone, aWeight, aKol, aMeta, aUsta; uniform float uUv; uniform highp sampler2D tKto, tBarwy; uniform sampler2D tBones; uniform float uRows, uCols; varying vec4 vTk; varying vec3 vPig; varying float vIn; vec3 pN; vec4 iA, iB, iFx, iTurn;
+  attribute vec4 aBone, aWeight, aKol, aMeta, aUsta; uniform float uUv; uniform highp sampler2D tKto, tBarwy; uniform sampler2D tBones; uniform float uRows, uCols; varying vec4 vTk; varying vec3 vPig; varying float vIn; vec3 pN; vec4 iA, iB, iFx, iTurn, iUp;
   vec4 bx(float x, float row){ float y = row / uRows, q = floor(y); return textureLod(tBones, vec2((x + .5 + q * ${ROW}.) / (${ROW}. * uCols), y - q), 0.); }
-  void bone(float b, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ float k = iB.z, x = b * 3.; vec4 a = bx(x, iB.x), c = bx(x + 1., iB.x), d = bx(x + 2., iB.x); if (k > .004) { a = mix(a, bx(x, iB.y), k); c = mix(c, bx(x + 1., iB.y), k); d = mix(d, bx(x + 2., iB.y), k); } r0 += w * a; r1 += w * c; r2 += w * d; }
+  void bone(float b, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ float k = iB.z, x = b * 3.; vec4 a = bx(x, iB.x), c = bx(x + 1., iB.x), d = bx(x + 2., iB.x); if (k > .004) { a = mix(a, bx(x, iB.y), k); c = mix(c, bx(x + 1., iB.y), k); d = mix(d, bx(x + 2., iB.y), k); } r0 += w * a; r1 += w * c; r2 += w * d; }${GORA('bx')}
+  void gestem(float b, float w, inout vec4 r0, inout vec4 r1, inout vec4 r2){ float x = b * 3.; naklad(w * gest(x), w * gest(x + 1.), w * gest(x + 2.), w, r0, r1, r2); }
   void glowa(inout vec3 p, float head){ float cy = cos(iTurn.x * head), sy = sin(iTurn.x * head), cp = cos(iTurn.y * head), sp = sin(iTurn.y * head); p.xy = vec2(p.x * cp + p.y * sp, p.y * cp - p.x * sp); p.xz = vec2(p.x * cy + p.z * sy, p.z * cy - p.x * sy); }
   vec3 postac(vec3 p, vec3 n){
-    int k = gl_DrawID; iA = texelFetch(tKto, ivec2(k, 0), 0); iB = texelFetch(tKto, ivec2(k, 1), 0); iFx = texelFetch(tKto, ivec2(k, 2), 0); iTurn = texelFetch(tKto, ivec2(k, 3), 0); vec4 kto = texelFetch(tKto, ivec2(k, 4), 0); int z = int(kto.x + .5), m = int(aMeta.w + .5);
+    int k = gl_DrawID; iA = texelFetch(tKto, ivec2(k, 0), 0); iB = texelFetch(tKto, ivec2(k, 1), 0); iFx = texelFetch(tKto, ivec2(k, 2), 0); iTurn = texelFetch(tKto, ivec2(k, 3), 0); iUp = texelFetch(tKto, ivec2(k, 4), 0); vec4 kto = texelFetch(tKto, ivec2(k, 5), 0); int z = int(kto.x + .5), m = int(aMeta.w + .5);
     p *= 2.; { vec3 u = aUsta.xyz / 6500.; p.y += u.x * kto.y * (1. - kto.w) + u.z * kto.w * .5; p.z -= u.y * kto.z; p.x += u.x * .13 * kto.y + u.z * max(0., -kto.z); } vTk = vec4(uv * uUv, aMeta.x - 1., aMeta.z); vPig = aKol.rgb * aKol.rgb * (aMeta.y > .5 && m < 4 ? texelFetch(tBarwy, ivec2(m, z), 0).rgb : vec3(1.)); vIn = mod(iFx.x, 4.); ${shade ? 'if (vIn > .5) { pN = n; return vec3(0.); }' : ''}
     float head = 0., up = 0., bok = 0.; vec4 a0 = vec4(0.), a1 = a0, a2 = a0, r0 = a0, r1 = a0, r2 = a0;
-    for (int i = 0; i < 4; i++) { float b = aBone[i], w = aWeight[i]; if (w < .004) continue; if (abs(b - 3.) < .5) head += w; if (b < 9.5) up += w * clamp((b - .5) * .5 + .25, 0., 1.); if (b > 3.5 && b < 9.5) { bok = mod(b + .5, 2.) > 1. ? 1. : -1.; bone(b, w, r0, r1, r2); } else bone(b, w, a0, a1, a2); }
+    for (int i = 0; i < 4; i++) { float b = aBone[i], w = aWeight[i]; if (w < .004) continue; if (abs(b - 3.) < .5) head += w; if (b < 9.5) up += w * clamp((b - .5) * .5 + .25, 0., 1.); float g = gora(b); if (b > 3.5 && b < 9.5) { bok = mod(b + .5, 2.) > 1. ? 1. : -1.; bone(b, w * (1. - g), r0, r1, r2); if (g > 0.) gestem(b, w * g, r0, r1, r2); } else { bone(b, w * (1. - g), a0, a1, a2); if (g > 0.) gestem(b, w * g, a0, a1, a2); } }
     if (head > 0. && (iTurn.x != 0. || iTurn.y != 0.)) { p.y -= ${F(J.neckY)}; glowa(p, head); p.y += ${F(J.neckY)}; glowa(n, head); }
     vec4 q = vec4(p, 1.); vec3 o = vec3(dot(a0, q), dot(a1, q), dot(a2, q)), u = vec3(dot(a0.xyz, n), dot(a1.xyz, n), dot(a2.xyz, n));
     if (bok != 0.) { float c = ${F(Math.cos(KAT))}, s = bok * ${F(Math.sin(KAT))}, y = q.y - ${F(J.shoulderY)}, w = q.z - bok * ${F(J.shoulderZ)}; q.yz = vec2(y * c - w * s + ${F(J.shoulderY)}, y * s + w * c + bok * ${F(J.shoulderZ)}); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); o += vec3(dot(r0, q), dot(r1, q), dot(r2, q)); u += vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)); }
@@ -67,8 +68,8 @@ export class Setka {
     const I = await rozwin(buf, P.idx, Uint32Array, 1, porcje), L = [], mapa = new Map(); let at = 0; this.zakres = [0, 1, 2].map((l) => this.zestawy.map((z) => { const klucz = l + z.czesci.join(); let q = mapa.get(klucz); if (!q) { const od = at; for (const c of z.czesci) { const [o, k] = info.czesci[c][l]; L.push(I.subarray(o, o + k)); at += k; } mapa.set(klucz, (q = [od * 4, at - od])); } return q; }));
     const idx = new Uint32Array(at); let o = 0; for (const l of L) { idx.set(l, o); o += l.length; await porcje.krok(); } g.setIndex(new THREE.BufferAttribute(idx, 1));
     const barwy = new Float32Array(4 * 4 * this.zestawy.length); this.zestawy.forEach((z, i) => z.kolor.forEach((c, k) => barwy.set(c, (i * 4 + k) * 4))); const tB = new THREE.DataTexture(barwy, 4, this.zestawy.length, THREE.RGBAFormat, THREE.FloatType); tB.needsUpdate = true;
-    const D = (this.dane = new THREE.DataTexture(new Float32Array(CAP * 5 * 4), CAP, 5, THREE.RGBAFormat, THREE.FloatType)); D.needsUpdate = true; const { m, d } = materials({ tBones: U.tBones, uRows: U.uRows, uCols: U.uCols, tKto: { value: D }, tBarwy: { value: tB }, uUv: { value: info.uv }, uStare: { value: info.stare }, tSetka: { value: kolor }, ...this.ultraU(kolor), uLamps: worldUniforms.uLamps }), e = (this.mesh = new THREE.Mesh(g, m));
-    Object.assign(e, { isBatchedMesh: true, _matricesTexture: null, _indirectTexture: null, _colorsTexture: null, _multiDrawStarts: new Int32Array(CAP), _multiDrawCounts: new Int32Array(CAP), _multiDrawCount: 0, iId: { array: new Float32Array(CAP) }, n: 0 }); POLA.forEach((k, i) => { e[k] = { array: D.image.data.subarray(i * CAP * 4, (i + 1) * CAP * 4) }; }); this.co = D.image.data.subarray(4 * CAP * 4);
+    const D = (this.dane = new THREE.DataTexture(new Float32Array(CAP * 6 * 4), CAP, 6, THREE.RGBAFormat, THREE.FloatType)); D.needsUpdate = true; const { m, d } = materials({ tBones: U.tBones, uRows: U.uRows, uCols: U.uCols, tKto: { value: D }, tBarwy: { value: tB }, uUv: { value: info.uv }, uStare: { value: info.stare }, tSetka: { value: kolor }, ...this.ultraU(kolor), uLamps: worldUniforms.uLamps }), e = (this.mesh = new THREE.Mesh(g, m));
+    Object.assign(e, { isBatchedMesh: true, _matricesTexture: null, _indirectTexture: null, _colorsTexture: null, _multiDrawStarts: new Int32Array(CAP), _multiDrawCounts: new Int32Array(CAP), _multiDrawCount: 0, iId: { array: new Float32Array(CAP) }, n: 0 }); POLA.forEach((k, i) => { e[k] = { array: D.image.data.subarray(i * CAP * 4, (i + 1) * CAP * 4) }; }); this.co = D.image.data.subarray(5 * CAP * 4);
     // Do cienia idą prostsze siatki.
     const C = { s: new Int32Array(CAP), c: new Int32Array(CAP) }, zamien = () => { [e._multiDrawStarts, C.s] = [C.s, e._multiDrawStarts]; [e._multiDrawCounts, C.c] = [C.c, e._multiDrawCounts]; }; this.cien = C; e.onBeforeShadow = zamien; e.onAfterShadow = zamien;
     e.customDepthMaterial = d; e.castShadow = e.receiveShadow = true; e.frustumCulled = false; e.name = 'postacie setka'; e.userData.place = 'both'; e.visible = false; await wgrajSiatke(renderer, g, porcje); await compile(renderer, [e], camera, this.pool.scene, target); await porcje.krok(Infinity);
