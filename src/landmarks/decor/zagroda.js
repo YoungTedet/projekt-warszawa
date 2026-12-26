@@ -5,6 +5,8 @@ import { NOISE } from '../../world/noise.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { Carver } from './rzezbiarz.js';
 import { floodSpots } from '../../world/light.js';
+import { withWorks } from '../../world/graffiti.js';
+import { PRACE } from '../../data/graffiti-atlas.js';
 import { toWorld, FRAME, TERRACE, OUTLINE, SLAB, RAMPS, RAIL, PADS, BENCHES, DOMES, PITS, PIT_DEPTH, CANOPY, PERGOLA, MAT, PAVILION, KIOSK, FENCE } from '../../skate/zagroda.js';
 
 const CONCRETE = 0xb3b1aa, EDGE = 0xa6a49d, SLATD = 0x62728f, POST = 0x9aa2ac, CLAD = 0x8f9193, CLADD = 0x474b53;
@@ -41,33 +43,25 @@ function floorMaterial() {
   return m;
 }
 
-// Własne graffiti: grube litery-bąble, plamy, bazgroły i zacieki, bez cudzych tagów. Osiem pasów 2048×256.
+// Osiem pasów graffiti 2048×256 na rampy, niecki i ławki: podkład z plam farby, na nim bąble, a między nimi tagi z atlasu graffiti (world/graffiti.js).
 const ROWS = 8;
 function graffiti() {
-  const W = 2048, H = 256 * ROWS, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'); let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const sets = [[['ZAGRODA', 'WWA'], '#ff8fc0', '#ffffff', '#4b2a78', '#7fd0ef'], [['FALA', 'DECHA'], '#e9e6ee', '#3a2d8c', '#d77fc4', '#8fc7e8'], [['OLLIE', 'KICK'], '#ffd34d', '#1b1b1b', '#e2543a', '#f3f0e6'], [['WISŁA', 'NURT'], '#c9f27b', '#23502f', '#ffffff', '#5fb7a0'],
-    [['SYRENA', 'OKO'], '#8fd8f2', '#16305c', '#ffffff', '#f29ac0'], [['LATO', 'PION'], '#f4f1ea', '#1d1d22', '#59a7d8', '#e86a8a'], [['CENTRUM', 'POP'], '#b79be8', '#ffffff', '#33215e', '#f0b24a'], [['GRUNT', 'ŚLIZG'], '#f0ede4', '#c23b55', '#2b2b30', '#79c3b6']];
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineCap = 'round';
-  sets.forEach(([words, fill, line, glow, extra], k) => {
-    const y = k * 256; g.save(); g.beginPath(); g.rect(0, y, W, 256); g.clip();
-    for (let i = 0; i < 70; i++) { g.globalAlpha = 0.25 + rnd() * 0.5; g.fillStyle = [fill, glow, extra, '#d8d4cc'][i % 4]; g.beginPath(); g.ellipse(rnd() * W, y + rnd() * 256, 40 + rnd() * 120, 20 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
-    words.forEach((word, j) => {
-      const n = word.length, cx = j ? W * 0.78 : W * 0.29, room = j ? 780 : 1080, step = Math.min(190, room / n); g.globalAlpha = 0.95;
-      [...word].forEach((ch, i) => {
-        g.save(); g.translate(cx + (i - (n - 1) / 2) * step, y + 128 + (i % 2 ? 12 : -10)); g.rotate((rnd() - 0.5) * 0.3); g.transform(1.22, 0, -0.16 + (rnd() - 0.5) * 0.2, 1.02, 0, 0); g.font = `900 ${150 + rnd() * 50}px "Arial Rounded MT Bold", "Arial Black", sans-serif`;
-        const [f, l, o] = j ? [extra, line, glow] : [fill, line, glow]; g.strokeStyle = o; g.lineWidth = 48; g.strokeText(ch, 0, 0); g.strokeStyle = l; g.lineWidth = 24; g.strokeText(ch, 0, 0); const gr = g.createLinearGradient(0, -90, 0, 90); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, f); gr.addColorStop(0.75, f); gr.addColorStop(1, o); g.fillStyle = gr; g.fillText(ch, 0, 0); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(-26, -44, 13, 5, -0.6, 0, 7); g.fill(); g.restore();
-      });
-    });
-    for (let i = 0; i < 18; i++) { // podpisy jednym ruchem: pochyłe pętle o zmiennej wysokości
-      g.globalAlpha = 0.85; g.strokeStyle = ['#17171b', '#f4f4f0', '#2c56a8', '#c22f4a', '#17171b'][i % 5]; g.lineWidth = 3 + rnd() * 5; const x0 = rnd() * W, q0 = y + 60 + rnd() * 140, size = 16 + rnd() * 34, w1 = 1.6 + rnd(), w2 = 3 + rnd() * 2, ph = rnd() * 6; g.beginPath();
-      for (let m = 0; m <= 90; m++) { const t = m / 9, env = 0.55 + 0.45 * Math.sin(t * 1.3 + ph), py = Math.sin(t * w2 + ph) * size * env, px = t * size * 0.55 + Math.sin(t * w1 * 2 + ph) * size * 0.45 - py * 0.3; if (m) g.lineTo(x0 + px, q0 + py); else g.moveTo(x0 + px, q0 + py); } g.stroke();
-      if (rnd() < 0.5) { g.beginPath(); g.moveTo(x0 - 10, q0 + size * 1.2); g.quadraticCurveTo(x0 + size * 3, q0 + size * 0.9, x0 + size * 6, q0 + size * 1.35); g.stroke(); }
+  const W = 2048, H = 256 * ROWS, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  withWorks((img) => {
+    const kind = (k) => Object.keys(PRACE).filter((n) => PRACE[n][0] === k).map(Number), big = kind('babel'), tags = kind('tag'), INK = ['#d9d4c8', '#c7d3d8', '#e3c9cf', '#cfd8c4', '#d8c9e0'];
+    const put = (nr, cx, cy, h, a) => { const [, , x, y, w, q] = PRACE[nr], l = (h * w) / q; g.save(); g.translate(cx, cy); g.rotate(a); g.drawImage(img, x, y, w, q, -l / 2, -h / 2, l, h); g.restore(); };
+    for (let k = 0; k < ROWS; k++) {
+      const y = k * 256; g.save(); g.beginPath(); g.rect(0, y, W, 256); g.clip();
+      for (let i = 0; i < 46; i++) { g.globalAlpha = 0.10 + rnd() * 0.28; g.fillStyle = INK[(i + k) % 5]; g.beginPath(); g.ellipse(rnd() * W, y + rnd() * 256, 40 + rnd() * 130, 20 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
+      for (let i = 0; i < 16; i++) { g.globalAlpha = 0.45 + rnd() * 0.4; put(tags[Math.floor(rnd() * tags.length)], rnd() * W, y + 40 + rnd() * 176, 44 + rnd() * 62, (rnd() - 0.5) * 0.5); } // starsze podpisy pod spodem
+      g.globalAlpha = 0.96; for (let i = 0; i < 4; i++) { const nr = big[(k * 4 + i * 5 + (k >> 1)) % big.length], [, , , , w, q] = PRACE[nr]; put(nr, 256 + i * 512 + (rnd() - 0.5) * 24, y + 128 + (rnd() - 0.5) * 14, Math.min(226, (476 * q) / w), (rnd() - 0.5) * 0.08); }
+      for (let i = 0; i < 5; i++) { g.globalAlpha = 0.9; put(tags[Math.floor(rnd() * tags.length)], 512 * (i % 4) + rnd() * 60, y + 50 + rnd() * 160, 50 + rnd() * 40, (rnd() - 0.5) * 0.6); }
+      g.restore();
     }
-    for (let i = 0; i < 26; i++) { g.globalAlpha = 0.6; g.fillStyle = [line, fill, extra][i % 3]; g.fillRect(rnd() * W, y + 150 + rnd() * 40, 3 + rnd() * 4, 20 + rnd() * 70); }
-    g.restore();
+    t.needsUpdate = true;
   });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  return t;
 }
 
 export function zagroda({ propMaterial, lampMaterial }) {
@@ -166,17 +160,16 @@ export function zagroda({ propMaterial, lampMaterial }) {
   };
   const side = (row, k0, k1, u0, v0, u1, v1, y0, y1) => patch(row, k0, k1, (s, t) => [u0 + (u1 - u0) * s, y0 + (y1 - y0) * t, v0 + (v1 - v0) * s]);
   const [Q, B] = RAMPS, e = 0.012;
-  patch(0, 0, 1, (s, t) => { const u = -10.95 + 1.62 * t; return [u - e, Q.profile(u) + e, Q.v0 + 0.1 + (Q.v1 - Q.v0 - 0.2) * s]; }, 1, 12);
-  side(5, 0, 1, Q.u1 + e, Q.v1 - 0.2, Q.u1 + e, Q.v0 + 0.2, 0.06, Q.top - 0.03);
-  patch(4, 0, 0.62, (s, t) => { const u = B.lip + 0.1 + (B.u1 - B.lip - 0.45) * (1 - t); return [u + e, B.profile(u) + e, B.v1 - 0.25 - (B.v1 - B.v0 - 1.6) * s]; });
-  side(1, 0.05, 0.95, B.u0 - e, B.v0 + 0.3, B.u0 - e, B.v1 - 0.3, 0.05, B.top - 0.04);
+  patch(0, 0, 0.5, (s, t) => { const u = -10.95 + 1.62 * t; return [u - e, Q.profile(u) + e, Q.v0 + 0.1 + (Q.v1 - Q.v0 - 0.2) * s]; }, 1, 12);
+  side(5, 0, 0.75, Q.u1 + e, Q.v1 - 0.2, Q.u1 + e, Q.v0 + 0.2, 0.06, Q.top - 0.03);
+  patch(4, 0, 0.5, (s, t) => { const u = B.lip + 0.1 + (B.u1 - B.lip - 0.45) * (1 - t); return [u + e, B.profile(u) + e, B.v1 - 0.25 - (B.v1 - B.v0 - 1.6) * s]; });
+  side(1, 0, 0.75, B.u0 - e, B.v0 + 0.3, B.u0 - e, B.v1 - 0.3, 0.05, B.top - 0.04);
   { const w = B.v1 + e; patch(5, 0.1, 0.34, (s, t) => { const u = B.u0 + 0.06 + 1.7 * s; return [u, 0.03 + (Math.max(0.05, B.profile(u) - 0.05) - 0.03) * t, w]; }, 8, 1); }
   PADS.forEach(([u0, u1, v0, v1, h], i) => { side(2 + i, 0, (u1 - u0) / 8, u0, v1 + e, u1, v1 + e, h - 0.14, h); side(6, 0, (u1 - u0) / 8, u1, v0 - e, u0, v0 - e, h - 0.14, h); side(7, 0.2, 0.36, u1 + e, v1, u1 + e, v0, h - 0.14, h); side(3, 0.2, 0.36, u0 - e, v0, u0 - e, v1, h - 0.14, h); });
-  BENCHES.slice(0, 2).forEach(([u0, u1, v0, v1, h], i) => { const n = Math.max(1, Math.round((u1 - u0) / 6.5)); for (let q = 0; q < n; q++) { const a = u0 + ((u1 - u0) * q) / n, b = u0 + ((u1 - u0) * (q + 1)) / n; side((q * 3 + 1 + i) % ROWS, 0, 1, a, v1 + e, b, v1 + e, 0.08, h - 0.01); side((q * 3 + 5 + i) % ROWS, 0, 1, b, v0 - e, a, v0 - e, 0.08, h - 0.01); if (q % 2 === 0) patch((q + 4 + i) % ROWS, 0.1, 0.7, (s, t) => [a + (b - a) * (0.1 + 0.6 * s), h + e, v1 - 0.05 - (v1 - v0 - 0.1) * t]); } });
-  PITS.forEach(([u, v, r], i) => { for (let q = 0; q < 2; q++) patch((i * 2 + q) % ROWS, 0, 1, (s, t) => { const a = Math.PI * (q ? 0.13 : 1.13) + Math.PI * 0.74 * s; return [u + Math.cos(a) * (r - e), -PIT_DEPTH + 0.02 + (PIT_DEPTH - 0.04) * t, v + Math.sin(a) * (r - e)]; }, 24, 1); patch((i + 5) % ROWS, 0.08, 0.5, (s, t) => [u - 1.1 + 2.2 * s, -PIT_DEPTH + e, v + 0.35 - 0.9 * t]); });
+  BENCHES.slice(0, 2).forEach(([u0, u1, v0, v1, h], i) => { const n = Math.max(1, Math.round((u1 - u0) / 3.4)); for (let q = 0; q < n; q++) { const a = u0 + ((u1 - u0) * q) / n, b = u0 + ((u1 - u0) * (q + 1)) / n; side((q * 3 + 1 + i) % ROWS, 0, 1, a, v1 + e, b, v1 + e, 0.08, h - 0.01); side((q * 3 + 5 + i) % ROWS, 0, 1, b, v0 - e, a, v0 - e, 0.08, h - 0.01); if (q % 2 === 0) patch((q + 4 + i) % ROWS, 0.1, 0.7, (s, t) => [a + (b - a) * (0.1 + 0.6 * s), h + e, v1 - 0.05 - (v1 - v0 - 0.1) * t]); } });
+  PITS.forEach(([u, v, r], i) => { for (let q = 0; q < 6; q++) patch((i * 2 + q) % ROWS, 0, 0.75, (s, t) => { const a = Math.PI * (q % 2 ? 0.13 : 1.13) + Math.PI * 0.74 * ((s + (q >> 1)) / 3); return [u + Math.cos(a) * (r - e), -PIT_DEPTH + 0.02 + (PIT_DEPTH - 0.04) * t, v + Math.sin(a) * (r - e)]; }, 10, 1); });
   DOMES.slice(1).forEach(([u, v, r], i) => { for (let q = 0; q < 3; q++) patch([1, 4, 0][(q + i) % 3], q / 3, (q + 1) / 3, (s, t) => { const a = -(q + s) * (TAU / 3), b = 0.03 + t * 1.3, w = 1.012; return [u + Math.cos(a) * Math.cos(b) * r * w, Math.sin(b) * r * 0.74 * w, v + Math.sin(a) * Math.cos(b) * r * w]; }, 12, 8); });
   for (const [row, u, v, w, h] of [[5, -1.3, 0.6, 2.2, 0.8], [4, 0.9, -1.2, 1.5, 0.55], [1, 0.3, 1.8, 1.4, 0.5]]) patch(row, 0.55, 0.98, (s, t) => [CANOPY.u + u + w * (s - 0.5), CANOPY.h + 0.3 + e, CANOPY.v + v - h * (t - 0.5)]);
-  { const [a, b, q, w] = KIOSK; side(0, 0, 0.62, a - e, q + 0.3, a - e, w - 0.3, 0.1, 2.6); side(6, 0, 0.6, a + 0.3, w + e, b - 0.3, w + e, 0.1, 2.5); side(4, 0, 0.62, b - 0.3, q - e, a + 0.3, q - e, 0.1, 2.5); side(2, 0, 0.62, b + e, w - 0.3, b + e, q + 0.3, 0.1, 2.5); }
   for (const [row, a, b] of [[3, 20.5, 25.2], [7, -39.8, -35.6]]) side(row, 0, 0.6, b, FENCE.v + 0.085, a, FENCE.v + 0.085, 0.2, 1.9);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
   { const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: graffiti(), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.renderOrder = 2; out.push(m); }

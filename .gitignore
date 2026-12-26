@@ -10,3 +10,4 @@ data/raw/
 # „Czarna Mańka”: prawa autorskie do słów mogą trwać do końca 2026 r., dodać 1 stycznia 2027
 public/snd/grajek/czarna-manka.*
 public/snd/grajek/wladka-1917.*
+__pycache__/
