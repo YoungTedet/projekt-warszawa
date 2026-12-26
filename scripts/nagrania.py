@@ -191,6 +191,8 @@ HITS = {
     'przechodzien:miekki': lambda: steps(F + 'R11-07*', 8, 0.28) + steps(F + 'R10-05*', 5, 0.28),
     'przechodzien:obcas': lambda: steps(F + 'R10-19*', 7, 0.3) + steps(F + 'R11-35*', 7, 0.26),
     'dzwonek': lambda: [cut('dzwonki/Bell-ring*', 0.03, 1.6, lo=500, down=0.6), cut('dzwonki/Bicycle-bell-1*', 0, 1.35, lo=500, down=0.3), cut('dzwonki/Bicycle-bell-3*', 0.03, 0.78, lo=500, down=0.2), cut('dzwonki/Bsum*', 0.05, 1.75, lo=500, down=0.3), cut('usc-klaksony/R04-61*', 0.3, 2.2, lo=500, down=0.3)],
+    'kaluza:kola': lambda: [cut('kaluze/baradari/splash/splash1*', 0.08, 0.86, lo=120, up=0.02, down=0.35), cut('kaluze/baradari/splash/splash2*', 0.03, 1.0, lo=120, up=0.02, down=0.45), cut('kaluze/rubberduck/splash_13*', 0.0, 0.56, lo=120, up=0.01, down=0.2), cut('kaluze/rubberduck/splash_08*', 0.05, 0.6, lo=120, up=0.01, down=0.25)],
+    'kaluza:krok': lambda: [cut('kaluze/frankie/sfx_step_water_l*', 0, 0.5, lo=120, up=0.002, down=0.3), cut('kaluze/frankie/sfx_step_water_r*', 0, 0.5, lo=120, up=0.002, down=0.3), cut('kaluze/rubberduck/splash_02*', 0.0, 0.5, lo=120, up=0.002, down=0.2)],
     'golebieStart': lambda: [cut('golebie/*', 52.7, 54.6, lo=250, up=0.05, down=0.5), cut('golebie/*', 58.9, 61.2, lo=250, up=0.05, down=0.6)],
 }
 
