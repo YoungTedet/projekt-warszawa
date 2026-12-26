@@ -1,5 +1,5 @@
 // Ruch na stacji Centrum: rozkład i jazda pociągów, bramki, windy, odliczanie na tablicach. Bez three.js i bez DOM, działa w testach.
-import { ST } from './metro-frame.js';
+import { CENTRUM_FRAME } from './metro-frame.js';
 import { FLAPS, LIFTS, S0, S1 } from './metro-plan.js';
 
 export const HEADWAY = 150, DWELL = 27; // s; odstęp jak na tablicach ze zdjęć w godzinach dnia (ok. 2,5 min)
@@ -25,24 +25,28 @@ const hash = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return 
 // dir 1 = na południe (Kabaty, tor przy peronie zachodnim), −1 = na północ (Młociny, peron wschodni).
 export const TRACKS = [{ dir: 1, t: -TRAIN.track, to: 'KABATY', shift: 128 }, { dir: -1, t: TRAIN.track, to: 'MŁOCINY', shift: 60 }];
 
+// Układ stacji dla symulacji: rama, tory, miejsce zatrzymania (s środka składu), bramki, windy, typy składów z progami losowania
+// oraz wysokości `deep` (poniżej czuć podmuch pociągu) i `low` (poniżej jest już peron: podmuch pełny).
+export const CENTRUM = { name: 'Metro Centrum', frame: CENTRUM_FRAME, tracks: TRACKS, stop: TRAIN.stop, flaps: FLAPS, lifts: LIFTS, types: TYPES, share: SHARE, deep: -9, low: -13 };
+
 export const current = { sim: null }; // stacja w scenie; czyta ją dźwięk (src/audio.js)
 
 export class MetroSim {
-  constructor() {
-    this.clock = 0; this.events = []; this.wind = 0;
-    this.trains = TRACKS.map((k) => ({ ...k, on: false, s: 0, v: 0, a: 0, door: 0, type: TYPES[0], number: 0 }));
-    this.lifts = LIFTS.map((l) => ({ l, y: l.stops[0].y, i: 0, step: 1, door: 1, wait: 0, moving: false, used: false }));
+  constructor(st = CENTRUM) {
+    this.st = st; this.clock = 0; this.events = []; this.wind = 0;
+    this.trains = st.tracks.map((k) => ({ ...k, on: false, s: 0, v: 0, a: 0, door: 0, type: st.types[0], number: 0 }));
+    this.lifts = st.lifts.map((l) => ({ l, y: l.stops[0].y, i: 0, step: 1, door: 1, wait: 0, moving: false, used: false }));
     for (const q of this.lifts) this.place(q);
     this.settle();
   }
   tau(k) { return (this.clock + k.shift) % HEADWAY; }
   // Sekundy do kolejnych przyjazdów na dany tor; 0 = pociąg stoi.
-  next(i, n = 2) { const k = TRACKS[i], u = this.tau(k), first = u < T_ARRIVE ? T_ARRIVE - u : u < T_ARRIVE + DWELL ? 0 : HEADWAY - u + T_ARRIVE; return Array.from({ length: n }, (_, j) => first === 0 && j ? HEADWAY - u + T_ARRIVE + (j - 1) * HEADWAY : first + j * HEADWAY); }
+  next(i, n = 2) { const k = this.st.tracks[i], u = this.tau(k), first = u < T_ARRIVE ? T_ARRIVE - u : u < T_ARRIVE + DWELL ? 0 : HEADWAY - u + T_ARRIVE; return Array.from({ length: n }, (_, j) => first === 0 && j ? HEADWAY - u + T_ARRIVE + (j - 1) * HEADWAY : first + j * HEADWAY); }
   settle() {
-    TRACKS.forEach((k, i) => {
+    const { tracks, types, share, stop } = this.st; tracks.forEach((k, i) => {
       const u = this.tau(k), m = motion(u), q = this.trains[i], was = q.door, wasV = q.v, on = !!m; q.number = Math.floor((this.clock + k.shift) / HEADWAY) * 2 + i;
-      q.type = TYPES[SHARE.findIndex((v) => hash(q.number) < v)]; q.on = on; if (!on) { q.v = 0; q.door = 0; return; }
-      q.s = TRAIN.stop + k.dir * m.x; q.v = m.v; q.a = m.a; q.door = m.door;
+      q.type = types[share.findIndex((v) => hash(q.number) < v)]; q.on = on; if (!on) { q.v = 0; q.door = 0; return; }
+      q.s = stop + k.dir * m.x; q.v = m.v; q.a = m.a; q.door = m.door;
       if (was === 0 && m.door > 0) this.events.push({ kind: 'drzwi', i }); if (m.closing && !q.closing) this.events.push({ kind: 'sygnał', i });
       if (wasV > 0 && m.v === 0) this.events.push({ kind: 'stop', i }); q.closing = !!m.closing;
     });
@@ -50,15 +54,15 @@ export class MetroSim {
   // me: { x, y, z } – gracz; can be null w testach. Zwracane zdarzenia zbiera dźwięk.
   update(dt, me) {
     this.clock += dt; if (this.events.length > 40) this.events.length = 0; this.settle(); // zdarzenia odbiera dźwięk
-    const [s, t] = me ? ST(me.x, me.z) : [1e6, 0], y = me?.y ?? 0;
+    const [s, t] = me ? this.st.frame.ST(me.x, me.z) : [1e6, 0], y = me?.y ?? 0;
     this.gates(dt, s, t, y); for (const q of this.lifts) this.lift(q, dt, s, t, y);
     // Podmuch: czoło jadącego składu w pobliżu gracza stojącego na peronie albo antresoli.
-    let w = 0; if (y < -9) for (const q of this.trains) if (q.on && q.v > 1) { const d = Math.max(0, Math.abs(q.s - s) - TRAIN.length / 2); w = Math.max(w, (q.v / CRUISE) * Math.exp(-d / 35) * (y < -13 ? 1 : 0.5) * (Math.sign(q.t) === Math.sign(t) ? 1 : 0.6)); }
+    let w = 0; if (y < this.st.deep) for (const q of this.trains) if (q.on && q.v > 1) { const d = Math.max(0, Math.abs(q.s - s) - TRAIN.length / 2); w = Math.max(w, (q.v / CRUISE) * Math.exp(-d / 35) * (y < this.st.low ? 1 : 0.5) * (Math.sign(q.t) === Math.sign(t) ? 1 : 0.6)); }
     this.wind += (w - this.wind) * (1 - Math.exp(-dt * 2));
   }
   gates(dt, s, t, y) {
     const folk = this.folk ?? []; // podróżni [s, t, y] też otwierają bramki
-    for (const f of FLAPS) {
+    for (const f of this.st.flaps) {
       const a = f.axis === 's' ? s - f.s : t - f.t, c = f.axis === 's' ? t - f.t : s - f.s, near = Math.abs(y - f.y) < 1 && Math.abs(a) < 1.7 && Math.abs(c) < f.w / 2 + 0.24 || folk.some((q) => Math.abs(q[2] - f.y) < 1 && Math.abs(f.axis === 's' ? q[0] - f.s : q[1] - f.t) < 1.2 && Math.abs(f.axis === 's' ? q[1] - f.t : q[0] - f.s) < f.w / 2), was = f.open;
       f.open = Math.max(0, Math.min(1, f.open + (near ? 6 : -2.5) * dt)); if (near && was === 0) this.events.push({ kind: 'bramka', s: f.s, t: f.t, y: f.y });
       f.solid.off = f.open > 0.25;
