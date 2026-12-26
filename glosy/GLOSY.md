@@ -180,3 +180,11 @@ Ten sam model. Nazwa głosu to skrót z naszych narzędzi.
 | zibi | Tata (222), Przechodzień (258), Lech (362) |
 | zofia | Zosia (239), Marlena (262), Lidka (270), Bibi (272), Lena (305) |
 | zosia | Wnuczka (223), Gabi (228), Magda (244), Ola (269), Wiktoria (343), Zuzia (394), Amelia (420) |
+
+## Telefony 501–525 i rozmowy 489–498
+
+Model `eleven_v4`, te same ustawienia i obróbka co przy 219–488 (cisza ucięta, mono 64 kb/s, ta sama głośność). Teksty: `src/data/glosy/telefony.json` i `rozmowy.json`. Każda osoba od telefonów ma jeden głos we wszystkich swoich rozmowach i w mostach `most.*`. Nagrane za zgodą Tadeusza 26 grudnia 2026.
+
+| Osoba | Głos | Pliki |
+|---|---|---|
+| telefon/marek | kris | 108 kwestii |
