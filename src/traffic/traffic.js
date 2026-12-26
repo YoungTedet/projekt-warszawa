@@ -12,13 +12,14 @@ import { TRAM as LOW } from '../data/tramwaj.js';
 
 const GRID = (71 * Math.PI) / 180, CYCLE = 46;
 // Osobowe mają wymiary z gotowych modeli (data/auta.js); base: od przodu auta do tylnej osi.
-const PACE = { maluch: [10.5, 1.5], lada: [11.5, 1.7], zuk: [10.5, 1.3], suv: [12, 2], offroad: [12, 2], pickup: [12, 2], minivan: [12, 1.9], ducato: [11.5, 1.7], duster: [12, 2] };
+const PACE = { maluch: [10.5, 1.5], lada: [11.5, 1.7], zuk: [10.5, 1.3], karetka: [12.5, 1.9], suv: [12, 2], offroad: [12, 2], pickup: [12, 2], minivan: [12, 1.9], ducato: [11.5, 1.7], duster: [12, 2] };
 export const KINDS = [
   ...Object.entries(AUTA).map(([id, A]) => ({ id, length: A.L, width: A.W, base: +(A.L / 2 - A.wheels[0]).toFixed(2), vmax: PACE[id]?.[0] ?? 12.5, accel: PACE[id]?.[1] ?? 2.2 })),
   { id: 'van', length: 5.42, width: 2.02, base: 4.35, vmax: 11.5, accel: 1.7 }, { id: 'combo', length: 4.44, width: 1.84, base: 3.6, vmax: 12, accel: 1.9 },
   { id: 'bus', length: 18.35, width: 2.55, base: 8.6, vmax: 11, accel: 1.1, big: true, joint: 11.05, axle: 3.85, parts: [10.7, 6.9] }, // przegubowy: przegub i długości członów
   { id: 'solo', length: 12, width: 2.55, base: 8.75, vmax: 11, accel: 1.2, big: true },
 ];
+const AMBULANCE = 4; // które auto z kolei jest karetką: jedna na miasto, więc nie ma jej w MIX ani wśród zaparkowanych (SHAREOF)
 const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k])), MIX = 'suv octavia hatchback passat taxi wagon mazda compact suv octavia van passat logan hatchback mazda maluch combo minivan octavia suv milano taxi wagon hatchback passat mercedes mazda suv compact octavia ducato coupe hatchback wagon lada combo passat offroad duster zuk'.split(' '), CABS = new Set(['octavia', 'passat', 'mazda', 'mercedes']);
 // Prostokąty zajęte przez pojazd: środek, kąt, długość; autobus ma dwa człony.
 export function carBodies(c) {
@@ -66,7 +67,7 @@ export class Traffic {
     this.railSources = this.rails.filter((e) => this.faded(...e.p[0]) === 1);
     this.cars = []; this.trams = []; this.people = [];
     const long = this.roads.filter((e) => e.length > 14 && e.next.length).flatMap((e) => Array(Math.ceil((e.length * e.lanes) / 60) * (e.main ? 6 : 1)).fill(e)); // więcej aut na długich odcinkach i na czterech głównych ulicach
-    for (let i = 0; i < cars + buses; i++) { const c = { ...CAR, id: i, kind: i < buses ? (i % 7 < 3 ? KIND.bus : KIND.solo) : KIND[MIX[i % MIX.length]], tint: i * 7 + 3, pace: 0.86 + ((i * 7 + 3) % 10) * 0.025, room: 1.7 + this.rand() * 1.1, lag: 0.95 + this.rand() * 0.5 }; c.taxi = CABS.has(c.kind.id) && c.id % 4 === 1; this.cars.push(c); for (let k = 0; k < 20 && !this.putCar(c, long[Math.floor(this.rand() * long.length)], 0.15 + this.rand() * 0.6); k++); }
+    for (let i = 0; i < cars + buses; i++) { const c = { ...CAR, id: i, kind: i < buses ? (i % 7 < 3 ? KIND.bus : KIND.solo) : i === buses + AMBULANCE ? KIND.karetka : KIND[MIX[i % MIX.length]], tint: i * 7 + 3, pace: 0.86 + ((i * 7 + 3) % 10) * 0.025, room: 1.7 + this.rand() * 1.1, lag: 0.95 + this.rand() * 0.5 }; c.taxi = CABS.has(c.kind.id) && c.id % 4 === 1; this.cars.push(c); for (let k = 0; k < 20 && !this.putCar(c, long[Math.floor(this.rand() * long.length)], 0.15 + this.rand() * 0.6); k++); }
     const fast = FAST_KINDS.map((kind, i) => { const c = { ...CAR, id: cars + buses + i, kind, tint: i, pace: 1, room: 2, lag: 0.45 }; this.cars.push(c); this.park(c); return c; }); this.sport = new Szybkie(this, fast); // czekają poza światem na swój przejazd
     for (let i = 0; i < trams; i++) { const t = { ...TRAMCAR, id: i, type: SET_OF[i % 4], set: SETS[SET_OF[i % 4]], hist: [] }; this.trams.push(t); this.putTram(t, this.rails.filter((e) => e.length > 30)[0] ? this.pick(this.rails.filter((e) => e.length > 20)) : this.rails[0], this.rand()); }
     this.walkers = new Walkers(this, city, people); this.people = this.walkers.people; // piesi: people/walkers.js

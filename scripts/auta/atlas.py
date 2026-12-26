@@ -14,6 +14,7 @@ from scipy.ndimage import distance_transform_edt, map_coordinates
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / 'public/modele/auta'
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+if not Path(FONT).exists(): import matplotlib; FONT = str(Path(matplotlib.get_data_path()) / 'fonts/ttf/DejaVuSans-Bold.ttf')  # Mac
 
 
 def tex(folder, n, size, mode='RGB'):
@@ -162,6 +163,17 @@ def flota(cid, T):
     finish(cid, tuple(A['size']), out)
 
 
+def karetka(path, T):
+    """Karetka zostaje żółta: angielskie napisy zamalowane, w ich miejscu AMBULANS. Tekstura jest zapisana do góry nogami, więc napisy robimy na odwróconej."""
+    S = 1024; im = tex(T, 2, S).transpose(Image.FLIP_TOP_BOTTOM); d = ImageDraw.Draw(im); Y = im.getpixel((620, S - 200)); k = 4
+    for x0, y0, x1, y1, turn in [(364, 86, 596, 118, 0), (708, 223, 872, 248, 0), (70, 346, 301, 379, 0), (81, 550, 117, 794, 90), (28, 898, 416, 952, 0)]:
+        y0, y1 = S - y1, S - y0; d.rectangle((x0, y0, x1, y1), fill=Y); w, h = (y1 - y0, x1 - x0) if turn else (x1 - x0, y1 - y0); m = Image.new('L', (w * k, h * k)); e = ImageDraw.Draw(m); s = h * k * 1.2
+        while e.textlength('AMBULANS', font=ImageFont.truetype(FONT, int(s))) > w * k * 0.94: s -= 2
+        e.text((w * k / 2, h * k / 2), 'AMBULANS', font=ImageFont.truetype(FONT, int(s)), fill=255, anchor='mm'); m = m.rotate(turn, expand=True).resize((x1 - x0, y1 - y0), Image.LANCZOS); im.paste((214, 40, 22), (x0, y0), m)
+    a = np.asarray(im); near = distance_transform_edt(a.max(-1) < 12, return_distances=False, return_indices=True); im = Image.fromarray(a[tuple(near)])  # czarne tło między płatami dawało z daleka ciemne szwy
+    im = im.transpose(Image.FLIP_TOP_BOTTOM); finish('karetka', (S, S), [(im, 1, 0, 0)])
+
+
 if __name__ == '__main__':
-    if sys.argv[1] in ('bawaria', 'gruchot'): globals()[sys.argv[1]](sys.argv[2], sys.argv[3])
+    if sys.argv[1] in ('bawaria', 'gruchot', 'karetka'): globals()[sys.argv[1]](sys.argv[2], sys.argv[3])
     else: flota(sys.argv[1], sys.argv[3])
