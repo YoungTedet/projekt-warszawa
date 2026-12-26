@@ -232,8 +232,8 @@ const CABIN = `
 
 // Materiał jednego typu pojazdu. skin = { map, mask, rects, L, W, H }, cab = { belt, roof, front, rear, z, seats, pillar }.
 // `crew` = pierwszy wiersz załogi w crewTexture. Wariant `near` odsłania wnętrze dla prawdziwych postaci, a `glass` dokłada na to szybę.
-export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0, taxi = [0, 0, 0], duo = 99, green = 0, lamp = [0, 0, 0, 0] }, mode = '') {
-  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `pojazd5${mode}`; bindGlass(m);
+export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0, taxi = [0, 0, 0], duo = 99, green = 0, lamp = [0, 0, 0, 0], clean = false }, mode = '') {
+  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `${clean ? 'czysty' : ''}` + (`pojazd5${mode}`); bindGlass(m);
   if (mode) m.defines = { REAL_FOLK: '' }; if (glass) Object.assign(m, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, forceSinglePass: true });
   const r = skin?.rects ?? Array(5).fill(new THREE.Vector4()), v = (value) => ({ value });
   const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? cab.floor ?? 0.38 : 0), uTaxi: v(new THREE.Vector4(...taxi, duo)), uDoor: v(new THREE.Vector4(...[0, 1, 2, 3].map((i) => (bus ? cab.doors?.[i] : null) ?? 1e3))), uDoorY: v(new THREE.Vector4(...(cab?.doorY ?? [0, 0]), green, 0)), uLamp: v(new THREE.Vector4(...lamp)), uCrew: v(crew), tCrew: v(crewTexture()),
@@ -285,7 +285,7 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
           base *= mix(vec3(1.), vColor.rgb, kPaint); if (vP.y > uTaxi.w && kPaint > 0.5 && fract(vD.z * 0.6180339) < 0.3) base = vec3(0.012); // czarny dach
           if (uBus < 0.2 && kPaint > 0.01) { // lakier metaliczny ciemnieje ku krawędziom; kurz osiada przy progach i za kołami
             float lum = dot(vColor.rgb, vec3(0.3, 0.6, 0.1)), nv = clamp(dot(normalize(vN), normalize(vEye - vP)), 0., 1.); base *= mix(1., mix(0.62, 1.12, nv), kPaint * step(0.35, fract(vD.z * 0.7320508)) * smoothstep(0.9, 0.6, lum));
-            float dirt = fract(vD.z * 0.4142136), low = smoothstep(0.62, 0.2, vP.y), arc = min(distance(vP.xy, uArch.xz + vec2(-0.12, 0.)), distance(vP.xy, uArch.yz + vec2(-0.12, 0.))) - uArch.w, dust = (low * low * 0.75 + 0.4 * smoothstep(0.22, 0., arc) * smoothstep(0.75, 0.35, vP.y)) * (0.35 + 0.65 * dirt);
+            float dirt = fract(vD.z * 0.4142136), low = smoothstep(0.62, 0.2, vP.y), arc = min(distance(vP.xy, uArch.xz + vec2(-0.12, 0.)), distance(vP.xy, uArch.yz + vec2(-0.12, 0.))) - uArch.w, dust = (low * low * 0.75 + 0.4 * smoothstep(0.22, 0., arc) * smoothstep(0.75, 0.35, vP.y)) * (0.35 + 0.65 * dirt)${clean ? ' * 0.08' : ''};
             if (eyeD < 30.) dust *= 0.55 + 0.9 * nVal(vP.xy * vec2(9., 14.) + vD.z); base = mix(base, vec3(0.17, 0.15, 0.125), clamp(dust, 0., 0.7) * kPaint); kPaint *= 1. - 0.7 * clamp(dust, 0., 1.); }
         #endif
         diffuseColor.rgb = mix(base, vec3(0.), kGlass);
@@ -311,7 +311,7 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
     // Bufor jest już w sRGB, więc przyciemnienie i odbicie składają się w przybliżeniu jak w świetle liniowym.
     if (glass) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float gs = clamp(max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), 0., 1.); gl_FragColor.rgb *= kGlass; gl_FragColor.a = mix(1., 0.81 * (1. - gs) / (1. + 1.5 * gs), kGlass);');
   };
-  if (!mode) { const S = { skin, cab, arch, bus, top, crew, taxi, duo, green }; let a, b; Object.defineProperties(m, { near: { get: () => (a ??= vehicleMaterial(S, 'near')) }, glass: { get: () => (b ??= vehicleMaterial(S, 'glass')) } }); }
+  if (!mode) { const S = { skin, cab, arch, bus, top, crew, taxi, duo, green, clean }; let a, b; Object.defineProperties(m, { near: { get: () => (a ??= vehicleMaterial(S, 'near')) }, glass: { get: () => (b ??= vehicleMaterial(S, 'glass')) } }); }
   return m;
 }
 // Szyby puli bliskich pojazdów: te same instancje i wierzchołki, ale tylko trójkąty nadwozia.
