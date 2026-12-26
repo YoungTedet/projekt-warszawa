@@ -17,6 +17,7 @@ import { Windows } from './okna.js';
 import { through } from '../world/view.js';
 import { distToSegment } from '../geo/polygon.js';
 import { createStation } from './metro-view.js';
+import { createSwieto } from './swieto-view.js';
 
 const NEAR = 75, KEEP = 82, HIGH = 70; // z ulicy: odległość od otworu, przy której podziemia pojawiają się i znikają, oraz najwyższy lot
 const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]), cross = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
@@ -41,7 +42,8 @@ export class Underground {
     for (const _ of bakeSteps()) if (rest && performance.now() - t > 6) await breath(); await breath();
     const rail = buildRailings(); for (const o of [rail, buildMask()]) { o.matrixAutoUpdate = false; this.scene.add(o); } this.world.lods.push(rail); await breath();
     const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); await breath();
-    const st = createStation(this.scene); st.near = (me) => me.x > -40; this.add((this.station = st)); await breath();
+    const st = createStation(this.scene); st.near = (me) => me.x > -40 && me.z > -230; this.add((this.station = st)); await breath();
+    this.swieto = this.add(createSwieto()); await breath();
     const d = this.add(createDworzec(this.scene)); d.board.updateMatrixWorld(true); this.scene.add(d.board); this.world.lods.push(d.board);
   }
   add(part) { part.group.userData.place = 'below'; part.group.updateMatrixWorld(true); this.scene.add(part.group); this.parts.push(part); return part; }

@@ -2,13 +2,14 @@
 // Pod ziemią nie działają mapy z góry: niebo i słońce wpadają tylko przez otwory w ziemi, resztę dają oprawy (`lamps` w planie).
 import * as THREE from 'three';
 import { distToSegment, inRing, bounds } from '../geo/polygon.js';
-import { AREA, AREA2, underground } from './plan.js';
+import { AREA, AREA2, AREA3, underground } from './plan.js';
 
-const RES = 2, H1 = AREA.h * RES, W = Math.max(AREA.w, AREA2.w) * RES, H = H1 + AREA2.h * RES; // próbek na metr; w teksturze pod mapą śródmieścia (AREA) leży mapa dworca (AREA2)
+const RES = 2, H1 = AREA.h * RES, H2 = H1 + AREA2.h * RES, W = Math.max(AREA.w, AREA2.w, AREA3.w) * RES, H = H2 + AREA3.h * RES; // próbek na metr; w teksturze pod mapą śródmieścia (AREA) leży mapa dworca (AREA2), a pod nią Świętokrzyska (AREA3)
 // Obszary: początek w pikselach, rozmiar, przejście świat ↔ piksel, poziomy podłóg w kolejnych kanałach.
 const ZONES = [
   { j0: 0, w: AREA.w * RES, h: H1, to: (x, z) => [(x - AREA.x) * RES, (z - AREA.z) * RES], from: (i, j) => [AREA.x + i / RES, AREA.z + j / RES], floors: [-4, -7.2, -10.8, -14.5] },
   { j0: H1, w: AREA2.w * RES, h: AREA2.h * RES, to: (x, z) => { const a = x - AREA2.o[0], b = z - AREA2.o[1]; return [(a * AREA2.c + b * AREA2.s) * RES, (b * AREA2.c - a * AREA2.s) * RES]; }, from: (i, j) => [AREA2.o[0] + (i * AREA2.c - j * AREA2.s) / RES, AREA2.o[1] + (i * AREA2.s + j * AREA2.c) / RES], floors: [-4, -9.4] },
+  { j0: H2, w: AREA3.w * RES, h: AREA3.h * RES, to: (x, z) => [(x - AREA3.x) * RES, (z - AREA3.z) * RES], from: (i, j) => [AREA3.x + i / RES, AREA3.z + j / RES], floors: [-7, -12, -17, -19] },
 ], within = (Z, x, z) => { const [i, j] = Z.to(x, z); return i >= 0 && j >= 0 && i < Z.w && j < Z.h; };
 const shared = (o) => { o.clone = function () { return this; }; return o; };
 const tex = (fmt, n) => { const t = shared(new THREE.DataTexture(new Uint8Array(W * H * n), W, H, fmt)); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
@@ -17,21 +18,22 @@ export const under = {
   kwHole: { value: tex(THREE.RGFormat, 2) },    // r: odległość od brzegu otworu (wewnątrz > 0,5), g: głębokość jego dna
   kwUBox: { value: shared(new THREE.Vector4(AREA.x, AREA.z, AREA.w, AREA.h)) },
   kwUBox2: { value: shared(new THREE.Vector4(...AREA2.o, AREA2.c, AREA2.s)) }, kwUSize: { value: shared(new THREE.Vector4(AREA2.w, AREA2.h, RES / W, RES / H)) },
+  kwUBox3: { value: shared(new THREE.Vector4(AREA3.x, AREA3.z, AREA3.w, AREA3.h)) },
   kwUCol: { value: shared(new THREE.Vector4(1.0, 0.97, 0.90, 3.8)) }, // barwa opraw, w = natężenie
 };
 export const UNDER_GLSL = `
-uniform sampler2D kwLit4, kwHole; uniform vec4 kwUBox, kwUBox2, kwUSize, kwUCol;
+uniform sampler2D kwLit4, kwHole; uniform vec4 kwUBox, kwUBox2, kwUBox3, kwUSize, kwUCol;
 bool kwInBox(vec2 q, vec2 size){ return all(greaterThan(q, vec2(0.))) && all(lessThan(q, size)); }
 vec2 kwHall(vec2 p){ p -= kwUBox2.xy; return vec2(dot(p, kwUBox2.zw), dot(p, vec2(-kwUBox2.w, kwUBox2.z))); } // osie dworca
-bool kwBelow(vec3 p){ return p.y < -0.06 && (kwInBox(p.xz - kwUBox.xy, kwUBox.zw) || kwInBox(kwHall(p.xz), kwUSize.xy)); }
-vec2 kwUv(vec2 p){ vec2 q = p - kwUBox.xy; if (!kwInBox(q, kwUBox.zw)) q = clamp(kwHall(p), vec2(.5), kwUSize.xy - .5) + vec2(0., kwUBox.w); return q * kwUSize.zw; }
+bool kwBelow(vec3 p){ return p.y < -0.06 && (kwInBox(p.xz - kwUBox.xy, kwUBox.zw) || kwInBox(kwHall(p.xz), kwUSize.xy) || kwInBox(p.xz - kwUBox3.xy, kwUBox3.zw)); }
+vec2 kwUv(vec2 p){ vec2 q = p - kwUBox.xy; if (!kwInBox(q, kwUBox.zw)) { vec2 r = p - kwUBox3.xy; q = kwInBox(r, kwUBox3.zw) ? clamp(r, vec2(.5), kwUBox3.zw - .5) + vec2(0., kwUBox.w + kwUSize.y) : clamp(kwHall(p), vec2(.5), kwUSize.xy - .5) + vec2(0., kwUBox.w); } return q * kwUSize.zw; }
 float kwRim(vec2 q, out float deep){ vec2 h = textureLod(kwHole, kwUv(q), 0.).rg; deep = h.g * -16.; return (h.r - 0.5) * 12.; }
 // Słońce: promień musi przejść przez otwór w ziemi. Zejście w Dworcu jest pod dachem hali, więc słońca nie ma.
 float kwShaft(vec3 p, vec3 sun){ if (p.x < kwUBox.x) return 0.; float deep, k = -p.y / max(sun.y, 0.05), d = kwRim(p.xz + sun.xz * k, deep); return smoothstep(-0.05, 0.1, d) * step(deep - 0.4, p.y); }
 vec3 kwDeep(vec3 p, vec3 n, vec3 sky){
   float deep, d = kwRim(p.xz + n.xz * 0.6, deep), h = max(-p.y, 0.3), o = d > 5.8 ? 1. : clamp((0.5 + 0.5 * d / sqrt(d * d + h * h * 0.6)) * smoothstep(-5.9, -3., d), 0., 1.) * smoothstep(deep - 2.5, deep - 0.4, p.y);
   o = mix(o, 1., smoothstep(-0.7, -0.06, p.y) * step(-0.3, d)); kwSky *= o;
-  vec4 s = textureLod(kwLit4, kwUv(p.xz + n.xz * 0.4), 0.) * 4.; float e = p.x < kwUBox.x ? mix(s.y, s.x, smoothstep(-4.6, -4.1, p.y)) : mix(mix(mix(s.w, s.z, smoothstep(-11.5, -10.95, p.y)), s.y, smoothstep(-8., -7.4, p.y)), s.x, smoothstep(-4.7, -4.1, p.y));
+  vec4 s = textureLod(kwLit4, kwUv(p.xz + n.xz * 0.4), 0.) * 4.; float e = p.x < kwUBox.x ? mix(s.y, s.x, smoothstep(-4.6, -4.1, p.y)) : p.z < kwUBox.y ? mix(mix(mix(s.w, s.z, smoothstep(-17.6, -17.1, p.y)), s.y, smoothstep(-12.6, -12.1, p.y)), s.x, smoothstep(-7.6, -7.1, p.y)) : mix(mix(mix(s.w, s.z, smoothstep(-11.5, -10.95, p.y)), s.y, smoothstep(-8., -7.4, p.y)), s.x, smoothstep(-4.7, -4.1, p.y));
   if (n.y < -0.5) return sky * o + kwUCol.rgb * kwUCol.w * (min(e * clamp(e * 4.4, 0.45, 1.7), max(0.56, e)) + 0.06); // sufit: jasna smuga wzdłuż opraw i ciemniej między rzędami, reszta to światło odbite od posadzki
   float up = n.y > 0.5 ? 1. : 0.80;
   return sky * o + kwUCol.rgb * kwUCol.w * (e * up + 0.10);

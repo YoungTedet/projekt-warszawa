@@ -1,6 +1,6 @@
 # Metro Świętokrzyska (M1 i M2): źródła i plan budowy
 
-Stan: gotowa część 1 (kod dla wielu stacji). Reszta to na razie źródła i plan. Zdjęcia służyły tylko do oglądania. Google Maps i Street View nie były używane.
+Stan: gotowe części 1 i 2 (kod dla wielu stacji, antresola z zejściami). Peronów jeszcze nie ma. Zdjęcia służyły tylko do oglądania. Google Maps i Street View nie były używane.
 
 ## Źródła
 
@@ -26,8 +26,8 @@ Stan: gotowa część 1 (kod dla wielu stacji). Reszta to na razie źródła i p
 |---|---|---|---|
 | Korpus | 156 × 20,1 m | 135 × 27 m (największa szerokość) | Wikipedia |
 | Peron | wyspowy, 120,0 × 11,6 m | wyspowy, 120,9 × 12,0 m (Wikipedia: 127 × 12 m) | OSM |
-| Środek peronu w grze (x, z) | 95,7, −456,6 | 207,3, −390,3 | OSM |
-| Kierunek toru | 69,7° od osi x, lekko na skos do Marszałkowskiej | −18,4° od osi x, wzdłuż Świętokrzyskiej | OSM |
+| Środek peronu w grze (x, z) | 98,6, −453,9 | 207,3, −390,3 | OSM |
+| Kierunek toru | 70,0° od osi x, lekko na skos do Marszałkowskiej | −18,4° od osi x, wzdłuż Świętokrzyskiej | OSM |
 | Głębokość peronu | ok. 12 m | ok. 19 m | Wikipedia |
 | Wysokość hali peronowej | 4 m | 4 m | Wikipedia |
 | Słupy | jeden rząd na środku | 34 kielichowe w dwóch rzędach | Wikipedia |
@@ -105,7 +105,7 @@ Rama to układ `s` (wzdłuż torów) i `t` (w bok). Tworzy ją `lineFrame(x, z, 
 
 | Stacja | Rama | s rośnie | t rośnie | Peron |
 |---|---|---|---|---|
-| M1 | `lineFrame(95.7, -456.6, 69.7)` | na południe | na wschód | s od −60 do 60, t od −5,8 do 5,8 |
+| M1 | `lineFrame(98.6, -453.9, 70)` | na południe | na wschód | s od −60 do 60, t od −5,5 do 5,5; osie torów z OSM: t = ±7,5 |
 | M2 | `lineFrame(207.3, -390.3, -18.4)` | na wschód | na północ | s od −60,45 do 60,45, t od −6 do 6 |
 
 - **Siatki:** `new Mesh3(rama)`, `new Prints(rama)`, `stationMaterial(rama)`. Wszystkie stacje dzielą jeden program shadera.
@@ -118,10 +118,32 @@ Rama to układ `s` (wzdłuż torów) i `t` (w bok). Tworzy ją `lineFrame(x, z, 
 - **Bramki i windy:** `machines(sim, put)` w `metro-view.js` rysuje je z układu.
 - Bez parametru wszystko liczy dla stacji Centrum. `current.sim` nadal oznacza Centrum, bo czyta je dźwięk.
 
+### Antresola i zejścia (`swieto-plan.js`, `swieto-build.js`, `swieto-view.js`)
+
+`swieto-plan.js` ma ramy `M1` i `M2`, poziomy `Y` (`hall` −7, `m1` −12, `link` −17, `m2` −19) i wszystkie dane bez three.js. Pokoje przy M1 są zapisane w osiach M1, reszta w osiach M2.
+
+**Jak dopisać peron:**
+
+1. **Posadzka:** `flat(M2, 'peron M2', [s0, s1, t0, t1], { y: Y.m2, top: … })`. Nazwa kawałka zaczyna się sama od `swieto `.
+2. **Biegi z antresoli:** kawałek z `ramp: { lo, hi, y1, n }` i `clear` (stałe) albo z `carry` i `walls: false` (ruchome; wzór: `bank()` w `metro-plan.js`). Posadzkę antresoli bieg wycina sam. Rysunek posadzki i sufitu trzeba wyciąć osobno, np. dzieląc kawałek.
+3. **Miejsca na schody ruchome** są już ogrodzone szkłem w `GLASS`: M2 zachód s od −60,4 do −46,6, M2 wschód s od 0,1 do 8,4. Usuń szybę między bramkami a szybem (s = −60,4 i s = 0,1).
+4. **Windy:** szyb przy s od −25,3 do −20 to na razie pełny trzon w `CORES`. Nowy przystanek windy M1 to wpis w `LIFTS.m1[1].stops`, od najniższego.
+5. **Tory:** `tracks`, `stop` i typy składów w `LINE1` albo `LINE2`, pociągi przez `new Trains(grupa, { frame, rail })`.
+6. **Lampy:** `lamp(rama, s, t, y, moc)`. Mapa światła `AREA3` ma już cztery poziomy: −7, −12, −17 i −19.
+7. **Rysunek:** własny plik i `underground.add({ group, update, near })`. Kody wzorów `K` są wspólne ze stacją Centrum.
+
+**Przyjęte bez źródła** (wybrane jako najbardziej prawdopodobne): wysokość antresoli 3 m, liczba bramek w rzędach, spoczniki na schodach, rozstaw słupów, miejsca reklam i ławek, stałe schody na całej szerokości wejść 1 i 5–9 (część może być ruchoma). Wejścia 3, 4, 6 i 8 nie mają w OSM liczby stopni, więc dostały 42, a wejście 7 ma 44 zamiast 48, żeby stopnie nie były za płytkie. Wejście 5 ma 42 zamiast 35.
+
+**Pominięte:** winda przy wyjściu 6, bo w tym miejscu stoi bryła czerpni, i winda na końcu hali (s = 48), bo prowadzi tylko na peron M2.
+
+**Wejście 9:** szklane sklepienie przy Zielnej, opisane wcześniej jako zjazd do garażu, leży dokładnie nad schodami z OSM. Dlatego jest teraz zadaszeniem tego wejścia, otwartym od ulicy.
+
+Sprawdza to `scripts/swieto-test.mjs` (w `npm run test:metro`): każde wejście w dół i w górę w trzech torach, stopnie dla deski, droga z każdego wejścia do środka hali, bramki, windy i losowe błądzenie.
+
 ## Podział budowy
 
 1. **Rama i symulacja dla wielu stacji: gotowe.** Stacja Centrum po zmianie jest identyczna co do wierzchołka i ruchu.
-2. **Bryła antresoli i 9 wejść.** Posadzki, ściany, schody, windy, kolizje, otwory w ziemi, światło. Da się zejść i przejść pod skrzyżowaniem.
+2. **Antresola i 9 wejść: gotowe.** Posadzki, ściany, schody, windy, bramki, lokale, kolizje, otwory w ziemi, światło.
 3. **Peron M2 i zejścia.** Sufit, słupy, ściany z własnym pasem liter, prześwietlone tunele, pociągi M2.
 4. **Peron M1.** Zieleń, granat, wrzos, kratownice, pociągi M1.
 5. **Łącznik M1–M2 i winda.**
