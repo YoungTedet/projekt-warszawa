@@ -30,6 +30,7 @@ import { Underground } from './underground/index.js';
 import { PLACES, START } from '../config/places.js';
 import { loadFoto } from './world/grafiki.js';
 import { loadGraffiti } from './world/graffiti.js';
+import { loadBodies, ready } from './world/nadwozia.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
@@ -177,7 +178,7 @@ world.stream().then(async () => {
   minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
   stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer).then(() => loadGraffiti(renderer)); // zdjęcia reklam i witryn oraz graffiti dochodzą na końcu
   await rest();
-  traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); skate.walkers = traffic.sim.walkers; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
+  traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = traffic.sim.walkers; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
   underground.keep(traffic.crowd.pool.sets); await underground.build(rest);
   // Głosy dochodzą po starcie; bez nagrań (bare) rozmowy idą na samych dymkach. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.

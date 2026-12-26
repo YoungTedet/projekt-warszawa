@@ -3,6 +3,7 @@ import { MAT, part, merge, block, blob, pipe, Shell, Skin, vehicleMaterial, ramp
 import { carCrew } from '../people/crew.js';
 import { sees } from './view.js';
 import { SPORT } from './szybkie.js';
+import { ready, modelCar } from './nadwozia.js';
 
 // Samochody: osiem typów nadwozi, wspólnych dla aut zaparkowanych i jadących. Taksówka to nie typ, tylko flaga (`taxi`). Zarysy wymyślone, proporcje jak w prawdziwych klasach aut.
 // prof: linia boczna [x, y] od dołu tyłu do dołu przodu; plan: połowa szerokości; belt: dolna krawędź okien.
@@ -73,7 +74,7 @@ export const PAINTS = [['#eceded', 25], ['#17181a', 16], ['#6a6e72', 13], ['#b3b
 const VANS = ['#eceded', '#eceded', '#eceded', '#eceded', '#b3b7ba', '#3b3f43', '#1f3354'].map((c) => new THREE.Color(c)), FIRM_PAINT = FIRMS.map((f) => new THREE.Color(f[4]));
 // Auto z liczby losowej: typ, lakier, numer, rozmiar w obrębie klasy, taksówka. Wspólne dla zaparkowanych i jadących (render.js).
 export function carLook(type, k, seed) {
-  if (TYPES[type].color) return { type, seed: 40, color: new THREE.Color(TYPES[type].color), size: 1 }; const van = TYPES[type].van, f = van ? firm(seed) : -1; return { type, seed, color: f >= 0 ? FIRM_PAINT[f] : van ? VANS[k % VANS.length] : PAINTS[k % PAINTS.length], size: type === 'suv' ? 0.95 + (seed % 7) * 0.016 : van ? 1 : 0.98 + (seed % 5) * 0.01 };
+  if (TYPES[type].color) return { type, seed: TYPES[type].seed, color: new THREE.Color(TYPES[type].color), size: 1 }; const van = TYPES[type].van, f = van ? firm(seed) : -1; return { type, seed, color: f >= 0 ? FIRM_PAINT[f] : van ? VANS[k % VANS.length] : PAINTS[k % PAINTS.length], size: type === 'suv' ? 0.95 + (seed % 7) * 0.016 : van ? 1 : 0.98 + (seed % 5) * 0.01 };
 }
 
 // ---------- rysunek nadwozia ----------
@@ -197,6 +198,7 @@ function floor(g) { const p = g.attributes.position; for (let i = 0; i < p.count
 function plate(x, y, dir) { const g = new THREE.PlaneGeometry(0.52, 0.114).rotateY((dir * Math.PI) / 2).translate(x, y, 0); return part(g, PLATE); }
 
 export function buildCar(id) {
+  if (TYPES[id].model) return modelCar(id, { id, ...TYPES[id] });
   const S = { id, ...TYPES[id] }, sh = new Shell(S), skin = paintSkin(S, sh), hub = (x) => sh.zAt(x, S.r + S.arch * 0.9);
   const wheels = (near) => S.wheels.flatMap((x, i) => [1, -1].flatMap((s) => (near && S.rims ? sportWheel : wheel)(x, S.r, s * (hub(x) - (near ? 0.022 : 0.0)), s, i === 1, near && S.rims ? S.rims : S.spokes ?? { mini: 8, hatch: 5, kompakt: 5, kombi: 5, sedan: 10, suv: 5, van: 9, combo: 8 }[id], near)));
   const under = (z = 0.82) => block(S.L - 0.5, 0.1, S.W * z, 0, S.yb + 0.03, 0, MATTE, BLACK), ONLY = [0, 0, 0, 5], sticker = (w, h, x, y, z, turn, set, hub) => part(new THREE.PlaneGeometry(w, h).rotateY(turn).translate(x, y, z), DECAL, [set, 0, 0], hub), dx = (S.doors[0] + S.doors[1]) / 2;
@@ -241,12 +243,13 @@ export class CarFleet {
     const need = {}, sum = [{}, {}]; for (const c of this.cars) need[c.type] = (need[c.type] || 0) + 1; let built = false;
     const mesh = (id, k, n) => { const M = carModel(id), m = pool(M.lods[k], this.crew && !k ? M.material.near : M.material, n, { colors: true }); m.onBeforeShadow = () => { m.seen = m.count; m.count = m.total ?? m.count; }; m.onAfterShadow = () => { m.count = m.seen; }; m.matrixAutoUpdate = false; this.group.add(m); return m; }, drop = (m) => { this.group.remove(m); m.dispose(); };
     for (const k of [0, 1]) for (const id in need) { const to = SHARE[k][id]?.[0] ?? id; sum[k][to] = (sum[k][to] || 0) + need[id]; }
+    for (const id in need) if (!ready(id)) delete need[id]; // model z pliku jeszcze się pobiera
     for (const id in need) {
       // Pule 2 i 3 bywają wspólne dla kilku typów (SHARE), więc żyją osobno w this.wide i rosną według sumy aut; po podmianie odświeżają je wszystkie typy.
       const s = this.sets[id], wide = [0, 1].map((k) => { const to = SHARE[k][id]?.[0] ?? id; return { to, key: `${to}${k}`, n: sum[k][to], size: SHARE[k][id]?.[1] ?? 1 }; });
-      if (s && s.n >= need[id] && wide.every((w) => this.wide[w.key]?.n >= w.n)) continue; const miss = [id, ...wide.map((w) => w.to)].filter((t) => !cache[t]); if (miss.length) { if (built) continue; built = true; carModel(miss[0]); if (miss.some((t) => !cache[t])) continue; }
-      const M = carModel(id); if (!s || s.n < need[id]) { if (s) s.m.slice(0, 2).forEach(drop); const n = Math.ceil(need[id] * 1.3) + 4; this.sets[id] = { n, m: [mesh(id, 0, n), mesh(id, 1, n)], scale: [1, 1, wide[0].size, wide[1].size] };
-        if (this.crew) { if (s?.glass) this.group.remove(s.glass); this.group.add((this.sets[id].glass = glaze(this.sets[id].m[0], M.material.glass))); for (const c of this.cars) if (c.type === id) c.crew = this.crew.list('car', c.seed, () => carCrew(c.seed, M.S.cab.seats)); } }
+      if (s && s.v === cache[id]?.v && s.n >= need[id] && wide.every((w) => this.wide[w.key]?.n >= w.n)) continue; const miss = [id, ...wide.map((w) => w.to)].filter((t) => !cache[t]); if (miss.length) { if (built) continue; built = true; carModel(miss[0]); if (miss.some((t) => !cache[t])) continue; }
+      const M = carModel(id); if (!s || s.v !== M.v || s.n < need[id]) { if (s) { s.m.slice(0, 2).forEach(drop); if (s.v !== M.v) s.m[0].geometry.dispose(); } /* v: wersja modelu z bliska, zmienia się z ustawieniem grafiki */ const n = Math.ceil(need[id] * 1.3) + 4; this.sets[id] = { n, v: M.v, m: [mesh(id, 0, n), mesh(id, 1, n)], scale: [1, 1, wide[0].size, wide[1].size] };
+        if (this.crew) { if (s?.glass) this.group.remove(s.glass); this.group.add((this.sets[id].glass = glaze(this.sets[id].m[0], M.material.glass))); for (const c of this.cars) if (c.type === id) c.crew = this.crew.list('car', c.seed, () => carCrew(c.seed, M.S.cab.seats, M.S.cab.small)); } }
       wide.forEach((w, k) => { const old = this.wide[w.key]; if (old?.n >= w.n) return; if (old) drop(old.m); const n = Math.ceil(w.n * 1.3) + 4; this.wide[w.key] = { n, m: mesh(w.to, k + 2, n) }; });
       for (const t in this.sets) for (const k of [0, 1]) this.sets[t].m[k + 2] = this.wide[`${SHARE[k][t]?.[0] ?? t}${k}`]?.m ?? this.sets[t].m[1];
     }
@@ -266,7 +269,7 @@ export class CarFleet {
   // Dla aut stojących: przelicza dopiero po ruchu gracza albo dołożeniu kafla. Zwraca true, gdy coś się zmieniło.
   // Po samym obrocie kamery (turned) zmienia się tylko kolejność w pulach, nie skład, więc cienie zostają.
   update(x, y, z, turned = false) {
-    if (this.detail !== this.was) { this.was = this.detail; this.dirty = true; } const wait = this.cars.some((c) => !this.sets[c.type]), moved = this.dirty || wait || Math.hypot(x - this.at[0], y - this.at[1], z - this.at[2]) >= 4; if (!moved && !turned) return false;
+    if (this.detail !== this.was) { this.was = this.detail; this.dirty = true; } const wait = this.cars.some((c) => (this.sets[c.type] ? this.sets[c.type].v !== cache[c.type]?.v : ready(c.type))), moved = this.dirty || wait || Math.hypot(x - this.at[0], y - this.at[1], z - this.at[2]) >= 4; if (!moved && !turned) return false;
     if (moved) { this.at = [x, y, z]; this.dirty = false; this.group.userData.stamp = (this.group.userData.stamp ?? 0) + 1; } this.refresh(...this.at); return moved;
   }
 }

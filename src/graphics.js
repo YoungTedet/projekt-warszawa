@@ -17,7 +17,7 @@ export const OPTIONS = [
   { id: 'skin', group: 'Szczegóły', label: 'Tekstury ludzi', sub: 'Ostrzejsza skóra i tkaniny z widocznym splotem u części przechodniów. Pobiera ok. 10 MB.', cost: 'mały', v: [0, 1], name: ['zwykłe', 'dokładne'] },
   { id: 'grass', group: 'Szczegóły', label: 'Trawa', sub: 'Gęstość kępek na trawnikach wokół Ciebie.', cost: 'mały', v: [0, 0.5, 1, 1.5], name: ['wyłączona', 'rzadka', 'gęsta', 'bardzo gęsta'] },
   { id: 'trees', group: 'Szczegóły', label: 'Drzewa', sub: 'Jak daleko drzewa mają pełne korony.', cost: 'mały', v: [0, 1, 2], name: ['proste', 'średnie', 'pełne'] },
-  { id: 'detail', group: 'Szczegóły', label: 'Zasięg szczegółów', sub: 'Z jakiej odległości widać balkony, szyldy, ławki i dokładne auta.', cost: 'średni', v: [0.5, 0.75, 1, 1.4], name: ['mały', 'średni', 'duży', 'bardzo duży'] },
+  { id: 'detail', group: 'Szczegóły', label: 'Zasięg szczegółów', sub: 'Z jakiej odległości widać balkony, szyldy, ławki i dokładne auta. Od tego zależy też dokładność modeli szybkich aut.', cost: 'średni', v: [0.5, 0.75, 1, 1.4], name: ['mały', 'średni', 'duży', 'bardzo duży'] },
   { id: 'far', group: 'Szczegóły', label: 'Dalekie tło', sub: 'Miasto za granicą mapy, widoczne głównie z lotu i na końcu ulic.', cost: 'średni', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'people', group: 'Ruch', label: 'Ludzie', sub: 'Ilu pieszych chodzi po mieście. Nadmiarowi znikają dopiero poza kadrem.', cost: 'mały', v: [0.35, 0.65, 1], name: ['mało', 'średnio', 'dużo'] },
   { id: 'cars', group: 'Ruch', label: 'Auta w ruchu', sub: 'Ile aut jeździ po ulicach. Nadmiarowe odjeżdżają poza kadr.', cost: 'mały', v: [0.35, 0.65, 1], name: ['mało', 'średnio', 'dużo'] },
