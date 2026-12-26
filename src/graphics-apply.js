@@ -12,7 +12,7 @@ export function applyGraphics(graphics, parts) {
   const { renderer, post, sky, world } = parts;
   const A = {
     res: (v) => { const r = Math.min(graphics.dpr(), 2) * v; if (renderer.getPixelRatio() !== r) renderer.setPixelRatio(r); },
-    aa: (v) => { post.samples = v; }, ao: (v) => { post.ao = v; }, bloom: (v) => { post.bloom = !!v; }, shafts: (v) => { post.shafts = !!v; },
+    aa: (v) => { post.samples = v; }, ao: (v) => { post.ao = v; }, bloom: (v) => { post.bloom = !!v; }, shafts: (v) => { post.shafts = !!v; }, wet: (v) => { post.wet = !!v; }, film: (v) => { post.film = !!v; },
     shadows: (v) => sky.setShadows({ quality: v }), range: (v) => sky.setShadows({ range: v }),
     glass: (v) => { worldUniforms.uGlass.value = v; }, tex: (v) => { worldUniforms.uTex.value = v; parts.textures?.setAnisotropy(v ? 8 : 2); parts.textures?.setLevel(v); },
     skin: (v) => { parts.postacie?.setka?.ultra(!!v); }, // ludzie wczytują się po mieście; wtedy main.js ustawia to raz

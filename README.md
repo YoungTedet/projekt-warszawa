@@ -43,7 +43,7 @@ Przycisk „Grafika” u góry po prawej albo ostatnia zakładka menu (Enter, na
 | Wysoka | pełny wygląd miasta |
 | Ultra | pełna rozdzielczość ekranu i największe zasięgi |
 
-Zmiana pojedynczej opcji przełącza zestaw na „Własne”. Pole widzenia, limit klatek i licznik klatek nie należą do zestawów, więc działają z każdym. „Przywróć domyślne” wraca do trybu automatycznego. Paski przy opcjach pokazują zmierzony wpływ na płynność; najwięcej daje niższa rozdzielczość. Potem liczą się poświata, wygładzanie krawędzi i cieniowanie zakamarków.
+Zmiana pojedynczej opcji przełącza zestaw na „Własne”. Mokre ulice, klisza filmowa, pole widzenia, limit klatek i licznik klatek nie należą do zestawów, więc działają z każdym. „Przywróć domyślne” wraca do trybu automatycznego. Paski przy opcjach pokazują zmierzony wpływ na płynność; najwięcej daje niższa rozdzielczość. Potem liczą się poświata, wygładzanie krawędzi i cieniowanie zakamarków.
 
 Menu działa z klawiatury (strzałki, Enter, Esc, Tab i Shift + Tab), z pada (krzyżak lub lewa gałka, zderzaki zmieniają zakładki) i myszą. Stopka podpowiada przyciski urządzenia użytego ostatnio.
 
