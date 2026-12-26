@@ -51,3 +51,9 @@ export class Upadek {
   }
   kosci(out, o = 0, root = this.root) { return zapisz(this.S, root, this.s, out, o); }
 }
+// Poza z ekranu: macierze kości `data` pomnożone przez macierz siatki `m` (kolumnami, jak w three.js) → macierze względem punktu `at` i kierunku siatki.
+export function poza(data, m, at) {
+  const ang = Math.atan2(m[2], m[0]), c = Math.cos(ang), q = Math.sin(ang), R = [[c, 0, q], [0, 1, 0], [-q, 0, c]], M = [0, 1, 2].map((r) => [m[r], m[4 + r], m[8 + r], m[12 + r] - [at.x, at.y, at.z][r]]), L = R.map((v) => [0, 1, 2, 3].map((k) => v[0] * M[0][k] + v[1] * M[1][k] + v[2] * M[2][k])), out = new Float32Array(192);
+  for (let k = 0; k < 16; k++) for (let r = 0; r < 3; r++) for (let j = 0; j < 4; j++) { const o = k * 12; out[o + r * 4 + j] = L[r][0] * data[o + j] + L[r][1] * data[o + 4 + j] + L[r][2] * data[o + 8 + j] + (j === 3 ? L[r][3] : 0); }
+  return { pose: out, root: { x: at.x, y: at.y, z: at.z, ang } };
+}

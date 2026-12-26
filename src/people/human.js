@@ -305,5 +305,6 @@ export class Solo {
     this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); const look = lookTexture(1), mats = humanMaterial(this.tex, look, 1); write(look, 0, P);
     this.mesh = humanMesh(P.woman, 0, mats, 1); this.mesh.geometry.instanceCount = 1; this.mesh.iB.array.set([0.5, 0.5, 0, P.tall]);
   }
-  pose(P) { const j = solve(P, this.data), h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; return j; }
+  pose(P) { const j = solve(P, this.data); this.write(); return j; }
+  write() { const h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; } // same kości z `data` do shadera
 }

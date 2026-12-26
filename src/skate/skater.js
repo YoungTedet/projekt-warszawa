@@ -6,6 +6,7 @@ import { KERB } from './kerbs.js';
 import { paceOf, contactOf, PACE } from './ruch.js';
 import { onStairs } from './stand.js';
 import { footing, rise } from './parked.js';
+import { Upadek } from '../people/upadek.js';
 import { stairLeap, gain } from './leap.js';
 
 const PI = Math.PI, DEG = PI / 180;
@@ -21,6 +22,7 @@ export const TUNE = {
   landOk: 50 * DEG, landClean: 22 * DEG,
   manualPull: 3.4, manualGrow: 1.1, manualKick: 6.2, grabRelease: 0.12, // manual: ucieczka balansu, jej wzrost, siła W/S; grab puść najpóźniej tyle s przed ziemią
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
+  limp: 6.2, // od tej siły (prędkość + dodatki) gleba może być bezwładna, a 2,5 wyżej jest zawsze
   runOut: 5.2, // wolniejsza wpadka kończy się zbiegnięciem z deski, szybsza upadkiem
   rampLaunch: 1.1, // o tyle m/s musi urwać się wznoszenie, żeby deska wyskoczyła z krawędzi rampy
   grindReach: 0.7, crash: 2.4, bump: 3.2, soft: 1.5, brush: 0.21, // strata prędkości na przeszkodzie, od której jest gleba (bump: tuż po pierwszym odepchnięciu przy ścianie); grindReach: klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
@@ -85,7 +87,7 @@ export class Skater {
     if (inp.revert) this.revT = 0.3; else this.revT -= dt;
     if (this.tail && (this.linkT -= dt) <= 0 && !this.rev) this.commit();
     if (this.state === 'off') { this.stepLoose(dt); return; }
-    if (this.state === 'bail') { this.stepBail(dt, inp); if (this.people && this.bailT < this.fall.walk) this.meet(); this.prevCrouch = inp.crouch; return; }
+    if (this.state === 'bail') { this.stepBail(dt, inp); if (this.people && !this.fall.rag && this.bailT < this.fall.walk) this.meet(); this.prevCrouch = inp.crouch; return; }
     if (this.idle > 2.2 && this.state === 'roll') this.combo = 1;
     // Ładowanie wybicia działa na ziemi i na krawędzi.
     if (this.state !== 'air') {
@@ -114,7 +116,7 @@ export class Skater {
       const at = (o) => this.people(this.x + fx * (d + 0.25) + fz * o, this.z + fz * (d + 0.25) - fx * o, this.y) === p, a = at(TUNE.brush), b = at(-TUNE.brush);
       if (!(a && b)) { const side = a ? 1 : -1; this.rubP = p; this.rubT = 0.8; this.rubS = side; this.v *= 0.72; this.wob = 1; if (this.state === 'roll') this.dir -= side * 0.08; this.emit('brush', { side, person: p }); return; } // side: 1 = człowiek po lewej stronie jazdy
     }
-    if (down) this.v = 0; else if (this.v > TUNE.soft || this.state !== 'roll') { this.bail('Zderzenie z człowiekiem'); this.v *= 0.1; } else { this.v = 0; this.pushV = 0; }
+    if (down) this.v = 0; else if (this.v > TUNE.soft || this.state !== 'roll') { const v = this.v; this.bail('Zderzenie z człowiekiem', { person: p }); this.v *= 0.1; if (this.state === 'bail') this.emit('knock', { person: p, v, dir: this.dir }); } else { this.v = 0; this.pushV = 0; }
   }
 
   // Siła wybicia: rośnie do pełnej, chwilę trzyma, po przetrzymaniu spada.
@@ -522,8 +524,23 @@ export class Skater {
     this.loose = { x: this.x, y: this.y, z: this.z, vx: fx * v0 * (hit ? -0.12 : q) + fz * s * 0.7, vz: fz * v0 * (hit ? -0.12 : q) - fx * s * 0.7, vy: hit ? 1.2 : this.state === 'roll' ? 0.5 : 1.3, yaw: turned, roll: this.flip ? this.flip.ang : 0, wy: s * (1.2 + 2.6 * this.rand()), wr: this.flip ? 7 : s * (reason.startsWith('Obrót') ? 5 : 2.5 + this.rand() * 4), rest: false };
     const more = kind === 'zbieg' ? 0 : Math.min(0.7, Math.max(0, 0.24 + (v0 * 0.89) / TUNE.skid - 0.85)) + 0.45 * hard; // szybsza gleba: dłuższy poślizg, a z wysoka dłuższe leżenie, zanim postać zacznie wstawać; hard: 0 do ok. 1,8 m spadania, 1 od ok. 5 m
     Object.assign(this, { state: 'bail', bailT: 0, fall: { kind, hard, rebound: wall ? 1.8 + 0.12 * v0 : 0, stairs: reason === 'Schody', v0, more, vy: this.vy, yaw: turned, side: s, time: (kind === 'zbieg' ? 1.15 : 1.85) + more, walk: (kind === 'zbieg' ? 0.55 : 1.3) + more, skip: kind === 'zbieg' ? 0.5 : 0.65 }, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0, slide: 0, body: 0, rev: null, pushV: 0, land0: 0, man: null, manT: 0, revT: 0, grabbing: false, grabT: 0, best: { grind: 0, air: 0, man: 0 } });
+    this.wiotko(reason, wall, hard);
+  }
+  // Gruba gleba: zamiast klatek z fall.js ciało leci bezwładnie (upadek.js). `moc` rośnie z prędkością, wysokością, ścianą i schodami; zwykłe wpadki zostają bez zmian.
+  // `cialo()` podaje pozę widoczną na ekranie (ustawia ją session.js), bez niej ciało zaczyna od stania. `bezwladnie`: null samo decyduje, true zawsze, false nigdy.
+  wiotko(reason, wall, hard) {
+    const F = this.fall, v0 = F.v0, los = Math.sin(this.x * 5.17 + this.z * 9.43 + v0 * 3.1) * 4375.85, moc = v0 + 5 * hard + (wall || F.stairs ? 1.5 : 0) + (reason === 'Zderzenie z człowiekiem' ? 1.2 : 0), force = this.bezwladnie ?? null; F.moc = moc;
+    if (F.kind === 'zbieg' || reason === 'Kąpiel w fontannie' || !(force ?? (reason === 'Potrącenie' || los - Math.floor(los) < (moc - TUNE.limp) / 2.5))) return;
+    const [fx, fz] = this.fwd(), c = this.cialo?.() ?? { root: { x: this.x, y: this.y, z: this.z, ang: Math.atan2(fz, fx) } }, back = F.kind === 'tył' && !wall, up = Math.max(this.vy, wall || reason === 'Zderzenie z człowiekiem' ? 0.6 : 0.2), stop = wall ? 0.55 : reason === 'Zderzenie z człowiekiem' ? 0.62 : 1;
+    F.rag = new Upadek(this.world, c.root, 1, { pose: c.pose, lezy: 0.25 + 0.5 * Math.min(1, moc / 14), tempo: 1.25, seed: los - Math.floor(los), wolno: (x, z) => footing(this.world, x, z, this.y), ku: () => F.look === undefined ? null : { x: this.x - Math.sin(F.look) * 50, z: this.z - Math.cos(F.look) * 50 } })
+      .pchnij((h, side) => { const k = v0 * stop * (back ? 1.12 - 0.3 * h : 0.4 + 0.52 * h) + F.side * side * 0.25; return [fx * k - fz * F.side * 0.35, up + (h > 1 ? 0.15 : 0), fz * k + fx * F.side * 0.35]; }); // w przód: góra ciała leci szybciej niż nogi; w tył: nogi uciekają do przodu
+  }
+  stepRag(dt, inp) {
+    const F = this.fall, R = F.rag; this.bailT += dt; this.stepLoose(dt); if (this.bailT > 0.7 && (inp.skip || inp.crouch)) F.quick = true;
+    const hit = R.uderzyl; R.step(dt, F.quick); if (R.uderzyl && !hit) this.emit('thud', { k: Math.min(1, R.uderzyl / 6) }); this.x = R.x; this.y = R.y; this.z = R.z; this.v = R.v; this.vy = 0; if (R.etap === 'koniec') this.stepOff();
   }
   stepBail(dt, inp) {
+    if (this.fall.rag) return this.stepRag(dt, inp);
     const F = this.fall; this.bailT += dt; if (F.kind === 'zbieg') this.v *= Math.exp(-dt * 2.4); else if (this.y > 0.02 + this.world.floor(this.x, this.z, this.y, 0.02) || this.bailT < 0.24) this.v *= Math.exp(-dt * 0.5); else this.v = Math.max(0, this.v - TUNE.skid * dt); // w powietrzu pęd zostaje, a ciało na ziemi hamuje tarcie
     this.vy -= TUNE.gravity * dt; this.y += this.vy * dt;
     const [fx, fz] = this.fwd(), W = this.world, back = this.bailT > F.walk; let mx = fx * this.v, mz = fz * this.v;

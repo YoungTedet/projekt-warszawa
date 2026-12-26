@@ -33,7 +33,8 @@ export class Board {
       const v = clamp((s.fall?.v0 ?? s.v ?? 3) / 8);
       if (s.fall?.kind === 'zbieg') { this.play('push', 0.4); this.play('push', 0.3, { delay: 0.24 }); } else { this.play('bail', 0.55 + 0.45 * v, { rate: 1.05 - 0.12 * v }); this.play('push', 0.15 + 0.2 * v, { delay: 0.16, rate: 0.8 }); }
       this.play('clatter', 0.3, { delay: 0.05 });
-    } else if (type === 'clatter') this.play('clatter', 0.18 + 0.62 * clamp(d.k ?? 0.4));
+    } else if (type === 'thud') this.play('bail', 0.35 + 0.5 * d.k, { rate: 0.86 }); // bezwładne ciało uderza o ziemię
+    else if (type === 'clatter') this.play('clatter', 0.18 + 0.62 * clamp(d.k ?? 0.4));
     else if (type === 'slide') this.play('scrub', 0.42); else if (type === 'revert') this.play('scrub', 0.34, { rate: 1.15 });
     else if (type === 'manual') this.play('catch', 0.22, { hard: true, rate: 0.8 }); else if (type === 'link') this.play('joint', 0.16); else if (type === 'fakie') this.play('push', 0.08, { rate: 1.3 });
   }
