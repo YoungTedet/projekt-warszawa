@@ -220,3 +220,10 @@ Teren płaski. Bramy i pasaże pod budynkami (`building_passage`) są zamknięte
 - `src/people/zywe.js` – oczy, mruganie oraz włosy i spódnice wszystkich osób: procesor liczy stan do 16 m (`zywe()`, wiersze 7 i 8 tablicy `tKto`), wierzchołki rusza `wepnijZycie()`. Cel wzroku zapisuje `gaze()` w `a.patrzy`. Po zmianie plików osób uruchom `npm run test:zywe`.
 - Cień pod butami rysuje `contactMesh` (`human.js`): ujemne `iB.w` oznacza osobę z obsady, a jej cień jest mocniejszy i ciaśniejszy.
 - Upadki: `grubosc(nr)` (`src/people/grubosc.js`) mówi, o ile ubranie odstaje od brył w `ragdoll.js`; od niej zależą styk z ziemią, odsuwanie rąk i wysokość siedzenia (`seatLift`). `ground()` ze `stand.js` odróżnia prawdziwą podłogę od wysokości gracza poza korytarzem.
+
+## Telefon, radio i aparat
+
+- `src/ui/telefon.js` – telefon (krzyżak w lewo lub P). Zabiera grze tylko krzyżak, A i B (`bez()`), a na klawiaturze strzałki, Enter i Esc. Stany: `ukryty`, `otwarty`, `nizej` (sam film w rogu). `src/ui/aparat.js` – zdjęcia, zbliżenie, galeria w IndexedDB.
+- `src/radio/` – `piosenki.js` (stacje i listy: tylko tytuły, wykonawcy i numery filmów), `program.js` (kolejność, zapowiedzi, wiadomości), `radio.js` (całość), `youtube.js` i `pliki.js` (dwa źródła), `nazwy.js` (rozpoznawanie plików po nazwie), `start.js` (podłączenie, ładowane osobno). Głosy prowadzących: `glosy/radio`, spis `radio/piosenki.json`. Opis, źródła i zasady: `docs/radio.md`.
+- Film z YouTube musi być widoczny, gdy gra: nie zasłaniaj go, nie zmniejszaj poniżej 200 × 200 px i nie puszczaj samego dźwięku. Nagrań piosenek nie dodajemy do repozytorium ani do gry.
+- Po zmianie list, zapowiedzi lub nazw uruchom `npm run test:radio`.
