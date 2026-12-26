@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { Stamp } from './drobiazgi.js';
+import { readyWall, readyLod } from './gotowe.js';
 import { ITEMS, WEEDS, PRINTS } from '../data/podworka.js';
 
 // Wyposażenie podwórek: modele do listy ITEMS z data/podworka.js, chwasty pod murami i atlas nadruków (mural, bazgroły, tabliczki).
@@ -58,11 +59,19 @@ function atlas() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
+// Gotowe modele z meble.dat (instancje); z daleka i na niskiej grafice te proste bryły.
+const plain = (g) => ({ near: g, far: g });
+const READY = {
+  kubel: readyWall('wheelie', M(B([0.03, 0.032, 0.034], 0.46, 0.86, 0.4, 0, 0.5, 0), B([0.045, 0.047, 0.05], 0.5, 0.08, 0.46, 0, 0.98, 0), [-0.2, 0.2].map((x) => P(cyl(0.08, 0.08, 0.05, 8, 0, 0, 0).rotateZ(Math.PI / 2).translate(x, 0.08, -0.17), DARK)))),
+  zapora: readyWall('barrier', M(range(6).map((i) => B(i % 2 ? WHITE : RED, 0.2, 0.34, 0.03, -0.5 + i * 0.2, 0.85, 0)), [-0.5, 0.5].flatMap((x) => [B(STEEL, 0.04, 1.1, 0.04, x, 0.55, 0), B(STEEL, 0.05, 0.05, 0.5, x, 0.03, 0)]))),
+  pacholek: plain(M(B([0.5, 0.1, 0.02], 0.34, 0.03, 0.34, 0, 0.015, 0), P(cyl(0.03, 0.12, 0.42, 10, 0, 0.24, 0), [0.6, 0.12, 0.02]), P(cyl(0.062, 0.09, 0.12, 10, 0, 0.26, 0), WHITE))),
+};
 const zone = (z) => (z < -52 ? 0 : z < 24 ? 1 : 2);
 export default function podworka() {
   if (typeof document === 'undefined') return [];
   const st = range(3).map(() => new Stamp()), pr = range(3).map(() => ({ p: [], n: [], uv: [] })), out = [], none = new THREE.Color(1, 1, 1), rad = Math.PI / 180;
-  for (const [kind, x, z, a, o = {}] of ITEMS) st[zone(z)].add(MODEL[kind](o), x, 0, z, a * rad, none);
+  for (const [kind, G] of Object.entries(READY)) for (const w of [0, 1, 2]) { const l = ITEMS.filter((q) => q[0] === kind && zone(q[2]) === w); if (!l.length) continue; const m = new THREE.InstancedMesh(G.near, propMaterial, l.length), o = new THREE.Object3D(); l.forEach(([, x, z, a], i) => { o.position.set(x, 0, z); o.rotation.y = -a * rad; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = `podwórka/${kind}`; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = readyLod(G, 30, 90); out.push(m); }
+  for (const [kind, x, z, a, o = {}] of ITEMS) if (!READY[kind]) st[zone(z)].add(MODEL[kind](o), x, 0, z, a * rad, none);
   const tuft = [0, 1, 2].map((k) => { const p = [], n = [], c = []; for (let i = 0; i < 9; i++) { const a = i * 2.4 + k, h = 0.16 + 0.34 * hash(i, k), r = 0.05 + 0.12 * hash(i, k + 3), w = 0.022, X = Math.cos(a), Z = Math.sin(a), g = 0.10 + 0.10 * hash(i, k + 5); for (const s of [1, -1]) { p.push(X * r - Z * w * s, 0, Z * r + X * w * s, X * r + Z * w * s, 0, Z * r - X * w * s, X * (r + h * 0.45), h, Z * (r + h * 0.45)); for (let q = 0; q < 3; q++) { n.push(0, 1, 0); c.push(g * 0.75, g * 1.15, g * 0.3); } } } const b = new THREE.BufferGeometry(); for (const [q, d] of [['position', p], ['normal', n], ['color', c]]) b.setAttribute(q, new THREE.Float32BufferAttribute(d, 3)); return b; });
   WEEDS.forEach(([x0, z0, x1, z1, step = 0.6], j) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.floor(L / step)); for (let i = 0; i < n; i++) { const r = hash(i + j * 31, 1); if (r < 0.3) continue; const t = (i + r) / n, d = (hash(i, j + 2) - 0.5) * 0.24; st[zone(z0)].add(tuft[i % 3], x0 + (x1 - x0) * t - ((z1 - z0) / L) * d, 0, z0 + (z1 - z0) * t + ((x1 - x0) / L) * d, r * 6, none, 0.8 + r * 0.9, 0.6 + r * 0.9); } });
   for (const [cell, x, z, a, y, w, h, off = 0.03] of PRINTS) { // karta zwrócona w stronę +v (off < 0: w stronę −v)

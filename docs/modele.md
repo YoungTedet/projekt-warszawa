@@ -26,6 +26,46 @@ Robi je `scripts/modele/elewacja.mjs <folder z GLB>` → `public/modele/elewacja
 | kuta balustrada balkonów kamienic | [Metal Railing Modular](https://sketchfab.com/3d-models/metal-railing-modular-2048px2-fe569b1c83ba4daab50787c9e4bb181f) | Mark Peters | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 14 tys. trójkątów na 804 (ultra) i 452 (wysoka) razem z bokami, bez tekstur |
 | kamienne tralki balkonów MDM | [Balustrade Balcony](https://sketchfab.com/3d-models/balustrade-balcony-83bf8e57aba441de9f2a9ef7442db59d) | Esther3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jedna tralka, z 1080 trójkątów na 120 (ultra) i 48 (wysoka), bez tekstur |
 
+## Meble uliczne
+
+Dane robi `node scripts/modele/meble.mjs <folder z GLB>` → `public/modele/meble.dat` (bez tekstur, barwa w wierzchołkach). Podmienia je `readyWall()` z `src/world/gotowe.js`, więc materiał i liczba rysowanych siatek zostają. Na niskiej i średniej, z daleka i bez pliku stoją nasze proste modele. Szyby, plakaty i rozkład są nasze.
+
+| W grze | Model | Autor | Licencja | Zmiany |
+|---|---|---|---|---|
+| wiata przystankowa | [Modern Bus Stop Shelter](https://sketchfab.com/3d-models/modern-bus-stop-shelter-2904d92a65b947e7bed44319bc320e84) | Ottto3d | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 4840 trójkątów na 996, poszerzona do 4,4 m, odbita w lewo–prawo, bez śrub, map i napisów, własne kolory |
+| hydrant | [Fire hydrant](https://sketchfab.com/3d-models/fire-hydrant-0ee448662c3d47d2887e92f15ac71c78) | Just8 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | bez łańcucha, 1030 i 1499 trójkątów, barwa w wierzchołkach |
+| skrzynka elektryczna | [Electrical box - FREE](https://sketchfab.com/3d-models/electrical-box-free-383a234d6d80421fbe67080048cbbc70) | Mathieu Godard | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 499 i 1399 trójkątów, znaki z tekstury zgubione, nasza tabliczka |
+| latarnia parkowa | [Spherical Street Lamp](https://sketchfab.com/3d-models/spherical-street-lamp-08e4ea61b1134cf0865926e06dc6ed59) | Alex.Latigun | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 17 888 trójkątów sam profil słupa (160 i 408), klosz nasz, wyższa |
+| kubeł 120 l | [Garbage Bin](https://sketchfab.com/3d-models/garbage-bin-9044ac8d545747e3959278fbe36fce8b) | Daniil Kulinich | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 85 632 trójkątów na 856 i 1196, bez znaku i numerów |
+| zapora drogowa | [Barrier & Traffic Cone Pack](https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a) | Sabri Ayeş | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jedna zapora z paczki, 678 i 1032 trójkąty, czerwono-biała |
+| rower przy stojaku i w wypożyczalni | [Bicycle Collection Free](https://sketchfab.com/3d-models/bicycle-collection-free-980b7f6ddcfb434cbd347d919ddbef06) | Nicholas-3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jeden rower z paczki, z 72 104 trójkątów na 2131 i 3396, opony, szprychy i łańcuch nasze |
+| zaparkowana hulajnoga | [Electric Scooter (Low-poly, game-ready)](https://sketchfab.com/3d-models/electric-scooter-low-poly-game-ready-e22bffc784b04a93acc83599fa7a81c0) | Delandi | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 16 469 trójkątów na 2204 i 3098, kierownica nasza, bez napisów, barwy zmyślonych wypożyczalni |
+
+Liczby trójkątów: wysoka i ultra. Nie weszły: światła drogowe (nasze mają układ i komory jak w Warszawie), pachołek (nasz prosty zachowuje biały pas), kubły Toter (amerykański kształt), bariery z napisem policji.
+
+## Drzwi, anteny i talerze
+
+W `public/modele/meble.dat` (`node scripts/modele/meble.mjs <folder z GLB>`), z bliska na wysokiej i ultra. Dalej i na niższych ustawieniach zostają nasze proste modele, a skrzydła bram rysuje shader elewacji.
+
+| W grze | Model | Autor | Licencja | Zmiany |
+|---|---|---|---|---|
+| skrzydła bram kamienic | [Old_Door_Blue](https://sketchfab.com/3d-models/old-door-blue-5ab1321da2b74521bbf9c1baa47ad496) | goodronx | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 613 trójkątów na wysokiej, 824 na ultra, sześć stonowanych kolorów zamiast niebieskiego |
+| antena na dachu | [Antenna_Roof_TV - 5MB](https://sketchfab.com/3d-models/antenna-roof-tv-5mb-2bcae1a760d641339eb1ad63e1f7cf89) | Mehdi Shahsavan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 1313 i 2085 trójkątów, jedna barwa |
+| talerz na dachu | [Satellite Dish](https://sketchfab.com/3d-models/satellite-dish-c40081238c7645009a1a883803eba786) | Whostea | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 32 tys. trójkątów na 1135 i 1914, bez znaku na czaszy, na naszym maszcie |
+
+Klimatyzatory, rury spustowe, gzymsy, kominy, domofony i kraty zostały nasze: leżą w połączonych siatkach kafli albo w shaderze elewacji, więc osobne modele dołożyłyby rysowania.
+
+## Wrona i kot
+
+Dane robi `node scripts/modele/zwierzeta.mjs <folder z GLB>` → `src/people/wrona-dane.js` i `public/modele/kot.dat`. Barwa z tekstury siedzi w wierzchołkach.
+
+| W grze | Model | Autor | Licencja | Zmiany |
+|---|---|---|---|---|
+| wrona w co trzecim stadzie gołębi | [Crow](https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9) | zixisun02 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 5690 trójkątów na 800, skrzydła w locie nasze |
+| kot na podwórku | [An Animated Cat](https://sketchfab.com/3d-models/an-animated-cat-aec25699660043a29595f9572149d1e8) | Evil_Katz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 7372 trójkątów na 1100, bez wąsów, ruch zapisany w 24 klatkach |
+
+Golden retriever i jamnik nie weszły: wszystkie psy mają wspólną siatkę i kości (`dog-rig.js`), a pobrane modele mają inną budowę, więc straciłyby chód.
+
 ## Gołąb, telefon i kubek
 
 Dane robi `scripts/modele/drobne.mjs <folder z GLB>` → `src/people/drobne-dane.js`, teksturę gołębia `scripts/modele/golab.py`. Rysują: `birds.js` (gołąb: 900 trójkątów do 14 m, dalej 260), `rzeczy.js` (telefon i kubek w dłoni; z daleka prostsze).

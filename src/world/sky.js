@@ -194,7 +194,7 @@ export class Sky {
   // Rodzaj obiektu rzucającego cień: ruchomy (postacie, pojazdy, deska, ptaki), drzewo, zaparkowane auto, drobiazg albo zwykła bryła.
   kind(o) {
     let k = this.kinds.get(o); if (k) return k; const lod = o.userData.lod, g = o.geometry;
-    k = /^drzewa/.test(o.name) ? 'tree' : o.parent?.name === 'zaparkowane auta' ? 'parked' : g.isInstancedBufferGeometry || o.matrixAutoUpdate || (o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage) ? 'move' : lod && lod.at <= 300 ? 'small' : 'solid';
+    k = /^drzewa/.test(o.name) ? 'tree' : o.parent?.name === 'zaparkowane auta' ? 'parked' : g.isInstancedBufferGeometry || o.matrixAutoUpdate || (o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage) ? 'move' : lod && (lod.gone ?? lod.at) <= 300 ? 'small' : 'solid';
     this.kinds.set(o, k); return k;
   }
   // Rysuje okna cieni, które czekają na odświeżenie. To, co stoi, trafia do osobnej mapy i zostaje w niej, dopóki okno się nie przesunie albo coś się

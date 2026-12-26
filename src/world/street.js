@@ -1,4 +1,4 @@
-import { readyMaterial, readyModel, readyLod } from './gotowe.js';
+import { readyMaterial, readyModel, readyWall, readyLod } from './gotowe.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { readProps, signalLenses, PROP, ENTRANCE_WIDTH } from '../data/props.js';
@@ -89,13 +89,14 @@ const BIKE = (() => {
 })();
 // Tablica przed lokalem i donica z dwóch rzędów skrzyń (jedna skrzynia: 0,9 × 0,54 m); z daleka nasze proste modele.
 const READY = { board: readyModel('board', MODEL.sandwich), planter: readyModel('planter', MODEL.planter.clone().scale(0.9, 1, 0.48), [0.07, 0.042, 0.022, 0.3]) };
+const SIMPLE = { hydrant: readyWall('hydrant', MODEL.hydrant), cabinet: readyWall('cabinet', MODEL.cabinet), scooter: readyWall('scooter', MODEL.scooter) }, CYCLE = readyWall('bike', BIKE); // barwa w wierzchołkach, ten sam materiał co reszta mebli
 const FRAMES = ['#1b1c1f', '#2a3550', '#7a1f22', '#c9cbca', '#2f5a4a', '#8a6a35', '#3b3d42'].map((c) => new THREE.Color(c)), RENT = new THREE.Color('#d8dfe2');
 const FLEET = [[0.10, 0.42, 0.20], [0.62, 0.50, 0.04], [0.60, 0.12, 0.05]]; // hulajnogi trzech zmyślonych wypożyczalni
 const pick = (x, z, n) => Math.abs(Math.round(x * 13.7 + z * 7.9)) % n;
 
 export function buildStreet(tile, streets = []) {
   if (typeof document === 'undefined') return [];
-  const A = printAtlas(streets), S = new Stamp(), P = new PrintBuilder(), props = readProps(tile.props), out = [], bikes = [], pots = [], ready = { board: [], planter: [] }, F = (p, u, v) => [p.x + u * Math.cos(p.a) - v * Math.sin(p.a), p.z + u * Math.sin(p.a) + v * Math.cos(p.a)];
+  const A = printAtlas(streets), S = new Stamp(), P = new PrintBuilder(), props = readProps(tile.props), out = [], bikes = [], pots = [], ready = { board: [], planter: [] }, simple = { hydrant: [], cabinet: [], scooter: [] }, F = (p, u, v) => [p.x + u * Math.cos(p.a) - v * Math.sin(p.a), p.z + u * Math.sin(p.a) + v * Math.cos(p.a)];
   const both = (x, y, z, a, w, h, cell, glow, off, foto) => { for (const q of [0, Math.PI]) P.quad(x + Math.cos(a + q) * off, y, z + Math.sin(a + q) * off, a + q, w, h, cell, glow, foto); };
 
   const signs = tile.signs ?? [], plates = tile.plates ?? [];
@@ -112,10 +113,10 @@ export function buildStreet(tile, streets = []) {
     else if (p.type === PROP.PEDSIG) S.add(MODEL.ped, p.x, p.z, p.a);
     else if (p.type === PROP.BOARD) { S.add(MODEL.board, p.x, p.z, p.a); both(p.x, 3.0, p.z, p.a, 1.44, 0.54, A.board, 0.8, 0.085); both(p.x, 2.42, p.z, p.a, 0.5, 0.5, A.sign[ART.STOP], 0, 0.07); }
     else if (p.type === PROP.TOTEM) { S.add(MODEL.totem, p.x, p.z, p.a); both(p.x, 1.17, p.z, p.a + Math.PI / 2, 0.56, 1.12, A.totem, 0.25, 0.115); }
-    else if (p.type === PROP.SCOOTER) S.add(MODEL.scooter, p.x, p.z, p.a, 0, 1, FLEET[pick(p.x / 9, p.z / 9, FLEET.length)]);
+    else if (p.type === PROP.SCOOTER) simple.scooter.push([p.x, p.z, p.a, 1, FLEET[pick(p.x / 9, p.z / 9, FLEET.length)]]);
     else if (p.type === PROP.ASIGN) ready.board.push([p.x, p.z, p.a, 1]);
-    else if (p.type === PROP.HYDRANT) S.add(MODEL.hydrant, p.x, p.z, p.a);
-    else if (p.type === PROP.CABINET) { S.add(MODEL.cabinet, p.x, p.z, p.a, 0, p.len); for (const k of [-1, 1]) P.quad(...at(F(p, p.len * 0.3, k * 0.189), 0.95), p.a + k * Math.PI / 2, 0.16, 0.16, A.sign[ART.VOLTAGE]); }
+    else if (p.type === PROP.HYDRANT) simple.hydrant.push([p.x, p.z, p.a, 1]);
+    else if (p.type === PROP.CABINET) { simple.cabinet.push([p.x, p.z, p.a, p.len]); for (const k of [-1, 1]) P.quad(...at(F(p, p.len * 0.3, k * 0.189), 0.95), p.a + k * Math.PI / 2, 0.16, 0.16, A.sign[ART.VOLTAGE]); }
     else if (p.type === PROP.PLANTER) { const n = p.len > 1.5 ? 2 : 1; for (let k = 0; k < n; k++) for (const v of [-0.27, 0.27]) ready.planter.push([...F(p, (k - (n - 1) / 2) * 0.9, v), p.a, n > 1 ? 1 : p.len / 0.9]); for (const u of p.len > 1.5 ? [-0.42, 0.42] : [0]) { const [x, z] = F(p, u, 0); pots.push({ x, z, r: 0.42, h: 0.62, y: 0.7 }); } }
     else if (p.type === PROP.METRO || p.type === PROP.UNDERPASS) {
       const L = p.len, metro = p.type === PROP.METRO, gate = metro && (gateAt(p.x, p.z) ?? shedAt(p.x, p.z)); S.add(once(`e${L}${gate ? 'g' : ''}`, () => entranceModel(L, !!gate)), p.x, p.z, p.a);
@@ -131,7 +132,7 @@ export function buildStreet(tile, streets = []) {
     }
     else if (p.type === PROP.BILLBOARD) for (const k of [0, 1]) P.quad(p.x + Math.cos(p.a + Math.PI * (k + 0.5)) * 0.09, 3, p.z + Math.sin(p.a + Math.PI * (k + 0.5)) * 0.09, p.a + Math.PI * (k + 0.5), p.len * 0.98, 2.1, A.poster[(pick(p.x, p.z, 5) + k) % 5], 0.3, fotoOn(fotoCrop(hang(SZEROKIE, p.x, p.z, k), (p.len * 0.98) / 2.1), LOOK.TABLICA, p.x + k * 3, p.z));
     else if (p.type === PROP.SHELTER) {
-      for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.65), 1.28), p.a + k, 1.1, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1, fotoOn(fotoUv(hang(PLAKATY, p.x, p.z, k ? 1 : 0)), LOOK.GABLOTA, p.x + k, p.z));
+      for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.56), 1.28), p.a + k, 1.0, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1, fotoOn(fotoUv(hang(PLAKATY, p.x, p.z, k ? 1 : 0)), LOOK.GABLOTA, p.x + k, p.z));
       P.quad(...at(F(p, -1.2, 0.03), 1.5), p.a + Math.PI / 2, 0.62, 0.93, A.poster[TIMETABLE_CELL]); const [x, z] = F(p, -2.55, 1.45); S.add(POST, x, z, 0); both(x, 2.68, z, p.a, 0.55, 0.55, A.sign[ART.STOP], 0, 0.035);
     }
   }
@@ -139,12 +140,12 @@ export function buildStreet(tile, streets = []) {
   const done = (g, material, reach, shadow) => { if (!g) return; const m = new THREE.Mesh(g, material); m.castShadow = shadow; m.receiveShadow = true; m.boundingSphere = g.boundingSphere; m.userData.lod = { at: reach, near: g, far: null }; out.push(m); };
   done(S.build(), propMaterial, 150, true); done(P.build(), A.material, 100, false);
   if (bikes.length) {
-    const m = new THREE.InstancedMesh(BIKE, propMaterial, bikes.length), o = new THREE.Object3D(); bikes.forEach(([x, z, a, c], i) => { o.position.set(x, 0, z); o.rotation.set(0, -a, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); });
-    m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at: 60, near: BIKE, far: null }; out.push(m);
+    const m = new THREE.InstancedMesh(CYCLE.near, propMaterial, bikes.length), o = new THREE.Object3D(); bikes.forEach(([x, z, a, c], i) => { o.position.set(x, 0, z); o.rotation.set(0, -a, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); });
+    m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = readyLod(CYCLE, 14, 60); out.push(m);
   }
-  for (const [k, l] of Object.entries(ready)) if (l.length) {
-    const G = READY[k], m = new THREE.InstancedMesh(G.near, readyMaterial, l.length), o = new THREE.Object3D(); l.forEach(([x, z, a, s], i) => { o.position.set(x, 0, z); o.rotation.set(0, -a, 0); o.scale.set(s, 1, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
-    m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = readyLod(G, 40, 150); out.push(m);
+  for (const [k, l] of [...Object.entries(ready), ...Object.entries(simple)]) if (l.length) {
+    const G = READY[k] ?? SIMPLE[k], m = new THREE.InstancedMesh(G.near, READY[k] ? readyMaterial : propMaterial, l.length), o = new THREE.Object3D(); l.forEach(([x, z, a, s, c], i) => { o.position.set(x, 0, z); o.rotation.set(0, -a, 0); o.scale.set(s, 1, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (c) m.setColorAt(i, new THREE.Color(...c)); });
+    m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = readyLod(G, k === 'scooter' ? 20 : 40, READY[k] ? 150 : 400); out.push(m);
   }
   const hedges = buildHedges((tile.fences ?? []).filter((f) => f.k === 'h').map((f) => ({ p: unpack(f.p), h: f.h / 100, w: FENCE_WIDTH.h + 0.12 })), pots);
   if (hedges) out.push(hedges);
