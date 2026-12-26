@@ -18,10 +18,26 @@ Pliki w `public/tex/` pochodzą z Poly Haven na licencji CC0 (<https://polyhaven
 | `plamy.webp` | duże plamy, ślady opon i pęknięcia na jezdniach i parkingach; w mniejszej skali zacieki na płytach i torowisku | <https://polyhaven.com/a/aerial_asphalt_01> | Rob Tuytel | 30,00 m |
 | `beton-lany.webp` | beton z odciskiem szalunku (warstwa dla elewacji) | <https://polyhaven.com/a/concrete_wall_008> | Dario Barresi, Charlotte Baglioni | 2,71 m |
 | `tynk-stary.webp` | stary tynk (warstwa dla elewacji) | <https://polyhaven.com/a/grey_plaster_03> | Rob Tuytel | 1,00 m |
+| `cegla-czerwona.webp` | czerwona cegła domów ceglanych | <https://polyhaven.com/a/brick_wall_006> | Jan Burghardt | 3,00 m |
+| `cegla-stara.webp` | stara, nierówna cegła | <https://polyhaven.com/a/brick_wall_09> | Rob Tuytel, Matterfield | 2,01 m |
+| `klinkier-ciemny.webp` | ciemny klinkier | <https://polyhaven.com/a/brick_wall_10> | Dimitrios Savva | 1,90 m |
+| `tynk-drobny.webp` | drobny tynk frontów | <https://ambientcg.com/a/Plaster002> | ambientCG | 1,50 m |
+| `tynk-odpryski.webp` | farba i tynk odpadające płatami (podwórka, ściany ślepe) | <https://ambientcg.com/a/PaintedPlaster015> | ambientCG | 2,40 m |
+| `tynk-zacieki.webp` | tynk z zaciekami (podwórka) | <https://polyhaven.com/a/white_plaster_02> | Rob Tuytel | 2,60 m |
+| `tynk-do-cegly.webp` | tynk odpadający do cegły (podwórka) | <https://ambientcg.com/a/PaintedPlaster010> | ambientCG | 2,60 m |
+| `beton-plyty.webp` | płyty betonowe bloków | <https://polyhaven.com/a/concrete_wall_004> | Dario Barresi, Charlotte Baglioni | 2,40 m |
+| `beton-plukany.webp` | beton płukany bloków | <https://ambientcg.com/a/Concrete049> | ambientCG | 1,40 m |
+| `plytki-biale.webp` | białe płytki na parterach bloków | <https://polyhaven.com/a/long_white_tiles> | Jenelle van Heerden, Sergej Majboroda | 1,27 m |
 
 ## Format
 
 Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden pod drugim: jasność względem średniej (0,5 = bez zmiany), normalna x, normalna y, czwarty kanał (chropowatość; w cegle 1 = cegła, 0 = spoina; w trawie 1 = zielona, 0 = sucha). Jasność to luminancja liniowa podzielona przez średnią; w `spekany.webp` ma złagodzony kontrast (potęga 0,62) i przytłumione plamy większe niż ćwierć kafla. `plamy.webp` niesie tylko jasność: ziarno drobniejsze od ok. 15 cm jest usunięte, bo przy tej skali wyglądało jak żwir, a normalne są płaskie. Barwa z oryginałów nie jest używana, bo kolor daje miasto. Pliki rozpakowuje `src/world/textures-worker.js`, a w pamięci karty tworzą jedną tablicę 1024 × 1024 × 14, około 78 MB z mipmapami. Pobieranie: 14 MB, po starcie gry.
+
+## Materiały ścian z odcieniem
+
+Ostatnie dziesięć warstw (od `cegla-czerwona`) robi `scripts/tekstury/sciany.py` ze zdjęć CC0 w rozmiarze 1K: `python3 -I scripts/tekstury/sciany.py <folder ze zdjęciami>`. Czwarty kanał jest tu położeniem barwy między dwoma skrajnymi odcieniami materiału, a same odcienie (względem średniej) skrypt zapisuje w `src/world/sciany-barwy.js`. Dzięki temu cegła prześwituje spod tynku swoim kolorem, a tynk zachowuje kolor budynku. Nakłada je `texSkin()` w `facade.js`; który materiał dostanie ściana, zależy od epoki, strony domu i ziarna budynku.
+
+Pamięć karty: 24 warstwy po 1024 × 1024 to około 128 MB przy „Teksturach: pełne” (wysoka, ultra). Niżej wczytuje się połowa boku (512), czyli około 32 MB.
 
 ## Niebo dnia
 

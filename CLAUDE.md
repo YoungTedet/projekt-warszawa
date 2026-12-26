@@ -128,7 +128,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 
 - Postawy ślizgu są w `STANCE` (`src/skate/pose.js`, klucz = id z `GRINDS`), manuali w `manualPose()`. Nowy ślizg = wpis w `GRINDS` i `STANCE`.
 - Styk ciała z ziemią przy glebie liczy `Rider.settle()` ze skrajnych wierzchołków siatki (`touchPoints`). Po zmianie ubrania deskorolkarza popraw tę listę; pilnuje tego `ride-test.mjs`. `fall.more` wydłuża leżenie przy szybkiej glebie, klatki w `fall.js` są pisane dla `more = 0`.
-- Nowa tekstura: plik 1024 × 4096 (format w `docs/tekstury.md`), wpis na końcu `LAYERS` w `textures.js`; numery warstw są wpisane w `surface.js`, więc kolejności nie zmieniaj.
+- Nowa tekstura: plik 1024 × 4096 (format w `docs/tekstury.md`), wpis na końcu `LAYERS` w `textures.js`; numery warstw są wpisane w `surface.js`, więc kolejności nie zmieniaj. Materiały ścian z własnym odcieniem robi `scripts/tekstury/sciany.py`, a nakłada `texSkin()` w `facade.js`; układ, którego nie wolno przesuwać (cegły, płyty, kafelki), podaj z `grid = true`. Przy „Teksturach” poniżej „pełne” warstwy mają bok 512.
 - `kwSun` w `light.js` wygasza słońce na ścianach prawie równoległych do promieni; właściwe cienie liczy `kwSunFull`.
 - Na bokach krawężników faktury licz z `kp` (`surface.js`), nie z `gp`, bo zostają pionowe smugi.
 - Po usunięciu pola z atlasu reklam sprawdź nazwy (`nazwy.mjs`): nieznana nazwa nie daje błędu, tylko losowy plakat. Fakty na reklamach muszą mieć wpis w `docs/grafiki.md`; marki są zmyślone. `src/data/grafiki.js` jest generowany.
