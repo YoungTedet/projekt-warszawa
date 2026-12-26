@@ -28,7 +28,8 @@ const GEO = {
   dish: M(paint(cyl(0.025, 0.025, 0.9, 5, 0, 0.45, 0), 0.30, 0.31, 0.32), paint(new THREE.CylinderGeometry(0.42, 0.12, 0.13, 12).rotateX(-1.1).translate(0, 1, -0.12), 0.62, 0.62, 0.60), paint(new THREE.BoxGeometry(0.02, 0.02, 0.5).rotateX(0.35).translate(0, 0.98, -0.38), 0.25)),
 };
 // Z bliska (wysoka i ultra) kutą balustradę i kamienne tralki zastępują pobrane modele; płyta, poręcze i wsporniki zostają nasze. Dalej, od 45 m razy zasięg szczegółów, stoi dawna.
-const NEAR = { bars: readyWall('bars', GEO.bars, M(slab(0.85, 0.16), [-0.32, 0.32].map(bracket))), stone: readyWall('stone', GEO.stone, M(slab(0.95, 0.24), stone(1.03, 0.13, 0.2, 0, 0.98, -0.86), stone(1.03, 0.12, 0.2, 0, 0.14, -0.86), [-0.49, 0.49].map((x) => stone(0.045, 0.95, 0.95, x, 0.52, -0.48)), [-0.36, 0.36].map(bracket))) };
+const NEAR = { bars: readyWall('bars', GEO.bars, M(slab(0.85, 0.16), [-0.32, 0.32].map(bracket))), stone: readyWall('stone', GEO.stone, M(slab(0.95, 0.24), stone(1.03, 0.13, 0.2, 0, 0.98, -0.86), stone(1.03, 0.12, 0.2, 0, 0.14, -0.86), [-0.49, 0.49].map((x) => stone(0.045, 0.95, 0.95, x, 0.52, -0.48)), [-0.36, 0.36].map(bracket))),
+  mast: readyWall('mast', GEO.mast), dish: readyWall('dish', GEO.dish, paint(cyl(0.025, 0.025, 0.62, 5, 0, 0.31, 0), 0.30, 0.31, 0.32)) };
 const RANGE = { bars: 420, stone: 460, panel: 460, glass: 420, plants: 130, flowers: 90, shrub: 150, mast: 330, dish: 260 };
 const TINT = ['#c9c2b4', '#a8b4ae', '#b58d6b', '#8f9aa6', '#d6d2c8', '#a3a08f'].map((c) => new THREE.Color(c)), WHITE = new THREE.Color(1, 1, 1);
 const BLOOM = ['#d23a3a', '#e8607f', '#f0ece4', '#c43bb0', '#f0a83c', '#7d5bd0'].map((c) => new THREE.Color(c));
@@ -42,7 +43,7 @@ export function buildBalconies(list) {
   for (const [kind, l] of Object.entries(groups)) {
     const R = NEAR[kind], g = R?.near ?? GEO[kind], m = new THREE.InstancedMesh(g, propMaterial, l.length);
     l.forEach((b, i) => { o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.a, 0); if (kind === 'mast' || kind === 'shrub') o.scale.setScalar(b.w && kind === 'mast' ? b.w : 1); else o.scale.set(b.w, 1, b.deep ?? 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, kind === 'panel' ? (b.col !== undefined ? new THREE.Color(b.col) : TINT[b.tint % TINT.length]) : kind === 'flowers' ? BLOOM[b.bloom % BLOOM.length] : WHITE); });
-    m.castShadow = !/plants|flowers|shrub/.test(kind); m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = R ? { at: 45, near: g, far: R.far, gone: RANGE[kind] } : { at: RANGE[kind], near: g, far: null }; out.push(m);
+    m.castShadow = !/plants|flowers|shrub/.test(kind); m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = R ? { at: 45, near: g, far: R.far, gone: RANGE[kind] } : { at: RANGE[kind], near: g, far: null }; m.name = `balkony ${kind}`; out.push(m);
   }
   return out;
 }

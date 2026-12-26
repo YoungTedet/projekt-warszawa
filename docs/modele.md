@@ -43,6 +43,18 @@ Dane robi `node scripts/modele/meble.mjs <folder z GLB>` → `public/modele/mebl
 
 Liczby trójkątów: wysoka i ultra. Nie weszły: światła drogowe (nasze mają układ i komory jak w Warszawie), pachołek (nasz prosty zachowuje biały pas), kubły Toter (amerykański kształt), bariery z napisem policji.
 
+## Drzwi, anteny i talerze
+
+W `public/modele/meble.dat` (`node scripts/modele/meble.mjs <folder z GLB>`), z bliska na wysokiej i ultra. Dalej i na niższych ustawieniach zostają nasze proste modele, a skrzydła bram rysuje shader elewacji.
+
+| W grze | Model | Autor | Licencja | Zmiany |
+|---|---|---|---|---|
+| skrzydła bram kamienic | [Old_Door_Blue](https://sketchfab.com/3d-models/old-door-blue-5ab1321da2b74521bbf9c1baa47ad496) | goodronx | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 613 trójkątów na wysokiej, 824 na ultra, sześć stonowanych kolorów zamiast niebieskiego |
+| antena na dachu | [Antenna_Roof_TV - 5MB](https://sketchfab.com/3d-models/antenna-roof-tv-5mb-2bcae1a760d641339eb1ad63e1f7cf89) | Mehdi Shahsavan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 1313 i 2085 trójkątów, jedna barwa |
+| talerz na dachu | [Satellite Dish](https://sketchfab.com/3d-models/satellite-dish-c40081238c7645009a1a883803eba786) | Whostea | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 32 tys. trójkątów na 1135 i 1914, bez znaku na czaszy, na naszym maszcie |
+
+Klimatyzatory, rury spustowe, gzymsy, kominy, domofony i kraty zostały nasze: leżą w połączonych siatkach kafli albo w shaderze elewacji, więc osobne modele dołożyłyby rysowania.
+
 ## Wrona i kot
 
 Dane robi `node scripts/modele/zwierzeta.mjs <folder z GLB>` → `src/people/wrona-dane.js` i `public/modele/kot.dat`. Barwa z tekstury siedzi w wierzchołkach.

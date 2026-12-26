@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { worldUniforms } from './shared.js';
 import { paint, box, propMaterial } from './parts.js';
 import { buildShops } from './shopfront.js';
+import { readyWall } from './gotowe.js';
 
 // Lokale rysuje shopfront.js; tutaj jest poświata na chodniku oraz bramy, drzwi i tabliczki z numerami.
 // Nocna poświata z witryny na chodniku.
@@ -42,12 +43,15 @@ function plateCell(ad) {
   }
   return plates.map.get(ad);
 }
+// Skrzydła bramy kamienicy z meble.dat (wysoka i ultra, z bliska). Dalej i na niższych stoi samo skrzydło z shadera elewacji, więc stary model to pusty trójkąt.
+const LEAF = readyWall('gate', paint(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(9, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(9, 3)), 0)), WOODS = ['#5b4433', '#46352a', '#35433a', '#4b2f2b', '#3c3a38', '#6b5a48'].map((c) => new THREE.Color(c));
 const PLATE = new THREE.PlaneGeometry(0.52, 0.39).rotateY(Math.PI).translate(0, 0, -0.045);
 function buildDoors(list) {
   const out = [], o = new THREE.Object3D(), half = [0, 1.1, 0.85, 0.575], jamb = [0, 0.26, 0.16, 0.07];
   const put = (g, mat, l, at, f) => { const m = new THREE.InstancedMesh(g, mat, l.length); l.forEach((d, i) => { o.scale.set(1, 1, 1); o.rotation.set(0, -d.a, 0); f(d, i, m); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at, near: g, far: null }; out.push(m); return m; };
   const beside = (d, s, y) => { const k = s * (half[d.door] + jamb[d.door] + (y ? 0.36 : 0.2)); o.position.set(d.x + Math.cos(d.a) * k, y, d.z + Math.sin(d.a) * k); };
   for (const k of [1, 2, 3]) { const l = list.filter((d) => d.door === k); if (l.length) put(DOOR[k], propMaterial, l, 260, (d, i, m) => { o.position.set(d.x, 0, d.z); o.scale.set(1, d.h, 1); const t = 0.82 + ((d.tint * 37) % 1) * 0.3; m.setColorAt(i, new THREE.Color(t, t, t)); }).castShadow = true; }
+  const gates = list.filter((d) => d.door === 1); if (gates.length) put(LEAF.near, propMaterial, gates, 45, (d, i, m) => { o.position.set(d.x, 0, d.z); o.scale.set(1, d.h, 1); m.setColorAt(i, WOODS[Math.floor(((d.tint * 53) % 1) * WOODS.length)]); }).name = 'skrzydła bram';
   const call = list.filter((d) => d.door !== 3 || d.tint > 0.35); if (call.length) put(CALL, propMaterial, call, 70, (d) => beside(d, 1, 0));
   const lamp = put(LAMPS, bulb, list, 240, (d) => { o.position.set(d.x, d.h * (d.door === 1 ? 0.97 : 1.09), d.z); if (d.door === 3) o.scale.setScalar(0.8); }); lamp.receiveShadow = false;
   const pl = list.filter((d) => d.ad);

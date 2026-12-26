@@ -73,7 +73,13 @@ function scooter() {
   return [[1100, 0.007], [1900, 0.004]].map(([n, err]) => { const all = L.reduce((a, [g]) => a + tris(g), 0); return mergeGeometries([...bar.map((g) => g.clone()), ...L.map(([g, c]) => paint(few(g.clone(), Math.max(20, Math.round((tris(g) / all) * n)), err), c))]); });
 }
 
-const S = shelter(), two = ([a, b]) => [null, a, b], MODELS = { shelter: [null, S, S], hydrant: two(hydrant()), cabinet: two(cabinet()), parklamp: two(lamp()), wheelie: two(wheelie()), bike: two(bike()), scooter: two(scooter()), barrier: two(works('Object_19', [-0.6, 0.6, 0, 1.13, -0.28, 0.28], [500, 1032], 0.63)) };
+// Brama kamienicy: dwa skrzydła z płycinami, 2,2 × 1 (wysokość daje gra). Biel bierze barwę z instancji, zawiasy i zamki ciemne z tekstury; na zewnątrz jest −z.
+function gate() { const I = images('old_door_blue.glb').lambert11, g = weld(clean(parts0('old_door_blue.glb')[0].g, true)); g.rotateY(Math.PI); fit(g, [-1.1, 1.1, 0, 1, -0.085, -0.004]); return [600, 824].map((n) => sampled(few(g.clone(), n, 0.003, false), I, (r, g, b) => { const l = b > r * 1.25 ? 0.72 + Math.min(0.28, b * 0.6) : 0.35; return [l, l, l]; })); }
+// Antena dachowa: maszt i dwa rzędy prętów; talerz satelitarny bez znaku, na naszym maszcie (`base` w balconies.js).
+function aerial() { const L = parts0('antenna_roof_tv_-_5mb.glb').flatMap((m) => islands(weld(clean(m.g), 0.5))); return [[300, 0.004], [650, 0.002]].map(([n, err]) => { const all = L.reduce((a, g) => a + tris(g), 0); return mergeGeometries(L.map((g) => paint(few(g.clone(), Math.max(8, Math.round((tris(g) / all) * n)), err).scale(1.62, 1.62, 1.62), [0.36, 0.37, 0.38]))); }); }
+function dish() { const L = parts0('satellite_dish.glb'); return [[420, 0.004], [800, 0.002]].map(([n, err]) => mergeGeometries(L.map((m) => { const plate = /^Dish_/.test(m.name); return paint(few(weld(clean(m.g), 0.5), Math.round(n * (plate ? 0.5 : 0.25)), err).rotateY(Math.PI).scale(2, 2, 2).translate(0, 0.38, 0), plate ? [0.62, 0.62, 0.60] : [0.3, 0.31, 0.32]); }))); }
+
+const S = shelter(), two = ([a, b]) => [null, a, b], MODELS = { shelter: [null, S, S], hydrant: two(hydrant()), cabinet: two(cabinet()), parklamp: two(lamp()), wheelie: two(wheelie()), bike: two(bike()), scooter: two(scooter()), gate: two(gate()), mast: two(aerial()), dish: two(dish()), barrier: two(works('Object_19', [-0.6, 0.6, 0, 1.13, -0.28, 0.28], [500, 1032], 0.63)) };
 
 const head = {}, parts = [], done = new Map(); let at = 0; const put = (a) => { const b = Buffer.from(a.buffer, a.byteOffset, a.byteLength), o = at, pad = (4 - (b.length % 4)) % 4; parts.push(b, Buffer.alloc(pad)); at += b.length + pad; return o; };
 for (const [name, l] of Object.entries(MODELS)) head[name] = l.map((g) => {
