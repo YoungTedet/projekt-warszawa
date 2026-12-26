@@ -1,4 +1,4 @@
-// „Typy z miasta”: kto ma styl z robocze/typy/SPIS.md i gdzie rozgrywają się ich scenki. Bez three.js; wygląd robi postacie.js z `opt.typ`, scenki prowadzi typy-widok.js.
+// „Typy z miasta”: kto ma styl z robocze/typy/SPIS.md i gdzie rozgrywają się ich scenki. Bez three.js; osobę dobiera obsada.js według `opt.typ`, scenki prowadzi typy-widok.js.
 // Styl ubioru jest częsty (ok. 40% dorosłych, 60% w ruchliwych miejscach), a pełna scenka rzadka: dwie takie same dzieli co najmniej ODSTEP metrów.
 const los = (s, k) => { const v = Math.sin(s * 5171.3 + k * 91.17) * 43758.5453; return v - Math.floor(v); }, TAU = Math.PI * 2;
 export const GORACE = [[330, 215, 85], [311, 145, 45], [425, -10, 95]], UDZIAL = 0.4, UDZIAL_GORACE = 0.6; // Domy Centrum, Patelnia, przejście w stronę Chmielnej; kawiarnie dochodzą z danych

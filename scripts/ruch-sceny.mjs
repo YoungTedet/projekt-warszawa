@@ -19,7 +19,7 @@ export const ksiazkaWDloni = (p) => { const q = chwyt(1); return wKosci(p, q.to,
 // Laptop na udach przy stałej miednicy siedzącego; punkt podany w metrach: x od siedzącego, y w górę, z w prawo.
 const SIAD = { hip: [0, 0.533, 0], pelvis: [0, -0.1, 0] }, LAPTOP = { x: 0.2, y: 0.608, tilt: 0.05 };
 export const laptopNaUdach = (p) => { const a = LAPTOP.tilt; return wKosci([LAPTOP.x + p[0] * C(a) - p[1] * S(a), LAPTOP.y + p[1] * C(a) + p[0] * S(a), p[2]], SIAD.hip, euler(SIAD.pelvis), [0, J.hipY, 0]); };
-// Laska: chwyt w połowie dłoni, trzon w kierunku d, zagięcie w kierunku f. A = kąt między trzonem a wnętrzem dłoni. Te same liczby ma body.js.
+// Laska: chwyt w połowie dłoni, trzon w kierunku d, zagięcie w kierunku f. A = kąt między trzonem a wnętrzem dłoni. Te same liczby ma rzeczy-siatka.js.
 const A = 0.42; export const LASKA = { len: 0.8, grip: [0, -0.088, -0.03], d: [0, -S(A), -C(A)], f: [0, -C(A), S(A)] };
 const naLasce = (tip, grip) => { const d = norm(sub(tip, grip)), e = [1, 0, 0.05], q = e[0] * d[0] + e[1] * d[1] + e[2] * d[2], fw = norm(e.map((v, i) => v - d[i] * q)), M = palm(1, fw.map((v, i) => v * C(A) + d[i] * S(A)), d.map((v, i) => v * C(A) - fw[i] * S(A))); return { to: sub(grip, app(M, LASKA.grip)), pole: [-0.75, -0.55, 0.6], handM: M }; };
 

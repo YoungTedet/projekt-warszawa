@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { People } from './crowd.js';
 import { person, writeLook } from './wardrobe.js';
-import { CLIPS, rowOf, SLOT as S } from './human.js';
+import { CLIPS, rowOf } from './human.js';
+import { ROWERY } from './rowery-dane.js';
+import { OSOBY } from './obsada.js';
 import { worldUniforms } from '../world/shared.js';
 
 // Ludzie w pojazdach i na rowerach. Z bliska to te same postacie co na chodniku (People); dalej rysuje ich shader szyb w vehicle.js
@@ -45,10 +47,11 @@ export function busCrew(seed, cab, full = 0.5) {
 // Dwa teksele na miejsce: (pierwiastek koloru góry, 0 brak fotela / 0,33 pusty / 1 zajęty), (pierwiastek koloru włosów, jasność skóry).
 const data = new Uint8Array(W * (ROWS.tram[0] + ROWS.tram[1]) * 4); let texture;
 export const crewTexture = () => { if (!texture) { texture = new THREE.DataTexture(data, W, data.length / W / 4, THREE.RGBAFormat); texture.needsUpdate = true; } return texture; };
-function paint(kind, seed, people, seats = []) {
+const barwa = new THREE.Color(), kolory = new Map(), barwy = (nr) => { let k = kolory.get(nr); if (!k) { const o = OSOBY[nr].kolory; k = ['gora', 'wlosy', 'skora'].map((n) => barwa.set(o[n]).toArray()); kolory.set(nr, k); } return k; };
+function paint(obsada, kind, seed, people, seats = []) {
   const row = (crewRow[kind] + seed) * W * 4, q = (v) => Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, v)))); data.fill(0, row, row + W * 4);
   for (const [slot, taken] of seats) if (!taken) data[row + slot * 8 + 3] = 85;
-  for (const p of people) { const P = p.guest?.who ?? wardrobe()[p.who], L = P.look, top = P.slots.has(S.jacket) ? L.jacket : L.top, hair = P.slots.has(S.cap) || P.slots.has(S.helmet) ? L.cap : L.paint < 0.5 ? L.skin : L.hair, o = row + p.slot * 8; data.set([q(top[0]), q(top[1]), q(top[2]), 255, q(hair[0]), q(hair[1]), q(hair[2]), Math.round(255 * Math.min(1, L.skin[0] / 0.8))], o); }
+  for (const p of people) { const [gora, wlosy, skora] = barwy(obsada.obsadz(p.guest?.who ?? wardrobe()[p.who])), o = row + p.slot * 8; data.set([...gora.map(q), 255, ...wlosy.map(q), Math.round(255 * Math.min(1, skora[0] / 0.8))], o); } // te same osoby z obsady co z bliska
   crewTexture().needsUpdate = true;
 }
 
@@ -60,9 +63,9 @@ export class Crew {
   }
   look(i) { return (this.rows[i] ??= (() => { const row = this.pool.free++; this.pool.ubierz(row, wardrobe()[i]); return row; })()); }
   // Załoga pojazdu; liczona raz i zapisywana do tekstury dla dalszych planów.
-  list(kind, seed, make) { const k = `${kind}${seed}`; let l = this.lists.get(k); if (!l) { const r = make(); l = r.people ?? r; if (r.seats) { l.sort((a, b) => (b.driver ? 1 : 0) - (a.driver ? 1 : 0) || hash(seed, a.slot) - hash(seed, b.slot)); l.seats = [...r.seats.keys()].map((s) => [s, false]); } paint(kind, seed, l, l.seats); this.lists.set(k, l); } return l; }
+  list(kind, seed, make) { const k = `${kind}${seed}`; let l = this.lists.get(k); if (!l) { const r = make(); l = r.people ?? r; if (r.seats) { l.sort((a, b) => (b.driver ? 1 : 0) - (a.driver ? 1 : 0) || hash(seed, a.slot) - hash(seed, b.slot)); l.seats = [...r.seats.keys()].map((s) => [s, false]); } paint(this.pool.obsada, kind, seed, l, l.seats); this.lists.set(k, l); } return l; }
   // Widoczna liczba pasażerów członu: pierwszych n z listy (kierowca zawsze). Bez zmian nic nie kosztuje.
-  show(kind, seed, l, n) { if (l.on === n) return; l.on = n; l.shown = l.slice(0, n + (l[0]?.driver ? 1 : 0)); paint(kind, seed, l.shown, l.seats); }
+  show(kind, seed, l, n) { if (l.on === n) return; l.on = n; l.shown = l.slice(0, n + (l[0]?.driver ? 1 : 0)); paint(this.pool.obsada, kind, seed, l.shown, l.seats); }
   begin() { this.n = 0; }
   // Pojazd o środku (x, z) i kącie a; steer = skręt kół, up i tilt = wysokość i pochylenie na wiadukcie.
   seat(list, x, z, a, steer, inside, up = 0, tilt = 0) {
@@ -85,16 +88,17 @@ export class Riders {
       const h = (k) => hash(b.seed * 97, k), courier = !b.scooter && h(1) < 0.22, helmet = h(2) < (b.scooter ? 0.22 : 0.58), woman = !courier && h(3) < 0.42, age = 0.24 + h(4) * (b.scooter ? 0.2 : 0.42);
       const fit = woman ? ['jeans', 'shorts', 'tankshorts', 'tankjeans'][Math.floor(h(5) * 4)] : ['shorts', 'jeans', 'shorts', 'shirt', 'polo', 'shirtshorts'][Math.floor(h(5) * 6)];
       const P = person(h(6), { woman, age, fit, ...(courier ? { bag: COURIER[Math.floor(h(7) * 4)], top: COURIER[Math.floor(h(7) * 4)] } : {}), ...(helmet ? { cap: SHELL[Math.floor(h(8) * 6)] } : {}), with: [...(helmet ? ['helmet'] : []), ...(courier ? ['box'] : h(9) < 0.4 ? ['backpack'] : [])], without: ['tote', 'cross', 'hat', 'phones', ...(h(9) < 0.4 ? [] : ['backpack'])] });
-      P.miara = [0.92, 1.07]; const a = this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 1, grip: 4, lean: 0, shift: h(10) }); this.pool.dress(a, P, { rower: !b.scooter }); a.b = b; b.size = P.tall; return a;
+      P.miara = [0.92, 1.07]; const a = this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 1, grip: 4, lean: 0, shift: h(10) }); this.pool.dress(a, P, { rower: !b.scooter }); a.b = b; b.size = P.tall; const o = OSOBY[P.osoba]; a.wlasny = !b.scooter && ROWERY.some((r) => r.id === o.id) ? o.id : null; b.wlasny = false; return a;
     });
   }
   // Pozycja, korba i przechył wprost z symulacji, więc stopy trzymają się pedałów.
   update(dt) {
-    const t = worldUniforms.uTime.value;
+    const t = worldUniforms.uTime.value, moje = this.pool.miasto?.rowery, C = this.pool.cam;
     for (const a of this.list) {
-      const b = a.b; a.live = b.x < 9e5; if (!a.live) continue; a.x = b.x; a.z = b.z; a.ang = b.ang; a.lean = b.lean || 0;
+      const b = a.b, id = moje?.ma(a.wlasny) ? a.wlasny : ''; a.live = b.x < 9e5; b.wlasny = !!id; if (!a.live) { if (id) moje.schowaj(id); continue; } a.x = b.x; a.z = b.z; a.ang = b.ang; a.lean = b.lean || 0;
       const stop = b.v < 0.35 ? 1 : 0; a.mix += Math.max(-dt * 2.6, Math.min(dt * 2.2, stop - a.mix));
-      a.rowA = b.scooter ? rowOf('scoot', t / 3 + a.shift) : rowOf('ride', b.crank / tau); a.rowB = rowOf(b.scooter ? 'scootStop' : 'rideStop', t / 9 + a.shift); b.stand = a.mix;
+      a.rowA = b.scooter ? rowOf('scoot', t / 3 + a.shift) : rowOf(`ride${id}`, b.crank / tau); a.rowB = rowOf(b.scooter ? 'scootStop' : id ? `stop${id}` : 'rideStop', t / 9 + a.shift); b.stand = a.mix;
+      if (id) moje.put(id, b.x, b.z, b.ang, b.roll * 0.345, b.crank, b.lean || 0, Math.hypot(b.x - C.x, b.z - C.z, C.y - 1)); // właściciel jedzie na swoim rowerze
     }
   }
 }

@@ -1,6 +1,6 @@
 // Scenki na siedząco (dwie osoby przy stoliku, para przy schodach): gesty przypięte do kwestii, telefon i kubek w dłoni, wstawanie. Dane: `siedza` w data/scenki.js.
 import { gest, naSwiat } from '../data/scenki.js';
-import { SLOT } from './body.js';
+import { SLOT } from './rzeczy-siatka.js';
 import { gaze } from './crowd.js';
 import { CLIPS, rowOf } from './human.js';
 import { act } from './rozmowa.js';

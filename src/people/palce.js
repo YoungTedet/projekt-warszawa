@@ -1,11 +1,12 @@
 // Silnik palców nowych postaci. Stan liczymy raz na osobę: sześć liczb na dłoń (kciuk, wskazujący, środkowy, serdeczny, mały: 0 prosty, 0,35 luźny, 1 zaciśnięty; szósta to rozstawienie, 0,35 zwykłe).
 // Skąd cel: prawdziwe palce z nagrań albo policzone z ruchu ręki (public/ruchy/palce.bin, scripts/palce-dane.mjs), a przy trzymanych rzeczach pozy z POZY. Palce dochodzą do celu jeden po drugim, od małego do wskazującego.
-// Setka i Miasto-02 mają dłoń z jednej kości, więc zgina ją shader (`wepnijPalce`), jedenastka ma kości palców (`palceJedenastki`).
+// Ludzie z miasta mają dłoń z jednej kości, więc zgina ją shader (`wepnijPalce`).
+import { J } from './rig.js';
 import { PALCE_KLIPOW, WIERSZE_PALCE } from './palce-spis.js';
 import { ODBITE, KLIPY_DODATKOW } from './dodatki.js';
-import { SLOT } from './body.js';
+import { SLOT } from './rzeczy-siatka.js';
 
-// Dwa kształty dłoni (M męska, K damska), od małego palca do kciuka. Osie dłoni: t wzdłuż ramienia (42° od pionu), x do przodu, w od ciała. Palec: nasada, czubek (m), a potem to, co wypala scripts/setka.mjs jako luźną dłoń, w stopniach: do środkowego palca, zgięcie u nasady, zgięcie w połowie.
+// Dwa kształty dłoni (M męska, K damska), od małego palca do kciuka. Osie dłoni: t wzdłuż ramienia (42° od pionu), x do przodu, w od ciała. Palec: nasada, czubek (m), a potem to, co wypala scripts/miasto.mjs jako luźną dłoń, w stopniach: do środkowego palca, zgięcie u nasady, zgięcie w połowie.
 export const PALCE = {
   M: [[-0.29, -0.042, 1.066, -0.262, -0.057, 1.056, 25, 16, 30], [-0.29, -0.014, 1.071, -0.228, -0.039, 1.044, 10, 14, 30], [-0.29, 0.005, 1.064, -0.22, -0.008, 1.027, 1, 9, 27], [-0.29, 0.032, 1.049, -0.232, 0.029, 1.012, -4, 4, 23], [-0.352, 0.03, 1.032, -0.307, 0.054, 0.993, -9, -24, 0]],
   K: [[-0.302, -0.033, 1.07, -0.2835, -0.0415, 1.06, 25, 16, 30], [-0.302, -0.008, 1.074, -0.2565, -0.025, 1.0495, 10, 14, 30], [-0.302, 0.0085, 1.065, -0.2505, 0, 1.0355, 1, 9, 27], [-0.302, 0.03, 1.052, -0.263, 0.0312, 1.0243, -4, 4, 23], [-0.362, 0.031, 1.036, -0.3255, 0.0462, 1.0056, -9, -24, 0]],
@@ -59,7 +60,7 @@ export function palce(a, dt, { CLIPS, NIESIE, d = 0, t = 0, reka = null, wiersze
   const V = S.v; for (let i = 0; i < 12; i++) { const k = S.nowe ? 1 : 1 - Math.exp(-dt / (z === 2 ? CZAS[i % 6] * 0.35 : CZAS[i % 6])); V[i] += (cl(CEL[i], 0, 1.2) - V[i]) * k; } S.nowe = false; return S;
 }
 
-// ---------- setka i Miasto-02 ----------
+// ---------- palce obsady miasta ----------
 const SK = 200, zwinTrzy = (v, o) => { let r = 0; for (let i = 2; i >= 0; i--) r = r * 256 + Math.round(cl(v[o + i], 0, 1.27) * SK); return r; }, PUSTE = [zwinTrzy(LUZ, 0), zwinTrzy(LUZ, 3)];
 // Wiersz osoby w tKto: `tab` = widok na wiersz palców (po 4 liczby na osobę), `i` = numer w tym wierszu. Bez stanu zapisuje luźną dłoń, czyli siatkę bez zmian.
 export function palceSetki(tab, i, a) { const S = a.palce, o = i * 4; if (!S) { tab[o] = tab[o + 2] = PUSTE[0]; tab[o + 1] = tab[o + 3] = PUSTE[1]; return; } for (let k = 0; k < 4; k++) tab[o + k] = zwinTrzy(S.v, k * 3); }
@@ -67,8 +68,10 @@ const st = Math.PI / 180, F3 = (v) => `vec3(${v.map((q) => q.toFixed(5)).join(',
 // Nasada, staw w połowie i oś zgięcia każdego palca w siatce, w której luźna dłoń jest już wypalona. Oś jest prostopadła do palca i lekko skręcona, żeby w pięści czubki schodziły się do środka dłoni. Kciuk zgina się w poprzek dłoni, ku palcom.
 const stawy = (T) => T.map((f, nr) => { const cb = Math.cos(f[6] * st), sb = Math.sin(f[6] * st), cz = Math.cos(f[7] * st), sz = Math.sin(f[7] * st), r = (v) => { const t = v[0] * cz + v[2] * sz; return [t * cb - v[1] * sb, v[1] * cb + t * sb, v[2] * cz - v[0] * sz]; }, e = [0, 1, 2].map((k) => (f[k + 3] - f[k]) * 0.45), m = r(e); return { n: f.slice(0, 3), m: m.map((v, k) => v + f[k]), os: nr === 4 ? norm(cross(norm(m), norm([0.25, -0.75, -0.6]))) : (() => { const w = Math.atan2(m[1], m[0]) + [-10, -5, 0, 5][nr] * st; return [-Math.sin(w), Math.cos(w), 0]; })() }; });
 const OBA = [...stawy(PALCE.M), ...stawy(PALCE.K)], tab = (k) => `vec3[10](${OBA.map((q) => F3(q[k])).join(', ')})`;
-// `wiersz` = numer wiersza palców w tKto. Zmienne `p` (m, układ gry), `n` i `bok` pochodzą z postac() w setka.js.
+// `wiersz` = numer wiersza palców w tKto. Zmienne `p` (m, układ gry), `n` i `bok` pochodzą z postac() w miasto.js.
+const KAT_DLONI = 0.733; // rad: przy takim odwiedzeniu ręki zmierzono osie i stawy palców
 export const glslPalce = (wiersz) => `
+  void ramieP(inout vec3 p, inout vec3 n, float z, float s, float c){ s *= z; float y = p.y - ${J.shoulderY.toFixed(4)}, w = p.z - z * ${J.shoulderZ.toFixed(4)}; p.yz = vec2(y * c - w * s + ${J.shoulderY.toFixed(4)}, y * s + w * c + z * ${J.shoulderZ.toFixed(4)}); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); }
   const vec3 PN[10] = ${tab('n')}; const vec3 PM[10] = ${tab('m')}; const vec3 PO[10] = ${tab('os')}; const float PR[5] = float[5](-.8, -.35, .1, .6, 0.);
   vec3 obrotP(vec3 v, vec3 os, float s, float c){ return v * c + cross(os, v) * s + os * dot(os, v) * (1. - c); }
   void palce(int k, float kod, float z, inout vec3 p, inout vec3 n){
@@ -77,5 +80,9 @@ export const glslPalce = (wiersz) => `
     float g = c * (nr == 4 ? .9 : 1.35) * k1, m = c * (nr == 4 ? .8 : c < 0. ? 1.5 : 1.95) * k2; const float CA = ${Math.cos(0.733).toFixed(6)}, SA = ${Math.sin(0.733).toFixed(6)}; float y = p.y, w = p.z * z; vec3 v = vec3(-CA * y + SA * w, p.x, SA * y + CA * w), e = vec3(-CA * n.y + SA * n.z * z, n.x, SA * n.y + CA * n.z * z), os = PO[j];
     if (k2 > 0.) { float s = sin(m), o = cos(m); v = obrotP(v - PM[j], os, s, o) + PM[j]; e = obrotP(e, os, s, o); } { float s = sin(g), o = cos(g); v = obrotP(v - PN[j], os, s, o); e = obrotP(e, os, s, o); s = sin(r); o = cos(r); v = vec3(v.x * o - v.y * s, v.y * o + v.x * s, v.z) + PN[j]; e = vec3(e.x * o - e.y * s, e.y * o + e.x * s, e.z); }
     p = vec3(v.y, -CA * v.x + SA * v.z, z * (SA * v.x + CA * v.z)); n = vec3(e.y, -CA * e.x + SA * e.z, z * (SA * e.x + CA * e.z)); }`;
-// Dokłada palce do shadera wierzchołków z setka.js: definicję przed postac() i wywołanie tuż przed ułożeniem ramienia.
-export function wepnijPalce(vert, wiersz) { const a = 'vec3 postac(vec3 p, vec3 n){', b = 'vec4 q = vec4(p, 1.);'; if (!vert.includes(a) || !vert.includes(b)) throw new Error('palce: zmienił się shader setki'); return vert.replace(a, `${glslPalce(wiersz)}\n  ${a}`).replace(b, `if (aUsta.w != 0. && bok != 0.) palce(k, aUsta.w, bok, p, n); ${b}`); }
+// Dokłada palce do shadera wierzchołków z miasto.js: definicję przed postac() i wywołanie tuż przed ułożeniem ramienia.
+export function wepnijPalce(vert, wiersz, kat = KAT_DLONI) {
+  const a = 'vec3 postac(vec3 p, vec3 n){', b = 'vec4 q = vec4(p, 1.);'; if (!vert.includes(a) || !vert.includes(b)) throw new Error('palce: zmienił się shader ludzi');
+  const s = Math.sin(KAT_DLONI - kat).toFixed(6), c = Math.cos(KAT_DLONI - kat).toFixed(6), ruch = `palce(k, aUsta.w, bok, p, n);`; // siatka ma ręce pod innym kątem, więc dłoń na chwilę idzie do kąta pomiaru i wraca
+  return vert.replace(a, `${glslPalce(wiersz)}\n  ${a}`).replace(b, `if (aUsta.w != 0. && bok != 0.) { ramieP(p, n, bok, -${s}, ${c}); ${ruch} ramieP(p, n, bok, ${s}, ${c}); } ${b}`);
+}

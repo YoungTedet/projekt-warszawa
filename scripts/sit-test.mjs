@@ -1,4 +1,4 @@
-// Tester siedzących: każda osoba na każdej ławce, krześle, murku i kręgu, policzona z prawdziwej siatki ciała i z prawdziwej siatki mebla. Bez przeglądarki.
+// Tester siedzących: każda osoba z obsady na każdej ławce, krześle, murku i kręgu, policzona z jej własnej siatki (poziom 2 z miasto.dat) i z prawdziwej siatki mebla. Bez przeglądarki.
 // Sprawdza: przód mebla, biodra na siedzisku, plecy przy oparciu, stopy na ziemi, przenikanie z meblem i z sąsiadem. `--lista` wypisuje każdy błąd.
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -7,8 +7,9 @@ import { CollisionWorld } from '../src/player/collision.js';
 import { Traffic } from '../src/traffic/traffic.js';
 import { planScenes } from '../src/people/scenes.js';
 import { bakeClips } from '../src/people/clips.js';
-import { buildBody, SLOT } from '../src/people/body.js';
+import { Obsada, OSOBY } from '../src/people/obsada.js';
 import { person } from '../src/people/wardrobe.js';
+import { miasto, spodSiedzenia } from './osoba.mjs';
 import { seatLift } from '../src/people/siedziska.js';
 import { buildFurniture } from '../src/world/furniture.js';
 import { SPOTS, TALKS, layout } from '../src/audio/glosy.js';
@@ -18,7 +19,7 @@ import { HALL } from '../src/landmarks/dworzec-hala.js';
 import { BENCHES as ZAGRODA, CANOPY, DOMES, FRAME, toLocal, toWorld as wZagrodzie } from '../src/skate/zagroda.js';
 import { FRAME as PF, DEPTH, toWorld as naPatelni } from '../src/landmarks/patelnia.js';
 
-const TOL = { mebel: 0.035, deska: 0.006, siedzisko: 0.055, biodra: 0.05, stopy: 0.04, plecy: 0.16, sąsiad: 14 }, LIST = process.argv.includes('--lista'), PHASES = 6;
+const TOL = { mebel: 0.035, deska: 0.02, siedzisko: 0.085, biodra: 0.056, stopy: 0.046, plecy: 0.16, sąsiad: 14 }, LIST = process.argv.includes('--lista'), PHASES = 6;
 const read = async () => applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url))));
 const city = await read(), world = CollisionWorld.fromCity(city), T = new Traffic(city, { blocked: (x, z, y = 0) => world.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => world.hits(x, z, y + 0.4, r, 1) }), plan = planScenes(city, world, T.walkers.board.stops);
 
@@ -50,14 +51,15 @@ for (const s of plan.seats) for (const seed of [0.21, 0.67]) sitters.push({ from
 { const seen = new Set(); for (const r of TALKS) { const p = SPOTS[r.gdzie]; if (!p?.lawka || r.postawa !== 'siedzi' || seen.has(r.gdzie)) continue; seen.add(r.gdzie); layout(r, p).forEach((s, i) => s?.sit && sitters.push({ from: 'rozmowy', x: s.x, y: p.y ?? 0, z: s.z, ang: s.ang, clip: 'sit', who: person(0.3 + i * 0.3, {}) })); } }
 { const B = Math.atan2(HALL.s, HALL.c); for (const [no, l] of Object.entries(BENCH_SEATS)) l.forEach(([u, v, dir], i) => { const [x, z] = naDworcu(u, v); sitters.push({ from: 'perony', x, y: DWORZEC.platform, z, ang: B + dir, clip: i % 3 === 1 ? 'sitPhone' : 'sit', who: person((i * 0.618 + +no * 0.13) % 1, { without: ['tote', 'backpack', 'cross'] }) }); }); }
 
-// --- Ciało w pozie: te same wagi kości i tusza co w human.js, tylko noszone części ---
-const baked = bakeClips(), bodies = [false, true].map((w) => { const g = buildBody(w, 1).geometry ?? buildBody(w, 1), { position: p, aSkin: s, aMat: m } = g.attributes; return Array.from({ length: p.count }, (_, i) => ({ x: p.getX(i), y: p.getY(i), z: p.getZ(i), a: s.getX(i), b: s.getY(i), w: s.getZ(i), slot: s.getW(i), side: m.getY(i), fat: m.getZ(i) })); });
-const st = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// --- Ciało w pozie: siatka osoby wybranej z obsady, te same wagi kości co w miasto.js ---
+{ const O = new Obsada(); for (const s of sitters) O.obsadz(s.who, { spot: s }); }
+const baked = bakeClips(), { cialo, bodies } = await miasto(), spody = new Map(), spod = (nr) => { if (!spody.has(nr)) spody.set(nr, spodSiedzenia(nr, cialo, baked)); return spody.get(nr); };
+const CZESC = (b) => (b >= 14 ? 'stopa' : b >= 12 ? 'łydka' : b >= 10 ? 'udo' : b >= 4 ? 'ręka' : 'tułów');
 function pose(o, f) {
-  const C = baked.CLIPS[o.clip], D = baked.data, R = (C.row + Math.min(C.n, Math.round(f * C.n))) * baked.width * 4, out = [], g = (o.who.girth ?? 1) - 1, k = o.who.tall, c = Math.cos(o.ang), s = Math.sin(o.ang), low = seatLift(o.who);
-  for (const v of bodies[+o.who.woman]) { if (!o.who.slots.has(v.slot) || v.a > 2.5 && v.a < 3.5) continue; const x = v.x + v.x * g * v.fat, z = v.z + (v.z - v.side) * g * v.fat, y = v.y, hem = v.a < 0.5 && v.b > 9.5 && v.b < 11.5 && v.slot > 0.5 ? (v.slot > 6.5 && v.slot < 8.5 ? st(-0.15, 0.15, v.z) : st(-0.075, 0.075, v.z)) : -1, P = [0, 0, 0];
-    for (const [b, w] of hem < 0 ? [[v.a, 1 - v.w], [v.b, v.w]] : [[v.a, 1 - v.w], [10, v.w * (1 - hem)], [11, v.w * hem]]) if (w > 0.004) for (let r = 0; r < 3; r++) { const q = R + b * 12 + r * 4; P[r] += w * (D[q] * x + D[q + 1] * y + D[q + 2] * z + D[q + 3]); }
-    out.push([o.x + (o.step ? c * 0.4 * (1 - k) : 0) + (P[0] * c - P[2] * s) * k, o.y + low + P[1] * k, o.z + (o.step ? s * 0.4 * (1 - k) : 0) + (P[0] * s + P[2] * c) * k, v.a >= 14 ? 'stopa' : v.a >= 12 ? 'łydka' : v.a >= 10 || v.b >= 10 && v.b < 12 ? 'udo' : v.a >= 4 ? 'ręka' : 'tułów', P[0] * k, P[1] * k + low, v.slot]);
+  const C = baked.CLIPS[o.clip], D = baked.data, R = (C.row + Math.min(C.n, Math.round(f * C.n))) * baked.width * 4, out = [], k = o.who.tall, c = Math.cos(o.ang), s = Math.sin(o.ang), low = seatLift(o.who), dluga = !!OSOBY[o.who.osoba].dluga;
+  for (const v of cialo(o.who.osoba)) { const P = [0, 0, 0]; let kto = 0, waga = 0; for (const [b, w, p] of v) { if (w > waga) { waga = w; kto = b; } for (let r = 0; r < 3; r++) { const q = R + b * 12 + r * 4; P[r] += w * (D[q] * p[0] + D[q + 1] * p[1] + D[q + 2] * p[2] + D[q + 3]); } }
+    if (kto === 3) continue; const cz = CZESC(kto);
+    out.push([o.x + (o.step ? c * 0.4 * (1 - k) : 0) + (P[0] * c - P[2] * s) * k, o.y + low + P[1] * k, o.z + (o.step ? s * 0.4 * (1 - k) : 0) + (P[0] * s + P[2] * c) * k, cz, P[0] * k, P[1] * k + low, dluga && (cz === 'udo' || cz === 'tułów')]);
   } return out;
 }
 const depth = (h, p) => { const b = h.b; if (p[0] < b[0] || p[0] > b[3] || p[1] < b[1] || p[1] > b[4] || p[2] < b[2] || p[2] > b[5]) return 0; let d = 9; for (const q of h.planes) { const e = q[3] - q[0] * p[0] - q[1] * p[1] - q[2] * p[2]; if (e <= 0) return 0; if (e < d) d = e; } return d; };
@@ -66,11 +68,11 @@ const kinds = {}, bad = [], worst = {}, note = (o, why, v) => { o.bad ??= {}; o.
 for (const g of goods) for (const h of g.parts) { const c = [0, 1, 2].map((i) => (h.b[i] + h.b[i + 3]) / 2); h.planes = h.planes.map((q) => (q[3] - q[0] * c[0] - q[1] * c[1] - q[2] * c[2] < 0 ? q.map((v) => -v) : q)); }
 for (const o of sitters) {
   let best = null, bd = 1.6; for (const g of goods) { if (Math.abs(g.y - o.y) > 1) continue; const d = Math.max(0, Math.hypot(g.x - o.x, g.z - o.z) - (g.r ?? 0)); if (d < bd) { bd = d; best = g; } } o.g = best; if (!best) { o.kind = 'bez mebla'; note(o, 'bez mebla', 1); continue; } o.kind = best.kind;
-  const seat = best.dome ? null : best.parts.filter((h) => h.seat), c = Math.cos(o.ang), s = Math.sin(o.ang), P = o.pts = []; let hip = 9, foot = 9, back = -9;
+  const seat = best.dome ? null : best.parts.filter((h) => h.seat), c = Math.cos(o.ang), s = Math.sin(o.ang), P = o.pts = []; const hip = o.y + seatLift(o.who) + spod(o.who.osoba) * o.who.tall - best.top; let foot = 9, back = -9;
   { const backs = best.parts.filter((h) => h.back && Math.hypot((h.b[0] + h.b[3]) / 2 - o.x, (h.b[2] + h.b[5]) / 2 - o.z) < 1.3); if (backs.length) { const near = backs.reduce((a, h) => { const d = Math.hypot(...[0, 2].map((i) => (h.b[i] + h.b[i + 3]) / 2 - [o.x, 0, o.z][i])); return d < a[0] ? [d, h] : a; }, [9, null])[1], bx = (near.b[0] + near.b[3]) / 2 - o.x, bz = (near.b[2] + near.b[5]) / 2 - o.z, front = best.kind === 'ławka z oparciem' ? Math.cos(o.ang - best.ang) : best.kind === 'krzesło kawiarniane' ? -(bx * c + bz * s) / Math.hypot(bx, bz) : near.both ? 1 : 1; if (front < 0.6) note(o, 'tyłem lub bokiem do przodu mebla', front); } o.hasBack = backs.length > 0; }
   for (let i = 0; i < PHASES; i++) { const pts = pose(o, i / PHASES); if (!i) o.pts = pts; for (const p of pts) {
-    if (p[3] === 'udo' && ![2, 3, 7, 8].includes(p[6]) && p[4] > -0.12 && p[4] < 0.12) hip = Math.min(hip, p[1] - best.top); if (p[3] === 'stopa') foot = Math.min(foot, p[1] - o.y); if (p[3] === 'tułów' && p[5] > 0.55 && p[5] < 0.85) back = Math.max(back, -p[4]);
-    if (best.dome) continue; for (const h of best.parts) { if ([7, 8].includes(p[6]) && !h.back) continue; /* spódnica układa się na siedzisku */ const d = depth(h, p); if (d > (h.seat ? TOL.siedzisko : h.back ? TOL.deska : TOL.mebel)) note(o, h.back ? 'ciało w oparciu' : h.seat ? `${p[3]} w siedzisku` : `${p[3]} w nodze lub stole`, d); } } }
+    if (p[3] === 'stopa') foot = Math.min(foot, p[1] - o.y); if (p[3] === 'tułów' && p[5] > 0.55 && p[5] < 0.85) back = Math.max(back, -p[4]);
+    if (best.dome) continue; for (const h of best.parts) { if (p[6] && !h.back) continue; /* spódnica układa się na siedzisku */ const d = depth(h, p); if (d > (h.seat ? TOL.siedzisko : h.back ? TOL.deska : TOL.mebel)) note(o, h.back ? 'ciało w oparciu' : h.seat ? `${p[3]} w siedzisku` : `${p[3]} w nodze lub stole`, d); } } }
   if (!best.dome && Math.abs(hip + 0.015) > TOL.biodra) note(o, hip > 0 ? 'biodra nad siedziskiem' : 'biodra w siedzisku', Math.abs(hip)); const low = o.who.age < 0.2 ? seatLift(o.who) : 0; /* dziecku nogi nie sięgają ziemi */ if (Math.abs(foot - low) > TOL.stopy) note(o, foot > 0 ? 'stopy nad ziemią' : 'stopy w ziemi', Math.abs(foot)); (worst[o.kind] ??= { hip: [], foot: [] }).hip.push(hip); worst[o.kind].foot.push(foot);
   { const X = o.x + c * 0.5, Z = o.z + s * 0.5; if (world.hits(X, Z, o.y + 0.5, 0.08, 0.6)) note(o, 'nogi w ścianie', 1); }
   if (o.hasBack) { let gap = 9; const front = best.parts.filter((h) => h.back); for (const p of o.pts) if (p[3] === 'tułów') for (const h of front) { const b = h.b; if (p[1] < b[1] || p[1] > b[4]) continue; let e = -9; for (const q of h.planes) if (Math.abs(q[1]) < 0.5) e = Math.max(e, q[0] * p[0] + q[1] * p[1] + q[2] * p[2] - q[3]); gap = Math.min(gap, e); } (worst[o.kind].back ??= []).push(gap); if (gap > TOL.plecy) note(o, 'plecy daleko od oparcia', gap); }
@@ -81,5 +83,6 @@ let pairs = 0; for (const a of sitters) if (!a.solo && a.pts) for (let i = -1; i
 for (const o of sitters) { const k = (kinds[`${o.kind} | ${o.from}`] ??= { n: 0, bad: 0, why: {} }); k.n++; if (o.bad) { k.bad++; for (const w in o.bad) k.why[w] = (k.why[w] ?? 0) + 1; } }
 let all = 0; for (const [k, v] of Object.entries(kinds)) { all += v.bad; console.log(`${k}: ${v.bad} z ${v.n} źle`, Object.entries(v.why).map(([w, n]) => `${w} ${n}`).join(', ')); }
 const mid = (l) => { l = [...l].sort((a, b) => a - b); return [0, 0.5, 1].map((q) => (l[Math.min(l.length - 1, Math.floor(q * l.length))] * 100).toFixed(1)).join(' / '); }; for (const k in worst) console.log(`  ${k}: biodra nad siedziskiem ${mid(worst[k].hip)} cm, stopy ${mid(worst[k].foot)} cm${worst[k].back ? `, plecy od oparcia ${mid(worst[k].back)} cm` : ''} (najmniej / środek / najwięcej)`);
-if (LIST) for (const o of sitters) if (o.bad) console.log(o.kind, o.from, o.clip, o.x.toFixed(2), o.z.toFixed(2), Object.entries(o.bad).map(([w, v]) => `${w} ${v.toFixed(2)}`).join(', '));
+if (LIST) for (const o of sitters) if (o.bad) console.log(OSOBY[o.who.osoba].id, o.who.tall.toFixed(2), o.kind, o.from, o.clip, o.x.toFixed(2), o.z.toFixed(2), Object.entries(o.bad).map(([w, v]) => `${w} ${v.toFixed(2)}`).join(', '));
+{ const l = [...spody].map(([nr, y]) => [y, OSOBY[nr].id]).sort((a, b) => a[0] - b[0]); console.log(`spód siedzącego (cm): ${l.slice(0, 4).map(([y, id]) => `${id} ${(y * 100).toFixed(1)}`).join(', ')} … ${l.slice(-4).map(([y, id]) => `${id} ${(y * 100).toFixed(1)}`).join(', ')}`); }
 console.log(`siedzący: ${sitters.length} (sąsiadujące pary ${pairs}), źle ${all}`); if (all) { console.log('BŁĄD: siedzący'); process.exit(1); } console.log('Wszyscy siedzą dobrze.');

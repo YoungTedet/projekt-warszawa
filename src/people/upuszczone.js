@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint } from '../world/parts.js';
-import { SLOT } from './body.js';
+import { SLOT } from './rzeczy-siatka.js';
 import { clipOf } from './chody.js';
 
 // Rzeczy wypuszczone z ręki przy odskoku: kubek zostaje na chodniku z plamą kawy, telefon właściciel podnosi (ruch `pick`).

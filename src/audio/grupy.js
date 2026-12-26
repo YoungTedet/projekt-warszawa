@@ -1,6 +1,6 @@
 // Grupki stojące i siedzące w stałych miejscach miasta (people/scenes.js): kto do której należy, jaka rozmowa do niej pasuje i ciche gesty tych, których akurat nie słychać. Bez three.js.
 import { TALKS, SPOTS } from './glosy.js';
-import { SLOT } from '../people/body.js';
+import { SLOT } from '../people/rzeczy-siatka.js';
 import { NA_ZIEMI } from '../people/rozmowa.js';
 
 // Wiek postaci z garderoby (0–1) w latach i z powrotem.

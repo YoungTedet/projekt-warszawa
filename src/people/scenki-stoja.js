@@ -3,7 +3,7 @@ import { ARRIVE, TRACKS, current as metro } from '../underground/metro-sim.js';
 import { DOORS } from '../underground/metro-routes.js';
 import { ST, P } from '../underground/metro-frame.js';
 import { gest, naSwiat, wPore, zeSwiata } from '../data/scenki.js';
-import { SLOT } from './body.js';
+import { SLOT } from './rzeczy-siatka.js';
 import { gaze } from './crowd.js';
 import { CLIPS, rowOf } from './human.js';
 import { jest, SPIS } from './nagrania.js';

@@ -4,6 +4,7 @@
 import { LEAP, LEAPS, STAY } from './clips.js';
 import { hash } from './roles.js';
 import { Upadek } from './upadek.js';
+import { grubosc } from './grubosc.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), HALF = Math.PI / 2, NAMES = ['F', 'R', 'B', 'L'];
 export const FEAR = { slow: 1.7, time: 1.25, side: 0.34, far: 20, fast: 3.4, wild: 6 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; zasięg; od tych prędkości skok i skok z zachwianiem
@@ -132,7 +133,7 @@ export class Odskok {
     const L = { stage: 'pad', t: 0, c, kto, pad: null, name: '', kind: 'pad', d: 0, back: false, miss: 0, act: null, acts: this.zlosc(s, old, (old ? 5.5 : 4.8) + 2 * u), zly: (old ? 5.5 : 4.8) + 2 * u, obraca: false, droga: 0, v: 0, skret: 0, T: { ...hit }, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang, home: key === 'dodge' || !!kto, hx: L0?.hx ?? (kto ? c.x : L0?.x0 ?? p.x), hz: L0?.hz ?? (kto ? c.z : L0?.z0 ?? p.z), ha: L0?.ha ?? L0?.ang0 ?? p.ang }; p[key] = L; this.stat.padli = (this.stat.padli ?? 0) + 1;
     if (STOJA.has(p.role)) L.stage = 'zly'; else {
       const { v, ux, uz } = hit, own = (p.v || 0) * 0.7, bok = u < 0.5 ? -1 : 1, deep = (p.y || 0) < -1, W = this.W;
-      L.pad = new Upadek(this.swiat, { x: c.x, y: c.y, z: c.z, ang: c.ang }, tall, { idzie: (p.v || 0) > 0.4, stary: old, lezy: 0.35 + 0.8 * u + (old ? 0.6 : 0) + 0.06 * v, tempo: old ? 0.95 : 1.15, seed: s, wolno: (x, z) => deep || !W.wet(x, z, 0.24), ku: () => this.at })
+      L.pad = new Upadek(this.swiat, { x: c.x, y: c.y, z: c.z, ang: c.ang }, tall, { idzie: (p.v || 0) > 0.4, stary: old, lezy: 0.35 + 0.8 * u + (old ? 0.6 : 0) + 0.06 * v, tempo: old ? 0.95 : 1.15, seed: s, wolno: (x, z) => deep || !W.wet(x, z, 0.24), ku: () => this.at, ubranie: grubosc((p.gap && kto > 0 ? p.dress2 : p.dress)?.who?.osoba) })
         .pchnij((y, side) => { const k = y < 0.5 ? 0.5 * v : 0.55 + 0.4 * v, q = bok * side * 0.35; return [ux * k + C * own - uz * bok * 0.3 + ux * q, 0.25 + 0.06 * v, uz * k + S * own + ux * bok * 0.3 + uz * q]; }); // deska podcina nogi, a ciało skatera pcha tułów
       if (hit.rag) L.pad.inny = hit.rag;
     }

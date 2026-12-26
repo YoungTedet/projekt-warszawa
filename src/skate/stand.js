@@ -1,7 +1,7 @@
 // Miejsce, w którym da się stanąć z deską: płaskie (jezdnia i pochylnia do ok. 11%), wolne, poza stopniami i na tym samym poziomie. Bez DOM i three.js.
 const DIRS = Array.from({ length: 16 }, (_, k) => [Math.cos((k / 16) * 2 * Math.PI), Math.sin((k / 16) * 2 * Math.PI)]);
 // Podłoga pod stopami albo NaN. Pod ziemią poza korytarzem floor() oddaje samą wysokość gracza, a to nie jest podłoga.
-const ground = (world, x, z, y, step) => { const f = world.floor(x, z, y, step); return f < -0.3 && !(Math.abs((world.under?.floor(x, z, f, 0.05) ?? f) - f) < 0.1) ? NaN : f; };
+export const ground = (world, x, z, y, step) => { const f = world.floor(x, z, y, step); return f < -0.3 && !(Math.abs((world.under?.floor(x, z, f, 0.05) ?? f) - f) < 0.1) ? NaN : f; };
 export const onStairs = (world, x, z, y) => !!world.stairs?.(x, z, y);
 
 function good(world, x, z, y, r, h) {

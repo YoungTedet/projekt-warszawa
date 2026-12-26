@@ -8,9 +8,9 @@ ma(lo >= 0 && hi <= 1.2, `zakres ${lo.toFixed(2)}–${hi.toFixed(2)}`); ma(skok 
 const a = { clip: 'brak', f: 0, shift: 0 }; palce(a, 0.03, { CLIPS }); for (let i = 0; i < 3; i++) palce(a, 1 / 30, { CLIPS, reka: [null, 'piesc'] }); const v = a.palce.v, d = [7, 8, 9, 10].map((i) => (v[i] - LUZ[i - 6]) / (POZY.piesc[i - 6] - LUZ[i - 6])); ma(d[3] > d[2] && d[2] > d[1] && d[1] > d[0], `mały palec pierwszy, wskazujący ostatni (${d.map((q) => q.toFixed(2)).join(' ')})`);
 const tab = new Float32Array(4); palceSetki(tab, 0, a); const wstecz = [...tab].flatMap((h) => [1, 256, 65536].map((m) => (Math.floor(h / m) % 256) / 200)); ma(wstecz.every((q, i) => Math.abs(q - v[i]) < 0.006), 'zapis w teksturze odwracalny'); ma(palce(a, 0.03, { CLIPS, d: 40 }) === null && a.palce === null, 'daleko nie liczy');
 const src = readFileSync(new URL('../src/people/miasto.js', import.meta.url), 'utf8'); ma(wepnijPalce(src, 6).includes('void palce('), 'miejsca wpięcia w miasto.js są');
-{ // każda z osób ma w siatce wszystkie palce obu dłoni
-  const { buf, info, P } = plik('miasto.dat'), usta = await rozwin(buf, P.usta, new Int8Array(P.usta[1]), 4, new Porcje(null)); let zla = [];
-  for (const o of info.osoby) { const nr = new Set(); for (let i = o.v0; i < o.v0 + o.vn; i++) { const w = usta[i * 4 + 3]; if (w) nr.add(Math.sign(w) * (1 + Math.floor((Math.abs(w) - 1) / 25))); } if (nr.size !== 10) zla.push(`${o.id} ${nr.size}`); }
+{ // każda z osób ma w najdokładniejszej siatce wszystkie palce obu dłoni
+  const { info } = plik('miasto.dat'), zla = [];
+  for (const o of info.osoby) { const { buf, P } = plik(`m/${o.id}.dat`), por = new Porcje(null), usta = await rozwin(buf, P.usta, new Int8Array(P.usta[1]), 4, por), pos = await rozwin(buf, P.pos, new Int16Array(P.pos[1]), 4, por), nr = new Set(); for (let i = 3; i < usta.length; i += 4) { const w = usta[i]; if (w) nr.add((pos[i - 1] > 0 ? 1 : -1) * (1 + Math.floor((Math.abs(w) - 1) / 25))); } if (nr.size !== 10) zla.push(`${o.id} ${nr.size}`); }
   ma(!zla.length, `osoby z kompletem palców: ${info.osoby.length - zla.length} z ${info.osoby.length} ${zla.slice(0, 8).join(', ')}`);
 }
 const N = 2e5, t0 = performance.now(), q = { clip: 'aTalk1', f: 0, shift: 0 }; for (let i = 0; i < N; i++) { q.f += 0.01; palce(q, 0.016, { CLIPS, t: i }); } console.log(`koszt: ${(((performance.now() - t0) / N) * 1000).toFixed(2)} µs na osobę`); process.exit(zle ? 1 : 0);

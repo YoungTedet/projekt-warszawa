@@ -1,13 +1,13 @@
 // Obsada miasta: kto z 238 osób (obsada-spis.js) gra którego przechodnia, pasażera, siedzącego albo osobę ze scenki. Bez three.js; siatki rysuje miasto.js.
 // Postać z `person()` (wardrobe.js) zostaje opisem roli: ziarno, wiek, płeć, język i rzeczy w dłoniach. Wygląd zawsze bierze się z obsady, po numerze w `P.osoba`.
 import { OSOBY } from './obsada-spis.js';
-import { SLOT as S } from './body.js';
+import { SLOT as S } from './rzeczy-siatka.js';
 import { hash } from './roles.js';
 
 export { OSOBY };
 export const NUMER = new Map(OSOBY.map((o, i) => [o.id, i]));
 // Rzeczy trzymane i toczone: rysuje je dawna siatka (human.js), reszta postaci pochodzi z obsady.
-export const RZECZY = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.butelka, S.paczek, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop, S.cane];
+export const RZECZY = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.butelka, S.paczek, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop, S.cane, S.wrap, S.guitar, S.box];
 const DODATKI = { hat: 'kapelusz', cap: 'czapka', sun: 'przeciwsloneczne', glasses: 'okulary', phones: 'sluchawki', backpack: 'plecak', tote: 'torba', cross: 'ukos', hood: 'kaptur' }; // slot z wardrobe.js → nazwa w `ma` obsady
 // Osoby stałe: miejsce na patelni albo imię w scence → ID. Kto ma własne imię w paczce, gra pod nim.
 export const STALI = { mowca: 'G01', grazynka: 'H07', kwiaciarka: 'H08', grajek: 'G04', 'bulki': 'H02', Kinga: 'A02', Halina: 'H03', Ola: 'B04', Dziadek: 'G02', skater1: 'A12', skater2: 'C06', skater3: 'B03', skater5: 'A11', skater6: 'B04', skater7: 'B09', skater8: 'B11' };
@@ -44,6 +44,10 @@ export class Obsada {
       P.slots = slots; P.wObsadzie = true; P.kid = P.age < 0.2; if (!P.kid) P.tall = Math.min(P.miara?.[1] ?? 2, Math.max(P.miara?.[0] ?? 0, o.skala)); /* miara: najniższy i najwyższy wzrost, jaki mieści się w danym miejscu */ }
     return P.osoba;
   }
-  // Zamiana sobowtóra: osoba, której nikt nie widzi, dostaje inny wygląd, gdy w pobliżu chodzi ktoś taki sam.
-  zamien(P, obok, co = {}) { const byl = P.osoba; this.uzyte[byl]--; P.osoba = this.dobierz(P, { ...co, obok }); P.wObsadzie = false; return P.osoba !== byl; }
+  // Zamiana sobowtóra: przechodzień, którego nikt nie widzi, dostaje inny wygląd, gdy w pobliżu chodzi ktoś taki sam. Bagaż zostaje tego samego rodzaju, bo zależy od niego chód.
+  zamien(P, obok) {
+    const byl = P.osoba, bagaz = (i) => ['plecak', 'torba', 'ukos'].map((k) => +!!OSOBY[i].ma?.includes(k)).join(''), wzor = bagaz(byl); let best = -1, low = Infinity;
+    for (let i = 0; i < OSOBY.length; i++) { if (i === byl || obok.has(i) || bagaz(i) !== wzor) continue; const k = this.koszt(i, P); if (k < low) { low = k; best = i; } } if (best < 0 || low > 180) return false;
+    this.uzyte[byl]--; this.uzyte[best]++; P.osoba = best; P.wObsadzie = false; return true;
+  }
 }

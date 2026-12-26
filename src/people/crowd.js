@@ -1,7 +1,7 @@
-import { SLOT } from './body.js';
+import { SLOT } from './rzeczy-siatka.js';
 import * as THREE from 'three';
 import { worldUniforms } from '../world/shared.js';
-import { CLIPS, rowOf, nagrania, clipTexture, lookTexture, humanMaterial, humanMesh, contactMesh, MAX_PEOPLE } from './human.js';
+import { CLIPS, rowOf, nagrania, clipTexture, lookTexture, materialRzeczy, siatkaWDloniach, contactMesh, MAX_PEOPLE } from './human.js';
 import { SHORT } from './clips.js';
 import { person, writeLook } from './wardrobe.js';
 import { hash } from './roles.js';
@@ -21,7 +21,7 @@ import { leapPose, startle, lezyPose, wstal } from './odskok-widok.js';
 import { WSTAWKI, WPLYW, wstawka, zacznij, zostalo, spotkanie, faza, doWejscia, odstep, SPOTKANIE } from './wstawki.js';
 export { gaze };
 
-// Tłum: wszyscy ludzie miasta w kilku siatkach instancjonowanych (płeć × dokładność). Szkielet i ubrania liczy shader (human.js).
+// Tłum: gdzie kto stoi, jak daleko jest i jaki ruch gra. Samych ludzi rysuje miasto.js; tutejsze siatki (płeć × dokładność) dorysowują tylko rzeczy trzymane w dłoniach.
 const W_PRAWEJ = [SLOT.phone, SLOT.cup, SLOT.ice, SLOT.glass, SLOT.latte, SLOT.can, SLOT.keys, SLOT.butelka, SLOT.paczek, SLOT.wrap, SLOT.book];
 const NEAR = 7.2, MID = 36, CAP = [70, 420, 640];
 const ease = (k) => k * k * (3 - 2 * k), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -30,8 +30,8 @@ export class People {
   static of(scene) { return (scene.userData.people ??= new People(scene)); }
   constructor(scene) {
     this.scene = scene; this.roof = Infinity; this.out = null; this.look = lookTexture(); this.free = 0; this.actors = new Set(); this.hooks = []; this.cam = { x: 0, y: 1.7, z: 0, fx: 0, fz: -1, k: 1, ready: false }; this.time = 0; this.obsada = new Obsada(); this.kto = new Int16Array(MAX_PEOPLE).fill(-1); this.gole = new Uint8Array(MAX_PEOPLE).fill(1); this.miasto = null; // miasto.js, gdy się wczyta; do tego czasu ludzi nie widać
-    const near = humanMaterial(clipTexture(), this.look, clipTexture().image.height), far = humanMaterial(clipTexture(), this.look, clipTexture().image.height, true);
-    this.sets = [0, 1, 2].map((lod) => [false, true].map((w) => { const m = humanMesh(w, lod, lod === 2 ? far : near, CAP[lod]); scene.add(m); return m; }));
+    const near = materialRzeczy(clipTexture(), this.look), far = materialRzeczy(clipTexture(), this.look, true);
+    this.sets = [0, 1, 2].map((lod) => [false, true].map((w) => { const m = siatkaWDloniach(w, lod, lod === 2 ? far : near, CAP[lod]); scene.add(m); return m; }));
     for (const m of this.sets[0]) m.castShadow = false; for (const m of this.sets[1]) { m.onBeforeShadow = () => { m.geometry.instanceCount = m.own + m.extra; }; m.onAfterShadow = () => { m.geometry.instanceCount = m.own; }; }
     this.contact = contactMesh(256); this.contact.userData.place = 'both'; scene.add(this.contact);
     this.extras = new Extras(scene);
@@ -51,10 +51,16 @@ export class People {
     const bylo = a.who.slots, q = new Set(bylo); for (const s of W_PRAWEJ) q.delete(s); q.add(SLOT[co]); this.rzeczy(a, q); a.naRozmowe = { co, bylo, who: a.who };
   }
   trzyma(a, slot, tak) { if (a.who.slots.has(slot) === tak) return; const q = new Set(a.who.slots); if (tak) q.add(slot); else q.delete(slot); this.rzeczy(a, q); }
+  // Dwie takie same osoby obok siebie: ta, której od 5 s nie widać w kadrze, zmienia wygląd. Dotyczy tylko przechodniów (`mija`), nie osób w stałych miejscach.
+  sobowtory(t) {
+    if (t < (this.nastepni ?? 0)) return; this.nastepni = t + 0.6; const M = new Map(); let do_ = null;
+    for (const a of this.actors) { if (!a.live || a.inside || !a.who || a.widac === undefined) continue; if (a.widac) a.widziany = t; if (Math.hypot(a.x - this.cam.x, a.z - this.cam.z) > 70) continue; const nr = this.kto[a.row], b = M.get(nr); if (b === undefined) M.set(nr, a); else do_ ??= [a, b].find((q) => q.mija && !q.widac && t - (q.widziany ?? -9) > 5); }
+    if (do_ && this.obsada.zamien(do_.who, new Set(M.keys()))) { this.ubierz(do_.row, do_.who, null); do_.tall = do_.who.tall; if (do_.mija.mate === do_) do_.mija.p.wzrost2 = do_.tall; else do_.mija.p.wzrost = do_.tall; }
+  }
   // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
   update() {
     const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; this.dt = dt; const C = this.cam; this.extras.begin(); nagrania().tick(this.gl);
-    for (const h of this.hooks) h(dt, t, C); nagrania().dosun(this.gl); // pozy leżących
+    for (const h of this.hooks) h(dt, t, C); nagrania().dosun(this.gl); /* pozy leżących */ this.sobowtory(t);
     const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array, N = this.miasto; let g = 0; N?.begin();
     for (const a of this.actors) {
       if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) { a.widac = false; continue; } /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
@@ -134,7 +140,7 @@ export class Crowd {
       return a;
     });
     // Pasażer w pojeździe wygląda tak jak na przystanku: miejsca w pojazdach dostają numer wiersza wyglądu pieszego (crew.js).
-    for (const a of this.walkers) { a.p.wzrost = a.tall; a.p.wzrost2 = a.mate?.tall ?? 1; a.p.dress = { row: a.row, who: a.who }; if (a.mate) a.p.dress2 = { row: a.mate.row, who: a.mate.who }; }
+    for (const a of this.walkers) { a.mija = a; if (a.mate) a.mate.mija = a; a.p.wzrost = a.tall; a.p.wzrost2 = a.mate?.tall ?? 1; a.p.dress = { row: a.row, who: a.who }; if (a.mate) a.p.dress2 = { row: a.mate.row, who: a.mate.who }; }
     this.ludzie = people.board?.W; this.pack = people.board?.W.pack; this.fright = people.board?.W.fright; this.hand = [0, 0, 0];
     const S = people.board?.W.sim, buses = S?.cars.filter((c) => c.kind.big); if (S) people.board.crew = (v, unit) => { const l = this.pool.crew?.lists; return l?.get(v.kind ? `bus${buses.indexOf(v) + 32 * unit}` : `tram${S.trams.indexOf(v) + 31 * unit}`); };
     this.pool.hooks.push((dt, t, C) => this.step(dt, C));

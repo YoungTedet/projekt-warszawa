@@ -1,5 +1,5 @@
-// Mieszkańcy miasta: 238 osób z Przymiarki-12 (ChatGPT na zlecenie Tadeusza, bazy MakeHuman CC0; docs/ludzie.md). Pakuje je scripts/miasto.mjs, wybiera obsada.js, a ruch, skręt głowy i światło są te same dla wszystkich.
-// Osoba ma cztery poziomy szczegółów. Trzy dalsze (ok. 4000, 1200 i 350 trójkątów) leżą w jednej geometrii i idą jednym WEBGL_multi_draw; najbliższy (ok. 12 tys.) dociąga się osobno dla osób, do których podchodzi gracz, i zajmuje jedno z BLISKO miejsc na końcu tej samej geometrii.
+// Mieszkańcy miasta: 238 osób z Przymiarki-15 (ChatGPT na zlecenie Tadeusza, bazy MakeHuman CC0; docs/ludzie.md). Pakuje je scripts/miasto.mjs, wybiera obsada.js, a ruch, skręt głowy i światło są te same dla wszystkich.
+// Osoba ma cztery poziomy szczegółów. Trzy dalsze (ok. 4000, 1200 i 350 trójkątów) leżą w jednej geometrii i idą jednym WEBGL_multi_draw; najbliższy (do 15 tys.) dociąga się osobno dla osób, do których podchodzi gracz, i zajmuje jedno z BLISKO miejsc na końcu tej samej geometrii.
 import * as THREE from 'three';
 import { J, ROW, solve } from './rig.js';
 import { MAX_PEOPLE, GORA, boneTexture, clipTexture } from './human.js';
@@ -10,9 +10,11 @@ import { karta, Porcje, tablicaKTX2, wgrajSiatke } from '../world/porcje.js';
 import { wepnijPalce, palceSetki } from './palce.js';
 import { wepnijZycie, zywe, OKO_GLSL, OKO_KOLOR } from './zywe.js';
 import { OSOBY } from './obsada.js';
+import { grubosc } from './grubosc.js';
 
-const CAP = 768, POLA = ['iA', 'iB', 'iFx', 'iTurn', 'iUp'], WIERSZY = 9, F = (v) => v.toFixed(4), KAT = (42 * Math.PI) / 180; // siatki mają ręce odwiedzione o 42°, a nasz szkielet opuszczone
-export const BLISKO = 32, MAX_V = 9000, MAX_I = 42000; // miejsca najdokładniejszego poziomu i największa osoba, jaka się w nich mieści
+const CAP = 768, POLA = ['iA', 'iB', 'iFx', 'iTurn', 'iUp'], WIERSZY = 9, F = (v) => v.toFixed(4), KAT = 0.42; // rad: o tyle siatki mają odwiedzione ręce (pole `kat` w nagłówku plików, pilnuje go obsada-test), a nasz szkielet ma je opuszczone
+export { KAT };
+export const BLISKO = 32, MAX_V = 14000, MAX_I = 45000; // miejsca najdokładniejszego poziomu i największa osoba, jaka się w nich mieści
 export const PROGI = [7.2, 20, 52], PO_PLIK = 15; // m: do tylu metrów rysuje się poziom 0, 1 i 2 (razy pool.far z ustawień grafiki); PO_PLIK: od ilu metrów zaczyna się pobierać poziom 0
 export const GLOWA_DZIECKA = 1.22; // dziecko to pomniejszona młoda osoba z obsady z większą głową
 const ATRYBUTY = [['position', 'pos', Int16Array, 4, true], ['normal', 'nor', Int8Array, 4, true], ['uv', 'uv', Int16Array, 2, true], ['aBone', 'bone', Uint8Array, 4, false], ['aWeight', 'wag', Uint8Array, 4, true], ['aKol', 'kol', Uint8Array, 4, true], ['aMeta', 'meta', Uint8Array, 4, false], ['aUsta', 'usta', Int8Array, 4, false]];
@@ -55,7 +57,7 @@ export async function otworz(url) {
 
 function materials(U, klucz = 'ludzie') {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.BasicDepthPacking, side: THREE.DoubleSide }); m.customProgramCacheKey = () => klucz; d.customProgramCacheKey = () => `${klucz}-cien`;
-  const vert = (sh, shade) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${wepnijZycie(wepnijPalce(VERT(shade), 6), 7)}`).replace('#include <beginnormal_vertex>', 'vec3 pP = postac(position, normal); vec3 objectNormal = pN;').replace('#include <begin_vertex>', shade ? 'vec3 transformed = postac(position, vec3(0., 1., 0.));' : 'vec3 transformed = pP;'); };
+  const vert = (sh, shade) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${wepnijZycie(wepnijPalce(VERT(shade), 6, KAT), 7)}`).replace('#include <beginnormal_vertex>', 'vec3 pP = postac(position, normal); vec3 objectNormal = pN;').replace('#include <begin_vertex>', shade ? 'vec3 transformed = postac(position, vec3(0., 1., 0.));' : 'vec3 transformed = pP;'); };
   m.onBeforeCompile = (sh) => { vert(sh, false); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <color_fragment>', COLOR).replace('#include <lights_fragment_end>', LIGHT); };
   d.onBeforeCompile = (sh) => { vert(sh, true); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <map_fragment>', 'if (vTk.w > .5 && texture(tLudzie, vec3(vTk.xy, floor(vTk.z + .5))).a < .5) discard;'); };
   return { m, d };
@@ -86,11 +88,13 @@ export class Miasto {
     const idx = new Uint32Array(I + BLISKO * MAX_I); await rozwin(buf, P.idx, idx.subarray(0, I), 1, porcje); this.zakres = [1, 2, 3].map((l) => info.osoby.map((o) => [o.poziomy[l][0] * 4, o.poziomy[l][1]]));
     for (const o of info.osoby) { let od = Infinity, k = 0; for (const l of [1, 2, 3]) { od = Math.min(od, o.poziomy[l][0]); k = Math.max(k, o.poziomy[l][0] + o.poziomy[l][1]); } for (let i = od; i < k; i++) idx[i] += o.v0; } g.setIndex(new THREE.BufferAttribute(idx, 1)); this.g = g; await porcje.krok(); // w pliku numery wierzchołków są liczone od początku osoby
     const stale = new Float32Array(N * 12); info.osoby.forEach((o, i) => stale.set(stala(o), i * 12)); const tO = new THREE.DataTexture(stale, 3, N, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true;
-    const obrazy = await tablicaKTX2(renderer, loader, Array.from({ length: info.obrazy }, (_, i) => `${base}t${i + 1}.ktx2`), { kolor: true, powtarzaj: true, porcje, naraz: 6 }); loader.dispose();
+    const obrazy = await tablicaKTX2(renderer, loader, Array.from({ length: info.obrazy }, (_, i) => `${base}m/t${i + 1}.ktx2`), { kolor: true, powtarzaj: true, porcje, naraz: 6 });
     const clips = clipTexture(), U = (this.U = { tBones: { value: clips }, uRows: { value: clips.image.height }, uCols: { value: clips.image.width / ROW }, tOsoby: { value: tO }, uUv: { value: info.uv }, tLudzie: { value: obrazy }, uLamps: worldUniforms.uLamps }), e = (this.mesh = siatka(g, CAP, U));
     const C = (this.cien = { s: new Int32Array(CAP), c: new Int32Array(CAP) }), zamien = () => { [e._multiDrawStarts, C.s] = [C.s, e._multiDrawStarts]; [e._multiDrawCounts, C.c] = [C.c, e._multiDrawCounts]; }; e.onBeforeShadow = zamien; e.onAfterShadow = zamien; // do cienia idą prostsze siatki
     e.name = 'ludzie'; e.userData.place = 'both'; e.visible = false; await wgrajSiatke(renderer, g, porcje); await compile(renderer, [e], camera, this.pool.scene, target); await porcje.krok(Infinity);
-    e._multiDrawCounts[0] = C.c[0] = 3; e._multiDrawCount = 1; await world?.prime(renderer, camera, target, 4, [e]).catch((q) => console.warn('Ludzie, próba:', q.message)); e._multiDrawCount = 0; e.visible = false; this.pool.scene.add(e); this.on = true; return this;
+    e._multiDrawCounts[0] = C.c[0] = 3; e._multiDrawCount = 1; await world?.prime(renderer, camera, target, 4, [e]).catch((q) => console.warn('Ludzie, próba:', q.message)); e._multiDrawCount = 0; e.visible = false; this.pool.scene.add(e); this.on = true;
+    import('./rowery.js').then(({ Rowery }) => Rowery.load({ scene: this.pool.scene, renderer, camera, target, base, porcje, loader })).then((r) => { this.rowery = r; }).catch((q) => console.warn('Rowery z obsady:', q.message)).finally(() => loader.dispose()); // bez nich właściciele jeżdżą na zwykłych
+    return this;
   }
   begin() { this.mesh.n = 0; this.licznik.fill(0); this.klatka = (this.klatka ?? 0) + 1; }
   // Miejsce osoby w tej klatce albo null, gdy się nie mieści. Poziom zależy od odległości; najdokładniejszy tylko wtedy, gdy jest już wgrany.
@@ -116,19 +120,20 @@ export class Miasto {
 }
 
 // Jedna osoba sterowana pozą z kodu (gracz): najdokładniejsza siatka, własna tekstura kości i tylko te obrazy, których używa, więc jest gotowa przed resztą miasta.
-// Ma to samo, czego rider.js i body.js oczekują od Solo: `mesh`, `data`, `tex`, `pose(P)`, `touchPoints`, `update(dt)`, `grip`. Bez `renderer` (testy w Node) zostaje sama siatka.
+// Tego oczekują rider.js i player/body.js: `mesh`, `data`, `tex`, `pose(P)`, `touchPoints`, `update(dt)`, `grip`. Bez `renderer` (testy w Node) zostaje sama siatka.
 export async function gracz(id, renderer = null, { base = `${import.meta.env?.BASE_URL ?? '/'}miasto/`, plik = null } = {}) {
   const { buf, info, P } = plik ?? (await otworz(`${base}m/${id}.dat`)), porcje = new Porcje(renderer), g = new THREE.BufferGeometry(); for (const [nazwa, k, T, size, norm] of ATRYBUTY) g.setAttribute(nazwa, new THREE.BufferAttribute(await rozwin(buf, P[k], new T(info.v * size), size, porcje), size, norm)); g.setIndex(new THREE.BufferAttribute(await rozwin(buf, P.idx, new Uint32Array(P.idx[1]), 1, porcje), 1));
   const o = info.osoba, M = g.attributes.aMeta.array, nowe = new Map(), numer = (w) => { if (!w) return 0; if (!nowe.has(w)) nowe.set(w, nowe.size + 1); return nowe.get(w); }; for (let i = 0; i < M.length; i += 4) { const w = numer(M[i] + 256 * (M[i + 1] >> 1)); M[i] = w; M[i + 1] = 0; }
-  const tO = new THREE.DataTexture(stala({ ...o, skora: numer(o.skora), oko: numer(o.oko) }), 3, 1, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true; let obrazy = null; if (renderer) { const loader = ktx(renderer, base); obrazy = await tablicaKTX2(renderer, loader, [...nowe.keys()].map((w) => `${base}t${w}.ktx2`), { kolor: true, powtarzaj: true, porcje, anizotropia: 8 }); loader.dispose(); }
+  const tO = new THREE.DataTexture(stala({ ...o, skora: numer(o.skora), oko: numer(o.oko) }), 3, 1, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true; let obrazy = null; if (renderer) { const loader = ktx(renderer, base); obrazy = await tablicaKTX2(renderer, loader, [...nowe.keys()].map((w) => `${base}m/t${w}.ktx2`), { kolor: true, powtarzaj: true, porcje, anizotropia: 8 }); loader.dispose(); }
   return new Osoba(id, g, { tOsoby: { value: tO }, uUv: { value: info.uv }, tLudzie: { value: obrazy }, uLamps: worldUniforms.uLamps });
 }
 export class Osoba {
   constructor(id, g, U) {
-    this.id = id; this.U = U; this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); this.grip = [0, 0]; this.coat = [0.02, 0.05]; this.a = { row: 0, d: 1, ang: 0, speed: 0, turn: 0, nod: 0, tall: OSOBY.find((o) => o.id === id).skala }; const e = (this.mesh = siatka(g, 1, { ...U, tBones: { value: this.tex }, uRows: { value: 1 }, uCols: { value: 1 } }));
+    this.id = id; this.U = U; this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); this.grip = [0, 0]; this.coat = luz(g); this.ubranie = grubosc(OSOBY.findIndex((o) => o.id === id)); this.a = { row: 0, d: 1, ang: 0, speed: 0, turn: 0, nod: 0, tall: OSOBY.find((o) => o.id === id).skala }; const e = (this.mesh = siatka(g, 1, { ...U, tBones: { value: this.tex }, uRows: { value: 1 }, uCols: { value: 1 } }));
     e.iB.array.set([0.5, 0.5, 0, this.a.tall]); e._multiDrawCounts[0] = g.index.count; e._multiDrawCount = 1; e.name = `gracz ${id}`; this.touchPoints = punkty(g); const f = this; e.iFx = { array: new Float32Array(4), set needsUpdate(v) { const k = Math.floor(this.array[0] / 4); f.grip = k & 1 ? [1, 1] : k & 2 ? [0, 1] : [0, 0]; } }; this.update(0);
   }
-  pose(P) { const j = solve(P, this.data), h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; return j; }
+  pose(P) { const j = solve(P, this.data); this.write(); return j; }
+  write() { const h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; } // kości z `data` do shadera; ragdoll wpisuje je wprost
   update(dt) { const e = this.mesh, a = this.a, t = worldUniforms.uTime.value, S = (a.palce ??= { v: new Float32Array(12).fill(0.35) }), k = 1 - Math.exp(-Math.max(0, dt) * 14); for (let i = 0; i < 12; i++) { const z = this.grip[i < 6 ? 0 : 1]; S.v[i] += ((z ? (i % 6 === 5 ? 0.25 : 0.85) : i % 6 === 5 ? 0.45 : 0.3) - S.v[i]) * k; } usta(e.kto, 0, 0, a); palceSetki(e.palce, 0, a); zywe(e.oczy, e.wlosy, 0, a, dt, t); e.dane.needsUpdate = true; }
   blizniak() { return new Osoba(this.id, this.mesh.geometry, this.U); } // druga siatka z tych samych buforów i obrazów
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.customDepthMaterial.dispose(); this.tex.dispose(); this.mesh.dane.dispose(); }
@@ -136,6 +141,8 @@ export class Osoba {
 // Punkt ręki z siatki (ręce odwiedzione o KAT) przeniesiony do pozycji wyjściowej kości z rig.js (ręce opuszczone).
 export function opusc([x, y, z]) { const o = z > 0 ? 1 : -1, c = Math.cos(KAT), s = Math.sin(KAT), a = y - J.shoulderY, b = z - o * J.shoulderZ; return [x, a * c - b * o * s + J.shoulderY, a * o * s + b * c + o * J.shoulderZ]; }
 // Skrajne wierzchołki siatki w 26 kierunkach dla każdej kości: nimi ciało dotyka ziemi przy glebie. Wpis: punkt w pozycji wyjściowej (ręce opuszczone jak w rig.js), druga kość i jej waga; tak samo czyta je Rider.settle.
+// O ile ubranie odstaje od klatki z przodu i z boku (m, od wymiarów w skate/joints.js): tyle miejsca zostawiają mu ręce.
+function luz(g) { const { position: p, aBone: b, aWeight: w } = g.attributes, X = [], Z = []; for (let i = 0; i < p.count; i++) { if (b.getX(i) < 1 || b.getX(i) > 2 || w.getX(i) < 0.7) continue; const y = p.getY(i) * 2; if (y < 1.05 || y > 1.36) continue; X.push(p.getX(i) * 2); Z.push(Math.abs(p.getZ(i) * 2)); } const q = (l) => l.sort((a, c) => a - c)[Math.floor(l.length * 0.93)] ?? 0; return [Math.max(0, Math.min(0.09, q(X) - 0.117)), Math.max(0, Math.min(0.09, q(Z) - 0.182))]; }
 export function punkty(g) {
   const { position: p, aBone: b, aWeight: w } = g.attributes, D = [], by = Array.from({ length: 16 }, () => []); for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) D.push([x, y, z]);
   for (let i = 0; i < p.count; i++) {

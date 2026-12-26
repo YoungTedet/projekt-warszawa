@@ -2,7 +2,7 @@
 // Nogi i tułów zawsze pochodzą z chodu, więc gest nie zmienia kroku. Sam rachunek, bez rysowania.
 import { CLIPS } from './human.js';
 import { jest } from './nagrania.js';
-import { SLOT } from './body.js';
+import { SLOT } from './rzeczy-siatka.js';
 
 const G = 1, L = 2, R = 4, S = 8, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (k) => k * k * (3 - 2 * k); // głowa, lewa, prawa; × S = trzymane stale
 const wiersz = (id, f) => { const c = CLIPS[id]; if (c.cykle > 1) f /= c.cykle; return c.row + 0.5 + (f - Math.floor(f)) * c.n; };
