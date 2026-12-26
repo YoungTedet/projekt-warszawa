@@ -25,3 +25,13 @@ Robi je `scripts/modele/elewacja.mjs <folder z GLB>` → `public/modele/elewacja
 |---|---|---|---|---|
 | kuta balustrada balkonów kamienic | [Metal Railing Modular](https://sketchfab.com/3d-models/metal-railing-modular-2048px2-fe569b1c83ba4daab50787c9e4bb181f) | Mark Peters | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 14 tys. trójkątów na 804 (ultra) i 452 (wysoka) razem z bokami, bez tekstur |
 | kamienne tralki balkonów MDM | [Balustrade Balcony](https://sketchfab.com/3d-models/balustrade-balcony-83bf8e57aba441de9f2a9ef7442db59d) | Esther3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jedna tralka, z 1080 trójkątów na 120 (ultra) i 48 (wysoka), bez tekstur |
+
+## Gołąb, telefon i kubek
+
+Dane robi `scripts/modele/drobne.mjs <folder z GLB>` → `src/people/drobne-dane.js`, teksturę gołębia `scripts/modele/golab.py`. Rysują: `birds.js` (gołąb: 900 trójkątów do 14 m, dalej 260), `rzeczy.js` (telefon i kubek w dłoni; z daleka prostsze).
+
+| W grze | Model | Autor | Licencja | Zmiany |
+|---|---|---|---|---|
+| gołąb | [Pigeon](https://sketchfab.com/3d-models/pigeon-ddd5ef4a94eb4159937a9de25c45697c) | kenchoo | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 6928 trójkątów na 900 i 260, tekstura 512 px (27 kB), w locie nasze rozłożone skrzydła |
+| telefon w dłoni | [Smart Phone (School Project)](https://sketchfab.com/3d-models/smart-phone-school-project-5134059a9eb844c1b106e4cb7eafd88c) | Ole Gunnar Isager | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 475 trójkątów na 135, bez napisu na obudowie, wymiary 7,3 × 15 cm |
+| kubek z kawą | [Coffee Shop Cup](https://sketchfab.com/3d-models/coffee-shop-cup-37e6805f2b7a4158a1d61fe75f8e2a33) | David Zerba | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | przekrój modelu obrócony wokół osi: z 5760 trójkątów na kilkaset |
