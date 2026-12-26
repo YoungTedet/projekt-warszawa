@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { NOISE } from './noise.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { worldUniforms } from './shared.js';
 import { paint, box, propMaterial } from './parts.js';
@@ -45,13 +46,28 @@ function plateCell(ad) {
 }
 // Skrzydła bramy kamienicy z meble.dat (wysoka i ultra, z bliska). Dalej i na niższych stoi samo skrzydło z shadera elewacji, więc stary model to pusty trójkąt.
 const LEAF = readyWall('gate', paint(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(9, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(9, 3)), 0)), WOODS = ['#5b4433', '#46352a', '#35433a', '#4b2f2b', '#3c3a38', '#6b5a48'].map((c) => new THREE.Color(c));
+// Stare malowane drewno: słoje przebijające spod farby, wytarcia wokół klamki i na krawędziach, zabrudzony i odbity dół. Okucia (ciemne w wierzchołkach) zostają gładkie.
+const wood = new THREE.MeshLambertMaterial({ vertexColors: true }); wood.customProgramCacheKey = () => 'skrzydla-bram';
+wood.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vD;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    vD = vec4(position.x, position.y, color.r, 0.);
+    #ifdef USE_INSTANCING
+      vD.y *= length(instanceMatrix[1].xyz); vD.w = fract(instanceMatrix[3].x * 0.371 + instanceMatrix[3].z * 0.173) * 40.;
+    #endif`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vD; ${NOISE}`).replace('#include <color_fragment>', `#include <color_fragment>
+    if (vD.z > 0.5) { vec2 p = vD.xy + vD.w; float px = max(length(dFdx(vD.xy)), length(dFdy(vD.xy))), near = 1. - smoothstep(0.004, 0.016, px), warp = nVal(p * vec2(3., 0.7)) * 0.10;
+      float grain = nVal(vec2((p.x + warp) * 46., p.y * 1.7)) * 0.6 + nVal(vec2((p.x + warp) * 130., p.y * 4.5)) * 0.4, crack = smoothstep(0.045, 0.0, abs(nVal(vec2((p.x + warp) * 21., p.y * 0.9)) - 0.5)) * smoothstep(0.55, 0.8, nVal(p * vec2(9., 1.3)));
+      diffuseColor.rgb *= mix(0.94, 0.72 + 0.44 * grain, near) * (0.98 + 0.26 * nFbm(p * 1.7)) * (1. - 0.45 * crack * near);
+      float hand = exp(-dot((vD.xy - vec2(0., 1.12)) * vec2(3.4, 2.1), (vD.xy - vec2(0., 1.12)) * vec2(3.4, 2.1))), age = fract(vD.w * 0.71), bare = smoothstep(0.80, 0.86, nFbm(p * vec2(17., 5.)) * 0.62 + nVal(p * vec2(60., 9.)) * 0.20 + 0.12 * age + 0.17 * hand + 0.24 * smoothstep(0.35, 0., vD.y)) * mix(0.4, 1., near); // starsze skrzydła są bardziej zdarte, najpierw u dołu i przy klamce
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.145, 0.095) * (0.6 + 0.8 * grain), 0.55 * bare); diffuseColor.rgb *= mix(0.52, 1., smoothstep(0.0, 0.42 + 0.25 * nVal(p * vec2(5., 0.)), vD.y)); }`);
+};
 const PLATE = new THREE.PlaneGeometry(0.52, 0.39).rotateY(Math.PI).translate(0, 0, -0.045);
 function buildDoors(list) {
   const out = [], o = new THREE.Object3D(), half = [0, 1.1, 0.85, 0.575], jamb = [0, 0.26, 0.16, 0.07];
   const put = (g, mat, l, at, f) => { const m = new THREE.InstancedMesh(g, mat, l.length); l.forEach((d, i) => { o.scale.set(1, 1, 1); o.rotation.set(0, -d.a, 0); f(d, i, m); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at, near: g, far: null }; out.push(m); return m; };
   const beside = (d, s, y) => { const k = s * (half[d.door] + jamb[d.door] + (y ? 0.36 : 0.2)); o.position.set(d.x + Math.cos(d.a) * k, y, d.z + Math.sin(d.a) * k); };
   for (const k of [1, 2, 3]) { const l = list.filter((d) => d.door === k); if (l.length) put(DOOR[k], propMaterial, l, 260, (d, i, m) => { o.position.set(d.x, 0, d.z); o.scale.set(1, d.h, 1); const t = 0.82 + ((d.tint * 37) % 1) * 0.3; m.setColorAt(i, new THREE.Color(t, t, t)); }).castShadow = true; }
-  const gates = list.filter((d) => d.door === 1); if (gates.length) put(LEAF.near, propMaterial, gates, 45, (d, i, m) => { o.position.set(d.x, 0, d.z); o.scale.set(1, d.h, 1); m.setColorAt(i, WOODS[Math.floor(((d.tint * 53) % 1) * WOODS.length)]); }).name = 'skrzydła bram';
+  const gates = list.filter((d) => d.door === 1); if (gates.length) put(LEAF.near, wood, gates, 45, (d, i, m) => { o.position.set(d.x, 0, d.z); o.scale.set(1, d.h, 1); m.setColorAt(i, WOODS[Math.floor(((d.tint * 53) % 1) * WOODS.length)]); }).name = 'skrzydła bram';
   const call = list.filter((d) => d.door !== 3 || d.tint > 0.35); if (call.length) put(CALL, propMaterial, call, 70, (d) => beside(d, 1, 0));
   const lamp = put(LAMPS, bulb, list, 240, (d) => { o.position.set(d.x, d.h * (d.door === 1 ? 0.97 : 1.09), d.z); if (d.door === 3) o.scale.setScalar(0.8); }); lamp.receiveShadow = false;
   const pl = list.filter((d) => d.ad);
