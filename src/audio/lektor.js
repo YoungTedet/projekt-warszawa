@@ -2,7 +2,7 @@
 // Odtwarzanie dostaje z zewnątrz: play(zlecenie) → { done, stop() }. Zlecenie: { key, ch, ids, src(i), until, room }; src(i) daje { x, y, z, reach } dla głosu
 // w przestrzeni, { k } dla głośników stacji (głośność 0–1) albo null, gdy mówiącego już nie ma (wtedy głos kończy kwestię i milknie).
 import { TALKS, SPOTS, REACTIONS, line, variants, talkFiles, reactionFiles, SHOUTS, shoutFile, CALLERS, chain, pauseOf, station, stopAt, stopNext } from './glosy.js';
-import { years, fits, anywhere, match, tongue, zoned, zoneOf } from './grupy.js';
+import { years, fits, anywhere, match, tongue, zoned, zoneOf, pozaOf } from './grupy.js';
 
 const METRO_CITY = 0.4; // część rozmów o metrze, która pada poza stacją
 import { Wiec } from './wiec.js';
@@ -110,7 +110,7 @@ export class Lektor {
   // Rozmowa dla obsady stałego miejsca: najpierw własne niesłyszane, potem niesłyszane ze wspólnej puli, na końcu najdawniej słyszana.
   pick(place, night) {
     for (const h of this.held.values()) if (h.at?.place === place) { const r = TALKS.find((q) => q.id === h.at.scene); if (r && this.open(r, night) && this.files(r)) return r; } // przerwana rozmowa czeka na tych samych ludzi
-    const own = TALKS.filter((r) => r.gdzie === place), p = SPOTS[place], zone = p?.strefa ?? 'ulica', most = p?.wolne ? p.wolne : p?.stala || own.some((r) => r.jezyk !== 'pl' || r.kiedy !== 'rozmowa') ? 0 : p?.lawka ? (p.bok ? 3 : 2) : Math.max(0, ...own.map((r) => r.osoby.length)), spare = TALKS.filter((r) => r.gdzie !== place && anywhere(r) && zoned(r, zone) && r.jezyk === 'pl' && r.osoby.length > 1 && r.osoby.length <= most);
+    const own = TALKS.filter((r) => r.gdzie === place), p = SPOTS[place], zone = p?.strefa ?? 'ulica', most = p?.wolne ? p.wolne : p?.stala || own.some((r) => r.jezyk !== 'pl' || r.kiedy !== 'rozmowa') ? 0 : p?.lawka ? (p.bok ? 3 : 2) : Math.max(0, ...own.map((r) => r.osoby.length)), spare = TALKS.filter((r) => r.gdzie !== place && anywhere(r) && zoned(r, zone, p?.lawka ? 'siedzi' : 'stoi') && r.jezyk === 'pl' && r.osoby.length > 1 && r.osoby.length <= most);
     const l = [...own, ...spare].filter((r) => this.open(r, night) && !this.held.has(r.id) && this.ago(r.id) > REST.same && !(this.busyAt?.(r.id, place)) && this.files(r)).map((r) => [this.worth(r, zone), this.rand() + (r.noc ? 1 : 0) + (r.gdzie === place ? 2 : 0), r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]); return l[0]?.[2] ?? null;
   }
   // Obsada z przechodniów, dla scen bez stałego miejsca: pierwsza osoba pasuje do osoby 0, reszta stoi najwyżej 3,5 m od niej.
@@ -172,7 +172,7 @@ export class Lektor {
   troupe(q) { const all = (q.used ?? []).filter((a) => a?.live && a.who); if (all.length < 2) return null; let g = this.stand.get(q.place); if (!g || g.scene !== q.scene) this.stand.set(q.place, (g = { id: 0, jezyk: 'pl', scene: q.scene, rest: g?.rest })); return Object.assign(g, { stage: q, members: all, x: q.x, y: q.y, z: q.z }); }
   spares(e, me) { const out = []; for (const q of e.stages ?? []) if (q.scene && Math.abs(q.y - me.y) < 3 && dist(q, me) <= 10 && this.stale(q, e.night)) out.push(Object.assign(this.troupe(q), { d: dist(q, me) })); return out; }
   choose(g, night) {
-    const who = g.members.map((a) => a.who), l = [], zone = (g.strefa ??= g.stage ? SPOTS[g.stage.place]?.strefa ?? 'ulica' : zoneOf(g)), all = TALKS.filter((r) => anywhere(r) && zoned(r, zone) && this.open(r, night) && !this.held.has(r.id) && this.files(r)), lang = tongue(g, who, all), back = []; for (const r of all) {
+    const who = g.members.map((a) => a.who), l = [], zone = (g.strefa ??= g.stage ? SPOTS[g.stage.place]?.strefa ?? 'ulica' : zoneOf(g)), poza = pozaOf(g), all = TALKS.filter((r) => anywhere(r) && zoned(r, zone, poza) && this.open(r, night) && !this.held.has(r.id) && this.files(r)), lang = tongue(g, who, all), back = []; for (const r of all) {
       if ((r.jezyk === 'en') !== (lang === 'en') || r.osoby.length > who.length) continue; const ago = this.ago(r.id), at = this.where.get(r.id); if (ago < REST.same && (r.id === this.final || ago < REST.again || !at || dist(at, g) < REST.apart)) { if (ago > REST.soon && r.id !== this.final) back.push(r); continue; }
       const m = match(r.osoby, who); if (m) l.push([this.worth(r, zone) + (r.noc ? 2 : 0) + (r.osoby.length === who.length ? 1 : 0) + this.rand(), r, m]);
     }

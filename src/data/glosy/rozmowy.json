@@ -5271,6 +5271,7 @@
   },
   {
    "id": "67",
+   "rzecz": "mapa",
    "tytul": "Wycieczka szuka Pałacu",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -5744,6 +5745,7 @@
   },
   {
    "id": "79",
+   "postawa": "stoi",
    "tytul": "Dwie dwudziestki: były",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -6707,6 +6709,7 @@
   },
   {
    "id": "95",
+   "rzecz": "pączek",
    "tytul": "Dwie koleżanki: dieta",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -8568,6 +8571,7 @@
   },
   {
    "id": "120",
+   "rzecz": "butelka wina",
    "tytul": "Przystanek w nocy: resztka wina",
    "stan": "gotowe",
    "strefy": [
@@ -11277,6 +11281,7 @@
   },
   {
    "id": "220",
+   "postawa": "siedzi",
    "tytul": "84 tysiące osób przed tobą",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -13305,6 +13310,7 @@
   },
   {
    "id": "237",
+   "rzecz": "cola",
    "tytul": "Duża cola",
    "stan": "gotowe",
    "strefy": [
@@ -14427,6 +14433,7 @@
   },
   {
    "id": "246",
+   "postawa": "stoi",
    "tytul": "Szach od dziewięciolatka",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -16307,6 +16314,7 @@
   },
   {
    "id": "263",
+   "postawa": "stoi",
    "tytul": "Rurki umarły",
    "stan": "gotowe",
    "strefy": [
@@ -16417,6 +16425,7 @@
   },
   {
    "id": "264",
+   "rzecz": "flakonik perfum",
    "tytul": "Dwa psiknięcia",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -17188,6 +17197,7 @@
   },
   {
    "id": "271",
+   "rzecz": "kanapka",
    "tytul": "Piąty raz",
    "stan": "gotowe",
    "strefy": [
@@ -17763,6 +17773,7 @@
   },
   {
    "id": "276",
+   "rzecz": "strój pieroga",
    "tytul": "Wielki pieróg",
    "stan": "gotowe",
    "strefy": [
@@ -18842,6 +18853,7 @@
   },
   {
    "id": "286",
+   "postawa": "stoi",
    "tytul": "Ta sama strona",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -19044,6 +19056,7 @@
   },
   {
    "id": "288",
+   "rzecz": "szalik",
    "tytul": "Nie wiem, co dalej",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -19491,6 +19504,7 @@
   },
   {
    "id": "293",
+   "rzecz": "butelka wody",
    "tytul": "Kto ostatni spał",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -19655,6 +19669,7 @@
   },
   {
    "id": "297",
+   "rzecz": "termos",
    "tytul": "Zupa w termosie",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -19978,6 +19993,10 @@
   },
   {
    "id": "311",
+   "postawa": "siedzi",
+   "strefy": [
+    "ulica"
+   ],
    "tytul": "Kto tu był pierwszy",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -21332,6 +21351,7 @@
   },
   {
    "id": "393",
+   "postawa": "siedzi",
    "tytul": "Wyniki badań",
    "stan": "gotowe",
    "kiedy": "rozmowa",
@@ -22560,6 +22580,7 @@
   },
   {
    "id": "433",
+   "rzecz": "kapelusz",
    "tytul": "Kapelusz",
    "stan": "gotowe",
    "strefy": [
@@ -25613,6 +25634,7 @@
   },
   {
    "id": "494",
+   "rzecz": "hulajnoga",
    "tytul": "Dwanaście na godzinę",
    "stan": "gotowe",
    "strefy": [
@@ -25905,11 +25927,11 @@
   },
   {
    "id": "495",
+   "postawa": "siedzi",
    "tytul": "Stary diesel",
    "stan": "gotowe",
    "strefy": [
-    "ulica",
-    "park"
+    "ulica"
    ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
@@ -26229,6 +26251,7 @@
   },
   {
    "id": "496",
+   "postawa": "stoi",
    "tytul": "Zielone Śródmieście",
    "stan": "gotowe",
    "strefy": [

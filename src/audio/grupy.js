@@ -8,9 +8,13 @@ export const looks = (y) => (y < 14 ? 0.1 : y < 60 ? 0.24 + ((y - 16) / 44) * 0.
 // Płeć obowiązkowa, wiek z tolerancją 15 lat; dziecko gra dziecko, a starszą osobę ktoś po 57. roku życia.
 export const fits = (who, o) => { if (!who || !!who.woman !== (o.plec === 'k')) return false; const y = years(who.age ?? 0.4); return Math.abs(y - o.wiek) <= 15 && (o.wiek < 60 || y > 57) && (o.wiek > 14 || y < 16); };
 export const anywhere = (r) => r.kiedy === 'rozmowa' && (!r.gdzie || !!r.wszedzie);
-// Strefa miejsca: stolik, przystanek, kolejka, biuro, metro albo zwykła ulica. Rozmowa z listą stref pada tylko w nich.
-export const zoned = (r, zone) => !r.strefy || r.strefy.includes(zone);
-export const zoneOf = (g) => { const s = g.spots ?? []; if (s.length > 1 && s.every((q) => /^sit/.test(q.clip)) && s.some((q) => Math.cos(q.ang - s[0].ang) < 0.5)) return 'stolik'; for (const p of Object.values(SPOTS)) if (p.strefa === 'przystanek' && dist(p, g) < 14) return 'przystanek'; return g.y < -3 ? 'metro' : 'ulica'; };
+// Strefa miejsca: stolik, przystanek, kolejka, biuro, metro, park (trawnik) albo zwykła ulica. Rozmowa z listą stref pada tylko w nich.
+// `postawa` rozmowy ('stoi' albo 'siedzi'): tekst zakłada, że rozmówcy stoją lub siedzą. `rzecz`: ktoś w niej coś podaje, trzyma albo pokazuje, a przypadkowi ludzie tego nie mają, więc rozmowa czeka na miejsce, które tę rzecz pokaże (`gdzie`).
+export const zoned = (r, zone, poza) => !r.rzecz && (!r.strefy || r.strefy.includes(zone)) && (!r.postawa || !poza || r.postawa === poza);
+const NISKO = /^(sit\w*|lotus|lean|hug|lie\w*)$/, TRAWA = /^(lotus|lean|hug|lie\w*)$/;
+// Jak stoi grupa: 'stoi', 'siedzi', 'idzie' albo 'różnie'.
+export const pozaOf = (g) => { if (g.walk) return 'idzie'; if (!g.spots) return SPOTS[g.stage?.place]?.lawka ? 'siedzi' : 'stoi'; const n = g.spots.filter((s) => NISKO.test(s.clip)).length; return n === g.spots.length ? 'siedzi' : n ? 'różnie' : 'stoi'; };
+export const zoneOf = (g) => { const s = g.spots ?? []; if (s.some((q) => TRAWA.test(q.clip))) return 'park'; if (s.length > 1 && s.every((q) => /^sit/.test(q.clip)) && s.some((q) => Math.cos(q.ang - s[0].ang) < 0.5)) return 'stolik'; for (const p of Object.values(SPOTS)) if (p.strefa === 'przystanek' && dist(p, g) < 14) return 'przystanek'; return g.y < -3 ? 'metro' : 'ulica'; };
 // Obsada rozmowy z ludzi: osoby[i] → who[wynik[i]]; null, gdy kogoś brakuje.
 export function match(osoby, who) {
   if (osoby.length > who.length) return null; const out = [], used = new Set();
@@ -39,9 +43,9 @@ export const guest = (g) => luck(g.id, 1) < (touristy(g) ? EN.tour : EN.town);
 export const tongue = (g, who, talks) => (g.jezyk ??= talks.filter((r) => r.jezyk === 'en' && match(r.osoby, who)).length > (who.length > 3 ? 2 : 0) && (guest(g) || (who.some((w) => w?.guest) && luck(g.id, 2) < EN.guest)) ? 'en' : 'pl');
 // Składy dla grupy n osób: obsada rozmowy, a gdy jest mniejsza, z jedną osobą, która słucha i pozwala na więcej rozmów. Przy każdym lista pasujących rozmów. Liczone raz dla danego zbioru nagrań.
 const LISTEN = [22, 30, 45, 68].flatMap((wiek) => [{ plec: 'k', wiek }, { plec: 'm', wiek }]), body = (o) => ({ woman: o.plec === 'k', age: looks(o.wiek) }), MANY = 4, FEW = 3, known = new WeakMap();
-function sets(talks, n, lang, zone) {
-  if (!known.has(talks)) known.set(talks, new Map()); const M = known.get(talks), key = `${n} ${lang} ${zone}`; if (M.has(key)) return M.get(key);
-  const all = talks.filter((r) => (r.jezyk === 'en') === (lang === 'en') && r.osoby.length <= n && r.osoby.length >= Math.min(n, 4) - 1 && zoned(r, zone)), out = new Map();
+function sets(talks, n, lang, zone, poza) {
+  if (!known.has(talks)) known.set(talks, new Map()); const M = known.get(talks), key = `${n} ${lang} ${zone} ${poza}`; if (M.has(key)) return M.get(key);
+  const all = talks.filter((r) => (r.jezyk === 'en') === (lang === 'en') && r.osoby.length <= n && r.osoby.length >= Math.min(n, 4) - 1 && zoned(r, zone, poza)), out = new Map();
   for (const r of all) for (const more of r.osoby.length < n ? LISTEN : [null]) { const cast = more ? [...r.osoby, more] : r.osoby, id = cast.map((o) => o.plec + Math.round(o.wiek / 8)).sort().join(' '); if (out.has(id)) continue; const who = cast.map(body); out.set(id, { id, cast, fit: all.filter((q) => match(q.osoby, who)) }); }
   const l = [...out.values()], day = (k) => l.filter((q) => q.fit.filter((r) => !r.noc).length >= k), best = day(MANY).length ? day(MANY) : day(FEW).length ? day(FEW) : lang === 'en' ? [] : l; M.set(key, best); return best; // po angielsku tylko tam, gdzie są co najmniej trzy rozmowy
 }
@@ -49,8 +53,8 @@ function sets(talks, n, lang, zone) {
 export function castGroups(groups, talks, heard = () => false) {
   const uses = new Map(), near = [], changed = [], cover = new Map(), old = new Set(talks.filter(heard)), sum = (q) => q.fit.reduce((s, r) => s + ((r.noc ? 0 : old.has(r) ? 0.05 : r.osoby.length === q.cast.length ? 1 : 0.8) * (r.strefy ? 2 : 1)) / (1 + (cover.get(r) ?? 0) / 5), 0.01); // im więcej grup może już daną rozmowę powiedzieć, tym mniej waży; przypisana do strefy waży podwójnie
   for (const g of groups) {
-    if (!g.free && g.spots.some((s) => s.opt?.woman !== undefined || s.opt?.age !== undefined)) continue; const zone = (g.strefa ??= zoneOf(g)), n = g.spots.length, adult = g.spots.filter((s) => !/rink|crossed|hip|bag|wait/.test(s.clip)); // dziecko nie stoi z kubkiem ani założonymi rękami
-    let abroad = guest(g), l = abroad ? sets(talks, n, 'en', zone) : []; if (!l.length || (g.free && l.every((q) => q.fit.every((r) => old.has(r))))) { abroad = false; l = sets(talks, n, 'pl', zone); } let best = null, low = Infinity;
+    if (!g.free && g.spots.some((s) => s.opt?.woman !== undefined || s.opt?.age !== undefined)) continue; const zone = (g.strefa ??= zoneOf(g)), poza = pozaOf(g), n = g.spots.length, adult = g.spots.filter((s) => !/rink|crossed|hip|bag|wait/.test(s.clip)); // dziecko nie stoi z kubkiem ani założonymi rękami
+    let abroad = guest(g), l = abroad ? sets(talks, n, 'en', zone, poza) : []; if (!l.length || (g.free && l.every((q) => q.fit.every((r) => old.has(r))))) { abroad = false; l = sets(talks, n, 'pl', zone, poza); } let best = null, low = Infinity;
     for (const q of l) { if (q.cast.filter((o) => o.wiek < 14).length > adult.length) continue; let c = ((uses.get(q.id) ?? 0) + 1) / sum(q); for (const v of near) if (v.id === q.id && dist(v, g) < 70) c *= 1.6; if (c < low) { low = c; best = q; } }
     if (!best) continue; uses.set(best.id, (uses.get(best.id) ?? 0) + 1); near.push({ id: best.id, x: g.x, z: g.z }); g.free = true; g.fit = best.fit; for (const r of best.fit) cover.set(r, (cover.get(r) ?? 0) + 1);
     const pick = Math.floor(luck(g.id, 3) * best.cast.length); let k = 0; const left = [...g.spots].sort((a, b) => adult.includes(a) - adult.includes(b)); for (const o of [...best.cast].sort((a, b) => a.wiek - b.wiek)) { const s = o.wiek < 14 ? left.pop() : left.shift(); s.opt = { ...s.opt, ...body(o) }; delete s.opt.guest; delete s.opt.shade; if (abroad) { s.opt.guest = true; if (k++ === pick) s.opt.shade = 2; } } g.jezyk = abroad ? 'en' : 'pl'; changed.push(g);

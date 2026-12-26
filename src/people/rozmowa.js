@@ -6,6 +6,8 @@ import { jest } from './nagrania.js';
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hash = (s, k) => { const v = Math.sin(s * 91.7 + k * 47.3) * 43758.5453; return v - Math.floor(v); };
 export const SAYS = { krzyk: 'shout', wstyd: 'shame', smiech: 'laugh' }, REST = ['listen', 'crossed', 'idle', 'hip', 'wait'], SEAT = ['sit', 'sitLegs'];
+// Siedzący i leżący na ziemi nie mają ruchu mówienia: ciało zostaje w swojej pozie, a mówią ustami, głową i wzrokiem. Bez tego wstawali do każdej kwestii.
+export const NA_ZIEMI = /^(lotus|lean|hug|lie\w*)$/;
 // Mówiący nie macha rękami bez przerwy: ponad połowa kwestii z gestami, reszta ze spokojnymi rękami, nigdy dwa razy pod rząd tak samo i najwyżej trzy gestykulowane z rzędu.
 export function tell(P, u, v) { const calm = P.row >= 3 || (P.tell === 'talk' ? u > 0.55 : u > 0.8); if (!calm) { P.row = (P.row ?? 0) + 1; P.tell = 'talk'; return; } const l = ['listen', 'crossed', 'hip', 'idle'].filter((c) => c !== P.tell && c !== P.quiet); P.row = 0; P.tell = P.quiet = l[Math.floor(v * l.length)]; }
 
@@ -35,7 +37,7 @@ function blend(a, P, want, dt, t) {
 // Działa też bez `a.talk`: wtedy osoba tylko stoi i patrzy po swoich. `still` nie obraca ciała, gdy kierunek prowadzi kto inny; siedzący obraca tylko głowę i tułów.
 export function act(a, dt, t, group = null, { rest = null, rate = 0.9 + 0.2 * (((a.shift % 1) + 1) % 1), still = false } = {}) {
   const T = a.talk, id = ((a.shift % 1) + 1) % 1, base = rest ?? a.base ?? 'listen', from = CLIPS[a.clip] && !CLIPS[a.clip].low ? a.clip : base, P = (a.play ??= { from, to: from, k: 0, rate, own: base, next: 0, nods: 0, off: 0, said: null, look: null, until: 0, at: t, n: 0, side: 1, fun: false, go: false });
-  const says = !!T?.says, mood = T?.mood, sits = /^sit/.test(base), fixed = base === 'call' || base === 'phone';
+  const says = !!T?.says, mood = T?.mood, ziemia = NA_ZIEMI.test(base), sits = ziemia || /^sit/.test(base), fixed = ziemia || base === 'call' || base === 'phone';
   // Nowa kwestia: słuchacz decyduje, czy kiwnie głową, odwróci wzrok albo się zaśmieje.
   const now = T ? `${says}${mood}${T.mate?.row}` : null; if (now !== P.said) { P.said = now; P.at = t; P.n++; const u = hash(id, P.n), v = hash(id, P.n + 40); P.nods = T && !says && mood !== 'krzyk' && u < 0.6 ? t + 0.4 + v : 0; P.off = T && !says && u > (mood === 'krzyk' || mood === 'wstyd' ? 0.45 : 0.82) ? t + 0.3 + v * 0.8 : 0; P.side = v < 0.5 ? 1 : -1; P.fun = !!T && mood === 'smiech' && v < 0.55; if (says) tell(P, hash(id, P.n + 80), hash(id, P.n + 120)); P.told = t; }
   if (says && t - P.told > 6) { P.told = t; tell(P, Math.random(), Math.random()); } // długa kwestia
