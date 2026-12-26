@@ -20,7 +20,7 @@ FARBY = [[22, 22, 25], [38, 44, 110], [88, 40, 128], [168, 30, 34], [18, 104, 58
 # rodzaj arkusza → [nazwa w grze, dłuższy bok w atlasie w pikselach, atlas]
 RODZAJ = {'duża praca': ['praca', 1040, 0], 'postać': ['postac', 640, 0], 'bąble': ['babel', 540, 0], 'wildstyle': ['praca', 860, 0], 'tagi': ['tag', 400, 2], 'miłość': ['wyznanie', 460, 0], 'pierdoły': ['napis', 460, 0],
           'polityka': ['haslo', 560, 2], 'szablon': ['szablon', 380, 2], 'wlepki': ['wlepka', 236, 1]}
-BOK = [4096, 2048, 4096]; PLIK = ['graffiti-mury.webp', 'graffiti-wlepki.webp', 'graffiti-tagi.webp']; ODSTEP = 10  # trzeci atlas to samo krycie w odcieniach szarości, bo barwę farby dostaje każda kopia osobno
+BOK = [4096, 4096, 4096]; PLIK = ['graffiti-mury.webp', 'graffiti-wlepki.webp', 'graffiti-tagi.webp']; ODSTEP = 10  # trzeci atlas to samo krycie w odcieniach szarości, bo barwę farby dostaje każda kopia osobno
 
 
 def recznie(w, seed):
@@ -66,10 +66,13 @@ for n, ids in SERIE:
     print(n - 1, end=' ')
 spec = {}; WYS = []
 for at in (0, 1, 2):
-    p = newPacker(rotation=False); p.add_bin(BOK[at], BOK[at])
-    for i, (n, _, q, w) in enumerate(W):
-        if q == at: p.add_rect(w.width + ODSTEP, w.height + ODSTEP, i)
-    p.pack(); A = np.zeros((BOK[at], BOK[at], 4), np.uint8); rects = p.rect_list(); need = sum(q == at for _, _, q, _ in W); used = sum(r[3] * r[4] for r in rects) / BOK[at] ** 2
+    size = [(i, w) for i, (_, _, q, w) in enumerate(W) if q == at]
+    for wys in range(512, BOK[at] + 1, 256):  # najniższy atlas, w którym wszystko się mieści
+        p = newPacker(rotation=False); p.add_bin(BOK[at], wys)
+        for i, w in size: p.add_rect(w.width + ODSTEP, w.height + ODSTEP, i)
+        p.pack()
+        if len(p.rect_list()) == len(size): break
+    A = np.zeros((BOK[at], BOK[at], 4), np.uint8); rects = p.rect_list(); need = len(size); used = sum(r[3] * r[4] for r in rects) / BOK[at] / wys
     if len(rects) != need: sys.exit(f'{PLIK[at]}: mieści się {len(rects)} z {need}, zmniejsz rozmiary w RODZAJ')
     for _, x, y, w, h, i in rects:
         n, name, _, im = W[i]; x += ODSTEP // 2; y += ODSTEP // 2; a = np.asarray(im); al = a[..., 3] / 255.; A[y:y + im.height, x:x + im.width] = rozlej(im)

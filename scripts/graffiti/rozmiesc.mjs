@@ -106,7 +106,7 @@ const WHERE = {}, out = [], used = {}, hit = (r, t0, t1, y0, y1, m = 0) => r[0] 
 for (const [n, [g]] of Object.entries(PRACE)) (group[g] ??= []).push(+n);
 const shuffle = (l) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 // Prace jednokolorowe dostają farbę dobraną do ściany: na jasnej ciemną, na ciemnej jasną. Wagi według kolejności FARBY (czarna, granat, fiolet, czerwona, zielona, brąz, srebrna, biała, żółta, różowa, błękitna, pomarańczowa).
-const INKS = { tag: [7, 2, 2, 1.6, 1.2, 0.7, 1.6, 1.6, 0.6, 0.9, 0.9, 0.7], haslo: [6, 1, 0.4, 2.6, 0.8, 0.4, 0.6, 2.5, 0.3, 0.3, 0.3, 0.3], szablon: [6, 0.6, 0, 2, 0.4, 0, 0.5, 2.5, 0, 0, 0, 0], legia: [3, 0, 0, 1.6, 5, 0, 1, 2.5, 0, 0, 0, 0] }, LEGIA = (nr) => nr >= 401 && nr <= 446;
+const INKS = { tag: [7, 2, 2, 1.6, 1.2, 0.7, 1.6, 1.6, 0.6, 0.9, 0.9, 0.7], haslo: [6, 1, 0.4, 2.6, 0.8, 0.4, 0.6, 2.5, 0.3, 0.3, 0.3, 0.3], szablon: [6, 0.6, 0, 2, 0.4, 0, 0.5, 2.5, 0, 0, 0, 0], legia: [3, 0, 0, 1.6, 5, 0, 1, 2.5, 0, 0, 0, 0] }, LEGIA = (nr) => nr >= 401 && nr <= 445;
 const shine = FARBY.map((c) => (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255), dye = (nr, wall) => { const [kind, at] = PRACE[nr]; if (at !== 2) return nr; const g = INKS[LEGIA(nr) ? 'legia' : kind].map((v, i) => (Math.abs(shine[i] - wall) > 0.26 ? v : 0)); let r = R() * g.reduce((a, b) => a + b); for (let i = 0; i < g.length; i++) if (g[i] && (r -= g[i]) <= 0) return nr + 1000 * i; return nr; };
 /** o: ile sztuk, nr prac, wys(nr) wysokość w m, y [od, do] dół pracy, kinds, gap od tej samej grupy, same od tej samej pracy, blank czy wolno zamurować okna, pull przyciąganie do innych prac, tilt */
 function hang(name, o) {
@@ -143,15 +143,15 @@ hang('hasła', { ...upTo(group.haslo, 48, 2), size: big(1.7, 2.7), y: [0.95, 1.7
 hang('wyznania', { ...upTo(group.wyznanie, 16, 2), size: big(1.2, 2), y: [0.95, 1.6], kinds: W2, gap: 40, same: 300, blank: true, min: 4, contrast: 0.12, tilt: 0.07 });
 hang('napisy', { ...upTo(group.napis, 24, 2), size: big(1.1, 1.9), y: [0.9, 1.6], kinds: W2, gap: 34, same: 300, blank: true, min: 4, contrast: 0.12, tilt: 0.07 });
 hang('szablony', { ...upTo(group.szablon, 44, 3), size: () => between(0.55, 0.85), y: [0.8, 1.35], kinds: { ...W2, ulica: 0.5 }, gap: 26, same: 220, min: 3, tilt: 0.04 });
-hang('tagi', { ...upTo(group.tag, 380, 5), size: big(0.5, 1.15), y: [0.7, 1.9], kinds: { ...W2, mur: 1.2, ulica: 0.5 }, gap: 0.5, same: 110, min: 1.5, pull: 2.2, tilt: 0.16, contrast: 0.1, pow: 0.4 });
+hang('tagi', { ...upTo(group.tag, 430, 4), size: big(0.5, 1.15), y: [0.7, 1.9], kinds: { ...W2, mur: 1.2, ulica: 0.5 }, gap: 0.5, same: 190, min: 1.5, pull: 2.2, tilt: 0.16, contrast: 0.1, pow: 0.4 });
 
 const sizeOf = (nr, big) => { if (!nr) return 0; const [, , , , w, h] = PRACE[nr]; return (big * h) / Math.max(w, h); }; // wysokość, gdy dłuższy bok ma `big`
-hang('tagi z ulicy', { ...upTo(group.tag, 70, 1), size: big(0.45, 0.8), y: [0.85, 1.8], kinds: { ulica: 1 }, gap: 7, same: 110, min: 1.5, tilt: 0.16, contrast: 0.1, pow: 0.5 });
-hang('wlepki', { ...upTo(group.wlepka, 170, 2), size: (nr) => sizeOf(nr, between(0.13, 0.2)), y: [0.9, 1.8], kinds: { slepa: 1.5, mur: 0.8, podworko: 1, brama: 5, ulica: 0.6 }, gap: 0.16, same: 60, min: 1.5, pull: 3, pad: 0.02, tilt: 0.3, pow: 0.4 });
+hang('tagi z ulicy', { ...upTo(group.tag, 70, 1), size: big(0.45, 0.8), y: [0.85, 1.8], kinds: { ulica: 1 }, gap: 7, same: 170, min: 1.5, tilt: 0.16, contrast: 0.1, pow: 0.5 });
+hang('wlepki', { ...upTo(group.wlepka, 170, 2), size: (nr) => sizeOf(nr, between(0.13, 0.2)), y: [0.9, 1.8], kinds: { slepa: 1.5, mur: 0.8, podworko: 1, brama: 5, ulica: 0.6 }, gap: 0.16, same: 110, min: 1.5, pull: 3, pad: 0.02, tilt: 0.3, pow: 0.4 });
 
 // Wlepki i tagi na wyposażeniu ulic: latarnie, słupy sygnalizacji, plecy znaków, skrzynki, kosze, wiaty, paczkomaty, murki zejść. Im bliżej uczęszczanych miejsc, tym gęściej.
 const glued = [], F = (p, u, v) => [p.x + u * Math.cos(p.a) - v * Math.sin(p.a), p.z + u * Math.sin(p.a) + v * Math.cos(p.a)], busy = (x, z) => 0.35 + 0.65 * Math.exp(-Math.min(...SPOTS.map(([a, b]) => Math.hypot(a - x, b - z))) / 220);
-const APART = { tag: 110, wlepka: 60 }; // m między kopiami; gdy wszystkie wzory wiszą bliżej, miejsce zostaje puste
+const APART = { tag: 170, wlepka: 110 }; // m między kopiami; gdy wszystkie wzory wiszą bliżej, miejsce zostaje puste
 const fresh = (list, x, z) => { // z całej puli wygrywa praca, której najbliższa kopia wisi najdalej (z odrobiną losu)
   let nr = 0, top = 0; for (const n of list) { let d = 900; for (const [a, b] of used[n] ?? []) d = Math.min(d, Math.hypot(a - x, b - z)); if (d < APART[PRACE[n][0]]) continue; d *= between(0.75, 1); if (d > top) { top = d; nr = n; } } if (nr) (used[nr] ??= []).push([x, z]); return nr; };
 const stick = (nr, x, y, z, a, h, tilt = 0, r = 0, wall = 0.62) => nr && glued.push([dye(nr, wall), cm(x), cm(y), cm(z), Math.round(a * 1000), cm(h), Math.round(tilt * 1000), Math.round(r * 1000)]), cm = (v) => Math.round(v * 100);
@@ -174,7 +174,7 @@ for (const t of Object.values(city.tiles)) {
     else if (p.type === PROP.LOCKER) for (const k of [-1, 1]) end(k, p.len / 2 + 0.004, 0.6, 0.8, 1.7, many(3 * b));
     else if (p.type === PROP.POST) for (const k of [-1, 1]) end(k, 0.229, 0.36, 0.7, 1.2, many(1.8 * b));
     else if (p.type === PROP.SHELTER) { const n = many(3.5 * b); for (let i = 0; i < n; i++) { const nr = fresh(group.wlepka, p.x, p.z), v = R() < 0.5 ? 1 : -1, u = [-1.33, 0, 1.33][Math.floor(R() * 3)] + (R() - 0.5) * 1.0, [x, z] = F(p, u, v * 0.034); stick(nr, x, between(0.75, 1.9), z, v > 0 ? -p.a : Math.PI - p.a, sizeOf(nr, between(0.13, 0.2)), (R() - 0.5) * 0.4); } }
-    else if (p.type === PROP.METRO || p.type === PROP.UNDERPASS) for (const v of [-1, 1]) for (let u = -p.len / 2 + 0.7; u < p.len / 2 - 0.6; u += between(1.1, 2.6)) if (R() < 0.45 * b + 0.1) { const tag = R() < 0.55, nr = fresh(tag ? group.tag : group.wlepka, p.x, p.z), [x, z] = F(p, u, v * 1.603); stick(nr, x, tag ? between(0.4, 0.62) : between(0.35, 0.8), z, v > 0 ? -p.a : Math.PI - p.a, sizeOf(nr, tag ? between(0.5, 0.95) : 0.14), (R() - 0.5) * 0.25); }
+    else if (p.type === PROP.METRO || p.type === PROP.UNDERPASS) for (const v of [-1, 1]) for (let u = -p.len / 2 + 0.7; u < p.len / 2 - 0.6; u += between(1.1, 2.6)) if (R() < 0.45 * b + 0.1) { const tag = R() < 0.55, nr = fresh(tag ? group.tag : group.wlepka, p.x, p.z), [x, z] = F(p, u, v * 1.603), H = sizeOf(nr, tag ? between(0.5, 0.95) : 0.14); stick(nr, x, Math.max(H / 2 + 0.06, tag ? between(0.4, 0.62) : between(0.35, 0.8)), z, v > 0 ? -p.a : Math.PI - p.a, H, (R() - 0.5) * 0.25); }
   }
 }
 console.log('wyposażenie', glued.length);

@@ -17,10 +17,11 @@ def spis(folder):
     return out
 
 
-def zielone(im):
-    """Kolor i krycie z zielonego tła: krawędź bierze barwę z najbliższego pewnego punktu pracy, a ciemne cienie są odmieszane."""
+def zielone(im, prog=6):
+    """Kolor i krycie z zielonego tła: krawędź bierze barwę z najbliższego pewnego punktu pracy, a ciemne cienie są odmieszane.
+    prog: od jakiej przewagi zieleni to już tło; wyższy przy cytrynowych i turkusowych obrysach."""
     g, m = im[..., 1], np.maximum(im[..., 0], im[..., 2]); d = g - m
-    lab, _ = nd.label(d > 6); st = np.unique(lab[d > 110]); band = nd.binary_dilation(np.isin(lab, st[st > 0]), iterations=2)
+    lab, _ = nd.label(d > prog); st = np.unique(lab[d > 110]); band = nd.binary_dilation(np.isin(lab, st[st > 0]), iterations=2)
     G = np.median(im[d > 170], 0); ix = nd.distance_transform_edt(nd.binary_dilation(band, iterations=4), return_distances=False, return_indices=True); F = im[ix[0], ix[1]]
     F = np.stack([nd.uniform_filter(F[..., k], 3) for k in range(3)], -1); v = F - G; p = np.clip(((im - G) * v).sum(2) / np.maximum((v * v).sum(2), 1), 0, 1)
     a = np.where(band, np.clip((p - .06) / .9, 0, 1), 1.); c = np.where(band[..., None], F, im)
@@ -32,8 +33,12 @@ def zielone(im):
 def prace(x, folder):
     """Lista prac z arkusza x jako obrazy RGBA, wierszami."""
     im = np.asarray(Image.open(os.path.join(folder, x['id'] + '.webp')).convert('RGB')).astype(np.float32); H, W, _ = im.shape
+    if x['tlo'] == 'białe':  # generator czasem dorysowuje cienkie linie siatki przez cały arkusz
+        for ax in (0, 1):
+            t = (im.min(2) < 247).mean(1 - ax) > .8; t = nd.binary_dilation(t, iterations=3)
+            if t.any(): im[t if ax == 0 else np.s_[:, t]] = 255
     gx, gy = (x['siatka']['kolumny'], x['siatka']['wiersze']) if 'siatka' in x else GRID[x['rodzaj']]; a = None; c = im
-    if x['tlo'] == 'zielone': c, a = zielone(im); fg = a > .35
+    if x['tlo'] == 'zielone': c, a = zielone(im, 95 if x['id'].startswith(('s3-bable', 's3-wild')) else 6); fg = a > .35
     elif x['tlo'] == 'magenta': c, a = zielone(255 - im); c = 255 - c; fg = a > .35  # negatyw magenty to zieleń
     else:
         lo = im.min(2); fg = lo < 225
@@ -52,4 +57,4 @@ def prace(x, folder):
         else: A, C = a[s], I
         out.append(Image.fromarray(np.dstack([C, A * M * 255]).astype(np.uint8), 'RGBA'))
     assert len(out) == gx * gy, (x['id'], len(out))
-    return [o for i, o in enumerate(out) if i + 1 not in DROP.get(x['id'], ())]
+    return [o for i, o in enumerate(out) if i + 1 not in DROP.get(x['id'], x.get('pomin') or ())]
