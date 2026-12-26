@@ -10,7 +10,8 @@ DROP = {'w2-skate': {1, 7, 10}}  # powtórki i zbyt bliskie prawdziwym naklejkom
 
 def spis(folder):
     out = {}
-    for f in ('lista.json', 'lista-2.json'):
+    for f in ('lista.json', 'lista-2.json', 'lista-3.json'):
+        if not os.path.exists(os.path.join(folder, f)): continue
         j = json.load(open(os.path.join(folder, f)))
         for x in j if isinstance(j, list) else j['arkusze']: out[x['id']] = x
     return out
@@ -33,6 +34,7 @@ def prace(x, folder):
     im = np.asarray(Image.open(os.path.join(folder, x['id'] + '.webp')).convert('RGB')).astype(np.float32); H, W, _ = im.shape
     gx, gy = (x['siatka']['kolumny'], x['siatka']['wiersze']) if 'siatka' in x else GRID[x['rodzaj']]; a = None; c = im
     if x['tlo'] == 'zielone': c, a = zielone(im); fg = a > .35
+    elif x['tlo'] == 'magenta': c, a = zielone(255 - im); c = 255 - c; fg = a > .35  # negatyw magenty to zieleń
     else:
         lo = im.min(2); fg = lo < 225
         if x['rodzaj'] == 'duża praca':

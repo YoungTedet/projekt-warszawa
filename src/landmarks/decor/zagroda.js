@@ -6,7 +6,7 @@ import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { Carver } from './rzezbiarz.js';
 import { floodSpots } from '../../world/light.js';
 import { withWorks } from '../../world/graffiti.js';
-import { PRACE } from '../../data/graffiti-atlas.js';
+import { FARBY, PRACE } from '../../data/graffiti-atlas.js';
 import { toWorld, FRAME, TERRACE, OUTLINE, SLAB, RAMPS, RAIL, PADS, BENCHES, DOMES, PITS, PIT_DEPTH, CANOPY, PERGOLA, MAT, PAVILION, KIOSK, FENCE } from '../../skate/zagroda.js';
 
 const CONCRETE = 0xb3b1aa, EDGE = 0xa6a49d, SLATD = 0x62728f, POST = 0x9aa2ac, CLAD = 0x8f9193, CLADD = 0x474b53;
@@ -48,9 +48,11 @@ const ROWS = 8;
 function graffiti() {
   const W = 2048, H = 256 * ROWS, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  withWorks((img) => {
+  withWorks((mury, podpisy) => {
     const kind = (k) => Object.keys(PRACE).filter((n) => PRACE[n][0] === k).map(Number), big = kind('babel'), tags = kind('tag'), INK = ['#d9d4c8', '#c7d3d8', '#e3c9cf', '#cfd8c4', '#d8c9e0'];
-    const put = (nr, cx, cy, h, a) => { const [, , x, y, w, q] = PRACE[nr], l = (h * w) / q; g.save(); g.translate(cx, cy); g.rotate(a); g.drawImage(img, x, y, w, q, -l / 2, -h / 2, l, h); g.restore(); };
+    const put = (nr, cx, cy, h, a) => { const [, at, x, y, w, q, , , ink] = PRACE[nr], l = (h * w) / q; g.save(); g.translate(cx, cy); g.rotate(a); g.drawImage(at ? inked(ink, x, y, w, q) : mury, at ? 0 : x, at ? 0 : y, w, q, -l / 2, -h / 2, l, h); g.restore(); };
+    // Podpis z atlasu krycia: jasność zamieniona na przezroczystość farby.
+    const inked = (ink, x, y, w, q) => { const c = document.createElement('canvas'); c.width = w; c.height = q; const k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(podpisy, x, y, w, q, 0, 0, w, q); const d = k.getImageData(0, 0, w, q), [r, v, b] = FARBY[ink]; for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = d.data[i]; d.data[i] = r; d.data[i + 1] = v; d.data[i + 2] = b; } k.putImageData(d, 0, 0); return c; };
     for (let k = 0; k < ROWS; k++) {
       const y = k * 256; g.save(); g.beginPath(); g.rect(0, y, W, 256); g.clip();
       for (let i = 0; i < 46; i++) { g.globalAlpha = 0.10 + rnd() * 0.28; g.fillStyle = INK[(i + k) % 5]; g.beginPath(); g.ellipse(rnd() * W, y + rnd() * 256, 40 + rnd() * 130, 20 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
