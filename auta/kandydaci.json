@@ -1,0 +1,62 @@
+[
+ {
+  "nr": 1,
+  "grupa": "nowe",
+  "nazwa": "BMW M2",
+  "autor": "Manuel Contento",
+  "licencja": "CC Attribution",
+  "trojkaty": 678052,
+  "link": "https://sketchfab.com/3d-models/none-394feedd0a0742c595917c7b0f6edcad",
+  "uwaga": "autorstwo opisane (Maya, ArtStation)"
+ },
+ {
+  "nr": 2,
+  "grupa": "nowe",
+  "nazwa": "BMW E56 M3 Sports Car Fanmade concept",
+  "autor": "BaseOptimal",
+  "licencja": "CC Attribution",
+  "trojkaty": 202367,
+  "link": "https://sketchfab.com/3d-models/none-e82d5ab2319d4e768613876758df0927",
+  "uwaga": "własny koncept autora, nie prawdziwy model"
+ },
+ {
+  "nr": 3,
+  "grupa": "nowe",
+  "nazwa": "BMW E36 E46 E92 G87 CSL M2 M3 Sports Car Concept",
+  "autor": "BaseOptimal",
+  "licencja": "CC Attribution",
+  "trojkaty": 202503,
+  "link": "https://sketchfab.com/3d-models/none-b9f75e44aed54202bac735f73fa005dc",
+  "uwaga": "wariant tego samego konceptu"
+ },
+ {
+  "nr": 4,
+  "grupa": "stare",
+  "nazwa": "BMW E36 M3",
+  "autor": "Martin Trafas",
+  "licencja": "CC Attribution",
+  "trojkaty": 67390,
+  "link": "https://sketchfab.com/3d-models/none-762b90efd3dc413cb61c3e3c8097b8ac",
+  "uwaga": "autor ma dużo własnych modeli, opis pusty: autorstwo do potwierdzenia"
+ },
+ {
+  "nr": 5,
+  "grupa": "stare",
+  "nazwa": "BMW M3 E46",
+  "autor": "MMC Works",
+  "licencja": "CC Attribution",
+  "trojkaty": 846922,
+  "link": "https://sketchfab.com/3d-models/none-f1b00ff37d504629b10031da32bc7497",
+  "uwaga": "autorstwo opisane (Blender, nagranie z pracy), ale 847 tys. trójkątów"
+ },
+ {
+  "nr": 6,
+  "grupa": "stare",
+  "nazwa": "[FREE] BMW M3 E30",
+  "autor": "Martin Trafas",
+  "licencja": "CC Attribution",
+  "trojkaty": 117261,
+  "link": "https://sketchfab.com/3d-models/none-ac3c7013434e403e8faff87948caf422",
+  "uwaga": "autor udostępnia plik .blend"
+ }
+]
