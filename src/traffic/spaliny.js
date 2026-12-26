@@ -1,7 +1,7 @@
 // Dym z wydechu starego auta i płomyki przy strzałach. Kilkadziesiąt płaskich kłębów w jednej siatce, rysowanych tylko w czasie przejazdu.
 import * as THREE from 'three';
 import { worldUniforms as uniforms } from '../world/shared.js';
-const N = 40, TAIL = { gruchot: [0.55, 0.24, 1], bawaria: [0.43, 0.25, 0], ferrati: [0.12, 0.24, 0] }; // bok rury, wysokość, czy kopci
+const N = 40, TAIL = { gruchot: [0.55, 0.24, 1], bawaria: [0.4, 0.3, 0], ferrati: [0.12, 0.24, 0] }; // bok rury, wysokość, czy kopci
 export class Spaliny {
   constructor(parent) {
     const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); this.at = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); this.how = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); g.setAttribute('iAt', this.at); g.setAttribute('iHow', this.how); g.instanceCount = N; // iAt: miejsce i rozmiar, iHow: krycie i ogień

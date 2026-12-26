@@ -5,8 +5,8 @@ import { carBodies } from './traffic.js'; // używane dopiero w trakcie gry, wi�
 
 // top: prędkość na czerwonym polu w kolejnych biegach (m/s); red i idle: obroty; cut: przerwa na zmianę biegu; pops: ile strzałów po zdjęciu gazu.
 export const FAST = {
-  gruchot: { length: 4.43, width: 1.72, base: 2.7, vmax: 26, accel: 4.2, top: [12, 20, 29, 39], red: 6400, idle: 850, cut: 0.32, pops: 5 },
-  bawaria: { length: 4.8, width: 1.95, base: 2.86, vmax: 32, accel: 7, top: [14, 22, 31, 41, 52], red: 7200, idle: 900, cut: 0.1, pops: 4 },
+  gruchot: { length: 4.36, width: 1.74, base: 2.59, vmax: 26, accel: 4.2, top: [12, 20, 29, 39], red: 6400, idle: 850, cut: 0.32, pops: 5 },
+  bawaria: { length: 4.47, width: 1.86, base: 2.7, vmax: 32, accel: 7, top: [14, 22, 31, 41, 52], red: 7200, idle: 900, cut: 0.1, pops: 4 },
   ferrati: { length: 4.49, width: 1.96, base: 2.89, vmax: 35, accel: 8, top: [15, 23, 32, 42, 54], red: 8800, idle: 1100, cut: 0.07, pops: 2 },
 };
 export const FAST_IDS = Object.keys(FAST);

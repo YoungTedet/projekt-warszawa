@@ -10,8 +10,8 @@ import { BOARDS } from '../traffic/lines.js';
 // Układ modelu: przód w stronę +x, góra +y, prawy bok +z, środek w połowie długości, koła na y = 0.
 // aMat = (barwa, rodzaj); aHub = (oś obrotu x, y, z; 0 stałe, 1 toczy się, 2 toczy się i skręca, 3 korba, 4 skrzydło drzwi: x kierunek, z strona,
 // 5 tylko w taksówce, 6 tylko w aucie firmowym); aUv dla tablic. DECAL: napis z przezroczystym tłem, aMat.x = 0 firma, 1 numer boczny, 2 „TAXI”.
-export const MAT = { MATTE: 0, GLOSS: 1, PAINT: 2, BODY: 3, FAR: 4, PLATE: 5, BOARD: 6, HEAD: 7, TAIL: 8, DECAL: 9, PANE: 10, METAL: 11, LAMP: 12 };
-// PANE: prawdziwa szyba (wnętrze jest siatką), METAL: odbicie w barwie metalu, LAMP: klosz świecący jak lampy z rysunku. Ułamek w aHub.w (1,25; 2,25): część przy kole, która się nie toczy (zacisk).
+export const MAT = { MATTE: 0, GLOSS: 1, PAINT: 2, BODY: 3, FAR: 4, PLATE: 5, BOARD: 6, HEAD: 7, TAIL: 8, DECAL: 9, PANE: 10, METAL: 11, LAMP: 12, CABIN: 13 };
+// PANE: prawdziwa szyba (wnętrze jest siatką), CABIN: szyba z wnętrzem liczonym w shaderze, METAL: odbicie w barwie metalu, LAMP: klosz świecący jak lampy z rysunku. Ułamek w aHub.w (1,25; 2,25): część przy kole, która się nie toczy (zacisk).
 // Stan pojazdu w jednej liczbie (iData.w). lit: 0 postój, 1 jazda, 2 hamulec, 3 tył składu, 4 tył składu z hamulcem; turn: 1 w prawo, 2 w lewo, 3 oba;
 // board: numer z BOARDS; door: 0 zamknięte … 1 otwarte.
 export const flags = (lit, { turn = 0, taxi = false, board = 0, door = 0 } = {}) => lit + 8 * turn + (taxi ? 32 : 0) + 64 * board + Math.min(0.98, Math.max(0, door));
@@ -238,11 +238,11 @@ const CABIN = `
 
 // Materiał jednego typu pojazdu. skin = { map, mask, rects, L, W, H }, cab = { belt, roof, front, rear, z, seats, pillar }.
 // `crew` = pierwszy wiersz załogi w crewTexture. Wariant `near` odsłania wnętrze dla prawdziwych postaci, a `glass` dokłada na to szybę.
-export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0, taxi = [0, 0, 0], duo = 99, green = 0, lamp = [0, 0, 0, 0], clean = false }, mode = '') {
-  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `${clean ? 'czysty' : ''}` + (`pojazd6${bus ? 'b' : ''}${mode}`); bindGlass(m);
+export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false, top = 0.9, crew = 0, taxi = [0, 0, 0], duo = 99, green = 0, lamp = [0, 0, 0, 0], clean = false, atlas = null }, mode = '') {
+  const m = new THREE.MeshPhongMaterial({ shininess: 220, specular: '#fff' }), flat = new THREE.Texture(), glass = mode === 'glass'; m.customProgramCacheKey = () => `${clean ? 'czysty' : ''}${atlas ? 'atlas' : ''}` + (`pojazd6${bus ? 'b' : ''}${mode}`); bindGlass(m);
   if (mode) m.defines = { REAL_FOLK: '' }; if (glass) Object.assign(m, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, forceSinglePass: true });
   const r = skin?.rects ?? Array(5).fill(new THREE.Vector4()), v = (value) => ({ value });
-  const own = { tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tRelief: v(skin?.relief ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? cab.floor ?? 0.38 : 0), uTaxi: v(new THREE.Vector4(...taxi, duo)), uDoor: v(new THREE.Vector4(...[0, 1, 2, 3].map((i) => (bus ? cab.doors?.[i] : null) ?? 1e3))), uDoorY: v(new THREE.Vector4(...(cab?.doorY ?? [0, 0]), green, 0)), uLamp: v(new THREE.Vector4(...lamp)), uCrew: v(crew), tCrew: v(crewTexture()),
+  const own = { ...(atlas && { tAtlas: v(atlas) }), tMap: v(skin?.map ?? flat), tMask: v(skin?.mask ?? flat), tRelief: v(skin?.relief ?? flat), tSign: v(signs()), uV: v(r), uDim: v(new THREE.Vector4(skin?.L ?? 1, skin?.H ?? 1, skin?.W ?? 1, top)), uArch: v(new THREE.Vector4(...arch)), uBus: v(bus ? cab.floor ?? 0.38 : 0), uTaxi: v(new THREE.Vector4(...taxi, duo)), uDoor: v(new THREE.Vector4(...[0, 1, 2, 3].map((i) => (bus ? cab.doors?.[i] : null) ?? 1e3))), uDoorY: v(new THREE.Vector4(...(cab?.doorY ?? [0, 0]), green, 0)), uLamp: v(new THREE.Vector4(...lamp)), uCrew: v(crew), tCrew: v(crewTexture()),
     uCab: v(new THREE.Vector4(cab?.belt ?? 1, cab?.roof ?? 1, cab?.front ?? 1, cab?.rear ?? -1)), uCabZ: v(cab?.z ?? 1), uSeat: v(new THREE.Vector4(...(cab?.seats ?? [0, -1, 1]), cab?.pillar ?? 0)) };
   m.onBeforeCompile = (sh) => {
     glassUniforms(sh); Object.assign(sh.uniforms, own, { uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime });
@@ -262,15 +262,15 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
         vec4 cell = vec4(mod(seed, 4.) * 256. + (uDoorY.z > 0.5 || (uDoorY.z > -0.5 && fract(seed * 0.38196) < 0.07) ? 1024. : 0.), floor(mod(seed, 32.) / 4.) * 64., 256., 64.); // tablica; co czternaste auto jest elektryczne
         if (aMat.w > 8.5) { float n = aMat.x > 1.5 ? 31. : mod(seed, 31.), i = mod(floor(seed / 10.), 8.); cell = aMat.x < 0.5 ? vec4(1024. + mod(i, 2.) * 512., 512. + floor(i / 2.) * 192., 512., 192.) : vec4(1024. + mod(n, 4.) * 256., 1280. + floor(n / 4.) * 64., 256., 64.); }
         else if (aMat.w > 5.5) cell = vec4(mod(vX.z, 2.) * 512., 512. + floor(vX.z / 2.) * 48., 512., 48.);
-        vS = vec2(cell.x + aUv.x * cell.z, 2048. - cell.y - (1. - aUv.y) * cell.w) / 2048.;`);
+        vS = vec2(cell.x + aUv.x * cell.z, 2048. - cell.y - (1. - aUv.y) * cell.w) / 2048.;${atlas ? ' if (aMat.w < 4.5 || aMat.w > 9.5) vS = aUv;' : ''}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vP, vN, vW; varying vec2 vS; varying vec4 vMat; flat varying vec4 vD; flat varying vec3 vEye; flat varying mat3 vRot; flat varying float vFade; flat varying vec4 vX; uniform mat4 projectionMatrix; uniform vec4 uLamp, uTaxi, uDoor, uDoorY; float kHole = 0.;
-      uniform sampler2D tMap, tMask, tSign, tRelief; vec3 kBump = vec3(0.); uniform vec4 uV[5], uDim, uArch; float kGlass, kPaint, kLight, kGloss; ${ENV_IN} ${CABIN}`)
+      uniform sampler2D tMap, tMask, tSign, tRelief;${atlas ? ' uniform sampler2D tAtlas;' : ''} vec3 kBump = vec3(0.); uniform vec4 uV[5], uDim, uArch; float kGlass, kPaint, kLight, kGloss; ${ENV_IN} ${CABIN}`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>${ENV}`)
       .replace('#include <color_fragment>', `
         if (vFade > 0.004 && nHash(gl_FragCoord.xy) < vFade * 1.02) discard; // rozpływa się za skrajem mapy
         ${mode === 'near' ? 'if (uBus > 0.2 && vMat.w < 2.5 && vP.y > uBus && vP.y < uCab.x && abs(vP.z) < uCabZ - 0.03 && vP.x < uCab.z && vP.x > uCab.w) { vec2 g = mix(vP.xy, vEye.xy, clamp((sign(vEye.z) * uCabZ - vP.z) / (vEye.z - vP.z), 0., 1.)); if (min(distance(g, uArch.xz), distance(g, uArch.yz)) > uArch.w + 0.02) discard; } // przez szybę nie widać kół i nadkoli ponad podłogą' : ''}
-        int kind = int(vMat.w + 0.5); vec3 base = vMat.rgb; kGlass = 0.; kPaint = 0.; kLight = 0.; kGloss = kind == 1 ? 1. : 0.; float eyeD = distance(vP, vEye);
+        int kind = int(vMat.w + 0.5); vec3 base = vMat.rgb; kGlass = 0.; kPaint = 0.; kLight = 0.; kGloss = kind == 1 ? 1. : 0.; float eyeD = distance(vP, vEye);${atlas ? ' vec4 skin = vec4(1.); if ((kind < 5 || kind > 9) && vS.x > -0.001) { skin = texture2D(tAtlas, vS); base *= skin.rgb; }' : ''}
         if (kind == 3 || kind == 4) {
           vec3 n = normalize(vN), a = abs(n) * vec3(1., uDim.w, 1.08), dx = dFdx(vP), dy = dFdy(vP), D = 1. / uDim.xyz; vec2 uv, gx, gy; vec4 q;
           if (kind == 3 && min(distance(vP.xy, uArch.xz), distance(vP.xy, uArch.yz)) < uArch.w) discard;
@@ -289,7 +289,8 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
             if (vX.y > 0.5 && kPaint > 0.5 && vP.x > uTaxi.x && vP.x < uTaxi.y && abs(vP.y - uTaxi.z) < 0.05) { base = vP.y > uTaxi.z ? vec3(0.87, 0.52, 0.01) : vec3(0.55, 0.012, 0.015); kPaint = 0.; kGloss = 0.6; } // pas taksówki
             float open = abs(vX.w); if (open > 0.01 && vP.z * vX.w > 0. && vP.y > uDoorY.x && vP.y < uDoorY.y && kind == 3) { vec4 dd = abs(uDoor - vP.x); if (min(min(dd.x, dd.y), min(dd.z, dd.w)) < 0.64 * smoothstep(0.12, 1., open)) { kHole = 1.; kPaint = kLight = kGloss = 0.; kGlass = 1.; base = vec3(0.);
               if (vP.y < uBus + 0.02) { float st = fract((uBus - vP.y) / 0.27); kGlass = 0.; base = mix(vec3(0.035), vec3(0.62, 0.42, 0.02), step(0.86, st)); } } } } // otwarte drzwi: widać wnętrze, a pod podłogą stopnie z żółtą krawędzią
-        } else if (kind == 9) { vec4 t = texture2D(tSign, vS); if (t.a < 0.45) discard; base = t.rgb / t.a; kGloss = 0.3; } else if (kind == 2) kPaint = 1.; else if (kind == 10) { ${mode === 'near' ? 'discard;' : 'kGlass = 1.; base = vec3(0.);'} } else if (kind == 12) kLight = 1.; else if (kind == 5) { base = texture2D(tSign, vS).rgb; kGloss = 0.3; } else if (kind == 6) base = vec3(0.02);
+        } else if (kind == 9) { vec4 t = texture2D(tSign, vS); if (t.a < 0.45) discard; base = t.rgb / t.a; kGloss = 0.3; } else if (kind == 2) kPaint = 1.; else if (kind == 10) { ${mode === 'near' ? 'discard;' : 'kGlass = 1.; base = vec3(0.);'} } else if (kind == 12) kLight = 1.; else if (kind == 13) { kGlass = 1.; base = vec3(0.); } else if (kind == 5) { base = texture2D(tSign, vS).rgb; kGloss = 0.3; } else if (kind == 6) base = vec3(0.02);
+        ${atlas ? 'kPaint *= skin.a; kGloss *= skin.a;' : ''}
         #ifdef USE_COLOR
           base *= mix(vec3(1.), vColor.rgb, kPaint); if (vP.y > uTaxi.w && kPaint > 0.5 && fract(vD.z * 0.6180339) < 0.3) base = vec3(0.012); // czarny dach
           if (uBus < 0.2 && kPaint > 0.01) { // lakier metaliczny ciemnieje ku krawędziom; kurz osiada przy progach i za kołami
@@ -322,13 +323,13 @@ export function vehicleMaterial({ skin, cab, arch = [99, 99, 0, 0], bus = false,
     // Bufor jest już w sRGB, więc przyciemnienie i odbicie składają się w przybliżeniu jak w świetle liniowym.
     if (glass) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float gs = clamp(max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), 0., 1.); gl_FragColor.rgb *= kGlass; gl_FragColor.a = mix(1., 0.81 * (1. - gs) / (1. + 1.5 * gs), kGlass);');
   };
-  if (!mode) { const S = { skin, cab, arch, bus, top, crew, taxi, duo, green, clean }; let a, b; Object.defineProperties(m, { near: { get: () => (a ??= vehicleMaterial(S, 'near')) }, glass: { get: () => (b ??= vehicleMaterial(S, 'glass')) } }); }
+  if (!mode) { const S = { skin, cab, arch, bus, top, crew, taxi, duo, green, clean, atlas }; let a, b; Object.defineProperties(m, { near: { get: () => (a ??= vehicleMaterial(S, 'near')) }, glass: { get: () => (b ??= vehicleMaterial(S, 'glass')) } }); }
   return m;
 }
 // Szyby puli bliskich pojazdów: te same instancje i wierzchołki, ale tylko trójkąty nadwozia.
 export function glaze(of, material) {
   const g = new THREE.BufferGeometry(), k = of.geometry.attributes.aMat, ix = of.geometry.index; for (const n in of.geometry.attributes) g.setAttribute(n, of.geometry.attributes[n]); g.setIndex(ix);
-  let n = 0; while (n < ix.count && [MAT.BODY, MAT.PANE].includes(k.getW(ix.getX(n)))) n += 3; g.setDrawRange(0, n);
+  let n = 0; while (n < ix.count && [MAT.BODY, MAT.PANE, MAT.CABIN].includes(k.getW(ix.getX(n)))) n += 3; g.setDrawRange(0, n);
   const m = new THREE.InstancedMesh(g, material, 1); m.instanceMatrix = of.instanceMatrix; m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 6; m.receiveShadow = true;
   m.sync = () => { m.count = of.count; m.visible = of.count > 0; }; return m;
 }
