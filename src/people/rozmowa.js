@@ -2,11 +2,16 @@
 // a.talk = { mate, says, open, mood }: na kogo patrzy, czy mówi, rozwarcie ust 0–1 z głośności nagrania (bez niego usta idą sylabami), nastrój kwestii.
 // Nastroje: 'krzyk', 'wstyd', 'smiech'; każdy inny to spokój. Nastrój dotyczy bieżącej kwestii i mają go wszyscy z obsady.
 import { CLIPS, rowOf } from './human.js';
+import { jest } from './nagrania.js';
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hash = (s, k) => { const v = Math.sin(s * 91.7 + k * 47.3) * 43758.5453; return v - Math.floor(v); };
 export const SAYS = { krzyk: 'shout', wstyd: 'shame', smiech: 'laugh' }, REST = ['listen', 'crossed', 'idle', 'hip', 'wait'], SEAT = ['sit', 'sitLegs'];
 // Mówiący nie macha rękami bez przerwy: ponad połowa kwestii z gestami, reszta ze spokojnymi rękami, nigdy dwa razy pod rząd tak samo i najwyżej trzy gestykulowane z rzędu.
 export function tell(P, u, v) { const calm = P.row >= 3 || (P.tell === 'talk' ? u > 0.55 : u > 0.8); if (!calm) { P.row = (P.row ?? 0) + 1; P.tell = 'talk'; return; } const l = ['listen', 'crossed', 'hip', 'idle'].filter((c) => c !== P.tell && c !== P.quiet); P.row = 0; P.tell = P.quiet = l[Math.floor(v * l.length)]; }
+
+// Nagrane odpowiedniki ruchów rozmowy (Anderson Rohr). Każda kwestia losuje inne nagranie, a dopóki nie jest wczytane, zostaje ruch rysowany.
+const NAGRANE = { talk: ['aTalk1', 'aTalk2', 'aTalk3', 'aTalk4', 'aTalk5', 'aTalk6'], laugh: ['aLaugh', null], sitTalk: ['aSitTalk1', 'aSitTalk2'] };
+export function nagrany(P, c, u) { const l = NAGRANE[c]; if (!l) return c; const k = `${c}${P.told}`; if (P.klucz !== k) { P.klucz = k; const w = l.filter((q) => q === null || q !== P.nagr); P.nagr = w[Math.floor(u * w.length)] ?? null; } return P.nagr && jest(P.nagr) ? P.nagr : c; }
 
 // Spojrzenie: głowa dochodzi do celu, a za dużym skrętem idzie kawałek tułowia. `want` w radianach, w lewo dodatnio.
 export function gaze(a, want, nod, dt, body = 0.3) { const k = Math.min(1, dt * 4.5), y = clamp(want, -1.15, 1.15); a.twist += (y * body - a.twist) * k * 0.7; a.turn += (y - a.twist - a.turn) * k; a.nod += (nod - a.nod) * k; }
@@ -35,7 +40,7 @@ export function act(a, dt, t, group = null, { rest = null, rate = 0.9 + 0.2 * ((
   const now = T ? `${says}${mood}${T.mate?.row}` : null; if (now !== P.said) { P.said = now; P.at = t; P.n++; const u = hash(id, P.n), v = hash(id, P.n + 40); P.nods = T && !says && mood !== 'krzyk' && u < 0.6 ? t + 0.4 + v : 0; P.off = T && !says && u > (mood === 'krzyk' || mood === 'wstyd' ? 0.45 : 0.82) ? t + 0.3 + v * 0.8 : 0; P.side = v < 0.5 ? 1 : -1; P.fun = !!T && mood === 'smiech' && v < 0.55; if (says) tell(P, hash(id, P.n + 80), hash(id, P.n + 120)); P.told = t; }
   if (says && t - P.told > 6) { P.told = t; tell(P, Math.random(), Math.random()); } // długa kwestia
   if (t > P.next) { P.next = t + (SEAT.includes(base) ? 14 : 7) + (SEAT.includes(base) ? 16 : 9) * Math.random(); P.own = SEAT.includes(base) ? SEAT[P.own === 'sit' ? 1 : 0] : P.own !== base && Math.random() < 0.6 ? base : ((l) => l[Math.floor(Math.random() * l.length)])(REST.filter((c) => c !== P.own)); } // zawsze inny niż przed chwilą
-  blend(a, P, fixed || (!T && !group) ? base : sits ? (says ? 'sitTalk' : base === 'sitTalk' ? 'sit' : SEAT.includes(base) ? P.own : base) : says ? SAYS[mood] ?? P.tell ?? 'talk' : P.fun ? 'laugh' : P.own, dt, t);
+  blend(a, P, nagrany(P, fixed || (!T && !group) ? base : sits ? (says ? 'sitTalk' : base === 'sitTalk' ? 'sit' : SEAT.includes(base) ? P.own : base) : says ? SAYS[mood] ?? P.tell ?? 'talk' : P.fun ? 'laugh' : P.own, hash(id, P.n + (P.told ?? 0))), dt, t);
   // Wzrok: słuchacz na mówiącym, mówiący na adresacie, co kilka sekund na kimś innym.
   let to = T?.mate; if (to === a) to = null; if (t > P.until) { P.until = t + (says ? 2 : 3) + Math.random() * 3.5; const l = group?.filter((b) => b && b !== a && b.live) ?? []; P.look = l.length && (!to || (says && Math.random() < 0.35)) ? l[Math.floor(Math.random() * l.length)] : null; } if (P.look?.live && (says || !to)) to = P.look;
   let w = to ? wrap(Math.atan2(to.z - a.z, to.x - a.x) - a.ang) : 0, nod = to ? clamp(((a.tall ?? 1) - (to.tall ?? 1)) * 0.9, -0.2, 0.4) : 0; const s = t - P.at;
