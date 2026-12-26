@@ -1,5 +1,5 @@
 // Plik generowany: node scripts/ruch.mjs buduj. Ruchy z nagrań CMU, 100STYLE i Quaternius (docs/ruch-zrodla.md); klatki leżą w public/ruchy/klipy.bin.
-export const WIERSZE = 8204;
+export const WIERSZE = 8256;
 export const NAGRANIA = [
   {"id":"nWalk","name":"zwykły krok","src":"07_01","kind":"chod","row":0,"n":28,"dur":1.067,"stride":1.526,"low":29,"once":false,"seat":false,"fixed":false},
   {"id":"nSlow","name":"powolny krok","src":"07_04","kind":"chod","row":58,"n":28,"dur":1.433,"stride":1.37,"low":29,"once":false,"seat":false,"fixed":false},
@@ -132,4 +132,6 @@ export const NAGRANIA = [
   {"id":"aSitCafe","name":"rozmowa przy kawie","src":"rohr/11_Sitting_Coffee_Conversation.bvh","kind":"siedzi","row":7981,"n":65,"dur":10.9,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
   {"id":"aSitText","name":"siedzi i pisze","src":"rohr/18_Seated_Phone_Texting.bvh","kind":"siedzi","row":8047,"n":65,"dur":10.9,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
   {"id":"aSitClap","name":"siedzi i klaszcze","src":"rohr/01_Sitting_Clapping.bvh","kind":"siedzi","row":8113,"n":90,"dur":6.9,"stride":0,"low":0,"once":false,"seat":true,"fixed":false},
+  {"id":"aSitDown","name":"siada na krześle","src":"rohr/12_Sit.bvh","kind":"raz","row":8204,"n":30,"dur":1.833,"stride":0,"low":0,"once":true,"seat":false,"fixed":true},
+  {"id":"aStandUp","name":"wstaje z kanapy","src":"rohr/14_Sitting_Sofa_Stand_Wave_And_Walk.bvh","kind":"raz","row":8235,"n":20,"dur":0.867,"stride":0,"low":0,"once":true,"seat":false,"fixed":true},
 ];
