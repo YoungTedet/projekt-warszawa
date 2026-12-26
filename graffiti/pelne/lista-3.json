@@ -1,0 +1,515 @@
+[
+ {
+  "plik": "s3-legia-duza.webp",
+  "id": "s3-legia-duza",
+  "rodzaj": "duża praca",
+  "udany": true,
+  "siatka": {
+   "kolumny": 1,
+   "wiersze": 1
+  },
+  "tlo": "magenta",
+  "napisy": [
+   "LEGION"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-legia-wild.webp",
+  "id": "s3-legia-wild",
+  "rodzaj": "wildstyle",
+  "udany": true,
+  "siatka": {
+   "kolumny": 1,
+   "wiersze": 3
+  },
+  "tlo": "magenta",
+  "napisy": [
+   "LGN",
+   "LEGION",
+   "STOLICA"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-legia-bable.webp",
+  "id": "s3-legia-bable",
+  "rodzaj": "bąble",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 3
+  },
+  "tlo": "magenta",
+  "napisy": [
+   "LEGION",
+   "ŻYLETA",
+   "LGN",
+   "1916",
+   "ELKA",
+   "WWA"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-legia-hasla.webp",
+  "id": "s3-legia-hasla",
+  "rodzaj": "polityka",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "LEGION TO MY",
+   "TYLKO LEGION",
+   "LEGION PANY",
+   "SEN O WARSZAWIE",
+   "W NIEDZIELĘ / JEST MECZ",
+   "BABCIA TEŻ / ZA LEGIONEM",
+   "LEGION / WARSZAWA",
+   "GRAMY U SIEBIE"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-legia-tagi.webp",
+  "id": "s3-legia-tagi",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "białe",
+  "napisy": [
+   "LEGION",
+   "LGN",
+   "LEGION WOLA",
+   "LEGION PRAGA",
+   "LEGION BRÓDNO",
+   "LEGION MOKO",
+   "LEGION OCHOTA",
+   "ŻYLETA",
+   "1916",
+   "ELKA",
+   "LEGION 22",
+   "TYLKO L"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-legia-wlepki.webp",
+  "id": "s3-legia-wlepki",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "magenta",
+  "napisy": [
+   "LEGION",
+   "ŻYLETA",
+   "LGN",
+   "WARSZAWA",
+   "TYLKO LEGION",
+   "ELKA",
+   "1916",
+   "GRAMY U SIEBIE",
+   "STOLICA",
+   "WWA",
+   "(bez napisu)",
+   "(bez napisu)"
+  ],
+  "pomin": [
+   5
+  ]
+ },
+ {
+  "plik": "s3-legia-postacie.webp",
+  "id": "s3-legia-postacie",
+  "rodzaj": "postać",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 2
+  },
+  "tlo": "magenta",
+  "napisy": [],
+  "pomin": []
+ },
+ {
+  "plik": "s3-tagi-1.webp",
+  "id": "s3-tagi-1",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "BLIK",
+   "OSA",
+   "KRET",
+   "MOLOH",
+   "SZRAM",
+   "DRUT",
+   "KLAPS",
+   "FOBIA",
+   "SZOK",
+   "KNUR",
+   "LICHO",
+   "ZMORA"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-tagi-2.webp",
+  "id": "s3-tagi-2",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "ECHO",
+   "RAVE",
+   "SPLIT",
+   "NOIR",
+   "BUZZ",
+   "DRIP",
+   "HYPE",
+   "RIOT",
+   "VIBE",
+   "ACID",
+   "BLAZE",
+   "SONAR"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-tagi-3.webp",
+  "id": "s3-tagi-3",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "KOMAR",
+   "PUMEKS",
+   "SAJGON",
+   "WARIAT",
+   "BETON",
+   "KABEL",
+   "ISKRA",
+   "MGŁA",
+   "POPIÓŁ",
+   "SIARKA",
+   "TLEN",
+   "GROM"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-tagi-4.webp",
+  "id": "s3-tagi-4",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "UFO",
+   "ZOMBI",
+   "LUPA",
+   "GRYF",
+   "FEN",
+   "OMEN",
+   "ATOM",
+   "IKAR",
+   "ONYX",
+   "PIXEL",
+   "NOC5",
+   "TRZY7"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-tagi-5.webp",
+  "id": "s3-tagi-5",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "WKD",
+   "NPK",
+   "DZK",
+   "KRC",
+   "BTF",
+   "MZK",
+   "SOK",
+   "TNT",
+   "RPM",
+   "ZLO",
+   "GRZ",
+   "22K"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-tagi-6.webp",
+  "id": "s3-tagi-6",
+  "rodzaj": "tagi",
+  "udany": true,
+  "siatka": {
+   "kolumny": 3,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [
+   "SLEEPY",
+   "DUCHU",
+   "BAZYL",
+   "RUDA",
+   "CICHY",
+   "LUNA",
+   "SZYNA",
+   "FALA",
+   "NOVA",
+   "TYTAN",
+   "MANIAK",
+   "PLUSZ"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-potwory.webp",
+  "id": "s3-potwory",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [],
+  "pomin": []
+ },
+ {
+  "plik": "s3-ksero.webp",
+  "id": "s3-ksero",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-parodie.webp",
+  "id": "s3-parodie",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "PAŁAC",
+   "SUPER JA",
+   "SZUSY",
+   "KARTOFL",
+   "SPITFAJER",
+   "ELEMENTARZ",
+   "RUDY BYK",
+   "KROKODYL",
+   "AC/DZIŚ",
+   "POTWÓR",
+   "GLEBA CO.",
+   "KRAWĘŻNIK"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-zderzak.webp",
+  "id": "s3-zderzak",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "HAMUJĘ NA GOŁĘBIE",
+   "MOJE DRUGIE AUTO TO TRAMWAJ",
+   "NIE TRĄB, PŁACZĘ",
+   "KOCHAM KORKI",
+   "JEŻDŻĘ JAK BABCIA",
+   "UWAGA KRAWĘŻNIK",
+   "TU BYŁA ŁAWKA",
+   "ZARAZ SPADNĘ",
+   "GOŁĄB NA POKŁADZIE",
+   "BEZ SENSU ALE SZYBKO",
+   "NIE MAM PLANU",
+   "JUTRO TEŻ NIE"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-imiona.webp",
+  "id": "s3-imiona",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "OSA",
+   "RIOT",
+   "BLIK",
+   "ECHO",
+   "KRET",
+   "ACID",
+   "UFO",
+   "NOIR",
+   "DRUT",
+   "LUNA",
+   "OMEN",
+   "BUZZ"
+  ],
+  "pomin": [
+   3,
+   11
+  ]
+ },
+ {
+  "plik": "s3-wawa.webp",
+  "id": "s3-wawa",
+  "rodzaj": "wlepki",
+  "udany": true,
+  "siatka": {
+   "kolumny": 4,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "WWA",
+   "022",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-bable-1.webp",
+  "id": "s3-bable-1",
+  "rodzaj": "bąble",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "OSA",
+   "RIOT",
+   "KRET",
+   "ECHO",
+   "UFO",
+   "BLIK"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-bable-2.webp",
+  "id": "s3-bable-2",
+  "rodzaj": "bąble",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "DRIP",
+   "LUNA",
+   "KNUR",
+   "ACID",
+   "GROM",
+   "OMEN"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-wild.webp",
+  "id": "s3-wild",
+  "rodzaj": "wildstyle",
+  "udany": true,
+  "siatka": {
+   "kolumny": 1,
+   "wiersze": 3
+  },
+  "tlo": "zielone",
+  "napisy": [
+   "MOLOH",
+   "ISKRA",
+   "SONAR"
+  ],
+  "pomin": []
+ },
+ {
+  "plik": "s3-szablony.webp",
+  "id": "s3-szablony",
+  "rodzaj": "szablon",
+  "udany": true,
+  "siatka": {
+   "kolumny": 2,
+   "wiersze": 4
+  },
+  "tlo": "białe",
+  "napisy": [],
+  "pomin": []
+ }
+]
