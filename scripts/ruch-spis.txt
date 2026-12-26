@@ -346,3 +346,25 @@ aSitClap | rohr/01_Sitting_Clapping.bvh | siedzi | siedzi i klaszcze | od=0.5 mi
 # odpada, za wolny krok: aWalkV2 | rohr/09_Walk_Video_Call_Phone_02.bvh | chod | idzie z telefonem przed sobą
 aSitDown | rohr/12_Sit.bvh | raz | siada na krześle | od=7.05 do=8.85 n=30 mimo
 aStandUp | rohr/14_Sitting_Sofa_Stand_Wave_And_Walk.bvh | raz | wstaje z kanapy | od=6.75 do=7.6 n=20 mimo
+# Chody w naturalnym tempie, po kilka różnych kroków: plik*ile kroków, łączone tylko nagrania tej samej osoby.
+k07 | 07_06*2+07_01*1+07_02*1 | chod | zwykły krok, osoba 7
+k16 | 16_32*2+16_47*2 | chod | zwykły krok, osoba 16
+k16b | 16_58*1+16_31*1 | chod | zwykły krok, osoba 16, inny dzień
+k35 | 35_03*2+35_32*2 | chod | zwykły krok, osoba 35
+k38 | 38_04*3 | chod | zwykły krok, osoba 38
+k38b | 38_01*1 | chod | zwykły krok, osoba 38, krótkie nagranie
+k39 | 39_04*2+39_14*2 | chod | żwawy zwykły krok, osoba 39
+k39b | 39_12*2+39_05*2 | chod | żwawy zwykły krok, osoba 39, dłuższy
+k43 | 43_01*2 | chod | zwykły krok, osoba 43
+k02 | 02_01*1+02_02*1 | chod | zwykły krok, osoba 2
+k82 | 82_12*2 | chod | wesoły krok, osoba 82
+kObok | 100style/Followed_FW.bvh*2 | chod | drobny krok, zerka za siebie
+k35b | 35_31*2+35_06*2 | chod | spokojny krok, osoba 35
+k10 | 10_04*2 | chod | spokojny krok, osoba 10
+k16c | 16_15*2+16_16*2 | chod | spacer, osoba 16
+k55 | 55_04*2 | chod | spacer, osoba 55
+k113 | 113_25*2 | chod | spacer, osoba 113
+k06 | 06_01*2 | chod | spacer, osoba 6
+k39c | 39_13*2+39_03*2 | chod | szybki krok, osoba 39
+k08 | 08_03*2+08_02*1 | chod | szybki, długi krok, osoba 8
+k16d | 16_21*1+16_22*1 | chod | bardzo szybki krok, osoba 16

@@ -72,3 +72,7 @@ Licencja z pliku w paczce: wolno używać prywatnie i komercyjnie, bez podawania
 - Otwieranie drzwi z paczki 01 (`08_Open_Door`, `09_Open_and_Close_Door`, `10_Close_Door`) czeka: w grze żadne drzwi budynku się nie otwierają.
 - Chód z tych paczek odpadł: jest wolny (0,4–0,5 m/s), a w grze ludzie idą szybciej.
 - W paczkach nie ma uścisku, podania ręki ani kłótni.
+
+## Chody w naturalnym tempie
+
+21 klipów z identyfikatorem na `k` (`scripts/ruch-spis.txt`): nagrania CMU (osoby 2, 6, 7, 8, 10, 16, 35, 38, 39, 43, 55, 82, 113), jeden z 100STYLE (CC BY 4.0). Mają od 1 do 4 różnych kroków pod rząd (pole `cykle`); dłuższe są złożone z kilku nagrań tej samej osoby. `stride` i `dur` dotyczą jednego cyklu (dwóch kroków), więc naturalna prędkość to `stride / dur`: 12 zwykłych 1,18–1,51 m/s, 6 spokojnych 0,99–1,14 i 3 szybkie 1,53–1,65.
