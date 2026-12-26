@@ -665,7 +665,8 @@
  "motocykl": {
   "list": [
    "motocykl-1.mp3",
-   "motocykl-2.mp3"
+   "motocykl-2.mp3",
+   "motocykl-3.mp3"
   ]
  },
  "skuter": {
@@ -719,6 +720,42 @@
  "dzwony": {
   "list": [
    "dzwony-1.mp3"
+  ]
+ },
+ "restauracja": {
+  "list": [
+   "restauracja.mp3"
+  ],
+  "dl": 24.0
+ },
+ "kawiarnia": {
+  "list": [
+   "kawiarnia.mp3"
+  ],
+  "dl": 24.0
+ },
+ "deptak": {
+  "list": [
+   "deptak.mp3"
+  ],
+  "dl": 24.3
+ },
+ "skrzyzowanie": {
+  "list": [
+   "skrzyzowanie.mp3"
+  ],
+  "dl": 24.0
+ },
+ "skatepark": {
+  "list": [
+   "skatepark.mp3"
+  ],
+  "dl": 36.0
+ },
+ "smieciarka": {
+  "list": [
+   "smieciarka-1.mp3",
+   "smieciarka-2.mp3"
   ]
  }
 }

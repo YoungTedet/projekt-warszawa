@@ -55,6 +55,16 @@ Back-up beeper
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://commons.wikimedia.org/wiki/File:Back-up_beeper.ogg
 
+Pedestrian place (ID 0526)
+  autor: Joseph SARDIN, BigSoundBank.com
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://bigsoundbank.com
+
+2 motorcycle passing (ID 0906)
+  autor: Joseph SARDIN, BigSoundBank.com
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://bigsoundbank.com
+
 Warsaw, central train station, platform 3, train arival commotion
   autor: maciej janasik
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
@@ -100,6 +110,11 @@ Sec. 3, Zhongxiao E. Rd., Da’an Dist., Taipei City – Sound of an ambulance
   licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
   źródło: https://archive.org/details/aporee_28673_33035
 
+Coffee shop at the capucins (ID 2561)
+  autor: Joseph SARDIN, BigSoundBank.com
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://bigsoundbank.com
+
 Frederiksholms Kanal, canal cyclists and pedestrians
   autor: Benjamin Trimoreau
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
@@ -139,6 +154,11 @@ Skatepark de la friche de la Belle de Mai, Marseille (z pociągami)
   autor: Jean-François Cavro
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
   źródło: https://archive.org/details/aporee_73184_85458
+
+Parisian skate park ambience 2 (ID 3544)
+  autor: Joseph SARDIN, BigSoundBank.com
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://bigsoundbank.com
 
 WWS Metro
   autor: Work With Sounds / La Fonderie
@@ -185,6 +205,11 @@ Police car siren
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg
 
+Restaurant 2 (ID 3376)
+  autor: Joseph SARDIN, BigSoundBank.com
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://bigsoundbank.com
+
 Kilmainham Lane, Dublin, Evening bicycle ride
   autor: aleknowak.net (radio aporee)
   licencja: PD https://creativecommons.org/publicdomain/mark/1.0/
@@ -194,6 +219,11 @@ WWS Escalator
   autor: Work With Sounds / La Fonderie
   licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
   źródło: https://commons.wikimedia.org/wiki/File:WWS_Escalator.ogg
+
+Parisian crossing 2 (ID 3031)
+  autor: Joseph SARDIN, BigSoundBank.com
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://bigsoundbank.com
 
 Tempelhofer Feld, Berlin, wind in poplar trees
   autor: udo noll (radio aporee)
@@ -304,6 +334,11 @@ Henkilöauto, lähtö asfaltilla: a car pulling away on asphalt, Lada 1500 Combi
   autor: Yle Arkisto
   licencja: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
   źródło: https://commons.wikimedia.org/wiki/File:255122_ylearkisto_henkiloauto-lahto-asfaltilla-a-car-pulling-away-on-asphalt-lada-1500-combi-a-1981-model.wav
+
+Garbage truck 2 (ID 3578)
+  autor: Joseph SARDIN, BigSoundBank.com
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://bigsoundbank.com
 
 François, walc
   kompozytor: Adam Karasiński (zm. 1920)

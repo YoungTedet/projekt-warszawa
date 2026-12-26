@@ -41,6 +41,10 @@ def grains(path, spans, time=8, size=0.9, lo=60, hi=0):
         y[(i * hop + np.arange(n)) % len(y)] += g * w
     return y
 
+def crowd(path, spans, time, size, lo=90, hi=1700, layers=3):
+    """Gwar bez zrozumiałych słów: kilka warstw z różnych chwil nagrania naraz i bez wysokich tonów, na których opierają się głoski."""
+    return sum(np.roll(grains(path, spans, time, size, lo, hi), int(k * time * SR / layers)) for k in range(layers)) / layers ** 0.5
+
 def onsets(x, count, length, rise=16, gap=0.28):
     """Najczystsze pojedyncze uderzenia: głośny początek, cisza przed i długi odstęp do następnego."""
     n = SR // 200; y = band(x, 120); m = len(y) // n; d = 20 * np.log10(np.sqrt((y[:m * n].reshape(m, n) ** 2).mean(1)) + 1e-6); found = []; i = 24
@@ -93,7 +97,7 @@ def board(spots, length=0.3, lo=110, hi=0):
     return [cut(p, a - 0.004, a + length, lo=lo, hi=hi, up=0.002, down=length * 0.75) for p, a in spots]
 
 T, F, B, P = 'tramwaj-', 'usc-kroki/', 'wws-autobus/*', 'usc-pojazdy/'
-Q, A = 'usc-auta/', 'commons-auta/'
+Q, A, S = 'usc-auta/', 'commons-auta/', 'bsb/bsb-'
 LOOPS = {
     'tramwaj:stary': lambda: grains(T + 'frankfurt/*', [(36.9, 39.3)], 7, 1.1),
     'tramwaj:nowy': lambda: grains(T + 'brest/*', [(15.4, 19.0)], 7, 1.2),
@@ -107,6 +111,11 @@ LOOPS = {
     'auto:5': lambda: grains(Q + 'Red_Library_Cars*/R03-50*', [(10.4, 12.4)], 5, 0.7),
     'auto:stoi': lambda: grains(Q + 'SSE*/VEHCar_Car_engine_start*', [(56.0, 84.0)], 7, 1.4, lo=45),
     'budowa': lambda: grains(A + 'Construction.ogg', [(70.0, 118.0)], 20, 5, lo=70),
+    'restauracja': lambda: crowd(S + '3376*', [(6.0, 55.0), (96.0, 152.0)], 24, 1.6),
+    'kawiarnia': lambda: crowd(S + '2561*', [(4.0, 28.0), (33.0, 118.0), (150.0, 236.0)], 24, 1.6),
+    'deptak': lambda: crowd(S + '0526*', [(3.0, 88.0)], 24, 1.8, hi=1900),
+    'skrzyzowanie': lambda: grains(S + '3031*', [(3.0, 88.0), (99.0, 168.0)], 24, 6, lo=45),
+    'skatepark': lambda: grains(S + '3544*', [(3.0, 90.0)], 36, 8, lo=90),
     'dostawczy': lambda: grains(P + '*Van*', [(10.2, 13.8)], 6, 0.9),
     'autobus:stoi': lambda: grains(B + 'engine*', [(14.5, 22.5)], 6, 1.2, lo=45),
     'walizka': lambda: grains('walizka-erfurt/*3.flac', [(103.0, 109.0)], 6, 1.5, lo=380),
@@ -168,7 +177,8 @@ HITS = {
     'hamulec': lambda: [cut(Q + 'Red_Library_Cars*/R04-08*', 7.95, 8.75, lo=1500, up=0.12, down=0.3), cut(Q + 'SSE*/VEHSkid_Car_drives_in*', 9.3, 10.35, lo=1500, up=0.15, down=0.3), cut(A + 'Auto_jede*', 4.3, 5.8, lo=1800, up=0.2, down=0.4)],
     'pisk': lambda: [cut(Q + 'Red_Library_Cars*/R04-05*', 10.5, 12.4, lo=400, up=0.08, down=0.3)],
     'drzwiAuta': lambda: [strike(Q + 'SSE*/VEHDoor*', 2.1, 2.7, 0.7), strike(Q + 'SSE*/VEHDoor*', 8.1, 8.6, 0.6), strike(Q + 'Red_Library_Cars*/R03-17*', 1.5, 1.9, 0.5)],
-    'motocykl': lambda: [cut(Q + 'SSE*/VEHMoto_Yamaha*', 4.0, 17.0, up=2, down=4), cut(Q + 'Red_Library_Motorcycles/R16-50*', 5.0, 20.0, up=3, down=3)],
+    'motocykl': lambda: [cut(Q + 'SSE*/VEHMoto_Yamaha*', 4.0, 17.0, up=2, down=4), cut(Q + 'Red_Library_Motorcycles/R16-50*', 5.0, 20.0, up=3, down=3), cut(S + '0906*', 0.3, 9.1, up=1, down=2)],
+    'smieciarka': lambda: [cut(S + '3578*', 14.0, 34.0, lo=45, up=4, down=6), cut(S + '3578*', 78.0, 94.0, lo=45, up=3, down=5)],
     'skuter': lambda: [cut(Q + 'SSE*/VEHMoto_Vespa*', 9.0, 26.0, up=2.5, down=4), cut(Q + 'SSE*/VEHMoto_Vespa*', 27.8, 41.0, up=1, down=4)],
     'szczek:duzy': lambda: [cut('usc-psy/R29-51*', a, b, lo=120, down=0.25) for a, b in [(0.7, 1.1), (24.55, 26.1)]],
     'szczek': lambda: [cut('usc-psy/R01-53*', a, b, lo=180, down=0.25) for a, b in [(0.5, 1.45), (3.3, 4.0), (4.2, 4.75), (8.3, 9.5)]] + [cut('usc-psy/R29-50*', a, b, lo=180, down=0.25) for a, b in [(1.05, 1.75), (4.6, 6.1)]],

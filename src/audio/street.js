@@ -1,12 +1,14 @@
 import { Track } from './bank.js';
 import { doorsOf } from '../traffic/doors.js';
 import { PROP, readProps } from '../data/props.js';
+import { TERRACE, toWorld as naZagrodzie } from '../skate/zagroda.js';
 import { FRAME as LESSI, SIZE as LESSI_SIZE } from '../landmarks/lessi.js';
 
 // Dźwięki ulicy w miejscach, które naprawdę są w grze: drzwi autobusów i tramwajów, sygnalizatory, klakson, dzwonek roweru, budka z kebabem, fontanny,
 // ogródki, gołębie, wiatr. Wywołanie co 0,1 s z Sound.world(); przepisy w recipes.js.
 const rnd = Math.random, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), left = (v) => (v.kind ? v.dwell : v.wait);
 const BUDOWA = [99.5, -144]; // środek ogrodzenia budowy (SITE w landmarks/muzeum-sztuki.js)
+const ZAGRODA = naZagrodzie((TERRACE.u0 + TERRACE.u1) / 2, (TERRACE.v0 + TERRACE.v1) / 2);
 const GRILL = (() => { const a = (LESSI.angle * Math.PI) / 180, [u0, u1] = LESSI_SIZE.win, u = (u0 + u1) / 2, v = LESSI_SIZE.v; return [LESSI.x + u * Math.cos(a) - v * Math.sin(a), LESSI.z + u * Math.sin(a) + v * Math.cos(a)]; })();
 
 // Tło miasta: siła i barwa dalekiego szumu. near: ruch obok (0–1), green: drzewa, high: wysokość gracza, deep: pod ziemią.
@@ -24,6 +26,7 @@ export class Spot {
 export class Street {
   constructor(snd) {
     this.snd = snd; this.bank = snd.bank; const { miasto, ludzie } = snd.bus; this.stops = new Map(); this.ticks = new Map(); this.hornAt = 4 + rnd() * 8; this.farAt = 6 + rnd() * 10; this.sirenAt = 40 + rnd() * 80; this.passAt = 20 + rnd() * 40; this.doorAt = 15 + rnd() * 30; this.siteAt = 8 + rnd() * 15; this.barkAt = 10 + rnd() * 20; this.crowAt = 15 + rnd() * 30; this.bellsAt = 90 + rnd() * 200; this.ringAt = 12 + rnd() * 20; this.rung = new Map(); this.t = 0;
+    this.truckAt = 160; this.lokal = { spot: new Spot(snd, 'restauracja', ludzie), x: 1e6, z: 0 }; this.tlum = new Spot(snd, 'deptak', ludzie); this.rondo = new Spot(snd, 'skrzyzowanie', miasto); this.park = new Spot(snd, 'skatepark', miasto); this.duze = 0;
     this.grill = new Spot(snd, 'skwierczenie', ludzie); this.water = new Spot(snd, 'woda', miasto); this.leaves = new Spot(snd, 'liscie', miasto); this.birds = new Spot(snd, 'wroble', miasto); this.bed = new Spot(snd, 'ulica', miasto); this.wind = new Spot(snd, 'wiatr', miasto); this.site = new Spot(snd, 'budowa', miasto); this.tyres = [0, 1].map(() => ({ b: null, spot: new Spot(snd, 'opony', miasto) }));
   }
   // Pojedynczy dźwięk w miejscu (x, z); false, gdy za daleko.
@@ -113,18 +116,32 @@ export class Street {
     const d = Math.hypot(GRILL[0] - e.x, GRILL[1] - e.z, Math.max(0, e.y)); this.grill.set(...GRILL, d < 30 ? (0.42 / (1 + (d / 3.2) ** 2)) * low : 0, 13000 / (1 + d / 12));
     let best = null, wet = 0; for (const f of pools) { const q = Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - f.r); if (q > 70) continue; const g = Math.min(1, f.r / 6) / (1 + (Math.hypot(q, Math.max(0, e.y)) / 5) ** 1.7); wet += g; if (!best || g > best[0]) best = [g, f]; } this.water.set(best?.[1].x, best?.[1].z, Math.min(0.5, wet * 0.42) * low, 12000);
     const gust = 0.6 + 0.25 * Math.sin(this.t * 0.41) + 0.15 * Math.sin(this.t * 0.97 + 2), L = this.snd.me, v = Math.hypot(L.vx, L.vz); this.leaves.set(undefined, undefined, 0.075 * green * gust * low);
-    this.birds.set(undefined, undefined, e.night ? 0 : (0.02 + 0.13 * green) * (e.golden ? 1.3 : 1) * (0.75 + 0.35 * gust) * low); this.bed.set(undefined, undefined, (e.night ? 0.16 : 0.36) * (0.6 + 0.6 * (e.near ?? 0)) * (1 - 0.3 * green) * low, 9000);
+    this.birds.set(undefined, undefined, e.night ? 0 : (0.02 + 0.13 * green) * (e.golden ? 1.3 : 1) * (0.75 + 0.35 * gust) * low); this.bed.set(undefined, undefined, (e.night ? 0.16 : 0.36) * (0.6 + 0.6 * (e.near ?? 0)) * (1 - 0.3 * green) * (1 - 0.5 * this.duze) * low, 9000);
     const air = e.flying ? Math.min(0.3, 0.02 + Math.max(0, e.y) / 1400 + v / 160) : Math.max(0, e.y - 6) / 700 + 0.012 * (1 - 0.5 * green); this.wind.set(undefined, undefined, air * (0.7 + 0.5 * gust) * (e.flying ? 1 : low), 900 + Math.min(5000, 60 * v + 8 * Math.max(0, e.y)));
     const I = T?.idlers; if (!I || low < 0.3) return;
     // Ogródki: naczynia przy pijących i jedzących, rzadziej przesunięte krzesło. Liczą się tylko goście przy stolikach z danych miasta i obsługa budek, a nie ławki i kubki na wynos.
-    this.stoliki ??= Object.values(e.city?.tiles ?? {}).flatMap((t) => readProps(t.props).filter((p) => p.type === PROP.CAFE)); const obok = this.stoliki.filter((q) => Math.hypot(q.x - e.x, q.z - e.z) < 18), guests = I.people.filter((p) => p.live && Math.hypot(p.x - e.x, p.z - e.z) < 16 && (p.clip === 'barista' || obok.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.7)));
+    const obok = this.tables(e).filter((q) => Math.hypot(q.x - e.x, q.z - e.z) < 18), guests = I.people.filter((p) => p.live && Math.hypot(p.x - e.x, p.z - e.z) < 16 && (p.clip === 'barista' || obok.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.7)));
     if (guests.length && rnd() < 0.1 * Math.min(0.9, 0.12 * guests.length)) { const p = guests[Math.floor(rnd() * guests.length)]; this.at('naczynia', p.x, p.z, { reach: 22, y: 0.8, gain: 0.16, bus: this.snd.bus.ludzie }); }
     const seated = guests.filter((p) => /^sit/.test(p.clip)); if (seated.length > 1 && rnd() < 0.008) { const p = seated[Math.floor(rnd() * seated.length)]; this.at('krzeslo', p.x, p.z, { reach: 20, y: 0.1, gain: 0.14, bus: this.snd.bus.ludzie }); }
     const B = I.birds; if (!B || e.night || e.flying) return; const f = B.flocks?.find((f) => Math.hypot(f.x - e.x, f.z - e.z) < 13); if (f && !f.birds[0].mode && rnd() < 0.045) { const b = f.birds[Math.floor(rnd() * f.birds.length)]; this.at('gruchanie', b.x, b.z, { reach: 20, y: 0.2, gain: 0.3 }); }
   }
+  tables(e) { return (this.stoliki ??= Object.values(e.city?.tiles ?? {}).flatMap((t) => readProps(t.props).filter((p) => p.type === PROP.CAFE))); }
+  // Nagrane tła prawdziwych miejsc: ogródki, tłum na chodniku, duże skrzyżowanie i skatepark. Rozmowy są w nich zlane i stłumione (crowd() w nagrania.py), więc grają cicho nawet przy samym stoliku.
+  tla(e, T, low) {
+    const up = Math.max(0, e.y), P = this.lokal; let w = 0, x = 0, z = 0; for (const q of this.tables(e)) { const d = Math.hypot(q.x - e.x, q.z - e.z, up); if (d < 48) { const k = (1 - d / 48) ** 2; w += k; x += q.x * k; z += q.z * k; } }
+    if (w > 0) { x /= w; z /= w; if (Math.hypot(P.x - x, P.z - z) > 45) { P.x = x; P.z = z; P.spot.name = Math.abs(Math.round(x / 20) + Math.round(z / 20)) % 2 ? 'kawiarnia' : 'restauracja'; } } // jeden ogródek trzyma jedno nagranie
+    P.spot.set(w ? x : undefined, z, ((0.17 * w) / (w + 2.5)) * (e.night ? 0.6 : 1) * low, 1900);
+    let n = 0; if (up < 25) for (const a of T?.crowd?.pool?.actors ?? []) if (a.live && a.y > -1 && Math.abs(a.x - e.x) < 38 && Math.abs(a.z - e.z) < 38) n++; this.tlum.set(undefined, undefined, 0.15 * clamp((n - 8) / 24) * low, 2400);
+    let s = 0; for (const [a, b] of e.city?.signals ?? []) { const d = Math.hypot(a / 100 - e.x, b / 100 - e.z); if (d < 80) s += 1 - d / 80; } this.duze = this.bank.has('skrzyzowanie') ? clamp((s - 0.8) / 2.6) : 0; this.rondo.set(undefined, undefined, (e.night ? 0.13 : 0.3) * this.duze * low, 9000);
+    const d = Math.hypot(Math.max(0, Math.hypot(ZAGRODA[0] - e.x, ZAGRODA[1] - e.z) - 16), up); this.park.set(...ZAGRODA, d < 100 ? ((e.night ? 0.08 : 0.3) / (1 + (d / 18) ** 1.6)) * (1 - d / 100) * low : 0, 12000 / (1 + d / 45));
+  }
+  // Śmieciarka opróżnia kosze gdzieś za rogiem: rzadko, w dzień, przy prawdziwych zaparkowanych autach w odległości 70–150 m.
+  truck(e, dt) {
+    if ((this.truckAt -= dt) > 0) return; this.truckAt = 260 + rnd() * 340; if (e.night || e.y > 40) return; const l = this.parked(e).filter((q) => { const d = Math.hypot(q[0] - e.x, q[1] - e.z); return d > 70 && d < 150; }); if (l.length) { const q = l[Math.floor(rnd() * l.length)]; this.at('smieciarka', q[0], q[1], { reach: 280, ref: 40, gain: 0.42, cut: 3000 }); }
+  }
   flap(f) { if (this.bank.has('golebieStart')) { this.at('golebieStart', f.x, f.z, { gain: 0.9, ref: 9 }); return; } for (let i = 0; i < 12; i++) this.at('skrzydla', f.x, f.z, { gain: 0.8 * (1 - i / 14), rate: 0.9 + rnd() * 0.25, delay: i * 0.075 + rnd() * 0.05 }); }
 
-  frame(e, dt, low, pools, green) { this.t += dt; const T = e.traffic, near = e.y < 40 && low > 0.3; if (T?.sim && near) { this.doors(T.sim); if (e.y < 8) this.signals(T.sim); this.horns(T.sim, e, dt); } if (T?.sim) this.rolling(near ? T.sim : { bikes: [] }, e); this.spots(e, T, low, pools, green); this.build(e, low, dt); if (near) this.nature(e, T, green, dt); }
+  frame(e, dt, low, pools, green) { this.t += dt; const T = e.traffic, near = e.y < 40 && low > 0.3; if (T?.sim && near) { this.doors(T.sim); if (e.y < 8) this.signals(T.sim); this.horns(T.sim, e, dt); } if (T?.sim) this.rolling(near ? T.sim : { bikes: [] }, e); this.spots(e, T, low, pools, green); this.build(e, low, dt); this.tla(e, T, low); if (near) this.truck(e, dt); if (near) this.nature(e, T, green, dt); }
 }
 
 // Kliknięcia menu: obserwuje zaznaczenie, więc działają tak samo dla myszy, klawiatury i pada.

@@ -83,7 +83,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Piszczące hamulce | `hamulec` | 3 | Auto na kostce, USC, auta 2, USC, pojazdy |
 | Daleki pisk opon | `pisk` | 1 | USC, auta 2 |
 | Drzwi zaparkowanego auta | `drzwiAuta` | 3 | USC, auta 1, USC, pojazdy |
-| Motocykl na sąsiedniej ulicy | `motocykl` | 2 | USC, pojazdy, USC, motocykle |
+| Motocykl na sąsiedniej ulicy | `motocykl` | 3 | USC, pojazdy, USC, motocykle, Dwa motocykle |
 | Skuter na sąsiedniej ulicy | `skuter` | 2 | USC, pojazdy |
 | Budowa na placu Centralnym | `budowa` | 1 (pętla) | Budowa |
 | Młot pneumatyczny na budowie | `mlot` | 3 | USC, narzędzia |
@@ -93,6 +93,12 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Szczekanie małego psa | `szczek:maly` | 4 | USC, psy |
 | Wrona w parku | `wrona` | 1 | Ogród Saski |
 | Dalekie dzwony kościoła | `dzwony` | 1 | Krakowskie Przedmieście |
+| Tło ogródków i restauracji | `restauracja` | 1 (pętla) | Restauracja |
+| Tło ogródków i kawiarni | `kawiarnia` | 1 (pętla) | Kawiarnia Capucins |
+| Tłum na ruchliwym chodniku | `deptak` | 1 (pętla) | Deptak |
+| Rondo i duże skrzyżowania ze światłami | `skrzyzowanie` | 1 (pętla) | Skrzyżowanie w Paryżu |
+| Skatepark przy Zagrodzie | `skatepark` | 1 (pętla) | Mały skatepark |
+| Śmieciarka za rogiem | `smieciarka` | 2 | Śmieciarka |
 
 ## Autorzy i licencje
 
@@ -109,6 +115,8 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Car Horn | [Car Horn](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) | 15HPanska_Ruttner_Jan | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Citroen, klakson | [Citroën 2CV6 Charleston, horn](https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Cofanie | [Back-up beeper](https://commons.wikimedia.org/wiki/File:Back-up_beeper.ogg) | Ke4roh | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Deptak | [Pedestrian place (ID 0526)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Dwa motocykle | [2 motorcycle passing (ID 0906)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Dworzec Centralny | [Warsaw, central train station, platform 3, train arival commotion](https://archive.org/details/aporee_16309_18911) | maciej janasik | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Dzwonek Leuphana 1 | [Bicycle-bell-1](https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav) | Soundscape_Leuphana | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Dzwonek Leuphana 3 | [Bicycle-bell-3](https://commons.wikimedia.org/wiki/File:Bicycle-bell-3.wav) | Soundscape_Leuphana | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -118,6 +126,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Frankfurt | [Old tram passes by in quiet street, Frankfurt (Oder)](https://archive.org/details/aporee_64345_74261) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Kaliningrad | [Pigeons and passengers](https://archive.org/details/aporee_44867_50985) | alas23/sala | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Karetka | [Sec. 3, Zhongxiao E. Rd., Da’an Dist., Taipei City – Sound of an ambulance](https://archive.org/details/aporee_28673_33035) | Wu, Tsan-Cheng | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Kawiarnia Capucins | [Coffee shop at the capucins (ID 2561)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Kopenhaga | [Frederiksholms Kanal, canal cyclists and pedestrians](https://archive.org/details/aporee_41201_47015) | Benjamin Trimoreau | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Krakowskie Przedmieście | [Krakowskie Przedmieście, Evening traffic and church bells ringing](https://archive.org/details/aporee_39783_45461) | Karol Walkowski | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Kraków, drzwi | [Type 4N tram doors](https://commons.wikimedia.org/wiki/File:WWS_Type4Ntramdoors.ogg) | Work With Sounds / Museum of Municipal Engineering (Kraków) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -126,6 +135,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | MAN, silnik | [City Bus MAN SG 220, engine](https://commons.wikimedia.org/wiki/File:WWS_CityBusMANSG220engine.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Marsylia | [Skatepark de la friche de la Belle de Mai, Marseille (z bliska)](https://archive.org/details/aporee_73187_85468) | Jean-François Cavro | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Marsylia 2 | [Skatepark de la friche de la Belle de Mai, Marseille (z pociągami)](https://archive.org/details/aporee_73184_85458) | Jean-François Cavro | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Mały skatepark | [Parisian skate park ambience 2 (ID 3544)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Metro Bruksela | [WWS Metro](https://commons.wikimedia.org/wiki/File:WWS_Metro.ogg) | Work With Sounds / La Fonderie | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Metro Kabaty | [Kabaty, Warsaw, Metro station Kabaty](https://archive.org/details/aporee_16812_19557) | pape.martin (radio aporee) | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Montreal skatepark | [4 Rue Cloutier, Montréal, Skatepark](https://archive.org/details/aporee_56912_65096) | mustafa | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
@@ -135,8 +145,10 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Poczdam | [City center with trams and other traffic, Potsdam](https://archive.org/details/aporee_59500_68305) | Niklas Dahlmann | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Praga | [Brzdící a skákající tramvaj](https://commons.wikimedia.org/wiki/File:Brzd%C3%ADc%C3%AD_a_sk%C3%A1kaj%C3%ADc%C3%AD_tramvaj_(BxB_-_JdV).ogg) | Juan de Vojníkov | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Radiowóz | [Police car siren](https://commons.wikimedia.org/wiki/File:WWS_Policecarsiren.ogg) | Work With Sounds / Konrad Gutkowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Restauracja | [Restaurant 2 (ID 3376)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Rower Dublin | [Kilmainham Lane, Dublin, Evening bicycle ride](https://archive.org/details/aporee_68329_79118) | aleknowak.net (radio aporee) | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Schody Bruksela | [WWS Escalator](https://commons.wikimedia.org/wiki/File:WWS_Escalator.ogg) | Work With Sounds / La Fonderie | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Skrzyżowanie w Paryżu | [Parisian crossing 2 (ID 3031)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Topole Tempelhof | [Tempelhofer Feld, Berlin, wind in poplar trees](https://archive.org/details/aporee_13863_30109) | udo noll (radio aporee) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | USC bójki | [R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC drewno | [Wooden object falls but does not break](https://archive.org/details/SSE_Library_WOOD) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -159,6 +171,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | USC, pojazdy | [SSE Library: Vehicles](https://archive.org/details/SSE_Library_VEHICLES) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC, psy | [Red Library: Animals, Dogs](https://archive.org/details/Red_Library_Animals_Dogs) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Łada | [Henkilöauto, lähtö asfaltilla: a car pulling away on asphalt, Lada 1500 Combi, 1981](https://commons.wikimedia.org/wiki/File:255122_ylearkisto_henkiloauto-lahto-asfaltilla-a-car-pulling-away-on-asphalt-lada-1500-combi-a-1981-model.wav) | Yle Arkisto | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Śmieciarka | [Garbage truck 2 (ID 3578)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 ## Muzyka grajka
 
@@ -187,7 +200,7 @@ Te dźwięki zostają do czasu, aż znajdzie się dobre wolne nagranie.
 
 ## Odrzucone
 
-- BigSoundBank: niejasny zapis o ponownym udostępnianiu.
+- BigSoundBank: strona nie pozwala na pobieranie przez AI. Siedem nagrań, które są w grze, Tadeusz pobrał sam; każdy plik ma w sobie zapis CC0.
 - Zbiory Universal, Warner i Valentino na archive.org oznaczone jako „public domain”: wgrane przez osoby bez praw.
 - Nagrania CC BY-SA (tramwaje z Wiednia, Melbourne, Sydney), NC i ND.
 - Dźwięki przerobione z YouTube.
