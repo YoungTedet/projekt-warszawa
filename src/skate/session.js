@@ -7,6 +7,7 @@ import { Kerbs } from './kerbs.js';
 import { stand } from './stand.js';
 import { mount, canReach } from './parked.js';
 import { SkateInput } from './input.js';
+import { Plytki } from './plytki.js';
 import { SkateCam, trunks } from './camera.js';
 import { labels, TABLE } from './labels.js';
 import { LESSONS, placeSpots } from './spots.js';
@@ -33,6 +34,7 @@ export class SkateSession {
     this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.hum = 0; this.memo = {};
     this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.skater.cialo = () => this.rider.cialo(this.skater); this.rider.style = new URLSearchParams(location.search).get('styl') ?? 'uliczny'; this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles));
     this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[this.sound.places?.at(x, z)] ?? 0);
+    const plytki = new Plytki(city.tiles); this.skater.studs = (x, z, y) => plytki.at(x, z, y);
     this.spots = placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* brak dostępu do pamięci */ }
     this.best = saved.best || 0; this.rec = { line: 0, grind: 0, air: 0, man: 0, ...saved.rec }; this.spotBest = saved.spots ?? {}; this.lesson = saved.lesson ?? 0; this.set = { ...SETTINGS, ...saved.set }; if (!LEVELS[this.set.level]) this.set.level = 'normalny'; if (this.set.scheme !== 'proste') this.set.scheme = 'gesty';
@@ -116,7 +118,7 @@ export class SkateSession {
     this.sound.event(type, d); const s = this.skater, ui = this.ui, pad = this.input.device === 'pad' ? this.controls.pad : null; if (!this.active && type !== 'wrocil') return;
     if (type === 'knock') { this.walkers?.fright?.knock(d.person, { v: d.v, ux: -Math.sin(d.dir), uz: -Math.cos(d.dir), x: s.x, z: s.z, rag: s.fall?.rag ?? null }); return; } // człowiek też się przewraca
     if (LESSONS[this.lesson]?.ev?.(type, d)) this.learned();
-    if (type === 'pop') pad?.rumble(0.12, 0.35 * d.power, 45); else if (type === 'touch') pad?.rumble(0.2 + s.impact * 0.7, 0.3, 90); else if (type === 'bail') pad?.rumble(1, 0.8, 260); else if (type === 'catch') pad?.rumble(0, 0.4, 40); else if (type === 'grind' || type === 'revert') pad?.rumble(0.3, 0.5, 80); else if (type === 'kerb') pad?.rumble(0.3 * (d.k ?? 0.3) + 0.15, 0.25, 60);
+    if (type === 'pop') pad?.rumble(0.12, 0.35 * d.power, 45); else if (type === 'touch') pad?.rumble(0.2 + s.impact * 0.7, 0.3, 90); else if (type === 'bail') pad?.rumble(1, 0.8, 260); else if (type === 'catch') pad?.rumble(0, 0.4, 40); else if (type === 'grind' || type === 'revert') pad?.rumble(0.3, 0.5, 80); else if (type === 'plytki') pad?.rumble(0.25 + 0.35 * d.k, 0.7, 110); else if (type === 'kerb') pad?.rumble(0.3 * (d.k ?? 0.3) + 0.15, 0.25, 60);
     if (type === 'land' && d.points) {
       const R = this.rec; ui.call(d.names.join(' + '), `${d.points} pkt${d.combo > 1 ? `, seria ×${d.combo}` : ''}${d.clean ? ', czysto' : d.sketchy ? ', krzywo' : ''}`, d.clean ? 'clean' : '');
       this.best = Math.max(this.best, s.score); R.line = Math.max(R.line, d.points); for (const k of ['grind', 'air', 'man']) R[k] = Math.max(R[k], d.best[k]);
@@ -144,6 +146,7 @@ export class SkateSession {
     if (side !== this.feetSide() && gest && s.state === 'roll') this.card();
     const l = LESSONS[this.lesson]; if (l?.ok?.(s, this.memo, dt)) this.learned();
     if (s.state === 'grind' && this.input.device === 'pad' && now - this.hum > 90) { this.hum = now; C.pad.rumble(s.grind.rail ? 0.05 : 0.18, s.grind.rail ? 0.3 : 0.2, 110); }
+    if (s.drga > 0.2 && this.input.device === 'pad' && now - this.hum > 70) { this.hum = now; C.pad.rumble(0.15 + 0.3 * s.drga, 0.35 + 0.35 * s.drga, 90); }
     this.rider.update(s, dt); this.sound.skate(s); this.meters(gest); this.view(camera, dt);
   }
   meters(gest) {
@@ -160,6 +163,6 @@ export class SkateSession {
   view(camera, dt) {
     const s = this.skater, C = this.controls, look = !this.input.gest, c = this.cam.update(s, dt, look ? { yaw: C.yaw, pitch: C.pitch, calm: performance.now() - C.lastLook > 900 } : null);
     C.yaw = c.yaw; if (!look || performance.now() - C.lastLook > 900) C.pitch = this.cam.pitch;
-    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.07), c.z); camera.rotation.set(c.pitch, c.yaw, calmMotion ? 0 : -s.lean * Math.min(1, s.v / 6) * 0.02); const fov = c.fov + this.wide; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.07), c.z); const tr = calmMotion ? 0 : s.drga * 0.0045, r = () => (Math.random() - 0.5) * 2 * tr; camera.position.y += r() * 1.6; camera.rotation.set(c.pitch + r(), c.yaw + r() * 0.5, calmMotion ? 0 : -s.lean * Math.min(1, s.v / 6) * 0.02 + r()); const fov = c.fov + this.wide; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 }

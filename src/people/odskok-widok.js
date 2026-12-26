@@ -43,8 +43,11 @@ export function lezyPose(a, L, dt, t, at, rest, krok) {
   a.wiotko = false; a.ang = c.ang; const v0 = a.clip; if (!(CLIPS[a.clip]?.stride > 0)) a.clip = a.woman ? 'walkW' : 'walkM'; a.x = c.x + a.dx; a.z = c.z + a.dz; a.rest = rest; a.swing = L.skret; krok(a, dt); a.clip = v0; const stoi = a.gait >= 1.98;
   if (L.stage === 'zly') {
     if (L.t < 0.3 && a.wiersz >= 0) { a.rowB = a.mix > 0.5 ? a.rowB : a.rowA; a.rowA = zywy; a.mix = ease(L.t / 0.3); } else if (a.wiersz >= 0) { N.oddaj(a.wiersz); a.wiersz = -1; }
-    const g = L.acts.find((q) => L.t > q[1] && L.t < q[2] && CLIPS[q[0]] && (!/^z/.test(q[0]) || jest(q[0]))), w = g && !L.obraca ? 1 : 0; if (g) a.gestZ = g; a.zlosc = clamp(a.zlosc + (w ? 1 : -1) * dt * 3.6, 0, 1);
-    if (a.zlosc > 0 && stoi && L.t > 0.3) { const q = a.gestZ, n = CLIPS[q[0]]; a.rowA = row(rest); a.rowB = rowOf(q[0], (L.t - q[1]) / n.dur); a.mix = ease(a.zlosc) * (g ? clamp((q[2] - L.t) / 0.35, 0, 1) : 1); }
+    const g = L.acts.find((q) => L.t > q[1] && L.t < q[2] && CLIPS[q[0]] && (!/^z/.test(q[0]) || jest(q[0]))), w = g && !L.obraca && !(L.v > 0.4) ? 1 : 0; if (g) a.gestZ = g; a.zlosc = clamp(a.zlosc + (w ? 1 : -1) * dt * 3.6, 0, 1);
+    if (a.zlosc > 0 && stoi && L.t > 0.3) { // kolejny gest wychodzi wprost z poprzedniego
+      const q = a.gestZ, j = L.acts.indexOf(q), p = j > 0 && L.t - q[1] < 0.4 && a.zlosc > 0.99 ? L.acts[j - 1] : null, faza = (e) => rowOf(e[0], (L.t - e[1]) / CLIPS[e[0]].dur);
+      a.rowA = p ? faza(p) : row(rest); a.rowB = faza(q); a.mix = p ? ease((L.t - q[1]) / 0.4) : ease(a.zlosc) * (j === L.acts.length - 1 ? clamp((q[2] - L.t) / 0.35, 0, 1) : 1);
+    }
     a.brow = -1; a.smile = 0; if (!a.talk?.says) a.open = 0.5 * a.zlosc * Math.abs(Math.sin(t * 9.5) * Math.sin(t * 3.1)); const b = -wrap(Math.atan2(at.z - a.z, at.x - a.x) - a.ang); gaze(a, Math.abs(b) < 1.9 ? b : 0, 0.02, dt * 1.6, 0.4); return;
   }
   if (a.wiersz >= 0) { N.oddaj(a.wiersz); a.wiersz = -1; } a.brow = -0.5; gaze(a, 0, 0, dt, 0.3);

@@ -46,6 +46,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Deska: toczenie po betonie | `toczenie:beton` | 1 (pętla) | Marsylia |
 | Deska: toczenie po granicie | `toczenie:granit` | 1 (pętla) | Marsylia |
 | Deska: toczenie po asfalcie | `toczenie:asfalt` | 1 (pętla) | Boulder jazda |
+| Deska: terkot na płytkach dla niewidomych (złożony z klekotu deski i toczenia po betonie, scripts/terkot.py) | `terkot` | 1 (pętla) | Antwerpia skatepark, Marsylia, USC drewno |
 | Metro: jazda | `metro:jazda` | 1 (pętla) | Metro Bruksela |
 | Metro: postój przy peronie | `metro:stoi` | 1 (pętla) | Metro Kabaty |
 | Metro: odjazd | `metro:odjazd` | 1 | Metro Bruksela |

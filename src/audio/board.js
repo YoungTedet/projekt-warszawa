@@ -14,7 +14,7 @@ export const JOINT = { beton: [3.53, 0.35], granit: [0.6, 0.3], szyna: [0.7, 0.9
 // Siła toczenia względem jazdy 5 m/s; rośnie aż do najszybszych zjazdów (14 m/s).
 export const pace = (v) => (v < 5 ? (v / 5) ** 1.15 : (Math.min(v, 15) / 5) ** 0.8);
 export class Board {
-  constructor(bank, out) { this.bank = bank; this.out = out; this.roll = new Track(bank, out); this.edge = new Track(bank, out); this.skid = new Track(bank, out); this.wind = new Track(bank, out); this.ground = 'plyty'; this.s = null; this.far = 0; this.held = false; }
+  constructor(bank, out) { this.bank = bank; this.out = out; this.roll = new Track(bank, out); this.edge = new Track(bank, out); this.skid = new Track(bank, out); this.studs = new Track(bank, out); this.wind = new Track(bank, out); this.ground = 'plyty'; this.s = null; this.far = 0; this.held = false; }
   get surf() { return SURF[this.ground] ?? SURF.plyty; }
   // hard: dźwięk samej deski lub krawędzi, niezależny od nawierzchni
   play(name, gain, o = {}) { const S = this.surf; return this.bank.play(name, { to: this.out, gain, ...o, rate: (o.rate ?? 1) * (o.hard ? 1 : S.rate), cut: o.hard ? o.cut ?? 0 : Math.min(o.cut ?? 20000, S.cut) }); }
@@ -27,6 +27,7 @@ export class Board {
     else if (type === 'catch') this.play('catch', d.perfect ? 0.5 : 0.36, { hard: true, rate: d.perfect ? 1.08 : 0.94 });
     else if (type === 'grind') this.hitEdge(s.grind, d.swap);
     else if (type === 'kerb') { const g = 0.32 + (d.k ?? 0.3); this.play('kerb', g); if (d.scrape) this.play('stone', 0.3, { hard: true }); else if (!d.stop) this.play('kerb', g * 0.8, { delay: 0.41 / Math.max(1.2, s.v ?? 2) }); } // druga oś chwilę później
+    else if (type === 'plytki') this.play('kerb', 0.16 + 0.2 * d.k, { rate: 1.25 });
     else if (type === 'push') this.play('push', 0.34, { cut: soft ? 1500 : 7000, long: contactOf(Math.max(0.1, s.v ?? 1)) }); // szurnięcie trwa tyle, ile stopa pcha
     else if (type === 'brush') this.play('brush', 0.3 + 0.3 * clamp((s.v ?? 2) / 6), { hard: true });
     else if (type === 'bail') {
@@ -54,12 +55,13 @@ export class Board {
   // Raz na klatkę; null = nie jedziemy.
   frame(s) {
     this.s = s; const S = this.surf;
-    if (!s) { for (const t of [this.roll, this.edge, this.skid, this.wind]) { t.use(null); t.set(0, 1, 2000); } this.held = false; return; }
+    if (!s) { for (const t of [this.roll, this.edge, this.skid, this.wind, this.studs]) { t.use(null); t.set(0, 1, 2000); } this.held = false; return; }
     const v = Number.isFinite(s.v) ? Math.abs(s.v) : 0, on = s.state === 'roll' && v > 0.05, k = pace(v), side = on ? Math.abs(s.slide || 0) * clamp(v / 4) : 0;
     if (on) this.roll.use(`toczenie:${S.as ?? this.ground}`);
     // Skręt dociska kółka, na dwóch kółkach jest ciszej.
     this.roll.set(on ? S.roll * k * (s.man ? 0.6 : 1) * (1 + 0.25 * Math.abs(s.lean || 0)) * (1 - 0.45 * side) : 0, Math.max(0.4, v), Math.min(S.cut, 700 + S.cut * (1 - Math.exp(-v / 6.5))), on ? 0.05 : 0.02);
     if (side > 0.02) this.skid.use('poslizg'); this.skid.set(side * 0.5 * (this.ground === 'trawa' ? 0.4 : 1), Math.max(2, v), 2200 + 700 * v);
+    const q = on ? s.drga || 0 : 0; if (q > 0.02) this.studs.use('terkot'); this.studs.set(q * 0.95 * clamp(0.25 + v / 7), Math.max(1.2, v), 2600 + 1300 * v, q > 0.02 ? 0.012 : 0.04); // wypustki dla niewidomych (plytki.js)
     // Pęd powietrza w uszach: od 5 m/s, wyraźny przy 9, mocny przy 12–14; w locie zostaje, choć kółka milkną.
     const rush = s.state === 'bail' ? 0 : clamp((v - 4.5) / 9.5); if (rush > 0) this.wind.use('wiatr'); this.wind.set(0.85 * rush ** 1.5, 0.8 + 0.5 * rush, 500 + 420 * v, 0.18);
     const g = s.state === 'grind' ? s.grind : null; if (g) this.edge.use(`${g.kind === 'slide' ? 'blat' : 'osie'}:${g.rail ? 'metal' : 'kamien'}`);

@@ -129,7 +129,7 @@ export class Odskok {
     const co = key === 'dodge' ? (L0 ? p.rest : p.clip) : ''; if (key === 'dodge' ? !co || FIXED.test(co) || /^sit/.test(co) : p.arrived && p.goal?.what === 'sit') return null;
     // Z pary przewraca się ta osoba, którą trafiła deska; dziecko zostaje na nogach. `kto` = strona: −1 lewa, 1 prawa, 0 = idzie sam.
     const C = Math.cos(p.ang), S = Math.sin(p.ang), kto = !p.gap ? 0 : p.role === 'kid' ? -1 : (hit.z - p.z) * C - (hit.x - p.x) * S < 0 ? -1 : 1, h = p.gap ? (kto * (p.wide ?? p.gap)) / 2 : 0, c = L0?.c ? { ...L0.c } : { x: p.x - S * h, y: p.y || 0, z: p.z + C * h, ang: p.ang }, old = !!p.old, tall = p.gap && kto > 0 === (p.prawa ?? true) ? p.wzrost2 ?? 1 : p.wzrost ?? p.tall ?? 1;
-    const L = { stage: 'pad', t: 0, c, kto, pad: null, name: '', kind: 'pad', d: 0, back: false, miss: 0, act: null, acts: this.zlosc(s, old, u), zly: (old ? 5.5 : 4.4) + 2 * u, obraca: false, droga: 0, v: 0, skret: 0, T: { ...hit }, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang, home: key === 'dodge' || !!kto, hx: L0?.hx ?? (kto ? c.x : L0?.x0 ?? p.x), hz: L0?.hz ?? (kto ? c.z : L0?.z0 ?? p.z), ha: L0?.ha ?? L0?.ang0 ?? p.ang }; p[key] = L; this.stat.padli = (this.stat.padli ?? 0) + 1;
+    const L = { stage: 'pad', t: 0, c, kto, pad: null, name: '', kind: 'pad', d: 0, back: false, miss: 0, act: null, acts: this.zlosc(s, old, (old ? 5.5 : 4.8) + 2 * u), zly: (old ? 5.5 : 4.8) + 2 * u, obraca: false, droga: 0, v: 0, skret: 0, T: { ...hit }, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang, home: key === 'dodge' || !!kto, hx: L0?.hx ?? (kto ? c.x : L0?.x0 ?? p.x), hz: L0?.hz ?? (kto ? c.z : L0?.z0 ?? p.z), ha: L0?.ha ?? L0?.ang0 ?? p.ang }; p[key] = L; this.stat.padli = (this.stat.padli ?? 0) + 1;
     if (STOJA.has(p.role)) L.stage = 'zly'; else {
       const { v, ux, uz } = hit, own = (p.v || 0) * 0.7, bok = u < 0.5 ? -1 : 1, deep = (p.y || 0) < -1, W = this.W;
       L.pad = new Upadek(this.swiat, { x: c.x, y: c.y, z: c.z, ang: c.ang }, tall, { idzie: (p.v || 0) > 0.4, stary: old, lezy: 0.35 + 0.8 * u + (old ? 0.6 : 0) + 0.06 * v, tempo: old ? 0.95 : 1.15, seed: s, wolno: (x, z) => deep || !W.wet(x, z, 0.24), ku: () => this.at })
@@ -139,12 +139,17 @@ export class Odskok {
     this.hold(p, key); return L;
   }
   // Gesty złości, jeden po drugim: [klip, początek, koniec] w sekundach od wstania.
-  zlosc(s, old, u) { const a = pick(old ? ['fist', 'temple', 'shoo'] : ['fist', 'shout', 'temple', 'shoo'], u), b = pick(old ? ['shoo', 'fist'] : ['zKlotnia3', 'zKlotnia1', 'zKlotnia4'], hash(s, 72 + Math.floor(this.t))); return [[a, 0.35, 2], [b, 2.1, old ? 4.6 : 4.2]]; }
+  zlosc(s, old, ile) {
+    const i = Math.floor(hash(s, 72 + Math.floor(this.t)) * 4), G = old ? [['mowaPalecZly', 1.9], ['fist', 1.7], ['temple', 1.4], ['shoo', 1.5]] : [['mowaReceZly', 2.8], ['mowaPalecZly', 2.1], ['shout', 2.2], ['temple', 1.3]], out = [];
+    for (let k = 0, t = 0.25; t < ile - 0.7; k++) { const [n, d] = G[(i + k) % 4], e = Math.min(ile - 0.2, t + d); out.push([n, t, e]); t = e; } return out;
+  }
   lezy(p, key, L, dt) {
     const c = L.c, P = this.at, solo = !L.kto; L.t += dt; L.v = L.skret = 0; const obrot = (ku, tempo) => { const w = wrap(ku - c.ang), v = clamp(w * 5, -tempo, tempo) * dt; c.ang += Math.abs(v) > Math.abs(w) ? w : v; L.skret = v / Math.max(dt, 1e-3); return w; };
     if (L.stage === 'pad') { const U = L.pad; U.step(dt); c.x = U.x; c.y = U.y; c.z = U.z; if (U.etap === 'koniec') { c.ang = U.root.ang; L.stage = 'zly'; L.t = 0; } }
     else if (L.stage === 'zly') {
       const w = wrap(Math.atan2(P.z - c.z, P.x - c.x) - c.ang), far = Math.hypot(P.x - c.x, P.z - c.z) > 40; if (!far && Math.abs(w) > (L.obraca ? 0.12 : 0.85) && L.t < L.zly - 0.8) { L.obraca = true; obrot(c.ang + w, 3.2); } else L.obraca = false;
+      // Podchodzi do gracza na odległość rozmowy, ale najwyżej 2,5 m i nigdy na jezdnię ani w ścianę.
+      const d = Math.hypot(P.x - c.x, P.z - c.z); if (d > 1.45 && d < 9 && Math.abs(w) < 0.6 && L.t > 0.3 && L.droga < 2.5 && Math.abs((P.y || 0) - c.y) < 0.5) { const v = Math.min(1.25, (L.t - 0.3) * 3, (d - 1.35) * 3), x = c.x + Math.cos(c.ang) * v * dt, z = c.z + Math.sin(c.ang) * v * dt; if (((p.y || 0) < -1 || !this.W.wet(x, z, 0.3)) && !this.swiat.hits(x, z, c.y, 0.3, 1.6)) { c.x = x; c.z = z; L.droga += v * dt; L.v = v; } }
       if (L.t > L.zly) { if (L.home) { L.stage = 'wraca'; L.t = 0; } else { p.ang = c.ang; p.scared = this.t + 1; p[key] = null; return false; } }
     } else { // z powrotem na swoje miejsce albo do osoby, z którą szedł
       const dx = L.hx - c.x, dz = L.hz - c.z, d = Math.hypot(dx, dz), gone = Math.abs(c.x - P.x) + Math.abs(c.z - P.z) > 150;

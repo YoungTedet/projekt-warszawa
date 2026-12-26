@@ -772,5 +772,12 @@
    "kaluza-krok-2.mp3",
    "kaluza-krok-3.mp3"
   ]
+ },
+ "terkot": {
+  "list": [
+   "terkot.mp3"
+  ],
+  "dl": 3.0,
+  "v": 4
  }
 }

@@ -717,6 +717,14 @@
     "Boulder jazda"
    ]
   },
+  "terkot": {
+   "co": "Deska: terkot na płytkach dla niewidomych (złożony z klekotu deski i toczenia po betonie, scripts/terkot.py)",
+   "z": [
+    "Antwerpia skatepark",
+    "Marsylia",
+    "USC drewno"
+   ]
+  },
   "metro:jazda": {
    "co": "Metro: jazda",
    "z": [
