@@ -82,3 +82,7 @@ Licencja z pliku w paczce: wolno używać prywatnie i komercyjnie, bez podawania
 40 gestów (`g…`, rodzaj `gest` w `scripts/ruch-spis.txt`): liczy się góra ciała, ruch zaczyna się i kończy z opuszczonymi rękami. Pole `reka` w `nagrania-spis.js` mówi, która ręka się rusza (`P`, `L`, `PL`).
 35 wycięto z nagrań już opisanych wyżej (Rohr, CMU, Rocketbox, 100STYLE). Dla pięciu nie znalazłem otwartego nagrania w pobranych paczkach, więc ręce prowadzi `scripts/ruch-sceny.mjs`: zegarek, okulary, kaszel w łokieć, szelki plecaka, torba.
 11 chodów z rzeczami (`w…`) bierze nogi, miednicę i tułów z chodów CMU (`k…`), a ręce prowadzi przedmiot, w tych samych miejscach co w `clips.js`.
+
+## Życie miasta: osobny plik `zycie.bin`
+
+Klipy `z…` (`scripts/ruch-spis.txt`) robi `node scripts/ruch.mjs zycie`: klatki w `public/ruchy/zycie.bin`, opis w `src/people/zycie-spis.js` (`ZYCIE`, `WIERSZE_ZYCIE`), zapis i pola jak w `klipy.bin`, wiersze liczone od zera. `src` to nagranie: `rohr/…` = paczki Andersona Rohra, numer `07_01` = CMU, `100style/…` = 100STYLE; licencje opisane wyżej. Opcja `lok` wygładza kierunek łokcia przy prawie prostej ręce (`elbows()`), `luz` rozszerza granice szukania pętli. Każdy klip obejrzany na postaciach z setki; odrzucone są w spisie z powodem.
