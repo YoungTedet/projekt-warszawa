@@ -1,0 +1,522 @@
+{
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 3,
+   "plik": "03.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 4,
+   "plik": "04.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 5,
+   "plik": "05.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 6,
+   "plik": "06.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 7,
+   "plik": "07.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 8,
+   "plik": "08.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 9,
+   "plik": "09.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 10,
+   "plik": "10.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 11,
+   "plik": "11.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 12,
+   "plik": "12.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 13,
+   "plik": "13.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 14,
+   "plik": "14.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 15,
+   "plik": "15.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 16,
+   "plik": "16.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 17,
+   "plik": "17.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  },
+  {
+   "sampler": 0,
+   "source": 4
+  },
+  {
+   "sampler": 0,
+   "source": 5
+  },
+  {
+   "sampler": 0,
+   "source": 6
+  },
+  {
+   "sampler": 0,
+   "source": 7
+  },
+  {
+   "sampler": 0,
+   "source": 8
+  },
+  {
+   "sampler": 0,
+   "source": 9
+  },
+  {
+   "sampler": 0,
+   "source": 10
+  },
+  {
+   "sampler": 0,
+   "source": 11
+  },
+  {
+   "sampler": 0,
+   "source": 12
+  },
+  {
+   "sampler": 0,
+   "source": 13
+  },
+  {
+   "sampler": 0,
+   "source": 14
+  },
+  {
+   "sampler": 0,
+   "source": 15
+  },
+  {
+   "sampler": 0,
+   "source": 16
+  },
+  {
+   "sampler": 0,
+   "source": 17
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 1.0,
+     "clearcoatRoughnessFactor": 0.0
+    }
+   },
+   "name": "BMW_E30_M3_PAINT",
+   "occlusionTexture": {
+    "index": 0,
+    "strength": 0.4769640529666219
+   },
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.4788319434779161,
+     0.010355356770772154,
+     0.010355356770772154,
+     1.0
+    ],
+    "metallicRoughnessTexture": {
+     "index": 0
+    },
+    "roughnessFactor": 0.5
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "BMW_E30_M3_PLASTIC",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.006598275912249235,
+     0.006598275912249235,
+     0.006598275912249235,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.26917773286235097
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "BMW_E30_M3_CHROME",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.285027,
+     0.285027,
+     0.285027,
+     1.0
+    ],
+    "roughnessFactor": 0.1621362952328781
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "BMW_E30_M3_WINDOWS",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     0.6343779318334939
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "BMW_E30_M3_BLACKOUT",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "BMW_E30_M3_SIDE_MIRROR",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "roughnessFactor": 0.206093
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emissiveTexture": {
+    "index": 1
+   },
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 10.0
+    }
+   },
+   "name": "BMW_E30_M3_TAILLIGHT_REFLECTOR",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.2,
+     0.2,
+     0.2,
+     1.0
+    ],
+    "roughnessFactor": 0.08
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "BMW_E30_M3_HEADLIGHT_REFLECTOR",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.6831716576944958,
+     0.6831716576944958,
+     0.6831716576944958,
+     1.0
+    ],
+    "roughnessFactor": 0.2125087364702771
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "BMW_E30_M3_EMBLEMS",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 2
+    },
+    "metallicRoughnessTexture": {
+     "index": 3
+    },
+    "roughnessFactor": 0.14954318492352833
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 1.0,
+     "clearcoatRoughnessFactor": 0.0
+    },
+    "KHR_materials_transmission": {
+     "transmissionFactor": 0.9574982527059446
+    }
+   },
+   "name": "BMW_E30_M3_LENS",
+   "normalTexture": {
+    "index": 5
+   },
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     0.25
+    ],
+    "baseColorTexture": {
+     "index": 4
+    },
+    "roughnessFactor": 0.14324662976885347
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 1.0,
+     "clearcoatNormalTexture": {
+      "index": 8
+     },
+     "clearcoatRoughnessFactor": 0.36992261533714904
+    }
+   },
+   "name": "BMW_E30_M3_RIM",
+   "normalTexture": {
+    "index": 8
+   },
+   "occlusionTexture": {
+    "index": 7
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 6
+    },
+    "metallicRoughnessTexture": {
+     "index": 7
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "BMW_E30_M3_TIRE",
+   "normalTexture": {
+    "index": 11
+   },
+   "occlusionTexture": {
+    "index": 10
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 9
+    },
+    "metallicFactor": 0.0,
+    "metallicRoughnessTexture": {
+     "index": 10
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Brake_Disc",
+   "normalTexture": {
+    "index": 14
+   },
+   "occlusionTexture": {
+    "index": 13
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 12
+    },
+    "metallicRoughnessTexture": {
+     "index": 13
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_clearcoat": {
+     "clearcoatFactor": 1.0,
+     "clearcoatNormalTexture": {
+      "index": 17
+     },
+     "clearcoatRoughnessFactor": 0.12435696430482883
+    }
+   },
+   "name": "Brembo_Calipers",
+   "normalTexture": {
+    "index": 17
+   },
+   "occlusionTexture": {
+    "index": 16
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 15
+    },
+    "metallicRoughnessTexture": {
+     "index": 16
+    }
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "name": "Logo_Plane",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.5
+   }
+  }
+ ]
+}
