@@ -11,7 +11,7 @@
     {
      "id": "501",
      "tytul": "Zakupy",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "No cześć, kochanie. Słuchaj, jestem pod Bożenką, co mam kupić?"
      },
@@ -68,7 +68,7 @@
     {
      "id": "502",
      "tytul": "Nowe BWM",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Halo, Asia? Możesz rozmawiać? Słuchaj, widziałaś to BWM, co ci wysłałem?"
      },
@@ -125,7 +125,7 @@
     {
      "id": "503",
      "tytul": "Zebranie w szkole",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Halo? No wyszedłem właśnie z tego zebrania. Trzymasz się czegoś?"
      },
@@ -182,7 +182,7 @@
     {
      "id": "504",
      "tytul": "Mama na weekend",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "No hej. Dzwoniła twoja mama. Tak, do mnie. Nie wiem czemu do mnie."
      },
@@ -239,7 +239,7 @@
     {
      "id": "505",
      "tytul": "Wakacje",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Asia, jesteś przy komputerze? Bo musimy dzisiaj zdecydować z tymi wakacjami."
      },
@@ -296,7 +296,7 @@
     {
      "id": "506",
      "tytul": "Remont łazienki",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "No cześć. Byłem w mieszkaniu, widziałem łazienkę. Spokojnie. Najpierw mnie wysłuchaj."
      },
@@ -362,7 +362,7 @@
     {
      "id": "507",
      "tytul": "Poznałem dziewczynę",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Stary. Stary, odbierz szybciej następnym razem. Słuchaj, poznałem dziewczynę."
      },
@@ -420,7 +420,7 @@
     {
      "id": "508",
      "tytul": "Pokój do wynajęcia",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Siema, Bartek. Byłem oglądać ten pokój. Ten na Woli."
      },
@@ -474,7 +474,7 @@
     {
      "id": "509",
      "tytul": "Siłownia",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "No siema. Nie mogę podnieść telefonu do ucha, wiesz? Byłem na siłowni."
      },
@@ -527,7 +527,7 @@
     {
      "id": "510",
      "tytul": "Rzucam robotę",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Bartek, siedzisz? Zrobiłem to. Rzuciłem robotę."
      },
@@ -581,7 +581,7 @@
     {
      "id": "511",
      "tytul": "Bilety na koncert",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Ej, słuchaj, mam problem. Pamiętasz te bilety na koncert? Na sobotę?"
      },
@@ -638,7 +638,7 @@
     {
      "id": "512",
      "tytul": "Butelki na kaucję",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Siema. Słuchaj, ile ty masz pustych butelek w domu?"
      },
@@ -700,7 +700,7 @@
     {
      "id": "513",
      "tytul": "Randka z wczoraj",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Madzia? No jestem, jestem. Dobra, opowiadam ci tę randkę."
      },
@@ -757,7 +757,7 @@
     {
      "id": "514",
      "tytul": "Szefowa",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Hej. Masz minutę? Bo ja muszę komuś powiedzieć, co ta kobieta dzisiaj zrobiła."
      },
@@ -815,7 +815,7 @@
     {
      "id": "515",
      "tytul": "Sukienka na wesele",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Magda, ratuj. Wesele jest w sobotę, a ja mam sukienkę, która się nie zapina."
      },
@@ -872,7 +872,7 @@
     {
      "id": "516",
      "tytul": "Kot u weterynarza",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Hej, no wychodzimy właśnie od weterynarza. Tak, z Prezesem."
      },
@@ -925,7 +925,7 @@
     {
      "id": "517",
      "tytul": "Weekend nad morzem",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "No cześć. Słuchaj, mam pomysł. Jedziemy w piątek nad morze."
      },
@@ -982,7 +982,7 @@
     {
      "id": "518",
      "tytul": "Były napisał",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Magda. Nie krzycz. Obiecaj, że nie będziesz krzyczeć. Łukasz napisał."
      },
@@ -1048,7 +1048,7 @@
     {
      "id": "519",
      "tytul": "Termin do kardiologa",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Krysiu? Dodzwoniłam się. Nie do ciebie, do przychodni się dodzwoniłam."
      },
@@ -1101,7 +1101,7 @@
     {
      "id": "520",
      "tytul": "Wnuczek na obiedzie",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Krysiu, to ja. Słuchaj, Antoś był wczoraj na obiedzie."
      },
@@ -1154,7 +1154,7 @@
     {
      "id": "521",
      "tytul": "Sernik nie wyszedł",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Krysia, ty mi powiedz, ile się daje jajek do tego sernika mamy."
      },
@@ -1207,7 +1207,7 @@
     {
      "id": "522",
      "tytul": "Działka",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Halo, Krysiu? No jestem, jestem, z działki jadę. Ty wiesz, ile ja mam cukinii?"
      },
@@ -1260,7 +1260,7 @@
     {
      "id": "523",
      "tytul": "Telefon od „policjanta”",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Krysiu, siedzisz? Dzwonił do mnie policjant. Nie policjant, oszust."
      },
@@ -1317,7 +1317,7 @@
     {
      "id": "524",
      "tytul": "Sąsiadka spod czwórki",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Krysiu, ja tylko na chwilkę. Ta spod czwórki znowu to zrobiła."
      },
@@ -1374,7 +1374,7 @@
     {
      "id": "525",
      "tytul": "Sanatorium",
-     "stan": "propozycja",
+     "stan": "gotowe",
      "start": {
       "tekst": "Krysiu, przyszło! Sanatorium przyszło! Ciechocinek, trzy tygodnie."
      },
