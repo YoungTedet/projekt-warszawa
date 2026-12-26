@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { readGlb, clean, weld, simplify, joined, islands, tris } from '../auta/narzedzia.mjs';
+import { readGlb, clean, weld, simplify, joined, islands, pack, tris } from '../auta/narzedzia.mjs';
 const R = process.argv[2], FRAME = [0.045, 0.048, 0.052], ROOF = [0.032, 0.035, 0.038], WOOD = [0.40, 0.255, 0.14];
 
 const paint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
@@ -50,7 +50,30 @@ function lamp() {
 function wheelie() { const l = parts0('garbage_bin.glb'), pick = (r) => weld(clean(l.find((m) => r.test(m.name)).g)), all = [[/Body/, 1, [0.03, 0.032, 0.034]], [/Cap/, 0.45, [0.045, 0.047, 0.05]], [/Wheels/, 0.3, [0.02, 0.02, 0.021]]]; const move = (g) => g.translate(6.21, 0, 0.495); return [600, 1100].map((n) => mergeGeometries(all.map(([r, k, c]) => paint(few(move(pick(r)), Math.round((n * k) / 1.75), 0.012), c)))); }
 function works(name, box, goals, turn = 0) { const I = images('barrier__traffic_cone_pack.glb'), m = parts0('barrier__traffic_cone_pack.glb').find((q) => q.name === name), g = weld(clean(m.g, true)); g.rotateY(turn); fit(g, box); return goals.map((n) => sampled(few(g.clone(), n, 0.004), I[m.mat], (r, g, b) => (b > r * 1.3 ? [0.42, 0.03, 0.02] : [r, g, b]))); } // zapora w Polsce jest czerwono-biała z obu stron
 
-const S = shelter(), two = ([a, b]) => [null, a, b], MODELS = { shelter: [null, S, S], hydrant: two(hydrant()), cabinet: two(cabinet()), parklamp: two(lamp()), wheelie: two(wheelie()), barrier: two(works('Object_19', [-0.6, 0.6, 0, 1.13, -0.28, 0.28], [500, 1032], 0.63)) };
+// Rower: jeden z trzech w paczce, 131 osobnych części. Stoi pochylony o 10° i przodem w −x, więc go prostujemy i obracamy. Biel bierze barwę z instancji.
+// Opony, szprychy i łańcuch to nasze proste bryły w miejscu oryginalnych, bo tam siedziała połowa z 72 tysięcy trójkątów.
+function bike() {
+  const L = islands(weld(clean(parts0('bicycle_collection_free.glb').find((m) => m.name === 'Object_10').g), 0.5)).map((g) => [tris(g), g]).sort((a, b) => b[0] - a[0]).map((q) => q[1]);
+  const T = [0.02, 0.02, 0.022], ST = [0.42, 0.42, 0.43], W = [1, 1, 1], put = (g) => g.translate(-46.6, 0, 17.58).rotateX(0.1734).rotateY(Math.PI).scale(0.1, 0.1, 0.1).translate(0, 0.325, 0);
+  const use = [[[0, 1, 4, 9, 12, 13, 63, 70, 71], W, 1], [[8], [0.05, 0.03, 0.02], 1], [[7], ST, 1], [[60, 61, 62, 69], ST, 0.5], [[66, 67, 68], ST, 0.4]];
+  const rod = (x0, y0, x1, y1, r, z, c, n = 3) => paint(clean(new THREE.CylinderGeometry(r, r, Math.hypot(x1 - x0, y1 - y0), n, 1, true).rotateZ(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2).translate((x0 + x1) / 2, (y0 + y1) / 2, z)), c);
+  return [[0.012, 60, 18, 10], [0.006, 130, 28, 16]].map(([err, n, seg, spokes]) => mergeGeometries([
+    ...use.flatMap(([l, c, k]) => l.map((i) => paint(few(put(L[i].clone()), Math.max(24, Math.round(n * k)), err), c))),
+    ...[0.56, -0.56].flatMap((x) => [paint(clean(new THREE.TorusGeometry(0.305, 0.02, 5, seg).translate(x, 0.325, 0)), T), paint(clean(new THREE.CylinderGeometry(0.285, 0.285, 0.022, seg, 1, true).translate(0, 0, 0).rotateX(Math.PI / 2).translate(x, 0.325, 0)), ST), paint(clean(new THREE.CylinderGeometry(0.022, 0.022, 0.08, 8).rotateX(Math.PI / 2).translate(x, 0.325, 0)), ST),
+      ...Array.from({ length: spokes }, (_, i) => { const a = (i / spokes) * Math.PI * 2 + 0.2, s = i % 2 ? 0.012 : -0.012; return rod(x, 0.325, x + Math.cos(a) * 0.29, 0.325 + Math.sin(a) * 0.29, 0.0025, s, ST); })]),
+    rod(-0.58, 0.36, -0.08, 0.345, 0.006, 0.035, T), rod(-0.58, 0.29, -0.08, 0.2, 0.006, 0.035, T)]));
+}
+// Hulajnoga: przód w pliku w −x; turkusowe części stają się białe i biorą barwę wypożyczalni.
+function scooter() { 
+  const I = images('electric_scooter_low-poly_game-ready.glb').lambert1, isTeal = (r, g) => g > r * 1.4 && g > 0.08;
+  const teal = (g) => { const C = sampled(g.clone(), I).attributes.color, X = g.index.array, A = [], B = []; for (let i = 0; i < X.length; i += 3) { const n = [0, 1, 2].filter((k) => isTeal(C.getX(X[i + k]), C.getY(X[i + k]))).length; (n > 1 ? A : B).push(X[i], X[i + 1], X[i + 2]); } return [A, B].filter((l) => l.length).map((l) => pack(g, l)); };
+  const L = parts0('electric_scooter_low-poly_game-ready.glb').flatMap((m) => teal(clean(m.g, true))).flatMap(islands).map((g) => { // jedna barwa na część (mediana z tekstury), bo szwy tekstury nie dają się upraszczać
+    const c = sampled(g.clone(), I).attributes.color, mid = [0, 1, 2].map((k) => Array.from({ length: c.count }, (_, i) => c.array[i * 3 + k]).sort((a, b) => a - b)[c.count >> 1]); return [weld(clean(g).rotateY(Math.PI).translate(-0.83, 0, 0).scale(0.184, 0.184, 0.184), 0.5), isTeal(...mid) ? [1, 1, 1] : mid]; }).filter(([g]) => size(g).getSize(new THREE.Vector3()).length() > 0.04 && g.boundingBox.min.y < 1.07);
+  const D = [0.02, 0.021, 0.023], bar = [[0.018, 0.4, 0, D], [0.024, 0.13, 0.19, D], [0.024, 0.13, -0.19, D]].map(([r, l, z, c]) => paint(clean(new THREE.CylinderGeometry(r, r, l, 8).rotateX(Math.PI / 2).translate(0.2, 1.135, z)), c)).concat(paint(clean(new THREE.BoxGeometry(0.09, 0.045, 0.075).rotateZ(-0.35).translate(0.205, 1.145, 0)), D), ...[-1, 1].map((s) => paint(clean(new THREE.CylinderGeometry(0.005, 0.005, 0.13, 5).rotateX(Math.PI / 2 + s * 0.18).translate(0.25, 1.125, s * 0.175)), D))); // drobiazgi kierownicy po uproszczeniu zostawiały kolce
+  return [[1100, 0.007], [1900, 0.004]].map(([n, err]) => { const all = L.reduce((a, [g]) => a + tris(g), 0); return mergeGeometries([...bar.map((g) => g.clone()), ...L.map(([g, c]) => paint(few(g.clone(), Math.max(20, Math.round((tris(g) / all) * n)), err), c))]); });
+}
+
+const S = shelter(), two = ([a, b]) => [null, a, b], MODELS = { shelter: [null, S, S], hydrant: two(hydrant()), cabinet: two(cabinet()), parklamp: two(lamp()), wheelie: two(wheelie()), bike: two(bike()), scooter: two(scooter()), barrier: two(works('Object_19', [-0.6, 0.6, 0, 1.13, -0.28, 0.28], [500, 1032], 0.63)) };
 
 const head = {}, parts = [], done = new Map(); let at = 0; const put = (a) => { const b = Buffer.from(a.buffer, a.byteOffset, a.byteLength), o = at, pad = (4 - (b.length % 4)) % 4; parts.push(b, Buffer.alloc(pad)); at += b.length + pad; return o; };
 for (const [name, l] of Object.entries(MODELS)) head[name] = l.map((g) => {

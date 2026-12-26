@@ -38,6 +38,8 @@ Dane robi `node scripts/modele/meble.mjs <folder z GLB>` → `public/modele/mebl
 | latarnia parkowa | [Spherical Street Lamp](https://sketchfab.com/3d-models/spherical-street-lamp-08e4ea61b1134cf0865926e06dc6ed59) | Alex.Latigun | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 17 888 trójkątów sam profil słupa (160 i 408), klosz nasz, wyższa |
 | kubeł 120 l | [Garbage Bin](https://sketchfab.com/3d-models/garbage-bin-9044ac8d545747e3959278fbe36fce8b) | Daniil Kulinich | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 85 632 trójkątów na 856 i 1196, bez znaku i numerów |
 | zapora drogowa | [Barrier & Traffic Cone Pack](https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a) | Sabri Ayeş | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jedna zapora z paczki, 678 i 1032 trójkąty, czerwono-biała |
+| rower przy stojaku i w wypożyczalni | [Bicycle Collection Free](https://sketchfab.com/3d-models/bicycle-collection-free-980b7f6ddcfb434cbd347d919ddbef06) | Nicholas-3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jeden rower z paczki, z 72 104 trójkątów na 2131 i 3396, opony, szprychy i łańcuch nasze |
+| zaparkowana hulajnoga | [Electric Scooter (Low-poly, game-ready)](https://sketchfab.com/3d-models/electric-scooter-low-poly-game-ready-e22bffc784b04a93acc83599fa7a81c0) | Delandi | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 16 469 trójkątów na 2204 i 3098, kierownica nasza, bez napisów, barwy zmyślonych wypożyczalni |
 
 Liczby trójkątów: wysoka i ultra. Nie weszły: światła drogowe (nasze mają układ i komory jak w Warszawie), pachołek (nasz prosty zachowuje biały pas), kubły Toter (amerykański kształt), bariery z napisem policji.
 
