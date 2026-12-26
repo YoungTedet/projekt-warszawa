@@ -27,7 +27,7 @@ export function buildM1() {
   for (const k of [-1, 1]) {
     const S = (a, b) => (k > 0 ? [a, b] : [-b, -a]);
     m.wallS(k * W, -E, E, B - 0.25, B, k, 0xc9c7c0, K.concrete); m.slab(-E, E, ...S(W - 0.4, W), B - 0.25, c.concrete, K.plain, 0, -1); m.wallS(k * (W - 0.4), -E, E, BED, B - 0.25, k, 0x35302b, K.concrete);
-    m.slab(-E, E, ...S(W - 0.4, ZW), BED, c.bed, K.bed);
+    m.slab(-E, E, ...S(W - 0.4, ZW), BED, c.bed, K.bed, T);
     for (const d of [-0.72, 0.72]) { m.box(-E, E, k * T + d - 0.035, k * T + d + 0.035, BED + 0.12, R, c.rail, K.steel); m.box(-E, E, k * T + d - 0.17, k * T + d + 0.17, BED, BED + 0.12, 0x352c26, K.ribs, 1); }
     m.box(-E, E, ...S(ZW - 0.42, ZW - 0.2), R + 0.1, R + 0.42, c.orange, K.plain, 0, { bottom: true }); for (let s = -E + 1; s < E; s += 5) m.box(s - 0.05, s + 0.05, ...S(ZW - 0.36, ZW - 0.26), BED, R + 0.1, c.black);
     const wall = (y0, y1, col, kind = K.plain, z = 0) => m.wallS(k * ZW, -E, E, y0, y1, -k, col, kind, z);

@@ -28,6 +28,10 @@ Pliki w `public/tex/` pochodzą z Poly Haven na licencji CC0 (<https://polyhaven
 | `beton-plyty.webp` | płyty betonowe bloków | <https://polyhaven.com/a/concrete_wall_004> | Dario Barresi, Charlotte Baglioni | 2,40 m |
 | `beton-plukany.webp` | beton płukany bloków | <https://ambientcg.com/a/Concrete049> | ambientCG | 1,40 m |
 | `plytki-biale.webp` | białe płytki na parterach bloków | <https://polyhaven.com/a/long_white_tiles> | Jenelle van Heerden, Sergej Majboroda | 1,27 m |
+| `lastryko.webp` | posadzki stacji metra (płyty 60 cm) | <https://ambientcg.com/a/Tiles040> | ambientCG | 4,80 m |
+| `beton-zacieki.webp` | beton ze śladami w stacjach metra | <https://ambientcg.com/a/Concrete034> | ambientCG | 1,10 m |
+| `stal.webp` | szczotkowana stal w stacjach metra | <https://ambientcg.com/a/Metal009> | ambientCG | 1,00 m |
+| `tluczen.webp` | podtorze w stacjach metra | <https://ambientcg.com/a/Gravel043> | ambientCG | 1,60 m |
 
 ## Format
 
@@ -36,6 +40,10 @@ Każdy plik to szary obraz 1024 × 4096, złożony z czterech kwadratów jeden p
 ## Materiały ścian z odcieniem
 
 Dziesięć warstw od `cegla-czerwona` do `plytki-biale` robi `scripts/tekstury/sciany.py` ze zdjęć CC0 w rozmiarze 1K: `python3 -I scripts/tekstury/sciany.py <folder ze zdjęciami>`. Czwarty kanał jest tu położeniem barwy między dwoma skrajnymi odcieniami materiału, a same odcienie (względem średniej) skrypt zapisuje w `src/world/sciany-barwy.js`. Dzięki temu cegła prześwituje spod tynku swoim kolorem, a tynk zachowuje kolor budynku. Nakłada je `texSkin()` w `facade.js`; który materiał dostanie ściana, zależy od epoki, strony domu i ziarna budynku.
+
+## Materiały stacji metra
+
+Cztery warstwy od `lastryko` do `tluczen` robi `scripts/tekstury/metro.py` ze zdjęć CC0 z ambientCG w rozmiarze 1K, pobranych 26.12.2026. Czwarty kanał to chropowatość.
 
 ## Drzwi z modeli
 
