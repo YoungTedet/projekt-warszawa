@@ -401,6 +401,48 @@
    "a": "USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial)",
    "l": "CC0",
    "u": "https://archive.org/details/Red_Library_Animals_Dogs"
+  },
+  "Restauracja": {
+   "t": "Restaurant 2 (ID 3376)",
+   "a": "Joseph SARDIN, BigSoundBank.com",
+   "l": "CC0",
+   "u": "https://bigsoundbank.com"
+  },
+  "Kawiarnia Capucins": {
+   "t": "Coffee shop at the capucins (ID 2561)",
+   "a": "Joseph SARDIN, BigSoundBank.com",
+   "l": "CC0",
+   "u": "https://bigsoundbank.com"
+  },
+  "Deptak": {
+   "t": "Pedestrian place (ID 0526)",
+   "a": "Joseph SARDIN, BigSoundBank.com",
+   "l": "CC0",
+   "u": "https://bigsoundbank.com"
+  },
+  "Skrzyżowanie w Paryżu": {
+   "t": "Parisian crossing 2 (ID 3031)",
+   "a": "Joseph SARDIN, BigSoundBank.com",
+   "l": "CC0",
+   "u": "https://bigsoundbank.com"
+  },
+  "Mały skatepark": {
+   "t": "Parisian skate park ambience 2 (ID 3544)",
+   "a": "Joseph SARDIN, BigSoundBank.com",
+   "l": "CC0",
+   "u": "https://bigsoundbank.com"
+  },
+  "Dwa motocykle": {
+   "t": "2 motorcycle passing (ID 0906)",
+   "a": "Joseph SARDIN, BigSoundBank.com",
+   "l": "CC0",
+   "u": "https://bigsoundbank.com"
+  },
+  "Śmieciarka": {
+   "t": "Garbage truck 2 (ID 3578)",
+   "a": "Joseph SARDIN, BigSoundBank.com",
+   "l": "CC0",
+   "u": "https://bigsoundbank.com"
   }
  },
  "dzwieki": {
@@ -888,7 +930,8 @@
    "co": "Motocykl na sąsiedniej ulicy",
    "z": [
     "USC, pojazdy",
-    "USC, motocykle"
+    "USC, motocykle",
+    "Dwa motocykle"
    ]
   },
   "skuter": {
@@ -944,6 +987,42 @@
    "z": [
     "Krakowskie Przedmieście"
    ]
+  },
+  "restauracja": {
+   "co": "Tło ogródków i restauracji",
+   "z": [
+    "Restauracja"
+   ]
+  },
+  "kawiarnia": {
+   "co": "Tło ogródków i kawiarni",
+   "z": [
+    "Kawiarnia Capucins"
+   ]
+  },
+  "deptak": {
+   "co": "Tłum na ruchliwym chodniku",
+   "z": [
+    "Deptak"
+   ]
+  },
+  "skrzyzowanie": {
+   "co": "Rondo i duże skrzyżowania ze światłami",
+   "z": [
+    "Skrzyżowanie w Paryżu"
+   ]
+  },
+  "skatepark": {
+   "co": "Skatepark przy Zagrodzie",
+   "z": [
+    "Mały skatepark"
+   ]
+  },
+  "smieciarka": {
+   "co": "Śmieciarka za rogiem",
+   "z": [
+    "Śmieciarka"
+   ]
   }
  },
  "wygenerowane": [
@@ -993,7 +1072,7 @@
   ]
  ],
  "odrzucone": [
-  "BigSoundBank: niejasny zapis o ponownym udostępnianiu.",
+  "BigSoundBank: strona nie pozwala na pobieranie przez AI. Siedem nagrań, które są w grze, Tadeusz pobrał sam; każdy plik ma w sobie zapis CC0.",
   "Zbiory Universal, Warner i Valentino na archive.org oznaczone jako „public domain”: wgrane przez osoby bez praw.",
   "Nagrania CC BY-SA (tramwaje z Wiednia, Melbourne, Sydney), NC i ND.",
   "Dźwięki przerobione z YouTube.",

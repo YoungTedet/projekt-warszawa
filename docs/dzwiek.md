@@ -74,6 +74,7 @@ Stan: próba do odsłuchu. W grze i w repozytorium nie ma żadnego takiego pliku
 
 ## Rozmowy i gwar
 
+- Ambienty z miejsc (`Street.tla()` i `truck()` w `street.js`): ogródki do 48 m (jeden z dwóch zapisów na ogródek), tłum od 8 osób w promieniu 38 m, duże skrzyżowanie według liczby świateł do 80 m, skatepark przy Zagrodzie do 100 m, śmieciarka co 4–10 minut w dzień. Pętle z rozmowami robi `crowd()` w `scripts/nagrania.py`: trzy warstwy z różnych chwil i filtr dolnoprzepustowy, żeby nie dało się rozróżnić obcych słów.
 - `mixer.talk` (0–1) ścisza szynę „miasto” o najwyżej 4 dB, gdy ktoś mówi blisko gracza.
 - Sztucznego gwaru nie ma: syntetyczne głosy brzmiały źle i nie wracają. Gwar powstaje z nagranych rozmów pociętych na kawałki, z których nie da się odczytać zdań.
 - `src/audio/gwar.js` liczy głośność gwaru z liczby ludzi w pobliżu. Nie jest podłączony, dopóki nie wybierzemy wariantów.
