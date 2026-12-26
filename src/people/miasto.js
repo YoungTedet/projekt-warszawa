@@ -9,7 +9,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { karta, Porcje, tablicaKTX2, wgrajSiatke } from '../world/porcje.js';
 import { wepnijPalce, palceSetki } from './palce.js';
 import { wepnijZycie, zywe, OKO_GLSL, OKO_KOLOR } from './zywe.js';
-import { OSOBY } from './obsada.js';
+import { OSOBY, GRACZ_WPIS } from './obsada.js';
 import { grubosc } from './grubosc.js';
 
 const CAP = 768, POLA = ['iA', 'iB', 'iFx', 'iTurn', 'iUp'], WIERSZY = 9, F = (v) => v.toFixed(4), KAT = 0.42; // rad: o tyle siatki mają odwiedzione ręce (pole `kat` w nagłówku plików, pilnuje go obsada-test), a nasz szkielet ma je opuszczone
@@ -129,7 +129,7 @@ export async function gracz(id, renderer = null, { base = `${import.meta.env?.BA
 }
 export class Osoba {
   constructor(id, g, U) {
-    this.id = id; this.U = U; this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); this.grip = [0, 0]; this.coat = luz(g); this.ubranie = grubosc(OSOBY.findIndex((o) => o.id === id)); this.a = { row: 0, d: 1, ang: 0, speed: 0, turn: 0, nod: 0, tall: OSOBY.find((o) => o.id === id).skala }; const e = (this.mesh = siatka(g, 1, { ...U, tBones: { value: this.tex }, uRows: { value: 1 }, uCols: { value: 1 } }));
+    this.id = id; this.U = U; this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); this.grip = [0, 0]; const kto = id === GRACZ_WPIS.id ? GRACZ_WPIS : OSOBY.find((o) => o.id === id); this.coat = luz(g); this.ubranie = kto.grubosc?.map((v) => v / 1000) ?? grubosc(OSOBY.indexOf(kto)); this.a = { row: 0, d: 1, ang: 0, speed: 0, turn: 0, nod: 0, tall: kto.skala }; const e = (this.mesh = siatka(g, 1, { ...U, tBones: { value: this.tex }, uRows: { value: 1 }, uCols: { value: 1 } }));
     e.iB.array.set([0.5, 0.5, 0, this.a.tall]); e._multiDrawCounts[0] = g.index.count; e._multiDrawCount = 1; e.name = `gracz ${id}`; this.touchPoints = punkty(g); const f = this; e.iFx = { array: new Float32Array(4), set needsUpdate(v) { const k = Math.floor(this.array[0] / 4); f.grip = k & 1 ? [1, 1] : k & 2 ? [0, 1] : [0, 0]; } }; this.update(0);
   }
   pose(P) { const j = solve(P, this.data); this.write(); return j; }
