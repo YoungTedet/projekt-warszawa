@@ -40,7 +40,7 @@ export const SLUCHA = [g('zgMowi10', G, 1.6), g('gTak', G, 1), g('gTak2', G, 1),
 const los = (l) => { let q = Math.random() * l.reduce((s, g) => s + (g.waga ?? 1), 0); for (const g of l) if ((q -= g.waga ?? 1) < 0) return g; return l[0]; };
 
 // Wolne ręce idącego: bez tej, która coś trzyma, prowadzi psa, wózek lub walizkę albo jest podana drugiej osobie.
-const ZAJETE = { sPocket: L | R, sBack: L | R, sFold: L | R, pCane: R, pLapW: L | R, pSelfW: R, pBagsW: L | R, push: L | R, leash: R, trolley: R, hands: R, handsL: L, kid: L | R, walkTalk: R, wTelefon: R, wWozek: L | R, wSmycz: R, wWalizka: R, wSiatki: L | R };
+const ZAJETE = { sPocket: L | R, sBack: L | R, sFold: L | R, pCane: R, pLapW: L | R, pSelfW: R, pBagsW: L | R, push: L | R, leash: R, trolley: R, hands: R, handsL: L, kid: L | R, walkTalk: R, wTelefon: R, wWozek: L | R, wSmycz: R, wWalizka: R, wSiatki: L | R, lean: L | R, lieBack: L | R, lieSide: L | R, lieRead: L | R }; // oparci na rękach i leżący mówią bez rąk
 export function wolne(a) {
   const k = a.who?.slots; let m = L | R; m &= ~(ZAJETE[a.clip] ?? 0); if (a.niesie) m &= ~NIESIE[a.niesie].stale; if (a.grip & 8) m &= ~R; if (a.grip & 4) m = 0;
   if (k) { if (k.has(SLOT.vegL) || k.has(SLOT.sack)) m &= ~L; if (k.has(SLOT.vegR) || k.has(SLOT.keys) || k.has(SLOT.tote) || k.has(SLOT.phone) || k.has(SLOT.cup) || k.has(SLOT.ice) || k.has(SLOT.glass) || k.has(SLOT.latte) || k.has(SLOT.mat) || k.has(SLOT.ballbag)) m &= ~R; } return m;

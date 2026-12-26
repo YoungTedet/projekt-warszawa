@@ -7,7 +7,9 @@ import tel from '../data/glosy/telefony.json' with { type: 'json' };
 
 const PL = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z' };
 export const slug = (s) => String(s).toLowerCase().replace(/[ąćęłńóśźż]/g, (c) => PL[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const STOPS = stops, SPEAKERS = zap.mowcy, TALKS = roz.rozmowy, SPOTS = roz.miejsca, REACTIONS = roz.reakcje, SHOUTS = roz.okrzyki ?? [], CALLERS = tel.osoby, BRIDGES = tel.mosty; // reakcje: chwila → [{ id, kto, plec, wiek: [od, do], teksty }]
+// Kwestia z `pomin` odpada (np. „Masz, weź szalik”, którego nikt nie ma), a pozostałe zachowują numery nagrań.
+const skroc = (r) => { if (r.kwestie.some((q) => q.pomin)) r.kwestie = r.kwestie.map((q, i) => ({ ...q, plik: q.plik ?? `rozmowa.${r.id}.${String(i + 1).padStart(2, '0')}` })).filter((q) => !q.pomin); return r; };
+export const STOPS = stops, SPEAKERS = zap.mowcy, TALKS = roz.rozmowy.map(skroc), SPOTS = roz.miejsca, REACTIONS = roz.reakcje, SHOUTS = roz.okrzyki ?? [], CALLERS = tel.osoby, BRIDGES = tel.mosty; // reakcje: chwila → [{ id, kto, plec, wiek: [od, do], teksty }]
 
 // Wszystkie kwestie pod nazwą pliku: { id, grupa, tekst, mowa, kto, plec, wiek, ton, jezyk, stan, pl }. mowa = zapis dla syntezatora.
 export const LINES = new Map();

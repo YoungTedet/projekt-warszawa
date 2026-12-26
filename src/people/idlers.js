@@ -1,7 +1,8 @@
 import { People, gaze } from './crowd.js';
 import { przydziel, zachowanie, wroc } from './zachowania.js';
 import { seatLift } from './siedziska.js';
-import { act } from './rozmowa.js';
+import { act, NA_ZIEMI } from './rozmowa.js';
+import { gestykuluj } from './gesty.js';
 import { person } from './wardrobe.js';
 import { CLIPS, rowOf } from './human.js';
 import { planScenes } from './scenes.js';
@@ -48,5 +49,5 @@ export class Idlers {
     let want = p.eye; if (p.at) { const b = Math.atan2(C.z - p.z, C.x - p.x) - p.ang, w = -Math.atan2(Math.sin(b), Math.cos(b)); if (Math.abs(w) < 1.3) want = w; else p.at = false; }
     gaze(p, want, p.eyeY, dt, 0.22);
   }
-  animate(dt, t, C) { this.patelnia?.begin(dt, t, C); this.grajkowie?.frame(dt, t, C); this.birds.night = worldUniforms.uNight.value > 0.5; if (this.dark !== this.birds.night) { this.dark = this.birds.night; for (const p of this.people) if (!p.talk) p.live = this.awake(p.spot); } for (const p of this.people) if (p.live) { if (p.dodge && p.dodge.stage !== 'wait') continue; if (p.spot.rola) { if (this.patelnia.on) this.patelnia.act(p, dt, t, C); continue; } if (p.talk || p.play) { if (!p.play && !wroc(p, dt, t, this.pool)) continue; const base = p.spot.clip; act(p, dt, t, null, { rest: base }); if (!p.talk && p.play.from === base && p.play.to === base) { p.play = null; p.clip = base; p.mix = 0; } continue; } if (!zachowanie(p, dt, t, this.pool)) p.rowA = rowOf(p.clip, t / (CLIPS[p.clip].dur * (0.9 + 0.2 * (p.shift % 1))) + p.shift); this.glance(p, dt, t, C); } this.patelnia?.end(dt, t); }
+  animate(dt, t, C) { this.patelnia?.begin(dt, t, C); this.grajkowie?.frame(dt, t, C); this.birds.night = worldUniforms.uNight.value > 0.5; if (this.dark !== this.birds.night) { this.dark = this.birds.night; for (const p of this.people) if (!p.talk) p.live = this.awake(p.spot); } for (const p of this.people) if (p.live) { if (p.dodge && p.dodge.stage !== 'wait') continue; if (p.spot.rola) { if (this.patelnia.on) this.patelnia.act(p, dt, t, C); continue; } if (p.talk || p.play) { if (!p.play && !wroc(p, dt, t, this.pool)) continue; const base = p.spot.clip; act(p, dt, t, null, { rest: base }); if (NA_ZIEMI.test(base)) { p.gait = 2; gestykuluj(p, dt, t, Math.hypot(p.x - C.x, p.z - C.z), { ruch: !!p.talk, mowi: !!p.talk?.says, slucha: !!p.talk && !p.talk.says }); } if (!p.talk && !p.play.daj && !p.gra && p.play.from === base && p.play.to === base) { p.play = null; p.clip = base; p.mix = 0; } continue; } if (!zachowanie(p, dt, t, this.pool)) p.rowA = rowOf(p.clip, t / (CLIPS[p.clip].dur * (0.9 + 0.2 * (p.shift % 1))) + p.shift); this.glance(p, dt, t, C); } this.patelnia?.end(dt, t); }
 }

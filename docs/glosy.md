@@ -3079,9 +3079,6 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.271.13` | Dostałam od niego kalendarzyk, Bartek. | Agata | 20 | piąty raz oblała prawo jazdy | 38 |
 | `rozmowa.271.14` | I kiedy następny? | Bartek | 21 | czeka z kanapką | 17 |
 | `rozmowa.271.15` | Siedemnastego. Pan Leszek mówi, że wtedy jest spokojniej. | Agata | 20 | piąty raz oblała prawo jazdy | 57 |
-| `rozmowa.271.16` | Masz, zjedz. | Bartek | 21 | czeka z kanapką | 12 |
-| `rozmowa.271.17` | Z czym? | Agata | 20 | piąty raz oblała prawo jazdy | 7 |
-| `rozmowa.271.18` | Z pasztetem. | Bartek | 21 | czeka z kanapką | 12 |
 | `rozmowa.271.19` | …Tramwaj jest dobry. Po co mi w ogóle samochód. | Agata | 20 | piąty raz oblała prawo jazdy | 47 |
 | `rozmowa.272.01` | Nie ruszaj się. | Kosma | 25 | zdejmuje brokat taśmą | 15 |
 | `rozmowa.272.02` | Która jest? | Bibi | 23 | wraca z imprezy, pracuje w urzędzie | 11 |
@@ -3344,8 +3341,6 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.287.15` | On zawsze chce wyjść, jak rozmawiamy. | Alicja | 28 | była dziewczyna, przywiozła kota | 37 |
 | `rozmowa.288.01` | Zimno ci? | Natalia | 23 | szuka pracy, nie wie, co dalej | 9 |
 | `rozmowa.288.02` | Nie. …Trochę. | Kamil | 24 | lubi naprawiać rzeczy | 13 |
-| `rozmowa.288.03` | Masz, weź szalik. | Natalia | 23 | szuka pracy, nie wie, co dalej | 17 |
-| `rozmowa.288.04` | Dzięki. | Kamil | 24 | lubi naprawiać rzeczy | 7 |
 | `rozmowa.288.05` | Dziwnie jest, co? Taka cisza tutaj. | Natalia | 23 | szuka pracy, nie wie, co dalej | 35 |
 | `rozmowa.288.06` | No. Zaraz będą myć ulice. Pamiętasz, jak na pierwszym roku wracaliśmy i nas ten samochód oblał? | Kamil | 24 | lubi naprawiać rzeczy | 95 |
 | `rozmowa.288.07` | Miałam zamszowe buty. | Natalia | 23 | szuka pracy, nie wie, co dalej | 21 |
@@ -4722,7 +4717,7 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.498.64` | Ale w spodniach mnie nagrasz. | Krzysztof | 49 | sąsiad z góry | 29 |
 | `rozmowa.498.65` | W spodniach nie zadziała. | Igor | 21 | syn Krzysztofa, właśnie zrobił prawo jazdy | 25 |
 
-Razem: 4229 plików, 120 183 znaków.
+Razem: 4224 plików, 120 128 znaków.
 
 ### telefon
 
@@ -5321,8 +5316,8 @@ Razem: 52 plików, 2563 znaków.
 | Metro | 10 | 678 |
 | Dworzec | 144 | 3523 |
 | Tramwaje i autobusy | 96 | 2356 |
-| Rozmowy i reakcje | 4255 | 121 115 |
+| Rozmowy i reakcje | 4250 | 121 060 |
 | W tym niezatwierdzone szkice | 250 | 6557 |
-| **Razem** | **5041** | **155 960** |
+| **Razem** | **5036** | **155 905** |
 
 <!-- spis: koniec -->

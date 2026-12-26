@@ -45,7 +45,7 @@ let spis = null; const klip = (CLIPS, w) => { // wiersz tekstury → [nazwa klip
   const [r, id, n, low] = spis[lo]; let k = w - 0.5 - r; if (low && k > n + 0.01) k -= low; return [id, cl(k / n, 0, 0.9999)];
 };
 // Co osoba trzyma w prawej dłoni, gdy sam ruch o tym nie mówi.
-const W_DLONI = [['phone', 'telefon'], ['cup', 'kubek'], ['glass', 'kubek'], ['latte', 'kubek'], ['can', 'kubek'], ['ice', 'kubek'], ['vegR', 'uchwyt'], ['ballbag', 'uchwyt'], ['trolley', 'uchwyt']], rzecz = (a) => { const k = a.who?.slots; if (!k) return null; for (const [s, poza] of W_DLONI) if (k.has(SLOT[s])) return POZY[poza]; return null; };
+const W_DLONI = [['phone', 'telefon'], ['cup', 'kubek'], ['glass', 'kubek'], ['latte', 'kubek'], ['can', 'kubek'], ['butelka', 'kubek'], ['paczek', 'kubek'], ['ice', 'kubek'], ['vegR', 'uchwyt'], ['ballbag', 'uchwyt'], ['trolley', 'uchwyt']], rzecz = (a) => { const k = a.who?.slots; if (!k) return null; for (const [s, poza] of W_DLONI) if (k.has(SLOT[s])) return POZY[poza]; return null; };
 export function palce(a, dt, { CLIPS, NIESIE, d = 0, t = 0, reka = null, wiersze = false }) {
   if (d > ZASIEG) { a.palce = null; return null; }
   const S = (a.palce ??= { v: Float32Array.of(...LUZ, ...LUZ), z: ((a.shift ?? a.row ?? 0) * 37.7) % 6.28, nowe: true }), C = CLIPS[a.clip], [idA, fA] = wiersze ? klip(CLIPS, a.rowA) : [a.clip, a.f ?? 0], z = zKlipu(idA, fA, wiersze ? 1 : C?.cykle ?? 1, CEL), chod = C?.stride > 0 && !a.sit, G = a.gest;

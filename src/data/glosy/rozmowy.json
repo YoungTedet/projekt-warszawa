@@ -45,13 +45,15 @@
    "bok": [
     0,
     -1.6
-   ]
+   ],
+   "strefa": "lawka"
   },
   "park-lawka": {
    "x": -71.11,
    "z": -192.48,
    "ang": 1.571,
-   "lawka": true
+   "lawka": true,
+   "strefa": "lawka"
   },
   "przystanek-bus": {
    "x": 472.7,
@@ -786,6 +788,10 @@
    "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Marcin",
@@ -1003,6 +1009,10 @@
    "kiedy": "rozmowa",
    "postawa": "siedzi",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Karolina",
@@ -1888,6 +1898,11 @@
    "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "metro",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Darek",
@@ -3154,6 +3169,14 @@
    "kiedy": "rozmowa",
    "postawa": "siedzi",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "can"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Seba",
@@ -3267,6 +3290,11 @@
    "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "stolik",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Natalia",
@@ -3381,6 +3409,10 @@
    "kiedy": "rozmowa",
    "noc": true,
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "metro"
+   ],
    "osoby": [
     {
      "kto": "Maks",
@@ -3486,7 +3518,6 @@
    "tytul": "Przy metrze Centrum: dziadek krzyczy, a ludzie odpowiadają",
    "stan": "gotowe",
    "gdzie": "metro-centrum",
-   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -3729,6 +3760,10 @@
    "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "metro"
+   ],
    "osoby": [
     {
      "kto": "Ewa",
@@ -3974,6 +4009,12 @@
    "kiedy": "rozmowa",
    "postawa": "siedzi",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Krystian",
@@ -4079,7 +4120,6 @@
    "tytul": "Przejście podziemne: pan Waldek zbiera na piwo",
    "stan": "gotowe",
    "gdzie": "przejscie",
-   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -4183,7 +4223,6 @@
    "tytul": "Pasaż przy metrze: były chłopak na horyzoncie",
    "stan": "gotowe",
    "gdzie": "metro-pasaz",
-   "wszedzie": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "osoby": [
@@ -4560,6 +4599,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Kuba",
@@ -4646,6 +4696,10 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Magda",
@@ -4735,6 +4789,10 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Mama",
@@ -4825,6 +4883,11 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Zbyszek",
@@ -4915,6 +4978,18 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Zuza",
@@ -5010,6 +5085,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Mirek",
@@ -5100,6 +5178,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Asia",
@@ -5190,6 +5279,12 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pani Hela",
@@ -5275,6 +5370,12 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Grzesiek",
@@ -5365,6 +5466,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "metro"
+   ],
    "osoby": [
     {
      "kto": "Damian",
@@ -5440,6 +5544,9 @@
    "kiedy": "rozmowa",
    "noc": true,
    "jezyk": "pl",
+   "strefy": [
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Łukasz",
@@ -5615,6 +5722,10 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Ona",
@@ -5689,6 +5800,11 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "stolik",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Ona",
@@ -5748,6 +5864,11 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwsza",
@@ -5811,6 +5932,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwszy",
@@ -5869,6 +6001,10 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Matka",
@@ -5936,6 +6072,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwsza",
@@ -5989,6 +6136,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "On",
@@ -6047,6 +6205,10 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Dziadek",
@@ -6105,6 +6267,10 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Dziecko",
@@ -6167,6 +6333,12 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Ania",
@@ -6232,6 +6404,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "On",
@@ -6295,6 +6478,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "On",
@@ -6353,6 +6547,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Ona",
@@ -6406,6 +6611,7 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "wiertarka",
    "osoby": [
     {
      "kto": "Ona",
@@ -6469,6 +6675,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Ona",
@@ -6526,6 +6743,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwsza",
@@ -6594,6 +6822,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwsza",
@@ -6652,6 +6890,18 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "1": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwsza",
@@ -6711,6 +6961,15 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "paczek"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Pierwsza",
@@ -6758,6 +7017,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwszy",
@@ -6811,6 +7081,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwszy",
@@ -6869,6 +7150,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Pierwszy",
@@ -6927,6 +7218,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "en",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Maya",
@@ -6999,6 +7301,13 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "en",
+   "strefy": [
+    "ulica",
+    "metro",
+    "przystanek",
+    "spacer",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Chris",
@@ -7064,6 +7373,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "en",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Grace",
@@ -7146,12 +7466,12 @@
    "id": "102",
    "tytul": "Kawiarnia: Mini Cooper",
    "stan": "gotowe",
-   "strefy": [
-    "stolik"
-   ],
    "ostra": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "stolik"
+   ],
    "osoby": [
     {
      "kto": "Maja",
@@ -7272,11 +7592,11 @@
    "id": "103",
    "tytul": "Pierwsza randka: pizza w Szwecji",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "On",
@@ -7440,6 +7760,12 @@
    "ostra": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Julka",
@@ -7589,6 +7915,12 @@
    "ostra": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Bartek",
@@ -7742,13 +8074,13 @@
    "id": "106",
    "tytul": "Peron metra: na urodziny Jarzyny",
    "stan": "gotowe",
-   "strefy": [
-    "metro"
-   ],
    "metro": true,
    "ostra": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "metro"
+   ],
    "osoby": [
     {
      "kto": "Sebastian",
@@ -7888,6 +8220,18 @@
    "metro": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "1": "butelka"
+   },
+   "podaje": [
+    9,
+    1,
+    0
+   ],
+   "strefy": [
+    "metro"
+   ],
+   "krag": 0.575,
    "osoby": [
     {
      "kto": "Paweł",
@@ -7983,13 +8327,13 @@
    "id": "108",
    "tytul": "Pod biurowcem: wczorajsza koszula",
    "stan": "gotowe",
+   "metro": true,
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "ulica",
     "biuro"
    ],
-   "metro": true,
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Tomek",
@@ -8079,6 +8423,9 @@
    "metro": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "metro"
+   ],
    "osoby": [
     {
      "kto": "Magda",
@@ -8168,6 +8515,9 @@
    "metro": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "metro"
+   ],
    "osoby": [
     {
      "kto": "Wojtek",
@@ -8370,6 +8720,7 @@
    "metro": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "ławka na peronie",
    "osoby": [
     {
      "kto": "Hubert",
@@ -8460,6 +8811,9 @@
    "ostra": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "metro"
+   ],
    "osoby": [
     {
      "kto": "On",
@@ -8570,13 +8924,22 @@
    "id": "120",
    "tytul": "Przystanek w nocy: resztka wina",
    "stan": "gotowe",
-   "strefy": [
-    "przystanek"
-   ],
    "metro": true,
    "noc": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "can"
+   },
+   "podaje": [
+    13,
+    0,
+    1
+   ],
+   "strefy": [
+    "przystanek"
+   ],
+   "krag": 0.575,
    "osoby": [
     {
      "kto": "Aga",
@@ -8671,6 +9034,9 @@
    "metro": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "metro"
+   ],
    "osoby": [
     {
      "kto": "Mama",
@@ -8768,6 +9134,18 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "1": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Antek",
@@ -8968,11 +9346,11 @@
    "id": "140",
    "tytul": "Kto ile płaci za domek",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Ada",
@@ -9066,6 +9444,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Dawid",
@@ -9437,11 +9826,11 @@
    "id": "202",
    "tytul": "Randka w ciemno na ekranie",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "przystanek"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Ona",
@@ -9548,11 +9937,11 @@
    "id": "203",
    "tytul": "Dwie „Lalki” (długa)",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Renata",
@@ -9894,11 +10283,11 @@
    "id": "205",
    "tytul": "Larpuje prezesa",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Szymon",
@@ -9980,11 +10369,11 @@
    "id": "206",
    "tytul": "Książunio tu jadł",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "kolejka"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Marta",
@@ -10103,6 +10492,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Konrad",
@@ -10211,6 +10611,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Artur",
@@ -10318,6 +10729,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Nikola",
@@ -10329,7 +10750,8 @@
      "kto": "Wiktoria",
      "plec": "k",
      "wiek": 21,
-     "ton": "ma potworka przy torebce"
+     "ton": "ma potworka przy torebce",
+     "ma": "tote"
     }
    ],
    "kwestie": [
@@ -10417,6 +10839,21 @@
    "ostra": true,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone",
+    "1": "phone",
+    "2": "phone",
+    "3": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Ola",
@@ -10568,6 +11005,16 @@
    "miesiac": 12,
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Mama",
@@ -10664,11 +11111,11 @@
    "id": "212",
    "tytul": "Szyny były złe",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "przystanek"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Pan",
@@ -10758,6 +11205,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Asia",
@@ -10845,6 +11303,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Bożena",
@@ -10959,6 +11427,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Leszek",
@@ -11057,6 +11536,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Tata",
@@ -11153,11 +11642,14 @@
    "id": "219",
    "tytul": "Muzyczny wiek: 61 lat",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "trzyma": {
+    "1": "phone"
+   },
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Ola",
@@ -11281,6 +11773,19 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone",
+    "1": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Zuza",
@@ -11401,11 +11906,11 @@
    "id": "221",
    "tytul": "„Ciach, ciach”",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "przystanek"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Filip",
@@ -11514,6 +12019,14 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Tata",
@@ -11641,6 +12154,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Wnuczka",
@@ -11761,11 +12285,18 @@
    "id": "224",
    "tytul": "Cały koncert w telefonie",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "1": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Michał",
@@ -11891,13 +12422,19 @@
    "id": "225",
    "tytul": "Pierwszy rząd",
    "stan": "gotowe",
-   "strefy": [
-    "stolik",
-    "ulica",
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Olek",
@@ -12021,6 +12558,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Iga",
@@ -12032,7 +12572,8 @@
      "kto": "Tomek",
      "plec": "m",
      "wiek": 29,
-     "ton": "były, założył playlistę"
+     "ton": "były, założył playlistę",
+     "ma": "sack"
     }
    ],
    "kwestie": [
@@ -12138,6 +12679,15 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "1": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Lena",
@@ -12386,12 +12936,9 @@
    "id": "229",
    "tytul": "„Kejpopowe pogromczynie”",
    "stan": "gotowe",
-   "strefy": [
-    "ulica",
-    "biuro"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "ruch ręki z tańca",
    "osoby": [
     {
      "kto": "Darek",
@@ -12502,11 +13049,11 @@
    "id": "230",
    "tytul": "Tylko przechodziłem obok telewizora",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Basia",
@@ -12607,11 +13154,11 @@
    "id": "231",
    "tytul": "Wiem, kto zabił",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "przystanek"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Aneta",
@@ -12727,11 +13274,11 @@
    "id": "232",
    "tytul": "Spoiler na cały tramwaj",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "przystanek"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Kinga",
@@ -12853,11 +13400,11 @@
    "id": "233",
    "tytul": "Obejrzałeś beze mnie",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "spacer"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Ewa",
@@ -12985,6 +13532,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Oliwia",
@@ -13085,11 +13643,18 @@
    "id": "235",
    "tytul": "Hasło od byłego",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Sandra",
@@ -13197,6 +13762,15 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "1": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Dorota",
@@ -13307,11 +13881,14 @@
    "id": "237",
    "tytul": "Duża cola",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "trzyma": {
+    "1": "cup"
+   },
    "strefy": [
     "ulica"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Szymon",
@@ -13418,11 +13995,14 @@
    "id": "238",
    "tytul": "Wcale się nie bałem",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "ulica",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Norbert",
@@ -13534,11 +14114,18 @@
    "id": "239",
    "tytul": "Najpierw trzydzieści siedem filmów",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "ulica",
+    "lawka",
+    "stolik",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Zosia",
@@ -13644,12 +14231,13 @@
    "id": "240",
    "tytul": "Znowu ta sama piekarnia",
    "stan": "gotowe",
-   "strefy": [
-    "przystanek",
-    "metro"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "metro",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Mateusz",
@@ -13883,12 +14471,14 @@
    "id": "241",
    "tytul": "Tydzień urlopu na „Szóstkę”",
    "stan": "gotowe",
-   "strefy": [
-    "ulica",
-    "biuro"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "lawka",
+    "stolik",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Robert",
@@ -13991,6 +14581,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Wiktor",
@@ -14104,11 +14705,9 @@
    "id": "243",
    "tytul": "Gdzie są te klatki",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "telewizory w witrynie",
    "osoby": [
     {
      "kto": "Bruno",
@@ -14209,11 +14808,14 @@
    "id": "244",
    "tytul": "Drabinka z basenu",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "trzyma": {
+    "1": "phone"
+   },
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Oskar",
@@ -14431,6 +15033,10 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Leon",
@@ -14536,11 +15142,18 @@
    "id": "247",
    "tytul": "Trzech bramkarzy",
    "stan": "gotowe",
-   "strefy": [
-    "przystanek"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Mikołaj",
@@ -14759,6 +15372,12 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "przystanek",
+    "spacer",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Miłosz",
@@ -14877,6 +15496,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Dziadek",
@@ -14990,6 +15612,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Mama",
@@ -15090,11 +15722,19 @@
    "id": "252",
    "tytul": "Płakał",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Eryk",
@@ -15206,11 +15846,13 @@
    "id": "253",
    "tytul": "Szczęka",
    "stan": "gotowe",
-   "strefy": [
-    "przystanek"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Tymek",
@@ -15312,11 +15954,15 @@
    "id": "254",
    "tytul": "Sześć siedem",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "przystanek",
+    "spacer",
+    "lawka",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Dziadek",
@@ -15412,12 +16058,17 @@
    "id": "255",
    "tytul": "Bliscy znajomi",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
    "strefy": [
+    "lawka",
+    "stolik",
     "ulica",
     "biuro"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Natalia",
@@ -15525,6 +16176,12 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Kajtek",
@@ -15631,11 +16288,14 @@
    "id": "257",
    "tytul": "Najpierw zdjęcie",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Roksana",
@@ -15880,6 +16540,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone",
+    "1": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Kasia",
@@ -15985,11 +16655,14 @@
    "id": "260",
    "tytul": "Czyja to ręka",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "trzyma": {
+    "1": "phone"
+   },
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Weronika",
@@ -16109,6 +16782,7 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "rower z sakwami",
    "osoby": [
     {
      "kto": "Hubert",
@@ -16209,11 +16883,15 @@
    "id": "262",
    "tytul": "Znikam z internetu",
    "stan": "gotowe",
-   "strefy": [
-    "stolik"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik"
+   ],
    "osoby": [
     {
      "kto": "Paulina",
@@ -16309,11 +16987,11 @@
    "id": "263",
    "tytul": "Rurki umarły",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "ulica"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Monika",
@@ -16421,6 +17099,7 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "flakon perfum",
    "osoby": [
     {
      "kto": "Igor",
@@ -16533,6 +17212,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Emilka",
@@ -16633,11 +17322,15 @@
    "id": "266",
    "tytul": "Influencer kontra hydraulik",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "ulica",
+    "stolik",
+    "biuro"
+   ],
    "osoby": [
     {
      "kto": "Rysiek",
@@ -16752,6 +17445,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Pan Stanisław",
@@ -16858,11 +17554,17 @@
    "id": "268",
    "tytul": "Oni byli idealni",
    "stan": "gotowe",
-   "strefy": [
-    "przystanek"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Wiola",
@@ -17068,11 +17770,15 @@
    "id": "270",
    "tytul": "Każdemu wyszło co innego",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Zuzka",
@@ -17190,11 +17896,11 @@
    "id": "271",
    "tytul": "Piąty raz",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "przystanek"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Agata",
@@ -17288,17 +17994,20 @@
     {
      "o": 1,
      "tekst": "Masz, zjedz.",
-     "pauza": 0.27
+     "pauza": 0.27,
+     "pomin": true
     },
     {
      "o": 0,
      "tekst": "Z czym?",
-     "pauza": 0.27
+     "pauza": 0.27,
+     "pomin": true
     },
     {
      "o": 1,
      "tekst": "Z pasztetem.",
-     "pauza": 0.37
+     "pauza": 0.37,
+     "pomin": true
     },
     {
      "o": 0,
@@ -17418,6 +18127,12 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "ulica",
+    "stolik"
+   ],
    "osoby": [
     {
      "kto": "Marek",
@@ -17765,11 +18480,9 @@
    "id": "276",
    "tytul": "Wielki pieróg",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "strój pieroga",
    "osoby": [
     {
      "kto": "Pieróg",
@@ -17972,11 +18685,14 @@
    "id": "278",
    "tytul": "Gwiazda z Radomia",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
    "strefy": [
     "ulica"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Wiki",
@@ -18167,11 +18883,11 @@
    "id": "280",
    "tytul": "Ma własne ręczniki",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Ewelina",
@@ -18282,11 +18998,19 @@
    "id": "281",
    "tytul": "Jestem już stara",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Hanka",
@@ -18378,13 +19102,11 @@
    "id": "282",
    "tytul": "Klub biegowy",
    "stan": "gotowe",
-   "strefy": [
-    "stolik",
-    "ulica",
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "stolik"
+   ],
    "osoby": [
     {
      "kto": "Patrycja",
@@ -18492,11 +19214,14 @@
    "id": "283",
    "tytul": "Tylko len",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "trzyma": {
+    "2": "ice"
+   },
    "strefy": [
     "ulica"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Arleta",
@@ -18603,11 +19328,13 @@
    "id": "284",
    "tytul": "Mam ranczo",
    "stan": "gotowe",
-   "strefy": [
-    "stolik"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "stolik",
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Klara",
@@ -18756,7 +19483,7 @@
     {
      "o": 2,
      "tekst": "Dzień dobry panu.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 2,
@@ -18771,12 +19498,12 @@
     {
      "o": 0,
      "tekst": "Tato, powiedz coś.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 1,
      "tekst": "Kroję.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 2,
@@ -18806,7 +19533,7 @@
     {
      "o": 1,
      "tekst": "Łowię. Cisza jest.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 2,
@@ -18826,7 +19553,7 @@
     {
      "o": 1,
      "tekst": "Środek. Bez pestek.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 0,
@@ -18846,6 +19573,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Paulina",
@@ -19049,6 +19779,10 @@
    "kiedy": "rozmowa",
    "jezyk": "pl",
    "noc": true,
+   "strefy": [
+    "lawka",
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Natalia",
@@ -19076,12 +19810,14 @@
     {
      "o": 0,
      "tekst": "Masz, weź szalik.",
-     "pauza": 1.0
+     "pauza": 1,
+     "pomin": true
     },
     {
      "o": 1,
      "tekst": "Dzięki.",
-     "pauza": 1.0
+     "pauza": 1,
+     "pomin": true
     },
     {
      "o": 0,
@@ -19116,7 +19852,7 @@
     {
      "o": 0,
      "tekst": "Mówiłam, że przez buty.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 1,
@@ -19136,7 +19872,7 @@
     {
      "o": 0,
      "tekst": "No właśnie. Mogli chociaż do jutra poczekać. Z grzeczności.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 1,
@@ -19176,7 +19912,7 @@
     {
      "o": 0,
      "tekst": "…Nie wiem. Naprawdę nie wiem, Kamil.",
-     "pauza": 2.0
+     "pauza": 2
     },
     {
      "o": 1,
@@ -19206,12 +19942,12 @@
     {
      "o": 0,
      "tekst": "No.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 1,
      "tekst": "To może nikt nie wie.",
-     "pauza": 2.0
+     "pauza": 2
     },
     {
      "o": 0,
@@ -19241,7 +19977,7 @@
     {
      "o": 1,
      "tekst": "Wiesz, co ja lubię? Tylko się nie śmiej.",
-     "pauza": 2.0
+     "pauza": 2
     },
     {
      "o": 0,
@@ -19261,7 +19997,7 @@
     {
      "o": 1,
      "tekst": "Naprawiłem. Dała mi słoik ogórków.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 0,
@@ -19316,7 +20052,7 @@
     {
      "o": 0,
      "tekst": "…Idziemy na śniadanie?",
-     "pauza": 2.0
+     "pauza": 2
     },
     {
      "o": 1,
@@ -19341,6 +20077,12 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "paczek"
+   },
+   "strefy": [
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Teresa",
@@ -19383,7 +20125,7 @@
     {
      "o": 1,
      "tekst": "…No kuleje.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 0,
@@ -19413,6 +20155,7 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "kasztany w dłoni",
    "osoby": [
     {
      "kto": "Ignaś",
@@ -19495,6 +20238,7 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "wózek ze śpiącym dzieckiem",
    "osoby": [
     {
      "kto": "Kasia",
@@ -19572,6 +20316,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Weronika",
@@ -19659,6 +20414,7 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "termos z łyżką",
    "osoby": [
     {
      "kto": "Wiesiek",
@@ -19736,6 +20492,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Kacper",
@@ -19823,6 +20590,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Jadwiga",
@@ -19905,6 +20675,10 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "trawnik"
+   ],
    "osoby": [
     {
      "kto": "Lena",
@@ -19982,6 +20756,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Emilia",
@@ -20059,6 +20836,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Hania",
@@ -20141,6 +20921,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Joanna",
@@ -20213,6 +21003,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik"
+   ],
    "osoby": [
     {
      "kto": "Radek",
@@ -20293,11 +21086,11 @@
    "id": "339",
    "tytul": "Którędy do domu",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "spacer"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Ania",
@@ -20383,11 +21176,11 @@
    "id": "341",
    "tytul": "Kolano po meczu",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "spacer"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Sebastian",
@@ -20468,11 +21261,18 @@
    "id": "343",
    "tytul": "Nie odpisuje",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Wiktoria",
@@ -20560,7 +21360,7 @@
     {
      "o": 0,
      "tekst": "…Daj spokój.",
-     "pauza": 1.0
+     "pauza": 1
     }
    ]
   },
@@ -20568,11 +21368,16 @@
    "id": "345",
    "tytul": "Tata i egzamin na prawo jazdy",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Piotr",
@@ -20658,11 +21463,11 @@
    "id": "349",
    "tytul": "Dziecko nie chce iść",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "spacer"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Pola",
@@ -20725,7 +21530,7 @@
     {
      "o": 1,
      "tekst": "…No chodź na barana.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 0,
@@ -20738,11 +21543,12 @@
    "id": "356",
    "tytul": "Zgubione klucze",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Norbert",
@@ -20825,6 +21631,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Janek",
@@ -20900,11 +21717,16 @@
    "id": "362",
    "tytul": "Pogrzeb w sobotę",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Lech",
@@ -20987,6 +21809,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Adam",
@@ -21067,11 +21900,18 @@
    "id": "371",
    "tytul": "Druga zmiana",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Edyta",
@@ -21152,11 +21992,20 @@
    "id": "389",
    "tytul": "Kto ma ładowarkę",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Oskar",
@@ -21243,11 +22092,17 @@
    "id": "391",
    "tytul": "Kebab czy pizza",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Igor",
@@ -21321,7 +22176,7 @@
     {
      "o": 1,
      "tekst": "…Było warto.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 0,
@@ -21336,6 +22191,13 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Bożena",
@@ -21413,6 +22275,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica"
+   ],
    "osoby": [
     {
      "kto": "Franek",
@@ -21501,6 +22366,13 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Regina",
@@ -21579,6 +22451,13 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Adam",
@@ -21659,11 +22538,14 @@
    "id": "419",
    "tytul": "Pierwszy ząb",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "stolik",
+    "lawka",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Hela",
@@ -21729,11 +22611,14 @@
    "id": "420",
    "tytul": "Kto będzie wyższy",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "stolik",
+    "lawka",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Amelia",
@@ -21806,6 +22691,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Rafał",
@@ -21891,11 +22787,12 @@
    "id": "422",
    "tytul": "Córka się wyprowadza",
    "stan": "gotowe",
-   "strefy": [
-    "stolik"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "stolik",
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Zenon",
@@ -21973,6 +22870,13 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Beata",
@@ -21984,7 +22888,8 @@
      "kto": "Łucja",
      "plec": "k",
      "wiek": 19,
-     "ton": "rozmowa na spacerze"
+     "ton": "rozmowa na spacerze",
+     "ma": "open"
     }
    ],
    "kwestie": [
@@ -22045,6 +22950,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Danuta",
@@ -22122,6 +23037,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Gaja",
@@ -22199,6 +23124,9 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Czesława",
@@ -22271,6 +23199,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Halina",
@@ -22343,6 +23281,16 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Zofia",
@@ -22415,6 +23363,14 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Tadeusz",
@@ -22487,6 +23443,14 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Józefa",
@@ -22562,11 +23526,11 @@
    "id": "433",
    "tytul": "Kapelusz",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "spacer"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Ludmiła",
@@ -22578,7 +23542,8 @@
      "kto": "Czesław",
      "plec": "m",
      "wiek": 74,
-     "ton": "małżeństwo"
+     "ton": "małżeństwo",
+     "ma": "hat"
     }
    ],
    "kwestie": [
@@ -22644,6 +23609,12 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "stolik",
+    "lawka",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Zygmunt",
@@ -22716,6 +23687,14 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Bogumiła",
@@ -22803,6 +23782,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Tymoteusz",
@@ -22880,6 +23870,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Nela",
@@ -22950,11 +23951,15 @@
    "id": "440",
    "tytul": "Wnuczka i telefon babci",
    "stan": "gotowe",
-   "strefy": [
-    "stolik"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "stolik",
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Inka",
@@ -23027,6 +24032,7 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "druty i włóczka",
    "osoby": [
     {
      "kto": "Rozalia",
@@ -23102,11 +24108,16 @@
    "id": "442",
    "tytul": "Ojciec i syn na rybach w planach",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Mariusz",
@@ -23187,11 +24198,14 @@
    "id": "443",
    "tytul": "Golenie",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "stolik",
+    "lawka",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Filip",
@@ -23347,11 +24361,11 @@
    "id": "445",
    "tytul": "Zagubiony misiek",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "spacer"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Kaja",
@@ -23429,6 +24443,14 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Adela",
@@ -23499,11 +24521,11 @@
    "id": "451",
    "tytul": "Jeszcze jedno okrążenie",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "spacer"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Antoni",
@@ -23571,6 +24593,14 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "spacer",
+    "przystanek",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Wiesław",
@@ -23641,11 +24671,11 @@
    "id": "460",
    "tytul": "Zapiekanka",
    "stan": "gotowe",
-   "strefy": [
-    "spacer"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "en",
+   "strefy": [
+    "stolik"
+   ],
    "osoby": [
     {
      "kto": "Tom",
@@ -23728,6 +24758,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "en",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Marco",
@@ -23810,6 +24851,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "en",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Chloe",
@@ -23886,6 +24938,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "uk",
+   "strefy": [
+    "trawnik",
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "spacer",
+    "biuro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Оксана",
@@ -23962,6 +25025,17 @@
    "stan": "gotowe",
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "trzyma": {
+    "0": "phone"
+   },
+   "strefy": [
+    "lawka",
+    "stolik",
+    "ulica",
+    "przystanek",
+    "metro",
+    "kolejka"
+   ],
    "osoby": [
     {
      "kto": "Borys",
@@ -24032,11 +25106,13 @@
    "id": "470",
    "tytul": "Kurtka z second handu",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "spacer",
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Lola",
@@ -24107,11 +25183,16 @@
    "id": "489",
    "tytul": "Ekran na Domach Centrum",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "blisko": [
+    330,
+    0,
+    75
+   ],
    "strefy": [
     "ulica"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Kaśka",
@@ -24301,7 +25382,7 @@
     {
      "o": 1,
      "tekst": "No nie masz.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 2,
@@ -24386,12 +25467,13 @@
    "id": "490",
    "tytul": "Po dwudziestej drugiej",
    "stan": "gotowe",
-   "strefy": [
-    "ulica",
-    "park"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "lawka",
+    "trawnik"
+   ],
    "osoby": [
     {
      "kto": "Seba",
@@ -24707,11 +25789,11 @@
    "id": "491",
    "tytul": "Metro na Karolin",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "przystanek"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Bożena",
@@ -24847,7 +25929,7 @@
     {
      "o": 1,
      "tekst": "No nie ma go.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 0,
@@ -24964,11 +26046,11 @@
    "id": "492",
    "tytul": "Odolany i bilecik",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Paweł",
@@ -25280,11 +26362,12 @@
    "id": "493",
    "tytul": "Czynsz w dół",
    "stan": "gotowe",
-   "strefy": [
-    "stolik"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "stolik",
+    "lawka"
+   ],
    "osoby": [
     {
      "kto": "Natalia",
@@ -25615,11 +26698,9 @@
    "id": "494",
    "tytul": "Dwanaście na godzinę",
    "stan": "gotowe",
-   "strefy": [
-    "ulica"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "czeka": "seniorka na hulajnodze",
    "osoby": [
     {
      "kto": "Teresa",
@@ -25907,12 +26988,14 @@
    "id": "495",
    "tytul": "Stary diesel",
    "stan": "gotowe",
-   "strefy": [
-    "ulica",
-    "park"
-   ],
    "kiedy": "rozmowa",
    "jezyk": "pl",
+   "strefy": [
+    "ulica",
+    "stolik",
+    "lawka",
+    "spacer"
+   ],
    "osoby": [
     {
      "kto": "Ojciec",
@@ -26231,11 +27314,16 @@
    "id": "496",
    "tytul": "Zielone Śródmieście",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "blisko": [
+    170,
+    -46,
+    60
+   ],
    "strefy": [
     "ulica"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Ewa",
@@ -26513,7 +27601,7 @@
     {
      "o": 2,
      "tekst": "A mogę?",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 0,
@@ -26533,12 +27621,17 @@
    "id": "497",
    "tytul": "Rozbierają Ilmet",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
+   "blisko": [
+    -505,
+    -75,
+    85
+   ],
    "strefy": [
     "ulica",
     "biuro"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Aneta",
@@ -26776,11 +27869,11 @@
    "id": "498",
    "tytul": "Wyścigi o drugiej w nocy",
    "stan": "gotowe",
+   "kiedy": "rozmowa",
+   "jezyk": "pl",
    "strefy": [
     "stolik"
    ],
-   "kiedy": "rozmowa",
-   "jezyk": "pl",
    "osoby": [
     {
      "kto": "Renata",
@@ -26938,7 +28031,7 @@
     {
      "o": 2,
      "tekst": "Raz. Popatrzeć. Stałem na chodniku.",
-     "pauza": 1.0
+     "pauza": 1
     },
     {
      "o": 1,

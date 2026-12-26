@@ -3,7 +3,7 @@ import { BONE as B, J } from './rig.js';
 import { rekwizyty, telefon, kubek } from './rzeczy.js';
 
 // Siatki ciała, ubrań, fryzur i dodatków dla jednej płci. Wszystkie warianty są w jednej geometrii; shader zwija te, których dana osoba nie nosi.
-export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33, fringe: 34, open: 35, watch: 36, sack: 37, trolley: 38, vee: 39, side: 40, crop: 41, wrap: 42, hood: 43, belt: 44, cane: 45, book: 46, laptop: 47, glass: 48, can: 49, vegL: 50, vegR: 51, mat: 52, ballbag: 53, latte: 54, keys: 55, lapclosed: 56 };
+export const SLOT = { base: 0, tee: 1, shirt: 2, jacket: 3, tank: 4, trousers: 5, shorts: 6, skirt: 7, dress: 8, arms: 9, legs: 10, short: 11, curly: 12, long: 13, bob: 14, tail: 15, bun: 16, cap: 17, hat: 18, glasses: 19, sun: 20, backpack: 21, tote: 22, phones: 23, phone: 24, cup: 25, ice: 26, guitar: 27, collar: 28, cross: 29, crown: 30, bust: 31, helmet: 32, box: 33, fringe: 34, open: 35, watch: 36, sack: 37, trolley: 38, vee: 39, side: 40, crop: 41, wrap: 42, hood: 43, belt: 44, cane: 45, book: 46, laptop: 47, glass: 48, can: 49, vegL: 50, vegR: 51, mat: 52, ballbag: 53, latte: 54, keys: 55, lapclosed: 56, butelka: 57, paczek: 58 };
 export const MAT = { skin: 0, head: 1, top: 2, bottom: 3, shoe: 4, hair: 5, bag: 6, dark: 7, second: 8, cap: 9, screen: 10, jacket: 11, cream: 12, wood: 13, cone: 14, lace: 15, lime: 16, green: 17, white: 18, pink: 19, drink: 20 };
 export const CHIN = 1.53;
 

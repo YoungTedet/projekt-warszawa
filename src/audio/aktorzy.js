@@ -21,6 +21,7 @@ export class Aktorzy {
     this.pool = People.of(scene); this.lektor = lektor; this.seen = seen; this.post = post; this.posted = new Set(); this.t = 0; this.at = null;
     this.sets = Array.from({ length: SETS }, () => ({ place: null, scene: null, used: [], x: 0, y: 0, z: 0, all: Array.from({ length: EACH }, () => this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, grip: 0, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, talk: null, dodge: null, play: null, open: 0, smile: 0, brow: 0, shift: 0, until: 0, base: 'idle', clip: 'idle' })) }));
     this.scene = scene; this.boards = []; for (const q of this.sets) q.cast = () => this.cast(q); this.pool.hooks.push((dt, t) => this.animate(dt, t));
+    this.pool.zmiana = (old, who) => { for (const q of [...lektor.live, ...lektor.queue, ...lektor.held.values()]) { const i = q.who?.indexOf(old) ?? -1; if (i >= 0) q.who[i] = who; } }; // telefon wzięty do ręki daje osobie nowy opis, a lektor po opisie poznaje mówiących
   }
   // Czy punkt jest poza wzrokiem gracza; innego poziomu nie widać, a po skoku do miejsca (jump) można ustawiać od razu.
   hidden(p) { const C = this.pool.cam, y = p.y ?? 0, dx = p.x - C.x, dz = p.z - C.z, d = Math.hypot(dx, dz); if (this.jump || Math.abs(C.y - 1.7 - y) > 6 && p.pod !== false || d > NEAR) return true; if (C.ready && dx * C.fx + dz * C.fz < -2 && d > 5) return true; return p.pod === false || y > -2 ? d > 45 && !this.seen(p.x, p.z) : false; }
@@ -47,7 +48,7 @@ export class Aktorzy {
   put(q, place, r) {
     this.clear(q); const p = SPOTS[place], spots = layout(r, p); Object.assign(q, { place, scene: r, x: p.x, y: p.y ?? 0, z: p.z }); let n = 0;
     q.used = r.osoby.map((o, i) => {
-      if (o.stala) return null; const a = q.all[n++], s = spots[i], call = r.kiedy === 'telefon', base = call ? 'call' : s.sit ? 'sit' : 'listen', seed = hash(+r.id, i + 1), w = [...(call ? ['phone'] : []), ...(o.rzecz ?? [])];
+      if (o.stala) return null; const a = q.all[n++], s = spots[i], call = r.kiedy === 'telefon', base = call ? 'call' : s.sit ? 'sit' : 'listen', seed = hash(+r.id, i + 1), w = [...(call ? ['phone'] : []), ...(o.rzecz ?? []), ...(o.ma ? [o.ma] : [])];
       this.pool.dress(a, person(seed, { woman: o.plec === 'k', age: AGE(o.wiek), with: w, without: call ? ['tote'] : o.deska ? ['tote', 'bag', 'hat', 'sun'] : [], ...(o.deska ? { fit: hash(seed, 3) < 0.6 ? 'jeans' : 'shorts' } : {}) }));
       Object.assign(a, { live: true, x: s.x, y: q.y, z: s.z, ang: s.ang, base, clip: base, shift: seed * 7, mix: 0, turn: 0, nod: 0, twist: 0, eye: 0, until: 0, talk: null, dodge: null, play: null, open: 0, smile: 0, brow: 0 }); if (s.sit) a.y += seatLift(a.who); if (o.deska) { this.deck(a, o.deska, seed); if (a.on) a.y += DECK; } return a;
     });
