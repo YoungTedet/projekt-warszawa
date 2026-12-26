@@ -83,11 +83,6 @@ Licencja z pliku w paczce: wolno używać prywatnie i komercyjnie, bez podawania
 35 wycięto z nagrań już opisanych wyżej (Rohr, CMU, Rocketbox, 100STYLE). Dla pięciu nie znalazłem otwartego nagrania w pobranych paczkach, więc ręce prowadzi `scripts/ruch-sceny.mjs`: zegarek, okulary, kaszel w łokieć, szelki plecaka, torba.
 11 chodów z rzeczami (`w…`) bierze nogi, miednicę i tułów z chodów CMU (`k…`), a ręce prowadzi przedmiot, w tych samych miejscach co w `clips.js`.
 
-## Omijanie się pieszych
-
-- `src/people/orca.js`: algorytm ORCA przeniesiony do JavaScriptu z biblioteki [RVO2](https://github.com/snape/RVO2) (Jur van den Berg, Stephen J. Guy, Jamie Snape, Ming C. Lin, Dinesh Manocha; University of North Carolina at Chapel Hill), licencja Apache 2.0. Zmiany: zwarta tablica zamiast obiektów, udział w ustępowaniu, osobne ograniczenia od ścian i krawężników.
-- Sprawdzone i niewzięte: pakiet `rvo2` z npm (moduł C++, nie działa w przeglądarce), `recast-navigation-js` z tłumem Detour (MIT; potrzebuje siatki nawigacji i WebAssembly, a my mamy już ścieżki z OSM).
-- `src/people/cele.js`: cele pieszych i najkrótsze drogi (algorytm Dijkstry), kod własny.
 ## Życie miasta: osobny plik `zycie.bin`
 
 Klipy `z…` (`scripts/ruch-spis.txt`) robi `node scripts/ruch.mjs zycie`: klatki w `public/ruchy/zycie.bin`, opis w `src/people/zycie-spis.js` (`ZYCIE`, `WIERSZE_ZYCIE`), zapis i pola jak w `klipy.bin`, wiersze liczone od zera. `src` to nagranie: `rohr/…` = paczki Andersona Rohra, numer `07_01` = CMU, `100style/…` = 100STYLE; licencje opisane wyżej. Opcja `lok` wygładza kierunek łokcia przy prawie prostej ręce (`elbows()`), `luz` rozszerza granice szukania pętli. Każdy klip obejrzany na postaciach z setki; odrzucone są w spisie z powodem.
@@ -100,6 +95,8 @@ Partia 2: razem 119 klipów (60 postojów, 19 siedzących, 17 jednorazowych, 17 
 
 ## Paczka: `public/ruchy/paczka.bin`, `src/people/paczka-spis.js`
 
-66 klipów z bazy CMU (mocap.cs.cmu.edu), wybranych ze spisu paczki „Free Character Animations” RancidMilk (rancidmilk.itch.io), którą Tadeusz pobrał 26.12.2026. Paczka to te same nagrania CMU przeniesione na inny szkielet, bez palców, więc klipy liczymy z oryginalnych plików BVH o tych samych numerach (`src` w spisie), a paczki nie trzymamy w repo. CMU: „may be copied, modified, or redistributed without permission”; nie wolno sprzedawać samych danych ruchu, także przerobionych. RancidMilk ma tę samą zasadę i prosi, by przekazywać ją dalej. Podziękowanie, o które prosi CMU: „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.”
+80 klipów z bazy CMU (mocap.cs.cmu.edu), wybranych ze spisu paczki „Free Character Animations” RancidMilk (rancidmilk.itch.io), którą Tadeusz pobrał 26.12.2026. Paczka to te same nagrania CMU przeniesione na inny szkielet, bez palców, więc klipy liczymy z oryginalnych plików BVH o tych samych numerach (`src` w spisie), a paczki nie trzymamy w repo. CMU: „may be copied, modified, or redistributed without permission”; nie wolno sprzedawać samych danych ruchu, także przerobionych. RancidMilk ma tę samą zasadę i prosi, by przekazywać ją dalej. Podziękowanie, o które prosi CMU: „The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.”
 
 Klipy rodzaju `tor` mają drogę osobno: `tor` to trójki na klatkę [do przodu, w prawo, obrót w lewo] w cm i setnych radiana od początku klipu. Postać ustawiona w (x0, z0) z kierunkiem a stoi w klatce i w x = x0 + cos a · p − sin a · b, z = z0 + sin a · p + cos a · b (pomnożone przez wzrost), a jej kierunek to a − obrót. Budowanie: `node scripts/ruch.mjs buduj <id…>`, potem `node scripts/ruch.mjs paczka`.
+
+Pary nagrane razem mają pole `para`: [id drugiej osoby, do przodu, w prawo, obrót w lewo], czyli jej miejsce i kierunek na początku klipu w układzie pierwszej osoby (cm, setne radiana). Oba klipy ruszają w tej samej chwili i trwają tyle samo.

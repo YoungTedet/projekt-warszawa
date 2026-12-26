@@ -57,12 +57,12 @@ export class Typy {
   }
   // Obrót w miejscu drobnymi krokami; `gait` schodzi stopniowo, bo skok do chodu w stride() szarpał rękami.
   obroc(a, ang, dt) { const off = wrap(ang - a.ang); a.swing = 0; a.ang += clamp(off, -dt * 2.6, dt * 2.6); if (Math.abs(off) > 0.25) { if (a.gait > 1.45 - dt * 4) a.gait = Math.max(1.45 - dt * 4, a.gait - dt * 7); a.f += dt * 0.55; } return Math.abs(off) < 0.03; }
-  // Nagrywa strój, biegnie 20 m, łapie oddech, wraca, nagrywa siebie i ogląda nagranie w telefonie.
+  // Rozgrzewa się, nagrywa strój, biegnie 20 m, łapie oddech z dłońmi na kolanach, wraca, nagrywa siebie i ogląda nagranie w telefonie. Rozgrzewka za każdym razem jest inna.
   biegacz(s, dt, t) {
-    const a = s.a, P = s.P, fit = 16 + 6 * P.seed, dalej = () => { s.krok = (s.krok + 1) % 6; s.t = 0; }; s.t += dt;
+    const a = s.a, P = s.P, fit = 16 + 6 * P.seed, dalej = () => { s.krok = (s.krok + 1) % 7; s.t = 0; if (s.krok === 6) s.rozg = ((s.rozg ?? Math.floor(P.seed * 3)) + 1) % 3; }, rozg = ['rRozgrzewka', 'rRozgrzewka2', 'rRozgrzewka3'].filter(jest)[s.rozg ?? 0] ?? 'pFit', zadyszka = jest('rZadyszka') ? 'rZadyszka' : 'hip'; /* do czasu wczytania dodatków dawne ruchy */ s.t += dt;
     if (s.krok === 1 || s.krok === 3) { if (this.idz(a, s.krok === 1 ? P.do : P.od, dt, 2.75)) dalej(); return; }
-    a.v = 0; const tam = Math.atan2(P.do[1] - P.od[1], P.do[0] - P.od[0]), ang = s.krok === 2 ? tam + Math.PI : s.krok === 0 && s.t > fit - 1.4 ? tam : P.ang, prosto = this.obroc(a, ang, dt); stride(a, dt); const clip = ['pFit', '', 'hip', '', 'pSelfS', 'phone'][s.krok]; if (a.gait >= 1.95 || a.k < 1) this.petla(a, clip, dt, t); gaze(a, 0, 0, dt, 0.2);
-    if (prosto && s.t > [fit, 0, 2.2, 0, 9, 14 + 8 * P.seed][s.krok]) dalej();
+    a.v = 0; const tam = Math.atan2(P.do[1] - P.od[1], P.do[0] - P.od[0]), ang = s.krok === 2 ? tam + Math.PI : s.krok === 0 && s.t > fit - 1.4 ? tam : P.ang, prosto = this.obroc(a, ang, dt); stride(a, dt); const clip = ['pFit', '', zadyszka, '', 'pSelfS', 'phone', rozg][s.krok]; if (a.gait >= 1.95 || a.k < 1) this.petla(a, clip, dt, t); gaze(a, 0, 0, dt, 0.2);
+    if (prosto && s.t > [fit, 0, 4.1, 0, 9, 14 + 8 * P.seed, CLIPS[rozg].dur][s.krok]) dalej();
   }
   // Rodzina czworga chodzi tam i z powrotem całą szerokością, a stojących i idących mija dużym łukiem. Układ osób jest stały względem trasy, więc przy zawracaniu każdy obraca się w miejscu.
   rodzinaStart(s) {

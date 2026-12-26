@@ -29,8 +29,8 @@ const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), tmp = new Float32Ar
 const KROKI = new Map(KLIPY_DODATKOW.filter((c) => c.pre).map((c) => [c.id, c])); // klipy z dojściem są dłuższe od swoich palców
 // Cel z klipu `c` w fazie `f` (liczona jak w rowOf) do out; `lustro` zamienia dłonie. Zwraca 2 = palce z nagrania, 1 = policzone lub poza, 0 = luźna dłoń.
 function zKlipu(c, f, cykle, out, lustro = false) {
-  if (c.endsWith('~')) { c = c.slice(0, -1); lustro = !lustro; } if (ODBITE.has(c)) lustro = !lustro; // klipy wczytane w lustrze (dodatki.js)
-  const k = dane && PALCE_KLIPOW[c], T = trzyma(c); if (cykle > 1) f /= cykle; f -= Math.floor(f); const D = KROKI.get(c); if (D) f = cl((f * D.n - D.pre) / D.zn, 0, 0.9999);
+  const D = KROKI.get(c); if (c.endsWith('@')) c = c.slice(0, -1); if (c.endsWith('~')) { c = c.slice(0, -1); lustro = !lustro; } if (ODBITE.has(c)) lustro = !lustro; // klipy wczytane w lustrze (dodatki.js)
+  const k = dane && PALCE_KLIPOW[c], T = trzyma(c); if (cykle > 1) f /= cykle; f -= Math.floor(f); if (D) f = cl((f * D.n - D.pre) / D.zn, 0, 0.9999);
   for (let i = 0; i < 12; i++) out[i] = LUZ[i % 6];
   if (k) { const x = f * k[1], i0 = Math.min(k[1] - 1, Math.floor(x)), u = x - i0, o = (k[0] + i0) * 12; for (let i = 0; i < 12; i++) out[i] = (dane[o + i] + (dane[o + 12 + i] - dane[o + i]) * u) / 200; }
   if (lustro) for (let i = 0; i < 6; i++) { const v = out[i]; out[i] = out[i + 6]; out[i + 6] = v; }

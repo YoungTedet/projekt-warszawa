@@ -25,12 +25,14 @@ export const GESTY = [
   g('gZiewa', G | R, 0.6), g('gKaszel', G | R, 0.7), g('gPrzeciaga', L | R, 0.3), g('gKieszen', L | R, 1.4, (a) => !ma('skirt', 'dress')(a)), g('gZegarek', G | L, 1.1), g('gOkulary', R, 1.8, ma('glasses', 'sun'), { bezLustra: true }),
   g('gSzelki', L | R, 2.2, ma('backpack')), g('gTorba', G | L | R, 2, ma('cross', 'tote')), g('gMacha', R, 0.12), g('gMacha2', R, 0.12), g('gMacha3', L, 0.12), g('nPalm', G | L | R, 0.5),
   g('zgMacha', G | R, 0.12), g('zgMacha2', G | R, 0.15), g('zgZiewa', G | L | R, 0.25), g('zgRamiona', G | L | R, 0.2), // `zg…` to gesty nagrane u jednego aktora, gęściej niż `g…`
+  g('rgGlowa', G | L | R, 0.35), g('rgCzeka', L, 0.4),
   g('rLook', G, 1.2), g('aLook1', G, 0.9), g('aLook2', G, 0.8, null, { do: 0.7 }), g('rYawnW', G | R, 0.4, (a) => a.woman, { od: 0.15, do: 0.88 }),
 ];
 // Mowa w marszu, w słuchawkę wolną ręką (`TEL`) i to, co robi ten, kto słucha. Bez gestów z ręką długo wyprostowaną w bok: w ruchu wyglądały jak drogowskaz i trafiały w osobę obok.
 export const MOWA = [
   ...['gMowiP', 'gMowiP2', 'gMowiS'].map((c) => g(c, R, 1)), g('gMowiL2', L, 1), g('gMowiL3', L, 1), g('gMowiL4', L, 0.3), ...['gMowiPL', 'gMowiPL2', 'gMowiS2'].map((c) => g(c, L | R, 1.2)),
   g('zgMowi8', G | L, 0.9), g('zgMowi9', G | L, 1.6), g('zgMowi11', G | L | R, 1.8), g('zgMowi12', G | L | R, 0.8), g('zgMowi4', G | L | R, 0.35), g('zgMowi6', G | L | R, 0.35), g('zgMowi3', G | L | R, 0.25),
+  g('rgDroga', R, 0.25), g('rgMacha', G | L | R, 0.2),
   g('gRamiona', L | R, 0.3), g('zgRamiona', G | L | R, 0.5), g('gPokazuje', L, 0.2), g('gPokazuje2', L, 0.1), g('gSmiech2', G, 0.4), ...[['aTalk4', 0.29, 0.59], ['aTalk6', 0.2, 0.44]].map(([c, od, k]) => g(c, R, 0.8, null, { od, do: k })),
 ];
 export const TEL = [g('gTelL', L, 1.5), g('zgMowi9', L, 1.6), g('zgMowi8', L, 0.7), g('zgMowi11', L, 1.2), g('gMowiL2', L, 1), g('gMowiL3', L, 1), g('gMowiPL', L, 0.8), g('gMowiPL2', L, 0.6), g('gMowiS2', L, 1), g('gMowiP2', R, 0.6), g('gMowiS', R, 1), g('gKieszen', L, 0.3)];

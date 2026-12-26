@@ -1,7 +1,7 @@
 // Nagrane ruchy (CMU, docs/ruch-zrodla.md): miejsce w teksturze ruchu czeka od startu, a klatki dochodzą po wczytaniu miasta, po trochu na klatkę obrazu.
 // Dopóki klipu nie ma, `jest(id)` zwraca false i ludzie używają ruchów z clips.js. Wiersze nagrań leżą w dalszych kolumnach tekstury (human.js), więc tekstura nie jest wyższa.
 import { NAGRANIA, WIERSZE } from './nagrania-spis.js';
-import { readPose, odbijPoze, krokMiedzy, POSE } from './nagrania-format.js';
+import { readPose, odbijPoze, krokMiedzy, przesunPoze, POSE } from './nagrania-format.js';
 import { DODATKI, KLIPY_DODATKOW, STOI } from './dodatki.js';
 import { solve, ROW } from './rig.js';
 import { PRZEJAZDY, KLATEK } from './skaterzy-dane.js';
@@ -22,12 +22,12 @@ export function dopisz(CLIPS, height) {
 // Klatka albo liczy kilka wierszy, albo wysyła gotowy blok, nigdy jedno i drugie; razem najwyżej 1,2 ms. Blok jest ciągły, bo w Safari liczy się każde wywołanie (docs/ruch-zrodla.md).
 // Pierwsze klatki liczą po jednym, dwa wiersze, bo kod nie jest jeszcze skompilowany.
 export class Nagrania {
-  constructor(CLIPS, tex, height, half, blok) { Object.assign(this, { CLIPS, tex, height, half, blok, at: 0, k: 0, n: 0, state: 'czeka', wyslij: false, ile: 1, out: new Float32Array(ROW * 4), done: [], was: 0, dod: {}, czeka: 0, A: new Int16Array(POSE), B: new Int16Array(POSE) }); for (let i = 0; i < 30; i++) this.licz(new Int16Array(POSE), 0, 0); } // rozgrzewka przy wczytywaniu gry: pierwsze wywołanie kosztowało 2 ms
+  constructor(CLIPS, tex, height, half, blok) { Object.assign(this, { CLIPS, tex, height, half, blok, at: 0, k: 0, n: 0, state: 'czeka', wyslij: false, ile: 1, out: new Float32Array(ROW * 4), done: [], was: 0, dod: {}, czeka: 0, A: new Int16Array(POSE), B: new Int16Array(POSE), C: new Int16Array(POSE) }); for (let i = 0; i < 30; i++) this.licz(new Int16Array(POSE), 0, 0); } // rozgrzewka przy wczytywaniu gry: pierwsze wywołanie kosztowało 2 ms
   licz(src, o, n) { const D = this.blok.image.data, W = ROW * 4, out = this.out, half = this.half; solve(readPose(src, o), out); for (let i = 0; i < W; i++) D[n * W + i] = half(out[i]); }
   // Klatka `k` klipu do wiersza `n` bloku. Klip odbity i klip z dojściem (`pre` = tyle klatek kroku ze zwykłego stania i z powrotem) liczymy najpierw do klatki pomocniczej.
   klatka(c, k, n) {
     const zr = c.plik ? this.dod[c.plik] : null; let src = zr ?? (zPliku.has(c) ? this.src2 : this.src), o = (c.row + Math.max(0, Math.min(k - (c.pre || 0), c.zn ?? k))) * POSE; if (!c.pre && !c.odbij) return this.licz(src, o, n);
-    if (c.odbij) { src = odbijPoze(src, o, this.A); o = 0; } if (c.pre && (k < c.pre || k > c.pre + c.zn)) { const S = STOI.row * POSE; src = k < c.pre ? krokMiedzy(this.src, S, src, o, k / c.pre, this.B) : krokMiedzy(src, o, this.src, S, (k - c.pre - c.zn) / c.pre, this.B); o = 0; } this.licz(src, o, n);
+    if (c.odbij) { src = odbijPoze(src, o, this.A); o = 0; } if (c.wypal) { const T = c.wypal, j = Math.max(0, Math.min(k - c.pre, c.zn)) * 3; src = przesunPoze(src, o, T[j] / 100, T[j + 1] / 100, T[j + 2] / 100, this.C); o = 0; } if (c.pre && (k < c.pre || k > c.pre + c.zn)) { const S = STOI.row * POSE; src = k < c.pre ? krokMiedzy(this.src, S, src, o, k / c.pre, this.B) : krokMiedzy(src, o, this.src, S, (k - c.pre - c.zn) / c.pre, this.B); o = 0; } this.licz(src, o, n);
   }
   // Woła main.js, gdy miasto jest wczytane. Po kolei: nagrania, przejazdy skaterów, dodatki (dodatki.js); brak któregoś pliku nie zatrzymuje reszty.
   start() {

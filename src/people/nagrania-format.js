@@ -19,3 +19,10 @@ export function krokMiedzy(A, a, B, b, u, out) {
   for (let i = 0; i < POSE; i++) { const s = i >= 15 && i < 24 ? 15 : i >= 24 && i < 33 ? 24 : 0, v = s ? gladko(s === pierwsza ? u * 2 : u * 2 - 1) : e, d = B[b + i] - A[a + i], kat = KATY.some((k) => i >= k && i < k + 3); out[i] = Math.round(A[a + i] + (kat ? krotko(d) : d) * v); if (s && i === s + 1 && dl(s) > 0.02) out[i] += Math.round(Math.sin(Math.PI * v) * Math.min(0.055, 0.02 + dl(s) * 0.15) * K); }
   return out;
 }
+// Klatka przesunięta i obrócona razem z miejscem, w którym stoi osoba: `p` do przodu i `b` w prawo w metrach, `kat` w lewo w radianach. Służy do nagrań z drogą (`tor` w paczka-spis.js), które ktoś odgrywa, stojąc w stałym miejscu.
+const MIEJSCA = [0, 15, 24, 33, 42], WEKTORY = [21, 30, 36, 45], YAW = [3, 12, 18, 27, 39, 48];
+export function przesunPoze(d, o, p, b, kat, out) {
+  const c = Math.cos(kat), s = Math.sin(kat); for (let i = 0; i < POSE; i++) out[i] = d[o + i];
+  for (const i of MIEJSCA) { const x = d[o + i], z = d[o + i + 2]; out[i] = Math.round(x * c + z * s + p * K); out[i + 2] = Math.round(z * c - x * s + b * K); } for (const i of WEKTORY) { const x = d[o + i], z = d[o + i + 2]; out[i] = Math.round(x * c + z * s); out[i + 2] = Math.round(z * c - x * s); }
+  for (const i of YAW) out[i] = krotko(d[o + i] + Math.round(kat * K)); return out;
+}
