@@ -16,7 +16,7 @@ export function buildSwieto() {
 
   // ---------- posadzki, sufity, stropy biegów ----------
   for (const p of swieto.pieces) {
-    if (p.lift || p.shaft) continue; const m = of(p.F), d = drop(p.F), r = p.ramp;
+    if (p.lift || p.shaft || p.m1) continue; const m = of(p.F), d = drop(p.F), r = p.ramp;
     if (!r) { m.area(p.ring, p.y - d, /spocznik/.test(p.id) ? C.step : C.floor, K.granite, 0.6); if (!p.sky) m.area(p.ring, p.top + d, C.ceil, K.concrete, 0, -1); continue; }
     if (p.sky) continue; const dx = r.hi[0] - r.lo[0], dz = r.hi[1] - r.lo[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, h = p.w / 2, at = (e, k, y) => [e[0] - uz * h * k, y + p.clear, e[1] + ux * h * k], k = (r.y1 - p.y) / L;
     m.quad([at(r.lo, -1, p.y), at(r.hi, -1, r.y1), at(r.hi, 1, r.y1), at(r.lo, 1, p.y)], [ux * k, -1, uz * k], C.ceil, [[0, 0], [L, 0], [L, p.w], [0, p.w]], K.concrete);
@@ -28,7 +28,7 @@ export function buildSwieto() {
 
   // ---------- ściany ----------
   for (const w of underground().levels.walls) {
-    const p = w.p; if (!p.id.startsWith('swieto ')) continue; const m = of(p.F), stair = p.id.startsWith('swieto wejście'), top = p.sky ? [0, 0] : w.y1, put = (y0, y1, c, k, z) => m.wall(w.a, w.b, w.n, y0, y1, c, k, z);
+    const p = w.p; if (!p.id.startsWith('swieto ') || p.m1) continue; const m = of(p.F), stair = p.id.startsWith('swieto wejście'), top = p.sky ? [0, 0] : w.y1, put = (y0, y1, c, k, z) => m.wall(w.a, w.b, w.n, y0, y1, c, k, z);
     if (w.open) { // nadproże nad niższym przejściem
       if (!w.q || w.q.lift || w.q.sky) continue; const q = [w.q.topAt(...w.a), w.q.topAt(...w.b)]; if (Math.max(top[0] - q[0], top[1] - q[1]) > 0.04) put(q, top, stair ? C.concrete : C.basalt, stair ? K.concrete : K.plain, 0);
       if (p.sky) parapet(m, w); continue;
@@ -69,11 +69,17 @@ export function buildSwieto() {
   for (const [F, ...q] of CORES) of(F).box(...q, H, TOP, C.concrete, K.concrete, 0, { top: false });
 
   // ---------- windy ----------
-  for (const l of [...LIFTS.m1, ...LIFTS.m2]) {
-    const m = of(l.F), g = gl(l.F), [s0, s1] = l.s, [t0, t1] = l.t, lo = l.stops[0].y - 0.6, md = l.mid[1], front = l.stops[0].door === 's1' ? s1 : s0, back = front === s1 ? s0 : s1, f = front === s1 ? 1 : -1, sd = (s, k, y0, y1) => m.box(Math.min(s, s + k * 0.1), Math.max(s, s + k * 0.1), t0 - 0.1, t1 + 0.1, y0, y1, C.concrete, K.concrete, 0, { top: false });
-    m.slab(s0, s1, t0, t1, lo, C.dark); for (const [t, k] of [[t0 - 0.1, 0], [t1, 1]]) m.box(s0, s1, t, t + 0.1, lo, -0.01, C.concrete, K.concrete, 0, { top: false }); sd(back, -f, lo, -0.01); sd(front, f, lo, H); sd(front, f, H + 2.3, -0.01);
-    for (const [p, q] of [[t0 - 0.1, md - 0.6], [md + 0.6, t1 + 0.1]]) m.box(Math.min(front, front + f * 0.1), Math.max(front, front + f * 0.1), p, q, H, H + 2.3, C.steel, K.steel, 0, { top: false }); g.wallT(front, md - 0.6, md + 0.6, H + 2.2, H + 2.3, f, C.glass);
-    m.box(front + f * 0.12 - 0.02, front + f * 0.12 + 0.02, md + 0.72, md + 0.84, H + 1, H + 1.22, C.dark); pr(l.F).sign(U.winda, front + f * 0.115, md, H + 2.62, front === s1 ? 's1' : 's0', 0.46, 0.35);
+  for (const l of [...LIFTS.m1, ...LIFTS.m2]) { // betonowy szyb z otworem drzwi na każdym poziomie pod ziemią
+    const m = of(l.F), g = gl(l.F), [s0, s1] = l.s, [t0, t1] = l.t, lo = l.stops[0].y - 0.6, md = l.mid[1];
+    m.slab(s0, s1, t0, t1, lo, C.dark); for (const t of [t0 - 0.1, t1]) m.box(s0, s1, t, t + 0.1, lo, -0.01, C.concrete, K.concrete, 0, { top: false });
+    for (const [side, e, f] of [['s0', s0, -1], ['s1', s1, 1]]) {
+      const put = (a, b, y0, y1, c, k) => m.box(Math.min(e, e + f * 0.1), Math.max(e, e + f * 0.1), a, b, y0, y1, c, k, 0, { top: false, bottom: true }); let y = lo;
+      for (const q of l.stops.filter((v) => v.door === side && v.y < -1)) {
+        put(t0 - 0.1, t1 + 0.1, y, q.y, C.concrete, K.concrete); for (const [a, b] of [[t0 - 0.1, md - 0.6], [md + 0.6, t1 + 0.1]]) put(a, b, q.y, q.y + 2.3, C.steel, K.steel); g.wallT(e, md - 0.6, md + 0.6, q.y + 2.2, q.y + 2.3, f, C.glass); y = q.y + 2.3;
+        m.box(e + f * 0.12 - 0.02, e + f * 0.12 + 0.02, md + 0.72, md + 0.84, q.y + 1, q.y + 1.22, C.dark); pr(l.F).sign(U.winda, e + f * 0.115, md, q.y + 2.62, side, 0.46, 0.35);
+      }
+      put(t0 - 0.1, t1 + 0.1, y, -0.01, C.concrete, K.concrete);
+    }
   }
 
   // ---------- lokale, reklamy, automaty, ławki ----------
