@@ -83,6 +83,8 @@ Zmiany przy pakowaniu: osie i numery kości gry, trzecia dokładność (ok. 1200
 
 Dokładne tekstury setki (`u0`–`u14.ktx2`, opcja grafiki „Tekstury ludzi”): kolor 2048 px i mapy wypukłości 1024 px z pełnych modeli tych samych pięciu postaci, źródła i licencje jak wyżej. Pakuje je `scripts/setka-ultra.mjs`. Włosy i oczy zostają w 512 px.
 
+Dłonie: w paczkach palce są proste i rozstawione, a cała dłoń to jedna kość. `dlonie()` w `scripts/setka.mjs` zgina je raz przy pakowaniu (kąty w `PALCE`, po jednej tabeli na męski i damski kształt), więc gra nic nie dolicza. Plików źródłowych nie zmieniamy.
+
 ### Miasto-02 (te same pliki `setka.dat` oraz `z26`–`z106.ktx2`)
 
 119 dalszych postaci od ChatGPT na zlecenie Tadeusza (25 grudnia 2026): seniorzy, dzieci, pracownicy biur, metal i punk, młodzi z kręconą grzywką, skejci (S1–S8, tylko w Zagrodzie) i ubrania inspirowane krojami z filmów o modzie, bez ich kadrów i twarzy. Ciała, twarze i tekstury skóry: MakeHuman hm08, MPFB i zasoby systemowe (Data Collection AB, Joel Palmius, Jonas Hauquier), CC0. Szkielet i pozy: Microsoft Rocketbox (MIT) i rocketbox-threejs, Bassem Chagra (MIT). Twarze są fikcyjne. Wypukły znak W na 12 koszulkach usuwa `scripts/setka.mjs`, bo przypominał znak z filmu.
