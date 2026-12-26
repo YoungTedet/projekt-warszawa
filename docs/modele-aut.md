@@ -18,7 +18,7 @@ Auta w grze powstały z gotowych modeli. Wszystkie są na licencji [CC BY 4.0](h
 | taxi | [Taxi 2](https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf) | solid3DDD | CC BY 4.0 | DACZA, taksówka |
 | zestaw | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | CC BY 4.0 | dziewięć aut bez marki: compact, hatchback, sedan, wagon, coupe, suv, offroad, minivan, pickup |
 
-Napisy na tablicach i znaczkach: krój Droid Sans (Apache 2.0).
+Napisy na tablicach i znaczkach: krój DejaVu Sans Bold (licencja DejaVu, wolna).
 
 ## Co zmieniliśmy
 
