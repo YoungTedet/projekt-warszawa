@@ -11,9 +11,10 @@ import { clipOf, wantOf, styleOf, traits } from './chody.js';
 import { jest, SPIS } from './nagrania.js';
 import { siadanie } from './siadanie.js';
 import { postoj } from './zachowania.js';
+import { palce, wczytajPalce, ZASIEG as PALCE } from './palce.js';
 import { stylOsoby } from './typy.js';
 import { Dropped } from './upuszczone.js';
-import { gestykuluj, kolej, telefon, ZASIEG } from './gesty.js';
+import { gestykuluj, kolej, telefon, ZASIEG, NIESIE } from './gesty.js';
 import { seatLift } from './siedziska.js';
 import { leapPose, startle } from './odskok-widok.js';
 export { gaze };
@@ -49,6 +50,7 @@ export class People {
       if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) { if (late) N.swap(a); continue; } /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
       if (late && (d > 90 || (C.ready && C.flat > 0.75 && dx * C.fx + dz * C.fz < -2))) N.swap(a); if (d > 260 * far) continue; if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) { if (late) N.swap(a); continue; } } // poza kadrem (z zapasem na cień)
       const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ const V = a.dodge?.view /* w odskoku stałej postaci a.x to miejsce ciała, a siatka ma inny początek */, face = (a.talk || a.open || a.smile || a.brow) && d < 40 && mouth(a, dt, t); // usta i mimika rozmówcy
+      if (d < PALCE) { if (N?.setka?.nr[a.row] >= 0 || this.jedenastka?.map.has(a)) palce(a, dt, { CLIPS, NIESIE, d, t, wiersze: true }); } else if (a.palce) a.palce = null; // palce mają tylko nowe postacie
       const X11 = this.jedenastka; if (X11 && X11.take(a, d, V)) { if (d < 34 && g < 256) { gA[g * 4] = V ? V[0] : a.x; gA[g * 4 + 1] = a.y; gA[g * 4 + 2] = V ? V[1] : a.z; gA[g * 4 + 3] = a.ang; gB[g * 4] = a.rowA; gB[g * 4 + 1] = a.rowB; gB[g * 4 + 2] = a.mix; gB[g * 4 + 3] = a.tall; g++; } continue; } /* postać z paczki rysuje się sama */
       const sto = N?.setka?.take(a, l), own = sto ?? N?.take(a, l); if (own) { const i = own.n++; this.put(own, i, a, V, face); if (!sto) N.lips(a, own, i, dt); if (l === 0) l = 1; } // siatka z postacie.js; nasza dorysowuje tylko rzeczy noszone
       if (!own || !N.bare[a.row]) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, face); }
