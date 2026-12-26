@@ -3,11 +3,14 @@
 // (pieszy z walkers.js) albo `dodge` (postać stojąca w stałym miejscu): etap `wait` (jeszcze nie zareagowała), `go` (skacze), `after` (ogląda się), `home` (wraca).
 import { LEAP, LEAPS, STAY } from './clips.js';
 import { hash } from './roles.js';
+import { Upadek } from './upadek.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), HALF = Math.PI / 2, NAMES = ['F', 'R', 'B', 'L'];
 export const FEAR = { slow: 1.7, time: 1.25, side: 0.34, far: 20, fast: 3.4, wild: 6 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; zasięg; od tych prędkości skok i skok z zachwianiem
 
 // Czym człowiek ucieka: zależy od wieku, prędkości deski i rzeczy w ręku; ziarno i czas losują jedną z możliwości.
+export const FIXED = /^(lotus|lean|hug|lie|guitar|barista|ride|scoot|drive|car)/; // z tych ruchów nikt nie odskakuje ani się nie przewraca
+const STOJA = new Set(['stroller', 'trolley']); // wózek i walizka na kółkach: człowiek zostaje na nogach
 export const pick = (l, u) => l[Math.min(l.length - 1, Math.floor(u * l.length))];
 function manner(p, v, u) {
   if (p.gap) return v > FEAR.fast && p.role !== 'stroller' ? 'pull' : 'step'; if (p.old) return v < FEAR.wild ? pick(['step', 'heart', 'heart', 'tiptoe'], u) : pick(['heart', 'cover', 'shield', 'hop'], u);
@@ -66,8 +69,8 @@ export class Odskok {
   passes(p, x, z, o, m) { if (!(o.v > 0.2) || (o.leap && o.leap.stage !== 'wait')) return false; const c = Math.cos(o.ang) * o.v, s = Math.sin(o.ang) * o.v; for (const t of [0.25, 0.5, 0.75, 1]) if (this.apart(p, x, z, o, o.x + c * t, o.z + s * t) < m) return true; return false; }
   // Zajęte miejsce widzą w siatce sąsiadów wszyscy: piesi, psy i kolejni skaczący. Dotyczy to też postaci stałych, których walkers.js nie zna.
   hold(p, key) { let s = this.spots.find((q) => q.host === p); if (!s) this.spots.push(s = { host: p, key, spot: true, id: -1, v: 0 }); this.mark(s); }
-  mark(s) { const p = s.host, L = p[s.key], go = L.stage === 'go' && L.d; s.x = go ? L.x1 : p.x; s.z = go ? L.z1 : p.z; s.y = p.y || 0; s.ang = L.ang1; s.gap = p.gap || 0; s.wide = p.wide ?? s.gap; s.r = 0.27 + s.gap / 2; s.go = !!go; this.W.mark(s); }
-  holds() { for (const o of this.goscie) if (o.x < 1e5) this.W.mark(o); this.spots = this.spots.filter((s) => { const L = s.host[s.key]; if (!L || s.host.live === false || (s.key === 'leap' && L.stage !== 'go')) return false; this.mark(s); return true; }); }
+  mark(s) { const p = s.host, L = p[s.key], go = L.stage === 'go' && L.d; if (L.c) { Object.assign(s, { x: L.c.x, z: L.c.z, y: L.c.y, ang: L.c.ang, gap: 0, wide: 0, r: L.stage === 'pad' ? 0.62 : 0.3, go: false }); this.W.mark(s); return; } s.x = go ? L.x1 : p.x; s.z = go ? L.z1 : p.z; s.y = p.y || 0; s.ang = L.ang1; s.gap = p.gap || 0; s.wide = p.wide ?? s.gap; s.r = 0.27 + s.gap / 2; s.go = !!go; this.W.mark(s); }
+  holds() { for (const o of this.goscie) if (o.x < 1e5) this.W.mark(o); this.spots = this.spots.filter((s) => { const L = s.host[s.key]; if (!L || s.host.live === false || (s.key === 'leap' && L.stage !== 'go' && !L.c)) return false; this.mark(s); return true; }); }
   plan(p, q, r, L) {
     const { T, lat } = q, side = Math.abs(lat) < 0.06 ? (hash(p.seed ?? 0.5, 91) < 0.5 ? 1 : -1) : Math.sign(lat), out = Math.atan2(side * T.ux, -side * T.uz), need = r + T.r + 0.5 + Math.min(0.25, T.v * 0.025), cap = LEAP * (p.tall ?? 1) * (p.old ? 0.75 : 1), free = !!LEAPS[L.kind].jump, opts = [];
     if (free && !p.gap) for (const a of [0, 0.5, -0.5, 1, -1]) opts.push([out + a, a]); else for (let i = 0; i < 4; i++) opts.push([p.ang + i * HALF, 0, i]);
@@ -103,7 +106,7 @@ export class Odskok {
   // Zwraca true, gdy osobą rządzi teraz odskok.
   step(p, key, dt, r, o = {}) {
     let L = p[key]; if (!L) { if (!this.list.length) return false; let q = null; for (const T of this.list) { const n = this.risk(T, p, r); if (n && (!q || n.t < q.t)) q = n; } if (!q || (p.scared > this.t && q.t > 0.6)) return false; L = this.start(p, key, q, o, r); }
-    L.t += dt; if (L.stage === 'wait') { if (L.t < L.wait) return false; if (!this.launch(p, L, r)) { if (p.zgubil) { L.stage = 'after'; L.t = 0; L.act = 'pick'; return true; } if (L.hx === undefined) { p[key] = null; return false; } L.stage = 'after'; L.t = L.calm + 0.3; L.act = null; return true; } }
+    if (L.c) return this.lezy(p, key, L, dt); L.t += dt; if (L.stage === 'wait') { if (L.t < L.wait) return false; if (!this.launch(p, L, r)) { if (p.zgubil) { L.stage = 'after'; L.t = 0; L.act = 'pick'; return true; } if (L.hx === undefined) { p[key] = null; return false; } L.stage = 'after'; L.t = L.calm + 0.3; L.act = null; return true; } }
     if (L.stage === 'go') { this.pose(p, L); if (L.t < L.dur) return true; L.stage = 'after'; L.t = L.back ? L.calm + 0.5 : 0; if (L.back) return true; p.scared = this.t + 1; return true; }
     // Po odskoku stoi chwilę i patrzy za deską; nowe zagrożenie zaczyna wszystko od nowa.
     if (L.t > 0.15) for (const T of this.list) { const q = this.risk(T, p, r); if (q && q.t < 0.8 && L.t > (L.d ? 0.15 : 0.6)) { const H = L.home && [L.hx ?? L.x0, L.hz ?? L.z0, L.ha ?? L.ang0]; L = this.start(p, key, q, o, r); if (L.kind !== 'vault') L.wait *= 0.5; if (H) [L.hx, L.hz, L.ha] = H; if (p.zgubil && !this.launch(p, L, r)) { L.stage = 'after'; L.t = 0; L.act = 'pick'; } return true; } }
@@ -117,6 +120,43 @@ export class Odskok {
       Object.assign(L, { stage: 'go', kind, back: true, t: 0, x0: p.x, z0: p.z, x1: X, z1: Z, ang0: p.ang, ang1: p.ang, act: null, d: m, dir, axis: i, name: kind + NAMES[i], full: m / (LEAP * (p.tall ?? 1)), dur: LEAPS[kind].dur / 0.8 }); return true;
     }
     const k = Math.min(1, dt * 4), a = wrap(L.ha - p.ang), v = clamp(a, -1.4 * dt, 1.4 * dt); L.back = true; p.ang += v; p.x += dx * k; p.z += dz * k; if (Math.abs(a) < 0.02) { p.x = L.hx; p.z = L.hz; p.ang = L.ha; p[key] = null; } return true;
+  }
+  // ---------- potrącenie ----------
+  // Deska wjechała w osobę `p` (z touch): przewraca się bezwładnie (upadek.js), wstaje, wścieka się na gracza i dopiero wraca do swoich spraw.
+  // hit = { v, ux, uz, x, z, rag }: prędkość i kierunek jazdy, miejsce skatera, jego własny bezwładny upadek albo null. Zwraca stan (stage: `pad`, `zly`, `wraca`, ciało w `c`) albo null.
+  knock(p, hit) {
+    const key = this.still.includes(p) ? 'dodge' : 'leap', L0 = p[key], s = p.seed ?? hash(p.shift ?? 0.3, 5), u = hash(s, 71 + Math.floor(this.t)); if (!this.swiat || L0?.stage === 'pad') return null;
+    const co = key === 'dodge' ? (L0 ? p.rest : p.clip) : ''; if (key === 'dodge' ? !co || FIXED.test(co) || /^sit/.test(co) : p.arrived && p.goal?.what === 'sit') return null;
+    // Z pary przewraca się ta osoba, którą trafiła deska; dziecko zostaje na nogach. `kto` = strona: −1 lewa, 1 prawa, 0 = idzie sam.
+    const C = Math.cos(p.ang), S = Math.sin(p.ang), kto = !p.gap ? 0 : p.role === 'kid' ? -1 : (hit.z - p.z) * C - (hit.x - p.x) * S < 0 ? -1 : 1, h = p.gap ? (kto * (p.wide ?? p.gap)) / 2 : 0, c = L0?.c ? { ...L0.c } : { x: p.x - S * h, y: p.y || 0, z: p.z + C * h, ang: p.ang }, old = !!p.old, tall = p.gap && kto > 0 === (p.prawa ?? true) ? p.wzrost2 ?? 1 : p.wzrost ?? p.tall ?? 1;
+    const L = { stage: 'pad', t: 0, c, kto, pad: null, name: '', kind: 'pad', d: 0, back: false, miss: 0, act: null, acts: this.zlosc(s, old, (old ? 5.5 : 4.8) + 2 * u), zly: (old ? 5.5 : 4.8) + 2 * u, obraca: false, droga: 0, v: 0, skret: 0, T: { ...hit }, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang, home: key === 'dodge' || !!kto, hx: L0?.hx ?? (kto ? c.x : L0?.x0 ?? p.x), hz: L0?.hz ?? (kto ? c.z : L0?.z0 ?? p.z), ha: L0?.ha ?? L0?.ang0 ?? p.ang }; p[key] = L; this.stat.padli = (this.stat.padli ?? 0) + 1;
+    if (STOJA.has(p.role)) L.stage = 'zly'; else {
+      const { v, ux, uz } = hit, own = (p.v || 0) * 0.7, bok = u < 0.5 ? -1 : 1, deep = (p.y || 0) < -1, W = this.W;
+      L.pad = new Upadek(this.swiat, { x: c.x, y: c.y, z: c.z, ang: c.ang }, tall, { idzie: (p.v || 0) > 0.4, stary: old, lezy: 0.35 + 0.8 * u + (old ? 0.6 : 0) + 0.06 * v, tempo: old ? 0.95 : 1.15, seed: s, wolno: (x, z) => deep || !W.wet(x, z, 0.24), ku: () => this.at })
+        .pchnij((y, side) => { const k = y < 0.5 ? 0.5 * v : 0.55 + 0.4 * v, q = bok * side * 0.35; return [ux * k + C * own - uz * bok * 0.3 + ux * q, 0.25 + 0.06 * v, uz * k + S * own + ux * bok * 0.3 + uz * q]; }); // deska podcina nogi, a ciało skatera pcha tułów
+      if (hit.rag) L.pad.inny = hit.rag;
+    }
+    this.hold(p, key); return L;
+  }
+  // Gesty złości, jeden po drugim: [klip, początek, koniec] w sekundach od wstania.
+  zlosc(s, old, ile) {
+    const i = Math.floor(hash(s, 72 + Math.floor(this.t)) * 4), G = old ? [['mowaPalecZly', 1.9], ['fist', 1.7], ['temple', 1.4], ['shoo', 1.5]] : [['mowaReceZly', 2.8], ['mowaPalecZly', 2.1], ['shout', 2.2], ['temple', 1.3]], out = [];
+    for (let k = 0, t = 0.25; t < ile - 0.7; k++) { const [n, d] = G[(i + k) % 4], e = Math.min(ile - 0.2, t + d); out.push([n, t, e]); t = e; } return out;
+  }
+  lezy(p, key, L, dt) {
+    const c = L.c, P = this.at, solo = !L.kto; L.t += dt; L.v = L.skret = 0; const obrot = (ku, tempo) => { const w = wrap(ku - c.ang), v = clamp(w * 5, -tempo, tempo) * dt; c.ang += Math.abs(v) > Math.abs(w) ? w : v; L.skret = v / Math.max(dt, 1e-3); return w; };
+    if (L.stage === 'pad') { const U = L.pad; U.step(dt); c.x = U.x; c.y = U.y; c.z = U.z; if (U.etap === 'koniec') { c.ang = U.root.ang; L.stage = 'zly'; L.t = 0; } }
+    else if (L.stage === 'zly') {
+      const w = wrap(Math.atan2(P.z - c.z, P.x - c.x) - c.ang), far = Math.hypot(P.x - c.x, P.z - c.z) > 40; if (!far && Math.abs(w) > (L.obraca ? 0.12 : 0.85) && L.t < L.zly - 0.8) { L.obraca = true; obrot(c.ang + w, 3.2); } else L.obraca = false;
+      // Podchodzi do gracza na odległość rozmowy, ale najwyżej 2,5 m i nigdy na jezdnię ani w ścianę.
+      const d = Math.hypot(P.x - c.x, P.z - c.z); if (d > 1.45 && d < 9 && Math.abs(w) < 0.6 && L.t > 0.3 && L.droga < 2.5 && Math.abs((P.y || 0) - c.y) < 0.5) { const v = Math.min(1.25, (L.t - 0.3) * 3, (d - 1.35) * 3), x = c.x + Math.cos(c.ang) * v * dt, z = c.z + Math.sin(c.ang) * v * dt; if (((p.y || 0) < -1 || !this.W.wet(x, z, 0.3)) && !this.swiat.hits(x, z, c.y, 0.3, 1.6)) { c.x = x; c.z = z; L.droga += v * dt; L.v = v; } }
+      if (L.t > L.zly) { if (L.home) { L.stage = 'wraca'; L.t = 0; } else { p.ang = c.ang; p.scared = this.t + 1; p[key] = null; return false; } }
+    } else { // z powrotem na swoje miejsce albo do osoby, z którą szedł
+      const dx = L.hx - c.x, dz = L.hz - c.z, d = Math.hypot(dx, dz), gone = Math.abs(c.x - P.x) + Math.abs(c.z - P.z) > 150;
+      if (d > 0.05 && !gone) { if (Math.hypot(P.x - L.hx, P.z - L.hz) > 0.6 || d > 0.95 || L.t > 20) { /* gracz stoi na jego miejscu: czeka obok */ const w = obrot(Math.atan2(dz, dx), 3.2), v = Math.min(1.15, 0.2 + d * 2.2, d / Math.max(dt, 1e-3)) * clamp(Math.cos(w) * 1.3, 0, 1); c.x += (dx / d) * v * dt; c.z += (dz / d) * v * dt; L.v = v; } }
+      else if (gone || Math.abs(obrot(L.ha, 2.6)) < 0.03) { c.x = L.hx; c.z = L.hz; c.ang = L.ha; if (solo) { p.x = c.x; p.z = c.z; p.ang = c.ang; } p[key] = null; return true; }
+    }
+    if (solo) { p.x = c.x; p.z = c.z; if (L.stage !== 'pad') p.ang = c.ang; } return true;
   }
   // Kogo dotyka punkt (x, z, y) o promieniu r: deska może się o niego zatrzymać. Zwraca osobę albo null.
   touch(x, z, y = 0, r = 0.12) {

@@ -4,6 +4,7 @@ import { Pusta } from '../people/pusta.js';
 import { rx, ry, rz, app, add, cross, euler, solve } from '../people/rig.js';
 import { FLIPS } from './tricks.js';
 import { Fall } from './fall.js';
+import { poza } from '../people/upadek.js';
 import { Postoj, raise, body as above, ENDS, UNDER } from './postoj.js';
 import { flightOf, footwork } from './flight.js';
 import { airArms, cruise as rampPose, grindPose, manualPose, noise, GRAB } from './pose.js';
@@ -92,6 +93,7 @@ export class Rider {
     this.time += dt; const T = this.time, sg = s.switched ? -1 : 1;
     const airborne = s.state === 'air', grind = s.state === 'grind', bail = s.state === 'bail', slideGrind = grind && s.grind.kind === 'slide';
     this.root.position.set(s.x, s.y, s.z); this.root.position.y += Math.abs(s.tilt) * 0.27; this.root.rotation.set(s.pitch + s.tilt, s.dir, 0, 'YXZ');
+    if (s.drga > 0.02 && s.state === 'roll') { const q = s.drga, r = () => Math.random() * 2 - 1; this.root.position.y += q * 0.004 * (1 + r()); this.root.rotation.x += r() * q * 0.013; this.root.rotation.z += r() * q * 0.016; if (this.sp.v.hip) { this.sp.v.hip[1] += r() * q * 0.5; for (const n of ['hL', 'hR']) if (this.sp.v[n]) this.sp.v[n][1] += r() * q * 0.9; } } // wypustki dla niewidomych: deska drży, a z nią kolana i ręce
     if (this.last && Math.hypot(this.last[0] - s.x, this.last[1] - s.z) > 3) { this.sp = new Springs(); this.back = this.step = this.show = null; this.idle.reset(); } this.last = [s.x, s.z];
     if (bail) { this.show = null; this.idle.reset(); if (!this.down) { this.thud = false; this.press = 0; this.knee = null; this.bent = null; this.fall.start(s); this.face = this.turn.rotation.y; for (const n of ['L', 'R']) if (this.feet[n]) for (const [k, v] of [['f', this.feet[n].p], ['a', this.feet[n].a]]) { this.sp.x[k + n] = [...v]; this.sp.v[k + n] = v.map(() => 0); } const o = this.board; this.off = { p: o.position.toArray(), r: [o.rotation.x, 0, 0], y: o.rotation.y, z: o.rotation.z, t: 0, first: true }; } this.down = true; this.updateFall(s, dt); return; }
     const facing = s.body + (s.switched ? Math.PI : 0), slide = s.slide || 0, wob = s.wob || 0, impact = s.impact || 0, man = s.man, wind = airborne ? 0 : s.wind * sg, lean = airborne ? 0 : s.lean * clamp(s.v / 3), toe = lean * sg;
@@ -336,18 +338,21 @@ export class Rider {
     this.fig.pose(pose);
   }
 
+  // Poza widoczna na ekranie jako początek bezwładnego upadku: 16 macierzy względem miejsca jazdy.
+  cialo(s) { this.root.updateMatrixWorld(true); return poza(this.fig.data, this.fig.mesh.matrixWorld.elements, s); }
   // Gleba: postać obraca się w stronę jazdy i gra klatki z fall.js, deska leci osobno (s.loose), a na końcu obie znów się spotykają.
   updateFall(s, dt) {
-    const t = s.bailT, B = s.loose, P = this.fall.pose(s, dt), S = this.sp, b = this.board, q = (k, v, w, z) => S.go(k, v, w, z, dt);
+    const t = s.bailT, B = s.loose, rag = s.fall.rag, P = rag ? null : this.fall.pose(s, dt), S = this.sp, b = this.board, q = (k, v, w, z) => S.go(k, v, w, z, dt);
     const c = Math.cos(s.dir), d = Math.sin(s.dir), dx = B.x - s.x, dz = B.z - s.z, lx = dx * c - dz * d, lz = dx * d + dz * c, roll = B.roll, F = s.fall, sx = (F.spot?.x ?? s.x) - s.x, sz = (F.spot?.z ?? s.z) - s.z;
     // Ciało obraca się w stronę jazdy, a po wstaniu tam, dokąd idzie albo dokąd patrzy kamera (F.look), żeby przejście do widoku pieszo nie przekręcało postaci.
-    const aim = t > F.walk && Math.hypot(sx, sz) > 0.3 ? Math.atan2(-(sx * d + sz * c), sx * c - sz * d) : Math.PI / 2 + (t > F.walk && F.look !== undefined ? F.look - s.dir : 0), cap = (t > F.walk ? 6.5 : 20) * dt, step = clamp(wrap(aim - this.face) * (1 - Math.exp(-dt * 10)), -cap, cap); this.face += step; this.fall.spin = t > s.fall.walk ? Math.abs(step) / Math.max(dt, 1e-3) : 0; const turn = this.face; // obrót na nogach krokami, nie w miejscu
+    const aim = t > F.walk && Math.hypot(sx, sz) > 0.3 ? Math.atan2(-(sx * d + sz * c), sx * c - sz * d) : Math.PI / 2 + (t > F.walk && F.look !== undefined ? F.look - s.dir : 0), cap = (t > F.walk ? 6.5 : 20) * dt, step = rag ? wrap(-rag.root.ang - s.dir - this.face) : clamp(wrap(aim - this.face) * (1 - Math.exp(-dt * 10)), -cap, cap); this.face += step; this.fall.spin = t > s.fall.walk ? Math.abs(step) / Math.max(dt, 1e-3) : 0; const turn = this.face; // obrót na nogach krokami, nie w miejscu
     b.rotation.order = 'YXZ'; const over = Math.cos(roll), ly = Math.max(0, B.y - s.y) + (over > 0 ? 0.081 * over : -0.05 * over) + 0.095 * Math.abs(Math.sin(roll)), ry0 = B.yaw; // na kółkach, na boku albo na blacie: zawsze dotyka ziemi
     b.position.set(lx, ly, lz); b.rotation.set(0, ry0, roll); const O = this.off; if (O) { // przejście z jazdy do upadku bez skoku
       if (O.first) { O.first = false; O.p = O.p.map((v, i) => v - [lx, ly, lz][i]); O.y = Math.round((O.y - ry0) / Math.PI) * -Math.PI + O.y - ry0; O.z = wrap(O.z - roll); } const k = Math.exp(-O.t * 14); O.t += dt; b.position.x += O.p[0] * k; b.position.y += O.p[1] * k; b.position.z += O.p[2] * k; b.rotation.x = O.r[0] * k; b.rotation.y += O.y * k; b.rotation.z += O.z * k; }
     this.wheel(null, dt);
     this.loose = { x: b.position.x, y: b.position.y - DECK + 0.035, z: b.position.z, yaw: b.rotation.y, roll, turn };
     this.root.rotation.x = 0; this.tilt.rotation.set(0, 0, 0); this.turn.rotation.y = turn;
+    if (rag) { rag.kosci(this.fig.data, 0, { x: s.x, y: s.y, z: s.z, ang: -(s.dir + turn) }); this.fig.write(); return; } // bezwładne ciało: kości wprost z upadek.js
     if (P.body) { // cały korpus obraca się swobodnie (bark, bok, siad): głowa względem klatki, kolana i łokcie zgodnie z miednicą
       const st = S.x, go = P.o, w = this.fall.kind === 'bark' ? 46 : 24; if (!st.hed) { st.hed = st.hea ? headOn(this.fig.data) : [0, 0, 0]; /* głowa rusza dokładnie stamtąd, gdzie była */ S.v.hed = [0, 0, 0]; }
       if (st.pel && Math.abs(go[1] - st.pel[1]) > Math.PI) st.pel[1] += Math.round((go[1] - st.pel[1]) / (2 * Math.PI)) * 2 * Math.PI; // pełny obrót przez bark liczymy od nowa

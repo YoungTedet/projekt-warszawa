@@ -43,6 +43,7 @@ export const zielna = {
     return k.solids;
   },
 };
-// Szklane sklepienie nad zejściem do garażu: przezroczystą siatkę rysuje decor/zielna.js, tutaj tylko bryła kolizji (city.solids).
+// Szklane sklepienie nad wejściem 9 stacji Świętokrzyska (schody z OSM leżą dokładnie pod nim): przezroczystą siatkę rysuje decor/zielna.js, tutaj tylko kolizja.
+// Otwarte od ul. Zielnej (u = −l); boki i tył zamyka szkło.
 export const VAULT = { x: 57.4, z: -498.55, angle: -18.8, r: 2.9, h: 3.6, l: 7.1 };
-export const vaultSolids = () => { const A = (VAULT.angle * Math.PI) / 180, c = Math.cos(A), s = Math.sin(A), at = (u, v) => [VAULT.x + u * c - v * s, VAULT.z + u * s + v * c], { l, r, h } = VAULT; return [{ id: 'szklane sklepienie', rings: [[at(-l - 0.2, -r - 0.15), at(l + 0.2, -r - 0.15), at(l + 0.2, r + 0.15), at(-l - 0.2, r + 0.15)]], y0: 0, y1: h }]; };
+export const vaultSolids = () => { const A = (VAULT.angle * Math.PI) / 180, c = Math.cos(A), s = Math.sin(A), at = (u, v) => [VAULT.x + u * c - v * s, VAULT.z + u * s + v * c], { l, r, h } = VAULT; return [[-l, l, -r - 0.15, -r + 0.15], [-l, l, r - 0.15, r + 0.15], [l - 0.1, l + 0.2, -r, r]].map(([a, b, p, q]) => ({ id: 'szklane sklepienie', rings: [[at(a, p), at(b, p), at(b, q), at(a, q)]], y0: 0, y1: h })); };

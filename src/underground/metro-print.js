@@ -1,11 +1,11 @@
 // Druk stacji metra: tablice, kierunki, witryny lokali, reklamy i plan linii w jednym atlasie oraz tablice odjazdów rysowane na bieżąco.
 // Nazwa stacji, linia i ulice są prawdziwe; nazwy lokali i reklamy zmyślone, bez cudzych logotypów.
 import * as THREE from 'three';
-import { P, along, across } from './metro-frame.js';
+import { CENTRUM_FRAME } from './metro-frame.js';
 import { FotoBuilder, fotoFit, fotoOn, LOOK } from '../world/grafiki.js';
 import { PLAKATY, SZEROKIE, hang } from '../data/grafiki.js';
 
-const W = 2048, H = 3072, NAVY = '#1b3a73', PAPER = '#ecebe4', INK = '#16264d';
+const W = 2048, H = 3328, NAVY = '#1b3a73', PAPER = '#ecebe4', INK = '#16264d';
 const F = (px, w = 500) => `${w} ${px}px "Helvetica Neue", Arial, sans-serif`;
 const STOPS = ['Kabaty', 'Natolin', 'Imielin', 'Stokłosy', 'Ursynów', 'Służew', 'Wilanowska', 'Wierzbno', 'Racławicka', 'Pole Mokotowskie', 'Politechnika', 'Centrum', 'Świętokrzyska', 'Ratusz Arsenał', 'Dworzec Gdański', 'Plac Wilsona', 'Marymont', 'Słodowiec', 'Stare Bielany', 'Wawrzyszew', 'Młociny'];
 const SHOPS = [['KSERO PASAŻ', '#e9c51f', '#1a1a1a', 'papier'], ['TELEFONY · SERWIS', '#d8362f', '#ffffff', 'szkło'], ['KSIĘGARNIA POD PERONEM', '#7c1f2d', '#fff3da', 'książki'], ['PUNKT INFORMACJI', '#c8202b', '#ffffff', 'biuro'], ['KWIATY STOKROTKA', '#2f7d4a', '#ffffff', 'kwiaty'], ['KRAWCOWA OD RĘKI', '#3a3f55', '#ffffff', 'ubrania'], ['OPTYK SOCZEWKA', '#1f6d8c', '#ffffff', 'szkło'], ['ODZIEŻ MODNA NITKA', '#17171a', '#f3efe6', 'ubrania']];
@@ -27,6 +27,16 @@ export function print() {
   for (const d of [1, -1]) put(`wyjście${d}`, 420, 96, (w, h) => { fill(PAPER, 0, 0, w, h); text('wyjście', d > 0 ? 24 : w - 24, h / 2, INK, F(66), d > 0 ? 'left' : 'right'); arrow(d > 0 ? w - 60 : 60, h / 2 + 4, 34, d, INK); });
   const way = (key, lines, d) => put(key, 620, 136, (w, h) => { fill(PAPER, 0, 0, w, h); lines.forEach((s, i) => text(s, d > 0 ? w - 110 : 110, (h * (i + 0.5)) / lines.length + 2, INK, F(lines.length > 1 ? 44 : 54), d > 0 ? 'right' : 'left', 490)); arrow(d > 0 ? w - 54 : 54, h / 2, 34, d, INK); });
   way('jerozolimskie1', ['Al. Jerozolimskie', 'ul. Marszałkowska'], 1); way('jerozolimskie-1', ['Al. Jerozolimskie', 'ul. Marszałkowska'], -1); way('defilad1', ['Plac Defilad', 'Muzeum'], 1); way('defilad-1', ['Plac Defilad', 'Muzeum'], -1); way('mlociny1', ['kierunek Młociny'], 1); way('mlociny-1', ['kierunek Młociny'], -1); way('kabaty1', ['kierunek Kabaty'], 1); way('kabaty-1', ['kierunek Kabaty'], -1);
+  // Świętokrzyska: numery wyjść i kierunki do linii.
+  for (let i = 1; i <= 9; i++) put(`sw-wyjście${i}`, 420, 96, (w, h) => { fill(PAPER, 0, 0, w, h); text('wyjście', 24, h / 2, INK, F(62)); fill('#e0b41c', w - 100, 0, 100, h); text(String(i), w - 50, h / 2 + 4, '#1a1a1a', F(78, 700), 'center'); });
+  const line = (key, w0, lines) => put(key, w0, 100, (w, h) => { fill(NAVY, 0, 0, w, h); let a = 14; for (const [s, c] of lines) { if (c) { fill(c, a, 14, 104, 72); text(s, a + 52, h / 2 + 3, '#fff', F(54, 800), 'center'); a += 124; } else { text(s, a, h / 2 + 3, '#fff', F(50)); a += g.measureText(s).width + 20; } } });
+  line('sw-m1', 560, [['M1', '#2b59a8'], ['do pociągów']]); line('sw-m2', 560, [['M2', '#c9202c'], ['do pociągów']]); line('sw-doM1', 700, [['M1', '#2b59a8'], ['przejście, wyjścia 7–9']]); line('sw-doM2', 700, [['M2', '#c9202c'], ['przejście, wyjścia 1–6']]);
+  // Peron M1 Świętokrzyskiej.
+  put('sw-pas', 700, 40, (w, h) => { fill('#dcdcd6', 0, 0, w, h); text('Świętokrzyska', w / 2, h / 2 + 1, '#3a4a8a', F(30), 'center'); });
+  put('sw-nazwa', 440, 92, (w, h) => { fill('#e4e4df', 0, 0, w, h); fill('#2b59a8', 0, 0, 14, h); text('Świętokrzyska', 34, h / 2 + 3, INK, F(54)); });
+  put('sw-m2słup', 170, 100, (w, h) => { fill('#b8182a', 0, 0, w, h); text('M2', w / 2, 38, '#fff', F(58, 800), 'center'); text('zejście schodami', w / 2, 84, '#fff', F(18), 'center'); });
+  put('sw-strzałka', 90, 300, (w, h) => { fill('#a7a39c', 0, 0, w, h); fill('#b8182a', 0, 200, w, 66); text('M2', w / 2, 236, '#fff', F(46, 800), 'center'); g.fillStyle = '#b8182a'; for (const y of [14, 78, 142]) { g.beginPath(); g.moveTo(w / 2, y); g.lineTo(w / 2 + 24, y + 40); g.lineTo(w / 2 - 24, y + 40); g.fill(); } });
+  put('sw-antresola', 620, 100, (w, h) => { fill(NAVY, 0, 0, w, h); fill('#e0b41c', 0, 0, 14, h); text('wyjścia 1–9', 36, h / 2 + 3, '#fff', F(50)); fill('#c9202c', w - 280, 14, 104, 72); text('M2', w - 228, h / 2 + 3, '#fff', F(54, 800), 'center'); });
   put('winda', 150, 190, (w, h) => { fill('#f2cf1d', 0, 0, w, h); g.strokeStyle = '#1a1a1a'; g.lineWidth = 8; g.strokeRect(42, 22, 66, 92); g.beginPath(); g.moveTo(75, 34); g.lineTo(90, 58); g.lineTo(60, 58); g.fillStyle = '#1a1a1a'; g.fill(); g.beginPath(); g.moveTo(75, 102); g.lineTo(90, 78); g.lineTo(60, 78); g.fill(); text('winda', w / 2, 152, '#1a1a1a', F(42), 'center'); });
   put('m', 190, 190, (w, h) => { fill('#c9202c', 0, 0, w, h); text('M', w / 2, h / 2 + 8, '#fff', F(170, 800), 'center'); });
   put('wc', 120, 190, (w, h) => { fill('#e8692a', 0, 0, w, h); arrow(60, 60, 34, -1, '#1a1a1a'); text('WC', w / 2, 140, '#1a1a1a', F(54), 'center'); });
@@ -72,7 +82,7 @@ export class Boards {
 
 // Zbiór prostokątów z atlasu; glow = własne światło (reklamy na ekranach, kasetony).
 export class Prints {
-  constructor() { this.p = []; this.n = []; this.uv = []; this.g = []; this.i = []; this.foto = null; }
+  constructor(frame = CENTRUM_FRAME) { this.f = frame; this.p = []; this.n = []; this.uv = []; this.g = []; this.i = []; this.foto = null; }
   // Zdjęcie w pełnym kadrze; poziome bywa szersze niż pole, więc u góry i u dołu zostaje czarny pas gabloty.
   ad(c, n, w, h) {
     const wide = w > h, H = wide ? Math.min(h, w / 2.09) : h, name = hang(wide ? SZEROKIE : PLAKATY, c[0], c[2] + 1e4, 60), rx = n[1], rz = -n[0], o = (a, d) => [c[0] + n[0] * 0.012 + (rx * a * w) / 2, c[1] + (d * H) / 2, c[2] + n[1] * 0.012 + (rz * a * w) / 2];
@@ -86,7 +96,7 @@ export class Prints {
     this.i.push(b, b + 1, b + 2, b, b + 2, b + 3);
   }
   // Tablica w układzie stacji: side 's1'/'s0' = czytana od południa/północy, 't1'/'t0' = od wschodu/zachodu.
-  sign(uv, s, t, y, side, h, glow = 0, w = h * (uv[4] ?? 1)) { const [x, z] = P(s, t), v = side[0] === 's' ? along(s) : across(s), k = side[1] === '1' ? 1 : -1; this.put(uv, [x, y, z], [v[0] * k, v[1] * k], w, h, glow); }
+  sign(uv, s, t, y, side, h, glow = 0, w = h * (uv[4] ?? 1)) { const { P, along, across } = this.f, [x, z] = P(s, t), v = side[0] === 's' ? along(s) : across(s), k = side[1] === '1' ? 1 : -1; this.put(uv, [x, y, z], [v[0] * k, v[1] * k], w, h, glow); }
   mesh(map, name) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(this.g, 1)); g.setIndex(this.i); g.computeBoundingSphere();
     const m = new THREE.MeshLambertMaterial({ map }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow;'); };

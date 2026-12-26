@@ -17,7 +17,7 @@ import { Dropped } from './upuszczone.js';
 import { gestykuluj, kolej, telefon, ZASIEG, NIESIE } from './gesty.js';
 import { seatLift } from './siedziska.js';
 import { Obsada, RZECZY as TRZYMANE } from './obsada.js';
-import { leapPose, startle } from './odskok-widok.js';
+import { leapPose, startle, lezyPose, wstal } from './odskok-widok.js';
 import { WSTAWKI, WPLYW, wstawka, zacznij, zostalo, spotkanie, faza, doWejscia, odstep, SPOTKANIE } from './wstawki.js';
 export { gaze };
 
@@ -54,13 +54,13 @@ export class People {
   // Raz na klatkę: ruch własny (hooki), wybór dokładności i zapis buforów.
   update() {
     const t = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0, t - this.time)); this.time = t; this.dt = dt; const C = this.cam; this.extras.begin(); nagrania().tick(this.gl);
-    for (const h of this.hooks) h(dt, t, C);
+    for (const h of this.hooks) h(dt, t, C); nagrania().dosun(this.gl); // pozy leżących
     const far = this.far ?? 1, n = [[0, 0], [0, 0], [0, 0]], wide = C.k * 1.15 + 0.1, G = this.contact, gA = G.iA.array, gB = G.iB.array, N = this.miasto; let g = 0; N?.begin();
     for (const a of this.actors) {
       if (!a.live || a.y > this.roof || (this.out && this.out(a.x, a.y, a.z))) { a.widac = false; continue; } /* z podziemi i hali dworca ulicy nie widać; `roof` i `out(x, y, z)` ustawia underground/index.js */ const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz, a.y - C.y + 1);
       a.d = d; if (d > 260 * far) { a.widac = false; continue; } if (C.ready && C.flat > 0.75 && d > 16) { const u = dx * C.fx + dz * C.fz, v = Math.abs(dz * C.fx - dx * C.fz); if (v > Math.max(0, u) * wide + 14) { a.widac = false; continue; } } // poza kadrem (z zapasem na cień)
       a.widac = true; if (!N) continue; if (a.talk?.trzyma || a.naRozmowe || a.play?.daj) this.rozmowna(a, t); const w = a.woman ? 1 : 0; let l = d < NEAR * far ? 0 : d < MID * far ? 1 : 2; /* pool.far: mnożnik zasięgów z opcji graficznych */ const V = a.dodge?.view /* w odskoku stałej postaci a.x to miejsce ciała, a siatka ma inny początek */, face = (a.talk || a.open || a.smile || a.brow) && d < 40 && mouth(a, dt, t); // usta i mimika rozmówcy
-      if (d < PALCE) palce(a, dt, { CLIPS, NIESIE, d, t, wiersze: true }); else if (a.palce) a.palce = null;
+      if (d < PALCE && !a.wiotko) palce(a, dt, { CLIPS, NIESIE, d, t, wiersze: true }); else if (a.palce) a.palce = null;
       const own = N.take(a, this.kto[a.row]); if (own) this.put(own, own.n++, a, V, face); if (!this.gole[a.row]) { while (n[l][w] >= CAP[l] && l < 2) l++; if (n[l][w] < CAP[l]) this.put(this.sets[l][w], n[l][w]++, a, V, false); }
       if (d < 34 && g < 256 && !a.inside && !a.lean) { gA[g * 4] = V ? V[0] : a.x; gA[g * 4 + 1] = a.y; gA[g * 4 + 2] = V ? V[1] : a.z; gA[g * 4 + 3] = a.ang; gB[g * 4] = a.rowA; gB[g * 4 + 1] = a.rowB; gB[g * 4 + 2] = a.mix; gB[g * 4 + 3] = -a.tall; g++; } // plamy pod stopami
     }
@@ -127,14 +127,14 @@ export class Crowd {
       const manner = (b, seed, own, not = null) => { const k = b.who.slots, st = styleOf(seed, { woman: !!b.who.woman, age: own ? p.age : b.who.age, old, pace: p.pace, pack: k.has(SLOT.backpack), bag: k.has(SLOT.tote) || k.has(SLOT.cross), dressy: k.has(SLOT.dress) || k.has(SLOT.skirt) || k.has(SLOT.jacket), not }); b.clip = clipOf(st, b.who.woman); b.want = wantOf(st, b.who.woman); b.style = st; if (SZELKI[st]) nogi(b, seed, SZELKI[st]); b.postoj = postoj(seed, { woman: !!b.who.woman, old, age: own ? p.age : b.who.age, bag: k.has(SLOT.backpack) || k.has(SLOT.tote) || k.has(SLOT.cross) }, b.want); };
       if (['old', 'brisk', 'stroll', 'walkW', 'walkM', 'walkTalk', 'walkPocket'].includes(a.clip)) manner(a, s, true); else if (RZECZY.includes(clip)) nogi(a, s, clip); else if (clip === 'hands') nogi(a, s, role === 'kid' ? 'zaDziecko' : 'zaPrawa'); if (solo && typ === 8 && a.clip === 'walkPhone' && SPIS.has('pSelfW')) { a.want = 'pSelfW'; a.nies = null; a.postoj = 'pSelfS'; } if (solo && typ === 6 && !p.carry && !a.grip && !/walkCall|walkBag/.test(clip) && hash(s, 42) < 0.3 && SPIS.has('pLapW')) a.want = 'pLapW'; if (torby) { a.nies = null; a.want = SPIS.has('wSiatki') ? 'wSiatki' : 'pBagsW'; a.postoj = 'pBagsS'; } else if (opt.with.includes('keys')) a.want = a.postoj = null; /* klucze w dłoni, nie w kieszeni */ Object.assign(a, traits(s, a.style)); if (a.style === 'plecak' || a.style === 'turysta') a.grip = 0;
       if (p.gap) {
-        const m = (a.mate = this.pool.add(walker(hash(s, 11)))), kid = role === 'kid', left = p.hold || kid; m.right = left || hash(s, 18) < 0.5; m.pace = p.pace; m.clip = kid ? 'kid' : p.hold ? 'handsL' : old ? 'old' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM'; m.calm = m.rest = 'idle';
+        const m = (a.mate = this.pool.add(walker(hash(s, 11)))), kid = role === 'kid', left = p.hold || kid; m.right = left || hash(s, 18) < 0.5; p.prawa = m.right; m.pace = p.pace; m.clip = kid ? 'kid' : p.hold ? 'handsL' : old ? 'old' : slow ? 'stroll' : hash(s, 12) < 0.5 ? 'walkW' : 'walkM'; m.calm = m.rest = 'idle';
         this.pool.dress(m, person(hash(s, 13), kid ? { age: 0.1, without: ['tote'] } : { age: clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), woman: hash(s, 15) < 0.75 ? !w : w, ...(old ? null : stylOsoby(hash(s, 13), clamp(p.age + (hash(s, 14) - 0.5) * 0.08, 0.24, 1), hash(s, 15) < 0.75 ? !w : w, p.x, p.z)), without: left ? ['tote', 'cross'] : [] }));
         const s2 = hash(s, 35); if (!kid && !p.hold) manner(m, s2, false, a.style); else if (!kid) nogi(m, s2, 'zaLewa'); Object.assign(m, traits(s2, m.style)); if (Math.abs(m.bit - a.bit) < 0.08) m.bit = a.bit > 0.12 ? a.bit - 0.1 : a.bit + 0.1; // obok siebie różny krok, więc nie idą równo
       }
       return a;
     });
     // Pasażer w pojeździe wygląda tak jak na przystanku: miejsca w pojazdach dostają numer wiersza wyglądu pieszego (crew.js).
-    for (const a of this.walkers) { a.p.dress = { row: a.row, who: a.who }; if (a.mate) a.p.dress2 = { row: a.mate.row, who: a.mate.who }; }
+    for (const a of this.walkers) { a.p.wzrost = a.tall; a.p.wzrost2 = a.mate?.tall ?? 1; a.p.dress = { row: a.row, who: a.who }; if (a.mate) a.p.dress2 = { row: a.mate.row, who: a.mate.who }; }
     this.ludzie = people.board?.W; this.pack = people.board?.W.pack; this.fright = people.board?.W.fright; this.hand = [0, 0, 0];
     const S = people.board?.W.sim, buses = S?.cars.filter((c) => c.kind.big); if (S) people.board.crew = (v, unit) => { const l = this.pool.crew?.lists; return l?.get(v.kind ? `bus${buses.indexOf(v) + 32 * unit}` : `tram${S.trams.indexOf(v) + 31 * unit}`); };
     this.pool.hooks.push((dt, t, C) => this.step(dt, C));
@@ -143,7 +143,7 @@ export class Crowd {
     const X = this.pool.extras, now = this.pool.time; this.zdarzenia(C, dt);
     for (const a of this.walkers) {
       const p = a.p; a.live = p.live && p.x < 9e5; if (a.mate && !a.live) a.mate.live = false; if (!a.live) continue; const deep = p.trip?.state === 'inside'; a.inside = deep ? 2 : 0; if (a.mate) a.mate.inside = a.inside;
-      if (p.leap && p.leap.stage !== 'wait') { this.leaping(a, p, p.leap, dt, now, X); this.drop(a, p, p.leap); continue; } a.saw = null; if (a.lost === 'phone' && !p.leap) this.dropped.back(a);
+      if (p.leap && p.leap.stage !== 'wait') { this.leaping(a, p, p.leap, dt, now, X); this.drop(a, p, p.leap); continue; } a.saw = null; if (a.padl) wstal(a); if (a.mate?.padl) wstal(a.mate); if (a.lost === 'phone' && !p.leap) this.dropped.back(a);
       // Dalsi i niewidoczni są liczeni co kilka klatek (`p.owe` = czas od ostatniego kroku symulacji), więc między krokami obraz idzie dalej tym samym tempem; bez tego stali dwie klatki i przeskakiwali.
       const po = p.leap || deep ? 0 : Math.min(0.1, p.owe || 0), pa = p.ang + (p.turn || 0) * po, c = Math.cos(pa), s = Math.sin(pa), m = a.mate, wx = p.x + c * p.v * po, wz = p.z + s * p.v * po; a.swing = p.turn;
       // Lider i towarzysz idą po obu stronach punktu z symulacji; w ciasnym miejscu jedno chowa się za drugim. Na pogawędkę obracają się do siebie.
@@ -163,7 +163,7 @@ else if (p.pet) p.pet.tall = a.tall;
       this.rece(a, m, p, dt, now, d); if (this.talking(a, m, p, dt, now)) continue;
       if (d < 50) { this.glance(a, m, p, C, d, now, dt, 1); if (m) this.glance(m, a, p, C, d, now, dt, -1); }
     }
-    if (this.fright?.at) startle(this.pool, this.fright, dt, now, this.pack.hosts); this.dropped.update(dt); this.walkDogs(dt, C, X);
+    if (this.fright?.at) startle(this.pool, this.fright, dt, now, this.pack.hosts, stride); this.dropped.update(dt); this.walkDogs(dt, C, X);
   }
   // Wstawki (wstawki.js): nagranie prowadzi osobę po ziemi, a tu dostaje pozę; na początku i na końcu miesza się z chodem w tej samej fazie kroku.
   wstawiony(a, p, dt) {
@@ -213,10 +213,15 @@ else if (p.pet) p.pet.tall = a.tall;
   }
   // Kawa albo telefon wypada z ręki na początku skoku; telefon wraca do dłoni w połowie podnoszenia.
   drop(a, p, L) {
-    if (L.back) return; if (L.stage === 'go') { if (L.kind === 'drop' && L.d && !a.lost && p.carry && L.t > 0.14 * L.dur) this.dropped.let(a, p.carry, this.fright.floor(p, L.x1, L.z1), L); } else if (a.lost === 'phone' && L.act === 'pick' && L.t > 1.1) this.dropped.back(a);
+    if (L.back) return; if (L.c) { if (L.stage === 'pad' && L.pad && L.kto <= 0 && !a.lost && p.carry && L.t > 0.1) { const f = this.fright.floor(p, L.c.x, L.c.z), v = 0.35 * L.T.v; this.dropped.let(a, p.carry, f, { ang1: a.ang, x1: L.c.x + L.T.ux * v, z1: L.c.z + L.T.uz * v }); } else if (a.lost === 'phone' && L.stage === 'pad' && L.pad?.etap === 'wstaje' && L.pad.t1 > 0.8) this.dropped.back(a); return; } // telefon zabiera, wstając if (L.stage === 'go') { if (L.kind === 'drop' && L.d && !a.lost && p.carry && L.t > 0.14 * L.dur) this.dropped.let(a, p.carry, this.fright.floor(p, L.x1, L.z1), L); } else if (a.lost === 'phone' && L.act === 'pick' && L.t > 1.1) this.dropped.back(a);
   }
   // Odskok pieszego i jego towarzysza: oboje robią to samo o tyle samo, więc odstęp zostaje.
   leaping(a, p, L, dt, now, X) {
+    if (L.c) { // potrącony: jedna osoba leży, a ta, która szła obok, stoi i patrzy na nią
+      const m = a.mate, side = m?.right === false ? -1 : 1, c = Math.cos(p.ang), s = Math.sin(p.ang), kto = !m || L.kto === -side ? a : m, o = kto === a ? m : a; kto.live = true; lezyPose(kto, L, dt, now, this.fright.at, kto.calm ?? 'idle', stride); kto.px = kto.x; kto.pz = kto.z; if (kto === a && a.role === 'stroller') { const r = 0.94 * a.tall; X.stroller(p.x + c * r, a.y, p.z + s * r, p.ang, p.seed); }
+      if (o) { const h = (o === a ? 1 : -1) * side * (p.wide / 2); o.live = true; o.x = p.x + s * h; o.z = p.z - c * h; o.y = p.y || 0; o.ang = p.ang; o.px = o.x; o.pz = o.z; o.gait = 2; o.speed = o.was = o.acc = 0; const r = o.calm ?? 'idle', g = CLIPS.gape && L.stage === 'pad' && L.t > 0.4 ? 1 : 0; o.zlosc = clamp((o.zlosc ?? 0) + (g ? 1 : -1) * dt * 3, 0, 1); o.rowA = rowOf(r, now / CLIPS[r].dur + o.shift); o.rowB = rowOf('gape', now / CLIPS.gape.dur + o.shift); o.mix = ease(o.zlosc); gaze(o, clamp(-wrap(Math.atan2(L.c.z - o.z, L.c.x - o.x) - o.ang), -1.5, 1.5), L.stage === 'pad' ? 0.35 : 0, dt, 0.35); if (!o.talk?.says) { o.brow = g; o.open = 0.3 * o.zlosc; } }
+      return;
+    }
     for (const b of [a, a.mate]) if (b?.gest) { b.gest.w = b.gest.stale = 0; b.gra = null; } const m = a.mate, c = Math.cos(p.ang), s = Math.sin(p.ang), go = L.stage === 'go' && L.d > 0, ox = go ? L.ox : p.x, oz = go ? L.oz : p.z, side = m?.right === false ? -1 : 1, h = m ? (a.half ?? p.wide / 2) * side : 0, k = Math.max(0, 1 - dt * 7); a.face = (a.face ?? 0) * k;
     if (a.role === 'stroller') { const r = 0.94 * a.tall; X.stroller(p.x + c * r, a.y, p.z + s * r, p.ang, p.seed); } else if (p.pet) p.pet.tall = a.tall;
     for (const [b, j, back] of m ? [[a, h, 0], [m, -h, a.back ?? 0]] : [[a, 0, 0]]) {

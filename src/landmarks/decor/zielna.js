@@ -73,18 +73,17 @@ function bagno(C) {
   C.box(u0 + 0.4, core - 0.4, 0.3, 0.36, top - 1.2, top - 0.1, 0x9fb3bb); for (const i of range(7)) C.box(u0 + 0.5 + i * 1.8, u0 + 0.56 + i * 1.8, 0.24, 0.3, top - 1.2, top, G);
 }
 
-function vault(C) { // stalowe łuki i podłużnice, betonowy cokół, ciemna pochylnia pod szkłem
-  C.face([[-7.1, 0.02, -2.8], [7.1, 0.02, -2.8], [7.1, 0.02, 2.8], [-7.1, 0.02, 2.8]], 0x55565a, [0, 1, 0]); for (const i of range(9)) C.face([[-6.4 + i * 1.5, 0.03, -2.4], [-6.2 + i * 1.5, 0.03, -2.4], [-6.2 + i * 1.5, 0.03, 2.4], [-6.4 + i * 1.5, 0.03, 2.4]], 0x3c3d40, [0, 1, 0]);
+function vault(C) { // stalowe łuki i podłużnice, betonowy cokół; pod szkłem jest prawdziwe zejście do metra, od strony ulicy otwarte
   const { r, h } = VAULT, pt = (a, k = 1) => [h * Math.sin(a) * k, -r * Math.cos(a) * k], N = 10, c = 0x9ea6a6;
   for (const i of range(11)) { const u = -7.1 + i * 1.42; for (const j of range(N)) { const [y0, v0] = pt((Math.PI * j) / N, 1.012), [y1, v1] = pt((Math.PI * (j + 1)) / N, 1.012); C.bar([u, y0, v0], [u, y1, v1], 0.09, c); } }
   for (const a of [0.5, 1.05, Math.PI / 2, 2.09, 2.64]) { const [y, v] = pt(a, 1.012); C.bar([-7.1, y, v], [7.1, y, v], 0.06, c); }
-  for (const s of [-1, 1]) { C.box(-7.25, 7.25, s * r - 0.15, s * r + 0.15, 0, 0.35, 0x8e8d88); for (const v of [-1.4, 0, 1.4]) C.bar([s * 7.1, 0, v], [s * 7.1, h * Math.sqrt(1 - (v / r) ** 2), v], 0.07, c); C.bar([s * 7.12, 2.2, -2.3], [s * 7.12, 2.2, 2.3], 0.07, c); }
+  for (const s of [-1, 1]) { C.box(-7.25, 7.25, s * r - 0.15, s * r + 0.15, 0, 0.35, 0x8e8d88); if (s > 0) for (const v of [-1.4, 0, 1.4]) C.bar([s * 7.1, 0, v], [s * 7.1, h * Math.sqrt(1 - (v / r) ** 2), v], 0.07, c); C.bar([s * 7.12, 2.2, -2.3], [s * 7.12, 2.2, 2.3], 0.07, c); }
 }
 
 export default function zielna({ facadeMaterial }) {
   const G = new Carver(VAULT), { r, h, l } = VAULT, p = (k) => [h * Math.sin((Math.PI * k) / 10), -r * Math.cos((Math.PI * k) / 10)];
   for (const k of range(10)) { const [a, b] = p(k), [c, d] = p(k + 1), m = (Math.PI * (k + 0.5)) / 10; G.face([[-l, a, b], [l, a, b], [l, c, d], [-l, c, d]], 0xd3e6e2, [0, Math.sin(m), -Math.cos(m)]); }
-  for (const s of [-1, 1]) G.face(range(11).map((k) => [s * l, ...p(k)]), 0xd3e6e2, [s, 0, 0]);
+  G.face(range(11).map((k) => [l, ...p(k)]), 0xd3e6e2, [1, 0, 0]);
   const glass = G.mesh(new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, shininess: 90, specular: 0x8899a0 }), { cast: false }); glass.name = 'zielna: szkło'; glass.boundingSphere = glass.geometry.boundingSphere; glass.userData.lod = { at: 160, near: glass.geometry, far: null };
   const C = new Carver(ZIELNA); past(C); mala(C); bagno(C); const V = new Carver(VAULT); V.mb = C.mb; vault(V);
   const m = C.mesh(facadeMaterial); m.name = 'zielna'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 420, near: m.geometry, far: null }; return [m, glass];

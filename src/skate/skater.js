@@ -6,12 +6,14 @@ import { KERB } from './kerbs.js';
 import { paceOf, contactOf, PACE } from './ruch.js';
 import { onStairs } from './stand.js';
 import { footing, rise } from './parked.js';
+import { Upadek } from '../people/upadek.js';
 import { stairLeap, gain } from './leap.js';
 
 const PI = Math.PI, DEG = PI / 180;
 export const TUNE = {
   gravity: 9.4, radius: 0.3, height: 1.75, step: 0.09,
   dive: 0.5, water: 0.5, // kałuża: strata prędkości przy wjeździe (m/s) i na każdym metrze wody (m/s)
+  studIn: 0.45, studs: 0.12, studV: 2.8, // płytki z wypustkami: strata przy wjeździe (m/s), część prędkości na metrze, od tej prędkości mocny skręt (`studs` w LEVELS) kończy się glebą
   maxPush: 9.7, push: 3.1, roll: 0.1, air: 0.004, rush: 12, // do tylu m/s da się odpychać, siła odepchnięcia z miejsca, opór toczenia (m/s²) i powietrza (razy v²); od rush opór rośnie szybciej, więc na zjazdach kończy się na ok. 14 m/s
   popMin: 2.5, popRange: 1.6, chargeFull: 0.42, chargeHold: 0.32, // idealne wybicie: 0,42–0,74 s ładowania
   flickMin: 1.7, flickRange: 2.4, // wybicie gestem: większa różnica między niedbałym a pełnym
@@ -21,6 +23,7 @@ export const TUNE = {
   landOk: 50 * DEG, landClean: 22 * DEG,
   manualPull: 3.4, manualGrow: 1.1, manualKick: 6.2, grabRelease: 0.12, // manual: ucieczka balansu, jej wzrost, siła W/S; grab puść najpóźniej tyle s przed ziemią
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
+  limp: 6.2, // od tej siły (prędkość + dodatki) gleba może być bezwładna, a 2,5 wyżej jest zawsze
   runOut: 5.2, // wolniejsza wpadka kończy się zbiegnięciem z deski, szybsza upadkiem
   rampLaunch: 1.1, // o tyle m/s musi urwać się wznoszenie, żeby deska wyskoczyła z krawędzi rampy
   grindReach: 0.7, crash: 2.4, bump: 3.2, soft: 1.5, brush: 0.21, // strata prędkości na przeszkodzie, od której jest gleba (bump: tuż po pierwszym odepchnięciu przy ścianie); grindReach: klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
@@ -33,12 +36,12 @@ export const TUNE = {
 //  catch: kto łapie deskę; reach: z jakiej odległości stopy trafiają na krawędź; bal: jak szybko ucieka balans; land i fix: dopuszczalny błąd kąta i ile z niego postać sama domyka;
 //  save: od jakiej części obrotu deski udaje się ją jeszcze zdeptać; floor: najsłabsze wybicie; push: siła odepchnięcia; points: mnożnik punktów; leap: pomoc przy skoku nad schodami [najdalej tyle m przed krawędzią, najsłabsze wybicie].
 export const LEVELS = {
-  latwy: { name: 'Łatwy', catch: 'auto', reach: 0.4, near: 0.1, lift: 0.14, steep: 68 * DEG, pull: 45, bal: 0.2, land: 66 * DEG, fix: 60 * DEG, save: 0.72, floor: 0.75, pop: 1, push: 1.12, points: 0.7, leap: [1.1, 0.75] },
-  normalny: { name: 'Normalny', catch: 'auto', reach: 0.36, near: 0.1, lift: 0.08, steep: 62 * DEG, pull: 28, bal: 0.6, land: 50 * DEG, fix: 42 * DEG, save: 0.9, floor: 0.15, pop: 1, push: 1, points: 1, leap: [0.8, 0.8] },
-  hardcore: { name: 'Hardcore', catch: 'self', reach: 0.38, near: 0.12, lift: 0.04, steep: 48 * DEG, pull: 22, bal: 1, land: 36 * DEG, fix: 16 * DEG, save: 2, floor: 0.1, pop: 0.86, push: 0.88, points: 1.5, leap: [0.45, 0.9] },
+  latwy: { name: 'Łatwy', catch: 'auto', reach: 0.4, near: 0.1, lift: 0.14, steep: 68 * DEG, pull: 45, bal: 0.2, land: 66 * DEG, fix: 60 * DEG, studs: 0.93, save: 0.72, floor: 0.75, pop: 1, push: 1.12, points: 0.7, leap: [1.1, 0.75] },
+  normalny: { name: 'Normalny', catch: 'auto', reach: 0.36, near: 0.1, lift: 0.08, steep: 62 * DEG, pull: 28, bal: 0.6, land: 50 * DEG, fix: 42 * DEG, studs: 0.8, save: 0.9, floor: 0.15, pop: 1, push: 1, points: 1, leap: [0.8, 0.8] },
+  hardcore: { name: 'Hardcore', catch: 'self', reach: 0.38, near: 0.12, lift: 0.04, steep: 48 * DEG, pull: 22, bal: 1, land: 36 * DEG, fix: 16 * DEG, studs: 0.62, save: 2, floor: 0.1, pop: 0.86, push: 0.88, points: 1.5, leap: [0.45, 0.9] },
 };
 // Sterowanie proste (klawisze trików): deskę zawsze łapie się drugim naciśnięciem, chyba że poziom jest łatwy.
-export const SIMPLE = { name: 'Proste', catch: 'self', reach: 0.36, near: 0.1, lift: 0.08, steep: 62 * DEG, pull: 28, bal: 1, land: TUNE.landOk, fix: 42 * DEG, save: 2, floor: 0.15, pop: 1, push: 1, points: 1, leap: [0.8, 0.8] };
+export const SIMPLE = { name: 'Proste', catch: 'self', reach: 0.36, near: 0.1, lift: 0.08, steep: 62 * DEG, pull: 28, bal: 1, land: TUNE.landOk, fix: 42 * DEG, studs: 0.8, save: 2, floor: 0.15, pop: 1, push: 1, points: 1, leap: [0.8, 0.8] };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const nearest = (a, p) => a - Math.round(a / p) * p, ease = (t) => t * t * (3 - 2 * t);
 const SOFT = new Set(['Deska niezłapana', 'Złapana bokiem', 'Utrata balansu', 'Za późno puszczona deska', 'Przez nos', 'Obrót niedokręcony', 'Obrót przekręcony']); // z tych wpadek da się zbiec
@@ -53,13 +56,13 @@ export class Skater {
       this.grid.get(k).push(e);
       for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (!this.ends.has(q)) this.ends.set(q, []); this.ends.get(q).push(e); }
     }
-    this.score = 0; this.done = new Set(); this.rng = 1; this.surface = null; this.water = null; /* water(x, z) = metry od brzegu kałuży w głąb, 0 = sucho */ this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
+    this.score = 0; this.done = new Set(); this.rng = 1; this.surface = null; this.studs = null; /* studs(x, z, y) = czy pod kółkami są wypustki dla niewidomych (plytki.js) */ this.water = null; /* water(x, z) = metry od brzegu kałuży w głąb, 0 = sucho */ this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
     this.place(0, 0, 0);
   }
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
   place(x, z, yaw, y = 0) {
     if (this.tail) this.commit();
-    Object.assign(this, { x, y, z, soaked: false, rubP: null, rubT: 0, rubS: 0, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, lead: PACE.lead, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, shock: 0, hitN: 0, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
+    Object.assign(this, { x, y, z, soaked: false, onStuds: false, studT: 0, drga: 0, rubP: null, rubT: 0, rubS: 0, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, lead: PACE.lead, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, shock: 0, hitN: 0, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
       flip: null, flips: [], line: [], ids: [], points: 0, quality: 1, bal: 0, balV: 0, grind: null, grindT: 0, regrind: 0, exitGoal: 0, exitSlide: false, airT: 0, bailT: 0, popY: y, peak: y, popped: false, combo: 1, idle: 9, landT: 9, prevCrouch: false, from: [x, z] });
   }
   get yaw() { return this.dir + this.body; }
@@ -79,13 +82,13 @@ export class Skater {
     this.idle += dt; this.landT += dt; this.sincePush += dt; this.pushT -= dt; this.grindT -= dt; this.regrind -= dt;
     this.gest = !!inp.gest; if (inp.grind || (inp.grindHold && this.state === 'air')) this.grindT = 0.3;
     const early = inp.kick ? 'kick' : inp.heel ? 'heel' : inp.shove ? 'shove' : inp.varial ? 'varial' : inp.tre ? 'tre' : null;
-    this.bufT -= dt; this.wob = Math.max(0, this.wob - dt * 1.6); this.impact *= Math.exp(-dt * 7);
+    this.bufT -= dt; this.wob = Math.max(0, this.wob - dt * 1.6); this.drga += ((this.onStuds && this.state === 'roll' ? Math.min(1, 0.25 + this.v / 6) * Math.min(1, this.v) : 0) - this.drga) * Math.min(1, dt * (this.onStuds ? 60 : 16)); /* drżenie deski na wypustkach, 0–1 */ this.impact *= Math.exp(-dt * 7);
     if (early && this.state !== 'air' && this.charging) { this.buf = early; this.bufT = TUNE.buffer; } // flip naciśnięty tuż przed wybiciem
     if (inp.manual) this.manT = 0.4; else this.manT -= dt;
     if (inp.revert) this.revT = 0.3; else this.revT -= dt;
     if (this.tail && (this.linkT -= dt) <= 0 && !this.rev) this.commit();
     if (this.state === 'off') { this.stepLoose(dt); return; }
-    if (this.state === 'bail') { this.stepBail(dt, inp); if (this.people && this.bailT < this.fall.walk) this.meet(); this.prevCrouch = inp.crouch; return; }
+    if (this.state === 'bail') { this.stepBail(dt, inp); if (this.people && !this.fall.rag && this.bailT < this.fall.walk) this.meet(); this.prevCrouch = inp.crouch; return; }
     if (this.idle > 2.2 && this.state === 'roll') this.combo = 1;
     // Ładowanie wybicia działa na ziemi i na krawędzi.
     if (this.state !== 'air') {
@@ -114,7 +117,7 @@ export class Skater {
       const at = (o) => this.people(this.x + fx * (d + 0.25) + fz * o, this.z + fz * (d + 0.25) - fx * o, this.y) === p, a = at(TUNE.brush), b = at(-TUNE.brush);
       if (!(a && b)) { const side = a ? 1 : -1; this.rubP = p; this.rubT = 0.8; this.rubS = side; this.v *= 0.72; this.wob = 1; if (this.state === 'roll') this.dir -= side * 0.08; this.emit('brush', { side, person: p }); return; } // side: 1 = człowiek po lewej stronie jazdy
     }
-    if (down) this.v = 0; else if (this.v > TUNE.soft || this.state !== 'roll') { this.bail('Zderzenie z człowiekiem'); this.v *= 0.1; } else { this.v = 0; this.pushV = 0; }
+    if (down) this.v = 0; else if (this.v > TUNE.soft || this.state !== 'roll') { const v = this.v; this.bail('Zderzenie z człowiekiem', { person: p }); this.v *= 0.1; if (this.state === 'bail') this.emit('knock', { person: p, v, dir: this.dir }); } else { this.v = 0; this.pushV = 0; }
   }
 
   // Siła wybicia: rośnie do pełnej, chwilę trzyma, po przetrzymaniu spada.
@@ -172,6 +175,14 @@ export class Skater {
     const wet = this.water && Math.abs(this.y) < 0.06 ? this.water(this.x, this.z) > 0.02 : false;
     if (wet && (!this.soaked || this.landT < 0.02)) { this.emit('splash', { k: Math.min(1, this.v / 7) }); if (this.v > 2) { this.v -= TUNE.dive * Math.min(1, this.v / 4); this.wob = Math.max(this.wob, 0.25 + 0.3 * Math.min(1, this.v / 7)); } }
     if (wet && this.v > 1.2) this.v = Math.max(1.2, this.v * Math.exp(-TUNE.water * dt)); this.soaked = wet;
+    // Płytki z wypustkami: szarpnięcie, drżenie i terkot. Kółka ustawione skosem haczą o wypustki, więc mocny skręt lub powerslide kończy się glebą.
+    const studs = !!this.studs?.(this.x, this.z, this.y);
+    if (studs) {
+      if (!this.onStuds) { this.studT = 0; if (this.v > 0.6) { this.emit('plytki', { k: Math.min(1, this.v / 7) }); this.v -= TUNE.studIn * Math.min(1, this.v / 4); } }
+      this.studT += dt; if (this.v > TUNE.studV && this.studT > 0.03 && (Math.abs(this.lean) > this.help.studs || Math.abs(this.slide) > 0.55)) { this.onStuds = false; return this.bail('Płytki dla niewidomych', { slide: Math.abs(this.slide) > 0.55 }); }
+      if (this.v > 1) this.v = Math.max(1, this.v * Math.exp(-TUNE.studs * this.v * dt)); this.wob = Math.max(this.wob, 0.32 * Math.min(1, this.v / 5));
+    }
+    this.onStuds = studs;
     // Powerslide: hamowanie ze skrętem stawia deskę w poprzek i zdziera prędkość.
     const want = inp.back && inp.side && !this.man && !this.rev && !this.charging && this.v > (this.slide ? 1 : TUNE.slideMin) ? Math.max(-1, Math.min(1, inp.side * 1.4)) : 0;
     if (want && !this.slide) this.emit('slide');
@@ -374,7 +385,7 @@ export class Skater {
     const m = this.man; m.t += dt;
     if (inp.gest) { m.off = this.charging || inp.soft === (m.nose ? 'nose' : 'manual') ? 0 : (m.off ?? 0) + dt; if (m.off > 0.13) { this.endManual(); return true; } }
     const H = this.help.bal, push = inp.gest ? (inp.tip || 0) * (m.nose ? 1 : -1) + (inp.rock || 0) : inp.fwd - inp.back;
-    const wobble = Math.sin(m.t * 4.1) * 0.5 + (this.rand() - 0.5) * 1.5;
+    const wobble = Math.sin(m.t * 4.1) * 0.5 + (this.rand() - 0.5) * 1.5 + (this.drga > 0.1 ? (this.rand() - 0.5) * 22 * this.drga : 0);
     m.balV += ((m.bal * (TUNE.manualPull + TUNE.manualGrow * m.t) + wobble) * H + push * TUNE.manualKick - m.balV * (1.2 + 2.4 * (1 - H))) * dt; m.bal += m.balV * dt;
     m.len = (m.len ?? 0) + this.v * dt; this.best.man = Math.max(this.best.man, m.len); this.points += (m.nose ? 150 : 120) * m.k * dt;
     if (Math.abs(m.bal) > 1) { if (m.bal > 0 === m.nose) { this.bail(m.nose ? 'Przez nos' : 'Za mocno na ogon'); return false; } this.endManual(); }
@@ -518,12 +529,27 @@ export class Skater {
     const v0 = this.v, turned = this.body + (this.switched ? PI : 0), [ax, az] = this.fwd(), wall = reason === 'Uderzenie' && [0.35, 0.5, 0.65, 0.8].some((d) => this.world.hits(this.x + ax * d, this.z + az * d, this.y + 0.5, 0.15, 0.5, 0, 0)), hard = this.state === 'air' && reason !== 'Schody' ? Math.min(1, Math.max(0, (-this.vy - 5.8) / 4)) : 0, kind = hard > 0.15 ? 'przód' : SOFT.has(reason) && v0 < TUNE.runOut && this.y - this.world.floor(this.x, this.z, this.y, 0.02) < 0.7 ? 'zbieg' : reason === 'Za mocno na ogon' || (reason.startsWith('Obrót') && v0 >= 3) || (reason === 'Utrata balansu' && this.bal < 0) || wall ? 'tył' : 'przód';
     if ((reason === 'Krawężnik' || (reason === 'Schody' && why.up)) && this.state === 'roll') this.vy = 0.9 + 0.12 * v0; this.emit('bail', { reason, why, kind, lost: this.line, points: Math.round(this.points * this.combo * this.mult * this.help.points) });
     // Deska po wpadce żyje własnym życiem: leci dalej, koziołkuje i zostaje na kółkach albo do góry nogami.
-    const [fx, fz] = this.fwd(), q = kind === 'tył' ? 1.5 : kind === 'zbieg' ? 0.9 : 0.55, s = this.rand() < 0.5 ? -1 : 1, hit = reason === 'Uderzenie' || reason === 'Potrącenie' || reason === 'Zderzenie z człowiekiem' || reason === 'Krawężnik' || !!why.up;
+    const [fx, fz] = this.fwd(), q = kind === 'tył' ? 1.5 : kind === 'zbieg' ? 0.9 : 0.55, s = this.rand() < 0.5 ? -1 : 1, hit = reason === 'Uderzenie' || reason === 'Potrącenie' || reason === 'Zderzenie z człowiekiem' || reason === 'Krawężnik' || reason === 'Płytki dla niewidomych' || !!why.up;
     this.loose = { x: this.x, y: this.y, z: this.z, vx: fx * v0 * (hit ? -0.12 : q) + fz * s * 0.7, vz: fz * v0 * (hit ? -0.12 : q) - fx * s * 0.7, vy: hit ? 1.2 : this.state === 'roll' ? 0.5 : 1.3, yaw: turned, roll: this.flip ? this.flip.ang : 0, wy: s * (1.2 + 2.6 * this.rand()), wr: this.flip ? 7 : s * (reason.startsWith('Obrót') ? 5 : 2.5 + this.rand() * 4), rest: false };
     const more = kind === 'zbieg' ? 0 : Math.min(0.7, Math.max(0, 0.24 + (v0 * 0.89) / TUNE.skid - 0.85)) + 0.45 * hard; // szybsza gleba: dłuższy poślizg, a z wysoka dłuższe leżenie, zanim postać zacznie wstawać; hard: 0 do ok. 1,8 m spadania, 1 od ok. 5 m
     Object.assign(this, { state: 'bail', bailT: 0, fall: { kind, hard, rebound: wall ? 1.8 + 0.12 * v0 : 0, stairs: reason === 'Schody', v0, more, vy: this.vy, yaw: turned, side: s, time: (kind === 'zbieg' ? 1.15 : 1.85) + more, walk: (kind === 'zbieg' ? 0.55 : 1.3) + more, skip: kind === 'zbieg' ? 0.5 : 0.65 }, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0, slide: 0, body: 0, rev: null, pushV: 0, land0: 0, man: null, manT: 0, revT: 0, grabbing: false, grabT: 0, best: { grind: 0, air: 0, man: 0 } });
+    this.wiotko(reason, wall, hard);
+  }
+  // Gruba gleba: zamiast klatek z fall.js ciało leci bezwładnie (upadek.js). `moc` rośnie z prędkością, wysokością, ścianą i schodami; zwykłe wpadki zostają bez zmian.
+  // `cialo()` podaje pozę widoczną na ekranie (ustawia ją session.js), bez niej ciało zaczyna od stania. `bezwladnie`: null samo decyduje, true zawsze, false nigdy.
+  wiotko(reason, wall, hard) {
+    const F = this.fall, v0 = F.v0, los = Math.sin(this.x * 5.17 + this.z * 9.43 + v0 * 3.1) * 4375.85, moc = v0 + 5 * hard + (wall || F.stairs ? 1.5 : 0) + (reason === 'Zderzenie z człowiekiem' ? 1.2 : 0), force = this.bezwladnie ?? null; F.moc = moc;
+    if (F.kind === 'zbieg' || reason === 'Kąpiel w fontannie' || !(force ?? (reason === 'Potrącenie' || los - Math.floor(los) < (moc - TUNE.limp) / 2.5))) return;
+    const [fx, fz] = this.fwd(), c = this.cialo?.() ?? { root: { x: this.x, y: this.y, z: this.z, ang: Math.atan2(fz, fx) } }, back = F.kind === 'tył' && !wall, up = Math.max(this.vy, wall || reason === 'Zderzenie z człowiekiem' ? 0.6 : 0.2), stop = wall ? 0.55 : reason === 'Zderzenie z człowiekiem' ? 0.62 : 1;
+    F.rag = new Upadek(this.world, c.root, 1, { pose: c.pose, ubranie: 0.05, lezy: 0.25 + 0.5 * Math.min(1, moc / 14), tempo: 1.25, seed: los - Math.floor(los), wolno: (x, z) => footing(this.world, x, z, this.y), ku: () => F.look === undefined ? null : { x: this.x - Math.sin(F.look) * 50, z: this.z - Math.cos(F.look) * 50 } })
+      .pchnij((h, side) => { const k = v0 * stop * (back ? 1.12 - 0.3 * h : 0.4 + 0.52 * h) + F.side * side * 0.25; return [fx * k - fz * F.side * 0.35, up + (h > 1 ? 0.15 : 0), fz * k + fx * F.side * 0.35]; }); // w przód: góra ciała leci szybciej niż nogi; w tył: nogi uciekają do przodu
+  }
+  stepRag(dt, inp) {
+    const F = this.fall, R = F.rag; this.bailT += dt; this.stepLoose(dt); if (this.bailT > 0.7 && (inp.skip || inp.crouch)) F.quick = true;
+    const hit = R.uderzyl; R.step(dt, F.quick); if (R.uderzyl && !hit) this.emit('thud', { k: Math.min(1, R.uderzyl / 6) }); this.x = R.x; this.y = R.y; this.z = R.z; this.v = R.v; this.vy = 0; if (R.etap === 'koniec') this.stepOff();
   }
   stepBail(dt, inp) {
+    if (this.fall.rag) return this.stepRag(dt, inp);
     const F = this.fall; this.bailT += dt; if (F.kind === 'zbieg') this.v *= Math.exp(-dt * 2.4); else if (this.y > 0.02 + this.world.floor(this.x, this.z, this.y, 0.02) || this.bailT < 0.24) this.v *= Math.exp(-dt * 0.5); else this.v = Math.max(0, this.v - TUNE.skid * dt); // w powietrzu pęd zostaje, a ciało na ziemi hamuje tarcie
     this.vy -= TUNE.gravity * dt; this.y += this.vy * dt;
     const [fx, fz] = this.fwd(), W = this.world, back = this.bailT > F.walk; let mx = fx * this.v, mz = fz * this.v;

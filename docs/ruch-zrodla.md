@@ -100,3 +100,9 @@ Partia 2: razem 119 klipów (60 postojów, 19 siedzących, 17 jednorazowych, 17 
 Klipy rodzaju `tor` mają drogę osobno: `tor` to trójki na klatkę [do przodu, w prawo, obrót w lewo] w cm i setnych radiana od początku klipu. Postać ustawiona w (x0, z0) z kierunkiem a stoi w klatce i w x = x0 + cos a · p − sin a · b, z = z0 + sin a · p + cos a · b (pomnożone przez wzrost), a jej kierunek to a − obrót. Budowanie: `node scripts/ruch.mjs buduj <id…>`, potem `node scripts/ruch.mjs paczka`.
 
 Pary nagrane razem mają pole `para`: [id drugiej osoby, do przodu, w prawo, obrót w lewo], czyli jej miejsce i kierunek na początku klipu w układzie pierwszej osoby (cm, setne radiana). Oba klipy ruszają w tej samej chwili i trwają tyle samo.
+
+## Bezwładne upadki i wstawanie (grudzień 2026)
+
+- Silnik `src/people/ragdoll.js` napisany według opublikowanej metody XPBD dla brył sztywnych: Müller i in., „Detailed Rigid Body Simulation with Extended Position Based Dynamics” (2020). Sprawdzone gotowe silniki: Rapier (Apache 2.0) i cannon-es (MIT). Oba potrzebują drugiej kopii bryły miasta, a nasze ciało pyta wprost `CollisionWorld`, więc nie dodajemy zależności.
+- Wstawanie z ziemi (`public/ruchy/wstawanie.bin`, fabryka `scripts/wstawanie.mjs`) pochodzi z bazy CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, użycie dowolne): 140_09, 140_08, 113_08, 139_16, 140_01, 139_18, 114_02.
+- Gesty złości `mowaReceZly` i `mowaPalecZly` w `clips.js` są nasze.

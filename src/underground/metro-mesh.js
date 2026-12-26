@@ -1,7 +1,7 @@
 // Klocki stacji metra: budowanie siatek w układzie (s, t) wzdłuż łuku i jeden wspólny materiał z wzorami liczonymi w shaderze.
 import * as THREE from 'three';
 import earcut from 'earcut';
-import { P, ST, along, across } from './metro-frame.js';
+import { CENTRUM_FRAME } from './metro-frame.js';
 import { NOISE } from '../world/noise.js';
 import { TEX, TEX_GLSL, texUniforms } from '../world/textures.js';
 
@@ -12,7 +12,7 @@ const col = (c) => { let v = cache.get(c); if (!v) cache.set(c, (v = new THREE.C
 const STEP = 6; // co tyle metrów łuk dostaje nowy przekrój
 
 export class Mesh3 {
-  constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.i = []; }
+  constructor(frame = CENTRUM_FRAME) { this.f = frame; this.p = []; this.n = []; this.c = []; this.e = []; this.i = []; }
   get count() { return this.p.length / 3; }
   vert(x, y, z, n, c, u, v, k, a) { this.p.push(x, y, z); this.n.push(...n); this.c.push(c.r, c.g, c.b); this.e.push(u, v, k, a); return this.count - 1; }
   // Czworokąt o wierzchołkach w metrach świata; n = normalna, uv = cztery pary.
@@ -28,22 +28,22 @@ export class Mesh3 {
   slab(s0, s1, t0, t1, y, c, k = 0, a = 0, up = 1, y1 = y) {
     const S = this.cuts(s0, s1);
     for (let i = 1; i < S.length; i++) {
-      const p = S[i - 1], q = S[i], Yp = y + ((y1 - y) * (p - s0)) / (s1 - s0), Yq = y + ((y1 - y) * (q - s0)) / (s1 - s0), at = (s, t, h) => { const [x, z] = P(s, t); return [x, h, z]; };
+      const p = S[i - 1], q = S[i], Yp = y + ((y1 - y) * (p - s0)) / (s1 - s0), Yq = y + ((y1 - y) * (q - s0)) / (s1 - s0), at = (s, t, h) => { const [x, z] = this.f.P(s, t); return [x, h, z]; };
       this.quad([at(p, t0, Yp), at(q, t0, Yq), at(q, t1, Yq), at(p, t1, Yp)], [0, up, 0], c, [[p, t0], [q, t0], [q, t1], [p, t1]], k, a);
     }
   }
   // Ściana równoległa do torów, face = ±1: strona rosnącego albo malejącego t. ya/yb: [dół, góra] na końcach.
   wallS(t, s0, s1, y0, y1, face, c, k = 0, a = 0, y0b = y0, y1b = y1) {
-    const S = this.cuts(s0, s1), at = (s, h) => { const [x, z] = P(s, t); return [x, h, z]; }, m = (A, B, s) => A + ((B - A) * (s - s0)) / (s1 - s0);
-    for (let i = 1; i < S.length; i++) { const p = S[i - 1], q = S[i], [nx, nz] = across((p + q) / 2); this.quad([at(p, m(y0, y0b, p)), at(q, m(y0, y0b, q)), at(q, m(y1, y1b, q)), at(p, m(y1, y1b, p))], [nx * face, 0, nz * face], c, [[p, m(y0, y0b, p)], [q, m(y0, y0b, q)], [q, m(y1, y1b, q)], [p, m(y1, y1b, p)]], k, a); }
+    const S = this.cuts(s0, s1), at = (s, h) => { const [x, z] = this.f.P(s, t); return [x, h, z]; }, m = (A, B, s) => A + ((B - A) * (s - s0)) / (s1 - s0);
+    for (let i = 1; i < S.length; i++) { const p = S[i - 1], q = S[i], [nx, nz] = this.f.across((p + q) / 2); this.quad([at(p, m(y0, y0b, p)), at(q, m(y0, y0b, q)), at(q, m(y1, y1b, q)), at(p, m(y1, y1b, p))], [nx * face, 0, nz * face], c, [[p, m(y0, y0b, p)], [q, m(y0, y0b, q)], [q, m(y1, y1b, q)], [p, m(y1, y1b, p)]], k, a); }
   }
   wallT(s, t0, t1, y0, y1, face, c, k = 0, a = 0) {
-    const at = (t, h) => { const [x, z] = P(s, t); return [x, h, z]; }, [nx, nz] = along(s);
+    const at = (t, h) => { const [x, z] = this.f.P(s, t); return [x, h, z]; }, [nx, nz] = this.f.along(s);
     this.quad([at(t0, y0), at(t1, y0), at(t1, y1), at(t0, y1)], [nx * face, 0, nz * face], c, [[t0, y0], [t1, y0], [t1, y1], [t0, y1]], k, a);
   }
   // Ściana między dwoma punktami świata; n = normalna, wysokości osobno na obu końcach.
   wall(a, b, n, ya, yb, c, k = 0, p = 0) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), [s] = ST((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), [ax, az] = along(s), u = Math.abs(n[0] * ax + n[1] * az) > 0.7 ? 1 : 0, ua = ST(...a)[u], q = ST(...b)[u] > ua ? 1 : -1;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), [s] = this.f.ST((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), [ax, az] = this.f.along(s), u = Math.abs(n[0] * ax + n[1] * az) > 0.7 ? 1 : 0, ua = this.f.ST(...a)[u], q = this.f.ST(...b)[u] > ua ? 1 : -1;
     this.quad([[a[0], ya[0], a[1]], [b[0], ya[1], b[1]], [b[0], yb[1], b[1]], [a[0], yb[0], a[1]]], [n[0], 0, n[1]], c, [[ua, ya[0]], [ua + q * L, ya[1]], [ua + q * L, yb[1]], [ua, yb[0]]], k, p);
   }
   box(s0, s1, t0, t1, y0, y1, c, k = 0, a = 0, { bottom = false, top = true } = {}) {
@@ -52,12 +52,12 @@ export class Mesh3 {
   }
   // Wielokąt poziomy w metrach świata.
   area(ring, y, c, k = 0, a = 0, up = 1) {
-    const C = col(c), b = this.count, flat = ring.flat(); for (const [x, z] of ring) { const [s, t] = ST(x, z); this.vert(x, y, z, [0, up, 0], C, s, t, k, a); }
+    const C = col(c), b = this.count, flat = ring.flat(); for (const [x, z] of ring) { const [s, t] = this.f.ST(x, z); this.vert(x, y, z, [0, up, 0], C, s, t, k, a); }
     const T = earcut(flat); for (let i = 0; i < T.length; i += 3) { const [p, q, r] = [ring[T[i]], ring[T[i + 1]], ring[T[i + 2]]], cr = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); if (cr > 0 === up > 0) this.i.push(b + T[i], b + T[i + 2], b + T[i + 1]); else this.i.push(b + T[i], b + T[i + 1], b + T[i + 2]); }
   }
   // Walec pionowy; u = długość łuku, więc pasy i kafle zawijają się bez szwu, gdy obwód jest wielokrotnością wzoru.
   cyl(s, t, r, y0, y1, c, k = 0, a = 0, n = 20, cap = false) {
-    const [x, z] = P(s, t), C = col(c), b = this.count, U = Math.round((2 * Math.PI * r) / 0.4) * 0.4; // parzysta liczba kafli po 20 cm, żeby pasy się zamykały
+    const [x, z] = this.f.P(s, t), C = col(c), b = this.count, U = Math.round((2 * Math.PI * r) / 0.4) * 0.4; // parzysta liczba kafli po 20 cm, żeby pasy się zamykały
     for (let i = 0; i <= n; i++) { const q = (i / n) * Math.PI * 2, X = Math.cos(q), Z = Math.sin(q); for (const y of [y0, y1]) this.vert(x + X * r, y, z + Z * r, [X, 0, Z], C, (i / n) * U, y, k, a); }
     for (let i = 0; i < n; i++) { const p = b + i * 2; this.i.push(p, p + 1, p + 2, p + 1, p + 3, p + 2); }
     if (cap) this.area(Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * 6.28319) * r, z + Math.sin((i / n) * 6.28319) * r]), y1, c, 0, 0);
@@ -68,7 +68,7 @@ export class Mesh3 {
     for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, N = [p.x * Math.cos(a) + q.x * Math.sin(a), p.y * Math.cos(a) + q.y * Math.sin(a), p.z * Math.cos(a) + q.z * Math.sin(a)]; for (const E of [A, B]) this.vert(E[0] + N[0] * r, E[1] + N[1] * r, E[2] + N[2] * r, N, C, 0, 0, k, 0); }
     for (let i = 0; i < n; i++) { const e = b + i * 2; this.i.push(e, e + 2, e + 1, e + 1, e + 2, e + 3); }
   }
-  at(s, t, y) { const [x, z] = P(s, t); return [x, y, z]; }
+  at(s, t, y) { const [x, z] = this.f.P(s, t); return [x, y, z]; }
   build() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aTile', new THREE.Float32BufferAttribute(this.e, 4));
     g.setIndex(this.i); g.computeBoundingSphere(); return g;
@@ -127,8 +127,8 @@ vec3 mPaint(vec3 c) {
   }
   return c;
 }`;
-export function stationMaterial() {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true }), [a, b] = along(60), [c, d] = across(60);
+export function stationMaterial(frame = CENTRUM_FRAME) { // kierunki wzorów są uniformem, więc wszystkie stacje dzielą jeden program
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true }), [a, b] = frame.along(60), [c, d] = frame.across(60);
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, texUniforms); sh.uniforms.uAxis = { value: new THREE.Vector4(a, b, c, d) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aTile; varying vec4 vTile; varying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTile = aTile; vAt = (modelMatrix * vec4(position, 1.)).xyz;');

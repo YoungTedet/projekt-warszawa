@@ -15,7 +15,7 @@ export function digUnderground(city) {
     t.fences = (t.fences ?? []).filter((f) => near(f.p, 0.45) < 0.7);
     t.props = strip(t.props, 5, 0.9, 1); t.trees = strip(t.trees, 2, 1.2); t.lamps = strip(t.lamps, 3, 0.6); t.parkLamps = strip(t.parkLamps, 3, 0.6); t.signs = strip(t.signs, 4, 0.5); t.cars = strip(t.cars, 3, 2);
     if (t.covers) t.covers = strip(t.covers, 4, 0.6, 1); t.poles = strip(t.poles, 4, 0.4);
-    t.paths = t.paths.filter((p) => !(p.k === 'f' && p.p.length === 4 && near(p.p, 0.3) > 0.7));
+    t.paths = t.paths.filter((p) => !(p.k === 'f' && p.p.length === 4 && near(p.p, 0.3) > 0.7) && !(p.k === 'f' && p.p.length > 4 && near(p.p, 0) > 0.5));
     for (const p of t.paths) if (p.k === 'f') for (let i = 0; i < p.p.length; i += 2) ends.set(`${p.p[i]},${p.p[i + 1]}`, [p.p[i], p.p[i + 1]]);
   }
   const { levels } = underground(), last = (l) => l.at(-1);

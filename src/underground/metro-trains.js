@@ -1,7 +1,7 @@
 // Pociągi M1: sylwetki Škody Varsovii, Alstomu Metropolis 98B, Siemensa Inspiro i serii 81. Wagon środkowy i czołowy na typ, rysowane instancjami.
 // Długość składu 118–119 m, szerokość 2,7 m, wysokość 3,66 m, podłoga 1,1 m nad szyną; rozkład drzwi i czoła przybliżone ze zdjęć.
 import * as THREE from 'three';
-import { P, along, Y } from './metro-frame.js';
+import { CENTRUM_FRAME, Y } from './metro-frame.js';
 import { TRAIN } from './metro-sim.js';
 
 const HALF = 1.34, FLOOR = TRAIN.floor, ROOF = 3.62, L = TRAIN.car, X = L / 2 - 0.28;
@@ -115,8 +115,9 @@ export function material(glass) {
 
 // Wagony wszystkich typów: dla każdego typu dwie siatki instancji (środkowy, czołowy), osobno blacha i szyby.
 export class Trains {
-  constructor(group) {
-    this.sets = {}; const solid = material(false), glass = material(true), n = TRAIN.cars * 2; let seed = 11;
+  // rail = wysokość główki szyny; tracks[i].side: po której stronie toru jest peron (1 = rosnące t); bez niego po zewnętrznej, jak na stacji Centrum
+  constructor(group, { frame = CENTRUM_FRAME, rail = Y.rail } = {}) {
+    this.f = frame; this.rail = rail; this.sets = {}; const solid = material(false), glass = material(true), n = TRAIN.cars * 2; let seed = 11;
     for (const type of Object.keys(LOOK)) this.sets[type] = [false, true].map((cab) => build(type, cab, (seed += 97)).map((geo, i) => {
       const run = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); run.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aRun', run); const o = new THREE.InstancedMesh(geo, i ? glass : solid, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       o.frustumCulled = false; o.count = 0; o.visible = false; o.renderOrder = i ? 3 : 0; o.name = `metro ${type}`; o.matrixAutoUpdate = false; group.add(o); return o;
@@ -126,12 +127,12 @@ export class Trains {
   update(sim) {
     const used = new Map(); for (const t in this.sets) for (const k of [0, 1]) used.set(this.sets[t][k], 0);
     for (const q of sim.trains) {
-      if (!q.on) continue; const left = q.t > 0 ? 0 : 1; // peron leży po zewnętrznej stronie toru
+      if (!q.on) continue; const west = (q.side ?? (q.t > 0 ? 1 : -1)) < 0;
       for (let i = 0; i < TRAIN.cars; i++) {
         const head = i === 0, tail = i === TRAIN.cars - 1, s = q.s + q.dir * (TRAIN.length / 2 - L * (i + 0.5)), pair = this.sets[q.type][head || tail ? 1 : 0], j = used.get(pair), f = q.dir * (tail ? -1 : 1);
-        const [x, z] = P(s, q.t), [ax, az] = along(s), dx = ax * f, dz = az * f; this.m.set(dx, 0, -dz, x, 0, 1, 0, Y.rail, dz, 0, dx, z, 0, 0, 0, 1);
+        const [x, z] = this.f.P(s, q.t), [ax, az] = this.f.along(s), dx = ax * f, dz = az * f; this.m.set(dx, 0, -dz, x, 0, 1, 0, this.rail, dz, 0, dx, z, 0, 0, 0, 1);
         // lokalne +z wagonu: przy f = 1 to strona zachodnia (malejące t)
-        const west = left === 1, plus = f > 0 ? west : !west;
+        const plus = f > 0 ? west : !west;
         for (const o of pair) { o.setMatrixAt(j, this.m); o.geometry.attributes.aRun.setXYZ(j, plus ? 0 : q.door, plus ? q.door : 0, head ? 1 : -1); } used.set(pair, j + 1);
       }
     }

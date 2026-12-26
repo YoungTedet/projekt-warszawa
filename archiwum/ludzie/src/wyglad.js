@@ -62,7 +62,8 @@ export class Skater {
     // Zgodność z Solo: iFx.array[0] niesie zaciśnięcie dłoni (+4 obie, +8 prawa).
     const fig = this; this.grip = [0, 0]; this.mesh.iFx = { array: new Float32Array(4), set needsUpdate(v) { const k = Math.floor(this.array[0] / 4); fig.grip = k & 1 ? [1, 1] : k & 2 ? [0, 1] : [0, 0]; } };
   }
-  pose(P) { const j = solve(P, this.data), h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; return j; }
+  pose(P) { const j = solve(P, this.data); this.write(); return j; }
+  write() { const h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; } // same kości z `data` do shadera
   update(dt) { const f = this.uniforms.uFist.value, k = 1 - Math.exp(-Math.max(0, dt) * 14); for (const [n, i] of [['x', 0], ['y', 1]]) f[n] += (Math.max(0.3, this.grip[i]) - f[n]) * k; // luźna dłoń ma lekko zgięte palce
     this.kabel?.update(dt, this.data); }
   // Druga siatka z tych samych buforów i obrazów (ciało gracza widziane z oczu); bez kabla.

@@ -7,7 +7,7 @@ const { CollisionWorld } = await get('player/collision.js'), { propSolid, propEd
 export const DT = 1 / 60; const none = { fwd: 0, back: 0, side: 0, crouch: 0, gest: true }, PI = Math.PI;
 export function run({ v = 0, time = 3, goofy = false, sw = false, plan = () => ({}), prop = null, solids = [], x = 0, z = 0, y = 0, dir = 0, kerbs = null, mount = false, warm = 0.6, each = null, coat = null }) {
   const w = new CollisionWorld({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }); if (prop) w.add(propSolid(prop)); for (const s of solids) w.add(s);
-  const ev = [], s = new Skater(w, prop ? propEdges(prop) : [], (type, d) => ev.push({ type, t: s.clock, ...d })), r = new Rider({ add() {} }); if (coat) r.fig.coat = coat; s.clock = 0; s.kerbs = kerbs; s.help = LEVELS.normalny; s.goofy = goofy; s.place(x, z, dir, y); s.switched = goofy !== sw; s.v = v; if (mount) r.mount(s, null);
+  const ev = [], s = new Skater(w, prop ? propEdges(prop) : [], (type, d) => ev.push({ type, t: s.clock, ...d })), r = new Rider({ add() {} }); s.bezwladnie = false; /* granice ruchu mierzą klatki z fall.js; ragdoll sprawdza ragdoll-test */ if (coat) r.fig.coat = coat; s.clock = 0; s.kerbs = kerbs; s.help = LEVELS.normalny; s.goofy = goofy; s.place(x, z, dir, y); s.switched = goofy !== sw; s.v = v; if (mount) r.mount(s, null);
   const F = []; for (let t = -warm; t < time; t += DT) { s.clock = t; if (t < 0) { const at = [s.x, s.z, s.dir]; s.update(none, DT); [s.x, s.z, s.dir] = at; s.v = v; } else { const inp = { ...none, ...plan(s, t) }; s.update(r.idle.wake(inp) ? none : inp, DT); } r.update(s, DT); if (t < 0) continue; r.root.updateMatrixWorld(true); F.push({ t, state: s.state, data: r.fig.data.slice(), bail: s.bailT }); each?.(s, r, t); }
   return { F, ev, s, r };
 }

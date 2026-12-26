@@ -4,7 +4,7 @@ import { buildBody, SLOT, MAT, CHIN } from './body.js';
 import { ROW, solve, J, BONE } from './rig.js';
 import { NOISE } from '../world/noise.js';
 import { worldUniforms } from '../world/shared.js';
-import { dopisz, Nagrania, PARTIA } from './nagrania.js';
+import { dopisz, Nagrania, PARTIA, WIOTKIE } from './nagrania.js';
 
 // Materiał postaci: kości z tekstury klatek, wygląd osoby z tekstury `tLook`, twarz i wzory tkanin liczone w shaderze.
 export const LOOK_W = 14, MAX_PEOPLE = 1024;
@@ -19,7 +19,7 @@ export function boneTexture(data, height, cols = 1) {
 }
 export function lookTexture(rows = MAX_PEOPLE) { const t = new THREE.DataTexture(new Float32Array(LOOK_W * 4 * rows), LOOK_W, rows, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; }
 let clipTex; export const clipTexture = () => (clipTex ??= boneTexture(baked.data, baked.height, COLS));
-let recorded; export const nagrania = () => { if (!recorded) { const b = new THREE.DataTexture(new Uint16Array(ROW * 4 * PARTIA), ROW, PARTIA, THREE.RGBAFormat, THREE.HalfFloatType); recorded = new Nagrania(CLIPS, clipTexture(), baked.height, THREE.DataUtils.toHalfFloat, b); recorded.box = new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()); recorded.to = new THREE.Vector3(); } return recorded; }; // People.update() woła tick(), main.js start()
+let recorded; export const nagrania = () => { if (!recorded) { const b = new THREE.DataTexture(new Uint16Array(ROW * 4 * PARTIA), ROW, PARTIA, THREE.RGBAFormat, THREE.HalfFloatType); recorded = new Nagrania(CLIPS, clipTexture(), baked.height, THREE.DataUtils.toHalfFloat, b); recorded.box = new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()); recorded.to = new THREE.Vector3(); recorded.zywe = new THREE.DataTexture(new Uint16Array(ROW * 4 * WIOTKIE), ROW, WIOTKIE, THREE.RGBAFormat, THREE.HalfFloatType); } return recorded; }; // People.update() woła tick(), main.js start()
 
 const F = (v) => v.toFixed(4);
 // Druga warstwa ruchu: głowa i ręce z innego klipu niż nogi (gesty w marszu, gesty.js). iUp = (wiersz, waga gestu, maska, ±(1 + waga rzeczy w dłoni)). Maska: 1 głowa, 2 lewa ręka, 4 prawa ręka gestu, 8, 16 i 32 to samo dla rzeczy niesionej; minus = odbicie lustrzane (gest nagrany prawą ręką robi lewa).
@@ -305,5 +305,6 @@ export class Solo {
     this.data = new Float32Array(ROW * 4); this.tex = boneTexture(this.data, 1); const look = lookTexture(1), mats = humanMaterial(this.tex, look, 1); write(look, 0, P);
     this.mesh = humanMesh(P.woman, 0, mats, 1); this.mesh.geometry.instanceCount = 1; this.mesh.iB.array.set([0.5, 0.5, 0, P.tall]);
   }
-  pose(P) { const j = solve(P, this.data), h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; return j; }
+  pose(P) { const j = solve(P, this.data); this.write(); return j; }
+  write() { const h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; } // same kości z `data` do shadera
 }
