@@ -13,20 +13,20 @@ export const A = -19.31; // kierunek Śliskiej i Pańskiej w stopniach: u na wsc
 export const ITEMS = [
   // podwórko między Pańską 7 a Pańską 5
   ['wiata', -374.4, -116.6, -29], ['trzepak', -376.2, -98, 70.7], ['stol', -363.2, -107.2, 10], ['stol', -360.2, -104.9, 55], ['tablica', -357.2, -117.0, A],
-  ['pojemnik', -378.3, -112.6, 70.7, { c: 2 }],
+  ['pojemnik', -378.3, -112.6, 70.7, { c: 2 }], ['kubel', -377.0, -109.9, 160], ['kubel', -376.8, -109.2, 152],
   // podwórko między Pańską 5 a Pańską 3: plac zabaw stoi w miejscu z OSM (w968156979)
   ['hustawka', -324.3, -139.0, A], ['wieza', -322.6, -133.6, A], ['piaskownica', -319.8, -130.6, A], ['bujak', -323.6, -129.0, 40, { c: 0 }], ['bujak', -324.3, -130.5, -10, { c: 1 }],
   ['wiata', -306.2, -86.4, A], ['trzepak', -326.6, -110.5, 70.7], ['tablica', -300.4, -100.6, 70.7],
   // ogrodzony plac zabaw za Pańską 7 (OSM w1148665938)
   ['wieza', -402.6, -79.6, 70.7], ['piaskownica', -398.4, -78.2, A], ['bujak', -400.6, -74.2, 20, { c: 1 }], ['bujak', -402.2, -72.6, 80, { c: 2 }], ['bujak', -400.8, -70.4, 130, { c: 0 }],
   // parkingi przy Śliskiej: budka, wjazdy i alejki z OSM; szlabany, garaż i kontener wymyślone
-  ['budka', -351.1, -6.7, A], ['szlaban', -350.2, -9.4, A], ['szlaban', -337.9, -11.2, A], ['garaz', -353.2, -38.4, 70.7], ['pojemnik', -343.6, -34.2, A, { c: 0 }], ['pojemnik', -341.9, -34.8, A, { c: 1 }], ['paleta', -321.6, -22.6, A],
+  ['budka', -351.1, -6.7, A], ['szlaban', -350.2, -9.4, A], ['szlaban', -337.9, -11.2, A], ['garaz', -353.2, -38.4, 70.7], ['pojemnik', -343.6, -34.2, A, { c: 0 }], ['pojemnik', -341.9, -34.8, A, { c: 1 }], ['paleta', -321.6, -22.6, A], ['kubel', -340.5, -35.3, 165], ['kubel', -339.8, -35.5, 158],
   // pasaż na tyłach Siennej: stacja transformatorowa ze zdjęcia, przypory szczytów z OSM (barrier=wall)
-  ['trafo', -379.6, 81.2, A], ['przypora', -326.7, 59.0, A, { h: 12 }], ['przypora', -320.2, 57.1, A, { h: 12 }], ['przypora', -347.9, 65.8, A, { h: 13 }], ['przypora', -356.6, 68.9, A, { h: 13 }],
+  ['trafo', -379.6, 81.2, A], ['zapora', -381.6, 84.6, 62], ['zapora', -376.2, 84.6, -8], ['pacholek', -380.6, 86.0, 20], ['pacholek', -378.6, 86.2, 70], ['pacholek', -377.2, 85.6, 45], ['przypora', -326.7, 59.0, A, { h: 12 }], ['przypora', -320.2, 57.1, A, { h: 12 }], ['przypora', -347.9, 65.8, A, { h: 13 }], ['przypora', -356.6, 68.9, A, { h: 13 }],
   // detale frontów (bez kolizji): wykusz i łuk Siennej 45, portal dawnej Kasy Chorych, wejście do przychodni
   ['okienka', -395.5, 53.4, 71.08], ['luk', -387.3, 26.5, -19.95], ['portal', -359.5, -148.4, -20], ['przychodnia', -306.55, -31.95, 70.7],
 ];
-export const SIZE = { wiata: [6, 2.7, 2.5], pojemnik: [1.36, 1.05, 1.35], stol: [0.8, 0.8, 0.76], tablica: [1.3, 0.12, 1.9], wieza: [1.5, 1.5, 3], bujak: [0.7, 0.4, 0.85], garaz: [5.4, 3, 2.3], trafo: [6, 2.2, 2.5], paleta: [1.25, 0.85, 0.6] };
+export const SIZE = { wiata: [6, 2.7, 2.5], pojemnik: [1.36, 1.05, 1.35], stol: [0.8, 0.8, 0.76], tablica: [1.3, 0.12, 1.9], wieza: [1.5, 1.5, 3], bujak: [0.7, 0.4, 0.85], garaz: [5.4, 3, 2.3], trafo: [6, 2.2, 2.5], paleta: [1.25, 0.85, 0.6], kubel: [0.5, 0.46, 1.05], zapora: [1.2, 0.5, 1.13], pacholek: [0.34, 0.34, 0.45] };
 
 // Chwasty pod murami i na styku nawierzchni: odcinki x0, z0, x1, z1, odstęp kęp.
 export const WEEDS = [[-388.1, 74.8, -381.6, 72.6], [-364.2, 66.5, -358.1, 64.4], [-355.8, 69.2, -348.6, 66.6, 0.4], [-326.0, 59.2, -323.4, 58.2, 0.4], [-319.4, 57.3, -315.6, 56.0], [-305.2, 52.4, -298.2, 50.1], [-382.4, 83.6, -376.8, 81.6, 0.45], [-382.2, 80.9, -377.2, 79.2, 0.45], [-404.6, 34.4, -389.2, 74.8, 0.8],

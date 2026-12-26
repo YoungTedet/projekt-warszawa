@@ -33,6 +33,13 @@ Dane robi `node scripts/modele/meble.mjs <folder z GLB>` → `public/modele/mebl
 | W grze | Model | Autor | Licencja | Zmiany |
 |---|---|---|---|---|
 | wiata przystankowa | [Modern Bus Stop Shelter](https://sketchfab.com/3d-models/modern-bus-stop-shelter-2904d92a65b947e7bed44319bc320e84) | Ottto3d | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 4840 trójkątów na 996, poszerzona do 4,4 m, odbita w lewo–prawo, bez śrub, map i napisów, własne kolory |
+| hydrant | [Fire hydrant](https://sketchfab.com/3d-models/fire-hydrant-0ee448662c3d47d2887e92f15ac71c78) | Just8 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | bez łańcucha, 1030 i 1499 trójkątów, barwa w wierzchołkach |
+| skrzynka elektryczna | [Electrical box - FREE](https://sketchfab.com/3d-models/electrical-box-free-383a234d6d80421fbe67080048cbbc70) | Mathieu Godard | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 499 i 1399 trójkątów, znaki z tekstury zgubione, nasza tabliczka |
+| latarnia parkowa | [Spherical Street Lamp](https://sketchfab.com/3d-models/spherical-street-lamp-08e4ea61b1134cf0865926e06dc6ed59) | Alex.Latigun | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 17 888 trójkątów sam profil słupa (160 i 408), klosz nasz, wyższa |
+| kubeł 120 l | [Garbage Bin](https://sketchfab.com/3d-models/garbage-bin-9044ac8d545747e3959278fbe36fce8b) | Daniil Kulinich | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | z 85 632 trójkątów na 856 i 1196, bez znaku i numerów |
+| zapora drogowa | [Barrier & Traffic Cone Pack](https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a) | Sabri Ayeş | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | jedna zapora z paczki, 678 i 1032 trójkąty, czerwono-biała |
+
+Liczby trójkątów: wysoka i ultra. Nie weszły: światła drogowe (nasze mają układ i komory jak w Warszawie), pachołek (nasz prosty zachowuje biały pas), kubły Toter (amerykański kształt), bariery z napisem policji.
 
 ## Gołąb, telefon i kubek
 

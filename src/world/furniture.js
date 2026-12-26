@@ -115,12 +115,13 @@ function buildBarriers(tile) {
   return m;
 }
 
+const PARK = readyWall('parklamp', PARK_LAMP, paint(new THREE.SphereGeometry(0.21, 12, 8).translate(0, 3.85, 0), 3, 2.9, 2.6)); // klosz świeci, słup z meble.dat
 export function buildFurniture(tile) {
   here = [];
   const out = [], barriers = buildBarriers(tile), park = triples(tile.parkLamps);
   if (barriers) out.push(barriers);
   if (park.length) {
-    out.push(instances(PARK_LAMP, lampMaterial, park, true));
+    const L = instances(PARK.near, lampMaterial, park, true); L.userData.lod = readyLod(PARK, 45, 4000); out.push(L);
     const p = instances(POOL, poolMaterial, park, false, () => { o.position.y = 0.13; o.scale.setScalar(12); }); p.renderOrder = 5; out.push(p);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(park.flatMap((l) => [l[0], 3.85, l[1]]), 3)); g.computeBoundingSphere();
     const glow = new THREE.Points(g, glowMaterial); glow.renderOrder = 6; out.push(glow);

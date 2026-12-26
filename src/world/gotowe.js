@@ -16,18 +16,19 @@ export function readyModel(name, old, tone) {
 }
 // Element elewacji (elewacja.dat): bez tekstury, z własną barwą. `base` to części naszego modelu, które zostają (płyta, wsporniki), a na niskiej i średniej stoi cały stary model.
 // Mebel z meble.dat ma barwy w wierzchołkach (`h.k`), więc rysuje go ten sam materiał co stary model.
-export function readyWall(name, old, base) { return (walls[name] = { near: old.clone(), far: old, base }); }
+export function readyWall(name, old, base) { const m = (walls[name] = { near: old.clone(), far: old, base }); if (packs) swapWall(name, m, packs.fine); return m; } // detale landmarków dochodzą już po wczytaniu paczek
 export const readyLod = (m, at, gone) => ({ at, near: m.near, far: m.far, gone });
 const count = (g) => g.attributes.position.count;
 function swapWalls() {
   const k = want > 1.2 ? 2 : want >= 1 ? 1 : 0; if (!packs || k === packs.fine) return false; packs.fine = k;
-  for (const [name, m] of Object.entries(walls)) {
-    const wall = packs.find((q) => q.head[name]), h = wall?.head[name][k], g = m.near, b = m.base, n = h ? count(b) : 0; g.dispose(); if (!h) { for (const a of ['position', 'normal', 'color']) g.setAttribute(a, m.far.attributes[a].clone()); g.setIndex(m.far.index?.clone() ?? null); continue; }
-    const mix = (a, T, at, div) => { const o = new Float32Array((n + h.v) * 3); o.set(b.attributes[a].array); const q = T && new T(wall.buffer, wall.at + at, h.v * 3); for (let i = 0; i < h.v * 3; i++) o[n * 3 + i] = q ? q[i] / div : h.c?.[i % 3] ?? 0; g.setAttribute(a, new THREE.BufferAttribute(o, 3)); };
-    mix('position', Int16Array, h.p, 1e4); mix('normal', Int8Array, h.n, 127); mix('color', null, 0, 1); if (h.k !== undefined) { const c = new Uint8Array(wall.buffer, wall.at + h.k, h.v * 3), o = g.attributes.color.array; for (let i = 0; i < c.length; i++) o[n * 3 + i] = (c[i] / 255) ** 2; }
-    const old = b.index ? Array.from(b.index.array) : [...Array(n).keys()], add = new Uint16Array(wall.buffer, wall.at + h.x, h.i); g.setIndex(new THREE.BufferAttribute(Uint16Array.from([...old, ...Array.from(add, (i) => i + n)]), 1)); g.computeBoundingSphere(); g.boundingBox = null;
-  }
+  for (const [name, m] of Object.entries(walls)) swapWall(name, m, k);
   return true;
+}
+function swapWall(name, m, k) {
+  const wall = packs.find((q) => q.head[name]), h = wall?.head[name][k], g = m.near, b = m.base, n = h && b ? count(b) : 0; g.dispose(); if (!h) { for (const a of ['position', 'normal', 'color']) g.setAttribute(a, m.far.attributes[a].clone()); g.setIndex(m.far.index?.clone() ?? null); return; }
+  const mix = (a, T, at, div) => { const o = new Float32Array((n + h.v) * 3); if (b) o.set(b.attributes[a].array); const q = T && new T(wall.buffer, wall.at + at, h.v * 3); for (let i = 0; i < h.v * 3; i++) o[n * 3 + i] = q ? q[i] / div : h.c?.[i % 3] ?? 0; g.setAttribute(a, new THREE.BufferAttribute(o, 3)); };
+  mix('position', Int16Array, h.p, h.d ?? 1e4); mix('normal', Int8Array, h.n, 127); mix('color', null, 0, 1); if (h.k !== undefined) { const c = new Uint8Array(wall.buffer, wall.at + h.k, h.v * 3), o = g.attributes.color.array; for (let i = 0; i < c.length; i++) o[n * 3 + i] = (c[i] / 255) ** 2; }
+  const old = b?.index ? Array.from(b.index.array) : [...Array(n).keys()], add = new Uint16Array(wall.buffer, wall.at + h.x, h.i); g.setIndex(new THREE.BufferAttribute(Uint16Array.from([...old, ...Array.from(add, (i) => i + n)]), 1)); g.computeBoundingSphere(); g.boundingBox = null;
 }
 function swap() {
   const k = want >= 1 ? 1 : 0; if (!data || k === fine) return false; fine = k;
