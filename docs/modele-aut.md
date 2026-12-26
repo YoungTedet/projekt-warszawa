@@ -17,6 +17,7 @@ Auta w grze powstały z gotowych modeli. Wszystkie są na licencji [CC BY 4.0](h
 | milano | [Milano '95 - Low poly model](https://sketchfab.com/3d-models/milano-95-low-poly-model-122a22d210234596ad23623588d0d166) | Daniel Zhabotinsky | CC BY 4.0 | PUNKT |
 | taxi | [Taxi 2](https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf) | solid3DDD | CC BY 4.0 | DACZA, taksówka |
 | duster | [Dacia Duster Low Poly](https://sketchfab.com/3d-models/dacia-duster-low-poly-ea275644cd634593b6a97eacf0ede405) | Danut_Stanciu | CC BY 4.0 | DUSTEK |
+| mercedes | [Mercedes E Class W212](https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04) | Peter_D | CC BY 4.0 | MERCYŚ |
 | ducato | [2014 Fiat Ducato](https://sketchfab.com/3d-models/2014-fiat-ducato-8a651ad182414bb0a8b6c6d8d5bd7c01) | razor24 | CC BY 4.0 | DUKATO |
 | zestaw | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | CC BY 4.0 | dziewięć aut bez marki: compact, hatchback, sedan, wagon, coupe, suv, offroad, minivan, pickup |
 

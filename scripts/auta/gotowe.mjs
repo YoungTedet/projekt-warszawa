@@ -19,7 +19,7 @@ function fit(c) {
   const isWheel = (s) => (c.wheel ? c.wheel(nameOf(s), s.mat, at(s.g, M)) : s.name === 'koło'), W = source.filter(isWheel), box4 = (sx, sz) => { const b = new THREE.Box3(), v = new THREE.Vector3(), t = new THREE.Vector3(); for (const { g } of W) { const p = g.attributes.position, a = g.index.array; for (let i = 0; i < a.length; i += 3) { t.set(0, 0, 0); const l = [0, 1, 2].map((j) => new THREE.Vector3().fromBufferAttribute(p, a[i + j]).applyMatrix4(M)); l.forEach((q) => t.addScaledVector(q, 1 / 3)); if (t.x * sx > 0 && t.z * sz > 0) l.forEach((q) => b.expandByPoint(v.copy(q))); } } return b; };
   const b = box4(-1, -1), r = (b.max.y - b.min.y) / 2, x0 = (b.min.x + b.max.x) / 2, x1 = mid(box4(1, -1)).x; M.premultiply(new THREE.Matrix4().makeTranslation(0, -b.min.y, 0));
   return { ...c, auto: true, map: M, R: r, rim: r * c.rim, wide: [b.min.z, Math.min(b.max.z, b.min.z + 0.23)], wheels: [x0, x1], H: all.max.y * k - all.min.y * k,
-    wheel: (name, mat, g, s) => isWheel(s) && { at: [x0], keep: (q) => q.x < 0 && q.z < 0, parts: (c.wheelRules ?? [[/./, [0.8, 0.8, 0.8, 1]]]).filter((q) => q[0].test(mat)).map(([, m]) => [m, 1, 0.0008, false, (q) => Math.hypot(q.x - x0, q.y - r) < r * c.rim]) },
+    wheel: (name, mat, g, s) => isWheel(s) && { at: [x0], keep: (q) => q.x < 0 && q.z < 0, parts: (c.wheelRules ?? [[/./, [0.8, 0.8, 0.8, 1]]]).filter((q) => q[0].test(mat)).map(([, m, e]) => [m, 1, e ?? 0.0008, false, (q) => Math.hypot(q.x - x0, q.y - r) < r * c.rim]) },
     rules: c.rules.map(([re, m, e]) => [/./, re, m, 1, e ?? 0.0006, 1]) };
 }
 

@@ -18,5 +18,6 @@
   "suv": { "pack": ["Body_7", 35, "Optics_7", "Wheel_6", 23], "paint": [36, 36, 36], "grey": true },
   "wagon": { "pack": ["Body_8", 37, "Optics_8", "Wheel_7", 29], "paint": [95, 160, 170] },
   "duster": { "size": [1536, 1024], "sign": ["D", "DUSTEK"], "at": [1024, 0], "fields": { "material": { "tex": 0, "box": [0, 0, 1024, 1024], "paint": [209, 127, 43], "normal": 2, "cover": [[50, 594, 78, 748], [74, 650, 102, 690], [1000, 306, 1024, 398], [348, 806, 381, 845], [662, 854, 694, 893], [963, 612, 996, 654], [247, 892, 262, 907]] } } },
-  "ducato": { "size": [512, 128], "sign": ["F", "DUKATO"], "at": [0, 0], "fields": {} }
+  "ducato": { "size": [512, 128], "sign": ["F", "DUKATO"], "at": [0, 0], "fields": {} },
+  "mercedes": {"size": [1024, 512], "sign": ["M", "MERCYŚ"], "at": [512, 256], "fields": {"mat_lights": {"tex": 13, "box": [0, 0, 512, 512], "normal": 16, "gloss": 1}, "mat_wheels": {"tex": 34, "box": [512, 0, 256, 256], "gloss": 0.6}, "mat_lights_glass": {"tex": 28, "box": [768, 0, 256, 256], "gloss": 1}}}
 }

@@ -18,7 +18,7 @@ export const KINDS = [
   { id: 'bus', length: 18.35, width: 2.55, base: 8.6, vmax: 11, accel: 1.1, big: true, joint: 11.05, axle: 3.85, parts: [10.7, 6.9] }, // przegubowy: przegub i długości członów
   { id: 'solo', length: 12, width: 2.55, base: 8.55, vmax: 11, accel: 1.2, big: true },
 ];
-const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k])), MIX = 'suv octavia hatchback passat taxi wagon mazda compact suv octavia van passat logan hatchback mazda maluch combo minivan octavia suv milano taxi wagon hatchback passat sedan mazda suv compact octavia ducato coupe hatchback wagon lada combo passat offroad duster zuk'.split(' '), CABS = new Set(['octavia', 'passat', 'mazda']);
+const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k])), MIX = 'suv octavia hatchback passat taxi wagon mazda compact suv octavia van passat logan hatchback mazda maluch combo minivan octavia suv milano taxi wagon hatchback passat mercedes mazda suv compact octavia ducato coupe hatchback wagon lada combo passat offroad duster zuk'.split(' '), CABS = new Set(['octavia', 'passat', 'mazda', 'mercedes']);
 // Prostokąty zajęte przez pojazd: środek, kąt, długość; autobus ma dwa człony.
 export function carBodies(c) {
   const K = c.kind, ca = Math.cos(c.ang), sa = Math.sin(c.ang); if (!K.joint) return [{ x: c.fx - (ca * K.length) / 2, z: c.fz - (sa * K.length) / 2, ang: c.ang, L: K.length, W: K.width }];
