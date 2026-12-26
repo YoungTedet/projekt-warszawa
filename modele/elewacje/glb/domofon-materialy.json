@@ -1,0 +1,71 @@
+{
+ "nr": null,
+ "tytul": "Eltis intercom - processed scan",
+ "autor": "Yo.Ri (https://sketchfab.com/grox777)",
+ "link": "https://sketchfab.com/3d-models/eltis-intercom-processed-scan-3603f3b2152e4a9fac41fcf0c98e7b3a",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "eltis_intercom_-_processed_scan.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "Domofon",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicRoughnessTexture": {
+     "index": 1
+    }
+   }
+  }
+ ]
+}

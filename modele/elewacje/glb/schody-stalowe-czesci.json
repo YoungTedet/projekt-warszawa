@@ -1,0 +1,5420 @@
+[
+ {
+  "wezel": 8,
+  "nazwa": "Mesh1_Metal_Black_0",
+  "rodzic": "Mesh1",
+  "siatka": 0,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   7.778,
+   -3.226
+  ],
+  "max": [
+   2.32,
+   8.684,
+   -3.218
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Mesh2_Metal_Black_0",
+  "rodzic": "Mesh2",
+  "siatka": 1,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   6.643,
+   -1.579
+  ],
+  "max": [
+   2.32,
+   7.549,
+   -1.571
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "Mesh3_Metal_Black_0",
+  "rodzic": "Mesh3",
+  "siatka": 2,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   7.324,
+   -2.567
+  ],
+  "max": [
+   2.32,
+   8.23,
+   -2.559
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Mesh4_Metal_Black_0",
+  "rodzic": "Mesh4",
+  "siatka": 3,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   7.097,
+   -2.238
+  ],
+  "max": [
+   2.32,
+   8.003,
+   -2.23
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "Mesh5_Metal_Black_0",
+  "rodzic": "Mesh5",
+  "siatka": 4,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   6.87,
+   -1.908
+  ],
+  "max": [
+   2.32,
+   7.776,
+   -1.9
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Mesh6_Metal_Black_0",
+  "rodzic": "Mesh6",
+  "siatka": 5,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   7.551,
+   -2.896
+  ],
+  "max": [
+   2.32,
+   8.457,
+   -2.888
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "Mesh7_Metal_Black_0",
+  "rodzic": "Mesh7",
+  "siatka": 6,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.075,
+   4.7,
+   -3.258
+  ],
+  "max": [
+   1.125,
+   5.6,
+   -3.25
+  ]
+ },
+ {
+  "wezel": 30,
+  "nazwa": "Mesh8_Metal_Black_0",
+  "rodzic": "Mesh8",
+  "siatka": 7,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   4.7,
+   -3.626
+  ],
+  "max": [
+   2.32,
+   5.6,
+   -3.618
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "Mesh9_Metal_Black_0",
+  "rodzic": "Mesh9",
+  "siatka": 8,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   4.7,
+   -4.426
+  ],
+  "max": [
+   2.32,
+   5.6,
+   -4.418
+  ]
+ },
+ {
+  "wezel": 36,
+  "nazwa": "Mesh10_Metal_Black_0",
+  "rodzic": "Mesh10",
+  "siatka": 9,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   4.7,
+   -4.026
+  ],
+  "max": [
+   2.32,
+   5.6,
+   -4.018
+  ]
+ },
+ {
+  "wezel": 40,
+  "nazwa": "Mesh11_Metal_Black_0",
+  "rodzic": "Mesh11",
+  "siatka": 10,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.958,
+   7.8,
+   -3.345
+  ],
+  "max": [
+   0.966,
+   8.7,
+   -3.305
+  ]
+ },
+ {
+  "wezel": 43,
+  "nazwa": "Mesh12_Metal_Black_0",
+  "rodzic": "Mesh12",
+  "siatka": 11,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.558,
+   7.8,
+   -3.345
+  ],
+  "max": [
+   0.566,
+   8.7,
+   -3.305
+  ]
+ },
+ {
+  "wezel": 46,
+  "nazwa": "Mesh13_Metal_Black_0",
+  "rodzic": "Mesh13",
+  "siatka": 12,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.158,
+   7.8,
+   -3.345
+  ],
+  "max": [
+   0.166,
+   8.7,
+   -3.305
+  ]
+ },
+ {
+  "wezel": 50,
+  "nazwa": "Mesh14_Metal_Black_0",
+  "rodzic": "Mesh14",
+  "siatka": 13,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   6.25,
+   -0.25
+  ],
+  "max": [
+   2.32,
+   7.15,
+   -0.242
+  ]
+ },
+ {
+  "wezel": 53,
+  "nazwa": "Mesh15_Metal_Black_0",
+  "rodzic": "Mesh15",
+  "siatka": 14,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   6.25,
+   -0.65
+  ],
+  "max": [
+   2.32,
+   7.15,
+   -0.642
+  ]
+ },
+ {
+  "wezel": 56,
+  "nazwa": "Mesh16_Metal_Black_0",
+  "rodzic": "Mesh16",
+  "siatka": 15,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   6.25,
+   -1.05
+  ],
+  "max": [
+   2.32,
+   7.15,
+   -1.042
+  ]
+ },
+ {
+  "wezel": 59,
+  "nazwa": "Mesh17_Metal_Black_0",
+  "rodzic": "Mesh17",
+  "siatka": 16,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.275,
+   6.25,
+   -1.25
+  ],
+  "max": [
+   2.325,
+   7.15,
+   -1.242
+  ]
+ },
+ {
+  "wezel": 63,
+  "nazwa": "Mesh18_Metal_Black_0",
+  "rodzic": "Mesh18",
+  "siatka": 17,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   2.758,
+   -1.17
+  ],
+  "max": [
+   1.12,
+   3.664,
+   -1.162
+  ]
+ },
+ {
+  "wezel": 66,
+  "nazwa": "Mesh19_Metal_Black_0",
+  "rodzic": "Mesh19",
+  "siatka": 18,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   2.523,
+   -1.494
+  ],
+  "max": [
+   1.12,
+   3.429,
+   -1.486
+  ]
+ },
+ {
+  "wezel": 69,
+  "nazwa": "Mesh20_Metal_Black_0",
+  "rodzic": "Mesh20",
+  "siatka": 19,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   2.288,
+   -1.817
+  ],
+  "max": [
+   1.12,
+   3.193,
+   -1.809
+  ]
+ },
+ {
+  "wezel": 72,
+  "nazwa": "Mesh21_Metal_Black_0",
+  "rodzic": "Mesh21",
+  "siatka": 20,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   2.052,
+   -2.141
+  ],
+  "max": [
+   1.12,
+   2.958,
+   -2.133
+  ]
+ },
+ {
+  "wezel": 75,
+  "nazwa": "Mesh22_Metal_Black_0",
+  "rodzic": "Mesh22",
+  "siatka": 21,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   1.582,
+   -2.788
+  ],
+  "max": [
+   1.12,
+   2.488,
+   -2.78
+  ]
+ },
+ {
+  "wezel": 78,
+  "nazwa": "Mesh23_Metal_Black_0",
+  "rodzic": "Mesh23",
+  "siatka": 22,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   1.347,
+   -3.111
+  ],
+  "max": [
+   1.12,
+   2.252,
+   -3.103
+  ]
+ },
+ {
+  "wezel": 81,
+  "nazwa": "Mesh24_Metal_Black_0",
+  "rodzic": "Mesh24",
+  "siatka": 23,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   1.817,
+   -2.464
+  ],
+  "max": [
+   1.12,
+   2.723,
+   -2.456
+  ]
+ },
+ {
+  "wezel": 84,
+  "nazwa": "Mesh25_Metal_Black_0",
+  "rodzic": "Mesh25",
+  "siatka": 24,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   1.111,
+   -3.435
+  ],
+  "max": [
+   1.12,
+   2.017,
+   -3.427
+  ]
+ },
+ {
+  "wezel": 88,
+  "nazwa": "Mesh26_Metal_Black_0",
+  "rodzic": "Mesh26",
+  "siatka": 25,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   6.228,
+   -1.281
+  ],
+  "max": [
+   1.12,
+   7.133,
+   -1.273
+  ]
+ },
+ {
+  "wezel": 91,
+  "nazwa": "Mesh27_Metal_Black_0",
+  "rodzic": "Mesh27",
+  "siatka": 26,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   6.001,
+   -1.611
+  ],
+  "max": [
+   1.12,
+   6.906,
+   -1.603
+  ]
+ },
+ {
+  "wezel": 94,
+  "nazwa": "Mesh28_Metal_Black_0",
+  "rodzic": "Mesh28",
+  "siatka": 27,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   5.547,
+   -2.27
+  ],
+  "max": [
+   1.12,
+   6.453,
+   -2.262
+  ]
+ },
+ {
+  "wezel": 97,
+  "nazwa": "Mesh29_Metal_Black_0",
+  "rodzic": "Mesh29",
+  "siatka": 28,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   5.32,
+   -2.599
+  ],
+  "max": [
+   1.12,
+   6.226,
+   -2.591
+  ]
+ },
+ {
+  "wezel": 100,
+  "nazwa": "Mesh30_Metal_Black_0",
+  "rodzic": "Mesh30",
+  "siatka": 29,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   5.774,
+   -1.94
+  ],
+  "max": [
+   1.12,
+   6.68,
+   -1.932
+  ]
+ },
+ {
+  "wezel": 103,
+  "nazwa": "Mesh31_Metal_Black_0",
+  "rodzic": "Mesh31",
+  "siatka": 30,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.08,
+   5.094,
+   -2.929
+  ],
+  "max": [
+   1.12,
+   5.999,
+   -2.921
+  ]
+ },
+ {
+  "wezel": 106,
+  "nazwa": "Mesh32_Metal_Black_0",
+  "rodzic": "Mesh32",
+  "siatka": 31,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.225,
+   6.25,
+   -1.25
+  ],
+  "max": [
+   1.275,
+   7.15,
+   -1.242
+  ]
+ },
+ {
+  "wezel": 110,
+  "nazwa": "Mesh33_Metal_Black_0",
+  "rodzic": "Mesh33",
+  "siatka": 32,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   7.8,
+   -3.626
+  ],
+  "max": [
+   2.32,
+   8.7,
+   -3.618
+  ]
+ },
+ {
+  "wezel": 113,
+  "nazwa": "Mesh34_Metal_Black_0",
+  "rodzic": "Mesh34",
+  "siatka": 33,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   7.8,
+   -4.426
+  ],
+  "max": [
+   2.32,
+   8.7,
+   -4.418
+  ]
+ },
+ {
+  "wezel": 116,
+  "nazwa": "Mesh35_Metal_Black_0",
+  "rodzic": "Mesh35",
+  "siatka": 34,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   7.8,
+   -4.026
+  ],
+  "max": [
+   2.32,
+   8.7,
+   -4.018
+  ]
+ },
+ {
+  "wezel": 119,
+  "nazwa": "Mesh36_Metal_Black_0",
+  "rodzic": "Mesh36",
+  "siatka": 35,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.275,
+   2.882,
+   -1.0
+  ],
+  "max": [
+   2.325,
+   3.782,
+   -0.992
+  ]
+ },
+ {
+  "wezel": 123,
+  "nazwa": "Mesh37_Metal_Black_0",
+  "rodzic": "Mesh37",
+  "siatka": 36,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   6.228,
+   -1.281
+  ],
+  "max": [
+   0.07,
+   7.133,
+   -1.273
+  ]
+ },
+ {
+  "wezel": 126,
+  "nazwa": "Mesh38_Metal_Black_0",
+  "rodzic": "Mesh38",
+  "siatka": 37,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   6.001,
+   -1.611
+  ],
+  "max": [
+   0.07,
+   6.906,
+   -1.603
+  ]
+ },
+ {
+  "wezel": 129,
+  "nazwa": "Mesh39_Metal_Black_0",
+  "rodzic": "Mesh39",
+  "siatka": 38,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   5.547,
+   -2.27
+  ],
+  "max": [
+   0.07,
+   6.453,
+   -2.262
+  ]
+ },
+ {
+  "wezel": 132,
+  "nazwa": "Mesh40_Metal_Black_0",
+  "rodzic": "Mesh40",
+  "siatka": 39,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   5.32,
+   -2.599
+  ],
+  "max": [
+   0.07,
+   6.226,
+   -2.591
+  ]
+ },
+ {
+  "wezel": 135,
+  "nazwa": "Mesh41_Metal_Black_0",
+  "rodzic": "Mesh41",
+  "siatka": 40,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   5.774,
+   -1.94
+  ],
+  "max": [
+   0.07,
+   6.68,
+   -1.932
+  ]
+ },
+ {
+  "wezel": 138,
+  "nazwa": "Mesh42_Metal_Black_0",
+  "rodzic": "Mesh42",
+  "siatka": 41,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   5.094,
+   -2.929
+  ],
+  "max": [
+   0.07,
+   5.999,
+   -2.921
+  ]
+ },
+ {
+  "wezel": 142,
+  "nazwa": "Mesh43_Metal_Black_0",
+  "rodzic": "Mesh43",
+  "siatka": 42,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.158,
+   7.8,
+   -4.845
+  ],
+  "max": [
+   2.166,
+   8.7,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 145,
+  "nazwa": "Mesh44_Metal_Black_0",
+  "rodzic": "Mesh44",
+  "siatka": 43,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.958,
+   7.8,
+   -4.845
+  ],
+  "max": [
+   0.966,
+   8.7,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 148,
+  "nazwa": "Mesh45_Metal_Black_0",
+  "rodzic": "Mesh45",
+  "siatka": 44,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.758,
+   7.8,
+   -4.845
+  ],
+  "max": [
+   1.766,
+   8.7,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 151,
+  "nazwa": "Mesh46_Metal_Black_0",
+  "rodzic": "Mesh46",
+  "siatka": 45,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.358,
+   7.8,
+   -4.845
+  ],
+  "max": [
+   1.366,
+   8.7,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 154,
+  "nazwa": "Mesh47_Metal_Black_0",
+  "rodzic": "Mesh47",
+  "siatka": 46,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.558,
+   7.8,
+   -4.845
+  ],
+  "max": [
+   0.566,
+   8.7,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 157,
+  "nazwa": "Mesh48_Metal_Black_0",
+  "rodzic": "Mesh48",
+  "siatka": 47,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.158,
+   7.8,
+   -4.845
+  ],
+  "max": [
+   0.166,
+   8.7,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 161,
+  "nazwa": "Mesh49_Metal_Black_0",
+  "rodzic": "Mesh49",
+  "siatka": 48,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.23,
+   7.778,
+   -3.226
+  ],
+  "max": [
+   1.27,
+   8.684,
+   -3.218
+  ]
+ },
+ {
+  "wezel": 164,
+  "nazwa": "Mesh50_Metal_Black_0",
+  "rodzic": "Mesh50",
+  "siatka": 49,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.23,
+   6.643,
+   -1.579
+  ],
+  "max": [
+   1.27,
+   7.549,
+   -1.571
+  ]
+ },
+ {
+  "wezel": 167,
+  "nazwa": "Mesh51_Metal_Black_0",
+  "rodzic": "Mesh51",
+  "siatka": 50,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.23,
+   7.324,
+   -2.567
+  ],
+  "max": [
+   1.27,
+   8.23,
+   -2.559
+  ]
+ },
+ {
+  "wezel": 170,
+  "nazwa": "Mesh52_Metal_Black_0",
+  "rodzic": "Mesh52",
+  "siatka": 51,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.23,
+   7.097,
+   -2.238
+  ],
+  "max": [
+   1.27,
+   8.003,
+   -2.23
+  ]
+ },
+ {
+  "wezel": 173,
+  "nazwa": "Mesh53_Metal_Black_0",
+  "rodzic": "Mesh53",
+  "siatka": 52,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.23,
+   6.87,
+   -1.908
+  ],
+  "max": [
+   1.27,
+   7.776,
+   -1.9
+  ]
+ },
+ {
+  "wezel": 176,
+  "nazwa": "Mesh54_Metal_Black_0",
+  "rodzic": "Mesh54",
+  "siatka": 53,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.23,
+   7.551,
+   -2.896
+  ],
+  "max": [
+   1.27,
+   8.457,
+   -2.888
+  ]
+ },
+ {
+  "wezel": 180,
+  "nazwa": "Mesh55_Metal_Black_0",
+  "rodzic": "Mesh55",
+  "siatka": 54,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   2.758,
+   -1.17
+  ],
+  "max": [
+   0.07,
+   3.664,
+   -1.162
+  ]
+ },
+ {
+  "wezel": 183,
+  "nazwa": "Mesh56_Metal_Black_0",
+  "rodzic": "Mesh56",
+  "siatka": 55,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   2.523,
+   -1.494
+  ],
+  "max": [
+   0.07,
+   3.429,
+   -1.486
+  ]
+ },
+ {
+  "wezel": 186,
+  "nazwa": "Mesh57_Metal_Black_0",
+  "rodzic": "Mesh57",
+  "siatka": 56,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   2.288,
+   -1.817
+  ],
+  "max": [
+   0.07,
+   3.193,
+   -1.809
+  ]
+ },
+ {
+  "wezel": 189,
+  "nazwa": "Mesh58_Metal_Black_0",
+  "rodzic": "Mesh58",
+  "siatka": 57,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   2.052,
+   -2.141
+  ],
+  "max": [
+   0.07,
+   2.958,
+   -2.133
+  ]
+ },
+ {
+  "wezel": 192,
+  "nazwa": "Mesh59_Metal_Black_0",
+  "rodzic": "Mesh59",
+  "siatka": 58,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   1.582,
+   -2.788
+  ],
+  "max": [
+   0.07,
+   2.488,
+   -2.78
+  ]
+ },
+ {
+  "wezel": 195,
+  "nazwa": "Mesh60_Metal_Black_0",
+  "rodzic": "Mesh60",
+  "siatka": 59,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   1.347,
+   -3.111
+  ],
+  "max": [
+   0.07,
+   2.252,
+   -3.103
+  ]
+ },
+ {
+  "wezel": 198,
+  "nazwa": "Mesh61_Metal_Black_0",
+  "rodzic": "Mesh61",
+  "siatka": 60,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   1.817,
+   -2.464
+  ],
+  "max": [
+   0.07,
+   2.723,
+   -2.456
+  ]
+ },
+ {
+  "wezel": 201,
+  "nazwa": "Mesh62_Metal_Black_0",
+  "rodzic": "Mesh62",
+  "siatka": 61,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   1.111,
+   -3.435
+  ],
+  "max": [
+   0.07,
+   2.017,
+   -3.427
+  ]
+ },
+ {
+  "wezel": 205,
+  "nazwa": "Mesh63_Metal_Black_0",
+  "rodzic": "Mesh63",
+  "siatka": 62,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   2.882,
+   -0.2
+  ],
+  "max": [
+   0.07,
+   3.782,
+   -0.192
+  ]
+ },
+ {
+  "wezel": 208,
+  "nazwa": "Mesh64_Metal_Black_0",
+  "rodzic": "Mesh64",
+  "siatka": 63,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   2.882,
+   -0.6
+  ],
+  "max": [
+   0.07,
+   3.782,
+   -0.592
+  ]
+ },
+ {
+  "wezel": 211,
+  "nazwa": "Mesh65_Metal_Black_0",
+  "rodzic": "Mesh65",
+  "siatka": 64,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   2.882,
+   -1.0
+  ],
+  "max": [
+   0.07,
+   3.782,
+   -0.992
+  ]
+ },
+ {
+  "wezel": 215,
+  "nazwa": "Mesh66_Metal_Black_0",
+  "rodzic": "Mesh66",
+  "siatka": 65,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   2.882,
+   -0.2
+  ],
+  "max": [
+   2.32,
+   3.782,
+   -0.192
+  ]
+ },
+ {
+  "wezel": 218,
+  "nazwa": "Mesh67_Metal_Black_0",
+  "rodzic": "Mesh67",
+  "siatka": 66,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.28,
+   2.882,
+   -0.6
+  ],
+  "max": [
+   2.32,
+   3.782,
+   -0.592
+  ]
+ },
+ {
+  "wezel": 221,
+  "nazwa": "Mesh68_Metal_Black_0",
+  "rodzic": "Mesh68",
+  "siatka": 67,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.171,
+   2.882,
+   -0.895
+  ],
+  "max": [
+   1.179,
+   3.782,
+   -0.855
+  ]
+ },
+ {
+  "wezel": 224,
+  "nazwa": "Mesh69_Metal_Black_0",
+  "rodzic": "Mesh69",
+  "siatka": 68,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.171,
+   4.7,
+   -3.4
+  ],
+  "max": [
+   1.179,
+   5.6,
+   -3.36
+  ]
+ },
+ {
+  "wezel": 228,
+  "nazwa": "Mesh70_Metal_Black_0",
+  "rodzic": "Mesh70",
+  "siatka": 69,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   6.25,
+   -0.25
+  ],
+  "max": [
+   0.07,
+   7.15,
+   -0.242
+  ]
+ },
+ {
+  "wezel": 231,
+  "nazwa": "Mesh71_Metal_Black_0",
+  "rodzic": "Mesh71",
+  "siatka": 70,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   6.25,
+   -0.65
+  ],
+  "max": [
+   0.07,
+   7.15,
+   -0.642
+  ]
+ },
+ {
+  "wezel": 234,
+  "nazwa": "Mesh72_Metal_Black_0",
+  "rodzic": "Mesh72",
+  "siatka": 71,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   6.25,
+   -1.05
+  ],
+  "max": [
+   0.07,
+   7.15,
+   -1.042
+  ]
+ },
+ {
+  "wezel": 237,
+  "nazwa": "Mesh73_Metal_Black_0",
+  "rodzic": "Mesh73",
+  "siatka": 72,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.025,
+   4.7,
+   -3.258
+  ],
+  "max": [
+   0.075,
+   5.6,
+   -3.25
+  ]
+ },
+ {
+  "wezel": 241,
+  "nazwa": "Mesh74_Metal_Black_0",
+  "rodzic": "Mesh74",
+  "siatka": 73,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.285,
+   3.293,
+   -1.323
+  ],
+  "max": [
+   2.325,
+   4.199,
+   -1.315
+  ]
+ },
+ {
+  "wezel": 244,
+  "nazwa": "Mesh75_Metal_Black_0",
+  "rodzic": "Mesh75",
+  "siatka": 74,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.285,
+   3.999,
+   -2.294
+  ],
+  "max": [
+   2.325,
+   4.905,
+   -2.286
+  ]
+ },
+ {
+  "wezel": 247,
+  "nazwa": "Mesh76_Metal_Black_0",
+  "rodzic": "Mesh76",
+  "siatka": 75,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.285,
+   3.528,
+   -1.647
+  ],
+  "max": [
+   2.325,
+   4.434,
+   -1.639
+  ]
+ },
+ {
+  "wezel": 250,
+  "nazwa": "Mesh77_Metal_Black_0",
+  "rodzic": "Mesh77",
+  "siatka": 76,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.285,
+   3.764,
+   -1.97
+  ],
+  "max": [
+   2.325,
+   4.669,
+   -1.962
+  ]
+ },
+ {
+  "wezel": 253,
+  "nazwa": "Mesh78_Metal_Black_0",
+  "rodzic": "Mesh78",
+  "siatka": 77,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.285,
+   4.234,
+   -2.617
+  ],
+  "max": [
+   2.325,
+   5.14,
+   -2.609
+  ]
+ },
+ {
+  "wezel": 256,
+  "nazwa": "Mesh79_Metal_Black_0",
+  "rodzic": "Mesh79",
+  "siatka": 78,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.285,
+   4.47,
+   -2.941
+  ],
+  "max": [
+   2.325,
+   5.375,
+   -2.933
+  ]
+ },
+ {
+  "wezel": 259,
+  "nazwa": "Mesh80_Metal_Black_0",
+  "rodzic": "Mesh80",
+  "siatka": 79,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.285,
+   4.7,
+   -3.264
+  ],
+  "max": [
+   2.325,
+   5.6,
+   -3.256
+  ]
+ },
+ {
+  "wezel": 263,
+  "nazwa": "Mesh81_Metal_Black_0",
+  "rodzic": "Mesh81",
+  "siatka": 80,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.235,
+   3.293,
+   -1.323
+  ],
+  "max": [
+   1.275,
+   4.199,
+   -1.315
+  ]
+ },
+ {
+  "wezel": 266,
+  "nazwa": "Mesh82_Metal_Black_0",
+  "rodzic": "Mesh82",
+  "siatka": 81,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.235,
+   3.999,
+   -2.294
+  ],
+  "max": [
+   1.275,
+   4.905,
+   -2.286
+  ]
+ },
+ {
+  "wezel": 269,
+  "nazwa": "Mesh83_Metal_Black_0",
+  "rodzic": "Mesh83",
+  "siatka": 82,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.235,
+   3.528,
+   -1.647
+  ],
+  "max": [
+   1.275,
+   4.434,
+   -1.639
+  ]
+ },
+ {
+  "wezel": 272,
+  "nazwa": "Mesh84_Metal_Black_0",
+  "rodzic": "Mesh84",
+  "siatka": 83,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.235,
+   3.764,
+   -1.97
+  ],
+  "max": [
+   1.275,
+   4.669,
+   -1.962
+  ]
+ },
+ {
+  "wezel": 275,
+  "nazwa": "Mesh85_Metal_Black_0",
+  "rodzic": "Mesh85",
+  "siatka": 84,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.235,
+   4.234,
+   -2.617
+  ],
+  "max": [
+   1.275,
+   5.14,
+   -2.609
+  ]
+ },
+ {
+  "wezel": 278,
+  "nazwa": "Mesh86_Metal_Black_0",
+  "rodzic": "Mesh86",
+  "siatka": 85,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.235,
+   4.47,
+   -2.941
+  ],
+  "max": [
+   1.275,
+   5.375,
+   -2.933
+  ]
+ },
+ {
+  "wezel": 281,
+  "nazwa": "Mesh87_Metal_Black_0",
+  "rodzic": "Mesh87",
+  "siatka": 86,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.235,
+   4.7,
+   -3.264
+  ],
+  "max": [
+   1.275,
+   5.6,
+   -3.256
+  ]
+ },
+ {
+  "wezel": 284,
+  "nazwa": "Mesh88_Metal_Black_0",
+  "rodzic": "Mesh88",
+  "siatka": 87,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.225,
+   2.882,
+   -1.0
+  ],
+  "max": [
+   1.275,
+   3.782,
+   -0.992
+  ]
+ },
+ {
+  "wezel": 288,
+  "nazwa": "Mesh89_Metal_Black_0",
+  "rodzic": "Mesh89",
+  "siatka": 88,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.183,
+   6.25,
+   0.005
+  ],
+  "max": [
+   2.191,
+   7.15,
+   0.045
+  ]
+ },
+ {
+  "wezel": 291,
+  "nazwa": "Mesh90_Metal_Black_0",
+  "rodzic": "Mesh90",
+  "siatka": 89,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.983,
+   6.25,
+   0.005
+  ],
+  "max": [
+   0.991,
+   7.15,
+   0.045
+  ]
+ },
+ {
+  "wezel": 294,
+  "nazwa": "Mesh91_Metal_Black_0",
+  "rodzic": "Mesh91",
+  "siatka": 90,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.783,
+   6.25,
+   0.005
+  ],
+  "max": [
+   1.791,
+   7.15,
+   0.045
+  ]
+ },
+ {
+  "wezel": 297,
+  "nazwa": "Mesh92_Metal_Black_0",
+  "rodzic": "Mesh92",
+  "siatka": 91,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.383,
+   6.25,
+   0.005
+  ],
+  "max": [
+   1.391,
+   7.15,
+   0.045
+  ]
+ },
+ {
+  "wezel": 300,
+  "nazwa": "Mesh93_Metal_Black_0",
+  "rodzic": "Mesh93",
+  "siatka": 92,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.583,
+   6.25,
+   0.005
+  ],
+  "max": [
+   0.591,
+   7.15,
+   0.045
+  ]
+ },
+ {
+  "wezel": 303,
+  "nazwa": "Mesh94_Metal_Black_0",
+  "rodzic": "Mesh94",
+  "siatka": 93,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.183,
+   6.25,
+   0.005
+  ],
+  "max": [
+   0.191,
+   7.15,
+   0.045
+  ]
+ },
+ {
+  "wezel": 307,
+  "nazwa": "Mesh95_Metal_Black_0",
+  "rodzic": "Mesh95",
+  "siatka": 94,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.183,
+   2.882,
+   0.005
+  ],
+  "max": [
+   2.191,
+   3.782,
+   0.045
+  ]
+ },
+ {
+  "wezel": 310,
+  "nazwa": "Mesh96_Metal_Black_0",
+  "rodzic": "Mesh96",
+  "siatka": 95,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.983,
+   2.882,
+   0.005
+  ],
+  "max": [
+   0.991,
+   3.782,
+   0.045
+  ]
+ },
+ {
+  "wezel": 313,
+  "nazwa": "Mesh97_Metal_Black_0",
+  "rodzic": "Mesh97",
+  "siatka": 96,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.783,
+   2.882,
+   0.005
+  ],
+  "max": [
+   1.791,
+   3.782,
+   0.045
+  ]
+ },
+ {
+  "wezel": 316,
+  "nazwa": "Mesh98_Metal_Black_0",
+  "rodzic": "Mesh98",
+  "siatka": 97,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.383,
+   2.882,
+   0.005
+  ],
+  "max": [
+   1.391,
+   3.782,
+   0.045
+  ]
+ },
+ {
+  "wezel": 319,
+  "nazwa": "Mesh99_Metal_Black_0",
+  "rodzic": "Mesh99",
+  "siatka": 98,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.583,
+   2.882,
+   0.005
+  ],
+  "max": [
+   0.591,
+   3.782,
+   0.045
+  ]
+ },
+ {
+  "wezel": 322,
+  "nazwa": "Mesh100_Metal_Black_0",
+  "rodzic": "Mesh100",
+  "siatka": 99,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.183,
+   2.882,
+   0.005
+  ],
+  "max": [
+   0.191,
+   3.782,
+   0.045
+  ]
+ },
+ {
+  "wezel": 326,
+  "nazwa": "Mesh101_Metal_Black_0",
+  "rodzic": "Mesh101",
+  "siatka": 100,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   2.183,
+   4.7,
+   -4.845
+  ],
+  "max": [
+   2.191,
+   5.6,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 329,
+  "nazwa": "Mesh102_Metal_Black_0",
+  "rodzic": "Mesh102",
+  "siatka": 101,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.983,
+   4.7,
+   -4.845
+  ],
+  "max": [
+   0.991,
+   5.6,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 332,
+  "nazwa": "Mesh103_Metal_Black_0",
+  "rodzic": "Mesh103",
+  "siatka": 102,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.783,
+   4.7,
+   -4.845
+  ],
+  "max": [
+   1.791,
+   5.6,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 335,
+  "nazwa": "Mesh104_Metal_Black_0",
+  "rodzic": "Mesh104",
+  "siatka": 103,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   1.383,
+   4.7,
+   -4.845
+  ],
+  "max": [
+   1.391,
+   5.6,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 338,
+  "nazwa": "Mesh105_Metal_Black_0",
+  "rodzic": "Mesh105",
+  "siatka": 104,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.583,
+   4.7,
+   -4.845
+  ],
+  "max": [
+   0.591,
+   5.6,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 341,
+  "nazwa": "Mesh106_Metal_Black_0",
+  "rodzic": "Mesh106",
+  "siatka": 105,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.183,
+   4.7,
+   -4.845
+  ],
+  "max": [
+   0.191,
+   5.6,
+   -4.805
+  ]
+ },
+ {
+  "wezel": 346,
+  "nazwa": "Mesh107__Metal_Rough_4_0",
+  "rodzic": "Mesh107",
+  "siatka": 106,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   5.875,
+   -1.538
+  ],
+  "max": [
+   0.086,
+   5.893,
+   -1.518
+  ]
+ },
+ {
+  "wezel": 350,
+  "nazwa": "Mesh108_Metal_Steel_Textured_0",
+  "rodzic": "Mesh108",
+  "siatka": 107,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   5.867,
+   -1.75
+  ],
+  "max": [
+   1.075,
+   5.928,
+   -1.476
+  ]
+ },
+ {
+  "wezel": 353,
+  "nazwa": "Mesh109__Metal_Rough_4_0",
+  "rodzic": "Mesh109",
+  "siatka": 108,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   5.875,
+   -1.705
+  ],
+  "max": [
+   1.093,
+   5.893,
+   -1.684
+  ]
+ },
+ {
+  "wezel": 356,
+  "nazwa": "Mesh110__Metal_Rough_4_0",
+  "rodzic": "Mesh110",
+  "siatka": 109,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   5.875,
+   -1.538
+  ],
+  "max": [
+   1.093,
+   5.893,
+   -1.518
+  ]
+ },
+ {
+  "wezel": 359,
+  "nazwa": "Mesh111__Metal_Rough_4_0",
+  "rodzic": "Mesh111",
+  "siatka": 110,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   5.875,
+   -1.705
+  ],
+  "max": [
+   0.086,
+   5.893,
+   -1.684
+  ]
+ },
+ {
+  "wezel": 363,
+  "nazwa": "Mesh112__Metal_Rough_4_0",
+  "rodzic": "Mesh112",
+  "siatka": 111,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   5.359,
+   -2.288
+  ],
+  "max": [
+   0.086,
+   5.377,
+   -2.268
+  ]
+ },
+ {
+  "wezel": 367,
+  "nazwa": "Mesh113_Metal_Steel_Textured_0",
+  "rodzic": "Mesh113",
+  "siatka": 112,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   5.351,
+   -2.5
+  ],
+  "max": [
+   1.075,
+   5.412,
+   -2.226
+  ]
+ },
+ {
+  "wezel": 370,
+  "nazwa": "Mesh114__Metal_Rough_4_0",
+  "rodzic": "Mesh114",
+  "siatka": 113,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   5.359,
+   -2.455
+  ],
+  "max": [
+   1.093,
+   5.377,
+   -2.434
+  ]
+ },
+ {
+  "wezel": 373,
+  "nazwa": "Mesh115__Metal_Rough_4_0",
+  "rodzic": "Mesh115",
+  "siatka": 114,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   5.359,
+   -2.288
+  ],
+  "max": [
+   1.093,
+   5.377,
+   -2.268
+  ]
+ },
+ {
+  "wezel": 376,
+  "nazwa": "Mesh116__Metal_Rough_4_0",
+  "rodzic": "Mesh116",
+  "siatka": 115,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   5.359,
+   -2.455
+  ],
+  "max": [
+   0.086,
+   5.377,
+   -2.434
+  ]
+ },
+ {
+  "wezel": 380,
+  "nazwa": "Mesh117__Metal_Rough_4_0",
+  "rodzic": "Mesh117",
+  "siatka": 116,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   5.703,
+   -1.788
+  ],
+  "max": [
+   0.086,
+   5.721,
+   -1.768
+  ]
+ },
+ {
+  "wezel": 384,
+  "nazwa": "Mesh118_Metal_Steel_Textured_0",
+  "rodzic": "Mesh118",
+  "siatka": 117,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   5.695,
+   -2.0
+  ],
+  "max": [
+   1.075,
+   5.756,
+   -1.726
+  ]
+ },
+ {
+  "wezel": 387,
+  "nazwa": "Mesh119__Metal_Rough_4_0",
+  "rodzic": "Mesh119",
+  "siatka": 118,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   5.703,
+   -1.955
+  ],
+  "max": [
+   1.093,
+   5.721,
+   -1.934
+  ]
+ },
+ {
+  "wezel": 390,
+  "nazwa": "Mesh120__Metal_Rough_4_0",
+  "rodzic": "Mesh120",
+  "siatka": 119,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   5.703,
+   -1.788
+  ],
+  "max": [
+   1.093,
+   5.721,
+   -1.768
+  ]
+ },
+ {
+  "wezel": 393,
+  "nazwa": "Mesh121__Metal_Rough_4_0",
+  "rodzic": "Mesh121",
+  "siatka": 120,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   5.703,
+   -1.955
+  ],
+  "max": [
+   0.086,
+   5.721,
+   -1.934
+  ]
+ },
+ {
+  "wezel": 397,
+  "nazwa": "Mesh122__Metal_Rough_4_0",
+  "rodzic": "Mesh122",
+  "siatka": 121,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   6.047,
+   -1.288
+  ],
+  "max": [
+   0.086,
+   6.065,
+   -1.268
+  ]
+ },
+ {
+  "wezel": 401,
+  "nazwa": "Mesh123_Metal_Steel_Textured_0",
+  "rodzic": "Mesh123",
+  "siatka": 122,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   6.039,
+   -1.5
+  ],
+  "max": [
+   1.075,
+   6.1,
+   -1.226
+  ]
+ },
+ {
+  "wezel": 404,
+  "nazwa": "Mesh124__Metal_Rough_4_0",
+  "rodzic": "Mesh124",
+  "siatka": 123,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   6.047,
+   -1.455
+  ],
+  "max": [
+   1.093,
+   6.065,
+   -1.434
+  ]
+ },
+ {
+  "wezel": 407,
+  "nazwa": "Mesh125__Metal_Rough_4_0",
+  "rodzic": "Mesh125",
+  "siatka": 124,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   6.047,
+   -1.288
+  ],
+  "max": [
+   1.093,
+   6.065,
+   -1.268
+  ]
+ },
+ {
+  "wezel": 410,
+  "nazwa": "Mesh126__Metal_Rough_4_0",
+  "rodzic": "Mesh126",
+  "siatka": 125,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   6.047,
+   -1.455
+  ],
+  "max": [
+   0.086,
+   6.065,
+   -1.434
+  ]
+ },
+ {
+  "wezel": 414,
+  "nazwa": "Mesh127_Metal_Steel_Textured_0",
+  "rodzic": "Mesh127",
+  "siatka": 126,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 32,
+  "min": [
+   0.075,
+   2.847,
+   -1.0
+  ],
+  "max": [
+   2.275,
+   2.882,
+   0.0
+  ]
+ },
+ {
+  "wezel": 417,
+  "nazwa": "Mesh128_Metal_Black_0",
+  "rodzic": "Mesh128",
+  "siatka": 127,
+  "material": "Metal_Black",
+  "trojkaty": 8297,
+  "min": [
+   -0.0,
+   0.7,
+   -4.875
+  ],
+  "max": [
+   2.35,
+   7.8,
+   0.075
+  ]
+ },
+ {
+  "wezel": 421,
+  "nazwa": "Mesh129__Metal_Rough_4_0",
+  "rodzic": "Mesh129",
+  "siatka": 128,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   5.531,
+   -2.038
+  ],
+  "max": [
+   0.086,
+   5.549,
+   -2.018
+  ]
+ },
+ {
+  "wezel": 425,
+  "nazwa": "Mesh130_Metal_Steel_Textured_0",
+  "rodzic": "Mesh130",
+  "siatka": 129,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   5.523,
+   -2.25
+  ],
+  "max": [
+   1.075,
+   5.584,
+   -1.976
+  ]
+ },
+ {
+  "wezel": 428,
+  "nazwa": "Mesh131__Metal_Rough_4_0",
+  "rodzic": "Mesh131",
+  "siatka": 130,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   5.531,
+   -2.205
+  ],
+  "max": [
+   1.093,
+   5.549,
+   -2.184
+  ]
+ },
+ {
+  "wezel": 431,
+  "nazwa": "Mesh132__Metal_Rough_4_0",
+  "rodzic": "Mesh132",
+  "siatka": 131,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   5.531,
+   -2.038
+  ],
+  "max": [
+   1.093,
+   5.549,
+   -2.018
+  ]
+ },
+ {
+  "wezel": 434,
+  "nazwa": "Mesh133__Metal_Rough_4_0",
+  "rodzic": "Mesh133",
+  "siatka": 132,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   5.531,
+   -2.205
+  ],
+  "max": [
+   0.086,
+   5.549,
+   -2.184
+  ]
+ },
+ {
+  "wezel": 438,
+  "nazwa": "Mesh134__Metal_Rough_4_0",
+  "rodzic": "Mesh134",
+  "siatka": 133,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   2.306,
+   -1.538
+  ],
+  "max": [
+   0.086,
+   2.324,
+   -1.518
+  ]
+ },
+ {
+  "wezel": 442,
+  "nazwa": "Mesh135_Metal_Steel_Textured_0",
+  "rodzic": "Mesh135",
+  "siatka": 134,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   2.298,
+   -1.75
+  ],
+  "max": [
+   1.075,
+   2.359,
+   -1.476
+  ]
+ },
+ {
+  "wezel": 445,
+  "nazwa": "Mesh136__Metal_Rough_4_0",
+  "rodzic": "Mesh136",
+  "siatka": 135,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   2.306,
+   -1.705
+  ],
+  "max": [
+   1.093,
+   2.324,
+   -1.684
+  ]
+ },
+ {
+  "wezel": 448,
+  "nazwa": "Mesh137__Metal_Rough_4_0",
+  "rodzic": "Mesh137",
+  "siatka": 136,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   2.306,
+   -1.538
+  ],
+  "max": [
+   1.093,
+   2.324,
+   -1.518
+  ]
+ },
+ {
+  "wezel": 451,
+  "nazwa": "Mesh138__Metal_Rough_4_0",
+  "rodzic": "Mesh138",
+  "siatka": 137,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   2.306,
+   -1.705
+  ],
+  "max": [
+   0.086,
+   2.324,
+   -1.684
+  ]
+ },
+ {
+  "wezel": 455,
+  "nazwa": "Mesh139__Metal_Rough_4_0",
+  "rodzic": "Mesh139",
+  "siatka": 138,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   7.598,
+   -3.232
+  ],
+  "max": [
+   2.293,
+   7.616,
+   -3.212
+  ]
+ },
+ {
+  "wezel": 459,
+  "nazwa": "Mesh140_Metal_Steel_Textured_0",
+  "rodzic": "Mesh140",
+  "siatka": 139,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   7.59,
+   -3.274
+  ],
+  "max": [
+   2.275,
+   7.651,
+   -3.0
+  ]
+ },
+ {
+  "wezel": 462,
+  "nazwa": "Mesh141__Metal_Rough_4_0",
+  "rodzic": "Mesh141",
+  "siatka": 140,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   7.598,
+   -3.066
+  ],
+  "max": [
+   1.286,
+   7.616,
+   -3.045
+  ]
+ },
+ {
+  "wezel": 465,
+  "nazwa": "Mesh142__Metal_Rough_4_0",
+  "rodzic": "Mesh142",
+  "siatka": 141,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   7.598,
+   -3.232
+  ],
+  "max": [
+   1.286,
+   7.616,
+   -3.212
+  ]
+ },
+ {
+  "wezel": 468,
+  "nazwa": "Mesh143__Metal_Rough_4_0",
+  "rodzic": "Mesh143",
+  "siatka": 142,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   7.598,
+   -3.066
+  ],
+  "max": [
+   2.293,
+   7.616,
+   -3.045
+  ]
+ },
+ {
+  "wezel": 472,
+  "nazwa": "Mesh144__Metal_Rough_4_0",
+  "rodzic": "Mesh144",
+  "siatka": 143,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   6.392,
+   -1.482
+  ],
+  "max": [
+   2.293,
+   6.41,
+   -1.462
+  ]
+ },
+ {
+  "wezel": 476,
+  "nazwa": "Mesh145_Metal_Steel_Textured_0",
+  "rodzic": "Mesh145",
+  "siatka": 144,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   6.384,
+   -1.524
+  ],
+  "max": [
+   2.275,
+   6.445,
+   -1.25
+  ]
+ },
+ {
+  "wezel": 479,
+  "nazwa": "Mesh146__Metal_Rough_4_0",
+  "rodzic": "Mesh146",
+  "siatka": 145,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   6.392,
+   -1.316
+  ],
+  "max": [
+   1.286,
+   6.41,
+   -1.295
+  ]
+ },
+ {
+  "wezel": 482,
+  "nazwa": "Mesh147__Metal_Rough_4_0",
+  "rodzic": "Mesh147",
+  "siatka": 146,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   6.392,
+   -1.482
+  ],
+  "max": [
+   1.286,
+   6.41,
+   -1.462
+  ]
+ },
+ {
+  "wezel": 485,
+  "nazwa": "Mesh148__Metal_Rough_4_0",
+  "rodzic": "Mesh148",
+  "siatka": 147,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   6.392,
+   -1.316
+  ],
+  "max": [
+   2.293,
+   6.41,
+   -1.295
+  ]
+ },
+ {
+  "wezel": 489,
+  "nazwa": "Mesh149__Metal_Rough_4_0",
+  "rodzic": "Mesh149",
+  "siatka": 148,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   2.488,
+   -1.288
+  ],
+  "max": [
+   0.086,
+   2.506,
+   -1.268
+  ]
+ },
+ {
+  "wezel": 493,
+  "nazwa": "Mesh150_Metal_Steel_Textured_0",
+  "rodzic": "Mesh150",
+  "siatka": 149,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   2.48,
+   -1.5
+  ],
+  "max": [
+   1.075,
+   2.541,
+   -1.226
+  ]
+ },
+ {
+  "wezel": 496,
+  "nazwa": "Mesh151__Metal_Rough_4_0",
+  "rodzic": "Mesh151",
+  "siatka": 150,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   2.488,
+   -1.455
+  ],
+  "max": [
+   1.093,
+   2.506,
+   -1.434
+  ]
+ },
+ {
+  "wezel": 499,
+  "nazwa": "Mesh152__Metal_Rough_4_0",
+  "rodzic": "Mesh152",
+  "siatka": 151,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   2.488,
+   -1.288
+  ],
+  "max": [
+   1.093,
+   2.506,
+   -1.268
+  ]
+ },
+ {
+  "wezel": 502,
+  "nazwa": "Mesh153__Metal_Rough_4_0",
+  "rodzic": "Mesh153",
+  "siatka": 152,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   2.488,
+   -1.455
+  ],
+  "max": [
+   0.086,
+   2.506,
+   -1.434
+  ]
+ },
+ {
+  "wezel": 506,
+  "nazwa": "Mesh154__Metal_Rough_4_0",
+  "rodzic": "Mesh154",
+  "siatka": 153,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   7.425,
+   -2.982
+  ],
+  "max": [
+   2.293,
+   7.444,
+   -2.962
+  ]
+ },
+ {
+  "wezel": 510,
+  "nazwa": "Mesh155_Metal_Steel_Textured_0",
+  "rodzic": "Mesh155",
+  "siatka": 154,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   7.418,
+   -3.024
+  ],
+  "max": [
+   2.275,
+   7.479,
+   -2.75
+  ]
+ },
+ {
+  "wezel": 513,
+  "nazwa": "Mesh156__Metal_Rough_4_0",
+  "rodzic": "Mesh156",
+  "siatka": 155,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   7.425,
+   -2.816
+  ],
+  "max": [
+   1.286,
+   7.444,
+   -2.795
+  ]
+ },
+ {
+  "wezel": 516,
+  "nazwa": "Mesh157__Metal_Rough_4_0",
+  "rodzic": "Mesh157",
+  "siatka": 156,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   7.425,
+   -2.982
+  ],
+  "max": [
+   1.286,
+   7.444,
+   -2.962
+  ]
+ },
+ {
+  "wezel": 519,
+  "nazwa": "Mesh158__Metal_Rough_4_0",
+  "rodzic": "Mesh158",
+  "siatka": 157,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   7.425,
+   -2.816
+  ],
+  "max": [
+   2.293,
+   7.444,
+   -2.795
+  ]
+ },
+ {
+  "wezel": 523,
+  "nazwa": "Mesh159_Metal_Steel_Textured_0",
+  "rodzic": "Mesh159",
+  "siatka": 158,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 32,
+  "min": [
+   0.075,
+   6.215,
+   -1.25
+  ],
+  "max": [
+   2.275,
+   6.25,
+   0.0
+  ]
+ },
+ {
+  "wezel": 527,
+  "nazwa": "Mesh160__Metal_Rough_4_0",
+  "rodzic": "Mesh160",
+  "siatka": 159,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   4.842,
+   -3.038
+  ],
+  "max": [
+   0.086,
+   4.86,
+   -3.018
+  ]
+ },
+ {
+  "wezel": 531,
+  "nazwa": "Mesh161_Metal_Steel_Textured_0",
+  "rodzic": "Mesh161",
+  "siatka": 160,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   4.834,
+   -3.25
+  ],
+  "max": [
+   1.075,
+   4.895,
+   -2.976
+  ]
+ },
+ {
+  "wezel": 534,
+  "nazwa": "Mesh162__Metal_Rough_4_0",
+  "rodzic": "Mesh162",
+  "siatka": 161,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   4.842,
+   -3.205
+  ],
+  "max": [
+   1.093,
+   4.86,
+   -3.184
+  ]
+ },
+ {
+  "wezel": 537,
+  "nazwa": "Mesh163__Metal_Rough_4_0",
+  "rodzic": "Mesh163",
+  "siatka": 162,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   4.842,
+   -3.038
+  ],
+  "max": [
+   1.093,
+   4.86,
+   -3.018
+  ]
+ },
+ {
+  "wezel": 540,
+  "nazwa": "Mesh164__Metal_Rough_4_0",
+  "rodzic": "Mesh164",
+  "siatka": 163,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   4.842,
+   -3.205
+  ],
+  "max": [
+   0.086,
+   4.86,
+   -3.184
+  ]
+ },
+ {
+  "wezel": 544,
+  "nazwa": "Mesh165__Metal_Rough_4_0",
+  "rodzic": "Mesh165",
+  "siatka": 164,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   6.909,
+   -2.232
+  ],
+  "max": [
+   2.293,
+   6.927,
+   -2.212
+  ]
+ },
+ {
+  "wezel": 548,
+  "nazwa": "Mesh166_Metal_Steel_Textured_0",
+  "rodzic": "Mesh166",
+  "siatka": 165,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   6.901,
+   -2.274
+  ],
+  "max": [
+   2.275,
+   6.962,
+   -2.0
+  ]
+ },
+ {
+  "wezel": 551,
+  "nazwa": "Mesh167__Metal_Rough_4_0",
+  "rodzic": "Mesh167",
+  "siatka": 166,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   6.909,
+   -2.066
+  ],
+  "max": [
+   1.286,
+   6.927,
+   -2.045
+  ]
+ },
+ {
+  "wezel": 554,
+  "nazwa": "Mesh168__Metal_Rough_4_0",
+  "rodzic": "Mesh168",
+  "siatka": 167,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   6.909,
+   -2.232
+  ],
+  "max": [
+   1.286,
+   6.927,
+   -2.212
+  ]
+ },
+ {
+  "wezel": 557,
+  "nazwa": "Mesh169__Metal_Rough_4_0",
+  "rodzic": "Mesh169",
+  "siatka": 168,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   6.909,
+   -2.066
+  ],
+  "max": [
+   2.293,
+   6.927,
+   -2.045
+  ]
+ },
+ {
+  "wezel": 561,
+  "nazwa": "Mesh170__Metal_Rough_4_0",
+  "rodzic": "Mesh170",
+  "siatka": 169,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   1.943,
+   -2.038
+  ],
+  "max": [
+   0.086,
+   1.961,
+   -2.018
+  ]
+ },
+ {
+  "wezel": 565,
+  "nazwa": "Mesh171_Metal_Steel_Textured_0",
+  "rodzic": "Mesh171",
+  "siatka": 170,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   1.935,
+   -2.25
+  ],
+  "max": [
+   1.075,
+   1.996,
+   -1.976
+  ]
+ },
+ {
+  "wezel": 568,
+  "nazwa": "Mesh172__Metal_Rough_4_0",
+  "rodzic": "Mesh172",
+  "siatka": 171,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   1.943,
+   -2.205
+  ],
+  "max": [
+   1.093,
+   1.961,
+   -2.184
+  ]
+ },
+ {
+  "wezel": 571,
+  "nazwa": "Mesh173__Metal_Rough_4_0",
+  "rodzic": "Mesh173",
+  "siatka": 172,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   1.943,
+   -2.038
+  ],
+  "max": [
+   1.093,
+   1.961,
+   -2.018
+  ]
+ },
+ {
+  "wezel": 574,
+  "nazwa": "Mesh174__Metal_Rough_4_0",
+  "rodzic": "Mesh174",
+  "siatka": 173,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   1.943,
+   -2.205
+  ],
+  "max": [
+   0.086,
+   1.961,
+   -2.184
+  ]
+ },
+ {
+  "wezel": 578,
+  "nazwa": "Mesh175__Metal_Rough_4_0",
+  "rodzic": "Mesh175",
+  "siatka": 174,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   0.852,
+   -3.538
+  ],
+  "max": [
+   0.086,
+   0.87,
+   -3.518
+  ]
+ },
+ {
+  "wezel": 582,
+  "nazwa": "Mesh176_Metal_Steel_Textured_0",
+  "rodzic": "Mesh176",
+  "siatka": 175,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   0.844,
+   -3.75
+  ],
+  "max": [
+   1.075,
+   0.905,
+   -3.476
+  ]
+ },
+ {
+  "wezel": 585,
+  "nazwa": "Mesh177__Metal_Rough_4_0",
+  "rodzic": "Mesh177",
+  "siatka": 176,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   0.852,
+   -3.705
+  ],
+  "max": [
+   1.093,
+   0.87,
+   -3.684
+  ]
+ },
+ {
+  "wezel": 588,
+  "nazwa": "Mesh178__Metal_Rough_4_0",
+  "rodzic": "Mesh178",
+  "siatka": 177,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   0.852,
+   -3.538
+  ],
+  "max": [
+   1.093,
+   0.87,
+   -3.518
+  ]
+ },
+ {
+  "wezel": 591,
+  "nazwa": "Mesh179__Metal_Rough_4_0",
+  "rodzic": "Mesh179",
+  "siatka": 178,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   0.852,
+   -3.705
+  ],
+  "max": [
+   0.086,
+   0.87,
+   -3.684
+  ]
+ },
+ {
+  "wezel": 595,
+  "nazwa": "Mesh180__Metal_Rough_4_0",
+  "rodzic": "Mesh180",
+  "siatka": 179,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   7.081,
+   -2.482
+  ],
+  "max": [
+   2.293,
+   7.099,
+   -2.462
+  ]
+ },
+ {
+  "wezel": 599,
+  "nazwa": "Mesh181_Metal_Steel_Textured_0",
+  "rodzic": "Mesh181",
+  "siatka": 180,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   7.073,
+   -2.524
+  ],
+  "max": [
+   2.275,
+   7.134,
+   -2.25
+  ]
+ },
+ {
+  "wezel": 602,
+  "nazwa": "Mesh182__Metal_Rough_4_0",
+  "rodzic": "Mesh182",
+  "siatka": 181,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   7.081,
+   -2.316
+  ],
+  "max": [
+   1.286,
+   7.099,
+   -2.295
+  ]
+ },
+ {
+  "wezel": 605,
+  "nazwa": "Mesh183__Metal_Rough_4_0",
+  "rodzic": "Mesh183",
+  "siatka": 182,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   7.081,
+   -2.482
+  ],
+  "max": [
+   1.286,
+   7.099,
+   -2.462
+  ]
+ },
+ {
+  "wezel": 608,
+  "nazwa": "Mesh184__Metal_Rough_4_0",
+  "rodzic": "Mesh184",
+  "siatka": 183,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   7.081,
+   -2.316
+  ],
+  "max": [
+   2.293,
+   7.099,
+   -2.295
+  ]
+ },
+ {
+  "wezel": 612,
+  "nazwa": "Mesh185__Metal_Rough_4_0",
+  "rodzic": "Mesh185",
+  "siatka": 184,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   3.034,
+   -1.232
+  ],
+  "max": [
+   2.293,
+   3.052,
+   -1.212
+  ]
+ },
+ {
+  "wezel": 616,
+  "nazwa": "Mesh186_Metal_Steel_Textured_0",
+  "rodzic": "Mesh186",
+  "siatka": 185,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   3.026,
+   -1.274
+  ],
+  "max": [
+   2.275,
+   3.087,
+   -1.0
+  ]
+ },
+ {
+  "wezel": 619,
+  "nazwa": "Mesh187__Metal_Rough_4_0",
+  "rodzic": "Mesh187",
+  "siatka": 186,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   3.034,
+   -1.066
+  ],
+  "max": [
+   1.286,
+   3.052,
+   -1.045
+  ]
+ },
+ {
+  "wezel": 622,
+  "nazwa": "Mesh188__Metal_Rough_4_0",
+  "rodzic": "Mesh188",
+  "siatka": 187,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   3.034,
+   -1.232
+  ],
+  "max": [
+   1.286,
+   3.052,
+   -1.212
+  ]
+ },
+ {
+  "wezel": 625,
+  "nazwa": "Mesh189__Metal_Rough_4_0",
+  "rodzic": "Mesh189",
+  "siatka": 188,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   3.034,
+   -1.066
+  ],
+  "max": [
+   2.293,
+   3.052,
+   -1.045
+  ]
+ },
+ {
+  "wezel": 629,
+  "nazwa": "Mesh190__Metal_Rough_4_0",
+  "rodzic": "Mesh190",
+  "siatka": 189,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   3.761,
+   -2.232
+  ],
+  "max": [
+   2.293,
+   3.779,
+   -2.212
+  ]
+ },
+ {
+  "wezel": 633,
+  "nazwa": "Mesh191_Metal_Steel_Textured_0",
+  "rodzic": "Mesh191",
+  "siatka": 190,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   3.753,
+   -2.274
+  ],
+  "max": [
+   2.275,
+   3.814,
+   -2.0
+  ]
+ },
+ {
+  "wezel": 636,
+  "nazwa": "Mesh192__Metal_Rough_4_0",
+  "rodzic": "Mesh192",
+  "siatka": 191,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   3.761,
+   -2.066
+  ],
+  "max": [
+   1.286,
+   3.779,
+   -2.045
+  ]
+ },
+ {
+  "wezel": 639,
+  "nazwa": "Mesh193__Metal_Rough_4_0",
+  "rodzic": "Mesh193",
+  "siatka": 192,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   3.761,
+   -2.232
+  ],
+  "max": [
+   1.286,
+   3.779,
+   -2.212
+  ]
+ },
+ {
+  "wezel": 642,
+  "nazwa": "Mesh194__Metal_Rough_4_0",
+  "rodzic": "Mesh194",
+  "siatka": 193,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   3.761,
+   -2.066
+  ],
+  "max": [
+   2.293,
+   3.779,
+   -2.045
+  ]
+ },
+ {
+  "wezel": 646,
+  "nazwa": "Mesh195__Metal_Rough_4_0",
+  "rodzic": "Mesh195",
+  "siatka": 194,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   3.215,
+   -1.482
+  ],
+  "max": [
+   2.293,
+   3.233,
+   -1.462
+  ]
+ },
+ {
+  "wezel": 650,
+  "nazwa": "Mesh196_Metal_Steel_Textured_0",
+  "rodzic": "Mesh196",
+  "siatka": 195,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   3.208,
+   -1.524
+  ],
+  "max": [
+   2.275,
+   3.269,
+   -1.25
+  ]
+ },
+ {
+  "wezel": 653,
+  "nazwa": "Mesh197__Metal_Rough_4_0",
+  "rodzic": "Mesh197",
+  "siatka": 196,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   3.215,
+   -1.316
+  ],
+  "max": [
+   1.286,
+   3.233,
+   -1.295
+  ]
+ },
+ {
+  "wezel": 656,
+  "nazwa": "Mesh198__Metal_Rough_4_0",
+  "rodzic": "Mesh198",
+  "siatka": 197,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   3.215,
+   -1.482
+  ],
+  "max": [
+   1.286,
+   3.233,
+   -1.462
+  ]
+ },
+ {
+  "wezel": 659,
+  "nazwa": "Mesh199__Metal_Rough_4_0",
+  "rodzic": "Mesh199",
+  "siatka": 198,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   3.215,
+   -1.316
+  ],
+  "max": [
+   2.293,
+   3.233,
+   -1.295
+  ]
+ },
+ {
+  "wezel": 663,
+  "nazwa": "Mesh200__Metal_Rough_4_0",
+  "rodzic": "Mesh200",
+  "siatka": 199,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   6.737,
+   -1.982
+  ],
+  "max": [
+   2.293,
+   6.755,
+   -1.962
+  ]
+ },
+ {
+  "wezel": 667,
+  "nazwa": "Mesh201_Metal_Steel_Textured_0",
+  "rodzic": "Mesh201",
+  "siatka": 200,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   6.729,
+   -2.024
+  ],
+  "max": [
+   2.275,
+   6.79,
+   -1.75
+  ]
+ },
+ {
+  "wezel": 670,
+  "nazwa": "Mesh202__Metal_Rough_4_0",
+  "rodzic": "Mesh202",
+  "siatka": 201,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   6.737,
+   -1.816
+  ],
+  "max": [
+   1.286,
+   6.755,
+   -1.795
+  ]
+ },
+ {
+  "wezel": 673,
+  "nazwa": "Mesh203__Metal_Rough_4_0",
+  "rodzic": "Mesh203",
+  "siatka": 202,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   6.737,
+   -1.982
+  ],
+  "max": [
+   1.286,
+   6.755,
+   -1.962
+  ]
+ },
+ {
+  "wezel": 676,
+  "nazwa": "Mesh204__Metal_Rough_4_0",
+  "rodzic": "Mesh204",
+  "siatka": 203,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   6.737,
+   -1.816
+  ],
+  "max": [
+   2.293,
+   6.755,
+   -1.795
+  ]
+ },
+ {
+  "wezel": 680,
+  "nazwa": "Mesh205__Metal_Rough_4_0",
+  "rodzic": "Mesh205",
+  "siatka": 204,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   6.564,
+   -1.732
+  ],
+  "max": [
+   2.293,
+   6.582,
+   -1.712
+  ]
+ },
+ {
+  "wezel": 684,
+  "nazwa": "Mesh206_Metal_Steel_Textured_0",
+  "rodzic": "Mesh206",
+  "siatka": 205,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   6.556,
+   -1.774
+  ],
+  "max": [
+   2.275,
+   6.617,
+   -1.5
+  ]
+ },
+ {
+  "wezel": 687,
+  "nazwa": "Mesh207__Metal_Rough_4_0",
+  "rodzic": "Mesh207",
+  "siatka": 206,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   6.564,
+   -1.566
+  ],
+  "max": [
+   1.286,
+   6.582,
+   -1.545
+  ]
+ },
+ {
+  "wezel": 690,
+  "nazwa": "Mesh208__Metal_Rough_4_0",
+  "rodzic": "Mesh208",
+  "siatka": 207,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   6.564,
+   -1.732
+  ],
+  "max": [
+   1.286,
+   6.582,
+   -1.712
+  ]
+ },
+ {
+  "wezel": 693,
+  "nazwa": "Mesh209__Metal_Rough_4_0",
+  "rodzic": "Mesh209",
+  "siatka": 208,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   6.564,
+   -1.566
+  ],
+  "max": [
+   2.293,
+   6.582,
+   -1.545
+  ]
+ },
+ {
+  "wezel": 697,
+  "nazwa": "Mesh210__Metal_Rough_4_0",
+  "rodzic": "Mesh210",
+  "siatka": 209,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   3.397,
+   -1.732
+  ],
+  "max": [
+   2.293,
+   3.415,
+   -1.712
+  ]
+ },
+ {
+  "wezel": 701,
+  "nazwa": "Mesh211_Metal_Steel_Textured_0",
+  "rodzic": "Mesh211",
+  "siatka": 210,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   3.389,
+   -1.774
+  ],
+  "max": [
+   2.275,
+   3.45,
+   -1.5
+  ]
+ },
+ {
+  "wezel": 704,
+  "nazwa": "Mesh212__Metal_Rough_4_0",
+  "rodzic": "Mesh212",
+  "siatka": 211,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   3.397,
+   -1.566
+  ],
+  "max": [
+   1.286,
+   3.415,
+   -1.545
+  ]
+ },
+ {
+  "wezel": 707,
+  "nazwa": "Mesh213__Metal_Rough_4_0",
+  "rodzic": "Mesh213",
+  "siatka": 212,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   3.397,
+   -1.732
+  ],
+  "max": [
+   1.286,
+   3.415,
+   -1.712
+  ]
+ },
+ {
+  "wezel": 710,
+  "nazwa": "Mesh214__Metal_Rough_4_0",
+  "rodzic": "Mesh214",
+  "siatka": 213,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   3.397,
+   -1.566
+  ],
+  "max": [
+   2.293,
+   3.415,
+   -1.545
+  ]
+ },
+ {
+  "wezel": 714,
+  "nazwa": "Mesh215__Metal_Rough_4_0",
+  "rodzic": "Mesh215",
+  "siatka": 214,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   3.579,
+   -1.982
+  ],
+  "max": [
+   2.293,
+   3.597,
+   -1.962
+  ]
+ },
+ {
+  "wezel": 718,
+  "nazwa": "Mesh216_Metal_Steel_Textured_0",
+  "rodzic": "Mesh216",
+  "siatka": 215,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   3.571,
+   -2.024
+  ],
+  "max": [
+   2.275,
+   3.632,
+   -1.75
+  ]
+ },
+ {
+  "wezel": 721,
+  "nazwa": "Mesh217__Metal_Rough_4_0",
+  "rodzic": "Mesh217",
+  "siatka": 216,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   3.579,
+   -1.816
+  ],
+  "max": [
+   1.286,
+   3.597,
+   -1.795
+  ]
+ },
+ {
+  "wezel": 724,
+  "nazwa": "Mesh218__Metal_Rough_4_0",
+  "rodzic": "Mesh218",
+  "siatka": 217,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   3.579,
+   -1.982
+  ],
+  "max": [
+   1.286,
+   3.597,
+   -1.962
+  ]
+ },
+ {
+  "wezel": 727,
+  "nazwa": "Mesh219__Metal_Rough_4_0",
+  "rodzic": "Mesh219",
+  "siatka": 218,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   3.579,
+   -1.816
+  ],
+  "max": [
+   2.293,
+   3.597,
+   -1.795
+  ]
+ },
+ {
+  "wezel": 731,
+  "nazwa": "Mesh220__Metal_Rough_4_0",
+  "rodzic": "Mesh220",
+  "siatka": 219,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   7.253,
+   -2.732
+  ],
+  "max": [
+   2.293,
+   7.271,
+   -2.712
+  ]
+ },
+ {
+  "wezel": 735,
+  "nazwa": "Mesh221_Metal_Steel_Textured_0",
+  "rodzic": "Mesh221",
+  "siatka": 220,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   7.245,
+   -2.774
+  ],
+  "max": [
+   2.275,
+   7.306,
+   -2.5
+  ]
+ },
+ {
+  "wezel": 738,
+  "nazwa": "Mesh222__Metal_Rough_4_0",
+  "rodzic": "Mesh222",
+  "siatka": 221,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   7.253,
+   -2.566
+  ],
+  "max": [
+   1.286,
+   7.271,
+   -2.545
+  ]
+ },
+ {
+  "wezel": 741,
+  "nazwa": "Mesh223__Metal_Rough_4_0",
+  "rodzic": "Mesh223",
+  "siatka": 222,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   7.253,
+   -2.732
+  ],
+  "max": [
+   1.286,
+   7.271,
+   -2.712
+  ]
+ },
+ {
+  "wezel": 744,
+  "nazwa": "Mesh224__Metal_Rough_4_0",
+  "rodzic": "Mesh224",
+  "siatka": 223,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   7.253,
+   -2.566
+  ],
+  "max": [
+   2.293,
+   7.271,
+   -2.545
+  ]
+ },
+ {
+  "wezel": 747,
+  "nazwa": "Mesh225_Polished_Concrete_New_0",
+  "rodzic": "Mesh225",
+  "siatka": 224,
+  "material": "Polished_Concrete_New",
+  "trojkaty": 48,
+  "min": [
+   0.0,
+   -0.0,
+   -4.875
+  ],
+  "max": [
+   2.225,
+   0.7,
+   0.0
+  ]
+ },
+ {
+  "wezel": 751,
+  "nazwa": "Mesh226__Metal_Rough_4_0",
+  "rodzic": "Mesh226",
+  "siatka": 225,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   2.67,
+   -1.038
+  ],
+  "max": [
+   0.086,
+   2.688,
+   -1.018
+  ]
+ },
+ {
+  "wezel": 755,
+  "nazwa": "Mesh227_Metal_Steel_Textured_0",
+  "rodzic": "Mesh227",
+  "siatka": 226,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   2.662,
+   -1.25
+  ],
+  "max": [
+   1.075,
+   2.723,
+   -0.976
+  ]
+ },
+ {
+  "wezel": 758,
+  "nazwa": "Mesh228__Metal_Rough_4_0",
+  "rodzic": "Mesh228",
+  "siatka": 227,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   2.67,
+   -1.205
+  ],
+  "max": [
+   1.093,
+   2.688,
+   -1.184
+  ]
+ },
+ {
+  "wezel": 761,
+  "nazwa": "Mesh229__Metal_Rough_4_0",
+  "rodzic": "Mesh229",
+  "siatka": 228,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   2.67,
+   -1.038
+  ],
+  "max": [
+   1.093,
+   2.688,
+   -1.018
+  ]
+ },
+ {
+  "wezel": 764,
+  "nazwa": "Mesh230__Metal_Rough_4_0",
+  "rodzic": "Mesh230",
+  "siatka": 229,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   2.67,
+   -1.205
+  ],
+  "max": [
+   0.086,
+   2.688,
+   -1.184
+  ]
+ },
+ {
+  "wezel": 768,
+  "nazwa": "Mesh231__Metal_Rough_4_0",
+  "rodzic": "Mesh231",
+  "siatka": 230,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   1.034,
+   -3.288
+  ],
+  "max": [
+   0.086,
+   1.052,
+   -3.268
+  ]
+ },
+ {
+  "wezel": 772,
+  "nazwa": "Mesh232_Metal_Steel_Textured_0",
+  "rodzic": "Mesh232",
+  "siatka": 231,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   1.026,
+   -3.5
+  ],
+  "max": [
+   1.075,
+   1.087,
+   -3.226
+  ]
+ },
+ {
+  "wezel": 775,
+  "nazwa": "Mesh233__Metal_Rough_4_0",
+  "rodzic": "Mesh233",
+  "siatka": 232,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   1.034,
+   -3.455
+  ],
+  "max": [
+   1.093,
+   1.052,
+   -3.434
+  ]
+ },
+ {
+  "wezel": 778,
+  "nazwa": "Mesh234__Metal_Rough_4_0",
+  "rodzic": "Mesh234",
+  "siatka": 233,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   1.034,
+   -3.288
+  ],
+  "max": [
+   1.093,
+   1.052,
+   -3.268
+  ]
+ },
+ {
+  "wezel": 781,
+  "nazwa": "Mesh235__Metal_Rough_4_0",
+  "rodzic": "Mesh235",
+  "siatka": 234,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   1.034,
+   -3.455
+  ],
+  "max": [
+   0.086,
+   1.052,
+   -3.434
+  ]
+ },
+ {
+  "wezel": 785,
+  "nazwa": "Mesh236__Metal_Rough_4_0",
+  "rodzic": "Mesh236",
+  "siatka": 235,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   1.579,
+   -2.538
+  ],
+  "max": [
+   0.086,
+   1.597,
+   -2.518
+  ]
+ },
+ {
+  "wezel": 789,
+  "nazwa": "Mesh237_Metal_Steel_Textured_0",
+  "rodzic": "Mesh237",
+  "siatka": 236,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   1.571,
+   -2.75
+  ],
+  "max": [
+   1.075,
+   1.632,
+   -2.476
+  ]
+ },
+ {
+  "wezel": 792,
+  "nazwa": "Mesh238__Metal_Rough_4_0",
+  "rodzic": "Mesh238",
+  "siatka": 237,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   1.579,
+   -2.705
+  ],
+  "max": [
+   1.093,
+   1.597,
+   -2.684
+  ]
+ },
+ {
+  "wezel": 795,
+  "nazwa": "Mesh239__Metal_Rough_4_0",
+  "rodzic": "Mesh239",
+  "siatka": 238,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   1.579,
+   -2.538
+  ],
+  "max": [
+   1.093,
+   1.597,
+   -2.518
+  ]
+ },
+ {
+  "wezel": 798,
+  "nazwa": "Mesh240__Metal_Rough_4_0",
+  "rodzic": "Mesh240",
+  "siatka": 239,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   1.579,
+   -2.705
+  ],
+  "max": [
+   0.086,
+   1.597,
+   -2.684
+  ]
+ },
+ {
+  "wezel": 802,
+  "nazwa": "Mesh241__Metal_Rough_4_0",
+  "rodzic": "Mesh241",
+  "siatka": 240,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   1.215,
+   -3.038
+  ],
+  "max": [
+   0.086,
+   1.233,
+   -3.018
+  ]
+ },
+ {
+  "wezel": 806,
+  "nazwa": "Mesh242_Metal_Steel_Textured_0",
+  "rodzic": "Mesh242",
+  "siatka": 241,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   1.208,
+   -3.25
+  ],
+  "max": [
+   1.075,
+   1.269,
+   -2.976
+  ]
+ },
+ {
+  "wezel": 809,
+  "nazwa": "Mesh243__Metal_Rough_4_0",
+  "rodzic": "Mesh243",
+  "siatka": 242,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   1.215,
+   -3.205
+  ],
+  "max": [
+   1.093,
+   1.233,
+   -3.184
+  ]
+ },
+ {
+  "wezel": 812,
+  "nazwa": "Mesh244__Metal_Rough_4_0",
+  "rodzic": "Mesh244",
+  "siatka": 243,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   1.215,
+   -3.038
+  ],
+  "max": [
+   1.093,
+   1.233,
+   -3.018
+  ]
+ },
+ {
+  "wezel": 815,
+  "nazwa": "Mesh245__Metal_Rough_4_0",
+  "rodzic": "Mesh245",
+  "siatka": 244,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   1.215,
+   -3.205
+  ],
+  "max": [
+   0.086,
+   1.233,
+   -3.184
+  ]
+ },
+ {
+  "wezel": 819,
+  "nazwa": "Mesh246__Metal_Rough_4_0",
+  "rodzic": "Mesh246",
+  "siatka": 245,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   1.397,
+   -2.788
+  ],
+  "max": [
+   0.086,
+   1.415,
+   -2.768
+  ]
+ },
+ {
+  "wezel": 823,
+  "nazwa": "Mesh247_Metal_Steel_Textured_0",
+  "rodzic": "Mesh247",
+  "siatka": 246,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   1.389,
+   -3.0
+  ],
+  "max": [
+   1.075,
+   1.45,
+   -2.726
+  ]
+ },
+ {
+  "wezel": 826,
+  "nazwa": "Mesh248__Metal_Rough_4_0",
+  "rodzic": "Mesh248",
+  "siatka": 247,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   1.397,
+   -2.955
+  ],
+  "max": [
+   1.093,
+   1.415,
+   -2.934
+  ]
+ },
+ {
+  "wezel": 829,
+  "nazwa": "Mesh249__Metal_Rough_4_0",
+  "rodzic": "Mesh249",
+  "siatka": 248,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   1.397,
+   -2.788
+  ],
+  "max": [
+   1.093,
+   1.415,
+   -2.768
+  ]
+ },
+ {
+  "wezel": 832,
+  "nazwa": "Mesh250__Metal_Rough_4_0",
+  "rodzic": "Mesh250",
+  "siatka": 249,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   1.397,
+   -2.955
+  ],
+  "max": [
+   0.086,
+   1.415,
+   -2.934
+  ]
+ },
+ {
+  "wezel": 836,
+  "nazwa": "Mesh251__Metal_Rough_4_0",
+  "rodzic": "Mesh251",
+  "siatka": 250,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   2.125,
+   -1.788
+  ],
+  "max": [
+   0.086,
+   2.143,
+   -1.768
+  ]
+ },
+ {
+  "wezel": 840,
+  "nazwa": "Mesh252_Metal_Steel_Textured_0",
+  "rodzic": "Mesh252",
+  "siatka": 251,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   2.117,
+   -2.0
+  ],
+  "max": [
+   1.075,
+   2.178,
+   -1.726
+  ]
+ },
+ {
+  "wezel": 843,
+  "nazwa": "Mesh253__Metal_Rough_4_0",
+  "rodzic": "Mesh253",
+  "siatka": 252,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   2.125,
+   -1.955
+  ],
+  "max": [
+   1.093,
+   2.143,
+   -1.934
+  ]
+ },
+ {
+  "wezel": 846,
+  "nazwa": "Mesh254__Metal_Rough_4_0",
+  "rodzic": "Mesh254",
+  "siatka": 253,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   2.125,
+   -1.788
+  ],
+  "max": [
+   1.093,
+   2.143,
+   -1.768
+  ]
+ },
+ {
+  "wezel": 849,
+  "nazwa": "Mesh255__Metal_Rough_4_0",
+  "rodzic": "Mesh255",
+  "siatka": 254,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   2.125,
+   -1.955
+  ],
+  "max": [
+   0.086,
+   2.143,
+   -1.934
+  ]
+ },
+ {
+  "wezel": 853,
+  "nazwa": "Mesh256__Metal_Rough_4_0",
+  "rodzic": "Mesh256",
+  "siatka": 255,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   1.761,
+   -2.288
+  ],
+  "max": [
+   0.086,
+   1.779,
+   -2.268
+  ]
+ },
+ {
+  "wezel": 857,
+  "nazwa": "Mesh257_Metal_Steel_Textured_0",
+  "rodzic": "Mesh257",
+  "siatka": 256,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   1.753,
+   -2.5
+  ],
+  "max": [
+   1.075,
+   1.814,
+   -2.226
+  ]
+ },
+ {
+  "wezel": 860,
+  "nazwa": "Mesh258__Metal_Rough_4_0",
+  "rodzic": "Mesh258",
+  "siatka": 257,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   1.761,
+   -2.455
+  ],
+  "max": [
+   1.093,
+   1.779,
+   -2.434
+  ]
+ },
+ {
+  "wezel": 863,
+  "nazwa": "Mesh259__Metal_Rough_4_0",
+  "rodzic": "Mesh259",
+  "siatka": 258,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   1.761,
+   -2.288
+  ],
+  "max": [
+   1.093,
+   1.779,
+   -2.268
+  ]
+ },
+ {
+  "wezel": 866,
+  "nazwa": "Mesh260__Metal_Rough_4_0",
+  "rodzic": "Mesh260",
+  "siatka": 259,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   1.761,
+   -2.455
+  ],
+  "max": [
+   0.086,
+   1.779,
+   -2.434
+  ]
+ },
+ {
+  "wezel": 870,
+  "nazwa": "Mesh261__Metal_Rough_4_0",
+  "rodzic": "Mesh261",
+  "siatka": 260,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   3.943,
+   -2.482
+  ],
+  "max": [
+   2.293,
+   3.961,
+   -2.462
+  ]
+ },
+ {
+  "wezel": 874,
+  "nazwa": "Mesh262_Metal_Steel_Textured_0",
+  "rodzic": "Mesh262",
+  "siatka": 261,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   3.935,
+   -2.524
+  ],
+  "max": [
+   2.275,
+   3.996,
+   -2.25
+  ]
+ },
+ {
+  "wezel": 877,
+  "nazwa": "Mesh263__Metal_Rough_4_0",
+  "rodzic": "Mesh263",
+  "siatka": 262,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   3.943,
+   -2.316
+  ],
+  "max": [
+   1.286,
+   3.961,
+   -2.295
+  ]
+ },
+ {
+  "wezel": 880,
+  "nazwa": "Mesh264__Metal_Rough_4_0",
+  "rodzic": "Mesh264",
+  "siatka": 263,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   3.943,
+   -2.482
+  ],
+  "max": [
+   1.286,
+   3.961,
+   -2.462
+  ]
+ },
+ {
+  "wezel": 883,
+  "nazwa": "Mesh265__Metal_Rough_4_0",
+  "rodzic": "Mesh265",
+  "siatka": 264,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   3.943,
+   -2.316
+  ],
+  "max": [
+   2.293,
+   3.961,
+   -2.295
+  ]
+ },
+ {
+  "wezel": 887,
+  "nazwa": "Mesh266__Metal_Rough_4_0",
+  "rodzic": "Mesh266",
+  "siatka": 265,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   4.306,
+   -2.982
+  ],
+  "max": [
+   2.293,
+   4.324,
+   -2.962
+  ]
+ },
+ {
+  "wezel": 891,
+  "nazwa": "Mesh267_Metal_Steel_Textured_0",
+  "rodzic": "Mesh267",
+  "siatka": 266,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   4.298,
+   -3.024
+  ],
+  "max": [
+   2.275,
+   4.359,
+   -2.75
+  ]
+ },
+ {
+  "wezel": 894,
+  "nazwa": "Mesh268__Metal_Rough_4_0",
+  "rodzic": "Mesh268",
+  "siatka": 267,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   4.306,
+   -2.816
+  ],
+  "max": [
+   1.286,
+   4.324,
+   -2.795
+  ]
+ },
+ {
+  "wezel": 897,
+  "nazwa": "Mesh269__Metal_Rough_4_0",
+  "rodzic": "Mesh269",
+  "siatka": 268,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   4.306,
+   -2.982
+  ],
+  "max": [
+   1.286,
+   4.324,
+   -2.962
+  ]
+ },
+ {
+  "wezel": 900,
+  "nazwa": "Mesh270__Metal_Rough_4_0",
+  "rodzic": "Mesh270",
+  "siatka": 269,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   4.306,
+   -2.816
+  ],
+  "max": [
+   2.293,
+   4.324,
+   -2.795
+  ]
+ },
+ {
+  "wezel": 904,
+  "nazwa": "Mesh271__Metal_Rough_4_0",
+  "rodzic": "Mesh271",
+  "siatka": 270,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   4.125,
+   -2.732
+  ],
+  "max": [
+   2.293,
+   4.143,
+   -2.712
+  ]
+ },
+ {
+  "wezel": 908,
+  "nazwa": "Mesh272_Metal_Steel_Textured_0",
+  "rodzic": "Mesh272",
+  "siatka": 271,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   4.117,
+   -2.774
+  ],
+  "max": [
+   2.275,
+   4.178,
+   -2.5
+  ]
+ },
+ {
+  "wezel": 911,
+  "nazwa": "Mesh273__Metal_Rough_4_0",
+  "rodzic": "Mesh273",
+  "siatka": 272,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   4.125,
+   -2.566
+  ],
+  "max": [
+   1.286,
+   4.143,
+   -2.545
+  ]
+ },
+ {
+  "wezel": 914,
+  "nazwa": "Mesh274__Metal_Rough_4_0",
+  "rodzic": "Mesh274",
+  "siatka": 273,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   4.125,
+   -2.732
+  ],
+  "max": [
+   1.286,
+   4.143,
+   -2.712
+  ]
+ },
+ {
+  "wezel": 917,
+  "nazwa": "Mesh275__Metal_Rough_4_0",
+  "rodzic": "Mesh275",
+  "siatka": 274,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   4.125,
+   -2.566
+  ],
+  "max": [
+   2.293,
+   4.143,
+   -2.545
+  ]
+ },
+ {
+  "wezel": 921,
+  "nazwa": "Mesh276_Metal_Steel_Textured_0",
+  "rodzic": "Mesh276",
+  "siatka": 275,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 20,
+  "min": [
+   0.075,
+   7.765,
+   -4.8
+  ],
+  "max": [
+   2.275,
+   7.8,
+   -3.25
+  ]
+ },
+ {
+  "wezel": 925,
+  "nazwa": "Mesh277_Metal_Steel_Textured_0",
+  "rodzic": "Mesh277",
+  "siatka": 276,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 30,
+  "min": [
+   0.075,
+   4.665,
+   -4.8
+  ],
+  "max": [
+   2.275,
+   4.7,
+   -3.25
+  ]
+ },
+ {
+  "wezel": 929,
+  "nazwa": "Mesh278__Metal_Rough_4_0",
+  "rodzic": "Mesh278",
+  "siatka": 277,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   2.264,
+   4.488,
+   -3.232
+  ],
+  "max": [
+   2.293,
+   4.506,
+   -3.212
+  ]
+ },
+ {
+  "wezel": 933,
+  "nazwa": "Mesh279_Metal_Steel_Textured_0",
+  "rodzic": "Mesh279",
+  "siatka": 278,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 94,
+  "min": [
+   1.275,
+   4.48,
+   -3.274
+  ],
+  "max": [
+   2.275,
+   4.541,
+   -3.0
+  ]
+ },
+ {
+  "wezel": 936,
+  "nazwa": "Mesh280__Metal_Rough_4_0",
+  "rodzic": "Mesh280",
+  "siatka": 279,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.257,
+   4.488,
+   -3.066
+  ],
+  "max": [
+   1.286,
+   4.506,
+   -3.045
+  ]
+ },
+ {
+  "wezel": 939,
+  "nazwa": "Mesh281__Metal_Rough_4_0",
+  "rodzic": "Mesh281",
+  "siatka": 280,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.257,
+   4.488,
+   -3.232
+  ],
+  "max": [
+   1.286,
+   4.506,
+   -3.212
+  ]
+ },
+ {
+  "wezel": 942,
+  "nazwa": "Mesh282__Metal_Rough_4_0",
+  "rodzic": "Mesh282",
+  "siatka": 281,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   2.264,
+   4.488,
+   -3.066
+  ],
+  "max": [
+   2.293,
+   4.506,
+   -3.045
+  ]
+ },
+ {
+  "wezel": 946,
+  "nazwa": "Mesh283__Metal_Rough_4_0",
+  "rodzic": "Mesh283",
+  "siatka": 282,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   5.186,
+   -2.538
+  ],
+  "max": [
+   0.086,
+   5.204,
+   -2.518
+  ]
+ },
+ {
+  "wezel": 950,
+  "nazwa": "Mesh284_Metal_Steel_Textured_0",
+  "rodzic": "Mesh284",
+  "siatka": 283,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   5.179,
+   -2.75
+  ],
+  "max": [
+   1.075,
+   5.24,
+   -2.476
+  ]
+ },
+ {
+  "wezel": 953,
+  "nazwa": "Mesh285__Metal_Rough_4_0",
+  "rodzic": "Mesh285",
+  "siatka": 284,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   5.186,
+   -2.705
+  ],
+  "max": [
+   1.093,
+   5.204,
+   -2.684
+  ]
+ },
+ {
+  "wezel": 956,
+  "nazwa": "Mesh286__Metal_Rough_4_0",
+  "rodzic": "Mesh286",
+  "siatka": 285,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   5.186,
+   -2.538
+  ],
+  "max": [
+   1.093,
+   5.204,
+   -2.518
+  ]
+ },
+ {
+  "wezel": 959,
+  "nazwa": "Mesh287__Metal_Rough_4_0",
+  "rodzic": "Mesh287",
+  "siatka": 286,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   5.186,
+   -2.705
+  ],
+  "max": [
+   0.086,
+   5.204,
+   -2.684
+  ]
+ },
+ {
+  "wezel": 963,
+  "nazwa": "Mesh288__Metal_Rough_4_0",
+  "rodzic": "Mesh288",
+  "siatka": 287,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   0.057,
+   5.014,
+   -2.788
+  ],
+  "max": [
+   0.086,
+   5.032,
+   -2.768
+  ]
+ },
+ {
+  "wezel": 967,
+  "nazwa": "Mesh289_Metal_Steel_Textured_0",
+  "rodzic": "Mesh289",
+  "siatka": 288,
+  "material": "Metal_Steel_Textured",
+  "trojkaty": 90,
+  "min": [
+   0.075,
+   5.006,
+   -3.0
+  ],
+  "max": [
+   1.075,
+   5.067,
+   -2.726
+  ]
+ },
+ {
+  "wezel": 970,
+  "nazwa": "Mesh290__Metal_Rough_4_0",
+  "rodzic": "Mesh290",
+  "siatka": 289,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   1.064,
+   5.014,
+   -2.955
+  ],
+  "max": [
+   1.093,
+   5.032,
+   -2.934
+  ]
+ },
+ {
+  "wezel": 973,
+  "nazwa": "Mesh291__Metal_Rough_4_0",
+  "rodzic": "Mesh291",
+  "siatka": 290,
+  "material": "Metal_Rough_4",
+  "trojkaty": 20,
+  "min": [
+   1.064,
+   5.014,
+   -2.788
+  ],
+  "max": [
+   1.093,
+   5.032,
+   -2.768
+  ]
+ },
+ {
+  "wezel": 976,
+  "nazwa": "Mesh292__Metal_Rough_4_0",
+  "rodzic": "Mesh292",
+  "siatka": 291,
+  "material": "Metal_Rough_4",
+  "trojkaty": 14,
+  "min": [
+   0.057,
+   5.014,
+   -2.955
+  ],
+  "max": [
+   0.086,
+   5.032,
+   -2.934
+  ]
+ },
+ {
+  "wezel": 979,
+  "nazwa": "Mesh293_Metal_Black_0",
+  "rodzic": "Mesh293",
+  "siatka": 292,
+  "material": "Metal_Black",
+  "trojkaty": 424,
+  "min": [
+   2.225,
+   -0.0,
+   -0.108
+  ],
+  "max": [
+   2.378,
+   6.058,
+   0.05
+  ]
+ },
+ {
+  "wezel": 982,
+  "nazwa": "Mesh294_Metal_Black_0",
+  "rodzic": "Mesh294",
+  "siatka": 293,
+  "material": "Metal_Black",
+  "trojkaty": 424,
+  "min": [
+   2.225,
+   0.0,
+   -4.875
+  ],
+  "max": [
+   2.378,
+   7.6,
+   -4.717
+  ]
+ },
+ {
+  "wezel": 985,
+  "nazwa": "Mesh295_Metal_Black_0",
+  "rodzic": "Mesh295",
+  "siatka": 294,
+  "material": "Metal_Black",
+  "trojkaty": 92,
+  "min": [
+   -0.0,
+   5.6,
+   -4.85
+  ],
+  "max": [
+   2.325,
+   8.708,
+   0.05
+  ]
+ },
+ {
+  "wezel": 988,
+  "nazwa": "Mesh296_Metal_Black_0",
+  "rodzic": "Mesh296",
+  "siatka": 295,
+  "material": "Metal_Black",
+  "trojkaty": 36,
+  "min": [
+   2.275,
+   3.782,
+   -4.717
+  ],
+  "max": [
+   2.325,
+   5.608,
+   -0.108
+  ]
+ },
+ {
+  "wezel": 991,
+  "nazwa": "Mesh297_Metal_Black_0",
+  "rodzic": "Mesh297",
+  "siatka": 296,
+  "material": "Metal_Black",
+  "trojkaty": 36,
+  "min": [
+   0.025,
+   0.7,
+   -3.758
+  ],
+  "max": [
+   2.225,
+   3.79,
+   0.05
+  ]
+ },
+ {
+  "wezel": 994,
+  "nazwa": "Mesh298_Metal_Black_0",
+  "rodzic": "Mesh298",
+  "siatka": 297,
+  "material": "Metal_Black",
+  "trojkaty": 156,
+  "min": [
+   -0.0,
+   0.7,
+   -3.758
+  ],
+  "max": [
+   1.275,
+   8.708,
+   -0.85
+  ]
+ },
+ {
+  "wezel": 998,
+  "nazwa": "Mesh299_Metal_Black_0",
+  "rodzic": "Mesh299",
+  "siatka": 298,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   4.7,
+   -3.626
+  ],
+  "max": [
+   0.07,
+   5.6,
+   -3.618
+  ]
+ },
+ {
+  "wezel": 1001,
+  "nazwa": "Mesh300_Metal_Black_0",
+  "rodzic": "Mesh300",
+  "siatka": 299,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   4.7,
+   -4.426
+  ],
+  "max": [
+   0.07,
+   5.6,
+   -4.418
+  ]
+ },
+ {
+  "wezel": 1004,
+  "nazwa": "Mesh301_Metal_Black_0",
+  "rodzic": "Mesh301",
+  "siatka": 300,
+  "material": "Metal_Black",
+  "trojkaty": 12,
+  "min": [
+   0.03,
+   4.7,
+   -4.026
+  ],
+  "max": [
+   0.07,
+   5.6,
+   -4.018
+  ]
+ }
+]

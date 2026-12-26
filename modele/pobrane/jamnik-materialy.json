@@ -1,0 +1,38 @@
+{
+ "nr": 26,
+ "tytul": "Dog Dachshund -Tacskó",
+ "autor": "PAndras (https://sketchfab.com/PusztaiAndras)",
+ "link": "https://sketchfab.com/3d-models/dog-dachshund-tacsko-046f4d21810e4bf68feabe393a6b83cf",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "dog_dachshund_-tacsko.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "null",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 2,
+  "nazwa": "Object_2",
+  "rodzic": "TRAFFIC LIGHT LATEST.obj.cleaner.materialmerger.gles",
+  "siatka": 0,
+  "material": "wire_088144225",
+  "trojkaty": 2136,
+  "min": [
+   1.123,
+   0.041,
+   -0.368
+  ],
+  "max": [
+   1.538,
+   3.613,
+   0.138
+  ]
+ }
+]

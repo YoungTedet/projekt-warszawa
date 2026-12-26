@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Domofon_Domofon_0",
+  "rodzic": "Domofon",
+  "siatka": 0,
+  "material": "Domofon",
+  "trojkaty": 269,
+  "min": [
+   -61.098,
+   -30.53,
+   -6.936
+  ],
+  "max": [
+   51.64,
+   36.889,
+   5.985
+  ]
+ }
+]
