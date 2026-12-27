@@ -2,7 +2,9 @@
 // na ziemi grawitacja przyspiesza deskę w dół stoku i ściąga ją w bok, a w locie grunt ucieka spod nóg albo się podnosi.
 import { teren } from '../obszar.js';
 const G = 9.4, s = [0, 0], MAX = 0.55, RUSH = 12; // od ok. 29° ściana jest za stroma, żeby po niej jechać: siła już nie rośnie
+const SLIZG = 0.45, PED = 6.5; // ślizg po poręczy w dół schodów: jaka część siły zostaje po tarciu i do jakiej prędkości rozpędza
 export function zbocze(S, dt) {
+  if (S.state === 'grind' && S.grind) { teren.spad(S.x, S.z, s); const g = S.grind, up = Math.max(-MAX, Math.min(MAX, (s[0] * g.ux + s[1] * g.uz) * g.sgn)); if (up < 0 && S.v < PED) S.v = Math.min(PED, S.v - (G * SLIZG * up * dt) / Math.hypot(1, up)); return; }
   if (S.state !== 'roll' || S.y > 0.3) return; teren.spad(S.x, S.z, s); const m = Math.hypot(s[0], s[1]); if (m < 0.012) return; const k = Math.min(1, MAX / m), gx = s[0] * k, gz = s[1] * k, cos = 1 / Math.sqrt(1 + gx * gx + gz * gz), [fx, fz] = S.fwd(), up = gx * fx + gz * fz, side = -gx * fz + gz * fx; // znaki jak przy rampie w stepRoll
   if (S.v > 0.25 || up < -0.03) { const a = -G * up * cos; S.v += a * dt * (a > 0 ? Math.max(0, 1 - Math.max(0, S.v - RUSH) / 4) : 1); if (S.v < 0) S.v = 0; }
   if (S.v > 0.5) S.dir += Math.max(-1, Math.min(1, (0.35 * G * side * cos) / Math.max(2, S.v))) * dt; // deska skręca lekko w dół stoku
