@@ -1,5 +1,5 @@
 // Drugi zestaw detali ścian, z bliska: rury spustowe (do 110 m), a do 70 m kinkiety, skrzynki gazowe, kratki, i parapety od podwórka.
-// Powtarzalne rzeczy to instancje kilku modeli; World.gather() łączy je w pule. Wszystko znika razem z teksturami (uTex = 0): wtedy shader znów maluje rury jak dawniej.
+// Powtarzalne rzeczy to instancje kilku modeli; World.gather() łączy je w pule. Tylko na ustawieniach wysokich (uTex = 2); na niższych rury maluje shader, jak dawniej.
 // Nic nie ma kolizji, więc nic przy ziemi nie wystaje dalej niż 20 cm. Stopnie drzwi są w niszy, rysuje je shader. Układ modeli: x wzdłuż ściany, −z na zewnątrz.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -61,7 +61,7 @@ export function closeup(close, w) {
 }
 
 export function closeMeshes(list) {
-  const out = [], o = new THREE.Object3D(), add = (m, g, at, cast) => { m.castShadow = !!cast; m.receiveShadow = true; m.userData.lod = { get at() { return worldUniforms.uTex.value > 0.5 ? at : -1e9; }, near: g, far: null, own: true }; out.push(m); }; // własny zasięg, niezależny od „Zasięgu szczegółów”: bez siatki nie byłoby żadnej rury
+  const out = [], o = new THREE.Object3D(), add = (m, g, at, cast) => { m.castShadow = !!cast; m.receiveShadow = true; m.userData.lod = { get at() { return worldUniforms.uTex.value > 1.5 ? at : -1e9; }, near: g, far: null, own: true }; out.push(m); }; // własny zasięg, niezależny od „Zasięgu szczegółów”: bez siatki nie byłoby żadnej rury
   for (const [on, k] of Object.entries(KIT)) {
     const l = list.filter((v) => v.on === on); if (!l.length) continue; const m = new THREE.InstancedMesh(k.g, k.m ?? propMaterial, l.length); m.name = `przyziemie ${on}`;
     l.forEach((v, i) => { o.position.set(v.x, v.y, v.z); o.rotation.set(0, -v.a, 0); o.scale.set(v.sx, v.sy, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (v.col) m.setColorAt(i, v.col); }); m.computeBoundingSphere(); add(m, k.g, k.at, k.cast);

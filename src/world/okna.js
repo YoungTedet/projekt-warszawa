@@ -25,7 +25,7 @@ export const SASH_GLSL = `
   /* Ślady wieku, tylko w szczegółach i zanikające z odległością: smugi z końców parapetu, zacieki spod gzymsu, nierówny rozbryzg przy cokole, łaty tynku od ulicy. */
   /* p i a: położenie w przęśle i połowy otworu, up: metry poniżej najbliższego gzymsu nad tym miejscem (duża liczba = brak gzymsu). */
   vec3 aged(vec3 c, vec2 mt, vec2 p, vec2 a, float y0, float up, vec2 cell, float s, float mw, bool window, bool plaster, bool street){
-    float on = 1. - smoothstep(0.06, 0.28, mw); if (on <= 0.) return c;
+    float on = 1. - smoothstep(0.05, 0.16, mw); if (on <= 0.) return c;
     if (window && p.y < y0 + 0.01) { float dn = y0 - p.y, h = fract(lot(cell.x * 2. + step(0., p.x), s) + cell.y * 0.37), u = (abs(p.x) - a.x - 0.03) / 0.05, col = nVal(vec2(mt.x * 12., cell.y * 3.7 + s * 31.));
       float run = max(exp(-u * u) * step(0.3, h), 0.5 * smoothstep(0.55, 0.85, col) * step(abs(p.x), a.x + 0.06)) * exp(-dn / (0.2 + 0.9 * h)) * smoothstep(0.04, 0.12, dn); c = mix(c, c * vec3(0.66, 0.64, 0.61), run * on); }
     if (up < 2.) c *= 1. - 0.20 * on * smoothstep(0.45, 0.85, nVal(vec2(mt.x * 4.1, mt.y * 0.2 + s * 17.))) * exp(-up / 0.55);

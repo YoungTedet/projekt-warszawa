@@ -144,58 +144,12 @@ const COMMON = `
     float kind = mod(vFace.x, 4.), gr = floor(vFace.x / 4. + 0.01), era = mod(vFace.y, 8.), fin = floor(mod(vFace.y, 4096.) / 512. + 0.001), floors = floor(mod(vFace.y, 512.) / 8.), s = vKind.y;
     vec2 M = vFace.zw, dm = max(fwidth(vBay) * M, vec2(1e-3)); float mw = max(fwidth(mt.x), fwidth(mt.y)); dm = min(dm, vec2(3.));
     float fine = 1. - smoothstep(0.03, 0.11, mw), mid = 1. - smoothstep(0.30, 1.0, max(dm.x / M.x, dm.y / M.y) * 1.4), y = vWPos.y;
-    float extra = step(0.5, uTex), deep = extra * (1. - smoothstep(0.045, 0.075, mw)); // extra: ustawienia od średnich w górę, deep: okna z pełną głębią, do ok. 40 m
+    float extra = step(1.5, uTex), deep = extra * (1. - smoothstep(0.045, 0.075, mw)); // extra: ustawienia wysokie i ultra, niższe zostają przy tańszych oknach; deep: okna z pełną głębią, do ok. 40 m
     bool yard = kind > 1.5 && kind < 2.5, blind = kind > 2.5, stairs = yard && gr > 2.5 && gr < 3.5, ground = vBay.y < (stairs ? 0.93 : 1.) && y < M.y + 0.4;
     vec2 vb = vBay; if (stairs && vb.y > 0.93) vb.y -= 0.5;   // okna klatki schodowej leżą na półpiętrach
     vec2 cell = floor(vb), f = vb - cell, p = vec2((f.x - 0.5) * M.x, f.y * M.y);
     float rnd = h21(cell + s * 917.), colr = h21(vec2(cell.x, 7.) + s * 331.), lum = dot(wall, vec3(0.3, 0.6, 0.1)), look = fract(s * 23.7);
     vec3 light = min(wall * 1.20 + 0.03, vec3(0.86)), dark = wall * 0.62;
-
-    // --- wykończenie ściany ---
-    float mat = fract(s * 57.31); bool bloc = era > 2.5 && era < 3.5;
-    kL = -1; vec2 at = mt + s * 37.;
-    if (fin < 0.5 && era < 2.5 && kind > 1.5) { // podwórka i ściany ślepe starych domów: każdy dom ma własny stopień zniszczenia
-      if (mat < 0.32) ${skin('tynk-odpryski', 1, 0.9, 1.6)} else if (mat < 0.58) ${skin('tynk-do-cegly', 0.65, 0.8, 0.9)} else if (mat < 0.82) ${skin('tynk-zacieki', 1.1, 1, 1.4)} else ${skin('tynk-stary', 1, 0, 1.4, false, 0.5)}
-    } else if (fin < 0.5 || abs(fin - 4.) < 0.5) {
-      if (bloc && kind < 1.5 && mat > 0.72 && ground) { ${skin('plytki-biale', 0.9, 0.7, 1.2, true)} at = mt; } // kafelki na parterach bloków
-      else if (bloc && mat < 0.36) ${skin('beton-plukany', 0.42, 0.5, 1.2)} else if (bloc && mat < 0.72) { ${skin('beton-plyty', 1.3, 1, 1.6, true)} at = mt; }
-      else if (!bloc && mat < 0.55) ${skin('tynk-drobny', 1.5, 1, 1.5)} else if (bloc) ${skin('beton', NEW_LOOK ? 1.2 : 0.8, 0, NEW_LOOK ? 2 : 1.4)} else ${skin('tynk', NEW_LOOK ? 1.6 : 1, 0, NEW_LOOK ? 2 : 1.4)}
-    }
-    texSkin(wall, at, mw);
-    if (fin > 0.5 && fin < 1.5) wall = bricks(wall, mt, mw, s);
-    else if (fin > 1.5 && fin < 2.5) { // płyty piaskowca
-      vec2 q = mt / vec2(0.92, 0.46); q.x += 0.5 * mod(floor(q.y), 2.); vec2 b = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.06, 0.30, mw), h = nHash(floor(q) + s * 7.);
-      wall *= 1. + ((h - 0.5) * 0.20 * vec3(0.8, 1., 1.25) + (nFbm(mt * vec2(0.8, 3.)) - 0.5) * 0.10) * fd; wall *= 1. - 0.30 * max(smoothstep(0.475, 0.49, b.y), smoothstep(0.488, 0.494, b.x)) * fine; texBlock(wall, ${TEX.kamien}, mt, floor(q), mw, 0.35, 1.2);
-      wall = mix(wall, wall * vec3(0.72, 0.70, 0.68), smoothstep(0.52, 0.80, nFbm(vec2(mt.x * 0.5, mt.y * 0.16) + s * 31.)) * 0.5);
-    } else if (fin > 2.5 && fin < 3.5) {
-      vec2 q = vec2(mt.x / 1.25, mt.y / 0.62), b = abs(fract(q) - 0.5); wall *= 1. + (nHash(floor(q)) - 0.5) * 0.07 * mid; wall *= 1. - 0.35 * max(smoothstep(0.482, 0.49, b.y), smoothstep(0.491, 0.496, b.x)) * fine; texBlock(wall, ${TEX.granit}, mt, floor(q), mw, 0.6, 0.8);
-    }
-    else if (fin > 4.5) { // mansarda: blacha na rąbek
-      float g = fract(mt.x / 0.52); wall *= 1. + (nHash(vec2(floor(mt.x / 0.52), floor(y / 1.6) + s * 9.)) - 0.5) * 0.14 * mid; wall *= 1. + fine * (0.45 * band(g, 0., 0.06, mw / 0.52) - 0.4 * band(g, 0.06, 0.13, mw / 0.52)); }
-    float rough = nFbm(mt * 0.42 + s * 91.), streak = nVal(vec2(mt.x * 1.9 + 1.4 * rough, mt.y * 0.09 + s * 40.)); if (kind > 1.5) streak = mix(streak, nVal(vec2(mt.x * 0.63 + rough, mt.y * 0.05 + s * 9.)), 0.45) * (0.62 + 0.70 * nVal(mt * vec2(0.23, 0.17) + s * 3.)); wall *= ${NEW_LOOK ? '0.76 + 0.46 * rough' : '0.90 + 0.20 * rough'};
-    if (kind > 1.5) {
-      wall = mix(wall, vec3(lum) * vec3(1.075, 0.965, 0.875), fin > 3.5 ? 0.12 : 0.58) * (0.90 - 0.16 * smoothstep(0.45, 0.85, streak) - 0.10 * smoothstep(0.5, 0.75, rough));
-      if (era < 2.5 && fin < 0.5) { // odpadnięty tynk odsłania cegłę, najczęściej przy ziemi
-        float th = 0.735 - 0.13 * exp(-y / 1.1) - 0.05 * step(0.6, look), m = smoothstep(th, th + 0.012, rough + (nVal(mt * 5.) - 0.5) * 0.06);
-        if (m > 0.) wall = mix(mix(wall, vec3(0.30, 0.29, 0.27), smoothstep(0., 0.6, m)), bricks(vec3(0.235, 0.135, 0.10), mt, mw, s) * mix(0.72, 1., smoothstep(th + 0.01, th + 0.05, rough)), smoothstep(0.5, 1., m));
-      }
-      if (era < 3.5 && (fin < 0.5 || abs(fin - 4.) < 0.5)) { // podwórko i ściana ślepa: łaty po naprawach, rysy, zielony nalot przy ziemi
-        float flake = nFbm(mt * vec2(1.7, 1.25) + s * 57.) + (streak - 0.5) * 0.10 + ((nVal(mt * 8.3) - 0.5) * 0.085 + (nVal(mt * 21.) - 0.5) * 0.05) * mid, peel = smoothstep(0.605, 0.615 + mw * 0.1, flake) * (1. - 0.6 * smoothstep(3., 9., y)) * mix(0.15, 1., step(0.45, fract(s * 43.7))); // farba odchodzi płatami: jaśniejszy tynk z cieniem na górnej krawędzi
-        wall = mix(wall, vec3(lum) * vec3(1.20, 1.09, 0.95), 0.45 * peel * mid); wall *= 1. - 0.20 * fine * step(0.45, fract(s * 43.7)) * band(flake, 0.592, 0.608, 0.005 + mw * 0.1);
-        vec2 q = mt / vec2(2.7, 1.7) + s * 13., e = abs(fract(q) - 0.5); float h = nHash(floor(q)), k = 0.16 + 0.26 * fract(h * 37.), patchy = step(0.80, h) * (1. - smoothstep(k, k + 0.02, max(e.x, e.y + (streak - 0.5) * 0.12)));
-        wall *= 1. + patchy * mix(-0.20, 0.20, fract(h * 91.)) * mid; wall = mix(wall, vec3(dot(wall, vec3(0.333))), 0.5 * patchy);
-        wall *= 1. - 0.17 * fine * step(nHash(floor(q * 0.5) + 5.), 0.22) * (1. - smoothstep(0.003, 0.006 + mw * 0.12, abs(rough - 0.47)));
-        wall = mix(wall, vec3(lum) * vec3(0.62, 0.72, 0.42), 0.42 * smoothstep(1.5, 0.05, y + (rough - 0.5) * 2.6) * smoothstep(0.35, 0.8, streak + 0.15));
-      }
-      float tide = y - 0.50 - 0.75 * nVal(vec2(mt.x * 0.55, s * 61.)) - 0.55 * (nFbm(mt * 1.7 + s * 5.) - 0.5) - 0.16 * (nVal(mt * 9.) - 0.5) * mid; wall *= mix(vec3(0.62, 0.605, 0.58), vec3(1.), smoothstep(-0.55, 0.10, tide)); // wilgoć podchodzi od ziemi
-      if (era < 3.5) wall += vec3(0.050, 0.048, 0.045) * mid * exp(-tide * tide / 0.012) * smoothstep(0.42, 0.7, nVal(mt * 3.1)); // biały wykwit soli na granicy zawilgocenia
-    } else { // od ulicy: przygaszona biel tynku, zacieki spod dachu, kurz i rozbryzg nad chodnikiem
-      wall = mix(wall, wall * vec3(0.80, 0.785, 0.745), smoothstep(0.40, 0.75, lum)); wall *= 0.97 - 0.12 * smoothstep(0.50, 0.9, streak);
-      float drip = smoothstep(0.35, 0.80, nVal(vec2(mt.x * 3.3, mt.y * 0.12 + s * 23.))); wall *= 1. - 0.24 * drip * exp(-max(0., floors * M.y - y) / 1.6);
-      wall *= mix(vec3(0.74, 0.72, 0.69), vec3(1.), smoothstep(0., 0.75, y + (rough - 0.5) * 0.9));
-    }
-
-    if (uTex > 0.5) wall = blind ? gable(wall, mt, floors * M.y, s, era, fin, mw) : marks(wall, mt, floors * M.y, M.y, s, era, fin, kind, ground && gr > 0.5 && gr < 3.5, mw); /* slady.js */
 
     // --- otwór okienny ---
     float W = 1.16, S = 0.24, H = 0.80, rec = 0.24, top = step(floors - 1.5, cell.y);
@@ -220,12 +174,59 @@ const COMMON = `
     float spare = yard && era < 5.5 && !door && !stairs ? lot(cell.x + 300., s) : 0.; // pusty pion okien na podwórku; ten sam los zna przyziemie.js
     bool none = blind || fin > 4.5 || M.x < 1.0 || W < 0.5 || (ground && gr > 0.5 && gr < 1.5) || spare > ${BLANK} || (era > 5.5 && !door && colr > 0.45) || (stairs && !door && cell.y > floors - 1.5);
     float win = none ? 0. : rect(p, c, a, dm), area = none ? 0. : W * (y1 - y0) / (M.x * M.y);
-
-    if (spare > ${BRICKED} && extra > 0.5 && era < 3.5 && fin < 4.5 && !(ground && gr > 0.5) && cell.y < floors - 0.5) { // zamurowane okno: płytka wnęka z innego tynku albo z gołej cegły
-      float br = rect(p, c, a, dm), lip = br - rect(p, c + vec2(0., -0.045), a - vec2(0.03, 0.045), dm); wall = mix(wall, fract(rnd * 13.7) < 0.3 ? bricks(vec3(0.235, 0.135, 0.10), mt, mw, s) : wall * mix(vec3(0.86, 0.85, 0.83), vec3(1.10, 1.09, 1.07), step(0.5, fract(rnd * 29.))), br * mid * 0.85); wall *= 1. - 0.42 * lip * fine; }
-    if (extra > 0.5) { // każdy dom ma trochę inny odcień; ślady wieku widać dopiero z bliska
-      wall *= mix(vec3(1.025, 1., 0.965), vec3(0.975, 1., 1.03), fract(s * 17.7)) * (0.965 + 0.07 * fract(s * 29.3)); if (st > 0.) wall = mix(wall, vec3(0.30, 0.285, 0.26), rect(p, vec2(0., st * 0.5), vec2(a.x, st * 0.5), dm));
-      float belt = kind < 1.5 && era < 1.5 && look > 0.45 && cell.y < floors - 1.5 ? (p.y < 0.10 ? (ground ? 9. : 0.10 - p.y) : M.y + 0.10 - p.y) : 9.; wall = aged(wall, mt, p, a, y0, belt, cell, s, mw, !none && !shop && !door, fin < 0.5 || abs(fin - 4.) < 0.5, kind < 1.5 && era < 3.5);
+    vec3 V = normalize(vWPos - cameraPosition); vec2 T = vec2(-vWNor.z, vWNor.x); float vn = max(-dot(V, vWNor), mix(0.12, 0.05, deep)); vec2 D = vec2(dot(V.xz, T), V.y) / vn * mid; // promień przesuwa się o grubość muru
+    bool pane_ = win > 0.999 && mid > 0.999 && rect(p + D * rec, c, a, dm) > 0.999; // sama szyba: tynku, cegły i detalu tu nie widać, więc ich nie liczymy (ok. jednej piątej ściany)
+    float rough = 0.5, streak = 0.5; if (!pane_) {
+      // --- wykończenie ściany ---
+      float mat = fract(s * 57.31); bool bloc = era > 2.5 && era < 3.5;
+      kL = -1; vec2 at = mt + s * 37.;
+      if (fin < 0.5 && era < 2.5 && kind > 1.5) { // podwórka i ściany ślepe starych domów: każdy dom ma własny stopień zniszczenia
+        if (mat < 0.32) ${skin('tynk-odpryski', 1, 0.9, 1.6)} else if (mat < 0.58) ${skin('tynk-do-cegly', 0.65, 0.8, 0.9)} else if (mat < 0.82) ${skin('tynk-zacieki', 1.1, 1, 1.4)} else ${skin('tynk-stary', 1, 0, 1.4, false, 0.5)}
+      } else if (fin < 0.5 || abs(fin - 4.) < 0.5) {
+        if (bloc && kind < 1.5 && mat > 0.72 && ground) { ${skin('plytki-biale', 0.9, 0.7, 1.2, true)} at = mt; } // kafelki na parterach bloków
+        else if (bloc && mat < 0.36) ${skin('beton-plukany', 0.42, 0.5, 1.2)} else if (bloc && mat < 0.72) { ${skin('beton-plyty', 1.3, 1, 1.6, true)} at = mt; }
+        else if (!bloc && mat < 0.55) ${skin('tynk-drobny', 1.5, 1, 1.5)} else if (bloc) ${skin('beton', NEW_LOOK ? 1.2 : 0.8, 0, NEW_LOOK ? 2 : 1.4)} else ${skin('tynk', NEW_LOOK ? 1.6 : 1, 0, NEW_LOOK ? 2 : 1.4)}
+      }
+      texSkin(wall, at, mw);
+      if (fin > 0.5 && fin < 1.5) wall = bricks(wall, mt, mw, s);
+      else if (fin > 1.5 && fin < 2.5) { // płyty piaskowca
+        vec2 q = mt / vec2(0.92, 0.46); q.x += 0.5 * mod(floor(q.y), 2.); vec2 b = abs(fract(q) - 0.5); float fd = 1. - smoothstep(0.06, 0.30, mw), h = nHash(floor(q) + s * 7.);
+        wall *= 1. + ((h - 0.5) * 0.20 * vec3(0.8, 1., 1.25) + (nFbm(mt * vec2(0.8, 3.)) - 0.5) * 0.10) * fd; wall *= 1. - 0.30 * max(smoothstep(0.475, 0.49, b.y), smoothstep(0.488, 0.494, b.x)) * fine; texBlock(wall, ${TEX.kamien}, mt, floor(q), mw, 0.35, 1.2);
+        wall = mix(wall, wall * vec3(0.72, 0.70, 0.68), smoothstep(0.52, 0.80, nFbm(vec2(mt.x * 0.5, mt.y * 0.16) + s * 31.)) * 0.5);
+      } else if (fin > 2.5 && fin < 3.5) {
+        vec2 q = vec2(mt.x / 1.25, mt.y / 0.62), b = abs(fract(q) - 0.5); wall *= 1. + (nHash(floor(q)) - 0.5) * 0.07 * mid; wall *= 1. - 0.35 * max(smoothstep(0.482, 0.49, b.y), smoothstep(0.491, 0.496, b.x)) * fine; texBlock(wall, ${TEX.granit}, mt, floor(q), mw, 0.6, 0.8);
+      }
+      else if (fin > 4.5) { // mansarda: blacha na rąbek
+        float g = fract(mt.x / 0.52); wall *= 1. + (nHash(vec2(floor(mt.x / 0.52), floor(y / 1.6) + s * 9.)) - 0.5) * 0.14 * mid; wall *= 1. + fine * (0.45 * band(g, 0., 0.06, mw / 0.52) - 0.4 * band(g, 0.06, 0.13, mw / 0.52)); }
+      rough = nFbm(mt * 0.42 + s * 91.); streak = nVal(vec2(mt.x * 1.9 + 1.4 * rough, mt.y * 0.09 + s * 40.)); if (kind > 1.5) streak = mix(streak, nVal(vec2(mt.x * 0.63 + rough, mt.y * 0.05 + s * 9.)), 0.45) * (0.62 + 0.70 * nVal(mt * vec2(0.23, 0.17) + s * 3.)); wall *= ${NEW_LOOK ? '0.76 + 0.46 * rough' : '0.90 + 0.20 * rough'};
+      if (kind > 1.5) {
+        wall = mix(wall, vec3(lum) * vec3(1.075, 0.965, 0.875), fin > 3.5 ? 0.12 : 0.58) * (0.90 - 0.16 * smoothstep(0.45, 0.85, streak) - 0.10 * smoothstep(0.5, 0.75, rough));
+        if (era < 2.5 && fin < 0.5) { // odpadnięty tynk odsłania cegłę, najczęściej przy ziemi
+          float th = 0.735 - 0.13 * exp(-y / 1.1) - 0.05 * step(0.6, look), m = smoothstep(th, th + 0.012, rough + (nVal(mt * 5.) - 0.5) * 0.06);
+          if (m > 0.) wall = mix(mix(wall, vec3(0.30, 0.29, 0.27), smoothstep(0., 0.6, m)), bricks(vec3(0.235, 0.135, 0.10), mt, mw, s) * mix(0.72, 1., smoothstep(th + 0.01, th + 0.05, rough)), smoothstep(0.5, 1., m));
+        }
+        if (era < 3.5 && (fin < 0.5 || abs(fin - 4.) < 0.5)) { // podwórko i ściana ślepa: łaty po naprawach, rysy, zielony nalot przy ziemi
+          float flake = nFbm(mt * vec2(1.7, 1.25) + s * 57.) + (streak - 0.5) * 0.10 + ((nVal(mt * 8.3) - 0.5) * 0.085 + (nVal(mt * 21.) - 0.5) * 0.05) * mid, peel = smoothstep(0.605, 0.615 + mw * 0.1, flake) * (1. - 0.6 * smoothstep(3., 9., y)) * mix(0.15, 1., step(0.45, fract(s * 43.7))); // farba odchodzi płatami: jaśniejszy tynk z cieniem na górnej krawędzi
+          wall = mix(wall, vec3(lum) * vec3(1.20, 1.09, 0.95), 0.45 * peel * mid); wall *= 1. - 0.20 * fine * step(0.45, fract(s * 43.7)) * band(flake, 0.592, 0.608, 0.005 + mw * 0.1);
+          vec2 q = mt / vec2(2.7, 1.7) + s * 13., e = abs(fract(q) - 0.5); float h = nHash(floor(q)), k = 0.16 + 0.26 * fract(h * 37.), patchy = step(0.80, h) * (1. - smoothstep(k, k + 0.02, max(e.x, e.y + (streak - 0.5) * 0.12)));
+          wall *= 1. + patchy * mix(-0.20, 0.20, fract(h * 91.)) * mid; wall = mix(wall, vec3(dot(wall, vec3(0.333))), 0.5 * patchy);
+          wall *= 1. - 0.17 * fine * step(nHash(floor(q * 0.5) + 5.), 0.22) * (1. - smoothstep(0.003, 0.006 + mw * 0.12, abs(rough - 0.47)));
+          wall = mix(wall, vec3(lum) * vec3(0.62, 0.72, 0.42), 0.42 * smoothstep(1.5, 0.05, y + (rough - 0.5) * 2.6) * smoothstep(0.35, 0.8, streak + 0.15));
+        }
+        if (y < 2.4) { float tide = y - 0.50 - 0.75 * nVal(vec2(mt.x * 0.55, s * 61.)) - 0.55 * (nFbm(mt * 1.7 + s * 5.) - 0.5) - 0.16 * (nVal(mt * 9.) - 0.5) * mid; wall *= mix(vec3(0.62, 0.605, 0.58), vec3(1.), smoothstep(-0.55, 0.10, tide)); // wilgoć podchodzi od ziemi
+        if (era < 3.5) wall += vec3(0.050, 0.048, 0.045) * mid * exp(-tide * tide / 0.012) * smoothstep(0.42, 0.7, nVal(mt * 3.1)); } // biały wykwit soli na granicy zawilgocenia
+      } else { // od ulicy: przygaszona biel tynku, zacieki spod dachu, kurz i rozbryzg nad chodnikiem
+        wall = mix(wall, wall * vec3(0.80, 0.785, 0.745), smoothstep(0.40, 0.75, lum)); wall *= 0.97 - 0.12 * smoothstep(0.50, 0.9, streak);
+        if (floors * M.y - y < 7.) { float drip = smoothstep(0.35, 0.80, nVal(vec2(mt.x * 3.3, mt.y * 0.12 + s * 23.))); wall *= 1. - 0.24 * drip * exp(-max(0., floors * M.y - y) / 1.6); }
+        wall *= mix(vec3(0.74, 0.72, 0.69), vec3(1.), smoothstep(0., 0.75, y + (rough - 0.5) * 0.9));
+      }
+      if (extra > 0.5) wall = blind ? gable(wall, mt, floors * M.y, s, era, fin, mw) : marks(wall, mt, floors * M.y, M.y, s, era, fin, kind, ground && gr > 0.5 && gr < 3.5, mw); /* slady.js */
+      if (spare > ${BRICKED} && extra > 0.5 && era < 3.5 && fin < 4.5 && !(ground && gr > 0.5) && cell.y < floors - 0.5) { // zamurowane okno: płytka wnęka z innego tynku albo z gołej cegły
+        float br = rect(p, c, a, dm), lip = br - rect(p, c + vec2(0., -0.045), a - vec2(0.03, 0.045), dm); wall = mix(wall, fract(rnd * 13.7) < 0.3 ? bricks(vec3(0.235, 0.135, 0.10), mt, mw, s) : wall * mix(vec3(0.86, 0.85, 0.83), vec3(1.10, 1.09, 1.07), step(0.5, fract(rnd * 29.))), br * mid * 0.85); wall *= 1. - 0.42 * lip * fine; }
+      if (extra > 0.5) { // każdy dom ma trochę inny odcień; ślady wieku widać dopiero z bliska
+        wall *= mix(vec3(1.025, 1., 0.965), vec3(0.975, 1., 1.03), fract(s * 17.7)) * (0.965 + 0.07 * fract(s * 29.3)); if (st > 0.) wall = mix(wall, vec3(0.30, 0.285, 0.26), rect(p, vec2(0., st * 0.5), vec2(a.x, st * 0.5), dm));
+        float belt = kind < 1.5 && era < 1.5 && look > 0.45 && cell.y < floors - 1.5 ? (p.y < 0.10 ? (ground ? 9. : 0.10 - p.y) : M.y + 0.10 - p.y) : 9.; wall = aged(wall, mt, p, a, y0, belt, cell, s, mw, !none && !shop && !door, fin < 0.5 || abs(fin - 4.) < 0.5, kind < 1.5 && era < 3.5);
+      }
     }
     if (mid < 0.003) { // daleko: sama średnia, bez detalu, którego i tak nie widać
       float sh = era > 4.5 && era < 5.5 ? 0.42 : 0.36; gWin = area * 0.92; gRnd = 0.5; gLit = sh * 0.50 * gWin; gLamp = vec3(1.0, 0.76, 0.50);
@@ -234,7 +235,7 @@ const COMMON = `
 
     // --- detal wokół okien ---
     float soft = max(dm.x, dm.y) + 0.012, shade = 0., dusk = 0.;
-    if (kind < 1.5) {
+    if (!pane_ && kind < 1.5) {
       if (era < 1.5) {
         if (ground) { // boniowany parter
           vec2 q = vec2(mt.x / 1.15, (y - 0.5) / 0.40); q.x += 0.5 * mod(floor(q.y), 2.); vec2 g = fract(q); float on = step(0.5, y) * fine;
@@ -266,22 +267,22 @@ const COMMON = `
       } else if (era > 4.5 && era < 5.5) wall *= 1. - 0.34 * mid * max(1. - smoothstep(0.02, 0.02 + dm.y, p.y), 1. - smoothstep(0.015, 0.015 + dm.x, M.x * 0.5 - abs(p.x)));
     }
     vec3 sill = era < 2.5 && kind < 1.5 ? light * 1.04 : vec3(0.17, 0.165, 0.16) * (fract(look * 9.) > 0.5 ? 1. : 2.6);
-    if (!none && !door && !shop) { // parapet blaszany lub kamienny, pod nim zaciek
+    if (!pane_ && !none && !door && !shop) { // parapet blaszany lub kamienny, pod nim zaciek
       float on = mid * step(0.1, S); wall *= 1. - on * (0.30 * rect(p, vec2(0., y0 - 0.13), vec2(a.x + 0.10, 0.05), dm) + (kind > 1.5 ? 0.22 : 0.12) * step(p.y, y0) * step(abs(p.x), a.x + 0.12) * exp((p.y - y0) * 1.7) * smoothstep(0.35, 0.8, streak));
       float sl = rect(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), dm); wall = mix(wall, sill, on * sl); dusk = max(dusk, eaves(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), 0.16) * step(0.1, S)); shade = max(shade, relief(p, vec2(0., y0 - 0.04), vec2(a.x + 0.10, 0.04), 0.09, soft) * (1. - sl) * step(0.1, S));
     }
     // Rury spustowe na granicach przęseł, skrzynki i kratki przy ziemi.
-    if (era < 3.5 && M.x > 1. && fin < 4.5 && cell.y < floors - 0.5) {
+    if (!pane_ && era < 3.5 && M.x > 1. && fin < 4.5 && cell.y < floors - 0.5) {
       float id = floor(vBay.x + 0.5), hp = h21(vec2(id, 11.) + s * 71.), px = (vBay.x - id) * M.x; // przy szerszym odstępie rur mniej niż przęseł
       if (hp > (yard ? 0.80 : 0.94) && !(vFace.y > 4095.5 && extra > 0.5)) { // malowana tylko tam, gdzie nie ma prawdziwej
         float r = 0.062, pipe = 1. - smoothstep(r - dm.x * 0.5, r + dm.x * 0.5, abs(px)), q = clamp(px / r, -1., 1.), joint = step(fract(y / 2.1), 0.025);
         wall *= 1. - 0.30 * mid * band(px, r, r + 0.09, dm.x); wall = mix(wall, vec3(0.30, 0.31, 0.32) * (fract(hp * 77.) > 0.5 ? 1. : 0.55) * (0.62 + 0.55 * sqrt(max(0., 1. - q * q)) - 0.22 * q + 0.3 * joint), pipe * mid); }
     }
-    if (yard && ground && colr > 0.66 && gr < 0.5 && M.x * 0.5 - 0.80 > (none ? -9. : a.x)) { // skrzynka elektryczna albo gazowa
+    if (!pane_ && yard && ground && colr > 0.66 && gr < 0.5 && M.x * 0.5 - 0.80 > (none ? -9. : a.x)) { // skrzynka elektryczna albo gazowa
       vec2 bc = vec2(M.x * 0.5 - 0.42, 1.15), bh = colr > 0.8 ? vec2(0.24, 0.32) : vec2(0.30, 0.42); float bx = rect(p, bc, bh, dm); vec3 k = colr > 0.8 ? vec3(0.42, 0.33, 0.07) : vec3(0.36, 0.37, 0.36);
       wall *= 1. - 0.35 * mid * rect(p, bc + vec2(0.03, -0.05), bh + 0.03, dm); wall = mix(wall, k * (1. - 0.35 * fine * (1. - rect(p, bc, bh - 0.025, dm))) * (1. - 0.4 * fine * rect(p, bc + vec2(0.14, 0.), vec2(0.018, 0.05), dm)), bx * mid);
     }
-    if (kind > 1.5 && kind < 2.5 && !ground && !none && fract(rnd * 71.) > 0.955) { // klimatyzator pod oknem
+    if (!pane_ && kind > 1.5 && kind < 2.5 && !ground && !none && fract(rnd * 71.) > 0.955) { // klimatyzator pod oknem
       vec2 bc = vec2(0., 0.34), q = (p - bc - vec2(-0.12, 0.)) / 0.21; float bx = rect(p, bc, vec2(0.42, 0.29), dm); wall *= 1. - 0.4 * mid * rect(p, bc + vec2(0.05, -0.07), vec2(0.45, 0.3), dm);
       wall = mix(wall, vec3(0.62, 0.62, 0.59) * mix(1., dot(q, q) < 1. ? 0.45 + 0.2 * sin(dot(q, q) * 26.) : 1., fine), bx * mid);
     }
@@ -291,8 +292,7 @@ const COMMON = `
     if (win * mid <= 0.001 && mid > 0.999) return wall;
 
     // --- szyba w głębi ościeża: promień przesuwa się o grubość muru ---
-    vec3 V = normalize(vWPos - cameraPosition); vec2 T = vec2(-vWNor.z, vWNor.x); float vn = max(-dot(V, vWNor), mix(0.12, 0.05, deep));
-    vec2 D = vec2(dot(V.xz, T), V.y) / vn * mid, sh = D * rec, q = p + sh, lp = vec2(q.x + a.x, q.y - y0) / vec2(W, y1 - y0);
+    vec2 sh = D * rec, q = p + sh, lp = vec2(q.x + a.x, q.y - y0) / vec2(W, y1 - y0);
     float inside = rect(q, c, a, dm); vec3 reveal = wall * (q.y > y1 ? 0.42 : q.y < y0 ? 1.02 : 0.70);
     float sunWall = gSun, sunRim = 0.;
     { // słońce wpada przez otwór: kreśli skośny cień na szybie, świeci na parapet i na jedno ościeże
@@ -326,8 +326,8 @@ const COMMON = `
     else {
       vec4 v = stairs ? vec4(0.) : veil(clamp(lc, 0., 1.), vec2(W, ph), rnd, office > 0.5 ? h21(vec2(floor(cell.x / 3.), cell.y) + s * 271.) : home(cell, s), office, mw, sway); clothLit = v.a; clothCol = v.rgb; /* zasłona, roleta, żaluzja albo nic: okna.js */
       pane = mix(pane, v.rgb * ${NEW_LOOK ? 'mix(0.72, 1.05, fract(rnd * 29.7))' : '0.62'}, v.a * mid);
-      if (!stairs && office < 0.5 && gr < 3.5 && fine > 0. && fract(rnd * 43.3) < 0.46) { thing = sillThings(vec2(lp.x * W, lp.y * ph), W, rnd, mw, fr); pane = mix(pane, thing.rgb, thing.a); } /* doniczki, lampy, książki na parapecie */
-      if (fract(rnd * 53.1) > 0.93 && !stairs && !ground && office < 0.5 && era < 4.5) { /* okno uchylone: szczelina u góry i klin z boku, a skrzydło odchylone do środka odbija wyższe niebo */
+      if (extra > 0.5 && !stairs && office < 0.5 && gr < 3.5 && fine > 0. && fract(rnd * 43.3) < 0.46) { thing = sillThings(vec2(lp.x * W, lp.y * ph), W, rnd, mw, fr); pane = mix(pane, thing.rgb, thing.a); } /* doniczki, lampy, książki na parapecie */
+      if (extra > 0.5 && fract(rnd * 53.1) > 0.93 && !stairs && !ground && office < 0.5 && era < 4.5) { /* okno uchylone: szczelina u góry i klin z boku, a skrzydło odchylone do środka odbija wyższe niebo */
         float xs = era < 2.5 && era > 1.5 ? W / 6. : era > 2.5 && era < 3.5 ? W * (look > 0.5 ? 0.17 : -0.17) : 0., top2 = era < 1.5 && fract(rnd * 31.) > 0.18 ? y0 + ph * 0.70 : era > 1.5 && era < 2.5 ? y0 + ph * 0.72 : y1, u = clamp((q.y - y0) / (top2 - y0), 0., 1.), in_ = step(xs, q.x) * step(q.y, top2);
         ajar = in_ * max(smoothstep(top2 - 0.10 - fr - dm.y, top2 - 0.10 - fr + dm.y, q.y), smoothstep(0.035 * u + fr + dm.x, 0.035 * u + fr - dm.x, min(q.x - xs, a.x - q.x))) * step(0.03, u) * mid; gTilt = 0.16 * in_ * (1. - ajar) * mid; }
     }
@@ -353,7 +353,7 @@ const COMMON = `
     gLamp = shop ? vec3(1., 0.84, 0.60) : gLampTone(tone, office);
     if (!shop) { // pokój za szybą: w mieszkaniu jeden na okno, w biurze jeden na trzy przęsła
       vec3 lamp = gLamp * on * (0.35 + 0.65 * fract(rnd * 17.3)) * mix(0.16 * office, 1., min(1., uNight * 1.6)); float n = office > 0.5 ? 3. : 1., ux = floor(cell.x / n), near = 1. - smoothstep(0.09, 0.22, mw); gRoom = gRoomMean(office, lamp, lp.y);
-      if (near > 0. && win * inside > 0. && !stairs) gRoom = mix(gRoom, gRoomView(vec2(q.x + M.x * (cell.x - ux * n + 0.5), q.y), vec2(M.x * n, M.y - 0.3), vec3(dot(V.xz, T), V.y, max(-dot(V, vWNor), 0.05)), office, vec2(ux, cell.y) + s * 443., lamp, mw), near);
+      if (near > 0. && win * inside > 0. && !stairs && bar < 0.98 && clothLit < 0.92 && thing.a < 0.98) gRoom = mix(gRoom, gRoomView(vec2(q.x + M.x * (cell.x - ux * n + 0.5), q.y), vec2(M.x * n, M.y - 0.3), vec3(dot(V.xz, T), V.y, max(-dot(V, vWNor), 0.05)), office, vec2(ux, cell.y) + s * 443., lamp, mw), near);
       gIn = (1. - clothLit * 0.94) * (1. - thing.a); }
     gIn *= win * inside * (1. - bar) * mid;
     if (clothLit > 0.3) gLamp *= mix(vec3(1.), clothCol / max(max(clothCol.r, clothCol.g), max(clothCol.b, 0.1)), clothLit * 0.75); /* światło przez materiał bierze jego barwę */
