@@ -83,3 +83,68 @@ Ważność: 3 = widać od razu, 2 = widać z bliska, 1 = drobiazg. Współrzędn
 | 25:40 | x ok. −105, z ok. 100 | Kilkadziesiąt rowerów w długim rzędzie przed blokiem z loggiami | ? | 2 |
 | 26:20 | pawilon przy bloku | Granatowy parkomat z żółtym pasem, niskie betonowe grzybki, ogródek pod cienkim daszkiem | ? | 1 |
 | 27:10 | przy blokach | Ciemne płyty, żywopłot z krzakami różowych róż za niskim, czarnym płotkiem; ogródek z zielonych desek; stojak reklamowy na chodniku | ? | 2 |
+
+## Świętokrzyska: narożnik przy Emilii Plater (koniec filmu 3)
+
+Źródło: i5hZqPJ1_Lg, 28:05–29:50. Miejsca przybliżone.
+
+| Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
+|---|---|---|---|---|
+| 28:05 | Emilii Plater, przy wieżowcu | Chodnik pod ciemnym, płaskim daszkiem z okrągłymi oprawami, obok tafle mrożonego szkła, ciemne płyty | ? | 1 |
+| 29:00 | ok. (−300, −360) | Niski mur oklejony starymi, podartymi plakatami i graffiti, u podstawy chwasty; rząd czarnych słupków, czerwone przejazdy rowerowe | ? | 2 |
+| 29:50 | Świętokrzyska przy parku | Drobna kostka obok asfaltowej drogi rowerowej, okrągły niebieski znak pieszy/rower, ciemny kosz z listew, słup świateł oklejony naklejkami z żółtą skrzynką przycisku | ? | 2 |
+
+## Al. Jana Pawła II i rondo ONZ
+
+Źródło: mkTYistcmHg (wrzesień 2026, słońce), 3:30–6:50. Rondo w grze: x −566…−489, z −180…−110; wejścia do metra: `GATES` w `landmarks/metro.js`. Pierwsze 3 minuty filmu to podwórza z restauracjami, których nie rozpoznałem.
+
+| Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
+|---|---|---|---|---|
+| 5:05 | wejście do metra | Szkło wyraźnie zielonkawe, stelaż z grubych rur w trójkąty, pośrodku ciemna, gruba stalowa rynna schodząca do niskiego, ciemnego zadaszenia nad schodami; okrągły znak: żółte M na czerwonym kole w żółtej obwódce, na słupku przed wejściem drugi taki sam | motyl jest, kolor szkła i rynna: ? | 3 |
+| 5:05 | przed wejściem | Czarne słupki, szare stojaki w kształcie odwróconego U, zielone i niebieskie hulajnogi, betonowy kosz | stojaki, hulajnogi i słupki są | 1 |
+| 4:00 | chodnik alei | Pas niskich, rudziejących krzewów między chodnikiem a jezdnią; szpaler młodych drzew już brązowych od dołu, liście na trawie | ? | 3 |
+| 4:32 | torowisko | Wzdłuż torów niski stalowy płotek z pionowych prętów; na słupach i przy jezdni podświetlone plakaty | ? | 2 |
+| 5:25 | przejścia | Żółty pachołek (ok. 1 m) na wysepce, czerwony przejazd rowerowy obok zebry, biały rower na asfalcie | przejazdy są, pachołek: ? | 2 |
+| 5:40 | plac przy rondzie | Duża powierzchnia z jasnoszarej, drobnej kostki betonowej | ? | 1 |
+| 3:30 | plac między wieżowcami (nierozpoznany) | Szare granitowe ławki w kształcie łagodnych łuków i kostki do siedzenia, nawierzchnia z drobnych płytek układanych w wachlarz, okrągłe stalowe kolumny | ? | 1 |
+
+## Świętokrzyska od ronda ONZ do Marszałkowskiej
+
+Źródło: mkTYistcmHg, 6:50–11:20. Ulica w grze: od (−507, −136) do Marszałkowskiej; Emilii Plater dochodzi przy (−303, −367).
+
+| Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
+|---|---|---|---|---|
+| 6:52, 7:30 | cały chodnik południowy | Od ściany: pas ciemnej kostki, szeroki pas dużych, jasnych płyt, wąski pas drobnej kostki, asfaltowa droga rowerowa, trawnik lub krzewy | ? | 3 |
+| 8:01 | przy biurowcu | Filary z beżowego, nakrapianego granitu na cokołach z czarnego, lustrzanego kamienia (do ok. 1,2 m); naprzeciw długi, niski murek do siedzenia, za nim krzewy | ? | 2 |
+| 8:34 | duże skrzyżowanie | Szare słupy sygnalizacji z wieloma znakami naraz, kamera na słupie, żółte pachołki na wysepkach | ? | 2 |
+| 9:05 | wejście do parku od Emilii Plater | Za zebrą wielkie drzewa (także bordowe), okrągły słup ogłoszeniowy, stacja rowerów miejskich z ciemnym słupkiem i rzędem rowerów | ? | 2 |
+| 9:39 | park | Niski, jasny betonowy murek z chwastami w szczelinie, za nim duży, swobodny krzew; korony częściowo rude | murki są, rude korony: mało | 2 |
+| 10:09 | plac przed Pałacem, od Świętokrzyskiej | Nawierzchnia w kratę: ciemne kwadraty z kostki i jasne pasy płyt; proste szare latarnie z małym kloszem; część drzew ruda | ? | 2 |
+| 11:16 | róg Marszałkowskiej | Czarny słup ogłoszeniowy z podświetlanym plakatem i grubym cokołem, żółte trójkąty „ustąp” i znak przejścia na sygnalizatorze | ? | 2 |
+
+## Marszałkowska, strona zachodnia: od Świętokrzyskiej do ronda Dmowskiego
+
+Źródło: mkTYistcmHg, 11:20–19:00. Chodnik po stronie placu Centralnego i muzeum, x ok. 150…270. **Tu jest wysoka trawa, o którą prosił Tadeusz.**
+
+| Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
+|---|---|---|---|---|
+| 13:00 | między chodnikiem a drogą rowerową, na północ od muzeum | Ciągły pas wysokich traw (ok. 0,8–1,2 m, jasnozielone, przewieszające się, z cienkimi kłosami), między nimi srebrne byliny; nad nimi szpaler lip o gęstych koronach; pas ma ok. 3 m | niskie krzewy i trawnik | 3 |
+| 15:32 | rabata przy przejściu, na wysokości Domów Centrum | Na pierwszym planie trawa z różowobrązowymi wiechami (ok. 1,5 m), dalej niskie srebrne kępy (lawenda lub santolina), kuliste kępy zielone, wszystko w ciemnej ściółce | ? | 3 |
+| 12:23 | pas przy jezdni | Niskie, rzadkie byliny z pojedynczymi wysokimi, suchymi kłosami; młode, smukłe drzewa co kilka metrów | ? | 2 |
+| 13:33 | przed muzeum | Po stronie jezdni niski, nierówno przycięty żywopłot (ok. 0,6 m), po drugiej luźne, wysokie krzewy i nieskoszona trawa wchodząca na płyty | ? | 2 |
+| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | ? | 3 |
+| 11:47 | wejście do metra po zachodniej stronie | Tył wejścia: dwa szklane trójkąty przy ziemi; przed nim rząd zielonych hulajnóg i niebieski drogowskaz z kilkoma tabliczkami; obok czarne ogrodzenie z graffiti | wejście jest, reszta: ? | 2 |
+| 14:02 | muzeum, narożnik | Dwa wolnostojące stalowe stojaki (ok. 2,5 m) z nazwą muzeum, latarnia z łukowato wygiętym ramieniem, pas rowerów, żebrowana ścieżka prowadząca idzie środkiem chodnika, czarny słup ogłoszeniowy | ścieżka jest po wschodniej stronie, tu: ? | 2 |
+| 14:32 | przejście | Biała szafka z bazgrołami w żywopłocie, okrągły betonowy kosz | ? | 1 |
+| 16:02 | plac przy skrzyżowaniu ze Złotą | Bardzo szeroki plac z jasnych płyt; czarne słupki z żółtą kulą co ok. 2 m wzdłuż zebry | ? | 2 |
+
+## Domy Centrum i Chmielna
+
+Źródło: mkTYistcmHg, 16:32–19:00.
+
+| Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
+|---|---|---|---|---|
+| 16:32 | wylot Złotej, x ok. 310 | Szeroka tafla jasnych płyt przechodzi bez krawężnika w lustro wody; po bokach rabaty, przy lewej ścianie ogródek; wylot zamyka rząd słupków z żółtą kulą | asfalt | 3 |
+| 17:12 | chodnik pod okapem Domów Centrum | Pod białym, gładkim okapem wiszą prostopadle czarne kasetony sklepów; czerwony portal wejścia wystaje do krawędzi okapu | ? | 2 |
+| 17:12 | przed okapem | Długa, falująca ławka: szary betonowy cokół i drewniane siedzisko z desek, wijąca się między gęstymi, kulistymi drzewami | ? | 3 |
+| 17:43 | pasaż przy Domach Centrum, widok na Rotundę | Czerwone parasole z ciemnym, drewnianym płotkiem ogródka po jednej stronie; po drugiej sklep z zielonymi skrzynkami przed wejściem, beżowe parasole i zaparkowana hulajnoga; jasne, duże płyty | ? | 2 |
