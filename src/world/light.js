@@ -86,10 +86,10 @@ export const toneBack = (contrast) => {
 };
 
 // ---------- słońce, niebo, odbicia, latarnie ----------
-// PRÓBA, domyślnie wyłączona (?cien=jasny): o złotej godzinie cień dostaje też światło rozproszone przez rozświetlone powietrze, korony i ściany. Bez niego
+// Jaśniejszy cień (dla porównania wyłącza go ?cien=ciemny): o złotej godzinie cień dostaje też światło rozproszone przez rozświetlone powietrze, korony i ściany. Bez niego
 // zostaje samo niebo, więc pnie i trawa pod drzewami są granatowe albo prawie czarne. Barwa jest w połowie drogi do szarości, bo cień ma zostać chłodniejszy
 // od słońca. W dzień to kilka procent, nocą zero. kwFillK.x = siła 0–1. Bez parametru w adresie tekst shaderów się nie zmienia.
-const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cien') === 'jasny';
+const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cien') !== 'ciemny';
 if (FILL) for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) s.uniforms.kwFillK = (light.kwFillK ??= { value: v4(1, 0, 0, 0) });
 const FILL_GLSL = FILL ? `
 uniform vec4 kwFillK;
@@ -182,6 +182,11 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
     if (t > 0.007) hi = 0.5 * (hi + kwThree(directionalShadowMap[0], a, -R * 0.9, kwUp.w, slope, 45.)); // szeroki półcień niskiego słońca
     if (hi < 0.01) return 0.;
     float mid = kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, close ? 4.5 : la); if (mid < 0.99 && hi < 0.99) mid = 1. - max(0., kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, 45.) - mid);
+    if (hi < 0.99) { // brzeg cienia dalekiego domu: bez drugiej szerokiej próby daleki dach wycinał w półcieniu ząbki
+      float lw = close ? 4.5 : la, w2 = kwThree(directionalShadowMap[0], a, R, kwUp.w, slope, lw);
+      if (t > 0.007) w2 = 0.5 * (w2 + kwThree(directionalShadowMap[0], a, -R * 0.9, kwUp.w, slope, lw));
+      mid = min(mid, w2 / hi);
+    }
     if (!close) return hi * mid;
     float w = max(3. * t, kwShade.z / kwRight.w * wide), lo = kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, lb); if (lo < 0.99) lo = 1. - max(0., kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, 4.5) - lo);
     return hi * mid * lo;
