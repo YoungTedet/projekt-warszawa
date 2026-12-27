@@ -19,7 +19,7 @@ export const TUNE = {
   flickMin: 1.7, flickRange: 2.4, // wybicie gestem: większa różnica między niedbałym a pełnym
   spinMax: 5.4, spinWind: 2.6, spinAccel: 17, windSpin: 3.0,
   catchOk: 68 * DEG, catchPerfect: 25 * DEG, catchLock: 0.16, // po chybionym łapaniu tyle s nie da się złapać ponownie
-  buffer: 0.18, coyote: 0.13, slideMin: 2.4, slideDrag: 6.2, hardLanding: 8.2, maxDrop: 6, tuck: 1.35, bonk: 1.6, // bufor klawiszy, wybicie tuż za krawędzią, powerslide, prędkość spadania, od której lądowanie jest coraz trudniejsze, największa różnica poziomów do ustania (m), prędkość głowy względem stropu, od której uderzenie kończy się glebą (m/s, bonk), wzrost skulonego
+  buffer: 0.18, coyote: 0.13, slideMin: 2.4, slideDrag: 6.2, hardLanding: 8.2, maxDrop: 6, tuck: 1.35, bonk: 2.4, // bufor klawiszy, wybicie tuż za krawędzią, powerslide, prędkość spadania, od której lądowanie jest coraz trudniejsze, największa różnica poziomów do ustania (m), prędkość głowy względem stropu, od której uderzenie kończy się glebą (m/s, bonk), wzrost skulonego
   landOk: 50 * DEG, landClean: 22 * DEG,
   manualPull: 3.4, manualGrow: 1.1, manualKick: 6.2, grabRelease: 0.12, // manual: ucieczka balansu, jej wzrost, siła W/S; grab puść najpóźniej tyle s przed ziemią
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
