@@ -122,14 +122,14 @@ export class Opadle {
   }
   // Wołane co klatkę: gracz (na desce albo pieszo) i jadące w pobliżu auta rozgarniają liście, po których przechodzą.
   ruch(me, deska, auta = [], flying = false) {
-    if (!this.amount) return; const mark = (id, x, z, y, r) => { const p = this.slad.get(id); this.slad.set(id, [x, z]); if (!p) return; const d = Math.hypot(x - p[0], z - p[1]); if (d < 0.004 || d > 3) return; this.gone(p[0], p[1], x, z, y, r); };
-    const now = worldUniforms.uTime.value, dt = Math.min(0.1, Math.max(0.004, now - (this.kiedy ?? now))); this.kiedy = now; this.dt = dt;
+    if (!this.amount) return; const now = worldUniforms.uTime.value;
+    const mark = (id, x, z, y, r) => { const p = this.slad.get(id); this.slad.set(id, [x, z, now]); if (!p) return; const d = Math.hypot(x - p[0], z - p[1]); if (d > 0.004 && d < 4) this.gone(p[0], p[1], x, z, y, r, d / Math.max(0.004, now - p[2])); };
     if (!flying) mark('ja', me.x, me.z, me.y ?? 0, deska ? 0.34 : 0.26); else this.slad.delete('ja');
-    for (const c of auta) { if (c.away || Math.abs(c.x - me.x) > 26 || Math.abs(c.z - me.z) > 26 || !(c.v > 2)) { this.slad.delete(c); continue; } mark(c, c.x, c.z, 0, 1.15); }
+    for (let i = 0, n = 0; i < auta.length && n < 2; i++) { const c = auta[(this.kolej = ((this.kolej ?? 0) + 1) % auta.length)]; if (c.away || !(c.v > 2) || Math.abs(c.x - me.x) > 26 || Math.abs(c.z - me.z) > 26) { this.slad.delete(c); continue; } n++; mark(c, c.x, c.z, 0, 1.15); } // dwa auta na klatkę, po kolei
   }
   // Liście w pasie o połowie szerokości r wzdłuż odcinka odlatują na bok, tym dalej i wyżej, im szybciej coś jedzie. Nowe miejsce zostaje na stałe.
-  gone(ax, az, bx, bz, y, r) {
-    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, v = Math.min(9, len / this.dt), now = worldUniforms.uTime.value, C = this.collision, touched = [];
+  gone(ax, az, bx, bz, y, r, speed) {
+    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, v = Math.min(9, speed), now = worldUniforms.uTime.value, C = this.collision, touched = [];
     for (const t of this.near((ax + bx) / 2, (az + bz) / 2, 13)) {
       const L = t.leaves; if (!L || t.nr !== this.nr || Math.hypot(t.x - bx, t.z - bz) > t.r * 3.8 + 3) continue;
       for (let i = 0; i < L.length; i += LEAF) {
