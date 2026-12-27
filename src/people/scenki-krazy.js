@@ -1,6 +1,9 @@
 // Chłopak „na brokuła” jako zwykły uczestnik ruchu: jedna z hulajnóg symulacji (`sim.bikes`). Jedzie drogami rowerowymi jak pozostałe,
 // ale przed ludźmi hamuje, a co jakiś czas hamuje za późno: woła, a pieszy odskakuje. Bez three.js, sprawdza to scripts/krazy-test.mjs.
 // Prędkością steruje samo `b.pace`, które symulacja i tak czyta w każdym kroku, więc traffic.js zostaje bez zmian.
+import { naSwiat } from '../data/scenki.js';
+import { pojazd } from '../traffic/rower-upadek.js';
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const KRAZY = { tempo: 5.6, bok: 0.8, luz: 1.25, lagodnie: 1.5, ostro: 2.7, widzi: 13, przerwa: [40, 85], gracz: 6 }; // m/s; połowa pasa; metry przed człowiekiem; hamowanie m/s²; zasięg; sekundy między okrzykami; gracza nie straszy bliżej
 
@@ -23,7 +26,7 @@ export class Krazenie {
   }
   // Raz na klatkę, przed ruchem symulacji. `gracz` = { x, y, z }; zwraca true w chwili, gdy ma paść okrzyk.
   krok(dt, ludzie, gracz) {
-    const b = this.b, g = this.gosc; this.krzyk = false; if (b.x > 9e5) { g.x = g.z = 1e6; return false; }
+    const b = this.b, g = this.gosc; this.krzyk = false; if (b.x > 9e5 || b.upadek) { g.x = g.z = 1e6; g.straszy = null; return false; } /* leżącego zgłasza rower-upadek.js */
     this.cd -= dt; this.t += dt; const [u, kto] = this.przed(ludzie), G = Math.hypot(gracz.x - b.x, gracz.z - b.z);
     if (this.stan === 'jedzie' && this.cd < 0 && kto && u > 3.6 && u < 6.5 && b.v > 3.6 && !b.onRoad && !kto.leap && G > KRAZY.gracz) { this.stan = 'strach'; this.t = 0; this.krzyk = true; this.ile++; }
     else if (this.stan === 'strach' && this.t > 2.4) { this.stan = 'jedzie'; const [a, z] = KRAZY.przerwa; this.cd = a + this.rand() * (z - a); }
@@ -31,3 +34,11 @@ export class Krazenie {
     g.x = b.x; g.y = 0; g.z = b.z; g.v = b.v; g.ang = b.ang; g.straszy = this.stan === 'strach' ? 'kukirin' : null; return this.krzyk;
   }
 }
+
+// Hulajnoga ze scenki 204 dla rower-upadek.js: jej tor (oś sceny, `off` = położenie w poprzek) udaje odcinek drogi rowerowej.
+export function torScenki(S) {
+  const J = S.jazda, e = { length: J.do - J.od, off: J.tor, point(s, off = 0, out = {}) { [out.x, out.z] = naSwiat(S, J.od + s, off); out.ang = S.ang; return out; } };
+  return pojazd({ id: -204, scooter: true, brokul: true, seed: 0.204, edge: e, y: S.y, v: 0, roll: 0, crank: 0, off: J.tor, s: 0 });
+}
+// Chłopak znów stoi na hulajnodze: rusza z miejsca, w którym ją podniósł. Przed okrzykiem scenka przepada i tylko odjeżdża, a po okrzyku toczy się dalej.
+export function poWywrotce(Z, b) { const P = Z.P; b.luz = false; Object.assign(P, { q: Z.J.od + b.s, p: b.off, v: 0, dp: 0, jedzie: true, koniec: false, stoi: 0, do: null }); Z.tyl = false; Z.cofa = 0; if (Z.faza !== 'okrzyk' && Z.faza !== 'po') Z.faza = 'nic'; }
