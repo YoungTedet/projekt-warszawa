@@ -28,7 +28,7 @@ Odczytane osobnym zapytaniem 24.12.2026 i wpisane ręcznie w `src/landmarks/pomn
 - Obeliski: wysokość 21 m, podziały i girlandy oszacowane ze zdjęć.
 - Rzeźba: tylko położenie z OSM. Wysokość ok. 4 m za opisami w prasie (PAP: 407 cm); twarz jest ogólną maską, a nie kopią dzieła, kierunek patrzenia zmyślony. Nie znaleziono zdjęcia rzeźby na placu; dla czerwca 2026 r. świadczy o niej tylko wpis w OSM.
 - Neon „Warszawa”: wyłączony (`SHOW_NEON` w `pomniki.js`). Widać go na „2025 Warszawa plac Centralny, 11”, a na „Defilad Square in Warsaw, 2026” (12.04.2026) już nie; OSM nadal go podaje. Krój liter, wysokość i stelaż wymyślone. Napisy na kamieniu milowym to rzędy bez treści, tablica w posadzce też.
-- Wykop: siatka głębokości 8 × 7 pól, sprzęt i kontenery ustawione orientacyjnie. Wzór parkanu to własna grafika.
+- Wykop: siatka głębokości 8 × 7 pól, sprzęt i kontenery ustawione orientacyjnie. Parkan, jego plansze i tablica informacyjna to własna grafika z wymyślonymi firmami, tak samo koparka, kontenery i szalunki (`decor/budowa.js`).
 - Wnętrze parteru muzeum, treść wystawy na stojakach, rośliny w misach i na rabatach górnego placu.
 - Rabaty górnego placu: OSM podaje żwir (`surface=gravel`), w grze jest kora w granitowym obrzeżu, bo jasny żwir zlewał się z płytami i rośliny wyglądały, jakby rosły w bruku.
 - Napis „MUZEUM”: własne proste litery, bez logo.

@@ -1,0 +1,63 @@
+# Klocki: przedmioty, które wyglądają jak zaślepki
+
+Przegląd z 27.12.2026, robiony z kodu, bez gry. Szukane były rzeczy w zasięgu ręki gracza: gładkie pudełka bez szczegółów i jednokolorowe prostokąty zamiast ekranów, tablic, drzwi i reklam.
+Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = widać dopiero z bliska. Współrzędne x, z najbliższego egzemplarza w metrach; wzór wykonania: `decor/stacja-rowerow.js`.
+
+## Poprawione
+
+| Przedmiot | Plik | x, z | Sztuk | Raziło | Co jest teraz |
+|---|---|---|---|---|---|
+| Parkan budowy teatru | `decor/budowa.js` (`parkan`) | 130, −89 | 38 paneli | 3 | plansze, tablica informacyjna, znaki BHP, listwy, lampy |
+| Zaplecze budowy: koparka, kontenery, szalunki, palety | `decor/budowa.js` (`zaplecze`) | 88, −101 | 1 koparka, 2 kontenery | 3 | pełne modele z drzwiami, oknami i napisami |
+| Słupy z planem dawnych ulic i tablica trybuny | `decor/plac-meble.js` | 193,5, −51,5 | 3 + 1 | 3 | plan, opis, „tu stoisz” |
+| Ramy plenerowej wystawy | `decor/plac-meble.js` | 91,4, −6,1 | 12 | 3 | zdjęcia z atlasu gry i podpisy |
+| Windy przy Patelni | `decor/patelnia.js`, `decor/winda.js` | 297,8, 140,3 | 3 | 3 | skrzydła, kaseta wezwań, tablica, kabina |
+| Windy i drzwi czerpni stacji Świętokrzyska | `decor/metro-centrum.js` | 428,1, 197,5 | 10 + 2 | 3 | jak wyżej; drzwi z żaluzją, klamką i tabliczką |
+| Kosze i stolik do szachów w Zagrodzie | `decor/zagroda.js` | 122,6, −248,5 | 2 + 1 | 3 | drzwiczki, worek, naklejki; szachownica z partią |
+| Automaty biletowe metra | `underground/metro-build.js` (`automat`) | 254,7, 26,5 | 8 | 3 | ekran z wyborem biletu, czytnik, kieszeń na bilet |
+
+## Do zrobienia
+
+| Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
+|---|---|---|---|---|---|
+| Toalety w przejściu: czarny prostokąt | `underground/render.js:151` | 442,7, 242,2 | 1 | 3 | dwoje drzwi z klamką, piktogramami i progiem, świetlik nad nimi |
+| Bankomat w przejściu | `underground/render.js:145` | 437,7, 228,8 | 1 | 3 | ekran, klawiatura, szczelina na kartę, zmyślony bank; wzór: `automat()` |
+| Garaż na podwórku | `world/podworka.js:50` | −353,2, −38,4 | 1 | 3 | wrota z blachy, zawiasy, kłódka, rdza, numer |
+| Stacja transformatorowa | `world/podworka.js:51` | −379,6, 81,2 | 1 | 3 | drzwi z żaluzją, tabliczka ostrzegawcza, tynk z zaciekami; można dać graffiti z atlasu |
+| Tablica ogłoszeń na podwórku | `world/podworka.js:42` | −357,2, −117 | 2 | 3 | kartki z ogłoszeniami i pinezki pod szybą |
+| Budka parkingowa | `world/podworka.js:54` | −351,1, −6,7 | 1 | 2 | okno z ramą, blat, cennik, krzesło w środku |
+| Szlaban | `world/podworka.js:49` | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, przegub, podpora, odblaski |
+| Drzwi techniczne muzeum | `decor/muzeum-sztuki.js:78` | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, klamka, tabliczka; wzór: `drzwiCzerpni()` |
+| Kosze na peronach dworca | `underground/dworzec-widok.js:118` | −57,5, 312,4 | 32 | 2 | kosz na trzy frakcje z naklejkami |
+| Kosze na peronach metra Centrum | `underground/metro-build.js:291` | 259,9, 54,7 | 6 | 2 | obręcz, worek, piktogram |
+| Kosze w przejściu | `underground/render.js:146` | 351,4, 173,9 | 8 | 2 | jak wyżej, jeden wspólny model |
+| Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | jak wyżej |
+| Ławki stacji Świętokrzyska | `underground/swieto-build.js:96` | 171,6, −389,8 | 5 | 2 | listwy siedziska, wsporniki, śruby |
+| Windy na peronach obu stacji (panele) | `underground/metro-build.js:276`, `swieto-build.js:74` | 252,3, 47,3 | wszystkie | 2 | kaseta i wyświetlacz z `decor/winda.js` |
+| Podwójne drzwi służbowe w metrze | `underground/metro-build.js:173` | 285,1, 53,7 | 6 na antresoli i kilka na peronach | 2 | klamki, tabliczki, kratka |
+| Żółte siedziska | `decor/plac-meble.js:82` | 210,1, −86,1 | 4 | 2 | faza na krawędzi, cokół, przetarcia |
+| Kandelabry placu: puste tabliczki | `decor/plac-centralny.js:202` | 98,4, −14,4 | 8 słupów po 4 | 1 | relief albo napis na płytce |
+| Totem i słupki kolejki w hali dworca | `decor/dworzec-hala.js:225` | −206,5, 326,5 | 4 + 2 rzędy | 1 | podstawa z fazą, taśma z zaczepem |
+| Portal i przychodnia na podwórku | `world/podworka.js:57` | −359,5, −148,4 | 1 + 1 | 2 | skrzydła z płycinami, domofon, szyld |
+| Piaskownica | `world/podworka.js:47` | −319,8, −130,6 | 2 | 1 | deski z fazą, siedziska, zabawki |
+| Prosty rower i stacja wynajmu | `world/street.js:164` | −439,2, 178 | 24 | 1 | rower ze szprychami i przerzutką, stojak jak w `stacja-rowerow.js` |
+
+## W plikach zajętych przez inne zadania (tylko do wiadomości)
+
+| Przedmiot | Plik | x, z | Sztuk | Razi | Propozycja |
+|---|---|---|---|---|---|
+| Kiosk | `world/furniture.js:69` | 215,1, 229,4 | 6 | 2 | sprawdzić po zmianach agenta od tekstur |
+| Paczkomat | `world/furniture.js` (`szafa`) | −146,4, 162,9 | 37 | 1 | ekran z treścią, numery skrytek |
+| Skrzynka pocztowa | `world/furniture.js` | 235,3, −99 | 12 | 1 | godziny opróżniania na tabliczce |
+| Monitor i fotele biurowe spotu | `decor/spoty.js:138` | 62,8, −424,8 | 1 + 3 | 2 | na ekranie obraz zamiast ciemnego prostokąta |
+| Kartony spotów | `decor/spoty.js:122` | −552,8, 150 | 14 | 2 | gotowy `public/modele/cardboard_box_01.glb` |
+| Walizki spotu | `decor/spoty.js:124` | −169,5, 237,1 | 5 | 2 | zaokrąglone rogi, kółka, uchwyt |
+| Sofa spotu | `decor/spoty.js:126` | −324,2, 74,7 | 2 | 2 | poduchy zamiast pudełek |
+| Ścianka sponsorska | `decor/spoty.js:134` | 452,1, 170 | 1 | 2 | parodie marek z `docs/grafiki.md` zamiast plam |
+
+W `slupki.js`, `metro-trains.js`, `underground/witryny.js`, `tarasy-dach.js`, `upuszczone.js` i `stacja-rowerow.js` nic nie wpisano: te pliki nie były czytane w całości.
+
+## Gotowe modele
+
+W `public/modele` leżą m.in. karton, beczka, skrzynki techniczne, paleta, pojemnik 240 l, bariera drogowa i worek na śmieci. Nie ma tam windy, automatu biletowego, tablic ani parkanu.
+Koparka jest w `public/modele/spoty.dat` (używa jej spot „Roboty na Marszałkowskiej”), ale ten plik wczytuje tylko `world/spoty-modele.js`. Koparka na budowie teatru powstała więc w kodzie; można ją zastąpić gotową, gdy `spoty-modele.js` będzie wolno zmieniać.
