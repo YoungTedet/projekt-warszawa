@@ -1,6 +1,8 @@
 // Oficjalny odtwarzacz YouTube (IFrame Player API). Zasady YouTube: film musi być widoczny i mieć co najmniej 200 × 200 px, nie wolno go zasłaniać ani puszczać w tle.
 // https://developers.google.com/youtube/iframe_api_reference, https://developers.google.com/youtube/terms/developer-policies
 const ADRES = 'https://www.youtube.com/iframe_api', CZEKAJ = 12000;
+// Safari puszcza film z dźwiękiem dopiero po kliknięciu w sam film; jedno kliknięcie wystarcza na całą grę.
+export const wymagaKliku = (ua = globalThis.navigator?.userAgent ?? '') => /safari/i.test(ua) && !/chrome|chromium|crios|edg|android/i.test(ua);
 let api = null;
 const wczytaj = () => (api ??= new Promise((ok, zle) => {
   if (window.YT?.Player) return ok(window.YT); const stare = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { stare?.(); ok(window.YT); };
@@ -26,7 +28,7 @@ export class YouTube {
     }));
   }
   async pokaz(id) { (await this.start()).cueVideoById(id); } // sama okładka, gdy mówi prowadzący
-  async graj(id) { const p = await this.start(); this.moja = false; if (id) p.loadVideoById(id); else p.playVideo(); }
+  async graj(id) { const p = await this.start(); if (id) p.loadVideoById(id); else p.playVideo(); }
   stop() { if (this.p?.getPlayerState?.() !== 1 && this.p?.getPlayerState?.() !== 3) return; this.moja = true; this.p.pauseVideo(); }
   set volume(v) { this.glos = Math.round(100 * Math.min(1, Math.max(0, v))); this.p?.setVolume?.(this.glos); }
   get czas() { return this.p?.getCurrentTime ? [this.p.getCurrentTime(), this.p.getDuration()] : [0, 0]; }

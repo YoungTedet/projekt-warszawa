@@ -80,7 +80,7 @@ function recipes() {
 }
 
 function mixer() {
-  const store = {}, KEY = 'warszawa3d.dzwiek', works = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, use = (s) => Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true }), full = { całość: 1, deska: 1, miasto: 1, ludzie: 1, gwar: 1, glosy: 1 }, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const store = {}, KEY = 'warszawa3d.dzwiek', works = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, use = (s) => Object.defineProperty(globalThis, 'localStorage', { value: s, configurable: true }), full = { całość: 1, deska: 1, miasto: 1, ludzie: 1, gwar: 1, glosy: 1, radio: 1 }, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   use(works); const junk = ['{', 'null', '[]', '5', '{"deska":"x","miasto":7,"ludzie":null}', '{"całość":-1}'].filter((v) => { store[KEY] = v; return !eq(volume.load(), full); }); ok('uszkodzony zapis daje 100%', !junk.length, junk.join(' '));
   store[KEY] = '{"deska":0.3,"miasto":"zło"}'; ok('dobra wartość przeżywa obok złej', eq(volume.load(), { ...full, deska: 0.3 }));
   use({ getItem() { throw new Error('zablokowane'); }, setItem() { throw new Error('zablokowane'); } }); const m = new Mixer().build(new Fake()); m.set('deska', 0.5); ok('działa bez dostępu do localStorage', m.vol.deska === 0.5); use(works);

@@ -11,6 +11,8 @@ Przełącznik „Skąd grać” w aplikacji Radio:
 
 Gra nie zawiera nagrań piosenek, tekstów ani okładek. W repozytorium są tylko tytuły, wykonawcy, długości i numery filmów. Prowadzący Mikail i Jacek są zmyśleni, a ich głosy pochodzą z ElevenLabs (`glosy/radio`), więc przed upublicznieniem repozytorium trzeba je usunąć razem z resztą `glosy/` (`docs/przed-upublicznieniem.md`). Teksty: `docs/radio-teksty.md`.
 
+W Safari trzeba raz kliknąć w film, bo przeglądarka nie puszcza dźwięku z ramki bez kliknięcia. Telefon prosi o to już podczas pierwszej zapowiedzi, a potem piosenki zmieniają się same. Sam pad nie wystarcza. W Chrome kliknięcie nie jest potrzebne (sprawdzone 27.12.2026).
+
 ## Źródła
 
 - YouTube IFrame Player API: https://developers.google.com/youtube/iframe_api_reference

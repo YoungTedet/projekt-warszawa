@@ -1,6 +1,6 @@
 // Składa telefon gracza: radio, aparat i obudowę. Wczytywany tuż po pierwszej klatce (src/main.js).
 import { Radio } from './radio.js';
-import { YouTube } from './youtube.js';
+import { YouTube, wymagaKliku } from './youtube.js';
 import { Pamiec } from '../audio/pamiec.js';
 import { Telefon } from '../ui/telefon.js';
 import { Aparat } from '../ui/aparat.js';
@@ -17,7 +17,7 @@ function odtwarzacz(sound, { koniec, blad }) {
 }
 export function zalozTelefon({ root, controls, sound, pora, miejsce }) {
   let telefon = null; const pamiec = new Pamiec(undefined, undefined, 'warszawa3d.radio.slyszane'), slyszane = { kiedy: (id) => (pamiec.at[id] ? Math.max(0, pamiec.now() - pamiec.at[id]) : Infinity), dodaj: (id) => pamiec.add(id) };
-  const radio = new Radio({ mowy: MOWY, slyszane, odtworz: (on) => odtwarzacz(sound, on), film: (on) => new YouTube(root.appendChild(document.createElement('div')), on), zmiana: () => telefon?.rysuj() });
+  const radio = new Radio({ mowy: MOWY, slyszane, klik: wymagaKliku(), odtworz: (on) => odtwarzacz(sound, on), film: (on) => new YouTube(root.appendChild(document.createElement('div')), on), zmiana: () => telefon?.rysuj() });
   const aparat = new Aparat(root, { miejsce, rodzaj: () => (telefon?.przez === 'pad' ? telefon.rodzaj : null), dzwiek: () => { if (!sound.ctx) return; const to = sound.bus.radio; sound.hit(3200, 0.035, 0.5, 2, 'bandpass', { to }); sound.hit(1700, 0.06, 0.4, 2, 'bandpass', { to, delay: 0.07 }); } });
   telefon = controls.telefon = new Telefon(root, { controls, radio, aparat, mixer: sound.mixer, pora }); radio.yt.ramka.remove(); radio.yt.ramka = telefon.film;
   const glos = () => { radio.yt.volume = sound.mixer.radio; }; sound.mixer.onApply = glos; glos(); return telefon;
