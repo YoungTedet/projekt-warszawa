@@ -1,6 +1,6 @@
 import './hud.css';
 
-const KEYS = [['W A S D', 'chodzenie'], ['mysz', 'rozglądanie się'], ['Shift', 'bieg'], ['F', 'lot i lądowanie'], ['Spacja', 'skok'], ['Spacja / Q', 'w górę / w dół w locie'], ['B', 'deskorolka'], ['N', 'pora dnia'], ['M', 'dźwięk'], ['1–8', 'szybkie przejście'], ['Enter', 'menu, grafika, sterowanie'], ['H', 'ta pomoc']];
+const KEYS = [['W A S D', 'chodzenie'], ['mysz', 'rozglądanie się'], ['Shift', 'bieg'], ['F', 'lot i lądowanie'], ['Spacja', 'skok'], ['Spacja / Q', 'w górę / w dół w locie'], ['B', 'deskorolka'], ['N', 'pora dnia'], ['M', 'dźwięk'], ['P', 'telefon: radio, aparat'], ['1–8', 'szybkie przejście'], ['Enter', 'menu, grafika, sterowanie'], ['H', 'ta pomoc']];
 
 // Warstwa HTML. Nie zna three.js ani fizyki, tylko zgłasza akcje przez podane funkcje.
 export function createHud({ places, onPlace, onTime, onFly, onGraphics, onStart }) {

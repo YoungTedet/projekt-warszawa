@@ -1,5 +1,5 @@
 import { Track } from './bank.js';
-import { SLOT } from '../people/body.js';
+import { SLOT } from '../people/rzeczy-siatka.js';
 
 // Ruch i ludzie z nagrań (files.js), zawsze podpięte pod prawdziwe obiekty z gry: tramwaje, auta, autobusy, przechodnie i walizki.
 // Wywołanie co 0,1 s z Sound.world(). Bez wczytanych nagrań klasy milczą.

@@ -1,7 +1,6 @@
 import { headOn } from './carry.js';
 import * as THREE from 'three';
-import { Solo } from '../people/human.js';
-import { person, writeLook } from '../people/wardrobe.js';
+import { Pusta } from '../people/pusta.js';
 import { rx, ry, rz, app, add, cross, euler, solve } from '../people/rig.js';
 import { FLIPS } from './tricks.js';
 import { Fall } from './fall.js';
@@ -46,12 +45,6 @@ const kneeUp = (h, f, pole, side) => {
   for (let i = 0; i < 60; i++) { const k = pole[0] * u[0] + pole[1] * u[1] + pole[2] * u[2], q = pole.map((v, j) => v - u[j] * k), n = Math.hypot(...q) || 1; if (h[1] + u[1] * x + (q[1] / n) * r > 0.07) break; pole = [pole[0], pole[1] + 0.032, pole[2] + 0.026 * side]; }
   return pole;
 };
-// Punkty styku: skrajne wierzchołki prawdziwej siatki (tylko noszone części) w 26 kierunkach dla każdej kości. Z nich wiadomo, co naprawdę dotyka ziemi.
-export function touchPoints(mesh) {
-  const { position: p, aSkin: s } = mesh.geometry.attributes, D = [], out = []; for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) D.push([x, y, z]);
-  const by = Array.from({ length: 32 }, () => D.map(() => [-Infinity, 0])); /* 0–15: wierzchołki jednej kości, 16–31: krok spodni, na styku miednicy i ud */ for (let i = 0; i < p.count; i++) { if (![0, 1, 5, 9, 17].includes(s.getW(i))) continue; const w = s.getZ(i), mix = Math.abs(w - 0.5) < 0.3, k = (w > 0.5 ? s.getY(i) : s.getX(i)) + (mix ? 16 : 0); if (mix && !(s.getX(i) === 0 && s.getY(i) >= 10)) continue; D.forEach((d, j) => { const v = d[0] * p.getX(i) + d[1] * p.getY(i) + d[2] * p.getZ(i); if (v > by[k][j][0]) by[k][j] = [v, i]; }); }
-  by.slice(0, 16).forEach((l, k) => { out[k] = [...new Set([...l, ...by[k + 16]].filter((q) => q[0] > -Infinity).map((q) => q[1]))].map((i) => { const w = s.getZ(i), up = w > 0.5; return [p.getX(i), p.getY(i), p.getZ(i), up ? s.getX(i) : s.getY(i), up ? 1 - w : w]; }); }); return out; // punkt, druga kość i jej waga, jak w shaderze
-}
 const HAND = [20, 14, 0.8]; /* dłonie: częstość wygładzenia celu, częstość i tłumienie sprężyny */ const HARD = []; for (const z of [-1, 1]) HARD.push([-0.088, -0.081, 0.205 * z], [0.088, -0.081, 0.205 * z], [0, 0.065, 0.4 * z], [-0.07, 0.062, 0.37 * z], [0.07, 0.062, 0.37 * z]); // punkty blatu i kółek, które mogą dotknąć ziemi
 const lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), blend = (A, B, t) => { if (!(t > 0)) return A; const o = {}; for (const k in A) o[k] = Array.isArray(A[k]) ? mixv(A[k], B[k], t) : lerp(A[k], B[k] ?? 0, t); return o; }, TOP = DECK + 0.018; // wierzch blatu
 const UP = new THREE.Vector3(), AT = new THREE.Vector3(), QA = new THREE.Quaternion(), m4 = (M, R) => M.set(R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1);
@@ -80,23 +73,21 @@ class Springs {
   }
 }
 
-// Wygląd gracza: ziarno i opcje dla person(), te same na desce i pieszo.
-export const SKATER = [0.42, { woman: false, age: 0.3, tall: 1, girth: 0.97, head: 1, fit: 'jeans', style: 'short', skin: '#dcab88', hair: '#3d2a1c', top: '#a8433a', cap: '#22262d', with: ['cap'], without: ['tote', 'backpack', 'cross', 'sun', 'glasses', 'phones', 'hat', 'short'] }];
 
 const unit3 = (v) => { const n = Math.hypot(...v) || 1; return v.map((q) => q / n); };
 const STRAIGHT = 0.745, SOFT = 0.032, SAG = 1; // m, m, m/s: miękki wyprost nogi przy wybiciu i tempo, w jakim puszcza
+const WSZYSTKIE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]; // kości, których siatka może dotknąć ziemi
 const CROSS = 0.34; // s: przeniesienie nogi nad deską
 // Tylna stopa w pierwszej chwili wchodzenia na deskę: gdy gracz wskakuje z wciśniętym W, odepchnięcie rusza, zanim powstanie poza wchodzenia.
 const START = { on: 0, fx: -0.29, fy: -TOP, fz: 0.12, fyaw: 0.05, pitch: 0 };
 export class Rider {
   constructor(scene) {
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.turn = new THREE.Group(); this.board = boardModel();
-    this.fig = new Solo(person(...SKATER), writeLook);
-    this.pts = touchPoints(this.fig.mesh); this.turn.add(this.fig.mesh); this.tilt.add(this.turn); this.root.add(this.tilt, this.board); this.root.visible = false; scene.add(this.root);
+    this.fig = new Pusta(); /* właściwą postać zakłada wear() */ this.pts = this.fig.touchPoints; this.turn.add(this.fig.mesh); this.tilt.add(this.turn); this.root.add(this.tilt, this.board); this.root.visible = false; scene.add(this.root);
     this.time = 0; this.sp = new Springs(); this.bend = [{}, {}]; this.last = null; this.fall = new Fall(); this.snap = { roll: 0, yaw: 0, y: 0 }; this.back = null; this.sink = 0; this.spin = 0; this.pushing = new Push(); this.step = null; this.idle = new Postoj(); this.show = null; this.lag = [0, 0]; this.onKerb = 0; this.feet = {}; this.face = 0; this.trucks = ['truckF', 'truckK'].map((n) => this.board.getObjectByName(n)); this.wheels = this.trucks.flatMap((q) => q.children.filter((o) => o.name === 'wheel')); this.rel = new THREE.Matrix4(); this.rq = new THREE.Quaternion(); this.tm = new THREE.Matrix4();
   }
-  // Inny wygląd (wyglad.js): fig = { mesh, data, pose(), touchPoints?, update?(dt) } na tym samym szkielecie.
-  wear(fig) { const old = this.fig.mesh; fig.data.set(this.fig.data); fig.mesh.visible = old.visible; fig.mesh.layers.mask = old.layers.mask; this.turn.remove(old); this.turn.add(fig.mesh); this.fig = fig; this.pts = fig.touchPoints ?? touchPoints(fig.mesh); }
+  // Postać z miasto.js (`gracz`): fig = { mesh, data, pose(), touchPoints, update?(dt) } na tym samym szkielecie. Skrajne punkty siatki mówią, co przy glebie dotyka ziemi.
+  wear(fig) { const old = this.fig.mesh; fig.data.set(this.fig.data); fig.mesh.visible = old.visible; fig.mesh.layers.mask = old.layers.mask; this.turn.remove(old); this.turn.add(fig.mesh); this.fig = fig; this.pts = fig.touchPoints; }
   update(s, dt) { this.hold = null; this.move(s, dt); const h = (s.grabbing && s.state === 'air') || this.show?.reach > 0.95 ? this.hold : null, g = (this.fig.grip ??= [0, 0]); g[0] = h?.L ? 1 : 0; g[1] = h?.R ? 1 : 0; /* palce zaciskają się tylko na desce */ if (s.state !== 'off') this.fig.update?.(dt); }
   move(s, dt) {
     if (s.state === 'off') { this.park(s.loose, null, dt); return; }
@@ -326,10 +317,15 @@ export class Rider {
     const o = this.from, u = (o.u = Math.min(1, o.u + dt / CROSS)), e = ease(u), g = 1 - o.on, up = 0.15 * Math.sin(Math.PI * u) ** 1.2, k = 1 - g * (1 - e);
     return { on: deck * o.on, fx: lerp(o.fx, x, k), fy: lerp(o.fy, y, k) + up * g, fz: lerp(o.fz, z, k), fyaw: lerp(o.fyaw, yaw, k), pitch: lerp(0, pitch, k) + 0.3 * up * g / 0.15 };
   }
+  // Wysokość ziemi (krawężnika) nad poziomem jazdy pod punktem w układzie postaci.
+  podloze(s) { const ct = Math.cos(s.dir + this.turn.rotation.y), st = Math.sin(s.dir + this.turn.rotation.y); return (x, z) => clamp(s.ground(s.x + x * ct + z * st, s.z - x * st + z * ct, s.y, 0.16) - s.y, 0, 0.16); }
+  // Wysokość najniższego punktu siatki przy podanych kościach nad podłożem; ujemna = ubranie jest w ziemi.
+  nadZiemia(s, bones, gnd = this.podloze(s)) {
+    const D = this.fig.data; let m = 9, X = 0, Z = 0; for (const k of bones) { const o = k * 12; for (const [x, y, z, k2, w] of this.pts[k]) { const u = k2 * 12, on = (r) => (1 - w) * (D[o + r] * x + D[o + r + 1] * y + D[o + r + 2] * z + D[o + r + 3]) + (w ? w * (D[u + r] * x + D[u + r + 1] * y + D[u + r + 2] * z + D[u + r + 3]) : 0), h = on(4); if (h < m) { m = h; X = on(0); Z = on(8); } } } return m - gnd(X, Z);
+  }
   // Styk z podłożem przy glebie: tułów nie schodzi pod ziemię, a gdy ma na niej leżeć (P.roll), naprawdę jej dotyka; dłonie kładą się płasko, stopy stają na ziemi lub krawężniku.
   settle(s, dt, pose, P) {
-    const D = this.fig.data, ct = Math.cos(s.dir + this.turn.rotation.y), st = Math.sin(s.dir + this.turn.rotation.y), gnd = (x, z) => clamp(s.ground(s.x + x * ct + z * st, s.z - x * st + z * ct, s.y, 0.16) - s.y, 0, 0.16);
-    const low = (bones) => { let m = 9, X = 0, Z = 0; for (const k of bones) { const o = k * 12; for (const [x, y, z, k2, w] of this.pts[k]) { const u = k2 * 12, on = (r) => (1 - w) * (D[o + r] * x + D[o + r + 1] * y + D[o + r + 2] * z + D[o + r + 3]) + (w ? w * (D[u + r] * x + D[u + r + 1] * y + D[u + r + 2] * z + D[u + r + 3]) : 0), h = on(4); if (h < m) { m = h; X = on(0); Z = on(8); } } } return m - gnd(X, Z); }; // wysokość najniższego punktu nad podłożem
+    const D = this.fig.data, gnd = this.podloze(s), low = (bones) => this.nadZiemia(s, bones, gnd);
     // Gleba zaczyna się od kolan zgiętych w tę samą stronę co klatkę wcześniej, potem przechodzą do swojej pozy.
     this.bent ??= [10, 11].map((k, i) => { const z = i ? 0.088 : -0.088, at = (b, y) => [0, 4, 8].map((o) => D[b * 12 + o + 1] * y + D[b * 12 + o + 2] * z + D[b * 12 + o + 3]), h = at(k, 0.92), n = at(k + 2, 0.495), f = at(k + 4, 0.085), l = f.map((v, j) => v - h[j]), g = l.reduce((a, v, j) => a + v * (n[j] - h[j]), 0) / (l.reduce((a, v) => a + v * v, 0) || 1), d = n.map((v, j) => v - h[j] - l[j] * g), m = Math.hypot(...d); return m > 0.02 ? d.map((v) => v / m) : null; });
     { const u = ease(clamp(s.bailT / 0.22)); if (u < 1) [pose.footL, pose.footR].forEach((f, i) => { if (this.bent[i] && f.pole) f.pole = mixv(this.bent[i], unit3(f.pole), u); }); }
@@ -345,11 +341,11 @@ export class Rider {
       if (k > 0.01) { const f = el * 12, dx = -D[f + 1], dz = -D[f + 9], l = Math.hypot(dx, dz) || 1, X = l > 0.15 ? [dx / l, 0, dz / l] : [0.8, 0, 0.6 * sd], Y = [-X[0], 0, -X[2]], Z = [0, sd, 0], Q = QA.setFromRotationMatrix(m4(this.tm, [[Y[1] * Z[2] - Y[2] * Z[1], Y[2] * Z[0] - Y[0] * Z[2], Y[0] * Z[1] - Y[1] * Z[0]], Y, Z])), now = QI.clone().setFromRotationMatrix(m4(this.tm, [[D[o], D[o + 4], D[o + 8]], [D[o + 1], D[o + 5], D[o + 9]], [D[o + 2], D[o + 6], D[o + 10]]])), M = this.tm.makeRotationFromQuaternion(now.slerp(Q, k)).elements; arm.handM = [[M[0], M[1], M[2]], [M[4], M[5], M[6]], [M[8], M[9], M[10]]]; }
     }
     for (let i = 0; i < 4; i++) { solve(pose, D); let more = false; for (const [arm, w, el] of [[pose.armL, 8, 6], [pose.armR, 9, 7]]) { const m = Math.min(low([w]), low([el])); if (m < -0.004) { more = true; const x = arm.to[0] - pose.jC[0], z = arm.to[2] - pose.jC[2], l = Math.hypot(x, z) || 1; arm.to = [arm.to[0] - (x / l) * m * 0.35, arm.to[1] - m, arm.to[2] - (z / l) * m * 0.35]; } } if (!more) break; } // po podniesieniu nadgarstka ręka układa się na nowo, więc sprawdzamy ponownie
-    this.fig.pose(pose);
+    this.fig.pose(pose); { const m = low(WSZYSTKIE); if (m < -0.02) { for (let k = 0; k < 16; k++) D[k * 12 + 7] -= m + 0.02; this.fig.write?.(); } } // rękaw albo bark kurtki głębiej niż 2 cm: całe ciało wyżej
   }
 
   // Poza widoczna na ekranie jako początek bezwładnego upadku: 16 macierzy względem miejsca jazdy.
-  cialo(s) { this.root.updateMatrixWorld(true); return poza(this.fig.data, this.fig.mesh.matrixWorld.elements, s); }
+  cialo(s) { this.root.updateMatrixWorld(true); return { ...poza(this.fig.data, this.fig.mesh.matrixWorld.elements, s), ubranie: this.fig.ubranie }; }
   // Gleba: postać obraca się w stronę jazdy i gra klatki z fall.js, deska leci osobno (s.loose), a na końcu obie znów się spotykają.
   updateFall(s, dt) {
     const t = s.bailT, B = s.loose, rag = s.fall.rag, P = rag ? null : this.fall.pose(s, dt), S = this.sp, b = this.board, q = (k, v, w, z) => S.go(k, v, w, z, dt);
@@ -362,7 +358,10 @@ export class Rider {
     this.wheel(null, dt);
     this.loose = { x: b.position.x, y: b.position.y - DECK + 0.035, z: b.position.z, yaw: b.rotation.y, roll, turn };
     this.root.rotation.x = 0; this.tilt.rotation.set(0, 0, 0); this.turn.rotation.y = turn;
-    if (rag) { rag.kosci(this.fig.data, 0, { x: s.x, y: s.y, z: s.z, ang: -(s.dir + turn) }); this.fig.write(); return; } // bezwładne ciało: kości wprost z upadek.js
+    if (rag) { // bezwładne ciało: kości wprost z upadek.js, podniesione o tyle, o ile siatka ubrania weszłaby w ziemię
+      const D = this.fig.data, at = { x: s.x, y: s.y, z: s.z, ang: -(s.dir + turn) }; rag.kosci(D, 0, at); const m = this.nadZiemia(s, WSZYSTKIE) + 0.02, up = this.unies = m < 0 ? Math.max(-m, (this.unies ?? 0) - dt * 0.25) : Math.max(0, (this.unies ?? 0) - dt * 0.25);
+      if (up) for (let k = 0; k < 16; k++) D[k * 12 + 7] += up; this.fig.write(); return;
+    } this.unies = 0;
     if (P.body) { // cały korpus obraca się swobodnie (bark, bok, siad): głowa względem klatki, kolana i łokcie zgodnie z miednicą
       const st = S.x, go = P.o, w = this.fall.kind === 'bark' ? 46 : 24; if (!st.hed) { st.hed = st.hea ? headOn(this.fig.data) : [0, 0, 0]; /* głowa rusza dokładnie stamtąd, gdzie była */ S.v.hed = [0, 0, 0]; }
       if (st.pel && Math.abs(go[1] - st.pel[1]) > Math.PI) st.pel[1] += Math.round((go[1] - st.pel[1]) / (2 * Math.PI)) * 2 * Math.PI; // pełny obrót przez bark liczymy od nowa

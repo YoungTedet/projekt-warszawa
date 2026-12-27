@@ -5,7 +5,7 @@ import { CLIPS, rowOf } from './human.js';
 import { jest } from './nagrania.js';
 import { stride, gaze } from './crowd.js';
 import { person } from './wardrobe.js';
-import { SLOT } from './body.js';
+import { SLOT } from './rzeczy-siatka.js';
 import { laptopNaStole, puszka } from './rzeczy.js';
 
 const NEAR = 175, FAR = 215, /* dalej niż 160 m z widac(): kto idzie prosto na scenkę, zastaje ją na miejscu */ STOLIK = 8, BLAT = 0.755, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (k) => k * k * (3 - 2 * k), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -84,7 +84,7 @@ export class Typy {
   }
   // „Chodźmy bliżej”: przeciska się przez słuchaczy bokiem z przepraszającym gestem, staje za bardzo wysokim i próbuje coś zobaczyć, w końcu wraca.
   ziomekStart(s) {
-    const P = s.P, W = P.wysoki; if (!s.osoby) { const a = this.pool.add(AKTOR(P.seed)), w = this.pool.add(AKTOR(0.77)), wysoki = person(0.77, { typ: 9, kto: 'wysoki', age: 0.36, woman: false, without: [...BEZ, 'hat'] }); wysoki.tall = 1.125; /* 198 cm */ this.pool.dress(a, person(P.seed, { typ: 9, age: 0.34, woman: false, style: 'bald', without: [...BEZ, 'cap', 'hat'] })); this.pool.dress(w, wysoki); s.osoby = [a, w]; s.a = a; }
+    const P = s.P, W = P.wysoki; if (!s.osoby) { const a = this.pool.add(AKTOR(P.seed)), w = this.pool.add(AKTOR(0.77)), wysoki = person(0.77, { typ: 9, kto: 'wysoki', age: 0.36, woman: false, without: [...BEZ, 'hat'] }); wysoki.miara = [1.125, 1.125]; /* 198 cm */ this.pool.dress(a, person(P.seed, { typ: 9, age: 0.34, woman: false, style: 'bald', without: [...BEZ, 'cap', 'hat'] })); this.pool.dress(w, wysoki); s.osoby = [a, w]; s.a = a; }
     const [a, w] = s.osoby; Object.assign(w, { live: true, x: W.x, z: W.z, px: W.x, pz: W.z, y: P.y, ang: P.ang, rest: 'crossed', clip: 'walkM', k: 1, przed: null }); [a.x, a.z] = P.droga[0]; Object.assign(a, { live: true, px: a.x, pz: a.z, y: P.y, ang: Math.atan2(P.droga[1][1] - a.z, P.droga[1][0] - a.x), rest: 'idle', clip: 'pSqz', pace: 1, gait: 2, speed: 0, v: 0, bok: 0, k: 1, przed: null }); Object.assign(s, { live: true, krok: 0, t: 0, trasa: P.droga.slice(1) });
   }
   ziomek(s, dt, t) {
@@ -100,7 +100,7 @@ export class Typy {
       s.naStole = true; a.x = q.x; a.z = q.z; a.ang = q.ang; if (!s.ep && s.t > s.lyk && a.k >= 1) s.ep = { t: 0 }; // łyk matchy co kilkanaście sekund
       if (s.ep) { const E = CLIPS.pTabSip; s.ep.t += dt / E.dur; const u = s.ep.t, w = Math.min(ease(clamp((u * E.dur) / 0.4)), ease(clamp(((1 - u) * E.dur) / 0.4))); a.rowA = rowOf(a.rest, t / CLIPS[a.rest].dur + a.shift); a.rowB = E.row + 0.5 + clamp(u) * E.n; a.mix = w; s.wDloni = u > 0.24 && u < 0.78; if (u >= 1) { s.ep = null; s.lyk = s.t + 12 + 14 * Math.random(); } }
       else { this.petla(a, s.t < s.czas && Math.sin(t * 0.13 + a.shift) > 0.75 ? 'pTabThink' : 'pTab', dt, t); if (s.t > s.czas && a.k >= 1 && a.rest === 'pTab') { s.stan = 'wstaje'; s.t = 0; } }
-      a.clip = s.wDloni ? 'pTabSip' : 'pLapW'; /* układ palców, postacie.js */ this.pool.trzyma(a, SLOT.can, s.wDloni); gaze(a, 0, 0, dt, 0.2); return;
+      a.clip = s.wDloni ? 'pTabSip' : 'pLapW'; /* układ palców, palce.js */ this.pool.trzyma(a, SLOT.can, s.wDloni); gaze(a, 0, 0, dt, 0.2); return;
     }
     if (s.stan === 'wstaje' || s.stan === 'siada') { // najpierw obrót na krześle, potem wstawanie; siadanie odwrotnie
       const D = S.dur * 1.2, T = 1 + D, w = s.stan === 'wstaje', u = clamp(w ? 1 - s.t / T : s.t / T), k = clamp((u * T) / D), r = ease(clamp(u * T - D)); a.ang = q.bok + wrap(q.ang - q.bok) * r; s.naStole = w ? s.t < 0.35 : u > 0.9; this.pool.trzyma(a, SLOT.lapclosed, !s.naStole);

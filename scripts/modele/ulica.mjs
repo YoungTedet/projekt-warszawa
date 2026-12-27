@@ -18,10 +18,10 @@ function load(id) {
 }
 const seats = load('modular_street_seating'), set = load('outdoor_table_chair_set_01'), pick = (l, n) => { const m = l.find((q) => q.name.endsWith(n)); if (!m) throw new Error(n); return { ...m, g: m.g.clone() }; };
 const centre = (m, y = 0) => { m.g.computeBoundingBox(); const c = m.g.boundingBox.getCenter(new THREE.Vector3()); m.g.translate(-c.x, y - m.g.boundingBox.min.y, -c.z); return m; };
-// Krzesło: własne osie z węzłem, przód do +z; prostujemy je, bo w pliku stoi lekko skręcone. Siedzisko ma w grze 46 cm.
+// Krzesło: własne osie z węzłem, przód do −z; prostujemy je, bo w pliku stoi lekko skręcone. Siedzisko ma w grze 46 cm.
 function chair() { const m = pick(set, 'chair_01'); const P = m.g.attributes.position; let sx = 0, sz = 0, a = 0, best = 1e9; for (let t = -0.5; t <= 0.5; t += 0.01) { m.g.computeBoundingBox(); const g = m.g.clone().rotateY(t); g.computeBoundingBox(); const w = g.boundingBox.max.x - g.boundingBox.min.x; if (w < best) { best = w; a = t; } } m.g.rotateY(a); centre(m); m.g.scale(1.17, 1.17, 1.17); m.g.computeBoundingBox(); console.log('krzesło: skręt', a.toFixed(2), 'szer.', (best * 1.17).toFixed(2), 'głęb.', (m.g.boundingBox.max.z * 2).toFixed(2)); return m; }
 const table = centre(pick(set, '_table')), C = chair();
-const cafe = [table, ...[0, 1, 2, 3].map((k) => ({ ...C, g: C.g.clone().rotateY(-Math.PI / 2).translate(0.79, 0, 0).rotateY((k * Math.PI) / 2 + Math.PI / 4) }))];
+const cafe = [table, ...[0, 1, 2, 3].map((k) => ({ ...C, g: C.g.clone().rotateY(Math.PI / 2).translate(0.79, 0, 0).rotateY((k * Math.PI) / 2 + Math.PI / 4) }))];
 // Ławka: 1 m wzdłuż x, gra rozciąga ją do długości (zwykle 2 m), więc nogi są tu o połowę węższe. Oparcie po stronie −z.
 const L = 1 / 1.84, seat = () => { const m = pick(seats, '_bench'); m.g.translate(0, 0.452, 0).scale(L, 1, 0.85); return m; }, leg = (x) => { const m = pick(seats, 'legs_double'); m.g.scale(0.5, 0.965, 0.85).translate(x, 0, 0); return m; };
 const back = () => { const m = pick(seats, 'seat_back'); m.g.applyQuaternion(m.q); m.g.computeBoundingBox(); const b = m.g.boundingBox; m.g.translate(-(b.min.x + b.max.x) / 2, 0.44, 0).scale(0.94 / (b.max.x - b.min.x), 1, 0.85); return m; }, arm = (n, x) => { const m = pick(seats, n); m.g.scale(0.5, 1, 0.85).translate(x, 0.45, 0); return m; };

@@ -1,0 +1,5 @@
+// Wymiary pięciu rowerów z obsady dla pozy jeźdźca i dla rysowania: public/miasto/rowery.dat → src/people/rowery-dane.js.  node scripts/rowery-dane.mjs
+import { writeFileSync } from 'node:fs'; import { plik } from './osoba.mjs'; import { OSOBY } from '../src/people/obsada-spis.js';
+const { info } = plik('rowery.dat'), r = (v) => +v.toFixed(4), skala = (id) => OSOBY.find((o) => o.id === id)?.skala ?? 1;
+const l = info.rowery.map((b) => ({ id: b.osoba, rodzaj: b.rodzaj, skala: skala(b.osoba), siodlo: b.siodelko.slice(0, 2), chwyt: b.chwyty.prawy, korba: b.korba.slice(0, 2), ramie: r((b.pedaly.prawy[1] - b.pedaly.lewy[1]) / 2), pedal: Math.abs(b.pedaly.prawy[2]), tyl: b.kola.tyl.slice(0, 2), przod: b.kola.przod.slice(0, 2), kolo: b.kola.promien }));
+writeFileSync(new URL('../src/people/rowery-dane.js', import.meta.url), `// Plik generowany: node scripts/rowery-dane.mjs. Rowery właścicieli z obsady, metry, x przód, y góra: siodełko, chwyt kierownicy, oś korby i kół, długość ramienia korby, odległość pedału od środka.\nexport const ROWERY = [\n${l.map((b) => `  ${JSON.stringify(b)},`).join('\n')}\n];\n`); console.log(l.length, 'rowerów');

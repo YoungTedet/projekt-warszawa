@@ -1,6 +1,7 @@
 import { wczytajWstawanie } from './people/upadek.js';
 import { loadReady } from './world/gotowe.js';
 import * as THREE from 'three';
+import { GRACZ } from './people/obsada.js';
 import { nagrania } from './people/human.js';
 import { wczytajPalce } from './people/palce.js';
 import { loadCity } from './data/load.js';
@@ -113,7 +114,7 @@ function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
 
 // Widok z adresu: ?x=&z=&y=&yaw=&pitch=&pora=day|golden|night. Przydaje się do zrzutów i zgłaszania błędów.
 const q = new URLSearchParams(location.search), qn = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
-const loki = q.get('skater') === 'stary' ? null : import('./skate/wyglad.js').then((m) => m.wyglad('loki')); loki?.catch(() => {}); // plik skatera pobiera się od razu, zanim powstanie pierwsza klatka
+const loki = import('./people/miasto.js').then((m) => m.gracz(GRACZ, renderer)); loki.catch(() => {}); // postać gracza pobiera się od razu, zanim powstanie pierwsza klatka
 stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem(stride)]);
 skate.menu.extend('Ustawienia', () => sound.settings()); // suwaki głośności: src/audio/mixer.js
 let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (captions ? captions.items() : [])); // głosy: docs/glosy.md
@@ -128,6 +129,7 @@ addEventListener('resize', resize); resize();
 world.sortFrom(mover.x, mover.z);
 world.step(6);
 
+let telefon = null; // radio i aparat: src/radio/start.js
 let last = performance.now(), streets, minimap, traffic, far, n = 0, seen = [0, 0], settled = false; // settled: miasto wczytane, więc czas klatki coś mówi o jakości
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
@@ -146,7 +148,7 @@ function frame(now) {
     skate.walk(dt, mover, body.legs); for (const f of [body.full, body.bare]) { const held = skate.carry.grip > 0.5; if (f.grip) f.grip[1] = held ? 1 : 0; else if (held && f.mesh.iFx.array[0] !== 8) { f.mesh.iFx.array[0] = 8; f.mesh.iFx.needsUpdate = true; } } // prawa dłoń zaciśnięta na desce
   }
   woda.deska(skate.skater, dt, skate.active); if (!skate.active && stride.hit && !mover.flying && Math.abs(mover.y) < 0.06) woda.krok(mover.x, mover.z, stride.hit); if (traffic) woda.auta(traffic.sim.cars, mover); woda.update();
-  const turned = aim(camera); // co jest w kadrze: pule kafli, aut i dalekich drzew
+  telefon?.aparat.kadr(dt, camera, graphics.get('fov')); const turned = aim(camera); // co jest w kadrze: pule kafli, aut i dalekich drzew
   if (traffic) {
     const board = skate.active, me = board ? skate.skater : mover;
     traffic.update(dt, { x: me.x, z: me.z, y: me.y, v: board ? me.v : 0, board, loose: board ? (me.state === 'bail' ? me.loose : null) : skate.parked }); // loose: deska tocząca się bez jeźdźca
@@ -166,7 +168,7 @@ function frame(now) {
   sky.update(mover.x, mover.y, mover.z);
   if (far && n % 10 === 0) far.update(mover.x, mover.y, mover.z);
   captions?.frame(dt, camera);
-  world.draw(() => post.render());
+  world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now); }
   if (settled && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
   if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
   if (streets && n % 10 === 0) { hud.setStreet(underground.name(mover.x, mover.y, mover.z) ?? streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
@@ -176,10 +178,11 @@ function frame(now) {
 frame(last);
 if (mover.y < -0.6) world.open(world.decorate(mover.x > -40 ? 'wschod' : 'zachod').then(() => underground.build())); // start pod ziemią: obraz dopiero z posadzką i ścianami
 const stats = { interactive: performance.now(), complete: 0 };
+import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({ root: hud.root, controls, sound, pora: () => sky.current.id, miejsce: () => streets?.at(mover.x, mover.z) || 'Warszawa' }); const zamknij = telefon.aparat.zamknij.bind(telefon.aparat); telefon.aparat.zamknij = () => { zamknij(); view(); }; if (import.meta.env.DEV) window.__app.telefon = telefon; }).catch((e) => console.warn('Telefon:', e.message));
 renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
 // Właściwy skater wchodzi do gry, gdy tylko karta jest gotowa, obok wczytywania miasta. Postać zastępcza pokazuje się dopiero, gdy nie zdąży w 4 s od pierwszej klatki albo gdy pliku nie ma.
-if (loki) { skate.rider.turn.visible = false; setTimeout(() => { skate.rider.turn.visible = true; }, 4000); }
-if (loki) loki.then(async () => { const [f, { Porcje, wgrajSiatke }, { compile }] = await Promise.all([loki, import('./world/porcje.js'), import('./world/shaders.js')]), cel = post.enabled ? post.main : null, porcje = new Porcje(renderer); for (const u of Object.values(f.uniforms)) if (u.value?.isTexture) { renderer.initTexture(u.value); await porcje.krok(Infinity); } await wgrajSiatke(renderer, f.mesh.geometry, porcje); await compile(renderer, [f.mesh], camera, scene, cel); await world.prime(renderer, camera, cel, 4, [f.mesh]); skate.rider.wear(f); body.wear(f.blizniak(), f.blizniak()); skate.rider.turn.visible = true; performance.mark('skater'); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => { skate.rider.turn.visible = true; console.warn('Wygląd skatera:', e.message); });
+skate.rider.turn.visible = false; // postaci nie widać, dopóki się nie wczyta
+loki.then(async () => { const [f, { Porcje, wgrajSiatke }, { compile }] = await Promise.all([loki, import('./world/porcje.js'), import('./world/shaders.js')]), cel = post.enabled ? post.main : null, porcje = new Porcje(renderer); await wgrajSiatke(renderer, f.mesh.geometry, porcje); await compile(renderer, [f.mesh], camera, scene, cel); await world.prime(renderer, camera, cel, 4, [f.mesh]); skate.rider.wear(f); body.wear(f.blizniak(), f.blizniak()); skate.rider.turn.visible = true; performance.mark('skater'); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => console.warn('Postać gracza:', e.message));
 world.stream().then(async () => {
   const rest = () => new Promise((r) => setTimeout(r, 0)); // oddaje wątek między krokami, bo gracz może już chodzić
   streets = new StreetIndex(city); await rest();
@@ -189,6 +192,8 @@ world.stream().then(async () => {
   traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = traffic.sim.walkers; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
   underground.keep(traffic.crowd.pool.sets); await underground.build(rest);
+  // Mieszkańcy (238 osób) wczytują się porcjami od razu po ruchu ulicznym; do tego czasu ulice są puste, bo dawnych postaci już nie ma.
+  import('./people/miasto.js').then(({ Miasto }) => new Miasto(traffic.crowd.pool).load({ renderer, camera, target: post.enabled ? post.main : null, world })).then((n) => { traffic.crowd.pool.miasto = parts.ludzie = n; n.blisko = !!graphics.get('skin'); stats.ludzie = performance.now(); skate.menu.extend('Ustawienia', () => [n.credits]); if (import.meta.env.DEV) window.__app.ludzie = n; }).catch((e) => console.warn('Mieszkańcy:', e.message));
   // Głosy dochodzą po starcie; bez nagrań (bare) rozmowy idą na samych dymkach. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.
   const trial = import.meta.env.DEV && new URLSearchParams(location.search).get('glosy') === 'proba';
   (trial ? import('./audio/proba.js') : import('./audio/pliki.js')).then(async ({ URLS, get }) => {
@@ -199,6 +204,6 @@ world.stream().then(async () => {
   const joined = world.decorate().then(() => world.joinGround());
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
   loadReady().then((ok) => ok && sky.refresh()); // meble uliczne z gotowych modeli
-  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); wczytajPalce(); wczytajWstawanie(); if (q.get('jedenastka') !== 'nie') import('./people/jedenastka/index.js').then((m) => m.wlaczJedenastke(traffic.crowd, traffic.riders, { renderer, camera, target: post.enabled ? post.main : null, ultra: () => graphics.get('detail') > 1.2 })).then((j) => { parts.jedenastka = j; if (import.meta.env.DEV) window.__app.jedenastka = j; }).catch((e) => console.warn('Jedenastka:', e.message)); if (q.get('postacie') !== 'stare') import('./people/postacie.js').then((m) => m.wlacz(traffic.crowd, traffic.idlers, renderer, camera, post.enabled ? post.main : null, q.get('postacie') !== 'patelnia', world)).then((n) => { parts.postacie = n; n.setka?.ultra(!!graphics.get('skin')); skate.menu.extend('Ustawienia', () => [n.credits]); if (import.meta.env.DEV) window.__app.postacie = n; }).catch((e) => console.warn('Nowe postacie:', e.message)); });
+  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); wczytajPalce(); wczytajWstawanie(); });
 });
 if (import.meta.env.DEV) window.__app = { woda, stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };

@@ -14,7 +14,7 @@ export const OPTIONS = [
   { id: 'bloom', group: 'Światło', label: 'Poświata', sub: 'Rozjaśnia okolice lamp, okien i słońca.', cost: 'średni', v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'shafts', group: 'Światło', label: 'Smugi światła', sub: 'Promienie słońca między budynkami i drzewami, gdy patrzysz w stronę słońca.', cost: 'mały', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'tex', group: 'Szczegóły', label: 'Tekstury', sub: 'Zdjęciowe faktury nawierzchni, ścian i kory oraz ich wypukłość.', cost: 'mały', v: [0, 1, 2], name: ['proste wzory', 'płaskie', 'pełne'] },
-  { id: 'skin', group: 'Szczegóły', label: 'Tekstury ludzi', sub: 'Ostrzejsza skóra i tkaniny z widocznym splotem u części przechodniów. Pobiera ok. 10 MB.', cost: 'mały', v: [0, 1], name: ['zwykłe', 'dokładne'] },
+  { id: 'skin', group: 'Szczegóły', label: 'Ludzie z bliska', sub: 'Dokładne sylwetki, twarze i ubrania osób, do których podchodzisz. Każda pobiera ok. 0,1 MB.', cost: 'mały', v: [0, 1], name: ['zwykli', 'dokładni'] },
   { id: 'grass', group: 'Szczegóły', label: 'Trawa', sub: 'Gęstość kępek na trawnikach wokół Ciebie.', cost: 'mały', v: [0, 0.5, 1, 1.5], name: ['wyłączona', 'rzadka', 'gęsta', 'bardzo gęsta'] },
   { id: 'trees', group: 'Szczegóły', label: 'Drzewa', sub: 'Jak daleko drzewa mają pełne korony.', cost: 'mały', v: [0, 1, 2], name: ['proste', 'średnie', 'pełne'] },
   { id: 'detail', group: 'Szczegóły', label: 'Zasięg szczegółów', sub: 'Z jakiej odległości widać balkony, szyldy, ławki i dokładne auta. Od tego zależy też dokładność modeli szybkich aut.', cost: 'średni', v: [0.5, 0.75, 1, 1.4], name: ['mały', 'średni', 'duży', 'bardzo duży'] },

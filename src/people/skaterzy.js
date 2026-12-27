@@ -44,9 +44,9 @@ export class Skaterzy {
     this.miejsca = Object.entries(ramy(city)).filter(([, R]) => R).map(([id, R]) => ({ id, R, x: R.x, z: R.z, plan: PLAN[id], live: false }));
     this.pool.hooks.push((dt, t, C) => this.krok(dt, t, C)); if (new URLSearchParams(globalThis.location?.search ?? '').has('skaterzy')) for (const m of this.miejsca) console.info(`skaterzy ${m.id}: ?x=${m.x.toFixed(1)}&z=${m.z.toFixed(1)}`);
   }
-  // Osoba powstaje raz, gdy gracz pierwszy raz się zbliży. Model podstawia people.nowe.worn() po `P.skater`.
+  // Osoba powstaje raz, gdy gracz pierwszy raz się zbliży. Postać ma na stałe z listy STALI w obsada.js.
   osoba(nr) {
-    let a = this.osoby.get(nr); if (a) return a; const S = SKATERZY.find((s) => s.nr === nr), P = person(S.ziarno, S.opt), { bluza, ...L } = S.popraw; P.tall = clamp(P.tall, 0.97, 1.03);
+    let a = this.osoby.get(nr); if (a) return a; const S = SKATERZY.find((s) => s.nr === nr), P = person(S.ziarno, S.opt), { bluza, ...L } = S.popraw; P.miara = [0.97, 1.03]; P.kto = `skater${nr}`;
     for (const k of ['bottom', 'second', 'shoes']) if (L[k]) L[k] = hex(L[k]); Object.assign(P.look, L); a = this.pool.add(AKTOR(S.ziarno)); a.nr = nr; this.pool.dress(a, P); this.osoby.set(nr, a); return a;
   }
   postaw(m) {

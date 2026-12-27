@@ -1,6 +1,6 @@
 // Szyny głośności, zapis ustawień i ogranicznik na wyjściu. Pozycje menu: volumeItems().
 const KEY = 'warszawa3d.dzwiek';
-export const BUSES = ['deska', 'miasto', 'ludzie', 'gwar', 'glosy']; // gwar: niewyraźne tło rozmów (src/audio/gwar.js); glosy: zapowiedzi i rozmowy (src/audio/glosy.js)
+export const BUSES = ['deska', 'miasto', 'ludzie', 'gwar', 'glosy', 'radio']; // gwar: niewyraźne tło rozmów (src/audio/gwar.js); glosy: zapowiedzi i rozmowy (src/audio/glosy.js); radio: telefon gracza (src/radio)
 const NAMES = ['całość', ...BUSES], LEVEL = 0.7; // LEVEL: głośność całości przy suwaku na 100%
 const fine = (v) => typeof v === 'number' && v >= 0 && v <= 1;
 export const volume = {
@@ -15,7 +15,7 @@ const RANGE = 8; // obejmuje sumę źródeł do ±8
 export const bend = (v) => { const a = Math.abs(v); return a <= 0.6 ? v : Math.sign(v) * (0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35)); };
 
 export class Mixer {
-  constructor(vol = volume.load()) { this.vol = { ...Object.fromEntries(NAMES.map((n) => [n, 1])), ...vol }; this.on = true; this.bus = {}; this.voices = false; this.crowd = false; this._talk = 0; } // voices, crowd: true, gdy są pliki głosów i gwaru
+  constructor(vol = volume.load()) { this.vol = { ...Object.fromEntries(NAMES.map((n) => [n, 1])), ...vol }; this.on = true; this.bus = {}; this.voices = false; this.crowd = false; this._talk = 0; this.onApply = () => {}; } // voices, crowd: true, gdy są pliki głosów i gwaru
   // Szyny → głośność całości → kompresor → krzywa → głośniki.
   build(x) {
     this.ctx = x; const gain = (v) => { const g = x.createGain(); g.gain.value = v; return g; };
@@ -29,7 +29,9 @@ export class Mixer {
   get talk() { return this._talk; }
   set talk(v) { v = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0; if (Math.abs(v - this._talk) < 0.02 && v !== 0 && v !== 1 || v === this._talk) return; this._talk = v; if (this.ctx) this.bus.miasto.gain.setTargetAtTime(this.busLevel('miasto'), this.ctx.currentTime, 0.17); }
   busLevel(n) { return curve(this.vol[n]) * (n === 'miasto' ? 10 ** ((-4 * this._talk) / 20) : 1); }
-  apply(tc = 0.03) { if (!this.ctx) return; const t = this.ctx.currentTime; this.main.gain.setTargetAtTime(this.level(), t, tc); for (const n of BUSES) this.bus[n].gain.setTargetAtTime(this.busLevel(n), t, tc); }
+  // Głośność radia dla odtwarzacza spoza WebAudio (YouTube), 0–1.
+  get radio() { return this.on ? curve(this.vol['całość']) * curve(this.vol.radio) : 0; }
+  apply(tc = 0.03) { this.onApply(); if (!this.ctx) return; const t = this.ctx.currentTime; this.main.gain.setTargetAtTime(this.level(), t, tc); for (const n of BUSES) this.bus[n].gain.setTargetAtTime(this.busLevel(n), t, tc); }
   set(name, v) { if (!NAMES.includes(name) || !Number.isFinite(v)) return; this.vol[name] = Math.min(1, Math.max(0, v)); this.apply(); volume.save(this.vol); }
   mute(on = !this.on) { this.on = on; this.apply(); return on; }
 }
@@ -40,6 +42,7 @@ export function volumeItems(mixer, sample = () => {}) {
   return [
     item('całość', 'Głośność', mixer.on ? 'Klawisz M wycisza i włącza dźwięk.' : 'Teraz wyciszone. Klawisz M włącza dźwięk.', 'Dźwięk'),
     item('deska', 'Deska', 'Kółka, wybicia, lądowania, ślizgi i gleby.'), item('miasto', 'Miasto', 'Auta, tramwaje, klaksony, metro, ptaki i woda.'), item('ludzie', 'Ludzie i kroki', 'Kroki Twoje i przechodniów, oddech, grajek.'),
+    item('radio', 'Radio', 'Telefon: krzyżak w lewo albo klawisz P.'),
     ...(mixer.crowd ? [item('gwar', 'Gwar', 'Niewyraźne rozmowy w tle, tam gdzie jest dużo ludzi.')] : []),
     ...(mixer.voices ? [item('glosy', 'Głosy', 'Zapowiedzi, rozmowy i zaczepki przechodniów.')] : []),
     { label: 'Ruch ludzi', value: '', sub: 'Carnegie Mellon University Graphics Lab Motion Capture Database, mocap.cs.cmu.edu. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. 100STYLE: Ian Mason, Sebastian Starke, Taku Komura, zenodo.org/records/8127870, CC BY 4.0 (creativecommons.org/licenses/by/4.0), po przeróbce. Universal Animation Library 1 i 2: Quaternius (CC0). Modele laptopa, książki i warzyw: Kenney, Quaternius i inni z poly.pizza (CC0).' },

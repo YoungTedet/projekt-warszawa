@@ -12,7 +12,7 @@ for (const z of [-SH, SH]) BODY.push([[0, 1.27, z], [0.12, 0.3, 0.12], 2.6]); fo
 for (const z of [-HZ, HZ]) BODY.push([[0, 0.7, z], [0.16, 0.43, 0.16], 8.5]); for (const z of [-HZ, HZ]) BODY.push([[0, 0.3, z], [0.13, 0.41, 0.13], 3.8]); for (const z of [-HZ, HZ]) BODY.push([[0.05, 0.04, z], [0.26, 0.12, 0.13], 1.5]);
 const N = BODY.length;
 // Kość szkieletu → bryła; dłonie idą za przedramieniem.
-const KOSC = [0, 1, 2, 3, 4, 5, 6, 7, 6, 7, 8, 9, 10, 11, 12, 13];
+export const KOSC = [0, 1, 2, 3, 4, 5, 6, 7, 6, 7, 8, 9, 10, 11, 12, 13];
 // Stawy: bryła bliższa, dalsza, punkt. `zawias`: zakres kąta wokół osi z (łokieć i stopa w przód dodatnio, kolano w tył ujemnie). `stozek`: oś w układzie bliższej, kierunek dalszej, największy kąt, największy skręt.
 // `poza`: odruch obronny (kąt zawiasu albo [skręt, w przód, w bok]), `sila`: jak mocno mięśnie do niego ciągną, w N·m na radian.
 const STAWY = [
@@ -25,7 +25,7 @@ const STAWY = [
   ...[-1, 1].map((s, i) => ({ a: 10 + i, b: 12 + i, p: [0, J.ankleY, s * HZ], zawias: [-0.85, 0.35], poza: -0.25, sila: 15 })),
 ];
 // Punkty ciała, które dotykają ziemi i ścian: bryła, miejsce, promień.
-const PKT = [[0, [-0.02, 0.93, -0.08], 0.105], [0, [-0.02, 0.93, 0.08], 0.105], [1, [0, 1.08, 0], 0.115], [2, [0.02, 1.27, -0.07], 0.115], [2, [0.02, 1.27, 0.07], 0.115], [2, [-0.015, 1.39, -0.1], 0.08], [2, [-0.015, 1.39, 0.1], 0.08], [3, [0.02, 1.62, 0], 0.1], [3, [-0.02, 1.6, 0], 0.1]];
+export const PKT = [[0, [-0.02, 0.93, -0.08], 0.105], [0, [-0.02, 0.93, 0.08], 0.105], [1, [0, 1.08, 0], 0.115], [2, [0.02, 1.27, -0.07], 0.115], [2, [0.02, 1.27, 0.07], 0.115], [2, [-0.015, 1.39, -0.1], 0.08], [2, [-0.015, 1.39, 0.1], 0.08], [3, [0.02, 1.62, 0], 0.1], [3, [-0.02, 1.6, 0], 0.1]];
 for (const [i, z] of [[0, -SH], [1, SH]]) PKT.push([4 + i, [0, 1.39, z], 0.06], [6 + i, [0, J.elbowY, z], 0.045], [6 + i, [0, 0.89, z], 0.035], [6 + i, [0.01, 0.78, z], 0.03]);
 for (const [i, z] of [[0, -HZ], [1, HZ]]) PKT.push([8 + i, [0, 0.72, z], 0.075], [10 + i, [0.01, 0.5, z], 0.058], [10 + i, [-0.01, 0.28, z], 0.05], [12 + i, [-0.045, 0.035, z], 0.035], [12 + i, [0.15, 0.03, z], 0.03]);
 // Części, które nie mogą się przeniknąć: para punktów i najmniejszy odstęp ich środków.
@@ -34,6 +34,8 @@ const PARY = [[[6, [0, 0.8, -SH]], [0, [0, 0.95, 0]], 0.2], [[7, [0, 0.8, SH]], 
 
 // Ile grubości ubrania dochodzi na danej bryle (razy `ubranie`): na stopach nic, bo podeszwa jest już w promieniu.
 const GRUBO = BODY.map((_, i) => (i > 11 ? 0.5 : i > 9 ? 1.4 : i === 3 ? 1.1 : 1));
+// `ubranie` to jedna liczba albo dziewięć, po jednej na część ciała (grubosc.js); CZESC: bryła → część.
+export const CZESC = BODY.map((_, i) => (i < 4 ? i : 4 + ((i - 4) >> 1))); const grub = (u, i) => (typeof u === 'number' ? u * GRUBO[i] : u[CZESC[i]]), przyRece = (u, tulow) => (typeof u === 'number' ? u : u[tulow] * 0.8 + u[5] * 0.5);
 
 // ---------- wektory i kwaterniony ----------
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]), unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -95,7 +97,7 @@ export class Ragdoll {
       }
       const ra = this.ramie(A, S.p), rb = this.ramie(Q, S.p); this.pull(A, ra, Q, rb, [A.x[0] + ra[0] - Q.x[0] - rb[0], A.x[1] + ra[1] - Q.x[1] - rb[1], A.x[2] + ra[2] - Q.x[2] - rb[2]]);
     });
-    for (const [[i, p], [j, q], r] of PARY) { const ra = this.ramie(b[i], p), rb = this.ramie(b[j], q), d = [0, 1, 2].map((k) => b[j].x[k] + rb[k] - b[i].x[k] - ra[k]), l = len(d), R = (i > 3 && i < 8 && j < 3 ? r + this.ubranie : r) * s; if (l < R && l > 1e-4) this.pull(b[i], ra, b[j], rb, d.map((v) => (v / l) * (R - l))); }
+    for (const [[i, p], [j, q], r] of PARY) { const ra = this.ramie(b[i], p), rb = this.ramie(b[j], q), d = [0, 1, 2].map((k) => b[j].x[k] + rb[k] - b[i].x[k] - ra[k]), l = len(d), R = (i > 3 && i < 8 && j < 3 ? r + przyRece(this.ubranie, j) : r) * s; if (l < R && l > 1e-4) this.pull(b[i], ra, b[j], rb, d.map((v) => (v / l) * (R - l))); }
     // Ziemia i ściany. Zapamiętujemy styk, bo tarcie i brak odbicia liczy się z prędkości.
     const C = (this.styk ??= []); C.length = 0;
     for (const [i, p, r0] of PKT) {
@@ -103,7 +105,7 @@ export class Ragdoll {
       if (W.hits(x, z, y - r, r, 2 * r, 0, 0.03)) { // bok bryły: cofnięcie do miejsca, w którym punkt jeszcze się mieści
         const bp = rot(o.pq, [(p[0] - o.c[0]) * s, (p[1] - o.c[1]) * s, (p[2] - o.c[2]) * s]), m = { x: o.px[0] + bp[0], z: o.px[2] + bp[2] }; W.move(m, x - m.x, z - m.z, y - r, r, 2 * r, 0.03); const d = [m.x - x, 0, m.z - z], l = len(d); if (l > 1e-5) { const k = Math.min(l, 0.05) / l, q = [d[0] * k, 0, d[2] * k], lam = this.pull(null, null, o, a, q); C.push({ o, p, n: [d[0] / l, 0, d[2] / l], lam }); a = this.ramie(o, p); x = o.x[0] + a[0]; y = o.x[1] + a[1]; z = o.x[2] + a[2]; }
       }
-      const f = W.floor(x, z, y - r, 0.12), d = f + r + this.ubranie * GRUBO[i] * s - y; if (d > 0) {
+      const f = W.floor(x, z, y - r, 0.12), d = f + r + grub(this.ubranie, i) * s - y; if (d > 0) {
         const g = W.slope(x, z, f); let n3 = [0, 1, 0]; if (g) { const l = Math.hypot(g[0], 1, g[1]); n3 = [-g[0] / l, 1 / l, -g[1] / l]; } const k = Math.min(d * n3[1], 0.03), lam = this.pull(null, null, o, a, n3.map((v) => v * k)); C.push({ o, p, n: n3, lam });
       }
     }
@@ -134,14 +136,14 @@ export function rozsun(A, C) {
   }
 }
 
-// Odsuwa ręce od tułowia o grubość ubrania: cała ręka obraca się w barku. S = stan w świecie (zmieniany), s = skala. Nagrania i pozy są dla szczupłej postaci.
+// Odsuwa ręce od tułowia o grubość ubrania: cała ręka obraca się w barku. S = stan w świecie (zmieniany), s = skala. Nagrania i pozy są dla szczupłej postaci. `ziemia` = wysokość, poniżej której ręka nie zejdzie przy odsuwaniu.
 const REKA = [[1.12, 0.18], [0.97, 0.195], [0.82, 0.2]], TULOW = [[0, 0.95], [1, 1.12], [2, 1.27], [2, 1.36]];
-export function odsunRece(S, s, ubranie) {
+export function odsunRece(S, s, ubranie, ziemia = -1e9) {
   const at = [], miejsce = (k) => { const [par, p] = STAW[k]; if (par < 0) return (at[k] = [...S.hip]); const c = STAW[par][1], d = rot(S.q[par], [(p[0] - c[0]) * s, (p[1] - c[1]) * s, (p[2] - c[2]) * s]), o = at[par] ?? miejsce(par); return (at[k] = [o[0] + d[0], o[1] + d[1], o[2] + d[2]]); }, pkt = (k, p) => { const c = STAW[k][1], d = rot(S.q[k], [(p[0] - c[0]) * s, (p[1] - c[1]) * s, (p[2] - c[2]) * s]), o = at[k] ?? miejsce(k); return [o[0] + d[0], o[1] + d[1], o[2] + d[2]]; };
   for (const [bark, z] of [[4, -SH], [5, SH]]) for (let n = 0; n < 3; n++) {
     at[bark + 2] = null; const A = miejsce(bark), w = [0, 0, 0]; let ile = 0;
-    for (const [y, r] of REKA) { const P = pkt(bark + 2, [0, y, z]); for (const [t, h] of TULOW) { const T = pkt(t, [0, h, 0]), d = [P[0] - T[0], P[1] - T[1], P[2] - T[2]], l = len(d), R = (r + ubranie) * s; if (l >= R || l < 1e-4) continue; const e = [P[0] - A[0], P[1] - A[1], P[2] - A[2]], g = d.map((v) => (v / l) * (R - l)), c = cross(e, g), m = dot(e, e) || 1; for (let k = 0; k < 3; k++) w[k] += c[k] / m; ile++; } }
-    if (!ile) break; const a = len(w) / ile * 1.4; if (a < 1e-4) break; const q = about(unit(w), Math.min(a, 0.5)); for (const k of [bark, bark + 2, bark + 4]) S.q[k] = qmul(q, S.q[k]);
+    for (const [y, r] of REKA) { const P = pkt(bark + 2, [0, y, z]); for (const [t, h] of TULOW) { const T = pkt(t, [0, h, 0]), d = [P[0] - T[0], P[1] - T[1], P[2] - T[2]], l = len(d), R = (r + przyRece(ubranie, t)) * s; if (l >= R || l < 1e-4) continue; const e = [P[0] - A[0], P[1] - A[1], P[2] - A[2]], g = d.map((v) => (v / l) * (R - l)), c = cross(e, g), m = dot(e, e) || 1; for (let k = 0; k < 3; k++) w[k] += c[k] / m; ile++; } }
+    if (!ile) break; const a = len(w) / ile * 1.4; if (a < 1e-4) break; const q = about(unit(w), Math.min(a, 0.5)); if (REKA.some(([y]) => { const P = pkt(bark + 2, [0, y, z]), h = A[1] + rot(q, [P[0] - A[0], P[1] - A[1], P[2] - A[2]])[1]; return h < P[1] && h < ziemia + 0.05 * s; })) break; for (const k of [bark, bark + 2, bark + 4]) S.q[k] = qmul(q, S.q[k]);
   }
   return S;
 }
@@ -160,4 +162,4 @@ export function zapisz(S, root, s, out, o = 0) {
 export function odczytaj(D, root, s) { const R = about([0, 1, 0], -root.ang), p = STAW[0][1], q = []; for (let i = 0; i < 16; i++) q.push(qmul(R, quatOf(D, i * 12))); const h = [0, 1, 2].map((r) => (D[r * 4] * p[0] + D[r * 4 + 1] * p[1] + D[r * 4 + 2] * p[2] + D[r * 4 + 3]) * s), w = rot(R, h); return { q, hip: [w[0] + root.x, w[1] + root.y, w[2] + root.z] }; }
 export const miedzy = (A, C, t) => ({ q: A.q.map((q, i) => slerp(q, C.q[i], t)), hip: A.hip.map((v, i) => v + (C.hip[i] - v) * t) });
 // Najniższy punkt ciała nad ziemią dla pozy w układzie postaci (y ziemi = 0): ujemny = ciało wchodzi w ziemię. Używa go fabryka klipów wstawania.
-export function najnizej(D, ubranie = 0) { let m = 9; for (const [i, p, r] of PKT) { const k = KOSC.indexOf(i) * 12 + 4; m = Math.min(m, D[k] * p[0] + D[k + 1] * p[1] + D[k + 2] * p[2] + D[k + 3] - r - ubranie * GRUBO[i]); } return m; }
+export function najnizej(D, ubranie = 0) { let m = 9; for (const [i, p, r] of PKT) { const k = KOSC.indexOf(i) * 12 + 4; m = Math.min(m, D[k] * p[0] + D[k + 1] * p[1] + D[k + 2] * p[2] + D[k + 3] - r - grub(ubranie, i)); } return m; }

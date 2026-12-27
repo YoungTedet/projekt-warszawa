@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SLOT as S } from './body.js';
+import { SLOT as S } from './rzeczy-siatka.js';
 import { LOOK_W } from './human.js';
 
 // Szafa: z ziarna 0…1 losuje osobę (wiek, budowa, karnacja, włosy) i ubranie na ciepły dzień w czerwcu.

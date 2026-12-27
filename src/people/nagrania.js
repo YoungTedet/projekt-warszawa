@@ -58,8 +58,10 @@ export class Nagrania {
   }
   dosun(renderer) { if (!this.nowe || !renderer) return; this.nowe = false; this.box.max.set(ROW, WIOTKIE); this.to.set(Math.floor(zapas / this.height) * ROW, zapas % this.height, 0); renderer.copyTextureToTexture(this.zywe, this.tex, this.box, this.to); }
   koniec() { return this.at >= KOLEJ.length && this.czeka < 1; } // wszystkie pliki już doszły albo ich nie będzie
+  // Ta sama partia trafia też do danych po stronie procesora: czytają je przedmioty w dłoniach i rowery.
+  kopia() { const T = this.tex.image, D = T.data, S = this.blok.image.data, W = ROW * 4, x = this.to.x * 4; for (let i = 0; i < this.n; i++) D.set(S.subarray(i * W, (i + 1) * W), (this.to.y + i) * T.width * 4 + x); }
   send(renderer) {
-    this.wyslij = false; if (this.n) { this.box.max.set(ROW, this.n); this.to.set(Math.floor(this.row / this.height) * ROW, this.row % this.height, 0); renderer.copyTextureToTexture(this.blok, this.tex, this.box, this.to); } this.n = 0; for (const id of this.done) gotowe.add(id); this.done.length = 0; if (this.koniec()) { this.state = 'gotowe'; this.src = this.src2 = null; this.dod = {}; }
+    this.wyslij = false; if (this.n) { this.box.max.set(ROW, this.n); this.to.set(Math.floor(this.row / this.height) * ROW, this.row % this.height, 0); renderer.copyTextureToTexture(this.blok, this.tex, this.box, this.to); this.kopia(); } this.n = 0; for (const id of this.done) gotowe.add(id); this.done.length = 0; if (this.koniec()) { this.state = 'gotowe'; this.src = this.src2 = null; this.dod = {}; }
   }
 }
 export { PARTIA };

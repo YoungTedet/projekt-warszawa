@@ -2,6 +2,7 @@
 // `root` { x, y, z, ang } to miejsce i kierunek postaci, `kosci(out)` zapisuje 16 macierzy względem niego, `x`, `y`, `z` to miejsce ciała dla kamery, kolizji i dźwięku.
 import { Ragdoll, zapisz, odczytaj, miedzy, rozsun, najnizej, odsunRece } from './ragdoll.js';
 import { solve } from './rig.js';
+import { ground } from '../skate/stand.js';
 import { readPose, odbijPoze, POSE } from './nagrania-format.js';
 import { WSTAWANIE, WIERSZE_WSTAWANIA } from './wstawanie-spis.js';
 
@@ -17,16 +18,16 @@ export const STOI = new Float32Array(192); solve(POZA, STOI);
 const KROK = new Float32Array(192); solve({ ...POZA, hip: [0, 0.885, 0], footL: { p: [0.24, 0.085, -0.09] }, footR: { p: [-0.26, 0.12, 0.09], pitch: 0.5 }, armL: { swing: -0.3, out: 0.12, elbow: 0.3 }, armR: { swing: 0.35, out: 0.12, elbow: 0.45 } }, KROK);
 
 export class Upadek {
-  // W: CollisionWorld; pose: 16 macierzy (domyślnie stanie albo krok), root: gdzie stoi, s: wzrost / 1,76. Opcje: stary, idzie, lezy (s leżenia), tempo, seed, wolno(x, z) = czy tu można stanąć, ku() = punkt, do którego chce się obrócić.
-  constructor(W, root, s = 1, { pose = null, idzie = false, stary = false, lezy = 0.5, tempo = 1, seed = 0.5, wolno = null, ku = null, ubranie = 0.015 } = {}) {
-    Object.assign(this, { W, s, stary, lezy, tempo, seed, wolno, ku, ubranie, etap: 'leci', t: 0, start: { ...root }, root: { ...root }, x: root.x, y: root.y, z: root.z, v: 0, uderzyl: false }); this.rag = new Ragdoll(W, pose ?? (idzie ? KROK : STOI), root, s, undefined, ubranie); this.S = this.rag.stan();
+  // W: CollisionWorld; pose: 16 macierzy (domyślnie stanie albo krok), root: gdzie stoi, s: wzrost / 1,76. Opcje: stary, idzie, lezy (s leżenia), tempo, seed, wolno(x, z) = czy tu można stanąć, ku() = punkt, do którego chce się obrócić, uniesie = widok sam podnosi ciało, gdy ręka weszłaby w ziemię.
+  constructor(W, root, s = 1, { pose = null, idzie = false, stary = false, lezy = 0.5, tempo = 1, seed = 0.5, wolno = null, ku = null, ubranie = 0.015, uniesie = false } = {}) {
+    Object.assign(this, { W, s, stary, lezy, tempo, seed, wolno, ku, ubranie, uniesie, etap: 'leci', t: 0, start: { ...root }, root: { ...root }, x: root.x, y: root.y, z: root.z, v: 0, uderzyl: false }); this.rag = new Ragdoll(W, pose ?? (idzie ? KROK : STOI), root, s, undefined, ubranie); this.S = this.rag.stan();
   }
   // Pęd na starcie: f(wysokość w pozycji wyjściowej 0–1,76, strona −1/0/1) → [vx, vy, vz] dla każdej bryły.
   pchnij(f) { for (const b of this.rag.b) { const v = f(b.c[1], Math.sign(b.c[2])); for (let k = 0; k < 3; k++) b.v[k] += v[k]; } return this; }
   step(dt, szybciej = false) {
     if (!(dt > 0) || this.etap === 'koniec') return; this.t += dt; const R = this.rag;
     if (this.etap === 'leci' || this.etap === 'lezy') {
-      const vy = R.b[2].v[1], O = this.inny; if (O && O.etap === 'leci' && this.t < 1.5) rozsun(R, O.rag); R.step(dt); this.v = Math.hypot(R.b[0].v[0], R.b[0].v[2]); this.S = R.stan(); const h = this.S.hip; [this.x, , this.z] = h; const f = this.W.floor(h[0], h[2], h[1], 0.1); this.y = Math.max(Number.isFinite(f) ? f : h[1], h[1] - 0.92 * this.s);
+      const vy = R.b[2].v[1], O = this.inny; if (O && O.etap === 'leci' && this.t < 1.5) rozsun(R, O.rag); R.step(dt); this.v = Math.hypot(R.b[0].v[0], R.b[0].v[2]); this.S = R.stan(); const h = this.S.hip; [this.x, , this.z] = h; const f = this.W.floor(h[0], h[2], h[1], 0.1); this.y = Math.max(Number.isFinite(f) ? f : h[1], h[1] - 0.92 * this.s); odsunRece(this.S, this.s, this.ubranie, this.uniesie ? -1e9 : this.y);
       if (!this.uderzyl && vy < -1.2 && R.b[2].v[1] > vy * 0.4) this.uderzyl = -vy; // tułów dotknął ziemi: chwila na dźwięk
       this.root = this.t < 0.12 ? this.start : { x: h[0], y: this.y, z: h[2], ang: this.start.ang };
       if (this.etap === 'leci') { if ((R.still > 0.2 && this.t > 0.7) || this.t > NAJDLUZEJ) { this.etap = 'lezy'; this.t1 = 0; } } else if ((this.t1 += dt * (szybciej ? 4 : 1)) > this.lezy) this.wstan(); return;
@@ -38,7 +39,7 @@ export class Upadek {
   }
   // Czy w tym miejscu da się stanąć: płasko, bez ścian i wody.
   miejsce(x, z, y) {
-    const W = this.W, f = W.floor(x, z, y + 0.1, 0.35); if (!Number.isFinite(f) || Math.abs(f - y) > 0.5 || W.hits(x, z, f, 0.26, 1.7) || W.water?.(x, z)) return null; for (const [a, b] of [[0.28, 0], [-0.28, 0], [0, 0.28], [0, -0.28]]) if (Math.abs(W.floor(x + a, z + b, f + 0.05, 0.1) - f) > 0.05) return null; return f;
+    const W = this.W, f = ground(W, x, z, y + 0.1, 0.35); if (!Number.isFinite(f) || Math.abs(f - y) > 0.5 || W.hits(x, z, f, 0.26, 1.7) || W.water?.(x, z)) return null; for (const [a, b] of [[0.28, 0], [-0.28, 0], [0, 0.28], [0, -0.28]]) if (Math.abs(W.floor(x + a, z + b, f + 0.05, 0.1) - f) > 0.05) return null; return f;
   }
   // Wybór nagrania, które zaczyna się tak, jak leży ciało, i miejsca, w którym osoba na końcu stanie.
   wstan() {

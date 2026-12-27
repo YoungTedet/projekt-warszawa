@@ -132,10 +132,11 @@ export class SkateSession {
   }
 
   update(dt, camera) {
-    const s = this.skater, C = this.controls, now = performance.now(), pad = C.pad.poll(), mouse = C.takeMouse();
+    const s = this.skater, C = this.controls, now = performance.now(), mouse = C.takeMouse(); let pad = C.pad.poll();
     s.paused = this.menu.open; if (s.paused) { if (pad) this.menu.pad(pad, now, B); this.sound.skate(null); this.view(camera, 1e-3); return; }
     if (pad) {
       if (pad.hit(B.MENU) || pad.hit(B.VIEW)) { this.input.device = 'pad'; this.L = null; this.menu.show(); this.view(camera, 1e-3); return; }
+      pad = C.telefon?.pad(pad, now) ?? pad;
       if (pad.hit(B.Y)) { C.onAction('key', 'KeyB'); return; } if (pad.on(B.LB)) { if (pad.hit(B.DOWN)) this.drop(); if (pad.hit(B.UP)) this.back(); }
     }
     const side = this.feetSide(), inp = this.input.frame(dt, { keys: C.keys, mouse, pad, s }), gest = this.input.gest; C.steal = this.set.scheme === 'gesty';

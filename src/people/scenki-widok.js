@@ -53,7 +53,7 @@ export class Scenki {
       const d = Math.hypot(C.x - s.x, C.z - s.z) + Math.abs(C.y - s.y) * 0.5;
       const spi = (s.S.noc === false && worldUniforms.uNight.value > 0.5) || (s.y < -2 && C.y > -2); /* ogródki nocą puste */ if (!s.live) { if (!spi && d < NEAR && t >= s.wraca && C.ready && (!this.widac(s, C) || this.wybrana(s.S) || !this.byl)) this.postaw(s); else continue; }
       else if (d > FAR || (spi && !this.widac(s, C)) || (s.koniec && t - s.koniec > 12 && !this.widac(s, C) && !(s.S.pociag && C.y < -6))) { this.zdejmij(s, t); continue; }
-      s.osoby.forEach((q, i) => ubierz(this.pool, q, s.S.osoby[i])); // siatki z postacie.js wczytują się po mieście
+      s.osoby.forEach((q, i) => ubierz(this.pool, q, s.S.osoby[i])); // siatki z miasto.js wczytują się po mieście
       if (s.hul) this.jazda(s, dt, t, C); else if (s.pacz) this.przyPaczkomacie(s, dt, t); else if (s.S.siedza) this.naSiedzaco(s, dt, t); else if (s.S.stoja) this.naStojaco(s, dt, t); else this.graj(s, dt, t, d > 45);
     }
     if (C.ready) this.byl = true;

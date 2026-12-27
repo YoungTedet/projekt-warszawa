@@ -541,7 +541,7 @@ export class Skater {
     const F = this.fall, v0 = F.v0, los = Math.sin(this.x * 5.17 + this.z * 9.43 + v0 * 3.1) * 4375.85, moc = v0 + 5 * hard + (wall || F.stairs ? 1.5 : 0) + (reason === 'Zderzenie z człowiekiem' ? 1.2 : 0), force = this.bezwladnie ?? null; F.moc = moc;
     if (F.kind === 'zbieg' || reason === 'Kąpiel w fontannie' || !(force ?? (reason === 'Potrącenie' || los - Math.floor(los) < (moc - TUNE.limp) / 2.5))) return;
     const [fx, fz] = this.fwd(), c = this.cialo?.() ?? { root: { x: this.x, y: this.y, z: this.z, ang: Math.atan2(fz, fx) } }, back = F.kind === 'tył' && !wall, up = Math.max(this.vy, wall || reason === 'Zderzenie z człowiekiem' ? 0.6 : 0.2), stop = wall ? 0.55 : reason === 'Zderzenie z człowiekiem' ? 0.62 : 1;
-    F.rag = new Upadek(this.world, c.root, 1, { pose: c.pose, ubranie: 0.05, lezy: 0.25 + 0.5 * Math.min(1, moc / 14), tempo: 1.25, seed: los - Math.floor(los), wolno: (x, z) => footing(this.world, x, z, this.y), ku: () => F.look === undefined ? null : { x: this.x - Math.sin(F.look) * 50, z: this.z - Math.cos(F.look) * 50 } })
+    F.rag = new Upadek(this.world, c.root, 1, { pose: c.pose, ubranie: c.ubranie ?? 0.05, uniesie: true, lezy: 0.25 + 0.5 * Math.min(1, moc / 14), tempo: 1.25, seed: los - Math.floor(los), wolno: (x, z) => footing(this.world, x, z, this.y), ku: () => F.look === undefined ? null : { x: this.x - Math.sin(F.look) * 50, z: this.z - Math.cos(F.look) * 50 } })
       .pchnij((h, side) => { const k = v0 * stop * (back ? 1.12 - 0.3 * h : 0.4 + 0.52 * h) + F.side * side * 0.25; return [fx * k - fz * F.side * 0.35, up + (h > 1 ? 0.15 : 0), fz * k + fx * F.side * 0.35]; }); // w przód: góra ciała leci szybciej niż nogi; w tył: nogi uciekają do przodu
   }
   stepRag(dt, inp) {

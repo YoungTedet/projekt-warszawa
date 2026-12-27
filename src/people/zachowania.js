@@ -2,7 +2,7 @@
 // `p.clip` zostaje ruchem miejsca (spot.clip), bo po nim poznają osobę dźwięk, odskoki i siedziska; tutaj zmieniają się tylko wiersze tekstury.
 import { CLIPS, rowOf } from './human.js';
 import { jest, SPIS } from './nagrania.js';
-import { SLOT } from './body.js';
+import { SLOT } from './rzeczy-siatka.js';
 import { RAZEM } from './dodatki.js';
 
 const los = (s, k) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }, ease = (k) => k * k * (3 - 2 * k), DLUGO = 0.55; // sekundy przejścia

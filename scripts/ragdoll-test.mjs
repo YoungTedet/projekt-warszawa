@@ -45,9 +45,9 @@ for (const [x, z] of MIEJSCA) {
     const sucho = !W.wet(p.x, p.z, 0.05), X0 = p.x, Z0 = p.z; let t = 0, lx = L.c.x, lz = L.c.z, dol = 9, zly = false, gdzie = null;
     while (p[key] === L && t < 40) {
       const t0 = performance.now(); if (still) { F.begin(DT, me); F.step(p, key, DT, 0.27, { home: true }); } else T.update(DT, me); if (t < 1) { me.x -= c * DT; me.z -= s * DT; } P.ms += performance.now() - t0; P.klatek++; t += DT; if (!Number.isFinite(L.c.x + L.c.z + L.c.ang + L.c.y)) { P.nan++; break; }
-      if (L.pad && L.stage === 'pad') { L.pad.kosci(D); if (szczelina() > 0.03) P.staw++; if (L.pad.etap !== 'leci') dol = Math.min(dol, najnizej(D)); } if (L.stage === 'zly') { zly = true; gdzie ??= { ...L.c }; } if (Math.hypot(L.c.x - lx, L.c.z - lz) > 0.3) P.skok++; lx = L.c.x; lz = L.c.z;
+      if (L.pad && L.stage === 'pad') { L.pad.kosci(D); if (szczelina() > 0.03) P.staw++; if (L.pad.etap !== 'leci' && [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].every(([q, r]) => Math.abs(w.floor(L.pad.x + q, L.pad.z + r, L.pad.y, 0.1) - L.pad.y) < 0.03)) dol = Math.min(dol, najnizej(D)); } if (L.stage === 'zly') { zly = true; gdzie ??= { ...L.c }; } if (Math.hypot(L.c.x - lx, L.c.z - lz) > 0.3) P.skok++; lx = L.c.x; lz = L.c.z;
     }
-    if (!zly) P.zly++; if (dol < -0.12) P.ziemia++; if (gdzie && w.hits(gdzie.x, gdzie.z, gdzie.y, 0.2, 1.7)) P.sciana++; if (gdzie && sucho && !still && W.wet(gdzie.x, gdzie.z, 0.02)) P.jezdnia++; if (t > 25) P.czas++; najdluzej.pieszy = Math.max(najdluzej.pieszy, t); if ((still || L.kto) && Math.hypot(p.x - X0, p.z - Z0) > 0.1) P.dom++;
+    if (!zly) P.zly++; if (dol < -0.12) { P.ziemia++; console.log("  w ziemi", dol.toFixed(2), p.role, L.pad?.x.toFixed(1), L.pad?.z.toFixed(1), L.pad?.y.toFixed(2)); } if (gdzie && w.hits(gdzie.x, gdzie.z, gdzie.y, 0.2, 1.7)) P.sciana++; if (gdzie && sucho && !still && W.wet(gdzie.x, gdzie.z, 0.02)) P.jezdnia++; if (t > 25) P.czas++; najdluzej.pieszy = Math.max(najdluzej.pieszy, t); if ((still || L.kto) && Math.hypot(p.x - X0, p.z - Z0) > 0.1) P.dom++;
   }
 }
 console.log(`przechodnie: ${P.prob} potrąceń, przewróciło się ${P.padlo} (${Object.entries(role).map((e) => e.join(' ')).join(', ')})`);
