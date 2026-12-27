@@ -32,6 +32,7 @@
     "test:patelnia": "node scripts/patelnia-test.mjs",
     "test:grajkowie": "node scripts/grajkowie-test.mjs",
     "test:scenki": "node scripts/scenki-test.mjs",
+    "test:slalom": "node scripts/slalom-test.mjs 24",
     "test:uniki": "node scripts/dodge-test.mjs",
     "test:siadanie": "node scripts/siadanie-test.mjs",
     "test:przeplatanie": "node scripts/przeplatanie-test.mjs",
