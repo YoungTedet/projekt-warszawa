@@ -82,5 +82,7 @@ function stand(st) { // maszt z podstawą, a w wersji dokładnej stelaż widoczn
   return out;
 }
 
-export const cafeSet = (k) => { const st = STYLE[k], chairs = [0, 1, 2, 3].flatMap((q) => CHAIR[st.chair]().map((g) => g.translate(0.72, 0, 0).rotateY((q * PI) / 2 + PI / 4))); return mergeGeometries([...table(st), ...stand(st), ...chairs]); };
+const chairs = (st) => [0, 1, 2, 3].flatMap((q) => CHAIR[st.chair]().map((g) => g.translate(0.72, 0, 0).rotateY((q * PI) / 2 + PI / 4)));
+export const cafeTable = (k) => mergeGeometries([...table(STYLE[k]), ...chairs(STYLE[k])]), cafeStand = (k) => mergeGeometries(stand(STYLE[k]));
+export const cafeSet = (k) => mergeGeometries([...table(STYLE[k]), ...stand(STYLE[k]), ...chairs(STYLE[k])]);
 export const cafeCanopy = (k) => canopyGeometry(STYLE[k].canopy);

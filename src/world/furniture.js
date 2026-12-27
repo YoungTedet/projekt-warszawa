@@ -12,7 +12,7 @@ import { POST, postMaterial, postLod, postLean } from './slupki.js';
 import { readyMaterial, readyModel, readyWall, readyLod } from './gotowe.js';
 import { cafeMaterial } from './tkaniny.js';
 import { szafa, NADRUK, nadrukMaterial } from './paczkomat.js';
-import { STYLE, cafeSet, cafeCanopy } from './ogrodek.js';
+import { STYLE, cafeSet, cafeTable, cafeStand, cafeCanopy } from './ogrodek.js';
 
 const { PI, sin, cos } = Math, S2 = [-1, 1], screw = (x, y, z, axis = 'y', r = 0.008) => { const g = cyl(r, r * 1.1, 0.005, 8, 0, 0, 0); if (axis === 'x') g.rotateZ(PI / 2); if (axis === 'z') g.rotateX(PI / 2); return paint(g.translate(x, y, z), ...mat('stal', 0.45)); };
 // Para modeli: prosty i dokładny (parts.js), budowane raz.
@@ -101,7 +101,9 @@ const rail = (L) => { const f = isFine(), n = f ? Math.max(3, Math.round(L / 2) 
 const MODEL = { [PROP.LEDGE]: ledge, [PROP.RAIL]: rail, [PROP.COLUMN]: column, [PROP.RACK]: rack, [PROP.LOCKER]: szafa, [PROP.KIOSK]: kiosk, [PROP.POST]: post, [PROP.BILLBOARD]: billboard, [PROP.BIN]: bin };
 const GLASS = mergeGeometries([new THREE.BoxGeometry(3.94, 1.70, 0.012).translate(0, 1.18, 0), new THREE.BoxGeometry(4.26, 0.014, 1.66).translate(0, 2.49, 0.71), new THREE.BoxGeometry(0.012, 1.70, 1.0).translate(-2, 1.18, 0.55)]);
 // Modele z meble.dat i ulica.dat (gotowe.js): ławki, wiata i latarnia parkowa; z daleka i do czasu pobrania stoją nasze.
+const named = (g, name) => Object.assign(g, { name });
 const TIMBER = [0.14, 0.06, 0.028, 0.25], BENCH = readyModel('bench', goly(bench(1, false)), TIMBER), BENCH_BACK = readyModel('backed', goly(bench(1, true)), TIMBER);
+const TABLE = readyModel('cafe', named(goly(cafeTable(0)), 'ogródek listwy'), [0.26, 0.12, 0.045, 0.25]); // drewniane komplety to pobrany model z teksturą, wiklinowe i metalowe są nasze
 const STOP = readyWall('shelter', shelter(), paint(box(3.6, 0.03, 0.09, 0, 2.40, 0.72), 3, 2.9, 2.6), 'lakier'); // świetlówka zostaje nasza
 const glassMaterial = new THREE.MeshLambertMaterial({ color: '#9fc0c4', transparent: true, opacity: 0.22, depthWrite: false });
 const CLOTH = ['#e9e2d0', '#e9e2d0', '#a63c34', '#3d6b57', '#d9a441'].map((c) => new THREE.Color(c));
@@ -205,7 +207,9 @@ export function buildFurniture(tile) {
       const m = instances(STOP.near, lampMaterial, list, true); m.userData.lod = readyLod(STOP, 70, 700); out.push(m); const g = instances(GLASS, glassMaterial, list, false); g.userData.lod = { at: 160, near: GLASS, far: null }; g.renderOrder = 2; out.push(g);
     } else if (type === PROP.CAFE) {
       for (const [k, l] of group(list, (p) => spot(p) % STYLE.length)) {
-        out.push(doubled(pair(`ogródek ${k}`, () => cafeSet(k)), propMaterial, l, 380, 26), doubled(pair(`parasol ${k}`, () => cafeCanopy(k)), cafeMaterial, l, 380, 42, (p, i, mesh) => mesh.setColorAt(i, CLOTH[spot(p) % CLOTH.length])));
+        if (STYLE[k].chair === 'listwy') { const m = instances(TABLE.near, readyMaterial, l, true); m.userData.lod = readyLod(TABLE, 40, 380); out.push(m, doubled(pair(`maszt ${k}`, () => cafeStand(k)), propMaterial, l, 380, 26)); }
+        else out.push(doubled(pair(`ogródek ${k}`, () => cafeSet(k)), propMaterial, l, 380, 26));
+        out.push(doubled(pair(`parasol ${k}`, () => cafeCanopy(k)), cafeMaterial, l, 380, 42, (p, i, mesh) => mesh.setColorAt(i, CLOTH[spot(p) % CLOTH.length])));
       }
     } else if (MODEL[type]) { // pozostałe typy składa street.js
       if (type === PROP.LOCKER) { const n = instances(NADRUK, nadrukMaterial(), list, false, (p) => o.scale.set(p[3], 1, 1)); n.receiveShadow = true; n.userData.lod = { at: 130, near: NADRUK, far: null }; out.push(n); }

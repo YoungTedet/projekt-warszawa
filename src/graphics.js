@@ -39,7 +39,7 @@ const SETS = {
   wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, models: 2, litter: 2, skin: 1, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
   ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, models: 2, litter: 2, skin: 1, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
 };
-const OWN = { kolory: 9, film: 0, fov: 70, limit: 0, counter: 0 };
+const OWN = { kolory: 0, film: 0, fov: 70, limit: 0, counter: 0 };
 export const PRESETS = [
   { id: 'auto', name: 'Automatyczna', sub: 'Sama obniża i podnosi jakość, żeby gra szła płynnie.' },
   { id: 'niska', name: 'Niska', sub: 'Dla słabszych komputerów i pracy na baterii.' }, { id: 'srednia', name: 'Średnia', sub: 'Dobry obraz przy wyraźnie mniejszym obciążeniu.' },

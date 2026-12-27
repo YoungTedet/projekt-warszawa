@@ -206,6 +206,7 @@ function frame(now) {
   }
   if (!M) rzeczyKrok(dt);
   if (!skate.active) trzyma.przypnij(body.full, skate.carry.on ? 0 : 1);
+  { const na = skate.active; parts.opadle?.ruch(na ? skate.skater : mover, na, traffic?.sim.cars, !na && mover.flying); }
   woda.deska(skate.skater, dt, skate.active); if (!skate.active && stride.hit && !mover.flying && Math.abs(mover.y) < 0.06) woda.krok(mover.x, mover.z, stride.hit); if (traffic) woda.auta(traffic.sim.cars, mover); woda.update();
   telefon?.aparat.kadr(dt, camera, graphics.get('fov')); const turned = aim(camera), O = M ? camera.position : mover; // co jest w kadrze: pule kafli, aut i dalekich drzew
   if (traffic) {

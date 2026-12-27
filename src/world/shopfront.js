@@ -138,7 +138,7 @@ export { SHOP_FOTO as WNETRZE_GLSL }; // wnętrza lokali dla przejść podziemny
 // Tylko witryny na ulicy: przejścia podziemne nie mają atlasu napisów.
 const DRUK_GLSL = `
   /* Drobny druk (naklejki w atlasie napisów): at = metry od środka naklejki, m = jej wymiary, px = [lewy, dolny, szerokość, wysokość] w pikselach pasa. Wynik: maska farby. */
-  uniform vec2 uDruk; uniform float uTex;
+  uniform vec2 uDruk;
   float sDruk(vec2 at, vec2 m, vec4 px){ vec2 st = vec2(-at.x, at.y) / m + 0.5; if (st.x < 0. || st.x > 1. || st.y < 0. || st.y > 1.) return 0.; vec2 k = px.zw * uDruk; /* x witryny rośnie w lewo, patrząc z ulicy */ return textureGrad(tText, (px.xy + st * px.zw) * uDruk, gX * k / m, gY * k / m).r; }
   float sPole(vec2 at, vec2 m, float w){ vec2 d = abs(at) - m * 0.5; return smoothstep(w, -w, max(d.x, d.y)); }`;
 let shared;

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, cyl, propMaterial, isFine, softBox, turned, sweep, pipe, flat, arc } from './parts.js';
 import { Stamp, sztuki, para } from './drobiazgi.js';
+import { readyWall, readyLod } from './gotowe.js';
 import { mat, staly } from './przedmioty.js';
 import { ITEMS, WEEDS, PRINTS } from '../data/podworka.js';
 
@@ -28,6 +29,7 @@ const SLIDE = [[0.70, 1.115], [0.92, 1.03], [2.52, 0.24], [2.80, 0.16]]; // zje�
 // Łańcuch huśtawki: ogniwa na przemian obrócone o ćwierć obrotu.
 const chain = (a, b) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), n = Math.round(d.length() / 0.05), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); return range(n).map((i) => P(new THREE.TorusGeometry(0.015, 0.0035, 4, 8).scale(1, 2, 1).rotateY((i % 2) * Math.PI / 2).applyQuaternion(q).translate(...A.clone().addScaledVector(d, (i + 0.5) / n)), STEEL)); };
 const MODEL = {
+  pacholek: () => M(B(mat('guma', 0.5, 0.1, 0.02), 0.34, 0.03, 0.34, 0, 0.015, 0), P(cyl(0.03, 0.12, 0.42, 10, 0, 0.24, 0), mat('plastik', 0.6, 0.12, 0.02)), P(cyl(0.062, 0.09, 0.12, 10, 0, 0.26, 0), WHITE)),
   wiata: () => M([-2.94, 0, 2.94].flatMap((x) => [-1.29, 1.29].map((z) => B(DARK, 0.09, 2.4, 0.09, x, 1.2, z))), B(TIN(0.2, 0.21, 0.22), 6.2, 0.1, 2.9, 0, 2.45, 0), B(DARK, 6.24, 0.05, 2.94, 0, 2.39, 0), range(13).map((i) => B(i % 3 ? WOOD : PALE, 5.86, 0.11, 0.03, 0, 0.3 + i * 0.155, 1.27)), [-2.95, 2.95].flatMap((x) => range(13).map((i) => B(i % 4 ? WOOD : PALE, 0.03, 0.11, 2.5, x, 0.3 + i * 0.155, 0))), B(CONC, 6, 0.03, 2.7, 0, 0.015, 0)),
   pojemnik: () => M(bin()),
   // Rzeczy pod wiatą, w środku jej bryły kolizyjnej; dokładne pochodzą z plików (PLIK).
@@ -80,12 +82,14 @@ const PLIK = { // wspólne funkcje ułożenia: model z pliku ma środek w x i z
   worek: { nazwa: 'trashbag' }, karton: { nazwa: 'cardboard_box_01' }, skrzynka: { nazwa: 'plastic_crate_02' }, kubel: { nazwa: 'pojemnik-240l' },
   paleta: { nazwa: 'paleta-st', uloz: (g) => mergeGeometries([0, 1, 2].map((i) => g.clone().rotateY([0, 0.03, -0.04][i]).scale(1, 0.94, 0.667).translate([0, 0.015, -0.01][i], i * 0.17, 0))) },
 };
+// Zapora z pobranego modelu (meble.dat); z daleka i na niskiej grafice prosta.
+const ZAPORA = readyWall('barrier', M(range(6).map((i) => B(i % 2 ? WHITE : RED, 0.2, 0.34, 0.03, -0.5 + i * 0.2, 0.85, 0)), [-0.5, 0.5].flatMap((x) => [B(STEEL, 0.04, 1.1, 0.04, x, 0.55, 0), B(STEEL, 0.05, 0.05, 0.5, x, 0.03, 0)])), null, 'lakier');
 const zone = (z) => (z < -52 ? 0 : z < 24 ? 1 : 2);
 export default function podworka() {
   if (typeof document === 'undefined') return [];
   const st = range(3).map(() => new Stamp()), pr = range(3).map(() => ({ p: [], n: [], uv: [] })), out = [], none = new THREE.Color(1, 1, 1), rad = Math.PI / 180;
   const group = new THREE.Group(); group.name = 'kafelek podwórek'; out.push(group); // World.gather() zbiera instancje tylko z grup o nazwie na „kafel”
-  const place = (kind, x, z, a, o = {}, y = 0) => { // sztuka osobno, żeby kula otaczająca była mała; World.gather() i tak połączy jednakowe w pulę
+  const place = (kind, x, z, a, o = {}, y = 0) => { if (kind === 'zapora') { const m = new THREE.InstancedMesh(ZAPORA.near, propMaterial, 1); m.setMatrixAt(0, new THREE.Matrix4().makeRotationY(-a * rad).setPosition(x, y, z)); m.name = 'podwórko zapora'; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = readyLod(ZAPORA, 30, 90); group.add(m); return; } // sztuka osobno, żeby kula otaczająca była mała; World.gather() i tak połączy jednakowe w pulę
     const m = sztuki(`podwórko ${kind}`, para(`podwórko ${kind}${o.h ?? ''}`, () => MODEL[kind](o)), [{ x, y, z, a: a * rad, col: kind === 'pojemnik' ? BINS[o.c ?? 0] : kind === 'bujak' ? TOYS[o.c ?? 0] : undefined }], { at: 90, hdAt: 35, cast: true, plik: PLIK[kind] }); group.add(m); };
   for (const [kind, x, z, a, o] of ITEMS) { place(kind, x, z, a, o); if (kind !== 'wiata') continue; const c = Math.cos(a * rad), s = Math.sin(a * rad); for (const [k, u, v, turn, q, y] of POD_WIATA) place(k, x + u * c - v * s, z + u * s + v * c, a + turn, q, y); }
   const tuft = [0, 1, 2].map((k) => { const p = [], n = [], c = []; for (let i = 0; i < 9; i++) { const a = i * 2.4 + k, h = 0.16 + 0.34 * hash(i, k), r = 0.05 + 0.12 * hash(i, k + 3), w = 0.022, X = Math.cos(a), Z = Math.sin(a), g = 0.10 + 0.10 * hash(i, k + 5); for (const s of [1, -1]) { p.push(X * r - Z * w * s, 0, Z * r + X * w * s, X * r + Z * w * s, 0, Z * r - X * w * s, X * (r + h * 0.45), h, Z * (r + h * 0.45)); for (let q = 0; q < 3; q++) { n.push(0, 1, 0); c.push(g * 0.75, g * 1.15, g * 0.3); } } } const b = new THREE.BufferGeometry(); for (const [q, d] of [['position', p], ['normal', n], ['color', c]]) b.setAttribute(q, new THREE.Float32BufferAttribute(d, 3)); return b; });
