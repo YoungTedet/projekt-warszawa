@@ -6,6 +6,9 @@ import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
 import { MeshBuilder } from '../../world/geometry.js';
 import { MSN, Y, NOTCH, FIELD, PORTAL, STRIPS, SHELL } from '../muzeum-sztuki.js';
 import { Carver } from './rzezbiarz.js';
+import { mat } from '../../world/przedmioty.js';
+import { Zestaw, deska } from './druk-miasta.js';
+import { dwojeDrzwi } from './drzwi.js';
 
 // Gładki biały beton lany w szalunku: ledwo widoczne styki arkuszy, otwory po ściągach, delikatne chmury i cień pod okapem.
 function whiteConcrete() {
@@ -52,7 +55,7 @@ function cladding() {
 }
 
 export function muzeumSztuki({ facadeMaterial }) {
-  const c = new Carver(MSN), { h, w } = MSN, LINE = 0xa9a9a3, MET = 0x54483a;
+  const c = new Carver(MSN), { h, w } = MSN, LINE = 0xa9a9a3, MET = 0x54483a, drzwi = new Zestaw(), drzwi0 = new Zestaw(), BRAZ = mat('lakier', 0x40382f), BRAZ2 = mat('lakier', 0x54483a);
   const SIDES = { S: [h, 1], N: [-h, -1], W: [w, 1], E: [-w, -1] };
   const line = (d, t, y0, y1) => c.panel(d, SIDES[d][0], t - 0.02, t + 0.02, y0, y1, LINE, null, 0.036);
   const holes = [...Object.entries(NOTCH), ...Object.entries(FIELD), ['westPortal', PORTAL]], inside = (d, t, y) => holes.some(([k, q]) => k.startsWith({ S: 'south', W: 'west', E: 'east' }[d] ?? '?') && t > q.t[0] - 0.05 && t < q.t[1] + 0.05 && y > q.y[0] - 0.1 && y < q.y[1] + 0.1);
@@ -76,8 +79,10 @@ export function muzeumSztuki({ facadeMaterial }) {
   // Świetliki i niska attyka.
   for (const [a, b, u, v] of [[-22, -14, -6, 2], [-4, 6, 1, 8], [18, 25, -2, 5]]) { c.box(a, b, u, v, Y.top, Y.top + 0.5, 0xdadad5); c.face([[a + 0.4, Y.top + 0.53, u + 0.4], [b - 0.4, Y.top + 0.53, u + 0.4], [b - 0.4, Y.top + 0.53, v - 0.4], [a + 0.4, Y.top + 0.53, v - 0.4]], 0x59666c, [0, 1, 0]); }
   // Drzwi techniczne w białych ścianach podcienia, brązowione jak na zdjęciach.
-  for (const [d, t] of [['E', -30], ['E', 20.5], ['E', -8], ['W', -30], ['W', -5]]) { const s = d === 'E' ? -1 : 1, p = s * 14.6; c.box(t - 0.95, t + 0.95, p - 0.02, p + s * 0.045, 0.02, 2.45, 0x40382f); c.box(t - 0.86, t - 0.02, p, p + s * 0.07, 0.05, 2.37, MET); c.box(t + 0.02, t + 0.86, p, p + s * 0.07, 0.05, 2.37, MET); c.box(t + 0.08, t + 0.11, p, p + s * 0.12, 0.9, 1.35, 0xb9b3a6); }
+  for (const [d, t] of [['E', -30], ['E', 20.5], ['E', -8], ['W', -30], ['W', -5]]) { // z daleka zostaje prosta wersja
+    const s = d === 'E' ? -1 : 1, [x, z] = c.world(t, s * 14.6), kat = MSN.angle + (s > 0 ? 0 : 180); drzwi.dodaj(x, z, kat, (G, q) => dwojeDrzwi(G, q, { O: BRAZ, K: BRAZ2, napis: 'dostawy' })); drzwi0.dodaj(x, z, kat, (G) => G.push(deska(1.9, 2.45, 0.07, 0, 1.225, 0.035, BRAZ)));
+  }
   // Wejście główne w portalu od strony placu: wiatrołap z dwiema parami drzwi, pochwyty i wycieraczka.
   { const [a, b] = [17.6, 23.7], p = 14.35, D = 0x231f1b; c.box(a, b, p - 0.3, p + 0.35, 2.5, 2.72, D, { bottom: true }); for (let i = 0; i <= 4; i++) { const t = a + ((b - a) * i) / 4; c.box(t - 0.06, t + 0.06, p + 0.2, p + 0.32, 0, 2.5, D); if (i % 2) for (const s of [-0.13, 0.13]) c.bar([t + s, 0.75, p + 0.4], [t + s, 1.75, p + 0.4], 0.035, 0xb9b3a6); } c.box(a + 0.2, b - 0.2, p + 0.6, p + 2.4, 0.005, 0.02, 0x2b2c2d); }
-  return [cladding(), c.mesh(facadeMaterial, { cast: false })];
+  return [cladding(), c.mesh(facadeMaterial, { cast: false }), ...drzwi.siatki('drzwi muzeum', 60, 60, drzwi0)];
 }
