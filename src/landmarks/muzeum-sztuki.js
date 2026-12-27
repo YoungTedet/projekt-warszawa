@@ -20,7 +20,16 @@ export const PORTAL = { t: [15.3, 26], y: [Y.under, 11.1], d: 0.5 };
 export const STRIPS = { W: [[-44, -22], [15, 50]], E: [[-30, -8], [8, 47]] };
 // Trybuna honorowa: środek i kierunek (oś długa równoległa do frontu Pałacu).
 export const TRIBUNE = { x: 151.6, z: -48.2, angle: 70 };
-export const TRYB = { h0: 0.39, h1: 1.215, h2: 2.04, beds: [[-5.4, 2.2, 0.7, 4.3, 2.4], [-11.4, -7.5, 3, 5.6, 1.5], [-11.4, -7.5, 1, 3, 2.3], [-12.05, -8.3, -2.6, -1.8, 2.5], [-8.1, -2.2, -3.4, -1.8, 2.5], [9, 12.05, -2.4, 2.2, 2.5], [9, 12.05, 2.2, 5.6, 1.8], [-10.1, 3.6, 8.6, 9.85, 0.5]] };
+export const TRYB = { rail: { u: 5.6, h: 0.6, at: [[5.35, 'h0'], [3.1, 'h1'], [1.5, 'h1'], [-0.1, 'h2'], [-1.1, 'h2']] }, h0: 0.39, h1: 1.215, h2: 2.04, beds: [[-5.4, 2.2, 0.7, 4.3, 2.4], [-11.4, -7.5, 3, 5.6, 1.5], [-11.4, -7.5, 1, 3, 2.3], [-12.05, -8.3, -2.6, -1.8, 2.5], [-8.1, -2.2, -3.4, -1.8, 2.5], [9, 12.05, -2.4, 2.2, 2.5], [9, 12.05, 2.2, 5.6, 1.8], [-10.1, 3.6, 8.6, 9.85, 0.5]] };
+// Rurka pośrodku szerokich schodów: wierzchołki [x, z, y] w świecie, od dołu; wspólne dla rysunku i deski (skate/rails.js).
+export const trybRail = () => { const a = (TRIBUNE.angle * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), { u, h, at } = TRYB.rail; return at.map(([v, y]) => [TRIBUNE.x + u * c - v * s, TRIBUNE.z + u * s + v * c, TRYB[y] + h]); };
+// Ścieżki z OSM biegną przez schody i taras, a piesi chodzą po y = 0, więc wchodzili w stopnie. Zostają dojścia do krawędzi.
+export function clearTribune(city) {
+  const a = (TRIBUNE.angle * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), inside = (x, z) => { const dx = x - TRIBUNE.x, dz = z - TRIBUNE.z, u = dx * c + dz * s, v = dz * c - dx * s; return Math.abs(u) < 12.95 && v > -4.72 && v < 9.65; };
+  for (const t of Object.values(city.tiles)) t.paths = t.paths.flatMap((p) => { const q = p.p, out = []; let run = null, hit = false;
+    for (let i = 0; i + 3 < q.length; i += 2) { let n = 0; for (let k = 0; k <= 10; k++) if (inside((q[i] + ((q[i + 2] - q[i]) * k) / 10) / 100, (q[i + 1] + ((q[i + 3] - q[i + 1]) * k) / 10) / 100)) n++; if (n > 3) { hit = true; run = null; continue; } if (!run) { run = [q[i], q[i + 1]]; out.push({ ...p, p: run }); } run.push(q[i + 2], q[i + 3]); }
+    return hit ? out : [p]; });
+}
 // Pięcioramienne kandelabry z OSM (x, z): cztery przy schodach i cztery na górnym placu.
 export const CANDELABRA = [[98.4, -14.4], [89.3, -39.3], [83.3, -55.6], [104, 2.2], [63.4, 16.2], [71.6, 38.4], [43.2, -39.6], [35.2, -61.8]];
 // Dziesięciometrowe maszty z pięcioma oprawami (OSM: light:count=5).
@@ -85,7 +94,7 @@ export default {
     SHELL.length = 0; SHELL.push(...k.solids.filter((b) => (b.c === WHITE || b.c === SHADE) && !b.loft));
 
     // --- trybuna honorowa według murków i schodów z OSM (w259909739 i sąsiednie); wysokości oszacowane ze zdjęć ---
-    const t = createKit('trybuna', 'Trybuna honorowa', TRIBUNE), stone = { color: 0x8f8d87, roof: 0xa9a7a0, style: STYLE.BLANK }, dark = { color: 0x7f7b75, roof: 0x8b8882, style: STYLE.BLANK };
+    const t = createKit('trybuna', 'Trybuna honorowa', TRIBUNE), stone = { color: 0xa09a8e, roof: 0xb3ada0, style: STYLE.BLANK, granite: true }, dark = { color: 0x958f84, roof: 0xa49e92, style: STYLE.BLANK, granite: true };
     const { h0, h1, h2 } = TRYB, rise = (h1 - h0) / 5;
     t.loft([[0, t.rect(-12.95, 12.95, -4.72, -3.4)], [2.5, t.rect(-12.4, 12.4, -4.45, -3.4)]], stone); t.loft([[2.5, t.rect(-12.1, 12.1, -4.3, -3.42)], [3.1, t.rect(-12, 12, -4.22, -3.42)]], stone);
     for (const s of [-1, 1]) for (const [a, b, y] of [[-3.9, 1, 3], [1, 2.7, 2.55], [2.7, 5.6, 2.2]]) t.box(...[s * 12.95, s * 12.05].sort((p, q) => p - q), a, b, 0, y, stone); // mury boczne; skos i zwieńczenie w decor/plac-centralny.js

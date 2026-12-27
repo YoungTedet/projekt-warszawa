@@ -344,6 +344,9 @@ const COMMON = `
     float m = floor(vFace.x - ${SURFACE}. + 0.5), s = vKind.y, cs = cos(vFace.y), sn = sin(vFace.y); vec2 P = vec2(vWPos.x * cs + vWPos.z * sn, -vWPos.x * sn + vWPos.z * cs);
     if (vWNor.y < 0.5) { vec2 mt = vec2(dot(vWPos.xz, vec2(-vWNor.z, vWNor.x)), vWPos.y); float w = max(fwidth(mt.x), fwidth(mt.y));
       if (m > 8.5 && m < 9.5) return bricks(col, mt, w, s);
+      if (m > 11.5) { // granit: ciosy 1,2 × 0,6 m, przy ziemi ciemniejsze od wilgoci
+        float row = floor(mt.y / 0.6 + 0.02), k = mt.x / 1.2 + 0.5 * mod(row, 2.), near = 1. - smoothstep(0.012, 0.05, w); vec2 id = vec2(floor(k), row); texBlock(col, ${TEX.granit}, mt, id, w, 1.2, 1.4);
+        col *= 1. + (nHash(id + 4.) - 0.5) * 0.16 * (1. - smoothstep(0.2, 0.9, w)); col *= 1. - 0.42 * near * (1. - smoothstep(0.005, 0.005 + w, min(abs(fract(k + 0.5) - 0.5) * 1.2, abs(fract(mt.y / 0.6 + 0.52) - 0.5) * 0.6))); return col * (0.84 + 0.32 * nFbm(mt * vec2(0.5, 1.1))); }
       if (m > 9.5 && m < 10.5) return col * (1. - 0.45 * smoothstep(0.35, 0.75, fract(mt.y / 0.11)) * (1. - smoothstep(0.03, 0.10, w)));
       return col; }
     if (vWNor.y < 0.985) { vec2 d = normalize(vWNor.xz); P = vec2(dot(vWPos.xz, vec2(-d.y, d.x)), dot(vWPos.xz, d) / max(vWNor.y, 0.2)); }
@@ -354,6 +357,9 @@ const COMMON = `
       col *= mix(1., 0.70 + 0.60 * big, far); col = mix(col, col * vec3(0.60, 0.58, 0.55), smoothstep(0.58, 0.85, run) * 0.6 * far);
       vec2 pc = floor(P / vec2(11., 7.)), pl = fract(P / vec2(11., 7.)) * vec2(11., 7.) - 1.; float ph = nHash(pc + s * 23.); if (ph > 0.74) col *= mix(1., ph > 0.87 ? 1.26 : 0.72, band(pl.x, 0., 3. + ph * 5., w) * band(pl.y, 0., 2.4 + fract(ph * 9.) * 2.6, w) * far);
     }
+    if (m > 11.5) { // granit: płyty 1,2 × 0,6 m z fugą i przetarciami na środku przejścia
+      float row = floor(P.y / 0.6), kx = P.x / 1.2 + 0.37 * mod(row, 3.); vec2 id = vec2(floor(kx), row), e = vec2(0.5 - abs(fract(kx) - 0.5), 0.5 - abs(fract(P.y / 0.6) - 0.5)) * vec2(1.2, 0.6); texBlock(col, ${TEX.granit}, vec2(P.x, -P.y), id, w, 1.1, 1.2);
+      col *= 1. + (nHash(id + 9.) - 0.5) * 0.20 * (1. - smoothstep(0.25, 1., w)); col *= 1. - 0.45 * (1. - smoothstep(0.015, 0.06, w)) * (1. - smoothstep(0.004, 0.004 + w, min(e.x, e.y))); return col * (0.86 + 0.28 * big) * (0.93 + 0.14 * nVal(P * 2.3)); }
     if (m < 1.5) { // papa: pasy metrowej szerokości, zakłady, łaty i ślady po kałużach
       float row = floor(P.y), off = nHash(vec2(row, s * 50.)) * 7.; vec2 roll = vec2(floor((P.x + off) / 7.5), row); float fy = fract(P.y), fx = fract((P.x + off) / 7.5) * 7.5;
       col *= 1. + (nHash(roll + s * 9.) - 0.5) * 0.24 * mid; col *= 1. - 0.32 * fine * max(1. - smoothstep(0.015, 0.05, fy), 1. - smoothstep(0.015, 0.05, fx)); col *= 1. + 0.16 * mid * band(fy, 0.05, 0.16, w);

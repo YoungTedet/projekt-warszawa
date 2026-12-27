@@ -5,6 +5,7 @@ import { STAIRS, DEPTH, toWorld } from '../landmarks/patelnia.js';
 import { BANKS, RUNS } from '../underground/metro-plan.js';
 import { P } from '../underground/metro-frame.js';
 import { STAIRS as HALL_STAIRS, LIFT, DECK, HALL, toWorld as hallWorld } from '../landmarks/dworzec-hala.js';
+import { trybRail, TRIBUNE } from '../landmarks/muzeum-sztuki.js';
 import { FLIGHTS, HALF, PIT } from '../underground/dworzec-plan.js';
 
 const line = (place, a, b, y, y2) => ({ place, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, y2, rail: true, stair: true });
@@ -25,6 +26,7 @@ export function stairRails(city) {
     for (const v of [PIT.v - PIT.w / 2 + 0.08, PIT.v - 0.28, PIT.v + 0.28, PIT.v + PIT.w / 2 - 0.08]) { for (const f of FLIGHTS) if (f.n) put([f.lo, v], [f.hi, v], f.y0 + 0.92, f.y1 + 0.92); put([HALF.u1, v], [HALF.u0, v], HALF.y + 0.92, HALF.y + 0.92); }
     for (const t of HALL_STAIRS) { for (const u of [t.u0, t.u1]) put([u, t.va * t.s], [u, t.vb * t.s], 1.06, t.mid + 1.06); for (const v of [t.vb, t.vc + 0.06]) put([t.u1, v * t.s], [t.u2, v * t.s], t.mid + 1.06, DECK + 1.06); }
   }
+  if (TRIBUNE.x > B.minX && TRIBUNE.x < B.maxX && TRIBUNE.z > B.minZ && TRIBUNE.z < B.maxZ) { const R = trybRail(); for (let i = 1; i < R.length; i++) out.push(line('trybuna honorowa', R[i - 1], R[i], R[i - 1][2], R[i][2])); }
   for (const s of city.solids ?? []) if (s.id === 'poręcz') { const [a, b, c, d] = s.rings[0], m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; out.push(line('stopnie placu Centralnego', m(a, b), m(c, d), s.y1, s.y1)); }
   return out;
 }
