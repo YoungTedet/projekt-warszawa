@@ -11,7 +11,7 @@ import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS, hoarding,
 import { MEBLE } from '../plac-meble.js';
 import { Carver } from './rzezbiarz.js';
 import { mat } from '../../world/przedmioty.js';
-import { parkan, plansza, TLO } from './budowa.js';
+import { parkan, plansza, TLO, zaplecze, znakWykopu } from './budowa.js';
 
 const ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 10, f[i + 1] / 10]); return o; };
 // Osie dawnych ulic Zielnej, Wielkiej i Złotej (OSM), z połową szerokości.
@@ -170,11 +170,12 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
   }
   // Sprzęt i materiały wokół wykopu; osobna siatka, bo z daleka znika.
   const B = new Carver({ ...TRIBUNE, x: 151, z: -48, as: 'lakier' });
+  const slupy = [], znaki = [];
   {
     const [u0, u1] = [PITBOX.u[0] - 0.7, PITBOX.u[1] + 0.7], [v0, v1] = [PITBOX.v[0] - 0.7, PITBOX.v[1] + 0.7], YL = 0xe2b21c, RUST = mat('rdza', 0x6b3d27), WOOD = mat('drewno', 0xb58a52), SKIP = 0x1d4a86;
     const rail = (a, b) => { // żółta siatkowa bariera z tabliczkami
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], p = (t, y) => [a[0] + d[0] * t, y, a[1] + d[1] * t]; for (const y of [0.12, 0.6, 1.12]) B.bar(p(0, y), p(L, y), 0.035, YL);
-      for (let t = 0; t <= L; t += 0.62) B.bar(p(t, 0.1), p(t, 1.12), 0.022, YL); for (let t = 1.2; t < L - 2.5; t += 5) for (const s of [-1, 1]) { const q = (m, y) => { const w = p(m, y); return [w[0] - d[1] * s * 0.03, y, w[2] + d[0] * s * 0.03]; }; B.face([q(t, 0.62), q(t + 2, 0.62), q(t + 2, 0.86), q(t, 0.86)], 0xf0c022, [-d[1] * s, 0, d[0] * s]); }
+      for (let t = 0; t <= L; t += 0.62) B.bar(p(t, 0.1), p(t, 1.12), 0.022, YL); for (let t = 2.4; t < L - 1; t += 5) for (const s of [-1, 1]) znaki.push([...B.world(a[0] + d[0] * t, a[1] + d[1] * t), 70 + (Math.atan2(d[1], d[0]) * 180) / Math.PI + (s > 0 ? 0 : 180)]);
     };
     rail([u0, v0], [u1, v0]); rail([u1, v0], [u1, v1]); rail([u1, v1], [u0, v1]); rail([u0, v1], [u0, v0]);
     // Kratowe rozpory nad wykopem.
@@ -182,21 +183,16 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     // Pręty i czerwone szalunki słupów na stropach, które doszły do poziomu terenu.
     LEVELS.forEach((lv, i) => {
       if (lv > 1) return; const cu = PITBOX.u[0] + ((i % 8) + 0.5) * 7.625, cv = PITBOX.v[0] + (Math.floor(i / 8) + 0.5) * 7.714;
-      for (const [a, b] of [[-2.2, -2.4], [2.3, 1.9]]) { if ((i + a) % 3 > 1.2) B.box(cu + a - 0.35, cu + a + 0.35, cv + b - 0.35, cv + b + 0.35, 0, 2.6, 0xb8261d); for (let k = 0; k < 8; k++) B.bar([cu + a - 0.25 + (k % 3) * 0.25, 0, cv + b - 0.25 + Math.floor(k / 3) * 0.25], [cu + a - 0.25 + (k % 3) * 0.25, 1.5 + (k % 2) * 1.6, cv + b - 0.25 + Math.floor(k / 3) * 0.25], 0.03, RUST); }
+      for (const [a, b] of [[-2.2, -2.4], [2.3, 1.9]]) { if ((i + a) % 3 > 1.2) slupy.push([cu + a, cv + b]); for (let k = 0; k < 8; k++) B.bar([cu + a - 0.25 + (k % 3) * 0.25, 0, cv + b - 0.25 + Math.floor(k / 3) * 0.25], [cu + a - 0.25 + (k % 3) * 0.25, 1.5 + (k % 2) * 1.6, cv + b - 0.25 + Math.floor(k / 3) * 0.25], 0.03, RUST); }
       for (let k = 0; k < 4; k++) B.box(cu - 1.5 + k * 0.05, cu + 1.2, cv - 0.6, cv + 0.7, k * 0.1, k * 0.1 + 0.08, WOOD);
     });
     const skip = (u, v, l, w, h, load) => { // otwarty kontener na gruz o skośnych końcach
       const e = 0.6; for (const s of [-1, 1]) { B.face([[u - l / 2 + e, 0.12, v + s * w / 2], [u + l / 2 - e, 0.12, v + s * w / 2], [u + l / 2, h, v + s * w / 2], [u - l / 2, h, v + s * w / 2]], SKIP, [0, 0, s]); B.face([[u + s * (l / 2 - e), 0.12, v - w / 2], [u + s * (l / 2 - e), 0.12, v + w / 2], [u + s * l / 2, h, v + w / 2], [u + s * l / 2, h, v - w / 2]], SKIP, [s, -0.3, 0]); B.box(u - l / 2, u + l / 2, v + s * (w / 2 + 0.05), v + s * (w / 2 - 0.05), h - 0.1, h, 0x2f62a5); for (let k = -1; k <= 1; k++) B.box(u + k * l * 0.27 - 0.05, u + k * l * 0.27 + 0.05, v + s * w / 2, v + s * (w / 2 + 0.07), 0.2, h - 0.1, 0x173d70); }
-      B.box(u - l / 2 + 0.2, u + l / 2 - 0.2, v - w / 2 + 0.05, v + w / 2 - 0.05, 0.12, h - (load ? 0.15 : 0.55), load ? mat('beton', 0x7c705f) : 0x15294a); if (load) for (let k = 0; k < 16; k++) { const a = u + (rand() - 0.5) * (l - 1.6), b = v + (rand() - 0.5) * (w - 0.7), r = rand() * 3; B.bar([a - Math.cos(r) * 0.8, h - 0.05 + rand() * 0.3, b - Math.sin(r) * 0.4], [a + Math.cos(r) * 0.8, h + rand() * 0.4, b + Math.sin(r) * 0.4], 0.1, k % 3 ? WOOD : 0xc2a070); }
+      B.box(u - l / 2 + 0.42, u + l / 2 - 0.42, v - w / 2 + 0.05, v + w / 2 - 0.05, h - (load ? 0.4 : 0.6), h - (load ? 0.15 : 0.55), load ? mat('beton', 0x7c705f) : 0x15294a); if (load) for (let k = 0; k < 16; k++) { const a = u + (rand() - 0.5) * (l - 1.6), b = v + (rand() - 0.5) * (w - 0.7), r = rand() * 3; B.bar([a - Math.cos(r) * 0.8, h - 0.05 + rand() * 0.3, b - Math.sin(r) * 0.4], [a + Math.cos(r) * 0.8, h + rand() * 0.4, b + Math.sin(r) * 0.4], 0.1, k % 3 ? WOOD : 0xc2a070); }
     };
     skip(-103, 40, 5.4, 2.3, 1.5, true); skip(-110.5, 41, 2.6, 1.5, 1, false); skip(-94.5, 38.6, 2.4, 1.5, 1, false); skip(-118, 39, 5, 2.2, 1.4, true); skip(-60, -6, 5.4, 2.3, 1.5, false);
     for (const [u, v, n, len] of [[-84, 43, 34, 7], [-78, 38, 26, 6], [-61.5, 24, 22, 6]]) for (let k = 0; k < n; k++) { const a = (rand() - 0.5) * 0.25, b = v + (rand() - 0.5) * 2.4, y = 0.05 + (k % 5) * 0.07; B.bar([u - len / 2 * Math.cos(a), y, b - len / 2 * Math.sin(a)], [u + len / 2 * Math.cos(a), y + rand() * 0.05, b + len / 2 * Math.sin(a)], 0.06, k % 4 ? 0x3d3a3a : RUST); }
-    for (const [u, v, a, b, h, c] of [[-58.5, 33, 3.5, 1.4, 0.8, mat('cegla', 0x8b3d2a)], [-133, -8, 6, 2.2, 1.3, mat('lany', 0x8d8a83)], [-134, 0, 5, 1.6, 0.9, WOOD], [-138, 20, 6, 2.4, 2.6, mat('blacha', 0x3f6f9a)], [-122, 45.5, 6, 2.4, 2.5, mat('blacha', 0xc9cbcc)]]) B.box(u - a / 2, u + a / 2, v - b / 2, v + b / 2, 0, h, c);
-  }
-  { // koparka
-    const M = T.world(-71, 41), q = new Carver({ x: M[0], z: M[1], angle: 262, as: 'lakier' }); q.mb = B.mb; const Yl = 0xd9b13a, Dk = 0x3a3d40;
-    for (const v of [-1.1, 1.1]) q.box(-1.9, 1.9, v - 0.3, v + 0.3, 0, 0.85, Dk); q.box(-1.9, 1.3, -1.25, 1.25, 1, 2.1, Yl); q.box(0, 1.35, -1.2, -0.2, 2.1, 3, 0x33393d);
-    q.bar([1.1, 1.9, 0.3], [5.2, 7.2, 0.3], 0.5, Dk); q.bar([5.2, 7.2, 0.3], [7.4, 1.6, 0.3], 0.36, Dk); q.bar([2.2, 2.4, 0.3], [4.2, 5.2, 0.3], 0.16, 0xb9bcbe); q.box(6.9, 8, -0.3, 0.9, 0.5, 1.6, Dk);
+    const { S, gotowe } = zaplecze(T, slupy); for (const [x, z, k] of znaki) znakWykopu(S, x, z, k); out.push(...gotowe()); // kontenery, koparka, szalunki, palety i ostrzeżenia przy wykopie
   }
 
   // --- kandelabry (pięć kloszy) i wysokie maszty z pięcioma oprawami ---
