@@ -169,3 +169,27 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 17:12 | chodnik pod okapem Domów Centrum | Pod białym, gładkim okapem wiszą prostopadle czarne kasetony sklepów; czerwony portal wejścia wystaje do krawędzi okapu | ? | 2 |
 | 17:12 | przed okapem | Długa, falująca ławka: szary betonowy cokół i drewniane siedzisko z desek, wijąca się między gęstymi, kulistymi drzewami | ? | 3 |
 | 17:43 | pasaż przy Domach Centrum, widok na Rotundę | Czerwone parasole z ciemnym, drewnianym płotkiem ogródka po jednej stronie; po drugiej sklep z zielonymi skrzynkami przed wejściem, beżowe parasole i zaparkowana hulajnoga; jasne, duże płyty | ? | 2 |
+
+## Świętokrzyska, zachodnia strona Marszałkowskiej i plac Centralny (film 1)
+
+Źródło: vpBGAbFK9u8, 9:45–17:00, obejrzane próbkami co 10–20 s. Film z maja lub czerwca, więc zieleń jest letnia. Współrzędne przybliżone, wymiary na oko.
+
+| Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
+|---|---|---|---|---|
+| 9:58 | Świętokrzyska, droga rowerowa między drzewami | Asfalt z białym rowerem; po jednej stronie pas nieskoszonej, przewieszającej się trawy (0,5–0,8 m), po drugiej niski żywopłot i parking; korony spotykają się nad drogą i dają plamisty cień | ? | 2 |
+| 10:37 | skrzyżowanie Świętokrzyskiej, ok. (160, −370) | Rabaty przy jezdni: rzadkie, wysokie, szarozielone byliny z fioletowymi kłosami w brązowej ściółce, krawężnik z jasnego betonu; na jezdni wyspa z białych skośnych linii | ? | 2 |
+| 11:04 | wejście w drogę rowerową na południe, ok. (175, −330) | Wolnostojący prostopadłościan z szarych płyt (ok. 6–7 m wys.) przy drodze rowerowej; zakręt asfaltu z jasnym krawężnikiem obok sygnalizatora | bryła z OSM możliwa, wygląd: ? | 1 |
+| 11:18 | droga rowerowa, ok. (195, −290) | Od jezdni pas niskich bylin ok. 2 m, od parku równy, niski żywopłot 0,5 m na całej szerokości pasa z młodymi drzewami; okrągły niebieski znak roweru | ? | 2 |
+| 11:50 | muzeum, północny narożnik, ok. (255, −125) | Czarny okrągły słup ogłoszeniowy z szerokim jasnym daszkiem, motocykl na płytach; rabata z trawą i krzewami pod lipami | ? | 2 |
+| 12:22 | plac przy przejściu, ok. (290, 0) | Szeroki pas guzkowych płytek w kolorze płyt chodnika (beżowy, nie żółty), ok. 0,8–0,9 m, wzdłuż drogi rowerowej; obok rząd biało-czerwonych tablic na gumowych podstawach co ok. 3 m | żółte płytki; tablice: ? | 2 |
+| 12:37 i 14:36 | trawniki placu Centralnego | Niski płotek: cienkie ciemne słupki ok. 0,5 m co 1,5–2 m z jednym zwisającym sznurem, przy narożnikach trawników i rabat | `ropes` w `plac-meble.js`, zasięg: ? | 2 |
+| 12:52–13:23 | parking placu Defilad, na południe od trybuny | Impreza sportowa: rusztowania z betonowymi obciążnikami, wielki okrągły biały dach na słupach, fioletowo-pomarańczowe bannery na ogrodzeniu, agregat; to było czasowe | nie odtwarzać | – |
+| 13:39 | trawniki placu, widok na Pałac | Trawnik z nieregularną ścieżką z pojedynczych płyt, okrągła metalowa ławka wokół pnia, wielopniowe drzewa o luźnych koronach, każde inne | ławki i drzewa są; ścieżka z pojedynczych płyt: ? | 2 |
+| 14:04 | plac przed Pałacem | Drobna, jasnoszara kostka w rzędach, w środku nieregularne pole z ciemniejszego, łupanego kamienia z młodymi drzewami i ławkami dookoła | ? | 3 |
+| 14:36 | południowa część przed teatrem | Kostka, dalej 4–5 bardzo szerokich, niskich stopni z kilkoma rzędami ciemnych poręczy; betonowe misy z roślinami przy cokole kolumny; trójramienne latarnie z białymi kulami | częściowo, liczba poręczy: ? | 3 |
+| 14:55 | przejście między trybuną a muzeum, w stronę Złotej | Szeroka aleja z jasnych, prostokątnych płyt w kilku odcieniach; po lewej pole grubej, ciemnej kostki aż pod muzeum; po prawej trawnik z bardzo niskim płotkiem i wysoki ciemny maszt | ? | 2 |
+| 15:15 | muzeum od placu | Ciemna, drobna kostka ułożona wachlarzem, przechodząca w jaśniejszy pas; okrągłe ławki przy 3 drzewach, ozdobny czarny słup z trzema oprawami, rabata z niskimi krzewami przy ścianie | ? | 2 |
+| 15:33 | przejazd rowerowy przy szklanym sklepieniu metra, ok. (320, 90) | Czerwony przejazd rowerowy z białymi blokami po bokach, obok zebra; trzy czarne słupki z białym paskiem na wjeździe; szklane, łukowe wejście z żółtym M i ciemnymi żebrami | wejście jest; przejazd i słupki: ? | 3 |
+| 16:14 | droga rowerowa na południe, ok. (335, 160) | Droga asfaltowa ok. 3 m; po obu stronach gęsty, falujący żywopłot 0,5–0,6 m, wypełniający cały pas, pod nim ciemna ściółka | ? | 2 |
+| 16:33 | rondo Dmowskiego | Zebra tylko przez drogę rowerową, wysoka biała siatka reklamowa na ścianie, banner na ogrodzeniu, okrągły słup na środku placu | ? | 1 |
+| 16:53 | skarpa przy drodze rowerowej, za rondem | Trawnik z przetartą ziemią, właz w trawie, pojedyncze kuliste krzewy 1–1,5 m, ciemnoniebieska metalowa altana techniczna | ? | 1 |
