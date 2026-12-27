@@ -1,7 +1,8 @@
 // Kałuże: leżą tam, gdzie woda naprawdę zostaje, i zwalniają deskę. Uruchom: node scripts/kaluze-test.mjs
 import { readFile } from 'node:fs/promises';
 import { applyLandmarks } from '../src/landmarks/registry.js';
-import { Kaluze, RODZAJ, KSZTALT, ZAPAS, brzeg, glebia } from '../src/data/kaluze.js';
+import { pads } from '../src/data/fountains.js';
+import { wodotryski, Kaluze, RODZAJ, KSZTALT, ZAPAS, brzeg, glebia } from '../src/data/kaluze.js';
 import { Ground, rect } from '../src/data/placement.js';
 import { Places } from '../src/audio-places.js';
 import { unpack } from '../src/data/load.js';
@@ -14,10 +15,11 @@ import { hasZagroda, toWorld, FRAME } from '../src/skate/zagroda.js';
 
 let failed = 0; const ok = (what, good, info = '') => { if (!good) failed++; console.log(`${good ? 'OK  ' : 'BŁĄD'} ${what}${info ? `: ${info}` : ''}`); };
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), list = city.kaluze, tiles = Object.values(city.tiles), at = (q) => `${q.x.toFixed(0)}, ${q.z.toFixed(0)}`;
-const ile = Object.values(RODZAJ).map((k) => list.filter((q) => q.k === k).length); let ulice = 0; for (const t of tiles) for (const r of t.roads) { const p = unpack(r.p); for (let i = 1; i < p.length; i++) ulice += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); }
+const ile = Object.values(RODZAJ).filter((k) => k < RODZAJ.PLYTA).map((k) => list.filter((q) => q.k === k).length); let ulice = 0; for (const t of tiles) for (const r of t.roads) { const p = unpack(r.p); for (let i = 1; i < p.length; i++) ulice += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); }
 ok('kałuż jest niewiele, ale w całym mieście', list.length > 180 && list.length < 340 && ile.every((n) => n >= 10), `${list.length} na ${(ulice / 1000).toFixed(0)} km ulic; krawężnik, koleiny, skraj alejki, dołki: ${ile.join(', ')}`);
 const pola = new Set(list.map((q) => `${Math.floor(q.x / 250)},${Math.floor(q.z / 250)}`)); ok('są w każdej części mapy', pola.size >= 22, `${pola.size} pól 250 m`);
 const pary = list.flatMap((a, i) => list.slice(i + 1).filter((b) => !(a.k === RODZAJ.KOLEINA && b.k === a.k) && Math.hypot(a.x - b.x, a.z - b.z) < 40)); ok('nie tłoczą się', !pary.length, `${pary.length} bliżej niż 40 m`);
+{ const w = wodotryski(pads(city)), m = new Kaluze([...w]), p = w.find((q) => q.k === RODZAJ.PLYTA); ok('wodotrysk w Pasażu Wiecha: woda na płytach, sucho na kratce i obok', p && m.at(p.x, p.z) > 0.3 && m.at(p.x + Math.cos(p.a) * (p.L - 0.1), p.z + Math.sin(p.a) * (p.L - 0.1)) > 0 && m.at(p.x + Math.cos(p.a) * (p.L + 0.1), p.z + Math.sin(p.a) * (p.L + 0.1)) === 0, p && `${(p.L * 2).toFixed(1)} × ${(p.W * 2).toFixed(1)} m`); }
 const again = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))).kaluze; ok('zawsze w tych samych miejscach', JSON.stringify(again) === JSON.stringify(list));
 
 // Punkty wody co kilkanaście centymetrów (bez 12 cm przy samym kamieniu, gdzie w danych zaczyna się już trawnik): nic nad nimi, nic w nich, żadnych torów ani pasów.

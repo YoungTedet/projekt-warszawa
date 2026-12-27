@@ -54,34 +54,24 @@ granite.onBeforeCompile = (sh) => {
         float n = max(8., floor(6.2832 * vRing.z / 1.1)), q = fract(atan(c.y, c.x) / 6.2832 * n), e = min(q, 1. - q) * 6.2832 * vRing.z / n; if (l > vRing.z - 0.55 && vW.y < 0.51) k *= 1. - 0.45 * (1. - smoothstep(0.004, 0.006 + px, e)) * (1. - smoothstep(0.02, 0.06, px));
         k *= mix(0.55, 1., smoothstep(${WATER.toFixed(2)} + 0.01, ${WATER.toFixed(2)} + 0.07, vW.y + 0.02 * nVal(vW.xz * 6.)) + step(vRing.z - 0.2, l)); diffuseColor.rgb *= min(k, 1.4); } }`);
 };
-// Wodotrysk w posadzce: mokre, ciemne płyty pod cienką warstwą wody, przy brzegu kratka odpływu. Leży na y = 0 jak inne nawierzchnie, więc nie zapisuje głębi.
+// Wodotrysk w posadzce: mokre płyty, przy brzegu kratka odpływu; samą wodę z odbiciami kładzie na nich world/kaluze.js (wodotryski()). Leży na y = 0 jak inne nawierzchnie, więc nie zapisuje głębi.
 // aPad: x, z w osiach płyt, odległość od brzegu (m), miejsce wzdłuż brzegu (m).
 const STEP = 2.4, GRATE = 0.24, WET_ORDER = -38.5, wet = new THREE.MeshLambertMaterial({ color: '#ffffff', depthWrite: false });
-wet.customProgramCacheKey = () => 'wodotrysk-1';
+wet.customProgramCacheKey = () => 'wodotrysk-2';
 wet.onBeforeCompile = (sh) => {
   Object.assign(sh.uniforms, texUniforms, { uTime: worldUniforms.uTime, uLamps: worldUniforms.uLamps, uSkyTop: worldUniforms.uSkyTop, uSkyLow: worldUniforms.uSkyLow });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aPad; varying vec4 vPad; varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPad = aPad; vW = position;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime, uLamps; uniform vec3 uSkyTop, uSkyLow; varying vec4 vPad; varying vec3 vW; ${NOISE} ${TEX_GLSL}
-    float film(vec2 p){ return nVal(p * 2.1 + uTime * vec2(0.35, -0.28)) * 0.6 + nVal(p * 5.7 - uTime * vec2(0.6, 0.5)) * 0.25; }`)
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime, uLamps; uniform vec3 uSkyTop, uSkyLow; varying vec4 vPad; varying vec3 vW; ${NOISE} ${TEX_GLSL}`)
     .replace('#include <color_fragment>', `
       vec3 pv = cameraPosition - vW; float pd = length(pv); pv /= pd; vec2 pp = vPad.xy, dx = dFdx(vW.xz), dy = dFdy(vW.xz); float px = max(length(dx), length(dy)), fine = 1. - smoothstep(0.02, 0.10, px);
       bool grate = vPad.z < ${GRATE.toFixed(2)}; vec2 cell = vec2(1.2, 0.6), sp = pp / cell; sp.x += 0.5 * mod(floor(sp.y), 2.); vec2 id = floor(sp), e = min(fract(sp), 1. - fract(sp)) * cell;
       float joint = (1. - smoothstep(0.004, 0.007 + px, min(e.x, e.y))) * (1. - smoothstep(0.03, 0.12, px)), grain = 0.86 + 0.28 * nFbm(vW.xz * 1.3);
       if (texOn() > 0. && px < 0.05) grain *= mix(1., texWide(${TEX.granit}, vW.xz, dx, dy).x, 0.8 * texOn() * (1. - smoothstep(0.012, 0.05, px)));
-      vec3 slab = vec3(0.070, 0.073, 0.074) * (0.80 + 0.40 * nHash(id)) * grain * (1. - 0.6 * joint);
+      vec3 slab = vec3(0.150, 0.153, 0.152) * (0.80 + 0.40 * nHash(id)) * grain * (1. - 0.6 * joint);
       vec2 jet = pp - floor(pp / ${STEP.toFixed(1)} + 0.5) * ${STEP.toFixed(1)}; float jl = length(jet) + 1e-3, splash = exp(-jl * 3.4) * smoothstep(0.45, 0.95, nVal(pp * 23. + uTime * 5.) * 0.6 + nVal(pp * 47. - uTime * 7.) * 0.5) * fine;
       slab = mix(slab, vec3(0.015), (1. - smoothstep(0.045, 0.05 + px, jl)) * fine); // dysza
       float bars = mix(0.55, smoothstep(0.30, 0.42, abs(fract(vPad.w / 0.034) - 0.5) * 2.), 1. - smoothstep(0.006, 0.016, px)), lip = max(smoothstep(0.03, 0.02, vPad.z), smoothstep(${(GRATE - 0.03).toFixed(2)}, ${(GRATE - 0.02).toFixed(2)}, vPad.z));
-      diffuseColor.rgb = grate ? mix(vec3(0.012), vec3(0.17, 0.175, 0.18), max(bars, lip)) : mix(slab, vec3(0.50, 0.54, 0.55), splash * 0.45);
-      float f0 = film(pp); vec2 rp = vec2(film(pp + vec2(0.06, 0.)) - f0, film(pp + vec2(0., 0.06)) - f0) * 0.55 * fine; rp += jet / jl * cos(jl * 17. - uTime * 9.) * exp(-jl * 1.5) * 0.045 * fine; // kręgi od spadających kropel`)
-    .replace('#include <opaque_fragment>', `if (!grate) { vec3 wn = normalize(vec3(-rp.x, 1., -rp.y)), wr = reflect(-pv, wn); float fr = 0.05 + 0.95 * pow(1. - max(dot(wn, pv), 0.), 4.), pool = 0.55 + 0.45 * smoothstep(0.35, 0.60, nFbm(vW.xz * 0.45)); // woda stoi nierówno, więc odbija plamami
-        vec3 around = mix(uSkyLow * 0.22 + vec3(0.02, 0.025, 0.015), vec3(0.014, 0.017, 0.016), uLamps), mirror = mix(around, mix(uSkyLow, uSkyTop, smoothstep(0.15, 0.7, wr.y)) * (1. - 0.6 * uLamps), smoothstep(0.16, 0.50, wr.y + (nFbm(vW.xz * 0.35) - 0.5) * 0.25 + rp.y)); // nisko odbijają się drzewa i domy, wyżej niebo
-        outgoingLight = mix(outgoingLight, mirror, min(0.62, fr) * pool * (1. - 0.7 * splash));
-        #if NUM_DIR_LIGHTS > 0
-          if (kwSunDir.w < 0.5) outgoingLight += directionalLights[0].color * kwLit * min(1., pow(max(0., dot(wr, kwSunDir.xyz)), 300.) * 2.5) * pool;
-        #endif
-      }
-      #include <opaque_fragment>`);
+      diffuseColor.rgb = grate ? mix(vec3(0.012), vec3(0.17, 0.175, 0.18), max(bars, lip)) : mix(slab, vec3(0.50, 0.54, 0.55), splash * 0.45);`);
 };
 function padMesh(list) {
   const p = [], a = [];

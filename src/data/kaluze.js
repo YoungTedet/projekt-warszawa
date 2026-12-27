@@ -4,7 +4,7 @@ import { Ground, rect } from './placement.js';
 import { COVER } from './streetscape.js';
 import { inPolygon, bounds } from '../geo/polygon.js';
 
-export const RODZAJ = { KRAWEZNIK: 0, KOLEINA: 1, SKRAJ: 2, DOLEK: 3 };
+export const RODZAJ = { KRAWEZNIK: 0, KOLEINA: 1, SKRAJ: 2, DOLEK: 3, PLYTA: 4, NIECKA: 5 }; // dwa ostatnie to woda wodotrysków w posadzce (wodotryski()): prostokąt i elipsa
 const ODSTEP = [0, 62, 46, 58], KROPLA = 7; // m między kałużami danego rodzaju (przy krawężniku liczy się ODSTEP_KR) i wolne miejsce wokół pasów
 const ODSTEP_KR = 54, CELL = 6, key = (i, j) => i * 100003 + j, hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -12,9 +12,13 @@ const ODSTEP_KR = 54, CELL = 6, key = (i, j) => i * 100003 + j, hash = (a, b, c 
 // Kształt: elipsa z falującym brzegiem. Ten sam wzór ma shader (KSZTALT), więc deska zwalnia dokładnie tam, gdzie widać wodę.
 export const brzeg = (th, s) => 1 + 0.15 * Math.sin(2 * th + s * 6.28) + 0.10 * Math.sin(3 * th + s * 17.1) + 0.06 * Math.sin(5 * th + s * 41.3);
 export const KSZTALT = 'float kBrzeg(float th, float s){ return 1. + 0.15 * sin(2. * th + s * 6.28) + 0.10 * sin(3. * th + s * 17.1) + 0.06 * sin(5. * th + s * 41.3); }';
+// Odległość od brzegu w głąb dla każdego rodzaju: p to miejsce w osiach kałuży, r jej półosie, z ziarno, k rodzaj.
+export const GLEBIA = `${KSZTALT}
+  float kGlebia(vec2 p, vec2 r, float z, float k){ if (k > 3.5 && k < 4.5) { vec2 e = r - abs(p); return min(e.x, e.y); } vec2 U = p / r; return (kBrzeg(atan(U.y, U.x), z) - length(U)) * r.y; }`;
 export const ZAPAS = 1.34; // o tyle razy dalej niż półosie sięga najdalszy punkt brzegu
 export function glebia(q, x, z) { // metry od brzegu w głąb; ujemne poza wodą
   const c = Math.cos(q.a), s = Math.sin(q.a), dx = x - q.x, dz = z - q.z, u = dx * c + dz * s, v = -dx * s + dz * c; if (q.k === RODZAJ.KRAWEZNIK && v < 0) return -1;
+  if (q.k === RODZAJ.PLYTA) return Math.min(q.L - Math.abs(u), q.W - Math.abs(v), 0.4);
   const U = u / q.L, V = v / q.W; return (brzeg(Math.atan2(V, U), q.s) - Math.hypot(U, V)) * q.W;
 }
 
@@ -81,6 +85,13 @@ export function rozlej(city, ground, at) {
   }
   for (const q of out) for (const k of ['x', 'z', 'a', 'L', 'W']) q[k] = Math.round(q[k] * 1000) / 1000;
   return out;
+}
+
+// Woda na płytach wodotrysków: ta sama tafla co w kałużach, więc tak samo odbija, chlapie i zwalnia deskę. Osobna lista, bo piesi omijają te miejsca inaczej niż kałuże.
+export function wodotryski(list) {
+  return list.map((f) => { const c = Math.cos(f.angle), s = Math.sin(f.angle), U = [], V = []; for (const [x, z] of f.ring) { const a = x - f.x, b = z - f.z; U.push(a * c + b * s); V.push(-a * s + b * c); }
+    const u0 = Math.min(...U), u1 = Math.max(...U), v0 = Math.min(...V), v1 = Math.max(...V); let area = 0; f.ring.forEach(([ax, az], i) => { const [bx, bz] = f.ring[(i + 1) % f.ring.length]; area += (ax * bz - bx * az) / 2; });
+    return Math.abs(area) > 0.93 * (u1 - u0) * (v1 - v0) ? { x: f.x, z: f.z, a: f.angle, L: (u1 - u0) / 2 - 0.27, W: (v1 - v0) / 2 - 0.27, s: 0.37, k: RODZAJ.PLYTA } : { x: f.x, z: f.z, a: f.angle, L: (u1 - u0) * 0.33, W: (v1 - v0) * 0.33, s: 0.37, k: RODZAJ.NIECKA }; });
 }
 
 // Szybkie pytanie „czy tu jest woda”: at(x, z) = metry od brzegu w głąb (0 = sucho), q = ostatnio trafiona kałuża.
