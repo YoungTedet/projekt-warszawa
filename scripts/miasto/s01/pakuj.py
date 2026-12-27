@@ -2,7 +2,7 @@
 import numpy as np,json,os,gzip,sys,subprocess
 D=np.load('zlozony.npz',allow_pickle=True); N=[str(n) for n in D['nazwy']]; os.makedirs('cz',exist_ok=True); ile={}
 for i,n in enumerate(N): ile[n]=ile.get(n,0)+len(D[f'{i}_T'])
-CEL=dict(oko=(296,296,296),glowa=(7800,3600,1700),dlonie=(7000,2200,900),koszulka=(2600,1000,450),wlosy=(26000,11000,4200),czepek=(1000,500,250),kurtka=(11712,4600,1900),jeansy=(15000,4200,1500),buty=(11000,3000,900),sluchawki=(400,400,300))
+CEL=dict(oko=(296,296,296),glowa=(7800,3600,1700),dlonie=(7000,2200,900),koszulka=(2600,1000,450),wlosy=(26000,11000,4200),czepek=(1000,500,250),kurtka=(11712,4600,1900),jeansy=(15000,4200,1500),buty=(11000,3000,900),sluchawki=(400,400,300),pasek=(700,500,300))
 spis=[]
 for i,n in enumerate(N):
     P,U,Nn,T=[D[f'{i}_{k}'] for k in 'PUNT']; open(f'cz/{i}.bin','wb').write(np.c_[P,Nn,U].astype('<f4').tobytes()+T.astype('<u4').tobytes()); w=.004 if n!='glowa' else .008; spis.append(dict(plik=str(i),v=len(P),t=len(T),cel=[max(8,int(c*len(T)/ile[n])) for c in CEL[n]],wagi=[w,w,w,.02,.02] if n!='wlosy' else [.001,.001,.001,.02,.02]))
