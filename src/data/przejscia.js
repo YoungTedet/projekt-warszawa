@@ -3,8 +3,8 @@ import { distToSegment, inPolygon, bounds } from '../geo/polygon.js';
 
 // Miejsca urządzone celowo zostają takie, jakie są: [x, z, kąt w stopniach, połowa długości, połowa szerokości].
 const CELOWE = { 'plac Centralny': [170, -46, 0, 70, 54], Zagroda: [127, -258, -18.6, 42, 12], patelnia: [309, 162, -25.62, 52, 48], 'hala dworca': [-194.5, 332.4, -19.2, 37, 26] };
-// Meble nagranych rozmów i scenek: dwie ławki (miejsca z `lawka` w glosy/rozmowy.json) i paczkomat (scenka 183).
-const ROZMOWY = [[63.2, 112.6], [-71.1, -192.5], [330.67, 487.37]];
+// Meble nagranych rozmów i scenek: trzy ławki (miejsca z `lawka` w glosy/rozmowy.json) i paczkomat (scenka 183).
+const ROZMOWY = [[63.2, 112.6], [-71.1, -192.5], [-28.06, -196.6], [330.67, 487.37]];
 
 const STEP = 3, LANE = 1, STRIP = 1.5, ZEBRA = 3; // m: długość kawałka osi, połowa wolnego pasa na chodniku, pas mebli przy brzegu szerokiego deptaka, wolne miejsce wokół wejścia na pasy
 export class Przejscia {

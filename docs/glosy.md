@@ -4716,8 +4716,115 @@ Razem: 10 plików, 377 znaków.
 | `rozmowa.498.63` | Krzysiek, ja bym mogła wreszcie spać. | Renata | 46 | nie śpi od tygodnia | 37 |
 | `rozmowa.498.64` | Ale w spodniach mnie nagrasz. | Krzysztof | 49 | sąsiad z góry | 29 |
 | `rozmowa.498.65` | W spodniach nie zadziała. | Igor | 21 | syn Krzysztofa, właśnie zrobił prawo jazdy | 25 |
+| `rozmowa.601.01` | Двадцять хвилин, Денисе. Двадцять.<br>Dwadzieścia minut, Denis. Dwadzieścia. | Аліна | 21 | udaje obrażoną, rozbawiona | 34 |
+| `rozmowa.601.02` | Та я тут був! Я під пальмою стояв!<br>Przecież tu byłem! Pod palmą stałem! | Денис | 22 | zdyszany, tłumaczy się | 34 |
+| `rozmowa.601.03` | Я писала: під Ротондою.<br>Pisałam: pod Rotundą. | Аліна | 21 | udaje obrażoną, rozbawiona | 23 |
+| `rozmowa.601.04` | Ну так… вона ж кругла. Я думав, це про рондо.<br>No tak… ona jest okrągła. Myślałem, że chodzi o rondo. | Денис | 22 | zdyszany, tłumaczy się | 45 |
+| `rozmowa.601.05` | Ти чотири роки в Варшаві.<br>Jesteś w Warszawie cztery lata. | Аліна | 21 | udaje obrażoną, rozbawiona | 25 |
+| `rozmowa.601.06` | Три з половиною! І я на Празі живу, у нас там пальми нема.<br>Trzy i pół! I mieszkam na Pradze, tam nie mamy palmy. | Денис | 22 | zdyszany, tłumaczy się | 58 |
+| `rozmowa.601.07` | А телефон?<br>A telefon? | Аліна | 21 | udaje obrażoną, rozbawiona | 10 |
+| `rozmowa.601.08` | Сів.<br>Padł. | Денис | 22 | zdyszany, tłumaczy się | 4 |
+| `rozmowa.601.09` | Ти мені щойно з нього сторіс лайкнув.<br>Przed chwilą polubiłeś z niego moją relację. | Аліна | 21 | udaje obrażoną, rozbawiona | 37 |
+| `rozmowa.601.10` | …Блядь. Ну, він потім сів.<br>…Kurwa. No, potem padł. | Денис | 22 | zdyszany, tłumaczy się | 26 |
+| `rozmowa.601.10.czysta` | …Чорт. Ну, він потім сів.<br>czytaj: Чорт. Ну, він потім сів.<br>…Cholera. No, potem padł. | Денис | 22 | zdyszany, tłumaczy się | 24 |
+| `rozmowa.601.11` | Добре. Кава з тебе. І те тістечко, з маком.<br>Dobra. Stawiasz kawę. I to ciastko, z makiem. | Аліна | 21 | udaje obrażoną, rozbawiona | 43 |
+| `rozmowa.601.12` | Два тістечка. Тільки не ображайся.<br>Dwa ciastka. Tylko się nie obrażaj. | Денис | 22 | zdyszany, tłumaczy się | 34 |
+| `rozmowa.601.13` | Та я не ображаюсь. Я голодна, дурню. Пішли.<br>Nie obrażam się. Jestem głodna, głupku. Chodź. | Аліна | 21 | udaje obrażoną, rozbawiona | 43 |
+| `rozmowa.602.01` | Моя вже мене виправляє. При людях, розумієш?<br>Moja już mnie poprawia. Przy ludziach, rozumiesz? | Оля | 37 | zmęczona, ciepła | 44 |
+| `rozmowa.602.02` | А що ти сказала?<br>A co powiedziałaś? | Ірина | 41 | praktyczna, dowcipna | 16 |
+| `rozmowa.602.03` | Та в магазині. Кажу: «проше пані, дві булки». А вона: «Мамо, бу-у-лки».<br>No w sklepie. Mówię: „proszę pani, dwie bułki”. A ona: „Mamo, bu-u-łki”. | Оля | 37 | zmęczona, ciepła | 71 |
+| `rozmowa.602.04` | Моя перестала зі мною в чергу ставати. Каже, їй соромно.<br>Moja przestała ze mną stać w kolejce. Mówi, że jej wstyd. | Ірина | 41 | praktyczna, dowcipna | 56 |
+| `rozmowa.602.05` | А потім прийшла і питає: «Мам, а як українською „ołówek”?»<br>A potem przychodzi i pyta: „Mamo, a jak po ukraińsku będzie »ołówek«?” | Оля | 37 | zmęczona, ciepła | 58 |
+| `rozmowa.602.06` | Ой.<br>Oj. | Ірина | 41 | praktyczna, dowcipna | 3 |
+| `rozmowa.602.07` | Отож. Я стою і думаю: сміятися мені чи плакати.<br>No właśnie. Stoję i myślę: śmiać się czy płakać. | Оля | 37 | zmęczona, ciepła | 47 |
+| `rozmowa.602.08` | І що ти?<br>I co ty? | Ірина | 41 | praktyczna, dowcipna | 8 |
+| `rozmowa.602.09` | Сказала: «Олівець, сонечко». Записала на холодильнику.<br>Powiedziałam: „Oliweć, słoneczko”. Zapisałam na lodówce. | Оля | 37 | zmęczona, ciepła | 54 |
+| `rozmowa.602.10` | У нас весь холодильник у таких папірцях. Чоловік каже, скоро молоко не знайдемо.<br>U nas cała lodówka w takich karteczkach. Mąż mówi, że niedługo nie znajdziemy mleka. | Ірина | 41 | praktyczna, dowcipna | 80 |
+| `rozmowa.602.11` | А ти в суботу приходь зі своєю. Хай між собою балакають.<br>A ty w sobotę przyjdź ze swoją. Niech między sobą gadają. | Оля | 37 | zmęczona, ciepła | 56 |
+| `rozmowa.602.12` | Прийду. Вареників наліплю. Бо ті, з пачки, ну… ти ж сама знаєш.<br>Przyjdę. Nalepię pierogów. Bo te z paczki, no… sama wiesz. | Ірина | 41 | praktyczna, dowcipna | 63 |
+| `rozmowa.603.01` | Він каже: «Це на вчора». Як це, блядь, на вчора?<br>On mówi: „To na wczoraj”. Jak to, kurwa, na wczoraj? | Сашко | 27 | wkurzony, szybki | 48 |
+| `rozmowa.603.01.czysta` | Він каже: «Це на вчора». Як це, блін, на вчора?<br>On mówi: „To na wczoraj”. Jak to, kurde, na wczoraj? | Сашко | 27 | wkurzony, szybki | 47 |
+| `rozmowa.603.02` | Спокійно. Кава є?<br>Spokojnie. Kawa jest? | Вітя | 47 | stary wyjadacz, spokojny | 17 |
+| `rozmowa.603.03` | Ми цю яму у вівторок закопали!<br>Zakopaliśmy ten dół we wtorek! | Сашко | 27 | wkurzony, szybki | 30 |
+| `rozmowa.603.04` | А в середу приїхали водопровідники і розкопали.<br>A w środę przyjechali wodociągowcy i rozkopali. | Вітя | 47 | stary wyjadacz, spokojny | 47 |
+| `rozmowa.603.05` | А завтра?<br>A jutro? | Сашко | 27 | wkurzony, szybki | 9 |
+| `rozmowa.603.06` | Завтра газ.<br>Jutro gaz. | Вітя | 47 | stary wyjadacz, spokojny | 11 |
+| `rozmowa.603.07` | Та ну. А чого вони не можуть разом?<br>No weź. A czemu nie mogą razem? | Сашко | 27 | wkurzony, szybki | 35 |
+| `rozmowa.603.08` | Сашко. Я в цьому місті дев'ять років. Цю яму я копаю… вчетверте.<br>Saszko. Jestem w tym mieście dziewięć lat. Ten dół kopię… czwarty raz. | Вітя | 47 | stary wyjadacz, spokojny | 64 |
+| `rozmowa.603.09` | Цю саму?<br>Ten sam? | Сашко | 27 | wkurzony, szybki | 8 |
+| `rozmowa.603.10` | Цю саму. Я її вже по каменях впізнаю.<br>Ten sam. Poznaję go już po kamieniach. | Вітя | 47 | stary wyjadacz, spokojny | 37 |
+| `rozmowa.603.11` | Пиздець.<br>Ja pierdolę. | Сашко | 27 | wkurzony, szybki | 8 |
+| `rozmowa.603.11.czysta` | Капець.<br>Masakra. | Сашко | 27 | wkurzony, szybki | 7 |
+| `rozmowa.603.12` | Чого капець? Робота є. Пий каву, поки гаряча.<br>Czemu masakra? Robota jest. Pij kawę, póki gorąca. | Вітя | 47 | stary wyjadacz, spokojny | 45 |
+| `rozmowa.604.01` | Дивись. Злота, чотири, квартира чотири. А він пише: «сорок чотири».<br>Patrz. Złota cztery, mieszkania cztery. A on pisze: „czterdzieści cztery”. | Ярик | 24 | kurier, zgubiony | 67 |
+| `rozmowa.604.02` | То це ж хмарочос. Он той, як вітрило.<br>To przecież ten wieżowiec. O tamten, jak żagiel. | Настя | 26 | bystra, bez litości | 37 |
+| `rozmowa.604.03` | Там охорона мене не пускає. Кажуть: «Який поверх?» А я звідки знаю?<br>Tam mnie ochrona nie wpuszcza. Mówią: „Które piętro?”. A skąd mam wiedzieć? | Ярик | 24 | kurier, zgubiony | 67 |
+| `rozmowa.604.04` | Подзвони.<br>Zadzwoń. | Настя | 26 | bystra, bez litości | 9 |
+| `rozmowa.604.05` | Дзвонив! Він каже: «Зараз спущусь». Це було… тринадцять хвилин тому.<br>Dzwoniłem! Mówi: „Zaraz zejdę”. To było… trzynaście minut temu. | Ярик | 24 | kurier, zgubiony | 68 |
+| `rozmowa.604.06` | Ну так там п'ятдесят два поверхи.<br>No bo tam są pięćdziesiąt dwa piętra. | Настя | 26 | bystra, bez litości | 33 |
+| `rozmowa.604.07` | Він що, сходами йде?!<br>To co on, schodami idzie?! | Ярик | 24 | kurier, zgubiony | 21 |
+| `rozmowa.604.08` | А що там?<br>A co tam masz? | Настя | 26 | bystra, bez litości | 9 |
+| `rozmowa.604.09` | Суп.<br>Zupę. | Ярик | 24 | kurier, zgubiony | 4 |
+| `rozmowa.604.10` | Ой, Ярику. То вже не суп. То вже історія.<br>Oj, Jarik. To już nie zupa. To już historia. | Настя | 26 | bystra, bez litości | 41 |
+| `rozmowa.604.11` | Чекай… дзвонить. Так! Так, я внизу! …Що значить «не ваш»?<br>Czekaj… dzwoni. Tak! Tak, jestem na dole! …Jak to „nie pana”? | Ярик | 24 | kurier, zgubiony | 57 |
+| `rozmowa.604.12` | Чотири дріб чотири. Я ж казала.<br>Cztery łamane przez cztery. Mówiłam. | Настя | 26 | bystra, bez litości | 31 |
+| `rozmowa.604.13` | Ти казала «вітрило»!<br>Mówiłaś „żagiel”! | Ярик | 24 | kurier, zgubiony | 20 |
+| `rozmowa.605.01` | О. А цей я знаю. Такий самий у Москві стоїть.<br>O. A ten znam. Taki sam stoi w Moskwie. | Бабуся Галя | 70 | stanowcza, ciekawska | 45 |
+| `rozmowa.605.02` | Бабо, тихіше.<br>Babciu, ciszej. | Максим | 18 | cierpliwy, trochę zażenowany | 13 |
+| `rozmowa.605.03` | А що я такого сказала? Стоїть же!<br>A co ja takiego powiedziałam? No stoi! | Бабуся Галя | 70 | stanowcza, ciekawska | 33 |
+| `rozmowa.605.04` | Тут це… ну, болюча тема. Поїхали краще нагору, там видно все місто.<br>Tu to jest… no, drażliwy temat. Lepiej wjedźmy na górę, stamtąd widać całe miasto. | Максим | 18 | cierpliwy, trochę zażenowany | 67 |
+| `rozmowa.605.05` | Скільки?<br>Ile? | Бабуся Галя | 70 | stanowcza, ciekawska | 8 |
+| `rozmowa.605.06` | Та я заплачу.<br>Przecież ja zapłacę. | Максим | 18 | cierpliwy, trochę zażenowany | 13 |
+| `rozmowa.605.07` | Я не питаю, хто. Я питаю, скільки.<br>Nie pytam, kto. Pytam, ile. | Бабуся Галя | 70 | stanowcza, ciekawska | 34 |
+| `rozmowa.605.08` | …Двадцять вісім.<br>…Dwadzieścia osiem. | Максим | 18 | cierpliwy, trochę zażenowany | 16 |
+| `rozmowa.605.09` | За ліфт?! Та я за ці гроші полуниці куплю. Два кіло!<br>Za windę?! Za te pieniądze kupię truskawek. Dwa kilo! | Бабуся Галя | 70 | stanowcza, ciekawska | 52 |
+| `rozmowa.605.10` | Бабо, ну це ж один раз.<br>Babciu, to przecież jeden raz. | Максим | 18 | cierpliwy, trochę zażenowany | 23 |
+| `rozmowa.605.11` | Отож. Один раз і подивлюся. Знизу.<br>No właśnie. Jeden raz popatrzę. Z dołu. | Бабуся Галя | 70 | stanowcza, ciekawska | 34 |
+| `rozmowa.605.12` | Бабо… одне фото. На тлі годинника. Для мами.<br>Babciu… jedno zdjęcie. Na tle zegara. Dla mamy. | Максим | 18 | cierpliwy, trochę zażenowany | 44 |
+| `rozmowa.605.13` | Ну добре. Тільки щоб шпиль не з голови ріс. Як минулого разу.<br>No dobrze. Tylko żeby iglica nie wyrastała mi z głowy. Jak ostatnio. | Бабуся Галя | 70 | stanowcza, ciekawska | 61 |
+| `rozmowa.606.01` | Стоп, стоп. А що ви написали в третьому?<br>Stop, stop. A co napisaliście w trzecim? | Катя | 23 | rozemocjonowana | 40 |
+| `rozmowa.606.02` | «Dwie książki». Легко.<br>czytaj: Двє кшьонжкі. Легко.<br>„Dwie książki”. Łatwe. | Богдан | 25 | pewny siebie, do czasu | 20 |
+| `rozmowa.606.03` | А я «dwa». Блядь.<br>czytaj: А я два. Блядь.<br>A ja „dwa”. Kurwa. | Катя | 23 | rozemocjonowana | 15 |
+| `rozmowa.606.03.czysta` | А я «dwa». Блін.<br>A ja „dwa”. Kurde. | Катя | 23 | rozemocjonowana | 16 |
+| `rozmowa.606.04` | Та не переживай. Там же прохідний п'ятдесят відсотків.<br>Nie przejmuj się. Przecież próg to pięćdziesiąt procent. | Богдан | 25 | pewny siebie, do czasu | 54 |
+| `rozmowa.606.05` | А усний? Мені дали картинку. Там пан, собака і парасолька. І все!<br>A ustny? Dali mi obrazek. Pan, pies i parasolka. I tyle! | Катя | 23 | rozemocjonowana | 65 |
+| `rozmowa.606.06` | І що ти сказала?<br>I co powiedziałaś? | Богдан | 25 | pewny siebie, do czasu | 16 |
+| `rozmowa.606.07` | Що собака йде на роботу.<br>Że pies idzie do pracy. | Катя | 23 | rozemocjonowana | 24 |
+| `rozmowa.606.08` | Геніально.<br>Genialne. | Богдан | 25 | pewny siebie, do czasu | 10 |
+| `rozmowa.606.09` | Вона сміялася! Екзаменаторка! Це добре чи погано?<br>Śmiała się! Egzaminatorka! To dobrze czy źle? | Катя | 23 | rozemocjonowana | 49 |
+| `rozmowa.606.10` | Це добре. А я говорив п'ять хвилин про екологію. Без жодної помилки.<br>To dobrze. A ja mówiłem pięć minut o ekologii. Bez jednego błędu. | Богдан | 25 | pewny siebie, do czasu | 68 |
+| `rozmowa.606.11` | Богдане. Тебе питали про сім'ю.<br>Bohdan. Pytali cię o rodzinę. | Леся | 24 | cicha, dobija jednym zdaniem | 31 |
+| `rozmowa.606.12` | …Що?<br>…Co? | Богдан | 25 | pewny siebie, do czasu | 4 |
+| `rozmowa.606.13` | Я за дверима стояла. «Proszę opowiedzieć o rodzinie».<br>czytaj: Я за дверима стояла. Проше оповєдзєчь о родзінє.<br>Stałam za drzwiami. „Proszę opowiedzieć o rodzinie”. | Леся | 24 | cicha, dobija jednym zdaniem | 48 |
+| `rozmowa.606.14` | О боже. Пішли їсти.<br>O Boże. Chodźmy coś zjeść. | Катя | 23 | rozemocjonowana | 19 |
+| `rozmowa.607.01` | 我跟你们说，这个就是饺子。<br>Mówię wam, to są po prostu jiaozi. | Wei | 25 | pewny siebie, rozmowny | 13 |
+| `rozmowa.607.02` | 人家叫 pierogi。<br>czytaj: 人家叫皮耶罗吉。<br>Oni mówią na to pierogi. | Mei | 25 | rozbawiona, rzeczowa | 8 |
+| `rozmowa.607.03` | 叫什么都行，反正是饺子。皮、馅儿、煮一下，完了。<br>Niech mówią, jak chcą, to są jiaozi. Ciasto, farsz, gotujesz i już. | Wei | 25 | pewny siebie, rozmowny | 24 |
+| `rozmowa.607.04` | 里面是土豆。<br>W środku są ziemniaki. | Guo | 70 | głodny, krótko | 6 |
+| `rozmowa.607.05` | ……什么？<br>czytaj: 什么？<br>…Co? | Wei | 25 | pewny siebie, rozmowny | 3 |
+| `rozmowa.607.06` | 土豆，还有奶酪。<br>Ziemniaki i ser. | Guo | 70 | głodny, krótko | 8 |
+| `rozmowa.607.07` | 面包着土豆？那不是主食包主食吗！<br>Ziemniaki w cieście? Przecież to zapychacz w zapychaczu! | Wei | 25 | pewny siebie, rozmowny | 16 |
+| `rozmowa.607.08` | 你先尝一个再说。昨天谁一个人吃了十二个？<br>Najpierw spróbuj, potem gadaj. A kto wczoraj sam zjadł dwanaście? | Mei | 25 | rozbawiona, rzeczowa | 20 |
+| `rozmowa.607.09` | 那是……那是为了研究。<br>To było… to było badawczo. | Wei | 25 | pewny siebie, rozmowny | 11 |
+| `rozmowa.607.10` | 有醋吗？<br>Mają ocet? | Guo | 70 | głodny, krótko | 4 |
+| `rozmowa.607.11` | 没有醋。有酸奶油。<br>Octu nie ma. Jest śmietana. | Mei | 25 | rozbawiona, rzeczowa | 9 |
+| `rozmowa.607.12` | 我想回家。<br>Chcę do domu. | Guo | 70 | głodny, krótko | 5 |
+| `rozmowa.607.13` | 别啊！走走走，再研究一盘。<br>No nie! Chodźcie, zbadamy jeszcze jeden talerz. | Wei | 25 | pewny siebie, rozmowny | 13 |
+| `rozmowa.608.01` | 地图说往左。<br>Mapa mówi, że w lewo. | Mei | 25 | traci cierpliwość | 6 |
+| `rozmowa.608.02` | 不对不对，往右。你看那个大楼，刚才在我们后面。<br>Nie, nie, w prawo. Zobacz, ten wieżowiec był przed chwilą za nami. | Wei | 25 | uparty | 23 |
+| `rozmowa.608.03` | 那个大楼从哪儿看都一样！<br>Ten wieżowiec z każdej strony wygląda tak samo! | Mei | 25 | traci cierpliwość | 12 |
+| `rozmowa.608.04` | 像北京展览馆。<br>Podobny do Hali Wystawowej w Pekinie. | Guo | 70 | spokojny | 7 |
+| `rozmowa.608.05` | 对吧！我也觉得像。就是高了一点儿。<br>No nie? Też mi się wydaje. Tylko trochę wyższy. | Wei | 25 | uparty | 17 |
+| `rozmowa.608.06` | 高了一百五十米，一点儿。<br>Sto pięćdziesiąt metrów, trochę. | Mei | 25 | traci cierpliwość | 12 |
+| `rozmowa.608.07` | 我们问一下别人吧。<br>Może kogoś zapytajmy. | Wei | 25 | uparty | 9 |
+| `rozmowa.608.08` | 你去问。<br>Ty zapytaj. | Mei | 25 | traci cierpliwość | 4 |
+| `rozmowa.608.09` | 我波兰语就会一句：dzień dobry。<br>czytaj: 我波兰语就会一句：金，多布雷。<br>Po polsku umiem tylko: dzień dobry. | Wei | 25 | uparty | 15 |
+| `rozmowa.608.10` | 够了。然后用手指。<br>Wystarczy. Resztę pokażesz palcem. | Guo | 70 | spokojny | 9 |
+| `rozmowa.608.11` | 等一下……地图转过来了。是往右。<br>Czekajcie… mapa się obróciła. Jednak w prawo. | Mei | 25 | traci cierpliwość | 16 |
+| `rozmowa.608.12` | 我说什么来着！<br>A nie mówiłem! | Wei | 25 | uparty | 7 |
+| `rozmowa.608.13` | 你闭嘴。<br>Cicho bądź. | Mei | 25 | traci cierpliwość | 4 |
 
-Razem: 4224 plików, 120 128 znaków.
+Razem: 4331 plików, 123 204 znaków.
 
 ### telefon
 
@@ -5316,8 +5423,8 @@ Razem: 52 plików, 2563 znaków.
 | Metro | 10 | 678 |
 | Dworzec | 144 | 3523 |
 | Tramwaje i autobusy | 96 | 2356 |
-| Rozmowy i reakcje | 4250 | 121 060 |
+| Rozmowy i reakcje | 4357 | 124 136 |
 | W tym niezatwierdzone szkice | 250 | 6557 |
-| **Razem** | **5036** | **155 905** |
+| **Razem** | **5143** | **158 981** |
 
 <!-- spis: koniec -->

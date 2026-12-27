@@ -33,6 +33,7 @@ export class Walkers {
   constructor(sim, city, n) {
     this.sim = sim; this.edges = sim.walks; this.ground = Ground.of(city); this.posts = new Map(); this.grid = new Map(); this.queue = []; this.tick = 0; this.near = []; this.used = []; this.later = []; this.st = []; this.hoods = new Map(); this.fence = 0;
     for (const t of Object.values(city.tiles)) { for (let i = 0; i + 1 < t.trees.length; i += 2) this.post(t.trees[i] / 100, t.trees[i + 1] / 100, 0.42); for (const l of [t.lamps, t.parkLamps]) for (let i = 0; l && i + 2 < l.length; i += 3) this.post(l[i] / 100, l[i + 1] / 100, 0.34); }
+    for (const q of city.omijaj ?? []) this.post(...q); // rampy i rurki spotów na deskę
     for (const q of city.kaluze ?? []) if (q.k > 1) { const n = Math.max(0, Math.ceil((q.L - q.W) / q.W)); for (let i = -n; i <= n; i++) { const u = n ? (i / n) * (q.L - q.W) : 0; this.post(q.x + Math.cos(q.a) * u, q.z + Math.sin(q.a) * u, q.W * 0.85); } } // kałuże na chodnikach i placach się omija
     // Witryny lokali: x, z i kierunek na zewnątrz ściany.
     this.shops = new Map(); for (const t of Object.values(city.tiles)) for (const b of t.buildings) for (let i = 0; b.sh && i < b.sh.length; i += 4) { const s = { x: b.sh[i] / 100, z: b.sh[i + 1] / 100, a: b.sh[i + 2] / 1000 - Math.PI / 2 }, k = `${Math.floor(s.x / 20)},${Math.floor(s.z / 20)}`; if (!this.shops.has(k)) this.shops.set(k, []); this.shops.get(k).push(s); }

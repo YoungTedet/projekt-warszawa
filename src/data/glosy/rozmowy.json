@@ -185,8 +185,8 @@
    "strefa": "metro"
   },
   "domy-a": {
-   "x": 349,
-   "z": 61.5,
+   "x": 351.5,
+   "z": 50.5,
    "ang": -1.3,
    "wolne": 4
   },
@@ -209,8 +209,8 @@
    "wolne": 4
   },
   "domy-e": {
-   "x": 327,
-   "z": -31.9,
+   "x": 318,
+   "z": -24.4,
    "ang": 2.02,
    "wolne": 4
   },
@@ -329,8 +329,8 @@
    "wolne": 4
   },
   "defilad-j": {
-   "x": 159.4,
-   "z": -150,
+   "x": 154.9,
+   "z": -139.5,
    "ang": 0.7,
    "wolne": 4
   },
@@ -357,6 +357,48 @@
    "ang": 2.78,
    "wolne": 3,
    "strefa": "metro"
+  },
+  "rotunda-wschod": {
+   "x": 450.5,
+   "z": 151,
+   "ang": 0.4
+  },
+  "swietokrzyski-lawka": {
+   "x": -28.06,
+   "z": -196.6,
+   "ang": -1.922,
+   "lawka": true,
+   "strefa": "lawka"
+  },
+  "roboty": {
+   "x": 194.5,
+   "z": -197,
+   "ang": -0.5
+  },
+  "zlota-44": {
+   "x": -150.5,
+   "z": 159.5,
+   "ang": 0.9
+  },
+  "defilad-zegar": {
+   "x": 140.5,
+   "z": 16.5,
+   "ang": 0.3
+  },
+  "swietokrzyska-rog": {
+   "x": 148.5,
+   "z": -391,
+   "ang": 0.6
+  },
+  "chmielna-ogrodek": {
+   "x": 454.2,
+   "z": -23.1,
+   "ang": 0.8
+  },
+  "palac-poludnie": {
+   "x": 64.5,
+   "z": 40.5,
+   "ang": 1.9
   }
  },
  "rozmowy": [
@@ -28159,6 +28201,753 @@
     {
      "o": 2,
      "tekst": "W spodniach nie zadziała."
+    }
+   ]
+  },
+  {
+   "id": "601",
+   "tytul": "Не під тією Ротондою",
+   "stan": "gotowe",
+   "gdzie": "rotunda-wschod",
+   "kiedy": "rozmowa",
+   "jezyk": "uk",
+   "osoby": [
+    {
+     "kto": "Денис",
+     "plec": "m",
+     "wiek": 22,
+     "ton": "zdyszany, tłumaczy się"
+    },
+    {
+     "kto": "Аліна",
+     "plec": "k",
+     "wiek": 21,
+     "ton": "udaje obrażoną, rozbawiona"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 1,
+     "tekst": "Двадцять хвилин, Денисе. Двадцять.",
+     "pl": "Dwadzieścia minut, Denis. Dwadzieścia."
+    },
+    {
+     "o": 0,
+     "tekst": "Та я тут був! Я під пальмою стояв!",
+     "pl": "Przecież tu byłem! Pod palmą stałem!"
+    },
+    {
+     "o": 1,
+     "tekst": "Я писала: під Ротондою.",
+     "pl": "Pisałam: pod Rotundą."
+    },
+    {
+     "o": 0,
+     "tekst": "Ну так… вона ж кругла. Я думав, це про рондо.",
+     "pl": "No tak… ona jest okrągła. Myślałem, że chodzi o rondo."
+    },
+    {
+     "o": 1,
+     "tekst": "Ти чотири роки в Варшаві.",
+     "pl": "Jesteś w Warszawie cztery lata."
+    },
+    {
+     "o": 0,
+     "tekst": "Три з половиною! І я на Празі живу, у нас там пальми нема.",
+     "pl": "Trzy i pół! I mieszkam na Pradze, tam nie mamy palmy."
+    },
+    {
+     "o": 1,
+     "tekst": "А телефон?",
+     "pl": "A telefon?"
+    },
+    {
+     "o": 0,
+     "tekst": "Сів.",
+     "pl": "Padł."
+    },
+    {
+     "o": 1,
+     "tekst": "Ти мені щойно з нього сторіс лайкнув.",
+     "pl": "Przed chwilą polubiłeś z niego moją relację."
+    },
+    {
+     "o": 0,
+     "tekst": "…Блядь. Ну, він потім сів.",
+     "pl": "…Kurwa. No, potem padł.",
+     "zamiast": "…Чорт. Ну, він потім сів.",
+     "zamiastPl": "…Cholera. No, potem padł."
+    },
+    {
+     "o": 1,
+     "tekst": "Добре. Кава з тебе. І те тістечко, з маком.",
+     "pl": "Dobra. Stawiasz kawę. I to ciastko, z makiem."
+    },
+    {
+     "o": 0,
+     "tekst": "Два тістечка. Тільки не ображайся.",
+     "pl": "Dwa ciastka. Tylko się nie obrażaj."
+    },
+    {
+     "o": 1,
+     "tekst": "Та я не ображаюсь. Я голодна, дурню. Пішли.",
+     "pl": "Nie obrażam się. Jestem głodna, głupku. Chodź."
+    }
+   ]
+  },
+  {
+   "id": "602",
+   "tytul": "Мамо, не «пшепрашам»",
+   "stan": "gotowe",
+   "gdzie": "swietokrzyski-lawka",
+   "kiedy": "rozmowa",
+   "jezyk": "uk",
+   "osoby": [
+    {
+     "kto": "Оля",
+     "plec": "k",
+     "wiek": 37,
+     "ton": "zmęczona, ciepła"
+    },
+    {
+     "kto": "Ірина",
+     "plec": "k",
+     "wiek": 41,
+     "ton": "praktyczna, dowcipna"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Моя вже мене виправляє. При людях, розумієш?",
+     "pl": "Moja już mnie poprawia. Przy ludziach, rozumiesz?"
+    },
+    {
+     "o": 1,
+     "tekst": "А що ти сказала?",
+     "pl": "A co powiedziałaś?"
+    },
+    {
+     "o": 0,
+     "tekst": "Та в магазині. Кажу: «проше пані, дві булки». А вона: «Мамо, бу-у-лки».",
+     "pl": "No w sklepie. Mówię: „proszę pani, dwie bułki”. A ona: „Mamo, bu-u-łki”."
+    },
+    {
+     "o": 1,
+     "tekst": "Моя перестала зі мною в чергу ставати. Каже, їй соромно.",
+     "pl": "Moja przestała ze mną stać w kolejce. Mówi, że jej wstyd."
+    },
+    {
+     "o": 0,
+     "tekst": "А потім прийшла і питає: «Мам, а як українською „ołówek”?»",
+     "pl": "A potem przychodzi i pyta: „Mamo, a jak po ukraińsku będzie »ołówek«?”"
+    },
+    {
+     "o": 1,
+     "tekst": "Ой.",
+     "pl": "Oj."
+    },
+    {
+     "o": 0,
+     "tekst": "Отож. Я стою і думаю: сміятися мені чи плакати.",
+     "pl": "No właśnie. Stoję i myślę: śmiać się czy płakać."
+    },
+    {
+     "o": 1,
+     "tekst": "І що ти?",
+     "pl": "I co ty?"
+    },
+    {
+     "o": 0,
+     "tekst": "Сказала: «Олівець, сонечко». Записала на холодильнику.",
+     "pl": "Powiedziałam: „Oliweć, słoneczko”. Zapisałam na lodówce."
+    },
+    {
+     "o": 1,
+     "tekst": "У нас весь холодильник у таких папірцях. Чоловік каже, скоро молоко не знайдемо.",
+     "pl": "U nas cała lodówka w takich karteczkach. Mąż mówi, że niedługo nie znajdziemy mleka."
+    },
+    {
+     "o": 0,
+     "tekst": "А ти в суботу приходь зі своєю. Хай між собою балакають.",
+     "pl": "A ty w sobotę przyjdź ze swoją. Niech między sobą gadają."
+    },
+    {
+     "o": 1,
+     "tekst": "Прийду. Вареників наліплю. Бо ті, з пачки, ну… ти ж сама знаєш.",
+     "pl": "Przyjdę. Nalepię pierogów. Bo te z paczki, no… sama wiesz."
+    }
+   ]
+  },
+  {
+   "id": "603",
+   "tytul": "На вчора",
+   "stan": "gotowe",
+   "gdzie": "roboty",
+   "kiedy": "rozmowa",
+   "jezyk": "uk",
+   "osoby": [
+    {
+     "kto": "Вітя",
+     "plec": "m",
+     "wiek": 47,
+     "ton": "stary wyjadacz, spokojny"
+    },
+    {
+     "kto": "Сашко",
+     "plec": "m",
+     "wiek": 27,
+     "ton": "wkurzony, szybki",
+     "rola": "robotnik"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 1,
+     "tekst": "Він каже: «Це на вчора». Як це, блядь, на вчора?",
+     "pl": "On mówi: „To na wczoraj”. Jak to, kurwa, na wczoraj?",
+     "zamiast": "Він каже: «Це на вчора». Як це, блін, на вчора?",
+     "zamiastPl": "On mówi: „To na wczoraj”. Jak to, kurde, na wczoraj?"
+    },
+    {
+     "o": 0,
+     "tekst": "Спокійно. Кава є?",
+     "pl": "Spokojnie. Kawa jest?"
+    },
+    {
+     "o": 1,
+     "tekst": "Ми цю яму у вівторок закопали!",
+     "pl": "Zakopaliśmy ten dół we wtorek!"
+    },
+    {
+     "o": 0,
+     "tekst": "А в середу приїхали водопровідники і розкопали.",
+     "pl": "A w środę przyjechali wodociągowcy i rozkopali."
+    },
+    {
+     "o": 1,
+     "tekst": "А завтра?",
+     "pl": "A jutro?"
+    },
+    {
+     "o": 0,
+     "tekst": "Завтра газ.",
+     "pl": "Jutro gaz."
+    },
+    {
+     "o": 1,
+     "tekst": "Та ну. А чого вони не можуть разом?",
+     "pl": "No weź. A czemu nie mogą razem?"
+    },
+    {
+     "o": 0,
+     "tekst": "Сашко. Я в цьому місті дев'ять років. Цю яму я копаю… вчетверте.",
+     "pl": "Saszko. Jestem w tym mieście dziewięć lat. Ten dół kopię… czwarty raz."
+    },
+    {
+     "o": 1,
+     "tekst": "Цю саму?",
+     "pl": "Ten sam?"
+    },
+    {
+     "o": 0,
+     "tekst": "Цю саму. Я її вже по каменях впізнаю.",
+     "pl": "Ten sam. Poznaję go już po kamieniach."
+    },
+    {
+     "o": 1,
+     "tekst": "Пиздець.",
+     "pl": "Ja pierdolę.",
+     "zamiast": "Капець.",
+     "zamiastPl": "Masakra."
+    },
+    {
+     "o": 0,
+     "tekst": "Чого капець? Робота є. Пий каву, поки гаряча.",
+     "pl": "Czemu masakra? Robota jest. Pij kawę, póki gorąca."
+    }
+   ]
+  },
+  {
+   "id": "604",
+   "tytul": "Злота, сорок чотири",
+   "stan": "gotowe",
+   "gdzie": "zlota-44",
+   "kiedy": "rozmowa",
+   "jezyk": "uk",
+   "osoby": [
+    {
+     "kto": "Ярик",
+     "plec": "m",
+     "wiek": 24,
+     "ton": "kurier, zgubiony",
+     "rola": "dostawca"
+    },
+    {
+     "kto": "Настя",
+     "plec": "k",
+     "wiek": 26,
+     "ton": "bystra, bez litości"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Дивись. Злота, чотири, квартира чотири. А він пише: «сорок чотири».",
+     "pl": "Patrz. Złota cztery, mieszkania cztery. A on pisze: „czterdzieści cztery”."
+    },
+    {
+     "o": 1,
+     "tekst": "То це ж хмарочос. Он той, як вітрило.",
+     "pl": "To przecież ten wieżowiec. O tamten, jak żagiel."
+    },
+    {
+     "o": 0,
+     "tekst": "Там охорона мене не пускає. Кажуть: «Який поверх?» А я звідки знаю?",
+     "pl": "Tam mnie ochrona nie wpuszcza. Mówią: „Które piętro?”. A skąd mam wiedzieć?"
+    },
+    {
+     "o": 1,
+     "tekst": "Подзвони.",
+     "pl": "Zadzwoń."
+    },
+    {
+     "o": 0,
+     "tekst": "Дзвонив! Він каже: «Зараз спущусь». Це було… тринадцять хвилин тому.",
+     "pl": "Dzwoniłem! Mówi: „Zaraz zejdę”. To było… trzynaście minut temu."
+    },
+    {
+     "o": 1,
+     "tekst": "Ну так там п'ятдесят два поверхи.",
+     "pl": "No bo tam są pięćdziesiąt dwa piętra."
+    },
+    {
+     "o": 0,
+     "tekst": "Він що, сходами йде?!",
+     "pl": "To co on, schodami idzie?!"
+    },
+    {
+     "o": 1,
+     "tekst": "А що там?",
+     "pl": "A co tam masz?"
+    },
+    {
+     "o": 0,
+     "tekst": "Суп.",
+     "pl": "Zupę."
+    },
+    {
+     "o": 1,
+     "tekst": "Ой, Ярику. То вже не суп. То вже історія.",
+     "pl": "Oj, Jarik. To już nie zupa. To już historia."
+    },
+    {
+     "o": 0,
+     "tekst": "Чекай… дзвонить. Так! Так, я внизу! …Що значить «не ваш»?",
+     "pl": "Czekaj… dzwoni. Tak! Tak, jestem na dole! …Jak to „nie pana”?"
+    },
+    {
+     "o": 1,
+     "tekst": "Чотири дріб чотири. Я ж казала.",
+     "pl": "Cztery łamane przez cztery. Mówiłam."
+    },
+    {
+     "o": 0,
+     "tekst": "Ти казала «вітрило»!",
+     "pl": "Mówiłaś „żagiel”!"
+    }
+   ]
+  },
+  {
+   "id": "605",
+   "tytul": "Бабуся і Палац",
+   "stan": "gotowe",
+   "gdzie": "defilad-zegar",
+   "kiedy": "rozmowa",
+   "jezyk": "uk",
+   "osoby": [
+    {
+     "kto": "Бабуся Галя",
+     "plec": "k",
+     "wiek": 70,
+     "ton": "stanowcza, ciekawska"
+    },
+    {
+     "kto": "Максим",
+     "plec": "m",
+     "wiek": 18,
+     "ton": "cierpliwy, trochę zażenowany"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "О. А цей я знаю. Такий самий у Москві стоїть.",
+     "pl": "O. A ten znam. Taki sam stoi w Moskwie."
+    },
+    {
+     "o": 1,
+     "tekst": "Бабо, тихіше.",
+     "pl": "Babciu, ciszej."
+    },
+    {
+     "o": 0,
+     "tekst": "А що я такого сказала? Стоїть же!",
+     "pl": "A co ja takiego powiedziałam? No stoi!"
+    },
+    {
+     "o": 1,
+     "tekst": "Тут це… ну, болюча тема. Поїхали краще нагору, там видно все місто.",
+     "pl": "Tu to jest… no, drażliwy temat. Lepiej wjedźmy na górę, stamtąd widać całe miasto."
+    },
+    {
+     "o": 0,
+     "tekst": "Скільки?",
+     "pl": "Ile?"
+    },
+    {
+     "o": 1,
+     "tekst": "Та я заплачу.",
+     "pl": "Przecież ja zapłacę."
+    },
+    {
+     "o": 0,
+     "tekst": "Я не питаю, хто. Я питаю, скільки.",
+     "pl": "Nie pytam, kto. Pytam, ile."
+    },
+    {
+     "o": 1,
+     "tekst": "…Двадцять вісім.",
+     "pl": "…Dwadzieścia osiem."
+    },
+    {
+     "o": 0,
+     "tekst": "За ліфт?! Та я за ці гроші полуниці куплю. Два кіло!",
+     "pl": "Za windę?! Za te pieniądze kupię truskawek. Dwa kilo!"
+    },
+    {
+     "o": 1,
+     "tekst": "Бабо, ну це ж один раз.",
+     "pl": "Babciu, to przecież jeden raz."
+    },
+    {
+     "o": 0,
+     "tekst": "Отож. Один раз і подивлюся. Знизу.",
+     "pl": "No właśnie. Jeden raz popatrzę. Z dołu."
+    },
+    {
+     "o": 1,
+     "tekst": "Бабо… одне фото. На тлі годинника. Для мами.",
+     "pl": "Babciu… jedno zdjęcie. Na tle zegara. Dla mamy."
+    },
+    {
+     "o": 0,
+     "tekst": "Ну добре. Тільки щоб шпиль не з голови ріс. Як минулого разу.",
+     "pl": "No dobrze. Tylko żeby iglica nie wyrastała mi z głowy. Jak ostatnio."
+    }
+   ]
+  },
+  {
+   "id": "606",
+   "tytul": "Після іспиту",
+   "stan": "gotowe",
+   "gdzie": "swietokrzyska-rog",
+   "kiedy": "rozmowa",
+   "jezyk": "uk",
+   "osoby": [
+    {
+     "kto": "Катя",
+     "plec": "k",
+     "wiek": 23,
+     "ton": "rozemocjonowana"
+    },
+    {
+     "kto": "Богдан",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "pewny siebie, do czasu"
+    },
+    {
+     "kto": "Леся",
+     "plec": "k",
+     "wiek": 24,
+     "ton": "cicha, dobija jednym zdaniem"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "Стоп, стоп. А що ви написали в третьому?",
+     "pl": "Stop, stop. A co napisaliście w trzecim?"
+    },
+    {
+     "o": 1,
+     "tekst": "«Dwie książki». Легко.",
+     "pl": "„Dwie książki”. Łatwe.",
+     "mowa": "Двє кшьонжкі. Легко."
+    },
+    {
+     "o": 0,
+     "tekst": "А я «dwa». Блядь.",
+     "pl": "A ja „dwa”. Kurwa.",
+     "zamiast": "А я «dwa». Блін.",
+     "zamiastPl": "A ja „dwa”. Kurde.",
+     "mowa": "А я два. Блядь."
+    },
+    {
+     "o": 1,
+     "tekst": "Та не переживай. Там же прохідний п'ятдесят відсотків.",
+     "pl": "Nie przejmuj się. Przecież próg to pięćdziesiąt procent."
+    },
+    {
+     "o": 0,
+     "tekst": "А усний? Мені дали картинку. Там пан, собака і парасолька. І все!",
+     "pl": "A ustny? Dali mi obrazek. Pan, pies i parasolka. I tyle!"
+    },
+    {
+     "o": 1,
+     "tekst": "І що ти сказала?",
+     "pl": "I co powiedziałaś?"
+    },
+    {
+     "o": 0,
+     "tekst": "Що собака йде на роботу.",
+     "pl": "Że pies idzie do pracy."
+    },
+    {
+     "o": 1,
+     "tekst": "Геніально.",
+     "pl": "Genialne."
+    },
+    {
+     "o": 0,
+     "tekst": "Вона сміялася! Екзаменаторка! Це добре чи погано?",
+     "pl": "Śmiała się! Egzaminatorka! To dobrze czy źle?"
+    },
+    {
+     "o": 1,
+     "tekst": "Це добре. А я говорив п'ять хвилин про екологію. Без жодної помилки.",
+     "pl": "To dobrze. A ja mówiłem pięć minut o ekologii. Bez jednego błędu."
+    },
+    {
+     "o": 2,
+     "tekst": "Богдане. Тебе питали про сім'ю.",
+     "pl": "Bohdan. Pytali cię o rodzinę."
+    },
+    {
+     "o": 1,
+     "tekst": "…Що?",
+     "pl": "…Co?"
+    },
+    {
+     "o": 2,
+     "tekst": "Я за дверима стояла. «Proszę opowiedzieć o rodzinie».",
+     "pl": "Stałam za drzwiami. „Proszę opowiedzieć o rodzinie”.",
+     "mowa": "Я за дверима стояла. Проше оповєдзєчь о родзінє."
+    },
+    {
+     "o": 0,
+     "tekst": "О боже. Пішли їсти.",
+     "pl": "O Boże. Chodźmy coś zjeść."
+    }
+   ]
+  },
+  {
+   "id": "607",
+   "tytul": "饺子还是 pierogi",
+   "stan": "gotowe",
+   "gdzie": "chmielna-ogrodek",
+   "kiedy": "rozmowa",
+   "jezyk": "zh",
+   "osoby": [
+    {
+     "kto": "Wei",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "pewny siebie, rozmowny",
+     "postac": "Wei"
+    },
+    {
+     "kto": "Mei",
+     "plec": "k",
+     "wiek": 25,
+     "ton": "rozbawiona, rzeczowa",
+     "postac": "Mei"
+    },
+    {
+     "kto": "Guo",
+     "plec": "m",
+     "wiek": 70,
+     "ton": "głodny, krótko",
+     "postac": "Guo"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 0,
+     "tekst": "我跟你们说，这个就是饺子。",
+     "pl": "Mówię wam, to są po prostu jiaozi."
+    },
+    {
+     "o": 1,
+     "tekst": "人家叫 pierogi。",
+     "pl": "Oni mówią na to pierogi.",
+     "mowa": "人家叫皮耶罗吉。"
+    },
+    {
+     "o": 0,
+     "tekst": "叫什么都行，反正是饺子。皮、馅儿、煮一下，完了。",
+     "pl": "Niech mówią, jak chcą, to są jiaozi. Ciasto, farsz, gotujesz i już."
+    },
+    {
+     "o": 2,
+     "tekst": "里面是土豆。",
+     "pl": "W środku są ziemniaki."
+    },
+    {
+     "o": 0,
+     "tekst": "……什么？",
+     "pl": "…Co?",
+     "mowa": "什么？"
+    },
+    {
+     "o": 2,
+     "tekst": "土豆，还有奶酪。",
+     "pl": "Ziemniaki i ser."
+    },
+    {
+     "o": 0,
+     "tekst": "面包着土豆？那不是主食包主食吗！",
+     "pl": "Ziemniaki w cieście? Przecież to zapychacz w zapychaczu!"
+    },
+    {
+     "o": 1,
+     "tekst": "你先尝一个再说。昨天谁一个人吃了十二个？",
+     "pl": "Najpierw spróbuj, potem gadaj. A kto wczoraj sam zjadł dwanaście?"
+    },
+    {
+     "o": 0,
+     "tekst": "那是……那是为了研究。",
+     "pl": "To było… to było badawczo."
+    },
+    {
+     "o": 2,
+     "tekst": "有醋吗？",
+     "pl": "Mają ocet?"
+    },
+    {
+     "o": 1,
+     "tekst": "没有醋。有酸奶油。",
+     "pl": "Octu nie ma. Jest śmietana."
+    },
+    {
+     "o": 2,
+     "tekst": "我想回家。",
+     "pl": "Chcę do domu."
+    },
+    {
+     "o": 0,
+     "tekst": "别啊！走走走，再研究一盘。",
+     "pl": "No nie! Chodźcie, zbadamy jeszcze jeden talerz."
+    }
+   ]
+  },
+  {
+   "id": "608",
+   "tytul": "往左还是往右",
+   "stan": "gotowe",
+   "gdzie": "palac-poludnie",
+   "kiedy": "rozmowa",
+   "jezyk": "zh",
+   "osoby": [
+    {
+     "kto": "Wei",
+     "plec": "m",
+     "wiek": 25,
+     "ton": "uparty",
+     "postac": "Wei"
+    },
+    {
+     "kto": "Mei",
+     "plec": "k",
+     "wiek": 25,
+     "ton": "traci cierpliwość",
+     "postac": "Mei"
+    },
+    {
+     "kto": "Guo",
+     "plec": "m",
+     "wiek": 70,
+     "ton": "spokojny",
+     "postac": "Guo"
+    }
+   ],
+   "kwestie": [
+    {
+     "o": 1,
+     "tekst": "地图说往左。",
+     "pl": "Mapa mówi, że w lewo."
+    },
+    {
+     "o": 0,
+     "tekst": "不对不对，往右。你看那个大楼，刚才在我们后面。",
+     "pl": "Nie, nie, w prawo. Zobacz, ten wieżowiec był przed chwilą za nami."
+    },
+    {
+     "o": 1,
+     "tekst": "那个大楼从哪儿看都一样！",
+     "pl": "Ten wieżowiec z każdej strony wygląda tak samo!"
+    },
+    {
+     "o": 2,
+     "tekst": "像北京展览馆。",
+     "pl": "Podobny do Hali Wystawowej w Pekinie."
+    },
+    {
+     "o": 0,
+     "tekst": "对吧！我也觉得像。就是高了一点儿。",
+     "pl": "No nie? Też mi się wydaje. Tylko trochę wyższy."
+    },
+    {
+     "o": 1,
+     "tekst": "高了一百五十米，一点儿。",
+     "pl": "Sto pięćdziesiąt metrów, trochę."
+    },
+    {
+     "o": 0,
+     "tekst": "我们问一下别人吧。",
+     "pl": "Może kogoś zapytajmy."
+    },
+    {
+     "o": 1,
+     "tekst": "你去问。",
+     "pl": "Ty zapytaj."
+    },
+    {
+     "o": 0,
+     "tekst": "我波兰语就会一句：dzień dobry。",
+     "pl": "Po polsku umiem tylko: dzień dobry.",
+     "mowa": "我波兰语就会一句：金，多布雷。"
+    },
+    {
+     "o": 2,
+     "tekst": "够了。然后用手指。",
+     "pl": "Wystarczy. Resztę pokażesz palcem."
+    },
+    {
+     "o": 1,
+     "tekst": "等一下……地图转过来了。是往右。",
+     "pl": "Czekajcie… mapa się obróciła. Jednak w prawo."
+    },
+    {
+     "o": 0,
+     "tekst": "我说什么来着！",
+     "pl": "A nie mówiłem!"
+    },
+    {
+     "o": 1,
+     "tekst": "你闭嘴。",
+     "pl": "Cicho bądź."
     }
    ]
   }

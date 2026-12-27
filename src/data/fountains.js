@@ -34,6 +34,18 @@ export function fountains(city) {
   for (const f of list) f.bowl = BOWL.some((b) => Math.hypot(b[0] - f.x, b[1] - f.z) < 3);
   return list;
 }
+// Środek wygiętego basenu: co 1,5 m wzdłuż najdłuższej cięciwy połowa szerokości lustra. Zwraca [x, z, pół szerokości], tylko tam, gdzie do brzegu jest co najmniej 0,9 m.
+export function midline(ring, step = 1.5) {
+  let L = 0, A, B; for (const a of ring) for (const b of ring) { const l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (l > L) { L = l; A = a; B = b; } }
+  if (!L) return [];
+  const ux = (B[0] - A[0]) / L, uz = (B[1] - A[1]) / L, P = ring.map(([x, z]) => [(x - A[0]) * ux + (z - A[1]) * uz, (z - A[1]) * ux - (x - A[0]) * uz]), out = [];
+  for (let k = Math.ceil((-L / 2) / step); k * step < L / 2; k++) {
+    const u = L / 2 + k * step, cut = []; P.forEach(([a, v], i) => { const [b, w] = P[(i + 1) % P.length]; if (a > u !== b > u) cut.push(v + ((w - v) * (u - a)) / (b - a)); });
+    if (cut.length !== 2) continue;
+    const v = (cut[0] + cut[1]) / 2, half = Math.abs(cut[0] - cut[1]) / 2; if (half > 0.9) out.push([A[0] + u * ux - v * uz, A[1] + u * uz + v * ux, half]);
+  }
+  return out;
+}
 export const fountainSolids = (city) => fountains(city).flatMap((f) => {
   const out = [{ id: 'fontanna', rings: [f.ring], y0: 0, y1: RIM }], octagon = (r) => Array.from({ length: 8 }, (_, i) => { const a = ((i + 0.5) / 8) * Math.PI * 2; return [f.x + Math.cos(a) * r, f.z + Math.sin(a) * r]; });
   if (f.bowl) out.push({ id: 'fontanna', rings: [octagon(BOWL_BASE)], y0: 0, y1: 2.6 });

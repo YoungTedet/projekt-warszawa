@@ -35,6 +35,8 @@ import { TrafficView } from './traffic/render.js';
 import { Underground } from './underground/index.js';
 import { Woda } from './world/kaluze.js';
 import { Samolot } from './world/samolot.js';
+import { SpotyModele } from './world/spoty-modele.js';
+import { SPOTY, wMiescie, start as startSpotu } from './landmarks/spoty.js';
 import { START as CENTRUM } from '../config/places.js';
 import { MIEJSCA, ZAMKOWE } from '../config/mapa.js';
 import { applyZamek, START as PLAC } from './landmarks/zamek.js';
@@ -75,10 +77,12 @@ const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.
 const TORY = []; // miejsca z własnym wejściem na deskę: na mapie w telefonie i pod adresem ?deska
 if (city.skate) TORY.push({ id: 'miejscowka', name: 'Miejscówka na deskę', opis: 'Skrzynki, rurki i kąty przy Pałacu', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
 if (hasZagroda(city.bounds)) TORY.push({ id: 'zagroda', name: 'Skatepark Zagroda', opis: 'Betonowy skatepark z niecką', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
+for (const s of SPOTY) if (wMiescie(s, city.bounds) && s.id !== 'galeria-2') TORY.push({ id: s.id, name: s.name, opis: s.opis, skate: startSpotu(s) }); // skate ma wysokość na końcu, gdy spot stoi na tarasie
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post; world.renderer = renderer;
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; const P = legPose(m, st, back); return skate.carry.on ? skate.carry.pose(P, body.legs.yaw + Math.PI / 2, body.legs.sway) : trzyma.poza(P); }; // deska niesiona w dłoni (skate/carry.js) albo telefon
 const trzyma = (skate.rider.telefon = new TelefonReka()); // telefon w prawej dłoni postaci
 const samolot = new Samolot(scene);
+const spotyModele = new SpotyModele(scene, renderer, () => sky.refresh()); // koparka, namioty, palety… na spotach
 underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
 const woda = new Woda(scene, city, { deska: (k) => sound.ctx && sound.bank.play('kaluza:kola', { to: sound.bus.deska, gain: 0.18 + 0.5 * k, rate: 1.12 - 0.16 * k }), krok: (k) => sound.ctx && sound.bank.play('kaluza:krok', { to: sound.bus.ludzie, gain: 0.22 * Math.min(1.4, k) }), kola: (x, z, k) => { const o = sound.ctx && sound.at(x, z, 45, 0.5, sound.bus.miasto); if (o) sound.bank.play('kaluza:kola', { to: o.to, delay: o.delay, gain: 0.3 + 0.7 * k, rate: 0.9, far: true }); } }); // kałuże: src/world/kaluze.js
@@ -123,6 +127,11 @@ function toggleBoard() {
   hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
 }
 // Przejazd kamery między oczami a widokiem zza deski; zwraca true, dopóki trwa.
+// Siedzący i stojący w stałych miejscach są twardzi także dla idącego gracza: zatrzymują go i zsuwają w bok, więc nie da się przez nich przeskoczyć.
+function obok() {
+  const W = traffic.sim.walkers, p = W.fright?.touch(mover.x, mover.z, mover.y, 0.16); if (!p || !(p.spot || (p.arrived && p.goal?.what === 'sit'))) return;
+  const dx = mover.x - p.x, dz = mover.z - p.z, d = Math.hypot(dx, dz) || 1, k = Math.max(0.02, 0.36 - d) * 0.7; collision.move(mover, (dx / d) * k, (dz / d) * k, mover.y, 0.3, 1.7);
+}
 function slide(dt) {
   if (!glide) return false; glide.t += dt / (skate.carry.quick ? 0.38 : glide.time ?? 0.45); // ruch gracza przyspiesza przejazd
   const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; return true;
@@ -144,9 +153,9 @@ function przenies(c) {
 }
 const gdzie = () => (skate.active ? { x: skate.skater.x, y: skate.skater.y, z: skate.skater.z, yaw: skate.skater.dir, deska: true } : { x: mover.x, y: mover.y, z: mover.z, yaw: controls.yaw, deska: false });
 // Start na końcu miejscówki, przodem do przeszkód.
-function goSkate([x, z, a] = TORY.at(-1).skate) {
+function goSkate([x, z, a, y = 0] = (TORY.find((t) => t.id === 'zagroda') ?? TORY[0]).skate) {
   if (skate.active) skate.leave(); skate.forget(); // przeskok w inne miejsce: na końcu glide = null, bez przejazdu kamery
-  mover.teleport(x, z); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
+  mover.teleport(x, z, undefined, y); mover.flying = false; controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
 }
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);
@@ -185,7 +194,7 @@ function frame(now) {
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
-    const go = controls.input(); if (rzeczy.trzyma) { const k = CHWYT.wolniej[rzeczy.trzyma.typ]; go.fast = go.jump = false; go.fwd *= k; go.side *= k; } skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); mover.update(go, dt); const o = (chod = stride.update(mover, dt)), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
+    const go = controls.input(); if (rzeczy.trzyma) { const k = CHWYT.wolniej[rzeczy.trzyma.typ]; go.fast = go.jump = false; go.fwd *= k; go.side *= k; } skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); mover.update(go, dt); if (traffic && !mover.flying) obok(); const o = (chod = stride.update(mover, dt)), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
     camera.position.set(mover.x + c * o.x + stride.wx, mover.y + mover.profile.eye + o.y, mover.z - s * o.x + stride.wz);
     camera.rotation.set(controls.pitch + o.pitch, controls.yaw + o.yaw, o.roll);
     slide(dt);
@@ -213,7 +222,7 @@ function frame(now) {
   if ((n % (M ? 4 : 20) === 0 || Math.hypot(O.x - seen[0], O.z - seen[1]) > 20) && ((seen = [O.x, O.z]), true) && world.updateLod(O.x, O.y, O.z)) { sky.touch(); world.fill(); } else if (turned) world.turn(O.x, O.y, O.z);
   if (turned) far?.fill(O.x, O.y, O.z);
   underground.update(dt, mover, camera); sky.under = underground.depth;
-  sky.update(mover.x, O.y, mover.z); samolot.update(dt, camera, sky.current.lit, controls.yaw, O.y);
+  sky.update(mover.x, O.y, mover.z); if (settled) spotyModele.update(dt, mover.x, O.y, mover.z, world.detail); samolot.update(dt, camera, sky.current.lit, controls.yaw, O.y);
   if (far && n % (M ? 4 : 10) === 0) far.update(O.x, O.y, O.z);
   captions?.frame(dt, camera);
   wzgorze?.klatka(camera.position, dt); world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); }

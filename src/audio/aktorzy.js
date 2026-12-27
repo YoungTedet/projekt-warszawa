@@ -49,7 +49,8 @@ export class Aktorzy {
     this.clear(q); const p = SPOTS[place], spots = layout(r, p); Object.assign(q, { place, scene: r, x: p.x, y: p.y ?? 0, z: p.z }); let n = 0;
     q.used = r.osoby.map((o, i) => {
       if (o.stala) return null; const a = q.all[n++], s = spots[i], call = r.kiedy === 'telefon', base = call ? 'call' : s.sit ? 'sit' : 'listen', seed = hash(+r.id, i + 1), w = [...(call ? ['phone'] : []), ...(o.rzecz ?? []), ...(o.ma ? [o.ma] : [])];
-      this.pool.dress(a, person(seed, { woman: o.plec === 'k', age: AGE(o.wiek), with: w, without: call ? ['tote'] : o.deska ? ['tote', 'bag', 'hat', 'sun'] : [], ...(o.deska ? { fit: hash(seed, 3) < 0.6 ? 'jeans' : 'shorts' } : {}) }));
+      const who = person(seed, { woman: o.plec === 'k', age: AGE(o.wiek), with: w, without: call ? ['tote'] : o.deska ? ['tote', 'bag', 'hat', 'sun'] : [], ...(o.deska ? { fit: hash(seed, 3) < 0.6 ? 'jeans' : 'shorts' } : {}) });
+      if (o.postac) who.kto = o.postac; if (o.rola) who.rola = o.rola; this.pool.dress(a, who); // `postac`: stała osoba z obsady (STALI), `rola`: ktoś w stroju, np. robotnik
       Object.assign(a, { live: true, x: s.x, y: q.y, z: s.z, ang: s.ang, base, clip: base, shift: seed * 7, mix: 0, turn: 0, nod: 0, twist: 0, eye: 0, until: 0, talk: null, dodge: null, play: null, open: 0, smile: 0, brow: 0 }); if (s.sit) a.y += seatLift(a.who); if (o.deska) { this.deck(a, o.deska, seed); if (a.on) a.y += DECK; } return a;
     });
     if (q.y > -2 && !this.posted.has(place)) { this.posted.add(place); this.post(p.x, p.z, 1.4); } // idący omijają grupę

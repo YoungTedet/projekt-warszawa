@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { fountains, pads, RIM, WATER, COPING, BOWL_BASE, BOWL_TOP } from '../data/fountains.js';
+import { fountains, midline, pads, RIM, WATER, COPING, BOWL_BASE, BOWL_TOP } from '../data/fountains.js';
 import { Carver } from '../landmarks/decor/rzezbiarz.js';
 import { sweeper } from '../landmarks/decor/palac-rzezba.js';
 import { paint } from './parts.js';
@@ -182,7 +182,8 @@ export function buildFountains(city) {
       for (let k = 1; k < rows.length; k++) quad(rows[k - 1].at[i], rows[k - 1].at[j], rows[k - 1].y, rows[k].y, rows[k].at[i], rows[k].at[j]); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); stone.push(paint(g, 0.56, 0.54, 0.50));
     // dysza na środku i niski talerz przy większych basenach
-    const big = f.r > 3.5 && !f.bowl; if (f.bowl) stone.push(bowlFountain(f));
+    const wide = f.ring.every(([x, z]) => Math.hypot(x - f.x, z - f.z) > f.r * 0.7), row = wide ? [] : midline(f.ring); // basen długi i wygięty (Złote Tarasy) ma rząd strug wzdłuż środka, a nie wieniec
+    const big = f.r > 3.5 && !f.bowl && wide; if (f.bowl) stone.push(bowlFountain(f));
     if (lions) for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * Math.PI * 2; stone.push(lion(f.x + Math.cos(a) * (f.r - 0.23), f.z + Math.sin(a) * (f.r - 0.23), a)); }
     if (big && !lions) { const c = new THREE.CylinderGeometry(f.r * 0.16, f.r * 0.09, 0.5, 20).translate(f.x, WATER + 0.2, f.z).toNonIndexed(); c.deleteAttribute('uv'); stone.push(paint(c, 0.52, 0.50, 0.47)); }
     for (let i = from; i < stone.length; i++) stone[i].setAttribute('aRing', new THREE.Float32BufferAttribute(Array.from({ length: stone[i].attributes.position.count * 3 }, (_, k) => [f.x, f.z, f.r][k % 3]), 3));
@@ -201,6 +202,7 @@ export function buildFountains(city) {
       ring(72, 1.93, 3.04, 0.12, 0.05, 26, 0.1); ring(12, 0.42, 4.7, 0.1, 0.05, 26, 0.1, 3.05); ring(10, 0.62, 3.1, 0, 4.1, 90, 0.18, 3.05); ring(4, 1, BOWL_TOP + 0.35, 1.9, 2.1, 120, 0.12);
       continue;
     }
+    if (f.r > 3.5 && !wide) { for (const [x, z, half] of row) { const vy = 2.6 + Math.min(half, 1.6) * 1.1, w = rnd() * 6.283, vx = Math.cos(w) * 0.1, vz = Math.sin(w) * 0.1; flow(x, WATER + 0.02, z, vx, vy, vz); jet(x, WATER + 0.02, z, vx, vy, vz, 90, 0.4); } continue; }
     const up = Math.min(7.6, 3.2 + f.r * 0.45); jet(f.x, WATER + (big ? 0.5 : 0.1), f.z, 0, up, 0, big ? 1300 : 420, 0.75);
     const m = big ? Math.round(f.r * 2.2) + 4 : 0, R = f.r - 1.1; // wieniec strug od brzegu do środka
     for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2, vy = 4.1, life = (2 * vy) / G, v = (R * 0.62) / life; const at = [f.x + Math.cos(a) * R, WATER + 0.05, f.z + Math.sin(a) * R, -Math.cos(a) * v, vy, -Math.sin(a) * v]; flow(...at); jet(...at, 40, 0.22); }

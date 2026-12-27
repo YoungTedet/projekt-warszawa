@@ -183,7 +183,11 @@ export class Odskok {
   }
   // Kogo dotyka punkt (x, z, y) o promieniu r: deska może się o niego zatrzymać. Zwraca osobę albo null.
   touch(x, z, y = 0, r = 0.12) {
-    const hit = (p) => { if (p === this.W.me || p.spot || p.live === false || p.ghost || p.size || Math.abs((p.y || 0) - y) > 1) return false; let dx = x - p.x, dz = z - p.z; if (p.gap) { const s = Math.sin(p.ang), c = Math.cos(p.ang), g = (p.wide ?? p.gap) / 2, k = clamp(-dx * s + dz * c, -g, g); dx += k * s; dz -= k * c; } return dx * dx + dz * dz < (0.2 + r) ** 2; };
+    const hit = (p) => {
+      if (p === this.W.me || p.spot === true || p.live === false || p.ghost || p.size) return false; // spot: true to znacznik miejsca, a nie człowiek
+      const kl = p.rest || p.clip || '', siedzi = /^sit/.test(kl) || (p.arrived && p.goal?.what === 'sit'), h = y - (p.y || 0); if (h < -1 || h > (/^(lie|lean)/.test(kl) ? 0.4 : siedzi ? 1.22 : /^(lotus|hug)/.test(kl) ? 0.85 : 1.5)) return false; // nad kim da się przelecieć
+      let dx = x - p.x, dz = z - p.z; const s = Math.sin(p.ang), c = Math.cos(p.ang); if (p.gap) { const g = (p.wide ?? p.gap) / 2, k = clamp(-dx * s + dz * c, -g, g); dx += k * s; dz -= k * c; } else if (siedzi && h < 0.6) { const k = clamp(dx * c + dz * s, 0, 0.42); dx -= k * c; dz -= k * s; } /* kolana i stopy przed ławką */ return dx * dx + dz * dz < (0.2 + r) ** 2;
+    };
     for (const p of this.W.close(x, z)) if (p.trip?.state !== 'inside' && hit(p)) return p; for (const p of this.still) if (hit(p)) return p; return null;
   }
   // Raz na krok symulacji.
