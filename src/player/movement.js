@@ -43,9 +43,14 @@ export class Mover {
     const ax = (this.x - ox) / dt, az = (this.z - oz) / dt; // uderzenie w ścianę wytraca prędkość
     if (Math.hypot(ax, az) < Math.hypot(this.vx, this.vz)) { this.vx = ax; this.vz = az; }
     if (this.ground) {
-      const floor = W.floor(this.x, this.z, this.y);
+      let floor = W.floor(this.x, this.z, this.y);
       if (this.y - floor > SNAP) { this.ground = false; this.off = 0; this.vy = 0; } // krawędź wyższa niż krok
       else {
+        // Zejście ze stopnia tuż przy niskim murku: z góry się na niego wchodziło, z dołu jest ścianą, więc trzeba się od niego odsunąć. W za wąskiej szparze stopy zostają na swojej wysokości.
+        if (floor < this.y - 1e-3 && W.hits(this.x, this.z, floor, P.radius, P.height, 0.03)) {
+          const x = this.x, z = this.z, q = { x, z }; W.move(q, 0, 0, floor, P.radius, P.height); W.move(this, q.x - x, q.z - z, this.y, P.radius, P.height);
+          floor = W.floor(this.x, this.z, this.y); if (floor < this.y && W.hits(this.x, this.z, floor, P.radius, P.height, 0.03)) floor = this.y;
+        }
         const d = floor - this.y, s = Math.hypot(this.x - ox, this.z - oz); this.y = floor; this.vy = 0;
         if (Math.abs(d) > 0.05 && Math.abs(d) > s * 1.1) this.step = d; // próg, a nie pochylnia: wzrok dochodzi do niego łagodnie
         if (s > 1e-3) this.grade += (clamp(d / s, -0.7, 0.7) - this.grade) * (1 - Math.exp(-dt * 7)); else this.grade *= Math.exp(-dt * 7);
@@ -55,7 +60,7 @@ export class Mover {
       this.off += dt; this.vy = Math.max(-60, this.vy - GRAVITY * dt); let ny = this.y + this.vy * dt;
       if (this.vy > 0 && (ny + P.height + 0.05 > (U ? U.ceil(this.x, this.z, this.y) : Infinity) || W.hits(this.x, this.z, ny, P.radius, P.height, 0.02))) { ny = this.y; this.vy = 0; } // głowa pod stropem albo daszkiem
       if (this.vy <= 0 && W.hits(this.x, this.z, ny, P.radius, P.height, 0.03)) { // opada bokiem na krawędź ławki lub murka: zsuwa się obok, a gdy nie ma dokąd, opiera się na niej
-        const x = this.x, z = this.z, q = { x, z }; W.move(q, 0, 0, ny, P.radius, P.height); W.move(this, q.x - x, q.z - z, this.y, P.radius, P.height); /* drugi ruch na obecnej wysokości pilnuje ścian */ this.slipX = this.x - x; this.slipZ = this.z - z; if (W.hits(this.x, this.z, ny, P.radius, P.height, 0.03)) { ny = this.y; this.vy = 0; }
+        const x = this.x, z = this.z, q = { x, z }; W.move(q, 0, 0, ny, P.radius, P.height); W.move(this, q.x - x, q.z - z, this.y, P.radius, P.height); /* drugi ruch na obecnej wysokości pilnuje ścian */ this.slipX = this.x - x; this.slipZ = this.z - z; if (W.hits(this.x, this.z, ny, P.radius, P.height, 0.03)) { ny = this.y; this.vy = 0; if (this.y - W.floor(this.x, this.z, this.y, up) < SNAP) { this.ground = true; this.jumped = false; this.off = 0; return; } /* wciśnięty w szparę między niskimi rzeczami: stoi, więc może się wybić */ }
       }
       const floor = W.floor(this.x, this.z, this.y, up); this.y = ny; this.grade *= Math.exp(-dt * 7);
       if (this.y <= floor && this.vy <= 0) {
