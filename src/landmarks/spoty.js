@@ -41,8 +41,9 @@ export const SPOTY = [
     model('namiot', -2.6, 3.9, 0), model('namiot', 4.6, 4.2, 3), ...[[-4.2, 2.3], [-3.5, 2.35], [0.2, 2.4]].map(([u, v], i) => rzecz('skrzynka', u, v, i * 14, { owoce: true })), rzecz('skrzynka', -3.9, 2.3, 9, { y: 0.28, owoce: true }), rzecz('karton', 1.1, 2.4, 14)] },
   { id: 'stluczka', nr: 8, name: 'Po stłuczce', opis: 'Złamana latarnia leży jako długa niska rurka', x: -240, z: -264, angle: 152, parts: [
     rura([-3.6, 0, 0.3], [3.4, 0, 0.26], { r: 0.085, look: 'latarnia', nogi: 0 }), tor([[-7.4, 0], [-5.4, 0.3]], -0.6, 0.6, 'sklejka'), rzecz('zderzak', 1.9, 1.7, 24), rzecz('szklo', 0.6, 1.2), rzecz('opona', 3.4, 1.9), zapora(-3.9, 1.9, 0, 2), tasma([-3, 1.9], [0.2, 2.5], [4.6, 2.3]), ...pacholki([4.4, -1.1], [4.7, 1.2], [-4.2, -1.2], [0, 2.5])] },
-  { id: 'pien', nr: 9, name: 'Powalony pień', opis: 'Pień po wichurze i płyty rzucone na trawę', x: 45, z: -261, angle: -20, trawa: true, parts: [
-    { t: 'pien', a: [-3.2, 0], b: [3.4, 0.1], r: 0.24, h: 0.5 }, plyta(-9.6, 9.6, -1.5, -0.28), plyta(-9.6, -3.5, -0.28, 0.94), plyta(3.8, 9.6, -0.28, 0.94), rzecz('pniak', 4.4, 2.1), rzecz('polana', 0.4, 1.4, 12), rzecz('polana', -1.9, 1.5, -30), tasma([-3.6, 2.3], [0.5, 2.6], [4.6, 2.7])] },
+  // Pień leży w poprzek jazdy, na trójkącie trawy między dwiema alejkami: z jednej wybija się deska, na drugiej ląduje. Oś u biegnie wzdłuż pnia, w stronę szczytu trójkąta.
+  { id: 'pien', nr: 9, name: 'Powalony pień', opis: 'Skok z alejki na alejkę nad drzewem po wichurze', x: 62.2, z: -263.7, angle: 266, trawa: true, start: [-4.3, -10.9], kier: 313, parts: [
+    { t: 'pien', a: [-3.6, 0.1], b: [3.1, 0], r: 0.24, h: 0.5 }, rzecz('pniak', -4.3, 1.15), rzecz('polana', -2.4, 1.7, 12), rzecz('polana', -3.4, -1.5, -30), tasma([-4.6, -2.1], [-6.4, -0.2], [-5.2, 2.4])] },
   { id: 'wiadukt', nr: 10, name: 'Pod wiaduktem', opis: 'Miejscówka zbudowana przez skaterów: quarter, murek i rurka', x: -247, z: 492, angle: 251, parts: [
     tor(cwiartka(5.2, 1.15, 2.4), -1.35, 1.35, 'beton', { tyl: true }), klocek(-3, 1.6, -2.4, -1.8, 0.42, 'beton'), rura([-3.4, 1.9, 0.38], [1.4, 1.9, 0.38], { nogi: 3 }), tor([[-8.6, 0], [-6.6, 0.5], [-5.4, 0.5], [-3.4, 0]], -1.2, 1.2, 'beton', { brzeg: true }), rzecz('opona', 6, 2.5), rzecz('skrzynka', -1.4, 2.75, 20), rzecz('worek', 6.8, 2.3)] },
   { id: 'dworzec', nr: 11, name: 'Bagaże pod Dworcem', opis: 'Rząd wózków bagażowych i stos walizek', x: -172, z: 240, angle: -20, parts: [
@@ -167,8 +168,8 @@ export function spotyRails(B) {
   }
   return out;
 }
-// Miejsce startu na desce: przed pierwszą przeszkodą, przodem do niej.
-export const start = (s) => { const [u0] = zakres(s), { w } = osie(s), [u, v] = s.start ?? [u0 - (s.rozbieg ?? 3.5), 0]; return [...w(u, v), s.angle * RAD, s.y ?? 0]; };
+// Miejsce startu na desce: przed pierwszą przeszkodą, przodem do niej; `kier` = własny kierunek startu w stopniach (gdy rozbieg biegnie alejką, a nie osią spotu).
+export const start = (s) => { const [u0] = zakres(s), { w } = osie(s), [u, v] = s.start ?? [u0 - (s.rozbieg ?? 3.5), 0]; return [...w(u, v), (s.kier ?? s.angle) * RAD, s.y ?? 0]; };
 
 // Płyty na trawie niosą deskę, a meble i drobiazgi z ulicy ustępują miejsca spotowi i rozbiegowi.
 export function clearSpoty(city) {
