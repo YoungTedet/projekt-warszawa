@@ -31,3 +31,4 @@ Opis z filmów skaterskich oglądanych klatka po klatce; nic nie zostało odryso
 
 - Z filmów: długi murek z blatem przy trawniku, obok okrągła ławka wokół drzewa, ławki z oparciem i kosze; głaz-ława z płasko ściętym wierzchem na trawniku; chropowaty głaz i okrągły betonowy klocek przy narożu; granitowy murek z cofniętą barierką; ława ze skośną krawędzią.
 - Domysł: dokładne miejsca wszystkich pięciu, dobrane do trawników, alejek i drzew z OSM; kamienne płyty na trawie przy murku i głazie-ławie (dla rozbiegu i zeskoku); kształty kamieni. Przy granitowym murku nie ma pochylni, bo nie wiadomo, przy której stał.
+- Pochylnia, stopnie i poręcz przy Teatrze Dramatycznym (27.12.2026): kształt i wymiary na oko z filmów deskorolkowych; położenie między małymi portykami wschodniej ściany jest domysłem, dobranym do wolnego miejsca. Spadek 5° i długość 6 m wynikają z czoła 0,52 m. Trójramienna latarnia i jej miejsce są przybliżone, gabloty teatru nie dodano.
