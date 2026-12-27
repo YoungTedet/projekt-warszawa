@@ -9,6 +9,7 @@ import { distToSegment, inRing, inPolygon, bounds } from '../geo/polygon.js';
 import { zagrodaSolids, hasZagroda } from '../skate/zagroda.js';
 import { patelniaSolids, hasPatelnia } from '../landmarks/patelnia.js';
 import { Przejscia } from './przejscia.js';
+import { boxGrid } from '../geo/grid.js';
 
 const P = PROP, RAIL = 1.45, MARGIN = 0.06; // połowa skrajni tramwaju; zapas przy stawianiu, żeby zaokrąglenie do centymetrów nie psuło testu
 // Obrys rysowanego modelu w jego osiach: [od u, do u, od v, do v]; L = długość z danych. Obrys kolizji bywa mniejszy (wiata to tylko tylna ściana).
@@ -117,6 +118,21 @@ function pushShelters(city, g, report) {
 
 // Stojaki rowerowe w rzędzie odsuwa się z przejścia całym rzędem, a dopiero potem pojedynczo sprawdza.
 const line = (l) => { const out = []; for (const o of l) { const p = out.at(-1)?.at(-1); if (p && Math.abs(p.a - o.a) < 0.01 && Math.hypot(p.x - o.x, p.z - o.z) < 1.1) out.at(-1).push(o); else out.push([o]); } return out; };
+
+// Płotek nie przecina niskiego murka, bo zatrzymuje ślizg: krótki znika cały, długi traci kawałek przy murku.
+export function freeWalls(city) {
+  const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; }, tiles = Object.values(city.tiles), walls = [], GAP = 0.6; let n = 0;
+  for (const t of tiles) for (const f of t.fences ?? []) if (f.k === 'w' && f.h <= 80) { const p = pts(f.p); for (let i = 1; i < p.length; i++) walls.push([...p[i - 1], ...p[i]]); }
+  const grid = boxGrid(walls, (w) => [Math.min(w[0], w[2]) - GAP, Math.min(w[1], w[3]) - GAP, Math.max(w[0], w[2]) + GAP, Math.max(w[1], w[3]) + GAP], 0, 10), by = (x, z) => grid.at(x, z).some((w) => distToSegment(x, z, ...w) < GAP);
+  for (const t of tiles) if (t.fences) t.fences = t.fences.flatMap((f) => {
+    if (f.k !== 'f') return [f]; const p = pts(f.p), runs = []; let run = [], all = 0, cut = false; const flush = () => { if (run.length > 1) runs.push(run); run = []; };
+    for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.ceil(L / 0.3)); all += L; let last = null;
+      for (let k = i > 1 ? 1 : 0; k <= m; k++) { const q = [a[0] + ((b[0] - a[0]) * k) / m, a[1] + ((b[1] - a[1]) * k) / m]; if (by(...q)) { cut = true; if (last) run.push(last); last = null; flush(); } else if (!run.length || k === m) { run.push(q); last = null; } else last = q; } }
+    flush(); if (!cut) return [f]; n++; const len = (r) => r.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - r[i - 1][0], q[1] - r[i - 1][1]) : 0), 0);
+    return all < 10 ? [] : runs.filter((r) => len(r) > 3).map((r) => ({ ...f, p: r.flatMap(([x, z]) => [Math.round(x * 100), Math.round(z * 100)]) }));
+  });
+  return n;
+}
 
 export function settle(city) {
   const T = city.tileSize, g = new Ground(city), report = { moved: 0, dropped: 0, cars: 0, by: {} }, note = (o, why) => { const k = `${NAME[o.k]}: ${why}`; report.by[k] = (report.by[k] ?? 0) + 1; };
