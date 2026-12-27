@@ -7,7 +7,9 @@ import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
 import { MeshBuilder, polygon, ribbon } from '../../world/geometry.js';
 import { inPolygon, bounds } from '../../geo/polygon.js';
 import { PAVING, FOUNTAIN, SLABS } from './plac-centralny-dane.js';
-import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS, hoarding, HOARD_H } from '../muzeum-sztuki.js';
+import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS } from '../muzeum-sztuki.js';
+import { przesla, otwarte, GRUZ, DROGA, WYKOP, naBudowe } from '../budowa-tr.js';
+import { budowaPrzeszkody } from './budowa-tr.js';
 import { MEBLE } from '../plac-meble.js';
 import { Carver } from './rzezbiarz.js';
 import { mat } from '../../world/przedmioty.js';
@@ -73,6 +75,12 @@ const PAVE = `
   col *= 1. + (nHash(floor(gp * 55.)) - 0.5) * 0.10 * fade(55.); col *= 1. - 0.12 * smoothstep(0.62, 0.8, nFbm(gp * 0.7 + 5.));`;
 const WATER = `${GREEN_SLABS('0.02')} col *= 1.15; float wetness = film(gp); col *= 1. - 0.35 * smoothstep(0., 0.5, wetness);`;
 const EARTH = `float a = nFbm(gp * 0.09), b = nFbm(gp * 0.8); col = mix(vec3(0.30, 0.235, 0.16), vec3(0.42, 0.36, 0.27), a) * (0.72 + 0.5 * b); col *= 1. - 0.22 * smoothstep(0.42, 0.5, abs(fract(lp.x * 0.09 + nVal(gp * 0.2)) - 0.5)) * fade(1.);`;
+// Płyty drogowe 3 × 1 m na budowie: fugi z ziemią, po cztery otwory z uchwytami, jaśniejszy beton i ślady kół. Pasy wzdłuż u mają płyty w poprzek jazdy, pas przy bramie też.
+const ROAD = `vec2 bu = vec2(lp.x - 6.54, lp.y + 158.31); vec2 q = bu.x < -130. ? vec2(bu.y, bu.x + 133.6) : vec2(bu.x, bu.y - 36.9), s = vec2(1., 3.2); vec2 c = floor(q / s), f = fract(q / s) * s, e = min(f, s - f); float w = gpw * 0.7, h = nHash(c + 5.), m = min(e.x, e.y);
+  col = mix(vec3(0.30, 0.285, 0.26), vec3(0.39, 0.375, 0.345), mix(0.5, h, fade(1.))) * (0.82 + 0.34 * nFbm(gp * 1.3 + h * 7.)); vec3 mud = mix(vec3(0.23, 0.18, 0.12), vec3(0.33, 0.27, 0.19), nVal(gp * 3.));
+  float dirt = smoothstep(0.42, 0.78, nFbm(gp * 0.55 + 3.)) * 0.55 + (1. - smoothstep(0., 0.16, m)) * 0.45; col = mix(col, mud, dirt); col = mix(col, vec3(0.10, 0.08, 0.055), (1. - smoothstep(0.012 - w, 0.018 + w, m)) * fade(3.));
+  vec2 o = abs(f - s * 0.5) - vec2(0.26, 1.02); float r = length(o); col = mix(col, vec3(0.045, 0.04, 0.035), (1. - smoothstep(0.045 - w, 0.045 + w, r)) * fade(6.)); col = mix(col, vec3(0.24, 0.13, 0.07), (1. - smoothstep(0.008, 0.014 + w, abs(o.x + o.y * 0.2))) * step(r, 0.045) * fade(10.));
+  float t = min(abs(q.y - 0.78), abs(q.y - 2.42)); col = mix(col, mud * 0.72, (1. - smoothstep(0.16, 0.3, t + 0.12 * nVal(gp * 2.))) * (0.35 + 0.35 * step(0.5, fract(q.x * 6. + abs(q.y - 0.78) * 4.)) * fade(8.)));`;
 // Kora: cztery warstwy podłużnych kawałków, każdy pod własnym kątem, na ciemnej ziemi.
 const BARK = `vec3 dirt = vec3(0.050, 0.035, 0.024) * (0.75 + 0.5 * nFbm(gp * 1.3)); col = dirt;
   for (int i = 0; i < 4; i++) { float fi = float(i); float r = 0.35 + fi * 0.77; vec2 q = mat2(cos(r), sin(r), -sin(r), cos(r)) * (gp + 0.05 * (vec2(nVal(gp * 6. + fi), nVal(gp * 6. + 40. + fi)) - 0.5)) * (14. + 5. * fi) + fi * 7.3; vec2 c = floor(q); float h = nHash(c + fi * 13.), a = 6.283 * nHash(c + fi * 5. + 31.); vec2 f = fract(q) - 0.5 - 0.22 * (vec2(h, fract(h * 17.)) - 0.5); f = mat2(cos(a), -sin(a), sin(a), cos(a)) * f;
@@ -81,7 +89,7 @@ const BARK = `vec3 dirt = vec3(0.050, 0.035, 0.024) * (0.75 + 0.5 * nFbm(gp * 1.
   col = mix(vec3(0.082, 0.054, 0.036), col, fade(14.)) * (0.82 + 0.36 * nVal(gp * 0.9));`;
 // Wykop pod teatr: ziemia nie zasłania, więc widok w dół liczymy promieniem w siatce pól o różnej głębokości (stropy, płyta fundamentowa).
 // Dwa miesiące przed końcem robót podziemnych: narożniki dochodzą do poziomu terenu, środek jest jeszcze na dnie. Układ pól umowny.
-const PITBOX = { u: [-127, -66], v: [-23, 31], n: [8, 7] };
+const PITBOX = { ...WYKOP, n: [8, 7] };
 const LEVELS = [9, 9, 6, 6, 4, 0.3, 0.3, 0.3, 9, 9, 9, 6, 4, 4, 0.3, 0.3, 9, 9, 9, 9, 6, 4, 4, 0.3, 6, 9, 9, 9, 9, 6, 4, 4, 4, 6, 9, 9, 9, 9, 6, 4, 0.3, 4, 6, 9, 9, 9, 9, 6, 0.3, 0.3, 4, 6, 6, 9, 9, 9];
 const PIT = `
   vec2 lo = vec2(${F(PITBOX.u[0])}, ${F(PITBOX.v[0])}), cs = vec2(${F((PITBOX.u[1] - PITBOX.u[0]) / PITBOX.n[0])}, ${F((PITBOX.v[1] - PITBOX.v[0]) / PITBOX.n[1])});
@@ -129,14 +137,15 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     const rim = new MeshBuilder(), white = new THREE.Color(1, 1, 1); for (const r of MEBLE.beds.flat()) ribbon(rim, [...r, r[0]], 0.12, white);
     const m = new THREE.Mesh(rim.build(), groundMaterial('obrzeże', `col = vec3(0.235, 0.232, 0.225) * (0.86 + 0.28 * nVal(gp * 1.1)) * (1. + 0.3 * (nVal(gp * 70.) - 0.5) * fade(70.));`, worldUniforms)); m.renderOrder = -45.74; m.receiveShadow = true; out.push(m);
   }
-  // --- budowa TR: ziemia, wykop, parkan, żurawie ---
+  // --- budowa TR: ziemia, droga z płyt, wykop, parkan, żurawie ---
   out.push(flatMesh([[SITE]], groundMaterial('ziemia', EARTH, worldUniforms), -45.7));
+  out.push(flatMesh(DROGA.map(([u0, u1, v0, v1]) => [[naBudowe(u0, v0), naBudowe(u1, v0), naBudowe(u1, v1), naBudowe(u0, v1)]]), groundMaterial('droga z płyt', ROAD, worldUniforms), -45.65));
   const T = new Carver({ ...TRIBUNE, x: 151, z: -48 });
   out.push(flatMesh([[[[-127, -23], [-66, -23], [-66, 31], [-127, 31]].map(([u, v]) => T.world(u, v))]], groundMaterial('wykop', PIT, worldUniforms), -45.6));
   let nr = 0, seed = 41; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   SITE.forEach((a, i) => { // trzy rodzaje ogrodzenia: barwne panele od placu, niska czarna płyta od Pałacu, niebieska blacha od północy; plansze, listwy i znaki: budowa.js
-    const kind = hoarding(i), H = HOARD_H[kind], b = SITE[(i + 1) % SITE.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / (kind === 'k' ? 2.5 : 2))), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], N = [d[1], -d[0]], M = l / n;
-    for (let k = 0; k < n; k++) {
+    const { kind, H, n, d, M } = przesla(i), N = [d[1], -d[0]];
+    for (let k = 0; k < n; k++) if (otwarte(i, k)) nr += kind === 'k'; else {
       const P = (m, y, o) => [a[0] + d[0] * (k * M + m) + N[0] * o, y, a[1] + d[1] * (k * M + m) + N[1] * o], base = kind === 'k' ? TLO[plansza(nr++)] ?? TLO[0] : kind === 'c' ? 0x17181a : 0x1f4a94;
       for (const s of [1, -1]) {
         const o = [N[0] * s, 0, N[1] * s], e = s * 0.07, quad = (m0, m1, y0, y1, c, k2 = 0) => G.face([P(m0, y0, e + s * k2), P(m1, y0, e + s * k2), P(m1, y1, e + s * k2), P(m0, y1, e + s * k2)], c, o);
@@ -148,7 +157,7 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
       if (kind !== 'c') { const p = P(0, 0, -0.14); G.box(p[0] - 0.05, p[0] + 0.05, p[2] - 0.05, p[2] + 0.05, 0, H - 0.1, mat('ocynk', 0x777b80)); }
     }
   });
-  out.push(...parkan());
+  out.push(...parkan(), ...budowaPrzeszkody());
   for (const cr of CRANES) {
     const c = new Carver({ x: cr.x, z: cr.z, angle: cr.yaw, as: 'lakier' }), R = 0xc3202a, w = 0.95, S = 2.3, n = Math.round(cr.h / S), top = 1.4 + n * S; c.mb = G.mb;
     const cor = [[-w, -w], [w, -w], [w, w], [-w, w]];
@@ -190,8 +199,7 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
       const e = 0.6; for (const s of [-1, 1]) { B.face([[u - l / 2 + e, 0.12, v + s * w / 2], [u + l / 2 - e, 0.12, v + s * w / 2], [u + l / 2, h, v + s * w / 2], [u - l / 2, h, v + s * w / 2]], SKIP, [0, 0, s]); B.face([[u + s * (l / 2 - e), 0.12, v - w / 2], [u + s * (l / 2 - e), 0.12, v + w / 2], [u + s * l / 2, h, v + w / 2], [u + s * l / 2, h, v - w / 2]], SKIP, [s, -0.3, 0]); B.box(u - l / 2, u + l / 2, v + s * (w / 2 + 0.05), v + s * (w / 2 - 0.05), h - 0.1, h, 0x2f62a5); for (let k = -1; k <= 1; k++) B.box(u + k * l * 0.27 - 0.05, u + k * l * 0.27 + 0.05, v + s * w / 2, v + s * (w / 2 + 0.07), 0.2, h - 0.1, 0x173d70); }
       B.box(u - l / 2 + 0.42, u + l / 2 - 0.42, v - w / 2 + 0.05, v + w / 2 - 0.05, h - (load ? 0.4 : 0.6), h - (load ? 0.15 : 0.55), load ? mat('beton', 0x7c705f) : 0x15294a); if (load) for (let k = 0; k < 16; k++) { const a = u + (rand() - 0.5) * (l - 1.6), b = v + (rand() - 0.5) * (w - 0.7), r = rand() * 3; B.bar([a - Math.cos(r) * 0.8, h - 0.05 + rand() * 0.3, b - Math.sin(r) * 0.4], [a + Math.cos(r) * 0.8, h + rand() * 0.4, b + Math.sin(r) * 0.4], 0.1, k % 3 ? WOOD : 0xc2a070); }
     };
-    skip(-103, 40, 5.4, 2.3, 1.5, true); skip(-110.5, 41, 2.6, 1.5, 1, false); skip(-94.5, 38.6, 2.4, 1.5, 1, false); skip(-118, 39, 5, 2.2, 1.4, true); skip(-60, -6, 5.4, 2.3, 1.5, false);
-    for (const [u, v, n, len] of [[-84, 43, 34, 7], [-78, 38, 26, 6], [-61.5, 24, 22, 6]]) for (let k = 0; k < n; k++) { const a = (rand() - 0.5) * 0.25, b = v + (rand() - 0.5) * 2.4, y = 0.05 + (k % 5) * 0.07; B.bar([u - len / 2 * Math.cos(a), y, b - len / 2 * Math.sin(a)], [u + len / 2 * Math.cos(a), y + rand() * 0.05, b + len / 2 * Math.sin(a)], 0.06, k % 4 ? 0x3d3a3a : RUST); }
+    for (const q of GRUZ) skip(...q);
     const { S, gotowe } = zaplecze(T, slupy); for (const [x, z, k] of znaki) znakWykopu(S, x, z, k); out.push(...gotowe()); // kontenery, koparka, szalunki, palety i ostrzeżenia przy wykopie
   }
 

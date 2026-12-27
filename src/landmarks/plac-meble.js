@@ -5,7 +5,8 @@
 import { inPolygon, distToSegment } from '../geo/polygon.js';
 import { PROP } from '../data/props.js';
 import { pomnikiSolids, SHOW_NEON, NEON, HEAD, OBELISKS } from './pomniki.js';
-import { CANDELABRA, RING_BENCHES, BOULDERS, TRIBUNE, MASTS, SITE, MSN, hoarding, HOARD_H } from './muzeum-sztuki.js';
+import { CANDELABRA, RING_BENCHES, BOULDERS, TRIBUNE, MASTS, SITE, MSN } from './muzeum-sztuki.js';
+import { budowaSolids, budowaKrawedzie, budowaOmijaj, WEJSCIA, otwor } from './budowa-tr.js';
 
 export const MEBLE = { chairs: [], deck: [], taps: [], pillars: [], ropes: [], bowls: [], rails: [], cubes: [], frames: [], beds: [], table: null };
 const PILLARS = [[193.5, -51.5, 70], [137.5, -57, 70], [226, -62.5, 70]], TAPS = [[114.6, -55.1], [207.5, -37.5]];
@@ -28,7 +29,7 @@ export function furnishPlac(city) {
   const near = (x, z) => { const a = x - TRIBUNE.x, b = z - TRIBUNE.z, u = a * C0 + b * S0, v = -a * S0 + b * C0; return Math.abs(u) < 14 && v > -6 && v < 10.5; };
   const toSite = (x, z) => SITE.reduce((d, p, i) => { const q = SITE[(i + 1) % SITE.length], ex = q[0] - p[0], ez = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * ex + (z - p[1]) * ez) / (ex * ex + ez * ez))); return Math.min(d, Math.hypot(x - p[0] - ex * t, z - p[1] - ez * t)); }, 1e9);
   for (const t of tiles) {
-    if (t.fences) t.fences = t.fences.filter((f) => { let all = true; for (let i = 0; i < f.p.length; i += 2) { const x = f.p[i] / 100, z = f.p[i + 1] / 100; if (!near(x, z) && !(f.k !== 'h' && toSite(x, z) < 1.2)) all = false; } return !all; });
+    if (t.fences) t.fences = t.fences.filter((f) => { let all = true; for (let i = 0; i < f.p.length; i += 2) { const x = f.p[i] / 100, z = f.p[i + 1] / 100; if (!near(x, z) && !(f.k !== 'h' && (toSite(x, z) < 1.2 || naBudowie(x, z)))) all = false; } return !all; });
     // Rabaty górnego placu (w OSM leisure=garden, surface=gravel) rysuje decor/plac-centralny.js: kora w obrzeżu, a rośliny ustawia data/rabaty.js.
     t.areas = t.areas.filter((a) => { if (a.k !== 'grass') return true; const r = a.r[0]; let x = 0, z = 0; for (let i = 0; i < r.length; i += 2) { x += r[i] / 50 / r.length; z += r[i + 1] / 50 / r.length; } const e = x - TRIBUNE.x, f = z - TRIBUNE.z, u = e * C0 + f * S0, v = -e * S0 + f * C0; if (Math.abs(u) > 56 || v < 57 || v > 106) return true; MEBLE.beds.push(a.r.map((q) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i] / 100, q[i + 1] / 100]); return o; })); return false; });
     if (t.parkLamps) { const keep = []; for (let i = 0; i < t.parkLamps.length; i += 3) if (!naBudowie(t.parkLamps[i] / 100, t.parkLamps[i + 1] / 100) && !MASTS.some(([a, b]) => Math.hypot(a - t.parkLamps[i] / 100, b - t.parkLamps[i + 1] / 100) < 2)) keep.push(...t.parkLamps.slice(i, i + 3)); t.parkLamps = keep; }
@@ -36,11 +37,12 @@ export function furnishPlac(city) {
   const ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; }, taken = [];
   const every = (list, n, r) => { for (let i = 0; i < (list?.length ?? 0); i += n) taken.push([list[i] / 100, list[i + 1] / 100, r]); };
   for (const t of tiles) { every(t.trees, 2, 0.9); every(t.parkLamps, 3, 0.8); for (let i = 0; i < (t.props?.length ?? 0); i += 5) taken.push([t.props[i + 1] / 100, t.props[i + 2] / 100, Math.max(1, t.props[i + 4] / 200)]); }
+  for (const q of WEJSCIA) { const { a, b } = otwor(q), n = [(b[1] - a[1]) / 5, (a[0] - b[0]) / 5]; for (let k = -1; k <= 1; k++) for (const e of [0, 0.5, 1]) taken.push([a[0] + (b[0] - a[0]) * e + n[0] * k * 4, a[1] + (b[1] - a[1]) * e + n[1] * k * 4, 2.4]); } // przed wejściami na budowę nic nie stoi
   for (const [x, z] of CANDELABRA) taken.push([x, z, 1.6]); for (const [x, z] of RING_BENCHES) taken.push([x, z, 2.2]); for (const [x, z] of BOULDERS) taken.push([x, z, 1.2]);
   const free = (x, z, m) => !taken.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + m), lawns = tiles.flatMap((t) => t.areas.filter((a) => a.k === 'grass').map((a) => a.r.map(ring))), onLawn = (x, z) => lawns.some((r) => inPolygon(x, z, r)) || MEBLE.beds.some((r) => inPolygon(x, z, r));
   const solids = (city.solids ??= []), box = (id, x, z, h, w) => solids.push({ id, y0: 0, y1: h, rings: [[[x - w, z - w], [x + w, z - w], [x + w, z + w], [x - w, z + w]]] });
   const slab = (id, h, pts) => solids.push({ id, y0: 0, y1: h, rings: [pts] }), rect = (id, h, u0, u1, v0, v1) => slab(id, h, [onPlac(u0, v0), onPlac(u1, v0), onPlac(u1, v1), onPlac(u0, v1)]);
-  SITE.forEach((p, i) => { const q = SITE[(i + 1) % SITE.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [((q[1] - p[1]) / L) * 0.09, (-(q[0] - p[0]) / L) * 0.09]; slab('ogrodzenie budowy', HOARD_H[hoarding(i)], [[p[0] + n[0], p[1] + n[1]], [q[0] + n[0], q[1] + n[1]], [q[0] - n[0], q[1] - n[1]], [p[0] - n[0], p[1] - n[1]]]); });
+  solids.push(...budowaSolids()); (city.porecze ??= []).push(...budowaKrawedzie()); (city.omijaj ??= []).push(...budowaOmijaj()); // parkan z trzema wejściami, wykop i przeszkody: budowa-tr.js
   { // kontenery z piętrem; schody są tylko do oglądania, więc zamyka je bryła do poręczy
     const K = KONTENERY, bryla = (id, h, a, b, c, d) => slab(id, h, [[a, c], [b, c], [b, d], [a, d]].map((p) => przyKontenerach(...p))); bryla('kontenery budowy', 5.2, -8.8, 8.8, -K.w / 2, K.w / 2);
     bryla('schody budowy', 3.7, K.schody.x[0], K.schody.x[2], K.galeria[1] + 0.02, K.schody.z[1]); for (const x of K.slupki) bryla('słupek galerii', 3.7, x - 0.05, x + 0.05, K.galeria[1] - 0.1, K.galeria[1]);
@@ -62,7 +64,7 @@ export function furnishPlac(city) {
     const a = (MSN.angle * Math.PI) / 180, c = Math.cos(a), q = Math.sin(a); for (const v of [15, 11.2, 5.4, 1.6, -5]) { const u = MSN.h + 4.2, p = [MSN.x + u * c - v * q, MSN.z + u * q + v * c]; if (!free(...p, 0.9) || onLawn(...p)) continue; MEBLE.cubes.push([...p, MSN.angle]); taken.push([...p, 1]); slab('siedzisko', 0.44, [[-0.42, -0.95], [0.42, -0.95], [0.42, 0.95], [-0.42, 0.95]].map(([k, l]) => [p[0] + k * c - l * q, p[1] + k * q + l * c])); }
     for (let i = 0; i < 12; i++) { const p = spot(...onPlac(19 + (i % 4) * 3.4 + (i > 3 && i < 8 ? 1.4 : 0), 71 + Math.floor(i / 4) * 4.8 + (i % 3) * 0.5), 0.9); if (!p) continue; MEBLE.frames.push([...p, 70 + ((i * 29) % 41) - 20]); taken.push([...p, 1]); box('wystawa', ...p, 2.1, 0.2); }
   }
-  DECK.forEach(([x, z], i) => { const p = spot(x, z, 0.7); if (!p) return; MEBLE.deck.push([...p, 1.9 + ((i * 37) % 11) * 0.12, i % 3]); taken.push([...p, 0.7]); box('leżak', ...p, 0.8, 0.35); });
+  DECK.forEach(([x, z], i) => { const p = spot(x, z, 0.7); if (!p || naBudowie(...p)) return; MEBLE.deck.push([...p, 1.9 + ((i * 37) % 11) * 0.12, i % 3]); taken.push([...p, 0.7]); box('leżak', ...p, 0.8, 0.35); });
 
   // Fotele po dwa, trzy przy krawędziach dużych trawników, zwrócone do zieleni; lina na słupkach przy trzech z nich.
   const plaza = (x, z) => x > 100 && x < 240 && z > -100 && z < 8, area = (r) => Math.abs(r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
@@ -74,7 +76,7 @@ export function furnishPlac(city) {
     r.forEach((p, i) => {
       const q = r[(i + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.01) return; const d = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], o = [d[1] * sign, -d[0] * sign];
       for (; left < L; left += 24) {
-        for (let j = 0; j < 2 + (n % 2); j++) { const s = left + (j - 0.6) * 1.25, w = 1.0 + (j % 2) * 0.35, x = p[0] + d[0] * s + o[0] * w, z = p[1] + d[1] * s + o[1] * w; if (!free(x, z, 0.65) || onLawn(x, z) || !plaza(x, z)) continue; MEBLE.chairs.push([x, z, Math.atan2(-o[1], -o[0]) + (((n * 13 + j * 7) % 9) - 4) * 0.12]); taken.push([x, z, 0.55]); box('fotel', x, z, 0.8, 0.3); }
+        for (let j = 0; j < 2 + (n % 2); j++) { const s = left + (j - 0.6) * 1.25, w = 1.0 + (j % 2) * 0.35, x = p[0] + d[0] * s + o[0] * w, z = p[1] + d[1] * s + o[1] * w; if (!free(x, z, 0.65) || onLawn(x, z) || !plaza(x, z) || naBudowie(x, z)) continue; MEBLE.chairs.push([x, z, Math.atan2(-o[1], -o[0]) + (((n * 13 + j * 7) % 9) - 4) * 0.12]); taken.push([x, z, 0.55]); box('fotel', x, z, 0.8, 0.3); }
         n++;
       }
       left -= L;
