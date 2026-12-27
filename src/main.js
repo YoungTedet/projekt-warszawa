@@ -33,6 +33,7 @@ import { SKATE } from '../config/skate.js';
 import { TrafficView } from './traffic/render.js';
 import { Underground } from './underground/index.js';
 import { Woda } from './world/kaluze.js';
+import { Samolot } from './world/samolot.js';
 import { START } from '../config/places.js';
 import { loadFoto } from './world/grafiki.js';
 import { loadGraffiti } from './world/graffiti.js';
@@ -71,6 +72,7 @@ if (hasZagroda(city.bounds)) TORY.push({ id: 'zagroda', name: 'Skatepark Zagroda
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post;
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; const P = legPose(m, st, back); return skate.carry.on ? skate.carry.pose(P, body.legs.yaw + Math.PI / 2, body.legs.sway) : trzyma.poza(P); }; // deska niesiona w dłoni (skate/carry.js) albo telefon
 const trzyma = (skate.rider.telefon = new TelefonReka()); // telefon w prawej dłoni postaci
+const samolot = new Samolot(scene);
 underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
 const woda = new Woda(scene, city, { deska: (k) => sound.ctx && sound.bank.play('kaluza:kola', { to: sound.bus.deska, gain: 0.18 + 0.5 * k, rate: 1.12 - 0.16 * k }), krok: (k) => sound.ctx && sound.bank.play('kaluza:krok', { to: sound.bus.ludzie, gain: 0.22 * Math.min(1.4, k) }), kola: (x, z, k) => { const o = sound.ctx && sound.at(x, z, 45, 0.5, sound.bus.miasto); if (o) sound.bank.play('kaluza:kola', { to: o.to, delay: o.delay, gain: 0.3 + 0.7 * k, rate: 0.9, far: true }); } }); // kałuże: src/world/kaluze.js
@@ -195,7 +197,7 @@ function frame(now) {
       if (board) me.bail('Potrącenie');
       collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
     }
-    sound.world(dt, { city, traffic, x: me.x, y: M ? Math.max(me.y, O.y) : me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying || !!M, ...(board || mover.flying || M ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
+    sound.world(dt, { city, traffic, samolot: samolot.leci ? samolot : null, x: me.x, y: M ? Math.max(me.y, O.y) : me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying || !!M, ...(board || mover.flying || M ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
     voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, falls: skate.falls, traffic: traffic.sim, actors: scene.userData.people.actors, stages: [...voices.stages.update(dt, me, sky.current.id === 'night'), ...(traffic.idlers.scenki?.sceny(voices.lektor) ?? [])], groups: voices.groups.update(dt, me, sky.current.id === 'night'), night: sky.current.id === 'night', v: board ? skate.skater.v : 0, patelnia: traffic.idlers.patelnia });
   }
   if (O.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
@@ -203,7 +205,7 @@ function frame(now) {
   if ((n % (M ? 4 : 20) === 0 || Math.hypot(O.x - seen[0], O.z - seen[1]) > 20) && ((seen = [O.x, O.z]), true) && world.updateLod(O.x, O.y, O.z)) { sky.touch(); world.fill(); } else if (turned) world.turn(O.x, O.y, O.z);
   if (turned) far?.fill(O.x, O.y, O.z);
   underground.update(dt, mover, camera); sky.under = underground.depth;
-  sky.update(mover.x, O.y, mover.z);
+  sky.update(mover.x, O.y, mover.z); samolot.update(dt, camera, sky.current.lit, controls.yaw, O.y);
   if (far && n % (M ? 4 : 10) === 0) far.update(O.x, O.y, O.z);
   captions?.frame(dt, camera);
   world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); }
@@ -244,4 +246,4 @@ world.stream().then(async () => {
   loadReady().then((ok) => ok && sky.refresh()); // meble uliczne z gotowych modeli
   import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); wczytajPalce(); wczytajWstawanie(); });
 });
-if (import.meta.env.DEV) window.__app = { rzeczy, woda, stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };
+if (import.meta.env.DEV) window.__app = { rzeczy, woda, samolot, stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };

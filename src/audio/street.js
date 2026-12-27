@@ -75,14 +75,14 @@ export class Street {
     // Klaksony z miasta: trąbi prawdziwe auto z okolicy, najchętniej takie, które stoi albo hamuje. Nocą rzadziej.
     this.farAt -= dt; if (e.y < 60 && this.farAt < 0) {
       const l = sim.cars.filter((c) => { if (c.away) return false; const d = Math.hypot(c.fx - L.x, c.fz - L.z); return d > 14 && d < 190; }), slow = l.filter((c) => c.v < 3 && !(c.dwell > 0)), c = (slow.length ? slow : l)[Math.floor(rnd() * (slow.length || l.length))];
-      this.farAt = (e.night ? 45 : 13) + rnd() * (e.night ? 60 : 20); if (c) { if (rnd() < 0.22 && Math.hypot(c.fx - L.x, c.fz - L.z) > 70 && this.bank.has('klaksonDaleko')) this.at('klaksonDaleko', c.fx, c.fz, { reach: 260, ref: 34, gain: 0.45, cut: 3200 }); else this.honk(c, 0.75, rnd() < 0.25 ? 2 : 1); }
+      this.farAt = (e.night ? 35 : 8) + rnd() * (e.night ? 50 : 15); if (c) { if (rnd() < 0.22 && Math.hypot(c.fx - L.x, c.fz - L.z) > 70 && this.bank.has('klaksonDaleko')) this.at('klaksonDaleko', c.fx, c.fz, { reach: 260, ref: 34, gain: 0.45, cut: 3200 }); else this.honk(c, 0.75, rnd() < 0.25 ? 2 : 1); }
     }
     // Karetka albo radiowóz daleko poza widokiem: kilkanaście sekund stłumionego sygnału.
     this.sirenAt -= dt; if (e.y < 60 && this.sirenAt < 0) { this.sirenAt = 110 + rnd() * 170; const a = rnd() * Math.PI * 2; this.at('syrena', L.x + Math.cos(a) * 150, L.z + Math.sin(a) * 150, { reach: 400, ref: 60, gain: 0.32, cut: 1500 }); }
     // Motocykl albo skuter gdzieś na sąsiedniej ulicy, a bardzo rzadko pisk opon: dźwięk wychodzi z miejsca prawdziwego auta w ruchu.
-    this.passAt -= dt; if (e.y < 60 && this.passAt < 0) { const c = sim.cars.find((c) => { const d = !c.away && c.v > 3 ? Math.hypot(c.fx - L.x, c.fz - L.z) : 0; return d > 60 && d < 170; }); this.passAt = c ? (e.night ? 130 : 70) + rnd() * 110 : 5; if (c) { const r = rnd(); this.at(r < 0.5 ? 'motocykl' : r < 0.92 ? 'skuter' : 'pisk', c.fx, c.fz, { reach: 260, ref: 38, gain: r < 0.92 ? 0.42 : 0.25, cut: 4200 }); } }
+    this.passAt -= dt; if (e.y < 60 && this.passAt < 0) { const c = sim.cars.find((c) => { const d = !c.away && c.v > 3 ? Math.hypot(c.fx - L.x, c.fz - L.z) : 0; return d > 60 && d < 170; }); this.passAt = c ? (e.night ? 100 : 42) + rnd() * 75 : 5; if (c) { const r = rnd(); this.at(r < 0.5 ? 'motocykl' : r < 0.92 ? 'skuter' : 'pisk', c.fx, c.fz, { reach: 260, ref: 38, gain: r < 0.92 ? 0.55 : 0.32, cut: 5200 }); } }
     // Drzwi zaparkowanego auta w pobliżu.
-    this.doorAt -= dt; if (e.y < 8 && this.doorAt < 0) { this.doorAt = (e.night ? 90 : 35) + rnd() * 60; const near = this.parked(e).filter((q) => { const d = Math.hypot(q[0] - L.x, q[1] - L.z); return d > 14 && d < 50; }); if (near.length) { const q = near[Math.floor(rnd() * near.length)]; this.at('drzwiAuta', q[0], q[1], { reach: 65, ref: 10, y: 0.8, gain: 0.4, cut: 6500 }); } }
+    this.doorAt -= dt; if (e.y < 8 && this.doorAt < 0) { this.doorAt = (e.night ? 80 : 18) + rnd() * 35; const near = this.parked(e).filter((q) => { const d = Math.hypot(q[0] - L.x, q[1] - L.z); return d > 14 && d < 50; }); if (near.length) { const q = near[Math.floor(rnd() * near.length)]; this.at('drzwiAuta', q[0], q[1], { reach: 65, ref: 10, y: 0.8, gain: 0.55, cut: 7500 }); } }
     this.ringAt -= dt; if (e.y < 3 && this.ringAt < 0) { const b = sim.bikes.find((b) => b.v > 1 && !b.scooter && Math.hypot(b.x - L.x, b.z - L.z) < 45); this.ringAt = b ? 16 + rnd() * 26 : 2; if (b) this.at('dzwonek', b.x, b.z, { reach: 60, ref: 9, gain: 0.45 }); }
     if (e.y < 3) for (const b of sim.bikes) if (b.v > 1.2 && ahead(b.x, b.z, b.ang, 9, 1.3) && this.t - (this.rung.get(b) ?? -99) > 7) { this.rung.set(b, this.t); this.at('dzwonek', b.x, b.z, { reach: 40, gain: 0.5 }); }
   }
@@ -100,12 +100,20 @@ export class Street {
   parked(e) { return (this.auta ??= Object.values(e.city?.tiles ?? {}).flatMap((t) => { const o = [], a = t.cars ?? []; for (let i = 0; i < a.length; i += 3) o.push([a[i] / 100, a[i + 1] / 100]); return o; })); }
   // Psy z ulicy szczekają rzadko, chętniej przy innym psie; w zieleni odzywa się wrona, a z północy czasem słychać dzwony.
   nature(e, T, green, dt) {
-    const L = this.snd.me; if ((this.barkAt -= dt) < 0) {
+    const L = this.snd.me; for (const d of T?.crowd?.pack?.list ?? []) if (d.live && (d.glos ?? 0) !== (d.slychac ?? 0)) { d.slychac = d.glos; const h = d.size?.h ?? 0.5; this.at(h > 0.52 ? 'szczek:duzy' : h < 0.34 ? 'szczek:maly' : 'szczek', d.x, d.z, { reach: 95, ref: 13, y: (d.y || 0) + h, gain: 0.85, rate: (h < 0.34 ? 1.2 : 1) * (0.94 + 0.12 * ((d.seed * 7) % 1)) }); } // szczeka za deską (dogs.js)
+    this.sky(e, T?.idlers?.birds?.stada, dt); if ((this.barkAt -= dt) < 0) {
       this.barkAt = (e.night ? 50 : 22) + rnd() * 45; const near = (T?.crowd?.pack?.list ?? []).filter((d) => d.live && Math.hypot(d.x - L.x, d.z - L.z) < 55), d = near.find((d) => d.mate) ?? near[Math.floor(rnd() * near.length)];
       if (d) { const h = d.size?.h ?? 0.5; this.at(h > 0.52 ? 'szczek:duzy' : h < 0.34 ? 'szczek:maly' : 'szczek', d.x, d.z, { reach: 90, ref: 11, y: (d.y || 0) + h, gain: 0.4, rate: h < 0.34 ? 1.22 : 1 }); }
     }
     if ((this.crowAt -= dt) < 0) { this.crowAt = 40 + rnd() * 70; const a = rnd() * 6.283; if (!e.night && green > 0.25) this.at('wrona', L.x + Math.cos(a) * 35, L.z + Math.sin(a) * 35, { reach: 120, ref: 16, y: 12, gain: 0.22 }); }
     if ((this.bellsAt -= dt) < 0) { this.bellsAt = 420 + rnd() * 400; if (!e.night) this.at('dzwony', L.x - 25, L.z - 180, { reach: 400, ref: 60, y: 30, gain: 0.22, cut: 3000, exact: true }); }
+  }
+  // Stado nad ulicą (people/stada.js): krakanie z miejsca, w którym leci, i szum skrzydeł, gdy przechodzi nisko; do tego pomruk samolotu ze smugą (world/samolot.js).
+  sky(e, stada, dt) {
+    const w = e.y > -1 ? 1 : 0, f = stada?.leci ? stada : null, d = f ? Math.hypot(f.x - e.x, f.y - e.y, f.z - e.z) : 1e3;
+    (this.wings ??= new Spot(this.snd, 'skrzydla', this.snd.bus.miasto)).set(f?.x, f?.z, f ? (w * 0.3 * Math.min(1, f.ile / 30)) / (1 + (d / 26) ** 2.4) : 0, 9000 / (1 + d / 60));
+    if (f && f.kracze && (this.kraAt = (this.kraAt ?? 0) - dt) < 0) { this.kraAt = 0.25 + rnd() * 1.3; const [x, y, z] = f.gdzie(Math.floor(rnd() * f.ile)); this.at('wrona', x, z, { reach: 230, ref: 42, y, gain: 0.42 * w, rate: rnd() < 0.35 ? 1.34 + rnd() * 0.12 : 0.92 + rnd() * 0.16, cut: 8000 / (1 + d / 120) }); } // wyższe głosy to kawki lecące z gawronami
+    const s = e.samolot; (this.jet ??= new Spot(this.snd, 'samolot', this.snd.bus.miasto)).set(s?.x, s?.z, s ? 0.16 * s.glos * w : 0, 900);
   }
   // Budowa na placu Centralnym: w dzień praca, od czasu do czasu młot i sygnał cofania; nocą cicho.
   build(e, low, dt) {

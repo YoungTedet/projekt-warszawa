@@ -58,7 +58,7 @@ const CAR = { id: 0, kind: null, tint: 0, pace: 0.5, room: 0.5, lag: 0.5, taxi: 
   fx: 0.5, fz: 0.5, ang: 0.5, ang2: 0.5, rx: 0.5, rz: 0.5, fade: 0.5, board: undefined, debt: 0, y: 0, tilt: 0, yield: -1, block: null, look: 0, sight: false };
 const TRAMCAR = { id: 0, type: '', set: null, hist: null, edge: null, s: 0.5, door: 0.5, v: 0.5, acc: 0.5, wait: 0.5, done: null, side: 1, busy: 0, over: 0.5, poses: null, pax: null, x: 0.5, z: 0.5, ang: 0.5, board: undefined, spots: null };
 export class Traffic {
-  constructor(city, { cars = 236, buses = 14, trams = 11, people = 260, bikes = 44, blocked = () => false, wall = () => false, graphs = null } = {}) {
+  constructor(city, { cars = 340, buses = 14, trams = 11, people = 260, bikes = 44, blocked = () => false, wall = () => false, graphs = null } = {}) {
     this.share = { cars: 1 }; this.fleet = { cars, buses }; // share.cars 0…1: jaka część aut osobowych jeździ (opcje graficzne); nadmiar znika poza wzrokiem gracza
     this.rng = 20261; this.time = 0; this.blocked = blocked; this.wall = wall; this.player = { x: 1e6, z: 1e6, y: 0, v: 0 }; this.q = {}; this.crossers = []; this.hot = []; this.rail = []; this.phase = [0, 0]; this.X = new Float64Array(cars + buses + FAST_KINDS.length).fill(1e6); this.Z = new Float64Array(cars + buses + FAST_KINDS.length).fill(1e6); this.plots = Array.from({ length: ROW * ROW }, () => []); this.plotOf = new Int32Array(cars + buses + FAST_KINDS.length).fill(-1); this.around = []; this.walk = new Float64Array(256); this.track = new Float64Array(512);
     this.seen = (x, z) => Math.hypot(x - this.player.x, z - this.player.z) < 300; // widok podmienia na prawdziwą widoczność z kamery

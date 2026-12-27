@@ -50,7 +50,7 @@ const local = (q, x, z) => { const c = Math.cos(q.ang), s = Math.sin(q.ang), a =
 const swap = (l, a, b) => { [l[a], l[b]] = [l[b], l[a]]; };
 const spotOf = (i) => [i.x, i.clip.startsWith('sit') ? i.z * 0.5 : i.z];
 
-const SHUN = new Set(['dog', 'stroller']); // z psem i z wózkiem nie wsiadają: w środku nie ma na nich miejsca
+const SHUN = new Set(['dog', 'stroller', 'bieg']); // z psem i z wózkiem nie wsiadają: w środku nie ma na nich miejsca
 export class Boarding {
   constructor(W) {
     this.W = W; this.stops = []; let id = 1; const S = W.sim; this.of = new Map();
@@ -75,7 +75,7 @@ export class Boarding {
     return false;
   }
   // Wolna postać dla wysiadającego: z rezerwy (`spare` w walkers.js), niewidoczna albo daleka i poza wzrokiem.
-  spare(alone = false) { const W = this.W, P = W.sim.player; let far = null; for (const p of W.people) { if (p.trip || p.role === 'dog' || p.role === 'stroller' || (alone && p.gap)) continue; if (!p.live) return p; if (!far && Math.hypot(p.x - P.x, p.z - P.z) > 100 && !W.sim.seen(p.x, p.z)) far = p; } return far; }
+  spare(alone = false) { const W = this.W, P = W.sim.player; let far = null; for (const p of W.people) { if (p.trip || p.bieg || p.role === 'dog' || p.role === 'stroller' || (alone && p.gap)) continue; if (!p.live) return p; if (!far && Math.hypot(p.x - P.x, p.z - P.z) > 100 && !W.sim.seen(p.x, p.z)) far = p; } return far; }
   update() {
     const W = this.W, S = W.sim, P = S.player; if (W.tick % 30 === 1 || W.fresh === 30) this.active = this.stops.filter((s) => Math.hypot(s.cx - P.x, s.cz - P.z) < ACTIVE).sort((a, b) => Math.hypot(a.cx - P.x, a.cz - P.z) - Math.hypot(b.cx - P.x, b.cz - P.z)); let made = 0;
     for (const s of this.active) {

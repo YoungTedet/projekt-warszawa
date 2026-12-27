@@ -5,7 +5,9 @@ import { SLOT } from '../people/rzeczy-siatka.js';
 // Wywołanie co 0,1 s z Sound.world(). Bez wczytanych nagrań klasy milczą.
 const C = 343, rnd = Math.random, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // ref: odległość, przy której dźwięk słabnie o połowę; reach: gdzie znika.
-export const HEAR = { tram: { ref: 16, reach: 230, top: 1.15 }, car: { ref: 8, reach: 95, top: 1.5 }, step: { ref: 5, reach: 24, top: 0.5 } };
+// Obroty na kolejnych biegach: prędkość, do której auto ciągnie na danym biegu. Zmiana biegu zrzuca obroty, stąd „wrrr–wrrr” przy ruszaniu spod świateł.
+const BIEGI = [5, 9.5, 14, 24], obroty = (s, v) => { let g = s.gear ?? 0; while (g < 3 && v > BIEGI[g] * 0.94) g++; while (g > 0 && v < BIEGI[g - 1] * 0.62) g--; s.gear = g; return clamp(0.22 + 0.78 * (v / BIEGI[g])); };
+export const HEAR = { tram: { ref: 16, reach: 230, top: 1.15 }, car: { ref: 10, reach: 125, top: 1.9 }, step: { ref: 5, reach: 24, top: 0.5 } };
 const fade = (d, { ref, reach }) => (d >= reach ? 0 : (1 - d / reach) / (1 + (d / ref) ** 1.5));
 
 // Jedno źródło w ruchu: panorama, odległość i kilka pętli na wspólnym wyjściu.
@@ -24,7 +26,7 @@ function assign(slots, near) {
 
 export class Vehicles {
   constructor(snd) {
-    this.snd = snd; this.bank = snd.bank; this.trams = Array.from({ length: 3 }, () => new Slot(snd, ['near', 'far', 'bend', 'brake'])); this.cars = Array.from({ length: 7 }, () => new Slot(snd, ['roll', 'idle'])); this.was = new Map(); this.warn = 0; this.t = 0;
+    this.snd = snd; this.bank = snd.bank; this.trams = Array.from({ length: 3 }, () => new Slot(snd, ['near', 'far', 'bend', 'brake'])); this.cars = Array.from({ length: 10 }, () => new Slot(snd, ['roll', 'idle', 'bass'])); this.was = new Map(); this.warn = 0; this.t = 0;
   }
   // Odległość, strona i efekt Dopplera dla obiektu jadącego z prędkością v w kierunku ang.
   hear(x, z, v, ang) { const L = this.snd.me, dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz, L.y) + 0.5, vr = ((Math.cos(ang) * v - L.vx) * dx + (Math.sin(ang) * v - L.vz) * dz) / d; return { d, dop: C / (C + clamp(vr, -40, 40)), pan: this.snd.side(x, z) }; }
@@ -55,14 +57,22 @@ export class Vehicles {
     const h = this.hear(c.fx, c.fz, c.v, c.ang), bus = c.kind.id === 'bus' || c.kind.big, T = s.t, go = (c.v / 13) ** 1.15, cut = 15000 / (1 + h.d / 30);
     s.place(HEAR.car.top * fade(h.d, HEAR.car) * low * (bus ? 1.35 : 1), h.pan, s.fresh ? 0.25 : 0.1);
     T.roll.use(bus || c.kind.id === 'van' ? 'dostawczy' : `auto:${1 + (c.id % 5)}`); T.roll.set(clamp(go, 0, 1.3), h.dop * (bus ? 0.8 : 0.88) * (0.78 + 0.28 * clamp(c.v / 13)), cut, 0.1);
-    const quiet = (c.tint ?? 0) % 9 === 0 && !bus; const own = !bus && this.bank.loops.has('auto:stoi'); T.idle.use(quiet ? null : own ? 'auto:stoi' : 'autobus:stoi'); T.idle.set(bus ? 0.55 : own ? 0.2 : 0.16, h.dop * (bus ? 0.95 + c.v / 26 : own ? 0.92 + ((c.id * 5) % 8) / 50 + c.v / 20 : 1.35 + c.v / 20), bus ? cut : own ? 3200 : 1400, 0.15);
-    const go0 = !s.fresh && s.v < 0.2 && c.v >= 0.2; if (bus && go0) this.bank.play('autobus:rusza', { to: s.g, gain: 0.8, far: true });
-    if (!bus && !quiet && go0 && this.t - (s.went ?? -99) > 6 && rnd() < 0.6) { s.went = this.t; this.bank.play('auto:rusza', { to: s.g, gain: 0.32, far: true, cut: 7000, rate: 0.94 + ((c.id * 3) % 7) / 50 }); }
-    if (!s.fresh && c.id % 6 === 1 && s.v >= 1.5 && c.v < 1.5) this.bank.play('hamulec', { to: s.g, gain: 0.35, far: true, cut: 9000 }); /* co szóste auto ma piszczące hamulce */ s.v = c.v; s.fresh = false; // rusza spod świateł lub z przystanku, dźwięk jedzie razem z nim
+    // Silnik: gra głośniej pod obciążeniem i idzie za obrotami; elektryczne (co dziewiąte) tylko szumią oponami.
+    const quiet = (c.tint ?? 0) % 9 === 0 && !bus, own = !bus && this.bank.loops.has('auto:stoi'), fresh = s.fresh, was = fresh ? c.v : s.v; s.acc = fresh ? 0 : (s.acc ?? 0) + (clamp((c.v - was) / 0.1, -8, 6) - (s.acc ?? 0)) * 0.35;
+    const rev = obroty(s, c.v), load = clamp(s.acc / 2.2), tone = ((c.id * 5) % 8) / 50; T.idle.use(quiet ? null : own ? 'auto:stoi' : 'autobus:stoi');
+    T.idle.set(bus ? 0.6 + 0.5 * load : (own ? 0.3 : 0.2) * (1 + 1.3 * load + 0.5 * rev), h.dop * (bus ? 0.9 + 0.35 * rev : own ? 0.72 + tone + 0.95 * rev : 1.2 + 0.6 * rev), bus ? cut : (own ? 2600 : 1300) * (1 + 0.8 * load), 0.12);
+    // Co trzynaste auto gra na cały regulator: z ulicy słychać sam bas, wyraźniej, gdy stoi z otwartą szybą.
+    const loud = !bus && c.id % 13 === 4 && c.kind.id !== 'van'; T.bass.use(loud ? 'basy' : null); if (loud) T.bass.set(0.75, 1, 420 + 380 * clamp(1 - c.v / 4), 0.2);
+    const go0 = !fresh && was < 0.2 && c.v >= 0.2; if (bus && go0) this.bank.play('autobus:rusza', { to: s.g, gain: 0.85, far: true });
+    if (!bus && !quiet && go0 && this.t - (s.went ?? -99) > 5 && rnd() < 0.85) { s.went = this.t; this.bank.play('auto:rusza', { to: s.g, gain: 0.5, far: true, cut: 8000, rate: 0.92 + ((c.id * 3) % 7) / 45 }); }
+    if (!fresh && was >= 1.5 && c.v < 1.5 && (bus || c.id % 3 === 1)) this.bank.play('hamulec', { to: s.g, gain: c.id % 6 === 1 ? 0.55 : 0.3, far: true, cut: c.id % 6 === 1 ? 9000 : 4200, rate: 0.92 + tone }); // co szóste auto ma piszczące hamulce, a co szóste tylko szumiące
+    // Koła na włazach i łatach: przednie, a po chwili tylne.
+    s.hole = (fresh ? 8 + rnd() * 50 : (s.hole ?? 30)) - c.v * 0.1; if (s.hole < 0) { s.hole = 38 + rnd() * 85; if (c.v > 4) for (const [t, k] of [[0, 1], [(c.kind.length * 0.6) / c.v, 0.8]]) this.bank.play('wlaz', { to: s.g, gain: (bus ? 0.75 : 0.5) * k * clamp(c.v / 12), rate: bus ? 0.78 : 1, delay: t, far: true }); }
+    s.v = c.v; s.fresh = false; // dźwięk jedzie razem z autem
   }
   frame(sim, low, dt) {
     const L = this.snd.me, close = (list, x, z, H, v) => (low < 0.02 || L.y > 140 ? [] : list.filter((o) => Math.abs(o[x] - L.x) < H.reach && Math.abs(o[z] - L.z) < H.reach).map((o) => [Math.hypot(o[x] - L.x, o[z] - L.z) - o.v * v, o]).sort((a, b) => a[0] - b[0]));
-    this.t += dt; const T = close(sim.trams.filter((t) => t.poses?.length), 'x', 'z', HEAR.tram, 1).slice(0, 3).map((q) => q[1]), A = close(sim.cars.filter((c) => !c.away), 'fx', 'fz', HEAR.car, 1.5).slice(0, 7).map((q) => q[1]);
+    this.t += dt; const T = close(sim.trams.filter((t) => t.poses?.length), 'x', 'z', HEAR.tram, 1).slice(0, 3).map((q) => q[1]), A = close(sim.cars.filter((c) => !c.away), 'fx', 'fz', HEAR.car, 1.5).slice(0, 10).map((q) => q[1]);
     assign(this.trams, T); assign(this.cars, A); for (const s of this.trams) if (s.who) this.tram(s, s.who, low); for (const s of this.cars) if (s.who) this.car(s, s.who, low); this.events(sim, low, dt);
   }
 }
