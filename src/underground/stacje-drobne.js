@@ -28,3 +28,10 @@ export function drzwiSluzbowe(m, pr, tabliczka, s, t, side, y, w, zolty) {
   }
   if (dwoje) B(-0.02, 0.02, 0.03, H - R - 0.01, 0.03, 0.036, 0xb58716, K.plain); // listwa przymykowa
 }
+// Kaseta przywołania windy: blacha na ścianie z nadrukiem, dwa przyciski z podświetlonym pierścieniem i zamek serwisowy. gora i dol: czy z tego poziomu winda tam jedzie.
+export function kasetaWindy(m, pr, pole, s, t, side, y, gora, dol) {
+  const { B, krag, guzik } = przy(m, s, t, y, side), n = side[1] === '1' ? 1 : -1, w = 0.13, h = w / pole[4], y0 = 1.13 - h / 2;
+  B(-w / 2 - 0.012, w / 2 + 0.012, y0 - 0.012, y0 + h + 0.012, 0, 0.018, 0x4b5053, K.steel); B(-w / 2 - 0.004, w / 2 + 0.004, y0 - 0.004, y0 + h + 0.004, 0.018, 0.024, JASNA, K.steel); pr.sign(pole, side[0] === 't' ? s : s + n * 0.0262, side[0] === 't' ? t + n * 0.0262 : t, y + y0 + h / 2, side, h, 0.12);
+  const guziki = [gora && 1, dol && -1].filter(Boolean); guziki.forEach((q, i) => { const v = y0 + h * 0.56 - (guziki.length > 1 ? (i - 0.5) * 0.074 : 0); guzik(0, v, 0.024, 0.031, 0.029, 0x5a5f62); krag(0, v, 0.0314, 0.0265, i ? 0xffe7b0 : 0xffd48a, K.glow, 0.75); guzik(0, v, 0.031, 0.037, 0.0215, JASNA); for (const [a, b] of [[0.011, 0.0], [0.0065, 0.0045], [0.002, 0.009]]) B(-a, a, v + q * b - 0.0022 - q * 0.003, v + q * b + 0.0022 - q * 0.003, 0.037, 0.0376, 0x1c2022); }); // strzałka z trzech wypukłych kresek
+  guzik(0, y0 + h * 0.17, 0.024, 0.029, 0.011, 0xb99a4a); B(-0.0015, 0.0015, y0 + h * 0.17 - 0.006, y0 + h * 0.17 + 0.006, 0.029, 0.0294, CIEN); for (const u of [-1, 1]) for (const v of [y0 + 0.011, y0 + h - 0.011]) guzik(u * (w / 2 - 0.011), v, 0.0262, 0.0282, 0.0045, 0x7a7f82);
+}

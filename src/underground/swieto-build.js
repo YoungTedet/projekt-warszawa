@@ -3,6 +3,7 @@
 import { Mesh3, K } from './metro-mesh.js';
 import { M1, M2, Y, TOP, swieto, ENTRANCES, GATES, GATE, GLASS, LIFTS, HOLES, COLS, COL_R, CORES, SHOPS, TICKETS, BENCHES, SPOTS, WALL_LIGHTS } from './swieto-plan.js';
 import { stairs, automat } from './metro-build.js';
+import { kasetaWindy } from './stacje-drobne.js';
 import { underground } from './plan.js';
 import { print, Prints } from './metro-print.js';
 import { Witryny } from './witryny.js';
@@ -78,7 +79,7 @@ export function buildSwieto() {
       const put = (a, b, y0, y1, c, k) => m.box(Math.min(e, e + f * 0.1), Math.max(e, e + f * 0.1), a, b, y0, y1, c, k, 0, { top: false, bottom: true }); let y = lo;
       for (const q of l.stops.filter((v) => v.door === side && v.y < -1)) {
         put(t0 - 0.1, t1 + 0.1, y, q.y, C.concrete, K.concrete); for (const [a, b] of [[t0 - 0.1, md - 0.6], [md + 0.6, t1 + 0.1]]) put(a, b, q.y, q.y + 2.3, C.steel, K.steel); g.wallT(e, md - 0.6, md + 0.6, q.y + 2.2, q.y + 2.3, f, C.glass); y = q.y + 2.3;
-        m.box(e + f * 0.12 - 0.02, e + f * 0.12 + 0.02, md + 0.72, md + 0.84, q.y + 1, q.y + 1.22, C.dark); pr(l.F).sign(U.winda, e + f * 0.115, md, q.y + 2.62, side, 0.46, 0.35);
+        kasetaWindy(m, pr(l.F), U.kaseta, e + f * 0.1, md + 0.78, side, q.y, q !== l.stops.at(-1), q !== l.stops[0]); pr(l.F).sign(U.winda, e + f * 0.115, md, q.y + 2.62, side, 0.46, 0.35);
       }
       put(t0 - 0.1, t1 + 0.1, y, roof, C.concrete, K.concrete);
     }
