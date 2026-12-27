@@ -1,0 +1,54 @@
+// Kafel na zboczu (tylko okolice Zamku): nawierzchnie pocięte po siatce terenu, budynki osadzone poziomo, cokoły i sama powierzchnia ziemi.
+// Zasady: docs/zamek/plan.md.
+import * as THREE from 'three';
+import { teren } from '../obszar.js';
+import { unpack } from '../data/load.js';
+import { inPolygon, distToSegment } from '../geo/polygon.js';
+
+// Dzieli trójkąty wzdłuż linii x, z i przekątnych siatki; wszystkie atrybuty przechodzą liniowo. Trójkąt w całości w jednym oczku zostaje bez zmian.
+export function potnij(g) {
+  const T = teren.siatka, at = Object.entries(g.attributes), idx = g.index?.array, n = idx ? idx.length : g.attributes.position.count, W = at.reduce((s, [, a]) => s + a.itemSize, 0), V = [], I = [];
+  const P = at.findIndex(([k]) => k === 'position'), px = at.slice(0, P).reduce((s, [, a]) => s + a.itemSize, 0), stary = new Map(); let ile = 0;
+  const wez = (i) => { const v = new Array(W); let o = 0; for (const [, a] of at) for (let c = 0; c < a.itemSize; c++) v[o++] = a.array[i * a.itemSize + c]; v.id = i; return v; };
+  const daj = (v) => { if (v.id !== undefined) { const s = stary.get(v.id); if (s !== undefined) return s; stary.set(v.id, ile); } for (let c = 0; c < W; c++) V.push(v[c]); return ile++; };
+  const mix = (a, b, t) => { const v = new Array(W); for (let c = 0; c < W; c++) v[c] = a[c] + (b[c] - a[c]) * t; return v; };
+  // Rozcina wielokąt wypukły prostą f = 0 na część ujemną i dodatnią.
+  const tnij = (poly, f) => { const d = poly.map(f), A = [], B = []; let ma = false, mb = false; for (const q of d) { if (q < -1e-6) ma = true; if (q > 1e-6) mb = true; } if (!ma) return [null, poly]; if (!mb) return [poly, null];
+    for (let i = 0; i < poly.length; i++) { const j = (i + 1) % poly.length, p = poly[i], a = d[i], b = d[j]; if (a <= 1e-6) A.push(p); if (a >= -1e-6) B.push(p); if ((a < -1e-6 && b > 1e-6) || (a > 1e-6 && b < -1e-6)) { const m = mix(p, poly[j], a / (a - b)); A.push(m); B.push(m); } } return [A.length > 2 ? A : null, B.length > 2 ? B : null]; };
+  const X = (v) => (v[px] - T.x0) / T.krok, Z = (v) => (v[px + 2] - T.z0) / T.krok, wachlarz = (p) => { const k = p.map(daj); for (let i = 2; i < k.length; i++) I.push(k[0], k[i - 1], k[i]); };
+  const pasy = (poly, F, dalej) => { let lo = Infinity, hi = -Infinity; for (const v of poly) { const q = F(v); lo = Math.min(lo, q); hi = Math.max(hi, q); } let r = poly; for (let c = Math.floor(lo + 1e-6) + 1; c < hi - 1e-6 && r; c++) { const [a, b] = tnij(r, (v) => F(v) - c); if (a) dalej(a, c - 1); r = b; } if (r) dalej(r, Math.floor(hi - 1e-6)); };
+  for (let i = 0; i < n; i += 3) { const t = [0, 1, 2].map((k) => wez(idx ? idx[i + k] : i + k)); pasy(t, X, (a, ci) => pasy(a, Z, (b, cj) => { const [p, q] = tnij(b, (v) => X(v) - ci - (Z(v) - cj)); if (p) wachlarz(p); if (q) wachlarz(q); })); }
+  const out = new THREE.BufferGeometry(); let o = 0; for (const [k, a] of at) { const arr = new a.array.constructor(ile * a.itemSize), calk = !(arr instanceof Float32Array); for (let i = 0; i < ile; i++) for (let c = 0; c < a.itemSize; c++) { const v = V[i * W + o + c]; arr[i * a.itemSize + c] = calk ? Math.round(v) : v; } out.setAttribute(k, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); o += a.itemSize; }
+  out.setIndex(ile > 65535 ? new THREE.BufferAttribute(new Uint32Array(I), 1) : new THREE.BufferAttribute(new Uint16Array(I), 1)); out.computeBoundingSphere(); return out;
+}
+// Podstawa grupy brył: 75. centyl terenu na obrysie. Od niej liczą się wszystkie wysokości budynku.
+const OCZKO = 8; let bazy = null;
+export function podstawy(city) {
+  const G = new Map(), siatka = new Map(); for (const t of Object.values(city.tiles)) for (const b of t.buildings) { let q = G.get(b.g); if (!q) G.set(b.g, (q = { y: [], b: [] })); q.b.push(b); }
+  for (const q of G.values()) { const nisko = q.b.filter((b) => b.y0 < 200), L = nisko.length ? nisko : q.b; for (const b of L) { const r = unpack(b.r[0]); for (let i = 0; i < r.length; i++) { const p = r[i], s = r[(i + 1) % r.length], n = Math.max(1, Math.ceil(Math.hypot(s[0] - p[0], s[1] - p[1]) / 2)); for (let k = 0; k < n; k++) q.y.push(teren.y(p[0] + ((s[0] - p[0]) * k) / n, p[1] + ((s[1] - p[1]) * k) / n)); } } q.y.sort((a, b) => a - b); const base = Math.max(0.01, q.y[Math.floor(q.y.length * 0.75)]);
+    for (const b of q.b) { b.baza = base; const r = unpack(b.r[0]); let a = [1e9, 1e9, -1e9, -1e9]; for (const [x, z] of r) a = [Math.min(a[0], x), Math.min(a[1], z), Math.max(a[2], x), Math.max(a[3], z)]; const e = { r, base }; for (let i = Math.floor((a[0] - 3) / OCZKO); i <= Math.floor((a[2] + 3) / OCZKO); i++) for (let j = Math.floor((a[1] - 3) / OCZKO); j <= Math.floor((a[3] + 3) / OCZKO); j++) { const k = i * 4096 + j; siatka.has(k) ? siatka.get(k).push(e) : siatka.set(k, [e]); } } }
+  bazy = siatka; return siatka;
+}
+// Podstawa budynku w punkcie albo najbliższego w zasięgu 3 m; 0 = brak, czyli zwykły teren.
+export function baza(x, z, zasieg = 3) { let d = zasieg, y = 0; for (const e of bazy?.get(Math.floor(x / OCZKO) * 4096 + Math.floor(z / OCZKO)) ?? []) { if (inPolygon(x, z, e.r)) return e.base; for (let i = 0; i < e.r.length; i++) { const a = e.r[i], b = e.r[(i + 1) % e.r.length], q = distToSegment(x, z, a[0], a[1], b[0], b[1]); if (q < d) { d = q; y = e.base; } } } return y; }
+export function osadz(m) {
+  if (m.userData.osadzone) return; m.userData.osadzone = true;
+  if (m.isInstancedMesh) { const a = new Float32Array(m.instanceMatrix.count), e = m.instanceMatrix.array; for (let i = 0; i < a.length; i++) a[i] = baza(e[i * 16 + 12], e[i * 16 + 14]); m.geometry = m.geometry.clone(); m.geometry.setAttribute('aBaza', new THREE.InstancedBufferAttribute(a, 1)); return; }
+  const p = m.geometry.attributes.position, a = new Float32Array(p.count), el = m.matrix.elements, zna = new Map(); for (let i = 0; i < a.length; i++) { const x = p.getX(i) + el[12], z = p.getZ(i) + el[14], k = `${Math.round(x * 20)},${Math.round(z * 20)}`; let y = zna.get(k); if (y === undefined) zna.set(k, (y = baza(x, z))); a[i] = y; } m.geometry.setAttribute('aBaza', new THREE.BufferAttribute(a, 1));
+}
+const COKOL = new THREE.MeshLambertMaterial({ color: '#8d8579' });
+// Ściana poniżej podstawy budynku, do gruntu po niższej stronie zbocza.
+export function cokoly(tile) {
+  const p = [], nn = [], ba = []; for (const b of tile.buildings) if (b.y0 < 60 && !b.k && b.baza) for (const f of b.r) { const r = unpack(f); for (let i = 0; i < r.length; i++) { const A = r[i], B = r[(i + 1) % r.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 0.02) continue; const n = Math.ceil(L / 2), nx = (B[1] - A[1]) / L, nz = -(B[0] - A[0]) / L;
+    for (let k = 0; k < n; k++) { const q = [k / n, (k + 1) / n].map((t) => { const x = A[0] + (B[0] - A[0]) * t, z = A[1] + (B[1] - A[1]) * t; return [x, z, teren.y(x, z) - b.baza - 0.4]; }), [a, c] = q; if (a[2] > -0.35 && c[2] > -0.35) continue; const lo = [Math.min(-0.01, a[2]), Math.min(-0.01, c[2])], g = b.y0 / 100 + 0.02;
+      for (const [x, y, z] of [[a[0], g, a[1]], [c[0], lo[1], c[1]], [a[0], lo[0], a[1]], [a[0], g, a[1]], [c[0], g, c[1]], [c[0], lo[1], c[1]]]) { p.push(x, y, z); nn.push(nx, 0, nz); ba.push(b.baza); } } } }
+  if (!p.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('aBaza', new THREE.Float32BufferAttribute(ba, 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, COKOL); COKOL.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; m.name = 'cokoły'; return m;
+}
+// Powierzchnia ziemi: rysuje się pierwsza i jako jedyna nawierzchnia zapisuje głębię, więc zbocze zasłania to, co za nim. Przesunięcie głębi puszcza na wierzch warstwy ulic.
+export function ziemia(material) {
+  const T = teren.siatka, n = T.nx * T.nz, p = new Float32Array(n * 3), N = new Float32Array(n * 3), I = new Uint32Array((T.nx - 1) * (T.nz - 1) * 6); let o = 0;
+  for (let j = 0; j < T.nz; j++) for (let i = 0; i < T.nx; i++) { const k = (j * T.nx + i) * 3; p[k] = T.x0 + i * T.krok; p[k + 2] = T.z0 + j * T.krok; N[k + 1] = 1; }
+  for (let j = 0; j < T.nz - 1; j++) for (let i = 0; i < T.nx - 1; i++) { const a = j * T.nx + i, b = a + 1, c = a + T.nx, d = c + 1; I.set([a, d, b, a, c, d], o); o += 6; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); material.depthWrite = true; material.polygonOffset = true; material.polygonOffsetFactor = 1; material.polygonOffsetUnits = 8;
+  const m = new THREE.Mesh(g, material); m.renderOrder = -100; m.receiveShadow = true; m.frustumCulled = false; m.name = 'ziemia'; return m;
+}

@@ -188,6 +188,10 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Pierwsza kolumna tekstury ruchów (klipy z `clips.js`) ma granicę 8192 wierszy, a zostało ok. 40 wolnych; po przekroczeniu ludzie znikają na słabszych kartach.
 - Płytki dla niewidomych: `src/skate/plytki.js` bierze te same miejsca, które rysują `tile.tact`, perony i metro; progi `stud*` w `TUNE` i `studs` w `LEVELS`, `s.drga` = drżenie 0–1. Terkot składa `scripts/terkot.py`. Test: `npm run test:plytki`.
 
+## Okolice Zamku (`?obszar=zamek`)
+
+Osobny kawałek mapy: `config/zamek.js`, `public/data/zamek.json` (`node scripts/fetch-osm.mjs zamek`, `node scripts/build-data.mjs zamek`), teren `zamek-teren.bin` (`scripts/zamek/teren.py`, NMT GUGiK). Symulacja jest płaska: y to wszędzie wysokość nad gruntem. Teren dodaje dopiero karta (`src/world/teren-gl.js`, opakowane `gl.shaderSource`), więc nowy shader z `projectionMatrix` dostaje go sam; kierunki (niebo) trzeba tam pominąć. Budynki trzyma poziomo atrybut `aBaza` (`src/world/na-terenie.js`), nowa siatka przy budynku musi przejść przez `osadz()`, a nowa nawierzchnia przez `potnij()`. Moduł pyta `zamek` i `teren` z `src/obszar.js`; w centrum `zamek` jest fałszem i nic się nie zmienia. Zasady: `docs/zamek/plan.md`.
+
 ## Deskorolka: gdzie jest trudność
 
 Wszystkie progi są w `TUNE` (`src/skate/skater.js`): okno idealnego wybicia, tolerancja łapania deski, kąt lądowania, chwyt i balans na krawędzi. Strony (frontside, backside) liczymy dla ustawienia regular i odwracamy po zmianie na switch. Nowa sztuczka z obrotem deski to wpis w `FLIPS`. Po zmianie progów uruchom `npm run test:skate`: bot sprawdza, że dobre wyczucie wychodzi, a złe kończy się glebą.

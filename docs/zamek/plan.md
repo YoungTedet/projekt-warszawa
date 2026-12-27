@@ -2,9 +2,12 @@
 
 Cała gra zakłada ziemię na y = 0. Zamiast to zmieniać, **symulacja zostaje płaska**: y oznacza wszędzie wysokość nad gruntem w danym miejscu (kolizje, ludzie, deska, meble, mapy światła). Teren dodaje dopiero obraz.
 
-1. **Podniesienie w shaderze.** Wspólny fragment `project_vertex` dodaje wierzchołkowi `teren(x, z) − teren(kamera)`. Kamera zostaje w płaskim układzie, więc odległości i zanikanie wzorów działają bez zmian. Teksturą jest siatka z `zamek-teren.bin`, dzielona na te same trójkąty co w `Teren.y()`.
-2. **Cienie** mają mapy zapamiętywane między klatkami, więc tam poziom odniesienia jest stały (plac Zamkowy), a nie zależny od kamery.
-3. **Budynki są sztywne.** Przy budowie siatki wierzchołek dostaje `y − teren(x, z) + podstawa`, więc po podniesieniu ściany i dachy są proste. Podstawa to najniższy punkt terenu pod obrysem, a ściana sięga od niej w dół zbocza. Kolizja zostaje od y = 0.
+1. **Podniesienie w shaderze, w jednym miejscu** (`src/world/teren-gl.js`). W tym kawałku mapy opakowujemy `gl.shaderSource`: każdy shader wierzchołków, który używa `projectionMatrix`, dostaje nowe `main`. Po starym `main` odtwarza z `gl_Position` punkt świata (x, z) i dodaje `podniesienie − poziom odniesienia`. Nie trzeba więc zmieniać trzydziestu plików ze shaderami. Niebo i smuga samolotu są pominięte (kierunki, nie punkty).
+   - Siatka wysokości: tekstura na jednostce 31, której three.js nie używa. Poziomy odniesienia: blok uniformów na wiązaniu 23. Oba podpina opakowane `gl.useProgram` przy pierwszym użyciu programu.
+   - Kamera zostaje w płaskim układzie; poziom odniesienia w kadrze to `teren(kamera)`.
+   - Varying `kwLift` niesie podniesienie do shadera pikseli: potrzebują go tylko współrzędne cienia w `light.js`.
+2. **Cienie** (rzut równoległy, `projectionMatrix[2][3] == 0`) mają mapy zapamiętywane między klatkami, więc poziom odniesienia jest tam stały: plac Zamkowy.
+3. **Budynki są sztywne.** Atrybut `aBaza` (jedna wartość na grupę brył) zastępuje teren pod wierzchołkiem; brak atrybutu daje 0 i zwykły teren. Baza to 75. centyl terenu na obrysie, a poniżej niej dochodzi osobna siatka cokołów do gruntu. Szyldy, balkony i dachy dostają bazę najbliższego budynku. Kolizja zostaje od y = 0.
 4. **Nawierzchnie** są cięte po oczkach siatki (2 m, ta sama przekątna), inaczej duży trójkąt przecina zbocze. Zbocze ma zasłaniać to, co za nim, więc najpierw rysuje się sama głębia terenu z `polygonOffset`.
 5. **Murki, płoty i poręcze** są cięte co 2 m wzdłuż, żeby szły po zboczu. Schody: stopnie w obrazie, a w kolizji pochylnia ze znacznikiem `stairs`.
 6. **Odrzucanie poza kadrem** (`Frustum.intersectsSphere`) w tym kawałku powiększa kulę o zakres wysokości.
