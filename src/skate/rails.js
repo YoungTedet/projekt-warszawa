@@ -2,7 +2,9 @@
 // Krawędź: { ax, az, y } na dole, { bx, bz, y2 } na górze. Te, które wiszą tuż przy ścianie, odsiewa cityEdges(): nie ma tam miejsca na ciało.
 import { underground, hasUnderground } from '../underground/plan.js';
 import { STAIRS, DEPTH, toWorld } from '../landmarks/patelnia.js';
+import { PORECZ } from '../data/props.js';
 import { BANKS, RUNS } from '../underground/metro-plan.js';
+import { ENTRANCES } from '../underground/swieto-plan.js';
 import { P } from '../underground/metro-frame.js';
 import { STAIRS as HALL_STAIRS, LIFT, DECK, HALL, toWorld as hallWorld } from '../landmarks/dworzec-hala.js';
 import { spotRail, SPOT } from '../landmarks/spot-murek.js';
@@ -10,15 +12,17 @@ import { spotyRails } from '../landmarks/spoty.js';
 import { trybRail, TRIBUNE } from '../landmarks/muzeum-sztuki.js';
 import { FLIGHTS, HALF, PIT } from '../underground/dworzec-plan.js';
 
-const line = (place, a, b, y, y2) => ({ place, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, y2, rail: true, stair: true });
+// wall: po której stronie poręczy jest ściana (+1 = po prawej, patrząc od a do b, −1 = po lewej, brak = wolna z obu stron)
+const line = (place, a, b, y, y2, wall = 0) => ({ place, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, y2, rail: true, stair: true, ...(wall ? { wall } : {}) });
 const beside = (a, b, o) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (-(b[1] - a[1]) / L) * o, z = ((b[0] - a[0]) / L) * o; return [[a[0] + x, a[1] + z], [b[0] + x, b[1] + z]]; };
 
 export function stairRails(city) {
   const out = [], B = city.bounds;
   if (hasUnderground(B)) {
-    for (const p of underground().pieces) if (p.ramp?.n && p.w && (p.look === 'rondo' || p.look === 'srod')) { const { lo, hi, y1 } = p.ramp, h = p.w / 2; for (const o of p.w > 5.8 ? [-h + 0.09, 0, h - 0.09] : [-h + 0.09, h - 0.09]) out.push(line(p.look === 'srod' ? 'Dworzec Śródmieście' : 'przejście pod Rondem', ...beside(lo, hi, o), p.y + 0.92, y1 + 0.92)); }
-    for (const s of STAIRS) if (s.n) { const h = s.w / 2 + 0.12; for (const q of s.w > 5.5 ? [-h + 0.2, 0, h - 0.2] : [-h + 0.2, h - 0.2]) { const [a, b] = beside(s.lo, s.hi, q); out.push(line('patelnia', toWorld(...a), toWorld(...b), -DEPTH + 0.94, 0.94)); } }
-    for (const r of RUNS) if (r.n) for (const k of [-1, 1]) out.push(line('metro, schody', ...beside(r.a, r.b, k * (r.w / 2 - 0.08)), r.y0 + 0.96, r.y1 + 0.96));
+    for (const p of underground().pieces) if (p.ramp?.n && p.w && (p.look === 'rondo' || p.look === 'srod')) { const { lo, hi, y1 } = p.ramp, h = p.w / 2; for (const o of p.w > 5.8 ? [-h + PORECZ, 0, h - PORECZ] : [-h + PORECZ, h - PORECZ]) out.push(line(p.look === 'srod' ? 'Dworzec Śródmieście' : 'przejście pod Rondem', ...beside(lo, hi, o), p.y + 0.92, y1 + 0.92, Math.sign(o))); }
+    for (const s of STAIRS) if (s.n) { const h = s.w / 2 + 0.12; for (const q of s.w > 5.5 ? [-h + 0.12 + PORECZ, 0, h - 0.12 - PORECZ] : [-h + 0.12 + PORECZ, h - 0.12 - PORECZ]) { const [a, b] = beside(s.lo, s.hi, q); out.push(line('patelnia', toWorld(...a), toWorld(...b), -DEPTH + 0.94, 0.94, Math.sign(q))); } }
+    for (const r of RUNS) if (r.n) for (const k of [-1, 1]) out.push(line('metro, schody', ...beside(r.a, r.b, k * (r.w / 2 - PORECZ)), r.y0 + 0.96, r.y1 + 0.96, k));
+    for (const e of ENTRANCES) for (const r of e.runs) if (r.n) for (const k of e.w > 4 ? [-1, 0, 1] : [-1, 1]) out.push(line('metro Świętokrzyska, schody', ...beside(r.a, r.b, k * (r.w / 2 - PORECZ)), r.y0 + 0.96, r.y1 + 0.96, k));
     for (const b of BANKS) for (const [p, q] of b.gaps) out.push(line('metro, schody ruchome', P(b.s0, (p + q) / 2), P(b.s1, (p + q) / 2), b.y0 + 0.97, b.y1 + 0.97));
   }
   if (HALL.x > B.minX && HALL.x < B.maxX && HALL.z > B.minZ && HALL.z < B.maxZ) {

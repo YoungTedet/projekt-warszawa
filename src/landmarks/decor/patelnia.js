@@ -1,4 +1,5 @@
 // Patelnia i niebieskie tuby metra Centrum: wygląd. Kształt i kolizje: landmarks/patelnia.js. Źródła: docs/referencje-patelnia.md.
+import { PORECZ } from '../../data/props.js';
 import * as THREE from 'three';
 import { TEX, TEX_GLSL, texUniforms } from '../../world/textures.js';
 import earcut from 'earcut';
@@ -134,7 +135,7 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
     if (!s.n) { c.face([P(0, -h, -D), P(0, h, -D), P(L, h, 0), P(L, -h, 0)], 0x86847d, [0, 1, 0]); continue; }
     const go = L / s.n, up = D / s.n;
     for (let i = 0; i < s.n; i++) { const y = -D + i * up, t = i * go; c.face([P(t, -h, y), P(t, h, y), P(t, h, y + up - 0.03), P(t, -h, y + up - 0.03)], 0x7d7a73, [-d[0], 0, -d[1]]); c.face([P(t, -h, y + up - 0.03), P(t, h, y + up - 0.03), P(t, h, y + up), P(t, -h, y + up)], i === 0 || i === s.n - 1 ? 0xd2aa2c : 0x55534f, [-d[0], 0, -d[1]]); c.face([P(t, -h, y + up), P(t, h, y + up), P(t + 0.06, h, y + up), P(t + 0.06, -h, y + up)], i === 0 || i === s.n - 1 ? 0xd2aa2c : 0x5c5a55, [0, 1, 0]); c.face([P(t + 0.06, -h, y + up), P(t + 0.06, h, y + up), P(t + go, h, y + up), P(t + go, -h, y + up)], i % 2 ? STEP : 0x918e86, [0, 1, 0]); }
-    for (const q of s.w > 5.5 ? [-h + 0.2, 0, h - 0.2] : [-h + 0.2, h - 0.2]) { for (const y of [0.92, 0.6]) c.bar(P(0, q, -D + y), P(L, q, y), 0.045, STEEL); for (let i = 0; i <= 6; i++) c.bar(P((L * i) / 6, q, -D + (D * i) / 6), P((L * i) / 6, q, -D + (D * i) / 6 + 0.92), 0.04, STEEL); }
+    for (const q of s.w > 5.5 ? [-h + 0.12 + PORECZ, 0, h - 0.12 - PORECZ] : [-h + 0.12 + PORECZ, h - 0.12 - PORECZ]) { for (const y of [0.92, 0.6]) c.bar(P(0, q, -D + y), P(L, q, y), 0.045, STEEL); for (let i = 0; i <= 6; i++) c.bar(P((L * i) / 6, q, -D + (D * i) / 6), P((L * i) / 6, q, -D + (D * i) / 6 + 0.92), 0.04, STEEL); }
   }
 
   // Tuba: niebieskie łuki i płatwie, mleczny poliwęglan. cu, v0…v1 w układzie rzeźbiarza; y = linia oparcia.

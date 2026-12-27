@@ -1,5 +1,6 @@
 // Wygląd stacji Centrum: ściany, posadzki, sufity, tory, słupy, galerie, balustrady, tablice i wyposażenie. Dane: metro-plan.js, klocki: metro-mesh.js.
 // Zwraca zwykłe zbiory wierzchołków: `solid` (wspólny materiał), `glass` (szkło), `prints` (atlas) i `boards` (tablice odjazdów).
+import { PORECZ } from '../data/props.js';
 import { Mesh3, K } from './metro-mesh.js';
 import { P, ST, Y, along, across } from './metro-frame.js';
 import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE, WELL_ROOMS, RED_WALLS, PAVILION_WELLS } from './metro-plan.js';
@@ -33,8 +34,8 @@ export function stairs(m, a, b, L, y0, y1, w, n, col = C.step) {
     m.quad([at(u, -h, y), at(u + 0.05, -h, y), at(u + 0.05, h, y), at(u, h, y)], [0, 1, 0], edge ? C.line : C.dark, [[0, 0], [0, 0], [0, 0], [0, 0]]);
   }
   for (const k of [-1, 1]) { // poręcze na dwóch wysokościach
-    for (const q of [0.95, 0.68]) m.bar(at(0, k * (h - 0.08), y0 + q), at(L, k * (h - 0.08), y1 + q), 0.022, C.steel);
-    for (let i = 0; i <= 3; i++) { const u = (L * (i + 0.15)) / 3.3, y = y0 + ((y1 - y0) * u) / L; m.bar(at(u, k * (h - 0.08), y), at(u, k * (h - 0.08), y + 0.95), 0.018, C.steel); }
+    for (const q of [0.95, 0.68]) m.bar(at(0, k * (h - PORECZ), y0 + q), at(L, k * (h - PORECZ), y1 + q), 0.022, C.steel);
+    for (let i = 0; i <= 3; i++) { const u = (L * (i + 0.15)) / 3.3, y = y0 + ((y1 - y0) * u) / L; m.bar(at(u, k * (h - PORECZ), y), at(u, k * (h - PORECZ), y + 0.95), 0.018, C.steel); }
   }
 }
 

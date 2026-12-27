@@ -1,5 +1,5 @@
 // Wszystkie krawędzie do ślizgu w mieście: poręcze, ławki, perony, skatepark, a także niskie murki, cokoły i cembrowiny fontann.
-import { readProps, propEdges, readSlabs, slabEdges, FENCE_WIDTH } from '../data/props.js';
+import { PROP, readProps, propEdges, readSlabs, slabEdges, FENCE_WIDTH } from '../data/props.js';
 import { fountains } from '../data/fountains.js';
 import { zagrodaEdges, hasZagroda } from './zagroda.js';
 import { stairRails } from './rails.js';
@@ -37,6 +37,24 @@ function platformEdges(world) {
   return out;
 }
 
+// Wierzchy murków i balustrad do pasa (0,8–1,15 m nad ulicą): wokół zejść, Patelni, przy budynkach. Samo ollie sięga ok. 0,9 m, więc `high` pozwala lock.js dołożyć resztę wysokości, ale tylko przy wejściu w ślizg.
+const SKIP = /^(auto|mebel|płot|taśma|ogrodzenie|podwórko|kebab)/;
+function wallTops(world) {
+  const out = [], put = (place, a, b, y, rail) => { if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 0.8) out.push({ place, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, rail, high: true }); };
+  for (const s of world.solids) {
+    if (!(s.y1 > HIGH && s.y1 <= 1.15) || s.y0 > 0.02 || s.ramp || s.canopy || s.pit || s.off || SKIP.test(s.id)) continue; const R = s.rings[0];
+    if (s.line) { // ściana zejścia: murek stoi na zewnątrz od linii kolizji. Przy Śródmieściu to granit gruby na 35 cm, więc ma dwie krawędzie, gdzie indziej cienka balustrada.
+      const [a, b] = R, L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.8) continue; const n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], pit = (k) => !!world.under?.at(m[0] + n[0] * k, m[1] + n[1] * k)?.some((p) => p.sky), k = pit(0.15) ? -1 : 1, side = (d) => [a, b].map((q) => [q[0] + n[0] * k * d, q[1] + n[1] * k * d]);
+      if (pit(0.15) === pit(-0.15)) continue; for (const d of /srod/.test(s.id) ? [0.03, 0.32] : [0.09]) put('murek przy zejściu', ...side(d), s.y1, !/srod/.test(s.id));
+    } else if (s.id === 'patelnia') { const [a, b, c, d] = R, mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; put('balustrada Patelni', mid(a, d), mid(b, c), 1.09, true); } // balustrada stoi pośrodku muru
+    else for (const e of around(R, s.y1, 1.2)) put(s.id, [e.ax, e.az], [e.bx, e.bz], s.y1, false);
+  }
+  return out;
+}
+
+// Drewniane donice przy ulicach: dwa długie boki skrzynki.
+const planterEdges = (p) => { if (p.type !== PROP.PLANTER) return []; const c = Math.cos(p.a), s = Math.sin(p.a), l = p.len / 2; return [-0.5, 0.5].map((v) => ({ place: 'donica', ax: p.x - l * c - v * s, az: p.z - l * s + v * c, bx: p.x + l * c - v * s, bz: p.z + l * s + v * c, y: 0.7 })); };
+
 // Wolne odcinki krawędzi: słup przy końcu skraca ją, a nie usuwa. Za krótkie resztki (poniżej 1,2 m i 40% długości) odpadają.
 function clear(world, e) {
   const L = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(4, Math.ceil(L / 0.25)), out = []; let from = null;
@@ -55,10 +73,10 @@ function exit(world, e) {
 }
 
 export function cityEdges(city, world, kerbs = null) {
-  const base = [...Object.values(city.tiles).flatMap((t) => [...readProps(t.props).flatMap(propEdges), ...readSlabs(t.slabs).flatMap(slabEdges)]), ...(hasZagroda(city.bounds) ? zagrodaEdges() : [])];
+  const base = [...Object.values(city.tiles).flatMap((t) => [...readProps(t.props).flatMap((p) => [...propEdges(p), ...planterEdges(p)]), ...readSlabs(t.slabs).flatMap(slabEdges)]), ...(hasZagroda(city.bounds) ? zagrodaEdges() : [])];
   // Krawędź przy ścianie albo pod inną bryłą odpada, bo w ślizgu nie liczymy kolizji.
   const free = (e) => [0.02, 0.25, 0.5, 0.75, 0.98].every((k) => !world.hits(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, at(e, k), 0.16, 1.7, 0, 0.5));
-  const steps = world ? [...stairRails(city), ...platformEdges(world)] : [], keep = []; cityEdges.dropped = []; // dropped: do zestawienia w grind-test
+  const steps = world ? [...stairRails(city), ...platformEdges(world), ...wallTops(world)] : [], keep = []; cityEdges.dropped = []; // dropped: do zestawienia w grind-test
   for (const e of steps) { const l = clear(world, e).filter((q) => exit(world, q)); if (l.length) keep.push(...l.flatMap(cut)); else cityEdges.dropped.push(e); }
   return [...base.flatMap(cut), ...wallEdges(city).flatMap(cut).filter((e) => !world || free(e)), ...keep, ...(kerbs?.edges().flatMap(cut) ?? [])];
 }
