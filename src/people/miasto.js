@@ -121,8 +121,8 @@ export class Miasto {
 
 // Jedna osoba sterowana pozą z kodu (gracz): najdokładniejsza siatka, własna tekstura kości i tylko te obrazy, których używa, więc jest gotowa przed resztą miasta.
 // Tego oczekują rider.js i player/body.js: `mesh`, `data`, `tex`, `pose(P)`, `touchPoints`, `update(dt)`, `grip`. Bez `renderer` (testy w Node) zostaje sama siatka.
-export async function gracz(id, renderer = null, { base = `${import.meta.env?.BASE_URL ?? '/'}miasto/`, plik = null } = {}) {
-  const { buf, info, P } = plik ?? (await otworz(`${base}m/${id}.dat`)), porcje = new Porcje(renderer), g = new THREE.BufferGeometry(); for (const [nazwa, k, T, size, norm] of ATRYBUTY) g.setAttribute(nazwa, new THREE.BufferAttribute(await rozwin(buf, P[k], new T(info.v * size), size, porcje), size, norm)); g.setIndex(new THREE.BufferAttribute(await rozwin(buf, P.idx, new Uint32Array(P.idx[1]), 1, porcje), 1));
+export async function gracz(id, renderer = null, { base = `${import.meta.env?.BASE_URL ?? '/'}miasto/`, plik = null, wersja = 0 } = {}) { // wersja: 0 pełna, 1 i 2 lżejsze (scripts/miasto/lzej.mjs)
+  const { buf, info, P } = plik ?? (await otworz(`${base}m/${id}${wersja ? `-${wersja}` : ''}.dat`)), porcje = new Porcje(renderer), g = new THREE.BufferGeometry(); for (const [nazwa, k, T, size, norm] of ATRYBUTY) g.setAttribute(nazwa, new THREE.BufferAttribute(await rozwin(buf, P[k], new T(info.v * size), size, porcje), size, norm)); g.setIndex(new THREE.BufferAttribute(await rozwin(buf, P.idx, new ((buf.byteLength - P.idx[0]) / P.idx[1] >= 4 ? Uint32Array : Uint16Array)(P.idx[1]), 1, porcje), 1)); // lżejsze siatki mają numery wierzchołków w dwóch bajtach
   const o = info.osoba, M = g.attributes.aMeta.array, nowe = new Map(), numer = (w) => { if (!w) return 0; if (!nowe.has(w)) nowe.set(w, nowe.size + 1); return nowe.get(w); }; for (let i = 0; i < M.length; i += 4) { const w = numer(M[i] + 256 * (M[i + 1] >> 1)); M[i] = w; M[i + 1] = 0; }
   const tO = new THREE.DataTexture(stala({ ...o, skora: numer(o.skora), oko: numer(o.oko) }), 3, 1, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true; let obrazy = null; if (renderer) { const loader = ktx(renderer, base); obrazy = await tablicaKTX2(renderer, loader, [...nowe.keys()].map((w) => `${base}m/t${w}.ktx2`), { kolor: true, powtarzaj: true, porcje, anizotropia: 8 }); loader.dispose(); }
   return new Osoba(id, g, { tOsoby: { value: tO }, uUv: { value: info.uv }, tLudzie: { value: obrazy }, uLamps: worldUniforms.uLamps });
@@ -134,7 +134,7 @@ export class Osoba {
   }
   pose(P) { const j = solve(P, this.data); this.write(); return j; }
   write() { const h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; } // kości z `data` do shadera; ragdoll wpisuje je wprost
-  update(dt) { const e = this.mesh, a = this.a, t = worldUniforms.uTime.value, S = (a.palce ??= { v: new Float32Array(12).fill(0.35) }), k = 1 - Math.exp(-Math.max(0, dt) * 14); for (let i = 0; i < 12; i++) { const z = this.grip[i < 6 ? 0 : 1]; S.v[i] += ((z ? (i % 6 === 5 ? 0.25 : 0.85) : i % 6 === 5 ? 0.45 : 0.3) - S.v[i]) * k; } usta(e.kto, 0, 0, a); palceSetki(e.palce, 0, a); zywe(e.oczy, e.wlosy, 0, a, dt, t); e.dane.needsUpdate = true; }
+  update(dt) { const e = this.mesh, a = this.a, t = worldUniforms.uTime.value, S = (a.palce ??= { v: new Float32Array(12).fill(0.35) }), k = 1 - Math.exp(-Math.max(0, dt) * 14); for (let i = 0; i < 12; i++) { const z = this.grip[i < 6 ? 0 : 1]; S.v[i] += ((z ? (i % 6 === 5 ? 0.25 : 0.85 * z) : i % 6 === 5 ? 0.45 : 0.3) - S.v[i]) * k; } usta(e.kto, 0, 0, a); palceSetki(e.palce, 0, a); zywe(e.oczy, e.wlosy, 0, a, dt, t); e.dane.needsUpdate = true; }
   blizniak() { return new Osoba(this.id, this.mesh.geometry, this.U); } // druga siatka z tych samych buforów i obrazów
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.customDepthMaterial.dispose(); this.tex.dispose(); this.mesh.dane.dispose(); }
 }
@@ -147,7 +147,7 @@ export function punkty(g) {
   const { position: p, aBone: b, aWeight: w } = g.attributes, D = [], by = Array.from({ length: 16 }, () => []); for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) D.push([x, y, z]);
   for (let i = 0; i < p.count; i++) {
     let k = 0, drugi = -1; for (let q = 1; q < 4; q++) if (w.getComponent(i, q) > w.getComponent(i, k)) k = q; for (let q = 0; q < 4; q++) if (q !== k && w.getComponent(i, q) > 0.02 && (drugi < 0 || w.getComponent(i, q) > w.getComponent(i, drugi))) drugi = q;
-    const kosc = b.getComponent(i, k), q = [p.getX(i) * 2, p.getY(i) * 2, p.getZ(i) * 2], v = kosc > 3.5 && kosc < 9.5 ? opusc(q) : q;
+    const kosc = b.getComponent(i, k), q = [p.getX(i) * 2, p.getY(i) * 2, p.getZ(i) * 2], v = kosc > 3.5 && kosc < 9.5 ? opusc(q) : q; if (kosc < 0.5 && v[0] < -0.112) v[0] = -0.112 + (v[0] + 0.112) * 0.35; // luźny dół kurtki z tyłu ugina się pod leżącym
     const wpis = [...v, drugi < 0 ? kosc : b.getComponent(i, drugi), drugi < 0 ? 0 : w.getComponent(i, drugi) / (w.getComponent(i, drugi) + w.getComponent(i, k))], L = by[kosc]; D.forEach((d, j) => { const u = d[0] * v[0] + d[1] * v[1] + d[2] * v[2]; if (!L[j] || u > L[j][0]) L[j] = [u, wpis]; });
   }
   return by.map((l) => [...new Set(l.filter(Boolean).map((q) => q[1]))]);

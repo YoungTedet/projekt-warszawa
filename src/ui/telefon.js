@@ -7,6 +7,7 @@ import { TAPETA, IKONY } from './telefon-rysunki.js';
 // Trzy stany: „ukryty”, „otwarty” i „nizej” (samo okienko z filmem w rogu, bo film z YouTube musi być widoczny, dopóki gra).
 const MOJE = new Set([B.UP, B.DOWN, B.LEFT, B.RIGHT, B.A, B.B]), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const GODZINA = { day: 12 * 60 + 40, golden: 19 * 60 + 25, night: 23 * 60 + 5 }, DZIEN = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }), PODPOWIEDZ = 7000;
+const DLON = (pora) => `${import.meta.env?.BASE_URL ?? '/'}img/telefon/dlon-${{ golden: 'zlota', night: 'noc' }[pora] ?? 'dzien'}.webp`;
 const minuty = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, SLUPKI = '<i class="slupki"><u></u><u></u><u></u><u></u></i>';
 // Sprężyna jako krzywa CSS: rozwiązanie tłumionego oscylatora. `odbicie` 0 = bez przeskoku.
 export function sprezyna(odbicie = 0.2, n = 36) {
@@ -15,14 +16,14 @@ export function sprezyna(odbicie = 0.2, n = 36) {
 const zna = (w) => globalThis.CSS?.supports?.('transition-timing-function', w), KRZYWA = (o) => { const w = sprezyna(o); return zna(w) ? w : 'cubic-bezier(.2, .9, .25, 1)'; };
 
 export class Telefon {
-  // radio: src/radio/radio.js; aparat: src/ui/aparat.js; mixer: szyny głośności; pora(): id pory dnia.
-  constructor(root, { controls, radio, aparat, mixer, pora = () => 'day', poGlosnosci = () => {} }) {
-    Object.assign(this, { controls, radio, aparat, mixer, pora, poGlosnosci }); this.stan = 'ukryty'; this.ekran = 'pulpit'; this.wiersz = 0; this.wiersze = []; this.przez = 'klawiatura'; this.rodzaj = 'xbox'; this.start = performance.now(); this.powt = 0; this.dawny = null; this.pomoc = 0; this.ruszaj = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // radio: src/radio/radio.js; aparat: src/ui/aparat.js; mixer: szyny głośności; pora(): id pory dnia; naDesce(): widać całą postać, więc telefon trzyma ona (src/player/telefon-reka.js), a nie dłoń na ekranie.
+  constructor(root, { controls, radio, aparat, mixer, pora = () => 'day', naDesce = () => false, poGlosnosci = () => {} }) {
+    Object.assign(this, { controls, radio, aparat, mixer, pora, naDesce, poGlosnosci }); this.stan = 'ukryty'; this.ekran = 'pulpit'; this.wiersz = 0; this.wiersze = []; this.przez = 'klawiatura'; this.rodzaj = 'xbox'; this.start = performance.now(); this.powt = 0; this.dawny = null; this.pomoc = 0; this.ruszaj = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const el = (this.el = document.createElement('div')); el.className = 'telefon'; el.dataset.stan = 'ukryty'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Telefon'); this.lagodna = KRZYWA(0); this.zywa = KRZYWA(0.22); el.style.setProperty('--lagodna', this.lagodna); el.style.setProperty('--zywa', this.zywa);
     el.innerHTML = `<div class="ekran"><div class="pulpit"><div class="tapeta">${TAPETA}</div><p class="duzy"><small></small><b></b></p><div class="dok"></div><div class="nad"></div></div>
       <div class="apka" hidden><div class="okladka"></div><div class="tresc"></div></div><div class="film" hidden></div>
-      <header><b class="zegar"></b><div class="wyspa"><i class="znaczek"></i>${SLUPKI}</div><span class="zasieg">${IKONY.zasieg}</span></header><i class="kreska"></i></div><p class="podpowiedz"></p><p class="regulamin">Regulamin YouTube wymaga, by film był zawsze widoczny</p>`;
-    root.append(el); const $ = (s) => el.querySelector(s); this.szyba = $('.ekran'); this.dom = $('.pulpit'); this.dok = $('.dok'); this.nad = $('.nad'); this.apka = $('.apka'); this.tresc = $('.tresc'); this.stopka = $('.podpowiedz'); this.film = $('.film'); this.zegar = $('.zegar'); this.okladka = $('.okladka');
+      <header><b class="zegar"></b><div class="wyspa"><i class="znaczek"></i>${SLUPKI}</div><span class="zasieg">${IKONY.zasieg}</span></header><i class="kreska"></i></div><img class="reka" alt="" draggable="false"><p class="podpowiedz"></p><p class="regulamin">Regulamin YouTube wymaga, by film był zawsze widoczny</p>`;
+    root.append(el); const $ = (s) => el.querySelector(s); this.szyba = $('.ekran'); this.dom = $('.pulpit'); this.dok = $('.dok'); this.nad = $('.nad'); this.apka = $('.apka'); this.tresc = $('.tresc'); this.stopka = $('.podpowiedz'); this.film = $('.film'); this.zegar = $('.zegar'); this.okladka = $('.okladka'); this.dlon = $('.reka'); this.wDloni();
     el.addEventListener('click', (e) => { const w = e.target.closest('[data-i]'), t = e.target.closest('[data-w]'), s = e.target.closest('.suwak'); document.activeElement?.blur?.(); this.przez = 'mysz'; if (s) return; if (t || e.target.closest('.kreska')) this.wroc(); else if (w) { this.wiersz = Number(w.dataset.i); this.wybierz(Number(e.target.closest('[data-d]')?.dataset.d ?? 0)); } this.rysuj(); });
     const suwak = (e) => { const s = e.type === 'pointerdown' ? e.target.closest('.suwak') : this.ciagnie; if (!s?.isConnected) return; if (e.type === 'pointerdown') { this.ciagnie = s; el.setPointerCapture?.(e.pointerId); } const q = s.getBoundingClientRect(); this.ustawGlos((e.clientX - q.left) / q.width); };
     el.addEventListener('pointerdown', suwak); el.addEventListener('pointermove', suwak); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { this.ciagnie = null; });
@@ -31,9 +32,17 @@ export class Telefon {
     folder.ostatni().then((f) => { this.dawny = f; if (f?.zgoda) f.wczytaj().then((l) => l && this.radio.dodajPliki(l)).catch(() => {}); });
   }
   get otwarty() { return this.stan === 'otwarty'; }
-  otworz() { if (this.otwarty) return; this.mapa?.przygotuj(); this.stan = 'otwarty'; this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.rysuj(true); }
+  otworz() { if (this.otwarty) return; this.mapa?.przygotuj(); const zFilmu = this.stan === 'nizej'; this.stan = 'otwarty'; this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.wDloni(); this.rysuj(true); this.wyjmij(zFilmu); }
+  // Z kieszeni: przedramię unosi się z prawego dolnego rogu, a nadgarstek odwraca ekran do oczu. Z okienkiem filmu ruch jest krótszy, żeby film nie znikał z ekranu.
+  wyjmij(zFilmu) {
+    const el = this.el; if (!this.ruszaj || !el.classList.contains('w-dloni')) return; const gdzie = (x, y, a, b) => `perspective(1500px) translate(${x}px, ${y}px) rotate(${a}deg) rotateY(${b}deg)`, dol = el.offsetHeight;
+    const kroki = [{ transform: gdzie(210, dol + 150, -34, -46), easing: 'cubic-bezier(.35, .1, .5, 1)' }, { transform: gdzie(64, dol * 0.34, -17, -30), offset: 0.46, easing: 'cubic-bezier(.35, 0, .25, 1)' }, { transform: gdzie(-5, -9, 1.6, 3), offset: 0.84, easing: 'ease-in-out' }, { transform: gdzie(0, 0, 0, 0) }]; if (zFilmu) { kroki.shift(); kroki[0].offset = 0; kroki[1].offset = 0.7; }
+    this.wyj?.cancel(); el.style.transition = 'none'; this.wyj = el.animate(kroki, { duration: zFilmu ? 520 : 860 }); this.wyj.onfinish = this.wyj.oncancel = () => { el.style.transition = ''; };
+  }
+  // Dłoń z rękawem w świetle danej pory dnia; na desce telefon trzyma widoczna postać.
+  wDloni() { const a = DLON(this.pora()); if (this.dlon.getAttribute('src') !== a) this.dlon.src = a; this.el.classList.toggle('w-dloni', !this.naDesce()); }
   // Schowanie: gdy gra film, zostaje samo okienko z filmem; w innym razie znika wszystko.
-  schowaj() { if (this.aparat.on) this.zamknijAparat(); this.stan = 'ukryty'; this.rysuj(); }
+  schowaj() { this.wyj?.cancel(); this.el.style.transition = ''; if (this.aparat.on) this.zamknijAparat(); this.stan = 'ukryty'; this.rysuj(); }
   wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); this.idz('pulpit'); }
   // Przejścia jak w telefonie: aplikacja wyrasta z ikony i do niej wraca, a kolejne strony wjeżdżają z boku (`bok` 1 albo -1).
   idz(ekran, bok = 1) {
@@ -132,5 +141,9 @@ export class Telefon {
   czas() { const g = this.godzina(); if (this.zegar.textContent === g) return; this.zegar.textContent = g; this.dom.querySelector('.duzy b').textContent = g; this.dom.querySelector('.duzy small').textContent = DZIEN.format(new Date()); }
   postep() { const p = this.tresc.querySelector('.postep'); if (!p) return; const [t, d] = this.radio.czas, jest = d > 0 && Number.isFinite(d); p.classList.toggle('jest', jest); if (!jest) return; p.style.setProperty('--p', Math.min(1, t / d)); p.children[1].textContent = minuty(t); p.children[2].textContent = `-${minuty(Math.max(0, d - t))}`; }
   // Dwa razy na sekundę: zegar i postęp piosenki; nic nie kosztuje, gdy telefon jest schowany.
-  klatka(now) { if (!this.otwarty || now < (this.nast ?? 0)) return; this.nast = now + 500; this.czas(); if (this.ekran === 'radio') this.postep(); if (this.pomoc && performance.now() > this.pomoc) { this.pomoc = 0; this.stopka.classList.remove('on'); } }
+  // chod: ruch głowy w tej klatce (player/stride.js); dłoń z telefonem kołysze się w rytmie kroków, a na postoju lekko oddycha.
+  klatka(now, chod = null) {
+    if (!this.otwarty) return; if (this.ruszaj && chod && !this.aparat.on) { const T = now / 1000, x = chod.x * 420 + 1.6 * Math.sin(T * 0.9), y = -chod.y * 330 + 2.2 * Math.sin(T * 1.35), K = (this.kol ??= [0, 0]); K[0] += (x - K[0]) * 0.22; K[1] += (y - K[1]) * 0.22; this.el.style.translate = `${K[0].toFixed(2)}px ${K[1].toFixed(2)}px`; } else if (this.kol) { this.kol = null; this.el.style.translate = ''; }
+    if (this.el.classList.contains('w-dloni') === this.naDesce()) this.wDloni(); if (now < (this.nast ?? 0)) return; this.nast = now + 500; this.czas(); if (this.ekran === 'radio') this.postep(); if (this.pomoc && performance.now() > this.pomoc) { this.pomoc = 0; this.stopka.classList.remove('on'); }
+  }
 }

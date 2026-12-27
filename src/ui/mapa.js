@@ -1,7 +1,7 @@
 import './mapa.css';
 import { B, nameOf } from '../player/gamepad.js';
 import { MIEJSCA } from '../../config/mapa.js';
-import { KOLORY, Rysunek, otoczenie, podpisy } from './mapa-rysunek.js';
+import { KOLORY, POLE_DALI, Rysunek, otoczenie, plotno, podpisy } from './mapa-rysunek.js';
 // Mapy w telefonie. Kamera odjeżdża od gracza do tyłu i w górę, a z wysoka obraz miasta przechodzi w rysunek mapy o tej samej skali i środku.
 // Stany: „odlot” (kamera w górę), „mapa” (rysunek zasłania grę, więc gra się nie rysuje), „przelot” (mapa jedzie do celu), „ladowanie” (kamera w dół).
 // Bez three.js: kamerę dostaje jako obiekt z position, rotation i fov, a przeniesienie gracza robi `przenies` z main.js.
@@ -30,17 +30,23 @@ export class Mapa {
     addEventListener('keyup', (e) => this.trzyma.delete(e.code)); addEventListener('blur', () => this.trzyma.clear()); addEventListener('resize', () => this.on && this.rozmiar());
   }
   get zakryta() { return this.stan === 'mapa' || this.stan === 'przelot'; }
-  // Składa rysunek w tle, po kilka milisekund. Wołane, gdy telefon się otwiera, więc mapa jest gotowa przed odlotem.
+  // Składa rysunek w tle po wczytaniu miasta, a najpóźniej przy otwarciu telefonu. Obrazy liczy osobny wątek (mapa-robotnik.js); tu powstają tylko ścieżki do wyostrzania widoku.
   przygotuj() {
     return (this.praca ??= (async () => {
-      const przerwy = async (it) => { let t = performance.now(); for (const _ of it) if (performance.now() - t > 5) { await new Promise((r) => setTimeout(r, 0)); t = performance.now(); } };
-      await przerwy(this.rys.kroki()); this.zapas(); try { const o = await otoczenie(); if (o) { await przerwy(o.kroki()); this.dal = o; this.zapas(); } } catch (e) { console.warn('Otoczenie mapy:', e.message); }
+      const przerwy = async (it) => { let t = performance.now(); for (const _ of it) if (performance.now() - t > 2.5) { await new Promise((r) => setTimeout(r, 8)); t = performance.now(); } }, tu = async (powod) => { if (this.tutaj) return; console.warn('Mapa składa się w głównym wątku:', powod); this.robotnik?.terminate(); this.robotnik = null; this.tutaj = true; if (this.rys.gotowy) await dokoncz(); };
+      const dokoncz = async () => { this.zapas(); try { const o = await otoczenie(); if (o) { await przerwy(o.kroki()); this.dal = o; this.zapas(); } } catch (e) { console.warn('Otoczenie mapy:', e.message); } };
+      try {
+        const w = (this.robotnik = new Worker(new URL('./mapa-robotnik.js', import.meta.url), { type: 'module' })); w.onerror = (e) => { tu(e.message || 'błąd wątku'); }; w.onmessage = ({ data: m }) => { if ((m.barwy === 'noc') !== this.barwy) return; if (m.bliski) this.bliski = m.bliski; if (m.daleki) this.daleki = m.daleki; this.ostry = null; };
+        const { bounds: B, tiles } = this.rys.city; w.postMessage({ B: { ...B }, wazne: [...this.rys.wazne], dane: new URL(`${import.meta.env.BASE_URL}data/far.bin`, location.href).href });
+        await przerwy((function* () { for (const [nr, t] of Object.entries(tiles)) { w.postMessage({ nr, kafel: { areas: t.areas.map((a) => ({ k: a.k, r: a.r })), paths: t.paths.map((p) => ({ w: p.w, p: p.p })), roads: t.roads.map((r) => ({ w: r.w, m: r.m, p: r.p })), rails: t.rails, buildings: t.buildings.map((b) => ({ k: b.k, g: b.g, y0: b.y0, y1: b.y1, r: b.r })), trees: t.trees } }); yield; } })()); this.zapas();
+      } catch (e) { await tu(e.message); }
+      await przerwy(this.rys.kroki()); if (this.tutaj) await dokoncz();
     })());
   }
   // Obraz całego miasta z zapasem ostrości i drugi, rzadszy, z otoczeniem. Przy ruchu mapy tylko je przesuwamy.
   zapas() {
-    const C = (this.C = KOLORY[this.noc() ? 'noc' : 'dzien']), { minX, minZ, maxX, maxZ } = this.B; this.barwy = this.noc(); const plotno = (x0, z0, x1, z1, k, rys) => { const c = document.createElement('canvas'); c.width = Math.round((x1 - x0) * k); c.height = Math.round((z1 - z0) * k); const g = c.getContext('2d'); g.fillStyle = C.tlo; g.fillRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, -x0 * k, -z0 * k); rys(g, k); return { c, x: x0, z: z0, k }; };
-    if (this.rys.gotowy) this.bliski = plotno(minX, minZ, maxX, maxZ, 2.6, (g, k) => this.rys.miasto(g, C, k)); if (this.dal) this.daleki = plotno(-2900, -2900, 2900, 2900, 0.62, (g, k) => { this.dal.rysuj(g, C, k); g.fillStyle = C.dal; g.fillRect(-2900, -2900, 5800, 5800); }); this.ostry = null;
+    const noc = (this.barwy = this.noc()), barwy = noc ? 'noc' : 'dzien', C = (this.C = KOLORY[barwy]), { minX, minZ, maxX, maxZ } = this.B; if (this.robotnik) { this.robotnik.postMessage({ barwy }); return; }
+    if (this.rys.gotowy) this.bliski = plotno(C, minX, minZ, maxX, maxZ, 2.6, (g, k) => this.rys.miasto(g, C, k)); if (this.dal) this.daleki = plotno(C, ...POLE_DALI, 0.62, (g, k) => this.dal.obraz(g, C, k)); this.ostry = null;
   }
   rozmiar() { const d = (this.d = Math.min(2, devicePixelRatio || 1)); this.W = innerWidth; this.H = innerHeight; for (const c of [this.spod, this.wierzch]) { c.width = Math.round(this.W * d); c.height = Math.round(this.H * d); } this.ostry = null; this.lewy = this.W > 1080 ? 362 : 312; this.el.style.setProperty('--srodek', `${this.lewy / 2}px`); }
   // Środek wolnej części ekranu: lista zasłania lewy brzeg, więc mapa odsuwa się od niej, gdy lista wjeżdża.
@@ -49,7 +55,7 @@ export class Mapa {
   // ---------- otwieranie, podróż, zamykanie ----------
   otworz() {
     if (this.on) return; const g = this.gra(); this.on = true; this.stan = 'odlot'; this.t = 0; this.bok = 0; this.skad = g; this.cel = { ...g }; this.wybrane = null; this.punkt = null; this.trzyma.clear(); this.ped = [0, 0]; this.pad = !!this.rodzaj(); this.pierwsza = null; document.exitPointerLock?.();
-    this.praca ? this.noc() !== this.barwy && this.zapas() : this.przygotuj(); this.el.hidden = false; this.root.classList.add('mapuje'); this.rozmiar(); this.el.dataset.noc = this.noc() ? '1' : ''; this.el.classList.remove('gotowa'); this.nisko = this.wybierzKat(g); this.szum(ODLOT, true); this.filtr(''); this.opisz(); this.kartuj();
+    this.praca ? this.barwy !== undefined && this.noc() !== this.barwy && this.zapas() : this.przygotuj(); this.C ??= KOLORY[this.noc() ? 'noc' : 'dzien']; this.el.hidden = false; this.root.classList.add('mapuje'); this.rozmiar(); this.el.dataset.noc = this.noc() ? '1' : ''; this.el.classList.remove('gotowa'); this.nisko = this.wybierzKat(g); this.szum(ODLOT, true); this.filtr(''); this.opisz(); this.kartuj();
   }
   // Kąt startu kamery: im ciaśniej za plecami, tym bardziej stromo. null = nad głową jest strop, więc zamiast odlotu mapa po prostu się pojawia.
   wybierzKat({ x, y, z, yaw }) { if (y < -0.6) return null; const p = { x: 0, y: 0, z: 0 }; for (const e of [0.12, 0.45, 0.85, 1.25, 1.5]) { let ok = true; for (let k = 0.16; k < 0.8 && ok; k += 0.02) { this.tor(k, { x, y, z, yaw }, e, p); if (p.y < 60 && !this.wolne(p.x, p.y, p.z)) ok = false; } if (ok) return e; } return null; }
@@ -115,7 +121,7 @@ export class Mapa {
     const klucz = `${this.bok.toFixed(1)},${v.x.toFixed(2)},${v.z.toFixed(2)},${v.s.toFixed(4)}`; if (klucz !== this.klucz) { this.klucz = klucz; this.stoi = this.zegar; }
     if (this.ostry?.klucz !== klucz) {
       g.fillStyle = C.tlo; g.fillRect(0, 0, W * d, H * d); g.imageSmoothingQuality = 'high'; for (const q of [this.daleki, this.bliski]) if (q) g.drawImage(q.c, q.x * k + ox, q.z * k + oy, (q.c.width / q.k) * k, (q.c.height / q.k) * k);
-      if (this.stan === 'mapa' && this.bliski && this.zegar - this.stoi > 0.16) { g.setTransform(k, 0, 0, k, ox, oy); this.rys.miasto(g, C, v.s); this.ostry = { klucz }; } else this.ostry = null;
+      if (this.stan === 'mapa' && this.bliski && this.rys.gotowy && this.zegar - this.stoi > 0.16) { g.setTransform(k, 0, 0, k, ox, oy); this.rys.miasto(g, C, v.s); this.ostry = { klucz }; } else this.ostry = null;
     }
     this.nakladka(k, ox, oy);
   }
