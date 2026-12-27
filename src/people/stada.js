@@ -32,7 +32,7 @@ export class Stada {
       if (!best || koszt < best.koszt) best = { a, x, z, top, koszt };
     }
     const h = Math.max(K.h[0] + rnd() * (K.h[1] - K.h[0]), best.top + 9); if (h > 88 && !K.klucz) return false; // same wieżowce wokoło: tym razem nic nie leci
-    Object.assign(this, { K, nazwa, leci: true, kracze: !!K.kracze, ile: K.ile[0] + Math.floor(rnd() * (K.ile[1] - K.ile[0])), h, t: 0, ang: best.a, cel: [best.x, best.z], etap: 0, x: best.x - Math.cos(best.a) * DALEKO, y: h, z: best.z - Math.sin(best.a) * DALEKO, skret: 0, slad: [], R: K.kola ? K.kola[0] + rnd() * (K.kola[1] - K.kola[0]) : 0, strona: rnd() < 0.5 ? 1 : -1, zostalo: K.kola ? 1.6 + rnd() * 1.6 : 0 });
+    Object.assign(this, { K, nazwa, leci: true, kracze: !!K.kracze, ile: K.ile[0] + Math.floor(rnd() * (K.ile[1] - K.ile[0])), h, h0: h, chce: h, patrz: 0, t: 0, ang: best.a, cel: [best.x, best.z], etap: 0, x: best.x - Math.cos(best.a) * DALEKO, y: h, z: best.z - Math.sin(best.a) * DALEKO, skret: 0, slad: [], R: K.kola ? K.kola[0] + rnd() * (K.kola[1] - K.kola[0]) : 0, strona: rnd() < 0.5 ? 1 : -1, zostalo: K.kola ? 1.6 + rnd() * 1.6 : 0 });
     for (let i = 0; i < this.ile; i++) { const b = this.ptaki[i], k = Math.ceil(i / 2) * (i % 2 ? 1 : -1); Object.assign(b, { wz: K.klucz ? Math.abs(k) * 2.5 + 0.4 * rnd() : K.wzdluz * (0.5 + 0.5 * gauss()), bok: K.klucz ? k * 2.1 + 0.3 * rnd() : K.bok * gauss(), gora: K.klucz ? 0.4 * gauss() : K.gora * gauss(), f: rnd() * TAU, q: 0.35 + rnd() * 0.5, tempo: 0.9 + rnd() * 0.2, glide: 0, ton: K.barwa[0] + rnd() * (K.barwa[1] - K.barwa[0]), skala: K.skala * (K.kracze && rnd() < 0.35 ? 0.76 : 0.94 + rnd() * 0.12), x: this.x, y: h, z: this.z, a: this.ang }); }
     return true;
   }
@@ -41,8 +41,10 @@ export class Stada {
     const v = this.K.v, [cx, cz] = this.cel, dx = this.x - cx, dz = this.z - cz, D = Math.hypot(dx, dz); let chce = 0;
     if (this.K.kola && this.etap === 0) { const w = Math.atan2(cz + (Math.cos(this.ang) * this.strona) * -this.R - this.z, cx + (Math.sin(this.ang) * this.strona) * this.R - this.x); chce = clamp(Math.atan2(Math.sin(w - this.ang), Math.cos(w - this.ang)) * 0.8, -0.3, 0.3); if (D < this.R * 1.08) this.etap = 1; } // dolot po stycznej
     else if (this.etap === 1) { const styczna = Math.atan2(dz, dx) + this.strona * (Math.PI / 2 + clamp((D - this.R) / this.R, -0.7, 0.7)), e = Math.atan2(Math.sin(styczna - this.ang), Math.cos(styczna - this.ang)); chce = this.strona * (v / this.R) + e * 1.2; this.zostalo -= (v / this.R / TAU) * dt; if (this.zostalo < 0) this.etap = 2; }
-    else chce = 0.05 * Math.sin(this.t * 0.35 + this.h);
+    else chce = 0.05 * Math.sin(this.t * 0.35 + this.h0);
     this.skret += (clamp(chce, -0.62, 0.62) - this.skret) * Math.min(1, dt * 1.6); this.ang += this.skret * dt; this.x += Math.cos(this.ang) * v * dt; this.z += Math.sin(this.ang) * v * dt; this.y = this.h + 1.6 * Math.sin(this.t * 0.4);
+    if ((this.patrz = (this.patrz ?? 0) - dt) < 0) { this.patrz = 0.4; let top = 0; for (let s = -30; s <= 125; s += POLE) { const k = this.skret * Math.max(0, s) / v * 0.5; top = Math.max(top, this.dach(this.x + Math.cos(this.ang + k) * s, this.z + Math.sin(this.ang + k) * s, 24)); } this.chce = Math.max(this.h0, top + 7); } // nad wyższym domem stado wznosi się z wyprzedzeniem
+    this.h += clamp(this.chce - this.h, -1.3 * dt, 3.4 * dt);
     this.slad.push([this.t, this.x, this.y, this.z, this.ang, this.skret]); while (this.slad.length > 2 && this.slad[1][0] < this.t - 9) this.slad.shift();
   }
   // Położenie przewodnika sprzed `s` sekund.
