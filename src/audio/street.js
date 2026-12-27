@@ -100,7 +100,7 @@ export class Street {
   parked(e) { return (this.auta ??= Object.values(e.city?.tiles ?? {}).flatMap((t) => { const o = [], a = t.cars ?? []; for (let i = 0; i < a.length; i += 3) o.push([a[i] / 100, a[i + 1] / 100]); return o; })); }
   // Psy z ulicy szczekają rzadko, chętniej przy innym psie; w zieleni odzywa się wrona, a z północy czasem słychać dzwony.
   nature(e, T, green, dt) {
-    const L = this.snd.me; for (const d of T?.crowd?.pack?.list ?? []) if (d.live && d.glos !== (d.slychac ?? 0)) { d.slychac = d.glos; const h = d.size?.h ?? 0.5; this.at(h > 0.52 ? 'szczek:duzy' : h < 0.34 ? 'szczek:maly' : 'szczek', d.x, d.z, { reach: 95, ref: 13, y: (d.y || 0) + h, gain: 0.85, rate: (h < 0.34 ? 1.2 : 1) * (0.94 + 0.12 * ((d.seed * 7) % 1)) }); } // szczeka za deską (dogs.js)
+    const L = this.snd.me; for (const d of T?.crowd?.pack?.list ?? []) if (d.live && (d.glos ?? 0) !== (d.slychac ?? 0)) { d.slychac = d.glos; const h = d.size?.h ?? 0.5; this.at(h > 0.52 ? 'szczek:duzy' : h < 0.34 ? 'szczek:maly' : 'szczek', d.x, d.z, { reach: 95, ref: 13, y: (d.y || 0) + h, gain: 0.85, rate: (h < 0.34 ? 1.2 : 1) * (0.94 + 0.12 * ((d.seed * 7) % 1)) }); } // szczeka za deską (dogs.js)
     this.sky(e, T?.idlers?.birds?.stada, dt); if ((this.barkAt -= dt) < 0) {
       this.barkAt = (e.night ? 50 : 22) + rnd() * 45; const near = (T?.crowd?.pack?.list ?? []).filter((d) => d.live && Math.hypot(d.x - L.x, d.z - L.z) < 55), d = near.find((d) => d.mate) ?? near[Math.floor(rnd() * near.length)];
       if (d) { const h = d.size?.h ?? 0.5; this.at(h > 0.52 ? 'szczek:duzy' : h < 0.34 ? 'szczek:maly' : 'szczek', d.x, d.z, { reach: 90, ref: 11, y: (d.y || 0) + h, gain: 0.4, rate: h < 0.34 ? 1.22 : 1 }); }
