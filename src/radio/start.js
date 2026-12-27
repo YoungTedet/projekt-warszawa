@@ -24,5 +24,12 @@ export function zalozTelefon({ root, controls, sound, pora, naDesce, miejsce, ma
   // Szum powietrza podczas odlotu i lądowania mapy.
   const szum = (s, wGore) => { if (sound.ctx) sound.hit(wGore ? 260 : 1100, s * 0.9, 0.16, 0.7, 'bandpass', { to: sound.bus.radio, slide: wGore ? 4 : 0.25 }); };
   telefon.mapa = new Mapa(root, { ...mapa, szum, rodzaj: () => (telefon.przez === 'pad' ? telefon.rodzaj : null) });
-  const glos = () => { radio.yt.volume = sound.mixer.radio; }; sound.mixer.onApply = glos; glos(); return telefon;
+  const glos = () => { radio.yt.volume = sound.mixer.radio; }; sound.mixer.onApply = glos; glos();
+  // Przesiadka na drugi kawałek mapy wczytuje stronę od nowa: radio pamięta stację i piosenkę, a gra dalej, gdy tylko przeglądarka pozwoli na dźwięk.
+  telefon.radioDalej = () => (radio.gra && radio.zrodlo === 'youtube' ? { y: (radio.teraz?.p ?? radio.kolejka.find((q) => q.p)?.p)?.y ?? null } : null);
+  telefon.wznowRadio = (d) => {
+    if (!d) return; const kiedy = ['pointerdown', 'keydown'], graj = () => { kiedy.forEach((k) => removeEventListener(k, graj)); if (!radio.gra) radio.graj(radio.lista.find((p) => p.y === d.y) ?? null); };
+    if (navigator.userActivation?.hasBeenActive) graj(); else kiedy.forEach((k) => addEventListener(k, graj));
+  };
+  return telefon;
 }
