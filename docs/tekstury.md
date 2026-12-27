@@ -65,7 +65,21 @@ Pamięć karty: 25 warstw po 1024 × 1024 to około 133 MB przy „Teksturach: p
 
 ## Liście ze zdjęć
 
-`public/tex/liscie.webp` (1,1 MB, 3072 × 4096): zdjęcia liści z ambientCG, licencja CC0 (<https://docs.ambientcg.com/license/>), pobrane 24.12.2026 w wersji 1K-JPG: LeafSet004 (<https://ambientcg.com/a/LeafSet004>, liście sercowate, pole lipy), LeafSet010 (<https://ambientcg.com/a/LeafSet010>, klon) i LeafSet024 (<https://ambientcg.com/a/LeafSet024>, liście owalne, młode drzewa). Zmiany: liście wycięte, ułożone na narysowanych gałązkach, z cieniem rzucanym na liście pod spodem; średnia jasność i pokrycie pól dopasowane do atlasu rysowanego. Trzy pola 1024 × 1024 w poziomie, a w pionie cztery szare obrazy: jasność, odcień, pochylenie, przezroczystość. Rozpakowuje je `src/world/leaves-worker.js`; w pamięci karty ok. 17 MB. Na razie używają ich tylko bliskie drzewa przy Marszałkowskiej między Świętokrzyską a rondem Dmowskiego (`leafZone` w `src/world/leaves.js`). Kora na tym odcinku to istniejąca `kora.webp`, mocniej zaznaczona i użyta także na młodych pniach.
+`public/tex/liscie.webp` (3,2 MB, 4096 × 8192): osiem pól po 1024 px w układzie 4 × 2, a w pionie cztery szare obrazy: jasność, odcień (los liścia), pochylenie, przezroczystość. Buduje je `scripts/drzewa/liscie.py`, rozpakowuje `src/world/leaves-worker.js`, a używają bliskie drzewa w całym mieście. W pamięci karty ok. 45 MB; przy drzewach „prostych” i „średnich” wczytuje się połowa boku, czyli ok. 11 MB. Średnia jasność i pokrycie pól są jak w atlasie rysowanym, więc przejście w dalszy model nie skacze.
+
+| Pole | Gatunki w grze | Źródło | Licencja |
+|---|---|---|---|
+| lipa | lipa, wiąz | ambientCG [LeafSet004](https://ambientcg.com/a/LeafSet004) | CC0 |
+| klon | klon, platan | ambientCG [LeafSet010](https://ambientcg.com/a/LeafSet010) | CC0 |
+| młode | młode drzewa, jarząb, grusza | ambientCG [LeafSet024](https://ambientcg.com/a/LeafSet024) | CC0 |
+| kasztan | kasztanowiec | listki z LeafSet024, ułożone dłoniasto | CC0 |
+| dąb, jesion, okrągły, świerk | dąb; jesion, glediczja, robinia, orzech; topola, miłorząb; iglaki | [EZ-Tree](https://github.com/dgreenheck/ez-tree), Daniel Greenheck: `oak.png`, `ash.png`, `aspen.png`, `pine.png` | MIT |
+
+Zmiany: zdjęcia odbarwione, liście wycięte, ułożone na gałązkach i podzielone na pojedyncze liście z własnym odcieniem i pochyleniem, z cieniem rzucanym na liście pod spodem. Zdjęcia ambientCG pobrano 24.12.2026, obrazy EZ-Tree 27.12.2026. Tekst licencji MIT: [licencje/ez-tree-mit.txt](licencje/ez-tree-mit.txt).
+
+`public/tex/listek.webp` (22 kB, 1024 × 384): osiem pojedynczych liści po 128 px dla `src/world/opadle.js`, z tego samego skryptu. Dwie lipy, dwa klony i liść owalny z ambientCG, okrągły z EZ-Tree, dąb i miłorząb narysowane w kodzie.
+
+Sam generator EZ-Tree nie jest użyty: każde jego drzewo to osobna siatka z kilkunastoma tysiącami trójkątów, a tu wszystkie gatunki rysuje jedno wywołanie.
 
 ## Rośliny w rabatach
 

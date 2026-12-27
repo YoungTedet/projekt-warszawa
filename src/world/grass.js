@@ -66,7 +66,7 @@ float grassBare(vec2 p){
 vec3 grassTone(vec2 p, float wild){
   float big = grain(p * 0.045).r, mid = grain(p * 0.45 + 3.).g, clover = smoothstep(0.56, 0.66, grain(p * 0.8 + 21.).r), dry = smoothstep(0.50, 0.74, big + (mid - 0.5) * 0.35), thin = grassMap(p, 1.5).g;
   vec3 c = vec3(0.89 + 0.22 * mid);
-  c *= mix(vec3(1.), vec3(1.50, 1.16, 1.02), dry * 0.42);
+  c *= mix(vec3(1.06, 0.985, 0.92), vec3(1.56, 1.17, 0.96), dry * 0.52); // koniec lata: trawa mniej soczysta, więcej suchszych łat
   c *= mix(vec3(1.), vec3(0.66, 0.90, 0.98), clover * 0.36);
   c *= mix(vec3(1.), vec3(1.40, 1.10, 1.05), wild * 0.65);
   c *= 1. + (grain(p * 1.15 + 7.).b - 0.5) * 0.24 * grassFade(p, 1.15) + (grain(p * vec2(3.6, 2.9)).a - 0.5) * 0.36 * grassFade(p, 3.3); // kępy
