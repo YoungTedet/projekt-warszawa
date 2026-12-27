@@ -18,6 +18,8 @@ export const przyKontenerach = (x, z) => { const u = KONTENERY.u + z, v = KONTEN
 export const TABLE = { u: [-19, 5], v: 48.5, n: 9 };
 const DECK = [[98, -46], [100.5, -44.5], [96.5, -42.4], [106, -50], [159, -45.4], [159.5, -44.2], [104.5, -48.6], [163.5, -40.4], [165.2, -40.9], [186, -86.5], [188.3, -85.6]];
 
+// Teren budowy TR za parkanem: latarnie parkowe z OSM już tam nie stoją.
+const naBudowie = (x, z) => { let in0 = false; for (let i = 0, j = SITE.length - 1; i < SITE.length; j = i++) if (SITE[i][1] > z !== SITE[j][1] > z && x < ((SITE[j][0] - SITE[i][0]) * (z - SITE[i][1])) / (SITE[j][1] - SITE[i][1]) + SITE[i][0]) in0 = !in0; return in0; };
 export function furnishPlac(city) {
   for (const k of ['chairs', 'deck', 'taps', 'pillars', 'ropes', 'bowls', 'rails', 'cubes', 'frames', 'beds']) MEBLE[k].length = 0; MEBLE.table = null;
   const T = city.tileSize, tiles = []; for (let i = Math.floor(40 / T) - 1; i <= Math.floor(262 / T); i++) for (let j = Math.floor(-125 / T); j <= Math.floor(45 / T); j++) if (city.tiles[`${i},${j}`]) tiles.push(city.tiles[`${i},${j}`]);
@@ -29,7 +31,7 @@ export function furnishPlac(city) {
     if (t.fences) t.fences = t.fences.filter((f) => { let all = true; for (let i = 0; i < f.p.length; i += 2) { const x = f.p[i] / 100, z = f.p[i + 1] / 100; if (!near(x, z) && !(f.k !== 'h' && toSite(x, z) < 1.2)) all = false; } return !all; });
     // Rabaty górnego placu (w OSM leisure=garden, surface=gravel) rysuje decor/plac-centralny.js: kora w obrzeżu, a rośliny ustawia data/rabaty.js.
     t.areas = t.areas.filter((a) => { if (a.k !== 'grass') return true; const r = a.r[0]; let x = 0, z = 0; for (let i = 0; i < r.length; i += 2) { x += r[i] / 50 / r.length; z += r[i + 1] / 50 / r.length; } const e = x - TRIBUNE.x, f = z - TRIBUNE.z, u = e * C0 + f * S0, v = -e * S0 + f * C0; if (Math.abs(u) > 56 || v < 57 || v > 106) return true; MEBLE.beds.push(a.r.map((q) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i] / 100, q[i + 1] / 100]); return o; })); return false; });
-    if (t.parkLamps) { const keep = []; for (let i = 0; i < t.parkLamps.length; i += 3) if (!MASTS.some(([a, b]) => Math.hypot(a - t.parkLamps[i] / 100, b - t.parkLamps[i + 1] / 100) < 2)) keep.push(...t.parkLamps.slice(i, i + 3)); t.parkLamps = keep; }
+    if (t.parkLamps) { const keep = []; for (let i = 0; i < t.parkLamps.length; i += 3) if (!naBudowie(t.parkLamps[i] / 100, t.parkLamps[i + 1] / 100) && !MASTS.some(([a, b]) => Math.hypot(a - t.parkLamps[i] / 100, b - t.parkLamps[i + 1] / 100) < 2)) keep.push(...t.parkLamps.slice(i, i + 3)); t.parkLamps = keep; }
   }
   const ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; }, taken = [];
   const every = (list, n, r) => { for (let i = 0; i < (list?.length ?? 0); i += n) taken.push([list[i] / 100, list[i + 1] / 100, r]); };

@@ -178,7 +178,7 @@ let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (capti
 const PRZYLOT = q.has('cel') ? (zamek ? ZAMKOWE : MIEJSCA).find((m) => m.id === q.get('cel')) ?? (q.has('px') ? { name: KRAJE[zamek ? 'zamek' : 'centrum'], x: qn('px', 0), z: qn('pz', 0) } : null) : null; // z drugiego kawałka mapy: ?obszar=…&cel=<id z config/mapa.js> albo cel=punkt&px=…&pz=…
 if (PRZYLOT) PRZYLOT.stoi ? goTo(...PRZYLOT.stoi) : naPunkt(PRZYLOT.x, PRZYLOT.z); else goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 sky.set(Math.max(0, TIMES.findIndex((t) => t.id === (q.get('pora') ?? 'golden')))); // bez „pora” w adresie gra zaczyna się o złotej godzinie
-if (zamek) document.getElementById('osm')?.append(' | Wysokości terenu: GUGiK, NMT');
+document.getElementById('osm')?.append(zamek ? ' | Wysokości terenu: GUGiK, NMT' : ' | Wysokości budynków: GUGiK, NMPT');
 hud.setTime(sky.current.label);
 hud.help(!q.has('x') && !q.has('deska') && !PRZYLOT); if (PRZYLOT && q.has('jazda')) toggleBoard();
 if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
@@ -222,11 +222,13 @@ function frame(now) {
   if (traffic) {
     const board = skate.active, me = board ? skate.skater : mover;
     traffic.update(dt, { x: me.x, z: me.z, y: me.y, v: board ? me.v : 0, board, loose: board ? (me.state === 'bail' ? me.loose : null) : skate.parked }); // loose: deska tocząca się bez jeźdźca
-    const h = me.y < 2.2 && me.y > -1 && traffic.sim.hit(me.x, me.z, board ? 0.3 : 0.35);
+    const h = me.y < 2.2 && me.y > -1 && traffic.sim.hit(me.x, me.z, board ? 0.3 : 0.35, !(board && me.state === 'bail')), lezal = !!h?.rower?.upadek;
     if (h) { // zderzenie z pojazdem: na desce gleba, pieszo odepchnięcie
       if (board) me.bail('Potrącenie');
-      collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
+      if (h.rower) traffic.sim.potrac(h.rower, board, board ? me.fall?.rag ?? null : null); // rowerzysta albo hulajnogista też się przewraca
+      const k = Math.min(lezal ? 0.05 : 0.4, h.depth); collision.move(me, h.nx * k, h.nz * k, me.y, 0.3, 1.7);
     }
+    if (traffic.sim.brzek) { const q = traffic.sim.brzek, o = sound.ctx && sound.at(q.x, q.z, 50, 0.5, sound.bus.miasto); traffic.sim.brzek = null; if (o) for (const [delay, gain, rate] of [[0.03, 0.5, 0.8], [0.42, 0.8, 0.62]]) sound.bank.play('clatter', { to: o.to, delay: o.delay + delay, gain, rate }); }
     sound.world(dt, { city, traffic, samolot: samolot.leci ? samolot : null, x: me.x, y: M ? Math.max(me.y, O.y) : me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying || !!M, ...(board || mover.flying || M ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
     voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, falls: skate.falls, traffic: traffic.sim, actors: scene.userData.people.actors, stages: [...voices.stages.update(dt, me, sky.current.id === 'night'), ...(traffic.idlers.scenki?.sceny(voices.lektor) ?? [])], groups: voices.groups.update(dt, me, sky.current.id === 'night'), night: sky.current.id === 'night', v: board ? skate.skater.v : 0, patelnia: traffic.idlers.patelnia });
   }
@@ -277,4 +279,4 @@ world.stream().then(async () => {
   loadReady().then((ok) => ok && sky.refresh()); // meble uliczne z gotowych modeli
   (zamek ? Promise.reject(new Error('okolice Zamku nie mają dalekiego tła')) : import('./world/far.js')).then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); wczytajPalce(); wczytajWstawanie(); });
 });
-if (import.meta.env.DEV) window.__app = { rzeczy, woda, samolot, stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };
+if (import.meta.env.DEV) window.__app = { get ruch() { return traffic?.sim; }, rzeczy, woda, samolot, stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };

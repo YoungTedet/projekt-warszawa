@@ -12,7 +12,8 @@ const root = new URL('../', import.meta.url);
 const { elements } = JSON.parse(await readFile(new URL(`data/raw/${SUROWE}osm.json`, root)));
 const { elements: pois } = JSON.parse(await readFile(new URL(`data/raw/${SUROWE}shops.json`, root)));
 const projection = createProjection(AREA.origin);
-const { city, report } = normalize(elements, { area: AREA, projection, box: bboxToLocal(AREA.bbox, projection), pois });
+const skan = zamek ? undefined : JSON.parse(await readFile(new URL('scripts/budynki/wysokosci-gugik.json', root))); // wysokości ze skanu GUGiK
+const { city, report } = normalize(elements, { skan, area: AREA, projection, box: bboxToLocal(AREA.bbox, projection), pois });
 city.attribution = '© OpenStreetMap contributors (ODbL)';
 await mkdir(new URL('public/data/', root), { recursive: true });
 const text = JSON.stringify(city);
@@ -23,6 +24,6 @@ console.log(`bryły ${report.solids}, kafle ${report.tiles}, drzewa ${report.tre
 console.log('poziom ulicy:', report.street);
 console.log('lokale:', report.shops);
 console.log('elewacje:', JSON.stringify(report.facades));
-console.log('źródło wysokości:', report.sources, '| obrysy zastąpione częściami:', report.droppedOutlines, '| ukryte duplikaty:', report.contained, '| rozsunięte powierzchnie:', report.separated);
+console.log('źródło wysokości:', report.sources, '| zmienione według skanu:', report.skan.length, '| obrysy zastąpione częściami:', report.droppedOutlines, '| ukryte duplikaty:', report.contained, '| rozsunięte powierzchnie:', report.separated);
 if (report.partial.length) console.log('częściowo pokryte obrysy:', report.partial.slice(0, 8).join(', '));
 if (report.propped.length) console.log(`podparte bryły (${report.propped.length}):`, report.propped.slice(0, 10).join(', '));

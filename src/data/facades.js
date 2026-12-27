@@ -2,6 +2,7 @@
 // f – litera na każdą krawędź obrysu (kolejno po pierścieniach): s ulica, y podwórko, b ściana ślepa przy sąsiedzie.
 // e – epoka: 1 kamienica sprzed wojny, 2 socrealizm (MDM), 3 blok z lat 60. i 70., 4 nowa zabudowa, 5 biurowiec w kamieniu, 6 garaż lub budynek gospodarczy.
 import { boxGrid } from '../geo/grid.js';
+import { pietra } from './skan.js';
 
 export const ERA = { NONE: 0, TENEMENT: 1, MDM: 2, BLOCK: 3, NEW: 4, OFFICE: 5, UTILITY: 6 };
 export const ROOF = { FELT: 1, SHEET: 2, COPPER: 3, TILES: 4, GRAVEL: 5, GREEN: 6, GLASS: 7, SLAB: 8 };
@@ -68,6 +69,8 @@ const KNOWN = {
   w141331346: { c: 0x9c9f88, over: 2, x: { cb: 0xe2e2dc, bal: 0 } }, // al. Jana Pawła II 18: oliwkowoszary blok, białe szczyty
 };
 
+export const znanaWysokosc = (g) => KNOWN[g]?.h !== undefined; // wysokość ze zdjęć jest ważniejsza niż skan
+
 // solids: bryły z normalize.js; out: Map id → bryła w city.json; roads: {line, width, minor}; walks: {line, width} nazwane ciągi piesze.
 export function describeFacades({ solids, out, ownerTags, roads, walks }) {
   const ground = solids.filter((s) => !s.canopy), near = boxGrid(ground, (o) => o.bb, 6);
@@ -99,7 +102,7 @@ export function describeFacades({ solids, out, ownerTags, roads, walks }) {
     if (known?.blind) f = [...f].map((c, i) => (known.blind.includes(i) ? 'b' : c)).join('');
     b.f = f;
     const lv = num(s.t['building:levels']) ?? num(t['building:levels']), lo = num(s.t['building:min_level']) ?? 0, lh = (s.top - s.base - (s.roofH || 0)) / Math.max(1, Math.round((lv ?? 0) - lo));
-    if (lv && lh > 2.6 && lh < 5.2) b.fl = Math.max(1, Math.round(lv - lo)); if (known?.fl) b.fl = known.fl;
+    if (lv && s.source === 'skan') b.fl = pietra(Math.round(lv - lo), s.top - s.base - (s.roofH || 0)); else if (lv && lh > 2.6 && lh < 5.2) b.fl = Math.max(1, Math.round(lv - lo)); if (known?.fl) b.fl = known.fl;
     const year = num((t.start_date ?? '').replace(/^[~A-Za-z ]+/, '')), levels = lv ?? (s.top / 3.3), street = t['addr:street'] ?? '', [x, z] = s.pt, h = frac(s.group);
     const kind = t.building, old = z > 300 || x > 345, joined = shared / all > 0.1 || s.rings.length > 1;
     if (known?.e && s.top >= 5.5) b.e = known.e;

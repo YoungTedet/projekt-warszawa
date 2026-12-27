@@ -7,7 +7,8 @@ import { streetscape } from './streetscape.js';
 import { markings } from './markings.js';
 import { isDeckRoad } from '../landmarks/wiadukt.js';
 import { placeProps, placeCafes } from './props.js';
-import { describeFacades } from './facades.js';
+import { describeFacades, znanaWysokosc } from './facades.js';
+import { zeSkanu } from './skan.js';
 import { SKATE } from '../../config/skate.js';
 import { placeFurniture } from './furniture.js';
 import { separate } from './overlaps.js';
@@ -88,7 +89,7 @@ function clipLine(pts, b) { // Liang–Barsky odcinek po odcinku; zwraca listę 
   return out;
 }
 
-export function normalize(elements, { area, projection, box, pois = [] }) {
+export function normalize(elements, { area, projection, box, pois = [], skan }) {
   const nodes = new Map(), ways = new Map();
   for (const e of elements) {
     if (e.type === 'node') nodes.set(e.id, projection.toLocal(e.lat, e.lon));
@@ -177,6 +178,8 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   }));
   report.contained = dead.size;
   solids = solids.filter((s) => !dead.has(s));
+  for (const s of solids) s.has = (x, z) => inPolygon(x, z, s.rings);
+  report.skan = skan ? zeSkanu(solids, skan, znanaWysokosc) : [];
 
   // Podparcie: bryła zaczynająca się w powietrzu musi mieć coś pod sobą.
   for (const s of [...solids].sort((a, b) => a.base - b.base)) {
@@ -203,7 +206,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   for (const s of solids) {
     const shape = s.t['roof:shape'];
     if (/^(pyramidal|dome|onion|cone|gabled|hipped|mansard|round|pitched)$/.test(shape) && s.rings.length === 1 && !s.canopy) {
-      const rh = num(s.t['roof:height']) ?? Math.min(/^(g|h|m|r|pit)/.test(shape) ? 5 : 1e9, Math.sqrt(s.area) * 0.5, (s.top - s.base) * 0.6);
+      const rh = s.okap !== undefined ? s.top - s.okap : num(s.t['roof:height']) ?? Math.min(/^(g|h|m|r|pit)/.test(shape) ? 5 : 1e9, Math.sqrt(s.area) * 0.5, (s.top - s.base) * 0.6);
       // building:levels w OSM nie liczy dachu, więc wysokość z pięter kończy się na okapie i dach dochodzi nad nią. Wcześniej zabierał miejsce piętrom.
       if (s.source === 'levels') s.top += rh;
       s.roofH = Math.min(rh, s.top - s.base); s.roof = /^(gabled|hipped|mansard|round|pitched)$/.test(shape) ? (shape === 'gabled' || shape === 'round' ? 'g' : 'h') : shape === 'dome' || shape === 'onion' ? 'd' : 'p';
@@ -224,7 +227,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
     }
   }
   const groupTop = new Map(), ownerTags = new Map(outlines.map((o) => [o.id, o.t]));
-  for (const s of solids) groupTop.set(s.group, Math.max(groupTop.get(s.group) || 0, s.top));
+  for (const s of solids) groupTop.set(s.group, Math.max(groupTop.get(s.group) || 0, s.przed ?? s.top)); // styl zostaje taki jak przed skanem
 
   // ---------- kafle ----------
   const tiles = new Map(), T = area.tileSize;
@@ -354,7 +357,6 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   const { shops, names, tables, stats } = placeShops({ pois, project: (lat, lon) => projection.toLocal(lat, lon), solids: ground, onRoad: nearRoad, box });
   const byId = new Map([...tiles.values()].flatMap((t) => t.buildings.map((b) => [b.id, b])));
   for (const s of shops) { const b = byId.get(s.s.id); (b.sh ??= []).push(cm(s.x), cm(s.z), Math.round(s.a * 1000), s.name); if (ROWS[b.g]?.h) b.row = ROWS[b.g].h; } // row: wysokość ciągu witryn
-  for (const s of solids) s.has = (x, z) => inPolygon(x, z, s.rings);
   // Nawierzchnia alejek parkowych według tagu surface: asfalt, kostka, ziemia. Chodniki przy ulicach zostają z płyt.
   for (const [path, mid, kind] of alleys) if (parks.some((r) => inPolygon(...mid, r))) path.s = kind;
   const walks = [...tiles.values()].flatMap((t) => t.paths.filter((p) => p.n && p.k === 'f' && !p.x)).map((p) => ({ width: p.w / 100, line: p.p.reduce((o, v, i) => (i % 2 ? o.at(-1).push(v / 100) : o.push([v / 100]), o), []) }));
