@@ -1,0 +1,71 @@
+{
+ "nr": 32,
+ "tytul": "Porta Potty | Porta Loo",
+ "autor": "Sean Thomas (https://sketchfab.com/foon.)",
+ "link": "https://sketchfab.com/3d-models/porta-potty-porta-loo-b970702ea74a456e89673e73cfb6d873",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "porta_potty__porta_loo.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "lambert1",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicRoughnessTexture": {
+     "index": 1
+    }
+   }
+  }
+ ]
+}

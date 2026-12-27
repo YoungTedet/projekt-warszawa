@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "bus_stop_bus_stop_material_0",
+  "rodzic": "bus_stop",
+  "siatka": 0,
+  "material": "bus_stop_material",
+  "trojkaty": 4840,
+  "min": [
+   -1.696,
+   -0.0,
+   -0.563
+  ],
+  "max": [
+   1.691,
+   2.202,
+   0.718
+  ]
+ }
+]

@@ -1,0 +1,110 @@
+[
+ {
+  "wezel": 5,
+  "nazwa": "Posts 001_Posts Texture_0",
+  "rodzic": "Posts 001",
+  "siatka": 0,
+  "material": "Posts_Texture",
+  "trojkaty": 816,
+  "min": [
+   0.03,
+   0.315,
+   0.007
+  ],
+  "max": [
+   3.363,
+   1.61,
+   2.316
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Rails 001_Rails Texture_0",
+  "rodzic": "Rails 001",
+  "siatka": 1,
+  "material": "Rails_Texture",
+  "trojkaty": 78,
+  "min": [
+   0.105,
+   0.315,
+   0.516
+  ],
+  "max": [
+   3.289,
+   1.351,
+   2.242
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "Base 001_Base Texture_0",
+  "rodzic": "Base 001",
+  "siatka": 2,
+  "material": "Base_Texture",
+  "trojkaty": 48,
+  "min": [
+   0.0,
+   -0.0,
+   -0.0
+  ],
+  "max": [
+   3.393,
+   0.315,
+   2.351
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Baluster 001_Baluster Texture_0",
+  "rodzic": "Baluster 001",
+  "siatka": 3,
+  "material": "Baluster_Texture",
+  "trojkaty": 9900,
+  "min": [
+   0.571,
+   0.437,
+   1.932
+  ],
+  "max": [
+   2.828,
+   1.251,
+   2.134
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Baluster 002_Baluster Texture_0",
+  "rodzic": "Baluster 002",
+  "siatka": 4,
+  "material": "Baluster_Texture",
+  "trojkaty": 5500,
+  "min": [
+   0.211,
+   0.443,
+   0.545
+  ],
+  "max": [
+   0.414,
+   1.256,
+   1.774
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "Baluster 003_Baluster Texture_0",
+  "rodzic": "Baluster 003",
+  "siatka": 5,
+  "material": "Baluster_Texture",
+  "trojkaty": 5500,
+  "min": [
+   2.979,
+   0.443,
+   0.546
+  ],
+  "max": [
+   3.181,
+   1.256,
+   1.775
+  ]
+ }
+]
