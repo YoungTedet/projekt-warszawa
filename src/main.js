@@ -247,6 +247,7 @@ world.stream().then(async () => {
   minimap = new Minimap(hud.canvas, city, ZNANE); minimap.low = (...a) => underground.map(...a);
   stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer).then(() => loadGraffiti(renderer)); // zdjęcia reklam i witryn oraz graffiti dochodzą na końcu
   await rest();
+  import('./world/opadle.js').then(({ Opadle }) => { const o = (parts.opadle = new Opadle(scene, { collision, kerbs: skate.skater.kerbs })); o.set([0, 0.5, 1][graphics.get('trees')]); graphics.on(() => o.set([0, 0.5, 1][graphics.get('trees')])); if (import.meta.env.DEV) window.__opadle = o; }); // pojedyncze liście pod drzewami
   traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = rzeczy.walkers = traffic.sim.walkers; rzeczy.walkers.rzeczy = rzeczy; rzeczy.idlers = traffic.idlers.spots; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
   underground.keep(traffic.crowd.pool.sets); await underground.build(rest);

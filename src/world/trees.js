@@ -8,6 +8,7 @@ import { trample, GRASS_UNIFORMS } from './grass.js';
 import { leafUniforms, loadLeaves, FOTO, LCOLS, LROWS } from './leaves.js';
 import { unpack } from '../data/load.js';
 import { PROP } from '../data/props.js';
+import { MIEJSKIE } from '../data/drzewa-gatunki.js';
 
 // Drzewa: pień z konarami i korona z kart z gałązkami (atlas rysowany w kodzie).
 // Wszystkie gatunki mają tę samą liczbę wierzchołków i leżą w jednej teksturze (wiersze = gatunek), a wierzchołek sam odczytuje swoje dane.
@@ -221,7 +222,7 @@ function makeMaterial(far) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec3 tTint; varying vec4 tLeaf; varying vec2 tUv; varying vec3 tPos; varying float tFine; varying vec4 tFall; ${NOISE}${far ? '' : `${TEX_GLSL} varying vec2 tFoto; uniform sampler2D tLeaves;`}`)
       .replace('#include <color_fragment>', `
-        bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x, bump = 0.; vec2 au = tUv * vec2(${COLS}., ${ROWS}.), ac = floor(au), as = au - ac;
+        bool leaf = tLeaf.w > 0.5; float ao = tLeaf.x, bump = 0.; vec2 knot = vec2(0.); vec2 au = tUv * vec2(${COLS}., ${ROWS}.), ac = floor(au), as = au - ac;
         if (tFine > 0.5) as = clamp(abs(mod(as * 2., 2.) - 1.), 0.012, 0.988); // odbicie lustrzane 2 × 2, bez szwów
         vec4 lf; ${far ? '' : 'bool foto = tFoto.x > -0.5; if (foto) { lf = texture2D(tLeaves, (floor(tFoto + 0.5) + as) / vec2(${LCOLS}., ${LROWS}.), 0.4); } else'.replace('${LCOLS}', LCOLS).replace('${LROWS}', LROWS)} // z bliska liście ze zdjęć (leaves.js)
           lf = texture2D(tFoliage, (ac + as) / vec2(${COLS}., ${ROWS}.));
@@ -246,7 +247,7 @@ function makeMaterial(far) {
             else { float f = nVal3(vec3(c * 3.4, y * 9.)); tone = 0.62 + 0.75 * f; bump = f * 0.010; }
             if ((tLeaf.z < 0.5 || (tLeaf.z > 1.5 && tLeaf.z < 2.5)) && uTexIn > 0. && uTex > 0.) { // spękana kora z tekstury: jeden kafel na obwód pnia
               vec2 dx = dFdx(tUv), dy = dFdy(tUv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5); vec4 t = texUnpack(textureGrad(tMat, vec3(vec2(tUv.x + ao * 3., -y * TEX_M[${TEX.kora}]), ${TEX.kora}.), vec2(dx.x, -dx.y * TEX_M[${TEX.kora}]), vec2(dy.x, -dy.y * TEX_M[${TEX.kora}])));
-              float deep = tLeaf.z > 0.5 ? 0.35 : 1.15; tone = mix(tone, max(0.2, mix(1., t.x, deep)) * (0.84 + 0.32 * big), texOn()); bump = mix(bump, (t.x - 1.) * 0.015 * deep, texOn()); }
+              float deep = tLeaf.z > 0.5 ? 0.35 : 1.15; tone = mix(tone, max(0.2, mix(1., t.x, deep)) * (0.84 + 0.32 * big), texOn()); bump *= 1. - texOn(); knot = t.yz * vec2(1., -1.) * texOn() * min(1., 1.1 * deep) * near; } // nachylenie z tekstury zamiast z pochodnych, bo te dawały kwadraciki
             diffuseColor.rgb *= mix(vec3(0.94), col * tone, near);
           }`}
         }`)
@@ -257,10 +258,11 @@ function makeMaterial(far) {
           normal = normalize(crown * 0.80 + sky * 0.30 + ax * (lf.b - 0.5) * 2.3 + bx * (lf.g - 0.47) * 1.9);
           belly = smoothstep(0.25, -0.35, dot(normal, normalize(vViewPosition)) * sign(dot(normal, sky) + 0.2)); // spód liścia: bledszy i matowy
           diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.02, 1.16, 0.80), 0.30 * belly); }
-        ${far ? '' : 'else' } ${far ? '' : `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), l = (1. - smoothstep(0.01, 0.04, length(sx) + length(sy))) * (1. - smoothstep(0.05, 0.16, length(fwidth(vec2(cos(tUv.x * 6.2832), sin(tUv.x * 6.2832)))))) * smoothstep(0.15, 0.50, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2) * l); }`}
+        ${far ? '' : 'else' } ${far ? '' : `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), l = (1. - smoothstep(0.01, 0.04, length(sx) + length(sy))) * (1. - smoothstep(0.05, 0.16, length(fwidth(vec2(cos(tUv.x * 6.2832), sin(tUv.x * 6.2832)))))) * smoothstep(0.15, 0.50, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2) * l);
+          vec2 ux = dFdx(tUv), uy = dFdy(tUv); ux.x -= floor(ux.x + 0.5); uy.x -= floor(uy.x + 0.5); vec3 tu = (r1 * ux.x + r2 * uy.x) * sign(det), tv = (r1 * ux.y + r2 * uy.y) * sign(det); if (dot(knot, knot) > 1e-5) normal = normalize(normal + 1.1 * l * (knot.x * tu / max(length(tu), 1e-6) + knot.y * tv / max(length(tv), 1e-6))); }`}
         vec3 nonPerturbedNormal = normal;`)
       .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${LEAF_SUN}`)
-      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('kwLit = kwSun(kwN)', 'kwLit = leaf ? leafSun() : kwSun(kwN)').replace('= kwAmbient(kwP, kwN)', '= leaf ? kwFoliage(kwP) * vec3(1.04, 1.07, 0.90) * (1. + 0.75 * (1. - kwSunDir.w) * (1. - smoothstep(2.5, 11., kwP.y))) : kwAmbient(kwP, kwN)'))
+      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('kwLit = kwSun(kwN)', 'kwLit = leaf ? leafSun() : kwSun(kwN)').replace('= kwAmbient(kwP, kwN)', '= leaf ? kwFoliage(kwP) * vec3(1.04, 1.07, 0.90) * (1. + (1. - kwSunDir.w) * (0.75 * (1. - smoothstep(2.5, 11., kwP.y)) + 0.7 * (1. - kwSunDir.y) * (1. - kwSunDir.y))) : kwAmbient(kwP, kwN)'))
       .replace('#include <lights_fragment_end>', `
         #include <lights_fragment_end>
         reflectedLight.indirectDiffuse *= leaf ? 0.30 + 0.86 * ao : ao;
@@ -333,6 +335,13 @@ const YOUNG = { x: 215, z: -65, all: 95, r: 150 }; // nowe nasadzenia placu Cent
 const pick = (one, ...table) => { for (const [k, p] of table) if ((one -= p) < 0) return K[k]; return K[table[0][0]]; };
 // Dobór gatunku: ulice kwartału mają szpalery jednego lub dwóch gatunków, park starodrzew, reszta miasta skupiska po ok. 46 m.
 // Al. Jana Pawła II: platany i klony według opisu przebudowy; pozostałe szpalery przyjęte (docs/referencje-zielen.md).
+// Gatunek z pomiaru miasta (2013), jeśli zmierzone drzewo stało najwyżej 3 m stąd. Plac Centralny pomijamy, bo po pomiarze powstał od nowa.
+const measured = new Map(); for (const [name, pts] of Object.entries(MIEJSKIE)) for (const [x, z] of list(pts)) { const k = `${Math.floor(x / 4)},${Math.floor(z / 4)}`; if (!measured.has(k)) measured.set(k, []); measured.get(k).push([x, z, K[name]]); }
+function cityKind(x, z) {
+  if (known.has(`${Math.round(x)},${Math.round(z)}`) || Math.hypot(x - YOUNG.x, z - YOUNG.z) < YOUNG.all) return undefined; let near = 3, k; const a = Math.floor(x / 4), b = Math.floor(z / 4);
+  for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const [px, pz, q] of measured.get(`${i},${j}`) ?? []) { const d = Math.hypot(px - x, pz - z); if (d < near) { near = d; k = q; } }
+  return k;
+}
 function pickSpecies(x, z) {
   const hit = known.get(`${Math.round(x)},${Math.round(z)}`); if (hit !== undefined) return hit;
   const u = x * 0.9455 - z * 0.3256, v = x * 0.3256 + z * 0.9455, one = rand(), g = hash(Math.floor(x / 46), Math.floor(z / 46)), inU = u > -430 && u < 290, inV = v > -345 && v < 405;
@@ -360,6 +369,16 @@ function clearance(x, z, walls) {
   return best;
 }
 
+// Drzewa dla liści na ziemi (opadle.js): miejsce, promień korony, wysokość, stopień jesieni i liść gatunku (pola atlasu listek.webp, długość w m).
+const LITTER = { lipa: { tiles: [0, 1], size: 0.095 }, klon: { tiles: [2, 3], size: 0.13, rust: true }, platan: { tiles: [2, 3], size: 0.17 }, jesion: { tiles: [4], size: 0.075, litter: 0.8 }, topola: { tiles: [5, 0], size: 0.085 }, kasztan: { tiles: [4], size: 0.15, rust: true, litter: 1.3 }, glediczja: { tiles: [5], size: 0.05 },
+  młode: { tiles: [4, 5], size: 0.08, rust: true, litter: 0.8 }, iglak: { tiles: [4], size: 0.05, litter: 0 }, dąb: { tiles: [6], size: 0.13, rust: true, litter: 0.8 }, miłorząb: { tiles: [7], size: 0.08 } };
+for (const k in LITTER) LITTER[k].litter ??= 1;
+export function fallenFrom() {
+  const { m, c } = all, out = [];
+  for (let i = 0; i < m.length; i += 16) { const q = (i / 16) * 3, k = Math.floor(c[q] / 4), S = SPECIES[k], w = Math.hypot(m[i], m[i + 1], m[i + 2]); out.push({ x: m[i + 12], z: m[i + 14], r: w * S.r, h: Math.hypot(m[i + 4], m[i + 5], m[i + 6]), fall: Math.floor(c[q + 1] / 4) / 63, k: LITTER[S.name] }); }
+  return out;
+}
+
 export function buildTrees(tile, key) {
   for (let i = 0, p = tile.props ?? []; i < p.length; i += 5) if (p[i] === PROP.BENCH) trample(p[i + 1] / 100, p[i + 2] / 100, 1.35, 0.80); // wydeptane przed ławkami
   const n = tile.trees.length / 2;
@@ -370,7 +389,7 @@ export function buildTrees(tile, key) {
   for (let i = 0; i < n; i++) pts.push([tile.trees[2 * i] / 100, tile.trees[2 * i + 1] / 100]);
   const o = new THREE.Object3D(), c = new THREE.Color();
   pts.forEach(([x, z], i) => {
-    let k = pickSpecies(x, z); const cherry = k < 0; if (cherry) k = K.młode; const S = SPECIES[k];
+    let k = pickSpecies(x, z); k = cityKind(x, z) ?? k; /* losowanie wyżej zostaje, żeby sąsiednie drzewa się nie zmieniły */ const cherry = k < 0; if (cherry) k = K.młode; const S = SPECIES[k];
     // Wiek: wspólny dla miejsca, z rozrzutem; ciasno rosnące drzewa mają węższe korony.
     const old = Math.min(1, Math.max(0, 0.5 * hash(Math.floor(x / 60), Math.floor(z / 60) + 9) + 0.62 * rand() ** 1.2 - 0.06)), room = clearance(x, z, walls), mate = pts.reduce((d, q, j) => (j === i ? d : Math.min(d, Math.hypot(q[0] - x, q[1] - z))), 30);
     let h = cherry ? rr(3.6, 4.6) : S.h[0] + (S.h[1] - S.h[0]) * old, w = h * rr(0.88, 1.18) * (cherry ? 1.5 : 1); const most = Math.min(room + 0.4, Math.max(1.6, mate * 0.92)) / (S.r * 1.15);

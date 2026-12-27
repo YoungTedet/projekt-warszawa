@@ -1,0 +1,121 @@
+import * as THREE from 'three';
+import { worldUniforms } from './shared.js';
+import { followMesh, isLawn } from './grass.js';
+import { fallenFrom } from './trees.js';
+
+// Wczesna jesień na ziemi: pojedyncze liście pod drzewami i w ściekach przy krawężnikach oraz od czasu do czasu liść spadający obok gracza.
+// Rozkład jest wymyślony i powtarzalny: ma ziarno z położenia drzewa. Każde drzewo dostaje swoje liście dopiero, gdy gracz jest blisko.
+const R = 32, CELL = 16, SLOTS = 7, FALL = 0.95; // zasięg (m), pole siatki drzew, najwięcej liści w powietrzu, prędkość opadania (m/s)
+const key = (i, j) => i * 4096 + j;
+
+// Atlas ośmiu liści (scripts/drzewa/liscie.py): w pliku trzy szare obrazy jeden pod drugim, tu jasność, pochylenie i przezroczystość w jednej teksturze.
+const leafMap = new THREE.DataTexture(new Uint8Array([128, 128, 128, 0]), 1, 1); leafMap.needsUpdate = true;
+async function loadMap(base = import.meta.env?.BASE_URL ?? '/') {
+  const r = await fetch(`${base}tex/listek.webp`); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }), W = b.width, H = b.height / 3, c = document.createElement('canvas'); c.width = W; c.height = b.height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); const s = g.getImageData(0, 0, W, b.height).data, d = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H; i++) { for (let q = 0; q < 2; q++) d[4 * i + q] = s[4 * (i + q * W * H)]; d[4 * i + 2] = 128; d[4 * i + 3] = s[4 * (i + 2 * W * H)]; }
+  leafMap.image = { data: d, width: W, height: H }; leafMap.generateMipmaps = true; leafMap.minFilter = THREE.LinearMipmapLinearFilter; leafMap.magFilter = THREE.LinearFilter; leafMap.anisotropy = 4; leafMap.dispose(); leafMap.needsUpdate = true;
+}
+
+// Barwy leżących liści: żółta, złota, rdzawa, brązowa, sucha jasna, oliwkowa, zielona.
+const INK = ['#a98a24', '#97691d', '#7c4622', '#563920', '#8c754d', '#6d6929', '#526428'].map((c) => new THREE.Color(c));
+// Siatka liścia: 3 × 3 wierzchołki, nasada w z = −0,5, czubek w z = 0,5.
+function leafGeometry() {
+  const p = [], uv = [], idx = []; for (const v of [0, 0.5, 1]) for (const u of [0, 0.5, 1]) { p.push(u - 0.5, 0, v - 0.5); uv.push(u, 1 - v); }
+  for (const a of [0, 1, 3, 4]) idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+}
+// iPos: x, z, obrót, długość liścia (m). iVar: pole atlasu + 8 · barwa, los (zwinięcie, pochylenie, zasięg), wysokość leżenia, chwila oderwania (−1: leży).
+function leafMaterial() {
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.FrontSide, alphaTest: 0.5, alphaToCoverage: true });
+  m.customProgramCacheKey = () => 'opadle-1';
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, tLeaf: { value: leafMap }, uInk: { value: INK } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+        attribute vec4 iPos, iVar; uniform float uTime; varying vec2 vLeaf; varying float vInk, vLos;`)
+      .replace('#include <beginnormal_vertex>', `
+        float los = iVar.y, l2 = fract(los * 17.31), l3 = fract(los * 53.7), curl = 0.10 + 0.55 * los * los, size = iPos.w, away = distance(iPos.xy, cameraPosition.xz), yaw = iPos.z, y = iVar.z, pitch = (l2 - 0.5) * 0.5, roll = (l3 - 0.5) * 0.6; vec2 drift = vec2(0.);
+        size *= 1. - smoothstep(0.55 + 0.38 * l2, 0.62 + 0.38 * l2, away / ${R}.); // z odległością ubywa liści po jednym, żaden nie zostaje kropką
+        if (iVar.w >= 0.) { // spada: kołysze się na boki, na końcu kładzie się i po chwili znika
+          float t = uTime - iVar.w, T = iVar.z / ${FALL.toFixed(2)}, k = clamp(t / T, 0., 1.), air = 1. - smoothstep(0.93, 1., k), s = t * (1.7 + l2) + los * 40.;
+          y = 0.012 + iVar.z * (1. - k) + 0.10 * air * abs(sin(s)); drift = (vec2(sin(s), cos(s * 0.83)) * 0.38 + vec2(0.75, 0.6) * (k - 1.) * iVar.z * 0.22) * mix(0.25, 1., air); pitch = mix(pitch, 0.9 * cos(s), air); roll = mix(roll, 1.1 * sin(s * 1.3 + 1.), air); yaw += 1.6 * k * T * (l3 - 0.5);
+          size *= smoothstep(0., 0.3, t) * (1. - smoothstep(T + 4., T + 6., t)); }
+        vec3 q = position; q.y = curl * (0.9 * q.x * q.x + 0.7 * max(q.z, 0.) * q.z); vec3 qn = normalize(vec3(-1.8 * curl * q.x, 1., -1.4 * curl * max(q.z, 0.))); // brzegi i czubek podwinięte do góry
+        float cp = cos(pitch), sp = sin(pitch), cr = cos(roll), sr = sin(roll), cy = cos(yaw), sy = sin(yaw);
+        mat3 turn = mat3(cy, 0., sy, 0., 1., 0., -sy, 0., cy) * mat3(1., 0., 0., 0., cp, sp, 0., -sp, cp) * mat3(cr, sr, 0., -sr, cr, 0., 0., 0., 1.);
+        q = turn * q; vec3 objectNormal = turn * qn; if (objectNormal.y < 0.) objectNormal = -objectNormal;`)
+      .replace('#include <begin_vertex>', `vec3 transformed = q * size; if (iVar.w < 0.) transformed.y = max(transformed.y + 0.18 * size, 0.004);
+        transformed += vec3(iPos.x + drift.x, y, iPos.y + drift.y); vLeaf = vec2((mod(iVar.x, 8.) + 0.02 + 0.96 * uv.x) / 8., uv.y); vInk = floor(iVar.x / 8.); vLos = los;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        uniform sampler2D tLeaf; uniform vec3 uInk[${INK.length}]; varying vec2 vLeaf; varying float vInk, vLos;`)
+      .replace('#include <color_fragment>', `vec4 lf = texture2D(tLeaf, vLeaf); if (lf.a < 0.02) discard;
+        vec3 ink = uInk[int(vInk + 0.5)] * mix(0.62, 1.12, fract(vLos * 91.7)); float spot = smoothstep(0.45, 0.85, abs(vLeaf.y - 0.5) * 1.5 + abs(fract(vLeaf.x * 8.) - 0.5) * 0.6 + 0.25 * sin(vLeaf.x * 170. + vLos * 60.) * sin(vLeaf.y * 21. + vLos * 90.));
+        diffuseColor.rgb = mix(ink, ink * vec3(0.52, 0.40, 0.36), spot * (0.25 + 0.6 * fract(vLos * 31.))) * (0.35 + 1.30 * lf.r); diffuseColor.a = lf.a;`) // brzegi brązowieją pierwsze
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+  };
+  return m;
+}
+
+const seeded = (x, z) => { let s = (Math.floor(Math.abs(x) * 100) * 7919 + Math.floor(Math.abs(z) * 100) * 104729 + 1) % 2147483646 + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+
+export class Opadle {
+  // collision: ściany, podłogi i woda; kerbs: linie krawężników (src/skate/kerbs.js); drzewa bierze z trees.js.
+  constructor(scene, { collision, kerbs }) {
+    this.collision = collision; this.kerbs = kerbs; this.cells = new Map(); this.count = 0; this.amount = 1; this.last = [0, 0];
+    const g = leafGeometry(), material = leafMaterial();
+    this.ground = followMesh(g, material, { cap: 3600, step: 3, maxY: 14, fill: (x, z, a, b, cap) => this.fill(x, z, a, b, cap) }); this.ground.name = 'liście na ziemi';
+    this.air = followMesh(g, material, { cap: SLOTS, step: 0, maxY: 30, fill: (x, z, a, b) => this.drop(x, z, a, b) }); this.air.name = 'spadające liście'; this.slots = Array.from({ length: SLOTS }, () => ({ end: -1, q: null }));
+    const draw = this.air.onBeforeRender; let more = 2; this.air.onBeforeRender = (...q) => { if (worldUniforms.uTime.value > this.due) more = 2; if (more-- > 0) draw(...q); else more = 0; }; this.due = 0; // bufor idzie na kartę tylko wtedy, gdy któryś liść się zmienił
+    for (const m of [this.ground, this.air]) { m.matrixAutoUpdate = false; scene.add(m); }
+    loadMap().catch((e) => console.warn('Liście na ziemi:', e.message));
+  }
+  // Drzewa trafiają do siatki dopiero, gdy stoją wszystkie kafle.
+  index() {
+    const list = fallenFrom(); if (list.length === this.count) return; this.count = list.length; this.cells.clear();
+    for (const t of list) { const k = key(Math.floor(t.x / CELL) + 2048, Math.floor(t.z / CELL) + 2048); if (!this.cells.has(k)) this.cells.set(k, []); this.cells.get(k).push(t); }
+  }
+  *near(x, z, r) { for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) yield* this.cells.get(key(i + 2048, j + 2048)) ?? []; }
+  // Najbliższy krawężnik w promieniu 2,4 m: odległość ze znakiem (dodatnia na chodniku) i punkt na linii.
+  curb(x, z) {
+    let best = 2.4, hit = null;
+    for (const i of [-2.2, 0, 2.2]) for (const j of [-2.2, 0, 2.2]) for (const s of this.kerbs?.near(x + i, z + j) ?? []) { const t = Math.min(s.L, Math.max(0, (x - s.ax) * s.ux + (z - s.az) * s.uz)), px = s.ax + s.ux * t, pz = s.az + s.uz * t, d = Math.hypot(x - px, z - pz); if (d < best && Math.max(s.ha, s.hb) > 0.05) { best = d; hit = { px, pz, ux: s.ux, uz: s.uz, d: (z - s.az) * s.ux - (x - s.ax) * s.uz >= 0 ? d : -d }; } }
+    return hit;
+  }
+  // Liście jednego drzewa: kilka skupisk zwianych przez wiatr i pojedyncze sztuki. Te, które wypadłyby na jezdnię przy krawężniku, leżą w ścieku.
+  scatter(t) {
+    const rnd = seeded(t.x, t.z), out = [], C = this.collision, bunch = Array.from({ length: 3 }, () => { const a = rnd() * 6.283, r = t.r * (0.5 + 0.9 * rnd()); return [Math.cos(a) * r + 0.8, Math.sin(a) * r + 0.6, 0.35 + 1.1 * rnd()]; });
+    const n = Math.round((8 + 40 * t.fall) * Math.min(1.8, t.r / 3) * (0.5 + 0.9 * rnd()) * (t.k.litter ?? 1));
+    for (let i = 0; i < n; i++) {
+      let x, z; if (rnd() < 0.45) { const [bx, bz, s] = bunch[Math.floor(rnd() * 3)], a = rnd() * 6.283, r = s * Math.sqrt(-Math.log(1 - 0.98 * rnd())); x = t.x + bx + Math.cos(a) * r; z = t.z + bz + Math.sin(a) * r; } else { const a = rnd() * 6.283, far = rnd() < 0.28 ? 2.6 : 1, r = 0.35 + t.r * 1.45 * far * Math.sqrt(rnd()); x = t.x + Math.cos(a) * r + 0.5 * rnd(); z = t.z + Math.sin(a) * r + 0.4 * rnd(); }
+      let y = 0.002, yaw = rnd() * 6.283; const lawn = isLawn(x, z), k = lawn ? null : this.curb(x, z);
+      if (k && k.d < 0) { const g = 0.05 + 0.32 * rnd() ** 2; x = k.px + k.uz * g; z = k.pz - k.ux * g; } else if (k && k.d < 0.64) y += this.kerbs.height(x, z);
+      if (C.near(x, z) && C.hits(x, z, 0.02, 0.04, 0.1, 0, 0.02) || C.water(x, z)) continue; const floor = C.floor(x, z, 0.1, 0.4); if (floor < -0.02 || floor > 0.5) continue;
+      if (lawn) y = 0.02 + 0.07 * rnd(); // jedne na źdźbłach, inne wpadły między nie
+      const c = rnd(), f = t.fall, ink = c < 0.24 + 0.2 * f ? 0 : c < 0.42 + 0.2 * f ? 1 : c < 0.58 + 0.15 * f ? (t.k.rust ? 2 : 1) : c < 0.76 ? 3 : c < 0.86 ? 4 : c < 0.94 ? 5 : 6;
+      out.push(x, z, yaw, t.k.size * (0.85 + 0.55 * rnd()), t.k.tiles[Math.floor(rnd() * t.k.tiles.length)] + 8 * ink, rnd(), y + floor);
+    }
+    return Float32Array.from(out);
+  }
+  fill(x, z, a, b, cap) {
+    if (!this.amount) return 0; this.index(); let n = 0;
+    for (const t of this.near(x, z, R + 12)) {
+      if (Math.hypot(t.x - x, t.z - z) > R + t.r * 2.4) continue; const L = (t.leaves ??= this.scatter(t)), step = this.amount < 1 ? 14 : 7;
+      for (let i = 0; i < L.length && n < cap; i += step) { if ((L[i] - x) ** 2 + (L[i + 1] - z) ** 2 > R * R) continue; const o = 4 * n++; a[o] = L[i]; a[o + 1] = L[i + 1]; a[o + 2] = L[i + 2]; a[o + 3] = L[i + 3]; b[o] = L[i + 4]; b[o + 1] = L[i + 5]; b[o + 2] = L[i + 6]; b[o + 3] = -1; }
+    }
+    return n;
+  }
+  // Spadające: każde miejsce czeka parę sekund, potem odrywa liść z korony w pobliżu.
+  drop(x, z, a, b) {
+    const now = worldUniforms.uTime.value; let n = 0;
+    for (const s of this.slots) {
+      if (now > s.end) {
+        s.q = null; s.end = now + 1 + 7 * Math.random(); if (!this.amount) continue; let sum = 0, pick = null; for (const t of this.near(x, z, 24)) { const d = Math.hypot(t.x - x, t.z - z); if (d > 24 || !t.k.litter) continue; const w = (0.06 + t.fall) * t.r; sum += w; if (Math.random() * sum < w) pick = t; }
+        if (pick) { const e = Math.random() * 6.283, r = pick.r * (0.5 + 0.55 * Math.random()), px = pick.x + Math.cos(e) * r, pz = pick.z + Math.sin(e) * r, h = pick.h * (0.38 + 0.35 * Math.random()); if (Math.abs(this.collision.floor(px, pz, 0.1, 0.4)) < 0.05 && !this.collision.hits(px, pz, 0.05, 0.3, 3)) { s.q = [px, pz, Math.random() * 6.283, pick.k.size * 1.1, pick.k.tiles[Math.floor(Math.random() * pick.k.tiles.length)] + 8 * (Math.random() < 0.6 ? 0 : pick.k.rust ? 2 : 1), Math.random(), h, now]; s.end = now + h / FALL + 6 + 6 * Math.random(); } }
+      }
+      if (s.q) { const o = 4 * n++; for (let i = 0; i < 4; i++) { a[o + i] = s.q[i]; b[o + i] = s.q[4 + i]; } }
+    }
+    this.due = Math.min(...this.slots.map((s) => s.end)); return n;
+  }
+  set(k) { this.amount = k; this.ground.redo(); } // 0 bez liści, 0,5 co drugi, 1 pełna liczba
+}
