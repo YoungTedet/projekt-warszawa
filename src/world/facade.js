@@ -10,6 +10,7 @@ import { GRID, TOWARY } from '../data/grafiki.js';
 import { NEW_LOOK } from '../look.js';
 import { SASH_GLSL, VEIL_GLSL, BLANK, BRICKED } from './okna.js';
 import { SLADY_GLSL } from './slady.js';
+import { zamek } from '../obszar.js';
 
 // Towar w lokalach bez witryny z shopfront.js: zdjęcia z drugiego atlasu (3,3 × 2,2 m), dobrane do rodzaju wnętrza. Zanim atlas dojdzie (uTowar = 0), widać ciemne regały.
 const Y = GRID.SYLWETKI, G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / TOWAR_ATLAS.w).toFixed(7)}, ${(b / TOWAR_ATLAS.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
@@ -22,6 +23,23 @@ const STOCK = `
   vec4 figure(vec2 p, float id, float w){ if (uTowar <= 0.) return vec4(0.); const vec2 c = ${duo(Y.w, Y.h)}, m = vec2(0.8, 1.82); vec2 st = p / m + vec2(0.5, 0.); if (st.x < 0.01 || st.x > 0.99 || st.y < 0.005 || st.y > 0.995) return vec4(0.);
     vec2 o = ${duo(Y.x, TOWAR_ATLAS.h - Y.y - Y.h)} + vec2(mod(id, ${Y.cols}.), -floor(id / ${Y.cols}.)) * ${duo(Y.dx, Y.dy)}; vec3 k = fotoKolor(tTowarY, tTowarC, o + st * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m); float e = max(k.r, k.b); return vec4(k.r, min(k.g, e), k.b, uTowar * (1. - smoothstep(0.06, 0.30, k.g - e))); }
   const float RACK[4] = ${pick(['spozywczy', 'ksiazki', 'kosmetyki', 'drobiazgi'])}, WEAR[4] = ${pick(['odziez', 'kurtki', 'buty', 'torebki'])};`;
+
+// Malowane zdobienia kamienic (sgraffito, płyciny, lizeny): osiem wariantów z ziarna domu, dwa ostatnie gładkie. Ten sam los liczy starowka.js (naroża).
+const DEKOR = zamek ? `if (M.x < 3.3 && cell.y < floors - 0.5) { float typ = floor(fract(s * 61.7) * 8.), m2 = mid * (1. - win), fy = p.y > M.y * 0.5 ? p.y - M.y : p.y, bliski = 1. - smoothstep(0.02, 0.07, mw); bool pietro = cell.y > 0.5 || p.y > M.y * 0.5; vec3 jas = mix(light, vec3(0.62, 0.56, 0.45), 0.5), cie = wall * vec3(0.56, 0.50, 0.47);
+          if (typ < 2. && pietro) { float u = mt.x / 0.36, g = (fract(u) - 0.5) * 0.36, v = fy + 0.10, sn = 0.072 * sin(u * 6.2832); // fryz między piętrami: rozetki albo plecionka
+            float orn = typ < 1. ? max(max(thin(abs(length(vec2(g, v)) - 0.085), 0.017, mw), thin(length(vec2(g, v)), 0.036, mw)), thin(abs(v), 0.013, mw) * step(0.085, abs(g))) : max(thin(abs(v - sn), 0.017, mw), thin(abs(v + sn), 0.017, mw));
+            wall = mix(wall, mix(cie, jas, mix(0.42, orn, bliski)), 0.85 * band(fy, -0.24, 0.05, dm.y) * m2); wall = mix(wall, jas, max(band(fy, -0.28, -0.24, dm.y), band(fy, 0.05, 0.09, dm.y)) * m2); }
+          else if (typ > 1.5 && typ < 4. && cell.y > 0.5) { vec2 h = vec2((M.x - W) * 0.5 - 0.31, (y1 - y0) * 0.5 - 0.02), q = vec2(abs(abs(p.x) - M.x * 0.5), p.y - (y0 + y1) * 0.5), w2 = h - vec2(q.x, abs(q.y)); float e = min(w2.x, w2.y), pl = smoothstep(-0.5, 0.5, e / max(dm.x, dm.y)); // płyciny między oknami
+            float ram = pl * (1. - smoothstep(0.035, 0.035 + mw, e)), romb = thin(abs(q.x / h.x + abs(q.y) / 0.42 - 0.72), 0.05, mw * 3.) * bliski; vec3 A = typ < 3. ? cie : jas, B = typ < 3. ? jas : cie; wall = mix(wall, A, 0.72 * pl * m2 * step(0.05, h.x)); wall = mix(wall, B, 0.8 * max(ram * (1. - smoothstep(0.03, 0.08, mw)), romb * pl) * m2 * step(0.05, h.x)); }
+          else if (typ > 3.5 && typ < 5. && cell.y > 0.5) { float e = M.x * 0.5 - abs(p.x); wall = mix(wall, jas, 0.8 * (1. - smoothstep(0.15, 0.15 + dm.x, e)) * m2); wall *= 1. - 0.30 * band(e, 0.15, 0.19, dm.x) * m2; } // lizeny
+          else if (typ > 4.5 && typ < 6. && cell.y > 0.5 && cell.y < 1.5) { vec2 q = fract(mt / 0.52) - 0.5; float d = abs(q.x) > abs(q.y) ? sign(q.x) * -0.10 : sign(q.y) * 0.20; wall *= 1. + d * m2 * (1. - smoothstep(0.05, 0.16, mw)); wall *= 1. - 0.3 * fine * m2 * smoothstep(0.47, 0.49, max(abs(q.x), abs(q.y))); } // bonie diamentowe na pierwszym piętrze
+        }` : '';
+
+// Dachówka Starego Miasta: zdjęcie rzędów w układzie połaci (P.y rośnie w dół dachu), na nim łaty nowszych i starszych dachówek, mech i zacieki.
+const DACHOWKA = zamek ? (({ layer, m, a, b }) => `{ gdx = dFdx(P); gdy = dFdy(P); float on = texOn() * (1. - smoothstep(0.12, 0.40, w)); vec2 id = floor(P / vec2(0.216, 0.355)); vec4 t = on > 0. ? texUnpack(textureGrad(tMat, vec3(P * ${m} + vec2(0., s * 7.), ${layer}.), gdx * ${m}, gdy * ${m})) : vec4(1., 0., 0., 0.5);
+        col *= mix(vec3(1.), max(0.2, t.x) * mix(vec3(1.), mix(${a}, ${b}, t.w), 0.45), on); gRel += vec2(t.y, -t.z) * 1.5 * on; col *= 1. + (nHash(id + s * 31.) - 0.5) * 0.30 * (1. - smoothstep(0.05, 0.22, w));
+        vec2 lp = floor(P / vec2(2.6, 1.8)); float l = nHash(lp + s * 17.); col *= 1. + ((l > 0.86 ? 0.20 : l < 0.12 ? -0.20 : 0.) + (nHash(vec2(floor(P.y / 0.355), s * 9.)) - 0.5) * 0.10) * mid; col *= 0.74 + 0.52 * big; col *= 1. - 0.20 * smoothstep(0.5, 0.85, nVal(vec2(P.x * 1.9, P.y * 0.16 + s * 5.))) * mid;
+        col = mix(col, vec3(0.085, 0.092, 0.050), smoothstep(0.60, 0.80, nFbm(P * 0.6 + s * 60.)) * 0.55 * (0.6 + 0.4 * t.x)); return col; }`)(texOf('dachowka-stara')) : '';
 
 // Jeden materiał na wszystkie budynki. Okna i materiały powstają w shaderze z atrybutów wierzchołków:
 // aWall: x numer przęsła, y numer kondygnacji, z styl (0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka, −2 świeci), w ziarno budynku.
@@ -153,7 +171,7 @@ const COMMON = `
 
     // --- otwór okienny ---
     float W = 1.16, S = 0.24, H = 0.80, rec = 0.24, top = step(floors - 1.5, cell.y);
-    if (era < 1.5) { H -= 0.07 * top; }
+    if (era < 1.5) { ${zamek ? 'S = 0.19; H = 0.82 - 0.10 * top; if (M.x > 3.3) { W = 1.7; S = 0.22; H -= 0.06; }' : 'H -= 0.07 * top;'} }
     else if (era < 2.5) { W = 1.44; S = 0.25; H = 0.77; rec = 0.26; }
     else if (era < 3.5) { W = M.x * mix(0.56, 0.74, step(0.4, look)); S = 0.29; H = 0.80; rec = 0.09; }
     else if (era < 4.5) { W = M.x * mix(0.46, 0.66, step(0.4, colr)); S = colr > 0.62 ? 0.05 : 0.28; H = 0.82; rec = 0.16; }
@@ -240,7 +258,7 @@ const COMMON = `
         if (ground) { // boniowany parter
           vec2 q = vec2(mt.x / 1.15, (y - 0.5) / 0.40); q.x += 0.5 * mod(floor(q.y), 2.); vec2 g = fract(q); float on = step(0.5, y) * fine;
           wall *= 1. - 0.42 * on * max(1. - smoothstep(0.03, 0.09, g.y), (1. - smoothstep(0.010, 0.026, g.x))) + 0.14 * on * band(g.y, 0.90, 0.99, 0.02);
-        } else if (!none && look > 0.28) {
+        } else if (!none && look > ${zamek ? '-1.' : '0.28'}) {
           float m = mid * smoothstep(0.02, 0.0, win), rich = step(0.60, look), first = step(abs(cell.y - 1.), 0.1);
           float frame = rect(p, c, a + 0.17, dm); wall = mix(wall, light, frame * m); shade = max(shade, relief(p, c, a + 0.17, 0.05, soft) * (1. - frame)); wall *= 1. - 0.25 * m * fine * (frame - rect(p, c, a + 0.14, dm));
           float cy = y1 + 0.30; dusk = eaves(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), 0.26); shade = max(shade, relief(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), 0.20, soft) * (1. - rect(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), dm))); wall = mix(wall, light * 1.03, rect(p, vec2(0., cy), vec2(a.x + 0.30, 0.075), dm) * m); wall *= 1. - 0.34 * m * rect(p, vec2(0., cy - 0.13), vec2(a.x + 0.24, 0.05), dm) * 0.6; // nadproże z cieniem
@@ -250,6 +268,7 @@ const COMMON = `
           }
           if (rich > 0.5) { float pn = rect(p, vec2(0., y0 * 0.5), vec2(a.x, y0 * 0.24), dm) * step(cell.y, 2.5) * m; wall *= 1. + 0.10 * pn; wall *= 1. - 0.22 * fine * (pn - rect(p, vec2(0., y0 * 0.5), vec2(a.x - 0.05, y0 * 0.24 - 0.05), dm) * step(cell.y, 2.5) * m); }
         }
+        ${DEKOR}
         if (look > 0.45 && fin < 4.5 && cell.y < floors - 0.5) wall *= 1. - 0.20 * mid * smoothstep(0.35, 0.8, streak) * exp(-(p.y < 0.10 ? 0.10 - p.y : 0.10 + M.y - p.y) / 0.5);
         if (look > 0.45 && fin < 4.5 && cell.y < floors - 0.5) { dusk = max(dusk, max(eaves(p, vec2(0., 0.15 + M.y), vec2(50., 0.05), 0.20) * step(cell.y, floors - 2.5), ground ? 0. : eaves(p, vec2(0., 0.15), vec2(50., 0.05), 0.20))); shade = max(shade, max(relief(p, vec2(0., 0.15 + M.y), vec2(50., 0.05), 0.12, soft) * step(cell.y, floors - 2.5), ground ? 0. : relief(p, vec2(0., 0.15), vec2(50., 0.05), 0.12, soft) * (1. - band(p.y, 0.10, 0.20, dm.y)))); }
         if (!ground && look > 0.45 && fin < 4.5 && cell.y < floors - 0.5) wall *= 1. + mid * (0.12 * band(p.y, 0.10, 0.20, dm.y) - 0.22 * band(p.y, 0.02, 0.09, dm.y)); // gzyms kordonowy
@@ -371,6 +390,7 @@ const COMMON = `
     float m = floor(vFace.x - ${SURFACE}. + 0.5), s = vKind.y, cs = cos(vFace.y), sn = sin(vFace.y); vec2 P = vec2(vWPos.x * cs + vWPos.z * sn, -vWPos.x * sn + vWPos.z * cs);
     if (vWNor.y < 0.5) { vec2 mt = vec2(dot(vWPos.xz, vec2(-vWNor.z, vWNor.x)), vWPos.y); float w = max(fwidth(mt.x), fwidth(mt.y));
       if (m > 8.5 && m < 9.5) return bricks(col, mt, w, s);
+      if (m > 12.5) { ${skin('tynk-drobny', 1.5, 1, 1.6)} vec2 at = mt + s * 37.; texSkin(col, at, w); float zac = nVal(vec2(mt.x * 1.7, mt.y * 0.12 + s * 40.)); return col * (0.76 + 0.40 * nFbm(mt * 0.42 + s * 91.)) * (1. - 0.16 * smoothstep(0.45, 0.85, zac)); } // tynk: szczyty i lukarny
       if (m > 11.5) { // granit: ciosy 1,2 × 0,6 m, przy ziemi ciemniejsze od wilgoci
         float row = floor(mt.y / 0.6 + 0.02), k = mt.x / 1.2 + 0.5 * mod(row, 2.), near = 1. - smoothstep(0.012, 0.05, w); vec2 id = vec2(floor(k), row); texBlock(col, ${TEX.granit}, mt, id, w, 1.2, 1.4);
         col *= 1. + (nHash(id + 4.) - 0.5) * 0.16 * (1. - smoothstep(0.2, 0.9, w)); col *= 1. - 0.42 * near * (1. - smoothstep(0.005, 0.005 + w, min(abs(fract(k + 0.5) - 0.5) * 1.2, abs(fract(mt.y / 0.6 + 0.52) - 0.5) * 0.6))); return col * (0.84 + 0.32 * nFbm(mt * vec2(0.5, 1.1))); }
@@ -398,6 +418,7 @@ const COMMON = `
       if (m < 2.5) col = mix(col, col * vec3(1.05, 0.72, 0.52), smoothstep(0.60, 0.82, big) * 0.55); else col = mix(col, vec3(0.17, 0.13, 0.10), smoothstep(0.62, 0.80, big) * 0.6);
       col *= 0.90 + 0.2 * nVal(P * vec2(0.9, 0.14));
     } else if (m < 4.5) { // dachówka
+      ${zamek ? DACHOWKA : ''}
       vec2 k = P / vec2(0.24, 0.34), g = fract(k); col *= 1. + (nHash(floor(k)) - 0.5) * 0.34 * fine; col *= 1. - 0.42 * fine * smoothstep(0.80, 1., g.y); col *= 1. + 0.22 * fine * (sin(g.x * 6.2832) * 0.5); col *= 0.82 + 0.36 * big;
       col = mix(col, vec3(0.10, 0.10, 0.07), smoothstep(0.62, 0.8, nFbm(P * 0.5 + 9.)) * 0.45);
     } else if (m < 5.5) { // żwir z chodnikiem z płyt

@@ -3,6 +3,7 @@ import earcut from 'earcut';
 import { MeshBuilder, polygon } from './geometry.js';
 import { moulding, pitchedRoof } from './details.js';
 import { detailRoof } from './roofs.js';
+import { dachKamienicy } from './dachy.js';
 import { unpack } from '../data/load.js';
 import { centroid, inPolygon, bounds, signedArea } from '../geo/polygon.js';
 import { ERA, ROOF } from '../data/facades.js';
@@ -65,7 +66,7 @@ function addSolid(mb, b, tile) {
   const finish = b.c !== undefined ? (b.s === 2 ? 3 : 4) : !E ? 0 : b.s === 2 ? (era === ERA.MDM ? 2 : 3) : era === ERA.TENEMENT && rnd(seed, 1) > 0.88 && !/^(Aleje Jer|Marsz|Świętok)/.test(b.ad ?? '') ? 1 : era === ERA.MDM && rnd(seed, 1) > 0.45 ? 2 : 0;
   const col = calm(b.c !== undefined ? new THREE.Color(b.c) : new THREE.Color(!E ? pal[Math.floor(seed * pal.length)] : finish === 1 ? pick(BRICK, rnd(seed, 2)) : pick(E.walls, rnd(seed, 2))));
   const y0 = b.y0 / 100, y1 = b.y1 / 100, top = y1 - (b.rh || 0) / 100;
-  const rings = b.r.map(unpack), style = b.k ? -1 : b.s, S = Math.max(0, style), size = E ? E.bay : BAY[S];
+  const rings = b.r.map(unpack), style = b.k ? -1 : b.s, S = Math.max(0, style), size = b.x?.bw ?? (E ? E.bay : BAY[S]);
   const roof = roofFinish(b, osm && !hand && !b.k && !b.loft, era, seed, rings, col), roofCol = roof.col;
   const floors = Math.max(1, era && b.fl ? b.fl : Math.round((top - y0) / (E ? E.floor : FLOOR[S]))), fh = (top - y0) / floors, fv = (y) => ((y - y0) / Math.max(0.1, top - y0)) * floors;
   const colY = b.x?.cy !== undefined ? calm(new THREE.Color(b.x.cy)) : col, colB = b.x?.cb !== undefined ? calm(new THREE.Color(b.x.cb)) : colY; // podwórko i ściana ślepa bywają innego koloru niż front
@@ -143,6 +144,7 @@ function addSolid(mb, b, tile) {
   }
   mb.face = b.gr === undefined ? roof.face : [SURFACE + (b.gk ?? M_GRANITE), b.gr / 1000, 0, 0];
   if (b.loft) polygon(mb, earcut, [unpack(b.loft.at(-1)[1])], y1, roofCol, flat);
+  else if (b.rp) dachKamienicy(mb, rings[0], top, b.rp, { dach: roofCol, sciana: col, seed: hash(b.id), rynek: !!b.rp.rynek });
   else if (b.rs === 'g' || b.rs === 'h') pitchedRoof(mb, rings[0], top, y1 - top, b.rs, roofCol, col, flat);
   else if (b.rs) cap(mb, rings[0], top, y1, b.rs, roofCol, flat); else polygon(mb, earcut, attic?.rings ?? rings, y1, roofCol, flat);
   // Część kamienic ma nad ostatnim piętrem niski dach blaszany albo ceramiczny zamiast płaskiego.
