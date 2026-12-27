@@ -279,7 +279,7 @@ const PATTERN = {
 
 // Połysk: [odbicie nieba pod małym kątem, siła odblasku słońca i lamp, wykładnik, ziarno]. Szorstki asfalt lśni dopiero pod niskie słońce,
 // a wytarta główka szyny (kGloss) jest prawie lustrem.
-const GLOSS = { asphalt: [0.13, 0.55, 22, 0.10, 0.32], gutter: [0.10, 0.4, 20, 0.10], slab: [0.12, 0.45, 20, 0.08], walk: [0.13, 0.47, 21, 0.08], sett: [0.16, 0.6, 24, 0.09], base: [0.14, 0.5, 22, 0.08], stone: [0.12, 0.4, 22, 0.08], track: [0.10, 0.35, 20, 0.10, 0.25], paint: [0.14, 0.6, 26, 0.05, 0.32], iron: [0.40, 1.4, 40, 0.10], rail: [0.75, 5, 160, 0.03, 0.5], water: [0.95, 9, 300, 0.05] };
+const GLOSS = { asphalt: [0.13, 0.55, 22, 0.10, 0.32], gutter: [0.10, 0.4, 20, 0.10], slab: [0.15, 0.56, 23, 0.07, 0.21], walk: [0.163, 0.59, 24, 0.07, 0.21], sett: [0.20, 0.75, 27, 0.08, 0.21], base: [0.175, 0.625, 25, 0.07, 0.21], stone: [0.12, 0.4, 22, 0.08], track: [0.10, 0.35, 20, 0.10, 0.25], paint: [0.14, 0.6, 26, 0.05, 0.32], iron: [0.40, 1.4, 40, 0.10], rail: [0.75, 5, 160, 0.03, 0.5], water: [0.95, 9, 300, 0.05] };
 // Wysokie słońce nie daje na szorstkiej nawierzchni widocznego odblasku, więc wtedy zostaje samo odbicie nieba (reszta kosztowałaby pół milisekundy).
 const gloss = ([sky, sun, power, grain, wet = 0.16]) => `
   { vec3 V = normalize(cameraPosition - kwP), N = kwN; float g = kGloss, nv = clamp(dot(V, kwN), 0., 1.), q = 1. - nv, F = 0.03 + 0.97 * q * q * q * q * q; bool low = ${power > 100 ? 'true' : 'kwSunDir.y < 0.5 && kwSunDir.w < 0.5'}, lamp = kwSunDir.w > 0. && kwLampLight.r > 0.05;
