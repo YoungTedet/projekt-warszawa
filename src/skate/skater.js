@@ -429,7 +429,7 @@ export class Skater {
       this.lockN = 2; const wide = this.grindT > 0 ? TUNE.grindReach : 0, q = findLock(this, this.around(), H, { gravity: G, fresh: this.airT < 0.1, wide, skip: (e) => this.just(e), open: (e, k) => { const y = e.y + ((e.y2 ?? e.y) - e.y) * k; return this.world.floor(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, Math.max(this.y, y), 0.05) < y + 0.1; } }); // krawędź pod podłogą, po której jedzie deska, się nie liczy
       this.near = q?.near ?? null; if (q?.lock) { const k = (this.lock = q.lock); this.vy = Math.max(this.vy, k.vy); k.tip = k.short > TUNE.tip && this.ground(k.land[0], k.land[1], k.e.y + 0.3, 0.05) < k.e.y - 0.08; } // tip: środek deski kończy lot obok przeszkody, a nie na jej wierzchu
     }
-    const q = this.lock; if (!q) return; q.aim = q.tip && !this.lateF && !this.lateB && Math.abs(nearest(this.body, PI)) > 30 * DEG ? Math.sign(q.end) * Math.min(0.33, q.short) : 0; const along = (this.fwd()[0] * q.ux + this.fwd()[1] * q.uz) * this.v, T = fallTime(this.y, this.vy - q.grade * along, this.lineY(q), G); if (T === null) return;
+    const q = this.lock; if (!q) return; q.aim = q.tip && !this.lateF && !this.lateB && Math.abs(nearest(this.body, PI)) > 30 * DEG ? Math.sign(q.end) * Math.min(0.33, q.short) : q.e.wall && Math.abs(nearest(this.body, PI)) > 30 * DEG ? q.e.wall * GRINDS.noseslide.off : 0; const along = (this.fwd()[0] * q.ux + this.fwd()[1] * q.uz) * this.v, T = fallTime(this.y, this.vy - q.grade * along, this.lineY(q), G); if (T === null) return;
     const b = bend(this, q, T, H.pull, dt); this.v = b.v; this.face(b.dir);
   }
   // Wysokość krawędzi obok deski; za końcami liczona dalej po prostej.
@@ -451,7 +451,7 @@ export class Skater {
   }
   // Rodzaj wynika z ustawienia deski względem krawędzi: do 45° wzdłuż, powyżej w poprzek. Resztę kąta postać domyka już w ślizgu.
   startGrind(best) {
-    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI)), kind = best.e.wall || acute < (this.lateF || this.lateB ? TUNE.aim : 45 * DEG) ? '5050' : 'slide';
+    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI)), kind = acute < (this.lateF || this.lateB ? TUNE.aim : 45 * DEG) ? '5050' : 'slide';
     // Strona: czy przeszkoda była po stronie klatki piersiowej przy najeździe.
     const [ox, oz] = this.from, cx = best.e.ax + best.ux * best.t - ox, cz = best.e.az + best.uz * best.t - oz, right = Math.sign(cx * Math.cos(edgeYaw) - cz * Math.sin(edgeYaw)) || 1;
     const front = right > 0 !== this.switched, half = kind === '5050' ? Math.round(rel / PI) : 0, air = this.airTrick(half); if (half || this.flips.length) this.record(air, this.quality);
@@ -473,8 +473,9 @@ export class Skater {
   }
   // Nazwa, trudność i punkty dla obecnego ustawienia: end = 'nose' | 'tail' | null (obie osie albo środek deski).
   setGrind(end, first = false, quiet = false) {
-    const g = this.grind, yaw = this.dir + g.bodyTo, [nx, nz] = this.fwd(yaw), noseOver = (nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * g.right > 0; // noseOver: czy nad przeszkodą jest koniec prowadzący (w switchu i goofy tak samo)
-    const id = g.kind === '5050' ? (end === 'nose' ? 'nosegrind' : end === 'tail' ? '50' : '5050') : end === 'nose' ? 'noseslide' : end === 'tail' ? 'tailslide' : noseOver ? 'boardslide' : 'lipslide', G = GRINDS[id], known = g.seen?.includes(id), across = !!G.off && (end === 'nose') !== noseOver && this.beyond(g, (g.right || 1) * G.off); // across: na krawędzi ma leżeć koniec od strony najazdu, więc środek deski jedzie nad przeszkodą
+    // Poręcz przy ścianie: w poprzek mieści się tylko koniec deski, a jej środek jedzie po wolnej stronie. Który to koniec, wynika z obrotu.
+    const g = this.grind, wall = g.kind === 'slide' ? (g.e.wall ?? 0) * g.sgn : 0; if (wall) end = -Math.sin(g.bodyTo) * wall > 0 ? 'nose' : 'tail'; const yaw = this.dir + g.bodyTo, [nx, nz] = this.fwd(yaw), noseOver = (nx * Math.cos(this.dir) - nz * Math.sin(this.dir)) * g.right > 0; // noseOver: czy nad przeszkodą jest koniec prowadzący (w switchu i goofy tak samo)
+    const id = g.kind === '5050' ? (end === 'nose' ? 'nosegrind' : end === 'tail' ? '50' : '5050') : end === 'nose' ? 'noseslide' : end === 'tail' ? 'tailslide' : noseOver ? 'boardslide' : 'lipslide', G = GRINDS[id], known = g.seen?.includes(id), across = wall ? wall !== (g.right || 1) : !!G.off && (end === 'nose') !== noseOver && this.beyond(g, (g.right || 1) * G.off); // across: na krawędzi ma leżeć koniec od strony najazdu, więc środek deski jedzie nad przeszkodą
     const slap = first && g.slappy, name = `${g.front ? 'Frontside' : 'Backside'} ${slap ? 'slappy ' : ''}${G.name}`; if (slap) this.ids.push('slappy'); Object.assign(g, { id, end, name, over: noseOver !== this.switched ? 1 : -1, hard: G.hard, across, sideTo: (across ? 1 : -1) * (g.right || 1) * (G.off ?? 0), wait: TUNE.swap, seen: [...(g.seen ?? []), id] });
     if (known || quiet) return; // powrót do wcześniejszego ustawienia nie daje nowych punktów
     g.k = this.fresh([id]); this.points += G.points * g.k * (first ? 1 : 0.6); this.line.push(first ? name : G.name); this.ids.push(id); if (!first) this.balV += (this.rand() < 0.5 ? -1 : 1) * 0.5 * this.help.bal; // zmiana ustawienia wytrąca z równowagi
@@ -486,7 +487,7 @@ export class Skater {
     const g = this.grind; g.wait -= dt; let end = g.end, turn = 0;
     if (inp.gest) { const w = inp.fresh === false ? null : inp.soft ?? (inp.want === 'nose' || (g.kind === 'slide' && inp.wantT > 0.5) ? inp.want : null); if (w) end = w === 'nose' ? 'nose' : 'tail'; this.turnT = inp.turn ? this.turnT + dt : 0; if (this.turnT > TUNE.turnHold && !g.turned90) { turn = inp.turn; g.turned90 = true; } if (!inp.turn) g.turned90 = false; }
     else { const now = (inp.fwd ? 1 : 0) + (inp.back ? 2 : 0), hit = now & ~this.grindKey; this.grindKey = now; if (hit & 1) end = end === 'nose' ? null : 'nose'; else if (hit & 2) end = end === 'tail' ? null : 'tail'; if (inp.grind && g.time > 0.25) turn = this.bal > 0 ? -1 : 1; }
-    if (g.wait > 0) return; if (g.e.wall) turn = 0; /* przy ścianie deska nie mieści się w poprzek */ if (turn) { this.charging = false; if (g.kind === '5050') { g.kind = 'slide'; g.bodyTo = (-turn * PI) / 2; } else { g.kind = '5050'; g.bodyTo = 0; } this.setGrind(null); } else if (end !== g.end) this.setGrind(end);
+    if (g.wait > 0) return; const wall = (g.e.wall ?? 0) * g.sgn; if (wall && g.kind === 'slide') end = g.end; /* przy ścianie zamiana nosa na ogon wymagałaby obrotu przez mur */ else if (wall && turn && !inp.gest) turn = g.end === 'tail' ? -wall : wall; /* bez gałki: po 5-0 tailslide, poza tym noseslide */ if (turn) { this.charging = false; if (g.kind === '5050') { g.kind = 'slide'; g.bodyTo = (-turn * PI) / 2; } else { g.kind = '5050'; g.bodyTo = 0; } this.setGrind(null); } else if (end !== g.end) this.setGrind(end);
   }
   stepGrind(inp, dt) {
     const g = this.grind, px = this.x, pz = this.z, lean = Math.abs(inp.side) > 0.3 ? Math.sign(inp.side) : 0; g.heldT = lean && lean === g.held ? g.heldT + dt : 0; g.held = lean; this.steerGrind(inp, dt); // heldT: jak długo gracz trzyma ten sam kierunek
@@ -526,7 +527,7 @@ export class Skater {
     const g = this.grind, best = this.link(g.t > g.L); if (!best) return false;
     const yaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), turn = wrap(yaw - this.dir);
     Object.assign(g, best, { rail: best.e.rail });
-    this.dir = yaw; this.balV += turn * 0.9; // zakręt wytrąca z równowagi
+    this.dir = yaw; if (g.e.wall && g.kind === 'slide') this.setGrind(g.end, false, true); this.balV += turn * 0.9; // zakręt wytrąca z równowagi
     g.turned = (g.turned ?? 0) + Math.abs(turn); if (g.turned > 45 * DEG && !g.curve) { g.curve = true; this.line.push('po łuku'); this.ids.push('curve'); this.points += 250 * g.k; this.emit('grind', { name: `${g.name} po łuku` }); }
     return true;
   }
@@ -539,8 +540,8 @@ export class Skater {
     // want: kierunek przytrzymany świadomie; krótka kontra balansu ani nie skręca zeskoku, ani nie obraca deski.
     const g = this.grind, want = g.heldT > TUNE.exitHold ? g.held : 0, body = this.body, mid = g.t > 0.05 && g.t < g.L - 0.05, rx = Math.cos(this.dir), rz = -Math.sin(this.dir);
     // Zejście w połowie krawędzi: lekko w bok, tam gdzie jest niżej, a przy poręczy na stronę, z której był najazd. Gałka w bok zmienia stronę.
-    const free = [-1, 1].filter((k) => this.world.floor(g.e.ax + g.ux * g.t + rx * k * 0.45, g.e.az + g.uz * g.t + rz * k * 0.45, this.y) < this.y - 0.12), s = want && free.length !== 1 ? want : free.length === 1 ? free[0] : -g.right;
-    if (mid) { this.dir -= s * Math.min(0.3, Math.max(0.11, 0.6 / Math.max(1, this.v))); this.x += rx * s * 0.12; this.z += rz * s * 0.12; } else this.dir -= want ? want * 0.12 : g.across ? this.aside() : 0;
+    const free = [-1, 1].filter((k) => this.world.floor(g.e.ax + g.ux * g.t + rx * k * 0.45, g.e.az + g.uz * g.t + rz * k * 0.45, this.y) < this.y - 0.12), wall = (g.e.wall ?? 0) * g.sgn, s = wall ? -wall : want && free.length !== 1 ? want : free.length === 1 ? free[0] : -g.right; // przy ścianie zawsze od muru, także na końcu poręczy
+    if (mid || wall) { this.dir -= s * Math.min(0.3, Math.max(0.11, 0.6 / Math.max(1, this.v))); this.x += rx * s * 0.12; this.z += rz * s * 0.12; } else this.dir -= want ? want * 0.12 : g.across ? this.aside() : 0;
     const q = this.quality;
     this.startAir(); this.quality = q; this.body = body; this.exitSlide = g.kind === 'slide'; this.regrind = 0.12; this.left = { e: g.e, L: g.L, ux: g.ux, uz: g.uz };
     // Zejście z boardslide'a: domyślnie do jazdy przodem; kierunek przytrzymany (TUNE.exitHold) zgodnie z obrotem kończy tyłem (switch), a krótka kontra balansu nie.
