@@ -32,3 +32,10 @@ Opis z filmów skaterskich oglądanych klatka po klatce; nic nie zostało odryso
 - Z filmów: długi murek z blatem przy trawniku, obok okrągła ławka wokół drzewa, ławki z oparciem i kosze; głaz-ława z płasko ściętym wierzchem na trawniku; chropowaty głaz i okrągły betonowy klocek przy narożu; granitowy murek z cofniętą barierką; ława ze skośną krawędzią.
 - Domysł: dokładne miejsca wszystkich pięciu, dobrane do trawników, alejek i drzew z OSM; kamienne płyty na trawie przy murku i głazie-ławie (dla rozbiegu i zeskoku); kształty kamieni. Przy granitowym murku nie ma pochylni, bo nie wiadomo, przy której stał.
 - Pochylnia, stopnie i poręcz przy Teatrze Dramatycznym (27.12.2026): kształt i wymiary na oko z filmów deskorolkowych; położenie między małymi portykami wschodniej ściany jest domysłem, dobranym do wolnego miejsca. Spadek 5° i długość 6 m wynikają z czoła 0,52 m. Trójramienna latarnia i jej miejsce są przybliżone, gabloty teatru nie dodano.
+## Zachodnia strona do jazdy na desce (27.12.2026)
+Źródło: filmy „King of the Spot 2025” (FzKU1BFNClw, uyAZHZePs2k) i rolki, tylko oglądane; nic nie pobrano ani nie odrysowano. Wymiary są na oko, a miejsca dobrane do istniejących wejść, więc to domysł. Opis w `src/landmarks/palac-zachod.js`, osie u (południe) i v (zachód) jak w `palac-kultury.js`.
+- Szerokie tarasy przed portykiem u = 70: 6 stopni po 14 cm, metr głębokości, 12 m szerokości, ściany z betonu 2 m. Stopnie nie mają znacznika `stairs`, bo kończyłby się glebą na każdym z nich.
+- Kamienny hubba przed portykiem u = 114: 5 podstopnic po 20 cm, z obu stron skos 0,6 m szer. i 2,8 m dł.; kolumny mają ciemne okrągłe bazy.
+- Skarpa przy portyku północno-zachodnim: podest 1,2 m przedłużony o 4 m, zeskok na płyty. Stojaki rowerowe z OSM przesunięte o 8 m za chodnik.
+- Niska platforma 0,4 m (16 × 3,3 m) i taras 0,7 m z balustradą i ślimacznicą pod ścianami pawilonów.
+- Taras ze ścianą i siedzącym posągiem stoi już przy portyku głównym (cokoły 2,2 m, murki 1,6 m), dlatego drugiego nie dodano.

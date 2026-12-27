@@ -58,6 +58,7 @@
     "test:sciolka": "node scripts/sciolka-test.mjs",
     "test:walk": "node scripts/walk-test.mjs",
     "test:skate": "node scripts/gesture-test.mjs && node scripts/grind-test.mjs && node scripts/kerb-test.mjs && node scripts/porecze-test.mjs && node scripts/ride-test.mjs && node scripts/skate-test.mjs",
+    "test:palac": "node scripts/palac-zachod-test.mjs",
     "test:spoty": "node scripts/spoty-test.mjs",
     "test:palac-plac": "node scripts/palac-plac-test.mjs",
     "test:teatr": "node scripts/palac-teatr-test.mjs",
