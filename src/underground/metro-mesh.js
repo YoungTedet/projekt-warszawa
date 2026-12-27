@@ -4,6 +4,7 @@ import earcut from 'earcut';
 import { CENTRUM_FRAME } from './metro-frame.js';
 import { NOISE } from '../world/noise.js';
 import { TEX, TEX_GLSL, texUniforms } from '../world/textures.js';
+import { worldUniforms } from '../world/shared.js';
 
 // Rodzaje powierzchni (trzecia liczba aTile); czwarta to parametr wzoru.
 export const K = { plain: 0, granite: 1, tile: 2, stripes: 3, grid: 4, navy: 5, concrete: 6, steel: 7, glow: 8, dots: 9, ribs: 10, bed: 11, panel: 12, plaster: 13 };
@@ -77,12 +78,12 @@ export class Mesh3 {
 
 // Wzory: każdy zanika z odległością do średniej barwy, żeby nie migotał.
 const GLSL = /* glsl */`
-varying vec4 vTile; varying vec3 vAt; uniform vec4 uAxis;
+varying vec4 vTile; varying vec3 vAt; uniform vec4 uAxis; uniform float uGlass;
 float mHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float mNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mHash(i), mHash(i + vec2(1, 0)), f.x), mix(mHash(i + vec2(0, 1)), mHash(i + vec2(1, 1)), f.x), f.y); }
 float mLine(float x, float h) { float w = max(fwidth(x), 1e-4), d = abs(fract(x + .5) - .5); return w > .6 ? 2. * h : clamp((h - d) / w + .5, 0., 1.) * min(1., 2. * h / w + .35); }
 float mFade(vec2 p) { vec2 w = fwidth(p); return 1. - smoothstep(.3, .9, max(w.x, w.y)); }
-vec3 mGlow = vec3(0.); float mGloss = 0.; vec2 mTilt = vec2(0.);
+vec3 mGlow = vec3(0.); float mGloss = 0., mGlaze = 0.; vec2 mTilt = vec2(0.);
 vec3 mPaint(vec3 c) {
   int k = int(vTile.z + .5); vec2 p = vTile.xy, dx = dFdx(p), dy = dFdy(p); float a = vTile.w, tk = texOn(), px = max(length(dx), length(dy));
   if (k == 1) { // granit lastryko: ciemne i jasne ziarna, płyty 60 x 60; a = siła ziarna (0 = pełna)
@@ -93,18 +94,18 @@ vec3 mPaint(vec3 c) {
     vec2 id = floor(p / .6), e = abs(fract(p / .6) - .5); float s = 1. - smoothstep(.10, .5, px), wear = mNoise(p * .38 + 5.), spot = mNoise(p * 2.3 + 11.) * mNoise(p * .9);
     if (tk > 0.) { vec4 t = texUnpack(textureGrad(tMat, vec3(p / 4.8, float(${TEX.lastryko})), dx / 4.8, dy / 4.8)); float q2 = tk * (a > 0. ? .5 + .5 * a : 1.); c *= mix(1., max(t.x, .55 + .45 * t.x), .75 * q2); mTilt = t.yz * .10 * q2 * s; wear = mix(wear, 1.25 - t.w, .5 * q2); }
     c *= mix(1., .90 + .20 * mHash(id + 3.), s); c *= 1. - .20 * smoothstep(.40, .5, max(e.x, e.y)) * s * (1. - .6 * wear); c *= .88 + .22 * wear; c = mix(c, c * vec3(.62, .58, .53), .45 * smoothstep(.40, .68, spot));
-    mTilt += (vec2(mHash(id + 9.), mHash(id + 21.)) - .5) * .010; mGloss = .55 * (.55 + .45 * wear) * (1. - .7 * smoothstep(.34, .62, spot));
+    mTilt += (vec2(mHash(id + 9.), mHash(id + 21.)) - .5) * .010; mGloss = .55 * (.55 + .45 * wear) * (1. - .7 * smoothstep(.34, .62, spot)); mGlaze = .75;
   } else if (k == 2) { // kafle z ciemną fugą; a = bok kafla
     // Szkliwiony kafel: każdy minimalnie inaczej pochylony i o innym tonie, wypukły przy brzegu; fuga matowa i ciemniejsza, brudniejsza przy podłodze.
     vec2 q = p / a, id = floor(q), e = fract(q) - .5; float f = mFade(q), g = max(mLine(q.x, .012), mLine(q.y, .012)), h1 = mHash(id), h2 = mHash(id + 31.);
     c *= 1. + ((h1 - .5) * .16 + (h2 > .94 ? -.10 : 0.)) * f + (mNoise(p * 34.) - .5) * .06 * mFade(p * 34.); c *= .93 + .14 * mNoise(p * .5 + 4.);
     if (tk > 0.) c *= mix(1., texWide(${TEX.beton}, p * .7, dx * .7, dy * .7).x, .16 * tk);
-    c = mix(c, vec3(.13, .095, .07) * (.8 + .4 * mNoise(p * 3.)), g * .85); mTilt = ((vec2(h1, h2) - .5) * .05 + e * smoothstep(.36, .5, max(abs(e.x), abs(e.y))) * .35) * f; mGloss = .62 * (1. - .9 * g);
+    c = mix(c, vec3(.13, .095, .07) * (.8 + .4 * mNoise(p * 3.)), g * .85); mTilt = ((vec2(h1, h2) - .5) * .05 + e * smoothstep(.36, .5, max(abs(e.x), abs(e.y))) * .35) * f; mGloss = .62 * (1. - .9 * g); mGlaze = 1.;
   } else if (k == 3) { // słup: pionowe pasy z kafli o dwóch barwach; a = 0 piaskowe, 1 ceglane, 2 żółtobrązowe
     vec2 q = p / vec2(.2, .3); float s = smoothstep(.3, .7, abs(fract(q.x * .5) - .5) * 2.);
     float m = mod(floor(q.x), 2.); vec3 d = a < .5 ? vec3(.30, .165, .075) : a < 1.5 ? vec3(.255, .098, .052) : vec3(.33, .135, .045);
     c = mix(mix(c, d, m), mix(c, d, .5), smoothstep(.4, 1.2, fwidth(q.x))); c *= 1. + (mHash(floor(q)) - .5) * .09 * mFade(q);
-    c = mix(c, vec3(.13, .08, .05), max(mLine(q.x, .012), mLine(q.y, .012)) * .8); mTilt = (vec2(mHash(floor(q)), mHash(floor(q) + 31.)) - .5) * .05 * mFade(q); mGloss = .5;
+    c = mix(c, vec3(.13, .08, .05), max(mLine(q.x, .012), mLine(q.y, .012)) * .8); mTilt = (vec2(mHash(floor(q)), mHash(floor(q) + 31.)) - .5) * .05 * mFade(q); mGloss = .5 * (1. - .9 * max(mLine(q.x, .012), mLine(q.y, .012))); mGlaze = 1.;
   } else if (k == 4) { // raster sufitowy: kratownica 12 cm głęboka na 10 cm, nad nią świetlówki co a metrów
     vec3 v = normalize(vAt - cameraPosition); vec2 d = vec2(dot(v.xz, uAxis.xy), dot(v.xz, uAxis.zw)) / max(v.y, .05);
     vec2 q = p / .16, e = d * .12 / .16, h = fract(q) + e; float f = mFade(q * 1.4);
@@ -126,7 +127,7 @@ vec3 mPaint(vec3 c) {
       c = mix(c, vec3(.16, .15, .135) * (.8 + .4 * mHash(vec2(floor(q), 3.))), sl * .85); c *= 1. - .35 * smoothstep(.55, .1, d) * (.6 + .8 * mNoise(p * vec2(.4, 3.))); c = mix(c, c * vec3(1.25, .82, .60), .5 * smoothstep(.22, .04, abs(d - .72)));
       c *= 1. - .45 * smoothstep(1.25, 1.75, d); }
     float n = mNoise(p * 2.) * .5 + mNoise(p * 11.) * .5; c *= .6 + n * .8; if (tk > 0.) c *= mix(1., texWide(${TEX.tluczen}, p, dx, dy).x, tk); }
-  else if (k == 12) { c *= 1. - .35 * max(mLine(p.x / a, .004), 0.) ; c *= .96 + .08 * mNoise(p * .8); }
+  else if (k == 12) { c *= 1. - .35 * max(mLine(p.x / a, .004), 0.) ; c *= .96 + .08 * mNoise(p * .8); if (uGlass > .5 && a < 1.4) { mGloss = .4 * (1. - .9 * mLine(p.x / a, .006)); mGlaze = .8; } }
   else if (k == 13) { // gładki tynk sufitowy: duże plamy tonu, zatarte pasma łączeń co ok. 3 m, kurz i delikatne ziarno
     float big = mNoise(p * .22 + 7.), mid = mNoise(p * .9 + 3.), near = 1. - smoothstep(.02, .10, px), bend = (mNoise(p * .6) - .5) * .10;
     c *= .88 + .16 * big + .06 * mid; c *= 1. - .05 * near * smoothstep(.10, .0, abs(fract(p.x / 3.1 + bend) - .5) * 3.1) + .04 * near * smoothstep(.02, .0, abs(fract(p.x / 3.1 + bend) - .5) * 3.1);
@@ -137,12 +138,14 @@ vec3 mPaint(vec3 c) {
 export function stationMaterial(frame = CENTRUM_FRAME) { // kierunki wzorów są uniformem, więc wszystkie stacje dzielą jeden program
   const m = new THREE.MeshLambertMaterial({ vertexColors: true }), [a, b] = frame.along(60), [c, d] = frame.across(60);
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, texUniforms); sh.uniforms.uAxis = { value: new THREE.Vector4(a, b, c, d) };
+    Object.assign(sh.uniforms, texUniforms); sh.uniforms.uGlass = worldUniforms.uGlass; sh.uniforms.uAxis = { value: new THREE.Vector4(a, b, c, d) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aTile; varying vec4 vTile; varying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTile = aTile; vAt = (modelMatrix * vec4(position, 1.)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}\n${TEX_GLSL}\n${GLSL}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mPaint(diffuseColor.rgb);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mGlow;').replace('#include <opaque_fragment>', `if (mGloss > 0.) { vec3 V = normalize(cameraPosition - vAt), N0 = normalize(kwN), T1 = abs(N0.y) > .5 ? vec3(1., 0., 0.) : vec3(-N0.z, 0., N0.x), N1 = normalize(N0 + T1 * mTilt.x + cross(N0, T1) * mTilt.y);
   float nv = clamp(abs(dot(V, N1)), 0., 1.), F = mGloss * (.02 + .98 * pow(1. - nv, 5.)); vec3 R = reflect(-V, N1);
   outgoingLight = mix(outgoingLight, outgoingLight / max(diffuseColor.rgb, vec3(.06)) * .30, F * .8 * step(.05, dot(diffuseColor.rgb, vec3(1.))));
-  if (kwBelow(vAt)) outgoingLight += kwUCol.rgb * kwMirror(vAt, R, N0.y > .5 ? 3. : 1.6) * (.05 * mGloss + F) * 1.9; }
+  float px = length(fwidth(vAt)), near = 1. - smoothstep(.003, .014, px); // z daleka fuga i krawędź kafla są węższe niż piksel, więc połysk liczy się z gładkiej ściany i słabnie, inaczej iskrzy
+  if (kwBelow(vAt)) { if (mGlaze > 0. && uGlass > .5 && abs(N0.y) < .5) { vec2 w = kwGlaze(vAt, reflect(-V, normalize(mix(N0, N1, near)))); outgoingLight += kwUCol.rgb * mGlaze * (w.x * 5.5 + w.y * .7) * min(.13 * mGloss + F, .34) * (.55 + .45 * near); }
+  else outgoingLight += kwUCol.rgb * kwMirror(vAt, R, N0.y > .5 ? 3. : 1.6) * (.05 * mGloss + F) * 1.9; } }
 #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'metro'; m.name = 'metro'; return m;

@@ -34,6 +34,14 @@ float kwShaft(vec3 p, vec3 sun){ if (p.x < kwUBox.x) return 0.; float deep, k = 
 float kwLevel(vec4 s, vec3 p){ return p.x < kwUBox.x ? mix(s.y, s.x, smoothstep(-4.6, -4.1, p.y)) : p.z < kwUBox.y ? mix(mix(mix(s.w, s.z, smoothstep(-17.6, -17.1, p.y)), s.y, smoothstep(-12.6, -12.1, p.y)), s.x, smoothstep(-7.6, -7.1, p.y)) : mix(mix(mix(s.w, s.z, smoothstep(-11.5, -10.95, p.y)), s.y, smoothstep(-8., -7.4, p.y)), s.x, smoothstep(-4.7, -4.1, p.y)); } // kanał mapy dla poziomu, na którym leży punkt
 // Odbicie opraw: promień trafia w płaszczyznę sufitu h metrów wyżej. Bez rysowania sceny drugi raz.
 float kwMirror(vec3 p, vec3 r, float h){ if (r.y < 0.03) return 0.; float d = h / r.y; return kwLevel(textureLod(kwRefl, kwUv(p.xz + r.xz * min(d, 26.)), 0.), p) * smoothstep(26., 12., d); }
+// Poziom podłogi, na którym leży punkt; progi jak w kwLevel.
+float kwFloor(vec3 p){ float y = p.y; return p.x < kwUBox.x ? (y > -4.35 ? -4. : -9.4) : p.z < kwUBox.y ? (y > -7.35 ? -7. : y > -12.35 ? -12. : y > -17.35 ? -17. : -19.) : y > -4.4 ? -4. : y > -7.7 ? -7.2 : y > -11.2 ? -10.8 : -14.5; }
+// Odbicie opraw w pionowej, szkliwionej ścianie. Oprawa leży na różnych odległościach przed ścianą, więc jej obraz jest pionową smugą: waga maleje, gdy promień mija ją górą lub dołem. y: poświata otoczenia.
+vec2 kwGlaze(vec3 p, vec3 r){
+  vec2 d = r.xz / max(length(r.xz), 1e-3); float h = max(kwFloor(p) + 2.95 - p.y, .3), q = .7, sum = 0.;
+  for (int i = 0; i < 4; i++) { float e = h / sqrt(h * h + q * q) - r.y; sum += kwLevel(textureLod(kwRefl, kwUv(p.xz + d * q), 0.), p) * exp(-e * e * 9.); q *= 1.95; }
+  return vec2(smoothstep(.08, .73, sum), min(kwLevel(textureLod(kwLit4, kwUv(p.xz + d * 2.5), 0.), p) * 4., 1.));
+}
 vec3 kwDeep(vec3 p, vec3 n, vec3 sky){
   float deep, d = kwRim(p.xz + n.xz * 0.6, deep), h = max(-p.y, 0.3), o = d > 5.8 ? 1. : clamp((0.5 + 0.5 * d / sqrt(d * d + h * h * 0.6)) * smoothstep(-5.9, -3., d), 0., 1.) * smoothstep(deep - 2.5, deep - 0.4, p.y);
   o = mix(o, 1., smoothstep(-0.7, -0.06, p.y) * step(-0.3, d)); kwSky *= o;

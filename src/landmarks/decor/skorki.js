@@ -36,7 +36,9 @@ export function skinMaterial() {
       }
       float gGlassy, gLitUp, gIn, gRnd, gDet; vec2 gCell; vec3 gTilt, gRoom, gLamp;
       // Hol za szkłem: promień wzroku trafia w podłogę, sufit albo ścianę tylną; po drodze mija okrągłe słupy. q = (metry wzdłuż ściany, metry od ziemi).
-      vec3 hall(vec2 q, vec3 d, float H, vec3 wall, float seed, float px) {
+      // Linie światła na suficie holu; s: rozmycie. Ta sama funkcja daje ich odbicie w polerowanej posadzce i ścianie.
+      float hallLamp(vec2 a, float s2) { vec2 gf = abs(fract(a / vec2(3.6, 3.)) - 0.5); return (1. - smoothstep(0.045, 0.045 + s2, gf.y)) * (1. - smoothstep(0.36, 0.36 + s2, gf.x)) * (0.045 / (0.045 + s2 * 0.5) + 0.1); }
+      vec3 hall(vec2 q, vec3 d, float H, vec3 wall, float seed, float px, float shine) {
         float D = 7.5 + 3. * fract(seed * 7.1), tb = D / max(d.z, 0.02), ty = d.y > 0. ? (H - q.y) / max(d.y, 1e-3) : q.y / max(-d.y, 1e-3), t = min(tb, ty);
         vec3 p = vec3(q, 0.) + d * t; float soft = 0.02 + px * 1.5; vec3 c;
         if (tb < ty) { // ściana tylna: płyty, ciemniejsze wejścia do wind, jasna recepcja
@@ -45,10 +47,14 @@ export function skinMaterial() {
           float lift = band(f, 0.12, 0.42, 0.01) * step(p.y, 2.7) * step(h21(vec2(i, seed)), 0.6); c = mix(c, vec3(0.16, 0.15, 0.14) * (1. + 1.5 * band(fract(f * 10.), 0.1, 0.9, 0.05)), lift);
           float desk = band(f, 0.55, 0.88, 0.01) * step(0.5, h21(vec2(i, seed + 4.))); c = mix(c, vec3(0.85, 0.62, 0.38), desk * band(p.y, 0., 1.15, 0.03)); c += vec3(0.5, 0.36, 0.2) * desk * exp(-pow((p.y - 2.6) / 0.9, 2.)) * 0.6;
           c *= 0.42 + 0.5 * smoothstep(0., H, p.y);
+          if (shine > 1.5 && d.y > 0.02) { float z = D - d.z * (H - p.y) / d.y; if (z > 0.) c += vec3(1.7, 1.55, 1.3) * hallLamp(vec2(p.x + d.x * (H - p.y) / d.y + (h21(floor(p.xy / 1.6) + seed) - 0.5) * 0.25, z), 0.16) * (0.05 + 0.5 * pow(1. - d.z, 5.)) * (1. - lift) * (1. - desk); }
         } else if (d.y > 0.) { // sufit z liniami światła
-          vec2 g = vec2(p.x / 3.6, p.z / 3.); c = vec3(0.34, 0.335, 0.32); vec2 gf = abs(fract(g) - 0.5); float s2 = 0.03 + min(0.3, px * t * 0.8);
-          c += vec3(1.7, 1.55, 1.3) * (1. - smoothstep(0.045, 0.045 + s2, gf.y)) * (1. - smoothstep(0.36, 0.36 + s2, gf.x)) * (0.045 / (0.045 + s2 * 0.5) + 0.1);
-        } else { vec2 g = p.xz / 1.2; c = vec3(0.40, 0.38, 0.35) * (0.86 + 0.22 * h21(floor(g) + seed)); c += vec3(0.55, 0.5, 0.42) * exp(-pow((fract(p.x / 2.4) - 0.5) * 3., 2.)) * 0.22; c *= 0.75 + 0.6 * exp(-p.z * 0.5); }
+          c = vec3(0.34, 0.335, 0.32); float s2 = 0.03 + min(0.3, px * t * 0.8);
+          c += vec3(1.7, 1.55, 1.3) * hallLamp(p.xz, s2);
+        } else { vec2 g = p.xz / 1.2; c = vec3(0.40, 0.38, 0.35) * (0.86 + 0.22 * h21(floor(g) + seed)); c += vec3(0.55, 0.5, 0.42) * exp(-pow((fract(p.x / 2.4) - 0.5) * 3., 2.)) * 0.22; c *= 0.75 + 0.6 * exp(-p.z * 0.5);
+          if (shine > 1.5) { // polerowany kamień: promień odbija się od płyty w sufit albo w ścianę tylną (tam widać smugę opraw), każda płyta leży odrobinę inaczej
+            float tm = H / max(-d.y, 1e-3), F = 0.16 + 0.70 * pow(1. + d.y, 4.); vec2 e = p.xz + d.xz * tm + (vec2(h21(floor(g) + seed + 3.), h21(floor(g) + seed + 8.)) - 0.5) * 0.35; vec2 j = abs(fract(g) - 0.5); float joint = 1. - smoothstep(0.485 - min(0.1, px * t), 0.5, max(j.x, j.y));
+            vec3 up = e.y < D ? vec3(0.30, 0.295, 0.28) + vec3(1.7, 1.55, 1.3) * hallLamp(e, 0.10 + min(0.3, px * (t + tm))) : wall * 0.75 + vec3(1.7, 1.55, 1.3) * hallLamp(vec2(e.x, 1.5), 0.12) * 0.9; c = c * mix(0.82, 1. - 0.35 * F, joint) + up * F * joint; } }
         float tc = 2.6 / max(d.z, 0.05); if (tc < t) { float cx = (q.x + d.x * tc) / 7.2 + fract(seed * 5.) , cf = (fract(cx) - 0.5) * 7.2, w = 0.42; float on = 1. - smoothstep(w, w + soft, abs(cf)); c = mix(c, vec3(0.40, 0.39, 0.37) * (0.35 + 0.65 * sqrt(max(0., 1. - cf * cf / (w * w)))), on); }
         return c;
       }`)
@@ -104,7 +110,7 @@ export function skinMaterial() {
         float H = lo, y = uv.y, my = max(fw.y * 0.75, 0.002), mx = w.x, u = uv.x * hi; vec3 Nw = normalize(vN), Tw = vec3(-Nw.z, 0., Nw.x), D3 = normalize(vP - cameraPosition);
         float post = 1. - band(f.x, fx, 1. - fx, mx), rail = max(1. - smoothstep(0.035, 0.035 + my, abs(y - 2.55)), 1. - smoothstep(0.03, 0.03 + my, abs(y - 0.12))), half2 = 1. - smoothstep(0.012, 0.012 + mx, abs(f.x - 0.5)) ;
         win = (1. - post) * (1. - max(rail, half2 * 0.8)) * step(y, H - gap);
-        gRoom = hall(vec2(u, max(y, 0.)), vec3(dot(D3, Tw), D3.y, max(0.02, -dot(D3, Nw))), H - gap * 0.5, vGlass.rgb, seed, fw.x * hi) * mix(0.05 + ${NEW_LOOK ? '0.15' : '0.30'} * dot(uSkyLow, vec3(0.30, 0.55, 0.15)), 0.62, uNight); gIn = 1.;
+        gRoom = hall(vec2(u, max(y, 0.)), vec3(dot(D3, Tw), D3.y, max(0.02, -dot(D3, Nw))), H - gap * 0.5, vGlass.rgb, seed, fw.x * hi, uGlass) * mix(0.05 + ${NEW_LOOK ? '0.15' : '0.30'} * dot(uSkyLow, vec3(0.30, 0.55, 0.15)), 0.62, uNight); gIn = 1.;
         panel = mix(panel, vec3(0.06, 0.065, 0.07), max(rail, half2 * 0.8) * (1. - post) * step(y, H - gap)); panel *= 1. - 0.25 * (1. - smoothstep(0., 0.05 + my, abs(y - (H - gap)))) ;
         pane = vec3(0.02); rnd = h21(cell + seed * 91.);
       } else { // siatka trójkątów dachu Złotych Tarasów (współrzędne w metrach powierzchni rozwiniętej)
@@ -136,6 +142,7 @@ export function skinMaterial() {
       outgoingLight = mix(outgoingLight, gRoom, gIn * gGlassy) + gLitUp * gGlassy * uNight * gLamp * 0.85;
       if (gGlassy > 0.004) { vec2 on = vec2(dot(vP.xz, vec2(-N.z, N.x)), vP.y); // metry na ścianie
         outgoingLight = gReflect(outgoingLight, vP, N, normalize(gBend(N, gCell, on, gRnd, GK_B[gk].x, gDet, 1. - smoothstep(0.05, 0.25, fwidth(on.x) + fwidth(on.y))) + gTilt), gGlassy, GK_A[gk], pa, kwLit, gDet); }
+      else if (mode > 6.5 && mode < 7.5 && uGlass > 1.5 && gDet > 0.) outgoingLight = gReflect(outgoingLight, vP, N, normalize(N + vec3(h21(floor(vP.xz / 0.6)) - 0.5, 0., h21(vec2(floor(vP.y / 0.9), seed)) - 0.5) * 0.02), 0.55 * gDet, vec4(1., 1., 1., 0.05), pa + 0.03, kwLit, 0.); // polerowany kamień słupów i nadproży przy wejściu
       #include <opaque_fragment>`);
   };
   return m;
