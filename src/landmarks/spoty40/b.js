@@ -20,6 +20,10 @@ const pas = (u0, u1, v0, v1) => [-1, 1].map((z) => ({ u0, u1, v0: Math.min(z * v
 export const PRACOWNIA = { najazd: -2.5, skrzynia: [-0.2, 2.1, 0.62, 0.6], cokol: [3.1, 5.5, 1.45, 2.35, 0.5], laweta: [1.1, 3.7, -3.0, -1.38], posag: [2.4, -2.19], y: 0.46 };
 const O = PRACOWNIA;
 
+// Psi tor: `stoz` piramida z dwóch ramp, `hust` huśtawka, `klad` kładka, `tycz` slalom [pierwsza, odstęp, ile, v], `obr` obręcz, `nam` namiot sędziego, `bram` bramka startu, `tunel` łuk tunelu.
+export const PSI_TOR = { stoz: [[-6.6, 0], [-4.65, 0.85], [-4.35, 0.85], [-2.4, 0]], sv: [-0.25, 1.05], hust: [[2.6, 0], [5.6, 0.5]], hv: [0.05, 0.75], klad: [[-4.5, 0], [-2, 0.6], [1.8, 0.6], [4.3, 0]], kv: [-2.4, -1.55], tycz: [-3, 1.2, 8, -4], obr: [8.6, -5.6, 32], nam: [0.5, 4.2, 0.95], bram: [-10, -1.4, 1.9], tunel: [[6.6, 2.4], [7.5, 2.5], [8.3, 2.85], [8.85, 3.45], [9.05, 4.25]], tab: [3.2, 3.6] };
+const T = PSI_TOR, slup = (u, v, r = 0.05, h = 2) => [u - r, u + r, v - r, v + r, h];
+
 export const PARTIA = [
   { id: 'szachy', nr: 44, name: 'Szachy w parku', opis: 'Najazd na szachownicę, slalom między pionkami i ślizg po leżącym królu', x: -47.7, z: -218.9, angle: -34, trawa: true, start: [-8.5, -0.2], parts: [
     plyta(-6.7, -4.45, -1.5, 1.6), plyta(3.05, 8.7, -1.1, 1.5), { ...plyta(-3, 3, -3, 3), ...ukryty }, tor([[-4.45, 0], [-3, S.h]], -1.45, 0.35, 'sklejka'),
@@ -37,4 +41,7 @@ export const PARTIA = [
   { id: 'posag', nr: 45, name: 'Posąg do konserwacji', opis: 'Ścianka skrzyni jako najazd i pusty cokół jako murek', x: 103.5, z: 117, angle: -18, start: [-7.6, 0], parts: [
     { ...tor([[O.najazd, 0], [O.skrzynia[0], O.skrzynia[3]]], -0.6, 0.6), ...ukryty }, ...pacholki([0.35, -2.9], [0.35, -1.5]),
     wlasny('posag_laweta', 0, 0, 0, { bryly: [[O.skrzynia[0], O.skrzynia[1], -O.skrzynia[2], O.skrzynia[2], O.skrzynia[3]], [O.cokol[0], O.cokol[1], O.cokol[2], O.cokol[3], O.cokol[4]], [...O.laweta, 1.5], [O.laweta[1], O.laweta[1] + 1.05, -2.35, -2.03, 0.5], [6.0, 6.75, -2.75, -2.25, 0.85]] })] },
+  { id: 'psi-tor', nr: 51, name: 'Psi tor przeszkód', opis: 'Piramida, huśtawka, kładka i slalom po godzinach zawodów', x: 261.78, z: -560.75, angle: 27, start: [-11.6, 0.4], parts: [
+    ...pacholki([-6.2, 2], [-6.2, -0.9]), { ...tor(T.stoz, ...T.sv), ...ukryty }, { ...tor(T.hust, ...T.hv), ...ukryty }, { ...tor(T.klad, ...T.kv, 'deski', { brzeg: true }), ...ukryty },
+    wlasny('psi_tor', 0, 0, 0, { bryly: [...Array.from({ length: T.tycz[2] }, (_, i) => slup(T.tycz[0] + i * T.tycz[1], T.tycz[3], 0.03, 1)), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => slup(T.nam[0] + a * T.nam[2], T.nam[1] + b * T.nam[2], 0.04))), slup(T.bram[0], T.bram[1]), slup(T.bram[0], T.bram[2]), [T.nam[0] - 0.55, T.nam[0] + 0.55, T.nam[1] + 0.05, T.nam[1] + 0.6, 0.72], [T.obr[0] - 0.62, T.obr[0] + 0.62, T.obr[1] - 0.45, T.obr[1] + 0.45, 1.6], [6.5, 7.8, 2.1, 2.8, 0.62], [7.8, 8.8, 2.4, 3.3, 0.62], [8.45, 9.35, 3.2, 4.3, 0.62], [T.tab[0] - 0.3, T.tab[0] + 0.3, T.tab[1] - 0.12, T.tab[1] + 0.12, 1.2]] })] },
 ];
