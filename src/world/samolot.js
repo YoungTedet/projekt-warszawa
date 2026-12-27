@@ -40,7 +40,7 @@ export class Samolot {
   }
   // Tor przechodzi przed kamerą: najwyższy punkt leży mniej więcej tam, gdzie gracz teraz patrzy.
   start(C, yaw) {
-    const el = 0.42 + rnd() * 0.5, D = H / Math.tan(el), az = yaw + (rnd() - 0.5) * 1.3, sx = -Math.sin(az), sz = -Math.cos(az), s = rnd() < 0.5 ? 1 : -1, sk = (rnd() - 0.5) * 0.7, dx = -sz * s, dz = sx * s, c = Math.cos(sk), q = Math.sin(sk);
+    const el = 0.42 + rnd() * 0.5, D = H / Math.tan(el), az = yaw + (rnd() - 0.5) * 0.8, sx = -Math.sin(az), sz = -Math.cos(az), s = rnd() < 0.5 ? 1 : -1, sk = (rnd() - 0.5) * 0.7, dx = -sz * s, dz = sx * s, c = Math.cos(sk), q = Math.sin(sk);
     const u = this.u; u.uDir.value.set(dx * c - dz * q, 0, dx * q + dz * c); this.pol = D * 1.15 + 5200; u.uA.value.set(C.x + sx * D, H, C.z + sz * D).addScaledVector(u.uDir.value, -this.pol); u.uS.value = 0; u.uZiarno.value = rnd() * 7; this.t = 0; this.leci = true;
   }
   update(dt, camera, barwa, yaw, y) {
