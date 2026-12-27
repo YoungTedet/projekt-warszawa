@@ -11,14 +11,18 @@ import { MEBLE, onPlac } from '../landmarks/plac-meble.js';
 import { TRIBUNE, TRYB } from '../landmarks/muzeum-sztuki.js';
 import { PAVING, SLABS } from '../landmarks/decor/plac-centralny-dane.js';
 
-export const HALF = [0.4, 0.625, 0.425]; // pół szerokości karty przy skali 1: byliny, krzewy, trawy
-export const PLANTS = [[], [], []]; // szóstki: x, z, paleta, los, skala, wysokość podłoża
+export const HALF = [0.4, 0.625, 0.425, 0.36]; // pół szerokości karty przy skali 1: byliny, krzewy, trawy; wysokie trawy liczone u nasady, bo źdźbła mają się przewieszać nad brzegiem
+export const PLANTS = [[], [], [], []]; // szóstki: x, z, paleta, los, skala, wysokość podłoża
 export const FREE = 0.001; // wysokość roślin poza mapą trawników (plac Defilad): nie sprawdzaj ich w tej mapie
-const STEP = [0.46, 0.72, 0.52], LEAST = 0.42, OVER = 0.04; // odstęp siatki, najmniejsza skala, dopuszczalne wystawanie liści za brzeg
+const STEP = [0.46, 0.72, 0.52, 0.56], LEAST = 0.42, OVER = 0.04; // odstęp siatki, najmniejsza skala, dopuszczalne wystawanie liści za brzeg
 const GAP = { seat: 0.35, thing: 0.22, trunk: 0.05, wall: 0.05 }; // wolne miejsce między liśćmi a przedmiotem
 
 // Krzewy i rabaty znane z OSM (© OpenStreetMap contributors): środek obrysu i rodzaj. Pozostałe są wymyślone.
 const KNOWN = [[1, '70,209 99,198 65,93 28,106 262,91 65,376 -25,486 -517,-280 -516,-273 -519,-287 -537,-353 -535,-346 -533,-339 -524,-306 -526,-313 -528,-320'], [2, '123,-201 167,-208 121,-191 164,-134 181,-137 170,-122 173,-129'], [0, '173,-137 184,-128 180,-125 167,-125 228,-86 410,-175 425,-138 416,-160 289,557']].flatMap(([k, s]) => s.split(' ').map((p) => [k, ...p.split(',').map(Number)]));
+// Pasy wysokich traw ze spacerów (docs/referencje-filmy.md): środek obrysu trawnika i mieszanka. Gatunki (paleta): 0 zielona przewieszająca się, 1 z różowobrązowymi wiechami, 2 słomkowa, 3 niska srebrna.
+const TRAWY = [['zielona', '178,-301 192,-255 199,-237 206,-242'], ['wiechy', '249,-104 257,-100 253,-93 243,-119 248,-121'], ['zielona', '270,-60 278,-38'], ['slomkowa', '119,263 240,288 230,259']].flatMap(([m, s]) => s.split(' ').map((p) => [m, ...p.split(',').map(Number)]));
+// Udział gatunków w mieszance; plamy jednego gatunku mają ok. 2 m, jak w sadzonych rabatach.
+const MIX = { zielona: [[0, 0.74], [3, 0.94], [2, 1]], wiechy: [[1, 0.46], [3, 0.72], [0, 1]], slomkowa: [[2, 0.72], [0, 0.88], [3, 1]] };
 const area = (r) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 const hash = (x, z) => { const s = Math.sin(x * 91.7 + z * 47.3) * 43758.5453; return s - Math.floor(s); };
 
@@ -26,6 +30,7 @@ const hash = (x, z) => { const s = Math.sin(x * 91.7 + z * 47.3) * 43758.5453; r
 export function bedOf(rings) {
   const r = rings[0], A = Math.abs(area(r)), h = hash(Math.round(r[0][0]), Math.round(r[0][1]));
   const mx = r.reduce((s, p) => s + p[0], 0) / r.length, mz = r.reduce((s, p) => s + p[1], 0) / r.length, osm = KNOWN.find((q) => Math.hypot(q[1] - mx, q[2] - mz) < 3 && A < 700);
+  const wys = TRAWY.find((q) => Math.hypot(q[1] - mx, q[2] - mz) < 1.5 && A < 700); if (wys) return { kind: 3, pal: 0, mix: MIX[wys[0]] };
   const v = mx * 0.3256 + mz * 0.9455, u = mx * 0.9455 - mz * 0.3256, park = v > -285 && v < -150 && u > -370 && u < 230; // w parku tylko rabaty z OSM
   if (!osm && (park || A < 9 || A > 190 || h > 0.42)) return null;
   return { kind: osm ? osm[0] : h < 0.17 ? 0 : h < 0.36 ? 1 : 2, pal: Math.floor(hash(r[0][1], r[0][0]) * 4) };
@@ -74,8 +79,9 @@ export function plantCity(city) {
   for (const l of PLANTS) l.length = 0;
   const { at, beds, plac } = roomFinder(city);
   const add = (kind, x, z, pal, q, want, y) => { const r = at(x, z), s = Math.min(want, (Math.min(r.edge, r.thing) + OVER) / HALF[kind]); if (r.edge > 0.12 && r.thing > 0 && s >= LEAST) PLANTS[kind].push(x, z, pal, q, s, y); };
-  for (const { rings, bb, kind, pal } of beds) { const d = STEP[kind]; for (let z = bb[1]; z < bb[3]; z += d) for (let x = bb[0]; x < bb[2]; x += d) {
+  for (const { rings, bb, kind, pal, mix } of beds) { const d = STEP[kind]; for (let z = bb[1]; z < bb[3]; z += d) for (let x = bb[0]; x < bb[2]; x += d) {
     const q = hash(x, z), px = x + q * d, pz = z + hash(z, x) * d; if (!inPolygon(px, pz, rings)) continue;
+    if (mix) { const w = (Math.sin(px * 1.9 + Math.sin(pz * 1.3) * 1.7) + Math.sin(pz * 2.3 + px * 0.7) + 2) / 4, t = Math.min(0.999, Math.max(0, w * 0.75 + hash(z, x + 3) * 0.25)), g = mix.find((m) => ((t * 1.6 + hash(Math.round(px / 2.1), Math.round(pz / 2.1))) % 1) < m[1])[0]; add(3, px, pz, g, q, 0.80 + 0.42 * ((q * 7.3) % 1), 0); continue; }
     add(kind === 2 && q > 0.86 ? 0 : kind, px, pz, pal, q, 0.72 + 0.56 * ((q * 7.3) % 1), 0);
   } }
   // Górny plac: byliny w plamach jednego gatunku, między nimi trawy ozdobne, w prześwitach widać korę.

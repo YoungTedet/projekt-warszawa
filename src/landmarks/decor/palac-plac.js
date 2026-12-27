@@ -32,7 +32,7 @@ export function blok(q, o, [u0, u1, v0, v1, y0, y1], as, kolor, { r = 0.012, sli
   if (spod) pole(q, o, (i, j) => [u0 + (u1 - u0) * i, y0, v0 + (v1 - v0) * j], [0, -1, 0], nu, 1, as, (a, y, b) => kolor.map((c) => c * 0.6));
 }
 // Kamień z wierszy punktów: boki surowe z gładkimi normalnymi, wierzch głazu-ławy osobno, bo jest cięty na płasko i wyślizgany.
-function glaz(q, o, dv, opis, ziarno, plaski, kolor, mech) {
+export function glaz(q, o, dv, opis, ziarno, plaski, kolor, mech) {
   const W = kamien(opis, ziarno, plaski), N = W[0].length, J = W.length, P = W.map((w) => w.map(([u, y, v]) => { const [x, z] = o.w(u, v + dv); return [x, y, z]; })), nn = P.map((w) => w.map(() => [0, 0, 0]));
   const plus = (a, b, c) => { const A = P[a[0]][a[1]], B = P[b[0]][b[1]], C = P[c[0]][c[1]], e = B.map((v, i) => v - A[i]), f = C.map((v, i) => v - A[i]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; for (const [j, i] of [a, b, c]) for (let m = 0; m < 3; m++) nn[j][i][m] += n[m]; };
   for (let j = 0; j < J - 1; j++) for (let i = 0; i < N; i++) { const k = (i + 1) % N; plus([j, i], [j + 1, i], [j, k]); plus([j, k], [j + 1, i], [j + 1, k]); }

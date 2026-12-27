@@ -149,11 +149,11 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 
 | Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
 |---|---|---|---|---|
-| 13:00 | między chodnikiem a drogą rowerową, na północ od muzeum | Ciągły pas wysokich traw (ok. 0,8–1,2 m, jasnozielone, przewieszające się, z cienkimi kłosami), między nimi srebrne byliny; nad nimi szpaler lip o gęstych koronach; pas ma ok. 3 m | niskie krzewy i trawnik | 3 |
-| 15:32 | rabata przy przejściu, na wysokości Domów Centrum | Na pierwszym planie trawa z różowobrązowymi wiechami (ok. 1,5 m), dalej niskie srebrne kępy (lawenda lub santolina), kuliste kępy zielone, wszystko w ciemnej ściółce | ? | 3 |
+| 13:00 | między chodnikiem a drogą rowerową, na północ od muzeum | Ciągły pas wysokich traw (ok. 0,8–1,2 m, jasnozielone, przewieszające się, z cienkimi kłosami), między nimi srebrne byliny; nad nimi szpaler lip o gęstych koronach; pas ma ok. 3 m | jest (`TRAWY` w `rabaty.js`) | 3 |
+| 15:32 | rabata przy przejściu, na wysokości Domów Centrum | Na pierwszym planie trawa z różowobrązowymi wiechami (ok. 1,5 m), dalej niskie srebrne kępy (lawenda lub santolina), kuliste kępy zielone, wszystko w ciemnej ściółce | jest | 3 |
 | 12:23 | pas przy jezdni | Niskie, rzadkie byliny z pojedynczymi wysokimi, suchymi kłosami; młode, smukłe drzewa co kilka metrów | ? | 2 |
 | 13:33 | przed muzeum | Po stronie jezdni niski, nierówno przycięty żywopłot (ok. 0,6 m), po drugiej luźne, wysokie krzewy i nieskoszona trawa wchodząca na płyty | ? | 2 |
-| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | rower jest (`rowerowe.js`), znak i głazy: ? | 3 |
+| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | rower jest (`rowerowe.js`), głazy i trawy są (`landmarks/filmy.js`), znak: ? | 3 |
 | 11:47 | wejście do metra po zachodniej stronie | Tył wejścia: dwa szklane trójkąty przy ziemi; przed nim rząd zielonych hulajnóg i niebieski drogowskaz z kilkoma tabliczkami; obok czarne ogrodzenie z graffiti | wejście jest, reszta: ? | 2 |
 | 14:02 | muzeum, narożnik | Dwa wolnostojące stalowe stojaki (ok. 2,5 m) z nazwą muzeum, latarnia z łukowato wygiętym ramieniem, pas rowerów, żebrowana ścieżka prowadząca idzie środkiem chodnika, czarny słup ogłoszeniowy | ścieżka jest po wschodniej stronie, tu: ? | 2 |
 | 14:32 | przejście | Biała szafka z bazgrołami w żywopłocie, okrągły betonowy kosz | ? | 1 |

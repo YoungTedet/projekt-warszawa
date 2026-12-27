@@ -8,6 +8,7 @@ import { unpack } from '../data/load.js';
 import { distToSegment, inPolygon } from '../geo/polygon.js';
 import { buildTufts, GRASS_COLOR, markGround } from './grass.js';
 import { buildBeds, plantBeds } from './flowers.js';
+import { wysokaTrawa } from './wysoka-trawa.js';
 import { dashes, drawMarkings } from './markings.js';
 import { zamek } from '../obszar.js';
 import { ziemia, wzniesienie } from './na-terenie.js';
@@ -82,7 +83,7 @@ export function buildGround(tile) {
   const kerbs = buildKerbs(tile.kerbs ?? [], L.gutter, tile.slabs);
   for (const b of tile.buildings) if (b.y0 < 200) cover.push(b.r.map(unpack));
   markGround({ grass: lawns, cover, lines, beds });
-  const out = plants ? [] : [...(plants = [...buildTufts(), ...buildBeds()])]; // kępki i rośliny wokół gracza, jeden zestaw na świat
+  const out = plants ? [] : [...(plants = [...buildTufts(), ...buildBeds(), ...wysokaTrawa()])]; // kępki i rośliny wokół gracza, jeden zestaw na świat
   LAYERS.forEach((k, i) => {
     const g = L[k].build();
     if (!g) return;

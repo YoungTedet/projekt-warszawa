@@ -4,7 +4,7 @@
 import { PROP, benchBack } from '../data/props.js';
 import { MEBLE } from './plac-meble.js';
 
-const os = (x, z, angle) => { const A = (angle * Math.PI) / 180, c = Math.cos(A), s = Math.sin(A); return { x, z, angle, a: A, w: (u, v) => [x + u * c - v * s, z + u * s + v * c], l: (X, Z) => [(X - x) * c + (Z - z) * s, (Z - z) * c - (X - x) * s] }; };
+export const os = (x, z, angle) => { const A = (angle * Math.PI) / 180, c = Math.cos(A), s = Math.sin(A); return { x, z, angle, a: A, w: (u, v) => [x + u * c - v * s, z + u * s + v * c], l: (X, Z) => [(X - x) * c + (Z - z) * s, (Z - z) * c - (X - x) * s] }; };
 // Osie: u wzdłuż przedmiotu, v w poprzek. MUREK: v dodatnie to chodnik, ujemne trawnik.
 export const MUREK = { ...os(106.63, -57.76, -17.96), u0: -12.5, u1: 7, v0: -0.7, v1: 0.55, h: 0.45, blat: 0.13, wciecie: 0.09, plyta: 1.95, plyty: [[-15.6, -12.5], [7, 12.2]].map(([u0, u1]) => ({ u0, u1, v0: -0.75, v1: 0.6 })) }; // plyty: przedłużenie na trawie za oboma końcami, żeby po manualu nie zjeżdżać w trawnik
 export const LAWKI = [[-1.4, 4.75], [3.1, 4.75]], KOSZE = [[0.9, 4.75], [9.4, 4.9]]; // w osiach murka: oparciem do placu, przodem do trawnika

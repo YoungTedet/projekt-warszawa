@@ -99,8 +99,8 @@ function paint() {
 }
 
 // Mipmapy liczone ręcznie: w każdym polu zachowują pokrycie, inaczej dalekie korony robią się przezroczyste.
-function build() {
-  let px = paint(), w = W, h = H; const hist = new Uint32Array(256), mipmaps = [{ data: new Uint8Array(px.buffer), width: w, height: h }];
+export function mipmapy(px, W, H, COLS, ROWS) {
+  const T = W / COLS; let w = W, h = H; const hist = new Uint32Array(256), mipmaps = [{ data: new Uint8Array(px.buffer), width: w, height: h }];
   const count = (p, cw, x0, y0, tw) => { hist.fill(0); for (let y = y0; y < y0 + tw; y++) for (let i = 4 * (y * cw + x0) + 3, e = i + 4 * tw; i < e; i += 4) hist[p[i]]++; };
   const goal = Array.from({ length: COLS * ROWS }, (_, k) => { count(px, W, (k % COLS) * T, Math.floor(k / COLS) * T, T); let n = 0; for (let v = 128; v < 256; v++) n += hist[v]; return n / (T * T); });
   while (w > 1 || h > 1) {
@@ -121,7 +121,7 @@ function build() {
 let texture;
 export function foliageAtlas() {
   if (texture) return texture;
-  const mips = build();
+  const mips = mipmapy(paint(), W, H, COLS, ROWS);
   texture = new THREE.DataTexture(mips[0].data, W, H);
   texture.mipmaps = mips; texture.generateMipmaps = false;
   texture.minFilter = THREE.LinearMipmapLinearFilter; texture.magFilter = THREE.LinearFilter; texture.anisotropy = 4;
