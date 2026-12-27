@@ -83,10 +83,10 @@ export class World {
   // Detale landmarków dochodzą po kaflach, każdy osobno, żeby nie blokować ruchu.
   // `place` = klucz z BELOW: tylko to, co stoi w kadrze przy starcie pod ziemią. Bez niego reszta, po zakończeniu tamtego.
   async decorate(place) {
-    const { DECOR, BELOW } = await import('../landmarks/decor/index.js'); if (!place) await this.opening; this.made ??= new Set();
+    const { DECOR, BELOW } = zamek ? await import('../landmarks/decor/zamek.js') : await import('../landmarks/decor/index.js'); if (!place) await this.opening; this.made ??= new Set();
     for (const make of place ? BELOW[place] : DECOR) {
       if (this.made.has(make)) continue; this.made.add(make);
-      const list = make({ facadeMaterial: this.material, propMaterial, lampMaterial, worldUniforms });
+      const list = make({ city: this.city, renderer: this.renderer, facadeMaterial: this.material, propMaterial, lampMaterial, worldUniforms });
       for (const o of list) { o.updateMatrixWorld(true); o.traverse((q) => { q.matrixAutoUpdate = false; if (q.userData.lod) { q.boundingSphere ??= q.geometry.boundingSphere; this.lods.push(q); } }); this.scene.add(o); }
       this.onTile();
       await new Promise((r) => setTimeout(r, 0));
