@@ -27,6 +27,7 @@ const dome = (lo, pow) => (t) => Math.sin(Math.PI * Math.min(1, lo + (0.97 - lo)
 // h wysokość (m), t0 początek korony, r promień, prof(t) obrys od dołu do góry, up wzniesienie konarów, k wielkość kęp, s bok karty (m), dens ułamek kart.
 // bark: 0 spękana, 1 platan (łuszcząca się), 2 gładka młoda, 3 iglak. tint to barwa liścia latem, tile pole atlasu rysowanego (z daleka), foto pole liści ze zdjęć (z bliska).
 // Połowa września: fall = [udział drzew wyraźnie przebarwionych, barwa pierwszych liści, barwa ostatnich (końce gałęzi)].
+const BLAZE = ['#d6861c', '#bb4a18']; // mocno pomarańczowe drzewa: od złotego pomarańczu po rdzawą czerwień
 const SPECIES = [
   { name: 'lipa', tile: TILE.lipa, foto: FOTO.lipa, h: [10, 17], t0: 0.20, r: 0.30, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.15 + 0.85 * t) ** 0.72) ** 0.62, up: 0.9, k: 0.36, s: 1.45, dens: 1, trunk: 0.0165, tint: '#5a7a33', bark: ['#676159', 0], fall: [0.27, '#a8902a', '#9c7a22'] },
   { name: 'klon', tile: TILE.klon, foto: FOTO.klon, h: [10, 17], t0: 0.21, r: 0.32, prof: dome(0.13, 0.6), up: 0.7, k: 0.36, s: 1.5, dens: 1, trunk: 0.016, tint: '#4d7030', bark: ['#6b655c', 0], fall: [0.18, '#a88228', '#96481a'] },
@@ -184,7 +185,7 @@ const LEAF_SUN = `
   #endif`;
 function makeMaterial(far) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: 0.5, alphaToCoverage: true });
-  m.customProgramCacheKey = () => `tree-${far}-jesien-5`;
+  m.customProgramCacheKey = () => `tree-${far}-jesien-6`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, texUniforms, far ? {} : leafUniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
     sh.vertexShader = sh.vertexShader
@@ -214,7 +215,8 @@ function makeMaterial(far) {
           float foot = transformed.y * size.y, low = 2.6 + 1.1 * fract(odd.x * 7.3); if (kind != ${K.iglak} && foot < low) transformed.y = (low - (low - foot) * 0.20) / size.y; // skrajnia nad chodnikiem, każda kępa na trochę innej wysokości
           { // jesień idzie całymi stronami korony (mob), od wierzchołka i końców gałęzi; z daleka pojedyncza żółta karta wyglądałaby jak naklejka, więc los kępy prawie się tam nie liczy
             float outer = smoothstep(0.25, 0.95, q0.w), high = smoothstep(S_T0[kind], 1., q0.y), mob = mix(0.5 + 0.5 * sin(dot(q0.xyz, vec3(11., 8., 13.)) + ph * 40.), odd.z, ${far ? '0.12' : 'mix(0.5, 0.12, smoothstep(12., 45., D))'}), turned = fall * (0.34 + 0.50 * outer + 0.32 * high) * mix(0.30, 1.55, mob)${far ? '' : ' + step(0.92, odd.z) * 0.14 * outer * min(1., fall * 12.) * (1. - smoothstep(15., 40., D))'};
-            tFall = vec4(mix(S_FALL[kind], S_RUST[kind], clamp(outer * ${far ? '0.5' : 'fract(odd.z * 13.7)'} + 0.4 * fall - 0.2, 0., 1.)), min(1., turned)); }
+            float mix1 = clamp(outer * ${far ? '0.5' : 'fract(odd.z * 13.7)'} + 0.4 * fall - 0.2, 0., 1.), blaze = smoothstep(0.70, 0.78, fall); vec3 warm = mix(${lin(BLAZE[0])}, ${lin(BLAZE[1])}, clamp(0.9 * fract(ph * 517.) + 0.5 * mix1 - 0.2, 0., 1.)); // drzewa „w ogniu”: od złotopomarańczowych po rdzawoczerwone
+            tFall = vec4(mix(mix(S_FALL[kind], S_RUST[kind], mix1), warm, blaze), min(1., turned)); }
           ${far ? '' : 'tLie = vec3(sin(hue * 6.2832), cos(hue * 6.2832), mix(0.09, 0.5, smoothstep(12., 56., D))); // kierunek pochylenia liści karty i rozmycie granicy między zielonym a żółtym'}
         }
         tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), max(${far ? '0.6' : 'uLeafIn > 0.5 ? 0.3 : 0.6'}, (D - 20.) / 28.)); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
@@ -357,9 +359,11 @@ function pickSpecies(x, z) {
   return K[g < 0.36 ? 'lipa' : g < 0.62 ? 'klon' : g < 0.72 ? 'jesion' : g < 0.80 ? 'kasztan' : g < 0.86 ? 'platan' : g < 0.90 ? 'topola' : 'młode'];
 }
 // Stopień jesieni drzewa, 0–1: część drzew gatunku wyraźnie żółknie (skupiskami, bo to zależy od gleby i suszy), reszta prawie wcale.
+// Od 0,78 w górę drzewo jest całe pomarańczowe (BLAZE): Tadeusz chciał, żeby część drzew była mocno pomarańczowa. To mniej więcej co ósme drzewo.
 export function fallOf(k, x, z) {
   const share = SPECIES[k].fall[0], patch = hash(Math.floor(x / 70) + 0.5, Math.floor(z / 70) + 4), one = hash(x + 3.1, z - 7.7), two = hash(x - 1.3, z + 9.2);
-  return one < share * (0.55 + 0.9 * patch) ? 0.29 + 0.37 * two : Math.min(1, share * 8) * (0.02 + 0.11 * two * two);
+  const turned = share * (0.55 + 0.9 * patch), lit = share > 0 ? 0.035 + 0.45 * turned : 0;
+  return one < lit ? 0.80 + 0.20 * two : one < lit + turned ? 0.29 + 0.37 * two : Math.min(1, share * 8) * (0.02 + 0.11 * two * two);
 }
 // Odległość do najbliższej ściany, żeby korona nie wchodziła w budynek.
 function clearance(x, z, walls) {
@@ -375,6 +379,7 @@ function clearance(x, z, walls) {
 const LITTER = { lipa: { tiles: [0, 1], size: 0.095 }, klon: { tiles: [2, 3], size: 0.13, rust: true }, platan: { tiles: [2, 3], size: 0.17 }, jesion: { tiles: [4], size: 0.075, litter: 0.8 }, topola: { tiles: [5, 0], size: 0.085 }, kasztan: { tiles: [4], size: 0.15, rust: true, litter: 1.3 }, glediczja: { tiles: [5], size: 0.05 },
   młode: { tiles: [4, 5], size: 0.08, rust: true, litter: 0.8 }, iglak: { tiles: [4], size: 0.05, litter: 0 }, dąb: { tiles: [6], size: 0.13, rust: true, litter: 0.8 }, miłorząb: { tiles: [7], size: 0.08 } };
 for (const k in LITTER) LITTER[k].litter ??= 1;
+export const treeCount = () => all.m.length / 16;
 export function fallenFrom() {
   const { m, c } = all, out = [];
   for (let i = 0; i < m.length; i += 16) { const q = (i / 16) * 3, k = Math.floor(c[q] / 4), S = SPECIES[k], w = Math.hypot(m[i], m[i + 1], m[i + 2]); out.push({ x: m[i + 12], z: m[i + 14], r: w * S.r, h: Math.hypot(m[i + 4], m[i + 5], m[i + 6]), fall: Math.floor(c[q + 1] / 4) / 63, k: LITTER[S.name] }); }
