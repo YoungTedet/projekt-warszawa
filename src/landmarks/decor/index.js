@@ -27,6 +27,7 @@ import { zjazd } from './zjazd.js';
 import { patelnia } from './patelnia.js';
 import { zagroda } from './zagroda.js';
 import podworka from '../../world/podworka.js';
+import kongresowa from './kongresowa.js';
 import bramy from '../../world/bramy.js';
 import zielna from './zielna.js';
 import srodmiescie from './srodmiescie.js';
@@ -40,7 +41,7 @@ import { flagi } from './flagi.js';
 export const DECOR = [
   spotMurek, spoty, palacTeatr,
   zloteTarasy, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
-  palacKultury,
+  palacKultury, kongresowa,
   muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, pomniki, zjazd, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, przychodnia, graffiti, flagi,
 ];
 // Start pod ziemią: bez tych brył w kadrze widać niebo zamiast posadzki i ścian, więc powstają pierwsze, jeszcze za zasłoną (World.open).

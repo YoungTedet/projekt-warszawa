@@ -2,6 +2,7 @@
 // u rośnie na południe, v na zachód (Sala Kongresowa); fasada z portykiem patrzy na −v, czyli na plac Centralny.
 import { createKit, STYLE } from './kit.js';
 import { bounds, inPolygon } from '../geo/polygon.js';
+import { POSTOJ, brylyZaplecza } from './kongresowa.js';
 
 const STONE = 0xcdc1aa, TRIM = 0xdad0bb, ROOF = 0x8d8a80, GOLD = 0xd9b13c;
 export const FRAME = { x: 12.5, z: 5.7, angle: 70 };
@@ -25,11 +26,9 @@ export const GATES = [{ u: 51.6, w: 11.5, year: '1955' }, { u: -54.6, w: 11.4, y
 // Sala Kongresowa: walec o środku (u, v) i promieniu r. Kąty w stopniach od osi zachodniej (+v) ku południu (+u); trzy portale, między nimi okna w pilastrach i nisze.
 export const DRUM = { u: -1.6, v: 84, r: 41, terrace: 47, portals: [-50, 0, 50], windows: [-74, -25, 25, 74], niches: [-83.6, -64.6, -35, -15, 15, 35, 64.6, 83.6], cols: [-4.2, -2.35, 2.35, 4.2] };
 export const onDrum = (deg, t, n) => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [DRUM.u + t * c + n * s, DRUM.v - t * s + n * c]; };
-// Płot placu budowy (remont trwa do 2027/2028) i kontenery zaplecza: [u, v].
+// Płot placu budowy (remont trwa do 2027/2028): [u, v]. Kontenery i materiały: kongresowa.js.
 export const HOARDING = [[-42.9, 107.2], [-45.6, 113.5], [-41.8, 121.4], [-33.6, 128.6], [-22.5, 133.4], [-12.6, 135], [-11.6, 130.6]];
 export const NETTING = [[-38, -14], [-61, -39.5], [-82, -64]]; // pomarańczowa siatka na tarasie, kąty
-export const STOCK = [[-41, 112, 0.4], [-37.4, 117.8, 0.7], [-33.8, 122.6, 0.8], [-29.4, 124.4, 1], [-24.4, 128.6, 1.2], [-18.4, 131.4, 1.3]], SKIP = [-36.2, 113.4]; // palety [u, v, obrót] i kontener na gruz
-export const CABINS = [[-120, -108], [-107, -95], [-94, -82], [-81, -69]].map(([a, b]) => [a, b, 104.2, 107]);
 
 // Wycinek pierścienia walca; wnęki [kąt, połowa szerokości, głębokość] mają ściany równoległe do osi wnęki.
 function drumRing(r, a0, a1, notches = [], inner = null) {
@@ -183,7 +182,7 @@ export function clearPalac(city) {
   const inside = (u, v) => (v > 83 && Math.hypot(u - DRUM.u, v - DRUM.v) < DRUM.terrace + 4) || site(u, v) || site(u - 1.2, v - 1.2) || ENDS.some(([d, wall, w, front]) => Math.abs(v - w) < 13 && (u - wall) * d > -1 && (u - front) * d < 3.6)
     || WINGS.some((w) => Math.abs(v - w.v) < 10.5 && (u - w.wall) * w.d > -1 && (u - w.front) * w.d < 3.6) || PORTICOS.some(([a, w, d]) => Math.abs(u - a) < 7.5 && (v - w) * d > -6 && (v - w) * d < 2.8)
     || SIDE.some(([a, d]) => v > -79.5 && v < -54.8 && (u - a) * d > -5 && (u - a) * d < 2.4) || (Math.abs(u + 2) < 21 && v > -56 && v < -37) || (hull && inHull(FRAME.x + u * c - v * s, FRAME.z + u * s + v * c));
-  const parked = (u, v) => CABINS.some(([u0, u1, v0, v1]) => u > u0 - 1.4 && u < u1 + 1.4 && v > v0 - 2.8 && v < v1 + 2.8);
+  const parked = (u, v) => u > POSTOJ[0] - 0.4 && u < POSTOJ[1] + 1.4 && v > POSTOJ[2] - 1.6 && v < POSTOJ[3] + 1.6;
   for (const t of Object.values(city.tiles)) {
     if (t.cars) t.cars = t.cars.filter((_, i) => { const k = i - (i % 3); return !parked(...local(t.cars[k], t.cars[k + 1])); }); // kontenery stoją na miejscach postojowych
     t.paths = t.paths.flatMap((p) => {
@@ -201,7 +200,6 @@ export function clearPalac(city) {
   city.solids ??= [];
   for (let i = 1; i < HOARDING.length; i++) { const [a, b] = [HOARDING[i - 1], HOARDING[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (-(b[1] - a[1]) / L) * 0.09, y = ((b[0] - a[0]) / L) * 0.09; city.solids.push(box([[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]], 2.2)); }
   const pad = (u, v, deg, a, b, h) => { const t = ((deg - FRAME.angle) * Math.PI) / 180, p = Math.cos(t), q = Math.sin(t); return box([[-a, -b], [a, -b], [a, b], [-a, b]].map(([m, n]) => [u + m * p - n * q, v + m * q + n * p]), h); };
-  STOCK.forEach(([u, v, r], i) => city.solids.push(pad(u, v, 70 + r * 40, 0.75, 0.55, 0.7 + (i % 3) * 0.35))); city.solids.push(pad(...SKIP, 118, 2.2, 1.07, 1.5));
+  for (const [u, v, k, a, b, h] of brylyZaplecza()) city.solids.push(pad(u, v, FRAME.angle + k, a, b, h));
   for (const [a0, a1] of NETTING) for (let a = a0; a < a1 - 0.1; a += 3) { const b = Math.min(a1, a + 3); city.solids.push({ ...box([onDrum(a, 0, 45.86), onDrum(a, 0, 45.94), onDrum(b, 0, 45.94), onDrum(b, 0, 45.86)], FLOOR.terrace + 1.15) }); }
-  for (const [u0, u1, v0, v1] of CABINS) city.solids.push(box([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], 5.6));
 }
