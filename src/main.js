@@ -117,6 +117,11 @@ function toggleBoard() {
   hud.help(false); // poziom zostaje ten sam: przejście, peron, antresola
 }
 // Przejazd kamery między oczami a widokiem zza deski; zwraca true, dopóki trwa.
+// Siedzący i stojący w stałych miejscach są twardzi także dla idącego gracza: zatrzymują go i zsuwają w bok, więc nie da się przez nich przeskoczyć.
+function obok() {
+  const W = traffic.sim.walkers, p = W.fright?.touch(mover.x, mover.z, mover.y, 0.16); if (!p || !(p.spot || (p.arrived && p.goal?.what === 'sit'))) return;
+  const dx = mover.x - p.x, dz = mover.z - p.z, d = Math.hypot(dx, dz) || 1, k = Math.max(0.02, 0.36 - d) * 0.7; collision.move(mover, (dx / d) * k, (dz / d) * k, mover.y, 0.3, 1.7);
+}
 function slide(dt) {
   if (!glide) return false; glide.t += dt / (skate.carry.quick ? 0.38 : glide.time ?? 0.45); // ruch gracza przyspiesza przejazd
   const k = 1 - Math.min(1, glide.t), e = k * k * (3 - 2 * k); camera.position.lerp(glide.p, e); camera.quaternion.slerp(glide.q, e); if (k === 0) glide = null; return true;
@@ -177,7 +182,7 @@ function frame(now) {
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
-    const go = controls.input(); if (rzeczy.trzyma) { const k = CHWYT.wolniej[rzeczy.trzyma.typ]; go.fast = go.jump = false; go.fwd *= k; go.side *= k; } skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); mover.update(go, dt); const o = (chod = stride.update(mover, dt)), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
+    const go = controls.input(); if (rzeczy.trzyma) { const k = CHWYT.wolniej[rzeczy.trzyma.typ]; go.fast = go.jump = false; go.fwd *= k; go.side *= k; } skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); mover.update(go, dt); if (traffic && !mover.flying) obok(); const o = (chod = stride.update(mover, dt)), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
     camera.position.set(mover.x + c * o.x + stride.wx, mover.y + mover.profile.eye + o.y, mover.z - s * o.x + stride.wz);
     camera.rotation.set(controls.pitch + o.pitch, controls.yaw + o.yaw, o.roll);
     slide(dt);

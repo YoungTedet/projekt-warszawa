@@ -195,4 +195,8 @@ console.log(`${bad.length ? 'BŁĄD' : 'OK  '} 300 losowych przejazdów, ${km.to
 const linked = typeof Odskok.prototype.touch === 'function';
 if (!linked) failed++;
 console.log(`${linked ? 'OK  ' : 'BŁĄD'} deska i piesi: odskok.js ma metodę touch()`);
+// Człowiek na ławce jest twardy: skok nad siedzeniem kończy się na nim, a dopiero lot nad głową przechodzi. Stoi tak samo ktoś, kto czeka w stałym miejscu.
+{ const W = { me: null, close: () => [] }, F = Object.create(Odskok.prototype); F.W = W; const kto = (o) => ({ x: 0, z: 0, y: 0, ang: 0, live: true, spot: {}, dodge: null, ...o }), t = (o, x, z, y) => ((F.still = [kto(o)]), !!F.touch(x, z, y));
+  const dobrze = [[{ clip: 'sitTalk' }, 0, 0, 0.5, 1], [{ clip: 'sitTalk' }, 0, 0.2, 1.1, 1], [{ clip: 'sitTalk' }, 0.6, 0, 0, 1], [{ clip: 'sitTalk' }, 0.6, 0, 0.9, 0], [{ clip: 'sitTalk' }, 0, 0, 1.4, 0], [{ clip: 'sitTalk' }, 0, 0.5, 0.5, 0], [{ clip: 'phone' }, 0.1, 0, 1.3, 1], [{ clip: 'lie' }, 0, 0, 0.1, 1], [{ clip: 'lie' }, 0, 0, 0.6, 0], [{ clip: 'phone', spot: true }, 0, 0, 0, 0], [{ clip: 'mix', rest: 'sit' }, 0, 0, 0.8, 1]].filter(([o, x, z, y, w]) => t(o, x, z, y) !== !!w);
+  if (dobrze.length) failed++; console.log(`${dobrze.length ? 'BŁĄD' : 'OK  '} ludzie na ławkach i w stałych miejscach są twardzi`, JSON.stringify(dobrze)); }
 process.exit(failed ? 1 : 0);
