@@ -20,6 +20,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Bankomat w przejściu | `underground/przejscie-drobne.js` (`bankomat`) | 437,7, 228,8 | 1 | 3 | ekran, klawiatura, czytnik, kieszeń na banknoty; Aligator Bank |
 | Toalety w przejściu | `underground/przejscie-drobne.js` (`toalety`) | 442,7, 242,2 | 1 | 3 | dwoje drzwi z piktogramami, wrzutnik, cennik, świecący szyld |
 | Kosze w przejściu i na peronach metra Centrum | `underground/przejscie-drobne.js` (`kosz`) | 351,4, 173,9 | 8 + 6 | 2 | stalowy płaszcz z otworami, obręcz, worek, głębia w środku |
+| Kosze na peronach dworca | `underground/dworzec-kosz.js` | −250,6, 385,3 | 32 | 2 | szafka na trzy frakcje: barwne otwory, drzwiczki, opisy z obu stron |
 | Tablice ogłoszeń na podwórkach | `world/podworka.js` (`tablica`) | −357,2, −117 | 2 | 3 | korek, siedem czytelnych kartek z pinezkami, odblask szyby, daszek |
 | Garaż na podwórku | `world/podworka.js` (`WROTA`) | −353,2, −38,4 | 1 | 3 | dwa skrzydła w ramie, zawiasy, skobel z kłódką, próg, numer z szablonu |
 | Stacja transformatorowa | `world/podworka.js` (`TRAFO`) | −379,6, 81,2 | 1 | 3 | ościeżnice, zawiasy, klamki z kłódkami, tablica ostrzegawcza, obróbka dachu, rura spustowa |
@@ -31,7 +32,6 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Budka parkingowa | `world/podworka.js:54` | −351,1, −6,7 | 1 | 2 | okno z ramą, blat, cennik, krzesło w środku |
 | Szlaban | `world/podworka.js:49` | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, przegub, podpora, odblaski |
 | Drzwi techniczne muzeum | `decor/muzeum-sztuki.js:78` | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, klamka, tabliczka; wzór: `drzwiCzerpni()` |
-| Kosze na peronach dworca | `underground/dworzec-widok.js:118` | −57,5, 312,4 | 32 | 2 | kosz na trzy frakcje z naklejkami |
 | Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | obręcz, worek i otwory; wzór: `kosz()` w `przejscie-drobne.js` |
 | Ławki stacji Świętokrzyska | `underground/swieto-build.js:96` | 171,6, −389,8 | 5 | 2 | listwy siedziska, wsporniki, śruby |
 | Windy na peronach obu stacji (panele) | `underground/metro-build.js:276`, `swieto-build.js:74` | 252,3, 47,3 | wszystkie | 2 | kaseta i wyświetlacz z `decor/winda.js` |
