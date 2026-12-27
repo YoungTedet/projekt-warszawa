@@ -23,6 +23,18 @@ if len(sys.argv) < 2:
 G = np.asarray(Image.open(tif), dtype=float); assert G.shape == (r[3] - r[1], r[2] - r[0]) and G.min() > 60 and G.max() < 130, (G.shape, G.min(), G.max())
 c, w = E - r[0] - 0.5, r[3] - N - 0.5; i, j = np.floor(c).astype(int), np.floor(w).astype(int); u, v = c - i, w - j
 H = (G[j, i] * (1 - u) + G[j, i + 1] * u) * (1 - v) + (G[j + 1, i] * (1 - u) + G[j + 1, i + 1] * u) * v - ZERO
+# Uskoki przy murach oporowych są węższe niż oczko siatki, więc na skos wychodziły z nich zęby. Łagodzimy tylko strome miejsca, reszta terenu zostaje co do centymetra.
+def rozmyj(A, s):
+    k = np.exp(-np.arange(-3 * math.ceil(s), 3 * math.ceil(s) + 1) ** 2 / (2 * s * s)); k /= k.sum(); m = len(k) // 2
+    for os_ in (0, 1): A = np.apply_along_axis(lambda v: np.convolve(np.pad(v, m, 'edge'), k, 'valid'), os_, A)
+    return A
+def wygladz(H, prog=0.9, s=1.6):
+    P = np.pad(H, 1, 'edge'); O = [P[1 + a:P.shape[0] - 1 + a, 1 + b:P.shape[1] - 1 + b] for a in (-1, 0, 1) for b in (-1, 0, 1)]; roznica = np.max(O, 0) - np.min(O, 0)
+    w = np.clip(rozmyj((roznica > prog * 2).astype(float), 1.2) * 2.2, 0, 1); return H * (1 - w) + rozmyj(H, s) * w
+def stromo(H): return float((np.abs(np.diff(H, axis=0)) > 1.6).sum() + (np.abs(np.diff(H, axis=1)) > 1.6).sum())
+SUROWE = H; przed = stromo(H)
+H = wygladz(H, 0.9, 1.1)
+print('strome krawędzie siatki', przed, '→', stromo(H), '| zmienione punkty', round(float((np.abs(H - SUROWE) > 0.05).mean()) * 100, 1), '%, największa zmiana', round(float(np.abs(H - SUROWE).max()), 2), 'm')
 assert H.min() >= 0, H.min(); q = np.round(H * 100).astype('<u2'); out = os.path.join(ROOT, 'public/data/zamek-teren.bin')
 with open(out, 'wb') as f: f.write(struct.pack('<6i', x0, z0, KROK, H.shape[1], H.shape[0], int(ZERO * 100))); f.write(q.tobytes())
 print('siatka', H.shape[1], '×', H.shape[0], 'od', x0, z0, 'wysokości', round(H.min(), 2), '–', round(H.max(), 2), 'plik', os.path.getsize(out))
