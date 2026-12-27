@@ -24,3 +24,4 @@ Zdjęcia tylko oglądane; nic nie zostało odrysowane ani dołączone do projekt
 - Data „1955” na kartuszu bramy południowej pochodzi ze zdjęcia; „1952” na północnej to domysł (rok rozpoczęcia budowy).
 - Pozy i atrybuty posągów, ich rozmieszczenie w edykułach pawilonów, układ płotu, kontenerów i materiałów budowy.
 - Szyldy są opisowe, afisze zmyślone.
+- Pochylnia, stopnie i poręcz przy Teatrze Dramatycznym (27.12.2026): kształt i wymiary na oko z filmów deskorolkowych; położenie między małymi portykami wschodniej ściany jest domysłem, dobranym do wolnego miejsca. Spadek 5° i długość 6 m wynikają z czoła 0,52 m. Trójramienna latarnia i jej miejsce są przybliżone, gabloty teatru nie dodano.
