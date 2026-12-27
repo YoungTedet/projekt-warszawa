@@ -1,0 +1,3 @@
+import fs from 'node:fs'; import os from 'node:os'; import { pathToFileURL } from 'node:url';
+const { encodeToKTX2 } = await import(pathToFileURL(`${os.homedir()}/PROJEKT_WARSZAWA/robocze/postacie/koder/node_modules/ktx2-encoder/dist/node/index.js`)), [, , k, n] = process.argv, L = fs.readdirSync('ktx').filter((f) => f.endsWith('.rgba')).sort().filter((_, i) => i % n == k);
+for (const f of L) { const raw = new Uint8Array(fs.readFileSync(`ktx/${f}`)); fs.writeFileSync(`nowy/m/${f.replace('.rgba', '.ktx2')}`, await encodeToKTX2(raw, { isUASTC: false, qualityLevel: 200, compressionLevel: 2, generateMipmap: true, isKTX2File: true, isYFlip: false, isPerceptual: true, isSetKTX2SRGBTransferFunc: true, imageDecoder: async () => ({ data: raw, width: 512, height: 512 }) })); }
