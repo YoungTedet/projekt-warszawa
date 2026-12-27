@@ -26,6 +26,7 @@ export const TUNE = {
   limp: 6.2, // od tej siły (prędkość + dodatki) gleba może być bezwładna, a 2,5 wyżej jest zawsze
   runOut: 5.2, // wolniejsza wpadka kończy się zbiegnięciem z deski, szybsza upadkiem
   rampLaunch: 1.1, // o tyle m/s musi urwać się wznoszenie, żeby deska wyskoczyła z krawędzi rampy
+  grass: 3, grassIn: 2.2, grassLand: 0.9, grassMax: 1.1, // trawa: od jakiego oporu (m/s²) nawierzchnia jest trawą; najszybszy wjazd i lądowanie bez gleby; prędkość toczenia
   grindReach: 0.7, crash: 2.4, bump: 3.2, soft: 1.5, brush: 0.21, // strata prędkości na przeszkodzie, od której jest gleba (bump: tuż po pierwszym odepchnięciu przy ścianie); grindReach: klawisz ślizgu w sterowaniu prostym: łapie z takiej odległości bez względu na kierunek
   skid: 6.2, // hamowanie ciała ślizgającego się po ziemi po glebie, m/s²
   aim: 30 * Math.PI / 180, // z zamiarem nos albo ogon wystarczy taki obrót deski, żeby ślizg wyszedł w poprzek; resztę domyka postać
@@ -50,19 +51,23 @@ export class Skater {
   constructor(world, edges, onEvent = () => {}) {
     this.world = world; this.emit = onEvent;
     this.grid = new Map(); this.ends = new Map(); // krawędzie według końców, do przejścia ślizgu na następną
-    for (const e of edges) {
-      const k = `${Math.floor((e.ax + e.bx) / 40)},${Math.floor((e.az + e.bz) / 40)}`;
-      if (!this.grid.has(k)) this.grid.set(k, []);
-      this.grid.get(k).push(e);
-      for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (!this.ends.has(q)) this.ends.set(q, []); this.ends.get(q).push(e); }
-    }
+    for (const e of edges) this.krawedz(e);
     this.score = 0; this.done = new Set(); this.rng = 1; this.surface = null; this.studs = null; /* studs(x, z, y) = czy pod kółkami są wypustki dla niewidomych (plytki.js) */ this.water = null; /* water(x, z) = metry od brzegu kałuży w głąb, 0 = sucho */ this.kerbs = null; this.tail = null; this.help = SIMPLE; this.goofy = false; // surface(x, z) = opór nawierzchni w m/s²
     this.place(0, 0, 0);
+  }
+  // Krawędzie dochodzą i znikają także w trakcie gry: przenoszone ławki (src/player/rzeczy.js).
+  krawedz(e) {
+    const k = `${Math.floor((e.ax + e.bx) / 40)},${Math.floor((e.az + e.bz) / 40)}`; if (!this.grid.has(k)) this.grid.set(k, []); this.grid.get(k).push(e);
+    for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (!this.ends.has(q)) this.ends.set(q, []); this.ends.get(q).push(e); }
+  }
+  bezKrawedzi(e) {
+    const ta = (q) => q === e || (Math.abs(q.ax - e.ax) + Math.abs(q.az - e.az) + Math.abs(q.bx - e.bx) + Math.abs(q.bz - e.bz) < 0.04 && Math.abs(q.y - e.y) < 0.02), k = `${Math.floor((e.ax + e.bx) / 40)},${Math.floor((e.az + e.bz) / 40)}`; if (this.grid.has(k)) this.grid.set(k, this.grid.get(k).filter((q) => !ta(q)));
+    for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (this.ends.has(q)) this.ends.set(q, this.ends.get(q).filter((o) => !ta(o))); }
   }
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
   place(x, z, yaw, y = 0) {
     if (this.tail) this.commit();
-    Object.assign(this, { x, y, z, soaked: false, onStuds: false, studT: 0, drga: 0, rubP: null, rubT: 0, rubS: 0, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, lead: PACE.lead, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, shock: 0, hitN: 0, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
+    Object.assign(this, { x, y, z, soaked: false, onStuds: false, studT: 0, trawa: false, drga: 0, rubP: null, rubT: 0, rubS: 0, dir: yaw, v: 0, vy: 0, lean: 0, wind: 0, body: 0, spin: 0, switched: !!this.goofy, nollie: false, gest: false, grabId: null, softT: 0, boost: false, state: 'roll', climb: 0, pitch: 0, tilt: 0, slide: 0, wob: 0, impact: 0, buf: null, bufT: 0, held: null, next: null, nextT: 0, mongo: false, coy: 0, sink: 0, scrapeT: 0, takeSw: false, man: null, manT: 0, grabT: 0, grabbing: false, letGo: 9, lateF: false, lateB: false, charge: 0, charging: false, pushT: 0, lead: PACE.lead, sincePush: 9, pushV: 0, drag: 0, dragT: 0, rev: null, revT: 0, linkT: 0, lip: 0, backAir: false, land0: 0, miss: 0, loose: null, fall: null, lock: null, near: null, lockN: 0, left: null, shock: 0, hitN: 0, grindKey: 0, turnT: 0, best: { grind: 0, air: 0, man: 0 },
       flip: null, flips: [], line: [], ids: [], points: 0, quality: 1, bal: 0, balV: 0, grind: null, grindT: 0, regrind: 0, exitGoal: 0, exitSlide: false, airT: 0, bailT: 0, popY: y, peak: y, popped: false, combo: 1, idle: 9, landT: 9, prevCrouch: false, from: [x, z] });
   }
   get yaw() { return this.dir + this.body; }
@@ -169,7 +174,8 @@ export class Skater {
     if (inp.fwd && !inp.back && !g && !this.man && !this.rev && !this.charging && this.pushT <= 0 && this.v < TUNE.maxPush) { this.pushV = TUNE.push * (1 - this.v / (TUNE.maxPush + 1.1)) * this.help.push * (inp.mongo ? 0.9 : 1) * (1 + (paceOf(this.v) / 0.72 - 1) * Math.min(1, this.v / 3)); if (inp.goal) this.pushV = Math.min(this.pushV, Math.max(0.3, inp.goal - this.v)); if (this.v < 0.7) this.lead = PACE.start; else { this.lead = PACE.lead; this.pushV *= 0.96; } this.mongo = !!inp.mongo; this.pushT = paceOf(this.v); this.sincePush = 0; this.pushed = 0; this.pushTime = contactOf(this.v); this.toe = true; } // rzadsze odepchnięcia są mocniejsze, więc rozpędzanie trwa tyle samo; pierwsze z miejsca ma dawną siłę i zaczyna działać po 0,1 s, gdy ciężar idzie w przód; goal: prędkość, której spokojna jazda nie przekracza
     // Prędkość rośnie wtedy, gdy stopa pcha ziemię, a nie skokiem na początku ruchu.
     if (this.pushV) { if (this.charging || this.man) this.pushV = 0; else if (this.sincePush > (this.lead < PACE.lead ? 0.1 : PACE.lead)) { if (this.toe && this.sincePush > this.lead) { this.toe = false; this.emit('push'); } const k = Math.min(1, dt / this.pushTime); this.pushed = (this.pushed ?? 0) + k; this.v += this.pushV * Math.min(k, 1 - this.pushed + k); if (this.pushed >= 1) this.pushV = this.pushed = 0; } } else this.pushed = 0;
-    if (this.surface && (this.dragT -= dt) <= 0) { this.dragT = 0.12; this.drag = this.surface(this.x, this.z) || 0; }
+    if (this.surface && (this.dragT -= dt) <= 0) { this.dragT = this.v > 4 ? 0.05 : 0.1; this.drag = this.surface(this.x, this.z) || 0; }
+    if (this.naTrawie(false, dt)) return;
     this.v = Math.max(0, this.v - (TUNE.roll + this.drag * Math.min(1, this.v / 2) + TUNE.air * this.v * this.v + 0.4 * Math.max(0, this.v - TUNE.rush) ** 2 + (inp.back && !this.man && !this.slide ? 5.5 + 0.3 * this.v : 0) + Math.abs(this.lean) * this.v * 0.035 + Math.abs(this.slide) * TUNE.slideDrag) * dt);
     // Kałuża: szarpnięcie przy wjeździe, potem woda zabiera część prędkości na każdym metrze; stanąć w niej nie sposób.
     const wet = this.water && Math.abs(this.y) < 0.06 ? this.water(this.x, this.z) > 0.02 : false;
@@ -330,8 +336,15 @@ export class Skater {
   get mult() { return 1 + 0.25 * Math.max(0, new Set(this.line).size - 1); }
   airTrick(half) { return describeAir({ half, sw: this.takeSw, flips: this.flips, height: this.peak - this.popY, popped: this.popped, ramped: this.ramped, nollie: this.nollie, other: this.takeSw !== this.goofy, grab: this.grabT, grabName: this.grabId ? GRABS[this.grabId] : this.lateF ? 'Nose' : this.lateB ? 'Tail' : this.body > 0.6 ? 'Melon' : 'Indy' }); }
 
+  // Trawa: kółka zapadają się w ziemi. Szybki wjazd i lądowanie po skoku kończą się glebą, a powoli da się po niej tylko przetoczyć.
+  naTrawie(lot = false, dt = 1 / 60) {
+    const t = lot && this.surface ? this.surface(this.x, this.z) >= TUNE.grass : this.drag >= TUNE.grass; if (!t) { this.trawa = false; return false; } const nowa = !this.trawa; this.trawa = true;
+    if (this.v > (lot ? TUNE.grassLand : TUNE.grassIn) && (nowa || lot)) { this.bail('Trawa', { land: lot }); return true; }
+    if (!lot && this.v > TUNE.grassMax) this.v = Math.max(TUNE.grassMax, this.v - 7 * dt); return false;
+  }
   land() {
     if (onStairs(this.world, this.x, this.z, this.y)) { this.impact = this.land0 = Math.min(1, -this.vy / 7); return this.bail('Schody', { land: true }); }
+    if (this.naTrawie(true)) { this.impact = this.land0 = Math.min(1, -this.vy / 7); return; }
     if (this.flip && this.flip.ang / FLIPS[this.flip.type].period > this.help.save) { this.flips.push({ type: this.flip.type, turns: 1 }); this.quality *= 0.6; this.flip = null; }
     if (this.flip) return this.bail(this.flip.bad ? 'Złapana bokiem' : 'Deska niezłapana', { flip: this.flip.type, turn: this.flip.ang / FLIPS[this.flip.type].period, off: this.miss, self: this.help.catch === 'self' });
     this.impact = this.land0 = Math.min(1, -this.vy / 7); this.prevCrouch = false; // przytrzymana spacja od razu ładuje następne wybicie

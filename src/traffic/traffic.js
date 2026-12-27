@@ -47,6 +47,9 @@ const inRects = (n, q, m) => { for (let i = 0; i < n; i++) { const b = RECT[i], 
 // Pola siatki aut: bok 32 m, więc sąsiedzi do 26 m są zawsze w 3 × 3 polach. Co leży poza ±2 km, trafia do pól brzegowych, więc sąsiedztwo dalej się zgadza.
 const PLOT = 32, ROW = 128, side = (v) => { const i = Math.floor(v / PLOT) + ROW / 2; return i < 0 ? 0 : i > ROW - 1 ? ROW - 1 : i; }, plot = (x, z) => side(x) * ROW + side(z), byId = (a, b) => a - b;
 const CLS = (ang) => (Math.abs(Math.cos(ang - GRID)) > 0.707 ? 0 : 1); // faza zależy tylko od kierunku ulicy, więc sygnalizator pamięta swoją klasę w `cls`
+// Które lampy świecą (bity: 1 zielona, 2 żółta, 4 czerwona) u aut i u pieszych idących w tym samym kierunku. Jak w Warszawie: przed zielonym czerwone z żółtym, a pieszym zielone na końcu miga.
+export function lampy(cls, t) { const p = (((t + cls * CYCLE / 2) % CYCLE) + CYCLE) % CYCLE; return { auta: p < 17 ? 1 : p < 20 ? 2 : p > CYCLE - 1.2 ? 6 : 4, piesi: p >= 17 ? 4 : p > 13 && Math.floor(p * 2.4) % 2 ? 0 : 1 }; }
+lampy.klasa = CLS;
 // Ile sekund potrwa jeszcze zielone; 0, gdy już go nie ma.
 const greenLeft = (ang, t) => { const cls = CLS(ang); return Math.max(0, 17 - ((((t + cls * CYCLE / 2) % CYCLE) + CYCLE) % CYCLE)); };
 

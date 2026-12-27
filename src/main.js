@@ -38,6 +38,9 @@ import { loadFoto } from './world/grafiki.js';
 import { loadGraffiti } from './world/graffiti.js';
 import { loadBodies, preloadBodies, ready } from './world/nadwozia.js';
 import { clearDir, stand } from './skate/stand.js';
+import { Rzeczy, CHWYT } from './player/rzeczy.js';
+import { RzeczyWidok } from './world/rzeczy.js';
+import { nameOf, B } from './player/gamepad.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
@@ -71,6 +74,20 @@ const trzyma = (skate.rider.telefon = new TelefonReka()); // telefon w prawej d�
 underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
 const woda = new Woda(scene, city, { deska: (k) => sound.ctx && sound.bank.play('kaluza:kola', { to: sound.bus.deska, gain: 0.18 + 0.5 * k, rate: 1.12 - 0.16 * k }), krok: (k) => sound.ctx && sound.bank.play('kaluza:krok', { to: sound.bus.ludzie, gain: 0.22 * Math.min(1.4, k) }), kola: (x, z, k) => { const o = sound.ctx && sound.at(x, z, 45, 0.5, sound.bus.miasto); if (o) sound.bank.play('kaluza:kola', { to: o.to, delay: o.delay, gain: 0.3 + 0.7 * k, rate: 0.9, far: true }); } }); // kałuże: src/world/kaluze.js
+// Hulajnogi do przewracania, ławki i drewniane płyty do przenoszenia (src/player/rzeczy.js); obraz dochodzi, gdy stoją kafle.
+const rzeczy = new Rzeczy(city, collision, { edges: skate.skater, on: (co, r, d) => halas(co, r, d) }); let ruszone = null, zlap = { t: 0, sz: 0 };
+rzeczy.widac = (x, z) => traffic?.sim.seen(x, z); skate.plyty = (x, z) => rzeczy.naPlycie(x, z);
+function halas(co, r, d = {}) { if (!sound.ctx) return; const me = skate.active ? skate.skater : mover, k = 1 / (1 + (Math.hypot(r.x - me.x, r.z - me.z) / 6) ** 2), gra = (n, gain, o = {}) => sound.bank.play(n, { to: sound.bus.deska, gain: gain * k, ...o });
+  if (co === 'trącona') gra('clatter', 0.35 + 0.06 * Math.min(8, d.v ?? 2), { rate: 1.15 }); else if (co === 'upadła') { gra('clatter', 0.3 + 0.7 * d.v, { rate: 0.78 }); gra('blat:metal', 0.25 + 0.6 * d.v, { rate: 0.8 }); }
+  else if (co === 'spadła' || (co === 'odstawiona' && r.typ === 'ławka')) { gra('pop', 0.7, { rate: 0.6 }); gra('bail', 0.35, { rate: 0.8 }); } else if (co === 'wzięta') gra('push', 0.4, { rate: 0.7 }); else if (co === 'szura') gra('push', 0.16 + 0.12 * d.v, { rate: 0.55 + 0.1 * Math.random() }); }
+// Klawisz E albo B na padzie, tylko pieszo: łapie to, co jest w zasięgu, albo odstawia. Q albo RB obraca.
+function chwyt() { if (skate.active || mover.flying) return false; if (rzeczy.trzyma) { rzeczy.odstaw(); return true; } const q = rzeczy.siega(mover.x, mover.z, mover.y, controls.yaw); if (!q) return false; if (q.zajeta) skate.ui.toast('Ktoś siedzi na tej ławce'); else if (skate.carry.on) skate.ui.toast(`Najpierw odłóż deskę (${skate.lab().off})`); else rzeczy.wez(q.r, { x: mover.x, z: mover.z, y: mover.y, yaw: controls.yaw }); return true; }
+function rzeczyKrok(dt) {
+  const naDesce = skate.active, me = naDesce ? skate.skater : mover; if (naDesce) { const s = me, [fx, fz] = s.fwd(), n = s.state === 'off' ? 0 : rzeczy.przejazd(s.x, s.z, s.y, fx * s.v, fz * s.v, 0.32, dt); if (n && s.state === 'roll') { s.v *= 0.84 ** n; s.wob = Math.max(s.wob, 0.5); } } else if (!mover.flying) { const n = rzeczy.przejazd(mover.x, mover.z, mover.y, mover.vx, mover.vz, 0.36, dt); if (n && mover.speed > 2.4) { mover.vx *= 0.8; mover.vz *= 0.8; } }
+  if (rzeczy.trzyma) { if (naDesce || mover.flying) rzeczy.odstaw(); else { rzeczy.nies(dt, { x: mover.x, z: mover.z, y: mover.y, yaw: controls.yaw }); const r = rzeczy.trzyma; if (r?.typ === 'ławka' && r.sunie > 0.25 && (zlap.sz -= dt * (0.5 + r.sunie)) < 0) { zlap.sz = 0.34; halas('szura', r, { v: Math.min(2, r.sunie) }); } } }
+  rzeczy.step(dt, me); ruszone?.update(dt);
+  if ((zlap.t -= dt) < 0) { zlap.t = 0.12; const pad = controls.pad.raw && skate.input.device === 'pad', k = pad ? nameOf(controls.pad.kind, B.B) : 'E', o = pad ? nameOf(controls.pad.kind, B.RB) : 'Q', q = naDesce || mover.flying || telefon?.mapa?.on ? null : rzeczy.trzyma ? { r: rzeczy.trzyma } : rzeczy.siega(mover.x, mover.z, mover.y, controls.yaw), nazwa = q && (q.r.typ === 'ławka' ? 'ławkę' : 'płytę'); hud.chwyt(!q || q.zajeta ? null : rzeczy.trzyma ? `${k}: odstaw ${nazwa}` : `${k}: złap ${nazwa}`, rzeczy.trzyma ? `${o}: obróć` : ''); }
+}
 skate.onKamera = (gleba) => { glide = { t: 0, time: gleba ? 0.3 : 0.45, p: camera.position.clone(), q: camera.quaternion.clone() }; }; // za deską ↔ z oczu
 skate.skater.water = (x, z) => woda.map.at(x, z);
 
@@ -82,6 +99,8 @@ function onAction(type, v) {
   if (type === 'lock') { if (v) hud.help(false); return; }
   if (skate.key(v)) hud.help(false);
   else if (v === 'KeyB') toggleBoard();
+  else if (v === 'KeyE') chwyt();
+  else if (v === 'KeyQ') rzeczy.obroc();
   else if (v === 'KeyM') sound.toggle();
   else if (v === 'KeyF') toggleFly();
   else if (v === 'KeyN') nextTime();
@@ -156,7 +175,7 @@ function frame(now) {
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
-    const go = controls.input(); skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); mover.update(go, dt); const o = (chod = stride.update(mover, dt)), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
+    const go = controls.input(); if (rzeczy.trzyma) { const k = CHWYT.wolniej[rzeczy.trzyma.typ]; go.fast = go.jump = false; go.fwd *= k; go.side *= k; } skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); mover.update(go, dt); const o = (chod = stride.update(mover, dt)), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
     camera.position.set(mover.x + c * o.x + stride.wx, mover.y + mover.profile.eye + o.y, mover.z - s * o.x + stride.wz);
     camera.rotation.set(controls.pitch + o.pitch, controls.yaw + o.yaw, o.roll);
     slide(dt);
@@ -164,6 +183,7 @@ function frame(now) {
     if (away <= 0.45) body.bare.mesh.visible = away < 0.1; // ciało bez głowy dopiero z oczu: kamera nad karkiem widziałaby pusty kołnierz
     skate.walk(dt, mover, body.legs); for (const f of [body.full, body.bare]) { const held = skate.carry.grip > 0.5; if (f.grip) f.grip[1] = held ? 1 : trzyma.widac ? CHWYT_TEL : 0; else if (held && f.mesh.iFx.array[0] !== 8) { f.mesh.iFx.array[0] = 8; f.mesh.iFx.needsUpdate = true; } } // prawa dłoń zaciśnięta na desce
   }
+  if (!M) rzeczyKrok(dt);
   if (!skate.active) trzyma.przypnij(body.full, skate.carry.on ? 0 : 1);
   woda.deska(skate.skater, dt, skate.active); if (!skate.active && stride.hit && !mover.flying && Math.abs(mover.y) < 0.06) woda.krok(mover.x, mover.z, stride.hit); if (traffic) woda.auta(traffic.sim.cars, mover); woda.update();
   telefon?.aparat.kadr(dt, camera, graphics.get('fov')); const turned = aim(camera), O = M ? camera.position : mover; // co jest w kadrze: pule kafli, aut i dalekich drzew
@@ -207,7 +227,7 @@ world.stream().then(async () => {
   minimap = new Minimap(hud.canvas, city, ZNANE); minimap.low = (...a) => underground.map(...a);
   stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer).then(() => loadGraffiti(renderer)); // zdjęcia reklam i witryn oraz graffiti dochodzą na końcu
   await rest();
-  traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = traffic.sim.walkers; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
+  traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = rzeczy.walkers = traffic.sim.walkers; rzeczy.walkers.rzeczy = rzeczy; rzeczy.idlers = traffic.idlers.spots; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
   underground.keep(traffic.crowd.pool.sets); await underground.build(rest);
   // Mieszkańcy (238 osób) wczytują się porcjami od razu po ruchu ulicznym; do tego czasu ulice są puste, bo dawnych postaci już nie ma.
@@ -219,9 +239,9 @@ world.stream().then(async () => {
     captions = new Napisy(hud.root, (x, y, z) => collision.hits(x, z, y, 0.06, 0.05, 0, 0)); const v = new Voices(sound, bare ? spoken() : names(URLS), { get, silent: bare, show: (q, job, person) => captions.show(q, job, person), say: (q) => captions.say(q), hush: (job) => captions.hush(job) }); v.lektor.mild = captions.mild; captions.onMild = (on) => v.lektor.soften(on);
     v.stages = new Aktorzy(scene, v.lektor, { seen: (x, z) => traffic.sim.seen(x, z), post: (x, z, r) => traffic.sim.walkers.post(x, z, r), seats: traffic.sim.walkers.seats }); v.groups = new Grupy(traffic.idlers, (r) => !!v.lektor.files(r), undefined, (r) => v.lektor.ago(r.id) < 1e8); v.groups.hidden = (p) => v.stages.hidden(p); v.groups.kept = (g) => v.lektor.kept(g); traffic.idlers.refresh(mover.x, mover.z); voices = v; if (import.meta.env.DEV) window.__app.voices = v;
   }).catch((e) => console.warn('Głosy:', e.message));
-  const joined = world.decorate().then(() => world.joinGround());
+  const joined = world.decorate().then(() => { ruszone = new RzeczyWidok(scene, world, sky, rzeczy); return world.joinGround(); });
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
   loadReady().then((ok) => ok && sky.refresh()); // meble uliczne z gotowych modeli
   import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); wczytajPalce(); wczytajWstawanie(); });
 });
-if (import.meta.env.DEV) window.__app = { woda, stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };
+if (import.meta.env.DEV) window.__app = { rzeczy, woda, stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };

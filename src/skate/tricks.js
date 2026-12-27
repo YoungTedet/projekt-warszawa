@@ -100,6 +100,7 @@ export function why(reason, w = {}, L = {}) {
     case 'Zderzenie z człowiekiem': return 'Ktoś nie zdążył odskoczyć. Omijaj tłum szerzej albo zwolnij.';
     case 'Płytki dla niewidomych': return w.slide ? 'Powerslide na wypustkach blokuje kółka. Zahamuj przed nimi.' : 'Kółka zahaczyły o wypustki w skręcie. Przejeżdżaj przez nie prosto.';
     case 'Schody': return w.up ? 'Schodów nie da się podjechać. Wnieś deskę pieszo albo znajdź pochylnię.' : w.land ? 'Lądowanie na stopniach. Przeskocz całe schody albo zjedź po poręczy.' : 'Deska nie zjedzie po stopniach. Przeskocz całe schody, zjedź po poręczy albo zejdź z deski.';
+    case 'Trawa': return w.land ? 'Deska nie ląduje na trawie. Połóż drewnianą płytę albo doleć do chodnika.' : 'Na trawę wjeżdżaj powoli albo po drewnianych płytach: leżą przy trawnikach, pieszo łapiesz je klawiszem E.';
     case 'Krawężnik': return w.short ? 'Za krótki skok. Wybij się bliżej krawężnika albo mocniej.' : `Przeskocz go ollie, najedź w manualu z nosem w górze albo użyj obniżenia przy przejściu.`;
     default: return '';
   }

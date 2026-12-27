@@ -30,4 +30,4 @@
 @media (max-width: 720px) { #hud .skate .card { width: 230px; } }
 @media (prefers-reduced-motion: reduce) { #hud .skate .call { transition: none; } }
 #hud .skate.afoot > :not(.call) { display: none; }
-#hud .footboard { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 14px; align-items: baseline; background: #10151ec0; color: #fff; padding: 7px 15px; border-radius: 4px; white-space: nowrap; font-size: 15px; } #hud .footboard[hidden] { display: none; } #hud .footboard span { font-size: 13px; opacity: .8; } #hud .footboard span:empty { display: none; }
+#hud .chwyt, #hud .footboard { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 14px; align-items: baseline; background: #10151ec0; color: #fff; padding: 7px 15px; border-radius: 4px; white-space: nowrap; font-size: 15px; } #hud .chwyt { bottom: 74px; } #hud .chwyt[hidden], #hud .footboard[hidden] { display: none; } #hud .chwyt span, #hud .footboard span { font-size: 13px; opacity: .8; } #hud .chwyt span:empty, #hud .footboard span:empty { display: none; }

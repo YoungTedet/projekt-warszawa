@@ -107,6 +107,8 @@ export function markGround({ grass, cover, lines, beds }) {
 
 // Siatka z danymi instancji (x, z, obrót, skala), którą wypełnia `fill` po przejściu paru metrów.
 let dense = 1; const lawns = [];
+let przykryte = null; // (x, z, zapas) → czy w tym miejscu leży drewniana płyta (rzeczy.js)
+export function przykryj(f = przykryte) { przykryte = f; for (const m of lawns) m.redo(); }
 export function setGrass(k) { dense = k; for (const m of lawns) m.redo(); } // gęstość kępek z opcji graficznych: 0 = bez kępek
 export function followMesh(geometry, material, { cap, step, maxY, fill }) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geometry.index;
@@ -170,7 +172,7 @@ function lawnRing({ tile, r0, r1, step: gap, w, h, edge, fade, size, cap, move }
       let n = 0; const i0 = Math.floor((x - r1) / step), i1 = Math.floor((x + r1) / step), j0 = Math.floor((z - r1) / step), j1 = Math.floor((z + r1) / step);
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1 && n < cap; i++) {
         const px = (i + cellHash(i, j, 1)) * step, pz = (j + cellHash(i, j, 2)) * step, d = (px - x) ** 2 + (pz - z) ** 2;
-        if (d > r1 * r1 || d < r0 * r0 || !isLawn(px - edge, pz - edge) || !isLawn(px + edge, pz - edge) || !isLawn(px - edge, pz + edge) || !isLawn(px + edge, pz + edge)) continue;
+        if (d > r1 * r1 || d < r0 * r0 || !isLawn(px - edge, pz - edge) || !isLawn(px + edge, pz - edge) || !isLawn(px - edge, pz + edge) || !isLawn(px + edge, pz + edge) || przykryte?.(px, pz, edge + 0.12)) continue;
         const o = n++ * 4; a[o] = px; a[o + 1] = pz; a[o + 2] = cellHash(i, j, 3) * 6.283; a[o + 3] = 0.75 + 0.55 * cellHash(i, j, 4); b[o] = 0;
       }
       return n;
