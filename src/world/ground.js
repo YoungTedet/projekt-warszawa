@@ -10,7 +10,8 @@ import { buildTufts, GRASS_COLOR, markGround } from './grass.js';
 import { buildBeds, plantBeds } from './flowers.js';
 import { dashes, drawMarkings } from './markings.js';
 import { zamek } from '../obszar.js';
-import { ziemia } from './na-terenie.js';
+import { ziemia, wzniesienie } from './na-terenie.js';
+import { wPortalu } from '../geo/wzgorze.js';
 
 // Cała nawierzchnia leży na y = 0 i nie zapisuje głębi. O tym, co jest na wierzchu,
 // decyduje wyłącznie kolejność rysowania, więc warstwy nie mogą migotać.
@@ -73,7 +74,7 @@ export function buildGround(tile) {
     const c = Math.cos(a), s = Math.sin(a), v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * len) / 2, t = (j * wid) / 2; return L[k].vert(x + u * c - t * s, 0, z + u * s + t * c, 0, 1, 0, col, u, t, type, more); }); L[k].tri(v[0], v[2], v[1]); L[k].tri(v[0], v[3], v[2]);
   };
   const cov = tile.covers ?? [], tact = tile.tact ?? [], fills = tile.fills ?? [];
-  const painted = (x, z) => [[tile.zebra, 3, 3.2], [tile.arrows ?? [], 4, 3.2], [tile.stops ?? [], 4, 2.6]].some(([l, n, d]) => { for (let i = 0; i < l.length; i += n) if (Math.hypot(l[i] / 100 - x, l[i + 1] / 100 - z) < d) return true; return false; });
+  const painted = (x, z) => [[tile.zebra, 3, 3.2], [tile.arrows ?? [], 4, 3.2], [tile.stops ?? [], 4, 2.6], [tile.gole ?? [], 2, 0.3]].some(([l, n, d]) => { for (let i = 0; i < l.length; i += n) if (Math.hypot(l[i] / 100 - x, l[i + 1] / 100 - z) < d) return true; return false; });
   for (let i = 0; i < cov.length; i += 4) flat('iron', cov[i + 1] / 100, cov[i + 2] / 100, cov[i + 3] / 1000, ...COVER_SIZE[cov[i]], cov[i], C.curb, painted(cov[i + 1] / 100, cov[i + 2] / 100) ? 0 : 1);
   for (let i = 0; i < tact.length; i += 4) flat('iron', tact[i] / 100, tact[i + 1] / 100, tact[i + 2] / 1000, tact[i + 3] / 100, 0.8, 4, C.curb, naMarszalkowskiej(tact[i] / 100, tact[i + 1] / 100) ? 1 : 0);
   const guide = tile.guide ?? []; for (let i = 0; i < guide.length; i += 4) flat('iron', guide[i] / 100, guide[i + 1] / 100, guide[i + 2] / 1000, guide[i + 3] / 100, SZER, 9, C.curb); const zeb = buildZebra(guide);
@@ -222,6 +223,7 @@ function cycleway(L, pts, w, p) {
   }
 }
 
+export const buildRise = () => wzniesienie(surfaceMaterial('base', { vertexColors: false, color: C.ground }), wPortalu); // plac przy obelisku, geo/wzgorze.js
 export function buildBasePlane() {
   if (zamek) return ziemia(surfaceMaterial('base', { vertexColors: false, color: C.ground }));
   const g = new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2);

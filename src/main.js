@@ -70,7 +70,7 @@ try { city = (zamek ? applyZamek : applyLandmarks)(await cityPromise); } catch (
   const p = document.createElement('p'); p.id = 'error'; p.textContent = e.message; document.body.append(p);
   throw e;
 }
-const wzgorze = zamek ? new TerenGL(renderer, teren.siatka, teren.y(0, 0)) : null; // przed pierwszym shaderem
+const wzgorze = teren.siatka ? new TerenGL(renderer, teren.siatka, teren.y(0, 0)) : null; // przed pierwszym shaderem
 const SRODEK = { x: (city.bounds.minX + city.bounds.maxX) / 2, z: (city.bounds.minZ + city.bounds.maxZ) / 2 }; // środek mapy: cienie podczas lotu nad miastem
 const collision = CollisionWorld.fromCity(city), ZNANE = new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]); // bryły wyróżnione na minimapie
 const mover = new Mover(collision), stride = new Stride(); // stride: rytm kroku, z niego kamera, dźwięk i nogi
@@ -234,7 +234,7 @@ function frame(now) {
   const gora = M && O.y > 60 ? SRODEK : mover; sky.zGory(M ? M.wysoko : 0); sky.update(gora.x, O.y, gora.z); /* z wysoka cienie obejmują całe miasto, więc nie muszą iść za kamerą */ if (settled) { const q = M ? M.srodek : mover; spotyModele.update(dt, q.x, O.y, q.z, world.detail); } samolot.update(dt, camera, sky.current.lit, controls.yaw, O.y);
   if (far && n % (M ? 4 : 10) === 0) far.update(O.x, O.y, O.z);
   captions?.frame(dt, camera);
-  if (wzgorze) { wzgorze.poziom = M?.poziom ?? null; wzgorze.klatka(camera.position, dt); } world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); }
+  if (wzgorze) { wzgorze.poziom = M?.poziom ?? (teren.siatka.miejscowy && !mover.flying ? teren.y(mover.x, mover.z) : null); /* w centrum grunt ma uskoki, więc kamera trzyma się poziomu gracza, a nie tego, co jest pod nią */ wzgorze.klatka(camera.position, dt); } world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); }
   if (settled && !M && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
   if (minimap && !M && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
   if (streets && n % 10 === 0) { hud.setStreet(underground.name(mover.x, mover.y, mover.z) ?? streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }

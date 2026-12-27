@@ -217,3 +217,14 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 13:39 | Sala Kongresowa, ok. (−100, 25) | Okrągła fasada z parami kolumn, ciemne litery nazwy nad gzymsem po obu stronach, płaskorzeźby i posągi we wnękach; latarnie z trzema ciepłymi kulami; remont: ogrodzenie z białymi, czarnymi i zielonymi planszami wysokości 2 m | litery i ogrodzenie: ? | 3 |
 | 14:55 | przy Kongresowej, od północnego zachodu | Za ogrodzeniem 3–4 piętra białych kontenerów budowlanych z niebieskimi oknami i rusztowaniem; słupki z łańcuchem lub poprzeczką, znak drogi jednokierunkowej | ? | 2 |
 | 16:09 | blok przy Emilii Plater | Ośmiopiętrowy blok z pasami balkonów, pionowy pas światła klatki schodowej, pojedyncze ciepłe okna; za nim czerwony wzór na Złotej 44 | ? | 2 |
+
+## Zjazd i spoty pod obeliskiem przy Pałacu
+
+Źródła: filmy FzKU1BFNClw (0:17–0:24, 0:59–1:15, 2:27–2:36) i uyAZHZePs2k (0:28–0:30), post DN58gr5jCCN, artykuł o budowie wjazdu z 24.04.2024 (https://inzynierbudownictwa.pl/realizacja-wjazdu-do-podziemi-teatru-rozmaitosci-w-warszawie/), OSM w1186504681, n11020001621, w953602884. Tylko oglądane, w repozytorium nie ma żadnego kadru.
+
+- **Głębokość:** ok. 8 m poniżej placu, ±1 m. Wychodzi tak z dwóch rzeczy: z rzędów okładziny na zdjęciu portalu (płyta ma 1 m) i z rzędnych fundamentów w artykule (od 36,65 do 27,20 na 76 m). W grze 7,7–8 m i najwyżej 12,6% spadku. Skan GUGiK w wykopie jest starszy niż zjazd, więc wysokości drogi z niego nie bierzemy; z niego jest poziom placu (1,4 m nad Zagrodą).
+- **Ściany:** jasnoszary granit, pionowe płyty 0,5 × 1 m w ciągłych rzędach, wierzch poziomy z szeroką jasną czapką, od strony placu małe czarne oprawy nad posadzką.
+- **Portal:** prosty otwór na całą szerokość (ok. 11 m), wysokość od jezdni ok. 5,8 m, nad nim pas płyt 3,25 m, za nim próg stropu ok. 1 m niżej. W tunelu gładki beton i belki co 1,65 m.
+- **Przyjęte, bez źródła:** krata w portalu, lampy w tunelu, żwir na wierzchu portalu. OSM podaje tylko, że wjazd jest prywatny.
+- **Pokrywa i śmietnik (spot 37):** jasna okrągła pokrywa w prostokącie z ciemnej kostki, uniesiona o ok. 14 cm, za nią betonowy śmietnik 0,62 m. Na filmie śmietnik stoi prawie przy pokrywie, w grze 0,75 m dalej, żeby dało się go przeskoczyć.
+- **Stopnie obelisku:** 0,45 i 0,38 m, na oko z filmów.
