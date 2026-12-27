@@ -50,3 +50,23 @@ Wniosek: `leaf` w `TIMES` przyciemnia zieleń w krzywej tonalnej, niebo daje w c
 `src/world/detal.js` buduje z bliska (do 80 m, do ok. 8 m wysokości) opaski, parapety, gzymsy, zworniki, boniowanie i okienka piwnic. Podział i wymiary okien pochodzą z tego samego wzoru co w `facade.js`; same ozdoby są typowe dla epoki budynku, a nie odrysowane z konkretnej kamienicy. Okienka piwnic i osprzęt na szczytach przychodni (kratki, rury, skrzynka, tabliczka) są wymyślone.
 
 Szukane gotowe rozwiązania: zestawy gzymsów i okien w wynikach wyszukiwania były płatne albo bez licencji CC0 (CGTrader, TurboSquid), więc żadnego nie pobrano. Tynk, beton i cegła zostają z Poly Haven (CC0, spis w `docs/tekstury.md`). Manekiny i towar w witrynach to własne obrazy z atlasu opisanego w `docs/grafiki.md`.
+
+## Światło odbite, powietrze i wywołanie (25 grudnia)
+
+Trzy zmiany w obrazie końcowym i w mgiełce. Gałąź `swiatlo`, wyłącznik do porównań: `__app.post.gi = false; __app.post.grade = false`, a cały starszy wygląd daje `?wyglad=stary`.
+
+- **Światło odbite** (`GI`, `GI_BLUR` w `src/post.js`, opcja `gi` w grafice). Cieniowanie zakamarków zapamiętuje też barwę tego, co zasłania, więc cień przy pomarańczowym parasolu jest ciepły, a dół ściany przy słonecznym chodniku jaśniejszy. Dwa zasięgi: ok. 2 m w połowie rozdzielczości i ok. 7 m w ćwiartce.
+- **Powietrze** (`fog_fragment` w `light.js`): błękit rozprasza się mocniej niż czerwień, a mgiełka dnia ma zasięg 1200 m zamiast 2400 m.
+- **Wywołanie** (`LOOKS` w `sky.js`, koniec `FINAL` w `post.js`): wyrazistość liczona wobec rozmytego obrazu, chłodniejszy cień i cieplejsze światło. Dzień jest naświetlony mocniej (`ev` 2,2 zamiast 1,45), a niebo ze zdjęcia jaśniejsze.
+
+Co sprawdzono z gotowych rozwiązań:
+
+| Rozwiązanie | Licencja | Decyzja |
+|---|---|---|
+| Jimenez i in. 2016, „Practical Real-Time Strategies for Accurate Indirect Occlusion” (artykuł) | opis metody | wzięta zasada, kod własny |
+| Mayaux 2018, HBIL (artykuł) | opis metody | wzięta zasada zapamiętywania barwy, kod własny |
+| N8AO | CC0 | nie: samo cieniowanie bez barwy, a własne już mamy |
+| realism-effects | MIT | nie: wymaga innego łańcucha obrazu i jest ciężkie |
+| LYGIA | własna, z ograniczeniami | nie: licencja nie pasuje do publicznego repozytorium |
+
+Dobrane na oko: siła odbicia (0,38), zasięgi, barwy w `LOOKS` i jasność nieba. **Niezmierzone:** koszt na karcie graficznej. Zdjęcia porównawcze powstały na procesorze, więc etykieta „średni” przy opcji `gi` jest założeniem do sprawdzenia na Macu.

@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Carver } from './rzezbiarz.js';
 import { DECKS, DECK, deckHeight as H } from '../wiadukt.js';
+import { mat } from '../../world/przedmioty.js';
 
-const TAR = 0x4a4b4d, PAINT = 0xd9d8d2, EDGE = 0xb9b4a8, SIDE = 0x8f8b82, UNDER = 0x77736b, WALL = 0x9a958a, STEEL = 0xb3a994;
+const TAR = mat('beton', 0x4a4b4d), PAINT = 0xd9d8d2, EDGE = mat('lany', 0xb9b4a8), SIDE = mat('lany', 0x8f8b82), UNDER = mat('lany', 0x77736b), WALL = mat('lany', 0x9a958a), STEEL = mat('lakier', 0xb3a994);
 export default function wiadukt({ propMaterial }) {
   const list = [];
   for (const k of DECKS) {

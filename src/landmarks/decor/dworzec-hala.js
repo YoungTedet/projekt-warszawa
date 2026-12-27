@@ -131,7 +131,7 @@ class Build {
 const WINDOW = ['chleb', 'hi_zaluski', 'wi_bozenka', 'wi_rozmaz', 'wi_makdonica', 'pyzy', 'apteka', 'podroz', 'kwiaty', 'kawa', 'hi_obiady', 'winyle']; // zdjęcie na szybie lokalu, w kolejności szyldów z dworzec-druk.js
 const WHITE = [0.74, 0.74, 0.73], STEEL = [0.46, 0.47, 0.48], DARK = [0.075, 0.08, 0.085], GOLD = [1.35, 0.95, 0.50];
 export default function hala({ propMaterial }) {
-  const B = new Build(), D = new Build(), G = new Build(), X = new Carver(HALL), ceil = (v) => soffit(v) - 0.3, CLEAR = [0, 0, 0], FACADE = [1, 0, 0], K0 = [0, 0, 0, 0], GLOW = [T.GLOW, 0, 0, 0], BLACK = [0.045, 0.047, 0.05], CONC = [0.52, 0.52, 0.51];
+  const B = new Build(), D = new Build(), G = new Build(), X = new Carver({ ...HALL, as: 'stal' }), ceil = (v) => soffit(v) - 0.3, CLEAR = [0, 0, 0], FACADE = [1, 0, 0], K0 = [0, 0, 0, 0], GLOW = [T.GLOW, 0, 0, 0], BLACK = [0.045, 0.047, 0.05], CONC = [0.52, 0.52, 0.51];
   // --- sufit i ściany szczytowe piętra ---
   const vs = Array.from({ length: 25 }, (_, i) => -V1 + (2 * V1 * i) / 24); for (let i = 0; i < 24; i++) {
     const a = vs[i], b = vs[i + 1]; B.quad([[U0, ceil(a), a], [U1, ceil(a), a], [U1, ceil(b), b], [U0, ceil(b), b]], [0, -1, 0], [0.135, 0.128, 0.125], [T.CEIL, 0, 0, 0]);

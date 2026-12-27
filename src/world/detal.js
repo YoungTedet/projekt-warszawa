@@ -16,7 +16,7 @@ export function opening(era, look, bw, fh, ground, last, balcony) {
 }
 
 // Rysowanie na ścianie: t metry wzdłuż, y wysokość, o wysunięcie. `wall` = rodzaj przęsła, gdy lico ma dostać ten sam tynk i brud co ściana.
-function tools(mb, w, { p, q, L, tx, tz, nx, nz, flat }) {
+export function tools(mb, w, { p, q, L, tx, tz, nx, nz, flat }) {
   const { ua, bw, fh, seed, y0, style = 1 } = w;
   const quad = (pts, n, col, e) => { // wprost do tablic: przy 400 tys. trójkątów wywołania vert() z rozwijaniem list wydłużały wczytywanie o sekundę
     const { p: P, n: N, c: C, e: E, f: G, i: I } = mb, v = P.length / 3, m = mb.face;
@@ -29,7 +29,7 @@ function tools(mb, w, { p, q, L, tx, tz, nx, nz, flat }) {
     if (over) quad([[t0, b, o], [t0, b, from], [t1, b, from], [t1, b, o]], [0, 1, 0], col); if (under) quad([[t0, a, from], [t0, a, o], [t1, a, o], [t1, a, from]], [0, -1, 0], col);
     if (ends) { quad([[t0, a, from], [t0, b, from], [t0, b, o], [t0, a, o]], A, col); quad([[t1, a, o], [t1, b, o], [t1, b, from], [t1, a, from]], B, col); }
   };
-  return { quad, box, F };
+  return { quad, box, F, A, B };
 }
 
 // Budynki bez epoki (style 1–3 w facade.js): wysunięte filary i pasy między oknami oraz parapety, w podziale z shadera.
@@ -44,7 +44,7 @@ function plainWall(mb, w) {
 }
 
 // w: { p, q końce ściany, ua, ub numery przęseł, bw, fh, floors, era, seed, finish, col, y0, iv odsłonięte przedziały, mark rodzaje przęseł, face(g) atrybut ściany }
-export function detail(mb, w) {
+export function detail(mb, w, from = 0, to = TOP) { // from, to: zakres wysokości; część powyżej TOP dokłada przyziemie.js
   if (!w.era) { plainWall(mb, w); return; }
   const { p, q, ua, ub, bw, fh, era, seed, y0, iv, mark, finish } = w, L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 1.2 || ub - ua < 0.8 || finish > 4.5) return;
   const tx = (q[0] - p[0]) / L, tz = (q[1] - p[1]) / L, nx = tz, nz = -tx, look = frac(seed * 23.7), floors = w.floors, flat = [0, y0, -1, seed];
@@ -56,7 +56,7 @@ export function detail(mb, w) {
   const tenement = era === ERA.TENEMENT, rich = tenement && look >= 0.60, framed = tenement ? look > 0.28 : era === ERA.MDM || era === ERA.OFFICE;
 
   // --- okna ---
-  for (let f = 0; f < floors && y0 + f * fh + 1 < TOP; f++) for (let k = first; k <= last; k++) {
+  for (let f = 0; f < floors && y0 + f * fh + 1 < to; f++) for (let k = first; k <= last && y0 + f * fh + 1 >= from; k++) {
     const g = kind(k), ground = f === 0; if (ground && g > 0.5 && g < 3.5) continue;
     const o = opening(era, look, bw, fh, ground, f > floors - 1.5, g === 4); if (!o) continue;
     const t = T(k + 0.5), y = y0 + f * fh, lo = y + o.y0, hi = y + o.y1, a = o.a; if (!free(lo - 0.1, Math.min(hi + 0.4, y + fh))) continue;
@@ -86,7 +86,8 @@ export function detail(mb, w) {
   }
 
   // --- pasy przez całą ścianę ---
-  if (tenement && look > 0.45) for (let f = 2; f < floors && y0 + f * fh < TOP; f++) if (free(y0 + f * fh, y0 + f * fh + 0.3)) box(0, L, y0 + f * fh + 0.10, y0 + f * fh + 0.20, 0.09, light); // gzyms kordonowy
+  if (tenement && look > 0.45) for (let f = 2; f < floors && y0 + f * fh < to; f++) if (y0 + f * fh >= from && free(y0 + f * fh, y0 + f * fh + 0.3)) box(0, L, y0 + f * fh + 0.10, y0 + f * fh + 0.20, 0.09, light); // gzyms kordonowy
+  if (from) return;
   if (era === ERA.MDM && look > 0.5) for (let k = first; k <= last + 1; k++) { const hi = Math.min(TOP, y0 + floors * fh - 1.1); if (hi > y0 + fh + 0.6 && free(y0 + fh, hi)) box(Math.max(0, T(k) - 0.18), Math.min(L, T(k) + 0.18), y0 + fh + 0.14, hi, 0.05, w.col, { wall: 0, over: false }); } // lizeny
   if (tenement && y0 < 0.1 && (finish < 0.5 || finish === 4)) { // boniowanie: kolejne warstwy kamienia wysunięte o 3 cm, w przerwach między oknami, drzwiami i lokalami
     const cuts = holes.map(([a, b]) => [a - 0.32, b + 0.32, -1, 99]); for (let k = first; k <= last; k++) { const g = kind(k); if (g > 0.5 && g < 3.5) { if (g < 2.5) cuts.push([T(k), T(k + 1), -1, 99]); continue; } const o = opening(era, look, bw, fh, true, floors < 2, false); if (o) cuts.push([T(k + 0.5) - o.a - 0.02, T(k + 0.5) + o.a + 0.02, y0 + o.y0 - 0.1, y0 + o.y1]); }

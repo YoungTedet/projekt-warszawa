@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box } from '../../world/parts.js';
 import { Carver } from './rzezbiarz.js';
+import { mat, made } from '../../world/przedmioty.js';
 
 // Korona Varso od południa: dwa piętra jasnych ram przed szkłem (zdjęcia z lat 2022–2025; podział przybliżony).
 const CROWN = [[-363.2, 338.9, -395.8, 351.1, 5], [-401.4, 350.6, -426.1, 331.9, 4]];
 function varsoCrown(material) {
-  const C = new Carver(), mb = C.mb, WHITE = 0xe4e6e5;
+  const C = new Carver(), mb = C.mb, WHITE = mat('lakier', 0xe4e6e5);
   for (const [ax, az, bx, bz, n] of CROWN) {
     const L = Math.hypot(bx - ax, bz - az), nx = (bz - az) / L, nz = -(bx - ax) / L, F = new Carver({ x: (ax + bx) / 2, z: (az + bz) / 2, angle: (Math.atan2(-nx, nz) * 180) / Math.PI }), w = L / n; F.mb = mb;
     for (const [y0, y1] of [[205.4, 218.8], [219.8, 233.6]]) for (let i = 0; i < n; i++) {
@@ -21,7 +22,7 @@ function varsoCrown(material) {
 
 export default function wieze({ propMaterial }) {
   const parts = [], tube = (r0, r1, y0, y1, x, z, c, n = 8) => parts.push(paint(new THREE.CylinderGeometry(r1, r0, y1 - y0, n).translate(x, (y0 + y1) / 2, z), ...c));
-  const STEEL = [0.52, 0.54, 0.56], RED = [0.62, 0.09, 0.07], WHITE = [0.80, 0.80, 0.79];
+  const STEEL = mat('stal', 0.52, 0.54, 0.56), RED = mat('lakier', 0.62, 0.09, 0.07), WHITE = mat('lakier', 0.80, 0.80, 0.79);
   // Marriott / LIM: biało-czerwona kratownica na dachu, do 170 m.
   const [lx, lz] = [-81, 457];
   parts.push(paint(box(9, 4, 7, lx, 142, lz), 0.30, 0.31, 0.31));
@@ -36,6 +37,6 @@ export default function wieze({ propMaterial }) {
   // Varso: poprzeczki i drabinka masztu, żeby z bliska nie był gładkim walcem.
   const [vx, vz] = [-398.4, 349.7];
   for (let y = 262; y < 306; y += 2.2) { const r = 0.95 - ((y - 260) / 50) * 0.45; parts.push(paint(new THREE.TorusGeometry(r, 0.05, 4, 10).rotateX(Math.PI / 2).translate(vx, y, vz), ...STEEL)); }
-  const m = new THREE.Mesh(mergeGeometries(parts), propMaterial); m.castShadow = m.receiveShadow = true; m.name = 'zwieńczenia wież';
+  const m = new THREE.Mesh(made('ocynk', mergeGeometries(parts)), propMaterial); m.castShadow = m.receiveShadow = true; m.name = 'zwieńczenia wież';
   return [m, varsoCrown(propMaterial)];
 }

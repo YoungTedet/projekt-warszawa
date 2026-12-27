@@ -32,6 +32,7 @@ import { KWARTAL } from './kwartal.js';
 import { furnishYards } from '../data/podworka.js';
 import { zielna, vaultSolids } from './zielna.js';
 import { SRODMIESCIE, mastSolids } from './srodmiescie.js';
+import { masztSolids } from './maszty.js';
 import { lessi, lessiSolids } from './lessi.js';
 import { openGates } from '../data/bramy.js';
 
@@ -63,7 +64,7 @@ export function applyLandmarks(city) {
   }
   if (byGroup.has(palacKultury.osm[0])) clearPalac(city);
   if (byGroup.has(muzeumSztuki.osm[0])) clearTribune(city);
-  openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids());
+  openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids()); if (byGroup.has('w30611691')) (city.solids ??= []).push(...masztSolids());
   dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city); furnishMetro(city); furnishDworzec(city); digStairs(city);
   if (byGroup.has(lessi.osm[0])) (city.solids ??= []).push(...lessiSolids());
   if (byGroup.has(spotMurek.osm[0])) { clearSpot(city); (city.solids ??= []).push(...spotSolids()); }

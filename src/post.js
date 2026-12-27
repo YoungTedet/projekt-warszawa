@@ -3,6 +3,7 @@ import { ready } from './world/shaders.js';
 import { worldUniforms } from './world/shared.js';
 import { light, meter, toneBack } from './world/light.js';
 import { LOOK_GLSL } from './efekty.js';
+import { KOLORY_GLSL, wczytajKolory } from './kolory.js';
 import { kaluzeMapa } from './world/kaluze.js';
 
 // Etap końcowy: zacienienie zakamarków (AO) z głębi, poświata jasnych punktów i lekka korekcja barw.
@@ -77,7 +78,7 @@ const FINAL = (head = 'varying vec2 vUv;', tools = '', woda = '', film = '') => 
 
 export class Post {
   constructor(renderer, scene, camera) {
-    Object.assign(this, { r: renderer, scene, camera, enabled: true, lazy: true, samples: 4, ao: 2, bloom: true, shafts: true, film: false, sharp: 0.6, w: 0, h: 0, size: new THREE.Vector2(), levels: [] });
+    Object.assign(this, { r: renderer, scene, camera, enabled: true, lazy: true, samples: 4, ao: 2, bloom: true, shafts: true, film: false, barwy: null, sharp: 0.6, w: 0, h: 0, size: new THREE.Vector2(), levels: [] });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.quad.frustumCulled = false;
     const mat = (fragmentShader, uniforms, extra) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...extra }), v = (value) => ({ value });
@@ -89,7 +90,7 @@ export class Post {
     this.mMeter = mat(METER, { ...eye, tMap: v(null) }); this.tiles = new THREE.WebGLRenderTarget(16, 9, { depthBuffer: false }); this.tick = 0;
     this.back = new THREE.DataTexture(new Float32Array(256), 256, 1, THREE.RedFormat, THREE.FloatType); this.mTally = mat(TALLY, { tMap: v(this.tiles.texture), tBack: v(this.back), uBit: v(0) }); this.dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }); this.asked = [];
     this.mFinal = mat(FINAL(), { tShaft: v(null), uRays: v(new THREE.Vector4()), uSharp: v(0), uPx: v(new THREE.Vector2()), tMap: v(null), tAo: v(null), tBloom: v(null), uAo: v(1), uBloom: v(0), uLamps: worldUniforms.uLamps, uT: v(0) });
-    this.mLook = mat(FINAL(DEPTH, LOOK_GLSL, 'if (uKal.w > 0.) c = kaluza(c); ', 'if (uFilm > 0.) c = film(c); '), { ...this.mFinal.uniforms, ...eye, ...kaluzeMapa, uFilm: v(0), uAt: v(new THREE.Vector3()) });
+    this.mLook = mat(FINAL(DEPTH, LOOK_GLSL + KOLORY_GLSL, 'if (uKal.w > 0.) c = kaluza(c); ', 'if (uKolory > 0.) c = mix(c, kolory(c), uKolory); if (uFilm > 0.) c = film(c); '), { ...this.mFinal.uniforms, ...eye, ...kaluzeMapa, uFilm: v(0), uKolory: v(0), tKolory: v(null), uAt: v(new THREE.Vector3()) });
   }
   resize(w, h) {
     this.w = w; this.h = h; this.was = this.samples; [this.main, this.aoA, this.aoB, this.rayA, this.rayB, ...this.levels].forEach((t) => t?.dispose());
@@ -104,16 +105,18 @@ export class Post {
   }
   // Programy przejść wysłane razem, zanim któreś zostanie użyte. `lazy` gaśnie, gdy obraz jest już widoczny: wtedy przejścia rysują się zawsze.
   prepare() {
-    this.hold = true; const { r } = this, old = r.getRenderTarget(), list = [[this.mAo[this.ao === 1 ? 0 : 1], this.aoA], [this.mBlur, this.aoB], [this.mDown, this.levels[0]], [this.mUp, this.levels[0]], [this.mShaft, this.rayA], [this.mMeter, this.tiles], [this.mTally, this.dot], [this.mFinal, null]];
+    this.hold = true; const { r } = this, old = r.getRenderTarget(), list = [[this.mAo[this.ao === 1 ? 0 : 1], this.aoA], [this.mBlur, this.aoB], [this.mDown, this.levels[0]], [this.mUp, this.levels[0]], [this.mShaft, this.rayA], [this.mMeter, this.tiles], [this.mTally, this.dot], [this.mFinal, null], [this.mLook, null]];
     try { for (const [m, target] of list) { this.quad.material = m; r.setRenderTarget(target); r.compile(this.quad, this.cam); } } catch (e) { console.warn('Shadery obrazu przygotują się przy użyciu:', e.message); } finally { r.setRenderTarget(old); }
     ready(r, 15000).finally(() => { this.hold = false; });
   }
   pass(material, target) { this.quad.material = material; this.r.setRenderTarget(target); this.r.render(this.quad, this.cam); }
-  // Ostatnie przejście z odbiciami w kałużach lub kliszą; kompiluje się dopiero, gdy któreś jest potrzebne.
+  // Wersja kolorów z menu ('' = obecne). Do czasu pobrania tablicy zostaje poprzednia, a liczy się ostatni wybór.
+  kolory(nazwa) { this.chce = nazwa; if (!nazwa) { this.barwy = null; return; } wczytajKolory(nazwa).then((t) => { if (this.chce === nazwa) this.barwy = t; }); }
+  // Ostatnie przejście z odbiciami w kałużach, kliszą lub wersją kolorów.
   get mirror() { return worldUniforms.uGlass.value > 1.5 && !!kaluzeMapa.tKal.value && this.camera.matrixWorld.elements[13] > 0; }
   look() {
     const u = this.mLook.uniforms, f = this.mFinal.uniforms; for (const k in f) u[k] = f[k];
-    kaluzeMapa.uKal.value.w = this.mirror ? 1 : 0; u.uFilm.value = this.film ? 1 : 0; u.uAt.value.setFromMatrixPosition(this.camera.matrixWorld); return this.mLook;
+    kaluzeMapa.uKal.value.w = this.mirror ? 1 : 0; u.uFilm.value = this.film ? 1 : 0; u.uKolory.value = this.barwy ? 1 - 0.5 * Math.min(1, worldUniforms.uLamps.value) : 0; /* nocą o połowę słabiej, bo tablice pogłębiają cienie */ u.tKolory.value = this.barwy; u.uAt.value.setFromMatrixPosition(this.camera.matrixWorld); return this.mLook;
   }
   // Siła smug: tylko za dnia, gdy słońce jest w kadrze lub tuż obok, najmocniej przy niskim słońcu; pod ziemią ich nie ma.
   rays() {
@@ -152,7 +155,7 @@ export class Post {
     }
     const rays = this.rays();
     if (rays || (this.shafts && !this.ready)) { this.ready = true; const q = this.mShaft.uniforms; /* pierwszy raz na próbę: inaczej shader kompilowałby się przy pierwszym spojrzeniu w słońce */ q.uAspect.value = camera.aspect; q.tMap.value = this.main.texture; q.uStep.value = 0.6 / 64; this.pass(this.mShaft, this.rayA); q.tMap.value = this.rayA.texture; q.uStep.value = 0.6 / 8; this.pass(this.mShaft, this.rayB); }
-    const f = this.mFinal.uniforms; f.uAo.value = this.ao ? 1 : 0; f.uBloom.value = this.bloom ? worldUniforms.uBloom.value : 0; f.uSharp.value = this.sharp; f.uRays.value.w = rays; if (rays) { const g = light.kwGlow.value; f.uRays.value.set(g.x, g.y, g.z, rays); } f.uT.value = (f.uT.value + 7.3) % 97; this.pass(this.mirror || this.film ? this.look() : this.mFinal, null);
+    const f = this.mFinal.uniforms; f.uAo.value = this.ao ? 1 : 0; f.uBloom.value = this.bloom ? worldUniforms.uBloom.value : 0; f.uSharp.value = this.sharp; f.uRays.value.w = rays; if (rays) { const g = light.kwGlow.value; f.uRays.value.set(g.x, g.y, g.z, rays); } f.uT.value = (f.uT.value + 7.3) % 97; this.pass(this.mirror || this.film || this.barwy ? this.look() : this.mFinal, null);
     r.autoClear = auto; r.info.autoReset = info;
   }
 }

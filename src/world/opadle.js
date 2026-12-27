@@ -7,6 +7,7 @@ import { fallenFrom, treeCount } from './trees.js';
 // Rozkład jest wymyślony i powtarzalny: ma ziarno z położenia drzewa. Każde drzewo dostaje swoje liście dopiero, gdy gracz jest blisko.
 const R = 40, CELL = 16, SLOTS = 30, FALL = 0.95; // zasięg (m), pole siatki drzew, najwięcej spadających liści, prędkość opadania (m/s)
 const WIND = 150, BOX = 46, GUST = 11, SPEED = 1.5; // liście na wietrze: ile, bok pola wokół gracza (m), czas od podmuchu do podmuchu (s), średnia prędkość (m/s)
+const LEAF = 12; // liczb na liść: x, z, obrót, długość, pole + barwa, los, wysokość, iKick (4), miejsce w buforze
 const key = (i, j) => i * 4096 + j;
 
 // Atlas ośmiu liści (scripts/drzewa/liscie.py): w pliku trzy szare obrazy jeden pod drugim, tu jasność, pochylenie i przezroczystość w jednej teksturze.
@@ -27,14 +28,15 @@ function leafGeometry() {
   for (const a of [0, 1, 3, 4]) idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
 }
+// iKick (tylko liście na ziemi): skąd liść odleciał względem nowego miejsca (x, z), chwila potrącenia (0: nieruszony) i wysokość lotu.
 // iPos: x, z, obrót, długość liścia (m). iVar: pole atlasu + 8 · barwa, los (zwinięcie, pochylenie, zasięg), wysokość leżenia, chwila oderwania (−1: leży).
 function leafMaterial() {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.FrontSide, alphaTest: 0.5, alphaToCoverage: true });
-  m.customProgramCacheKey = () => 'opadle-2';
+  m.customProgramCacheKey = () => 'opadle-3';
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, tLeaf: { value: leafMap }, uInk: { value: INK }, uWind });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-        attribute vec4 iPos, iVar; uniform float uTime, uWind; uniform sampler2D kwOpen; uniform vec4 kwBox; varying vec2 vLeaf; varying float vInk, vLos;`)
+        attribute vec4 iPos, iVar, iKick; uniform float uTime, uWind; uniform sampler2D kwOpen; uniform vec4 kwBox; varying vec2 vLeaf; varying float vInk, vLos;`)
       .replace('#include <beginnormal_vertex>', `
         float los = iVar.y, l2 = fract(los * 17.31), l3 = fract(los * 53.7), curl = 0.10 + 0.55 * los * los, size = iPos.w, away = distance(iPos.xy, cameraPosition.xz), yaw = iPos.z, y = iVar.z, pitch = (l2 - 0.5) * 0.5, roll = (l3 - 0.5) * 0.6; vec2 drift = vec2(0.);
         size *= 1. - smoothstep(0.55 + 0.38 * l2, 0.62 + 0.38 * l2, away / ${R}.); // z odległością ubywa liści po jednym, żaden nie zostaje kropką
@@ -42,6 +44,9 @@ function leafMaterial() {
           float t = uTime - iVar.w, T = iVar.z / ${FALL.toFixed(2)}, k = clamp(t / T, 0., 1.), air = 1. - smoothstep(0.93, 1., k), s = t * (1.7 + l2) + los * 40.;
           y = 0.012 + iVar.z * (1. - k) + 0.10 * air * abs(sin(s)); drift = (vec2(sin(s), cos(s * 0.83)) * 0.38 + vec2(0.75, 0.6) * (k - 1.) * iVar.z * 0.22) * mix(0.25, 1., air); pitch = mix(pitch, 0.9 * cos(s), air); roll = mix(roll, 1.1 * sin(s * 1.3 + 1.), air); yaw += 1.6 * k * T * (l3 - 0.5);
           size *= smoothstep(0., 0.3, t) * (1. - smoothstep(T + 4., T + 6., t)); }
+        else if (iVar.w > -1.5 && iKick.z > 0.) { // potrącony deską, butem albo kołem: krótki lot łukiem w bok, z koziołkiem, i miękkie lądowanie
+          float t = clamp((uTime - iKick.z) / (0.45 + 0.35 * l2 + 1.1 * iKick.w), 0., 1.), k = 1. - pow(1. - t, 2.2), air = smoothstep(0., 0.12, t) * (1. - smoothstep(0.62, 1., t));
+          drift = iKick.xy * (1. - k) + vec2(-iKick.y, iKick.x) * 0.22 * sin(3.14159 * t) * (l3 - 0.5); y += iKick.w * 4. * k * (1. - k) * (0.6 + 0.8 * l3); pitch = mix(pitch, 2.6 * sin(t * (5. + 4. * l2) + los * 6.), air); roll = mix(roll, 3.4 * sin(t * (4. + 5. * l3) + l2 * 6.), air); yaw += (1. - k) * (l3 - 0.5) * 7.; }
         else if (iVar.w < -1.5) { // na wietrze: podmuch podrywa liście z ziemi i niesie, między podmuchami suną tuż nad chodnikiem; pole BOX przesuwa się razem z graczem
           float w = ${(2 * Math.PI / GUST).toFixed(4)}, lag = w * uTime - 0.09 * dot(iPos.xy, vec2(0.80, 0.60)) - 0.8 * l2, go = ${SPEED.toFixed(2)} * (0.7 + 0.6 * l3) * (uTime - 0.85 * sin(lag) / w), g = 0.5 - 0.5 * cos(lag - 0.5), up = g * g * (0.12 + 3.4 * los * los);
           vec2 at = iPos.xy + vec2(0.80, 0.60) * go + vec2(-0.60, 0.80) * (0.9 * sin(go * 0.31 + los * 40.) + 0.35 * up * sin(go * 1.1 + l2 * 30.)), o = (fract((at - cameraPosition.xz) / ${BOX}. + 0.5) - 0.5) * ${BOX}.;
@@ -73,6 +78,7 @@ export class Opadle {
     this.collision = collision; this.kerbs = kerbs; this.cells = new Map(); this.count = 0; this.amount = 1; this.last = [0, 0];
     const g = leafGeometry(), material = leafMaterial();
     this.ground = followMesh(g, material, { cap: 24000, step: 3, maxY: 14, fill: (x, z, a, b, cap) => this.fill(x, z, a, b, cap) }); this.ground.name = 'liście na ziemi';
+    const at = this.ground.geometry.attributes; this.iPos = at.iPos; this.iVar = at.iVar; at.iKick = this.iKick = new THREE.InstancedBufferAttribute(new Float32Array(at.iPos.array.length), 4).setUsage(THREE.DynamicDrawUsage); this.nr = 0; this.slad = new Map(); // ostatnie położenie gracza i aut, od którego liczy się przejechany odcinek
     this.air = followMesh(g, material, { cap: SLOTS, step: 0, maxY: 30, fill: (x, z, a, b) => this.drop(x, z, a, b) }); this.air.name = 'spadające liście'; this.slots = Array.from({ length: SLOTS }, () => ({ end: -1, q: null }));
     const draw = this.air.onBeforeRender; let more = 2; this.air.onBeforeRender = (...q) => { if (worldUniforms.uTime.value > this.due) more = 2; if (more-- > 0) draw(...q); else more = 0; }; this.due = 0; // bufor idzie na kartę tylko wtedy, gdy któryś liść się zmienił
     this.wind = followMesh(g, material, { cap: WIND, step: 1e6, maxY: 14, fill: (x, z, a, b) => this.blow(a, b) }); this.wind.name = 'liście na wietrze';
@@ -102,17 +108,40 @@ export class Opadle {
       if (C.near(x, z) && C.hits(x, z, 0.02, 0.04, 0.1, 0, 0.02) || C.water(x, z)) continue; const floor = C.floor(x, z, 0.1, 0.4); if (floor < -0.02 || floor > 0.5) continue;
       if (lawn) y = 0.02 + 0.07 * rnd(); // jedne na źdźbłach, inne wpadły między nie
       const c = rnd(), f = t.fall, ink = lit && rnd() < 0.72 ? (rnd() < 0.6 ? 7 : 8) : c < 0.24 + 0.2 * f ? 0 : c < 0.42 + 0.2 * f ? 1 : c < 0.58 + 0.15 * f ? (t.k.rust ? 2 : 1) : c < 0.76 ? 3 : c < 0.86 ? 4 : c < 0.94 ? 5 : 6;
-      out.push(x, z, yaw, t.k.size * (0.85 + 0.55 * rnd()), t.k.tiles[Math.floor(rnd() * t.k.tiles.length)] + 8 * ink, rnd(), y + floor);
+      out.push(x, z, yaw, t.k.size * (0.85 + 0.55 * rnd()), t.k.tiles[Math.floor(rnd() * t.k.tiles.length)] + 8 * ink, rnd(), y + floor, 0, 0, 0, 0, -1);
     }
     return Float32Array.from(out);
   }
   fill(x, z, a, b, cap) {
-    if (!this.amount) return 0; this.index(); let n = 0, wood = 0;
+    if (!this.amount) return 0; this.index(); let n = 0, wood = 0; const kick = this.iKick.array; this.nr++;
     for (const t of this.near(x, z, R + 12)) {
-      const d = Math.hypot(t.x - x, t.z - z); if (d < 34 && t.k.litter) wood += 0.05 + 0.25 * t.fall; if (d > R + t.r * 2.4) continue; const L = (t.leaves ??= this.scatter(t)), step = this.amount < 1 ? 28 : 7;
-      for (let i = 0; i < L.length && n < cap; i += step) { if ((L[i] - x) ** 2 + (L[i + 1] - z) ** 2 > R * R) continue; const o = 4 * n++; a[o] = L[i]; a[o + 1] = L[i + 1]; a[o + 2] = L[i + 2]; a[o + 3] = L[i + 3]; b[o] = L[i + 4]; b[o + 1] = L[i + 5]; b[o + 2] = L[i + 6]; b[o + 3] = -1; }
+      const d = Math.hypot(t.x - x, t.z - z); if (d < 34 && t.k.litter) wood += 0.05 + 0.25 * t.fall; if (d > R + t.r * 2.4) continue; const L = (t.leaves ??= this.scatter(t)), step = this.amount < 1 ? 2 * LEAF : LEAF; t.nr = this.nr;
+      for (let i = 0; i < L.length; i += step) { L[i + 11] = -1; if (n >= cap || (L[i] - x) ** 2 + (L[i + 1] - z) ** 2 > R * R) continue; L[i + 11] = n; for (let q = 0; q < 4; q++) kick[4 * n + q] = L[i + 7 + q]; const o = 4 * n++; a[o] = L[i]; a[o + 1] = L[i + 1]; a[o + 2] = L[i + 2]; a[o + 3] = L[i + 3]; b[o] = L[i + 4]; b[o + 1] = L[i + 5]; b[o + 2] = L[i + 6]; b[o + 3] = -1; }
     }
-    uWind.value = Math.min(1, 0.12 + wood) * this.amount; return n;
+    this.iKick.clearUpdateRanges(); this.iKick.addUpdateRange(0, 4 * n); this.iKick.needsUpdate = true; uWind.value = Math.min(1, 0.12 + wood) * this.amount; return n;
+  }
+  // Wołane co klatkę: gracz (na desce albo pieszo) i jadące w pobliżu auta rozgarniają liście, po których przechodzą.
+  ruch(me, deska, auta = [], flying = false) {
+    if (!this.amount) return; const now = worldUniforms.uTime.value;
+    const mark = (id, x, z, y, r) => { const p = this.slad.get(id); this.slad.set(id, [x, z, now]); if (!p) return; const d = Math.hypot(x - p[0], z - p[1]); if (d > 0.004 && d < 4) this.gone(p[0], p[1], x, z, y, r, d / Math.max(0.004, now - p[2])); };
+    if (!flying) mark('ja', me.x, me.z, me.y ?? 0, deska ? 0.34 : 0.26); else this.slad.delete('ja');
+    for (let i = 0, n = 0; i < auta.length && n < 2; i++) { const c = auta[(this.kolej = ((this.kolej ?? 0) + 1) % auta.length)]; if (c.away || !(c.v > 2) || Math.abs(c.x - me.x) > 26 || Math.abs(c.z - me.z) > 26) { this.slad.delete(c); continue; } n++; mark(c, c.x, c.z, 0, 1.15); } // dwa auta na klatkę, po kolei
+  }
+  // Liście w pasie o połowie szerokości r wzdłuż odcinka odlatują na bok, tym dalej i wyżej, im szybciej coś jedzie. Nowe miejsce zostaje na stałe.
+  gone(ax, az, bx, bz, y, r, speed) {
+    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, v = Math.min(9, speed), now = worldUniforms.uTime.value, C = this.collision, touched = [];
+    for (const t of this.near((ax + bx) / 2, (az + bz) / 2, 13)) {
+      const L = t.leaves; if (!L || t.nr !== this.nr || Math.hypot(t.x - bx, t.z - bz) > t.r * 3.8 + 3) continue;
+      for (let i = 0; i < L.length; i += LEAF) {
+        const slot = L[i + 11]; if (slot < 0) continue; const px = L[i] - ax, pz = L[i + 1] - az, along = px * ux + pz * uz; if (along < -0.1 || along > len + 0.15) continue; const side = -px * uz + pz * ux; if (Math.abs(side) > r || Math.abs(L[i + 6] - y) > 0.22 || now - L[i + 9] < 0.35) continue;
+        const los = L[i + 5], a = (los * 17.31) % 1, q = (los * 71.7 + now) % 1, s = side === 0 ? (a < 0.5 ? -1 : 1) : Math.sign(side), out = r - Math.abs(side) + 0.06 + (0.10 + 0.055 * v) * (0.4 + 1.2 * a), on = (0.03 + 0.035 * v) * q * 1.6; let nx = L[i] - uz * s * out + ux * on, nz = L[i + 1] + ux * s * out + uz * on;
+        if (C.near(nx, nz) && C.hits(nx, nz, 0.02, 0.04, 0.1, 0, 0.02) || C.water(nx, nz)) { nx = L[i] + ux * on; nz = L[i + 1] + uz * on; } // ściana, murek albo woda: liść zostaje przy nich
+        let ny = 0.002, k = null; const lawn = isLawn(nx, nz); if (lawn) ny = 0.02 + 0.07 * a; else { k = this.curb(nx, nz); if (k && k.d >= 0 && k.d < 0.64) ny += this.kerbs.height(nx, nz); } const floor = C.floor(nx, nz, 0.1, 0.4); if (floor < -0.02 || floor > 0.5) continue; ny += floor;
+        L[i + 7] = L[i] - nx; L[i + 8] = L[i + 1] - nz; L[i + 9] = now; L[i + 10] = (0.05 + 0.028 * v) * (0.4 + 1.1 * q); L[i] = nx; L[i + 1] = nz; L[i + 6] = ny; touched.push(slot);
+        const o = 4 * slot, P = this.iPos.array, V = this.iVar.array, K = this.iKick.array; P[o] = nx; P[o + 1] = nz; V[o + 2] = ny; for (let e = 0; e < 4; e++) K[o + e] = L[i + 7 + e];
+      }
+    }
+    if (!touched.length) return; const lo = Math.min(...touched), hi = Math.max(...touched), whole = touched.length > 12; for (const b of [this.iPos, this.iVar, this.iKick]) { if (whole) b.addUpdateRange(4 * lo, 4 * (hi - lo + 1)); else for (const q of touched) b.addUpdateRange(4 * q, 4); b.needsUpdate = true; }
   }
   // Na wietrze: stałe dane, cały ruch liczy karta graficzna.
   blow(a, b) {

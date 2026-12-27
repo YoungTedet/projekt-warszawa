@@ -5,8 +5,9 @@ import { Carver } from './rzezbiarz.js';
 import { Glass } from './szklo.js';
 import { szyba } from '../../world/tworzywo.js';
 import { SHEDS, LIFTS, VENTS } from '../metro-centrum.js';
+import { mat } from '../../world/przedmioty.js';
 
-const GRANITE = 0x2c2b2c, SPINE = 0x6d655b, RED = 0xc3172b, YELLOW = 0xf2b61c, STEEL = 0x8f9496, DARK = 0x24272a, STONE = 0x8b8984, TINT = szyba({ color: 0xcdbb00, opacity: 0.72 });
+const GRANITE = mat('granit', 0x2c2b2c), SPINE = mat('lakier', 0x6d655b), RED = mat('lakier', 0xc3172b), YELLOW = mat('lakier', 0xf2b61c), STEEL = mat('stal', 0x8f9496), DARK = mat('lakier', 0x24272a), STONE = mat('granit', 0x8b8984), TINT = szyba({ color: 0xcdbb00, opacity: 0.72 });
 const SKRZYDLA = szyba({ color: 0x8fbfc0, opacity: 0.24 });
 // Okrągły znak metra: żółta tarcza z czerwoną obwódką i literą M, z obu stron. Leży w płaszczyźnie (v, y).
 function znak(C, u, y) {

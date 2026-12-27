@@ -14,6 +14,8 @@ export const OPTIONS = [
   { id: 'bloom', group: 'Światło', label: 'Poświata', sub: 'Rozjaśnia okolice lamp, okien i słońca.', cost: 'średni', v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'shafts', group: 'Światło', label: 'Smugi światła', sub: 'Promienie słońca między budynkami i drzewami, gdy patrzysz w stronę słońca.', cost: 'mały', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'tex', group: 'Szczegóły', label: 'Tekstury', sub: 'Zdjęciowe faktury nawierzchni, ścian i kory oraz ich wypukłość.', cost: 'mały', v: [0, 1, 2], name: ['proste wzory', 'płaskie', 'pełne'] },
+  { id: 'models', group: 'Szczegóły', label: 'Modele przedmiotów', sub: 'Zaokrąglone, dokładne parasole, ławki, znaki i rowery blisko Ciebie. Dalej stoją proste.', cost: 'mały', v: [0, 1, 2], name: ['proste', 'dokładne z bliska', 'dokładne'] },
+  { id: 'litter', group: 'Szczegóły', label: 'Drobiazgi na ziemi', sub: 'Piasek przy krawężnikach, chwasty i papierki.', cost: 'mały', v: [0, 1, 2], name: ['wyłączone', 'trochę', 'dużo'] },
   { id: 'skin', group: 'Szczegóły', label: 'Ludzie z bliska', sub: 'Dokładne sylwetki, twarze i ubrania osób, do których podchodzisz. Każda pobiera ok. 0,1 MB.', cost: 'mały', v: [0, 1], name: ['zwykli', 'dokładni'] },
   { id: 'grass', group: 'Szczegóły', label: 'Trawa', sub: 'Gęstość kępek na trawnikach wokół Ciebie.', cost: 'mały', v: [0, 0.5, 1, 1.5], name: ['wyłączona', 'rzadka', 'gęsta', 'bardzo gęsta'] },
   { id: 'trees', group: 'Szczegóły', label: 'Drzewa', sub: 'Jak daleko drzewa mają pełne korony.', cost: 'mały', v: [0, 1, 2], name: ['proste', 'średnie', 'pełne'] },
@@ -21,6 +23,7 @@ export const OPTIONS = [
   { id: 'far', group: 'Szczegóły', label: 'Dalekie tło', sub: 'Miasto za granicą mapy, widoczne głównie z lotu i na końcu ulic.', cost: 'średni', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'people', group: 'Ruch', label: 'Ludzie', sub: 'Ilu pieszych chodzi po mieście. Nadmiarowi znikają dopiero poza kadrem.', cost: 'mały', v: [0.35, 0.65, 1], name: ['mało', 'średnio', 'dużo'] },
   { id: 'cars', group: 'Ruch', label: 'Auta w ruchu', sub: 'Ile aut jeździ po ulicach. Nadmiarowe odjeżdżają poza kadr.', cost: 'mały', v: [0.25, 0.5, 1], name: ['mało', 'średnio', 'dużo'] },
+  { id: 'kolory', group: 'Klimat', label: 'Kolory', sub: 'Gotowe wersje barw całego obrazu, od miękkiej kliszy po kinową taśmę.', own: true, v: [0, 9, 4, 6, 7, 8, 10, 2, 1, 3, 5], name: ['bez zmian', 'kontrastowe', 'mocne kino', 'kino cieplejsze', 'kino chłodniejsze', 'kino jaśniejsze', 'turkus i pomarańcz', 'kino wypłowiałe', 'ciepła klisza', 'naturalne', 'Kodak 2383'] },
   { id: 'film', group: 'Klimat', label: 'Klisza filmowa', sub: 'Cieplejsze światła, chłodniejsze cienie i lekkie ziarno, jak na taśmie.', own: true, v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'fov', group: 'Ekran', label: 'Pole widzenia', sub: 'Większy kąt pokazuje więcej po bokach. Na desce dochodzi jeszcze efekt prędkości.', own: true, v: [55, 60, 65, 70, 75, 80, 85, 90, 95], name: (v) => `${v}°` },
   { id: 'limit', group: 'Ekran', label: 'Limit klatek', sub: 'Niższy limit mniej grzeje komputer i oszczędza baterię.', own: true, v: [30, 60, 120, 0], name: ['30', '60', '120', 'bez limitu'] },
@@ -31,12 +34,12 @@ export const nameOf = (id, v) => { const o = BY_ID[id]; return typeof o.name ===
 
 // Rozdzielczość ma dwie wartości: dla ekranów gęstych (Retina) i zwykłych, na których 50% byłoby nieczytelne.
 const SETS = {
-  niska: { res: [0.5, 0.75], aa: 0, shadows: 1, range: 200, ao: 0, glass: 0, bloom: 0, shafts: 0, tex: 0, skin: 1, grass: 0.5, trees: 0, detail: 0.5, far: 1, people: 0.35, cars: 0.25 },
-  srednia: { res: [0.6, 0.85], aa: 2, shadows: 2, range: 320, ao: 1, glass: 1, bloom: 1, shafts: 0, tex: 1, skin: 1, grass: 1, trees: 1, detail: 0.75, far: 1, people: 0.65, cars: 0.5 },
-  wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, skin: 1, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
-  ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, skin: 1, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
+  niska: { res: [0.5, 0.75], aa: 0, shadows: 1, range: 200, ao: 0, glass: 0, bloom: 0, shafts: 0, tex: 0, models: 0, litter: 0, skin: 1, grass: 0.5, trees: 0, detail: 0.5, far: 1, people: 0.35, cars: 0.25 },
+  srednia: { res: [0.6, 0.85], aa: 2, shadows: 2, range: 320, ao: 1, glass: 1, bloom: 1, shafts: 0, tex: 1, models: 1, litter: 1, skin: 1, grass: 1, trees: 1, detail: 0.75, far: 1, people: 0.65, cars: 0.5 },
+  wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, models: 2, litter: 2, skin: 1, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
+  ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, models: 2, litter: 2, skin: 1, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
 };
-const OWN = { film: 0, fov: 70, limit: 0, counter: 0 };
+const OWN = { kolory: 0, film: 0, fov: 70, limit: 0, counter: 0 };
 export const PRESETS = [
   { id: 'auto', name: 'Automatyczna', sub: 'Sama obniża i podnosi jakość, żeby gra szła płynnie.' },
   { id: 'niska', name: 'Niska', sub: 'Dla słabszych komputerów i pracy na baterii.' }, { id: 'srednia', name: 'Średnia', sub: 'Dobry obraz przy wyraźnie mniejszym obciążeniu.' },

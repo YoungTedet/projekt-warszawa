@@ -26,6 +26,7 @@ export function detailRoof(mb, b, rings, y, wallCol, { seed, tile, era, hand, st
     });
   }
   if (area < 45) return;
+  const more = (kind, x, z, du, dv, yy, o = {}) => mb.tops.push({ kind, x: x + du * c - dv * sn, y: yy, z: z + du * sn + dv * c, a: ang, ...o }); // dokładne części z dodatki.js, w osiach budynku
   let s = Math.floor(seed * 99991 + b.r[0][0] * 7 + b.r[0][1] * 3) % 2147483646; s = Math.abs(s) + 1;
   const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const [x0, z0, x1, z1] = bounds(rings[0]), ang = roof.a ?? 0, c = Math.cos(ang), sn = Math.sin(ang);
@@ -49,13 +50,13 @@ export function detailRoof(mb, b, rings, y, wallCol, { seed, tile, era, hand, st
   };
   const many = (per, max, w, d, make) => { const n = Math.min(max, Math.floor(area / per + rand())); for (let k = 0; k < n; k++) { const p = place(w, d); if (p) make(...p); } };
   const lift = steep ? steep.rise : 0, big = area > 320;
-  const chimney = (x, z) => { const n = 1 + Math.floor(rand() * 3), w = 0.28 + n * 0.22, h = 1.0 + rand() * 0.9 + lift, col = BRICK[Math.floor(rand() * 3)], raw = rand() > 0.3; block(x, z, 0, 0, w, 0.27, y, h, raw ? col : PLASTER, raw ? M_BRICK : M_FLAT); block(x, z, 0, 0, w + 0.07, 0.34, y + h, 0.09, CAP); for (let i = 0; i < n; i++) block(x, z, (i - (n - 1) / 2) * 0.44, 0, 0.09, 0.09, y + h + 0.09, 0.28, rand() > 0.5 ? POT : ZINC); };
-  const skylight = (x, z) => { const w = 0.7 + rand() * 1.2; block(x, z, 0, 0, w + 0.08, 0.68, y, 0.28, ZINC); block(x, z, 0, 0, w, 0.6, y + 0.28, 0.06, GLASS, M_FLAT, GLASS, ROOF.GLASS, 0.42); };
-  const hatch = (x, z) => { block(x, z, 0, 0, 0.45, 0.45, y, 0.42, DARK); block(x, z, 0, 0, 0.5, 0.5, y + 0.42, 0.05, ZINC); };
-  const vent = (x, z) => { const h = 0.5 + rand() * 0.6; block(x, z, 0, 0, 0.09, 0.09, y, h, ZINC); block(x, z, 0, 0, 0.17, 0.17, y + h, 0.08, ZINC); };
-  const cooler = (x, z) => { const n = 1 + Math.floor(rand() * 3), w = 0.75; for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * 1.75; block(x, z, u, 0, w, 0.5, y + 0.25, 1.05, WHITE, M_LOUVRE); block(x, z, u, 0, 0.36, 0.36, y + 1.3, 0.05, DARK); block(x, z, u, 0, w, 0.06, y, 0.25, DARK); } };
-  const plant = (x, z) => { const w = 1.8 + rand() * 1.6, h = 1.7 + rand() * 0.9; block(x, z, 0, 0, w, 1.25, y + 0.2, h, ZINC, M_LOUVRE, ZINC); block(x, z, -w * 0.45, 0, 0.55, 0.55, y + 0.2 + h, 0.22, DARK); block(x, z, w * 0.45, 0, 0.55, 0.55, y + 0.2 + h, 0.22, DARK); block(x, z, w + 1.1, 0.3, 1.1, 0.28, y + 0.6, 0.5, ZINC); };
-  const liftRoom = (x, z) => { const h = 2.5 + rand() * 0.6; block(x, z, 0, 0, 1.9, 1.5, y, h, wallCol.clone().lerp(PLASTER, 0.4)); block(x, z, 0, 0, 2.02, 1.62, y + h, 0.12, DARK); block(x, z, 1.91, 0.3, 0.02, 0.42, y + 0.05, 1.95, DARK); };
+  const chimney = (x, z) => { const n = 1 + Math.floor(rand() * 3), w = 0.28 + n * 0.22, h = 1.0 + rand() * 0.9 + lift, col = BRICK[Math.floor(rand() * 3)], raw = rand() > 0.3; block(x, z, 0, 0, w, 0.27, y, h, raw ? col : PLASTER, raw ? M_BRICK : M_FLAT); block(x, z, 0, 0, w + 0.07, 0.34, y + h, 0.09, CAP); more(`${raw ? 'komin' : 'otynk'}${n}`, x, z, 0, 0, y + h); if (!steep) more(`stopa${n}`, x, z, 0, 0, y + lift); for (let i = 0; i < n; i++) { const clay = rand() > 0.5; block(x, z, (i - (n - 1) / 2) * 0.44, 0, 0.09, 0.09, y + h + 0.09, 0.28, clay ? POT : ZINC); more('rura', x, z, (i - (n - 1) / 2) * 0.44, 0, y + h + 0.09, { clay }); } };
+  const skylight = (x, z) => { const w = 0.7 + rand() * 1.2; block(x, z, 0, 0, w + 0.08, 0.68, y, 0.28, ZINC); block(x, z, 0, 0, w, 0.6, y + 0.28, 0.06, GLASS, M_FLAT, GLASS, ROOF.GLASS, 0.42); more('swietlik', x, z, 0, 0, y, { w }); };
+  const hatch = (x, z) => { block(x, z, 0, 0, 0.45, 0.45, y, 0.42, DARK); block(x, z, 0, 0, 0.5, 0.5, y + 0.42, 0.05, ZINC); more('wylaz', x, z, 0, 0, y); };
+  const vent = (x, z) => { const h = 0.5 + rand() * 0.6; block(x, z, 0, 0, 0.09, 0.09, y, h, ZINC); block(x, z, 0, 0, 0.17, 0.17, y + h, 0.08, ZINC); more('wywiew', x, z, 0, 0, y, { h }); more('kolnierz', x, z, 0, 0, y); more('kapturek', x, z, 0, 0, y + h); };
+  const cooler = (x, z) => { const n = 1 + Math.floor(rand() * 3), w = 0.75; for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * 1.75; block(x, z, u, 0, w, 0.5, y + 0.25, 1.05, WHITE, M_LOUVRE); block(x, z, u, 0, 0.36, 0.36, y + 1.3, 0.05, DARK); block(x, z, u, 0, w, 0.06, y, 0.25, DARK); more('klima', x, z, u, 0, y); } };
+  const plant = (x, z) => { const w = 1.8 + rand() * 1.6, h = 1.7 + rand() * 0.9; block(x, z, 0, 0, w, 1.25, y + 0.2, h, ZINC, M_LOUVRE, ZINC); block(x, z, -w * 0.45, 0, 0.55, 0.55, y + 0.2 + h, 0.22, DARK); block(x, z, w * 0.45, 0, 0.55, 0.55, y + 0.2 + h, 0.22, DARK); block(x, z, w + 1.1, 0.3, 1.1, 0.28, y + 0.6, 0.5, ZINC); for (const k of [-1, 1]) more('wentylator', x, z, k * w * 0.45, 0, y + 0.2 + h); more('kanal', x, z, w + 1.1, 0.3, y); };
+  const liftRoom = (x, z) => { const h = 2.5 + rand() * 0.6; block(x, z, 0, 0, 1.9, 1.5, y, h, wallCol.clone().lerp(PLASTER, 0.4)); block(x, z, 0, 0, 2.02, 1.62, y + h, 0.12, DARK); block(x, z, 1.91, 0.3, 0.02, 0.42, y + 0.05, 1.95, DARK); more('maszynownia', x, z, 0, 0, y); };
   const mast = (x, z) => mb.balconies.push({ kind: 'mast', x, z, y: y + lift * 0.9, a: rand() * 6.28, w: 0.8 + rand() * 0.5, tint: 0, plants: 0 });
   const dish = (x, z) => mb.balconies.push({ kind: 'dish', x, z, y: y + 0.05, a: 2.95 + rand() * 0.3, w: 1, tint: 0, plants: 0 });
   if (steep) { many(55, 7, 0.8, 0.4, chimney); many(260, 2, 0.2, 0.2, mast); return; }

@@ -17,7 +17,7 @@ const GLYPH = {
 };
 const GAP = 1.35, width = (t) => [...t].reduce((w, ch) => w + (GLYPH[ch] ?? GLYPH.o)[0] + GAP, -GAP);
 // Napis o wysokości wersalika `cap`; zwęża się, gdy przekracza `max`. align: 0 lewo, 0.5 środek.
-function write(x, text, X, Y, cap, { color = '#fff', weight = 1, align = 0.5, max = 1e9 } = {}) {
+export function write(x, text, X, Y, cap, { color = '#fff', weight = 1, align = 0.5, max = 1e9 } = {}) {
   const k = cap / 7.2, W = width(text) * k, q = Math.min(1, max / W); x.save(); x.translate(X - W * q * align, Y); x.scale(k * q, k); x.strokeStyle = color; x.lineWidth = weight; x.lineJoin = 'miter'; x.miterLimit = 3;
   for (const ch of text) { const g = GLYPH[ch] ?? GLYPH.o; x.stroke(new Path2D(g[1])); x.translate(g[0] + GAP, 0); }
   x.restore();

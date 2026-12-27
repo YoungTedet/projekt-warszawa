@@ -5,12 +5,13 @@ import { FRAME, SIZE, TABLES, BIN } from '../lessi.js';
 import { FotoBuilder, fotoUv, fotoCrop, fotoOn, LOOK } from '../../world/grafiki.js';
 import { hallSpots } from '../../world/light.js';
 import { NOISE } from '../../world/noise.js';
+import { mat, withMaterial } from '../../world/przedmioty.js';
 
-const RED = 0xc4161c, DARK = 0x1a1412, STEEL = 0xaeb3b5, TILE = 0xe8e1d0, YELLOW = 0xf2bd1d, LAMP = [3, 2.8, 2.3];
+const RED = mat('lakier', 0xc4161c), DARK = mat('lakier', 0x1a1412), STEEL = mat('stal', 0xaeb3b5), TILE = mat('gres', 0xe8e1d0), YELLOW = 0xf2bd1d, LAMP = [3, 2.8, 2.3];
 const part = (name, x0, y0, x1, y1) => { const [a, b, c, d] = fotoUv(name); return [a + (c - a) * x0, d - (d - b) * y1, a + (c - a) * x1, d - (d - b) * y0]; }; // wycinek pola, y od góry
 
 export function budka({ propMaterial, lampMaterial, worldUniforms }) {
-  const C = new Carver(FRAME), I = new Carver(FRAME), L = new Carver(FRAME), P = new FotoBuilder(), { u: U, v: V, wing, sill, low, head, top, win } = SIZE, [w0, w1, wz0, wz1] = wing;
+  const C = new Carver({ ...FRAME, as: 'lakier' }), I = new Carver(FRAME), L = new Carver(FRAME), P = new FotoBuilder(), { u: U, v: V, wing, sill, low, head, top, win } = SIZE, [w0, w1, wz0, wz1] = wing;
   // Obraz na ścianie: strona S (Aleje), N (Pałac), W, E; a–b wzdłuż ściany od lewej, patrząc z zewnątrz.
   const pic = (side, plane, a, b, y0, y1, F, glow = 0.35, kind = LOOK.FOLIA) => {
     const n = { S: [0, 1], N: [0, -1], W: [-1, 0], E: [1, 0] }[side], at = (t) => (side === 'S' || side === 'N' ? [t, plane + n[1] * 0.012] : [plane + n[0] * 0.012, t]), [A, B] = [C.world(...at(a)), C.world(...at(b))];
@@ -88,7 +89,7 @@ export function budka({ propMaterial, lampMaterial, worldUniforms }) {
 // Wnętrze oświetlają tylko świetlówki, tak samo w dzień i w nocy: cień słońca rysował tu smugi.
 function litMaterial() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'vec3 wn = (vec4(normal, 0.) * viewMatrix).xyz; outgoingLight = diffuseColor.rgb * vec3(1., 0.93, 0.8) * (0.7 + 0.2 * wn.y + 0.12 * wn.x + 0.06 * wn.z);\n#include <opaque_fragment>'); };
+  m.onBeforeCompile = (sh) => { withMaterial(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'vec3 wn = (vec4(normal, 0.) * viewMatrix).xyz; outgoingLight = diffuseColor.rgb * vec3(1., 0.93, 0.8) * (0.7 + 0.2 * wn.y + 0.12 * wn.x + 0.06 * wn.z);\n#include <opaque_fragment>'); };
   return m;
 }
 const m0 = (a, b) => (a + b) / 2;
