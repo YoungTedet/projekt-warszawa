@@ -6,6 +6,7 @@ import { BANKS, RUNS } from '../underground/metro-plan.js';
 import { P } from '../underground/metro-frame.js';
 import { STAIRS as HALL_STAIRS, LIFT, DECK, HALL, toWorld as hallWorld } from '../landmarks/dworzec-hala.js';
 import { spotRail, SPOT } from '../landmarks/spot-murek.js';
+import { spotyRails } from '../landmarks/spoty.js';
 import { trybRail, TRIBUNE } from '../landmarks/muzeum-sztuki.js';
 import { FLIGHTS, HALF, PIT } from '../underground/dworzec-plan.js';
 
@@ -29,6 +30,7 @@ export function stairRails(city) {
   }
   if (TRIBUNE.x > B.minX && TRIBUNE.x < B.maxX && TRIBUNE.z > B.minZ && TRIBUNE.z < B.maxZ) { const R = trybRail(); for (let i = 1; i < R.length; i++) out.push(line('trybuna honorowa', R[i - 1], R[i], R[i - 1][2], R[i][2])); }
   if (SPOT.x > B.minX && SPOT.x < B.maxX && SPOT.z > B.minZ && SPOT.z < B.maxZ) { const [a, b, y] = spotRail(); out.push(line('murek przy Marszałkowskiej', a, b, y, y)); }
+  for (const [place, a, b, y, y2] of spotyRails(B)) out.push(line(place, a, b, y, y2));
   for (const s of city.solids ?? []) if (s.id === 'poręcz') { const [a, b, c, d] = s.rings[0], m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; out.push(line('stopnie placu Centralnego', m(a, b), m(c, d), s.y1, s.y1)); }
   return out;
 }

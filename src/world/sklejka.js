@@ -26,3 +26,18 @@ export function sklejkaMaterial() {
   if (mat) return mat; const t = new THREE.DataTexture(sklejkaPiksele(), 512, 256); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
   return (mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }));
 }
+
+// Bezbarwna faktura dla betonu, stali, tworzywa i tkanin spotów: plamy, drobne ziarno i rysy na kafelku 1,5 m; barwę daje wierzchołek.
+const kratka = (x, y, n, s) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), q = (a, b) => h(((a % n) + n) % n, ((b % n) + n) % n, s); return (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v; };
+export function fakturaPiksele(W = 256) {
+  const d = new Uint8Array(W * W * 4); for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const x = i / W, y = j / W, plamy = 0.6 * kratka(x * 4, y * 4, 4, 1) + 0.4 * kratka(x * 11, y * 11, 11, 2), ziarno = 0.6 * kratka(x * 96, y * 96, 96, 3) + 0.4 * h(i, j, 4), rysa = krok(0.80, 0.97, kratka(x * 3 + y, y * 64, 64, 5)) * krok(0.5, 0.8, kratka(x * 5, y * 5, 5, 6));
+    const k = Math.min(255, 255 * (0.74 + 0.20 * plamy + 0.13 * (ziarno - 0.5) + 0.07 * rysa)), o = (j * W + i) * 4; d[o] = d[o + 1] = d[o + 2] = k; d[o + 3] = 255;
+  }
+  return d;
+}
+let szara = null;
+export function fakturaMaterial() {
+  if (szara) return szara; const t = new THREE.DataTexture(fakturaPiksele(), 256, 256); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return (szara = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }));
+}

@@ -34,6 +34,8 @@ import { TrafficView } from './traffic/render.js';
 import { Underground } from './underground/index.js';
 import { Woda } from './world/kaluze.js';
 import { Samolot } from './world/samolot.js';
+import { SpotyModele } from './world/spoty-modele.js';
+import { SPOTY, wMiescie, start as startSpotu } from './landmarks/spoty.js';
 import { START } from '../config/places.js';
 import { loadFoto } from './world/grafiki.js';
 import { loadGraffiti } from './world/graffiti.js';
@@ -69,10 +71,12 @@ const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.
 const TORY = []; // miejsca z własnym wejściem na deskę: na mapie w telefonie i pod adresem ?deska
 if (city.skate) TORY.push({ id: 'miejscowka', name: 'Miejscówka na deskę', opis: 'Skrzynki, rurki i kąty przy Pałacu', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
 if (hasZagroda(city.bounds)) TORY.push({ id: 'zagroda', name: 'Skatepark Zagroda', opis: 'Betonowy skatepark z niecką', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
+for (const s of SPOTY) if (wMiescie(s, city.bounds) && s.id !== 'galeria-2') TORY.push({ id: s.id, name: s.name, opis: s.opis, skate: startSpotu(s) }); // skate ma wysokość na końcu, gdy spot stoi na tarasie
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post;
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; const P = legPose(m, st, back); return skate.carry.on ? skate.carry.pose(P, body.legs.yaw + Math.PI / 2, body.legs.sway) : trzyma.poza(P); }; // deska niesiona w dłoni (skate/carry.js) albo telefon
 const trzyma = (skate.rider.telefon = new TelefonReka()); // telefon w prawej dłoni postaci
 const samolot = new Samolot(scene);
+const spotyModele = new SpotyModele(scene, renderer, () => sky.refresh()); // koparka, namioty, palety… na spotach
 underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
 const woda = new Woda(scene, city, { deska: (k) => sound.ctx && sound.bank.play('kaluza:kola', { to: sound.bus.deska, gain: 0.18 + 0.5 * k, rate: 1.12 - 0.16 * k }), krok: (k) => sound.ctx && sound.bank.play('kaluza:krok', { to: sound.bus.ludzie, gain: 0.22 * Math.min(1.4, k) }), kola: (x, z, k) => { const o = sound.ctx && sound.at(x, z, 45, 0.5, sound.bus.miasto); if (o) sound.bank.play('kaluza:kola', { to: o.to, delay: o.delay, gain: 0.3 + 0.7 * k, rate: 0.9, far: true }); } }); // kałuże: src/world/kaluze.js
@@ -143,9 +147,9 @@ function przenies(c) {
 }
 const gdzie = () => (skate.active ? { x: skate.skater.x, y: skate.skater.y, z: skate.skater.z, yaw: skate.skater.dir, deska: true } : { x: mover.x, y: mover.y, z: mover.z, yaw: controls.yaw, deska: false });
 // Start na końcu miejscówki, przodem do przeszkód.
-function goSkate([x, z, a] = TORY.at(-1).skate) {
+function goSkate([x, z, a, y = 0] = (TORY.find((t) => t.id === 'zagroda') ?? TORY[0]).skate) {
   if (skate.active) skate.leave(); skate.forget(); // przeskok w inne miejsce: na końcu glide = null, bez przejazdu kamery
-  mover.teleport(x, z); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
+  mover.teleport(x, z, undefined, y); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
 }
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);
@@ -210,7 +214,7 @@ function frame(now) {
   if ((n % (M ? 4 : 20) === 0 || Math.hypot(O.x - seen[0], O.z - seen[1]) > 20) && ((seen = [O.x, O.z]), true) && world.updateLod(O.x, O.y, O.z)) { sky.touch(); world.fill(); } else if (turned) world.turn(O.x, O.y, O.z);
   if (turned) far?.fill(O.x, O.y, O.z);
   underground.update(dt, mover, camera); sky.under = underground.depth;
-  sky.update(mover.x, O.y, mover.z); samolot.update(dt, camera, sky.current.lit, controls.yaw, O.y);
+  sky.update(mover.x, O.y, mover.z); if (settled) spotyModele.update(dt, mover.x, O.y, mover.z, world.detail); samolot.update(dt, camera, sky.current.lit, controls.yaw, O.y);
   if (far && n % (M ? 4 : 10) === 0) far.update(O.x, O.y, O.z);
   captions?.frame(dt, camera);
   world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); }
