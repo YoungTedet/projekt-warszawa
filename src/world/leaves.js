@@ -17,7 +17,7 @@ export function loadLeaves(full = true, base = import.meta.env?.BASE_URL ?? '/')
   w.onmessage = ({ data }) => {
     if (data.error) return stop(data.error); w.terminate(); if (have > want) return;
     const t = new THREE.DataTexture(data.mips[0], data.w, data.h); t.mipmaps = data.mips.map((d, i) => ({ data: d, width: Math.max(1, data.w >> i), height: Math.max(1, data.h >> i) }));
-    t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+    t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 1; /* karta widziana z ukosa i tak zanika */ t.needsUpdate = true;
     t.onUpdate = () => { t.mipmaps.forEach((m) => { m.data = null; }); t.image.data = null; t.onUpdate = null; }; // po wysłaniu na kartę piksele zwalniamy z pamięci
     const old = leafUniforms.tLeaves.value; leafUniforms.tLeaves.value = t; leafUniforms.uLeafIn.value = 1; if (old !== blank) old.dispose();
   };
