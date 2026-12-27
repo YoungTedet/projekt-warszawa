@@ -1,4 +1,4 @@
-// Bankomat i wejście do toalet w przejściu pod Rondem: bryły z drobiazgami, nadruki w druk.js (CELL). Miejsca i kolizje: przejscie.js.
+// Bankomat i wejście do toalet w przejściu pod Rondem oraz kosz wspólny z metrem Centrum: bryły z drobiazgami, nadruki w druk.js (CELL). Miejsca i kolizje: przejscie.js.
 import { K } from './metro-mesh.js';
 import { CELL } from './druk.js';
 import { ATM, Y } from './przejscie.js';
@@ -40,4 +40,13 @@ export function toalety(m, t) {
     for (const y of [0.25, 1.05, 1.85]) pret(z - k * 0.092, y - 0.05, 0.034, z - k * 0.092, y + 0.05, 0.034, 0.011); B(u + 0.3, u + 0.7, 1.985, 2.035, 0.026, 0.07, 0x4b5054, K.steel); pret(u + 0.5, 2.01, 0.07, i ? u + 0.24 : u + 0.76, 2.045, 0.095, 0.008, 0x6d7174); }); // zawiasy i samozamykacz
   B(1.1, 1.3, 1.02, 1.36, 0.09, 0.16, 0x2f3438, K.plain, 0, 0.02); B(1.13, 1.27, 1.27, 1.32, 0.146, 0.1475, 0x9fe8b4, K.glow, 0.8); B(1.17, 1.23, 1.2, 1.21, 0.15, 0.158, 0x050505); B(1.14, 1.26, 1.06, 1.12, 0.156, 0.166, 0x111315); pret(1.24, 1.17, 0.15, 1.24, 1.17, 0.166, 0.012, 0xc8372d, K.plain, 8); druk(1.09, 1.31, 1.44, 1.733, 0.092, CELL.cennik, 0.15);
   B(0, 2.4, 2.15, 2.6, 0, 0.12, 0xc7cbcd, K.steel); druk(0.02, 2.38, 2.166, 2.584, 0.124, CELL.szyldWc, 1);
+}
+// Kosz na śmieci: stalowy walec z podłużnymi otworami, obręcz trzyma czarny worek. (s, t) w osiach stacji, y = posadzka; wymiary jak bryła kolizji (promień 0,2 m, wysokość 0,85 m).
+export function kosz(m, s, t, y) {
+  const n = 18, [x, z] = m.f.P(s, t), P = (q, r, h) => [x + Math.cos(q) * r, y + h, z + Math.sin(q) * r], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const pas = (r0, h0, r1, h1, c, k) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.28319, b = ((i + 1) / n) * 6.28319, q = (a + b) / 2, l = Math.hypot(r1 - r0, h1 - h0), dy = (r0 - r1) / l, dr = (h1 - h0) / l; m.quad([P(a, r0, h0), P(b, r0, h0), P(b, r1, h1), P(a, r1, h1)], [Math.cos(q) * dr, dy, Math.sin(q) * dr], c, uv, k); } };
+  m.cyl(s, t, 0.165, y, y + 0.06, GUMA, K.plain, 0, 14); m.cyl(s, t, 0.2, y + 0.05, y + 0.72, 0x8d9295, K.steel, 0, n); m.cyl(s, t, 0.204, y + 0.72, y + 0.785, 0x24282c, K.plain, 0, n); // cokół, płaszcz, wywinięty brzeg worka
+  m.cyl(s, t, 0.213, y + 0.785, y + 0.84, STAL, K.steel, 0, n); pas(0.213, 0.84, 0.206, 0.85, STAL, K.steel); pas(0.206, 0.85, 0.176, 0.85, STAL, K.steel); pas(0.176, 0.85, 0.165, 0.5, 0x121416, K.plain); pas(0.166, 0.5, 0.001, 0.5, 0x0b0c0d, K.plain); // obręcz i wnętrze
+  for (const h of [0.09, 0.66]) m.cyl(s, t, 0.2045, y + h, y + h + 0.012, 0x5b6063, K.steel, 0, n);
+  for (let i = 0; i < 12; i++) for (const [h0, h1] of [[0.14, 0.36], [0.4, 0.62]]) { const q = ((i + 0.5) / 12) * 6.28319, e = 0.045; m.quad([P(q - e, 0.2025, h0), P(q + e, 0.2025, h0), P(q + e, 0.2025, h1), P(q - e, 0.2025, h1)], [Math.cos(q), 0, Math.sin(q)], 0x1a1d20, uv, K.plain); }
 }

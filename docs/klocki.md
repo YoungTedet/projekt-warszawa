@@ -19,6 +19,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Powalony pień, pniak i kloce w Parku Świętokrzyskim | `world/pien.js` | 62, −264 | 1 + 1 + 2 | 3 | skany z Poly Haven, trzy poziomy dokładności |
 | Bankomat w przejściu | `underground/przejscie-drobne.js` (`bankomat`) | 437,7, 228,8 | 1 | 3 | ekran, klawiatura, czytnik, kieszeń na banknoty; Aligator Bank |
 | Toalety w przejściu | `underground/przejscie-drobne.js` (`toalety`) | 442,7, 242,2 | 1 | 3 | dwoje drzwi z piktogramami, wrzutnik, cennik, świecący szyld |
+| Kosze w przejściu i na peronach metra Centrum | `underground/przejscie-drobne.js` (`kosz`) | 351,4, 173,9 | 8 + 6 | 2 | stalowy płaszcz z otworami, obręcz, worek, głębia w środku |
 
 ## Do zrobienia
 
@@ -31,9 +32,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Szlaban | `world/podworka.js:49` | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, przegub, podpora, odblaski |
 | Drzwi techniczne muzeum | `decor/muzeum-sztuki.js:78` | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, klamka, tabliczka; wzór: `drzwiCzerpni()` |
 | Kosze na peronach dworca | `underground/dworzec-widok.js:118` | −57,5, 312,4 | 32 | 2 | kosz na trzy frakcje z naklejkami |
-| Kosze na peronach metra Centrum | `underground/metro-build.js:291` | 259,9, 54,7 | 6 | 2 | obręcz, worek, piktogram |
-| Kosze w przejściu | `underground/render.js:146` | 351,4, 173,9 | 8 | 2 | jak wyżej, jeden wspólny model |
-| Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | jak wyżej |
+| Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | obręcz, worek i otwory; wzór: `kosz()` w `przejscie-drobne.js` |
 | Ławki stacji Świętokrzyska | `underground/swieto-build.js:96` | 171,6, −389,8 | 5 | 2 | listwy siedziska, wsporniki, śruby |
 | Windy na peronach obu stacji (panele) | `underground/metro-build.js:276`, `swieto-build.js:74` | 252,3, 47,3 | wszystkie | 2 | kaseta i wyświetlacz z `decor/winda.js` |
 | Podwójne drzwi służbowe w metrze | `underground/metro-build.js:173` | 285,1, 53,7 | 6 na antresoli i kilka na peronach | 2 | klamki, tabliczki, kratka |

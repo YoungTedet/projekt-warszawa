@@ -5,6 +5,7 @@ import { Mesh3, K } from './metro-mesh.js';
 import { P, ST, Y, along, across } from './metro-frame.js';
 import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE, WELL_ROOMS, RED_WALLS, PAVILION_WELLS } from './metro-plan.js';
 import { underground } from './plan.js';
+import { kosz } from './przejscie-drobne.js';
 import { print, Prints } from './metro-print.js';
 import { Witryny } from './witryny.js';
 
@@ -288,7 +289,7 @@ export function buildStation() {
   }
 
   // ---------- drobiazgi ----------
-  for (const [s, t] of BINS) { m.cyl(s, t, 0.21, B, B + 0.85, 0x5a5d60, K.steel, 0, 12); m.slab(s - 0.15, s + 0.15, t - 0.15, t + 0.15, B + 0.851, C.black); }
+  for (const [s, t] of BINS) kosz(m, s, t, B);
   for (const [s, t] of TICKETS) automat(m, pr, U.bilety, s, t, A, 's', s < 50 ? 1 : -1);
   // Oprawy pod galeriami i w korytarzach.
   for (const q of SHAFTS) for (let i = 1; i < 5; i++) { const s = (q.a + q.b) / 2, t = q.k * (i % 2 ? q.near - 0.7 : q.far + 0.7), y = -i * 2.16 + (i === 1 ? 1.95 : 2.0); m.box(s - 0.5, s + 0.5, t - 0.06, t + 0.06, y - 0.05, y, 0xfff0d2, K.glow, 1.6, { bottom: true }); }
