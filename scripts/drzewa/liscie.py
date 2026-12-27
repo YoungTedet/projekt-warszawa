@@ -136,7 +136,7 @@ def rosette(sprite, base, n, reach, inner=(0.02, 0.10), wobble=0.35):
     for i in range(n):
         z = i / max(1, n - 1)
         a = 6.2832 * (order[i] + rr(-0.25, 0.25)) / n
-        d = rr(*inner) * N
+        d = (rr(-0.30, -0.16) if i % 3 == 0 else rr(*inner)) * N  # co trzecia gałązka przechodzi przez środek, żeby karta nie wyglądała jak pierścień
         x, y = N / 2 + np.sin(a) * d, N / 2 - np.cos(a) * d
         s = rr(*reach) * N / h
         t.put(sprite, x, y, a + rr(-wobble, wobble), s, z, rng.random() < 0.5, base=base)
@@ -198,6 +198,33 @@ def upright(leaf, size):
     return np.clip(warp(grow(r)), 0, 1), np.clip(warp(grow(b)), 0, 1), al
 
 
+def middle(name, lo, hi, n, size):
+    """Dokłada pojedyncze liście w pustym środku trzech starszych pól (pod to, co już jest)."""
+    f = fields[name]
+    cut = sorted(singles(f, 30, lo, hi, 0.03), key=lambda t: -t[2].sum())[:12]
+    t = Tile()
+    mean = f[0][f[3] > 0.5].mean()
+    gy, gx = np.mgrid[0:N, 0:N].astype(np.float32)
+    occ = ni.gaussian_filter(f[3].astype(np.float32), 26)
+    for i in range(n):
+        r, b, al = upright(cut[rng.integers(len(cut))], 128)
+        spots = [(rng.random() * 6.2832, N * 0.27 * rng.random() ** 0.5) for _ in range(40)]  # w najbardziej pustym z losowych miejsc
+        a, d = min(spots, key=lambda s: occ[int(N / 2 + np.sin(s[0]) * s[1]), int(N / 2 + np.cos(s[0]) * s[1])])
+        occ += 1.3 * np.exp(-((gx - N / 2 - np.cos(a) * d) ** 2 + (gy - N / 2 - np.sin(a) * d) ** 2) / (0.5 * size) ** 2)
+        t.put([(r * rr(0.75, 1.1)).astype(np.float32), np.full_like(r, rng.random()), b.astype(np.float32), al.astype(np.float32)], N / 2 + np.cos(a) * d, N / 2 + np.sin(a) * d, a + (np.pi / 2 if i % 2 else -np.pi / 2) + rr(-0.9, 0.9), size * rr(0.8, 1.15) / 118, i / n, base=(64, 122), shade=0.30)
+    R, G, B, A = t.k
+    m = A > 0.5
+    R *= mean * 0.92 / max(1e-3, R[m].mean())
+    add = (A > 0.35) & (f[3] < 0.35)
+    for q, w in zip(f[:3], (R, G, B)):
+        q[add] = np.clip(w[add], 0.05, 0.99)
+    f[3] = np.maximum(f[3], A)
+    m = f[3] > 0.5
+    print(f'  {name}: pokrycie {m.mean():.3f}, jasność {f[0][m].mean():.3f}')
+
+
+for name, lo, hi, n, size in (('lipa', 900, 3200, 34, 74), ('klon', 1200, 3200, 26, 92), ('mlode', 900, 3200, 36, 72)):
+    middle(name, lo, hi, n, size)
 print('dąb'); s, b = spray('oak', 105, 0.8); fields['dab'] = rosette(s, b, 12, (0.42, 0.50), wobble=0.12).finish(*GOAL['dab'])
 print('jesion'); s, b = spray('ash', 48, 0.8); fields['jesion'] = rosette(s, b, 12, (0.42, 0.51), wobble=0.15).finish(*GOAL['jesion'])
 print('okrągły'); s, b = spray('aspen', 85, 0.9); fields['okragly'] = rosette(s, b, 14, (0.40, 0.50), wobble=0.15).finish(*GOAL['okragly'])
@@ -206,10 +233,12 @@ print('świerk'); s, b = spray('pine', 40, 0.9, True); fields['swierk'] = rosett
 # Kasztanowiec: liść dłoniasty z 5–7 listków; listki to owalne liście z ząbkami z pola „mlode”.
 print('kasztan')
 blades = [upright(q, 128) for q in singles(fields['mlode'], 14, 900, 2200)]
-t = Tile()
-for i in range(108):
-    z = i / 107
-    a, d = 6.2832 * ((i * 0.618) % 1), N * 0.43 * rng.random() ** 0.55
+t, put_at = Tile(), []
+for i in range(84):
+    z = i / 83
+    tries = [(6.2832 * rng.random(), N * 0.42 * rng.random() ** 0.5) for _ in range(5)]  # równomiernie po kole: najdalej od już położonych
+    a, d = max(tries, key=lambda t: min([9e9] + [(np.cos(t[0]) * t[1] - u) ** 2 + (np.sin(t[0]) * t[1] - v) ** 2 for u, v in put_at]))
+    put_at.append((np.cos(a) * d, np.sin(a) * d))
     x, y, out = N / 2 + np.cos(a) * d, N / 2 + np.sin(a) * d, a + np.pi / 2 + rr(-0.7, 0.7)
     r0, los, L, open_ = rr(0.92, 1.08), rng.random(), rr(66, 92), rr(0.72, 1.0)
     for j in sorted(range(7), key=lambda j: -abs(j - 3)):
