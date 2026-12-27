@@ -26,7 +26,8 @@ export function zbudujZjazd(city) {
     q.fillers = (q.fillers ?? []).filter((f) => !w(f[0] / 100, f[1] / 100)); if (q.covers) { const o = []; for (let i = 0; i < q.covers.length; i += 4) if (!w(q.covers[i + 1] / 100, q.covers[i + 2] / 100)) o.push(...q.covers.slice(i, i + 4)); q.covers = o; }
   }
   const os = gladka(ZJAZD, 1.5), plaska = (L) => L.flatMap(([x, z]) => [cm(x), cm(z)]);
-  Object.assign(t.roads.find((r) => r.p[0] === 4565 && r.p[1] === -19973), { w: cm(JEZDNIA), p: plaska(os), f: 3 });
+  Object.assign(t.roads.find((r) => r.p[0] === 4565 && r.p[1] === -19973), { w: cm(JEZDNIA), p: plaska([...os.slice(0, -3), os.at(-1)]), f: 3 });
+  // Ostatni odcinek jest dłuższy niż pół szerokości drogi, bo okrągłe złącza odcinków wystawałyby na plac nad tunelem.
   const dojazd = s.roads.find((r) => r.p.at(-2) === 4565 && r.p.at(-1) === -19973); if (dojazd) dojazd.p.splice(-2, 2, cm(ZJAZD[0][0]), cm(ZJAZD[0][1]));
   t.areas.push({ k: 'plaza', r: [KORYTARZ.flatMap(([x, z]) => [cm(x), cm(z)])] });
   // Krawężniki: od strony zewnętrznej wysoki, granitowy, od wewnętrznej zwykły; na obu końcach wtopione.
