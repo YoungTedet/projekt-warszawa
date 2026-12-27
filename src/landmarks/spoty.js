@@ -3,19 +3,8 @@
 // Osie spotu: u wzdłuż jazdy, v w poprzek (na prawo od kierunku u), metry; `angle` w stopniach jak w kit.js.
 import { PROP } from '../data/props.js';
 
-// Cegiełki. tor: jedna gładka powierzchnia z profilu [[u, wysokość], …]; klocek: bryła z krawędziami; rura: [u, v, wysokość] → [u, v, wysokość]; model: przedmiot z public/modele/spoty.dat.
-const tor = (p, v0, v1, look = 'deski', o = {}) => ({ t: 'tor', p, v0, v1, look, ...o });
-const klocek = (u0, u1, v0, v1, h, look = 'beton', o = {}) => ({ t: 'klocek', u0, u1, v0, v1, h, look, ...o });
-const rura = (a, b, o = {}) => ({ t: 'rura', a, b, r: 0.03, ...o });
-const model = (key, u, v, rot = 0, o = {}) => ({ t: 'model', key, u, v, rot, y: 0, k: 1, ...o });
-const plyta = (u0, u1, v0, v1) => ({ t: 'plyta', u0, u1, v0, v1 }); // sklejka na trawie: deska po niej jedzie
-const rzecz = (co, u, v, rot = 0, o = {}) => ({ t: 'rzecz', co, u, v, rot, ...o }); // drobiazgi: pachołek, worek, karton, walizka, reflektor…
-const zapora = (u, v, rot = 0, len = 2) => rzecz('zapora', u, v, rot, { len });
-const tasma = (...p) => ({ t: 'tasma', p });
-const rzad = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat();
-const pacholki = (...p) => p.map(([u, v]) => rzecz('pacholek', u, v));
-// Ćwiartka koła jako profil: od (u, 0) do (u + r·…, h).
-const cwiartka = (u, h, r, dir = 1) => rzad(9, (i) => { const y = (h * i) / 8, x = Math.sqrt(Math.max(0, r * r - (r - y) ** 2)); return [[u + dir * x, y]]; }).sort((a, b) => a[0] - b[0]);
+import { tor, klocek, rura, model, plyta, rzecz, zapora, tasma, rzad, pacholki, cwiartka } from './spoty-czesci.js';
+import { SPOTY40 } from './spoty40/index.js';
 
 export const SPOTY = [
   { id: 'roboty', nr: 1, name: 'Roboty na Marszałkowskiej', opis: 'Dwa najazdy z desek i rurka między nimi', x: 188, z: -197, angle: 158, parts: [
@@ -102,6 +91,7 @@ export const SPOTY = [
     tor([[-7.8, 0], [-6.2, 0.34]], -0.6, 0.6, 'sklejka'), rura([-2.6, -0.35, 0.4], [1.8, -0.35, 0.4], { nogi: 3 }), klocek(4.6, 7.4, 0.35, 0.8, 0.42, 'granit')] },
   { id: 'galeria-2', nr: 36, name: 'Łuk przy Kongresowej', opis: 'Niski podest na łuku tarasu', x: -102.6, z: 58, angle: 48, y: 1.4, rozbieg: 1.5, parts: [
     tor([[-2.6, 0], [-1.4, 0.26], [1.6, 0.26]], -0.6, 0.6, 'deski', { brzeg: true })] },
+  ...SPOTY40, // czterdzieści miejsc z grudnia 2026
 ];
 
 // Bryły modeli do kolizji: [x0, x1, z0, z1, wysokość] w osiach modelu (docs/spoty-modele.md); kilka brył tam, gdzie jedna byłaby za duża.
@@ -129,6 +119,11 @@ export function obrysy(s) {
     else if (p.t === 'pien') put([[p.a[0], p.a[1] - p.r], [p.b[0], p.b[1] - p.r], [p.b[0], p.b[1] + p.r], [p.a[0], p.a[1] + p.r]], p.h);
     else if (p.t === 'rura' && !p.ukryty && p.a[2] === p.b[2] && !p.od) put([[p.a[0], p.a[1] - p.r], [p.b[0], p.b[1] - p.r], [p.b[0], p.b[1] + p.r], [p.a[0], p.a[1] + p.r]], p.a[2], { cienki: true });
     else if (p.t === 'model' && p.bryla !== false) for (const [a, b, c, d, h] of BRYLY[p.key] ?? []) put(kwadrat(obrot(p.u, p.v, p.rot), a * p.k, b * p.k, c * p.k, d * p.k), p.y + h * p.k, { y0: Math.max(0, p.y) });
+    else if (p.t === 'wlasny') {
+      const f = obrot(p.u, p.v, p.rot), c = Math.cos(p.rot * RAD), n = Math.sin(p.rot * RAD);
+      for (const [a, b, d, e, h, y0 = 0, stopien = false] of p.bryly) put(kwadrat(f, a, b, d, e), p.y + h, { y0: p.y + y0, stopien });
+      for (const k of p.pola) put(kwadrat(f, k.u0, k.u1, k.v0, k.v1), p.y + k.h, { pole: (u, v) => { const x = u - p.u, z = v - p.v; return p.y + k.f(x * c + z * n, z * c - x * n); } });
+    }
     else if (p.t === 'rzecz') {
       const f = obrot(p.u, p.v, p.rot);
       if (p.co === 'zapora') put(kwadrat(f, -p.len / 2, p.len / 2, -0.06, 0.06), 1.05); else if (p.co === 'banda') put(kwadrat(f, -p.len / 2, p.len / 2, -0.06, 0.06), BANDA);
@@ -150,7 +145,7 @@ export function spotySolids(B, dol = false) {
     const { w, l } = osie(s), Y = s.y ?? 0;
     for (const o of obrysy(s)) {
       const rings = [o.q.map(([u, v]) => w(u, v))], y0 = Y + (o.y0 ?? 0), y1 = Y + o.h;
-      if (o.tor) out.push({ id: 'spot', y0, y1, rings, ramp: (x, z) => Y + profil(o.tor.p, l(x, z)[0]) }); else out.push({ id: 'spot', y0, y1, rings, ...(o.stopien ? { stairs: true } : {}) });
+      if (o.tor) out.push({ id: 'spot', y0, y1, rings, ramp: (x, z) => Y + profil(o.tor.p, l(x, z)[0]) }); else if (o.pole) out.push({ id: 'spot', y0, y1, rings, ramp: (x, z) => Y + o.pole(...l(x, z)) }); else out.push({ id: 'spot', y0, y1, rings, ...(o.stopien ? { stairs: true } : {}) });
     }
   }
   return out;
@@ -162,6 +157,7 @@ export function spotyRails(B) {
     const { w } = osie(s), Y = s.y ?? 0;
     for (const p of s.parts) {
       if (p.t === 'rura') out.push([s.name, w(p.a[0], p.a[1]), w(p.b[0], p.b[1]), Y + p.a[2], Y + p.b[2]]);
+      else if (p.t === 'wlasny') { const f = obrot(p.u, p.v, p.rot); for (const [a, b] of p.linie) out.push([s.name, w(...f(a[0], a[1])), w(...f(b[0], b[1])), Y + p.y + a[2], Y + p.y + b[2]]); }
       else if (p.t === 'pien') out.push([s.name, w(...p.a), w(...p.b), Y + p.h, Y + p.h]);
       else if (p.t === 'tor' && p.brzeg) for (let i = 1; i < p.p.length; i++) { const [a, h] = p.p[i - 1], [b, k] = p.p[i]; if (h === k && b - a > 1.2) for (const v of [p.v0, p.v1]) out.push([s.name, w(a, v), w(b, v), Y + h, Y + h]); }
     }
@@ -178,7 +174,7 @@ export function clearSpoty(city) {
     for (const p of s.parts) if (p.t === 'plyta') { const [x, z] = w((p.u0 + p.u1) / 2, (p.v0 + p.v1) / 2); (city.deski ??= []).push({ x, z, a: s.angle * RAD, len: p.u1 - p.u0, w: p.v1 - p.v0 }); }
       else if (p.t === 'tor' && s.trawa && !p.rusztowanie) { const a = p.p[0][0], b = p.p.at(-1)[0], [x, z] = w((a + b) / 2, (p.v0 + p.v1) / 2); (city.deski ??= []).push({ x, z, a: s.angle * RAD, len: b - a, w: p.v1 - p.v0 }); }
     // Rampy i niskie rurki nie są ścianą, więc idący dostają je jako słupki: koła o promieniu trochę większym niż pół szerokości, co pół szerokości.
-    for (const { q, h, tor } of obrysy(s)) if (tor || h < 0.45) {
+    for (const { q, h, tor, pole } of obrysy(s)) if (tor || pole || h < 0.45) {
       const [A, B, , D] = q, L = Math.hypot(B[0] - A[0], B[1] - A[1]), W = Math.hypot(D[0] - A[0], D[1] - A[1]), m = Math.min(L, W), g = Math.max(L, W), r = m * 0.56 + 0.16, n = Math.max(1, Math.ceil(g / Math.max(0.5, m * 0.55)));
       for (let i = 0; i <= n; i++) { const k = Math.min(0.5, (m * 0.42) / g), e = k + (i / n) * (1 - 2 * k), [a, b] = L > W ? [e, 0.5] : [0.5, e], [x, z] = w(A[0] + (B[0] - A[0]) * a + (D[0] - A[0]) * b, A[1] + (B[1] - A[1]) * a + (D[1] - A[1]) * b); (city.omijaj ??= []).push([x, z, r]); }
     }

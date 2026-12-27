@@ -7,6 +7,8 @@ import { sklejkaMaterial, fakturaMaterial } from '../../world/sklejka.js';
 import { markGround } from '../../world/grass.js';
 import { stacjaRowerow } from './stacja-rowerow.js';
 import { pienZeSkanu, zeSkanu } from '../../world/pien.js';
+import { propMaterial } from '../../world/parts.js';
+import { WLASNE } from './spoty40/index.js';
 
 const los = (i) => { const q = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return q - Math.floor(q); };
 // Carver z podniesieniem i z przedmiotami obróconymi względem spotu; wszystkie piszą do jednej siatki.
@@ -186,9 +188,13 @@ function siatki(lista) {
   const out = [], cover = [];
   for (const s of lista) {
     const q = new Rys({ x: s.x, z: s.z, angle: s.angle, y: s.y ?? 0 }), d = new Drewno(q), { w } = osie(s);
+    const m = new Rys({ x: s.x, z: s.z, angle: s.angle, y: s.y ?? 0 }), gotowe = []; // m: rzeczy z materiałami z przedmioty.js (metal, lakier, guma…)
+    for (const p of s.parts) if (p.t === 'wlasny' && !p.ukryty) { const f = WLASNE[p.co]; if (!f) throw new Error(`spoty40: brak rysunku ${p.co}`); const sub = (r) => r.sub(p.u, p.v, p.rot, p.y); gotowe.push(...(f(sub(q), d, p, sub(m), { x: s.x, z: s.z, angle: s.angle, y: s.y ?? 0 }) ?? [])); }
     for (const p of s.parts) if (!p.ukryty && CZESCI[p.t] && !zeSkanu(p)) CZESCI[p.t](q, d, p); if (s.parts.some(zeSkanu)) out.push(...pienZeSkanu(s)); // pień, pniak i kloce to skany
     for (const p of s.parts) if (p.t === 'plyta' || (p.t === 'tor' && s.trawa)) { const [a, b] = p.t === 'plyta' ? [p.u0, p.u1] : [p.p[0][0], p.p.at(-1)[0]]; cover.push([[[a, p.v0], [b, p.v0], [b, p.v1], [a, p.v1]].map(([u, v]) => w(u, v))]); }
-    for (const m of [q.siatka(fakturaMaterial()), d.siatka()]) if (m) { m.name = `spot ${s.id}`; m.castShadow = m.receiveShadow = true; m.geometry.computeBoundingSphere(); m.userData.lod = { at: 230, near: m.geometry, far: null }; out.push(m); }
+    for (const k of gotowe) { k.name = `spot ${s.id} ${k.name || 'własny'}`; k.castShadow = !/druk/.test(k.name); k.receiveShadow = true; k.geometry.computeBoundingSphere(); k.userData.lod ??= { at: 230, near: k.geometry, far: null }; out.push(k); }
+    const metal = m.mb.i.length ? m.mesh(propMaterial) : null;
+    for (const m of [q.siatka(fakturaMaterial()), d.siatka(), metal]) if (m) { m.name = `spot ${s.id}`; m.castShadow = m.receiveShadow = true; m.geometry.computeBoundingSphere(); m.userData.lod = { at: 230, near: m.geometry, far: null }; out.push(m); }
     const listwa = s.parts.find((p) => p.look === 'stacja'), term = s.parts.find((p) => p.co === 'terminal'); if (listwa) for (const m of stacjaRowerow(s, [listwa.u0, listwa.u1], [term.u, term.v])) { m.name = `spot ${s.id} ${m.name || 'model'}`; m.castShadow = !m.name.endsWith('druk'); m.receiveShadow = true; out.push(m); }
   }
   if (cover.length) markGround({ grass: [], lines: [], beds: [], cover }); // źdźbła nie przebijają płyt
