@@ -1,6 +1,6 @@
 // Obeliski, kamień milowy, neon „Warszawa”, brązowa głowa i tablica. Miejsca i kolizje: ../pomniki.js, zdjęcia: docs/referencje-plac-centralny.md.
 import * as THREE from 'three';
-import { OBELISKS, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
+import { OBELISKS, STOPNIE, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat, made } from '../../world/przedmioty.js';
 
@@ -8,8 +8,13 @@ const at = ([x, z], angle = AXIS) => new Carver({ x, z, angle, as: 'kamien' });
 
 // Obelisk z ciosów piaskowca, 21 m (oszacowane ze zdjęć): dwa stopnie, cokół, nadstawa z girlandami, zwężający się trzon i ostrosłup.
 function obelisk(mb, spot, n) {
-  const c = at(spot); c.mb = mb; const tone = (k, l = 0.30) => { const g = l * (0.86 + 0.28 * (((k * 73 + n * 31) % 97) / 97)); return [g, g * 0.93, g * 0.82]; }, ST = [0.34, 0.33, 0.31];
-  c.box(-3.3, 3.3, -3.3, 3.3, 0, 0.2, ST); c.box(-2.85, 2.85, -2.85, 2.85, 0.2, 0.4, ST);
+  const c = at(spot); c.mb = mb; const tone = (k, l = 0.30) => { const g = l * (0.86 + 0.28 * (((k * 73 + n * 31) % 97) / 97)); return [g, g * 0.93, g * 0.82]; }, ST = [0.235, 0.228, 0.215];
+  // Dwa stopnie z ciemnego, wyślizganego kamienia: bloki ze spoinami, wierzch jaśniejszy od desek i butów.
+  STOPNIE.forEach(([r, y], j) => {
+    const y0 = j ? STOPNIE[j - 1][1] : 0, B = 5, w = (2 * r) / B, e = 0.006; c.box(-r + 0.01, r - 0.01, -r + 0.01, r - 0.01, y0, y - 0.006, [0.09, 0.087, 0.08]);
+    for (let a = 0; a < B; a++) for (let b = 0; b < B; b++) { if (a && b && a < B - 1 && b < B - 1) continue; const g = 0.84 + 0.3 * (((a * 37 + b * 61 + j * 23 + n * 11) % 89) / 89), C = ST.map((q) => q * g); c.box(-r + a * w + (a ? e : 0), -r + (a + 1) * w - (a < B - 1 ? e : 0), -r + b * w + (b ? e : 0), -r + (b + 1) * w - (b < B - 1 ? e : 0), y0, y, C, { top: C.map((q) => q * 1.14) }); }
+  });
+  const trzon = mb.p.length;
   c.taper(0, 0, 2.3, 2.2, 0.4, 1.0, tone(1)); c.taper(0, 0, 2.18, 2.12, 1.0, 1.9, tone(2)); c.taper(0, 0, 2.12, 1.78, 1.9, 2.5, tone(3));
   for (let i = 0; i < 4; i++) c.taper(0, 0, 1.68, 1.66, 2.5 + i * 0.6, 3.1 + i * 0.6, tone(5 + i));
   c.box(-1.84, 1.84, -1.84, 1.84, 4.9, 5.2, tone(11), { bottom: true }); c.box(-1.7, 1.7, -1.7, 1.7, 5.2, 5.34, tone(12)); c.taper(0, 0, 1.42, 1.36, 5.34, 6.2, tone(13));
@@ -21,6 +26,7 @@ function obelisk(mb, spot, n) {
   const N = 18, y0 = 6.2, y1 = 20.1, R = (y) => 1.25 - (0.43 * (y - y0)) / (y1 - y0);
   for (let i = 0; i < N; i++) { const a = y0 + ((y1 - y0) * i) / N, b = a + (y1 - y0) / N; c.taper(0, 0, R(a), R(b), a, b, tone(50 + i * 5)); }
   c.box(-0.86, 0.86, -0.86, 0.86, y1, y1 + 0.08, tone(90)); c.taper(0, 0, 0.82, 0.03, y1 + 0.08, 21, tone(91));
+  for (let i = trzon + 1; i < mb.p.length; i += 3) mb.p[i] += STOPNIE[1][1] - 0.4; // cokół i trzon są opisane od wysokości 0,4 m
 }
 
 // Szkielet liter z prostych pociągnięć w polu 0…1.

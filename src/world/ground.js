@@ -10,7 +10,7 @@ import { buildTufts, GRASS_COLOR, markGround } from './grass.js';
 import { buildBeds, plantBeds } from './flowers.js';
 import { dashes, drawMarkings } from './markings.js';
 import { zamek } from '../obszar.js';
-import { ziemia } from './na-terenie.js';
+import { ziemia, wzniesienie } from './na-terenie.js';
 
 // Cała nawierzchnia leży na y = 0 i nie zapisuje głębi. O tym, co jest na wierzchu,
 // decyduje wyłącznie kolejność rysowania, więc warstwy nie mogą migotać.
@@ -222,6 +222,7 @@ function cycleway(L, pts, w, p) {
   }
 }
 
+export const buildRise = () => wzniesienie(surfaceMaterial('base', { vertexColors: false, color: C.ground })); // plac przy obelisku, geo/wzgorze.js
 export function buildBasePlane() {
   if (zamek) return ziemia(surfaceMaterial('base', { vertexColors: false, color: C.ground }));
   const g = new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2);
