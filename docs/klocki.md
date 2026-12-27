@@ -22,12 +22,12 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Kosze w przejściu i na peronach metra Centrum | `underground/przejscie-drobne.js` (`kosz`) | 351,4, 173,9 | 8 + 6 | 2 | stalowy płaszcz z otworami, obręcz, worek, głębia w środku |
 | Tablice ogłoszeń na podwórkach | `world/podworka.js` (`tablica`) | −357,2, −117 | 2 | 3 | korek, siedem czytelnych kartek z pinezkami, odblask szyby, daszek |
 | Garaż na podwórku | `world/podworka.js` (`WROTA`) | −353,2, −38,4 | 1 | 3 | dwa skrzydła w ramie, zawiasy, skobel z kłódką, próg, numer z szablonu |
+| Stacja transformatorowa | `world/podworka.js` (`TRAFO`) | −379,6, 81,2 | 1 | 3 | ościeżnice, zawiasy, klamki z kłódkami, tablica ostrzegawcza, obróbka dachu, rura spustowa |
 
 ## Do zrobienia
 
 | Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Stacja transformatorowa | `world/podworka.js:51` | −379,6, 81,2 | 1 | 3 | drzwi z żaluzją, tabliczka ostrzegawcza, tynk z zaciekami; można dać graffiti z atlasu |
 | Budka parkingowa | `world/podworka.js:54` | −351,1, −6,7 | 1 | 2 | okno z ramą, blat, cennik, krzesło w środku |
 | Szlaban | `world/podworka.js:49` | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, przegub, podpora, odblaski |
 | Drzwi techniczne muzeum | `decor/muzeum-sztuki.js:78` | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, klamka, tabliczka; wzór: `drzwiCzerpni()` |
