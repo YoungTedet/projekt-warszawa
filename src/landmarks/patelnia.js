@@ -32,7 +32,7 @@ export const STAIRS = [
   { lo: [15.55, 49.25], hi: [11.15, 56.75], n: 26, w: 5.1, ring: HOLES[2] },
   { lo: [-27.6, 12.3], hi: [-27.7, -24.2], n: 0, w: 5.3, ring: [[-30.2, 12.4], [-30.4, -24.2], [-25, -24.2], [-24.9, 12.4]] },
 ];
-export const SIDES = [[[24.6, 26.5], [22.5, 34.7]], [[17.8, 50.6], [13, 58.8]], [[12.8, 47.6], [8.4, 55.1]]]; // mury zejść z chodnika
+export const SIDES = [[[24.6, 26.5], [22.5, 34.7]], [[17.8, 50.6], [13, 58.8]], [[12.8, 47.6], [13.3, 47.9], [8.9, 55.4]]]; // mury zejść z chodnika; lico leży na brzegu otworu z HOLES, bo szpara między schodami a murem jest czarna
 export const TUBES = [{ u0: -19.4, u1: -11.5, v0: FRONT, v1: 15.5 }, { u0: 12.9, u1: 20.9, v0: FRONT, v1: 15.5 }];
 // Odcinki ściany metra między otworami: tuby, pawilon i dwoje drzwi do korytarza wind (u ok. −7,6 i 9,2).
 export const FACE = [[-25, TUBES[0].u0], [TUBES[0].u1, -8.6], [-6.6, -3.5], [5, 8.2], [10.2, TUBES[1].u0], [TUBES[1].u1, 25.7]];

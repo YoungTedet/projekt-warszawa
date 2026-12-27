@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "GLTF_created_0",
+  "siatka": 0,
+  "material": "Material0-material",
+  "trojkaty": 6928,
+  "min": [
+   -0.118,
+   0.0,
+   -0.58
+  ],
+  "max": [
+   0.111,
+   0.63,
+   0.291
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+{
+ "nr": 75,
+ "tytul": "Patio heater from Poly by Google",
+ "autor": "IronEqual (https://sketchfab.com/ie-niels)",
+ "link": "https://sketchfab.com/3d-models/patio-heater-from-poly-by-google-7dc3da8311744696b41efa1ed9b75da7",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "patio_heater_from_poly_by_google.glb",
+ "obrazy": [],
+ "tekstury": null,
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "material",
+   "pbrMetallicRoughness": {
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.969948
+   }
+  }
+ ]
+}

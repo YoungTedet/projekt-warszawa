@@ -1,0 +1,38 @@
+[
+ {
+  "wezel": 2,
+  "nazwa": "Object_2",
+  "rodzic": "untitled222.obj.cleaner.materialmerger.gles",
+  "siatka": 0,
+  "material": "Steel_-_Satin",
+  "trojkaty": 8001,
+  "min": [
+   -8.118,
+   -13.397,
+   -81.237
+  ],
+  "max": [
+   8.783,
+   69.586,
+   -6.062
+  ]
+ },
+ {
+  "wezel": 3,
+  "nazwa": "Object_3",
+  "rodzic": "untitled222.obj.cleaner.materialmerger.gles",
+  "siatka": 1,
+  "material": "Steel_-_Satin.001",
+  "trojkaty": 9336,
+  "min": [
+   -5.224,
+   61.683,
+   -77.812
+  ],
+  "max": [
+   -3.928,
+   68.42,
+   -10.021
+  ]
+ }
+]

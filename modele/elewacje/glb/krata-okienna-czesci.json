@@ -1,0 +1,128 @@
+[
+ {
+  "wezel": 2,
+  "nazwa": "Object_2",
+  "rodzic": "iron bar -6.obj.cleaner.materialmerger.gles",
+  "siatka": 0,
+  "material": "Material",
+  "trojkaty": 6372,
+  "min": [
+   -5.886,
+   1.279,
+   -0.895
+  ],
+  "max": [
+   8.677,
+   12.529,
+   -0.813
+  ]
+ },
+ {
+  "wezel": 3,
+  "nazwa": "Object_3",
+  "rodzic": "iron bar -6.obj.cleaner.materialmerger.gles",
+  "siatka": 1,
+  "material": "Material",
+  "trojkaty": 6372,
+  "min": [
+   -8.639,
+   1.279,
+   -0.895
+  ],
+  "max": [
+   7.577,
+   12.529,
+   -0.813
+  ]
+ },
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "iron bar -6.obj.cleaner.materialmerger.gles",
+  "siatka": 2,
+  "material": "Material",
+  "trojkaty": 6372,
+  "min": [
+   -0.82,
+   1.279,
+   -0.895
+  ],
+  "max": [
+   8.677,
+   12.529,
+   -0.813
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "Object_5",
+  "rodzic": "iron bar -6.obj.cleaner.materialmerger.gles",
+  "siatka": 3,
+  "material": "Material",
+  "trojkaty": 5076,
+  "min": [
+   2.486,
+   1.279,
+   -0.895
+  ],
+  "max": [
+   9.239,
+   12.529,
+   -0.813
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "iron bar -6.obj.cleaner.materialmerger.gles",
+  "siatka": 4,
+  "material": "None",
+  "trojkaty": 6222,
+  "min": [
+   -8.362,
+   0.534,
+   -0.884
+  ],
+  "max": [
+   7.313,
+   13.088,
+   -0.066
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "iron bar -6.obj.cleaner.materialmerger.gles",
+  "siatka": 5,
+  "material": "None",
+  "trojkaty": 6222,
+  "min": [
+   -8.901,
+   0.534,
+   -0.884
+  ],
+  "max": [
+   9.689,
+   13.088,
+   -0.066
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "iron bar -6.obj.cleaner.materialmerger.gles",
+  "siatka": 6,
+  "material": "None",
+  "trojkaty": 1830,
+  "min": [
+   3.872,
+   0.534,
+   -0.884
+  ],
+  "max": [
+   8.976,
+   13.088,
+   -0.066
+  ]
+ }
+]
