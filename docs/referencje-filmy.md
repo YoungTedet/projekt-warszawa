@@ -29,6 +29,27 @@ Ważność: 3 = widać od razu, 2 = widać z bliska, 1 = drobiazg. Współrzędn
 | 9:05 | nawierzchnia | Lampy: smukły szary słup z małym kloszem w kształcie stożka | czarne latarnie | 1 |
 | 12:35 | środek ciągu | Okrągły betonowy kosz lub słupek z biało-czerwoną taśmą, ozdobny żeliwny właz | ? | 1 |
 
+
+### Wymiary placu Linearnego
+
+Szerokość od ściany do ściany pochodzi z danych gry (32–34 m między x 308 a 402). Reszta to ocena na oko z kadrów (wzrost człowieka 1,7 m), z błędem ok. ±20%. Oś: od (345,7; −119,3) do (451; −155,7); od tej linii do ściany północnej jest ok. 9 m, do południowej ok. 24 m.
+
+| Element | Wymiar |
+|---|---|
+| Główny ciąg płyt | 5–6 m, prawie prosty, biegnie wzdłuż całej ulicy po południowej stronie środka; płyty ok. 0,4 × 1,2 m, dłuższym bokiem w poprzek; wzdłuż jednej krawędzi wąski rowek odwodnienia, a za nim pas mniejszych, szorstkich płytek |
+| Drugi ciąg | 3–4 m, gładki jasny beton o miękkich łukach, bliżej ściany północnej; z głównym łączy się co 20–30 m |
+| Przed lokalami | 4–6 m z płyt po obu stronach, tam stoją ogródki |
+| Rabaty | 2–4 m szerokości, 8–15 m długości, kształt wydłużony, zwężony na końcach; krzewy 0,4–0,8 m |
+| Drzewa | co 6–8 m, w rabatach i w trawniku, 6–9 m wysokości, pień 12–18 cm, mata do ok. 2 m, wokół pnia koło z kory ok. 1,2 m |
+| Płotek z liny | paliki 0,4–0,5 m co 2–3 m |
+| Trawnik z głazami (film 9:20–9:50) | ok. 8 × 20 m, po północnej stronie głównego ciągu, w ok. jednej trzeciej drogi od Marszałkowskiej; x ok. 375…400 (przybliżone, z czasu marszu) |
+| Głazy | ok. 8–10, białawe i jasnobeżowe, 1–2,5 m długości, 0,5–0,9 m wysokości, ustawione wokół dysz |
+| Dysze mgły | co najmniej 2 widoczne słupki ok. 0,5 m, cienkie, stalowe, na małej, ciemnej płaszczyźnie wśród głazów; mgła do ok. 1,5 m |
+| Stojaki rowerowe (11:25) | wąskie, ciemne bramki ok. 0,9 × 0,4 m z pomarańczową naklejką |
+| Latarnie | ciemny, cienki słup 5–6 m ze stożkowym, przezroczystym kloszem na szczycie |
+
+Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego placu z płyt i rząd słupków z żółtą kulą przy zebrze. Koniec od strony Zgody i Brackiej (10:52): plac się rozszerza, w środku duża, wielokątna rabata z szałwią i srebrnymi bylinami w opasce z polnych kamieni (ok. 0,4 m), dalej druga, mniejsza; długie ławki z drewnianym siedziskiem na białym, betonowym cokole; w tle kamienny gmach z kratowanymi drzwiami i białe kostki do siedzenia pod ścianą.
+
 ## Marszałkowska przy Złotej, przejście na plac
 
 | Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
