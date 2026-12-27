@@ -9,7 +9,7 @@ import { dobierz, gdzie } from './odskok-nagrane.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), HALF = Math.PI / 2, NAMES = ['F', 'R', 'B', 'L'];
 const KROTKO = [0.25, 0.5, 0.75, 1], DLUGO = [...KROTKO, 1.3, 1.6];
-export const FEAR = { slow: 1.7, time: 0.95, side: 0.34, far: 32, fast: 3.4, wild: 6, ucho: 2.2, luz: 0.10, skok: 0.72 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; luz = przerwa między deską a ciałem, przy której już nie skacze, tylko się usuwa; skok = na ile sekund przed dojazdem rusza się z miejsca; zasięg; od tych prędkości skok i skok z zachwianiem; od tej prędkości kółka słychać za plecami
+export const FEAR = { slow: 1.7, time: 0.80, side: 0.34, far: 32, fast: 3.4, wild: 6, ucho: 2.2, luz: 0.06, skok: 0.58 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; luz = przerwa między deską a ciałem, przy której już nie skacze, tylko się usuwa; skok = na ile sekund przed dojazdem rusza się z miejsca; zasięg; od tych prędkości skok i skok z zachwianiem; od tej prędkości kółka słychać za plecami
 
 // Czym człowiek ucieka: zależy od wieku, prędkości deski i rzeczy w ręku; ziarno i czas losują jedną z możliwości.
 export const FIXED = /^(lotus|lean|hug|lie|guitar|barista|ride|scoot|drive|car)/; // z tych ruchów nikt nie odskakuje ani się nie przewraca

@@ -22,6 +22,7 @@ function ride(v, aim, slalom, home) {
   for (const [, q] of seen) { if (q.hit) out.trafieni++; if (q.d < 2.2) { out.minieci++; if (q.moved) out.ruszyli++; } }
   out.cel = seen.get(aim)?.moved ?? null; out.wCel = !!seen.get(aim)?.hit; for (let i = 0; i < 90; i++) T.update(DT, { x: home[0], z: home[1], y: 0, v: 0 }); return out;
 }
+// Prosto: część ludzi idzie i do czasu przejazdu sama schodzi z toru, więc liczy się głównie to, że nikt nie zostaje potrącony.
 const S = { minieci: 0, ruszyli: 0, trafieni: 0, n: 0 }, P = { n: 0, skok: 0, hit: 0, kiedy: [] }; let stoi = 0, stoiN = 0;
 for (const [x, z] of PLACES) { for (let i = 0; i < 200; i++) T.update(1 / 30, { x, z, y: 0, v: 0 });
   for (let i = 0; i < RIDES; i++) { const l = W.people.filter((p) => p.live && !p.trip && (p.y || 0) > -1 && Math.hypot(p.x - x, p.z - z) < 40 && !(p.arrived && p.goal?.what === 'sit')), p = l[Math.floor(rnd() * l.length)]; if (!p) break; const v = [3.5, 5, 6.5][i % 3];
@@ -29,4 +30,4 @@ for (const [x, z] of PLACES) { for (let i = 0; i < 200; i++) T.update(1 / 30, { 
 P.kiedy.sort((a, b) => a - b); const med = P.kiedy[Math.floor(P.kiedy.length / 2)] ?? 0, udzial = S.ruszyli / Math.max(1, S.minieci); let failed = 0; const ok = (n, g, t) => { if (!g) failed++; console.log(`${g ? 'OK  ' : 'BŁĄD'} ${n}: ${t}`); };
 ok('slalom: większość ludzi zostaje na miejscu', udzial < 0.2, `odskoczyło ${S.ruszyli} z ${S.minieci} miniętych bliżej niż 2,2 m (${(udzial * 100).toFixed(0)}%), ${S.n} przejazdów`);
 ok('slalom: da się przejechać bez potrąceń', S.trafieni <= S.n * 0.15, `${S.trafieni} potrąconych`);
-ok('jazda prosto w człowieka: odskakuje', P.skok >= P.n * 0.6 && P.hit <= P.n * 0.25, `${P.skok} z ${P.n} odskoczyło, potrąconych ${P.hit}, zwykle ${med.toFixed(2)} s przed dojazdem`); process.exit(failed ? 1 : 0);
+ok('jazda prosto w człowieka: odskakuje', P.skok >= P.n * 0.45 && P.hit <= P.n * 0.1, `${P.skok} z ${P.n} odskoczyło, potrąconych ${P.hit}, zwykle ${med.toFixed(2)} s przed dojazdem`); process.exit(failed ? 1 : 0);
