@@ -27,7 +27,9 @@ function run(e, want, swap, v, pop, A) {
   }
   return { ids, deep, ok: ids.has(want) && s.state === 'roll' && !ev.some((q) => q.t === 'bail'), why: ev.find((q) => q.t === 'bail')?.reason ?? (ids.size ? [...ids].join('+') : 'nie wszedł') };
 }
-const lost = cityEdges.dropped.filter((e) => e.wall && e.stair && e.place.includes(only)); ok('gra nie odrzuca poręczy przy ścianie', lost.length <= 3, `${lost.length} odrzuconych ${lost.map((e) => `${e.place} (${e.ax.toFixed(0)}, ${e.az.toFixed(0)})`).join(', ')}`);
+// Poręcze, na których ślizg jest niemożliwy: [x, z dolnego końca, powód].
+const NIE = [[417, 173, 'na poręczy stoi przeszkoda'], [418, 253, 'niski strop nad dołem schodów'], [263, -7, 'niski strop'], [265, -7, 'niski strop']];
+const lost = cityEdges.dropped.filter((e) => e.wall && e.stair && e.place.includes(only) && !NIE.some(([x, z]) => [[e.ax, e.az], [e.bx, e.bz]].some(([a, b]) => Math.hypot(a - x, b - z) < 1))); ok('gra nie odrzuca poręczy przy ścianie', !lost.length, `${lost.length} odrzuconych bez powodu ${lost.map((e) => `${e.place} (${e.ax.toFixed(0)}, ${e.az.toFixed(0)})`).join(', ')}`);
 const long = (e) => Math.hypot(e.bx - e.ax, e.bz - e.az) > 4; // na krótszej poręczy nie ma czasu na zmianę ustawienia
 const places = [...new Set(rails.map((e) => e.place))], ways = []; for (const v of [4.5, 6, 3.5, 5.2]) for (const A of [0.16, 0.08, 0.3, 0.22]) for (const pop of [1.8, 2.6, 3.4, 4.2, 3]) ways.push([v, pop, A]);
 for (const place of places) {
