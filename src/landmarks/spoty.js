@@ -78,7 +78,7 @@ export const SPOTY = [
     tor([[-7.6, 0], [-4.6, 0.72]], -0.7, 0.7, 'sklejka', { tyl: true }), ...rzad(4, (i) => model('materac', -1.4 + i * 1.86, 0, 0, { bryla: false })), klocek(-2.3, 5.1, -0.6, 0.6, 0.36, null, { ukryty: true }), rura([-2.3, 0.6, 0.35], [5.1, 0.6, 0.35], { ukryty: true }), rura([-2.3, -0.6, 0.35], [5.1, -0.6, 0.35], { ukryty: true }), model('materac', 0.4, 2.3, 4), model('materac', 0.4, 2.3, -3, { y: 0.36 }), rzecz('karton', 2.8, 2.2, 15), rzecz('karton', 3.4, 2.1, -6)] },
   { id: 'biurka', nr: 27, name: 'Biurka na Zielnej', opis: 'Rząd biurek z likwidowanego biura', x: 63, z: -420, angle: 250, parts: [
     ...rzad(4, (i) => klocek(-3 + i * 1.62, -1.44 + i * 1.62, -0.38, 0.38, 0.72, 'biurko')), rura([-3, 0.38, 0.72], [3.42, 0.38, 0.72], { ukryty: true }), rura([-3, -0.38, 0.72], [3.42, -0.38, 0.72], { ukryty: true }), tor([[-6.6, 0], [-3.9, 0.5]], -0.6, 0.6, 'drzwi', { tyl: true }), rzecz('fotel', 0.8, 1.7, 30), rzecz('fotel', 1.9, 1.8, -50), rzecz('fotel', -1.6, 1.6, 170), rzecz('karton', -3.4, 1.7, 10), rzecz('monitor', 4.6, 1.5, 40)] },
-  { id: 'czerwony-dywan', nr: 28, name: 'Czerwony dywan przed Novotelem', opis: 'Podest z czerwonym dywanem i liny', x: 450, z: 163, angle: -20, parts: [
+  { id: 'czerwony-dywan', nr: 28, name: 'Czerwony dywan przed Novotelem', opis: 'Podest z czerwonym dywanem i liny', x: 451, z: 167, angle: -20, parts: [
     tor([[-7.4, 0], [-4.6, 0.42], [4.6, 0.42], [7.4, 0]], -1.1, 1.1, 'dywan', { brzeg: true }), ...[-3.2, 0, 3.2].flatMap((u) => [model('liny', u, 2, 0), model('liny', u, -2, 0)]), rzecz('reflektor', -5.4, 2.6, 200), rzecz('scianka', 0, 3.2, 0)] },
   { id: 'podium-auto', nr: 29, name: 'Podium po premierze auta', opis: 'Błyszczący podest z najazdami', x: -239, z: -109, angle: 70, parts: [
     tor([[-6.8, 0], [-3.2, 0.5], [3.2, 0.5], [6.8, 0]], -1.7, 1.7, 'polysk', { brzeg: true }), rzecz('brama', 0, 0, 0), model('skrzynia', 4.8, 3, 6), model('skrzynia', -4.8, 3, 94), rzecz('reflektor', -3.8, 2.8, 205), rzecz('reflektor', 3.8, 2.8, 155)] },
@@ -91,7 +91,7 @@ export const SPOTY = [
     ...rzad(2, (i) => model('bariera', -2.18 + i * 4.35, 0, 180, { y: -0.44, bryla: false })), klocek(-4.35, 4.35, -0.17, 0.2, 0.6, null, { ukryty: true }), rura([-4.35, -0.15, 0.61], [4.35, -0.15, 0.61], { ukryty: true }), tor([[-8.6, 0], [-5.8, 0.48]], -0.75, 0.75, 'stal'), zapora(-1.6, 2, 0, 2.4), model('bariera', 0.5, 3.1, 0, { y: -0.44 }), ...pacholki([-5.4, 1.4], [5.4, 1], [5.4, -1])] },
   { id: 'bebny', nr: 33, name: 'Bębny po kablach', opis: 'Blat na trzech bębnach, wysoki zjazd', x: 158, z: -287, angle: 70, parts: [
     tor([[-6.2, 0], [-2.3, 0.94], [2.6, 0.94]], -0.6, 0.6, 'sklejka', { brzeg: true, lekki: true }), ...[-1.8, 0.1, 2].map((u) => model('beben', u, 0, u * 40, { bryla: false })), klocek(-2.2, 2.4, -0.42, 0.42, 0.88, null, { ukryty: true }), model('beben', -4.6, 2.2, 20), model('beben', -3.3, 2.5, 70), rzecz('kabel', 0.4, 2.2), zapora(3, 2.1, 0, 2), ...pacholki([4.6, 0.9], [4.6, -0.9])] },
-  { id: 'lodowisko', nr: 34, name: 'Rozbierane lodowisko', opis: 'Podłoga lodowiska, stos band i zakręt jako banked', x: 158, z: -61, angle: 70, parts: [
+  { id: 'lodowisko', nr: 34, name: 'Rozbierane lodowisko', opis: 'Podłoga lodowiska, stos band i zakręt jako banked', x: 162, z: -64, angle: 70, parts: [
     tor([[-7.4, 0], [-6, 0.24], [3, 0.24], [4.4, 0]], -2.4, 2.4, 'lod', { brzeg: true }), klocek(-4.2, 0.4, 3.3, 3.8, 0.5, 'bandy'), rzecz('banda', -5.4, -2.75, 0, { len: 5 }), rzecz('banda', 0, -2.75, 0, { len: 5 }), tor(cwiartka(7, 0.95, 2.2), -1.9, 1.9, 'bandy', { tyl: true }), rzecz('skrzynka', 1.8, 3.4, 10), rzecz('deski', -6, 3.4, 4)] },
   { id: 'kafelki', nr: 21, name: 'Naprawa kafelków w przejściu', opis: 'Granitowa płyta na paczkach kafelków, pod Rotundą', x: 431.9, z: 186.6, angle: 260, y: -4, dol: true, parts: [
     klocek(-1.6, 1.6, -0.45, 0.05, 0.36, 'granit'), model('plyty', 0.9, 0.78, 90, { k: 0.8 }), rzecz('karton', -0.4, 0.75, 12), rzecz('karton', -1.05, 0.8, -6), rzecz('wiadro', -1.6, 0.8), rzecz('kafelki', -0.4, 1.35, 0), ...pacholki([-2.3, 0.75], [2.1, 0.6])] },
@@ -173,6 +173,11 @@ export function clearSpoty(city) {
     const { w, l } = osie(s), [u0, u1, v0, v1] = zakres(s), T = city.tileSize;
     for (const p of s.parts) if (p.t === 'plyta') { const [x, z] = w((p.u0 + p.u1) / 2, (p.v0 + p.v1) / 2); (city.deski ??= []).push({ x, z, a: s.angle * RAD, len: p.u1 - p.u0, w: p.v1 - p.v0 }); }
       else if (p.t === 'tor' && s.trawa && !p.rusztowanie) { const a = p.p[0][0], b = p.p.at(-1)[0], [x, z] = w((a + b) / 2, (p.v0 + p.v1) / 2); (city.deski ??= []).push({ x, z, a: s.angle * RAD, len: b - a, w: p.v1 - p.v0 }); }
+    // Rampy i niskie rurki nie są ścianą, więc idący dostają je jako słupki: koła o promieniu trochę większym niż pół szerokości, co pół szerokości.
+    for (const { q, h, tor } of obrysy(s)) if (tor || h < 0.45) {
+      const [A, B, , D] = q, L = Math.hypot(B[0] - A[0], B[1] - A[1]), W = Math.hypot(D[0] - A[0], D[1] - A[1]), m = Math.min(L, W), g = Math.max(L, W), r = m * 0.56 + 0.16, n = Math.max(1, Math.ceil(g / Math.max(0.5, m * 0.55)));
+      for (let i = 0; i <= n; i++) { const k = Math.min(0.5, (m * 0.42) / g), e = k + (i / n) * (1 - 2 * k), [a, b] = L > W ? [e, 0.5] : [0.5, e], [x, z] = w(A[0] + (B[0] - A[0]) * a + (D[0] - A[0]) * b, A[1] + (B[1] - A[1]) * a + (D[1] - A[1]) * b); (city.omijaj ??= []).push([x, z, r]); }
+    }
     const zajete = (x, z) => { const [u, v] = l(x, z); return (u > u0 - 0.5 && u < u1 + 0.5 && v > v0 - 0.5 && v < v1 + 0.5) || (u > u0 - 4 && u < u1 + 4 && Math.abs(v) < 1.2); };
     for (let i = Math.floor((s.x - 20) / T); i <= Math.floor((s.x + 20) / T); i++) for (let j = Math.floor((s.z - 20) / T); j <= Math.floor((s.z + 20) / T); j++) {
       const t = city.tiles[`${i},${j}`]; if (!t) continue; const q = t.props ?? [], o = [];
