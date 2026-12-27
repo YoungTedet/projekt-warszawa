@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Traffic, signalState, carBodies } from './traffic.js';
+import { Traffic, carBodies } from './traffic.js';
 import { buildBus, buildSolo, buildSoloModel, loadSolo, buildTram, loadTram, buildSwing, buildOld, buildBikes } from './models.js';
 import { CarFleet, carLook } from '../world/cars.js';
 import { Spaliny } from './spaliny.js';
@@ -9,12 +9,11 @@ import { Idlers } from '../people/idlers.js';
 import { planSteps } from '../people/scenes.js';
 import { Crew, Riders, busCrew } from '../people/crew.js';
 import { bodyLevel } from '../world/nadwozia.js';
-import { readProps, signalLenses, PROP } from '../data/props.js';
 import { worldUniforms } from '../world/shared.js';
+import { Swiatla } from './swiatla.js';
 import { onDeck } from '../landmarks/wiadukt.js';
 
 const BIKE_PAINT = ['#dfe3e5', '#dfe3e5', '#1c1d1f', '#23466e', '#8d1f1c', '#c9cbc8', '#2e5a43'].map((c) => new THREE.Color(c)), SCOOTER_PAINT = ['#3f9d3a', '#d8c21a', '#1f8f8a', '#2b2d30'].map((c) => new THREE.Color(c)), FAR = 420, CLOSE = 42; // do CLOSE metrów pasażerowie autobusów i tramwajów są prawdziwymi postaciami
-const OFF = [['#123d1c', '#2dff74'], ['#4a3a08', '#ffc02e'], ['#4a0f0c', '#ff3526']].map((l) => l.map((c) => new THREE.Color(c)));
 
 // Pokazuje stan z Traffic: pojazdy, plamy reflektorów, sygnalizatory i tłum.
 export class TrafficView {
@@ -55,10 +54,7 @@ export class TrafficView {
     this.crowd = new Crowd(scene, this.sim.people); this.idlers = new Idlers(scene, city, collision, plan); this.idlers.sim = this.sim; this.sim.walkers.seats = this.idlers.seats; for (const s of this.idlers.spots) if (!/^(lie|sit)/.test(s.clip)) this.sim.walkers.post(s.x, s.z, 0.55); // idący omijają stojących
     this.near = [1e9, 1e9];
     // Soczewki sygnalizatorów: czerwona, żółta, zielona od góry.
-    this.lights = Object.values(city.tiles).flatMap((t) => readProps(t.props)).filter((p) => p.type === PROP.SIGNAL || p.type === PROP.PEDSIG).flatMap((p) => signalLenses(p).map((l) => ({ ...l, p, walk: p.type === PROP.PEDSIG })));
-    this.lens = new THREE.InstancedMesh(new THREE.CircleGeometry(0.095, 14).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({ toneMapped: false }), this.lights.length);
-    this.lights.forEach(({ p, v, y, r }, i) => { const o = this.o, c = Math.cos(p.a), q = Math.sin(p.a); o.position.set(p.x - c * 0.112 - q * v, y, p.z - q * 0.112 + c * v); o.rotation.set(0, -p.a, 0); o.scale.setScalar(r / 0.095); o.updateMatrix(); this.lens.setMatrixAt(i, o.matrix); });
-    this.lens.computeBoundingSphere(); this.group.add(this.lens); this.state = '';
+    this.swiatla = new Swiatla(city); this.group.add(this.swiatla.group);
   }
   pool(g, m, n, o) { const p = pool(g, m, n, o); p.matrixAutoUpdate = false; this.group.add(p); return p; }
   update(dt, player) {
@@ -93,8 +89,7 @@ export class TrafficView {
     this.under.flush();
     this.crowd.update();
     if (player && Math.hypot(player.x - this.near[0], player.z - this.near[1]) > 8) { this.near = [player.x, player.z]; this.idlers.refresh(player.x, player.z); }
-    const st = [0, Math.PI / 2].map((a) => signalState((71 * Math.PI) / 180 + a, S.time)).join();
-    if (st !== this.state) { this.state = st; this.lights.forEach(({ p, s, walk }, i) => { const q = signalState(p.a, S.time), on = walk ? (s === 0) === (q === 0) : s === q; this.lens.setColorAt(i, OFF[s][on ? 1 : 0]); }); this.lens.instanceColor.needsUpdate = true; }
+    this.swiatla.update(S.time);
   }
   // Czy gracz może zobaczyć ten punkt ulicy: stożek widzenia kamery z zapasem i zasłaniające budynki. Od tego zależy, gdzie coś może się pojawić lub zniknąć.
   visible(x, z, collision) {
