@@ -6,6 +6,7 @@ import { P, ST, Y, along, across } from './metro-frame.js';
 import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE, WELL_ROOMS, RED_WALLS, PAVILION_WELLS } from './metro-plan.js';
 import { underground } from './plan.js';
 import { kosz } from './przejscie-drobne.js';
+import { drzwiSluzbowe } from './stacje-drobne.js';
 import { print, Prints } from './metro-print.js';
 import { Witryny } from './witryny.js';
 
@@ -171,7 +172,7 @@ export function buildStation() {
     }
   }
   const openW = (s) => (s > 9 && s < 21.5) || (s > 87 && s < 101) || (s > 111 && s < 118), openE = (s) => (s > 14 && s < 26.5) || (s > 86 && s < 101) || (s > 111 && s < 118);
-  const doubleDoor = (s, t, f, y, w = 1.9) => { m.box(s - w / 2, s + w / 2, t - 0.03, t + 0.03, y, y + 2.15, C.door, K.ribs, 1); m.box(s - 0.012, s + 0.012, t - 0.045, t + 0.045, y, y + 2.15, 0x6e5110); m.box(s + 0.12, s + 0.24, t - 0.07, t + 0.07, y + 1, y + 1.04, C.black); };
+  let drzwi = 0; const doubleDoor = (s, t, k, y, w = 1.9) => drzwiSluzbowe(m, pr, U[`służbowe${drzwi++ % 3}`], s, t, k > 0 ? 't0' : 't1', y, w, C.door);
   COLS.forEach((c, i) => {
     const s = c + 3; for (const [t, k, open] of [[-WALL.w, -1, openW], [WALL.e, 1, openE]]) {
       if (open(s)) continue; const f = k > 0 ? 't0' : 't1', bench = BENCHES.some((b) => b[0] === s);
