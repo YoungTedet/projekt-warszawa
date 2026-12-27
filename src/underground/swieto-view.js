@@ -7,6 +7,7 @@ import { print } from './metro-print.js';
 import { machines, steps } from './metro-view.js';
 import { Boards } from './metro-print.js';
 import { Trains } from './metro-trains.js';
+import { szybaPod } from '../world/tworzywo.js';
 import { buildM1 } from './swieto-m1.js';
 import { buildM2, buildLink } from './swieto-m2.js';
 import { MetroSim, current } from './metro-sim.js';
@@ -18,7 +19,7 @@ export function createSwieto(scene) {
   const group = new THREE.Group(); group.name = 'metro Świętokrzyska'; const put = (o, name) => { o.name = `swieto ${name}`; o.matrixAutoUpdate = false; group.add(o); return o; };
   const { solid, glass, prints, shops } = buildSwieto(), sims = [new MetroSim(LINE1), new MetroSim(LINE2)], folk = scene ? [ROUTES1, ROUTES2].map((q, i) => new Passengers(scene, sims[i], q)) : [];
   current.more = sims; put(new THREE.Mesh(solid.build(), stationMaterial(M2)), 'antresola'); for (const F of [M1, M2]) put(furnish(F, hallPlaces(F)), 'wyposażenie');
-  put(new THREE.Mesh(glass.build(), new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, shininess: 60, specular: 0x333333 })), 'szkło').renderOrder = 4;
+  put(new THREE.Mesh(glass.build(), szybaPod({ vertexColors: true, opacity: 0.16, side: THREE.DoubleSide })), 'szkło').renderOrder = 4;
   prints.forEach((p, i) => put(p.mesh(print().t, 'druk'), `druk ${i + 1}`)); put(shops.mesh(), 'witryny');
   const ticks = sims.map((s) => machines(s, put)), small = group.children.filter((o) => !/antresola/.test(o.name)); // z ulicy drobiazgi pod ziemią widać tylko tuż przy zejściach
   // Każdy peron i łącznik to osobna grupa: z antresoli i z ulicy widać je tylko tuż przy schodach.

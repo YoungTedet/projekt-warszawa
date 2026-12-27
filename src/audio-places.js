@@ -18,7 +18,7 @@ export class Places {
   }
   at(x, z) {
     if (this.plyta?.(x, z)) return 'drewno'; // drewniana płyta położona przez gracza
-    for (const d of this.deski) { const u = (x - d.x) * d.c + (z - d.z) * d.s, v = (z - d.z) * d.c - (x - d.x) * d.s; if (Math.abs(u) < d.len / 2 && Math.abs(v) < d.w / 2) return 'drewno'; }
+    for (const d of this.deski) { const u = (x - d.x) * d.c + (z - d.z) * d.s, v = (z - d.z) * d.c - (x - d.x) * d.s; if (Math.abs(u) < d.len / 2 && Math.abs(v) < d.w / 2) return d.co ?? 'drewno'; }
     if (this.park && inPolygon(x, z, [OUTLINE])) { const [u, v] = toLocal(x, z); return u > SLAB.u0 && u < SLAB.u1 && v > SLAB.v0 && v < SLAB.v1 ? 'beton' : 'drewno'; }
     let best = 'plyty', rank = 0; for (const c of this.cells.get(Math.floor(x / CELL) * 4099 + Math.floor(z / CELL)) ?? []) { const k = RANK[c.kind]; if (k > rank && (c.s ? distToSegment(x, z, ...c.s) < c.h : inPolygon(x, z, c.r))) { rank = k; best = c.kind; } } return best;
   }

@@ -61,7 +61,7 @@ function visit(T, ground, [x, z], steps, { foot, bad2 }, each = null) {
   for (let i = 0; i < steps; i++) {
     const was = T.people.map((p) => (p.live ? [p.x, p.z, p.trip?.state] : null)); T.update(1 / 30, { x, z, y: 0, v: 0 }); if (i > 60) T.people.forEach((p, k) => { const b = was[k]; if (b && b[2] !== 'in' && Math.hypot(b[0] - x, b[1] - z) < 100 && T.seen(b[0], b[1]) && (!p.live || Math.hypot(p.x - b[0], p.z - b[1]) > 1)) foot.gone++; }); each?.(i); if (i % 15 || i < 30) continue;
     for (const p of T.people) {
-      if (!p.live || p.free || p.edge.low) continue; foot.n++; const side = p.gap ? [-1, 1] : [0], k = Math.max(...side.map((q) => { const g = ground.at(p.x - Math.sin(p.ang) * q * p.wide / 2, p.z + Math.cos(p.ang) * q * p.wide / 2); return g === 2 ? 0.5 : g; }));
+      if (!p.live || p.free || p.edge.low) continue; foot.n++; const side = p.gap ? [-1, 1] : [0], k = Math.max(...side.map((q) => { const g = ground.at(p.x - Math.sin(p.szyk ?? p.ang) * q * p.wide / 2, p.z + Math.cos(p.szyk ?? p.ang) * q * p.wide / 2); return g === 2 ? 0.5 : g; }));
       if (k === 0.5) foot.yard++; else if (k) { k === 1 ? foot.street++ : foot.track++; const c = `${Math.round(p.x / 5) * 5},${Math.round(p.z / 5) * 5}`; bad2.set(c, (bad2.get(c) || 0) + 1); }
       if (p.edge.crossing && p.edge.lit && ground.at(p.x, p.z, 0, false) === 1) { const cls = Math.abs(Math.cos(p.edge.point(p.edge.length / 2).ang - GRID)) > 0.707 ? 0 : 1; if ((T.time + cls * 23) % 46 >= 23.5) foot.late++; }
     }

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { ATLAS, FARBY, PRACE } from '../data/graffiti-atlas.js';
 import { GRAFFITI } from '../data/graffiti.js';
+import { zachodGraffiti } from '../landmarks/palac-zachod.js';
 import { NOISE } from './noise.js';
 import { Porcje } from './porcje.js';
 
@@ -70,5 +71,5 @@ function paint(sheet) {
 }
 
 export function graffiti() {
-  return ATLAS.flatMap((_, sheet) => { const g = build(sheet, GRAFFITI); if (!g) return []; const m = new THREE.Mesh(g, paint(sheet)); m.name = ['graffiti', 'wlepki', 'podpisy'][sheet]; m.receiveShadow = true; m.renderOrder = 2 + sheet * 0.1; return [m]; });
+  return ATLAS.flatMap((_, sheet) => { const g = build(sheet, [...GRAFFITI, ...zachodGraffiti()]); if (!g) return []; const m = new THREE.Mesh(g, paint(sheet)); m.name = ['graffiti', 'wlepki', 'podpisy'][sheet]; m.receiveShadow = true; m.renderOrder = 2 + sheet * 0.1; return [m]; });
 }

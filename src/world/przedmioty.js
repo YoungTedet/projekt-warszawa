@@ -70,7 +70,10 @@ const HEAD = `
 const VERT = `#include <color_vertex>
   { float code = color.r < 0. ? floor(-color.r * 0.25) : 0.; oK = code; oP = position; oN = normal;
     #ifdef USE_INSTANCING
-      oP *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); oP.xz += fract(instanceMatrix[3].xz * vec2(0.731, 0.417)) * 6.; // każda sztuka ma inny fragment tekstury
+      oP *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); 
+      #ifndef RUCHOMY
+        oP.xz += fract(instanceMatrix[3].xz * vec2(0.731, 0.417)) * 6.; // każda sztuka ma inny fragment tekstury
+      #endif
     #endif
     if (color.r < 0.) { vColor.r = -color.r - code * 4.;
       #ifdef USE_INSTANCING_COLOR
@@ -99,9 +102,9 @@ const COLOR = `#include <color_fragment>
     if (code > 0) { float low = 1. - smoothstep(0.02, 0.10 + 0.22 * nVal(oP.xz * 6. + 3.), oP.y); k *= 1. - 0.26 * low * step(-0.01, oP.y); } // kurz i zacieki od ziemi
     if (id == ${ID.drewno}) { float old = smoothstep(0.35, 0.75, nVal(oP.xz * 2.3 + float(lot) * 5.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.40, 0.40, 0.20))), 0.40 * old); } // drewno na dworze szarzeje płatami
     diffuseColor.rgb *= k; }`;
-// Połysk: niebo i słońce odbite w lakierze, stali i plastiku. Bez tego metal i drewno różniłyby się tylko barwą.
+// Połysk: niebo i słońce, a pod ziemią oprawy, odbite w lakierze, stali i plastiku. Bez tego metal i drewno różniłyby się tylko barwą.
 export const SHINE = `if (oSmooth > 0.02) { vec3 V = normalize(cameraPosition - kwP), R = reflect(-V, kwN); float g = min(oSmooth, 1.), f = oBare + (1. - oBare) * pow(1. - max(dot(kwN, V), 0.), 5.) * g, soft = mix(0.9, 0.12, g);
-    vec3 around = mix(uSkyLow * 0.30, mix(uSkyLow, uSkyTop, smoothstep(0., 0.7, R.y)), smoothstep(-soft, soft, R.y)); outgoingLight += around * kwSky * f * g * (oBare > 0.1 ? diffuseColor.rgb * 1.6 : vec3(1.));
+    vec3 around = kwBelow(kwP) ? kwUCol.rgb * (0.12 + 1.9 * kwMirror(kwP, R, 2.2)) : mix(uSkyLow * 0.30, mix(uSkyLow, uSkyTop, smoothstep(0., 0.7, R.y)), smoothstep(-soft, soft, R.y)) * kwSky; outgoingLight += around * f * g * (oBare > 0.1 ? diffuseColor.rgb * 1.6 : vec3(1.));
     #if NUM_DIR_LIGHTS > 0
       float p = exp2(2. + 6. * g); outgoingLight += directLight.color * f * g * (p + 8.) * 0.0398 * pow(max(dot(geometryNormal, normalize(directLight.direction + geometryViewDir)), 0.), p) * max(dot(geometryNormal, directLight.direction), 0.);
     #endif
@@ -114,3 +117,12 @@ export function withMaterial(sh) {
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 oP, oN; varying float oK;').replace('#include <color_vertex>', VERT);
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>${HEAD}`).replace('#include <color_fragment>', COLOR).replace('#include <opaque_fragment>', SHINE);
 }
+
+// Materiał rzeczy, które jeżdżą lub spadają (pociągi, wózki, deski): faktura trzyma się przedmiotu, a nie miejsca na mapie, więc wszystkie sztuki mają ten sam jej fragment.
+// `dalej` dopisuje własne zmiany w shaderze; woła się je przed fakturą, więc kod dodany po <color_fragment> widzi już gotową barwę i oSmooth.
+export function ruchomy(key, params = {}, dalej = null) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...params }); m.defines = { RUCHOMY: 1 };
+  m.onBeforeCompile = (sh) => { dalej?.(sh); withMaterial(sh); }; m.customProgramCacheKey = () => `ruchomy ${key}`; return m;
+}
+// Barwa w wierzchołkach dla geometrii bez niej, np. do materiału z własnym `color`.
+export const okryj = (g, ...c) => { const [r, gg, b] = c, a = new Float32Array(g.attributes.position.count * 3), k = grain(g, r); for (let i = 0; i < a.length; i += 3) a.set([k, gg, b], i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };

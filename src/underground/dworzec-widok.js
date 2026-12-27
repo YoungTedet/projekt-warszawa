@@ -10,6 +10,8 @@ import { Plates, CELL, Screens, screen, HallBoard, HALL_CELL } from './dworzec-d
 import { StationTraffic } from './dworzec-ruch.js';
 import { Consists } from './dworzec-pociagi.js';
 import { Folk } from './dworzec-ludzie.js';
+import { propMaterial } from '../world/parts.js';
+import { mat as tworzywo, okryj } from '../world/przedmioty.js';
 import { hallSpots } from '../world/light.js';
 import { underground } from './plan.js';
 import { HALL, CORE, KASY, PYLONS } from '../landmarks/dworzec-hala.js';
@@ -131,7 +133,7 @@ function platforms() {
 // Podkłady: jedna siatka instancji.
 function sleepers() {
   const list = []; for (const l of Object.values(TRACKS)) for (let u = -270; u < 200; u += 0.65) { const v = at(l, u), a = Math.atan2(at(l, u + 0.5) - v, 0.5); list.push([u, v, a]); }
-  const o = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.14, 2.5), new THREE.MeshLambertMaterial({ color: 0x5d564b }), list.length), M = new THREE.Matrix4(), base = Math.atan2(HALL.s, HALL.c); list.forEach(([u, v, a], i) => { const [x, z] = toWorld(u, v); M.makeRotationY(-(base + a)).setPosition(x, Y.bed + 0.06, z); o.setMatrixAt(i, M); }); o.computeBoundingSphere(); return o;
+  const o = new THREE.InstancedMesh(okryj(new THREE.BoxGeometry(0.26, 0.14, 2.5), ...tworzywo('beton', 0x6b6356)), propMaterial, list.length), M = new THREE.Matrix4(), base = Math.atan2(HALL.s, HALL.c); list.forEach(([u, v, a], i) => { const [x, z] = toWorld(u, v); M.makeRotationY(-(base + a)).setPosition(x, Y.bed + 0.06, z); o.setMatrixAt(i, M); }); o.computeBoundingSphere(); return o;
 }
 
 // Tablice odjazdów w hali: 2 cm przed polami narysowanymi w atlasie hali (decor/dworzec-druk.js), które widać tylko z daleka od zejść.

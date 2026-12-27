@@ -54,8 +54,9 @@ export function candelabrum(c, u, y, v) {
 }
 
 // Kolumna toskańska: baza, trzon z lekkim zwężeniem i głowica z płytą; `leaf` dodaje koronę liści (skrzydło z kinem).
-export function column(c, u, v, r, y0, y1, col, leaf = false) {
-  c.box(u - r * 1.32, u + r * 1.32, v - r * 1.32, v + r * 1.32, y0, y0 + 0.24, col);
+// base = [promień, wysokość, barwa]: okrągła baza zamiast kwadratowej płyty.
+export function column(c, u, v, r, y0, y1, col, leaf = false, base = null) {
+  if (base) { const [R, h, b] = base; c.lathe(u, v, [[R, y0], [R, y0 + h - 0.05], [R - 0.05, y0 + h], [r, y0 + h]], 24, b); } else c.box(u - r * 1.32, u + r * 1.32, v - r * 1.32, v + r * 1.32, y0, y0 + 0.24, col);
   const cap = leaf ? r * 2.1 : r * 0.72, H = y1 - y0 - cap;
   c.lathe(u, v, [[r * 1.28, y0 + 0.24], [r * 1.3, y0 + 0.36], [r * 1.12, y0 + 0.46], [r * 1.05, y0 + 0.6], [r + 0.02, y0 + 0.72], [r + 0.02, y0 + H * 0.4], [r * 0.95 + 0.01, y0 + H * 0.75], [r * 0.9, y0 + H - 0.16], [r * 1.0, y0 + H - 0.12], [r * 1.0, y0 + H], ...(leaf ? [[r * 0.92, y0 + H + 0.02], [r * 0.96, y0 + H + cap * 0.7]] : [[r * 0.92, y0 + H + 0.03], [r * 1.2, y1 - r * 0.32]])], 24, col);
   if (leaf) for (const [n, h, out, off] of [[8, 0.42, 1.28, 0], [8, 0.72, 1.4, 0.39]]) for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + off, x = Math.cos(a), z = Math.sin(a), w = 0.27 * r, y = y0 + H, P = (q, s, h2) => [u + x * q * r - z * s, y + h2, v + z * q * r + x * s]; c.face([P(0.98, -w, 0), P(0.98, w, 0), P(1.08, w, cap * h * 0.7), P(1.08, -w, cap * h * 0.7)], col, [x, 0, z]); c.face([P(1.08, -w, cap * h * 0.7), P(1.08, w, cap * h * 0.7), P(out, w * 0.5, cap * h), P(out, -w * 0.5, cap * h)], col, [x, -0.6, z]); c.face([P(1.08, -w, cap * h * 0.7), P(1.08, w, cap * h * 0.7), P(out, w * 0.5, cap * h), P(out, -w * 0.5, cap * h)], col, [-x, 0.6, -z]); }

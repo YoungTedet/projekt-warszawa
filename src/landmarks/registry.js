@@ -2,6 +2,7 @@
 import { Places } from '../audio-places.js';
 import { rozlej } from '../data/kaluze.js';
 import palacKultury, { clearPalac } from './palac-kultury.js';
+import { zachod } from './palac-zachod.js';
 import muzeumSztuki from './muzeum-sztuki.js';
 import { rotunda, rotundaWall, cepelia, EAST, plantRondo } from './marszalkowska.js';
 import zlota44 from './zlota-44.js';
@@ -28,8 +29,10 @@ import { digPatelnia } from './patelnia.js';
 import { digUnderground } from '../underground/dig.js';
 import spotMurek, { clearSpot, spotSolids } from './spot-murek.js';
 import { clearSpoty, spotySolids } from './spoty.js';
+import { furnishTeatr } from './palac-teatr.js';
 import { zbudujZjazd } from './zjazd.js';
 import { furnishPlac } from './plac-meble.js';
+import { furnishPalacPlac } from './palac-plac.js';
 import { KWARTAL } from './kwartal.js';
 import { furnishYards } from '../data/podworka.js';
 import { zielna, vaultSolids } from './zielna.js';
@@ -64,7 +67,7 @@ export function applyLandmarks(city) {
     const [x, z] = solids[0].r[0], key = `${Math.floor(x / 100 / T)},${Math.floor(z / 100 / T)}`;
     (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] }).buildings.push(...solids);
   }
-  if (byGroup.has(palacKultury.osm[0])) clearPalac(city);
+  if (byGroup.has(palacKultury.osm[0])) { dosadzDrzewa(city); clearPalac(city); zachod(city); } // drzewa ze skanu GUGiK, których nie ma w OSM: przed miejscami, które robią sobie wolne pole
   if (byGroup.has(muzeumSztuki.osm[0])) clearTribune(city);
   openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids()); if (byGroup.has('w30611691')) (city.solids ??= []).push(...masztSolids());
   dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city); furnishMetro(city); furnishDworzec(city); digStairs(city);
@@ -72,6 +75,8 @@ export function applyLandmarks(city) {
   if (byGroup.has(spotMurek.osm[0])) { clearSpot(city); (city.solids ??= []).push(...spotSolids()); }
   zbudujZjazd(city); // plac z obeliskiem wyżej niż park i droga między ścianami
   { const b = spotySolids(city.bounds); if (b.length) { clearSpoty(city); (city.solids ??= []).push(...b); } }
+  if (byGroup.has(palacKultury.osm[0])) furnishPalacPlac(city);
+  if (byGroup.has(palacKultury.osm[0])) furnishTeatr(city);
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.
   for (const t of Object.values(city.tiles)) { // przed wejściami wieżowców nie ma lokali ani ogródków
@@ -80,7 +85,6 @@ export function applyLandmarks(city) {
   }
   let deck = false; for (const t of Object.values(city.tiles)) for (const r of t.roads) if (isDeckRoad(r.p)) deck = r.up = true;
   if (deck) (city.solids ??= []).push(...deckSolids(), ...arcadeSolids());
-  if (byGroup.has(palacKultury.osm[0])) dosadzDrzewa(city); // drzewa ze skanu GUGiK, których nie ma w OSM
   digUnderground(city); // usuwa to, co stanęło nad zejściami do przejścia podziemnego
   freeWalls(city); // płotki nie przecinają murków do ślizgu
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
