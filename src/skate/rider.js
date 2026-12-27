@@ -11,6 +11,7 @@ import { airArms, cruise as rampPose, grindPose, manualPose, noise, GRAB } from 
 import { cruise, Push, STYLES, styled } from './ruch.js';
 import { limitTorso, freeArm } from './joints.js';
 import { TUNE } from './skater.js';
+import { CHWYT_TEL } from '../player/telefon-reka.js';
 
 const DECK = 0.115, V = (x, y, z) => new THREE.Vector3(x, y, z), ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
@@ -88,7 +89,7 @@ export class Rider {
   }
   // Postać z miasto.js (`gracz`): fig = { mesh, data, pose(), touchPoints, update?(dt) } na tym samym szkielecie. Skrajne punkty siatki mówią, co przy glebie dotyka ziemi.
   wear(fig) { const old = this.fig.mesh; fig.data.set(this.fig.data); fig.mesh.visible = old.visible; fig.mesh.layers.mask = old.layers.mask; this.turn.remove(old); this.turn.add(fig.mesh); this.fig = fig; this.pts = fig.touchPoints; }
-  update(s, dt) { this.hold = null; this.move(s, dt); const h = (s.grabbing && s.state === 'air') || this.show?.reach > 0.95 ? this.hold : null, g = (this.fig.grip ??= [0, 0]); g[0] = h?.L ? 1 : 0; g[1] = h?.R ? 1 : 0; /* palce zaciskają się tylko na desce */ if (s.state !== 'off') this.fig.update?.(dt); }
+  update(s, dt) { this.hold = null; { const nie = s.grabbing || this.show || s.state === 'bail'; this.wolna = clamp((this.wolna ?? 1) + (nie ? -dt / 0.12 : dt / 0.3)); } /* na chwyt deski i przy glebie ręka puszcza telefon */ this.move(s, dt); const h = (s.grabbing && s.state === 'air') || this.show?.reach > 0.95 ? this.hold : null, g = (this.fig.grip ??= [0, 0]); g[0] = h?.L ? 1 : 0; g[1] = h?.R ? 1 : 0; /* palce zaciskają się na desce, a luźniej na telefonie */ if (this.telefon) { const k = s.state === 'bail' || s.state === 'off' ? 0 : this.wolna; this.telefon.przypnij(this.fig, k); if (this.telefon.widac && k > 0.5) g[1] = CHWYT_TEL; } if (s.state !== 'off') this.fig.update?.(dt); }
   move(s, dt) {
     if (s.state === 'off') { this.park(s.loose, null, dt); return; }
     this.time += dt; const T = this.time, sg = s.switched ? -1 : 1;
@@ -267,7 +268,7 @@ export class Rider {
     // Przy skulaniu do chwytu barki przesuwają się o kilkanaście centymetrów w 0,1 s: wolna ręka jedzie razem z nimi, zamiast zostać na drodze klatki.
     { const c = limitTorso(P).jC, was = this.chestAt; this.chestAt = c; this.ride = grabbed || (this.tran ?? 0) > 0.05 || airborne ? 1 : (this.ride ?? 0) * Math.exp(-dt * 6); if (this.ride > 0.02 && was && dt) for (const n of ['L', 'R']) if (!this.reachH?.[n]) for (const k of [`h${n}`, `i${n}`]) if (S.x[k]) S.x[k] = S.x[k].map((v, i) => v + clamp(c[i] - was[i], -0.12, 0.12) * 0.85 * this.ride); }
     P.armL = arm('L', left); P.armR = arm('R', left === 'F' ? 'K' : 'F');
-    const B = limitTorso(P); B.coat = this.fig.coat; B.armL = freeArm(P.armL, -1, B, this.bend[0], dt); B.armR = freeArm(P.armR, 1, B, this.bend[1], dt); this.fig.pose(B); // skręt rozłożony na biodra, pas i szyję, łokcie poza tułowiem
+    const B = limitTorso(P); B.coat = this.fig.coat; B.armL = freeArm(P.armL, -1, B, this.bend[0], dt); B.armR = freeArm(P.armR, 1, B, this.bend[1], dt); this.fig.pose(this.telefon?.t > 0 ? this.telefon.poza(B, this.wolna) : B); // skręt rozłożony na biodra, pas i szyję, łokcie poza tułowiem
   }
 
   // Dotknięcie podłoża z prędkością vy: biodra zachowują większość prędkości opadania, tułów składa się za nimi, ręce dociąga w dół bezwładność.
@@ -333,7 +334,7 @@ export class Rider {
     // Uderzenie tułowia: krótkie odbicie, szarpnięcie głowy i rąk. Siła z prędkości opadania.
     if (t < 0.015 && !this.thud && P.body && s.fall.kind !== 'zbieg') { this.thud = true; const V = this.sp.v, k = clamp(0.5 + s.fall.v0 / 9 + Math.max(0, -(s.fall.vy ?? 0)) / 8, 0.5, 1.5); V.hip[1] += 0.7 * k; if (V.hed) V.hed[1] += (P.o[1] > 0 ? 3.4 : -3.8) * k; if (V.che) V.che[1] += (P.o[1] > 0 ? 1.4 : -1.2) * k; for (const [n, q] of [['hL', 1], ['hR', 0.7]]) if (V[n]) V[n][1] += 1.5 * k * q; for (const [n, q] of [['fL', 1.3], ['fR', 0.8]]) if (V[n]) V[n][1] += q * k; }
     if (Math.abs(this.press) > 0.002) { pose.hip[1] += this.press; for (const f of [pose.footL, pose.footR]) f.p[1] += this.press * air; for (const a of [pose.armL, pose.armR]) a.to = [a.to[0], a.to[1] + this.press * air, a.to[2]]; solve(pose, D); }
-    { const up = this.press && Math.abs(this.press) > 0.002 ? this.press : 0, B = { ...pose, jC: add(pose.jC, [0, up, 0]), jS: add(pose.jS, [0, up, 0]), coat: this.fig.coat }; pose.armL = freeArm({ ...pose.armL, keep: true, fast: this.fall.kind === 'bark' ? 6.2 : 5 }, -1, B, this.bend[0], dt); pose.armR = freeArm({ ...pose.armR, keep: true, fast: this.fall.kind === 'bark' ? 6.2 : 5 }, 1, B, this.bend[1], dt); solve(pose, D); } // ręce obok tułowia także przy upadku
+    { const up = this.press && Math.abs(this.press) > 0.002 ? this.press : 0, B = { ...pose, jC: add(pose.jC, [0, up, 0]), jS: add(pose.jS, [0, up, 0]), coat: this.fig.coat }; pose.armL = freeArm({ ...pose.armL, keep: true, fast: this.fall.kind === 'bark' ? 6.2 : 4.9 }, -1, B, this.bend[0], dt); pose.armR = freeArm({ ...pose.armR, keep: true, fast: this.fall.kind === 'bark' ? 6.2 : 4.9 }, 1, B, this.bend[1], dt); solve(pose, D); } // ręce obok tułowia także przy upadku
     for (const [foot, ks] of [[pose.footL, [14]], [pose.footR, [15]]]) { const m = low(ks); if (m < 0) foot.p = [foot.p[0], foot.p[1] - m, foot.p[2]]; }
     solve(pose, D); { const m = low([10, 11]); if (m < 0) { pose.hip[1] -= m; solve(pose, D); } } // podniesiona stopa mogła opuścić kolano pod ziemię
     for (const [arm, w, sd, el] of [[pose.armL, 8, -1, 6], [pose.armR, 9, 1, 7]]) {

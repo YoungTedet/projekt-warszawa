@@ -16,11 +16,11 @@ function odtwarzacz(sound, { koniec, blad }) {
     pauza() { el.pause(); }, stop() { el.pause(); }, get czas() { return [el.currentTime, el.duration]; },
   };
 }
-export function zalozTelefon({ root, controls, sound, pora, miejsce, mapa }) {
+export function zalozTelefon({ root, controls, sound, pora, naDesce, miejsce, mapa }) {
   let telefon = null; const pamiec = new Pamiec(undefined, undefined, 'warszawa3d.radio.slyszane'), slyszane = { kiedy: (id) => (pamiec.at[id] ? Math.max(0, pamiec.now() - pamiec.at[id]) : Infinity), dodaj: (id) => pamiec.add(id) };
   const radio = new Radio({ mowy: MOWY, slyszane, klik: wymagaKliku(), odtworz: (on) => odtwarzacz(sound, on), film: (on) => new YouTube(root.appendChild(document.createElement('div')), on), zmiana: () => { if (telefon) sound.mixer.gra = radio.gra; telefon?.rysuj(); } });
   const aparat = new Aparat(root, { miejsce, rodzaj: () => (telefon?.przez === 'pad' ? telefon.rodzaj : null), dzwiek: () => { if (!sound.ctx) return; const to = sound.bus.radio; sound.hit(3200, 0.035, 0.5, 2, 'bandpass', { to }); sound.hit(1700, 0.06, 0.4, 2, 'bandpass', { to, delay: 0.07 }); } });
-  telefon = controls.telefon = new Telefon(root, { controls, radio, aparat, mixer: sound.mixer, pora }); radio.yt.ramka.remove(); radio.yt.ramka = telefon.film;
+  telefon = controls.telefon = new Telefon(root, { controls, radio, aparat, mixer: sound.mixer, pora, naDesce }); radio.yt.ramka.remove(); radio.yt.ramka = telefon.film;
   // Szum powietrza podczas odlotu i lądowania mapy.
   const szum = (s, wGore) => { if (sound.ctx) sound.hit(wGore ? 260 : 1100, s * 0.9, 0.16, 0.7, 'bandpass', { to: sound.bus.radio, slide: wGore ? 4 : 0.25 }); };
   telefon.mapa = new Mapa(root, { ...mapa, szum, rodzaj: () => (telefon.przez === 'pad' ? telefon.rodzaj : null) });
