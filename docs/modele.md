@@ -94,6 +94,18 @@ Robi je `scripts/modele/metro.mjs <folder z GLB>` → `public/modele/metro.dat`,
 
 32 modele (CC BY 4.0), autorzy, wymiary i krawędzie: [spoty-modele.md](spoty-modele.md).
 
+## Powalony pień w Parku Świętokrzyskim (Poly Haven, CC0)
+
+Dwa skany z Poly Haven, licencja CC0 (https://polyhaven.com/license), pobrane przez api.polyhaven.com jako glTF 1K (4,9 MB, sumy MD5 zgodne; surowe pliki leżą poza repozytorium):
+
+| Klucz | Model | Autor | Trójkąty: oryginał → trzy poziomy | Zmiany |
+|---|---|---|---|---|
+| `pien` | [Dead Tree Trunk](https://polyhaven.com/a/dead_tree_trunk) | Rob Tuytel | 101802 → 8999, 2597, 519 | wyprostowany łuk, długość 6,7 m, wierzch na 0,5 m |
+| `pniak` | [Tree Stump 01](https://polyhaven.com/a/tree_stump_01) | Rob Tuytel | 41046 → 2997, 996, 269 | ściółka spłaszczona do ziemi, wysokość 0,42 m |
+| `polana` | własny model trzech kloców | – | 432, 144, 72 | kora ze skanu pnia, słoje narysowane w `pien.py` |
+
+Robi je `node scripts/modele/pien.mjs <folder ze skanami> <folder roboczy>` (siatki, cień z zagłębień) i `python3 scripts/modele/pien.py` (tekstura): `public/modele/pien.dat` (0,2 MB, format `spoty.dat`) i `pien.webp` (0,3 MB, 1024 × 2048). Rysuje `src/world/pien.js`: poziomy zmieniają się 18 i 56 m od środka, dalej niż 236 m pień znika; miejsca i wymiary bierze z opisu spotu w `landmarks/spoty.js`.
+
 ## Modele z teksturą (Poly Haven i jeden z Poly Pizza)
 
 Prawie wszystkie z Poly Haven na licencji CC0 (https://polyhaven.com/license), pobrane przez api.polyhaven.com jako glTF 1K, sumy MD5 zgodne. Uproszczone programem meshoptimizer (MIT), tekstury zapisane jako WebP.

@@ -16,6 +16,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Windy i drzwi czerpni stacji Świętokrzyska | `decor/metro-centrum.js` | 428,1, 197,5 | 10 + 2 | 3 | jak wyżej; drzwi z żaluzją, klamką i tabliczką |
 | Kosze i stolik do szachów w Zagrodzie | `decor/zagroda.js` | 122,6, −248,5 | 2 + 1 | 3 | drzwiczki, worek, naklejki; szachownica z partią |
 | Automaty biletowe metra | `underground/metro-build.js` (`automat`) | 254,7, 26,5 | 8 | 3 | ekran z wyborem biletu, czytnik, kieszeń na bilet |
+| Powalony pień, pniak i kloce w Parku Świętokrzyskim | `world/pien.js` | 62, −264 | 1 + 1 + 2 | 3 | skany z Poly Haven, trzy poziomy dokładności |
 
 ## Do zrobienia
 
