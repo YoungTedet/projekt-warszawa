@@ -233,7 +233,7 @@ function frame(now) {
     voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, falls: skate.falls, traffic: traffic.sim, actors: scene.userData.people.actors, stages: [...voices.stages.update(dt, me, sky.current.id === 'night'), ...(traffic.idlers.scenki?.sceny(voices.lektor) ?? [])], groups: voices.groups.update(dt, me, sky.current.id === 'night'), night: sky.current.id === 'night', v: board ? skate.skater.v : 0, patelnia: traffic.idlers.patelnia });
   }
   if (O.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
-  if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
+  if (worldUniforms.uTime) worldUniforms.uTime.value += dt; worldUniforms.uGracz.value.set(mover.x, mover.y, mover.z);
   if ((n % (M ? 4 : 20) === 0 || Math.hypot(O.x - seen[0], O.z - seen[1]) > 20) && ((seen = [O.x, O.z]), true) && world.updateLod(O.x, O.y, O.z)) { sky.touch(); world.fill(); } else if (turned) world.turn(O.x, O.y, O.z);
   if (turned) far?.fill(O.x, O.y, O.z);
   underground.update(dt, O, camera); sky.under = underground.depth;

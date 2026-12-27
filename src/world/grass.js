@@ -109,7 +109,8 @@ export function markGround({ grass, cover, lines, beds }) {
 let dense = 1; const lawns = [];
 let przykryte = null; // (x, z, zapas) → czy w tym miejscu leży drewniana płyta (rzeczy.js)
 export function przykryj(f = przykryte) { przykryte = f; for (const m of lawns) m.redo(); }
-export function setGrass(k) { dense = k; for (const m of lawns) m.redo(); } // gęstość kępek z opcji graficznych: 0 = bez kępek
+const sluchacze = []; export const naZmianeTrawy = (f) => { sluchacze.push(f); f(dense); };
+export function setGrass(k) { dense = k; for (const m of lawns) m.redo(); for (const f of sluchacze) f(k); } // gęstość kępek z opcji graficznych: 0 = bez kępek
 export function followMesh(geometry, material, { cap, step, maxY, fill }) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geometry.index;
   for (const k in geometry.attributes) g.setAttribute(k, geometry.attributes[k]);

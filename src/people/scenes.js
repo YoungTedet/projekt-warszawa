@@ -1,3 +1,4 @@
+import { bedOf } from '../data/rabaty.js';
 import { readProps, readSlabs, PROP } from '../data/props.js';
 import { inPolygon } from '../geo/polygon.js';
 import { Ground, YARD } from './podloze.js';
@@ -80,7 +81,7 @@ export function* planSteps(city, collision, stops = []) {
   const park = zamek ? PARK : { x: 60, z: -240, r: 210 };
   for (const t of tiles) for (const a of t.areas) {
     if (a.k !== 'grass') continue; if (++m0 % 25 === 0) yield; const rings = a.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; }), xs = rings[0].map((p) => p[0]), zs = rings[0].map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-    if ((x1 - x0) * (z1 - z0) < 500) continue; const step = 11;
+    if ((x1 - x0) * (z1 - z0) < 500 || bedOf(rings)?.kind === 3) continue; const step = 11; // w wysokiej trawie nikt nie siedzi
     for (let x = Math.ceil(x0 / step) * step; x < x1; x += step) for (let z = Math.ceil(z0 / step) * step; z < z1; z += step) {
       const u = rnd(x, z), near = Math.hypot(x - park.x, z - park.z) < park.r; if (u > (near ? 0.42 : 0.1)) continue;
       const X = x + (rnd(x, z + 1) - 0.5) * 7, Z = z + (rnd(x + 1, z) - 0.5) * 7; if (!inPolygon(X, Z, rings) || !free(X, Z, 1.3) || on(X, Z, 1.6, 'p')) continue; taken.push([X, Z, 2]);
