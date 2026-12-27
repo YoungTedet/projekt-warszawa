@@ -35,3 +35,18 @@ export function kasetaWindy(m, pr, pole, s, t, side, y, gora, dol) {
   const guziki = [gora && 1, dol && -1].filter(Boolean); guziki.forEach((q, i) => { const v = y0 + h * 0.56 - (guziki.length > 1 ? (i - 0.5) * 0.074 : 0); guzik(0, v, 0.024, 0.031, 0.029, 0x5a5f62); krag(0, v, 0.0314, 0.0265, i ? 0xffe7b0 : 0xffd48a, K.glow, 0.75); guzik(0, v, 0.031, 0.037, 0.0215, JASNA); for (const [a, b] of [[0.011, 0.0], [0.0065, 0.0045], [0.002, 0.009]]) B(-a, a, v + q * b - 0.0022 - q * 0.003, v + q * b + 0.0022 - q * 0.003, 0.037, 0.0376, 0x1c2022); }); // strzałka z trzech wypukłych kresek
   guzik(0, y0 + h * 0.17, 0.024, 0.029, 0.011, 0xb99a4a); B(-0.0015, 0.0015, y0 + h * 0.17 - 0.006, y0 + h * 0.17 + 0.006, 0.029, 0.0294, CIEN); for (const u of [-1, 1]) for (const v of [y0 + 0.011, y0 + h - 0.011]) guzik(u * (w / 2 - 0.011), v, 0.0262, 0.0282, 0.0045, 0x7a7f82);
 }
+// Ławka: listwy z fazą na stalowych płaskownikach, stopy przykręcone do posadzki. Obrys i wysokość (0,45 m) jak bryła kolizji.
+export function lawka(m, s, t, y, pol, g, drewno) {
+  const n = Math.round((2 * g) / 0.115), k = (2 * g + 0.012) / n, f = 0.008, y1 = y + 0.45, y0 = y + 0.412, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], [cx, cz] = m.f.across(s);
+  for (let i = 0; i < n; i++) { // listwa z wierzchem węższym o fazę; odcień każdej trochę inny
+    const a = t - g + i * k, b = a + k - 0.012, j = 0.88 + (((i * 7 + Math.round(Math.abs(s)) * 3) % 5) / 5) * 0.26, c = [16, 8, 0].reduce((v, q) => v | (Math.min(255, ((drewno >> q) & 255) * j) << q), 0), P = (S, T, h) => m.at(S, T, h), q = (p, N) => m.quad(p, N, c, uv, K.plain);
+    q([P(s - pol + f, a + f, y1), P(s + pol - f, a + f, y1), P(s + pol - f, b - f, y1), P(s - pol + f, b - f, y1)], [0, 1, 0]);
+    for (const [T, u, z] of [[a, a + f, -1], [b, b - f, 1]]) { q([P(s - pol, T, y1 - f), P(s + pol, T, y1 - f), P(s + pol - f, u, y1), P(s - pol + f, u, y1)], [cx * z * 0.707, 0.707, cz * z * 0.707]); m.wallS(T, s - pol, s + pol, y0, y1 - f, z, c); }
+    for (const z of [-1, 1]) m.wallT(s + z * pol, a, b, y0, y1 - f, z, c); m.slab(s - pol, s + pol, a, b, y0, c, K.plain, 0, -1);
+  }
+  for (const d of [-pol + 0.22, pol - 0.22]) { const S = s + d, o = { bottom: true };
+    m.box(S - 0.03, S + 0.03, t - g + 0.02, t + g - 0.02, y0 - 0.012, y0, STAL, K.steel, 0, o); for (const z of [-1, 1]) { const T = t + z * (g - 0.08); m.box(S - 0.03, S + 0.03, T - 0.006, T + 0.006, y + 0.008, y0 - 0.012, STAL, K.steel); m.box(S - 0.05, S + 0.05, T - 0.045, T + 0.045, y, y + 0.008, STAL, K.steel); for (const e of [-1, 1]) m.cyl(S + e * 0.035, T + 0.026, 0.009, y + 0.008, y + 0.017, 0x6d7174, K.steel, 0, 6, true); }
+    m.box(S - 0.03, S + 0.03, t - g + 0.08, t + g - 0.08, y + 0.1, y + 0.112, STAL, K.steel, 0, o); // rozpórka przy ziemi
+    for (let i = 0; i < n; i++) m.cyl(S, t - g + (i + 0.5) * k - 0.006, 0.008, y1 - 0.001, y1 + 0.0015, 0x8b8f91, K.steel, 0, 8, true); // łby śrub w listwach
+  }
+}
