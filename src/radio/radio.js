@@ -18,6 +18,7 @@ export class Radio {
   get stacja() { return STACJE[this.nr]; }
   get film() { return this.zrodlo === 'youtube' && !!this.teraz; } // czy w telefonie stoi film
   get lista() { return this.zrodlo === 'pliki' ? this.pliki?.get(this.stacja.id) ?? [] : this.stacja.piosenki; }
+  get czas() { const q = this.teraz; return (!q ? null : q.mowa ? this.mowa.czas : this.zrodlo === 'pliki' ? this.plyta.czas : this.yt.czas) ?? [0, 0]; } // [sekunda, długość]
   dostepna(p) { return this.zrodlo === 'pliki' ? !!p.plik : !this.martwe.has(p.y); }
   get program() { const k = `${this.zrodlo}.${this.stacja.id}`; return (this.programy[k] ??= new Program(this.stacja, { gra: (p) => this.dostepna(p), lista: () => this.lista, slyszane: this.slyszane, los: this.los })); }
   zapisz() { this.ustawienia.save({ stacja: this.stacja.id, zrodlo: this.zrodlo }); }

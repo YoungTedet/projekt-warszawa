@@ -109,3 +109,101 @@ W dwa tysiące piątym roku Ilona Karwińska i David Hill uratowali przed zniszc
 [classic-26] wiadomość: Chopin w Łazienkach
 
 Są w Warszawie rzeczy, których nie trzeba odwoływać ani zapowiadać, bo wszyscy o nich wiedzą. W letnie niedziele, w południe i o szesnastej, pod pomnikiem w Łazienkach Królewskich ktoś siada do fortepianu i gra Chopina. Tak jest od ponad sześćdziesięciu lat. Biletów nie ma. Jest trawa, są koce i jest pan, który przychodzi zawsze z własnym krzesełkiem. Prosimy nie klaskać w środku mazurka. Pawie i tak to robią po swojemu.
+
+# Druga seria, 27.12.2026 (zamówienie Tadeusza z 01:34)
+
+Zapowiedź „Patolove”, 10 komentarzy do piosenek i 10 wiadomości. Głosy i ustawienia jak w pierwszej serii.
+
+## OldOnce, głos Mikail
+
+[oldonce-27] zapowiedź: Zdechły Osa, „Patolove”
+
+Dobra, wyznanie. Kochamy Warszawę. Całym sercem, mamy ją w tytułach połowy tej playlisty i pewnie ktoś z nas ma ją gdzieś wytatuowaną. Kochamy Warszawę, ale posłuchajmy teraz wrocławskiego klasyku. Wsiadamy w pociąg, przedział cichy, który nigdy nie jest cichy, i za jakieś cztery godziny wysiadamy na Wrocławiu Głównym. Panie i panowie. Zdechły Osa, „Patolove”. Piosenka o miłości. Tak jakby. Babciu, jeśli słuchasz, to teraz jest dobry moment, żeby nastawić wodę na herbatę.
+
+[oldonce-28] zapowiedź: Hemp Gru, „Życie Warszawy”
+
+„Życie Warszawy”. Dla waszych dziadków to była gazeta, którą kupowało się rano w kiosku. Dla waszych starszych braci to jest Hemp Gru. I teraz uwaga, bo to jest piękne. Muzeum Warszawy wydało antologię warszawskich piosenek, taką poważną, w twardej oprawie, prawie pięćset stron. I tam, w jednym towarzystwie z Gałczyńskim, jest „Życie Warszawy”. Hemp Gru. W muzeum. Pani od polskiego mówiła, że z tego nic nie będzie. Proszę bardzo, jest książka. Głośniki w stronę okna, sąsiedzi też chcą kultury.
+
+[oldonce-29] zapowiedź: Young Leosia, „Szklanki”
+
+Styczeń dwa tysiące dwudziestego pierwszego. Kluby zamknięte, parkiety puste, wszyscy siedzą w dresie i tańczą co najwyżej z mopem. I dokładnie wtedy wychodzi największy imprezowy numer w kraju. Czyli Polska dostaje hymn imprezy, na którą nie wolno pójść. Ludzie nauczyli się go na pamięć w kuchni. Potem przyszły memy, przeróbki, wujek na weselu, a na koniec otworzyli kluby i wszyscy znali już każde słowo. Young Leosia, „Szklanki”. Jak ktoś teraz zmywa, to ostrożnie.
+
+[oldonce-30] zapowiedź: Taco Hemingway, „+4822”
+
+Plus cztery osiem, dwa dwa. Kto jest z rocznika smartfon, temu tłumaczę: to jest numer kierunkowy. Plus cztery osiem to Polska, dwa dwa to Warszawa. Tak się kiedyś dzwoniło do domu z zagranicy, z budki, z garścią monet i z kolejką za plecami. Lato dwa tysiące osiemnaste, płyta „Café Belga”. Ta kawiarnia istnieje naprawdę i stoi w Brukseli, ale numer w tytule jest nasz. Taco Hemingway, „Plus cztery osiem, dwa dwa”. Zadzwońcie potem do mamy. Ona i tak wie, że nie śpicie.
+
+[oldonce-31] zapowiedź: chivas i Bedoes, „Nienawidzę Warszawy”
+
+Radio z Warszawy, playlista o Warszawie i nagle numer pod tytułem „Nienawidzę Warszawy”. Ktoś to przepuścił i to byłem ja. Chivas jest z Łodzi, Bedoes z Bydgoszczy, więc mają papiery. A teraz powiem wam coś w tajemnicy. Nikt tak nie narzeka na Warszawę jak ludzie z Warszawy. Korki, czynsze, kawa za dwie dychy, wieje na Centralnym. A spróbuj im to miasto zabrać. No właśnie. Chivas, Bedoes. Hejterzy, zapraszamy, macie u nas miejsce. Stojące, ale macie.
+
+[oldonce-32] zapowiedź: Otsochodzi, „Tarcho Terror”
+
+Zamknijcie oczy i pokażcie na mapie Tarchomin. No widzicie. A tam mieszka kupa ludzi, mają Wisłę, mają tramwaj i mają swojego człowieka. Miłosz, czyli Otsochodzi, jest stamtąd i w dwa tysiące dwudziestym drugim nazwał po swoim osiedlu całą płytę. „Tarcho Terror”. Nikt nie nazwał płyty po Złotych Tarasach i jakoś mnie to nie dziwi. Pozdrawiamy całą Białołękę i wszystkich, którzy zawsze wychodzą z imprezy pierwsi, bo mają najdalej. Otsochodzi. Dzielnica wstaje.
+
+[oldonce-33] zapowiedź: Płomień 81, „WWA”
+
+Skąd się wzięło osiemdziesiąt jeden? Nie rocznik. Nie numer bloku. Podstawówka. Szkoła numer osiemdziesiąt jeden na Ursynowie, bo tam poznali się Pezet i Onar. Wyobraźcie sobie: inni z podstawówki wynoszą odciski od tornistra, a oni wynieśli zespół. W dwa tysiące piątym wychodzą „Historie z sąsiedztwa”, a na nich trzy litery, które połowa miasta miała kiedyś na czapce, a druga połowa na ławce. WWA. Płomień osiemdziesiąt jeden. Ursynów, wychodzicie z metra po właściwej stronie. Dzisiaj.
+
+[oldonce-38] wiadomość: Kebab Lessi
+
+Z ostatniej chwili. Pod kebabem Lessi w centrum znowu stoi kolejka. Nasz reporter był na miejscu. To znaczy miał być na miejscu, ale stanął w kolejce i na razie nie odbiera. Według świadków zamówił mieszany na grubym, a potem zapadła cisza. Przypominamy zasady: sos wybieramy, zanim podejdziemy do okienka. Nie w okienku. Nie „hmm”. Pan przy maszynie to jest najbardziej zapracowany człowiek w tym mieście i pamięta każdego, kto powiedział „hmm”. Będziemy informować na bieżąco. Sos mieszany.
+
+[oldonce-39] wiadomość: Skatepark Zagroda
+
+Coś dla naszych. W parku Świętokrzyskim, pod samym Pałacem Kultury, od dwa tysiące dwudziestego roku działa Zagroda. Skatepark tak dobry, że wygląda, jakby ktoś go nie dokończył, a to po prostu architekci wiedzieli, co robią. Deski, pady, niecki i widok, za który deweloper policzyłby trzy miliony. Zasady są proste. Nie siadamy na przeszkodach, nie stajemy na środku z hulajnogą i bijemy brawo, jak dzieciakowi wreszcie wyjdzie ollie. Zwłaszcza to ostatnie. Dziękuję, do widzenia, spadam na deskę.
+
+[oldonce-40] wiadomość: Hulajnogi
+
+Apel w sprawie hulajnóg. Kochani. Hulajnoga nie jest rzeźbą. Nie stawiamy jej w poprzek chodnika, na środku przejścia ani na tych wypukłych płytkach przy pasach, bo po nich ktoś idzie z białą laską i on tej hulajnogi nie widzi. Dosłownie. Limit to dwadzieścia na godzinę i jedna osoba. Jedna. Widziałem wczoraj trzy osoby i pizzę. Szacunek za równowagę, ale nie. Odstawcie ładnie, z boku, i miasto od razu wygląda, jakby ktoś w nim posprzątał.
+
+[oldonce-41] wiadomość: Taras na Varso
+
+Jak chcecie zobaczyć, gdzie mieszkacie, to jest na to sposób. Varso Tower, pięćdziesiąte trzecie piętro, dwieście trzydzieści metrów nad ulicą. Najwyżej położony taras widokowy w całej Unii, otwarty we wrześniu dwudziestego piątego. Widać Pałac, widać Wisłę, przy dobrej pogodzie widać, że zostawiliście włączone światło w kuchni. I teraz najlepsze: Pałac Kultury z góry wygląda na malutki. Siedemdziesiąt lat patrzył na nas wszystkich z góry. No to proszę. Odwet. Weźcie kurtkę, bo tam wieje.
+
+[oldonce-42] wiadomość: Kładka na Wiśle
+
+Ankieta. Kto w tym tygodniu przeszedł przez Wisłę piechotą, ręka do góry. No, dużo was. Od marca dwudziestego czwartego jest kładka między Powiślem a Pragą, ponad czterysta pięćdziesiąt metrów, tylko dla pieszych i rowerów. Praga przestała być daleko i trzeba było wymyślić nowe wymówki. Prośba od rowerzystów: idziecie zrobić zdjęcie zachodu słońca, to zróbcie dwa kroki w bok. Prośba od pieszych: rowerzyści, to nie jest finisz Tour de Pologne. Prośba od nas: pocałujcie się tam w końcu i chodźcie coś zjeść.
+
+## Radio Classic, głos Jacek
+
+[classic-34] zapowiedź: Irena Santor, „Jak przygoda, to tylko w Warszawie”
+
+Styczeń tysiąc dziewięćset pięćdziesiątego czwartego roku. W kinach gaśnie światło, a na ekranie, po raz pierwszy w historii polskiej fabuły, pojawia się kolor. „Przygoda na Mariensztacie”: murarze, rusztowania i dziewczyna, która przyjechała do stolicy na wycieczkę. Gra ją Lidia Korsakówna. Ale kiedy bohaterka zaczyna śpiewać, słyszymy kogoś innego: bardzo młodą Irenę Santor, wtedy solistkę „Mazowsza”. Nikt na sali nie znał jeszcze jej twarzy. Głos zapamiętali wszyscy. „Jak przygoda, to tylko w Warszawie”.
+
+[classic-35] zapowiedź: Mieczysław Fogg, „Piosenka o mojej Warszawie”
+
+Wiosna tysiąc dziewięćset czterdziestego piątego roku, ulica Marszałkowska. W kamienicy nie ma wody, gazu ani okien. Jest za to kawiarnia i jest pan, który codziennie śpiewa tę samą piosenkę. To Mieczysław Fogg. Kilka miesięcy wcześniej, w powstaniu, zgłosił się do dowódcy ze słowami, że strzelcem jest marnym, ale śpiewakiem dobrym. Dał ponad sto koncertów, w piwnicach i na podwórkach. Teraz wrócił i śpiewał ludziom, którzy też wrócili. Mieczysław Fogg, „Piosenka o mojej Warszawie”.
+
+[classic-36] zapowiedź: Wojciech Młynarski, „Niedziela na Głównym”
+
+W tysiąc dziewięćset sześćdziesiątym trzecim roku przyjechał do Polski Gilbert Bécaud, wielka gwiazda francuskiej piosenki. Śpiewał o niedzieli na lotnisku Orly, skąd odlatują samoloty do całego świata. Wojciech Młynarski wysłuchał i odpowiedział po swojemu. Skoro paryżanin ma w niedzielę Orly, warszawiak ma Dworzec Główny: bufet, megafon i pociąg, którym się nie pojedzie. Można się śmiać, można się wzruszyć, a najlepiej jedno i drugie naraz. Tego właśnie uczył nas przez pół wieku. „Niedziela na Głównym”.
+
+[classic-37] zapowiedź: Rena Rolska, „Na Francuskiej”
+
+Urodziła się w Warszawie, debiutowała w Hali Gwardii, a całą Polskę rozbawiła jako niesforna uczennica, którą nauczyciel bez skutku wywoływał do odpowiedzi. „Rolska do tablicy!”, wołano w radiowym „Podwieczorku przy mikrofonie”. Kiedy jednak odkładała żarty i zaczynała śpiewać, w studiu robiło się cicho. Rena Rolska zabierze nas teraz na drugi brzeg Wisły, na Saską Kępę, pod drzewa, do stolika, od którego nikomu się nie spieszy. Kawa stygnie, i bardzo dobrze. „Na Francuskiej”.
+
+[classic-43] wiadomość: Fotoplastikon
+
+W podwórzu przy Alejach Jerozolimskich pięćdziesiąt jeden stoi drewniany walec z okularami, a dookoła niego krzesła. To Fotoplastikon, konstrukcja z samego początku dwudziestego wieku. Siada się, przykłada oczy do szkieł i czeka. Mechanizm przesuwa zdjęcie, słychać ciche kliknięcie i nagle ulica sprzed stu lat robi się trójwymiarowa. Bez okularów na baterię, bez aktualizacji i bez reklam. Dziś opiekuje się nim Muzeum Powstania Warszawskiego. Miejsc jest dwadzieścia cztery. Reszta świata może poczekać.
+
+[classic-44] wiadomość: Sokoły na Pałacu Kultury
+
+Najwyżej zameldowani mieszkańcy Śródmieścia nie płacą czynszu. Na szczycie Pałacu Kultury, pod samą iglicą, gniazdują sokoły wędrowne. Przez ponad dziesięć lat panowała tam Giga, samica wykluta na kominie huty w Głogowie. Zmarła w lutym dwudziestego szóstego roku, a pożegnało ją całe miasto. Sokół potrafi spaść na zdobycz z prędkością ponad trzystu kilometrów na godzinę. Gołębie z placu Defilad wiedzą o tym najlepiej. Jeśli więc zobaczą Państwo, że wszystkie nagle podrywają się do lotu, warto spojrzeć w górę.
+
+[classic-45] wiadomość: Syrenka nad Wisłą
+
+Syrena znad Wisły ma twarz prawdziwej dziewczyny. Rzeźbiarce Ludwice Nitschowej pozowała młoda etnografka, Krystyna Krahelska. Pomysł podsunął podobno sam prezydent Starzyński, a ona trochę się tego wyróżnienia wstydziła. Pomnik stanął w sierpniu tysiąc dziewięćset trzydziestego dziewiątego roku. Krystyna pisała wiersze i piosenki, między innymi „Hej, chłopcy, bagnet na broń”. W powstaniu była sanitariuszką. Zmarła od ran drugiego dnia. Miała trzydzieści lat. Syrena przetrwała wojnę i dalej patrzy na rzekę. Warto podejść bliżej i spojrzeć jej w oczy.
+
+[classic-46] wiadomość: Dworzec Centralny
+
+Trudno dziś w to uwierzyć, ale na Dworzec Centralny przychodziło się kiedyś na wycieczkę. Otwarto go piątego grudnia tysiąc dziewięćset siedemdziesiątego piątego roku, po trzech latach budowy. Tłumy przyszły nie na pociąg, tylko na ruchome schody i na drzwi, które otwierały się same. Nietrudno zgadnąć, gdzie bawiły się dzieci. Pół wieku później dworzec jest zabytkiem, dach nadal wygląda, jakby miał odlecieć, a drzwi nadal otwierają się same. Proszę spróbować. Wciąż robi wrażenie.
+
+[classic-47] wiadomość: Godzina W
+
+Raz w roku, pierwszego sierpnia o siedemnastej, w Warszawie wyją syreny i miasto się zatrzymuje. Stają tramwaje. Kierowcy wysiadają z samochodów. Ludzie stoją na środku ronda Dmowskiego, tam, gdzie zwykle nikt nie stoi nawet przez sekundę. To minuta dla tych, którzy o tej godzinie w tysiąc dziewięćset czterdziestym czwartym roku poszli do powstania. Nikt nie wydaje poleceń i nikt nie musi niczego tłumaczyć. Po minucie ktoś rusza pierwszy i miasto wraca do swoich spraw. Tylko trochę ciszej.
+
+## OldOnce, głos Mikail, dopisane 01:46
+
+[oldonce-48] zapowiedź: Chada, „Szukajcie, aż znajdziecie”
+
+Ta piosenka ma historię jak z filmu, tylko że nikt jej nie wymyślił. Chada wychodzi z zakładu karnego na przepustkę i nie wraca. Policja wystawia list gończy, jego twarz pokazują gazety i telewizja. A on w tym czasie wydaje dwie płyty. Dwie. I na początku dwa tysiące piętnastego wrzuca klip pod tytułem „Szukajcie, aż znajdziecie”. No to szukali. Znaleźli po niecałym miesiącu, po pościgu pod Żywcem. Swoje odsiedział, wyszedł, a w marcu osiemnastego już go z nami nie było. Miał trzydzieści dziewięć lat. Nie róbcie z tego bajki, bo to nie jest bajka. Ale numer został. Chada.

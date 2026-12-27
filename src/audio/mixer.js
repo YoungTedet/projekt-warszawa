@@ -1,6 +1,8 @@
 // Szyny głośności, zapis ustawień i ogranicznik na wyjściu. Pozycje menu: volumeItems().
 const KEY = 'warszawa3d.dzwiek';
 export const BUSES = ['deska', 'miasto', 'ludzie', 'gwar', 'glosy', 'radio']; // gwar: niewyraźne tło rozmów (src/audio/gwar.js); glosy: zapowiedzi i rozmowy (src/audio/glosy.js); radio: telefon gracza (src/radio)
+const POD_RADIEM = { deska: -3, miasto: -9, ludzie: -5, gwar: -10, glosy: -2 }; // o ile dB cichnie gra, gdy gracz słucha radia
+const GLOSNIEJ = 1.6; // zapas radia: przy suwakach poniżej ok. 80% film i piosenki grają głośniej, niż wynika z suwaka
 const NAMES = ['całość', ...BUSES], LEVEL = 0.7; // LEVEL: głośność całości przy suwaku na 100%
 const fine = (v) => typeof v === 'number' && v >= 0 && v <= 1;
 export const volume = {
@@ -15,11 +17,11 @@ const RANGE = 8; // obejmuje sumę źródeł do ±8
 export const bend = (v) => { const a = Math.abs(v); return a <= 0.6 ? v : Math.sign(v) * (0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35)); };
 
 export class Mixer {
-  constructor(vol = volume.load()) { this.vol = { ...Object.fromEntries(NAMES.map((n) => [n, 1])), ...vol }; this.on = true; this.bus = {}; this.voices = false; this.crowd = false; this._talk = 0; this.onApply = () => {}; } // voices, crowd: true, gdy są pliki głosów i gwaru
+  constructor(vol = volume.load()) { this.vol = { ...Object.fromEntries(NAMES.map((n) => [n, 1])), ...vol }; this.on = true; this.bus = {}; this.voices = false; this.crowd = false; this._talk = 0; this._gra = false; this.onApply = () => {}; } // voices, crowd: true, gdy są pliki głosów i gwaru
   // Szyny → głośność całości → kompresor → krzywa → głośniki.
   build(x) {
     this.ctx = x; const gain = (v) => { const g = x.createGain(); g.gain.value = v; return g; };
-    this.main = gain(this.level()); for (const n of BUSES) (this.bus[n] = gain(curve(this.vol[n]))).connect(this.main);
+    this.main = gain(this.level()); for (const n of BUSES) (this.bus[n] = gain(this.busLevel(n))).connect(this.main);
     const soft = x.createDynamicsCompressor(); soft.threshold.value = -14; soft.ratio.value = 5; soft.attack.value = 0.004; soft.release.value = 0.2;
     const down = gain(1 / RANGE), clip = x.createWaveShaper(), n = 4097; clip.curve = Float32Array.from({ length: n }, (_, i) => bend(((i / (n - 1)) * 2 - 1) * RANGE));
     this.main.connect(soft).connect(down).connect(clip).connect(x.destination); this.end = clip; return this;
@@ -28,9 +30,12 @@ export class Mixer {
   // talk 0–1: ktoś mówi blisko gracza, więc miasto cichnie o najwyżej 4 dB, płynnie w ok. 0,5 s. Można ustawiać co klatkę.
   get talk() { return this._talk; }
   set talk(v) { v = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0; if (Math.abs(v - this._talk) < 0.02 && v !== 0 && v !== 1 || v === this._talk) return; this._talk = v; if (this.ctx) this.bus.miasto.gain.setTargetAtTime(this.busLevel('miasto'), this.ctx.currentTime, 0.17); }
-  busLevel(n) { return curve(this.vol[n]) * (n === 'miasto' ? 10 ** ((-4 * this._talk) / 20) : 1); }
+  busLevel(n) { if (n === 'radio') return GLOSNIEJ * curve(this.vol.radio); const db = (n === 'miasto' ? -4 * this._talk : 0) + (this._gra ? POD_RADIEM[n] : 0); return curve(this.vol[n]) * 10 ** (db / 20); }
+  // Czy gra radio gracza: miasto cichnie jak przy słuchawkach, bo filmu z YouTube nie da się podgłośnić ponad 100%.
+  get gra() { return this._gra; }
+  set gra(v) { v = !!v; if (v === this._gra) return; this._gra = v; if (!this.ctx) return; for (const n of BUSES) if (n !== 'radio') this.bus[n].gain.setTargetAtTime(this.busLevel(n), this.ctx.currentTime, 0.3); }
   // Głośność radia dla odtwarzacza spoza WebAudio (YouTube), 0–1.
-  get radio() { return this.on ? curve(this.vol['całość']) * curve(this.vol.radio) : 0; }
+  get radio() { return this.on ? Math.min(1, GLOSNIEJ * curve(this.vol['całość']) * curve(this.vol.radio)) : 0; }
   apply(tc = 0.03) { this.onApply(); if (!this.ctx) return; const t = this.ctx.currentTime; this.main.gain.setTargetAtTime(this.level(), t, tc); for (const n of BUSES) this.bus[n].gain.setTargetAtTime(this.busLevel(n), t, tc); }
   set(name, v) { if (!NAMES.includes(name) || !Number.isFinite(v)) return; this.vol[name] = Math.min(1, Math.max(0, v)); this.apply(); volume.save(this.vol); }
   mute(on = !this.on) { this.on = on; this.apply(); return on; }
