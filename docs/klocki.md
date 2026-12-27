@@ -21,12 +21,12 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Toalety w przejściu | `underground/przejscie-drobne.js` (`toalety`) | 442,7, 242,2 | 1 | 3 | dwoje drzwi z piktogramami, wrzutnik, cennik, świecący szyld |
 | Kosze w przejściu i na peronach metra Centrum | `underground/przejscie-drobne.js` (`kosz`) | 351,4, 173,9 | 8 + 6 | 2 | stalowy płaszcz z otworami, obręcz, worek, głębia w środku |
 | Tablice ogłoszeń na podwórkach | `world/podworka.js` (`tablica`) | −357,2, −117 | 2 | 3 | korek, siedem czytelnych kartek z pinezkami, odblask szyby, daszek |
+| Garaż na podwórku | `world/podworka.js` (`WROTA`) | −353,2, −38,4 | 1 | 3 | dwa skrzydła w ramie, zawiasy, skobel z kłódką, próg, numer z szablonu |
 
 ## Do zrobienia
 
 | Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Garaż na podwórku | `world/podworka.js:50` | −353,2, −38,4 | 1 | 3 | wrota z blachy, zawiasy, kłódka, rdza, numer |
 | Stacja transformatorowa | `world/podworka.js:51` | −379,6, 81,2 | 1 | 3 | drzwi z żaluzją, tabliczka ostrzegawcza, tynk z zaciekami; można dać graffiti z atlasu |
 | Budka parkingowa | `world/podworka.js:54` | −351,1, −6,7 | 1 | 2 | okno z ramą, blat, cennik, krzesło w środku |
 | Szlaban | `world/podworka.js:49` | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, przegub, podpora, odblaski |
