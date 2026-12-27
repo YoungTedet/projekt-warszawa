@@ -56,7 +56,7 @@ const rnd = (seed, k) => { const v = Math.sin(seed * 9973.7 + k * 78.233) * 4375
 const pick = (l, r) => l[Math.floor(r * l.length) % l.length];
 
 function addSolid(mb, b, tile) {
-  if (b.gr !== undefined) mb.face = [SURFACE + M_GRANITE, b.gr / 1000, 0, 0];
+  if (b.gr !== undefined) mb.face = [SURFACE + (b.gk ?? M_GRANITE), b.gr / 1000, 0, 0];
   const seed = b.x?.sd ?? hash(b.g), pal = PALETTE[Math.max(0, b.s)], osm = /^[wr]\d/.test(b.g), hand = HAND.has(b.g);
   const era = osm && !hand && !b.k && !b.loft && (b.s === 1 || b.s === 2) && b.f ? b.e ?? 0 : 0, E = ERAS[era];
   const finish = b.c !== undefined ? (b.s === 2 ? 3 : 4) : !E ? 0 : b.s === 2 ? (era === ERA.MDM ? 2 : 3) : era === ERA.TENEMENT && rnd(seed, 1) > 0.88 && !/^(Aleje Jer|Marsz|Świętok)/.test(b.ad ?? '') ? 1 : era === ERA.MDM && rnd(seed, 1) > 0.45 ? 2 : 0;
@@ -121,7 +121,7 @@ function addSolid(mb, b, tile) {
       }
     });
   });
-  mb.face = b.gr === undefined ? PLAIN : [SURFACE + M_GRANITE, b.gr / 1000, 0, 0];
+  mb.face = b.gr === undefined ? PLAIN : [SURFACE + (b.gk ?? M_GRANITE), b.gr / 1000, 0, 0];
   const flat = [0, y1, -1, seed];
   // Gzymsy, pas nad parterem i cokół. Landmarki modelujemy ręcznie.
   if (osm && !b.k && !b.loft && (b.s === 1 || b.s === 2) && y0 < 0.5 && top > (era === ERA.UTILITY ? 1e9 : 7)) {
@@ -136,7 +136,7 @@ function addSolid(mb, b, tile) {
     } else if (era) { M(top - 0.14, 0.14, 0.08, new THREE.Color('#7d8082'), 'sy'); M(0, 0.45, 0.04, base, 'sy'); if (era === ERA.OFFICE && floors > 2) M(y0 + fh - 0.12, 0.2, 0.1, light, 's'); }
     else { M(top - 0.42 - j, 0.42 + j, 0.22 + j, light); M(top - 0.75 - j, 0.18, 0.1 + j, light); if (floors > 2) M(y0 + fh - 0.16, 0.22 + j, 0.1 + j, light); M(0, 0.5 + j * 4, 0.05 + j * 0.5, base); }
   }
-  mb.face = b.gr === undefined ? roof.face : [SURFACE + M_GRANITE, b.gr / 1000, 0, 0];
+  mb.face = b.gr === undefined ? roof.face : [SURFACE + (b.gk ?? M_GRANITE), b.gr / 1000, 0, 0];
   if (b.loft) polygon(mb, earcut, [unpack(b.loft.at(-1)[1])], y1, roofCol, flat);
   else if (b.rs === 'g' || b.rs === 'h') pitchedRoof(mb, rings[0], top, y1 - top, b.rs, roofCol, col, flat);
   else if (b.rs) cap(mb, rings[0], top, y1, b.rs, roofCol, flat); else polygon(mb, earcut, attic?.rings ?? rings, y1, roofCol, flat);

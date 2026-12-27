@@ -17,8 +17,10 @@ export function createKit(group, name, { x, z, angle }) {
     const b = { id: `${group}/${solids.length}`, g: group, n: name, s: o.style ?? STYLE.STONE, y0: cm(y0), y1: cm(y1), r: rings, c: o.color, rc: o.roof };
     if (o.cap) { b.rs = o.cap; b.rh = cm(o.capHeight); }
     if (o.loft) b.loft = o.loft;
+    if (o.own) b.own = 1; // kolizję daje landmark w city.solids
     if (o.stairs) b.st = 1; // stopień: chodzi się po nim, deska nie przejedzie
     if (o.granite) b.gr = Math.round(A * 1000); // okładzina z płyt granitowych, ułożona w osiach bryły
+    if (o.slab) { b.gr = Math.round(A * 1000); b.gk = 8; } // to samo z lanego betonu (ROOF.SLAB)
     solids.push(b);
     return b;
   };
