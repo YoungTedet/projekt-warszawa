@@ -16,6 +16,7 @@ export class Places {
     }
   }
   at(x, z) {
+    if (this.plyta?.(x, z)) return 'drewno'; // drewniana płyta położona przez gracza
     if (this.park && inPolygon(x, z, [OUTLINE])) { const [u, v] = toLocal(x, z); return u > SLAB.u0 && u < SLAB.u1 && v > SLAB.v0 && v < SLAB.v1 ? 'beton' : 'drewno'; }
     let best = 'plyty', rank = 0; for (const c of this.cells.get(Math.floor(x / CELL) * 4099 + Math.floor(z / CELL)) ?? []) { const k = RANK[c.kind]; if (k > rank && (c.s ? distToSegment(x, z, ...c.s) < c.h : inPolygon(x, z, c.r))) { rank = k; best = c.kind; } } return best;
   }

@@ -38,7 +38,7 @@ export class Controls {
     if (this.menu?.open) { this.menu.pad(p, now, B); return null; }
     if (p.hit(B.MENU) || p.hit(B.VIEW)) { this.menu?.show(); return null; }
     p = this.telefon?.pad(p, now) ?? p;
-    if (p.hit(B.Y)) { this.onAction('key', 'KeyB'); return null; }
+    if (p.hit(B.Y)) { this.onAction('key', 'KeyB'); return null; } if (p.hit(B.B)) this.onAction('key', 'KeyE'); if (p.hit(B.RB)) this.onAction('key', 'KeyQ'); // łapanie i obracanie ławek
     if (p.any && !this.padUsed) { this.padUsed = true; this.onAction('key', 'KeyW'); } // chowa pomoc startową tak samo jak pierwszy krok z klawiatury
     if (p.rx || p.ry) { const k = (v) => v * (0.35 + 0.65 * Math.abs(v)); this.yaw -= k(p.rx) * 2.9 * dt; this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch + k(p.ry) * 1.9 * dt)); this.lastLook = now; }
     return { fwd: p.ly, side: p.lx, up: p.value(B.RT) - p.value(B.LT), jump: p.on(B.X), fast: p.on(B.A) || p.on(B.L3) };

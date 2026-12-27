@@ -3,6 +3,8 @@ import { Skater, TUNE, LEVELS, SIMPLE } from './skater.js';
 import { Rider } from './rider.js';
 import { FLIPS, GOALS, howto, why } from './tricks.js';
 import { cityEdges } from './edges.js';
+import { Places } from '../audio-places.js';
+import { DRAG } from './opor.js';
 import { Kerbs } from './kerbs.js';
 import { stand } from './stand.js';
 import { mount, canReach } from './parked.js';
@@ -21,7 +23,6 @@ import { gestureSvg } from '../ui/stick.js';
 import { B, nameOf } from '../player/gamepad.js';
 
 const KEY = 'warszawa3d.deska', calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DRAG = { trawa: 3.8, kostka: 0.6, szyna: 0.25, asfalt: 0.06, drewno: 0.05 }; // opór nawierzchni w m/s²
 const SETTINGS = { scheme: 'gesty', level: 'normalny', goofy: false, rumble: true, sens: 1, stick: true, kamera: 'za' };
 const NONE = { fwd: 0, back: 0, side: 0, crouch: 0 }, B_LB = B.LB, B_UP = B.UP;
 const cap = (t) => t[0].toUpperCase() + t.slice(1), num = (v, d = 0) => v.toFixed(d).replace('.', ',');
@@ -33,7 +34,7 @@ export class SkateSession {
     const kerbs = new Kerbs(city.tiles), edges = cityEdges(city, collision, kerbs);
     this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.hum = 0; this.memo = {};
     this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.skater.cialo = () => this.rider.cialo(this.skater); this.rider.style = new URLSearchParams(location.search).get('styl') ?? 'uliczny'; this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles)); this.oczy = new Oczy(); this.krzyzak = new Krzyzak(B); this.zOczu = false; /* widok z oczu skatera: teraz, w tej klatce */ this.onKamera = null; /* main.js robi z niego płynny przejazd kamery */
-    this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[this.sound.places?.at(x, z)] ?? 0);
+    const miejsca = (this.sound.places ??= new Places(city)); miejsca.plyta = (x, z) => this.plyty?.(x, z); this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[miejsca.at(x, z)] ?? 0); // plyty: drewniane płyty na trawie (rzeczy.js), podstawia main.js
     const plytki = new Plytki(city.tiles); this.skater.studs = (x, z, y) => plytki.at(x, z, y);
     this.spots = placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* brak dostępu do pamięci */ }
