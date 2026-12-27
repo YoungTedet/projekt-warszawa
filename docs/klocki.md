@@ -27,6 +27,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Stacja transformatorowa | `world/podworka.js` (`TRAFO`) | −379,6, 81,2 | 1 | 3 | ościeżnice, zawiasy, klamki z kłódkami, tablica ostrzegawcza, obróbka dachu, rura spustowa |
 | Piaskownice na placach zabaw | `world/podworka.js` (`PIASEK`) | −319,8, −130,6 | 2 | 1 | krawędziaki z siedziskami w narożach, rozgrzebany piasek, babki i zabawki |
 | Portal przy Mariańskiej 1 | `world/podworka.js` (`PORTAL`) | −359,5, −148,4 | 1 | 2 | boniowane ościeża, drzwi z kratą i uchwytami, sień za szybą, domofon, tabliczka, lampy |
+| Wejście do przychodni | `world/podworka.js` (`WEJSCIE`) | −306,6, −32 | 1 | 2 | rozsuwane drzwi w ramie, hol z rejestracją za szybą, godziny otwarcia, lampy w zadaszeniu |
 
 ## Do zrobienia
 
