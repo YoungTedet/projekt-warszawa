@@ -169,7 +169,7 @@ export const start = (s) => { const [u0] = zakres(s), { w } = osie(s), [u, v] = 
 
 // Płyty na trawie niosą deskę, a meble i drobiazgi z ulicy ustępują miejsca spotowi i rozbiegowi.
 export function clearSpoty(city) {
-  city.omijaj ??= [];
+  city.omijaj ??= []; city.pulapki = []; // pułapki: zamknięte miejsca, z których wychodzi się wspinając (src/player/wspinaczka.js)
   for (const s of SPOTY) if (!s.dol && wMiescie(s, city.bounds)) {
     const { w, l } = osie(s), [u0, u1, v0, v1] = zakres(s), T = city.tileSize;
     for (const p of s.parts) if (p.t === 'plyta') { const [x, z] = w((p.u0 + p.u1) / 2, (p.v0 + p.v1) / 2); (city.deski ??= []).push({ x, z, a: s.angle * RAD, len: p.u1 - p.u0, w: p.v1 - p.v0 }); }
@@ -179,6 +179,7 @@ export function clearSpoty(city) {
       const [A, B, , D] = q, L = Math.hypot(B[0] - A[0], B[1] - A[1]), W = Math.hypot(D[0] - A[0], D[1] - A[1]), m = Math.min(L, W), g = Math.max(L, W), r = m * 0.56 + 0.16, n = Math.max(1, Math.ceil(g / Math.max(0.5, m * 0.55)));
       for (let i = 0; i <= n; i++) { const k = Math.min(0.5, (m * 0.42) / g), e = k + (i / n) * (1 - 2 * k), [a, b] = L > W ? [e, 0.5] : [0.5, e], [x, z] = w(A[0] + (B[0] - A[0]) * a + (D[0] - A[0]) * b, A[1] + (B[1] - A[1]) * a + (D[1] - A[1]) * b); (city.omijaj ??= []).push([x, z, r]); }
     }
+    if (s.pulapka) city.pulapki.push({ id: s.id, o: s.pulapka, l });
     // Nowe spoty to całe sceny (wykop, mural, szachownica), więc ludzie obchodzą cały ich obszar, a nie pojedyncze przedmioty.
     if (s.nr > 40) { const L = u1 - u0, W = v1 - v0, nu = Math.max(1, Math.round(L / 1.3)), nv = Math.max(1, Math.round(W / 1.3)), a = L / nu, b = W / nv, r = Math.max(a, b) * 0.62; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) city.omijaj.push([...w(u0 + (i + 0.5) * a, v0 + (j + 0.5) * b), r]); }
     const zajete = (x, z) => { const [u, v] = l(x, z); return (u > u0 - 0.5 && u < u1 + 0.5 && v > v0 - 0.5 && v < v1 + 0.5) || (u > u0 - 4 && u < u1 + 4 && Math.abs(v) < 1.2); };
