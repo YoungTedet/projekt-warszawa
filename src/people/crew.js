@@ -5,6 +5,8 @@ import { CLIPS, rowOf } from './human.js';
 import { ROWERY } from './rowery-dane.js';
 import { OSOBY } from './obsada.js';
 import { worldUniforms } from '../world/shared.js';
+import { lezyPose, wstal } from './odskok-widok.js';
+import { WYWROTKA } from '../traffic/rower-upadek.js';
 
 // Ludzie w pojazdach i na rowerach. Z bliska to te same postacie co na chodniku (People); dalej rysuje ich shader szyb w vehicle.js
 // na podstawie tekstury `crewTexture`, w tych samych miejscach i kolorach, więc podmiana nie rzuca się w oczy.
@@ -81,6 +83,15 @@ export class Crew {
 }
 
 // ---------- rowerzyści i hulajnogi ----------
+// Człowiek zrzucony z roweru albo hulajnogi `b` (rower-upadek.js): upadek, złość i chodzenie daje lezyPose(), a schylenie się (`pick`) i wsiadanie dochodzą tutaj. `siada` = ruch postoju na tym pojeździe.
+// `at` = gdzie jest gracz, `krok` = stride z crowd.js.
+export function pozaSiodelkiem(a, b, siada, dt, t, at, krok) {
+  const U = b.upadek; a.grip = 0; a.lean = 0; b.stand = 1; lezyPose(a, U.L, dt, t, at, 'idle', krok); const stoi = rowOf('idle', t / CLIPS.idle.dur + a.shift);
+  if (U.etap === 'podnosi') { const c = CLIPS.pick; a.rowA = stoi; a.rowB = c.row + 0.5 + Math.min(1, U.et / c.dur) * (c.n - 1); a.mix = Math.max(0, Math.min(1, U.et / 0.25, (WYWROTKA.podnosi - U.et) / 0.2)); }
+  else if (U.etap === 'wsiada') { const k = Math.min(1, U.et / WYWROTKA.wsiada); if (k > 0.6) a.grip = 4; a.rowA = stoi; a.rowB = rowOf(siada, t / 9 + a.shift); a.mix = k * k * (3 - 2 * k); }
+}
+// Znów jedzie: skręt głowy i tułowia wraca do zera bez skoku.
+export function naSiodelku(a, dt) { if (a.padl) { wstal(a); a.grip = 4; a.y = 0; } for (const k of ['turn', 'nod', 'twist']) if (a[k]) a[k] = Math.abs(a[k]) < 1e-3 ? 0 : a[k] * Math.exp(-dt * 6); }
 const COURIER = ['#a62c56', '#4f3f96', '#1f7f78', '#2b2e33'], SHELL = ['#e9eaea', '#23262b', '#b8322c', '#2f5f9e', '#d9dc3c', '#3f7f5a'];
 export class Riders {
   constructor(scene, bikes) {
@@ -88,14 +99,16 @@ export class Riders {
       const h = (k) => hash(b.seed * 97, k), courier = !b.scooter && h(1) < 0.22, helmet = h(2) < (b.scooter ? 0.22 : 0.58), woman = !courier && h(3) < 0.42, age = 0.24 + h(4) * (b.scooter ? 0.2 : 0.42);
       const fit = woman ? ['jeans', 'shorts', 'tankshorts', 'tankjeans'][Math.floor(h(5) * 4)] : ['shorts', 'jeans', 'shorts', 'shirt', 'polo', 'shirtshorts'][Math.floor(h(5) * 6)];
       const P = person(h(6), { woman, age, fit, ...(courier ? { bag: COURIER[Math.floor(h(7) * 4)], top: COURIER[Math.floor(h(7) * 4)] } : {}), ...(helmet ? { cap: SHELL[Math.floor(h(8) * 6)] } : {}), with: [...(helmet ? ['helmet'] : []), ...(courier ? ['box'] : h(9) < 0.4 ? ['backpack'] : [])], without: ['tote', 'cross', 'hat', 'phones', ...(h(9) < 0.4 ? [] : ['backpack'])] });
-      P.miara = [0.92, 1.07]; const a = this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 1, grip: 4, lean: 0, shift: h(10) }); this.pool.dress(a, P, { rower: !b.scooter }); a.b = b; b.size = P.tall; const o = OSOBY[P.osoba]; a.wlasny = !b.scooter && ROWERY.some((r) => r.id === o.id) ? o.id : null; b.wlasny = false; return a;
+      P.miara = [0.92, 1.07]; const a = this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 1, grip: 4, lean: 0, turn: 0, nod: 0, twist: 0, shift: h(10) }); this.pool.dress(a, P, { rower: !b.scooter }); a.b = b; b.size = b.kto.tall = P.tall; b.kto.dress = a; const o = OSOBY[P.osoba]; a.wlasny = !b.scooter && ROWERY.some((r) => r.id === o.id) ? o.id : null; b.wlasny = false; return a;
     });
   }
   // Pozycja, korba i przechył wprost z symulacji, więc stopy trzymają się pedałów.
-  update(dt) {
+  update(dt, at, krok) {
     const t = worldUniforms.uTime.value, moje = this.pool.miasto?.rowery, C = this.pool.cam;
     for (const a of this.list) {
-      const b = a.b, id = moje?.ma(a.wlasny) ? a.wlasny : ''; a.live = b.x < 9e5; b.wlasny = !!id; if (!a.live) { if (id) moje.schowaj(id); continue; } a.x = b.x; a.z = b.z; a.ang = b.ang; a.lean = b.lean || 0;
+      const b = a.b, id = moje?.ma(a.wlasny) ? a.wlasny : ''; a.live = b.x < 9e5; b.wlasny = !!id; if (!a.live) { if (id) moje.schowaj(id); continue; }
+      if (b.upadek) { if (id) moje.put(id, b.x, b.z, b.ang, b.roll * 0.345, b.crank, b.lean, Math.hypot(b.x - C.x, b.z - C.z, C.y - 1)); pozaSiodelkiem(a, b, b.scooter ? 'scootStop' : id ? `stop${id}` : 'rideStop', dt, t, at, krok); continue; } naSiodelku(a, dt);
+      a.x = b.x; a.z = b.z; a.ang = b.ang; a.lean = b.lean || 0;
       const stop = b.v < 0.35 ? 1 : 0; a.mix += Math.max(-dt * 2.6, Math.min(dt * 2.2, stop - a.mix));
       a.rowA = b.scooter ? rowOf('scoot', t / 3 + a.shift) : rowOf(`ride${id}`, b.crank / tau); a.rowB = rowOf(b.scooter ? 'scootStop' : id ? `stop${id}` : 'rideStop', t / 9 + a.shift); b.stand = a.mix;
       if (id) moje.put(id, b.x, b.z, b.ang, b.roll * 0.345, b.crank, b.lean || 0, Math.hypot(b.x - C.x, b.z - C.z, C.y - 1)); // właściciel jedzie na swoim rowerze

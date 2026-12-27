@@ -5,7 +5,7 @@ import { buildBus, buildSolo, buildSoloModel, loadSolo, buildTram, loadTram, bui
 import { CarFleet, carLook } from '../world/cars.js';
 import { Spaliny } from './spaliny.js';
 import { pool, glaze, contactPool, flags } from '../world/vehicle.js';
-import { Crowd } from '../people/crowd.js';
+import { Crowd, stride } from '../people/crowd.js';
 import { Idlers } from '../people/idlers.js';
 import { planSteps } from '../people/scenes.js';
 import { Crew, Riders, busCrew } from '../people/crew.js';
@@ -79,11 +79,11 @@ export class TrafficView {
     }
     this.crew.end();
     if (this.riders) {
-      this.riders.update(dt); this.cycle.count = this.scoot.count = 0;
+      this.riders.update(dt, S.walkers.fright.at, stride); this.cycle.count = this.scoot.count = 0;
       for (const r of S.bikes) {
         if (Math.hypot(r.x - px, r.z - pz) > FAR) continue; const L = r.scooter ? SCOOTER_PAINT : BIKE_PAINT;
-        if (r.brokul || r.wlasny) { this.under.put(r.x, r.z, r.ang, 1.3, 0.35); continue; } // ma własny model (scenki-krazy.js, rowery.js), zostaje tylko cień pod kołami
-        (r.scooter ? this.scoot : this.cycle).put(r.x, r.z, r.ang, r.roll / r.size, r.scooter ? r.steer : r.crank, r.id, 1, L[Math.floor(r.seed * 97) % L.length], r.lean, r.size); this.under.put(r.x, r.z, r.ang, 1.3, 0.35);
+        const w = r.upadek ? Math.sin(r.lean) * 0.45 : 0, cien = () => this.under.put(r.x - Math.sin(r.ang) * w, r.z + Math.cos(r.ang) * w, r.ang, 1.3, 0.35 + Math.abs(w)); if (r.brokul || r.wlasny) { cien(); continue; } // ma własny model (scenki-krazy.js, rowery.js), zostaje tylko cień pod kołami
+        (r.scooter ? this.scoot : this.cycle).put(r.x, r.z, r.ang, r.roll / r.size, r.scooter ? r.steer : r.crank, r.id, 1, L[Math.floor(r.seed * 97) % L.length], r.lean, r.size); if (r.up) { const m = r.scooter ? this.scoot : this.cycle; m.instanceMatrix.array[(m.count - 1) * 16 + 13] = r.up * r.size; } cien();
       }
       this.cycle.flush(); this.scoot.flush();
     }
