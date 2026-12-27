@@ -1,5 +1,6 @@
 // Poziom ulicy: krawężniki z obniżeniami, pasy dotykowe, włazy i kratki, znaki, tablice z nazwami ulic, wejścia do przejść podziemnych.
 // Miejsca przejść, schodów, sygnalizacji i wypożyczalni pochodzą z OSM; reszta jest wymyślona, ale powtarzalna.
+import { sciezka } from './sciezka.js';
 import { PROP, ENTRANCE_WIDTH } from './props.js';
 import { distToSegment, inPolygon, signedArea, bounds } from '../geo/polygon.js';
 import { boxGrid, pointGrid } from '../geo/grid.js';
@@ -301,6 +302,8 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     if (!inBox(x, z, 4) || rails(x, z, 2) || carriage(x, z, 0.3) || !carriage(x, z, 0.95) || blocked(x, z, 0.9) || old(x, z, 0.9) || trees(x, z, 0.6) || solid.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + 1.05) || pathGrid.at(x, z).some((s) => away(s, x, z) < Math.min(s.h, 0.9)) || gateGrid.at(x, z).some((q) => Math.hypot(q.x - x, q.z - z) < q.half + 0.5)) continue;
     put(PROP.BOLLARD, x, z, Math.atan2(g.u[1], g.u[0]), 0.14, 0.1); avenue++;
   }
+  // ---------- 10a2. prążkowana ścieżka dla niewidomych środkiem wschodniego chodnika ----------
+  let guided = 0; for (const [x, z, a, len] of sciezka((x, z) => inBox(x, z, 2) && !carriage(x, z, 0.8) && !blocked(x, z, 0.5) && !soil(x, z, 0.35) && !rails(x, z, 1.8))) { const t = tile(x, z); if (t) { (t.guide ??= []).push(cm(x), cm(z), mrad(a), Math.ceil(len * 100)); guided++; } }
   // ---------- 10b. ten sam odcinek w głębi: duży chodnik przy Domach Centrum i plac od strony metra ----------
   // Grupy stoją poza pasami, którymi chodzą piesi (`clear` pilnuje ścieżek, przejść, wejść, trawników i torów). Osie: u na południe wzdłuż ulicy, w na wschód (jak w domy-centrum.js).
   const AX = [0.34202, 0.93969], uw = (u, w) => [AX[0] * u + AX[1] * w, AX[1] * u - AX[0] * w], south = Math.atan2(AX[1], AX[0]), deep = { groups: 0, items: 0 };
@@ -371,5 +374,5 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     }
   }
   for (const [k, x, z, a, L] of props) tile(x, z)?.props.push(k, cm(x), cm(z), mrad(a), cm(L));
-  return { streets, report: { kerbs: Math.round(length), corners, tapers, joined, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, parkLit, avenue, deep, more, island, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
+  return { streets, report: { kerbs: Math.round(length), corners, tapers, joined, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, guided, covers, signs, plates: posts.length - signs, parkLit, avenue, deep, more, island, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
 }

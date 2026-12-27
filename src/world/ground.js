@@ -1,3 +1,5 @@
+import { naMarszalkowskiej, SZER } from '../data/sciezka.js';
+import { buildZebra } from './zebra-sciezki.js';
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { MeshBuilder, ribbon, plate, polygon } from './geometry.js';
@@ -73,7 +75,8 @@ export function buildGround(tile) {
   const cov = tile.covers ?? [], tact = tile.tact ?? [], fills = tile.fills ?? [];
   const painted = (x, z) => [[tile.zebra, 3, 3.2], [tile.arrows ?? [], 4, 3.2], [tile.stops ?? [], 4, 2.6]].some(([l, n, d]) => { for (let i = 0; i < l.length; i += n) if (Math.hypot(l[i] / 100 - x, l[i + 1] / 100 - z) < d) return true; return false; });
   for (let i = 0; i < cov.length; i += 4) flat('iron', cov[i + 1] / 100, cov[i + 2] / 100, cov[i + 3] / 1000, ...COVER_SIZE[cov[i]], cov[i], C.curb, painted(cov[i + 1] / 100, cov[i + 2] / 100) ? 0 : 1);
-  for (let i = 0; i < tact.length; i += 4) flat('iron', tact[i] / 100, tact[i + 1] / 100, tact[i + 2] / 1000, tact[i + 3] / 100, 0.8, 4, C.curb);
+  for (let i = 0; i < tact.length; i += 4) flat('iron', tact[i] / 100, tact[i + 1] / 100, tact[i + 2] / 1000, tact[i + 3] / 100, 0.8, 4, C.curb, naMarszalkowskiej(tact[i] / 100, tact[i + 1] / 100) ? 1 : 0);
+  const guide = tile.guide ?? []; for (let i = 0; i < guide.length; i += 4) flat('iron', guide[i] / 100, guide[i + 1] / 100, guide[i + 2] / 1000, guide[i + 3] / 100, SZER, 9, C.curb); const zeb = buildZebra(guide);
   for (let i = 0; i < fills.length; i += 6) corner(L.road, fills.slice(i, i + 6).map((v) => v / 100));
   const kerbs = buildKerbs(tile.kerbs ?? [], L.gutter, tile.slabs);
   for (const b of tile.buildings) if (b.y0 < 200) cover.push(b.r.map(unpack));
@@ -90,6 +93,7 @@ export function buildGround(tile) {
   if (kerbs) out.push(kerbs);
   const shade = contactShadow(tile);
   if (shade) out.push(shade);
+  if (zeb) out.push(zeb);
   return out;
 }
 

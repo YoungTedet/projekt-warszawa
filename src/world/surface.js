@@ -246,7 +246,12 @@ const PATTERN = {
   iron: `
     float w = max(gpw, 1e-4), near = fade(14.); vec2 q = rd.xy; vec3 iron = vec3(0.135, 0.125, 0.118) * (0.8 + 0.5 * nVal(gp * 9.));
     #define LN(d, h) (1. - smoothstep(h, h + w, abs(d)))
-    if (rd.z < 0.5) { // kratka ściekowa w żeliwnej ramie
+    if (rd.z > 8.5) { // ścieżka prowadząca: płyty 30 cm z ośmioma podłużnymi prążkami na 60 cm
+      float r = abs(fract(q.y / 0.075) - 0.5) * 2., up = 1. - smoothstep(0.52, 0.52 + w * 27. + 0.12, r), jo = (0.5 - abs(fract(q.x / 0.30) - 0.5)) * 0.30;
+      diffuseColor.rgb = vec3(0.335, 0.318, 0.292) * (0.86 + 0.24 * nHash(floor(vec2(q.x / 0.30, 0.)) + floor(gp * 0.6))) * (0.82 + 0.34 * nFbm(gp * 1.3));
+      diffuseColor.rgb *= mix(0.90, mix(0.66, 1.10, up), fade(13.)); diffuseColor.rgb *= 1. - 0.35 * (1. - smoothstep(0.003, 0.003 + w, jo)) * fade(4.);
+    }
+    else if (rd.z < 0.5) { // kratka ściekowa w żeliwnej ramie
       vec2 e = vec2(0.25, 0.17) - abs(q); float bars = smoothstep(0.30, 0.30 + w * 24., abs(fract(q.x * 20.) - 0.5) * 2.); float mid = LN(q.y, 0.014);
       diffuseColor.rgb = iron * mix(1.25, mix(mix(0.10, 1.35, bars), 1.35, mid), step(0.035, min(e.x, e.y)) * mix(0.6, 1., near));
     } else if (rd.z < 1.5) {
@@ -264,7 +269,7 @@ const PATTERN = {
     else if (rd.z > 4.5) { vec2 e = vec2(0.475, 0.31) - abs(q), g = fract(q * 13.) - 0.5; float rib = smoothstep(0.32, 0.2, max(abs(g.x), abs(g.y))); diffuseColor.rgb = iron * mix(1.9, 0.9 + 0.6 * rib * near, step(0.03, min(e.x, e.y))) * (1. - 0.6 * LN(q.x, 0.006) * near); } // skrzynka napędu zwrotnicy
     else { // żółte płyty ostrzegawcze 40 × 40 cm z wypustkami
       vec2 t = q / 0.40, f = (fract(q / 0.0667) - 0.5) * 2.; float d = length(f), dome = 1. - smoothstep(0.62, 0.72, d), lit = dot(f, vec2(-0.5, -0.62)); vec2 c = floor(t + 0.001), jo = (0.5 - abs(fract(t) - 0.5)) * 0.40;
-      diffuseColor.rgb = vec3(0.60, 0.335, 0.045) * (0.88 + 0.24 * nHash(c + floor(gp * 0.1))) * (0.80 + 0.35 * nFbm(gp * 1.1));
+      diffuseColor.rgb = mix(vec3(0.60, 0.335, 0.045), vec3(0.40, 0.355, 0.285), rd.w) * (0.88 + 0.24 * nHash(c + floor(gp * 0.1))) * (0.80 + 0.35 * nFbm(gp * 1.1));
       diffuseColor.rgb *= mix(1., mix(0.86, 1.06 + 0.42 * lit, dome), fade(17.)); diffuseColor.rgb *= 1. - 0.45 * (1. - smoothstep(0.003, 0.003 + w, min(jo.x, jo.y))) * fade(4.);
     }`,
   // Farba: starta do asfaltu płatami i w drobne ubytki, przybrudzona. Z daleka zostaje średnia barwa.
