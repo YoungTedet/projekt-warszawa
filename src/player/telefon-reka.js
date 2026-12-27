@@ -9,11 +9,11 @@ const rot = (d, k) => [0, 1, 2].map((c) => [d[k * 12 + c], d[k * 12 + 4 + c], d[
 const m3 = (A, B, k) => { const X = norm(v3(A[0], B[0], k)), y = v3(A[1], B[1], k), Y = norm(sub(y, mul(X, dot(X, y)))); return [X, Y, cross(X, Y)]; };
 const dlon = (f, n) => { f = norm(f); const Y = mul(f, -1), X = norm(cross(Y, mul(n, -1))); return [X, Y, cross(X, Y)]; }; // macierz prawej dłoni: dokąd palce i dokąd wnętrze
 // Telefon względem kości dłoni w pozycji wyjściowej. Dłoń z siatki jest odchylona od osi kości (zmierzone na wierzchołkach S01 i A11): palce o 25° do ciała, szerokość o 20° do środka, więc obudowa leży na palcach, a nie w poprzek.
-export const W_DLONI = (() => { const Y = norm([0, Math.cos(0.44), Math.sin(0.44)]), x = [Math.cos(0.35), 0, -Math.sin(0.35)], X = norm(sub(x, mul(Y, dot(x, Y)))), Z = cross(X, Y); return { M: [X, Y, Z], p: sub([0.016, 0.772, 0.139], mul(Z, 0.031)) }; })();
+export const W_DLONI = { M: [[0.6616, 0.7421, 0.1079], [-0.6812, 0.5345, 0.5003], [0.3136, -0.4045, 0.8591]], p: [0.0142, 0.7934, 0.1137] }; // telefon leży w dłoni na ukos (46° od osi palców), więc palce obejmują jedną krawędź, a kciuk drugą; dobrane na zdjęciach z czterech stron
 const mm = (A, B) => B.map((c) => app(A, c)), T3 = (M) => [0, 1, 2].map((i) => [M[0][i], M[1][i], M[2][i]]);
 // Położenia nadgarstka w pozycji wyjściowej (przód, góra, prawo) i ustawienie dłoni.
 const KIESZEN = { p: [0.04, 0.93, 0.205], M: dlon([0.42, -1, -0.1], [0, 0.05, -1]), pole: [-1, -0.1, 0.75] }, OKO = { p: [0.31, 1.17, 0.08], gora: [0.42, 0.78, -0.2], pole: [-0.35, -1, 0.45] }, LUK = [0.27, 0.98, 0.29];
-export const WYJMIJ = 0.9, SCHOWAJ = 0.65, CHWYT = 0.4, CHWYT_TEL = 0.38; // s; w tej części ruchu dłoń jest w kieszeni i łapie telefon; jak mocno zgięte są palce na obudowie
+export const WYJMIJ = 0.9, SCHOWAJ = 0.65, CHWYT = 0.4, CHWYT_TEL = [0.3, 0.42, 0.47, 0.55, 0.62, 0.1]; // s; w tej części ruchu dłoń jest w kieszeni i łapie telefon; zgięcie palców na obudowie od kciuka do małego, na końcu rozstawienie
 
 export class TelefonReka {
   constructor() { this.t = 0; this.czas = 0; this.buf = new Float32Array(ROW * 4); this.siatka = null; }

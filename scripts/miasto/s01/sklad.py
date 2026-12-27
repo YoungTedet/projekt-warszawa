@@ -1,4 +1,5 @@
 from zloz import *
+from detal import *
 import time; t0=time.time()
 from scipy.ndimage import gaussian_filter as roz
 def barwa(im,cel,kontrast,szew=.45):
@@ -30,18 +31,28 @@ tw=O['pos'][:,1]>1.46; tw&=SK; t=cKDTree(O['pos'][tw]*[.6,1,1]); dd,ii=t.query(g
 GL=(g,im)
 G0=g; m=abs(g['P'][:,1]-1.612)<.03; print('szerokość głowy',g['P'][m][:,2].min().round(3),g['P'][m][:,2].max().round(3),'nos',g['P'][np.argmax(g['P'][:,0])].round(3))
 # dłonie: pełna siatka MakeHuman, raz zagęszczona i wygładzona
-h=stara_czesc('dlonie',SK&(O['bone'][:,0]>=6)&(O['bone'][:,0]<=9)&(O['pos'][:,1]<1.08),stary_obraz(432)); h.update(zagesc(h,2)); czesci[-1]=('dlonie',h); h['K']=h['K'].copy(); h['K'][:,:3]=(np.sqrt(np.clip(np.array([.93,.93,1.02]),0,1))*255).round(); print('dłonie',len(h['T']))
+h=stara_czesc('dlonie',SK&(O['bone'][:,0]>=6)&(O['bone'][:,0]<=9)&(O['pos'][:,1]<1.08),stary_obraz(432)); h.update(zagesc(h,2)); kody_palcow(h); czesci[-1]=('dlonie',h); h['K']=h['K'].copy(); h['K'][:,:3]=(np.sqrt(np.clip(np.array([.93,.93,1.02]),0,1))*255).round(); print('dłonie',len(h['T']))
 # koszulka
 k=stara_czesc('koszulka',OW==433,stary_obraz(433))
 k0=tnij(k,.185-abs(k['P'][:,2])); z=st01(.09,.18,abs(k0['P'][:,2])); k0['P'][:,0]-=.012*z; k0['P'][:,1]-=.012*z; k0['P'][:,2]*=1-.05*z; a_=st01(1.40,1.47,k0['P'][:,1]); k0['P'][:,0]+=.016*st01(1.34,1.45,k0['P'][:,1]); k0['P'][:,2]*=1-.16*a_; k0['P'][:,0]-=(k0['P'][:,0]-.03)*.10*a_; k0=zagesc(k0,1); czesci[-1]=('koszulka',k0); print('koszulka',len(k0['T']))
-g,im=GL; g=kolnierz_skory(g,k0); w_=st01(1.555,1.50,g['P'][:,1])[:,None]; g['N']=norm(g['N']*(1-w_)+norm(gladko(g,g['N'],14))*w_); dodaj('glowa',g,im,2)
+g,im=GL; g=kolnierz_skory(g,k0); w_=st01(1.555,1.50,g['P'][:,1])[:,None]; g['N']=norm(g['N']*(1-w_)+norm(gladko(g,g['N'],14))*w_); 
+# trzy pola zamiast ćwiartek: twarz i usta dostają cały obraz 512 px, tułowia na nim nie ma
+im=np.clip(im,0,255); PO=[[.014,.735,.278,.255],[.243,.712,.232,.285],[.418,.725,.575,.265]]; kw=wyspy(g); uy=[g['P'][g['T'][kw==k]][:,:,0].max() for k in range(kw.max()+1)]
+nr_=np.zeros(len(g['T']),int)
+for k in range(kw.max()+1):
+    u_=g['U'][g['T'][kw==k]].reshape(-1,2); a_,b_=u_.min(0),u_.max(0); nr_[kw==k]=int(np.argmin([max(0,r[0]-a_[0])+max(0,r[1]-a_[1])+max(0,b_[0]-r[0]-r[2])+max(0,b_[1]-r[1]-r[3]) for r in PO]))
+u_=g['U']; pier=(u_[:,0]>.25)&(u_[:,0]<.41)&(u_[:,1]>.835); USTA=float(np.median(g['P'][pier&(g['P'][:,0]>np.percentile(g['P'][pier][:,0],70))][:,1])); print('środek ust',round(USTA,4)); g.setdefault('S',np.zeros((len(g['P']),4),np.int8))
+for i,r in enumerate(PO):
+    q=zbij({**g,'T':g['T'][nr_==i]}); q['U']=(q['U']-r[:2])/r[2:]; w=im[round(r[1]*1024):round((r[1]+r[3])*1024),round(r[0]*1024):round((r[0]+r[2])*1024)]; w=np.asarray(Image.fromarray(w.astype(np.uint8),'RGBA').resize((512,512),Image.LANCZOS)).astype(np.float32).copy(); X=mapa(q['U'],np.c_[q['P'],q['N']],q['T']); w[...,:3]=skora(w[...,:3],X[...,:3],X[...,3:],USTA,1. if i<2 else .55); n_=len(q['P']); print('  skóra',i,len(q['T']),q['U'].min(0).round(3),q['U'].max(0).round(3))
+    q['K']=np.tile(np.array([255,255,255,0],np.uint8),(n_,1)); obr.append((f'glowa{i}',np.clip(w,0,255).astype(np.uint8))); nr=430+len(obr)-1; q['M']=np.tile(np.array([nr&255,(nr>>8)<<1,0,2],np.uint8),(n_,1)); czesci.append(('glowa',q))
+
 # włosy: ciemny brąz
 W=wez('wlosy',[0]); W['U'][:,1]-=0; f=W['U'][W['T']][:,:,1].mean(1); print('włosy v',W['U'].min(0).round(2),W['U'].max(0).round(2))
 for a in (-1,1):
     pass
 W['U'][:,1]=W['U'][:,1]-np.floor(W['U'][:,1].min()) if W['U'][:,1].min()<0 else W['U'][:,1]
 im=png('wlosy-0-Image_0'); l=im[...,:3].mean(2,keepdims=True)/255; pusty=im[...,3:]<8; sred=l[~pusty[...,0]].mean(); im[...,:3]=np.where(pusty,sred,l)**1.15*np.array([72,58,49])*1.95
-im=strzep(im); ctr=[O['pos'][OW==435][:,0].mean(),1.772,0]; pl=lambda P,b:(P-[b[0],b[1],0])*1.02+[ctr[0]+.004,1.765,0]; bz=(W['P'][:,0].mean(),W['P'][:,1].max()); W['P']=pl(W['P'],bz)
+im=pasma(im); ctr=[O['pos'][OW==435][:,0].mean(),1.772,0]; pl=lambda P,b:(P-[b[0],b[1],0])*1.02+[ctr[0]+.004,1.765,0]; bz=(W['P'][:,0].mean(),W['P'][:,1].max()); W['P']=pl(W['P'],bz)
 R=np.zeros((len(W['P']),16)); R[:,3]=1; ustaw(W,R)
 # światło w głębi loków: im bliżej czaszki, tym ciemniej
 cz=np.array([.075,1.625,0]); r=np.linalg.norm((W['P']-cz)/[1.05,1.05,.95],axis=1); W['N']=norm(W['N']*.35+norm(W['P']-cz)*.65); cien=.45+.55*st01(.085,.15,r)
@@ -54,13 +65,14 @@ if fl.any():
         if q in W: W[q]=W[q][u[:,0]]
     W['U']=W['U']-u[:,1:]; C=C[u[:,0]]; W['T']=i.reshape(-1,3)
 dodaj('wlosy',W,im,3,alfa=1,kolw=C,pola=[[.39,.02,.56,.44],[.02,.36,.38,.62],[.48,.54,.46,.41]])
-cp=wez('wlosy',[1]); cp['P']=pl(cp['P'],bz); R=np.zeros((len(cp['P']),16)); R[:,3]=1; ustaw(cp,R); ic=png('wlosy-1-Image_3'); ic[...,:3]=ic[...,:3].mean(2,keepdims=True)/255*np.array([60,49,42])*1.4; dodaj('czepek',cp,ic,3,alfa=1)
+cp=wez('wlosy',[1]); cp['P']=pl(cp['P'],bz); R=np.zeros((len(cp['P']),16)); R[:,3]=1; ustaw(cp,R); ic=png('wlosy-1-Image_3'); ic[...,:3]=ic[...,:3].mean(2,keepdims=True)/255*np.array([60,49,42])*1.4; dodaj('czepek',cp,ic,3,alfa=1,cwiartki=False)
 # kurtka: opuszczone rękawy, rozpięty przód
 K=wez('kurtka',[0,1,2,3]); sk=.62/(7.106-4.137); K['P']=(K['P']-[0,7.106,0])*sk+[.03,1.535,0]; P=K['P']; z=abs(P[:,2]); s=np.sign(P[:,2]); a=.55*st01(.13,.27,z); y=P[:,1]-1.415; zz=z-.172; P[:,1]=1.415+y*np.cos(a)-zz*np.sin(a); P[:,2]=s*(.172+y*np.sin(a)+zz*np.cos(a)); n=K['N']; ny,nz=n[:,1].copy(),n[:,2]*s; n[:,1]=ny*np.cos(a)-nz*np.sin(a); n[:,2]=s*(ny*np.sin(a)+nz*np.cos(a))
 z=abs(P[:,2]); lz=-(P[:,1]-1.415)*np.cos(.42)+(z-.172)*np.sin(.42); wz_=(P[:,1]-1.415)*np.sin(.42)+(z-.172)*np.cos(.42); r_=st01(.15,.24,z)*st01(.02,.12,lz)
 os_x=np.interp(lz,[.1,.2,.3,.4,.5],[.012,-.003,-.004,.028,.054]); cel=np.interp(lz,[.1,.2,.3,.4,.5],[.014,.004,-.003,-.003,.002]); dx=(cel-os_x)*r_; dw=np.interp(lz,[.1,.2,.3,.4,.5],[.012,.03,.045,.052,.06])*r_; dl=.075*st01(.15,.5,lz)*r_
 P[:,0]+=dx+.018*(1-r_); P[:,1]+=dw*np.sin(.42)-dl*np.cos(.42); P[:,2]+=s*(dw*np.cos(.42)+dl*np.sin(.42)); P[:,2]*=1+.10*(1-r_); P[:,0]-=.045*(1-r_)*st01(1.22,1.0,P[:,1])*st01(.03,-.06,P[:,0])
 P[:,0]+=.026*(1-r_)*st01(1.30,1.41,P[:,1])*st01(-.01,.04,P[:,0]); szer=lambda y:.034+.05*st01(1.45,.92,y); przod=P[:,0]>.03; f=np.where(przod,abs(P[:,2])-szer(P[:,1]),1.); n0=len(K['T']); K=tnij(K,f); print('kurtka',n0,'→',len(K['T']))
+kw_=wyspy({**K,'U':np.zeros((len(K['P']),2))}); lz_=np.bincount(kw_); od_=(lz_[kw_]<30)&(K['P'][K['T']][:,:,0].min(1)>.10); K=zbij({**K,'T':K['T'][~od_]}); print('odpryski kurtki',int(od_.sum())) # skrawki kołnierza po rozcięciu przodu
 wagi(K,OW==439,ile=6); im=relief(png('kurtka-3-Image_0'),png('kurtka-3-Image_2'),.5); im=barwa(im,[139,127,115],.62,.3); jas=np.zeros(im.shape[:2],bool); jas[:104,270:530]=True; im[jas,:3]=[98,80,62]; # metalowe guziki: ciemna miedź
 dodaj('kurtka',K,im,0)
 # dżinsy: naszywki i metka zamalowane, nogawki bliżej stóp
@@ -91,19 +103,17 @@ for n,c in czesci:
 ks=cz('koszulka')
 for n,c in czesci:
     if n=='jeansy': pod(c,ku,.006,maska=(c['P'][:,1]>.90)*(c['P'][:,0]<.06))
-# pasek z klamrą z dawnego gracza, 4 mm na dżinsach, pod kurtką
-pm=(OW==0)&(rodz==0)&(O['pos'][:,1]>.95)&(O['pos'][:,1]<1.01)&(abs(O['pos'][:,2])<.2); pa=stare(pm); P=pa['P']; je=cz('jeansy'); JP=np.r_[je['P'],je['P'][je['T']].mean(1)]; gora=je['P'][:,1].max(); print('pasek',len(P),P.min(0).round(3),P.max(0).round(3),'góra dżinsów',gora.round(3))
-P[:,1]+=gora-.012-P[:,1].max(); JP=JP[abs(JP[:,1]-P[:,1].mean())<.02]; o_=np.array([JP[:,0].min()+JP[:,0].max(),JP[:,2].min()+JP[:,2].max()])/2; o0=np.array([P[:,0].min()+P[:,0].max(),P[:,2].min()+P[:,2].max()])/2; bg=lambda Q,o:(np.hypot(Q[:,0]-o[0],Q[:,2]-o[1]),np.arctan2(Q[:,2]-o[1],Q[:,0]-o[0])); rj,kj=bg(JP,o_); rp,kp=bg(P,o0); blis=lambda K_,R_,a,q,d=.12:np.array([np.percentile(R_[abs(np.angle(np.exp(1j*(K_-x))))<d],q) for x in a]); wn=blis(kp,rp,kp,5); r_=blis(kj,rj,kp,97); r_=np.array([r_[abs(np.angle(np.exp(1j*(kp-x))))<.15].mean() for x in kp])+.003+np.clip(rp-wn,0,.012); P[:,0]=o_[0]+r_*np.cos(kp); P[:,2]=o_[1]+r_*np.sin(kp); GJ=np.zeros((len(je['P']),16)); jj=[c for n,c in czesci if n=='jeansy']; BB=np.concatenate([c['B'] for c in jj]); WW=np.concatenate([c['W'] for c in jj]); [np.add.at(GJ,(np.arange(len(GJ)),BB[:,j]),WW[:,j]) for j in range(4)]; _,ii=cKDTree(je['P']).query(P,k=6); ustaw(pa,GJ[ii].mean(1)); normalne(pa); pod(pa,ku,.014,maska=(P[:,0]<.085),zasieg=.05,ile=5); pa['K']=pa['K'].copy(); skor=(pa['K'][:,:3].max(1).astype(int)-pa['K'][:,:3].min(1)>40); pa['K'][skor,:3]=(pa['K'][skor,:3]*[.74,.78,.86]).astype(np.uint8); czesci.append(('pasek',pa))
-# słuchawki: kabel leży na ubraniu, 3–4 mm nad powierzchnią
-sl=stare(rodz==5); P=sl['P']; cia=[(n,c) for n,c in czesci if n in('koszulka','kurtka','jeansy','glowa','pasek')]
-Q=np.concatenate([(c['P'][c['T']]@np.ones(1) if 0 else np.r_[c['P'],c['P'][c['T']].mean(1),(c['P'][c['T'][:,0]]+c['P'][c['T'][:,1]])/2]) for n,c in cia]); GG=[]
-for n,c in cia: g_=np.zeros((len(c['P']),16)); [np.add.at(g_,(np.arange(len(g_)),c['B'][:,j]),c['W'][:,j]) for j in range(4)]; GG.append(np.r_[g_,g_[c['T']].mean(1),(g_[c['T'][:,0]]+g_[c['T'][:,1]])/2])
-GG=np.concatenate(GG); pr=Q[:,0]>-.02; Q,GG=Q[pr],GG[pr]; t2=cKDTree(Q[:,1:]); os3=cKDTree(P[:,1:]); os_x=np.array([P[i,0].mean() for i in os3.query_ball_point(P[:,1:],.012)]); sx=np.array([Q[i,0].max() if len(i) else np.nan for i in t2.query_ball_point(P[:,1:],.012)]); dol=P[:,1]<1.50; print('kabel',len(P),'bez podłoża',int((np.isnan(sx)&dol).sum()),'średni odstęp przed',np.nanmean((os_x-sx)[dol]).round(3))
-sx=np.where(np.isnan(sx),os_x,sx); sas=os3.query_ball_point(P[:,1:],.022); pow_=sx.copy(); 
-for _ in range(25): sx=np.maximum(np.array([sx[i].mean() for i in sas]),pow_-.0015)
-gl=np.concatenate([c['P'] for n,c in czesci if n=='glowa']); w_=st01(1.535,1.47,P[:,1]); P[:,0]+=w_*(sx+.004-os_x); _,ii=cKDTree(Q).query(P,k=4); R0=GG[ii].mean(1); gl_=np.zeros(16); gl_[3]=1; ustaw(sl,R0*w_[:,None]+gl_*(1-w_[:,None])); 
-for s in (1,-1):
-    b=P[:,2]*s>.02; g_=b&(P[:,1]>P[b][:,1].max()-.02); u_=gl[(gl[:,2]*s>0)&(abs(gl[:,1]-1.612)<.022)&(gl[:,0]>-.03)&(gl[:,0]<.045)]; ucho=u_[np.argsort(-u_[:,2]*s)[:12]].mean(0)-[-.006,.004,s*.006]; prz=ucho-P[g_].mean(0); print('słuchawka',s,P[g_].mean(0).round(3),'ucho',ucho.round(3)); P[b]+=prz*st01(1.49,1.585,P[b][:,1])[:,None]
-sl['K']=sl['K'].copy(); sl['K'][:,:3]=236; czesci.append(('sluchawki',sl))
+# koszulka kończy się pod paskiem
+gora=cz('jeansy')['P'][:,1].max(); czesci[:]=[(n,tnij(c,c['P'][:,1]-(gora-.030)) if n=='koszulka' else c) for n,c in czesci]; ks=cz('koszulka')
+# pasek z klamrą i kabel słuchawek
+pa=pas(czesci,gora-.012-.017); print('pasek pod kurtkę',pod(pa,ku,.007,zasieg=.03,ile=3).round(3)); czesci.append(('pasek',pa)); print('pasek',len(pa['T']),'góra dżinsów',gora.round(3))
+gl=np.concatenate([c['P'] for n,c in czesci if n=='glowa']); ucho={}
+for s_ in (1,-1): u_=gl[(gl[:,2]*s_>0)&(abs(gl[:,1]-1.612)<.022)&(gl[:,0]>-.03)&(gl[:,0]<.045)]; ucho[s_]=u_[np.argsort(-u_[:,2]*s_)[:12]].mean(0)-[-.006,.004,s_*.004]
+sl=kabel(czesci,ucho); czesci.append(('sluchawki',sl)); print('słuchawki',len(sl['T']))
+# skóra szyi pod kołnierzykiem koszulki: 6 mm głębiej i z tymi samymi kośćmi, więc przy pochyleniu nie przebija
+Qs,Gs=punkty(czesci,('koszulka',)); ts=cKDTree(Qs)
+for n,c in czesci:
+    if n!='glowa' or c['P'][:,1].min()>1.48: continue
+    w=st01(1.484,1.470,c['P'][:,1]); g_=np.zeros((len(w),16)); [np.add.at(g_,(np.arange(len(w)),c['B'][:,j]),c['W'][:,j]) for j in range(4)]; ustaw(c,g_*(1-w[:,None])+Gs[ts.query(c['P'],k=5)[1]].mean(1)*w[:,None]); print('szyja pod koszulkę',pod(c,ks,.007,maska=(c['P'][:,1]<1.474),zasieg=.03).round(3))
 # zapis
 np.savez('zlozony.npz',**{f'{i}_{k}':c[k] for i,(n,c) in enumerate(czesci) for k in (*POLA,'T')},nazwy=[n for n,c in czesci]); np.save('obrazy.npy',np.array([a for n,a in obr])); json.dump([n for n,a in obr],open('obrazy.json','w')); print('warstw',len(obr),'trójkątów',sum(len(c['T']) for n,c in czesci),round(time.time()-t0,1),'s')
