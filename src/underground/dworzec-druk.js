@@ -1,12 +1,13 @@
 // Napisy na peronach i w galerii dworca: jeden atlas rysowany kodem. Układ i barwy tablic ze zdjęć (docs/referencje-dworzec-perony.md), pociągi i godziny zmyślone.
 import * as THREE from 'three';
+import { FRAKCJE } from './dworzec-kosz.js';
 
 const W = 2048, H = 1024, NAVY = '#141f86', DEEP = '#101a5c';
 const row = (i, h = 96) => [0, i * 100, 1020, h];
 export const CELL = {
   peron: (n) => [1026, (n - 1) * 100, 1020, 96], track: (tor) => row(tor - 1, 96),
   hala: [1026, 400, 1020, 96], perony: [1026, 500, 1020, 96], nazwa: [1026, 600, 1020, 96], na: (n) => [((n - 1) % 4) * 256, 804, 252, 96],
-  zegar: [1026, 860, 150, 150], wyjscie: [1180, 860, 300, 100],
+  zegar: [1026, 860, 150, 150], wyjscie: [1180, 860, 300, 100], kosz: (i) => [i * 128, 902, 124, 120],
 };
 const PERON = { 1: 2, 2: 3, 3: 2, 4: 3, 5: 1, 6: 4, 7: 1, 8: 4 };
 
@@ -22,6 +23,7 @@ function atlas() {
   { const [x, y] = CELL.perony; text('perony', x + 60, y + 34, 40); text('platforms', x + 60, y + 74, 30, { it: true, w: 500 }); text('1–4', x + 300, y + 50, 84); text('↓', x + 930, y + 50, 72); }
   { const [x, y, w, h] = CELL.nazwa; g.fillStyle = DEEP; g.fillRect(x, y, w, h); text('WARSZAWA CENTRALNA', x + w / 2, y + 52, 70, { al: 'center' }); }
   { const [x, y, w, h] = CELL.wyjscie; g.fillStyle = '#118a4a'; g.fillRect(x, y, w, h); text('wyjście ↑', x + w / 2, y + 52, 50, { al: 'center' }); }
+  FRAKCJE.forEach(([, tlo, c, a, b], i) => { const [x, y, w, h] = CELL.kosz(i); g.fillStyle = tlo; g.fillRect(x, y, w, h); text(a, x + w / 2, y + 46, 27, { al: 'center', c }); text(b, x + w / 2, y + 76, 21, { al: 'center', c, w: 500 }); });
   { const [x, y, w] = CELL.zegar, c = w / 2; g.fillStyle = '#d9dbd8'; g.fillRect(x, y, w, w); g.translate(x + c, y + c); g.strokeStyle = g.fillStyle = '#16181a'; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillRect(-3, -66, 6, 14); } for (const [a, l, q] of [[4.2, 40, 9], [1.0, 58, 6]]) { g.save(); g.rotate(a); g.fillRect(-q / 2, -l, q, l + 8); g.restore(); } g.setTransform(1, 0, 0, 1, 0, 0); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }

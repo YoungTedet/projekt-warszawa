@@ -11,6 +11,7 @@ import { PLAKATY, SZEROKIE, EKRANY, DOL, hang } from '../data/grafiki.js';
 import { underground, AREA } from './plan.js';
 import { Y, ISLANDS, COLUMNS, LIFTS, BINS, ATM, liftBox, strip, PERON, PERON2, PILLARS } from './przejscie.js';
 import { PARAPET } from './levels.js';
+import { bankomat, kosz, toalety } from './przejscie-drobne.js';
 
 const C = { floor: 0x88847b, edge: 0x3b3a38, clad: 0x8a7f70, stair: 0x8f8b83, rough: 0x878379, nose: 0x5f5c56, plaster: 0xaeaca6, steel: 0xa3a8ab, black: 0x17181a, slate: 0x23272a, curb: 0x8d8b86, light: 0xa39a87, dark: 0x55524d, lamp: 0xfff6e6, marble: 0xcdbb9e, brown: 0x5a3a2c, wine: 0x5e1624, slats: 0xb4b5b1, band: 0x4a4742, sand: 0xb3a68f, cobble: 0x9a958b }; // barwy z filmów z 2025 i 2026 r. (docs/referencje-podziemia.md)
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -142,14 +143,13 @@ function build() {
     } else round([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x + i * s.s, y + j * s.s]), (a, b, n) => { put(m, a, b, n, Y, TOP, C.clad, K.granite); put(m, a, b, n, Y, Y + 0.12, C.edge, 0, 0, 0.012); });
   }
   for (const l of LIFTS) { const z = zone(l.c[1]), dl = Math.hypot(...l.d); round(liftBox(l), (a, b, n) => { put(M[z], a, b, n, Y, TOP, C.steel, K.steel); if ((n[0] * l.d[0] + n[1] * l.d[1]) / dl > 0.8) { print(T[z], lerp(a, b, 0.17), lerp(a, b, 0.83), n, Y, Y + 2.1, CELL.lift, 0.12, 0.02); ledge(M[z], lerp(a, b, 0.88), lerp(a, b, 0.95), n, 0.03, Y + 0.95, Y + 1.25, C.black); } }); }
-  { const m = M[2], [x, z] = ATM, e = 0.42, f = 0.36, a = [x - f, z - e], b = [x - f, z + e], c = [x + f, z + e], d = [x + f, z - e], q = Y + 1.9; put(m, a, b, [-1, 0], Y, q, 0xe5b317); put(m, d, a, [0, -1], Y, q, 0x26292d); put(m, c, b, [0, 1], Y, q, 0x26292d); flatQ(m, a, b, c, d, q, 0x26292d, 1); print(T[2], a, b, [-1, 0], Y + 0.02, q - 0.02, CELL.machine, 0.8, 0.01); }
-  for (const [x, y] of BINS) { const m = M[zone(y)], [u, v] = ST(x, y); m.cyl(u, v, 0.2, Y, Y + 0.85, 0x4b5055, K.steel, 0, 14, true); m.cyl(u, v, 0.215, Y + 0.72, Y + 0.8, C.steel, K.steel, 0, 14); }
+  bankomat(M[2], T[2]);
+  for (const [x, y] of BINS) { const [u, v] = ST(x, y); kosz(M[zone(y)], u, v, Y); }
   for (const [i, back, c, d, W = 4.2] of BOARDS) { // tablica podwieszona pod sufitem, czytana przez idącego w stronę d
     const z = zone(c[1]), L = Math.hypot(...d), n = [-d[0] / L, -d[1] / L], s = [n[1], -n[0]], top = z ? TOP : -0.85, A = [c[0] - (s[0] * W) / 2, c[1] - (s[1] * W) / 2], B = [c[0] + (s[0] * W) / 2, c[1] + (s[1] * W) / 2], y0 = top - 0.52, y1 = top - 0.17;
     ledge(M[z], A, B, [-n[0], -n[1]], 0.09, y0, y1, 0xd9dbda); print(T[z], A, B, n, y0, y1, CELL.sign(i), 0.7, 0.01); print(T[z], A, B, [-n[0], -n[1]], y0, y1, CELL.sign(back), 0.7, 0.1); for (const k of [0.12, 0.88]) { const p = lerp(A, B, k); M[z].bar([p[0], y1, p[1]], [p[0], top, p[1]], 0.012, C.steel, K.steel, 4); }
   }
-  { const a = [442.7, 241.0], b = [442.7, 243.4], n = [-1, 0]; put(M[2], a, b, n, Y, Y + 2.1, 0x141517, 0, 0, 0.02); ledge(M[2], a, b, n, 0.12, Y + 2.15, Y + 2.6, 0x1c3f94); print(T[2], a, b, n, Y + 2.16, Y + 2.59, CELL.exit, 1, 0.13); // toalety: drzwi i szyld, wnętrza nie ma
-    for (const z of [241.0, 242.2, 243.4]) M[2].bar([442.66, Y, z], [442.66, Y + 2.12, z], 0.03, C.steel, K.steel, 4); lamps.push([442.4, TOP - 0.1, 242.2, 0.6]); }
+  toalety(M[2], T[2]); lamps.push([442.4, TOP - 0.1, 242.2, 0.6]);
 
   // ---------- schody ----------
   for (const p of mine) {

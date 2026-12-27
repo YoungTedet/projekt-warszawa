@@ -7,6 +7,7 @@ import { steps } from './metro-view.js';
 import { Print, CELL as SHOP, LOKALE } from './druk.js';
 import { Witryny } from './witryny.js';
 import { Plates, CELL, Screens, screen, HallBoard, HALL_CELL } from './dworzec-druk.js';
+import { koszPeronu } from './dworzec-kosz.js';
 import { StationTraffic } from './dworzec-ruch.js';
 import { Consists } from './dworzec-pociagi.js';
 import { Folk } from './dworzec-ludzie.js';
@@ -22,7 +23,7 @@ const END = [-292, 212]; // koniec rysowanego tunelu
 const dir = (n) => [n[0] * HALL.c - n[2] * HALL.s, n[1], n[0] * HALL.s + n[2] * HALL.c], W3 = ([u, y, v]) => { const [x, z] = toWorld(u, v); return [x, y, z]; };
 
 // Klocki w osiach dworca: punkty [u, y, v]; wzór rozłożony w metrach na płaszczyźnie prostopadłej do normalnej.
-class Hall3 extends Mesh3 {
+export class Hall3 extends Mesh3 {
   q(P, n, c, k = 0, a = 0) { const i = Math.abs(n[1]) > 0.7 ? (p) => [p[0], p[2]] : Math.abs(n[0]) > 0.7 ? (p) => [p[2], p[1]] : (p) => [p[0], p[1]]; this.quad(P.map(W3), dir(n), c, P.map(i), k, a); }
   flat(u0, u1, v0, v1, y, c, k = 0, a = 0, up = 1) { this.q([[u0, y, v0], [u1, y, v0], [u1, y, v1], [u0, y, v1]], [0, up, 0], c, k, a); }
   side(v, u0, u1, y0, y1, f, c, k = 0, a = 0) { this.q([[u0, y0, v], [u1, y0, v], [u1, y1, v], [u0, y1, v]], [0, 0, f], c, k, a); }
@@ -117,7 +118,7 @@ function platforms() {
   }
   // Ławki z siedziskiem na stalowych nogach i kosze.
   for (const [u, v] of BENCHES) { for (const k of [-1, 1]) m.block(u - 1.45, u + 1.45, v + k * 0.27 - 0.22, v + k * 0.27 + 0.22, P + 0.4, P + 0.45, 0x6a6e70, K.steel, 0, true); for (const d of [-1.1, 1.1]) m.block(u + d - 0.04, u + d + 0.04, v - 0.45, v + 0.45, P, P + 0.4, 0x3a3c3e, K.steel); m.block(u - 1.45, u + 1.45, v - 0.03, v + 0.03, P + 0.45, P + 0.85, 0x6a6e70, K.steel); }
-  for (const [u, v] of BINS) { m.block(u - 0.26, u + 0.26, v - 0.26, v + 0.26, P, P + 0.92, 0x8f9294, K.steel); m.flat(u - 0.15, u + 0.15, v - 0.15, v + 0.15, P + 0.923, C.black); }
+  for (const [u, v] of BINS) koszPeronu(m, (q, n, i) => pl.quad(q.map(W3), dir(n), CELL.kosz(i)), u, v, P);
 
   // Tory: podtorze, szyny, przewód; granatowe słupy między torami, ściany i ciemny strop tunelu.
   const U = span(...END, Object.values(TRACKS).flatMap((l) => l.map((q) => q[0]))), T7 = (u) => at(TRACKS[7], u) + 3.2, T8 = (u) => at(TRACKS[8], u) - 3.2;

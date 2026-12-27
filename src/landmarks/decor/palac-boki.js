@@ -1,7 +1,7 @@
 // Pałac Kultury z pozostałych stron: Sala Kongresowa, portyki szczytowe, skrzydło z kinem, bramy na dziedzińce i plac budowy 2026.
 // Bryły i wymiary: landmarks/palac-kultury.js. Wszystko poza napisami trafia do czterech siatek, po jednej na stronę budynku.
 import { Carver } from './rzezbiarz.js';
-import { FRAME, FLOOR, ENDS, END_FRONT, END_OUTER, WINGS, WING_COLS, GATES, GATE_V, ARCH, DRUM, HOARDING, CABINS, NETTING, STOCK, SKIP, CHEEK, PORTICOS, SIDE, SIDE_V, SIDE_COLS, onDrum } from '../palac-kultury.js';
+import { FRAME, FLOOR, ENDS, END_FRONT, END_OUTER, WINGS, WING_COLS, GATES, GATE_V, ARCH, DRUM, NETTING, CHEEK, PORTICOS, SIDE, SIDE_V, SIDE_COLS, onDrum } from '../palac-kultury.js';
 import { HUBBA } from '../palac-zachod.js';
 import { TAG, tagged, plain, turned, figure, candelabrum, column, arcBand, console as bracket, cartouche } from './palac-rzezba.js';
 
@@ -139,22 +139,10 @@ export function boki(sign) {
   });
   for (const [u0, u1] of [[-122, -73], [68, 118]]) for (const [v0, v1] of [[-81, -56], [53, 79]]) for (const [u, v] of [[u0 + 0.6, v0 + 0.6], [u1 - 0.6, v0 + 0.6], [u1 - 0.6, v1 - 0.6], [u0 + 0.6, v1 - 0.6]]) urn(u, v, 23.5, 1.2);
 
-  // --- remont Sali Kongresowej: płot, siatka, materiały, kontenery zaplecza ---
+  // --- remont Sali Kongresowej: siatka na tarasie; płot, materiały i kontenery rysuje kongresowa.js ---
   plain(c, () => {
-    for (let i = 1; i < HOARDING.length; i++) {
-      const [a, b] = [HOARDING[i - 1], HOARDING[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 2.4)), at = (s, o = 0) => [a[0] + ((b[0] - a[0]) * s) / L - ((b[1] - a[1]) / L) * o, a[1] + ((b[1] - a[1]) * s) / L + ((b[0] - a[0]) / L) * o];
-      for (let j = 0; j < n; j++) { const p = at((j * L) / n + 0.03), q = at(((j + 1) * L) / n - 0.03), col = (i + j) % 5 === 2 ? 0x9fa6a8 : 0xd9dbd8; for (const o of [0.05, -0.05]) { const P = at((j * L) / n + 0.03, o), Q = at(((j + 1) * L) / n - 0.03, o); c.face([[P[0], 0.12, P[1]], [Q[0], 0.12, Q[1]], [Q[0], 2.1, Q[1]], [P[0], 2.1, P[1]]], o > 0 ? col : 0xb9bcba, [P[0] - p[0], 0, P[1] - p[1]]); } c.bar([p[0], 2.12, p[1]], [q[0], 2.12, q[1]], 0.09, 0x7d8486); const m = at((j * L) / n); c.bar([m[0], 0, m[1]], [m[0], 2.2, m[1]], 0.09, 0x6f7678); c.box(m[0] - 0.3, m[0] + 0.3, m[1] - 0.3, m[1] + 0.3, 0, 0.14, 0x8c8c88); }
-    }
     // Pomarańczowa siatka na tarasie po stronie robót.
     const mesh = (a0, a1) => { for (let a = a0; a < a1 - 0.1; a += 3) { const p = onDrum(a, 0, 45.9), q = onDrum(Math.min(a1, a + 3), 0, 45.9); for (let r = 0; r < 7; r++) c.bar([p[0], F + 0.12 + r * 0.15, p[1]], [q[0], F + 0.12 + r * 0.15, q[1]], 0.045, 0xd9601f); c.bar([p[0], F, p[1]], [p[0], F + 1.15, p[1]], 0.07, 0x9a5a30); } }; for (const n of NETTING) mesh(...n);
-    // Palety, worki, rury i kontener na gruz między tarasem a płotem.
-    STOCK.forEach(([u, v, r], i) => { const k = turned(c, { x: c.world(u, v)[0], z: c.world(u, v)[1], angle: 70 + r * 40 }), h = 0.7 + (i % 3) * 0.35; k.box(-0.75, 0.75, -0.55, 0.55, 0, 0.14, 0x9a7a50); if (i % 2) { for (const s of [-0.38, 0.38]) k.box(s - 0.34, s + 0.34, -0.45, 0.45, 0.14, h, 0xe3e1da); } else k.box(-0.65, 0.65, -0.48, 0.48, 0.14, h, [0xb39f7c, 0xa8a39a, 0x8f5a3e][(i / 2) % 3]); });
-    { const k = turned(c, { x: c.world(...SKIP)[0], z: c.world(...SKIP)[1], angle: 118 }); k.box(-2.2, 2.2, -1, 1, 0.12, 1.5, 0xb8892b, { top: 0x6f675a }); for (const s of [-1.4, 0, 1.4]) k.box(s - 0.06, s + 0.06, -1.07, 1.07, 0.12, 1.5, 0x93701f); }
-    for (const [u0, u1, v0, v1] of CABINS) for (const y of [0.1, 2.77]) {
-      c.box(u0, u1, v0, v1, y, y + 2.65, 0xe1e4e4); for (const u of [u0, (u0 + u1) / 2, u1]) for (const v of [v0, v1]) c.box(u - 0.09, u + 0.09, v - 0.09, v + 0.09, y, y + 2.68, 0x7f97a8);
-      for (const q of [y, y + 2.55]) c.box(u0 - 0.03, u1 + 0.03, v0 - 0.03, v1 + 0.03, q, q + 0.13, 0x7f97a8);
-      for (const [d, p] of [['E', v0], ['W', v1]]) for (let i = 0; i < 4; i++) { const t = u0 + ((i + 0.5) * (u1 - u0)) / 4; if (d === 'E' && i % 2 && y < 1) c.panel(d, p, t - 0.45, t + 0.45, y + 0.15, y + 2.2, 0x9fb0b8); else c.win(d, p, t, y + 1, y + 2.1, 1.5, { cols: 2, out: 0.05 }); }
-    }
   });
   return split(c);
 }

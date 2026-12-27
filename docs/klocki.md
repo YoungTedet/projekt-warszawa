@@ -10,6 +10,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Parkan budowy teatru | `decor/budowa.js` (`parkan`) | 130, −89 | 38 paneli | 3 | plansze, tablica informacyjna, znaki BHP, listwy, lampy |
 | Zaplecze budowy: koparka, kontenery, szalunki, palety | `decor/budowa.js` (`zaplecze`) | 88, −101 | 1 koparka, 2 kontenery | 3 | pełne modele z drzwiami, oknami i napisami |
 | Kontenery biurowe za muzeum (`tr-budowa`) | `decor/budowa.js` (`kontenery`) | 58, −170 | 8 na 2 piętrach | 3 | przetłoczona blacha, okna, drzwi, klimatyzatory, schody i galeria na piętro |
+| Zaplecze remontu Sali Kongresowej: kontenery, płot i materiały | `decor/kongresowa.js` | −115, −50 | 7 kontenerów, 2 toalety, 23 panele płotu, 11 stert | 3 | piętrowe biuro ze schodami, pracownia, magazyn i jadalnia; zbiorniki na wodę, rozdzielnica, mulda z gruzem, płot z planszami firmy |
 | Słupy z planem dawnych ulic i tablica trybuny | `decor/plac-meble.js` | 193,5, −51,5 | 3 + 1 | 3 | plan, opis, „tu stoisz” |
 | Ramy plenerowej wystawy | `decor/plac-meble.js` | 91,4, −6,1 | 12 | 3 | zdjęcia z atlasu gry i podpisy |
 | Windy przy Patelni | `decor/patelnia.js`, `decor/winda.js` | 297,8, 140,3 | 3 | 3 | skrzydła, kaseta wezwań, tablica, kabina |
@@ -17,23 +18,22 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Kosze i stolik do szachów w Zagrodzie | `decor/zagroda.js` | 122,6, −248,5 | 2 + 1 | 3 | drzwiczki, worek, naklejki; szachownica z partią |
 | Automaty biletowe metra | `underground/metro-build.js` (`automat`) | 254,7, 26,5 | 8 | 3 | ekran z wyborem biletu, czytnik, kieszeń na bilet |
 | Powalony pień, pniak i kloce w Parku Świętokrzyskim | `world/pien.js` | 62, −264 | 1 + 1 + 2 | 3 | skany z Poly Haven, trzy poziomy dokładności |
+| Bankomat w przejściu | `underground/przejscie-drobne.js` (`bankomat`) | 437,7, 228,8 | 1 | 3 | ekran, klawiatura, czytnik, kieszeń na banknoty; Aligator Bank |
+| Toalety w przejściu | `underground/przejscie-drobne.js` (`toalety`) | 442,7, 242,2 | 1 | 3 | dwoje drzwi z piktogramami, wrzutnik, cennik, świecący szyld |
+| Kosze w przejściu i na peronach metra Centrum | `underground/przejscie-drobne.js` (`kosz`) | 351,4, 173,9 | 8 + 6 | 2 | stalowy płaszcz z otworami, obręcz, worek, głębia w środku |
+| Kosze na peronach dworca | `underground/dworzec-kosz.js` | −250,6, 385,3 | 32 | 2 | szafka na trzy frakcje: barwne otwory, drzwiczki, opisy z obu stron |
+| Tablice ogłoszeń na podwórkach | `world/podworka.js` (`tablica`) | −357,2, −117 | 2 | 3 | korek, siedem czytelnych kartek z pinezkami, odblask szyby, daszek |
+| Garaż na podwórku | `world/podworka.js` (`WROTA`) | −353,2, −38,4 | 1 | 3 | dwa skrzydła w ramie, zawiasy, skobel z kłódką, próg, numer z szablonu |
+| Stacja transformatorowa | `world/podworka.js` (`TRAFO`) | −379,6, 81,2 | 1 | 3 | ościeżnice, zawiasy, klamki z kłódkami, tablica ostrzegawcza, obróbka dachu, rura spustowa |
 
 ## Do zrobienia
 
 | Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Toalety w przejściu: czarny prostokąt | `underground/render.js:151` | 442,7, 242,2 | 1 | 3 | dwoje drzwi z klamką, piktogramami i progiem, świetlik nad nimi |
-| Bankomat w przejściu | `underground/render.js:145` | 437,7, 228,8 | 1 | 3 | ekran, klawiatura, szczelina na kartę, zmyślony bank; wzór: `automat()` |
-| Garaż na podwórku | `world/podworka.js:50` | −353,2, −38,4 | 1 | 3 | wrota z blachy, zawiasy, kłódka, rdza, numer |
-| Stacja transformatorowa | `world/podworka.js:51` | −379,6, 81,2 | 1 | 3 | drzwi z żaluzją, tabliczka ostrzegawcza, tynk z zaciekami; można dać graffiti z atlasu |
-| Tablica ogłoszeń na podwórku | `world/podworka.js:42` | −357,2, −117 | 2 | 3 | kartki z ogłoszeniami i pinezki pod szybą |
 | Budka parkingowa | `world/podworka.js:54` | −351,1, −6,7 | 1 | 2 | okno z ramą, blat, cennik, krzesło w środku |
 | Szlaban | `world/podworka.js:49` | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, przegub, podpora, odblaski |
 | Drzwi techniczne muzeum | `decor/muzeum-sztuki.js:78` | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, klamka, tabliczka; wzór: `drzwiCzerpni()` |
-| Kosze na peronach dworca | `underground/dworzec-widok.js:118` | −57,5, 312,4 | 32 | 2 | kosz na trzy frakcje z naklejkami |
-| Kosze na peronach metra Centrum | `underground/metro-build.js:291` | 259,9, 54,7 | 6 | 2 | obręcz, worek, piktogram |
-| Kosze w przejściu | `underground/render.js:146` | 351,4, 173,9 | 8 | 2 | jak wyżej, jeden wspólny model |
-| Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | jak wyżej |
+| Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | obręcz, worek i otwory; wzór: `kosz()` w `przejscie-drobne.js` |
 | Ławki stacji Świętokrzyska | `underground/swieto-build.js:96` | 171,6, −389,8 | 5 | 2 | listwy siedziska, wsporniki, śruby |
 | Windy na peronach obu stacji (panele) | `underground/metro-build.js:276`, `swieto-build.js:74` | 252,3, 47,3 | wszystkie | 2 | kaseta i wyświetlacz z `decor/winda.js` |
 | Podwójne drzwi służbowe w metrze | `underground/metro-build.js:173` | 285,1, 53,7 | 6 na antresoli i kilka na peronach | 2 | klamki, tabliczki, kratka |
