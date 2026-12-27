@@ -153,7 +153,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Oznaczenie `cost` w `src/graphics.js` musi wynikać z pomiaru czasu karty, pary na przemian; czas `render` + `readPixels` pod obciążeniem kłamie.
 - Tryb automatyczny mierzy dopiero po `settled` i wczytaniu tekstur; do zrzutów i pomiarów ustaw `__app.graphics.use('wysoka')`.
 - Schody dla deski: `collision.stairs(x, z, y)`. Stopnie to kawałki podziemi z `ramp.n` lub `ramp.carry`, bryły ze `stairs: true` i opcja `stairs` w `createKit`. Nowe schody bez znacznika są dla deski pochylnią.
-- `src/skate/rails.js` – poręcze przy schodach (`y` na początku, `y2` na końcu). Po zmianie poręczy lub schodów popraw je tam i uruchom `npm run test:skate` oraz `node scripts/grind-test.mjs`.
+- `src/skate/rails.js` – poręcze przy schodach (`y` na początku, `y2` na końcu). Po zmianie poręczy lub schodów popraw je tam i uruchom `npm run test:skate` oraz `node scripts/grind-test.mjs`. Poręcz przy ścianie ma `wall` (strona muru, +1 = po prawej od a do b): w poprzek wchodzą tam tylko noseslide i tailslide, ze środkiem deski po wolnej stronie (`setGrind`, poza `tuck` w `pose.js`); pilnuje tego `porecze-test.mjs`.
 - `src/skate/stand.js` – miejsce i kierunek po glebie lub wejściu na deskę; `enter`, `leave` i znacznik niosą wysokość.
 - `levels.gaps` w `plan.js` to balustrady schodów ruchomych: wycinają z kolizji tylko pokryty nimi kawałek ściany.
 - Wsiadanie: `boarding.js` prowadzi pasażera także w środku pojazdu (stan `inside`, metoda `ride`); miejsca to listy z `crew.js`, podstawiane przez `board.crew` w `crowd.js`. W testach w Node ten stan nie powstaje, więc zmiany w nim trzeba sprawdzić w grze.
