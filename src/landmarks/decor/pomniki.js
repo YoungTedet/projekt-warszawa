@@ -1,6 +1,6 @@
 // Obeliski, kamień milowy, neon „Warszawa”, brązowa głowa i tablica. Miejsca i kolizje: ../pomniki.js, zdjęcia: docs/referencje-plac-centralny.md.
 import * as THREE from 'three';
-import { OBELISKS, STOPNIE, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
+import { OBELISKS, STOPNIE, BLOK, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat, made } from '../../world/przedmioty.js';
 
@@ -15,7 +15,7 @@ function obelisk(mb, spot, n) {
     for (let a = 0; a < B; a++) for (let b = 0; b < B; b++) { if (a && b && a < B - 1 && b < B - 1) continue; const g = 0.84 + 0.3 * (((a * 37 + b * 61 + j * 23 + n * 11) % 89) / 89), C = ST.map((q) => q * g); c.box(-r + a * w + (a ? e : 0), -r + (a + 1) * w - (a < B - 1 ? e : 0), -r + b * w + (b ? e : 0), -r + (b + 1) * w - (b < B - 1 ? e : 0), y0, y, C, { top: C.map((q) => q * 1.14) }); }
   });
   const trzon = mb.p.length;
-  c.taper(0, 0, 2.3, 2.2, 0.4, 1.0, tone(1)); c.taper(0, 0, 2.18, 2.12, 1.0, 1.9, tone(2)); c.taper(0, 0, 2.12, 1.78, 1.9, 2.5, tone(3));
+  for (const [a, b, k] of [[0.4, 1.08, 1], [1.08, 1.75, 2]]) c.taper(0, 0, BLOK - 0.02, BLOK - 0.02, a + 0.004, b - 0.004, tone(k)); c.taper(0, 0, 1.72, 1.69, 1.75, 2.5, tone(3)); // pionowy blok z ostrą krawędzią, wyżej lekkie cofnięcie
   for (let i = 0; i < 4; i++) c.taper(0, 0, 1.68, 1.66, 2.5 + i * 0.6, 3.1 + i * 0.6, tone(5 + i));
   c.box(-1.84, 1.84, -1.84, 1.84, 4.9, 5.2, tone(11), { bottom: true }); c.box(-1.7, 1.7, -1.7, 1.7, 5.2, 5.34, tone(12)); c.taper(0, 0, 1.42, 1.36, 5.34, 6.2, tone(13));
   for (const a of [0, 1, 2, 3]) { // girlanda, narożne woluty i płyta na każdym boku nadstawy

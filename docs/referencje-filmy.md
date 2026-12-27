@@ -227,4 +227,4 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 - **Portal:** prosty otwór na całą szerokość (ok. 11 m), wysokość od jezdni ok. 5,8 m, nad nim pas płyt 3,25 m, za nim próg stropu ok. 1 m niżej. W tunelu gładki beton i belki co 1,65 m.
 - **Przyjęte, bez źródła:** krata w portalu, lampy w tunelu, żwir na wierzchu portalu. OSM podaje tylko, że wjazd jest prywatny.
 - **Pokrywa i śmietnik (spot 37):** jasna okrągła pokrywa w prostokącie z ciemnej kostki, uniesiona o ok. 14 cm, za nią betonowy śmietnik 0,62 m. Na filmie śmietnik stoi prawie przy pokrywie, w grze 0,75 m dalej, żeby dało się go przeskoczyć.
-- **Stopnie obelisku:** 0,45 i 0,38 m, na oko z filmów.
+- **Stopnie obelisku:** po 0,5 m, nad nimi pionowy blok ok. 3,7 m szerokości i 1,35 m wysokości (skala z sylwetki skatera i szerokości cokołu, FzKU1BFNClw 1:16–1:19 i 2:32).
