@@ -5,6 +5,7 @@ import { Carver } from './rzezbiarz.js';
 import { BANDA, SPOTY, osie, profil } from '../spoty.js';
 import { sklejkaMaterial, fakturaMaterial } from '../../world/sklejka.js';
 import { markGround } from '../../world/grass.js';
+import { stacjaRowerow } from './stacja-rowerow.js';
 
 const los = (i) => { const q = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return q - Math.floor(q); };
 // Carver z podniesieniem i z przedmiotami obróconymi względem spotu; wszystkie piszą do jednej siatki.
@@ -75,9 +76,9 @@ function tor(q, d, { p, v0, v1, look, tyl, lekki, palety, rusztowanie }) {
   if (rusztowanie) { const S = 0x9aa1a5; for (let u = p[0][0] + 1.6; u < p.at(-1)[0]; u += 1.55) { const h = H(u); for (const v of [v0 + 0.05, v1 - 0.05]) { q.walec([u, 0, v], [u, h - 0.02, v], 0.024, 6, S, null); q.box(u - 0.07, u + 0.07, v - 0.07, v + 0.07, 0, 0.012, 0x6b7074); const n = Math.min(p.at(-1)[0] - 0.05, u + 1.55); if (n > u + 0.3) q.walec([u, 0.12, v], [n, Math.max(0.2, H(n) - 0.12), v], 0.02, 5, S, null); } for (let y = 0.4; y < h; y += 1) q.walec([u, y, v0 + 0.05], [u, y, v1 - 0.05], 0.02, 5, S, null); } }
 }
 
-const KLOCKI = { beton: [0xb0ada5, 0x9b988f], granit: [0x8d8a88, 0x7a7775], bialy: [0xd8d5cc, 0xc4c1b8], korten: [0x744a33, 0x65402c], podklady: [0x9a968d, 0x868279], stacja: [0x6e7679, 0x8a9296], zapora: [0xb9b6ad, 0xa5a299] };
+const KLOCKI = { beton: [0xb0ada5, 0x9b988f], granit: [0x8d8a88, 0x7a7775], bialy: [0xd8d5cc, 0xc4c1b8], korten: [0x744a33, 0x65402c], podklady: [0x9a968d, 0x868279], zapora: [0xb9b6ad, 0xa5a299] };
 function klocek(q, d, k) {
-  const { u0, u1, v0, v1, h, look } = k, m = (v0 + v1) / 2;
+  const { u0, u1, v0, v1, h, look } = k, m = (v0 + v1) / 2; if (look === 'stacja') return; // stacja-rowerow.js
   if (look === 'szafa') { d.box(q, u0, u1, v0, v1, 0, h, [1.05, 0.82, 0.62], 3); for (const s of [-1, 1]) for (let i = 1; i < 3; i++) { const u = u0 + ((u1 - u0) * i) / 3, v = s < 0 ? v0 : v1; q.box(u - 0.004, u + 0.004, Math.min(v, v + s * 0.004), Math.max(v, v + s * 0.004), 0.05, h - 0.05, 0x2e241b); } q.walec([u1 - 0.5, h + 0.02, m - 0.06], [u1 - 0.5, h + 0.02, m + 0.06], 0.008, 5, 0xb9b2a0); return; }
   if (look === 'belka') { d.box(q, u0, u1, v0, v1, 0, h, [0.92, 0.8, 0.66], 5); return; }
   if (look === 'bandy') { for (let i = 0; i < 4; i++) { q.box(u0 + los(i) * 0.04, u1 - los(i + 5) * 0.04, v0, v1, i * (h / 4) + 0.006, (i + 1) * (h / 4), 0xeceeec, { top: 0xf4f5f3 }); q.box(u0 + 0.05, u1 - 0.05, v0 - 0.004, v1 + 0.004, i * (h / 4) + 0.03, i * (h / 4) + 0.05, i % 2 ? 0xd9a514 : 0x1f4f9c); } return; }
@@ -95,7 +96,6 @@ function klocek(q, d, k) {
   const [c, t] = KLOCKI[look] ?? KLOCKI.beton;
   if (look === 'podklady') { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) q.box(u0 + los(i + j * 5) * 0.08, u1 - los(i + j * 7) * 0.08, v0 + i * 0.236 + 0.01, v0 + i * 0.236 + 0.226, (j * h) / 3 + 0.012, ((j + 1) * h) / 3, j % 2 ? c : t); return; }
   q.box(u0, u1, v0, v1, 0, h, c, { top: t }); for (const v of [v0, v1]) q.box(u0, u1, v - 0.004, v + 0.004, h - 0.035, h + 0.003, look === 'beton' || look === 'granit' ? 0x6f7578 : c); // kątownik na krawędzi, po której się jeździ
-  if (look === 'stacja') for (let u = u0 + 0.5; u < u1; u += 0.75) { q.box(u - 0.06, u + 0.06, v0 + 0.04, v1 - 0.04, h, h + 0.004, 0x2b2f31); q.box(u - 0.2, u + 0.2, v1, v1 + 0.004, 0.1, 0.22, 0x2f6fae); }
 }
 function rura(q, { a, b, r, look = 'ocynk', nogi = 3, od = 0, podklad, trzepak }) {
   const c = RURY[look], n = r > 0.05 ? 12 : 8, A = [a[0], a[2] - r, a[1]], B = [b[0], b[2] - r, b[1]], S = 0x868c8f; q.walec(A, B, r, n, c, r > 0.05 ? 0x15171a : c);
@@ -134,7 +134,7 @@ const RZECZY = {
   scianka(q) { q.box(-2, 2, -0.03, 0.03, 0, 2.4, 0x7e1420); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const u = -1.68 + i * 0.67, y = 0.4 + j * 0.55; for (const [r, c] of [[0.13, 0xe7c566], [0.085, 0x7e1420]]) q.face(Array.from({ length: 5 }, (_, k) => { const t = (k / 5) * Math.PI * 2 + Math.PI / 2; return [u + Math.cos(t) * r, y + Math.sin(t) * r, r > 0.1 ? -0.033 : -0.036]; }), c, [0, 0, -1]); } for (const u of [-1.7, 1.7]) q.box(u - 0.04, u + 0.04, 0, 0.7, 0, 0.05, 0x3a3d40); },
   cokol(q) { q.box(-0.3, 0.3, -0.3, 0.3, 0, 0.9, 0xd2cfc6); q.walec([0, 0.9, 0], [0.06, 1.35, 0.05], 0.13, 9, 0x744a33, 0x65402c, 0.05); q.lathe(0.1, 0.06, [[0, 1.33], [0.14, 1.42], [0.16, 1.52], [0.1, 1.64], [0, 1.68]], 12, 0x744a33); },
   krzesla(q) { const c = 0x8a5a34; for (let i = 0; i < 5; i++) { const y = i * 0.13; q.box(-0.21, 0.21, -0.21, 0.21, y + 0.42, y + 0.45, c); q.box(-0.21, 0.21, -0.23, -0.2, y + 0.55, y + 0.68, c); } for (const a of [-0.19, 0.19]) { q.walec([a, 0, 0.19], [a, 0.96, 0.19], 0.013, 5, 0x2c2f31); q.walec([a, 0, -0.21], [a, 1.2, -0.23], 0.013, 5, 0x2c2f31); } },
-  terminal(q) { q.box(-0.25, 0.25, -0.16, 0.16, 0, 1.7, 0x2f6fae); q.box(-0.2, 0.2, 0.16, 0.166, 1.05, 1.5, 0x12181f); q.box(-0.12, 0.12, 0.166, 0.17, 0.75, 0.95, 0xd8dadb); q.box(-0.27, 0.27, -0.18, 0.18, 1.7, 1.78, 0xe8eaea); },
+  terminal() {}, // razem z listwą w stacja-rowerow.js
   fotel(q) { const c = 0x2f3336; for (let i = 0; i < 5; i++) { const t = (i / 5) * Math.PI * 2; q.walec([0, 0.1, 0], [Math.cos(t) * 0.28, 0.06, Math.sin(t) * 0.28], 0.016, 5, 0x1d1f21); } q.walec([0, 0.08, 0], [0, 0.44, 0], 0.025, 7, 0x8a8f92); q.box(-0.24, 0.24, -0.24, 0.24, 0.44, 0.52, c); q.box(-0.22, 0.22, -0.28, -0.22, 0.6, 1.05, c); q.box(-0.03, 0.03, -0.3, -0.26, 0.46, 0.7, 0x1d1f21); },
   monitor(q) { q.box(-0.28, 0.28, -0.02, 0.02, 0.1, 0.44, 0x1b1d1f); q.box(-0.26, 0.26, 0.02, 0.023, 0.12, 0.42, 0x0c0e11); q.box(-0.1, 0.1, -0.1, 0.08, 0, 0.02, 0x2b2e30); q.box(-0.02, 0.02, -0.04, -0.02, 0.02, 0.2, 0x2b2e30); },
   kamera(q) { for (const a of [0.4, 2.5, 4.6]) q.walec([Math.cos(a) * 0.45, 0, Math.sin(a) * 0.45], [0, 1.1, 0], 0.018, 6, 0x1d1f21); q.box(-0.2, 0.2, -0.09, 0.09, 1.12, 1.34, 0x1b1d1f); q.walec([0.2, 1.23, 0], [0.42, 1.23, 0], 0.07, 10, 0x101113, 0x2c3a4a); q.walec([-0.05, 1.46, 0], [0.12, 1.46, 0], 0.09, 10, 0x1b1d1f); q.box(-0.32, -0.2, -0.03, 0.03, 1.2, 1.3, 0x2b2e30); },
@@ -178,6 +178,7 @@ function siatki(lista) {
     for (const p of s.parts) if (!p.ukryty && CZESCI[p.t]) CZESCI[p.t](q, d, p);
     for (const p of s.parts) if (p.t === 'plyta' || (p.t === 'tor' && s.trawa)) { const [a, b] = p.t === 'plyta' ? [p.u0, p.u1] : [p.p[0][0], p.p.at(-1)[0]]; cover.push([[[a, p.v0], [b, p.v0], [b, p.v1], [a, p.v1]].map(([u, v]) => w(u, v))]); }
     for (const m of [q.siatka(fakturaMaterial()), d.siatka()]) if (m) { m.name = `spot ${s.id}`; m.castShadow = m.receiveShadow = true; m.geometry.computeBoundingSphere(); m.userData.lod = { at: 230, near: m.geometry, far: null }; out.push(m); }
+    const listwa = s.parts.find((p) => p.look === 'stacja'), term = s.parts.find((p) => p.co === 'terminal'); if (listwa) for (const m of stacjaRowerow(s, [listwa.u0, listwa.u1], [term.u, term.v])) { m.name = `spot ${s.id} ${m.name || 'model'}`; m.castShadow = !m.name.endsWith('druk'); m.receiveShadow = true; m.geometry.computeBoundingSphere(); m.userData.lod = { at: 230, near: m.geometry, far: null }; out.push(m); }
   }
   if (cover.length) markGround({ grass: [], lines: [], beds: [], cover }); // źdźbła nie przebijają płyt
   return out;
