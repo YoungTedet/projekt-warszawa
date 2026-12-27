@@ -195,11 +195,11 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     const { S, gotowe } = zaplecze(T, slupy); for (const [x, z, k] of znaki) znakWykopu(S, x, z, k); out.push(...gotowe()); // kontenery, koparka, szalunki, palety i ostrzeżenia przy wykopie
   }
 
-  // --- kandelabry (pięć kloszy) i wysokie maszty z pięcioma oprawami ---
+  // --- kandelabry (pięć kloszy; relief i klapę na płytach cokołu dokłada plac-meble.js) i wysokie maszty z pięcioma oprawami ---
   const HOT = [3, 2.9, 2.6], IRON = [0.09, 0.10, 0.10], GRAPH = [0.13, 0.145, 0.15];
   for (const [x, z] of CANDELABRA) {
     L.lathe(x, z, [[0.5, 1.5], [0.42, 1.75], [0.36, 1.95], [0.33, 3.4], [0.28, 5.1], [0.33, 5.2], [0.3, 5.35], [0.46, 5.75], [0.5, 5.9], [0, 5.9]], 16, 0xb3b0a8);
-    { const q = new Carver({ x, z, angle: 70 }); q.mb = L.mb; for (const s of [-1, 1]) { q.box(s * 0.62, s * 0.645, -0.42, 0.42, 0.62, 1.3, IRON); q.box(-0.42, 0.42, s * 0.62, s * 0.645, 0.62, 1.3, IRON); q.box(s * 0.645, s * 0.655, -0.24, 0.24, 0.78, 1.14, [0.05, 0.055, 0.055]); q.box(-0.24, 0.24, s * 0.645, s * 0.655, 0.78, 1.14, [0.05, 0.055, 0.055]); } q.box(-0.7, 0.7, -0.7, 0.7, 1.46, 1.56, 0xb9b6ae); }
+    { const q = new Carver({ x, z, angle: 70 }); q.mb = L.mb; for (const s of [-1, 1]) { q.box(s * 0.62, s * 0.645, -0.42, 0.42, 0.62, 1.3, IRON); q.box(-0.42, 0.42, s * 0.62, s * 0.645, 0.62, 1.3, IRON); } q.box(-0.7, 0.7, -0.7, 0.7, 1.46, 1.56, 0xb9b6ae); }
     L.lathe(x, z, [[0.12, 5.9], [0.2, 6.1], [0.07, 6.35], [0.06, 7.1]], 10, IRON);
     const bulb = (u, v, y) => { L.lathe(u, v, [[0.05, y - 0.12], [0.16, y]], 8, IRON); L.lathe(u, v, [[0.14, y], [0.23, y + 0.2], [0.2, y + 0.5], [0.09, y + 0.72]], 10, HOT); L.lathe(u, v, [[0.12, y + 0.7], [0.05, y + 0.85], [0, y + 0.98]], 8, IRON); };
     for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.2832 + 0.35, u = Math.cos(a), v = Math.sin(a); L.bar([x + u * 0.1, 6.15, z + v * 0.1], [x + u * 0.5, 6.05, z + v * 0.5], 0.07, IRON); L.bar([x + u * 0.5, 6.05, z + v * 0.5], [x + u * 0.68, 6.4, z + v * 0.68], 0.06, IRON); bulb(x + u * 0.68, z + v * 0.68, 6.5); }
