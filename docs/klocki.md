@@ -18,6 +18,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Automaty biletowe metra | `underground/metro-build.js` (`automat`) | 254,7, 26,5 | 8 | 3 | ekran z wyborem biletu, czytnik, kieszeń na bilet |
 | Powalony pień, pniak i kloce w Parku Świętokrzyskim | `world/pien.js` | 62, −264 | 1 + 1 + 2 | 3 | skany z Poly Haven, trzy poziomy dokładności |
 | Bankomat w przejściu | `underground/przejscie-drobne.js` (`bankomat`) | 437,7, 228,8 | 1 | 3 | ekran, klawiatura, czytnik, kieszeń na banknoty; Aligator Bank |
+| Toalety w przejściu | `underground/przejscie-drobne.js` (`toalety`) | 442,7, 242,2 | 1 | 3 | dwoje drzwi z piktogramami, wrzutnik, cennik, świecący szyld |
 
 ## Do zrobienia
 

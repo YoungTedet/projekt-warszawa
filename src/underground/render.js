@@ -11,7 +11,7 @@ import { PLAKATY, SZEROKIE, EKRANY, DOL, hang } from '../data/grafiki.js';
 import { underground, AREA } from './plan.js';
 import { Y, ISLANDS, COLUMNS, LIFTS, BINS, ATM, liftBox, strip, PERON, PERON2, PILLARS } from './przejscie.js';
 import { PARAPET } from './levels.js';
-import { bankomat } from './przejscie-drobne.js';
+import { bankomat, toalety } from './przejscie-drobne.js';
 
 const C = { floor: 0x88847b, edge: 0x3b3a38, clad: 0x8a7f70, stair: 0x8f8b83, rough: 0x878379, nose: 0x5f5c56, plaster: 0xaeaca6, steel: 0xa3a8ab, black: 0x17181a, slate: 0x23272a, curb: 0x8d8b86, light: 0xa39a87, dark: 0x55524d, lamp: 0xfff6e6, marble: 0xcdbb9e, brown: 0x5a3a2c, wine: 0x5e1624, slats: 0xb4b5b1, band: 0x4a4742, sand: 0xb3a68f, cobble: 0x9a958b }; // barwy z filmów z 2025 i 2026 r. (docs/referencje-podziemia.md)
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -149,8 +149,7 @@ function build() {
     const z = zone(c[1]), L = Math.hypot(...d), n = [-d[0] / L, -d[1] / L], s = [n[1], -n[0]], top = z ? TOP : -0.85, A = [c[0] - (s[0] * W) / 2, c[1] - (s[1] * W) / 2], B = [c[0] + (s[0] * W) / 2, c[1] + (s[1] * W) / 2], y0 = top - 0.52, y1 = top - 0.17;
     ledge(M[z], A, B, [-n[0], -n[1]], 0.09, y0, y1, 0xd9dbda); print(T[z], A, B, n, y0, y1, CELL.sign(i), 0.7, 0.01); print(T[z], A, B, [-n[0], -n[1]], y0, y1, CELL.sign(back), 0.7, 0.1); for (const k of [0.12, 0.88]) { const p = lerp(A, B, k); M[z].bar([p[0], y1, p[1]], [p[0], top, p[1]], 0.012, C.steel, K.steel, 4); }
   }
-  { const a = [442.7, 241.0], b = [442.7, 243.4], n = [-1, 0]; put(M[2], a, b, n, Y, Y + 2.1, 0x141517, 0, 0, 0.02); ledge(M[2], a, b, n, 0.12, Y + 2.15, Y + 2.6, 0x1c3f94); print(T[2], a, b, n, Y + 2.16, Y + 2.59, CELL.exit, 1, 0.13); // toalety: drzwi i szyld, wnętrza nie ma
-    for (const z of [241.0, 242.2, 243.4]) M[2].bar([442.66, Y, z], [442.66, Y + 2.12, z], 0.03, C.steel, K.steel, 4); lamps.push([442.4, TOP - 0.1, 242.2, 0.6]); }
+  toalety(M[2], T[2]); lamps.push([442.4, TOP - 0.1, 242.2, 0.6]);
 
   // ---------- schody ----------
   for (const p of mine) {

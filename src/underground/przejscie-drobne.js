@@ -1,4 +1,4 @@
-// Bankomat w przejściu pod Rondem: bryły z drobiazgami, nadruki w druk.js (CELL). Miejsca i kolizje: przejscie.js.
+// Bankomat i wejście do toalet w przejściu pod Rondem: bryły z drobiazgami, nadruki w druk.js (CELL). Miejsca i kolizje: przejscie.js.
 import { K } from './metro-mesh.js';
 import { CELL } from './druk.js';
 import { ATM, Y } from './przejscie.js';
@@ -30,4 +30,14 @@ export function bankomat(m, t) {
   B(0.2, 0.64, 0.775, 0.79, 0, 0.05, STAL, K.steel); B(0.2, 0.64, 0.845, 0.86, 0, 0.05, STAL, K.steel); B(0.22, 0.62, 0.79, 0.845, 0, 0.006, 0x0a0b0c); B(0.23, 0.61, 0.812, 0.818, 0.006, 0.02, 0x4a4f53, K.steel); // kieszeń na banknoty
   B(0.68, 0.79, 0.81, 0.83, 0, 0.024, STAL, K.steel); B(0.69, 0.78, 0.817, 0.822, 0.024, 0.0245, 0x050505); B(0.38, 0.46, 1.635, 1.655, 0, 0.012, CIEN); B(0.412, 0.428, 1.639, 1.651, 0.012, 0.014, 0x31506e); // wydruk i kamera
   druk(0.24, 0.6, 0.33, 0.438, 0.007, CELL.instrukcja, 0.1); for (const [u, y] of [[0.075, 0.66], [0.765, 0.66], [0.075, 0.22], [0.765, 0.22]]) pret(u, y, 0, u, y, 0.012, 0.008, 0x8d8d86, K.steel, 6); pret(0.7, 0.3, 0, 0.7, 0.3, 0.016, 0.014, STAL, K.steel, 8); // śruby i zamek klapy
+}
+// Toalety: dwoje drzwi w stalowej ościeżnicy, skrzynka na monety między nimi, szyld i cennik. Wnętrza nie ma.
+export function toalety(m, t) {
+  const { bryla: B, druk, pret } = sciana(m, t, [442.7, 241.0], [442.7, 243.4], [-1, 0]);
+  B(0, 2.4, 2.07, 2.13, 0, 0.09, STAL, K.steel); for (const [u, w] of [[0, 0.06], [1.06, 0.28], [2.34, 0.06]]) B(u, u + w, 0, 2.07, 0, 0.09, STAL, K.steel); B(0.06, 2.34, 0, 0.012, 0, 0.14, 0x6d7174, K.steel);
+  [0.06, 1.34].forEach((u, i) => { const z = i ? u + 0.9 : u + 0.1, k = i ? -1 : 1; B(u, u + 1, 0.012, 2.07, 0, 0.02, 0xc9cccb); druk(u + 0.006, u + 0.994, 0.018, 2.064, 0.026, CELL.wc(i), 0.1); B(u + 0.02, u + 0.98, 0.03, 0.24, 0.026, 0.032, 0x9ea3a6, K.steel); // blacha przy podłodze
+    const h = i ? u + 0.1 : u + 0.9; pret(h, 0.85, 0.085, h, 1.35, 0.085, 0.014); for (const y of [0.9, 1.3]) pret(h, y, 0.026, h, y, 0.085, 0.009); B(h - 0.03, h + 0.03, 0.7, 0.79, 0.026, 0.034, STAL, K.steel); B(h - 0.006, h + 0.006, 0.735, 0.758, 0.034, 0.0345, 0x050505); // pochwyt i zamek
+    for (const y of [0.25, 1.05, 1.85]) pret(z - k * 0.092, y - 0.05, 0.034, z - k * 0.092, y + 0.05, 0.034, 0.011); B(u + 0.3, u + 0.7, 1.985, 2.035, 0.026, 0.07, 0x4b5054, K.steel); pret(u + 0.5, 2.01, 0.07, i ? u + 0.24 : u + 0.76, 2.045, 0.095, 0.008, 0x6d7174); }); // zawiasy i samozamykacz
+  B(1.1, 1.3, 1.02, 1.36, 0.09, 0.16, 0x2f3438, K.plain, 0, 0.02); B(1.13, 1.27, 1.27, 1.32, 0.146, 0.1475, 0x9fe8b4, K.glow, 0.8); B(1.17, 1.23, 1.2, 1.21, 0.15, 0.158, 0x050505); B(1.14, 1.26, 1.06, 1.12, 0.156, 0.166, 0x111315); pret(1.24, 1.17, 0.15, 1.24, 1.17, 0.166, 0.012, 0xc8372d, K.plain, 8); druk(1.09, 1.31, 1.44, 1.733, 0.092, CELL.cennik, 0.15);
+  B(0, 2.4, 2.15, 2.6, 0, 0.12, 0xc7cbcd, K.steel); druk(0.02, 2.38, 2.166, 2.584, 0.124, CELL.szyldWc, 1);
 }
