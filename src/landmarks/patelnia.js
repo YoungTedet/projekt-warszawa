@@ -122,5 +122,5 @@ export function digPatelnia(city) {
 
 // Kto stoi na dnie: [u, v, kąt, animacja].
 export const PEOPLE = [
-  [-13, 18.5, 1.1, 'wait'], [11.6, 19, 2.2, 'phone'], [21.6, 14.4, -2.6, 'crossed'], [10.6, 38.5, -1.7, 'phone'], [-20.4, 23, -0.4, 'idle'], [3.2, 18, 0.2, 'bag'], [14.8, 24.6, 3, 'photo'],
+  [-13, 18.5, 1.1, 'wait'], [11.6, 19, 2.2, 'phone'], [21.6, 14.4, -2.6, 'crossed'], [10.6, 38.5, -1.7, 'phone'], [-20.4, 23, -0.4, 'idle'], [3.2, 18, 0.2, 'bag'], [14.8, 24.6, 3, 'phone'],
 ];

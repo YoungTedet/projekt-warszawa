@@ -62,7 +62,7 @@ export class Odskok {
   }
   // Odstęp między osobami; para i ktoś z wózkiem obok to odcinek w poprzek kierunku, a nie punkt w środku.
   apart(p, x, z, o, X, Z) {
-    const g = p.gap ? (p.wide ?? p.gap) / 2 : 0, h = o.gap ? (o.wide ?? o.gap) / 2 : 0, dx = X - x, dz = Z - z; if (!g && !h) return Math.hypot(dx, dz); const ux = -Math.sin(p.ang) * g, uz = Math.cos(p.ang) * g, vx = -Math.sin(o.ang) * h, vz = Math.cos(o.ang) * h, D = ux * vz - uz * vx;
+    const g = p.gap ? (p.wide ?? p.gap) / 2 : 0, h = o.gap ? (o.wide ?? o.gap) / 2 : 0, dx = X - x, dz = Z - z; if (!g && !h) return Math.hypot(dx, dz); const P = p.szyk ?? p.ang, O = o.szyk ?? o.ang, ux = -Math.sin(P) * g, uz = Math.cos(P) * g, vx = -Math.sin(O) * h, vz = Math.cos(O) * h, D = ux * vz - uz * vx;
     if (Math.abs(D) > 1e-6) { const a = (dx * vz - dz * vx) / D, b = (dx * uz - dz * ux) / D; if (Math.abs(a) <= 1 && Math.abs(b) <= 1) return 0; } // odcinki się przecinają
     const to = (px, pz, wx, wz) => { const q = wx * wx + wz * wz, k = q ? clamp((px * wx + pz * wz) / q, -1, 1) : 0; return Math.hypot(px - wx * k, pz - wz * k); }; let m = 9; for (const e of [-1, 1]) m = Math.min(m, to(dx + vx * e, dz + vz * e, ux, uz), to(ux * e - dx, uz * e - dz, vx, vz)); return m;
   }
@@ -151,11 +151,11 @@ export class Odskok {
     const key = this.still.includes(p) ? 'dodge' : 'leap', L0 = p[key], s = p.seed ?? hash(p.shift ?? 0.3, 5), u = hash(s, 71 + Math.floor(this.t)); if (!this.swiat || L0?.stage === 'pad') return null;
     const co = key === 'dodge' ? (L0 ? p.rest : p.clip) : ''; if (key === 'dodge' ? !co || FIXED.test(co) || /^sit/.test(co) : p.arrived && p.goal?.what === 'sit') return null;
     // Z pary przewraca się ta osoba, którą trafiła deska; dziecko zostaje na nogach. `kto` = strona: −1 lewa, 1 prawa, 0 = idzie sam.
-    const C = Math.cos(p.ang), S = Math.sin(p.ang), kto = !p.gap ? 0 : p.role === 'kid' ? -1 : (hit.z - p.z) * C - (hit.x - p.x) * S < 0 ? -1 : 1, h = p.gap ? (kto * (p.wide ?? p.gap)) / 2 : 0, c = L0?.c ? { ...L0.c } : { x: p.x - S * h, y: p.y || 0, z: p.z + C * h, ang: p.ang }, old = !!p.old, tall = p.gap && kto > 0 === (p.prawa ?? true) ? p.wzrost2 ?? 1 : p.wzrost ?? p.tall ?? 1;
+    const C = Math.cos(p.ang), S = Math.sin(p.ang), sz = p.gap ? p.szyk : p.ang, cs = Math.cos(sz), ss = Math.sin(sz), kto = !p.gap ? 0 : p.role === 'kid' ? -1 : (hit.z - p.z) * cs - (hit.x - p.x) * ss < 0 ? -1 : 1, h = p.gap ? (kto * (p.wide ?? p.gap)) / 2 : 0, c = L0?.c ? { ...L0.c } : { x: p.x - ss * h, y: p.y || 0, z: p.z + cs * h, ang: p.ang }, old = !!p.old, tall = p.gap && kto > 0 === (p.prawa ?? true) ? p.wzrost2 ?? 1 : p.wzrost ?? p.tall ?? 1;
     const L = { stage: 'pad', t: 0, c, kto, pad: null, name: '', kind: 'pad', d: 0, back: false, miss: 0, act: null, acts: this.zlosc(s, old, (old ? 5.5 : 4.8) + 2 * u), zly: (old ? 5.5 : 4.8) + 2 * u, obraca: false, droga: 0, v: 0, skret: 0, T: { ...hit }, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang, home: key === 'dodge' || !!kto, hx: L0?.hx ?? (kto ? c.x : L0?.x0 ?? p.x), hz: L0?.hz ?? (kto ? c.z : L0?.z0 ?? p.z), ha: L0?.ha ?? L0?.ang0 ?? p.ang }; p[key] = L; this.stat.padli = (this.stat.padli ?? 0) + 1;
     if (STOJA.has(p.role)) L.stage = 'zly'; else {
       const { v, ux, uz } = hit, own = (p.v || 0) * 0.7, bok = u < 0.5 ? -1 : 1, deep = (p.y || 0) < -1, W = this.W;
-      L.pad = new Upadek(this.swiat, { x: c.x, y: c.y, z: c.z, ang: c.ang }, tall, { idzie: (p.v || 0) > 0.4, stary: old, lezy: 0.35 + 0.8 * u + (old ? 0.6 : 0) + 0.06 * v, tempo: old ? 0.95 : 1.15, seed: s, wolno: (x, z) => deep || !W.wet(x, z, 0.24), ku: () => this.at, ubranie: grubosc((p.gap && kto > 0 ? p.dress2 : p.dress)?.who?.osoba) })
+      L.pad = new Upadek(this.swiat, { x: c.x, y: c.y, z: c.z, ang: c.ang }, tall, { idzie: (p.v || 0) > 0.4, stary: old, lezy: 0.35 + 0.8 * u + (old ? 0.6 : 0) + 0.06 * v, tempo: old ? 0.95 : 1.15, seed: s, wolno: (x, z) => deep || !W.wet(x, z, 0.24), ku: () => this.at, ubranie: grubosc((p.gap && kto > 0 === (p.prawa ?? true) ? p.dress2 : p.dress)?.who?.osoba) })
         .pchnij((y, side) => { const k = y < 0.5 ? 0.5 * v : 0.55 + 0.4 * v, q = bok * side * 0.35; return [ux * k + C * own - uz * bok * 0.3 + ux * q, 0.25 + 0.06 * v, uz * k + S * own + ux * bok * 0.3 + uz * q]; }); // deska podcina nogi, a ciało skatera pcha tułów
       if (hit.rag) L.pad.inny = hit.rag;
     }
@@ -186,7 +186,7 @@ export class Odskok {
     const hit = (p) => {
       if (p === this.W.me || p.spot === true || p.live === false || p.ghost || p.size) return false; // spot: true to znacznik miejsca, a nie człowiek
       const kl = p.rest || p.clip || '', siedzi = /^sit/.test(kl) || (p.arrived && p.goal?.what === 'sit'), h = y - (p.y || 0); if (h < -1 || h > (/^(lie|lean)/.test(kl) ? 0.4 : siedzi ? 1.22 : /^(lotus|hug)/.test(kl) ? 0.85 : 1.5)) return false; // nad kim da się przelecieć
-      let dx = x - p.x, dz = z - p.z; const s = Math.sin(p.ang), c = Math.cos(p.ang); if (p.gap) { const g = (p.wide ?? p.gap) / 2, k = clamp(-dx * s + dz * c, -g, g); dx += k * s; dz -= k * c; } else if (siedzi && h < 0.6) { const k = clamp(dx * c + dz * s, 0, 0.42); dx -= k * c; dz -= k * s; } /* kolana i stopy przed ławką */ return dx * dx + dz * dz < (0.2 + r) ** 2;
+      let dx = x - p.x, dz = z - p.z; const S = p.gap ? p.szyk : p.ang, s = Math.sin(S), c = Math.cos(S); if (p.gap) { const g = (p.wide ?? p.gap) / 2, k = clamp(-dx * s + dz * c, -g, g); dx += k * s; dz -= k * c; } else if (siedzi && h < 0.6) { const k = clamp(dx * c + dz * s, 0, 0.42); dx -= k * c; dz -= k * s; } /* kolana i stopy przed ławką */ return dx * dx + dz * dz < (0.2 + r) ** 2;
     };
     for (const p of this.W.close(x, z)) if (p.trip?.state !== 'inside' && hit(p)) return p; for (const p of this.still) if (hit(p)) return p; return null;
   }
