@@ -11,6 +11,12 @@ const obrys = (P, pts) => { pts.forEach(([x, z], i) => (i ? P.lineTo(x, z) : P.m
 const linia = (P, pts) => pts.forEach(([x, z], i) => (i ? P.lineTo(x, z) : P.moveTo(x, z)));
 const kubelek = (M, k) => M.get(k) ?? M.set(k, new Path2D()).get(k);
 
+// Płótno o `k` pikselach na metr; w osobnym wątku rysuje procesor, żeby nie zabierać karty graficznej grze.
+export const POLE_DALI = [-2900, -2900, 2900, 2900];
+export function plotno(C, x0, z0, x1, z1, k, rys) {
+  const w = Math.round((x1 - x0) * k), h = Math.round((z1 - z0) * k), c = typeof document === 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', typeof document === 'undefined' ? { willReadFrequently: true } : undefined);
+  g.fillStyle = C.tlo; g.fillRect(0, 0, w, h); g.setTransform(k, 0, 0, k, -x0 * k, -z0 * k); rys(g, k); return { c, x: x0, z: z0, k };
+}
 export class Rysunek {
   constructor(city, wazne) { Object.assign(this, { city, wazne, gotowy: false, B: city.bounds }); this.A = {}; this.alejki = new Map(); this.ulice = new Map(); this.glowne = new Map(); this.szyny = new Path2D(); this.cienie = new Path2D(); this.domy = [0, 1, 2, 3].map(() => new Path2D()); this.znane = new Path2D(); this.drzewa = new Path2D(); this.drzewaCien = new Path2D(); }
   // Generator: każdy krok trwa ułamek klatki, więc mapa składa się w tle.
@@ -59,7 +65,7 @@ export async function otoczenie(R = 3000, url = `${import.meta.env.BASE_URL}data
       px = pz = 0; for (let k = 0; k < nr; k++) { const kind = S.road.byte(), w = S.road.u() / 4, m = S.road.u(), p = []; for (let q = 0; q < m; q++) { px += S.rx.s(); pz += S.rz.s(); p.push([ox + px / 4, oz + pz / 4]); } if (p.some(blisko)) linia(kind > 2 ? tory : kubelek(drogi, Math.max(4, Math.round(w))), p); } yield;
     }
   };
-  return { kroki, rysuj(g, C, k) {
+  return { kroki, obraz(g, C, k) { this.rysuj(g, C, k); g.fillStyle = C.dal; g.fillRect(POLE_DALI[0], POLE_DALI[1], POLE_DALI[2] * 2, POLE_DALI[3] * 2); }, rysuj(g, C, k) {
     g.lineCap = g.lineJoin = 'round'; for (const [a, c] of [['forest', C.las], ['park', C.trawa], ['grass', C.trawa], ['yard', C.tlo], ['pitch', C.boisko], ['plaza', C.plac], ['sand', C.boisko], ['water', C.woda]]) if (pola[a]) { g.fillStyle = c; g.fill(pola[a], 'evenodd'); }
     g.strokeStyle = C.droga; for (const [w, P] of drogi) { g.lineWidth = w; g.stroke(P); } g.strokeStyle = C.szyna; g.lineWidth = Math.max(1, 0.8 / k); g.stroke(tory); g.fillStyle = C.dom[1]; g.fill(domy);
   } };
