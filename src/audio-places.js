@@ -6,6 +6,7 @@ import { hasZagroda, toLocal, SLAB, OUTLINE } from './skate/zagroda.js';
 const CELL = 24, RANK = { szyna: 5, asfalt: 4, chodnik: 3, kostka: 2, trawa: 1 };
 export class Places {
   constructor(city) {
+    this.deski = (city.deski ?? []).map((d) => ({ ...d, c: Math.cos(d.a), s: Math.sin(d.a) })); // drewno położone przez spoty: { x, z, a, len, w }
     this.cells = new Map(); this.green = new Map(); this.park = hasZagroda(city.bounds);
     const put = (x0, z0, x1, z1, it) => { for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = i * 4099 + j; if (!this.cells.has(k)) this.cells.set(k, []); this.cells.get(k).push(it); } };
     const line = (f, h, kind) => { const p = unpack(f); for (let i = 1; i < p.length; i++) { const s = [...p[i - 1], ...p[i]]; put(Math.min(s[0], s[2]) - h, Math.min(s[1], s[3]) - h, Math.max(s[0], s[2]) + h, Math.max(s[1], s[3]) + h, { kind, s, h }); } };
@@ -17,6 +18,7 @@ export class Places {
   }
   at(x, z) {
     if (this.plyta?.(x, z)) return 'drewno'; // drewniana płyta położona przez gracza
+    for (const d of this.deski) { const u = (x - d.x) * d.c + (z - d.z) * d.s, v = (z - d.z) * d.c - (x - d.x) * d.s; if (Math.abs(u) < d.len / 2 && Math.abs(v) < d.w / 2) return 'drewno'; }
     if (this.park && inPolygon(x, z, [OUTLINE])) { const [u, v] = toLocal(x, z); return u > SLAB.u0 && u < SLAB.u1 && v > SLAB.v0 && v < SLAB.v1 ? 'beton' : 'drewno'; }
     let best = 'plyty', rank = 0; for (const c of this.cells.get(Math.floor(x / CELL) * 4099 + Math.floor(z / CELL)) ?? []) { const k = RANK[c.kind]; if (k > rank && (c.s ? distToSegment(x, z, ...c.s) < c.h : inPolygon(x, z, c.r))) { rank = k; best = c.kind; } } return best;
   }

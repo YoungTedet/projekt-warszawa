@@ -28,5 +28,6 @@ export function spotSolids() {
 export const spotRail = () => { const { v, a, b, h } = SPOT.rail; return [toWorld(a, v), toWorld(b, v), SPOT.h + h]; };
 // Donice przy chodniku stały na rozbiegu, a jeden słupek przy parkingu dokładnie na wyjeździe z rampy.
 export function clearSpot(city) {
+  { const { up, mat, half } = SPOT, [x, z] = toWorld((up + mat) / 2, 0); (city.deski ??= []).push({ x, z, a: A, len: up - mat + 0.6, w: half * 2 }); } // deski leżą na trawie, więc deska po nich jedzie, a nie grzęźnie
   for (const t of Object.values(city.tiles)) { const o = [], q = t.props ?? []; for (let i = 0; i < q.length; i += 5) { const [u, v] = toLocal(q[i + 1] / 100, q[i + 2] / 100); if (!(q[i] === PROP.PLANTER && u > 3 && u < 9 && Math.abs(v) < 6) && !(q[i] === PROP.BOLLARD && u > -10 && u < -8 && Math.abs(v) < 0.8)) o.push(...q.slice(i, i + 5)); } t.props = o; }
 }

@@ -20,12 +20,15 @@ const key = (x, z) => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 // Wszystkie pola osoby od razu (jeden kształt obiektu = szybki odczyt); nowe pole dopisz tutaj.
 const BLANK = { id: 0, seed: 0.5, role: '', woman: false, age: 0.5, old: false, hold: 0.5, pace: 0.5, gap: 0.5, r: 0.5, front: 0.5, pad: 0.5, tall: 1, x: 0.5, z: 0.5, y: 0.5, ang: 0.5, v: 0.5, turn: 0.5, slow: 0.5, lost: 0.5, rest: 0.5, off: 0.5, base: undefined, wide: 0.5, file: 0.5, live: false, mode: 'walk', lat: 0.5, spare: undefined, owe: 0, look: 0, sight: false,
-  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0, carry: null, zgubil: false, stoi: false, sway: 0.01, dest: null, byl: null, wraca: false, wst: null, chce: null, znaj: null, wzrost: 1, wzrost2: 1, prawa: true, skos: 0.01, strona: 0, obok: 0.01, kx: 0.5, kz: 0.5, kt: 0.01, ks: 0.5, ke: null, ox: 0.5, oz: 0.5, objazd: 0.01, czeka: 0.01 };
+  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0, carry: null, zgubil: false, stoi: false, sway: 0.01, dest: null, byl: null, wraca: false, wst: null, chce: null, znaj: null, wzrost: 1, wzrost2: 1, prawa: true, skos: 0.01, strona: 0, obok: 0.01, kx: 0.5, kz: 0.5, kt: 0.01, ks: 0.5, ke: null, ox: 0.5, oz: 0.5, objazd: 0.01, czeka: 0.01, bieg: false };
 
 // Promień, którym ktoś omija innych: para według tego, jak szeroko w tej chwili idzie.
 const size = (o) => (o.r ?? 0.3) - (o.gap || 0) / 2 + (o.gap ? (o.wide ?? o.gap) / 2 : 0) - 0.02;
 
 const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1]; // sąsiednie pola
+const BIEGACZE = 8; // tylu biega w okolicy gracza (przy pełnym tłumie), najchętniej po parkach i szerokich chodnikach
+// Gdzie się biega: park i pusta ulica ciągną, tłum, wąskie przejścia i korytarze odpychają.
+const dlaBiegacza = (e) => (e.low ? 0 : (e.w >= 3 ? 1 : e.w >= 2 ? 0.55 : 0.15) * Math.exp(-Math.max(0, (e.busy || 1) - 0.5) * 1.4));
 export class Walkers {
   constructor(sim, city, n) {
     this.sim = sim; this.edges = sim.walks; this.ground = Ground.of(city); this.posts = new Map(); this.grid = new Map(); this.queue = []; this.tick = 0; this.near = []; this.used = []; this.later = []; this.st = []; this.hoods = new Map(); this.fence = 0;
@@ -38,6 +41,7 @@ export class Walkers {
       e.busy *= wyspa.get(e); if (e.crossing || e.length < 1.5) continue; const c = `${Math.floor(m.x / 60)},${Math.floor(m.z / 60)}`; if (!this.cells.has(c)) this.cells.set(c, { x: (Math.floor(m.x / 60) + 0.5) * 60, z: (Math.floor(m.z / 60) + 0.5) * 60, list: [], sum: 0 }); const C = this.cells.get(c); C.list.push(e); C.sum += e.length * e.busy;
     }
     this.people = Array.from({ length: n }, (_, id) => { const seed = sim.rand(), R = roleOf(seed); return { ...BLANK, id, seed, ...R, pad: R.gap || R.role === 'dog' ? BIN : 0, tall: 1, x: 1e6, z: 1e6, y: 0, ang: 0, v: 0, turn: 0, hold: 0, slow: 1, lost: 0, rest: 9, off: 0, wide: R.gap, file: 0, live: false, mode: 'walk', sway: 0, skos: 0, obok: 0, objazd: 0, czeka: 0, kt: 0, lat: hash(seed, 25) < 0.14 ? -0.6 * hash(seed, 24) : 0.12 + 0.86 * hash(seed, 24) }; }); // w Polsce chodzi się prawą stroną, więc strumienie w obie strony się rozdzielają; co siódma osoba idzie lewą
+    if (n >= 100) for (let i = 0; i < BIEGACZE; i++) { const seed = (i * 0.618034 + 0.137) % 1, woman = i % 2 === 1; this.people.push({ ...this.people[0], id: n + i, seed, role: 'bieg', bieg: true, woman, age: 0.24 + 0.34 * hash(seed, 5), old: false, hold: 0, gap: 0, wide: 0, pad: 0, front: 0, r: 0.3, pace: 2.45 + 0.75 * hash(seed, 22), lat: 0.2 + 0.6 * hash(seed, 24), dress: null, dress2: null }); } // biegacze: osobne ziarna, żeby nie zmieniać losów pozostałych
     { let n = 0; for (const p of this.people) if (n < 14 && !['dog', 'stroller'].includes(p.role)) { p.spare = true; n++; } } // rezerwa: chodzą po mieście dopiero po wyjściu z autobusu albo tramwaju
     this.dt = 0; this.people.board = this.board = new Boarding(this); // przystanki, wsiadanie i wysiadanie
     this.cele = new Cele(this, city); // dokąd kto idzie
@@ -120,15 +124,16 @@ export class Walkers {
   // ---------- pojawianie się ----------
   // Miejsce losowane wagą długości i ruchliwości, więc gęstość zależy od okolicy, a krótkie odcinki nie zbierają tłumu.
   put(p, rMin, rMax) {
-    const sim = this.sim, P = sim.player, l = this.around; if (!l.length || p.id >= this.quota) { p.live = false; p.x = 1e6; return false; }
+    const sim = this.sim, P = sim.player, l = this.around; if (!l.length || (p.bieg ? this.bezBiegu(p) : p.id >= this.quota)) { p.live = false; p.x = 1e6; return false; }
     for (let k = 0; k < 6; k++) {
-      let r = sim.rand() * this.total, c = l[0]; for (c of l) if ((r -= c.w) <= 0) break; r = sim.rand() * c.c.sum; let e = c.c.list[0]; for (e of c.c.list) if ((r -= e.length * e.busy) <= 0) break;
-      const dest = this.cele.pick(e); if (!dest && this.cele.ready && k < 5) continue; if (dest && e.twin && this.cele.left(dest, e.twin) < this.cele.left(dest, e)) e = e.twin; if (e.dead && e.twin && !e.twin.dead) e = e.twin; this.want(e); if (e.shut || e.dead || (e.crossing && this.blind(e)) || (rMin > 10 && !e.room) || this.jam(e) > 1.5) continue; const s = sim.rand() * e.length, off = this.lane(e, s, p.lat * this.wide(e), e.kerb ? p.pad : 0); if (off === null) continue; const q = e.point(s, off), d = Math.hypot(q.x - P.x, q.z - P.z); if (e.kerb && this.wet(q.x, q.z, 0.2 + p.gap / 2)) continue;
+      if (p.bieg) k -= 0.67; /* wybredny, więc próbuje więcej razy */ let r = sim.rand() * this.total, c = l[0]; for (c of l) if ((r -= c.w) <= 0) break; r = sim.rand() * c.c.sum; let e = c.c.list[0]; for (e of c.c.list) if ((r -= e.length * e.busy) <= 0) break;
+      if (p.bieg && sim.rand() > dlaBiegacza(e)) continue; const dest = this.cele.pick(e); if (!dest && this.cele.ready && k < 5) continue; if (dest && e.twin && this.cele.left(dest, e.twin) < this.cele.left(dest, e)) e = e.twin; if (e.dead && e.twin && !e.twin.dead) e = e.twin; this.want(e); if (e.shut || e.dead || (e.crossing && this.blind(e)) || (rMin > 10 && !e.room) || this.jam(e) > 1.5) continue; const s = sim.rand() * e.length, off = this.lane(e, s, p.lat * this.wide(e), e.kerb ? p.pad : 0); if (off === null) continue; const q = e.point(s, off), d = Math.hypot(q.x - P.x, q.z - P.z); if (e.kerb && this.wet(q.x, q.z, 0.2 + p.gap / 2)) continue;
       if (e.shut || d < rMin * 0.8 || d > rMax || sim.blocked(q.x, q.z, e.low ? pitY(q.x, q.z, true) : 0) || this.people.some((o) => o.live && o !== p && Math.abs(o.x - q.x) < 1.2 && Math.abs(o.z - q.z) < 1.2) || (rMin > 10 && d < 160 && (--this.looks < 0 || sim.seen(q.x, q.z)))) continue;
       this.board.quit(p); this.leave(p); Object.assign(p, { dest, edge: e, next: null, s, off, base: off, x: q.x, z: q.z, y: e.low ? pitY(q.x, q.z, true) : this.ground.height(q.x, q.z), /* od razu na swoim poziomie: inaczej przez klatkę wisi nad patelnią */ ang: q.ang, v: p.pace, hold: 0, slow: 1, mode: 'walk', live: true, wst: null, chce: null, znaj: null, lost: 0, wide: p.gap, file: 0, rest: 4 + sim.rand() * 20 }); this.want(e); return true;
     }
     p.live = false; p.x = 1e6; return false;
   }
+  bezBiegu(p) { return p.id - (this.people.length - BIEGACZE) >= BIEGACZE * (this.sim.share.people ?? 1); }
   // Najbliższy wolny pas do zadanego położenia; null, gdy w tym przekroju nie ma gdzie stanąć.
   lane(e, s, off, pad = 0) { for (let k = 0; k <= 2 * HALF; k++) for (const g of k ? [1, -1] : [1]) { const o = off + g * k * BIN; if (Math.abs(o) <= HALF * BIN + 0.01 && this.open(e, s, o) && (!pad || (this.open(e, s, o - pad) && this.open(e, s, o + pad)))) return o; } return null; }
   posted(x, z, m = 0) { const l = this.posts.get(key(x, z)); if (l) for (const q of l) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + m) return true; return false; }
@@ -141,7 +146,7 @@ export class Walkers {
   // Mając cel, idzie najkrótszą drogą (z odrobiną własnego zdania); bez celu raczej prosto i tam, gdzie jest ruch.
   choose(e, p = null) {
     let T = p?.dest ?? null; if (p && !T) T = p.dest = this.cele.pick(e, p.byl); const G = this.cele, l = (this.opts ??= []), w = (this.wagi ??= []); let n = 0, best = 1e9, sum = 0;
-    for (const o of e.next) { this.want(o); if (o.shut || (o.dead && !(T && G.left(T, o) < 1e8)) || (o.crossing && this.blind(o))) continue; const a = Math.abs(turn(e.headOut, o.headIn)); l[n] = o; w[n] = T ? G.left(T, o) + G.cost(o) + a * 2.5 + (o === e.twin ? 45 : a > 2.3 ? 18 : 0) /* ostry nawrót na równoległą ścieżkę */ + this.jam(o) * 8 : a; if (w[n] < best) best = w[n]; n++; }
+    for (const o of e.next) { this.want(o); if (o.shut || (o.dead && !(T && G.left(T, o) < 1e8)) || (o.crossing && this.blind(o))) continue; const a = Math.abs(turn(e.headOut, o.headIn)); l[n] = o; w[n] = T ? G.left(T, o) + G.cost(o) + a * 2.5 + (o === e.twin ? 45 : a > 2.3 ? 18 : 0) /* ostry nawrót na równoległą ścieżkę */ + this.jam(o) * 8 + (p?.bieg ? (1 - dlaBiegacza(o)) * Math.min(30, o.length) * 0.9 : 0) : a; if (w[n] < best) best = w[n]; n++; }
     for (let i = 0; i < n; i++) { const o = l[i]; w[i] = T && best < 1e8 ? Math.exp(-(w[i] - best) / 5) : Math.exp(-Math.abs(turn(e.headOut, o.headIn)) * 1.1) * o.busy ** 0.7 * (o.next.length ? 1 : 0.25) * (o.length < 1 ? 0.4 : 1); sum += w[i]; }
     let r = this.sim.rand() * sum; for (let i = 0; i < n; i++) if ((r -= w[i]) <= 0) return l[i]; return n ? l[0] : e.twin ?? null;
   }
@@ -178,7 +183,7 @@ export class Walkers {
   }
   reverse(p) { const e = p.edge; p.edge = e.twin; p.s = Math.max(0, e.length - p.s); p.off = -p.off; p.base = -(p.base ?? 0); p.next = null; }
   // Doszedł: ogląda witrynę, siada albo chwilę stoi, a potem idzie gdzie indziej.
-  there(p) { const c = p.dest; p.byl = c; p.dest = this.cele.pick(p.edge, c); p.next = null; p.wraca = true; if (c.co !== 'dalej' && !p.edge.crossing && !p.edge.low) { p.rest = 10 + this.sim.rand() * 20; this.pause(p, true); } if (p.mode === 'walk') this.back(p); }
+  there(p) { const c = p.dest; p.byl = c; p.dest = this.cele.pick(p.edge, c); p.next = null; p.wraca = true; if (!p.bieg && c.co !== 'dalej' && !p.edge.crossing && !p.edge.low) { p.rest = 10 + this.sim.rand() * 20; this.pause(p, true); } if (p.mode === 'walk') this.back(p); }
 
   // ---------- plan: kilka razy na sekundę ----------
   plan(p) {
@@ -197,7 +202,7 @@ export class Walkers {
     if (p.hold || p.mode !== 'walk' || p.talks === 2) { p.slow = 1; return; }
     if (p.znaj) { p.off = p.znaj.off; p.slow = p.znaj.slow; return; } // idzie przywitać się ze znajomym (crowd.js)
     // Witryna albo krótki postój z boku ścieżki.
-    if ((p.rest -= 6 / 60) < 0 && !p.talks && !e.crossing && rest > 3 && p.s > 1 && !e.low) { p.rest = 14 + sim.rand() * 40; this.pause(p); if (p.mode !== 'walk') return; }
+    if ((p.rest -= 6 / 60) < 0 && !p.bieg && !p.talks && !e.crossing && rest > 3 && p.s > 1 && !e.low) { p.rest = 14 + sim.rand() * 40; this.pause(p); if (p.mode !== 'walk') return; }
     // Boczne położenie: własny pas, a przy przeszkodzie najtańszy z kilku sąsiednich.
     const lim = this.wide(e), mid = clamp(p.lat * lim, -lim, lim), base = e.kerb ? this.lane(e, p.s + STEP, mid, p.pad) ?? this.lane(e, p.s + STEP, mid) ?? mid : mid, now = this.side(p), ca = Math.cos(p.ang), sa = Math.sin(p.ang), N = (this.nb ??= []); let nn = 0, slow = 1, best = base, cost = 1e9;
     // Sąsiad: położenie w bok, prędkość w bok, czas do minięcia, suma promieni, prędkość wzdłuż i część tempa, poniżej której nie zwalnia (z dwojga naprzeciw siebie jedno idzie śmielej).
@@ -248,7 +253,7 @@ export class Walkers {
   move(p, dt) {
     const sim = this.sim, P = sim.player; if (p.trip?.state === 'inside') return this.board.ride(p, dt); if (!p.live || Math.hypot(p.x - P.x, p.z - P.z) > REACH) { if (p.trip) { this.board.quit(p); p.live = false; } if (p.spare) { p.live = false; return; } if (this.fresh > 0 || (p.id + (this.tick >> 1)) % 4 === 0) this.put(p, this.fresh > 0 ? 6 : 45, REACH - 12); return; }
     // Daleki i niewidoczny czasem przenosi się bliżej, bo inaczej tłum z czasem rozchodzi się na boki.
-    if (p.id >= this.quota && !p.trip && (p.id + this.tick) % 40 === 0 && !sim.seen(p.x, p.z)) { this.leave(p); p.live = false; p.x = 1e6; return; }
+    if ((p.bieg ? this.bezBiegu(p) : p.id >= this.quota) && !p.trip && (p.id + this.tick) % 40 === 0 && !sim.seen(p.x, p.z)) { this.leave(p); p.live = false; p.x = 1e6; return; }
     if (!p.trip && this.tick % 6 === p.id % 6 && (p.id * 7 + Math.floor(this.tick / 6)) % 100 === 0 && Math.hypot(p.x - P.x, p.z - P.z) > 105 && !sim.seen(p.x, p.z)) { const o = { ...p }; if (!this.put(p, 45, 95)) Object.assign(p, o); return; }
     if (p.wst) return this.wstawiony(p, dt);
     if (this.tick % 6 === p.id % 6) this.plan(p);
