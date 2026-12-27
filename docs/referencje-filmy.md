@@ -193,3 +193,27 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 16:14 | droga rowerowa na południe, ok. (335, 160) | Droga asfaltowa ok. 3 m; po obu stronach gęsty, falujący żywopłot 0,5–0,6 m, wypełniający cały pas, pod nim ciemna ściółka | ? | 2 |
 | 16:33 | rondo Dmowskiego | Zebra tylko przez drogę rowerową, wysoka biała siatka reklamowa na ścianie, banner na ogrodzeniu, okrągły słup na środku placu | ? | 1 |
 | 16:53 | skarpa przy drodze rowerowej, za rondem | Trawnik z przetartą ziemią, właz w trawie, pojedyncze kuliste krzewy 1–1,5 m, ciemnoniebieska metalowa altana techniczna | ? | 1 |
+
+## Centrum nocą, wczesna jesień po deszczu (film 2)
+
+Źródło: PHA8PQmdyRM, 0:08–17:13, obejrzane próbkami co 45–80 s; ostatnich 2,5 minuty nie widziałem. Współrzędne przybliżone, wymiary na oko. Światło porównywać z porą `night` w `sky.js`; deszczu Tadeusz nie chce, więc mokrego asfaltu nie przenosić.
+
+| Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
+|---|---|---|---|---|
+| cały | niebo i światło | Niebo ciemnoszare, lekko ciepłe, bez gwiazd, nie granatowe; latarnie dają małe, bardzo jasne, prawie białe punkty z niewielką poświatą i wyraźne plamy światła; między latarniami jest naprawdę ciemno | ? | 3 |
+| 0:08, 3:00 | Pałac z Alej Jerozolimskich | Oświetlony ciepłym, żółtawym światłem od dołu na całej wysokości, najjaśniejsza rzecz w kadrze; hełm i iglica też jasne, ciepłe; dolne skrzydła ciemniejsze | ? | 3 |
+| 0:08, 3:00 | wieżowce | Rzadkie, nieregularne jasne okna i całe paski pięter; Złota 44 ma na krawędzi czerwone, ukośne pasy z białym obrysem; Varso ma biało świecące pasy pięter i jasny maszt | ? | 3 |
+| 0:25 | Aleje Jerozolimskie, hotel, ok. (400, 330) | Fasada z boniowaniem oświetlona ciepło z gzymsów, ciepłe kule przy wejściu; wzdłuż jezdni żywopłot z rudymi, jesiennymi liśćmi, 0,8 m | ? | 2 |
+| 1:10 | front kamienicy, chodnik | Wielkie okna lokalu z ciepłym, ciemnym wnętrzem, daszek z kutego żelaza z latarnią; płyty chodnika z długim odbiciem lamp i jasną, żebrowaną ścieżką | ? | 2 |
+| 1:58 | boczna uliczka na południe od Alej | Biała kamienica podświetlona od dołu zimnym światłem, sąsiednie ciemne; kontrast między nimi jest duży | może być poza mapą | 1 |
+| 3:51 | chodnik po północnej stronie Alej, przed stacją, ok. (200, 300) | Wysokie, słomkowe trawy z kłosami (1–1,3 m) po lewej, niskie, brązowiejące byliny po prawej, żebrowana ścieżka środkiem | ? | 3 |
+| 4:41 | stacja Warszawa Śródmieście, wschodni pawilon, ok. (140, 255) | Jasny, kamienny, niski pawilon; na krawędzi dachu biały, świecący napis z pojedynczych liter; 5 wysokich okien świeci od środka jasno i równo; niski murek granitowy przy trawniku, słupki, hulajnoga | pawilon jest, napis i okna nocą: ? | 3 |
+| 5:40 | kamienice po południowej stronie Alej | Trzy fasady w różnych odcieniach (jasna, szarobeżowa z łukowymi oknami, kremowa); świeci ok. 10–15% okien, w różnych barwach bieli; partery sklepów jasne | ? | 2 |
+| 6:37 | bok pawilonu, ok. (75, 275) | Pięć wysokich otworów z czarną kratą okien, drzwi pośrodku, nad drzwiami tabliczka i lampa; światło z okien kładzie się na drobnej kostce | ? | 2 |
+| 7:41 i 8:54 | skwer między stacją a Pałacem, ok. (−20, 230) | Okrągłe, jasne, betonowe kosze zwężane ku górze (0,9 m), niskie krzewy, granitowy krawężnik, siedziska na murku; pod latarnią liście świecą na żółto, reszta drzew prawie czarna; rabata z czerwonymi roślinami | ? | 2 |
+| 9:56 | park przy Emilii Plater | Drzewa częściowo bez liści, rzadkie korony na tle nieba; trawnik ciemny z plamami światła | ? | 2 |
+| 10:57 | róg Emilii Plater i Złotej, widok na Złote Tarasy | Ekran na narożniku zawija się na dwie ściany, bardzo jasny, oświetla okolicę; pod spodem neony i szyldy, przy jezdni niskie, czerwono-białe bariery drogowe | częściowo: `tarasy-szyldy.js`; ekran na narożniku: ? | 3 |
+| 12:18 | Złote Tarasy od Emilii Plater | Rząd świecących, białych szyldów na ciemnej, poziomo dzielonej ścianie; duża biała witryna-plansza | ? | 2 |
+| 13:39 | Sala Kongresowa, ok. (−100, 25) | Okrągła fasada z parami kolumn, ciemne litery nazwy nad gzymsem po obu stronach, płaskorzeźby i posągi we wnękach; latarnie z trzema ciepłymi kulami; remont: ogrodzenie z białymi, czarnymi i zielonymi planszami wysokości 2 m | litery i ogrodzenie: ? | 3 |
+| 14:55 | przy Kongresowej, od północnego zachodu | Za ogrodzeniem 3–4 piętra białych kontenerów budowlanych z niebieskimi oknami i rusztowaniem; słupki z łańcuchem lub poprzeczką, znak drogi jednokierunkowej | ? | 2 |
+| 16:09 | blok przy Emilii Plater | Ośmiopiętrowy blok z pasami balkonów, pionowy pas światła klatki schodowej, pojedyncze ciepłe okna; za nim czerwony wzór na Złotej 44 | ? | 2 |
