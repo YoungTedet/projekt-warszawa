@@ -11,7 +11,7 @@ export const NUMER = new Map(OSOBY.map((o, i) => [o.id, i]));
 export const RZECZY = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.butelka, S.paczek, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop, S.cane, S.wrap, S.guitar, S.box];
 const DODATKI = { hat: 'kapelusz', cap: 'czapka', sun: 'przeciwsloneczne', glasses: 'okulary', phones: 'sluchawki', backpack: 'plecak', tote: 'torba', cross: 'ukos', hood: 'kaptur' }; // slot z wardrobe.js → nazwa w `ma` obsady
 // Osoby stałe: miejsce na patelni albo imię w scence → ID. Kto ma własne imię w paczce, gra pod nim.
-export const STALI = { mowca: 'G01', grazynka: 'H07', kwiaciarka: 'H08', grajek: 'G04', 'bulki': 'H02', Kinga: 'A02', Halina: 'H03', Ola: 'B04', Dziadek: 'G02', skater1: 'A12', skater2: 'C06', skater3: 'B03', skater5: 'A11', skater6: 'B04', skater7: 'B09', skater8: 'B11' };
+export const STALI = { mowca: 'G01', grazynka: 'H07', kwiaciarka: 'H08', grajek: 'G04', 'bulki': 'H02', Kinga: 'A02', Halina: 'H03', Ola: 'B04', Dziadek: 'G02', skater1: 'A12', skater2: 'C06', skater3: 'B03', skater5: 'A11', skater6: 'B04', skater7: 'B09', skater8: 'B11', Wei: 'I01', Mei: 'I02', Guo: 'I03' };
 export const GRACZ = GRACZ_WPIS.id; // postać gracza, na desce i pieszo; nie ma jej w OSOBY, więc nikt w tłumie tak nie wygląda
 // „Typy z miasta” (typy.js) → style i osoby, które do nich pasują.
 const TYP = { 1: ['trening'], 2: ['trening'], 3: ['ulica', 'B09', 'C03'], 4: ['klasyka', 'C02'], 5: ['lato', 'weekend'], 6: ['weekend', 'miasto'], 7: ['klasyka', 'biuro'], 8: ['ulica', 'lato', 'B10'], 9: ['ulica', 'lato'], 10: ['ulica', 'warstwy'] };
