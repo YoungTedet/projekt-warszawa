@@ -26,6 +26,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Garaż na podwórku | `world/podworka.js` (`WROTA`) | −353,2, −38,4 | 1 | 3 | dwa skrzydła w ramie, zawiasy, skobel z kłódką, próg, numer z szablonu |
 | Stacja transformatorowa | `world/podworka.js` (`TRAFO`) | −379,6, 81,2 | 1 | 3 | ościeżnice, zawiasy, klamki z kłódkami, tablica ostrzegawcza, obróbka dachu, rura spustowa |
 | Piaskownice na placach zabaw | `world/podworka.js` (`PIASEK`) | −319,8, −130,6 | 2 | 1 | krawędziaki z siedziskami w narożach, rozgrzebany piasek, babki i zabawki |
+| Portal przy Mariańskiej 1 | `world/podworka.js` (`PORTAL`) | −359,5, −148,4 | 1 | 2 | boniowane ościeża, drzwi z kratą i uchwytami, sień za szybą, domofon, tabliczka, lampy |
 
 ## Do zrobienia
 
@@ -41,7 +42,6 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Żółte siedziska | `decor/plac-meble.js:82` | 210,1, −86,1 | 4 | 2 | faza na krawędzi, cokół, przetarcia |
 | Kandelabry placu: puste tabliczki | `decor/plac-centralny.js:202` | 98,4, −14,4 | 8 słupów po 4 | 1 | relief albo napis na płytce |
 | Totem i słupki kolejki w hali dworca | `decor/dworzec-hala.js:225` | −206,5, 326,5 | 4 + 2 rzędy | 1 | podstawa z fazą, taśma z zaczepem |
-| Portal i przychodnia na podwórku | `world/podworka.js:57` | −359,5, −148,4 | 1 + 1 | 2 | skrzydła z płycinami, domofon, szyld |
 | Prosty rower i stacja wynajmu | `world/street.js:164` | −439,2, 178 | 24 | 1 | rower ze szprychami i przerzutką, stojak jak w `stacja-rowerow.js` |
 
 ## W plikach zajętych przez inne zadania (tylko do wiadomości)
