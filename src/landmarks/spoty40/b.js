@@ -16,6 +16,10 @@ export const LATARNIA = { a: 4.2, b: 7.4, v: 1.0, h: 0.45 };
 const F = FASADA, skos = (u) => (F.h * (u - F.u0)) / (F.u1 - F.u0);
 const pas = (u0, u1, v0, v1) => [-1, 1].map((z) => ({ u0, u1, v0: Math.min(z * v0, z * v1), v1: Math.max(z * v0, z * v1), h: skos(u1), f: (u) => Math.max(0, skos(u)) }));
 
+// Posąg: skrzynia transportowa (jej ścianka to najazd), pusty cokół i laweta; `posag` to środek posągu, `y` wysokość podłogi lawety.
+export const PRACOWNIA = { najazd: -2.5, skrzynia: [-0.2, 2.1, 0.62, 0.6], cokol: [3.1, 5.5, 1.45, 2.35, 0.5], laweta: [1.1, 3.7, -3.0, -1.38], posag: [2.4, -2.19], y: 0.46 };
+const O = PRACOWNIA;
+
 export const PARTIA = [
   { id: 'szachy', nr: 44, name: 'Szachy w parku', opis: 'Najazd na szachownicę, slalom między pionkami i ślizg po leżącym królu', x: -47.7, z: -218.9, angle: -34, trawa: true, start: [-8.5, -0.2], parts: [
     plyta(-6.7, -4.45, -1.5, 1.6), plyta(3.05, 8.7, -1.1, 1.5), { ...plyta(-3, 3, -3, 3), ...ukryty }, tor([[-4.45, 0], [-3, S.h]], -1.45, 0.35, 'sklejka'),
@@ -30,4 +34,7 @@ export const PARTIA = [
     wlasny('fasada', 0, 0, 0, { pola: [...pas(F.u0, F.okna[0][0], F.srodek, F.v), ...pas(F.okna[0][1], F.okna[1][0], F.srodek, F.v), ...pas(F.okna[1][1], F.u1, F.srodek, F.v), ...F.okna.flatMap(([a, b]) => pas(a, b, F.okno[1], F.v))], linie: [[[F.u1, -F.v, F.h], [F.u1, F.v, F.h]], ...[-F.v, F.v].map((v) => [[-0.6, v, skos(-0.6)], [F.u1, v, F.h]])] }),
     wlasny('latarnia_atrapa', 0, 0, 0, { bryly: [[LATARNIA.a + 0.1, LATARNIA.b, LATARNIA.v - 0.05, LATARNIA.v + 0.05, LATARNIA.h], [LATARNIA.a - 0.12, LATARNIA.a + 0.1, LATARNIA.v - 0.15, LATARNIA.v + 0.15, 0.55]], linie: [[[LATARNIA.a + 0.3, LATARNIA.v, LATARNIA.h], [LATARNIA.b, LATARNIA.v, LATARNIA.h]]] }),
     wlasny('wozek_weglarza', 5.3, -1.75, 6, { bryly: [[-0.8, 0.8, -0.5, 0.5, 0.95], [-0.5, 0.5, -0.72, 0.72, 1.0]] }), wlasny('rekwizyty', 0, 0, 0, { bryly: [[2.85, 3.45, -2.5, -1.9, 0.9], [7.45, 7.95, -2.3, -1.8, 0.9]] })] },
+  { id: 'posag', nr: 45, name: 'Posąg do konserwacji', opis: 'Ścianka skrzyni jako najazd i pusty cokół jako murek', x: 103.5, z: 117, angle: -18, start: [-7.6, 0], parts: [
+    { ...tor([[O.najazd, 0], [O.skrzynia[0], O.skrzynia[3]]], -0.6, 0.6), ...ukryty }, ...pacholki([0.35, -2.9], [0.35, -1.5]),
+    wlasny('posag_laweta', 0, 0, 0, { bryly: [[O.skrzynia[0], O.skrzynia[1], -O.skrzynia[2], O.skrzynia[2], O.skrzynia[3]], [O.cokol[0], O.cokol[1], O.cokol[2], O.cokol[3], O.cokol[4]], [...O.laweta, 1.5], [O.laweta[1], O.laweta[1] + 1.05, -2.35, -2.03, 0.5], [6.0, 6.75, -2.75, -2.25, 0.85]] })] },
 ];
