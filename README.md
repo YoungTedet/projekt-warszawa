@@ -141,7 +141,7 @@ Zasady są w [CONTRIBUTING.md](CONTRIBUTING.md), a lista tego, co jest w toku i 
 
 ## Źródła i licencje
 
-- **Mapa:** © OpenStreetMap contributors, licencja [ODbL](https://www.openstreetmap.org/copyright). Podpis na mapie musi zostać. Sklepy stoją tam, gdzie w rzeczywistości, i mają prawdziwą branżę, ale nazwy na szyldach są zmyślone.
+- **Mapa:** © OpenStreetMap contributors, licencja [ODbL](https://www.openstreetmap.org/copyright). Podpis na mapie musi zostać. Wysokości budynków: Główny Urząd Geodezji i Kartografii, NMPT (`docs/geoportal-wysokosci.md`). Sklepy stoją tam, gdzie w rzeczywistości, i mają prawdziwą branżę, ale nazwy na szyldach są zmyślone.
 - **Tekstury:** [Poly Haven](https://polyhaven.com/license), licencja CC0. Lista plików i autorów: [docs/tekstury.md](docs/tekstury.md).
 - **Głosy rozmów:** wygenerowane przez sztuczną inteligencję (ElevenLabs, model eleven_v4, plan Starter), głosami z biblioteki ElevenLabs i kilkoma zaprojektowanymi z opisu. Nie naśladują prawdziwych osób. Nagrania służą tylko tej grze i nie obejmie ich licencja kodu. Są w `glosy/`, dopóki repozytorium jest prywatne.
 - **Reklamy i szyldy:** parodie. Zdjęcia do nich wygenerował model obrazów, napisy i znaki składa kod. Szczegóły: [docs/grafiki.md](docs/grafiki.md).

@@ -178,7 +178,7 @@ let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (capti
 const PRZYLOT = q.has('cel') ? (zamek ? ZAMKOWE : MIEJSCA).find((m) => m.id === q.get('cel')) ?? (q.has('px') ? { name: KRAJE[zamek ? 'zamek' : 'centrum'], x: qn('px', 0), z: qn('pz', 0) } : null) : null; // z drugiego kawałka mapy: ?obszar=…&cel=<id z config/mapa.js> albo cel=punkt&px=…&pz=…
 if (PRZYLOT) PRZYLOT.stoi ? goTo(...PRZYLOT.stoi) : naPunkt(PRZYLOT.x, PRZYLOT.z); else goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 sky.set(Math.max(0, TIMES.findIndex((t) => t.id === (q.get('pora') ?? 'golden')))); // bez „pora” w adresie gra zaczyna się o złotej godzinie
-if (zamek) document.getElementById('osm')?.append(' | Wysokości terenu: GUGiK, NMT');
+document.getElementById('osm')?.append(zamek ? ' | Wysokości terenu: GUGiK, NMT' : ' | Wysokości budynków: GUGiK, NMPT');
 hud.setTime(sky.current.label);
 hud.help(!q.has('x') && !q.has('deska') && !PRZYLOT); if (PRZYLOT && q.has('jazda')) toggleBoard();
 if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
