@@ -1,0 +1,96 @@
+# Modele na spoty i w okolice Zamku
+
+Dwa niezależne zestawy uproszczonych modeli ze Sketchfaba, wszystkie na licencji CC BY 4.0 (odczytana z opisu wpisanego w każdy plik GLB). Surowe pliki leżą poza repozytorium.
+W grze jeszcze nie stoją: to same dane, bez miejsc, kolizji i fizyki.
+
+| Zestaw | Siatki | Tekstura |
+|---|---|---|
+| 25 modeli na spoty | `public/modele/spoty.dat` (2,1 MB) | `public/modele/spoty.ktx2` (1,5 MB, 2048 × 4096) |
+| 7 modeli w okolice Zamku | `public/modele/zamek.dat` (1,1 MB) | `public/modele/zamek.ktx2` (0,5 MB, 2048 × 1536) |
+
+## Format
+
+Plik `.dat` jest spakowany gzipem: 4 bajty długości nagłówka (little endian), nagłówek JSON, dalej bufory. Nagłówek to `klucz → { q, min, max, lod: [bliski, średni, daleki] }`, a poziom to `{ v, i, p, n, u, x }`: liczba wierzchołków i indeksów oraz przesunięcia buforów liczone od końca nagłówka.
+`p` Int16 × `q` = metry, `n` Int8 / 127, `u` Uint16 / 65535, `x` Uint16 (indeksy).
+Osie: x wzdłuż długości, y w górę, z w bok; środek w (0, 0), spód na y = 0. Jeden zestaw = jeden atlas = jeden materiał, więc pule instancji mogą go dzielić. Materiał musi być dwustronny (`DoubleSide`), a tekstura jest w sRGB i ma wpalone lekkie cieniowanie zagłębień.
+
+## Krawędzie do ślizgu (metry, układ modelu)
+
+Zmierzone na najbliższym poziomie, z dokładnością ok. 1–2 cm.
+
+| Klucz | Krawędzie i powierzchnie |
+|---|---|
+| `rurka` | rura na y 0,69, wzdłuż x od −2,49 do 2,49, przy z = 0, szerokość 0,14 |
+| `bariera` | górna krawędź na y 1,05, wzdłuż x od −2,17 do 2,17, przy z od 0,12 do 0,18; jazda od strony +z, słupki od −z |
+| `rury` | górne rury ok. y 1,2–1,48, wzdłuż x; stalowe słupki stojaka wystają do 1,97, więc ślizg po całej długości jest zablokowany |
+| `kratownica` | dwie górne rury na y 0,29, wzdłuż x (1,25 m), przy z ±0,12; odcinki można łączyć w szereg |
+| `kontener` | długie ściany i tył na y 0,88, wzdłuż x przy z ok. ±1,19; wysoki przód od strony +x na 1,59; dno na 0,02 |
+| `przyczepa` | platforma na y 0,53, x od −2,8 do ok. 1,4, z do ok. ±0,8; nadkola do 0,83 przy x od −2,17 do −0,65; dyszel od strony +x |
+| `paleta` | paleta na 0,10, warstwy bloczków ok. 0,29, 0,48 i 0,68 |
+| `plyty` | kostka na y 0,49, przy x od 0,35 wyższy rząd na 0,58; paleta na 0,13 |
+| `skrzynia` | wieko na 1,04, niższy próg na 0,44 |
+| `wozek` | platforma na y 0,27, x ±0,6, z ±0,29; uchwyt od strony −x do 0,92 |
+| `paleciak` | widły na y 0,08, x od −0,75 do ok. 0,4, przy z ok. ±0,21; dyszel od strony +x |
+| `rampa` | pochylnia rośnie w stronę +x: 0,04 na początku, 0,17 w środku, 0,39 przy x 0,74, 0,57 przy x 1,10, krawędź na 0,64 |
+| `najazd` | próg 0,055, przejazd wzdłuż z |
+| `tory` | główki szyn na y 0,27, wzdłuż x (7,24 m), przy z ±0,75 |
+| `materac` | góra na y 0,37, przy brzegach 0,29 |
+| `beben` | stojący: tarcza na y 0,89, średnica 0,89 |
+| `stojak` | łuki do y 0,75 i 0,05 u dołu, przy z = 0; nie jest ciągłą krawędzią |
+| `rusztowanie` | podesty ok. y 2,0, 4,0 i 5,94 |
+| `namiot` | dolny brzeg dachu ok. y 1,9–2,0, boczne płachty do ok. 0,8 |
+| `ciezarowka` | dach zabudowy na 3,24, przód od strony +x |
+
+`koparka`, `glosniki`, `lezak`, `liny` i `slup` nie mają krawędzi do jazdy, tylko bryłę do kolizji.
+
+## Modele na spoty
+
+| Klucz | Model | Autor | Trójkąty: oryginał → trzy poziomy | Wymiary x × z × y (m) | Zmiany |
+|---|---|---|---|---|---|
+| `koparka` (koparka) | [Hitachi excavator](https://sketchfab.com/3d-models/hitachi-excavator-3dde2c846cc54a4d9fabcc821c9b9caa) | Lassi Kaukonen | 299999 → 10000, 3600, 2000 | 10,23 × 4,36 × 5,88 | napisy producenta zamalowane |
+| `ciezarowka` (ciężarówka z zabudową) | [Box-truck](https://sketchfab.com/3d-models/box-truck-b0e8788b6b774fe3a18eda1895a2b8fe) | Cristian Rus | 31357 → 10499, 3599, 1299 | 7,20 × 2,92 × 3,24 | znak na zabudowie zamalowany |
+| `kontener` (kontener na gruz) | [German Skip-Waste Container  (Low-Poly Asset)](https://sketchfab.com/3d-models/german-skip-waste-container-low-poly-asset-8eb3cde3502d423b83cbb48b7e48ef6e) | TRYFIELD | 506 → 504, 299, 90 | 6,50 × 2,42 × 1,59 | bez jednej zdublowanej warstwy farby |
+| `paleta` (paleta bloczków betonowych) | [Construction Pallet - Photoscan (Optimized)](https://sketchfab.com/3d-models/construction-pallet-photoscan-optimized-ee1dc525a33d499bbad75c4e110050cd) | GameDev Nick | 91444 → 4000, 1400, 800 | 1,20 × 1,09 × 0,69 |  |
+| `namiot` (namiot targowy) | [Display Tent](https://sketchfab.com/3d-models/display-tent-3a4443d29ae34efcbf6a4e97993a216e) | Dimension Dazzle | 79264 → 6500, 2199, 500 | 6,01 × 3,06 × 2,99 |  |
+| `rury` (stos rur w stojaku) | [Concrete Pipes_12_MB](https://sketchfab.com/3d-models/concrete-pipes-12-mb-7b156401a8aa4f01880618c938a219f9) | Mehdi Shahsavan | 13154 → 4000, 1600, 900 | 5,00 × 2,06 × 1,97 |  |
+| `skrzynia` (skrzynia na sprzęt) | [Transport case](https://sketchfab.com/3d-models/transport-case-812e6f81a90e4e1a9d28ae3831f2b44b) | Sousinho | 13283 → 3599, 1300, 260 | 1,20 × 0,78 × 1,06 |  |
+| `glosniki` (głośniki sceniczne) | [Line array speaker - Free 3D Model](https://sketchfab.com/3d-models/line-array-speaker-free-3d-model-c7d35583196a46279c7eae6cd43ce854) | Horrd | 30056 → 4000, 1300, 600 | 0,91 × 0,70 × 1,84 |  |
+| `kratownica` (odcinek kratownicy) | [Square Truss Straight Segment 21](https://sketchfab.com/3d-models/square-truss-straight-segment-21-f43719b6267645a587a9d3959b5f2d2b) | akerStudio | 13744 → 2600, 1000, 926 | 1,25 × 0,29 × 0,29 |  |
+| `najazd` (najazd na kable) | [Cable Cover Protector Yellow 3D Scan](https://sketchfab.com/3d-models/cable-cover-protector-yellow-3d-scan-12bef97383274bd9aa31e233baefd58f) | grafi | 99986 → 1200, 400, 100 | 0,51 × 0,43 × 0,05 |  |
+| `rampa` (najazd z desek) | [Game Ready Wooden Stunt Ramp / Low Poly](https://sketchfab.com/3d-models/game-ready-wooden-stunt-ramp-low-poly-29088719bd8049ceba68ebae15238736) | PropShop™ | 1054 → 1054, 500, 400 | 3,00 × 1,45 × 0,64 | napisy na beczkach zamalowane, beczki własne |
+| `rurka` (rurka skaterska) | [DIY Skate Rail / Low Poly](https://sketchfab.com/3d-models/diy-skate-rail-low-poly-3a203460f48047a7be373a09cf24beb2) | Pedro@What-a-mess | 150 → 150, 150, 80 | 4,98 × 0,89 × 0,69 | nazwa sklepu zamalowana |
+| `wozek` (wózek bagażowy) | [BaggageCart](https://sketchfab.com/3d-models/baggagecart-0d624fe6d01045a2a66a038cea6cfb00) | kurasdenis95 | 5774 → 2999, 1100, 500 | 1,20 × 0,58 × 0,92 |  |
+| `paleciak` (paleciak) | [Low Poly Pallet Jack](https://sketchfab.com/3d-models/low-poly-pallet-jack-5b0b9b7b1e1640cf9804588a763cc9f1) | Monke | 1854 → 1854, 900, 450 | 1,54 × 0,55 × 1,21 |  |
+| `lezak` (leżak) | [deck chair](https://sketchfab.com/3d-models/deck-chair-38de6171cbeb41c5bdc49c07df76ede9) | MaX3Dd | 1576 → 1576, 800, 599 | 1,06 × 0,67 × 0,94 |  |
+| `przyczepa` (przyczepa z platformą) | [Trailer](https://sketchfab.com/3d-models/trailer-b2dd63b6c34d4a3a934abcafa6924b98) | jimbogies | 123944 → 9000, 3399, 1399 | 5,73 × 2,53 × 0,83 |  |
+| `plyty` (paleta kostki brukowej) | [Pile of paving stones on a wooden pallet](https://sketchfab.com/3d-models/pile-of-paving-stones-on-a-wooden-pallet-0bfb0a34680f489ebcf1f605ed49cf69) | Оrрндп ЯТG | 48996 → 4000, 1499, 700 | 1,35 × 1,12 × 0,58 | bez czarnego spodu skanu |
+| `tory` (tor z podkładami) | [Gleisabschnitt / WWII Railway](https://sketchfab.com/3d-models/gleisabschnitt-wwii-railway-b8a23bf1330e4741be2e3732b9bd9372) | Alexandr Kovbasa | 3402 → 3400, 1499, 700 | 7,24 × 2,46 × 0,27 |  |
+| `stojak` (stojak rowerowy) | [Bike Rack](https://sketchfab.com/3d-models/bike-rack-bb71ca627c5c44aba68c610fbfa24cd2) | Sam54123 | 8384 → 2000, 800, 560 | 2,12 × 0,07 × 0,76 |  |
+| `rusztowanie` (rusztowanie) | [Realistic Metal Scaffolding](https://sketchfab.com/3d-models/realistic-metal-scaffolding-c1f03864ec72449c8968f0630c287c8d) | Jungle Jim | 28028 → 9000, 4000, 1800 | 7,89 × 0,85 × 6,49 |  |
+| `slup` (słup ogłoszeniowy) | [Advertising column](https://sketchfab.com/3d-models/advertising-column-6bf641d1fd86426abd1edf1bc69a8f86) | GGBot | 212 → 212, 212, 100 | 1,57 × 1,54 × 3,65 | prawdziwe plakaty zastąpione naszymi, zmyślonymi |
+| `materac` (materac) | [Mattress](https://sketchfab.com/3d-models/mattress-6a526b42e6a34a4ba12136a40d9a686b) | Miguel Ángel Jiménez | 34368 → 2500, 900, 250 | 1,84 × 1,24 × 0,38 |  |
+| `liny` (słupki z liną) | [Red Velvet Rope Barriers](https://sketchfab.com/3d-models/red-velvet-rope-barriers-809c332e18f54d4784a94456fa1cecc8) | danlovesmothers | 10000 → 3500, 1400, 500 | 3,07 × 0,34 × 0,99 |  |
+| `bariera` (stalowa bariera drogowa) | [GuardRail and Terminal](https://sketchfab.com/3d-models/guardrail-and-terminal-693dee3dc6a1495f90ab0ba1f8237cb4) | xplanepilot | 2936 → 2936, 1300, 849 | 4,34 × 0,40 × 1,09 |  |
+| `beben` (bęben po kablu) | [Cable Spool](https://sketchfab.com/3d-models/cable-spool-22ddb8e02f944fb7b5662f14fdc50e5e) | wolfgar74 | 1664 → 1664, 800, 300 | 0,89 × 0,89 × 0,89 |  |
+
+## Modele w okolice Zamku
+
+| Klucz | Model | Autor | Trójkąty: oryginał → trzy poziomy | Wymiary x × z × y (m) | Zmiany |
+|---|---|---|---|---|---|
+| `latarnia` (latarnia czarna) | [Classic Street Lamp Post](https://sketchfab.com/3d-models/classic-street-lamp-post-dea5920f66814e04a66fa87b338e0e8d) | sacapuntas | 11012 → 2500, 1000, 350 | 0,63 × 0,70 × 4,49 |  |
+| `lampa` (latarnia miedziana) | [Ornate Bronze & Copper Lantern Light Pole](https://sketchfab.com/3d-models/ornate-bronze-copper-lantern-light-pole-2e70264dc2664e3b846303926db75089) | mana5677 | 16412 → 4500, 1700, 600 | 0,80 × 0,76 × 4,20 |  |
+| `bruk` (kawałek bruku) | [cobblestone ground - lowpoly](https://sketchfab.com/3d-models/cobblestone-ground-lowpoly-a70ea3530a004baebe6c33c29cebe1de) | SPLEEN VISION | 256 → 256, 64, 8 | 7,94 × 4,00 × 0,00 |  |
+| `portal` (portal kamienicy) | [Portal kamienicy Sienkiewicza 26 - Grudziądz](https://sketchfab.com/3d-models/portal-kamienicy-sienkiewicza-26-grudziadz-397e6d1e2571411da0d49231ae8708d7) | Aleksander Juszyński | 199999 → 7999, 2999, 1199 | 3,44 × 2,19 × 3,55 |  |
+| `powoz` (powóz bez konia) | [Horse Drawn Carriage 3](https://sketchfab.com/3d-models/horse-drawn-carriage-3-4b0d0dda020041d8a9011b3b6a9c4bde) | gogiart | 14311 → 9000, 3600, 2399 | 6,17 × 1,88 × 2,04 |  |
+| `lodka` (łódka z wiosłami) | [Wooden Boat](https://sketchfab.com/3d-models/wooden-boat-627ba38e06aa4536b90706a8626c74d4) | donnichols | 8770 → 4500, 1800, 1100 | 4,87 × 4,71 × 0,94 |  |
+| `barka` (barka rzeczna) | [River Barge Amar](https://sketchfab.com/3d-models/river-barge-amar-8d56ba310e654b8da3413c27ff0e4ed1) | martyn169 | 107169 → 13999, 8940, 6014 | 61,56 × 7,00 × 10,86 |  |
+
+`bruk` to płaski kawałek z teksturą, `portal` to skan samej ściany, otwarty z tyłu. `lodka` ma rozłożone wiosła, stąd szerokość. `barka` w dalekim poziomie nadal ma 6 tys. trójkątów, bo przy mniejszej liczbie kadłub się rozpadał.
+`stojak` w dalekim poziomie ma cienki pasek przy ziemi między nogami: podmieniaj go dopiero z daleka (od ok. 40 m).
+Wszystkie modele zostały uproszczone, a ich tekstury przeniesione do wspólnego atlasu.
+
+## Odtworzenie
+
+1. `blender -b --factory-startup -P scripts/modele/spoty.py -- <folder z GLB> <folder roboczy> <klucze…>`
+2. `python3 scripts/modele/spoty-atlas.py <folder roboczy> <spoty|zamek> public`
+3. `node scripts/modele/spoty-ktx2.mjs <atlas.rgba> <szerokość> <wysokość> <spoty|zamek> <ktx2-encoder>`
