@@ -1,0 +1,200 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "430x210x270_1_Cardboard_Box_Mat_0",
+  "rodzic": "430x210x270_1",
+  "siatka": 0,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   0.407,
+   0.29,
+   0.005
+  ],
+  "max": [
+   0.629,
+   0.56,
+   0.44
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "290x170x190_1_Cardboard_Box_Mat_0",
+  "rodzic": "290x170x190_1",
+  "siatka": 1,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   -0.452,
+   0.0,
+   0.389
+  ],
+  "max": [
+   -0.153,
+   0.19,
+   0.574
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "290x290x290_1_Cardboard_Box_Mat_0",
+  "rodzic": "290x290x290_1",
+  "siatka": 2,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   -0.129,
+   -0.0,
+   -0.126
+  ],
+  "max": [
+   0.161,
+   0.29,
+   0.164
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "290x290x400_1_Cardboard_Box_Mat_0",
+  "rodzic": "290x290x400_1",
+  "siatka": 3,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   -0.68,
+   -0.0,
+   -0.077
+  ],
+  "max": [
+   -0.191,
+   0.29,
+   0.372
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "430x210x270_2_Cardboard_Box_Mat_0",
+  "rodzic": "430x210x270_2",
+  "siatka": 4,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   -0.46,
+   0.29,
+   -0.102
+  ],
+  "max": [
+   0.008,
+   0.56,
+   0.21
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "290x170x190_2_Cardboard_Box_Mat_0",
+  "rodzic": "290x170x190_2",
+  "siatka": 5,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   0.084,
+   0.29,
+   -0.164
+  ],
+  "max": [
+   0.411,
+   0.48,
+   0.089
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "430x210x270_3_Cardboard_Box_Mat_0",
+  "rodzic": "430x210x270_3",
+  "siatka": 6,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   -0.136,
+   0.0,
+   0.259
+  ],
+  "max": [
+   0.362,
+   0.21,
+   0.743
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "290x290x400_2_Cardboard_Box_Mat_0",
+  "rodzic": "290x290x400_2",
+  "siatka": 7,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   0.186,
+   -0.0,
+   -0.167
+  ],
+  "max": [
+   0.675,
+   0.29,
+   0.281
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "290x170x190_3_Cardboard_Box_Mat_0",
+  "rodzic": "290x170x190_3",
+  "siatka": 8,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   0.015,
+   0.48,
+   -0.2
+  ],
+  "max": [
+   0.357,
+   0.65,
+   0.126
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "290x290x290_2_Cardboard_Box_Mat_0",
+  "rodzic": "290x290x290_2",
+  "siatka": 9,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   0.386,
+   -0.0,
+   0.265
+  ],
+  "max": [
+   0.767,
+   0.29,
+   0.646
+  ]
+ },
+ {
+  "wezel": 24,
+  "nazwa": "290x170x190_4_Cardboard_Box_Mat_0",
+  "rodzic": "290x170x190_4",
+  "siatka": 10,
+  "material": "Cardboard_Box_Mat",
+  "trojkaty": 108,
+  "min": [
+   -0.332,
+   0.56,
+   -0.088
+  ],
+  "max": [
+   -0.11,
+   0.85,
+   0.119
+  ]
+ }
+]

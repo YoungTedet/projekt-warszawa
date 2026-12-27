@@ -1,0 +1,326 @@
+[
+ {
+  "wezel": 5,
+  "nazwa": "Object_5",
+  "rodzic": "Body1_2",
+  "siatka": 0,
+  "material": "Material.012",
+  "trojkaty": 564,
+  "min": [
+   -0.226,
+   0.019,
+   -0.22
+  ],
+  "max": [
+   -0.217,
+   0.096,
+   0.13
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Object_7",
+  "rodzic": "Body10_3",
+  "siatka": 1,
+  "material": "Material.006",
+  "trojkaty": 396,
+  "min": [
+   -0.2,
+   0.019,
+   -0.22
+  ],
+  "max": [
+   -0.187,
+   0.087,
+   0.13
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "Object_9",
+  "rodzic": "Body11_4",
+  "siatka": 2,
+  "material": "Material.005",
+  "trojkaty": 770,
+  "min": [
+   0.364,
+   -0.163,
+   -0.768
+  ],
+  "max": [
+   0.964,
+   -0.095,
+   -0.018
+  ]
+ },
+ {
+  "wezel": 11,
+  "nazwa": "Object_11",
+  "rodzic": "Body12_5",
+  "siatka": 3,
+  "material": "Material.008",
+  "trojkaty": 972,
+  "min": [
+   0.997,
+   -0.17,
+   -0.768
+  ],
+  "max": [
+   1.597,
+   -0.101,
+   -0.018
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "Object_13",
+  "rodzic": "Body13_6",
+  "siatka": 4,
+  "material": "Material.009",
+  "trojkaty": 1738,
+  "min": [
+   -0.856,
+   -0.162,
+   0.145
+  ],
+  "max": [
+   -0.256,
+   -0.099,
+   0.895
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "Object_15",
+  "rodzic": "Body14_7",
+  "siatka": 5,
+  "material": "Material.004",
+  "trojkaty": 1596,
+  "min": [
+   -1.528,
+   -0.158,
+   0.145
+  ],
+  "max": [
+   -0.928,
+   -0.099,
+   0.895
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Object_17",
+  "rodzic": "Body15_8",
+  "siatka": 6,
+  "material": "Material.011",
+  "trojkaty": 892,
+  "min": [
+   -1.796,
+   -0.175,
+   -1.666
+  ],
+  "max": [
+   -1.19,
+   -0.098,
+   -0.909
+  ]
+ },
+ {
+  "wezel": 19,
+  "nazwa": "Object_19",
+  "rodzic": "Body16_9",
+  "siatka": 7,
+  "material": "Material.003",
+  "trojkaty": 1300,
+  "min": [
+   -1.066,
+   -0.164,
+   -0.768
+  ],
+  "max": [
+   -0.316,
+   -0.093,
+   -0.168
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "Object_21",
+  "rodzic": "Body17_10",
+  "siatka": 8,
+  "material": "Material.014",
+  "trojkaty": 680,
+  "min": [
+   -1.765,
+   -0.155,
+   -0.768
+  ],
+  "max": [
+   -1.165,
+   -0.1,
+   -0.018
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Object_23",
+  "rodzic": "Body18_11",
+  "siatka": 9,
+  "material": "Material.001",
+  "trojkaty": 1032,
+  "min": [
+   -0.256,
+   -0.164,
+   -0.768
+  ],
+  "max": [
+   0.35,
+   -0.085,
+   -0.012
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "Object_25",
+  "rodzic": "Body19_12",
+  "siatka": 10,
+  "material": "Material.015",
+  "trojkaty": 1840,
+  "min": [
+   1.66,
+   -0.158,
+   -0.741
+  ],
+  "max": [
+   2.26,
+   -0.108,
+   0.009
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "Object_27",
+  "rodzic": "Body3_13",
+  "siatka": 11,
+  "material": "material_0",
+  "trojkaty": 1044,
+  "min": [
+   -0.37,
+   0.019,
+   -0.22
+  ],
+  "max": [
+   -0.34,
+   0.078,
+   0.13
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "Object_29",
+  "rodzic": "Body4_14",
+  "siatka": 12,
+  "material": "material_0",
+  "trojkaty": 820,
+  "min": [
+   -0.166,
+   0.02,
+   -0.22
+  ],
+  "max": [
+   -0.151,
+   0.091,
+   0.13
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "Object_31",
+  "rodzic": "Body5_15",
+  "siatka": 13,
+  "material": "Material.010",
+  "trojkaty": 1700,
+  "min": [
+   -0.266,
+   0.019,
+   -0.22
+  ],
+  "max": [
+   -0.243,
+   0.082,
+   0.13
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "Object_33",
+  "rodzic": "Body6_16",
+  "siatka": 14,
+  "material": "Material.007",
+  "trojkaty": 1594,
+  "min": [
+   -0.302,
+   0.019,
+   -0.22
+  ],
+  "max": [
+   -0.283,
+   0.088,
+   0.13
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "Object_35",
+  "rodzic": "Body7_17",
+  "siatka": 15,
+  "material": "Material.013",
+  "trojkaty": 524,
+  "min": [
+   -0.405,
+   0.019,
+   -0.22
+  ],
+  "max": [
+   -0.387,
+   0.074,
+   0.13
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "Object_37",
+  "rodzic": "Body8_18",
+  "siatka": 16,
+  "material": "Material.002",
+  "trojkaty": 790,
+  "min": [
+   -0.129,
+   0.02,
+   -0.22
+  ],
+  "max": [
+   -0.116,
+   0.099,
+   0.13
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "Object_39",
+  "rodzic": "Body9_19",
+  "siatka": 17,
+  "material": "Material.016",
+  "trojkaty": 1352,
+  "min": [
+   -0.332,
+   0.019,
+   -0.22
+  ],
+  "max": [
+   -0.314,
+   0.069,
+   0.13
+  ]
+ }
+]

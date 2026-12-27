@@ -1,0 +1,152 @@
+{
+ "nr": 61,
+ "tytul": "Black Vintage Umbrella",
+ "autor": "Sandeep Agarwal (https://sketchfab.com/Sandeep7487)",
+ "link": "https://sketchfab.com/3d-models/black-vintage-umbrella-ee3be49e9b8e45c8a761616c27cf3797",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "black_vintage_umbrella.glb",
+ "obrazy": [],
+ "tekstury": null,
+ "materialy": [
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.004487099515051493,
+      0.004487099515051493,
+      0.004487099515051493,
+      1.0
+     ],
+     "glossinessFactor": 0.4150934917170827,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "cLOTHS"
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.0188487,
+      0.0188487,
+      0.0188487,
+      1.0
+     ],
+     "glossinessFactor": 0.1760582742538573,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "Small_Cap"
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.00719355,
+      0.00719355,
+      0.00719355,
+      1.0
+     ],
+     "glossinessFactor": 0.1760582742538573,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "Grabbing_Handle"
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.8,
+      0.8,
+      0.8,
+      1.0
+     ],
+     "glossinessFactor": 0.1760582742538573,
+     "specularFactor": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "name": "Main_Handle"
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.00364213,
+      0.00304846,
+      2.16172e-09,
+      1.0
+     ],
+     "glossinessFactor": 0.1760582742538573,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "Strings_2"
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.00257948,
+      0.00257948,
+      0.00257948,
+      1.0
+     ],
+     "glossinessFactor": 0.1760582742538573,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "mAIN_STRTINGS"
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_pbrSpecularGlossiness": {
+     "diffuseFactor": [
+      0.615176,
+      0.615176,
+      0.615176,
+      1.0
+     ],
+     "glossinessFactor": 0.0676723991663264,
+     "specularFactor": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "name": "cLOTHS_2"
+  }
+ ]
+}

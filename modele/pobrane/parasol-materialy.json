@@ -1,0 +1,389 @@
+{
+ "nr": 19,
+ "tytul": "Floating Parasol Sunshade Patio Umbrella",
+ "autor": "k3v1nc0 (https://sketchfab.com/k3v1nc0)",
+ "link": "https://sketchfab.com/3d-models/floating-parasol-sunshade-patio-umbrella-280a65bca20b425e96617b0dd78cce21",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "floating_parasol_sunshade_patio_umbrella.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 3,
+   "plik": "03.webp",
+   "nazwa": null,
+   "oryginal": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "nr": 4,
+   "plik": "04.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 5,
+   "plik": "05.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 6,
+   "plik": "06.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 7,
+   "plik": "07.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 8,
+   "plik": "08.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 9,
+   "plik": "09.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 10,
+   "plik": "10.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 11,
+   "plik": "11.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 12,
+   "plik": "12.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 13,
+   "plik": "13.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 14,
+   "plik": "14.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 15,
+   "plik": "15.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 16,
+   "plik": "16.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 17,
+   "plik": "17.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 18,
+   "plik": "18.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 19,
+   "plik": "19.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  },
+  {
+   "sampler": 0,
+   "source": 4
+  },
+  {
+   "sampler": 0,
+   "source": 5
+  },
+  {
+   "sampler": 0,
+   "source": 6
+  },
+  {
+   "sampler": 0,
+   "source": 7
+  },
+  {
+   "sampler": 0,
+   "source": 8
+  },
+  {
+   "sampler": 0,
+   "source": 9
+  },
+  {
+   "sampler": 0,
+   "source": 10
+  },
+  {
+   "sampler": 0,
+   "source": 11
+  },
+  {
+   "sampler": 0,
+   "source": 12
+  },
+  {
+   "sampler": 0,
+   "source": 13
+  },
+  {
+   "sampler": 0,
+   "source": 14
+  },
+  {
+   "sampler": 0,
+   "source": 15
+  },
+  {
+   "sampler": 0,
+   "source": 16
+  },
+  {
+   "sampler": 0,
+   "source": 17
+  },
+  {
+   "sampler": 0,
+   "source": 18
+  },
+  {
+   "sampler": 0,
+   "source": 19
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emissiveTexture": {
+    "index": 2
+   },
+   "name": "Parasol_frame",
+   "normalTexture": {
+    "index": 3
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicRoughnessTexture": {
+     "index": 1
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emissiveTexture": {
+    "index": 6
+   },
+   "name": "Parasol_fabric",
+   "normalTexture": {
+    "index": 7
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicRoughnessTexture": {
+     "index": 5
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emissiveTexture": {
+    "index": 10
+   },
+   "name": "Parasol_stone",
+   "normalTexture": {
+    "index": 11
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 8
+    },
+    "metallicRoughnessTexture": {
+     "index": 9
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emissiveTexture": {
+    "index": 14
+   },
+   "name": "Parasol_metaal",
+   "normalTexture": {
+    "index": 15
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 12
+    },
+    "metallicRoughnessTexture": {
+     "index": 13
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emissiveTexture": {
+    "index": 18
+   },
+   "name": "Parasol_wheels",
+   "normalTexture": {
+    "index": 19
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 16
+    },
+    "metallicRoughnessTexture": {
+     "index": 17
+    }
+   }
+  }
+ ]
+}

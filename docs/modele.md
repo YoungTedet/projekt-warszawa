@@ -89,3 +89,7 @@ Robi je `scripts/modele/metro.mjs <folder z GLB>` → `public/modele/metro.dat`,
 | skrzynki elektryczne | [Electrical Panel](https://sketchfab.com/3d-models/electrical-panel-75367f3627374636ad1d9ad858a66c6b) | Prstk | uproszczone, szare, bez napisów |
 | głośniki sufitowe | [Ceiling Speaker](https://sketchfab.com/3d-models/ceiling-speaker-58580cd22a144b64b2aa9873d429a0b5) | spy_dogg | uproszczony |
 | kamery kopułkowe | [Security Cameras (Low Polygon / Game Ready)](https://sketchfab.com/3d-models/d7ff3d89fcda42f189064a7b2eadabd1) | Renend Studio | jedna z dwóch kamer, uproszczona |
+
+## Modele na spoty i w okolice Zamku
+
+32 modele (CC BY 4.0), autorzy, wymiary i krawędzie: [spoty-modele.md](spoty-modele.md).
