@@ -4,7 +4,7 @@ import { applyLandmarks } from '../src/landmarks/registry.js';
 import { CollisionWorld } from '../src/player/collision.js';
 import { Mover } from '../src/player/movement.js';
 import { clearDir, stand } from '../src/skate/stand.js';
-import { MIEJSCA } from '../config/mapa.js';
+import { DO_ZAMKU, MIEJSCA, ZAMKOWE } from '../config/mapa.js';
 import { FOV, Oko, OCZY, caleMiasto, droga, tor } from '../src/ui/mapa-lot.js';
 let zle = 0; const ok = (w, co) => { console.log(`${w ? 'OK  ' : 'BŁĄD'} ${co}`); if (!w) zle++; };
 const city = applyLandmarks(JSON.parse(await readFile('public/data/city.json', 'utf8'))), W = CollisionWorld.fromCity(city), B = city.bounds;
@@ -31,4 +31,10 @@ const wolneOko = (x, y, z) => !W.hits(x, z, y, 0.25, 0.3, 0, 0), o = new Oko(); 
   g.teleport(m.stoi[0], m.stoi[1], (-m.stoi[2] * Math.PI) / 180); const cel = { x: g.x, y: g.y, z: g.z, yaw: (-m.stoi[2] * Math.PI) / 180 }, T = tor(cel, od, wolneOko, o, od.d); if (!T) { bez.push(m.id); continue; }
   for (let u = 0; u <= 1.0001; u += 1 / 150) { o.ustaw(droga(Math.min(1, u), od, cel, T, od.d, v), FOV); if (u < 0.985 && !wolneOko(o.x, o.y, o.z)) sciana.push(`${m.id} ${u.toFixed(2)}`); if (u) skok = Math.max(skok, Math.hypot(o.x - Q.x, o.y - Q.y, o.z - Q.z) / v.d); Object.assign(Q, { x: o.x, y: o.y, z: o.z }); } koniec = Math.max(koniec, Math.hypot(o.x - cel.x, o.y - cel.y - OCZY, o.z - cel.z)); }
   ok(!bez.length, `do każdego miejsca można zlecieć z góry${bez.map((q) => ` ${q}`)}`); ok(!sciana.length, `kamera nie wchodzi w ściany${sciana.slice(0, 6).map((q) => ` ${q}`)}`); ok(skok < 0.2, `lot bez szarpnięć: krok najwyżej ${(skok * 100).toFixed(0)}% odległości`); ok(koniec < 0.6, `lot kończy się przy głowie gracza (${koniec.toFixed(2)} m)`); }
+// Stare Miasto: miejsca startu w jego układzie, przesunięcie względem centrum zgodne z obu początkami i zarys centrum oglądany ze Starego Miasta.
+{ const { AREA } = await import('../config/area.js'), { ZAMEK } = await import('../config/zamek.js'), { createProjection } = await import('../src/geo/projection.js'), { ustaw } = await import('../src/obszar.js'), { applyZamek } = await import('../src/landmarks/zamek.js'), { zarys } = await import('../src/world/far-centrum.js');
+  const d = createProjection(AREA.origin).toLocal(ZAMEK.origin.lat, ZAMEK.origin.lon); ok(Math.hypot(d[0] - DO_ZAMKU[0], d[1] - DO_ZAMKU[1]) < 2, `Stare Miasto leży na mapie w prawdziwym miejscu (${d.map((q) => q.toFixed(0))})`);
+  const Q = zarys(JSON.parse(await readFile('public/data/city.json', 'utf8')), [-DO_ZAMKU[0], -DO_ZAMKU[1]]), P = Q.bryly.reduce((a, b) => (b.top > a.top ? b : a)); ok(Q.bryly.length > 1000 && Q.ulice.length > 200 && Q.drzewa.length > 1500 && P.top > 200 && Q.bryly.every((b) => b.top > b.base && Number.isFinite(b.wall) && Number.isFinite(b.rc)), `zarys centrum: ${Q.bryly.length} brył, najwyższa ${P.top} m, ${Q.ulice.length} ulic, ${Q.drzewa.length} drzew`);
+  const b = await readFile('public/data/zamek-teren.bin'); ustaw(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); const Z = applyZamek(JSON.parse(await readFile('public/data/zamek.json', 'utf8'))), V = CollisionWorld.fromCity(Z), h = new Mover(V); let zle2 = '';
+  for (const m of ZAMKOWE) { const [x, z, yaw] = m.stoi, a = (-yaw * Math.PI) / 180; h.teleport(x, z, a); let w2 = 0; while (w2 < 8 && !V.hits(h.x - Math.sin(a) * w2, h.z - Math.cos(a) * w2, h.y, 0.25, 1.7, 0, 0.45)) w2 += 0.25; if (Math.hypot(h.x - x, h.z - z) > 0.6 || w2 < 4) zle2 += ` ${m.id} (odsunięty ${Math.hypot(h.x - x, h.z - z).toFixed(1)}, wolne ${w2})`; } ok(!zle2, `miejsca startu na Starym Mieście: ${ZAMKOWE.length}${zle2}`); }
 console.log(zle ? `Błędy: ${zle}` : 'Mapa w porządku.'); process.exit(zle ? 1 : 0);

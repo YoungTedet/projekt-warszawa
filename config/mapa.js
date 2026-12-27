@@ -31,7 +31,9 @@ export const MIEJSCA = [
 ];
 // Drugi kawałek mapy: okolice Zamku (config/zamek.js). Współrzędne w jego układzie, z początkiem przy Kolumnie Zygmunta.
 export const ZAMKOWE = [
-  { id: 'zamek', name: 'Zamek Królewski', typ: 'm', waga: 10, at: [85, -54], stoi: [-10, 22, 25, 8], opis: 'Plac Zamkowy i Kolumna Zygmunta' },
+  { id: 'zamek', name: 'Zamek Królewski', typ: 'm', waga: 10, at: [85, -54], stoi: [-10, 22, 25, 8], opis: 'Dawna siedziba królów' },
+  { id: 'placzamkowy', name: 'Plac Zamkowy', typ: 'p', waga: 9, at: [14, -30], stoi: [14, -12, 20, 4], opis: 'Brama na Stare Miasto' },
+  { id: 'zygmunt', name: 'Kolumna Zygmunta', typ: 'm', waga: 8, at: [0, 0], stoi: [-9, 14, 33, 22], opis: 'Najstarszy świecki pomnik w Warszawie' },
   { id: 'syrenka', name: 'Rynek z Syrenką', typ: 'p', waga: 9, at: [-82, -282], stoi: [-92, -272, 45, 4], opis: 'Kolorowe kamienice i ogródki kawiarni' },
   { id: 'schodki', name: 'Kamienne Schodki', typ: 'p', waga: 8, at: [-75, -364], stoi: [-30, -431, 217, 8], opis: 'Schody z Rynku w stronę Wisły' },
   { id: 'barbakan', name: 'Barbakan', typ: 'm', waga: 7, at: [-218, -371], stoi: [-214, -332, 60, 6], opis: 'Ceglane mury obronne' },
@@ -39,3 +41,5 @@ export const ZAMKOWE = [
 ];
 // Gdzie leży początek układu okolic Zamku w układzie centrum (metry), policzone z obu `origin`.
 export const DO_ZAMKU = [503, -1720];
+// Oba kawałki mapy: nazwa na przełączniku i duży podpis.
+export const KRAJE = { centrum: 'Centrum', zamek: 'Stare Miasto' };
