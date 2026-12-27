@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
 import { KLIMA } from './klimatyzator-dane.js';
+import { closeMeshes } from './przyziemie.js';
 
 // Drobiazgi na budynkach w środku kwartału: rzeczy na balkonach, klimatyzatory, rury spustowe, okienka piwnic.
 // Jedna siatka na kafel. Listę układa buildings.js (planFacade), a wszystko jest wymyślone i powtarzalne.
@@ -41,7 +42,7 @@ const frac = (v) => v - Math.floor(v), pick = (l, r) => l[Math.floor(frac(r) * l
 const PIPE = M(paint(new THREE.CylinderGeometry(0.055, 0.055, 1, 7, 1, true).translate(0, 0.5, -0.1), ...TINT)), CLAMP = paint(box(0.15, 0.035, 0.16, 0, 0, -0.08), 0.2), FOOT = tint(new THREE.CylinderGeometry(0.055, 0.055, 0.26, 7, 1, true).rotateX(-0.95).translate(0, 0.16, -0.2)), HOPPER = tint(new THREE.CylinderGeometry(0.13, 0.06, 0.24, 7).translate(0, 0, -0.12)), ZINC = ['#8d9294', '#6f5d4c', '#a9adad'].map((c) => new THREE.Color(c));
 
 export function buildStuff(list) {
-  if (!list?.length) return [];
+  if (!list?.length) return []; const near = list.filter((q) => q.on === 'przyziemie').flatMap((q) => closeMeshes(q.list)); list = list.filter((q) => q.on !== 'przyziemie'); if (!list.length) return near;
   const st = new Stamp();
   for (const q of list) {
     const r = q.r ?? 0, k = (n) => frac(r * n), side = (u) => [q.x + Math.cos(q.a) * u, q.z + Math.sin(q.a) * u];
@@ -60,8 +61,8 @@ export function buildStuff(list) {
       if (k(53) < 0.13) put(MODEL.screen, pick(REED, k(59)), 0, w);
     }
   }
-  if (!st.p.length) return [];
+  if (!st.p.length) return near;
   const g = new THREE.BufferGeometry(); for (const [k, d] of [['position', st.p], ['normal', st.n], ['color', st.c]]) g.setAttribute(k, new THREE.Float32BufferAttribute(d, 3)); g.computeBoundingSphere();
   const m = new THREE.Mesh(g, propMaterial); m.name = 'drobiazgi'; m.receiveShadow = true; m.castShadow = list[0].x < 0; /* na wschodzie jest ich trzy razy więcej, a cień rur i klimatyzatorów mało tam widać */ m.boundingSphere = g.boundingSphere; m.userData.lod = { at: 110, near: g, far: null };
-  return [m];
+  return [m, ...near];
 }

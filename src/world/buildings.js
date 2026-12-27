@@ -10,6 +10,8 @@ import { RESTYLE } from '../landmarks/registry.js';
 import { SURFACE } from './facade.js';
 import { inQuarter } from '../data/podworka.js';
 import { detail } from './detal.js';
+import { closeup } from './przyziemie.js';
+import { PIPE_FLAG } from './okna.js';
 import { SKINS } from '../landmarks/skorki.js';
 import { SLEPE } from '../data/graffiti.js';
 
@@ -35,8 +37,9 @@ class WallBuilder extends MeshBuilder {
 const PLAIN = [0, 0, 0, 0], skinned = (b) => SKINS.some((s) => s.r === b.r && !(s.o.from > 2)); // ściana pod skórką elewacji nie dostaje detali
 
 export function buildBuildings(tile, { near = false, walls = null } = {}) { // near: osobna siatka detali z bliska (detal.js); walls: lista, do której trafia opis ścian (rozmieszczanie graffiti)
-  const mb = new WallBuilder(); if (near) mb.near = new WallBuilder(); mb.walls = walls;
+  const mb = new WallBuilder(); if (near) { mb.near = new WallBuilder(); mb.close = { list: [] }; } mb.walls = walls;
   for (const b of tile.buildings) { mb.face = PLAIN; addSolid(mb, b, tile); }
+  if (mb.close?.list.length) mb.stuff.push({ on: 'przyziemie', list: mb.close.list }); // rury, skrzynki, kratki i kinkiety buduje przyziemie.js
   return { geometry: mb.build(), near: mb.near?.build() ?? null, balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
 }
 
@@ -101,6 +104,7 @@ function addSolid(mb, b, tile) {
       // Ściana dzieli się w pionie tylko tam, gdzie zmienia się rodzaj przęsła (lokal, drzwi, balkon).
       const kind = { s: 1, y: 2, b: 3 }[side(ri, i)] ?? 2, L = Math.hypot(q[0] - p[0], q[1] - p[1]), bw = ub - ua > 0.01 ? L / (ub - ua) : 0, mark = marks.get(`${ri}:${i}`), own = kind === 1 ? col : kind === 2 ? colY : colB; tint = own;
       if (mb.walls && y0 < 0.5) mb.walls.push({ b, ri, i, p, q, L, kind, ua, ub, bw, fh, era, floors, iv, mark, covered: skinned(b), wall: 0.2126 * own.r + 0.7152 * own.g + 0.0722 * own.b });
+      const quarter = inQuarter((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), close = mb.close && y0 < 0.5 && !skinned(b) && (kind === 1 || (kind === 2 && quarter)), flag = close ? PIPE_FLAG : 0; // ściana z drugą siatką detali (przyziemie.js)
       const runs = [];
       for (let u = ua, g = 0; ;) {
         const e = mark ? Math.min(ub, Math.floor(u + 1e-6) + 1) : ub; g = mark?.get(Math.floor(u + 1e-6)) ?? 0;
@@ -109,12 +113,13 @@ function addSolid(mb, b, tile) {
       }
       const P = (u) => { const t = ub > ua ? (u - ua) / (ub - ua) : 0; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
       for (const [a, e, g] of runs) {
-        mb.face = [kind + 4 * g, era + 8 * floors + 512 * finish, bw, fh];
+        mb.face = [kind + 4 * g, era + 8 * floors + 512 * finish + flag, bw, fh];
         // Brama (data/bramy.js): odcinek ściany w świetle przejścia zaczyna się dopiero nad prześwitem. Wąskie uskoki mają a === e (zero przęseł), więc puste odcinki pomijamy tylko przy bramie.
         const gap = !ri && b.gaps?.find((v) => v.i === i), ga = gap ? Math.max(a, ua + gap.a / bw) : 0, gb = gap ? Math.min(e, ua + gap.b / bw) : 0, parts = gap && gb - ga > 1e-4 ? [[a, ga, 0], [ga, gb, gap.h], [gb, e, 0]] : [[a, e, 0]];
         for (const [c, d, from] of parts) for (let k = 0; (parts.length === 1 || d - c > 1e-5) && k < iv.length; k += 2) { const lo = Math.max(iv[k], from), hi = attic?.on(ri, i) ? Math.min(iv[k + 1], Math.max(eaves, foot(ri, i))) : iv[k + 1]; if (hi - lo > 0.02) wall(c === ua ? p : P(c), d === ub ? q : P(d), lo, hi, c, d); }
       }
-      if (mb.near && kind === 1 && y0 < 0.5 && !skinned(b)) detail(mb.near, { p, q, ua, ub, bw, fh, floors: attic ? floors - 1 : floors, era, seed, finish, col: own, y0, iv, mark, face: (g) => [kind + 4 * g, era + 8 * floors + 512 * finish, bw, fh] });
+      if (mb.near && kind === 1 && y0 < 0.5 && !skinned(b)) detail(mb.near, { p, q, ua, ub, bw, fh, floors: attic ? floors - 1 : floors, era, seed, finish, col: own, y0, iv, mark, face: (g) => [kind + 4 * g, era + 8 * floors + 512 * finish + flag, bw, fh] });
+      if (close) closeup(mb.close, { p, q, ua, ub, bw, fh, floors: attic ? floors - 1 : floors, era, seed, finish, col: own, y0, iv, mark, kind, quarter });
       if (attic?.on(ri, i)) {
         mb.face = [kind, era + 8 * floors + 512 * 5, bw, fh]; tint = slate; const lo = Math.max(eaves, foot(ri, i)), rise = top - lo; wall(p, q, lo, top, ua, ub, attic.rings[ri][i], attic.rings[ri][j]); tint = own;
         if (L > 4 && bw > 1.6) { const every = bw < 2.2 || rnd(seed, 22) > 0.55 ? 2 : 1; for (let k = Math.ceil(ua - 0.01) + (every > 1 && ub - ua > 3 ? 1 : 0); k <= ub - 0.99; k += every) dormer(mb, P(k + 0.5), [(q[0] - p[0]) / L, (q[1] - p[1]) / L], { k, y: lo + 0.12, h: Math.min(2.35, rise * 0.74), fh: rise, inset: 0.95, era, floors, kind, seed, wall: col, slate }); }

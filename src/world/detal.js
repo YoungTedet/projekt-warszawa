@@ -8,7 +8,7 @@ export const DETAIL_AT = 80, OUT = 0.12; // zasięg siatki i największe wysuni�
 const TOP = 8, PALE = new THREE.Color('#e6e0d2'), DARK = new THREE.Color(0x141415), IRON = new THREE.Color(0x3a3b3c), PANE = new THREE.Color(0x23292d), METAL = new THREE.Color(0x868b8d), PLAIN = [0, 0, 0, 0], frac = (v) => v - Math.floor(v);
 
 // Okno w przęśle: W szerokość, S i H dół i góra jako ułamek kondygnacji. null = kształt losuje shader, więc siatka by do niego nie trafiła.
-function opening(era, look, bw, fh, ground, last, balcony) {
+export function opening(era, look, bw, fh, ground, last, balcony) {
   let W = 1.16, S = 0.24, H = 0.80;
   if (era === ERA.TENEMENT) { if (last) H -= 0.07; } else if (era === ERA.MDM) { W = 1.44; S = 0.25; H = 0.77; } else if (era === ERA.BLOCK) { W = bw * (look >= 0.4 ? 0.74 : 0.56); S = 0.29; } else if (era === ERA.OFFICE) { W = bw * 0.74; S = 0.20; H = 0.86; } else return null;
   if (balcony && !ground) S = 0.035; if (ground) S = Math.max(S, 0.31);

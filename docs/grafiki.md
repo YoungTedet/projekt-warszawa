@@ -199,6 +199,8 @@ Wnętrze za szybą liczy shader `sInside` w `src/world/shopfront.js`; w przejśc
 
 Szyld w przejściu przy muzeum mieści się między filarami. Sprawdzone promieniami dla wszystkich 81 lokali z pięciu stron (0°, ±35°, ±55°): żaden filar ani sąsiedni szyld nie zasłania napisu. Jedyny wynik dodatni to okrągły słup stojący na środku skrzyżowania.
 
+Drobny druk na szybach (godziny otwarcia, menu, „pchać” i „ciągnąć”, karty, zakazy, „wyprzedaż”) nie pochodzi z atlasu grafik. Rysuje go `naklejki()` w `src/world/shopfront.js`; godziny i ceny są zmyślone, a karty nie mają znaków firm.
+
 ## Pola atlasu
 
 - `PLAKATY` (61): `metro`, `kran`, `syreny`, `cegla`, `slon`, `marmury`, `palac`, `neon`, `marszalek`, `tram`, `stereo`, `kino`, `palma`, `syrena`, `bazyliszek`, `sodowa`, `mleczny`, `keret`, `kartki`, `henryk`, `rotunda`, `telewizja`, `dworzec`, `szyby`, `schody`, `taras`, `okienko`, `pa_boba`, `pa_tmeble`, `pa_ogryzek`, `pa_hmm`, `pa_zaraz`, `pa_ikra`, `pa_odlot`, `pa_glodo`, `pa_mbanan`, `pa_calf`, `pa_nieflix`, `pa_wrobel`, `pa_outpost`, `pa_grapefruit`, `pa_dekatlenek`, `pa_starbak`, `pa_makdonica`, `pa_rozmaz`, `pa_bozenka`, `pa_kalafour`, `bn_adi`, `bn_rutyna`, `bn_uniklo`, `bn_manko`, `bn_kapcie`, `bn_zimno`, `bz_adagio`, `bz_pauza`, `bz_ksiaze`, `bz_zwracando`, `bz_tymczasem`, `bz_nakretka`, `bz_ranoair`, `bz_minus`
