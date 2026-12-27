@@ -179,6 +179,8 @@ Sprawdzone 24.12.2026. Zdania, których nie dało się potwierdzić, usunięto (
 | `hi_hala` | po odbudowie w 1948 wschodnia Hala Mirowska była krótko zajezdnią autobusów | pl.wikipedia: Hala Mirowska; en.wikipedia: Mier Halls |
 | `hi_kawa` | pierwsza kawiarnia w Warszawie w 1724; zbankrutowała | wilanow-palac.pl: Warsaw cafes two centuries ago (rok); pl.wikipedia: Kawiarnia (bankructwo, jedno źródło) |
 | `hi_syrena` | pomnik Syreny nad Wisłą stoi od kwietnia 1939 | pl.wikipedia: Pomnik Syreny w Warszawie (Powiśle) |
+| tabliczki na słupach placu Centralnego (`druk-miasta.js`, `OPISY`) | ul. Wielka wytyczona ok. 1767, od Świętokrzyskiej do Al. Jerozolimskich, 8 kamienic zniszczonych w wojnie, reszta rozebrana pod budowę Pałacu; plac Defilad powstał w 1955 w miejscu Chmielnej, Siennej, Śliskiej, Wielkiej, Zielnej i Złotej. Plan ulic z danych OSM | pl.wikipedia: Ulica Wielka w Warszawie, Plac Defilad w Warszawie (27.12.2026) |
+| tablica na trybunie (`druk-miasta.js`, `trybuna`) | wiec 24.10.1956 (300–400 tys. osób), msza Jana Pawła II 14.06.1987, trybuna rozebrana i odtworzona przy budowie placu Centralnego; ostatnie zdanie to żart | pl.wikipedia: Plac Defilad w Warszawie (27.12.2026) |
 | `syrena`, `bazyliszek`, `optyk` | legendy warszawskie, żart bez twierdzenia o faktach | nie dotyczy |
 
 ## Kebab Lessi

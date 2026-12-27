@@ -541,7 +541,7 @@ export class Skater {
     const g = this.grind, want = g.heldT > TUNE.exitHold ? g.held : 0, body = this.body, mid = g.t > 0.05 && g.t < g.L - 0.05, rx = Math.cos(this.dir), rz = -Math.sin(this.dir);
     // Zejście w połowie krawędzi: lekko w bok, tam gdzie jest niżej, a przy poręczy na stronę, z której był najazd. Gałka w bok zmienia stronę.
     const free = [-1, 1].filter((k) => this.world.floor(g.e.ax + g.ux * g.t + rx * k * 0.45, g.e.az + g.uz * g.t + rz * k * 0.45, this.y) < this.y - 0.12), wall = (g.e.wall ?? 0) * g.sgn, s = wall ? -wall : want && free.length !== 1 ? want : free.length === 1 ? free[0] : -g.right; // przy ścianie zawsze od muru, także na końcu poręczy
-    if (mid || wall) { this.dir -= s * Math.min(0.3, Math.max(0.11, 0.6 / Math.max(1, this.v))); this.x += rx * s * 0.12; this.z += rz * s * 0.12; } else this.dir -= want ? want * 0.12 : g.across ? this.aside() : 0;
+    if (mid || wall) { this.dir -= s * Math.min(0.3, Math.max(0.11, 0.6 / Math.max(1, this.v))); const o = wall && !mid ? g.e.odb ?? 0.12 : 0.12; this.x += rx * s * o; this.z += rz * s * o; } else this.dir -= want ? want * 0.12 : g.across ? this.aside() : 0;
     const q = this.quality;
     this.startAir(); this.quality = q; this.body = body; this.exitSlide = g.kind === 'slide'; this.regrind = 0.12; this.left = { e: g.e, L: g.L, ux: g.ux, uz: g.uz };
     // Zejście z boardslide'a: domyślnie do jazdy przodem; kierunek przytrzymany (TUNE.exitHold) zgodnie z obrotem kończy tyłem (switch), a krótka kontra balansu nie.

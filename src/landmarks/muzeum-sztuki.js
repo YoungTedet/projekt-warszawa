@@ -116,7 +116,7 @@ export default {
     // Budowa TR Warszawa: fundamenty żurawi, kontenery socjalne, ściany żelbetowe stanu zero.
     const b = createKit('tr-budowa', 'Budowa TR Warszawa', { x: 151, z: -48, angle: 70 }), raw = { color: 0xa6a49e, roof: 0xb2b0aa, style: STYLE.BLANK };
     for (const { x, z } of CRANES) s.prism(turned(x, z, 70, 2.6, 2.6), 0, 1.4, raw);
-    for (let i = 0; i < 4; i++) for (let f = 0; f < 2; f++) b.box(-150 + 0.04 * f, -147.6 - 0.04 * f, 35.5 + i * 4.4 + 0.02 * f, 39.8 + i * 4.4 - 0.02 * f, f * 2.6, f * 2.6 + 2.56, { color: i % 2 ? 0xd9dadb : 0x5f86a8, roof: 0xc9caca, style: STYLE.BLANK });
+    b.box(-149.85, -147.75, 35.67, 52.93, 0, 5.05, { color: 0xb9bdbb, roof: 0xc3c6c4, style: STYLE.BLANK }); // rdzeń ośmiu kontenerów, schowany w modelu z decor/budowa.js: daje cień i mapę światła; kolizje i schody: KONTENERY w plac-meble.js
     return [...k.solids, ...t.solids, ...s.solids, ...b.solids];
   },
 };

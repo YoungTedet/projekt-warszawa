@@ -2,7 +2,7 @@
 // Dane: swieto-plan.js, klocki: metro-mesh.js. Zdjęcia, z których pochodzi opis: docs/referencje-metro-swietokrzyska.md.
 import { Mesh3, K } from './metro-mesh.js';
 import { M1, M2, Y, TOP, swieto, ENTRANCES, GATES, GATE, GLASS, LIFTS, HOLES, COLS, COL_R, CORES, SHOPS, TICKETS, BENCHES, SPOTS, WALL_LIGHTS } from './swieto-plan.js';
-import { stairs } from './metro-build.js';
+import { stairs, automat } from './metro-build.js';
 import { underground } from './plan.js';
 import { print, Prints } from './metro-print.js';
 import { Witryny } from './witryny.js';
@@ -92,7 +92,7 @@ export function buildSwieto() {
   const lit = (F, s, t, side, w, h, i, y = 1.45) => { const m = of(F), n = side[1] === '1' ? 1 : -1, S = side[0] === 's', x = S ? [s, s + n * 0.07] : [s - w / 2 - 0.08, s + w / 2 + 0.08], z = S ? [t - w / 2 - 0.08, t + w / 2 + 0.08] : [t, t + n * 0.07]; m.box(Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z), H + y - h / 2 - 0.08, H + y + h / 2 + 0.08, C.dark, K.plain, 0, { bottom: true }); pr(F).sign(U[`${w > h ? 'reklama' : 'ekran'}${i % 6}`], S ? s + n * 0.08 : s, S ? t : t + n * 0.08, H + y, side, h, 0.8, w); };
   [[M2, -48, -10.9, 't1'], [M2, -37, -10.9, 't1'], [M2, -25, -10.9, 't1'], [M2, -48, 11.4, 't0'], [M2, -39, 11.4, 't0'], [M2, -28, 11.4, 't0'], [M2, -86, -22.3, 't1'], [M2, 12, 9.4, 't0'], [M2, 12, -6.9, 't1']].forEach((q, i) => lit(...q, 3.4, 1.65, i));
   [[M1, -46, -11.4, 't1'], [M1, -34, -11.4, 't1'], [M1, -18, -11.4, 't1'], [M1, 6, -11.4, 't1'], [M1, 14, -11.4, 't1'], [M1, 28, -11.4, 't1'], [M1, 40, -11.4, 't1'], [M1, 52, -11.4, 't1'], [M2, -86.3, 18, 's1'], [M2, -86.3, 22, 's1'], [M2, -75.9, 20, 's0'], [M2, -16.8, 18, 's0'], [M2, -21.7, 21, 's1'], [M2, -59.7, -20, 's1'], [M2, -54.6, -27, 's0'], [M2, -20, -0.3, 's1'], [M2, -25.3, -0.3, 's0']].forEach((q, i) => lit(...q, 1.15, 1.95, i));
-  for (const [F, s, t, k] of TICKETS) { of(F).box(s - 0.48, s + 0.48, t - 0.33, t + 0.33, H, H + 1.85, 0x8c8f92, K.steel); pr(F).sign(U.bilety, s, t + k * 0.335, H + 1.05, k > 0 ? 't1' : 't0', 1.5, 0.35, 0.93); }
+  for (const [F, s, t, k] of TICKETS) automat(of(F), pr(F), U.bilety, s, t, H, 't', k);
   for (const [F, s, t] of BENCHES) { of(F).box(s - 1, s + 1, t - 0.25, t + 0.25, H + 0.36, H + 0.45, C.wood, K.plain, 0, { bottom: true }); for (const d of [-0.8, 0.8]) of(F).box(s + d - 0.05, s + d + 0.05, t - 0.22, t + 0.22, H, H + 0.36, C.steel, K.steel); }
 
   // ---------- tablice ----------
