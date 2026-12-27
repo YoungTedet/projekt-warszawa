@@ -223,7 +223,7 @@ Teren płaski. Bramy i pasaże pod budynkami (`building_passage`) są zamknięte
 
 ## Telefon, radio i aparat
 
-- `src/ui/telefon.js` – telefon (krzyżak w lewo lub P). Zabiera grze tylko krzyżak, A i B (`bez()`), a na klawiaturze strzałki, Enter i Esc. Stany: `ukryty`, `otwarty`, `nizej` (sam film w rogu). `src/ui/aparat.js` – zdjęcia, zbliżenie, galeria w IndexedDB.
+- `src/ui/telefon.js` – telefon (krzyżak w lewo lub P). Zabiera grze tylko krzyżak, A i B (`bez()`), a na klawiaturze strzałki, Enter i Esc. Stany: `ukryty`, `otwarty`, `nizej` (samo okienko z filmem; `rysuj()` włącza je zawsze, gdy film gra, a telefon jest schowany). Wygląd w `telefon.css`, sprężyny liczy `sprezyna()`; animuj tylko `transform`, `opacity` i `clip-path`. `src/ui/aparat.js` – zdjęcia, zbliżenie, galeria w IndexedDB.
 - `src/radio/` – `piosenki.js` (stacje i listy: tylko tytuły, wykonawcy i numery filmów), `program.js` (kolejność, zapowiedzi, wiadomości), `radio.js` (całość), `youtube.js` i `pliki.js` (dwa źródła), `nazwy.js` (rozpoznawanie plików po nazwie), `start.js` (podłączenie, ładowane osobno). Głosy prowadzących: `glosy/radio`, spis `radio/piosenki.json`. Opis, źródła i zasady: `docs/radio.md`.
 - Film z YouTube musi być widoczny, gdy gra: nie zasłaniaj go, nie zmniejszaj poniżej 200 × 200 px i nie puszczaj samego dźwięku. Nagrań piosenek nie dodajemy do repozytorium ani do gry.
 - Po zmianie list, zapowiedzi lub nazw uruchom `npm run test:radio`.

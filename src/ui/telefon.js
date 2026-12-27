@@ -4,31 +4,49 @@ import { STACJE } from '../radio/piosenki.js';
 import { folder } from '../radio/pliki.js';
 import { TAPETA, IKONY } from './telefon-rysunki.js';
 // Telefon gracza: krzyżak w lewo na padzie albo klawisz P. Gra toczy się dalej, telefon zabiera tylko krzyżak, A i B (na klawiaturze strzałki, Enter i Esc).
-// Trzy stany: „ukryty”, „otwarty” i „nizej” (sam film i tytuł w rogu, bo film z YouTube musi być widoczny, dopóki gra).
+// Trzy stany: „ukryty”, „otwarty” i „nizej” (samo okienko z filmem w rogu, bo film z YouTube musi być widoczny, dopóki gra).
 const MOJE = new Set([B.UP, B.DOWN, B.LEFT, B.RIGHT, B.A, B.B]), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const GODZINA = { day: 12 * 60 + 40, golden: 19 * 60 + 25, night: 23 * 60 + 5 };
-const minuty = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const GODZINA = { day: 12 * 60 + 40, golden: 19 * 60 + 25, night: 23 * 60 + 5 }, DZIEN = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }), PODPOWIEDZ = 7000;
+const minuty = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, SLUPKI = '<i class="slupki"><u></u><u></u><u></u><u></u></i>';
+// Sprężyna jako krzywa CSS: rozwiązanie tłumionego oscylatora. `odbicie` 0 = bez przeskoku.
+export function sprezyna(odbicie = 0.2, n = 36) {
+  const z = 1 - odbicie, w = 7.4 / z, d = w * Math.sqrt(Math.max(1e-4, 1 - z * z)), l = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return +(1 - Math.exp(-z * w * t) * (Math.cos(d * t) + ((z * w) / d) * Math.sin(d * t))).toFixed(4); }); l[n] = 1; return `linear(${l.join(', ')})`;
+}
+const zna = (w) => globalThis.CSS?.supports?.('transition-timing-function', w), KRZYWA = (o) => { const w = sprezyna(o); return zna(w) ? w : 'cubic-bezier(.2, .9, .25, 1)'; };
 
 export class Telefon {
-  // radio: src/radio/radio.js; aparat: src/ui/aparat.js; mixer: szyny głośności; pora(): id pory dnia; menu(): czy otwarte jest menu gry.
+  // radio: src/radio/radio.js; aparat: src/ui/aparat.js; mixer: szyny głośności; pora(): id pory dnia.
   constructor(root, { controls, radio, aparat, mixer, pora = () => 'day', poGlosnosci = () => {} }) {
-    Object.assign(this, { controls, radio, aparat, mixer, pora, poGlosnosci }); this.stan = 'ukryty'; this.ekran = 'pulpit'; this.wiersz = 0; this.wiersze = []; this.przez = 'klawiatura'; this.rodzaj = 'xbox'; this.start = performance.now(); this.powt = 0; this.dawny = null;
-    const el = (this.el = document.createElement('div')); el.className = 'telefon'; el.dataset.stan = 'ukryty'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Telefon');
-    el.innerHTML = `<div class="ekran"><header><b class="zegar"></b><i class="wyspa"></i><span class="zasieg">${IKONY.zasieg}</span></header><div class="film" hidden></div><div class="okladka" hidden></div>
-      <div class="teraz" hidden><span><b></b><small></small></span><button data-r="graj" aria-label="Graj lub zatrzymaj"></button><button data-r="dalej" aria-label="Następna piosenka">${IKONY.dalej}</button></div>
-      <div class="tresc"></div><footer></footer></div>`;
-    root.append(el); const $ = (s) => el.querySelector(s); this.tresc = $('.tresc'); this.stopka = $('footer'); this.film = $('.film'); this.zegar = $('.zegar'); this.okladka = $('.okladka'); this.teraz = $('.teraz');
-    el.addEventListener('click', (e) => { const r = e.target.closest('[data-r]'), w = e.target.closest('[data-i]'), t = e.target.closest('[data-w]'); document.activeElement?.blur?.(); this.przez = 'mysz'; if (r) (r.dataset.r === 'graj' ? this.radio.przelacz() : this.radio.nastepna()); else if (t) this.wroc(); else if (this.stan === 'nizej') return this.otworz(); else if (w) { this.wiersz = Number(w.dataset.i); this.wybierz(Number(e.target.closest('[data-d]')?.dataset.d ?? 0)); } this.rysuj(); });
+    Object.assign(this, { controls, radio, aparat, mixer, pora, poGlosnosci }); this.stan = 'ukryty'; this.ekran = 'pulpit'; this.wiersz = 0; this.wiersze = []; this.przez = 'klawiatura'; this.rodzaj = 'xbox'; this.start = performance.now(); this.powt = 0; this.dawny = null; this.pomoc = 0; this.ruszaj = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const el = (this.el = document.createElement('div')); el.className = 'telefon'; el.dataset.stan = 'ukryty'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Telefon'); this.lagodna = KRZYWA(0); this.zywa = KRZYWA(0.22); el.style.setProperty('--lagodna', this.lagodna); el.style.setProperty('--zywa', this.zywa);
+    el.innerHTML = `<div class="ekran"><div class="pulpit"><div class="tapeta">${TAPETA}</div><p class="duzy"><small></small><b></b></p><div class="dok"></div></div>
+      <div class="apka" hidden><div class="okladka"></div><div class="tresc"></div></div><div class="film" hidden></div>
+      <header><b class="zegar"></b><div class="wyspa"><i class="znaczek"></i>${SLUPKI}</div><span class="zasieg">${IKONY.zasieg}</span></header><i class="kreska"></i></div><p class="podpowiedz"></p>`;
+    root.append(el); const $ = (s) => el.querySelector(s); this.szyba = $('.ekran'); this.dom = $('.pulpit'); this.dok = $('.dok'); this.apka = $('.apka'); this.tresc = $('.tresc'); this.stopka = $('.podpowiedz'); this.film = $('.film'); this.zegar = $('.zegar'); this.okladka = $('.okladka');
+    el.addEventListener('click', (e) => { const w = e.target.closest('[data-i]'), t = e.target.closest('[data-w]'), s = e.target.closest('.suwak'); document.activeElement?.blur?.(); this.przez = 'mysz'; if (s) return; if (t || e.target.closest('.kreska')) this.wroc(); else if (w) { this.wiersz = Number(w.dataset.i); this.wybierz(Number(e.target.closest('[data-d]')?.dataset.d ?? 0)); } this.rysuj(); });
+    const suwak = (e) => { const s = e.type === 'pointerdown' ? e.target.closest('.suwak') : this.ciagnie; if (!s?.isConnected) return; if (e.type === 'pointerdown') { this.ciagnie = s; el.setPointerCapture?.(e.pointerId); } const q = s.getBoundingClientRect(); this.ustawGlos((e.clientX - q.left) / q.width); };
+    el.addEventListener('pointerdown', suwak); el.addEventListener('pointermove', suwak); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { this.ciagnie = null; });
     // Kliknięcie w film oddaje klawiaturę ramce YouTube, więc zaraz potem wraca ona do gry.
     addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME' && el.contains(document.activeElement)) { document.activeElement.blur(); window.focus(); } }, 80));
     folder.ostatni().then((f) => { this.dawny = f; if (f?.zgoda) f.wczytaj().then((l) => l && this.radio.dodajPliki(l)).catch(() => {}); });
   }
   get otwarty() { return this.stan === 'otwarty'; }
-  otworz() { if (this.otwarty) return; this.stan = 'otwarty'; document.exitPointerLock?.(); this.rysuj(true); }
-  // Schowanie: gdy gra film, telefon zjeżdża niżej i film zostaje na widoku; w innym razie znika cały.
-  schowaj() { if (this.aparat.on) this.zamknijAparat(); this.stan = this.radio.film && this.radio.gra ? 'nizej' : 'ukryty'; this.rysuj(); }
-  wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); this.ekran = this.ekran === 'zdjecie' ? 'zdjecia' : 'pulpit'; this.wiersz = 0; this.rysuj(true); }
-  idz(ekran) { this.ekran = ekran; this.wiersz = 0; this.rysuj(true); }
+  otworz() { if (this.otwarty) return; this.stan = 'otwarty'; this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.rysuj(true); }
+  // Schowanie: gdy gra film, zostaje samo okienko z filmem; w innym razie znika wszystko.
+  schowaj() { if (this.aparat.on) this.zamknijAparat(); this.stan = 'ukryty'; this.rysuj(); }
+  wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); this.idz('pulpit'); }
+  // Przejścia jak w telefonie: aplikacja wyrasta z ikony i do niej wraca, a kolejne strony wjeżdżają z boku (`bok` 1 albo -1).
+  idz(ekran, bok = 1) {
+    const byl = this.ekran; if (byl === ekran) return this.rysuj(true); this.ekran = ekran; this.wiersz = ekran === 'pulpit' ? Math.max(0, this.pulpit().findIndex((q) => q.ekran === (byl === 'zdjecie' ? 'zdjecia' : byl))) : 0;
+    this.rysuj(true); if (byl === 'pulpit') this.zIkony(ekran, true); else if (ekran === 'pulpit') this.zIkony(byl, false); else if (this.ruszaj) this.tresc.animate([{ transform: `translateX(${bok * 70}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: this.lagodna });
+  }
+  zIkony(ekran, otwiera) {
+    const a = this.apka, i = this.pulpit().findIndex((q) => q.ekran === ekran), ik = this.dok.children[i]?.querySelector('svg'); this.ruch2?.cancel(); a.hidden = false; const koniec = () => { a.hidden = this.ekran === 'pulpit'; if (a.hidden) a.dataset.ekran = ''; }; if (!this.ruszaj || !ik) return koniec();
+    const E = this.szyba.getBoundingClientRect(), q = this.miejsceIkony(ik), k = q.w / E.width, maly = { transform: `translate(${q.x}px, ${q.y}px) scale(${k})`, clipPath: `inset(0 0 ${E.height - E.width}px 0 round ${E.width * 0.24}px)` }, duzy = { transform: 'none', clipPath: 'inset(0 0 0px 0 round 44px)' };
+    this.ruch2 = a.animate(otwiera ? [{ ...maly, opacity: 0 }, { opacity: 1, offset: 0.12 }, { ...duzy, opacity: 1 }] : [{ ...duzy, opacity: 1 }, { opacity: 1, offset: 0.55 }, { ...maly, opacity: 0 }], { duration: otwiera ? 520 : 420, easing: this.lagodna }); this.ruch2.onfinish = koniec;
+  }
+  // Miejsce ikony bez powiększenia, które pulpit ma w tle aplikacji.
+  miejsceIkony(ik) { let x = 0, y = 0; for (let n = ik.parentElement; n && n !== this.szyba; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } const w = ik.clientWidth || 58; return { x: x + (ik.parentElement.offsetWidth - w) / 2, y: y + 8, w }; }
   // ---------- aparat ----------
   // Film z YouTube nie może grać, gdy go nie widać, więc na czas zdjęć radio z YouTube staje. Własne pliki grają dalej.
   otworzAparat() { this.wznow = this.radio.film && this.radio.gra; if (this.wznow) this.radio.pauza(); this.aparat.otworz(); if (navigator.userActivation?.isActive) this.controls.lock(); this.rysuj(); }
@@ -49,43 +67,64 @@ export class Telefon {
   }
   ruch(x, y, nowy = true) {
     if (this.aparat.on) { if (y) this.aparat.zoom(-y); else if (nowy && x < 0) { this.zamknijAparat(); this.idz('zdjecia'); } return; }
-    const W = this.wiersze, w = W[this.wiersz], n = W.length; if (!n) return; const kol = w?.kolumny ?? 1;
-    if (x && w?.zmien) w.zmien(x); else if (x) { if (nowy || kol > 1) this.wiersz = (this.wiersz + x + n) % n; } else if (nowy || (this.wiersz + y >= 0 && this.wiersz + y < n)) { let i = this.wiersz + y * kol; if (kol > 1 && (i < 0 || i >= n || W[i]?.kolumny !== kol)) i = y > 0 ? W.findIndex((q, k) => k > this.wiersz && q.kolumny !== kol) : W.findLastIndex((q, k) => k < this.wiersz && q.kolumny !== kol); if (i === -1 && kol > 1) i = this.wiersz; this.wiersz = (i + n) % n; }
+    const W = this.wiersze, w = W[this.wiersz], n = W.length; if (!n) return; const kol = w?.kolumny ?? 1, grupa = (i) => W[i]?.grupa;
+    if (x && w?.zmien) w.zmien(x); else if (x) { const i = this.wiersz + x; if (kol > 1 && grupa(i) === w.grupa) this.wiersz = i; }
+    else if (nowy || (this.wiersz + y >= 0 && this.wiersz + y < n)) {
+      let i = this.wiersz + y * kol; if (kol > 1 && grupa(i) !== w.grupa) { i = this.wiersz; while (i >= 0 && i < n && grupa(i) === w.grupa) i += y; } i = (i + n) % n;
+      if (grupa(i) && grupa(i) !== w.grupa) while (i > 0 && grupa(i - 1) === grupa(i)) i--; this.wiersz = i; // do grupy przycisków wchodzi się na pierwszy
+    }
     this.rysuj(true);
   }
-  zatwierdz() { if (this.aparat.on) return this.aparat.zdjecie(); this.wybierz(0); this.rysuj(true); }
+  zatwierdz() { if (this.aparat.on) return this.aparat.zdjecie(); this.stuk(); this.wybierz(0); this.rysuj(true); }
+  stuk() { const b = this.przyciski()[this.wiersz]; if (b && this.ruszaj) b.animate([{ scale: 1 }, { scale: 0.94, offset: 0.35 }, { scale: 1 }], { duration: 240, easing: 'ease-out' }); }
   wybierz(d = 0) { const w = this.wiersze[this.wiersz]; if (!w) return; if (d && w.zmien) w.zmien(d); else if (w.zrob) w.zrob(); else w.zmien?.(1); }
   // ---------- ekrany ----------
-  pulpit() { return [{ klasa: 'app', kolumny: 2, html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 2, html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }]; }
-  glosnosc() { const v = Math.round(this.mixer.vol.radio * 10); return { klasa: 'rzad', html: `<span>Głośność</span><i class="suwak"><u data-d="-1">−</u><em style="--v:${v * 10}%"></em><u data-d="1">+</u></i>`, zmien: (d) => { this.mixer.set('radio', Math.min(10, Math.max(0, v + d)) / 10); this.poGlosnosci(); } }; }
+  pulpit() { return [{ klasa: 'app', kolumny: 3, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 3, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 3, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }]; }
+  ustawGlos(v) { this.mixer.set('radio', Math.min(1, Math.max(0, Math.round(v * 20) / 20))); this.poGlosnosci(); this.glos(); }
   async wybierzFolder(f) {
     const R = this.radio; if (navigator.userActivation && !navigator.userActivation.isActive) { R.stan = 'Przeglądarka otworzy folder tylko po kliknięciu myszą albo klawiszu Enter.'; return this.rysuj(); }
     try { const l = await f(); if (l) { R.dodajPliki(l); this.dawny = null; } } catch (e) { R.stan = `Nie udało się otworzyć folderu: ${e.message}`; } this.rysuj();
   }
   radioRzedy() {
-    const R = this.radio, pliki = R.zrodlo === 'pliki', S = R.stacja, mam = new Map(R.lista.map((p) => [p.wzor ?? p, p])), ta = R.teraz?.p ?? R.kolejka.find((q) => q.p)?.p, W = [];
-    STACJE.forEach((s, i) => W.push({ klasa: `stacja ${s.id}${i === R.nr ? ' on' : ''}`, kolumny: 2, html: `<strong>${s.nazwa}</strong><small>${i === R.nr ? (R.gra ? 'gra teraz' : 'wybrana') : 'przełącz'}</small>`, zrob: () => { if (i !== R.nr) { R.ustawStacje(i); if (!R.gra && R.lista.length) R.graj(); } else R.przelacz(); } }));
-    W.push(this.glosnosc(), { klasa: 'rzad', html: `<span>Skąd grać</span><i class="wybor"><u class="${pliki ? '' : 'on'}">YouTube</u><u class="${pliki ? 'on' : ''}">Moje pliki</u></i>`, zmien: () => R.ustawZrodlo(pliki ? 'youtube' : 'pliki') });
-    if (pliki) { if (this.dawny && !R.pliki) W.push({ klasa: 'rzad guzik', html: `<span>Wczytaj znowu folder „${esc(this.dawny.nazwa)}”</span>`, zrob: () => this.wybierzFolder(this.dawny.wczytaj) }); W.push({ klasa: 'rzad guzik', html: `<span>${R.pliki ? 'Zmień folder z piosenkami' : 'Wybierz folder z piosenkami'}</span><small>${R.pliki ? `Znalezione: ${R.lista.length}` : 'Pliki zostają na Twoim dysku'}</small>`, zrob: () => this.wybierzFolder(folder.wybierz) }); }
+    const R = this.radio, pliki = R.zrodlo === 'pliki', S = R.stacja, mam = new Map(R.lista.map((p) => [p.wzor ?? p, p])), ta = R.teraz?.p ?? R.kolejka.find((q) => q.p)?.p;
+    const W = [{ klasa: 'guz graj', kolumny: 2, grupa: 'graj', nazwa: R.gra ? 'Zatrzymaj' : 'Graj', html: R.gra ? IKONY.pauza : IKONY.graj, zrob: () => R.przelacz() }, { klasa: 'guz', kolumny: 2, grupa: 'graj', nazwa: 'Następna piosenka', html: IKONY.dalej, zrob: () => R.nastepna() }, { klasa: 'glosnosc', nazwa: 'Głośność', html: `${IKONY.cicho}<i class="suwak"><em></em></i>${IKONY.glosno}`, zrob: () => {}, zmien: (d) => this.ustawGlos(this.mixer.vol.radio + d * 0.1) }];
+    STACJE.forEach((s, i) => W.push({ klasa: `stacja ${s.id}${i === R.nr ? ' on' : ''}`, kolumny: 2, grupa: 'stacje', html: `<strong>${s.nazwa}</strong><small>${i === R.nr ? (R.gra ? 'Na antenie' : 'Wybrana') : 'Przełącz'}</small>`, zrob: () => { if (i !== R.nr) { R.ustawStacje(i); if (!R.gra && R.lista.length) R.graj(); } else R.przelacz(); } }));
+    W.push({ klasa: 'zrodlo', nazwa: 'Skąd grać', html: '<i class="wybor"><u>YouTube</u><u>Moje pliki</u></i>', zmien: () => R.ustawZrodlo(pliki ? 'youtube' : 'pliki') });
+    if (pliki) { if (this.dawny && !R.pliki) W.push({ klasa: 'rzad', html: `${IKONY.folder}<span>Wczytaj znowu folder „${esc(this.dawny.nazwa)}”</span>`, zrob: () => this.wybierzFolder(this.dawny.wczytaj) }); W.push({ klasa: 'rzad', html: `${IKONY.folder}<span>${R.pliki ? 'Zmień folder z piosenkami' : 'Wybierz folder z piosenkami'}<small>${R.pliki ? `Znalezione: ${R.lista.length}` : 'Pliki zostają na Twoim dysku'}</small></span>`, zrob: () => this.wybierzFolder(folder.wybierz) }); }
     const wlasne = pliki ? R.lista.filter((p) => p.wlasna) : [];
-    S.piosenki.forEach((p, i) => { const q = pliki ? mam.get(p) : p, da = q && R.dostepna(q); W.push({ naglowek: i ? '' : 'Polecane piosenki', klasa: `piosenka${da ? '' : ' brak'}${q && q === ta ? ' gra' : ''}`, html: `<span><b>${esc(p.t)}</b><small>${esc(p.a)}${!pliki && p.film ? `, film: ${esc(p.film)}` : ''}</small></span><i>${da ? minuty(p.s) : pliki ? 'brak pliku' : 'niedostępna'}</i>`, zrob: () => { if (da) R.graj(q); } }); });
-    wlasne.forEach((p, i) => W.push({ naglowek: i ? '' : 'Inne z Twojego folderu', klasa: `piosenka${p === ta ? ' gra' : ''}`, html: `<span><b>${esc(p.t)}</b><small>${esc(p.a)}</small></span>`, zrob: () => R.graj(p) })); return W;
+    S.piosenki.forEach((p, i) => { const q = pliki ? mam.get(p) : p, da = q && R.dostepna(q), gra = q && q === ta; W.push({ naglowek: i ? '' : 'Polecane piosenki', klasa: `piosenka${da ? '' : ' brak'}${gra ? ' gra' : ''}${i ? '' : ' pierwsza'}${i === S.piosenki.length - 1 ? ' ostatnia' : ''}`, html: `<span><b>${esc(p.t)}</b><small>${esc(p.a)}${!pliki && p.film ? `, film: ${esc(p.film)}` : ''}</small></span>${gra ? SLUPKI : `<i>${da ? minuty(p.s) : pliki ? 'brak pliku' : 'niedostępna'}</i>`}`, zrob: () => { if (da) R.graj(q); } }); });
+    wlasne.forEach((p, i) => W.push({ naglowek: i ? '' : 'Inne z Twojego folderu', klasa: `piosenka${p === ta ? ' gra' : ''}${i ? '' : ' pierwsza'}${i === wlasne.length - 1 ? ' ostatnia' : ''}`, html: `<span><b>${esc(p.t)}</b><small>${esc(p.a)}</small></span>${p === ta ? SLUPKI : ''}`, zrob: () => R.graj(p) })); return W;
   }
-  zdjeciaRzedy() { const Z = this.aparat.zdjecia; return [{ klasa: 'rzad guzik', html: '<span>Wróć do aparatu</span>', zrob: () => this.otworzAparat() }, ...Z.map((z) => ({ klasa: 'fotka', kolumny: 3, html: `<img src="${z.url}" alt="Zdjęcie z ${esc(z.kiedy)}">`, zrob: () => { this.wybrane = z; this.idz('zdjecie'); } }))]; }
-  zdjecieRzedy() { const z = this.wybrane; return [{ klasa: 'duze', html: `<img src="${z.url}" alt="Zdjęcie z ${esc(z.kiedy)}"><small>${esc(z.kiedy)}</small>` }, { klasa: 'rzad guzik', html: '<span>Zapisz na dysku</span>', zrob: () => this.aparat.zapisz(z) }, { klasa: 'rzad guzik', html: '<span>Usuń zdjęcie</span>', zrob: () => { this.aparat.usun(z); this.idz('zdjecia'); } }]; }
+  zdjeciaRzedy() { const Z = this.aparat.zdjecia; return [{ klasa: 'rzad', html: `${IKONY.aparat}<span>Zrób zdjęcie</span>`, zrob: () => this.otworzAparat() }, ...Z.map((z) => ({ klasa: 'fotka', kolumny: 3, grupa: 'fotki', nazwa: `Zdjęcie z ${z.kiedy}`, html: `<img src="${z.url}" alt="">`, zrob: () => { this.wybrane = z; this.idz('zdjecie'); } }))]; }
+  zdjecieRzedy() { const z = this.wybrane; return [{ klasa: 'guzik', kolumny: 2, grupa: 'foto', html: `${IKONY.zapisz}<span>Zapisz</span>`, zrob: () => this.aparat.zapisz(z) }, { klasa: 'guzik zly', kolumny: 2, grupa: 'foto', html: `${IKONY.kosz}<span>Usuń</span>`, zrob: () => { this.aparat.usun(z); this.idz('zdjecia', -1); } }]; }
+  // Część ekranu, której się nie wybiera.
+  gora() {
+    if (this.ekran === 'zdjecia') return `<h2><button data-w="1" aria-label="Wróć">‹</button>Zdjęcia</h2>${this.aparat.zdjecia.length ? '' : '<p class="nota">Nie ma jeszcze żadnych zdjęć.</p>'}`;
+    if (this.ekran === 'zdjecie') return `<h2><button data-w="1" aria-label="Wróć">‹</button><small>${esc(this.wybrane.kiedy)}</small></h2><img class="duze" src="${this.wybrane.url}" alt="Zdjęcie z ${esc(this.wybrane.kiedy)}">`;
+    const R = this.radio, q = R.teraz, p = q?.p; return `<div class="utwor${R.stan ? ' uwaga' : ''}"><b>${esc(p ? p.t : q ? (q.za ? `Zaraz: ${q.za.t}` : 'Wiadomości z miasta') : R.stacja.nazwa)}</b><small>${esc(R.stan || (p ? p.a || R.stacja.nazwa : q ? R.stacja.nazwa : 'Radio'))}</small></div><div class="postep"><i><em></em></i><span></span><span></span></div>`;
+  }
   // ---------- rysowanie ----------
-  tytul() { return { radio: 'Radio', zdjecia: 'Zdjęcia', zdjecie: 'Zdjęcie' }[this.ekran] ?? ''; }
   godzina() { const m = (GODZINA[this.pora()] ?? 720) + Math.floor((performance.now() - this.start) / 60000); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; }
+  przyciski() { return (this.ekran === 'pulpit' ? this.dok : this.tresc).querySelectorAll('[data-i]'); }
+  html(W) { return W.map((w, i) => `${w.naglowek ? `<h3>${w.naglowek}</h3>` : ''}<button data-i="${i}" class="${w.klasa}"${w.nazwa ? ` aria-label="${esc(w.nazwa)}"` : ''}>${w.html}</button>`).join(''); }
   rysuj(pokaz = false) {
-    const R = this.radio, el = this.el; if (this.stan === 'nizej' && !(R.film && R.gra)) this.stan = 'ukryty'; // film stanął, więc nie ma czego pokazywać w rogu
-    el.dataset.stan = this.aparat.on ? 'aparat' : this.stan; el.dataset.ekran = this.ekran; this.film.hidden = !R.film; const okl = R.zrodlo === 'pliki' && R.teraz && this.ekran === 'radio'; this.okladka.hidden = !okl; this.okladka.className = `okladka ${R.stacja.id}`; if (okl) this.okladka.textContent = R.stacja.nazwa;
-    const q = R.teraz, p = q?.p; this.teraz.hidden = !q && !R.stan; const [b, s] = [this.teraz.querySelector('b'), this.teraz.querySelector('small')]; b.textContent = p ? p.t : q ? (q.za ? 'Zapowiedź' : 'Wiadomości z miasta') : R.stacja.nazwa; s.textContent = R.stan || (p ? p.a || R.stacja.nazwa : R.stacja.nazwa); this.teraz.classList.toggle('uwaga', !!R.stan); this.teraz.querySelector('[data-r=graj]').innerHTML = R.gra ? IKONY.pauza : IKONY.graj;
-    if (this.stan === 'ukryty' && !el.dataset.byl) return; el.dataset.byl = '1'; this.zegar.textContent = this.godzina(); if (!this.otwarty || this.aparat.on) return;
+    const R = this.radio, el = this.el, film = R.film && (R.gra || (this.otwarty && !!R.teraz)); if (!this.otwarty) this.stan = R.film && R.gra ? 'nizej' : 'ukryty'; // dopóki film gra, musi być widoczny
+    el.dataset.stan = this.aparat.on ? 'aparat' : this.stan; el.dataset.ekran = this.ekran; el.dataset.stacja = R.stacja.id; el.classList.toggle('gra', R.gra); el.classList.toggle('z-filmem', film); this.film.hidden = !film;
+    if (this.stan === 'ukryty' && !el.dataset.byl) return; el.dataset.byl = '1'; this.czas(); if (!this.otwarty || this.aparat.on) return;
+    if (!this.dok.children.length) this.dok.innerHTML = this.html(this.pulpit());
     this.wiersze = { pulpit: () => this.pulpit(), radio: () => this.radioRzedy(), zdjecia: () => this.zdjeciaRzedy(), zdjecie: () => this.zdjecieRzedy() }[this.ekran](); this.wiersz = Math.max(0, Math.min(this.wiersze.length - 1, this.wiersz));
-    const html = `${this.ekran === 'pulpit' ? `<div class="tapeta">${TAPETA}</div><p class="duzy">${this.godzina()}</p>` : `<h2><button data-w="1" aria-label="Wróć">‹</button>${this.tytul()}</h2>`}<div class="lista">${this.wiersze.map((w, i) => `${w.naglowek ? `<h3>${w.naglowek}</h3>` : ''}<button data-i="${i}" class="${w.klasa}${i === this.wiersz && this.przez !== 'mysz' ? ' wsk' : ''}">${w.html}</button>`).join('')}</div>${this.ekran === 'radio' ? '<p class="nota">Gra nie zawiera tych nagrań, a artyści nie są z nią związani.</p>' : ''}${this.ekran === 'zdjecia' && !this.aparat.zdjecia.length ? '<p class="nota">Nie ma jeszcze żadnych zdjęć.</p>' : ''}`;
-    if (html !== this.bylo) { const top = this.tresc.scrollTop, ten = this.tresc.dataset.ekran === this.ekran; this.tresc.innerHTML = this.bylo = html; this.tresc.dataset.ekran = this.ekran; this.tresc.scrollTop = ten ? top : 0; } if (pokaz) this.tresc.querySelector('.wsk')?.scrollIntoView({ block: 'nearest' });
-    const A = nameOf(this.rodzaj, B.A), Bb = nameOf(this.rodzaj, B.B), w = this.wiersze[this.wiersz]; this.stopka.textContent = this.przez === 'pad' ? `Krzyżak: ${w?.zmien ? 'wybór i zmiana' : 'wybór'}, ${A}: zatwierdź, ${Bb}: wróć` : this.przez === 'mysz' ? 'P: schowaj telefon' : `Strzałki, Enter: zatwierdź, Esc: wróć, P: schowaj`;
+    if (this.ekran !== 'pulpit') {
+      this.apka.hidden = false; this.apka.dataset.ekran = this.ekran; this.okladka.className = `okladka ${R.stacja.id}`; const o = `<strong>${R.stacja.nazwa}</strong>${SLUPKI}`; if (this.bylaOkl !== o) this.okladka.innerHTML = this.bylaOkl = o;
+      const html = `${this.gora()}<div class="lista">${this.html(this.wiersze)}</div>${this.ekran === 'radio' ? '<p class="nota">Gra nie zawiera tych nagrań, a artyści nie są z nią związani.</p>' : ''}`;
+      if (html !== this.bylo) { const top = this.tresc.scrollTop, ten = this.tresc.dataset.ekran === this.ekran, t0 = this.tresc.querySelector('.utwor b')?.textContent; this.tresc.innerHTML = this.bylo = html; this.tresc.dataset.ekran = this.ekran; this.tresc.scrollTop = ten ? top : 0; const u = this.tresc.querySelector('.utwor'); if (ten && u && this.ruszaj && u.firstChild.textContent !== t0) u.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: this.lagodna }); }
+      const w = this.tresc.querySelector('.wybor'); if (w) w.dataset.k = R.zrodlo === 'pliki' ? 1 : 0; this.glos(); this.postep();
+    }
+    const l = this.przyciski(); l.forEach((b, i) => b.classList.toggle('wsk', i === this.wiersz && this.przez !== 'mysz')); if (pokaz && this.ekran !== 'pulpit') { if (this.wiersz < 2) this.tresc.scrollTo({ top: 0, behavior: 'smooth' }); else l[this.wiersz]?.scrollIntoView({ block: 'nearest', behavior: this.ruszaj ? 'smooth' : 'auto' }); }
+    const A = nameOf(this.rodzaj, B.A), Bb = nameOf(this.rodzaj, B.B), w = this.wiersze[this.wiersz], t = this.przez === 'pad' ? `Krzyżak: ${w?.zmien ? 'wybór i zmiana' : 'wybór'}, ${A}: zatwierdź, ${Bb}: wróć` : this.przez === 'mysz' ? 'P: schowaj telefon' : 'Strzałki, Enter: zatwierdź, Esc: wróć, P: schowaj'; if (this.stopka.textContent !== t) { this.stopka.textContent = t; this.pomoc = performance.now() + PODPOWIEDZ; } this.stopka.classList.toggle('on', performance.now() < this.pomoc);
   }
-  // Raz na klatkę: zegar i podpowiedzi aparatu; nic nie kosztuje, gdy telefon jest schowany.
-  klatka(now) { if (this.stan === 'ukryty' || now < (this.nast ?? 0)) return; this.nast = now + 1000; const g = this.godzina(); if (this.zegar.textContent !== g) this.rysuj(); }
+  glos() { this.tresc.querySelector('.suwak')?.style.setProperty('--v', this.mixer.vol.radio); }
+  czas() { const g = this.godzina(); if (this.zegar.textContent === g) return; this.zegar.textContent = g; this.dom.querySelector('.duzy b').textContent = g; this.dom.querySelector('.duzy small').textContent = DZIEN.format(new Date()); }
+  postep() { const p = this.tresc.querySelector('.postep'); if (!p) return; const [t, d] = this.radio.czas, jest = d > 0 && Number.isFinite(d); p.classList.toggle('jest', jest); if (!jest) return; p.style.setProperty('--p', Math.min(1, t / d)); p.children[1].textContent = minuty(t); p.children[2].textContent = `-${minuty(Math.max(0, d - t))}`; }
+  // Dwa razy na sekundę: zegar i postęp piosenki; nic nie kosztuje, gdy telefon jest schowany.
+  klatka(now) { if (!this.otwarty || now < (this.nast ?? 0)) return; this.nast = now + 500; this.czas(); if (this.ekran === 'radio') this.postep(); if (this.pomoc && performance.now() > this.pomoc) { this.pomoc = 0; this.stopka.classList.remove('on'); } }
 }

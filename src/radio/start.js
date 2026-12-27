@@ -12,7 +12,7 @@ function odtwarzacz(sound, { koniec, blad }) {
   const wepnij = () => { sound.start(); if (!wpiety && sound.ctx) { wpiety = true; sound.ctx.createMediaElementSource(el).connect(sound.bus.radio); } };
   return {
     graj(zrodlo) { wepnij(); if (zrodlo) { if (adres) URL.revokeObjectURL(adres); adres = typeof zrodlo === 'string' ? null : URL.createObjectURL(zrodlo); el.src = adres ?? zrodlo; } el.play().catch((e) => { if (e.name === 'NotSupportedError') blad(); }); },
-    pauza() { el.pause(); }, stop() { el.pause(); },
+    pauza() { el.pause(); }, stop() { el.pause(); }, get czas() { return [el.currentTime, el.duration]; },
   };
 }
 export function zalozTelefon({ root, controls, sound, pora, miejsce }) {
