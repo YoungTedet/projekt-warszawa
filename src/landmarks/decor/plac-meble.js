@@ -4,6 +4,7 @@ import { MEBLE, onPlac } from '../plac-meble.js';
 import { TRIBUNE } from '../muzeum-sztuki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat } from '../../world/przedmioty.js';
+import { Zestaw, klocek, krazek, deska, M, X, Y, minus } from './druk-miasta.js';
 
 const PIPE = mat('lakier', 0x3e4749), WOOD = [0x7d4a30, 0x885438, 0x70412a].map((k) => mat('drewno', k)), ROPE = mat('plotno', 0x26282a), GRANITE = mat('granit', 0xb9b7b0), BLACK = mat('lakier', 0x17181a);
 
@@ -42,11 +43,15 @@ export default function placMeble({ propMaterial }) {
     for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.2832; c.bar([x + Math.cos(a) * 0.202, 0.7, z + Math.sin(a) * 0.202], [x + Math.cos(a) * 0.202, 0.92, z + Math.sin(a) * 0.202], 0.024, mat('lakier', 0x5d9388)); }
     c.bar([x + 0.1, 0.9, z], [x + 0.09, 1.0, z], 0.035, mat('stal', 0xc4c8c9)); c.bar([x + 0.09, 1.0, z], [x + 0.03, 1.02, z], 0.03, mat('stal', 0xc4c8c9));
   }
-  for (const [x, z, a] of pillars) { // granitowy słup z czterech bloków i metalowe tabliczki z planem
-    const C = new Carver({ x, z, angle: a }), hs = [0.02, 0.78, 1.56, 2.34, 3.1]; C.mb = c.mb; C.box(-0.2, 0.2, -0.2, 0.2, 0, 3.05, mat('granit', 0x8f8d87));
-    for (let i = 0; i < 4; i++) { C.box(-0.27, 0.27, -0.27, 0.27, hs[i] + 0.04, hs[i + 1] - 0.03, i % 2 ? GRANITE : mat('granit', 0xc3c1ba), { bottom: true }); }
-    for (const s of [-1, 1]) { C.box(-0.22, 0.22, s * 0.27, s * 0.282, 1.0 + 0.62, 2.26, mat('stal', 0x77797b)); C.box(-0.18, 0.06, s * 0.282, s * 0.286, 1.86, 2.2, 0xc9cbd6); C.box(-0.12, -0.09, s * 0.286, s * 0.288, 1.88, 2.18, 0x86889a); C.box(-0.17, 0.05, s * 0.286, s * 0.288, 2.0, 2.03, 0x86889a); for (let k = 0; k < 5; k++) C.box(-0.18, 0.18 - (k % 3) * 0.05, s * 0.282, s * 0.286, 1.68 + k * 0.032, 1.69 + k * 0.032, 0xd4d5d6); }
-  }
+  const S = new Zestaw();
+  pillars.forEach(([x, z, a], i) => S.dodaj(x, z, a, (G, d) => { // granitowy słup z czterech bloków; z jednej strony plan dawnych ulic, z drugiej ich historia
+    const hs = [0.02, 0.78, 1.56, 2.34, 3.1], N = i % 3; G.push(deska(0.4, 3.05, 0.4, 0, 1.525, 0, mat('granit', 0x8f8d87)));
+    for (let k = 0; k < 4; k++) G.push(klocek(0.54, hs[k + 1] - hs[k] - 0.07, 0.54, 0, (hs[k] + hs[k + 1] + 0.01) / 2, 0, k % 2 ? GRANITE : mat('granit', 0xc3c1ba), 0.014, 2));
+    for (const s of [-1, 1]) { const w = s > 0 ? X : minus(X); G.push(klocek(0.45, 0.65, 0.012, 0, 1.94, s * 0.276, M.stal, 0.004, 1)); d.add([0, 1.94, s * 0.2825], w, Y, 0.436, 0.636, s > 0 ? `plan${N}` : `opis${N}`); for (const u of [-0.2, 0.2]) for (const v of [-0.3, 0.3]) G.push(krazek(0.011, 0.006, u, 1.94 + v, s * 0.282, M.jasna, s > 0 ? 'z' : '-z', 8)); d.add([0, 0.42, s * 0.2703], w, Y, 0.52, 0.72, 'brud'); }
+  }));
+  if (pillars.length) S.dodaj(TRIBUNE.x, TRIBUNE.z, TRIBUNE.angle, (G, d) => { // stalowa tablica z historią trybuny na czole południowego muru, na czterech dystansach
+    G.push(klocek(0.78, 1.02, 0.014, 12.51, 1.55, 5.653, M.stal, 0.004, 1)); d.add([12.51, 1.55, 5.6605], X, Y, 0.74, 1, 'trybuna'); for (const u of [-0.35, 0.35]) for (const v of [-0.47, 0.47]) G.push(krazek(0.016, 0.03, 12.51 + u, 1.55 + v, 5.635, M.jasna, 'z', 10));
+  });
   for (const pts of ropes) pts.forEach(([x, z], i) => { // słupki i napięta czarna taśma, tak jak w czerwcu 2026 (rok wcześniej były tam liny)
     c.bar([x, 0, z], [x, 0.6, z], 0.05, mat('rdza', 0x6a5443)); const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - x, q[1] - z); if (L > 4.5 || L < 0.3) return;
     const n = [((q[1] - z) / L), 0, (-(q[0] - x)) / L]; for (const s of [1, -1]) c.face([[x, 0.53, z], [q[0], 0.53, q[1]], [q[0], 0.585, q[1]], [x, 0.585, z]].map((p) => [p[0] + n[0] * s * 0.028, p[1], p[2] + n[2] * s * 0.028]), ROPE, n.map((v) => v * s));
@@ -78,5 +83,5 @@ export default function placMeble({ propMaterial }) {
     for (const s of [-1, 1]) { const f = (u0, u1, y0, y1, k, e) => C.face([[u0, y0, s * e], [u1, y0, s * e], [u1, y1, s * e], [u0, y1, s * e]], k, [0, 0, s]); f(-0.58, 0.58, 1.22, 2.04, mat('papier', 0xe8e6e0), 0.008); f(-0.52, 0.52, 1.28, 1.98, g(1), 0.011); f(-0.52, 0.52, 1.28, 1.28 + 0.2 + 0.1 * (i % 3), g(4), 0.014); for (let k = 0; k < 3; k++) { const u = -0.36 + k * 0.3 + (i % 2) * 0.06; f(u, u + 0.12 + 0.05 * (k % 2), 1.32, 1.6 + ((i * 7 + k * 5) % 5) * 0.06, g(6 + k), 0.017); } }
   });
   if (c.mb.count) { const m = c.mesh(propMaterial); m.name = 'wyposażenie placu'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 95, near: m.geometry, far: null }; out.push(m); }
-  return out;
+  out.push(...S.siatki('tablice placu', 95)); return out;
 }

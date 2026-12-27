@@ -239,8 +239,6 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
       for (let i = 0; i < 3; i++) { const [v0, y0] = PR[i], [v1, y1] = PR[i + 1]; q.face([[n - s * 0.05, y0 + 0.13, v0 + (i ? 0 : 0.06)], [o + s * 0.05, y0 + 0.13, v0 + (i ? 0 : 0.06)], [o + s * 0.05, y1 + 0.13, v1], [n - s * 0.05, y1 + 0.13, v1]], 0xb7b5ad, [0, 1, 0]); for (const [x, k] of [[o + s * 0.05, s], [n - s * 0.05, -s]]) q.face([[x, y0, v0 + (i ? 0 : 0.06)], [x, y1, v1], [x, y1 + 0.13, v1], [x, y0 + 0.13, v0 + (i ? 0 : 0.06)]], 0xaeaca4, [k, 0, 0]); for (const d of [0.42, 0.62]) q.bar([o, y0 - d, v0], [o, y1 - d, v1], 0.045, 0xb3b1a9); }
       q.box(n - s * 0.05, o + s * 0.05, 5.62, 5.68, 2.2, 2.33, 0xaeaca4);
     }
-    // Stalowa tablica z historią trybuny na czole południowego muru (treść umowna).
-    q.box(12.12, 12.9, 5.62, 5.65, 1.05, 2.05, 0x6f7173); q.box(12.18, 12.84, 5.65, 5.655, 1.68, 1.98, 0xb9bcbf); q.box(12.18, 12.84, 5.655, 5.658, 1.68, 1.78, 0x66696c); for (let k = 0; k < 9; k++) q.box(12.18, 12.48 - (k % 3) * 0.03, 5.65, 5.655, 1.13 + k * 0.055, 1.145 + k * 0.055, 0xa7aaac), q.box(12.54, 12.84 - ((k + 1) % 3) * 0.03, 5.65, 5.655, 1.13 + k * 0.055, 1.145 + k * 0.055, 0xa7aaac);
     // Rurowe poręcze przy schodach (jeden bieg wzdłuż środkowej donicy, drugi przy południowej).
     for (const u of [2.36, 8.84]) { const L = [[5.3, TRYB.h0], [3.1, TRYB.h1], [1.5, TRYB.h1], [-0.1, TRYB.h2], [-0.6, TRYB.h2]]; for (let i = 0; i < L.length - 1; i++) { q.bar([u, L[i][1] + 0.9, L[i][0]], [u, L[i + 1][1] + 0.9, L[i + 1][0]], 0.045, 0x3a3f42); q.bar([u, L[i][1], L[i][0]], [u, L[i][1] + 0.9, L[i][0]], 0.04, 0x3a3f42); } }
     // Stalowa rurka pośrodku obu biegów, niżej niż poręcze: do ślizgu (TRYB.rail).
