@@ -35,7 +35,13 @@ export function baza(x, z, zasieg = 3) { let d = zasieg, y = 0; for (const e of 
 export function osadz(m) {
   if (m.userData.osadzone) return; m.userData.osadzone = true;
   if (m.isInstancedMesh) { const a = new Float32Array(m.instanceMatrix.count), e = m.instanceMatrix.array; for (let i = 0; i < a.length; i++) a[i] = baza(e[i * 16 + 12], e[i * 16 + 14]); m.geometry = m.geometry.clone(); m.geometry.setAttribute('aBaza', new THREE.InstancedBufferAttribute(a, 1)); return; }
-  const p = m.geometry.attributes.position, a = new Float32Array(p.count), el = m.matrix.elements, zna = new Map(); for (let i = 0; i < a.length; i++) { const x = p.getX(i) + el[12], z = p.getZ(i) + el[14], k = `${Math.round(x * 20)},${Math.round(z * 20)}`; let y = zna.get(k); if (y === undefined) zna.set(k, (y = baza(x, z))); a[i] = y; } m.geometry.setAttribute('aBaza', new THREE.BufferAttribute(a, 1));
+  // Podstawę dostaje cały trójkąt, a nie wierzchołek: róg wspólny dla dwóch domów na zboczu ma dwie podstawy i ściana liczona po wierzchołkach rozciągała się w dziurę.
+  // Próbka leży 15 cm w głąb ściany, więc zawsze trafia we właściwy dom. Trójkąty o wspólnych wierzchołkach (całe czworokąty) mają tę samą podstawę.
+  const g = m.geometry, p = g.attributes.position, nor = g.attributes.normal, I = g.index?.array, n = I ? I.length : p.count, a = new Float32Array(p.count).fill(-1), el = m.matrix.elements, zna = new Map();
+  for (let i = 0; i + 2 < n; i += 3) { const v = I ? [I[i], I[i + 1], I[i + 2]] : [i, i + 1, i + 2]; let y = I ? Math.max(a[v[0]], a[v[1]], a[v[2]]) : -1;
+    if (y < 0) { let x = 0, z = 0, nx = 0, nz = 0; for (const k of v) { x += p.getX(k) / 3; z += p.getZ(k) / 3; if (nor) { nx += nor.getX(k); nz += nor.getZ(k); } } const L = Math.hypot(nx, nz); if (L > 0.9) { x -= (nx / L) * 0.15; z -= (nz / L) * 0.15; } x += el[12]; z += el[14]; const klucz = `${Math.round(x * 20)},${Math.round(z * 20)}`; y = zna.get(klucz); if (y === undefined) zna.set(klucz, (y = baza(x, z))); }
+    for (const k of v) if (a[k] < 0) a[k] = y; }
+  for (let i = 0; i < a.length; i++) if (a[i] < 0) a[i] = 0; g.setAttribute('aBaza', new THREE.BufferAttribute(a, 1));
 }
 const COKOL = new THREE.MeshLambertMaterial({ color: '#8d8579' });
 // Ściana poniżej podstawy budynku, do gruntu po niższej stronie zbocza.
