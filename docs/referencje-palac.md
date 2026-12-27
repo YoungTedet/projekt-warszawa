@@ -39,3 +39,11 @@ Opis z filmów skaterskich oglądanych klatka po klatce; nic nie zostało odryso
 - Skarpa przy portyku północno-zachodnim: podest 1,2 m przedłużony o 4 m, zeskok na płyty. Stojaki rowerowe z OSM przesunięte o 8 m za chodnik.
 - Niska platforma 0,4 m (16 × 3,3 m) i taras 0,7 m z balustradą i ślimacznicą pod ścianami pawilonów.
 - Taras ze ścianą i siedzącym posągiem stoi już przy portyku głównym (cokoły 2,2 m, murki 1,6 m), dlatego drugiego nie dodano.
+
+## Ostatnie spoty wokół Pałacu (`src/landmarks/palac-spoty.js`, 27.12.2026)
+
+Źródło: filmy deskorolkowe FzKU1BFNClw i uyAZHZePs2k oraz rolki, tylko oglądane; nic nie pobrano ani nie odrysowano. Wymiary na oko.
+
+- Z filmów: ośmiokątna betonowa donica z krzewem obok szerokich stopni, biało-czerwone słupki z łańcuchem przy krawężniku i betonowe stopy pod płotem po drugiej stronie jezdni; dwie niskie granitowe ławy przy pawilonie PKP Śródmieście; betonowe bariery ustawione wzdłuż płotu budowy TR.
+- Domysł: położenie wszystkich czterech miejsc co do metra. Donica stoi przy małym portyku wschodniej ściany, bo tam układ stopni, chodnika i jezdni zgadza się z filmem.
+- Skos przy metrze Świętokrzyska: pochyła ciemna płyta za tylną ścianą szklanego pawilonu od strony parku. Szerokość wynika z pawilonu, wysokość 0,98 m z jego cokołu, a długość 2,9 m (ok. 21°) i podział na płyty są domysłem.

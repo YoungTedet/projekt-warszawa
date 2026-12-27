@@ -6,12 +6,12 @@ import { matColor } from '../../world/przedmioty.js';
 import { markGround } from '../../world/grass.js';
 import { MUREK as M, KRAG, LAWA_GLAZ, GRANIT, LAWA, GLAZ, KLOCEK, PLYTY, placSolids, kamien, szum } from '../palac-plac.js';
 
-const mieszaj = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), krok = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const ZIEMIA = [0.085, 0.072, 0.055], WOSK = [0.045, 0.043, 0.042], MECH = [0.10, 0.13, 0.05], POROST = [0.42, 0.41, 0.30];
+export const mieszaj = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), krok = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const ZIEMIA = [0.085, 0.072, 0.055], WOSK = [0.045, 0.043, 0.042], MECH = [0.10, 0.13, 0.05], POROST = [0.42, 0.41, 0.30];
 const JASNY = [0.50, 0.485, 0.45], BETON = [0.45, 0.435, 0.40], SZARY = [0.29, 0.285, 0.275], GLAZOWY = [0.27, 0.25, 0.225];
 
 // Ściana z siatki wierzchołków, żeby barwa mogła się zmieniać: p(s, t) → [u, y, v], barwa(u, y, v) → [r, g, b], n = normalna [u, y, v].
-function pole(q, o, p, n, nx, ny, as, barwa) {
+export function pole(q, o, p, n, nx, ny, as, barwa) {
   const [cx, cz] = [o.w(n[0], n[2]), o.w(0, 0)].reduce((a, b) => [a[0] - b[0], a[1] - b[1]]), first = q.count;
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const [u, y, v] = p(i / nx, j / ny), [x, z] = o.w(u, v); q.vert(x, y, z, cx, n[1], cz, matColor(as, ...barwa(u, y, v)), 0, 0, -1, 0.31); }
   const g = (k) => [q.p[(first + k) * 3], q.p[(first + k) * 3 + 1], q.p[(first + k) * 3 + 2]], a = g(0), b = g(1), c = g(nx + 1), e = b.map((v, i) => v - a[i]), f = c.map((v, i) => v - a[i]);
@@ -19,7 +19,7 @@ function pole(q, o, p, n, nx, ny, as, barwa) {
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = first + j * (nx + 1) + i, l = k + nx + 1; if (odwrot) { q.tri(k, l, k + 1); q.tri(k + 1, l, l + 1); } else { q.tri(k, k + 1, l); q.tri(k + 1, l + 1, l); } }
 }
 // Blok z fazowaną górną krawędzią (r). Bok ciemnieje ku ziemi, a kanty z woskiem i rysami tam, gdzie wskazuje `slizg` (lista boków: 'v0', 'v1').
-function blok(q, o, [u0, u1, v0, v1, y0, y1], as, kolor, { r = 0.012, slizg = [], oczko = 0.32, spod = false, ton = 1, u = [u0, u1] } = {}) {
+export function blok(q, o, [u0, u1, v0, v1, y0, y1], as, kolor, { r = 0.012, slizg = [], oczko = 0.32, spod = false, ton = 1, u = [u0, u1] } = {}) {
   const [x, z] = o.w((u0 + u1) / 2, (v0 + v1) / 2), los = szum(x * 3.1, y1 * 7, z * 3.1) * 0.16 + 0.92, nu = Math.max(1, Math.round((u1 - u0) / oczko)), nv = Math.max(1, Math.round((v1 - v0) / oczko));
   const baza = (a, y, b) => { const [X, Z] = o.w(a, b), plam = szum(X * 1.3, y * 1.5, Z * 1.3) * 0.6 + szum(X * 5, y * 5, Z * 5) * 0.4; return mieszaj(kolor.map((c) => c * los * ton * (0.86 + 0.28 * plam)), ZIEMIA, 0.55 * krok(0.16 + 0.14 * plam, 0, y)); };
   const starte = (a, b) => { let w = 0; for (const s of slizg) { const d = Math.abs(b - (s === 'v0' ? v0 : v1)), k = Math.min(a - u[0], u[1] - a); w = Math.max(w, krok(0.10, 0.0, d) * (0.45 + 0.4 * szum(a * 1.7, 3, b)) * krok(0, 0.5, k + 0.2)); } return w; };
