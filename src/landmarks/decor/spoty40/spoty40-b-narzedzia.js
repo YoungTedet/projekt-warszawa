@@ -14,9 +14,9 @@ export function kol(m, as, hex, k = 1, os = null, lot = 0) {
   const klucz = `${as}${hex}${k.toFixed(2)}${osw}${lot}`; let C = pamiec.get(klucz); if (C) return C; const t = new THREE.Color(hex), q = matColor(as, Math.min(1.9, t.r * k), t.g * k, t.b * k); if (osw) q.setRGB(q.r - 128 * (osw + 4 * (lot & 3)), q.g, q.b); pamiec.set(klucz, q); return q;
 }
 
-// Czworokąt albo trójkąt z własnymi normalnymi w rogach; strona wynika z normalnych.
+// Czworokąt albo trójkąt z własnymi normalnymi w rogach; strona wynika z normalnych. Nic nie schodzi pod ziemię, bo ziemia tego nie zasłoni.
 export function plat(m, P, N, c) {
-  const W = P.map(([u, y, v]) => { const [x, z] = m.world(u, v); return [x, y + m.y, z]; }), n = N.map((q) => [q[0] * m.c - q[2] * m.s, q[1], q[0] * m.s + q[2] * m.c]), g = cross(minus(W[1], W[0]), minus(W[2], W[0])), s = n.reduce((a, b) => plus(a, b), [0, 0, 0]), tyl = dot(g, s) < 0;
+  const W = P.map(([u, y, v]) => { const [x, z] = m.world(u, v); return [x, Math.max(0, y + m.y), z]; }), n = N.map((q) => [q[0] * m.c - q[2] * m.s, q[1], q[0] * m.s + q[2] * m.c]), g = cross(minus(W[1], W[0]), minus(W[2], W[0])), s = n.reduce((a, b) => plus(a, b), [0, 0, 0]), tyl = dot(g, s) < 0;
   const id = W.map((p, i) => m.mb.vert(...p, ...n[i], Array.isArray(c) ? c[i] : c, 0, 0, -1, 0.31)); for (let i = 1; i < id.length - 1; i++) if (tyl) m.mb.tri(id[0], id[i + 1], id[i]); else m.mb.tri(id[0], id[i], id[i + 1]);
 }
 
