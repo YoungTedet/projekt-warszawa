@@ -3,6 +3,7 @@
 import { Mesh3, K } from './metro-mesh.js';
 import { M1, M2, Y, TOP, swieto, ENTRANCES, GATES, GATE, GLASS, LIFTS, HOLES, COLS, COL_R, CORES, SHOPS, TICKETS, BENCHES, SPOTS, WALL_LIGHTS } from './swieto-plan.js';
 import { stairs, automat } from './metro-build.js';
+import { kasetaWindy, lawka } from './stacje-drobne.js';
 import { underground } from './plan.js';
 import { print, Prints } from './metro-print.js';
 import { Witryny } from './witryny.js';
@@ -78,7 +79,7 @@ export function buildSwieto() {
       const put = (a, b, y0, y1, c, k) => m.box(Math.min(e, e + f * 0.1), Math.max(e, e + f * 0.1), a, b, y0, y1, c, k, 0, { top: false, bottom: true }); let y = lo;
       for (const q of l.stops.filter((v) => v.door === side && v.y < -1)) {
         put(t0 - 0.1, t1 + 0.1, y, q.y, C.concrete, K.concrete); for (const [a, b] of [[t0 - 0.1, md - 0.6], [md + 0.6, t1 + 0.1]]) put(a, b, q.y, q.y + 2.3, C.steel, K.steel); g.wallT(e, md - 0.6, md + 0.6, q.y + 2.2, q.y + 2.3, f, C.glass); y = q.y + 2.3;
-        m.box(e + f * 0.12 - 0.02, e + f * 0.12 + 0.02, md + 0.72, md + 0.84, q.y + 1, q.y + 1.22, C.dark); pr(l.F).sign(U.winda, e + f * 0.115, md, q.y + 2.62, side, 0.46, 0.35);
+        kasetaWindy(m, pr(l.F), U.kaseta, e + f * 0.1, md + 0.78, side, q.y, q !== l.stops.at(-1), q !== l.stops[0]); pr(l.F).sign(U.winda, e + f * 0.115, md, q.y + 2.62, side, 0.46, 0.35);
       }
       put(t0 - 0.1, t1 + 0.1, y, roof, C.concrete, K.concrete);
     }
@@ -93,7 +94,7 @@ export function buildSwieto() {
   [[M2, -48, -10.9, 't1'], [M2, -37, -10.9, 't1'], [M2, -25, -10.9, 't1'], [M2, -48, 11.4, 't0'], [M2, -39, 11.4, 't0'], [M2, -28, 11.4, 't0'], [M2, -86, -22.3, 't1'], [M2, 12, 9.4, 't0'], [M2, 12, -6.9, 't1']].forEach((q, i) => lit(...q, 3.4, 1.65, i));
   [[M1, -46, -11.4, 't1'], [M1, -34, -11.4, 't1'], [M1, -18, -11.4, 't1'], [M1, 6, -11.4, 't1'], [M1, 14, -11.4, 't1'], [M1, 28, -11.4, 't1'], [M1, 40, -11.4, 't1'], [M1, 52, -11.4, 't1'], [M2, -86.3, 18, 's1'], [M2, -86.3, 22, 's1'], [M2, -75.9, 20, 's0'], [M2, -16.8, 18, 's0'], [M2, -21.7, 21, 's1'], [M2, -59.7, -20, 's1'], [M2, -54.6, -27, 's0'], [M2, -20, -0.3, 's1'], [M2, -25.3, -0.3, 's0']].forEach((q, i) => lit(...q, 1.15, 1.95, i));
   for (const [F, s, t, k] of TICKETS) automat(of(F), pr(F), U.bilety, s, t, H, 't', k);
-  for (const [F, s, t] of BENCHES) { of(F).box(s - 1, s + 1, t - 0.25, t + 0.25, H + 0.36, H + 0.45, C.wood, K.plain, 0, { bottom: true }); for (const d of [-0.8, 0.8]) of(F).box(s + d - 0.05, s + d + 0.05, t - 0.22, t + 0.22, H, H + 0.36, C.steel, K.steel); }
+  for (const [F, s, t] of BENCHES) lawka(of(F), s, t, H, 1, 0.25, C.wood);
 
   // ---------- tablice ----------
   for (const [nr, F, s, t, side] of [[1, M2, -19.3, 11.32, 't0'], [2, M2, 1.86, 13.75, 's0'], [3, M2, 4.04, -9.3, 's0'], [4, M2, -3.25, -10.56, 't1'], [5, M2, -57.15, -10.8, 't1'], [6, M2, -92.4, -17.2, 's1'], [7, M2, -92.8, 31.1, 's1'], [8, M2, -66.8, 34.3, 't0'], [9, M1, -55.8, -11.3, 't1']]) hang(F, s, t, side, `sw-wyjście${nr}`, 1.9);

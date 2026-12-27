@@ -31,11 +31,18 @@ export const SIZE = { wiata: [6, 2.7, 2.5], pojemnik: [1.36, 1.05, 1.35], stol: 
 // Chwasty pod murami i na styku nawierzchni: odcinki x0, z0, x1, z1, odstęp kęp.
 export const WEEDS = [[-388.1, 74.8, -381.6, 72.6], [-364.2, 66.5, -358.1, 64.4], [-355.8, 69.2, -348.6, 66.6, 0.4], [-326.0, 59.2, -323.4, 58.2, 0.4], [-319.4, 57.3, -315.6, 56.0], [-305.2, 52.4, -298.2, 50.1], [-382.4, 83.6, -376.8, 81.6, 0.45], [-382.2, 80.9, -377.2, 79.2, 0.45], [-404.6, 34.4, -389.2, 74.8, 0.8],
   [-355.6, -43.2, -354.0, -38.6, 0.4], [-351.4, -44.6, -347.8, -34.8, 0.6], [-372.9, -26.4, -363.6, 0.2, 0.9], [-333.6, -44.0, -327.2, -26.0, 0.8], [-410.6, -80.6, -402.6, -59.4, 0.8]];
+// Nadruk na przedmiocie z ITEMS: miejsce w jego osiach (u, v); obrót 0 = przodem do +v, 180 = do −v, −90 = do +u, 90 = do −u.
+const karta = (cell, [x, z, a], u, v, obrot, y, w, h) => { const r = (a * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r); return [cell, x + u * c - v * s, z + u * s + v * c, a + obrot, y, w, h, 0]; };
+const ktory = (k) => ITEMS.filter((q) => q[0] === k).map((q) => q.slice(1, 4));
 // Nadruki: [komórka atlasu, x, z, kąt, wysokość środka, szerokość, wysokość, odsunięcie od ściany].
 export const PRINTS = [
   ['mural', -385.05, 73.35, A, 9.3, 6.2, 15.4],
   ['volt', -379.45, 82.28, A, 1.9, 0.26, 0.26, 0.05], ['stacja', -378.775, 82.044, A, 1.72, 0.34, 0.45, 0.065], ['numer', -351.738, -36.041, A, 1.5, 0.34, 0.386], ['wjazd', -352.889, -35.637, A, 1.42, 0.95, 0.2375], ['volt', -377.55, 81.62, A, 1.9, 0.26, 0.26, 0.05],
   ['board', -357.2, -117.0, A, 1.36, 1.16, 0.8, 0.045], ['board', -300.4, -100.6, 70.7, 1.36, 1.16, 0.8, -0.045], ['clinic', -306.55, -31.95, 70.7, 3.2, 2.9, 0.47, -0.05],
+  ...ktory('budka').flatMap((b) => [karta('wnetrze', b, 0.25, 1.1815, 0, 1.5, 1.16, 0.86), karta('wnetrze', b, 0.25, -1.1815, 180, 1.5, 1.16, 0.86), karta('wnetrze', b, 1.1665, 0, -90, 1.5, 1.26, 0.86), karta('ochrona', b, -1.1695, 0.3, 90, 1.66, 0.34, 0.173), karta('cennik', b, 1.1465, -0.9, -90, 1.55, 0.36, 0.508), karta('parking', b, 1.2815, 0, -90, 2.7, 1.68, 0.18)]),
+  ...ktory('szlaban').map((b) => karta('bilet', b, 0.75, 0.1765, 0, 1.26, 0.14, 0.175)),
+  ...ktory('portal').flatMap((b) => [karta('sien', b, 0, 0.074, 0, 1.71, 1.76, 1.17), karta('domofon', b, 1.3, 0.3265, 0, 1.45, 0.15, 0.321), karta('adres', b, -1.3, 0.3105, 0, 1.5, 0.4, 0.286)]),
+  ...ktory('przychodnia').flatMap((b) => [karta('hol', b, 0, -0.0815, 180, 1.2, 2.12, 2.25), karta('godziny', b, 1.5, -0.0715, 180, 1.5, 0.44, 0.62)]),
 ];
 
 // Niskie płotki wokół trawników i ogrodzenie placu zabaw (z przerwą na wejście): [wysokość w m, x, z, x, z…]

@@ -11,7 +11,7 @@ import { PAVILION_WELLS } from '../../underground/metro-plan.js'; // otwory w po
 import { signedArea } from '../../geo/polygon.js';
 import { STATION_DRAWN as OPEN } from '../../underground/plan.js'; // OPEN: wnętrza rysuje stacja, tu zostaje to, co widać z zewnątrz
 import { mat } from '../../world/przedmioty.js';
-import { Zestaw } from './druk-miasta.js';
+import { Zestaw, klocek, deska, krazek, walec, rura, M, X, Y } from './druk-miasta.js';
 import { wejscieWindy, kabina } from './winda.js';
 
 const BLUE = mat('lakier', 0x2b4a88), NAVY = mat('lakier', 0x1a2c5c), STONE = mat('kamien', 0xc9b9ab), WHITE = mat('tynk', 0xdedcd4), GREY = mat('lany', 0x8d8f90), STEP = mat('granit', 0x9a978f), DARK = mat('lakier', 0x33353a), STEEL = mat('stal', 0xa9adb0);
@@ -110,6 +110,14 @@ function paving(worldUniforms) {
   return m;
 }
 
+// Kosz: stalowe pręty w dwóch obręczach, worek w środku, daszek na trzech słupkach, popielnica i tabliczka.
+function koszPatelni(G, d) {
+  const S = mat('ocynk', 0xa8a49a), n = 22; G.push(walec([[0.27, 0], [0.27, 0.03], [0.25, 0.04], [0, 0.04]], 0, 0, M.ciemny, 24), walec([[0.225, 0.05], [0.235, 0.1], [0.235, 0.8]], 0, 0, M.szpara, 20), walec([[0.24, 0.8], [0.232, 0.55]], 0, 0, M.czarny, 20)); for (const [y, h] of [[0.06, 0.05], [0.74, 0.07]]) G.push(walec([[0.262, y], [0.296, y], [0.3, y + 0.008], [0.3, y + h - 0.008], [0.296, y + h], [0.262, y + h]], 0, 0, S, 28));
+  for (let i = 0; i < n; i++) { const t = (i / n) * 2 * Math.PI; G.push(deska(0.03, 0.66, 0.008, 0, 0.42, 0.279, S).rotateY(t)); }
+  G.push(walec([[0.262, 0.68], [0.272, 0.7], [0.27, 0.81], [0.262, 0.83], [0.24, 0.79]], 0, 0, M.czarny, 22), walec([[0.235, 0.6], [0.12, 0.66], [0, 0.64]], 0, 0, mat('plastik', 0x3a3a38), 14)); // brzeg worka i śmieci
+  for (let i = 0; i < 3; i++) { const t = 0.5 + (i / 3) * 2 * Math.PI; G.push(rura([[Math.cos(t) * 0.265, 0.78, Math.sin(t) * 0.265], [Math.cos(t) * 0.255, 1.0, Math.sin(t) * 0.255]], 0.011, S, 0, 8)); }
+  G.push(walec([[0, 0.985], [0.27, 0.985], [0.3, 0.995], [0.3, 1.01], [0.2, 1.05], [0.1, 1.062], [0.09, 1.05], [0, 1.05]], 0, 0, S, 28), krazek(0.06, 0.02, 0, 1.045, 0, M.ciemny, 'y', 16), klocek(0.24, 0.3, 0.01, 0, 0.42, 0.293, S, 0.004, 1)); for (const x of [-0.1, 0.1]) for (const y of [0.3, 0.54]) G.push(krazek(0.007, 0.004, x, y, 0.298, M.jasna, 'z', 6)); d.add([0, 0.42, 0.2986], X, Y, 0.2, 0.25, 'kosz');
+}
 export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
   const c = new Carver({ ...FRAME, as: 'granit' }), gl = new Carver(FRAME), lm = new Carver(FRAME), T = new Print(c), PI = Math.PI;
   const wood = (a, b, y0, y1, t, col) => { // ściana o grubości t po lewej stronie kierunku a → b
@@ -158,7 +166,8 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
   };
   const disc = (cu, y, v, r = 0.62) => { c.box(cu - 0.05, cu + 0.05, v - 0.12, v, y - 0.75, y, BLUE); T.wall([cu - r, v], [cu + r, v], y - r, y + r, CELL.m, 0.45, 0.06); T.wall([cu + r, v - 0.1], [cu - r, v - 0.1], y - r, y + r, CELL.m, 0.45, 0.06); };
 
-  const bin = (u, v, y) => { c.lathe(u, v, [[0.27, y], [0.3, y + 0.04], [0.3, y + 0.82], [0.2, y + 0.86], [0.19, y + 0.7]], 12, mat('ocynk', 0xa8a49a)); };
+  // Kosze stoją w zestawie z windami.
+  const windy = new Zestaw(), bin = (u, v, y) => windy.dodaj(...toWorld(u, v), FRAME.angle, koszPatelni, y);
   for (const [i, t] of TUBES.entries()) {
     const cu = (t.u0 + t.u1) / 2, r = (t.u1 - t.u0) / 2 - 0.12, y = -D + 0.75, rise = 0.5 - y; vault(cu, r, rise, y, t.v0 + 0.1, t.v1, 8);
     for (const k of [-1, 1]) c.box(cu + k * (r + 0.1), cu + k * (r - 0.18), t.v0, t.v1, -D, y + 0.05, STONE);
@@ -188,7 +197,6 @@ export function patelnia({ propMaterial, lampMaterial, worldUniforms }) {
   const tiled = (u0, u1, v0, v1, y0, y1) => { const nu = Math.round((u1 - u0) / 0.42), nv = Math.round((v1 - v0) / 0.42), ny = Math.round((y1 - y0) / 0.42), tone = (i, j, s) => { const k = ((i * 7 + j * 13 + s * 5) % 9) / 9; return mat('granit', 0.52 + k * 0.05, 0.44 + k * 0.045, 0.38 + k * 0.04); }, G = 0.012;
     c.box(u0, u1, v0, v1, y0, y1, 0x7a6d62);
     for (const [s, n, len, at2] of [[0, nu, u1 - u0, (t, o) => [u0 + t, v0 - o]], [1, nu, u1 - u0, (t, o) => [u0 + t, v1 + o]], [2, nv, v1 - v0, (t, o) => [u0 - o, v0 + t]], [3, nv, v1 - v0, (t, o) => [u1 + o, v0 + t]]]) for (let i = 0; i < n; i++) for (let j = 0; j < ny; j++) { const a = at2((len * i) / n + G, 0.012), b = at2((len * (i + 1)) / n - G, 0.012), p = y0 + ((y1 - y0) * j) / ny + G, q = y0 + ((y1 - y0) * (j + 1)) / ny - G; c.face([[a[0], p, a[1]], [b[0], p, b[1]], [b[0], q, b[1]], [a[0], q, a[1]]], tone(i, j, s), [[0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]][s]); } };
-  const windy = new Zestaw();
   for (const l of LIFTS) { const cu = (l.u0 + l.u1) / 2; tiled(l.u0, l.u1, l.v0, l.v1, 0, 3.3); c.box(l.u0 - 0.12, l.u1 + 0.12, l.v0 - 0.12, l.v1 + 0.12, 3.3, 3.5, BLUE); windy.dodaj(...toWorld(cu, l.v0 - 0.012), FRAME.angle + 180, (G, d) => wejscieWindy(G, d, { tablica: 2.62 })); vault(cu, 1.05, 0.75, 2.35, l.v0 - 1.7, l.v0, 2, 0.07, 14); for (const k of [-1, 1]) c.bar([cu + k * 1.05, 0, l.v0 - 1.6], [cu + k * 1.05, 2.35, l.v0 - 1.6], 0.08, BLUE); disc(cu, 3.95, l.v0 + 0.4, 0.45); }
   { const b = BOARD; for (const u of [b.u0 + 1.2, 0.5, b.u1 - 1.2]) { c.box(u - 0.13, u + 0.13, b.v - 0.13, b.v + 0.13, 0, b.y1, BLUE); c.bar([u, 0.1, b.v - 1.7], [u, b.y1 - 0.8, b.v - 0.2], 0.12, BLUE); } for (let k = 0; k < 8; k++) { const u = b.u0 + ((b.u1 - b.u0) * k) / 8, e = b.u0 + ((b.u1 - b.u0) * (k + 1)) / 8; c.bar([u, b.y0 - 0.05, b.v], [e, b.y0 - 0.65, b.v], 0.06, BLUE); c.bar([u, b.y0 - 0.65, b.v], [e, b.y0 - 0.05, b.v], 0.06, BLUE); } c.bar([b.u0, b.y0 - 0.65, b.v], [b.u1, b.y0 - 0.65, b.v], 0.09, BLUE);
     c.box(b.u0, b.u1, b.v - 0.22, b.v + 0.22, b.y0, b.y1, DARK); T.wall([b.u0 + 0.1, b.v + 0.22], [b.u1 - 0.1, b.v + 0.22], b.y0 + 0.1, b.y1 - 0.1, CELL.back, 0.12); T.wall([b.u1 - 0.1, b.v - 0.22], [b.u0 + 0.1, b.v - 0.22], b.y0 + 0.1, b.y1 - 0.1, CELL.back, 0.12); }

@@ -79,7 +79,12 @@ export default function placMeble({ propMaterial }) {
   { // poręcze przy stopniach: rząd czarnych słupków z pochwytem
     const C = new Carver(TRIBUNE), K = mat('lakier', 0x24272a); C.mb = c.mb; for (const u of rails) { for (let i = 0; i < 7; i++) C.bar([u, 0, 57.8 + i * 0.42], [u, 0.93, 57.8 + i * 0.42], 0.055, K); C.bar([u, 0.95, 57.62], [u, 0.95, 60.5], 0.075, K); }
   }
-  for (const [x, z, a] of cubes) { const C = new Carver({ x, z, angle: a }); C.mb = c.mb; C.box(-0.42, 0.42, -0.95, 0.95, 0.03, 0.44, mat('lany', 0xe3b410), { top: mat('lany', 0xeec02a) }); }
+  // Żółte siedziska: odlew z zaokrągloną krawędzią na cofniętym cokole, styk dwóch połówek formy, przetarte naroża i napis z szablonu.
+  cubes.forEach(([x, z, a], i) => S.dodaj(x, z, a, (G, d) => {
+    const Z = mat('lany', 0xe3b410), Z2 = mat('lany', 0xb58d0c), J = mat('beton', 0xcfc6a8); G.push(klocek(0.74, 0.06, 1.8, 0, 0.03, 0, M.czarny, 0.008, 1), klocek(0.84, 0.4, 1.9, 0, 0.24, 0, Z, 0.045, 4)); for (const s of [-1, 1]) G.push(deska(0.002, 0.3, 0.008, s * 0.4205, 0.24, 0, Z2)); G.push(deska(0.74, 0.0015, 0.008, 0, 0.4405, 0, Z2));
+    for (const s of [-1, 1]) for (const t of [-1, 1]) if ((i * 3 + s + t * 2) % 3) G.push(klocek(0.1, 0.05, 0.16, s * 0.377, 0.4, t * 0.86, J, 0.044, 3)); // przetarcia do betonu
+    for (const [c, r, w] of [[[0.4212, 0.2, 0], minus([0, 0, 1]), 1.8], [[-0.4212, 0.2, 0], [0, 0, 1], 1.8], [[0, 0.2, 0.9512], X, 0.76], [[0, 0.2, -0.9512], minus(X), 0.76]]) d.add(c, r, Y, w, 0.3, 'brud'); const s = i % 2 ? 1 : -1; d.add([s * 0.4215, 0.27, 0.36 * s], s > 0 ? minus([0, 0, 1]) : [0, 0, 1], Y, 0.86, 0.198, 'siedz'); d.add([0.05, 0.4412, 0.3], [0, 0, 1], X, 1.0, 0.5, 'rysy');
+  }));
   // Plenerowa wystawa: czarne ramy na okrągłych stopach, na każdej stronie zdjęcie i podpis.
   const foto = new FotoBuilder();
   frames.forEach(([x, z, a], i) => S.dodaj(x, z, a, (G, d) => {

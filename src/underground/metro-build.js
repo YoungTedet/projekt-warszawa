@@ -6,6 +6,7 @@ import { P, ST, Y, along, across } from './metro-frame.js';
 import { station, RUNS, BANKS, COLS, COL_T, COL_R, HALL_COLS, GATES, GATE, LIFTS, SHAFTS, BENCHES, TICKETS, BINS, WALL, GAL, BRIDGE, EDGE, WELL_ROOMS, RED_WALLS, PAVILION_WELLS } from './metro-plan.js';
 import { underground } from './plan.js';
 import { kosz } from './przejscie-drobne.js';
+import { drzwiSluzbowe, kasetaWindy } from './stacje-drobne.js';
 import { print, Prints } from './metro-print.js';
 import { Witryny } from './witryny.js';
 
@@ -171,7 +172,7 @@ export function buildStation() {
     }
   }
   const openW = (s) => (s > 9 && s < 21.5) || (s > 87 && s < 101) || (s > 111 && s < 118), openE = (s) => (s > 14 && s < 26.5) || (s > 86 && s < 101) || (s > 111 && s < 118);
-  const doubleDoor = (s, t, f, y, w = 1.9) => { m.box(s - w / 2, s + w / 2, t - 0.03, t + 0.03, y, y + 2.15, C.door, K.ribs, 1); m.box(s - 0.012, s + 0.012, t - 0.045, t + 0.045, y, y + 2.15, 0x6e5110); m.box(s + 0.12, s + 0.24, t - 0.07, t + 0.07, y + 1, y + 1.04, C.black); };
+  let drzwi = 0; const doubleDoor = (s, t, k, y, w = 1.9) => drzwiSluzbowe(m, pr, U[`służbowe${drzwi++ % 3}`], s, t, k > 0 ? 't0' : 't1', y, w, C.door);
   COLS.forEach((c, i) => {
     const s = c + 3; for (const [t, k, open] of [[-WALL.w, -1, openW], [WALL.e, 1, openE]]) {
       if (open(s)) continue; const f = k > 0 ? 't0' : 't1', bench = BENCHES.some((b) => b[0] === s);
@@ -283,7 +284,7 @@ export function buildStation() {
         for (const [s, f] of [[s0 - o, 1], [s1 + o, -1]]) if (slab ? !inVoid(s, (t0 + t1) / 2) : ![0.25, 0.75].some((k) => near(s - f * 0.35, t0 + (t1 - t0) * k, y))) m.wallT(s, t0 - o, t1 + o, y0, y1, f, C.beige, K.tile, 0.3); } }); }
     for (const s of [s0, s1]) for (const t of [t0, t1]) m.box(s - 0.06, s + 0.06, t - 0.06, t + 0.06, lo, hi, C.steel, K.steel);
     for (const t of [t0, t1]) g.wallS(t, s0, s1, lo, hi, 1, 0xa9bcbe); for (const [side, s] of [['s0', s0], ['s1', s1]]) for (const q of l.stops) {
-      const has = q.door === side, md = (t0 + t1) / 2; if (has) { for (const [a, b] of [[t0, md - 0.6], [md + 0.6, t1]]) g.wallT(s, a, b, q.y, q.y + 2.7, 1, 0xa9bcbe); m.box(s - 0.07, s + 0.07, md - 0.66, md + 0.66, q.y + 2.2, q.y + 2.32, C.steel, K.steel, 0, { bottom: true }); const f = side === 's1' ? 1 : -1; m.box(s + f * 0.08 - 0.02, s + f * 0.08 + 0.02, md + 0.72, md + 0.84, q.y + 1, q.y + 1.22, 0x2f3235); pr.sign(U.winda, s + f * 0.1, md + 0.95, q.y + 2.45, side, 0.36, 0.3); } else g.wallT(s, t0, t1, q.y, q.y + 2.7, 1, 0xa9bcbe);
+      const has = q.door === side, md = (t0 + t1) / 2; if (has) { for (const [a, b] of [[t0, md - 0.6], [md + 0.6, t1]]) g.wallT(s, a, b, q.y, q.y + 2.7, 1, 0xa9bcbe); m.box(s - 0.07, s + 0.07, md - 0.66, md + 0.66, q.y + 2.2, q.y + 2.32, C.steel, K.steel, 0, { bottom: true }); const f = side === 's1' ? 1 : -1; kasetaWindy(m, pr, U.kaseta, s + f * 0.06, md + 0.78, side, q.y, q !== l.stops.at(-1), q !== l.stops[0]); pr.sign(U.winda, s + f * 0.1, md + 0.95, q.y + 2.45, side, 0.36, 0.3); } else g.wallT(s, t0, t1, q.y, q.y + 2.7, 1, 0xa9bcbe);
       m.box(s - 0.05, s + 0.05, t0, t1, q.y - 0.12, q.y, C.steel, K.steel, 0, { bottom: true });
     }
   }
