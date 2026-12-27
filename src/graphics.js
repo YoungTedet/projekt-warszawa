@@ -21,7 +21,7 @@ export const OPTIONS = [
   { id: 'far', group: 'Szczegóły', label: 'Dalekie tło', sub: 'Miasto za granicą mapy, widoczne głównie z lotu i na końcu ulic.', cost: 'średni', v: [0, 1], name: ['wyłączone', 'włączone'] },
   { id: 'people', group: 'Ruch', label: 'Ludzie', sub: 'Ilu pieszych chodzi po mieście. Nadmiarowi znikają dopiero poza kadrem.', cost: 'mały', v: [0.35, 0.65, 1], name: ['mało', 'średnio', 'dużo'] },
   { id: 'cars', group: 'Ruch', label: 'Auta w ruchu', sub: 'Ile aut jeździ po ulicach. Nadmiarowe odjeżdżają poza kadr.', cost: 'mały', v: [0.25, 0.5, 1], name: ['mało', 'średnio', 'dużo'] },
-  { id: 'kolory', group: 'Klimat', label: 'Kolory', sub: 'Gotowe wersje barw całego obrazu, od miękkiej kliszy po kinową taśmę.', own: true, v: [0, 1, 2, 3, 5, 4, 6, 7, 8, 9, 10], name: ['bez zmian', 'ciepła klisza', 'kino', 'naturalne', 'Kodak 2383', 'mocne kino', '4A cieplejsze', '4B chłodniejsze', '4C jaśniejsze', '4D kontrastowe', '4E turkusowe'] },
+  { id: 'kolory', group: 'Klimat', label: 'Kolory', sub: 'Gotowe wersje barw całego obrazu, od miękkiej kliszy po kinową taśmę.', own: true, v: [0, 9, 4, 6, 7, 8, 10, 2, 1, 3, 5], name: ['bez zmian', 'kontrastowe', 'mocne kino', 'kino cieplejsze', 'kino chłodniejsze', 'kino jaśniejsze', 'turkus i pomarańcz', 'kino wypłowiałe', 'ciepła klisza', 'naturalne', 'Kodak 2383'] },
   { id: 'film', group: 'Klimat', label: 'Klisza filmowa', sub: 'Cieplejsze światła, chłodniejsze cienie i lekkie ziarno, jak na taśmie.', own: true, v: [0, 1], name: ['wyłączona', 'włączona'] },
   { id: 'fov', group: 'Ekran', label: 'Pole widzenia', sub: 'Większy kąt pokazuje więcej po bokach. Na desce dochodzi jeszcze efekt prędkości.', own: true, v: [55, 60, 65, 70, 75, 80, 85, 90, 95], name: (v) => `${v}°` },
   { id: 'limit', group: 'Ekran', label: 'Limit klatek', sub: 'Niższy limit mniej grzeje komputer i oszczędza baterię.', own: true, v: [30, 60, 120, 0], name: ['30', '60', '120', 'bez limitu'] },
@@ -37,7 +37,7 @@ const SETS = {
   wysoka: { res: [0.75, 1], aa: 4, shadows: 3, range: 320, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, skin: 1, grass: 1, trees: 2, detail: 1, far: 1, people: 1, cars: 1 },
   ultra: { res: [1, 1], aa: 4, shadows: 4, range: 500, ao: 2, glass: 2, bloom: 1, shafts: 1, tex: 2, skin: 1, grass: 1.5, trees: 2, detail: 1.4, far: 1, people: 1, cars: 1 },
 };
-const OWN = { kolory: 4, film: 0, fov: 70, limit: 0, counter: 0 };
+const OWN = { kolory: 9, film: 0, fov: 70, limit: 0, counter: 0 };
 export const PRESETS = [
   { id: 'auto', name: 'Automatyczna', sub: 'Sama obniża i podnosi jakość, żeby gra szła płynnie.' },
   { id: 'niska', name: 'Niska', sub: 'Dla słabszych komputerów i pracy na baterii.' }, { id: 'srednia', name: 'Średnia', sub: 'Dobry obraz przy wyraźnie mniejszym obciążeniu.' },
