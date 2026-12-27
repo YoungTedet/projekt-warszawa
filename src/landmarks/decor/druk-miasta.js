@@ -26,6 +26,7 @@ export const POLE = {
   ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`podpis${i}`, [i * 170, 1352, 170, 288]])),
   kaseta: [0, 1644, 90, 210], winda: [96, 1644, 320, 110], pietro: [96, 1760, 120, 60], udzwig: [96, 1826, 200, 110], drzwi: [420, 1644, 300, 390], kosz: [724, 1644, 160, 200], zagroda: [888, 1644, 160, 200], szachy: [1052, 1644, 256, 256], brud: [1312, 1644, 256, 256], rysy: [1312, 1904, 512, 128],
   biuro: [1572, 1644, 300, 100], magazyn: [1572, 1748, 300, 100], blask: [1880, 1644, 64, 64], naklejka: [1880, 1712, 160, 110], numer: [0, 1860, 90, 60], kontener: [1572, 1852, 300, 48], koparka: [1880, 1826, 160, 60], ostroznie: [724, 1850, 320, 90], pasy: [724, 1944, 320, 90], wstep: [96, 1944, 320, 100],
+  szatnia: [1052, 1904, 126, 70], jadalnia: [1180, 1904, 126, 70], toaleta: [1052, 1976, 126, 70], kierownik: [1180, 1976, 126, 70], firma: [1828, 1904, 216, 140],
 };
 
 const los = (i) => { const q = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return q - Math.floor(q); };
@@ -56,10 +57,11 @@ export class Zestaw {
     for (const g of G.flat(Infinity)) { if (!g) continue; na(this.p, this.n, g.attributes.position.array, g.attributes.normal.array); const C = g.attributes.color.array; for (let i = 0; i < C.length; i++) this.c.push(C[i]); }
     const D = this.d, k = D.p.length / 3; na(D.p, D.n, d.p, d.n); D.t.push(...d.t); D.g.push(...d.g); D.i.push(...d.i.map((q) => q + k)); return this;
   }
-  // at: zasięg brył, atDruku: zasięg nadruków (duże plansze widać dalej niż śruby).
-  siatki(name, at, atDruku = at) {
-    const out = [], mesh = (g, m, nazwa, zasieg, cien) => { g.computeBoundingSphere(); const o = new THREE.Mesh(g, m); o.name = nazwa; o.castShadow = cien; o.receiveShadow = true; o.boundingSphere = g.boundingSphere; o.userData.lod = { at: zasieg, near: g, far: null }; out.push(o); }, f = (a, n) => new THREE.Float32BufferAttribute(a, n);
-    if (this.p.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('color', f(this.c, 3)); mesh(g, propMaterial, name, at, true); }
+  geometria() { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', this.p], ['normal', this.n], ['color', this.c]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); g.computeBoundingSphere(); return g; }
+  // at: zasięg brył, atDruku: zasięg nadruków (duże plansze widać dalej niż śruby), daleko: Zestaw z prostszą wersją tych samych brył, widoczną dalej niż `at`.
+  siatki(name, at, atDruku = at, daleko = null) {
+    const out = [], mesh = (g, m, nazwa, zasieg, cien, far = null) => { g.computeBoundingSphere(); const o = new THREE.Mesh(g, m); o.name = nazwa; o.castShadow = cien; o.receiveShadow = true; o.boundingSphere = g.boundingSphere; o.userData.lod = { at: zasieg, near: g, far }; out.push(o); }, f = (a, n) => new THREE.Float32BufferAttribute(a, n);
+    if (this.p.length) mesh(this.geometria(), propMaterial, name, at, true, daleko?.geometria() ?? null);
     const D = this.d; if (D.p.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', f(D.p, 3)); g.setAttribute('normal', f(D.n, 3)); g.setAttribute('uv', f(D.t, 2)); g.setAttribute('aGlow', f(D.g, 1)); g.setIndex(D.i); mesh(g, nadruki(), `${name}: druk`, atDruku, false); }
     return out;
   }
@@ -131,6 +133,8 @@ export function rysuj(x) {
   // Zaplecze budowy.
   na('biuro', (w, h) => { tlo(w, h, '#f4f4f0'); pole(0, 0, 12, h, '#e0a100', 0); write(x, 'biuro budowy', 30, 48, 27, { align: 0, color: ATRAMENT, weight: 1.35, max: 256 }); write(x, 'Pion i Spółka   7.00-15.00', 30, 80, 12, { align: 0, color: '#4c5054', weight: 1.1, max: 256 }); });
   na('magazyn', (w, h) => { tlo(w, h, '#f4f4f0'); pole(0, 0, 12, h, '#c1121c', 0); write(x, 'magazyn', 30, 48, 27, { align: 0, color: ATRAMENT, weight: 1.35 }); write(x, 'klucz ma pan Heniek', 30, 80, 12, { align: 0, color: '#4c5054', weight: 1.1, max: 256 }); });
+  for (const [k, t, s, c] of [['szatnia', 'szatnia', 'buty wycieraj tu', '#0a4d9e'], ['jadalnia', 'jadalnia', 'mikrofala działa', '#2b7a4b'], ['toaleta', 'toaleta', 'światło gaś', '#0a4d9e'], ['kierownik', 'kierownik', 'inż. Łata, pukaj', '#c1121c']]) na(k, (w, h) => { tlo(w, h, '#f4f4f0'); pole(0, 0, 7, h, c, 0); write(x, t, 16, 32, 17, { align: 0, color: ATRAMENT, weight: 1.35, max: w - 24 }); write(x, s, 16, 55, 9.5, { align: 0, color: '#4c5054', weight: 1.1, max: w - 24 }); });
+  na('firma', (w, h) => { tlo(w, h, '#f4f4f0'); pole(0, 0, w, 8, '#1f5fa8', 0); pole(0, h - 8, w, 8, '#1f5fa8', 0); linia('M30 28V96M18 96H42M30 28L42 40', '#c8362f', 6); write(x, 'Pion i Spółka', 58, 56, 19, { align: 0, color: '#1f5fa8', weight: 1.45, max: w - 70 }); write(x, 'stawiamy teatr', 58, 82, 13, { align: 0, color: ATRAMENT, weight: 1.15, max: w - 70 }); write(x, 'równo od pierwszej kreski', w / 2, 116, 10.5, { color: '#4c5054', weight: 1.1, max: w - 24 }); });
   na('blask', (w) => { const g = x.createRadialGradient(w / 2, w / 2, 1, w / 2, w / 2, w / 2); g.addColorStop(0, '#fff3c4'); g.addColorStop(0.35, '#ffab1f'); g.addColorStop(0.7, 'rgba(230,110,0,0.35)'); g.addColorStop(1, 'rgba(230,110,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
   na('naklejka', (w, h) => { x.save(); x.translate(w / 2, h / 2); x.rotate(0.07); pole(-70, -40, 140, 80, '#1a1a1c', 8); write(x, 'kręć się', 0, 4, 25, { color: '#7fe08a', weight: 1.5, max: 126 }); write(x, 'szajka z trybuny', 0, 26, 10, { color: '#e8e8e8', max: 124 }); x.restore(); });
   na('numer', (w, h) => { tlo(w, h, '#f1c40f'); x.strokeStyle = ATRAMENT; x.lineWidth = 4; x.strokeRect(4, 4, w - 8, h - 8); write(x, 'TB 07', w / 2, 40, 20, { color: ATRAMENT, weight: 1.35 }); });

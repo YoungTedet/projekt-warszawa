@@ -9,6 +9,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 |---|---|---|---|---|---|
 | Parkan budowy teatru | `decor/budowa.js` (`parkan`) | 130, −89 | 38 paneli | 3 | plansze, tablica informacyjna, znaki BHP, listwy, lampy |
 | Zaplecze budowy: koparka, kontenery, szalunki, palety | `decor/budowa.js` (`zaplecze`) | 88, −101 | 1 koparka, 2 kontenery | 3 | pełne modele z drzwiami, oknami i napisami |
+| Kontenery biurowe za muzeum (`tr-budowa`) | `decor/budowa.js` (`kontenery`) | 58, −170 | 8 na 2 piętrach | 3 | przetłoczona blacha, okna, drzwi, klimatyzatory, schody i galeria na piętro |
 | Słupy z planem dawnych ulic i tablica trybuny | `decor/plac-meble.js` | 193,5, −51,5 | 3 + 1 | 3 | plan, opis, „tu stoisz” |
 | Ramy plenerowej wystawy | `decor/plac-meble.js` | 91,4, −6,1 | 12 | 3 | zdjęcia z atlasu gry i podpisy |
 | Windy przy Patelni | `decor/patelnia.js`, `decor/winda.js` | 297,8, 140,3 | 3 | 3 | skrzydła, kaseta wezwań, tablica, kabina |
