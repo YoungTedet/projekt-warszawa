@@ -1,9 +1,9 @@
-/* Mapy w telefonie (src/ui/mapa.js). --a to krycie rysunku, które podczas odlotu i lądowania ustawia kod; panele wjeżdżają z klasą „gotowa”.
-   Barwy paneli są wspólne z rysunkiem mapy: ciepły papier za dnia, granat w nocy. */
+/* Mapy w telefonie (src/ui/mapa.js). Pod spodem widać grę z lotu ptaka; --a to krycie napisów i pinezek, które podczas odlotu i lądowania ustawia kod. Panele wjeżdżają z klasą „gotowa”.
+   Barwy paneli: ciepły papier za dnia, granat w nocy. */
 #hud .mapa { --papier: #fffaf1; --tusz: #33291f; --cichy: #7d6d5b; --linia: #00000014; --wyb: #2f6fd6; --cien: 0 1px 2px #0002, 0 12px 34px #3d2a1a38; position: fixed; inset: 0; z-index: 5; pointer-events: auto; color: var(--tusz); font: 400 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
 #hud .mapa[data-noc="1"] { --papier: #1b2232; --tusz: #eef1f8; --cichy: #9aa6be; --linia: #ffffff1a; --wyb: #5b9bff; --cien: 0 1px 2px #0006, 0 14px 38px #0009; }
 #hud .mapa[hidden], #hud .mapa [hidden] { display: none !important; }
-#hud .mapa canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--a, 0); } #hud .mapa .spod { cursor: grab; } #hud .mapa .wierzch { cursor: grab; touch-action: none; } #hud .mapa .wierzch.ciagnie { cursor: grabbing !important; }
+#hud .mapa canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--a, 0); cursor: grab; touch-action: none; } #hud .mapa canvas.ciagnie { cursor: grabbing !important; }
 #hud .mapa button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; border-radius: 0; box-shadow: none; text-align: left; cursor: pointer; outline: 0; } #hud .mapa button:focus-visible { box-shadow: 0 0 0 3px var(--wyb); }
 #hud .mapa svg { display: block; } #hud .mapa i { font-style: normal; }
 
@@ -25,15 +25,18 @@
 #hud .mapa .karta div { flex: 1; min-width: 0; } #hud .mapa .karta b { display: block; font-size: 18px; line-height: 23px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #hud .mapa .karta span { display: block; font-size: 14px; line-height: 18px; color: var(--cichy); }
 #hud .mapa .jedz { flex: none; height: 46px; padding: 0 20px !important; border-radius: 23px !important; background: var(--wyb) !important; color: #fff !important; font-weight: 600 !important; white-space: nowrap; transition: transform .2s, filter .2s; } #hud .mapa .jedz:hover { filter: brightness(1.1); } #hud .mapa .jedz:active { transform: scale(.96); } #hud .mapa .jedz:disabled { background: var(--linia) !important; color: var(--cichy) !important; cursor: default; filter: none; }
 
-/* Przyciski, skala, celownik pada, podpowiedź */
-#hud .mapa .guziki { position: absolute; right: 22px; bottom: 26px; display: grid; width: 46px; border-radius: 16px; background: var(--papier); box-shadow: var(--cien); overflow: hidden; } #hud .mapa .guziki button { height: 46px; display: grid; place-items: center; font-size: 24px; line-height: 1; } #hud .mapa .guziki button + button { border-top: 1px solid var(--linia); } #hud .mapa .guziki button:hover { background: var(--linia); } #hud .mapa .guziki svg { width: 19px; height: 19px; color: var(--wyb); }
-#hud .mapa .skala { position: absolute; right: 24px; top: 28px; display: grid; justify-items: end; gap: 3px; font-size: 12px; font-weight: 600; } #hud .mapa .skala i { height: 5px; border: 2px solid var(--tusz); border-top: 0; box-sizing: border-box; }
-#hud .mapa .celownik { position: absolute; left: calc(50% + var(--srodek, 0px)); top: 50%; width: 52px; height: 52px; margin: -26px; pointer-events: none; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--tusz), 0 0 0 1.5px var(--papier), inset 0 0 0 4px var(--papier); opacity: .85; } #hud .mapa .celownik::before { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--tusz); box-shadow: 0 0 0 1.5px var(--papier); }
+/* Przyciski, celownik pada, podpowiedź */
+#hud .mapa .guziki { position: absolute; right: 22px; bottom: 26px; display: grid; width: 46px; border-radius: 16px; background: var(--papier); box-shadow: var(--cien); overflow: hidden; } #hud .mapa .guziki button { height: 46px; display: grid; place-items: center; font-size: 24px; line-height: 1; } #hud .mapa .guziki button + button { border-top: 1px solid var(--linia); } #hud .mapa .guziki button:hover { background: var(--linia); } #hud .mapa .guziki svg { width: 19px; height: 19px; color: var(--wyb); } #hud .mapa .guziki [data-polnoc] svg { width: 28px; height: 28px; color: var(--cichy); }
+#hud .mapa .celownik { position: absolute; left: calc(50% + var(--srodek, 0px)); top: 50%; width: 52px; height: 52px; margin: -26px; pointer-events: none; border-radius: 50%; box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 1.5px #0007, inset 0 0 0 4px #0005; opacity: .95; } #hud .mapa .celownik::before { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #0007; }
 #hud .mapa .podpowiedz { position: absolute; left: calc(50% + var(--srodek, 0px)); top: 22px; margin: 0; padding: 8px 15px; border-radius: 17px; background: var(--papier); box-shadow: var(--cien); font-size: 13.5px; color: var(--cichy); white-space: nowrap; transform: translateX(-50%); }
-#hud .mapa :is(.guziki, .skala, .celownik, .podpowiedz) { opacity: 0; transition: opacity .25s; } #hud .mapa.gotowa :is(.guziki, .skala, .podpowiedz) { opacity: 1; transition: opacity .4s .2s; } #hud .mapa.gotowa .celownik { opacity: .85; }
+#hud .mapa :is(.guziki, .celownik, .podpowiedz) { opacity: 0; transition: opacity .25s; } #hud .mapa.gotowa :is(.guziki, .podpowiedz) { opacity: 1; transition: opacity .4s .2s; } #hud .mapa.gotowa .celownik { opacity: .95; }
 @media (max-width: 1080px) { #hud .mapa aside { width: 290px; } #hud .mapa .podpowiedz { display: none; } #hud .mapa .karta { min-width: 300px; } }
 @media (prefers-reduced-motion: reduce) { #hud .mapa aside, #hud .mapa .karta { transition-duration: .01s !important; } }
 
 /* Podczas map z reszty napisów na ekranie zostaje tylko źródło danych i film z YouTube, którego nic nie zasłania. */
-#hud.mapuje > :not(.mapa, .telefon, .osm) { visibility: hidden; } #hud.mapuje .telefon { z-index: 7; }
+#hud.mapuje > :not(.mapa, .mapa-mgla, .telefon, .osm) { visibility: hidden; } #hud.mapuje .telefon { z-index: 7; }
 #hud.mapuje .telefon[data-stan=nizej] ~ .mapa .guziki { bottom: 262px; }
+
+/* Mgiełka na czas startu spod ziemi, lądowania pod ziemią i przesiadki na drugi kawałek mapy */
+#hud .mapa-mgla { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .38s ease; background: radial-gradient(circle at 50% 42%, #fdf3e4, #dccbb8); color: #4a3a2b; font: 700 40px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", sans-serif; letter-spacing: -.02em; }
+#hud .mapa-mgla[data-noc="1"] { background: radial-gradient(circle at 50% 42%, #2a3550, #10151f); color: #eef1f8; } #hud .mapa-mgla.on { opacity: 1; } #hud .mapa-mgla.nagle { transition: none; }

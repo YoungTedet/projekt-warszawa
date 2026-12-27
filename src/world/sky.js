@@ -167,16 +167,16 @@ export class Sky {
     u.sunCol.value.set(t.sun); u.sunDir.value.copy(this.dir); u.disc.value = t.disc; u.night.value = t.id === 'night' ? 1 : 0; u.glowI.value = t.glowI;
     if (t.disc) u.glowDir.value.set(this.dir.x, 0, this.dir.z).normalize(); else u.glowDir.value.set(-0.17, 0, -0.985); // czerwcowa noc: jasno nad północą
     this.photo(t); this.show(t);
-    this.scene.fog.color.set(t.low); [this.scene.fog.near, this.scene.fog.far] = this.wide ? t.fog : [200, 1100]; // bez dalekiego tła mgła zakrywa skraj mapy
+    this.scene.fog.color.set(t.low);
     // Wspólny model światła (light.js).
     const S = new THREE.Color(t.sky).multiplyScalar(t.skyI), G = new THREE.Color(t.sun).multiplyScalar(t.sunI * Math.sin(el) * GROUND_ALBEDO), right = new THREE.Vector3(0, 1, 0).cross(this.dir).normalize(), up = this.dir.clone().cross(right), srgb = (c) => new THREE.Color(c).convertLinearToSRGB();
     this.right = right; this.up = up; this.tone = t; this.ev = 0; u.gain.value = 1; meter.log = null; meter.stale = true;
     light.kwSunDir.value.set(this.dir.x, this.dir.y, this.dir.z, t.id === 'night' ? 1 : 0); light.kwSkyLight.value.set(S.r, S.g, S.b, GROUND_ALBEDO); light.kwGround.value.set(G.r, G.g, G.b, WALL_ALBEDO / (GROUND_ALBEDO * Math.sin(el)));
-    const h = srgb(t.low), g = srgb(t.glow); light.kwHaze.value.set(h.r, h.g, h.b, this.wide ? t.haze : Math.min(t.haze, 3000)); light.kwGlow.value.set(g.r, g.g, g.b, t.glowI); light.kwTone.value.set(t.tone[0], t.tone[1], t.tone[2] ?? 0, t.leaf ?? 0);
+    const h = srgb(t.low), g = srgb(t.glow); light.kwHaze.value.set(h.r, h.g, h.b, 1); light.kwGlow.value.set(g.r, g.g, g.b, t.glowI); light.kwTone.value.set(t.tone[0], t.tone[1], t.tone[2] ?? 0, t.leaf ?? 0);
     light.kwRight.value.set(right.x, right.y, right.z, 1 / (2 * NEAR)); light.kwUp.value.set(up.x, up.y, up.z, 1 / (2 * this.reach)); light.kwShade.value.set(t.disk, this.quality ? 1 : -1, 1 / this.sizes[1], 1 / this.sizes[0]);
     this.maps.setSun(this.dir, t.id === 'night');
     worldUniforms.uBloom.value = t.bloom; worldUniforms.uNight.value = t.night; worldUniforms.uLamps.value = t.id === 'night' ? 1 : 0; worldUniforms.uSkyTop.value.set(t.top); worldUniforms.uSkyLow.value.set(t.low);
-    this.refresh();
+    this.powietrze(); this.refresh();
   }
   refresh() { this.at.x = Infinity; this.nearAt = null; }
   // Opcje graficzne. quality 0 = bez cieni (kwShade.y = −1 mówi o tym shaderom), range = zasięg okna dalekiego nad ziemią w metrach.
@@ -186,7 +186,10 @@ export class Sky {
       const S = l.shadow, c = this.cache.get(l); for (const rt of [S.map, c?.rt]) if (rt) { rt.depthTexture?.dispose(); rt.dispose(); } S.map = null; this.cache.delete(l); S.mapSize.set(n, n); }
     const k = light.kwShade.value; k.y = quality ? 1 : -1; k.z = 1 / sizes[1]; k.w = 1 / sizes[0]; this.range = 0; for (const l of [this.sun, this.near]) l.shadow.needsUpdate = false; this.nearDue = false; this.refresh();
   }
-  setFar(on) { if (on === this.wide) return; this.wide = on; const t = this.tone; [this.scene.fog.near, this.scene.fog.far] = on ? t.fog : [200, 1100]; light.kwHaze.value.w = on ? t.haze : Math.min(t.haze, 3000); }
+  setFar(on) { if (on === this.wide) return; this.wide = on; this.powietrze(); }
+  // Zasięg mgły i mgiełki. Bez dalekiego tła mgła zakrywa skraj mapy. `gora` (0–1): mapa w telefonie patrzy z ponad kilometra, więc powietrze robi się czystsze, inaczej miasto byłoby wyblakłe.
+  powietrze() { const t = this.tone, k = this.gora ?? 0, f = this.wide ? t.fog : [200, 1100]; this.scene.fog.near = f[0]; this.scene.fog.far = f[1] + k * (this.wide ? 4000 : 2600); light.kwHaze.value.w = (this.wide ? t.haze : Math.min(t.haze, 3000)) * (1 + 2.6 * k); }
+  zGory(k) { if (Math.abs(k - (this.gora ?? 0)) < 0.004) return; this.gora = k; this.powietrze(); }
   // Pod ziemią (World.setLevel('down')) map cieni słońca nie liczymy; po wyjściu oba okna powstają od nowa.
   close(on) { if (on === !!this.closed) return; this.closed = on; if (on) this.nearDue = this.sun.shadow.needsUpdate = this.near.shadow.needsUpdate = this.renderer.shadowMap.needsUpdate = false; else this.refresh(); }
   // Ruchome obiekty są tylko w oknie bliskim, liczonym co drugą klatkę. Z lotu bliskiego nie ma, więc wtedy odświeża się dalekie. W nocy cieni nie liczymy.
