@@ -38,7 +38,8 @@ export const TUBES = [{ u0: -19.4, u1: -11.5, v0: FRONT, v1: 15.5 }, { u0: 12.9,
 export const FACE = [[-25, TUBES[0].u0], [TUBES[0].u1, -8.6], [-6.6, -3.5], [5, 8.2], [10.2, TUBES[1].u0], [TUBES[1].u1, 25.7]];
 export const PAVILION = { u0: -3.5, u1: 5, v0: FRONT, v1: 14.6, h: 2.95 };
 export const LIFTS = [{ u0: -11, u1: -8.8, v0: -9.8, v1: -6.6 }, { u0: 9.8, u1: 12.1, v0: -9.7, v1: -6.6 }];
-export const BOWLS = [[-6, 23], [8, 27]], BOWL = { r: 0.95, y: 0.62 }; // okrągłe donice z ławą: środki, promień i wysokość ziemi nad dnem; rośliny sadzi data/rabaty.js
+// Pawilon: rzędy lokali wzdłuż boków. Od zachodu głębokie, od wschodu płytkie, bo tuż obok jest otwór nad schodami metra; środkiem idzie się do schodów.
+export const STALLS = [{ u0: -3.5, u1: -2.25, v0: 0.2, v1: 14.4 }, { u0: 4.52, u1: 5, v0: 0.2, v1: 14.4 }], POSTS = [[-0.7, 14.45], [2.1, 14.45]];
 export const CABIN = [[11, 46.6], [12.7, 47.6], [11.2, 50], [9.5, 48.9]]; // winda na poziom chodnika
 export const BOARD = { u0: -7.4, u1: 8.4, v: -8.2, y0: 1.7, y1: 6.2 };
 
@@ -80,7 +81,7 @@ export function patelniaSolids() {
   wall(SIDES[0], -0.3); wall(SIDES[1], -0.3); wall(SIDES[2], 0.3); // ściany przedsionka daje plan podziemi, tu są tylko nadproża zejść
   wall([[17.2, 33.7], [22.5, 34.7]], -0.25, -1.15); wall([[17.8, 50.6], [12.8, 47.6]], -0.25, -1.15);
   for (const { u0, u1, v0, v1 } of TUBES) { add(box(u0, u0 + 0.25, v0, v1), -D, 0.3); add(box(u1 - 0.25, u1, v0, v1), -D, 0.3); add(box(u0, u1, v0, v1), -0.95, 0.5); if (!open) add(box(u0, u1, 4.4, 5.2), -D, 0.3); }
-  { const p = PAVILION; add(box(p.u0, p.u1, p.v0, p.v1), open ? -D + p.h - 0.5 : -D, -D + p.h + 0.95); }
+  { const p = PAVILION; add(box(p.u0, p.u1, p.v0, p.v1), open ? -D + p.h - 0.5 : -D, -D + p.h + 0.95); if (open) { for (const q of STALLS) add(box(q.u0, q.u1, q.v0, q.v1), -D, -D + p.h - 0.5); for (const [u, v] of POSTS) add(box(u - 0.12, u + 0.12, v - 0.12, v + 0.12), -D, -D + p.h - 0.5); } }
   if (!open) for (const p of LIFTS) add(box(p.u0, p.u1, p.v0, p.v1), 0, 3.5);
   add(CABIN, -D, 2.6);
   for (const u of [BOARD.u0 + 1.2, 0.5, BOARD.u1 - 1.2]) add(box(u - 0.15, u + 0.15, BOARD.v - 0.15, BOARD.v + 0.15), 0, BOARD.y0);
@@ -119,9 +120,7 @@ export function digPatelnia(city) {
   city.lowPaths = LOW.map((line) => { const p = []; for (const [u, v] of line) { let [x, z] = toWorld(u, v).map((q) => Math.round(q * 100)); if (pitY(x / 100, z / 100, true) > -0.6) for (const [a, b] of ends.values()) if (Math.hypot(a - x, b - z) < 120) { [x, z] = [a, b]; break; } p.push(x, z); } return { k: 'f', w: 300, p }; });
 }
 
-// Kto stoi i siedzi na dnie: [u, v, kąt, animacja]; siedzący na kręgach wokół donic.
-const ring = (u, v, list) => list.map(([a, clip]) => [u + Math.cos(a) * 1.48, v + Math.sin(a) * 1.48, a - A * -1, clip]);
+// Kto stoi na dnie: [u, v, kąt, animacja].
 export const PEOPLE = [
-  ...ring(-6, 23, [[0.4, 'sitPhone'], [1.5, 'sitTalk'], [2.05, 'sitTalk'], [4.2, 'sit']]), ...ring(8, 27, [[0.9, 'sitDrink'], [2.9, 'sitPhone'], [4.6, 'sitLegs']]),
   [-13, 18.5, 1.1, 'wait'], [11.6, 19, 2.2, 'phone'], [21.6, 14.4, -2.6, 'crossed'], [10.6, 38.5, -1.7, 'phone'], [-20.4, 23, -0.4, 'idle'], [3.2, 18, 0.2, 'bag'], [14.8, 24.6, 3, 'photo'],
 ];
