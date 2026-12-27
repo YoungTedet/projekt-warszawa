@@ -321,7 +321,7 @@ const COMMON = `
       gGlass *= glassy * (1. - grille); gWin = win * inside * mid; gLit = glassy * 0.55 * gWin; gLamp = vec3(1., 0.78, 0.48); return mix(wall, mix(reveal, pane, inside), win * mid);
     }
     float kindOf = shop ? 3. : stairs ? 2. : office, fr = shop || office > 0.5 ? 0.045 : 0.075, ph = y1 - y0, fd = shop || office > 0.5 ? 0.035 : 0.06, zc = rec + (office > 0.5 ? 0.05 : 0.11); vec2 lc = lp, qC = p + D * zc; if (deep > 0.) lc = mix(lp, vec2(qC.x + a.x, qC.y - y0) / vec2(W, ph), deep); // zasłona wisi za szybą, więc przesuwa się względem ramy
-    vec4 thing = vec4(0.); vec3 clothCol = vec3(1.), pane = vec3(0.022, 0.024, 0.025); float clothLit = 0., ajar = 0., ck = fract(rnd * 7.7), sway = sin(uTime * (0.5 + ck) + rnd * 40.) * step(0.72, fract(rnd * 19.)) * 0.035;
+    vec4 thing = vec4(0.); vec3 clothCol = vec3(1.), pane = vec3(0.022, 0.024, 0.025); float clothLit = 0., ajar = 0., skrz = 0., ck = fract(rnd * 7.7), sway = sin(uTime * (0.5 + ck) + rnd * 40.) * step(0.72, fract(rnd * 19.)) * 0.035;
     if (shop) { pane = vec3(0.10); gRoom = shopView(vec2(vWPos.x * T.x + vWPos.z * T.y, q.y), M.y, s, mw); gIn = fine; }
     else {
       vec4 v = stairs ? vec4(0.) : veil(clamp(lc, 0., 1.), vec2(W, ph), rnd, office > 0.5 ? h21(vec2(floor(cell.x / 3.), cell.y) + s * 271.) : home(cell, s), office, mw, sway); clothLit = v.a; clothCol = v.rgb; /* zasłona, roleta, żaluzja albo nic: okna.js */
@@ -329,7 +329,9 @@ const COMMON = `
       if (extra > 0.5 && !stairs && office < 0.5 && gr < 3.5 && fine > 0. && fract(rnd * 43.3) < 0.46) { thing = sillThings(vec2(lp.x * W, lp.y * ph), W, rnd, mw, fr); pane = mix(pane, thing.rgb, thing.a); } /* doniczki, lampy, książki na parapecie */
       if (extra > 0.5 && fract(rnd * 53.1) > 0.93 && !stairs && !ground && office < 0.5 && era < 4.5) { /* okno uchylone: szczelina u góry i klin z boku, a skrzydło odchylone do środka odbija wyższe niebo */
         float xs = era < 2.5 && era > 1.5 ? W / 6. : era > 2.5 && era < 3.5 ? W * (look > 0.5 ? 0.17 : -0.17) : 0., top2 = era < 1.5 && fract(rnd * 31.) > 0.18 ? y0 + ph * 0.70 : era > 1.5 && era < 2.5 ? y0 + ph * 0.72 : y1, u = clamp((q.y - y0) / (top2 - y0), 0., 1.), in_ = step(xs, q.x) * step(q.y, top2);
-        ajar = in_ * max(smoothstep(top2 - 0.10 - fr - dm.y, top2 - 0.10 - fr + dm.y, q.y), smoothstep(0.035 * u + fr + dm.x, 0.035 * u + fr - dm.x, min(q.x - xs, a.x - q.x))) * step(0.03, u) * mid; gTilt = 0.16 * in_ * (1. - ajar) * mid; }
+        float ex = min(q.x - xs, a.x - q.x), ey = top2 - q.y, gx = 0.030 * u, wx = dm.x * 0.5, wy = dm.y * 0.5, lx = fr * 0.6; // ościeżnica zostaje na miejscu, za nią ciemna szczelina, a dalej rama odchylonego skrzydła
+        ajar = in_ * mid * step(0.03, u) * max(smoothstep(lx - wx, lx + wx, ex) * smoothstep(lx + gx + wx, lx + gx - wx, ex) * step(lx, ey), smoothstep(lx - wy, lx + wy, ey) * smoothstep(lx + 0.075 + wy, lx + 0.075 - wy, ey) * step(lx, ex));
+        skrz = in_ * mid * (1. - ajar) * step(lx, min(ex, ey)) * max(smoothstep(lx + gx + 0.052 + wx, lx + gx + 0.052 - wx, ex), smoothstep(lx + 0.127 + wy, lx + 0.127 - wy, ey)); gTilt = 0.16 * in_ * (1. - ajar) * mid; }
     }
     // Rama i podział: sash() w okna.js.
     float bar = sash(q, a, y0, y1, fr, kindOf, era, look, rnd, dm);
@@ -345,7 +347,7 @@ const COMMON = `
       bar = mix(bar, wood, deep); inside = mix(inside, inF, deep);
       if (ground && !shop && fract(rnd * 5.3) > 0.35 && era < 3.5) { vec2 qK = p + D * min(rec * 0.35, 0.07); grate = max(thin(abs(fract(qK.x / 0.13 - 0.43) - 0.5) * 0.13, 0.009, dm.x), thin(abs(fract((qK.y - y0) / 0.55 - 0.475) - 0.5) * 0.55, 0.013, dm.y)) * rect(qK, c, a, dm) * deep; } // krata przed oknem
     }
-    pane = mix(pane, frameCol, bar); gGlass *= 1. - bar; if (ajar > 0.) { pane = mix(pane, vec3(0.012), ajar); gGlass *= 1. - ajar; bar = max(bar, ajar); }
+    bar = max(bar, skrz); pane = mix(pane, frameCol, bar); gGlass *= 1. - bar; if (ajar > 0.) { pane = mix(pane, vec3(0.018), ajar); gGlass *= 1. - ajar; bar = max(bar, ajar); }
     if (extra > 0.5 && ground && !shop && !stairs && office < 0.5 && era < 3.5 && (yard || era > 2.5) && fract(rnd * 5.3) <= 0.35 && fract(rnd * 3.7) > 0.45) { // roleta zewnętrzna zamiast kraty
       vec2 qR = p + D * (rec - (fd + 0.03) * deep); float dn = 0.12 + 0.75 * fract(rnd * 61.3), slat = fract(qR.y / 0.045), rol = smoothstep(-0.5, 0.5, (qR.y - y1 + dn * ph) / dm.y) * rect(qR, c, a, dm) * mid;
       pane = mix(pane, (fract(s * 47.3) > 0.5 ? vec3(0.46, 0.45, 0.42) : vec3(0.24, 0.17, 0.11)) * (1. - fine * (0.35 * step(0.86, slat) + 0.12 * slat)), rol); bar = max(bar, rol); inside = max(inside, rol); gGlass *= 1. - rol; }
