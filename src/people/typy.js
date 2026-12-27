@@ -12,7 +12,7 @@ export function stylOsoby(seed, wiek, kobieta, x, z) {
   const L = TYPY.filter(([, , a, b, w]) => wiek >= a && wiek <= b && (w === null || w === (kobieta ? 1 : 0))); let sum = 0; for (const q of L) sum += q[1]; let u = los(seed, 2) * sum; for (const q of L) if ((u -= q[1]) < 0) return { typ: q[0] }; return null;
 }
 
-const ODSTEP = { biegacz: 110, freelancer: 75, story: 45, matcha: 40, rodzina: 150 }, ILE = { biegacz: 5, freelancer: 8, rodzina: 4 }, KRZESLO = 0.735, SIAD = 0.4; // odległość bioder od środka stolika; od miejsca stania do siedzenia (SEAT w clips.js)
+const ODSTEP = { biegacz: 110, freelancer: 75, matcha: 40, rodzina: 150 }, ILE = { biegacz: 5, freelancer: 8, rodzina: 4 }, KRZESLO = 0.735, SIAD = 0.4; // odległość bioder od środka stolika; od miejsca stania do siedzenia (SEAT w clips.js)
 const krzeslo = (p, k) => { const f = p.a - (k * Math.PI) / 2 - Math.PI / 4; return { x: p.x + Math.cos(f) * KRZESLO, z: p.z + Math.sin(f) * KRZESLO, ang: f + Math.PI, f }; };
 // `free(x, z, r)`: nic tam nie stoi i to nie jezdnia; `miejsca`: stojący i siedzący, których scenki nie mogą potrącić.
 export function planTypow({ kawiarnie, miejsca, free, floor }) {
@@ -44,8 +44,7 @@ export function ubierzMiejsca(miejsca, osoba) {
     if (s.rola || s.dog || s.para || s.opt?.inside || s.opt?.fit || s.opt?.age < 0.2 || /^(barista|guitar|board|lie|lotus|hug|lean)/.test(s.clip)) continue; const { woman, age } = osoba(s), styl = stylOsoby(s.seed, age, woman, s.x, s.z); if (!styl) continue; const { typ } = styl;
     s.opt = { ...s.opt, typ, woman, age }; if (s.rzecz || /^sit/.test(s.clip)) { if (!s.rzecz && s.clip === 'sitDrink' && los(s.seed, 8) < 0.6) szklanka(s); continue; }
     const wolno = (co) => !sceny.some((q) => q.co === co && Math.hypot(q.x - s.x, q.z - s.z) < ODSTEP[co]), wez = (co) => sceny.push({ co, x: s.x, z: s.z });
-    if (typ === 8 && /^(phone|wait|idle|photo)$/.test(s.clip) && wolno('story')) { wez('story'); s.clip = 'phone'; s.rzecz = 'story'; s.opt = { ...s.opt, clip: 'phone', with: ['phone'] }; }
-    else if (typ === 3 && /^(wait|idle|drink|crossed)$/.test(s.clip) && wolno('matcha')) { wez('matcha'); s.clip = 'drink'; szklanka(s); } else if (s.clip === 'drink' && los(s.seed, 8) < 0.45) szklanka(s);
+    if (typ === 3 && /^(wait|idle|drink|crossed)$/.test(s.clip) && wolno('matcha')) { wez('matcha'); s.clip = 'drink'; szklanka(s); } else if (s.clip === 'drink' && los(s.seed, 8) < 0.45) szklanka(s);
   }
 }
 const szklanka = (s) => { s.opt = { ...s.opt, clip: s.clip, with: [...(s.opt.with ?? []).filter((q) => q !== 'cup'), 'glass'], without: [...(s.opt.without ?? []), 'cup', 'ice'] }; };

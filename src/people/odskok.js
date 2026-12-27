@@ -9,7 +9,7 @@ import { dobierz, gdzie } from './odskok-nagrane.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), HALF = Math.PI / 2, NAMES = ['F', 'R', 'B', 'L'];
 const KROTKO = [0.25, 0.5, 0.75, 1], DLUGO = [...KROTKO, 1.3, 1.6];
-export const FEAR = { slow: 1.7, time: 1.25, side: 0.34, far: 32, fast: 3.4, wild: 6, ucho: 2.2 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; zasięg; od tych prędkości skok i skok z zachwianiem; od tej prędkości kółka słychać za plecami
+export const FEAR = { slow: 1.7, time: 0.80, side: 0.34, far: 32, fast: 3.4, wild: 6, ucho: 2.2, luz: 0.06, skok: 0.58 }; // m/s, od których deska straszy; sekundy przed dojazdem; zapas z boku; luz = przerwa między deską a ciałem, przy której już nie skacze, tylko się usuwa; skok = na ile sekund przed dojazdem rusza się z miejsca; zasięg; od tych prędkości skok i skok z zachwianiem; od tej prędkości kółka słychać za plecami
 
 // Czym człowiek ucieka: zależy od wieku, prędkości deski i rzeczy w ręku; ziarno i czas losują jedną z możliwości.
 export const FIXED = /^(lotus|lean|hug|lie|guitar|barista|ride|scoot|drive|car)/; // z tych ruchów nikt nie odskakuje ani się nie przewraca
@@ -29,20 +29,22 @@ export class Odskok {
   // Gracz na desce i deska tocząca się sama (`player.loose`); prędkość z przebytej drogi, więc działa tak samo w locie, na ślizgu i na rampie.
   track(dt, P) {
     this.list.length = 0; if (!(dt > 0)) return; const put = (k, x, y, z, on, r) => {
-      const m = this.was.get(k); if (!m) { this.was.set(k, { x, y, z, vx: 0, vz: 0, vy: 0, n: 0 }); return; } const dx = x - m.x, dz = z - m.z, dy = y - m.y, d = Math.hypot(dx, dz); m.x = x; m.y = y; m.z = z; if (!on || d > 25 * dt + 0.6) { m.vx = m.vz = m.vy = 0; m.n = 0; return; } // teleport albo wejście na deskę
+      const m = this.was.get(k); if (!m) { this.was.set(k, { x, y, z, vx: 0, vz: 0, vy: 0, n: 0, om: 0, kat: 0 }); return; } const dx = x - m.x, dz = z - m.z, dy = y - m.y, d = Math.hypot(dx, dz); m.x = x; m.y = y; m.z = z; if (!on || d > 25 * dt + 0.6) { m.vx = m.vz = m.vy = 0; m.n = 0; return; } // teleport albo wejście na deskę
       if (m.n >= 4 && !m.odd && Math.hypot(dx / dt - m.vx, dz / dt - m.vz) > 6) { m.odd = true; if (Math.hypot(m.vx, m.vz) < FEAR.slow) return; } else { m.odd = false; // jednorazowe przestawienie deski to nie prędkość; dwie takie klatki z rzędu już tak
-      const q = Math.min(1, dt * 14); m.vx += (dx / dt - m.vx) * q; m.vz += (dz / dt - m.vz) * q; m.vy += (dy / dt - m.vy) * q; } const v = Math.hypot(m.vx, m.vz); if (++m.n < 4 || v < FEAR.slow) return; this.list.push({ x, y, z, v, ux: m.vx / v, uz: m.vz / v, vy: m.vy, r });
+      const q = Math.min(1, dt * 14); m.vx += (dx / dt - m.vx) * q; m.vz += (dz / dt - m.vz) * q; m.vy += (dy / dt - m.vy) * q; } const v = Math.hypot(m.vx, m.vz); const kat = Math.atan2(m.vz, m.vx); m.om = m.n > 3 && v > FEAR.slow ? m.om + (clamp(wrap(kat - m.kat) / dt, -3, 3) - m.om) * Math.min(1, dt * 9) : 0; m.kat = kat; /* jak szybko deska skręca (rad/s, w prawo dodatnio) */ if (++m.n < 4 || v < FEAR.slow) return; this.list.push({ x, y, z, v, ux: m.vx / v, uz: m.vz / v, vy: m.vy, r, om: m.om });
     };
     put('gracz', P.x, P.y || 0, P.z, P.board ?? P.v > 0, 0.3); const B = P.loose; if (B) put('deska', B.x, B.y || 0, B.z, !B.rest, 0.1); else this.was.delete('deska'); for (const o of this.goscie) if (o.straszy) put(o.straszy, o.x, o.y || 0, o.z, o.v > FEAR.slow, 0.3);
   }
   near(p) { for (const T of this.list) if (Math.abs(p.x - T.x) < FEAR.far && Math.abs(p.z - T.z) < FEAR.far) return true; return false; }
   zaPlecami(p, T) { const dx = T.x - p.x, dz = T.z - p.z; return T.v > FEAR.ucho && dx * Math.cos(p.ang) + dz * Math.sin(p.ang) < -0.25 * Math.hypot(dx, dz); }
   // O ile sekund wcześniej niż FEAR.time ktoś reaguje: kółka na chodniku słychać z daleka, a jadącego z przodu widać. Kto patrzy w telefon, zauważa później.
-  wczesniej(p, T) { const s = p.seed ?? hash(p.shift ?? 0.3, 5), u = hash(s, 61 + Math.floor(this.t * 0.4)), k = this.zaPlecami(p, T) ? 0.55 + 0.6 * u : 0.1 + 0.5 * u; return p.carry === 'phone' ? k * 0.45 : k; }
+  wczesniej(p, T) { const s = p.seed ?? hash(p.shift ?? 0.3, 5), u = hash(s, 61 + Math.floor(this.t * 0.4)), k = this.zaPlecami(p, T) ? 0.3 + 0.35 * u : 0.05 + 0.3 * u; return p.carry === 'phone' ? k * 0.45 : k; }
+  // O ile metrów w prawo zniesie deskę skręt, gdy minie t sekund. Kto widzi, że deska już go omija, nie ucieka.
+  skret(T, t) { const om = Math.abs(T.om || 0) < 0.25 ? 0 : T.om; return clamp(0.5 * om * T.v * t * t, -1.4, 1.4); }
   // Zagrożenie dla osoby `p` o promieniu `r`: czas do minięcia i położenie w bok od toru (w prawo dodatnio), albo null.
   risk(T, p, r, more = 0) {
     const dx = p.x - T.x, dz = p.z - T.z; if (Math.abs(dx) > FEAR.far || Math.abs(dz) > FEAR.far) return null; const v = (p.v || 0), c = Math.cos(p.ang), s = Math.sin(p.ang), rx = T.ux * T.v - c * v, rz = T.uz * T.v - s * v, w = Math.hypot(rx, rz); if (w < FEAR.slow) return null;
-    const u = (dx * rx + dz * rz) / w, t = Math.max(0, u - 0.35) / w; if (u < 0.1 || t > FEAR.time + more) return null; const mx = dx + c * v * t, mz = dz + s * v * t, lat = mz * T.ux - mx * T.uz; // miejsce osoby w chwili minięcia względem prostej, po której jedzie deska
+    const u = (dx * rx + dz * rz) / w, t = Math.max(0, u - 0.35) / w; if (u < 0.1 || t > FEAR.time + more) return null; const mx = dx + c * v * t, mz = dz + s * v * t, lat = mz * T.ux - mx * T.uz - this.skret(T, t); // miejsce osoby w chwili minięcia względem toru deski
     if (Math.abs(lat) > r + T.r + FEAR.side + Math.min(0.3, 0.035 * T.v)) return null;
     const dy = T.y + (Math.abs(T.vy) > 1 ? T.vy * t - 4.9 * t * t * (T.y > (p.y || 0) + 0.4 ? 1 : 0) : 0) - (p.y || 0); if (dy < -1.4 || dy > 2.1) return null; return { t, lat, T };
   }
@@ -62,7 +64,7 @@ export class Odskok {
   }
   // Odstęp między osobami; para i ktoś z wózkiem obok to odcinek w poprzek kierunku, a nie punkt w środku.
   apart(p, x, z, o, X, Z) {
-    const g = p.gap ? (p.wide ?? p.gap) / 2 : 0, h = o.gap ? (o.wide ?? o.gap) / 2 : 0, dx = X - x, dz = Z - z; if (!g && !h) return Math.hypot(dx, dz); const ux = -Math.sin(p.ang) * g, uz = Math.cos(p.ang) * g, vx = -Math.sin(o.ang) * h, vz = Math.cos(o.ang) * h, D = ux * vz - uz * vx;
+    const g = p.gap ? (p.wide ?? p.gap) / 2 : 0, h = o.gap ? (o.wide ?? o.gap) / 2 : 0, dx = X - x, dz = Z - z; if (!g && !h) return Math.hypot(dx, dz); const P = p.szyk ?? p.ang, O = o.szyk ?? o.ang, ux = -Math.sin(P) * g, uz = Math.cos(P) * g, vx = -Math.sin(O) * h, vz = Math.cos(O) * h, D = ux * vz - uz * vx;
     if (Math.abs(D) > 1e-6) { const a = (dx * vz - dz * vx) / D, b = (dx * uz - dz * ux) / D; if (Math.abs(a) <= 1 && Math.abs(b) <= 1) return 0; } // odcinki się przecinają
     const to = (px, pz, wx, wz) => { const q = wx * wx + wz * wz, k = q ? clamp((px * wx + pz * wz) / q, -1, 1) : 0; return Math.hypot(px - wx * k, pz - wz * k); }; let m = 9; for (const e of [-1, 1]) m = Math.min(m, to(dx + vx * e, dz + vz * e, ux, uz), to(ux * e - dx, uz * e - dz, vx, vz)); return m;
   }
@@ -102,11 +104,11 @@ export class Odskok {
     const lat = Math.abs(q.lat), side = lat - r - q.T.r; if (!['cart', 'tow', 'led'].includes(kind) && !sits && !p.gap && !old) { if (q.T.r < 0.2 && lat < 0.3 && v > 2 && v < 7 && (p.age ?? 0.5) < 0.42 && hash(s, 96) < 0.7) kind = 'vault'; /* młody przeskakuje deskę bez jeźdźca */ else if (side > 0.13 && v > FEAR.fast && hash(s, 97 + Math.floor(this.t)) < 0.6) kind = 'suck'; /* minie go o włos: wciąga brzuch */ }
     const slyszy = !sits && q.t > 1.35 && this.zaPlecami(p, q.T); // najpierw słyszy kółka i zerka przez ramię, dopiero potem schodzi z drogi
     const lezy = p.zgubil && !sits; if (lezy) kind = 'flinch'; // telefon leży obok: wzdryga się w miejscu i dalej go podnosi
-    p[key] = { stage: 'wait', t: 0, wait: lezy ? 0 : Math.max(0, kind === 'vault' ? q.t - 0.3 : Math.min(slyszy ? 0.3 + 0.35 * u : 0.04 + 0.2 * u + (old ? 0.12 : 0), q.t - (slyszy ? 1 : 0.5))), slyszy, miss: Math.max(0, lat - q.T.r), kind, sits, d: 0, dir: 0, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang, rate: old ? 0.8 : 0.95 + 0.15 * hash(s, 93), dur: 1, name: '', full: 0, s: 0, ox: 0, oz: 0, nag: null, klatka: 0, T: { ...q.T }, calm: 0.5 + 0.9 * u, back: false, act: sits /* gesty są pisane dla stojących */ ? null : lezy || (kind === 'drop' && p.carry === 'phone') ? 'pick' : after(p, v, hash(s, 94 + Math.floor(this.t))), home: !!o.home, hx: undefined, hz: undefined, ha: undefined }; return p[key];
+    p[key] = { stage: 'wait', t: 0, wait: lezy ? 0 : Math.max(0, kind === 'vault' ? q.t - 0.3 : q.t - (FEAR.skok + 0.14 * u + (old ? 0.14 : 0) + (p.gap ? 0.1 : 0))), slyszy, miss: Math.max(0, lat - q.T.r), kind, sits, d: 0, dir: 0, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang, rate: old ? 0.8 : 0.95 + 0.15 * hash(s, 93), dur: 1, name: '', full: 0, s: 0, ox: 0, oz: 0, nag: null, klatka: 0, T: { ...q.T }, calm: 0.5 + 0.9 * u, back: false, act: sits /* gesty są pisane dla stojących */ ? null : lezy || (kind === 'drop' && p.carry === 'phone') ? 'pick' : after(p, v, hash(s, 94 + Math.floor(this.t))), home: !!o.home, hx: undefined, hz: undefined, ha: undefined }; return p[key];
   }
   launch(p, L, r) {
-    const T = this.list.find((q) => this.risk(q, p, r, 1.3)), q = T && this.risk(T, p, r, 1.3); if (!q) return false; q.lat = (p.z - T.z) * T.ux - (p.x - T.x) * T.uz; /* odskakując, przestaje iść, więc liczy się miejsce, w którym jest teraz */ const luz = Math.abs(q.lat) - r - T.r; if (L.sits) { Object.assign(L, { stage: 'go', t: 0, name: 'sitFlinch', dur: 1.2 / L.rate, d: 0, T: { ...T } }); this.stat.duck++; return true; }
-    if (luz > 0.55 && L.kind !== 'vault' && L.act !== 'pick') return this.stay(p, L, luz < 0.75 && !p.gap && !p.old && ['nagrany', 'suck', 'hop'].includes(L.kind) && T.v > FEAR.fast ? 'suck' : '', T); // stojąc, jest już poza torem: przepuszcza deskę
+    const T = this.list.find((q) => this.risk(q, p, r, 1.3)), q = T && this.risk(T, p, r, 1.3); if (!q) return false; q.lat = (p.z - T.z) * T.ux - (p.x - T.x) * T.uz - this.skret(T, q.t); /* odskakując, przestaje iść, więc liczy się miejsce, w którym jest teraz */ const luz = Math.abs(q.lat) - r - T.r; if (L.sits) { Object.assign(L, { stage: 'go', t: 0, name: 'sitFlinch', dur: 1.2 / L.rate, d: 0, T: { ...T } }); this.stat.duck++; return true; }
+    if (luz > FEAR.luz && L.kind !== 'vault' && L.act !== 'pick') return this.stay(p, L, luz < 0.42 && !p.gap && !p.old && ['nagrany', 'suck', 'hop'].includes(L.kind) && T.v > FEAR.fast ? 'suck' : '', T); // stojąc, jest już poza torem: przepuszcza deskę
     if (L.kind === 'suck' && luz < 0.13) L.kind = 'nagrany'; if (STAY[L.kind]) return this.stay(p, L, L.kind, T); this.own = L.home; if (L.kind === 'nagrany') { const N = this.nagrany(p, q, r); if (N) { L.T = { ...T }; Object.assign(L, { stage: 'go', t: 0, x0: p.x, z0: p.z, x1: N.x, z1: N.z, ang0: p.ang, ang1: p.ang + N.baza - N.R.koniec, d: N.d, dir: N.dir, axis: 0, nag: N, name: N.R.id, full: 1, dur: N.R.czas / N.tempo, klatka: N.R.od }); this.hold(p, L === p.leap ? 'leap' : 'dodge'); this.stat.leaps++; return true; } L.kind = p.gap ? 'pull' : q.t > 1 || p.old ? pick(['step', 'tiptoe'], hash(p.seed ?? 0.3, 97)) : pick(['hop', 'dash', 'spin'], hash(p.seed ?? 0.3, 97)); } L.nag = null; const b = this.plan(p, q, r, L); L.T = { ...T }; L.t = 0; L.stage = 'go'; L.x0 = p.x; L.z0 = p.z; L.ang0 = L.ang1 = p.ang; if (!b) return this.stay(p, L, ['tow', 'led', 'cart'].includes(L.kind) ? '' : p.old || p.gap ? 'flinch' : pick(['flinch', 'squat', 'jump', 'squat'], hash(p.seed ?? 0.3, 98 + Math.floor(this.t))), T);
     this.aim(p, L, b); this.hold(p, L === p.leap ? 'leap' : 'dodge'); this.stat.leaps++; return true;
   }
@@ -151,11 +153,11 @@ export class Odskok {
     const key = this.still.includes(p) ? 'dodge' : 'leap', L0 = p[key], s = p.seed ?? hash(p.shift ?? 0.3, 5), u = hash(s, 71 + Math.floor(this.t)); if (!this.swiat || L0?.stage === 'pad') return null;
     const co = key === 'dodge' ? (L0 ? p.rest : p.clip) : ''; if (key === 'dodge' ? !co || FIXED.test(co) || /^sit/.test(co) : p.arrived && p.goal?.what === 'sit') return null;
     // Z pary przewraca się ta osoba, którą trafiła deska; dziecko zostaje na nogach. `kto` = strona: −1 lewa, 1 prawa, 0 = idzie sam.
-    const C = Math.cos(p.ang), S = Math.sin(p.ang), kto = !p.gap ? 0 : p.role === 'kid' ? -1 : (hit.z - p.z) * C - (hit.x - p.x) * S < 0 ? -1 : 1, h = p.gap ? (kto * (p.wide ?? p.gap)) / 2 : 0, c = L0?.c ? { ...L0.c } : { x: p.x - S * h, y: p.y || 0, z: p.z + C * h, ang: p.ang }, old = !!p.old, tall = p.gap && kto > 0 === (p.prawa ?? true) ? p.wzrost2 ?? 1 : p.wzrost ?? p.tall ?? 1;
+    const C = Math.cos(p.ang), S = Math.sin(p.ang), sz = p.gap ? p.szyk : p.ang, cs = Math.cos(sz), ss = Math.sin(sz), kto = !p.gap ? 0 : p.role === 'kid' ? -1 : (hit.z - p.z) * cs - (hit.x - p.x) * ss < 0 ? -1 : 1, h = p.gap ? (kto * (p.wide ?? p.gap)) / 2 : 0, c = L0?.c ? { ...L0.c } : { x: p.x - ss * h, y: p.y || 0, z: p.z + cs * h, ang: p.ang }, old = !!p.old, tall = p.gap && kto > 0 === (p.prawa ?? true) ? p.wzrost2 ?? 1 : p.wzrost ?? p.tall ?? 1;
     const L = { stage: 'pad', t: 0, c, kto, pad: null, name: '', kind: 'pad', d: 0, back: false, miss: 0, act: null, acts: this.zlosc(s, old, (old ? 5.5 : 4.8) + 2 * u), zly: (old ? 5.5 : 4.8) + 2 * u, obraca: false, droga: 0, v: 0, skret: 0, T: { ...hit }, x0: p.x, z0: p.z, x1: p.x, z1: p.z, ang0: p.ang, ang1: p.ang, home: key === 'dodge' || !!kto, hx: L0?.hx ?? (kto ? c.x : L0?.x0 ?? p.x), hz: L0?.hz ?? (kto ? c.z : L0?.z0 ?? p.z), ha: L0?.ha ?? L0?.ang0 ?? p.ang }; p[key] = L; this.stat.padli = (this.stat.padli ?? 0) + 1;
     if (STOJA.has(p.role)) L.stage = 'zly'; else {
       const { v, ux, uz } = hit, own = (p.v || 0) * 0.7, bok = u < 0.5 ? -1 : 1, deep = (p.y || 0) < -1, W = this.W;
-      L.pad = new Upadek(this.swiat, { x: c.x, y: c.y, z: c.z, ang: c.ang }, tall, { idzie: (p.v || 0) > 0.4, stary: old, lezy: 0.35 + 0.8 * u + (old ? 0.6 : 0) + 0.06 * v, tempo: old ? 0.95 : 1.15, seed: s, wolno: (x, z) => deep || !W.wet(x, z, 0.24), ku: () => this.at, ubranie: grubosc((p.gap && kto > 0 ? p.dress2 : p.dress)?.who?.osoba) })
+      L.pad = new Upadek(this.swiat, { x: c.x, y: c.y, z: c.z, ang: c.ang }, tall, { idzie: (p.v || 0) > 0.4, stary: old, lezy: 0.35 + 0.8 * u + (old ? 0.6 : 0) + 0.06 * v, tempo: old ? 0.95 : 1.15, seed: s, wolno: (x, z) => deep || !W.wet(x, z, 0.24), ku: () => this.at, ubranie: grubosc((p.gap && kto > 0 === (p.prawa ?? true) ? p.dress2 : p.dress)?.who?.osoba) })
         .pchnij((y, side) => { const k = y < 0.5 ? 0.5 * v : 0.55 + 0.4 * v, q = bok * side * 0.35; return [ux * k + C * own - uz * bok * 0.3 + ux * q, 0.25 + 0.06 * v, uz * k + S * own + ux * bok * 0.3 + uz * q]; }); // deska podcina nogi, a ciało skatera pcha tułów
       if (hit.rag) L.pad.inny = hit.rag;
     }
@@ -186,7 +188,7 @@ export class Odskok {
     const hit = (p) => {
       if (p === this.W.me || p.spot === true || p.live === false || p.ghost || p.size) return false; // spot: true to znacznik miejsca, a nie człowiek
       const kl = p.rest || p.clip || '', siedzi = /^sit/.test(kl) || (p.arrived && p.goal?.what === 'sit'), h = y - (p.y || 0); if (h < -1 || h > (/^(lie|lean)/.test(kl) ? 0.4 : siedzi ? 1.22 : /^(lotus|hug)/.test(kl) ? 0.85 : 1.5)) return false; // nad kim da się przelecieć
-      let dx = x - p.x, dz = z - p.z; const s = Math.sin(p.ang), c = Math.cos(p.ang); if (p.gap) { const g = (p.wide ?? p.gap) / 2, k = clamp(-dx * s + dz * c, -g, g); dx += k * s; dz -= k * c; } else if (siedzi && h < 0.6) { const k = clamp(dx * c + dz * s, 0, 0.42); dx -= k * c; dz -= k * s; } /* kolana i stopy przed ławką */ return dx * dx + dz * dz < (0.2 + r) ** 2;
+      let dx = x - p.x, dz = z - p.z; const S = p.gap ? p.szyk : p.ang, s = Math.sin(S), c = Math.cos(S); if (p.gap) { const g = (p.wide ?? p.gap) / 2, k = clamp(-dx * s + dz * c, -g, g); dx += k * s; dz -= k * c; } else if (siedzi && h < 0.6) { const k = clamp(dx * c + dz * s, 0, 0.42); dx -= k * c; dz -= k * s; } /* kolana i stopy przed ławką */ return dx * dx + dz * dz < (0.2 + r) ** 2;
     };
     for (const p of this.W.close(x, z)) if (p.trip?.state !== 'inside' && hit(p)) return p; for (const p of this.still) if (hit(p)) return p; return null;
   }
