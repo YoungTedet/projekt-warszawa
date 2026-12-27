@@ -10,7 +10,7 @@ export const LOOK_GLSL = `uniform float uFilm, uTime; uniform vec3 uAt; uniform 
   vec3 kaluza(vec3 c){
     vec3 r = ray(vUv); if (r.y > -1e-3 || uEye <= 0.) return c; float z0 = uEye / -r.y; if (z0 > 70.) return c; vec2 w = r.xz * z0 + uAt.xz; ivec2 i = ivec2(floor((w - uKal.xy) * uKal.z)), n = textureSize(tKal, 0); if (i.x < 0 || i.y < 0 || i.x >= n.x || i.y >= n.y) return c;
     vec4 id = texelFetch(tKal, i, 0); if (id.x < 0.5) return c; float d = -1., g, z = far(vUv, r, g); if (g < 0.5) return c;
-    for (int k = 0; k < 4; k++) { if (id[k] < 0.5) break; vec4 a = texelFetch(tKalList, ivec2(0, int(id[k]) - 1), 0), b = texelFetch(tKalList, ivec2(1, int(id[k]) - 1), 0); vec2 e = w - a.xy, u = vec2(e.x * cos(a.z) + e.y * sin(a.z), -e.x * sin(a.z) + e.y * cos(a.z)); if (b.z < 0.5 && u.y < 0.) continue; vec2 U = u / b.xy; d = max(d, (kBrzeg(atan(U.y, U.x), a.w) - length(U)) * b.y); }
+    for (int k = 0; k < 4; k++) { if (id[k] < 0.5) break; vec4 a = texelFetch(tKalList, ivec2(0, int(id[k]) - 1), 0), b = texelFetch(tKalList, ivec2(1, int(id[k]) - 1), 0); vec2 e = w - a.xy, u = vec2(e.x * cos(a.z) + e.y * sin(a.z), -e.x * sin(a.z) + e.y * cos(a.z)); if (b.z < 0.5 && u.y < 0.) continue; d = max(d, kGlebia(u, b.xy, a.w, b.z)); }
     float s = smoothstep(0.01, 0.07, d); if (s <= 0.) return c;
     vec3 p = r * z, V = normalize(p); vec2 f = kFala(w, 1. - smoothstep(6., 40., z), uTime) * smoothstep(0., 0.10, d) / (1. + z * 0.03); vec3 N = normalize(vec3(-f.x, 1., -f.y)), R = reflect(V, N); R.y = abs(R.y);
     float F = 0.10 + 0.90 * pow(1. - clamp(-dot(V, N), 0., 1.), 3.5), t = 0.12, last = 0.; vec3 hit = vec3(-1.);

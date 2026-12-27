@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { Kaluze, KSZTALT, RODZAJ, ZAPAS } from '../data/kaluze.js';
+import { Kaluze, GLEBIA, RODZAJ, ZAPAS, wodotryski } from '../data/kaluze.js';
+import { pads } from '../data/fountains.js';
 import { NOISE } from './noise.js';
 import { worldUniforms } from './shared.js';
 import { GLASS_GLSL, bindGlass, glassUniforms } from './glass.js';
@@ -13,7 +14,7 @@ export const kregi = { value: Array.from({ length: RINGS }, () => new THREE.Vect
 export const kaluzeMapa = { tKal: { value: null }, tKalList: { value: null }, uKal: { value: new THREE.Vector4(0, 0, 1 / CELL, 0) }, uKregi: kregi, uTime: worldUniforms.uTime }; // uKal: róg siatki, 1/bok pola, włączone
 
 // Nachylenie tafli: lekki wiatr i rozchodzące się kręgi po kole albo bucie.
-export const FALE = `uniform vec4 uKregi[${RINGS}]; ${KSZTALT}
+export const FALE = `uniform vec4 uKregi[${RINGS}]; ${GLEBIA}
   vec2 kFala(vec2 p, float fine, float t){
     vec2 n = vec2(nVal(p * 2.3 + t * vec2(0.5, 0.32)) - 0.5, nVal(p * 2.3 + 31. - t * vec2(0.37, 0.46)) - 0.5) * 0.016 + vec2(nVal(p * 11. + t * vec2(1.3, 0.9)) - 0.5, nVal(p * 11. + 17. - t * vec2(1.1, 1.4)) - 0.5) * 0.010 * fine;
     for (int i = 0; i < ${RINGS}; i++) { vec4 k = uKregi[i]; float a = t - k.z; if (k.w <= 0. || a < 0. || a > 2.6) continue; vec2 d = p - k.xy; float l = length(d) + 1e-3, R = 0.12 + a * 0.62; if (l > R + 0.35) continue;
@@ -21,17 +22,18 @@ export const FALE = `uniform vec4 uKregi[${RINGS}]; ${KSZTALT}
     return n; }`;
 
 const woda = bindGlass(new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
-woda.customProgramCacheKey = () => 'kaluze-2';
+woda.customProgramCacheKey = () => 'kaluze-3';
 woda.onBeforeCompile = (sh) => {
   glassUniforms(sh); sh.uniforms.uKregi = kregi; sh.uniforms.uTime = worldUniforms.uTime;
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aKal; attribute vec2 aZiarno; varying vec4 vKal; varying vec2 vZiarno; varying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKal = aKal; vZiarno = aZiarno; vP = position;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vKal; varying vec2 vZiarno; varying vec3 vP; uniform float uNight, uTime; uniform vec3 uSkyTop, uSkyLow; ${NOISE} ${FALE} float kW = 0., kT = 1.; vec3 kB = vec3(0.);`)
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aKal; attribute vec2 aZiarno; attribute float aObrot; flat varying float kObrot; varying vec4 vKal; varying vec2 vZiarno; varying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nkObrot = aObrot; vKal = aKal; vZiarno = aZiarno; vP = position;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nflat varying float kObrot; varying vec4 vKal; varying vec2 vZiarno; varying vec3 vP; uniform float uNight, uTime; uniform vec3 uSkyTop, uSkyLow; ${NOISE} ${FALE} float kW = 0., kT = 1.; vec3 kB = vec3(0.);`)
     .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}`)
-    .replace('#include <opaque_fragment>', `{ vec3 V = vP - cameraPosition; float dist = length(V), px = dist * 0.0012 / max(0.06, abs(V.y) / dist); V /= dist; vec2 U = vKal.xy / vKal.zw; float fine = 1. - smoothstep(0.02, 0.12, px);
-        float d = (kBrzeg(atan(U.y, U.x), vZiarno.x) - length(U)) * vKal.w - ((nFbm(vP.xz * 4.3) - 0.5) * 0.22 + (nVal(vP.xz * 21.) - 0.5) * 0.050 * fine); // brzeg poszarpany nierównością nawierzchni
+    .replace('#include <opaque_fragment>', `{ vec3 V = vP - cameraPosition; float dist = length(V), px = dist * 0.0012 / max(0.06, abs(V.y) / dist); V /= dist; float fine = 1. - smoothstep(0.02, 0.12, px);
+        float d = kGlebia(vKal.xy, vKal.zw, vZiarno.x, vZiarno.y) - ((nFbm(vP.xz * 4.3) - 0.5) * 0.22 + (nVal(vP.xz * 21.) - 0.5) * 0.050 * fine); // brzeg poszarpany nierównością nawierzchni
         if (vZiarno.y < 0.5) d = min(d, vKal.y + 0.05);
         float mokro = smoothstep(-0.20, -0.02, d + (nVal(vP.xz * 9.) - 0.5) * 0.10), w = smoothstep(0., 0.012 + min(px, 0.2), d); if (mokro <= 0.) discard;
-        vec2 f = kFala(vP.xz, fine, uTime) * smoothstep(0., 0.10, d) / (1. + dist * 0.03); vec3 N = normalize(vec3(-f.x, 1., -f.y)), R = reflect(V, N); R.y = abs(R.y); float c = clamp(-dot(V, N), 0., 1.), F = 0.10 + 0.90 * pow(1. - c, 3.5), open = 0.; vec3 s = vec3(0.); float gl = 0.;
+        vec2 dysze = vec2(0.); if (vZiarno.y > 3.5) { vec2 j = vKal.xy - floor(vKal.xy / 2.4 + 0.5) * 2.4; float l = length(j) + 1e-3, ca = cos(kObrot), sa = sin(kObrot); j *= cos(l * 17. - uTime * 9.) * exp(-l * 1.6) * 0.075 * fine / l; dysze = vec2(j.x * ca - j.y * sa, j.x * sa + j.y * ca); } // kręgi od strug wodotrysku; dysze co 2,4 m jak STEP w fountains.js
+        vec2 f = (kFala(vP.xz, fine, uTime) + dysze) * smoothstep(0., 0.10, d) / (1. + dist * 0.03); vec3 N = normalize(vec3(-f.x, 1., -f.y)), R = reflect(V, N); R.y = abs(R.y); float c = clamp(-dot(V, N), 0., 1.), F = 0.10 + 0.90 * pow(1. - c, 3.5), open = 0.; vec3 s = vec3(0.); float gl = 0.;
         if (w > 0.) { s = gMirror(vP + vec3(0., 0.02, 0.), R, 0.0012, dist, F, open);
           #if NUM_DIR_LIGHTS > 0
             float z = max(dot(R, kwSunDir.xyz), 0.); if (z > 0.95 && kwSunDir.w < 0.5) { gl = (smoothstep(0.9995, 0.9999, z) + pow(z, 1400.) * 0.55 + pow(z, 160.) * 0.10) * kwLit * open; s += directionalLights[0].color * gl * 3.; }
@@ -46,11 +48,11 @@ woda.onBeforeCompile = (sh) => {
 };
 
 function siatka(list) {
-  const p = [], a = [], s = [], idx = []; for (const q of list) {
+  const p = [], a = [], s = [], o = [], idx = []; for (const q of list) {
     const c = Math.cos(q.a), n = Math.sin(q.a), U = q.L * ZAPAS + 0.25, V = q.W * ZAPAS + 0.25, v0 = q.k === RODZAJ.KRAWEZNIK ? 0 : -V, i = p.length / 3;
-    for (const [u, v] of [[-U, v0], [U, v0], [U, V], [-U, V]]) { p.push(q.x + u * c - v * n, 0, q.z + u * n + v * c); a.push(u, v, q.L, q.W); s.push(q.s, q.k); } idx.push(i, i + 2, i + 1, i, i + 3, i + 2);
+    for (const [u, v] of [[-U, v0], [U, v0], [U, V], [-U, V]]) { p.push(q.x + u * c - v * n, 0, q.z + u * n + v * c); a.push(u, v, q.L, q.W); s.push(q.s, q.k); o.push(q.a); } idx.push(i, i + 2, i + 1, i, i + 3, i + 2);
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('aKal', new THREE.Float32BufferAttribute(a, 4)); g.setAttribute('aZiarno', new THREE.Float32BufferAttribute(s, 2)); g.setIndex(idx); g.computeBoundingSphere();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('aKal', new THREE.Float32BufferAttribute(a, 4)); g.setAttribute('aZiarno', new THREE.Float32BufferAttribute(s, 2)); g.setAttribute('aObrot', new THREE.Float32BufferAttribute(o, 1)); g.setIndex(idx); g.computeBoundingSphere();
   const m = new THREE.Mesh(g, woda); m.renderOrder = -2; m.receiveShadow = true; m.name = 'kałuże'; return m;
 }
 function mapa(list, B) {
@@ -95,7 +97,7 @@ function pula(mat, n, names, order) {
 // Rozbryzgi, kręgi, ślady i dźwięk; `opts`: { deska(k), kola(x, z, k), krok(k) } to dźwięki.
 export class Woda {
   constructor(scene, city, dzwiek = {}) {
-    this.map = new Kaluze(city.kaluze ?? []); this.dz = dzwiek; this.t = 0; this.ring = 0; this.drops = pula(krople, KROPLE, ['aO', 'aV'], 3); this.marks = pula(slady, SLADY, ['aA', 'aK'], -1.9); this.trail = new Map(); this.last = -9; this.k = 0; this.mesh = null; this.quiet = new WeakMap();
+    this.map = new Kaluze([...(city.kaluze ?? []), ...wodotryski(pads(city))]); this.dz = dzwiek; this.t = 0; this.ring = 0; this.drops = pula(krople, KROPLE, ['aO', 'aV'], 3); this.marks = pula(slady, SLADY, ['aA', 'aK'], -1.9); this.trail = new Map(); this.last = -9; this.k = 0; this.mesh = null; this.quiet = new WeakMap();
     if (this.map.list.length) { mapa(this.map.list, city.bounds); this.mesh = siatka(this.map.list); scene.add(this.mesh); } scene.add(this.drops.m, this.marks.m);
   }
   get now() { return worldUniforms.uTime.value; }
