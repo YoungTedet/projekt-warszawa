@@ -29,6 +29,7 @@ import spotMurek, { clearSpot, spotSolids } from './spot-murek.js';
 import { clearSpoty, spotySolids } from './spoty.js';
 import { zbudujZjazd } from './zjazd.js';
 import { furnishPlac } from './plac-meble.js';
+import { furnishPalacPlac } from './palac-plac.js';
 import { KWARTAL } from './kwartal.js';
 import { furnishYards } from '../data/podworka.js';
 import { zielna, vaultSolids } from './zielna.js';
@@ -71,6 +72,7 @@ export function applyLandmarks(city) {
   if (byGroup.has(spotMurek.osm[0])) { clearSpot(city); (city.solids ??= []).push(...spotSolids()); }
   zbudujZjazd(city); // plac z obeliskiem wyżej niż park i droga między ścianami
   { const b = spotySolids(city.bounds); if (b.length) { clearSpoty(city); (city.solids ??= []).push(...b); } }
+  if (byGroup.has(palacKultury.osm[0])) furnishPalacPlac(city);
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.
   for (const t of Object.values(city.tiles)) { // przed wejściami wieżowców nie ma lokali ani ogródków

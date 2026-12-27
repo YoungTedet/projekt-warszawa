@@ -24,3 +24,10 @@ Zdjęcia tylko oglądane; nic nie zostało odrysowane ani dołączone do projekt
 - Data „1955” na kartuszu bramy południowej pochodzi ze zdjęcia; „1952” na północnej to domysł (rok rozpoczęcia budowy).
 - Pozy i atrybuty posągów, ich rozmieszczenie w edykułach pawilonów, układ płotu, kontenerów i materiałów budowy.
 - Szyldy są opisowe, afisze zmyślone.
+
+## Plac przed Pałacem od wschodu (`src/landmarks/palac-plac.js`, 27.12.2026)
+
+Opis z filmów skaterskich oglądanych klatka po klatce; nic nie zostało odrysowane. Wymiary oszacowane na oko.
+
+- Z filmów: długi murek z blatem przy trawniku, obok okrągła ławka wokół drzewa, ławki z oparciem i kosze; głaz-ława z płasko ściętym wierzchem na trawniku; chropowaty głaz i okrągły betonowy klocek przy narożu; granitowy murek z cofniętą barierką; ława ze skośną krawędzią.
+- Domysł: dokładne miejsca wszystkich pięciu, dobrane do trawników, alejek i drzew z OSM; kamienne płyty na trawie przy murku i głazie-ławie (dla rozbiegu i zeskoku); kształty kamieni. Przy granitowym murku nie ma pochylni, bo nie wiadomo, przy której stał.
