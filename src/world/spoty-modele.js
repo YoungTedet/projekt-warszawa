@@ -5,7 +5,6 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { SPOTY, osie } from '../landmarks/spoty.js';
 
 const BLISKO = 26, SREDNIO = 80, DALEKO = 270; // m od środka spotu
-let head = null, mat = null;
 // Składa modele spotu w jedną geometrię. `wkop` (y < 0) chowa dół modelu w ziemi: wierzchołki stają na 0, bo ziemia niczego nie zasłania.
 export function zloz(H, s, lv) {
   const list = s.parts.filter((p) => p.t === 'model' && H[p.key]), { w } = osie(s), base = s.angle * (Math.PI / 180); let v = 0, n = 0; for (const p of list) { v += H[p.key].lod[lv].v; n += H[p.key].lod[lv].i; } if (!v) return null;
@@ -25,22 +24,26 @@ export function rozpakuj(b) {
   for (const m of Object.values(H)) for (const h of m.lod) { h.p = new Int16Array(b, o + h.p, h.v * 3); h.n = new Int8Array(b, o + h.n, h.v * 3); h.u = new Uint16Array(b, o + h.u, h.v * 2); h.x = new Uint16Array(b, o + h.x, h.i); }
   return H;
 }
-async function wczytaj(renderer) {
+// Zestawy: klucz modelu należy dokładnie do jednego z nich. Spot z modelami z obu zestawów ma dwie siatki, bo każdy zestaw to osobny atlas.
+const ZESTAWY = { spoty: null, spoty40: null };
+export const NOWE_MODELE = new Set([]); // klucze z public/modele/spoty40.dat
+const zestaw = (key) => (NOWE_MODELE.has(key) ? 'spoty40' : 'spoty');
+async function wczytaj(renderer, nazwa) {
   const base = import.meta.env.BASE_URL, l = new KTX2Loader().setTranscoderPath(`${base}miasto/basis/`).detectSupport(renderer);
-  const [b, t] = await Promise.all([fetch(`${base}modele/spoty.dat`).then((r) => { if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }), l.loadAsync(`${base}modele/spoty.ktx2`)]); l.dispose();
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; mat = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); head = rozpakuj(b);
+  const [b, t] = await Promise.all([fetch(`${base}modele/${nazwa}.dat`).then((r) => { if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }), l.loadAsync(`${base}modele/${nazwa}.ktx2`)]); l.dispose();
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ZESTAWY[nazwa] = { mat: new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }), head: rozpakuj(b) };
 }
 
 export class SpotyModele {
-  constructor(scene, renderer, onChange = () => {}) { this.scene = scene; this.renderer = renderer; this.onChange = onChange; this.stan = null; this.next = 0; this.spoty = SPOTY.filter((s) => s.parts.some((p) => p.t === 'model')).map((s) => ({ s, m: null, lv: -1, g: [] })); }
+  constructor(scene, renderer, onChange = () => {}) { this.scene = scene; this.renderer = renderer; this.onChange = onChange; this.stan = {}; this.next = 0; this.spoty = SPOTY.flatMap((s) => [...new Set(s.parts.filter((p) => p.t === 'model').map((p) => zestaw(p.key)))].map((z) => ({ s, z, m: null, lv: -1, g: [] }))); }
   // Co 0,4 s: który spot jest w zasięgu i z jaką dokładnością. Pliki pobierają się dopiero przy pierwszym spocie w zasięgu.
   update(dt, x, y, z, detail = 1) {
     if ((this.next -= dt) > 0) return; this.next = 0.4; let nowe = false;
     for (const q of this.spoty) {
       const d = Math.hypot(q.s.x - x, q.s.z - z, q.s.dol ? (y < -1 ? 0 : 999) : Math.max(0, y - 3)), pop = q.lv >= 0 ? 6 : 0, lv = d > DALEKO * detail + pop ? -1 : d < BLISKO * detail + (q.lv === 0 ? 3 : 0) ? 0 : d < SREDNIO * detail + (q.lv === 1 ? 6 : 0) ? 1 : 2; if (lv < 0) { if (q.m && q.lv >= 0) { q.m.visible = false; q.lv = -1; nowe = true; } continue; }
-      if (!head) { this.stan ??= wczytaj(this.renderer).catch((e) => console.warn('modele spotów', e)); return; } if (lv === q.lv || nowe) continue; // jeden spot na raz, żeby składanie nie zatrzymało klatki
-      const g = (q.g[lv] ??= zloz(head, q.s, lv)); if (!g) continue;
-      if (!q.m) { q.m = new THREE.Mesh(g, mat); q.m.name = `modele spotu ${q.s.id}`; q.m.castShadow = q.m.receiveShadow = true; q.m.matrixAutoUpdate = false; if (q.s.dol) q.m.userData.place = 'below'; this.scene.add(q.m); } q.m.geometry = g; q.m.visible = true; q.lv = lv; nowe = true;
+      const Z = ZESTAWY[q.z]; if (!Z) { this.stan[q.z] ??= wczytaj(this.renderer, q.z).catch((e) => console.warn('modele spotów', q.z, e)); continue; } if (lv === q.lv || nowe) continue; // jeden spot na raz, żeby składanie nie zatrzymało klatki
+      const g = (q.g[lv] ??= zloz(Z.head, q.s, lv)); if (!g) continue;
+      if (!q.m) { q.m = new THREE.Mesh(g, Z.mat); q.m.name = `modele spotu ${q.s.id}`; q.m.castShadow = q.m.receiveShadow = true; q.m.matrixAutoUpdate = false; if (q.s.dol) q.m.userData.place = 'below'; this.scene.add(q.m); } q.m.geometry = g; q.m.visible = true; q.lv = lv; nowe = true;
     }
     if (nowe) this.onChange();
   }
