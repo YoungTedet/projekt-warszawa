@@ -5,22 +5,22 @@ import { TEX, TEX_GLSL, texOf, texUniforms } from './textures.js';
 
 // Wybór materiału ściany: gałęzie tylko ustawiają liczby, a teksturę czyta raz texSkin(). str = siła jasności, hue = siła odcienia, rel = wypukłość.
 const skin = (k, str, hue, rel, grid = false, scale = 1) => { const t = texOf(k, scale), f = (v) => Number(v).toFixed(3); return `{ kL = ${t.layer}; kM = ${t.m}; kS = vec3(${f(str)}, ${f(hue)}, ${f(rel)}); kA = ${t.a}; kB = ${t.b}; kG = ${grid}; }`; };
-import { FOTO_GLSL, fotoUniforms } from './grafiki.js';
-import { ATLAS2, GRID, TOWARY } from '../data/grafiki.js';
+import { FOTO_GLSL, TOWAR_ATLAS, fotoUniforms } from './grafiki.js';
+import { GRID, TOWARY } from '../data/grafiki.js';
 import { NEW_LOOK } from '../look.js';
 import { SASH_GLSL, VEIL_GLSL, BLANK, BRICKED } from './okna.js';
 import { SLADY_GLSL } from './slady.js';
 
 // Towar w lokalach bez witryny z shopfront.js: zdjęcia z drugiego atlasu (3,3 × 2,2 m), dobrane do rodzaju wnętrza. Zanim atlas dojdzie (uTowar = 0), widać ciemne regały.
-const Y = GRID.SYLWETKI, G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / ATLAS2.w).toFixed(7)}, ${(b / ATLAS2.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
+const Y = GRID.SYLWETKI, G = GRID.TOWARY, duo = (a, b) => `vec2(${(a / TOWAR_ATLAS.w).toFixed(7)}, ${(b / TOWAR_ATLAS.h).toFixed(7)})`, pick = (names) => `float[4](${names.map((n) => `${Math.max(0, TOWARY.indexOf(`tw_${n}`))}.`).join(', ')})`;
 const STOCK = `
   uniform sampler2D tTowarY, tTowarC; uniform float uTowar;
   vec3 stock(vec2 p, float id, float w){ vec3 dim = vec3(0.115, 0.105, 0.092) * (0.8 + 0.4 * smoothstep(0.06, 0.02, abs(fract(p.y / 0.44) - 0.5))); if (uTowar <= 0.) return dim;
     const vec2 c = ${duo(G.w, G.h)}, m = vec2(3.3, 2.2); float u = p.x / m.x, i = floor(u); u -= i; if (mod(i, 2.) > 0.5) u = 1. - u;
-    vec2 o = ${duo(G.x, ATLAS2.h - G.y - G.h)} + vec2(mod(id, ${G.cols}.), -floor(id / ${G.cols}.)) * ${duo(G.dx, G.dy)}; return mix(dim, fotoKolor(tTowarY, tTowarC, o + vec2(clamp(u, 0.004, 0.996), clamp(p.y / m.y, 0.004, 0.996)) * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m) * 0.95, uTowar); }
+    vec2 o = ${duo(G.x, TOWAR_ATLAS.h - G.y - G.h)} + vec2(mod(id, ${G.cols}.), -floor(id / ${G.cols}.)) * ${duo(G.dx, G.dy)}; return mix(dim, fotoKolor(tTowarY, tTowarC, o + vec2(clamp(u, 0.004, 0.996), clamp(p.y / m.y, 0.004, 0.996)) * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m) * 0.95, uTowar); }
   // Sylwetka ze zdjęcia, pole 0,8 × 1,82 m na zielonym tle; te same co w shopfront.js, numery 6–11 to manekiny. p.x od osi, p.y od podłogi, w = krycie.
   vec4 figure(vec2 p, float id, float w){ if (uTowar <= 0.) return vec4(0.); const vec2 c = ${duo(Y.w, Y.h)}, m = vec2(0.8, 1.82); vec2 st = p / m + vec2(0.5, 0.); if (st.x < 0.01 || st.x > 0.99 || st.y < 0.005 || st.y > 0.995) return vec4(0.);
-    vec2 o = ${duo(Y.x, ATLAS2.h - Y.y - Y.h)} + vec2(mod(id, ${Y.cols}.), -floor(id / ${Y.cols}.)) * ${duo(Y.dx, Y.dy)}; vec3 k = fotoKolor(tTowarY, tTowarC, o + st * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m); float e = max(k.r, k.b); return vec4(k.r, min(k.g, e), k.b, uTowar * (1. - smoothstep(0.06, 0.30, k.g - e))); }
+    vec2 o = ${duo(Y.x, TOWAR_ATLAS.h - Y.y - Y.h)} + vec2(mod(id, ${Y.cols}.), -floor(id / ${Y.cols}.)) * ${duo(Y.dx, Y.dy)}; vec3 k = fotoKolor(tTowarY, tTowarC, o + st * c, vec2(w, 0.) * c / m, vec2(0., w) * c / m); float e = max(k.r, k.b); return vec4(k.r, min(k.g, e), k.b, uTowar * (1. - smoothstep(0.06, 0.30, k.g - e))); }
   const float RACK[4] = ${pick(['spozywczy', 'ksiazki', 'kosmetyki', 'drobiazgi'])}, WEAR[4] = ${pick(['odziez', 'kurtki', 'buty', 'torebki'])};`;
 
 // Jeden materiał na wszystkie budynki. Okna i materiały powstają w shaderze z atrybutów wierzchołków:

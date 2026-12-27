@@ -1,0 +1,84 @@
+Antykwariat Kałamarz|T|Dedykacje/czytamy/najpierw|książki z cudzymi imionami|od 8 zł|fountain-pen
+Antykwariat Klepsydra|P|Skrzynia przed drzwiami|każda książka|5 zł|hourglass-not-done
+Antykwariat Kurz|D|Czy to pierwsze wydanie?|To pierwszy kurz. Wydanie drugie.|od 15 zł|books
+Antykwariat Mapa|E|Warszawa/z 1936 roku|reprodukcja planu miasta, 70 × 100|65 zł|world-map
+Antykwariat Sowa|Z|Kupujemy księgozbiory|przyjedziemy z kartonami|w soboty|owl
+Antykwariat Stara Płyta|L|Stara płyta|jazz, bigbit i bajki muzyczne|od 25 zł|optical-disk
+Antykwariat Szpargał|M|W szufladach|pocztówki 4;etykiety zapałczane 2;bilety 3||ticket
+Antykwariat Zakładka|N|W książkach znajdujemy zakładki, listy i raz liść z 1961. Oddajemy z książką.|antykwariusz|od 10 zł|bookmark
+Księgarnia Don Kichot|T|Poleci ci/coś ktoś,/kto to/przeczytał|codziennie inna osoba za ladą|do 20:00|open-book
+Księgarnia Dziecięca Kredka|Z|Czytamy na dywanie|dla trzylatków i ich dorosłych|sobota 10:30|crayon
+Księgarnia Kapitan Nemo|E|Dwadzieścia/tysięcy stron/pod powierzchnią|dział morski w piwnicy|od 29 zł|octopus
+Księgarnia Mól|P|Mól w przecenie|egzemplarze z zagiętym rogiem|−30%|worm
+Księgarnia Po Zmroku|T|Kryminał/przed snem|sen przesunie się o trzy rozdziały|39 zł|crescent-moon
+Księgarnia Pod Globusem|D|Dokąd teraz?|Trzeci regał, przewodniki.|od 35 zł|globe-showing-europe-africa
+Księgarnia Przecinek|F|Książki,/przecinki,/cisza|wejdź się rozejrzeć||open-book
+Księgarnia Trzy Tomy|P|Trzy tomy|najtańszy z nich gratis|3 za 2|books
+Papiernia Atrament|E|Atrament/w kolorze/wieczoru|granat, śliwka, sadza|32 zł|fountain-pen
+Papiernia Bibuła|T|Bibuła/na kwiaty/i na dym|dwadzieścia cztery kolory|arkusz 3 zł|hibiscus
+Papiernia Kolorowa|M|Do piórnika|kredki 24;gumka 3;temperówka 6;blok 9||crayon
+Papiernia Koperta|N|Napisz do kogoś list. Znaczek naklejamy na miejscu, wrzucisz po drodze.|papiernia|koperta 2 zł|envelope
+Papiernia Origami|Z|Składamy żurawie|kartki dajemy, palce własne|niedziela 13:00|swan
+Papiernia Ołówek|D|2B czy HB?|Do krzyżówki HB, do marzeń 2B.|2,50 zł|pencil
+Papiernia Pieczątka|P|Pieczątka|z twoim podpisem, na jutro|48 zł|page-with-curl
+Papiernia Samolocik|R|Złóż/i puść|papier 80 g lata najdalej||paperclip
+Prasa Kiosk Kazia|N|Gazetę odkładam stałym czytelnikom pod ladę. Wystarczy powiedzieć imię.|Kazia|od 5:30|newspaper
+Prasa Ostatnie Wydanie|T|Jutrzejsza/gazeta/dziś o 21|dla niecierpliwych|4,50 zł|newspaper
+Prasa Przegląd|M|Na stojaku|dzienniki;krzyżówki;wędkarstwo;szachy||newspaper
+Prasa Rozdział|E|Kieszonkowe/na długi/przystanek|książki w formacie A6|15 zł|blue-book
+Prasa Szpalta|P|Krzyżówki|sto stron i ołówek|12 zł|pencil
+Prasa Tytoń i Lotki|D|Dziś się uda?|Kolejka mówi, że zawsze ktoś.|losowanie 21:50|four-leaf-clover
+Galeria Bibelot|T|Nikomu/niepotrzebne./Dlatego/piękne|porcelanowe psy i dzwonki|od 30 zł|dog-face
+Galeria Fotografii|Z|Wernisaż|Marszałkowska o świcie, czterdzieści zdjęć|piątek 19:00|camera
+Galeria Krzeseł|D|Można usiąść?|Na wszystkich poza czerwonym.|wstęp wolny|chair
+Galeria Lalek|E|Lalki/patrzą|kolekcja z sześciu krajów|bilet 10 zł|nesting-dolls
+Galeria Mozaika|N|Układam mozaiki z potłuczonych talerzy. Przynieście swoje.|Lena|warsztat 90 zł|fork-and-knife-with-plate
+Galeria Niebieska|F|Wszystko/w tym oknie/jest/niebieskie|obrazy i ceramika||blue-circle
+Galeria Parter|T|Sztuka/na parterze,/winda/niepotrzebna|wystawa zmienia się co trzy tygodnie|wstęp wolny|framed-picture
+Galeria Plakatu|T|Plakat/o plakacie|polska szkoła, druki i oryginały|od 60 zł|artist-palette
+Galeria Plama|R|Plama/to też/pomysł|malowanie dla dorosłych, środy||paintbrush
+Galeria Pod Schodami|L|Pod schodami|grafiki w małym formacie|od 80 zł|ladder
+Galeria Ptaszarnia|E|Ptaki/z drutu/i papieru|wiszą, więc patrz w górę|od 45 zł|bird
+Galeria Ramka|P|Oprawa obrazu|passe-partout w cenie|od 70 zł|framed-picture
+Galeria Rzeźba|D|Mogę dotknąć?|Brąz tak. Gips jeszcze schnie.|do niedzieli|moai
+Galeria Szkło|T|Światło/przechodzi/i zostawia/kolor|witraże na zamówienie|od 260 zł|gem-stone
+Galeria Szuflada|M|Otwórz szufladę|1 akwarele;2 linoryty;3 niespodzianka||card-file-box
+Galeria Za Rogiem|F|Tutaj.|Za rogiem jest tylko kawiarnia.||backhand-index-pointing-down
+Galeria Świecznik|Z|Wieczór przy świecach|oglądamy obrazy bez prądu|co miesiąc|candle
+Sklep Balonik|P|Balon z helem|odprowadzimy cię do drzwi, żeby nie uciekł|9 zł|balloon
+Sklep Deskorolkowy Wariat|T|Deska pęka,/ty wstajesz|blaty, trucki, łożyska, plastry|blat od 189 zł|skateboard
+Sklep Gry i Kości|Z|Stół numer cztery|szukamy piątego gracza|czwartek 18:00|game-die
+Sklep Kocie Sprawy|D|A co z psem?|Drugi sklep, dwie przecznice dalej.|drapak 119 zł|cat-face
+Sklep Komiksy Bum|E|BUM|nowe zeszyty w każdą środę|od 19 zł|collision
+Sklep Latawiec|T|Wieje/od Wisły|latawce skrzynkowe i płaskie|od 55 zł|kite
+Sklep Magiczny Kapelusz|R|Wybierz/kartę|trik pokażemy, sekretu nie||rabbit-face
+Sklep Morski|N|Do morza trzysta kilometrów, a kompas i tak się przydaje.|bosman|kompas 85 zł|sailboat
+Sklep Namiot|M|Na biwak|namiot 420;karimata 60;śpiwór 210;zapałki 2||tent
+Sklep Nuty|F|Zagraj coś|pianino stoi przy oknie||musical-keyboard
+Sklep Piłka|P|Piłka na podwórko|przeżyje asfalt i okno sąsiada|79 zł|soccer-ball
+Sklep Podróżny|E|Walizka/na cztery koła/i jeden bruk|kółka wymieniamy|349 zł|luggage
+Sklep Rowerowy Łańcuch|T|Skrzypi?/Łańcuch prosi/o olej|smarujemy od ręki|10 zł|bicycle
+Sklep Różności|M|Różności|sznurek;dzwonek;lupa;kaczka|od 3 zł|duck
+Sklep Strych|L|Strych|radia, lampy i walizki po remoncie|od 50 zł|radio
+Sklep Upominki Wars|D|Syrenka czy Pałac?|Syrenka świeci w ciemności.|magnes 14 zł|spiral-shell
+Sklep Winyle Rysa|T|Rysa/daje/charakter|płyty używane, odsłuch na miejscu|od 20 zł|optical-disk
+Sklep Zielarski|N|Pokrzywę zbieram w maju, lipę w lipcu. W grudniu odpoczywam.|zielarka|susz od 9 zł|herb
+Sklep dla Psa|E|Dobry pies|dostaje ciastko przy kasie|0 zł|dog-face
+Sklep z Lampami|F|Zapalone/są/na sprzedaż|zgaszone też||light-bulb
+Skład Drobiazg|R|Coś/małego|do kieszeni, na pocieszenie||puzzle-piece
+Skład Dywanów|T|Połóż się./Dywany/tak się/sprawdza|wełna tkana ręcznie|od 700 zł|ewe
+Skład Garnków|P|Garnek na bigos|dziewięć litrów, trzy dni|210 zł|pot-of-food
+Skład Herbaty|M|Na łyżeczki|zielona 14;czarna 11;wędzona 18|50 g|teacup-without-handle
+Skład Kamieni|E|Kamień/z dna/oceanu|minerały z opisem i wiekiem|od 18 zł|rock
+Skład Kapeluszy|D|A mnie w kapeluszach...|Panu jeszcze nikt dobrze nie dobrał.|od 130 zł|top-hat
+Skład Kuferek|L|Kuferek|podróżny, z mosiężnym zamkiem|290 zł|toolbox
+Skład Lalkarza|Z|Teatrzyk w witrynie|kwadrans przygód kota i smoka|niedziela 12:00|performing-arts
+Skład Mebli Dziadka|N|Kredens dziadka zniósł trzy przeprowadzki. Zniesie i czwartą.|wnuk|od 400 zł|couch-and-lamp
+Skład Nici|T|Czterysta/kolorów/nici|ten jeden też znajdziemy|2,50 zł|thread
+Skład Papugi|D|Mówi?|Mówi. Głównie o cenach.|karma 22 zł|parrot
+Skład Porcelana|F|Słoniom/wstęp/wolny|byle powoli||elephant
+Skład Prezent|P|Prezent za pięć dych|zapakowany, z karteczką|50 zł|wrapped-gift
+Skład Win|T|Butelka/na kolację,/o której wiesz/od godziny|powiedz, co na talerzu|od 35 zł|wine-glass
+Skład Zabawek|E|Miś szuka/domu|drewniane i pluszowe|od 39 zł|teddy-bear
+Skład Zegarów|R|Która/godzina?|u nas dwadzieścia różnych||mantelpiece-clock
+Skład Świec|M|Świece|sosna 28;wosk pszczeli 34;deszcz 30||candle

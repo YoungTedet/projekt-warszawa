@@ -1,0 +1,79 @@
+Café Antresola|T|Schody,/fotel, kawa|na antresoli najciszej|13 zł|couch-and-lamp
+Café Bzik|D|Kawa z kardamonem?|Mamy bzika, sypiemy.|15 zł|hot-beverage
+Café Fikus|N|Fikus ma dwadzieścia lat i zna wszystkie plotki. Siadaj obok.|obsługa|stolik nr 3|potted-plant
+Café Gołąb|E|Okruszki/dla gołębia|sernik dla ciebie|16 zł|bird
+Café Lampka|F|Lampka się pali,/można czytać|do 22:00||light-bulb
+Café Migdałek|P|Croissant z migdałami|pieczemy dwa razy dziennie|12 zł|croissant
+Café Niedziela|Z|Śniadanie do czternastej|tak, w poniedziałek też|codziennie|cooking
+Café Parzenica|L|Parzenica|oscypek na ciepło z żurawiną|19 zł|cheese-wedge
+Café Poziomka|E|Poziomki/w kruchej tarcie|dwa tygodnie w roku, nie przegap|21 zł|strawberry
+Café Zakątek|R|Cichy/zakątek|rozmowy telefoniczne na schodach||shushing-face
+Kawa Drugi Łyk|T|Pierwszy łyk/budzi, drugi/smakuje|flat white z podwójnej|14 zł|hot-beverage
+Kawa Pod Parasolem|Z|Pada?|cappuccino taniej, aż przestanie|−3 zł|umbrella
+Kawa Przerwa|P|Przerwa na kawę|siedem minut, liczyliśmy|11 zł|timer-clock
+Kawa Ziarno Prawdy|D|Dobra ta kawa?|Zależy, kto dziś mieli.|9 zł|hot-beverage
+Kawa dla Dwojga|E|Jedna kawa,/dwie łyżeczki|albo dwie kawy, druga taniej|2 za 20 zł|hot-beverage
+Kawa i Książka|T|Rozdział/i mała czarna|książki z półki do przeczytania tu|12 zł|open-book
+Kawa na Rogu|M|Na rogu|espresso 8;americano 10;latte 15;szarlotka 14||hot-beverage
+Kawa na Wynos|P|Własny kubek|napełniamy każdy, także z uchem od słonia|−2 zł|cup-with-straw
+Kawa w Biegu|Z|Kawa bez wysiadania z butów|okienko od strony chodnika|od 6:30|running-shoe
+Kawa Ósma Rano|F|Ósma rano,/kawa gotowa|zamów wieczorem, odbierz o ósmej||alarm-clock
+Kawiarnia Dzień Dobry|R|Dzień/dobry|mówimy pierwsi||sun-with-face
+Kawiarnia Imbryk|E|Herbata/z imbryka|na trzy osoby albo trzy rozdziały|22 zł|teapot
+Kawiarnia Kot i Kubek|N|Kot nazywa się Prezes. Śpi, gdzie chce. Kubki myjemy my.|personel|kawa 12 zł|cat
+Kawiarnia Lis|T|Lis zjadł/szarlotkę,/upiekliśmy nową|z cynamonem, na ciepło|17 zł|fox
+Kawiarnia Mruk|D|...|Espresso, rozumiem.|8 zł|expressionless-face
+Kawiarnia Pod Zegarem|Z|Umów się pod zegarem|spóźnia się cztery minuty, więc zdążysz|7:00–21:00|mantelpiece-clock
+Kawiarnia Podwieczorek|P|Podwieczorek|kakao i drożdżówka, od czternastej|15 zł|cookie
+Kawiarnia Pół na Pół|T|Pół kawy,/pół mleka,/cała uwaga|ciasto dnia na tablicy|13 zł|glass-of-milk
+Kawiarnia Sernik Babci|E|Sernik,/który opadł/i dobrze|bo taki ma być|18 zł|shortcake
+Kawiarnia Szum|M|Szum ekspresu|cortado 12;kawa z syfonu 24;woda z cytryną 0||water-wave
+Mała Czarna Jeż|E|Mocna/jak jeż/jest ostry|espresso z Etiopii|9 zł|hedgehog
+Mała Czarna Kropka|P|Mała czarna.|kropka|8 zł|hot-beverage
+Mała Czarna Okruszek|T|Kawa i okruszek/szarlotki|okruszek waży 180 gramów|19 zł|pie
+Mała Czarna Pianka|R|Rysujemy/w piance|kot, serce, tramwaj||hot-beverage
+Mała Czarna Po Godzinach|Z|Po godzinach|bezkofeinowa i gra w scrabble|18:00–23:00|crescent-moon
+Mała Czarna Tramwaj|T|Tramwaj/za cztery minuty|espresso za jedną|8 zł|tram
+Mała Czarna Zaraz Wracam|N|Zaraz wracam. Kawa w termosie, kasa w puszce, ufam wam.|Marta|co łaska|hot-beverage
+Mała Czarna bez Cukru|D|Cukier jest?|Jest. Spróbuj najpierw bez.|9 zł|hot-beverage
+Mała Czarna i Spokój|F|Mała czarna/i spokój|stoliki od podwórka||hot-beverage
+Mała Czarna u Zosi|M|Zosia poleca|mała czarna 8;duża czarna 11;ciasto z rabarbarem 15||hot-beverage
+Palarnia Kawy Dziesięć Barów|T|Dziesięć/barów/ciśnienia|zero ciśnienia przy stoliku|11 zł|hot-beverage
+Palarnia Kawy Fusy|R|Fusy/do kwiatów|weź wiaderko z progu||potted-plant
+Palarnia Kawy Kolba|Z|Warsztat z kolbą|mielisz, ubijasz, parzysz, pijesz|sobota 11:00|hot-beverage
+Palarnia Kawy Kontynent|L|Kontynent|Kenia, nuty porzeczki, 250 g|46 zł|globe-showing-europe-africa
+Palarnia Kawy Paka|P|Paka kawy|dla biura, które nie śpi, 1 kg|129 zł|package
+Palarnia Kawy Sówka|E|Bezkofeinowa/dla sów|smakuje jak zwykła, sprawdź|44 zł|owl
+Palarnia Kawy Trzeci Pożar|N|Lokal palił się dwa razy. Teraz palimy tylko kawę.|Bracia Wilk|od 2009|fire
+Palarnia Kawy Wiewiór|E|Orzech laskowy/w smaku|sam z siebie, bez syropu|250 g, 42 zł|chipmunk
+Palarnia Kawy Węgielek|T|Palona/wczoraj|data stoi na każdej torebce|od 39 zł|fire
+Palarnia Kawy Żuraw|M|Do domu|ziarno 41;mielona 41;filtry 12;czajnik 189||bird
+Cukiernia Bajaderka|L|Bajaderka|przepis z zeszytu w kratkę|9 zł|cookie
+Cukiernia Makowiec|T|Więcej maku/niż ciasta|ważyliśmy|kawałek 14 zł|pie
+Cukiernia Orzeszek|E|Orzeszki/z kremem|zapiekane w żeliwnej formie|sztuka 3 zł|chestnut
+Cukiernia Pani Beata|N|Tort na jutro? Zadzwoń do dziesiątej, dam radę.|Beata|od 120 zł|birthday-cake
+Cukiernia Ptyś|P|Ptyś z bitą śmietaną|wyższy niż filiżanka|10 zł|cupcake
+Cukiernia Szarlotka|D|Na ciepło?|Z lodami. Inaczej się nie da.|19 zł|pie
+Cukiernia Słodka Zemsta|T|Zjedz ostatni/kawałek|przy nim, powoli|tort 17 zł|shortcake
+Cukiernia Trzy Gałki|M|Trzy gałki|pistacja;śmietanka;porzeczka|17 zł|ice-cream
+Lodziarnia Dwie Truskawki|E|Dwie truskawki/na gałkę|i nic, co udaje truskawkę|6 zł|strawberry
+Lodziarnia Kapiące|R|Liż/szybciej|serwetki przy wyjściu||soft-ice-cream
+Lodziarnia Mrozik|Z|Lody także zimą|gorące maliny z wierzchu|cały rok|snowflake
+Lodziarnia Niedźwiedź Polarny|P|Porcja dla niedźwiedzia|pięć gałek, dwie łyżki|24 zł|polar-bear
+Lodziarnia Pingwin|D|Wafelek czy kubek?|Wafelek, kubka nie zjesz.|od 6 zł|penguin
+Lodziarnia Sopel|T|Sorbet/z ogórka|spróbuj łyżeczką, potem się śmiej|7 zł|cucumber
+Lodziarnia Wanilia|L|Wanilia|z prawdziwej laski, widać kropki|6,50 zł|soft-ice-cream
+Pączkarnia Dziurka|D|Gdzie dziurka?|Sprzedajemy osobno.|10 szt. 9 zł|doughnut
+Pączkarnia Lukrowy Raj|M|Dziś z lukrem|róża 6;cytryna 6;słony karmel 8;pistacja 9||doughnut
+Pączkarnia Pudrowa|E|Biały nos/po pierwszym/kęsie|cukier puder sypiemy hojnie|5,50 zł|doughnut
+Pączkarnia u Tłustego Czwartku|Z|Tłusty czwartek|także w poniedziałek|co dzień|doughnut
+Piekarnia Beza|T|Beza/większa/od talerza|chrupie na dwa stoliki|16 zł|shortcake
+Piekarnia Dwa Bochenki|P|Dwa bochenki|jeden na dziś, drugi do zamrażarki|15 zł|bread
+Piekarnia Kłos|L|Kłos|chleb pszenno-żytni, 900 g|10,50 zł|sheaf-of-rice
+Piekarnia Lubczyk|E|Bułka/z lubczykiem|pachnie jak rosół|3,20 zł|herb
+Piekarnia Młyn|T|Mąka z młyna,/w którym mieszka/kot|kot ma na imię Otręb|chleb 12 zł|bread
+Piekarnia Obwarzanek|M|Czym posypać?|mak;sól;sezam;ser|3 zł|pretzel
+Piekarnia Od Czwartej Rano|Z|Pierwszy chleb|zapukaj, jeśli światło się świeci|4:00|bread
+Piekarnia Okruch|R|Wczorajszy/−50%|równie dobry na grzanki||bread
+Piekarnia Rogalik|N|Rogaliki z różą kończą się o dziewiątej. Mówię, żeby potem nie było.|Pani Ania|4 zł|croissant
+Piekarnia Zakwas|T|Nasz zakwas/ma jedenaście lat|karmimy go dwa razy dziennie|bochenek 14 zł|bread
