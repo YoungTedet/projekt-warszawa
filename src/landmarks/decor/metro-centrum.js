@@ -1,28 +1,42 @@
-// Szklane budki nad zejściami do stacji Świętokrzyska, windy metra i żaluzje czerpni (dane: landmarks/metro-centrum.js).
+// Szklane skrzydła nad zejściami do stacji Świętokrzyska, windy metra i żaluzje czerpni (dane: landmarks/metro-centrum.js).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Carver } from './rzezbiarz.js';
 import { Glass } from './szklo.js';
 import { SHEDS, LIFTS, VENTS } from '../metro-centrum.js';
 
-const STEEL = 0x8f9496, DARK = 0x24272a, STONE = 0x8b8984, TINT = new THREE.MeshLambertMaterial({ color: 0xa9b832, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
+const GRANITE = 0x2c2b2c, SPINE = 0x6d655b, RED = 0xc3172b, YELLOW = 0xf2b61c, STEEL = 0x8f9496, DARK = 0x24272a, STONE = 0x8b8984, TINT = new THREE.MeshLambertMaterial({ color: 0xd2cc12, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+const SKRZYDLA = new THREE.MeshLambertMaterial({ color: 0x9fc4c8, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide });
+// Okrągły znak metra: żółta tarcza z czerwoną obwódką i literą M, z obu stron. Leży w płaszczyźnie (v, y).
+function znak(C, u, y) {
+  const n = 28, P = (r, i) => [Math.cos((i / n) * 2 * Math.PI) * r, Math.sin((i / n) * 2 * Math.PI) * r], R = 0.47, M = [[[-0.27, -0.2], [-0.14, 0.21]], [[-0.14, 0.21], [0, -0.1]], [[0, -0.1], [0.14, 0.21]], [[0.14, 0.21], [0.27, -0.2]]];
+  for (const k of [-1, 1]) {
+    const q = (d, pts, c) => { const a = pts.map(([v, h]) => [u + k * d, y + h, v * -k]); C.face(a, c, [k, 0, 0]); };
+    for (let i = 0; i < n; i++) { q(0.05, [[0, 0], P(R, i), P(R, i + 1)], RED); q(0.056, [[0, 0], P(R * 0.9, i), P(R * 0.9, i + 1)], YELLOW); }
+    for (const [a, b] of M) { const w = 0.055; q(0.062, [[a[0] - w, a[1]], [b[0] - w, b[1]], [b[0] + w, b[1]], [a[0] + w, a[1]]], RED); }
+  }
+  for (let i = 0; i < n; i++) { const a = P(R, i), b = P(R, i + 1); C.face([[u - 0.05, y + a[1], a[0]], [u - 0.05, y + b[1], b[0]], [u + 0.05, y + b[1], b[0]], [u + 0.05, y + a[1], a[0]]], RED, [0, a[1] + b[1], a[0] + b[0]]); }
+}
 export default function metroCentrum({ propMaterial, lampMaterial }) {
   if (!LIFTS.length) return [];
-  const list = [], glow = [], tinted = new Glass(), clear = new Glass(), LIGHT = new THREE.Color(3, 2.9, 2.6);
-  for (const g of SHEDS) {
-    const angle = (Math.atan2(g.uz, g.ux) * 180) / Math.PI, C = new Carver({ x: g.x, z: g.z, angle }), h = g.w / 2 + 0.05, top = (u) => g.h + ((3.5 - g.h) * u) / g.L, N = Math.round(g.L / 1.8);
-    const W = (u, y, v) => { const [x, z] = C.world(u, v); return [x, y, z]; };
-    for (const v of [-h, h]) {
-      C.box(0, g.L, v - 0.1, v + 0.1, 0, 0.3, STONE); C.bar([0, top(0), v], [g.L, top(g.L), v], 0.12, STEEL); C.bar([0, 2.6, v], [g.L, 2.6, v], 0.06, STEEL);
-      for (let i = 0; i <= N; i++) { const u = (g.L * i) / N; C.bar([u, 0.3, v], [u, top(u), v], i % N ? 0.07 : 0.14, STEEL); }
-      tinted.face(W(0, 0.3, v), W(g.L, 0.3, v), W(g.L, top(g.L), v), W(0, top(0), v));
+  const list = [], glow = [], tinted = new Glass(), wing = new Glass(), clear = new Glass(), LIGHT = new THREE.Color(3, 2.9, 2.6);
+  for (const g of SHEDS) { // przekrój w kształcie litery M: pochylone ściany, dwa szczyty i dolina pośrodku; szkło opada ku tyłowi (film i5hZqPJ1_Lg, 2:45–4:15)
+    const angle = (Math.atan2(g.uz, g.ux) * 180) / Math.PI, at = { x: g.x, z: g.z, angle }, C = new Carver(at), h = g.w / 2 + 0.05, L = g.L, N = Math.max(3, Math.round(L / 1.9)), BASE = 1.05;
+    const W = (u, y, v) => { const [x, z] = C.world(u, v); return [x, y, z]; }, at0 = (u) => 1 - Math.max(0, u) / L;
+    const foot = (u, k) => [u, BASE, k * h], peak = (u, k) => [u - 0.9 * at0(u), 2.5 + (g.h - 2.5) * at0(u), k * h * 0.72], dale = (u) => [u + 0.35 * at0(u), 2.15 + (g.h * 0.68 - 2.15) * at0(u), 0];
+    for (const k of [-1, 1]) {
+      C.box(0, L, k * h - 0.11, k * h + 0.11, 0, BASE, GRANITE); C.box(0, L, k * h - 0.14, k * h + 0.14, BASE - 0.05, BASE, STEEL);
+      for (let i = 0, n7 = 20; i < n7; i++) { const t = i / n7, y = BASE * Math.sqrt(1 - (t * 0.96) ** 2); C.box(-0.95 * (t + 1 / n7), -0.95 * t, k * h - 0.16, k * h + 0.16, 0, y, STONE); } // zaokrąglony kamienny policzek przy zejściu
+      for (let i = 0; i <= N; i++) { const u = (L * i) / N, r = i % N ? 0.07 : 0.13; C.bar(foot(u, k), peak(u, k), r, STEEL); C.bar(peak(u, k), dale(u), r, STEEL); if (i < N) { const q = (L * (i + 1)) / N; C.bar(foot(u, k), peak(q, k), 0.05, STEEL); C.bar(peak(u, k), dale(q), 0.05, STEEL); } }
+      C.bar(peak(0, k), peak(L, k), 0.11, STEEL); const mid = (u) => foot(u, k).map((c, i) => (c + peak(u, k)[i]) / 2); C.bar(mid(0), mid(L), 0.05, STEEL);
+      const f = (a) => W(...a), up = (a) => W(a[0], a[1] + 0.07, a[2]), out = (a) => W(a[0], a[1], a[2] + k * 0.07);
+      wing.face(out(foot(0, k)), out(foot(L, k)), out(peak(L, k)), out(peak(0, k))); wing.face(up(peak(0, k)), up(peak(L, k)), up(dale(L)), up(dale(0)));
+      wing.face(f(foot(L, k)), f([L, BASE, 0]), f(dale(L)), f(peak(L, k)));
     }
-    for (let i = 0; i <= N; i++) { const u = (g.L * i) / N; C.bar([u, top(u), -h], [u, top(u), h], i % N ? 0.08 : 0.14, STEEL); }
-    if (g.w > 5) C.bar([0, top(0), 0], [g.L, top(g.L), 0], 0.08, STEEL);
-    tinted.face(W(0, top(0) + 0.05, -h - 0.1), W(g.L, top(g.L) + 0.05, -h - 0.1), W(g.L, top(g.L) + 0.05, h + 0.1), W(0, top(0) + 0.05, h + 0.1)); // dach
-    tinted.face(W(g.L, 1, -h), W(g.L, 1, h), W(g.L, top(g.L), h), W(g.L, top(g.L), -h)); tinted.face(W(0, 3.3, -h), W(0, 3.3, h), W(0, top(0), h), W(0, top(0), -h)); // tył i nadświetle nad wejściem
-    C.box(g.L - 0.2, g.L, -h, h, 0, 1, STONE); C.bar([0, 3.3, -h], [0, 3.3, h], 0.14, DARK); C.box(-0.1, 0.1, -0.12, 0.12, 0, 3.3, DARK);
-    const lamp = new Carver({ x: g.x, z: g.z, angle }); for (let u = 1.2; u < g.L - 1; u += 2.2) lamp.box(u, u + 1.1, -0.05, 0.05, top(u + 1.1) - 0.14, top(u + 1.1) - 0.1, LIGHT, { bottom: true });
+    C.box(L - 0.2, L, -h, h, 0, BASE, GRANITE);
+    const back = [L - 0.3, BASE, 0], S = [0, 1, 2, 3, 4, 5, 6].map((i) => { const t = i / 6, d = dale(L * (1 - t)); return [d[0], back[1] + (d[1] - 0.12 - back[1]) * Math.min(1, 0.25 + t * 1.1) , 0]; }); C.bar(back, S[0], 0.3, SPINE); for (let i = 0; i < 6; i++) C.bar(S[i], S[i + 1], 0.3 - i * 0.015, SPINE); // gięty dźwigar pod doliną
+    znak(C, dale(0)[0] - 0.3, dale(0)[1] + 0.1);
+    const lamp = new Carver(at); for (let u = 1.2; u < L - 1; u += 2.2) lamp.box(u, u + 1.1, -0.05, 0.05, dale(u + 1.1)[1] - 0.44, dale(u + 1.1)[1] - 0.4, LIGHT, { bottom: true });
     glow.push(lamp.mb.build()); list.push(C.mb.build());
   }
   for (const q of LIFTS) { // szyb ze szkła, w środku kabina na parterze; drzwi od węższej strony
@@ -51,6 +65,6 @@ export default function metroCentrum({ propMaterial, lampMaterial }) {
     C.panel('W', q.d / 2, -0.5, 0.5, 0.05, 2.1, 0x6d7468, undefined, 0.05); list.push(C.mb.build());
   }
   const m = new THREE.Mesh(mergeGeometries(list), propMaterial); m.castShadow = m.receiveShadow = true; m.name = 'metro Świętokrzyska'; m.geometry.computeBoundingSphere();
-  const roof = tinted.mesh('żółte szkło metra'); roof.material = TINT;
-  const out = [m, new THREE.Mesh(mergeGeometries(glow), lampMaterial), roof]; if (clear.p.length) out.push(clear.mesh('szkło wind')); return out;
+  const roof = tinted.mesh('żółte szkło metra'); roof.material = TINT; const skrzydla = wing.mesh('szkło skrzydeł metra'); skrzydla.material = SKRZYDLA;
+  const out = [m, new THREE.Mesh(mergeGeometries(glow), lampMaterial), roof, skrzydla]; if (clear.p.length) out.push(clear.mesh('szkło wind')); return out;
 }
