@@ -31,6 +31,9 @@ export const SIZE = { wiata: [6, 2.7, 2.5], pojemnik: [1.36, 1.05, 1.35], stol: 
 // Chwasty pod murami i na styku nawierzchni: odcinki x0, z0, x1, z1, odstęp kęp.
 export const WEEDS = [[-388.1, 74.8, -381.6, 72.6], [-364.2, 66.5, -358.1, 64.4], [-355.8, 69.2, -348.6, 66.6, 0.4], [-326.0, 59.2, -323.4, 58.2, 0.4], [-319.4, 57.3, -315.6, 56.0], [-305.2, 52.4, -298.2, 50.1], [-382.4, 83.6, -376.8, 81.6, 0.45], [-382.2, 80.9, -377.2, 79.2, 0.45], [-404.6, 34.4, -389.2, 74.8, 0.8],
   [-355.6, -43.2, -354.0, -38.6, 0.4], [-351.4, -44.6, -347.8, -34.8, 0.6], [-372.9, -26.4, -363.6, 0.2, 0.9], [-333.6, -44.0, -327.2, -26.0, 0.8], [-410.6, -80.6, -402.6, -59.4, 0.8]];
+// Nadruk na przedmiocie z ITEMS: miejsce w jego osiach (u, v); obrót 0 = przodem do +v, 180 = do −v, −90 = do +u, 90 = do −u.
+const karta = (cell, [x, z, a], u, v, obrot, y, w, h) => { const r = (a * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r); return [cell, x + u * c - v * s, z + u * s + v * c, a + obrot, y, w, h, 0]; };
+const ktory = (k) => ITEMS.filter((q) => q[0] === k).map((q) => q.slice(1, 4));
 // Nadruki: [komórka atlasu, x, z, kąt, wysokość środka, szerokość, wysokość, odsunięcie od ściany].
 export const PRINTS = [
   ['mural', -385.05, 73.35, A, 9.3, 6.2, 15.4],
