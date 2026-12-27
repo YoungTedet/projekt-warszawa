@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GOLAB } from './drobne-dane.js';
 import { WRONA } from './wrona-dane.js';
+import { worldUniforms } from '../world/shared.js';
 import { Koty } from './koty.js';
+import { Stada } from './stada.js';
 
 // Gołębie na placach, które zrywają się przed graczem i siadają gdzie indziej, oraz jerzyki krążące nad otwartymi miejscami.
 const BLISKO = 14, TAU = Math.PI * 2, rnd = Math.random, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -37,13 +39,14 @@ function material(key) {
 }
 
 export class Birds {
-  constructor(scene, homes, pool) {
+  constructor(scene, homes, pool, city = null) {
     this.homes = homes; this.flap = null; const mesh = (g, n, key) => { const f = (g.f = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('iF', f); const [m, d] = material(key), o = new THREE.InstancedMesh(g, m, n); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = key === 'golab'; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.count = 0; scene.add(o); return o; };
     const N = 9; this.flocks = homes.map(([x, z]) => ({ x, z, busy: 0, birds: Array.from({ length: 5 + Math.floor(rnd() * N) }, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 1.5; return { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, y: 0, ang: rnd() * TAU, t: rnd() * 3, mode: 0, walk: 0, crow: false, tone: 0.7 + rnd() * 0.5 }; }) }));
     this.flocks.forEach((f, i) => { if (i % 3 === 0) f.birds.slice(0, 2).forEach((b) => { b.crow = true; b.tone = 0.9 + rnd() * 0.25; }); }); new Koty(scene, pool);
     { const n = this.flocks.reduce((n, f) => n + f.birds.length, 0) || 1; this.pigeons = [0, 1, 2].map((k) => mesh(pigeon(k), k === 2 ? Math.ceil(this.flocks.length / 3) * 2 || 1 : n, 'golab')); this.pigeons[1].material = this.pigeons[2].material = this.pigeons[0].material; } /* gołębie bliżej niż BLISKO m i dalej, wrony */ this.swifts = mesh(swift(), 42, 'jerzyk'); this.o = new THREE.Object3D(); this.col = new THREE.Color(); this.last = null;
     this.sky = [[205, 60], [60, -225], [320, 190], [-110, 230], [-330, 60], [400, -60]]; this.sw = Array.from({ length: 42 }, (_, i) => ({ g: i % 3, r: 16 + rnd() * 38, h: 24 + rnd() * 24, w: (rnd() < 0.5 ? -1 : 1) * (0.24 + rnd() * 0.2), p: (i % 7) * 0.24 + rnd() * 0.3, q: rnd() * TAU, k: 0.3 + rnd() * 0.5 }));
-    pool.hooks.push((dt, t, C) => this.update(dt, t, C));
+    this.stada = city ? new Stada(scene, city, this.pigeons[1].geometry, this.pigeons[2].geometry, this.pigeons[0].material) : null; // przeloty nad miastem
+    pool.hooks.push((dt, t, C) => { this.update(dt, t, C); const n = worldUniforms.uNight.value; this.stada?.update(dt, C, n > 0.5, n > 0.05); });
   }
   scare(f, C) {
     let best = this.homes.filter((h) => Math.hypot(h[0] - f.x, h[1] - f.z) > 22 && Math.hypot(h[0] - C.x, h[1] - C.z) > 25).sort((a, b) => Math.hypot(a[0] - f.x, a[1] - f.z) - Math.hypot(b[0] - f.x, b[1] - f.z)).slice(0, 3); const to = best.length ? best[Math.floor(rnd() * best.length)] : [f.x, f.z];

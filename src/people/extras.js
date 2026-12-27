@@ -56,7 +56,7 @@ export class Extras {
   // Pies z dogs.js; `hand` = dłoń pana, `floor(x, z)` = wysokość podłoża pod łapami, `far` = daleko: bez wyszukiwania podłoża.
   dog(d, hand, floor, dt, far) {
     if (this.dogs.count >= MAX) return; const i = this.put(this.dogs, d.x, d.y, d.z, d.ang, 1, STRAP[Math.floor(d.seed * 611) % STRAP.length]), rig = (d.rig ??= new DogRig(d.breed, d.seed)), y = d.y;
-    rig.step(dt, { x: d.x, y, z: d.z, ang: d.ang, v: d.v, turn: d.turn, act: d.act, look: d.gaze, joy: d.joy }, far ? () => y : floor, this.bones, i * ROW * 4); this.info.setXYZW(i, i, d.breed, d.coat, d.seed); this.rope(d, rig.collar, hand, dt, y);
+    rig.step(dt, { x: d.x, y, z: d.z, ang: d.ang, v: d.v, turn: d.turn, act: d.act, look: d.gaze, joy: d.joy, hau: d.hau }, far ? () => y : floor, this.bones, i * ROW * 4); this.info.setXYZW(i, i, d.breed, d.coat, d.seed); this.rope(d, rig.collar, hand, dt, y);
   }
   rope(d, c, hand, dt, y) {
     const n = this.lines.count++, tx = d.loose ? hand[0] : c[0], ty = d.loose ? hand[1] - 0.06 : c[1], tz = d.loose ? hand[2] + 0.03 : c[2], D = Math.hypot(tx - hand[0], ty - hand[1], tz - hand[2]), L = d.loose ? 0.95 : Math.max(D, Math.min(d.long, D * 1.04 + 0.42)) /* nadmiar pan zbiera w dłoni */, sag = Math.min(1.1, Math.sqrt(Math.max(0, (3 * D * (L - D)) / 8 + (L - D) ** 2 * 0.2)));

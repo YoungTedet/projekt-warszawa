@@ -103,6 +103,7 @@ export class DogRig {
     to('sit', act === 'sit' ? 1 : 0, 3.2); to('lie', act === 'lie' ? 1 : 0, 2.6); to('sniff', act === 'sniff' ? 1 : 0, 4); to('lift', act === 'mark' ? 1 : 0, 4); to('yaw', clamp(wrap(d.look ?? 0), -1.1, 1.1) * (1 - 0.6 * this.sniff), 5); to('go', clamp(v / (0.7 * Math.sqrt(h / 0.5))), 7);
     // Chód zależy od prędkości względem długości łap: stęp, kłus, galop.
     const L = h * 0.75, q = v / Math.sqrt(9.8 * L), trot = ease(clamp((q - 0.5) / 0.2)), run = ease(clamp((q - 1.35) / 0.4)), duty = lerp(lerp(DUTY[0], DUTY[1], trot), DUTY[2], run), stride = L * lerp(0.75 + 1.5 * q, 2.1 + 1.15 * q, run) * lerp(0.6, 1, clamp(q * 5));
+    this.nod = 0.5 * (d.hau ?? 0) ** 0.7; // szczeknięcie: głowa podrzucona do góry
     const still = v < 0.05, away = Math.max(...this.feet.map((p) => p.off ?? 0)), pace = still ? (Math.abs(d.turn) > 0.25 || away > 0.13 * h ? 1.5 : this.feet.some((p) => p.air) ? 1.3 : 0) : Math.max(v / stride, Math.min(1.2, Math.abs(d.turn) * 0.4), away > Math.max(0.42 * h, stride * duty * 0.6) ? 2.4 : 0); this.u = (this.u + pace * dt) % 1;
     const sit = ease(this.sit), lie = ease(this.lie), low = Math.max(sit, lie), y1 = floor(d.x + ca * J.sh[0], d.z + sa * J.sh[0]), y0 = floor(d.x + ca * J.hip[0], d.z + sa * J.hip[0]), slope = Math.atan2(clamp(y1 - y0, -0.5 * B.l, 0.5 * B.l), J.sh[0] - J.hip[0]); this.pitch += (slope - this.pitch) * k(7);
     // Tułów: bark zostaje nad przednimi łapami, zad siada na ziemi, przy leżeniu opada całość.

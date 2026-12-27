@@ -8,6 +8,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), SHOW = 92; // dalej psó
 export const PARKS = [[12, -232, 62], [132, -284, 40]];
 export const MEADOWS = [[12, -232, 11, 3], [132, -284, 10, 2], [168, 72, 9, 2]];
 export const HAND = [0.3, 0.97, 0.27]; // dłoń ze smyczą względem osoby wzrostu 1,76 m (ruch `leash` i `leashStand`)
+const HAU = { r: 8, v: 2.2 }; // z jakiej odległości i przy jakiej prędkości deska drażni psa
 const TRUNK = 0.27; // `posts` mają zapas dla człowieka; sam pień lub słup jest o tyle węższy
 
 // Najkrótszy wektor między osiami dwóch psów (3 × 3 punkty wystarczą): od `o` do `d`.
@@ -16,7 +17,7 @@ export class Dogs {
   constructor(W) { this.W = W; let q = 40503; this.rand = () => (q = (q * 16807) % 2147483647) / 2147483647; /* własne losy, żeby psy nie zmieniały ruchu ulicznego */ this.list = W.people.filter((p) => p.role === 'dog').map((p) => this.make(p.seed, p)); this.still = new Map(); this.hosts = []; for (const d of this.list) d.host.pet = d; }
   make(seed, host, home = null) {
     const kind = Math.floor(hash(seed, 60) * 0.9999 * COATS.length), [breed, coat] = COATS[kind], z = sizeOf(breed), h = z.h;
-    return { seed, host, home, breed, coat: kind, r: 0.13 + z.half, size: z, neck: h * 1.05, top: home ? 4.5 + h * 2 : 2.2 + h * 2.2, long: 1.55 + hash(seed, 61) * 0.75, live: false, x: 1e6, y: 0, z: 1e6, ang: 0, v: 0, turn: 0, act: 'go', want: 'go', t: 0, u: 0.7, w: 0.6, side: 1, tx: 0, tz: 0, tight: 0, wait: 0, near: 0, loose: !!home, head: 0, pace: 0, look: 0, joy: 0.4, hx: 0, hz: 0, id: 1e5 + Math.floor(seed * 1e5), gap: 0, front: 0, tall: 1, post: false, mate: null, rig: null, mid: null, pull: 0, stuck: 0, drag: 0, pass: 0, jam: false, lane: undefined, taut: 0, gaze: 0, ghost: null, bold: hash(seed, 62) };
+    return { seed, host, home, breed, coat: kind, r: 0.13 + z.half, size: z, neck: h * 1.05, top: home ? 4.5 + h * 2 : 2.2 + h * 2.2, long: 1.55 + hash(seed, 61) * 0.75, live: false, x: 1e6, y: 0, z: 1e6, ang: 0, v: 0, turn: 0, act: 'go', want: 'go', t: 0, u: 0.7, w: 0.6, side: 1, tx: 0, tz: 0, tight: 0, wait: 0, near: 0, loose: !!home, head: 0, pace: 0, look: 0, joy: 0.4, hx: 0, hz: 0, id: 1e5 + Math.floor(seed * 1e5), gap: 0, front: 0, tall: 1, post: false, mate: null, rig: null, mid: null, pull: 0, stuck: 0, drag: 0, pass: 0, jam: false, lane: undefined, taut: 0, gaze: 0, hau: 0, szczeka: 0, cisza: 0, spokoj: 0, glos: 0, ghost: null, bold: hash(seed, 62) };
   }
   // Ludzie stojący w stałych miejscach (scenes.js): omijają ich psy, a ci z polem `dog` sami mają psa na smyczy albo puszczonego luzem.
   settle(spots) {
@@ -42,8 +43,16 @@ export class Dogs {
     const P = this.W.sim.player, W = this.W; this.tick = (this.tick || 0) + 1;
     for (const d of this.list) {
       const h = d.host, near = h.live && h.spot?.shown !== false && !(h.trip && h.trip.state === 'inside') && Math.abs(h.x - P.x) < SHOW && Math.abs(h.z - P.z) < SHOW; if (!near) { d.live = false; h.heel = 1; continue; }
-      if (!d.live || Math.hypot(h.x - d.hx, h.z - d.hz) > 2.5) this.drop(d); d.hx = h.x; d.hz = h.z; this.move(d, h, dt);
+      if (!d.live || Math.hypot(h.x - d.hx, h.z - d.hz) > 2.5) this.drop(d); d.hx = h.x; d.hz = h.z; this.hau(d, h, P, dt); this.move(d, h, dt);
     }
+  }
+  // Deskorolka przejeżdża obok: pies kilka razy szczeka za nią, na smyczy szarpie się w jej stronę, a luzem biegnie kawałek następem. Dźwięk bierze licznik `glos` (audio/street.js).
+  hau(d, h, P, dt) {
+    d.hau = Math.max(0, d.hau - dt * 6); d.spokoj -= dt; const D = Math.hypot(P.x - d.x, P.z - d.z), rnd = this.rand;
+    if (P.board && P.v > HAU.v && D < HAU.r && d.spokoj < 0 && d.szczeka === 0 && Math.abs((P.y || 0) - d.y) < 2.5) { d.spokoj = 12 + rnd() * 14; if (rnd() > 0.12) { d.szczeka = 3 + Math.floor(rnd() * 3 + d.bold * 3); d.cisza = 0.05 + rnd() * 0.35; } }
+    if (!d.szczeka) return; if (D > 32 || !P.board) { d.szczeka = 0; return; }
+    if (d.loose && d.want !== 'come') { const L = Math.max(0.1, D), g = Math.min(D - 1.6, 5), x = d.x + ((P.x - d.x) / L) * g, z = d.z + ((P.z - d.z) / L) * g, [X, Z, R] = d.home ?? [h.x, h.z, 11]; if (g > 0.5 && Math.hypot(x - X, z - Z) < R) { d.want = 'run'; d.tx = x; d.tz = z; d.t = 0.6; } else { d.want = 'stand'; d.t = 0.4; } }
+    if ((d.cisza -= dt) < 0) { d.szczeka--; d.glos++; d.hau = 1; d.cisza = (d.size.h < 0.34 ? 0.24 : 0.36) + rnd() * 0.4; }
   }
   // Miejsca zajęte przez psy i środki smyczy trafiają do siatki sąsiadów, więc piesi je omijają.
   crowd(put) { for (const d of this.list) if (d.live) { put(d); if (!d.loose) { const g = (d.ghost ??= { ...d, host: d.host, r: 0.12, ghost: true, rig: null, mid: null }); g.x = (d.x + d.host.x) / 2; g.z = (d.z + d.host.z) / 2; g.v = d.host.v; g.ang = d.host.ang; if (Math.hypot(d.x - g.x, d.z - g.z) > 0.55) put(g); } } }
@@ -94,6 +103,7 @@ export class Dogs {
     else if (d.want === 'run') { head = Math.atan2(d.tz - d.z, d.tx - d.x); pace = Math.min(d.top * (0.55 + 0.45 * d.bold), 1.2 + Math.hypot(d.tx - d.x, d.tz - d.z)); }
     else if (d.want === 'chase' && d.mate) { const o = d.mate, L = Math.hypot(o.x - d.x, o.z - d.z), a = Math.atan2(o.z - d.z, o.x - d.x), keep = d.size.half * 1.6 + o.size.half * 1.6 + 0.35, side = d.id < o.id ? 1 : -1; head = L > keep + 0.6 ? a : a + side * (1.2 + 0.8 * clamp((keep + 0.6 - L) / 0.6, 0, 1)); pace = Math.min(d.top, L > keep ? 1.2 + (L - keep) * 1.3 : 1.2); /* goni, ale w pobliżu mija bokiem, zamiast wpadać */ if (d.home && Math.hypot(d.x - d.home[0], d.z - d.home[1]) > d.home[2]) { head = Math.atan2(d.home[1] - d.z, d.home[0] - d.x); } }
     else d.act = d.want === 'go' ? 'stand' : d.want;
+    const zly = d.szczeka > 0 && !d.loose && d.want !== 'come' && !h.edge?.crossing && !d.near; if (zly) { head = Math.atan2(W.sim.player.z - d.z, W.sim.player.x - d.x); pace = walking ? 0.7 : 0.45; d.act = 'go'; }
     if (d.loose && d.want === 'go') { d.want = 'stand'; d.t = 0; }
     // Omijanie ludzi, innych psów, słupków i ścian: kilka kierunków, wygrywa najtańszy.
     if (pace > 0.05 && ((this.tick + d.id) % 3 === 0 || dt > 0.05)) {
@@ -112,6 +122,7 @@ export class Dogs {
       if (taut && d.act === 'go' && d.want === 'go' && u < 0 && walking) pace = Math.max(pace, h.v * 1.15);
       if (hout < 0.25) h.heel = 1 - taut; else if (taut) h.heel = 1 + 0.1 * taut; if (d.want === 'come') h.heel = 0; else if (d.want === 'sniff' || d.want === 'mark') h.heel = Math.min(h.heel, u > 0.2 ? 0.75 : 0.45);
       if (u > 0 && u < 0.95 && Math.abs(v) < 0.34 && d.v < h.v + 0.1) h.heel = Math.min(h.heel, 0.25); d.tight = taut > 0.5 && hout < 0.25 ? d.tight + dt : Math.max(0, d.tight - dt);
+      if (zly) h.heel = Math.min(h.heel, 0.35); // pan przytrzymuje szarpiącego się psa
       if (h.edge?.crossing) h.heel = Math.max(h.heel, 0.85); d.stuck = h.heel < 0.3 ? d.stuck + dt : Math.max(0, d.stuck - dt); 
     }
     d.v = clamp(pace, d.v - 5 * dt, d.v + (d.loose ? 5 : 3) * dt); if (d.v < 0.02 && !pace) d.v = 0;
@@ -123,6 +134,7 @@ export class Dogs {
     d.x = x; d.z = z; const y = this.floor(h, x, z); d.y = h.edge?.low ? y : d.y + clamp(y - d.y, -1.4 * dt, 1.4 * dt); d.taut = taut; d.joy = d.loose ? 0.9 : walking ? 0.4 + 0.3 * d.bold : 0.55;
     // Dokąd patrzy: przy siedzeniu i staniu na pana, na przechodzących, w biegu przed siebie.
     d.gaze = d.act === 'sit' || d.act === 'stand' || d.act === 'lie' ? (Math.floor(this.tick / 90 + d.seed * 9) % 3 ? wrap(Math.atan2(h.z - d.z, h.x - d.x) - d.ang) : Math.sin(this.tick * 0.01 + d.seed * 20)) : 0.25 * Math.sin(this.tick * 0.02 + d.seed * 30) + clamp(d.turn * 0.2, -0.4, 0.4);
+    if (d.szczeka > 0) { const P = W.sim.player; d.gaze = wrap(Math.atan2(P.z - d.z, P.x - d.x) - d.ang); if (d.act === 'sit' || d.act === 'lie') d.act = 'stand'; d.joy = 1; }
   }
   // Po której stronie pana przejdzie pies: słupek między nimi zahaczyłby smycz, więc wybiera pas po stronie pana albo idzie gęsiego.
   lane(d, h, want, c, s) {

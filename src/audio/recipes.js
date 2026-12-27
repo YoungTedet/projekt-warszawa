@@ -47,6 +47,8 @@ export const HITS = {
   pop: [6, (sr, r) => new Hit(sr, 0.3, r).ring([[205, 0.3, 0.13], [530, 0.48, 0.1], [1120, 0.9, 0.085], [1860, 0.85, 0.065], [2780, 0.7, 0.05], [3950, 0.5, 0.035]], { tune: near(r, 0.93, 1.07) }).dust(5200, 0.7, 1, 0.024).dust(1900, 0.8, 0.6, 0.04).ring([[112, 0.22, 0.09]], { bend: 0.7 }).dust(2500, 0.8, 0.22, 0.03, { at: near(r, 0.008, 0.02) }).done()],
   // Lądowanie: osie rzadko siadają równo.
   land: [6, (sr, r) => { const h = new Hit(sr, 0.34, r); axle(h, 0, 1); axle(h, near(r, 0.006, 0.03), near(r, 0.6, 1)); return h.done(); }],
+  // Koło auta na włazie, łacie albo dylatacji: głuche stuknięcie opony i krótki brzęk pokrywy.
+  wlaz: [5, (sr, r) => new Hit(sr, 0.3, r).ring([[66, 1, 0.16], [118, 0.6, 0.1], [410, 0.1, 0.12], [690, 0.07, 0.09]], { tune: near(r, 0.88, 1.12), bend: 0.75 }).dust(210, 0.7, 0.7, 0.08).dust(900, 0.7, 0.18, 0.04, { at: 0.004 }).done()],
   // Ciężar jeźdźca i ugięcie blatu; głośność zależy od wysokości.
   thud: [4, (sr, r) => new Hit(sr, 0.42, r).ring([[88, 1, 0.24], [147, 0.5, 0.15]], { tune: near(r, 0.92, 1.08), bend: 0.62 }).dust(170, 0.7, 0.6, 0.16).dust(420, 0.8, 0.25, 0.07, { at: 0.004 }).done()],
   // Podeszwy łapią deskę na papierze ściernym.
@@ -139,6 +141,8 @@ function loop(sr, time, layers, r) {
   scale(x, 0.16 / rms(x)); for (let i = 0; i < N; i++) { const a = Math.abs(x[i]); if (a > 0.6) x[i] = Math.sign(x[i]) * (0.6 + 0.36 * Math.tanh((a - 0.6) / 0.36)); } return x; // pojedyncze ostre ziarna zaokrąglone, głośność pętli bez zmian
 }
 const hiss = (f, q) => (n, sr, r) => band(white(n, r), sr, f, q), grains = (rate, f, q) => (n, sr, r) => band(crackle(n, sr, rate, r), sr, f, q), beat = (gap, v, f, q, loose) => (n, sr, r) => band(rows(n, sr, gap, v, r, loose), sr, f, q), sway = (make, f, d) => (n, sr, r) => drift(make(n, sr, r), sr, f, d, r);
+// Muzyka z auta słyszana z ulicy: przez szyby przechodzi sam bas i stopa. Dwanaście ósemek linii basu w 3 s, więc pętla trafia w rytm.
+const NUTY = [55, 0, 55, 65.4, 0, 49, 49, 0, 73.4, 65.4, 0, 49], basy = (n, sr) => { const x = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / sr, b = t % 0.5, u = t % 0.25, f = NUTY[Math.floor(t / 0.25) % 12]; x[i] = Math.sin(TAU * (46 * b + 1.6 * (1 - Math.exp(-28 * b)))) * Math.exp(-9 * b) + 0.55 * Math.min(1, u * 60) * Math.exp(-5 * u) * (Math.sin(TAU * f * t) + 0.4 * Math.sin(2 * TAU * f * t)); } return x; };
 // nazwa: [prędkość wzorcowa m/s, warstwy [siła, przepis]]
 export const LOOPS = {
   'toczenie:beton': [5, [[1, sway(hiss(620, 0.6), 3, 0.45)], [0.55, hiss(210, 0.8)], [0.18, grains(60, 1700, 1.2)], [0.2, hiss(2600, 0.7)]]],
@@ -157,6 +161,11 @@ export const LOOPS = {
   liscie: [1, [[1, sway(hiss(4200, 0.5), 2.5, 0.8)], [0.6, sway(grains(500, 5600, 0.7), 3, 0.8)], [0.35, sway(hiss(1700, 0.5), 1.5, 0.6)]]],
   wiatr: [1, [[1, sway(hiss(360, 0.6), 1.3, 0.7)], [0.45, sway(hiss(820, 2.2), 2, 0.8)], [0.5, hiss(150, 0.6)]]],
   woda: [1, [[1, hiss(2400, 0.45)], [0.8, sway(grains(700, 1500, 1.6), 6, 0.5)], [0.5, grains(160, 760, 2.4)], [0.4, hiss(5200, 0.6)]]],
+  basy: [1, [[1, basy], [0.05, hiss(140, 0.8)]]],
+  // Samolot bardzo wysoko: niski, falujący pomruk bez wyraźnego tonu.
+  samolot: [1, [[1, sway(hiss(120, 0.7), 0.9, 0.5)], [0.5, sway(hiss(260, 0.6), 1.4, 0.6)], [0.12, sway(hiss(700, 0.5), 2, 0.7)]]],
+  // Skrzydła stada tuż nad głową.
+  skrzydla: [1, [[1, sway(hiss(950, 0.6), 11, 0.9)], [0.6, sway(hiss(2100, 0.7), 14, 0.9)], [0.3, hiss(420, 0.7)]]],
   // Kółka w poprzek: szum i drżenie zrywanej przyczepności.
   poslizg: [5, [[1, sway(hiss(1250, 0.8), 35, 0.5)], [0.55, (n, sr, r) => band(rows(n, sr, 0.05, 5, r, 0.3), sr, 1700, 2.5)], [0.5, hiss(480, 0.8)], [0.25, hiss(3300, 0.7)]]],
 };
