@@ -1,4 +1,4 @@
-/* Telefon gracza (src/ui/telefon.js) i celownik aparatu (src/ui/aparat.js). Film z YouTube ma zawsze 312 × 200 px, bo zasady YouTube wymagają co najmniej 200 × 200, i nic go nie zasłania.
+/* Telefon gracza (src/ui/telefon.js) i celownik aparatu (src/ui/aparat.js). Film z YouTube ma 312 × 200 px w telefonie i 200 × 200 px po jego schowaniu (mniej nie wolno, bo tyle wymagają zasady YouTube), i nic go nie zasłania.
    --lagodna i --zywa to sprężyny liczone w telefon.js. Ruch jest tylko na transform, opacity i clip-path, żeby nie obciążać gry; rozmycia tła nie ma, bo pod telefonem co klatkę zmienia się obraz. */
 #hud .telefon { --akcent: #d4f43c; position: absolute; right: 26px; bottom: 18px; width: 352px; height: min(730px, calc(100vh - 36px)); box-sizing: border-box; padding: 8px; border-radius: 56px; z-index: 6; pointer-events: auto; font: 400 15px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; transition: transform .62s var(--zywa), opacity .2s, visibility 0s; }
 #hud .telefon::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, #8d8a86, #3b3a3a 5%, #0b0b0c 9%, #0b0b0c 91%, #3b3a3a 95%, #a19d98); box-shadow: 0 0 0 1px #000, inset 0 0 0 1.5px #ffffff2e, 0 26px 60px #000a, 0 6px 16px #0007; }
@@ -52,8 +52,8 @@
 #hud .telefon .podpowiedz { position: absolute; right: calc(100% + 14px); bottom: 10px; margin: 0; padding: 7px 12px; border-radius: 6px; background: #1d2430d9; color: #fff; font-size: 13px; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; } #hud .telefon[data-stan=otwarty] .podpowiedz.on { opacity: 1; }
 
 /* Samo okienko z filmem, gdy telefon jest schowany */
-#hud .telefon[data-stan=nizej] { width: 312px; height: 200px; padding: 0; border-radius: 14px; bottom: 26px; transition: none; animation: okienko .5s var(--lagodna); } @keyframes okienko { from { transform: translateY(40px) scale(1.08); opacity: .4; } }
-#hud .telefon[data-stan=nizej]::before, #hud .telefon[data-stan=nizej]::after, #hud .telefon[data-stan=nizej] .ekran > :not(.film), #hud .telefon[data-stan=nizej] .podpowiedz { display: none; } #hud .telefon[data-stan=nizej] .ekran { border-radius: 14px; } #hud .telefon[data-stan=nizej] .film { left: 0; top: 0; animation: none; }
+#hud .telefon[data-stan=nizej] { width: 200px; height: 200px; padding: 0; border-radius: 12px; right: 14px; bottom: 34px; transition: none; animation: okienko .5s var(--lagodna); } @keyframes okienko { from { transform: translateY(40px) scale(1.08); opacity: .4; } }
+#hud .telefon[data-stan=nizej]::before, #hud .telefon[data-stan=nizej]::after, #hud .telefon[data-stan=nizej] .ekran > :not(.film), #hud .telefon[data-stan=nizej] .podpowiedz { display: none; } #hud .telefon[data-stan=nizej] .ekran { border-radius: 12px; } #hud .telefon[data-stan=nizej] .film, #hud .telefon[data-stan=nizej] .film iframe { left: 0; top: 0; width: 200px; border-radius: 12px; animation: none; }
 
 /* Aparat */
 #hud.fotografuje > :not(.celownik):not(.menu):not(.telefon) { visibility: hidden; }
