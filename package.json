@@ -20,6 +20,7 @@
     "test:rzeczy": "node scripts/rzeczy-test.mjs",
     "test:palce": "node scripts/palce-test.mjs",
     "test:zywe": "node scripts/zywe-test.mjs",
+    "test:sciezka": "node scripts/sciezka-test.mjs",
     "test:shadery": "node scripts/shader-test.mjs",
     "test:dodatki": "node scripts/dodatki-test.mjs",
     "test:wstawki": "node scripts/wstawki-test.mjs 7",
