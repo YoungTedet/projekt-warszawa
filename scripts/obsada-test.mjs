@@ -1,4 +1,4 @@
-// Tester obsady: 238 osób z Przymiarki-15 w plikach i w spisie, limity siatek, przydział ról, rowery z właścicielami oraz to, że gra nie używa już dawnych ludzi.
+// Tester obsady: 238 osób z Przymiarki-15 i trzy dołożone (I01–I03) w plikach i w spisie, limity siatek, przydział ról, rowery z właścicielami oraz to, że gra nie używa już dawnych ludzi.
 // `node scripts/obsada-test.mjs [folder wydania]` sprawdza też gotowe wydanie (dist).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'; import { dirname, relative, resolve } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { plik } from './osoba.mjs';
@@ -6,15 +6,15 @@ import { Obsada, OSOBY, NUMER, STALI, GRACZ } from '../src/people/obsada.js';
 import { person } from '../src/people/wardrobe.js';
 import { MAX_V, MAX_I } from '../src/people/miasto.js';
 import { hash } from '../src/people/roles.js';
-const root = fileURLToPath(new URL('..', import.meta.url)), ILE = 238, WLASCICIELE = ['D09', 'D10', 'D14', 'D15', 'B07']; let zle = 0; const ma = (ok, co) => { console.log(`${ok ? 'OK  ' : 'BŁĄD'} ${co}`); if (!ok) zle++; };
+const root = fileURLToPath(new URL('..', import.meta.url)), ILE = 241, WLASCICIELE = ['D09', 'D10', 'D14', 'D15', 'B07']; let zle = 0; const ma = (ok, co) => { console.log(`${ok ? 'OK  ' : 'BŁĄD'} ${co}`); if (!ok) zle++; };
 
 // 1. Spis i pliki.
 {
   const oczekiwane = [...Array.from({ length: 200 }, (_, i) => `M${String(i + 1).padStart(3, '0')}`)], id = new Set(OSOBY.map((o) => o.id)); ma(OSOBY.length === ILE && id.size === ILE, `osób w spisie ${OSOBY.length}, różnych ID ${id.size}`);
-  const brak = oczekiwane.filter((q) => !id.has(q)); ma(!brak.length && [...id].filter((q) => !/^M\d{3}$/.test(q)).length === 38, `profile M001–M200 w komplecie (brak ${brak.length}), projektów indywidualnych ${[...id].filter((q) => !/^M\d{3}$/.test(q)).length}`);
+  const brak = oczekiwane.filter((q) => !id.has(q)); ma(!brak.length && [...id].filter((q) => !/^M\d{3}$/.test(q)).length === 41, `profile M001–M200 w komplecie (brak ${brak.length}), projektów indywidualnych ${[...id].filter((q) => !/^M\d{3}$/.test(q)).length}`);
   const { info } = plik('miasto.dat'); ma(info.osoby.length === OSOBY.length && info.osoby.every((o, i) => o.id === OSOBY[i].id), 'miasto.dat ma te same osoby w tej samej kolejności');
   const pliki = new Set(readdirSync(`${root}public/miasto/m`)), bez = OSOBY.filter((o) => !pliki.has(`${o.id}.dat`)).map((o) => o.id); ma(!bez.length, `każda osoba ma siatkę z bliska (brak: ${bez.slice(0, 8).join(', ') || 'żadnej'})`);
-  const obce = [...pliki].filter((f) => f.endsWith('.dat') && !NUMER.has(f.slice(0, -4)) && ![GRACZ, `${GRACZ}-1`, `${GRACZ}-2`].includes(f.slice(0, -4))), obrazy = Array.from({ length: info.obrazy }, (_, i) => `t${i + 1}.ktx2`).filter((f) => !pliki.has(f)); ma(!obce.length && !obrazy.length, `bez plików spoza spisu (${obce.length}), obrazy ${info.obrazy}, brakuje ${obrazy.length}`);
+  const obce = [...pliki].filter((f) => f.endsWith('.dat') && !NUMER.has(f.slice(0, -4)) && ![GRACZ, `${GRACZ}-1`, `${GRACZ}-2`].includes(f.slice(0, -4))), obrazy = Array.from({ length: info.obrazy }, (_, i) => (i < info.obrazy - (info.nowe ?? 0) ? `t${i + 1}.ktx2` : `n${i + 1 - info.obrazy + info.nowe}.ktx2`)).filter((f) => !pliki.has(f)); ma(!obce.length && !obrazy.length, `bez plików spoza spisu (${obce.length}), obrazy ${info.obrazy}, brakuje ${obrazy.length}`);
   const T = [[], [], [], []], za = []; for (const o of OSOBY) { if (!pliki.has(`${o.id}.dat`)) continue; const q = plik(`m/${o.id}.dat`), n = q.P.idx[1]; T[0].push(n / 3); if (q.info.v > MAX_V || n > MAX_I || n / 3 > 15000) za.push(`${o.id} ${q.info.v}/${n}`); } info.osoby.forEach((o) => [1, 2, 3].forEach((l) => T[l].push(o.poziomy[l][1] / 3)));
   ma(!za.length, `poziom 0 mieści się w 15 000 trójkątów i w miejscu na karcie ${za.slice(0, 5).join(', ')}`); console.log(`     trójkąty (najmniej / średnio / najwięcej): ${T.map((l, i) => `${i}: ${Math.min(...l)} / ${Math.round(l.reduce((s, v) => s + v, 0) / l.length)} / ${Math.max(...l)}`).join('; ')}`);
 }
