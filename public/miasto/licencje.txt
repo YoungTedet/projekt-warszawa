@@ -73,3 +73,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+===== Gracz S01 =====
+Modele ze Sketchfaba, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), zmienione i połączone:
+Realistic Male Character Model – Leo_3D – https://sketchfab.com/3d-models/none-8e5e4bbc67584660b6a2991a3d9cdb27
+Curly Hair 2 (Angel) – CT Reed – https://sketchfab.com/3d-models/none-a0f33a6307934f789cfc6d9e831e5852
+Skate Shoes – SKMT – https://sketchfab.com/3d-models/none-a1d42c5e55984eed953b7def8fd70150
+JNCO Twin Cannon Baggy Jeans – Roman Demichev – https://sketchfab.com/3d-models/none-024efe9c2b4345409e3b703ab7f565fc
+Modern Denim Jacket – OsvaldoOrtega – https://sketchfab.com/3d-models/none-588fedde7a0a4c5e8a9c6986fb110947
