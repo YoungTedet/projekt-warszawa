@@ -11,6 +11,7 @@ import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS, hoarding,
 import { MEBLE } from '../plac-meble.js';
 import { Carver } from './rzezbiarz.js';
 import { mat } from '../../world/przedmioty.js';
+import { parkan, plansza, TLO } from './budowa.js';
 
 const ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 10, f[i + 1] / 10]); return o; };
 // Osie dawnych ulic Zielnej, Wielkiej i Złotej (OSM), z połową szerokości.
@@ -132,27 +133,22 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
   out.push(flatMesh([[SITE]], groundMaterial('ziemia', EARTH, worldUniforms), -45.7));
   const T = new Carver({ ...TRIBUNE, x: 151, z: -48 });
   out.push(flatMesh([[[[-127, -23], [-66, -23], [-66, 31], [-127, 31]].map(([u, v]) => T.world(u, v))]], groundMaterial('wykop', PIT, worldUniforms), -45.6));
-  const HUE = [0x2a1c63, 0x3f2a86, 0x23306f, 0x5a2b8c, 0x1c2050], DISC = [0xb3265e, 0xc8362f, 0x2b8f7f, 0x6a3fb0, 0x2c55a8, 0xd0567e, 0x1f7a86];
-  let seed = 41; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  SITE.forEach((a, i) => { // trzy rodzaje ogrodzenia: barwne panele od placu, niska czarna płyta od Pałacu, niebieska blacha od północy
+  let nr = 0, seed = 41; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  SITE.forEach((a, i) => { // trzy rodzaje ogrodzenia: barwne panele od placu, niska czarna płyta od Pałacu, niebieska blacha od północy; plansze, listwy i znaki: budowa.js
     const kind = hoarding(i), H = HOARD_H[kind], b = SITE[(i + 1) % SITE.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / (kind === 'k' ? 2.5 : 2))), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], N = [d[1], -d[0]], M = l / n;
     for (let k = 0; k < n; k++) {
-      const P = (m, y, o) => [a[0] + d[0] * (k * M + m) + N[0] * o, y, a[1] + d[1] * (k * M + m) + N[1] * o], base = kind === 'k' ? HUE[Math.floor(rand() * 5)] : kind === 'c' ? 0x17181a : 0x1f4a94;
+      const P = (m, y, o) => [a[0] + d[0] * (k * M + m) + N[0] * o, y, a[1] + d[1] * (k * M + m) + N[1] * o], base = kind === 'k' ? TLO[plansza(nr++)] ?? TLO[0] : kind === 'c' ? 0x17181a : 0x1f4a94;
       for (const s of [1, -1]) {
         const o = [N[0] * s, 0, N[1] * s], e = s * 0.07, quad = (m0, m1, y0, y1, c, k2 = 0) => G.face([P(m0, y0, e + s * k2), P(m1, y0, e + s * k2), P(m1, y1, e + s * k2), P(m0, y1, e + s * k2)], c, o);
         quad(0, M, 0.05, H, kind === 'k' && s < 0 ? 0x8d9094 : base);
         if (kind === 'n') { for (let r = 0; r < 5; r++) quad(r * M / 5 + 0.05, r * M / 5 + 0.17, 0.12, H - 0.08, 0x2b5cad, 0.012); quad(0, M, H - 0.1, H, 0x9aa0a6, 0.014); }
         if (kind === 'c') quad(M - 0.03, M, 0.05, H, 0x2c2d30, 0.004);
-        if (kind === 'k' && s > 0) { // półkola po obu stronach styku paneli, biały znak i wiersze tekstu bez treści
-          const half = (m, dir, c, r) => { const pts = []; for (let q = 0; q <= 9; q++) { const w = (q / 9) * Math.PI - Math.PI / 2; pts.push(P(m + dir * Math.cos(w) * r, 1.17 + Math.sin(w) * r, 0.084)); } G.face(pts, c, o); };
-          half(0.02, 1, DISC[Math.floor(rand() * DISC.length)], 0.98); if (k % 3 !== 1) half(M - 0.02, -1, DISC[Math.floor(rand() * DISC.length)], 0.98);
-          if (k % 2) { quad(M / 2 - 0.12, M / 2 + 0.12, 1.55, 1.79, 0xe9e6ee, 0.02); for (let r = 0; r < 4; r++) quad(M / 2 - 0.42, M / 2 + 0.42 - (r % 3) * 0.17, 0.98 - r * 0.13, 1.03 - r * 0.13, 0xd9d4e2, 0.02); }
-        }
       }
       G.face([P(0, H, 0.08), P(M, H, 0.08), P(M, H, -0.08), P(0, H, -0.08)], kind === 'c' ? 0x2c2d30 : 0xb9bcc0, [0, 1, 0]);
       if (kind !== 'c') { const p = P(0, 0, -0.14); G.box(p[0] - 0.05, p[0] + 0.05, p[2] - 0.05, p[2] + 0.05, 0, H - 0.1, mat('ocynk', 0x777b80)); }
     }
   });
+  out.push(...parkan());
   for (const cr of CRANES) {
     const c = new Carver({ x: cr.x, z: cr.z, angle: cr.yaw, as: 'lakier' }), R = 0xc3202a, w = 0.95, S = 2.3, n = Math.round(cr.h / S), top = 1.4 + n * S; c.mb = G.mb;
     const cor = [[-w, -w], [w, -w], [w, w], [-w, w]];
