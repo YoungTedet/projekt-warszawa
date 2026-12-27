@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, box, cyl, propMaterial } from './parts.js';
+import { mat } from './przedmioty.js';
+import { addons } from './dodatki.js';
 
 // Sieć trakcyjna nad torami tramwajowymi: przewód jezdny, lina nośna i słupy z wysięgnikami.
-const POLE = mergeGeometries([paint(cyl(0.08, 0.13, 7.4, 8, 0, 3.7, 0), 0.24, 0.27, 0.26), paint(box(0.06, 0.06, 2.6, 0, 6.5, 1.25), 0.24, 0.27, 0.26), paint(box(0.035, 0.035, 2.3, 0, 7.0, 1.1).rotateX(0.0), 0.24, 0.27, 0.26)]);
+const POLE = mergeGeometries([paint(cyl(0.08, 0.13, 7.4, 8, 0, 3.7, 0), ...mat('ocynk', 0.24, 0.27, 0.26)), paint(box(0.06, 0.06, 2.6, 0, 6.5, 1.25), ...mat('ocynk', 0.24, 0.27, 0.26)), paint(box(0.035, 0.035, 2.3, 0, 7.0, 1.1).rotateX(0.0), ...mat('ocynk', 0.24, 0.27, 0.26))]);
 const wire = new THREE.LineBasicMaterial({ color: '#23272b', transparent: true, opacity: 0.75 });
 const H = 5.75, STEP = 34;
 
@@ -26,7 +28,7 @@ export function buildWires(tile) {
   const lines = new THREE.LineSegments(g, wire), out = [lines]; lines.userData.lod = { at: 420, near: g, far: null }; lines.boundingSphere = g.boundingSphere;
   if (poles.length) {
     const G = mergeGeometries(poles.map(([x, z, a, k]) => { const q = POLE.clone(), P = q.attributes.position; for (let i = 0; i < P.count; i++) if (P.getZ(i) > 0.2) P.setZ(i, P.getZ(i) * k); return q.rotateY(-a).translate(x, 0, z); })); // wysięgnik sięga nad tor, maszt zostaje okrągły
-    const m = new THREE.Mesh(G, propMaterial); m.castShadow = true; G.computeBoundingSphere(); m.boundingSphere = G.boundingSphere; m.userData.lod = { at: 700, near: G, far: null }; out.push(m);
+    const m = new THREE.Mesh(G, propMaterial); m.castShadow = true; G.computeBoundingSphere(); m.boundingSphere = G.boundingSphere; m.userData.lod = { at: 700, near: G, far: null }; out.push(m, ...addons(poles.flatMap(([x, z, a, k]) => [{ kind: 'slup', x, y: 0, z, a }, { kind: 'ramie', x, y: 0, z, a, d: k }]), 45));
   }
   return out;
 }

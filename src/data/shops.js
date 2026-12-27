@@ -1,6 +1,7 @@
 // Lokale w prawdziwych miejscach i branżach (OSM), ale pod zmyślonymi nazwami. Prawdziwe nazwy nie trafiają do city.json.
 import { distToSegment } from '../geo/polygon.js';
 import { AXIS, DOMY_GRUPY, LOKALE, NAJEMCY } from './domy-centrum.js';
+import { NAZWY, nazwa } from './nazwy-lokali.js';
 import { SIECI } from './sieci.js';
 
 // Kolory szyldów: [tło, napis]. Pierwszy należy do Ropuchy.
@@ -28,29 +29,10 @@ const CHAINS = [
   [/lubaszka/i, 'Piekarnia Lubczyk', 6, 0], [/loombard|lombard/i, 'Lombard Skarbiec', 5, 0], [/flying tiger/i, 'Swimming Elephant', 2, 0], [/popeyes/i, 'Popasy', OWN.get('Popasy'), 0],
 ];
 const NOWE = SIECI.filter((s) => s.nowa);
-const W = (s) => s.split('|');
-const PEOPLE = W('u Zosi|u Romana|Malwina|u Wandy|Pod Lipą|Stokrotka|u Kazia|Jaskółka|Pod Zegarem|Balbina|u Heleny|Wrzos|Pod Kasztanem|Iskra|u Franka|Kalina|Sroka');
-// Branża: [znak, wnętrze, człony początkowe, człony końcowe]. Kolejne lokale dostają kolejne pary, więc nazwy rzadko się powtarzają.
+// Branża: [znak, wnętrze]; nazwy leżą w nazwy-lokali.js, a kolejne lokale biorą kolejne wpisy.
 const KINDS = {
-  cafe: [2, CAFE, W('Kawiarnia|Kawa|Palarnia Kawy|Café|Mała Czarna'), W('i Spokój|Imbryk|Dzień Dobry|Na Rogu|Parzenica|Okruszek|Fusy|Pod Parasolem|Drugi Łyk|Niedziela|Kot i Kubek')],
-  restaurant: [0, CAFE, W('Bistro|Kuchnia|Restauracja|Trattoria|Jadłodajnia|Oberża|Ramen'), W('Koper|Szczypta|Mały Smok|Cztery Łyżki|Wesoły Burak|Rozmaryn i Dym|Pod Pokrywką|Bazylia|Złoty Karp|Papryka|Kurka|Trzy Widelce|Czosnek|Pełna Misa|Ognisko|Bambus|Zielony Groszek')],
-  fast_food: [0, CAFE, W('Burger|Kebab|Zapiekanki|Pizzeria|Pierogarnia|Wrap'), W('Ruszt|Rożen|Długa Przerwa|Węgielek|Szybki Kęs|Chrupka|Ser i Dym|Pełny Brzuch|Okienko|Smaczek|Kopytko')],
-  bar: [0, CAFE, W('Bar|Klub|Koktajle|Piwiarnia|Winiarnia'), W('Pod Neonem|Kontrabas|Ostatni Tramwaj|Szum|Korek|Nocna Zmiana|Bąbelki|Pół Tonu|Kapsel|Fokstrot|Pianka')],
-  bakery: [0, BAKERY, W('Piekarnia|Cukiernia|Pączkarnia|Lodziarnia'), W('Beza|Chrupiąca Skórka|Kajzerka|Trzy Gałki|Rogalik|Drożdżówka|Zakwas|Kruszonka|Wanilia|Ptyś|Makowiec')],
-  food: [0, SHELF, W('Delikatesy|Sklepik|Spiżarnia|Warzywniak'), W('Rzodkiewka|Kosz|Kredens|Smakołyk|Ogórek|Pełna Półka|Słoik|Koperek|Piwnica|Kram|Antonówka')],
-  market: [0, SHELF, W('Market|Super'), W('Wózek|Koszyk|Dostatek|Kura')],
-  clothes: [0, CLOTHES, W('Butik|Moda|Atelier|Garderoba'), W('Mgiełka|Len|Szpulka|Kołnierzyk|Falbana|Wieszak|Plisa|Guzik|Tweed|Nitka|Podszewka|Kaszmir|Kratka')],
-  shoes: [0, GIFTS, W('Obuwie|Buty|Skóra'), W('Obcas|Podeszwa|Sznurówka|Trzewik|Mokasyn')],
-  hair: [0, OFFICE, W('Fryzjer|Salon|Barber|Studio Włosów'), [...PEOPLE, 'Grzywka', 'Lok', 'Brzytwa']],
-  beauty: [0, OFFICE, W('Gabinet|Salon Urody|Studio|Paznokcie'), W('Rzęsa|Pudrowy Róż|Lakier|Piwonia|Perła|Gładko|Aura|Jaśmin|Migdał|Satyna|Ładna Chwila')],
-  health: [3, OFFICE, W('Apteka|Gabinet'), W('Szałwia|Mięta|Uśmiech|Lipowa|Melisa|Zdrówko|Pod Wagą')],
-  money: [0, OFFICE, W('Kantor|Wymiana Walut'), W('Talar|Dukat|Złotówka|Grosik|Sakiewka|Moneta|Pod Kursem')],
-  bank: [0, OFFICE, W('Bank'), W('Dębowy|Kotwica|Sowa|Filar|Zenit|Latarnia|Granit')],
-  books: [0, GIFTS, W('Księgarnia|Antykwariat|Papiernia|Prasa'), W('Mól|Zakładka|Bibuła|Rozdział|Trzy Tomy|Kałamarz|Okładka|Przecinek|Szpalta')],
-  tech: [0, GIFTS, W('Telefony|Serwis|Foto|Ksero'), W('Kabelek|Ekranik|Migawka|Bateria|Piksel|Odbitka|Impuls')],
-  flower: [0, GIFTS, W('Kwiaty|Kwiaciarnia'), W('Malwina|Piwonia|Pod Wierzbą|Bukiet|Łodyga|Niezapominajka')],
-  craft: [0, OFFICE, W('Krawiec|Szewc|Zegarmistrz|Optyk|Jubiler'), W('Fastryga|Podkówka|Wahadło|Soczewka|Bursztyn|Naparstek|Oprawka|Tik Tak|Karat')],
-  shop: [0, GIFTS, W('Sklep|Skład|Galeria'), W('Różności|Drobiazg|Szuflada|Ramka|Winyle Rysa|Prezent|Pudełko|Latawiec|Kuferek|Bibelot|Strych')],
+  cafe: [2, CAFE], restaurant: [0, CAFE], fast_food: [0, CAFE], bar: [0, CAFE], bakery: [0, BAKERY], food: [0, SHELF], market: [0, SHELF], clothes: [0, CLOTHES], shoes: [0, GIFTS],
+  hair: [0, OFFICE], beauty: [0, OFFICE], health: [3, OFFICE], money: [0, OFFICE], bank: [0, OFFICE], books: [0, GIFTS], tech: [0, GIFTS], flower: [0, GIFTS], craft: [0, OFFICE], shop: [0, GIFTS],
 };
 const OF = { cafe: 'cafe', tea: 'cafe', coffee: 'cafe', restaurant: 'restaurant', fast_food: 'fast_food', bar: 'bar', pub: 'bar', ice_cream: 'bakery', bakery: 'bakery', pastry: 'bakery', confectionery: 'bakery', chocolate: 'bakery', convenience: 'food', deli: 'food', greengrocer: 'food', butcher: 'food', alcohol: 'food', wine: 'food', health_food: 'food', tobacco: 'books', kiosk: 'books', newsagent: 'books', supermarket: 'market',
   clothes: 'clothes', fashion_accessories: 'clothes', boutique: 'clothes', bag: 'clothes', shoes: 'shoes', leather: 'shoes', hairdresser: 'hair', beauty: 'beauty', cosmetics: 'beauty', perfumery: 'beauty', chemist: 'beauty', massage: 'beauty', nails: 'beauty', pharmacy: 'health', dentist: 'health', clinic: 'health', medical_supply: 'health', bureau_de_change: 'money', pawnbroker: 'money', bank: 'bank', money_lender: 'bank',
@@ -68,7 +50,7 @@ export function placeShops({ pois, project, solids, onRoad, box }) {
   const nameOf = (t, kind) => {
     const chain = CHAINS.find((c) => c[0].test(t.brand ?? '') || c[0].test(t.name ?? '')), k = KINDS[kind];
     let text, look, icon;
-    if (chain) [, text, look, icon] = chain; else { const n = (used[kind] = (used[kind] ?? -1) + 1), A = k[2], B = k[3]; text = `${A[n % A.length]} ${B[(n + Math.floor(n / A.length)) % B.length]}`; look = 1 + ((n * 7 + kind.length * 3) % LOOKS); icon = k[0]; }
+    if (chain) [, text, look, icon] = chain; else { const n = (used[kind] = (used[kind] ?? -1) + 1); text = nazwa(NAZWY[kind][n % NAZWY[kind].length]); look = 1 + ((n * 7 + kind.length * 3) % LOOKS); icon = k[0]; }
     const extra = !chain && NOWE.find((c) => c.re.test(t.brand ?? '')); if (extra) { text = extra.name; look = SIEC_LOOK.get(text); icon = extra.icon; }
     if (!index.has(text)) { index.set(text, names.length); names.push([text, look, icon, k[1]]); }
     return index.get(text);

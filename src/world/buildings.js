@@ -30,7 +30,7 @@ const BAY = [1.6, 2.7, 2.9, 3.6], FLOOR = [3.6, 3.2, 3.6, 4.2];
 
 // Siatka budynków z dodatkowym atrybutem aFace; `face` dotyczy wszystkich kolejnych wierzchołków.
 class WallBuilder extends MeshBuilder {
-  constructor() { super(true); this.f = []; this.face = PLAIN; this.balconies = []; this.signs = []; this.stuff = []; }
+  constructor() { super(true); this.f = []; this.face = PLAIN; this.balconies = []; this.tops = []; this.signs = []; this.stuff = []; }
   vert(...a) { this.f.push(...this.face); return super.vert(...a); }
   build() { const g = super.build(); g?.setAttribute('aFace', new THREE.Float32BufferAttribute(this.f, 4)); return g; }
 }
@@ -40,7 +40,7 @@ export function buildBuildings(tile, { near = false, walls = null } = {}) { // n
   const mb = new WallBuilder(); if (near) { mb.near = new WallBuilder(); mb.close = { list: [] }; } mb.walls = walls;
   for (const b of tile.buildings) { mb.face = PLAIN; addSolid(mb, b, tile); }
   if (mb.close?.list.length) mb.stuff.push({ on: 'przyziemie', list: mb.close.list }); // rury, skrzynki, kratki i kinkiety buduje przyziemie.js
-  return { geometry: mb.build(), near: mb.near?.build() ?? null, balconies: mb.balconies, signs: mb.signs, stuff: mb.stuff };
+  return { geometry: mb.build(), near: mb.near?.build() ?? null, balconies: mb.balconies, tops: mb.tops, signs: mb.signs, stuff: mb.stuff };
 }
 
 // Zwykła zabudowa według epoki (ERA w data/facades.js): przęsło, kondygnacja i barwy tynku ze zdjęć śródmieścia.

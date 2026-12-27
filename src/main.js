@@ -48,6 +48,7 @@ import { clearDir, stand } from './skate/stand.js';
 import { Rzeczy, CHWYT } from './player/rzeczy.js';
 import { RzeczyWidok } from './world/rzeczy.js';
 import { nameOf, B } from './player/gamepad.js';
+import { loadSzyldy } from './world/szyldy.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const START = zamek ? PLAC : CENTRUM, DANE = `${import.meta.env.BASE_URL}data/`;
@@ -245,7 +246,7 @@ world.stream().then(async () => {
   const rest = () => new Promise((r) => setTimeout(r, 0)); // oddaje wątek między krokami, bo gracz może już chodzić
   streets = new StreetIndex(city); await rest();
   minimap = new Minimap(hud.canvas, city, ZNANE); minimap.low = (...a) => underground.map(...a);
-  stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer).then(() => loadGraffiti(renderer)); // zdjęcia reklam i witryn oraz graffiti dochodzą na końcu
+  stats.complete = performance.now(); textures.load(renderer); loadSzyldy(renderer).then(() => loadFoto(renderer)).then(() => loadGraffiti(renderer)); // szyldy, zdjęcia reklam i witryn oraz graffiti dochodzą na końcu
   await rest();
   import('./world/opadle.js').then(({ Opadle }) => { const o = (parts.opadle = new Opadle(scene, { collision, kerbs: skate.skater.kerbs })); o.set([0, 0.5, 1][graphics.get('trees')]); graphics.on(() => o.set([0, 0.5, 1][graphics.get('trees')])); if (import.meta.env.DEV) window.__opadle = o; }); // pojedyncze liście pod drzewami
   traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = rzeczy.walkers = traffic.sim.walkers; rzeczy.walkers.rzeczy = rzeczy; rzeczy.idlers = traffic.idlers.spots; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;

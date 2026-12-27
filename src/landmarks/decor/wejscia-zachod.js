@@ -5,8 +5,9 @@ import { Carver } from './rzezbiarz.js';
 import { Glass } from './szklo.js';
 import { ARCADE } from '../skorki.js';
 import { DOORS } from '../wejscia.js';
+import { mat } from '../../world/przedmioty.js';
 
-const STEEL = 0xa9aeb0, DARK = 0x474b4e, MAT = 0x5a5b5c;
+const STEEL = mat('stal', 0xa9aeb0), DARK = mat('lakier', 0x474b4e), MAT = mat('guma', 0x5a5b5c);
 
 export default function wejscia({ propMaterial, lampMaterial }) {
   const body = new Carver(), lamp = new Carver(), glass = new Glass(), WARM = new THREE.Color(3, 2.8, 2.4);
@@ -30,13 +31,13 @@ export default function wejscia({ propMaterial, lampMaterial }) {
     if (kind === 'szkło') {
       glass.face(W(-U, Y + 0.22, 0.05), W(U, Y + 0.22, 0.05), W(U, Y + 0.02, D), W(-U, Y + 0.02, D)); C.box(-U, U, D - 0.08, D + 0.06, Y - 0.12, Y + 0.04, STEEL, { bottom: true });
       const n = Math.max(2, Math.round((2 * U) / 1.7)); for (let i = 0; i <= n; i++) { const u = -U + (2 * U * i) / n; C.face([[u, Y - 0.1, 0.05], [u, Y + 0.18, 0.05], [u, Y, D], [u, Y - 0.1, D]], STEEL, [1, 0, 0]); C.face([[u + 0.05, Y - 0.1, 0.05], [u + 0.05, Y + 0.18, 0.05], [u + 0.05, Y, D], [u + 0.05, Y - 0.1, D]], STEEL, [1, 0, 0]); C.face([[u - 0.03, Y - 0.1, 0.05], [u + 0.05, Y - 0.1, 0.05], [u + 0.05, Y - 0.1, D], [u - 0.03, Y - 0.1, D]], STEEL, [0, -1, 0]); if (!d.posts && i % 2 === 0) C.bar([u, Y + 0.1, D - 0.3], [u, Y + 1.9, 0.05], 0.035, STEEL); }
-    } else { C.box(-U, U, 0.02, D, Y, Y + 0.32, DARK, { bottom: true, top: 0x55595b }); C.box(-U - 0.03, U + 0.03, D - 0.05, D + 0.05, Y - 0.04, Y + 0.36, 0x8b9092, { bottom: true }); }
+    } else { C.box(-U, U, 0.02, D, Y, Y + 0.32, DARK, { bottom: true, top: mat('beton', 0x55595b) }); C.box(-U - 0.03, U + 0.03, D - 0.05, D + 0.05, Y - 0.04, Y + 0.36, mat('stal', 0x8b9092), { bottom: true }); }
     if (d.posts) for (const s of [-1, 1]) C.lathe(s * (U - 0.5), D - 0.6, [[0.14, 0], [0.14, Y]], 12, STEEL);
     for (let u = -U + 0.9; u < U - 0.3; u += 1.8) G.box(u, u + 0.5, D * 0.55, D * 0.55 + 0.12, Y - 0.05, Y - 0.02, WARM, { bottom: true });
   }
   // Podcień LIM: pas opraw w podsufitce pod nadwieszonym piętrem i słupy (kolizje: skorki.js).
   { const [ax, az, bx, bz] = ARCADE.line, L = Math.hypot(bx - ax, bz - az), angle = (Math.atan2(bz - az, bx - ax) * 180) / Math.PI, C = new Carver({ x: ax, z: az, angle }), G = new Carver({ x: ax, z: az, angle }); C.mb = body.mb; G.mb = lamp.mb;
-    for (const u of ARCADE.posts) C.box(u - 0.4, u + 0.4, -0.4, 0.4, 0, 5, 0x6f706c); C.box(0, L, 0.9, 1.0, 4.9, 4.99, 0x3b3d3d, { bottom: true });
+    for (const u of ARCADE.posts) C.box(u - 0.4, u + 0.4, -0.4, 0.4, 0, 5, mat('granit', 0x6f706c)); C.box(0, L, 0.9, 1.0, 4.9, 4.99, 0x3b3d3d, { bottom: true });
     for (let u = 2; u < L - 2; u += 3.6) G.box(u, u + 1.5, 3.2, 3.36, 4.93, 4.97, WARM, { bottom: true }); }
   const m = body.mesh(propMaterial); m.name = 'wejścia zachód'; const l = lamp.mesh(lampMaterial, { cast: false }); l.name = 'oprawy wejść';
   return [m, l, glass.mesh('szkło wejść')];

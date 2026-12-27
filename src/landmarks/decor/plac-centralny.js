@@ -10,6 +10,7 @@ import { PAVING, FOUNTAIN, SLABS } from './plac-centralny-dane.js';
 import { CANDELABRA, RING_BENCHES, SITE, CRANES, TRIBUNE, TRYB, MASTS, hoarding, HOARD_H } from '../muzeum-sztuki.js';
 import { MEBLE } from '../plac-meble.js';
 import { Carver } from './rzezbiarz.js';
+import { mat } from '../../world/przedmioty.js';
 
 const ring = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 10, f[i + 1] / 10]); return o; };
 // Osie dawnych ulic Zielnej, Wielkiej i Złotej (OSM), z połową szerokości.
@@ -112,7 +113,7 @@ const flatMesh = (polys, material, order) => {
 };
 
 export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
-  const out = [], G = new Carver(), L = new Carver();
+  const out = [], G = new Carver({ as: 'lakier' }), L = new Carver();
   // --- nawierzchnie: nad ścieżkami z OSM, pod drogą rowerową i wodą ---
   out.push(flatMesh(PAVING.map((p) => p.map(ring)), groundMaterial('posadzka', PAVE, worldUniforms), -45.9));
   out.push(flatMesh(SLABS.map((r) => [ring(r)]), groundMaterial('plyty', `${GREEN_SLABS('0.022')} col *= 1.2;`, worldUniforms), -45.8));
@@ -149,11 +150,11 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
         }
       }
       G.face([P(0, H, 0.08), P(M, H, 0.08), P(M, H, -0.08), P(0, H, -0.08)], kind === 'c' ? 0x2c2d30 : 0xb9bcc0, [0, 1, 0]);
-      if (kind !== 'c') { const p = P(0, 0, -0.14); G.box(p[0] - 0.05, p[0] + 0.05, p[2] - 0.05, p[2] + 0.05, 0, H - 0.1, 0x777b80); }
+      if (kind !== 'c') { const p = P(0, 0, -0.14); G.box(p[0] - 0.05, p[0] + 0.05, p[2] - 0.05, p[2] + 0.05, 0, H - 0.1, mat('ocynk', 0x777b80)); }
     }
   });
   for (const cr of CRANES) {
-    const c = new Carver({ x: cr.x, z: cr.z, angle: cr.yaw }), R = 0xc3202a, w = 0.95, S = 2.3, n = Math.round(cr.h / S), top = 1.4 + n * S; c.mb = G.mb;
+    const c = new Carver({ x: cr.x, z: cr.z, angle: cr.yaw, as: 'lakier' }), R = 0xc3202a, w = 0.95, S = 2.3, n = Math.round(cr.h / S), top = 1.4 + n * S; c.mb = G.mb;
     const cor = [[-w, -w], [w, -w], [w, w], [-w, w]];
     cor.forEach(([u, v]) => c.bar([u, 1.3, v], [u, top, v], 0.2, R));
     for (let i = 0; i <= n; i++) cor.forEach((p, k) => { const q = cor[(k + 1) % 4], y = 1.4 + i * S; c.bar([p[0], y, p[1]], [q[0], y, q[1]], 0.09, R); if (i < n) c.bar(i % 2 ? [p[0], y, p[1]] : [q[0], y, q[1]], i % 2 ? [q[0], y + S, q[1]] : [p[0], y + S, p[1]], 0.09, R); });
@@ -168,20 +169,20 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     { // białe tablice z numerem żurawia na dwóch ścianach masztu i stos betonowych bloków balastu
       const no = cr === CRANES[0] ? [[-0.28, 0.32, 0.05, 0.5], [0.05, 0.5, 0.28, 0.3], [0.28, 0.3, -0.3, -0.5], [-0.3, -0.5, 0.32, -0.5]] : [[-0.2, 0.25, 0.05, 0.5], [0.05, 0.5, 0.05, -0.5]], y0 = cr.h * 0.62;
       for (const s of [-1, 1]) { c.box(s * (w + 0.06), s * (w + 0.12), -0.85, 0.85, y0 - 0.85, y0 + 0.85, 0xecece8); c.box(-0.85, 0.85, s * (w + 0.06), s * (w + 0.12), y0 - 0.85, y0 + 0.85, 0xecece8); for (const [p, q, r, t] of no) { c.bar([s * (w + 0.13), y0 + q, -s * p], [s * (w + 0.13), y0 + t, -s * r], 0.17, 0x16181a); c.bar([s * p, y0 + q, s * (w + 0.13)], [s * r, y0 + t, s * (w + 0.13)], 0.17, 0x16181a); } }
-      for (let k = 0; k < 3; k++) for (const s of [-1, 1]) (k % 2 ? c.box(s * 1.05, s * 2.45, -2.4, 2.4, 1.4 + k * 0.62, 2 + k * 0.62, 0xa39d92) : c.box(-2.4, 2.4, s * 1.05, s * 2.45, 1.4 + k * 0.62, 2 + k * 0.62, 0x9b958a));
+      for (let k = 0; k < 3; k++) for (const s of [-1, 1]) (k % 2 ? c.box(s * 1.05, s * 2.45, -2.4, 2.4, 1.4 + k * 0.62, 2 + k * 0.62, mat('beton', 0xa39d92)) : c.box(-2.4, 2.4, s * 1.05, s * 2.45, 1.4 + k * 0.62, 2 + k * 0.62, mat('beton', 0x9b958a)));
     }
   }
   // Sprzęt i materiały wokół wykopu; osobna siatka, bo z daleka znika.
-  const B = new Carver({ ...TRIBUNE, x: 151, z: -48 });
+  const B = new Carver({ ...TRIBUNE, x: 151, z: -48, as: 'lakier' });
   {
-    const [u0, u1] = [PITBOX.u[0] - 0.7, PITBOX.u[1] + 0.7], [v0, v1] = [PITBOX.v[0] - 0.7, PITBOX.v[1] + 0.7], YL = 0xe2b21c, RUST = 0x6b3d27, WOOD = 0xb58a52, SKIP = 0x1d4a86;
+    const [u0, u1] = [PITBOX.u[0] - 0.7, PITBOX.u[1] + 0.7], [v0, v1] = [PITBOX.v[0] - 0.7, PITBOX.v[1] + 0.7], YL = 0xe2b21c, RUST = mat('rdza', 0x6b3d27), WOOD = mat('drewno', 0xb58a52), SKIP = 0x1d4a86;
     const rail = (a, b) => { // żółta siatkowa bariera z tabliczkami
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], p = (t, y) => [a[0] + d[0] * t, y, a[1] + d[1] * t]; for (const y of [0.12, 0.6, 1.12]) B.bar(p(0, y), p(L, y), 0.035, YL);
       for (let t = 0; t <= L; t += 0.62) B.bar(p(t, 0.1), p(t, 1.12), 0.022, YL); for (let t = 1.2; t < L - 2.5; t += 5) for (const s of [-1, 1]) { const q = (m, y) => { const w = p(m, y); return [w[0] - d[1] * s * 0.03, y, w[2] + d[0] * s * 0.03]; }; B.face([q(t, 0.62), q(t + 2, 0.62), q(t + 2, 0.86), q(t, 0.86)], 0xf0c022, [-d[1] * s, 0, d[0] * s]); }
     };
     rail([u0, v0], [u1, v0]); rail([u1, v0], [u1, v1]); rail([u1, v1], [u0, v1]); rail([u0, v1], [u0, v0]);
     // Kratowe rozpory nad wykopem.
-    for (const u of [-111.6, -81.2]) { for (const s of [-0.45, 0.45]) for (const y of [0.25, 1.15]) B.bar([u + s, y, PITBOX.v[0]], [u + s, y, PITBOX.v[1]], 0.11, 0x5e4a3f); for (let v = PITBOX.v[0], i = 0; v < PITBOX.v[1] - 2.9; v += 3, i++) for (const s of [-0.45, 0.45]) { B.bar([u + s, 0.25, v], [u + s, 1.15, v + 1.5], 0.06, 0x5e4a3f); B.bar([u + s, 1.15, v + 1.5], [u + s, 0.25, v + 3], 0.06, 0x5e4a3f); } }
+    for (const u of [-111.6, -81.2]) { for (const s of [-0.45, 0.45]) for (const y of [0.25, 1.15]) B.bar([u + s, y, PITBOX.v[0]], [u + s, y, PITBOX.v[1]], 0.11, mat('rdza', 0x5e4a3f)); for (let v = PITBOX.v[0], i = 0; v < PITBOX.v[1] - 2.9; v += 3, i++) for (const s of [-0.45, 0.45]) { B.bar([u + s, 0.25, v], [u + s, 1.15, v + 1.5], 0.06, 0x5e4a3f); B.bar([u + s, 1.15, v + 1.5], [u + s, 0.25, v + 3], 0.06, 0x5e4a3f); } }
     // Pręty i czerwone szalunki słupów na stropach, które doszły do poziomu terenu.
     LEVELS.forEach((lv, i) => {
       if (lv > 1) return; const cu = PITBOX.u[0] + ((i % 8) + 0.5) * 7.625, cv = PITBOX.v[0] + (Math.floor(i / 8) + 0.5) * 7.714;
@@ -190,14 +191,14 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     });
     const skip = (u, v, l, w, h, load) => { // otwarty kontener na gruz o skośnych końcach
       const e = 0.6; for (const s of [-1, 1]) { B.face([[u - l / 2 + e, 0.12, v + s * w / 2], [u + l / 2 - e, 0.12, v + s * w / 2], [u + l / 2, h, v + s * w / 2], [u - l / 2, h, v + s * w / 2]], SKIP, [0, 0, s]); B.face([[u + s * (l / 2 - e), 0.12, v - w / 2], [u + s * (l / 2 - e), 0.12, v + w / 2], [u + s * l / 2, h, v + w / 2], [u + s * l / 2, h, v - w / 2]], SKIP, [s, -0.3, 0]); B.box(u - l / 2, u + l / 2, v + s * (w / 2 + 0.05), v + s * (w / 2 - 0.05), h - 0.1, h, 0x2f62a5); for (let k = -1; k <= 1; k++) B.box(u + k * l * 0.27 - 0.05, u + k * l * 0.27 + 0.05, v + s * w / 2, v + s * (w / 2 + 0.07), 0.2, h - 0.1, 0x173d70); }
-      B.box(u - l / 2 + 0.2, u + l / 2 - 0.2, v - w / 2 + 0.05, v + w / 2 - 0.05, 0.12, h - (load ? 0.15 : 0.55), load ? 0x7c705f : 0x15294a); if (load) for (let k = 0; k < 16; k++) { const a = u + (rand() - 0.5) * (l - 1.6), b = v + (rand() - 0.5) * (w - 0.7), r = rand() * 3; B.bar([a - Math.cos(r) * 0.8, h - 0.05 + rand() * 0.3, b - Math.sin(r) * 0.4], [a + Math.cos(r) * 0.8, h + rand() * 0.4, b + Math.sin(r) * 0.4], 0.1, k % 3 ? WOOD : 0xc2a070); }
+      B.box(u - l / 2 + 0.2, u + l / 2 - 0.2, v - w / 2 + 0.05, v + w / 2 - 0.05, 0.12, h - (load ? 0.15 : 0.55), load ? mat('beton', 0x7c705f) : 0x15294a); if (load) for (let k = 0; k < 16; k++) { const a = u + (rand() - 0.5) * (l - 1.6), b = v + (rand() - 0.5) * (w - 0.7), r = rand() * 3; B.bar([a - Math.cos(r) * 0.8, h - 0.05 + rand() * 0.3, b - Math.sin(r) * 0.4], [a + Math.cos(r) * 0.8, h + rand() * 0.4, b + Math.sin(r) * 0.4], 0.1, k % 3 ? WOOD : 0xc2a070); }
     };
     skip(-103, 40, 5.4, 2.3, 1.5, true); skip(-110.5, 41, 2.6, 1.5, 1, false); skip(-94.5, 38.6, 2.4, 1.5, 1, false); skip(-118, 39, 5, 2.2, 1.4, true); skip(-60, -6, 5.4, 2.3, 1.5, false);
     for (const [u, v, n, len] of [[-84, 43, 34, 7], [-78, 38, 26, 6], [-61.5, 24, 22, 6]]) for (let k = 0; k < n; k++) { const a = (rand() - 0.5) * 0.25, b = v + (rand() - 0.5) * 2.4, y = 0.05 + (k % 5) * 0.07; B.bar([u - len / 2 * Math.cos(a), y, b - len / 2 * Math.sin(a)], [u + len / 2 * Math.cos(a), y + rand() * 0.05, b + len / 2 * Math.sin(a)], 0.06, k % 4 ? 0x3d3a3a : RUST); }
-    for (const [u, v, a, b, h, c] of [[-58.5, 33, 3.5, 1.4, 0.8, 0x8b3d2a], [-133, -8, 6, 2.2, 1.3, 0x8d8a83], [-134, 0, 5, 1.6, 0.9, WOOD], [-138, 20, 6, 2.4, 2.6, 0x3f6f9a], [-122, 45.5, 6, 2.4, 2.5, 0xc9cbcc]]) B.box(u - a / 2, u + a / 2, v - b / 2, v + b / 2, 0, h, c);
+    for (const [u, v, a, b, h, c] of [[-58.5, 33, 3.5, 1.4, 0.8, mat('cegla', 0x8b3d2a)], [-133, -8, 6, 2.2, 1.3, mat('lany', 0x8d8a83)], [-134, 0, 5, 1.6, 0.9, WOOD], [-138, 20, 6, 2.4, 2.6, mat('blacha', 0x3f6f9a)], [-122, 45.5, 6, 2.4, 2.5, mat('blacha', 0xc9cbcc)]]) B.box(u - a / 2, u + a / 2, v - b / 2, v + b / 2, 0, h, c);
   }
   { // koparka
-    const M = T.world(-71, 41), q = new Carver({ x: M[0], z: M[1], angle: 262 }); q.mb = B.mb; const Yl = 0xd9b13a, Dk = 0x3a3d40;
+    const M = T.world(-71, 41), q = new Carver({ x: M[0], z: M[1], angle: 262, as: 'lakier' }); q.mb = B.mb; const Yl = 0xd9b13a, Dk = 0x3a3d40;
     for (const v of [-1.1, 1.1]) q.box(-1.9, 1.9, v - 0.3, v + 0.3, 0, 0.85, Dk); q.box(-1.9, 1.3, -1.25, 1.25, 1, 2.1, Yl); q.box(0, 1.35, -1.2, -0.2, 2.1, 3, 0x33393d);
     q.bar([1.1, 1.9, 0.3], [5.2, 7.2, 0.3], 0.5, Dk); q.bar([5.2, 7.2, 0.3], [7.4, 1.6, 0.3], 0.36, Dk); q.bar([2.2, 2.4, 0.3], [4.2, 5.2, 0.3], 0.16, 0xb9bcbe); q.box(6.9, 8, -0.3, 0.9, 0.5, 1.6, Dk);
   }
@@ -228,7 +229,7 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     }
   }
   { // Okładzina trybuny z odzyskanych ciosów granitu: każdy blok ma własny odcień, fugi to ciemniejszy rdzeń bryły.
-    const q = new Carver(TRIBUNE), J = 0.012, tone = () => { const g = 0.50 + rand() * 0.17; return [g, g * (0.985 + rand() * 0.01), g * (0.94 + rand() * 0.03)]; }; q.mb = G.mb;
+    const q = new Carver({ ...TRIBUNE, as: 'granit' }), J = 0.012, tone = () => { const g = 0.50 + rand() * 0.17; return [g, g * (0.985 + rand() * 0.01), g * (0.94 + rand() * 0.03)]; }; q.mb = G.mb;
     const course = (y0, y1, at, o, len) => { for (let t = -rand() * 0.7; t < 1 - 1e-6;) { const w = (0.75 + rand() * 0.75) / len, a = Math.max(0, t) + J / len, b = Math.min(1, t + w) - J / len; if (b - a > 0.02 / len) q.face([at(a, y0 + J), at(b, y0 + J), at(b, y1 - J), at(a, y1 - J)], tone(), o); t += w; } };
     const mix = (a, b, t) => a + (b - a) * t, e = 0.02;
     const U = (y) => mix(12.95, 12.4, Math.min(1, y / 2.5)), V = (y) => mix(-4.72, -4.45, Math.min(1, y / 2.5)) - e;

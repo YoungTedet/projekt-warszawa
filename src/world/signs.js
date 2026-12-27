@@ -3,6 +3,7 @@ import { NOISE } from './noise.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { worldUniforms } from './shared.js';
 import { paint, box, propMaterial } from './parts.js';
+import { made } from './przedmioty.js';
 import { buildShops } from './shopfront.js';
 import { readyWall } from './gotowe.js';
 
@@ -18,10 +19,10 @@ const HALF = new THREE.CircleGeometry(1, 16, 0, Math.PI).rotateX(-Math.PI / 2);
 // Miary jak w cityWall (facade.js): brama kamienicy 2,2 m, drzwi bloku 1,7 m, drzwi od podwórka 1,15 m; wysokość otworu niesie skala y.
 const JAMB = (w, t, d, r, g, b, cap = 0) => [...[-1, 1].map((s) => paint(box(t, 1, d, s * (w + t) / 2, 0.5, -d / 2), r, g, b)), paint(box(w + 2 * t, 0.09, d + 0.02, 0, 1.045, -(d + 0.02) / 2), r, g, b), ...(cap ? [paint(box(w + 2 * t + 0.24, 0.045, d + cap, 0, 1.112, -(d + cap) / 2), r * 1.08, g * 1.08, b * 1.08)] : [])];
 const DOOR = [null,
-  mergeGeometries([...JAMB(2.2, 0.26, 0.12, 0.46, 0.42, 0.35, 0.16), paint(box(0.3, 0.13, 0.22, 0, 1.05, -0.11), 0.52, 0.48, 0.40), ...[-1.23, 1.23].map((x) => paint(box(0.32, 0.16, 0.18, x, 0.08, -0.09), 0.30, 0.28, 0.25))]),
-  mergeGeometries([...JAMB(1.7, 0.16, 0.08, 0.34, 0.33, 0.31), paint(box(2.5, 0.05, 1.05, 0, 1.13, -0.525), 0.42, 0.42, 0.41), paint(box(2.52, 0.02, 1.07, 0, 1.165, -0.53), 0.13, 0.13, 0.14)]),
-  mergeGeometries([...JAMB(1.15, 0.07, 0.04, 0.24, 0.24, 0.23), paint(box(1.6, 0.012, 0.75, 0, 1.12, -0.375), 0.22, 0.23, 0.24), ...[-0.72, 0.72].map((x) => paint(box(0.03, 0.1, 0.6, x, 1.08, -0.3), 0.10, 0.10, 0.11))])];
-const LAMP = [0.9, 0.84, 0.66], CALL = mergeGeometries([paint(box(0.15, 0.3, 0.035, 0, 1.46, -0.018), 0.40, 0.41, 0.42), paint(box(0.10, 0.05, 0.01, 0, 1.55, -0.04), 0.06, 0.07, 0.08), ...[1.36, 1.41, 1.46].flatMap((y) => [-0.035, 0, 0.035].map((x) => paint(box(0.022, 0.03, 0.01, x, y, -0.04), 0.62, 0.62, 0.60)))]);
+  made('kamien', mergeGeometries([...JAMB(2.2, 0.26, 0.12, 0.46, 0.42, 0.35, 0.16), paint(box(0.3, 0.13, 0.22, 0, 1.05, -0.11), 0.52, 0.48, 0.40), ...[-1.23, 1.23].map((x) => paint(box(0.32, 0.16, 0.18, x, 0.08, -0.09), 0.30, 0.28, 0.25))])),
+  made('beton', mergeGeometries([...JAMB(1.7, 0.16, 0.08, 0.34, 0.33, 0.31), paint(box(2.5, 0.05, 1.05, 0, 1.13, -0.525), 0.42, 0.42, 0.41), paint(box(2.52, 0.02, 1.07, 0, 1.165, -0.53), 0.13, 0.13, 0.14)])),
+  made('lakier', mergeGeometries([...JAMB(1.15, 0.07, 0.04, 0.24, 0.24, 0.23), paint(box(1.6, 0.012, 0.75, 0, 1.12, -0.375), 0.22, 0.23, 0.24), ...[-0.72, 0.72].map((x) => paint(box(0.03, 0.1, 0.6, x, 1.08, -0.3), 0.10, 0.10, 0.11))]))];
+const LAMP = [0.9, 0.84, 0.66], CALL = made('stal', mergeGeometries([paint(box(0.15, 0.3, 0.035, 0, 1.46, -0.018), 0.40, 0.41, 0.42), paint(box(0.10, 0.05, 0.01, 0, 1.55, -0.04), 0.06, 0.07, 0.08), ...[1.36, 1.41, 1.46].flatMap((y) => [-0.035, 0, 0.035].map((x) => paint(box(0.022, 0.03, 0.01, x, y, -0.04), 0.62, 0.62, 0.60)))]));
 const NAME = 'Śródmieście', PW = 112, PH = 84, PC = 18, PR = 24, plates = { map: new Map(), c: null, t: null, m: null };
 // Numer domu → pole wspólnej tekstury (maska: jasne litery); kolejne kafle dorysowują swoje tabliczki.
 function plateCell(ad) {

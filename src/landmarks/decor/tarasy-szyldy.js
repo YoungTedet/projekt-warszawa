@@ -31,7 +31,7 @@ function along(id, x, z) {
 }
 
 export function szyldy({ propMaterial, worldUniforms }) {
-  const p = [], nn = [], uv = [], gl = [], ph = [], idx = [], X = new Carver();
+  const p = [], nn = [], uv = [], gl = [], ph = [], idx = [], X = new Carver({ as: 'stal' });
   const quad = (A, B, y0, y1, n, cell, s0, s1, glow, F) => { const k = p.length / 3, [x, y, w, h] = cell; for (const [q, s, yy, t] of [[A, s0, y0, 1], [B, s1, y0, 1], [B, s1, y1, 0], [A, s0, y1, 0]]) { p.push(q[0], yy, q[1]); nn.push(n[0], 0, n[1]); uv.push((x + 1 + s * (w - 2)) / W, 1 - (y + 1 + t * (h - 2)) / H); gl.push(glow); ph.push(...(F ? fotoAt(F, s, 1 - t) : NO_FOTO)); } idx.push(k, k + 1, k + 2, k, k + 2, k + 3); };
   // Szyld idzie po łuku ściany: lewa strona napisu leży dalej w kierunku obiegu, bo obrys biegnie na lewo od patrzącego.
   const sign = (id, at, width, y0, cell, { glow = 0.9, out = 0.25, box = null, high = (width * cell[3]) / cell[2], foto = null } = {}) => { const F = foto && fotoOn(fotoFit(foto, width / high), LOOK.EKRAN, width, y0); const f = along(id, ...at); if (!f) return; const m = Math.max(1, Math.ceil(width / 1.4)); for (let i = 0; i < m; i++) { const a = f(width / 2 - (width * i) / m), b = f(width / 2 - (width * (i + 1)) / m), A = [a.x + a.n[0] * out, a.z + a.n[1] * out], B = [b.x + b.n[0] * out, b.z + b.n[1] * out], n = [(a.n[0] + b.n[0]) / 2, (a.n[1] + b.n[1]) / 2]; quad(A, B, y0, y0 + high, n, cell, i / m, (i + 1) / m, glow, F);

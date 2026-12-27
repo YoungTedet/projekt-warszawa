@@ -6,12 +6,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ERA } from '../data/facades.js';
 import { worldUniforms } from './shared.js';
 import { paint, box, propMaterial } from './parts.js';
+import { mat } from './przedmioty.js';
 import { lampMaterial } from './furniture.js';
 import { opening } from './detal.js';
 import { lot, BLANK, BRICKED } from './okna.js';
 
 const HIGH = 13.5, PIECE = 2.1, PIPES = { 1: 0.94, 2: 0.74 }, c = (...a) => new THREE.Color(...a), frac = (v) => v - Math.floor(v), M = (...l) => mergeGeometries(l), slats = (n, w, h, y, step, z) => Array.from({ length: n }, (_, i) => paint(box(w, h, 0.006, 0, y + i * step, z), 0.03));
-const ZINC = [c(0.165, 0.17, 0.176), c(0.30, 0.31, 0.32)], GREY = c(0.36, 0.37, 0.36), GAS = c(0.42, 0.33, 0.07), IRON = [0.055, 0.055, 0.06], mat = (_, r, g = r, b = r) => [r, g, b];
+const ZINC = [c(0.165, 0.17, 0.176), c(0.30, 0.31, 0.32)], GREY = c(0.36, 0.37, 0.36), GAS = c(0.42, 0.33, 0.07), IRON = [0.055, 0.055, 0.06];
 const tube = (h) => new THREE.CylinderGeometry(0.058, 0.058, h, 8, 1, true);
 // Model, materiał, zasięg i czy rzuca cień. Białe części barwi egzemplarz.
 const KIT = {

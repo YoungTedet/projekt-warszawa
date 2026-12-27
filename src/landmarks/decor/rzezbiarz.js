@@ -2,13 +2,22 @@
 // Atrybut aWall jest ten sam co w budynkach, więc siatka działa z facadeMaterial (szyby świecą nocą) i z propMaterial.
 import * as THREE from 'three';
 import { MeshBuilder } from '../../world/geometry.js';
+import { matColor, made } from '../../world/przedmioty.js';
 
 const color = (c) => (c instanceof THREE.Color ? c : Array.isArray(c) ? new THREE.Color(...c) : new THREE.Color(c));
 const cache = new Map();
-const col = (c) => { if (typeof c !== 'number') return color(c); let v = cache.get(c); if (!v) cache.set(c, (v = color(c))); return v; };
+const col = (c, as) => {
+  if (typeof c !== 'number') { const v = color(c); return as && v.r >= 0 && v.r <= 2 ? matColor(as, v.r, v.g, v.b) : v; }
+  const key = as ? as + c : c; let v = cache.get(key); if (!v) cache.set(key, (v = as ? matColor(as, ...color(c).toArray()) : color(c))); return v;
+};
+// Słoje i szlif biegną wzdłuż najdłuższego boku; kod osi jak w grain() z przedmioty.js.
+let turn = 0;
+const along = (C, x, y, z) => { if (C.r >= 0) return C; turn = (turn + 1) % 4; const a = Math.abs(x), b = Math.abs(y), d = Math.abs(z), axis = b >= a && b >= d ? 2 : a >= d ? 1 : 3; return C.clone().setRGB(C.r - 128 * (axis + 4 * turn), C.g, C.b); };
 
+// `as` = materiał z przedmioty.js dla barw, które nie mają własnego; można go zmieniać w trakcie budowania. Nie ustawiaj go dla siatek z facadeMaterial.
 export class Carver {
-  constructor({ x = 0, z = 0, angle = 0 } = {}) {
+  constructor({ x = 0, z = 0, angle = 0, as = null } = {}) {
+    this.as = as;
     const A = (angle * Math.PI) / 180;
     this.x = x; this.z = z; this.c = Math.cos(A); this.s = Math.sin(A); this.mb = new MeshBuilder(true); this.k = 0;
   }
@@ -22,11 +31,12 @@ export class Carver {
     const L = Math.hypot(...n) || 1; n = n.map((v) => v / L);
     const o = [out[0] * this.c - out[2] * this.s, out[1], out[0] * this.s + out[2] * this.c], flip = n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0;
     if (flip) n = n.map((v) => -v);
-    const C = col(c), id = P.map((p, i) => this.mb.vert(...p, ...n, C, ...(wall ? wall[i] : [0, 0, -1, 0.31])));
+    const C = col(c, wall ? null : this.as), id = P.map((p, i) => this.mb.vert(...p, ...n, C, ...(wall ? wall[i] : [0, 0, -1, 0.31])));
     for (let i = 1; i < id.length - 1; i++) if (flip) this.mb.tri(id[0], id[i + 1], id[i]); else this.mb.tri(id[0], id[i], id[i + 1]);
   }
   box(u0, u1, v0, v1, y0, y1, c, { top = c, bottom = false } = {}) {
     if (u0 > u1) [u0, u1] = [u1, u0]; if (v0 > v1) [v0, v1] = [v1, v0];
+    { const same = top === c, g = [(u1 - u0) * this.c - (v1 - v0) * this.s, y1 - y0, (u1 - u0) * this.s + (v1 - v0) * this.c]; c = along(col(c, this.as), ...g); top = same ? c : along(col(top, this.as), ...g); }
     this.face([[u0, y0, v0], [u1, y0, v0], [u1, y1, v0], [u0, y1, v0]], c, [0, 0, -1]);
     this.face([[u0, y0, v1], [u1, y0, v1], [u1, y1, v1], [u0, y1, v1]], c, [0, 0, 1]);
     this.face([[u0, y0, v0], [u0, y0, v1], [u0, y1, v1], [u0, y1, v0]], c, [-1, 0, 0]);
@@ -44,7 +54,7 @@ export class Carver {
   }
   // Bryła obrotowa z profilu [[promień, y], …], gładko cieniowana.
   lathe(u, v, profile, n, c) {
-    const C = col(c), first = this.mb.count, [x, z] = this.world(u, v);
+    const C = col(c, this.as), first = this.mb.count, [x, z] = this.world(u, v);
     profile.forEach(([r, y], i) => {
       const a = profile[Math.max(0, i - 1)], b = profile[Math.min(profile.length - 1, i + 1)], L = Math.hypot(b[1] - a[1], a[0] - b[0]) || 1, nr = (b[1] - a[1]) / L, ny = (a[0] - b[0]) / L;
       for (let k = 0; k <= n; k++) { const t = (k / n) * Math.PI * 2; this.mb.vert(x + Math.cos(t) * r, y, z + Math.sin(t) * r, Math.cos(t) * nr, ny, Math.sin(t) * nr, C, 0, 0, -1, 0.31); }
@@ -53,6 +63,7 @@ export class Carver {
   }
   // Pręt między dwoma punktami [u, y, v], przekrój kwadratowy (kratownice, poręcze).
   bar(a, b, w, c) {
+    c = along(col(c, this.as), (b[0] - a[0]) * this.c - (b[2] - a[2]) * this.s, b[1] - a[1], (b[0] - a[0]) * this.s + (b[2] - a[2]) * this.c);
     const A = new THREE.Vector3(a[0], a[1], a[2]), B = new THREE.Vector3(b[0], b[1], b[2]), d = B.clone().sub(A).normalize();
     const p = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(w / 2), q = new THREE.Vector3().crossVectors(d, p).normalize().multiplyScalar(w / 2);
     for (const [s, o] of [[p, q], [q, p], [p.clone().negate(), q], [q.clone().negate(), p]]) {
@@ -70,8 +81,8 @@ export class Carver {
     const k = (this.k = (this.k * 31 + 17) % 4093), f = this.k % 61, a = k + 0.06, b = k + cols - 0.06, lo = f + 0.21, hi = f + rows - 0.04, S = 0.137 + (k % 7) * 0.09;
     this.panel(dir, plane, t - w / 2, t + w / 2, y0, y1, c, [[a, lo, 0, S], [b, lo, 0, S], [b, hi, 0, S], [a, hi, 0, S]], out);
   }
-  mesh(material, { cast = true, receive = true } = {}) {
-    const g = this.mb.build(); g.computeBoundingSphere();
+  mesh(material, { cast = true, receive = true, as = null } = {}) {
+    const g = this.mb.build(); if (as) made(as, g); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, material); m.castShadow = cast; m.receiveShadow = receive;
     return m;
   }

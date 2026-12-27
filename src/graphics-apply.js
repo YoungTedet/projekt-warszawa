@@ -15,6 +15,7 @@ export function applyGraphics(graphics, parts) {
     aa: (v) => { post.samples = v; }, ao: (v) => { post.ao = v; }, bloom: (v) => { post.bloom = !!v; }, shafts: (v) => { post.shafts = !!v; }, film: (v) => { post.film = !!v; },
     shadows: (v) => sky.setShadows({ quality: v }), range: (v) => sky.setShadows({ range: v }),
     glass: (v) => { worldUniforms.uGlass.value = v; }, tex: (v) => { worldUniforms.uTex.value = v; parts.textures?.setAnisotropy(v ? 8 : 2); parts.textures?.setLevel(v); },
+    models: (v) => world.setModels([0, 0.5, 1][v]), litter: (v) => { world.litter?.(v); }, // litter: src/world/sciolka.js
     skin: (v) => { if (parts.ludzie) parts.ludzie.blisko = !!v; }, // ludzie wczytują się po mieście; wtedy main.js ustawia to raz
     grass: setGrass, trees: (v) => { setTrees(TREES[v]); sky.refresh(); },
     detail: (v) => { world.detail = parkedCars.detail = v; bodyDetail(v); readyDetail(v); if (parts.traffic) { parts.traffic.fleet.detail = v; parts.traffic.crowd.pool.far = 0.4 + 0.6 * v; } sky.refresh(); },

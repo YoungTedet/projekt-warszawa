@@ -1,7 +1,9 @@
 // Dodatkowy akordeonista: osoba, instrument, futerał, słuchacz i monety w jednym z miejsc z grajkowie.js. Podgląd: ?grajek=1…5 (0 = nikogo).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { paint, box, cyl, propMaterial } from '../world/parts.js';
+import { paint, box, cyl, isFine, turned, pipe } from '../world/parts.js';
+import { mat, made, withMaterial } from '../world/przedmioty.js';
+import { siatka, noszone, dokladna } from './scenki-material.js';
 import { worldUniforms } from '../world/shared.js';
 import { gaze } from './crowd.js';
 import { CLIPS, rowOf } from './human.js';
@@ -15,13 +17,27 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export function graj(p, rep) { p.clip = 'akordeon'; p.rowA = rowOf('akordeon', rep.faza); p.rowB = rowOf('akordeonGra', rep.faza); p.mix = rep.nuta; return MIECH(rep.faza); }
 export function trzymaj(p, A, miech, m) { const c = Math.cos(p.ang), q = Math.sin(p.ang); miech.value = (0.17 + 0.12 * m) * p.tall; A.position.set(p.x + c * 0.26 * p.tall, p.y + 0.9 * p.tall, p.z + q * 0.26 * p.tall); A.rotation.set(0, -p.ang, 0.06); }
 
+// Akordeon z patelnia-widok.js w materiałach: lakierowane skrzynki, mosiężne listwy, klawisze z plastiku i skórzany miech. Części rozpoznaje po barwie z accordion().
+const CZESCI = [['lakier', '#8f1f2b'], ['stal', '#c9b48c'], ['plastik', '#f1efe6'], ['plastik', '#17181a'], ['skora', '#e4ddcc'], ['skora', '#5d1620']].map(([m, h]) => [m, new THREE.Color(h)]);
+const barwy = (g) => { const a = g.attributes.color; for (let i = 0; i < a.count; i++) for (const [n, c] of CZESCI) if (Math.abs(a.getX(i) - c.r) + Math.abs(a.getY(i) - c.g) + Math.abs(a.getZ(i) - c.b) < 1e-3) { a.setX(i, mat(n, c.r, c.g, c.b)[0]); break; } return g; };
+let akordeonHd; // jedna funkcja dla obu grajków, więc dokładny model powstaje raz
+export function wykoncz(A) {
+  const m = A.material, stary = m.onBeforeCompile, make = A.userData.make; barwy(A.geometry); dokladna(A, (akordeonHd ??= () => barwy(make())), 20);
+  m.onBeforeCompile = (sh) => { withMaterial(sh); stary(sh); }; m.customProgramCacheKey = () => 'akordeon z materiałem'; return noszone(A);
+}
+
+const moneta = () => paint(isFine() ? turned([[0, -0.0014], [0.0112, -0.0014], [0.0116, -0.002], [0.0126, -0.002], [0.013, -0.0015], [0.013, 0.0015], [0.0126, 0.002], [0.0116, 0.002], [0.0112, 0.0014], [0, 0.0014]], 36) : cyl(0.013, 0.013, 0.004, 10, 0, 0, 0), ...mat('stal', '#d9b45c'));
+// Głośnik na ścianie: skrzynka i siatka, z bliska także ramka, membrany pod siatką, dioda, uchwyt i przewód.
+const glosnikG = () => mergeGeometries([paint(box(0.16, 0.34, 0.22, 0, 0, 0), ...mat('plastik', 0.03)), paint(box(0.012, 0.26, 0.17, 0.084, 0, 0), ...mat('plotno', 0.09)), ...(isFine() ? [...[-1, 1].flatMap((s) => [paint(box(0.014, 0.008, 0.19, 0.085, s * 0.134, 0), ...mat('plastik', 0.05)), paint(box(0.014, 0.276, 0.008, 0.085, 0, s * 0.091), ...mat('plastik', 0.05))]),
+  ...[[-0.045, 0.068], [0.085, 0.03]].map(([y, r]) => paint(turned([[r, 0], [r * 0.94, 0.0035], [r * 0.82, 0.0035], [r * 0.76, 0.001]], 40).rotateZ(-Math.PI / 2).translate(0.0895, y, 0), ...mat('plotno', 0.05))), paint(cyl(0.0025, 0.0025, 0.003, 12, 0, 0, 0).rotateZ(Math.PI / 2).translate(0.081, -0.153, 0.08), ...mat('plastik', 0.1, 0.7, 0.2)), paint(box(0.05, 0.05, 0.05, -0.1, 0, 0), ...mat('stal', 0.2)), paint(pipe([[-0.08, -0.1, 0.03], [-0.115, -0.12, 0.03], [-0.125, -0.19, 0.03]], 0.004), ...mat('guma', 0.02))] : [])]);
+
 export class Grajkowie {
   constructor(scene, idlers, collision) {
     this.idlers = idlers; this.pool = idlers.pool; const q = new URLSearchParams(globalThis.location?.search ?? '').get('grajek'), G = (this.group = new THREE.Group()); G.name = 'grajek w mieście'; G.userData.place = 'both'; G.visible = false;
-    this.los = new Losowanie(MIEJSCA, { tylko: q === null ? null : +q - 1 }); this.rep = new Repertuar(); this.miech = { value: 0.2 }; this.akordeon = accordion(this.miech);
-    this.rzeczy = new THREE.Mesh(still([{ kind: 'stolek', x: 0, z: 0, ang: 0 }, { kind: 'futeral', x: 1.06, z: 0.1, ang: 0 }], undefined, 0), propMaterial); this.rzeczy.castShadow = this.rzeczy.receiveShadow = this.akordeon.castShadow = true;
-    const coin = cyl(0.013, 0.013, 0.004, 10, 0, 0, 0); paint(coin, ...new THREE.Color('#d9b45c').toArray()); this.moneta = new THREE.Mesh(coin, propMaterial); this.moneta.visible = false; this.akordeon.frustumCulled = this.moneta.frustumCulled = false; G.add(this.rzeczy, this.akordeon, this.moneta); scene.add(G);
-    const K = KAWIARNIA, glosnik = new THREE.Mesh(mergeGeometries([paint(box(0.16, 0.34, 0.22, 0, 0, 0), 0.03), paint(box(0.012, 0.26, 0.17, 0.084, 0, 0), 0.09)]).rotateZ(-0.25).rotateY(-K.ang), propMaterial); glosnik.position.set(K.x, K.y, K.z); glosnik.name = 'głośnik kawiarni'; scene.add(glosnik);
+    this.los = new Losowanie(MIEJSCA, { tylko: q === null ? null : +q - 1 }); this.rep = new Repertuar(); this.miech = { value: 0.2 }; const A = accordion(this.miech); this.akordeon = wykoncz(A);
+    this.rzeczy = siatka(() => still([{ kind: 'stolek', x: 0, z: 0, ang: 0 }, { kind: 'futeral', x: 1.06, z: 0.1, ang: 0 }], undefined, 0), 'stołek i futerał', 18); A.castShadow = true;
+    this.moneta = noszone(siatka(moneta, 'moneta', 6)); this.moneta.children[0].castShadow = this.moneta.children[0].receiveShadow = false; this.moneta.visible = false; A.frustumCulled = this.moneta.children[0].frustumCulled = false; G.add(this.rzeczy, this.akordeon, this.moneta); scene.add(G);
+    const K = KAWIARNIA, glosnik = noszone(siatka(() => glosnikG().rotateZ(-0.25).rotateY(-K.ang), 'głośnik kawiarni', 14)); glosnik.children[0].castShadow = glosnik.children[0].receiveShadow = false; glosnik.position.set(K.x, K.y, K.z); glosnik.name = 'głośnik kawiarni'; scene.add(glosnik);
     this.solids = grajkowieBryly(); for (const l of this.solids) for (const s of l) { s.off = true; collision.add(s); }
     const a = () => this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, shift: 0, clip: 'listen', turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, dodge: null, open: 0, smile: 0, brow: 0 }); this.osoba = a(); this.sluchacz = a();
     this.muzyka = null; this.gosc = null; this.glos = 0; this.dali = new WeakSet(); this.nast = 0; this.sluchacze = new Set(); this.stoja = [];
