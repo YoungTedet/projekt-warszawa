@@ -184,7 +184,7 @@ const LEAF_SUN = `
   #endif`;
 function makeMaterial(far) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: 0.5, alphaToCoverage: true });
-  m.customProgramCacheKey = () => `tree-${far}-jesien-3`;
+  m.customProgramCacheKey = () => `tree-${far}-jesien-5`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, texUniforms, far ? {} : leafUniforms, { uTime: worldUniforms.uTime, uTreeLod, uTreeK, tFoliage: { value: foliageAtlas() }, tModel: { value: modelTexture } });
     sh.vertexShader = sh.vertexShader
@@ -212,9 +212,9 @@ function makeMaterial(far) {
           float w = sin(uTime * (2.2 + hue * 1.5) + hue * 40. + ph * 9.);
           transformed += (q2.xyz * grow * sqrt(size.y / 12.) + vec3(0.7, 1., -0.6) * w * 0.022 + vec3(0.5, 0.3, 0.4) * sin(uTime * 5. + float(c) * 1.6 + hue * 50.) * 0.010) / size;
           float foot = transformed.y * size.y, low = 2.6 + 1.1 * fract(odd.x * 7.3); if (kind != ${K.iglak} && foot < low) transformed.y = (low - (low - foot) * 0.20) / size.y; // skrajnia nad chodnikiem, każda kępa na trochę innej wysokości
-          { // jesień idzie kępami, od wierzchołka i końców gałęzi; na drzewach prawie zielonych żółknie co dziesiąta kępa
-            float outer = smoothstep(0.25, 0.95, q0.w), high = smoothstep(S_T0[kind], 1., q0.y), turned = fall * (0.34 + 0.50 * outer + 0.32 * high) * mix(0.30, 1.55, odd.z) + step(0.92, odd.z) * 0.14 * outer * min(1., fall * 12.);
-            tFall = vec4(mix(S_FALL[kind], S_RUST[kind], clamp(outer * fract(odd.z * 13.7) + 0.4 * fall - 0.2, 0., 1.)), min(1., turned)); }
+          { // jesień idzie całymi stronami korony (mob), od wierzchołka i końców gałęzi; z daleka pojedyncza żółta karta wyglądałaby jak naklejka, więc los kępy prawie się tam nie liczy
+            float outer = smoothstep(0.25, 0.95, q0.w), high = smoothstep(S_T0[kind], 1., q0.y), mob = mix(0.5 + 0.5 * sin(dot(q0.xyz, vec3(11., 8., 13.)) + ph * 40.), odd.z, ${far ? '0.12' : 'mix(0.5, 0.12, smoothstep(12., 45., D))'}), turned = fall * (0.34 + 0.50 * outer + 0.32 * high) * mix(0.30, 1.55, mob)${far ? '' : ' + step(0.92, odd.z) * 0.14 * outer * min(1., fall * 12.) * (1. - smoothstep(15., 40., D))'};
+            tFall = vec4(mix(S_FALL[kind], S_RUST[kind], clamp(outer * ${far ? '0.5' : 'fract(odd.z * 13.7)'} + 0.4 * fall - 0.2, 0., 1.)), min(1., turned)); }
           ${far ? '' : 'tLie = vec3(sin(hue * 6.2832), cos(hue * 6.2832), mix(0.09, 0.5, smoothstep(12., 56., D))); // kierunek pochylenia liści karty i rozmycie granicy między zielonym a żółtym'}
         }
         tLeaf = vec4(q0.w, hue, S_KIND[kind], card ? 1. : 0.); tFine = step(fract(hue * 57.), max(${far ? '0.6' : 'uLeafIn > 0.5 ? 0.3 : 0.6'}, (D - 20.) / 28.)); // urosłe karty kolejno przechodzą na drobniejszy wzór, więc liść nie rośnie razem z kartą`)
@@ -258,7 +258,7 @@ function makeMaterial(far) {
         ${far ? 'if (leaf) normal = normalize(crown * 0.80 + sky * 0.30 + (lf.b - 0.5) * 1.5 * vec3(tLeaf.y - 0.5, 0.75, 0.5 - tLeaf.y));' : `if (leaf) {
           vec3 ax = cross(crown, vec3(tLie.x, 0.4, tLie.y));
           normal = normalize(crown * 0.80 + sky * 0.30 + ax * (lf.b - 0.5) * 2.5 + cross(crown, ax) * (lf.g - 0.47) * 2.0);
-          belly = smoothstep(0.25, -0.35, dot(normal, eye) * sign(dot(normal, sky) + 0.2)); // spód liścia: bledszy i matowy
+          belly = 1. - smoothstep(-0.35, 0.25, dot(normal, eye) * sign(dot(normal, sky) + 0.2)); // spód liścia: bledszy i matowy
           diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.02, 1.16, 0.80), 0.30 * belly); }`}
         ${far ? '' : 'else' } ${far ? '' : `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), l = (1. - smoothstep(0.01, 0.04, length(sx) + length(sy))) * (1. - smoothstep(0.05, 0.16, length(fwidth(vec2(cos(tUv.x * 6.2832), sin(tUv.x * 6.2832)))))) * smoothstep(0.15, 0.50, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2) * l);
           vec2 ux = dFdx(tUv), uy = dFdy(tUv); ux.x -= floor(ux.x + 0.5); uy.x -= floor(uy.x + 0.5); vec3 tu = (r1 * ux.x + r2 * uy.x) * sign(det), tv = (r1 * ux.y + r2 * uy.y) * sign(det); if (dot(knot, knot) > 1e-5) normal = normalize(normal + 1.1 * l * (knot.x * tu / max(length(tu), 1e-6) + knot.y * tv / max(length(tv), 1e-6))); }`}
@@ -275,7 +275,7 @@ function makeMaterial(far) {
           ${far ? '' : 'float shine = saturate(dot(normal, normalize(L + geometryViewDir))); shine *= shine; shine *= shine; shine *= shine; shine *= shine; reflectedLight.directDiffuse += directLight.color * shine * 0.022 * lf.r * ao * same * (1. - belly); // połysk blaszek'}
           float under = smoothstep(0.05, 0.75, normalize(tPos - cameraPosition).y); // patrząc w górę widać światło nieba przechodzące przez blaszki
           reflectedLight.indirectDiffuse *= 0.80 + 0.34 * dot(normal, sky);
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * (kwSkyLight.rgb * vec3(0.85, 1., 0.42) * (0.06 + under * (0.10 + 0.34 * ao)) * (0.35 + 0.9 * lf.r) + directLight.color * vec3(0.9, 1., 0.35) * 0.045 * (1. - ao)); // światło rozproszone między liśćmi: wnętrze nie jest czarne
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * (kwSkyLight.rgb * vec3(0.85, 1., 0.42) * (0.10 + under * (0.10 + 0.34 * ao)) * (0.35 + 0.9 * lf.r) + directLight.color * vec3(0.9, 1., 0.35) * 0.045 * (1. - ao)); // światło rozproszone między liśćmi: wnętrze nie jest czarne
         }`);
   };
   return m;

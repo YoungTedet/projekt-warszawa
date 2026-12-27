@@ -145,6 +145,7 @@ const treeMaterial = patch(new THREE.MeshLambertMaterial(), 'drzewa', {
   fHead: 'varying vec2 vT;',
   diffuse: `float pw = length(fwidth(vP)), t = fract(vT.y * 7.31); vec3 leaf = mix(vec3(0.090, 0.150, 0.036), vec3(0.190, 0.245, 0.062), t); leaf = mix(leaf, vec3(0.10, 0.145, 0.075), step(0.86, fract(vT.y * 23.7)));
     float n = mix(0.5, nVal3(vP * 0.6), far1(pw * 0.45)), m = mix(0.5, nVal3(vP * 1.9 + 9.), far1(pw * 1.5)), l = mix(0.5, nVal3(vP * 5.3), far1(pw * 4.)); n = smoothstep(0.2, 0.8, n); m = smoothstep(0.25, 0.75, m);
+    leaf = mix(leaf, mix(vec3(0.300, 0.235, 0.050), vec3(0.260, 0.130, 0.040), step(0.95, fract(vT.y * 53.1))), step(0.80, fract(vT.y * 53.1)) * (0.25 + 0.55 * m) * smoothstep(0.1, 0.8, vT.x)); // co piąte drzewo żółknie od góry, jak w trees.js
     diffuseColor.rgb = leaf * (0.34 + 0.66 * smoothstep(0.05, 0.75, vT.x)) * (0.30 + 0.62 * n + 0.50 * m + 0.36 * l); // jasne kiście i ciemne prześwity`,
 });
 
