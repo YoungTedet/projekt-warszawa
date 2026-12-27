@@ -339,12 +339,17 @@ function shopFront(mb, fine, s, names) {
   const uv = nameUv(s.name), wide = atlas.wide[s.name], lit = [0, 0.55, 0.9, 1.15][Math.floor(r(6) * 4)], tw = (h) => Math.min(h * (CW / CH), W * 1.9), put = (m, u, y, h, o, c, code, B, id) => { const w = tw(h), hh = w / (CW / CH); m.text(u - w / 2, u + w / 2, y - hh / 2, y + hh / 2, o, c, uv, code, B, id); };
   const shift = r(7) < 0.6 ? 0 : Math.max(0, W - tw(F * 0.92) * wide / 2 - 0.15) * (r(7) < 0.8 ? -1 : 1);
   if (plate) {
-    // Projekt z atlasu na skrzynce. Dłuższa witryna przedłuża skrzynkę w barwach brzegów projektu; krótsza tablica wisi na murze, czasem z boku.
+    // Projekt z atlasu na skrzynce. Dłuższa witryna: gładki projekt przedłuża się w barwach brzegów, małą różnicę dopełnia rozciągnięcie, a wzorzysty wisi jako osobna tablica na listwie w kolorze stolarki. Krótsza tablica wisi na murze, czasem z boku.
     const E = full ? W + (st === 2 ? T : 0.05) : aw, u0 = full || r(7) < 0.6 ? 0 : (W - aw) * (r(7) < 0.8 ? -1 : 1), o = st === 5 ? 0.20 : st === 2 ? 0.16 : full || r(8) < 0.5 ? 0.12 : 0.05, glow = st === 5 ? 0.55 : 0;
     if (!full) mb.box(-W - T, W + T, H, H + 0.07, 0, O + 0.01, trim);
-    mb.box(u0 - E, u0 + E, Hs, top, 0, o, lakier(P.lewa, 0.02), [glow, 0, 0, 0]); if (E - aw > 0.03) mb.front(u0 - E, u0 - aw + 0.01, Hs, top, o + 0.006, lakier(P.prawa, 0.02), CODE.SOLID, null, [glow, 0, 0, 0]);
-    mb.text(u0 - aw, u0 + aw, Hs, top, o + 0.009, WHITE, P.uv, CODE.SZYLD, [1, 0, st === 2 ? 0.30 : 0.05, 0]);
-    if (st === 2) mb.box(-E - 0.07, E + 0.07, top, top + 0.09, 0, 0.27, frame); else if (st === 5) for (const y of [Hs, top - 0.02]) fine.box(u0 - E - 0.008, u0 + E + 0.008, y - 0.005, y + 0.025, 0, o + 0.014, frame);
+    const luz = E - aw > 0.03, osobno = luz && !P.gladki && E > aw * 1.14, m = osobno ? 0.035 : 0, t = luz && !osobno && !P.gladki ? E : aw * (1 - (2 * m) / F), o1 = osobno ? 0.08 : o, o2 = osobno ? Math.max(o, 0.13) : o;
+    if (osobno) mb.box(-E, E, Hs, top, 0, o1, frame); const gdzie = osobno && E > aw * 2.25 ? [-E / 2, E / 2] : [u0], R = osobno ? t : E; // bardzo szeroki lokal ma dwie tablice
+    for (const u1 of gdzie) {
+      mb.box(u1 - R, u1 + R, Hs + m, top - m, osobno ? o1 : 0, o2, lakier(P.lewa, 0.02), [glow, 0, 0, 0]); if (luz && P.gladki) mb.front(u1 - E, u1 - aw + 0.01, Hs, top, o + 0.006, lakier(P.prawa, 0.02), CODE.SOLID, null, [glow, 0, 0, 0]);
+      mb.text(u1 - t, u1 + t, Hs + m, top - m, o2 + 0.009, WHITE, P.uv, CODE.SZYLD, [1, 0, st === 2 ? 0.30 : 0.05, 0]);
+      if (st === 5) for (const y of [Hs + m, top - m - 0.02]) fine.box(u1 - R - 0.008, u1 + R + 0.008, y - 0.005, y + 0.025, osobno ? o1 : 0, o2 + 0.014, frame);
+    }
+    if (st === 2) mb.box(-E - 0.07, E + 0.07, top, top + 0.09, 0, 0.27, frame);
     if ((st === 2 || (st === 0 && r(20) < 0.4)) && E > 1.2) for (let k = 0, n = Math.max(2, Math.round(E * 1.1)); k < n; k++) lampka(fine, u0 - E + ((k + 0.5) / n) * 2 * E, top);
   } else if (P && st === 1) { // same litery na murze; gdy ich barwa ginie na ścianie, zostaje kształt w kolorze, który się odcina
     const u0 = r(7) < 0.6 ? 0 : Math.max(0, W - aw - 0.1) * (r(7) < 0.8 ? -1 : 1), y = H + 0.17, lw = light(wall), mono = Math.abs(lw - light(fg)) < 0.24, col = !mono ? fg : lw > 0.45 ? (light(P.dodatek) < 0.3 ? P.dodatek : C('#26241f')) : WHITE, t = (m, o, c, b) => m.text(u0 - aw, u0 + aw, y, y + ah, o, c, P.uv, CODE.SZYLD, b);

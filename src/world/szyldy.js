@@ -26,7 +26,7 @@ const uv = (x, y, w, h) => [(x + 0.5) / A.w, 1 - (y + h - 0.5) / A.h, (x + w - 0
 // Projekt lokalu albo null (sieci ze znakiem i nazwy spoza spisu). typ: P płyta, K kaseton, L litery na murze, R portal, M markiza; w i h w metrach.
 export function szyld(name) {
   if (cache.has(name)) return cache.get(name);
-  const s = SZYLDY[name], c = (v) => new THREE.Color(v), out = s ? { typ: s[0], uv: uv(s[1], s[2], s[3], s[4]), w: s[5] / 100, h: s[6] / 100, pelny: s[7] === 1, tarcza: s[8] < 0 ? null : uv(s[8], s[9], A.semafor, A.semafor), okragla: s[10] === 1, lewa: c(s[11]), prawa: c(s[12]), napis: c(s[13]), dodatek: c(s[14]) } : null;
+  const s = SZYLDY[name], c = (v) => new THREE.Color(v), out = s ? { typ: s[0], uv: uv(s[1], s[2], s[3], s[4]), w: s[5] / 100, h: s[6] / 100, pelny: s[7] === 1, tarcza: s[8] < 0 ? null : uv(s[8], s[9], A.semafor, A.semafor), okragla: s[10] === 1, lewa: c(s[11]), prawa: c(s[12]), napis: c(s[13]), dodatek: c(s[14]), gladki: s[15] === 1 } : null;
   cache.set(name, out); return out;
 }
 

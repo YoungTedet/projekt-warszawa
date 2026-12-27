@@ -8,7 +8,8 @@ Każdy zwykły lokal (618 nazw) ma własny projekt: układ, czcionki, barwy, god
 2. `scripts/szyldy/projekt.mjs` – losuje projekt z nazwy i miejsca. Wagi układów, hasła i rysunki dla branż są w `BR`, czcionki w `KROJE`, barwy w `PALETY`, obrazy tła w `OB`. Szyldy w promieniu 26 m nie mogą mieć tego samego układu, palety ani czcionki.
 3. `scripts/szyldy/rysuj.js` – rysuje układy (`UKLADY`) na płótnie, w centymetrach. Tryb `b` to blask po zmroku.
 4. `scripts/szyldy/zrob.mjs` – uruchamia rysowanie w Chromium, układa atlas i pisze `public/img/szyldy-{y,c,m}.webp` oraz `src/data/szyldy.js` (plik generowany).
-5. `src/world/szyldy.js` – wczytywanie i shader, `src/world/shopfront.js` – płyta, kaseton, portal, litery na murze albo markiza.
+5. `scripts/szyldy/brzegi.py` – sprawdza w gotowym atlasie, które projekty mają gładkie brzegi (ostatnia liczba w `src/data/szyldy.js`); `zrob.mjs` uruchamia go sam. Na szerokim lokalu gładki projekt przedłuża się kolorem, a wzorzysty wisi jako osobna tablica na listwie (powyżej 2,25 swojej szerokości: dwie tablice).
+6. `src/world/szyldy.js` – wczytywanie i shader, `src/world/shopfront.js` – płyta, kaseton, portal, litery na murze albo markiza.
 
 ## Jak zrobić szyldy od nowa
 
