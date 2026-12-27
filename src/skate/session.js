@@ -14,6 +14,7 @@ import { SkateCam, trunks } from './camera.js';
 import { Oczy, Krzyzak } from './oczy.js';
 import { labels, TABLE } from './labels.js';
 import { LESSONS, placeSpots } from './spots.js';
+import { zamek } from '../obszar.js';
 import { SHAPES, shapePoints } from './gestures.js';
 import { hasZagroda, toWorld, FRAME } from './zagroda.js';
 import { createSkateHud } from '../ui/skatehud.js';
@@ -36,7 +37,7 @@ export class SkateSession {
     this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.skater.cialo = () => this.rider.cialo(this.skater); this.rider.style = new URLSearchParams(location.search).get('styl') ?? 'uliczny'; this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles)); this.oczy = new Oczy(); this.krzyzak = new Krzyzak(B); this.zOczu = false; /* widok z oczu skatera: teraz, w tej klatce */ this.onKamera = null; /* main.js robi z niego płynny przejazd kamery */
     const miejsca = (this.sound.places ??= new Places(city)); miejsca.plyta = (x, z) => this.plyty?.(x, z); this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[miejsca.at(x, z)] ?? 0); // plyty: drewniane płyty na trawie (rzeczy.js), podstawia main.js
     const plytki = new Plytki(city.tiles); this.skater.studs = (x, z, y) => plytki.at(x, z, y);
-    this.spots = placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
+    this.spots = zamek ? [] : placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* brak dostępu do pamięci */ }
     this.best = saved.best || 0; this.rec = { line: 0, grind: 0, air: 0, man: 0, ...saved.rec }; this.spotBest = saved.spots ?? {}; this.lesson = saved.lesson ?? 0; this.set = { ...SETTINGS, ...saved.set }; if (!LEVELS[this.set.level]) this.set.level = 'normalny'; if (this.set.scheme !== 'proste') this.set.scheme = 'gesty';
     this.skater.done = new Set(saved.done || []);

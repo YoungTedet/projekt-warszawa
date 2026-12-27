@@ -36,6 +36,7 @@ import { Underground } from './underground/index.js';
 import { Woda } from './world/kaluze.js';
 import { Samolot } from './world/samolot.js';
 import { START as CENTRUM } from '../config/places.js';
+import { MIEJSCA, ZAMKOWE } from '../config/mapa.js';
 import { applyZamek, START as PLAC } from './landmarks/zamek.js';
 import { TerenGL } from './world/teren-gl.js';
 import { loadFoto } from './world/grafiki.js';
@@ -158,10 +159,12 @@ const loki = import('./people/miasto.js').then((m) => m.gracz(GRACZ, renderer, {
 stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem(stride)]);
 skate.menu.extend('Ustawienia', () => sound.settings()); // suwaki głośności: src/audio/mixer.js
 let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (captions ? captions.items() : [])); // głosy: docs/glosy.md
-goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
+const PRZYLOT = q.has('cel') ? (zamek ? ZAMKOWE : MIEJSCA).find((m) => m.id === q.get('cel')) : null; // z drugiego kawałka mapy: ?obszar=…&cel=<id z config/mapa.js>
+if (PRZYLOT) goTo(...PRZYLOT.stoi); else goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 sky.set(Math.max(0, TIMES.findIndex((t) => t.id === (q.get('pora') ?? 'golden')))); // bez „pora” w adresie gra zaczyna się o złotej godzinie
+if (zamek) document.getElementById('osm')?.append(' | Wysokości terenu: GUGiK, NMT');
 hud.setTime(sky.current.label);
-hud.help(!q.has('x') && !q.has('deska'));
+hud.help(!q.has('x') && !q.has('deska') && !PRZYLOT); if (PRZYLOT && q.has('jazda')) toggleBoard();
 if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
 
 function resize() { renderer.setPixelRatio(Math.min(graphics.dpr(), 2) * graphics.get('res')); /* okno mogło trafić na inny ekran */ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); graphics.emit(); }
@@ -223,7 +226,7 @@ function frame(now) {
 frame(last);
 if (mover.y < -0.6) world.open(world.decorate(mover.x > -40 ? 'wschod' : 'zachod').then(() => underground.build())); // start pod ziemią: obraz dopiero z posadzką i ścianami
 const stats = { interactive: performance.now(), complete: 0 };
-import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({ root: hud.root, controls, sound, pora: () => sky.current.id, naDesce: () => skate.active, miejsce: () => streets?.at(mover.x, mover.z) || 'Warszawa', mapa: { city, wazne: ZNANE, gra: gdzie, ulica: (x, z) => streets?.at(x, z) || '', przenies, wolne: (x, y, z) => !collision.hits(x, z, y, 0.25, 0.3, 0, 0), noc: () => sky.current.id === 'night', spoty: [...TORY.map((t) => ({ ...t, start: t.skate, text: t.opis })), ...skate.spots], zamknieta: (plynnie) => { glide = plynnie ? { t: 0, time: 0.6, p: camera.position.clone(), q: camera.quaternion.clone() } : null; view(); } } }); const zamknij = telefon.aparat.zamknij.bind(telefon.aparat); telefon.aparat.zamknij = () => { zamknij(); view(); }; if (import.meta.env.DEV) window.__app.telefon = telefon; }).catch((e) => console.warn('Telefon:', e.message));
+import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({ root: hud.root, controls, sound, pora: () => sky.current.id, naDesce: () => skate.active, miejsce: () => streets?.at(mover.x, mover.z) || 'Warszawa', mapa: { city, wazne: ZNANE, gra: gdzie, ulica: (x, z) => streets?.at(x, z) || '', przenies, wolne: (x, y, z) => !collision.hits(x, z, y, 0.25, 0.3, 0, 0), noc: () => sky.current.id === 'night', spoty: zamek ? [] : [...TORY.map((t) => ({ ...t, start: t.skate, text: t.opis })), ...skate.spots], wyjedz: (c, deska) => { const p = new URLSearchParams({ ...(c.obszar === 'zamek' ? { obszar: 'zamek' } : {}), cel: c.id, pora: sky.current.id, ...(deska ? { jazda: 1 } : {}) }); location.assign(`${location.pathname}?${p}`); }, zamknieta: (plynnie) => { glide = plynnie ? { t: 0, time: 0.6, p: camera.position.clone(), q: camera.quaternion.clone() } : null; view(); } } }); const zamknij = telefon.aparat.zamknij.bind(telefon.aparat); telefon.aparat.zamknij = () => { zamknij(); view(); }; if (PRZYLOT) telefon.mapa.przylot(() => settled); if (import.meta.env.DEV) window.__app.telefon = telefon; }).catch((e) => console.warn('Telefon:', e.message));
 renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
 // Właściwy skater wchodzi do gry, gdy tylko karta jest gotowa, obok wczytywania miasta. Postać zastępcza pokazuje się dopiero, gdy nie zdąży w 4 s od pierwszej klatki albo gdy pliku nie ma.
 skate.rider.turn.visible = false; // postaci nie widać, dopóki się nie wczyta

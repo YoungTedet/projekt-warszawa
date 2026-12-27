@@ -1,20 +1,25 @@
 import './mapa.css';
 import { B, nameOf } from '../player/gamepad.js';
-import { MIEJSCA } from '../../config/mapa.js';
+import { MIEJSCA, ZAMKOWE, DO_ZAMKU } from '../../config/mapa.js';
+import { zamek } from '../obszar.js';
 import { KOLORY, POLE_DALI, Rysunek, otoczenie, plotno, podpisy } from './mapa-rysunek.js';
 // Mapy w telefonie. Kamera odjeżdża od gracza do tyłu i w górę, a z wysoka obraz miasta przechodzi w rysunek mapy o tej samej skali i środku.
 // Stany: „odlot” (kamera w górę), „mapa” (rysunek zasłania grę, więc gra się nie rysuje), „przelot” (mapa jedzie do celu), „ladowanie” (kamera w dół).
+// Miejsce z drugiego kawałka mapy (`obszar`) po przelocie wczytuje grę od nowa (`wyjedz`); tam mapa zaczyna od stanu „czeka” i ląduje, gdy miasto jest gotowe.
 // Bez three.js: kamerę dostaje jako obiekt z position, rotation i fov, a przeniesienie gracza robi `przenies` z main.js.
 const TYPY = [['', 'Wszystko'], ['m', 'Budynki'], ['p', 'Place i parki'], ['k', 'Komunikacja'], ['d', 'Na deskę']], ZNAK = { m: 'M-4.5 5V-3L0-6.5 4.5-3V5ZM-1.3 5V1.2H1.3V5', p: 'M0-6.5C3.6-6.5 5-4 4.3-2 6-.5 5 2.5 2 2.5H.8V6H-.8V2.5H-2C-5 2.5-6-.5-4.3-2-5-4-3.6-6.5 0-6.5Z', k: 'M-4-6H4Q5-6 5-5V2.5Q5 3.5 4 3.5L5 6H3.2L2.4 3.5H-2.4L-3.2 6H-5L-4 3.5Q-5 3.5-5 2.5V-5Q-5-6-4-6ZM-3.5-4V-.5H3.5V-4ZM-3 1.2V2.3H-1.5V1.2ZM1.5 1.2V2.3H3V1.2Z', d: 'M-7-2.5Q-5.5-1-4-1H4Q5.5-1 7-2.5L7.6-1.5Q6 .8 4 .8H-4Q-6 .8-7.6-1.5ZM-4 1.6A1.5 1.5 0 1 0-3.9 1.6ZM4 1.6A1.5 1.5 0 1 0 4.1 1.6Z' };
 const BARWA = { m: '#cf7a3a', p: '#4f9a4b', k: '#2f6fd6', d: '#d43f6b' }, ODLOT = 2.5, LADOWANIE = 2.2, SZCZYT = 760, PI = Math.PI, PODPIS = 9;
 const gladko = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, miedzy = (a, b, k) => a + (b - a) * k, kat = (a, b, k) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return a + d * k; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), metry = (d) => (d < 950 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`);
 
+// Oba kawałki mapy na jednej liście: swoje miejsca i trzy z drugiego, przesunięte o prawdziwą odległość.
+const Z = zamek ? -1 : 1, TU = zamek ? ZAMKOWE : MIEJSCA, TAM = (zamek ? MIEJSCA : ZAMKOWE).slice(0, 3).map((m) => ({ ...m, obszar: zamek ? 'centrum' : 'zamek', at: [m.at[0] + Z * DO_ZAMKU[0], m.at[1] + Z * DO_ZAMKU[1]] }));
+
 export class Mapa {
   // gra(): { x, y, z, yaw, deska }; ulica(x, z): nazwa; przenies(cel): stawia gracza i zwraca jego { x, y, z, yaw }; wolne(x, y, z): czy kamera się tam mieści; szum(sek, w górę).
-  constructor(root, { city, wazne, gra, ulica = () => '', przenies, wolne = () => true, noc = () => false, spoty = [], szum = () => {}, zamknieta = () => {}, rodzaj = () => null }) {
-    Object.assign(this, { root, city, gra, ulica, przenies, wolne, noc, szum, zamknieta, rodzaj }); this.on = false; this.stan = null; this.t = 0; this.B = city.bounds; this.trzyma = new Set(); this.typ = ''; this.widok = { x: 0, z: 0, s: 1 }; this.do = { ...this.widok }; this.bok = 0; this.ped = [0, 0]; this.oko = { x: 0, y: 0, z: 0 }; this.pad = false; this.zegar = 0;
-    this.miejsca = [...MIEJSCA.map((m) => ({ ...m, x: m.at[0], z: m.at[1] })), ...spoty.map((q) => ({ id: `d:${q.id}`, name: q.name, typ: 'd', waga: 2, x: q.start[0], z: q.start[1], opis: q.text, spot: q.skate ? null : q, skate: q.skate }))]; this.rys = new Rysunek(city, wazne); this.napisy = podpisy(city); this.praca = null;
+  constructor(root, { city, wazne, gra, ulica = () => '', przenies, wolne = () => true, noc = () => false, spoty = [], szum = () => {}, zamknieta = () => {}, rodzaj = () => null, wyjedz = () => {} }) {
+    Object.assign(this, { root, city, gra, ulica, przenies, wolne, noc, szum, zamknieta, rodzaj, wyjedz }); this.on = false; this.stan = null; this.t = 0; this.B = city.bounds; this.trzyma = new Set(); this.typ = ''; this.widok = { x: 0, z: 0, s: 1 }; this.do = { ...this.widok }; this.bok = 0; this.ped = [0, 0]; this.oko = { x: 0, y: 0, z: 0 }; this.pad = false; this.zegar = 0;
+    this.miejsca = [...[...TU.slice(0, 3), ...TAM, ...TU.slice(3)].map((m) => ({ ...m, x: m.at[0], z: m.at[1] })), ...spoty.map((q) => ({ id: `d:${q.id}`, name: q.name, typ: 'd', waga: 2, x: q.start[0], z: q.start[1], opis: q.text, spot: q.skate ? null : q, skate: q.skate }))]; this.rys = new Rysunek(city, wazne); this.napisy = podpisy(city); this.praca = null;
     const el = (this.el = document.createElement('div')); el.className = 'mapa'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Mapa');
     el.innerHTML = `<canvas class="spod"></canvas><canvas class="wierzch"></canvas><i class="celownik"></i>
       <aside><header><h2>Mapy</h2><button class="zamknij" aria-label="Wróć do gry"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header><p class="pytanie">Dokąd chcesz się przenieść?</p><nav>${TYPY.map(([k, n]) => `<button data-typ="${k}">${n}</button>`).join('')}</nav><ul></ul></aside>
@@ -34,10 +39,10 @@ export class Mapa {
   przygotuj() {
     return (this.praca ??= (async () => {
       const przerwy = async (it) => { let t = performance.now(); for (const _ of it) if (performance.now() - t > 2.5) { await new Promise((r) => setTimeout(r, 8)); t = performance.now(); } }, tu = async (powod) => { if (this.tutaj) return; console.warn('Mapa składa się w głównym wątku:', powod); this.robotnik?.terminate(); this.robotnik = null; this.tutaj = true; if (this.rys.gotowy) await dokoncz(); };
-      const dokoncz = async () => { this.zapas(); try { const o = await otoczenie(); if (o) { await przerwy(o.kroki()); this.dal = o; this.zapas(); } } catch (e) { console.warn('Otoczenie mapy:', e.message); } };
+      const dokoncz = async () => { this.zapas(); try { const o = zamek ? null : await otoczenie(); if (o) { await przerwy(o.kroki()); this.dal = o; this.zapas(); } } catch (e) { console.warn('Otoczenie mapy:', e.message); } };
       try {
         const w = (this.robotnik = new Worker(new URL('./mapa-robotnik.js', import.meta.url), { type: 'module' })); w.onerror = (e) => { tu(e.message || 'błąd wątku'); }; w.onmessage = ({ data: m }) => { if ((m.barwy === 'noc') !== this.barwy) return; if (m.bliski) this.bliski = m.bliski; if (m.daleki) this.daleki = m.daleki; this.ostry = null; };
-        const { bounds: B, tiles } = this.rys.city; w.postMessage({ B: { ...B }, wazne: [...this.rys.wazne], dane: new URL(`${import.meta.env.BASE_URL}data/far.bin`, location.href).href });
+        const { bounds: B, tiles } = this.rys.city; w.postMessage({ B: { ...B }, wazne: [...this.rys.wazne], dane: zamek ? null : new URL(`${import.meta.env.BASE_URL}data/far.bin`, location.href).href });
         await przerwy((function* () { for (const [nr, t] of Object.entries(tiles)) { w.postMessage({ nr, kafel: { areas: t.areas.map((a) => ({ k: a.k, r: a.r })), paths: t.paths.map((p) => ({ w: p.w, p: p.p })), roads: t.roads.map((r) => ({ w: r.w, m: r.m, p: r.p })), rails: t.rails, buildings: t.buildings.map((b) => ({ k: b.k, g: b.g, y0: b.y0, y1: b.y1, r: b.r })), trees: t.trees } }); yield; } })()); this.zapas();
       } catch (e) { await tu(e.message); }
       await przerwy(this.rys.kroki()); if (this.tutaj) await dokoncz();
@@ -66,8 +71,10 @@ export class Mapa {
     const k = this.k, o = this.tor(k, this.stan === 'ladowanie' ? this.cel : this.skad, this.nisko ?? 1.5, this.oko), fov = 55; if (!this.pierwsza) { this.pierwsza = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov }; if (this.stan === 'odlot') this.fov = camera.fov; }
     camera.position.set(o.x, o.y, o.z); camera.rotation.set(-o.el, o.az, 0); const f = this.pierwsza, e = this.stan === 'odlot' ? 1 - gladko(0, 0.24, k) : 0; if (e > 0) { camera.position.lerp(f.p, e); camera.quaternion.slerp(f.q, e); } const v = this.stan === 'odlot' ? miedzy(f.fov, fov, gladko(0, 0.5, k)) : miedzy(this.fov ?? 70, fov, gladko(0.1, 0.6, k)); if (Math.abs(camera.fov - v) > 0.02) { camera.fov = v; camera.updateProjectionMatrix(); } this.skalaKamery = this.H / (2 * o.d * Math.tan((v * PI) / 360));
   }
-  jedz() { const c = this.wybrane ?? this.punkt; if (this.stan !== 'mapa' || !c || c.poza) return; this.stan = 'przelot'; this.t = 0; this.od = { ...this.widok }; this.bylBok = this.bok; this.ped = [0, 0]; this.cel = this.przenies(c); this.pierwsza = null; this.nisko = this.wybierzKat(this.cel); const d = Math.hypot(this.cel.x - this.od.x, this.cel.z - this.od.z); this.czas = 0.7 + Math.min(1, d / 900) * 0.8; this.el.classList.remove('gotowa'); }
-  zamknij() { if (!this.on || this.stan === 'ladowanie' || this.stan === 'przelot') return; const g = this.gra(); if (this.stan === 'odlot') { this.stan = 'ladowanie'; this.t = 1 - this.k; this.cel = g; return; } this.stan = 'przelot'; this.t = 0; this.czas = 0.6; this.od = { ...this.widok }; this.bylBok = this.bok; this.cel = g; this.nisko = this.wybierzKat(g); this.pierwsza = null; this.el.classList.remove('gotowa'); }
+  // Przylot z drugiego kawałka: rysunek mapy zasłania wczytywanie, a kamera zjeżdża, gdy `gotowe()` zwróci true.
+  przylot(gotowe) { if (this.on) return; const g = this.gra(); Object.assign(this, { on: true, stan: 'czeka', t: 0, zegar: 0, k: 1, bok: 0, skad: g, cel: g, gotowe, pierwsza: null, wybrane: null, punkt: null }); this.przygotuj(); this.C ??= KOLORY[this.noc() ? 'noc' : 'dzien']; this.el.hidden = false; this.root.classList.add('mapuje'); this.rozmiar(); this.el.dataset.noc = this.noc() ? '1' : ''; this.el.classList.remove('gotowa'); this.nisko = this.wybierzKat(g); this.filtr(''); }
+  jedz() { const c = this.wybrane ?? this.punkt; if (this.stan !== 'mapa' || !c || c.poza) return; this.stan = 'przelot'; this.t = 0; this.od = { ...this.widok }; this.bylBok = this.bok; this.ped = [0, 0]; this.dalej = c.obszar ? c : null; this.cel = c.obszar ? { x: c.x, y: 0, z: c.z, yaw: 0, deska: this.gra().deska } : this.przenies(c); this.pierwsza = null; this.nisko = this.wybierzKat(this.cel); const d = Math.hypot(this.cel.x - this.od.x, this.cel.z - this.od.z); this.czas = 0.7 + Math.min(1, d / 900) * 0.8; this.el.classList.remove('gotowa'); }
+  zamknij() { if (!this.on || this.stan === 'ladowanie' || this.stan === 'przelot' || this.stan === 'wyjazd') return; const g = this.gra(); if (this.stan === 'czeka') { this.stan = 'ladowanie'; this.t = 0; return; } if (this.stan === 'odlot') { this.stan = 'ladowanie'; this.t = 1 - this.k; this.cel = g; return; } this.stan = 'przelot'; this.t = 0; this.czas = 0.6; this.od = { ...this.widok }; this.bylBok = this.bok; this.cel = g; this.nisko = this.wybierzKat(g); this.pierwsza = null; this.el.classList.remove('gotowa'); }
   koniec() { this.on = false; this.stan = null; this.el.hidden = true; this.root.classList.remove('mapuje'); this.zamknieta(this.nisko !== null); }
   // ---------- klatka ----------
   klatka(dt) {
@@ -78,7 +85,9 @@ export class Mapa {
     } else if (this.stan === 'mapa') this.steruj(dt);
     else if (this.stan === 'przelot') {
       this.t = Math.min(1, this.t + dt / this.czas); const e = gladko(0, 1, this.t); this.bok = this.bylBok * (1 - e); const luk = 1 - 0.35 * Math.sin(PI * e) * Math.min(1, Math.hypot(this.cel.x - this.od.x, this.cel.z - this.od.z) / 700); Object.assign(v, { x: miedzy(this.od.x, this.cel.x, e), z: miedzy(this.od.z, this.cel.z, e), s: Math.exp(miedzy(Math.log(this.od.s), Math.log(SK), e)) * luk });
+      if (this.t >= 1 && this.dalej) { this.stan = 'wyjazd'; this.podp.textContent = 'Lecimy dalej…'; this.wyjedz(this.dalej, this.cel.deska); return this.rysuj(); }
       if (this.t >= 1) { this.stan = 'ladowanie'; this.t = 0; this.grzanie = 3; this.szum(LADOWANIE, false); }
+    } else if (this.stan === 'czeka') { Object.assign(v, { x: this.cel.x, z: this.cel.z, s: SK }); this.el.style.setProperty('--a', 1); if (this.zegar > 60 || (this.zegar > 0.6 && this.bliski && this.gotowe())) { this.stan = 'ladowanie'; this.t = 0; this.grzanie = 3; this.szum(LADOWANIE, false); }
     } else if (this.stan === 'ladowanie') {
       const szybko = this.nisko === null; if (this.grzanie > 0) this.grzanie--; else this.t += dt / (szybko ? 0.45 : LADOWANIE); this.k = Math.max(0, 1 - this.t); const a = szybko ? 1 - gladko(0, 1, this.t) : gladko(0.76, 0.97, this.k); this.el.style.setProperty('--a', a); Object.assign(v, { x: this.cel.x, z: this.cel.z, s: szybko ? miedzy(5, SK, this.k) : this.skalaKamery ?? SK }); if (this.t >= 1) return this.koniec();
     }
