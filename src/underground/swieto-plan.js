@@ -240,5 +240,5 @@ export const swieto = { pieces, solids, lamps };
 // Układy dla MetroSim: po jednym na linię.
 const TYPES = { types: ['varsovia'], share: [1], deep: -9, low: -11 };
 // Do Kabat jedzie się po zachodniej stronie peronu. Przesunięcia: ok. 90 s jazdy od i do stacji Centrum (TRACKS w metro-sim.js).
-export const LINE1 = { name: `${NAME} M1`, frame: M1, tracks: [{ dir: 1, t: -M1P.track, side: 1, to: 'KABATY', shift: 218 }, { dir: -1, t: M1P.track, side: -1, to: 'MŁOCINY', shift: 120 }], stop: 0, flaps: FLAPS.m1, lifts: LIFTS.m1, ...TYPES, types: CENTRUM.types, share: CENTRUM.share };
-export const LINE2 = { name: `${NAME} M2`, frame: M2, tracks: [{ dir: 1, t: -M2P.track, side: 1, to: 'BRÓDNO', shift: 60 }, { dir: -1, t: M2P.track, side: -1, to: 'BEMOWO', shift: 165 }], stop: 0, flaps: FLAPS.m2, lifts: LIFTS.m2, ...TYPES, deep: -16, low: -18 };
+export const LINE1 = { y: Y.m1, area: [-70, 90, 26], name: `${NAME} M1`, frame: M1, tracks: [{ dir: 1, t: -M1P.track, side: 1, to: 'KABATY', shift: 218 }, { dir: -1, t: M1P.track, side: -1, to: 'MŁOCINY', shift: 120 }], stop: 0, flaps: FLAPS.m1, lifts: LIFTS.m1, ...TYPES, types: CENTRUM.types, share: CENTRUM.share };
+export const LINE2 = { y: Y.m2, area: [-100, 70, 26], name: `${NAME} M2`, frame: M2, tracks: [{ dir: 1, t: -M2P.track, side: 1, to: 'BRÓDNO', shift: 60 }, { dir: -1, t: M2P.track, side: -1, to: 'BEMOWO', shift: 165 }], stop: 0, flaps: FLAPS.m2, lifts: LIFTS.m2, ...TYPES, deep: -16, low: -18 };

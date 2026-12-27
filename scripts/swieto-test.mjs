@@ -1,4 +1,5 @@
 // Test stacji Świętokrzyska: bot schodzi i wychodzi każdym z 9 wejść, przechodzi antresolę z końca w koniec, bramki, jeździ windami i próbuje przeniknąć przez ściany.
+import { ROUTES1, ROUTES2 } from '../src/underground/swieto-routes.js';
 import { readFile } from 'node:fs/promises';
 import { CollisionWorld } from '../src/player/collision.js';
 import { applyLandmarks } from '../src/landmarks/registry.js';
@@ -45,6 +46,14 @@ walk('od bramek M2 na peron', [b(-68, 8), b(-67.7, 4.8), b(-62, -2.5), b(-58, -2
 { const q = BANKS.find((v) => v.id === 'łącznik'), e = q.top + q.L, mid = [b(-82, 1), b(-81, -0.6), b(-70, -0.4), b(-57.6, 0)]; for (const [t, dir] of q.lanes) { const up = [a(50, -4.4), a(58, -4.4), a(62.5, -3), a(70, t), a(72, t), a(e - 0.6, t), a(e + 1.5, t), a(88.6, -1.6), ...mid]; walk(`łącznik, ruchome ${t}`, dir < 0 ? up : up.reverse(), dir < 0 ? Y.m1 : Y.m2, dir < 0 ? Y.m2 : Y.m1); }
   walk('galeria do windy', [a(62.5, 0), a(66.6, 3.6), b(-77.2, 24), b(-77.2, 5.5), b(-79.7, 5.5), b(-79.7, 3.4)], Y.m1, Y.m1); walk('galeria z powrotem', [b(-79.7, 3.4), b(-79.7, 5.5), b(-77.2, 5.5), b(-77.2, 24), a(66.6, 3.6), a(62.5, 0)], Y.m1, Y.m1);
   for (const s of [-85, -82, -79.5]) { const L = [b(s, 5.4), b(s, 1.2)]; walk(`łącznik, schody górne (${s})`, L, Y.link, LINKRUNS[0].y0); walk(`łącznik, schody górne w górę (${s})`, L.reverse(), LINKRUNS[0].y0, Y.link); } for (const t of [-2.8, 0, 1.8]) { const L = [b(-79.6, t), b(-74.3, t)]; walk(`łącznik, schody dolne (${t})`, L, LINKRUNS[0].y0, Y.m2); walk(`łącznik, schody dolne w górę (${t})`, L.reverse(), Y.m2, LINKRUNS[0].y0); } }
+// Podróżni: każda trasa z ulicy lub łącznika do najbliższych i najdalszych miejsc czekania oraz od każdych drzwi do wyjścia.
+for (const R of [ROUTES1, ROUTES2]) for (const side of [-1, 1]) {
+  const P = (L) => L.map((p) => R.frame.P(...p)), Q = R.spots[side > 0 ? 1 : 0].map((q, i, L) => (i % 5 === 0 || i === L.length - 1 ? q : null)).filter(Boolean);
+  R.enter(side).forEach((e, i) => { const y = R.B; walk(`${R.name} podróżny ${side}, zejście ${i + 1}`, P(e.p), e.y, y); for (const q of Q) walk(`${R.name} podróżny ${side}, zejście ${i + 1} do ${q.map((v) => v.toFixed(1))}`, P([e.p.at(-1), ...R.last(e, side, q)]), y, y); });
+  for (const o of R.exits) { const p = [[o.s, R.T(side, 5.7)], ...o.p(side)]; walk(`${R.name} podróżny ${side}, wyjście z ${o.s}`, P(p), R.B, 0); }
+  for (const d of R.doors) { const L = R.exit(side, d); walk(`${R.name} podróżny ${side}, drzwi ${d.toFixed(1)}`, P(L.slice(0, 2)), R.B, R.B); }
+  for (const q of Q) { const d = R.doors.reduce((m, v) => (Math.abs(v - q[0]) < Math.abs(m - q[0]) ? v : m)), t = R.T(side, 5.7); walk(`${R.name} podróżny ${side}, wsiadanie z ${q.map((v) => v.toFixed(1))}`, P([q, [q[0], t], [d, t]]), R.B, R.B); }
+}
 // Pociągi: stają na peronie, a drzwi są po stronie peronu.
 for (const [l, p] of [[LINE1, M1P], [LINE2, M2P]]) for (const k of l.tracks) say(Math.sign(-k.t) === k.side && Math.abs(Math.abs(k.t) - 1.34 - p.half - 0.14) < 0.03, `tor do ${k.to} przy krawędzi peronu`);
 for (const l of [LINE1, LINE2]) { const s = new MetroSim(l), seen = [0, 0]; for (let i = 0; i < 200 * 30; i++) { s.update(1 / 30, null); s.trains.forEach((q, j) => { if (q.on && q.v === 0 && q.door > 0.9 && Math.abs(q.s) < 0.1) seen[j]++; }); } say(seen.every((n) => n > 300), `${l.name}: pociągi stają i otwierają drzwi`, seen.join()); }

@@ -102,6 +102,8 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Śmieciarka za rogiem | `smieciarka` | 2 | Śmieciarka |
 | Rozbryzg kałuży pod kołami | `kaluza:kola` | 4 | Pluski Baradari, Pluski rubberduck |
 | Krok w kałuży | `kaluza:krok` | 3 | Kroki w wodzie, Pluski rubberduck |
+| Sygnał i zamykanie drzwi metra, stary skład | `sygnalMetra:seria81` | 1 | Drzwi na Centrum |
+| Sygnał zamykania drzwi metra, nowsze składy | `sygnalMetra` | 1 | Sygnał w wagonie |
 
 ## Autorzy i licencje
 
@@ -119,6 +121,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Citroen, klakson | [Citroën 2CV6 Charleston, horn](https://commons.wikimedia.org/wiki/File:WWS_CITROEN2CV6Charlestonhorn.ogg) | Work With Sounds / Technical Museum of Slovenia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Cofanie | [Back-up beeper](https://commons.wikimedia.org/wiki/File:Back-up_beeper.ogg) | Ke4roh | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Deptak | [Pedestrian place (ID 0526)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Drzwi na Centrum | [metro, ext, Warszawa, 2017, train type 81 (Russian), door close, take off, Centrum](https://freesound.org/s/430986/) | be_a_hero_not_a_patriot | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Dwa motocykle | [2 motorcycle passing (ID 0906)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Dworzec Centralny | [Warsaw, central train station, platform 3, train arival commotion](https://archive.org/details/aporee_16309_18911) | maciej janasik | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Dzwonek Leuphana 1 | [Bicycle-bell-1](https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav) | Soundscape_Leuphana | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -155,6 +158,7 @@ Co zmieniono we wszystkich: wycięcie fragmentu, zamiana na mono, filtr górnopr
 | Rower Dublin | [Kilmainham Lane, Dublin, Evening bicycle ride](https://archive.org/details/aporee_68329_79118) | aleknowak.net (radio aporee) | [PD](https://creativecommons.org/publicdomain/mark/1.0/) |
 | Schody Bruksela | [WWS Escalator](https://commons.wikimedia.org/wiki/File:WWS_Escalator.ogg) | Work With Sounds / La Fonderie | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Skrzyżowanie w Paryżu | [Parisian crossing 2 (ID 3031)](https://bigsoundbank.com) | Joseph SARDIN, BigSoundBank.com | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Sygnał w wagonie | [Warsaw Metro](https://freesound.org/s/617008/) | tomszyk0 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Topole Tempelhof | [Tempelhofer Feld, Berlin, wind in poplar trees](https://archive.org/details/aporee_13863_30109) | udo noll (radio aporee) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | USC bójki | [R23-04 Wood Floor Scuffle, R19-01 Fight Scuffle](https://archive.org/details/Red_Library_Fights) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | USC drewno | [Wooden object falls but does not break](https://archive.org/details/SSE_Library_WOOD) | USC School of Cinematic Arts, Hugh M. Hefner Moving Image Archive (zbiór Sunset Editorial) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
