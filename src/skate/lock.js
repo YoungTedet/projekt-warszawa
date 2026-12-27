@@ -3,6 +3,8 @@
 //  lift – ile brakującej wysokości dołoży do wybicia, steep – najostrzejszy najazd, pull – największe przyspieszenie boczne (m/s²).
 export const CONTACT = { side: 0.26, above: 0.02, below: -0.1, first: 0.35, last: 0.2 }; // dotknięcie: najwyżej tyle m w bok i nad krawędzią; zapas przed początkiem i końcem krawędzi
 
+export const HIGH = { lift: 0.3, weak: 1.6 }; // murek do pasa (edges.js: `high`): tyle brakującej wysokości gra dołoży do dobrego ollie; weak: dodatek dla poziomu ze słabszym wybiciem
+
 // Parabola lotu: czas do opadnięcia na wysokość Y albo null, gdy szczyt wypada niżej.
 export const fallTime = (y, vy, Y, g) => { const d = vy * vy - 2 * g * (Y - y); return d < 0 ? null : (vy + Math.sqrt(d)) / g; };
 
@@ -17,7 +19,7 @@ export function findLock(s, edges, H, { gravity: g, fresh = false, wide = 0, ski
     const k = ((e.y2 ?? e.y) - e.y) / L, ku = k * along * s.v, Y = e.y + k * t0; if (Y - s.y > 2) continue; // pochyła krawędź: liczymy lot względem niej
     let vy = s.vy - ku, low = false, T = fallTime(s.y, vy, Y, g);
     if (T === null || s.y + (vy * vy) / (2 * g) < Y + 0.05) { // za niskie wybicie: poziom decyduje, ile gra dołoży
-      const need = Math.sqrt(Math.max(0, 2 * g * (Y + 0.05 - s.y))), miss = Y + 0.05 - s.y - (vy * vy) / (2 * g); low = !(fresh && vy > 0 && miss <= H.lift); vy = need; T = fallTime(s.y, vy, Y, g); if (T === null || s.vy <= 0) continue;
+      const need = Math.sqrt(Math.max(0, 2 * g * (Y + 0.05 - s.y))), miss = Y + 0.05 - s.y - (vy * vy) / (2 * g); low = !(fresh && vy > 0 && miss <= H.lift + (e.high ? HIGH.lift + (1 - H.pop) * HIGH.weak : 0)); vy = need; T = fallTime(s.y, vy, Y, g); if (T === null || s.vy <= 0) continue;
     }
     if (T < 0 || T > 1.3) continue;
     const end = lat + vl * T, at = t0 + along * s.v * T; if (at < -CONTACT.first || at > L + (Math.abs(along) > 0.9 ? -0.1 : 0.1)) continue;

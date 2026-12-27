@@ -435,7 +435,7 @@ export class Skater {
   }
   // Rodzaj wynika z ustawienia deski względem krawędzi: do 45° wzdłuż, powyżej w poprzek. Resztę kąta postać domyka już w ślizgu.
   startGrind(best) {
-    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI)), kind = acute < (this.lateF || this.lateB ? TUNE.aim : 45 * DEG) ? '5050' : 'slide';
+    const edgeYaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), rel = wrap(this.yaw - edgeYaw), acute = Math.abs(nearest(rel, PI)), kind = best.e.wall || acute < (this.lateF || this.lateB ? TUNE.aim : 45 * DEG) ? '5050' : 'slide';
     // Strona: czy przeszkoda była po stronie klatki piersiowej przy najeździe.
     const [ox, oz] = this.from, cx = best.e.ax + best.ux * best.t - ox, cz = best.e.az + best.uz * best.t - oz, right = Math.sign(cx * Math.cos(edgeYaw) - cz * Math.sin(edgeYaw)) || 1;
     const front = right > 0 !== this.switched, half = kind === '5050' ? Math.round(rel / PI) : 0, air = this.airTrick(half); if (half || this.flips.length) this.record(air, this.quality);
@@ -470,7 +470,7 @@ export class Skater {
     const g = this.grind; g.wait -= dt; let end = g.end, turn = 0;
     if (inp.gest) { const w = inp.fresh === false ? null : inp.soft ?? (inp.want === 'nose' || (g.kind === 'slide' && inp.wantT > 0.5) ? inp.want : null); if (w) end = w === 'nose' ? 'nose' : 'tail'; this.turnT = inp.turn ? this.turnT + dt : 0; if (this.turnT > TUNE.turnHold && !g.turned90) { turn = inp.turn; g.turned90 = true; } if (!inp.turn) g.turned90 = false; }
     else { const now = (inp.fwd ? 1 : 0) + (inp.back ? 2 : 0), hit = now & ~this.grindKey; this.grindKey = now; if (hit & 1) end = end === 'nose' ? null : 'nose'; else if (hit & 2) end = end === 'tail' ? null : 'tail'; if (inp.grind && g.time > 0.25) turn = this.bal > 0 ? -1 : 1; }
-    if (g.wait > 0) return; if (turn) { this.charging = false; if (g.kind === '5050') { g.kind = 'slide'; g.bodyTo = (-turn * PI) / 2; } else { g.kind = '5050'; g.bodyTo = 0; } this.setGrind(null); } else if (end !== g.end) this.setGrind(end);
+    if (g.wait > 0) return; if (g.e.wall) turn = 0; /* przy ścianie deska nie mieści się w poprzek */ if (turn) { this.charging = false; if (g.kind === '5050') { g.kind = 'slide'; g.bodyTo = (-turn * PI) / 2; } else { g.kind = '5050'; g.bodyTo = 0; } this.setGrind(null); } else if (end !== g.end) this.setGrind(end);
   }
   stepGrind(inp, dt) {
     const g = this.grind, px = this.x, pz = this.z, lean = Math.abs(inp.side) > 0.3 ? Math.sign(inp.side) : 0; g.heldT = lean && lean === g.held ? g.heldT + dt : 0; g.held = lean; this.steerGrind(inp, dt); // heldT: jak długo gracz trzyma ten sam kierunek

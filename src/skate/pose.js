@@ -62,19 +62,26 @@ const STANCE = {
   tailslide: [0.84, 0.21, 0.24, 0.34, 0.07, 0.13, [0.24, 0.3, -0.52], [-0.04, 0.06, 0.56], -0.21, 0.31], // ciężar nad ogonem, przednia noga prawie prosta
 }; STANCE.boardslide = STANCE.board;
 const hump = (t, p) => (t <= 0 ? 0 : (t / p) * Math.exp(1 - t / p)); // szybko w górę, wolniej w dół, szczyt 1 w chwili p
+// Ślizg po poręczy przy ścianie (rails.js: `wall`): +1 = ściana przed klatką piersiową, −1 = za plecami. Tułów prosto, ręce przy ciele, biodra odsunięte od muru.
+function narrow(P, wall) {
+  const k = wall > 0 ? 0.2 : 0.7; for (const b of ['pelvis', 'spine', 'chest']) P[b][1] = wall > 0 ? P[b][1] * k - 0.05 : Math.max(0.04, P[b][1]);
+  if (wall > 0) { P.hipX = Math.min(P.hipX, -0.02) - 0.1; P.hF[0] = Math.min(P.hF[0], 0) - 0.08; P.hB[0] = Math.min(P.hB[0], -0.04) - 0.08; } else { P.hipX = Math.max(P.hipX, 0.02) + 0.06; P.hF[0] = Math.max(P.hF[0], 0.12); P.hB[0] = Math.max(P.hB[0], 0.12); }
+  P.sway *= 0.4; return P;
+}
 // id: rodzaj z GRINDS, time: s od wejścia, vin: prędkość opadania przy wejściu, left: s do końca krawędzi, balV: tempo zmiany balansu
-export function grindPose(T, { id = '5050', bal = 0, balV = 0, time = 1, vin = 0, v = 4, left = 9, rail = false, kerb = false, dist = 0 }) {
+export function grindPose(T, { id = '5050', bal = 0, balV = 0, time = 1, vin = 0, v = 4, left = 9, rail = false, kerb = false, dist = 0, wall = 0 }) {
   const [c0, hz, py, cy, lean, roll, F, K, fz, kz] = STANCE[id] ?? STANCE['5050'], slide = /slide/.test(id), k = (0.85 + 0.3 * Math.abs(clamp(v / 4, 0, 2) - 1)) * (rail ? 1.15 : 1), on = ease(clamp((time - 0.12) / 0.3));
   // Długi ślizg: ciężar bez przerwy wędruje między krawędziami i między nosem a ogonem, a ciało z czasem się podnosi i otwiera w stronę jazdy. Sam szum miał przestoje, w których postać zastygała.
   const s1 = Math.sin(T * 4.3 + 0.9 * Math.sin(T * 1.7)), s2 = Math.sin(T * 3.1 + 1.2 + 0.8 * Math.sin(T * 2.3)), s3 = Math.cos(T * 4.3 + 0.9 * Math.sin(T * 1.7) - 0.5), long = ease(clamp((time - 0.7) / 1.4)) * (1 - ease(clamp((0.9 - left) / 0.6)));
   const n = (0.75 * noise(T * 3.1, 2) + 0.85 * s1) * on * k, m = (0.75 * noise(T * 3.3, 6) + 0.85 * s2) * on * k, q = (0.8 * noise(T * 4.6, 9) + 0.6 * s3) * on * k, b = clamp(bal + 0.22 * balV, -1.2, 1.2) + 0.3 * n, a = Math.min(1, Math.abs(bal)); // wolny ślizg chwieje się bardziej niż średni, a szybki trzęsie; b: dokąd ucieka środek ciężkości
   const hit = hump(time, 0.1) * clamp(vin / 4.2), rise = hump(time - 0.2, 0.14) * clamp(vin / 4.2), pre = ease(clamp((0.5 - left) / 0.22)), go = ease(clamp((0.16 - left) / 0.16)); // wejście, odbicie w górę, przygotowanie do zeskoku i wyprost
   const grain = clamp(v / 4) * (0.006 * Math.sin(dist * 7.3) + 0.004 * Math.sin(dist * 17.1)); // kolana wybierają nierówności krawędzi
-  return { c: c0 + (kerb ? -0.06 : 0) + 0.13 * m + 0.045 * q + 0.14 * Math.max(0, q * n) - 0.1 * a + 0.4 * hit - 0.1 * rise + (0.14 * pre - 0.42 * go) - 0.07 * long + grain * 6, hipX: -0.13 * b + 0.025 * q, hipZ: 0.01 + hz + 0.06 * n - 0.02 * q,
+  const P = { c: c0 + (kerb ? -0.06 : 0) + 0.13 * m + 0.045 * q + 0.14 * Math.max(0, q * n) - 0.1 * a + 0.4 * hit - 0.1 * rise + (0.14 * pre - 0.42 * go) - 0.07 * long + grain * 6, hipX: -0.13 * b + 0.025 * q, hipZ: 0.01 + hz + 0.06 * n - 0.02 * q,
     pelvis: [py + 0.12 * m, lean + 0.1 * b + 0.16 * hit, 0.05 * m + roll * 0.4], spine: [0.1 + 0.05 * q, lean + 0.22 * b + 0.16 * hit, -0.05 * n + roll * 0.5], chest: [cy + 0.1 * long - 0.16 * m, 0.06 + 0.2 * b - 0.1 * pre, 0.12 * q - 0.1 * n + roll * 0.5], look: [1.18 + 0.06 * m, 0.34 - 0.1 * pre + 0.2 * hit, 0],
     hF: [F[0] + 0.24 * b + 0.04 * q, F[1] + 0.36 * b + 0.09 * m - 0.24 * hit + 0.12 * rise + 0.12 * go, F[2] + 0.06 * n], hB: [K[0] - 0.16 * b, K[1] - 0.38 * b + 0.08 * q - 0.2 * hit + 0.16 * rise + 0.1 * go, K[2] + 0.06 * m], yawF: (slide ? 0.26 : 0.36) + 0.06 * n, yawK: 0.06 - 0.08 * m, fz, kz,
     upF: 0.004 * Math.max(0, n), upK: 0.005 * Math.max(0, m), rollF: 0.05 * n, rollK: 0.05 * q, // kostki: nacisk przechodzi z palców na pięty
     rock: (slide ? (rail ? 0.05 : 0.02) * m : 0.022 * m) , tip: 0.03 * n + 0.05 * b, swing: slide ? 0.07 * q + 0.05 * n : 0.025 * q, sway: 0.05 * n }; // deska: kołysanie nos–ogon, na boki, w poziomie; całe ciało na boki
+  return wall ? narrow(P, wall) : P;
 }
 
 // Manual: noga nad kółkami prawie prosta, druga mocno ugięta, tułów w pionie, a równowagę trzymają biodra, kolano i ręce.

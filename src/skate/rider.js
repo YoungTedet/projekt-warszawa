@@ -127,8 +127,9 @@ export class Rider {
     // osie osiadają na krawędzi w kilka klatek
     const rough = grind ? (s.grind.rail ? 0.0007 : s.grind.e.kerb ? 0.0022 : 0.0014) * clamp(s.v / 5) : 0, buzz = rough * Math.sin(T * 173), sink = this.sink + buzz; // drgania od tarcia o krawędź
     b.position.set(0, DECK - 0.035 + sink - drop + lift, 0); b.rotation.order = 'YXZ';
-    const br = roll + (airborne ? 0 : s.lean * -0.21 * clamp(s.v / 2)) - (grind ? s.bal * 0.1 : 0) + rough * 6 * Math.sin(T * 149);
-    this.dist = (this.dist ?? 0) + s.v * dt; this.G = grind ? grindPose(T, { id: s.grind.id, bal: s.bal * sg, balV: s.balV * sg, time: s.grind.time, vin: s.grind.vin, v: s.v, left: s.slideLeft(), rail: s.grind.rail, kerb: s.grind.e.kerb, dist: this.dist }) : null; this.M = man ? manualPose(T, man.bal, man.balV, man.nose ? -1 : 1, man.t, s.v) : null;
+    const wall = grind ? (s.grind.e.wall ?? 0) * s.grind.sgn : 0, bal = !wall ? s.bal : wall > 0 ? Math.min(s.bal, 0) : Math.max(s.bal, 0); // przy ścianie ciało ucieka tylko w wolną stronę
+    const br = roll + (airborne ? 0 : s.lean * -0.21 * clamp(s.v / 2)) - (grind ? bal * 0.1 : 0) + rough * 6 * Math.sin(T * 149);
+    this.dist = (this.dist ?? 0) + s.v * dt; this.G = grind ? grindPose(T, { id: s.grind.id, bal: bal * sg, balV: wall ? 0 : s.balV * sg, time: s.grind.time, vin: s.grind.vin, v: s.v, left: s.slideLeft(), rail: s.grind.rail, kerb: s.grind.e.kerb, dist: this.dist, wall: wall * sg }) : null; this.M = man ? manualPose(T, man.bal, man.balV, man.nose ? -1 : 1, man.t, s.v) : null;
     const swell = clamp(((s.pitch - (this.pitchWas ?? s.pitch)) / Math.max(dt, 1e-3)) * s.v, -16, 22); this.pitchWas = s.pitch; this.load = (this.load ?? 0) + ((s.state === 'roll' && !(this.onKerb > 0) ? swell : 0) - (this.load ?? 0)) * Math.min(1, dt * 14); // łuk rampy: siła odśrodkowa wciska w deskę, załamanie nachylenia odciąża
     const ledge = slideGrind && !s.grind.rail && !s.grind.across ? 0.13 * s.grind.over * Math.min(1, s.grind.time * 10) : 0; // na murku kółka od strony przeszkody stoją na jej wierzchu, więc deska się przechyla
     const live0 = grind ? Math.min(1, s.grind.time * 4) : man ? Math.min(1, man.t * 4) : 0, GB = this.G ?? this.M; b.rotation.set(pop * sg + ledge + (GB ? GB.rock * live0 * sg : 0), facing + yaw + (GB?.swing ? GB.swing * live0 * sg : 0), br + (GB ? GB.tip * live0 * sg : 0)); // w ślizgu deska kołysze się na krawędzi, a kostki idą za nią
@@ -229,7 +230,7 @@ export class Rider {
     // Tułów zostaje bliżej pionu, gdy deska się pochyla (manual, rampa).
     const lay = s.pitch, stand = lay * (lay < 0 ? 0.8 : 0.66) * (1 - 0.6 * this.grip), lx = stand * Math.sin(facing), lz = -stand * Math.cos(facing) * sg; // lx, lz: dokąd wraca ciało (ku palcom, ku ogonowi); zależy od obrotu ciała względem rampy
     const over = -(this.root.rotation.x - lay) * 0.85 + lz, up = (p) => { const y = p[1] - TOP; return [p[0] + y * Math.sin(lx), TOP + y * Math.cos(over) * Math.cos(lx), p[2] + y * Math.sin(over)]; };
-    this.tilt.rotation.order = 'YXZ'; this.tilt.rotation.set(0, 0, -(airborne ? 0 : s.lean * clamp(s.v / 5) * 0.32) - (grind ? s.bal * 0.36 + this.G.sway * sg : 0)); this.tilt.position.set(0, 0, 0);
+    this.tilt.rotation.order = 'YXZ'; this.tilt.rotation.set(0, 0, -(airborne ? 0 : s.lean * clamp(s.v / 5) * 0.32) - (grind ? bal * 0.36 + this.G.sway * sg : 0)); this.tilt.position.set(0, 0, 0);
     this.turn.rotation.y = facing + turnOff;
 
     if (roll0) this.high = (this.tran ?? 0) > 0.3; if (grabbed || Math.abs(s.spin || 0) > 0.5) this.high = false; if (airborne && this.high && !grabbed) { const w = ease(clamp(air.f / 0.35)) * (1 - ease(clamp((air.f - 0.6) / 0.4))); hF[2] -= 0.14 * w; hF[1] += 0.08 * w; hB[2] += 0.2 * w; hB[1] += 0.14 * w; } // lot z rampy: ręce rozkładają się dla równowagi i wracają przed lądowaniem

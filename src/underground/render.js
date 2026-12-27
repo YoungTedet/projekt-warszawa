@@ -1,4 +1,5 @@
 // Wygląd przejścia pod Rondem Dmowskiego i przejścia przy muzeum. Układ: przejscie.js, ściany: levels.js, druk: druk.js, wzory kamienia: metro-mesh.js.
+import { PORECZ } from '../data/props.js';
 import * as THREE from 'three';
 import earcut from 'earcut';
 import { Mesh3, K, stationMaterial } from './metro-mesh.js';
@@ -156,7 +157,7 @@ function build() {
     for (let i = 0; i < n; i++) { const y = p.y + i * up, t = i * go, edge = p.look === 'srod' && !p.sky && (i === 0 || i === n - 1) ? 0xd98a1f : C.nose; m.quad([P(t, -h, y), P(t, h, y), P(t, h, y + up), P(t, -h, y + up)], [-d[0], 0, -d[1]], 0x77736b, uv(t), K.granite); m.quad([P(t, -h, y + up), P(t, h, y + up), P(t + 0.05, h, y + up), P(t + 0.05, -h, y + up)], [0, 1, 0], edge, S0); m.quad([P(t + 0.05, -h, y + up), P(t + 0.05, h, y + up), P(t + go, h, y + up), P(t + go, -h, y + up)], [0, 1, 0], C.stair, uv(t), K.granite); }
     if (p.gutter) { const o = h - 0.42, col = p.id.includes('novotel') ? 0xe5b317 : C.steel, a = up / Math.hypot(up, go), f = go / Math.hypot(up, go), N = [-d[0] * a, f, -d[1] * a], q = (t, e, k2) => P(t, e, p.y + (t / L) * (y1 - p.y) + up + k2); // rynna do rowerów i wózków
       m.quad([q(-0.35, o - 0.13, -0.17), q(-0.35, o + 0.13, -0.17), q(L - go, o + 0.13, 0.02), q(L - go, o - 0.13, 0.02)], N, col, uv(0), K.steel); for (const e of [-0.13, 0.13]) m.bar(q(-0.35, o + e, -0.15), q(L - go, o + e, 0.045), 0.025, col, K.steel, 4); }
-    for (const o of p.w > 5.8 ? [-h + 0.09, 0, h - 0.09] : [-h + 0.09, h - 0.09]) { m.bar(P(-0.25, o, p.y + 0.92), P(0, o, p.y + 0.92), 0.024, C.steel); m.bar(P(0, o, p.y + 0.92), P(L, o, y1 + 0.92), 0.024, C.steel); for (let k = 0; k <= 4; k++) { const t = (L * k) / 4, y = p.y + ((y1 - p.y) * k) / 4; if (o) m.bar(P(t, o, y + 0.9), P(t, o + Math.sign(o) * 0.09, y + 0.84), 0.013, C.steel, K.steel, 4); else m.bar(P(t, 0, y), P(t, 0, y + 0.92), 0.024, C.steel); } }
+    for (const o of p.w > 5.8 ? [-h + PORECZ, 0, h - PORECZ] : [-h + PORECZ, h - PORECZ]) { m.bar(P(-0.25, o, p.y + 0.92), P(0, o, p.y + 0.92), 0.024, C.steel); m.bar(P(0, o, p.y + 0.92), P(L, o, y1 + 0.92), 0.024, C.steel); for (let k = 0; k <= 4; k++) { const t = (L * k) / 4, y = p.y + ((y1 - p.y) * k) / 4; if (o) m.bar(P(t, o, y + 0.9), P(t, o + Math.sign(o) * PORECZ, y + 0.84), 0.013, C.steel, K.steel, 4); else m.bar(P(t, 0, y), P(t, 0, y + 0.92), 0.024, C.steel); } }
   }
 
   // ---------- Dworzec Śródmieście: tory i perony boczne po obu stronach peronu 2 ----------
