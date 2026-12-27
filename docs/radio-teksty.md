@@ -201,3 +201,9 @@ Trudno dziś w to uwierzyć, ale na Dworzec Centralny przychodziło się kiedyś
 [classic-47] wiadomość: Godzina W
 
 Raz w roku, pierwszego sierpnia o siedemnastej, w Warszawie wyją syreny i miasto się zatrzymuje. Stają tramwaje. Kierowcy wysiadają z samochodów. Ludzie stoją na środku ronda Dmowskiego, tam, gdzie zwykle nikt nie stoi nawet przez sekundę. To minuta dla tych, którzy o tej godzinie w tysiąc dziewięćset czterdziestym czwartym roku poszli do powstania. Nikt nie wydaje poleceń i nikt nie musi niczego tłumaczyć. Po minucie ktoś rusza pierwszy i miasto wraca do swoich spraw. Tylko trochę ciszej.
+
+## OldOnce, głos Mikail, dopisane 01:46
+
+[oldonce-48] zapowiedź: Chada, „Szukajcie, aż znajdziecie”
+
+Ta piosenka ma historię jak z filmu, tylko że nikt jej nie wymyślił. Chada wychodzi z zakładu karnego na przepustkę i nie wraca. Policja wystawia list gończy, jego twarz pokazują gazety i telewizja. A on w tym czasie wydaje dwie płyty. Dwie. I na początku dwa tysiące piętnastego wrzuca klip pod tytułem „Szukajcie, aż znajdziecie”. No to szukali. Znaleźli po niecałym miesiącu, po pościgu pod Żywcem. Swoje odsiedział, wyszedł, a w marcu osiemnastego już go z nami nie było. Miał trzydzieści dziewięć lat. Nie róbcie z tego bajki, bo to nie jest bajka. Ale numer został. Chada.
