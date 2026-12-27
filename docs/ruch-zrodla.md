@@ -106,3 +106,7 @@ Pary nagrane razem mają pole `para`: [id drugiej osoby, do przodu, w prawo, obr
 - Silnik `src/people/ragdoll.js` napisany według opublikowanej metody XPBD dla brył sztywnych: Müller i in., „Detailed Rigid Body Simulation with Extended Position Based Dynamics” (2020). Sprawdzone gotowe silniki: Rapier (Apache 2.0) i cannon-es (MIT). Oba potrzebują drugiej kopii bryły miasta, a nasze ciało pyta wprost `CollisionWorld`, więc nie dodajemy zależności.
 - Wstawanie z ziemi (`public/ruchy/wstawanie.bin`, fabryka `scripts/wstawanie.mjs`) pochodzi z bazy CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, użycie dowolne): 140_09, 140_08, 113_08, 139_16, 140_01, 139_18, 114_02.
 - Gesty złości `mowaReceZly` i `mowaPalecZly` w `clips.js` są nasze.
+
+## Odskoki przed deską (`public/ruchy/odskok.bin`)
+
+CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, wolno używać i zmieniać, także w grach): 83_01, 83_04, 83_05, 83_07, 83_13, 83_19, 83_23, 83_33, 83_66 (kroki w bok), 76_03, 76_06, 76_11 (cofanie i uskok), 127_05 (hamowanie z biegu), 120_15, 120_16 (zaskoczenie), 22_12 (potknięcie), 139_27 (spojrzenie przez ramię), 91_32 (przestraszony chód). Pliki BVH z repozytorium Shriinivas/cmubvh. Odświeżenie: `node scripts/ruch.mjs odskok`; opis pól jest na początku `src/people/odskok-spis.js`.
