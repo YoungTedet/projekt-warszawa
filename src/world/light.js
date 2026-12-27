@@ -86,6 +86,14 @@ export const toneBack = (contrast) => {
 };
 
 // ---------- słońce, niebo, odbicia, latarnie ----------
+// PRÓBA, domyślnie wyłączona (?cien=jasny): o złotej godzinie cień dostaje też światło rozproszone przez rozświetlone powietrze, korony i ściany. Bez niego
+// zostaje samo niebo, więc pnie i trawa pod drzewami są granatowe albo prawie czarne. Barwa jest w połowie drogi do szarości, bo cień ma zostać chłodniejszy
+// od słońca. W dzień to kilka procent, nocą zero. kwFillK.x = siła 0–1. Bez parametru w adresie tekst shaderów się nie zmienia.
+const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cien') === 'jasny';
+if (FILL) for (const s of Object.values(THREE.ShaderLib)) if (s.uniforms?.fogColor) s.uniforms.kwFillK = (light.kwFillK ??= { value: v4(1, 0, 0, 0) });
+const FILL_GLSL = FILL ? `
+uniform vec4 kwFillK;
+vec3 kwFill(float o){ float low = pow(1. - clamp(kwSunDir.y, 0., 1.), 2.) * (1. - kwSunDir.w); return kwFillK.x * mix(vec3(dot(kwGround.rgb, vec3(0.333))), kwGround.rgb, 0.6) * low * (0.525 + 0.975 * o); }` : '', fill = FILL ? ' + kwFill(o)' : '';
 C.lights_pars_begin += `
 uniform sampler2D kwOpen, kwBounce, kwLamp; float kwShare = 1.; // udział światła bezpośredniego w jasności piksela; trafia do alfy, bo zacienienie zakamarków (post.js) dotyczy tylko reszty
 float kwUnder = 0.; // ile punktu jest pod dachem (0…1), z kwOpenness
@@ -106,6 +114,7 @@ float kwOpenness(vec3 p, vec3 n){
   ${NEW_LOOK ? `if (kwUnder > 0.) { float side = 0.40, low = 1. - smoothstep(6., 11., s.w - p.y); if (low > 0.) side = mix(0.40, 0.17 + 0.85 * kwAside(uv, p.y), low); o = max(o, side * mix(1., 0.33, smoothstep(0.3, 0.9, -n.y))); }` : 'o = max(o, 0.12 * kwUnder);'} // pod dachem (podcień, wiata) światło wpada z boku, czego mapa z góry nie widzi
   return mix(1., o / (1. - 0.55 * (1. - o)) * 0.94 + 0.06, e); // światło odbija się między ścianami kilka razy, więc wąska ulica nie jest czarna
 }
+${FILL_GLSL}
 // Światło pośrednie: niebo widoczne z punktu oraz ziemia i ściany oświetlone słońcem.
 vec3 kwAmbient(vec3 p, vec3 n){
   float o = kwSky = kwOpenness(p, n), up = 0.5 + 0.5 * n.y;
@@ -117,14 +126,14 @@ vec3 kwAmbient(vec3 p, vec3 n){
   ${NEW_LOOK ? 'if (kwUnder > 0.) sky = mix(sky, dot(sky, vec3(0.33)) * (0.45 + 0.55 * kwGround.rgb / max(dot(kwGround.rgb, vec3(0.33)), 1e-3)), 0.75);' : ''} // pod daszek zagląda horyzont i słoneczny chodnik, a nie błękit z góry, więc cień jest tam cieplejszy
   sky *= 1. + ${NEW_LOOK ? '0.18' : '0.6'} * smoothstep(0.35, 0.8, o) * max(n.y, 0.) * smoothstep(0.4, 0.7, kwSunDir.y) * (1. - kwSunDir.w); // przy wysokim słońcu otwarty plac w cieniu dostaje więcej nieba, zakamarki zostają ciemne
   float side = max(0., b.w * 0.5 + dot(n.xz, b.yz)) * kwGround.w * (1. - 0.5 * smoothstep(20., 60., p.y));
-  return sky + ground + kwGround.rgb * vec3(1.45, 1.36, 1.20) * side;
+  return sky + ground + kwGround.rgb * vec3(1.45, 1.36, 1.20) * side${fill};
 }
 // To samo dla liści, taniej: kierunek liścia prawie się nie liczy, więc wystarczą dwa odczyty map. Liczyć w pikselach: drzewa mają 10 mln wierzchołków.
 vec3 kwFoliage(vec3 p){
   vec2 uv = (p.xz - kwBox.xy) * kwBox.zw; float o = kwSky = kwOpenness(p, vec3(0.)); vec4 b = mix(vec4(1., 0., 0., 0.), textureLod(kwBounce, uv, 0.), kwEdge(uv));
   float low = pow(1. - clamp(kwSunDir.y, 0., 1.), 2.) * (1. - kwSunDir.w); // niskie słońce rozprasza się w koronach i ociepla też ich cień
   o *= 1. - ${NEW_LOOK ? '0.62' : '0.42'} * (1. - kwSunDir.w) * (1. - smoothstep(2.5, 11., p.y)); // spód korony widzi już tylko liście nad sobą
-  return kwSkyLight.rgb * (1.5 - 0.5 * kwSunDir.w) * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.32 * o * o;
+  return kwSkyLight.rgb * (1.5 - 0.5 * kwSunDir.w) * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.32 * o * o${fill};
 }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
