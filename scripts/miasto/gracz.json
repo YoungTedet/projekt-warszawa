@@ -1,0 +1,108 @@
+{
+ "id": "S01",
+ "name": "Gracz",
+ "body": {
+  "base": "m",
+  "frame": "base",
+  "seed": 622692006,
+  "build": -0.05,
+  "waist": -0.2,
+  "hips": 0,
+  "shoulders": 0.12,
+  "legs": 0.01,
+  "thighs": 0.23,
+  "calves": 0.21,
+  "arms": 0.01,
+  "chest": 0.05,
+  "belly": -0.5,
+  "feet": 0.09,
+  "fitness": 0.12,
+  "bust": 0.08,
+  "bustHeight": 0.02,
+  "glutes": 0.27,
+  "gluteHeight": 0.07,
+  "bodyFat": -0.3,
+  "upperMuscle": 0.07,
+  "legMuscle": 0.22,
+  "definition": 0,
+  "height": 181,
+  "width": -0.3,
+  "jaw": 0,
+  "chin": 0.25,
+  "cheeks": -0.4,
+  "eyes": 0.03,
+  "spacing": 0.11,
+  "tilt": 0.09,
+  "brows": -0.3,
+  "browArch": 0.02,
+  "nose": 0.2,
+  "noseWidth": -0.1,
+  "noseTip": 0.07,
+  "mouth": 0.1,
+  "lips": 0,
+  "corners": -0.2,
+  "length": 0.35,
+  "bridge": 0.3,
+  "browWeight": 0.35,
+  "chinDepth": 0.21,
+  "age": 0.03,
+  "face": "C06",
+  "head": "C06",
+  "second": "D05",
+  "mix": 0.25,
+  "blend": 0.54,
+  "stylize": 0.46,
+  "skin": "#f6e6dc",
+  "iris": "#7f8c8a",
+  "irisSize": 0.1,
+  "lids": 0.09,
+  "pupil": 0.04,
+  "brow": "line",
+  "browDensity": -0.2,
+  "browColor": "#3b2a20",
+  "style": "afro",
+  "hairColor": "#33251d",
+  "hairSeed": 103,
+  "volume": -0.1,
+  "hairLength": 0.6,
+  "parting": 0.1,
+  "waviness": 0.4,
+  "roots": -0.6,
+  "beard": "none",
+  "stubble": 0.12,
+  "shadowStyle": "soft",
+  "shadowColor": "#779da7",
+  "shadow": 0.25,
+  "highlight": 0.16
+ },
+ "style": "ulica",
+ "text": "Streetwear",
+ "outfit": {
+  "top": {
+   "id": "A01-top",
+   "color": "#f4f3ee"
+  },
+  "outer": {
+   "id": "C04-outer",
+   "color": "#8d878a"
+  },
+  "bottom": {
+   "id": "A12-bottom",
+   "color": "#7d7462"
+  },
+  "shoes": {
+   "id": "C04-shoes"
+  },
+  "socks": {
+   "id": "D16-socks",
+   "color": "#d8d2c6"
+  },
+  "waist": {
+   "id": "A13-waist",
+   "color": "#7c4526"
+  },
+  "headphones": {
+   "id": "B08-headphones"
+  }
+ }
+}
