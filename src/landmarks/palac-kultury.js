@@ -10,7 +10,7 @@ export const U = -1.45, V = -0.45; // oś wieży
 export const Y = { base: 18, wing: 65.4, main: 128.8, arcade: 158.6, clock: 176.2 };
 // Małe portyki pawilonów: [środek u, linia frontu v, kierunek].
 export const PORTICOS = [-119, -75, 70, 114].flatMap((u) => [[u, -90.7, -1], [u, 89.6, 1]]);
-export const OWN = new Set([70]); // portyki od zachodu, przed którymi schody i boki buduje palac-zachod.js
+export const OWN = new Map([[70, 0], [114, -0.3]]); // portyki od zachodu, przed którymi schody buduje palac-zachod.js: środek u → gdzie względem frontu kończy się boczny murek
 export const SIDE = [[-58, 1], [53.3, -1]]; // kolumnady pawilonów od strony dziedzińca: [linia u, strona]
 export const SIDE_V = -67.1, SIDE_COLS = [-9.4, -6.2, -2.07, 2.07, 6.2, 9.4], FLOOR = { small: 1, side: 0.8, end: 1.2, terrace: 1.4 }, CHEEK = 0.5;
 // Portyki szczytowe pawilonów (sześć kolumn, środkowe cztery wysunięte): [kierunek u, ściana, środek v, linia frontu].
@@ -102,7 +102,7 @@ export default {
     // Małe portyki pawilonów i kolumnady od dziedzińca.
     for (const [u, v, d] of PORTICOS) {
       const own = d > 0 && OWN.has(u); if (own) k.box(u - 6, u + 6, v - 5.6, v, 0, FLOOR.small, trim); else stairs(u - 6, u + 6, Math.min(v, v - d * 5.6), Math.max(v, v - d * 5.6), FLOOR.small, 'v', d);
-      for (const o of [-6.6, 6]) cheek(u + o, u + o + 0.6, v - d * 5.5, own ? v : v + d * run(5), FLOOR.small);
+      for (const o of [-6.6, 6]) cheek(u + o, u + o + 0.6, v - d * 5.5, own ? v + OWN.get(u) : v + d * run(5), FLOOR.small);
       for (const o of [-4.7, -1.75, 1.75, 4.7]) k.prism(k.ellipse(u + o, v - d * 1.1, 0.6, 0.6, 14), FLOOR.small, 9.6, trim);
       k.box(u - 6, u + 6, v, v - d * 5.6, 9.6, 12.4, st); k.box(u - 6.5, u + 6.5, v + d * 0.5, v - d * 5.6, 12.4, 13.1, trim);
     }

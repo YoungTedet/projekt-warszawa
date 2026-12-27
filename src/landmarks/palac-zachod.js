@@ -10,14 +10,25 @@ export const toLocal = (x, z) => [(x - FRAME.x) * C + (z - FRAME.z) * S, (z - FR
 export const TARASY = { u: 70, w: 6, v: 89.6, n: 6, d: 1, F: FLOOR.small, wall: 0.45, h: 2 };
 export const tarasY = (i) => (TARASY.F * (TARASY.n + 1 - i)) / (TARASY.n + 1); // i = 1…n
 
+// Kamienny hubba przed portykiem u = 114: pięć podstopnic po 20 cm, a boczne murki przechodzą z płaskiego odcinka w skos (v0 → v1) kończący się 45 cm nad ziemią.
+export const HUBBA = { u: 114, w: 6, v: 89.6, n: 4, d: 0.45, F: FLOOR.small, gr: 0.6, v0: 89.3, v1: 92.1, top: FLOOR.small + CHEEK, end: 0.45, cols: [-4.7, -1.75, 1.75, 4.7], base: { r: 0.95, h: 0.34 } };
+export const hubbaY = (v) => { const H = HUBBA, k = Math.max(0, Math.min(1, (v - H.v0) / (H.v1 - H.v0))); return H.top + (H.end - H.top) * k; };
+export const hubbaTop = (i) => HUBBA.F * (1 - i / (HUBBA.n + 1)); // i = 1…n
+
 const box = (id, u0, u1, v0, v1, y1, o = {}) => ({ id: `pkin/${id}`, y0: 0, y1, rings: [[[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => toWorld(u, v))], ...o });
 
 export function zachodSolids() {
   const out = [], T = TARASY;
   for (let i = 1; i <= T.n; i++) out.push(box('taras', T.u - T.w, T.u + T.w, T.v + (i - 1) * T.d, T.v + i * T.d, tarasY(i)));
   for (const s of [-1, 1]) { const a = T.u + s * T.w, b = a + s * T.wall; out.push(box('ściana', Math.min(a, b), Math.max(a, b), T.v, T.v + T.n * T.d, T.h)); }
+  const H = HUBBA;
+  for (let i = 1; i <= H.n; i++) out.push(box('stopień', H.u - H.w, H.u + H.w, H.v + (i - 1) * H.d, H.v + i * H.d, hubbaTop(i), { stairs: true }));
+  for (const s of [-1, 1]) { const a = H.u + s * H.w, b = a + s * H.gr; out.push(box('hubba', Math.min(a, b), Math.max(a, b), H.v0, H.v1, H.top, { ramp: (x, z) => hubbaY(toLocal(x, z)[1]) })); }
+  for (const o of H.cols) out.push({ id: 'pkin/baza', y0: H.F, y1: H.F + H.base.h, rings: [Array.from({ length: 12 }, (_, i) => toWorld(H.u + o + Math.cos((i / 6) * Math.PI) * H.base.r, H.v - 1.1 + Math.sin((i / 6) * Math.PI) * H.base.r))] });
   return out;
 }
+// Skośne krawędzie hubby, po dwie na murek; płaski odcinek nad podestem znajduje samo edges.js. Trafiają do city.porecze, czyli na listę ślizgów.
+export const zachodEdges = () => { const H = HUBBA; return [-1, 1].flatMap((s) => [0, H.gr].map((g) => { const u = H.u + s * (H.w + g), [ax, az] = toWorld(u, H.v1), [bx, bz] = toWorld(u, H.v0); return { place: 'hubba przy Pałacu', ax, az, bx, bz, y: H.end, y2: H.top, rail: false, stair: true }; })); };
 
 // Prace z atlasu miasta na betonowych ścianach tarasów, w formacie data/graffiti.js: [numer, strona ściany (−1 północna, 1 południowa), czy od środka, v, środek y, wysokość].
 const PRACE_TU = [[46, -1, true, 93.6, 1.24, 0.95], [295, 1, true, 93.8, 1.2, 0.86], [48, -1, false, 92.6, 1.0, 1.45], [296, 1, false, 92.5, 0.95, 1.25]];
@@ -37,5 +48,5 @@ export function zachod(city) {
       if (Math.abs(u - T.u) < T.w + 0.5 && v > T.v && v < T.v + T.n * T.d + 2) put(u - 12.3, 96.2); // ławka i kosz sprzed portyku
     }
   }
-  (city.solids ??= []).push(...zachodSolids());
+  (city.solids ??= []).push(...zachodSolids()); (city.porecze ??= []).push(...zachodEdges());
 }

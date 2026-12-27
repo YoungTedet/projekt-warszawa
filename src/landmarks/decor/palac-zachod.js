@@ -1,9 +1,9 @@
 // Wygląd zachodniej strony Pałacu z ../palac-zachod.js: płyty granitu ze spoinami, lany beton i starte krawędzie. Dwie siatki: z bliska pełna, z daleka same bryły.
 import { Carver } from './rzezbiarz.js';
 import { FRAME } from '../palac-kultury.js';
-import { TARASY, tarasY } from '../palac-zachod.js';
+import { TARASY, tarasY, HUBBA, hubbaTop, hubbaY } from '../palac-zachod.js';
 
-const SPOINA = 0x4a4741, SZARY = [0x8d8a84, 0x96928b, 0x85827c, 0x9b978f, 0x8a8781], BETON = [0xa19e96, 0x9a978f, 0xa7a49b, 0x959289];
+const SPOINA = 0x4a4741, SZARY = [0x8d8a84, 0x96928b, 0x85827c, 0x9b978f, 0x8a8781], JASNY = [0xc4beb0, 0xcac4b7, 0xbdb7a9, 0xc7c0b1, 0xb8b2a5], BETON = [0xa19e96, 0x9a978f, 0xa7a49b, 0x959289];
 const los = (i) => { const q = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return q - Math.floor(q); }, z = (P, i) => P[Math.floor(los(i) * P.length)];
 
 function rysuj(blisko) {
@@ -26,6 +26,13 @@ function rysuj(blisko) {
 
   { const T = TARASY; for (let i = 1; i <= T.n; i++) plyty(T.u - T.w, T.u + T.w, T.v + (i - 1) * T.d, T.v + i * T.d, 0, tarasY(i), SZARY, 1.5, 1.2, 'v');
     for (const s of [-1, 1]) { const a = T.u + s * T.w, b = a + s * T.wall; beton(Math.min(a, b), Math.max(a, b), T.v, T.v + T.n * T.d, T.h); } }
+  { const H = HUBBA; for (let i = 1; i <= H.n; i++) plyty(H.u - H.w, H.u + H.w, H.v + (i - 1) * H.d, H.v + i * H.d, 0, hubbaTop(i), JASNY, 1.7, 1, 'v');
+    for (const s of [-1, 1]) { // gładki skos z dwóch bloków; krawędzie ciemne od wosku
+      const a = H.u + s * H.w, b = a + s * H.gr, u0 = Math.min(a, b), u1 = Math.max(a, b), m = (H.v0 + H.v1) / 2, n = [0, H.v1 - H.v0, H.top - H.end];
+      for (const [p, q, k] of [[H.v0, m - 0.004, 0], [m + 0.004, H.v1, 1]]) { const col = [0xc9c2b3, 0xc0b9aa][k], Y = hubbaY; c.face([[u0, Y(p), p], [u1, Y(p), p], [u1, Y(q), q], [u0, Y(q), q]], col, n); for (const [u, w] of [[u0, -1], [u1, 1]]) c.face([[u, 0, p], [u, 0, q], [u, Y(q), q], [u, Y(p), p]], col, [w, 0, 0]);
+        if (blisko) for (const [u, w] of [[u0, 1], [u1, -1]]) c.face([[u, Y(p) + 0.003, p], [u + w * 0.045, Y(p) + 0.003, p], [u + w * 0.045, Y(q) + 0.003, q], [u, Y(q) + 0.003, q]], 0x77716a, n); }
+      c.face([[u0, 0, H.v1], [u1, 0, H.v1], [u1, H.end, H.v1], [u0, H.end, H.v1]], 0xb4ad9f, [0, 0, 1]); if (blisko) c.box(u0 + 0.01, u1 - 0.01, m - 0.01, m + 0.01, 0, hubbaY(m) - 0.012, SPOINA);
+    } }
   return c;
 }
 

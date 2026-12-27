@@ -8,6 +8,7 @@ import { Ground } from '../src/people/podloze.js';
 import { cityEdges } from '../src/skate/edges.js';
 import { Skater, LEVELS } from '../src/skate/skater.js';
 import { PRACE } from '../src/data/graffiti-atlas.js';
+import { CHEEK } from '../src/landmarks/palac-kultury.js';
 import * as Z from '../src/landmarks/palac-zachod.js';
 import { palacZachod } from '../src/landmarks/decor/palac-zachod.js';
 
@@ -27,10 +28,20 @@ const krawedz = (n, a, b, ile = 0.7) => { const L = Math.hypot(b[0] - a[0], b[1]
   for (const s of [-1, 1]) { const [x, z] = Z.toWorld(T.u + s * (T.w + T.wall / 2), dol - 1); ok('tarasy: ściana boczna', W.hits(x, z, 0.3, 0.1, 1.4)); }
   const [x, z] = Z.toWorld(T.u, dol + 1), r = jedz(T.u, dol + 1, 0, 0, -1, 3, 2); ok('tarasy: od dołu stopień zatrzymuje', r.s.y < 0.05, `y ${r.s.y.toFixed(2)}`); void x; void z;
 }
+{ const H = Z.HUBBA, dol = H.v + H.n * H.d; // kamienny hubba
+  pusto('hubba, rozbieg w portyku', H.u - 0.3, H.u + 0.3, H.v - 3.6, H.v - 0.3, H.F); pusto('hubba, lądowanie', H.u - 7, H.u + 7, H.v1 + 0.35, H.v1 + 5, 0);
+  for (const s of [-1, 1]) for (const g of [0, H.gr]) { const u = H.u + s * (H.w + g); krawedz(`hubba ${s * (H.w + g)}, skos`, [u, H.v0, H.top], [u, H.v1, H.end], 0.9); if (!g) krawedz(`hubba ${s * H.w}, płaski początek`, [u, H.v - 4, H.top], [u, H.v0, H.top]); }
+  for (let i = 1; i <= H.n; i++) { const [x, z] = Z.toWorld(H.u, H.v + (i - 0.5) * H.d); if (!W.stairs(x, z, Z.hubbaTop(i))) ok(`hubba: stopień ${i} ma znacznik stairs`, false); }
+  for (const s of [-1, 1]) { // wskok na płaski początek i zjazd po skosie aż na ziemię
+    let naj = 0, dobry = null; for (const kat0 of [8, 14, 20]) for (const pred of [3.5, 4.5]) for (const part of [1.2, 1.8, 2.4]) { if (dobry) break; const q = (kat0 * Math.PI) / 180, vy = 4.1 * LEVELS.normalny.pop, T = (vy + Math.sqrt(vy * vy - 2 * 9.4 * CHEEK)) / 9.4, u = H.u + s * H.w, cv = H.v0 - part, uu = u - s * Math.sin(q) * pred * T, vv = cv - Math.cos(q) * pred * T;
+      const [x, z] = Z.toWorld(uu, vv), ev = [], g = new Skater(W, EDGES, (t, d) => ev.push({ t, ...d })); if (W.hits(x, z, H.F, 0.25, 1.7)) continue; g.help = LEVELS.normalny; g.place(x, z, kat(s * Math.sin(q), Math.cos(q)), H.F); g.y = H.F; g.v = pred; g.charging = true; g.charge = 0.42; g.prevCrouch = true; let slizg = 0;
+      for (let t = 0; t < 4 && !ev.some((e) => e.t === 'bail'); t += DT) { g.update({ fwd: 0, back: 0, side: 0, crouch: 0 }, DT); if (g.state === 'grind') slizg = Math.max(slizg, Z.toLocal(g.x, g.z)[1]); } naj = Math.max(naj, slizg); if (slizg > H.v1 - 0.4 && !ev.some((e) => e.t === 'bail')) dobry = { kat0, pred, part }; }
+    ok(`hubba ${s > 0 ? 'południowy' : 'północny'}: ślizg do końca skosu`, !!dobry, dobry ? `najazd ${dobry.kat0}°, ${dobry.pred} m/s` : `najdalej v ${naj.toFixed(1)} z ${H.v1}`); }
+  void dol;
+}
 { // graffiti: w całości na ścianie i nad stopniem
   const D = Z.zachodGraffiti(), sciany = Z.zachodSolids().filter((s) => s.id === 'pkin/ściana'); for (let k = 0; k < D.length; k += 8) { const [nr, X, Y, ZZ, A, H] = D.slice(k, k + 8), [, , , , w, h] = PRACE[nr], L = (H * w) / h / 200, a = A / 1000, zlych = [-1, -0.5, 0, 0.5, 1].filter((t) => { const x = X / 100 + Math.cos(a) * L * t - Math.sin(a) * 0.03, z = ZZ / 100 - Math.sin(a) * L * t - Math.cos(a) * 0.03, [px, pz] = [x + Math.sin(a) * 0.1, z + Math.cos(a) * 0.1], f = W.floor(px, pz, 1.5); const [u, v] = Z.toLocal(x, z); return !sciany.some((s) => { const q = s.rings[0].map((p) => Z.toLocal(...p)); return u > Math.min(...q.map((p) => p[0])) && u < Math.max(...q.map((p) => p[0])) && v > Math.min(...q.map((p) => p[1])) && v < Math.max(...q.map((p) => p[1])); }) || (Y - H / 2) / 100 < f + 0.02 || (Y + H / 2) / 100 > Z.TARASY.h; }); ok(`graffiti ${nr}`, !zlych.length, zlych.join(' ')); } }
 { // chodnik nie wchodzi w nowe bryły ani na jezdnię
   let zlych = 0, metrow = 0; for (const t of Object.values(city.tiles)) for (const p of t.paths) if (p.k === 'f') for (let i = 2; i < p.p.length; i += 2) { const [ax, az, bx, bz] = p.p.slice(i - 2, i + 2).map((q) => q / 100), L = Math.hypot(bx - ax, bz - az); for (let d = 0.3; d < L - 0.3; d += 0.4) { const x = ax + ((bx - ax) * d) / L, z = az + ((bz - az) * d) / L, [u, v] = Z.toLocal(x, z); if (v < 80 || v > 97.5 || Math.abs(u) < 63 || Math.abs(u) > 126) continue; metrow++; if (W.hits(x, z, 0, 0.3, 1.7) || G.at(x, z, 0, false)) zlych++; } } ok('chodnik obok wolny', !zlych, `${zlych} z ${metrow} punktów`); }
 { const mesh = palacZachod({ propMaterial: new THREE.MeshLambertMaterial() }); for (const m of mesh) for (const [n, g] of [['blisko', m.geometry], ['daleko', m.userData.lod.far]]) { const p = g.attributes.position.array, q = g.attributes.normal.array; let low = 0; for (let i = 1; i < p.length; i += 3) low = Math.min(low, p[i]); ok(`rysunek ${n}`, p.every(Number.isFinite) && q.every(Number.isFinite) && low > -0.001 && g.index.count / 3 < (n === 'blisko' ? 40000 : 2500), `${g.index.count / 3} trójkątów`); } }
 console.log(`${zle ? 'BŁĄD' : 'OK  '} zachodnia strona Pałacu: ${dobre} dobrych, ${zle} złych`); process.exit(zle ? 1 : 0);
-void krawedz;
