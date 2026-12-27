@@ -42,7 +42,7 @@ export function shifted(N, names, o) {
 const at = (x, z, tx, tz, clip, opt = {}, more = {}) => ({ x, z, ang: Math.atan2(tz - z, tx - x), clip, opt, ...more });
 export const PLACES = [
   {
-    id: 'rondo', y: Y, c: [398, 215], reach: 105, n: 38, seed: 7, ...graph(RONDO, RONDO_E, [...EXITS.map((e) => ({ id: e.id, from: FOOT[e.id][0], y: e.h ?? 0, pts: [FOOT[e.id][1], e.lo, e.hi, beyond(e.lo, e.hi, 2.5)].map((p, i) => [p[0], p[1], p[2] ?? (i ? 0.8 : 0.7)]) }))]),
+    id: 'rondo', y: Y, c: [398, 215], reach: 105, n: 28, seed: 7, ...graph(RONDO, RONDO_E, [...EXITS.map((e) => ({ id: e.id, from: FOOT[e.id][0], y: e.h ?? 0, pts: [FOOT[e.id][1], e.lo, e.hi, beyond(e.lo, e.hi, 2.5)].map((p, i) => [p[0], p[1], p[2] ?? (i ? 0.8 : 0.7)]) }))]),
     stand: [
       at(388.2, 187.9, 388.2, 190, 'window', { woman: true, age: 0.35, with: ['tote'] }), at(389.3, 187.8, 389.4, 190, 'window', { woman: true, age: 0.3 }), at(396.8, 187.7, 396.8, 190, 'phone', { woman: false, age: 0.3, with: ['phone'] }), // przed witrynami korytarza północnego
       at(409.2, 182.2, 409.2, 180, 'window', { woman: false, age: 0.62 }), at(354.4, 199.2, 357, 199.6, 'phone', { woman: false, age: 0.22, with: ['phone'] }), at(424.5, 214.6, 427, 214.4, 'call', { woman: true, age: 0.4, with: ['phone'] }), // telefon pod ścianą

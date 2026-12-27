@@ -36,13 +36,14 @@ class Passage {
   step(dt, t) {
     if (!this.awake) { if (this.shown) for (const p of [...this.list, ...this.still]) p.a.live = false; this.shown = false; return; }
     this.awake = false; this.shown = true; dt = Math.min(dt, 0.1); const { list, still, me: M, plan, r } = this;
+    const own = (this.own ??= new Set([...list, ...still].map((q) => q.a))), guests = (this.guests ??= []); guests.length = 0; for (const a of this.pool.actors) if (a.live && Math.abs(a.y - plan.y) < 0.6 && !own.has(a) && Math.abs(a.x - plan.c[0]) < plan.reach && Math.abs(a.z - plan.c[1]) < plan.reach) guests.push(a); // przechodnie z ulicy, którzy też tędy idą (walkers.js)
     for (const p of list) {
       const a = p.a; if (!p.on) { a.live = false; if ((p.t -= dt) <= 0) { p.end = null; this.start(p); } continue; } a.live = true;
       if (p.i >= p.path.length) { if (this.hidden(a.x, a.z, p.y)) { p.on = false; p.t = 1 + r() * 18; a.live = false; } else this.start(p); continue; } // kogo widać na ulicy, ten zawraca do innego wyjścia
       const g = p.path[p.i], dx = g[0] - a.x, dz = g[1] - a.z, d = Math.hypot(dx, dz) || 1e-6; if (d < 0.45) { p.i++; continue; }
       let ux = dx / d, uz = dz / d, v = a.pace, push = 0; if (Math.abs(p.y - plan.y) > 0.3) v *= 0.8; // na schodach wolniej
       const meet = (x, z, w, hard) => { const X = x - a.x, Z = z - a.z, f = X * ux + Z * uz, s = X * uz - Z * ux; if (f <= -0.2 || f > 1.9 || Math.abs(s) > w) return; push += (s >= 0 ? -1 : 1) * (1 - f / 2.2) * (1 - Math.abs(s) / w * 0.5); if (f > 0 && f < 0.8 && Math.abs(s) < 0.38) v = Math.min(v, hard ? 0 : Math.max(0.15, (f - 0.42) * 2.4)); };
-      for (const q of list) if (q !== p && q.a.live && Math.abs(q.y - p.y) < 1) meet(q.a.x, q.a.z, 0.62, false); for (const q of still) if (Math.abs(p.y - plan.y) < 0.5) meet(q.a.x, q.a.z, 0.62, false); if (Math.abs(M.y - p.y) < 1.2) meet(M.x, M.z, 0.75, true);
+      for (const q of list) if (q !== p && q.a.live && Math.abs(q.y - p.y) < 1) meet(q.a.x, q.a.z, 0.62, false); for (const q of still) if (Math.abs(p.y - plan.y) < 0.5) meet(q.a.x, q.a.z, 0.62, false); if (Math.abs(p.y - plan.y) < 0.6) for (const q of guests) meet(q.x, q.z, 0.62, false); if (Math.abs(M.y - p.y) < 1.2) meet(M.x, M.z, 0.75, true);
       if (v < 0.2) { p.stuck += dt; if (p.stuck > 3) v = a.pace * 0.6; if (p.stuck > 4.5) p.stuck = 0; } else if (p.stuck < 3) p.stuck = 0;
       p.side += (Math.max(-1, Math.min(1, push)) * 0.55 - p.side) * Math.min(1, dt * 4); let vx = ux + uz * p.side, vz = uz - ux * p.side; const l = Math.hypot(vx, vz), h = v * dt; vx = (vx / l) * h; vz = (vz / l) * h;
       if (!this.free(a.x + vx * 6, a.z + vz * 6, p.y)) { vx = ux * h; vz = uz * h; p.side = 0; } // omijanie nie wprowadza w ścianę
