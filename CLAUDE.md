@@ -192,6 +192,11 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 
 Osobny kawałek mapy: `config/zamek.js`, `public/data/zamek.json` (`node scripts/fetch-osm.mjs zamek`, `node scripts/build-data.mjs zamek`), teren `zamek-teren.bin` (`scripts/zamek/teren.py`, NMT GUGiK). Symulacja jest płaska: y to wszędzie wysokość nad gruntem. Teren dodaje dopiero karta (`src/world/teren-gl.js`, opakowane `gl.shaderSource`), więc nowy shader z `projectionMatrix` dostaje go sam; kierunki (niebo) trzeba tam pominąć. Budynki trzyma poziomo atrybut `aBaza` (`src/world/na-terenie.js`), nowa siatka przy budynku musi przejść przez `osadz()`, a nowa nawierzchnia przez `potnij()`. Moduł pyta `zamek` i `teren` z `src/obszar.js`; w centrum `zamek` jest fałszem i nic się nie zmienia. Zasady: `docs/zamek/plan.md`.
 
+- `src/data/starowka.js` – kolory, dachy i części Zamku, kamienic, murów i Barbakanu (`city.starowka`); rysuje `landmarks/decor/zamek.js`, pobrane modele wczytuje `src/world/modele-zamku.js`. Nic nie może mieć y < 0, bo światło uzna to za podziemie: obniż `aBaza` i podnieś y.
+- Schody i zbocze: `src/data/schody-zbocza.js` (biegi i `city.porecze` dla ślizgu), `src/skate/zbocze.js` (przyspieszenie na pochyłości). Po zmianach `npm run test:teren`.
+- Ludzie: `src/people/zamek-sceny.js` (turyści, gołębie, lody, grajek).
+- Podróż: `config/mapa.js` ma `ZAMKOWE` i `DO_ZAMKU`. Pinezka z drugiego kawałka wczytuje stronę z `?obszar=…&cel=<id>&pora=…&jazda=1`, a `Mapa.przylot()` zasłania wczytywanie rysunkiem mapy. Napis o GUGiK w rogu jest wymagany przez źródło danych.
+
 ## Deskorolka: gdzie jest trudność
 
 Wszystkie progi są w `TUNE` (`src/skate/skater.js`): okno idealnego wybicia, tolerancja łapania deski, kąt lądowania, chwyt i balans na krawędzi. Strony (frontside, backside) liczymy dla ustawienia regular i odwracamy po zmianie na switch. Nowa sztuczka z obrotem deski to wpis w `FLIPS`. Po zmianie progów uruchom `npm run test:skate`: bot sprawdza, że dobre wyczucie wychodzi, a złe kończy się glebą.

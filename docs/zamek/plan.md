@@ -14,3 +14,9 @@ Cała gra zakłada ziemię na y = 0. Zamiast to zmieniać, **symulacja zostaje p
 7. **Deska** dostaje przyspieszenie z `Teren.spad()`: z górki jedzie sama, pod górę zwalnia.
 
 Wybór obszaru: `src/obszar.js` czyta `?obszar=zamek`. Centrum nie wczytuje terenu i ma pozostać bez żadnej różnicy.
+
+## Stan po etapach 1–8
+
+Gotowe: teren, dane, wczytanie z `?obszar=zamek`, chodzenie i deska, zabytki, ludzie, podróż z Map w telefonie.
+Uproszczone: okna i detale Zamku, posągi, Arkady Kubickiego. Brakuje tunelu Trasy W-Z i dalekiego tła. Skarpa przy Trasie faluje, a trawa przy murach ma ząbkowany brzeg.
+Smugi latarni na posadzce mają tu 9 próbek zamiast 3 (`SMUGI` w `surface.js`), bo mapa lamp jest gęstsza niż w centrum.
