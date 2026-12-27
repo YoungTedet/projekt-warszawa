@@ -220,3 +220,27 @@ Model `eleven_v4`, te same ustawienia i obróbka co przy 219–488 (cisza ucięt
 | 498/0 | julia | 19 kwestii |
 | 498/1 | artur | 28 kwestii |
 | 498/2 | kuba | 19 kwestii |
+
+## Rozmowy po ukraińsku (601–606) i chińsku (607–608) oraz zapowiedź o Chadzie
+
+Model eleven_v4, głosy z biblioteki ElevenLabs, bez klonowania. Głos babci Hali obniżony o 8%.
+
+| Rola | Głos | Id głosu |
+|---|---|---|
+| Денис (601) | Adrian H. | vUZbo4a4aVWCFt2ZCOXF |
+| Аліна (601) | Marichka Kvitka | NzxZZhrUg9MwxGQtQRFf |
+| Оля (602) | Yaryna Lisova | JOQst3wrnXwBfeTEW2ts |
+| Ірина (602) | Yaroslava | 0ZQZuw8Sn4cU0rN1Tm2K |
+| Вітя (603) | Roman | YNU4vLsch5CerDqxgcFS |
+| Сашко (603) | AniVoxTaler | 0PRdTmkZ0gNbGteTDDgF |
+| Ярик (604) | Nestor Lipich | GVAs5c0aXpTTBsFQ9emv |
+| Настя (604) | Valeriia | WLTLGV5Krv6v4VaZNthZ |
+| Бабуся Галя (605) | Kate | FqTvupDLWXjo91Dte1vR |
+| Максим (605) | Bodic | CKlk7jecnJ7B9Eickt8Z |
+| Катя (606) | Daryna Holub | VRgXeW5yzeo9Vlv0JZ1A |
+| Богдан (606) | Stanislav | WAkiH8uTgFArLLKVWgeS |
+| Леся (606) | Olga | lkMXdLVaZ3W8mreYvUGj |
+| Wei (607, 608) | HanBaba | mZc8T5doZrU7OCI71i3M |
+| Mei (607, 608) | Amy | bhJUNIXWQQ94l8eI2VUf |
+| Guo (607, 608) | Lianyue | JBcaH1cyL11rS4UNDGT6 |
+| Zapowiedź oldonce-48 | Mikail | emx2zGfwHEge0NfDgmgA |
