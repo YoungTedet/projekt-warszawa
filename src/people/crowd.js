@@ -219,7 +219,7 @@ else if (p.pet) p.pet.tall = a.tall;
   }
   // Kawa albo telefon wypada z ręki na początku skoku; telefon wraca do dłoni w połowie podnoszenia.
   drop(a, p, L) {
-    if (L.back) return; if (L.c) { if (L.stage === 'pad' && L.pad && L.kto <= 0 && !a.lost && p.carry && L.t > 0.1) { const f = this.fright.floor(p, L.c.x, L.c.z), v = 0.35 * L.T.v; this.dropped.let(a, p.carry, f, { ang1: a.ang, x1: L.c.x + L.T.ux * v, z1: L.c.z + L.T.uz * v }); } else if (a.lost === 'phone' && L.stage === 'pad' && L.pad?.etap === 'wstaje' && L.pad.t1 > 0.8) this.dropped.back(a); return; } // telefon zabiera, wstając if (L.stage === 'go') { if (L.kind === 'drop' && L.d && !a.lost && p.carry && L.t > 0.14 * L.dur) this.dropped.let(a, p.carry, this.fright.floor(p, L.x1, L.z1), L); } else if (a.lost === 'phone' && L.act === 'pick' && L.t > 1.1) this.dropped.back(a);
+    if (L.back) return; if (L.c) { if (L.stage === 'pad' && L.pad && L.kto <= 0 && !a.lost && p.carry && L.t > 0.1) { const f = this.fright.floor(p, L.c.x, L.c.z), v = 0.35 * L.T.v; this.dropped.let(a, p.carry, f, { ang1: a.ang, x1: L.c.x + L.T.ux * v, z1: L.c.z + L.T.uz * v }); } else if (a.lost === 'phone' && L.stage === 'pad' && L.pad?.etap === 'wstaje' && L.pad.t1 > 0.8) this.dropped.back(a); return; } /* telefon zabiera, wstając */ if (L.stage === 'go') { if (L.kind === 'drop' && L.d && !a.lost && p.carry && L.t > 0.14 * L.dur) this.dropped.let(a, p.carry, this.fright.floor(p, L.x1, L.z1), L); } else if (a.lost === 'phone' && L.act === 'pick' && L.t > 1.1) this.dropped.back(a);
   }
   // Odskok pieszego i jego towarzysza: oboje robią to samo o tyle samo, więc odstęp zostaje.
   leaping(a, p, L, dt, now, X) {

@@ -179,13 +179,19 @@ export function walkGraph(city) {
   for (const t of Object.values(city.tiles)) for (const p of t.paths) if (p.k === 'f') lines.push({ pts: pts(p.p), oneway: false, info: { w: p.w / 100, lanes: 1, crossing: !!p.x } });
   for (const p of city.lowPaths ?? []) lines.push({ pts: pts(p.p), oneway: false, info: { w: p.w / 100, lanes: 1, crossing: false, low: true } }); // dolny poziom: landmarks/patelnia.js
   for (const G of GATES) if (G.ends) gateWalk(lines, G); // otwarte bramy, których OSM nie łączy z chodnikiem
-  return buildGraph(joinEnds(weld(lines)));
+  return buildGraph(joinEnds(once(weld(lines))));
 }
 // Węzły bliżej niż 0,6 m od siebie to jedno miejsce: tak krótkie odcinki `buildGraph` pomija, więc bez scalenia chodniki by się w nich rozrywały.
 function weld(lines) {
   const uses = ends(lines), top = new Map(), at = new Map(), root = (k) => { while (top.has(k)) k = top.get(k); return k; };
   for (const l of lines) { let a = l.pts[0], L = 0; for (let i = 1; i < l.pts.length; i++) { const p = l.pts[i], o = l.pts[i - 1]; L += Math.hypot(p[0] - o[0], p[1] - o[1]); if (i < l.pts.length - 1 && uses.get(key(p)) < 3) continue; const A = root(key(a)), B = root(key(p)); if (L < 0.6 && A !== B) { top.set(B, A); at.set(A, at.get(A) ?? a); } a = p; L = 0; } }
   if (!top.size) return lines; const out = []; for (const l of lines) { const P = []; for (const p of l.pts) { const k = root(key(p)), q = at.get(k) ?? p; if (!P.length || key(P.at(-1)) !== key(q)) P.push(q); } if (P.length > 1) out.push({ ...l, pts: P }); } return out;
+}
+// Ten sam kawałek chodnika bywa w danych dwa razy (leży w dwóch kaflach albo w dwóch drogach OSM). Bez drugiego egzemplarza nikt nie zawraca „inną” ścieżką, która jest tą samą.
+function once(lines) {
+  const seen = new Set(), out = [], id = (a, b) => { const k = key(a), m = key(b); return k < m ? `${k}|${m}` : `${m}|${k}`; };
+  for (const l of [...lines].sort((a, b) => b.info.crossing - a.info.crossing)) { let P = [l.pts[0]]; const cut = () => { if (P.length > 1) out.push({ ...l, pts: P }); }; for (let i = 1; i < l.pts.length; i++) { const k = id(l.pts[i - 1], l.pts[i]); if (seen.has(k)) { cut(); P = [l.pts[i]]; } else { seen.add(k); P.push(l.pts[i]); } } cut(); }
+  return out;
 }
 const ends = (lines) => { const u = new Map(); for (const l of lines) l.pts.forEach((p, i) => { const k = key(p); u.set(k, (u.get(k) || 0) + (i === 0 || i === l.pts.length - 1 ? 1 : 2)); }); return u; };
 // Ścieżka urwana tuż przy innej (w OSM brakuje wspólnego punktu) dostaje łącznik do 9 m. Czy da się nim przejść, sprawdza potem `survey()` w walkers.js: łącznik przez jezdnię albo ścianę jest zagrodzony.
@@ -194,7 +200,7 @@ function joinEnds(lines) {
   for (const l of [...lines]) for (const end of [0, 1]) {
     const E = l.pts, [x, z] = E[end ? E.length - 1 : 0]; if (l.info.crossing || uses.get(key([x, z])) !== 1) continue;
     let q = null; for (const o of lines) { if (o === l || o.info.crossing || !o.info.low !== !l.info.low) continue; for (let i = 1; i < o.pts.length; i++) { const [a, b] = o.pts[i - 1], [c, d] = o.pts[i], L = (c - a) ** 2 + (d - b) ** 2; if (L < 1e-4 || Math.min(a, c) > x + 9 || Math.max(a, c) < x - 9 || Math.min(b, d) > z + 9 || Math.max(b, d) < z - 9) continue; const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / L)), D = Math.hypot(a + (c - a) * t - x, b + (d - b) * t - z); if (D < (q?.D ?? 9)) q = { o, i, D, p: [Math.round((a + (c - a) * t) * 100) / 100, Math.round((b + (d - b) * t) * 100) / 100] }; } }
-    if (!q) continue; const P = q.o.pts, hit = P.find((p) => Math.hypot(p[0] - q.p[0], p[1] - q.p[1]) < 0.6), p = hit ?? q.p; if (!hit) P.splice(q.i, 0, p); uses.set(key([x, z]), 2);
+    if (!q) continue; const P = q.o.pts, hit = P.find((p) => Math.hypot(p[0] - q.p[0], p[1] - q.p[1]) < 0.6), p = hit ?? q.p, F = E[end ? 0 : E.length - 1]; if (Math.hypot(F[0] - p[0], F[1] - p[1]) < 2 && E.length < 6) continue; /* tam prowadzi już drugi koniec tej samej ścieżki */ if (!hit) P.splice(q.i, 0, p); uses.set(key([x, z]), 2); uses.set(key(p), 3); /* dwa luźne końce łączy jeden łącznik, nie dwa */
     if (Math.hypot(p[0] - x, p[1] - z) < 0.6) E[end ? E.length - 1 : 0] = p; else more.push({ pts: [[x, z], p], oneway: false, info: { w: Math.min(l.info.w, q.o.info.w), lanes: 1, crossing: false, link: true, ...(l.info.low ? { low: true } : {}) } });
   }
   return [...lines, ...more];
