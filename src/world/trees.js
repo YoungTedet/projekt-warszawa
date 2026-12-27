@@ -9,6 +9,8 @@ import { leafUniforms, loadLeaves, FOTO, LCOLS, LROWS } from './leaves.js';
 import { unpack } from '../data/load.js';
 import { PROP } from '../data/props.js';
 import { MIEJSKIE } from '../data/drzewa-gatunki.js';
+import { wysokoscDrzewa } from '../data/drzewa.js';
+import { zamek } from '../obszar.js';
 
 // Drzewa: pień z konarami i korona z kart z gałązkami (atlas rysowany w kodzie).
 // Wszystkie gatunki mają tę samą liczbę wierzchołków i leżą w jednej teksturze (wiersze = gatunek), a wierzchołek sam odczytuje swoje dane.
@@ -396,11 +398,12 @@ export function buildTrees(tile, key) {
   for (let i = 0; i < n; i++) pts.push([tile.trees[2 * i] / 100, tile.trees[2 * i + 1] / 100]);
   const o = new THREE.Object3D(), c = new THREE.Color();
   pts.forEach(([x, z], i) => {
-    let k = pickSpecies(x, z); k = cityKind(x, z) ?? k; /* losowanie wyżej zostaje, żeby sąsiednie drzewa się nie zmieniły */ const cherry = k < 0; if (cherry) k = K.młode; const S = SPECIES[k];
+    let k = pickSpecies(x, z); k = cityKind(x, z) ?? k; /* losowanie wyżej zostaje, żeby sąsiednie drzewa się nie zmieniły */ const cherry = k < 0, skan = cherry || zamek ? 0 : wysokoscDrzewa(x, z); if (skan > 12 && k === K.młode) k = K.lipa; if (cherry) k = K.młode; const S = SPECIES[k];
     // Wiek: wspólny dla miejsca, z rozrzutem; ciasno rosnące drzewa mają węższe korony.
     const old = Math.min(1, Math.max(0, 0.5 * hash(Math.floor(x / 60), Math.floor(z / 60) + 9) + 0.62 * rand() ** 1.2 - 0.06)), room = clearance(x, z, walls), mate = pts.reduce((d, q, j) => (j === i ? d : Math.min(d, Math.hypot(q[0] - x, q[1] - z))), 30);
     let h = cherry ? rr(3.6, 4.6) : S.h[0] + (S.h[1] - S.h[0]) * old, w = h * rr(0.88, 1.18) * (cherry ? 1.5 : 1); const most = Math.min(room + 0.4, Math.max(1.6, mate * 0.92)) / (S.r * 1.15);
-    if (w > most) { w = Math.max(3.5, most, h * 0.56); h = Math.min(h, w * 1.5); if (w * S.r > room + 0.8) { w = Math.max(3.5, (room + 0.4) / (S.r * 1.15)); h = Math.min(h, w * 1.45); } }
+    const smukle = skan ? 2.2 : 1.5; if (skan) { const s = Math.min(S.h[1] * 1.3, Math.max(S.h[0] * 0.55, skan)) / h; h *= s; w *= s; } // wysokość ze skanu GUGiK; takie drzewo może być smuklejsze
+    if (w > most) { w = Math.max(3.5, most, h * (skan ? 0.45 : 0.56)); h = Math.min(h, w * smukle); if (w * S.r > room + 0.8) { w = Math.max(3.5, (room + 0.4) / (S.r * 1.15)); h = Math.min(h, w * smukle); } }
     o.position.set(x, 0, z); o.rotation.y = rand() * 6.283; o.scale.set(w, h, w * rr(0.92, 1.08)); o.updateMatrix(); box.expandByPoint(o.position.clone().setY(h)).expandByPoint(o.position);
     const l = rr(0.84, 1.14) * (0.94 + 0.12 * hash(Math.floor(x / 46), Math.floor(z / 46) + 3)); c.setRGB(rr(0.90, 1.12) * l, l, rr(0.84, 1.1) * l);
     if (k === K.klon && rand() < 0.035) c.setRGB(0.62 * l, 0.17 * l, 0.72 * l); // pojedyncze klony purpurowe: w czerwcu ciemnobordowe, nie rude

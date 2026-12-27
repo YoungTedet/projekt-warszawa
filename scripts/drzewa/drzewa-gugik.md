@@ -6,4 +6,4 @@
 - Zmiany względem oryginału: tylko środek i wysokość, przeliczone z EPSG:2180, obcięte do bboxa, bez 12 powtórzeń na stykach arkuszy.
 
 Skan nie zna gatunków, a korona z modelu to umowny wielokąt. 43 punkty wypadają wewnątrz obrysów budynków wyższych niż 6 m, więc trzeba je pominąć. Drzewa mogły zniknąć lub dojść po 2023 roku.
-Porównanie z grą i spisem miasta jest w raporcie, nie w danych: niczego w `city.json` nie zmieniono.
+W grze: `scripts/drzewa/dosadz.mjs` robi z tego `src/data/drzewa-skan.js` (1353 zmierzone wysokości drzew z OSM i 1061 brakujących drzew od 5 m wzwyż, każde sprawdzone wobec jezdni, budynków i alejek, przesunięte najwyżej o 1,8 m). `src/data/drzewa.js` dosadza je w `applyLandmarks` i podaje wysokość do `trees.js`. `city.json` zostaje bez zmian.

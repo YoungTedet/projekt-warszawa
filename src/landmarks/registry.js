@@ -15,6 +15,7 @@ import { edgeLawns } from '../data/lawns.js';
 import { plantCity } from '../data/rabaty.js';
 import { digStairs } from './schody.js';
 import { settle, freeWalls } from '../data/placement.js';
+import { dosadzDrzewa } from '../data/drzewa.js';
 import { byDoor } from './wejscia.js';
 import { PROP } from '../data/props.js';
 import ilmet from './ilmet.js';
@@ -81,6 +82,7 @@ export function applyLandmarks(city) {
   }
   let deck = false; for (const t of Object.values(city.tiles)) for (const r of t.roads) if (isDeckRoad(r.p)) deck = r.up = true;
   if (deck) (city.solids ??= []).push(...deckSolids(), ...arcadeSolids());
+  if (byGroup.has(palacKultury.osm[0])) dosadzDrzewa(city); // drzewa ze skanu GUGiK, których nie ma w OSM
   digUnderground(city); // usuwa to, co stanęło nad zejściami do przejścia podziemnego
   freeWalls(city); // płotki nie przecinają murków do ślizgu
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
