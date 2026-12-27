@@ -238,4 +238,7 @@ export const OSOBY = [
   {"id":"H03","imie":"Halina","w":1,"wiek":0.93,"styl":"klasyka","karnacja":0,"skala":0.8932,"dluga":true,"kolory":{"gora":"#646a6e","dol":"#304984","skora":"#c08566","wlosy":"#babab3"},"ma":["czapka"]},
   {"id":"H07","imie":"Stefania","w":1,"wiek":0.98,"styl":"klasyka","karnacja":0,"skala":0.8937,"dluga":true,"kolory":{"gora":"#918b81","dol":"#273044","skora":"#b0795c","wlosy":"#e6e4d9"},"ma":["przeciwsloneczne"]},
   {"id":"H08","imie":"Janina","w":1,"wiek":0.97,"styl":"klasyka","karnacja":0,"skala":0.8795,"dluga":true,"kolory":{"gora":"#4f4c3a","dol":"#5e4943","skora":"#9c6c55","wlosy":"#000000"},"ma":["czapka"]},
+  {"id":"I01","imie":"Wei","w":0,"wiek":0.21,"styl":"ulica","karnacja":0,"skala":0.9943,"kolory":{"gora":"#6c6e72","dol":"#7797a7","skora":"#c68564","wlosy":"#39302c"},"ma":[]},
+  {"id":"I02","imie":"Mei","w":1,"wiek":0.21,"styl":"ulica","karnacja":0,"skala":0.9335,"kolory":{"gora":"#948f84","dol":"#354252","skora":"#bb7f62","wlosy":"#1c1a1b"},"ma":[]},
+  {"id":"I03","imie":"Guo","w":0,"wiek":0.79,"styl":"klasyka","karnacja":0,"skala":0.9551,"kolory":{"gora":"#7e7977","dol":"#4c4840","skora":"#c28461","wlosy":"#7b7774"},"ma":[]},
 ];
