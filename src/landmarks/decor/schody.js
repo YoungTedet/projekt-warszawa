@@ -61,10 +61,15 @@ material.onBeforeCompile = (sh) => {
 };
 
 export default function schody({ propMaterial }) {
-  const p = [], well = [], at = [], C = new Carver(), STEEL = 0x9da1a3, fake = FAKE();
+  const p = [], well = [], at = [], C = new Carver(), K = new Carver(), STEEL = 0x9da1a3, fake = FAKE();
   for (const s of WELLS) {
     const q = [[0, -1], [s.L, -1], [s.L, 1], [0, 1]].map(([u, k]) => [u, (k * s.w) / 2]);
     if (fake.includes(s)) for (const i of [0, 2, 1, 0, 3, 2]) { const [u, v] = q[i], [x, z] = wellAt(s, u, v); p.push(x, 0, z); well.push(s.ux, s.uz, s.L, s.w); at.push(u, v, s.n); }
+    { // granitowy murek wokół otworu, na nim stoją słupki; bez niego balustrada wisiałaby w powietrzu
+      const M = new Carver({ x: s.a[0], z: s.a[1], angle: (Math.atan2(s.uz, s.ux) * 180) / Math.PI }), i = s.w / 2 - 0.05, o = i + 0.32, e = s.L + 0.3; M.mb = K.mb;
+      for (const k of [-1, 1]) for (const [y0, y1, m, c] of [[0, 0.44, 0, 0x8f8b85], [0.44, 0.5, 0.025, 0xa39f98]]) M.box(-0.05 - m, e + m, Math.min(k * (i - m), k * (o + m)), Math.max(k * (i - m), k * (o + m)), y0, y1, c);
+      for (const [y0, y1, m, c] of [[0, 0.44, 0, 0x8f8b85], [0.44, 0.5, 0.025, 0xa39f98]]) M.box(s.L - m, e + m, -i, i, y0, y1, c);
+    }
     const bar = (a, b, w) => { const f = ([u, y, v]) => { const [x, z] = wellAt(s, u, v); return [x, y, z]; }; C.bar(f(a), f(b), w, STEEL); }, h = s.w / 2 + 0.12; // balustrada na murkach
     for (const y of [0.8, 1.08]) { for (const v of [-h, h]) bar([0.1, y, v], [s.L + 0.1, y, v], 0.045); bar([s.L + 0.1, y, -h], [s.L + 0.1, y, h], 0.045); }
     for (const v of [-h, h]) for (let i = 0; i <= 5; i++) { const u = 0.1 + (s.L * i) / 5; bar([u, 0.45, v], [u, 1.08, v], 0.04); } for (const v of [-h / 3, h / 3]) bar([s.L + 0.1, 0.45, v], [s.L + 0.1, 1.08, v], 0.04);
@@ -72,5 +77,6 @@ export default function schody({ propMaterial }) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('aWell', new THREE.Float32BufferAttribute(well, 4)); g.setAttribute('aAt', new THREE.Float32BufferAttribute(at, 3)); g.computeBoundingSphere();
   const m = new THREE.Mesh(g, material); m.name = 'schody w ziemi'; m.renderOrder = -33; m.receiveShadow = true;
   const r = C.mesh(propMaterial); r.name = 'balustrady schodów'; r.userData.lod = { at: 260, near: r.geometry, far: null };
-  return fake.length ? [m, r] : [r];
+  const w = K.mesh(propMaterial); w.name = 'murki schodów'; w.userData.lod = { at: 260, near: w.geometry, far: null };
+  return fake.length ? [m, r, w] : [r, w];
 }
