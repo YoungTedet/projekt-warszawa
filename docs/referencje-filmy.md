@@ -125,7 +125,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 5:05 | przed wejściem | Czarne słupki, szare stojaki w kształcie odwróconego U, zielone i niebieskie hulajnogi, betonowy kosz | stojaki, hulajnogi i słupki są | 1 |
 | 4:00 | chodnik alei | Pas niskich, rudziejących krzewów między chodnikiem a jezdnią; szpaler młodych drzew już brązowych od dołu, liście na trawie | ? | 3 |
 | 4:32 | torowisko | Wzdłuż torów niski stalowy płotek z pionowych prętów; na słupach i przy jezdni podświetlone plakaty | ? | 2 |
-| 5:25 | przejścia | Żółty pachołek (ok. 1 m) na wysepce, czerwony przejazd rowerowy obok zebry, biały rower na asfalcie | przejazdy są, pachołek: ? | 2 |
+| 5:25 | przejścia | Żółty pachołek (ok. 1 m) na wysepce, czerwony przejazd rowerowy obok zebry, biały rower na asfalcie | przejazdy i rower są, pachołek: ? | 2 |
 | 5:40 | plac przy rondzie | Duża powierzchnia z jasnoszarej, drobnej kostki betonowej | ? | 1 |
 | 3:30 | plac między wieżowcami (nierozpoznany) | Szare granitowe ławki w kształcie łagodnych łuków i kostki do siedzenia, nawierzchnia z drobnych płytek układanych w wachlarz, okrągłe stalowe kolumny | ? | 1 |
 
@@ -153,7 +153,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 15:32 | rabata przy przejściu, na wysokości Domów Centrum | Na pierwszym planie trawa z różowobrązowymi wiechami (ok. 1,5 m), dalej niskie srebrne kępy (lawenda lub santolina), kuliste kępy zielone, wszystko w ciemnej ściółce | ? | 3 |
 | 12:23 | pas przy jezdni | Niskie, rzadkie byliny z pojedynczymi wysokimi, suchymi kłosami; młode, smukłe drzewa co kilka metrów | ? | 2 |
 | 13:33 | przed muzeum | Po stronie jezdni niski, nierówno przycięty żywopłot (ok. 0,6 m), po drugiej luźne, wysokie krzewy i nieskoszona trawa wchodząca na płyty | ? | 2 |
-| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | ? | 3 |
+| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | rower jest (`rowerowe.js`), znak i głazy: ? | 3 |
 | 11:47 | wejście do metra po zachodniej stronie | Tył wejścia: dwa szklane trójkąty przy ziemi; przed nim rząd zielonych hulajnóg i niebieski drogowskaz z kilkoma tabliczkami; obok czarne ogrodzenie z graffiti | wejście jest, reszta: ? | 2 |
 | 14:02 | muzeum, narożnik | Dwa wolnostojące stalowe stojaki (ok. 2,5 m) z nazwą muzeum, latarnia z łukowato wygiętym ramieniem, pas rowerów, żebrowana ścieżka prowadząca idzie środkiem chodnika, czarny słup ogłoszeniowy | ścieżka jest po wschodniej stronie, tu: ? | 2 |
 | 14:32 | przejście | Biała szafka z bazgrołami w żywopłocie, okrągły betonowy kosz | ? | 1 |
@@ -191,7 +191,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 15:15 | muzeum od placu | Ciemna, drobna kostka ułożona wachlarzem, przechodząca w jaśniejszy pas; okrągłe ławki przy 3 drzewach, ozdobny czarny słup z trzema oprawami, rabata z niskimi krzewami przy ścianie | ? | 2 |
 | 15:33 | przejazd rowerowy przy szklanym sklepieniu metra, ok. (320, 90) | Czerwony przejazd rowerowy z białymi blokami po bokach, obok zebra; trzy czarne słupki z białym paskiem na wjeździe; szklane, łukowe wejście z żółtym M i ciemnymi żebrami | wejście jest; przejazd i słupki: ? | 3 |
 | 16:14 | droga rowerowa na południe, ok. (335, 160) | Droga asfaltowa ok. 3 m; po obu stronach gęsty, falujący żywopłot 0,5–0,6 m, wypełniający cały pas, pod nim ciemna ściółka | ? | 2 |
-| 16:33 | rondo Dmowskiego | Zebra tylko przez drogę rowerową, wysoka biała siatka reklamowa na ścianie, banner na ogrodzeniu, okrągły słup na środku placu | ? | 1 |
+| 16:33 | rondo Dmowskiego | Zebra tylko przez drogę rowerową, wysoka biała siatka reklamowa na ścianie, banner na ogrodzeniu, okrągły słup na środku placu | zebry na drogach rowerowych są (`rowerowe.js`), reszta: ? | 1 |
 | 16:53 | skarpa przy drodze rowerowej, za rondem | Trawnik z przetartą ziemią, właz w trawie, pojedyncze kuliste krzewy 1–1,5 m, ciemnoniebieska metalowa altana techniczna | ? | 1 |
 
 ## Centrum nocą, wczesna jesień po deszczu (film 2)
@@ -217,3 +217,19 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 13:39 | Sala Kongresowa, ok. (−100, 25) | Okrągła fasada z parami kolumn, ciemne litery nazwy nad gzymsem po obu stronach, płaskorzeźby i posągi we wnękach; latarnie z trzema ciepłymi kulami; remont: ogrodzenie z białymi, czarnymi i zielonymi planszami wysokości 2 m | litery i ogrodzenie: ? | 3 |
 | 14:55 | przy Kongresowej, od północnego zachodu | Za ogrodzeniem 3–4 piętra białych kontenerów budowlanych z niebieskimi oknami i rusztowaniem; słupki z łańcuchem lub poprzeczką, znak drogi jednokierunkowej | ? | 2 |
 | 16:09 | blok przy Emilii Plater | Ośmiopiętrowy blok z pasami balkonów, pionowy pas światła klatki schodowej, pojedyncze ciepłe okna; za nim czerwony wzór na Złotej 44 | ? | 2 |
+
+## Oznakowanie dróg rowerowych: skąd wymiary
+
+Z filmów pochodzi to, że znaki są i jak wyglądają (biały rower na asfalcie, białe strzałki, zebra tylko przez drogę rowerową). Rozmieszczenie: `src/data/rowerowe.js`, rysunek: `src/world/markings.js`.
+
+| Element | W grze | Źródło |
+|---|---|---|
+| Rower P-23 | 2,00 × 1,10 m, a gdy się nie mieści (droga węższa niż 2,6 m) odmiana mini 1,30 × 0,715 m; kształt obrysowany z rys. 5.2.9.1 | [Dz.U. 2015 poz. 1314](https://api.sejm.gov.pl/eli/acts/DU/2015/1314/text.pdf), s. 28–29, zmiana załącznika nr 2 do rozporządzenia o warunkach technicznych znaków |
+| Gdzie stoi rower | na początku drogi i za każdym skrzyżowaniem, na dwukierunkowej osobno dla każdego kierunku po prawej | jak wyżej, pkt 5.2.9.1 |
+| Powtarzanie | najdalej co ok. 60 m | nasz wybór: przepis podaje odstęp (50 m) tylko dla pasa ruchu dla rowerów na jezdni |
+| Strzałka na wprost, mini | 2 m, połowa zwykłej, za wjazdem z jezdni | jak wyżej (P-8 mini razem z P-23) i film 8:05 |
+| Pasy P-10 | długość 4 m przy zebrze przez jezdnię, poza tym 3 m, najmniej 2,5 m, prostopadle do drogi | jak wyżej, s. 23 (4 m, a w obszarze zabudowanym najmniej 2,5 m) |
+| Szerokość pasów | 0,3 m co 0,3 m | nasz wybór: zwykłe 0,5 m dałoby na drodze 2 m tylko dwa pasy |
+| Miejsca pasów i kierunek dróg | węzły `highway=crossing` i `oneway` | OpenStreetMap, `src/data/rowerowe-osm.js` |
+
+Pasy na przedłużeniu zebry są także tam, gdzie OSM podaje `crossing:markings=no` (10 miejsc, sześć z nich przy metrze Centrum i rondzie Dmowskiego), bo na filmie zebra przy rondzie jest (16:33). Alejki i dojścia do przystanków dostają pasy z geometrii chodników, więc nie każde z tych przejść istnieje naprawdę.

@@ -6,6 +6,7 @@ import { nagrania } from './people/human.js';
 import { wczytajPalce } from './people/palce.js';
 import { loadCity } from './data/load.js';
 import { applyLandmarks, MODELS, RESTYLE } from './landmarks/registry.js';
+import { rowerowe } from './data/rowerowe.js';
 import { zamek, teren, wczytajTeren } from './obszar.js'; // ?obszar=zamek: osobny kawałek mapy, docs/zamek/plan.md
 import { worldUniforms } from './world/shared.js';
 import { World } from './world/world.js';
@@ -70,6 +71,7 @@ try { city = (zamek ? applyZamek : applyLandmarks)(await cityPromise); } catch (
   const p = document.createElement('p'); p.id = 'error'; p.textContent = e.message; document.body.append(p);
   throw e;
 }
+rowerowe(city, zamek ? { jeden: [], pasy: [] } : {}); // rowery, strzałki i pasy dla pieszych na drogach rowerowych; po landmarkach, przed kaflami
 const wzgorze = zamek ? new TerenGL(renderer, teren.siatka, teren.y(0, 0)) : null; // przed pierwszym shaderem
 const SRODEK = { x: (city.bounds.minX + city.bounds.maxX) / 2, z: (city.bounds.minZ + city.bounds.maxZ) / 2 }; // środek mapy: cienie podczas lotu nad miastem
 const collision = CollisionWorld.fromCity(city), ZNANE = new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]); // bryły wyróżnione na minimapie
