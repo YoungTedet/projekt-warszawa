@@ -71,7 +71,7 @@ const poolMaterial = new THREE.ShaderMaterial({
   fragmentShader: 'varying vec2 p; uniform float uLamps; void main(){ float d = length(p); gl_FragColor = vec4(vec3(1., 0.62, 0.30) * pow(max(0., 1. - d), 1.7) * 0.12 * uLamps, 1.); }',
 });
 // Poświata wokół oprawy.
-const glowMaterial = new THREE.ShaderMaterial({
+export const glowMaterial = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uLamps: worldUniforms.uLamps },
   vertexShader: 'void main(){ vec4 v = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * v; gl_PointSize = clamp(2600. / -v.z, 3., 260.); }',
   fragmentShader: 'uniform float uLamps; void main(){ float d = length(gl_PointCoord - 0.5) * 2.; if (d > 1. || uLamps < 0.01) discard; gl_FragColor = vec4(vec3(1., 0.70, 0.38) * (pow(1. - d, 3.) * 0.75 + smoothstep(0.16, 0.05, d)) * uLamps, 1.); }',

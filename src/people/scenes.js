@@ -2,6 +2,8 @@ import { readProps, readSlabs, PROP } from '../data/props.js';
 import { inPolygon } from '../geo/polygon.js';
 import { Ground, YARD } from './podloze.js';
 import { MEADOWS } from './dogs.js';
+import { zamek } from '../obszar.js';
+import { TURYSCI, STADA, PARK, LODY, GRAJEK, Z_PSEM } from './zamek-sceny.js';
 import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
 import { benchSeat, CHAIR } from './siedziska.js';
 import { planTypow, planZiomka, ubierzMiejsca, ustawKawiarnie } from './typy.js';
@@ -55,7 +57,7 @@ export function* planSteps(city, collision, stops = []) {
 
   yield;
   // Budka z kebabem: obsługa, kolejka i jedzący przy stolikach, także nocą.
-  lessiPeople().forEach(([x, z, a, clip, opt], k) => { add(x, z, a, clip, rnd(k, 71), clip === 'barista' ? { ...opt, inside: 2 } : opt ?? {}); taken.push([x, z, 0.6]); });
+  if (!zamek) lessiPeople().forEach(([x, z, a, clip, opt], k) => { add(x, z, a, clip, rnd(k, 71), clip === 'barista' ? { ...opt, inside: 2 } : opt ?? {}); taken.push([x, z, 0.6]); });
 
   // Rozmowy w grupkach obok chodników i na placach.
   const group = (x, z, n, seed, clips = ['talk', 'listen', 'listen', 'drink', 'idle', 'crossed']) => { const r = 0.42 + n * 0.09, a0 = seed * 40; for (let k = 0; k < n; k++) { const a = a0 + (k / n) * TAU * (n === 2 ? 1 : 0.92) + (rnd(seed, k) - 0.5) * 0.25, s = rnd(seed + k, x); add(x + Math.cos(a) * r, z + Math.sin(a) * r, a + Math.PI + (rnd(k, seed) - 0.5) * 0.3, k === 0 ? 'talk' : some(clips, s * 9), s); } taken.push([x, z, r + 0.5]); };
@@ -75,13 +77,13 @@ export function* planSteps(city, collision, stops = []) {
 
   yield;
   // Turyści przed Pałacem: jedni robią zdjęcia, drudzy pozują.
-  for (let k = 0; k < 11; k++) {
-    const x = 196 + rnd(k, 31) * 62, z = -4 + rnd(k, 32) * 104, to = Math.atan2(-4 - z, 4 - x), s = rnd(k, 33); if (!free(x, z, 0.6)) continue; add(x, z, to, 'photo', s); taken.push([x, z, 1]);
+  for (let k = 0; k < (zamek ? TURYSCI.length * 9 : 11); k++) {
+    const T = zamek && TURYSCI[Math.floor(k / 9)], [x, z] = T ? [T.x + (rnd(k, 31) - 0.5) * 2 * T.r, T.z + (rnd(k, 32) - 0.5) * 2 * T.r] : [196 + rnd(k, 31) * 62, -4 + rnd(k, 32) * 104], to = T ? Math.atan2(T.co[1] - z, T.co[0] - x) : Math.atan2(-4 - z, 4 - x), s = rnd(k, 33); if (T && Math.hypot(x - T.co[0], z - T.co[1]) < 7) continue; if (!free(x, z, 0.6)) continue; add(x, z, to, 'photo', s); taken.push([x, z, 1]);
     const px = x + Math.cos(to) * 2.6, pz = z + Math.sin(to) * 2.6; if (s < 0.6 && free(px, pz, 0.5)) { add(px, pz, to + Math.PI, some(['idle', 'listen', 'crossed'], s * 11), rnd(k, 34)); if (s < 0.3) add(px - Math.sin(to) * 0.55, pz + Math.cos(to) * 0.55, to + Math.PI, 'idle', rnd(k, 35)); taken.push([px, pz, 0.9]); }
   }
 
   // Trawniki: koce, opalanie, siedzenie w kółku. Najgęściej w parku Świętokrzyskim.
-  const park = { x: 60, z: -240, r: 210 };
+  const park = zamek ? PARK : { x: 60, z: -240, r: 210 };
   for (const t of tiles) for (const a of t.areas) {
     if (a.k !== 'grass') continue; if (++m0 % 25 === 0) yield; const rings = a.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; }), xs = rings[0].map((p) => p[0]), zs = rings[0].map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
     if ((x1 - x0) * (z1 - z0) < 500) continue; const step = 11;
@@ -122,7 +124,7 @@ export function* planSteps(city, collision, stops = []) {
   const lawn = (x, z) => lawns.some(({ o, r }) => x > o[0] && x < o[1] && z > o[2] && z < o[3] && inPolygon(x, z, r));
   const place = (x, z, ang, hl, hw, relaxed = false) => { for (let d = 0; d < 45; d += 1.5) for (let k = 0, n = Math.max(1, Math.ceil(d * 2)); k < n; k++) { const X = x + Math.cos((k / n) * TAU) * d, Z = z + Math.sin((k / n) * TAU) * d; let ok = true; for (let u = -hl; ok && u <= hl; u += 0.9) for (let v = -hw; ok && v <= hw; v += 0.9) { const px = X + u * Math.cos(ang) - v * Math.sin(ang), pz = Z + u * Math.sin(ang) + v * Math.cos(ang); ok = free(px, pz, 0.3) && (relaxed || !on(px, pz, 0.05, 'p')) && !lawn(px, pz); } if (ok) return [X, Z]; } return null; };
   // Lodziarnia i foodtruck z kolejką. Okienko po stronie +v.
-  [{ kind: 'lody', near: [176, 172], ang: -0.33, n: 7 }, { kind: 'burger', near: [292, 208], ang: 1.24, n: 6 }].forEach((q, j) => {
+  (zamek ? LODY : [{ kind: 'lody', near: [176, 172], ang: -0.33, n: 7 }, { kind: 'burger', near: [292, 208], ang: 1.24, n: 6 }]).forEach((q, j) => {
     const at = place(...q.near, q.ang, 4.2, 4.4); if (!at) return; const [X, Z] = at, c = Math.cos(q.ang), s = Math.sin(q.ang), P = (u, v) => [X + u * c - (v - 2) * s, Z + u * s + (v - 2) * c]; const [tx, tz] = P(0, 0); props.push({ kind: q.kind, x: tx, z: tz, ang: q.ang });
     collision.add({ id: 'foodtruck', y0: 0, y1: 2.6, rings: [[[-2.3, -1.05], [2.3, -1.05], [2.3, 1.05], [-2.3, 1.05]].map(([u, v]) => P(u, v))] });
     { const [x, z] = P(0.35, 0.1); add(x, z, q.ang + Math.PI / 2, 'barista', rnd(j, 41), { age: 0.3, fit: 'jeans', without: [...STILL, 'sun', 'hat'], with: ['cap'] }, 0.42); }
@@ -132,14 +134,14 @@ export function* planSteps(city, collision, stops = []) {
 
   yield;
   // Grajek przy wejściu do metra Centrum i słuchacze w półkolu.
-  const m = place(312, 204, 0, 2.6, 2.6), sounds = [];
+  const m = place(...(zamek ? GRAJEK : [312, 204]), 0, 2.6, 2.6), sounds = [];
   if (m) { const [x, z] = m, a = -2.1; add(x, z, a, 'guitar', 0.37, { woman: false, age: 0.36, fit: 'jeans', style: 'curly', without: [...STILL, 'sun', 'phones', 'cap'] }); props.push({ kind: 'case', x: x + Math.cos(a) * 1.15, z: z + Math.sin(a) * 1.15, ang: a + Math.PI / 2 }, { kind: 'amp', x: x - Math.sin(a) * 0.9 - Math.cos(a) * 0.3, z: z + Math.cos(a) * 0.9 - Math.sin(a) * 0.3, ang: a }); sounds.push({ kind: 'guitar', x, z });
     ['clap', 'photo', 'listen', 'crossed', 'drink', 'talk', 'clap', 'idle'].forEach((clip, k) => { const b = a - 0.95 + k * 0.27, r = 2.9 + (k % 2) * 0.55 + rnd(k, 51) * 0.3, X = x + Math.cos(b) * r, Z = z + Math.sin(b) * r; if (free(X, Z, 0.3)) add(X, Z, b + Math.PI, clip, rnd(k, 52), k === 2 ? { age: 0.12 } : {}); }); }
 
   yield;
   // Właściciele psów: na łące psy biegają luzem, a pan stoi z boku; dalej ludzie, którzy przystanęli z psem na smyczy.
-  MEADOWS.forEach(([X, Z, r, n], j) => { for (let k = 0; k < n; k++) for (let q = 0; q < 14; q++) { const a = j * 1.7 + (k / n) * 1.6 + q * 0.45, x = X + Math.cos(a) * (r + 0.6), z = Z + Math.sin(a) * (r + 0.6); if (!free(x, z, 0.5)) continue; add(x, z, a + Math.PI, 'leashStand', rnd(k + j * 7, 91), { without: ['tote'] }); spots.at(-1).dog = { n: 1, home: [X, Z, r] }; taken.push([x, z, 0.9]); break; } });
-  DOG_STOPS.forEach(([x, z, ang], k) => { const p = place(x, z, 0, 0.9, 0.9, true); if (!p) return; add(p[0], p[1], ang, 'leashStand', rnd(k, 93), { without: ['tote'] }); spots.at(-1).dog = { n: 1 }; taken.push([p[0], p[1], 1.6]); });
+  if (!zamek) MEADOWS.forEach(([X, Z, r, n], j) => { for (let k = 0; k < n; k++) for (let q = 0; q < 14; q++) { const a = j * 1.7 + (k / n) * 1.6 + q * 0.45, x = X + Math.cos(a) * (r + 0.6), z = Z + Math.sin(a) * (r + 0.6); if (!free(x, z, 0.5)) continue; add(x, z, a + Math.PI, 'leashStand', rnd(k + j * 7, 91), { without: ['tote'] }); spots.at(-1).dog = { n: 1, home: [X, Z, r] }; taken.push([x, z, 0.9]); break; } });
+  (zamek ? Z_PSEM : DOG_STOPS).forEach(([x, z, ang], k) => { const p = place(x, z, 0, 0.9, 0.9, true); if (!p) return; add(p[0], p[1], ang, 'leashStand', rnd(k, 93), { without: ['tote'] }); spots.at(-1).dog = { n: 1 }; taken.push([p[0], p[1], 1.6]); });
 
   if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, rnd(k, 61), {}, pitY(x, z) + (/^sit/.test(clip) ? 0.035 : 0)); }); // dno patelni
   const lowSolids = []; if (collision.floor(...lower(0, 25), 0) < 0) { // zgromadzenie, grajek i handel
@@ -148,7 +150,7 @@ export function* planSteps(city, collision, stops = []) {
 
   yield;
   // Stada gołębi: otwarte miejsca na placach z dala od jezdni.
-  const flocks = []; for (const [x, z] of [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) flocks.push(p); }
+  const flocks = []; for (const [x, z] of zamek ? STADA : [[214, 56], [236, 96], [262, 30], [186, 20], [300, 190], [332, 214], [170, 188], [-70, 250], [-150, 285], [396, 40], [160, -160], [-30, 206], [246, -40], [112, 132], [-250, 290]]) { const p = place(x, z, 0, 1.6, 1.6); if (p) flocks.push(p); }
   yield;
   // Nikt nie stoi na jezdni, w ścianie ani w kimś innym: przy zbyt bliskich miejscach zostaje pierwsze z nich.
   const room = new Map(), ground = Ground.of(city), ok = spots.filter((s) => {

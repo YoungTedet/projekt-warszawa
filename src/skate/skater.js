@@ -1,5 +1,7 @@
 // Fizyka deskorolki. Bez DOM i three.js, więc triki da się testować w Node (scripts/skate-test.mjs).
 // Umiejętność siedzi w pięciu rzeczach: naładowanie ollie, złapanie deski, domknięcie obrotu, balans i łączenie trików w jedną linię.
+import { teren } from '../obszar.js';
+import { zbocze, opadanie } from './zbocze.js';
 import { FLIPS, GRINDS, GRABS, describeAir, sideOf } from './tricks.js';
 import { findLock, bend, fallTime, CONTACT } from './lock.js';
 import { KERB } from './kerbs.js';
@@ -108,7 +110,8 @@ export class Skater {
     this.prevCrouch = inp.crouch; if (!this.charging) this.relF = this.relB = false; else { this.relF ||= !inp.fwd; this.relB ||= !inp.back; } // puszczone w przysiadzie i wciśnięte od nowa też się liczy
     const lean = this.state === 'grind' ? GRINDS[this.grind.id].tilt ?? 0 : this.man ? (this.man.nose ? -0.24 : 0.24) + this.man.bal * -0.08 : 0;
     this.tilt += (lean - this.tilt) * Math.min(1, dt * 14);
-    if (this.state === 'roll') this.stepRoll(inp, dt); else if (this.state === 'air') this.stepAir(inp, dt); else this.stepGrind(inp, dt);
+    if (!teren.plasko) zbocze(this, dt);
+    if (this.state === 'roll') this.stepRoll(inp, dt); else if (this.state === 'air') this.stepAir(inp, dt); else this.stepGrind(inp, dt); if (!teren.plasko) opadanie(this, this.state === 'air');
     this.rubT -= dt; if (this.rubT > 0.65 && this.state === 'roll') { const [fx, fz] = this.fwd(), q = this.rubS * 0.9 * dt; this.world.move(this, -fz * q, fx * q, this.y, TUNE.radius, TUNE.height, TUNE.step); } // bark odbija o kilkanaście centymetrów w bok
     if (this.people) this.meet();
   }

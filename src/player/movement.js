@@ -1,3 +1,5 @@
+import { teren } from '../obszar.js';
+import { opadanie } from '../skate/zbocze.js';
 // Ruch gracza bez DOM i bez three.js. Profil opisuje pojazd: rower to kolejny profil, nie nowy moduł.
 // Pieszo prędkość ma masę: osobno rozpędzanie, hamowanie i siła boczna, więc w biegu zakręt jest szeroki, a zwrot zaczyna się od hamowania.
 export const PROFILES = {
@@ -56,6 +58,7 @@ export class Mover {
         if (s > 1e-3) this.grade += (clamp(d / s, -0.7, 0.7) - this.grade) * (1 - Math.exp(-dt * 7)); else this.grade *= Math.exp(-dt * 7);
       }
     }
+    if (!teren.plasko && !this.flying) opadanie(this, !this.ground);
     if (!this.ground) {
       this.off += dt; this.vy = Math.max(-60, this.vy - GRAVITY * dt); let ny = this.y + this.vy * dt;
       if (this.vy > 0 && (ny + P.height + 0.05 > (U ? U.ceil(this.x, this.z, this.y) : Infinity) || W.hits(this.x, this.z, ny, P.radius, P.height, 0.02))) { ny = this.y; this.vy = 0; } // głowa pod stropem albo daszkiem

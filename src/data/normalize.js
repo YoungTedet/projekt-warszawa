@@ -288,6 +288,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
         const width = num(t.width) ?? (t.highway === 'pedestrian' ? 6 : k === 'c' ? 2.2 : 3);
         if (k === 'f' && !/^(steps|platform)$/.test(t.highway) && t.footway !== 'crossing') footways.push({ line, width: Math.min(width, 12) });
         const mid = line[line.length >> 1], s = t.surface === 'asphalt' ? 'a' : /^(ground|dirt|earth|grass)$/.test(t.surface) ? 'g' : /^(paving_stones|sett|cobblestone)$/.test(t.surface) ? 'k' : null, path = { k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.footway === 'crossing' || t.cycleway === 'crossing' ? { x: 1 } : {}), ...(t.name ? { n: t.name } : {}) };
+        if (area.zero && t.highway === 'steps' && t.tunnel !== 'yes' && t.indoor !== 'yes') (tl.steps ??= []).push({ w: path.w, p: path.p, n: +t.step_count || 0, h: t.handrail === 'no' ? 0 : 1 }); // schody na zboczu: tylko obszary z terenem
         tl.paths.push(path); if (k === 'f' && s) alleys.push([path, mid, s]);
       }
     }
@@ -339,6 +340,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
   for (const l of paint.stops) tile(l.x, l.z).stops.push(cm(l.x), cm(l.z), Math.round(l.a * 1000), cm(l.w));
   for (const [r, list] of paint.wear) r.out.wr = list.flat();
   report.paint = { lines: paint.lines.length, arrows: paint.arrows.length, stops: paint.stops.length };
+  if (area.zero) for (const e of elements) if (e.type === 'way' && e.tags?.barrier === 'city_wall') { const p = e.nodes.map((n) => nodes.get(n)).filter(Boolean); if (p.length > 1) (tile(...p[p.length >> 1]).mury ??= []).push({ h: cm(Math.min(9, parseFloat(e.tags.height) || 4.5)), p: flat(p) }); } // mury obronne: tylko okolice Zamku
   for (const f of eq.fences) { const m = f.p[f.p.length >> 1]; tile(...m).fences.push({ k: f.k, h: cm(f.h), p: flat(f.p) }); }
   for (const q of eq.slabs) tile(...innerPoint([q.r])).slabs.push({ h: cm(q.h), r: flat(q.r), ...(q.e.length ? { e: q.e } : {}) });
   for (const [x, z] of eq.parkLamps) tile(x, z).parkLamps.push(cm(x), cm(z), 0);

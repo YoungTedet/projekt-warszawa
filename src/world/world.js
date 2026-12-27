@@ -19,6 +19,8 @@ import { buildFountains } from './fountains.js';
 import { view, sees } from './view.js';
 import { layout } from './geometry.js';
 import { compile, submit, ready } from './shaders.js';
+import { zamek } from '../obszar.js';
+import { cokoly, osadz, potnij, schody } from './na-terenie.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
@@ -81,10 +83,10 @@ export class World {
   // Detale landmarków dochodzą po kaflach, każdy osobno, żeby nie blokować ruchu.
   // `place` = klucz z BELOW: tylko to, co stoi w kadrze przy starcie pod ziemią. Bez niego reszta, po zakończeniu tamtego.
   async decorate(place) {
-    const { DECOR, BELOW } = await import('../landmarks/decor/index.js'); if (!place) await this.opening; this.made ??= new Set();
+    const { DECOR, BELOW } = zamek ? await import('../landmarks/decor/zamek.js') : await import('../landmarks/decor/index.js'); if (!place) await this.opening; this.made ??= new Set();
     for (const make of place ? BELOW[place] : DECOR) {
       if (this.made.has(make)) continue; this.made.add(make);
-      const list = make({ facadeMaterial: this.material, propMaterial, lampMaterial, worldUniforms });
+      const list = make({ city: this.city, renderer: this.renderer, facadeMaterial: this.material, propMaterial, lampMaterial, worldUniforms });
       for (const o of list) { o.updateMatrixWorld(true); o.traverse((q) => { q.matrixAutoUpdate = false; if (q.userData.lod) { q.boundingSphere ??= q.geometry.boundingSphere; this.lods.push(q); } }); this.scene.add(o); }
       this.onTile();
       await new Promise((r) => setTimeout(r, 0));
@@ -252,7 +254,7 @@ export class World {
   buildTile(key) {
     const tile = this.city.tiles[key], group = new THREE.Group();
     group.name = `kafel ${key}`;
-    group.add(...buildGround(tile));
+    group.add(...buildGround(tile)); if (zamek) for (const m of group.children) if (!m.isInstancedMesh && m.renderOrder !== 0) m.geometry = potnij(m.geometry); const ziemi = group.children.length;
     const { geometry: g, near, balconies, signs, stuff } = buildBuildings(tile, { near: NEW_LOOK });
     const more = [...buildSigns(signs, this.city.names ?? []), ...buildWires(tile)];
     if (more.length) group.add(...more);
@@ -260,7 +262,9 @@ export class World {
     if (stuff.length) group.add(...buildStuff(stuff));
     if (g) { const m = new THREE.Mesh(g, this.material); m.castShadow = m.receiveShadow = true; group.add(m); }
     if (near) group.add(detailMesh(near, this.material));
+    if (zamek) { for (const m of group.children.slice(ziemi)) m.traverse((o) => o.isMesh && osadz(o)); const c = cokoly(tile); if (c) group.add(c); }
     const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
+    if (zamek) { for (const o of [...extras, ...group.children.slice(0, ziemi)]) o.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.renderOrder) m.geometry = potnij(m.geometry); }); const s = schody(tile); if (s) group.add(s); }
     if (extras.length) group.add(...extras);
     const trees = buildTrees(tile, key);
     if (trees) group.add(trees);

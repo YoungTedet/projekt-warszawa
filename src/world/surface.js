@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { NEW_LOOK } from '../look.js';
 import { NOISE } from './noise.js';
+import { zamek } from '../obszar.js';
 import { worldUniforms } from './shared.js';
 import { GRASS_TONE, GRASS_UNIFORMS } from './grass.js';
 import { TEX_GLSL, texUniforms } from './textures.js';
@@ -92,7 +93,7 @@ const CALM_TRACK = [
 const PAVING = calm(`
   void paving(inout vec3 col, inout float k){
     vec2 q = ${CITY} * gp, size = vec2(0.50), c; float shift = 0., vary = 0.17, lines = 0.40; vec3 tone = vec3(0.90, 0.915, 0.93);
-    if (distance(gp, vec2(-535., -165.)) < 95.) { size = vec2(0.20, 0.10); shift = 0.5; vary = 0.30; lines = 0.42; tone = vec3(0.80, 0.80, 0.81); }
+    ${zamek ? 'if (true) { size = vec2(0.60, 0.40); shift = 0.5; vary = 0.26; tone = vec3(0.93, 0.91, 0.87); } else' : ''} if (distance(gp, vec2(-535., -165.)) < 95.) { size = vec2(0.20, 0.10); shift = 0.5; vary = 0.30; lines = 0.42; tone = vec3(0.80, 0.80, 0.81); }
     else if (q.y > 265.) { shift = 0.5; tone = vec3(1.0, 0.965, 0.91); }
     else if (q.y < -262. || q.x > 235. && q.x < 312. || q.x < -396. && q.x > -470.) { size = vec2(0.90, 0.60); shift = 0.5; vary = 0.22; tone = vec3(0.86, 0.86, 0.865); }
     else if (q.x > 311. && q.x < 380.) { size = vec2(0.60); tone = vec3(0.98, 0.98, 0.97); }
@@ -117,9 +118,10 @@ const SETT = `
     vec2 q = ${CITY} * gp; vec2 b = bond(q, vec2(0.21, 0.12), 0.010, 6.);
     k *= 1. + b.x * 0.42; diffuseColor.rgb *= warm(b.x * 1.3); k *= 1. - 0.45 * b.y; matCell(k, 1, q, floor(q / vec2(0.21, 0.12)), 0.8, 1.);
     k *= 0.86 + 0.28 * nFbm(gp * 0.12); k *= 0.93 + 0.14 * nVal(gp * 1.7); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.12 * fade(80.);`;
+const SMUGI = zamek ? 9 : 3; // mapa lamp okolic Zamku jest gęstsza, więc trzy próbki rozpadałyby się na osobne plamy
 // Tło miasta: te same płyty co chodnik (ścieżki łączą się z nim bez szwu), a przy Pałacu pola granitu w ramach z kostki.
 const BASE = `
-    float court = 1. - smoothstep(215., 235., distance(gp, vec2(40., 10.))); vec3 tint0 = diffuseColor.rgb, walk = vec3(0.); float k0 = k;
+    float court = ${zamek ? '0.' : '1. - smoothstep(215., 235., distance(gp, vec2(40., 10.)))'}; vec3 tint0 = diffuseColor.rgb, walk = vec3(0.); float k0 = k;
     if (court < 1.) { ${SLAB} walk = diffuseColor.rgb * k; diffuseColor.rgb = tint0; k = k0; }
     if (court > 0.) {
     vec2 q = ${CITY} * gp, cell = vec2(3.2, 2.5), m = mod(q, cell); float w = max(gpw, 1e-4);
@@ -291,7 +293,7 @@ const gloss = ([sky, sun, power, grain, wet = 0.16]) => `
     if (lamp) { vec3 H2 = normalize(kwLampDir + V); float f2 = 0.04 + 0.96 * pow(1. - clamp(dot(V, H2), 0., 1.), 5.); outgoingLight += kwLampLight * f2 * pow(clamp(dot(normalize(N + Ns), H2), 0., 1.), ${(power * 0.5).toFixed(1)}) * ${(sun * 2.4).toFixed(2)} * g; }
     if (kwSunDir.w > 0.5) { // smugi latarni na jezdni: natężenie z mapy lamp w miejscu, do którego trafia promień odbity
       vec3 R = reflect(-V, normalize(Ns + vec3(nVal(gp * 5.) - 0.5, 0., nVal(gp * 5. + 31.) - 0.5) * 0.010 * fade(5.))); vec2 to = normalize(R.xz + 1e-4) * min(7.5 * length(R.xz) / max(R.y, 0.05), 90.), c = (kwP.xz - kwBox.xy) * kwBox.zw; float e = 0.;
-      for (int i = 0; i < 3; i++) { vec2 uv = c + to * (0.62 + 0.38 * float(i)) * kwBox.zw; float s = textureLod(kwLamp, uv, 0.).x * kwEdge(uv); s = min(s * 0.24, 1.); e += s * s * s; }
+      for (int i = 0; i < ${SMUGI}; i++) { vec2 uv = c + to * (0.62 + ${(1.14 / SMUGI).toFixed(3)} * float(i)) * kwBox.zw; float s = textureLod(kwLamp, uv, 0.).x * kwEdge(uv); s = min(s * 0.24, 1.); e += s * s * s${zamek ? ` * ${(3 / SMUGI).toFixed(3)}` : ''}; }
       if (e > 0.01) e *= smoothstep(9., 3., textureLod(kwOpen, c + to * 0.5 * kwBox.zw, 0.).w); e *= q * q * q * ${wet.toFixed(2)} * g; outgoingLight += kwLampCol.rgb * e / (1. + 5. * e); } /* miękki sufit: sucha jezdnia lśni, ale nie lustrzy jak kałuża */
   }
   #include <opaque_fragment>`;

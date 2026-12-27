@@ -1,6 +1,9 @@
 // Pobiera dane OSM przez Overpass API i zapisuje surowy plik. Uruchamiane ręcznie (npm run data).
 import { writeFile, mkdir } from 'node:fs/promises';
-import { AREA } from '../config/area.js';
+import { AREA as CENTRUM } from '../config/area.js';
+import { ZAMEK } from '../config/zamek.js';
+// `zamek` jako argument pobiera okolice Zamku do osobnych plików, z murami obronnymi i pomnikami.
+const zamek = process.argv.includes('zamek'), AREA = zamek ? ZAMEK : CENTRUM, SUROWE = zamek ? 'zamek-' : '';
 
 const SERVERS = [
   'https://overpass-api.de/api/interpreter',
@@ -20,7 +23,7 @@ const query = `[out:json][timeout:90][bbox:${south},${west},${north},${east}];
   wr["place"="square"];
   node["natural"="tree"]; node["highway"~"^(crossing|street_lamp|traffic_signals|bus_stop)$"];
   node["railway"="tram_stop"]; node["amenity"~"^(bench|waste_basket|bicycle_parking|bicycle_rental|parcel_locker|post_box)$"]; node["advertising"]; node["barrier"="bollard"]; node["shop"="kiosk"];
-  way["railway"="platform"]; way["public_transport"="platform"]; way["barrier"~"^(fence|hedge|wall|retaining_wall)$"];
+  way["railway"="platform"]; way["public_transport"="platform"]; way["barrier"~"^(fence|hedge|wall|retaining_wall)$"];${zamek ? '\n  wr["barrier"="city_wall"]; nwr["historic"]; nwr["tourism"="artwork"]; way["barrier"="handrail"];' : ''}
 );
 out body; >; out skel qt;`;
 // Sklepy i lokale: potrzebne tylko miejsce i branża. Nazwy na szyldach są zmyślone (src/data/shops.js).
@@ -65,9 +68,9 @@ async function download(query, file) {
   }
   const dir = new URL('../data/raw/', import.meta.url), text = JSON.stringify(data);
   await mkdir(dir, { recursive: true });
-  await writeFile(new URL(file, dir), text);
-  console.log(`Zapisano data/raw/${file}: ${data.elements.length} elementów, ${(text.length / 1e6).toFixed(1)} MB`);
+  await writeFile(new URL(SUROWE + file, dir), text);
+  console.log(`Zapisano data/raw/${SUROWE}${file}: ${data.elements.length} elementów, ${(text.length / 1e6).toFixed(1)} MB`);
 }
 // `node scripts/fetch-osm.mjs shops` odświeża same lokale.
-if (process.argv[2] !== 'shops') await download(query, 'osm.json');
+if (!process.argv.includes('shops')) await download(query, 'osm.json');
 await download(shopQuery, 'shops.json');

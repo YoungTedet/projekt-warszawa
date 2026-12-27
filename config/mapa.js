@@ -29,3 +29,13 @@ export const MIEJSCA = [
   { id: 'filharmonia', name: 'Filharmonia Narodowa', typ: 'm', waga: 4, at: [358, -290], stoi: [361, -359, 180, 8], opis: 'Tu odbywa się Konkurs Chopinowski' },
   { id: 'lessi', name: 'Kebab Lessi', typ: 'm', waga: 3, at: [118, 284], stoi: [114, 295, 23, 0], opis: 'Legenda nocnych powrotów' },
 ];
+// Drugi kawałek mapy: okolice Zamku (config/zamek.js). Współrzędne w jego układzie, z początkiem przy Kolumnie Zygmunta.
+export const ZAMKOWE = [
+  { id: 'zamek', name: 'Zamek Królewski', typ: 'm', waga: 10, at: [85, -54], stoi: [-10, 22, 25, 8], opis: 'Plac Zamkowy i Kolumna Zygmunta' },
+  { id: 'syrenka', name: 'Rynek z Syrenką', typ: 'p', waga: 9, at: [-82, -282], stoi: [-92, -272, 45, 4], opis: 'Kolorowe kamienice i ogródki kawiarni' },
+  { id: 'schodki', name: 'Kamienne Schodki', typ: 'p', waga: 8, at: [-75, -364], stoi: [-30, -431, 217, 8], opis: 'Schody z Rynku w stronę Wisły' },
+  { id: 'barbakan', name: 'Barbakan', typ: 'm', waga: 7, at: [-218, -371], stoi: [-214, -332, 60, 6], opis: 'Ceglane mury obronne' },
+  { id: 'katedra', name: 'Archikatedra św. Jana', typ: 'm', waga: 6, at: [8, -180], stoi: [-17, -150, 25, 14], opis: 'Świętojańska, w pół drogi na Rynek' },
+];
+// Gdzie leży początek układu okolic Zamku w układzie centrum (metry), policzone z obu `origin`.
+export const DO_ZAMKU = [503, -1720];

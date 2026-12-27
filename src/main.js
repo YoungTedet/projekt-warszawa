@@ -6,6 +6,7 @@ import { nagrania } from './people/human.js';
 import { wczytajPalce } from './people/palce.js';
 import { loadCity } from './data/load.js';
 import { applyLandmarks, MODELS, RESTYLE } from './landmarks/registry.js';
+import { zamek, teren, wczytajTeren } from './obszar.js'; // ?obszar=zamek: osobny kawałek mapy, docs/zamek/plan.md
 import { worldUniforms } from './world/shared.js';
 import { World } from './world/world.js';
 import { aim } from './world/view.js';
@@ -36,7 +37,10 @@ import { Woda } from './world/kaluze.js';
 import { Samolot } from './world/samolot.js';
 import { SpotyModele } from './world/spoty-modele.js';
 import { SPOTY, wMiescie, start as startSpotu } from './landmarks/spoty.js';
-import { START } from '../config/places.js';
+import { START as CENTRUM } from '../config/places.js';
+import { MIEJSCA, ZAMKOWE } from '../config/mapa.js';
+import { applyZamek, START as PLAC } from './landmarks/zamek.js';
+import { TerenGL } from './world/teren-gl.js';
 import { loadFoto } from './world/grafiki.js';
 import { loadGraffiti } from './world/graffiti.js';
 import { loadBodies, preloadBodies, ready } from './world/nadwozia.js';
@@ -46,7 +50,8 @@ import { RzeczyWidok } from './world/rzeczy.js';
 import { nameOf, B } from './player/gamepad.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
-const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
+const START = zamek ? PLAC : CENTRUM, DANE = `${import.meta.env.BASE_URL}data/`;
+const cityPromise = zamek ? Promise.all([loadCity(`${DANE}zamek.json`), wczytajTeren(`${DANE}zamek-teren.bin`)]).then(([c]) => c) : loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
 const renderer = new THREE.WebGLRenderer({ antialias: false, reversedDepthBuffer: true, powerPreference: 'high-performance' });
 const graphics = new Graphics(), quality = new Quality(graphics), pace = new Pace(); // ustawienia grafiki, tryb automatyczny, limit klatek
 document.getElementById('app').append(renderer.domElement);
@@ -60,10 +65,11 @@ const hud = createHud({ onTime: nextTime, onFly: toggleFly, onGraphics: () => sk
 const sound = new Sound();
 addEventListener('pointerdown', () => sound.start()); addEventListener('keydown', () => sound.start(), { once: true });
 let city;
-try { city = applyLandmarks(await cityPromise); } catch (e) {
+try { city = (zamek ? applyZamek : applyLandmarks)(await cityPromise); } catch (e) {
   const p = document.createElement('p'); p.id = 'error'; p.textContent = e.message; document.body.append(p);
   throw e;
 }
+const wzgorze = zamek ? new TerenGL(renderer, teren.siatka, teren.y(0, 0)) : null; // przed pierwszym shaderem
 const collision = CollisionWorld.fromCity(city), ZNANE = new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]); // bryły wyróżnione na mapach
 const mover = new Mover(collision), stride = new Stride(); // stride: rytm kroku, z niego kamera, dźwięk i nogi
 const controls = new Controls(renderer.domElement, { onAction });
@@ -72,7 +78,7 @@ const TORY = []; // miejsca z własnym wejściem na deskę: na mapie w telefonie
 if (city.skate) TORY.push({ id: 'miejscowka', name: 'Miejscówka na deskę', opis: 'Skrzynki, rurki i kąty przy Pałacu', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
 if (hasZagroda(city.bounds)) TORY.push({ id: 'zagroda', name: 'Skatepark Zagroda', opis: 'Betonowy skatepark z niecką', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
 for (const s of SPOTY) if (wMiescie(s, city.bounds) && s.id !== 'galeria-2') TORY.push({ id: s.id, name: s.name, opis: s.opis, skate: startSpotu(s) }); // skate ma wysokość na końcu, gdy spot stoi na tarasie
-const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post;
+const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post; world.renderer = renderer;
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; const P = legPose(m, st, back); return skate.carry.on ? skate.carry.pose(P, body.legs.yaw + Math.PI / 2, body.legs.sway) : trzyma.poza(P); }; // deska niesiona w dłoni (skate/carry.js) albo telefon
 const trzyma = (skate.rider.telefon = new TelefonReka()); // telefon w prawej dłoni postaci
 const samolot = new Samolot(scene);
@@ -162,10 +168,12 @@ const loki = import('./people/miasto.js').then((m) => m.gracz(GRACZ, renderer, {
 stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem(stride)]);
 skate.menu.extend('Ustawienia', () => sound.settings()); // suwaki głośności: src/audio/mixer.js
 let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (captions ? captions.items() : [])); // głosy: docs/glosy.md
-goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
+const PRZYLOT = q.has('cel') ? (zamek ? ZAMKOWE : MIEJSCA).find((m) => m.id === q.get('cel')) : null; // z drugiego kawałka mapy: ?obszar=…&cel=<id z config/mapa.js>
+if (PRZYLOT) goTo(...PRZYLOT.stoi); else goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 sky.set(Math.max(0, TIMES.findIndex((t) => t.id === (q.get('pora') ?? 'golden')))); // bez „pora” w adresie gra zaczyna się o złotej godzinie
+if (zamek) document.getElementById('osm')?.append(' | Wysokości terenu: GUGiK, NMT');
 hud.setTime(sky.current.label);
-hud.help(!q.has('x') && !q.has('deska'));
+hud.help(!q.has('x') && !q.has('deska') && !PRZYLOT); if (PRZYLOT && q.has('jazda')) toggleBoard();
 if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
 
 function resize() { renderer.setPixelRatio(Math.min(graphics.dpr(), 2) * graphics.get('res')); /* okno mogło trafić na inny ekran */ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); graphics.emit(); }
@@ -217,7 +225,7 @@ function frame(now) {
   sky.update(mover.x, O.y, mover.z); if (settled) spotyModele.update(dt, mover.x, O.y, mover.z, world.detail); samolot.update(dt, camera, sky.current.lit, controls.yaw, O.y);
   if (far && n % (M ? 4 : 10) === 0) far.update(O.x, O.y, O.z);
   captions?.frame(dt, camera);
-  world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); }
+  wzgorze?.klatka(camera.position, dt); world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); }
   if (settled && !M && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
   if (minimap && !M && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
   if (streets && n % 10 === 0) { hud.setStreet(underground.name(mover.x, mover.y, mover.z) ?? streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
@@ -227,7 +235,7 @@ function frame(now) {
 frame(last);
 if (mover.y < -0.6) world.open(world.decorate(mover.x > -40 ? 'wschod' : 'zachod').then(() => underground.build())); // start pod ziemią: obraz dopiero z posadzką i ścianami
 const stats = { interactive: performance.now(), complete: 0 };
-import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({ root: hud.root, controls, sound, pora: () => sky.current.id, naDesce: () => skate.active, miejsce: () => streets?.at(mover.x, mover.z) || 'Warszawa', mapa: { city, wazne: ZNANE, gra: gdzie, ulica: (x, z) => streets?.at(x, z) || '', przenies, wolne: (x, y, z) => !collision.hits(x, z, y, 0.25, 0.3, 0, 0), noc: () => sky.current.id === 'night', spoty: [...TORY.map((t) => ({ ...t, start: t.skate, text: t.opis })), ...skate.spots], zamknieta: (plynnie) => { glide = plynnie ? { t: 0, time: 0.6, p: camera.position.clone(), q: camera.quaternion.clone() } : null; view(); } } }); const zamknij = telefon.aparat.zamknij.bind(telefon.aparat); telefon.aparat.zamknij = () => { zamknij(); view(); }; if (import.meta.env.DEV) window.__app.telefon = telefon; }).catch((e) => console.warn('Telefon:', e.message));
+import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({ root: hud.root, controls, sound, pora: () => sky.current.id, naDesce: () => skate.active, miejsce: () => streets?.at(mover.x, mover.z) || 'Warszawa', mapa: { city, wazne: ZNANE, gra: gdzie, ulica: (x, z) => streets?.at(x, z) || '', przenies, wolne: (x, y, z) => !collision.hits(x, z, y, 0.25, 0.3, 0, 0), noc: () => sky.current.id === 'night', spoty: zamek ? [] : [...TORY.map((t) => ({ ...t, start: t.skate, text: t.opis })), ...skate.spots], wyjedz: (c, deska) => { const p = new URLSearchParams({ ...(c.obszar === 'zamek' ? { obszar: 'zamek' } : {}), cel: c.id, pora: sky.current.id, ...(deska ? { jazda: 1 } : {}) }); location.assign(`${location.pathname}?${p}`); }, zamknieta: (plynnie) => { glide = plynnie ? { t: 0, time: 0.6, p: camera.position.clone(), q: camera.quaternion.clone() } : null; view(); } } }); const zamknij = telefon.aparat.zamknij.bind(telefon.aparat); telefon.aparat.zamknij = () => { zamknij(); view(); }; if (PRZYLOT) telefon.mapa.przylot(() => settled); if (import.meta.env.DEV) window.__app.telefon = telefon; }).catch((e) => console.warn('Telefon:', e.message));
 renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
 // Właściwy skater wchodzi do gry, gdy tylko karta jest gotowa, obok wczytywania miasta. Postać zastępcza pokazuje się dopiero, gdy nie zdąży w 4 s od pierwszej klatki albo gdy pliku nie ma.
 skate.rider.turn.visible = false; // postaci nie widać, dopóki się nie wczyta
@@ -253,6 +261,6 @@ world.stream().then(async () => {
   const joined = world.decorate().then(() => { ruszone = new RzeczyWidok(scene, world, sky, rzeczy); return world.joinGround(); });
   // Dalekie tło dochodzi na końcu; bez pliku far.bin miasto działa jak dawniej.
   loadReady().then((ok) => ok && sky.refresh()); // meble uliczne z gotowych modeli
-  import('./world/far.js').then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); wczytajPalce(); wczytajWstawanie(); });
+  (zamek ? Promise.reject(new Error('okolice Zamku nie mają dalekiego tła')) : import('./world/far.js')).then(({ FarCity }) => { far = new FarCity(scene, { sky, facadeMaterial: world.material, bounds: city.bounds, lods: world.lods }); if (import.meta.env.DEV) window.__app.far = far; parts.far = far; applied.all(); return far.build(); }).catch((e) => console.warn('Dalekie tło:', e.message)).then(() => joined).then(async () => { world.gather(); stats.joined = performance.now(); await world.warm(renderer, camera, post.enabled ? post.main : null).catch((e) => console.warn('Shadery:', e.message)); settled = true; nagrania().start(); wczytajPalce(); wczytajWstawanie(); });
 });
 if (import.meta.env.DEV) window.__app = { rzeczy, woda, samolot, stride, body, underground, goTo, goSkate, toggleBoard, skate, sound, frame, mover, controls, renderer, scene, camera, sky, world, collision, quality, stats, post, graphics, textures };

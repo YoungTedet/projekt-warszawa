@@ -1,4 +1,5 @@
 // Skatepark Zagroda (Taras PSW) w parku Świętokrzyskim, na północ od Pałacu. Położenie z OSM (way 928938690).
+import { zamek } from '../obszar.js';
 // Jeden opis dla fizyki, kolizji i rysowania (landmarks/decor/zagroda.js). Bez three.js: używa go też tester.
 // Osie lokalne: u na wschód wzdłuż placu, v na południe ku Pałacowi.
 export const FRAME = { x: 127, z: -258, angle: -18.6 };
@@ -61,4 +62,4 @@ export function zagrodaEdges() {
   ];
 }
 // Skatepark należy do miasta tylko wtedy, gdy mieści się w pobranym obszarze.
-export const hasZagroda = (b) => FRAME.x - 45 > b.minX && FRAME.x + 45 < b.maxX && FRAME.z - 30 > b.minZ && FRAME.z + 30 < b.maxZ;
+export const hasZagroda = (b) => !zamek && FRAME.x - 45 > b.minX && FRAME.x + 45 < b.maxX && FRAME.z - 30 > b.minZ && FRAME.z + 30 < b.maxZ;
