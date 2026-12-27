@@ -180,3 +180,9 @@ To wzór dla peronu M2:
 7. **Testy i wydajność.** Podziemia rysują się tylko pod ziemią, a z obu stacji naraz tylko ta, przy której jest gracz.
 
 Części 3 i 4 można robić równolegle po skończeniu 1 i 2.
+
+## Wejścia z ulicy (27.12.2026)
+
+Kształt według filmu „The Warsaw You Don't See in Travel Guides” (Wonderful World, YouTube `i5hZqPJ1_Lg`, opubl. 30.09.2026), 2:45–4:15. Film służył tylko do oglądania, kadrów nie ma w repozytorium.
+Z filmu: szkło w przekroju litery M, dwa szczyty i dolina, wysokość spada ku tyłowi, stalowe zastrzały, ciemny cokół ok. 1 m, zaokrąglone kamienne policzki przy zejściu, gięty brązowy dźwigar, okrągły żółty znak M z czerwoną obwódką, windy w żółtym szkle.
+Dokładnie obejrzane jest tylko wejście północno-wschodnie; pozostałe mają ten sam kształt, a wysokości są oszacowane na oko.
