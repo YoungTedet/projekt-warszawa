@@ -15,6 +15,10 @@ export const HUBBA = { u: 114, w: 6, v: 89.6, n: 4, d: 0.45, F: FLOOR.small, gr:
 export const hubbaY = (v) => { const H = HUBBA, k = Math.max(0, Math.min(1, (v - H.v0) / (H.v1 - H.v0))); return H.top + (H.end - H.top) * k; };
 export const hubbaTop = (i) => HUBBA.F * (1 - i / (HUBBA.n + 1)); // i = 1…n
 
+// Skarpa: przedłużony podest portyku północno-zachodniego, z którego zeskakuje się 1,2 m na płyty; od północy murek. Niska platforma pod ścianą między portykami do manuali.
+export const SKARPA = { u0: -132.7, u1: -127.3, v0: 78.2, v1: 82.2, h: FLOOR.end, murek: 0.45 };
+export const PLATFORMA = { u0: -108, u1: -92, v0: 85.3, v1: 88.6, h: 0.4 };
+
 const box = (id, u0, u1, v0, v1, y1, o = {}) => ({ id: `pkin/${id}`, y0: 0, y1, rings: [[[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => toWorld(u, v))], ...o });
 
 export function zachodSolids() {
@@ -25,6 +29,8 @@ export function zachodSolids() {
   for (let i = 1; i <= H.n; i++) out.push(box('stopień', H.u - H.w, H.u + H.w, H.v + (i - 1) * H.d, H.v + i * H.d, hubbaTop(i), { stairs: true }));
   for (const s of [-1, 1]) { const a = H.u + s * H.w, b = a + s * H.gr; out.push(box('hubba', Math.min(a, b), Math.max(a, b), H.v0, H.v1, H.top, { ramp: (x, z) => hubbaY(toLocal(x, z)[1]) })); }
   for (const o of H.cols) out.push({ id: 'pkin/baza', y0: H.F, y1: H.F + H.base.h, rings: [Array.from({ length: 12 }, (_, i) => toWorld(H.u + o + Math.cos((i / 6) * Math.PI) * H.base.r, H.v - 1.1 + Math.sin((i / 6) * Math.PI) * H.base.r))] });
+  const K = SKARPA, N = PLATFORMA;
+  out.push(box('skarpa', K.u0, K.u1, K.v0, K.v1, K.h), box('murek skarpy', K.u0, K.u0 + K.murek, K.v0 - 0.1, K.v1, K.h + K.murek), box('platforma', N.u0, N.u1, N.v0, N.v1, N.h));
   return out;
 }
 // Skośne krawędzie hubby, po dwie na murek; płaski odcinek nad podestem znajduje samo edges.js. Trafiają do city.porecze, czyli na listę ślizgów.
@@ -46,6 +52,7 @@ export function zachod(city) {
     for (let i = 0; i < (t.props?.length ?? 0); i += 5) {
       const [u, v] = toLocal(t.props[i + 1] / 100, t.props[i + 2] / 100), put = (a, b) => { [t.props[i + 1], t.props[i + 2]] = cm(a, b); };
       if (Math.abs(u - T.u) < T.w + 0.5 && v > T.v && v < T.v + T.n * T.d + 2) put(u - 12.3, 96.2); // ławka i kosz sprzed portyku
+      else if (u > SKARPA.u0 - 2 && u < SKARPA.u1 + 1 && v > SKARPA.v1 && v < 90) put(u, v + 8.2); // stojaki rowerowe spod skarpy: za chodnik
     }
   }
   (city.solids ??= []).push(...zachodSolids()); (city.porecze ??= []).push(...zachodEdges());

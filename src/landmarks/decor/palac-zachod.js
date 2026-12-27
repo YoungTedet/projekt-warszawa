@@ -1,7 +1,7 @@
 // Wygląd zachodniej strony Pałacu z ../palac-zachod.js: płyty granitu ze spoinami, lany beton i starte krawędzie. Dwie siatki: z bliska pełna, z daleka same bryły.
 import { Carver } from './rzezbiarz.js';
 import { FRAME } from '../palac-kultury.js';
-import { TARASY, tarasY, HUBBA, hubbaTop, hubbaY } from '../palac-zachod.js';
+import { TARASY, tarasY, HUBBA, hubbaTop, hubbaY, SKARPA, PLATFORMA } from '../palac-zachod.js';
 
 const SPOINA = 0x4a4741, SZARY = [0x8d8a84, 0x96928b, 0x85827c, 0x9b978f, 0x8a8781], JASNY = [0xc4beb0, 0xcac4b7, 0xbdb7a9, 0xc7c0b1, 0xb8b2a5], BETON = [0xa19e96, 0x9a978f, 0xa7a49b, 0x959289];
 const los = (i) => { const q = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return q - Math.floor(q); }, z = (P, i) => P[Math.floor(los(i) * P.length)];
@@ -33,6 +33,9 @@ function rysuj(blisko) {
         if (blisko) for (const [u, w] of [[u0, 1], [u1, -1]]) c.face([[u, Y(p) + 0.003, p], [u + w * 0.045, Y(p) + 0.003, p], [u + w * 0.045, Y(q) + 0.003, q], [u, Y(q) + 0.003, q]], 0x77716a, n); }
       c.face([[u0, 0, H.v1], [u1, 0, H.v1], [u1, H.end, H.v1], [u0, H.end, H.v1]], 0xb4ad9f, [0, 0, 1]); if (blisko) c.box(u0 + 0.01, u1 - 0.01, m - 0.01, m + 0.01, 0, hubbaY(m) - 0.012, SPOINA);
     } }
+  { const K = SKARPA, N = PLATFORMA; // jasny granit; lico skarpy z dwóch rzędów bloków
+    plyty(K.u0, K.u1, K.v0, K.v1, 0, K.h * 0.52, JASNY, 1.4, 4); plyty(K.u0, K.u1, K.v0, K.v1, K.h * 0.52, K.h - 0.12, JASNY, 1.1, 4); plyty(K.u0 - 0.03, K.u1, K.v0, K.v1 + 0.04, K.h - 0.12, K.h, JASNY, 1.1, 1, 'v'); plyty(K.u0, K.u0 + K.murek, K.v0 - 0.1, K.v1, K.h, K.h + K.murek, JASNY, 1, 1.4);
+    plyty(N.u0, N.u1, N.v0, N.v1, 0, N.h, JASNY, 1.6, 1.1, 'v'); }
   return c;
 }
 

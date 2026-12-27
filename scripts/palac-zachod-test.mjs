@@ -39,6 +39,12 @@ const krawedz = (n, a, b, ile = 0.7) => { const L = Math.hypot(b[0] - a[0], b[1]
     ok(`hubba ${s > 0 ? 'południowy' : 'północny'}: ślizg do końca skosu`, !!dobry, dobry ? `najazd ${dobry.kat0}°, ${dobry.pred} m/s` : `najdalej v ${naj.toFixed(1)} z ${H.v1}`); }
   void dol;
 }
+{ const K = Z.SKARPA, N = Z.PLATFORMA, m = (K.u0 + K.u1) / 2 + 0.6; // skarpa i platforma
+  pusto('skarpa, rozbieg za kolumnami portyku', m - 0.3, m + 0.3, 62, K.v1 - 0.3, K.h); pusto('skarpa, lądowanie', K.u0 + 0.5, K.u1 - 0.5, K.v1 + 0.35, K.v1 + 7, 0);
+  for (const v of [3, 4.5, 6]) { const r = jedz(m, 70, K.h, 0, 1, v, 6, (s, [, q]) => q < K.v1 + 5); ok(`skarpa: zeskok ${v} m/s`, !r.gleba && r.at[1] > K.v1 + 3 && Math.abs(r.s.y) < 0.05, r.gleba ? `gleba ${r.gleba.reason}` : `v ${r.at[1].toFixed(1)}`); }
+  krawedz('murek skarpy', [K.u0 + K.murek, K.v0, K.h + K.murek], [K.u0 + K.murek, K.v1, K.h + K.murek]);
+  krawedz('platforma', [N.u0, N.v1, N.h], [N.u1, N.v1, N.h]); pusto('platforma, blat', N.u0 + 0.5, N.u1 - 0.5, N.v0 + 1.2, N.v1 - 0.3, N.h); for (const [a, b] of [[N.u0 - 4, N.u0 - 0.35], [N.u1 + 0.35, N.u1 + 4]]) pusto('platforma, rozbieg', a, b, N.v0 + 1.2, N.v1, 0);
+}
 { // graffiti: w całości na ścianie i nad stopniem
   const D = Z.zachodGraffiti(), sciany = Z.zachodSolids().filter((s) => s.id === 'pkin/ściana'); for (let k = 0; k < D.length; k += 8) { const [nr, X, Y, ZZ, A, H] = D.slice(k, k + 8), [, , , , w, h] = PRACE[nr], L = (H * w) / h / 200, a = A / 1000, zlych = [-1, -0.5, 0, 0.5, 1].filter((t) => { const x = X / 100 + Math.cos(a) * L * t - Math.sin(a) * 0.03, z = ZZ / 100 - Math.sin(a) * L * t - Math.cos(a) * 0.03, [px, pz] = [x + Math.sin(a) * 0.1, z + Math.cos(a) * 0.1], f = W.floor(px, pz, 1.5); const [u, v] = Z.toLocal(x, z); return !sciany.some((s) => { const q = s.rings[0].map((p) => Z.toLocal(...p)); return u > Math.min(...q.map((p) => p[0])) && u < Math.max(...q.map((p) => p[0])) && v > Math.min(...q.map((p) => p[1])) && v < Math.max(...q.map((p) => p[1])); }) || (Y - H / 2) / 100 < f + 0.02 || (Y + H / 2) / 100 > Z.TARASY.h; }); ok(`graffiti ${nr}`, !zlych.length, zlych.join(' ')); } }
 { // chodnik nie wchodzi w nowe bryły ani na jezdnię

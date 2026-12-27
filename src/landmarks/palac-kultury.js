@@ -116,7 +116,7 @@ export default {
     for (const [d, wall, v, front] of ENDS) {
       const span = (a, b) => [Math.min(a, b), Math.max(a, b)], back = front - d * 2.2, F = FLOOR.end;
       k.box(...span(wall - d * 0.1, back), v - 11.6, v + 11.6, 0, F, trim); stairs(...span(wall - d * 0.05, front), v - 10.4, v + 10.4, F, 'u', d, 0.38);
-      for (const e of [-1, 1]) { cheek(...span(back + d * 0.02, front + d * run(6, 0.38)), ...span(v + e * 10.4, v + e * 11.5), F); cheek(...span(wall - d * 0.02, back + d * 0.4), ...span(v + e * 11.55, v + e * 12.1), F); }
+      for (const e of [-1, 1]) { cheek(...span(back + d * 0.02, front + d * run(6, 0.38)), ...span(v + e * 10.4, v + e * 11.5), F); if (e < 0 || d > 0 || v < 0) cheek(...span(wall - d * 0.02, back + d * 0.4), ...span(v + e * 11.55, v + e * 12.1), F); } // portyk północno-zachodni jest z boku otwarty na skarpę (palac-zachod.js)
       for (const o of END_FRONT) k.prism(k.ellipse(front - d * 1, v + o, 0.72, 0.72, 16), F, 10.7, trim);
       for (const o of END_OUTER) k.prism(k.ellipse(back - d * 1, v + o, 0.72, 0.72, 16), F, 10.7, trim);
       k.box(...span(wall - d * 0.6, back), v - 11.4, v + 11.4, 10.7, 12.6, st); k.box(...span(wall - d * 0.55, back + d * 0.6), v - 12, v + 12, 12.6, 13.25, trim);
