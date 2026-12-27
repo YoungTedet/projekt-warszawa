@@ -1,0 +1,992 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "Bicycle_Broken_0",
+  "siatka": 0,
+  "material": "Bicycle_Rusty",
+  "trojkaty": 38392,
+  "min": [
+   -5.802,
+   -3.238,
+   -21.074
+  ],
+  "max": [
+   9.697,
+   5.25,
+   -15.383
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "Bicycle_Broken_Wheel_1_1",
+  "siatka": 1,
+  "material": "Bicycle_Rusty",
+  "trojkaty": 5984,
+  "min": [
+   5.053,
+   -3.174,
+   -21.025
+  ],
+  "max": [
+   11.37,
+   3.045,
+   -19.357
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Object_8",
+  "rodzic": "Bicycle_Broken_Wheel_2_2",
+  "siatka": 2,
+  "material": "Bicycle_Rusty",
+  "trojkaty": 5984,
+  "min": [
+   -8.749,
+   -3.142,
+   -20.808
+  ],
+  "max": [
+   -2.431,
+   -1.458,
+   -14.612
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "Object_10",
+  "rodzic": "Bicycle_New_3",
+  "siatka": 3,
+  "material": "Bcycle_New",
+  "trojkaty": 72104,
+  "min": [
+   37.841,
+   -3.119,
+   -21.09
+  ],
+  "max": [
+   55.745,
+   6.75,
+   -15.301
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "Object_12",
+  "rodzic": "Bicycle_Rusty_4",
+  "siatka": 4,
+  "material": "Bicycle_Rusty",
+  "trojkaty": 72104,
+  "min": [
+   15.841,
+   -3.119,
+   -21.09
+  ],
+  "max": [
+   33.745,
+   6.75,
+   -15.301
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "Object_14",
+  "rodzic": "Bush-long.004_5",
+  "siatka": 5,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   -10.512,
+   -3.106,
+   -21.824
+  ],
+  "max": [
+   -4.559,
+   8.859,
+   -19.873
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "Object_15",
+  "rodzic": "Bush-long.004_5",
+  "siatka": 6,
+  "material": "Arch-Leaf",
+  "trojkaty": 114,
+  "min": [
+   -12.209,
+   -2.976,
+   -23.577
+  ],
+  "max": [
+   -3.455,
+   10.402,
+   -18.821
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "Object_17",
+  "rodzic": "Bush-long.005_6",
+  "siatka": 7,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   -10.133,
+   -3.126,
+   -22.187
+  ],
+  "max": [
+   -3.007,
+   10.124,
+   -19.259
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "Object_18",
+  "rodzic": "Bush-long.005_6",
+  "siatka": 8,
+  "material": "Arch-Leaf",
+  "trojkaty": 148,
+  "min": [
+   -10.772,
+   -1.763,
+   -23.535
+  ],
+  "max": [
+   -1.833,
+   11.585,
+   -18.252
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "Object_20",
+  "rodzic": "Bush-long.006_7",
+  "siatka": 9,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   -7.588,
+   -3.158,
+   -22.346
+  ],
+  "max": [
+   2.548,
+   9.16,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "Object_21",
+  "rodzic": "Bush-long.006_7",
+  "siatka": 10,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   -7.916,
+   -1.853,
+   -23.715
+  ],
+  "max": [
+   4.286,
+   9.209,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "Object_23",
+  "rodzic": "Bush-long.001_8",
+  "siatka": 11,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   -3.436,
+   1.676,
+   -22.346
+  ],
+  "max": [
+   9.97,
+   8.967,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 24,
+  "nazwa": "Object_24",
+  "rodzic": "Bush-long.001_8",
+  "siatka": 12,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   -2.587,
+   0.783,
+   -23.715
+  ],
+  "max": [
+   11.19,
+   9.869,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "Object_26",
+  "rodzic": "Bush-long.002_9",
+  "siatka": 13,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   -0.807,
+   4.0,
+   -22.346
+  ],
+  "max": [
+   12.599,
+   11.29,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "Object_27",
+  "rodzic": "Bush-long.002_9",
+  "siatka": 14,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   0.042,
+   3.106,
+   -23.715
+  ],
+  "max": [
+   13.819,
+   12.193,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "Object_29",
+  "rodzic": "Bush-long.003_10",
+  "siatka": 15,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   5.166,
+   1.332,
+   -22.346
+  ],
+  "max": [
+   18.19,
+   9.043,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 30,
+  "nazwa": "Object_30",
+  "rodzic": "Bush-long.003_10",
+  "siatka": 16,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   6.903,
+   -0.2,
+   -23.715
+  ],
+  "max": [
+   19.548,
+   10.008,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 32,
+  "nazwa": "Object_32",
+  "rodzic": "Bush-long.007_11",
+  "siatka": 17,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   8.2,
+   3.474,
+   -22.346
+  ],
+  "max": [
+   21.368,
+   11.058,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "Object_33",
+  "rodzic": "Bush-long.007_11",
+  "siatka": 18,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   8.718,
+   2.598,
+   -23.715
+  ],
+  "max": [
+   22.646,
+   11.652,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "Object_35",
+  "rodzic": "Bush-long.008_12",
+  "siatka": 19,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   13.829,
+   -2.937,
+   -22.346
+  ],
+  "max": [
+   21.213,
+   10.269,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 36,
+  "nazwa": "Object_36",
+  "rodzic": "Bush-long.008_12",
+  "siatka": 20,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   12.878,
+   -1.218,
+   -23.715
+  ],
+  "max": [
+   22.666,
+   11.619,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 38,
+  "nazwa": "Object_38",
+  "rodzic": "Bush-long.009_13",
+  "siatka": 21,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   11.511,
+   -2.909,
+   -22.346
+  ],
+  "max": [
+   18.912,
+   10.342,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "Object_39",
+  "rodzic": "Bush-long.009_13",
+  "siatka": 22,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   10.74,
+   -2.296,
+   -23.715
+  ],
+  "max": [
+   19.794,
+   11.584,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 41,
+  "nazwa": "Object_41",
+  "rodzic": "Bush-long.010_14",
+  "siatka": 23,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   -4.214,
+   2.69,
+   -22.346
+  ],
+  "max": [
+   8.234,
+   12.654,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 42,
+  "nazwa": "Object_42",
+  "rodzic": "Bush-long.010_14",
+  "siatka": 24,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   -3.898,
+   2.813,
+   -23.715
+  ],
+  "max": [
+   9.809,
+   13.033,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 44,
+  "nazwa": "Object_44",
+  "rodzic": "Bush-long.011_15",
+  "siatka": 25,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   -3.465,
+   -1.315,
+   -22.346
+  ],
+  "max": [
+   9.46,
+   6.539,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 45,
+  "nazwa": "Object_45",
+  "rodzic": "Bush-long.011_15",
+  "siatka": 26,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   -1.721,
+   -2.882,
+   -23.715
+  ],
+  "max": [
+   10.82,
+   7.51,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 47,
+  "nazwa": "Object_47",
+  "rodzic": "Bush-long.012_16",
+  "siatka": 27,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   19.488,
+   -3.106,
+   -21.824
+  ],
+  "max": [
+   25.441,
+   8.859,
+   -19.873
+  ]
+ },
+ {
+  "wezel": 48,
+  "nazwa": "Object_48",
+  "rodzic": "Bush-long.012_16",
+  "siatka": 28,
+  "material": "Arch-Leaf",
+  "trojkaty": 114,
+  "min": [
+   17.791,
+   -2.976,
+   -23.577
+  ],
+  "max": [
+   26.545,
+   10.402,
+   -18.821
+  ]
+ },
+ {
+  "wezel": 50,
+  "nazwa": "Object_50",
+  "rodzic": "Bush-long.013_17",
+  "siatka": 29,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   19.867,
+   -3.126,
+   -22.187
+  ],
+  "max": [
+   26.993,
+   10.124,
+   -19.259
+  ]
+ },
+ {
+  "wezel": 51,
+  "nazwa": "Object_51",
+  "rodzic": "Bush-long.013_17",
+  "siatka": 30,
+  "material": "Arch-Leaf",
+  "trojkaty": 148,
+  "min": [
+   19.228,
+   -1.763,
+   -23.535
+  ],
+  "max": [
+   28.167,
+   11.585,
+   -18.252
+  ]
+ },
+ {
+  "wezel": 53,
+  "nazwa": "Object_53",
+  "rodzic": "Bush-long.014_18",
+  "siatka": 31,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   22.412,
+   -3.158,
+   -22.346
+  ],
+  "max": [
+   32.548,
+   9.16,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 54,
+  "nazwa": "Object_54",
+  "rodzic": "Bush-long.014_18",
+  "siatka": 32,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   22.084,
+   -1.853,
+   -23.715
+  ],
+  "max": [
+   34.286,
+   9.209,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 56,
+  "nazwa": "Object_56",
+  "rodzic": "Bush-long.015_19",
+  "siatka": 33,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   25.641,
+   5.011,
+   -22.346
+  ],
+  "max": [
+   38.284,
+   14.424,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 57,
+  "nazwa": "Object_57",
+  "rodzic": "Bush-long.015_19",
+  "siatka": 34,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   25.941,
+   4.804,
+   -23.715
+  ],
+  "max": [
+   39.807,
+   14.853,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 59,
+  "nazwa": "Object_59",
+  "rodzic": "Bush-long.016_20",
+  "siatka": 35,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   26.163,
+   1.74,
+   -22.346
+  ],
+  "max": [
+   38.997,
+   9.71,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 60,
+  "nazwa": "Object_60",
+  "rodzic": "Bush-long.016_20",
+  "siatka": 36,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   27.911,
+   0.144,
+   -23.715
+  ],
+  "max": [
+   40.359,
+   10.684,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 62,
+  "nazwa": "Object_62",
+  "rodzic": "Bush-long.017_21",
+  "siatka": 37,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   32.203,
+   4.623,
+   -22.346
+  ],
+  "max": [
+   45.256,
+   12.435,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 63,
+  "nazwa": "Object_63",
+  "rodzic": "Bush-long.017_21",
+  "siatka": 38,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   32.604,
+   3.772,
+   -23.715
+  ],
+  "max": [
+   46.575,
+   13.007,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 65,
+  "nazwa": "Object_65",
+  "rodzic": "Bush-long.018_22",
+  "siatka": 39,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   32.17,
+   2.079,
+   -22.346
+  ],
+  "max": [
+   45.385,
+   9.444,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 66,
+  "nazwa": "Object_66",
+  "rodzic": "Bush-long.018_22",
+  "siatka": 40,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   33.888,
+   0.631,
+   -23.715
+  ],
+  "max": [
+   46.735,
+   10.393,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 68,
+  "nazwa": "Object_68",
+  "rodzic": "Bush-long.019_23",
+  "siatka": 41,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   39.861,
+   -3.937,
+   -22.346
+  ],
+  "max": [
+   47.276,
+   9.254,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 69,
+  "nazwa": "Object_69",
+  "rodzic": "Bush-long.019_23",
+  "siatka": 42,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   38.91,
+   -2.217,
+   -23.715
+  ],
+  "max": [
+   48.736,
+   10.605,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 71,
+  "nazwa": "Object_71",
+  "rodzic": "Bush-long.020_24",
+  "siatka": 43,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   42.993,
+   -0.981,
+   -22.346
+  ],
+  "max": [
+   54.92,
+   9.915,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 72,
+  "nazwa": "Object_72",
+  "rodzic": "Bush-long.020_24",
+  "siatka": 44,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   43.335,
+   -0.228,
+   -23.715
+  ],
+  "max": [
+   56.575,
+   10.195,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 74,
+  "nazwa": "Object_74",
+  "rodzic": "Bush-long.021_25",
+  "siatka": 45,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   38.169,
+   4.813,
+   -22.346
+  ],
+  "max": [
+   51.321,
+   12.303,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 75,
+  "nazwa": "Object_75",
+  "rodzic": "Bush-long.021_25",
+  "siatka": 46,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   39.894,
+   3.334,
+   -23.715
+  ],
+  "max": [
+   52.675,
+   13.258,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 77,
+  "nazwa": "Object_77",
+  "rodzic": "Bush-long.022_26",
+  "siatka": 47,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   45.19,
+   5.801,
+   -22.346
+  ],
+  "max": [
+   58.653,
+   13.075,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 78,
+  "nazwa": "Object_78",
+  "rodzic": "Bush-long.022_26",
+  "siatka": 48,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   46.177,
+   4.903,
+   -23.715
+  ],
+  "max": [
+   59.899,
+   13.985,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 80,
+  "nazwa": "Object_80",
+  "rodzic": "Bush-long.023_27",
+  "siatka": 49,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   48.144,
+   0.419,
+   -22.346
+  ],
+  "max": [
+   60.595,
+   10.222,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 81,
+  "nazwa": "Object_81",
+  "rodzic": "Bush-long.023_27",
+  "siatka": 50,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   49.52,
+   -1.319,
+   -23.715
+  ],
+  "max": [
+   60.627,
+   10.665,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 83,
+  "nazwa": "Object_83",
+  "rodzic": "Bush-long.024_28",
+  "siatka": 51,
+  "material": "Arch-Twig",
+  "trojkaty": 70,
+  "min": [
+   6.766,
+   -3.577,
+   -22.346
+  ],
+  "max": [
+   16.455,
+   8.977,
+   -19.02
+  ]
+ },
+ {
+  "wezel": 84,
+  "nazwa": "Object_84",
+  "rodzic": "Bush-long.024_28",
+  "siatka": 52,
+  "material": "Arch-Leaf",
+  "trojkaty": 154,
+  "min": [
+   6.361,
+   -3.269,
+   -23.715
+  ],
+  "max": [
+   16.5,
+   10.526,
+   -17.618
+  ]
+ },
+ {
+  "wezel": 86,
+  "nazwa": "Object_86",
+  "rodzic": "Cube_29",
+  "siatka": 53,
+  "material": "Plaster",
+  "trojkaty": 12,
+  "min": [
+   -10.0,
+   -3.2,
+   -23.0
+  ],
+  "max": [
+   62.0,
+   10.0,
+   -21.0
+  ]
+ },
+ {
+  "wezel": 88,
+  "nazwa": "Object_88",
+  "rodzic": "Plane_30",
+  "siatka": 54,
+  "material": "Concrete",
+  "trojkaty": 2,
+  "min": [
+   -10.0,
+   -3.162,
+   -23.0
+  ],
+  "max": [
+   62.0,
+   -3.162,
+   1.0
+  ]
+ }
+]

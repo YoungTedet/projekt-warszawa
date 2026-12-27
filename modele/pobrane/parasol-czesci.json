@@ -1,0 +1,92 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Parasol_Parasol_frame_0",
+  "rodzic": "Parasol",
+  "siatka": 0,
+  "material": "Parasol_frame",
+  "trojkaty": 5165,
+  "min": [
+   -5.724,
+   0.11,
+   -1.949
+  ],
+  "max": [
+   -2.491,
+   2.653,
+   1.617
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "Parasol_Parasol_fabric_0",
+  "rodzic": "Parasol",
+  "siatka": 1,
+  "material": "Parasol_fabric",
+  "trojkaty": 294,
+  "min": [
+   -5.764,
+   2.175,
+   -1.656
+  ],
+  "max": [
+   -2.451,
+   2.63,
+   1.656
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "Parasol_Parasol_stone_0",
+  "rodzic": "Parasol",
+  "siatka": 2,
+  "material": "Parasol_stone",
+  "trojkaty": 108,
+  "min": [
+   -4.545,
+   0.067,
+   -2.235
+  ],
+  "max": [
+   -3.67,
+   0.108,
+   -1.36
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "Parasol_Parasol_metaal_0",
+  "rodzic": "Parasol",
+  "siatka": 3,
+  "material": "Parasol_metaal",
+  "trojkaty": 11080,
+  "min": [
+   -4.552,
+   0.008,
+   -2.202
+  ],
+  "max": [
+   -3.7,
+   0.126,
+   -1.393
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Parasol_Parasol_wheels_0",
+  "rodzic": "Parasol",
+  "siatka": 4,
+  "material": "Parasol_wheels",
+  "trojkaty": 3360,
+  "min": [
+   -4.541,
+   0.0,
+   -2.196
+  ],
+  "max": [
+   -3.718,
+   0.047,
+   -1.399
+  ]
+ }
+]

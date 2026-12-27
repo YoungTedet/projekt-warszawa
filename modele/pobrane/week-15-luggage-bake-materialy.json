@@ -1,0 +1,201 @@
+{
+ "nr": 60,
+ "tytul": "Week 15 - Luggage Bake",
+ "autor": "KoteTheCat (https://sketchfab.com/KoteTheCat)",
+ "link": "https://sketchfab.com/3d-models/week-15-luggage-bake-ebd45b98bd7c4d95953b2f65a98572b3",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "week_15_-_luggage_bake.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    2048
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "luggage_HP_v2plastic_black",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "metallicRoughnessTexture": {
+     "index": 1
+    },
+    "roughnessFactor": 0.8942628736559436
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "luggage_HP_v2black_cloth2",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "metallicRoughnessTexture": {
+     "index": 1
+    },
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "luggage_HP_v2black_cloth",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "metallicRoughnessTexture": {
+     "index": 1
+    },
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "luggage_HP_v2metal",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.3675685975609756,
+    "metallicRoughnessTexture": {
+     "index": 1
+    },
+    "roughnessFactor": 0.935940399168327
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "luggage_HP_v2green_plastic",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "metallicRoughnessTexture": {
+     "index": 1
+    },
+    "roughnessFactor": 0.8917660522915454
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "luggage_HP_v2plastic_old",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "metallicRoughnessTexture": {
+     "index": 1
+    },
+    "roughnessFactor": 0.9585695700825547
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "luggage_HP_v2check",
+   "pbrMetallicRoughness": {
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "luggage_HP_v2bright_green_plastic",
+   "normalTexture": {
+    "index": 2
+   },
+   "occlusionTexture": {
+    "index": 1
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "metallicRoughnessTexture": {
+     "index": 1
+    },
+    "roughnessFactor": 0.8917660522915454
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+Dłonie do obrazka „ręka trzyma telefon”. Pliki MakeHuman / MPFB2, licencja CC0 (domena publiczna).
+Źródło: http://www.makehumancommunity.org i https://github.com/makehumancommunity/mpfb2 (LICENSE.md, część C: zasoby są na CC0).
+
+base.obj – siatka podstawowa całego ciała, neutralna. Nagłówek pliku: CC0, Data Collection AB, Joel Palmius, Jonas Hauquier, 2020.
+rig.default.json – szkielet „default” z palcami w formacie MPFB2; zastępuje default.mhskel, którego na dysku nie ma. Punkty kości: pole default_position albo numery wierzchołków base.obj (strategy).
+weights.default.json – wagi do tego szkieletu (pole license: CC0), wierzchołki jak w base.obj.
+caucasian-male-young.target.gz, universal-male-young-averagemuscle-averageweight.target.gz – przesunięcia wierzchołków, które z siatki neutralnej robią młodego mężczyznę (dodać oba z wagą 1).
+skora-meska.jpg – barwa skóry 2048 × 2048 z young_caucasian_male (CC0 według pliku .mhmat), JPG z oryginalnego PNG. Mapy normalnych w tym zestawie nie ma.

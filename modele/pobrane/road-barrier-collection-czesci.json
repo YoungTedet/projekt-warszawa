@@ -1,0 +1,74 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "CementBarrier_CementBarrier_0",
+  "rodzic": "CementBarrier",
+  "siatka": 0,
+  "material": "CementBarrier",
+  "trojkaty": 68,
+  "min": [
+   -1.0,
+   0.0,
+   -2.779
+  ],
+  "max": [
+   1.0,
+   2.86,
+   5.353
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "WoodenBarrier_WoodenBarrier_0",
+  "rodzic": "WoodenBarrier",
+  "siatka": 1,
+  "material": "WoodenBarrier",
+  "trojkaty": 136,
+  "min": [
+   0.323,
+   -0.0,
+   2.388
+  ],
+  "max": [
+   3.854,
+   2.872,
+   7.302
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "MetalBarrier_MetalBarrier_0",
+  "rodzic": "MetalBarrier",
+  "siatka": 2,
+  "material": "MetalBarrier",
+  "trojkaty": 2995,
+  "min": [
+   -1.494,
+   0.008,
+   -4.97
+  ],
+  "max": [
+   3.212,
+   3.477,
+   -0.256
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "Cone_Cone_0",
+  "rodzic": "Cone",
+  "siatka": 3,
+  "material": "Cone",
+  "trojkaty": 520,
+  "min": [
+   2.864,
+   0.007,
+   0.97
+  ],
+  "max": [
+   3.868,
+   1.525,
+   1.974
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "Object_4",
+  "rodzic": "bigstock-A-d-render-illustration-blank-131407100_0",
+  "siatka": 0,
+  "material": "bigstock-A-d-render-illustration-blank-131407100",
+  "trojkaty": 4724,
+  "min": [
+   -0.5,
+   -0.131,
+   -0.5
+  ],
+  "max": [
+   0.5,
+   0.361,
+   0.5
+  ]
+ }
+]

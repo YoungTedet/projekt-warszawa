@@ -1,0 +1,1500 @@
+{
+ "nr": 5,
+ "tytul": "MAN Lion's City 12G (EfficiencyHybrid)",
+ "autor": "KarpWorkz (https://sketchfab.com/karpworkz)",
+ "link": "https://sketchfab.com/3d-models/man-lions-city-12g-efficiencyhybrid-f4910577387c491bb37832d4abb1b01e",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "man_lions_city_12g_efficiencyhybrid.glb",
+ "obrazy": [
+  {
+   "nr": 0,
+   "plik": "00.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    512
+   ]
+  },
+  {
+   "nr": 1,
+   "plik": "01.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "nr": 2,
+   "plik": "02.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 3,
+   "plik": "03.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    1024
+   ]
+  },
+  {
+   "nr": 4,
+   "plik": "04.webp",
+   "nazwa": null,
+   "oryginal": [
+    2048,
+    1024
+   ]
+  },
+  {
+   "nr": 5,
+   "plik": "05.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 6,
+   "plik": "06.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    256
+   ]
+  },
+  {
+   "nr": 7,
+   "plik": "07.webp",
+   "nazwa": null,
+   "oryginal": [
+    1024,
+    256
+   ]
+  },
+  {
+   "nr": 8,
+   "plik": "08.webp",
+   "nazwa": null,
+   "oryginal": [
+    128,
+    128
+   ]
+  },
+  {
+   "nr": 9,
+   "plik": "09.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  },
+  {
+   "nr": 10,
+   "plik": "10.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    256
+   ]
+  },
+  {
+   "nr": 11,
+   "plik": "11.webp",
+   "nazwa": null,
+   "oryginal": [
+    512,
+    256
+   ]
+  },
+  {
+   "nr": 12,
+   "plik": "12.webp",
+   "nazwa": null,
+   "oryginal": [
+    256,
+    256
+   ]
+  }
+ ],
+ "tekstury": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  },
+  {
+   "sampler": 0,
+   "source": 4
+  },
+  {
+   "sampler": 0,
+   "source": 5
+  },
+  {
+   "sampler": 0,
+   "source": 6
+  },
+  {
+   "sampler": 0,
+   "source": 7
+  },
+  {
+   "sampler": 0,
+   "source": 8
+  },
+  {
+   "sampler": 0,
+   "source": 9
+  },
+  {
+   "sampler": 0,
+   "source": 10
+  },
+  {
+   "sampler": 0,
+   "source": 11
+  },
+  {
+   "sampler": 0,
+   "source": 12
+  }
+ ],
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "Headlight_Covers__0",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.303346817124929
+    }
+   },
+   "name": "Material.004",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.3531380229789897,
+     0.3531380229789897,
+     0.3531380229789897,
+     1.0
+    ],
+    "metallicFactor": 0.3762229337995918,
+    "roughnessFactor": 0.9646133298288748
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.015",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.5948512838235802
+    }
+   },
+   "name": "Material.016",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.1384316150324518,
+     0.19806931955994886,
+     0.2874408377269175,
+     1.0
+    ],
+    "metallicFactor": 0.4551720601971431,
+    "roughnessFactor": 0.9092127332251377
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.002",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.001",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.667727400498243
+    }
+   },
+   "name": "Black_Paint_Inside",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.2851277879562633,
+    "roughnessFactor": 0.16222832726087721
+   }
+  },
+  {
+   "alphaMode": "BLEND",
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.8195526435704571
+    }
+   },
+   "name": "Material",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     0.7831145852331257
+    ],
+    "metallicFactor": 0.4612450699200317,
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.027",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 1
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Badge_Color",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.42231079761203644,
+     0.42231079761203644,
+     0.42231079761203644,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.036",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 2
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.034",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0035215,
+     0.0035215,
+     0.0035215,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9992125686617235
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.037",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 3
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.074",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.134778,
+     0.134778,
+     0.134778,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9698627230128534
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.007",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.274998,
+     0.274998,
+     0.274998,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9385085778323513
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.028",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0402776,
+     0.0402776,
+     0.0402776,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9909936548429454
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.030",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.018",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.032",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.180146,
+     0.180146,
+     0.180146,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9597181298125322
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Steering_Wheel",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.005355221149492739,
+     0.005131859529556506,
+     0.005131859529556506,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.069",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0968776,
+     0.0968776,
+     0.0968776,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9783375100902967
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.038",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.041",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.165367,
+     0.165367,
+     0.165367,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9630228146764792
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.040",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.00680674,
+     0.00680674,
+     0.00680674,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9984779666654833
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.035",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.134778,
+     0.134778,
+     0.134778,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9698627230128534
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.043",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.006",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 5
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.044",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.039",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0274886,
+     0.0274886,
+     0.0274886,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9938533621793699
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.023",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 6
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.024",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0155681,
+     0.0155681,
+     0.0155681,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9965188670119486
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.025",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0418766,
+     0.0418766,
+     0.0418766,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9906361075733432
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Cooling",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.042",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0184321,
+     0.0184321,
+     0.0184321,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9958784571431926
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.051",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.047",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.049",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.043936869914606685,
+     0.043936869914606685,
+     0.043936869914606685,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "material_0",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.113467,
+     0.113467,
+     0.113467,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9746280074797031
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.048",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0387153,
+     0.0387153,
+     0.0387153,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9913429957430703
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.046",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800079,
+     0.0,
+     0.00122395,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.961945440321477
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.068",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.128471,
+     0.128471,
+     0.128471,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9712730110862624
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.062",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0579348,
+     0.0579348,
+     0.0579348,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9870453848937145
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.061",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.274998,
+     0.274998,
+     0.274998,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9385085778323513
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.058",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.00680669,
+     0.00680669,
+     0.00680669,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9984779778458232
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.40051497269114605
+    }
+   },
+   "name": "Base_Color",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.13757786236103187,
+     0.19897301087097344,
+     0.2862107747411037,
+     1.0
+    ],
+    "metallicFactor": 0.3276388560164833,
+    "roughnessFactor": 0.1804473564295429
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.009",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.017",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.063",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 7
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.060",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.180146,
+     0.180146,
+     0.180146,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9597181298125322
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Speaker",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 8
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.149",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0146781,
+     0.0146781,
+     0.0146781,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.996717877061946
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.156",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.00737829,
+     0.00737829,
+     0.00737829,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9983501642002293
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.071",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.079",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.195672,
+     0.195672,
+     0.195672,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9562464106706661
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.078",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.077",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.070",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.113467,
+     0.113467,
+     0.113467,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9746280074797031
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.4490990504742546
+    }
+   },
+   "name": "Material.066",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.35643655800063145,
+     0.35643655800063145,
+     0.35643655800063145,
+     1.0
+    ],
+    "metallicFactor": 0.540194196317583,
+    "roughnessFactor": 0.8827698877504163
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.022",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 1
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.7406035171729057
+    }
+   },
+   "name": "Material.033",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.7588225463415714,
+    "roughnessFactor": 0.4065879824140346
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.741
+    }
+   },
+   "name": "Material.057",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.759,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.072",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 9
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.010",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 10
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.073",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800266,
+     0.322335,
+     0.00903583,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9102614646414439
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.054",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.005",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8040408205773457
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Base_Color.001",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.137998,
+     0.137998,
+     0.137998,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9691427091240984
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.052",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Radio",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 11
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.050",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.065",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.180146,
+     0.180146,
+     0.180146,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9597181298125322
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.064",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 8
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.055",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0451831,
+     0.0451831,
+     0.0451831,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.989896751696583
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.031",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.304987,
+     0.0,
+     0.00199925,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9854690057046788
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.081",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.567652,
+     0.162305,
+     0.0696291,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9459339844197507
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.008",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0238452,
+     0.0238452,
+     0.0238452,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9946680511862922
+   }
+  },
+  {
+   "doubleSided": true,
+   "extensions": {
+    "KHR_materials_specular": {
+     "specularColorFactor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "specularFactor": 0.6191433227151344
+    }
+   },
+   "name": "Material.013",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.1384316150324518,
+     0.19806931955994886,
+     0.2874408377269175,
+     1.0
+    ],
+    "metallicFactor": 0.4490990504742546,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.012",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 3.3978487546226037
+    }
+   },
+   "name": "Material.020",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.026",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.029",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.003",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.037189,
+     0.037189,
+     0.037189,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.991684286798476
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.014",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.04967290000000005,
+     0.0639711,
+     0.041643499999999986,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.17581361294426912
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.019",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.021",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.220369,
+     0.220369,
+     0.220369,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9507239935866348
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Spilter",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0356987,
+     0.0356987,
+     0.0356987,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9920175280091629
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.059",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.045",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Door_Border",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0114088,
+     0.0114088,
+     0.0114088,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9974489147658301
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.076",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 12
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9618232773565096
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.080",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.40433965619855217,
+     0.40433965619855217,
+     0.40433965619855217,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8211145618000169
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Material.056",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0
+   }
+  }
+ ]
+}

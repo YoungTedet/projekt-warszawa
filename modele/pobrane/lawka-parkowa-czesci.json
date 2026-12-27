@@ -1,0 +1,56 @@
+[
+ {
+  "wezel": 3,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Cube.002",
+  "siatka": 0,
+  "material": "Wood_Slice",
+  "trojkaty": 801,
+  "min": [
+   -1.0,
+   0.004,
+   -0.291
+  ],
+  "max": [
+   1.0,
+   0.45,
+   0.361
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Cube.002",
+  "siatka": 1,
+  "material": "Woods",
+  "trojkaty": 327,
+  "min": [
+   -0.997,
+   0.004,
+   -0.291
+  ],
+  "max": [
+   1.0,
+   0.45,
+   0.361
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "defaultMaterial",
+  "rodzic": "Cube.001",
+  "siatka": 2,
+  "material": "Metal",
+  "trojkaty": 3668,
+  "min": [
+   -0.69,
+   -0.45,
+   -0.361
+  ],
+  "max": [
+   0.694,
+   0.387,
+   0.314
+  ]
+ }
+]
