@@ -204,7 +204,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 |---|---|---|---|---|
 | cały | niebo i światło | Niebo ciemnoszare, lekko ciepłe, bez gwiazd, nie granatowe; latarnie dają małe, bardzo jasne, prawie białe punkty z niewielką poświatą i wyraźne plamy światła; między latarniami jest naprawdę ciemno | ? | 3 |
 | 0:08, 3:00 | Pałac z Alej Jerozolimskich | Oświetlony ciepłym, żółtawym światłem od dołu na całej wysokości, najjaśniejsza rzecz w kadrze; hełm i iglica też jasne, ciepłe; dolne skrzydła ciemniejsze | ? | 3 |
-| 0:08, 3:00 | wieżowce | Rzadkie, nieregularne jasne okna i całe paski pięter; Złota 44 ma na krawędzi czerwone, ukośne pasy z białym obrysem; Varso ma biało świecące pasy pięter i jasny maszt | ? | 3 |
+| 0:08, 3:00 | wieżowce | Rzadkie, nieregularne jasne okna i całe paski pięter; Złota 44 ma na krawędzi czerwone, ukośne pasy z białym obrysem; Varso ma biało świecące pasy pięter i jasny maszt | jest: `swiatla()` w `decor/wieze-zachod.js` (szerokość pasów i rozstaw skosów przyjęte) | 3 |
 | 0:25 | Aleje Jerozolimskie, hotel, ok. (400, 330) | Fasada z boniowaniem oświetlona ciepło z gzymsów, ciepłe kule przy wejściu; wzdłuż jezdni żywopłot z rudymi, jesiennymi liśćmi, 0,8 m | ? | 2 |
 | 1:10 | front kamienicy, chodnik | Wielkie okna lokalu z ciepłym, ciemnym wnętrzem, daszek z kutego żelaza z latarnią; płyty chodnika z długim odbiciem lamp i jasną, żebrowaną ścieżką | ? | 2 |
 | 1:58 | boczna uliczka na południe od Alej | Biała kamienica podświetlona od dołu zimnym światłem, sąsiednie ciemne; kontrast między nimi jest duży | może być poza mapą | 1 |

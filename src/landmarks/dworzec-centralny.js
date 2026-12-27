@@ -20,7 +20,7 @@ export default {
       const [u, v] = mid(b), o = { ...b };
       if (b.c === 0xc0c0c0) Object.assign(o, { s: STYLE.BLANK, c: 0xa9aaa6, rc: 0xa9aaa6, w: undefined, y1: Math.abs(u) < 60 ? LID * 100 : Math.round(soffit(v) * 100) + 20 }); // filary
       else if (b.y0 === 330 && b.y1 === 1500) continue; // hala: wnętrze zamiast pełnej bryły
-      else if (b.y0 === 330) skin(Object.assign(o, { s: STYLE.BLANK, c: 0x53595c, rc: 0x6e7274, w: undefined }), DARK);
+      else if (b.y0 === 330) skin(Object.assign(o, { s: STYLE.BLANK, c: 0x53595c, rc: 0x6e7274, w: undefined, zadaszona: true }), DARK); // pod wielkim dachem: bez klimatyzatorów, które z hali wisiałyby w powietrzu
       else if (b.y0 === 1150) skin(Object.assign(o, { s: STYLE.BLANK, c: 0x3b4145, rc: 0x6e7274, y1: 1290, w: undefined }), { mode: MODE.CURTAIN, panel: 0x9ea3a4, glass: 0x2f4c62, bay: 1.25, floor: 1.4, base: 11.5, lo: 0.05, hi: 0.97, fx: 0.04 });
       else o.c = 0x6f7577;
       k.solids.push(o);
