@@ -19,7 +19,7 @@ export class CollisionWorld {
 
   static fromCity(city) {
     const w = new CollisionWorld(city.bounds);
-    for (const t of Object.values(city.tiles)) for (const b of t.buildings) {
+    for (const t of Object.values(city.tiles)) for (const b of t.buildings) { if (b.own) continue; // landmark sam podaje kolizję tej bryły w city.solids
       const rings = b.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; });
       if (b.gaps) { for (const s of splitGate(b, rings[0])) w.add(s); continue; } // otwarta brama
       w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k, stairs: !!b.st });

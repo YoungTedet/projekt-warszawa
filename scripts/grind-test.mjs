@@ -12,6 +12,7 @@ import { stand } from '../src/skate/stand.js';
 import { mount, canReach, REACH } from '../src/skate/parked.js';
 import { Mover } from '../src/player/movement.js';
 import { underground } from '../src/underground/plan.js';
+import { SPOT, toWorld as toSpot } from '../src/landmarks/spot-murek.js';
 import { TRIBUNE } from '../src/landmarks/muzeum-sztuki.js';
 import { CollisionWorld } from '../src/player/collision.js';
 import { propSolid, propEdges, PROP } from '../src/data/props.js';
@@ -141,6 +142,12 @@ if (!old) {
       for (let i = 0; i < 260 && r.s.state !== 'off'; i++) { run += r.s.v * dt; const go = !up && run > pop; if (!up) r.s.charge = 0.42; if (go) up = true; r.s.update({ ...none, gest: true, crouch: up ? 0 : 1, ...(go ? { flick: { k: 1 } } : {}) }, dt); }
       const g = r.ev.filter((e) => e.t === 'grind').length, down = r.s.y < 0.6; tries.push(g > 0); if (g && down && !r.ev.some((e) => e.t === 'bail')) best = { off, v, pop, y: r.s.y.toFixed(2) }; }
     ok('rurka na schodach trybuny: da się wskoczyć i zjechać na dół', !!best, `${tries.filter(Boolean).length}/${tries.length} wejść, ${JSON.stringify(best)}`); }
+  { // spot przy Marszałkowskiej: wjazd z chodnika, przejazd po płycie i zjazd rampą w obie strony, potem wskok na rurkę
+    const D = (SPOT.angle * Math.PI) / 180, ux = Math.cos(D), uz = Math.sin(D), ride = (u, v, k, speed) => { const [x, z] = toSpot(u, v), r = make(x, z, Math.atan2(-ux * k, -uz * k), 0); r.s.v = speed; return r; }, bad = [];
+    for (const k of [-1, 1]) for (const v0 of [-0.8, -0.3]) for (const v of [5.5, 7]) { const r = ride(k < 0 ? 7.6 : -7, v0, k, v); let top = 0; for (let i = 0; i < 260 && r.s.state !== 'off'; i++) { r.s.update({ ...none, fwd: 1 }, dt); top = Math.max(top, r.s.y); } const [u] = [(r.s.x - SPOT.x) * ux + (r.s.z - SPOT.z) * uz]; if (top < 0.95 || r.ev.some((e) => e.t === 'bail') || u * k < 6) bad.push(`${k} ${v0} ${v}: y ${top.toFixed(2)}, u ${u.toFixed(1)}`); }
+    ok('spot przy Marszałkowskiej: przejazd przez podjazd i rampę w obie strony', !bad.length, bad.join('; '));
+    let grinds = 0, tries = 0; for (const k of [-1, 1]) for (const v0 of [0.2, 0.55]) for (const v of [5, 6]) for (const at of [3.2, 2.7, 2.3]) { const r = ride(-k * 7, v0, k, v); let up = false; for (let i = 0; i < 260 && r.s.state !== 'off'; i++) { const u = (r.s.x - SPOT.x) * ux + (r.s.z - SPOT.z) * uz, go = !up && u * k > -at; if (!up) r.s.charge = 0.42; if (go) up = true; r.s.update({ ...none, gest: true, fwd: up ? 0 : 1, crouch: up ? 0 : 1, ...(go ? { flick: { k: 1 } } : {}) }, dt); } tries++; if (r.ev.some((e) => e.t === 'grind') && !r.ev.some((e) => e.t === 'bail')) grinds++; }
+    ok('   i ślizg po rurce na dachu', grinds > 0, `${grinds}/${tries}`); }
   // Prędkość: spokojna jazda, sprint, toczenie, i to, co przy pełnej prędkości najłatwiej zepsuć (także przy 15 klatkach na sekundę).
   { const run = (scheme, keys, v = 0, time = 14, frame = dt) => { const s = new Skater(flat(), [], () => {}), I = new SkateInput(); I.scheme = scheme; s.help = scheme === 'proste' ? SIMPLE : LEVELS.normalny; s.place(0, 0, 0); s.v = v; let top = 0, n3 = 0; for (let t = 0; t < time; t += frame) { s.update(I.frame(frame, { keys: new Set(keys), mouse: [0, 0], pad: null, s }), frame); if (t > time - 4) top = Math.max(top, s.v); if (Math.abs(t - 2) < frame / 2) n3 = s.v; if (!keys.length && s.v < 0.05) break; } return { top, n3, d: Math.hypot(s.x, s.z) }; };
     const L = ['gesty', 'proste'].flatMap((m) => [[run(m, ['KeyW']), 5.5, 7.2], [run(m, ['KeyW', 'ShiftLeft']), 9, 10], [run(m, ['KeyW', 'ShiftLeft'], 0, 14, 1 / 15), 9, 10]]); ok('spokojna jazda ok. 6 m/s, sprint 9–10 m/s', L.every(([r, a, b]) => r.top > a && r.top < b), L.map(([r]) => r.top.toFixed(1)).join(', ')); ok('   trzy odepchnięcia dają ok. 6 m/s', L[1][0].n3 > 5.5, `${L[1][0].n3.toFixed(1)} m/s po 2 s`);
