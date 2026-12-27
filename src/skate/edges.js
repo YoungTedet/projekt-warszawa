@@ -76,7 +76,7 @@ export function cityEdges(city, world, kerbs = null) {
   const base = [...Object.values(city.tiles).flatMap((t) => [...readProps(t.props).flatMap((p) => [...propEdges(p), ...planterEdges(p)]), ...readSlabs(t.slabs).flatMap(slabEdges)]), ...(hasZagroda(city.bounds) ? zagrodaEdges() : [])];
   // Krawędź przy ścianie albo pod inną bryłą odpada, bo w ślizgu nie liczymy kolizji.
   const free = (e) => [0.02, 0.25, 0.5, 0.75, 0.98].every((k) => !world.hits(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, at(e, k), 0.16, 1.7, 0, 0.5));
-  const steps = world ? [...stairRails(city), ...platformEdges(world), ...wallTops(world)] : [], keep = []; cityEdges.dropped = []; // dropped: do zestawienia w grind-test
+  const steps = world ? [...(city.porecze ?? []), ...stairRails(city), ...platformEdges(world), ...wallTops(world)] : [], keep = []; cityEdges.dropped = []; // dropped: do zestawienia w grind-test
   for (const e of steps) { const l = clear(world, e).filter((q) => exit(world, q)); if (l.length) keep.push(...l.flatMap(cut)); else cityEdges.dropped.push(e); }
   return [...base.flatMap(cut), ...wallEdges(city).flatMap(cut).filter((e) => !world || free(e)), ...keep, ...(kerbs?.edges().flatMap(cut) ?? [])];
 }

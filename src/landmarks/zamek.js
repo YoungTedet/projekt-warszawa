@@ -2,5 +2,6 @@
 import { settle, freeWalls } from '../data/placement.js';
 import { edgeLawns } from '../data/lawns.js';
 import { podstawy } from '../world/na-terenie.js';
+import { biegi } from '../data/schody-zbocza.js';
 export const START = { x: -14, z: 22, yaw: 25, pitch: 8 }; // plac Zamkowy, przodem do Kolumny i Zamku
-export function applyZamek(city) { freeWalls(city); settle(city); edgeLawns(city); city.kaluze = []; podstawy(city); return city; }
+export function applyZamek(city) { freeWalls(city); settle(city); edgeLawns(city); city.kaluze = []; podstawy(city); biegi(city); return city; }

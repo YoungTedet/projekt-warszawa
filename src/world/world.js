@@ -20,7 +20,7 @@ import { view, sees } from './view.js';
 import { layout } from './geometry.js';
 import { compile, submit, ready } from './shaders.js';
 import { zamek } from '../obszar.js';
-import { cokoly, osadz, potnij } from './na-terenie.js';
+import { cokoly, osadz, potnij, schody } from './na-terenie.js';
 
 // Buduje kafle od najbliższych gracza. Pierwsze od razu, reszta w porcjach po kilka ms, niezależnie od liczby klatek.
 export class World {
@@ -264,6 +264,7 @@ export class World {
     if (near) group.add(detailMesh(near, this.material));
     if (zamek) { for (const m of group.children.slice(ziemi)) m.traverse((o) => o.isMesh && osadz(o)); const c = cokoly(tile); if (c) group.add(c); }
     const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
+    if (zamek) { for (const o of [...extras, ...group.children.slice(0, ziemi)]) o.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.renderOrder) m.geometry = potnij(m.geometry); }); const s = schody(tile); if (s) group.add(s); }
     if (extras.length) group.add(...extras);
     const trees = buildTrees(tile, key);
     if (trees) group.add(trees);

@@ -288,6 +288,7 @@ export function normalize(elements, { area, projection, box, pois = [] }) {
         const width = num(t.width) ?? (t.highway === 'pedestrian' ? 6 : k === 'c' ? 2.2 : 3);
         if (k === 'f' && !/^(steps|platform)$/.test(t.highway) && t.footway !== 'crossing') footways.push({ line, width: Math.min(width, 12) });
         const mid = line[line.length >> 1], s = t.surface === 'asphalt' ? 'a' : /^(ground|dirt|earth|grass)$/.test(t.surface) ? 'g' : /^(paving_stones|sett|cobblestone)$/.test(t.surface) ? 'k' : null, path = { k, w: cm(Math.min(width, 12)), p: flat(line), ...(t.footway === 'crossing' || t.cycleway === 'crossing' ? { x: 1 } : {}), ...(t.name ? { n: t.name } : {}) };
+        if (area.zero && t.highway === 'steps' && t.tunnel !== 'yes' && t.indoor !== 'yes') (tl.steps ??= []).push({ w: path.w, p: path.p, n: +t.step_count || 0, h: t.handrail === 'no' ? 0 : 1 }); // schody na zboczu: tylko obszary z terenem
         tl.paths.push(path); if (k === 'f' && s) alleys.push([path, mid, s]);
       }
     }
