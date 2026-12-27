@@ -12,3 +12,23 @@ Zdjęcia z Wikimedia Commons, tylko do oglądania; w projekcie nie ma żadnego z
 
 Przybliżone albo wymyślone: rozmieszczenie bram, balkonów, mansard i urządzeń na dachach, barwy budynków bez koloru w OSM, wnętrza sklepów i biur, wzór tabliczki z numerem (z pamięci).
 Poprawki do danych OSM na podstawie zdjęć są w tabeli `KNOWN` w `src/data/facades.js`.
+
+## Okna, ściany i witryny z bliska
+
+Kod: `src/world/okna.js` (rama, zasłony, rzeczy na parapecie), `slady.js` (ślady na ścianach), `przyziemie.js` (rury, kinkiety, skrzynki, kratki, parapety), `shopfront.js` (witryny). Wszystkie szczegóły są wymyślone i losowane z ziarna budynku; nie opisują konkretnych domów.
+
+| Co | Skąd wzór |
+|---|---|
+| Firanki, zazdrostki, rolety, żaluzje, plisy, doniczki | wiedza ogólna o warszawskich mieszkaniach, bez zdjęć |
+| Obrys zburzonego sąsiada, gniazda po belkach, farba pokoi, przewody kominowe | typowe ślepe ściany śródmieścia, bez wskazania adresu |
+| Zamalowane bazgroły, kable, puszki, ślad po szyldzie, kotwy | wiedza ogólna, bez zdjęć |
+| Godziny otwarcia, „pchać” i „ciągnąć”, zakazy, karty | tekst i figury rysowane w kodzie; karty to prostokąty bez znaków firm |
+
+Sprawdzone gotowe rozwiązania:
+
+| Rozwiązanie | Licencja | Decyzja |
+|---|---|---|
+| Własna niescalona gałąź z oknami (commit `5f7a1be`) | nasze | wzięte: głębia ościeży, rury i kinkiety z siatek |
+| Faktury tynku z `docs/tekstury.md` (odpryski, tynk do cegły, zacieki) | jak w tamtym pliku | już były w grze, ślady nakładają się na nie |
+| `three-interior-mapping`, `three-fenestra` | MIT | nie: pokój za szybą liczy już `glass.js`, a te paczki wymagają osobnych siatek okien |
+| Poly Haven „Modular Urban Apartments Facade”, ambientCG Facade i Door | CC0 | nie: gotowe fasady mają własny podział okien i nie pasują do brył z OSM |
