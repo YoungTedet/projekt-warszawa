@@ -47,6 +47,9 @@ export const zachodEdges = () => { const H = HUBBA, B = BALUSTRADA, [px, pz] = t
 const PRACE_TU = [[46, -1, true, 93.6, 1.24, 0.95], [295, 1, true, 93.8, 1.2, 0.86], [48, -1, false, 92.6, 1.0, 1.45], [296, 1, false, 92.5, 0.95, 1.25]];
 export const zachodGraffiti = () => PRACE_TU.flatMap(([nr, s, wewn, v, y, h]) => { const T = TARASY, n = wewn ? -s : s, [x, z] = toWorld(T.u + s * (T.w + (wewn ? 0 : T.wall)), v); return [nr, x * 100, y * 100, z * 100, Math.atan2(n * C, n * S) * 1000, h * 100, 0, 0]; });
 
+// Rozbiegi, lądowania i blaty bez drzew (drzewa ze skanu GUGiK stoją czasem tuż przy ścianie): [u0, u1, v0, v1].
+const BEZ_DRZEW = [[SKARPA.u0 - 0.5, SKARPA.u1 + 0.5, SKARPA.v0 - 0.5, SKARPA.v1 + 7.5], [PLATFORMA.u0 - 4.5, PLATFORMA.u1 + 4.5, PLATFORMA.v0 - 0.5, PLATFORMA.v1 + 1.5],
+  [TARASY.u - TARASY.w - 0.8, TARASY.u + TARASY.w + 0.8, TARASY.v - 0.5, TARASY.v + 12.5], [HUBBA.u - 7.5, HUBBA.u + 7.5, HUBBA.v0 - 0.5, HUBBA.v1 + 5.5], [BALUSTRADA.u0 - 0.5, BALUSTRADA.u1 + 1.5, BALUSTRADA.v0 - 0.5, BALUSTRADA.v1 + 4]];
 // Woła się raz, przed settle(): chodnik z OSM omija tarasy od strony jezdni, a przedmioty z rozbiegów i lądowań idą obok.
 export function zachod(city) {
   const T = TARASY, cm = (u, v) => toWorld(u, v).map((q) => Math.round(q * 100));
@@ -56,6 +59,7 @@ export function zachod(city) {
       const on = ([u, v]) => Math.abs(u - T.u) < T.w + 1 && v > T.v && v < T.v + T.n * T.d + 0.8, a = q.findIndex(on); if (a < 1) return [p]; let b = a; while (on(q[b + 1] ?? [0, 0])) b++; if (b + 1 >= q.length) return [p];
       const v = T.v + T.n * T.d + 0.95; return [{ ...p, p: p.p.slice(0, a * 2) }, { ...p, w: 160, p: [...p.p.slice(a * 2 - 2, a * 2), ...cm(T.u - T.w - 1.6, v), ...cm(T.u + T.w + 1.4, v), ...p.p.slice(b * 2 + 2, b * 2 + 4)] }, { ...p, p: p.p.slice(b * 2 + 2) }].filter((r) => r.p.length > 3);
     });
+    t.trees = t.trees.filter((_, i) => { const k = i - (i % 2), [u, v] = toLocal(t.trees[k] / 100, t.trees[k + 1] / 100); return !BEZ_DRZEW.some(([a, b, c, d]) => u > a && u < b && v > c && v < d); });
     for (let i = 0; i < (t.props?.length ?? 0); i += 5) {
       const [u, v] = toLocal(t.props[i + 1] / 100, t.props[i + 2] / 100), put = (a, b) => { [t.props[i + 1], t.props[i + 2]] = cm(a, b); };
       if (Math.abs(u - T.u) < T.w + 0.5 && v > T.v && v < T.v + T.n * T.d + 2) put(u - 12.3, 96.2); // ławka i kosz sprzed portyku

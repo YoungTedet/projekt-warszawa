@@ -67,7 +67,7 @@ export function applyLandmarks(city) {
     const [x, z] = solids[0].r[0], key = `${Math.floor(x / 100 / T)},${Math.floor(z / 100 / T)}`;
     (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] }).buildings.push(...solids);
   }
-  if (byGroup.has(palacKultury.osm[0])) { clearPalac(city); zachod(city); }
+  if (byGroup.has(palacKultury.osm[0])) { dosadzDrzewa(city); clearPalac(city); zachod(city); } // drzewa ze skanu GUGiK, których nie ma w OSM: przed miejscami, które robią sobie wolne pole
   if (byGroup.has(muzeumSztuki.osm[0])) clearTribune(city);
   openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids()); if (byGroup.has('w30611691')) (city.solids ??= []).push(...masztSolids());
   dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city); furnishMetro(city); furnishDworzec(city); digStairs(city);
@@ -85,7 +85,6 @@ export function applyLandmarks(city) {
   }
   let deck = false; for (const t of Object.values(city.tiles)) for (const r of t.roads) if (isDeckRoad(r.p)) deck = r.up = true;
   if (deck) (city.solids ??= []).push(...deckSolids(), ...arcadeSolids());
-  if (byGroup.has(palacKultury.osm[0])) dosadzDrzewa(city); // drzewa ze skanu GUGiK, których nie ma w OSM
   digUnderground(city); // usuwa to, co stanęło nad zejściami do przejścia podziemnego
   freeWalls(city); // płotki nie przecinają murków do ślizgu
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
