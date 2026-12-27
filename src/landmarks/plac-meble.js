@@ -12,6 +12,9 @@ const PILLARS = [[193.5, -51.5, 70], [137.5, -57, 70], [226, -62.5, 70]], TAPS =
 // Układ trybuny: u na południe, v w stronę Pałacu. Stół stoi równolegle do trybuny, na wschód od stopni górnego placu.
 const A0 = (TRIBUNE.angle * Math.PI) / 180, C0 = Math.cos(A0), S0 = Math.sin(A0);
 export const onPlac = (u, v) => [TRIBUNE.x + u * C0 - v * S0, TRIBUNE.z + u * S0 + v * C0];
+// Kontenery budowy teatru: 4 × 2 sztuki, galeria i schody od strony placu. u i v jak w decor/plac-centralny.js (środek 151, −48), x i z we własnych osiach bloku: x wzdłuż (rosnące ku małym v), z od ściany z drzwiami na zewnątrz.
+export const KONTENERY = { u: -148.8, v: 44.3, krok: 4.4, l: 4.36, w: 2.4, h: 2.56, pietro: 2.6, galeria: [1.22, 2.38], schody: { x: [3.5, 4.5, 7.62], z: [2.4, 3.35] }, slupki: [-8.7, -4.4, 0, 3.42, 8.7] };
+export const przyKontenerach = (x, z) => { const u = KONTENERY.u + z, v = KONTENERY.v - x; return [151 + u * C0 - v * S0, -48 + u * S0 + v * C0]; };
 export const TABLE = { u: [-19, 5], v: 48.5, n: 9 };
 const DECK = [[98, -46], [100.5, -44.5], [96.5, -42.4], [106, -50], [159, -45.4], [159.5, -44.2], [104.5, -48.6], [163.5, -40.4], [165.2, -40.9], [186, -86.5], [188.3, -85.6]];
 
@@ -36,6 +39,10 @@ export function furnishPlac(city) {
   const solids = (city.solids ??= []), box = (id, x, z, h, w) => solids.push({ id, y0: 0, y1: h, rings: [[[x - w, z - w], [x + w, z - w], [x + w, z + w], [x - w, z + w]]] });
   const slab = (id, h, pts) => solids.push({ id, y0: 0, y1: h, rings: [pts] }), rect = (id, h, u0, u1, v0, v1) => slab(id, h, [onPlac(u0, v0), onPlac(u1, v0), onPlac(u1, v1), onPlac(u0, v1)]);
   SITE.forEach((p, i) => { const q = SITE[(i + 1) % SITE.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [((q[1] - p[1]) / L) * 0.09, (-(q[0] - p[0]) / L) * 0.09]; slab('ogrodzenie budowy', HOARD_H[hoarding(i)], [[p[0] + n[0], p[1] + n[1]], [q[0] + n[0], q[1] + n[1]], [q[0] - n[0], q[1] - n[1]], [p[0] - n[0], p[1] - n[1]]]); });
+  { // kontenery z piętrem; schody są tylko do oglądania, więc zamyka je bryła do poręczy
+    const K = KONTENERY, bryla = (id, h, a, b, c, d) => slab(id, h, [[a, c], [b, c], [b, d], [a, d]].map((p) => przyKontenerach(...p))); bryla('kontenery budowy', 5.2, -8.8, 8.8, -K.w / 2, K.w / 2);
+    bryla('schody budowy', 3.7, K.schody.x[0], K.schody.x[2], K.galeria[1] + 0.02, K.schody.z[1]); for (const x of K.slupki) bryla('słupek galerii', 3.7, x - 0.05, x + 0.05, K.galeria[1] - 0.1, K.galeria[1]);
+  }
   for (const [x, z] of MASTS) taken.push([x, z, 0.8]);
   solids.push(...pomnikiSolids(city)); for (const [x, z, r] of [...(SHOW_NEON ? [[...NEON, 4.6]] : []), [...HEAD, 2.4], [...OBELISKS[0], 5]]) taken.push([x, z, r]);
   { // długi stół z ławami

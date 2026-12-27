@@ -6,6 +6,8 @@ import { Glass } from './szklo.js';
 import { szyba } from '../../world/tworzywo.js';
 import { SHEDS, LIFTS, VENTS } from '../metro-centrum.js';
 import { mat } from '../../world/przedmioty.js';
+import { Zestaw, klocek, deska, krazek, rura, M, X, Y } from './druk-miasta.js';
+import { wejscieWindy, kabina } from './winda.js';
 
 const GRANITE = mat('granit', 0x2c2b2c), SPINE = mat('lakier', 0x6d655b), RED = mat('lakier', 0xc3172b), YELLOW = mat('lakier', 0xf2b61c), STEEL = mat('stal', 0x8f9496), DARK = mat('lakier', 0x24272a), STONE = mat('granit', 0x8b8984), TINT = szyba({ color: 0xcdbb00, opacity: 0.72 });
 const SKRZYDLA = szyba({ color: 0x8fbfc0, opacity: 0.24 });
@@ -18,6 +20,12 @@ function znak(C, u, y) {
     for (const [a, b] of M) { const w = 0.055; q(0.062, [[a[0] - w, a[1]], [b[0] - w, b[1]], [b[0] + w, b[1]], [a[0] + w, a[1]]], RED); }
   }
   for (let i = 0; i < n; i++) { const a = P(R, i), b = P(R, i + 1); C.face([[u - 0.05, y + a[1], a[0]], [u - 0.05, y + b[1], b[0]], [u + 0.05, y + b[1], b[0]], [u + 0.05, y + a[1], a[0]]], RED, [0, a[1] + b[1], a[0] + b[0]]); }
+}
+// Drzwi techniczne czerpni: ościeżnica, dwa zawiasy, żaluzja, klamka z zamkiem i tabliczki.
+function drzwiCzerpni(G, d) {
+  const O = mat('lakier', 0x59604f), K = mat('lakier', 0x6d7468); for (const s of [-1, 1]) G.push(klocek(0.07, 2.16, 0.07, s * 0.535, 1.08, 0.03, O, 0.01, 1)); G.push(klocek(1.14, 0.07, 0.07, 0, 2.185, 0.03, O, 0.01, 1), klocek(0.99, 2.1, 0.03, 0, 1.08, 0.035, K, 0.008, 1), klocek(1.1, 0.03, 0.12, 0, 0.015, 0.05, M.ocynk, 0.006, 1));
+  for (let i = 0; i < 9; i++) G.push(deska(0.6, 0.035, 0.022, 0, 0.32 + i * 0.05, 0.056, O)); for (const y of [0.35, 1.8]) G.push(rura([[-0.51, y - 0.06, 0.06], [-0.51, y + 0.06, 0.06]], 0.014, M.stal, 0, 8));
+  G.push(klocek(0.045, 0.2, 0.014, 0.41, 1.08, 0.056, M.stal, 0.005, 1), rura([[0.41, 1.12, 0.06], [0.41, 1.12, 0.11], [0.28, 1.12, 0.11]], 0.01, M.stal, 0.02, 8), krazek(0.014, 0.012, 0.41, 1.03, 0.062, M.jasna, 'z', 10)); d.add([0, 1.6, 0.0505], X, Y, 0.56, 0.175, 'wstep'); d.add([0, 0.42, 0.0508], X, Y, 0.97, 0.7, 'brud'); d.add([0.02, 1.15, 0.0508], X, Y, 0.9, 0.3, 'rysy');
 }
 export default function metroCentrum({ propMaterial, lampMaterial }) {
   if (!LIFTS.length) return [];
@@ -42,21 +50,23 @@ export default function metroCentrum({ propMaterial, lampMaterial }) {
     const lamp = new Carver(at); for (let u = 1.2; u < L - 1; u += 2.2) lamp.box(u, u + 1.1, -0.05, 0.05, dale(u + 1.1)[1] - 0.44, dale(u + 1.1)[1] - 0.4, LIGHT, { bottom: true });
     glow.push(lamp.mb.build()); list.push(C.mb.build());
   }
+  const S = new Zestaw(), przod = (q, k, u, fn) => { const a = q.a + (k > 0 ? 0 : Math.PI); S.dodaj(q.x + Math.cos(a) * u, q.z + Math.sin(a) * u, (a * 180) / Math.PI - 90, fn); }; // przód w stronę k·u
   for (const q of LIFTS) { // szyb ze szkła, w środku kabina na parterze; drzwi od węższej strony
     const at = { x: q.x, z: q.z, angle: (q.a * 180) / Math.PI }, C = new Carver(at), u = q.w / 2 - 0.08, v = q.d / 2 - 0.08, H = q.h ?? 3.15, W = (a, y, b) => { const [x, z] = C.world(a, b); return [x, y, z]; }, G = q.tint ? tinted : clear;
-    if (!q.real) C.box(-u - 0.08, u + 0.08, -v - 0.08, v + 0.08, 0, 0.12, STONE); C.box(-u - 0.12, u + 0.12, -v - 0.12, v + 0.12, H, H + 0.16, DARK, { bottom: true });
+    if (!q.real) { for (const b of [-1, 1]) C.box(-u - 0.08, u + 0.08, Math.min(b * (v - 0.08), b * (v + 0.08)), Math.max(b * (v - 0.08), b * (v + 0.08)), 0, 0.12, STONE); C.box(-u - 0.08, -u + 0.08, -v, v, 0, 0.12, STONE); } C.box(-u - 0.12, u + 0.12, -v - 0.12, v + 0.12, H, H + 0.16, DARK, { bottom: true });
     for (const a of [-u, u]) for (const b of [-v, v]) C.bar([a, 0.1, b], [a, H, b], 0.09, STEEL);
     if (q.real) { // prawdziwa winda: kabinę i drzwi rysuje stacja, tu jest szklana obudowa z przejściem
       const [c, s] = q.real.F.along(0), k = (Math.cos(q.a) * c + Math.sin(q.a) * s) * (q.real.stops.at(-1).door === 's1' ? 1 : -1) > 0 ? 1 : -1;
       for (const b of [-v, v]) { G.face(W(-u, 0.05, b), W(u, 0.05, b), W(u, H, b), W(-u, H, b)); for (const y of [0.06, 1.05, 2.25]) C.bar([-u, y, b], [u, y, b], 0.05, STEEL); }
       G.face(W(-k * u, 0.05, -v), W(-k * u, 0.05, v), W(-k * u, H, v), W(-k * u, H, -v)); C.bar([-k * u, 1.05, -v], [-k * u, 1.05, v], 0.05, STEEL);
-      for (const b of [-1, 1]) C.box(k * u - 0.04, k * u + 0.04, Math.min(b * 0.62, b * v), Math.max(b * 0.62, b * v), 0, H, 0x6f7376); C.box(k * u - 0.04, k * u + 0.04, -0.62, 0.62, 2.22, H, DARK); C.box(k * u + k * 0.05 - 0.01, k * u + k * 0.05 + 0.01, 0.72, 0.84, 1.0, 1.28, 0x2c5fa8);
+      for (const b of [-1, 1]) C.box(k * u - 0.04, k * u + 0.04, Math.min(b * 0.62, b * v), Math.max(b * 0.62, b * v), 0, H, 0x6f7376); C.box(k * u - 0.04, k * u + 0.04, -0.62, 0.62, 2.22, H, DARK);
+      przod(q, k, u + 0.04, (G, d) => wejscieWindy(G, d, { w: 0.62, h: 2.2, odstep: 0.17, tablica: H > 3 ? 2.72 : 2.6, skrzydla: false, rama: false }));
       const lamp = new Carver(at); lamp.box(-0.3, 0.3, -0.2, 0.2, H - 0.03, H - 0.01, LIGHT, { bottom: true }); glow.push(lamp.mb.build()); list.push(C.mb.build()); continue;
     }
     for (const y of [1.05, 2.25]) { for (const b of [-v, v]) C.bar([-u, y, b], [u, y, b], 0.05, STEEL); C.bar([-u, y, -v], [-u, y, v], 0.05, STEEL); }
     for (const b of [-v, v]) G.face(W(-u, 0.12, b), W(u, 0.12, b), W(u, H, b), W(-u, H, b)); G.face(W(-u, 0.12, -v), W(-u, 0.12, v), W(-u, H, v), W(-u, H, -v));
-    const s = Math.min(0.55, v - 0.15); for (const k of [-1, 1]) C.box(u - 0.04, u + 0.04, k * s, k * v, 0.12, H, 0x6f7376); C.box(u - 0.04, u + 0.04, -s, s, 2.15, H, DARK); C.box(u - 0.06, u - 0.02, -s, s, 0.12, 2.15, 0xa9adaf); C.box(u - 0.015, u, -0.01, 0.01, 0.12, 2.15, DARK); // drzwi
-    C.box(u + 0.04, u + 0.06, s + 0.08, s + 0.2, 1.0, 1.28, 0x2c5fa8); C.box(-u + 0.25, u - 0.2, -v + 0.18, v - 0.18, 0.12, 0.2, 0x4b4e50); C.box(-u + 0.25, -u + 0.3, -v + 0.18, v - 0.18, 0.2, 2.3, 0x9a9d9e); C.box(-u + 0.25, u - 0.2, -v + 0.18, v - 0.18, 2.3, 2.42, 0x7d8183, { bottom: true });
+    const s = Math.min(0.55, v - 0.15); for (const k of [-1, 1]) C.box(u - 0.04, u + 0.04, k * s, k * v, 0.12, H, 0x6f7376); C.box(u - 0.04, u + 0.04, -s, s, 2.15, H, DARK);
+    C.box(u - 0.04, u + 0.04, -s, s, 0, 0.02, STEEL); przod(q, 1, u + 0.04, (G, d) => wejscieWindy(G, d, { w: s, h: 2.13, odstep: Math.min(0.2, (v - s) / 2 + 0.03), tablica: 2.72 })); S.dodaj(q.x, q.z, (q.a * 180) / Math.PI - 90, (G, d) => kabina(G, d, 2 * v - 0.36, 2 * u - 0.4));
     const lamp = new Carver(at); lamp.box(-0.3, 0.3, -0.2, 0.2, 2.27, 2.29, LIGHT, { bottom: true }); glow.push(lamp.mb.build()); list.push(C.mb.build());
   }
   for (const q of VENTS) { // żaluzje na wszystkich ścianach i drzwi techniczne
@@ -65,9 +75,9 @@ export default function metroCentrum({ propMaterial, lampMaterial }) {
       const t = half - 0.45; if (t < 0.3) continue; C.panel(dir, plane, -t, t, q.h - 2.1, q.h - 0.4, 0x3c403d, undefined, 0.02);
       for (let y = q.h - 2.0; y < q.h - 0.45; y += 0.2) C.panel(dir, plane, -t, t, y, y + 0.11, 0x8c9484, undefined, 0.06);
     }
-    C.panel('W', q.d / 2, -0.5, 0.5, 0.05, 2.1, 0x6d7468, undefined, 0.05); list.push(C.mb.build());
+    list.push(C.mb.build()); S.dodaj(...C.world(0, q.d / 2), (q.a * 180) / Math.PI, drzwiCzerpni);
   }
   const m = new THREE.Mesh(mergeGeometries(list), propMaterial); m.castShadow = m.receiveShadow = true; m.name = 'metro Świętokrzyska'; m.geometry.computeBoundingSphere();
   const roof = tinted.mesh('żółte szkło metra'); roof.material = TINT; const skrzydla = wing.mesh('szkło skrzydeł metra'); skrzydla.material = SKRZYDLA;
-  const out = [m, new THREE.Mesh(mergeGeometries(glow), lampMaterial), roof, skrzydla]; if (clear.p.length) out.push(clear.mesh('szkło wind')); return out;
+  const out = [m, new THREE.Mesh(mergeGeometries(glow), lampMaterial), roof, skrzydla, ...S.siatki('windy metra', 90)]; if (clear.p.length) out.push(clear.mesh('szkło wind')); return out;
 }

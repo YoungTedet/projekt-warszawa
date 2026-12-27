@@ -39,6 +39,18 @@ export function stairs(m, a, b, L, y0, y1, w, n, col = C.step) {
   }
 }
 
+// Automat biletowy 0,96 × 0,66 × 1,85 m: korpus z cokołem i bocznymi listwami, daszek ze świetlówką, ramka ekranu, czytnik z klawiaturą i kieszeń na bilet.
+// (s, t) = środek, y = posadzka, os i f = kierunek frontu w osiach stacji. Pola nadruku: 'bilety' w metro-print.js.
+export function automat(m, pr, cell, s, t, y, os, f) {
+  const B = (a0, a1, o0, o1, y0, y1, c, k = K.plain, g = 0) => { const a = os === 's' ? [t + f * a0, t + f * a1] : [s - f * a0, s - f * a1], o = os === 's' ? [s + f * o0, s + f * o1] : [t + f * o0, t + f * o1], [p, q] = os === 's' ? [o, a] : [a, o]; m.box(Math.min(...p), Math.max(...p), Math.min(...q), Math.max(...q), y + y0, y + y1, c, k, g, { bottom: true }); }; // a: w prawo dla patrzącego, o: na zewnątrz
+  B(-0.45, 0.45, -0.31, 0.3, 0, 0.1, 0x232527); B(-0.47, 0.47, -0.33, 0.33, 0.1, 1.8, 0x8c8f92, K.steel); for (const k of [-1, 1]) B(k * 0.48, k * 0.462, -0.33, 0.342, 0.08, 1.82, 0x5c6063, K.steel);
+  B(-0.48, 0.48, -0.33, 0.365, 1.81, 1.85, 0x9c1822); B(-0.42, 0.42, 0.338, 0.352, 1.798, 1.81, 0xfff4e0, K.glow, 1.5); for (const v of [0.24, 0.62]) B(-0.46, 0.46, 0.33, 0.3365, v, v + 0.004, 0x2c2e30);
+  for (const k of [-1, 1]) B(k * 0.392, k * 0.369, 0.33, 0.352, 0.99, 1.61, 0x1b1d1f); B(-0.392, 0.392, 0.33, 0.352, 1.586, 1.61, 0x1b1d1f); B(-0.392, 0.392, 0.33, 0.366, 0.988, 1.012, 0x1b1d1f);
+  B(0.12, 0.37, 0.33, 0.362, 0.82, 0.965, 0x1b1d1f); B(0.14, 0.25, 0.362, 0.364, 0.9, 0.95, 0x2f6fb5, K.glow, 0.5); for (let i = 0; i < 9; i++) B(0.268 + (i % 3) * 0.032, 0.292 + (i % 3) * 0.032, 0.362, 0.368, 0.915 - Math.floor(i / 3) * 0.034, 0.938 - Math.floor(i / 3) * 0.034, 0xb9bdbe, K.steel); B(0.14, 0.25, 0.362, 0.3635, 0.84, 0.85, 0x050505);
+  for (const k of [-1, 1]) B(k * 0.345, k * 0.32, 0.33, 0.356, 0.43, 0.625, 0xaeb2b4, K.steel); B(-0.345, 0.345, 0.33, 0.356, 0.6, 0.625, 0xaeb2b4, K.steel); B(-0.345, 0.345, 0.33, 0.38, 0.425, 0.45, 0xaeb2b4, K.steel); B(-0.43, -0.41, 0.33, 0.345, 0.66, 0.68, 0xd0d3d4, K.steel);
+  if (os === 's') pr.sign(cell, s + f * 0.3345, t, y + 1.05, f > 0 ? 's1' : 's0', 1.5, 0.35, 0.92); else pr.sign(cell, s, t + f * 0.3345, y + 1.05, f > 0 ? 't1' : 't0', 1.5, 0.35, 0.92);
+}
+
 export function buildStation() {
   const m = new Mesh3(), g = new Mesh3(), { at: U, ads } = print(), pr = new Prints(), shops = new Witryny(), bd = new Prints(), all = underground().levels.walls;
   const mine = station.pieces.filter((p) => !p.lift), peron = (p) => /peron/.test(p.id), byId = (p) => p.id.startsWith('metro ');
@@ -277,7 +289,7 @@ export function buildStation() {
 
   // ---------- drobiazgi ----------
   for (const [s, t] of BINS) { m.cyl(s, t, 0.21, B, B + 0.85, 0x5a5d60, K.steel, 0, 12); m.slab(s - 0.15, s + 0.15, t - 0.15, t + 0.15, B + 0.851, C.black); }
-  for (const [s, t] of TICKETS) { const f = s < 50 ? 1 : -1; m.box(s - 0.33, s + 0.33, t - 0.48, t + 0.48, A, A + 1.85, 0x8c8f92, K.steel); pr.sign(U.bilety, s + f * 0.335, t, A + 1.05, f > 0 ? 's1' : 's0', 1.5, 0.35, 0.93); }
+  for (const [s, t] of TICKETS) automat(m, pr, U.bilety, s, t, A, 's', s < 50 ? 1 : -1);
   // Oprawy pod galeriami i w korytarzach.
   for (const q of SHAFTS) for (let i = 1; i < 5; i++) { const s = (q.a + q.b) / 2, t = q.k * (i % 2 ? q.near - 0.7 : q.far + 0.7), y = -i * 2.16 + (i === 1 ? 1.95 : 2.0); m.box(s - 0.5, s + 0.5, t - 0.06, t + 0.06, y - 0.05, y, 0xfff0d2, K.glow, 1.6, { bottom: true }); }
   return { solid: m, glass: g, prints: pr, boards: bd, shops };

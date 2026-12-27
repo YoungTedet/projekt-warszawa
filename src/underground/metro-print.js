@@ -59,7 +59,15 @@ export function print() {
   });
   put('rozkład', 260, 340, (w, h) => { fill('#f4f3ee', 0, 0, w, h); fill(NAVY, 0, 0, w, 48); text('Rozkład jazdy', 14, 26, '#fff', F(28, 600)); for (let i = 0; i < 20; i++) { text(String(5 + i > 23 ? i - 19 : 5 + i), 14, 66 + i * 13.5, '#c9202c', F(12, 700)); fill(i % 2 ? '#d9d8d1' : '#c9c8c1', 40, 61 + i * 13.5, 200 - ((i * 37) % 60), 8); } });
   put('evac', 200, 130, (w, h) => { fill('#1d8a4c', 0, 0, w, h); text('wyjście', w / 2, 44, '#fff', F(38), 'center'); text('ewakuacyjne', w / 2, 90, '#fff', F(28), 'center'); });
-  put('bilety', 260, 420, (w, h) => { fill('#c9202c', 0, 0, w, h); fill('#e8e8e4', 18, 90, w - 36, 200); fill('#203a63', 34, 106, w - 68, 130); text('Bilety', w / 2, 46, '#fff', F(52, 700), 'center'); text('dotknij ekranu', w / 2, 170, '#dfe9ff', F(24), 'center'); fill('#2a2a2d', 60, 312, 140, 22); fill('#2a2a2d', 60, 356, 140, 44); });
+  put('bilety', 390, 630, (w, h) => { // front automatu; ramkę ekranu, czytnik i kieszeń dokłada automat() w metro-build.js
+    const sr = g.createLinearGradient(0, 0, w, 0); sr.addColorStop(0, '#a4a8aa'); sr.addColorStop(0.5, '#c6cacb'); sr.addColorStop(1, '#9da1a3'); g.fillStyle = sr; g.fillRect(0, 0, w, h); fill('#c9202c', 0, 0, w, 72); text('Bilety', 24, 39, '#fff', F(50, 700)); text('tickets', w - 24, 41, '#ffd9d9', F(26), 'right');
+    fill('#101a2c', 40, 90, 310, 240); fill('#2b59a8', 40, 90, 310, 40); text('Wybierz bilet', 54, 111, '#fff', F(22, 600)); text('12:47', 338, 111, '#cfe0ff', F(20), 'right');
+    [['jednorazowy', '20 lub 75 minut', '#2f8f5b'], ['dobowy', 'cały dzień', '#d98a1a'], ['3 dni', 'na dłuższy spacer', '#b8324a'], ['doładuj kartę', 'przyłóż do czytnika', '#5a4fa8']].forEach(([a, b, c], i) => { const u = 50 + (i % 2) * 150, v = 140 + (i >> 1) * 74; fill(c, u, v, 140, 66); text(a, u + 10, v + 24, '#fff', F(19, 700), 'left', 122); text(b, u + 10, v + 48, '#f2f2f2', F(13), 'left', 122); });
+    text('PL', 64, 308, '#fff', F(18, 700)); text('EN', 104, 308, '#8fa3c4', F(18)); text('UA', 144, 308, '#8fa3c4', F(18)); text('dotknij ekranu', 338, 308, '#8fd0ff', F(16), 'right');
+    fill('#2a2a2d', 44, 352, 92, 60); fill('#8d9294', 84, 362, 6, 34); text('monety', 90, 426, '#26282b', F(14), 'center'); fill('#2a2a2d', 150, 352, 86, 60); fill('#57d08a', 158, 360, 70, 5); fill('#08090a', 160, 380, 66, 9); text('banknoty', 193, 426, '#26282b', F(14), 'center'); text('karta', 298, 426, '#26282b', F(14), 'center');
+    fill('#17181a', 60, 500, 270, 70); fill('#2c2f32', 60, 500, 270, 8); text('bilet i reszta', w / 2, 484, '#26282b', F(18, 600), 'center'); text('automat nie wydaje porad', w / 2, 592, '#5b6063', F(12), 'center');
+    for (let i = 0; i < 46; i++) { const q = (n) => { const v = Math.sin(i * 12.99 + n * 78.23) * 43758.5; return v - Math.floor(v); }; g.save(); g.translate(q(1) * w, 340 + q(2) * 280); g.rotate((q(3) - 0.5) * 1.8); fill(q(4) > 0.5 ? 'rgba(240,244,245,0.35)' : 'rgba(30,32,34,0.25)', 0, 0, 8 + q(5) * 46, 1.2); g.restore(); }
+  });
   let q = 7; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647, tone = (h, s, l) => `hsl(${h},${s}%,${l}%)`;
   SHOPS.forEach(([name, bg, fg, kind], i) => {
     put(`szyld${i}`, 640, 84, (w, h) => { fill(bg, 0, 0, w, h); text(name, w / 2, h / 2 + 2, fg, F(46, 700), 'center', w - 30); });

@@ -5,7 +5,8 @@ import { NOISE } from '../../world/noise.js';
 import { MALE, TEX_GLSL, MALE_GLSL, texUniforms, maleUniforms } from '../../world/textures.js';
 import { MeshBuilder, polygon } from '../../world/geometry.js';
 import { Carver } from './rzezbiarz.js';
-import { matColor } from '../../world/przedmioty.js';
+import { mat, matColor } from '../../world/przedmioty.js';
+import { Zestaw, klocek, deska, krazek, rura, walec, M, X, Y, Z, minus } from './druk-miasta.js';
 import { floodSpots } from '../../world/light.js';
 import { withWorks } from '../../world/graffiti.js';
 import { FARBY, PRACE } from '../../data/graffiti-atlas.js';
@@ -13,6 +14,21 @@ import { toWorld, FRAME, TERRACE, OUTLINE, SLAB, RAMPS, RAIL, PADS, BENCHES, DOM
 
 const CONCRETE = 0xb3b1aa, EDGE = 0xa6a49d, SLATD = 0x62728f, POST = 0x9aa2ac, CLAD = 0x8f9193, CLADD = 0x474b53;
 const F = (v) => v.toFixed(3), board = (c) => { const q = matColor('sklejka', c); q.r -= 256; return q; }; // pionowa listwa: słoje w górę, kod osi jak w przedmioty.js
+
+// Kosz tarasu 0,56 × 0,6 × 1 m: drzwiczki na zawiasach, worek pod daszkiem, popielniczka i naklejki. Przód w +z.
+function kosz(G, d) {
+  const N = mat('lakier', '#24427f'), K = mat('lakier', '#1b3161'); G.push(klocek(0.5, 0.06, 0.54, 0, 0.03, 0, M.ciemny, 0.01, 1), klocek(0.56, 0.74, 0.6, 0, 0.42, 0, N, 0.03), klocek(0.46, 0.64, 0.014, 0, 0.42, 0.301, N, 0.006, 2), klocek(0.62, 0.055, 0.68, 0, 1.035, 0, K, 0.026), klocek(0.46, 0.2, 0.5, 0, 0.89, 0, M.szpara, 0.02, 1));
+  for (const x of [-1, 1]) for (const z of [-1, 1]) G.push(klocek(0.04, 0.24, 0.04, x * 0.25, 0.9, z * 0.27, N, 0.01, 1)); G.push(klocek(0.52, 0.022, 0.56, 0, 0.8, 0, M.czarny, 0.01, 1)); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) G.push(klocek(0.05, 0.05 + (i % 3) * 0.014, 0.012, -0.22 + i * 0.055, 0.775, s * 0.304, M.czarny, 0.005, 1)); // zawinięty worek
+  for (const y of [0.2, 0.64]) G.push(rura([[-0.235, y - 0.035, 0.31], [-0.235, y + 0.035, 0.31]], 0.009, M.stal, 0, 8)); G.push(krazek(0.017, 0.008, 0.185, 0.44, 0.308, M.jasna, 'z', 14), deska(0.007, 0.018, 0.002, 0.185, 0.44, 0.3165, M.szpara), klocek(0.17, 0.012, 0.11, 0, 1.066, 0, M.jasna, 0.004, 1), klocek(0.13, 0.004, 0.07, 0, 1.072, 0, M.szpara, 0.001, 1));
+  d.add([-0.01, 0.46, 0.3085], X, Y, 0.28, 0.35, 'kosz'); d.add([0.2805, 0.5, 0.02], minus(Z), Y, 0.26, 0.325, 'zagroda'); d.add([-0.2805, 0.56, -0.06], Z, Y, 0.27, 0.186, 'naklejka'); for (const [c, w, l] of [[[0, 0.24, 0.3088], X, 0.46], [[0.2808, 0.26, 0], minus(Z), 0.58], [[-0.2808, 0.26, 0], Z, 0.58]]) d.add(c, w, Y, l, 0.4, 'brud');
+}
+// Betonowy stolik do szachów z niedokończoną partią i cztery siedziska; wymiary bez zmian.
+function stolik(G, d) {
+  const B = mat('lany', CONCRETE), J = mat('lany', EDGE); G.push(klocek(0.9, 0.06, 0.9, 0, 0.72, 0, B, 0.014, 2), klocek(0.24, 0.66, 0.24, 0, 0.36, 0, J, 0.03), klocek(0.5, 0.05, 0.5, 0, 0.025, 0, J, 0.012, 1)); d.add([0, 0.7502, 0], X, minus(Z), 0.56, 0.56, 'szachy');
+  for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { G.push(klocek(0.4, 0.09, 0.4, x * 0.85, 0.405, z * 0.85, B, 0.018, 2), klocek(0.3, 0.35, 0.3, x * 0.85, 0.185, z * 0.85, J, 0.02, 2), klocek(0.36, 0.03, 0.36, x * 0.85, 0.015, z * 0.85, J, 0.008, 1)); for (const [c, w] of [[[x * 0.85, 0.14, z * 0.85 + 0.1505], X], [[x * 0.85, 0.14, z * 0.85 - 0.1505], minus(X)]]) d.add(c, w, Y, 0.29, 0.22, 'brud'); }
+  const k = (0.56 * 26) / 256, pion = [[0.017, 0], [0.018, 0.004], [0.008, 0.014], [0.007, 0.026], [0.011, 0.028], [0.012, 0.036], [0.007, 0.044], [0, 0.046]], hetman = [[0.02, 0], [0.021, 0.006], [0.01, 0.02], [0.008, 0.05], [0.015, 0.054], [0.017, 0.066], [0.006, 0.07], [0.006, 0.078], [0, 0.08]], BI = mat('plastik', '#d8cfb8'), CZ = mat('plastik', '#1f1c19');
+  for (const [f, w, bialy, duzy] of [[4, 3, 1], [3, 2, 1], [5, 1, 1], [6, 1, 1], [7, 1, 1], [4, 4, 0], [2, 5, 0], [5, 6, 0], [6, 6, 0], [7, 5, 0], [6, 0, 1, 1], [3, 0, 1, 1], [6, 7, 0, 1], [1, 3, 0, 1]]) G.push(walec((duzy ? hetman : pion).map(([q, y]) => [q, y + 0.751]), (f - 3.5) * k, (3.5 - w) * k, bialy ? BI : CZ, 10));
+}
 
 // Nawierzchnia: deski z modrzewia, gładki beton i okrągłe boiska z białym obrzeżem.
 function floorMaterial() {
@@ -133,14 +149,13 @@ export function zagroda({ propMaterial, lampMaterial }) {
     for (const i of [2, 6, 10, 14, 18]) { const u = T.u0 + 0.1 + i * step, z = G.v0, h = G.h + 1.15; c.box(u - 0.03, u + 0.03, z - 0.03, z + 0.03, G.h, h, matColor('ocynk', POST)); c.box(u - 0.2, u + 0.2, z - 0.16, z + 0.04, h, h + 0.24, 0x26282b, { bottom: true, top: 0x26282b });
       c.face([[u - 0.17, h + 0.03, z - 0.165], [u + 0.17, h + 0.03, z - 0.165], [u + 0.17, h + 0.21, z - 0.165], [u - 0.17, h + 0.21, z - 0.165]], 0x26282b, [0, 0, -1]); lm.face([[u - 0.16, h + 0.04, z - 0.17], [u + 0.16, h + 0.04, z - 0.17], [u + 0.16, h + 0.2, z - 0.17], [u - 0.16, h + 0.2, z - 0.17]], GLOW, [0, 0, -1]);
       if (first) { const [x, w] = toWorld(u, z - 1.2); floodSpots.push(x, h + 0.6, w, 27, 150); } } }
+  const meble = new Zestaw();
   // Okrągłe zadaszenie: ciemny dach, jasny otok, lustrzany spód; pod nim stolik do szachów i kosze.
   { const P = CANOPY, ring = (r, y) => Array.from({ length: 48 }, (_, i) => [P.u + Math.cos((i / 48) * TAU) * r, y, P.v + Math.sin((i / 48) * TAU) * r]), a = ring(P.r, P.h), b = ring(P.r, P.h + 0.3);
     c.face(b, 0x35353a, [0, 1, 0]); c.face(a, 0xa7adb4, [0, -1, 0]); for (let i = 0; i < 48; i++) { const j = (i + 1) % 48; c.face([a[i], a[j], b[j], b[i]], 0xb4b6b8, [a[i][0] - P.u, 0, a[i][2] - P.v]); }
     for (let i = 0; i < P.posts; i++) { const t = (i / P.posts) * TAU + 0.4, u = P.u + Math.cos(t) * (P.r - 0.75), v = P.v + Math.sin(t) * (P.r - 0.75); c.bar([u, 0, v], [u, P.h, v], 0.12, matColor('ocynk', POST)); }
     for (let i = -2; i <= 2; i++) { const l = Math.sqrt(P.r ** 2 - (i * 1.2) ** 2) - 0.1; c.box(P.u + i * 1.2 - 0.02, P.u + i * 1.2 + 0.02, P.v - l, P.v + l, P.h - 0.03, P.h, 0x3a3d42, { bottom: true }); c.box(P.u - l, P.u + l, P.v + i * 1.2 - 0.02, P.v + i * 1.2 + 0.02, P.h - 0.03, P.h, 0x3a3d42, { bottom: true }); }
-    c.as = 'lany'; c.box(P.u - 0.45, P.u + 0.45, P.v - 0.45, P.v + 0.45, 0.69, 0.75, CONCRETE, { bottom: true }); c.box(P.u - 0.12, P.u + 0.12, P.v - 0.12, P.v + 0.12, 0, 0.69, CONCRETE);
-    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) c.box(P.u + x * 0.85 - 0.2, P.u + x * 0.85 + 0.2, P.v + z * 0.85 - 0.2, P.v + z * 0.85 + 0.2, 0, 0.45, CONCRETE);
-    c.as = 'lakier'; for (const u of [-7.2, 22.6]) { c.box(u - 0.28, u + 0.28, 7.3, 7.9, 0.05, 1, 0x24427f); c.box(u - 0.31, u + 0.31, 7.26, 7.94, 1, 1.08, 0x1d3566); } }
+    meble.dodaj(...toWorld(P.u, P.v), FRAME.angle, stolik); for (const u of [-7.2, 22.6]) meble.dodaj(...toWorld(u, 7.6), FRAME.angle + 180, kosz); }
 
   // Pawilon: dwie bryły z blachy na rąbek. Niższa, jasna od strony tarasu ma skośny dach i wychylony narożnik, wyższa ciemna rośnie ku południu.
   { const sheet = (P, col, o, n) => { // P: dół-lewy, dół-prawy, góra-prawa, góra-lewa; n arkuszy z cieniem na rąbku
@@ -189,5 +204,5 @@ export function zagroda({ propMaterial, lampMaterial }) {
     const w = q.measureText('TARAS').width, w2 = q.measureText('PSW').width, f = (2048 - 520) / (w + w2); q.save(); q.translate(510, 222); q.scale(f, 1); q.fillText('TARAS', 0, 0); q.fillStyle = '#3d5c93'; q.fillText('PSW', w, 0); q.restore();
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 1.35), new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })), [x, z] = k.world(-32.6, FENCE.v - 0.085); m.position.set(x, 1.62, z); m.rotation.y = Math.PI - (FRAME.angle * Math.PI) / 180; m.renderOrder = 2; out.push(m); }
-  return out;
+  out.push(...meble.siatki('meble Zagrody', 80)); return out;
 }
