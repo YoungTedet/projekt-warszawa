@@ -10,6 +10,7 @@ import metroCentrum from './metro-centrum.js';
 import schody from './schody.js';
 import wejscia from './wejscia-zachod.js';
 import { palacKultury } from './palac-kultury.js';
+import { palacZachod } from './palac-zachod.js';
 import { muzeumSztuki } from './muzeum-sztuki.js';
 import { placCentralny } from './plac-centralny.js';
 import { marszalkowska } from './marszalkowska.js';
@@ -35,7 +36,7 @@ import { flagi } from './flagi.js';
 export const DECOR = [
   spotMurek, spoty,
   zloteTarasy, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
-  palacKultury,
+  palacKultury, palacZachod,
   muzeumSztuki, placCentralny, placMeble, pomniki, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, przychodnia, graffiti, flagi,
 ];
 // Start pod ziemią: bez tych brył w kadrze widać niebo zamiast posadzki i ścian, więc powstają pierwsze, jeszcze za zasłoną (World.open).

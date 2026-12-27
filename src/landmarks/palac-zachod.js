@@ -1,0 +1,41 @@
+// Zachodnia strona Pałacu Kultury do jazdy na desce: szerokie tarasy, kamienny hubba, skarpa przy portyku i tarasy pod ścianami. Miejsca z filmów, wymiary na oko (docs/referencje-palac.md).
+// Jeden opis dla kolizji, krawędzi, graffiti i rysunku (decor/palac-zachod.js); bez three.js. Osie jak w palac-kultury.js: u na południe, v na zachód.
+import { FRAME, FLOOR, CHEEK } from './palac-kultury.js';
+
+const A = (FRAME.angle * Math.PI) / 180, C = Math.cos(A), S = Math.sin(A);
+export const toWorld = (u, v) => [FRAME.x + u * C - v * S, FRAME.z + u * S + v * C];
+export const toLocal = (x, z) => [(x - FRAME.x) * C + (z - FRAME.z) * S, (z - FRAME.z) * C - (x - FRAME.x) * S];
+
+// Tarasy przed portykiem u = 70: sześć stopni po 14 cm i metr głębokości. Celowo bez znacznika `stairs`: znacznik oznacza glebę, a tu każdy stopień jest podestem, z którego deska zlatuje na następny.
+export const TARASY = { u: 70, w: 6, v: 89.6, n: 6, d: 1, F: FLOOR.small, wall: 0.45, h: 2 };
+export const tarasY = (i) => (TARASY.F * (TARASY.n + 1 - i)) / (TARASY.n + 1); // i = 1…n
+
+const box = (id, u0, u1, v0, v1, y1, o = {}) => ({ id: `pkin/${id}`, y0: 0, y1, rings: [[[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => toWorld(u, v))], ...o });
+
+export function zachodSolids() {
+  const out = [], T = TARASY;
+  for (let i = 1; i <= T.n; i++) out.push(box('taras', T.u - T.w, T.u + T.w, T.v + (i - 1) * T.d, T.v + i * T.d, tarasY(i)));
+  for (const s of [-1, 1]) { const a = T.u + s * T.w, b = a + s * T.wall; out.push(box('ściana', Math.min(a, b), Math.max(a, b), T.v, T.v + T.n * T.d, T.h)); }
+  return out;
+}
+
+// Prace z atlasu miasta na betonowych ścianach tarasów, w formacie data/graffiti.js: [numer, strona ściany (−1 północna, 1 południowa), czy od środka, v, środek y, wysokość].
+const PRACE_TU = [[46, -1, true, 93.6, 1.24, 0.95], [295, 1, true, 93.8, 1.2, 0.86], [48, -1, false, 92.6, 1.0, 1.45], [296, 1, false, 92.5, 0.95, 1.25]];
+export const zachodGraffiti = () => PRACE_TU.flatMap(([nr, s, wewn, v, y, h]) => { const T = TARASY, n = wewn ? -s : s, [x, z] = toWorld(T.u + s * (T.w + (wewn ? 0 : T.wall)), v); return [nr, x * 100, y * 100, z * 100, Math.atan2(n * C, n * S) * 1000, h * 100, 0, 0]; });
+
+// Woła się raz, przed settle(): chodnik z OSM omija tarasy od strony jezdni, a przedmioty z rozbiegów i lądowań idą obok.
+export function zachod(city) {
+  const T = TARASY, cm = (u, v) => toWorld(u, v).map((q) => Math.round(q * 100));
+  for (const t of Object.values(city.tiles)) {
+    t.paths = t.paths.flatMap((p) => {
+      if (p.k !== 'f') return [p]; const q = []; for (let i = 0; i < p.p.length; i += 2) q.push(toLocal(p.p[i] / 100, p.p[i + 1] / 100));
+      const on = ([u, v]) => Math.abs(u - T.u) < T.w + 1 && v > T.v && v < T.v + T.n * T.d + 0.8, a = q.findIndex(on); if (a < 1) return [p]; let b = a; while (on(q[b + 1] ?? [0, 0])) b++; if (b + 1 >= q.length) return [p];
+      const v = T.v + T.n * T.d + 0.95; return [{ ...p, p: p.p.slice(0, a * 2) }, { ...p, w: 160, p: [...p.p.slice(a * 2 - 2, a * 2), ...cm(T.u - T.w - 1.6, v), ...cm(T.u + T.w + 1.4, v), ...p.p.slice(b * 2 + 2, b * 2 + 4)] }, { ...p, p: p.p.slice(b * 2 + 2) }].filter((r) => r.p.length > 3);
+    });
+    for (let i = 0; i < (t.props?.length ?? 0); i += 5) {
+      const [u, v] = toLocal(t.props[i + 1] / 100, t.props[i + 2] / 100), put = (a, b) => { [t.props[i + 1], t.props[i + 2]] = cm(a, b); };
+      if (Math.abs(u - T.u) < T.w + 0.5 && v > T.v && v < T.v + T.n * T.d + 2) put(u - 12.3, 96.2); // ławka i kosz sprzed portyku
+    }
+  }
+  (city.solids ??= []).push(...zachodSolids());
+}

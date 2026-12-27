@@ -2,6 +2,7 @@
 import { Places } from '../audio-places.js';
 import { rozlej } from '../data/kaluze.js';
 import palacKultury, { clearPalac } from './palac-kultury.js';
+import { zachod } from './palac-zachod.js';
 import muzeumSztuki from './muzeum-sztuki.js';
 import { rotunda, rotundaWall, cepelia, EAST, plantRondo } from './marszalkowska.js';
 import zlota44 from './zlota-44.js';
@@ -62,7 +63,7 @@ export function applyLandmarks(city) {
     const [x, z] = solids[0].r[0], key = `${Math.floor(x / 100 / T)},${Math.floor(z / 100 / T)}`;
     (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] }).buildings.push(...solids);
   }
-  if (byGroup.has(palacKultury.osm[0])) clearPalac(city);
+  if (byGroup.has(palacKultury.osm[0])) { clearPalac(city); zachod(city); }
   if (byGroup.has(muzeumSztuki.osm[0])) clearTribune(city);
   openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids()); if (byGroup.has('w30611691')) (city.solids ??= []).push(...masztSolids());
   dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city); furnishMetro(city); furnishDworzec(city); digStairs(city);
