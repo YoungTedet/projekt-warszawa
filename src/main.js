@@ -32,10 +32,11 @@ import { SKATE } from '../config/skate.js';
 import { TrafficView } from './traffic/render.js';
 import { Underground } from './underground/index.js';
 import { Woda } from './world/kaluze.js';
-import { PLACES, START } from '../config/places.js';
+import { START } from '../config/places.js';
 import { loadFoto } from './world/grafiki.js';
 import { loadGraffiti } from './world/graffiti.js';
 import { loadBodies, preloadBodies, ready } from './world/nadwozia.js';
+import { clearDir, stand } from './skate/stand.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
 const cityPromise = loadCity(); // pobieranie rusza równolegle z inicjalizacją WebGL
@@ -48,7 +49,7 @@ camera.rotation.order = 'YXZ';
 const sky = new Sky(scene, renderer);
 const post = new Post(renderer, scene, camera);
 
-const hud = createHud({ places: PLACES, onPlace: goPlace, onTime: nextTime, onFly: toggleFly, onGraphics: () => skate.menu.show('Grafika'), onStart: () => { sound.start(); controls.lock(); } });
+const hud = createHud({ onTime: nextTime, onFly: toggleFly, onGraphics: () => skate.menu.show('Grafika'), onStart: () => { sound.start(); controls.lock(); } });
 const sound = new Sound();
 addEventListener('pointerdown', () => sound.start()); addEventListener('keydown', () => sound.start(), { once: true });
 let city;
@@ -56,13 +57,13 @@ try { city = applyLandmarks(await cityPromise); } catch (e) {
   const p = document.createElement('p'); p.id = 'error'; p.textContent = e.message; document.body.append(p);
   throw e;
 }
-const collision = CollisionWorld.fromCity(city);
+const collision = CollisionWorld.fromCity(city), ZNANE = new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)]); // bryły wyróżnione na mapach
 const mover = new Mover(collision), stride = new Stride(); // stride: rytm kroku, z niego kamera, dźwięk i nogi
 const controls = new Controls(renderer.domElement, { onAction });
 const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.root, sound, onToggle: toggleBoard, graphics });
-if (city.skate) PLACES.push({ name: 'Miejscówka na deskę', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
-if (hasZagroda(city.bounds)) PLACES.push({ name: 'Skatepark Zagroda', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
-hud.setPlaces(PLACES);
+const TORY = []; // miejsca z własnym wejściem na deskę: na mapie w telefonie i pod adresem ?deska
+if (city.skate) TORY.push({ id: 'miejscowka', name: 'Miejscówka na deskę', opis: 'Skrzynki, rurki i kąty przy Pałacu', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
+if (hasZagroda(city.bounds)) TORY.push({ id: 'zagroda', name: 'Skatepark Zagroda', opis: 'Betonowy skatepark z niecką', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post;
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; return skate.carry.pose(legPose(m, st, back), body.legs.yaw + Math.PI / 2, body.legs.sway); }; // deska niesiona w dłoni (skate/carry.js)
 underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
@@ -82,7 +83,6 @@ function onAction(type, v) {
   else if (v === 'KeyF') toggleFly();
   else if (v === 'KeyN') nextTime();
   else if (v === 'KeyH') hud.help();
-  else if (/^(Digit|Numpad)[1-9]$/.test(v)) goPlace(Number(v.slice(-1)) - 1);
   else if (/^(Key[WASD]|Arrow)/.test(v)) hud.help(false);
 }
 function toggleBoard() {
@@ -99,11 +99,22 @@ function slide(dt) {
 }
 function toggleFly() { if (skate.active) toggleBoard(); mover.flying = !mover.flying; }
 function nextTime() { hud.setTime(sky.next().label); }
-function goPlace(i) { const p = PLACES[i];
-  if (p?.skate) return goSkate(p.skate);
-  if (p) { if (skate.active) toggleBoard(); goTo(p.x, p.z, p.yaw, p.pitch); hud.help(false); } }
+// Podróż z mapy w telefonie (src/ui/mapa.js): stawia gracza w wybranym miejscu i oddaje jego położenie, bo tam zjeżdża kamera. Kto jechał na desce, na niej zostaje.
+function przenies(c) {
+  const naDesce = skate.active, S = skate.skater; hud.help(false);
+  if (c.skate) goSkate(c.skate);
+  else if (c.spot) { skate.goSpot(c.spot); glide = null; }
+  else {
+    if (naDesce) toggleBoard(); if (c.stoi) goTo(...c.stoi);
+    else { const p = stand(collision, c.x, c.z), yaw = clearDir(collision, p, controls.yaw) ?? controls.yaw; goTo(p.x, p.z, THREE.MathUtils.radToDeg(-yaw), 0); if (p.y > 0) { Object.assign(mover, { x: p.x, y: p.y, z: p.z }); } }
+    if (naDesce) { skate.hop = true; toggleBoard(); glide = null; }
+  }
+  if (skate.active) skate.update(1 / 60, camera); // postać i deska od razu w nowym miejscu, bo podczas lądowania fizyka stoi
+  seen = [Infinity, 0]; return gdzie();
+}
+const gdzie = () => (skate.active ? { x: skate.skater.x, y: skate.skater.y, z: skate.skater.z, yaw: skate.skater.dir, deska: true } : { x: mover.x, y: mover.y, z: mover.z, yaw: controls.yaw, deska: false });
 // Start na końcu miejscówki, przodem do przeszkód.
-function goSkate([x, z, a] = PLACES.findLast((p) => p.skate).skate) {
+function goSkate([x, z, a] = TORY.at(-1).skate) {
   if (skate.active) skate.leave(); skate.forget(); // przeskok w inne miejsce: na końcu glide = null, bez przejazdu kamery
   mover.teleport(x, z); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
 }
@@ -133,8 +144,11 @@ let telefon = null; // radio i aparat: src/radio/start.js
 let last = performance.now(), streets, minimap, traffic, far, n = 0, seen = [0, 0], settled = false; // settled: miasto wczytane, więc czas klatki coś mówi o jakości
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, ms) / 1000; last = now;
-  mover.yaw = controls.yaw;
-  if (skate.active) {
+  mover.yaw = controls.yaw; let M = telefon?.mapa?.on ? telefon.mapa : null;
+  if (M) { const p = controls.pad.poll(); if (p) M.zPada(p); M.klatka(dt); if (M.zakryta) { telefon.klatka(now); return; } if (!M.on) M = null; } // rysunek mapy zasłania miasto, więc miasto odpoczywa
+  if (M) { // odlot i lądowanie: gracz stoi, a kamera odjeżdża od niego w górę
+    M.kamera(camera); if (skate.active) skate.rider.fig.mesh.layers.set(0); else body.update(mover, stride, dt, { show: !mover.flying, outside: true });
+  } else if (skate.active) {
     skate.update(dt, camera); if (body.root.visible) body.update(mover, stride, dt, { show: false });
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
@@ -148,7 +162,7 @@ function frame(now) {
     skate.walk(dt, mover, body.legs); for (const f of [body.full, body.bare]) { const held = skate.carry.grip > 0.5; if (f.grip) f.grip[1] = held ? 1 : 0; else if (held && f.mesh.iFx.array[0] !== 8) { f.mesh.iFx.array[0] = 8; f.mesh.iFx.needsUpdate = true; } } // prawa dłoń zaciśnięta na desce
   }
   woda.deska(skate.skater, dt, skate.active); if (!skate.active && stride.hit && !mover.flying && Math.abs(mover.y) < 0.06) woda.krok(mover.x, mover.z, stride.hit); if (traffic) woda.auta(traffic.sim.cars, mover); woda.update();
-  telefon?.aparat.kadr(dt, camera, graphics.get('fov')); const turned = aim(camera); // co jest w kadrze: pule kafli, aut i dalekich drzew
+  telefon?.aparat.kadr(dt, camera, graphics.get('fov')); const turned = aim(camera), O = M ? camera.position : mover; // co jest w kadrze: pule kafli, aut i dalekich drzew
   if (traffic) {
     const board = skate.active, me = board ? skate.skater : mover;
     traffic.update(dt, { x: me.x, z: me.z, y: me.y, v: board ? me.v : 0, board, loose: board ? (me.state === 'bail' ? me.loose : null) : skate.parked }); // loose: deska tocząca się bez jeźdźca
@@ -157,20 +171,20 @@ function frame(now) {
       if (board) me.bail('Potrącenie');
       collision.move(me, h.nx * Math.min(0.4, h.depth), h.nz * Math.min(0.4, h.depth), me.y, 0.3, 1.7);
     }
-    sound.world(dt, { city, traffic, x: me.x, y: me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying, ...(board || mover.flying ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
+    sound.world(dt, { city, traffic, x: me.x, y: M ? Math.max(me.y, O.y) : me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying || !!M, ...(board || mover.flying || M ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
     voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, falls: skate.falls, traffic: traffic.sim, actors: scene.userData.people.actors, stages: [...voices.stages.update(dt, me, sky.current.id === 'night'), ...(traffic.idlers.scenki?.sceny(voices.lektor) ?? [])], groups: voices.groups.update(dt, me, sky.current.id === 'night'), night: sky.current.id === 'night', v: board ? skate.skater.v : 0, patelnia: traffic.idlers.patelnia });
   }
-  if (mover.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
+  if (O.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
   if (worldUniforms.uTime) worldUniforms.uTime.value += dt;
-  if ((n % 20 === 0 || Math.hypot(mover.x - seen[0], mover.z - seen[1]) > 20) && ((seen = [mover.x, mover.z]), true) && world.updateLod(mover.x, mover.y, mover.z)) { sky.touch(); world.fill(); } else if (turned) world.turn(mover.x, mover.y, mover.z);
-  if (turned) far?.fill(mover.x, mover.y, mover.z);
+  if ((n % (M ? 4 : 20) === 0 || Math.hypot(O.x - seen[0], O.z - seen[1]) > 20) && ((seen = [O.x, O.z]), true) && world.updateLod(O.x, O.y, O.z)) { sky.touch(); world.fill(); } else if (turned) world.turn(O.x, O.y, O.z);
+  if (turned) far?.fill(O.x, O.y, O.z);
   underground.update(dt, mover, camera); sky.under = underground.depth;
-  sky.update(mover.x, mover.y, mover.z);
-  if (far && n % 10 === 0) far.update(mover.x, mover.y, mover.z);
+  sky.update(mover.x, O.y, mover.z);
+  if (far && n % (M ? 4 : 10) === 0) far.update(O.x, O.y, O.z);
   captions?.frame(dt, camera);
   world.draw(() => post.render()); if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now); }
-  if (settled && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
-  if (minimap && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
+  if (settled && !M && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
+  if (minimap && !M && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
   if (streets && n % 10 === 0) { hud.setStreet(underground.name(mover.x, mover.y, mover.z) ?? streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
   n++;
 }
@@ -178,7 +192,7 @@ function frame(now) {
 frame(last);
 if (mover.y < -0.6) world.open(world.decorate(mover.x > -40 ? 'wschod' : 'zachod').then(() => underground.build())); // start pod ziemią: obraz dopiero z posadzką i ścianami
 const stats = { interactive: performance.now(), complete: 0 };
-import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({ root: hud.root, controls, sound, pora: () => sky.current.id, miejsce: () => streets?.at(mover.x, mover.z) || 'Warszawa' }); const zamknij = telefon.aparat.zamknij.bind(telefon.aparat); telefon.aparat.zamknij = () => { zamknij(); view(); }; if (import.meta.env.DEV) window.__app.telefon = telefon; }).catch((e) => console.warn('Telefon:', e.message));
+import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({ root: hud.root, controls, sound, pora: () => sky.current.id, miejsce: () => streets?.at(mover.x, mover.z) || 'Warszawa', mapa: { city, wazne: ZNANE, gra: gdzie, ulica: (x, z) => streets?.at(x, z) || '', przenies, wolne: (x, y, z) => !collision.hits(x, z, y, 0.25, 0.3, 0, 0), noc: () => sky.current.id === 'night', spoty: [...TORY.map((t) => ({ ...t, start: t.skate, text: t.opis })), ...skate.spots], zamknieta: (plynnie) => { glide = plynnie ? { t: 0, time: 0.6, p: camera.position.clone(), q: camera.quaternion.clone() } : null; view(); } } }); const zamknij = telefon.aparat.zamknij.bind(telefon.aparat); telefon.aparat.zamknij = () => { zamknij(); view(); }; if (import.meta.env.DEV) window.__app.telefon = telefon; }).catch((e) => console.warn('Telefon:', e.message));
 renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
 // Właściwy skater wchodzi do gry, gdy tylko karta jest gotowa, obok wczytywania miasta. Postać zastępcza pokazuje się dopiero, gdy nie zdąży w 4 s od pierwszej klatki albo gdy pliku nie ma.
 skate.rider.turn.visible = false; // postaci nie widać, dopóki się nie wczyta
@@ -186,7 +200,7 @@ loki.then(async () => { const [f, { Porcje, wgrajSiatke }, { compile }] = await 
 world.stream().then(async () => {
   const rest = () => new Promise((r) => setTimeout(r, 0)); // oddaje wątek między krokami, bo gracz może już chodzić
   streets = new StreetIndex(city); await rest();
-  minimap = new Minimap(hud.canvas, city, new Set([...MODELS.map((m) => m.id), ...Object.keys(RESTYLE)])); minimap.low = (...a) => underground.map(...a);
+  minimap = new Minimap(hud.canvas, city, ZNANE); minimap.low = (...a) => underground.map(...a);
   stats.complete = performance.now(); textures.load(renderer); loadFoto(renderer).then(() => loadGraffiti(renderer)); // zdjęcia reklam i witryn oraz graffiti dochodzą na końcu
   await rest();
   traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = traffic.sim.walkers; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;

@@ -37,7 +37,7 @@ Aplikacja nigdy nie odpytuje API.
 
 ## Moduły
 
-- `config/area.js` – bbox, początek układu, bok kafla. `config/places.js` – miejsca szybkiego przejścia i start.
+- `config/area.js` – bbox, początek układu, bok kafla. `config/places.js` – start i miejsca, wokół których symulacja zagęszcza ludzi. `config/mapa.js` – miejsca podpisane na mapie w telefonie.
 - `src/geo/` – projekcja i geometria 2D (bez zależności).
 - `src/data/normalize.js` – wysokości, budynki i `building:part`, podparcie brył, ulice, zebry, drzewa. `furniture.js` – latarnie i zaparkowane auta, których nie ma w OSM (rozmieszczenie wymyślone, powtarzalne). `overlaps.js` – wykrywanie i rozsuwanie pokrywających się powierzchni.
 - `src/world/` – `world.js` (kafle), `buildings.js` (siatki brył), `facade.js` (shader okien), `ground.js` (nawierzchnie), `surface.js` (faktury nawierzchni w shaderze), `roofs.js` (attyki, kominy, centrale), `furniture.js` (siatki aut i latarni), `trees.js` (instancing), `grass.js` i `flowers.js` z `flowers-atlas.js` (kępki trawy przy graczu, rabaty), `sky.js` (niebo, chmury, słońce, cienie, pory dnia), `noise.js` (wspólny szum GLSL), `shared.js` (uniformy zależne od pory dnia).
@@ -227,3 +227,4 @@ Teren płaski. Bramy i pasaże pod budynkami (`building_passage`) są zamknięte
 - `src/radio/` – `piosenki.js` (stacje i listy: tylko tytuły, wykonawcy i numery filmów), `program.js` (kolejność, zapowiedzi, wiadomości), `radio.js` (całość), `youtube.js` i `pliki.js` (dwa źródła), `nazwy.js` (rozpoznawanie plików po nazwie), `start.js` (podłączenie, ładowane osobno). Głosy prowadzących: `glosy/radio`, spis `radio/piosenki.json`. Opis, źródła i zasady: `docs/radio.md`.
 - Film z YouTube musi być widoczny, gdy gra: nie zasłaniaj go, nie zmniejszaj poniżej 200 × 200 px i nie puszczaj samego dźwięku. Nagrań piosenek nie dodajemy do repozytorium ani do gry.
 - Po zmianie list, zapowiedzi lub nazw uruchom `npm run test:radio`.
+- Mapy: `src/ui/mapa.js` (stany `odlot`, `mapa`, `przelot`, `ladowanie`; tor kamery w `tor()`, bez three.js), `mapa-rysunek.js` (rysunek z `city.json` i `far.bin` w obiektach Path2D, barwy dnia i nocy w `KOLORY`), miejsca w `config/mapa.js`. `frame()` w `main.js` podczas map oddaje kamerę mapie, a gdy rysunek zasłania miasto (`zakryta`), nic więcej nie liczy. Gracza stawia `przenies()` w `main.js`. Zanim rysunek zacznie prześwitywać (k ≈ 0,76), kamera musi patrzeć prosto w dół z północą u góry, inaczej obraz się dwoi. Nowe miejsce = wpis w `MIEJSCA`, potem `npm run test:mapa`. Sprawdzone gotowe rozwiązania: Leaflet i MapLibre (BSD) wymagają kafli albo osobnego stylu i ważą 40–250 kB, a dane mapy już są w grze.

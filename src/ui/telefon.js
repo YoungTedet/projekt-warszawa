@@ -31,7 +31,7 @@ export class Telefon {
     folder.ostatni().then((f) => { this.dawny = f; if (f?.zgoda) f.wczytaj().then((l) => l && this.radio.dodajPliki(l)).catch(() => {}); });
   }
   get otwarty() { return this.stan === 'otwarty'; }
-  otworz() { if (this.otwarty) return; this.stan = 'otwarty'; this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.rysuj(true); }
+  otworz() { if (this.otwarty) return; this.mapa?.przygotuj(); this.stan = 'otwarty'; this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.rysuj(true); }
   // Schowanie: gdy gra film, zostaje samo okienko z filmem; w innym razie znika wszystko.
   schowaj() { if (this.aparat.on) this.zamknijAparat(); this.stan = 'ukryty'; this.rysuj(); }
   wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); this.idz('pulpit'); }
@@ -47,6 +47,9 @@ export class Telefon {
   }
   // Miejsce ikony bez powiększenia, które pulpit ma w tle aplikacji.
   miejsceIkony(ik) { let x = 0, y = 0; for (let n = ik.parentElement; n && n !== this.szyba; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } const w = ik.clientWidth || 58; return { x: x + (ik.parentElement.offsetWidth - w) / 2, y: y + 8, w }; }
+  // ---------- mapy ----------
+  // Telefon się chowa, a kamera odjeżdża w górę (src/ui/mapa.js). Film z YouTube zostaje na wierzchu, nad mapą.
+  otworzMape() { if (!this.mapa || this.mapa.on) return; this.schowaj(); this.controls.keys.clear(); this.mapa.otworz(); }
   // ---------- aparat ----------
   // Film z YouTube nie może grać, gdy go nie widać, więc na czas zdjęć radio z YouTube staje. Własne pliki grają dalej.
   otworzAparat() { this.wznow = this.radio.film && this.radio.gra; if (this.wznow) this.radio.pauza(); this.aparat.otworz(); if (navigator.userActivation?.isActive) this.controls.lock(); this.rysuj(); }
@@ -54,14 +57,14 @@ export class Telefon {
   // ---------- wejście ----------
   // Zwraca pada bez przycisków, które zabrał telefon.
   pad(p, now) {
-    if (this.rodzaj !== p.kind) this.rodzaj = p.kind; if (!this.otwarty) { if (!p.hit(B.LEFT) || p.on(B.LB)) return p; this.przez = 'pad'; this.otworz(); return this.bez(p); }
+    if (this.mapa?.on) return this.bez(p); if (this.rodzaj !== p.kind) this.rodzaj = p.kind; if (!this.otwarty) { if (!p.hit(B.LEFT) || p.on(B.LB)) return p; this.przez = 'pad'; this.otworz(); return this.bez(p); }
     if ([...MOJE].some((i) => p.hit(i))) this.przez = 'pad'; const y = p.on(B.UP) ? -1 : p.on(B.DOWN) ? 1 : 0, x = p.on(B.LEFT) ? -1 : p.on(B.RIGHT) ? 1 : 0, nowy = [B.UP, B.DOWN, B.LEFT, B.RIGHT].some((i) => p.hit(i));
     if ((y || x) && (nowy || now > this.powt)) { this.powt = now + (nowy ? 340 : this.aparat.on ? 60 : 110); this.ruch(x, y, nowy); } if (p.hit(B.A)) this.zatwierdz(); else if (p.hit(B.B)) { this.wroc(); this.trzymaB = now; } else if (!p.on(B.B)) this.trzymaB = 0; else if (this.trzymaB && now - this.trzymaB > 450) { this.trzymaB = 0; this.schowaj(); } return this.bez(p);
   }
   bez(p) { return { ...p, on: (i) => !MOJE.has(i) && p.on(i), hit: (i) => !MOJE.has(i) && p.hit(i), value: (i) => (MOJE.has(i) ? 0 : p.value(i)) }; }
   // Klawisz; true, gdy nie ma trafić do gry.
   klawisz(e) {
-    const c = e.code; if (c === 'KeyP') { if (!e.repeat) { this.przez = 'klawiatura'; this.otwarty ? this.schowaj() : this.otworz(); } return true; } if (!this.otwarty) return false;
+    if (this.mapa?.on) return this.mapa.klawisz(e); const c = e.code; if (c === 'KeyP') { if (!e.repeat) { this.przez = 'klawiatura'; this.otwarty ? this.schowaj() : this.otworz(); } return true; } if (!this.otwarty) return false;
     const r = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[c]; if (r) { this.przez = 'klawiatura'; this.ruch(...r, !e.repeat); return true; }
     if (c === 'Enter' || c === 'NumpadEnter') { if (!e.repeat) { this.przez = 'klawiatura'; this.zatwierdz(); } return true; } if (c === 'Escape' || c === 'Backspace') { this.przez = 'klawiatura'; this.wroc(); return true; } return false;
   }
@@ -81,7 +84,7 @@ export class Telefon {
   // ---------- ekrany ----------
   // Przycisk chowania z klawiszem, którym zrobi się to samo bez szukania go na ekranie.
   chowanie(klasa) { return { klasa: `${klasa} schowaj`, html: `${IKONY.schowaj}<span>Schowaj telefon</span><kbd>${this.przez === 'pad' ? `przytrzymaj ${nameOf(this.rodzaj, B.B)}` : 'P'}</kbd>`, zrob: () => this.schowaj() }; }
-  pulpit() { return [{ klasa: 'app', kolumny: 3, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 3, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 3, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }, this.chowanie('pigula')]; }
+  pulpit() { return [{ klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.mapy}<span>Mapy</span>`, zrob: () => this.otworzMape() }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }, this.chowanie('pigula')]; }
   ustawGlos(v) { this.mixer.set('radio', Math.min(1, Math.max(0, Math.round(v * 20) / 20))); this.poGlosnosci(); this.glos(); }
   async wybierzFolder(f) {
     const R = this.radio; if (navigator.userActivation && !navigator.userActivation.isActive) { R.stan = 'Przeglądarka otworzy folder tylko po kliknięciu myszą albo klawiszu Enter.'; return this.rysuj(); }
@@ -110,7 +113,8 @@ export class Telefon {
   przyciski() { return (this.ekran === 'pulpit' ? this.dom : this.tresc).querySelectorAll('[data-i]'); }
   html(W, od = 0) { return W.map((w, i) => `${w.naglowek ? `<h3>${w.naglowek}</h3>` : ''}<button data-i="${i + od}" class="${w.klasa}"${w.nazwa ? ` aria-label="${esc(w.nazwa)}"` : ''}>${w.html}</button>`).join(''); }
   rysuj(pokaz = false) {
-    const R = this.radio, el = this.el, film = R.film && (R.gra || (this.otwarty && !!R.teraz)); if (!this.otwarty) this.stan = R.film && R.gra ? 'nizej' : 'ukryty'; // dopóki film gra, musi być widoczny
+    const R = this.radio, el = this.el; if (!this.otwarty) this.stan = R.film && (R.gra || (this.stan === 'nizej' && R.teraz)) ? 'nizej' : 'ukryty'; // dopóki film gra, musi być widoczny; zatrzymany kliknięciem zostaje, żeby dało się go kliknąć jeszcze raz
+    const film = R.film && (R.gra || (this.stan !== 'ukryty' && !!R.teraz));
     el.dataset.stan = this.aparat.on ? 'aparat' : this.stan; el.dataset.ekran = this.ekran; el.dataset.stacja = R.stacja.id; el.classList.toggle('gra', R.gra); el.classList.toggle('z-filmem', film); this.film.hidden = !film;
     if (this.stan === 'ukryty' && !el.dataset.byl) return; el.dataset.byl = '1'; this.czas(); if (!this.otwarty || this.aparat.on) return;
     const D = this.pulpit(), nad = this.html(D.slice(-1), D.length - 1); if (!this.dok.children.length) this.dok.innerHTML = this.html(D.slice(0, -1)); if (this.byloNad !== nad) this.nad.innerHTML = this.byloNad = nad;

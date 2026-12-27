@@ -25,9 +25,9 @@ Nagrania rozmów przechodniów są w folderze `glosy/`, więc po pobraniu projek
 | Spacja | skok, wyższy i dalszy z rozbiegu (pad: X / □) |
 | Spacja / Q | w górę / w dół w locie |
 | N | dzień, złota godzina, noc |
-| 1–8 | szybkie przejście do miejsc (7 to miejscówka na deskę, 8 to skatepark Zagroda) |
+| P | telefon: mapy (podróż w dowolne miejsce), radio, aparat (pad: krzyżak w lewo) |
 | B | wejście na deskorolkę i zejście z niej |
-| Enter | menu: miejsca, wyzwania, triki, sterowanie, ustawienia, grafika |
+| Enter | menu: miasto, wyzwania, triki, sterowanie, ustawienia, grafika |
 | M | dźwięk |
 | H | pomoc |
 | Esc | uwolnienie kursora |
