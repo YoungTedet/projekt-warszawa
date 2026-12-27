@@ -461,6 +461,18 @@
    "a": "Blender Foundation",
    "l": "CC BY 3.0",
    "u": "https://opengameart.org/content/water-step-splashes-yo-frankie"
+  },
+  "Drzwi na Centrum": {
+   "t": "metro, ext, Warszawa, 2017, train type 81 (Russian), door close, take off, Centrum",
+   "a": "be_a_hero_not_a_patriot",
+   "l": "CC0",
+   "u": "https://freesound.org/s/430986/"
+  },
+  "Sygnał w wagonie": {
+   "t": "Warsaw Metro",
+   "a": "tomszyk0",
+   "l": "CC BY 4.0",
+   "u": "https://freesound.org/s/617008/"
   }
  },
  "dzwieki": {
@@ -1062,6 +1074,18 @@
    "z": [
     "Kroki w wodzie",
     "Pluski rubberduck"
+   ]
+  },
+  "sygnalMetra:seria81": {
+   "co": "Sygnał i zamykanie drzwi metra, stary skład",
+   "z": [
+    "Drzwi na Centrum"
+   ]
+  },
+  "sygnalMetra": {
+   "co": "Sygnał zamykania drzwi metra, nowsze składy",
+   "z": [
+    "Sygnał w wagonie"
    ]
   }
  },

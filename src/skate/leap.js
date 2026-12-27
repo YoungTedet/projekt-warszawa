@@ -1,6 +1,7 @@
 // Pomoc przy skoku nad całymi schodami: po czystym wybiciu tuż przed krawędzią dodaje brakującą prędkość albo zdejmuje nadmiar, i tylko tyle.
 // Zakres dobrych prędkości wynika z próbnych lotów nad prawdziwą geometrią (długość, wysokość, nadproże), więc działa na każdych schodach. Bez DOM i three.js.
 import { onStairs } from './stand.js';
+export const roof = (world, x, y, z) => (y < -0.3 && world.under ? world.under.ceil(x, z, y) : Infinity); // wysokość stropu nad punktem; na dworze nieskończona
 const DT = 1 / 60, SPREAD = 0.45, LEAST = 0.55, MOST = 0.62, ease = (t) => t * t * (3 - 2 * t); // przez tyle s prędkość narasta; LEAST: najmniejsza część potrzebnej prędkości, od której pomoc działa; MOST: do jakiej części pomoc zwalnia za szybki najazd, żeby nie uderzyć w nadproże ani ścianę za schodami
 export const gain = (t) => ease(Math.min(1, t / SPREAD));
 
@@ -9,7 +10,7 @@ function fly(world, s, V, T) {
   const [fx, fz] = s.fwd(); let { x, y, z, vy } = s;
   for (let t = DT; t < 1.7; t += DT) {
     vy -= T.gravity * DT; y += vy * DT; const v = s.v + (V - s.v) * gain(t); x += fx * v * DT; z += fz * v * DT;
-    if (world.hits(x, z, y, T.radius, vy < 0 && y < -0.3 ? T.tuck : T.height, 0, T.step)) return null;
+    if (world.hits(x, z, y, T.radius, vy < 0 && y < -0.3 ? T.tuck : T.height, 0, T.step) || y + T.tuck > roof(world, x, y, z)) return null;
     const f = world.floor(x, z, y - vy * DT, 0.02); if (vy >= 0 || y > f) continue;
     if (s.popY - f < 0.6 || s.popY - f > T.maxDrop || onStairs(world, x, z, f)) return null;
     return [0.4, 0.8].some((d) => world.hits(x + fx * d, z + fz * d, f, T.radius, T.height, 0, T.step)) ? null : f; // miejsce na odjazd

@@ -27,7 +27,7 @@ export function buildM1() {
   for (const k of [-1, 1]) {
     const S = (a, b) => (k > 0 ? [a, b] : [-b, -a]);
     m.wallS(k * W, -E, E, B - 0.25, B, k, 0xc9c7c0, K.concrete); m.slab(-E, E, ...S(W - 0.4, W), B - 0.25, c.concrete, K.plain, 0, -1); m.wallS(k * (W - 0.4), -E, E, BED, B - 0.25, k, 0x35302b, K.concrete);
-    m.slab(-E, E, ...S(W - 0.4, ZW), BED, c.bed, K.bed);
+    m.slab(-E, E, ...S(W - 0.4, ZW), BED, c.bed, K.bed, T);
     for (const d of [-0.72, 0.72]) { m.box(-E, E, k * T + d - 0.035, k * T + d + 0.035, BED + 0.12, R, c.rail, K.steel); m.box(-E, E, k * T + d - 0.17, k * T + d + 0.17, BED, BED + 0.12, 0x352c26, K.ribs, 1); }
     m.box(-E, E, ...S(ZW - 0.42, ZW - 0.2), R + 0.1, R + 0.42, c.orange, K.plain, 0, { bottom: true }); for (let s = -E + 1; s < E; s += 5) m.box(s - 0.05, s + 0.05, ...S(ZW - 0.36, ZW - 0.26), BED, R + 0.1, c.black);
     const wall = (y0, y1, col, kind = K.plain, z = 0) => m.wallS(k * ZW, -E, E, y0, y1, -k, col, kind, z);
@@ -81,8 +81,8 @@ export function buildM1() {
 
   // ---------- czoła i tunele ----------
   for (const f of [-1, 1]) {
-    const s = f * E, i0 = T - 2.02, y1 = B + 2.75, face = (a, b, y, z, col, k) => m.wallT(s, a, b, y, z, -f, col, k, 0.3); face(-i0, i0, B, C, c.end, K.tile); for (const k of [-1, 1]) { const S = (a, b) => (k > 0 ? [a, b] : [-b, -a]); face(...S(i0, ZW), y1, C, 0x35343a, K.concrete); face(...S(W - 0.4, i0), BED, B, 0x35302b, K.concrete); }
-    for (const t of [-1.6, 1.6]) { m.box(Math.min(s, s - f * 0.05), Math.max(s, s - f * 0.05), t - 0.95, t + 0.95, B, B + 2.15, c.heather, K.ribs, 1); m.box(Math.min(s, s - f * 0.09), Math.max(s, s - f * 0.09), t - 0.012, t + 0.012, B, B + 2.15, c.violet); }
+    const s = f * E, i0 = T - 2.02, y1 = B + 2.75, face = (a, b, y, z, col, k) => m.wallT(s, a, b, y, z, -f, col, k, 0.3); if (f < 0) face(-i0, i0, B, C, c.end, K.tile); else { face(-i0, -4.5, B, C, c.end, K.tile); face(4.5, i0, B, C, c.end, K.tile); face(-4.5, 4.5, B + 3, C, c.end, K.tile); } /* na południu wejście do łącznika */ for (const k of [-1, 1]) { const S = (a, b) => (k > 0 ? [a, b] : [-b, -a]); face(...S(i0, ZW), y1, C, 0x35343a, K.concrete); face(...S(W - 0.4, i0), BED, B, 0x35302b, K.concrete); }
+    if (f < 0) for (const t of [-1.6, 1.6]) { m.box(Math.min(s, s - f * 0.05), Math.max(s, s - f * 0.05), t - 0.95, t + 0.95, B, B + 2.15, c.heather, K.ribs, 1); m.box(Math.min(s, s - f * 0.09), Math.max(s, s - f * 0.09), t - 0.012, t + 0.012, B, B + 2.15, c.violet); }
     for (const k of [-1, 1]) for (let j = 0; j < 5; j++) { // rura tunelu ciemnieje w głąb
       const a = s + f * j * 7, b = s + f * (j + 1) * 7, [p, q] = a < b ? [a, b] : [b, a], z = 0.5 * 0.55 ** j, dim = (h) => (Math.round(((h >> 16) & 255) * z) << 16) | (Math.round(((h >> 8) & 255) * z) << 8) | Math.round((h & 255) * z), S = (x, y) => (k > 0 ? [x, y] : [-y, -x]), L = i0, N = ZW;
       m.slab(p, q, ...S(L, N), BED, dim(c.bed), K.bed); m.slab(p, q, ...S(L, N), y1, dim(0x5a564f), K.concrete, 0, -1); m.wallS(k * L, p, q, BED, y1, k, dim(0x5a564f), K.concrete); m.wallS(k * N, p, q, BED, y1, -k, dim(0x5a564f), K.concrete);

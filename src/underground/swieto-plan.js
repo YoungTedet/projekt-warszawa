@@ -10,7 +10,7 @@ export const M1 = lineFrame(98.6, -453.9, 70), M2 = lineFrame(207.3, -390.3, -18
 export const Y = { street: 0, hall: -7, m1: -12, link: -17, m2: -19 };
 export const NAME = 'Metro Świętokrzyska', TOP = Y.hall + 3; // sufit antresoli
 const pieces = [], solids = [], lamps = [], H = Y.hall;
-const flat = (F, id, box, more = {}) => { const p = { id: `swieto ${id}`, ring: F.rect(...box), y: H, top: TOP, name: NAME, look: null, F, ...more }; pieces.push(p); return p; };
+const flat = (F, id, box, more = {}) => { const p = { id: `swieto ${id}`, ring: F.rect(...box), st: box, y: H, top: TOP, name: NAME, look: null, F, ...more }; pieces.push(p); return p; };
 const block = (F, box, y0, y1, more = {}) => { const s = { id: 'swieto', rings: [F.rect(...box)], y0, y1, ...more }; solids.push(s); return s; };
 const lamp = (F, s, t, y, m = 1) => { const [x, z] = F.P(s, t); lamps.push([x, y, z, m]); };
 
@@ -57,7 +57,7 @@ entrance(9, M1, [-55.8, -15], [-55.8, -30.2], 4.8, { land: 1, open: 9.5 });
 export const M1P = { end: 60.15, half: 5.8, top: Y.m1 + 4, rail: Y.m1 - 1.1, bed: Y.m1 - 1.4, track: 7.28, wall: 9.3, box: [-3.1, 3] };
 // top = górna krawędź schodów (s), dir = w którą stronę schodzą; run = długość tunelu; esc = początek i koniec biegu ruchomego liczony od góry.
 export const DESC = [{ id: 'północ', top: -41.2, dir: 1 }, { id: 'południe', top: 43, dir: -1 }].map((q) => ({ ...q, run: 12, esc: [1.8, 10.5], stair: { t: -1.5, w: 2.7, n: 30 }, lanes: [[0.65, 1], [1.95, -1]] }));
-export const M1RUNS = [];
+export const M1RUNS = [], LINKRUNS = [];
 {
   const { end, half, top, box } = M1P, y = Y.m1, D = { y, top, name: NAME, m1: true }, [N, S] = DESC.map((q) => q.top + q.dir * q.run);
   flat(M1, 'peron M1 północ', [-end, DESC[0].top, -half, half], D); flat(M1, 'peron M1 środek', [N, S, -half, half], D); flat(M1, 'peron M1 południe', [DESC[1].top, end, -half, half], D);
@@ -88,6 +88,61 @@ export const M1BENCHES = [-20.1, -8.1, 3.9, 15.9]; // ławki w osi peronu międz
 for (const s of M1BENCHES) block(M1, [s - 1, s + 1, -0.35, 0.35], Y.m1, Y.m1 + 0.45);
 for (const s of M1COLS) for (const k of [-1, 1]) lamp(M1, s, k * 1.5, M1P.top - 1.3, 0.9); for (let s = -58; s < 60; s += 4) for (const k of [-1, 1]) lamp(M1, s, k * 6, M1P.top - 1.4, 0.75);
 
+// ---------- schody ruchome obok siebie (peron M2, łącznik) ----------
+// Bieg schodzi od s = top w stronę rosnącego s; lanes = [t, kierunek jazdy: 1 w górę, −1 w dół], gaps = balustrady między nimi.
+// under = sufit pomieszczenia pod górną częścią tunelu: od niego w dół zaczyna się osobny kawałek, więc pod schodami da się przejść.
+export const BANKS = [];
+const TAN = 1 / Math.sqrt(3); // schody ruchome mają 30°
+function bank(F, id, { top, y1, y0, lanes, gaps, clear, under, more }) {
+  const L = (y1 - y0) / TAN, cut = under === undefined ? 0 : (y1 - under) / TAN, parts = cut ? [[0, cut], [cut, L]] : [[0, L]], yAt = (u) => y1 - u * TAN, runs = [];
+  const b = { F, id, top, y1, y0, L, cut, lanes, gaps, clear, runs, t: [gaps[0][0], gaps.at(-1)[1]], yAt }; BANKS.push(b);
+  lanes.forEach(([t, dir], i) => {
+    const A = F.P(top + L, t), B = F.P(top, t), v = [((B[0] - A[0]) / L) * 0.55 * dir, ((B[1] - A[1]) / L) * 0.55 * dir]; runs.push({ id: `${id} ruchome ${i + 1}`, a: A, b: B, L, y0, y1, w: 1, dir, lo: [top + L, t], hi: [top, t] });
+    parts.forEach(([p, q], k) => flat(F, `${id} ruchome ${i + 1}${k ? ' dół' : ''}`, [top + p, top + q, t - 0.5, t + 0.5], { y: yAt(q), top: undefined, clear: k ? 3.6 : clear, walls: false, ...more, ramp: { lo: F.P(top + q, t), hi: F.P(top + p, t), y1: yAt(p), carry: v } }));
+  });
+  const ramp = (x, z) => yAt(Math.max(0, Math.min(L, F.ST(x, z)[0] - top))) + 1;
+  for (const [a, c] of gaps) parts.forEach(([p, q], k) => block(F, [top + p, top + q, a, c], (k || !cut ? y0 : under) - 0.2, yAt(p) + 1, { ramp }));
+  return b;
+}
+export const HOLES = []; // otwory w posadzce antresoli nad schodami do M2: [s0, s1, t0, t1] w osiach M2
+
+// ---------- peron M2 (−19) ----------
+// Peron wyspowy 121 × 12 m, nad nim 34 słupy kielichowe w dwóch rzędach. Z obu hal schodzą po cztery biegi ruchome w okrągłym tunelu.
+export const M2P = { end: 60.45, half: 6, top: Y.m2 + 4, rail: Y.m2 - 1.1, bed: Y.m2 - 1.4, track: 7.48, wall: 9.5, door: [-3.4, 4.4] };
+flat(M2, 'peron M2', [-M2P.end, M2P.end, -M2P.half, M2P.half], { y: Y.m2, top: M2P.top, own: true });
+// shut = ściana pod schodami, stoi tam, gdzie stopnie schodzą poniżej sufitu peronu; mouth = koniec pełnych ścian przy wylocie.
+export const TUBES = [['M2 zachód', -57, 4.5], ['M2 wschód', 2, 3]].map(([id, top, clear]) => {
+  const c = -0.6, b = bank(M2, id, { top, y1: H, y0: Y.m2, under: M2P.top, clear, more: { own: true }, lanes: [[c - 1.95, -1], [c - 0.65, -1], [c + 0.65, 1], [c + 1.95, 1]], gaps: [-2.6, -1.3, 0, 1.3, 2.6].map((d) => [c + d - 0.15, c + d + 0.15]) });
+  b.hole = top + clear / TAN + 0.1; b.box = [b.t[0] - 0.25, b.t[1] + 0.25]; b.mouth = top + b.L - 1.6; b.shut = top + b.cut - 0.9; HOLES.push([top, b.hole, ...b.box]);
+  for (const [t0, t1] of [[b.box[0], b.t[0]], [b.t[1], b.box[1]]]) { block(M2, [top, b.hole, t0, t1], M2P.top, H + 1); block(M2, [b.hole, top + b.cut, t0, t1], M2P.top, H - 0.3); block(M2, [b.shut, b.mouth, t0, t1], Y.m2 - 0.2, M2P.top); block(M2, [b.mouth, top + b.L, t0, t1], Y.m2 - 0.2, Y.m2 + 1); }
+  block(M2, [b.hole, b.hole + 0.1, ...b.box], H - 0.4, H + 1); block(M2, [b.shut, b.shut + 0.15, ...b.box], Y.m2 - 0.2, M2P.top - 0.05); // koniec otworu na antresoli, ściana pod schodami
+  for (let u = 2; u < b.L; u += 3) lamp(M2, top + u, c, b.yAt(u) + 2.6, 1.2);
+  return b;
+});
+export const M2COLS = Array.from({ length: 17 }, (_, i) => -57.6 + i * 7.2).flatMap((s) => [[s, -4.2], [s, 4.2]]), M2COL_R = 0.45;
+for (const [s, t] of M2COLS) { const [x, z] = M2.P(s, t); solids.push({ id: 'swieto słup', rings: [Array.from({ length: 12 }, (_, k) => [x + Math.cos(k * 0.5236) * M2COL_R, z + Math.sin(k * 0.5236) * M2COL_R])], y0: Y.m2, y1: M2P.top }); }
+export const M2BENCHES = [-13, -5, 3, 33, 41]; for (const s of M2BENCHES) block(M2, [s - 1.1, s + 1.1, -0.3, 0.3], Y.m2, Y.m2 + 0.45);
+export const ROUNDS = [-50.4, -28, -9.4, 6.2, 30.6, 42.4, 55.4]; // okrągłe wnęki w suficie: s środka; omijają tunele schodów i szyby wind
+for (let s = -58; s < 60; s += 4) for (const t of [-5.4, -2, 2, 5.4]) lamp(M2, s, t, M2P.top - 0.4, 0.8);
+
+// ---------- łącznik M1 – M2 ----------
+// Z południowego czoła peronu M1: hol, trzy biegi ruchome między tunelami M1, płyta (−17), dwa krótkie biegi stałe i korytarz pod wschodnim tunelem M1 do zachodniego czoła peronu M2.
+// Obok schodów galeria na poziomie peronu M1 prowadzi do windy łączącej antresolę, M1 i M2.
+{
+  const o = { own: true, link: true }, y1 = Y.m1, y2 = Y.link, up = { ...o, y: y1, top: y1 + 3 }, low = { ...o, y: y2, top: y2 + 3.7 };
+  flat(M1, 'łącznik portal', [60, 61, -4.5, 4.5], up); flat(M1, 'łącznik hol', [60.9, 68.1, -5.35, 5.1], up); flat(M1, 'łącznik przed schodami', [68, 71.7, -5.35, 2.05], up);
+  flat(M2, 'łącznik galeria', [-78.5, -75.9, 4.35, 27.1], up); flat(M2, 'łącznik galeria przy windzie', [-80.7, -78.4, 2.5, 6.6], up);
+  const b = bank(M1, 'łącznik', { top: 71.6, y1, y0: y2, clear: 3.2, more: o, lanes: [[-3.25, -1], [-1.65, 1], [-0.05, 1]], gaps: [[-4.05, -3.75], [-2.75, -2.15], [-1.15, -0.55], [0.45, 0.75]] }), e = b.top + b.L;
+  for (const [t0, t1, w] of [[-5.35, -4.05, -5.35], [0.75, 2.05, 2.05]]) { block(M1, [b.top, e, t0, t1], y2 - 0.2, y1 + 1, { ramp: (x, z) => b.yAt(Math.max(0, Math.min(b.L, M1.ST(x, z)[0] - b.top))) + 1 }); block(M1, [b.top, e, Math.min(w, w + Math.sign(w) * 0.12), Math.max(w, w + Math.sign(w) * 0.12)], y2 - 0.2, y1 + 3); }
+  flat(M1, 'łącznik płyta', [e - 0.1, 90.5, -5.35, 2.05], low);
+  const n = 13, r = (Y.m2 - y2) / n, y3 = y2 + 5 * r, st = (id, box, lo, hi, a, c, k, w) => { const A = M2.P(...lo), B = M2.P(...hi); flat(M2, id, box, { ...o, y: a, top: undefined, clear: 3.2, w, ramp: { lo: A, hi: B, y1: c, n: k } }); LINKRUNS.push({ id, a: A, b: B, L: Math.hypot(lo[0] - hi[0], lo[1] - hi[1]), y0: a, y1: c, w, n: k }); };
+  st('łącznik schody górne', [-85.8, -78.75, 2.5, 4.3], [-82.27, 2.5], [-82.27, 4.3], y3, y2, 5, 7.05); flat(M2, 'łącznik spocznik', [-85.8, -78.4, -3.4, 2.55], { ...o, y: y3, top: y3 + 3.4 });
+  st('łącznik schody dolne', [-78.45, -75.5, -3.4, 2.4], [-75.5, -0.5], [-78.45, -0.5], Y.m2, y3, 8, 5.8); flat(M2, 'łącznik korytarz', [-75.55, -60.3, ...M2P.door], { ...o, y: Y.m2, top: Y.m2 + 3.2 });
+  for (const [s, t] of [[62.6, -2.6], [62.6, 2.6], [66.4, -2.6], [66.4, 2.6], [70, -1.6]]) lamp(M1, s, t, y1 + 2.8, 1); for (const u of [1.5, 4.5, 7.5]) lamp(M1, b.top + u, -1.65, b.yAt(u) + 2.8, 1);
+  for (const [s, t] of [[82.4, -3.4], [82.4, 0.2], [86, -3.4], [86, 0.2], [89, -1.6]]) lamp(M1, s, t, y2 + 3.4, 1); for (const t of [7, 11, 15, 19, 23]) lamp(M2, -77.2, t, y1 + 2.8, 0.8); lamp(M2, -79.6, 4.4, y1 + 2.8, 0.8);
+  for (const [s, t] of [[-84, -0.5], [-80.6, -0.5], [-77, -0.5]]) lamp(M2, s, t, y3 + 3, 1); for (const s of [-73.6, -70, -66.4, -62.8]) for (const t of [-1.5, 2.5]) lamp(M2, s, t, Y.m2 + 3, 0.9);
+}
+
 // ---------- bramki ----------
 // Rząd `lanes` bramek od from do to; przechodzi się wzdłuż osi `axis`. Resztę rzędu zamyka szkło.
 export const GATE = { pitch: 1.06, body: 0.25, half: 0.75, h: 1.02 };
@@ -99,8 +154,8 @@ export const GATES = [
 ];
 // Szklane ścianki bez bramek: [rama, a, b] w osiach (s, t).
 export const GLASS = [
-  [M2, [-75.7, -6.3], [-75.7, 5.9]], [M2, [-60.4, -6.3], [-60.4, 5.9]], [M2, [-60.4, -4.6], [-47.4, -4.6]], [M2, [-60.4, 3.4], [-47.4, 3.4]], [M2, [-47.4, -4.6], [-46.6, -0.6]], [M2, [-46.6, -0.6], [-47.4, 3.4]],
-  [M2, [-8.3, -3.7], [-8.3, 2.3]], [M2, [0.1, -3.7], [0.1, 2.3]], [M2, [0.1, -3.7], [7.5, -3.7]], [M2, [0.1, 2.3], [7.5, 2.3]], [M2, [7.5, -3.7], [8.4, -0.7]], [M2, [8.4, -0.7], [7.5, 2.3]], [M1, [43, -5.6], [60.3, -5.6]],
+  [M2, [-75.7, -6.3], [-75.7, 2.4]], [M2, [-75.7, 4.4], [-75.7, 5.9]], [M2, [-60.4, -6.3], [-60.4, -4.6]], [M2, [-60.4, 3.4], [-60.4, 5.9]], [M2, [-60.4, -4.6], [-47.4, -4.6]], [M2, [-60.4, 3.4], [-47.4, 3.4]], [M2, [-47.4, -4.6], [-46.6, -0.6]], [M2, [-46.6, -0.6], [-47.4, 3.4]],
+  [M2, [-8.3, -3.7], [-8.3, 2.3]], [M2, [0.1, -3.7], [7.5, -3.7]], [M2, [0.1, 2.3], [7.5, 2.3]], [M2, [7.5, -3.7], [8.4, -0.7]], [M2, [8.4, -0.7], [7.5, 2.3]], [M1, [43, -5.6], [60.3, -5.6]],
 ];
 export const FLAPS = { m1: [], m2: [] };
 for (const [F, a, b] of GLASS) solids.push({ id: 'swieto szkło', line: true, rings: [[F.P(...a), F.P(...b)]], y0: H, y1: H + 2.4 });
@@ -113,13 +168,19 @@ for (const g of GATES) {
 }
 
 // ---------- windy z ulicy ----------
+// Trzy windy do M2 nie wychodzą na ulicę, więc nie mają otworu w ziemi.
 // Drzwi na końcach osi s swojej ramy. Szyb jest otworem w ziemi: jego dno leży pod najniższym przystankiem, żeby kabina go nie wycinała.
 export const LIFTS = {
   m1: [
     { id: 'przy wyjściu 4', s: [17.4, 20.3], t: [208.4, 210.4], stops: [{ y: H, door: 's0' }, { y: 0, door: 's0' }] },
     { id: 'M1', s: [56.8, 59.9], t: [0.8, 3.1], stops: [{ y: Y.m1, door: 's0' }, { y: H, door: 's1' }, { y: 0, door: 's1' }] },
   ],
-  m2: [{ id: 'przy wyjściu 2', s: [-13.2, -10.2], t: [13.2, 15.4], stops: [{ y: H, door: 's1' }, { y: 0, door: 's1' }] }],
+  m2: [
+    { id: 'przy wyjściu 2', s: [-13.2, -10.2], t: [13.2, 15.4], stops: [{ y: H, door: 's1' }, { y: 0, door: 's1' }] },
+    { id: 'M2 zachód', s: [-23, -20], t: [-1.6, 1], stops: [{ y: Y.m2, door: 's1' }, { y: H, door: 's1' }] },
+    { id: 'M2 wschód', s: [48, 51.4], t: [-2.8, -0.1], stops: [{ y: Y.m2, door: 's0' }, { y: H, door: 's0' }] },
+    { id: 'łącznik', s: [-78.6, -75.6], t: [2.5, 4.3], stops: [{ y: Y.m2, door: 's1' }, { y: Y.m1, door: 's0' }, { y: H, door: 's1' }] },
+  ],
 };
 { // winda przy wyjściu 4 stoi w osiach hali, a drzwi ma od północy: w osiach M1 to koniec s0
   const l = LIFTS.m1[0], [s, t] = M1.ST(...M2.P(0.83, -17.57)); l.s = [s - 1.5, s + 1.5]; l.t = [t - 1.1, t + 1.1];
@@ -127,7 +188,7 @@ export const LIFTS = {
 for (const [F, list] of [[M1, LIFTS.m1], [M2, LIFTS.m2]]) for (const l of list) {
   const [s0, s1] = l.s, [t0, t1] = l.t, lo = l.stops[0].y, hi = l.stops.at(-1).y + 2.7, th = 0.12, m = (t0 + t1) / 2, w = 0.6; l.F = F; l.mid = [(s0 + s1) / 2, m];
   l.floor = flat(F, `winda ${l.id}`, [s0 - 0.1, s1 + 0.1, t0 + th, t1 - th], { y: lo, top: undefined, lift: true });
-  flat(F, `szyb windy ${l.id}`, [s0, s1, t0, t1], { y: lo - 0.6, top: undefined, sky: true, walls: false, shaft: -2.6 });
+  if (l.stops.at(-1).y === 0) flat(F, `szyb windy ${l.id}`, [s0, s1, t0, t1], { y: lo - 0.6, top: undefined, sky: true, walls: false, shaft: -2.6 });
   block(F, [s0, s1, t0, t0 + th], lo - 0.6, hi); block(F, [s0, s1, t1 - th, t1], lo - 0.6, hi);
   for (const [side, s] of [['s0', s0 - 0.02], ['s1', s1 - 0.1]]) {
     let y = lo - 0.6;
@@ -144,7 +205,7 @@ for (const [F, list] of [[M1, LIFTS.m1], [M2, LIFTS.m2]]) for (const l of list) 
 export const COL_R = 0.42;
 export const COLS = [...[-50, -42, -34, -26, -12.5].flatMap((s) => [[s, -8.4], [s, 8.4]]), [-38, -3], [-38, 3], [-30, -3], [-30, 3], [-14, 0], [-88, -4], [-80.5, -9.5], [-86.5, -10.5], [-66, -10.5], [13, 6], [13, -4.6], [26, -4.6], [26, 3], [36, -4.6], [36, 3], [-72, 30.6], [-88.6, 30.6]];
 for (const [s, t] of COLS) { const [x, z] = M2.P(s, t); solids.push({ id: 'swieto słup', rings: [Array.from({ length: 12 }, (_, k) => [x + Math.cos(k * 0.5236) * COL_R, z + Math.sin(k * 0.5236) * COL_R])], y0: H, y1: TOP }); }
-export const CORES = [[M2, -25.3, -20, -1.6, 1]]; // szyb windy do peronu M2, na razie zamknięty
+export const CORES = [[M2, -25.3, -23, -1.6, 1]]; // maszynownia obok windy do peronu M2
 for (const [F, ...b] of CORES) block(F, b, H, TOP);
 
 // ---------- lokale ----------
@@ -176,8 +237,8 @@ function within(p, [x, z]) { let c = false; const r = p.ring; for (let i = 0, j 
 function along(p, [x, z]) { const { lo, hi, y1 } = p.ramp, dx = hi[0] - lo[0], dz = hi[1] - lo[1]; return p.y + ((y1 - p.y) * ((x - lo[0]) * dx + (z - lo[1]) * dz)) / (dx * dx + dz * dz); }
 
 export const swieto = { pieces, solids, lamps };
-// Układy dla MetroSim: po jednym na linię. Tory dojdą razem z peronami.
+// Układy dla MetroSim: po jednym na linię.
 const TYPES = { types: ['varsovia'], share: [1], deep: -9, low: -11 };
 // Do Kabat jedzie się po zachodniej stronie peronu. Przesunięcia: ok. 90 s jazdy od i do stacji Centrum (TRACKS w metro-sim.js).
-export const LINE1 = { name: `${NAME} M1`, frame: M1, tracks: [{ dir: 1, t: -M1P.track, side: 1, to: 'KABATY', shift: 218 }, { dir: -1, t: M1P.track, side: -1, to: 'MŁOCINY', shift: 120 }], stop: 0, flaps: FLAPS.m1, lifts: LIFTS.m1, ...TYPES, types: CENTRUM.types, share: CENTRUM.share };
-export const LINE2 = { name: `${NAME} M2`, frame: M2, tracks: [], stop: 0, flaps: FLAPS.m2, lifts: LIFTS.m2, ...TYPES };
+export const LINE1 = { y: Y.m1, area: [-70, 90, 26], name: `${NAME} M1`, frame: M1, tracks: [{ dir: 1, t: -M1P.track, side: 1, to: 'KABATY', shift: 218 }, { dir: -1, t: M1P.track, side: -1, to: 'MŁOCINY', shift: 120 }], stop: 0, flaps: FLAPS.m1, lifts: LIFTS.m1, ...TYPES, types: CENTRUM.types, share: CENTRUM.share };
+export const LINE2 = { y: Y.m2, area: [-100, 70, 26], name: `${NAME} M2`, frame: M2, tracks: [{ dir: 1, t: -M2P.track, side: 1, to: 'BRÓDNO', shift: 60 }, { dir: -1, t: M2P.track, side: -1, to: 'BEMOWO', shift: 165 }], stop: 0, flaps: FLAPS.m2, lifts: LIFTS.m2, ...TYPES, deep: -16, low: -18 };

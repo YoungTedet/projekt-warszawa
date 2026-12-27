@@ -1,7 +1,7 @@
 // Poziom ulicy: krawężniki z obniżeniami, pasy dotykowe, włazy i kratki, znaki, tablice z nazwami ulic, wejścia do przejść podziemnych.
 // Miejsca przejść, schodów, sygnalizacji i wypożyczalni pochodzą z OSM; reszta jest wymyślona, ale powtarzalna.
 import { PROP, ENTRANCE_WIDTH } from './props.js';
-import { distToSegment, inPolygon, bounds } from '../geo/polygon.js';
+import { distToSegment, inPolygon, signedArea, bounds } from '../geo/polygon.js';
 import { boxGrid, pointGrid } from '../geo/grid.js';
 import { EXITS } from '../underground/przejscie.js';
 import { roadField, roundCorners, simplify, toRing } from './kerbs.js';
@@ -47,6 +47,15 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     for (let i = 1; i < b.length && s < L; i++) { const d = dir(b[i - 1], b[i]), n = [-d[1], d[0]], D = dist(b[i - 1], b[i]), h = (q) => B.r.h + (A.r.h - B.r.h) * (1 - q / L); if (i === 1) put(b[0], n, A.r.h); const e = Math.min(D, L - s); put([b[i - 1][0] + d[0] * e, b[i - 1][1] + d[1] * e], n, h(s + e)); s += D; }
     const ring = [...left, ...right]; A.r.flat = (A.r.flat ?? 0) | (A.e ? 2 : 1); A.r.out.f = A.r.flat; wedges.push({ r: [ring], bb: bounds(ring) }); tile(...b[0])?.fillers.push(ring.flatMap((q) => [cm(q[0]), cm(q[1])])); tapers++;
   }
+  // Zatoka postojowa równoległa do drogi wewnętrznej leży w OSM nawet 4 m od niej. To jeden asfalt, więc dostaje prosty pas; samo zalewanie szczelin dawało tu falisty krawężnik na środku jezdni (aleja Dulębianki).
+  const lawns = boxGrid(areas.filter((a) => a.k === 'grass' || a.k === 'pitch' || a.k === 'water'), (a) => a.bb, 1, 20); let joined = 0;
+  for (const park of parks) { const R = park.r[0], S = Math.sign(signedArea(R)); for (let i = 0; i < R.length; i++) {
+    const a = R[i], b = R[(i + 1) % R.length], L = dist(a, b); if (L < 6) continue; const e = dir(a, b), n = [e[1] * S, -e[0] * S], seen = new Set(), at = (t, q) => [a[0] + e[0] * t + n[0] * q, a[1] + e[1] * t + n[1] * q];
+    for (let t = 0; t <= L; t += 4) for (const s of roadGrid.at(...at(t, 3))) { if (!s.l.m || seen.has(s)) continue; seen.add(s); const d = dir(s.a, s.b); if (Math.abs(d[0] * e[1] - d[1] * e[0]) > 0.1) continue;
+      const to = (p) => [(p[0] - a[0]) * e[0] + (p[1] - a[1]) * e[1], (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1] - s.h]; let A = to(s.a), B = to(s.b); if (A[0] > B[0]) [A, B] = [B, A]; const lo = Math.max(0, A[0]), hi = Math.min(L, B[0]); if (hi - lo < 3) continue;
+      const g = (t) => A[1] + ((B[1] - A[1]) * (t - A[0])) / (B[0] - A[0] || 1), g0 = g(lo), g1 = g(hi); if (Math.min(g0, g1) < 0.4 || Math.max(g0, g1) > 4.4) continue;
+      let ok = true; for (let t = lo; t <= hi && ok; t += 1) for (const q of [0.25, 0.5, 0.75]) { const [x, z] = at(t, g(t) * q); if (lawns.at(x, z).some((o) => inPolygon(x, z, o.r)) || pathGrid.at(x, z).some((o) => !o.l.x && away(o, x, z) < 0.8 && Math.abs((o.b[0] - o.a[0]) * e[0] + (o.b[1] - o.a[1]) * e[1]) > 0.8 * dist(o.a, o.b))) { ok = false; break; } } if (!ok) continue;
+      const ring = [at(lo, -0.2), at(hi, -0.2), at(hi, g1 + 0.25), at(lo, g0 + 0.25)]; if (signedArea(ring) < 0) ring.reverse(); wedges.push({ r: [ring], bb: bounds(ring) }); tile(...ring[0])?.fillers.push(ring.flatMap((q) => [cm(q[0]), cm(q[1])])); joined++; } } }
   const wedgeGrid = boxGrid(wedges, (a) => a.bb, 4, 20), greens = areas.filter((a) => a.k === 'grass' || a.k === 'pitch' || a.k === 'water'), greenGrid = boxGrid(greens, (a) => a.bb, 4, 20);
   const slabs = all.flatMap((t) => t.slabs.map((q) => { const r = [pts(q.r)]; return { r, bb: bounds(r[0]) }; })), slabGrid = boxGrid(slabs, (a) => a.bb, 4, 20);
   for (const s of roadSegs) { const i = s.l.p.indexOf(s.a); s.cut = [i === 0 && s.l.flat & 1, s.b === s.l.p.at(-1) && s.l.flat & 2]; }
@@ -362,5 +371,5 @@ export function streetscape({ tiles, elements, nodes, blocked, box }) {
     }
   }
   for (const [k, x, z, a, L] of props) tile(x, z)?.props.push(k, cm(x), cm(z), mrad(a), cm(L));
-  return { streets, report: { kerbs: Math.round(length), corners, tapers, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, parkLit, avenue, deep, more, island, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
+  return { streets, report: { kerbs: Math.round(length), corners, tapers, joined, patches: patches.length, switches, sedum: Math.round(green), tactile: tact.length, covers, signs, plates: posts.length - signs, parkLit, avenue, deep, more, island, entrances, metro: props.filter((p) => p[0] === PROP.METRO).length, extra: props.length } };
 }

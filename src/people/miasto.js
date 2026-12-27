@@ -134,7 +134,7 @@ export class Osoba {
   }
   pose(P) { const j = solve(P, this.data); this.write(); return j; }
   write() { const h = this.tex.image.data; for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(this.data[i]); this.tex.needsUpdate = true; } // kości z `data` do shadera; ragdoll wpisuje je wprost
-  update(dt) { const e = this.mesh, a = this.a, t = worldUniforms.uTime.value, S = (a.palce ??= { v: new Float32Array(12).fill(0.35) }), k = 1 - Math.exp(-Math.max(0, dt) * 14); for (let i = 0; i < 12; i++) { const z = this.grip[i < 6 ? 0 : 1]; S.v[i] += ((z ? (i % 6 === 5 ? 0.25 : 0.85 * z) : i % 6 === 5 ? 0.45 : 0.3) - S.v[i]) * k; } usta(e.kto, 0, 0, a); palceSetki(e.palce, 0, a); zywe(e.oczy, e.wlosy, 0, a, dt, t); e.dane.needsUpdate = true; }
+  update(dt) { const e = this.mesh, a = this.a, t = worldUniforms.uTime.value, S = (a.palce ??= { v: new Float32Array(12).fill(0.35) }), k = 1 - Math.exp(-Math.max(0, dt) * 14); for (let i = 0; i < 12; i++) { const z = this.grip[i < 6 ? 0 : 1]; S.v[i] += ((z?.length ? z[i % 6] : z ? (i % 6 === 5 ? 0.25 : 0.85 * z) : i % 6 === 5 ? 0.45 : 0.3) - S.v[i]) * k; } usta(e.kto, 0, 0, a); palceSetki(e.palce, 0, a); zywe(e.oczy, e.wlosy, 0, a, dt, t); e.dane.needsUpdate = true; }
   blizniak() { return new Osoba(this.id, this.mesh.geometry, this.U); } // druga siatka z tych samych buforów i obrazów
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.customDepthMaterial.dispose(); this.tex.dispose(); this.mesh.dane.dispose(); }
 }

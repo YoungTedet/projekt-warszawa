@@ -2,12 +2,12 @@
 import numpy as np,json,os,gzip,sys,subprocess
 D=np.load('zlozony.npz',allow_pickle=True); N=[str(n) for n in D['nazwy']]; os.makedirs('cz',exist_ok=True); ile={}
 for i,n in enumerate(N): ile[n]=ile.get(n,0)+len(D[f'{i}_T'])
-CEL=dict(oko=(296,296,296),glowa=(7800,3600,1700),dlonie=(7000,2200,900),koszulka=(2600,1000,450),wlosy=(26000,11000,4200),czepek=(1000,500,250),kurtka=(11712,4600,1900),jeansy=(15000,4200,1500),buty=(11000,3000,900),sluchawki=(400,400,300))
+CEL=dict(oko=(296,296,296),glowa=(7800,3600,1700),dlonie=(7000,2200,900),koszulka=(2600,1000,450),wlosy=(26000,11000,4200),czepek=(1000,500,250),kurtka=(11712,4600,1900),jeansy=(15000,4200,1500),buty=(11000,3000,900),sluchawki=(1500,500,250),pasek=(1500,600,300))
 spis=[]
 for i,n in enumerate(N):
     P,U,Nn,T=[D[f'{i}_{k}'] for k in 'PUNT']; open(f'cz/{i}.bin','wb').write(np.c_[P,Nn,U].astype('<f4').tobytes()+T.astype('<u4').tobytes()); w=.004 if n!='glowa' else .008; spis.append(dict(plik=str(i),v=len(P),t=len(T),cel=[max(8,int(c*len(T)/ile[n])) for c in CEL[n]],wagi=[w,w,w,.02,.02] if n!='wlosy' else [.001,.001,.001,.02,.02]))
 json.dump(spis,open('cz/spis.json','w')); C='/private/tmp/claude-501/s/308155593953/scratchpad/s01/cz'
-pr=[subprocess.Popen(['node','scripts/miasto/lzej.mjs',C,str(p)],cwd=os.path.expanduser('~/PROJEKT_WARSZAWA-odskok'),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) for p in range(3)]
+pr=[subprocess.Popen(['node','scripts/miasto/lzej.mjs',C,str(p)],cwd=os.path.expanduser('~/PROJEKT_WARSZAWA-metro'),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) for p in range(3)]
 for p in pr: o=p.communicate()[0]; print(o if p.returncode else '',end='')
 S0=gzip.decompress(open(os.path.expanduser('~/PROJEKT_WARSZAWA-wersja38/public/miasto/m/S01.dat'),'rb').read()); L=int.from_bytes(S0[:4],'little'); H0=json.loads(S0[4:4+L])
 W=len(np.load('obrazy.npy',mmap_mode='r')); UV=float(H0['uv'])

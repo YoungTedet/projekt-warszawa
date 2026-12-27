@@ -1,7 +1,6 @@
 import { fountains } from './data/fountains.js';
 import { Places } from './audio-places.js';
 import { current as metro, TRAIN } from './underground/metro-sim.js';
-import { P as metroAt, ST as metroST } from './underground/metro-frame.js';
 import { Mixer, volumeItems } from './audio/mixer.js';
 import { Bank } from './audio/bank.js';
 import { Board } from './audio/board.js';
@@ -71,15 +70,20 @@ export class Sound {
   // ---------- metro ----------
   // Pociąg (dudnienie, szum szyn, hamulce), podmuch z tunelu, szum hali i schodów ruchomych oraz drzwi, sygnał, bramki i windy z MetroSim.events.
   metro(e, deep) {
-    const S = metro.sim; if (!S || !this.loops.metroLow) return; const [s, t] = metroST(e.x, e.z), off = Math.hypot(Math.max(0, -60 - s, s - 145), Math.max(0, Math.abs(t) - 26)), k = off > 40 ? 0 : deep * (1 - off / 40); let low = 0, rail = 0, brake = 0, idle = 0;
-    if (k) for (const q of S.trains) if (q.on) { const d = Math.max(0, Math.abs(q.s - s) - TRAIN.length / 2), g = 1 / (1 + (Math.hypot(d, (e.y + 14.5) * 1.6, (t - q.t) * 0.6) / 14) ** 1.4), v = clamp(q.v / 14); const was = (this.stood ??= {}); if (q.v < 0.05) was[q.t] = true; else if (q.v > 0.3) { if (was[q.t]) this.leave(q, k); was[q.t] = false; } idle += g * (1 - v); low += g * v ** 0.8; rail += g * v; brake += q.a < 0 && q.v > 0.4 && q.v < 5 ? g * (1 - q.v / 5) : 0; }
+    if (!metro.sim || !this.loops.metroLow) return; let low = 0, rail = 0, brake = 0, idle = 0, k = 0, gust = 0; const near = [];
+    for (const S of [metro.sim, ...metro.more]) { // Centrum i obie linie Świętokrzyskiej
+      const { frame, y, area: [s0, s1, wide] } = S.st, [s, t] = frame.ST(e.x, e.z), off = Math.hypot(Math.max(0, s0 - s, s - s1), Math.max(0, Math.abs(t) - wide)), m = off > 40 ? 0 : deep * (1 - off / 40); near.push([S, m]); if (!m) continue; k = Math.max(k, m); gust = Math.max(gust, S.wind);
+      for (const q of S.trains) if (q.on) { const d = Math.max(0, Math.abs(q.s - s) - TRAIN.length / 2), g = 1 / (1 + (Math.hypot(d, (e.y - y) * 1.6, (t - q.t) * 0.6) / 14) ** 1.4), v = clamp(q.v / 14), was = (this.stood ??= {}); if (q.v < 0.05) was[q.t] = true; else if (q.v > 0.3) { if (was[q.t]) this.leave(q, m, S.st); was[q.t] = false; } idle += g * (1 - v); low += g * v ** 0.8; rail += g * v; brake += q.a < 0 && q.v > 0.4 && q.v < 5 ? g * (1 - q.v / 5) : 0; }
+    }
     const R = this.rails, real = R.ready() ? 1 : 0, air = R.ready('hala') ? 0 : 1; R.frame({ jazda: 0.9 * k * clamp(low) * real, stoi: 0.22 * k * clamp(idle), hala: 0.13 * k }, rail / Math.max(0.05, low)); // nagrana jazda zastępuje dudnienie i szum szyn
-    this.set('metroLow', 1.5 * (1 - real) * k * clamp(low), 70 + 70 * clamp(low), 0.12); this.set('metroRail', 0.32 * (1 - real) * k * clamp(rail), 420 + 500 * clamp(rail), 0.12); this.set('metroBrake', 0.10 * k * clamp(brake), 2300 + 700 * clamp(brake), 0.1); this.set('metroGust', 0.35 * k * S.wind, 300 + 380 * S.wind, 0.2); this.set('metroAir', 0.10 * air * k, 240, 0.5);
-    for (const q of S.events.splice(0)) {
-      if (!k) continue; const tr = q.i === undefined ? null : S.trains[q.i];
+    this.set('metroLow', 1.5 * (1 - real) * k * clamp(low), 70 + 70 * clamp(low), 0.12); this.set('metroRail', 0.32 * (1 - real) * k * clamp(rail), 420 + 500 * clamp(rail), 0.12); this.set('metroBrake', 0.10 * k * clamp(brake), 2300 + 700 * clamp(brake), 0.1); this.set('metroGust', 0.35 * k * gust, 300 + 380 * gust, 0.2); this.set('metroAir', 0.10 * air * k, 240, 0.5);
+    for (const [S, m] of near) for (const q of S.events.splice(0)) {
+      if (!m) continue; const tr = q.i === undefined ? null : S.trains[q.i];
       for (const at of tr ? [-2, 0, 2].map((c) => tr.s + c * TRAIN.car) : [q.s]) {
-        const [x, z] = metroAt(at, tr ? tr.t : q.t), o = this.at(x, z, tr ? 60 : 22, (tr ? -14.5 : q.y) + 1.4); if (!o) continue; const w = { to: o.to, delay: o.delay };
-        if (q.kind === 'sygnał') { for (let i = 0; i < 6; i++) this.tone(i % 2 ? 880 : 1175, 0.2, 0.16, { ...w, delay: o.delay + i * 0.32, type: 'triangle', attack: 0.01 }); if (this.bank.has('drzwiPociagu')) this.bank.play('drzwiPociagu', { ...w, delay: o.delay + 2, gain: 0.7, far: true }); } // drzwi zamykają się 2 s po sygnale
+        const [x, z] = S.st.frame.P(at, tr ? tr.t : q.t), o = this.at(x, z, tr ? 60 : 22, (tr ? S.st.y : q.y) + 1.4); if (!o) continue; const w = { to: o.to, delay: o.delay };
+        const horn = this.bank.has(`sygnalMetra:${tr?.type}`) ? `sygnalMetra:${tr.type}` : 'sygnalMetra'; // stary skład ma nagranie z Centrum razem z trzaskiem drzwi
+        if (q.kind === 'sygnał' && this.bank.has(horn)) { this.bank.play(horn, { ...w, gain: 0.6, far: true, exact: true }); if (horn === 'sygnalMetra' && this.bank.has('drzwiPociagu')) this.bank.play('drzwiPociagu', { ...w, delay: o.delay + 2, gain: 0.7, far: true }); }
+        else if (q.kind === 'sygnał') { for (let i = 0; i < 6; i++) this.tone(i % 2 ? 880 : 1175, 0.2, 0.16, { ...w, delay: o.delay + i * 0.32, type: 'triangle', attack: 0.01 }); if (this.bank.has('drzwiPociagu')) this.bank.play('drzwiPociagu', { ...w, delay: o.delay + 2, gain: 0.7, far: true }); } // drzwi zamykają się 2 s po sygnale
         else if (q.kind === 'drzwi' && this.bank.has('drzwiPociagu')) this.bank.play('drzwiPociagu', { ...w, gain: 0.7, far: true });
         else if (q.kind === 'drzwi') { this.hit(2600, 0.5, 0.35, 0.6, 'bandpass', { ...w, slide: 0.5 }); this.hit(240, 0.16, 0.7, 1.2, 'lowpass', { ...w, delay: o.delay + 1.5 }); }
         else if (q.kind === 'stop') this.hit(3400, 0.9, 0.4, 0.5, 'highpass', { ...w, slide: 0.6 });
@@ -90,7 +94,7 @@ export class Sound {
   }
 
   // Odjazd: nagrany rozruch, w którym słychać narastający ton napędu.
-  leave(q, k) { if (!this.bank.has('metro:odjazd')) return; const [x, z] = metroAt(q.s, q.t), o = this.at(x, z, 90, -13, this.bus.miasto, 16); if (o) this.bank.play('metro:odjazd', { to: o.to, delay: o.delay, gain: 0.85 * k, far: true, exact: true }); }
+  leave(q, k, st) { if (!this.bank.has('metro:odjazd')) return; const [x, z] = st.frame.P(q.s, q.t), o = this.at(x, z, 90, st.y + 1.5, this.bus.miasto, 16); if (o) this.bank.play('metro:odjazd', { to: o.to, delay: o.delay, gain: 0.85 * k, far: true, exact: true }); }
 
   // ---------- ptaki, grajek, zegar ----------
   bird(green, night, golden) {

@@ -57,7 +57,7 @@ flat('narożnik SW', poly([[107.5, -8.6], [107.5, -5.2], [104.1, -8.6]]), A, G);
 
 // ---------- poziom patelni (−4) ----------
 flat('tuba zachodnia', rect(116.8, 122.3, -19.5, -12.1), D, -1.1); flat('tuba wschodnia', rect(116.8, 122.5, 13, 20.6), D, -1.1);
-flat('winda SW góra', rect(115.6, 122.3, -11.2, -6.6), D, -1.3); flat('winda SE góra', rect(115.6, 122.4, 8, 12.1), D, -1.3);
+flat('winda SW góra', rect(115.6, 121.98, -11.2, -6.6), D, -1.3); flat('winda SE góra', rect(115.6, 122.14, 8, 12.1), D, -1.3);
 flat('pawilon', rect(133.3, 137, -3.4, 4.4), D, -1.15); flat('pawilon ruchome', rect(130.1, 133.5, -2.6, 0.2), D, -1.15);
 
 // ---------- hala północna (−7,2) i korytarz do przejścia przy muzeum ----------
@@ -116,7 +116,7 @@ export const WELL_ROOMS = [
   { id: 'nw', bank: 'nw ruchome', runs: ['nw dolne', 'nw spocznik', 'nw górne'], t: [-21.3, -16.2], park: [-18.3, -17.8], steps: [[3.9, 12, G], [12, 13.5, UNDER]], heads: [[12, UNDER, G, -1, 0]] },
   { id: 'ne', bank: 'ne ruchome', runs: ['ne dolne', 'ne spocznik', 'ne górne'], t: [16.4, 21.4], park: [19.4, 19.8], steps: [[8.6, 16.6, G], [16.6, 18.2, UNDER]], heads: [[16.6, UNDER, G, -1, 0]] },
   { id: 'hala', bank: 'hala ruchome', runs: ['hala schody 1', 'hala spocznik', 'hala schody 2'], t: [12.5, 20], park: [15.3, 16.6], steps: [[-24.9, -16.4, HT], [-16.4, -14.7, G]], heads: [[-16.4, G, HT, -1, 3]] },
-  { id: 'ulica', bank: 'ulica ruchome', runs: ['ulica 3', 'ulica 3 góra', 'ulica spocznik 2', 'ulica 2', 'ulica spocznik 1', 'ulica 1'], t: [12.1, 19.1], park: [14.9, 15.8], steps: [[-37.42, -35, -3.7]], heads: [[-37.42, -3.7, 0, -1, 3], [-35.05, HT, -3.7, 1, 0]] },
+  { id: 'ulica', bank: 'ulica ruchome', runs: ['ulica 3', 'ulica 3 góra', 'ulica spocznik 2', 'ulica 2', 'ulica spocznik 1', 'ulica 1'], t: [12.1, 19.1], park: [14.9, 15.8], steps: [[-37.42, -35, -3.7]], heads: [[-37.42, -3.7, 0, -1, 3], [-35.05, HT, -3.7, -1, 0]] },
   { id: 'pawilon', bank: null, runs: ['pawilon schody'], t: [0.9, 4.1], floor: D, steps: [[118.9, 122.8, -6.1], [122.8, 127, D - 0.3]], heads: [[122.8, -6.1, D - 0.3, 1, 0, 'pasaż'], [127, D - 0.3, D, 1, 0]] },
   { id: 'pawilon ruchome', bank: 'pawilon ruchome', runs: [], t: [-2, -0.4], floor: D, steps: [[118.8, 122, -6.4], [122, 125.4, D - 0.35]], heads: [[122, -6.4, D - 0.35, 1, 0], [125.4, D - 0.35, D, 1, 0]] },
   ...[['patelnia zachód', -18, -13.1], ['patelnia wschód', 14.3, 19.4]].map(([bank, a, b]) => ({ id: bank, bank, runs: [], t: [a, b], steps: [[111.3, 117, seg(3, 3)], [105.6, 111.3, seg(3, 2)], [99.9, 105.6, seg(3, 1)]], heads: [[117, seg(3, 3), -1.1, 1, 0], [111.3, seg(3, 2), seg(3, 3), 1, 3], [105.6, seg(3, 1), seg(3, 2), 1, 3], [99.9, UNDER, seg(3, 1), 1, 3]] })),

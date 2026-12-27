@@ -7,7 +7,7 @@ import { paceOf, contactOf, PACE } from './ruch.js';
 import { onStairs } from './stand.js';
 import { footing, rise } from './parked.js';
 import { Upadek } from '../people/upadek.js';
-import { stairLeap, gain } from './leap.js';
+import { stairLeap, gain, roof } from './leap.js';
 
 const PI = Math.PI, DEG = PI / 180;
 export const TUNE = {
@@ -19,7 +19,7 @@ export const TUNE = {
   flickMin: 1.7, flickRange: 2.4, // wybicie gestem: większa różnica między niedbałym a pełnym
   spinMax: 5.4, spinWind: 2.6, spinAccel: 17, windSpin: 3.0,
   catchOk: 68 * DEG, catchPerfect: 25 * DEG, catchLock: 0.16, // po chybionym łapaniu tyle s nie da się złapać ponownie
-  buffer: 0.18, coyote: 0.13, slideMin: 2.4, slideDrag: 6.2, hardLanding: 8.2, maxDrop: 6, tuck: 1.35, // bufor klawiszy, wybicie tuż za krawędzią, powerslide, prędkość spadania, od której lądowanie jest coraz trudniejsze, największa różnica poziomów do ustania (m), wzrost skulonego
+  buffer: 0.18, coyote: 0.13, slideMin: 2.4, slideDrag: 6.2, hardLanding: 8.2, maxDrop: 6, tuck: 1.35, bonk: 2.4, // bufor klawiszy, wybicie tuż za krawędzią, powerslide, prędkość spadania, od której lądowanie jest coraz trudniejsze, największa różnica poziomów do ustania (m), prędkość głowy względem stropu, od której uderzenie kończy się glebą (m/s, bonk), wzrost skulonego
   landOk: 50 * DEG, landClean: 22 * DEG,
   manualPull: 3.4, manualGrow: 1.1, manualKick: 6.2, grabRelease: 0.12, // manual: ucieczka balansu, jej wzrost, siła W/S; grab puść najpóźniej tyle s przed ziemią
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
@@ -266,7 +266,7 @@ export class Skater {
     if (inp.gest) { /* jw. */ } else if (!inp.back) this.upB = true; else if (this.upB) this.lateB = true;
     this.grabbing = !!inp.grab && !this.flip && this.popped && this.airT > 0.08; this.letGo += dt;
     if (this.grabbing) { this.grabT += dt; this.letGo = 0; if (inp.grabId && (this.grabT < 0.18 || !this.grabId)) this.grabId = inp.grabId; }
-    if (this.y < -0.3 && this.vy > 0) { const c = this.world.under?.ceil(this.x, this.z, this.y); if (this.y + 1.5 > c) this.vy = 0; } // strop korytarza
+    const over = roof(this.world, this.x, this.y, this.z); // strop nad głową przed tym krokiem
     this.vy -= TUNE.gravity * dt; this.y += this.vy * dt; this.peak = Math.max(this.peak, this.y);
     // Spacja puszczona tuż za krawędzią nadal wybija.
     if (this.boost) { if (this.airT > 0.16) this.boost = false; else if (inp.flick) { this.boost = false; this.tempo = inp.flick.k; const p = this.power(); this.vy += p * 1.3 * this.help.pop; this.nollie = inp.flick.nollie; this.emit('pop', { power: p }); } }
@@ -290,10 +290,17 @@ export class Skater {
     if (this.lock) this.leap = null; else if (this.leapP) this.leap = stairLeap(this.world, this, this.leapP, TUNE); this.leapP = 0; // najazd na poręcz nie dostaje pomocy
     if (this.leap?.add) this.v += this.leap.add * (gain(this.airT) - gain(this.airT - dt));
     this.advance(dt);
-    if (this.state !== 'air' || this.touchEdge()) return;
+    if (this.state !== 'air' || this.head(over, dt) || this.touchEdge()) return;
     if (this.kerbs && this.y < 0.2 && this.y > -0.3 && this.vy < 0 && !this.kerbClip(dt)) return;
     const f = this.ground(this.x, this.z, this.y - this.vy * dt, 0.02);
     if (this.y <= f) { this.y = f; if (f > 0.3 && this.world.water?.(this.x, this.z)) this.bail('Kąpiel w fontannie'); else this.land(); }
+  }
+  // Głowa skulonego jeźdźca pod stropem korytarza. Liczy się prędkość względem stropu, bo nad schodami strop opada: mocne uderzenie to gleba, muśnięcie tylko dociska w dół.
+  head(over, dt) {
+    const c = roof(this.world, this.x, this.y, this.z); if (this.y + TUNE.tuck <= c) return false;
+    const drop = Number.isFinite(over) ? (c - over) / dt : 0, hit = this.vy - drop; this.y = c - TUNE.tuck;
+    if (hit < TUNE.bonk) { this.vy = Math.min(this.vy, drop, 0); return false; }
+    this.vy = Math.min(0, drop) * 0.3 - 0.6; this.v *= 0.45; this.bail('Sufit'); return true;
   }
   stepFlip(inp, dt) {
     if (inp.trick) { const { id, q } = inp.trick; if (id && !this.flip && !this.flips.length && this.popped && !this.grabbing) { this.flip = { type: id, ang: 0, lock: 0, q }; this.emit('flip', { type: id }); } else if (!id && this.airT < 0.15) this.quality *= q; return; }
@@ -526,10 +533,10 @@ export class Skater {
 
   bail(reason, why = {}) {
     if (this.state === 'bail' || this.state === 'off' || this.paused) return;
-    const v0 = this.v, turned = this.body + (this.switched ? PI : 0), [ax, az] = this.fwd(), wall = reason === 'Uderzenie' && [0.35, 0.5, 0.65, 0.8].some((d) => this.world.hits(this.x + ax * d, this.z + az * d, this.y + 0.5, 0.15, 0.5, 0, 0)), hard = this.state === 'air' && reason !== 'Schody' ? Math.min(1, Math.max(0, (-this.vy - 5.8) / 4)) : 0, kind = hard > 0.15 ? 'przód' : SOFT.has(reason) && v0 < TUNE.runOut && this.y - this.world.floor(this.x, this.z, this.y, 0.02) < 0.7 ? 'zbieg' : reason === 'Za mocno na ogon' || (reason.startsWith('Obrót') && v0 >= 3) || (reason === 'Utrata balansu' && this.bal < 0) || wall ? 'tył' : 'przód';
+    const v0 = this.v, turned = this.body + (this.switched ? PI : 0), [ax, az] = this.fwd(), wall = reason === 'Uderzenie' && [0.35, 0.5, 0.65, 0.8].some((d) => this.world.hits(this.x + ax * d, this.z + az * d, this.y + 0.5, 0.15, 0.5, 0, 0)), hard = this.state === 'air' && reason !== 'Schody' ? Math.min(1, Math.max(0, (-this.vy - 5.8) / 4)) : 0, kind = hard > 0.15 ? 'przód' : SOFT.has(reason) && v0 < TUNE.runOut && this.y - this.world.floor(this.x, this.z, this.y, 0.02) < 0.7 ? 'zbieg' : reason === 'Za mocno na ogon' || (reason.startsWith('Obrót') && v0 >= 3) || (reason === 'Utrata balansu' && this.bal < 0) || reason === 'Sufit' || wall ? 'tył' : 'przód';
     if ((reason === 'Krawężnik' || (reason === 'Schody' && why.up)) && this.state === 'roll') this.vy = 0.9 + 0.12 * v0; this.emit('bail', { reason, why, kind, lost: this.line, points: Math.round(this.points * this.combo * this.mult * this.help.points) });
     // Deska po wpadce żyje własnym życiem: leci dalej, koziołkuje i zostaje na kółkach albo do góry nogami.
-    const [fx, fz] = this.fwd(), q = kind === 'tył' ? 1.5 : kind === 'zbieg' ? 0.9 : 0.55, s = this.rand() < 0.5 ? -1 : 1, hit = reason === 'Uderzenie' || reason === 'Potrącenie' || reason === 'Zderzenie z człowiekiem' || reason === 'Krawężnik' || reason === 'Płytki dla niewidomych' || !!why.up;
+    const [fx, fz] = this.fwd(), q = kind === 'tył' ? 1.5 : kind === 'zbieg' ? 0.9 : 0.55, s = this.rand() < 0.5 ? -1 : 1, hit = reason === 'Uderzenie' || reason === 'Sufit' || reason === 'Potrącenie' || reason === 'Zderzenie z człowiekiem' || reason === 'Krawężnik' || reason === 'Płytki dla niewidomych' || !!why.up;
     this.loose = { x: this.x, y: this.y, z: this.z, vx: fx * v0 * (hit ? -0.12 : q) + fz * s * 0.7, vz: fz * v0 * (hit ? -0.12 : q) - fx * s * 0.7, vy: hit ? 1.2 : this.state === 'roll' ? 0.5 : 1.3, yaw: turned, roll: this.flip ? this.flip.ang : 0, wy: s * (1.2 + 2.6 * this.rand()), wr: this.flip ? 7 : s * (reason.startsWith('Obrót') ? 5 : 2.5 + this.rand() * 4), rest: false };
     const more = kind === 'zbieg' ? 0 : Math.min(0.7, Math.max(0, 0.24 + (v0 * 0.89) / TUNE.skid - 0.85)) + 0.45 * hard; // szybsza gleba: dłuższy poślizg, a z wysoka dłuższe leżenie, zanim postać zacznie wstawać; hard: 0 do ok. 1,8 m spadania, 1 od ok. 5 m
     Object.assign(this, { state: 'bail', bailT: 0, fall: { kind, hard, rebound: wall ? 1.8 + 0.12 * v0 : 0, stairs: reason === 'Schody', v0, more, vy: this.vy, yaw: turned, side: s, time: (kind === 'zbieg' ? 1.15 : 1.85) + more, walk: (kind === 'zbieg' ? 0.55 : 1.3) + more, skip: kind === 'zbieg' ? 0.5 : 0.65 }, line: [], ids: [], points: 0, combo: 1, flip: null, flips: [], charging: false, exitSlide: false, grind: null, lean: 0, climb: 0, pitch: 0, slide: 0, body: 0, rev: null, pushV: 0, land0: 0, man: null, manT: 0, revT: 0, grabbing: false, grabT: 0, best: { grind: 0, air: 0, man: 0 } });
@@ -538,7 +545,7 @@ export class Skater {
   // Gruba gleba: zamiast klatek z fall.js ciało leci bezwładnie (upadek.js). `moc` rośnie z prędkością, wysokością, ścianą i schodami; zwykłe wpadki zostają bez zmian.
   // `cialo()` podaje pozę widoczną na ekranie (ustawia ją session.js), bez niej ciało zaczyna od stania. `bezwladnie`: null samo decyduje, true zawsze, false nigdy.
   wiotko(reason, wall, hard) {
-    const F = this.fall, v0 = F.v0, los = Math.sin(this.x * 5.17 + this.z * 9.43 + v0 * 3.1) * 4375.85, moc = v0 + 5 * hard + (wall || F.stairs ? 1.5 : 0) + (reason === 'Zderzenie z człowiekiem' ? 1.2 : 0), force = this.bezwladnie ?? null; F.moc = moc;
+    const F = this.fall, v0 = F.v0, los = Math.sin(this.x * 5.17 + this.z * 9.43 + v0 * 3.1) * 4375.85, moc = v0 + 5 * hard + (wall || F.stairs || reason === 'Sufit' ? 1.5 : 0) + (reason === 'Zderzenie z człowiekiem' ? 1.2 : 0), force = this.bezwladnie ?? null; F.moc = moc;
     if (F.kind === 'zbieg' || reason === 'Kąpiel w fontannie' || !(force ?? (reason === 'Potrącenie' || los - Math.floor(los) < (moc - TUNE.limp) / 2.5))) return;
     const [fx, fz] = this.fwd(), c = this.cialo?.() ?? { root: { x: this.x, y: this.y, z: this.z, ang: Math.atan2(fz, fx) } }, back = F.kind === 'tył' && !wall, up = Math.max(this.vy, wall || reason === 'Zderzenie z człowiekiem' ? 0.6 : 0.2), stop = wall ? 0.55 : reason === 'Zderzenie z człowiekiem' ? 0.62 : 1;
     F.rag = new Upadek(this.world, c.root, 1, { pose: c.pose, ubranie: c.ubranie ?? 0.05, uniesie: true, lezy: 0.25 + 0.5 * Math.min(1, moc / 14), tempo: 1.25, seed: los - Math.floor(los), wolno: (x, z) => footing(this.world, x, z, this.y), ku: () => F.look === undefined ? null : { x: this.x - Math.sin(F.look) * 50, z: this.z - Math.cos(F.look) * 50 } })

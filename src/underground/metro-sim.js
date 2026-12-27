@@ -27,9 +27,9 @@ export const TRACKS = [{ dir: 1, t: -TRAIN.track, to: 'KABATY', shift: 128 }, { 
 
 // Układ stacji dla symulacji: rama, tory, miejsce zatrzymania (s środka składu), bramki, windy, typy składów z progami losowania
 // oraz wysokości `deep` (poniżej czuć podmuch pociągu) i `low` (poniżej jest już peron: podmuch pełny).
-export const CENTRUM = { name: 'Metro Centrum', frame: CENTRUM_FRAME, tracks: TRACKS, stop: TRAIN.stop, flaps: FLAPS, lifts: LIFTS, types: TYPES, share: SHARE, deep: -9, low: -13 };
+export const CENTRUM = { name: 'Metro Centrum', frame: CENTRUM_FRAME, tracks: TRACKS, stop: TRAIN.stop, flaps: FLAPS, lifts: LIFTS, types: TYPES, share: SHARE, deep: -9, low: -13, y: -14.5, area: [-60, 145, 26] };
 
-export const current = { sim: null }; // stacja w scenie; czyta ją dźwięk (src/audio.js)
+export const current = { sim: null, more: [] }; // stacje w scenie: Centrum i obie linie Świętokrzyskiej (`more`); czyta je dźwięk (src/audio.js)
 
 export class MetroSim {
   constructor(st = CENTRUM) {

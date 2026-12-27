@@ -1,7 +1,7 @@
 import { headOn } from './carry.js';
 import * as THREE from 'three';
 import { Pusta } from '../people/pusta.js';
-import { rx, ry, rz, app, add, cross, euler, solve } from '../people/rig.js';
+import { rx, ry, rz, app, add, cross, euler, solve, BONE, J } from '../people/rig.js';
 import { FLIPS } from './tricks.js';
 import { Fall } from './fall.js';
 import { poza } from '../people/upadek.js';
@@ -48,7 +48,7 @@ const kneeUp = (h, f, pole, side) => {
 };
 const HAND = [20, 14, 0.8]; /* dłonie: częstość wygładzenia celu, częstość i tłumienie sprężyny */ const HARD = []; for (const z of [-1, 1]) HARD.push([-0.088, -0.081, 0.205 * z], [0.088, -0.081, 0.205 * z], [0, 0.065, 0.4 * z], [-0.07, 0.062, 0.37 * z], [0.07, 0.062, 0.37 * z]); // punkty blatu i kółek, które mogą dotknąć ziemi
 const lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), blend = (A, B, t) => { if (!(t > 0)) return A; const o = {}; for (const k in A) o[k] = Array.isArray(A[k]) ? mixv(A[k], B[k], t) : lerp(A[k], B[k] ?? 0, t); return o; }, TOP = DECK + 0.018; // wierzch blatu
-const UP = new THREE.Vector3(), AT = new THREE.Vector3(), QA = new THREE.Quaternion(), m4 = (M, R) => M.set(R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1);
+const HEAD = new THREE.Vector3(), UP = new THREE.Vector3(), AT = new THREE.Vector3(), QA = new THREE.Quaternion(), m4 = (M, R) => M.set(R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1);
 const QI = new THREE.Quaternion(), HALF = new THREE.Matrix4().makeRotationY(Math.PI), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const dot = (A, B) => B.map((c) => app(A, c)); // iloczyn macierzy zapisanych kolumnami
 
@@ -88,8 +88,16 @@ export class Rider {
     this.time = 0; this.sp = new Springs(); this.bend = [{}, {}]; this.last = null; this.fall = new Fall(); this.snap = { roll: 0, yaw: 0, y: 0 }; this.back = null; this.sink = 0; this.spin = 0; this.pushing = new Push(); this.step = null; this.idle = new Postoj(); this.show = null; this.lag = [0, 0]; this.onKerb = 0; this.feet = {}; this.face = 0; this.trucks = ['truckF', 'truckK'].map((n) => this.board.getObjectByName(n)); this.wheels = this.trucks.flatMap((q) => q.children.filter((o) => o.name === 'wheel')); this.rel = new THREE.Matrix4(); this.rq = new THREE.Quaternion(); this.tm = new THREE.Matrix4();
   }
   // Postać z miasto.js (`gracz`): fig = { mesh, data, pose(), touchPoints, update?(dt) } na tym samym szkielecie. Skrajne punkty siatki mówią, co przy glebie dotyka ziemi.
-  wear(fig) { const old = this.fig.mesh; fig.data.set(this.fig.data); fig.mesh.visible = old.visible; fig.mesh.layers.mask = old.layers.mask; this.turn.remove(old); this.turn.add(fig.mesh); this.fig = fig; this.pts = fig.touchPoints; }
-  update(s, dt) { this.hold = null; { const nie = s.grabbing || this.show || s.state === 'bail'; this.wolna = clamp((this.wolna ?? 1) + (nie ? -dt / 0.12 : dt / 0.3)); } /* na chwyt deski i przy glebie ręka puszcza telefon */ this.move(s, dt); const h = (s.grabbing && s.state === 'air') || this.show?.reach > 0.95 ? this.hold : null, g = (this.fig.grip ??= [0, 0]); g[0] = h?.L ? 1 : 0; g[1] = h?.R ? 1 : 0; /* palce zaciskają się na desce, a luźniej na telefonie */ if (this.telefon) { const k = s.state === 'bail' || s.state === 'off' ? 0 : this.wolna; this.telefon.przypnij(this.fig, k); if (this.telefon.widac && k > 0.5) g[1] = CHWYT_TEL; } if (s.state !== 'off') this.fig.update?.(dt); }
+  // `bez` = ta sama siatka bez głowy, do widoku z oczu; cała postać rzuca wtedy tylko cień (warstwa 1).
+  wear(fig, bez = null) { if (bez) { bez.mesh.castShadow = false; bez.mesh.visible = false; this.turn.add(bez.mesh); this.bez = bez; } const old = this.fig.mesh; fig.data.set(this.fig.data); fig.mesh.visible = old.visible; fig.mesh.layers.mask = old.layers.mask; this.turn.remove(old); this.turn.add(fig.mesh); this.fig = fig; this.pts = fig.touchPoints; }
+  update(s, dt) { this.hold = null; { const nie = s.grabbing || this.show || s.state === 'bail'; this.wolna = clamp((this.wolna ?? 1) + (nie ? -dt / 0.12 : dt / 0.3)); } /* na chwyt deski i przy glebie ręka puszcza telefon */ this.move(s, dt); const h = (s.grabbing && s.state === 'air') || this.show?.reach > 0.95 ? this.hold : null, g = (this.fig.grip ??= [0, 0]); g[0] = h?.L ? 1 : 0; g[1] = h?.R ? 1 : 0; /* palce zaciskają się na desce, a luźniej na telefonie */ if (this.telefon) { const k = s.state === 'bail' || s.state === 'off' ? 0 : this.wolna; this.telefon.przypnij(this.bez?.mesh.visible ? this.bez : this.fig, k); if (this.telefon.widac && k > 0.5) g[1] = CHWYT_TEL; } if (s.state !== 'off') this.fig.update?.(dt); }
+  // Oczy postaci w świecie: [x, y, z].
+  oczy(out = []) { this.root.updateMatrixWorld(true); const d = this.fig.data, k = BONE.head * 12, t = this.fig.a?.tall ?? 1, v = HEAD.set(...[0, 4, 8].map((r) => (d[k + r] * 0.09 + d[k + r + 1] * 1.64 + d[k + r + 3]) * t)).applyMatrix4(this.fig.mesh.matrixWorld); out[0] = v.x; out[1] = v.y; out[2] = v.z; return out; }
+  // Widok z oczu: siatka bez głowy dostaje kości postaci, a głowa zapada się w szyję.
+  zOczu(on) {
+    const f = this.fig, b = this.bez, tak = !!on && !!b && f.mesh.visible; f.mesh.layers.set(tak ? 1 : 0); if (!b) return; b.mesh.visible = tak; if (!tak) return;
+    const d = b.data, k = BONE.head * 12, c = BONE.chest * 12; d.set(f.data); for (let r = 0; r < 3; r++) { d[k + r * 4] = d[k + r * 4 + 1] = d[k + r * 4 + 2] = 0; d[k + r * 4 + 3] = f.data[c + r * 4 + 1] * (J.neckY - 0.03) + f.data[c + r * 4 + 3]; } b.write(); const g = (b.grip ??= [0, 0]); g[0] = f.grip?.[0] ?? 0; g[1] = f.grip?.[1] ?? 0; b.update?.(0.016);
+  }
   move(s, dt) {
     if (s.state === 'off') { this.park(s.loose, null, dt); return; }
     this.time += dt; const T = this.time, sg = s.switched ? -1 : 1;
@@ -334,7 +342,7 @@ export class Rider {
     // Uderzenie tułowia: krótkie odbicie, szarpnięcie głowy i rąk. Siła z prędkości opadania.
     if (t < 0.015 && !this.thud && P.body && s.fall.kind !== 'zbieg') { this.thud = true; const V = this.sp.v, k = clamp(0.5 + s.fall.v0 / 9 + Math.max(0, -(s.fall.vy ?? 0)) / 8, 0.5, 1.5); V.hip[1] += 0.7 * k; if (V.hed) V.hed[1] += (P.o[1] > 0 ? 3.4 : -3.8) * k; if (V.che) V.che[1] += (P.o[1] > 0 ? 1.4 : -1.2) * k; for (const [n, q] of [['hL', 1], ['hR', 0.7]]) if (V[n]) V[n][1] += 1.5 * k * q; for (const [n, q] of [['fL', 1.3], ['fR', 0.8]]) if (V[n]) V[n][1] += q * k; }
     if (Math.abs(this.press) > 0.002) { pose.hip[1] += this.press; for (const f of [pose.footL, pose.footR]) f.p[1] += this.press * air; for (const a of [pose.armL, pose.armR]) a.to = [a.to[0], a.to[1] + this.press * air, a.to[2]]; solve(pose, D); }
-    { const up = this.press && Math.abs(this.press) > 0.002 ? this.press : 0, B = { ...pose, jC: add(pose.jC, [0, up, 0]), jS: add(pose.jS, [0, up, 0]), coat: this.fig.coat }; pose.armL = freeArm({ ...pose.armL, keep: true, fast: this.fall.kind === 'bark' ? 6.2 : 5 }, -1, B, this.bend[0], dt); pose.armR = freeArm({ ...pose.armR, keep: true, fast: this.fall.kind === 'bark' ? 6.2 : 5 }, 1, B, this.bend[1], dt); solve(pose, D); } // ręce obok tułowia także przy upadku
+    { const up = this.press && Math.abs(this.press) > 0.002 ? this.press : 0, B = { ...pose, jC: add(pose.jC, [0, up, 0]), jS: add(pose.jS, [0, up, 0]), coat: this.fig.coat }; pose.armL = freeArm({ ...pose.armL, keep: true, fast: this.fall.kind === 'bark' ? 6.2 : 4.9 }, -1, B, this.bend[0], dt); pose.armR = freeArm({ ...pose.armR, keep: true, fast: this.fall.kind === 'bark' ? 6.2 : 4.9 }, 1, B, this.bend[1], dt); solve(pose, D); } // ręce obok tułowia także przy upadku
     for (const [foot, ks] of [[pose.footL, [14]], [pose.footR, [15]]]) { const m = low(ks); if (m < 0) foot.p = [foot.p[0], foot.p[1] - m, foot.p[2]]; }
     solve(pose, D); { const m = low([10, 11]); if (m < 0) { pose.hip[1] -= m; solve(pose, D); } } // podniesiona stopa mogła opuścić kolano pod ziemię
     for (const [arm, w, sd, el] of [[pose.armL, 8, -1, 6], [pose.armR, 9, 1, 7]]) {
