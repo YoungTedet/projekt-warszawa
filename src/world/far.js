@@ -20,7 +20,7 @@ const CELL = 250; // bok komórki drzew
 const color = (l) => l.map((c) => new THREE.Color(c));
 const WALL = color(WALLS), ROOF = color(ROOFS), BAY = [3.2, 2.7, 3.0, 5], FLOOR = [3.6, 3.1, 3.7, 4.5];
 const GROUND = Object.fromEntries(Object.entries({ water: '#59655c', forest: '#38492a', park: GRASS_COLOR, grass: GRASS_COLOR, yard: '#4d5f39', sand: '#b7a988', pitch: '#7d7a5c', plaza: '#a29b90', road: '#727170', curb: '#b4afa5', rail: '#6f6a63', tram: '#8b8781' }).map(([k, v]) => [k, new THREE.Color(v)]));
-const uniforms = { sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, uDisc: { value: 1 }, tMask: { value: null }, uShade: { value: new THREE.Color() }, uShadeOn: { value: 1 } };
+const uniforms = { sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, uDisc: { value: 1 }, tMask: { value: null }, uShade: { value: new THREE.Color() }, uShadeOn: { value: 1 }, uDzielo: { value: new THREE.Vector3() } }; // uDzielo: przesunięcie układu far.bin i czy wycinać ulice w granicy (Stare Miasto)
 
 // ---------- materiały ----------
 const HEAD = `varying vec3 vP; uniform float uNight, uLamps; ${NOISE} float far1(float w){ return 1. - smoothstep(0.35, 0.95, w); }`;
@@ -81,9 +81,9 @@ const solidMaterial = patch(new THREE.MeshLambertMaterial({ vertexColors: true }
 // Podwórka i trawniki, których nie ma w OSM jako wielokątów: miękka plama zieleni z maski 16 m. Reszta to zwykłe tło.
 const blend = { depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 const yardMaterial = patch(new THREE.MeshLambertMaterial({ color: GRASS_COLOR, ...blend }), 'podworka', {
-  fHead: 'uniform sampler2D tMask; uniform vec4 uBox;',
+  fHead: 'uniform sampler2D tMask; uniform vec4 uBox; uniform vec3 uDzielo;',
   diffuse: `vec2 q = vP.xz; float d = length(max(max(uBox.xy - q, q - uBox.zw), 0.)); if (d < 2.) discard;
-    float g = texture2D(tMask, q / ${(FAR.mask.cell * FAR.mask.n).toFixed(1)} + 0.5).r, pw = length(fwidth(q));
+    float g = texture2D(tMask, (q - uDzielo.xy) / ${(FAR.mask.cell * FAR.mask.n).toFixed(1)} + 0.5).r, pw = length(fwidth(q));
     float n = nVal(q * 0.055) * 0.6 + mix(0.5, nVal(q * 0.21), far1(pw * 0.21)) * 0.4, soft = 0.05 + min(0.4, pw * 0.02);
     float green = smoothstep(0.62 - soft, 0.62 + soft, g * 1.05 + (n - 0.5) * 0.75) * smoothstep(20., 60., d);
     float paved = smoothstep(30., 160., d) * (0.62 + 0.25 * n); // dalej od granicy asfalt i dachy parkingów ściemniają jasne tło
@@ -111,9 +111,9 @@ const waterMaterial = patch(new THREE.MeshBasicMaterial({ vertexColors: true, de
 // Jezdnie: krawężnik, asfalt, oś, a na głównych ulicach płynący ruch rysowany w shaderze (nocą światła).
 const roadMaterial = patch(new THREE.MeshLambertMaterial({ vertexColors: true, depthWrite: false }), 'ulice', {
   vHead: 'attribute vec4 aRoad; varying vec4 vR;', vertex: 'vR = aRoad;',
-  fHead: 'varying vec4 vR; uniform float uTime; uniform vec4 uBox; vec3 gE;',
+  fHead: 'varying vec4 vR; uniform float uTime; uniform vec4 uBox; uniform vec3 uDzielo; vec3 gE;',
   diffuse: `gE = vec3(0.); float pw = length(fwidth(vP.xz)), hw = vR.z, x = vR.y * hw, kind = floor(vR.w + 0.5); // vR: wzdłuż, w poprzek −1…1, pół szerokości, rodzaj (0 jezdnia, 1 lokalna, 2 tory; +4 dwukierunkowa)
-    bool two = kind > 3.5; if (two) kind -= 4.; float d = length(max(max(uBox.xy - vP.xz, vP.xz - uBox.zw), 0.));
+    bool two = kind > 3.5; if (two) kind -= 4.; float d = length(max(max(uBox.xy - vP.xz, vP.xz - uBox.zw), 0.)); if (uDzielo.z > 0.5 && d <= 0.) discard;
     diffuseColor.rgb *= 0.90 + 0.20 * nVal(vP.xz * 0.12);
     if (kind < 1.5) {
       float edge = smoothstep(hw - 0.30 - pw * 0.5, hw - 0.25 + pw * 0.5, abs(x)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.43, 0.39), edge * 0.8);
@@ -165,9 +165,10 @@ const SHAPES = [share(CROWN[0]), share(CROWN[1]), share(DISC)];
 
 // ---------- odczyt pliku ----------
 // Płaski kwadrat ±half z wyciętym prostokątem mapy szczegółowej.
-function frameAround({ minX, minZ, maxX, maxZ }, half) {
-  const x = [-half, minX, maxX, half], z = [-half, minZ, maxZ, half], p = [], idx = []; for (const b of z) for (const a of x) p.push(a, 0, b);
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (i !== 1 || j !== 1) { const a = j * 4 + i; idx.push(a, a + 4, a + 1, a + 1, a + 4, a + 5); }
+// `gesto`: ile pól na bok w pasie granicy, bo wzgórze wygina ziemię w wierzchołkach.
+function frameAround({ minX, minZ, maxX, maxZ }, half, [dx, dz] = [0, 0], gesto = 1) {
+  const os = (a, b, c, d) => [a, ...Array.from({ length: gesto + 1 }, (_, i) => b + ((c - b) * i) / gesto), d], x = os(dx - half, minX, maxX, dx + half), z = os(dz - half, minZ, maxZ, dz + half), n = gesto + 3, p = [], idx = []; for (const b of z) for (const a of x) p.push(a, 0, b);
+  const w = (i) => i > 0 && i <= gesto; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) if (!w(i) || !w(j)) { const a = j * n + i; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx); return g;
 }
 class Reader {
@@ -187,30 +188,37 @@ async function load(url) {
 
 // ---------- budowa ----------
 export class FarCity {
-  constructor(scene, { sky, facadeMaterial, bounds, lods = [] }) {
+  // przesun: gdzie w tym układzie leży początek far.bin; centrum: adres city.json, gdy to tło ogląda się z drugiego kawałka mapy (wtedy bez pierwszego pasa z pełnymi elewacjami).
+  constructor(scene, { sky, facadeMaterial, bounds, lods = [], przesun = [0, 0], centrum = null }) {
+    Object.assign(this, { przesun, centrum }); uniforms.uDzielo.value.set(...przesun, centrum ? 1 : 0);
     Object.assign(this, { scene, sky, facade: facadeMaterial, bounds, lods, tiles: [], cells: new Map(), ready: false }); this.group = new THREE.Group(); this.group.name = 'dalekie tło'; scene.add(this.group);
     uniforms.uBox.value.set(bounds.minX, bounds.minZ, bounds.maxX, bounds.maxZ); uniforms.sunDir = sky.uniforms.sunDir; uniforms.sunCol = sky.uniforms.sunCol; uniforms.uDisc = sky.uniforms.disc;
   }
   add(o, order = 0, shadow = false) { o.renderOrder = order; o.receiveShadow = shadow; o.matrixAutoUpdate = false; o.updateMatrix(); this.group.add(o); o.updateMatrixWorld(true); return o; }
   // Buduje w porcjach po kilka ms, od kafli najbliższych centrum.
   async build(url = `${import.meta.env.BASE_URL}data/far.bin`, budget = 5) {
-    const { head, S } = await load(url), run = this.steps(head, S); let t0 = performance.now();
+    const [{ head, S }, miasto] = await Promise.all([load(url), this.centrum ? fetch(this.centrum).then((r) => r.json()) : null]); if (miasto) this.zarys = (await import('./far-centrum.js')).zarys(miasto, this.przesun); const run = this.steps(head, S); let t0 = performance.now();
     while (!run.next().done) if (performance.now() - t0 > budget) { await new Promise((r) => setTimeout(r, 4)); t0 = performance.now(); }
     this.ready = true; this.update(...this.last ?? [0, 0, 0]);
   }
   *steps(head, S) {
     const M = FAR.mask.n, tex = new THREE.DataTexture(Uint8Array.from(S.mask.b, (v) => v * 36), M, M, THREE.RedFormat); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true; uniforms.tMask.value = tex;
-    this.add(new THREE.Mesh(frameAround(this.bounds, (M * FAR.mask.cell) / 2), yardMaterial), -99, true);
+    this.add(new THREE.Mesh(frameAround(this.bounds, (M * FAR.mask.cell) / 2, this.przesun, this.centrum ? 24 : 1), yardMaterial), -99, true);
     yield* this.areas(head, S);
-    const near = new Map();
+    const near = new Map(), [dx, dz] = this.przesun, Z = this.zarys;
     for (const [i, j, nb, nr, nt] of head.tiles) {
-      const T = head.tile, ox = (i + 0.5) * T, oz = (j + 0.5) * T, tile = { at: [[ox, oz]], key: `${Math.floor(i / 2)},${Math.floor(j / 2)}` };
-      yield* this.solids(S, nb, ox, oz, tile, near); yield* this.roads(S, nr, ox, oz, tile); this.trees(S, nt, i * T, j * T, near);
+      const T = head.tile, ox = (i + 0.5) * T + dx, oz = (j + 0.5) * T + dz, tile = { at: [[ox, oz]], key: `${Math.floor(i / 2)},${Math.floor(j / 2)}` };
+      yield* this.solids(S, nb, ox, oz, tile, near); yield* this.roads(S, nr, ox, oz, tile); this.trees(S, nt, i * T + dx, j * T + dz, near);
       this.tiles.push(tile); yield;
     }
-    this.plant(); yield; yield* this.join(); yield* this.ring(near);
-    this.add(new THREE.Group()).add(...buildFarLandmarks().map(({ geometry, x, z, road }) => { const m = new THREE.Mesh(geometry, solidMaterial); m.position.set(x, 0, z); m.scale.setScalar(UNIT); m.updateMatrix(); m.matrixAutoUpdate = false; m.updateMatrixWorld(true); return m; }));
+    if (Z) for (const [ox, oz] of [[-400, -300], [100, -300], [-400, 300], [100, 300]].map(([x, z]) => [x + 100 + dx, z + dz])) { // centrum w czterech częściach
+      const W = (p) => (p[0] < dx - 50) === (ox < dx - 50) && (p[1] < dz) === (oz < dz), tile = { at: [[ox, oz]], key: `c${ox},${oz}` }; this.bryly(Z.bryly.filter((b) => W(b.rings[0][0])), ox, oz, tile); this.siatkaUlic(Z.ulice.filter((u) => W(u.pts[0])), tile); this.tiles.push(tile); yield;
+    }
+    for (const [x, z] of Z?.drzewa ?? []) this.drzewo(x, z, 1);
+    this.plant(); yield; yield* this.join(); if (!Z) yield* this.ring(near);
+    this.add(new THREE.Group()).add(...buildFarLandmarks().map((q) => ({ ...q, x: q.x + dx, z: q.z + dz })).filter((q) => !Z || !this.wGranicy(q.x, q.z)).map(({ geometry, x, z, road }) => { const m = new THREE.Mesh(geometry, solidMaterial); m.position.set(x, 0, z); m.scale.setScalar(UNIT); m.updateMatrix(); m.matrixAutoUpdate = false; m.updateMatrixWorld(true); return m; }));
   }
+  wGranicy(x, z, m = 0) { const B = this.bounds; return x > B.minX - m && x < B.maxX + m && z > B.minZ - m && z < B.maxZ + m; }
   *solids(S, n, ox, oz, tile, near) {
     const list = [], ring = [], edges = new Map(); let px = 0, pz = 0;
     for (let k = 0; k < n; k++) {
@@ -218,11 +226,15 @@ export class FarCity {
       const nr = f & 32 ? S.n.u() : 1; b.rings = []; b.keys = [];
       for (let r = 0; r < nr; r++) { const m = S.n.u(), ring = [], ids = []; for (let q = 0; q < m; q++) { px += S.x.s(); pz += S.z.s(); ring.push([ox + px / 5, oz + pz / 5]); ids.push((px + 8192) * 16384 + pz + 8192); } b.rings.push(ring); b.keys.push(ids); }
       b.seed = ((Math.abs(b.keys[0][0] * 7919 + k * 31) % 9973) + 0.5) / 9973;
-      const c = b.rings[0][0], B = this.bounds, d = Math.hypot(Math.max(B.minX - c[0], c[0] - B.maxX, 0), Math.max(B.minZ - c[1], c[1] - B.maxZ, 0));
+      const c = b.rings[0][0], B = this.bounds, d = Math.hypot(Math.max(B.minX - c[0], c[0] - B.maxX, 0), Math.max(B.minZ - c[1], c[1] - B.maxZ, 0)), obok = this.centrum; if (obok && b.rings[0].some((p) => this.wGranicy(...p))) continue; // te bryły ma już mapa szczegółowa
       if (b.base < 1) b.keys.forEach((ids) => ids.forEach((a, q) => { const e = ids[(q + 1) % ids.length]; edges.set((a % 67108864) * 134217728 + (e % 134217728), b.top - b.rh); }));
-      if (d < FAR.near) { ring.push(b); if (b.base < 1) list.push({ ...b, ghost: true }); } else list.push(b); if (k % 60 === 59) yield;
+      if (d < FAR.near && !obok) { ring.push(b); if (b.base < 1) list.push({ ...b, ghost: true }); } else list.push(b); if (k % 60 === 59) yield;
     }
     for (const b of ring) this.cell(near, ...b.rings[0][0]).buildings.push(toDetail(b, edges));
+    yield* this.siatkaBryl(list, edges, ox, oz, tile);
+  }
+  bryly(list, ox, oz, tile) { for (const _ of this.siatkaBryl(list, new Map(), ox, oz, tile)); }
+  *siatkaBryl(list, edges, ox, oz, tile) {
     // Najpierw wysokie: z ulicy rysujemy w dalekich kaflach tylko początek bufora.
     const mb = new SolidBuilder(ox, oz), ghost = new SolidBuilder(ox, oz); let tall = 0, k = 0;
     for (const pass of [1, 0]) { for (const b of list) if (!b.ghost && b.top > 24 === !!pass) { extrude(mb, b, edges); if (++k % 25 === 0) yield; } if (pass) tall = mb.i.n; }
@@ -233,9 +245,17 @@ export class FarCity {
     if (h) (tile.shade ??= []).push(mesh(longer(h), shadeMaterial, 0.5));
   }
   *roads(S, n, ox, oz, tile) {
-    const p = [], c = [], a = [], idx = []; let px = 0, pz = 0;
+    const list = []; let px = 0, pz = 0;
     for (let k = 0; k < n; k++) {
       const kind = S.road.byte(), w = S.road.u() / 4, m = S.road.u(), pts = []; for (let q = 0; q < m; q++) { px += S.rx.s(); pz += S.rz.s(); pts.push([ox + px / 4, oz + pz / 4]); }
+      list.push({ kind, w, pts });
+    }
+    yield; this.siatkaUlic(list, tile);
+  }
+  siatkaUlic(list, tile) {
+    const p = [], c = [], a = [], idx = [];
+    for (const { kind = 1, w, pts } of list) {
+      const m = pts.length, px = pts[m - 1][0] * 4, pz = pts[m - 1][1] * 4;
       const rail = kind > 2, h = w / 2 + (rail ? 0 : 0.25), col = rail ? (kind === 3 ? GROUND.rail : GROUND.tram) : GROUND.road, code = rail ? 2 : kind > 1 ? 1 : w > 7.5 ? 4 : 0; let along = (Math.abs(px * 13 + pz * 7) % 997) * 1;
       const first = p.length / 3, dir = pts.map((q, i) => { const u = pts[Math.max(0, i - 1)], v = pts[Math.min(m - 1, i + 1)], L = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [(v[0] - u[0]) / L, (v[1] - u[1]) / L]; });
       pts.forEach((q, i) => {
@@ -244,7 +264,6 @@ export class FarCity {
         for (const s of [-1, 1]) { p.push(q[0] + dx * e - dz * h * s * mit, 0, q[1] + dz * e + dx * h * s * mit); c.push(col.r, col.g, col.b); a.push(along + e, s, h, code); }
         if (i) { const b = first + 2 * i; idx.push(b - 2, b, b - 1, b - 1, b, b + 1); }
       });
-      if (k % 200 === 199) yield;
     }
     if (!idx.length) return;
     const g = new THREE.BufferGeometry(), at = (k, d, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, s)); at('position', p, 3); at('color', c, 3); at('aRoad', a, 4); at('normal', p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3);
@@ -256,9 +275,12 @@ export class FarCity {
     let px = 0, pz = 0; const B = this.bounds;
     for (let k = 0; k < n; k++) {
       px += S.tx.s(); pz += S.tz.s(); const x = x0 + px, z = z0 + pz, s = S.ts.byte(), q = Math.sin(x * 12.99 + z * 78.23) * 43758.5453, u = q - Math.floor(q);
-      if (Math.hypot(Math.max(B.minX - x, x - B.maxX, 0), Math.max(B.minZ - z, z - B.maxZ, 0)) < 60) { this.cell(near, x, z).trees.push(x * 100, z * 100); continue; }
-      const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; if (!this.cells.has(key)) this.cells.set(key, { x: (Math.floor(x / CELL) + 0.5) * CELL, z: (Math.floor(z / CELL) + 0.5) * CELL, list: [] }); this.cells.get(key).list.push(x + (u - 0.5), z, s, u);
+      if (this.centrum) { if (this.wGranicy(x, z)) continue; } else if (Math.hypot(Math.max(B.minX - x, x - B.maxX, 0), Math.max(B.minZ - z, z - B.maxZ, 0)) < 60) { this.cell(near, x, z).trees.push(x * 100, z * 100); continue; }
+      this.drzewo(x, z, s, u);
     }
+  }
+  drzewo(x, z, s, u = Math.abs(Math.sin(x * 12.99 + z * 78.23) * 43758.5453) % 1) {
+    const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; if (!this.cells.has(key)) this.cells.set(key, { x: (Math.floor(x / CELL) + 0.5) * CELL, z: (Math.floor(z / CELL) + 0.5) * CELL, list: [] }); this.cells.get(key).list.push(x + (u - 0.5), z, s, u);
   }
   plant() {
     let total = 0; this.cells = [...this.cells.values()];
@@ -294,13 +316,16 @@ export class FarCity {
   }
   *areas(head, S) {
     const sets = [0, 1].map(() => ({ p: [], c: [], i: [] })); let px = 0, pz = 0;
-    for (let k = 0; k < head.areas; k++) {
-      const kind = KINDS[S.area.byte()], nr = S.area.u(), f = [], holes = [];
-      for (let r = 0; r < nr; r++) { if (r) holes.push(f.length / 2); const m = S.area.u(); for (let q = 0; q < m; q++) { px += S.ax.s(); pz += S.az.s(); f.push(px / 2, pz / 2); } }
+    const put = (kind, f, holes) => {
       const o = sets[kind === 'water' || kind === 'sand' ? 1 : 0], c = GROUND[kind], first = o.p.length / 3; for (let q = 0; q < f.length; q += 2) { o.p.push(f[q], 0, f[q + 1]); o.c.push(c.r, c.g, c.b); }
       const t = earcut(f, holes); for (let q = 0; q < t.length; q += 3) { const [A, B, C] = [t[q], t[q + 1], t[q + 2]], cr = (f[2 * B] - f[2 * A]) * (f[2 * C + 1] - f[2 * A + 1]) - (f[2 * C] - f[2 * A]) * (f[2 * B + 1] - f[2 * A + 1]); o.i.push(first + A, first + (cr > 0 ? C : B), first + (cr > 0 ? B : C)); }
-      if (k % 20 === 0) yield;
+    };
+    for (let k = 0; k < head.areas; k++) {
+      const [dx, dz] = this.przesun, kind = KINDS[S.area.byte()], nr = S.area.u(), f = [], holes = [];
+      for (let r = 0; r < nr; r++) { if (r) holes.push(f.length / 2); const m = S.area.u(); for (let q = 0; q < m; q++) { px += S.ax.s(); pz += S.az.s(); f.push(px / 2 + dx, pz / 2 + dz); } }
+      put(kind, f, holes); if (k % 20 === 0) yield;
     }
+    for (const { k, rings } of this.zarys?.tereny ?? []) { const holes = []; let n = 0; rings.forEach((r, i) => { if (i) holes.push(n); n += r.length; }); put(k === 'grass' ? 'park' : k, rings.flat(2), holes); }
     sets.forEach((o, k) => { if (!o.i.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(o.i); this.add(new THREE.Mesh(g, k ? waterMaterial : areaMaterial), k ? -97.5 : -98, !k); });
   }
   // Pierwszy pas za granicą: te same elewacje i drzewa co na mapie szczegółowej, więc z krawędzi nie widać szwu.
@@ -346,7 +371,7 @@ function toDetail(b, edges) {
 }
 
 function extrude(mb, b, edges) {
-  const col = WALL[b.wall], roof = ROOF[b.rc], top = b.top - b.rh, S = b.style, floors = Math.max(1, Math.round((top - b.base) / FLOOR[S])), v = (y) => ((y - b.base) / Math.max(0.1, top - b.base)) * floors, seed = b.seed;
+  const col = b.kol ? new THREE.Color(b.kol) : WALL[b.wall], roof = b.kolD ? new THREE.Color(b.kolD) : ROOF[b.rc], top = b.top - b.rh, S = b.style, floors = Math.max(1, Math.round((top - b.base) / FLOOR[S])), v = (y) => ((y - b.base) / Math.max(0.1, top - b.base)) * floors, seed = b.seed;
   b.rings.forEach((r, ri) => {
     let u = 1; const ids = b.keys[ri];
     r.forEach((p, i) => {
