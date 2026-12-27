@@ -6,6 +6,7 @@ import { station, PAVILION_WELLS } from './metro-plan.js';
 import { dworzec, LIGHT, toWorld as toHall } from './dworzec-plan.js';
 import { swieto } from './swieto-plan.js';
 import { HALL as HALL_FRAME } from '../landmarks/dworzec-hala.js';
+import { spotySolids } from '../landmarks/spoty.js';
 
 // Obrys, w którym obowiązuje światło podziemi (mapa w light.js) i maska ziemi.
 export const AREA = { x: 4, z: -92, w: 456, h: 420 };
@@ -26,5 +27,5 @@ export function underground() {
   const levels = new Levels(pieces); levels.gaps = [...(station.solids ?? []), ...dworzec.solids, ...swieto.solids].filter((s) => s.ramp);
   const back = { id: 'pawilon tył', line: true, rings: [[toWorld(PAVILION.u0, PAVILION.v0), toWorld(PAVILION.u1, PAVILION.v0)]], y0: -DEPTH - 0.3, y1: -1 }; // tu kończy się posadzka patelni, a niżej biegną schody metra
   const wells = PAVILION_WELLS.flatMap(([a, b, c, d]) => [[a, b], [a, d], [d, c]].map((l) => ({ id: 'pawilon barierka', line: true, rings: [l], y0: -DEPTH - 0.05, y1: -DEPTH + 1 }))); // otwory nad schodami metra: z trzech stron nie da się do nich wpaść
-  return (made = { pieces, solids: [back, ...wells, ...a.solids, ...(station.solids ?? []), ...dworzec.solids, ...swieto.solids], lamps: [...a.lamps, ...(station.lamps ?? []), ...dworzec.lamps, ...swieto.lamps], levels });
+  return (made = { pieces, solids: [back, ...wells, ...a.solids, ...(station.solids ?? []), ...dworzec.solids, ...swieto.solids, ...spotySolids(null, true)], lamps: [...a.lamps, ...(station.lamps ?? []), ...dworzec.lamps, ...swieto.lamps], levels });
 }

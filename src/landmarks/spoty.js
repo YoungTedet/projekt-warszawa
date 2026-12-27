@@ -83,7 +83,7 @@ export const SPOTY = [
   { id: 'podium-auto', nr: 29, name: 'Podium po premierze auta', opis: 'Błyszczący podest z najazdami', x: -239, z: -109, angle: 70, parts: [
     tor([[-6.8, 0], [-3.2, 0.5], [3.2, 0.5], [6.8, 0]], -1.7, 1.7, 'polysk', { brzeg: true }), rzecz('brama', 0, 0, 0), model('skrzynia', 4.8, 3, 6), model('skrzynia', -4.8, 3, 94), rzecz('reflektor', -3.8, 2.8, 205), rzecz('reflektor', 3.8, 2.8, 155)] },
   { id: 'teatr', nr: 30, name: 'Scenografia przy Teatrze Studio', opis: 'Schody donikąd i półksiężyc jako quarter', x: 68, z: 126, angle: 160, parts: [
-    tor([[-5.6, 0], [-2.6, 0.68], [-0.2, 0.68]], -0.9, 0.9, 'podest', { brzeg: true }), ...rzad(3, (i) => klocek(-0.2 + i * 0.36, 0.16 + i * 0.36, -0.9, 0.9, 0.51 - i * 0.17, 'podest', { stopien: true })), rura([-1.1, 1.02, 1.1], [-0.2, 1.02, 1.1], { ukryty: false, nogi: 1, od: 0.68 }), rura([-0.2, 1.02, 1.1], [1.5, 1.02, 0.42], { nogi: 1, od: 0 }),
+    tor([[-5.6, 0], [-2.6, 0.68], [-0.2, 0.68]], -0.9, 0.9, 'podest', { brzeg: true }), ...rzad(3, (i) => klocek(-0.2 + i * 0.36, 0.16 + i * 0.36, -0.9, 0.9, 0.51 - i * 0.17, 'podest', { stopien: true })), rura([-1.5, 0.78, 1.04], [-0.2, 0.78, 1.04], { nogi: 2, od: 0.68 }), rura([-0.2, 0.78, 1.04], [1.35, 0.78, 0.42], { nogi: 1, od: 0.34 }),
     tor(cwiartka(5.4, 1.2, 1.9), -1.5, 1.5, 'ksiezyc', { tyl: true }), rzecz('ksiezyc', 7.75, 0, 0), rzecz('reflektor', 2.6, 2.7, 190), model('skrzynia', -4.6, 2.3, 5), rzecz('deski', 1.2, 2.6, 6)] },
   { id: 'neon', nr: 31, name: 'Neon przy Relaksie', opis: 'Zdjęte litery neonu na drewnianych belkach', x: 444, z: -41, angle: 160, parts: [
     klocek(-4.4, 4.4, -0.2, 0.2, 0.4, 'belka'), rzecz('neon', 0, 0.95, 0), tor([[-8.2, 0], [-6, 0.4]], -0.6, 0.6, 'deski'), klocek(-4.4, 4.4, 1.7, 2, 0.4, 'belka'), tasma([-5, 2.4], [0, 2.6], [5, 2.4]), ...pacholki([-5, 2.4], [5, 2.4])] },
@@ -93,6 +93,8 @@ export const SPOTY = [
     tor([[-6.2, 0], [-2.3, 0.94], [2.6, 0.94]], -0.6, 0.6, 'sklejka', { brzeg: true, lekki: true }), ...[-1.8, 0.1, 2].map((u) => model('beben', u, 0, u * 40, { bryla: false })), klocek(-2.2, 2.4, -0.42, 0.42, 0.88, null, { ukryty: true }), model('beben', -4.6, 2.2, 20), model('beben', -3.3, 2.5, 70), rzecz('kabel', 0.4, 2.2), zapora(3, 2.1, 0, 2), ...pacholki([4.6, 0.9], [4.6, -0.9])] },
   { id: 'lodowisko', nr: 34, name: 'Rozbierane lodowisko', opis: 'Podłoga lodowiska, stos band i zakręt jako banked', x: 158, z: -61, angle: 70, parts: [
     tor([[-7.4, 0], [-6, 0.24], [3, 0.24], [4.4, 0]], -2.4, 2.4, 'lod', { brzeg: true }), klocek(-4.2, 0.4, 3.3, 3.8, 0.5, 'bandy'), rzecz('banda', -5.4, -2.75, 0, { len: 5 }), rzecz('banda', 0, -2.75, 0, { len: 5 }), tor(cwiartka(7, 0.95, 2.2), -1.9, 1.9, 'bandy', { tyl: true }), rzecz('skrzynka', 1.8, 3.4, 10), rzecz('deski', -6, 3.4, 4)] },
+  { id: 'kafelki', nr: 21, name: 'Naprawa kafelków w przejściu', opis: 'Granitowa płyta na paczkach kafelków, pod Rotundą', x: 431.9, z: 186.6, angle: 260, y: -4, dol: true, parts: [
+    klocek(-1.6, 1.6, -0.45, 0.05, 0.36, 'granit'), model('plyty', 0.9, 0.78, 90, { k: 0.8 }), rzecz('karton', -0.4, 0.75, 12), rzecz('karton', -1.05, 0.8, -6), rzecz('wiadro', -1.6, 0.8), rzecz('kafelki', -0.4, 1.35, 0), ...pacholki([-2.3, 0.75], [2.1, 0.6])] },
   { id: 'galeria', nr: 36, name: 'Przejście wokół Kongresowej', opis: 'Najazd, niska rurka i kamienny murek na tarasie', x: -109.4, z: 29, angle: 92, y: 1.4, rozbieg: 1.5, parts: [
     tor([[-7.8, 0], [-6.2, 0.34]], -0.6, 0.6, 'sklejka'), rura([-2.6, -0.35, 0.4], [1.8, -0.35, 0.4], { nogi: 3 }), klocek(4.6, 7.4, 0.35, 0.8, 0.42, 'granit')] },
   { id: 'galeria-2', nr: 36, name: 'Łuk przy Kongresowej', opis: 'Niski podest na łuku tarasu', x: -102.6, z: 58, angle: 48, y: 1.4, rozbieg: 1.5, parts: [
@@ -106,7 +108,7 @@ const BRYLY = {
   wozek: [[-0.6, 0.6, -0.29, 0.29, 0.27]], paleciak: [[0.35, 0.78, -0.25, 0.25, 1.2]], lezak: [[-0.5, 0.5, -0.33, 0.33, 0.6]], stojak: [[-1.06, 1.06, -0.05, 0.05, 0.75]], rusztowanie: [], slup: [[-0.78, 0.78, -0.77, 0.77, 3.6]], materac: [[-0.9, 0.9, -0.6, 0.6, 0.36]], liny: [[-1.5, 1.5, -0.1, 0.1, 0.95]], bariera: [[-2.17, 2.17, -0.18, 0.18, 1.05]], beben: [[-0.42, 0.42, -0.42, 0.42, 0.89]], przyczepa: [[-2.8, 2.8, -1.25, 1.25, 0.53]], tory: [[-3.6, 3.6, -1.2, 1.2, 0.27]],
 };
 // Bryły drobiazgów: [pół długości, pół szerokości, wysokość]; czego tu nie ma, to się omija bez kolizji (pachołek ustępuje).
-const DROBNE = { karton: [0.3, 0.25, 0.4], skrzynka: [0.3, 0.2, 0.28], walizka: [0.36, 0.17, 0.25], torba: [0.3, 0.18, 0.3], sofa: [1, 0.45, 0.8], opona: [0.33, 0.33, 0.2], pniak: [0.3, 0.3, 0.42], polana: [0.6, 0.2, 0.2], plansza: [0.95, 0.12, 2.1], ekran: [2.6, 0.2, 3.6], scianka: [2, 0.15, 2.4], cokol: [0.3, 0.3, 1.1], krzesla: [0.28, 0.28, 1.1], terminal: [0.25, 0.18, 1.7], fotel: [0.3, 0.3, 0.9], monitor: [0.28, 0.12, 0.45], kamera: [0.4, 0.4, 1.4], reflektor: [0.25, 0.25, 2], u21: [0.1, 0.08, 1], zapora: null, banda: null, piach: null };
+const DROBNE = { karton: [0.3, 0.25, 0.4], wiadro: [0.17, 0.17, 0.33], skrzynka: [0.3, 0.2, 0.28], walizka: [0.36, 0.17, 0.25], torba: [0.3, 0.18, 0.3], sofa: [1, 0.45, 0.8], opona: [0.33, 0.33, 0.2], pniak: [0.3, 0.3, 0.42], polana: [0.6, 0.2, 0.2], plansza: [0.95, 0.12, 2.1], ekran: [2.6, 0.2, 3.6], scianka: [2, 0.15, 2.4], cokol: [0.3, 0.3, 1.1], krzesla: [0.28, 0.28, 1.1], terminal: [0.25, 0.18, 1.7], fotel: [0.3, 0.3, 0.9], monitor: [0.28, 0.12, 0.45], kamera: [0.4, 0.4, 1.4], reflektor: [0.25, 0.25, 2], u21: [0.1, 0.08, 1], zapora: null, banda: null, piach: null };
 
 const RAD = Math.PI / 180;
 export const osie = (s) => { const c = Math.cos(s.angle * RAD), n = Math.sin(s.angle * RAD); return { w: (u, v) => [s.x + u * c - v * n, s.z + u * n + v * c], l: (x, z) => [(x - s.x) * c + (z - s.z) * n, (z - s.z) * c - (x - s.x) * n] }; };
@@ -137,9 +139,10 @@ export function obrysy(s) {
 export function zakres(s) { const o = [1e9, -1e9, 1e9, -1e9], add = (u, v) => { o[0] = Math.min(o[0], u); o[1] = Math.max(o[1], u); o[2] = Math.min(o[2], v); o[3] = Math.max(o[3], v); }; for (const { q } of obrysy(s)) for (const [u, v] of q) add(u, v); for (const p of s.parts) if (p.t === 'plyta') { add(p.u0, p.v0); add(p.u1, p.v1); } return o; }
 
 export const wMiescie = (s, B) => s.x > B.minX && s.x < B.maxX && s.z > B.minZ && s.z < B.maxZ;
-export function spotySolids(B) {
+// `dol` w spocie: stoi w przejściu podziemnym, więc jego bryły dokłada plan podziemi (underground/plan.js), a siatki należą do poziomu „below”.
+export function spotySolids(B, dol = false) {
   const out = [];
-  for (const s of SPOTY) if (wMiescie(s, B)) {
+  for (const s of SPOTY) if (!!s.dol === dol && (dol || wMiescie(s, B))) {
     const { w, l } = osie(s), Y = s.y ?? 0;
     for (const o of obrysy(s)) {
       const rings = [o.q.map(([u, v]) => w(u, v))], y0 = Y + (o.y0 ?? 0), y1 = Y + o.h;
@@ -166,7 +169,7 @@ export const start = (s) => { const [u0] = zakres(s), { w } = osie(s), [u, v] = 
 
 // Płyty na trawie niosą deskę, a meble i drobiazgi z ulicy ustępują miejsca spotowi i rozbiegowi.
 export function clearSpoty(city) {
-  for (const s of SPOTY) if (wMiescie(s, city.bounds)) {
+  for (const s of SPOTY) if (!s.dol && wMiescie(s, city.bounds)) {
     const { w, l } = osie(s), [u0, u1, v0, v1] = zakres(s), T = city.tileSize;
     for (const p of s.parts) if (p.t === 'plyta') { const [x, z] = w((p.u0 + p.u1) / 2, (p.v0 + p.v1) / 2); (city.deski ??= []).push({ x, z, a: s.angle * RAD, len: p.u1 - p.u0, w: p.v1 - p.v0 }); }
       else if (p.t === 'tor' && s.trawa && !p.rusztowanie) { const a = p.p[0][0], b = p.p.at(-1)[0], [x, z] = w((a + b) / 2, (p.v0 + p.v1) / 2); (city.deski ??= []).push({ x, z, a: s.angle * RAD, len: b - a, w: p.v1 - p.v0 }); }

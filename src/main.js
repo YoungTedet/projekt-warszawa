@@ -149,7 +149,7 @@ const gdzie = () => (skate.active ? { x: skate.skater.x, y: skate.skater.y, z: s
 // Start na końcu miejscówki, przodem do przeszkód.
 function goSkate([x, z, a, y = 0] = (TORY.find((t) => t.id === 'zagroda') ?? TORY[0]).skate) {
   if (skate.active) skate.leave(); skate.forget(); // przeskok w inne miejsce: na końcu glide = null, bez przejazdu kamery
-  mover.teleport(x, z, undefined, y); controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
+  mover.teleport(x, z, undefined, y); mover.flying = false; controls.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); toggleBoard(); glide = null;
 }
 function goTo(x, z, yawDeg = 0, pitchDeg = 0, y = 0) {
   controls.yaw = THREE.MathUtils.degToRad(-yawDeg); controls.pitch = THREE.MathUtils.degToRad(pitchDeg);

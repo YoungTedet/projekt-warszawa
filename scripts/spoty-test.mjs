@@ -12,7 +12,7 @@ import { SPOTY, osie, obrysy, zakres, spotySolids, spotyRails, start, profil } f
 const only = process.argv.slice(2), S = SPOTY.filter((s) => !only.length || only.includes(s.id)), city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), W = CollisionWorld.fromCity(city), G = Ground.of(city), EDGES = cityEdges(city, W), P = new Places(city), DT = 1 / 60;
 let zle = 0; const ok = (n, good, info = '') => { if (!good || process.env.WSZYSTKO) console.log(`${good ? 'OK  ' : 'BŁĄD'} ${n}${info ? `: ${info}` : ''}`); if (!good) zle++; return good; };
 // To samo miasto bez spotów pokazuje, co stało tam wcześniej.
-const obce = new CollisionWorld(city.bounds); for (const s of W.solids) if (s.id !== 'spot') obce.add(s);
+const obce = new CollisionWorld(city.bounds); for (const s of W.solids) if (s.id !== 'spot') obce.add(s); obce.under = W.under;
 const drzewa = Object.values(city.tiles).flatMap((t) => { const o = []; for (let i = 0; i < t.trees.length; i += 2) o.push([t.trees[i] / 100, t.trees[i + 1] / 100]); return o; }), lampy = Object.values(city.tiles).flatMap((t) => ['lamps', 'parkLamps'].flatMap((n) => { const o = []; for (let i = 0; i < (t[n]?.length ?? 0); i += 3) o.push([t[n][i] / 100, t[n][i + 1] / 100]); return o; }));
 let torow = 0, przejechane = 0, krawedzi = 0, wskoki = 0;
 const jedz = (x, z, y, dir, v, n, f) => { const ev = [], s = new Skater(W, EDGES, (t, d) => ev.push({ t, ...d })); s.help = LEVELS.normalny; s.place(x, z, dir, y); s.v = v; for (let i = 0; i < n; i++) { s.update({ fwd: 1, back: 0, side: 0, crouch: 0 }, DT); if (f(s, ev, i) === false) break; } return { s, ev }; };

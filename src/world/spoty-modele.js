@@ -37,10 +37,10 @@ export class SpotyModele {
   update(dt, x, y, z, detail = 1) {
     if ((this.next -= dt) > 0) return; this.next = 0.4; let nowe = false;
     for (const q of this.spoty) {
-      const d = Math.hypot(q.s.x - x, q.s.z - z, Math.max(0, y - 3)), pop = q.lv >= 0 ? 6 : 0, lv = d > DALEKO * detail + pop ? -1 : d < BLISKO * detail + (q.lv === 0 ? 3 : 0) ? 0 : d < SREDNIO * detail + (q.lv === 1 ? 6 : 0) ? 1 : 2; if (lv < 0) { if (q.m && q.lv >= 0) { q.m.visible = false; q.lv = -1; nowe = true; } continue; }
+      const d = Math.hypot(q.s.x - x, q.s.z - z, q.s.dol ? (y < -1 ? 0 : 999) : Math.max(0, y - 3)), pop = q.lv >= 0 ? 6 : 0, lv = d > DALEKO * detail + pop ? -1 : d < BLISKO * detail + (q.lv === 0 ? 3 : 0) ? 0 : d < SREDNIO * detail + (q.lv === 1 ? 6 : 0) ? 1 : 2; if (lv < 0) { if (q.m && q.lv >= 0) { q.m.visible = false; q.lv = -1; nowe = true; } continue; }
       if (!head) { this.stan ??= wczytaj(this.renderer).catch((e) => console.warn('modele spotów', e)); return; } if (lv === q.lv || nowe) continue; // jeden spot na raz, żeby składanie nie zatrzymało klatki
       const g = (q.g[lv] ??= zloz(head, q.s, lv)); if (!g) continue;
-      if (!q.m) { q.m = new THREE.Mesh(g, mat); q.m.name = `modele spotu ${q.s.id}`; q.m.castShadow = q.m.receiveShadow = true; q.m.matrixAutoUpdate = false; this.scene.add(q.m); } q.m.geometry = g; q.m.visible = true; q.lv = lv; nowe = true;
+      if (!q.m) { q.m = new THREE.Mesh(g, mat); q.m.name = `modele spotu ${q.s.id}`; q.m.castShadow = q.m.receiveShadow = true; q.m.matrixAutoUpdate = false; if (q.s.dol) q.m.userData.place = 'below'; this.scene.add(q.m); } q.m.geometry = g; q.m.visible = true; q.lv = lv; nowe = true;
     }
     if (nowe) this.onChange();
   }

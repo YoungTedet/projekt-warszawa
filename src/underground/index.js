@@ -7,6 +7,7 @@
 //   underground.name(x, y, z)                   napis na tabliczce albo null
 // Trzy stany (world.setLevel): 'up' z dala od zejść, 'down' w głębi korytarzy, 'both' przy zejściach. Z korytarza miasto widać dopiero kilka metrów od
 // stóp schodów (dalej strop zasłania wszystko nad górnym stopniem), dlatego 'both' włącza się blisko portali, a nie wtedy, gdy je tylko widać.
+import { spotyPodZiemia } from '../landmarks/decor/spoty.js';
 import * as THREE from 'three';
 import { underground as plan, hasUnderground } from './plan.js';
 import { bakeSteps } from './light.js';
@@ -42,7 +43,7 @@ export class Underground {
     if (!this.on || this.built) return; this.built = true; let t = performance.now(); const breath = async () => { if (rest && performance.now() - t > 6) { await rest(); t = performance.now(); } };
     for (const _ of bakeSteps()) if (rest && performance.now() - t > 6) await breath(); await breath();
     const rail = buildRailings(); for (const o of [rail, buildMask()]) { o.matrixAutoUpdate = false; this.scene.add(o); } this.world.lods.push(rail); await breath();
-    const group = new THREE.Group(); group.add(...buildPassage()); this.add({ group }); await breath();
+    const group = new THREE.Group(); group.add(...buildPassage(), ...spotyPodZiemia()); this.add({ group }); await breath();
     const st = createStation(this.scene); st.near = (me) => me.x > -40 && me.z > -230; this.add((this.station = st)); await breath();
     this.swieto = this.add(createSwieto(this.scene)); await breath(); this.przechodnie = this.add(createPrzechodnie(this.scene)); await breath();
     const d = this.add(createDworzec(this.scene)); d.board.updateMatrixWorld(true); this.scene.add(d.board); this.world.lods.push(d.board);
