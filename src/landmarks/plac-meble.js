@@ -50,7 +50,7 @@ export function furnishPlac(city) {
   for (const [x, z, a] of PILLARS) { const p = spot(x, z, 0.8); if (!p) continue; MEBLE.pillars.push([...p, a]); taken.push([...p, 0.8]); box('słup', ...p, 3.1, 0.32); }
   for (const [x, z] of TAPS) { const p = spot(x, z, 0.6); if (!p) continue; MEBLE.taps.push(p); taken.push([...p, 0.6]); box('poidełko', ...p, 1, 0.24); }
   { // żółte siedziska pod południową ścianą muzeum i plenerowa wystawa na górnym placu
-    const a = (MSN.angle * Math.PI) / 180, c = Math.cos(a), q = Math.sin(a); for (const v of [15, 11.2, 5.4, 1.6, -5]) { const u = MSN.h + 4.2, p = [MSN.x + u * c - v * q, MSN.z + u * q + v * c]; if (!free(...p, 0.9) || onLawn(...p)) continue; MEBLE.cubes.push([...p, MSN.angle]); taken.push([...p, 1]); box('siedzisko', ...p, 0.44, 0.45); }
+    const a = (MSN.angle * Math.PI) / 180, c = Math.cos(a), q = Math.sin(a); for (const v of [15, 11.2, 5.4, 1.6, -5]) { const u = MSN.h + 4.2, p = [MSN.x + u * c - v * q, MSN.z + u * q + v * c]; if (!free(...p, 0.9) || onLawn(...p)) continue; MEBLE.cubes.push([...p, MSN.angle]); taken.push([...p, 1]); slab('siedzisko', 0.44, [[-0.42, -0.95], [0.42, -0.95], [0.42, 0.95], [-0.42, 0.95]].map(([k, l]) => [p[0] + k * c - l * q, p[1] + k * q + l * c])); }
     for (let i = 0; i < 12; i++) { const p = spot(...onPlac(19 + (i % 4) * 3.4 + (i > 3 && i < 8 ? 1.4 : 0), 71 + Math.floor(i / 4) * 4.8 + (i % 3) * 0.5), 0.9); if (!p) continue; MEBLE.frames.push([...p, 70 + ((i * 29) % 41) - 20]); taken.push([...p, 1]); box('wystawa', ...p, 2.1, 0.2); }
   }
   DECK.forEach(([x, z], i) => { const p = spot(x, z, 0.7); if (!p) return; MEBLE.deck.push([...p, 1.9 + ((i * 37) % 11) * 0.12, i % 3]); taken.push([...p, 0.7]); box('leżak', ...p, 0.8, 0.35); });

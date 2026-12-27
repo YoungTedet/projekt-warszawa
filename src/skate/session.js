@@ -62,8 +62,8 @@ export class SkateSession {
   }
   // Zwraca miejsce dla pieszego (ten sam poziom, poza stopniami i ścianą) i kierunek kamery. Deska zostaje w świecie.
   leave() {
-    const s = this.skater, hand = canCarry(s); if (hand) this.rider.handOver(this.carry, s); s.stepOff(); this.active = false; this.zOczu = false; this.rider.zOczu(false); s.paused = false; this.controls.steal = false; this.parked = hand ? null : s.loose; if (hand) s.loose.rest = true; this.tip = { t: 0 }; this.L = null; if (!hand) this.rider.park(this.parked, null, 1); this.ui.toggle(false, !hand && this.parked.fell); this.sound.skate(null);
-    return { x: s.x, y: s.y, z: s.z, yaw: this.controls.yaw, pitch: this.controls.pitch, hand };
+    const s = this.skater, hand = canCarry(s), pitch = this.zOczu ? Math.max(this.controls.pitch, -0.12) : this.controls.pitch; /* z oczu patrzył na deskę, a pieszo ma patrzeć przed siebie */ if (hand) this.rider.handOver(this.carry, s); s.stepOff(); this.active = false; this.zOczu = false; this.rider.zOczu(false); s.paused = false; this.controls.steal = false; this.parked = hand ? null : s.loose; if (hand) s.loose.rest = true; this.tip = { t: 0 }; this.L = null; if (!hand) this.rider.park(this.parked, null, 1); this.ui.toggle(false, !hand && this.parked.fell); this.sound.skate(null);
+    return { x: s.x, y: s.y, z: s.z, yaw: this.controls.yaw, pitch, hand };
   }
   // Teleport w inne miejsce: deska nie zostaje w poprzednim.
   forget() { if (this.active) return; this.carry.stop(); this.parked = null; this.mark = null; this.rider.root.visible = false; this.ui.foot(null); }
@@ -176,6 +176,6 @@ export class SkateSession {
   widokZOczu(camera, dt) {
     const s = this.skater, C = this.controls; if (this.was) this.oczy.mysza(C.yaw - this.was[0], C.pitch - this.was[1]);
     const c = this.oczy.update(s, dt, this.rider.oczy(this.glowa ??= [])), tr = calmMotion ? 0 : s.drga * 0.0035, r = () => (Math.random() - 0.5) * 2 * tr; C.yaw = c.yaw; C.pitch = c.pitch; this.was = [c.yaw, c.pitch];
-    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.03) + r(), c.z); camera.rotation.set(c.pitch + r(), c.yaw + r() * 0.5, calmMotion ? 0 : c.roll); const fov = c.fov + this.wide; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.03) + r(), c.z); camera.rotation.set(c.pitch + r(), c.yaw + c.zerk + r() * 0.5, calmMotion ? 0 : c.roll); const fov = Math.min(118, c.fov + this.wide); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 }

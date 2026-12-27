@@ -34,7 +34,7 @@ export const STACJE = [
     { a: 'Bonus RPK', t: 'Niebezpieczna jazda ft. HDS, Rogal DDL', y: 'sQPFMnrAGr8', s: 217 },
     { a: 'Bonus RPK', t: 'Sportowa Warszawa', y: 'p3ELX-nPeVo', s: 539 },
     { a: 'Otsochodzi', t: 'Tarcho Terror', y: '0OSboESQrak', s: 88, z: 'oldonce-32' },
-    { a: 'Chada x RX', t: 'Szukajcie, aż znajdziecie', y: 'cfTi8JvGbJw', s: 234 },
+    { a: 'Chada x RX', t: 'Szukajcie, aż znajdziecie', y: 'cfTi8JvGbJw', s: 234, z: 'oldonce-48' },
   ] },
   { id: 'classic', nazwa: 'Radio Classic', folder: /classic|klasyk/i, wiesci: ['classic-22', 'classic-23', 'classic-24', 'classic-25', 'classic-26', 'classic-43', 'classic-44', 'classic-45', 'classic-46', 'classic-47'], piosenki: [
     { a: 'Czesław Niemen', t: 'Sen o Warszawie', y: 'VpWozTHCFPg', s: 158, z: 'classic-14' },
