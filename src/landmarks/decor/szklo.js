@@ -1,7 +1,8 @@
 // Przezroczyste szkło daszków, wiatrołapów i wejść do metra: jeden materiał, trójkąty i czworokąty zbierane w jedną siatkę.
 import * as THREE from 'three';
+import { szyba } from '../../world/tworzywo.js';
 
-const clear = new THREE.MeshLambertMaterial({ color: 0xb9d2cd, transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide });
+const clear = szyba({ color: 0xb9d2cd, opacity: 0.22 });
 export class Glass {
   constructor() { this.p = []; }
   // Punkty [x, y, z] w świecie, wielokąt wypukły.
