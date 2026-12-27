@@ -49,14 +49,14 @@ export function placSolids() {
 }
 export const PLYTY = [[LAWA_GLAZ, LAWA_GLAZ.plyty], ...MUREK.plyty.map((p) => [MUREK, p])]; // kamienne płyty ułożone na trawie
 // Miejsca na przedmiot, rozbieg i zeskok: [osie, u0, u1, v0, v1].
-export const STREFY = [[MUREK, MUREK.u0 - 5, MUREK.u1 + 4, -0.8, 2.3], [LAWA_GLAZ, -6, 6, -2.1, 1.6], [GRANIT, GRANIT.u0 - 4, GRANIT.u1 + 4, -1.6, 1.1], [LAWA, -7.5, 7.5, -2.6, 2.6], [{ l: (x, z) => [x - KRAG.drzewo[0], z - KRAG.drzewo[1]] }, -2, 2, -2, 2]];
+export const STREFY = [[MUREK, MUREK.u0 - 6.2, MUREK.u1 + 6.2, -2.3, 2.3], [LAWA_GLAZ, -6, 6, -2.1, 1.6], [GRANIT, GRANIT.u0 - 6.2, GRANIT.u1 + 6.2, -1.9, 1.9], [LAWA, -8.7, 8.7, -2.6, 2.6], [{ l: (x, z) => [x - KRAG.drzewo[0], z - KRAG.drzewo[1]] }, -2, 2, -2, 2]];
 const wolne = (x, z, m = 0) => STREFY.some(([o, a, b, c, d]) => { const [u, v] = o.l(x, z); return u > a - m && u < b + m && v > c - m && v < d + m; });
 
 // Po furnishPlac() i przed settle(): meble ustępują miejsca, dochodzą bryły, płyty na trawie, ławki i kosze.
 export function furnishPalacPlac(city) {
   if (!naPlacu(city.bounds)) return; const T = city.tileSize, solids = (city.solids ??= []);
   for (const t of Object.values(city.tiles)) if (t.props?.length) { const o = []; for (let i = 0; i < t.props.length; i += 5) if (!wolne(t.props[i + 1] / 100, t.props[i + 2] / 100, 0.3)) o.push(...t.props.slice(i, i + 5)); if (o.length < t.props.length) t.props = o; }
-  for (const t of Object.values(city.tiles)) for (let i = 0; i < (t.parkLamps?.length ?? 0); i += 3) { const [u, v] = MUREK.l(t.parkLamps[i] / 100, t.parkLamps[i + 1] / 100); if (u > MUREK.u0 - 5 && u < MUREK.u1 + 4 && v > -1.3 && v < 2.3) { const [x, z] = MUREK.w(u, -1.3); t.parkLamps[i] = Math.round(x * 100); t.parkLamps[i + 1] = Math.round(z * 100); } } // latarnia za murek, na trawnik
+  for (const t of Object.values(city.tiles)) for (let i = 0; i < (t.parkLamps?.length ?? 0); i += 3) { const [u, v] = MUREK.l(t.parkLamps[i] / 100, t.parkLamps[i + 1] / 100); if (u > MUREK.u0 - 6.2 && u < MUREK.u1 + 6.2 && v > -1.3 && v < 2.3) { const [x, z] = MUREK.w(u, -1.3); t.parkLamps[i] = Math.round(x * 100); t.parkLamps[i + 1] = Math.round(z * 100); } } // latarnia za murek, na trawnik
   for (const k of ['chairs', 'deck']) { const l = MEBLE[k].filter(([x, z]) => !wolne(x, z, 0.4)); MEBLE[k].splice(0, MEBLE[k].length, ...l); }
   { const r = []; for (const pts of MEBLE.ropes) { let run = []; for (const p of [...pts, null]) { const q = run.at(-1); if (p && !wolne(...p, 0.2) && !(q && wolne((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.2))) run.push(p); else { if (run.length > 1) r.push(run); run = p && !wolne(...p, 0.2) ? [p] : []; } } } MEBLE.ropes.splice(0, MEBLE.ropes.length, ...r); }
   city.solids = solids.filter((s) => { if (s.id !== 'fotel' && s.id !== 'leżak') return true; const r = s.rings[0]; return !wolne((r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2, 0.4); }); city.solids.push(...placSolids());
