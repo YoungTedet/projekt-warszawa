@@ -36,6 +36,7 @@ import { furnishPalacPlac } from './palac-plac.js';
 import { furnishSpotyPalacu } from './palac-spoty.js';
 import { furnishFilmy } from './filmy.js';
 import { ogrodZlota } from './zlota.js';
+import { furnishZnaki, ustawKamery } from './znaki.js';
 import { KWARTAL } from './kwartal.js';
 import { furnishYards } from '../data/podworka.js';
 import { zielna, vaultSolids } from './zielna.js';
@@ -83,6 +84,7 @@ export function applyLandmarks(city) {
   if (byGroup.has(palacKultury.osm[0])) furnishSpotyPalacu(city);
   if (byGroup.has(palacKultury.osm[0])) furnishFilmy(city);
   if (byGroup.has(palacKultury.osm[0])) ogrodZlota(city); // ulica bez samochodów: przed siecią pieszych, krawężnikami deski i settle()
+  if (byGroup.has(palacKultury.osm[0])) furnishZnaki(city); // ławka, drogowskazy i tablice ze spacerów
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.
   for (const t of Object.values(city.tiles)) { // przed wejściami wieżowców nie ma lokali ani ogródków
@@ -95,6 +97,7 @@ export function applyLandmarks(city) {
   freeWalls(city); // płotki nie przecinają murków do ślizgu
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
   taxiRank(city);
+  if (byGroup.has(palacKultury.osm[0])) ustawKamery(city); // na latarniach, które settle() już przesunęło
   edgeLawns(city); // na końcu, bo landmarki usuwają trawniki i alejki
   plantCity(city); // rośliny omijają meble, więc dopiero po settle()
   const places = new Places(city); city.kaluze = rozlej(city, ground, (x, z) => places.at(x, z)); // na samym końcu: woda omija wszystko, co stoi

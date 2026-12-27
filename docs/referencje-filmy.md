@@ -24,7 +24,7 @@ Ważność: 3 = widać od razu, 2 = widać z bliska, 1 = drobiazg. Współrzędn
 | 9:25–9:45 | x ok. 380…400 | Trawnik z grupą dużych, jasnych głazów (0,6–1 m) i niską mgłą wodną; dojście z płaskich kamieni ułożonych w trawie | brak | 3 |
 | 8:45, 9:05, 10:05 | przy rabatach | Siedziska z jasnego betonu o łagodnych, organicznych kształtach, część z drewnianym oparciem | proste murki | 2 |
 | 8:45, 12:05, 12:35 | krawędzie rabat | Niski płotek: drewniane lub stalowe paliki co 2–3 m i luźno zwisająca lina (ok. 0,4 m) | brak | 2 |
-| 10:35 | x ok. 440, przy narożnej kamienicy | Rabata naturalistyczna: lawenda, trawy, białe drobne kwiaty; stojak z zieloną tablicą informacyjną | ? | 2 |
+| 10:35 | x ok. 440, przy narożnej kamienicy | Rabata naturalistyczna: lawenda, trawy, białe drobne kwiaty; stojak z zieloną tablicą informacyjną | rabata i tablica są (`zlota.js`, `znaki.js`) | 2 |
 | 11:05 | koniec przy Zgodzie | Prostokątna rabata w opasce z polnych kamieni, białe prostopadłościenne siedziska w szeregu, flagi przy kamiennym budynku z ciemnymi, kratowanymi drzwiami | ? | 2 |
 | 9:05 | nawierzchnia | Lampy: smukły szary słup z małym kloszem w kształcie stożka | czarne latarnie | 1 |
 | 12:35 | środek ciągu | Okrągły betonowy kosz lub słupek z biało-czerwoną taśmą, ozdobny żeliwny właz | ? | 1 |
@@ -59,7 +59,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 7:26–7:45 | x 262…290, z −170…−100, podcień Domów Centrum | Spód daszku jasny i gładki, z kwadratowymi kratkami nawiewów i rzędem małych punktów światła; nad chodnikiem wiszące kasetony reklamowe | daszek z ciemnych listew | 2 |
 | 7:26 | witryny | Szkło na całą wysokość, między nim szerokie słupy ze szczotkowanej stali | ciemne ramy | 2 |
 | 7:45, 8:05, 13:36 | chodnik | Kwadratowe i prostokątne płyty w dwóch odcieniach szarości, ciemne pasy biegnące w poprzek i po skosie | jeden odcień | 2 |
-| 8:05 | x ok. 285, z −110, narożnik | Gruby, czarny, ozdobny słup trakcyjny z cokołem; na nim granatowe tabliczki z kierunkami i flaga | ? | 2 |
+| 8:05 | x ok. 285, z −110, narożnik | Gruby, czarny, ozdobny słup trakcyjny z cokołem; na nim granatowe tabliczki z kierunkami i flaga | drogowskaz jest na osobnym słupku (`znaki.js`), słup i flaga: ? | 2 |
 | 8:05 | przejście | Rząd czarnych słupków w poprzek chodnika, czerwona droga rowerowa z białymi strzałkami | słupki są, czerwonego asfaltu nie widać | 2 |
 | 13:36 | elewacja Domów Centrum | Zielonkawe szklane pola w ramach i bardzo duże pionowe reklamy na narożniku | ? | 2 |
 
@@ -139,7 +139,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 |---|---|---|---|---|
 | 6:52, 7:30 | cały chodnik południowy | Od ściany: pas ciemnej kostki, szeroki pas dużych, jasnych płyt, wąski pas drobnej kostki, asfaltowa droga rowerowa, trawnik lub krzewy | ? | 3 |
 | 8:01 | przy biurowcu | Filary z beżowego, nakrapianego granitu na cokołach z czarnego, lustrzanego kamienia (do ok. 1,2 m); naprzeciw długi, niski murek do siedzenia, za nim krzewy | ? | 2 |
-| 8:34 | duże skrzyżowanie | Szare słupy sygnalizacji z wieloma znakami naraz, kamera na słupie, żółte pachołki na wysepkach | ? | 2 |
+| 8:34 | duże skrzyżowanie | Szare słupy sygnalizacji z wieloma znakami naraz, kamera na słupie, żółte pachołki na wysepkach | kamery na 29 latarniach są (`znaki.js`), reszta: ? | 2 |
 | 9:05 | wejście do parku od Emilii Plater | Za zebrą wielkie drzewa (także bordowe), okrągły słup ogłoszeniowy, stacja rowerów miejskich z ciemnym słupkiem i rzędem rowerów | ? | 2 |
 | 9:39 | park | Niski, jasny betonowy murek z chwastami w szczelinie, za nim duży, swobodny krzew; korony częściowo rude | murki są, rude korony: mało | 2 |
 | 10:09 | plac przed Pałacem, od Świętokrzyskiej | Nawierzchnia w kratę: ciemne kwadraty z kostki i jasne pasy płyt; proste szare latarnie z małym kloszem; część drzew ruda | ? | 2 |
@@ -155,8 +155,8 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 15:32 | rabata przy przejściu, na wysokości Domów Centrum | Na pierwszym planie trawa z różowobrązowymi wiechami (ok. 1,5 m), dalej niskie srebrne kępy (lawenda lub santolina), kuliste kępy zielone, wszystko w ciemnej ściółce | jest | 3 |
 | 12:23 | pas przy jezdni | Niskie, rzadkie byliny z pojedynczymi wysokimi, suchymi kłosami; młode, smukłe drzewa co kilka metrów | ? | 2 |
 | 13:33 | przed muzeum | Po stronie jezdni niski, nierówno przycięty żywopłot (ok. 0,6 m), po drugiej luźne, wysokie krzewy i nieskoszona trawa wchodząca na płyty | ? | 2 |
-| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | rower jest (`rowerowe.js`), głazy i trawy są (`landmarks/filmy.js`), znak: ? | 3 |
-| 11:47 | wejście do metra po zachodniej stronie | Tył wejścia: dwa szklane trójkąty przy ziemi; przed nim rząd zielonych hulajnóg i niebieski drogowskaz z kilkoma tabliczkami; obok czarne ogrodzenie z graffiti | wejście jest, reszta: ? | 2 |
+| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | rower jest (`rowerowe.js`), głazy i trawy są (`landmarks/filmy.js`), znaki są (`znaki.js`) | 3 |
+| 11:47 | wejście do metra po zachodniej stronie | Tył wejścia: dwa szklane trójkąty przy ziemi; przed nim rząd zielonych hulajnóg i niebieski drogowskaz z kilkoma tabliczkami; obok czarne ogrodzenie z graffiti | wejście i drogowskaz są, reszta: ? | 2 |
 | 14:02 | muzeum, narożnik | Dwa wolnostojące stalowe stojaki (ok. 2,5 m) z nazwą muzeum, latarnia z łukowato wygiętym ramieniem, pas rowerów, żebrowana ścieżka prowadząca idzie środkiem chodnika, czarny słup ogłoszeniowy | ścieżka jest po wschodniej stronie, tu: ? | 2 |
 | 14:32 | przejście | Biała szafka z bazgrołami w żywopłocie, okrągły betonowy kosz | ? | 1 |
 | 16:02 | plac przy skrzyżowaniu ze Złotą | Bardzo szeroki plac z jasnych płyt; czarne słupki z żółtą kulą co ok. 2 m wzdłuż zebry | ? | 2 |
@@ -169,7 +169,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 |---|---|---|---|---|
 | 16:32 | wylot Złotej, x ok. 310 | Szeroka tafla jasnych płyt przechodzi bez krawężnika w lustro wody; po bokach rabaty, przy lewej ścianie ogródek; wylot zamyka rząd słupków z żółtą kulą | asfalt | 3 |
 | 17:12 | chodnik pod okapem Domów Centrum | Pod białym, gładkim okapem wiszą prostopadle czarne kasetony sklepów; czerwony portal wejścia wystaje do krawędzi okapu | ? | 2 |
-| 17:12 | przed okapem | Długa, falująca ławka: szary betonowy cokół i drewniane siedzisko z desek, wijąca się między gęstymi, kulistymi drzewami | ? | 3 |
+| 17:12 | przed okapem | Długa, falująca ławka: szary betonowy cokół i drewniane siedzisko z desek, wijąca się między gęstymi, kulistymi drzewami | jest (`FALA` w `znaki.js`), kształt oszacowany z kadru | 3 |
 | 17:43 | pasaż przy Domach Centrum, widok na Rotundę | Czerwone parasole z ciemnym, drewnianym płotkiem ogródka po jednej stronie; po drugiej sklep z zielonymi skrzynkami przed wejściem, beżowe parasole i zaparkowana hulajnoga; jasne, duże płyty | ? | 2 |
 
 ## Świętokrzyska, zachodnia strona Marszałkowskiej i plac Centralny (film 1)
@@ -181,9 +181,9 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 9:58 | Świętokrzyska, droga rowerowa między drzewami | Asfalt z białym rowerem; po jednej stronie pas nieskoszonej, przewieszającej się trawy (0,5–0,8 m), po drugiej niski żywopłot i parking; korony spotykają się nad drogą i dają plamisty cień | ? | 2 |
 | 10:37 | skrzyżowanie Świętokrzyskiej, ok. (160, −370) | Rabaty przy jezdni: rzadkie, wysokie, szarozielone byliny z fioletowymi kłosami w brązowej ściółce, krawężnik z jasnego betonu; na jezdni wyspa z białych skośnych linii | ? | 2 |
 | 11:04 | wejście w drogę rowerową na południe, ok. (175, −330) | Wolnostojący prostopadłościan z szarych płyt (ok. 6–7 m wys.) przy drodze rowerowej; zakręt asfaltu z jasnym krawężnikiem obok sygnalizatora | bryła z OSM możliwa, wygląd: ? | 1 |
-| 11:18 | droga rowerowa, ok. (195, −290) | Od jezdni pas niskich bylin ok. 2 m, od parku równy, niski żywopłot 0,5 m na całej szerokości pasa z młodymi drzewami; okrągły niebieski znak roweru | ? | 2 |
+| 11:18 | droga rowerowa, ok. (195, −290) | Od jezdni pas niskich bylin ok. 2 m, od parku równy, niski żywopłot 0,5 m na całej szerokości pasa z młodymi drzewami; okrągły niebieski znak roweru | znak jest (`znaki.js`), żywopłot: ? | 2 |
 | 11:50 | muzeum, północny narożnik, ok. (255, −125) | Czarny okrągły słup ogłoszeniowy z szerokim jasnym daszkiem, motocykl na płytach; rabata z trawą i krzewami pod lipami | ? | 2 |
-| 12:22 | plac przy przejściu, ok. (290, 0) | Szeroki pas guzkowych płytek w kolorze płyt chodnika (beżowy, nie żółty), ok. 0,8–0,9 m, wzdłuż drogi rowerowej; obok rząd biało-czerwonych tablic na gumowych podstawach co ok. 3 m | żółte płytki; tablice: ? | 2 |
+| 12:22 | plac przy przejściu, ok. (290, 0) | Szeroki pas guzkowych płytek w kolorze płyt chodnika (beżowy, nie żółty), ok. 0,8–0,9 m, wzdłuż drogi rowerowej; obok rząd biało-czerwonych tablic na gumowych podstawach co ok. 3 m | żółte płytki; tablice są (`znaki.js`) | 2 |
 | 12:37 i 14:36 | trawniki placu Centralnego | Niski płotek: cienkie ciemne słupki ok. 0,5 m co 1,5–2 m z jednym zwisającym sznurem, przy narożnikach trawników i rabat | `ropes` w `plac-meble.js`, zasięg: ? | 2 |
 | 12:52–13:23 | parking placu Defilad, na południe od trybuny | Impreza sportowa: rusztowania z betonowymi obciążnikami, wielki okrągły biały dach na słupach, fioletowo-pomarańczowe bannery na ogrodzeniu, agregat; to było czasowe | nie odtwarzać | – |
 | 13:39 | trawniki placu, widok na Pałac | Trawnik z nieregularną ścieżką z pojedynczych płyt, okrągła metalowa ławka wokół pnia, wielopniowe drzewa o luźnych koronach, każde inne | ławki i drzewa są; ścieżka z pojedynczych płyt: ? | 2 |
