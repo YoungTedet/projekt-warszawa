@@ -36,14 +36,13 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Drzwi służbowe w metrze | `underground/stacje-drobne.js` (`drzwiSluzbowe`) | 285,1, 53,7 | 6 na antresoli i kilka na peronach | 2 | stalowa ościeżnica, zawiasy, klamka, kratka, samozamykacz, tabliczka z opisem pomieszczenia |
 | Kasety przywołania wind w metrze | `underground/stacje-drobne.js` (`kasetaWindy`) | 252,3, 47,3 | wszystkie poziomy obu stacji | 2 | blacha ze śrubami, podświetlone przyciski góra i dół, zamek, wypukłe znaki |
 | Ławki stacji Świętokrzyska | `underground/stacje-drobne.js` (`lawka`) | 171,6, −389,8 | 10 (antresola i peron M2) | 2 | listwy z fazą, stalowe płaskowniki, stopy na śrubach |
+| Ekrany odjazdów i słupki kolejki w hali dworca | `decor/dworzec-hala.js` | −206,5, 326,5 | 4 + 2 rzędy | 1 | prawdziwe wiersze odjazdów w ramce, z tyłu plakat, cokół i kratki; słupki toczone, taśma z zaczepami |
+| Cokoły kandelabrów na placu | `decor/plac-meble.js` (`plyta`) | 98,4, −14,4 | 8 słupów po 4 płyty | 1 | odlewana ramka, rozeta, klapa z zamkiem i tabliczką |
+| Zamki wypożyczalni rowerów | `world/street.js` (`dock`) | −439,2, 178 | 24 | 1 | znak „Kółko” na bokach; sam rower z bliska był już gotowym modelem (`docs/modele.md`), prosty zostaje tylko z daleka |
 
 ## Do zrobienia
 
-| Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
-|---|---|---|---|---|---|
-| Kandelabry placu: puste tabliczki | `decor/plac-centralny.js:202` | 98,4, −14,4 | 8 słupów po 4 | 1 | relief albo napis na płytce |
-| Totem i słupki kolejki w hali dworca | `decor/dworzec-hala.js:225` | −206,5, 326,5 | 4 + 2 rzędy | 1 | podstawa z fazą, taśma z zaczepem |
-| Prosty rower i stacja wynajmu | `world/street.js:164` | −439,2, 178 | 24 | 1 | rower ze szprychami i przerzutką, stojak jak w `stacja-rowerow.js` |
+W plikach, które wolno było zmieniać, nic z listy nie zostało.
 
 ## W plikach zajętych przez inne zadania (tylko do wiadomości)
 

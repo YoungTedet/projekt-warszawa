@@ -161,7 +161,7 @@ export function buildStreet(tile, streets = []) {
       if (gate) { both(gate.x, 2.95, gate.z, p.a, 0.95, 0.95, A.sign[ART.METRO], 1, 0.16); continue; }
       const [x, z] = F(p, -L / 2 - 0.35, ENTRANCE_WIDTH / 2 + 0.12); put('msi', x, z, 0, metro ? 0.35 : 0); if (metro) both(x, 3.55, z, p.a, 0.8, 0.8, A.sign[ART.METRO], 1, 0.06); else both(x, 2.7, z, p.a, 0.6, 0.6, A.sign[SIGNS.SUBWAY], 0, 0.05);
     } else if (p.type === PROP.RACK) { if (pick(p.x, p.z, 100) < 34) { const [x, z] = F(p, 0.1, 0.17); bikes.push([x, z, p.a + (pick(p.z, p.x, 2) ? Math.PI : 0) + 0.05, 0, FRAMES[pick(p.x + 3, p.z, FRAMES.length)]]); } }
-    else if (p.type === PROP.RENTAL) { put('dock', p.x, p.z, p.a); if (pick(p.x, p.z, 10) < 7) { const [x, z] = F(p, -0.62, 0); bikes.push([x, z, p.a, 0, RENT]); } }
+    else if (p.type === PROP.RENTAL) { put('dock', p.x, p.z, p.a); for (const k of [-1, 1]) P.quad(...at(F(p, 0.32, k * 0.0615), 0.42), p.a + (k * Math.PI) / 2, 0.13, 0.26, A.totem, 0.05); /* znak wypożyczalni na bokach zamka */ if (pick(p.x, p.z, 10) < 7) { const [x, z] = F(p, -0.62, 0); bikes.push([x, z, p.a, 0, RENT]); } }
     else if (p.type === PROP.COLUMN) { // resztki starych plakatów, na nich cztery duże i pięć mniejszych, naklejone nierówno i na zakładkę
       const T = 6.28319, q = (k) => pick(p.x + k * 7, p.z - k * 3, 97) / 96 - 0.5, on = (n, k, kind) => fotoOn(fotoUv(n), kind, p.x + k * 5, p.z + k), old = pick(p.x, p.z, PLAKATY.length);
       for (const [n, y0, y1, k0] of [[3, 0.38, 1.46, 0], [3, 1.42, 2.82, 3]]) for (let k = 0; k < n; k++) P.bill(p.x, p.z, 0.587 + k0 * 0.001, y0, y1, -((k + 0.4) / n) * T, -((k + 1.4) / n) * T, A.poster[(k + k0) % 5], 0.1, on(PLAKATY[(old + k * 7 + k0) % PLAKATY.length], k + k0 + 20, LOOK.RESZTKI));
