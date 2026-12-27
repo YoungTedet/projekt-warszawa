@@ -32,12 +32,12 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Budka parkingowego | `world/podworka.js` (`BUDKA`) | −351,1, −6,7 | 1 | 2 | okna w ramach z widokiem wnętrza, lada, cennik, szyld, drzwi z kartką, klimatyzator |
 | Drzwi techniczne muzeum | `decor/drzwi.js` (`dwojeDrzwi`) | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, samozamykacze, klamka z zamkiem, kratka, blachy, tabliczka |
 | Żółte siedziska przy muzeum | `decor/plac-meble.js` | 210,1, −86,1 | 4 | 2 | odlew z zaokrągloną krawędzią na cokole, styk formy, przetarcia, napis z szablonu |
+| Kosze na Patelni | `decor/patelnia.js` (`koszPatelni`) | 333,6, 179,1 | 9 | 2 | stalowe pręty w obręczach, worek, daszek z popielnicą, tabliczka |
 
 ## Do zrobienia
 
 | Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | obręcz, worek i otwory; wzór: `kosz()` w `przejscie-drobne.js` |
 | Ławki stacji Świętokrzyska | `underground/swieto-build.js:96` | 171,6, −389,8 | 5 | 2 | listwy siedziska, wsporniki, śruby |
 | Windy na peronach obu stacji (panele) | `underground/metro-build.js:276`, `swieto-build.js:74` | 252,3, 47,3 | wszystkie | 2 | kaseta i wyświetlacz z `decor/winda.js` |
 | Podwójne drzwi służbowe w metrze | `underground/metro-build.js:173` | 285,1, 53,7 | 6 na antresoli i kilka na peronach | 2 | klamki, tabliczki, kratka |
