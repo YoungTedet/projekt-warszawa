@@ -229,6 +229,7 @@ Quarter bez W oddaje na rampę, z W przelatuje na drugą stronę (`coping` z `sl
 3. Jeśli nie, utwórz `src/landmarks/<nazwa>.js` z `{ id, name, osm: ['w…'], build(bryłyOsm) }`. Użyj `createKit(this.id, this.name, { x, z, angle })`: lokalne osie (u, v) i metody `box`, `prism`, `loft`, `ellipse`, `raw`. Zwróć `kit.solids`. Wzór: `intercontinental.js`.
 4. Dopisz import i wpis w `MODELS`. Bryły z `osm` znikają, a model dostaje kolizje, cienie i okna automatycznie.
 5. `npm test`, potem obejrzyj z bliska i z lotu.
+6. Funkcja w `src/landmarks/decor/` oddaje listę siatek, także gdy jest jedna (`return [m]`). Pilnuje tego `npm run test:dekor`, które buduje wszystkie detale bez przeglądarki.
 
 ## Jak powiększyć obszar
 
