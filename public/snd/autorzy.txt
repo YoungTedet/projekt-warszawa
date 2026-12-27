@@ -60,6 +60,11 @@ Pedestrian place (ID 0526)
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://bigsoundbank.com
 
+metro, ext, Warszawa, 2017, train type 81 (Russian), door close, take off, Centrum
+  autor: be_a_hero_not_a_patriot
+  licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  źródło: https://freesound.org/s/430986/
+
 2 motorcycle passing (ID 0906)
   autor: Joseph SARDIN, BigSoundBank.com
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
@@ -239,6 +244,11 @@ Parisian crossing 2 (ID 3031)
   autor: Joseph SARDIN, BigSoundBank.com
   licencja: CC0 https://creativecommons.org/publicdomain/zero/1.0/
   źródło: https://bigsoundbank.com
+
+Warsaw Metro
+  autor: tomszyk0
+  licencja: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  źródło: https://freesound.org/s/617008/
 
 Tempelhofer Feld, Berlin, wind in poplar trees
   autor: udo noll (radio aporee)

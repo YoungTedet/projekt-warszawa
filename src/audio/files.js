@@ -94,6 +94,8 @@ export const FILES = {
   'skatepark': {"list": ["skatepark.mp3"], "dl": 36.0},
   'smieciarka': {"list": ["smieciarka-1.mp3", "smieciarka-2.mp3"]},
   'kaluza:kola': {"list": ["kaluza-kola-1.mp3", "kaluza-kola-2.mp3", "kaluza-kola-3.mp3", "kaluza-kola-4.mp3"]},
-  'terkot': {"list": ["terkot.mp3"], "dl": 3.0, "v": 4},
   'kaluza:krok': {"list": ["kaluza-krok-1.mp3", "kaluza-krok-2.mp3", "kaluza-krok-3.mp3"]},
+  'terkot': {"list": ["terkot.mp3"], "dl": 3.0, "v": 4},
+  'sygnalMetra:seria81': {"list": ["sygnalMetra-seria81-1.mp3"]},
+  'sygnalMetra': {"list": ["sygnalMetra-1.mp3"]},
 };

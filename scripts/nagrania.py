@@ -154,6 +154,9 @@ HITS = {
     'krzeslo': lambda: [cut(G + 'R21-40a*', a, b, lo=120, up=0.03, down=0.2) for a, b in ((4.2, 5.05), (10.95, 11.7), (13.1, 13.8))],
     'naczynia': lambda: [strike(G + 'R19-11*', a, b, 0.4, lo=120, down=0.25) for a, b in ((5.3, 5.8), (7.1, 7.6), (11.2, 11.8), (12.6, 13.2))] + clean(G + 'R17-08*', 6, 0.45, skip=[(2.4, 4.5)], lo=200, down=0.25) + clean(G + 'R16-12*', 4, 0.4, lo=200, down=0.22),
     'metro:odjazd': lambda: [cut('metro-wws/WWS_Metro.ogg', 47.0, 58.0, lo=45, up=0.6, down=4)],
+    # Sygnał i trzask zamykanych drzwi: stary skład na stacji Centrum oraz piski nowszego składu nagrane w wagonie (bez dudnienia).
+    'sygnalMetra:seria81': lambda: [cut('metro-centrum-drzwi/*', 0.15, 5.6, lo=110, up=0.05, down=0.5)],
+    'sygnalMetra': lambda: [cut('metro-wagon-sygnal/*', 53.1, 57.05, lo=1500, up=0.01, down=0.08)],
     'drzwiPociagu': lambda: [cut('metro-kabaty/*', 51.9, 53.8, lo=90, up=0.03, down=0.5), cut('metro-kabaty/*', 64.4, 66.6, lo=90, up=0.03, down=0.6)],
     'drzwiWindy': lambda: [cut('usc-rozne/MACHElev*', 0.4, 4.4, lo=70, up=0.02, down=0.5)],
     'pop': lambda: board([(M1, 151.959), (M1, 213.688), (M1, 293.731), (M1, 60.556), (M1, 65.823), (M2, 284.896), (M2, 616.718), (M2, 436.482)], 0.26),
