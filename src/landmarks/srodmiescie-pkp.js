@@ -23,7 +23,7 @@ export const pkpSrodmiescie = {
   build(osm) {
     for (const b of osm) {
       const P = PAWILONY.find((p) => p.osm === b.id); if (!P) continue;
-      Object.assign(b, { s: -1, c: 0xdfd4bc, gr: Math.round((P.angle * Math.PI * 1000) / 180), e: undefined, f: undefined }); // ciosy kamienia zamiast okien z shadera
+      Object.assign(b, { s: -1, c: 0xc4b89f, gr: Math.round((P.angle * Math.PI * 1000) / 180), e: undefined, f: undefined }); // ciosy kamienia zamiast okien z shadera
       for (const o of P.otwory) { const u = o.side * o.p, h = o.w / 2, y0 = o.typ === 'okno' ? OKNO.y0 : 0; if (o.side > 0) szyba(P, [u, o.v - h], [u, o.v + h], y0, OKNO.y1); else szyba(P, [u, o.v + h], [u, o.v - h], y0, OKNO.y1); }
       if (P.konce.polnoc) szyba(P, [-1.6, -P.konce.polnoc], [1.6, -P.konce.polnoc], OKNO.y0, OKNO.y1);
       if (P.konce.poludnie) szyba(P, [1.6, P.konce.poludnie], [-1.6, P.konce.poludnie], OKNO.y0, OKNO.y1);

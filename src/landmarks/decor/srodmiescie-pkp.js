@@ -7,7 +7,7 @@ import { PAWILONY, OKNO } from '../srodmiescie-pkp.js';
 import { mat } from '../../world/przedmioty.js';
 import { hallSpots } from '../../world/light.js';
 
-const KAMIEN = 0xd2c7ae, JASNY = 0xdbd1ba, COKOL = 0x77736b, CZARNY = mat('lakier', 0x17191a), STAL = mat('stal', 0xa9adae), TABLICA = mat('lakier', 0x20304f), BIALY = mat('lakier', 0xeceae2), KLOSZ = new THREE.Color(3.1, 2.75, 2.1);
+const KAMIEN = 0xbdb29b, JASNY = 0xc6bba5, COKOL = 0x67635c, CZARNY = mat('lakier', 0x17191a), STAL = mat('stal', 0xa9adae), TABLICA = mat('lakier', 0x20304f), BIALY = mat('lakier', 0xeceae2), KLOSZ = new THREE.Color(3.1, 2.75, 2.1);
 const POLKOLUMNY = [-12, -7.2, -2.4, 2.4, 7.2, 12], H = 7, LICO = 4.33; // osie z obrysu OSM
 
 // Krata okna: pręty przed szybą, nx × ny kwater. Wysokości pierwszej i ostatniej belki to krawędzie otworu.
