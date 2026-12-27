@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ZNAK } from '../data/domy-centrum.js';
 import { fotoFit, fotoPatch, fotoOn, fotoAt, NO_FOTO, LOOK } from '../world/grafiki.js';
 
-const PX = 2048, PY = 3246, SW = 408, SH = 344, BH = 62;
+const PX = 2048, PY = 3772, SW = 408, SH = 344, BH = 62;
 export const SHOPS = [
   ['PRZELEWY GLOBUS', '#111317', '#ffe14a'], ['Delay', '#17202e', '#ffb52e'], ['KANTOR TALAR', '#0d3b2a', '#ffffff'], ['grapefruit', '#0b0b0b', '#ff6b3d'], ['KEBAB ZŁOTY RUSZT', '#7a1010', '#ffd98a'],
   ['Zimno Odradzam', '#dceef5', '#175a7a'], ['KWIATY MALWA', '#7b2a5a', '#ffffff'], ['OKULARY ZERKO', '#0f3c63', '#ffffff'], ['TANIA KSIĄŻKA', '#23303a', '#f4e7c8'], ['ZEGARKI · BATERIE', '#2b2b30', '#ffffff'],
@@ -32,7 +32,18 @@ const shopCell = (i) => [(i % 5) * (SW + 1.6), Math.floor(i / 5) * (SH + 2), SW,
 const signCell = (i) => [(i % 2) * 1024, Y1 + Math.floor(i / 2) * (BH + 2), 1020, BH], Y2 = Y1 + Math.ceil(SIGNS.length / 2) * (BH + 2);
 const wideCell = (i) => [(i % 3) * 682, Y2 + Math.floor(i / 3) * 172, 678, 168], Y3 = Y2 + 344, tallCell = (i) => [i * 250, Y3, 246, 340];
 const bandCell = (i) => { if (i < 20) { const [x, y, w] = shopCell(i); return [x, y, w, 63]; } i -= 20; return [(i % 5) * (SW + 1.6), 2640 + Math.floor(i / 5) * 64, SW, 62]; };
-export const CELL = { board: (i) => [2 + i * 246, 2968, 242, 276], band: bandCell, sign: signCell, wide: wideCell, half: (i) => { const [x, y, w, h] = wideCell(i); return [x + w * 0.19, y, w * 0.62, h]; }, tall: tallCell, plan: [1502, Y3, 270, 340], machine: [1776, Y3, 120, 270], exit: [1900, Y3, 146, 60], lift: [1900, Y3 + 64, 146, 200], white: [1902, Y3 + 270, 40, 40] };
+export const CELL = { board: (i) => [2 + i * 246, 2968, 242, 276], band: bandCell, sign: signCell, wide: wideCell, half: (i) => { const [x, y, w, h] = wideCell(i); return [x + w * 0.19, y, w * 0.62, h]; }, tall: tallCell, plan: [1502, Y3, 270, 340], bankomat: [2, 3248, 240, 520], ekran: [246, 3248, 300, 220], instrukcja: [246, 3472, 300, 90], exit: [1900, Y3, 146, 60], lift: [1900, Y3 + 64, 146, 200], white: [1902, Y3 + 270, 40, 40] };
+
+// Front bankomatu bez ekranu i klawiatury, które mają własną bryłę w przejscie-drobne.js. Bank zmyślony, z listy w data/sieci.js.
+function bankomatDruk(fill, font, text, g) {
+  { const [X, Y, w, h] = CELL.bankomat; fill('#e9b514', X, Y, w, h); const c = g.createLinearGradient(X, 0, X + w, 0); c.addColorStop(0, 'rgba(70,45,0,.28)'); c.addColorStop(0.12, 'rgba(255,240,170,.18)'); c.addColorStop(0.8, 'rgba(0,0,0,0)'); c.addColorStop(1, 'rgba(70,45,0,.25)'); g.fillStyle = c; g.fillRect(X, Y, w, h);
+    fill('#22452f', X, Y, w, 66); font(31, 800); text('BANKOMAT', X + w / 2, Y + 24, '#f0dc8a', w - 24); font(16, 700); text('Aligator Bank', X + w / 2, Y + 51, '#ffffff', w - 24); fill('#2b2412', X + 14, Y + 78, w - 28, 176); // ciemna wnęka ekranu i czytnika
+    fill('#c9980a', X, Y + 330, w, 2); fill('#fbd65c', X, Y + 332, w, 1); g.strokeStyle = '#a87e06'; g.lineWidth = 2; g.strokeRect(X + 14, Y + 344, w - 28, 142); font(13, 700); text('Zasłoń dłonią klawiaturę', X + w / 2, Y + 364, '#3a2c05', w - 40); font(11, 500); text('Wypłata i wpłata przez całą dobę', X + w / 2, Y + 384, '#3a2c05', w - 40); text('Zgubiona karta? Zadzwoń na infolinię', X + w / 2, Y + 400, '#3a2c05', w - 40);
+    g.strokeStyle = 'rgba(60,40,0,.35)'; g.lineWidth = 1; for (let i = 0; i < 26; i++) { const x = X + 16 + ((i * 73) % (w - 40)), y = Y + 262 + ((i * 97) % 240); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4 + ((i * 31) % 16), y + ((i * 13) % 5) - 2); g.stroke(); } const b = g.createLinearGradient(0, Y + h - 70, 0, Y + h); b.addColorStop(0, 'rgba(40,30,20,0)'); b.addColorStop(1, 'rgba(40,30,20,.6)'); g.fillStyle = b; g.fillRect(X, Y + h - 70, w, 70); }
+  { const [X, Y, w, h] = CELL.ekran; fill('#16402a', X, Y, w, h); fill('#0f2e1e', X, Y, w, 40); font(20, 800); text('Aligator Bank', X + 14, Y + 21, '#f0dc8a', 200, 'left'); font(15, 600); text('14:32', X + w - 14, Y + 21, '#dfeee4', 80, 'right'); font(24, 700); text('Dzień dobry!', X + w / 2, Y + 66, '#ffffff', w - 30); font(16, 500); text('Włóż kartę lub zbliż ją do czytnika', X + w / 2, Y + 92, '#cfe6d7', w - 30);
+    [['Wypłata', 'Wpłata'], ['50 zł', '200 zł'], ['Stan konta', 'English']].forEach((q, i) => q.forEach((t, k) => { const x = X + (k ? w - 126 : 8), y = Y + 114 + i * 35; fill('#2f7a4d', x, y, 118, 28); font(15, 700); text(t, x + 59, y + 15, '#ffffff', 106); })); }
+  { const [X, Y, w, h] = CELL.instrukcja; fill('#f4f2ea', X, Y, w, h); fill('#c8372d', X, Y, 8, h); font(17, 800); text('Uważaj na nakładki', X + 20, Y + 20, '#1a1a1a', w - 30, 'left'); font(14, 500); ['Coś odstaje od czytnika kart?', 'Nie wkładaj karty i powiadom ochronę.'].forEach((t, i) => text(t, X + 20, Y + 46 + i * 20, '#333333', w - 30, 'left')); }
+}
 
 export function atlas() {
   const cv = document.createElement('canvas'); cv.width = PX; cv.height = PY; const g = cv.getContext('2d'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (l) => l[Math.floor(rnd() * l.length)];
@@ -63,7 +74,7 @@ export function atlas() {
   { // plan okolicy: uproszczony schemat ramion przejścia
     const [X, Y, w, h] = CELL.plan; fill('#f6f5ef', X, Y, w, h); fill('#20368a', X, Y, w, 40); font(19); text('PLAN PRZEJŚCIA', X + w / 2, Y + 21, '#fff', w - 20); g.strokeStyle = '#d0922e'; g.lineWidth = 15; g.lineJoin = 'round'; g.beginPath(); [[0.12, 0.28], [0.3, 0.34], [0.78, 0.34], [0.84, 0.66], [0.62, 0.74], [0.38, 0.8], [0.26, 0.64], [0.28, 0.36]].forEach(([a, b], i) => (i ? g.lineTo(X + a * w, Y + b * h) : g.moveTo(X + a * w, Y + b * h))); g.stroke();
     for (const [a, b] of [[0.3, 0.25], [0.7, 0.24], [0.84, 0.25], [0.93, 0.6], [0.9, 0.78], [0.66, 0.86], [0.36, 0.92], [0.22, 0.87], [0.13, 0.67]]) fill('#1f7a3a', X + a * w - 6, Y + b * h - 6, 12, 12); dot('#d22630', X + 0.12 * w, Y + 0.28 * h, 13); font(17, 800); text('M', X + 0.12 * w, Y + 0.28 * h + 1, '#fff'); }
-  { const [X, Y, w, h] = CELL.machine; fill('#f0b90f', X, Y, w, h); fill('#1a1c20', X + 14, Y + 40, w - 28, 80); fill('#5aa0d8', X + 19, Y + 45, w - 38, 70); font(17, 800); text('BANKOMAT', X + w / 2, Y + 20, '#111'); fill('#222', X + 20, Y + 136, 34, 26); fill('#222', X + 66, Y + 136, 34, 46); fill('#3b3b3b', X + 20, Y + 206, w - 40, 34); }
+  bankomatDruk(fill, font, text, g);
   { const [X, Y, w, h] = CELL.exit; fill('#1c3f94', X, Y, w, h); font(24, 800); text('Toalety WC', X + w / 2, Y + h / 2, '#fff', w - 14); }
   { const [X, Y, w, h] = CELL.lift; fill('#a9afb3', X, Y, w, h); fill('#6e757a', X + w / 2 - 1, Y, 2, h); for (let k = 0; k < 2; k++) fill('#39424a', X + 12 + (k * w) / 2, Y + 22, w / 2 - 24, h * 0.62); }
   fill('#fff', CELL.white[0] - 2, CELL.white[1] - 2, 44, 44);

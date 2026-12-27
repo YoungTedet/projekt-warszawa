@@ -17,13 +17,12 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Kosze i stolik do szachów w Zagrodzie | `decor/zagroda.js` | 122,6, −248,5 | 2 + 1 | 3 | drzwiczki, worek, naklejki; szachownica z partią |
 | Automaty biletowe metra | `underground/metro-build.js` (`automat`) | 254,7, 26,5 | 8 | 3 | ekran z wyborem biletu, czytnik, kieszeń na bilet |
 | Powalony pień, pniak i kloce w Parku Świętokrzyskim | `world/pien.js` | 62, −264 | 1 + 1 + 2 | 3 | skany z Poly Haven, trzy poziomy dokładności |
+| Bankomat w przejściu | `underground/przejscie-drobne.js` (`bankomat`) | 437,7, 228,8 | 1 | 3 | ekran, klawiatura, czytnik, kieszeń na banknoty; Aligator Bank |
 
 ## Do zrobienia
 
 | Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Toalety w przejściu: czarny prostokąt | `underground/render.js:151` | 442,7, 242,2 | 1 | 3 | dwoje drzwi z klamką, piktogramami i progiem, świetlik nad nimi |
-| Bankomat w przejściu | `underground/render.js:145` | 437,7, 228,8 | 1 | 3 | ekran, klawiatura, szczelina na kartę, zmyślony bank; wzór: `automat()` |
 | Garaż na podwórku | `world/podworka.js:50` | −353,2, −38,4 | 1 | 3 | wrota z blachy, zawiasy, kłódka, rdza, numer |
 | Stacja transformatorowa | `world/podworka.js:51` | −379,6, 81,2 | 1 | 3 | drzwi z żaluzją, tabliczka ostrzegawcza, tynk z zaciekami; można dać graffiti z atlasu |
 | Tablica ogłoszeń na podwórku | `world/podworka.js:42` | −357,2, −117 | 2 | 3 | kartki z ogłoszeniami i pinezki pod szybą |
