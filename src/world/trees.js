@@ -11,6 +11,7 @@ import { PROP } from '../data/props.js';
 import { MIEJSKIE } from '../data/drzewa-gatunki.js';
 import { wysokoscDrzewa } from '../data/drzewa.js';
 import { zamek } from '../obszar.js';
+import { wOgrodzie } from '../landmarks/zlota.js';
 
 // Drzewa: pień z konarami i korona z kart z gałązkami (atlas rysowany w kodzie).
 // Wszystkie gatunki mają tę samą liczbę wierzchołków i leżą w jednej teksturze (wiersze = gatunek), a wierzchołek sam odczytuje swoje dane.
@@ -133,7 +134,7 @@ function grow(S, order) {
   m.tube(up.map(axis), [0.945, 0.88, 0.64, 0.38, 0.12].map((r) => r * R), 9);
   for (const l of limbs) m.tube([0, 0.16, 0.36, 0.58, 0.82, 1.08].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1.06, 0.82, 0.62, 0.42, 0.22, 0.04].map((r) => (S.conifer ? 0 : r * l.r)), 5);
   for (const l of lobes) if (l.twig) { const a = S.conifer ? axis(0.1) : l.twig, b = S.conifer ? a : l.c, d = b.clone().sub(a), off = V(-d.z, 0.35 * d.length(), d.x).multiplyScalar(rr(0.08, 0.20) * (rand() < 0.5 ? -1 : 1)), q = (t, k) => a.clone().lerp(b, t).addScaledVector(off, k); m.tube([a, q(0.33, 0.8), q(0.68, 0.7), b], [0.31, 0.22, 0.13, 0.04].map((r) => (S.conifer ? 0 : r * R)), 3); }
-  for (const l of lobes) { const y = rr(0.2, 0.9), a = rr(0, 6.283), s = Math.sqrt(1 - y * y), d = V(Math.cos(a) * s, y, Math.sin(a) * s).multiplyScalar(l.R * 0.9); m.tube(S.conifer ? [axis(0.1), axis(0.1)] : [l.c.clone().addScaledVector(d, -0.55), l.c.clone().add(d)], [0.10, 0.02].map((r) => (S.conifer ? 0 : r * R)), 3); } // cienkie pędy w kępach
+  for (const l of lobes) { const y = rr(0.2, 0.9), a = rr(0, 6.283), s = Math.sqrt(1 - y * y), d = V(Math.cos(a) * s, y, Math.sin(a) * s).multiplyScalar(l.R * 0.78), bok = V(-d.z, 0.3 * d.length(), d.x).multiplyScalar(0.16); m.tube(S.conifer ? [axis(0.1), axis(0.1), axis(0.1)] : [l.c, l.c.clone().addScaledVector(d, 0.5).add(bok), l.c.clone().add(d)], [0.055, 0.035, 0.008].map((r) => (S.conifer ? 0 : r * R)), 3); } // cienkie pędy wyrastają z końca gałązki: przeciągnięte na drugą stronę wisiały w rzadkich koronach jak kije
   index.near = m.i; m.i = [];
   m.tube([axis(0), axis(S.t0), axis(top * 0.85)], [R * 1.12, R * 0.9, R * 0.35], 4); for (let i = 0; i < LIMBS; i += 2) m.tube([limbs[i].at(0), limbs[i].at(0.8)], S.conifer ? [0, 0] : [limbs[i].r * 0.9, limbs[i].r * 0.12], 2);
   index.wood = m.i; m.i = []; const body = m.n; m.tube([axis(0), axis(top * 0.9)], [R * 0.9, R * 0.3], 4);
@@ -398,7 +399,7 @@ export function buildTrees(tile, key) {
   for (let i = 0; i < n; i++) pts.push([tile.trees[2 * i] / 100, tile.trees[2 * i + 1] / 100]);
   const o = new THREE.Object3D(), c = new THREE.Color();
   pts.forEach(([x, z], i) => {
-    let k = pickSpecies(x, z); k = cityKind(x, z) ?? k; /* losowanie wyżej zostaje, żeby sąsiednie drzewa się nie zmieniły */ const cherry = k < 0, skan = cherry || zamek ? 0 : wysokoscDrzewa(x, z); if (skan > 12 && k === K.młode) k = K.lipa; if (cherry) k = K.młode; const S = SPECIES[k];
+    let k = pickSpecies(x, z); k = !zamek && wOgrodzie(x, z) ? (hash(x, z) < 0.3 ? K.glediczja : K.młode) : cityKind(x, z) ?? k; /* losowanie wyżej zostaje, żeby sąsiednie drzewa się nie zmieniły */ const cherry = k < 0, skan = cherry || zamek ? 0 : wysokoscDrzewa(x, z); if (skan > 12 && k === K.młode) k = K.lipa; if (cherry) k = K.młode; const S = SPECIES[k];
     // Wiek: wspólny dla miejsca, z rozrzutem; ciasno rosnące drzewa mają węższe korony.
     const old = Math.min(1, Math.max(0, 0.5 * hash(Math.floor(x / 60), Math.floor(z / 60) + 9) + 0.62 * rand() ** 1.2 - 0.06)), room = clearance(x, z, walls), mate = pts.reduce((d, q, j) => (j === i ? d : Math.min(d, Math.hypot(q[0] - x, q[1] - z))), 30);
     let h = cherry ? rr(3.6, 4.6) : S.h[0] + (S.h[1] - S.h[0]) * old, w = h * rr(0.88, 1.18) * (cherry ? 1.5 : 1); const most = Math.min(room + 0.4, Math.max(1.6, mate * 0.92)) / (S.r * 1.15);

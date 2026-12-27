@@ -181,14 +181,17 @@ C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VARY, 'uniform mat
     float R = max(${NEW_LOOK ? '115.' : '65.'} * t, texel * 0.7), r = max(18. * t, texel * (t > 0.007 ? 1.35 : 0.55)), hi = kwThree(directionalShadowMap[0], a, R, kwUp.w, slope, 45.);
     if (t > 0.007) hi = 0.5 * (hi + kwThree(directionalShadowMap[0], a, -R * 0.9, kwUp.w, slope, 45.)); // szeroki półcień niskiego słońca
     if (hi < 0.01) return 0.;
-    float mid = kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, close ? 4.5 : la); if (mid < 0.99 && hi < 0.99) mid = 1. - max(0., kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, 45.) - mid);
+    float low = close ? 3.6 : la, mid = kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, low); if (mid < 0.99 && hi < 0.99) mid = 1. - max(0., kwThree(directionalShadowMap[0], a, r, kwUp.w, slope, 49.) - mid); // pasma zachodzą na siebie, bo mapy różnią się o teksel i na styku świeciła szpara
     if (hi < 0.99) { // brzeg cienia dalekiego domu: bez drugiej szerokiej próby daleki dach wycinał w półcieniu ząbki
-      float lw = close ? 4.5 : la, w2 = kwThree(directionalShadowMap[0], a, R, kwUp.w, slope, lw);
-      if (t > 0.007) w2 = 0.5 * (w2 + kwThree(directionalShadowMap[0], a, -R * 0.9, kwUp.w, slope, lw));
+      float w2 = kwThree(directionalShadowMap[0], a, R, kwUp.w, slope, low);
+      if (t > 0.007) w2 = 0.5 * (w2 + kwThree(directionalShadowMap[0], a, -R * 0.9, kwUp.w, slope, low));
       mid = min(mid, w2 / hi);
     }
     if (!close) return hi * mid;
-    float w = max(3. * t, kwShade.z / kwRight.w * wide), lo = kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, lb); if (lo < 0.99) lo = 1. - max(0., kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, 4.5) - lo);
+    float w = max(3. * t, kwShade.z / kwRight.w * wide), all = kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, lb), lo = 1.;
+    // Okno bliskie zna drobiazgi (rury, latarnie, ludzi), których nie ma w dalekim. Rura po słonecznej stronie domu przykrywała w nim ścianę, a dalekie okno nic o rurze nie wie,
+    // więc w cieniu domu zostawała biała kreska. Gdy okno dalekie świeci pełnym światłem, a bliskie widzi przeszkodę w dowolnej odległości, rację ma bliskie.
+    if (all < 0.99) lo = min(1. - max(0., kwThree(directionalShadowMap[1], b, w, kwRight.w, slope, 4.5) - all), mix(1., all, smoothstep(0.55, 0.9, hi * mid)));
     return hi * mid * lo;
   }
   // Ściana prawie równoległa do promieni dostaje ułamek światła, a mapa cieni rysuje na niej pasy; dlatego słońce gaśnie tam płynnie.

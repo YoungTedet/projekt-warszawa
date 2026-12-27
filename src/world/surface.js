@@ -97,6 +97,9 @@ const PAVING = calm(`
     ${zamek ? 'if (true) { size = vec2(0.60, 0.40); shift = 0.5; vary = 0.26; tone = vec3(0.93, 0.91, 0.87); } else' : ''} if (distance(gp, vec2(-535., -165.)) < 95.) { size = vec2(0.20, 0.10); shift = 0.5; vary = 0.30; lines = 0.42; tone = vec3(0.80, 0.80, 0.81); }
     else if (q.y > 265.) { shift = 0.5; tone = vec3(1.0, 0.965, 0.91); }
     else if (q.y < -262. || q.x > 235. && q.x < 312. || q.x < -396. && q.x > -470.) { size = vec2(0.90, 0.60); shift = 0.5; vary = 0.22; tone = vec3(0.86, 0.86, 0.865); }
+    else if (q.x > 361.6 && q.x < 476. && q.y > -9.6 && q.y < 24.6) { // Złota: gładki beton o miękkiej linii, główny ciąg z podłużnych płyt, po bokach drobna szorstka płytka
+      float b = abs(q.y + 0.9 + 0.7 * sin(q.x * 0.105)), m = abs(q.y - 14.75);
+      if (b < 2.35) { size = vec2(3.60, 4.80); q.y += 2.4; vary = 0.10; tone = vec3(1.10, 1.08, 1.03); } else if (m < 2.85) { size = vec2(0.40, 1.20); shift = 0.; vary = 0.20; lines = 0.34; tone = vec3(1.06, 1.05, 1.02); } else { size = vec2(0.30, 0.20); shift = 0.5; vary = 0.24; tone = vec3(0.93, 0.92, 0.90); } }
     else if (q.x > 311. && q.x < 380.) { size = vec2(0.60); tone = vec3(0.98, 0.98, 0.97); }
     q /= size; q.x += shift * mod(floor(q.y), 2.); c = floor(q); vec2 m0 = q * size, f = (0.5 - abs(fract(q) - 0.5)) * size;
     float w = max(gpw, 1e-4), near = fade(1.1 / size.y), h = nHash(c), old = step(0.955, nHash(c + 37.)) * near; // co dwudziesta płyta wymieniona, więc jaśniejsza
