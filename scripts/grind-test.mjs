@@ -12,6 +12,7 @@ import { stand } from '../src/skate/stand.js';
 import { mount, canReach, REACH } from '../src/skate/parked.js';
 import { Mover } from '../src/player/movement.js';
 import { underground } from '../src/underground/plan.js';
+import { TRIBUNE } from '../src/landmarks/muzeum-sztuki.js';
 import { CollisionWorld } from '../src/player/collision.js';
 import { propSolid, propEdges, PROP } from '../src/data/props.js';
 import { zagrodaSolids, zagrodaEdges, toWorld, FRAME } from '../src/skate/zagroda.js';
@@ -134,6 +135,12 @@ if (!old) {
     { const r = fall(c.x, c.z, c.y, 0, 4), s = r.s; s.place(c.x, c.z, 1, c.y); ok('powrót do znacznika po glebie od razu stawia na desce', s.state === 'roll' && s.x === c.x && s.dir === 1 && !s.loose, ''); }
     { const r = make(c.x, c.z, 0, c.y), s = r.s; s.v = 4; s.stepOff(); const v0 = s.state; for (let i = 0; i < 240; i++) s.update(none, dt); const d = Math.hypot(s.loose.x - s.x, s.loose.z - s.z); ok('zejście klawiszem: deska zostaje i kawałek się toczy', v0 === 'off' && s.loose.rest && !s.loose.fell && d > 0.3 && d < 3 && !r.ev.some((q) => q.t === 'recover'), `${d.toFixed(1)} m`); }
   }
+  { // rurka na schodach trybuny: rozbieg po tarasie, wskok i zjazd na dolny podest
+    const A = (TRIBUNE.angle * Math.PI) / 180, c = Math.cos(A), q = Math.sin(A), at = (u, v) => [TRIBUNE.x + u * c - v * q, TRIBUNE.z + u * q + v * c], tries = []; let best = null;
+    for (const off of [0.6, 0.9, 1.2]) for (const v of [4, 5, 6]) for (const pop of [0.45, 0.8, 1.1]) { const [x, z] = at(5.6 - off, -2.9), [x2, z2] = at(5.6, 0.2), L = Math.hypot(x2 - x, z2 - z), r = make(x, z, Math.atan2(-(x2 - x), -(z2 - z)), 2.04); r.s.v = v; let run = 0, up = false;
+      for (let i = 0; i < 260 && r.s.state !== 'off'; i++) { run += r.s.v * dt; const go = !up && run > pop; if (!up) r.s.charge = 0.42; if (go) up = true; r.s.update({ ...none, gest: true, crouch: up ? 0 : 1, ...(go ? { flick: { k: 1 } } : {}) }, dt); }
+      const g = r.ev.filter((e) => e.t === 'grind').length, down = r.s.y < 0.6; tries.push(g > 0); if (g && down && !r.ev.some((e) => e.t === 'bail')) best = { off, v, pop, y: r.s.y.toFixed(2) }; }
+    ok('rurka na schodach trybuny: da się wskoczyć i zjechać na dół', !!best, `${tries.filter(Boolean).length}/${tries.length} wejść, ${JSON.stringify(best)}`); }
   // Prędkość: spokojna jazda, sprint, toczenie, i to, co przy pełnej prędkości najłatwiej zepsuć (także przy 15 klatkach na sekundę).
   { const run = (scheme, keys, v = 0, time = 14, frame = dt) => { const s = new Skater(flat(), [], () => {}), I = new SkateInput(); I.scheme = scheme; s.help = scheme === 'proste' ? SIMPLE : LEVELS.normalny; s.place(0, 0, 0); s.v = v; let top = 0, n3 = 0; for (let t = 0; t < time; t += frame) { s.update(I.frame(frame, { keys: new Set(keys), mouse: [0, 0], pad: null, s }), frame); if (t > time - 4) top = Math.max(top, s.v); if (Math.abs(t - 2) < frame / 2) n3 = s.v; if (!keys.length && s.v < 0.05) break; } return { top, n3, d: Math.hypot(s.x, s.z) }; };
     const L = ['gesty', 'proste'].flatMap((m) => [[run(m, ['KeyW']), 5.5, 7.2], [run(m, ['KeyW', 'ShiftLeft']), 9, 10], [run(m, ['KeyW', 'ShiftLeft'], 0, 14, 1 / 15), 9, 10]]); ok('spokojna jazda ok. 6 m/s, sprint 9–10 m/s', L.every(([r, a, b]) => r.top > a && r.top < b), L.map(([r]) => r.top.toFixed(1)).join(', ')); ok('   trzy odepchnięcia dają ok. 6 m/s', L[1][0].n3 > 5.5, `${L[1][0].n3.toFixed(1)} m/s po 2 s`);

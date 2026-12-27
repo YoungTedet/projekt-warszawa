@@ -22,7 +22,7 @@ import { OBWOD, trimObwod } from './obwod.js';
 import wiadukt, { deckSolids, isDeckRoad } from './wiadukt.js';
 
 import { hasZagroda, LAMPS, toWorld, toLocal } from '../skate/zagroda.js';
-import { CANDELABRA } from './muzeum-sztuki.js';
+import { CANDELABRA, clearTribune } from './muzeum-sztuki.js';
 import { digPatelnia } from './patelnia.js';
 import { digUnderground } from '../underground/dig.js';
 import { furnishPlac } from './plac-meble.js';
@@ -60,6 +60,7 @@ export function applyLandmarks(city) {
     (city.tiles[key] ||= { buildings: [], roads: [], paths: [], areas: [], rails: [], zebra: [], marks: [], trees: [], squares: [], lamps: [], cars: [], props: [], parkLamps: [], fences: [], slabs: [] }).buildings.push(...solids);
   }
   if (byGroup.has(palacKultury.osm[0])) clearPalac(city);
+  if (byGroup.has(muzeumSztuki.osm[0])) clearTribune(city);
   openGates(city); if (byGroup.has('w463022488')) (city.solids ??= []).push(...mastSolids(), ...vaultSolids());
   dress(city); digPatelnia(city); plantRondo(city); furnishPlac(city); furnishYards(city); furnishMetro(city); furnishDworzec(city); digStairs(city);
   if (byGroup.has(lessi.osm[0])) (city.solids ??= []).push(...lessiSolids());

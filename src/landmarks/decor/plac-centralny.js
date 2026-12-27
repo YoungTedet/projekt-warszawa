@@ -250,7 +250,12 @@ export function placCentralny({ propMaterial, lampMaterial, worldUniforms }) {
     q.box(12.12, 12.9, 5.62, 5.65, 1.05, 2.05, 0x6f7173); q.box(12.18, 12.84, 5.65, 5.655, 1.68, 1.98, 0xb9bcbf); q.box(12.18, 12.84, 5.655, 5.658, 1.68, 1.78, 0x66696c); for (let k = 0; k < 9; k++) q.box(12.18, 12.48 - (k % 3) * 0.03, 5.65, 5.655, 1.13 + k * 0.055, 1.145 + k * 0.055, 0xa7aaac), q.box(12.54, 12.84 - ((k + 1) % 3) * 0.03, 5.65, 5.655, 1.13 + k * 0.055, 1.145 + k * 0.055, 0xa7aaac);
     // Rurowe poręcze przy schodach (jeden bieg wzdłuż środkowej donicy, drugi przy południowej).
     for (const u of [2.36, 8.84]) { const L = [[5.3, TRYB.h0], [3.1, TRYB.h1], [1.5, TRYB.h1], [-0.1, TRYB.h2], [-0.6, TRYB.h2]]; for (let i = 0; i < L.length - 1; i++) { q.bar([u, L[i][1] + 0.9, L[i][0]], [u, L[i + 1][1] + 0.9, L[i + 1][0]], 0.045, 0x3a3f42); q.bar([u, L[i][1], L[i][0]], [u, L[i][1] + 0.9, L[i][0]], 0.04, 0x3a3f42); } }
-    // Jaśniejsze czoła stopni i obrzeża donic.
+    // Stalowa rurka pośrodku obu biegów, niżej niż poręcze: do ślizgu (TRYB.rail).
+    { const { u, h, at } = TRYB.rail, S = 0xb9bcbd; for (let i = 0; i < at.length; i++) { const [v, k] = at[i], y = TRYB[k]; if (i) q.bar([u, TRYB[at[i - 1][1]] + h, at[i - 1][0]], [u, y + h, v], 0.034, S); q.bar([u, y - 0.02, v], [u, y + h, v], 0.028, S); q.box(u - 0.07, u + 0.07, v - 0.07, v + 0.07, y, y + 0.012, S); } }
+    // Jaśniejsze, gładko szlifowane krawędzie stopni i obrzeża donic.
+    { const { h0, h1, h2 } = TRYB, d = (h1 - h0) / 5, N = 0xc9c3b5, edge = (a, b, v, y) => q.box(a, b, v - 0.05, v + 0.004, y - 0.03, y + 0.004, N);
+      for (let i = 0; i < 5; i++) { edge(2.2, 9, 5.1 - i * 0.4, h0 + (i + 1) * d); edge(2.2, 9, 1.5 - i * 0.32, h1 + (i + 1) * d); edge(-7.5, -5.4, 5.6 - i * 0.34, h0 + (i + 1) * d); edge(-7.5, -5.4, 3.9 - i * 0.58, h1 + (i + 1) * d); }
+      for (let i = 0; i < 3; i++) edge(3.6, 9.4 - i * 0.02, 9.6 - i * 0.45, ((i + 1) * h0) / 3); }
     for (const [a, b, v0, v1, y] of TRYB.beds) { const R = 0x9a978f, m = 0.28; q.box(a, b, v0, v0 + m, y, y + 0.05, R); q.box(a, b, v1 - m, v1, y, y + 0.05, R); q.box(a, a + m, v0 + m, v1 - m, y, y + 0.05, R); q.box(b - m, b, v0 + m, v1 - m, y, y + 0.05, R); q.box(a + m, b - m, v0 + m, v1 - m, y, y + 0.02, 0x4a4036); }
   }
 

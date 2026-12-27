@@ -18,6 +18,7 @@ export function createKit(group, name, { x, z, angle }) {
     if (o.cap) { b.rs = o.cap; b.rh = cm(o.capHeight); }
     if (o.loft) b.loft = o.loft;
     if (o.stairs) b.st = 1; // stopień: chodzi się po nim, deska nie przejedzie
+    if (o.granite) b.gr = Math.round(A * 1000); // okładzina z płyt granitowych, ułożona w osiach bryły
     solids.push(b);
     return b;
   };
