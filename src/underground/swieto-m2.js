@@ -3,6 +3,7 @@
 // Łącznik: czarny polerowany kamień, jasna posadzka, ukośne linie świetlówek. Dane: M2P, TUBES, BANKS, LINKRUNS w swieto-plan.js.
 import { Color } from 'three';
 import { Mesh3, K } from './metro-mesh.js';
+import { lawka } from './stacje-drobne.js';
 import { M1, M2, Y, TOP, swieto, M2P, M2COLS, M2COL_R, M2BENCHES, ROUNDS, TUBES, BANKS, LINKRUNS } from './swieto-plan.js';
 import { stairs } from './metro-build.js';
 import { minus } from './swieto-build.js';
@@ -59,7 +60,7 @@ export function buildM2() {
     lathe(m, s, t, [[M2COL_R, B], [M2COL_R + 0.02, B + 1.6], [M2COL_R + 0.12, B + 2.5], [M2COL_R + 0.32, B + 3.15], [M2COL_R + 0.68, B + 3.62]], c.concrete, K.concrete); m.cyl(s, t, M2COL_R + 0.015, B, B + 0.1, c.steel, K.steel, 0, 24);
     m.area(round(m, s, t, 1.5, 0), C - 0.14, c.warm, K.glow, 1.15, -1); lathe(m, s, t, [[1.5, C - 0.18], [1.62, C - 0.18], [1.68, C + 0.1]], c.rim, K.glow, 0.25);
   });
-  for (const s of M2BENCHES) { m.box(s - 1.1, s + 1.1, -0.3, 0.3, B + 0.37, B + 0.45, c.wood, K.plain, 0, { bottom: true }); for (const d of [-0.85, 0.85]) m.box(s + d - 0.04, s + d + 0.04, -0.26, 0.26, B, B + 0.37, c.steel, K.steel); }
+  for (const s of M2BENCHES) lawka(m, s, 0, B, 1.1, 0.3, c.wood);
   const board = (i, s, t) => { const y = C - 0.95, h = 0.62, w = h * 2.56, uv = [0.004, i ? 0.004 : 0.504, 0.996, i ? 0.496 : 0.996, 2.56]; m.box(s - 0.09, s + 0.09, t - w / 2 - 0.04, t + w / 2 + 0.04, y - h / 2 - 0.04, y + h / 2 + 0.04, c.black, 0, 0, { bottom: true }); for (const k of [-1, 1]) { bd.sign(uv, s + k * 0.1, t, y, k > 0 ? 's1' : 's0', h, 1.3, w); m.bar(m.at(s, t + k * 0.6, y + h / 2), m.at(s, t + k * 0.6, C + 0.1), 0.02, c.black, 0, 4); } };
   for (const s of [-18, 11]) { board(0, s, -3.2); board(1, s, 3.2); }
   const hang = (s, t, y, side, key, w) => { const h = w / U[key][4], n = side === 's1' ? 1 : -1; m.box(s - 0.05, s + 0.05, t - w / 2, t + w / 2, y - h / 2 - 0.02, y + h / 2 + 0.02, c.black, K.plain, 0, { bottom: true }); pr.sign(U[key], s + n * 0.06, t, y, side, h, 0.5); };

@@ -25,23 +25,24 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Tablice ogłoszeń na podwórkach | `world/podworka.js` (`tablica`) | −357,2, −117 | 2 | 3 | korek, siedem czytelnych kartek z pinezkami, odblask szyby, daszek |
 | Garaż na podwórku | `world/podworka.js` (`WROTA`) | −353,2, −38,4 | 1 | 3 | dwa skrzydła w ramie, zawiasy, skobel z kłódką, próg, numer z szablonu |
 | Stacja transformatorowa | `world/podworka.js` (`TRAFO`) | −379,6, 81,2 | 1 | 3 | ościeżnice, zawiasy, klamki z kłódkami, tablica ostrzegawcza, obróbka dachu, rura spustowa |
+| Piaskownice na placach zabaw | `world/podworka.js` (`PIASEK`) | −319,8, −130,6 | 2 | 1 | krawędziaki z siedziskami w narożach, rozgrzebany piasek, babki i zabawki |
+| Portal przy Mariańskiej 1 | `world/podworka.js` (`PORTAL`) | −359,5, −148,4 | 1 | 2 | boniowane ościeża, drzwi z kratą i uchwytami, sień za szybą, domofon, tabliczka, lampy |
+| Wejście do przychodni | `world/podworka.js` (`WEJSCIE`) | −306,6, −32 | 1 | 2 | rozsuwane drzwi w ramie, hol z rejestracją za szybą, godziny otwarcia, lampy w zadaszeniu |
+| Szlabany na parkingach | `world/podworka.js` (`SZLABAN`) | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, ramię w obejmie z odblaskami, słupek z ekranem i przyciskiem |
+| Budka parkingowego | `world/podworka.js` (`BUDKA`) | −351,1, −6,7 | 1 | 2 | okna w ramach z widokiem wnętrza, lada, cennik, szyld, drzwi z kartką, klimatyzator |
+| Drzwi techniczne muzeum | `decor/drzwi.js` (`dwojeDrzwi`) | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, samozamykacze, klamka z zamkiem, kratka, blachy, tabliczka |
+| Żółte siedziska przy muzeum | `decor/plac-meble.js` | 210,1, −86,1 | 4 | 2 | odlew z zaokrągloną krawędzią na cokole, styk formy, przetarcia, napis z szablonu |
+| Kosze na Patelni | `decor/patelnia.js` (`koszPatelni`) | 333,6, 179,1 | 9 | 2 | stalowe pręty w obręczach, worek, daszek z popielnicą, tabliczka |
+| Drzwi służbowe w metrze | `underground/stacje-drobne.js` (`drzwiSluzbowe`) | 285,1, 53,7 | 6 na antresoli i kilka na peronach | 2 | stalowa ościeżnica, zawiasy, klamka, kratka, samozamykacz, tabliczka z opisem pomieszczenia |
+| Kasety przywołania wind w metrze | `underground/stacje-drobne.js` (`kasetaWindy`) | 252,3, 47,3 | wszystkie poziomy obu stacji | 2 | blacha ze śrubami, podświetlone przyciski góra i dół, zamek, wypukłe znaki |
+| Ławki stacji Świętokrzyska | `underground/stacje-drobne.js` (`lawka`) | 171,6, −389,8 | 10 (antresola i peron M2) | 2 | listwy z fazą, stalowe płaskowniki, stopy na śrubach |
 
 ## Do zrobienia
 
 | Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Budka parkingowa | `world/podworka.js:54` | −351,1, −6,7 | 1 | 2 | okno z ramą, blat, cennik, krzesło w środku |
-| Szlaban | `world/podworka.js:49` | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, przegub, podpora, odblaski |
-| Drzwi techniczne muzeum | `decor/muzeum-sztuki.js:78` | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, klamka, tabliczka; wzór: `drzwiCzerpni()` |
-| Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | obręcz, worek i otwory; wzór: `kosz()` w `przejscie-drobne.js` |
-| Ławki stacji Świętokrzyska | `underground/swieto-build.js:96` | 171,6, −389,8 | 5 | 2 | listwy siedziska, wsporniki, śruby |
-| Windy na peronach obu stacji (panele) | `underground/metro-build.js:276`, `swieto-build.js:74` | 252,3, 47,3 | wszystkie | 2 | kaseta i wyświetlacz z `decor/winda.js` |
-| Podwójne drzwi służbowe w metrze | `underground/metro-build.js:173` | 285,1, 53,7 | 6 na antresoli i kilka na peronach | 2 | klamki, tabliczki, kratka |
-| Żółte siedziska | `decor/plac-meble.js:82` | 210,1, −86,1 | 4 | 2 | faza na krawędzi, cokół, przetarcia |
 | Kandelabry placu: puste tabliczki | `decor/plac-centralny.js:202` | 98,4, −14,4 | 8 słupów po 4 | 1 | relief albo napis na płytce |
 | Totem i słupki kolejki w hali dworca | `decor/dworzec-hala.js:225` | −206,5, 326,5 | 4 + 2 rzędy | 1 | podstawa z fazą, taśma z zaczepem |
-| Portal i przychodnia na podwórku | `world/podworka.js:57` | −359,5, −148,4 | 1 + 1 | 2 | skrzydła z płycinami, domofon, szyld |
-| Piaskownica | `world/podworka.js:47` | −319,8, −130,6 | 2 | 1 | deski z fazą, siedziska, zabawki |
 | Prosty rower i stacja wynajmu | `world/street.js:164` | −439,2, 178 | 24 | 1 | rower ze szprychami i przerzutką, stojak jak w `stacja-rowerow.js` |
 
 ## W plikach zajętych przez inne zadania (tylko do wiadomości)
