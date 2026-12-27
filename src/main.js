@@ -38,6 +38,7 @@ import { Woda } from './world/kaluze.js';
 import { Samolot } from './world/samolot.js';
 import { SpotyModele } from './world/spoty-modele.js';
 import { SPOTY, wMiescie, start as startSpotu } from './landmarks/spoty.js';
+import { PRZY_PALACU } from './landmarks/palac-spoty.js';
 import { START as CENTRUM } from '../config/places.js';
 import { DO_ZAMKU, KRAJE, MIEJSCA, ZAMKOWE } from '../config/mapa.js';
 import { applyZamek, START as PLAC } from './landmarks/zamek.js';
@@ -81,6 +82,7 @@ const skate = new SkateSession({ scene, city, collision, controls, hudRoot: hud.
 const TORY = []; // miejsca z własnym wejściem na deskę: na mapie w telefonie i pod adresem ?deska
 if (city.skate) TORY.push({ id: 'miejscowka', name: 'Miejscówka na deskę', opis: 'Skrzynki, rurki i kąty przy Pałacu', skate: [city.skate.x - Math.cos(city.skate.a) * (SKATE.length / 2 - 1), city.skate.z - Math.sin(city.skate.a) * (SKATE.length / 2 - 1), city.skate.a] });
 if (hasZagroda(city.bounds)) TORY.push({ id: 'zagroda', name: 'Skatepark Zagroda', opis: 'Betonowy skatepark z niecką', skate: [...toWorld(ZSTART.u, ZSTART.v), (ZAGRODA.angle * Math.PI) / 180] });
+if (!zamek) for (const s of PRZY_PALACU) TORY.push(s);
 for (const s of SPOTY) if (wMiescie(s, city.bounds) && s.id !== 'galeria-2') TORY.push({ id: s.id, name: s.name, opis: s.opis, skate: startSpotu(s) }); // skate ma wysokość na końcu, gdy spot stoi na tarasie
 const world = new World(scene, city, { buildingMaterial: createFacadeMaterial(), onTile: () => sky.refresh(), onLevel: (l) => sky.close(l === 'down') }); world.post = post; world.renderer = renderer;
 const underground = new Underground({ scene, world, city }); const body = new Body(scene, collision), eye = new THREE.Vector3(); let glide = null; /* przejazd kamery po zejściu z deski */ const legPose = body.legs.pose.bind(body.legs); body.legs.pose = (m, st, back) => { body.legs.sway = Math.sin(Math.PI * st.s) * body.legs.go; const P = legPose(m, st, back); return skate.carry.on ? skate.carry.pose(P, body.legs.yaw + Math.PI / 2, body.legs.sway) : trzyma.poza(P); }; // deska niesiona w dłoni (skate/carry.js) albo telefon
