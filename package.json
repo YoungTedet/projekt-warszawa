@@ -22,7 +22,7 @@
     "test:zywe": "node scripts/zywe-test.mjs",
     "test:shadery": "node scripts/shader-test.mjs",
     "test:dodatki": "node scripts/dodatki-test.mjs",
-    "test:wstawki": "node scripts/wstawki-test.mjs 3",
+    "test:wstawki": "node scripts/wstawki-test.mjs 7",
     "test:graffiti": "node scripts/graffiti-test.mjs",
     "data:graffiti": "node scripts/graffiti/rozmiesc.mjs",
     "test:szybkie": "node scripts/szybkie-test.mjs 15",
