@@ -68,8 +68,8 @@ function clear(world, e) {
 
 // Za dolnym końcem pochyłej poręczy musi być metr miejsca, inaczej ślizg kończy się na ścianie.
 function exit(world, e) {
-  if (e.y2 === undefined || Math.abs(e.y2 - e.y) < 0.2) return true; const up = e.y2 > e.y, [x, z, X, Z, y] = up ? [e.ax, e.az, e.bx, e.bz, e.y] : [e.bx, e.bz, e.ax, e.az, e.y2], L = Math.hypot(X - x, Z - z);
-  return [0.35, 0.7, 1].every((d) => !world.hits(x - ((X - x) / L) * d, z - ((Z - z) / L) * d, y, 0.25, 1.4, 0, 0.3));
+  if (e.y2 === undefined || Math.abs(e.y2 - e.y) < 0.2) return true; const up = e.y2 > e.y, [x, z, X, Z, y] = up ? [e.ax, e.az, e.bx, e.bz, e.y] : [e.bx, e.bz, e.ax, e.az, e.y2], L = Math.hypot(X - x, Z - z), o = e.wall ? (-e.wall * 0.15) / L : 0, sx = -(e.bz - e.az) * o, sz = (e.bx - e.ax) * o; // przy ścianie zeskok odbija w wolną stronę (leaveGrind)
+  return [0.35, 0.7, 1].every((d) => !world.hits(x + sx - ((X - x) / L) * d, z + sz - ((Z - z) / L) * d, y, 0.25, 1.4, 0, 0.3));
 }
 
 export function cityEdges(city, world, kerbs = null) {

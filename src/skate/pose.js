@@ -68,8 +68,13 @@ function narrow(P, wall) {
   if (wall > 0) { P.hipX = Math.min(P.hipX, -0.02) - 0.1; P.hF[0] = Math.min(P.hF[0], 0) - 0.08; P.hB[0] = Math.min(P.hB[0], -0.04) - 0.08; } else { P.hipX = Math.max(P.hipX, 0.02) + 0.06; P.hF[0] = Math.max(P.hF[0], 0.12); P.hB[0] = Math.max(P.hB[0], 0.12); }
   P.sway *= 0.4; return P;
 }
+// Noseslide i tailslide przy ścianie: mur jest za nosem albo za ogonem, więc ręka z tej strony idzie do ciała, a biodra nad środek deski.
+function tuck(P, id) {
+  const k = id === 'noseslide' ? -1 : 1, H = k < 0 ? P.hF : P.hB; for (const b of ['pelvis', 'spine', 'chest']) { P[b][0] *= k < 0 ? 0.45 : 0.8; P[b][1] *= k < 0 ? 0.45 : 0.8; P[b][2] = P[b][2] * 0.4 - k * (k < 0 ? 0.17 : 0.06); }
+  H[2] = k * Math.min(0.08, k * H[2]); H[0] += 0.16; P.hipZ -= k * 0.12; P.sway *= 0.4; return P;
+}
 // id: rodzaj z GRINDS, time: s od wejścia, vin: prędkość opadania przy wejściu, left: s do końca krawędzi, balV: tempo zmiany balansu
-export function grindPose(T, { id = '5050', bal = 0, balV = 0, time = 1, vin = 0, v = 4, left = 9, rail = false, kerb = false, dist = 0, wall = 0 }) {
+export function grindPose(T, { id = '5050', bal = 0, balV = 0, time = 1, vin = 0, v = 4, left = 9, rail = false, kerb = false, dist = 0, wall = 0, tight = false }) {
   const [c0, hz, py, cy, lean, roll, F, K, fz, kz] = STANCE[id] ?? STANCE['5050'], slide = /slide/.test(id), k = (0.85 + 0.3 * Math.abs(clamp(v / 4, 0, 2) - 1)) * (rail ? 1.15 : 1), on = ease(clamp((time - 0.12) / 0.3));
   // Długi ślizg: ciężar bez przerwy wędruje między krawędziami i między nosem a ogonem, a ciało z czasem się podnosi i otwiera w stronę jazdy. Sam szum miał przestoje, w których postać zastygała.
   const s1 = Math.sin(T * 4.3 + 0.9 * Math.sin(T * 1.7)), s2 = Math.sin(T * 3.1 + 1.2 + 0.8 * Math.sin(T * 2.3)), s3 = Math.cos(T * 4.3 + 0.9 * Math.sin(T * 1.7) - 0.5), long = ease(clamp((time - 0.7) / 1.4)) * (1 - ease(clamp((0.9 - left) / 0.6)));
@@ -81,7 +86,7 @@ export function grindPose(T, { id = '5050', bal = 0, balV = 0, time = 1, vin = 0
     hF: [F[0] + 0.24 * b + 0.04 * q, F[1] + 0.36 * b + 0.09 * m - 0.24 * hit + 0.12 * rise + 0.12 * go, F[2] + 0.06 * n], hB: [K[0] - 0.16 * b, K[1] - 0.38 * b + 0.08 * q - 0.2 * hit + 0.16 * rise + 0.1 * go, K[2] + 0.06 * m], yawF: (slide ? 0.26 : 0.36) + 0.06 * n, yawK: 0.06 - 0.08 * m, fz, kz,
     upF: 0.004 * Math.max(0, n), upK: 0.005 * Math.max(0, m), rollF: 0.05 * n, rollK: 0.05 * q, // kostki: nacisk przechodzi z palców na pięty
     rock: (slide ? (rail ? 0.05 : 0.02) * m : 0.022 * m) , tip: 0.03 * n + 0.05 * b, swing: slide ? 0.07 * q + 0.05 * n : 0.025 * q, sway: 0.05 * n }; // deska: kołysanie nos–ogon, na boki, w poziomie; całe ciało na boki
-  return wall ? narrow(P, wall) : P;
+  return wall ? narrow(P, wall) : tight ? tuck(P, id) : P;
 }
 
 // Manual: noga nad kółkami prawie prosta, druga mocno ugięta, tułów w pionie, a równowagę trzymają biodra, kolano i ręce.

@@ -11,9 +11,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#b9d0e2;font:14px syst
 canvas{display:block}
 #osm{position:fixed;z-index:1;right:8px;bottom:6px;font-size:12px;background:#ffffffc0;color:#222;padding:2px 6px;border-radius:4px}
 #error{position:fixed;inset:0;margin:auto;width:max-content;height:max-content;background:#fff;padding:16px 22px;border-radius:6px}
+#przesiadka{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(circle at 50% 42%,#fdf3e4,#dccbb8);color:#4a3a2b;font:700 40px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",sans-serif;letter-spacing:-.02em;transition:opacity .5s}
+#przesiadka.noc{background:radial-gradient(circle at 50% 42%,#2a3550,#10151f);color:#eef1f8}
+#przesiadka i{width:180px;height:4px;border-radius:2px;background:linear-gradient(90deg,#0000,currentColor,#0000) -90px 0/90px 4px no-repeat #8883;animation:przes 1.3s linear infinite}
+@keyframes przes{to{background-position:180px 0}}
 </style>
 </head>
 <body>
+<script>
+// Przesiadka między centrum a Starym Miastem (src/ui/mapa.js): zasłona stoi od pierwszej chwili wczytywania, więc nie ma białego ekranu.
+if (/[?&]cel=/.test(location.search)) (() => {
+  let d = {}; try { d = JSON.parse(sessionStorage.getItem('warszawa3d.przesiadka')) || {}; sessionStorage.removeItem('warszawa3d.przesiadka'); } catch {}
+  const e = document.createElement('div'); e.id = 'przesiadka'; if (d.noc) e.className = 'noc'; e.append(d.nazwa || (/obszar=zamek/.test(location.search) ? 'Stare Miasto' : 'Centrum'), document.createElement('i')); document.body.append(e);
+  window.__przesiadka = { radio: d.radio, zdejmij: () => { e.style.opacity = 0; setTimeout(() => e.remove(), 600); } };
+})();
+</script>
 <div id="app"></div>
 <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
 <script type="module" src="/src/main.js"></script>
