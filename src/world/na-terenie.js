@@ -88,7 +88,7 @@ export function dopasuj(g, eps = 0.008, min = 0.34) {
   // Środek krawędzi (numer wierzchołka) albo −1, gdy nie trzeba jej dzielić.
   const srodek = (a, b) => {
     const k = a < b ? a * 16777216 + b : b * 16777216 + a, s = zna.get(k); if (s !== undefined) return s; const ax = w(P, a, 0), az = w(P, a, 2), bx = w(P, b, 0), bz = w(P, b, 2), L = Math.hypot(bx - ax, bz - az); let tak = false;
-    if (L > min && Math.max(ax, bx) > T.x0 && Math.min(ax, bx) < x1 && Math.max(az, bz) > T.z0 && Math.min(az, bz) < z1) { tak = L > 4; if (!tak) { const m = Math.ceil(L / 0.1), ha = T.y(ax, az), hb = T.y(bx, bz); for (let i = 1; i < m && !tak; i++) { const t = i / m; tak = Math.abs(T.y(ax + (bx - ax) * t, az + (bz - az) * t) - ha - (hb - ha) * t) > eps; } } }
+    if (L > (Math.abs(T.y(ax, az) - T.y(bx, bz)) > 0.5 ? 0.15 : min) && Math.max(ax, bx) > T.x0 && Math.min(ax, bx) < x1 && Math.max(az, bz) > T.z0 && Math.min(az, bz) < z1) { tak = L > 4; if (!tak) { const m = Math.ceil(L / 0.1), ha = T.y(ax, az), hb = T.y(bx, bz); for (let i = 1; i < m && !tak; i++) { const t = i / m; tak = Math.abs(T.y(ax + (bx - ax) * t, az + (bz - az) * t) - ha - (hb - ha) * t) > eps; } } }
     let id = -1; if (tak) { id = ile++; at.forEach(([, q], j) => { for (let c = 0; c < q.itemSize; c++) { const v = (w(j, a, c) + w(j, b, c)) / 2; nowe[j].push(calk[j] ? Math.round(v) : v); } }); zmiana = true; } zna.set(k, id); return id;
   };
   // Trójkąt niższy niż 3 cm zostaje: dzielony w nieskończoność zbliżałby się do własnej krawędzi.
@@ -101,8 +101,9 @@ export function dopasuj(g, eps = 0.008, min = 0.34) {
   out.setIndex(new THREE.BufferAttribute(ile > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); out.computeBoundingSphere(); return out;
 }
 // Powierzchnia miejscowego wzniesienia: pierwsza nawierzchnia, jako jedyna zapisuje głębię, więc plac zasłania drogę za ścianą. Leży 2 cm niżej, żeby różnice podziału nie przebijały przez warstwy ulic.
-export function wzniesienie(material) {
+export function wzniesienie(material, OTWOR = null) { // OTWOR(x, z): gdzie uskoku nie rysować, bo widać przez niego wnętrze tunelu
   const T = teren.siatka, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([T.x0, 0, T.z0, T.x0, 0, T.z1, T.x1, 0, T.z1, T.x1, 0, T.z0]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-  const d = dopasuj(g, 0.006), p = d.attributes.position.array, I = [...d.index.array], J = []; for (let i = 0; i < I.length; i += 3) if (I.slice(i, i + 3).some((k) => T.y(p[k * 3], p[k * 3 + 2]) > 0.004)) J.push(I[i], I[i + 1], I[i + 2]); d.setIndex(J); for (let i = 1; i < p.length; i += 3) p[i] = -0.02;
+  const d = dopasuj(g, 0.006), p = d.attributes.position.array; for (let i = 1; i < p.length; i += 3) p[i] = -0.02;
+  if (OTWOR) { const I = d.index.array, o = []; for (let i = 0; i < I.length; i += 3) { const v = [I[i], I[i + 1], I[i + 2]]; const h = v.map((k) => T.y(p[k * 3], p[k * 3 + 2])); if (Math.max(...h) - Math.min(...h) < 0.3 || !v.every((k) => OTWOR(p[k * 3], p[k * 3 + 2]))) o.push(...v); } d.setIndex(o); }
   material.depthWrite = true; material.polygonOffset = true; material.polygonOffsetFactor = 1; material.polygonOffsetUnits = 8; const m = new THREE.Mesh(d, material); m.renderOrder = -100; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'wzniesienie'; return m;
 }

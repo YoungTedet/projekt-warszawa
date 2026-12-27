@@ -8,7 +8,7 @@ const at = ([x, z], angle = AXIS) => new Carver({ x, z, angle, as: 'kamien' });
 
 // Obelisk z ciosów piaskowca, 21 m (oszacowane ze zdjęć): dwa stopnie, cokół, nadstawa z girlandami, zwężający się trzon i ostrosłup.
 function obelisk(mb, spot, n) {
-  const c = at(spot); c.mb = mb; const tone = (k, l = 0.30) => { const g = l * (0.86 + 0.28 * (((k * 73 + n * 31) % 97) / 97)); return [g, g * 0.93, g * 0.82]; }, ST = [0.235, 0.228, 0.215];
+  const c = at(spot); c.mb = mb; const tone = (k, l = 0.30) => { const g = l * (0.86 + 0.28 * (((k * 73 + n * 31) % 97) / 97)); return [g, g * 0.93, g * 0.82]; }, ST = [0.165, 0.16, 0.15];
   // Dwa stopnie z ciemnego, wyślizganego kamienia: bloki ze spoinami, wierzch jaśniejszy od desek i butów.
   STOPNIE.forEach(([r, y], j) => {
     const y0 = j ? STOPNIE[j - 1][1] : 0, B = 5, w = (2 * r) / B, e = 0.006; c.box(-r + 0.01, r - 0.01, -r + 0.01, r - 0.01, y0, y - 0.006, [0.09, 0.087, 0.08]);
@@ -20,7 +20,7 @@ function obelisk(mb, spot, n) {
   c.box(-1.84, 1.84, -1.84, 1.84, 4.9, 5.2, tone(11), { bottom: true }); c.box(-1.7, 1.7, -1.7, 1.7, 5.2, 5.34, tone(12)); c.taper(0, 0, 1.42, 1.36, 5.34, 6.2, tone(13));
   for (const a of [0, 1, 2, 3]) { // girlanda, narożne woluty i płyta na każdym boku nadstawy
     const d = ['S', 'W', 'N', 'E'][a], s = a < 2 ? 1 : -1, p = 1.68; c.panel(d, s * p, -0.75, 0.75, 2.75, 3.75, tone(20 + a, 0.25), null, 0.04);
-    for (let i = 0; i < 8; i++) { const t = (q) => -1.3 + (2.6 * q) / 8, y = (q) => 4.55 - 0.42 * Math.abs(Math.sin((q / 8) * Math.PI * 3)), P = (q) => (a % 2 ? [t(q), y(q), s * (p + 0.06)] : [s * (p + 0.06), y(q), t(q)]); c.bar(P(i), P(i + 1), 0.13, tone(30 + i, 0.24)); }
+    for (let i = 0; i < 24; i++) { const t = (q) => -1.3 + (2.6 * q) / 24, y = (q) => 4.55 - 0.42 * Math.abs(Math.sin((q / 24) * Math.PI * 3)), P = (q) => (a % 2 ? [t(q), y(q), s * (p + 0.06)] : [s * (p + 0.06), y(q), t(q)]); c.bar(P(i), P(i + 1), 0.13, tone(30 + i, 0.24)); }
     for (const q of [-1, 1]) { const u = a % 2 ? q * 1.62 : s * 1.8, v = a % 2 ? s * 1.8 : q * 1.62; c.box(u - 0.16, u + 0.16, v - 0.16, v + 0.16, 4.35, 4.95, tone(40 + a)); }
   }
   const N = 18, y0 = 6.2, y1 = 20.1, R = (y) => 1.25 - (0.43 * (y - y0)) / (y1 - y0);

@@ -19,6 +19,7 @@ let atlas;
 const los = (i) => { const q = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return q - Math.floor(q); };
 function rower(x, u, v, s, c, w = 9) { x.save(); x.translate(u, v); x.scale(s, s); x.strokeStyle = c; x.lineJoin = x.lineCap = 'round'; x.lineWidth = w; for (const k of [-38, 38]) { x.beginPath(); x.arc(k, 0, 32, 0, 7); x.stroke(); } x.lineWidth = w * 0.8; x.stroke(new Path2D('M-38 0L-14-48H26L38 0M-14-48L6 0L26-48M6 0H-38M26-48L21-68H38M-24-60H-4')); x.restore(); }
 function nadruki() {
+  if (typeof document === 'undefined') return new THREE.MeshBasicMaterial(); // testy w Node sprawdzają same siatki
   if (atlas) return atlas; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), na = (k, f) => { const [u, v, w, h] = POLE[k]; x.save(); x.beginPath(); x.rect(u, v, w, h); x.clip(); x.translate(u, v); f(w, h); x.restore(); }, tlo = (w, h, c) => { x.fillStyle = c; x.fillRect(0, 0, w, h); };
   const pole = (u, v, w, h, c, r = 12) => { x.fillStyle = c; x.beginPath(); x.roundRect(u, v, w, h, r); x.fill(); };
   na('ekran', (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0d3f3c'); g.addColorStop(1, '#0a2b30'); x.fillStyle = g; x.fillRect(0, 0, w, h); tlo(w, 54, '#0f6a63'); rower(x, 44, 36, 0.3, KREM, 11); write(x, 'Kółko', 84, 38, 24, { align: 0, weight: 1.2 }); write(x, '16:20', w - 20, 37, 21, { align: 1, weight: 1.1 });
