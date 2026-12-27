@@ -19,10 +19,10 @@ export class Telefon {
   constructor(root, { controls, radio, aparat, mixer, pora = () => 'day', poGlosnosci = () => {} }) {
     Object.assign(this, { controls, radio, aparat, mixer, pora, poGlosnosci }); this.stan = 'ukryty'; this.ekran = 'pulpit'; this.wiersz = 0; this.wiersze = []; this.przez = 'klawiatura'; this.rodzaj = 'xbox'; this.start = performance.now(); this.powt = 0; this.dawny = null; this.pomoc = 0; this.ruszaj = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const el = (this.el = document.createElement('div')); el.className = 'telefon'; el.dataset.stan = 'ukryty'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Telefon'); this.lagodna = KRZYWA(0); this.zywa = KRZYWA(0.22); el.style.setProperty('--lagodna', this.lagodna); el.style.setProperty('--zywa', this.zywa);
-    el.innerHTML = `<div class="ekran"><div class="pulpit"><div class="tapeta">${TAPETA}</div><p class="duzy"><small></small><b></b></p><div class="dok"></div></div>
+    el.innerHTML = `<div class="ekran"><div class="pulpit"><div class="tapeta">${TAPETA}</div><p class="duzy"><small></small><b></b></p><div class="dok"></div><div class="nad"></div></div>
       <div class="apka" hidden><div class="okladka"></div><div class="tresc"></div></div><div class="film" hidden></div>
-      <header><b class="zegar"></b><div class="wyspa"><i class="znaczek"></i>${SLUPKI}</div><span class="zasieg">${IKONY.zasieg}</span></header><i class="kreska"></i></div><p class="podpowiedz"></p>`;
-    root.append(el); const $ = (s) => el.querySelector(s); this.szyba = $('.ekran'); this.dom = $('.pulpit'); this.dok = $('.dok'); this.apka = $('.apka'); this.tresc = $('.tresc'); this.stopka = $('.podpowiedz'); this.film = $('.film'); this.zegar = $('.zegar'); this.okladka = $('.okladka');
+      <header><b class="zegar"></b><div class="wyspa"><i class="znaczek"></i>${SLUPKI}</div><span class="zasieg">${IKONY.zasieg}</span></header><i class="kreska"></i></div><p class="podpowiedz"></p><p class="regulamin">Regulamin YouTube wymaga, by film był zawsze widoczny</p>`;
+    root.append(el); const $ = (s) => el.querySelector(s); this.szyba = $('.ekran'); this.dom = $('.pulpit'); this.dok = $('.dok'); this.nad = $('.nad'); this.apka = $('.apka'); this.tresc = $('.tresc'); this.stopka = $('.podpowiedz'); this.film = $('.film'); this.zegar = $('.zegar'); this.okladka = $('.okladka');
     el.addEventListener('click', (e) => { const w = e.target.closest('[data-i]'), t = e.target.closest('[data-w]'), s = e.target.closest('.suwak'); document.activeElement?.blur?.(); this.przez = 'mysz'; if (s) return; if (t || e.target.closest('.kreska')) this.wroc(); else if (w) { this.wiersz = Number(w.dataset.i); this.wybierz(Number(e.target.closest('[data-d]')?.dataset.d ?? 0)); } this.rysuj(); });
     const suwak = (e) => { const s = e.type === 'pointerdown' ? e.target.closest('.suwak') : this.ciagnie; if (!s?.isConnected) return; if (e.type === 'pointerdown') { this.ciagnie = s; el.setPointerCapture?.(e.pointerId); } const q = s.getBoundingClientRect(); this.ustawGlos((e.clientX - q.left) / q.width); };
     el.addEventListener('pointerdown', suwak); el.addEventListener('pointermove', suwak); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { this.ciagnie = null; });
@@ -56,7 +56,7 @@ export class Telefon {
   pad(p, now) {
     if (this.rodzaj !== p.kind) this.rodzaj = p.kind; if (!this.otwarty) { if (!p.hit(B.LEFT) || p.on(B.LB)) return p; this.przez = 'pad'; this.otworz(); return this.bez(p); }
     if ([...MOJE].some((i) => p.hit(i))) this.przez = 'pad'; const y = p.on(B.UP) ? -1 : p.on(B.DOWN) ? 1 : 0, x = p.on(B.LEFT) ? -1 : p.on(B.RIGHT) ? 1 : 0, nowy = [B.UP, B.DOWN, B.LEFT, B.RIGHT].some((i) => p.hit(i));
-    if ((y || x) && (nowy || now > this.powt)) { this.powt = now + (nowy ? 340 : this.aparat.on ? 60 : 110); this.ruch(x, y, nowy); } if (p.hit(B.A)) this.zatwierdz(); else if (p.hit(B.B)) this.wroc(); return this.bez(p);
+    if ((y || x) && (nowy || now > this.powt)) { this.powt = now + (nowy ? 340 : this.aparat.on ? 60 : 110); this.ruch(x, y, nowy); } if (p.hit(B.A)) this.zatwierdz(); else if (p.hit(B.B)) { this.wroc(); this.trzymaB = now; } else if (!p.on(B.B)) this.trzymaB = 0; else if (this.trzymaB && now - this.trzymaB > 450) { this.trzymaB = 0; this.schowaj(); } return this.bez(p);
   }
   bez(p) { return { ...p, on: (i) => !MOJE.has(i) && p.on(i), hit: (i) => !MOJE.has(i) && p.hit(i), value: (i) => (MOJE.has(i) ? 0 : p.value(i)) }; }
   // Klawisz; true, gdy nie ma trafić do gry.
@@ -79,7 +79,9 @@ export class Telefon {
   stuk() { const b = this.przyciski()[this.wiersz]; if (b && this.ruszaj) b.animate([{ scale: 1 }, { scale: 0.94, offset: 0.35 }, { scale: 1 }], { duration: 240, easing: 'ease-out' }); }
   wybierz(d = 0) { const w = this.wiersze[this.wiersz]; if (!w) return; if (d && w.zmien) w.zmien(d); else if (w.zrob) w.zrob(); else w.zmien?.(1); }
   // ---------- ekrany ----------
-  pulpit() { return [{ klasa: 'app', kolumny: 3, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 3, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 3, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }]; }
+  // Przycisk chowania z klawiszem, którym zrobi się to samo bez szukania go na ekranie.
+  chowanie(klasa) { return { klasa: `${klasa} schowaj`, html: `${IKONY.schowaj}<span>Schowaj telefon</span><kbd>${this.przez === 'pad' ? `przytrzymaj ${nameOf(this.rodzaj, B.B)}` : 'P'}</kbd>`, zrob: () => this.schowaj() }; }
+  pulpit() { return [{ klasa: 'app', kolumny: 3, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 3, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 3, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }, this.chowanie('pigula')]; }
   ustawGlos(v) { this.mixer.set('radio', Math.min(1, Math.max(0, Math.round(v * 20) / 20))); this.poGlosnosci(); this.glos(); }
   async wybierzFolder(f) {
     const R = this.radio; if (navigator.userActivation && !navigator.userActivation.isActive) { R.stan = 'Przeglądarka otworzy folder tylko po kliknięciu myszą albo klawiszu Enter.'; return this.rysuj(); }
@@ -87,7 +89,7 @@ export class Telefon {
   }
   radioRzedy() {
     const R = this.radio, pliki = R.zrodlo === 'pliki', S = R.stacja, mam = new Map(R.lista.map((p) => [p.wzor ?? p, p])), ta = R.teraz?.p ?? R.kolejka.find((q) => q.p)?.p;
-    const W = [{ klasa: 'guz graj', kolumny: 2, grupa: 'graj', nazwa: R.gra ? 'Zatrzymaj' : 'Graj', html: R.gra ? IKONY.pauza : IKONY.graj, zrob: () => R.przelacz() }, { klasa: 'guz', kolumny: 2, grupa: 'graj', nazwa: 'Następna piosenka', html: IKONY.dalej, zrob: () => R.nastepna() }, { klasa: 'glosnosc', nazwa: 'Głośność', html: `${IKONY.cicho}<i class="suwak"><em></em></i>${IKONY.glosno}`, zrob: () => {}, zmien: (d) => this.ustawGlos(this.mixer.vol.radio + d * 0.1) }];
+    const W = [{ klasa: 'guz graj', kolumny: 2, grupa: 'graj', nazwa: R.gra ? 'Zatrzymaj' : 'Graj', html: R.gra ? IKONY.pauza : IKONY.graj, zrob: () => R.przelacz() }, { klasa: 'guz', kolumny: 2, grupa: 'graj', nazwa: 'Następna piosenka', html: IKONY.dalej, zrob: () => R.nastepna() }, { klasa: 'glosnosc', nazwa: 'Głośność', html: `${IKONY.cicho}<i class="suwak"><em></em></i>${IKONY.glosno}`, zrob: () => {}, zmien: (d) => this.ustawGlos(this.mixer.vol.radio + d * 0.1) }, this.chowanie('rzad')];
     STACJE.forEach((s, i) => W.push({ klasa: `stacja ${s.id}${i === R.nr ? ' on' : ''}`, kolumny: 2, grupa: 'stacje', html: `<strong>${s.nazwa}</strong><small>${i === R.nr ? (R.gra ? 'Na antenie' : 'Wybrana') : 'Przełącz'}</small>`, zrob: () => { if (i !== R.nr) { R.ustawStacje(i); if (!R.gra && R.lista.length) R.graj(); } else R.przelacz(); } }));
     W.push({ klasa: 'zrodlo', nazwa: 'Skąd grać', html: '<i class="wybor"><u>YouTube</u><u>Moje pliki</u></i>', zmien: () => R.ustawZrodlo(pliki ? 'youtube' : 'pliki') });
     if (pliki) { if (this.dawny && !R.pliki) W.push({ klasa: 'rzad', html: `${IKONY.folder}<span>Wczytaj znowu folder „${esc(this.dawny.nazwa)}”</span>`, zrob: () => this.wybierzFolder(this.dawny.wczytaj) }); W.push({ klasa: 'rzad', html: `${IKONY.folder}<span>${R.pliki ? 'Zmień folder z piosenkami' : 'Wybierz folder z piosenkami'}<small>${R.pliki ? `Znalezione: ${R.lista.length}` : 'Pliki zostają na Twoim dysku'}</small></span>`, zrob: () => this.wybierzFolder(folder.wybierz) }); }
@@ -95,7 +97,7 @@ export class Telefon {
     S.piosenki.forEach((p, i) => { const q = pliki ? mam.get(p) : p, da = q && R.dostepna(q), gra = q && q === ta; W.push({ naglowek: i ? '' : 'Polecane piosenki', klasa: `piosenka${da ? '' : ' brak'}${gra ? ' gra' : ''}${i ? '' : ' pierwsza'}${i === S.piosenki.length - 1 ? ' ostatnia' : ''}`, html: `<span><b>${esc(p.t)}</b><small>${esc(p.a)}${!pliki && p.film ? `, film: ${esc(p.film)}` : ''}</small></span>${gra ? SLUPKI : `<i>${da ? minuty(p.s) : pliki ? 'brak pliku' : 'niedostępna'}</i>`}`, zrob: () => { if (da) R.graj(q); } }); });
     wlasne.forEach((p, i) => W.push({ naglowek: i ? '' : 'Inne z Twojego folderu', klasa: `piosenka${p === ta ? ' gra' : ''}${i ? '' : ' pierwsza'}${i === wlasne.length - 1 ? ' ostatnia' : ''}`, html: `<span><b>${esc(p.t)}</b><small>${esc(p.a)}</small></span>${p === ta ? SLUPKI : ''}`, zrob: () => R.graj(p) })); return W;
   }
-  zdjeciaRzedy() { const Z = this.aparat.zdjecia; return [{ klasa: 'rzad', html: `${IKONY.aparat}<span>Zrób zdjęcie</span>`, zrob: () => this.otworzAparat() }, ...Z.map((z) => ({ klasa: 'fotka', kolumny: 3, grupa: 'fotki', nazwa: `Zdjęcie z ${z.kiedy}`, html: `<img src="${z.url}" alt="">`, zrob: () => { this.wybrane = z; this.idz('zdjecie'); } }))]; }
+  zdjeciaRzedy() { const Z = this.aparat.zdjecia; return [{ klasa: 'rzad', html: `${IKONY.aparat}<span>Zrób zdjęcie</span>`, zrob: () => this.otworzAparat() }, this.chowanie('rzad'), ...Z.map((z) => ({ klasa: 'fotka', kolumny: 3, grupa: 'fotki', nazwa: `Zdjęcie z ${z.kiedy}`, html: `<img src="${z.url}" alt="">`, zrob: () => { this.wybrane = z; this.idz('zdjecie'); } }))]; }
   zdjecieRzedy() { const z = this.wybrane; return [{ klasa: 'guzik', kolumny: 2, grupa: 'foto', html: `${IKONY.zapisz}<span>Zapisz</span>`, zrob: () => this.aparat.zapisz(z) }, { klasa: 'guzik zly', kolumny: 2, grupa: 'foto', html: `${IKONY.kosz}<span>Usuń</span>`, zrob: () => { this.aparat.usun(z); this.idz('zdjecia', -1); } }]; }
   // Część ekranu, której się nie wybiera.
   gora() {
@@ -105,13 +107,13 @@ export class Telefon {
   }
   // ---------- rysowanie ----------
   godzina() { const m = (GODZINA[this.pora()] ?? 720) + Math.floor((performance.now() - this.start) / 60000); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; }
-  przyciski() { return (this.ekran === 'pulpit' ? this.dok : this.tresc).querySelectorAll('[data-i]'); }
-  html(W) { return W.map((w, i) => `${w.naglowek ? `<h3>${w.naglowek}</h3>` : ''}<button data-i="${i}" class="${w.klasa}"${w.nazwa ? ` aria-label="${esc(w.nazwa)}"` : ''}>${w.html}</button>`).join(''); }
+  przyciski() { return (this.ekran === 'pulpit' ? this.dom : this.tresc).querySelectorAll('[data-i]'); }
+  html(W, od = 0) { return W.map((w, i) => `${w.naglowek ? `<h3>${w.naglowek}</h3>` : ''}<button data-i="${i + od}" class="${w.klasa}"${w.nazwa ? ` aria-label="${esc(w.nazwa)}"` : ''}>${w.html}</button>`).join(''); }
   rysuj(pokaz = false) {
     const R = this.radio, el = this.el, film = R.film && (R.gra || (this.otwarty && !!R.teraz)); if (!this.otwarty) this.stan = R.film && R.gra ? 'nizej' : 'ukryty'; // dopóki film gra, musi być widoczny
     el.dataset.stan = this.aparat.on ? 'aparat' : this.stan; el.dataset.ekran = this.ekran; el.dataset.stacja = R.stacja.id; el.classList.toggle('gra', R.gra); el.classList.toggle('z-filmem', film); this.film.hidden = !film;
     if (this.stan === 'ukryty' && !el.dataset.byl) return; el.dataset.byl = '1'; this.czas(); if (!this.otwarty || this.aparat.on) return;
-    if (!this.dok.children.length) this.dok.innerHTML = this.html(this.pulpit());
+    const D = this.pulpit(), nad = this.html(D.slice(-1), D.length - 1); if (!this.dok.children.length) this.dok.innerHTML = this.html(D.slice(0, -1)); if (this.byloNad !== nad) this.nad.innerHTML = this.byloNad = nad;
     this.wiersze = { pulpit: () => this.pulpit(), radio: () => this.radioRzedy(), zdjecia: () => this.zdjeciaRzedy(), zdjecie: () => this.zdjecieRzedy() }[this.ekran](); this.wiersz = Math.max(0, Math.min(this.wiersze.length - 1, this.wiersz));
     if (this.ekran !== 'pulpit') {
       this.apka.hidden = false; this.apka.dataset.ekran = this.ekran; this.okladka.className = `okladka ${R.stacja.id}`; const o = `<strong>${R.stacja.nazwa}</strong>${SLUPKI}`; if (this.bylaOkl !== o) this.okladka.innerHTML = this.bylaOkl = o;
@@ -119,8 +121,8 @@ export class Telefon {
       if (html !== this.bylo) { const top = this.tresc.scrollTop, ten = this.tresc.dataset.ekran === this.ekran, t0 = this.tresc.querySelector('.utwor b')?.textContent; this.tresc.innerHTML = this.bylo = html; this.tresc.dataset.ekran = this.ekran; this.tresc.scrollTop = ten ? top : 0; const u = this.tresc.querySelector('.utwor'); if (ten && u && this.ruszaj && u.firstChild.textContent !== t0) u.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: this.lagodna }); }
       const w = this.tresc.querySelector('.wybor'); if (w) w.dataset.k = R.zrodlo === 'pliki' ? 1 : 0; this.glos(); this.postep();
     }
-    const l = this.przyciski(); l.forEach((b, i) => b.classList.toggle('wsk', i === this.wiersz && this.przez !== 'mysz')); if (pokaz && this.ekran !== 'pulpit') { if (this.wiersz < 2) this.tresc.scrollTo({ top: 0, behavior: 'smooth' }); else l[this.wiersz]?.scrollIntoView({ block: 'nearest', behavior: this.ruszaj ? 'smooth' : 'auto' }); }
-    const A = nameOf(this.rodzaj, B.A), Bb = nameOf(this.rodzaj, B.B), w = this.wiersze[this.wiersz], t = this.przez === 'pad' ? `Krzyżak: ${w?.zmien ? 'wybór i zmiana' : 'wybór'}, ${A}: zatwierdź, ${Bb}: wróć` : this.przez === 'mysz' ? 'P: schowaj telefon' : 'Strzałki, Enter: zatwierdź, Esc: wróć, P: schowaj'; if (this.stopka.textContent !== t) { this.stopka.textContent = t; this.pomoc = performance.now() + PODPOWIEDZ; } this.stopka.classList.toggle('on', performance.now() < this.pomoc);
+    const l = this.przyciski(); l.forEach((b, i) => b.classList.toggle('wsk', i === this.wiersz && this.przez !== 'mysz')); if (pokaz && this.ekran !== 'pulpit') { if (this.wiersz < 3) this.tresc.scrollTo({ top: 0, behavior: 'smooth' }); else l[this.wiersz]?.scrollIntoView({ block: 'nearest', behavior: this.ruszaj ? 'smooth' : 'auto' }); }
+    const A = nameOf(this.rodzaj, B.A), Bb = nameOf(this.rodzaj, B.B), w = this.wiersze[this.wiersz], t = this.przez === 'pad' ? `Krzyżak: ${w?.zmien ? 'wybór i zmiana' : 'wybór'}, ${A}: zatwierdź, ${Bb}: wróć, przytrzymaj ${Bb}: schowaj` : this.przez === 'mysz' ? 'P: schowaj telefon' : 'Strzałki, Enter: zatwierdź, Esc: wróć, P: schowaj'; if (this.stopka.textContent !== t) { this.stopka.textContent = t; this.pomoc = performance.now() + PODPOWIEDZ; } this.stopka.classList.toggle('on', performance.now() < this.pomoc);
   }
   glos() { this.tresc.querySelector('.suwak')?.style.setProperty('--v', this.mixer.vol.radio); }
   czas() { const g = this.godzina(); if (this.zegar.textContent === g) return; this.zegar.textContent = g; this.dom.querySelector('.duzy b').textContent = g; this.dom.querySelector('.duzy small').textContent = DZIEN.format(new Date()); }

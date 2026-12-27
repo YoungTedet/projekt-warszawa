@@ -1,6 +1,6 @@
 # Radio i telefon w grze
 
-Telefon otwiera krzyżak w lewo na padzie albo klawisz P. Na pulpicie są dwie aplikacje: Radio i Aparat.
+Telefon otwiera krzyżak w lewo na padzie albo klawisz P. Chowa go przycisk „Schowaj telefon”, klawisz P albo przytrzymane B (kółko) na padzie. Na pulpicie są dwie aplikacje: Radio i Aparat.
 
 ## Dwie wersje radia
 
