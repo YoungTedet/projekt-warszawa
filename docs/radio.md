@@ -32,3 +32,7 @@ W Safari trzeba raz kliknąć w film, bo przeglądarka nie puszcza dźwięku z r
 
 Układ i ruch są wzorowane na współczesnych telefonach (dok, wyspa u góry, aplikacja wyrastająca z ikony), ale rysunki, ikony i tapeta są własne i nie zawierają znaków ani plików Apple. Sprawdzone gotowe rozwiązania: devices.css (sama ramka), Framework7 i Konsta UI (MIT, całe frameworki dla kilku ekranów), okikio/spring-easing (MIT). Żadnego nie dołączyliśmy: ramka to kilka linii CSS, a sprężynę liczy `sprezyna()` w `src/ui/telefon.js` i zapisuje jako [`linear()`](https://developer.chrome.com/docs/css-ui/css-linear-easing-function). Ruszają się tylko `transform`, `opacity` i `clip-path`, a rozmycia tła nie ma, bo kosztowałoby kartę w każdej klatce gry.
 Spotify nie wchodzi w grę: [zasady dla programistów](https://developer.spotify.com/policy) zabraniają używania ich muzyki w grach.
+
+## Głośność
+
+Filmu z YouTube nie da się podgłośnić ponad 100%, więc gdy radio gra, cichnie gra: miasto o 9 dB, gwar o 10, ludzie o 5, deska o 3 (`POD_RADIEM` w `src/audio/mixer.js`). Szyna radia ma zapas `GLOSNIEJ` (1,6), dzięki któremu suwaki poniżej 80% mniej ściszają film.
