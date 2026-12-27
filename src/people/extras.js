@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mat as tw, staly, ruchomy } from '../world/przedmioty.js';
 import { BREEDS, COATS, dogMesh, coat, DogRig, ROW } from './dog-rig.js';
 
 // Psy, smycze i wózki dziecięce: po jednej siatce instancji. Pies: kształt rasy i umaszczenie w teksturach (numer wierzchołka), kości z dog-rig.js; zachowanie w dogs.js.
-const paint = (g, c, leg = 0, py = 0) => { g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, col = new THREE.Color(c), a = new Float32Array(n * 3), b = new Float32Array(n * 2); for (let i = 0; i < n; i++) { col.toArray(a, i * 3); b[i * 2] = leg; b[i * 2 + 1] = py; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('aLeg', new THREE.BufferAttribute(b, 2)); g.deleteAttribute('uv'); return g; };
+const paint = (g, c, leg = 0, py = 0) => { g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, col = Array.isArray(c) ? c : new THREE.Color(c).toArray(), a = new Float32Array(n * 3), b = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a.set(col, i * 3); b[i * 2] = leg; b[i * 2 + 1] = py; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('aLeg', new THREE.BufferAttribute(b, 2)); g.deleteAttribute('uv'); return g; };
 const ball = (x, y, z, a, b, c, n = 12) => new THREE.SphereGeometry(1, n, Math.round(n * 0.7)).scale(a, b, c).translate(x, y, z);
 const bar = (a, b, r0, r1 = r0, n = 8) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), L = d.length(); return new THREE.CylinderGeometry(r1, r0, L, n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.divideScalar(L))).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); };
 
-// Wózek spacerowy: gondola z budką, stelaż, koła i rączka w −x.
+// Wózek spacerowy: gondola z budką, stelaż, koła i rączka w −x. Barwę instancji dostaje tylko płótno gondoli (staly() wyłącza ją dla reszty).
 function strollerModel() {
-  const M = '#2b2d31', S = '#8d9195', W = '#ffffff', seat = new THREE.CapsuleGeometry(0.17, 0.42, 6, 16).rotateZ(Math.PI / 2).scale(1, 0.62, 1.05).translate(0.03, 0.66, 0), hood = new THREE.SphereGeometry(0.235, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 1.05, 0.9).rotateZ(0.5).translate(-0.12, 0.74, 0), p = [paint(seat, W), paint(hood, W), paint(ball(-0.03, 0.78, 0, 0.075, 0.07, 0.07), '#e2b494'), paint(ball(0.12, 0.745, 0, 0.17, 0.05, 0.13), '#d8d2c4'), paint(new THREE.BoxGeometry(0.42, 0.03, 0.3).translate(0, 0.27, 0), M)];
+  const M = staly(tw('guma', '#2b2d31')), S = staly(tw('ocynk', '#8d9195')), W = tw('plotno', 1, 1, 1), seat = new THREE.CapsuleGeometry(0.17, 0.42, 6, 16).rotateZ(Math.PI / 2).scale(1, 0.62, 1.05).translate(0.03, 0.66, 0), hood = new THREE.SphereGeometry(0.235, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(1, 1.05, 0.9).rotateZ(0.5).translate(-0.12, 0.74, 0), p = [paint(seat, W), paint(hood, W), paint(ball(-0.03, 0.78, 0, 0.075, 0.07, 0.07), staly(tw('zwykly', '#e2b494'))), paint(ball(0.12, 0.745, 0, 0.17, 0.05, 0.13), staly(tw('plotno', '#d8d2c4'))), paint(new THREE.BoxGeometry(0.42, 0.03, 0.3).translate(0, 0.27, 0), M)];
   for (const s of [-1, 1]) p.push(paint(bar([-0.44, 1.0, s * 0.2], [0.27, 0.16, s * 0.22], 0.012, 0.012, 6), S), paint(bar([0.16, 0.66, s * 0.2], [-0.3, 0.16, s * 0.24], 0.012, 0.012, 6), S), paint(new THREE.TorusGeometry(0.115, 0.022, 8, 18).translate(-0.3, 0.137, s * 0.26), M), paint(new THREE.TorusGeometry(0.08, 0.02, 8, 16).translate(0.3, 0.1, s * 0.22), M), paint(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 10).rotateX(Math.PI / 2).translate(-0.3, 0.137, s * 0.26), S));
   p.push(paint(bar([-0.44, 1.0, -0.2], [-0.44, 1.0, 0.2], 0.017, 0.017, 8), M)); return mergeGeometries(p);
 }
@@ -32,7 +33,7 @@ const DOG_FUR = `float dogHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17
 export class Extras {
   constructor(scene) {
     this.scene = scene; const mesh = (g, n, m, d) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (d) o.customDepthMaterial = d; o.setColorAt(0, CLOTH[0]); o.count = 0; scene.add(o); return o; };
-    this.carts = mesh(strollerModel(), 40, new THREE.MeshLambertMaterial({ vertexColors: true }), null);
+    this.carts = mesh(strollerModel(), 40, ruchomy('rzeczy'), null);
     // Psy.
     const { g, shape, furs } = dogParts(); this.bones = new Float32Array(MAX * ROW * 4); this.boneMap = floats(this.bones, ROW, MAX); this.info = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('iDog', this.info);
     const mat = new THREE.MeshLambertMaterial(), deep = new THREE.MeshDepthMaterial({ depthPacking: THREE.BasicDepthPacking }); mat.customProgramCacheKey = () => 'psy'; deep.customProgramCacheKey = () => 'psy-cien';

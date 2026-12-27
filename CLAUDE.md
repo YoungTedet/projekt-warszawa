@@ -161,6 +161,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - `stride()` w `crowd.js` pilnuje, żeby stopa podporowa się nie ślizgała; przesunięcie obrazu `ox`, `oz` dodaje tylko tłum uliczny (`glide`), bo w metrze `a.x` jest stanem ruchu.
 - Nowe pole auta, tramwaju lub pieszego dopisz do `CAR`, `TRAMCAR` (`traffic.js`) albo `BLANK` (`walkers.js`); dopisywane w locie spowalnia każdy odczyt.
 - `CollisionWorld.room` i `Ground.spot` pamiętają wynik dla pól 0,5 m. Bryły dodawaj przez `add`, a po dodaniu nie zmieniaj ich obrysu; `off` wolno przełączać.
+- Faktura przedmiotów (`przedmioty.js`): rzecz, która stoi, bierze `propMaterial`, a rzecz, która się rusza, `ruchomy()`, bo `propMaterial` dobiera fragment tekstury z położenia i wzór pływałby po jadącym wagonie. Geometrii bez barwy w wierzchołkach nadaje ją `okryj(g, ...mat('stal', barwa))`; szkło pod ziemią to `szybaPod()`, na ulicy `szyba()` (`tworzywo.js`).
 - `sim.seen` rozstrzyga, gdzie coś może się pojawić lub zniknąć; `sim.sighted` (pamięta wynik 6–9 klatek) służy tylko do rzadszego liczenia.
 - Materiały dodane po wczytaniu miasta przygotuj przez `world.warm(renderer, camera, post.main)`, inaczej pierwszy widok zatnie grę.
 - `traffic-test.mjs` ma opcje `--po-kolei` i `--kadr`; po zmianie w ruchu lub u pieszych uruchom też `--kadr`.
