@@ -6,6 +6,7 @@ import { readProps, readSlabs, slabHeight, benchBack, PROP } from '../data/props
 import { parkCars } from './cars.js';
 import { paint, box, cyl, propMaterial, hd, isFine, softBox, turned, sweep, pipe, flat, arc } from './parts.js';
 import { made, mat, goly, withMaterial } from './przedmioty.js';
+import { szyba } from './tworzywo.js';
 import { wallMaterial } from './surface.js';
 import { worldUniforms } from './shared.js';
 import { POST, postMaterial, postLod, postLean } from './slupki.js';
@@ -105,7 +106,7 @@ const named = (g, name) => Object.assign(g, { name });
 const TIMBER = [0.14, 0.06, 0.028, 0.25], BENCH = readyModel('bench', goly(bench(1, false)), TIMBER), BENCH_BACK = readyModel('backed', goly(bench(1, true)), TIMBER);
 const TABLE = readyModel('cafe', named(goly(cafeTable(0)), 'ogródek listwy'), [0.26, 0.12, 0.045, 0.25]); // drewniane komplety to pobrany model z teksturą, wiklinowe i metalowe są nasze
 const STOP = readyWall('shelter', shelter(), paint(box(3.6, 0.03, 0.09, 0, 2.40, 0.72), 3, 2.9, 2.6), 'lakier'); // świetlówka zostaje nasza
-const glassMaterial = new THREE.MeshLambertMaterial({ color: '#9fc0c4', transparent: true, opacity: 0.22, depthWrite: false });
+const glassMaterial = szyba({ color: '#9fc0c4', opacity: 0.22, name: 'szyba wiaty' }); glassMaterial.side = THREE.FrontSide; // szyba jest cienką bryłą, więc z każdej strony widać jedną warstwę
 const CLOTH = ['#e9e2d0', '#e9e2d0', '#a63c34', '#3d6b57', '#d9a441'].map((c) => new THREE.Color(c));
 const POSTER = ['#d8cfae', '#b7c7cf', '#d3a79a', '#c9c3d6', '#b9cdb4', '#d9d9d6'].map((c) => new THREE.Color(c));
 

@@ -1,17 +1,18 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint } from '../world/parts.js';
+import { mat, ruchomy } from '../world/przedmioty.js';
 import { SLOT } from './rzeczy-siatka.js';
 import { clipOf } from './chody.js';
 
 // Rzeczy wypuszczone z ręki przy odskoku: kubek zostaje na chodniku z plamą kawy, telefon właściciel podnosi (ruch `pick`).
 const HAND = { phone: [SLOT.phone], cup: [SLOT.cup, SLOT.ice, SLOT.glass] }, MAX = 12, STAYS = 40, G = 9.81;
-const C = (g, h) => paint(g, ...new THREE.Color(h).toArray());
+const C = (g, rodzaj, h) => paint(g, ...mat(rodzaj, h));
 export class Dropped {
   constructor(scene) {
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), mesh = (g) => { const m = new THREE.InstancedMesh(g, mat, MAX); m.count = 0; m.visible = false; m.frustumCulled = false; m.userData.place = 'both'; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
-    this.cup = mesh(mergeGeometries([C(new THREE.CylinderGeometry(0.041, 0.031, 0.105, 14), '#efe9dc'), C(new THREE.CylinderGeometry(0.0415, 0.0385, 0.045, 14, 1, true), '#8a5a3c'), C(new THREE.CylinderGeometry(0.043, 0.043, 0.012, 14).translate(0, 0.056, 0), '#2b2624')]));
-    this.phone = mesh(C(new THREE.BoxGeometry(0.15, 0.009, 0.073), '#17181b')); this.list = []; this.o = new THREE.Object3D();
+    const lakier = ruchomy('rzeczy'), mesh = (g) => { const m = new THREE.InstancedMesh(g, lakier, MAX); m.count = 0; m.visible = false; m.frustumCulled = false; m.userData.place = 'both'; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
+    this.cup = mesh(mergeGeometries([C(new THREE.CylinderGeometry(0.041, 0.031, 0.105, 14), 'papier', '#efe9dc'), C(new THREE.CylinderGeometry(0.0415, 0.0385, 0.045, 14, 1, true), 'papier', '#8a5a3c'), C(new THREE.CylinderGeometry(0.043, 0.043, 0.012, 14).translate(0, 0.056, 0), 'plastik', '#2b2624')]));
+    this.phone = mesh(C(new THREE.BoxGeometry(0.15, 0.009, 0.073), 'plastik', '#17181b')); this.list = []; this.o = new THREE.Object3D();
     const s = new THREE.Shape(); for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI * 2, r = 0.15 + 0.035 * Math.sin(a * 3 + 1) + 0.025 * Math.sin(a * 5); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * 1.35, Math.sin(a) * r); }
     this.spill = new THREE.InstancedMesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#2e1d12', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MAX); Object.assign(this.spill, { count: 0, visible: false, frustumCulled: false }); this.spill.userData.place = 'both'; scene.add(this.spill);
   }

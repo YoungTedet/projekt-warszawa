@@ -2,6 +2,7 @@
 // Bryły i wymiary: landmarks/palac-kultury.js. Wszystko poza napisami trafia do czterech siatek, po jednej na stronę budynku.
 import { Carver } from './rzezbiarz.js';
 import { FRAME, FLOOR, ENDS, END_FRONT, END_OUTER, WINGS, WING_COLS, GATES, GATE_V, ARCH, DRUM, HOARDING, CABINS, NETTING, STOCK, SKIP, CHEEK, PORTICOS, SIDE, SIDE_V, SIDE_COLS, onDrum } from '../palac-kultury.js';
+import { HUBBA } from '../palac-zachod.js';
 import { TAG, tagged, plain, turned, figure, candelabrum, column, arcBand, console as bracket, cartouche } from './palac-rzezba.js';
 
 const WALL = 0xc6b99f, TRIM = 0xdad0bb, PALE = 0xe4dbc7, STATUE = 0xcfc3a7, BRONZE = 0x2b2620, ZINC = 0x8d9493, INNER = 0xb7a98d;
@@ -120,7 +121,7 @@ export function boki(sign) {
 
   // --- drobne portyki i kolumnady od placu ---
   for (const [u, v, d] of PORTICOS) {
-    const E = d < 0 ? 'E' : 'W', wall = v - d * 5.1; for (const o of [-4.7, -1.75, 1.75, 4.7]) column(c, u + o, v - d * 1.1, 0.6, FLOOR.small, 9.6, PALE);
+    const E = d < 0 ? 'E' : 'W', wall = v - d * 5.1; for (const o of [-4.7, -1.75, 1.75, 4.7]) column(c, u + o, v - d * 1.1, 0.6, FLOOR.small, 9.6, PALE, false, d > 0 && u === HUBBA.u ? [HUBBA.base.r, HUBBA.base.h, 0x4c4843] : null);
     tagged(c, TAG.PORCH, () => c.panel(E, wall, u - 5.9, u + 5.9, FLOOR.small, 9.6, INNER, null, 0.03)); ceiling(c, u - 5.9, u + 5.9, Math.min(wall, v - d * 0.2), Math.max(wall, v - d * 0.2), 9.58, 4, 1);
     for (const o of [-3.2, 0, 3.2]) { door(c, E, wall, u + o, FLOOR.small, 4.2, 1.9); pane(c, E, wall, u + o, 5.2, 8.4, 1.9, { rows: 2 }); }
     const key = v < 0 ? (u > 0 ? 'dramat' : 'teatr') : u === 70 ? 'info' : u === -75 ? 'technika' : null; if (key) sign.flat(c, key, E, v, u, 11.1, key === 'teatr' ? 1.5 : 1.05, 0.12);

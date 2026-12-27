@@ -1,5 +1,6 @@
 import { headOn } from './carry.js';
 import * as THREE from 'three';
+import { mat, okryj, ruchomy } from '../world/przedmioty.js';
 import { Pusta } from '../people/pusta.js';
 import { rx, ry, rz, app, add, cross, euler, solve, BONE, J } from '../people/rig.js';
 import { FLIPS } from './tricks.js';
@@ -15,8 +16,10 @@ import { CHWYT_TEL } from '../player/telefon-reka.js';
 
 const DECK = 0.115, V = (x, y, z) => new THREE.Vector3(x, y, z), ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
+// Deska: barwa siedzi w `color` materiału (czyta ją people/skaterzy.js), a rodzaj powierzchni w wierzchołkach. JASNO wyrównuje przyciemnienie dołu przedmiotów w przedmioty.js.
+const JASNO = 1.25, skora = (rodzaj, color, params = {}) => Object.assign(ruchomy('deska', { color, ...params }), { userData: { rodzaj } });
 export function boardModel() {
-  const g = new THREE.Group(), grip = new THREE.MeshLambertMaterial({ color: '#23262b' }), wood = new THREE.MeshLambertMaterial({ color: '#d6452f' }), steel = new THREE.MeshPhongMaterial({ color: '#a7adb3', shininess: 60 }), pu = new THREE.MeshLambertMaterial({ color: '#eadfbd' }), ply = new THREE.MeshLambertMaterial({ color: '#d2ad74', side: THREE.DoubleSide });
+  const g = new THREE.Group(), grip = skora('guma', '#23262b'), wood = skora('olejne', '#d6452f'), steel = skora('stal', '#a7adb3'), pu = skora('plastik', '#eadfbd'), ply = skora('sklejka', '#d2ad74', { side: THREE.DoubleSide });
   // Blat: zaokrąglony obrys z podniesionym nosem i ogonem.
   const deck = (y, m) => {
     const s = new THREE.PlaneGeometry(0.205, 0.81, 6, 24).rotateX(-Math.PI / 2), p = s.attributes.position;
@@ -37,6 +40,7 @@ export function boardModel() {
     const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 8).rotateZ(Math.PI / 2), steel); axle.position.set(0, -0.05, 0); g.add(base); truck.add(axle);
     for (const x of [-0.088, 0.088]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.034, 14).rotateZ(Math.PI / 2), pu); w.position.set(x, -0.052, 0); w.name = 'wheel'; w.castShadow = true; truck.add(w); }
   }
+  g.traverse((o) => { if (o.isMesh && !o.geometry.attributes.color) okryj(o.geometry, ...mat(o.material.userData.rodzaj, JASNO)); });
   return g;
 }
 

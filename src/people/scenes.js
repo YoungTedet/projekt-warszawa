@@ -3,7 +3,7 @@ import { inPolygon } from '../geo/polygon.js';
 import { Ground, YARD } from './podloze.js';
 import { MEADOWS } from './dogs.js';
 import { zamek } from '../obszar.js';
-import { TURYSCI, STADA, PARK, LODY, GRAJEK, Z_PSEM } from './zamek-sceny.js';
+import { STADA, PARK, LODY, GRAJEK, Z_PSEM } from './zamek-sceny.js';
 import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
 import { benchSeat, CHAIR } from './siedziska.js';
 import { planTypow, planZiomka, ubierzMiejsca, ustawKawiarnie } from './typy.js';
@@ -75,13 +75,7 @@ export function* planSteps(city, collision, stops = []) {
     }
   }
 
-  yield;
-  // Turyści przed Pałacem: jedni robią zdjęcia, drudzy pozują.
-  for (let k = 0; k < (zamek ? TURYSCI.length * 9 : 11); k++) {
-    const T = zamek && TURYSCI[Math.floor(k / 9)], [x, z] = T ? [T.x + (rnd(k, 31) - 0.5) * 2 * T.r, T.z + (rnd(k, 32) - 0.5) * 2 * T.r] : [196 + rnd(k, 31) * 62, -4 + rnd(k, 32) * 104], to = T ? Math.atan2(T.co[1] - z, T.co[0] - x) : Math.atan2(-4 - z, 4 - x), s = rnd(k, 33); if (T && Math.hypot(x - T.co[0], z - T.co[1]) < 7) continue; if (!free(x, z, 0.6)) continue; add(x, z, to, 'photo', s); taken.push([x, z, 1]);
-    const px = x + Math.cos(to) * 2.6, pz = z + Math.sin(to) * 2.6; if (s < 0.6 && free(px, pz, 0.5)) { add(px, pz, to + Math.PI, some(['idle', 'listen', 'crossed'], s * 11), rnd(k, 34)); if (s < 0.3) add(px - Math.sin(to) * 0.55, pz + Math.cos(to) * 0.55, to + Math.PI, 'idle', rnd(k, 35)); taken.push([px, pz, 0.9]); }
-  }
-
+  yield; // zdjęcia robią przechodnie, którzy przystają i idą dalej (widoki.js)
   // Trawniki: koce, opalanie, siedzenie w kółku. Najgęściej w parku Świętokrzyskim.
   const park = zamek ? PARK : { x: 60, z: -240, r: 210 };
   for (const t of tiles) for (const a of t.areas) {
@@ -115,7 +109,7 @@ export function* planSteps(city, collision, stops = []) {
     DOMES.forEach(([u, v, r], j) => { if (r < 1) return; const R = r * Math.sqrt(1 - (0.45 / (0.74 * r)) ** 2) - 0.07; [2.7, 3.6].slice(0, 2 - j).forEach((a, k) => at(u + Math.cos(a) * R, v + Math.sin(a) * R, a, k ? 'sitPhone' : 'sitDrink', rnd(k + j * 3, 17), kid(k + 30 + j))); });
     // Skejci z deską pod stopą czekają na swoją kolej; widzowie stoją za długą ławką, przy zadaszeniu i przed pawilonem.
     [[-38.6, 1.2], [-16.6, 1.9], [-7.3, 0.4], [-6.6, -1.9]].forEach(([u, v], k) => { const turn = N + (u < -30 ? 0.6 : u > -10 ? -0.8 : 0) + (rnd(k, 9) - 0.5) * 0.4; if (!clear(u, v)) return; at(u, v, turn, 'board', rnd(k, 10), { ...kid(k + 20), without: [...STILL, 'phone', 'hat'] }); board(u + 0.17 * Math.cos(turn), v + 0.17 * Math.sin(turn), turn + Math.PI / 2, rnd(k, 10)); });
-    const P = PAVILION.front[0]; [[-29.4, 3.6, 'photo'], [-28.3, 3.75, 'clap'], [-22.6, 3.8, 'crossed'], [-16.2, 3.2, 'drink'], [-8.2, 3.3, 'phone'], [P - 2.2, 3.2, 'talk', 0.2], [P - 1.3, 3.5, 'listen', 3.3], [P - 1.9, 4.1, 'drink', -1.4], [10.2, -7.6, 'photo', 2.6]].forEach(([u, v, clip, turn], k) => at(u, v, turn ?? N + (rnd(k, 12) - 0.5) * 0.7, clip, rnd(k, 13)));
+    const P = PAVILION.front[0]; [[-29.4, 3.6, 'listen'], [-28.3, 3.75, 'clap'], [-22.6, 3.8, 'crossed'], [-16.2, 3.2, 'drink'], [-8.2, 3.3, 'phone'], [P - 2.2, 3.2, 'talk', 0.2], [P - 1.3, 3.5, 'listen', 3.3], [P - 1.9, 4.1, 'drink', -1.4], [10.2, -7.6, 'idle', 2.6]].forEach(([u, v, clip, turn], k) => at(u, v, turn ?? N + (rnd(k, 12) - 0.5) * 0.7, clip, rnd(k, 13)));
   }
 
   yield;
@@ -136,7 +130,7 @@ export function* planSteps(city, collision, stops = []) {
   // Grajek przy wejściu do metra Centrum i słuchacze w półkolu.
   const m = place(...(zamek ? GRAJEK : [312, 204]), 0, 2.6, 2.6), sounds = [];
   if (m) { const [x, z] = m, a = -2.1; add(x, z, a, 'guitar', 0.37, { woman: false, age: 0.36, fit: 'jeans', style: 'curly', without: [...STILL, 'sun', 'phones', 'cap'] }); props.push({ kind: 'case', x: x + Math.cos(a) * 1.15, z: z + Math.sin(a) * 1.15, ang: a + Math.PI / 2 }, { kind: 'amp', x: x - Math.sin(a) * 0.9 - Math.cos(a) * 0.3, z: z + Math.cos(a) * 0.9 - Math.sin(a) * 0.3, ang: a }); sounds.push({ kind: 'guitar', x, z });
-    ['clap', 'photo', 'listen', 'crossed', 'drink', 'talk', 'clap', 'idle'].forEach((clip, k) => { const b = a - 0.95 + k * 0.27, r = 2.9 + (k % 2) * 0.55 + rnd(k, 51) * 0.3, X = x + Math.cos(b) * r, Z = z + Math.sin(b) * r; if (free(X, Z, 0.3)) add(X, Z, b + Math.PI, clip, rnd(k, 52), k === 2 ? { age: 0.12 } : {}); }); }
+    ['clap', 'idle', 'listen', 'crossed', 'drink', 'talk', 'clap', 'idle'].forEach((clip, k) => { const b = a - 0.95 + k * 0.27, r = 2.9 + (k % 2) * 0.55 + rnd(k, 51) * 0.3, X = x + Math.cos(b) * r, Z = z + Math.sin(b) * r; if (free(X, Z, 0.3)) add(X, Z, b + Math.PI, clip, rnd(k, 52), k === 2 ? { age: 0.12 } : {}); }); }
 
   yield;
   // Właściciele psów: na łące psy biegają luzem, a pan stoi z boku; dalej ludzie, którzy przystanęli z psem na smyczy.

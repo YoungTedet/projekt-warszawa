@@ -8,7 +8,7 @@ import { pomnikiSolids, SHOW_NEON, NEON, HEAD, OBELISKS } from './pomniki.js';
 import { CANDELABRA, RING_BENCHES, BOULDERS, TRIBUNE, MASTS, SITE, MSN, hoarding, HOARD_H } from './muzeum-sztuki.js';
 
 export const MEBLE = { chairs: [], deck: [], taps: [], pillars: [], ropes: [], bowls: [], rails: [], cubes: [], frames: [], beds: [], table: null };
-const PILLARS = [[193.5, -51.5, 70], [137.5, -57, 70], [226, -62.5, 70]], TAPS = [[118, -60.5], [207.5, -37.5]];
+const PILLARS = [[193.5, -51.5, 70], [137.5, -57, 70], [226, -62.5, 70]], TAPS = [[114.6, -55.1], [207.5, -37.5]];
 // Układ trybuny: u na południe, v w stronę Pałacu. Stół stoi równolegle do trybuny, na wschód od stopni górnego placu.
 const A0 = (TRIBUNE.angle * Math.PI) / 180, C0 = Math.cos(A0), S0 = Math.sin(A0);
 export const onPlac = (u, v) => [TRIBUNE.x + u * C0 - v * S0, TRIBUNE.z + u * S0 + v * C0];

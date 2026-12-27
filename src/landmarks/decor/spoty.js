@@ -51,7 +51,14 @@ const DREWNO = { sklejka: [1, 0.97, 0.92], podest: [0.2, 0.2, 0.22], drzwi: [1.2
 const PLYTA = { stal: [0x8b9296, 0x5d6367, 1.25], beton: [0xa9a69e, 0x86837c, 2], dywan: [0x9c1620, 0x86121b, 1], korten: [0x744a33, 0x4e3224, 1.5], polysk: [0x363b41, 0x1d2024, 1.2], lod: [0xdfe8ec, 0xb9c6cc, 1.1], bandy: [0xf0f1ef, 0xc9cccb, 1.5], ksiezyc: [0xe9d9a0, 0xcdb87a, 0.8] };
 const RURY = { ocynk: 0xb3b8ba, pomarancz: 0xd2622a, latarnia: 0x4d5552, zolty: 0xe0b020, czarny: 0x26282a, zielony: 0x4f7a57 };
 
+// Okrągła pokrywa studzienki podważona z jednej strony i podparta kawałkiem cegły.
+function pokrywa(q, a, b, ha, hb, r) {
+  const n = 28, g = 0.05, m = (a + b) / 2, at = (k, R, d) => { const t = (k / n) * Math.PI * 2, u = m + Math.cos(t) * R; return [u, Math.max(0.006, ha + ((hb - ha) * (u - a)) / (b - a) - d), Math.sin(t) * R]; }, up = [-(hb - ha), b - a, 0];
+  for (let k = 0; k < n; k++) { const t = ((k + 0.5) / n) * Math.PI * 2, o = [Math.cos(t), 0, Math.sin(t)]; q.face([at(0, 0, 0), at(k, r - 0.07, 0), at(k + 1, r - 0.07, 0)], 0xa9a8a3, up); q.face([at(k, r - 0.07, 0.004), at(k + 1, r - 0.07, 0.004), at(k + 1, r - 0.055, 0.004), at(k, r - 0.055, 0.004)], 0x5c5b57, up); q.face([at(k, r - 0.055, 0), at(k + 1, r - 0.055, 0), at(k + 1, r, 0.002), at(k, r, 0.002)], 0x9b9993, up); if (hb > 0.05) { q.face([at(k, r, 0.002), at(k + 1, r, 0.002), at(k + 1, r, g), at(k, r, g)], 0x7d7b75, o); q.face([at(0, 0, g), at(k, r, g), at(k + 1, r, g)], 0x35332f, [0, -1, 0]); } }
+  for (const s of [-1, 1]) { const c = q.sub(m, s * (r - 0.17)), y = ha + (hb - ha) / 2; c.box(-0.035, 0.035, -0.012, 0.012, y - 0.004, y + 0.003, 0x2b2a28); } // otwory na hak
+}
 function tor(q, d, { p, v0, v1, look, tyl, lekki, palety, rusztowanie }) {
+  if (look === 'pokrywa') { pokrywa(q, p[0][0], p[1][0], p[0][1], p[1][1], v1); const k = q.sub(p[1][0] - 0.12, 0.05, 11); k.box(-0.06, 0.06, -0.12, 0.12, 0, p[1][1] - 0.075, 0x8c4a35); return; }
   const w = v1 - v0, H = (u) => profil(p, u), wood = look === 'deski' || DREWNO[look]; let nr = Math.round(p.length * 7 + v1 * 3 + 50);
   for (let i = 1; i < p.length; i++) {
     const [a, ha] = p[i - 1], [b, hb] = p[i], L = Math.hypot(b - a, hb - ha), n = [-(hb - ha) / L, (b - a) / L, 0]; if (L < 0.01) continue;
@@ -109,6 +116,15 @@ function rura(q, { a, b, r, look = 'ocynk', nogi = 3, od = 0, podklad, trzepak }
 }
 const PASY = (q, u0, u1, y0, y1, v, n, a = 0xd5281f, b = 0xf2f0ea) => { for (let i = 0; i < n; i++) { const p = u0 + ((u1 - u0) * i) / n, r = u0 + ((u1 - u0) * (i + 1)) / n, k = Math.min(0.09, (y1 - y0) * 0.6); for (const s of [-1, 1]) q.face([[Math.max(u0, p - k), y0, v + s * 0.012], [Math.min(u1, r - k), y0, v + s * 0.012], [Math.min(u1, r), y1, v + s * 0.012], [Math.max(u0, p), y1, v + s * 0.012]], i % 2 ? b : a, [0, 0, s]); } q.box(u0, u1, v - 0.011, v + 0.011, y0, y1, 0xd8d5ce); };
 const RZECZY = {
+  smietnik(q) { // betonowy, kwadratowy, z zaokrąglonymi narożami i ciemnym otworem u góry; na boku czarny podpis markerem
+    const R = (h, r, y) => Array.from({ length: 24 }, (_, i) => { const t = ((i + 0.5) / 24) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), e = 0.35; return [Math.sign(c) * Math.abs(c) ** e * h * r, y, Math.sign(s) * Math.abs(s) ** e * h * r]; }), W = [[0.235, 0], [0.25, 0.02], [0.25, 0.575], [0.235, 0.6], [0.2, 0.62], [0.165, 0.62], [0.16, 0.5], [0.155, 0.3]].map(([h, y]) => R(h, 1, y));
+    for (let j = 1; j < W.length; j++) for (let i = 0; i < 24; i++) { const k = (i + 1) % 24, a = W[j - 1], b = W[j], w = j > 5, o = [(a[i][0] + a[k][0]) * (w ? -1 : 1), j === 5 ? 1 : j > 2 && j < 5 ? 0.3 : 0, (a[i][2] + a[k][2]) * (w ? -1 : 1)]; q.face([a[i], a[k], b[k], b[i]], w ? 0x3a3936 : [0x8d8b85, 0x918f88, 0x89877f][(i + j) % 3], o); }
+    q.face(W.at(-1), 0x151514, [0, 1, 0]); const T = [[-0.13, 0.22], [-0.07, 0.42], [-0.02, 0.24], [0.02, 0.4], [0.08, 0.36], [0.03, 0.29], [0.13, 0.21], [0.15, 0.27]]; for (const s of [-1, 1]) for (let i = 1; i < T.length; i++) q.walec([T[i - 1][0] * s, T[i - 1][1], s * 0.2495], [T[i][0] * s, T[i][1], s * 0.2495], 0.009, 5, 0x121213, null);
+  },
+  kostka(q, { pokrywa: ma }) { // prostokąt z drobnej ciemnej kostki wpuszczony w duże płyty, w nim studzienka
+    q.face([[-1, 0.003, -0.6], [1, 0.003, -0.6], [1, 0.003, 0.6], [-1, 0.003, 0.6]], 0x3f3d39, [0, 1, 0]); for (let i = 0; i < 20; i++) for (let j = 0; j < 12; j++) { const u = -1 + i * 0.1 + 0.05, v = -0.6 + j * 0.1 + 0.05; if (Math.hypot(u, v) < 0.42) continue; const g = 0.82 + 0.36 * los(i * 13 + j), c = [0.115 * g, 0.113 * g, 0.108 * g], e = 0.044 - 0.004 * los(i + j * 7); q.face([[u - e, 0.007, v - e], [u + e, 0.007, v - e], [u + e, 0.007, v + e], [u - e, 0.007, v + e]], c, [0, 1, 0]); }
+    if (ma) pokrywa(q, -0.42, 0.42, 0.009, 0.009, 0.42); else { const n = 20; q.face(Array.from({ length: n }, (_, k) => [Math.cos((k / n) * 6.2832) * 0.41, 0.005, Math.sin((k / n) * 6.2832) * 0.41]), 0x191816, [0, 1, 0]); }
+  },
   pacholek(q) { q.box(-0.17, 0.17, -0.17, 0.17, 0, 0.035, 0x232425); q.lathe(0, 0, [[0.125, 0.035], [0.098, 0.19]], 12, 0xe85a1a); q.lathe(0, 0, [[0.098, 0.19], [0.074, 0.32]], 12, 0xf4f2ec); q.lathe(0, 0, [[0.074, 0.32], [0.058, 0.41]], 12, 0xe85a1a); q.lathe(0, 0, [[0.058, 0.41], [0.046, 0.48]], 12, 0xf4f2ec); q.lathe(0, 0, [[0.046, 0.48], [0.03, 0.56], [0, 0.565]], 12, 0xe85a1a); },
   zapora(q, { len }) { const L = len / 2; PASY(q, -L, L, 0.78, 1.0, 0, Math.round(len / 0.2)); PASY(q, -L, L, 0.36, 0.5, 0, Math.round(len / 0.2)); for (const u of [-L + 0.25, L - 0.25]) { q.box(u - 0.025, u + 0.025, -0.022, 0.022, 0.08, 1.04, 0x9ea4a7); q.box(u - 0.13, u + 0.13, -0.36, 0.36, 0, 0.1, 0x2a2b2c); } q.box(-0.07, 0.07, -0.045, 0.045, 1.02, 1.14, 0x35383a); q.lathe(0, 0, [[0.085, 1.14], [0.09, 1.2], [0.08, 1.3], [0, 1.33]], 10, 0xf2a71b); },
   u21(q) { q.box(-0.24, 0.24, -0.16, 0.16, 0, 0.1, 0x2a2b2c); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) q.face([[s * 0.014, 0.12 + i * 0.176, -0.12], [s * 0.014, 0.12 + i * 0.176 - 0.0, 0.12], [s * 0.014, 0.12 + (i + 1) * 0.176, 0.12], [s * 0.014, 0.12 + (i + 1) * 0.176, -0.12]], i % 2 ? 0xf2f0ea : 0xd5281f, [s, 0, 0]); q.box(-0.013, 0.013, -0.125, 0.125, 0.1, 1.01, 0xd8d5ce); },
@@ -178,7 +194,7 @@ function siatki(lista) {
     for (const p of s.parts) if (!p.ukryty && CZESCI[p.t]) CZESCI[p.t](q, d, p);
     for (const p of s.parts) if (p.t === 'plyta' || (p.t === 'tor' && s.trawa)) { const [a, b] = p.t === 'plyta' ? [p.u0, p.u1] : [p.p[0][0], p.p.at(-1)[0]]; cover.push([[[a, p.v0], [b, p.v0], [b, p.v1], [a, p.v1]].map(([u, v]) => w(u, v))]); }
     for (const m of [q.siatka(fakturaMaterial()), d.siatka()]) if (m) { m.name = `spot ${s.id}`; m.castShadow = m.receiveShadow = true; m.geometry.computeBoundingSphere(); m.userData.lod = { at: 230, near: m.geometry, far: null }; out.push(m); }
-    const listwa = s.parts.find((p) => p.look === 'stacja'), term = s.parts.find((p) => p.co === 'terminal'); if (listwa) for (const m of stacjaRowerow(s, [listwa.u0, listwa.u1], [term.u, term.v])) { m.name = `spot ${s.id} ${m.name || 'model'}`; m.castShadow = !m.name.endsWith('druk'); m.receiveShadow = true; m.geometry.computeBoundingSphere(); m.userData.lod = { at: 230, near: m.geometry, far: null }; out.push(m); }
+    const listwa = s.parts.find((p) => p.look === 'stacja'), term = s.parts.find((p) => p.co === 'terminal'); if (listwa) for (const m of stacjaRowerow(s, [listwa.u0, listwa.u1], [term.u, term.v])) { m.name = `spot ${s.id} ${m.name || 'model'}`; m.castShadow = !m.name.endsWith('druk'); m.receiveShadow = true; out.push(m); }
   }
   if (cover.length) markGround({ grass: [], lines: [], beds: [], cover }); // źdźbła nie przebijają płyt
   return out;

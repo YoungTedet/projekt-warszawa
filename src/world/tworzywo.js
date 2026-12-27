@@ -51,3 +51,22 @@ export function szyba({ color, opacity, name = 'szyba' }) {
   };
   return m;
 }
+// Szkło pod ziemią (szyby wind i peronów, skrzydła drzwi, bramki): odciski, zacieki i odbicie opraw zamiast nieba. Smugi liczą się w osiach modelu, więc jadą razem z drzwiami.
+export function szybaPod({ opacity, ...reszta }) {
+  const m = new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, opacity, ...reszta }); m.name = 'szyba pod ziemią'; m.customProgramCacheKey = () => 'szyba pod';
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 sP, sN;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      sP = position; sN = normal;
+      #ifdef USE_INSTANCING
+        sP *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 sP, sN; ${NOISE}`).replace('#include <opaque_fragment>', `
+      { vec3 V = normalize(cameraPosition - kwP), N = kwN, n = normalize(sN); if (dot(N, V) < 0.) N = -N; float px = length(fwidth(sP)), near = 1. - smoothstep(0.004, 0.03, px), q = 1. - clamp(dot(N, V), 0., 1.), F = 0.04 + 0.96 * q * q * q * q * q;
+        vec2 at = abs(n.y) > 0.7 ? sP.xz : vec2(dot(sP, normalize(vec3(-n.z, 0., n.x) + vec3(1e-4, 0., 0.))), sP.y); float film = 0.05 * nVal(at * 1.6);
+        if (near > 0.) film += near * (0.09 * smoothstep(0.55, 0.90, nVal(vec2(at.x * 11., at.y * 0.8))) + 0.09 * smoothstep(0.56, 0.80, nFbm(at * 6.)));
+        vec3 mir = kwBelow(kwP) ? kwUCol.rgb * (0.10 + 1.9 * kwMirror(kwP, reflect(-V, N), 2.2)) : kwSkyLight.rgb * 0.3 * kwSky;
+        float base = clamp(diffuseColor.a + film, 0., 1.), a = base + (1. - base) * F; outgoingLight = (outgoingLight * base * (1. - F) + mir * F) / max(a, 0.02); diffuseColor.a = a; }
+      #include <opaque_fragment>`);
+  };
+  return m;
+}

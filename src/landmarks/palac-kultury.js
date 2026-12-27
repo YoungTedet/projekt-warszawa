@@ -10,6 +10,7 @@ export const U = -1.45, V = -0.45; // oś wieży
 export const Y = { base: 18, wing: 65.4, main: 128.8, arcade: 158.6, clock: 176.2 };
 // Małe portyki pawilonów: [środek u, linia frontu v, kierunek].
 export const PORTICOS = [-119, -75, 70, 114].flatMap((u) => [[u, -90.7, -1], [u, 89.6, 1]]);
+export const OWN = new Map([[70, 0], [114, -0.3]]); // portyki od zachodu, przed którymi schody buduje palac-zachod.js: środek u → gdzie względem frontu kończy się boczny murek
 export const SIDE = [[-58, 1], [53.3, -1]]; // kolumnady pawilonów od strony dziedzińca: [linia u, strona]
 export const SIDE_V = -67.1, SIDE_COLS = [-9.4, -6.2, -2.07, 2.07, 6.2, 9.4], FLOOR = { small: 1, side: 0.8, end: 1.2, terrace: 1.4 }, CHEEK = 0.5;
 // Portyki szczytowe pawilonów (sześć kolumn, środkowe cztery wysunięte): [kierunek u, ściana, środek v, linia frontu].
@@ -100,8 +101,8 @@ export default {
     };
     // Małe portyki pawilonów i kolumnady od dziedzińca.
     for (const [u, v, d] of PORTICOS) {
-      stairs(u - 6, u + 6, Math.min(v, v - d * 5.6), Math.max(v, v - d * 5.6), FLOOR.small, 'v', d);
-      for (const o of [-6.6, 6]) cheek(u + o, u + o + 0.6, v - d * 5.5, v + d * run(5), FLOOR.small);
+      const own = d > 0 && OWN.has(u); if (own) k.box(u - 6, u + 6, v - 5.6, v, 0, FLOOR.small, trim); else stairs(u - 6, u + 6, Math.min(v, v - d * 5.6), Math.max(v, v - d * 5.6), FLOOR.small, 'v', d);
+      for (const o of [-6.6, 6]) cheek(u + o, u + o + 0.6, v - d * 5.5, own ? v + OWN.get(u) : v + d * run(5), FLOOR.small);
       for (const o of [-4.7, -1.75, 1.75, 4.7]) k.prism(k.ellipse(u + o, v - d * 1.1, 0.6, 0.6, 14), FLOOR.small, 9.6, trim);
       k.box(u - 6, u + 6, v, v - d * 5.6, 9.6, 12.4, st); k.box(u - 6.5, u + 6.5, v + d * 0.5, v - d * 5.6, 12.4, 13.1, trim);
     }
@@ -115,7 +116,7 @@ export default {
     for (const [d, wall, v, front] of ENDS) {
       const span = (a, b) => [Math.min(a, b), Math.max(a, b)], back = front - d * 2.2, F = FLOOR.end;
       k.box(...span(wall - d * 0.1, back), v - 11.6, v + 11.6, 0, F, trim); stairs(...span(wall - d * 0.05, front), v - 10.4, v + 10.4, F, 'u', d, 0.38);
-      for (const e of [-1, 1]) { cheek(...span(back + d * 0.02, front + d * run(6, 0.38)), ...span(v + e * 10.4, v + e * 11.5), F); cheek(...span(wall - d * 0.02, back + d * 0.4), ...span(v + e * 11.55, v + e * 12.1), F); }
+      for (const e of [-1, 1]) { cheek(...span(back + d * 0.02, front + d * run(6, 0.38)), ...span(v + e * 10.4, v + e * 11.5), F); if (e < 0 || d > 0 || v < 0) cheek(...span(wall - d * 0.02, back + d * 0.4), ...span(v + e * 11.55, v + e * 12.1), F); } // portyk północno-zachodni jest z boku otwarty na skarpę (palac-zachod.js)
       for (const o of END_FRONT) k.prism(k.ellipse(front - d * 1, v + o, 0.72, 0.72, 16), F, 10.7, trim);
       for (const o of END_OUTER) k.prism(k.ellipse(back - d * 1, v + o, 0.72, 0.72, 16), F, 10.7, trim);
       k.box(...span(wall - d * 0.6, back), v - 11.4, v + 11.4, 10.7, 12.6, st); k.box(...span(wall - d * 0.55, back + d * 0.6), v - 12, v + 12, 12.6, 13.25, trim);

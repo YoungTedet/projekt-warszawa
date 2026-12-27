@@ -125,7 +125,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 5:05 | przed wejściem | Czarne słupki, szare stojaki w kształcie odwróconego U, zielone i niebieskie hulajnogi, betonowy kosz | stojaki, hulajnogi i słupki są | 1 |
 | 4:00 | chodnik alei | Pas niskich, rudziejących krzewów między chodnikiem a jezdnią; szpaler młodych drzew już brązowych od dołu, liście na trawie | ? | 3 |
 | 4:32 | torowisko | Wzdłuż torów niski stalowy płotek z pionowych prętów; na słupach i przy jezdni podświetlone plakaty | ? | 2 |
-| 5:25 | przejścia | Żółty pachołek (ok. 1 m) na wysepce, czerwony przejazd rowerowy obok zebry, biały rower na asfalcie | przejazdy są, pachołek: ? | 2 |
+| 5:25 | przejścia | Żółty pachołek (ok. 1 m) na wysepce, czerwony przejazd rowerowy obok zebry, biały rower na asfalcie | przejazdy i rower są, pachołek: ? | 2 |
 | 5:40 | plac przy rondzie | Duża powierzchnia z jasnoszarej, drobnej kostki betonowej | ? | 1 |
 | 3:30 | plac między wieżowcami (nierozpoznany) | Szare granitowe ławki w kształcie łagodnych łuków i kostki do siedzenia, nawierzchnia z drobnych płytek układanych w wachlarz, okrągłe stalowe kolumny | ? | 1 |
 
@@ -153,7 +153,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 15:32 | rabata przy przejściu, na wysokości Domów Centrum | Na pierwszym planie trawa z różowobrązowymi wiechami (ok. 1,5 m), dalej niskie srebrne kępy (lawenda lub santolina), kuliste kępy zielone, wszystko w ciemnej ściółce | ? | 3 |
 | 12:23 | pas przy jezdni | Niskie, rzadkie byliny z pojedynczymi wysokimi, suchymi kłosami; młode, smukłe drzewa co kilka metrów | ? | 2 |
 | 13:33 | przed muzeum | Po stronie jezdni niski, nierówno przycięty żywopłot (ok. 0,6 m), po drugiej luźne, wysokie krzewy i nieskoszona trawa wchodząca na płyty | ? | 2 |
-| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | ? | 3 |
+| 15:02 | droga rowerowa, na wysokości Galerii Centrum | Asfalt z białym rowerem, okrągły niebieski znak na cienkim słupku; w rabacie przy jezdni 2–3 duże, jasnobrązowe głazy (0,6–1 m) wśród traw | rower jest (`rowerowe.js`), znak i głazy: ? | 3 |
 | 11:47 | wejście do metra po zachodniej stronie | Tył wejścia: dwa szklane trójkąty przy ziemi; przed nim rząd zielonych hulajnóg i niebieski drogowskaz z kilkoma tabliczkami; obok czarne ogrodzenie z graffiti | wejście jest, reszta: ? | 2 |
 | 14:02 | muzeum, narożnik | Dwa wolnostojące stalowe stojaki (ok. 2,5 m) z nazwą muzeum, latarnia z łukowato wygiętym ramieniem, pas rowerów, żebrowana ścieżka prowadząca idzie środkiem chodnika, czarny słup ogłoszeniowy | ścieżka jest po wschodniej stronie, tu: ? | 2 |
 | 14:32 | przejście | Biała szafka z bazgrołami w żywopłocie, okrągły betonowy kosz | ? | 1 |
@@ -191,7 +191,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 15:15 | muzeum od placu | Ciemna, drobna kostka ułożona wachlarzem, przechodząca w jaśniejszy pas; okrągłe ławki przy 3 drzewach, ozdobny czarny słup z trzema oprawami, rabata z niskimi krzewami przy ścianie | ? | 2 |
 | 15:33 | przejazd rowerowy przy szklanym sklepieniu metra, ok. (320, 90) | Czerwony przejazd rowerowy z białymi blokami po bokach, obok zebra; trzy czarne słupki z białym paskiem na wjeździe; szklane, łukowe wejście z żółtym M i ciemnymi żebrami | wejście jest; przejazd i słupki: ? | 3 |
 | 16:14 | droga rowerowa na południe, ok. (335, 160) | Droga asfaltowa ok. 3 m; po obu stronach gęsty, falujący żywopłot 0,5–0,6 m, wypełniający cały pas, pod nim ciemna ściółka | ? | 2 |
-| 16:33 | rondo Dmowskiego | Zebra tylko przez drogę rowerową, wysoka biała siatka reklamowa na ścianie, banner na ogrodzeniu, okrągły słup na środku placu | ? | 1 |
+| 16:33 | rondo Dmowskiego | Zebra tylko przez drogę rowerową, wysoka biała siatka reklamowa na ścianie, banner na ogrodzeniu, okrągły słup na środku placu | zebry na drogach rowerowych są (`rowerowe.js`), reszta: ? | 1 |
 | 16:53 | skarpa przy drodze rowerowej, za rondem | Trawnik z przetartą ziemią, właz w trawie, pojedyncze kuliste krzewy 1–1,5 m, ciemnoniebieska metalowa altana techniczna | ? | 1 |
 
 ## Centrum nocą, wczesna jesień po deszczu (film 2)
@@ -217,3 +217,14 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 13:39 | Sala Kongresowa, ok. (−100, 25) | Okrągła fasada z parami kolumn, ciemne litery nazwy nad gzymsem po obu stronach, płaskorzeźby i posągi we wnękach; latarnie z trzema ciepłymi kulami; remont: ogrodzenie z białymi, czarnymi i zielonymi planszami wysokości 2 m | litery i ogrodzenie: ? | 3 |
 | 14:55 | przy Kongresowej, od północnego zachodu | Za ogrodzeniem 3–4 piętra białych kontenerów budowlanych z niebieskimi oknami i rusztowaniem; słupki z łańcuchem lub poprzeczką, znak drogi jednokierunkowej | ? | 2 |
 | 16:09 | blok przy Emilii Plater | Ośmiopiętrowy blok z pasami balkonów, pionowy pas światła klatki schodowej, pojedyncze ciepłe okna; za nim czerwony wzór na Złotej 44 | ? | 2 |
+
+## Zjazd i spoty pod obeliskiem przy Pałacu
+
+Źródła: filmy FzKU1BFNClw (0:17–0:24, 0:59–1:15, 2:27–2:36) i uyAZHZePs2k (0:28–0:30), post DN58gr5jCCN, artykuł o budowie wjazdu z 24.04.2024 (https://inzynierbudownictwa.pl/realizacja-wjazdu-do-podziemi-teatru-rozmaitosci-w-warszawie/), OSM w1186504681, n11020001621, w953602884. Tylko oglądane, w repozytorium nie ma żadnego kadru.
+
+- **Głębokość:** ok. 8 m poniżej placu, ±1 m. Wychodzi tak z dwóch rzeczy: z rzędów okładziny na zdjęciu portalu (płyta ma 1 m) i z rzędnych fundamentów w artykule (od 36,65 do 27,20 na 76 m). W grze 7,7–8 m i najwyżej 12,6% spadku. Skan GUGiK w wykopie jest starszy niż zjazd, więc wysokości drogi z niego nie bierzemy; z niego jest poziom placu (1,4 m nad Zagrodą).
+- **Ściany:** jasnoszary granit, pionowe płyty 0,5 × 1 m w ciągłych rzędach, wierzch poziomy z szeroką jasną czapką, od strony placu małe czarne oprawy nad posadzką.
+- **Portal:** prosty otwór na całą szerokość (ok. 11 m), wysokość od jezdni ok. 5,8 m, nad nim pas płyt 3,25 m, za nim próg stropu ok. 1 m niżej. W tunelu gładki beton i belki co 1,65 m.
+- **Przyjęte, bez źródła:** krata w portalu, lampy w tunelu, żwir na wierzchu portalu. OSM podaje tylko, że wjazd jest prywatny.
+- **Pokrywa i śmietnik (spot 37):** jasna okrągła pokrywa w prostokącie z ciemnej kostki, uniesiona o ok. 14 cm, za nią betonowy śmietnik 0,62 m. Na filmie śmietnik stoi prawie przy pokrywie, w grze 0,75 m dalej, żeby dało się go przeskoczyć.
+- **Stopnie obelisku:** po 0,5 m, nad nimi pionowy blok ok. 3,7 m szerokości i 1,35 m wysokości (skala z sylwetki skatera i szerokości cokołu, FzKU1BFNClw 1:16–1:19 i 2:32).

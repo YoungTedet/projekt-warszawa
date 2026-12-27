@@ -15,14 +15,15 @@ import { propMaterial, dokladnosc } from './parts.js';
 import { worldUniforms } from './shared.js';
 import { buildFurniture, lampMaterial } from './furniture.js';
 import { parkedCars } from './cars.js';
-import { buildGround, buildBasePlane } from './ground.js';
+import { buildGround, buildBasePlane, buildRise } from './ground.js';
 import { buildStreet } from './street.js';
 import { buildFountains } from './fountains.js';
 import { view, sees } from './view.js';
 import { layout } from './geometry.js';
 import { compile, submit, ready } from './shaders.js';
 import { zamek } from '../obszar.js';
-import { cokoly, osadz, potnij, schody } from './na-terenie.js';
+import { cokoly, dopasuj, osadz, potnij, schody } from './na-terenie.js';
+import { teren } from '../obszar.js';
 import { Litter } from './sciolka.js';
 import { wczytaj } from './modele.js';
 
@@ -31,7 +32,7 @@ export class World {
   constructor(scene, city, { buildingMaterial, onTile = () => {}, onLevel = () => {} }) {
     this.detail = 1; this.models = 1; this.wide = true; /* opcje graficzne: mnożnik zasięgów lod i dalekie tło */ this.level = 'up'; this.onLevel = onLevel; this.scene = scene; this.city = city; this.material = buildingMaterial; this.onTile = onTile;
     this.queue = Object.keys(city.tiles); this.lods = [];
-    scene.add(buildBasePlane(), parkedCars.group, ...buildFountains(city)); this.sciolka = new Litter(scene, city);
+    scene.add(buildBasePlane(), ...(teren.siatka?.miejscowy ? [buildRise()] : []), parkedCars.group, ...buildFountains(city)); this.sciolka = new Litter(scene, city);
   }
   // Co rysujemy: 'up' = miasto bez podziemi, 'both' = jedno i drugie (przy wyjściach), 'down' = same podziemia, bez cieni słońca.
   // O przynależności decyduje userData.place obiektu leżącego wprost w scenie: 'below' = podziemia, 'both' = zawsze (gracz, ludzie), brak = miasto.
@@ -282,6 +283,9 @@ export class World {
     const tile = this.city.tiles[key], group = new THREE.Group();
     group.name = `kafel ${key}`;
     group.add(...buildGround(tile)); if (zamek) for (const m of group.children) if (!m.isInstancedMesh && m.renderOrder !== 0) m.geometry = potnij(m.geometry); const ziemi = group.children.length;
+    // Kafel z miejscowym wzniesieniem (plac przy obelisku): gęściej dzielone są tylko nawierzchnie i leżące na nich drobiazgi.
+    const S = !zamek && teren.siatka, [ti, tj] = key.split(',').map(Number), A = this.city.tileSize, gorka = S && (ti + 1) * A > S.x0 - 5 && ti * A < S.x1 + 5 && (tj + 1) * A > S.z0 - 5 && tj * A < S.z1 + 5;
+    if (gorka) for (const m of group.children) if (!m.isInstancedMesh) m.geometry = dopasuj(m.geometry);
     const { geometry: g, near, balconies, tops, signs, stuff } = buildBuildings(tile, { near: NEW_LOOK });
     const more = [...buildSigns(signs, this.city.names ?? []), ...buildWires(tile)];
     if (more.length) group.add(...more);
@@ -293,6 +297,7 @@ export class World {
     if (zamek) { for (const m of group.children.slice(ziemi)) m.traverse((o) => o.isMesh && osadz(o)); const c = cokoly(tile); if (c) group.add(c); }
     const extras = [...buildFurniture(tile), ...buildStreet(tile, this.city.streets)];
     if (zamek) { for (const o of [...extras, ...group.children.slice(0, ziemi)]) o.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.renderOrder) m.geometry = potnij(m.geometry); }); const s = schody(tile); if (s) group.add(s); }
+    if (gorka) for (const o of extras) o.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) m.geometry = dopasuj(m.geometry, 0.02); });
     if (extras.length) group.add(...extras);
     const trees = buildTrees(tile, key);
     if (trees) group.add(trees);
