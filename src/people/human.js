@@ -8,7 +8,7 @@ import { dopisz, Nagrania, PARTIA, WIOTKIE } from './nagrania.js';
 
 // Wspólne dla wszystkich ludzi: tekstura ruchu, warstwa gestów, cienie stóp i materiał rzeczy trzymanych w dłoniach (siatka: rzeczy-siatka.js, kolory i zestaw rzeczy osoby: tekstura `tLook`).
 // Samych ludzi rysuje miasto.js. Dawny shader skóry, twarzy, włosów i ubrań leży w archiwum/ludzie/src/human.js.
-export const LOOK_W = 14, MAX_PEOPLE = 1152;
+export const LOOK_W = 14, MAX_PEOPLE = 1408;
 const baked = bakeClips();
 export const CLIPS = baked.CLIPS, COLS = dopisz(CLIPS, baked.height); // nagrania (nagrania.js) leżą w dalszych kolumnach tekstury
 // `cykle`: ile pełnych kroków ma nagranie chodu; f zawsze liczy pojedyncze cykle.

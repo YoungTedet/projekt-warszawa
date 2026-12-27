@@ -12,7 +12,7 @@ const srodek = (u) => -0.78 + 1.56 * Math.cos((u * 2 * Math.PI) / FALA.dl);
 export function osLawki(krok = 0.4) {
   const o = []; for (let u = FALA.u0; u <= FALA.u1; ) { const d = (srodek(u + 0.01) - srodek(u - 0.01)) / 0.02, L = Math.hypot(1, d); o.push([u, srodek(u), -d / L, 1 / L]); u += krok / L; } return o;
 }
-const obrys = (W) => { const p = osLawki(0.5), r = [...p.map(([u, v, a, b]) => FALA.w(u + a * W, v + b * W)), ...p.reverse().map(([u, v, a, b]) => FALA.w(u - a * W, v - b * W))]; return signedArea(r) > 0 ? r : r.reverse(); };
+const obrys = (W) => { const p = osLawki(0.3), r = [...p.map(([u, v, a, b]) => FALA.w(u + a * W, v + b * W)), ...p.reverse().map(([u, v, a, b]) => FALA.w(u - a * W, v - b * W))]; return signedArea(r) > 0 ? r : r.reverse(); };
 
 // Kuliste drzewka w zakolach ławki: [u, v].
 export const KULE = [-3.9, 3.9, 11.6].map((u) => [...FALA.w(u, -0.55)]);
@@ -51,7 +51,7 @@ function znakiRowerowe(city) {
 // Przed settle(): meble i rośliny ustępują ławce i słupkom.
 export function furnishZnaki(city) {
   const s = (city.solids ??= []), T = city.tileSize; TABLICE.length = 0;
-  s.push({ id: 'ławka falująca', y0: 0, y1: FALA.h, rings: [obrys(FALA.W)] }); (city.omijaj ??= []).push(...osLawki(0.8).map(([u, v]) => [...FALA.w(u, v), 0.5]));
+  s.push({ id: 'ławka falująca', y0: 0, y1: FALA.h, luk: 0.3, rings: [obrys(FALA.W)] }); (city.omijaj ??= []).push(...osLawki(0.8).map(([u, v]) => [...FALA.w(u, v), 0.5]));
   for (const [x, z] of KULE) (city.tiles[`${Math.floor(x / T)},${Math.floor(z / T)}`]?.trees ?? []).push(Math.round(x * 100), Math.round(z * 100));
   for (const [x, z] of DROGOWSKAZY) { s.push({ id: 'drogowskaz', y0: 0, y1: SLUP.h, rings: [kwadrat(x, z, 0.06)] }); city.omijaj.push([x, z, 0.35]); }
   s.push({ id: 'tablica informacyjna', y0: 0, y1: 2, rings: [[[-0.5, -0.04], [0.5, -0.04], [0.5, 0.04], [-0.5, 0.04]].map(([u, v]) => INFO.w(u, v))] }); city.omijaj.push([INFO.x, INFO.z, 0.75]);
