@@ -32,6 +32,7 @@ export function buildSwieto() {
     const p = w.p; if (!p.id.startsWith('swieto ') || p.m1 || p.own) continue; const m = of(p.F), stair = p.id.startsWith('swieto wejście'), top = p.sky ? [0, 0] : w.y1, put = (y0, y1, c, k, z) => m.wall(w.a, w.b, w.n, y0, y1, c, k, z);
     if (w.open) { // nadproże nad niższym przejściem
       if (!w.q || w.q.lift || w.q.sky) continue; const q = [w.q.topAt(...w.a), w.q.topAt(...w.b)]; if (Math.max(top[0] - q[0], top[1] - q[1]) > 0.04) put(q, top, stair ? C.concrete : C.basalt, stair ? K.concrete : K.plain, 0);
+      else if (p.ramp && Math.max(q[0] - top[0], q[1] - top[1]) > 0.04) m.wall(w.a, w.b, [-w.n[0], -w.n[1]], top, q, C.concrete, K.concrete, 0); // bieg zachodzi na korytarz, więc korytarz nie ma tu swojej krawędzi: czoło stropu rysuje bieg
       if (p.sky) parapet(m, w); continue;
     }
     if (stair) { const lo = w.y0.map((y) => y - 0.25), s = [Math.min(lo[0] + 1.35, top[0]), Math.min(lo[1] + 1.35, top[1])]; put(lo, s, C.stone, K.panel, 1.2); put(s, top, C.concrete, K.concrete); if (p.sky) parapet(m, w); } else { const v = (h) => [H + h, H + h]; put(v(-0.02), v(0.16), C.dark, K.plain); put(v(0.16), top, C.basalt, K.panel, 1.2); }

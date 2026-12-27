@@ -110,6 +110,7 @@ export function buildLink() {
   a.wallS(x0, q.top, e, q.y1 + 0.8, q.y1 + 3.2, 1, c.stone, K.granite, 0.35, q.y0 + 0.8, q.y0 + 3.75); a.wallS(x1, q.top, e, q.y1 + 0.8, q.y1 + 3.2, -1, c.stone, K.granite, 0.35, q.y0 + 0.8, q.y0 + 3.75); a.slab(q.top, e, x0, x1, q.y1 + 3, c.ceil, K.concrete, 0, -1, q.y0 + 3.7);
   // Schody stałe z poręczą pośrodku szerokiego biegu i sufitem równoległym do stopni.
   for (const r of LINKRUNS) { stairs(b, r.a, r.b, r.L, r.y0, r.y1, r.w, r.n, c.step); const at = (u, y) => [r.a[0] + (r.b[0] - r.a[0]) * u, r.y0 + (r.y1 - r.y0) * u + y, r.a[1] + (r.b[1] - r.a[1]) * u]; b.bar(at(0, 0.95), at(1, 0.95), 0.022, c.steel); for (const u of [0.05, 0.95]) b.bar(at(u, 0), at(u, 0.95), 0.02, c.steel); }
+  b.wallS(4.3, -85.8, -78.75, Y.link + 3.2, Y.link + 3.72, 1, c.stone, K.granite, 0.35); b.wallS(2.52, -85.8, -78.4, LINKRUNS[0].y0 + 3.4, Y.link + 3.22, 1, c.stone, K.granite, 0.35); // czoła stropu nad stopniami
   b.slab(-85.8, -78.75, 2.5, 4.3, Y.link + 3.2, c.ceil, K.concrete, 0, -1); b.slab(-78.45, -75.5, -3.4, 2.4, Y.link + 2.6, c.ceil, K.concrete, 0, -1, Y.m2 + 3.2);
   // Świetlówki: ukośne linie na suficie.
   const line = (m, A, C2) => m.bar(m.at(...A), m.at(...C2), 0.05, c.tube, K.glow, 4); const glow = (m, A, C2) => { const i = m.e.length; line(m, A, C2); for (let k = i + 3; k < m.e.length; k += 4) m.e[k] = 1.8; };
