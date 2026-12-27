@@ -9,8 +9,9 @@ import { worldUniforms } from '../../world/shared.js';
 
 const ZIELEN = '#0f6a63', KREM = '#f2efe6', W = 1024, H = 2048, { PI } = Math;
 const T = mat('lakier', ZIELEN), CIEMNY = mat('lakier', '#23292b'), CZARNY = mat('plastik', '#141618'), SZKLO = mat('lakier', '#050607'), STAL = mat('stal', '#9a9fa1'), OCYNK = mat('ocynk', '#8d9294'), SLOT = mat('plastik', '#040404');
-const klocek = (w, h, d, x, y, z, c, r, n) => paint(softBox(w, h, d, r, n).translate(x, y, z), ...c);
-const krazek = (r, h, x, y, z, c, os = 'z') => { const g = turned([[0, 0], [r * 0.86, 0], [r, h * 0.35], [r * 0.94, h], [0, h]].reverse(), 14); if (os === 'z') g.rotateX(PI / 2); return paint(g.translate(x, y, z), ...c); };
+let prosto = false; // wersja prosta: na niskie ustawienia i dalej niż 45 m
+const klocek = (w, h, d, x, y, z, c, r, n) => (prosto && Math.max(w, h, d) < 0.09 ? null : paint((prosto ? new THREE.BoxGeometry(w, h, d) : softBox(w, h, d, r, n)).translate(x, y, z), ...c));
+const krazek = (r, h, x, y, z, c, os = 'z') => { if (prosto) return null; const g = turned([[0, 0], [r * 0.86, 0], [r, h * 0.35], [r * 0.94, h], [0, h]].reverse(), 14); if (os === 'z') g.rotateX(PI / 2); return paint(g.translate(x, y, z), ...c); };
 
 // Pola atlasu nadruków w pikselach: [x, y, szerokość, wysokość].
 const POLE = { ekran: [0, 0, 512, 384], jak: [512, 0, 512, 480], logo: [0, 392, 512, 200], bok: [0, 640, 192, 1152], mapa: [512, 512, 512, 768], brud: [200, 640, 300, 300], klawisze: [200, 960, 150, 200], ogniwa: [200, 1180, 300, 220], zblizeniowo: [370, 960, 96, 96], glosnik: [370, 1070, 96, 96], dioda: [480, 1000, 24, 24], numery: [0, 1800, 768, 64], rysy: [0, 1880, 1024, 80], naklejka: [200, 1420, 200, 130], pas: [200, 1560, 300, 120], drzwi: [512, 1300, 420, 420] };
@@ -75,12 +76,14 @@ function listwa(d, u0, u1) {
     for (let i = 0; i < 4; i++) { const u = a + 0.375 + i * 0.75, z = 0.1425; G.push(klocek(0.2, 0.2, 0.05, u, 0.19, z + 0.022, CZARNY, 0.016, 3), klocek(0.036, 0.165, 0.006, u, 0.18, z + 0.0465, SLOT, 0.002)); for (const s of [-1, 1]) G.push(klocek(0.01, 0.15, 0.028, u + s * 0.026, 0.18, z + 0.044, STAL, 0.004, 2)); G.push(krazek(0.017, 0.006, u + 0.066, 0.225, z + 0.046, STAL));
       d.add([u + 0.066, 0.225, z + 0.0535], X, Y, 0.022, 0.022, POLE.dioda, 1.6); const nr = m * 4 + i; d.add([u - 0.063, 0.225, z + 0.0478], X, Y, 0.05, 0.05, [nr * 64, 1800, 64, 64]);
       for (const s of [-1, 1]) G.push(klocek(0.02, 0.014, 0.52, u + s * 0.036, 0.007, 0.52, OCYNK, 0.004)); G.push(klocek(0.052, 0.004, 0.52, u, 0.002, 0.52, mat('ocynk', '#6f7476'), 0.001), krazek(0.007, 0.006, u, 0.004, 0.72, STAL, 'y'));
-      if (i < 3) { const w = u + 0.375; G.push(klocek(0.004, 0.2, 0.004, w, 0.19, z, SLOT, 0.001)); } G.push(klocek(0.6, 0.17, 0.008, u, 0.19, -z - 0.002, mat('lakier', '#3f474b'), 0.004)); for (const s of [-1, 1]) for (const t of [-1, 1]) { const g = krazek(0.007, 0.005, u + s * 0.275, 0.19 + t * 0.062, 0, STAL); g.rotateY(PI).translate(2 * (u + s * 0.275), 0, -z - 0.006); G.push(g); } }
+      if (i < 3) { const w = u + 0.375; G.push(klocek(0.004, 0.2, 0.004, w, 0.19, z, SLOT, 0.001)); } G.push(klocek(0.6, 0.17, 0.008, u, 0.19, -z - 0.002, mat('lakier', '#3f474b'), 0.004)); for (const s of [-1, 1]) for (const t of [-1, 1]) { const g = krazek(0.007, 0.005, u + s * 0.275, 0.19 + t * 0.062, 0, STAL); if (!g) continue; g.rotateY(PI).translate(2 * (u + s * 0.275), 0, -z - 0.006); G.push(g); } }
     d.add([c, 0.19, 0.1432], X, Y, 0.3, 0.12, POLE.pas); d.add([c + 0.75, 0.19, -0.1494], minus(X), Y, 0.3, 0.12, POLE.pas); d.add([c, 0.12, 0.1436], X, Y, l - 0.06, 0.1, POLE.brud); d.add([c, 0.12, -0.1502], minus(X), Y, l - 0.06, 0.1, POLE.brud); }
   for (const [u, s] of [[u0, -1], [u1, 1]]) { G.push(klocek(0.016, 0.31, 0.32, u - s * 0.008, 0.19, 0, T, 0.012, 3)); d.add([u + s * 0.0008, 0.2, 0], s > 0 ? [0, 0, -1] : [0, 0, 1], Y, 0.26, 0.104, POLE.pas); } d.add([u0 + 1.9, 0.3612, 0.02], [0.96, 0, 0.28], [0.28, 0, -0.96], 0.2, 0.13, POLE.naklejka); return G;
 }
 // Cała stacja w osiach spotu: listwa u0…u1, terminal w (tu, tv), przodem w stronę +v.
 export function stacjaRowerow(s, [u0, u1], [tu, tv]) {
-  const d = new Druk(), M = new THREE.Matrix4().makeRotationY((-s.angle * PI) / 180).setPosition(s.x, s.y ?? 0, s.z), g = mergeGeometries([...listwa(d, u0, u1), ...terminal(d, tu, tv)].map((q) => { const w = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(w.attributes)) if (!['position', 'normal', 'color'].includes(k)) w.deleteAttribute(k); return w; }));
-  return [new THREE.Mesh(g.applyMatrix4(M), propMaterial), Object.assign(new THREE.Mesh(d.build().applyMatrix4(M), nadruki()), { name: 'druk' })];
+  const M = new THREE.Matrix4().makeRotationY((-s.angle * PI) / 180).setPosition(s.x, s.y ?? 0, s.z);
+  const bryla = (proste) => { prosto = proste; const d = new Druk(), g = mergeGeometries([...listwa(d, u0, u1), ...terminal(d, tu, tv)].filter(Boolean).map((q) => { const w = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(w.attributes)) if (!['position', 'normal', 'color'].includes(k)) w.deleteAttribute(k); return w; })); prosto = false; return [g.applyMatrix4(M), d.build().applyMatrix4(M)]; };
+  const [near, druk] = bryla(false), [far] = bryla(true); for (const g of [near, far, druk]) g.computeBoundingSphere();
+  const m = new THREE.Mesh(near, propMaterial), n = new THREE.Mesh(druk, nadruki()); m.userData.lod = { at: 45, near, far, gone: 260 }; n.userData.lod = { at: 120, near: druk, far: null }; n.name = 'druk'; return [m, n];
 }
