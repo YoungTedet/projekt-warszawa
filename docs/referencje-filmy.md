@@ -50,6 +50,8 @@ Szerokość od ściany do ściany pochodzi z danych gry (32–34 m między x 308
 
 Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego placu z płyt i rząd słupków z żółtą kulą przy zebrze. Koniec od strony Zgody i Brackiej (10:52): plac się rozszerza, w środku duża, wielokątna rabata z szałwią i srebrnymi bylinami w opasce z polnych kamieni (ok. 0,4 m), dalej druga, mniejsza; długie ławki z drewnianym siedziskiem na białym, betonowym cokole; w tle kamienny gmach z kratowanymi drzwiami i białe kostki do siedzenia pod ścianą.
 
+**W grze (27.12.2026):** ogród od Marszałkowskiej do Zgody jest w `src/landmarks/zlota.js` i `decor/zlota.js`: dwie aleje z płyt, rabaty z mieszankami, 37 młodych drzew z matami, liny na palikach, głazy wokół niecki z mgłą, długie ławy, białe kostki, lampy ze stożkiem i rząd słupków przy Zgody. Liczby i położenia są oszacowane z kadrów, modele własne, żadnego kadru nie zapisano.
+
 ## Marszałkowska przy Złotej, przejście na plac
 
 | Film | Miejsce | Jak jest naprawdę | W grze | Waż. |

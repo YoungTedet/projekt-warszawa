@@ -208,7 +208,7 @@ export function buildFountains(city) {
     for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2, vy = 4.1, life = (2 * vy) / G, v = (R * 0.62) / life; const at = [f.x + Math.cos(a) * R, WATER + 0.05, f.z + Math.sin(a) * R, -Math.cos(a) * v, vy, -Math.sin(a) * v]; flow(...at); jet(...at, 40, 0.22); }
   }
   const floor = flat0.length ? padMesh(flat0) : null;
-  for (const f of flat0) { // niskie strumienie z posadzki, co STEP metrów, niższe przy brzegu
+  for (const f of flat0) if (!f.mgla) { // niskie strumienie z posadzki, co STEP metrów, niższe przy brzegu
     const c = Math.cos(f.angle), s = Math.sin(f.angle);
     for (let i = -6; i <= 6; i++) for (let j = -4; j <= 4; j++) {
       const u = i * STEP, v = j * STEP, x = f.x + u * c - v * s, z = f.z + u * s + v * c; if (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].every(([a, b]) => inPolygon(x + a, z + b, [f.inner]))) continue;
