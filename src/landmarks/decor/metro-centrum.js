@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Carver } from './rzezbiarz.js';
 import { Glass } from './szklo.js';
+import { szyba } from '../../world/tworzywo.js';
 import { SHEDS, LIFTS, VENTS } from '../metro-centrum.js';
 
-const GRANITE = 0x2c2b2c, SPINE = 0x6d655b, RED = 0xc3172b, YELLOW = 0xf2b61c, STEEL = 0x8f9496, DARK = 0x24272a, STONE = 0x8b8984, TINT = new THREE.MeshLambertMaterial({ color: 0xd2cc12, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
-const SKRZYDLA = new THREE.MeshLambertMaterial({ color: 0x9fc4c8, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide });
+const GRANITE = 0x2c2b2c, SPINE = 0x6d655b, RED = 0xc3172b, YELLOW = 0xf2b61c, STEEL = 0x8f9496, DARK = 0x24272a, STONE = 0x8b8984, TINT = szyba({ color: 0xcdbb00, opacity: 0.72 });
+const SKRZYDLA = szyba({ color: 0x8fbfc0, opacity: 0.24 });
 // Okrągły znak metra: żółta tarcza z czerwoną obwódką i literą M, z obu stron. Leży w płaszczyźnie (v, y).
 function znak(C, u, y) {
   const n = 28, P = (r, i) => [Math.cos((i / n) * 2 * Math.PI) * r, Math.sin((i / n) * 2 * Math.PI) * r], R = 0.47, M = [[[-0.27, -0.2], [-0.14, 0.21]], [[-0.14, 0.21], [0, -0.1]], [[0, -0.1], [0.14, 0.21]], [[0.14, 0.21], [0.27, -0.2]]];
@@ -26,7 +27,8 @@ export default function metroCentrum({ propMaterial, lampMaterial }) {
     const foot = (u, k) => [u, BASE, k * h], peak = (u, k) => [u - 0.9 * at0(u), 2.5 + (g.h - 2.5) * at0(u), k * h * 0.72], dale = (u) => [u + 0.35 * at0(u), 2.15 + (g.h * 0.68 - 2.15) * at0(u), 0];
     for (const k of [-1, 1]) {
       C.box(0, L, k * h - 0.11, k * h + 0.11, 0, BASE, GRANITE); C.box(0, L, k * h - 0.14, k * h + 0.14, BASE - 0.05, BASE, STEEL);
-      for (let i = 0, n7 = 20; i < n7; i++) { const t = i / n7, y = BASE * Math.sqrt(1 - (t * 0.96) ** 2); C.box(-0.95 * (t + 1 / n7), -0.95 * t, k * h - 0.16, k * h + 0.16, 0, y, STONE); } // zaokrąglony kamienny policzek przy zejściu
+      { const n = 14, Q = (i) => { const f = (i / n) * Math.PI / 2; return [-0.98 * Math.sin(f), BASE * Math.cos(f)]; }, v0 = k * h - 0.16, v1 = k * h + 0.16; // zaokrąglony kamienny policzek przy zejściu
+        for (let i = 0; i < n; i++) { const [a, ya] = Q(i), [b, yb] = Q(i + 1), f = ((i + 0.5) / n) * Math.PI / 2; C.face([[a, ya, v0], [b, yb, v0], [b, yb, v1], [a, ya, v1]], STONE, [-Math.sin(f), Math.cos(f), 0]); for (const [v, o] of [[v0, -1], [v1, 1]]) C.face([[0, 0, v], [a, ya, v], [b, yb, v]], STONE, [0, 0, o]); } }
       for (let i = 0; i <= N; i++) { const u = (L * i) / N, r = i % N ? 0.07 : 0.13; C.bar(foot(u, k), peak(u, k), r, STEEL); C.bar(peak(u, k), dale(u), r, STEEL); if (i < N) { const q = (L * (i + 1)) / N; C.bar(foot(u, k), peak(q, k), 0.05, STEEL); C.bar(peak(u, k), dale(q), 0.05, STEEL); } }
       C.bar(peak(0, k), peak(L, k), 0.11, STEEL); const mid = (u) => foot(u, k).map((c, i) => (c + peak(u, k)[i]) / 2); C.bar(mid(0), mid(L), 0.05, STEEL);
       const f = (a) => W(...a), up = (a) => W(a[0], a[1] + 0.07, a[2]), out = (a) => W(a[0], a[1], a[2] + k * 0.07);
