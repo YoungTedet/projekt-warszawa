@@ -36,6 +36,7 @@ import zielna from './zielna.js';
 import srodmiescie from './srodmiescie.js';
 import obwod from './obwod.js';
 import { budka } from './lessi.js';
+import { pkp } from './srodmiescie-pkp.js';
 import przychodnia from './przychodnia.js';
 import { graffiti } from '../../world/graffiti.js';
 import { flagi } from './flagi.js';
@@ -45,7 +46,7 @@ export const DECOR = [
   spotMurek, spoty, palacTeatr,
   zloteTarasy, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
   palacKultury, kongresowa,
-  muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, filmy, zlota, znaki, pomniki, zjazd, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, przychodnia, graffiti, flagi,
+  muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, filmy, zlota, znaki, pomniki, zjazd, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, pkp, przychodnia, graffiti, flagi,
 ];
 // Start pod ziemią: bez tych brył w kadrze widać niebo zamiast posadzki i ścian, więc powstają pierwsze, jeszcze za zasłoną (World.open).
 export const BELOW = { wschod: [patelnia, metroCentrum, schody], zachod: [dworzec, hala, schody] };

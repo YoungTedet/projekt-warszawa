@@ -43,9 +43,10 @@ import { zielna, vaultSolids } from './zielna.js';
 import { SRODMIESCIE, mastSolids } from './srodmiescie.js';
 import { masztSolids } from './maszty.js';
 import { lessi, lessiSolids } from './lessi.js';
+import { pkpSrodmiescie } from './srodmiescie-pkp.js';
 import { openGates } from '../data/bramy.js';
 
-export const MODELS = [spotMurek, palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE, lessi];
+export const MODELS = [spotMurek, palacKultury, muzeumSztuki, rotunda, cepelia, zlota44, intercontinental, zloteTarasy, dworzecCentralny, wiadukt, ilmet, metro, ...KWARTAL, zielna, ...SRODMIESCIE, lessi, pkpSrodmiescie];
 
 // Budynki, których bryła z OSM jest dobra i wymaga tylko materiału. s: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka.
 export const RESTYLE = {

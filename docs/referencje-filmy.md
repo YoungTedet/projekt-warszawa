@@ -87,7 +87,7 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | Film | Miejsce | Jak jest naprawdę | W grze | Waż. |
 |---|---|---|---|---|
 | 18:46 | parki po obu stronach Pałacu | Część drzew już żółta i ruda, część zielona; przy nich ciemne świerki | prawie wszystko zielone | 3 |
-| 19:46 | pawilon stacji Śródmieście | Szary, prosty pawilon z wysokimi oknami w ciemnych szprosach i napisem na dachu; przed nim pas wysokich, słomkowych traw | ? | 2 |
+| 19:46 | pawilon stacji Śródmieście | Szary, prosty pawilon z wysokimi oknami w ciemnych szprosach i napisem na dachu; przed nim pas wysokich, słomkowych traw | jest: `srodmiescie-pkp.js`, trawy wcześniej | 2 |
 | 19:46 | pasaż | Ciemne kwadratowe płyty przeplatane pasami drobnej jasnej kostki | ? | 2 |
 | 20:16–20:46 | x 60…130 | Duży plac z drobnej, falującej kostki o lekkim połysku; niska kamienna ławka wzdłuż krawędzi | ? | 2 |
 | 21:16 | x ok. 20 | Chodnik z prostokątnej kostki układanej w jodełkę, szary | ? | 1 |
@@ -209,12 +209,12 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 | 1:10 | front kamienicy, chodnik | Wielkie okna lokalu z ciepłym, ciemnym wnętrzem, daszek z kutego żelaza z latarnią; płyty chodnika z długim odbiciem lamp i jasną, żebrowaną ścieżką | ? | 2 |
 | 1:58 | boczna uliczka na południe od Alej | Biała kamienica podświetlona od dołu zimnym światłem, sąsiednie ciemne; kontrast między nimi jest duży | może być poza mapą | 1 |
 | 3:51 | chodnik po północnej stronie Alej, przed stacją, ok. (200, 300) | Wysokie, słomkowe trawy z kłosami (1–1,3 m) po lewej, niskie, brązowiejące byliny po prawej, żebrowana ścieżka środkiem | ? | 3 |
-| 4:41 | stacja Warszawa Śródmieście, wschodni pawilon, ok. (140, 255) | Jasny, kamienny, niski pawilon; na krawędzi dachu biały, świecący napis z pojedynczych liter; 5 wysokich okien świeci od środka jasno i równo; niski murek granitowy przy trawniku, słupki, hulajnoga | pawilon jest, napis i okna nocą: ? | 3 |
+| 4:41 | stacja Warszawa Śródmieście, wschodni pawilon, ok. (140, 255) | Jasny, kamienny, niski pawilon; na krawędzi dachu biały, świecący napis z pojedynczych liter; 5 wysokich okien świeci od środka jasno i równo; niski murek granitowy przy trawniku, słupki, hulajnoga | jest: `srodmiescie-pkp.js` (okna, półkolumny, drzwi, napis i światło na chodniku); murek przy trawniku: ? | 3 |
 | 5:40 | kamienice po południowej stronie Alej | Trzy fasady w różnych odcieniach (jasna, szarobeżowa z łukowymi oknami, kremowa); świeci ok. 10–15% okien, w różnych barwach bieli; partery sklepów jasne | ? | 2 |
-| 6:37 | bok pawilonu, ok. (75, 275) | Pięć wysokich otworów z czarną kratą okien, drzwi pośrodku, nad drzwiami tabliczka i lampa; światło z okien kładzie się na drobnej kostce | ? | 2 |
+| 6:37 | bok pawilonu, ok. (75, 275) | Pięć wysokich otworów z czarną kratą okien, drzwi pośrodku, nad drzwiami tabliczka i lampa; światło z okien kładzie się na drobnej kostce | jest: `srodmiescie-pkp.js` | 2 |
 | 7:41 i 8:54 | skwer między stacją a Pałacem, ok. (−20, 230) | Okrągłe, jasne, betonowe kosze zwężane ku górze (0,9 m), niskie krzewy, granitowy krawężnik, siedziska na murku; pod latarnią liście świecą na żółto, reszta drzew prawie czarna; rabata z czerwonymi roślinami | ? | 2 |
 | 9:56 | park przy Emilii Plater | Drzewa częściowo bez liści, rzadkie korony na tle nieba; trawnik ciemny z plamami światła | ? | 2 |
-| 10:57 | róg Emilii Plater i Złotej, widok na Złote Tarasy | Ekran na narożniku zawija się na dwie ściany, bardzo jasny, oświetla okolicę; pod spodem neony i szyldy, przy jezdni niskie, czerwono-białe bariery drogowe | częściowo: `tarasy-szyldy.js`; ekran na narożniku: ? | 3 |
+| 10:57 | róg Emilii Plater i Złotej, widok na Złote Tarasy | Ekran na narożniku zawija się na dwie ściany, bardzo jasny, oświetla okolicę; pod spodem neony i szyldy, przy jezdni niskie, czerwono-białe bariery drogowe | jest: `tarasy-szyldy.js` (`ROG`); biało-czerwone bariery: ? | 3 |
 | 12:18 | Złote Tarasy od Emilii Plater | Rząd świecących, białych szyldów na ciemnej, poziomo dzielonej ścianie; duża biała witryna-plansza | ? | 2 |
 | 13:39 | Sala Kongresowa, ok. (−100, 25) | Okrągła fasada z parami kolumn, ciemne litery nazwy nad gzymsem po obu stronach, płaskorzeźby i posągi we wnękach; latarnie z trzema ciepłymi kulami; remont: ogrodzenie z białymi, czarnymi i zielonymi planszami wysokości 2 m | litery i ogrodzenie: ? | 3 |
 | 14:55 | przy Kongresowej, od północnego zachodu | Za ogrodzeniem 3–4 piętra białych kontenerów budowlanych z niebieskimi oknami i rusztowaniem; słupki z łańcuchem lub poprzeczką, znak drogi jednokierunkowej | ? | 2 |
@@ -230,3 +230,9 @@ Koniec przy Marszałkowskiej: lustro wody (x 310…330), potem 10–12 m gołego
 - **Przyjęte, bez źródła:** krata w portalu, lampy w tunelu, żwir na wierzchu portalu. OSM podaje tylko, że wjazd jest prywatny.
 - **Pokrywa i śmietnik (spot 37):** jasna okrągła pokrywa w prostokącie z ciemnej kostki, uniesiona o ok. 14 cm, za nią betonowy śmietnik 0,62 m. Na filmie śmietnik stoi prawie przy pokrywie, w grze 0,75 m dalej, żeby dało się go przeskoczyć.
 - **Stopnie obelisku:** po 0,5 m, nad nimi pionowy blok ok. 3,7 m szerokości i 1,35 m wysokości (skala z sylwetki skatera i szerokości cokołu, FzKU1BFNClw 1:16–1:19 i 2:32).
+
+## Pawilony stacji Warszawa Śródmieście (`src/landmarks/srodmiescie-pkp.js`)
+
+- **Z obrysu OSM** (w28108686, w28010962): osie pięciu otworów, sześć półkolumn szerokości 1,4 m, wnęki 1,8 m po stronie dziedzińca między pawilonami i wejście na całe przęsło po stronie zewnętrznej, wysokość 7 m.
+- **Z filmów**: jasny kamień, wysokie okna z ciemną kratą, drzwi z tabliczką i lampą, biały napis z liter na krawędzi dachu, jasne wnętrze nocą.
+- **Przyjęte bez zdjęcia**: podział krat (3 × 7), wysokość parapetu i gzymsu, okna na krótkich bokach, napis po obu stronach każdego pawilonu, kolor cokołu.
