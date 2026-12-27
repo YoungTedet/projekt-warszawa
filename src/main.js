@@ -71,6 +71,7 @@ const trzyma = (skate.rider.telefon = new TelefonReka()); // telefon w prawej d�
 underground.keep(skate.rider.root, body.root, body.root.children); // przejścia i metro pod ulicą
 
 const woda = new Woda(scene, city, { deska: (k) => sound.ctx && sound.bank.play('kaluza:kola', { to: sound.bus.deska, gain: 0.18 + 0.5 * k, rate: 1.12 - 0.16 * k }), krok: (k) => sound.ctx && sound.bank.play('kaluza:krok', { to: sound.bus.ludzie, gain: 0.22 * Math.min(1.4, k) }), kola: (x, z, k) => { const o = sound.ctx && sound.at(x, z, 45, 0.5, sound.bus.miasto); if (o) sound.bank.play('kaluza:kola', { to: o.to, delay: o.delay, gain: 0.3 + 0.7 * k, rate: 0.9, far: true }); } }); // kałuże: src/world/kaluze.js
+skate.onKamera = (gleba) => { glide = { t: 0, time: gleba ? 0.3 : 0.45, p: camera.position.clone(), q: camera.quaternion.clone() }; }; // za deską ↔ z oczu
 skate.skater.water = (x, z) => woda.map.at(x, z);
 
 preloadBodies(); const parts = { renderer, post, sky, world, textures }, applied = applyGraphics(graphics, parts), counter = frameCounter(hud.root); // ruch i dalekie tło dopisują się niżej
@@ -149,10 +150,10 @@ function frame(now) {
   mover.yaw = controls.yaw; let M = telefon?.mapa?.on ? telefon.mapa : null, chod = null; trzyma.krok(dt, !!M || !!(telefon?.otwarty && !telefon.aparat.on));
   if (M) { const p = controls.pad.poll(); if (p) M.zPada(p); M.klatka(dt); if (M.zakryta) { telefon.klatka(now); return; } if (!M.on) M = null; } // rysunek mapy zasłania miasto, więc miasto odpoczywa
   if (M) { // odlot i lądowanie: gracz stoi, a kamera odjeżdża od niego w górę
-    M.kamera(camera); if (skate.active) skate.rider.fig.mesh.layers.set(0); else body.update(mover, stride, dt, { show: !mover.flying, outside: true });
+    M.kamera(camera); if (skate.active) skate.rider.zOczu(false); else body.update(mover, stride, dt, { show: !mover.flying, outside: true });
   } else if (skate.active) {
     skate.update(dt, camera); if (body.root.visible) body.update(mover, stride, dt, { show: false });
-    const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
+    const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
     const go = controls.input(); skate.carry.step(dt, !!(go.fwd || go.side || go.jump)); mover.update(go, dt); const o = (chod = stride.update(mover, dt)), c = Math.cos(controls.yaw), s = Math.sin(controls.yaw); // kierunek patrzenia (controls) zostaje czysty, ruch głowy dostaje tylko kamera
@@ -199,7 +200,7 @@ import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({
 renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
 // Właściwy skater wchodzi do gry, gdy tylko karta jest gotowa, obok wczytywania miasta. Postać zastępcza pokazuje się dopiero, gdy nie zdąży w 4 s od pierwszej klatki albo gdy pliku nie ma.
 skate.rider.turn.visible = false; // postaci nie widać, dopóki się nie wczyta
-loki.then(async () => { const [f, { Porcje, wgrajSiatke }, { compile }] = await Promise.all([loki, import('./world/porcje.js'), import('./world/shaders.js')]), cel = post.enabled ? post.main : null, porcje = new Porcje(renderer); await wgrajSiatke(renderer, f.mesh.geometry, porcje); await compile(renderer, [f.mesh], camera, scene, cel); await world.prime(renderer, camera, cel, 4, [f.mesh]); skate.rider.wear(f); body.wear(f.blizniak(), f.blizniak()); skate.rider.turn.visible = true; performance.mark('skater'); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => console.warn('Postać gracza:', e.message));
+loki.then(async () => { const [f, { Porcje, wgrajSiatke }, { compile }] = await Promise.all([loki, import('./world/porcje.js'), import('./world/shaders.js')]), cel = post.enabled ? post.main : null, porcje = new Porcje(renderer); await wgrajSiatke(renderer, f.mesh.geometry, porcje); await compile(renderer, [f.mesh], camera, scene, cel); await world.prime(renderer, camera, cel, 4, [f.mesh]); skate.rider.wear(f, f.blizniak()); body.wear(f.blizniak(), f.blizniak()); skate.rider.turn.visible = true; performance.mark('skater'); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => console.warn('Postać gracza:', e.message));
 world.stream().then(async () => {
   const rest = () => new Promise((r) => setTimeout(r, 0)); // oddaje wątek między krokami, bo gracz może już chodzić
   streets = new StreetIndex(city); await rest();

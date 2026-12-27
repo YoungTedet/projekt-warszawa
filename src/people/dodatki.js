@@ -2,12 +2,13 @@
 import { NAGRANIA } from './nagrania-spis.js';
 import { ZYCIE, WIERSZE_ZYCIE } from './zycie-spis.js';
 import { PACZKA, WIERSZE_PACZKI } from './paczka-spis.js';
+import { ODSKOKI, WIERSZE_ODSKOK } from './odskok-spis.js';
 
-export const DODATKI = [{ plik: 'zycie', wierszy: WIERSZE_ZYCIE, klipy: ZYCIE }, { plik: 'paczka', wierszy: WIERSZE_PACZKI, klipy: PACZKA }];
+export const DODATKI = [{ plik: 'odskok', wierszy: WIERSZE_ODSKOK, klipy: ODSKOKI }, { plik: 'zycie', wierszy: WIERSZE_ZYCIE, klipy: ZYCIE }, { plik: 'paczka', wierszy: WIERSZE_PACZKI, klipy: PACZKA }];
 // Rzeczy w dłoni (telefon, kubek) postacie trzymają w prawej ręce. Te nagrania mają je w lewej, więc wchodzą do gry odbite, pod własną nazwą.
 export const ODBITE = new Set(['zTelefon3', 'zTelefon4', 'zTelefon5', 'zTelefon6', 'zTelefon8', 'zTelefon9', 'zSiedzi4', 'zSiedzi5', 'zSiedzi6', 'zSiedzi7', 'zSiedzi8', 'zSiedzi18', 'zPije4', 'zPije5', 'zRozmowa1', 'zRozmowa2']);
 // Drugi egzemplarz w lustrze, nazwa z „~” na końcu: rzecz trafia do prawej ręki albo z jednego nagrania są dwa różne ruchy.
-export const LUSTRA = ['aText', 'aSelfie', 'aDrink', 'aCup', 'aSitCafe', 'aSitText', 'aTalk1', 'aTalk2', 'aTalk3', 'aTalk4', 'aTalk5', 'aTalk6', 'aLook1', 'aLook2', 'nIdle1', 'nShift', 'nWaitA', 'nWaitE', 'nWalk82', 'sFoldS', 'aSitTalk1', 'aSitTalk2', 'nSit2', 'nSit3', 'nSit10', 'nSit11', 'zRozmowa3', 'zCzeka10', 'zCzeka11', 'zSiedzi1', 'zSiedzi3', 'zSiedzi9', 'zSiedzi19', 'zSiedzi24', 'rZawraca', 'rZawraca3', 'rPiatka', 'rPiatka2'];
+export const LUSTRA = ['aText', 'aSelfie', 'aDrink', 'aCup', 'aSitCafe', 'aSitText', 'aTalk1', 'aTalk2', 'aTalk3', 'aTalk4', 'aTalk5', 'aTalk6', 'aLook1', 'aLook2', 'nIdle1', 'nShift', 'nWaitA', 'nWaitE', 'nWalk82', 'sFoldS', 'aSitTalk1', 'aSitTalk2', 'nSit2', 'nSit3', 'nSit10', 'nSit11', 'zRozmowa3', 'zCzeka10', 'zCzeka11', 'zSiedzi1', 'zSiedzi3', 'zSiedzi9', 'zSiedzi19', 'zSiedzi24', 'rZawraca', 'rZawraca3', 'rPiatka', 'rPiatka2', ...ODSKOKI.filter((c) => c.lustro && c.id !== 'oWraca').map((c) => c.id)];
 // Nagrania, w których ktoś przestępuje i kręci się w miejscu. Dostają na początku i na końcu krok ze zwykłego stania, więc można je wstawić jako epizod bez ślizgania stóp.
 export const Z_KROKIEM = ['zCzeka1', 'zCzeka2', 'zCzeka3', 'zCzeka4', 'zCzeka5', 'zCzeka8', 'zCzeka9', 'zRozmowa4', 'zSmiech2', 'zSmiech3', 'zKlotnia1', 'zTelefon8', 'rCzekaB', 'rZadyszka', 'rDroga', 'rDroga2', 'rDroga3', 'rRozgrzewka', 'rRozgrzewka2', 'rRozgrzewka3'], KROK = 0.8; // sekundy
 

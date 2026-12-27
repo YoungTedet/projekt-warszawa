@@ -17,7 +17,7 @@ import { Dropped } from './upuszczone.js';
 import { gestykuluj, kolej, telefon, ZASIEG, NIESIE } from './gesty.js';
 import { seatLift } from './siedziska.js';
 import { Obsada, RZECZY as TRZYMANE } from './obsada.js';
-import { leapPose, startle, lezyPose, wstal } from './odskok-widok.js';
+import { leapPose, startle, lezyPose, wstal, ogladaSie } from './odskok-widok.js';
 import { WSTAWKI, WPLYW, wstawka, zacznij, zostalo, spotkanie, faza, doWejscia, odstep, SPOTKANIE } from './wstawki.js';
 export { gaze };
 
@@ -167,6 +167,7 @@ export class Crowd {
 else if (p.pet) p.pet.tall = a.tall;
       }
       this.rece(a, m, p, dt, now, d); if (this.talking(a, m, p, dt, now)) continue;
+      if (p.leap?.slyszy) { ogladaSie(a, this.fright.at, dt); if (m) ogladaSie(m, this.fright.at, dt); continue; } // słyszy deskę za plecami
       if (d < 50) { this.glance(a, m, p, C, d, now, dt, 1); if (m) this.glance(m, a, p, C, d, now, dt, -1); }
     }
     if (this.fright?.at) startle(this.pool, this.fright, dt, now, this.pack.hosts, stride); this.dropped.update(dt); this.walkDogs(dt, C, X);

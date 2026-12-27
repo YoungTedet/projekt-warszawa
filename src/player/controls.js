@@ -3,7 +3,7 @@ import { Pad, B } from './gamepad.js';
 
 export class Controls {
   constructor(dom, { onAction = () => {} } = {}) {
-    this.keys = new Set(); this.yaw = 0; this.pitch = 0; this.dom = dom; this.locked = false; this.drag = false; this.lastLook = 0;
+    this.keys = new Set(); this.yaw = 0; this.pitch = 0; this.dom = dom; this.locked = false; this.drag = false; this.lewy = false; /* przytrzymany lewy przycisk myszy */ this.lastLook = 0;
     this.onAction = onAction; this.pad = new Pad(); this.menu = null; this.telefon = null; this.steal = false; this.mouse = [0, 0]; this.sens = 1; this.padT = performance.now(); // menu i steal ustawia sesja deski: steal = mysz steruje stopami, a nie widokiem
     const look = (e) => {
       if (!this.locked && !this.drag) return;
@@ -14,8 +14,8 @@ export class Controls {
       this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - e.movementY * 0.0022));
     };
     dom.addEventListener('click', () => this.lock());
-    dom.addEventListener('mousedown', () => { this.drag = true; });
-    addEventListener('mouseup', () => { this.drag = false; });
+    dom.addEventListener('mousedown', (e) => { this.drag = true; if (e.button === 0) this.lewy = true; });
+    addEventListener('mouseup', (e) => { this.drag = false; if (e.button === 0) this.lewy = false; });
     addEventListener('mousemove', look);
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === dom; onAction('lock', this.locked); });
     addEventListener('keydown', (e) => {
@@ -28,7 +28,7 @@ export class Controls {
       this.keys.add(e.code);
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => this.keys.clear());
+    addEventListener('blur', () => { this.keys.clear(); this.lewy = false; });
   }
   lock() { if (!this.locked) this.dom.requestPointerLock?.()?.catch?.(() => {}); }
   takeMouse() { const m = this.mouse; this.mouse = [0, 0]; return m; }
