@@ -45,6 +45,12 @@ const krawedz = (n, a, b, ile = 0.7) => { const L = Math.hypot(b[0] - a[0], b[1]
   krawedz('murek skarpy', [K.u0 + K.murek, K.v0, K.h + K.murek], [K.u0 + K.murek, K.v1, K.h + K.murek]);
   krawedz('platforma', [N.u0, N.v1, N.h], [N.u1, N.v1, N.h]); pusto('platforma, blat', N.u0 + 0.5, N.u1 - 0.5, N.v0 + 1.2, N.v1 - 0.3, N.h); for (const [a, b] of [[N.u0 - 4, N.u0 - 0.35], [N.u1 + 0.35, N.u1 + 4]]) pusto('platforma, rozbieg', a, b, N.v0 + 1.2, N.v1, 0);
 }
+{ const B = Z.BALUSTRADA, wolny = B.koniec + B.slimak; // taras z balustradą
+  pusto('taras z balustradą, rozbieg', B.u0 + 0.8, B.u1 - 0.3, B.v0 + 1.2, B.v1 - B.gr - 0.4, B.h); pusto('taras z balustradą, lądowanie', wolny + 0.6, B.u1, B.v1 + 0.35, B.v1 + 3.6, 0);
+  krawedz('otwarty brzeg tarasu', [wolny + 0.3, B.v1, B.h], [B.u1, B.v1, B.h]);
+  for (const v of [3, 5]) { const r = jedz(wolny + 1.5, B.v0 + 1.2, B.h, 0.5, 0.87, v, 1.6, (s, [, q]) => q < B.v1 + 2); ok(`taras z balustradą: zeskok ${v} m/s`, !r.gleba && r.at[1] > B.v1 + 1 && Math.abs(r.s.y) < 0.05, r.gleba ? `gleba ${r.gleba.reason}` : `v ${r.at[1].toFixed(1)}`); }
+  for (let i = 1; i <= B.n; i++) { const [x, z] = Z.toWorld(B.u1 + (i - 0.5) * B.d, B.v0 + 1.5); if (!W.stairs(x, z, B.h * (1 - i / (B.n + 1)))) ok(`taras: stopień ${i} ma znacznik stairs`, false); }
+}
 { // graffiti: w całości na ścianie i nad stopniem
   const D = Z.zachodGraffiti(), sciany = Z.zachodSolids().filter((s) => s.id === 'pkin/ściana'); for (let k = 0; k < D.length; k += 8) { const [nr, X, Y, ZZ, A, H] = D.slice(k, k + 8), [, , , , w, h] = PRACE[nr], L = (H * w) / h / 200, a = A / 1000, zlych = [-1, -0.5, 0, 0.5, 1].filter((t) => { const x = X / 100 + Math.cos(a) * L * t - Math.sin(a) * 0.03, z = ZZ / 100 - Math.sin(a) * L * t - Math.cos(a) * 0.03, [px, pz] = [x + Math.sin(a) * 0.1, z + Math.cos(a) * 0.1], f = W.floor(px, pz, 1.5); const [u, v] = Z.toLocal(x, z); return !sciany.some((s) => { const q = s.rings[0].map((p) => Z.toLocal(...p)); return u > Math.min(...q.map((p) => p[0])) && u < Math.max(...q.map((p) => p[0])) && v > Math.min(...q.map((p) => p[1])) && v < Math.max(...q.map((p) => p[1])); }) || (Y - H / 2) / 100 < f + 0.02 || (Y + H / 2) / 100 > Z.TARASY.h; }); ok(`graffiti ${nr}`, !zlych.length, zlych.join(' ')); } }
 { // chodnik nie wchodzi w nowe bryły ani na jezdnię

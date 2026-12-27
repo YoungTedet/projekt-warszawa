@@ -19,6 +19,9 @@ export const hubbaTop = (i) => HUBBA.F * (1 - i / (HUBBA.n + 1)); // i = 1…n
 export const SKARPA = { u0: -132.7, u1: -127.3, v0: 78.2, v1: 82.2, h: FLOOR.end, murek: 0.45 };
 export const PLATFORMA = { u0: -108, u1: -92, v0: 85.3, v1: 88.6, h: 0.4 };
 
+// Kamienny taras pod ścianą między portykami u = 70 i 114: balustrada z tralkami kończy się ślimacznicą, dalej brzeg jest otwarty do zeskoku 0,7 m. Wejście: stopnie od południa.
+export const BALUSTRADA = { u0: 78.5, u1: 104, v0: 85.3, v1: 88.3, h: 0.7, gr: 0.34, H: 0.92, koniec: 95.4, slimak: 1.1, n: 3, d: 0.35 };
+
 const box = (id, u0, u1, v0, v1, y1, o = {}) => ({ id: `pkin/${id}`, y0: 0, y1, rings: [[[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => toWorld(u, v))], ...o });
 
 export function zachodSolids() {
@@ -31,10 +34,14 @@ export function zachodSolids() {
   for (const o of H.cols) out.push({ id: 'pkin/baza', y0: H.F, y1: H.F + H.base.h, rings: [Array.from({ length: 12 }, (_, i) => toWorld(H.u + o + Math.cos((i / 6) * Math.PI) * H.base.r, H.v - 1.1 + Math.sin((i / 6) * Math.PI) * H.base.r))] });
   const K = SKARPA, N = PLATFORMA;
   out.push(box('skarpa', K.u0, K.u1, K.v0, K.v1, K.h), box('murek skarpy', K.u0, K.u0 + K.murek, K.v0 - 0.1, K.v1, K.h + K.murek), box('platforma', N.u0, N.u1, N.v0, N.v1, N.h));
+  const B = BALUSTRADA;
+  out.push(box('taras z balustradą', B.u0, B.u1, B.v0, B.v1, B.h), box('balustrada', B.u0, B.koniec + B.slimak, B.v1 - B.gr, B.v1, B.h + B.H), box('balustrada', B.u0, B.u0 + B.gr, B.v0, B.v1 - B.gr, B.h + B.H));
+  for (let i = 1; i <= B.n; i++) out.push(box('stopień', B.u1 + (i - 1) * B.d, B.u1 + i * B.d, B.v0, B.v1, B.h * (1 - i / (B.n + 1)), { stairs: true }));
   return out;
 }
 // Skośne krawędzie hubby, po dwie na murek; płaski odcinek nad podestem znajduje samo edges.js. Trafiają do city.porecze, czyli na listę ślizgów.
-export const zachodEdges = () => { const H = HUBBA; return [-1, 1].flatMap((s) => [0, H.gr].map((g) => { const u = H.u + s * (H.w + g), [ax, az] = toWorld(u, H.v1), [bx, bz] = toWorld(u, H.v0); return { place: 'hubba przy Pałacu', ax, az, bx, bz, y: H.end, y2: H.top, rail: false, stair: true }; })); };
+// Otwarty brzeg tarasu z balustradą też jest tu, bo edges.js odrzuca cały bok, gdy na jego części stoi balustrada.
+export const zachodEdges = () => { const H = HUBBA, B = BALUSTRADA, [px, pz] = toWorld(B.koniec + B.slimak + 0.2, B.v1), [qx, qz] = toWorld(B.u1, B.v1); return [{ place: 'taras przy Pałacu', ax: px, az: pz, bx: qx, bz: qz, y: B.h, rail: false }, ...[-1, 1].flatMap((s) => [0, H.gr].map((g) => { const u = H.u + s * (H.w + g), [ax, az] = toWorld(u, H.v1), [bx, bz] = toWorld(u, H.v0); return { place: 'hubba przy Pałacu', ax, az, bx, bz, y: H.end, y2: H.top, rail: false, stair: true }; }))]; };
 
 // Prace z atlasu miasta na betonowych ścianach tarasów, w formacie data/graffiti.js: [numer, strona ściany (−1 północna, 1 południowa), czy od środka, v, środek y, wysokość].
 const PRACE_TU = [[46, -1, true, 93.6, 1.24, 0.95], [295, 1, true, 93.8, 1.2, 0.86], [48, -1, false, 92.6, 1.0, 1.45], [296, 1, false, 92.5, 0.95, 1.25]];
