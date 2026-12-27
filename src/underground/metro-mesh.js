@@ -143,7 +143,8 @@ export function stationMaterial(frame = CENTRUM_FRAME) { // kierunki wzorów są
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}\n${TEX_GLSL}\n${GLSL}`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mPaint(diffuseColor.rgb);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mGlow;').replace('#include <opaque_fragment>', `if (mGloss > 0.) { vec3 V = normalize(cameraPosition - vAt), N0 = normalize(kwN), T1 = abs(N0.y) > .5 ? vec3(1., 0., 0.) : vec3(-N0.z, 0., N0.x), N1 = normalize(N0 + T1 * mTilt.x + cross(N0, T1) * mTilt.y);
   float nv = clamp(abs(dot(V, N1)), 0., 1.), F = mGloss * (.02 + .98 * pow(1. - nv, 5.)); vec3 R = reflect(-V, N1);
   outgoingLight = mix(outgoingLight, outgoingLight / max(diffuseColor.rgb, vec3(.06)) * .30, F * .8 * step(.05, dot(diffuseColor.rgb, vec3(1.))));
-  if (kwBelow(vAt)) { if (mGlaze > 0. && uGlass > .5 && abs(N0.y) < .5) { vec2 w = kwGlaze(vAt, R); outgoingLight += kwUCol.rgb * mGlaze * (w.x * 5.5 + w.y * .7) * min(.13 * mGloss + F, .34); }
+  float px = length(fwidth(vAt)), near = 1. - smoothstep(.003, .014, px); // z daleka fuga i krawędź kafla są węższe niż piksel, więc połysk liczy się z gładkiej ściany i słabnie, inaczej iskrzy
+  if (kwBelow(vAt)) { if (mGlaze > 0. && uGlass > .5 && abs(N0.y) < .5) { vec2 w = kwGlaze(vAt, reflect(-V, normalize(mix(N0, N1, near)))); outgoingLight += kwUCol.rgb * mGlaze * (w.x * 5.5 + w.y * .7) * min(.13 * mGloss + F, .34) * (.55 + .45 * near); }
   else outgoingLight += kwUCol.rgb * kwMirror(vAt, R, N0.y > .5 ? 3. : 1.6) * (.05 * mGloss + F) * 1.9; } }
 #include <opaque_fragment>`);
   };

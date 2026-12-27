@@ -39,8 +39,8 @@ float kwFloor(vec3 p){ float y = p.y; return p.x < kwUBox.x ? (y > -4.35 ? -4. :
 // Odbicie opraw w pionowej, szkliwionej ścianie. Oprawa leży na różnych odległościach przed ścianą, więc jej obraz jest pionową smugą: waga maleje, gdy promień mija ją górą lub dołem. y: poświata otoczenia.
 vec2 kwGlaze(vec3 p, vec3 r){
   vec2 d = r.xz / max(length(r.xz), 1e-3); float h = max(kwFloor(p) + 2.95 - p.y, .3), q = .7, sum = 0.;
-  for (int i = 0; i < 6; i++) { float e = h / sqrt(h * h + q * q) - r.y; sum += kwLevel(textureLod(kwRefl, kwUv(p.xz + d * q), 0.), p) * exp(-e * e * 9.); q *= 1.5; }
-  return vec2(smoothstep(.12, 1.1, sum), min(kwLevel(textureLod(kwLit4, kwUv(p.xz + d * 2.5), 0.), p) * 4., 1.));
+  for (int i = 0; i < 4; i++) { float e = h / sqrt(h * h + q * q) - r.y; sum += kwLevel(textureLod(kwRefl, kwUv(p.xz + d * q), 0.), p) * exp(-e * e * 9.); q *= 1.95; }
+  return vec2(smoothstep(.08, .73, sum), min(kwLevel(textureLod(kwLit4, kwUv(p.xz + d * 2.5), 0.), p) * 4., 1.));
 }
 vec3 kwDeep(vec3 p, vec3 n, vec3 sky){
   float deep, d = kwRim(p.xz + n.xz * 0.6, deep), h = max(-p.y, 0.3), o = d > 5.8 ? 1. : clamp((0.5 + 0.5 * d / sqrt(d * d + h * h * 0.6)) * smoothstep(-5.9, -3., d), 0., 1.) * smoothstep(deep - 2.5, deep - 0.4, p.y);
