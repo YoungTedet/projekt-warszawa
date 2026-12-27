@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { teren } from '../obszar.js';
 import { unpack } from '../data/load.js';
 import { inPolygon, distToSegment } from '../geo/polygon.js';
-import { odcinki, PORECZ } from '../data/schody-zbocza.js';
+import { boczna, odcinki, PORECZ } from '../data/schody-zbocza.js';
 
 // Dzieli trójkąty wzdłuż linii x, z i przekątnych siatki; wszystkie atrybuty przechodzą liniowo. Trójkąt w całości w jednym oczku zostaje bez zmian.
 export function potnij(g) {
@@ -67,7 +67,7 @@ export function schody(tile) {
   for (const o of odcinki(tile)) { const gora = teren.y(...o.b) > teren.y(...o.a), A = gora ? o.a : o.b, B = gora ? o.b : o.a, ux = (B[0] - A[0]) / o.L, uz = (B[1] - A[1]) / o.L, h = o.w / 2, d = o.L / o.n, at = (s, v, y) => [A[0] + ux * s - uz * v, y, A[1] + uz * s + ux * v];
     let was = teren.y(...A); for (let i = 0; i < o.n; i++) { const s0 = i * d, s1 = s0 + d, y = Math.max(was, ...[-h, 0, h].map((v) => { const q = at(s1, v, 0); return teren.y(q[0], q[2]); })) + 0.015, low = was - y - 0.05, jas = 0.47 + 0.05 * ((i * 7) % 3), c = [jas, jas * 0.97, jas * 0.91], c2 = c.map((q) => q * 0.72);
       quad([at(s0, -h, 0), at(s0, h, 0), at(s1, h, 0), at(s1, -h, 0)], [0, 1, 0], c, y, [[0, -h, d, i], [0, h, d, i], [d, h, d, i], [d, -h, d, i]]); quad([at(s0, -h, low), at(s0, h, low), at(s0, h, 0), at(s0, -h, 0)], [-ux, 0, -uz], c2, y); for (const v of [-h, h]) quad([at(s0, v, -0.9), at(s1, v, -0.9), at(s1, v, 0), at(s0, v, 0)], [-uz * Math.sign(v), 0, ux * Math.sign(v)], c2, y); was = y; }
-    if (o.h && o.L > 2.2 && o.n >= 6) { const v0 = (o.w >= 5 ? 0 : h - 0.12) * (gora ? 1 : -1), m = Math.max(2, Math.ceil(o.L / 1.4)), g = [0.09, 0.09, 0.1], q = (s, dv, dy) => at(-0.2 + ((o.L + 0.4) * s) / m, v0 + dv, dy);
+    if (o.h && o.L > 2.2 && o.n >= 6) { const v0 = boczna(o) * (gora ? 1 : -1), m = Math.max(2, Math.ceil(o.L / 1.4)), g = [0.09, 0.09, 0.1], q = (s, dv, dy) => at(-0.2 + ((o.L + 0.4) * s) / m, v0 + dv, dy);
       for (let i = 0; i < m; i++) { const r = 0.028, Y = PORECZ; quad([q(i, -r, Y), q(i, r, Y), q(i + 1, r, Y), q(i + 1, -r, Y)], [0, 1, 0], g, 0); for (const k of [-1, 1]) quad([q(i, k * r, Y - 0.06), q(i + 1, k * r, Y - 0.06), q(i + 1, k * r, Y), q(i, k * r, Y)], [-uz * k, 0, ux * k], g, 0); }
       for (let i = 0; i <= m; i++) { const r = 0.02, a = q(i, 0, 0); for (const [x, z] of [[1, 0], [0, 1]]) quad([[a[0] - r * x, 0, a[2] - r * z], [a[0] + r * x, 0, a[2] + r * z], [a[0] + r * x, PORECZ - 0.03, a[2] + r * z], [a[0] - r * x, PORECZ - 0.03, a[2] - r * z]], [z, 0, x], g, 0); } } }
   if (!p.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aBaza', new THREE.Float32BufferAttribute(ba, 1)); g.setAttribute('aPlyta', new THREE.Float32BufferAttribute(pl, 4)); g.computeBoundingSphere(); STOPIEN.side = THREE.DoubleSide; const m = new THREE.Mesh(g, STOPIEN); m.castShadow = m.receiveShadow = true; m.name = 'schody'; return m;
