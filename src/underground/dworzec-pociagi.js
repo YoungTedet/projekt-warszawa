@@ -17,7 +17,7 @@ const ROOF = 3.95, WIN = [2.12, 2.92];
 // far = wersja dla wagonu dalej niż FAR metrów od gracza: te same burty, drzwi i dach, bez wnętrza i podwozia, a szyby są zwykłą ścianą w barwie oświetlonego wnętrza.
 const FAR = 48, INSIDE = 0x5c5f5e;
 function build(name, cab, seed, far = false) {
-  const q = LOOK[name], k = new Car(), g = new Car(), r = seeded(seed), X = q.len / 2 - 0.35, x1 = cab ? X - q.nose : X, doors = WAY[cab ? `${name}Czolo` : name], gap = [], top = q.body.at(-1)[0];
+  const q = LOOK[name], k = new Car(), g = new Car(true), r = seeded(seed), X = q.len / 2 - 0.35, x1 = cab ? X - q.nose : X, doors = WAY[cab ? `${name}Czolo` : name], gap = [], top = q.body.at(-1)[0];
   let a = -X; for (const d of doors) { gap.push([a, d - DW]); a = d + DW; } gap.push([a, x1]);
   for (const f of [-1, 1]) {
     const z = f * HALF;
@@ -52,7 +52,7 @@ function nose(k, g, name, q, x0, x1, top) {
 }
 // Lokomotywa: kanciaste pudło z dwiema kabinami, żaluzje w burcie, pantograf.
 function loco(seed) {
-  const k = new Car(), g = new Car(), X = 18.6 / 2 - 0.35, body = 0x1d3f86, low = 0xd5d8d9, red = 0xc9402f; void seed;
+  const k = new Car(), g = new Car(true), X = 18.6 / 2 - 0.35, body = 0x1d3f86, low = 0xd5d8d9, red = 0xc9402f; void seed;
   for (const f of [-1, 1]) { const z = f * HALF; k.side(-X + 1, X - 1, 0.85, 1.45, z, f, low); k.side(-X + 1, X - 1, 1.45, 1.6, z, f, red); k.side(-X + 1, X - 1, 1.6, 3.6, z, f, body); for (let i = -2; i <= 2; i++) k.side(i * 2.3 - 0.85, i * 2.3 + 0.85, 2.55, 3.3, z + f * 0.01, f, 0x3a4048); for (const e of [-1, 1]) { g.side(Math.min(e * (X - 1.3), e * (X - 2.3)), Math.max(e * (X - 1.3), e * (X - 2.3)), 2.2, 3.0, z + f * 0.01, f, 0x20262b); k.side(e * (X - 2.95) - 0.32, e * (X - 2.95) + 0.32, 1.2, 3.1, z + f * 0.012, f, 0x2c5ab0); } }
   for (const e of [-1, 1]) for (const [y0, y1, d0, d1, c] of [[0.55, 1.45, 0, 0, low], [1.45, 1.6, 0, 0, red], [1.6, 2.15, 0, 0.05, body], [2.15, 3.1, 0.05, 0.45, 0x14181d], [3.1, 3.6, 0.45, 0.75, body]]) { const x = (d) => e * (X - d); k.quad([[x(d0), y0, -1.15], [x(d0), y0, 1.15], [x(d1), y1, 1.15], [x(d1), y1, -1.15]], [e * 0.95, d1 > d0 ? 0.3 : 0, 0], c); for (const f of [-1, 1]) k.quad([[x(d0), y0, f * 1.15], [x(1), y0, f * HALF], [x(1), y1, f * HALF], [x(d1), y1, f * 1.15]], [e * 0.25, 0, f * 0.97], c === 0x14181d ? body : c); }
   for (const e of [-1, 1]) { for (const f of [-1, 1]) k.box(e * X - 0.02, e * X + 0.02, 1.2, 1.36, Math.min(f * 0.68, f * 0.92), Math.max(f * 0.68, f * 0.92), 0xffffff, e > 0 ? [-1, 0, 0] : [0, 0, 0]); k.box(Math.min(e * X, e * (X + 0.3)), Math.max(e * X, e * (X + 0.3)), 0.8, 1.0, -0.95, 0.95, 0x222427); }

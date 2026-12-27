@@ -7,6 +7,7 @@ import { stride, gaze } from './crowd.js';
 import { person } from './wardrobe.js';
 import { SLOT } from './rzeczy-siatka.js';
 import { laptopNaStole, puszka } from './rzeczy.js';
+import { made, ruchomy } from '../world/przedmioty.js';
 
 const NEAR = 175, FAR = 215, /* dalej niż 160 m z widac(): kto idzie prosto na scenkę, zastaje ją na miejscu */ STOLIK = 8, BLAT = 0.755, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (k) => k * k * (3 - 2 * k), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const LAPTOP_X = 0.37, PUSZKA = [0.50, 0.215]; // od bioder siedzącego: przednia krawędź laptopa i puszka (x, z); te same liczby ma scripts/ruch-sceny.mjs
@@ -18,8 +19,8 @@ const BEZ = ['backpack', 'tote', 'cross', 'phone', 'cup', 'ice'];
 const RODZINA = [[-0.83, 0.1, 'hands', 0.38, true], [-0.37, 0.1, 'kid', 0.1, true], [0.37, -0.15, 'hands', 0.42, false], [0.83, -0.15, 'kid', 0.12, false]], LUK = 0.95;
 export class Typy {
   constructor(scene, idlers, plan) {
-    this.pool = idlers.pool; const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), siatka = (g, name) => { const m = new THREE.InstancedMesh(g, mat, STOLIK); m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.name = `typy ${name}`; m.userData.place = 'both'; scene.add(m); return m; };
-    this.laptop = siatka(laptopNaStole(), 'laptop'); this.puszka = siatka(puszka(), 'puszka'); this.o = new THREE.Object3D();
+    this.pool = idlers.pool; const mat = ruchomy('rzeczy'), siatka = (g, name) => { const m = new THREE.InstancedMesh(g, mat, STOLIK); m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.name = `typy ${name}`; m.userData.place = 'both'; scene.add(m); return m; };
+    this.laptop = siatka(made('plastik', laptopNaStole()), 'laptop'); this.puszka = siatka(made('lakier', puszka()), 'puszka'); this.o = new THREE.Object3D();
     this.lista = plan.map((P) => ({ P, a: null, live: false })); this.pool.hooks.push((dt, t, C) => this.klatka(dt, t, C)); const q = new URLSearchParams(globalThis.location?.search ?? '').get('typ'); if (q) for (const P of plan) if (P.co === q) console.info(`typ ${q}: ?x=${P.x.toFixed(1)}&z=${P.z.toFixed(1)}`);
   }
   widac(s, C) { const dx = s.x - C.x, dz = s.z - C.z, d = Math.hypot(dx, dz); return d < 12 || (d < 160 && (dx * C.fx + dz * C.fz) / d > 0.3); }

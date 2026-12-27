@@ -8,6 +8,7 @@ import { person } from './wardrobe.js';
 import { seatLift } from './siedziska.js';
 import { Typy } from './typy-widok.js';
 import { boardModel } from '../skate/rider.js';
+import { ruchomy, staly } from '../world/przedmioty.js';
 import { SKATERZY, PLAN, ramy, TOR, MM } from './skaterzy-spis.js';
 import { PRZEJAZDY, MONTAZ, POSTOJ } from './skaterzy-dane.js';
 
@@ -17,12 +18,12 @@ const BLATY = ['#d6452f', '#2f6fb0', '#e0a92e', '#3f8f5a', '#8a4fa0', '#e8e2d2',
 const KLIP = new Map(PRZEJAZDY.map((c) => [c.id, c]));
 const { idz, obroc, widac } = Typy.prototype;
 
-// Jedna siatka na wszystkie deski: model gracza scalony w jedną geometrię, a kolor instancji barwi tylko spód blatu.
+// Jedna siatka na wszystkie deski: model gracza scalony w jedną geometrię, a kolor instancji barwi tylko spód blatu (staly() wyłącza go dla reszty). Kod materiału z wierzchołków zostaje, zmienia się sama barwa.
 function deski(n) {
-  const g = boardModel(), P = [], N = [], C = [], W = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); g.updateMatrixWorld(true);
-  g.traverse((o) => { if (!o.isMesh) return; const q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = q.attributes.position, r = q.attributes.normal, c = o.material.color, blat = c.getHexString() === 'd6452f'; nm.getNormalMatrix(o.matrixWorld); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(r, i).applyMatrix3(nm).normalize(); if (blat) v.negate(); N.push(v.x, v.y, v.z); if (blat) C.push(1, 1, 1); else C.push(c.r, c.g, c.b); W.push(blat ? 1 : 0); } });
-  const G = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['aBlat', W, 1]]) G.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); mat.onBeforeCompile = (s) => { s.vertexShader = `attribute float aBlat;\n${s.vertexShader.replace('#include <color_vertex>', 'vColor.xyz = color.xyz * mix(vec3(1.), instanceColor.xyz, aBlat);')}`; }; mat.customProgramCacheKey = () => 'deski skaterów';
+  const g = boardModel(), P = [], N = [], C = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); g.updateMatrixWorld(true);
+  g.traverse((o) => { if (!o.isMesh) return; const q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = q.attributes.position, r = q.attributes.normal, k = q.attributes.color, c = o.material.color, blat = c.getHexString() === 'd6452f'; nm.getNormalMatrix(o.matrixWorld); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(r, i).applyMatrix3(nm).normalize(); if (blat) v.negate(); N.push(v.x, v.y, v.z); C.push(...(blat ? [k.getX(i), k.getY(i), k.getZ(i)] : staly([k.getX(i) + k.getY(i) * (1 - c.r), k.getY(i) * c.g, k.getZ(i) * c.b]))); } });
+  const G = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', P, 3], ['normal', N, 3], ['color', C, 3]]) G.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
+  const mat = ruchomy('rzeczy', { side: THREE.DoubleSide });
   const m = new THREE.InstancedMesh(G, mat, n); for (let i = 0; i < n; i++) m.setColorAt(i, new THREE.Color(BLATY[i % BLATY.length])); m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.name = 'deski skaterów'; return m;
 }
 

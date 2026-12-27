@@ -40,6 +40,7 @@ function material() {
           vec2 kd = vec2(0.22, 0.308), kc = vec2(f - seg * 0.42, p.y - 1.36); float tl = (fract(s * 37.7) - 0.5) * 0.12; kc = vec2(kc.x + kc.y * tl, kc.y - kc.x * tl); // kartka na drzwiach
           if (inD > 0.5 && uFoto > 0.5 && max(abs(kc.x) - kd.x * 0.5, abs(kc.y) - kd.y * 0.5) < 0.) inner = sKartka(kc / kd + 0.5, gF3, kd) * 0.62;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62), steel) * (1. - 0.3 * sL(min(f, seg - f) - 0.026, 0.004, w)); glassy = 1. - max(bar, steel);
+          float rn = bar * (1. - steel) * (1. - smoothstep(0.004, 0.02, w)); if (rn > 0.) { float od = nFbm(p * 9. + s * 90.), rys = smoothstep(0.62, 0.70, nFbm(p * vec2(34., 11.) + s * 50.)); diffuseColor.rgb *= 1. + rn * (0.5 * (od - 0.5) + 0.35 * rys); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.09, 0.075), rn * 0.5 * smoothstep(0.30 + 0.25 * od, 0.02, p.y)); } /* rama: otarcia i brud od posadzki */
         }`)
       .replace('#include <opaque_fragment>', `if (glassy > 0.004) { float a = 1. - max(-dot(sV, sN), 0.), F = 0.04 + 0.60 * a * a * a * a; vec3 R = reflect(sV, sN); // w szybie odbija się jasny strop z pasami świetlówek i ciemna posadzka
           vec3 mir = mix(vec3(0.20, 0.19, 0.17), vec3(0.42, 0.41, 0.38), smoothstep(-0.1, 0.25, R.y)); outgoingLight = mix(outgoingLight, mix(inner, mir, F), glassy); }

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { CENTRUM_FRAME, Y } from './metro-frame.js';
 import { TRAIN } from './metro-sim.js';
+import { mat, ruchomy } from '../world/przedmioty.js';
 
 const HALF = 1.34, FLOOR = TRAIN.floor, ROOF = 3.62, L = TRAIN.car, X = L / 2 - 0.28;
 // Pasy ściany od dołu: [górna krawędź, barwa]; `door` barwa skrzydeł, `band` barwa słupków między oknami, `mask` barwa czoła.
@@ -15,11 +16,13 @@ const LOOK = {
 const DOORS = [-7.2, -2.4, 2.4, 7.2], DW = 0.66, WIN = [2.02, 2.9]; // środki drzwi, szerokość skrzydła, okna
 
 const col = (c) => new THREE.Color(c);
+// Powierzchnie wagonu według barwy: podwozie, wózki i przeguby, podłoga oraz siedzenia; reszta to lakierowana blacha. Pasażerowie (loft) i części świecące zostają samą barwą.
+const RODZAJ = { 0x1a1a1c: 'zeliwo', 0x1c1c1e: 'zeliwo', 0x222326: 'zeliwo', 0x2c2a29: 'zeliwo', 0x1d1d20: 'guma', 0x55565a: 'guma', ...Object.fromEntries(Object.values(LOOK).map((q) => [q.seat, 'plastik'])) };
 export class Car { // klocki wagonu, używa ich też dworzec-pociagi.js
-  constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.i = []; }
+  constructor(szklo = false) { this.szklo = szklo; this.p = []; this.n = []; this.c = []; this.e = []; this.i = []; }
   // e = [świecenie, kierunek drzwi, strona drzwi]; świecenie −1 = światła czołowe lub końcowe.
   quad(q, n, c, e = [0, 0, 0]) {
-    const C = col(c), b = this.p.length / 3; for (const v of q) { this.p.push(...v); this.n.push(...n); this.c.push(C.r, C.g, C.b); this.e.push(...e); }
+    const C = this.szklo || e[0] ? col(c).toArray() : mat(RODZAJ[c] ?? 'zwykly', ...col(c).toArray()), b = this.p.length / 3; for (const v of q) { this.p.push(...v); this.n.push(...n); this.c.push(...C); this.e.push(...e); }
     const [A, B, D] = q, u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], w = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2];
     if (w > 0) this.i.push(b, b + 1, b + 2, b, b + 2, b + 3); else this.i.push(b, b + 2, b + 1, b, b + 3, b + 2);
   }
@@ -54,7 +57,7 @@ export function person(k, x, z, dir, seated, r) {
 }
 
 function build(type, cab, seed) {
-  const q = LOOK[type], k = new Car(), g = new Car(), r = seeded(seed), old = type === 'seria81', x1 = cab ? X - 1.0 : X, gap = [];
+  const q = LOOK[type], k = new Car(), g = new Car(true), r = seeded(seed), old = type === 'seria81', x1 = cab ? X - 1.0 : X, gap = [];
   // odcinki ściany między drzwiami
   let a = -X; for (const d of DOORS) { gap.push([a, d - DW]); a = d + DW; } gap.push([a, x1]);
   for (const f of [-1, 1]) {
@@ -107,9 +110,15 @@ function build(type, cab, seed) {
 }
 
 const VERT = 'attribute vec3 aCar; attribute vec3 aRun; varying float vCar; varying float vEnd;', MOVE = 'vCar = aCar.x; vEnd = aRun.z; { float o = aCar.z > 0. ? aRun.y : aRun.x; transformed.x += aCar.y * o * .62; transformed.z += aCar.z * min(o * 8., 1.) * .05; }';
+// Pył z hamulców na dole pudła, zacieki spod okien i połysk lakieru; z daleka znika. Dwa odczyty tekstur na piksel: faktura i odbicie opraw.
+const PYL = `#include <color_fragment>
+  { float px = length(fwidth(oP)), near = 1. - smoothstep(.02, .14, px); int id = int(oK + .5) & 31; if (id == 0) oSmooth *= 1.9;
+    if (near > 0. && oK > .5) { float wall = step(abs(oN.y), .6), at = abs(oN.x) > .7 ? oP.z : oP.x, low = 1. - smoothstep(.7, 1.75, oP.y), run = smoothstep(.55, .92, nVal(vec2(at * 9., oP.y * .7))) * smoothstep(2.3, 1.5, oP.y);
+      float d = near * (wall * (.42 * low * (.35 + .9 * nVal(vec2(at * 1.1, oP.y * 2.3))) + .20 * run) + (1. - wall) * step(3.3, oP.y) * .35 * nVal(oP.xz * 1.7)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.085, .066, .050), d); oSmooth *= 1. - 1.6 * min(d, .5); } }`;
 export function material(glass) {
-  const m = glass ? new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, shininess: 80, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${MOVE}`); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCar; varying float vEnd;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vCar > 0.) totalEmissiveRadiance += diffuseColor.rgb * vCar; else if (vCar < -.5) totalEmissiveRadiance += vEnd > 0. ? vec3(5., 4.8, 4.3) : vec3(2.2, .06, .03);'); };
+  const wagon = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${MOVE}`); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCar; varying float vEnd;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vCar > 0.) totalEmissiveRadiance += diffuseColor.rgb * vCar; else if (vCar < -.5) totalEmissiveRadiance += vEnd > 0. ? vec3(5., 4.8, 4.3) : vec3(2.2, .06, .03);'); if (!glass) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', PYL); };
+  if (!glass) return ruchomy('metro wagon', { side: THREE.DoubleSide }, wagon);
+  const m = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, shininess: 80, side: THREE.DoubleSide }); m.onBeforeCompile = wagon;
   m.customProgramCacheKey = () => `metro wagon ${glass}`; return m;
 }
 
