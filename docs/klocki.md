@@ -29,12 +29,12 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Portal przy Mariańskiej 1 | `world/podworka.js` (`PORTAL`) | −359,5, −148,4 | 1 | 2 | boniowane ościeża, drzwi z kratą i uchwytami, sień za szybą, domofon, tabliczka, lampy |
 | Wejście do przychodni | `world/podworka.js` (`WEJSCIE`) | −306,6, −32 | 1 | 2 | rozsuwane drzwi w ramie, hol z rejestracją za szybą, godziny otwarcia, lampy w zadaszeniu |
 | Szlabany na parkingach | `world/podworka.js` (`SZLABAN`) | −350,2, −9,4 | 2 | 2 | obudowa z drzwiczkami, ramię w obejmie z odblaskami, słupek z ekranem i przyciskiem |
+| Budka parkingowego | `world/podworka.js` (`BUDKA`) | −351,1, −6,7 | 1 | 2 | okna w ramach z widokiem wnętrza, lada, cennik, szyld, drzwi z kartką, klimatyzator |
 
 ## Do zrobienia
 
 | Przedmiot | Plik i linia | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Budka parkingowa | `world/podworka.js:54` | −351,1, −6,7 | 1 | 2 | okno z ramą, blat, cennik, krzesło w środku |
 | Drzwi techniczne muzeum | `decor/muzeum-sztuki.js:78` | 208,2, −177,3 | 5 par | 2 | ościeżnica, zawiasy, klamka, tabliczka; wzór: `drzwiCzerpni()` |
 | Kosze na Patelni | `decor/patelnia.js:161` | 333,6, 179,1 | 9 | 2 | obręcz, worek i otwory; wzór: `kosz()` w `przejscie-drobne.js` |
 | Ławki stacji Świętokrzyska | `underground/swieto-build.js:96` | 171,6, −389,8 | 5 | 2 | listwy siedziska, wsporniki, śruby |
