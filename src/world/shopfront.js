@@ -23,7 +23,7 @@ const ICONS = { // rysowane kodem, bez cudzych znaków
 let atlas = null;
 // Napisy w masce jednokanałowej; pod nazwami rząd znaków na okrągłe szyldy: ikony i litery.
 function makeAtlas(names) {
-  const rows = Math.ceil(names.length / COLS), all = rows + Math.ceil((ALPHA.length + 4) / (COLS * GLYPHS)), c = document.createElement('canvas'); c.width = COLS * CW; c.height = all * CH;
+  const rows = Math.ceil(names.length / COLS), glyphs = rows + Math.ceil((ALPHA.length + 4) / (COLS * GLYPHS)), all = glyphs + 4, c = document.createElement('canvas'); c.width = COLS * CW; c.height = all * CH;
   const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.textAlign = 'center'; x.textBaseline = 'middle'; const wide = [];
   names.forEach(([n, look, icon], i) => {
     const X = (i % COLS) * CW, Y = Math.floor(i / COLS) * CH, pad = icon ? 62 : 0; x.fillStyle = '#fff'; x.font = FONT[(i + look) % FONT.length];
@@ -34,8 +34,28 @@ function makeAtlas(names) {
   const cell = CW / GLYPHS, at = (i, f) => { x.save(); x.translate((i % (COLS * GLYPHS)) * cell + cell / 2, (rows + Math.floor(i / (COLS * GLYPHS))) * CH + CH / 2); x.fillStyle = '#fff'; f(); x.restore(); };
   for (const k of [1, 2, 3]) at(k, () => { x.scale(0.92, 0.92); ICONS[k](x); });
   [...ALPHA].forEach((l, i) => at(i + 4, () => { x.font = FONT[i % 2 ? 0 : 3].replace(/\d\dpx/, '54px'); x.fillText(l, 0, 3); }));
+  naklejki(x, glyphs * CH);
   const t = new THREE.CanvasTexture(c); t.format = THREE.RedFormat; t.anisotropy = 8;
   return { t, all, rows, wide };
+}
+// Drobny druk na szybach i drzwiach: pas 288 px na dole atlasu napisów, maska jednokanałowa (biel = farba). Miejsca pól zna też shader (NAKL).
+// Godziny i napisy są wymyślone, piktogramy kart to zwykłe prostokąty bez znaków firm.
+const NAKL = { godz: [0, 4, 200], menu: [800, 1, 200], pchac: [1010, 216, 190, 72], ciagnac: [1010, 144, 190, 72], karty: [1010, 72, 290, 72], ikony: [1010, 0, 290, 72], otwarte: [1310, 180, 330, 108], sale: [1310, 36, 640, 144], praca: [1960, 0, 216, 288] };
+const GODZINY = [['pon.–pt.', '8–20', 'sobota', '9–16', 'niedziela', 'nieczynne'], ['pon.–sob.', '10–21', 'niedziela', '11–18', 'handlowa', 'zapraszamy'], ['pon.–czw.', '9–22', 'pt.–sob.', '9–24', 'niedziela', '10–22'], ['pon.–pt.', '7:30–18', 'przerwa', '13–13:30', 'sobota', '8–14']];
+function naklejki(x, Y) {
+  const bold = '700 {}px "Helvetica Neue", Arial, sans-serif', T = (t, X, y, size, wide, font = bold) => { x.font = font.replace('{}', size); x.fillText(t, X, Y + y, wide); }, fr = (X, y, w, h, l) => { x.lineWidth = l; x.strokeRect(X, Y + y, w, h); };
+  x.save(); x.fillStyle = x.strokeStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  GODZINY.forEach((g, i) => { const X = i * 200 + 100; fr(X - 92, 8, 184, 272, 3); T('GODZINY', X, 38, 27, 168); T('OTWARCIA', X, 66, 24, 168); x.fillRect(X - 76, Y + 84, 152, 2); g.forEach((t, k) => T(t, X, 108 + k * 29, k % 2 ? 29 : 19, 168, k % 2 ? bold : '400 {}px "Helvetica Neue", Arial, sans-serif')); });
+  { const X = 900; fr(X - 92, 8, 184, 272, 4); T('Dziś polecamy', X, 38, 25, 168, 'italic 600 {}px Georgia, serif'); ['pomidorowa', '12,–', 'pierogi ruskie', '26,–', 'schabowy', '34,–', 'kompot', '6,–'].forEach((t, k) => T(t, X, 72 + k * 26, k % 2 ? 21 : 22, 168, 'italic 600 {}px Georgia, serif')); }
+  for (const [k, t] of [['pchac', 'PCHAĆ'], ['ciagnac', 'CIĄGNĄĆ']]) { const [X, y, w, h] = NAKL[k], top = 288 - y - h; fr(X + 5, top + 8, w - 10, h - 16, 4); T(t, X + w / 2, top + h / 2 + 2, 36, w - 26); }
+  { const [X, y, w, h] = NAKL.karty, top = 288 - y - h; for (let i = 0; i < 4; i++) { const u = X + 6 + i * 72; x.fillRect(u, Y + top + 12, 62, 46); x.fillStyle = '#000'; if (i === 0) x.fillRect(u, Y + top + 22, 62, 9); else if (i === 1) { x.beginPath(); x.arc(u + 24, Y + top + 35, 13, 0, 7); x.arc(u + 39, Y + top + 35, 13, 0, 7); x.fill(); } else if (i === 2) { x.fillRect(u + 7, Y + top + 20, 14, 11); x.fillRect(u + 7, Y + top + 42, 46, 5); } else { x.lineWidth = 4; x.strokeStyle = '#000'; for (const r of [7, 14, 21]) { x.beginPath(); x.arc(u + 14, Y + top + 35, r, -0.8, 0.8); x.stroke(); } x.strokeStyle = '#fff'; } x.fillStyle = '#fff'; } }
+  { const [X, y, w, h] = NAKL.ikony, top = 288 - y - h, C0 = (i) => [X + 36 + i * 72, Y + top + 36]; x.lineWidth = 5; // zakazy: palenie, lody, pies; kamera
+    for (let i = 0; i < 3; i++) { const [cx, cy] = C0(i); x.beginPath(); x.arc(cx, cy, 29, 0, 7); x.stroke(); if (i === 0) { x.fillRect(cx - 18, cy - 4, 30, 8); x.fillRect(cx + 14, cy - 4, 5, 8); } else if (i === 1) { x.beginPath(); x.moveTo(cx - 9, cy); x.lineTo(cx + 9, cy); x.lineTo(cx, cy + 20); x.fill(); x.beginPath(); x.arc(cx, cy - 6, 10, 0, 7); x.fill(); } else { x.fillRect(cx - 14, cy - 5, 24, 11); x.fillRect(cx + 6, cy - 14, 11, 11); x.fillRect(cx - 14, cy + 4, 4, 12); x.fillRect(cx + 5, cy + 4, 4, 12); } x.beginPath(); x.moveTo(cx - 20, cy - 20); x.lineTo(cx + 20, cy + 20); x.stroke(); }
+    const [cx, cy] = C0(3); x.fillRect(cx - 24, cy - 14, 34, 22); x.beginPath(); x.moveTo(cx + 10, cy - 3); x.lineTo(cx + 25, cy - 13); x.lineTo(cx + 25, cy + 7); x.fill(); x.fillRect(cx - 12, cy + 8, 6, 14); }
+  { const [X, y, w, h] = NAKL.otwarte, top = 288 - y - h; fr(X + 6, top + 6, w - 12, h - 12, 6); T('OTWARTE', X + w / 2, top + h / 2 + 3, 60, w - 40); }
+  { const [X, y, w, h] = NAKL.sale, top = 288 - y - h; T('WYPRZEDAŻ', X + w / 2, top + h / 2 + 4, 128, w - 20); }
+  { const [X] = NAKL.praca, m = X + 108; fr(X + 4, 4, 208, 280, 3); T('ZATRUDNIĘ', m, 44, 34, 190); ['osobę do', 'pracy w lokalu', 'umowa o pracę', 'zapytaj', 'w środku'].forEach((t, k) => T(t, m, 96 + k * 38, 27, 186, '400 {}px "Helvetica Neue", Arial, sans-serif')); }
+  x.restore();
 }
 const nameUv = (i) => [(i % COLS) / COLS, 1 - (Math.floor(i / COLS) + 1) / atlas.all, (i % COLS + 1) / COLS, 1 - Math.floor(i / COLS) / atlas.all];
 const glyphUv = (g) => { const n = COLS * GLYPHS, r = atlas.rows + Math.floor(g / n); return [(g % n) / n, 1 - (r + 1) / atlas.all, ((g % n) + 1) / n, 1 - r / atlas.all]; };
@@ -63,6 +83,7 @@ const SHOP = `
     float top = 0.12 + 0.45 + 0.30 * fract(h * 7.); vec3 item = mix(c, vec3(0.70), 0.5 * step(0.35, fy) * step(fy, 0.55)); item *= mix(0.55 + 0.45 * smoothstep(0., 0.15, min(fract(u), 1. - fract(u))), 0.85, clamp(w * 12., 0., 1.));
     vec3 r = fy < 0.10 ? vec3(0.52, 0.50, 0.46) : fy < top ? item : vec3(0.10, 0.095, 0.09); return mix(r, vec3(0.30, 0.26, 0.21), k); }
   vec3 sRail(vec2 p, float s, float w){ float u = p.x / 0.075, h = sH(vec2(floor(u / 4.) + s * 17., floor(p.y / 1.15))), y = mod(p.y, 1.15), len = 0.30 + 0.35 * fract(h * 9.); vec3 c = sHue(fract(h * 3.7)) * (0.75 + 0.5 * fract(floor(u) * 0.37)); return y > 1.02 && y < 1.05 ? vec3(0.35) : y < 1.0 && y > 1.0 - len ? mix(c * (0.65 + 0.35 * abs(sin(u * 3.14159))), c * 0.85, clamp(w * 14., 0., 1.)) : vec3(0.50, 0.48, 0.44); }
+  uniform float uTime;
   // Wnętrze: ściany prostopadłościanu, potem lada albo stoły w głębi i wystawa tuż za szybą. q punkt na szybie, D kierunek w głąb, on światło w środku.
   vec3 sInside(vec2 q, vec3 D, float W, float H, float kind, float s, float w0, float on, float base){
     bool fo = gTw < 30.5; float Z = gDeep > 0. ? gDeep : 4.2 + 2.4 * fract(s * 7.7), shift = floor(s * 97.) * 0.61, T = H + 0.15, r2 = fract(s * 31.7), r3 = fract(s * 113.3); vec3 a = max(abs(D), vec3(2e-3)), wall = r2 < 0.42 ? vec3(0.62, 0.60, 0.56) : r2 < 0.60 ? vec3(0.42, 0.31, 0.22) : r2 < 0.74 ? vec3(0.16, 0.22, 0.19) : r2 < 0.86 ? vec3(0.13, 0.13, 0.14) : vec3(0.52, 0.42, 0.33), tone = kind == 1. || kind == 4. ? vec3(1.10, 0.86, 0.58) : r3 < 0.5 ? vec3(1.06, 0.96, 0.80) : vec3(0.98, 1.0, 1.02), e = vec3(0.), c;
@@ -73,7 +94,9 @@ const SHOP = `
       if (fo && g.y < 2.3 && (kind == 0. || kind == 3. || kind == 5. || back || (gDeep > 0. && kind != 2.) || (kind == 4. && r2 > 0.5))) c = sTowar(vec2(g.x + shift, g.y - 0.08), w) * (0.75 + 0.25 * smoothstep(0., 0.10, 2.3 - g.y));
       else if (kind == 0.) c = g.y < 2.2 ? sGoods(g, s, w) : wall; else if (kind == 5. || kind == 4.) c = g.y < 2.3 && (back || r2 > 0.5) ? mix(vec3(0.42, 0.30, 0.19), sGoods(g * vec2(0.55, 0.8), s, w), 0.75) : wall; else if (kind == 3.) c = g.y < 2.25 ? sRail(g, s, w) : wall;
       else if (kind == 1. && back) { c = g.y < 1.08 ? vec3(0.24, 0.14, 0.08) * (0.85 + 0.3 * step(0.93, fract(g.x / 0.5))) : g.y < 1.13 ? vec3(0.55, 0.46, 0.35) : g.y < 2.1 && fract(g.y / 0.36) > 0.12 ? mix(wall, sHue(sH(vec2(floor(g.x / 0.09), floor(g.y / 0.36) + s * 9.))), 0.75 * step(fract(g.y / 0.36), 0.72) * (1. - clamp(w * 9., 0., 1.))) : wall; }
-      else { vec2 k = vec2(fract(g.x / 1.7 + s) - 0.5, (g.y - 1.65) / 1.7); if (uFoto > 0.5) { float i = floor(g.x / 1.7 + s); vec2 st = k * 1.7 / vec2(-0.66, 0.99) + 0.5; if (back && (i == 0. || i == 1.) && max(abs(st.x - 0.5), abs(st.y - 0.5)) < 0.5) c = sFoto(st, i < 0.5 ? gF2 : gF1, vec2(0.66, 0.99)); } else if (max(abs(k.x) / 0.26, abs(k.y) / 0.24) < 1.) c = sPoster(vec2(k.x / 0.52, k.y / 0.48) + 0.5, sH(vec2(floor(g.x / 1.7 + s), s * 41.)), w); } }
+      else { vec2 k = vec2(fract(g.x / 1.7 + s) - 0.5, (g.y - 1.65) / 1.7); if (uFoto > 0.5) { float i = floor(g.x / 1.7 + s); vec2 st = k * 1.7 / vec2(-0.66, 0.99) + 0.5; if (back && (i == 0. || i == 1.) && max(abs(st.x - 0.5), abs(st.y - 0.5)) < 0.5) c = sFoto(st, i < 0.5 ? gF2 : gF1, vec2(0.66, 0.99)); 
+          if (g.y < 1.02 && r2 > 0.35 && kind != 2.) c = mix(wall * 0.42, vec3(0.20, 0.13, 0.08), step(0.6, r2)) * (1. - 0.30 * sL(fract(g.x / 0.42) * 0.42 - 0.21, 0.006, w)) * (g.y > 0.97 ? 1.5 : 1.);
+          if (!back) { float u = g.x / 1.55 + s * 3., n = sH(vec2(floor(u), s * 77.)); vec2 a2 = vec2((fract(u) - 0.5) * 1.55, g.y - 1.62), hs = n < 0.5 ? vec2(0.24, 0.33) : vec2(0.36, 0.24); float e2 = max(abs(a2.x) - hs.x, abs(a2.y) - hs.y); if (n > 0.18 && e2 < 0.) c = mix(c, e2 > -0.03 ? wall * 0.35 : e2 > -0.07 ? wall * 1.08 : mix(sPoster(a2 / hs * 0.5 + 0.5, fract(n * 7.3), w), wall, 0.25), 1. - smoothstep(0.010, 0.030, w)); c *= 0.86 + 0.30 * exp(-2.2 * a2.x * a2.x) * smoothstep(0.8, 2.4, g.y); } } else if (max(abs(k.x) / 0.26, abs(k.y) / 0.24) < 1.) c = sPoster(vec2(k.x / 0.52, k.y / 0.48) + 0.5, sH(vec2(floor(g.x / 1.7 + s), s * 41.)), w); } }
     vec3 L = tone * (1.08 - 0.10 * p.z) * (0.72 + 0.28 * smoothstep(0., 2.2, p.y));
     float tm = (gDeep > 0. ? gDeep * 0.52 : 1.7 + 0.9 * r2) / a.z; if (tm < t) { vec2 g = q + D.xy * tm; float ww = w0 * (1. + tm * 0.4) + 0.004, m = 0.; vec3 k = vec3(0.);
       if (abs(g.x) < W - 0.1) { float i = floor(g.x / 1.5 + r3), u = (fract(g.x / 1.5 + r3) - 0.5) * 1.5, h = sH(vec2(i, s * 71.));
@@ -83,9 +106,11 @@ const SHOP = `
         else if (kind == 3. && gDeep == 0.) { m = step(abs(u), 0.60) * step(0.3, h) * step(g.y, 1.42) * step(0.45, g.y); k = fo ? sTowar(vec2(g.x + i * 0.9, g.y - 0.42), ww) : sRail(vec2(g.x, g.y - 0.38), s + 0.7, ww); }
         else { float top = kind == 4. ? 1.25 : 1.08; m = step(g.y, top) * step(abs(g.x - W * 0.2 * (r3 - 0.5)), W * 0.62); k = g.y > top - 0.05 ? vec3(0.60, 0.56, 0.50) : fo && g.y > 0.68 && (kind == 4. || gDeep > 0.) ? sTowar(vec2(g.x * 1.5 + shift, (g.y - 0.68) * 1.5 + 0.5), ww * 1.5) : kind == 4. && g.y > 0.70 ? mix(vec3(0.55, 0.34, 0.13), vec3(0.76, 0.60, 0.36), sH(floor(vec2(g.x / 0.10, g.y / 0.16)))) * 1.25 : mix(vec3(0.34, 0.24, 0.15), vec3(0.44, 0.43, 0.41), step(0.5, r2)) * (1. - 0.30 * sL(fract(g.x / 0.62) * 0.62 - 0.31, 0.006, ww)) * (0.62 + 0.38 * smoothstep(0., 0.5, g.y)); }
         // ludzie: co kilka metrów ktoś stoi lub siedzi
-        float hp = sH(vec2(i, s * 191.)); if (fo) { if (hp > (gDeep > 0. ? 0.40 : 0.62)) { bool lada = kind == 2. || kind == 4. || gDeep > 0.; float q6 = floor(fract(hp * 37.) * (lada ? 3. : 6.)); vec4 z = sSylwetka(vec2(u - (hp - 0.81) * 1.5, g.y + (kind == 1. && gDeep == 0. ? 0.36 : 0.)), lada && q6 > 1.5 ? 5. : q6, ww); z.w *= lada ? step(kind == 4. ? 1.25 : 1.08, g.y) : kind == 1. ? step(0.75, g.y) : 1.; k = mix(k, z.rgb, z.w); m = max(m, z.w); } }
+        float hp = sH(vec2(i, s * 191.)); if (fo) { if (hp > (gDeep > 0. ? 0.40 : 0.62)) { bool lada = kind == 2. || kind == 4. || gDeep > 0.; float q6 = floor(fract(hp * 37.) * (lada ? 3. : 6.)); vec4 z = sSylwetka(vec2(u - (hp - 0.81) * 1.5 + 0.018 * sin(uTime * (0.5 + hp) + hp * 40.) * smoothstep(0.3, 1.6, g.y), g.y + (kind == 1. && gDeep == 0. ? 0.36 : 0.)), lada && q6 > 1.5 ? 5. : q6, ww); z.w *= lada ? step(kind == 4. ? 1.25 : 1.08, g.y) : kind == 1. ? step(0.75, g.y) : 1.; k = mix(k, z.rgb, z.w); m = max(m, z.w); } }
         else if (hp > 0.70) { float low = kind == 1. ? 0.38 : 0., x = u - (hp - 0.85) * 2.2; float body = sL(x, 0.20 - 0.05 * smoothstep(1.2, 1.45, g.y + low), ww) * step(g.y + low, 1.44) * step(kind == 1. ? 0.75 : 0., g.y) * (1. - sL(x, 0.022, ww) * step(g.y + low, 0.82)), head = 1. - smoothstep(0.10, 0.10 + ww, length(vec2(x, g.y + low - 1.60))); if (body + head > 0.01) { k = mix(k, head > body ? vec3(0.42, 0.28, 0.20) : sHue(fract(hp * 77.)) * 0.8, max(body, head)); m = max(m, max(body, head)); } } }
       if (m > 0.) { c = mix(c, k, m); e *= 1. - m * step(g.y, 1.7); L = mix(L, tone * (0.80 + 0.25 * smoothstep(0.2, 1.4, g.y)), m); } }
+    /* Ktoś przechodzi w głębi lokalu: nogi i tak zasłania lada albo regał, więc wystarcza przesuwana sylwetka. */
+    if (fo && w0 < 0.03 && gDeep == 0. && kind != 1. && fract(s * 43.7) < 0.55) { float tp = Z * 0.80 / a.z; if (tp < t && tm < t) { vec2 g = q + D.xy * tp, gm = q + D.xy * tm; float cover = kind == 2. || kind == 4. ? 1.08 : 1.32, ph = uTime * 0.11 + s * 60., x0 = W * 0.75 * sin(ph + 0.6 * sin(ph * 0.53)); if (gm.y > cover && g.y < 1.85) { vec4 z = sSylwetka(vec2((g.x - x0) * (cos(ph) > 0. ? 1. : -1.), g.y + 0.012 * sin(uTime * 5.)), 2. + floor(fract(s * 91.) * 3.), w); c = mix(c, z.rgb, z.w); e *= 1. - z.w; L = mix(L, tone * 0.72, z.w); } } }
     // Manekiny (kind 3): przygaszone ubrania, sylwetka ciemniejsza przy brzegach.
     float tf = 0.40 / a.z; if (tf < t) { vec2 g = q + D.xy * tf; float ww = w0 * 1.2 + 0.003, m = 0., y = g.y - base; vec3 k = vec3(0.), lit = vec3(0.);
       if (abs(g.x) < W - 0.05 && y > -0.02) { float n = max(1., floor(2. * W / 1.05)), u = (g.x / (2. * W) + 0.5) * n, i = floor(u), h = sH(vec2(i, s * 29.)); u = (fract(u) - 0.5) * 2. * W / n;
@@ -106,25 +131,31 @@ const SHOP = `
 // Siatka zdjęć branż w atlasie: kolumny, lewy dół pierwszego pola, krok i rozmiar pola (uv).
 const grid = (text, key, g = { x: 0, y: 0, w: 1, h: 1, dx: 1, dy: 1, cols: 1 }, A = ATLAS, uv2 = (a, b) => `${(a / A.w).toFixed(7)}, ${(b / A.h).toFixed(7)}`) => text.replaceAll(`${key}_CELL`, uv2(g.w, g.h)).replaceAll(`${key}_ORG`, uv2(g.x, A.h - g.y - g.h)).replaceAll(`${key}_STEP`, uv2(g.dx, g.dy)).replaceAll(`${key}_COLS`, `${g.cols}.`), SHOP_FOTO = grid(grid(grid(grid(SHOP, 'FOTO', GRID.BRANZE), 'KARTKA', GRID.KARTKI), 'TOWAR', GRID.TOWARY, ATLAS2), 'SYLW', GRID.SYLWETKI, ATLAS2);
 export { SHOP_FOTO as WNETRZE_GLSL }; // wnętrza lokali dla przejść podziemnych (underground/witryny.js)
+// Tylko witryny na ulicy: przejścia podziemne nie mają atlasu napisów.
+const DRUK_GLSL = `
+  /* Drobny druk (naklejki w atlasie napisów): at = metry od środka naklejki, m = jej wymiary, px = [lewy, dolny, szerokość, wysokość] w pikselach pasa. Wynik: maska farby. */
+  uniform vec2 uDruk;
+  float sDruk(vec2 at, vec2 m, vec4 px){ vec2 st = vec2(-at.x, at.y) / m + 0.5; if (st.x < 0. || st.x > 1. || st.y < 0. || st.y > 1.) return 0.; vec2 k = px.zw * uDruk; /* x witryny rośnie w lewo, patrząc z ulicy */ return textureGrad(tText, (px.xy + st * px.zw) * uDruk, gX * k / m, gY * k / m).r; }
+  float sPole(vec2 at, vec2 m, float w){ vec2 d = abs(at) - m * 0.5; return smoothstep(w, -w, max(d.x, d.y)); }`;
 let shared;
 function shopMaterial() {
   if (shared) return shared;
   const m = shared = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true }));
   m.onBeforeCompile = (sh) => {
-    glassUniforms(sh); Object.assign(sh.uniforms, fotoUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps });
+    glassUniforms(sh); Object.assign(sh.uniforms, fotoUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps, uDruk: { value: new THREE.Vector2(1 / (COLS * CW), 1 / (atlas.all * CH)) } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aA, aB; varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vB = aB; vP = position; vNw = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw; uniform sampler2D tText; uniform float uLamps, uNight; uniform vec3 uSkyTop, uSkyLow;
       ${NOISE} ${FOTO_GLSL}`)
-      .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP_FOTO}`)
+      .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}\n${SHOP_FOTO}\n${DRUK_GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         int code = int(vA.w + 0.5); float glassy = 0., extra = 0., alpha = 1., sdS = 0.5; vec3 inner = vec3(0.), sN = normalize(vNw), sV = normalize(vP - cameraPosition); vec2 sCell = vec2(0.5); bool sFlat = code == 7; if (sFlat) code = 1;
         vec2 sw = fwidth(vA.xy); gX = dFdx(vA.xy); gY = dFdy(vA.xy); gF1 = floor(vA.z + 0.5); gF3 = floor(gF1 / 16384.); gF1 -= 16384. * gF3; gF2 = floor(gF1 / 128.); gF1 -= 128. * gF2; // pochodne muszą być liczone poza gałęzią
         if (code == 1) {
           float W = vB.x, H = vB.y, dx = vB.z, pk = vB.w, lay = mod(pk, 8.), kind = mod(floor(pk / 8.), 8.), dbl = mod(floor(pk / 64.), 2.), s = mod(floor(pk / 128.), 4096.) / 4096.; gTw = floor(pk / 524288.); sdS = s;
           vec3 D = vec3(dot(sV, vec3(-sN.z, 0., sN.x)), sV.y, max(-dot(sV, sN), 0.04)), fr = diffuseColor.rgb; vec2 p = vA.xy; float w = max(sw.x, sw.y), dw = dbl > 0.5 ? 0.86 : 0.48, R = sFlat ? 0.001 : 0.15, open = 1.; bool side = false;
-          float zone = dw + 0.14; if (lay == 2. && abs(p.x - dx) < zone && p.y < 2.5) { R = 0.85; float tx = ((D.x > 0. ? zone : -zone) - (p.x - dx)) / (abs(D.x) < 1e-3 ? 1e-3 : D.x); // drzwi cofnięte w głąb: boki wnęki, sufit i próg
+          float zone = dw + 0.14; if (lay == 2. && abs(p.x - dx) < zone && p.y < 2.5) { R = 0.85; float tx = ((D.x > 0. ? zone : -zone) - (p.x - dx)) / (abs(D.x) < 1e-3 ? (D.x > 0. ? 1e-3 : -1e-3) : D.x); /* drzwi cofnięte w głąb: boki wnęki, sufit i próg */
             if (tx < R / D.z) { side = true; vec3 h = vec3(p, 0.) + D * tx; diffuseColor.rgb = h.y < 0. ? vec3(0.30, 0.29, 0.27) : fr * (h.y < 0.5 ? 0.75 : 0.5) * (1. - 0.45 * h.z); if (h.y > 0.5 && h.y < 2.3) { inner = vec3(0.16, 0.14, 0.11) * mix(0.5, 2.4, uLamps); glassy = 0.7; } }
             else if (p.y + D.y * R / D.z > 2.5) { side = true; diffuseColor.rgb = vec3(0.55); extra = 1.4 * uLamps * (1. - smoothstep(0.05, 0.10, length(vec2(p.x - dx + D.x * (2.5 - p.y) / max(D.y, 1e-3), D.z * (2.5 - p.y) / max(D.y, 1e-3) - 0.45)))); } }
           vec2 q = p + D.xy * R / D.z;
@@ -149,8 +180,25 @@ function shopMaterial() {
                   float old = fract(s * 47.3), foil = step(old, 0.45); vec3 ad = sFoto(st, gF2, m); ad = mix(ad, vec3(dot(ad, vec3(0.3, 0.59, 0.11))) * vec3(0.94, 1.02, 1.10) + 0.04, 0.55 * smoothstep(0.6, 1., old)) * (0.90 + 0.16 * kfN(st * vec2(5., 9.) + s * 90.)); vec2 em = min(st, 1. - st) * m; ad *= 1. - 0.25 * (1. - smoothstep(0., 0.012 + w, min(em.x, em.y))) * (1. - foil); inner = mix(inner, ad * mix(0.62, 0.80, uLamps), mix(0.98, 0.86, foil)); } } }
             float card = sIn(q.x - dx - dw, 0.14, 0.34, w) * sIn(q.y, 1.38, 1.66, w); if (uFoto < 0.5 || gF3 > 62.5) inner = mix(inner, vec3(0.62) * mix(0.8, 1., uLamps), card * (0.75 + 0.25 * step(0.4, fract(q.y / 0.045))));
             else { float tl = (fract(s * 37.7) - 0.5) * 0.16; vec2 kd = vec2(0.24, 0.336), kc = q - (inD > 0.5 ? vec2(dx + (dbl > 0.5 ? 0.42 : 0.02), 1.52) : vec2(dx + dw + 0.24, 1.50)); kc = vec2(kc.x + kc.y * tl, kc.y - kc.x * tl); if (max(abs(kc.x) - kd.x * 0.5, abs(kc.y) - kd.y * 0.5) < 0. && (inD > 0.5) == (fract(s * 59.3) < 0.55)) inner = sKartka(vec2(0.5 - kc.x / kd.x, 0.5 + kc.y / kd.y), gF3, kd) * mix(0.60, 0.85, uLamps); }
+            float dirt = 0.;
+            if (w < 0.03) { /* z bliska: klamka z szyldem i zamkiem, napisy na drzwiach, godziny otwarcia, naklejki, kurz i ślady dłoni */
+              float leaf = dbl > 0.5 ? (q.x < dx ? -1. : 1.) : 1., h1 = fract(s * 131.7), h2 = fract(s * 211.3), h3 = fract(s * 307.9), lum = mix(0.62, 0.90, uLamps); vec2 dc = vec2(dbl > 0.5 ? (q.x - dx) * leaf - 0.43 : q.x - dx, q.y);
+              if (inD > 0.5) {
+                float push = sDruk(vec2(dc.x + (dbl > 0.5 ? 0.10 * leaf : 0.12), q.y - 1.22), vec2(0.17, 0.064), h1 < 0.5 ? vec4(NAKL_PCHAC) : vec4(NAKL_CIAGNAC)); if (leaf > 0.) inner = mix(inner, h2 < 0.5 ? vec3(0.80) * lum : vec3(0.05), push);
+                if (h2 < 0.75 && leaf > 0.) { vec2 c2 = vec2(q.x - dx - (dbl > 0.5 ? 0.45 : -0.05), q.y - 0.96); float i4 = floor((0.13 - c2.x) / 0.065), pic = sDruk(c2, vec2(0.26, 0.0645), vec4(NAKL_KARTY)); inner = mix(inner, (i4 < 1. ? vec3(0.10, 0.20, 0.45) : i4 < 2. ? vec3(0.55, 0.12, 0.08) : i4 < 3. ? vec3(0.70, 0.66, 0.56) : vec3(0.08, 0.32, 0.22)) * lum, pic); }
+                if (h3 < 0.6 && leaf < 0.5 || (dbl < 0.5 && h3 < 0.4)) inner = mix(inner, vec3(0.55, 0.06, 0.05) * lum, sDruk(vec2(dc.x, q.y - (dbl > 0.5 ? 1.02 : 0.80)), vec2(0.26, 0.0645), vec4(NAKL_IKONY)));
+                if (h1 > 0.35 && fract(s * 53.) < 0.62 && kind != 4. && (dbl < 0.5 || leaf < 0.) && !(fract(s * 59.3) < 0.55 && dbl < 0.5)) { vec2 c3 = vec2(dc.x, q.y - 1.72); c3 = vec2(c3.x + c3.y * 0.05, c3.y - c3.x * 0.05); float pl = sPole(c3, vec2(0.32, 0.105), w); inner = mix(inner, h2 < 0.5 ? vec3(0.62, 0.09, 0.07) * lum : vec3(0.06, 0.24, 0.13) * lum, pl); inner = mix(inner, vec3(0.88) * lum, sDruk(c3, vec2(0.32, 0.105), vec4(NAKL_OTWARTE))); inner *= 1. - 0.7 * step(abs(abs(c3.x) - (c3.y - 0.05) * -0.6 - 0.13), 0.002 + w * 0.5) * sIn(c3.y, 0.052, 0.20, w); }
+                dirt += 0.10 * smoothstep(0.30, 0., length((q - vec2(dbl > 0.5 ? dx : dx + dw - 0.14, 1.12)) * vec2(1., 0.7))) * smoothstep(0.35, 0.75, kfN(q * 23. + s * 9.)); }
+              float side0 = dx - dw - 0.24 - 0.10 * h1, hx = side0 - 0.16 > -W ? side0 : dx + dw + 0.24 + 0.10 * h1; bool other = side0 - 0.16 > -W; if (inD < 0.5 && (other || fract(s * 59.3) < 0.55) && hx + 0.16 < W) { vec2 c4 = vec2(q.x - hx, q.y - 1.50), m4 = vec2(0.22, 0.317); float pl = sPole(c4, m4, w), ink = sDruk(c4, m4, vec4(floor(h3 * 4.) * 200., 0., 200., 288.)); vec3 bgc = h2 < 0.35 ? vec3(0.80, 0.79, 0.75) : h2 < 0.6 ? vec3(0.045, 0.05, 0.055) : inner; inner = mix(inner, bgc * (h2 < 0.35 ? lum : 1.), pl * (h2 < 0.6 ? 0.96 : 0.)); inner = mix(inner, h2 < 0.35 ? vec3(0.06, 0.07, 0.10) : vec3(0.82) * lum, ink);
+                if (kind == 1. && h1 < 0.6) { vec2 c5 = vec2(q.x - hx, q.y - 1.13); inner = mix(inner, vec3(0.035, 0.05, 0.04), sPole(c5, m4, w)); inner = mix(inner, vec3(0.80, 0.77, 0.66) * lum, sDruk(c5, m4, vec4(800., 0., 200., 288.))); } }
+              if (inD < 0.5 && kind != 1. && h2 > 0.88) { vec2 c6 = vec2(q.x - (W - 0.32), q.y - 1.36); c6 = vec2(c6.x - c6.y * 0.03, c6.y + c6.x * 0.03); if (W - 0.32 > dx + dw + 0.5) { inner = mix(inner, vec3(0.78, 0.77, 0.73) * lum, sPole(c6, vec2(0.21, 0.28), w)); inner = mix(inner, vec3(0.08, 0.08, 0.12), sDruk(c6, vec2(0.21, 0.28), vec4(NAKL_PRACA))); } }
+              dirt += 0.13 * exp(-max(q.y - rs, 0.) * 7.) * (0.5 + kfN(q * vec2(7., 3.) + s * 5.)) + 0.05 * smoothstep(0.45, 0.9, kfN(vec2(q.x * 6.3, q.y * 1.1 + s * 40.))) * smoothstep(0.35, 0.7, kfN(q * 1.3 + s * 17.)); }
+            if (inD < 0.5 && (kind == 3. || kind == 5.) && fract(s * 173.3 + a0 * 3.7) < 0.17 && gF1 != gF2 && len > 1.2) { vec2 c7 = vec2(q.x - a0 - len * 0.5, q.y - min(H - 0.75, 2.02)), m7 = vec2(1.02, 0.23) * min(1.5, len / 1.3); inner = mix(inner, vec3(0.66, 0.05, 0.05) * mix(0.75, 1.1, uLamps), sDruk(c7, m7, vec4(NAKL_SALE)) * 0.95); } /* litery wycięte z folii */
             float mesh = grid * max(sL(fract(q.x / 0.11) * 0.11 - 0.055, 0.005, w), sL(fract(q.y / 0.11) * 0.11 - 0.055, 0.005, w)) * (1. - clamp(w * 7., 0., 0.75)); bar = clamp(bar, 0., 1.); wood = mix(wood, vec3(0.62, 0.62, 0.60), steel); bar = max(bar, steel); wood = mix(wood, vec3(0.34), mesh * (1. - bar)); bar = max(bar, mesh);
             if (shut > 0.5 || (late > 0.5 && fract(s * 61.) > 0.55)) { float rib = abs(fract(q.y / 0.09) - 0.5); wood = mix(vec3(0.40, 0.41, 0.41), vec3(0.24, 0.25, 0.26), step(0.5, fract(s * 71.))) * (0.78 + 0.34 * mix(smoothstep(0., 0.5, rib), 0.6, clamp(w * 12., 0., 1.))) * (0.88 + 0.2 * nFbm(vec2(q.x * 1.3, q.y * 0.6) + s * 40.)); bar = 1.; }
+            if (w < 0.03 && inD > 0.5 && q.y < dt && lay == 2.) { vec2 k2 = vec2(abs(q.x - dx - (dbl > 0.5 ? 0. : dw - 0.09)), q.y - 1.05); float szyld = sPole(k2 - vec2(dbl > 0.5 ? 0.045 : 0., 0.), vec2(0.045, 0.23), w), lever = sPole(k2 - vec2(dbl > 0.5 ? 0.11 : 0.05, 0.05), vec2(0.13, 0.020), w), key = smoothstep(0.009 + w, 0.009, length(k2 - vec2(dbl > 0.5 ? 0.045 : 0., -0.06))); float kl = max(szyld, lever); wood = mix(wood, vec3(0.46, 0.38, 0.22) * (0.75 + 0.5 * smoothstep(0.03, 0.07, k2.y)), kl); wood = mix(wood, vec3(0.03), key); bar = max(bar, kl); } /* klamka z mosiężnym szyldem */
+            if (inD > 0.5 && q.y < 0.035) { wood = vec3(0.42, 0.42, 0.40) * (0.75 + 0.35 * step(0.5, fract(q.y / 0.009))); bar = 1.; } /* próg z ryflowanej blachy */
+            inner = mix(inner, vec3(0.42, 0.40, 0.36) * mix(1. - 0.75 * uNight, 0.55, uLamps) * 0.6, clamp(dirt, 0., 0.35));
             diffuseColor.rgb = wood; glassy = 1. - bar; sCell = vec2(fract(k), fract(q.y / H));
             inner *= mix(1., 0.62, smoothstep(H - 0.5, H, q.y) * (1. - uLamps));
           }
@@ -170,6 +218,7 @@ function shopMaterial() {
         diffuseColor.a = alpha;
         #include <opaque_fragment>`);
   };
+  const before = m.onBeforeCompile; m.onBeforeCompile = (sh) => { before(sh); for (const [k, v] of Object.entries(NAKL)) sh.fragmentShader = sh.fragmentShader.replaceAll(`NAKL_${k.toUpperCase()}`, v.map((n) => `${n}.`).join(', ')); };
   return m;
 }
 
