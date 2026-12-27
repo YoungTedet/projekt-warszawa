@@ -36,7 +36,7 @@ export const SPOTY = [
   { id: 'scena', nr: 6, name: 'Scena po koncercie', opis: 'Podest z najazdem, kratownica i skrzynie po sprzęcie', x: 238, z: 67, angle: 70, parts: [
     tor([[-7, 0], [-3.4, 0.6], [3.4, 0.6]], -2, 2, 'podest', { brzeg: true }), ...rzad(4, (i) => model('kratownica', -2.5 + i * 1.25, -3.8, 0, { bryla: false })), klocek(-3.1, 1.9, -3.93, -3.67, 0.29, null, { ukryty: true }), rura([-3.1, -3.8, 0.29], [1.9, -3.8, 0.29], { ukryty: true }),
     model('glosniki', 2.8, 2.9, 200), model('glosniki', -2.8, 2.9, 160), model('skrzynia', 5.4, 2.8, 8), model('skrzynia', 6.9, 2.7, -4), model('skrzynia', 5, -3.4, 90), model('najazd', -8, 0.6, 90), model('najazd', -8, -0.5, 90), rzecz('reflektor', 4.4, 3.1, 215)] },
-  { id: 'targ', nr: 7, name: 'Targ śniadaniowy', opis: 'Długi stół, ławy i podest z palet', x: 176, z: 214, angle: -20, parts: [
+  { id: 'targ', nr: 7, name: 'Targ śniadaniowy', opis: 'Długi stół, ławy i podest z palet', x: 189, z: 209, angle: -20, parts: [
     tor([[-4.8, 0], [-3, 0.32], [2.4, 0.32]], -0.7, 0.7, 'deski', { brzeg: true }), klocek(4.6, 8.6, -0.4, 0.4, 0.74, 'stol'), rura([4.6, 0.4, 0.74], [8.6, 0.4, 0.74], { ukryty: true }), klocek(4.7, 8.5, -1.15, -0.85, 0.45, 'lawa'), klocek(4.7, 8.5, 1.35, 1.65, 0.45, 'lawa'),
     model('namiot', -2.6, 3.9, 0), model('namiot', 4.6, 4.2, 3), ...[[-4.2, 2.3], [-3.5, 2.35], [0.2, 2.4]].map(([u, v], i) => rzecz('skrzynka', u, v, i * 14, { owoce: true })), rzecz('skrzynka', -3.9, 2.3, 9, { y: 0.28, owoce: true }), rzecz('karton', 1.1, 2.4, 14)] },
   { id: 'stluczka', nr: 8, name: 'Po stłuczce', opis: 'Złamana latarnia leży jako długa niska rurka', x: -240, z: -264, angle: 152, parts: [
