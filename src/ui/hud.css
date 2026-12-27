@@ -3,8 +3,6 @@
 #hud button { font: inherit; color: inherit; border: 0; cursor: pointer; pointer-events: auto; border-radius: 4px; background: var(--paper); }
 #hud button:hover { background: #fff; }
 #hud button:focus-visible { outline: 3px solid var(--msi); outline-offset: 2px; }
-#hud .places { position: absolute; top: 14px; left: 14px; display: grid; gap: 4px; justify-items: start; }
-#hud .places button { padding: 5px 11px 5px 5px; }
 #hud kbd { display: inline-block; min-width: 20px; margin-right: 8px; text-align: center; font: 600 12px/20px ui-monospace, Menlo, monospace; background: var(--msi); color: #fff; border-radius: 3px; }
 #hud .modes { position: absolute; top: 14px; right: 14px; display: flex; gap: 4px; }
 #hud .modes button { padding: 7px 12px; font-variant-numeric: tabular-nums; }
@@ -24,4 +22,4 @@
 #hud .help .start { width: 100%; padding: 11px; background: var(--msi); color: #fff; font-size: 16px; font-weight: 600; }
 #hud .help .start:hover { background: #1b4aa3; }
 #hud .help p { margin: 10px 0 0; font-size: 13px; color: #535b68; text-align: center; }
-@media (max-height: 620px), (max-width: 720px) { #hud .map { width: 130px; height: 130px; } #hud .places button { font-size: 12px; } #hud .sign { font-size: 17px; } }
+@media (max-height: 620px), (max-width: 720px) { #hud .map { width: 130px; height: 130px; } #hud .sign { font-size: 17px; } }

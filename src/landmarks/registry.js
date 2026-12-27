@@ -14,7 +14,7 @@ import { furnishMetro } from './metro-centrum.js';
 import { edgeLawns } from '../data/lawns.js';
 import { plantCity } from '../data/rabaty.js';
 import { digStairs } from './schody.js';
-import { settle } from '../data/placement.js';
+import { settle, freeWalls } from '../data/placement.js';
 import { byDoor } from './wejscia.js';
 import { PROP } from '../data/props.js';
 import ilmet from './ilmet.js';
@@ -72,6 +72,7 @@ export function applyLandmarks(city) {
   let deck = false; for (const t of Object.values(city.tiles)) for (const r of t.roads) if (isDeckRoad(r.p)) deck = r.up = true;
   if (deck) (city.solids ??= []).push(...deckSolids(), ...arcadeSolids());
   digUnderground(city); // usuwa to, co stanęło nad zejściami do przejścia podziemnego
+  freeWalls(city); // płotki nie przecinają murków do ślizgu
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
   taxiRank(city);
   edgeLawns(city); // na końcu, bo landmarki usuwają trawniki i alejki
