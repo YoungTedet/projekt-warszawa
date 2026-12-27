@@ -7,6 +7,8 @@ import { Traffic } from '../src/traffic/traffic.js';
 import { planScenes } from '../src/people/scenes.js';
 import { CollisionWorld } from '../src/player/collision.js';
 import { applyLandmarks } from '../src/landmarks/registry.js';
+import { dlaTestu } from '../src/people/nagrania.js';
+dlaTestu(); // nagrane odskoki bez wczytywania klatek
 const PLACES = [[230, 70], [330, 205], [60, -240], [-95, 262], [240, -300], [165, -350]], RIDES = +(process.argv[2] ?? 70), DT = 1 / 30, SPEEDS = [2.2, 4, 6, 9.5, 14];
 const city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), w = CollisionWorld.fromCity(city), T = new Traffic(city, { blocked: (x, z, y = 0) => w.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => w.hits(x, z, y + 0.4, r, 1) }), W = T.walkers, F = W.fright;
 for (const p of W.people) if (p.role === 'solo' && p.id % 4 === 0) p.carry = p.id % 8 ? 'phone' : 'cup'; // w grze ustawia to crowd.js
@@ -25,11 +27,11 @@ function ride(P, v, off, aim, slow, fly) {
     min = Math.min(min, Math.hypot(me.x - aim.x, me.z - aim.z));
     for (const [p, x, z, l0, stage0] of was) {
       const L = st(p); if (!Number.isFinite(p.x + p.z + p.ang)) { n.nan++; continue; } if ((L || l0) && Math.hypot(p.x - x, p.z - z) > 0.30) { n.jump++; where.push(`skok ${p.x.toFixed(1)},${p.z.toFixed(1)}`); }
-      if (L && L !== l0 && !L.back) { if (fly === 'over') n.over++; else if (fly) n.fly++; if (slow) n.slow++; else if (line(p) > 0.27 + (p.gap || 0) / 2 + 1.05 + 0.3 + (p.pace ?? 0) * 1.1) n.far++; on.set(p, [p.x, p.z, all().filter((o) => o !== p && gap(o, p) < 0.45)]); }
-      if (!L || L.stage === 'wait' || L.back) continue; if (stage0 === 'wait' || (stage0 === undefined)) { kinds[L.name || 'stoi'] = (kinds[L.name || 'stoi'] || 0) + 1; if (L.d) { n.leaps++; by[v] && by[v][0]++; } else { L.sits ? n.sit++ : n.duck++; } }
+      if (L && L !== l0 && !L.back) { if (fly === 'over') n.over++; else if (fly) n.fly++; if (slow) n.slow++; else if (line(p) > 0.27 + (p.gap || 0) / 2 + 1.05 + 0.3 + (p.pace ?? 0) * (1.1 + F.wczesniej(p, F.list[0] ?? { x: 0, z: 0, ux: 1, uz: 0, v: 0 }))) n.far++; on.set(p, [p.x, p.z, all().filter((o) => o !== p && gap(o, p) < 0.45)]); }
+      if (!L || L.stage === 'wait' || L.back) continue; if (stage0 === 'wait' && on.has(p) && process.env.DBG) on.get(p)[3] = all().filter((o) => o !== p && Math.hypot(o.x - p.x, o.z - p.z) < 2.6).map((o) => [o.x, o.z, o.v, o.ang, o.gap, o.role, gap(o, p), st(o)?.stage, st(o)?.name, st(o)?.t]); if (stage0 === 'wait' || (stage0 === undefined)) { kinds[L.name || 'stoi'] = (kinds[L.name || 'stoi'] || 0) + 1; if (L.d) { n.leaps++; by[v] && by[v][0]++; } else { L.sits ? n.sit++ : n.duck++; } }
       if (L.stage === 'after' && stage0 === 'go' && L.d) { // wylądował
         const o = on.get(p) ?? [L.x0, L.z0, []], at = `${p.x.toFixed(1)},${p.z.toFixed(1)} ${L.name}`, h = p.gap ? p.wide / 2 : 0, sx = -Math.sin(p.ang) * h, sz = Math.cos(p.ang) * h, y = p.y || 0; for (const e of h ? [-1, 1] : [0]) { const X = p.x + sx * e, Z = p.z + sz * e; if (!p.edge?.low && y > -1 && W.wet(X, Z, 0.05) && !W.wet(o[0], o[1], 0.05)) { n.street++; where.push('jezdnia ' + at); } if (T.blocked(X, Z, y) && !T.blocked(o[0], o[1], y)) { n.wall++; where.push('ściana ' + at); } if (Math.abs(F.floor(p, X, Z) - F.floor(p, L.x0, L.z0)) > 0.08) { n.step++; where.push('uskok ' + at); } }
-        for (const b of all()) if (b !== p && Math.abs((b.y || 0) - y) < 1 && gap(b, p) < 0.34 && !o[2].includes(b)) { n.body++; where.push(`osoba ${at} ${gap(b, p).toFixed(2)}`); }
+        for (const b of all()) if (b !== p && Math.abs((b.y || 0) - y) < 1 && gap(b, p) < 0.34 && !o[2].includes(b)) { n.body++; where.push(`osoba ${at} ${gap(b, p).toFixed(2)}` + (process.env.DBG ? ' ' + JSON.stringify({ czas: L.t, dur: L.dur, d: L.d, start: on.get(p)?.[3], b: [b.x, b.z, b.v, b.ang, b.gap, b.wide, b.role, st(b)?.stage, st(b)?.name, st(b)?.t, st(b)?.d], p: [p.gap, p.wide, p.role], x1: [L.x1, L.z1, L.x0, L.z0] }) : '')); }
       }
     }
     for (const p of list) if (t < Math.min(3.2, stop) && Math.abs(p.x - me.x) < 2 && Math.abs(p.z - me.z) < 2) { const d = gap(p, me); if (d < 0.3 && !p.near) { if (fly === 'over') n.above++; else if (slow) n.crawl++; else n.near++; if (!fly || fly === 'land') { const y0 = fly === 'land' && me.y - (p.y || 0) > 1; if (y0) n.near--; } const q = st(p); if (!slow && fly !== 'over') hits[q ? q.stage + ' ' + (q.name || q.kind) : p.free ? 'w drzwiach' : p.scared > F.t ? 'po odskoku' : 'bez reakcji'] = (hits[q ? q.stage + ' ' + (q.name || q.kind) : p.free ? 'w drzwiach' : p.scared > F.t ? 'po odskoku' : 'bez reakcji'] || 0) + 1; p.near = 1; if (by[v] && !slow && fly !== 'over') by[v][1]++; } if (d > 1.5) p.near = 0; }

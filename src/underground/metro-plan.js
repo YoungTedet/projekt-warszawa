@@ -57,7 +57,7 @@ flat('narożnik SW', poly([[107.5, -8.6], [107.5, -5.2], [104.1, -8.6]]), A, G);
 
 // ---------- poziom patelni (−4) ----------
 flat('tuba zachodnia', rect(116.8, 122.3, -19.5, -12.1), D, -1.1); flat('tuba wschodnia', rect(116.8, 122.5, 13, 20.6), D, -1.1);
-flat('winda SW góra', rect(115.6, 122.3, -11.2, -6.6), D, -1.3); flat('winda SE góra', rect(115.6, 122.4, 8, 12.1), D, -1.3);
+flat('winda SW góra', rect(115.6, 121.98, -11.2, -6.6), D, -1.3); flat('winda SE góra', rect(115.6, 122.14, 8, 12.1), D, -1.3);
 flat('pawilon', rect(133.3, 137, -3.4, 4.4), D, -1.15); flat('pawilon ruchome', rect(130.1, 133.5, -2.6, 0.2), D, -1.15);
 
 // ---------- hala północna (−7,2) i korytarz do przejścia przy muzeum ----------
