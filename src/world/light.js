@@ -205,12 +205,17 @@ IncidentLight directLight; directLight.color = vec3(0.); directLight.direction =
     if (receiveShadow && kwSunDir.w < 0.5) { vDirectionalShadowCoord[0] = kwMatA * vec4(kwP + kwN * 0.10, 1.); vDirectionalShadowCoord[1] = kwMatB * vec4(kwP + kwN * 0.025, 1.); kwLit = kwSun(kwN); }
   #endif
   if (dot(kwBump, kwBump) > 0.) { kwN = normalize(kwN + kwBump * mix(0.55, 1., max(kwSunDir.w, smoothstep(0.2, 0.6, kwSunDir.y)))); geometryNormal = normalize(mat3(viewMatrix) * kwN); } // po cieniach: na nachyleniu z tekstury mapa cieni zacieniałaby samą siebie
-  bool kwU = kwBelow(kwP); if (kwU) kwLit *= kwShaft(kwP, kwSunDir.xyz); // pod ziemią: underground/light.js
+  #ifndef KW_NAD_ZIEMIA
+    if (kwBelow(kwP)) kwLit *= kwShaft(kwP, kwSunDir.xyz); // pod ziemią: underground/light.js
+  #endif
   directLight.color *= kwLit; RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
 #endif
 vec3 kwLampDir; 
 vec3 irradiance = kwAmbient(kwP, kwN); if (kwSunDir.w < 0.5) irradiance *= 0.80 + 0.20 * kwLit; // co zasłania słońce, zasłania też najjaśniejszą część nieba wokół niego
-vec3 kwLampLight = kwLamps(kwP, kwN, kwLampDir); irradiance += kwLampLight; if (kwBelow(kwP)) irradiance = kwDeep(kwP, kwN, irradiance);
+vec3 kwLampLight = kwLamps(kwP, kwN, kwLampDir); irradiance += kwLampLight;
+#ifndef KW_NAD_ZIEMIA // materiał, który nigdy nie leży pod ziemią, oszczędza dwie tekstury (limit 16 na shader)
+  if (kwBelow(kwP)) irradiance = kwDeep(kwP, kwN, irradiance);
+#endif
 { const vec3 lum = vec3(0.3, 0.6, 0.1); float sun = dot(directLight.color, lum) * max(dot(geometryNormal, directLight.direction), 0.), lamp = 0.3 * dot(kwLampLight, lum); kwShare = clamp((sun + lamp) / (sun + dot(irradiance, lum) + 1e-4), 0., 1.); }
 #else
 ${C.lights_fragment_begin}

@@ -145,6 +145,7 @@ let shared;
 function shopMaterial() {
   if (shared) return shared;
   const m = shared = bindGlass(new THREE.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true }));
+  m.defines = { KW_NAD_ZIEMIA: 1 }; // bez map podziemi: na WebGL shader może mieć najwyżej 16 tekstur
   m.onBeforeCompile = (sh) => {
     glassUniforms(sh); Object.assign(sh.uniforms, texUniforms, maleUniforms, fotoUniforms, szyldUniforms, { tText: { value: atlas.t }, uLamps: worldUniforms.uLamps, uTime: worldUniforms.uTime, uDruk: { value: new THREE.Vector2(1 / (COLS * CW), 1 / (atlas.all * CH)) } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec4 aA, aB; varying vec4 vA; flat varying vec4 vB; varying vec3 vP, vNw;')
