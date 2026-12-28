@@ -31,7 +31,7 @@ export function tarasyMaterial() {
         { vec2 o = P.xz - vec2(-243., 192.); float R = 8.6, b = dot(o, hd), c = dot(o, o) - R * R, e = b * b - c; if (e > 0.) { float s = -b - sqrt(e), y = P.y + D.y * s / hl; if (c < 0.) s = 1e5; if (s > 0. && s / hl < t && y < 15.5 && y > 0.) { t = s / hl; vec2 n = (o + hd * s) / R; col = vec3(0.55, 0.33, 0.15) * (0.55 + 0.45 * sin(y * 9.) * (1. - smoothstep(0.1, 0.5, px)) * 0.5 + 0.25 * n.x) + vec3(0.5, 0.3, 0.1) * step(abs(y - 8.), 1.) * 0.6; }
           else if (D.y < 0. && P.y > 15.5) { float tk = (P.y - 15.5) / -D.y; if (tk < t && length(P.xz + D.xz * tk - vec2(-243., 192.)) < R) { t = tk; col = vec3(0.36, 0.33, 0.30); } } } }
         float tw = 26. / hl; if (tw < t) { t = tw; vec3 p = P + D * tw; if (p.y < 0.) p.y = 0.05; col = mall(atan(p.z - 183., p.x + 233.) * 44., p.y, px * 1.6); if (p.y > 17.) col = mix(uSkyLow * 0.45, col, 0.25); }
-        float day = 1. - uNight; return col * (vec3(0.16, 0.18, 0.19) * day + vec3(1.0, 0.82, 0.58) * mix(0.22, 0.40, uNight)) * exp(-t * mix(0.016, 0.012, uNight)); }`)
+        float day = 1. - uNight; return col * (vec3(0.16, 0.18, 0.19) * day + mix(vec3(1.0, 0.82, 0.58) * 0.22, vec3(1.0, 0.94, 0.46) * 0.62, uNight)) * exp(-t * mix(0.016, 0.012, uNight)); }`)
       .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${GLASS_GLSL}`)
       .replace('#include <opaque_fragment>', `{
         vec2 t = vec2(vNet.x - vNet.y * 0.57735, vNet.y * 1.1547) / 2.35, tc = floor(t), tf = t - tc; float up = step(1., tf.x + tf.y);

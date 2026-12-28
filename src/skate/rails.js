@@ -12,6 +12,7 @@ import { spotyRails } from '../landmarks/spoty.js';
 import { teatrRail, TEATR } from '../landmarks/palac-teatr.js';
 import { trybRail, TRIBUNE } from '../landmarks/muzeum-sztuki.js';
 import { FLIGHTS, HALF, PIT } from '../underground/dworzec-plan.js';
+import { PORECZE, GLEB } from '../landmarks/tarasy-plac.js';
 
 // wall: po której stronie poręczy jest ściana (+1 = po prawej, patrząc od a do b, −1 = po lewej, brak = wolna z obu stron)
 const line = (place, a, b, y, y2, wall = 0) => ({ place, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, y2, rail: true, stair: true, ...(wall ? { wall } : {}) });
@@ -24,6 +25,7 @@ export function stairRails(city) {
     for (const s of STAIRS) if (s.n) { const h = s.w / 2 + 0.12; for (const q of s.w > 5.5 ? [-h + 0.12 + PORECZ, 0, h - 0.12 - PORECZ] : [-h + 0.12 + PORECZ, h - 0.12 - PORECZ]) { const [a, b] = beside(s.lo, s.hi, q); out.push(line('patelnia', toWorld(...a), toWorld(...b), -DEPTH + 0.94, 0.94, Math.sign(q))); } }
     for (const r of RUNS) if (r.n) for (const k of [-1, 1]) out.push(line('metro, schody', ...beside(r.a, r.b, k * (r.w / 2 - PORECZ)), r.y0 + 0.96, r.y1 + 0.96, k));
     for (const e of ENTRANCES) for (const r of e.runs) if (r.n) for (const k of e.w > 4 ? [-1, 0, 1] : [-1, 1]) out.push(line('metro Świętokrzyska, schody', ...beside(r.a, r.b, k * (r.w / 2 - PORECZ)), r.y0 + 0.96, r.y1 + 0.96, k));
+    if (B.minX < -210) for (const [a, b] of PORECZE) out.push(line('plac przy Złotych Tarasach', a, b, -GLEB + 0.92, 0.92));
     for (const b of BANKS) for (const [p, q] of b.gaps) out.push(line('metro, schody ruchome', P(b.s0, (p + q) / 2), P(b.s1, (p + q) / 2), b.y0 + 0.97, b.y1 + 0.97));
   }
   if (HALL.x > B.minX && HALL.x < B.maxX && HALL.z > B.minZ && HALL.z < B.maxZ) {

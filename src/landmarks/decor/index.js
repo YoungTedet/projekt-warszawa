@@ -25,6 +25,7 @@ import { palacSpoty } from './palac-spoty.js';
 import { filmy } from './filmy.js';
 import { zlota } from './zlota.js';
 import { pasazWiecha } from './pasaz-wiecha.js';
+import { tarasyPlac } from './tarasy-plac.js';
 import { znaki } from './znaki.js';
 import pomniki from './pomniki.js';
 import { zjazd } from './zjazd.js';
@@ -45,7 +46,7 @@ import { flagi } from './flagi.js';
 // Każdy plik eksportuje funkcję ({ facadeMaterial, propMaterial, lampMaterial, worldUniforms }) → Object3D[]; tu dopisujemy tylko import i wpis.
 export const DECOR = [
   spotMurek, spoty, rekwizytySpotow, palacTeatr,
-  zloteTarasy, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
+  zloteTarasy, tarasyPlac, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
   palacKultury, kongresowa,
   muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, filmy, zlota, pasazWiecha, znaki, pomniki, zjazd, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, pkp, przychodnia, graffiti, flagi,
 ];

@@ -36,7 +36,7 @@ const SKIN = {
   w89365021: { ...OFFICE, panel: 0xbcbfbe, glass: 0x35566e, gap: 0.24, lo: 0.34, hi: 0.84, base: 0 },
   w89365019: OFFICE, w89365020: OFFICE,
   w238317273: { ...YELLOW, edge: stone }, w983268132: { ...YELLOW, edge: stone }, w983268131: { ...YELLOW, lo: 0, edge: stone }, w238317277: { ...YELLOW, edge: stone }, w237566782: YELLOW,
-  w238317271: METAL, w983068953: METAL, w239721519: METAL, w238711087: METAL, w238317278: { ...YELLOW, edge: (L, x, z) => (z > 262 ? RED : null) }, w1451160863: METAL,
+  w238317271: METAL, w983068953: METAL, w239721519: METAL, w238711087: { ...METAL, panel: 0x74797c }, w238317278: { ...YELLOW, edge: (L, x, z) => (z > 262 ? RED : null) }, w1451160863: METAL,
   w239721518: { ...YELLOW, edge: (L, x) => (x < -290 || (x > -262 && x < -244) ? RED : null) },
   w239721532: { mode: MODE.CURTAIN, panel: 0x8d979b, glass: 0x4fb3b4, bay: 1.8, floor: 3.5, lo: 0.08, hi: 0.96, fx: 0.03 },
   w237541404: { mode: MODE.RIBBON, panel: 0xc9cdcd, glass: 0x33505f, bay: 1.6, floor: 5, lo: 0.55, hi: 0.86, fx: 0.03 },
