@@ -52,7 +52,6 @@ import { Rzeczy, CHWYT } from './player/rzeczy.js';
 import { RzeczyWidok } from './world/rzeczy.js';
 import { nameOf, B } from './player/gamepad.js';
 import { Wyzwanie } from './karty/wyzwanie.js';
-import { Atrapa } from './karty/atrapa.js';
 import { loadSzyldy } from './world/szyldy.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
@@ -110,8 +109,9 @@ function wspinaj() {
   if (mover.flying || wspin.trwa || rzeczy.trzyma) return false; const zDeski = skate.active; if (zDeski) { if (!stoiNaDesce()) return false; toggleBoard(); if (skate.active) return false; }
   if (!wspin.start(mover, controls.yaw)) return false; if (skate.parked && wPulapce(city.pulapki, mover.x, mover.z, mover.y)) skate.forget(); /* deska nie zostaje na dnie: następne wejście bierze ją z ręki */ body.reset(); return true;
 }
-// Karciarze na placu Centralnym (src/karty/wyzwanie.js): ten sam przycisk E albo B; z wolno jadącej deski najpierw się schodzi. Partię i portfel podstawia controls.partia i controls.portfel, bez nich działa atrapa.
-let atrapa = null; const wyzwanie = (controls.wyzwanie = new Wyzwanie(hud.root, { widok: () => traffic?.idlers.karciarze, partia: () => controls.partia ?? (atrapa ??= new Atrapa(hud.root)), stac: (s) => !s || (controls.portfel?.stac(s) ?? true), naKoniec: () => { body.reset(); stride.reset(); } }));
+// Karciarze na placu Centralnym (src/karty/wyzwanie.js): ten sam przycisk E albo B; z wolno jadącej deski najpierw się schodzi. Partię prowadzi controls.partia, a runda zmienia porę dnia.
+let poraPrzed = null; const wyzwanie = (controls.wyzwanie = new Wyzwanie(hud.root, { widok: () => traffic?.idlers.karciarze, partia: () => controls.partia, niebo: poraRundy, naKoniec: () => { body.reset(); stride.reset(); } }));
+function poraRundy(r) { if (r === null) { if (poraPrzed === null) return; r = poraPrzed; poraPrzed = null; } else poraPrzed ??= sky.index; if (r !== sky.index) { sky.set(r); hud.setTime(sky.current.label); } }
 const przyStole = () => { const s = skate.active ? skate.skater : mover; return mover.flying || wspin.trwa || rzeczy.trzyma || telefon?.otwarty || telefon?.mapa?.on || (skate.active && !(s.state === 'roll' && Math.abs(s.v) < 1.5)) ? -1 : wyzwanie.blisko(s.x, s.z, s.y); };
 function wyzwij(pad = false) { const n = przyStole(); if (n < 0) return false; if (skate.active) { toggleBoard(); if (skate.active) return false; } mover.vx = mover.vz = 0; return wyzwanie.otworz(n, pad ? { kind: controls.pad.kind } : 'klawisze'); }
 function rzeczyKrok(dt) {
@@ -213,7 +213,7 @@ let telefon = null; // radio i aparat: src/radio/start.js
 let last = performance.now(), streets, minimap, traffic, far, n = 0, seen = [0, 0], settled = false; // settled: miasto wczytane, więc czas klatki coś mówi o jakości
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, Math.max(1, ms)) / 1000; last = now; // dwie klatki z tym samym czasem dałyby dt = 0, a dzielenie przez nie psuje prędkość i kamerę
-  mover.yaw = controls.yaw; let M = telefon?.mapa?.on ? telefon.mapa : null, chod = null; trzyma.krok(dt, !!M || !!(telefon?.otwarty && !telefon.aparat.on));
+  controls.partia?.klatka(now); mover.yaw = controls.yaw; let M = telefon?.mapa?.on ? telefon.mapa : null, chod = null; trzyma.krok(dt, !!M || !!(telefon?.otwarty && !telefon.aparat.on));
   if (M) { const p = controls.pad.poll(); if (p) M.zPada(p); M.klatka(dt); if (!M.on) M = null; }
   if (M) { // mapa: gracz stoi, a kamera krąży nad miastem
     M.kamera(camera); if (skate.active) skate.rider.zOczu(false); else body.update(mover, stride, dt, { show: !mover.flying, outside: !M.wMgle });
@@ -232,7 +232,7 @@ function frame(now) {
     if (away <= 0.45) body.bare.mesh.visible = away < 0.1; // ciało bez głowy dopiero z oczu: kamera nad karkiem widziałaby pusty kołnierz
     skate.walk(dt, mover, body.legs); for (const f of [body.full, body.bare]) { const held = skate.carry.grip > 0.5; if (f.grip) f.grip[1] = held ? 1 : trzyma.widac ? CHWYT_TEL : 0; else if (held && f.mesh.iFx.array[0] !== 8) { f.mesh.iFx.array[0] = 8; f.mesh.iFx.needsUpdate = true; } } // prawa dłoń zaciśnięta na desce
   }
-  if (!M) rzeczyKrok(dt); (controls.partia ?? atrapa)?.klatka?.(now);
+  if (!M) rzeczyKrok(dt);
   if (!skate.active) trzyma.przypnij(body.full, skate.carry.on ? 0 : 1);
   { const na = skate.active; parts.opadle?.ruch(na ? skate.skater : mover, na, traffic?.sim.cars, !na && mover.flying); }
   woda.deska(skate.skater, dt, skate.active); if (!skate.active && stride.hit && !mover.flying && Math.abs(mover.y) < 0.06) woda.krok(mover.x, mover.z, stride.hit); if (traffic) woda.auta(traffic.sim.cars, mover); woda.update();

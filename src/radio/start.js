@@ -6,6 +6,9 @@ import { Telefon } from '../ui/telefon.js';
 import { Aparat } from '../ui/aparat.js';
 import { Mapa } from '../ui/mapa.js';
 import { dzwiekiKart } from '../karty/dzwieki.js';
+import { Partia } from '../karty/partia.js';
+import { portfel } from '../gracz/portfel.js';
+import { pokazPortfel } from '../gracz/portfel-hud.js';
 const MOWY = Object.fromEntries(Object.entries(import.meta.glob('/glosy/radio/*.mp3', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop().replace('.mp3', ''), v]));
 
 // Odtwarzacz <audio> podłączony do szyny radia; źródło to adres albo plik z dysku gracza.
@@ -21,7 +24,7 @@ export function zalozTelefon({ root, controls, sound, pora, naDesce, miejsce, ma
   let telefon = null; const pamiec = new Pamiec(undefined, undefined, 'warszawa3d.radio.slyszane'), slyszane = { kiedy: (id) => (pamiec.at[id] ? Math.max(0, pamiec.now() - pamiec.at[id]) : Infinity), dodaj: (id) => pamiec.add(id) };
   const radio = new Radio({ mowy: MOWY, slyszane, klik: wymagaKliku(), odtworz: (on) => odtwarzacz(sound, on), film: (on) => new YouTube(root.appendChild(document.createElement('div')), on), zmiana: () => { if (telefon) sound.mixer.gra = radio.gra; telefon?.rysuj(); } });
   const aparat = new Aparat(root, { miejsce, rodzaj: () => (telefon?.przez === 'pad' ? telefon.rodzaj : null), dzwiek: () => { if (!sound.ctx) return; const to = sound.bus.radio; sound.hit(3200, 0.035, 0.5, 2, 'bandpass', { to }); sound.hit(1700, 0.06, 0.4, 2, 'bandpass', { to, delay: 0.07 }); } });
-  telefon = controls.telefon = new Telefon(root, { controls, radio, aparat, mixer: sound.mixer, pora, naDesce, karty: { dzwiek: dzwiekiKart(sound) } }); radio.yt.ramka.remove(); radio.yt.ramka = telefon.film;
+  telefon = controls.telefon = new Telefon(root, { controls, radio, aparat, mixer: sound.mixer, pora, naDesce, karty: { dzwiek: dzwiekiKart(sound) } }); pokazPortfel(root, portfel, { dzwiek: dzwiekiKart(sound) }); controls.partia = new Partia(root, { controls, kolekcja: () => telefon.talia.K, dzwiek: dzwiekiKart(sound) }); radio.yt.ramka.remove(); radio.yt.ramka = telefon.film;
   // Szum powietrza podczas odlotu i lądowania mapy.
   const szum = (s, wGore) => { if (sound.ctx) sound.hit(wGore ? 260 : 1100, s * 0.9, 0.16, 0.7, 'bandpass', { to: sound.bus.radio, slide: wGore ? 4 : 0.25 }); };
   telefon.mapa = new Mapa(root, { ...mapa, szum, rodzaj: () => (telefon.przez === 'pad' ? telefon.rodzaj : null) });

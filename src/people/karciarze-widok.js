@@ -35,7 +35,9 @@ export class Karciarze {
   }
   // Oskar siada naprzeciw rywala: dotychczasowy gracz wstaje i staje za ławką.
   siada(rywal) { const r = LUDZIE.find((q) => q.id === rywal), o = LUDZIE.find((q) => q.stol === r.stol && q.gracz === 1 - r.gracz); this.gosc = { stol: r.stol, miejsce: o.gracz, rywal, ustapil: o.id }; this.stoly[r.stol].siada(o.gracz); this.przesun(o.id, true); return this.gosc; }
-  wstaje(wygrana) { const G = this.gosc; if (!G) return; this.gosc = null; this.przesun(G.ustapil, false); this.stoly[G.stol].wstaje(); if (wygrana !== undefined) this.brawa = { stol: G.stol, do: performance.now() + 5000 }; }
+  wstaje() { const G = this.gosc; if (!G) return; this.gosc = null; this.przesun(G.ustapil, false); this.stoly[G.stol].wstaje(); }
+  wynik(wygrana) { const G = this.gosc; if (G) this.brawa = { stol: G.stol, do: performance.now() + 5500, wygrana }; } // koniec partii: widzowie klaszczą, rywal mówi po wygranej
+  sprzatnij() { const G = this.gosc; if (G) this.stoly[G.stol].nowe(); } // nowa runda: karty schodzą ze stołu
   przesun(id, stoi) { const p = this.kto[id]; if (!p) return; const s = p.spot, S = this.siedzi ??= {}; if (stoi) { S[id] = [p.x, p.y, p.z, p.ang]; const q = Math.sign(s.uv[1]); [p.x, p.z] = naStole(s.stol, 0.5, q * USTAP); p.y = 0; p.ang = katStolu(s.stol, 0, -q); p.clip = 'crossed'; p.mix = 0; } else if (S[id]) { [p.x, p.y, p.z, p.ang] = S[id]; p.clip = s.clip; p.mix = 0; delete S[id]; } }
   // Ruch zgłoszony przez partię: kto = 'gracz' | 'rywal'.
   ruch({ kto, karta, zakryta, pas }) { const G = this.gosc; if (!G) return; const R = this.stoly[G.stol], s = kto === 'gracz' ? G.miejsce : 1 - G.miejsce; if (pas) { R.pas = { s, t: R.t }; return; } R.poloz(s, KARTY[karta] ? karta : undefined, !!zakryta); }
@@ -50,7 +52,7 @@ export class Karciarze {
     const s = p.spot, R = this.stoly[s.stol], gosc = this.gosc?.stol === s.stol, wstal = this.gosc?.ustapil === s.id, brawa = this.brawa?.stol === s.stol && performance.now() < this.brawa.do, koniec = R.koniec || brawa;
     let clip = s.clip, faza = null, wzrok = 0, dol = 0; const do_ = (x, z) => clamp(-wrap(Math.atan2(z - p.z, x - p.x) - p.ang), -1, 1), T = STOLY[s.stol];
     if (wstal) { clip = 'crossed'; wzrok = do_(T.x, T.z); dol = 0.1; }
-    else if (s.gracz !== undefined) { const f = R.faza(s.gracz); if (f < 0 && koniec && !brawa && R.wygral === s.gracz) clip = 'sitTalk'; else faza = Math.max(0, f); wzrok = f < 0 && Math.sin(t * 0.37 + p.shift) > 0.45 ? 0.05 * Math.sin(t) : 0; dol = f < 0 && Math.sin(t * 0.37 + p.shift) > 0.45 ? -0.28 : 0; }
+    else if (s.gracz !== undefined) { const f = R.faza(s.gracz); if (f < 0 && (brawa ? !this.brawa.wygrana : koniec && R.wygral === s.gracz)) clip = 'sitTalk'; else faza = Math.max(0, f); wzrok = f < 0 && Math.sin(t * 0.37 + p.shift) > 0.45 ? 0.05 * Math.sin(t) : 0; dol = f < 0 && Math.sin(t * 0.37 + p.shift) > 0.45 ? -0.28 : 0; }
     else { const strona = R.ruch[0] > R.ruch[1] ? 0 : 1, swiezo = R.t - Math.max(...R.ruch) < 2.6, L = LUDZIE.find((q) => q.stol === s.stol && q.gracz === strona), [x, z] = swiezo ? [T.x, T.z] : Math.sin(t * 0.23 + p.shift * 3) > 0.2 ? naStole(s.stol, ...L.uv) : [T.x, T.z]; wzrok = do_(x, z); dol = s.widz ? 0.26 : 0.2; if (koniec) clip = s.widz ? (p.shift % 1 < 0.6 ? 'clap' : 'talk') : 'sitTalk'; }
     if (p.clip !== clip) { p.zKlipu = p.clip; p.fazaZ = p.rowA; p.clip = clip; p.k = 0; } p.k = Math.min(1, (p.k ?? 1) + dt * 2.6); const c = CLIPS[clip];
     p.rowB = rowOf(clip, faza !== null ? Math.min(0.999, faza) : (t * (0.94 + 0.12 * (p.shift % 1))) / c.dur + p.shift); if (p.k < 1) { p.rowA = p.fazaZ; p.mix = ease(p.k); } else { p.rowA = p.rowB; p.mix = 0; }

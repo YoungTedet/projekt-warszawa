@@ -3,6 +3,7 @@
 import { KARTY, TALIE } from './dane.js';
 export const ZASADY = { najmniej: 90, budzet: 100, rozdanie: 80, paczekNaStart: 3, wPaczce: 4, maxTalii: 20 }; // talia kosztuje od `najmniej` do `budzet` punktów, liczba kart jest dowolna; na partię dostaje się z niej losowe karty za `rozdanie` punktów
 const KLUCZ = 'warszawa3d.karty', WAGI = [12, 8, 4, 1.5], IDY = Object.keys(KARTY); // wagi rzadkości w paczce: zwykła, rzadka, epicka, legendarna
+export const CENY = { paczka: 80, karta: [30, 50, 90, 160] }; // sklep w telefonie: paczka czterech losowych kart albo wybrana karta, cena według rzadkości
 export const NAZWY = ['Moja talia', 'Nocna zmiana', 'Praski desant', 'Ostatni tramwaj', 'Skład bez składu', 'Same konkrety', 'Betonowe serce', 'Wisła wieczorem', 'Plan B', 'Trzecia zmiana', 'Bilety do kontroli', 'Ekipa spod Pałacu', 'Złota godzina', 'Cisza nocna', 'Kebab o trzeciej', 'Wszystko na raz'];
 export const koszt = (k) => k.reduce((a, id) => a + KARTY[id].c, 0);
 // Ocena listy kart: czy da się nią grać i czym się wyróżnia.
@@ -35,6 +36,8 @@ export class Kolekcja {
     while (wynik.length < ZASADY.wPaczce) { const l = this.brakuje().filter((id) => !wynik.includes(id)), lepsze = l.filter((id) => KARTY[id].r > 0); if (!l.length) break; const ostatnia = wynik.length === ZASADY.wPaczce - 1 && !wynik.some((id) => KARTY[id].r > 0) && lepsze.length; wynik.push(losuj(ostatnia ? lepsze : l)); }
     if (!wynik.length) return []; this.paczki--; for (const id of wynik) { this.mam.add(id); this.nowe.add(id); } this.zapisz(); return wynik.sort((a, b) => KARTY[a].r - KARTY[b].r);
   }
+  // Trzy karty w sklepie, inne każdego dnia; kupiona zwalnia miejsce następnej. Ta sama data daje te same karty.
+  wSklepie(data = new Date()) { const dzien = data.getFullYear() * 372 + data.getMonth() * 31 + data.getDate(), los = (id) => { let h = dzien; for (const z of id) h = Math.imul(h ^ z.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 15; return Math.imul(h, 2246822519) >>> 0; }; return this.brakuje().sort((a, b) => los(a) - los(b)).slice(0, 3); }
   obejrzana(id) { if (this.nowe.delete(id)) this.zapisz(); }
   // ---------- talie ----------
   talia(id) { return this.talie.find((t) => t.id === id) ?? null; }

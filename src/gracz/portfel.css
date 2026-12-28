@@ -1,0 +1,4 @@
+#hud .portfel { position: absolute; top: 56px; right: 14px; z-index: 31; display: grid; justify-items: end; gap: 6px; }
+#hud .portfel > b { background: #1d7a3e; color: #fff; border-radius: 4px; padding: 6px 12px; font-size: 16px; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; transform-origin: 100% 50%; }
+#hud .portfel ul { list-style: none; margin: 0; padding: 0; display: grid; justify-items: end; gap: 4px; }
+#hud .portfel li { background: #10151ed9; color: #fff; border-radius: 4px; padding: 6px 12px; } #hud .portfel li b { margin-right: 10px; font-variant-numeric: tabular-nums; } #hud .portfel .plus b { color: #7be495; } #hud .portfel .minus b { color: #ffb3a6; }

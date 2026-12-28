@@ -1,6 +1,7 @@
 // Karciarze na placu Centralnym: dwa stoły zbite z palet i skrzynek, ławki, gracze, kibice i widzowie. Same dane, kolizje i przebieg rozdania, bez three.js.
 // Rysują: karciarze-widok.js (karty, ruch osób) i landmarks/decor/karciarze.js (meble). Wyzwanie i kamera: src/karty/wyzwanie.js.
 import { STOL } from '../karty/miejsce.js';
+import { RYWALE as GRACZE } from '../karty/rywale.js';
 const cm = (v) => Math.round(v * 100) / 100;
 // Układ stołu: u wzdłuż blatu, v w poprzek; gracze siedzą po obu stronach (v = ±BIODRA) i patrzą na siebie.
 export const STOLY = [{ x: STOL.x - 2.4, z: STOL.z + 0.35, obr: 0.1 }, { x: STOL.x + 2.4, z: STOL.z - 0.35, obr: -0.3 }];
@@ -10,12 +11,7 @@ export const katStolu = (nr, du, dv) => Math.atan2(dv, du) + STOLY[nr].obr;
 export const SRODEK = [cm((STOLY[0].x + STOLY[1].x) / 2), cm((STOLY[0].z + STOLY[1].z) / 2)];
 
 // Rywale: `talia` = klucz z TALIE (src/karty/dane.js), `poziom` 1–3.
-export const RYWALE = {
-  zosia: { imie: 'Zosia', opis: 'Studentka. Gra od tygodnia i mówi o tym głośno.', talia: 'drobne', poziom: 1, k: true },
-  bartek: { imie: 'Bartek', opis: 'Kurier na przerwie. Lubi złotą godzinę.', talia: 'zbawix', poziom: 2 },
-  kinga: { imie: 'Kinga', opis: 'Zna każdy rozkład jazdy i każdą kartę W ruchu.', talia: 'kolka', poziom: 2, k: true },
-  heniek: { imie: 'Pan Heniek', opis: 'Siedzi pod Pałacem od zawsze. Rzadko przegrywa.', talia: 'palac', poziom: 3 },
-};
+export const RYWALE = Object.fromEntries(GRACZE.map((q) => [q.id, q]));
 const BEZ = ['tote', 'backpack', 'cross', 'phone', 'cup', 'bag', 'phones'];
 const S = (id, stol, u, v, clip, opt, more = {}) => ({ id, stol, uv: [u, v], ang: katStolu(stol, 0, -Math.sign(v)), clip, opt: { ...opt, without: BEZ }, ...more });
 const W = (id, stol, u, v, clip, opt) => ({ id, stol, uv: [u, v], ang: katStolu(stol, -u, -v), clip, opt: { ...opt, without: BEZ }, widz: true });
