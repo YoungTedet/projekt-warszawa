@@ -81,3 +81,6 @@
 
 /* Nad treścią: karta w locie, konfetti, krótka wiadomość */
 #hud .telefon .wt-lot { position: absolute; z-index: 8; pointer-events: none; } #hud .telefon .wt-konfetti { position: absolute; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; } #hud .telefon .wt-konfetti i { position: absolute; width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: 2px; } #hud .telefon .wt-dymek { position: absolute; z-index: 9; left: 24px; right: 24px; bottom: 104px; margin: 0 auto; width: fit-content; box-sizing: border-box; padding: 11px 18px; border-radius: 22px; background: #fff; color: #1a1410; text-align: center; font-size: 15px; line-height: 19px; font-weight: 600; box-shadow: 0 8px 24px #0008; pointer-events: none; animation: wt-dymek 2.6s both; } @keyframes wt-dymek { 0% { opacity: 0; transform: translateY(24px) scale(.9); } 10%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(10px); } }
+
+/* Mniej miejsca, gdy nad treścią gra film z radia */
+#hud .telefon.z-filmem .apka[data-ekran^=talia] .tresc { padding-top: 0; } #hud .telefon.z-filmem .wt-tytul { margin-top: 8px; } #hud .telefon.z-filmem .wt-scena { width: 232px; } #hud .telefon.z-filmem .wt-paka { padding: 12px 0 30px; } #hud .telefon.z-filmem .wt-paka::before { top: 150px; } #hud .telefon.z-filmem .wt-torba { width: 172px; }
