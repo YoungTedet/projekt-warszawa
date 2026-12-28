@@ -5,8 +5,10 @@
 `main.js` zna tylko listę misji (`Misje` w `src/misje/misje.js`). Nowa misja to klasa dziedzicząca po `Scena` (`src/misje/scena.js`), dodana w `main.js` przez `lista.dodaj(new …)` obok szachisty.
 
 - **Poza sceną** co klatkę działa `krok(dt, me, deska)`. Misja ustawia w nim `podpowiedz`: imię osoby do zagadania albo `{ co: 'wejdź', kto: 'Sklep' }`. `cel()` daje punkt na minimapę, a `wToku` pierwszeństwo przed misjami nietkniętymi. `menu()` to wpis w zakładce Miasto.
-- **Scenę** zaczyna `zacznij(generator, { z, stoi, deska })`. Każde `yield` to jedna klatka. Klocki: `rozmowa(lista)`, `wybor(napisy)`, `kwestia(q)`, `czekaj(s)`, `mrok(0..1)`, `ujecie(k)`. W trakcie sceny co klatkę działa `klatka(dt)` i `ruch(dt)`, a `krok` nie.
+- **Scenę** zaczyna `zacznij(generator, { z, stoi, deska })`. Każde `yield` to jedna klatka. Klocki: `rozmowa(lista)`, `wybor(napisy)`, `kwestia(q)`, `czekaj(s)`, `mrok(0..1)`. W trakcie sceny co klatkę działa `klatka(dt)` i `ruch(dt)`, a `krok` nie.
 - **Rozmowa** to lista kwestii i wyborów. Wybór: `{ wybor: [{ …kwestia Oskara, skrot, dalej: […], wynik }] }`. Gracz wskazuje, co powie Oskar, Oskar to mówi, potem idzie `dalej`. `rozmowa` zwraca `wynik` ostatniej odpowiedzi, która go miała.
+- **Widok** w każdej rozmowie jest z oczu Oskara (zasada Tadeusza z 28.12.2026: zawsze). Robi to `oczyRozmowy()` w `scena.js`: patrzy na rozmówcę, a przy kwestii z polem `patrz` zerka na punkt z `this.naCo`. `this.patrz` przytrzymuje wzrok na punkcie. Prawa gałka albo mysz przy krawędzi ekranu obraca głowę. Misja może podać własny widok w `zOczuOskara(dt)`.
+- **Słowa zmieniają grę**: odpowiedź z polem `skutek` trafia do metody `skutek(s)` misji.
 - **Kilku rozmówców**: `this.osoby = { T: postac, J: postac }`; litera z `kto` wskazuje, kto mówi i na kogo patrzy Oskar.
 - **Wejście** jest w `this.we`: dx, dy, a, b, x, y, nr (naciśnięcia) oraz lx, ly, rx, ry, mx, my, trzymaA, bieg (swobodny ruch). `chodzi = true` pozwala złapać kursor.
 - **Własne wnętrze**: `rysuj(post, sky)` zwraca true, gdy misja sama narysowała klatkę.
@@ -21,7 +23,9 @@ Na najlepszym murku przy iglicy (obelisk od strony placu przed Pałacem) siedzi 
 Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachista` w adresie albo menu, zakładka Miasto, „Misja: szachista z iglicy”.
 
 - Gracz ma białe, trzy cofnięcia ruchu i może przerwać partię: wraca do niej z tą samą pozycją (`localStorage`, klucz `warszawa.misje`).
-- Po przegranej albo remisie jest rewanż. Po wygranej można grać na ławce dla zabawy.
+- Po przegranej albo remisie jest rewanż, a po przegranej Jonasz woła, że ma pomysł: cztery piwa, dwa dla szachisty i dwa dla Oskara. Po piwie Tentacion X gra na `ELO_PO_PIWIE` (500), aż do wygranej Oskara. Oskar pyta go o wiek, a on ma 22 lata.
+- Gdy Oskar pije, cały obraz robi obrót (`kreci()`), a do końca partii lekko się kołysze. Systemowe ograniczenie ruchu to wyłącza.
+- W trakcie partii Tentacion X cały czas gada, zależnie od przebiegu gry. Oskar odpowiada bez przerywania: LB, RB, RT na padzie, 1, 2, 3 na klawiaturze albo klik. Dwa podpuszczenia i gra od ręki (elo −100), dwie zaczepki i się skupia (elo +100), spokojna odpowiedź cofa o krok. Liczą się też odpowiedzi sprzed partii. Po wygranej można grać na ławce dla zabawy.
 - Nagroda za pierwszą wygraną: paczka kart do aplikacji „Twoja Talia” i 100 zł.
 - Partię widać oczami Oskara (`planGry` w `szachista.js`): siedzi prosto i ma przed sobą przeciwnika i planszę, a gdy zaczyna wybierać ruch, nachyla się. Prawa gałka albo mysz przy krawędzi ekranu obraca głowę, Y albo C pochyla go nad planszą.
 - Siła przeciwnika to `ELO` w `szachy.js`, w skali chess.com. Tadeusz wybrał 700.
@@ -39,7 +43,9 @@ Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachist
 | `src/misje/miejsce.js` | Gdzie kto siedzi, które krawędzie są zajęte, ławka. Wspólne dla danych miasta, kolizji i obrazu. |
 | `src/misje/postac.js` | Postać w scenie: siad po turecku i machanie liczone na żywo, ręka sięga do wybranej figury. |
 | `src/misje/plansza.js` | Szachownica, figury, znaki na polach, wskazywanie myszą. |
-| `src/misje/kwestie.js` | Wszystkie teksty. Numery: 01–79 szachista, 80–105 Jonasz, 110–117 odpowiedzi do wyboru. |
+| `src/misje/kwestie.js` | Wszystkie teksty. Numery: 01–49 i 70–79 szachista, 80–105 Jonasz, 110–117 odpowiedzi do wyboru, 118–141 rada i piwo Jonasza, 142–157 piwo z szachistą. |
+| `src/misje/gadka.js`, `gadanie.js` | Rozmowa w trakcie partii: teksty (50–61 i od 200) i to, kiedy co pada oraz nastrój przeciwnika. Bez three.js. |
+| `src/misje/piwo.js` | Puszki i łyk: model rysowany w kodzie, etykieta zmyślonego browaru. |
 | `src/ui/misja.js`, `misja.css` | Napisy, wybór odpowiedzi, podpowiedzi klawiszy. |
 | `scripts/szachy-test.mjs` | `npm run test:szachy` |
 
@@ -60,8 +66,18 @@ Pomiar z 28.12.2026: mecze po 60 partii z Maia3 5M, modelem, który gra jak czł
 
 Przelicznik: chess.com 815 to około 1290 na Lichess, 995 to około 1425 ([chessiro.com](https://chessiro.com/chess-rating-converter)), niżej ta sama prosta. Dokładność całości to około ±100 punktów. Maia3 służyła tylko do pomiaru i nie ma jej w grze ani w repozytorium, bo kod jest na AGPL-3.0.
 
+Po piwie i w nastrojach używamy tej samej skali, między punktami prosta. Pomiar tych ustawień (bot czarnymi, 28.12.2026):
+
+| Ustawienie | Wynik | chess.com |
+|---|---|---|
+| 400 | 43% z Maią 1000, 60 partii | około 410 |
+| 500 | 44% z Maią 1000, 240 partii | około 420 |
+| 600 | 51% z Maią 1100, 60 partii | około 620 |
+| 800 | 48% z Maią 1300, 60 partii | około 860 |
+
 ### Źródła
 
+- Puszka piwa: rysowana w `piwo.js`. Gotowe modele na wolnej licencji były tylko w serwisach z kontem (Sketchfab, CGTrader), a prosty walec z etykietą i tak trzeba by przemalować na zmyślony browar.
 - Zasady szachów: [chess.js](https://github.com/jhlywa/chess.js) 1.4.0, Jeff Hlywa, BSD-2-Clause.
 - Przeciwnik: ocena ruchów z [js-chess-engine](https://github.com/josefjadrny/js-chess-engine) 2.4.6, Josef Jadrný, MIT. Stockfish odpadł: licencja GPL i dużo za silny. Treść obu licencji: `docs/licencje/szachy.txt`.
 - Otwarcia: 20 tysięcy partii z Lichess ([Chess Game Dataset](https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-10-01), dane Lichess CC0), plik `chess.csv`.

@@ -11,7 +11,7 @@ import { OTWARCIA } from './otwarcia.js';
 
 const cjs = (m) => m.default ?? m, { Search } = cjs(szukanie), { Evaluator, SCORE_MAX } = cjs(ocena), { parseFEN } = cjs(zapisFen), { generateLegalMoves, applyMoveComplete } = cjs(ruchy), { copyBoard } = cjs(deska), { indexToSquare } = cjs(pola);
 export const WARTOSC = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }, NAZWA = { p: 'pion', n: 'skoczek', b: 'goniec', r: 'wieża', q: 'hetman', k: 'król' };
-export const ELO = 700, COFNIEC = 3, PODDANIE = { przewaga: 9, ruch: 18, ile: 2 }; // siła przeciwnika; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
+export const ELO = 700, ELO_PO_PIWIE = 500, COFNIEC = 3, PODDANIE = { przewaga: 9, ruch: 18, ile: 2 }; // siła przeciwnika; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
 const MAT = 3000, druga = (k) => (k === 'w' ? 'b' : 'w'), utnij = (v) => Math.max(-MAT, Math.min(MAT, v));
 // [elo chess.com, jaką część zagrożeń zauważa, niepewność oceny w setnych piona]; zmierzone w meczach z modelem ludzkiego gracza, między punktami prosta.
 const SILA = [[325, 0.75, 50], [670, 0.88, 37.5], [1340, 1, 12]];
@@ -41,6 +41,8 @@ export function jakCzlowiek(l, { uwaga, szum }, los = Math.random) {
 export function zKsiazki(fen, los = Math.random) { const w = OTWARCIA[klucz(fen)]?.split(' ').map((q) => q.split(':')); if (!w) return null; let x = los() * w.reduce((a, q) => a + Number(q[1]), 0); for (const [r, n] of w) if ((x -= Number(n)) <= 0) return new Chess(fen).moves({ verbose: true }).some((m) => m.from + m.to === r) ? { from: r.slice(0, 2), to: r.slice(2, 4) } : null; return null; }
 // Ruch przeciwnika dla pozycji w zapisie FEN: { from, to, promotion }.
 export const ruchBota = (fen, los = Math.random, elo = ELO) => zKsiazki(fen, los) ?? jakCzlowiek(ocenRuchy(fen), sila(elo), los);
+// Ruch razem z oceną potrzebną do rozmowy, w setnych piona z jego strony: `ocena` to najlepsze, co mógł zagrać, `po` to co zostało po wybranym ruchu.
+export function mysli(fen, elo = ELO, los = Math.random) { const l = ocenRuchy(fen), ruch = zKsiazki(fen, los) ?? jakCzlowiek(l, sila(elo), los), m = l.find((q) => q.from === ruch.from && q.to === ruch.to); return { ruch, ocena: Math.max(...l.map((q) => q.g)), po: m?.g ?? 0 }; }
 
 export class Partia {
   constructor(ruchy = [], cofniete = 0) { this.c = new Chess(); this.cofniete = cofniete; this.zle = 0; this.poddana = null; for (const r of ruchy) this.c.move(r); }
