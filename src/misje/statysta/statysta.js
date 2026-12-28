@@ -5,6 +5,7 @@ import { B, nameOf } from '../../player/gamepad.js';
 import { portfel } from '../../gracz/portfel.js';
 import { DEFS } from '../../people/clips.js';
 import { EkranStatysty } from '../../ui/misja-statysta.js';
+import { howto } from '../../skate/tricks.js';
 import { Scena, clamp, czasKwestii } from '../scena.js';
 import { BRYLA_KARTONOW, BRYLY, BRZEG, DESKA_LEZY, EKIPA, KAMERA, KARTONY, NAJAZD, OKRUSZKI, ROZMOWA, START, TOR, X0, Z0, ZNAK, kat, kurs, l, startStatysty, w, wKadrze } from './miejsce.js';
 import { BIEG, DUBLE, GUZIKI, KROK, PTAK, SCENA, UJECIE, nowe, przyKartonach, zaplata } from './scenariusz.js';
@@ -14,7 +15,7 @@ import { Plan } from './plan.js';
 import * as K from './kwestie.js';
 
 const { PI, abs, atan, exp, hypot, max, min, sin, tan } = Math, WCZYTAJ = 95, WIDAC = 140, SLYCHAC = 32, WOLA_CO = 10, KLAPS_S = 1.25, los = (t) => t[Math.floor(Math.random() * t.length)];
-const wybor = (t) => ({ wybor: t.map((p) => ({ kto: 'O', tekst: p.o, dalej: p.l ?? [], skutek: p, wynik: p })) }), MINA = { radosc: ['laugh', 'smiech'], strach: ['gape', null], rozpacz: ['shame', null], zdziwienie: ['shrug', null] };
+const wybor = (t) => ({ wybor: t.map((p) => ({ kto: 'O', tekst: p.o, dalej: p.l ?? [], skutek: p, wynik: p })) }), ZBLIZENIE = [-3.4, 2.1, 33], MINA = { radosc: ['laugh', 'smiech'], strach: ['gape', null], rozpacz: ['shame', null], zdziwienie: ['shrug', null] };
 
 export class Statysta extends Scena {
   constructor(g, { odNowa = false } = {}) {
@@ -43,11 +44,12 @@ export class Statysta extends Scena {
   // ---------- scena ----------
   ruch(dt) { const P = this.plan; if (!this.filmowa) { for (const id of ['B', 'L']) if (this.z !== this.osoby[id] && !this.osoby[id].mowi) this.osoby[id].wzrok = null; } P.krok(dt, 4); }
   zOczuOskara(dt) {
-    if (!this.filmowa) return super.zOczuOskara(dt); const t = (this.drga = (this.drga ?? 0) + dt), [x, z] = w(...KAMERA.p), [a, b] = w(...KAMERA.cel), c = this.g.camera; return { p: [x, KAMERA.h + 0.004 * sin(t * 1.3), z], c: [a + 0.02 * sin(t * 0.7), KAMERA.celH, b + 0.02 * sin(t * 0.9)], fov: (atan(tan((KAMERA.szer * PI) / 360) / c.aspect) * 360) / PI, obrot: [0, 0], bliska: 0.25 };
+    if (!this.filmowa) return super.zOczuOskara(dt); const t = (this.drga = (this.drga ?? 0) + dt), k = (this.zbliz = (this.zbliz ?? 0) + ((this.zblizenie ?? 0) - (this.zbliz ?? 0)) * (1 - exp(-dt * 1.6))), [x, z] = w(...KAMERA.p), [a, b] = w(...KAMERA.cel.map((q, i) => q + (ZBLIZENIE[i] - q) * k)), c = this.g.camera; return { p: [x, KAMERA.h + 0.004 * sin(t * 1.3), z], c: [a + 0.02 * sin(t * 0.7), KAMERA.celH, b + 0.02 * sin(t * 0.9)], fov: (atan(tan(((KAMERA.szer + (ZBLIZENIE[2] - KAMERA.szer) * k) * PI) / 360) / c.aspect) * 360) / PI, obrot: [0, 0], bliska: 0.25 };
   }
   swiatlo() { return this.filmowa ? 1.08 : super.swiatlo(); }
   // Obraz z kamery filmowej zamiast z oczu Oskara.
-  kamerujemy(on) { this.filmowa = on; this.od = null; this.widokZOczu = null; this.widokCiala(!on); this.plan.filmowo(on); this.obrot = [0, 0]; }
+  kamerujemy(on) { this.filmowa = on; this.zblizenie = this.zbliz = 0; // ujęcie z minami kończy się najazdem na Oskara
+    this.od = null; this.widokZOczu = null; this.widokCiala(!on); this.plan.filmowo(on); this.obrot = [0, 0]; }
   kamera(dt) {
     const b = this.g.body, R = this.replay; if (R) { this.plan.gra(R.nag.film ? R.nag.film.teraz(R.nag.pokaz(R.t, b.full, b.root, this.klon)) : (R.nag.pokaz(R.t, b.full, b.root, this.klon), null)); } else if (this.nag && this.kreci) { b.root.updateMatrixWorld(true); this.nag.klatka(dt, b.full.data, b.root.matrixWorld, null, this.U.t); }
     super.kamera(dt);
@@ -79,7 +81,7 @@ export class Statysta extends Scena {
 
   // ---------- ujęcia pieszo ----------
   *pieszo(id) {
-    const P = this.plan, ja = this.ja, ptak = id === 'golab', zPada = () => this.urzadzenie === 'pad', pad = (i, k) => (zPada() ? nameOf(this.g.controls.pad.kind, i) : k);
+    const P = this.plan, ja = this.ja, ptak = id === 'golab', zPada = () => this.urzadzenie === 'pad', pad = (i, k) => (!zPada() ? k : typeof i === 'string' ? i : nameOf(this.g.controls.pad.kind, i));
     for (;;) {
       yield* this.mrok(1, 0.25); const U = (this.U = nowe(id, this.zapis.ust)), nag = (this.nag = new Nagranie()); nag.film = U.film; let u = START, v = 0, faza = 0, idzie = 0, dziob = 0, mina = null, minaT = 0, k; const lewo = kat([1, 0], [0, 0]); let ang = lewo;
       const staje = () => { const [x, z] = w(u, TOR); Object.assign(ja, { x, y: 0, z, ang }); Object.assign(this.g.mover, { x, y: 0, z, vx: 0, vz: 0 }); }, chod = () => DEFS[abs(v) > 2 ? 'brisk' : 'walkM'].pose(((faza % 1) + 1) % 1), gol = (t) => golab(t, { faza, idzie, dziob });
@@ -87,12 +89,12 @@ export class Statysta extends Scena {
       yield* this.czekaj(KLAPS_S * 0.45 - 0.3 > 0 ? KLAPS_S * 0.45 - 0.3 : 0.05); this.stuk(1900, 0.05, 0.9, 1.2); yield* this.czekaj(KLAPS_S * 0.6); this.es.klaps(null); this.es.okrzyk('AKCJA!', K.IMIE.K); this.es.minaKlik = null; this.kreci = true; let r = null, akcja = 1;
       while (!r) {
         const dt = yield, we = this.we; if (we.menu || (we.b && id !== 'miny')) { this.kreci = false; this.es.okrzyk(null); if ((yield* this.wybor(['Gram dalej', 'Przerwa'], 0)) === 1) { yield* this.mrok(1); this.naSwoje(); return false; } this.kreci = true; continue; }
-        const g = abs(we.lx) > 0.15 ? we.lx : 0, wolno = !(ptak && dziob > 0.05) && !(mina && minaT > 0), cel = wolno ? -g * (ptak ? PTAK : we.bieg ? BIEG : KROK) : 0; v += (cel - v) * (1 - exp(-dt * (ptak ? 14 : 9))); if (abs(v) < 0.02) v = 0; u = clamp(u + v * dt, -13, START + 0.6); faza += (abs(v) * dt) / (ptak ? 0.62 : abs(v) > 2 ? 1.56 : 1.42); idzie += (clamp(abs(v) / 0.7) - idzie) * (1 - exp(-dt * 12)); if (abs(v) > 0.1) { const na = v < 0 ? lewo : lewo + PI, q = Math.atan2(Math.sin(na - ang), Math.cos(na - ang)); ang += q * (1 - exp(-dt * 10)); }
-        let nowa = null; if (id === 'miny') { const n = this.es.minaKlik ? GUZIKI.indexOf(this.es.minaKlik) : we.nr ? we.nr - 1 : zPada() ? (we.a ? 0 : we.b ? 1 : we.x ? 2 : we.y ? 3 : -1) : -1; this.es.minaKlik = null; if (n >= 0 && n < 4 && U.teraz) { nowa = GUZIKI[n]; mina = nowa; minaT = 1.9; ang = kat([ZNAK, TOR], [ZNAK + 0.8, TOR + 1]); [k, ja.nastroj] = MINA[nowa]; ja.robi(k, 0.2); this.stuk(900, 0.04, 0.3, 3); } }
+        const g = abs(we.lx) > 0.15 ? we.lx : 0, wolno = !(ptak && dziob > 0.05) && !(mina && minaT > 0), cel = wolno ? g * (ptak ? PTAK : we.bieg ? BIEG : KROK) : 0; v += (cel - v) * (1 - exp(-dt * (ptak ? 14 : 9))); if (abs(v) < 0.02) v = 0; u = clamp(u + v * dt, -13, START + 0.6); faza += (abs(v) * dt) / (ptak ? 0.62 : abs(v) > 2 ? 1.56 : 1.42); idzie += (clamp(abs(v) / 0.7) - idzie) * (1 - exp(-dt * 12)); if (abs(v) > 0.1) { const na = v < 0 ? lewo : lewo + PI, q = Math.atan2(Math.sin(na - ang), Math.cos(na - ang)); ang += q * (1 - exp(-dt * 10)); } else if (id === 'miny' && U.wszedl) { const na = kat([u, TOR], KAMERA.p), q = Math.atan2(Math.sin(na - ang), Math.cos(na - ang)); ang += q * (1 - exp(-dt * 7)); this.zblizenie = 1; }
+        let nowa = null; if (id === 'miny') { const n = this.es.minaKlik ? GUZIKI.indexOf(this.es.minaKlik) : we.nr ? we.nr - 1 : zPada() ? (we.a ? 0 : we.b ? 1 : we.x ? 2 : we.y ? 3 : -1) : -1; this.es.minaKlik = null; if (n >= 0 && n < 4 && U.teraz) { nowa = GUZIKI[n]; mina = nowa; minaT = 1.9; [k, ja.nastroj] = MINA[nowa]; ja.robi(k, 0.2); this.stuk(900, 0.04, 0.3, 3); } }
         if (mina && (minaT -= dt) <= 0) { mina = null; ja.nastroj = null; } if (!mina && !ptak) ja.robi(abs(v) > 0.08 ? (this.chodF ??= (t) => this.chodP(t)) : 'idle', 0.22); this.chodP = chod; staje();
         const dz = ptak && (we.a || this.mysz.klik); if (dz && U.dziob <= 0) this.stuk(1500, 0.03, 0.25, 3); r = U.krok(dt, { u, v, mina: nowa, dziobie: dz }); if (ptak) { dziob = U.dziob > 0 ? sin(PI * clamp(1 - U.dziob / 0.55)) : 0; P.okruszki.forEach((o, i) => { o.visible = U.okruszki.some((q) => q.jest && q.u === OKRUSZKI[i]); }); }
         const q = U.film.teraz(U.t); P.gra(q, ptak && (U.patrzy || U.uwaga) ? ja.oczy() : null); this.es.kadr({ scena: SCENA, ujecie: this.zapis.ujecie, t: U.t }); this.es.tasma(U.t, U.okna, q && this.napisz(q)); this.es.ty(wKadrze(u) > 5 ? 2 : wKadrze(u)); akcja -= dt;
-        const m = id === 'miny' ? U.teraz : null; if (m) { this.es.okrzyk(m.tekst, K.IMIE.K); if (m !== this.bylaMina) { this.bylaMina = m; P.krzyknij(1.6); } } else if (ptak && U.patrzy) this.es.okrzyk('Zamarłeś. Ona patrzy.', 'Liliana', 'stop'); else if (ptak && U.uwaga) this.es.okrzyk('Liliana się odwraca!', 'Uwaga', 'uwaga'); else if (akcja <= 0) this.es.okrzyk(null);
+        const m = id === 'miny' ? U.teraz : null; if (m) { this.es.okrzyk(m.tekst, K.IMIE.K); if (m !== this.bylaMina) { this.bylaMina = m; P.krzyknij(1.6); } } else if (ptak && U.patrzy) this.es.okrzyk('Zamrzyj! Ona patrzy!', 'Uwaga', 'stop'); else if (ptak && U.uwaga) this.es.okrzyk('Liliana się odwraca!', 'Uwaga', 'uwaga'); else if (akcja <= 0) this.es.okrzyk(null);
         if (id === 'miny') this.es.miny(GUZIKI.map((n, i) => ({ id: n, nazwa: K.MINY[n].nazwa, klawisz: pad([B.A, B.B, B.X, B.Y][i], String(i + 1)) })), !!m);
         this.ekran.klawisze(ptak ? [[pad('lewa gałka', 'A D'), 'dreptanie'], [pad(B.A, 'E'), `dziobnij, zostało ${U.zostalo}`]] : [[pad('lewa gałka', 'A D'), 'chodzenie'], [pad(B.L3, 'Shift'), 'bieg']]);
       }
@@ -105,17 +107,20 @@ export class Statysta extends Scena {
   // ---------- ujęcia na desce ----------
   start(id) {
     const S = this.g.skate, [x, z] = w(...NAJAZD); this.koniecJazdy(); this.J = { id }; this.plan.kartony.visible = id === 'kartony'; this.zdarzenie = S.event; S.event = (t, d) => { this.zdarzenie.call(S, t, d); this.naDesce(t, d ?? {}); };
-    S.goSpot({ id: 'statysta', name: 'Ujęcie na desce', text: 'Zrób triki z listy po kolei, w kadrze.', val: [() => 0, ''], start: [x, z, kurs(NAJAZD, [-10, TOR])] }); if (!S.active) return this.koniecJazdy(); this.es.pokaz(true); this.ujecieNaDesce();
+    S.goSpot({ id: 'statysta', name: 'Ujęcie na desce', text: this.jak(nowe(id, this.zapis.ust).kroki[0]), val: [() => 0, ''], start: [x, z, kurs(NAJAZD, [-10, TOR])] }); if (!S.active) return this.koniecJazdy(); this.es.pokaz(true); this.ujecieNaDesce();
   }
-  ujecieNaDesce() { const J = this.J; Object.assign(J, { U: nowe(J.id, this.zapis.ust), nag: new Nagranie(), klaps: KLAPS_S, stuk: false, stop: 0, udane: 0, akcja: 1 }); J.nag.film = J.U.film; this.es.okrzyk(null); this.plan.ulozKartony(); this.klapsuj(); }
+  // Podpowiedź na karcie: jak zrobić trik, który jest teraz w kolejce.
+  jak(k) { const S = this.g.skate; return k ? (k.jak ? howto(k.jak, S.lab(), S.feetSide()) : 'Rozpędź się i wjedź prosto w stos kartonów.') : ''; }
+  karta() { const S = this.g.skate, J = this.J, t = this.jak(J.U.kroki[J.U.ma]); if (S.spot?.id === 'statysta' && t && S.spot.text !== t) { S.spot.text = t; S.card(); } }
+  ujecieNaDesce() { const J = this.J; Object.assign(J, { U: nowe(J.id, this.zapis.ust), nag: new Nagranie(), klaps: KLAPS_S, stuk: false, stop: 0, udane: 0, akcja: 1 }); J.nag.film = J.U.film; this.es.okrzyk(null); this.plan.ulozKartony(); this.klapsuj(); this.karta(); }
   // Zdarzenia fizyki deski: triki, gleby i powrót na start.
   naDesce(t, d) {
     const J = this.J; if (!J?.U || J.wraca) return; if (t === 'wrocil') { if (J.udane || J.stop) return; this.nastepne(); return this.ujecieNaDesce(); } if (J.stop || J.udane) return; const s = this.g.skate.skater, [u, v] = l(d.x ?? s.x, d.z ?? s.z), r = J.U.zdarzenie(t, d, u, v); if (r) this.wynik(r);
   }
   wynik(r) {
     const J = this.J, s = this.g.skate.skater, P = this.plan; if (r.kartony) P.rozrzuc(s.x, s.z, -sin(s.dir) * max(J.v ?? 0, 3), -Math.cos(s.dir) * max(J.v ?? 0, 3));
-    if (r.co === 'krok') { this.stuk(1300, 0.08, 0.35, 5); this.es.okrzyk(J.id === 'kartony' ? 'A teraz w kartony!' : 'Pięknie! Dalej, dalej!', K.IMIE.K, 'dobrze'); J.akcja = 1.2; } else if (r.co === 'pozaKadrem') { this.es.okrzyk('Ładne, ale poza kadrem! Bliżej aktorów!', K.IMIE.K, 'uwaga'); J.akcja = 1.8; }
-    else if (r.co === 'stop') { J.stop = r.powod === 'gleba' || r.kartony ? 2.7 : 2; this.krzycz(r.powod); } else { J.udane = r.kartony ? 3 : 1.5; this.es.okrzyk('Mamy to!', K.IMIE.K, 'dobrze'); this.stuk(1300, 0.12, 0.45, 5); P.krzyknij(1.4); }
+    if (r.co === 'krok') { this.karta(); this.stuk(1300, 0.08, 0.35, 5); this.es.okrzyk(J.id === 'kartony' ? 'A teraz w kartony!' : 'Pięknie! Dalej, dalej!', K.IMIE.K, 'dobrze'); J.akcja = 1.2; } else if (r.co === 'pozaKadrem') { this.es.okrzyk('Ładne, ale poza kadrem! Bliżej aktorów!', K.IMIE.K, 'uwaga'); J.akcja = 1.8; }
+    else if (r.co === 'stop') { J.stop = r.powod === 'gleba' || r.kartony ? 2.7 : 2; this.krzycz(r.powod); } else { this.pokazListe(); J.udane = r.kartony ? 3 : 1.5; this.es.okrzyk('Mamy to!', K.IMIE.K, 'dobrze'); this.stuk(1300, 0.12, 0.45, 5); P.krzyknij(1.4); }
   }
   jazda(dt, me, deska) {
     const J = this.J, S = this.g.skate, s = S.skater, P = this.plan; if (!J.U || S.menu.open) return; const [u, v] = l(s.x, s.z);
@@ -124,8 +129,9 @@ export class Statysta extends Scena {
     if (J.stop) { J.stop -= dt; if (J.stop <= 0) { this.nastepne(); J.wraca = true; if (!S.active) { this.start(J.id); return; } S.back(); J.wraca = false; this.ujecieNaDesce(); } return; }
     if (J.klaps > 0) { const b = J.klaps; J.klaps -= dt; if (b > 0.68 && J.klaps <= 0.68) this.stuk(1900, 0.05, 0.9, 1.2); if (J.klaps <= 0) { this.es.klaps(null); this.es.okrzyk('AKCJA!', K.IMIE.K); } } else if ((J.akcja -= dt) <= 0) this.es.okrzyk(null);
     if (s.state !== 'bail') J.v = s.v; this.nagraj(dt); const r = J.U.krok(dt, { u, v }); if (r) this.wynik(r); else if (J.id === 'kartony' && s.state !== 'bail' && s.y < KARTONY.h && przyKartonach(u, v, 0.3) && s.v > 1.2) s.bail('Kartony'); P.gra(J.U.film.teraz(J.U.t));
-    this.es.lista({ tytul: `Ujęcie ${this.zapis.ujecie}: ${this.dubel.nazwa}`, kroki: J.U.kroki, ma: J.U.ma, zostalo: 1 - J.U.t / J.U.koniec, podpowiedz: `Od nowa: ${S.lab().back}` });
+    this.pokazListe();
   }
+  pokazListe() { const J = this.J, S = this.g.skate; this.es.lista({ tytul: `Ujęcie ${this.zapis.ujecie}: ${this.dubel.nazwa}`, kroki: J.U.kroki, ma: J.U.ma, zostalo: 1 - J.U.t / J.U.koniec, podpowiedz: `Od nowa: ${S.lab().back}` }); }
   nagraj(dt) { const r = this.g.skate.rider; r.root.updateMatrixWorld(true); this.J.nag.klatka(dt, r.fig.data, r.fig.mesh.matrixWorld, r.board.matrixWorld, this.J.U.t); }
   koniecJazdy() { const S = this.g.skate; if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } if (this.J && S.spot?.id === 'statysta') { S.spot = null; S.card(); } if (this.J) { this.es.lista(null); this.es.klaps(null); } this.J = null; }
   // Po udanej jeździe najpierw widać ją z kamery filmowej, potem reżyser mówi swoje i idzie się dalej.

@@ -57,8 +57,8 @@ export class Golab extends Pieszo {
 // ---------- ujęcia na desce ----------
 const FLIP = ['kick', 'heel', 'shove', 'fshove', 'varial', 'vheel', 'hard', 'inward', 'tre', 'laser', 'shove360', 'fshove360', 'hard360', 'inward360'], SLIZG = ['5050', '50', 'nosegrind', 'boardslide', 'lipslide', 'noseslide', 'tailslide'];
 export const KROKI = {
-  slizg: { nazwa: 'Ślizg po ławie', id: SLIZG }, flip: { nazwa: 'Flip, na przykład kickflip', id: FLIP }, trik: { nazwa: 'Ollie albo flip', id: ['ollie', 'nollie', 'spin360', 'fs180', 'bs180', ...FLIP] }, ollie: { nazwa: 'Ollie w kadrze', id: ['ollie', 'nollie', 'spin360', 'fs180', 'bs180', ...FLIP] },
-  manual: { nazwa: 'Manual', id: ['manual', 'nosemanual'] }, obrot: { nazwa: 'Obrót o 180', id: ['fs180', 'bs180', 'spin360', 'spin540'] }, skokK: { nazwa: 'Wyskok przed kartonami', na: 'pop' }, flipK: { nazwa: 'Flip przed kartonami', na: 'flip' }, kartony: { nazwa: 'Prosto w kartony', na: 'kartony' },
+  slizg: { nazwa: 'Ślizg po ławie', jak: '5050', id: SLIZG }, flip: { nazwa: 'Flip, na przykład kickflip', jak: 'kick', id: FLIP }, trik: { nazwa: 'Ollie albo flip', jak: 'ollie', id: ['ollie', 'nollie', 'spin360', 'fs180', 'bs180', ...FLIP] }, ollie: { nazwa: 'Ollie w kadrze', jak: 'ollie', id: ['ollie', 'nollie', 'spin360', 'fs180', 'bs180', ...FLIP] },
+  manual: { nazwa: 'Manual', jak: 'manual', id: ['manual', 'nosemanual'] }, obrot: { nazwa: 'Obrót o 180', jak: 'fs180', id: ['fs180', 'bs180', 'spin360', 'spin540'] }, skokK: { nazwa: 'Wyskok przed kartonami', jak: 'ollie', na: 'pop' }, flipK: { nazwa: 'Flip przed kartonami', jak: 'kick', na: 'flip' }, kartony: { nazwa: 'Prosto w kartony', na: 'kartony' },
 };
 export const zadania = (id, ust) => ({ skok: [ust.skok === 'flip' ? 'flip' : 'ollie'], sekwencja: { latwa: ['slizg', 'trik'], srednia: ['flip', 'manual'], trudna: ['slizg', 'flip', 'obrot'] }[ust.sekwencja ?? 'latwa'], kartony: [ust.kartony === 'zFlipem' ? 'flipK' : 'skokK', 'kartony'] })[id].map((k) => ({ k, ...KROKI[k] }));
 export const przyKartonach = (u, v, m = 1.5) => abs(u - KARTONY.u) < KARTONY.a + m && abs(v - KARTONY.v) < KARTONY.b + m;
