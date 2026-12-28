@@ -75,7 +75,7 @@ export class Auto extends Scena {
     const p = this.podpowiedz; if (!p || this.scena) return false; if (p !== K.IMIE.R) return this.wejdz(); const [x, z] = zAuta(...ROZMOWA), [a, b] = zAuta(ROZMOWA[0] + 0.7, ROZMOWA[1] + 0.5); this.wSklepie = false; this.podpowiedz = null; return this.zacznij(this.uRyska(), { z: this.wId.R, stoi: [x, z], deska: { x: a, z: b, dir: AUTO.a } });
   }
   wejdz() {
-    if (!this.S) { this.g.skate.ui.toast('Zbyszek szuka klucza do drzwi. Spróbuj za chwilę.'); this.wczytajSklep(); return false; } const [a, b] = zeSklepu(1.9, 0.9); this.wSklepie = true; this.stoiL = LADA_O.p; const ok = this.zacznij(this.wSrodku(), { z: this.osoby.S, stoi: [0, 0], deska: { x: a, z: b, dir: 0.3 }, kadr: 'T' }); if (!ok) { this.wSklepie = false; return false; }
+    if (!this.S) { this.g.skate.ui.toast('Zbyszek szuka klucza do drzwi. Spróbuj za chwilę.'); this.wczytajSklep(); return false; } const [a, b] = zeSklepu(2.5, 1.5); this.wSklepie = true; this.stoiL = LADA_O.p; const ok = this.zacznij(this.wSrodku(), { z: this.osoby.S, stoi: [0, 0], deska: { x: a, z: b, dir: 0.3 }, kadr: 'T' }); if (!ok) { this.wSklepie = false; return false; }
     this.od = null; this.ekran.ciemno(1); this.S.scene.add(this.g.body.root); if (this.etap === 'szuka') this.g.controls.lock(); return true;
   }
   // W sklepie Oskar stoi w osobnej scenie, a gracz (mover) zostaje na ulicy przed drzwiami.
@@ -88,9 +88,12 @@ export class Auto extends Scena {
   }
   zOczuOskara() {
     if (this.reperuje) { const [x, z] = zAuta(1.42, -0.87), [a, b] = zAuta(1.45, -0.02), k = 0.004 * sin((this.kadrT ?? 0) * 1.1); return { p: [x, 1.66 + k, z], c: [a, 0.66, b], fov: 42, near: 0.12 }; }
-    if (!this.idzie) return null; const S = this.S, p = S.swiat(S.x, 1.66, S.z), h = cos(S.pitch); return { p, c: [p[0] - sin(S.yaw) * h, p[1] + sin(S.pitch), p[2] - cos(S.yaw) * h], fov: 64, near: 0.05 };
+    if (!this.idzie) return this.zOczuRozmowy(); const S = this.S, p = S.swiat(S.x, 1.66, S.z), h = cos(S.pitch); return { p, c: [p[0] - sin(S.yaw) * h, p[1] + sin(S.pitch), p[2] - cos(S.yaw) * h], fov: 64, near: 0.05 };
   }
-  plan(k, t) { const q = super.plan(k === 'oba' && this.wSklepie ? 'T' : k, t); if (this.wSklepie) q.p[2] = Math.max(q.p[2], this.S.swiat(0, 0, -4.05)[2]); return q; }
+// Rozmowa zawsze z oczu Oskara (życzenie Tadeusza): wzrok trzyma się twarzy rozmówcy, z lekkim oddechem.
+  zOczuRozmowy() {
+    this.widokCiala(true); const o = this.ja.oczy(), t = this.z.oczy(), T = this.kadrT ?? 0, d = hypot(t[0] - o[0], t[2] - o[2]) || 1, k = 0.05 / d; return { p: [o[0] + (t[0] - o[0]) * k, o[1] + 0.02 + 0.004 * sin(T * 1.7), o[2] + (t[2] - o[2]) * k], c: [t[0] + 0.012 * sin(T * 0.6), t[1] - 0.14 + 0.008 * sin(T * 0.9), t[2] + 0.012 * cos(T * 0.5)], fov: this.wSklepie ? 50 : 56, near: 0.12 };
+  }
   kamera(dt) { super.kamera(dt); if (this.idzie) { this.S.oko(this.g.camera); this.S.trzyma(this.g.camera, dt, this.oglada, this.skad); } }
   ruch(dt) { if (this.wSklepie) { const Z = this.osoby.S; if (this.idzie) Z.wzrok = this.S.z > -4.3 ? this.S.swiat(this.S.x, 1.6, this.S.z) : null; Z.krok(dt); Z.naScene(this.zGrupa); } else this.wId.krok(dt, 3); }
   swiatlo() { return this.wSklepie ? 1 : super.swiatlo() * (this.reperuje ? 1.15 : 1); }
