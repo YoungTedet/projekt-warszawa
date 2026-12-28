@@ -1,11 +1,12 @@
 # Modele na spoty i w okolice Zamku
 
-Dwa niezależne zestawy uproszczonych modeli ze Sketchfaba, wszystkie na licencji CC BY 4.0 (odczytana z opisu wpisanego w każdy plik GLB). Surowe pliki leżą poza repozytorium.
+Trzy niezależne zestawy uproszczonych modeli ze Sketchfaba, wszystkie na licencji CC BY 4.0 (odczytana z opisu wpisanego w każdy plik GLB). Surowe pliki leżą poza repozytorium.
 W grze jeszcze nie stoją: to same dane, bez miejsc, kolizji i fizyki.
 
 | Zestaw | Siatki | Tekstura |
 |---|---|---|
 | 25 modeli na spoty | `public/modele/spoty.dat` (2,1 MB) | `public/modele/spoty.ktx2` (1,5 MB, 2048 × 4096) |
+| modele do nowych spotów (grudzień 2026) | `public/modele/spoty40.dat` | `public/modele/spoty40.ktx2` (2048 × 4096) |
 | 7 modeli w okolice Zamku | `public/modele/zamek.dat` (1,1 MB) | `public/modele/zamek.ktx2` (0,5 MB, 2048 × 1536) |
 
 ## Format
@@ -73,6 +74,34 @@ Zmierzone na najbliższym poziomie, z dokładnością ok. 1–2 cm.
 | `bariera` (stalowa bariera drogowa) | [GuardRail and Terminal](https://sketchfab.com/3d-models/guardrail-and-terminal-693dee3dc6a1495f90ab0ba1f8237cb4) | xplanepilot | 2936 → 2936, 1300, 849 | 4,34 × 0,40 × 1,09 |  |
 | `beben` (bęben po kablu) | [Cable Spool](https://sketchfab.com/3d-models/cable-spool-22ddb8e02f944fb7b5662f14fdc50e5e) | wolfgar74 | 1664 → 1664, 800, 300 | 0,89 × 0,89 × 0,89 |  |
 
+## Modele do nowych spotów (`spoty40`)
+
+Klucze są w `NOWE_MODELE` (`src/world/spoty-modele.js`); klucz może należeć tylko do jednego zestawu, więc wózek sklepowy to `wozek_sklepowy`, a `wozek` zostaje wózkiem bagażowym. W spocie używa się ich tak samo: `model('beczka', u, v, obrót, { k: skala })`.
+Osie jak wyżej: x wzdłuż, y w górę, z w bok; w spocie z modelu odpowiada kierunkowi v.
+
+| Klucz | Ustawienie i krawędzie (metry, układ modelu) | Bryły do `BRYLY` w `spoty.js` |
+|---|---|---|
+| `beczka` | stojący keg, średnica 0,40; górna obręcz na y 0,37, wieko w środku na 0,28–0,31. Przewrócony (`lezy`) ma y 0,40 | `[[-0.18, 0.18, -0.18, 0.18, 0.36]]` |
+| `wozek_sklepowy` | przód od strony +x, uchwyt od −x; obręcz kosza na y 0,77 przy x −0,15 i 0,74 przy x 0,45, wzdłuż x przy z ±0,23 (tył) do ±0,19 (przód); uchwyt na 0,88 przy x −0,35; dno kosza ok. 0,42 | `[[-0.45, 0.45, -0.27, 0.27, 0.75]]` |
+| `budka` | otwarty przód od strony +z; dach na y 2,00; betonowa stopa na 0,12 (x ±0,20, z od −0,29 do 0,12); dół obudowy na 0,66 | `[[-0.33, 0.33, -0.29, 0.29, 2]]` |
+| `kon` | grzbiet na y 1,06, wzdłuż x od −0,82 do 0,82 (z zaokrąglonymi końcami ±0,90), przy z = 0, szerokość 0,35; dwa uchwyty przy x ±0,22 wystają do 1,16, więc wolny odcinek to −0,20…0,20 albo oba końce; spód na 0,76, nogi do x ±0,95 i z ±0,45. Przy `k: 0.6` grzbiet jest na 0,64 | `[[-0.9, 0.9, -0.18, 0.18, 1.06]]` |
+| `opony` | cztery opony, średnica 0,62; góra na y 0,72, felga w środku ok. 0,69; jedna opona ma 0,18 wysokości | `[[-0.28, 0.28, -0.28, 0.28, 0.72]]` |
+| `tlumik` | leży; puszka: grzbiet na y 0,37, wzdłuż x od −0,60 do 0,23, średnica 0,37; końcówka: grzbiet na 0,27, x od 0,23 do 0,60, średnica 0,17, oś na 0,18 | `[[-0.6, 0.23, -0.18, 0.18, 0.37], [0.23, 0.6, -0.09, 0.09, 0.27]]` |
+| `sztanga` | gryf na y 0,24, wzdłuż x od −0,66 do 0,66, średnica 0,03; talerze o średnicy 0,45 przy x ±0,68…0,80, czopy do ±1,10 na y 0,25 | `[[-0.8, -0.66, -0.2, 0.2, 0.45], [0.66, 0.8, -0.2, 0.2, 0.45]]` |
+
+| Klucz | Model | Autor | Trójkąty: oryginał → trzy poziomy | Wymiary x × z × y (m) | Zmiany |
+|---|---|---|---|---|---|
+| `beczka` (keg 30 l) | [Low Poly 30L Steel Barrel](https://sketchfab.com/3d-models/low-poly-30l-steel-barrel-051d93b09c7e4de48e6c57f607a9bbde) | dcsdigital.design | 21636 → 2999, 1200, 559 | 0,40 × 0,40 × 0,37 | oryginał bez tekstur: stal, brud i pas z nazwą własne |
+| `wozek_sklepowy` (wózek sklepowy) | [Shopping Cart](https://sketchfab.com/3d-models/shopping-cart-b96f896453b240ae804d0399f1faf027) | AdrianXY | 2220 → 2220, 760, 460 | 0,91 × 0,56 × 0,88 | oryginał bez tekstur: metal i napis na uchwycie własne; z daleka druty są wstążkami |
+| `budka` (budka telefoniczna) | [Public Phone Booth](https://sketchfab.com/3d-models/public-phone-booth-d86b8632da384514965b9d920815334e) | tribhuvantechnoart | 4753 → 3599, 1199, 339 | 0,66 × 0,58 × 2,00 | nazwa sieci, okładka gazety i naklejki zastąpione naszymi |
+| `kon` (koń gimnastyczny) | [Antique Gymnastics Pommel Horse](https://sketchfab.com/3d-models/antique-gymnastics-pommel-horse-c344357892b748f8aff899203273265c) | Last_Samurai | 153488 → 4200, 1300, 460 | 1,90 × 0,90 × 1,16 |  |
+| `opony` (stos czterech opon) | [Old, dirty, stacked tires, PBR textures [free]](https://sketchfab.com/3d-models/old-dirty-stacked-tires-pbr-textures-free-f9d64bd1fdde49fe8571f83f59114663) | ZiemniaQ | 2478 → 2478, 800, 300 | 0,62 × 0,62 × 0,72 |  |
+| `tlumik` (tłumik ciężarówki) | [Exhuast muffler](https://sketchfab.com/3d-models/exhuast-muffler-3163e0c9ef224901a33568113f62582d) | Silver10211 | 16896 → 1600, 500, 140 | 1,20 × 0,37 × 0,37 | rdza, przegrzana końcówka i naklejka własne |
+| `sztanga` (sztanga z talerzami) | [Olympic barbell & plates](https://sketchfab.com/3d-models/olympic-barbell-plates-273b34b0213344b3a6faf52688ab4970) | Zbrojmistrz | 13488 → 3800, 1400, 620 | 2,20 × 0,45 × 0,45 | nazwa producenta zmieniona, bez talerzy leżących obok |
+
+Zmyślone nazwy na modelach: Browar pod Pałacem (keg), Bożenka (wózek, parodia z `docs/grafiki.md`), Teleplotka Polska (budka), Siłacz (sztanga), Furkot (tłumik). Krój napisów: DejaVu.
+`beczka` w dalekim poziomie ma drobne szpary w blasze, niewidoczne z 80 m.
+
 ## Modele w okolice Zamku
 
 | Klucz | Model | Autor | Trójkąty: oryginał → trzy poziomy | Wymiary x × z × y (m) | Zmiany |
@@ -93,4 +122,7 @@ Wszystkie modele zostały uproszczone, a ich tekstury przeniesione do wspólnego
 
 1. `blender -b --factory-startup -P scripts/modele/spoty.py -- <folder z GLB> <folder roboczy> <klucze…>`
 2. `python3 scripts/modele/spoty-atlas.py <folder roboczy> <spoty|zamek> public`
-3. `node scripts/modele/spoty-ktx2.mjs <atlas.rgba> <szerokość> <wysokość> <spoty|zamek> <ktx2-encoder>`
+3. `node scripts/modele/spoty-ktx2.mjs <atlas.rgba> <szerokość> <wysokość> <spoty|zamek|spoty40> <ktx2-encoder>`
+
+Zestaw `spoty40` zamiast kroku 1 ma dwa: `python3 -I scripts/modele/spoty40-napisy.py <folder z GLB> <folder roboczy> public` (tekstury bez marek) i `blender -b --factory-startup -P scripts/modele/spoty40.py -- <folder z GLB> <folder roboczy> <klucze…>`. Farby i brud: `scripts/modele/spoty40_farby.py`. Dalej kroki 2 i 3 z nazwą `spoty40`; model bez pliku `.npz` w folderze roboczym nie wchodzi do paczki. Wymiary i wysokości: `node scripts/modele/spoty-pomiar.mjs spoty40`.
+W atlasie są trzy wolne pola 512 × 512 na fotel, zjeżdżalnię i kajak (spis w `spoty-atlas.py`).

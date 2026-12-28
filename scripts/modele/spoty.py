@@ -138,4 +138,5 @@ def run(name):
         P = co(q)[V]; R = K.reshape(-1, 3)[L]; d[f'p{i}'] = np.c_[P[:, 0], P[:, 2], -P[:, 1]]; d[f'n{i}'] = np.c_[R[:, 0], R[:, 2], -R[:, 1]]; u = U.reshape(-1, 2)[L]; d[f'u{i}'] = np.c_[u[:, 0], 1 - u[:, 1]]
     np.savez(f'{OUT}/{name}.npz', **d); print('##', name, before, '→', [len(d[f'p{i}']) // 3 for i in range(3)], 'wym. dł/szer/wys', size.round(3), flush=True)
 
-for n in KTO or M: run(n)
+if __name__ == '__main__':
+    for n in KTO or M: run(n)
