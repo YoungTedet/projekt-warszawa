@@ -84,7 +84,7 @@ export class Sklep {
   // Co gracz ma przed sobą: { co: 'pudlo', i } | { co: 'lada' } | { co: 'wyjscie' } | null.
   cel() {
     const d = [-sin(this.yaw) * cos(this.pitch), sin(this.pitch), -cos(this.yaw) * cos(this.pitch)]; let best = null, wynik = 0.9; this.lista.forEach((q, i) => { const v = [q.x - this.x, q.y + q.h / 2 - 1.66, q.z - this.z], L = hypot(...v); if (L > 2.0) return; const c = (v[0] * d[0] + v[1] * d[1] + v[2] * d[2]) / L; if ((q.x - this.x) * sin(q.a) + (q.z - this.z) * cos(q.a) > 0) return; /* pudło widać od przodu */ const k = c - L * 0.02; if (k > wynik) { wynik = k; best = { co: 'pudlo', i }; } }); if (best) return best;
-    if (this.z > LADA.z1 && this.z < LADA.z1 + 1.1 && this.x < LADA.x1 + 0.35 && d[2] < -0.2) return { co: 'lada' }; if (this.z > -1.05 && abs(this.x - 0.9) < 0.75 && d[2] > 0.25) return { co: 'wyjscie' }; return null;
+    if (this.z > LADA.z1 && this.z < LADA.z1 + 1.1 && this.x < LADA.x1 + 0.35 && (d[0] * (-1.1 - this.x) + d[2] * (-3.05 - this.z)) / hypot(-1.1 - this.x, -3.05 - this.z) > 0.7) return { co: 'lada' }; /* patrzy na Zbyszka */ if (this.z > -1.05 && abs(this.x - 0.9) < 0.75 && d[2] > 0.25) return { co: 'wyjscie' }; return null;
   }
   wskaz(i) { const z = this.znak; z.visible = i !== null; if (i === null) return; const q = this.lista[i]; z.position.set(q.x, q.y + q.h / 2, q.z); z.rotation.y = q.a; z.scale.set(q.w + 0.02, q.h + 0.02, q.d + 0.02); }
   // ---------- część w dłoni ----------
@@ -99,7 +99,7 @@ export class Sklep {
   // Postać za ladą i jej usta są z miasta, więc na czas rysowania wspólne światło (light.js) udaje świetlówki.
   rysuj(post, sky, pora) {
     this.okna.color.set({ day: '#d5e6f2', golden: '#f3c78e', night: '#1b2336' }[pora] ?? '#d5e6f2'); const U = [['kwSunDir', [0, 1, 0, 0]], ['kwSkyLight', [1.25, 1.17, 1.02, 0.4]], ['kwGround', [0.42, 0.37, 0.3, 0.3]], ['kwHaze', [0.2, 0.2, 0.2, 1e6]], ['kwGlow', [0, 0, 0, 0]]], byly = U.map(([k]) => light[k].value.clone()); U.forEach(([k, v]) => light[k].value.set(...v));
-    const s = post.scene, e = this.r.toneMappingExposure, sm = this.r.shadowMap, bylo = sm.needsUpdate, promienie = post.shafts; post.scene = this.scene; post.shafts = false; this.r.toneMappingExposure = 1; sm.needsUpdate = false; try { post.render(); } finally { post.scene = s; post.shafts = promienie; this.r.toneMappingExposure = e; sm.needsUpdate = bylo; U.forEach(([k], i) => light[k].value.copy(byly[i])); }
+    const s = post.scene, e = this.r.toneMappingExposure, sm = this.r.shadowMap, bylo = sm.needsUpdate, promienie = post.shafts; post.scene = this.scene; post.shafts = false; this.r.toneMappingExposure = this.jasno ?? 1.45; sm.needsUpdate = false; try { post.render(); } finally { post.scene = s; post.shafts = promienie; this.r.toneMappingExposure = e; sm.needsUpdate = bylo; U.forEach(([k], i) => light[k].value.copy(byly[i])); }
   }
 }
 export { mat };

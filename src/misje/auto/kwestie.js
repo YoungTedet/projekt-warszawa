@@ -37,7 +37,7 @@ export const CZEKA = [R('35', 'I co, masz? Nie? To czemu stoisz? Zbyszek, Świę
 // ---------- sklep ----------
 export const WCHODZI = [S('40', 'Zamknięte. A nie, czekaj, otwarte. Co podać?')];
 export const LADA = [
-  { o: 'Jestem od Ryśka.', l: [O('41', 'Dzień dobry, jestem od Ryśka. Potrzebuje króćca.'), S('42', 'Od Ryśka! Co, znowu Łata? Dobra, dla Ryśka wszystko.')] },
+  { o: 'Jestem od Ryśka.', l: [O('41', 'Dzień dobry, jestem od Ryśka. Potrzebuję króćca.'), S('42', 'Od Ryśka! Co, znowu Łata? Dobra, dla Ryśka wszystko.')] },
   { o: 'Szukam króćca.', l: [O('43', 'Dzień dobry, szukam króćca do chłodzenia.'), S('44', 'Króćca. Z ulicy ludzie po króciec nie przychodzą. Kto cię przysłał?'), O('45', 'Rysiek. Stoi pod Pałacem i trzyma wąż.'), S('46', 'A, Rysiek! To trzeba było od razu.')] },
   { o: 'Ale tu bajzel.', l: [O('47', 'O kurczę, ale tu jest bajzel.'), S('48', 'To jest system. Tylko ja go nie znam. Kto cię przysłał?'), O('49', 'Rysiek. Szukam króćca do jego Łaty.'), S('50', 'No to wszystko jasne.')] },
 ];
