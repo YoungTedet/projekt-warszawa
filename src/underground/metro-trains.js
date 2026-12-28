@@ -56,7 +56,14 @@ export function person(k, x, z, dir, seated, r) {
       k.loft([[g, FLOOR + 0.05, Z(-0.01), 0.042, 0.048], [g, FLOOR + 0.45, Z(0.01), 0.056, 0.062], [g, hip, Z(0), 0.085, 0.09]], 5, leg); k.loft([[g, FLOOR + 0.045, Z(-0.06), 0.042, 0.04], [g + o * 0.01, FLOOR + 0.035, Z(0.17), 0.036, 0.025]], 5, 0x1c1b1b, true); } }
 }
 
-function build(type, cab, seed) {
+// Wyświetlacz na czole: litery 5 × 7 z pomarańczowych diod. Świecenie 1,61 = napis dla jazdy w stronę rosnącego s, 1,62 = w przeciwną; pokazuje je shader według aRun.z.
+const LITERY = { A: '01110 10001 10001 11111 10001 10001 10001', B: '11110 10001 11110 10001 10001 10001 11110', C: '01110 10001 10000 10000 10000 10001 01110', D: '11110 10001 10001 10001 10001 10001 11110', E: '11111 10000 11110 10000 10000 10000 11111', I: '111 010 010 010 010 010 111', K: '10001 10010 10100 11000 10100 10010 10001', Ł: '01000 01000 01010 01100 11000 01000 01111', M: '10001 11011 10101 10101 10001 10001 10001', N: '10001 11001 10101 10011 10001 10001 10001', O: '01110 10001 10001 10001 10001 10001 01110', Ó: '00010 00100 01110 10001 10001 10001 01110', R: '11110 10001 10001 11110 10100 10010 10001', T: '11111 00100 00100 00100 00100 00100 00100', W: '10001 10001 10001 10101 10101 11011 10001', Y: '10001 10001 01010 00100 00100 00100 00100' };
+function diody(napis, put) { // put(z od lewej, y od dołu, długość): rzędy zapalonych diod scalone w odcinki
+  const D = 0.0205, l = [...napis].map((q) => (LITERY[q] ?? '00').split(' ')), W = l.reduce((a, g) => a + g[0].length + 1, -1); let x = -W / 2;
+  for (const g of l) { g.forEach((r, i) => { for (const m of r.matchAll(/1+/g)) put((x + m.index) * D, (6 - i) * D, m[0].length * D); }); x += g[0].length + 1; }
+}
+
+function build(type, cab, seed, kierunki) {
   const q = LOOK[type], k = new Car(), g = new Car(true), r = seeded(seed), old = type === 'seria81', x1 = cab ? X - 1.0 : X, gap = [];
   // odcinki ściany między drzwiami
   let a = -X; for (const d of DOORS) { gap.push([a, d - DW]); a = d + DW; } gap.push([a, x1]);
@@ -101,15 +108,16 @@ function build(type, cab, seed) {
     }
     const at = (y) => { let i = 1; while (i < rows.length - 1 && rows[i][0] < y) i++; const t = (y - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0]); return base + rows[i - 1][1] + (rows[i][1] - rows[i - 1][1]) * t + 0.012; };
     const face = (z0, z1, y0, y1, c, e, o = 0) => k.quad([[at(y0) + o, y0, z0], [at(y0) + o, y0, z1], [at(y1) + o, y1, z1], [at(y1) + o, y1, z0]], [0.96, 0.2, 0], c, e), lamp = [-1, 0, 0];
+    const kolo = (z, y, r, c, e, o = 0) => { const p = Array.from({ length: 12 }, (_, i) => { const b = (i + 0.5) * Math.PI / 6, yy = y + r * Math.sin(b); return [at(yy) + o, yy, z + r * Math.cos(b)]; }); for (let i = 0; i < 5; i++) k.quad([p[i], p[i + 1], p[10 - i], p[11 - i]], [0.96, 0.2, 0], c, e); };
     if (old) { for (const [a, b] of [[-0.88, -0.36], [-0.3, 0.3], [0.36, 0.88]]) face(a, b, 2.12, 2.98, 0x14181b); face(-0.3, 0.3, 1.0, 2.05, 0x941a1d); } else if (q.centre) { for (const [a, b] of [[-1.0, -0.4], [0.4, 1.0]]) face(a, b, 1.95, 3.0, 0x14181b); face(-0.36, 0.36, 1.05, 3.02, q.centre); face(-0.24, 0.24, 2.1, 2.9, 0x14181b, undefined, 0.02); face(-1.0, 1.0, 1.46, 1.64, 0xe0b32a); } else face(-0.86, 0.86, 2.05, 3.0, 0x171c21);
-    face(-0.5, 0.5, 3.08, 3.26, 0x0c0c0e); face(-0.34, 0.34, 3.12, 3.22, 0xf0a53a, [1.6, 0, 0], 0.03);
-    if (q.lamp === 'okragle') for (const f of [-1, 1]) for (const d of [0.62, 0.84]) face(Math.min(f * d - 0.08, f * d + 0.08), Math.max(f * d - 0.08, f * d + 0.08), 1.32, 1.48, 0xffffff, lamp); else if (q.lamp === 'slupki') for (const f of [-1, 1]) face(Math.min(f * 0.8, f * 0.88), Math.max(f * 0.8, f * 0.88), 1.2, 1.95, 0xffffff, lamp); else for (const f of [-1, 1]) face(Math.min(f * 0.5, f * 0.9), Math.max(f * 0.5, f * 0.9), 1.5, 1.6, 0xffffff, lamp);
+    face(-0.5, 0.5, 3.08, 3.26, 0x0c0c0e); kierunki.forEach((n, i) => diody(n, (u, v, w) => face(-u - w + 0.003, -u - 0.003, 3.0985 + v + 0.0015, 3.0985 + v + 0.019, 0xf0953a, [1.61 + i / 100, 0, 0], 0.02)));
+    if (q.lamp === 'okragle') for (const f of [-1, 1]) for (const d of [0.62, 0.84]) { kolo(f * d, 1.4, 0.098, 0x2a2b2e, undefined, 0.004); kolo(f * d, 1.4, 0.074, 0xffffff, lamp, 0.012); } else if (q.lamp === 'slupki') for (const f of [-1, 1]) face(Math.min(f * 0.8, f * 0.88), Math.max(f * 0.8, f * 0.88), 1.2, 1.95, 0xffffff, lamp); else for (const f of [-1, 1]) face(Math.min(f * 0.5, f * 0.9), Math.max(f * 0.5, f * 0.9), 1.5, 1.6, 0xffffff, lamp);
     face(-0.14, 0.14, 1.18, 1.46, old ? 0xd9d6cc : q.low); k.box(base - 0.1, base + 0.22, 0.6, 0.8, -0.18, 0.18, 0x1a1a1c); k.end(x1 - 0.05, -1.24, 1.24, FLOOR, 3.3, -1, 0xbab6aa);
   }
   return [k.geometry(), g.geometry()];
 }
 
-const VERT = 'attribute vec3 aCar; attribute vec3 aRun; varying float vCar; varying float vEnd;', MOVE = 'vCar = aCar.x; vEnd = aRun.z; { float o = aCar.z > 0. ? aRun.y : aRun.x; transformed.x += aCar.y * o * .62; transformed.z += aCar.z * min(o * 8., 1.) * .05; }';
+const VERT = 'attribute vec3 aCar; attribute vec3 aRun; varying float vCar; varying float vEnd;', MOVE = 'vCar = aCar.x; vEnd = aRun.z; if (abs(aCar.x - 1.615) < .008 && (aRun.z < 0. || abs(aRun.z - (aCar.x < 1.615 ? 1. : 2.)) > .5)) transformed = vec3(0.); { float o = aCar.z > 0. ? aRun.y : aRun.x; transformed.x += aCar.y * o * .62; transformed.z += aCar.z * min(o * 8., 1.) * .05; }';
 // Pył z hamulców na dole pudła, zacieki spod okien i połysk lakieru; z daleka znika. Dwa odczyty tekstur na piksel: faktura i odbicie opraw.
 const PYL = `#include <color_fragment>
   { float px = length(fwidth(oP)), near = 1. - smoothstep(.02, .14, px); int id = int(oK + .5) & 31; if (id == 0) oSmooth *= 1.9;
@@ -125,9 +133,9 @@ export function material(glass) {
 // Wagony wszystkich typów: dla każdego typu dwie siatki instancji (środkowy, czołowy), osobno blacha i szyby.
 export class Trains {
   // rail = wysokość główki szyny; tracks[i].side: po której stronie toru jest peron (1 = rosnące t); bez niego po zewnętrznej, jak na stacji Centrum
-  constructor(group, { frame = CENTRUM_FRAME, rail = Y.rail } = {}) {
+  constructor(group, { frame = CENTRUM_FRAME, rail = Y.rail, kierunki = ['KABATY', 'MŁOCINY'] } = {}) {
     this.f = frame; this.rail = rail; this.sets = {}; const solid = material(false), glass = material(true), n = TRAIN.cars * 2; let seed = 11;
-    for (const type of Object.keys(LOOK)) this.sets[type] = [false, true].map((cab) => build(type, cab, (seed += 97)).map((geo, i) => {
+    for (const type of Object.keys(LOOK)) this.sets[type] = [false, true].map((cab) => build(type, cab, (seed += 97), kierunki).map((geo, i) => {
       const run = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); run.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aRun', run); const o = new THREE.InstancedMesh(geo, i ? glass : solid, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       o.frustumCulled = false; o.count = 0; o.visible = false; o.renderOrder = i ? 3 : 0; o.name = `metro ${type}`; o.matrixAutoUpdate = false; group.add(o); return o;
     }));
@@ -142,7 +150,7 @@ export class Trains {
         const [x, z] = this.f.P(s, q.t), [ax, az] = this.f.along(s), dx = ax * f, dz = az * f; this.m.set(dx, 0, -dz, x, 0, 1, 0, this.rail, dz, 0, dx, z, 0, 0, 0, 1);
         // lokalne +z wagonu: przy f = 1 to strona zachodnia (malejące t)
         const plus = f > 0 ? west : !west;
-        for (const o of pair) { o.setMatrixAt(j, this.m); o.geometry.attributes.aRun.setXYZ(j, plus ? 0 : q.door, plus ? q.door : 0, head ? 1 : -1); } used.set(pair, j + 1);
+        for (const o of pair) { o.setMatrixAt(j, this.m); o.geometry.attributes.aRun.setXYZ(j, plus ? 0 : q.door, plus ? q.door : 0, head ? (q.dir > 0 ? 1 : 2) : -1); } used.set(pair, j + 1);
       }
     }
     for (const [pair, j] of used) for (const o of pair) { o.visible = j > 0; if (!j) continue; o.count = j; o.instanceMatrix.needsUpdate = true; o.geometry.attributes.aRun.needsUpdate = true; }
