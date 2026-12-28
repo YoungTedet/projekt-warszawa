@@ -37,9 +37,9 @@ export const CZEKA = [R('35', 'I co, masz? Nie? To czemu stoisz? Zbyszek, Świę
 // ---------- sklep ----------
 export const WCHODZI = [S('40', 'Zamknięte. A nie, czekaj, otwarte. Co podać?')];
 export const LADA = [
-  { o: 'Jestem od Ryśka.', l: [O('41', 'Dzień dobry, jestem od Ryśka. Potrzebuję króćca.'), S('42', 'Od Ryśka! Co, znowu Łata? Dobra, dla Ryśka wszystko.')] },
+  { o: 'Jestem od Ryśka.', skutek: 'swoj', l: [O('41', 'Dzień dobry, jestem od Ryśka. Potrzebuję króćca.'), S('42', 'Od Ryśka! Co, znowu Łata? Dobra, dla Ryśka wszystko. Część już dzisiaj przejrzałem, to będziesz miał mniej szukania.')] },
   { o: 'Szukam króćca.', l: [O('43', 'Dzień dobry, szukam króćca do chłodzenia.'), S('44', 'Króćca. Z ulicy ludzie po króciec nie przychodzą. Kto cię przysłał?'), O('45', 'Rysiek. Stoi pod Pałacem i trzyma wąż.'), S('46', 'A, Rysiek! To trzeba było od razu.')] },
-  { o: 'Ale tu bajzel.', l: [O('47', 'O kurczę, ale tu jest bajzel.'), S('48', 'To jest system. Tylko ja go nie znam. Kto cię przysłał?'), O('49', 'Rysiek. Szukam króćca do jego Łaty.'), S('50', 'No to wszystko jasne.')] },
+  { o: 'Ale tu bajzel.', skutek: 'obrazony', l: [O('47', 'O kurczę, ale tu jest bajzel.'), S('48', 'To jest system. Tylko ja go nie znam. Kto cię przysłał?'), O('49', 'Rysiek. Szukam króćca do jego Łaty.'), S('50', 'No to powodzenia. W bajzlu szuka się dłużej.')] },
 ];
 export const BAJZEL = [S('51', 'Króciec na pewno jest. W magazynie. W którymś pudle.'), O('52', 'W którym?'), S('53', 'Gdybym wiedział, to by nie był bajzel. Szukaj sam, a jak znajdziesz, przynieś mi pokazać.', { nastroj: 'smiech' })];
 export const SZUKASZ = [S('54', 'I jak tam? Magazyn jest za tobą, drzwi po prawej. Króćce są w pudłach, tak jak wszystko inne.')];
@@ -60,9 +60,9 @@ export const PO = [S('67', 'Rysiek dzwonił, że pojechał. Ja mu nie wierzę, a
 // ---------- naprawa ----------
 export const MAM = [O('70', 'Mam. Od Zbyszka, na zeszyt.'), R('71', 'Złoty chłopak! Tylko jest jedna sprawa. Ja go nie założę, bo trzymam.'), O('72', 'Czyli…'), R('73', 'Czyli ty zakładasz, a ja mówię, co robić.', { nastroj: 'smiech' })];
 export const ZACZYNA = [
-  { o: 'Robił pan to kiedyś?', l: [O('74', 'A robił pan to już kiedyś?'), R('75', 'Oglądałem. Dwa razy. Raz do końca.')] },
-  { o: 'Niech pan mówi po kolei.', l: [O('76', 'Dobra, tylko po kolei i powoli.'), R('77', 'Powoli to ja mogę mówić, ale nie mogę trzymać.')] },
-  { o: 'Jak coś zepsuję, to nie ja.', l: [O('78', 'Jak coś zepsuję, to nie moja wina.'), R('79', 'Spokojnie. Gorzej niż ja tego nie zepsujesz.')] },
+  { o: 'Robił pan to kiedyś?', skutek: 'zwykle', l: [O('74', 'A robił pan to już kiedyś?'), R('75', 'Oglądałem. Dwa razy. Raz do końca.')] },
+  { o: 'Niech pan mówi po kolei.', skutek: 'powoli', l: [O('76', 'Dobra, tylko po kolei i powoli.'), R('77', 'Mogę mówić powoli. Na początek. Potem mi ręce zdrętwieją.')] },
+  { o: 'Jak coś zepsuję, to nie ja.', skutek: 'spokojnie', l: [O('78', 'Jak coś zepsuję, to nie moja wina.'), R('79', 'Spokojnie. Gorzej niż ja tego nie zepsujesz.')] },
 ];
 // Polecenia do kroków z zagadka.js: [mętnie, jaśniej po dopytaniu].
 export const POLEC = {

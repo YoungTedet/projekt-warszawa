@@ -13,6 +13,8 @@ export function nowa(r = Math.random) {
   const inne = [...tasuj(jedna, r), ...tasuj(dwie, r).slice(0, 8)], kiedy = NAJWCZESNIEJ + Math.floor(r() * (NAJPOZNIEJ - NAJWCZESNIEJ + 1)), przed = tasuj([...inne.slice(0, 7).map((c) => ({ typ: 'krociec', c })), ...tasuj([...RUPIECIE], r).slice(0, Math.max(0, kiedy - 7)).map((typ) => ({ typ }))], r).slice(0, kiedy);
   const reszta = tasuj([...inne.slice(7).map((c) => ({ typ: 'krociec', c })), ...Array.from({ length: PUDEL }, () => ({ typ: los(RUPIECIE, r) }))], r); return { cel, kiedy, pudla: [...przed, { typ: 'krociec', c: { ...cel }, dobry: true }, ...reszta].slice(0, PUDEL) };
 }
+// Przestawia właściwą część o `o` pudeł bliżej albo dalej (zależy od tego, jak Oskar zagada do Zbyszka).
+export function przesun(z, o) { const i = z.pudla.findIndex((q) => q.dobry), [q] = z.pudla.splice(i, 1); z.pudla.splice(Math.max(5, i + o), 0, q); return z; }
 // Kroki naprawy dla danej części. co: rzecz w silniku, jak: 'odkrec' (przytrzymaj), 'ruch' (jedno naciśnięcie), 'dokrec' (puść na zielonym), 'lej' (przytrzymaj); kilka rzeczy naraz = kolejność dowolna.
 export function kroki(c) {
   const sruby = Array.from({ length: c.sruby }, (_, i) => `sruba${i}`), k = (id, jak, co = [id]) => ({ id, jak, co });

@@ -8,7 +8,7 @@
 #hud .misja .ciemno { position: absolute; inset: 0; background: #000; opacity: 0; }
 #hud .misja .mowa { position: absolute; left: 50%; bottom: calc(9vh + 26px); transform: translateX(-50%); width: min(720px, calc(100vw - 48px)); text-align: center; font-size: clamp(18px, 2.3vh, 26px); text-shadow: 0 1px 3px #000c, 0 0 14px #0009; text-wrap: balance; }
 #hud .misja .mowa b { display: block; margin-bottom: 3px; font-size: .72em; font-weight: 650; letter-spacing: .01em; color: #ffd60a; } #hud .misja .mowa.O b { color: #6cc4ff; } #hud .misja .mowa.J b { color: #7ee08a; }
-#hud .misja.gra .mowa { bottom: 34px; width: min(560px, calc(100vw - 48px)); font-size: 19px; }
+#hud .misja.gra .mowa { left: auto; right: 24px; bottom: 61.5%; transform: none; box-sizing: border-box; width: min(360px, calc(100vw - 48px)); padding: 13px 18px 15px; border-radius: 20px; background: #1c1c1ecc; font-size: 17px; line-height: 1.35; text-align: left; text-shadow: none; } /* w trakcie partii rozmowa jest z boku, nad odpowiedziami, żeby nie zasłaniać planszy */
 #hud .misja .wybor { position: absolute; left: 50%; bottom: calc(9vh + 24px); transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 #hud .misja .wybor.odpowiedzi { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 8px; width: min(760px, calc(100vw - 48px)); }
 #hud .misja .wybor.odpowiedzi button { padding: 12px 22px; font-size: 16px; line-height: 1.3; border-radius: 22px; text-wrap: balance; } #hud .misja .wybor.odpowiedzi button.tu { transform: scale(1.02); }
@@ -18,11 +18,18 @@
 #hud .misja .stan { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 11px 20px; border-radius: 99px; background: #1c1c1ee0; box-shadow: 0 4px 18px #0005; font-size: 16px; font-weight: 600; white-space: nowrap; }
 #hud .misja .stan i { width: 10px; height: 10px; border-radius: 50%; background: #30d158; } #hud .misja .stan.on i { background: #ffd60a; animation: misja-puls 1s infinite alternate; } #hud .misja .stan.szach i { background: #ff453a; }
 #hud .misja.gra .stan { left: 24px; top: 22px; transform: none; }
+#hud .misja .nastroj { position: absolute; left: 24px; top: 74px; padding: 8px 16px; border-radius: 99px; background: #ffd60a; color: #111; font-size: 14px; font-weight: 650; box-shadow: 0 4px 18px #0005; animation: misja-wpada .35s cubic-bezier(.2, 1.4, .4, 1); } #hud .misja .nastroj.zly { background: #ff453a; color: #fff; }
+#hud .misja .odp { position: absolute; right: 24px; top: 39.5%; display: grid; gap: 8px; width: min(360px, calc(100vw - 48px)); }
+#hud .misja .odp button { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 11px 18px 11px 12px; border-radius: 20px; font-size: 15px; font-weight: 550; line-height: 1.3; text-align: left; background: #1c1c1ee0; animation: misja-wpada .3s cubic-bezier(.2, .9, .3, 1) backwards; } #hud .misja .odp button:hover { background: #fff; color: #111; } #hud .misja .odp button:nth-child(2) { animation-delay: .05s; } #hud .misja .odp button:nth-child(3) { animation-delay: .1s; }
+#hud .misja .odp kbd { min-width: 30px; margin: 0; padding: 0 8px; box-sizing: border-box; border-radius: 99px; background: #fff; color: #111; font: 700 13px/26px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; } #hud .misja .odp button:hover kbd { background: #111; color: #fff; }
+#hud .misja .odp > i { height: 3px; margin: 2px 14px 0; border-radius: 3px; background: #fffc; transform-origin: left; animation: misja-czas linear forwards; }
+@keyframes misja-czas { to { transform: scaleX(0); } }
+@keyframes misja-wpada { from { opacity: 0; transform: translateX(14px); } }
 @keyframes misja-puls { to { opacity: .3; } }
 #hud .misja .zbite { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); display: grid; gap: 14px; font-size: 14px; }
 #hud .misja .zbite div { padding: 11px 15px; min-width: 150px; border-radius: 16px; background: #1c1c1ecc; } #hud .misja .zbite b { display: block; font-weight: 600; margin-bottom: 4px; }
 #hud .misja .zbite span { font: 23px/1 "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif; letter-spacing: -1px; min-height: 23px; display: inline-block; } #hud .misja .zbite .c span { color: #fff; } #hud .misja .zbite em { font-style: normal; font-weight: 600; margin-left: 6px; color: #30d158; }
 #hud .misja .klawisze { position: absolute; right: 24px; bottom: 22px; display: grid; grid-template-columns: auto auto; gap: 6px 11px; padding: 14px 18px; border-radius: 18px; background: #1c1c1ecc; font-size: 14px; align-items: center; }
 #hud .misja .klawisze kbd { justify-self: end; min-width: 24px; margin: 0; padding: 0 7px; box-sizing: border-box; border-radius: 99px; background: #fff; color: #111; font: 700 12px/22px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
-@media (max-height: 560px), (max-width: 760px) { #hud .misja .zbite { display: none; } #hud .misja .klawisze { font-size: 12px; } }
+@media (max-height: 560px), (max-width: 760px) { #hud .misja .zbite { display: none; } #hud .misja .klawisze { font-size: 12px; } #hud .misja .odp { width: min(300px, calc(100vw - 48px)); } #hud .misja .odp button { padding: 8px 14px 8px 9px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { #hud .misja * { transition: none !important; animation: none !important; } }

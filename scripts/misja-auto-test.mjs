@@ -10,6 +10,8 @@ const CECHY = Object.keys(Z.CECHY), rozne = new Map(); let kiedy = [99, 0], sobo
 for (let s = 0; s < 3000; s++) { const z = Z.nowa(Z.ziarno(s)), i = z.pudla.findIndex((q) => q.dobry); kiedy = [Math.min(kiedy[0], i), Math.max(kiedy[1], i)]; if (z.pudla.length !== Z.PUDEL || z.pudla.filter((q) => q.typ === 'krociec' && !Z.roznice(q.c, z.cel).length).length !== 1) sobowtory++; bliskie = Math.min(bliskie, z.pudla.slice(0, i).filter((q) => q.typ === 'krociec').length); rozne.set(JSON.stringify(z.cel), z.cel); }
 ok('w pudłach leży dokładnie jeden właściwy króciec', sobowtory === 0); ok('trafia się po wielu sprawdzonych pudłach, ale zawsze', kiedy[0] >= Z.NAJWCZESNIEJ && kiedy[1] <= Z.NAJPOZNIEJ, `pudło ${kiedy[0] + 1}–${kiedy[1] + 1}`); ok('przed nim są podobne, ale złe króćce', bliskie >= 5, `co najmniej ${bliskie}`); ok('pudeł w magazynie jest tyle, ile rzeczy w losowaniu', pudla().length === Z.PUDEL, `${pudla().length}`);
 
+{ let zly = 0; for (let s = 0; s < 500; s++) for (const o of [-4, 3]) { const z = Z.nowa(Z.ziarno(s)), i = z.pudla.findIndex((q) => q.dobry); Z.przesun(z, o); if (z.pudla.length !== Z.PUDEL || z.pudla.findIndex((q) => q.dobry) !== i + o) zly++; } ok('rozmowa ze Zbyszkiem przybliża albo oddala część', !zly); }
+
 // ---------- naprawa dla każdej możliwej części ----------
 const napraw = (cel, dobrze = true) => {
   const S = new Silnik(cel, '#8c1f22'), ile = {}; let t = 0, trzyma = false, brak = null; const bez = new Set();
