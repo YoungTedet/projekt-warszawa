@@ -180,6 +180,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Materiały dodane po wczytaniu miasta przygotuj przez `world.warm(renderer, camera, post.main)`, inaczej pierwszy widok zatnie grę.
 - `traffic-test.mjs` ma opcje `--po-kolei` i `--kadr`; po zmianie w ruchu lub u pieszych uruchom też `--kadr`.
 - `LightMaps.lamps()` zbiera też oprawy landmarków: siatka z `lampMaterial`, która nie jest instancjami, świeci na otoczenie wierzchołkami o R > 2 (wysokość 2,2–13 m). Materiał rozpoznaje po tekście `bool head = vColor.r > 2.` w `furniture.js`; po jego zmianie popraw `glowing()` w `light.js`.
+- Barwa lamp nocą: `kwTon(h)` w `light.js` według wysokości oprawy (`s.w / s.x` z mapy `kwLamp`); te same barwy powtarzają `lampMaterial`, `glowMaterial` i `poolMaterial` w `furniture.js`, więc zmieniaj je razem.
 - Smugi latarni na nawierzchni to piąta liczba w `GLOSS` (`surface.js`); licz je z prawie płaskiej normalnej `Ns`, bo pełna faktura iskrzy w ruchu.
 - Kamień Pałacu: płytki dostają ściany rozpoznane po kolorze wierzchołka (`mur` w `decor/palac-kultury.js`), więc po zmianie `STONE`, `RIB` lub `TRIM` sprawdź próg.
 - Domy Centrum: `src/data/domy-centrum.js` to jeden spis najemców, lokali, plansz i szyldów. Reklama może tam wisieć tylko dla sklepu z tego samego budynku (`npm run test:domy`). Po zmianie lokali uruchom `npm run data:build`.

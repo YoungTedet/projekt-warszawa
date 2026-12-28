@@ -105,20 +105,20 @@ lampMaterial.onBeforeCompile = (sh) => {
   sh.uniforms.uLamps = worldUniforms.uLamps;
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;')
     .replace('#include <color_fragment>', '#include <color_fragment>\nbool head = vColor.r > 2., wnetrze = !head && vColor.b > 2.; if (head) diffuseColor.rgb = vec3(0.7); if (wnetrze) diffuseColor.b = vColor.b - 4.;')
-    .replace('#include <opaque_fragment>', 'if (head) outgoingLight += vec3(3.2, 2.1, 1.1) * uLamps; if (wnetrze) outgoingLight += diffuseColor.rgb * vec3(1., 0.88, 0.70) * (0.16 + 0.95 * uLamps);\n#include <opaque_fragment>');
+    .replace('#include <opaque_fragment>', 'if (head) outgoingLight += mix(vec3(3.3, 2.05, 0.9), vec3(2.55, 2.25, 1.9), smoothstep(5., 7.5, kwP.y)) * uLamps; /* barwa jak w kwTon (light.js) */ if (wnetrze) outgoingLight += diffuseColor.rgb * vec3(1., 0.88, 0.70) * (0.16 + 0.95 * uLamps);\n#include <opaque_fragment>');
 };
 // `wnetrze` (barwa z b + 4, kiosk.js): rzeczy za szybą, które oświetla lampa pod sufitem.
-// Plama światła na ziemi: dodawana do nawierzchni, widoczna tylko nocą.
+// Plama światła na ziemi: dodawana do nawierzchni, widoczna tylko nocą. Duże plamy (wysokie latarnie) są bielsze.
 const poolMaterial = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uLamps: worldUniforms.uLamps },
-  vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
-  fragmentShader: 'varying vec2 p; uniform float uLamps; void main(){ float d = length(p); gl_FragColor = vec4(vec3(1., 0.62, 0.30) * pow(max(0., 1. - d), 1.7) * 0.12 * uLamps, 1.); }',
+  vertexShader: 'varying vec2 p; varying float h; void main(){ p = position.xz; h = step(14., length(instanceMatrix[0].xyz)); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+  fragmentShader: 'varying vec2 p; varying float h; uniform float uLamps; void main(){ float d = length(p); gl_FragColor = vec4(mix(vec3(1., 0.62, 0.30), vec3(0.76, 0.68, 0.57), h) * pow(max(0., 1. - d), 1.7) * 0.12 * uLamps, 1.); }',
 });
 // Poświata wokół oprawy.
 export const glowMaterial = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uLamps: worldUniforms.uLamps },
-  vertexShader: 'void main(){ vec4 v = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * v; gl_PointSize = clamp(2600. / -v.z, 3., 260.); }',
-  fragmentShader: 'uniform float uLamps; void main(){ float d = length(gl_PointCoord - 0.5) * 2.; if (d > 1. || uLamps < 0.01) discard; gl_FragColor = vec4(vec3(1., 0.70, 0.38) * (pow(1. - d, 3.) * 0.75 + smoothstep(0.16, 0.05, d)) * uLamps, 1.); }',
+  vertexShader: 'varying float h; void main(){ h = smoothstep(5., 7.5, (modelMatrix * vec4(position, 1.)).y); vec4 v = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * v; gl_PointSize = clamp(2600. / -v.z, 3., 260.); }',
+  fragmentShader: 'varying float h; uniform float uLamps; void main(){ float d = length(gl_PointCoord - 0.5) * 2.; if (d > 1. || uLamps < 0.01) discard; gl_FragColor = vec4(mix(vec3(1., 0.67, 0.32), vec3(0.86, 0.78, 0.68), h) * (pow(1. - d, 3.) * 0.75 + smoothstep(0.16, 0.05, d)) * uLamps, 1.); }',
 });
 const POOL = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
 

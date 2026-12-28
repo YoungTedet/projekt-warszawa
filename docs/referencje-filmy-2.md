@@ -158,7 +158,7 @@ Filmy N (czerwiec 2025) i Z (grudzień 2026), w obu sucho: **odbić w kałużach
 | N 46:30–48:10 | przejście pod rondem | **Chłodnobiałe** światło, szara, lekko lśniąca posadzka z jasnymi zaciekami; na okładzinie ściany jedna, przerywana smuga odbicia listwy; nierdzewna, podwójna poręcz | poręcz ok. 0,9 i 0,7 m | 3 | przejścia są; smuga na ścianie: ? |
 | Z 18:00–21:50 | park Świętokrzyski, ogrody światła | Wielkie, świecące kwiaty, dmuchawce i motyle, zabarwiają alejkę na czerwono i zielono | 5–6 m | 3 | sezon zimowy, **nie dodawać** |
 
-Zasada z obu filmów: **duże ulice są chłodnobiałe, Chmielna i park ciepłe, a najjaśniejsze przy ziemi są witryny, nie latarnie.** Niebo jest prawie czarne; granat widać tylko na początku filmu Z, tuż po zachodzie.
+Zasada z obu filmów: **duże ulice są chłodnobiałe, Chmielna i park ciepłe, a najjaśniejsze przy ziemi są witryny, nie latarnie.** W grze barwa zależy od wysokości oprawy: `kwTon()` w `src/world/light.js`, powyżej ok. 7 m prawie biała, poniżej 5 m żółta. Niebo jest prawie czarne; granat widać tylko na początku filmu Z, tuż po zachodzie.
 
 ## 5. Kino letnie na placu Defilad (w grze „Odlot”)
 
