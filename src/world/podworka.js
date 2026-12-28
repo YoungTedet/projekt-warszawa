@@ -158,6 +158,7 @@ const PLIK = { // wspólne funkcje ułożenia: model z pliku ma środek w x i z
   worek: { nazwa: 'trashbag' }, karton: { nazwa: 'cardboard_box_01' }, skrzynka: { nazwa: 'plastic_crate_02' }, kubel: { nazwa: 'pojemnik-240l' },
   paleta: { nazwa: 'paleta-st', uloz: (g) => mergeGeometries([0, 1, 2].map((i) => g.clone().rotateY([0, 0.03, -0.04][i]).scale(1, 0.94, 0.667).translate([0, 0.015, -0.01][i], i * 0.17, 0))) },
 };
+export const KARTON = { klucz: 'podwórko karton', model: () => MODEL.karton({}), plik: PLIK.karton }; // te same kartony stoją na spotach (decor/spoty.js), więc wchodzą do jednej puli
 // Zapora z pobranego modelu (meble.dat); z daleka i na niskiej grafice prosta.
 const ZAPORA = readyWall('barrier', M(range(6).map((i) => B(i % 2 ? WHITE : RED, 0.2, 0.34, 0.03, -0.5 + i * 0.2, 0.85, 0)), [-0.5, 0.5].flatMap((x) => [B(STEEL, 0.04, 1.1, 0.04, x, 0.55, 0), B(STEEL, 0.05, 0.05, 0.5, x, 0.03, 0)])), null, 'lakier');
 const zone = (z) => (z < -52 ? 0 : z < 24 ? 1 : 2);
