@@ -8,7 +8,7 @@ export const PROFILES = {
     side: [1.5, 4.2], back: [1.3, 2.4],      // największa prędkość bokiem i tyłem: [chód, bieg]
     start: 6.5, push: [4.4, 2.0],            // przyspieszenie do tempa chodu i dalej: [na początku biegu, tuż przed pełnym]
     brake: 6, turnBack: 8.5, grip: 8,        // hamowanie, hamowanie przy zwrocie, największe przyspieszenie boczne
-    jump: 0.34, leap: 0.24, air: 1.6,        // wysokość skoku z miejsca, dodatek z pełnego biegu, sterowanie w powietrzu
+    jump: 0.62, leap: 0.14, air: 2.2,        // wysokość skoku z miejsca (starcza na ławkę i murek 0,55 m), dodatek z pełnego biegu (barierek od 0,9 m w górę się nie przeskoczy), sterowanie w powietrzu
   },
 };
 export const FLY = { speed: 25, fast: 90, accel: 5, minY: 0 };
@@ -79,7 +79,7 @@ export class Mover {
     const Vf = f >= 0 ? (run ? P.fast : P.speed) : P.back[run], cap = len ? 1 / Math.hypot(f / Vf, r / P.side[run]) : 0;
     const hill = this.grade > 0 ? 1 - 0.75 * this.grade : 1 + 0.25 * this.grade, want = Math.min(1, len) * cap * hill * (this.daze > 0 ? 0.3 : 1);
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw), tx = (-s * f + c * r) * want, tz = (-c * f - s * r) * want, v = this.speed;
-    if (!this.ground) { if (len) { const dx = tx - this.vx, dz = tz - this.vz, d = Math.hypot(dx, dz), k = d > 0 ? Math.min(1, (P.air * dt) / d) : 0; this.vx += dx * k; this.vz += dz * k; } return; }
+    if (!this.ground) { if (len) { const dx = tx - this.vx, dz = tz - this.vz, d = Math.hypot(dx, dz), k = d > 0 ? Math.min(1, ((v < P.speed ? P.start : P.air) * dt) / d) : 0; this.vx += dx * k; this.vz += dz * k; } return; } // skok z miejsca pod murkiem: ciało przechodzi nad krawędź, gdy tylko stopy są dość wysoko
     if (v < 0.25) { const dx = tx - this.vx, dz = tz - this.vz, d = Math.hypot(dx, dz), k = d > 0 ? Math.min(1, (P.start * dt) / d) : 0; this.vx += dx * k; this.vz += dz * k; return; }
     const ux = this.vx / v, uz = this.vz / v, along = tx * ux + tz * uz, px = tx - along * ux, pz = tz - along * uz, across = Math.hypot(px, pz);
     const t = clamp((v - P.speed) / (P.fast - P.speed), 0, 1), push = v < P.speed ? P.start : P.push[0] + (P.push[1] - P.push[0]) * t, ease = 1 - Math.exp(-14 * dt);

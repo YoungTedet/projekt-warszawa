@@ -24,7 +24,7 @@ export const TUNE = {
   catchOk: 68 * DEG, catchPerfect: 25 * DEG, catchLock: 0.16, // po chybionym łapaniu tyle s nie da się złapać ponownie
   buffer: 0.18, coyote: 0.13, slideMin: 2.4, slideDrag: 6.2, hardLanding: 8.2, maxDrop: 6, tuck: 1.35, bonk: 2.4, // bufor klawiszy, wybicie tuż za krawędzią, powerslide, prędkość spadania, od której lądowanie jest coraz trudniejsze, największa różnica poziomów do ustania (m), prędkość głowy względem stropu, od której uderzenie kończy się glebą (m/s, bonk), wzrost skulonego
   landOk: 50 * DEG, landClean: 22 * DEG,
-  manualPull: 3.4, manualGrow: 1.1, manualKick: 6.2, grabRelease: 0.12, // manual: ucieczka balansu, jej wzrost, siła W/S; grab puść najpóźniej tyle s przed ziemią
+  manualPull: 2.7, manualGrow: 0.55, manualKick: 5.4, grabRelease: 0.12, // manual: ucieczka balansu, jej wzrost, siła W/S; grab puść najpóźniej tyle s przed ziemią
   link: 0.42, revertTime: 0.34, revertMin: 1.4, // tyle s po czystym lądowaniu manual lub revert dopisuje się do linii; czas i najmniejsza prędkość revertu
   limp: 6.2, // od tej siły (prędkość + dodatki) gleba może być bezwładna, a 2,5 wyżej jest zawsze
   runOut: 5.2, // wolniejsza wpadka kończy się zbiegnięciem z deski, szybsza upadkiem
@@ -441,7 +441,7 @@ export class Skater {
   seek(dt) {
     if (!(this.popped || this.grindT > 0) || this.backAir || this.regrind > 0) return; const H = this.help, G = TUNE.gravity;
     if (!this.lock && this.lockN-- <= 0) {
-      this.lockN = 2; const wide = this.grindT > 0 ? TUNE.grindReach : 0, q = findLock(this, this.around(), H, { gravity: G, fresh: this.airT < 0.1, wide, skip: (e) => this.just(e), open: (e, k) => { const y = e.y + ((e.y2 ?? e.y) - e.y) * k; return this.world.floor(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, Math.max(this.y, y), 0.05) < y + 0.1; } }); // krawędź pod podłogą, po której jedzie deska, się nie liczy
+      this.lockN = 2; const wide = this.grindT > 0 ? TUNE.grindReach : 0, q = findLock(this, this.around(), H, { gravity: G, fresh: this.airT < 0.1, wide, skip: (e) => this.just(e) || (!!e.step && this.left?.e.step === e.step && !(wide || this.lateF || this.lateB)), /* po zeskoku następny stopień tych samych schodów łapie tylko z zamiarem */ open: (e, k) => { const y = e.y + ((e.y2 ?? e.y) - e.y) * k; return this.world.floor(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, Math.max(this.y, y), 0.05) < y + 0.1; } }); // krawędź pod podłogą, po której jedzie deska, się nie liczy
       this.near = q?.near ?? null; if (q?.lock) { const k = (this.lock = q.lock); this.vy = Math.max(this.vy, k.vy); k.tip = k.short > TUNE.tip && this.ground(k.land[0], k.land[1], k.e.y + 0.3, 0.05) < k.e.y - 0.08; } // tip: środek deski kończy lot obok przeszkody, a nie na jej wierzchu
     }
     const q = this.lock; if (!q) return; q.aim = q.tip && !this.lateF && !this.lateB && Math.abs(nearest(this.body, PI)) > 30 * DEG ? Math.sign(q.end) * Math.min(0.33, q.short) : q.e.wall && Math.abs(nearest(this.body, PI)) > 30 * DEG ? q.e.wall * GRINDS.noseslide.off : 0; const along = (this.fwd()[0] * q.ux + this.fwd()[1] * q.uz) * this.v, T = fallTime(this.y, this.vy - q.grade * along, this.lineY(q), G); if (T === null) return;
@@ -530,7 +530,7 @@ export class Skater {
   stepEnd(g) {
     const left = g.sgn > 0 ? g.L - g.t : g.t; if (left > this.v * 1.3 + 0.3) return false;
     if (g.wall !== g.e) { g.wall = g.e; g.mur = !this.link(g.sgn > 0) && !hopOff(this.world, { x: g.sgn > 0 ? g.e.bx : g.e.ax, z: g.sgn > 0 ? g.e.bz : g.e.az, y: g.e.y, dir: this.dir, v: this.v }, 1, { straight: true, radius: TUNE.radius }); g.hopN = 0; g.hop = null; }
-    if (!g.mur || g.hopN-- > 0) return false; g.hopN = 2; const h = this.offStep(g, 0.6), late = left < this.v * 0.55 + 0.25;
+    if (!g.mur || g.hopN-- > 0) return false; g.hopN = 2; const h = this.offStep(g, 0.6), late = (left < this.v * 0.55 + 0.25 && g.time > 0.35) || left < 0.3 + this.v * 0.08;
     if ((h && !late) || !(h || g.hop || left < 0.3 + this.v * 0.06)) { g.hop = h; return false; }
     this.vy = 0.6; g.hop = h ?? g.hop; if (!g.hop) this.v *= 0.35; this.leaveGrind(); return true;
   }

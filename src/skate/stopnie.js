@@ -1,47 +1,67 @@
-// Noski stopni jako krawędzie do ślizgu oraz zeskok z nich. Bez DOM i three.js.
-// Stopnie są dwojakie: osobne bryły (Pałac, trybuna placu, teatr, spoty) i biegi zapisane jako gładka pochylnia z liczbą stopni (podziemia, metro, Patelnia, hala dworca).
-// Krawędź: { ax, az, bx, bz, y, step: true }. Schodów na Starym Mieście (id „schody”, schody-zbocza.js) na razie tu nie ma.
+// Krawędzie stopni: każdy stopień schodów to osobna krawędź do ślizgu. Bez three.js.
+// Schody z brył (Pałac, trybuna, spoty) mają prawdziwe stopnie i krawędzie czytamy z ich obrysów. Biegi podziemi i schody hali Dworca są dla kolizji
+// pochylnią, więc krawędzie liczymy tak samo, jak rysują je render.js, metro-build.js i decor/{patelnia,dworzec-hala}.js: stopień i zaczyna się po i/n biegu i leży (i + 1)/n wyżej.
 import { onStairs } from './stand.js';
+import { HALL, STAIRS as HALL_STAIRS, DECK, toWorld as hallWorld } from '../landmarks/dworzec-hala.js';
 
-const SKIP = /^(auto|mebel|płot|taśma|ogrodzenie|podwórko|kebab|schody$|peron|zagroda|siedzisko|ława|ławka|altana)/, LOW = 0.08, TALL = 0.45, FREE = 0.12;
-const NOSEK = 0.17; // przybliżona wysokość stopnia w biegu bez podanej liczby
+export const STEP = { min: 0.07, max: 0.31, short: 0.9, deep: 0.45, rail: 0.35, angle: 0.7 };
+// min–max: wysokość stopnia; short: najkrótsza krawędź; deep: płytszy stopień ma za plecami następny, więc w poprzek mieści się tylko koniec deski;
+// rail: odstęp od poręczy, która przecina stopnie; angle: najostrzejszy najazd łapany przez lock.js (rad)
 
-// Odcinek prostej (punkt p, kierunek d) wewnątrz wypukłego lub prawie wypukłego pierścienia: [od, do] w metrach albo null.
-function across(ring, p, d) {
-  const t = []; for (let i = 0; i < ring.length; i++) {
-    const a = ring[i], b = ring[(i + 1) % ring.length], ex = b[0] - a[0], ez = b[1] - a[1], q = d[0] * ez - d[1] * ex; if (Math.abs(q) < 1e-9) continue;
-    const s = ((a[0] - p[0]) * d[1] - (a[1] - p[1]) * d[0]) / q; if (s >= -1e-6 && s <= 1 + 1e-6) t.push(((a[0] - p[0]) * ez - (a[1] - p[1]) * ex) / q);
-  }
-  const l = t.filter((q) => q <= 0), r = t.filter((q) => q >= 0); return l.length && r.length ? [Math.max(...l), Math.min(...r)] : null;
+const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const edge = (step, a, b, y, wall = 0) => ({ place: 'stopień', step, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, rail: false, ...(wall ? { wall } : {}) });
+
+// Bieg od lo (dół) do hi (góra), szeroki na [w0, w1] w poprzek. wall = −1: wyższy stopień leży po lewej, patrząc od a do b.
+function run(step, lo, hi, w0, w1, y0, y1, n) {
+  const L = len(lo, hi), ux = (hi[0] - lo[0]) / L, uz = (hi[1] - lo[1]) / L, at = (t, o) => [lo[0] + ux * t - uz * o, lo[1] + uz * t + ux * o];
+  return Array.from({ length: n }, (_, i) => edge(step, at((L * i) / n, w0), at((L * i) / n, w1), y0 + ((y1 - y0) * (i + 1)) / n, i < n - 1 && L / n < STEP.deep ? -1 : 0));
 }
-// Noski jednego biegu: od `lo` (dół, wysokość y0) do `hi` (góra, y1), n stopni. Tak samo rysują je render.js, metro-build.js i decor/patelnia.js.
-export function flight(ring, lo, hi, y0, y1, n, place) {
-  const L = Math.hypot(hi[0] - lo[0], hi[1] - lo[1]), u = [(hi[0] - lo[0]) / L, (hi[1] - lo[1]) / L], v = [-u[1], u[0]], out = [];
-  for (let i = 0; i < n; i++) {
-    const t = Math.max(0.02, (L * i) / n), p = [lo[0] + u[0] * t, lo[1] + u[1] * t], w = across(ring, p, v); if (!w || w[1] - w[0] < 1.2) continue;
-    out.push({ place, ax: p[0] + v[0] * (w[0] + FREE), az: p[1] + v[1] * (w[0] + FREE), bx: p[0] + v[0] * (w[1] - FREE), bz: p[1] + v[1] * (w[1] - FREE), y: y0 + ((y1 - y0) * (i + 1)) / n, rail: false, step: true });
+
+function runs(world, city) {
+  const out = [], B = city.bounds;
+  for (const p of world.under?.pieces ?? []) if (p.ramp?.n && !p.ramp.carry) {
+    const { lo, hi, y1, n } = p.ramp, L = len(lo, hi), o = p.ring.map(([x, z]) => (-(x - lo[0]) * (hi[1] - lo[1]) + (z - lo[1]) * (hi[0] - lo[0])) / L); out.push(...run(p.id, lo, hi, Math.min(...o), Math.max(...o), p.y, y1, n));
+  }
+  if (HALL.x > B.minX && HALL.x < B.maxX && HALL.z > B.minZ && HALL.z < B.maxZ) for (const t of HALL_STAIRS) {
+    const flight = (a, b, w, y0, y1, n) => { const lo = hallWorld(...a), hi = hallWorld(...b); out.push(...run('schody hali', lo, hi, -w / 2, w / 2, y0, y1, n)); }, u = (t.u0 + t.u1) / 2, v = ((t.vb + t.vc) / 2) * t.s;
+    flight([u, t.va * t.s], [u, t.vb * t.s], t.u1 - t.u0, 0, t.mid, 12); flight([t.u1, v], [t.u2, v], t.vc - t.vb, t.mid, DECK, 18);
   }
   return out;
 }
 
-export function stepEdges(world) {
-  const out = [];
+// Stopnie z brył. Górny podest nie ma znacznika `stairs`, ale jego krawędź nad pierwszym stopniem też się liczy.
+function solids(world) {
+  const out = [], close = (x, z) => world.near(x, z)?.solids.some((q) => q.stairs) || world.under?.at(x, z)?.length; // bez schodów obok nie ma czego liczyć
   for (const s of world.solids) {
-    if (s.ramp) { // hala dworca: pochylnia bez zapisanej liczby stopni, kierunek i wysokości z funkcji wysokości
-      if (s.id !== 'schody hali' || !s.stairs) continue; const r = s.rings[0], h = r.map(([x, z]) => s.ramp(x, z)), lo = Math.min(...h), hi = Math.max(...h), mid = (y) => { const l = r.filter((_, i) => Math.abs(h[i] - y) < 0.05); return [l.reduce((a, q) => a + q[0], 0) / l.length, l.reduce((a, q) => a + q[1], 0) / l.length]; };
-      out.push(...flight(r, mid(lo), mid(hi), lo, hi, Math.round((hi - lo) / NOSEK), s.id)); continue;
-    }
-    if (s.canopy || s.pit || s.line || s.off || SKIP.test(s.id) || s.y1 < LOW || s.y1 > 9) continue;
-    const r = s.rings[0], y = s.y1; for (let i = 0; i < r.length; i++) {
-      const a = r[i], b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < (r.length > 8 ? 0.05 : 0.8)) continue;
-      const nx = (-(b[1] - a[1]) / L) * 0.07, nz = ((b[0] - a[0]) / L) * 0.07, f = (k, q) => { const x = a[0] + (b[0] - a[0]) * q + nx * k, z = a[1] + (b[1] - a[1]) * q + nz * k; return [world.floor(x, z, y + 0.35, 0.02), x, z]; };
-      // Nosek: po jednej stronie wierzch tej bryły (nic na nim nie leży), po drugiej podłoga niżej o jeden stopień. Sam próg bez stopni obok zostaje dla innych list, chyba że jest niższy od murka.
-      const nose = (k) => [0.15, 0.5, 0.85].filter((q) => { const [h] = f(-k, q), [l, x, z] = f(k, q), d = y - l; return Math.abs(h - y) < 0.02 && d >= LOW && d <= TALL && (s.stairs || d < 0.25 || onStairs(world, x, z, l)); }).length >= 2;
-      if (nose(1) || nose(-1)) out.push({ place: s.id, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, rail: false, step: true });
+    if (s.canopy || s.ramp || s.line || s.pit || s.off || !(s.y1 > STEP.min && s.y1 < 8)) continue; const R = s.rings[0], own = s.stairs || /taras/.test(s.id);
+    for (let i = 0; i < R.length; i++) {
+      const a = R[i], b = R[(i + 1) % R.length], L = len(a, b); if (L < STEP.short) continue; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+      const low = (k) => [0.1, 0.3, 0.5, 0.7, 0.9].some((t) => { // k = 1: niżej jest po prawej, patrząc od a do b
+        const x = a[0] + (b[0] - a[0]) * t + nx * k * 0.12, z = a[1] + (b[1] - a[1]) * t + nz * k * 0.12; if (!own && !close(x, z)) return false; const f = world.floor(x, z, s.y1, 0.02), d = s.y1 - f; return d > STEP.min && d < STEP.max && (own || world.stairs(x, z, f)) && !world.hits(x, z, s.y1, 0.02, 1.2, 0, 0.02);
+      }), k = low(1) ? 1 : low(-1) ? -1 : 0; if (!k) continue;
+      const back = [0.25, 0.5, 0.75].some((t) => world.floor(a[0] + (b[0] - a[0]) * t - nx * k * STEP.deep, a[1] + (b[1] - a[1]) * t - nz * k * STEP.deep, s.y1, STEP.max) > s.y1 + STEP.min); // następny stopień tuż za krawędzią
+      out.push(edge(s.id.split('/')[0], a, b, s.y1, back ? -k : 0));
     }
   }
-  for (const p of world.under?.pieces ?? []) if (p.ramp?.n) out.push(...flight(p.ring, p.ramp.lo, p.ramp.hi, p.y, p.ramp.y1, p.ramp.n, 'schody'));
   return out;
+}
+
+// Poręcz pośrodku szerokich schodów dzieli stopień na dwa, a przy boku go skraca.
+function split(e, rails) {
+  const L = Math.hypot(e.bx - e.ax, e.bz - e.az), ux = (e.bx - e.ax) / L, uz = (e.bz - e.az) / L, at = (t) => [e.ax + ux * t, e.az + uz * t], cuts = [];
+  for (const r of rails) {
+    const dx = r.bx - r.ax, dz = r.bz - r.az, D = ux * dz - uz * dx; if (Math.abs(D) < 0.3 * Math.hypot(dx, dz)) continue;
+    const t = ((r.ax - e.ax) * dz - (r.az - e.az) * dx) / D, k = ((r.ax - e.ax) * uz - (r.az - e.az) * ux) / D; if (k < -0.02 || k > 1.02 || t < -STEP.rail || t > L + STEP.rail) continue;
+    const h = r.y + ((r.y2 ?? r.y) - r.y) * k - e.y; if (h > 0.3 && h < 1.4) cuts.push(t);
+  }
+  cuts.sort((a, b) => a - b); const out = []; let from = 0; for (const t of [...cuts, L + STEP.rail]) { const to = Math.min(L, t - STEP.rail); if (to - from >= STEP.short) { const [a, b] = [at(from), at(to)]; out.push({ ...e, ax: a[0], az: a[1], bx: b[0], bz: b[1] }); } from = Math.max(from, t + STEP.rail); }
+  return out;
+}
+
+export function stepEdges(city, world, rails = []) {
+  if (!world.stairs) return [];
+  const all = [...runs(world, city), ...solids(world)].filter((e) => Math.hypot(e.bx - e.ax, e.bz - e.az) >= STEP.short), near = rails.map((r) => [Math.min(r.ax, r.bx) - 1, Math.min(r.az, r.bz) - 1, Math.max(r.ax, r.bx) + 1, Math.max(r.az, r.bz) + 1, r]);
+  return all.flatMap((e) => { const x0 = Math.min(e.ax, e.bx), x1 = Math.max(e.ax, e.bx), z0 = Math.min(e.az, e.bz), z1 = Math.max(e.az, e.bz); return split(e, near.filter((q) => q[0] < x1 && q[2] > x0 && q[1] < z1 && q[3] > z0).map((q) => q[4])); });
 }
 
 // Zeskok ze stopnia: najłagodniejszy lot, który kończy się poza schodami i ma dokąd odjechać. k: −1 lub 1 = strona względem kierunku jazdy, vy: najmniejsze wybicie.

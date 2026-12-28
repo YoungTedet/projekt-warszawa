@@ -21,7 +21,7 @@ import { byDoor } from './wejscia.js';
 import { PROP } from '../data/props.js';
 import ilmet from './ilmet.js';
 import { OBWOD, trimObwod } from './obwod.js';
-import wiadukt, { deckSolids, isDeckRoad } from './wiadukt.js';
+import wiadukt, { deckSolids, deckRails, isDeckRoad } from './wiadukt.js';
 
 import { hasZagroda, LAMPS, toWorld, toLocal } from '../skate/zagroda.js';
 import { CANDELABRA, clearTribune } from './muzeum-sztuki.js';
@@ -99,7 +99,7 @@ export function applyLandmarks(city) {
     if (t.props) { const props = []; for (let i = 0; i < t.props.length; i += 5) if (t.props[i] === PROP.METRO || t.props[i] === PROP.UNDERPASS || !byDoor(t.props[i + 1] / 100, t.props[i + 2] / 100)) props.push(...t.props.slice(i, i + 5)); t.props = props; }
   }
   let deck = false; for (const t of Object.values(city.tiles)) for (const r of t.roads) if (isDeckRoad(r.p)) deck = r.up = true;
-  if (deck) (city.solids ??= []).push(...deckSolids(), ...arcadeSolids());
+  if (deck) { (city.solids ??= []).push(...deckSolids(), ...arcadeSolids()); (city.porecze ??= []).push(...deckRails()); }
   digUnderground(city); // usuwa to, co stanęło nad zejściami do przejścia podziemnego
   freeWalls(city); // płotki nie przecinają murków do ślizgu
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie

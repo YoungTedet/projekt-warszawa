@@ -13,6 +13,8 @@ export const GEST = {
 };
 // Nazwa rodzaju obrotu: r = flip (1 kick, −1 heel), s = obrót deski w połówkach (dodatni backside, ujemny frontside).
 const TABLE = { '1,0': 'kick', '-1,0': 'heel', '0,1': 'shove', '0,-1': 'fshove', '0,2': 'shove360', '0,-2': 'fshove360', '1,1': 'varial', '1,2': 'tre', '1,-1': 'hard', '1,-2': 'hard360', '-1,-1': 'vheel', '-1,-2': 'laser', '-1,1': 'inward', '-1,2': 'inward360' };
+// Balans manuala z wychylenia gałki: w paśmie 0,33–0,45 nic nie dociska, dalej siła rośnie coraz szybciej, więc drżenie kciuka nie przewraca, a mocny ruch nadal ratuje.
+export const tipOf = (r) => { const d = r < 0.33 ? (r - 0.33) / 0.17 : r > 0.45 ? (r - 0.45) / 0.19 : 0; return Math.sign(d) * Math.min(1, Math.abs(d)) ** 1.25; };
 export const trickOf = (r, s) => TABLE[`${r},${s}`] ?? null;
 
 export class Feet {
@@ -38,7 +40,7 @@ export class Feet {
       else { // lekkie wychylenie w górę lub w dół: manual, a wielkość wychylenia to balans
         const soft = Math.abs(y) > (this.mode ? 0.08 : G.soft) && r <= G.full + (this.mode ? 0.12 : 0) && Math.abs(x) < G.side; this.softT = soft ? this.softT + dt : 0;
         if (soft && this.softT >= G.wait) this.mode = y < 0 ? 'manual' : 'nose'; else if (!soft) this.mode = null;
-        this.tip = this.mode ? clamp((Math.abs(y) - 0.38) / 0.2, -1, 1) : 0;
+        this.tip = this.mode ? tipOf(Math.abs(y)) : 0;
       }
     } else if (this.state === 'load') this.loaded(t, x * m, y, r);
     else if (this.state === 'fly') {

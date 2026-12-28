@@ -18,8 +18,10 @@ export function readProps(flat = []) {
 export const benchBack = (x, z, len) => len !== 2.4 && Math.abs(Math.round(x * 7 + z * 3)) % 5 < 3;
 export function propSolid(p, id = 'mebel') {
   const c = Math.cos(p.a), s = Math.sin(p.a), l = (p.type === PROP.SIGNAL ? 0.2 : p.len) / 2, w = p.w / 2; // długość sygnalizatora to wysięgnik nad jezdnią
-  return { id, y0: 0, y1: p.h, rings: [[[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => [p.x + u * c - v * s, p.z + u * s + v * c])] };
+  return { id, typ: p.type, y0: 0, y1: p.h, rings: [[[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => [p.x + u * c - v * s, p.z + u * s + v * c])] };
 }
+// Przy co trzecim stojaku stoi rower: rysuje go street.js, a edges.js nie daje tam ślizgu.
+export const stojakZRowerem = (x, z) => Math.abs(Math.round(x * 13.7 + z * 7.9)) % 100 < 34;
 // Krawędzie, po których można jechać: dwie długie krawędzie murka albo oś poręczy.
 export function propEdges(p) {
   if (p.type > PROP.RAIL) return [];
@@ -40,7 +42,7 @@ export function fenceSolids(f) {
   const out = [], w = FENCE_WIDTH[f.k] / 2;
   for (let i = 2; i < f.p.length; i += 2) {
     const a = [f.p[i - 2] / 100, f.p[i - 1] / 100], b = [f.p[i] / 100, f.p[i + 1] / 100], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (-(b[1] - a[1]) / L) * w, nz = ((b[0] - a[0]) / L) * w;
-    out.push({ id: 'płot', y0: 0, y1: f.h / 100, rings: [[[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]]] });
+    out.push({ id: 'płot', zywy: f.k === 'h', y0: 0, y1: f.h / 100, rings: [[[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]]] });
   }
   return out;
 }

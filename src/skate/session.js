@@ -33,9 +33,9 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1), num = (v, d = 0) => v.toFixe
 export class SkateSession {
   constructor({ scene, city, collision, controls, hudRoot, sound, onToggle, graphics = null }) {
     this.graphics = graphics; this.wide = 0; // wide: stopnie dodane do pola widzenia kamery w ustawieniach grafiki
-    const kerbs = new Kerbs(city.tiles), edges = cityEdges(city, collision, kerbs);
+    const kerbs = new Kerbs(city.tiles), later = [], edges = cityEdges(city, collision, kerbs, later);
     this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.hum = 0; this.memo = {};
-    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.skater.cialo = () => this.rider.cialo(this.skater); this.rider.style = new URLSearchParams(location.search).get('styl') ?? 'uliczny'; this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles)); this.oczy = new Oczy(); this.krzyzak = new Krzyzak(B); this.zOczu = false; /* widok z oczu skatera: teraz, w tej klatce */ this.onKamera = null; /* main.js robi z niego płynny przejazd kamery */
+    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.dokladaj(later[0]); this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.skater.cialo = () => this.rider.cialo(this.skater); this.rider.style = new URLSearchParams(location.search).get('styl') ?? 'uliczny'; this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles)); this.oczy = new Oczy(); this.krzyzak = new Krzyzak(B); this.zOczu = false; /* widok z oczu skatera: teraz, w tej klatce */ this.onKamera = null; /* main.js robi z niego płynny przejazd kamery */
     const miejsca = (this.sound.places ??= new Places(city)); miejsca.plyta = (x, z) => this.plyty?.(x, z); this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[miejsca.at(x, z)] ?? 0); // plyty: drewniane płyty na trawie (rzeczy.js), podstawia main.js
     const plytki = new Plytki(city.tiles); this.skater.studs = (x, z, y) => plytki.at(x, z, y);
     this.spots = zamek ? [] : placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
@@ -46,6 +46,11 @@ export class SkateSession {
     controls.pad.onChange = (what, kind) => { this.L = null; this.ui.toast({ 'podłączony': `Pad podłączony. Menu gry: ${nameOf(kind, B.MENU)}, deska: ${nameOf(kind, B.Y)}`, 'odłączony': 'Pad odłączony, gra przechodzi na klawiaturę', 'nieznany': 'Ten pad nie zgłasza standardowego układu przycisków, więc gra go nie obsłuży' }[what]); if (what === 'podłączony') this.input.device = 'pad'; else if (what === 'odłączony') this.input.device = 'klawiatura'; this.card(); this.menu.redraw(); };
     this.falls = 0; /* licznik gleb, czytają go głosy przechodniów */ this.parked = null; this.carry = new Carry(); /* deska w dłoni po zejściu */ this.onToggle = onToggle; this.tip = { t: 0 }; // parked = deska zostawiona w świecie
     this.apply(); this.ui.score(0, this.best, 1); this.ui.progress(this.skater.done.size, GOALS.length);
+  }
+  // Reszta krawędzi (edges.js: rest) dochodzi w tle, po 3 ms naraz, żeby nie wydłużać wczytywania ani nie szarpać obrazem.
+  dokladaj(more) {
+    const step = () => { const t = performance.now(); while (performance.now() - t < 3) { const { value, done } = more.next(); if (done) { this.krawedzie = true; return; } if (value) this.skater.krawedz(value); } setTimeout(step, 12); };
+    if (more) setTimeout(step, 300);
   }
   usesPad() { return !!this.controls.pad.raw && this.controls.pad.index !== null && (this.input.device === 'pad' || !this.active); }
   apply() { const S = this.set; this.input.scheme = S.scheme; this.input.sens = S.sens; this.controls.pad.rumbleOn = S.rumble; if (this.skater.goofy !== S.goofy) { this.skater.goofy = S.goofy; this.skater.switched = !this.skater.switched; } this.L = null; if (this.active) this.controls.steal = this.kradnie(); }
@@ -73,13 +78,13 @@ export class SkateSession {
   // Co klatkę, gdy gracz chodzi: deska dotacza się i leży, a podpowiedź mówi, czy da się na nią wejść.
   // legs: nogi pieszego (kierunek ciała i chód), dopóki deska jest w dłoni.
   walk(dt, me, legs) {
-    if (this.carry.on) { const C = this.carry, yaw = legs.yaw + Math.PI / 2; this.rider.carried(me, yaw, C.board(yaw, legs.sway), dt); this.rider.root.visible = !me.flying; const q = this.tip; q.t += dt; const show = !me.flying && q.t < 7; if (show !== q.show) { q.show = show; this.ui.foot(show ? `${this.lab().off}: deska na ziemię i jedziesz` : null, ''); } return; }
+    if (this.carry.on) { const C = this.carry, yaw = legs.yaw + Math.PI / 2; this.rider.carried(me, yaw, C.board(yaw, legs.sway), dt); this.rider.root.visible = !me.flying; const q = this.tip; q.t += dt; const show = !me.flying && q.t < 7; if (show !== q.show) { q.show = show; this.ui.foot(show ? `${this.lab().off}: deska na ziemię i jedziesz` : null, show ? `${this.lab().jump}: skok` : ''); } return; }
     const B = this.parked; if (!B) return; const s = this.skater, W = this.world, raw = this.controls.pad.raw, on = (i) => (raw?.buttons[i]?.value ?? 0) > 0.4, back = on(B_LB) && on(B_UP), dev = raw && (raw.buttons.some((b) => b.value > 0.4) || raw.axes.some((a) => Math.abs(a) > 0.4)) ? 'pad' : this.controls.keys.size ? 'klawiatura' : this.input.device;
     if (dev !== this.input.device) { this.input.device = dev; this.L = null; this.tip.n = 0; } const hit = back && !this.backWas; this.backWas = back; if (hit && !this.menu.open && this.retry()) return;
     if (!this.menu.open) s.update(NONE, dt); const d = Math.hypot(B.x - me.x, B.z - me.z); this.rider.park(B, W.slope(B.x, B.z, B.y), dt);
     this.rider.root.visible = d < 120 && !(me.y - B.y > 2.5 && Number.isFinite(W.under?.ceil(B.x, B.z, B.y) ?? Infinity)); // przez ulicę nie widać deski leżącej w podziemiach
     const q = this.tip; q.t += dt; if (q.t < (q.n ?? 0)) return; q.n = q.t + 0.15; const near = canReach(W, me, B), L = this.lab(); if (near !== q.near) { q.near = near; q.since = q.t; }
-    const show = !me.flying && (near || q.t - q.since < 9); this.ui.foot(show ? (near ? `${L.off}: wejdź na deskę` : `${L.off}: przywołaj deskę i jedź`) : null, show && B.fell ? `${L.back}: od znacznika` : '');
+    const show = !me.flying && (near || q.t - q.since < 9); this.ui.foot(show ? (near ? `${L.off}: wejdź na deskę` : `${L.off}: przywołaj deskę i jedź`) : null, show ? (B.fell ? `${L.back}: od znacznika` : `${L.jump}: skok`) : '');
   }
   back() { this.skater.place(...this.mark); this.input.reset(); this.cam.reset(this.skater); this.oczy.reset(this.skater); this.controls.yaw = this.mark[2]; this.ui.call('Od nowa', '', 'small'); this.event('wrocil', {}); }
   drop() { const s = this.skater; if (s.state !== 'roll') return; this.mark = [s.x, s.z, s.dir, s.y]; this.ui.call('Znacznik postawiony', `Powrót tutaj: ${this.lab().back}`, 'small'); }

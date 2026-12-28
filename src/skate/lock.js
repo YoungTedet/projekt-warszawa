@@ -1,6 +1,7 @@
 // Wyczuwanie ślizgu: z toru lotu wynika, na którą krawędź gracz skacze. Skater.stepAir() dociąga do niej deskę łagodnym łukiem. Bez DOM.
 // Pomoc zależy od poziomu (LEVELS w skater.js): reach – ile metrów chybienia gra naprawi, near – jak wysoko nad krawędzią może wypaść przecięcie,
 //  lift – ile brakującej wysokości dołoży do wybicia, steep – najostrzejszy najazd, pull – największe przyspieszenie boczne (m/s²).
+import { STEP } from './stopnie.js';
 export const CONTACT = { side: 0.26, above: 0.02, below: -0.1, first: 0.35, last: 0.2 }; // dotknięcie: najwyżej tyle m w bok i nad krawędzią; zapas przed początkiem i końcem krawędzi
 
 export const HIGH = { lift: 0.3, weak: 1.6 }; // murek do pasa (edges.js: `high`): tyle brakującej wysokości gra dołoży do dobrego ollie; weak: dodatek dla poziomu ze słabszym wybiciem
@@ -11,9 +12,9 @@ export const fallTime = (y, vy, Y, g) => { const d = vy * vy - 2 * g * (Y - y); 
 // s: { x, y, z, vy, v, dir }, edges: krawędzie w pobliżu, H: poziom, o: { gravity, fresh (tuż po wybiciu, można dołożyć wysokości), wide (klawisz ślizgu), skip(e) }
 // Zwraca { lock } albo { near: 'nisko' | 'stromo' }, gdy zabrakło tylko wysokości lub kąta; null = w pobliżu nie ma celu.
 export function findLock(s, edges, H, { gravity: g, fresh = false, wide = 0, skip = () => false, open = () => true }) {
-  const fx = -Math.sin(s.dir), fz = -Math.cos(s.dir), steep = Math.cos(H.steep), low50 = Math.max(steep, Math.cos(0.8)); let best = null, bc = Infinity, near = null;
+  const fx = -Math.sin(s.dir), fz = -Math.cos(s.dir), steep = Math.cos(H.steep), low50 = Math.max(steep, Math.cos(0.8)), stair = Math.max(steep, Math.cos(STEP.angle)); let best = null, bc = Infinity, near = null;
   for (const e of edges) {
-    const dx = e.bx - e.ax, dz = e.bz - e.az, L = Math.hypot(dx, dz); if (L < 0.05 || skip(e)) continue;
+    const thin = e.kerb || e.step, dx = e.bx - e.ax, dz = e.bz - e.az, L = Math.hypot(dx, dz); if (L < 0.05 || skip(e)) continue;
     const ux = dx / L, uz = dz / L, lat = (s.x - e.ax) * uz - (s.z - e.az) * ux, vl = (fx * uz - fz * ux) * s.v; if (Math.abs(lat) > 6) continue;
     const along = fx * ux + fz * uz, t0 = (s.x - e.ax) * ux + (s.z - e.az) * uz;
     const k = ((e.y2 ?? e.y) - e.y) / L, ku = k * along * s.v, Y = e.y + k * t0; if (Y - s.y > 2) continue; // pochyła krawędź: liczymy lot względem niej
@@ -25,11 +26,11 @@ export function findLock(s, edges, H, { gravity: g, fresh = false, wide = 0, ski
     const end = lat + vl * T, at = t0 + along * s.v * T; if (at < -CONTACT.first || at > L + (Math.abs(along) > 0.9 ? -0.1 : 0.1)) continue;
     // Zamiar: jazda w stronę krawędzi. Skok równoległy liczy się tylko tuż przy niej, a skok od niej wcale.
     const toward = Math.abs(lat) < 0.08 ? 0.12 : (-vl * Math.sign(lat)) / Math.max(0.5, s.v), short = end * lat > 0 && toward > 0.08 ? 1.35 : 1, // lot kończy się przed krawędzią: bez pomocy byłoby zderzenie, więc można naprawić więcej
-      reach = Math.max(wide, Math.min(1.15, H.reach * short) * (e.kerb ? 0.9 : 1) * Math.min(1, Math.max(0, 0.42 + toward * 4)));
+      reach = Math.max(wide, Math.min(1.15, H.reach * short) * (thin ? 0.9 : 1) * Math.min(1, Math.max(0, 0.42 + toward * 4)));
     let miss = Math.abs(end); if (miss > reach) { // tor przecina krawędź trochę za wysoko: jeszcze do ściągnięcia
-      const tx = lat * vl < 0 ? -lat / vl : -1, h = s.y + vy * tx - (g * tx * tx) / 2 - Y; if (tx < 0 || tx > T || h > H.near * (e.kerb ? 0.7 : 1) || vy - g * tx > 0.4 || reach <= 0) continue; miss = reach * (0.6 + 0.4 * Math.min(1, h / H.near));
+      const tx = lat * vl < 0 ? -lat / vl : -1, h = s.y + vy * tx - (g * tx * tx) / 2 - Y; if (tx < 0 || tx > T || h > H.near * (thin ? 0.7 : 1) || vy - g * tx > 0.4 || reach <= 0) continue; miss = reach * (0.6 + 0.4 * Math.min(1, h / H.near));
     }
-    if (Math.abs(along) < (e.kerb ? low50 : steep)) { if (Math.abs(along) > 0.3 && !e.kerb && !e.step) near ??= 'stromo'; continue; } if (low) { if (!e.kerb && !e.step) near = 'nisko'; continue; } // na krawężnik pod większym kątem się wskakuje, a nie ślizga
+    if (Math.abs(along) < (e.kerb ? low50 : e.step ? stair : steep)) { if (Math.abs(along) > 0.3 && !thin) near ??= 'stromo'; continue; } if (low) { if (!thin) near = 'nisko'; continue; } // na krawężnik pod większym kątem się wskakuje, a schody się przeskakuje
     const cost = miss / Math.max(0.05, reach) + (1 - Math.abs(along)) * 0.4 + T * 0.1; if (cost < bc && open(e, Math.min(1, Math.max(0, at / L)))) { bc = cost; best = { e, L, ux, uz, sgn: Math.sign(along) || 1, miss: Math.min(1, miss / Math.max(0.05, reach)), vy: vy + ku, grade: k, end, short: end * lat > 0 ? Math.abs(end) : 0, land: [s.x + fx * s.v * T, s.z + fz * s.v * T] }; /* land: koniec samego toru lotu, short: ile metrów przed krawędzią */ }
   }
   return best ? { lock: best } : near ? { near } : null;

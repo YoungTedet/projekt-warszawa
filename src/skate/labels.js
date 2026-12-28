@@ -3,10 +3,10 @@ import { nameOf, B } from '../player/gamepad.js';
 export function labels(device, scheme, kind = 'xbox') {
   if (device === 'pad') {
     const n = (i) => nameOf(kind, i);
-    return { gest: true, pad: true, feet: 'Prawa gałka', feetAcc: 'prawą gałkę', feetGen: 'prawej gałki', body: 'lewa gałka', bodyAcc: 'lewą gałkę', left: 'lewą gałkę w lewo', right: 'lewą gałkę w prawo', soft: 'do połowy wychylenia', push: n(B.A), push2: n(B.X), brake: n(B.B), off: n(B.Y), gl: n(B.LT), gr: n(B.RT), over: 'Lewa gałka w górę', mark: `${n(B.LB)} i krzyżak w dół`, back: `${n(B.LB)} i krzyżak w górę`, menu: n(B.MENU), revert: 'lewa gałka w dół i na bok', oczy: nameOf(kind, B.R3), glowa: 'Krzyżak' };
+    return { gest: true, pad: true, feet: 'Prawa gałka', feetAcc: 'prawą gałkę', feetGen: 'prawej gałki', body: 'lewa gałka', bodyAcc: 'lewą gałkę', left: 'lewą gałkę w lewo', right: 'lewą gałkę w prawo', soft: 'do połowy wychylenia', push: n(B.A), push2: n(B.X), brake: n(B.B), off: n(B.Y), jump: n(B.X), gl: n(B.LT), gr: n(B.RT), over: 'Lewa gałka w górę', mark: `${n(B.LB)} i krzyżak w dół`, back: `${n(B.LB)} i krzyżak w górę`, menu: n(B.MENU), revert: 'lewa gałka w dół i na bok', oczy: nameOf(kind, B.R3), glowa: 'Krzyżak' };
   }
-  if (scheme === 'proste') return { gest: false, push: 'W', brake: 'S', left: 'A', right: 'D', body: 'A D', off: 'B', mark: 'T', back: 'R', menu: 'Enter', revert: 'C', over: 'W', oczy: 'V', glowa: 'Mysz' };
-  return { gest: true, feet: 'Mysz albo strzałki', feetAcc: 'mysz lub strzałkę', feetGen: 'myszy lub strzałek', body: 'A D', bodyAcc: 'A lub D', left: 'A', right: 'D', soft: 'krótki ruch myszą albo Shift i strzałka', push: 'Spacja', push2: 'X', brake: 'S', off: 'B', gl: 'Q', gr: 'E', over: 'W', mark: 'T', back: 'R', menu: 'Enter', revert: 'C albo S z A lub D', oczy: 'V', glowa: 'Mysz (triki myszą: przytrzymaj lewy przycisk)' };
+  if (scheme === 'proste') return { gest: false, push: 'W', brake: 'S', left: 'A', right: 'D', body: 'A D', off: 'B', jump: 'Spacja', mark: 'T', back: 'R', menu: 'Enter', revert: 'C', over: 'W', oczy: 'V', glowa: 'Mysz' };
+  return { gest: true, feet: 'Mysz albo strzałki', feetAcc: 'mysz lub strzałkę', feetGen: 'myszy lub strzałek', body: 'A D', bodyAcc: 'A lub D', left: 'A', right: 'D', soft: 'krótki ruch myszą albo Shift i strzałka', push: 'Spacja', push2: 'X', brake: 'S', off: 'B', jump: 'Spacja', gl: 'Q', gr: 'E', over: 'W', mark: 'T', back: 'R', menu: 'Enter', revert: 'C albo S z A lub D', oczy: 'V', glowa: 'Mysz (triki myszą: przytrzymaj lewy przycisk)' };
 }
 // Wiersze tabel na ekranie sterowania (i w README).
 export const TABLE = {
