@@ -5,14 +5,16 @@ const SPAN = 300, HIGH = 2; // szerokość widoku w metrach; z lotu powyżej 40 
 const SMALL = 220; // mniejszych budynków (m²) przy tej wielkości nie widać, więc ich nie rysujemy
 const DAY = { ground: '#f3f0ea', grass: '#c9e6b8', pitch: '#b5dca4', plaza: '#ebe6dc', parking: '#e9e7e3', water: '#9fd4f2', casing: '#d9d4ca', minor: '#fff', road: '#fff', building: '#ddd6ca', landmark: '#cbbda5', dot: '#0a84ff', north: '#ff3b30', badge: '#fff', route: '#0a84ff', edge: '#fff' };
 const NIGHT = { ground: '#242426', grass: '#20382a', pitch: '#24432f', plaza: '#2b2b2e', parking: '#29292b', water: '#173a55', casing: '#1b1b1d', minor: '#505055', road: '#6c6c72', building: '#38383c', landmark: '#5b5244', dot: '#0a84ff', north: '#ff6961', badge: '#3a3a3c', route: '#0a84ff', edge: '#0a3f7a' };
+// Dwie karty, jedna za drugą, w polu ±8: ten sam znak ma minimapa i pinezka w Mapach (mapa.js).
+export const ZNAK_KART = 'M-5.6-2.6L-1.700-4.200-1.700 5.300-2.300 5.600Q-3 5.800-3.300 5.100L-6-1.500Q-6.200-2.300-5.600-2.600ZM0-6H5Q6-6 6-5V4.500Q6 5.500 5 5.500H0Q-1 5.500-1 4.500V-5Q-1-6 0-6ZM2.500-3L.700-.200 2.500 2.600 4.300-.200Z';
 const area = (r) => { let s = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) s += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return Math.abs(s / 2); };
 
 // Okrągła mapa obracana w stronę patrzenia. Miasto rysujemy raz na dużym płótnie (osobno dzień i noc), a w klatce tylko obracamy wycinek.
-// `route` ([[x, z], …]) i `goal` ({ x, z }) są dla misji; puste niczego nie rysują.
+// `route` ([[x, z], …]) i `goal` ({ x, z }) są dla misji; puste niczego nie rysują. `znaki` ([{ x, z }]) to stałe miejsca, na razie stół z Warszawomonami: poza widokiem czekają na brzegu, więc pokazują kierunek.
 export class Minimap {
   constructor(canvas, city, landmarkGroups, { size = SIZE, span = SPAN } = {}) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.b = city.bounds; this.city = city; this.groups = landmarkGroups; this.span = span; this.scale = 1.4;
-    this.box = canvas.parentElement; this.box.style.setProperty('--srednica', `${size}px`); this.maps = {}; this.route = null; this.goal = null; this.was = '';
+    this.box = canvas.parentElement; this.box.style.setProperty('--srednica', `${size}px`); this.maps = {}; this.route = null; this.goal = null; this.znaki = []; this.was = '';
     this.under = document.createElement('canvas'); this.lowCtx = this.under.getContext('2d'); this.fit(); addEventListener('resize', () => this.fit()); this.map(false);
   }
   // Rozdzielczość płótna według rzeczywistej wielkości na ekranie (małe okna zmniejszają mapę w CSS).
@@ -49,8 +51,10 @@ export class Minimap {
     const disc = (px, py, r, col) => { g.beginPath(); g.arc(px, py, r, 0, 7); g.fillStyle = col; g.fill(); }, shade = (on) => { g.shadowColor = on ? 'rgba(0,0,0,.35)' : 'transparent'; g.shadowBlur = on ? 3 * u : 0; };
     shade(true); disc(0, 0, 6.5, '#fff'); shade(false); disc(0, 0, 4.7, C.dot);
     const n = yaw - Math.PI / 2, nx = Math.cos(n) * (H - 10), ny = Math.sin(n) * (H - 10); shade(true); disc(nx, ny, 7.5, C.badge); shade(false); g.fillStyle = C.north; g.font = '700 10px -apple-system, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny + 0.5);
+    const naBrzegu = (p, max) => { const [a, b] = at([p.x, p.z]), c = Math.cos(yaw), s = Math.sin(yaw), px = (a * c - b * s) / u, py = (a * s + b * c) / u, d = Math.hypot(px, py), q = d > max ? max / d : 1; return [px * q, py * q, d > max]; };
+    for (const q of this.znaki) { const [px, py, daleko] = naBrzegu(q, H - 10), r = daleko ? 7.5 : 9.5; shade(true); disc(px, py, r, '#1a1410'); shade(false); disc(px, py, r - 1.3, '#ffd21f'); g.save(); g.translate(px, py); g.scale(r / 11.5, r / 11.5); g.fillStyle = '#1a1410'; g.fill((this.karty ??= new Path2D(ZNAK_KART)), 'evenodd'); g.restore(); }
     if (this.goal) { // cel poza widokiem przykleja się do brzegu
-      const [a, b] = at([this.goal.x, this.goal.z]), c = Math.cos(yaw), s = Math.sin(yaw); let px = (a * c - b * s) / u, py = (a * s + b * c) / u; const d = Math.hypot(px, py), max = H - 10; if (d > max) { px *= max / d; py *= max / d; }
+      const [px, py] = naBrzegu(this.goal, H - 10);
       shade(true); disc(px, py, 7.5, '#fff'); shade(false); disc(px, py, 5.8, '#ffb800'); g.beginPath(); for (let i = 0; i < 10; i++) { const t = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 1.5 : 3.4; g.lineTo(px + Math.cos(t) * r, py + Math.sin(t) * r); } g.closePath(); g.fillStyle = '#fff'; g.fill();
     }
   }
