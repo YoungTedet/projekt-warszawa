@@ -1,4 +1,5 @@
 // Rejestr landmarków. Ręczny model = jeden plik + jeden wpis w MODELS; zastępuje wskazane grupy z OSM.
+import { autoGrat } from './autograt.js';
 import { Places } from '../audio-places.js';
 import { rozlej } from '../data/kaluze.js';
 import palacKultury, { clearPalac } from './palac-kultury.js';
@@ -104,6 +105,7 @@ export function applyLandmarks(city) {
   digUnderground(city); // usuwa to, co stanęło nad zejściami do przejścia podziemnego
   freeWalls(city); // płotki nie przecinają murków do ślizgu
   if (byGroup.has(palacKultury.osm[0])) lawkaSzachisty(city); // ławka z pierwszej misji (src/misje)
+  if (byGroup.has(palacKultury.osm[0])) autoGrat(city); // sklep z misji z zepsutym autem zajmuje lokal przy Świętokrzyskiej
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
   taxiRank(city);
   if (byGroup.has(palacKultury.osm[0])) ustawKamery(city); // na latarniach, które settle() już przesunęło
