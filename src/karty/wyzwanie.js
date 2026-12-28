@@ -1,8 +1,10 @@
 // Wyzwanie przy stole karciarzy: podpowiedź, wybór rywala, siadanie do stołu, kamera na rywala i powrót do gry.
 // Samą partię, talię i stawkę prowadzi controls.partia (src/karty/partia.js).
+import './partia.css';
 import './wyzwanie.css';
 import { B, nameOf } from '../player/gamepad.js';
-import { TALIE } from './dane.js';
+import { KARTY, TALIE } from './dane.js';
+import { mala, ustawPiksel } from './piksele.js';
 import { BIODRA, LUDZIE, RYWALE, stolObok, naStole, katStolu } from '../people/karciarze-scena.js';
 
 const POZIOM = ['', 'łatwy', 'średni', 'trudny'], OCZY = 1.27, KROK = 300; // wysokość oczu siedzącego, długość zaciemnienia w ms
@@ -16,13 +18,13 @@ export class Wyzwanie {
   blisko(x, z, y) { const K = this.widok(); return K?.on && !this.zajete ? stolObok(x, z, y) : -1; }
   otworz(stol, przez = 'klawisze') {
     const T = (id) => LUDZIE.find((q) => q.id === id).stol; this.lista = Object.keys(RYWALE).filter((id) => this.widok().kto[id]).sort((a, b) => (T(a) !== stol) - (T(b) !== stol) || RYWALE[a].poziom - RYWALE[b].poziom); if (!this.lista.length) return false;
-    this.otwarte = true; this.przez = przez; this.rywal = 0; this.wiersz = 0; document.exitPointerLock?.(); this.rysuj(); this.el.hidden = false; return true;
+    this.otwarte = true; this.przez = przez; this.rywal = 0; this.wiersz = 0; document.exitPointerLock?.(); ustawPiksel(this.el); this.rysuj(); this.el.hidden = false; return true;
   }
   zamknij() { this.otwarte = false; this.el.hidden = true; }
   rysuj() {
-    this.el.replaceChildren(); const add = (co, t, do_ = this.el, k = '') => { const e = document.createElement(co); if (k) e.className = k; if (t) e.textContent = t; do_.append(e); return e; }; add('h2', 'Z kim grasz w Warszawomony?');
-    const R = add('div', '', this.el, 'rywale'), S = add('div', '', this.el, 'dol');
-    this.lista.forEach((id, i) => { const Q = RYWALE[id], b = add('button', '', R, `${i === this.rywal ? 'wybrany' : ''}${i === this.rywal && !this.wiersz ? ' tu' : ''}`); add('b', Q.imie, b); add('i', `${TALIE[Q.talia].n}, ${POZIOM[Q.poziom]}`, b); add('span', Q.opis, b); b.onclick = () => { this.rywal = i; this.wiersz = 0; this.rysuj(); }; });
+    this.el.replaceChildren(); const add = (co, t, do_ = this.el, k = '') => { const e = document.createElement(co); if (k) e.className = k; if (t) e.textContent = t; do_.append(e); return e; }; add('h2', 'Z kim grasz w Warszawomony?', this.el, 'px-ram');
+    const R = add('div', '', this.el, 'rywale'), S = add('div', '', this.el, 'dol px-ram');
+    this.lista.forEach((id, i) => { const Q = RYWALE[id], b = add('button', '', R, `${i === this.rywal ? 'wybrany' : ''}${i === this.rywal && !this.wiersz ? ' tu' : ''}`); b.classList.add('px-ram'); add('b', Q.imie, b); add('i', `Poziom: ${POZIOM[Q.poziom]}`, b); add('span', Q.opis, b); add('div', '', b, 'karty').innerHTML = [...TALIE[Q.talia].k].sort((x, y) => KARTY[y].r - KARTY[x].r || KARTY[y].c - KARTY[x].c).slice(0, 3).map((x) => mala(x)).join(''); add('small', TALIE[Q.talia].n, b); b.onclick = () => { this.rywal = i; this.wiersz = 0; this.rysuj(); }; });
     const pad = typeof this.przez === 'object'; add('p', pad ? `Krzyżak: wybór, ${nameOf(this.przez.kind, B.A)}: siadam, ${nameOf(this.przez.kind, B.B)}: nie teraz` : 'Strzałki: wybór, Enter: siadam, Esc: nie teraz', S, 'klawisze'); add('button', 'Siadam do gry', S, `dalej${this.wiersz ? ' tu' : ''}`).onclick = () => this.graj();
   }
   ruch(dx, dy) { if (dy) this.wiersz = dy > 0 ? 1 : 0; if (dx) { this.wiersz = 0; this.rywal = Math.max(0, Math.min(this.lista.length - 1, this.rywal + dx)); } this.rysuj(); }

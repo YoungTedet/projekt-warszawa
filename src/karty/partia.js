@@ -2,7 +2,7 @@ import './karta.css';
 import './partia.css';
 import { KARTY, KLASY, TALIE } from './dane.js';
 import { karta, tyl, RZ } from './rysuj.js';
-import { mala, TYL, PORA, ARKUSZ, tlo } from './piksele.js';
+import { mala, TYL, PORA, tlo, ustawPiksel } from './piksele.js';
 import { ocena } from './kolekcja.js';
 import { G, PORY, USTAW, kopia, ruchRywala } from './zasady.js';
 import { portfel as wspolny, zl } from '../gracz/portfel.js';
@@ -22,12 +22,11 @@ export class Partia {
     el.innerHTML = `<div class="pk-glowa"><div class="pk-rundy">${PORY.map((n, i) => `<button class="px-ram" data-t="${i}">${PORA[i]}<span>${n}</span><b></b></button>`).join('')}</div><p class="pk-pula px-ram" hidden></p></div>
 <div class="pk-mata"><canvas class="pk-tlo"></canvas><div class="pk-stol"><div class="pk-rzad pk-on">${stan}<div class="pk-lista"></div></div><div class="pk-rzad pk-ja">${stan}<div class="pk-lista"></div></div><div class="pk-reka"></div></div><div class="pk-podglad"></div>
 <div class="pk-mowi px-ram"><p class="pk-msg" aria-live="polite"></p><p class="pk-opis"></p><i class="pk-dalej" hidden></i></div><div class="pk-menu px-ram">${guz('zagraj', 'Zagraj')}${guz('pas', 'Pas')}${guz('stoly', 'Rundy')}${guz('wstan', 'Wstań')}</div><div class="pk-panel" hidden></div><p class="pk-baner" hidden></p></div><div class="pk-mrok" hidden><i></i><i></i></div>`;
-    root.append(el); el.style.setProperty('--arkusz', `url("${ARKUSZ}")`); const $ = (s) => el.querySelector(s); this.d = { rundy: [...el.querySelectorAll('.pk-rundy button')], pula: $('.pk-pula'), tlo: $('.pk-tlo'), rz: [$('.pk-ja'), $('.pk-on')], msg: $('.pk-msg'), opis: $('.pk-opis'), dalej: $('.pk-dalej'), reka: $('.pk-reka'), podglad: $('.pk-podglad'), menu: $('.pk-menu'), pas: $('.pk-pas'), graj: $('.pk-zagraj'), mowi: $('.pk-mowi'), stol: $('.pk-stol'), panel: $('.pk-panel'), baner: $('.pk-baner'), mrok: $('.pk-mrok') }; this.d.talon = this.d.rz[1].querySelector('.pk-talon');
+    root.append(el); const $ = (s) => el.querySelector(s); this.d = { rundy: [...el.querySelectorAll('.pk-rundy button')], pula: $('.pk-pula'), tlo: $('.pk-tlo'), rz: [$('.pk-ja'), $('.pk-on')], msg: $('.pk-msg'), opis: $('.pk-opis'), dalej: $('.pk-dalej'), reka: $('.pk-reka'), podglad: $('.pk-podglad'), menu: $('.pk-menu'), pas: $('.pk-pas'), graj: $('.pk-zagraj'), mowi: $('.pk-mowi'), stol: $('.pk-stol'), panel: $('.pk-panel'), baner: $('.pk-baner'), mrok: $('.pk-mrok') }; this.d.talon = this.d.rz[1].querySelector('.pk-talon');
     el.addEventListener('click', (e) => this.klik(e)); el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('[data-id]'); if (b && this.faza === 'gra') this.wskaz(+b.dataset.id, 'mysz'); const p = e.target.closest('[data-p]'); if (p) this.naPozycje(+p.dataset.p); });
     addEventListener('resize', () => { if (this.on) { this.piksel(); this.ulozReke(); } }); this.oddaj();
   }
-  // Wielkość piksela rysunku: cała liczba pikseli ekranu, więc krawędzie są ostre. Na Retinie także połówki.
-  piksel() { const x = Math.min(innerHeight / 450, innerWidth / 620), s = (globalThis.devicePixelRatio || 1) >= 2 || x < 2 ? 2 : 1; this.p = Math.max(1, Math.floor(x * s + 0.2) / s); this.el.style.setProperty('--p', `${this.p}px`); this.bylo = null; this.maluj(); }
+  piksel() { this.p = ustawPiksel(this.el); this.bylo = null; this.maluj(); }
   maluj() { const r = +this.el.dataset.pora || 0, { tlo: c } = this.d, w = Math.ceil(this.el.clientWidth / this.p), h = Math.ceil(c.parentElement.clientHeight / this.p), k = `${r} ${w} ${h}`; if (k === this.bylo || !w || !h) return; this.bylo = k; tlo(c, w, h, r); }
   // Tekst pojawia się litera po literze, a A albo Enter pokazuje go od razu. Reszta zdania już zajmuje miejsce, więc wiersze nie skaczą.
   pisz(t) {

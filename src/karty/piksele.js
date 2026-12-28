@@ -3,6 +3,8 @@ import { KARTY } from './dane.js';
 import { IDY, KROTKO } from './rysuj.js';
 export const ARKUSZ = `${import.meta.env?.BASE_URL ?? '/'}img/karty/piksele.png`; // scripts/karty-piksele.py
 const KOL = 8;
+// Wielkość piksela rysunku na ekranie: cała liczba pikseli, więc krawędzie są ostre. Na Retinie i w małym oknie także połówki.
+export function ustawPiksel(el) { const x = Math.min(innerHeight / 450, innerWidth / 620), s = (globalThis.devicePixelRatio || 1) >= 2 || x < 2 ? 2 : 1, p = Math.max(1, Math.floor(x * s + 0.2) / s); el.style.setProperty('--p', `${p}px`); el.style.setProperty('--arkusz', `url("${ARKUSZ}")`); return p; }
 // Rysunek z liter: jedna litera to jeden piksel, spacja jest przezroczysta.
 export const rysunek = (wiersze, barwy) => { const w = Math.max(...wiersze.map((l) => l.length)), d = {}; wiersze.forEach((l, y) => [...l].forEach((z, x) => { if (barwy[z]) d[z] = `${d[z] ?? ''}M${x} ${y}h1v1h-1z`; })); return `<svg class="px-rys" viewBox="0 0 ${w} ${wiersze.length}" style="--w:${w};--h:${wiersze.length}" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(d).map(([z, s]) => `<path fill="${barwy[z]}" d="${s}"/>`).join('')}</svg>`; };
 export const PORA = [
