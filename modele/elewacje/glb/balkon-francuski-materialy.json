@@ -1,0 +1,40 @@
+{
+ "nr": null,
+ "tytul": "Free French balcony iron fence",
+ "autor": "svdgwt (https://sketchfab.com/svdgwt)",
+ "link": "https://sketchfab.com/3d-models/free-french-balcony-iron-fence-39f735f9523c42589f1c9d8a441d038a",
+ "licencja": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+ "plik": "free_french_balcony_iron_fence.glb",
+ "obrazy": [],
+ "tekstury": null,
+ "materialy": [
+  {
+   "doubleSided": true,
+   "name": "Steel_-_Satin",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.6514056374198239,
+     0.6038273388553378,
+     0.5209955732043541,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Steel_-_Satin.001",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.651374896449826,
+     0.6030431206748813,
+     0.5233759667191957,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   }
+  }
+ ]
+}

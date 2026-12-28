@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "polySurface7_lambert11_0",
+  "rodzic": "polySurface7",
+  "siatka": 0,
+  "material": "lambert11",
+  "trojkaty": 824,
+  "min": [
+   -0.596,
+   -0.091,
+   3.319
+  ],
+  "max": [
+   1.553,
+   3.266,
+   3.435
+  ]
+ }
+]

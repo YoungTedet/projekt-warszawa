@@ -1,0 +1,2 @@
+Postacie (miasto.dat, m/*.dat, m/t*.ktx2): paczka Przymiarka-12 przygotowana przez ChatGPT dla Tadeusza, na podstawie ciał i skór MakeHuman (CC0 1.0).
+Przeróbka na szkielet i format gry: scripts/miasto.mjs. Upraszczanie siatek: meshoptimizer (MIT). Kodowanie tekstur: ktx2-encoder / Basis Universal (Apache 2.0).

@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 6,
+  "nazwa": "Object_6",
+  "rodzic": "Object_4",
+  "siatka": 0,
+  "material": "lambert2",
+  "trojkaty": 7748,
+  "min": [
+   -0.144,
+   0.0,
+   -0.574
+  ],
+  "max": [
+   0.143,
+   0.696,
+   0.857
+  ]
+ }
+]
