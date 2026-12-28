@@ -111,3 +111,24 @@ Na środku Patelni Waldek ogrywa ludzi w trzy kubki, a Sylwek udaje obcego i mu 
 Pliki w `src/misje/kubki/`: `kubki.js` (przebieg), `zasady.js` (rozdania, oszustwa, bez three.js), `stolik.js` (siatki, dłonie Waldka), `kwestie.js` (teksty), `miejsce.js` (położenie). Osoby są w `STALI`: `waldek`, `sylwek`, `basia`, `widz1`–`widz3`. Patelnia leży na y = −4, dlatego `Scena` ma pole `poziom`. Test: `npm run test:kubki`. Głosów jeszcze nie ma, są napisy.
 
 Sprawdzone gotowe rozwiązania: otwarte projekty gry w kubki to małe gry 2D (np. [SwapCups](https://github.com/lobreen/SwapCups-Python)) albo płatne szablony, bez oszukiwania i bez 3D, a samo tasowanie to kilkanaście linii. Dlatego zasady, kubki i stolik są nasze, a ludzie, rozmowy, portfel i karty pochodzą z gry.
+
+## 4. Randka w ciemno (misja poboczna)
+
+Na placu Centralnym Gracjan (27 lat, naprawia windy) zaczepia Oskara, bo zaraz ma randkę. Obok mechaniki szukania i naprawiania to zupełnie inna gra: Oskar siedzi na ławce naprzeciwko, widzi parę z własnych oczu i podpowiada Gracjanowi przez słuchawkę. Skrót: `?misja=randka` albo menu, zakładka Miasto. Na minimapie i w Mapach jest pomarańczowy znak zapytania, dopóki misja czeka.
+
+1. **Podpowiedzi.** Paula mówi zdanie, a gracz ma 11 s na jedną z trzech podpowiedzi (LB, RB, RT albo 1, 2, 3). To samo zdanie pada z różną miną i od miny zależy, która podpowiedź jest dobra. Y (C) przybliża jej twarz.
+2. **Trema.** Rośnie od złych podpowiedzi i ciszy. Od 62 Gracjan zaczyna przekręcać słowa, przy 100 ucieka. X (Z) uspokaja go, trzy razy na randkę.
+3. **Telefon.** Mimo podpowiedzi Gracjan dwa razy sięga po telefon, żeby zapytać Geminiego. X (Z) w ciągu 2,8 s i chowa, inaczej czyta odpowiedź na głos.
+4. **Wpadka.** Gemini odzywa się na głos i Paula pyta, czemu Gracjan z nim gada. Trzy pytania i trzy wytłumaczenia, a na końcu słuchawka: można kazać mu ją wyjąć i wtedy resztę widać tylko po minach.
+5. **Zakończenia:** sześć (`KONCE` w `kwestie.js`), dwa wygrane (150 i 120 zł oraz Gracjan w Kontaktach), jedno pół na pół (40 zł) i trzy przegrane. Po przegranej Gracjan znowu czeka na placu. Nagrodę za wygraną dostaje się raz.
+
+Od rozmowy na początku też coś zależy (`skutek`): kto uspokoi Gracjana, zaczyna z mniejszą tremą, a kto poprosi o schowanie telefonu, tylko raz musi go pilnować.
+
+Pliki w `src/misje/randka/`: `randka.js` (przebieg, kamera), `gra.js` (zasady i progi, bez three.js), `kwestie.js` (teksty), `miejsce.js` (ławki i miejsca), `pozy.js` (pozy i miny), `mina.js` (mimika). Test: `npm run test:randka`; boty pilnują trudności: kto czyta z miny, wygrywa, kto się czasem myli, wygrywa w ponad połowie prób, a kto strzela, prawie nigdy.
+
+- `mina.js` rusza kącikami ust i brwiami jednej osoby w shaderze, bo siatki osób nie mają kształtów mimiki. Działa dla każdej osoby wczytanej przez `gracz()`.
+- `polprofil()` obraca głowę w pół drogi między drugą osobą a Oskarem, bo z profilu miny nie widać.
+- Ławek `PARA` i `OSKAR` nikt nie zajmuje (`scenes.js`) i nie da się ich przesunąć (`collision.js`).
+- Osoby: M109 (`gracjan`) i M144 (`paula`) w `STALI`, więc nie chodzą w tłumie.
+
+Sprawdzone gotowe rozwiązania: silniki dialogów [ink](https://github.com/inkle/ink) i [YarnBound](https://www.npmjs.com/package/yarn-bound) prowadzą rozgałęziony tekst, ale nie znają pada, czasu na odpowiedź ani min, a rozmowy z wyborem mamy już w `scena.js`. Gotowa mimika do three.js, na przykład [TalkingHead](https://github.com/met4citizen/TalkingHead), potrzebuje modelu z kształtami twarzy, których nasze postacie nie mają. Głosów jeszcze nie ma, są napisy.
