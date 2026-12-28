@@ -31,8 +31,8 @@ export const SPOTY = [
   { id: 'stluczka', nr: 8, name: 'Po stłuczce', opis: 'Złamana latarnia leży jako długa niska rurka', x: -240, z: -264, angle: 152, parts: [
     rura([-3.6, 0, 0.3], [3.4, 0, 0.26], { r: 0.085, look: 'latarnia', nogi: 0 }), tor([[-7.4, 0], [-5.4, 0.3]], -0.6, 0.6, 'sklejka'), rzecz('zderzak', 1.9, 1.7, 24), rzecz('szklo', 0.6, 1.2), rzecz('opona', 3.4, 1.9), zapora(-3.9, 1.9, 0, 2), tasma([-3, 1.9], [0.2, 2.5], [4.6, 2.3]), ...pacholki([4.4, -1.1], [4.7, 1.2], [-4.2, -1.2], [0, 2.5])] },
   // Pień leży w poprzek jazdy, na trójkącie trawy między dwiema alejkami: z jednej wybija się deska, na drugiej ląduje. Oś u biegnie wzdłuż pnia, w stronę szczytu trójkąta.
-  { id: 'pien', nr: 9, name: 'Powalony pień', opis: 'Skok z alejki na alejkę nad drzewem po wichurze', x: 62.2, z: -263.7, angle: 266, trawa: true, start: [-4.3, -10.9], kier: 313, parts: [
-    { t: 'pien', a: [-3.6, 0.1], b: [3.1, 0], r: 0.24, h: 0.5 }, rzecz('pniak', -4.3, 1.15), rzecz('polana', -2.4, 1.7, 12), rzecz('polana', -3.4, -1.5, -30), tasma([-4.6, -2.1], [-6.4, -0.2], [-5.2, 2.4])] },
+  { id: 'pien', nr: 9, name: 'Powalony pień', opis: 'Ślizg po drzewie powalonym przez wichurę, od alejki do alejki', x: 62.2, z: -263.7, angle: 266, trawa: true, start: [-5.25, 12], kier: 207, parts: [
+    { t: 'pien', a: [-0.15, 3.4], b: [-0.25, -3.3], r: 0.24, h: 0.5 }, rzecz('pniak', -4.3, 1.15), rzecz('polana', -2.4, 1.7, 12), rzecz('polana', -3.4, -1.5, -30), tasma([-4.6, -2.1], [-6.4, -0.2], [-5.2, 2.4])] },
   { id: 'wiadukt', nr: 10, name: 'Pod wiaduktem', opis: 'Miejscówka zbudowana przez skaterów: quarter, murek i rurka', x: -247, z: 492, angle: 251, parts: [
     tor(cwiartka(5.2, 1.15, 2.4), -1.35, 1.35, 'beton', { tyl: true }), klocek(-3, 1.6, -2.4, -1.8, 0.42, 'beton'), rura([-3.4, 1.9, 0.38], [1.4, 1.9, 0.38], { nogi: 3 }), tor([[-8.6, 0], [-6.6, 0.5], [-5.4, 0.5], [-3.4, 0]], -1.2, 1.2, 'beton', { brzeg: true }), rzecz('opona', 6, 2.5), rzecz('skrzynka', -1.4, 2.75, 20), rzecz('worek', 6.8, 2.3)] },
   { id: 'dworzec', nr: 11, name: 'Bagaże pod Dworcem', opis: 'Rząd wózków bagażowych i stos walizek', x: -172, z: 240, angle: -20, parts: [
