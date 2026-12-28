@@ -64,7 +64,7 @@ export class Kebab extends Scena {
   }
   odejdzOdLady() { const g = this.g; this.zmiana = false; this.ek.pokaz(false); this.ekran.odpowiedzi(null); this.ekran.klawisze(null); this.ekran.tryb('kino'); this.lada.root.removeFromParent(); this.lada.wyczysc(); this.schowaj(false); for (const k of this.klienci) { k.kebab?.removeFromParent(); k.zwolnij(); } this.klienci = []; this.grupa.visible = true; this.bryla.off = false; this.g.pora?.(null); this.z = this.S; this.widokZOczu = null; this.stoje(...zBudy(...ROZMOWA)); g.body.root.visible = true; }
   // Na czas zmiany chowa malowane wnętrze budy, bo na jego miejscu stoi prawdziwa lada.
-  schowaj(on) { this.wnetrze ??= (() => { const l = []; this.g.scene.traverse((o) => { if (o.name === 'wnętrze Lessi' || o.name === 'żar Lessi' || o.name === 'para Lessi') l.push(o); }); return l; })(); for (const o of this.wnetrze) o.layers.set(on ? 5 : 0); }
+  schowaj(on) { if (!this.wnetrze?.length) { this.wnetrze = []; this.g.scene.traverse((o) => { if (o.name === 'wnętrze Lessi' || o.name === 'żar Lessi' || o.name === 'para Lessi') this.wnetrze.push(o); }); } for (const o of this.wnetrze) o.layers.set(on ? 5 : 0); }
   swiat(u, y, v) { const [x, z] = zBudy(u, v); return [x, y, z]; }
   zOczuOskara(dt) {
     if (!this.zmiana) return super.zOczuOskara(dt); const k = 1 - exp(-dt * 5), slucha = this.slucha ? 1 : 0, q = punkt(this.id), W = this.wych; this.patrzy += (slucha - this.patrzy) * k; this.oddech = (this.oddech ?? 0) + dt; const cu = (q[0] - 2.1) * (q[0] < 1.4 ? 0.52 : 0.45) * (1 - 0.5 * this.patrzy), cv = (q[2] - 2.5) * 0.12; W[0] += (cu - W[0]) * k; W[1] += (cv - W[1]) * k; this.rozgladaj(dt);
@@ -73,7 +73,7 @@ export class Kebab extends Scena {
   swiatlo() { return this.zmiana ? 1.2 : super.swiatlo(); }
   // Ruch wszystkiego, co żyje w scenie; ręce liczą się przed klatką postaci.
   ruch(dt) {
-    if (!this.zmiana) { this.S.krok(dt); this.S.naScene(this.grupa); return; } this.lada.krok(dt, this.podaje ? null : this.id); const oczy = this.swiat(OKO[0], OKO[1], OKO[2]); for (const k of this.klienci) k.krok(dt, oczy); this.klienci = this.klienci.filter((k) => !k.koniec || (k.kebab?.removeFromParent(), k.zwolnij(), false)); this.g.sky.touch?.();
+    if (!this.zmiana) { this.S.krok(dt); this.S.naScene(this.grupa); return; } if (!this.wnetrze.length && (this.szukaT = (this.szukaT ?? 0) - dt) < 0) { this.szukaT = 2; this.schowaj(true); } /* detale miasta dochodzą po kaflach, więc wnętrze mogło się dopiero wczytać */ this.lada.krok(dt, this.podaje ? null : this.id); const oczy = this.swiat(OKO[0], OKO[1], OKO[2]); for (const k of this.klienci) k.krok(dt, oczy); this.klienci = this.klienci.filter((k) => !k.koniec || (k.kebab?.removeFromParent(), k.zwolnij(), false)); this.g.sky.touch?.();
   }
   kamera(dt) { super.kamera(dt); if (this.zmiana) { this.lada.sameRece(this.ja.oczami, [-0.45, 1.25, 0]); this.wskazniki(dt); } }
   naEkran(q) { const v = (this.v3 ??= new THREE.Vector3()).set(...q).project(this.g.camera); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; }
