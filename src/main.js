@@ -211,7 +211,7 @@ function frame(now) {
   if (M) { // mapa: gracz stoi, a kamera krąży nad miastem
     M.kamera(camera); if (skate.active) skate.rider.zOczu(false); else body.update(mover, stride, dt, { show: !mover.flying, outside: !M.wMgle });
   } else if (skate.active) {
-    skate.update(dt, camera); if (skate.input.device === 'pad' && controls.pad.hit(B.B) && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
+    skate.update(dt, camera); if (skate.wyjdz && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {

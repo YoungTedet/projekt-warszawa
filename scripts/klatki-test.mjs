@@ -1,6 +1,6 @@
 // Nierówne klatki: jazda, skoki i gleby w prawdziwym mieście, a między nimi klatki o czasie 0, 1 ms i 100 ms. Prędkość, położenie i obie kamery muszą zostać zwykłymi liczbami, bo NaN zatrzymuje obraz do zejścia z deski.
 // node scripts/klatki-test.mjs [sekundy] [folder z innym src]
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { plik } from './osoba.mjs';
 const SEK = +(process.argv[2] ?? 14), base = process.argv[3] ? pathToFileURL(`${process.argv[3]}/`).href : new URL('../src/', import.meta.url).href, I = (p) => import(base + p);
@@ -27,4 +27,7 @@ while (performance.now() - t0 < SEK * 1000) {
 let failed = 0; const ok = (n, g, t = '') => { if (!g) failed++; console.log(`${g ? 'OK  ' : 'BŁĄD'} ${n}${t ? `: ${t}` : ''}`); };
 ok('nierówne klatki: deska i obie kamery zawsze mają zwykłe liczby', !bledy.size, `${wejscia} wejść na deskę, ${klatki} klatek, ${gleby} gleb przerwanych zejściem`); for (const [k, o] of [...bledy].slice(0, 6)) console.log(`     ${o.n} × ${k} (${o.i})`);
 ok('kamera nie odstaje od deski', daleko === 0, `${daleko} klatek dalej niż 9 m`); ok('próba jest dość duża', wejscia > 60 && klatki > 5000);
+// Stan przycisków (`hit`, `on`) ma tylko wynik `poll()`. Wywołanie ich na samym padzie zatrzymywało obraz w każdej klatce jazdy z padem.
+const { GamePad } = await I('player/gamepad.js').then((m) => ({ GamePad: Object.values(m).find((q) => q?.prototype?.poll) })), obce = []; for (const f of await readdir(new URL(base), { recursive: true })) if (f.endsWith('.js')) for (const [, m] of (await readFile(new URL(f, base), 'utf8')).matchAll(/(?:controls|C)\.pad\.(\w+)\(/g)) if (typeof GamePad.prototype[m] !== 'function') obce.push(`${f}: pad.${m}()`);
+ok('gra woła na padzie tylko metody, które on ma', !obce.length, obce.join(', '));
 if (failed) process.exitCode = 1;
