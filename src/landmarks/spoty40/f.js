@@ -24,7 +24,7 @@ export const KAJAKI = { u: 1.65, L: 2.15, w: 0.31, h: 0.4, pomost: { u: 1.1, v: 
 const J = KAJAKI, kajak = (co, u, v) => wlasny(co, u, v, 0, { bryly: [[-J.u, J.u, -0.1, 0.1, J.h - 0.01], [-J.u, J.u, -J.w + 0.03, J.w - 0.03, 0.24]], linie: [[[-J.u, 0, J.h], [J.u, 0, J.h]]] });
 
 export const PARTIA = [
-  { id: 'przeskok', nr: 58, name: 'Przeskok na Przeskoku', opis: 'Z rampy na rampę nad maską zepsutego malucha, obok belka odbojowa', x: 571.5, z: -126.7, angle: 156, parts: [
+  { id: 'przeskok', nr: 58, name: 'Przeskok na Przeskoku', opis: 'Z rampy na rampę nad maską zepsutego malucha, obok belka odbojowa', x: 527.5, z: -121, angle: 25, parts: [
     ...[-1, 1].map((s) => wlasny('rampaZaladunkowa', s * (K.przerwa + K.l / 2), 0, s < 0 ? 0 : 180, { pola: [{ u0: -K.l / 2, u1: K.l / 2, v0: -K.w, v1: K.w, h: K.h + 0.01, f: (u) => rampaW(u + K.l / 2) }] })),
     model('maluch', 0, K.auto, 90, { k: K.skala }), wlasny('awaria', 0, K.auto, 0),
     wlasny('belkaOdbojowa', 0.4, 1.75, 0, { bryly: [[-K.belka.u, K.belka.u, -K.belka.v, K.belka.v, K.belka.h]], linie: brzegi(K.belka.u, K.belka.v, K.belka.h) }),
