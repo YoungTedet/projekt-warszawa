@@ -19,7 +19,7 @@ export const POZY = {
 // Klipy bez własnych palców: [wzór nazwy, lewa, prawa]; null = luźna. Pierwszy pasujący wygrywa.
 const TRZYMA = [
   [/^(push|cart|wWozek|pBags|wSiatki|transparent|plakat|paczka|scoot|ride|drive|pull[FRBL])/, 'drazek', 'drazek'], [/^(leash|wSmycz|trolley|wWalizka|pCane|tow|walkBag|wTorba|pole|strap$)/, null, 'uchwyt'], [/^(wPlecak|straps|tourist)/, 'uchwyt', 'uchwyt'], [/^(walkSack|wSiatka)/, 'uchwyt', null],
-  [/^(call|walkCall|wTelefon|pCall|carPhone)/, null, 'ucho'], [/^(walkPhone|wEkran|phone|photo|sitPhone|pSelf|aText)/, null, 'telefon'], [/^(walkCup|wKubek|drink|sitDrink|aDrink|pTabSip)/, null, 'kubek'],
+  [/^sitKart/, 'telefon', null], [/^(call|walkCall|wTelefon|pCall|carPhone)/, null, 'ucho'], [/^(walkPhone|wEkran|phone|photo|sitPhone|pSelf|aText)/, null, 'telefon'], [/^(walkCup|wKubek|drink|sitDrink|aDrink|pTabSip)/, null, 'kubek'],
   [/^(nJog|run|dash|fist|mowaPiesc)/, 'bieg', 'bieg'], [/^mowaPalec/, null, 'wskazuje'], [/^(mowaRece|shrug|gape)/, 'otwarta', 'otwarta'],
 ].map(([w, l, p]) => [w, POZY[l] ?? null, POZY[p] ?? null]);
 const pamiec = new Map(), trzyma = (c) => { let q = pamiec.get(c); if (q === undefined) pamiec.set(c, (q = TRZYMA.find(([w]) => w.test(c)) ?? null)); return q; };

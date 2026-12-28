@@ -13,7 +13,7 @@ export class Controls {
       this.yaw -= e.movementX * 0.0022;
       this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - e.movementY * 0.0022));
     };
-    dom.addEventListener('click', () => this.lock());
+    dom.addEventListener('click', () => { if (!this.wyzwanie?.zajete) this.lock(); });
     dom.addEventListener('mousedown', (e) => { this.drag = true; if (e.button === 0) this.lewy = true; });
     addEventListener('mouseup', (e) => { this.drag = false; if (e.button === 0) this.lewy = false; });
     addEventListener('mousemove', look);
@@ -22,6 +22,7 @@ export class Controls {
       if (this.telefon?.talia.pisze && this.telefon.klawisz(e)) { e.preventDefault(); this.keys.delete(e.code); return; } // nazwa talii: polskie litery wpisuje się z Altem
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (this.menu?.open) { if (/^(Arrow|Space|Tab|Enter)/.test(e.code)) e.preventDefault(); this.menu.key(e.code, { repeat: e.repeat, shift: e.shiftKey }); return; }
+      if (this.wyzwanie?.klawisz(e)) { e.preventDefault(); this.keys.delete(e.code); return; } // wybór rywala przy stole karciarzy
       if (this.telefon?.klawisz(e)) { e.preventDefault(); this.keys.delete(e.code); return; }
       if (e.code === 'Enter' && this.menu && !e.repeat && !/^(BUTTON|SUMMARY)$/.test(document.activeElement?.tagName)) { this.menu.show(); return; }
       if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
@@ -38,6 +39,7 @@ export class Controls {
     const now = performance.now(), dt = Math.min(0.1, (now - this.padT) / 1000); let p = this.pad.poll(); this.padT = now; if (!p) return null;
     if (this.menu?.open) { this.menu.pad(p, now, B); return null; }
     if (p.hit(B.MENU) || p.hit(B.VIEW)) { this.menu?.show(); return null; }
+    if (this.wyzwanie?.otwarte) { this.wyzwanie.pad(p, now, this.pad.kind); return null; }
     p = this.telefon?.pad(p, now) ?? p;
     if (p.hit(B.Y)) { this.onAction('key', 'KeyB'); return null; } if (p.hit(B.B)) this.onAction('key', 'KeyE'); if (p.hit(B.RB)) this.onAction('key', 'KeyQ'); // łapanie i obracanie ławek
     if (p.any && !this.padUsed) { this.padUsed = true; this.onAction('key', 'KeyW'); } // chowa pomoc startową tak samo jak pierwszy krok z klawiatury

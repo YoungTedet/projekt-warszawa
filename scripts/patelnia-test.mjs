@@ -13,7 +13,7 @@ const T = new Traffic(city, { blocked: (x, z, y = 0) => w.hits(x, z, y, 0.18, 1.
 const lines = city.lowPaths.map((l) => { const o = []; for (let i = 0; i < l.p.length; i += 2) o.push([l.p[i] / 100, l.p[i + 1] / 100]); return o; }), along = (l, step, f) => { for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step); for (let k = 0; k <= n; k++) f(a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n); } };
 const shut = () => { const o = []; for (const l of lines) along(l, 0.25, (x, z) => { const y = w.floor(x, z, 0.2); if (y < -0.6 && w.hits(x, z, y, 0.4, 1.7)) o.push(`${x.toFixed(1)},${z.toFixed(1)}`); }); return o; };
 before.push(...shut());
-const plan = planScenes(city, w, W.board.stops), S = plan.spots.filter((s) => s.rola), dist = (x, z) => { let d = 1e9; for (const l of lines) along(l, 0.2, (a, b) => { d = Math.min(d, Math.hypot(a - x, b - z)); }); return d; };
+const plan = planScenes(city, w, W.board.stops), S = plan.spots.filter((s) => s.rola && s.rola !== 'karty'), dist = (x, z) => { let d = 1e9; for (const l of lines) along(l, 0.2, (a, b) => { d = Math.min(d, Math.hypot(a - x, b - z)); }); return d; };
 
 // 1. Wszyscy zostali w planie, stoją na dnie, nie w ścianie, i nikt nie wchodzi na oś ścieżki.
 for (const o of patelniaMiejsca()) if (!S.some((s) => s.id === o.id)) say('zniknęła osoba', o.id);

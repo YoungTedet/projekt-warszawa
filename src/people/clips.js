@@ -2,6 +2,7 @@
 import { ROWERY } from './rowery-dane.js';
 import { solve, cross, norm, BONES, ROW, J } from './rig.js';
 import { PATELNIA_RUCHY } from './patelnia-ruchy.js';
+import { KARCIARZE_RUCHY } from './karciarze-ruchy.js';
 
 const PI = Math.PI, TAU = PI * 2, S = Math.sin, C = Math.cos, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t), ramp = (a, b, t) => ease(clamp((t - a) / (b - a))), lerp = (a, b, t) => a + (b - a) * t;
 const L = -1, R = 1;
@@ -245,8 +246,8 @@ export const DEFS = {
   drive: loop(1, 24, (t) => { const P = carSeat(0), k = (t - 0.5) / 0.45; return { ...P, head: [-0.16 * k, 0.12, 0], armL: wheelArm(L, k), armR: wheelArm(R, k), footL: { p: [0.6, 0.12, -0.13], yaw: 0.05, pitch: -0.5, pole: [0.4, 1, -0.1] }, footR: { p: [0.66, 0.14, 0.07], yaw: -0.05, pitch: -0.6, pole: [0.4, 1, 0.1] } }; }),
   carSit: loop(13, 40, (t) => carSeat(t)),
   carPhone: loop(9, 32, (t) => ({ ...carSeat(t), head: [0.05 * S(TAU * t), 0.5, 0], armR: { to: [0.3, 0.84, 0.05], pole: [-0.3, -1, 0.5], handM: palm(R, [0.55, 0.62, -0.45], [-0.72, 0.6, 0.1]) } })),
-  pole: loop(10, 40, (t) => { const P = stand(t, { weight: 0.3, shift: 0.5, width: 0.13 }); return { ...P, armR: { to: [0.27, 1.32, 0.13], pole: [-0.2, -1, 0.6], handM: palm(R, [0.35, 0.35, -0.85], [0.6, 0, 0.3]) } }; }),
-  strap: loop(11, 40, (t) => { const P = stand(t, { weight: -0.3, shift: 0.6, width: 0.13 }); return { ...P, armR: { to: [0.13, 1.83, 0.2], pole: [0.5, -0.4, 0.8], handM: palm(R, [0.15, 1, 0], [1, 0, 0]) } }; }),
+  pole: loop(10, 28, (t) => { const P = stand(t, { weight: 0.3, shift: 0.5, width: 0.13 }); return { ...P, armR: { to: [0.27, 1.32, 0.13], pole: [-0.2, -1, 0.6], handM: palm(R, [0.35, 0.35, -0.85], [0.6, 0, 0.3]) } }; }),
+  strap: loop(11, 28, (t) => { const P = stand(t, { weight: -0.3, shift: 0.6, width: 0.13 }); return { ...P, armR: { to: [0.13, 1.83, 0.2], pole: [0.5, -0.4, 0.8], handM: palm(R, [0.15, 1, 0], [1, 0, 0]) } }; }),
   // przed deską i po niej
   ...Object.fromEntries(Object.keys(LEAPS).flatMap((k) => Object.entries(DIRS).map(([d, [x, z]]) => [k + d, leap(k, x, z)]))),
   squat: { ...loop(STAY.squat, 28, squat), once: true }, suck: { ...loop(STAY.suck, 22, suck), once: true }, jump: { ...loop(STAY.jump, 26, jumping(0.17, 0.06, [0.1, 1.5, 0.42])), once: true }, vault: { ...loop(STAY.vault, 26, jumping(0.3, 0.2, [0.12, 1.4, 0.56])), once: true },
@@ -285,6 +286,7 @@ export const DEFS = {
     armR: { to: [0.2, 0.42, 0.62], pole: [0.1, -1, 0.3], hand: [0.4, 0.3] }, armL: { to: [0.32, 0.1, 0.22], pole: [0.5, 0.6, -0.6], handM: palm(L, [0.8, -0.1, 0.4], [0, -1, 0]) } })),
   lezak: { ...loop(1, LEZAK_POZY - 1, (t) => lezak(Math.round(t * (LEZAK_POZY - 1)))), once: true },
   ...PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }),
+  ...KARCIARZE_RUCHY({ loop, sit, palm }),
 };
 
 // Wszystkie klatki w jednej tablicy; każda pętla ma na końcu powtórzony pierwszy wiersz, żeby filtr liniowy domykał cykl.
