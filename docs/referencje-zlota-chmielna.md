@@ -23,3 +23,16 @@ Z OpenStreetMap: obrysy, piętra, przejścia pod budynkami (`tunnel=building_pas
 - Treść i grafika wszystkich reklam oraz muralu: „Wisła po zmroku” (Chmielna 98), „Leżak” (Relax), „Teatr pod Sufitem” (Śliska 10), żurawie (Igrek), szyldy na pawilonie Chmielnej 98.
 - Położenie skrzynek na listy, gablot, szafek gazowych i lamp w bramach.
 - Klimatyzatory, rury spustowe i rzeczy na balkonach (`world/drobiazgi.js`).
+
+## Pasaż Wiecha od nowa (28 grudnia 2026)
+
+Kod: `src/landmarks/pasaz-wiecha.js` (układ i kolizje), `decor/pasaz-wiecha.js` (rysunek), `decor/pasaz-druk.js` (nadruki), pnącza `buildClimbers` w `world/hedge.js`, płyty w `PAVING` (`world/surface.js`).
+
+Skąd wiemy, co tam stoi:
+
+- Film spacerowy „Warszawa Nocą” (YouTube `gMDWYnrQCqk`, 10:45–11:40 i 42:55–44:50, opublikowany 8 czerwca 2025), tylko oglądany: kształt i wysokość masztów, lampy na pniach, duże jasne płyty dłuższym bokiem w poprzek, pnącza na ciemnej kratownicy z reflektorami w posadzce, żółta ławka-wyspa, podświetlone totemy, kiosk w kolorowe pola, gaj z siatką żarówek, ciemnozielone skrzynie z kwiatami. Tabela: `docs/referencje-filmy-2.md`.
+- Zdjęcia przysłane przez Tadeusza (2021) powiedziały, jakiego rodzaju rzeczy stoją w pięciu miejscach: mur z plakatami przy Relaxie, zakład foto, zielone beczki, budki, długie stoły, drewniane altany, płyty z gwiazdami. Nic z nich nie jest odrysowane ani skopiowane: wymiary, układ, napisy i grafiki są nasze.
+
+Wymyślone albo na oko: dokładne miejsca wszystkich przedmiotów, budki i ich szyldy, nazwy lokali („Słój”, „Pod Różą Wiatrów”, „Kawka i Mewa”, „Ryba na ryżu”, „Odbitka”), wszystkie plakaty i wydarzenia, nazwiska na gwiazdach, rzeźby, kolorowe folie na szkle. Maszty stoją co 17 m jak dotąd.
+
+Gotowe modele CC0 z Poly Haven: krzesła i stoliki (`outdoor_table_chair_set_01`), klimatyzatory (`exterior_aircon_unit`). Winorośli ani masztów na wolnej licencji nie znaleźliśmy, więc pnącza rosną z liści naszych żywopłotów.

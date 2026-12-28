@@ -1,26 +1,13 @@
-// Maszty Pasażu Wiecha, balkony Emilii Plater 47, turkusowe witryny Śliskiej 3 i wielkie reklamy (treść i grafika zmyślone).
+// Balkony Emilii Plater 47, turkusowe witryny Śliskiej 3 i wielkie reklamy (treść i grafika zmyślone).
 import * as THREE from 'three';
 import { Carver } from './rzezbiarz.js';
 import { Wall } from './sciana.js';
-import { MASTS, RELAX } from '../srodmiescie.js';
+import { RELAX } from '../srodmiescie.js';
 import { fotoUv, fotoPatch, fotoOn, fotoAt, NO_FOTO, LOOK } from '../../world/grafiki.js';
 import { MIEJSCA } from '../../data/grafiki.js';
 
-const range = (n) => Array.from({ length: n }, (_, i) => i), WHITE = 0xe9ebea;
+const range = (n) => Array.from({ length: n }, (_, i) => i);
 const lod = (m, name, at) => { m.name = name; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at, near: m.geometry, far: null }; return m; };
-
-// Maszt: smukły pień i cztery wygięte ramiona z oprawami na końcach.
-function masts(C) {
-  const g = [0, 0, -2, 0.4];
-  for (const [x, z, a] of MASTS) {
-    C.lathe(x, z, [[0.2, 0], [0.17, 0.5], [0.13, 5.6], [0.12, 6.2]], 8, WHITE); C.box(x - 0.3, x + 0.3, z - 0.3, z + 0.3, 0, 0.06, 0x9b9d9c);
-    for (const k of range(4)) {
-      const t = a + Math.PI / 4 + (k * Math.PI) / 2, P = [[0.08, 6], [0.55, 7.1], [1.45, 8.1], [2.7, 8.7]].map(([r, y]) => [x + Math.cos(t) * r, y, z + Math.sin(t) * r]);
-      for (const i of range(3)) C.bar(P[i], P[i + 1], 0.17 - i * 0.035, WHITE);
-      const [u, y, v] = P[3], c = Math.cos(t), s = Math.sin(t), q = (l, w) => [u + c * l - s * w, y - 0.07, v + s * l + c * w]; C.bar([u - c * 0.9, y - 0.02, v - s * 0.9], [u + c * 0.2, y, v + s * 0.2], 0.13, WHITE); C.face([q(-0.8, -0.05), q(0.15, -0.05), q(0.15, 0.05), q(-0.8, 0.05)], 0xfff1d6, [0, -1, 0], [g, g, g, g]);
-    }
-  }
-}
 
 // Emilii Plater 47: długie pełne balkony siedmiu pięter i pionowe szklane pasy klatek schodowych.
 function plater47(C) {
@@ -96,6 +83,6 @@ function ads(C) {
 
 export default function srodmiescie({ facadeMaterial }) {
   if (typeof document === 'undefined') return [];
-  const W = new Carver(), E = new Carver(), probe = new Carver(); masts(E); plater47(W); sliska3(W);
-  const out = ads(probe); return [lod(E.mesh(facadeMaterial), 'pasaż Wiecha: maszty', 260), lod(W.mesh(facadeMaterial), 'Emilii Plater 47 i Śliska 3', 300), lod(probe.mesh(facadeMaterial), 'reklamy: ramy', 200), ...out];
+  const W = new Carver(), probe = new Carver(); plater47(W); sliska3(W);
+  const out = ads(probe); return [lod(W.mesh(facadeMaterial), 'Emilii Plater 47 i Śliska 3', 300), lod(probe.mesh(facadeMaterial), 'reklamy: ramy', 200), ...out];
 }
