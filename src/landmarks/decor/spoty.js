@@ -1,6 +1,7 @@
 // Wygląd spotów z ../spoty.js: najazdy z desek i sklejki, rurki, zapory, taśmy i drobiazgi. Dwa materiały na spot: drewno (sklejka.js) i neutralna faktura barwiona wierzchołkami.
 // Duże przedmioty z pobranych modeli (koparka, namioty, palety…) dokłada world/spoty-modele.js.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Carver } from './rzezbiarz.js';
 import { BANDA, SPOTY, osie, profil } from '../spoty.js';
 import { sklejkaMaterial, fakturaMaterial } from '../../world/sklejka.js';
@@ -9,6 +10,12 @@ import { stacjaRowerow } from './stacja-rowerow.js';
 import { pienZeSkanu, zeSkanu } from '../../world/pien.js';
 import { propMaterial } from '../../world/parts.js';
 import { WLASNE } from './spoty40/index.js';
+import { sztuki, para } from '../../world/drobiazgi.js';
+import { KARTON } from '../../world/podworka.js';
+import { wczytaj } from '../../world/modele.js';
+import { FotoBuilder } from '../../world/grafiki.js';
+import { Druk, nadruki } from './druk-miasta.js';
+import { walizka, WALIZKI, naklejki, sofa, fotel, monitor, ekranMonitora, scianka } from './rekwizyty.js';
 
 const los = (i) => { const q = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return q - Math.floor(q); };
 // Carver z podniesieniem i z przedmiotami obróconymi względem spotu; wszystkie piszą do jednej siatki.
@@ -138,22 +145,16 @@ const RZECZY = {
     q.box(-1.15, 1.15, -0.32, 0.32, 0, 0.006, 0x8f8a80); for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) if (i < 5 - j || los(i * 3 + j) > 0.86) q.box(-1.12 + i * 0.25, -0.88 + i * 0.25, -0.3 + j * 0.2, -0.11 + j * 0.2, 0.006, 0.016, los(i + j * 9) > 0.5 ? 0xc9c2b2 : 0xbdb5a4);
     for (let i = 0; i < 7; i++) { const u = 0.35 + los(i) * 0.7, v = -0.22 + los(i + 20) * 0.45, a = 0.03 + los(i + 40) * 0.05; q.box(u - a, u + a, v - a * 0.7, v + a * 0.7, 0.006, 0.02, 0xc2baa9); }
   },
-  karton(q) { q.box(-0.3, 0.3, -0.25, 0.25, 0, 0.4, 0xb58c5a, { top: 0xc39a66 }); q.box(-0.302, 0.302, -0.03, 0.03, 0.02, 0.403, 0xd8c7a2); q.box(-0.18, 0.02, 0.25, 0.253, 0.12, 0.26, 0xeae6da); },
   skrzynka(q, { owoce }) { const c = 0x3f6b4a; q.box(-0.3, 0.3, -0.2, 0.2, 0, 0.03, c); for (let i = 0; i < 3; i++) { const y = 0.05 + i * 0.08; for (const s of [-1, 1]) { q.box(-0.3, 0.3, s * 0.2 - 0.01, s * 0.2 + 0.01, y, y + 0.055, c); q.box(s * 0.3 - 0.01, s * 0.3 + 0.01, -0.2, 0.2, y, y + 0.055, c); } } for (const a of [-0.3, 0.3]) for (const b of [-0.2, 0.2]) q.box(a - 0.02, a + 0.02, b - 0.02, b + 0.02, 0, 0.28, 0x355c3f); if (owoce) for (let i = 0; i < 9; i++) q.lathe(-0.2 + (i % 5) * 0.1, i < 5 ? -0.08 : 0.08, [[0, 0.1], [0.05, 0.14], [0.05, 0.19], [0, 0.23]], 7, [0xc8321f, 0xe0a02a, 0x88a83a][i % 3]); },
-  walizka(q, { stoi, u }) { const c = [0x24466b, 0x7a2430, 0x2f3134, 0x5a6a4a][Math.floor(los(u * 9) * 4)], g = stoi ? q : q; if (stoi) { g.box(-0.21, 0.21, -0.13, 0.13, 0.05, 0.66, c); for (let i = -2; i < 3; i++) g.box(i * 0.07 - 0.008, i * 0.07 + 0.008, -0.137, 0.137, 0.09, 0.62, 0x1b1d1f); g.box(-0.1, 0.1, -0.02, 0.02, 0.96, 0.99, 0x1b1d1f); for (const s of [-1, 1]) g.walec([s * 0.09, 0.66, 0], [s * 0.09, 0.97, 0], 0.008, 5, 0xa9aeb0); for (const a of [-0.17, 0.17]) for (const b of [-0.09, 0.09]) g.box(a - 0.02, a + 0.02, b - 0.02, b + 0.02, 0, 0.05, 0x151617); } else { g.box(-0.34, 0.34, -0.16, 0.16, 0, 0.25, c); for (let i = -2; i < 3; i++) g.box(-0.33, 0.33, i * 0.055 - 0.006, i * 0.055 + 0.006, 0.02, 0.256, 0x1b1d1f); g.box(-0.08, 0.08, 0.16, 0.19, 0.11, 0.14, 0x151617); } },
   torba(q) { q.walec([-0.28, 0.16, 0], [0.28, 0.16, 0], 0.16, 10, 0x3b4d66, 0x2c3b50); q.box(-0.12, -0.08, -0.17, 0.17, 0.05, 0.36, 0x1f2732); q.box(0.08, 0.12, -0.17, 0.17, 0.05, 0.36, 0x1f2732); },
-  sofa(q) { const c = 0x6d7a52, k = 0x7d8a60; q.box(-1, 1, -0.45, 0.4, 0.08, 0.32, c); q.box(-1, 1, -0.45, -0.2, 0.32, 0.8, c); for (const s of [-1, 1]) q.box(s * 1 - 0.09, s * 1 + 0.09, -0.45, 0.42, 0.06, 0.58, c); for (const s of [-1, 1]) q.box(s * 0.46 - 0.43, s * 0.46 + 0.43, -0.2, 0.4, 0.32, 0.45, k); for (const a of [-0.9, 0.9]) for (const b of [-0.38, 0.34]) q.box(a - 0.03, a + 0.03, b - 0.03, b + 0.03, 0, 0.08, 0x3a2b1e); },
   opona(q) { q.lathe(0, 0, [[0.18, 0.02], [0.3, 0], [0.33, 0.05], [0.33, 0.15], [0.3, 0.2], [0.18, 0.18], [0.16, 0.1], [0.18, 0.02]], 16, 0x222325); },
   plansza(q, { nr }) { // fotogram na stelażu: niebo i sylwetka miasta, za każdym razem inna
     const N = [[0x6ea0c8, 0xe8d6b0, 0x3a4654], [0xd98a5a, 0xf2c98c, 0x3c2f3a], [0x243352, 0x5a6c96, 0x10151f], [0xb9c4c8, 0xe6e6e0, 0x5a6468]][nr % 4]; q.box(-0.95, 0.95, -0.02, 0.02, 0.5, 1.95, 0x24272a); for (const s of [-1, 1]) { q.box(s * 0.85 - 0.025, s * 0.85 + 0.025, -0.03, 0.03, 0, 2, 0x4a4f53); q.box(s * 0.85 - 0.04, s * 0.85 + 0.04, -0.35, 0.35, 0, 0.04, 0x4a4f53); }
     for (const s of [-1, 1]) { const v = s * 0.024, w = s * 0.027; q.face([[-0.88, 0.57, v], [0.88, 0.57, v], [0.88, 1.88, v], [-0.88, 1.88, v]], N[0], [0, 0, s]); q.face([[-0.88, 0.57, v * 1.05], [0.88, 0.57, v * 1.05], [0.88, 1.1, v * 1.05], [-0.88, 1.1, v * 1.05]], N[1], [0, 0, s]); for (let i = 0; i < 11; i++) { const a = -0.88 + i * 0.16, h = 0.72 + los(nr * 13 + i) * 0.42; q.face([[a, 0.57, w], [a + 0.158, 0.57, w], [a + 0.158, h, w], [a, h, w]], N[2], [0, 0, s]); } q.face([[-0.12, 0.57, w * 1.1], [0.12, 0.57, w * 1.1], [0.05, 1.3, w * 1.1], [0, 1.72, w * 1.1], [-0.05, 1.3, w * 1.1]], N[2], [0, 0, s]); } },
   ekran(q) { for (const u of [-2.6, 2.6]) { q.walec([u, 0, 0], [u, 3.7, 0], 0.04, 8, 0x2c2f31); q.walec([u, 0.02, 0.9], [u, 2.2, 0], 0.025, 6, 0x2c2f31, null); q.box(u - 0.2, u + 0.2, 0.7, 1.1, 0, 0.14, 0x8f8c85); } q.box(-2.6, 2.6, -0.02, 0.02, 0.95, 3.65, 0x1c1e20); q.face([[-2.48, 1.05, -0.026], [2.48, 1.05, -0.026], [2.48, 3.55, -0.026], [-2.48, 3.55, -0.026]], 0xe9e9e4, [0, 0, -1]); },
-  scianka(q) { q.box(-2, 2, -0.03, 0.03, 0, 2.4, 0x7e1420); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const u = -1.68 + i * 0.67, y = 0.4 + j * 0.55; for (const [r, c] of [[0.13, 0xe7c566], [0.085, 0x7e1420]]) q.face(Array.from({ length: 5 }, (_, k) => { const t = (k / 5) * Math.PI * 2 + Math.PI / 2; return [u + Math.cos(t) * r, y + Math.sin(t) * r, r > 0.1 ? -0.033 : -0.036]; }), c, [0, 0, -1]); } for (const u of [-1.7, 1.7]) q.box(u - 0.04, u + 0.04, 0, 0.7, 0, 0.05, 0x3a3d40); },
   cokol(q) { q.box(-0.3, 0.3, -0.3, 0.3, 0, 0.9, 0xd2cfc6); q.walec([0, 0.9, 0], [0.06, 1.35, 0.05], 0.13, 9, 0x744a33, 0x65402c, 0.05); q.lathe(0.1, 0.06, [[0, 1.33], [0.14, 1.42], [0.16, 1.52], [0.1, 1.64], [0, 1.68]], 12, 0x744a33); },
   krzesla(q) { const c = 0x8a5a34; for (let i = 0; i < 5; i++) { const y = i * 0.13; q.box(-0.21, 0.21, -0.21, 0.21, y + 0.42, y + 0.45, c); q.box(-0.21, 0.21, -0.23, -0.2, y + 0.55, y + 0.68, c); } for (const a of [-0.19, 0.19]) { q.walec([a, 0, 0.19], [a, 0.96, 0.19], 0.013, 5, 0x2c2f31); q.walec([a, 0, -0.21], [a, 1.2, -0.23], 0.013, 5, 0x2c2f31); } },
   terminal() {}, // razem z listwą w stacja-rowerow.js
-  fotel(q) { const c = 0x2f3336; for (let i = 0; i < 5; i++) { const t = (i / 5) * Math.PI * 2; q.walec([0, 0.1, 0], [Math.cos(t) * 0.28, 0.06, Math.sin(t) * 0.28], 0.016, 5, 0x1d1f21); } q.walec([0, 0.08, 0], [0, 0.44, 0], 0.025, 7, 0x8a8f92); q.box(-0.24, 0.24, -0.24, 0.24, 0.44, 0.52, c); q.box(-0.22, 0.22, -0.28, -0.22, 0.6, 1.05, c); q.box(-0.03, 0.03, -0.3, -0.26, 0.46, 0.7, 0x1d1f21); },
-  monitor(q) { q.box(-0.28, 0.28, -0.02, 0.02, 0.1, 0.44, 0x1b1d1f); q.box(-0.26, 0.26, 0.02, 0.023, 0.12, 0.42, 0x0c0e11); q.box(-0.1, 0.1, -0.1, 0.08, 0, 0.02, 0x2b2e30); q.box(-0.02, 0.02, -0.04, -0.02, 0.02, 0.2, 0x2b2e30); },
   kamera(q) { for (const a of [0.4, 2.5, 4.6]) q.walec([Math.cos(a) * 0.45, 0, Math.sin(a) * 0.45], [0, 1.1, 0], 0.018, 6, 0x1d1f21); q.box(-0.2, 0.2, -0.09, 0.09, 1.12, 1.34, 0x1b1d1f); q.walec([0.2, 1.23, 0], [0.42, 1.23, 0], 0.07, 10, 0x101113, 0x2c3a4a); q.walec([-0.05, 1.46, 0], [0.12, 1.46, 0], 0.09, 10, 0x1b1d1f); q.box(-0.32, -0.2, -0.03, 0.03, 1.2, 1.3, 0x2b2e30); },
   reflektor(q) { for (const a of [0.3, 2.4, 4.5]) q.walec([Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5], [0, 0.75, 0], 0.016, 6, 0x1d1f21); q.walec([0, 0.6, 0], [0, 1.95, 0], 0.018, 6, 0x2b2e30); q.box(-0.17, 0.12, -0.17, 0.17, 1.86, 2.2, 0x202224); q.face([[0.125, 1.89, -0.14], [0.125, 1.89, 0.14], [0.125, 2.17, 0.14], [0.125, 2.17, -0.14]], [2.4, 2.1, 1.5], [1, 0, 0]); for (const s of [-1, 1]) q.face([[0.12, 1.88, s * 0.17], [0.3, 1.84, s * 0.27], [0.3, 2.22, s * 0.27], [0.12, 2.18, s * 0.17]], 0x17191a, [0, 0, s]); },
   banda(q, { len }) { const L = len / 2, h = BANDA - 0.05; q.box(-L, L, -0.05, 0.05, 0, h, 0xeff1ef); q.box(-L, L, -0.056, 0.056, 0, 0.12, 0xdca818); q.box(-L, L, -0.07, 0.07, h, BANDA, 0x1f4f9c); for (let u = -L; u <= L + 0.01; u += len / 4) q.box(u - 0.012, u + 0.012, -0.058, 0.058, 0.12, h, 0xb6bab9); },
@@ -168,6 +169,25 @@ const RZECZY = {
   szklo(q) { for (let i = 0; i < 26; i++) { const a = los(i) * 6.28, r = los(i + 40) * 0.8, s = 0.012 + 0.025 * los(i + 80), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.6; q.face([[u - s, 0.006, v], [u + s, 0.008, v + s], [u + s * 0.4, 0.012, v - s]], 0xbfd4d2, [0, 1, 0]); } },
   zderzak(q) { q.box(-0.8, 0.8, -0.06, 0.06, 0.02, 0.24, 0x7d8a94); for (const s of [-1, 1]) q.walec([s * 0.8, 0.13, 0], [s * 0.95, 0.13, 0.3], 0.1, 7, 0x7d8a94); q.box(-0.26, 0.26, 0.06, 0.066, 0.08, 0.19, 0xe9e9e4); },
 };
+// Rekwizyty jako instancje (rekwizyty.js): [klucz pary, model, zasięg, zasięg dokładnego, plik .glb]. Karton z pliku ma 0,52 × 0,34 × 0,39 m, więc skala przywraca wymiary spotu (0,6 × 0,4 × 0,5).
+const SZTUKI = { karton: () => [KARTON.klucz, KARTON.model, 90, 35, KARTON.plik], walizka: (p) => [`walizka ${!!p.stoi}`, walizka(p.stoi), 110, 32], sofa: () => ['sofa', sofa, 150, 40], fotel: () => ['fotel biurowy', fotel, 110, 32], monitor: () => ['monitor', monitor, 90, 28] };
+const wSztukach = (p) => p.t === 'rzecz' && (p.co in SZTUKI || p.co === 'scianka');
+function rekwizyty(s) { // oddaje [instancje do pul, zwykłe siatki]
+  const pule = [], wg = new Map(), d = new Druk(), foto = new FotoBuilder(), G = [], { w } = osie(s);
+  for (const p of s.parts) {
+    if (p.ukryty || !wSztukach(p)) continue; const [x, z] = w(p.u, p.v), y = (s.y ?? 0) + (p.y ?? 0), a = ((s.angle + p.rot) * Math.PI) / 180, C = Math.cos(a), S = Math.sin(a), kier = ([i, j, k]) => [i * C - k * S, j, i * S + k * C], na = (i, j, k) => { const v = kier([i, j, k]); return [x + v[0], y + v[1], z + v[2]]; };
+    if (p.co === 'scianka') { const l = []; scianka(l, d, foto, na, kier); for (const g of l) G.push(g.rotateY(-a).translate(x, y, z)); continue; }
+    const nr = Math.floor(los(p.u * 9 + p.v * 5) * 4), [klucz, model, at, hdAt, plik] = SZTUKI[p.co](p); if (!wg.has(klucz)) wg.set(klucz, { co: p.co, model, at, hdAt, plik, list: [] }); wg.get(klucz).list.push(p.co === 'karton' ? { x, y, z, a: a + Math.PI / 2, sx: 1.28, sy: 1.18, sz: 1.16 } : { x, y, z, a, col: p.co === 'walizka' ? WALIZKI[nr] : undefined });
+    if (p.co === 'walizka') naklejki(d, p.stoi, nr + Math.round(p.v * 3 + 9), na, kier); if (p.co === 'monitor') ekranMonitora(d, na, kier);
+  }
+  const out = []; for (const [klucz, { co, model, at, hdAt, plik, list }] of wg) {
+    const m = sztuki(`spot ${s.id} ${co}`, para(klucz, model), list, { at, hdAt, cast: true, plik }); if (!s.dol) { pule.push(m); continue; }
+    let stan = 0; m.onBeforeRender = () => { if (stan || !plik) return; stan = 1; wczytaj(plik.nazwa).then((k) => { if (k) { m.geometry = m.userData.lod.near = k.geometria; m.material = k.material; } }); }; m.userData.lod = { at, near: m.geometry, far: null }; out.push(m); // pod ziemią nie ma pul, model podmienia się w miejscu
+  }
+  if (G.length) { const g = mergeGeometries(G.map((k) => { if (k.attributes.uv) k.deleteAttribute('uv'); return k; })), m = new THREE.Mesh(g, propMaterial); g.computeBoundingSphere(); m.name = `spot ${s.id} ścianka`; m.castShadow = m.receiveShadow = true; m.userData.lod = { at: 230, near: g, far: null }; out.push(m); }
+  if (d.p.length) { const g = d.geometria(), m = new THREE.Mesh(g, nadruki()); m.name = `spot ${s.id} druk`; m.receiveShadow = true; m.userData.lod = { at: G.length ? 160 : 45, near: g, far: null }; out.push(m); }
+  if (foto.p.length) out.push(foto.mesh(`spot ${s.id} znaki`, 160)); return [pule, out];
+}
 const CZESCI = {
   tor, klocek, rura: (q, d, p) => rura(q, p), rzecz: (q, d, p) => RZECZY[p.co](q.sub(p.u, p.v, p.rot, p.y ?? 0), p, d),
   plyta(q, d, { u0, u1, v0, v1 }) { const n = Math.max(1, Math.round((u1 - u0) / 2.3)), l = (u1 - u0) / n, m = Math.max(1, Math.round((v1 - v0) / 1.2)), w = (v1 - v0) / m; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const e = 0.02 * (los(i * 3 + j) - 0.5); d.quad(q, [[u0 + i * l + 0.012, 0.018, v0 + j * w + 0.01 + e], [u0 + (i + 1) * l - 0.012, 0.018, v0 + j * w + 0.01 + e], [u0 + (i + 1) * l - 0.012, 0.018, v0 + (j + 1) * w - 0.01 + e], [u0 + i * l + 0.012, 0.018, v0 + (j + 1) * w - 0.01 + e]], [0, 1, 0], [0.95, 0.92, 0.88], [0, 0, 1, 1]); } },
@@ -182,6 +202,8 @@ const CZESCI = {
   },
 };
 
+// Instancje w osobnym zestawie dekoracji, bo World.gather() bierze do pul tylko siatki z grup o nazwie na „kafel”.
+export function rekwizytySpotow() { const g = new THREE.Group(); g.name = 'kafelek spotów'; for (const s of SPOTY) if (!s.dol) for (const m of rekwizyty(s)[0]) g.add(m); return [g]; }
 export const spoty = () => siatki(SPOTY.filter((s) => !s.dol));
 export const spotyPodZiemia = () => siatki(SPOTY.filter((s) => s.dol)); // dokłada je underground/index.js
 function siatki(lista) {
@@ -190,7 +212,7 @@ function siatki(lista) {
     const q = new Rys({ x: s.x, z: s.z, angle: s.angle, y: s.y ?? 0 }), d = new Drewno(q), { w } = osie(s);
     const m = new Rys({ x: s.x, z: s.z, angle: s.angle, y: s.y ?? 0 }), gotowe = []; // m: rzeczy z materiałami z przedmioty.js (metal, lakier, guma…)
     for (const p of s.parts) if (p.t === 'wlasny' && !p.ukryty) { const f = WLASNE[p.co]; if (!f) throw new Error(`spoty40: brak rysunku ${p.co}`); const sub = (r) => r.sub(p.u, p.v, p.rot, p.y); gotowe.push(...(f(sub(q), d, p, sub(m), { x: s.x, z: s.z, angle: s.angle, y: s.y ?? 0 }) ?? [])); }
-    for (const p of s.parts) if (!p.ukryty && CZESCI[p.t] && !zeSkanu(p)) CZESCI[p.t](q, d, p); if (s.parts.some(zeSkanu)) out.push(...pienZeSkanu(s)); // pień, pniak i kloce to skany
+    for (const p of s.parts) if (!p.ukryty && CZESCI[p.t] && !zeSkanu(p) && !wSztukach(p)) CZESCI[p.t](q, d, p); out.push(...rekwizyty(s)[1]); if (s.parts.some(zeSkanu)) out.push(...pienZeSkanu(s)); // pień, pniak i kloce to skany
     for (const p of s.parts) if (p.t === 'plyta' || (p.t === 'tor' && s.trawa)) { const [a, b] = p.t === 'plyta' ? [p.u0, p.u1] : [p.p[0][0], p.p.at(-1)[0]]; cover.push([[[a, p.v0], [b, p.v0], [b, p.v1], [a, p.v1]].map(([u, v]) => w(u, v))]); }
     for (const k of gotowe) { k.name = `spot ${s.id} ${k.name || 'własny'}`; k.castShadow = !/druk/.test(k.name); k.receiveShadow = true; k.geometry.computeBoundingSphere(); k.userData.lod ??= { at: 230, near: k.geometry, far: null }; out.push(k); }
     const metal = m.mb.i.length ? m.mesh(propMaterial) : null;
