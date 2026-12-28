@@ -283,7 +283,7 @@ world.stream().then(async () => {
   traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = rzeczy.walkers = traffic.sim.walkers; rzeczy.walkers.rzeczy = rzeczy; rzeczy.idlers = traffic.idlers.spots; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
   await rest();
   underground.keep(traffic.crowd.pool.sets); await underground.build(rest);
-  // Mieszkańcy (238 osób) wczytują się porcjami od razu po ruchu ulicznym; do tego czasu ulice są puste, bo dawnych postaci już nie ma.
+  // Mieszkańcy (296 osób) wczytują się porcjami od razu po ruchu ulicznym; do tego czasu ulice są puste, bo dawnych postaci już nie ma.
   import('./people/miasto.js').then(({ Miasto }) => new Miasto(traffic.crowd.pool).load({ renderer, camera, target: post.enabled ? post.main : null, world })).then((n) => { traffic.crowd.pool.miasto = parts.ludzie = n; n.blisko = !!graphics.get('skin'); stats.ludzie = performance.now(); skate.menu.extend('Ustawienia', () => [n.credits]); telefon?.mapa.przygotuj(); /* mapa w telefonie składa się w tle, gdy miasto jest już pełne */ if (import.meta.env.DEV) window.__app.ludzie = n; }).catch((e) => console.warn('Mieszkańcy:', e.message));
   // Głosy dochodzą po starcie; bez nagrań (bare) rozmowy idą na samych dymkach. ?glosy=proba (tylko serwer deweloperski) wstawia dźwięki zastępcze.
   const trial = import.meta.env.DEV && new URLSearchParams(location.search).get('glosy') === 'proba';

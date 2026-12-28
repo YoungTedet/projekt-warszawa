@@ -23,7 +23,7 @@ export class Porcje {
 
 // Osobne pliki KTX2 tego samego formatu i rozmiaru jako jedna tablica na karcie. `pliki` = adresy, null = warstwa pusta (przezroczysta czerń). Naraz wczytuje się `naraz` plików, a po wysłaniu każdy zwalnia pamięć.
 // Tablicę można potem uzupełniać: `await t.userData.warstwa(numer, adres)`; warstwy zapasowe zamów jako null.
-export async function tablicaKTX2(renderer, loader, pliki, { kolor = false, powtarzaj = false, anizotropia = 4, porcje = new Porcje(renderer), naraz = 4 } = {}) {
+export async function tablicaKTX2(renderer, loader, pliki, { kolor = false, powtarzaj = false, anizotropia = 4, porcje = new Porcje(renderer), naraz = 4, pomin = 0 } = {}) { // pomin: ile największych poziomów opuścić
   const praca = pliki.map((p, i) => [p, i]).filter((q) => q[0]); let t = null, teraz = null, kolej = Promise.resolve();
   const zaloz = (a) => { // sam przydział pamięci, bez danych; three woła potem subarray() tylko dla zgłoszonej warstwy
     t = new THREE.CompressedArrayTexture(a.mipmaps.map((m, l) => ({ width: m.width, height: m.height, data: { BYTES_PER_ELEMENT: 1, subarray: () => teraz.mipmaps[l].data } })), a.mipmaps[0].width, a.mipmaps[0].height, pliki.length, a.format, a.type);
@@ -31,7 +31,7 @@ export async function tablicaKTX2(renderer, loader, pliki, { kolor = false, powt
     t.source.dataReady = false; t.needsUpdate = true; renderer.initTexture(t); t.source.dataReady = true;
   };
   const warstwa = async (nr, plik, l = loader) => {
-    const a = await l.loadAsync(plik); const wyslij = async () => {
+    const a = await l.loadAsync(plik); if (pomin) a.mipmaps.splice(0, pomin); const wyslij = async () => {
       if (!t) { zaloz(a); await porcje.krok(Infinity); } const p = t.mipmaps; if (a.format !== t.format || a.mipmaps.length !== p.length || a.mipmaps[0].width !== p[0].width || a.mipmaps[0].height !== p[0].height) throw new Error(`KTX2: inny format lub rozmiar: ${plik}`);
       teraz = a; t.addLayerUpdate(nr); t.needsUpdate = true; try { renderer.initTexture(t); } finally { teraz = null; } const n = a.mipmaps.reduce((s, m) => s + m.data.byteLength, 0); a.dispose(); await porcje.krok(n);
     };

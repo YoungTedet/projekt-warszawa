@@ -1,4 +1,4 @@
-// Obsada miasta: kto z 238 osób (obsada-spis.js) gra którego przechodnia, pasażera, siedzącego albo osobę ze scenki. Bez three.js; siatki rysuje miasto.js.
+// Obsada miasta: kto z 296 osób (obsada-spis.js) gra którego przechodnia, pasażera, siedzącego albo osobę ze scenki. Bez three.js; siatki rysuje miasto.js.
 // Postać z `person()` (wardrobe.js) zostaje opisem roli: ziarno, wiek, płeć, język i rzeczy w dłoniach. Wygląd zawsze bierze się z obsady, po numerze w `P.osoba`.
 import { OSOBY } from './obsada-spis.js';
 import { GRACZ_WPIS } from './gracz-spis.js';
@@ -23,7 +23,7 @@ export class Obsada {
   // Im mniej, tym lepiej pasuje. `clip` = ruch stałego miejsca, `rower` = osoba jedzie, `obok` = numery osób w pobliżu.
   koszt(i, P, { clip = '', rower = false, obok = null } = {}) {
     const o = OSOBY[i], dziecko = P.age < 0.2; if (o.w !== +!!P.woman) return Infinity; let k = this.uzyte[i] * 10 + hash(P.seed ?? 0.5, 300 + i) * 6;
-    if (dziecko) k += o.wiek > 0.3 ? 80 : 0; else { k += Math.abs(o.wiek - P.age) * 20; if (przedzial(o.wiek) !== przedzial(P.age)) k += (P.age > STARY) !== (o.wiek > STARY) ? 200 : 14; }
+    if (dziecko) k += (o.wiek > 0.3 ? 80 : 0) + (o.rola || o.id[0] !== 'M' ? 80 : 0); /* zmniejszony dorosły z zarostem albo w stroju z pracy nie wygląda na dziecko */ else { k += Math.abs(o.wiek - P.age) * 20; if (przedzial(o.wiek) !== przedzial(P.age)) k += (P.age > STARY) !== (o.wiek > STARY) ? 200 : 14; }
     k += Math.abs((o.karnacja ?? 0) - (P.shade ?? 0)) * 45; if (o.dluga && SIEDZI.test(clip)) k += 60; if (o.dluga && rower) k += 200;
     if (rower) k += (o.rower ? (this.jada.has(i) ? 1000 : -400) : o.kask ? -30 : 0) + (o.skala < 0.9 || o.skala > 1.08 ? 40 : 0) + (o.styl === 'biuro' || o.styl === 'klasyka' ? 25 : 0); else if (o.kask) k += 60; else if (o.rower) k += 60; // pieszo tylko wtedy, gdy nikt inny nie pasuje, bo ta sama osoba jeździ na rowerze
     if (P.typ) k += TYP[P.typ]?.some((t) => t === o.styl || t === o.id) ? -25 : 0; if (P.rola) k += o.rola === P.rola ? -80 : 0; else if (o.rola && o.rola !== 'rowerzysta') k += 8;

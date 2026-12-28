@@ -78,7 +78,7 @@ function ktx(renderer, base) { const l = new KTX2Loader().setTranscoderPath(`${b
 
 export class Miasto {
   constructor(pool) { this.pool = pool; this.on = false; this.blisko = true; /* opcja grafiki „Ludzie z bliska” */ this.gdzie = new Int16Array(OSOBY.length).fill(-1); this.miejsca = Array.from({ length: BLISKO }, () => ({ kto: -1, uzyte: -1, ile: 0 })); this.kolejka = new Map(); this.wToku = 0; this.zle = new Set(); this.licznik = [0, 0, 0, 0]; }
-  credits = { label: 'Mieszkańcy miasta', value: '', sub: '241 osób, w tym 238 przygotował ChatGPT na zlecenie Tadeusza. Bazy ciał, twarzy i ubrań: MakeHuman (CC0). Teksty licencji: /miasto/licencje.txt' };
+  credits = { label: 'Mieszkańcy miasta', value: '', sub: '296 osób, w tym 238 przygotował ChatGPT na zlecenie Tadeusza. Bazy ciał, twarzy i ubrań: MakeHuman (CC0). Teksty licencji: /miasto/licencje.txt' };
   async load({ renderer, camera, target, world = null, base = `${import.meta.env.BASE_URL}miasto/` }) {
     const porcje = (this.porcje = new Porcje(renderer)); this.renderer = renderer; this.base = base;
     const loader = ktx(renderer, base);
@@ -88,7 +88,7 @@ export class Miasto {
     const idx = new Uint32Array(I + BLISKO * MAX_I); await rozwin(buf, P.idx, idx.subarray(0, I), 1, porcje); this.zakres = [1, 2, 3].map((l) => info.osoby.map((o) => [o.poziomy[l][0] * 4, o.poziomy[l][1]]));
     for (const o of info.osoby) { let od = Infinity, k = 0; for (const l of [1, 2, 3]) { od = Math.min(od, o.poziomy[l][0]); k = Math.max(k, o.poziomy[l][0] + o.poziomy[l][1]); } for (let i = od; i < k; i++) idx[i] += o.v0; } g.setIndex(new THREE.BufferAttribute(idx, 1)); this.g = g; await porcje.krok(); // w pliku numery wierzchołków są liczone od początku osoby
     const stale = new Float32Array(N * 12); info.osoby.forEach((o, i) => stale.set(stala(o), i * 12)); const tO = new THREE.DataTexture(stale, 3, N, THREE.RGBAFormat, THREE.FloatType); tO.needsUpdate = true;
-    const obrazy = await tablicaKTX2(renderer, loader, Array.from({ length: info.obrazy }, (_, i) => { const n = i + 1 - (info.obrazy - (info.nowe ?? 0)); return `${base}m/${n > 0 ? `n${n}` : `t${i + 1}`}.ktx2`; }), { kolor: true, powtarzaj: true, porcje, naraz: 6 });
+    const obrazy = await tablicaKTX2(renderer, loader, Array.from({ length: info.obrazy }, (_, i) => { const n = i + 1 - (info.obrazy - (info.nowe ?? 0)); return `${base}m/${n > 0 ? `n${n}` : `t${i + 1}`}.ktx2`; }), { kolor: true, powtarzaj: true, porcje, naraz: 6, pomin: +new URLSearchParams(globalThis.location?.search).has('lekko') });
     const clips = clipTexture(), U = (this.U = { tBones: { value: clips }, uRows: { value: clips.image.height }, uCols: { value: clips.image.width / ROW }, tOsoby: { value: tO }, uUv: { value: info.uv }, tLudzie: { value: obrazy }, uLamps: worldUniforms.uLamps }), e = (this.mesh = siatka(g, CAP, U));
     const C = (this.cien = { s: new Int32Array(CAP), c: new Int32Array(CAP) }), zamien = () => { [e._multiDrawStarts, C.s] = [C.s, e._multiDrawStarts]; [e._multiDrawCounts, C.c] = [C.c, e._multiDrawCounts]; }; e.onBeforeShadow = zamien; e.onAfterShadow = zamien; // do cienia idą prostsze siatki
     e.name = 'ludzie'; e.userData.place = 'both'; e.visible = false; await wgrajSiatke(renderer, g, porcje); await compile(renderer, [e], camera, this.pool.scene, target); await porcje.krok(Infinity);
