@@ -281,7 +281,7 @@ export class LightMaps {
   pass(material, rt) { this.quad.material = material; this.draw(this.quad, rt, false); }
   // Raz na kilkanaście klatek sprawdza, czy doszły budynki lub latarnie; jeśli tak, przelicza mapy, po jednym kroku na klatkę.
   step(n) {
-    if (this.wait) return; if (this.jobs.length) { this.jobs.shift()(); return; }
+    if (this.wait) return; if (this.jobs.length) { const f = this.jobs.shift(); if (f()) this.jobs.unshift(f); return; } // zadanie, które oddaje true, ma jeszcze coś na następną klatkę
     if (n % (this.calm > 8 ? 300 : 30)) return; // po zbudowaniu miasta zagląda rzadko
     const solid = [], heads = [], shops = [], fixed = []; let k = 0;
     this.scene.traverse((o) => {
@@ -296,7 +296,10 @@ export class LightMaps {
     if (sign === this.sign) { this.calm++; return; } this.calm = 0;
     if (sign !== this.seen) { this.seen = sign; return; } // czekamy, aż przestanie przybywać
     this.sign = sign; if (!this.fitted) this.fit(solid);
-    this.jobs = [() => this.heights(solid), () => this.pass(this.mOpen, maps.open), () => this.lamps(heads, shops, fixed), ...this.bounceJobs(), () => this.readBack()];
+    // Mapa wysokości powstaje porcjami po ok. 400 tys. wierzchołków, a źródła światła po 3 ms na klatkę, bo gracz już jeździ i całość naraz szarpała obrazem.
+    const parts = []; let room = 0; for (const o of solid) { if (room <= 0) { parts.push([]); room = 4e5; } parts.at(-1).push(o); room -= o.geometry.attributes.position.count; }
+    const lamps = this.lamps(heads, shops, fixed), slice = () => { const t = performance.now(); while (performance.now() - t < 3) if (lamps.next().done) return false; return true; };
+    this.jobs = [...parts.map((l, i) => () => this.heights(l, !i)), () => this.pass(this.mOpen, maps.open), slice, ...this.bounceJobs(), () => this.readBack()];
   }
   // Shadery map kompilują się obok gry, a liczenie rusza, gdy są gotowe (najpóźniej po 15 s).
   fit(solid) {
@@ -308,15 +311,15 @@ export class LightMaps {
   }
   bounceJobs() { return [() => this.pass(this.mShade, this.s), () => this.pass(this.mBounce, maps.bounce)]; }
   setSun(dir, lamps) { for (const m of this.glows) m.visible = lamps; this.sun.value.set(dir.x, dir.y, dir.z, 0); if (this.sign) this.jobs.push(...this.bounceJobs()); }
-  heights(list) {
+  heights(list, first = true) {
     const g = new THREE.Group(); g.matrixWorldAutoUpdate = false;
     for (const o of list) { const m = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, this.mHeight, 0) : new THREE.Mesh(o.geometry, this.mHeight); if (o.isInstancedMesh) { m.instanceMatrix = o.instanceMatrix; m.count = o.count; } m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrixWorld.copy(o.matrixWorld); m.frustumCulled = false; g.add(m); }
-    this.draw(g, this.h, true);
+    this.draw(g, this.h, first);
   }
-  lamps(heads, shops, fixed = []) {
+  * lamps(heads, shops, fixed = []) { // yield: tu można przerwać do następnej klatki
     const at = [], dir = [], M = new THREE.Matrix4();
-    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 42 : 23); dir.push(0, 0, 0, (y > 6 ? 540 : 145) * age); } }
-    for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 11); dir.push(nx, nz, 1, 13); }
+    for (const p of heads) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); const age = 0.72 + 0.5 * ((Math.abs(Math.sin(a.getX(i) * 12.9898 + a.getZ(i) * 78.233)) * 43758.5453) % 1); at.push(a.getX(i), y, a.getZ(i), y > 6 ? 42 : 23); dir.push(0, 0, 0, (y > 6 ? 540 : 145) * age); } yield; }
+    for (const s of shops) for (let i = 0; i < s.count; i++) { s.getMatrixAt(i, M); const e = M.elements, nx = -e[8], nz = -e[10]; at.push(e[12] + nx * 0.3, 1.9, e[14] + nz * 0.3, 11); dir.push(nx, nz, 1, 13); if (i % 64 === 63) yield; }
     for (let i = 0; i < hallSpots.length; i += 4) { const [x, z, nx, nz] = hallSpots.slice(i, i + 4); at.push(x + nx * 0.4, 2, z + nz * 0.4, 12); dir.push(nx, nz, 1, 9); }
     for (let i = 0; i < floodSpots.length; i += 5) { at.push(...floodSpots.slice(i, i + 4)); dir.push(0, 0, 0, floodSpots[i + 4]); }
     // Oprawy landmarków (maszty placu, podcienie, wejścia): ich świecące wierzchołki łączymy w źródła co 2,6 m. Źródła leżą w siatce, bo przeglądanie wszystkich przy każdym wierzchołku zatrzymywało grę.
@@ -325,7 +328,7 @@ export class LightMaps {
     for (const o of fixed) {
       const p = o.geometry.attributes.position, c = o.geometry.attributes.color; o.updateWorldMatrix(true, false); const v = new THREE.Vector3();
       for (let i = 0; i < p.count; i++) {
-        if (c.getX(i) <= 2) continue; v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (!(v.y > 2.2 && v.y < 13)) continue;
+        if (i % 512 === 511) yield; if (c.getX(i) <= 2) continue; v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (!(v.y > 2.2 && v.y < 13)) continue;
         let near = false; for (let a = -1; a < 2 && !near; a++) for (let b = -1; b < 2 && !near; b++) for (const j of cells.get(key(v.x, v.z) + a * 100003 + b) ?? []) if (Math.abs(at[j] - v.x) < C && Math.abs(at[j + 2] - v.z) < C && Math.abs(at[j + 1] - v.y) < 3) { near = true; break; }
         if (near) continue; const mast = v.y > 7.5; at.push(v.x, v.y, v.z, mast ? 28 : 11); dir.push(0, 0, mast ? 0 : 2, mast ? 330 : 2.6 * v.y);
         if (!mast && v.y > 5.5) { at.push(v.x, v.y, v.z, 24); dir.push(0, 0, 0, 210); } index(); // kandelabry placu Defilad: niższe od masztów, ale świecą na całą okolicę; pod dachem to źródło gasi mapa wysokości
