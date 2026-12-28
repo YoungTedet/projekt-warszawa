@@ -110,7 +110,7 @@ const DROBNE = { smietnik: [0.25, 0.25, 0.62], karton: [0.3, 0.25, 0.4], wiadro:
 const RAD = Math.PI / 180;
 export const osie = (s) => { const c = Math.cos(s.angle * RAD), n = Math.sin(s.angle * RAD); return { w: (u, v) => [s.x + u * c - v * n, s.z + u * n + v * c], l: (x, z) => [(x - s.x) * c + (z - s.z) * n, (z - s.z) * c - (x - s.x) * n] }; };
 export const profil = (p, u) => { if (u <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (u <= p[i][0]) return p[i - 1][1] + ((p[i][1] - p[i - 1][1]) * (u - p[i - 1][0])) / (p[i][0] - p[i - 1][0]); return p.at(-1)[1]; };
-const obrot = (u, v, rot) => { const c = Math.cos(rot * RAD), s = Math.sin(rot * RAD); return (x, z) => [u + x * c - z * s, v + x * s + z * c]; };
+export const obrot = (u, v, rot) => { const c = Math.cos(rot * RAD), s = Math.sin(rot * RAD); return (x, z) => [u + x * c - z * s, v + x * s + z * c]; };
 const kwadrat = (f, x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => f(x, z));
 
 // Obrysy w osiach spotu: { q: czworokąt, h, y0?, tor? }. Z nich powstają kolizje, szukanie wolnego miejsca i test.

@@ -1,3 +1,4 @@
+import { Grajace } from './grajace.js';
 import { Track } from './bank.js';
 import { contactOf } from '../skate/ruch.js';
 
@@ -14,7 +15,7 @@ export const JOINT = { beton: [3.53, 0.35], granit: [0.6, 0.3], szyna: [0.7, 0.9
 // Siła toczenia względem jazdy 5 m/s; rośnie aż do najszybszych zjazdów (14 m/s).
 export const pace = (v) => (v < 5 ? (v / 5) ** 1.15 : (Math.min(v, 15) / 5) ** 0.8);
 export class Board {
-  constructor(bank, out) { this.bank = bank; this.out = out; this.roll = new Track(bank, out); this.edge = new Track(bank, out); this.skid = new Track(bank, out); this.studs = new Track(bank, out); this.wind = new Track(bank, out); this.ground = 'plyty'; this.s = null; this.far = 0; this.held = false; }
+  constructor(bank, out) { this.bank = bank; this.out = out; this.roll = new Track(bank, out); this.edge = new Track(bank, out); this.skid = new Track(bank, out); this.studs = new Track(bank, out); this.wind = new Track(bank, out); this.ground = 'plyty'; this.s = null; this.far = 0; this.held = false; this.gra = new Grajace(); }
   get surf() { return SURF[this.ground] ?? SURF.plyty; }
   // hard: dźwięk samej deski lub krawędzi, niezależny od nawierzchni
   play(name, gain, o = {}) { const S = this.surf; return this.bank.play(name, { to: this.out, gain, ...o, rate: (o.rate ?? 1) * (o.hard ? 1 : S.rate), cut: o.hard ? o.cut ?? 0 : Math.min(o.cut ?? 20000, S.cut) }); }
@@ -55,6 +56,7 @@ export class Board {
   // Raz na klatkę; null = nie jedziemy.
   frame(s) {
     this.s = s; const S = this.surf;
+    this.gra.frame(s, (name, gain, o) => this.play(name, gain, { hard: true, ...o }));
     if (!s) { for (const t of [this.roll, this.edge, this.skid, this.wind, this.studs]) { t.use(null); t.set(0, 1, 2000); } this.held = false; return; }
     const v = Number.isFinite(s.v) ? Math.abs(s.v) : 0, on = s.state === 'roll' && v > 0.05, k = pace(v), side = on ? Math.abs(s.slide || 0) * clamp(v / 4) : 0;
     if (on) this.roll.use(`toczenie:${S.as ?? this.ground}`);
