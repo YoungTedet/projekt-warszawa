@@ -179,6 +179,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Smugi latarni na nawierzchni to piąta liczba w `GLOSS` (`surface.js`); licz je z prawie płaskiej normalnej `Ns`, bo pełna faktura iskrzy w ruchu.
 - Kamień Pałacu: płytki dostają ściany rozpoznane po kolorze wierzchołka (`mur` w `decor/palac-kultury.js`), więc po zmianie `STONE`, `RIB` lub `TRIM` sprawdź próg.
 - Domy Centrum: `src/data/domy-centrum.js` to jeden spis najemców, lokali, plansz i szyldów. Reklama może tam wisieć tylko dla sklepu z tego samego budynku (`npm run test:domy`). Po zmianie lokali uruchom `npm run data:build`.
+- Rzeczy za szybą świecące nocą: w `lampMaterial` barwa wierzchołka z `b + 4` (`wnetrze()` w `src/world/kiosk.js`) = powierzchnia, którą oświetla lampa w środku. Napisy na instancjach mebli: geometria z `Druk.geometria()` i wspólny atlas `druk-miasta.js` (`druk()` w `furniture.js`).
 - Marki są parodiami: ta sama sieć ma wszędzie tę samą nazwę i znak (`ZNAK`, `MARKI`), a tabela jest w `docs/grafiki.md`.
 - `src/data/grafiki.js` jest generowany: zmieniaj `scripts/grafiki/spis.json` i `grafiki-dane.js`, potem `python3 scripts/grafiki/atlas.py`. Surowe obrazy leżą poza gitem w `robocze/grafiki`.
 - Siatki na ścianach domów: `SIATKI` w `grafiki-dane.js`, rysuje `decor/siatki.js`; przy balkonach odstęp 1,35 m.

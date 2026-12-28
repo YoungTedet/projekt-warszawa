@@ -38,6 +38,9 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Ławki stacji Świętokrzyska | `underground/stacje-drobne.js` (`lawka`) | 171,6, −389,8 | 10 (antresola i peron M2) | 2 | listwy z fazą, stalowe płaskowniki, stopy na śrubach |
 | Ekrany odjazdów i słupki kolejki w hali dworca | `decor/dworzec-hala.js` | −206,5, 326,5 | 4 + 2 rzędy | 1 | prawdziwe wiersze odjazdów w ramce, z tyłu plakat, cokół i kratki; słupki toczone, taśma z zaczepami |
 | Cokoły kandelabrów na placu | `decor/plac-meble.js` (`plyta`) | 98,4, −14,4 | 8 słupów po 4 płyty | 1 | odlewana ramka, rozeta, klapa z zamkiem i tabliczką |
+| Paczkomaty OutPost | `world/paczkomat.js` | −146,4, 162,9 | 36 | 1 | wypukłe drzwiczki ze szparami, uchwyty i zamki, tabliczki z numerami, ekran z menu, czytnik, daszek ze świetlówką, naklejki i instrukcja na bokach; 1308 trójkątów zamiast ok. 10 tys. |
+| Skrzynki pocztowe | `world/skrzynka.js` | 235,3, −99 | 11 | 1 | łukowy dach, klapka wrzutu pod okapem, drzwiczki z zawiasami i zamkiem, godziny opróżniania w ramce, znak Poczty Wolskiej; ok. 820 trójkątów |
+| Kioski | `world/kiosk.js` | 215,1, 229,4 | 6 | 2 | wnętrze za szybami: regał z towarem, lodówka, kasa, krzesło ze swetrem; okienko z ladą, gazety, markiza, szyld „Bezruch”, światło nocą |
 | Zamki wypożyczalni rowerów | `world/street.js` (`dock`) | −439,2, 178 | 24 | 1 | znak „Kółko” na bokach; sam rower z bliska był już gotowym modelem (`docs/modele.md`), prosty zostaje tylko z daleka |
 
 ## Do zrobienia
@@ -48,9 +51,6 @@ W plikach, które wolno było zmieniać, nic z listy nie zostało.
 
 | Przedmiot | Plik | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Kiosk | `world/furniture.js:69` | 215,1, 229,4 | 6 | 2 | sprawdzić po zmianach agenta od tekstur |
-| Paczkomat | `world/furniture.js` (`szafa`) | −146,4, 162,9 | 37 | 1 | ekran z treścią, numery skrytek |
-| Skrzynka pocztowa | `world/furniture.js` | 235,3, −99 | 12 | 1 | godziny opróżniania na tabliczce |
 | Monitor i fotele biurowe spotu | `decor/spoty.js:138` | 62,8, −424,8 | 1 + 3 | 2 | na ekranie obraz zamiast ciemnego prostokąta |
 | Kartony spotów | `decor/spoty.js:122` | −552,8, 150 | 14 | 2 | gotowy `public/modele/cardboard_box_01.glb` |
 | Walizki spotu | `decor/spoty.js:124` | −169,5, 237,1 | 5 | 2 | zaokrąglone rogi, kółka, uchwyt |
