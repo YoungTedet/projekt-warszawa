@@ -183,6 +183,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - Domy Centrum: `src/data/domy-centrum.js` to jeden spis najemców, lokali, plansz i szyldów. Reklama może tam wisieć tylko dla sklepu z tego samego budynku (`npm run test:domy`). Po zmianie lokali uruchom `npm run data:build`.
 - Rzeczy za szybą świecące nocą: w `lampMaterial` barwa wierzchołka z `b + 4` (`wnetrze()` w `src/world/kiosk.js`) = powierzchnia, którą oświetla lampa w środku. Napisy na instancjach mebli: geometria z `Druk.geometria()` i wspólny atlas `druk-miasta.js` (`druk()` w `furniture.js`).
 - Zadaszenia z OSM (`k: 1`) rysuje w całości `src/world/zadaszenia.js`, a `addSolid` w `buildings.js` kończy się na nich od razu. Konstrukcja mieści się między `y0` a `y1`, słupy stoją tam, gdzie dawniej; rodzaj (`stal`, `drewno`, `szklo`, `plyta`) wynika z koloru w OSM, wysokości i ścian obok.
+- Rekwizyty spotów z bliska (karton, walizka, sofa, fotel, monitor) to instancje: modele w `src/landmarks/decor/rekwizyty.js`, wpis w `SZTUKI` w `decor/spoty.js`. Dokładną wersję (`hd`) pokazują tylko pule z grup o nazwie na „kafel”, a pod ziemią pul nie ma, więc tam model podmienia się w miejscu.
 - Marki są parodiami: ta sama sieć ma wszędzie tę samą nazwę i znak (`ZNAK`, `MARKI`), a tabela jest w `docs/grafiki.md`.
 - `src/data/grafiki.js` jest generowany: zmieniaj `scripts/grafiki/spis.json` i `grafiki-dane.js`, potem `python3 scripts/grafiki/atlas.py`. Surowe obrazy leżą poza gitem w `robocze/grafiki`.
 - Siatki na ścianach domów: `SIATKI` w `grafiki-dane.js`, rysuje `decor/siatki.js`; przy balkonach odstęp 1,35 m.
@@ -191,6 +192,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - `hallSpots` w `light.js`: szklane hole (`lobby`) dopisuje `decor/skorki.js`, nocą świecą na chodnik.
 - Barwę asfaltu ustala mnożnik na początku `asphalt` w `surface.js`, a nie kolor `road`, bo b/r wierzchołka niesie zużycie.
 - `src/skate/leap.js` – pomoc przy skoku nad schodami: próbne loty liczą dobrą prędkość z geometrii, `leap` w `LEVELS` to [odległość od krawędzi, najsłabsze wybicie], `LEAST` najmniejsza część potrzebnej prędkości. Działa tylko tam, gdzie `collision.stairs()` zna stopnie.
+- Krawędź spotu może grać pod ślizgiem: trzecie pole linii `'klawisze'` lub `'dzwon'` (`src/audio/grajace.js`, `npm run test:grajace`).
 - Sieci sklepów: `src/data/sieci.js` (wzorzec z OSM → nazwa, kolory, znak); znaki rysuje `scripts/grafiki/parodie.py`, a reklamę w witrynie wskazuje `MARKI` w `grafiki-dane.js`.
 - `src/main.js`: `underground.keep(...)` musi stać w osobnej linii; w komentarzu gracz znika pod ziemią (pilnuje `test:znika`).
 - Gra zaczyna się o złotej godzinie; do porównań i pomiarów zawsze podawaj `&pora=day|golden|night`.

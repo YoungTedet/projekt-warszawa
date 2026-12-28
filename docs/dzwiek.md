@@ -84,3 +84,7 @@ Stan: próba do odsłuchu. W grze i w repozytorium nie ma żadnego takiego pliku
 - `node scripts/audio-test.mjs`: przepisy, suwaki, stany deski, 5 minut jazdy bez narastania źródeł.
 - `node scripts/audio-test.mjs --chrome PORT`: poziomy, widmo, przesterowanie i trzaski w prawdziwym WebAudio. Potrzebuje serwera deweloperskiego i Chrome sterowanego przez HTTP (`/js`).
 - Liczby nie zastąpią odsłuchu: po zmianie brzmienia trzeba posłuchać.
+
+## Grające krawędzie
+
+`src/audio/grajace.js`: krawędź spotu z trzecim polem linii (`[a, b, 'klawisze']` albo `[a, b, 'dzwon']`) gra pod ślizgiem. Klawisze stroją do pentatoniki i rosną od `a` (basy) do `b`, dzwon bije raz na końcu `b`. Oba dźwięki są syntezowane w `src/audio/recipes.js` (`klawisz`, `dzwon`). Sprawdza `npm run test:grajace`.

@@ -159,3 +159,67 @@ Filmy N (czerwiec 2025) i Z (grudzień 2026), w obu sucho: **odbić w kałużach
 | Z 18:00–21:50 | park Świętokrzyski, ogrody światła | Wielkie, świecące kwiaty, dmuchawce i motyle, zabarwiają alejkę na czerwono i zielono | 5–6 m | 3 | sezon zimowy, **nie dodawać** |
 
 Zasada z obu filmów: **duże ulice są chłodnobiałe, Chmielna i park ciepłe, a najjaśniejsze przy ziemi są witryny, nie latarnie.** Niebo jest prawie czarne; granat widać tylko na początku filmu Z, tuż po zachodzie.
+
+## 5. Kino letnie na placu Defilad (w grze „Odlot”)
+
+Obejrzane w przeglądarce, nic nie zapisane do projektu. Nazwa w grze to „Odlot”, więc prawdziwe znaki opisuję tylko kształtem i barwą. Plakaty, napisy i grafiki trzeba narysować własne.
+
+Źródła:
+- **A** – organizator, podsumowanie i galeria 2026: https://kinoteka.pl/wydarzenia/wydarzenia-na-zywo/lot-kino-letnie-w-strone-zachodzacego-slonca/ (zdjęcia DSC06226, DSC06137, DSC05011, DSC06041, DSC06158)
+- **B** – sponsor, galeria 2025: https://www.lot.com/pl/pl/odkrywaj/o-lot/nasze-dzialania/lot-kino-letnie (zdjęcia 04, 12, 22, 61, 66)
+- **C** – film organizatora 2024, 1:18, **ujęcie z drona w 0:12**: https://www.youtube.com/watch?v=gT_1uoFoTgw
+- **D** – film organizatora 2025, 1:03: https://www.youtube.com/watch?v=2MVj4TF2ChE
+- **E** – Pałac Kultury, zapowiedź 2026: https://pkin.pl/aktualnosci-i-wydarzenia/lot-kino-letnie-w-strone-zachodzacego-slonca/
+- **F** – biuro prasowe sponsora, 29.05.2025: https://biuroprasowe.lot.com/405501-polskie-linie-lotnicze-lot-ponownie-zapraszaja-w-filmowy-rejs-dookola-swiata-lot-kino-letnie-startuje-3-czerwca
+- **G** – Trójka, 13.06.2025: https://trojka.polskieradio.pl/artykul/3537361,najwieksze-w-polsce-kino-pod-chmurka-w-repertuarze-joker-i-amelia
+- **H** – regulamin 2026 (przeczytane strony 1–4 z 15): https://kinoteka.pl/wp-content/uploads/2026/05/REGULAMIN-Kino-Letnie-2026.pdf
+
+### Fakty
+
+| Co | Opis | Źródło | Pewn. |
+|---|---|---|---|
+| Miejsce | Plac przed południowym skrzydłem Pałacu (wejście do kina), od strony Al. Jerozolimskich, pasaż Iłłakowiczówny. **Nie** od strony Marszałkowskiej | A, E, F | 3 |
+| Kierunek | Ekran stoi bliżej Pałacu, na osi wieży, i patrzy na południe, ku Alejom; widzowie patrzą na północ, więc nad ekranem mają wieżę | A (DSC06226), B (04), C | 3 |
+| Ekran 2025–2026 | Płaski, jasny prostokąt w ramie z czarnej, rurowej kratownicy; obraz 16:9 pośrodku, po bokach szare pola; po obu stronach wiszą czarne kolumny głośnikowe | A, B (04) | 3 |
+| Wymiary ekranu | Rama ok. 16 × 6,5 m, dolna krawędź ok. 2 m nad ziemią. **Moje wyliczenie** z proporcji do skrzydła Pałacu na zdjęciu, żadne źródło nie podaje wymiarów | A (DSC06226) | 2 |
+| Podstawa | Pod ekranem pas ogrodzenia z banerem na całą szerokość i trochę dalej: 2026 fioletowy, 2025 błękitny, z napisem ciemnym i znaczkami słońca i księżyca | A, B (12) | 3 |
+| Ekran 2024 | Wysoka brama z aluminiowej kratownicy, z reflektorami u góry; za dnia płótno podwinięte pod belkę | C 0:34 | 2 |
+| Sektor przedni | Na asfalcie, dwa bloki po **8 rzędów**, w rzędzie ok. 13–16 leżaków, przejście środkiem ok. 3 m; wszystkie granatowe z białym znakiem | C 0:12 | 3 |
+| Taras | Za sektorem przednim pas jasnych płyt i kilka niskich stopni na całą szerokość; na nim ok. 10 pomarańczowych puf, w czasie seansu ludzie siedzą też na stopniach | C 0:12, A | 3 |
+| Sektor tylny | Trzy bloki zwężające się między trawnikami: środkowy ok. 10 leżaków szerokości i ok. 12 rzędów (pomarańczowe, z tyłu czarne), wschodni granatowy, pomarańczowy i żółty, zachodni czarny i biały | C 0:12 | 2 |
+| Układ 2026 | Podobny: prawy blok biało-błękitny, lewy czerwony, między nimi przejście ok. 3 m z pasem drobnej kostki; najdalszy rząd biały | A (DSC06226) | 3 |
+| Leżak | Klasyczny: rama z jasnego, surowego drewna, jeden pas płótna, u góry oparcia doszyta klapa z nadrukiem; część z podłokietnikami | A, B (12, 61) | 3 |
+| Wymiary leżaka | ok. 0,6 × 1,2 m, oparcie ok. 0,9 m nad ziemią, rząd od rzędu ok. 1,3–1,5 m (na oko) | A, B | 2 |
+| Strefa komfortu | Osobny sektor granatowych leżaków z podłokietnikami, odgrodzony chromowanymi słupkami z granatową taśmą i tabliczką w chromowanej ramce | B (22, 61) | 3 |
+| Liczba miejsc | 2025: **900 leżaków** (G). 2026: leżaki rozłożono łącznie 78 960 razy na 42 seanse (A), czyli średnio ok. 1880 na seans; to moje dzielenie | A, G | 3 / 2 |
+| Kabina projekcyjna | Na osi, na końcu widowni: **dwa kontenery jeden na drugim**, dolny granatowy, górny jasny z dwoma oknami, z boku wielki baner; razem ok. 5,2 m wys. | A (DSC06137), C 0:12 | 3 |
+| Ogrodzenie | Stalowe barierki koncertowe, ok. 1,1 m wys., z boków i z tyłu; przy ekranie wyższy płot z banerem | A, B (22), H | 3 |
+| Wejście | Wstęp wolny, opaska lub bilet wydawane przy wejściu, liczba ograniczona; kolejka stoi na alejce wzdłuż trawnika, przy czarnych latarniach. Dokładnego miejsca bramki nie widać | A (DSC05011), H, D 0:06 | 3, bramka 1 |
+| Bary i budki | Po stronie wschodniej czarny, kontenerowy bar z uniesioną klapą i białym światłem w środku; do tego namiot-pająk (granatowy, czarny), czerwone namioty ekspresowe, pomarańczowe stoisko, samochód dostawczy | C 0:12, D 0:15–0:40, A | 3; strona świata 2 |
+| Kącik zachodni | Trzy różowe leżaki plażowe, palmy w donicach podświetlone pomarańczowo, ramka do zdjęć | C 0:12, 1:04 | 3 |
+| Ścianka z samolotem | Długi panel ok. 10 × 2,5 m, zdjęcia nieba, zorzy i miast, granatowy bok ze znakiem; **wycięty z płyty samolot** wystaje poza górną krawędź po lewej: biały kadłub, granatowe litery, granatowy ogon | B (22) | 3 |
+| Znak świetlny | Pionowy stos trzech prostokątnych kasetonów, każdy lekko obrócony: niebieski, różowy i żółty; grube, białe litery z granatowym cieniem, w miejscu jednej litery ekran z trójkątem odtwarzania, a z rogu górnego wylatuje **biały samolot**. Ten sam stos jest nadrukiem na leżakach | B (66, 12) | 3 |
+| Barwy | Granat ok. #1d2f8f, błękit plakatu ok. #3f8fd0, róż #e58aa8, żółć #f0b632, biel; 2026 także fiolet ok. #4a3aa0 (odczytane na oko z ekranu) | A, B | 2 |
+| Światło | W czasie seansu **okoliczne lampy są wyłączane** (G). Świecą: ekran, okna kabiny, bar, Pałac (fioletowy w 2026, czerwono-niebieski w 2025) i pojedyncze latarnie przy skrzydle. Twarze pierwszych rzędów lekko rozjaśnia ekran | G, A, B (04) | 3 |
+| Dni i godziny | Wtorek, czwartek i sobota; czerwiec i lipiec 21.30, sierpień i wrzesień 20.30; strefa otwarta 2 godziny wcześniej. Sezon 2026: 2.06–5.09 | E, F, H | 3 |
+| Obsługa | Średnio 40 osób na seans, rozkładają leżaki przed każdym pokazem | A | 3 |
+
+### Za dnia
+
+Widać: rama ekranu, kabina z kontenerów, bary i barierki stoją na placu przez cały sezon (D, C w świetle dziennym, przed otwarciem). Dron w C pokazuje rozstawione, **puste** leżaki w niskim słońcu przed seansem.
+Zgaduję: w południe i w dni bez seansu leżaki są złożone, skoro rozkłada się je na każdy pokaz. Zdjęcia z południa nie znalazłem. Życzenie Tadeusza („za dnia pusto”) spełniają oba warianty; najładniejszy i zgodny z dronem: puste, rozstawione leżaki, wyłączony, szary ekran, zamknięte bary.
+
+### Gdzie w grze (domysł, do sprawdzenia na zrzucie)
+
+Oś Pałacu z `palac-kultury.js`: u rośnie na południe, v na zachód, `FRAME` = (12,5; 5,7), 70°. Z porównania drona z trawnikami w `city.json`:
+
+| Element | u | x, z |
+|---|---|---|
+| ekran | ok. 145 | ok. 62, 142 |
+| sektor przedni | ok. 153–167, v od −13 do 13 | ok. 65–70, 150–163 |
+| taras i stopnie | ok. 170–178 | ok. 71–73, 165–173 |
+| sektor tylny, między trawnikami | ok. 180–200, v od −9 do 9 | ok. 74–81, 175–194 |
+| kabina | ok. 206 | ok. 83, 199 |
+
+W tym miejscu gra ma dziś w pasie |v| < 28 parking: 16 zaparkowanych aut na u = 141 i 155. Trzeba je na czas kina zdjąć. Drzew i ławek w środku pasa nie ma. Widzowie patrzą w stronę −u, czyli azymut ok. 340°.
+W pełnej skali to 900 leżaków; w grze zbyt wiele osobnych modeli, więc instancje, a siedzących tylko część.

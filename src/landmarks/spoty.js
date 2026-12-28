@@ -96,6 +96,15 @@ export const SPOTY = [
 
 // Bryły modeli do kolizji: [x0, x1, z0, z1, wysokość] w osiach modelu (docs/spoty-modele.md); kilka brył tam, gdzie jedna byłaby za duża.
 const BRYLY = {
+  konik: [[-0.6, 0.45, -0.12, 0.12, 0.95], [0.4, 0.75, -0.07, 0.07, 1.34]],
+  antena: [[-0.7, 0.7, -0.3, 0.3, 0.75]],
+  fortepian: [[-0.95, 0.86, -0.1, 0.74, 1.07], [-0.1, 0.86, -0.4, -0.1, 1.07], [0.2, 0.86, -0.74, -0.4, 1.07], [0.86, 1.03, -0.75, 0.75, 0.83]],
+  maluch: [[-1.45, 1.5, -0.74, 0.74, 0.87], [-1, 0.5, -0.6, 0.6, 1.38]],
+  rozek: [[-0.3, 0.3, -0.3, 0.3, 1.95]],
+  ul: [[-0.58, 0.58, -0.36, 0.36, 1.2]],
+  wanna: [[-0.75, 0.75, -0.41, 0.41, 0.63]],
+  skarbiec: [[-2.39, -1.42, -2.07, -1.24, 3.13], [0.74, 2.39, -2.07, -1.24, 3.13], [-1.42, 0.74, -2.07, -1.24, 0.34], [-0.07, 1.51, -0.5, 2.11, 2.81]],
+  zawor: [[0.03, 0.11, -0.04, 0.02, 0.24], [-0.136, 0.03, -0.04, 0.02, 0.12]],
   // modele z paczki spoty40 (docs/spoty-modele.md)
   beczka: [[-0.18, 0.18, -0.18, 0.18, 0.36]], wozek_sklepowy: [[-0.45, 0.45, -0.27, 0.27, 0.75]], budka: [[-0.33, 0.33, -0.29, 0.29, 2]], kon: [[-0.82, 0.82, -0.17, 0.17, 1.06]], opony: [[-0.28, 0.28, -0.28, 0.28, 0.72]], tlumik: [[-0.6, 0.23, -0.18, 0.18, 0.37], [0.23, 0.6, -0.09, 0.09, 0.27]],
   sztanga: [[-0.8, -0.66, -0.2, 0.2, 0.45], [0.66, 0.8, -0.2, 0.2, 0.45]],
@@ -110,7 +119,7 @@ const DROBNE = { smietnik: [0.25, 0.25, 0.62], karton: [0.3, 0.25, 0.4], wiadro:
 const RAD = Math.PI / 180;
 export const osie = (s) => { const c = Math.cos(s.angle * RAD), n = Math.sin(s.angle * RAD); return { w: (u, v) => [s.x + u * c - v * n, s.z + u * n + v * c], l: (x, z) => [(x - s.x) * c + (z - s.z) * n, (z - s.z) * c - (x - s.x) * n] }; };
 export const profil = (p, u) => { if (u <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (u <= p[i][0]) return p[i - 1][1] + ((p[i][1] - p[i - 1][1]) * (u - p[i - 1][0])) / (p[i][0] - p[i - 1][0]); return p.at(-1)[1]; };
-const obrot = (u, v, rot) => { const c = Math.cos(rot * RAD), s = Math.sin(rot * RAD); return (x, z) => [u + x * c - z * s, v + x * s + z * c]; };
+export const obrot = (u, v, rot) => { const c = Math.cos(rot * RAD), s = Math.sin(rot * RAD); return (x, z) => [u + x * c - z * s, v + x * s + z * c]; };
 const kwadrat = (f, x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => f(x, z));
 
 // Obrysy w osiach spotu: { q: czworokąt, h, y0?, tor? }. Z nich powstają kolizje, szukanie wolnego miejsca i test.

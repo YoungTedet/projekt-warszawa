@@ -43,22 +43,31 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Kioski | `world/kiosk.js` | 215,1, 229,4 | 6 | 2 | wnętrze za szybami: regał z towarem, lodówka, kasa, krzesło ze swetrem; okienko z ladą, gazety, markiza, szyld „Bezruch”, światło nocą |
 | Zadaszenia z OSM (bryły z `k: 1`) | `world/zadaszenia.js` | −262,6, 404,7 | 88 | 0 | cienka połać z obróbką zamiast płyty 0,5 m; z bliska blacha trapezowa albo deski na płatwiach, rygle, zastrzały, stopy słupów, rynna z rurą, oprawy świecące nocą; szkło na stalowych szprosach przy rondzie ONZ, podsufitka z paneli w wysokich daszkach |
 | Zamki wypożyczalni rowerów | `world/street.js` (`dock`) | −439,2, 178 | 24 | 1 | znak „Kółko” na bokach; sam rower z bliska był już gotowym modelem (`docs/modele.md`), prosty zostaje tylko z daleka |
+| Kartony spotów | `decor/spoty.js`, `world/podworka.js` (`KARTON`) | −552,8, 150 | 14 (2 pod ziemią) | 2 | gotowy model `cardboard_box_01.glb` w jednej puli z kartonami podwórek; z daleka proste pudło z taśmą |
+| Walizki spotu | `decor/rekwizyty.js` (`walizka`) | −169,5, 237,1 | 5 | 2 | zaokrąglona skorupa z żebrami, suwak, podwójne kółka, wysuwany uchwyt, zamek, naklejki i zawieszka bagażowa |
+| Sofy spotów | `decor/rekwizyty.js` (`sofa`) | −324,2, 74,7 | 2 | 2 | poduchy z fałdami i lamówką, wałki podłokietników, toczone nóżki, narzucona poduszka |
+| Fotele biurowe | `decor/rekwizyty.js` (`fotel`) | 64,3, −421,3 | 3 | 2 | pięć ramion z podwójnymi kółkami, podnośnik, wyprofilowane siedzisko i oparcie, podłokietniki |
+| Monitor | `decor/rekwizyty.js` (`monitor`) | 62,8, −424,8 | 1 | 2 | na ekranie montaż filmu z deski; ramka, tył z kratką, stopa, kabel, dioda |
+| Ścianka sponsorska | `decor/rekwizyty.js` (`scianka`) | 452,1, 170 | 1 | 2 | czarna tkanina na ramie, znaki dziewięciu zmyślonych marek na przemian z „Złotym Kółkiem”, lampki, z tyłu stelaż z zastrzałami i workami |
 
 ## Do zrobienia
 
 W plikach, które wolno było zmieniać, nic z listy nie zostało.
 
-## W plikach zajętych przez inne zadania (tylko do wiadomości)
+## Znalezione w ostatnich plikach (tylko do wiadomości)
+
+`slupki.js`, `underground/witryny.js`, `tarasy-dach.js` i `stacja-rowerow.js` przeczytane w całości: bez zaślepek. W dwóch pozostałych i obok nich zostało:
 
 | Przedmiot | Plik | x, z | Sztuk | Razi | Propozycja |
 |---|---|---|---|---|---|
-| Monitor i fotele biurowe spotu | `decor/spoty.js:138` | 62,8, −424,8 | 1 + 3 | 2 | na ekranie obraz zamiast ciemnego prostokąta |
-| Kartony spotów | `decor/spoty.js:122` | −552,8, 150 | 14 | 2 | gotowy `public/modele/cardboard_box_01.glb` |
-| Walizki spotu | `decor/spoty.js:124` | −169,5, 237,1 | 5 | 2 | zaokrąglone rogi, kółka, uchwyt |
-| Sofa spotu | `decor/spoty.js:126` | −324,2, 74,7 | 2 | 2 | poduchy zamiast pudełek |
-| Ścianka sponsorska | `decor/spoty.js:134` | 452,1, 170 | 1 | 2 | parodie marek z `docs/grafiki.md` zamiast plam |
-
-W `slupki.js`, `metro-trains.js`, `underground/witryny.js`, `tarasy-dach.js`, `upuszczone.js` i `stacja-rowerow.js` nic nie wpisano: te pliki nie były czytane w całości.
+| Tablica kierunku na czole pociągu metra | `underground/metro-trains.js` (`build`, ostatnie `face` przed lampami) | 281,4, 87,8 (pod ziemią) | 4 typy pociągów, oba czoła | 3 | pomarańczowy prostokąt; napis „Kabaty” lub „Młociny” z `TRACKS[].to`, jak na tablicach peronu |
+| Szyba i kabina motorniczego | `underground/metro-trains.js` (`build`, `face` od 1,95 m) | 281,4, 87,8 (pod ziemią) | 4 typy | 2 | gładki ciemny prostokąt; rama, wycieraczka i zarys pulpitu za szybą |
+| Siedzenia w wagonach | `underground/metro-trains.js` (`build`, `q.seat`) | 260,1, 33,7 (pod ziemią) | 8–10 ław na wagon | 2 | dwie długie skrzynki na ławę; osobne kubełki co 0,52 m, z podziałem i boczną osłoną |
+| Reflektory „okrągłe” | `underground/metro-trains.js` (`lamp: 'okragle'`) | 281,4, 87,8 (pod ziemią) | 2 typy | 1 | są kwadratowe, 16 × 16 cm; krążek w oprawie |
+| Koła, wózki i skrzynie pod wagonem i na dachu | `underground/metro-trains.js` (`build`) | 248,1, −23,4 (pod ziemią) | wszystkie wagony | 1 | koła to pudełka 0,8 × 0,82 m, widać je tylko z krawędzi peronu; walce i kilka skrzyń zamiast jednej |
+| Telefon upuszczony przy odskoku | `people/upuszczone.js` (`this.phone`) | w losowym miejscu, na kilka sekund | najwyżej 12 | 1 | czarne pudełko 15 × 7 cm; zaokrąglone rogi i świecący ekran |
+| Torba podróżna spotu „dworzec” | `decor/spoty.js` (`torba`) | −171,2, 242 | 1 | 2 | walec o dwunastu ścianach z ramkami; miękka bryła z uchwytami i zamkiem, obok nowych walizek |
+| Szklane wejścia do metra przy rondzie ONZ | `data/normalize.js`, `world/zadaszenia.js` | −461,1, −141,6 | 7 wejść po 4 płaty | 2 | w `city.json` płaskie płyty na 3,4–4 m; w OSM płaty wznoszą się od 1,3 do 4 m jak „motyle” z `decor/metro.js` |
 
 ## Gotowe modele
 

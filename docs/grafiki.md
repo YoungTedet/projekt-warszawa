@@ -129,6 +129,8 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 
 Znaki najemców Złotych Tarasów wybrano z planu centrum (https://zlotetarasy.pl/plan-centrum, odczyt 24.12.2026); rozmieszczenie na ścianach jest zmyślone. Spis i miejsca: `NAMES` i `shop()` w `src/landmarks/decor/tarasy-szyldy.js`, znaki: grupa `TARASY` w `spis.json`. Narysowane kodem, bez kosztu.
 
+Ścianka sponsorska przy czerwonym dywanie (`scianka()` w `src/landmarks/decor/rekwizyty.js`) ma znaki z atlasu: Grapefruit, Sfora, Epik, Adi, Media Mrok, Lukier, Ccc, Pizza But i Wórbox. Są na przemian z „Złotym Kółkiem”, zmyśloną galą filmów z deski; jej znak, ekran monitora i naklejki na walizki rysuje kod w `druk-miasta.js` (`sponsorzy`, `ekranSpotu`, `nalepki`).
+
 Nazwy tych dwudziestu plakatów są wstępne; zmienia się je w `NAZWY` w `scripts/grafiki/parodie.py`.
 Nazwy, kolory i wzorce sieci na szyldach są w `src/data/sieci.js` (potem `npm run data:build`), a znaki 4:1 w tym samym `parodie.py`. Zmiana nazwy z plakatu wymaga poprawki w obu plikach i w `MARKI` w `grafiki-dane.js`. Bez pary zostają żarty ogólne: Piekarnia Lubczyk (Lubaszka), Lombard Skarbiec.
 

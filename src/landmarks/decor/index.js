@@ -17,7 +17,7 @@ import { marszalkowska } from './marszalkowska.js';
 import { siatki } from './siatki.js';
 import rondo from './rondo.js';
 import { spotMurek } from './spot-murek.js';
-import { spoty } from './spoty.js';
+import { spoty, rekwizytySpotow } from './spoty.js';
 import { palacTeatr } from './palac-teatr.js';
 import placMeble from './plac-meble.js';
 import { palacPlac } from './palac-plac.js';
@@ -45,7 +45,7 @@ import { flagi } from './flagi.js';
 // Detale landmarków, których nie da się zapisać bryłami z kit.js (faliste dachy, neony, kratownice, zieleń placu).
 // Każdy plik eksportuje funkcję ({ facadeMaterial, propMaterial, lampMaterial, worldUniforms }) → Object3D[]; tu dopisujemy tylko import i wpis.
 export const DECOR = [
-  spotMurek, spoty, palacTeatr,
+  spotMurek, spoty, rekwizytySpotow, palacTeatr,
   zloteTarasy, tarasyPlac, dworzec, hala, zlota44, skorki, wieze, wiadukt, metro, metroCentrum, schody, wejscia,
   palacKultury, kongresowa,
   muzeumSztuki, placCentralny, placMeble, palacZachod, palacPlac, palacSpoty, filmy, zlota, pasazWiecha, znaki, pomniki, zjazd, marszalkowska, siatki, rondo, patelnia, zagroda, podworka, bramy, zielna, srodmiescie, obwod, budka, pkp, przychodnia, graffiti, flagi,

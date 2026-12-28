@@ -50,6 +50,9 @@ export const HITS = {
   // Koło auta na włazie, łacie albo dylatacji: głuche stuknięcie opony i krótki brzęk pokrywy.
   wlaz: [5, (sr, r) => new Hit(sr, 0.3, r).ring([[66, 1, 0.16], [118, 0.6, 0.1], [410, 0.1, 0.12], [690, 0.07, 0.09]], { tune: near(r, 0.88, 1.12), bend: 0.75 }).dust(210, 0.7, 0.7, 0.08).dust(900, 0.7, 0.18, 0.04, { at: 0.004 }).done()],
   // Ciężar jeźdźca i ugięcie blatu; głośność zależy od wysokości.
+  // Fortepian (c1) i dzwon kościelny (uderzeniowy ok. 220 Hz: podton, pryma, tercja mała, kwinta, oktawa) dla krawędzi z grajace.js.
+  klawisz: [4, (sr, r) => new Hit(sr, 1.6, r).dust(near(r, 1500, 2300), 0.7, 0.14, 0.02).ring([[261.6, 1, 1.5], [523.8, 0.5, 1.1], [787, 0.28, 0.8], [1052, 0.15, 0.55], [1320, 0.08, 0.4]], { off: 0.003, tune: near(r, 0.998, 1.002) }).done()],
+  dzwon: [4, (sr, r) => new Hit(sr, 5, r).dust(2600, 0.7, 0.2, 0.04).ring([[110, 0.5, 6], [220, 0.8, 4.4], [262, 0.7, 3.6], [330, 0.32, 2.6], [440, 1, 2.8], [662, 0.4, 1.6], [884, 0.28, 1.1], [1180, 0.16, 0.7]], { off: 0.002 }).done()],
   thud: [4, (sr, r) => new Hit(sr, 0.42, r).ring([[88, 1, 0.24], [147, 0.5, 0.15]], { tune: near(r, 0.92, 1.08), bend: 0.62 }).dust(170, 0.7, 0.6, 0.16).dust(420, 0.8, 0.25, 0.07, { at: 0.004 }).done()],
   // Podeszwy łapią deskę na papierze ściernym.
   catch: [5, (sr, r) => new Hit(sr, 0.2, r).dust(2300, 0.6, 0.8, 0.035).ring([[390, 0.32, 0.06], [930, 0.42, 0.05], [1660, 0.35, 0.04]], { tune: near(r, 0.92, 1.1) }).dust(3700, 0.6, 0.2, 0.08, { at: near(r, 0.008, 0.02), up: 0.004, grit: 0.7 }).done()],
