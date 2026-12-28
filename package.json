@@ -80,7 +80,9 @@
     "test:graphics": "node scripts/graphics-test.mjs"
   },
   "dependencies": {
+    "chess.js": "^1.4.0",
     "earcut": "^3.3.0",
+    "js-chess-engine": "^1.0.2",
     "three": "^0.188.0"
   },
   "devDependencies": {

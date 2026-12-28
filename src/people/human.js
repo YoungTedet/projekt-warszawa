@@ -20,6 +20,8 @@ export function boneTexture(data, height, cols = 1) {
 }
 export function lookTexture(rows = MAX_PEOPLE) { const t = new THREE.DataTexture(new Float32Array(LOOK_W * 4 * rows), LOOK_W, rows, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; }
 let clipTex; export const clipTexture = () => (clipTex ??= boneTexture(baked.data, baked.height, COLS));
+// Kości z klipu w fazie f (jak rowOf), wpisane do `out`; dla postaci z własną teksturą kości.
+export function kosciKlipu(clip, f, out) { const c = CLIPS[clip], W = ROW * 4, y = (f - Math.floor(f)) * c.n, i = Math.floor(y), k = y - i, a = (c.row + i) * W, b = (c.row + ((i + 1) % c.n)) * W, D = baked.data; for (let j = 0; j < W; j++) out[j] = D[a + j] + (D[b + j] - D[a + j]) * k; return out; }
 let recorded; export const nagrania = () => { if (!recorded) { const b = new THREE.DataTexture(new Uint16Array(ROW * 4 * PARTIA), ROW, PARTIA, THREE.RGBAFormat, THREE.HalfFloatType); recorded = new Nagrania(CLIPS, clipTexture(), baked.height, THREE.DataUtils.toHalfFloat, b); recorded.box = new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()); recorded.to = new THREE.Vector3(); recorded.zywe = new THREE.DataTexture(new Uint16Array(ROW * 4 * WIOTKIE), ROW, WIOTKIE, THREE.RGBAFormat, THREE.HalfFloatType); } return recorded; }; // People.update() woła tick(), main.js start()
 
 const F = (v) => v.toFixed(4);

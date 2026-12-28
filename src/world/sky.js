@@ -251,7 +251,8 @@ export class Sky {
     this.maps.step(this.frames++); if (!this.prepared && this.maps.ready && this.frames % 2) this.prepare();
     // Automat aparatu: w cieniu ulicy, pod drzewami i nocą naświetla dłużej. Wyrównuje tylko część różnicy, więc cień dalej jest cieniem. Bez pomiaru (wyłączony etap końcowy) wystarcza mapa z góry.
     const t = this.tone, u = this.under ?? 0, shut = 1 - Math.min(1, Math.max(0, (this.maps.openAt(x, y, z) - 0.2) / 0.55)), see = t.see + (t.roof ?? 0) * shut + (UNDER_SEE - t.see) * u, night = t.id === 'night', gain = meter.log === null ? 1 + (night ? 0.25 : 0.7) * shut * (1 - u) : Math.min(t.lift ?? 1.8, Math.max(0.88, Math.exp((see - meter.log) * 0.58)));
-    const want = (t.ev + (UNDER_EV - t.ev) * u) * gain; // pod ziemią (underground/index.js) naświetlenie nie zależy od pory dnia
+    const want = (t.ev + (UNDER_EV - t.ev) * u) * gain * (this.jasniej ?? 1); // jasniej: scena misji doświetla kadr z bliska
+    // pod ziemią (underground/index.js) naświetlenie nie zależy od pory dnia
     this.ev = this.ev ? this.ev + (want - this.ev) * 0.04 : want; this.renderer.toneMappingExposure = this.ev; this.shine((this.ev / t.ev) ** 0.5);
     if (this.closed || !this.quality) return;
     const range = y > 60 ? 900 : this.reach, step = range / 8, p = this.p ??= new THREE.Vector3(), k = light.kwShade.value, close = y < 25 ? 1 : 0;

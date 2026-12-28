@@ -1,0 +1,26 @@
+/* Rozmowa i partia szachów z pierwszej misji (src/ui/misja.js). Podczas sceny reszta interfejsu się chowa. */
+#hud.w-scenie > :not(.misja):not(.menu):not(.toast) { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s; }
+#hud .misja { position: absolute; inset: 0; pointer-events: none; font: 500 17px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #fff; }
+#hud .misja[hidden], #hud .misja [hidden] { display: none !important; }
+#hud .misja .pas { position: absolute; left: 0; right: 0; height: 9vh; background: #000; transition: transform .5s cubic-bezier(.3, 0, .2, 1); }
+#hud .misja .pas.gora { top: 0; } #hud .misja .pas.dol { bottom: 0; }
+#hud .misja:not(.kino) .pas.gora { transform: translateY(-101%); } #hud .misja:not(.kino) .pas.dol { transform: translateY(101%); }
+#hud .misja .ciemno { position: absolute; inset: 0; background: #000; opacity: 0; }
+#hud .misja .mowa { position: absolute; left: 50%; bottom: calc(9vh + 26px); transform: translateX(-50%); width: min(720px, calc(100vw - 48px)); text-align: center; font-size: clamp(18px, 2.3vh, 26px); text-shadow: 0 1px 3px #000c, 0 0 14px #0009; text-wrap: balance; }
+#hud .misja .mowa b { display: block; margin-bottom: 3px; font-size: .72em; font-weight: 650; letter-spacing: .01em; color: #ffd60a; } #hud .misja .mowa.O b { color: #6cc4ff; }
+#hud .misja.gra .mowa { bottom: 34px; width: min(560px, calc(100vw - 48px)); font-size: 19px; }
+#hud .misja .wybor { position: absolute; left: 50%; bottom: calc(9vh + 24px); transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+#hud .misja button { font: 600 17px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 15px 24px; border-radius: 99px; background: #2c2c2ee6; color: #fff; box-shadow: 0 4px 18px #0006; transition: transform .16s, background .16s, color .16s; pointer-events: auto; }
+#hud .misja button.tu { background: #fff; color: #111; transform: scale(1.05); }
+#hud .misja .dalej { position: absolute; right: 26px; bottom: calc(9vh + 16px); font-size: 14px; color: #fffc; text-shadow: 0 1px 3px #000c; }
+#hud .misja .stan { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 11px 20px; border-radius: 99px; background: #1c1c1ee0; box-shadow: 0 4px 18px #0005; font-size: 16px; font-weight: 600; white-space: nowrap; }
+#hud .misja .stan i { width: 10px; height: 10px; border-radius: 50%; background: #30d158; } #hud .misja .stan.on i { background: #ffd60a; animation: misja-puls 1s infinite alternate; } #hud .misja .stan.szach i { background: #ff453a; }
+#hud .misja.gra .stan { left: 24px; top: 22px; transform: none; }
+@keyframes misja-puls { to { opacity: .3; } }
+#hud .misja .zbite { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); display: grid; gap: 14px; font-size: 14px; }
+#hud .misja .zbite div { padding: 11px 15px; min-width: 150px; border-radius: 16px; background: #1c1c1ecc; } #hud .misja .zbite b { display: block; font-weight: 600; margin-bottom: 4px; }
+#hud .misja .zbite span { font: 23px/1 "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif; letter-spacing: -1px; min-height: 23px; display: inline-block; } #hud .misja .zbite .c span { color: #fff; } #hud .misja .zbite em { font-style: normal; font-weight: 600; margin-left: 6px; color: #30d158; }
+#hud .misja .klawisze { position: absolute; right: 24px; bottom: 22px; display: grid; grid-template-columns: auto auto; gap: 6px 11px; padding: 14px 18px; border-radius: 18px; background: #1c1c1ecc; font-size: 14px; align-items: center; }
+#hud .misja .klawisze kbd { justify-self: end; min-width: 24px; margin: 0; padding: 0 7px; box-sizing: border-box; border-radius: 99px; background: #fff; color: #111; font: 700 12px/22px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+@media (max-height: 560px), (max-width: 760px) { #hud .misja .zbite { display: none; } #hud .misja .klawisze { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { #hud .misja * { transition: none !important; animation: none !important; } }

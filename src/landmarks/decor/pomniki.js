@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OBELISKS, STOPNIE, BLOK, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat, made } from '../../world/przedmioty.js';
+import { floodSpots } from '../../world/light.js';
 
 const at = ([x, z], angle = AXIS) => new Carver({ x, z, angle, as: 'kamien' });
 
@@ -60,7 +61,9 @@ function head(material) {
   q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); made('zeliwo', q); q.computeBoundingSphere(); const m = new THREE.Mesh(q, material); m.castShadow = m.receiveShadow = true; m.name = 'głowa z brązu'; return m;
 }
 
+let swieci = false;
 export default function pomniki({ propMaterial, worldUniforms }) {
+  if (!swieci) { swieci = true; const c = Math.cos((AXIS * Math.PI) / 180), s = Math.sin((AXIS * Math.PI) / 180); for (const [x, z] of OBELISKS) floodSpots.push(x + c * 6.4, 3.6, z + s * 6.4, 13, 46); } // nocny reflektor na cokół od strony placu
   const stone = new Carver(), art = new Carver(), tubes = at(NEON); OBELISKS.forEach((o, i) => obelisk(stone.mb, o, i));
   { // kamień milowy: granitowy słup z rzędami brązowych liter (wiersze bez treści)
     const c = at(MILESTONE); c.mb = stone.mb; const G = 0x86857f; c.box(-0.68, 0.68, -0.68, 0.68, 0, 2.78, G); c.box(-0.62, 0.62, -0.62, 0.62, 2.78, 3, 0x908f89);
