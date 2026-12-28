@@ -41,6 +41,7 @@ Kolumna „razi”: 3 = od razu widać klocek, 2 = widać z kilku metrów, 1 = w
 | Paczkomaty OutPost | `world/paczkomat.js` | −146,4, 162,9 | 36 | 1 | wypukłe drzwiczki ze szparami, uchwyty i zamki, tabliczki z numerami, ekran z menu, czytnik, daszek ze świetlówką, naklejki i instrukcja na bokach; 1308 trójkątów zamiast ok. 10 tys. |
 | Skrzynki pocztowe | `world/skrzynka.js` | 235,3, −99 | 11 | 1 | łukowy dach, klapka wrzutu pod okapem, drzwiczki z zawiasami i zamkiem, godziny opróżniania w ramce, znak Poczty Wolskiej; ok. 820 trójkątów |
 | Kioski | `world/kiosk.js` | 215,1, 229,4 | 6 | 2 | wnętrze za szybami: regał z towarem, lodówka, kasa, krzesło ze swetrem; okienko z ladą, gazety, markiza, szyld „Bezruch”, światło nocą |
+| Zadaszenia z OSM (bryły z `k: 1`) | `world/zadaszenia.js` | −262,6, 404,7 | 88 | 0 | cienka połać z obróbką zamiast płyty 0,5 m; z bliska blacha trapezowa albo deski na płatwiach, rygle, zastrzały, stopy słupów, rynna z rurą, oprawy świecące nocą; szkło na stalowych szprosach przy rondzie ONZ, podsufitka z paneli w wysokich daszkach |
 | Zamki wypożyczalni rowerów | `world/street.js` (`dock`) | −439,2, 178 | 24 | 1 | znak „Kółko” na bokach; sam rower z bliska był już gotowym modelem (`docs/modele.md`), prosty zostaje tylko z daleka |
 
 ## Do zrobienia
