@@ -33,3 +33,9 @@
 #hud .misja .klawisze kbd { justify-self: end; min-width: 24px; margin: 0; padding: 0 7px; box-sizing: border-box; border-radius: 99px; background: #fff; color: #111; font: 700 12px/22px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
 @media (max-height: 560px), (max-width: 760px) { #hud .misja .zbite { display: none; } #hud .misja .klawisze { font-size: 12px; } #hud .misja .odp { width: min(300px, calc(100vw - 48px)); } #hud .misja .odp button { padding: 8px 14px 8px 9px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { #hud .misja * { transition: none !important; animation: none !important; } }
+/* Randka w ciemno: rozmowa pary na dole jak napisy w filmie, a podpowiedzi po prawej. */
+#hud .misja.gra.randka .mowa { left: 50%; right: auto; bottom: 34px; transform: translateX(-50%); width: min(760px, calc(100vw - 660px)); min-width: min(420px, calc(100vw - 48px)); padding: 13px 24px 15px; font-size: 20px; text-align: center; }
+#hud .misja .mowa.G b { color: #ffb35c; } #hud .misja .mowa.P b { color: #5fe0cf; } #hud .misja .mowa.M b { color: #a9b8ff; }
+#hud .misja.gra.randka .dalej { bottom: 22px; }
+@media (max-width: 1080px) { #hud .misja.gra.randka .mowa { left: 24px; transform: none; width: calc(100vw - 370px); min-width: 0; font-size: 17px; } }
+#hud .misja.gra.randka .stan { left: 50%; top: 9%; transform: translateX(-50%); } #hud .misja.gra.randka .stan.szach { padding: 15px 28px; font-size: 21px; background: #ff453a; animation: randka-telefon 0.35s infinite alternate; } #hud .misja.gra.randka .stan.szach i { background: #fff; } @keyframes randka-telefon { to { transform: translateX(-50%) scale(1.05); } }

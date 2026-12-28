@@ -9,7 +9,7 @@ export const kat = (a, b) => { const [x, z] = w(...a), [X, Z] = w(...b); return 
 export const KAMERA = { p: [5.5, 8.2], h: 1.5, cel: [-3, 1.3], celH: 1.12, szer: 57 }; // szer: poziomy kąt kadru w stopniach, taki sam na każdym ekranie
 export const TOR = 1.45; // po tej linii statysta przechodzi za aktorami, przed ławą
 export const ZNAK = -3.1; // krzyżyk z taśmy na torze
-export const START = 5.6, ZA_AKTORAMI = -9.2; // skąd statysta rusza pieszo i gdzie znika za aktorami
+export const START = 3.9, ZA_AKTORAMI = -9.2; // skąd statysta rusza pieszo i gdzie znika za aktorami
 const D = [KAMERA.cel[0] - KAMERA.p[0], KAMERA.cel[1] - KAMERA.p[1]], DL = hypot(...D), F = D.map((q) => q / DL), POL = tan((KAMERA.szer / 2) * (PI / 180));
 // Gdzie na szerokości kadru jest punkt: −1 lewy brzeg, 1 prawy; za kamerą 9.
 export const wKadrze = (u, v = TOR) => { const a = u - KAMERA.p[0], b = v - KAMERA.p[1], g = a * F[0] + b * F[1]; return g < 0.3 ? 9 : (-a * F[1] + b * F[0]) / g / POL; };

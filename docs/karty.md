@@ -44,7 +44,7 @@ Kwota i powód same pokazują się w prawym górnym rogu (`portfel-hud.js`). Za 
 
 | Plik | Co robi |
 |---|---|
-| `src/karty/dane.js` | 47 kart, klasy i talie startowe. Pole `e` to działania karty w partii. |
+| `src/karty/dane.js` | 48 kart, klasy i talie startowe. Pole `e` to działania karty w partii. |
 | `src/karty/opisy.js` | Teksty na kartach oraz opis przyszłej ilustracji (`i`). |
 | `src/karty/rysuj.js`, `karta.css` | Karta w HTML: `karta()`, `mala()`, `tyl()`. Wymiary w `cqw`, więc działa w każdym rozmiarze. |
 | `src/karty/kolekcja.js` | Kolekcja, paczki i talie w `localStorage` (`warszawa3d.karty`). Bez DOM. |

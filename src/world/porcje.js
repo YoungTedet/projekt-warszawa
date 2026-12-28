@@ -31,7 +31,7 @@ export async function tablicaKTX2(renderer, loader, pliki, { kolor = false, powt
     t.source.dataReady = false; t.needsUpdate = true; renderer.initTexture(t); t.source.dataReady = true;
   };
   const warstwa = async (nr, plik, l = loader) => {
-    const a = await l.loadAsync(plik); if (pomin) a.mipmaps.splice(0, pomin); const wyslij = async () => {
+    const q = await l.loadAsync(plik), a = { format: q.format, type: q.type, mipmaps: q.mipmaps.slice(pomin), dispose: () => q.dispose() }; /* q bywa wspólne: ten sam plik pobierany w tej chwili przez kogoś innego (postać z misji) */ const wyslij = async () => {
       if (!t) { zaloz(a); await porcje.krok(Infinity); } const p = t.mipmaps; if (a.format !== t.format || a.mipmaps.length !== p.length || a.mipmaps[0].width !== p[0].width || a.mipmaps[0].height !== p[0].height) throw new Error(`KTX2: inny format lub rozmiar: ${plik} (${a.format}, ${a.mipmaps.length} × ${a.mipmaps[0]?.width}, tablica ${t.format}, ${p.length} × ${p[0].width})`);
       teraz = a; t.addLayerUpdate(nr); t.needsUpdate = true; try { renderer.initTexture(t); } finally { teraz = null; } const n = a.mipmaps.reduce((s, m) => s + m.data.byteLength, 0); a.dispose(); await porcje.krok(n);
     };

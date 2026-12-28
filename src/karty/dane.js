@@ -1,4 +1,4 @@
-// Warszawomony: 47 kart. Siły i koszty po partiach bot kontra bot (docs/karty.md). Sama partia działa jeszcze poza grą 3D.
+// Warszawomony: 48 kart. Siły i koszty po partiach bot kontra bot (docs/karty.md). Sama partia działa jeszcze poza grą 3D.
 // n nazwa, t klasa, r rzadkość, c koszt w talii (z pomiaru, patrz koszty.cjs), s siła, p pory z premią (0 dzień, 1 złota godzina, 2 noc), o opis, e działania (patrz gwint.js, G.efekt)
 // Cechy: odporna (nie można osłabić ani wyrzucić), siedzi (nie można wyrzucić), zostaje (na następną rundę), wraca (na rękę po rundzie), remis
 export const KLASY = { B: 'Budynek', M: 'Miejsce', T: 'Typ', R: 'W ruchu', S: 'Szama', Z: 'Stwór' };
@@ -31,6 +31,7 @@ export const KARTY = {
   sloik:   { n: 'Słoik', t: 'T', r: 0, c: 6, s: 3, p: [0], o: 'Zostaje na stole także w następnej rundzie.', zostaje: true },
   babcia:  { n: 'Babcia z Bazaru Różyckiego', t: 'T', r: 0, c: 5, s: 6, p: [0], o: 'Nie można jej wyrzucić. Ma miejsce siedzące i już.', siedzi: true },
   kibic:   { n: 'Kibic Legionu', t: 'T', r: 0, c: 6, s: 5, p: [1], o: 'Śpiewa do końca: +3, jeśli przegrywasz rundę, gdy go zagrywasz.', e: [{ co: 'sam', n: 3, gdy: { przegrywa: true } }] },
+  statysta:{ n: 'Statysta', t: 'T', r: 2, c: 7, s: 4, p: [1], o: 'Przechodzi w tle i kradnie scenę: najsilniejsza karta rywala oddaje mu 2 siły.', e: [{ co: 'zabierz', n: 2, kto: 'jego', ile: 'najs' }], zMisji: 'Statysta' },
 
   oskar:   { n: 'Oskar na desce', t: 'R', r: 3, c: 9, s: 12, p: [2], o: 'Nie można go osłabić ani wyrzucić. +1 za każde Twoje Miejsce, bo wszędzie znajdzie spot.', odporna: true, e: [{ co: 'licz', n: 1, klasa: 'M' }] },
   m2:   { n: 'Druga linia metra', t: 'R', r: 1, c: 6, s: 2, p: [0], o: 'Dobierasz z talii Miejsce.', e: [{ co: 'dobierz', klasa: 'M' }] },

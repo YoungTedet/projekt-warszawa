@@ -13,7 +13,7 @@ export class Scena {
   // g: { scene, camera, renderer, sky, target(), collision, controls, sound, hud, skate, mover, body, stride, minimap(), captions(), walkers, toggleBoard(), widok() }; nazwa: klucz zapisu; imiona: { O: 'Oskar', … }
   constructor(g, nazwa, imiona, zapis = {}) {
     this.g = g; this.nazwa = nazwa; this.imiona = { O: 'Oskar', ...imiona }; this.ekran = new EkranMisji(g.hud.root); this.zapis = { ...zapis, ...czytaj()[nazwa] }; this.scena = null; this.podpowiedz = null; /* imię osoby, którą można zagadać, albo { co: 'wejdź', kto: 'Sklep' } */ this.z = null; /* rozmówca: Postac */ this.osoby = {}; /* litera z kwestii → Postac, gdy rozmówców jest kilku */ this.naCo = {}; /* punkty, na które można patrzeć w trakcie kwestii */
-    this.klawisze = []; this.mysz = { x: 0, y: 0, klik: false, puszczone: false, ruszona: false, dol: null }; this.stanPada = { t: 0, k: '' }; this.trzymane = new Set(); this.obrot = [0, 0]; this.chodzi = false; // chodzi: gracz sam porusza się w scenie, więc wolno złapać kursor
+    this.klawisze = []; this.mysz = { x: 0, y: 0, klik: false, puszczone: false, ruszona: false, dol: null }; this.stanPada = { t: 0, k: '' }; this.trzymane = new Set(); this.obrot = [0, 0]; this.poziom = 0; /* wysokość podłogi, na której stoi Oskar; misja w dole (np. na Patelni) podaje własną */ this.chodzi = false; // chodzi: gracz sam porusza się w scenie, więc wolno złapać kursor
   }
   zapisz(o = {}) { Object.assign(this.zapis, o); try { localStorage.setItem(KLUCZ, JSON.stringify({ ...czytaj(), [this.nazwa]: this.zapis })); } catch { /* tryb prywatny: misja działa do zamknięcia karty */ } }
   // Do nadpisania w misji.
@@ -33,9 +33,9 @@ export class Scena {
     const b = g.body; this.ja = new Postac(b.full, { oczami: b.bare }); b.root.visible = true; this.zOczu = null; this.obrot = [0, 0]; this.stoje(...stoi); const c = g.camera; this.bliska = c.near; this.od = { t: 0, p: c.position.clone(), q: c.quaternion.clone(), fov: c.fov }; scenariusz.next(0); return true;
   }
   // Oskar staje przodem do rozmówcy.
-  stoje(x, z) { const m = this.g.mover, T = this.z; Object.assign(m, { x, y: 0, z, vx: 0, vz: 0, vy: 0 }); this.ja.staw(x, 0, z, Math.atan2(T.z - z, T.x - x)); this.ja.robi('listen', 0); this.ja.naScene(this.g.body.root); this.g.controls.yaw = m.yaw = -this.ja.ang - Math.PI / 2; this.widokCiala(true); this.widokZOczu = null; }
+  stoje(x, z) { const m = this.g.mover, T = this.z; Object.assign(m, { x, y: this.poziom, z, vx: 0, vz: 0, vy: 0 }); this.ja.staw(x, this.poziom, z, Math.atan2(T.z - z, T.x - x)); this.ja.robi('listen', 0); this.ja.naScene(this.g.body.root); this.g.controls.yaw = m.yaw = -this.ja.ang - Math.PI / 2; this.widokCiala(true); this.widokZOczu = null; }
   // Deska niesiona w dłoni ląduje na chodniku.
-  odloz(d) { const s = this.g.skate; if (!s.carry.on && !s.parked) return; const mial = s.carry.on; s.carry.stop(); if (mial && d) s.parked = s.skater.loose = { x: d.x, y: 0, z: d.z, dir: d.dir ?? 0, yaw: 0, roll: 0, vx: 0, vy: 0, vz: 0, wy: 0, wr: 0, rest: true, fell: false }; if (s.parked) s.rider.park(s.parked, [0, 0], 1); s.ui.foot(null); }
+  odloz(d) { const s = this.g.skate; if (!s.carry.on && !s.parked) return; const mial = s.carry.on; s.carry.stop(); if (mial && d) s.parked = s.skater.loose = { x: d.x, y: this.poziom, z: d.z, dir: d.dir ?? 0, yaw: 0, roll: 0, vx: 0, vy: 0, vz: 0, wy: 0, wr: 0, rest: true, fell: false }; if (s.parked) s.rider.park(s.parked, [0, 0], 1); s.ui.foot(null); }
   koniec() {
     const g = this.g, c = g.camera, m = g.mover, T = this.z; this.scena = null; g.sky.jasniej = 1; g.controls.scena = null; this.ekran.otworz(false); T.mowi = 0; T.wzrok = null; const [X, Z] = this.poRozmowie?.() ?? [T.x, T.z]; g.controls.yaw = m.yaw = Math.atan2(-(X - m.x), -(Z - m.z)); g.controls.pitch = -0.12; g.body.outside = null; g.body.bare.mesh.position.set(0, 0, 0); g.body.reset(); this.widokCiala(true); if (c.near !== this.bliska) { c.near = this.bliska; c.updateProjectionMatrix(); } g.widok(c); this.poScenie();
   }

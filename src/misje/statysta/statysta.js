@@ -27,7 +27,7 @@ export class Statysta extends Scena {
   get dubel() { return DUBLE[this.zapis.dubel]; }
   zeruj() { this.zapisz({ stan: 'nowa', dubel: 0, ust: {}, ujecie: UJECIE, pierwsze: 0 }); }
   cel() { if (!this.gramy || this.J) return null; const [x, z] = w(...EKIPA.K); return { x, z, trasa: true, nazwa: 'Plan filmowy' }; }
-  znak() { const m = this.g.minimap(), on = !this.zalatwione && !this.gramy; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.misja !== this.nazwa); if (on) m.znaki.push({ x: X0, z: Z0, typ: '?', misja: this.nazwa }); }
+  znak() { const m = this.g.minimap(), on = !this.zalatwione && !this.gramy; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.id !== this.nazwa); if (on) m.znaki.push({ id: this.nazwa, x: X0, z: Z0, typ: '?' }); }
   menu() { const s = this.zapis.stan; return { label: 'Misja: Statysta', sub: this.zalatwione ? `Film „${this.zapis.tytul}” gotowy. Wybierz, żeby nakręcić go od nowa.` : 'Na placu Defilad kręcą film i szukają kogoś do tła.', value: this.J || this.scena ? 'trwa' : { nowa: 'nowa', trwa: `ujęcie ${this.zapis.dubel + 1} z ${DUBLE.length}`, zrobione: 'zaliczona' }[s], act: () => { const g = this.g; g.skate.menu.close(); if (this.scena) return; this.koniecJazdy(); if (this.zalatwione) { this.zeruj(); this.nieMa = false; this.nagrania = {}; this.gramy = false; } if (g.skate.active) g.toggleBoard(); g.goTo(...startStatysty()); } }; }
 
   // ---------- na ulicy ----------

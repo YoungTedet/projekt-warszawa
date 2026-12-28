@@ -11,7 +11,8 @@ export const NUMER = new Map(OSOBY.map((o, i) => [o.id, i]));
 export const RZECZY = [S.phone, S.cup, S.ice, S.sack, S.trolley, S.glass, S.can, S.butelka, S.paczek, S.vegL, S.vegR, S.mat, S.ballbag, S.latte, S.keys, S.lapclosed, S.book, S.laptop, S.cane, S.wrap, S.guitar, S.box];
 const DODATKI = { hat: 'kapelusz', cap: 'czapka', sun: 'przeciwsloneczne', glasses: 'okulary', phones: 'sluchawki', backpack: 'plecak', tote: 'torba', cross: 'ukos', hood: 'kaptur' }; // slot z wardrobe.js → nazwa w `ma` obsady
 // Osoby stałe: miejsce na patelni albo imię w scence → ID. Kto ma własne imię w paczce, gra pod nim.
-export const STALI = { mowca: 'G01', grazynka: 'H07', kwiaciarka: 'H08', grajek: 'G04', 'bulki': 'H02', Kinga: 'A02', Halina: 'H03', Ola: 'B04', Dziadek: 'G02', skater1: 'A12', skater2: 'C06', skater3: 'B03', skater5: 'A11', skater6: 'B04', skater7: 'B09', skater8: 'B11', Wei: 'I01', Mei: 'I02', Guo: 'I03', szachista: 'M076', kolega: 'A13', rysiek: 'M117', zbyszek: 'M134', klaps: 'M041', jagoda: 'M051', bruno: 'M182', liliana: 'M197', filmowiec: 'M057' };
+export const STALI = { mowca: 'G01', grazynka: 'H07', kwiaciarka: 'H08', grajek: 'G04', 'bulki': 'H02', Kinga: 'A02', Halina: 'H03', Ola: 'B04', Dziadek: 'G02', skater1: 'A12', skater2: 'C06', skater3: 'B03', skater5: 'A11', skater6: 'B04', skater7: 'B09', skater8: 'B11', Wei: 'I01', Mei: 'I02', Guo: 'I03', szachista: 'M076', kolega: 'A13', rysiek: 'M117', zbyszek: 'M134', waldek: 'M041', sylwek: 'M112', basia: 'M086', widz1: 'M103', widz2: 'M038', widz3: 'M142', gracjan: 'M109', paula: 'M144', klaps: 'M191', jagoda: 'M051', bruno: 'M182', liliana: 'M197', filmowiec: 'M057' };
+export const Z_MISJI = ['szachista', 'kolega', 'rysiek', 'zbyszek', 'waldek', 'sylwek', 'basia', 'widz1', 'widz2', 'widz3', 'gracjan', 'paula', 'klaps', 'jagoda', 'bruno', 'liliana', 'filmowiec']; // osoby z misji: w tłumie nikt tak nie wygląda; nową dopisz tutaj
 export const GRACZ = GRACZ_WPIS.id; // postać gracza, na desce i pieszo; nie ma jej w OSOBY, więc nikt w tłumie tak nie wygląda
 // „Typy z miasta” (typy.js) → style i osoby, które do nich pasują.
 const TYP = { 1: ['trening'], 2: ['trening'], 3: ['ulica', 'B09', 'C03'], 4: ['klasyka', 'C02'], 5: ['lato', 'weekend'], 6: ['weekend', 'miasto'], 7: ['klasyka', 'biuro'], 8: ['ulica', 'lato', 'B10'], 9: ['ulica', 'lato'], 10: ['ulica', 'warstwy'] };
@@ -19,7 +20,7 @@ const MLODY = 0.4, STARY = 0.72, SIEDZI = /sit|lotus|hug|lie|drive|^car|lap/i;
 const przedzial = (w) => (w < MLODY ? 0 : w < STARY ? 1 : 2);
 
 export class Obsada {
-  constructor() { this.uzyte = new Uint16Array(OSOBY.length); this.stoja = []; this.jada = new Set(); for (const k of ['szachista', 'kolega', 'rysiek', 'zbyszek', 'klaps', 'jagoda', 'bruno', 'liliana', 'filmowiec']) this.uzyte[NUMER.get(STALI[k])] = 5000; /* osoby z misji (src/misje) są jedne: w tłumie nikt tak nie wygląda */ } // jada: właściciele rowerów, którzy już jadą na swoim; drugi raz na rower nie wsiadają
+  constructor() { this.uzyte = new Uint16Array(OSOBY.length); this.stoja = []; this.jada = new Set(); for (const k of Z_MISJI) this.uzyte[NUMER.get(STALI[k])] = 5000; /* osoby z misji (src/misje) są jedne: w tłumie nikt tak nie wygląda */ } // jada: właściciele rowerów, którzy już jadą na swoim; drugi raz na rower nie wsiadają
   // Im mniej, tym lepiej pasuje. `clip` = ruch stałego miejsca, `rower` = osoba jedzie, `obok` = numery osób w pobliżu.
   koszt(i, P, { clip = '', rower = false, obok = null } = {}) {
     const o = OSOBY[i], dziecko = P.age < 0.2; if (o.w !== +!!P.woman) return Infinity; let k = this.uzyte[i] * 10 + hash(P.seed ?? 0.5, 300 + i) * 6;
