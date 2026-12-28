@@ -68,7 +68,7 @@ export class Kebab extends Scena {
   swiat(u, y, v) { const [x, z] = zBudy(u, v); return [x, y, z]; }
   zOczuOskara(dt) {
     if (!this.zmiana) return super.zOczuOskara(dt); const k = 1 - exp(-dt * 5), slucha = this.slucha ? 1 : 0, q = punkt(this.id), W = this.wych; this.patrzy += (slucha - this.patrzy) * k; this.oddech = (this.oddech ?? 0) + dt; const cu = (q[0] - 2.1) * (q[0] < 1.4 ? 0.52 : 0.45) * (1 - 0.5 * this.patrzy), cv = (q[2] - 2.5) * 0.12; W[0] += (cu - W[0]) * k; W[1] += (cv - W[1]) * k; this.rozgladaj(dt);
-    return { p: this.swiat(OKO[0] + W[0] * 0.35, OKO[1] + 0.004 * sin(this.oddech * 1.3), OKO[2]), c: this.swiat(2.1 + W[0], 1.11 + 0.17 * this.patrzy + W[1], 2.62), fov: 62, obrot: this.obrot, bliska: 0.08 };
+    return { p: this.swiat(OKO[0] + W[0] * 0.35, OKO[1] + 0.004 * sin(this.oddech * 1.3), OKO[2]), c: this.swiat(2.1 + W[0], 1.15 + 0.17 * this.patrzy + W[1], 2.62), fov: 62, obrot: this.obrot, bliska: 0.08 };
   }
   swiatlo() { return this.zmiana ? 1.2 : super.swiatlo(); }
   // Ruch wszystkiego, co żyje w scenie; ręce liczą się przed klatką postaci.
@@ -78,7 +78,7 @@ export class Kebab extends Scena {
   kamera(dt) { super.kamera(dt); if (this.zmiana) { this.lada.sameRece(this.ja.oczami, [-0.45, 1.25, 0]); this.wskazniki(dt); } }
   naEkran(q) { const v = (this.v3 ??= new THREE.Vector3()).set(...q).project(this.g.camera); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; }
   wskazniki(dt) {
-    const E = this.ek, k = this.klient, c = this.g.camera; c.updateMatrixWorld(); if (k?.P) { const [x, y, z] = k.P.oczy(), [a, b] = this.naEkran([x, y + 0.2, z]), n = E.dymek(dt, clamp(a, min(620, innerWidth / 2), innerWidth - (S_ODP(this) ? 660 : 280)), max(150, b), [a, b]); k.mow(E.mowiT); if (n) this.mamrocze(k); }
+    const E = this.ek, k = this.klient, c = this.g.camera; c.updateMatrixWorld(); if (k?.P) { const [x, y, z] = k.P.oczy(), n = E.dymek(dt, ...this.naEkran([x, y + 0.2, z])); k.mow(E.mowiT); if (n) this.mamrocze(k); }
     const w = this.id && !this.podaje, p = w ? this.naEkran(this.swiat(...punkt(this.id))) : null; E.tu(p, this.id === 'podaj' ? (this.lista.length ? 'Podaj' : 'Pusta deska') : K.NAZWA[this.id], this.kroi ? { k: this.kroi.k, zielone: [KROI.od, KROI.do] } : null);
     if (this.oskarT > 0 && (this.oskarT -= dt) <= 0) E.oskar(null); if (this.rachT > 0 && (this.rachT -= dt) <= 0) E.rachunek(null);
   }
@@ -160,10 +160,9 @@ export class Kebab extends Scena {
   *wydaj(c, S) {
     const E = this.ek, L = this.lada, k = S.k, w = ocen(k.z, this.lista, k.h, S.zost / S.calosc, this.styl), chleb = this.lista.find((q) => GRUPA[q] === 'chleb') ?? 'pudelko', lista = this.lista; this.podaje = true; E.glod(null); this.ekran.klawisze(null); let m = null; this.stuk(1100, 0.16, 0.16, 0.7); L.pakuj(chleb, (q) => { m = q; }); for (let t = 0; !m && t < 3; ) { const dt = yield; t += dt; this.czas(dt); } c.siegnij(this.swiat(POLKA[0], POLKA[1], POLKA[2])); this.slucha = true; for (let t = 0; t < 0.32; ) { const dt = yield; t += dt; this.czas(dt); }
     const kopia = m.clone(); m.visible = false; this.g.scene.add(kopia); c.wez(kopia); const nap = w.jak === 'zle' ? 0 : w.napiwek + (w.jak === 'super' ? S.bonus : 0); this.napiwki += nap; if (w.jak === 'zle') this.skucha(); else if (w.jak === 'super') { this.stuk(1320, 0.09, 0.3, 9); this.stuk(1760, 0.14, 0.25, 9); this.drga(0.3, 60); } c.P.nastroj = w.jak === 'super' ? 'smiech' : null;
-    E.rachunek({ super: 'Idealnie!', ujdzie: k.h >= 3 ? 'Prawie. Nie zauważył.' : 'Prawie. Bez napiwku.', zle: 'To nie to zamówienie' }[w.jak], [...k.z.map((q) => [K.NAZWA[q], w.brak.includes(q) ? 'brak' : 'ok']), ...lista.filter((q) => w.nadto.includes(q)).map((q) => [K.NAZWA[q], 'nadto'])], nap, w.jak); this.rachT = 5; this.mow(k, los({ super: K.SUPER, ujdzie: K.UJDZIE, zle: K.ZLE }[w.jak][pozno(k.h)]), true); L.wyczysc(); this.lista = []; yield* this.zegnaj(c, kopia, w.jak === 'zle' ? 1.7 : 1.4);
+    E.rachunek({ super: 'Idealnie!', ujdzie: k.h >= 3 ? 'Prawie. Nie zauważył.' : 'Prawie. Bez napiwku.', zle: 'To nie to zamówienie' }[w.jak], [...k.z.map((q) => [K.NAZWA[q], w.brak.includes(q) ? 'brak' : 'ok']), ...lista.filter((q) => w.nadto.includes(q)).map((q) => [K.NAZWA[q], 'nadto'])], nap, w.jak); this.rachT = 4; this.mow(k, los({ super: K.SUPER, ujdzie: K.UJDZIE, zle: K.ZLE }[w.jak][pozno(k.h)]), true); L.wyczysc(); this.lista = []; yield* this.zegnaj(c, kopia, w.jak === 'zle' ? 1.7 : 1.4);
   }
   *zegnaj(c, m, s) { this.podaje = true; for (let t = 0; t < s; ) { const dt = yield; t += dt; this.czas(dt); } this.slucha = false; c.bierze = null; c.mow(false); this.ek.cisza(); c.odejdz(); this.klient = null; this.podaje = false; }
 }
-const S_ODP = (m) => !m.ekran.odpEl.hidden && innerWidth > 1200; // po prawej stoją wtedy odpowiedzi Oskara
 // Klient z listy na noc razem ze swoją postacią, gdy już się wczytała.
 class Opis { constructor(opis) { this.opis = opis; this.k = null; } }

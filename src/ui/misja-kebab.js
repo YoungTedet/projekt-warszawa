@@ -15,10 +15,10 @@ export class EkranKebab {
     const [b, p] = this.dymekEl.children; b.textContent = imie; this.dymekEl.hidden = false; this.dymekEl.className = `dymek m${mgla}${szept ? ' szept' : ''}`; this.t = 0; let t = 0.1; p.replaceChildren(...(this.slowa = tekst.split(' ').map((s, i) => { const e = el('span', '', `${s} `), kiedy = t; t += (s.length + 1) / tempo + (/[.!?,]$/.test(s) ? 0.12 : 0); e.style.setProperty('--r', `${((i * 47) % 9) - 4}`); return { e, kiedy, gasnie: mgla >= 2 ? kiedy + 3.6 - mgla * 0.35 + zostaje * 0.5 : Infinity }; })).map((s) => s.e)); this.koniecMowy = t; this.do = Math.max(t + zostaje, 0.5); return t;
   }
   get mowiT() { return !this.dymekEl.hidden && this.t < this.koniecMowy; }
-  // Dymek stoi nad głową: x, y w pikselach. Zwraca liczbę słów, które padły w tej klatce.
-  dymek(dt, x, y, [gx, gy] = [x, y]) {
-    this.glodEl.style.transform = `translate(-50%, -50%) translate(${gx.toFixed(1)}px, ${(Math.max(150, gy) + 4).toFixed(1)}px)`; if (this.dymekEl.hidden) return 0; const byl = this.t; this.t += dt; let n = 0; for (const s of this.slowa) { if (s.kiedy <= this.t && s.kiedy > byl) n++; s.e.classList.toggle('jest', s.kiedy <= this.t && this.t < s.gasnie); } if (this.t > this.do) { this.dymekEl.hidden = true; return 0; }
-    this.dymekEl.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${(y - 16).toFixed(1)}px)`; return n;
+  // x, y: czubek głowy w pikselach. Dymek stoi nad nią, a gdy tam nie ma miejsca, obok, po lewej. Zwraca liczbę słów, które padły w tej klatce.
+  dymek(dt, x, y) {
+    this.glodEl.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${Math.max(16, y).toFixed(1)}px)`; if (this.dymekEl.hidden) return 0; const byl = this.t; this.t += dt; let n = 0; for (const s of this.slowa) { if (s.kiedy <= this.t && s.kiedy > byl) n++; s.e.classList.toggle('jest', s.kiedy <= this.t && this.t < s.gasnie); } if (this.t > this.do) { this.dymekEl.hidden = true; return 0; }
+    const h = this.dymekEl.offsetHeight, w = this.dymekEl.offsetWidth, bok = y - h - 28 < 0; this.dymekEl.classList.toggle('bok', bok); const X = bok ? Math.max(24, x - 78 - w) : Math.max(24, x - w / 2), Y = bok ? Math.max(82, y + 10) : y - h - 20; this.dymekEl.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px)`; this.dymekEl.style.setProperty('--ogon', `${Math.min(w - 24, Math.max(24, x - X)).toFixed(1)}px`); return n;
   }
   cisza() { this.dymekEl.hidden = true; }
   glod(k) { this.glodEl.hidden = k === null; if (k === null) return; this.glodEl.firstChild.style.transform = `scaleX(${k.toFixed(3)})`; this.glodEl.classList.toggle('malo', k < 0.3); }

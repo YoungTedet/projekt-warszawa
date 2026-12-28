@@ -151,7 +151,7 @@ export class Lada {
   // Bierze składnik i kładzie na desce; `naDesce` wywołuje się, gdy tam doleci.
   bierz(id, naDesce) {
     const q = punkt(id), d = [DESKA[0] - 0.02, DESKA[1] + 0.13, DESKA[2] + 0.01], sos = GRUPA[id] === 'sos', M = this.rzeczy[id].m, tempo = clamp(hypot(q[0] - d[0], q[2] - d[2]) / 4.2, 0.09, 0.2);
-    if (sos) { const nad = (x, z) => [DESKA[0] + x, DESKA[1] + 0.21, DESKA[2] + z]; this.idz(this.R, [q, tempo, () => { this.trzyma = { M, sos: true, dom: GDZIE[id] }; }], [nad(-0.07, 0), 0.13], [nad(0, 0.05), 0.08, naDesce], [nad(0.02, -0.05), 0.08], [nad(0.08, 0.02), 0.08], [q, 0.13, () => { this.trzyma = null; M.position.set(...GDZIE[id]); M.rotation.set(0, 0, 0); }]); return; }
+    if (sos) { const nad = (x, z) => [DESKA[0] + x, DESKA[1] + 0.21, DESKA[2] + z]; this.idz(this.R, [q, tempo, () => { this.trzyma = { M, sos: true, dom: GDZIE[id] }; }], [nad(-0.07, 0), 0.13], [nad(0, 0.05), 0.08, naDesce], [nad(0.02, -0.05), 0.08], [nad(0.08, 0.02), 0.08], [q, 0.13, () => { this.trzyma = null; M.position.set(...GDZIE[id]); M.rotation.set(0, 0, 0); }], [[1.93, B + 0.1, 2.12], 0.1]); return; }
     this.idz(this.R, [q, tempo, () => { this.garsc(id); }], [d, tempo, () => { this.pusta(); naDesce(); }], [[d[0] - 0.13, d[1], d[2] - 0.1], 0.08]);
   }
   garsc(id) { this.pusta(); if (id === 'bulka' || id === 'cienkie' || id === 'pudelko') { this.niesie[id] ??= siatka(id === 'bulka' ? [toczone(BULKA, 0, { m: 1, barwa: piecz }), gorna({ p: [0, 0.036, 0] })] : this.warstwa(id, 0.08), this.mat, 'w dłoni'); } else this.niesie[id] ??= siatka(this.warstwa(id, 0.05, 'pudelko'), this.mat, 'w dłoni'); this.wDloni = this.niesie[id]; this.root.add(this.wDloni); this.poloz(); }
