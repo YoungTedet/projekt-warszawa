@@ -47,3 +47,11 @@ export function skosna(m, [u0, h0], [u1, h1], v0, v1, g, c, { top = c, konce = t
   m.face([[u0, h0, v0], [u1, h1, v0], [u1, h1, v1], [u0, h0, v1]], top, n); m.face([[u0, d0, v0], [u1, d1, v0], [u1, d1, v1], [u0, d0, v1]], c, sp);
   for (const [v, s] of [[v0, -1], [v1, 1]]) m.face([[u0, d0, v], [u1, d1, v], [u1, h1, v], [u0, h0, v]], c, [0, 0, s]); if (konce) for (const [u, d, h, s] of [[u0, d0, h0, -1], [u1, d1, h1, 1]]) m.face([[u, d, v0], [u, d, v1], [u, h, v1], [u, h, v0]], c, [s, 0, 0]);
 }
+// Potykacz: dwie ramy z listew zbite u góry, plakat 0,53 × 0,68 m po obu stronach ±v.
+export function potykacz(m, d, q, D, pole, B = [0.62, 0.42, 0.26]) {
+  const w = 0.29, h = 0.88, t = 0.2; for (const s of [-1, 1]) {
+    const F = rama([0, 0.012, s * (0.02 + t)], [-s, 0, 0], [0, 1, -s * t / h]); for (const e of [-1, 1]) { d.quad(q, [F(e * w - 0.022, 0, 0.012), F(e * w - 0.022, h, 0.012), F(e * w + 0.022, h, 0.012), F(e * w + 0.022, 0, 0.012)], F.n, B, [0, 0.1, 0.36, 0.14]); d.quad(q, [F(e * (w + 0.022), 0, 0.012), F(e * (w + 0.022), h, 0.012), F(e * (w + 0.022), h, -0.012), F(e * (w + 0.022), 0, -0.012)], F.k(e, 0), B, [0, 0.5, 0.36, 0.52]); }
+    for (const y of [0.1, h - 0.04]) d.quad(q, [F(-w, y - 0.022, 0.0125), F(w, y - 0.022, 0.0125), F(w, y + 0.022, 0.0125), F(-w, y + 0.022, 0.0125)], F.n, B, [0, 0.3, 0.3, 0.34]); d.quad(q, [F(-w, 0, -0.012), F(w, 0, -0.012), F(w, h, -0.012), F(-w, h, -0.012)], F.n.map((x) => -x), B.map((x) => x * 0.65)); D.na(q, F, 0, h / 2 + 0.03, 2 * w - 0.05, h - 0.2, PI, pole, 0.0135);
+  }
+  m.as = 'stal'; for (const e of [-1, 1]) tuba(m, [[e * w, 0.012 + h, -0.03, 0.007], [e * w, 0.012 + h, 0.03, 0.007]], 6, 0x8b9194);
+}
