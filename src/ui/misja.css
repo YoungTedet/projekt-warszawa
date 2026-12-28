@@ -1,5 +1,5 @@
 /* Rozmowa i partia szachów z pierwszej misji (src/ui/misja.js). Podczas sceny reszta interfejsu się chowa. */
-#hud.w-scenie > :not(.misja):not(.menu):not(.toast) { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s; }
+#hud.w-scenie > :not(.misja):not(.film):not(.film-kino):not(.menu):not(.toast) { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s; }
 #hud .misja { position: absolute; inset: 0; pointer-events: none; font: 500 17px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #fff; }
 #hud .misja[hidden], #hud .misja [hidden] { display: none !important; }
 #hud .misja .pas { position: absolute; left: 0; right: 0; height: 9vh; background: #000; transition: transform .5s cubic-bezier(.3, 0, .2, 1); }

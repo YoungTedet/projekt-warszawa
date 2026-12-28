@@ -37,7 +37,7 @@ export class SkateSession {
     this.graphics = graphics; this.wide = 0; // wide: stopnie dodane do pola widzenia kamery w ustawieniach grafiki
     const kerbs = new Kerbs(city.tiles), later = [], edges = cityEdges(city, collision, kerbs, later);
     this.world = collision; this.controls = controls; this.sound = sound; this.active = false; this.hum = 0; this.memo = {};
-    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.dokladaj(later[0]); this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.skater.cialo = () => this.rider.cialo(this.skater); this.rider.style = new URLSearchParams(location.search).get('styl') ?? 'uliczny'; this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles)); this.oczy = new Oczy(); this.krzyzak = new Krzyzak(B); this.zOczu = false; /* widok z oczu skatera: teraz, w tej klatce */ this.onKamera = null; /* main.js robi z niego płynny przejazd kamery */
+    this.skater = new Skater(collision, edges, (t, d) => this.event(t, d ?? {})); this.skater.kerbs = kerbs; this.dokladaj(later[0]); this.walkers = null; this.skater.people = (x, z, y) => this.walkers?.fright?.touch(x, z, y) ?? null; /* walkers: piesi z symulacji ruchu, podstawiani w main.js po wczytaniu miasta */ this.rider = new Rider(scene); this.skater.cialo = () => this.rider.cialo(this.skater); this.rider.style = new URLSearchParams(location.search).get('styl') ?? 'uliczny'; this.input = new SkateInput(); this.cam = new SkateCam(collision, trunks(city.tiles)); this.oczy = new Oczy(); this.krzyzak = new Krzyzak(B); this.zOczu = false; /* widok z oczu skatera: teraz, w tej klatce */ this.film = null; /* filmowanie (src/misje/film/filmowanie.js): przejmuje sterowanie i kamerę, a fizyka i postać zostają */ this.onKamera = null; /* main.js robi z niego płynny przejazd kamery */
     const miejsca = (this.sound.places ??= new Places(city)); miejsca.plyta = (x, z) => this.plyty?.(x, z); this.skater.surface = (x, z) => (this.skater.y > 0.12 || this.skater.y < -0.05 ? 0 : DRAG[miejsca.at(x, z)] ?? 0); // plyty: drewniane płyty na trawie (rzeczy.js), podstawia main.js
     const plytki = new Plytki(city.tiles); this.skater.studs = (x, z, y) => plytki.at(x, z, y);
     this.spots = zamek ? [] : placeSpots(hasZagroda(city.bounds) ? { toWorld, angle: FRAME.angle } : null); this.spot = null;
@@ -92,6 +92,7 @@ export class SkateSession {
   drop() { const s = this.skater; if (s.state !== 'roll') return; this.mark = [s.x, s.z, s.dir, s.y]; this.ui.call('Znacznik postawiony', `Powrót tutaj: ${this.lab().back}`, 'small'); }
   // Klawisz wciśnięty na desce; true, gdy nie ma trafić do reszty gry.
   key(code) {
+    if (this.film) return this.film.key(code);
     if (!this.active) return code === 'KeyR' && this.retry();
     if (code === 'KeyR') { this.back(); return true; } if (code === 'KeyT') { this.drop(); return true; } if (code === 'KeyV') { this.zmienKamere(); return true; } if (code === 'KeyH') { this.menu.show(3); return true; }
     return this.input.key(code);
@@ -131,6 +132,7 @@ export class SkateSession {
   event(type, d) {
     this.sound.event(type, d); const s = this.skater, ui = this.ui, pad = this.input.device === 'pad' ? this.controls.pad : null; if (!this.active && type !== 'wrocil') return;
     if (type === 'knock') { this.walkers?.fright?.knock(d.person, { v: d.v, ux: -Math.sin(d.dir), uz: -Math.cos(d.dir), x: s.x, z: s.z, rag: s.fall?.rag ?? null }); return; } // człowiek też się przewraca
+    if (this.film) { if (type === 'bail') this.falls++; this.film.zdarzenie(type, d); return; }
     if (LESSONS[this.lesson]?.ev?.(type, d)) this.learned();
     if (type === 'pop') pad?.rumble(0.12, 0.35 * d.power, 45); else if (type === 'touch') pad?.rumble(0.2 + s.impact * 0.7, 0.3, 90); else if (type === 'bail') pad?.rumble(1, 0.8, 260); else if (type === 'catch') pad?.rumble(0, 0.4, 40); else if (type === 'grind' || type === 'revert') pad?.rumble(0.3, 0.5, 80); else if (type === 'plytki') pad?.rumble(0.25 + 0.35 * d.k, 0.7, 110); else if (type === 'kerb') pad?.rumble(0.3 * (d.k ?? 0.3) + 0.15, 0.25, 60);
     if (type === 'land' && d.points) {
@@ -150,6 +152,9 @@ export class SkateSession {
     s.paused = this.menu.open; if (s.paused) { if (pad) this.menu.pad(pad, now, B); this.sound.skate(null); this.view(camera, 1e-3); return; }
     if (pad) {
       if (pad.hit(B.MENU) || pad.hit(B.VIEW)) { this.input.device = 'pad'; this.L = null; this.menu.show(); this.view(camera, 1e-3); return; }
+    }
+    if (this.film) return this.filmuje(dt, camera, mouse, pad);
+    if (pad) {
       if (this.zOczu && !C.telefon?.otwarty && !C.telefon?.mapa?.on) pad = this.krzyzak.czytaj(pad, dt, this.oczy); pad = C.telefon?.pad(pad, now) ?? pad; if (pad.hit(B.R3)) this.zmienKamere(); this.wyjdz = pad.hit(B.B);
       if (pad.hit(B.Y)) { C.onAction('key', 'KeyB'); return; } if (pad.on(B.LB)) { if (pad.hit(B.DOWN)) this.drop(); if (pad.hit(B.UP)) this.back(); }
     }
@@ -164,6 +169,8 @@ export class SkateSession {
     if (s.drga > 0.2 && this.input.device === 'pad' && now - this.hum > 70) { this.hum = now; C.pad.rumble(0.15 + 0.3 * s.drga, 0.35 + 0.35 * s.drga, 90); }
     this.rider.update(s, dt); this.sound.skate(s); this.meters(gest); this.view(camera, dt);
   }
+  // Jazda z telefonem w ręku: wejście i kamera z misji. Po glebie widać całe ciało, a koniec ujęcia i tak należy do misji, więc gracz nie zsiada sam.
+  filmuje(dt, camera, mouse, pad) { const s = this.skater, F = this.film, C = this.controls; C.steal = true; const inp = F.wejscie(dt, { keys: C.keys, mouse, pad, s }); if (s.state !== 'off') s.update(inp, dt); this.rider.update(s, dt); this.sound.skate(s); this.view(camera, dt); }
   meters(gest) {
     const s = this.skater, f = s.flip && s.help.catch === 'self' ? FLIPS[s.flip.type] : null, span = 1.1, L = this.lab(), own = s.state === 'grind' ? s.bal : s.man ? s.man.bal : null;
     this.ui.meters({
@@ -176,6 +183,7 @@ export class SkateSession {
     this.ui.stick(gest && this.set.stick ? this.input.x : null, this.input.y, this.input.feet.crouch);
   }
   view(camera, dt) {
+    if (this.film && this.skater.state !== 'bail' && this.skater.state !== 'off') { this.zOczu = true; return this.film.kamera(camera, dt, this.skater); }
     const s = this.skater, C = this.controls, look = !this.input.gest, oczy = this.set.kamera === 'oczy' && s.state !== 'bail' && s.state !== 'off' && !!this.rider.bez; if (oczy !== this.zOczu) { this.onKamera?.(s.state === 'bail'); this.zOczu = oczy; this.cam.reset(s); this.cam.yaw = this.oczy.yaw; if (oczy) { this.oczy.reset(s); this.was = null; } else C.pitch = this.cam.pitch; } // przy glebie widać całe ciało
     if (oczy) return this.widokZOczu(camera, dt); let c = this.cam.update(s, dt, look ? { yaw: C.yaw, pitch: C.pitch, calm: performance.now() - C.lastLook > 900 } : null); if (!caly(c)) { this.cam.reset(s); c = this.cam.update(s, 1 / 60, null); }
     C.yaw = c.yaw; if (!look || performance.now() - C.lastLook > 900) C.pitch = this.cam.pitch;

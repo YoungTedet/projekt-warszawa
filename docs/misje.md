@@ -98,3 +98,30 @@ Od słów Oskara coś zależy (`skutek` w `kwestie.js`): kto od razu powie, że 
 Pliki w `src/misje/auto/`: `auto.js` (przebieg), `zagadka.js` (losowanie, kroki, czasy), `kwestie.js` (teksty), `miejsce.js` (położenie), `widok.js` (auto i Rysiek na ulicy), `maska.js` (maska otwarta z gotowego modelu auta), `silnik.js` i `modele.js` (komora silnika), `sklep.js` (wnętrze jako osobna scena). Wskaźniki: `src/ui/misja-auto.js`. Test: `npm run test:auto`.
 
 Sprawdzone gotowe rozwiązania: wolnego modelu silnika rozłożonego na części ani gotowej gry w naprawianie na wolnej licencji nie znalazłem, dlatego silnik jest z naszych klocków. Gotowe są auto (model z gry), wyposażenie sklepu i tekstury (Poly Haven, CC0; `docs/modele.md`). Głosów jeszcze nie ma, są napisy.
+
+## 3. Nagraj mi to (misja poboczna)
+
+Na placu przed Pałacem (x 64, z -42) Radek szuka operatora. Znak zapytania na minimapie i w Mapach, skrót `?misja=film` albo menu, zakładka Miasto. Oskar jedzie za Radkiem na desce z kamerą „Sonia VX-1000” w ręku (zmyślony odpowiednik kamery z filmów na desce) i nagrywa trzy ujęcia, a potem razem oglądają **prawdziwe nagranie** z gry.
+
+1. **Rozmowa.** Od wyborów zależy film: na ostro (trudniejsze triki, szybciej, Radek może się przewrócić) albo spokojnie, z bliska albo szeroko (inna idealna wielkość w kadrze).
+2. **Ujęcia** (`miejsce.js`): murek, linia przez plac, dwie ławy. Po każdym karta z oceną i decyzja: dalej, powtórka albo ściema, że wyszło super. Przyznanie się do słabego ujęcia daje przy powtórce łatwiejsze celowanie i Radka, który wcześniej czeka. Ściema wychodzi na premierze. Zostaje lepsza wersja ujęcia.
+3. **Premiera.** Tytuł wybiera gracz (pasuje albo nie do rodzaju jazdy), leci film, rosną wyświetlenia, pojawiają się komentarze zależne od wad nagrania. Zapłata 20–300 zł (`wyplata.js`). Misję można powtarzać, wtedy dopłata jest tylko za lepszy film. Nagranie można zapisać na dysk.
+
+### Filmowanie: jak zrobić kolejne zadanie
+
+Mechanika jest wspólna i nie zna tej misji:
+
+- `filmowanie.js` – `const F = new Filmowanie(g, aktor, ekran)`, potem `F.start({ trasa, styl: 'blisko' | 'szeroko', bok, pomoc, czeka, nazwa, opis, naKoniec })`, a co klatkę `F.krok(dt)` w `krok()` misji i `F.po(plotno)` w `po()`. Gracza stawia na desce, odlicza, nagrywa, kończy i woła `naKoniec({ powod, ocena, triki, nagrane, wada, slad, czas, klip })`. `powod`: `gotowe`, `gleba` (gracza), `jego gleba`, `zgubiony`, `przerwane`. `klip` to obietnica `{ url, typ, czas }` albo null. Sterowanie i kamerę oddaje sesja deski przez `skate.film`.
+- `aktor.js` + `pilot.js` – filmowany skater: druga deska na tej samej fizyce co gracz. Nowe zadanie to zwykle tylko nowa trasa: `{ droga: [[x, z], …], tempo, triki: [{ s, co, … }] }` (opis pól w `pilot.js`). Kogoś innego można filmować, dając obiekt z tymi samymi polami: `cel, droga, metr, trwa, zaraz, koniec, gleba, ustaw(), jedz(), krok(), schowaj()`.
+- `ocena.js` – ocena kadru bez three.js: środek, wielkość, drżenie, zasłonięcie i triki. `operator.js` – jazda i celowanie z lekką pomocą, też bez three.js.
+- `tasma.js` – obraz jak z kamery MiniDV: 4:3, rybie oko, winieta, przeplot, rozmyty kolor, ziarno w nocy. Bierze wycinek klatki gry i rysuje go własnym małym shaderem na płótnie, które widać w wizjerze i które trafia do filmu. Wzór rybiego oka jest też w `soczewka()` w `ocena.js`; oba trzeba zmieniać razem, bo ocena liczy skatera tam, gdzie widać go na filmie.
+- `nagranie.js` – obraz z taśmy i dźwięk miasta do `MediaRecorder`. `src/ui/film.js` – wizjer i kino. `kamera-model.js` – kamera stojąca obok deski Radka.
+
+Po każdej zmianie trasy, oceny albo celowania: `npm run test:film` (z `-- -v` wyniki każdego przejazdu). Test jeździ prawdziwą fizyką i sprawdza, że skater nie spada, kamerzysta nie wpada na przeszkody i że bierny, przeciętny i dobry gracz dostają wyraźnie różne oceny.
+
+Sterowanie na padzie: lewa gałka skręca i zmienia tempo (puszczona trzyma tempo skatera), prawa celuje, LT i RT to zbliżenie, RB wraca do skatera, X skok, Y przerywa. Klawiatura: WASD, mysz albo strzałki, Q i E, F, spacja, B.
+
+### Szukanie gotowych rozwiązań
+
+- **Kadrowanie**: Composer z Unity Cinemachine (martwa strefa w środku, miękka przy brzegu) działa tylko w Unity, więc jest z niego sam pomysł, a kod własny. `camera-controls` (MIT) steruje kamerą, ale nie ocenia kadru.
+- **Nagrywanie**: `canvas-record` (MIT) i `mp4-muxer` (MIT) kodują film przez WebCodecs. Niepotrzebne, bo `MediaRecorder` w przeglądarce sam zapisuje film z dźwiękiem, a w Safari od razu w MP4.
