@@ -67,3 +67,16 @@ Przelicznik: chess.com 815 to około 1290 na Lichess, 995 to około 1425 ([chess
 - Otwarcia: 20 tysięcy partii z Lichess ([Chess Game Dataset](https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-10-01), dane Lichess CC0), plik `chess.csv`.
 - Szachownica i figury: [Chess Set](https://polyhaven.com/a/chess_set), Poly Haven, CC0. Przeróbka (mniej trójkątów, tekstury webp): `scripts/modele/szachy.mjs` i `szachy.py`.
 - Postać: osoba M076 z postaci miasta (`docs/ludzie.md`), w `STALI` jako `szachista`, i A13 (Jonasz) jako `kolega`, więc nie pojawiają się w tłumie. Twarze są wymyślone.
+
+## 2. Zepsuta Łata (misja poboczna)
+
+Na parkingu przed Pałacem Młodzieży Rysiek trzyma pęknięty wąż i woła o pomoc (na desce „Ej, ty na desce…”, pieszo inaczej). Na minimapie i w Mapach ma pomarańczowy znak zapytania, dopóki misja czeka. Skrót: `?misja=auto` albo menu, zakładka Miasto. Zaliczoną można tam zacząć od nowa, ale nagrodę dostaje się raz.
+
+1. **Rozmowa.** Gracz wybiera pytania. Rysiek opisuje część po swojemu; cechy (śruby, gniazdko, kolanko, rureczka, materiał) losują się przy każdym podejściu i trafiają na żółtą kartkę.
+2. **Sklep AUTO-GRAT** przy Świętokrzyskiej (`landmarks/autograt.js`, ok. 200 m). Zbyszek wpuszcza do magazynu: 43 pudła do otwarcia. Właściwy króciec jest zawsze między 10. a 16. sprawdzonym pudłem, niezależnie od kolejności, wcześniej trafiają się bardzo podobne. Zły odrzuca Zbyszek i mówi, co się nie zgadza. Część idzie na zeszyt Ryśka, gracz nic nie płaci.
+3. **Naprawa.** Do 17 kroków w silniku: odkręcanie i przytrzymanie, wyjmowanie, dokręcanie z puszczeniem na zielonym polu, dolanie płynu. Polecenia są niejasne, X (Z na klawiaturze) prosi o jaśniejsze. Chwycenie złej rzeczy kosztuje 10 s.
+4. **Koniec.** 150 zł (`portfel.raz('misja-auto')`) i Heniek w Kontaktach telefonu (`src/gracz/kontakty.js`). Po ośmiu minutach auto się poddaje, nie ma nagrody, a rozmowa z Ryśkiem zaczyna próbę od nowa z inną częścią. Zegar stoi w rozmowach, menu i mapach.
+
+Pliki w `src/misje/auto/`: `auto.js` (przebieg), `zagadka.js` (losowanie, kroki, czasy), `kwestie.js` (teksty), `miejsce.js` (położenie), `widok.js` (auto i Rysiek na ulicy), `maska.js` (maska otwarta z gotowego modelu auta), `silnik.js` i `modele.js` (komora silnika), `sklep.js` (wnętrze jako osobna scena). Wskaźniki: `src/ui/misja-auto.js`. Test: `npm run test:auto`.
+
+Sprawdzone gotowe rozwiązania: wolnego modelu silnika rozłożonego na części ani gotowej gry w naprawianie na wolnej licencji nie znalazłem, dlatego silnik jest z naszych klocków. Gotowe są auto (model z gry), wyposażenie sklepu i tekstury (Poly Haven, CC0; `docs/modele.md`). Głosów jeszcze nie ma, są napisy.

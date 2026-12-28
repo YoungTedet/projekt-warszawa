@@ -175,3 +175,7 @@ Części rynny: `modular_metal_gutter_outlet` 0.15 × 0.40 × 0.26 (851 tr.); `m
 | ceramic_pot | to garnek kuchenny, nie donica |
 | wooden_crate_01 | kufer z linami, nie skrzynka |
 | wooden_bucket_01 | wiadro ze studni |
+
+## Sklep z częściami AUTO-GRAT (Poly Haven, CC0)
+
+`public/modele/warsztat.glb` (skrypt `scripts/modele/warsztat.py` i `.mjs`): modele z Poly Haven, licencja CC0 (https://polyhaven.com/license), z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Nazwy modeli są nazwami siatek w pliku i na polyhaven.com. Tekstury podłogi i ścian `public/img/warsztat`: `concrete_floor_worn_001`, `beige_wall_001` (Poly Haven, CC0). `witryna.webp` to zdjęcie naszego wnętrza. Króćce i silnik (`src/misje/auto/modele.js`) są własne.
