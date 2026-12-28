@@ -15,7 +15,7 @@ import { postoj } from './zachowania.js';
 import { palce, wczytajPalce, ZASIEG as PALCE } from './palce.js';
 import { stylOsoby } from './typy.js';
 import { Dropped } from './upuszczone.js';
-import { gestykuluj, kolej, telefon, ZASIEG, NIESIE } from './gesty.js';
+import { gestykuluj, kolej, telefon, wolne, ZASIEG, NIESIE } from './gesty.js';
 import { seatLift } from './siedziska.js';
 import { Obsada, RZECZY as TRZYMANE } from './obsada.js';
 import { leapPose, startle, lezyPose, wstal, ogladaSie } from './odskok-widok.js';
@@ -225,11 +225,19 @@ else if (p.pet) p.pet.tall = a.tall;
   }
   // Gesty w marszu, rzeczy w dłoniach, telefon z kieszeni i rozmowa pary (gesty.js).
   rece(a, m, p, dt, now, d) {
+    if (p.marsz) { for (const b of m ? [a, m] : [a]) if (this.wPochodzie(b, p, dt, now, b === m)) gestykuluj(b, dt, now, d, { ruch: false }); return; }
     const idzie = p.mode === 'walk' && !a.inside && !a.sit && !p.goal?.seat && p.v > 0.35; let kto = -1; if (m && a.role === 'pair' && d < ZASIEG) { a.rozm ??= { kto: -1, t: Math.random() * 4 }; kto = kolej(a.rozm, dt, a.talk?.says ? 0 : m.talk?.says ? 1 : -1); }
     if (!m && a.role === 'solo' && (a.tel || !p.stoi)) telefon(a, dt, now, d, idzie, (tak) => { this.pool.trzyma(a, SLOT.phone, tak); p.carry = tak ? 'phone' : null; });
     const czeka = (b) => !b.inside && !b.sit && !b.talk && !b.play && !b.foto && !p.goal?.seat && p.v < 0.05 && b.gait >= 2; // na światłach i na przystanku też się drapią, ziewają i zerkają na zegarek
     gestykuluj(a, dt, now, d, { ruch: idzie || czeka(a), mowi: kto === 0, slucha: kto === 1, para: !!m }); if (m) gestykuluj(m, dt, now, d, { ruch: idzie || czeka(m), mowi: kto === 1, slucha: kto === 0, para: true });
     if (kto >= 0 && idzie) { const s = kto ? a : m; if (s.at !== 'gracz') s.at = 'para'; } // kto słucha, zerka na mówiącego
+  }
+  // Misja „Protest o nic”: w marszu ręce niosą baner albo tabliczkę, a przy okrzyku klaszczą i wygrażają. Kto coś trzyma, zostaje przy swoim (true).
+  wPochodzie(a, p, dt, now, drugi) {
+    const M = p.marsz, wolny = (wolne(a) & 6) === 6 && !a.tel && !a.niesie; if (!drugi) { M.plakat = wolny && !p.gap && (M.tryb === 'stoi' ? p.id % 2 === 0 : M.tryb === 'idzie' && M.rzad > 0 && (p.seed * 389) % 1 < 0.42); M.hej = M.P.glosno > 0; } if (!wolny) return true;
+    const T = (a.gest ??= { row: 0, w: 0, maska: 0, lustro: false, stale: 0 }), hej = M.P.glosno > 0, s = (p.seed * 57 + (drugi ? 0.37 : 0)) % 1, clip = M.tryb === 'odchodzi' ? null : M.plakat ? 'plakat' : M.tryb === 'idzie' && M.rzad === 0 ? 'transparent' : hej ? (s < 0.55 ? 'fist' : 'clap') : null; a.gra = null; T.stale = 0; T.lustro = false;
+    if (clip !== a.wRece) { if (T.w > 0.02 && a.wRece) { T.w = Math.max(0, T.w - dt * 4); if (T.w > 0.02) { T.row = rowOf(a.wRece, now / CLIPS[a.wRece].dur + p.seed); return false; } } a.wRece = clip; } if (!clip) { T.w = 0; return false; }
+    const c = hej && (clip === 'plakat' || clip === 'transparent') ? `${clip}Hej` : clip; T.maska = clip === 'fist' ? 4 : 6; T.row = rowOf(c, now / CLIPS[c].dur + p.seed); T.w = Math.min(1, T.w + dt * 3); return false;
   }
   // Kawa albo telefon wypada z ręki na początku skoku; telefon wraca do dłoni w połowie podnoszenia.
   drop(a, p, L) {

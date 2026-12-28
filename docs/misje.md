@@ -192,3 +192,22 @@ Szef budy Kebab Lessi (postać M166, stoi przy oknie od strony Alej) idzie „na
 - **Nagroda:** 100 zł raz, napiwki zawsze i karta `kebab` (kto ją ma, dostaje paczkę). Trzy zepsute kebaby kończą zmianę; można wrócić do godziny, w której się skończyło. Po zaliczeniu zmianę można powtarzać dla napiwków.
 - **Kod:** `src/misje/kebab/`: `miejsce.js` (osie budy, kolejka, drogi), `zasady.js`, `kwestie.js` (teksty; `sl` mówi, co z danej kwestii da się zrozumieć), `lada.js` (blat, składniki, ręce), `klient.js`, `kebab.js` (przebieg); wskaźniki `src/ui/misja-kebab.js`. Nowy klient = wpis w `KLIENCI`; osoby z numerem spoza M sprawdź, bo nie każda ma obrazy do wczytania w pojedynkę (np. D08 nie ma).
 - **Gotowe rozwiązania:** gry o kebabach na GitHubie nie mają licencji albo są na GPL, więc nie wzięto z nich niczego. Modele jedzenia: `docs/modele.md`. Teksty czekają na zatwierdzenie, nagrań jeszcze nie ma.
+
+## 8. Protest o nic (misja poboczna)
+
+W Pasażu Wiecha Leszek ma zgodę na zgromadzenie, megafon, bęben i transparent, tylko nie ma powodu. Oskar wymyśla hasło i prowadzi pochód prawdziwych przechodniów przez Marszałkowską pod Pałac. Skrót: `?misja=protest` albo menu, zakładka Miasto.
+
+Na czym polega gra:
+
+1. **Podsłuchujesz.** Nad głowami przechodniów widać pomruki („Dwadzieścia osiem złotych. Za ciepłe mleko.”). Z nich trzeba się domyślić, które hasło kogo ruszy.
+2. **Krzyczysz w rytm.** Leszek bije w bęben. Hasło wykrzyczane na uderzenie (LB, RB, RT albo 1, 2, 3) niesie się dalej i przyciąga tych, którzy myślą podobnie, a przeciwników obraża. Powtarzane w kółko się nudzi.
+3. **Dogadujesz się.** Zagadnięta osoba (A albo E) mówi wprost, czego chce. Na transparencie są trzy miejsca, więc trzeba wybrać: dopisać, skreślić cudze hasło (jego ludzie odejdą) albo pogodzić dwie strony ogólnikiem. Ogólnik nikogo nie obraża, ale słabiej grzeje. Im szersza zgoda, tym bardziej protest jest o nic.
+4. **Pilnujesz zapału.** Spada z czasem i tym szybciej, im większy tłum. Poniżej progu ludzie odchodzą. Przy 90 można zawołać „Kto nie skacze, ten za!” (Y albo C).
+5. **Ulica i rywalka.** Dwanaście osób zatrzymuje auta na Marszałkowskiej. Na placu czeka kontrprotest Jolanty: trzy zarzuty, na każdy działa inny rodzaj odpowiedzi.
+6. **Pałac.** Urzędnik liczy ludzi (potrzeba 30) i pyta, czego chcą.
+
+Nagroda: 150 zł (`portfel.raz('misja-protest')`) i karta „Protest” (`zMisji` w `src/karty/dane.js`, nie ma jej w paczkach ani w sklepie).
+
+Pliki w `src/misje/protest/`: `hasla.js` (zasady bez three.js), `pochod.js` (kolumna ludzi; osoba w marszu ma pole `marsz` w `walkers.js`), `protest.js` (przebieg, kamera, dźwięk), `transparenty.js`, `kwestie.js` (teksty), `miejsce.js` (trasa). Wskaźniki: `src/ui/misja-protest.js`. Test `npm run test:protest` przechodzi trasę trzema botami: dobrym, słabym i takim, który nic nie robi.
+
+Gotowe rozwiązania: omijanie się ludzi w pochodzie to ORCA, które już jest w grze (`src/people/orca.js`), a transparenty i ręce trzymających pochodzą z wiecu na Patelni. Osobnej biblioteki do pochodu ani do rytmu nie dokładaliśmy, bo rytm to jeden licznik czasu.

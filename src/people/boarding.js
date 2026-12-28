@@ -75,14 +75,14 @@ export class Boarding {
     return false;
   }
   // Wolna postać dla wysiadającego: z rezerwy (`spare` w walkers.js), niewidoczna albo daleka i poza wzrokiem.
-  spare(alone = false) { const W = this.W, P = W.sim.player; let far = null; for (const p of W.people) { if (p.trip || p.bieg || p.role === 'dog' || p.role === 'stroller' || (alone && p.gap)) continue; if (!p.live) return p; if (!far && Math.hypot(p.x - P.x, p.z - P.z) > 100 && !W.sim.seen(p.x, p.z)) far = p; } return far; }
+  spare(alone = false) { const W = this.W, P = W.sim.player; let far = null; for (const p of W.people) { if (p.trip || p.marsz || p.bieg || p.role === 'dog' || p.role === 'stroller' || (alone && p.gap)) continue; if (!p.live) return p; if (!far && Math.hypot(p.x - P.x, p.z - P.z) > 100 && !W.sim.seen(p.x, p.z)) far = p; } return far; }
   update() {
     const W = this.W, S = W.sim, P = S.player; if (W.tick % 30 === 1 || W.fresh === 30) this.active = this.stops.filter((s) => Math.hypot(s.cx - P.x, s.cz - P.z) < ACTIVE).sort((a, b) => Math.hypot(a.cx - P.x, a.cz - P.z) - Math.hypot(b.cx - P.x, b.cz - P.z)); let made = 0;
     for (const s of this.active) {
       if (!s.free) { if (made++) continue; s.prepare(W.fresh > 0 ? 12 : 3); if (!s.free) continue; } if (!s.links.length) continue;
       const need = this.crowd(s) - s.wait.length; if (need <= 0) continue;
       if (W.fresh > 0 || (Math.hypot(s.cx - P.x, s.cz - P.z) > 60 && !S.seen(s.cx, s.cz) && W.tick % 20 === s.id % 20)) { const p = W.fresh > 0 ? W.people.find((q) => !q.trip && !SHUN.has(q.role) && (!q.live || Math.hypot(q.x - P.x, q.z - P.z) > 90)) : this.spare(); if (p && this.come(s, p, true)) Object.assign(p, { live: true, edge: s.links[0].e, next: null, s: s.links[0].s, off: 0, lost: 0, slow: 1 }); continue; }
-      if (S.time < s.next) continue; s.next = S.time + 1.2 + 3 * S.rand(); let best = null, bd = 30; for (const p of W.people) { if (!p.live || p.trip || p.mode !== 'walk' || p.hold || p.edge.crossing || p.edge.low || p.talks || SHUN.has(p.role) || (p.been === s && S.time - p.when < 90)) continue; const k = s.cell(p.x, p.z); if (k < 0 || s.flood[k] > 1e8) continue; const d = s.flood[k] * G * 0.5 + 6 * S.rand(); if (d < bd) { bd = d; best = p; } } if (best) this.come(s, best, false);
+      if (S.time < s.next) continue; s.next = S.time + 1.2 + 3 * S.rand(); let best = null, bd = 30; for (const p of W.people) { if (!p.live || p.trip || p.marsz || p.mode !== 'walk' || p.hold || p.edge.crossing || p.edge.low || p.talks || SHUN.has(p.role) || (p.been === s && S.time - p.when < 90)) continue; const k = s.cell(p.x, p.z); if (k < 0 || s.flood[k] > 1e8) continue; const d = s.flood[k] * G * 0.5 + 6 * S.rand(); if (d < bd) { bd = d; best = p; } } if (best) this.come(s, best, false);
     }
     for (const c of S.cars) if (c.kind.big) c.dwell > 0 && !c.away && c.done ? this.serve(c, this.of.get(c.done), dtOf(W)) : this.end(c);
     for (const t of S.trams) t.wait > 0 && t.done ? this.serve(t, this.of.get(t.done), dtOf(W)) : this.end(t);

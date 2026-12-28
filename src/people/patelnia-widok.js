@@ -20,11 +20,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2
 const col = (g, h) => paint(g, ...new THREE.Color(h).toArray()), uv = (x, y) => [x / W, 1 - y / H];
 
 // ---------- druk ----------
-function atlas() {
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
+// Ręczne pismo na płótnie `g`; używa go też misja „Protest o nic”.
+export function pismo(g) {
   const HAND = '"Marker Felt", "Chalkboard SE", "Comic Sans MS", cursive', lines = (text, max) => { const out = ['']; for (const w of text.split(' ')) { if (out.at(-1) && (out.at(-1) + w).length > max) out.push(''); out[out.length - 1] += (out.at(-1) ? ' ' : '') + w; } return out; };
   // Każda litera osobno i trochę krzywo, jak pisane pędzlem.
   const hand = (text, cx, cy, size, width, seed) => { g.font = `800 ${size}px ${HAND}`; const k = Math.min(1, width / g.measureText(text).width); if (k < 1) g.font = `800 ${(size *= k)}px ${HAND}`; let x = cx - g.measureText(text).width / 2; [...text].forEach((c, i) => { const w = g.measureText(c).width; g.save(); g.translate(x + w / 2, cy + (rnd(seed + i) - 0.5) * size * 0.1); g.rotate((rnd(seed + i * 3) - 0.5) * 0.12); g.fillText(c, 0, 0); g.restore(); x += w; }); };
+  return { hand, lines, rnd };
+}
+function atlas() {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const { hand, lines } = pismo(g);
   const PAL = [['#f4f0e4', '#1d1d1f', '#c23a2e'], ['#fff6c9', '#1c2f5c', '#1c2f5c'], ['#f7f7f3', '#1f5a3c', '#c23a2e'], ['#c79a66', '#1b1a18', '#1b1a18'], ['#f4f0e4', '#5a2468', '#1d1d1f'], ['#e9e7df', '#4a5a78', '#4a5a78'], ['#ffd94a', '#1d1d1f', '#c23a2e']];
   HASLA.forEach((t, i) => {
     const x = (i % 4) * CW, y = Math.floor(i / 4) * CH, [bg, a, b] = PAL[i % PAL.length]; g.save(); g.beginPath(); g.rect(x, y, CW, CH); g.clip(); g.fillStyle = bg; g.fillRect(x, y, CW, CH);
@@ -81,12 +86,12 @@ function print(list) {
 
 // ---------- rzeczy w dłoniach ----------
 // Plakat (kij i dwustronna tablica) albo sama tablica; hasło wybiera atrybut instancji aCell.
-function signs(map, n, stick) {
+export function signs(map, n, stick, { W: w = W, H: h = H, CW: cw = CW, CH: ch = CH, bialy = [1700, 900] } = {}) {
   const front = card(0.76, 0.57, [0, 0, CW, CH]), back = front.clone().rotateY(Math.PI), parts = [front.translate(0.018, 0, 0), back.translate(-0.006, 0, 0)]; for (const g of parts) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, i % 2, i < 2 ? 1 : 0); }
   const flat = parts.map((g) => { const q = g.toNonIndexed(); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(18).fill(1), 3)); return q; }); if (stick) { const s = col(new THREE.CylinderGeometry(0.013, 0.013, 1.5, 6).translate(0, -0.45, 0), '#b08a5c'); s.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(s.attributes.position.count * 2).fill(-1), 2)); flat.push(s); }
   const g = mergeGeometries(flat); g.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
-  const m = new THREE.MeshLambertMaterial({ map, vertexColors: true }); m.customProgramCacheKey = () => 'patelnia-plakat';
-  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv = uv.x < -0.5 ? vec2(${(1700 / W).toFixed(4)}, ${(1 - 900 / H).toFixed(4)}) : aCell + (uv * 0.98 + 0.01) * vec2(${(CW / W).toFixed(5)}, ${(CH / H).toFixed(5)});`); };
+  const m = new THREE.MeshLambertMaterial({ map, vertexColors: true }); m.customProgramCacheKey = () => `patelnia-plakat ${w} ${h}`;
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv = uv.x < -0.5 ? vec2(${(bialy[0] / w).toFixed(4)}, ${(1 - bialy[1] / h).toFixed(4)}) : aCell + (uv * 0.98 + 0.01) * vec2(${(cw / w).toFixed(5)}, ${(ch / h).toFixed(5)});`); };
   return new THREE.InstancedMesh(g, m, n);
 }
 function flags(n) {

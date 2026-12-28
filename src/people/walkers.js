@@ -22,7 +22,7 @@ const key = (x, z) => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 // Wszystkie pola osoby od razu (jeden kształt obiektu = szybki odczyt); nowe pole dopisz tutaj.
 const BLANK = { id: 0, seed: 0.5, role: '', woman: false, age: 0.5, old: false, hold: 0.5, pace: 0.5, gap: 0.5, r: 0.5, front: 0.5, pad: 0.5, tall: 1, x: 0.5, z: 0.5, y: 0.5, ang: 0.5, v: 0.5, turn: 0.5, slow: 0.5, lost: 0.5, rest: 0.5, off: 0.5, base: undefined, wide: 0.5, file: 0.5, live: false, mode: 'walk', lat: 0.5, spare: undefined, owe: 0, look: 0, sight: false,
-  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0, carry: null, zgubil: false, stoi: false, sway: 0.01, dest: null, byl: null, wraca: false, wst: null, chce: null, znaj: null, wzrost: 1, wzrost2: 1, prawa: true, skos: 0.01, strona: 0, obok: 0.01, kx: 0.5, kz: 0.5, kt: 0.01, ks: 0.5, ke: null, ox: 0.5, oz: 0.5, objazd: 0.01, czeka: 0.01, bieg: false, szyk: 0.5, razem: false, tyl: 1, foto: 0.5, zwrot: 0, przebij: 0.01 };
+  edge: null, next: null, s: 0.5, trip: null, goal: null, arrived: false, free: false, dodge: 0, passed: undefined, tight: false, slot: null, dry: null, stuck: 0, been: null, when: 0, dress: null, dress2: null, heel: 1, pet: null, talks: 0, face: null, leap: null, scared: 0, carry: null, zgubil: false, stoi: false, sway: 0.01, dest: null, byl: null, wraca: false, wst: null, chce: null, znaj: null, wzrost: 1, wzrost2: 1, prawa: true, skos: 0.01, strona: 0, obok: 0.01, kx: 0.5, kz: 0.5, kt: 0.01, ks: 0.5, ke: null, ox: 0.5, oz: 0.5, objazd: 0.01, czeka: 0.01, bieg: false, szyk: 0.5, razem: false, tyl: 1, foto: 0.5, zwrot: 0, przebij: 0.01, marsz: null };
 
 // Promień, którym ktoś omija innych: para według tego, jak szeroko w tej chwili idzie.
 const size = (o) => (o.r ?? 0.3) - (o.gap || 0) / 2 + (o.gap ? (o.wide ?? o.gap) / 2 : 0) - 0.02;
@@ -171,7 +171,7 @@ export class Walkers {
   // Nowy cel jest w drugą stronę: zawraca tu, gdzie stoi, zamiast iść do końca odcinka.
   back(p) { p.wraca = false; const e = p.edge, t = e.twin, G = this.cele; if (!t || !p.dest || e.crossing || p.hold || e.length - p.s + G.left(p.dest, e) < p.s + G.left(p.dest, t) + 6) return; if (this.moze(p)) p.chce = { co: this.sim.rand() < 0.65 ? 'zawraca' : 'waha', t: 1.8, zwrot: true }; else this.reverse(p); }
   // Wstawki (wstawki.js): `chce` = prośba; widok zaczyna ją, gdy krok trafi w początek nagrania (`wstaw`), a jeśli się nie uda, po `t` sekundach zawraca się po staremu. `nagrane` włącza crowd.js, gdy ruchy są wczytane, więc testy bez obrazu idą dawną drogą.
-  moze(p) { const P = this.sim.player; return !!this.nagrane && p.live && p.mode === 'walk' && !p.wst && !p.chce && p.role === 'solo' && !p.trip && !p.hold && !p.goal && !p.free && !p.leap && !p.carry && !p.talks && p.v > 0.75 && !p.edge.crossing && !p.next?.crossing && Math.abs(p.x - P.x) + Math.abs(p.z - P.z) < 45; }
+  moze(p) { const P = this.sim.player; return !!this.nagrane && p.live && !p.marsz && p.mode === 'walk' && !p.wst && !p.chce && p.role === 'solo' && !p.trip && !p.hold && !p.goal && !p.free && !p.leap && !p.carry && !p.talks && p.v > 0.75 && !p.edge.crossing && !p.next?.crossing && Math.abs(p.x - P.x) + Math.abs(p.z - P.z) < 45; }
   // Czy na całej drodze jest chodnik i nikt na nią nie wejdzie.
   wolne(p, q) {
     const m = (this.m1 ??= {}), W = q.W, y = p.y, L = [...this.close(p.x, p.z)]; for (let k = 0; ; k = Math.min(W.n, k + 2)) {
@@ -233,6 +233,7 @@ export class Walkers {
     const k = key(x, z); let b = this.hoods.get(k); if (!b) { if (this.hoods.size > 6000) this.hoods.clear(); this.hoods.set(k, (b = { at: -1, l: [] })); } if (b.at === this.fence) return b.l;
     b.at = this.fence; const G = this.grid, out = b.l; let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = G.get(key(x + i * CELL, z + j * CELL)); if (l) for (let q = 0; q < l.length; q++) out[n++] = l[q]; } out.length = n; return out;
   }
+  get wynik() { return orca; } // prędkość policzona przez avoid()
   close(x, z) { const l = this.block(x, z), out = this.near; let n = 0; for (; n < l.length; n++) out[n] = l[n]; const P = this.me; if (P && Math.abs(P.x - x) < 8 && Math.abs(P.z - z) < 8) out[n++] = P; out.length = n; return out; }
   osia(e, x, z) { const [a, b] = [e.p[0], e.p.at(-1)], dx = b[0] - a[0], dz = b[1] - a[1], q = dx * dx + dz * dz || 1, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / q, 0, 1); return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < 0.45; }
   // Miejsca przed pasami: najpierw wzdłuż krawężnika, potem kolejne rzędy. Miejsca w świetle chodnika, który biegnie obok, są ostatnie, żeby czekający nie zastawiali drogi idącym dalej.
@@ -410,6 +411,7 @@ export class Walkers {
     // Bliscy i widoczni co klatkę, dalecy co drugą, niewidoczni ok. 20 razy na sekundę, rozłożeni po numerze osoby; `owe` zbiera pominięty czas. Dzielniki 6, bo plan() działa co 6 klatek.
     const slowest = dt <= 0.0088 ? 6 : dt <= 0.0175 ? 3 : dt <= 0.034 ? 2 : 1;
     for (const p of this.people) {
+      if (p.marsz) { if (p.live) p.marsz.P.osoba(p, dt); continue; } // prowadzi go misja „Protest o nic” (src/misje/protest/pochod.js)
       const far = Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 110, k = p.live && Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 45 && !sim.sighted(p, p.x, p.z) ? Math.max(slowest, far ? 2 : 1) : far ? 2 : 1;
       p.owe = (p.owe || 0) + dt; if ((this.tick + 600 - p.id) % k) continue; const d = k > 1 ? Math.min(0.1, p.owe) : Math.min(p.owe, dt + 0.05); p.owe = 0; this.rare = k > 1; if ((p.leap || F.list.length) && this.dodge(p, d, P)) continue; this.move(p, d); if (p.gap && p.live) szyk(p, d, p.free || p.trip?.state === 'inside');
     }
