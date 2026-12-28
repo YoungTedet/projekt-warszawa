@@ -24,12 +24,18 @@ const DIAL = 160; // wysokość tarcz zegara Pałacu; wieża stoi w punkcie (0, 
 export const underfoot = (kind, y, air = false) => (kind !== 'beton' && kind !== 'drewno' && (y < -0.3 || (y > 0.15 && !air)) ? 'granit' : kind);
 export class Sound {
   constructor() { this.mixer = new Mixer(); this.loops = {}; this.t = 0; this.walked = 0; this.cars = []; this.last = {}; }
+  // Otwarcie karty dźwiękowej trwa ok. 0,1 s, więc robimy to w czasie wczytywania. Dźwięk i tak czeka (stan „suspended”), aż gracz coś naciśnie i start() go wznowi.
+  open() {
+    const K = globalThis.AudioContext || globalThis.webkitAudioContext; if (this.karta || !K) return;
+    try { this.karta = new K(); this.noise = this.szum(this.karta); } catch (e) { console.warn('Dźwięk się nie uruchomił:', e.message); }
+  }
+  szum(x) { const b = x.createBuffer(1, x.sampleRate * 3, x.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; return b; }
   // ctx można podać z zewnątrz (OfflineAudioContext w testach).
   start(ctx) {
     if (this.ctx) { this.ctx.resume?.(); return; }
-    const K = globalThis.AudioContext || globalThis.webkitAudioContext; if (!ctx && !K) return;
-    const x = (this.ctx = ctx ?? new K()); this.mixer.build(x); const { deska, miasto, ludzie } = (this.bus = this.mixer.bus); this.out = miasto; // out: szyna domyślna
-    const b = (this.noise = x.createBuffer(1, x.sampleRate * 3, x.sampleRate)), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
+    if (!ctx) this.open(); if (!ctx && !this.karta) return;
+    const x = (this.ctx = ctx ?? this.karta); if (!ctx) x.resume?.(); this.mixer.build(x); const { deska, miasto, ludzie } = (this.bus = this.mixer.bus); this.out = miasto; // out: szyna domyślna
+    this.noise ??= this.szum(x);
     this.bank = new Bank(x); this.board = new Board(this.bank, deska); this.body = new Body(this.bank, ludzie); this.loop('whir', 'bandpass', 3100, 6, deska);
     this.loop('city', 'lowpass', 190, 0.4); this.loop('hum', 'bandpass', 480, 0.5);
     this.loop('metroLow', 'lowpass', 95, 0.8); this.loop('metroRail', 'bandpass', 620, 0.8); this.loop('metroBrake', 'bandpass', 2750, 14); this.loop('metroGust', 'bandpass', 420, 0.5); this.loop('metroAir', 'lowpass', 260, 0.6);

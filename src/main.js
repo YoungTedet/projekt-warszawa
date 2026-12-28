@@ -66,8 +66,8 @@ const sky = new Sky(scene, renderer);
 const post = new Post(renderer, scene, camera);
 
 const hud = createHud({ onTime: nextTime, onFly: toggleFly, onGraphics: () => skate.menu.show('Grafika'), onStart: () => { sound.start(); controls.lock(); } });
-const sound = new Sound();
-addEventListener('pointerdown', () => sound.start()); addEventListener('keydown', () => sound.start(), { once: true });
+const sound = new Sound(); sound.open();
+addEventListener('pointerdown', () => sound.start()); addEventListener('keydown', () => { if (sound.ctx?.state !== 'running') sound.start(); });
 let city;
 try { city = (zamek ? applyZamek : applyLandmarks)(await cityPromise); } catch (e) {
   const p = document.createElement('p'); p.id = 'error'; p.textContent = e.message; document.body.append(p);
