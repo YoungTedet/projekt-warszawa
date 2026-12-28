@@ -84,3 +84,9 @@
 
 /* Mniej miejsca, gdy nad treścią gra film z radia */
 #hud .telefon.z-filmem .apka[data-ekran^=talia] .tresc { padding-top: 0; } #hud .telefon.z-filmem .wt-tytul { margin-top: 8px; } #hud .telefon.z-filmem .wt-scena { width: 232px; } #hud .telefon.z-filmem .wt-paka { padding: 12px 0 30px; } #hud .telefon.z-filmem .wt-paka::before { top: 150px; } #hud .telefon.z-filmem .wt-torba { width: 172px; }
+/* sklep */
+#hud .telefon .wt-sklep { background: linear-gradient(100deg, #1d7a3e, #125a2c); } #hud .telefon .wt-moneta { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c4, #eebc26 62%, #a87608); color: #1a1410; font: 700 17px/1 Cabin, sans-serif; box-shadow: 0 2px 6px #0006; }
+#hud .telefon .wt-cena { flex: none; font: 700 16px/1 'Cabin Condensed', Cabin, sans-serif; background: var(--wt-zolty); color: #1a1410; border-radius: 8px; padding: 7px 10px; white-space: nowrap; } #hud .telefon .wt-baner .wt-cena { margin-left: auto; } #hud .telefon .wt-cena.wt-nie { background: #0007; color: #fff; }
+#hud .telefon .wt-k .wt-cena { display: block; margin: 6px 2px 0; text-align: center; }
+#hud .telefon .wt-portfel { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; font-size: 17px; } #hud .telefon .wt-portfel b { font: 700 38px/1 'Cabin Condensed', Cabin, sans-serif; color: var(--wt-zolty); font-variant-numeric: tabular-nums; }
+#hud .telefon .wt-rachunek { grid-column: 1/-1; list-style: none; margin: 0 0 14px; padding: 0; font-size: 14.5px; } #hud .telefon .wt-rachunek li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #ffffff1f; } #hud .telefon .wt-rachunek b { white-space: nowrap; font-variant-numeric: tabular-nums; }

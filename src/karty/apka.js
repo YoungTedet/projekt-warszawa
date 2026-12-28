@@ -2,9 +2,10 @@ import './karta.css';
 import './apka.css';
 import { KARTY, KLASY, TALIE } from './dane.js';
 import { karta, mala, tyl, ikona, pora, GLIF, ZNAK_R, RZ, IDY } from './rysuj.js';
-import { Kolekcja, ZASADY, NAZWY, ocena, powiazane, koszt } from './kolekcja.js';
+import { Kolekcja, ZASADY, NAZWY, CENY, ocena, powiazane, koszt } from './kolekcja.js';
+import { portfel as wspolny, zl } from '../gracz/portfel.js';
 // Aplikacja „Twoja Talia” w telefonie (src/ui/telefon.js): album kart z brakami, cała karta z folią, otwieranie paczek i składanie własnych talii.
-// Ekrany: talia (karty albo talie; pusta kolekcja = wybór pierwszej talii), talia-karta, talia-sklad, talia-wzor, talia-paczka.
+// Ekrany: talia (karty albo talie; pusta kolekcja = wybór pierwszej talii), talia-karta, talia-sklad, talia-wzor, talia-paczka, talia-sklep (paczki i pojedyncze karty za pieniądze z portfela).
 // Wiersz ma to samo co w telefonie (klasa, html, zrob, zmien) oraz `klucz`: dopóki klucze się nie zmieniają, podmieniana jest tylko treść przycisków, więc animacje nie zaczynają się od nowa.
 const WIELE = { B: 'Budynki', M: 'Miejsca', T: 'Typy', R: 'W ruchu', S: 'Szama', Z: 'Stwory' }, KOLEJ = ['Album', 'Koszt', 'Siła', 'Rzadkość'], RZ_MN = ['Zwykłe', 'Rzadkie', 'Epickie', 'Legendarne'], FOLIA = ['#c9ced6', '#5fb4ff', '#c98bff', '#ffd21f'];
 const odmien = (n, a, b, c) => `${n} ${n === 1 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c}`, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -17,8 +18,8 @@ const wybor = (opcje, k) => `<i class="wt-wybor" style="--n:${opcje.length};--k:
 const PAKA = `<div class="wt-torba"><div class="wt-pol wt-g"><div class="wt-folia-p">${TYL}</div></div><div class="wt-pol wt-d"><div class="wt-folia-p">${TYL}</div></div></div>`;
 
 export class Talia {
-  constructor(telefon, { dzwiek = () => {}, magazyn = globalThis.localStorage } = {}) {
-    Object.assign(this, { T: telefon, dzwiek, K: new Kolekcja(magazyn), strona: 0, stan: 0, klasa: '', kolej: 0, tylkoTalia: 0, stos: [], pamiec: {}, lista: IDY, id: null, tal: null, wzor: null, p: null, pisze: false, pewne: 0, mysz: null, byly: [], guziki: [] });
+  constructor(telefon, { dzwiek = () => {}, magazyn = globalThis.localStorage, portfel = wspolny } = {}) {
+    Object.assign(this, { T: telefon, dzwiek, portfel, K: new Kolekcja(magazyn), strona: 0, stan: 0, klasa: '', kolej: 0, tylkoTalia: 0, stos: [], pamiec: {}, lista: IDY, id: null, tal: null, wzor: null, p: null, pisze: false, pewne: 0, mysz: null, byly: [], guziki: [] });
     telefon.el.addEventListener('pointerover', (e) => { const b = e.target.closest?.('.wt-do'); if (b && e.pointerType === 'mouse') this.opisek(telefon.wiersze[b.dataset.i]?.klucz); });
     telefon.el.addEventListener('pointermove', (e) => { const d = e.target.closest?.('.wt-duza'); if (!d) { this.mysz = null; return; } const q = d.getBoundingClientRect(); this.mysz = [(e.clientX - q.left) / q.width, (e.clientY - q.top) / q.height]; });
   }
@@ -41,7 +42,7 @@ export class Talia {
     s.animate([{ transform: `translate(${z.left + z.width / 2 - q.left - q.width / 2}px, ${z.top + z.height / 2 - q.top - q.height / 2}px) scale(${k})` }, { transform: 'none' }], { duration: 520, easing: this.T.zywa });
   }
   // ---------- wiersze ekranów ----------
-  wiersze(ekran) { return { 'talia-karta': () => this.wKarta(), 'talia-sklad': () => this.wSklad(), 'talia-wzor': () => this.wWzor(), 'talia-paczka': () => this.wPaczka() }[ekran]?.() ?? (this.K.pusta ? this.wStart() : this.wGlowny()); }
+  wiersze(ekran) { return { 'talia-karta': () => this.wKarta(), 'talia-sklad': () => this.wSklad(), 'talia-wzor': () => this.wWzor(), 'talia-paczka': () => this.wPaczka(), 'talia-sklep': () => this.wSklep() }[ekran]?.() ?? (this.K.pusta ? this.wStart() : this.wGlowny()); }
   wStart() { return Object.entries(TALIE).map(([id, t]) => ({ klucz: `s${id}`, klasa: 'wt-start', html: `${wachlarz(najlepsze(t.k))}<b>${t.n}</b><small>${t.o}</small><span>${odmien(t.k.length, 'karta', 'karty', 'kart')}</span>`, zrob: () => this.zacznij(id) })); }
   zacznij(id) { if (!this.K.start(id)) return; this.dzwiek('legendarna'); this.T.wiersz = 0; this.T.rysuj(true); this.T.tresc.scrollTop = 0; this.konfetti(34); this.dymek(`Masz ${odmien(this.K.mam.size, 'kartę', 'karty', 'kart')} i ${odmien(this.K.paczki, 'paczkę', 'paczki', 'paczek')} do otwarcia`); }
   segment(klucz, nazwa, opcje, k, ustaw) { const n = opcje.length, zmien = (d) => { const j = Math.max(0, Math.min(n - 1, k + d)); if (j !== k) { this.dzwiek('klik'); ustaw(j); } }; return { klucz, klasa: 'wt-zakladki', nazwa, html: wybor(opcje, k), zmien, zrob: () => { if (this.T.przez !== 'mysz') { this.dzwiek('klik'); ustaw((k + 1) % n); } } }; }
@@ -50,6 +51,7 @@ export class Talia {
   wKolejnosci() { return { klucz: 'kolej', klasa: 'wt-kolej', nazwa: 'Kolejność kart', html: `<span>Kolejność</span><b>${KOLEJ[this.kolej]}</b>${strzalki}`, zmien: (d) => { this.dzwiek('klik'); this.kolej = (this.kolej + d + KOLEJ.length) % KOLEJ.length; } }; }
   wGlowny() {
     const K = this.K, W = []; if (K.paczki && K.brakuje().length) W.push({ klucz: 'paczki', klasa: 'wt-baner', html: `<i class="wt-mpaka">${TYL}</i><span><b>${odmien(K.paczki, 'paczka', 'paczki', 'paczek')} do otwarcia</b><small>W każdej cztery nowe karty</small></span><i class="wt-dalej">›</i>`, zrob: () => { this.p = null; this.idz('talia-paczka'); } });
+    W.push({ klucz: 'sklep', klasa: 'wt-baner wt-sklep', html: `<i class="wt-moneta">zł</i><span><b>Sklep z kartami</b><small>Masz ${zl(this.portfel.stan)}</small></span><i class="wt-dalej">›</i>`, zrob: () => { this.dzwiek('klik'); this.idz('talia-sklep'); } });
     W.push(this.segment('strona', 'Karty albo talie', ['Karty', 'Talie'], this.strona, (j) => { this.strona = j; })); return this.strona ? [...W, ...this.wTalie()] : [...W, ...this.wKarty()];
   }
   wKarty() {
@@ -87,6 +89,17 @@ export class Talia {
   przeloz(t, id) {
     const byla = ocena(t.k), b = this.guziki[this.T.wiersz], w = this.K.przelacz(t, id) === 'dodana', o = ocena(t.k); if (w) this.lec(b); this.dzwiek(w ? 'wez' : 'odloz'); if (o.dobra && !byla.dobra) { this.dzwiek('gotowa'); this.konfetti(22); this.dymek('Talia gotowa do gry'); } else if (o.zaDrogo && !byla.zaDrogo) this.dymek(`Za drogo o ${o.zaDrogo}. Wyjmij coś albo wymień na tańsze.`);
   }
+  // ---------- sklep ----------
+  wSklep() {
+    const K = this.K, P = this.portfel, br = K.brakuje().length, W = [], cena = (n) => `<em class="wt-cena${P.stac(n) ? '' : ' wt-nie'}">${zl(n)}</em>`;
+    if (br) W.push({ klucz: 'kup', klasa: 'wt-baner', nazwa: `Paczka kart, ${zl(CENY.paczka)}`, html: `<i class="wt-mpaka">${TYL}</i><span><b>Paczka kart</b><small>Cztery nowe, w tym choć jedna lepsza</small></span>${cena(CENY.paczka)}`, zrob: () => { if (!this.zaplac(CENY.paczka, 'Paczka kart')) return; K.dodajPaczki(1); this.p = null; this.idz('talia-paczka'); } });
+    K.wSklepie().forEach((id, i) => { const c = CENY.karta[KARTY[id].r]; W.push({ klucz: id, klasa: 'wt-k', nazwa: `${KARTY[id].n}, ${zl(c)}`, przed: i ? '' : '<h3>Dzisiaj na sztuki</h3>', html: `${mala(id)}${cena(c)}`, zrob: () => this.kupKarte(id, c) }); });
+    if (K.paczki && br) W.push({ klucz: 'otworz', klasa: 'wt-akcja', html: `<span>Otwórz paczkę<small>${odmien(K.paczki, 'paczka czeka', 'paczki czekają', 'paczek czeka')}</small></span>`, zrob: () => { this.p = null; this.idz('talia-paczka'); } });
+    const l = P.historia.slice(0, 8); if (W.length) W.at(-1).po = this.rachunek(l); else W.push({ klucz: 'album', klasa: 'wt-akcja', html: '<span>Masz już wszystkie karty</span>', zrob: () => this.wroc(), po: this.rachunek(l) }); return W;
+  }
+  rachunek(l) { return l.length ? `<h3>Ostatnio</h3><ul class="wt-rachunek">${l.map((h) => `<li><span>${esc(h.za)}</span><b class="${h.ile > 0 ? 'wt-ok' : ''}">${h.ile > 0 ? '+' : '−'}${zl(h.ile)}</b></li>`).join('')}</ul>` : ''; }
+  zaplac(ile, za) { if (this.portfel.wydaj(ile, za)) { this.dzwiek('gotowa'); return true; } this.dzwiek('odloz'); this.dymek(`Brakuje Ci ${zl(ile - this.portfel.stan)}. Zarobisz na partiach pod Pałacem i na wyzwaniach na desce.`); return false; }
+  kupKarte(id, c) { if (this.pewne !== id) { this.pewne = id; this.dymek(this.portfel.stac(c) ? `${KARTY[id].n} za ${zl(c)}. Wybierz jeszcze raz, żeby kupić.` : `Brakuje Ci ${zl(c - this.portfel.stan)} na tę kartę.`); return; } this.pewne = 0; if (!this.zaplac(c, KARTY[id].n)) return; this.K.dodaj(id); this.pokazKarte(id, IDY, this.guziki[this.T.wiersz]); this.konfetti(24); this.dymek(`${KARTY[id].n}: karta jest Twoja`); }
   wPaczka() {
     const p = (this.p ??= { faza: 'paczka', karty: [], odkryte: new Set() }); if (p.faza === 'paczka') return [{ klucz: 'paka', klasa: 'wt-paka', nazwa: 'Otwórz paczkę', html: PAKA, zrob: () => this.rozerwij() }];
     const wsz = p.odkryte.size === p.karty.length, W = p.karty.map((id) => ({ klucz: `o${id}`, klasa: `wt-los w-r${KARTY[id].r}${p.odkryte.has(id) ? ' on' : ''}`, nazwa: p.odkryte.has(id) ? KARTY[id].n : 'Zakryta karta', html: `<div class="wt-flip"><div class="wt-awers">${mala(id)}</div><div class="wt-spod">${TYL}</div></div><small>${RZ[KARTY[id].r]}</small>`, zrob: () => (p.odkryte.has(id) ? this.pokazKarte(id, p.karty, this.guziki[this.T.wiersz]) : this.odkryj(id)) }));
@@ -108,6 +121,7 @@ export class Talia {
     const K = this.K, h = (n, d = '') => `<h2 class="wt-tytul"><button data-w="1" aria-label="Wróć">‹</button><span data-z="tytul">${n}</span>${d}</h2>`;
     if (ekran === 'talia-karta') return { html: h('', '<small data-z="nr"></small>'), tekst: { tytul: KLASY[KARTY[this.id].t], nr: `${IDY.indexOf(this.id) + 1} z ${IDY.length}` } };
     if (ekran === 'talia-paczka') return { html: h(''), tekst: { tytul: this.p?.faza === 'karty' ? 'Nowe karty' : 'Otwórz paczkę' } };
+    if (ekran === 'talia-sklep') return { html: `${h('Sklep')}<p class="wt-portfel"><span>Masz</span><b data-z="stan"></b></p>`, tekst: { stan: zl(this.portfel.stan) } };
     if (ekran === 'talia-wzor') { const t = TALIE[this.wzor], n = t.k.filter((x) => K.mam.has(x)).length; return { html: `${h('')}<p class="wt-opis" data-z="opis"></p>`, tekst: { tytul: t.n, opis: `${t.o} ${n === t.k.length ? 'Masz komplet.' : `Brakuje Ci ${odmien(t.k.length - n, 'karty', 'kart', 'kart')}.`}` } }; }
     if (ekran === 'talia-sklad') { const t = K.talia(this.tal) ?? K.talie[0], o = ocena(t.k); return { html: `${h('Składanie talii')}<div class="wt-pasek"><p><b data-z="koszt"></b> z ${ZASADY.budzet} punktów<span data-z="ile"></span></p><div class="wt-miara"><em></em><i></i></div><p class="wt-rada"><span data-z="rada"></span><span class="wt-pory">${[0, 1, 2].map((i) => `${pora(i)}<b data-z="pora${i}"></b>`).join('')}</span></p></div>`, stan: { '.wt-pasek': o.zaDrogo ? 'zle' : o.dobra ? 'ok' : '' }, miara: { '.wt-miara': Math.min(1, o.koszt / ZASADY.budzet) }, tekst: { koszt: o.koszt, ile: odmien(o.ile, 'karta', 'karty', 'kart'), rada: o.zaDrogo ? `Za drogo o ${o.zaDrogo}` : o.brakuje ? `Dołóż jeszcze ${o.brakuje} pkt` : `Około ${o.naPartie} kart na partię`, pora0: o.pory[0], pora1: o.pory[1], pora2: o.pory[2] } }; }
     if (K.pusta) return { html: `${h('Twoja Talia')}<p class="wt-opis">Wybierz pierwszą talię. Dostaniesz do niej ${odmien(ZASADY.paczekNaStart, 'paczkę', 'paczki', 'paczek')} z nowymi kartami.</p>` };

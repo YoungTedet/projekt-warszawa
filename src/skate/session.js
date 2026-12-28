@@ -22,6 +22,8 @@ import { createMenu } from '../ui/menu.js';
 import { graphicsTab } from '../ui/graphics-menu.js';
 import { gestureSvg } from '../ui/stick.js';
 import { B, nameOf } from '../player/gamepad.js';
+import { portfel } from '../gracz/portfel.js';
+import { zaplac } from './nagrody.js';
 
 const KEY = 'warszawa3d.deska', calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SETTINGS = { scheme: 'gesty', level: 'normalny', goofy: false, rumble: true, sens: 1, stick: true, kamera: 'za' };
@@ -45,7 +47,7 @@ export class SkateSession {
     this.ui = createSkateHud(hudRoot, { onToggle }); this.menu = controls.menu = createMenu(hudRoot, { tabs: this.tabs(), onOpen: () => { document.exitPointerLock?.(); }, onClose: () => { this.input.feet.reset(); } });
     controls.pad.onChange = (what, kind) => { this.L = null; this.ui.toast({ 'podłączony': `Pad podłączony. Menu gry: ${nameOf(kind, B.MENU)}, deska: ${nameOf(kind, B.Y)}`, 'odłączony': 'Pad odłączony, gra przechodzi na klawiaturę', 'nieznany': 'Ten pad nie zgłasza standardowego układu przycisków, więc gra go nie obsłuży' }[what]); if (what === 'podłączony') this.input.device = 'pad'; else if (what === 'odłączony') this.input.device = 'klawiatura'; this.card(); this.menu.redraw(); };
     this.falls = 0; /* licznik gleb, czytają go głosy przechodniów */ this.parked = null; this.carry = new Carry(); /* deska w dłoni po zejściu */ this.onToggle = onToggle; this.tip = { t: 0 }; // parked = deska zostawiona w świecie
-    this.apply(); this.ui.score(0, this.best, 1); this.ui.progress(this.skater.done.size, GOALS.length);
+    this.apply(); this.ui.score(0, this.best, 1); this.ui.progress(this.skater.done.size, GOALS.length); zaplac(portfel, this.skater.done, this.spotBest);
   }
   // Reszta krawędzi (edges.js: rest) dochodzi w tle, po 3 ms naraz, żeby nie wydłużać wczytywania ani nie szarpać obrazem.
   dokladaj(more) {
@@ -135,7 +137,7 @@ export class SkateSession {
       const R = this.rec; ui.call(d.names.join(' + '), `${d.points} pkt${d.combo > 1 ? `, seria ×${d.combo}` : ''}${d.clean ? ', czysto' : d.sketchy ? ', krzywo' : ''}`, d.clean ? 'clean' : '');
       this.best = Math.max(this.best, s.score); R.line = Math.max(R.line, d.points); for (const k of ['grind', 'air', 'man']) R[k] = Math.max(R[k], d.best[k]);
       for (const q of this.spots) if (Math.hypot(d.x - q.start[0], d.z - q.start[1]) < q.r + 15 && q.ok(d)) { const v = q.val[0](d), old = this.spotBest[q.id]; if (old === undefined || v > old) { this.spotBest[q.id] = v; ui.toast(old === undefined ? `Wyzwanie zaliczone: ${q.name}` : `Nowy rekord miejsca: ${num(v, q.val[1] === ' m' ? 1 : 0)}${q.val[1]}`); } }
-      ui.score(s.score, this.best, s.combo); ui.progress(GOALS.filter(([id]) => s.done.has(id)).length, GOALS.length); this.save(); this.card();
+      ui.score(s.score, this.best, s.combo); ui.progress(GOALS.filter(([id]) => s.done.has(id)).length, GOALS.length); this.save(); zaplac(portfel, s.done, this.spotBest); this.card();
     } else if (type === 'bail') { this.falls++; const tip = why(d.reason, d.why, this.lab()); ui.call(d.reason, `${tip}${d.points > 100 ? ` Stracone ${d.points} pkt.` : ''}`, 'bail'); ui.score(s.score, this.best, 1); }
     else if (type === 'catch' && !d.auto) ui.call(d.perfect ? 'Złapana idealnie' : 'Złapana', '', 'small');
     else if (type === 'missCatch') ui.call(d.early ? 'Za wcześnie' : 'Za późno', `o ${num(d.off, 2)} s`, 'small bail');
