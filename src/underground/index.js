@@ -27,7 +27,7 @@ const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] 
 export class Underground {
   constructor({ scene, world, city }) {
     this.scene = scene; this.world = world; this.parts = []; this.on = hasUnderground(city.bounds); this.i = 0; this.depth = 0; if (!this.on) return;
-    const { levels } = plan(); this.levels = levels; this.holes = levels.holes.map((p) => p.box); this.gates = [];
+    const { levels } = plan(); this.levels = levels; this.holes = levels.holes.filter((p) => !p.plac).map((p) => p.box); this.gates = [];
     // Portale: przejścia z otworu w ziemi do zadaszonego korytarza. `far`: z tej odległości widać przez nie ulicę.
     for (const w of levels.walls) {
       if (!w.open || !w.q || Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) < 0.8) continue;
@@ -60,7 +60,7 @@ export class Underground {
   }
   update(dt, me, cam) {
     if (!this.on) return; const { world, gates } = this, { x, y: h, z } = cam.position, y = (this.y = Math.min(me.y, h - 0.3)), was = world.level, at = y < -0.6 && this.levels.piece(x, y + 0.1, z); let level;
-    if (at?.sky) level = 'both'; else if (at?.deep) { this.last = at.id; this.calm = 1; level = 'down'; } // z peronów dworca ulicy nie widać
+    if (at?.sky) level = at.plac ? 'up' : 'both'; else if (at?.deep) { this.last = at.id; this.calm = 1; level = 'down'; } // z peronów dworca ulicy nie widać
     else if (at) {
       if (this.last !== at.id) for (const g of gates) g.seen = Math.abs(g.y - y) < 6 && this.sees([x, z], g); this.last = at.id;
       for (let k = 0; k < 3 && gates.length; k++) { const g = gates[this.i++ % gates.length]; g.seen = Math.abs(g.y - y) < 6 && this.sees([x, z], g); } // po trzy portale na klatkę
