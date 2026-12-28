@@ -2,7 +2,7 @@
 import { DOSTAWA } from '../../spoty40/d.js';
 import { los, tuba, faz, rama, plytka, pierscien, sruba, wstega, krzywa, zwis } from './spoty40-a-narzedzia.js';
 import { paleta, stosBelek, SOSNA, przewod, uchwyt } from './spoty40-c-narzedzia.js';
-import { krag, keg, lezki, katownik, skosna, zwoj, plama } from './spoty40-d-narzedzia.js';
+import { keg, lezki, katownik, skosna, zwoj, plama, potykacz } from './spoty40-d-narzedzia.js';
 import { Druk, POLE } from './spoty40-d-druk.js';
 import { piwnica } from './spoty40-d-piwnica.js';
 
@@ -74,8 +74,6 @@ export const DOSTAWA_RYSUNKI = {
     m.as = 'stal'; for (const s of [-1, 1]) { const A2 = [-a - 0.12, 0.5, s * b * 0.98], B2 = [a + 0.12, 0.5, s * b * 0.98], P = zwis(A2, B2, 0.09, 15); for (let i = 0; i < 15; i++) { const x = P[i], y = P[i + 1], c = x.map((v, k) => (v + y[k]) / 2), e = i % 2 ? [0, 0, 1] : [0, 1, 0]; tuba(m, [[x[0] - 0.004, x[1], x[2], 0.0065], [c[0], c[1] + e[1] * 0.007, c[2] + e[2] * 0.007, 0.0065], [y[0] + 0.004, y[1], y[2], 0.0065]], 4, i % 4 < 2 ? 0xc22a20 : 0xe9e7df); } }
     m.as = 'plotno'; zwoj(m, -0.55, 0.98, 0.17, 0.012, 3, 0xb79f6e, 4); tuba(m, krzywa([[-0.4, 0.02, 0.9], [-0.2, 0.03, 0.72], [-0.12, 0.035, 0.52], [-0.1, 0.012, 0.4]], 4, 0.012), 5, 0xb79f6e); return [piwnica(m, 0, 0, a, b, 2.3), D.siatka('klapa')];
   },
-  potykaczBaru(q, d, p, m) {
-    const D = new Druk(), w = 0.29, h = 0.88, t = 0.2; for (const s of [-1, 1]) { const F = rama([0, 0.012, s * (0.02 + t)], [-s, 0, 0], [0, 1, -s * t / h]), B = [0.62, 0.42, 0.26]; for (const e of [-1, 1]) d.quad(q, [F(e * w - 0.022, 0, 0.012), F(e * w - 0.022, h, 0.012), F(e * w + 0.022, h, 0.012), F(e * w + 0.022, 0, 0.012)], F.n, B, [0, 0.1, 0.36, 0.14]); for (const y of [0.1, h - 0.04]) d.quad(q, [F(-w, y - 0.022, 0.0125), F(w, y - 0.022, 0.0125), F(w, y + 0.022, 0.0125), F(-w, y + 0.022, 0.0125)], F.n, B, [0, 0.3, 0.3, 0.34]); for (const e of [-1, 1]) d.quad(q, [F(e * (w + 0.022), 0, 0.012), F(e * (w + 0.022), h, 0.012), F(e * (w + 0.022), h, -0.012), F(e * (w + 0.022), 0, -0.012)], F.k(e, 0), B, [0, 0.5, 0.36, 0.52]); d.quad(q, [F(-w, 0, -0.012), F(w, 0, -0.012), F(w, h, -0.012), F(-w, h, -0.012)], F.n.map((x) => -x), [0.4, 0.27, 0.17]); D.na(q, F, 0, h / 2 + 0.03, 2 * w - 0.05, h - 0.2, Math.PI, POLE.bar, 0.0135); }
-    m.as = 'stal'; for (const e of [-1, 1]) tuba(m, [[e * w, 0.012 + h, -0.03, 0.007], [e * w, 0.012 + h, 0.03, 0.007]], 6, 0x8b9194); return [D.siatka('potykacz')];
+  potykaczBaru(q, d, p, m) { const D = new Druk(); potykacz(m, d, q, D, POLE.bar); return [D.siatka('potykacz')];
   },
 };

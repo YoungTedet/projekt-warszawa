@@ -3,5 +3,8 @@
 import { DOSTAWA_RYSUNKI } from './spoty40-d-dostawa.js';
 import { WOZKI_RYSUNKI } from './spoty40-d-wozki.js';
 import { WARSZTAT_RYSUNKI } from './spoty40-d-warsztat.js';
+import { BUDKI_RYSUNKI } from './spoty40-d-telefony.js';
+import { SALA_RYSUNKI } from './spoty40-d-sala.js';
+import { SILOWNIA_RYSUNKI } from './spoty40-d-silownia.js';
 
-export const RYSUNKI = { ...DOSTAWA_RYSUNKI, ...WOZKI_RYSUNKI, ...WARSZTAT_RYSUNKI };
+export const RYSUNKI = { ...DOSTAWA_RYSUNKI, ...WOZKI_RYSUNKI, ...WARSZTAT_RYSUNKI, ...BUDKI_RYSUNKI, ...SALA_RYSUNKI, ...SILOWNIA_RYSUNKI };
