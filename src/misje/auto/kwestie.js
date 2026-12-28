@@ -109,4 +109,3 @@ export const PO_NAPRAWIE = [R('98', 'Chodzi jak zegarek! Spóźnia się, ale cho
 // Kontakt w telefonie: krótkie rozmowy, po jednej na telefon.
 export const MECHANIK = ['No? Od Ryśka? A, to ty jesteś ten od króćca. Szacunek.', 'Heniek, słucham. Auta nie masz? To po co dzwonisz? Dobra, jak będziesz miał, to dzwoń.', 'Deskorolki też smaruję, ale tylko w czwartki.', 'Nie ma mnie. To znaczy jestem, ale pod autem.'];
 
-export const czasKwestii = (t) => 1.1 + t.length / 15.5;

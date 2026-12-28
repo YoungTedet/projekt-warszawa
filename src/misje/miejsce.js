@@ -12,7 +12,8 @@ export const WYS = STOPNIE[0][1], BRZEG = STOPNIE[0][0]; // wierzch stopnia i od
 // Plansza leży na stopniu, gracze siedzą po turecku po jej bokach: Tentacion X od strony ulicy, Oskar naprzeciwko. `u` jest bliżej krawędzi niż ściany, żeby kamera miała miejsce.
 export const PLANSZA = { u: 3.56, w: 0 }, SIEDZI = 0.79, ON = { u: PLANSZA.u, w: -SIEDZI }, MY = { u: PLANSZA.u, w: SIEDZI };
 export const STOI = { u: BRZEG + 0.62, w: -0.2 }; // tu staje Oskar, gdy rozmawiają
-export const START = { u: 11, w: 1.5, yaw: (Math.atan2(-C, S) * 180) / Math.PI }; // ?misja=szachista: na placu, przodem do obelisku
+export const KOLEGA = { u: 6.6, w: 5.6 }; // Jonasz: przy rogu iglicy, poza rozbiegami na murki
+export const START = { u: 27, w: 9, yaw: (Math.atan2(-C, S) * 180) / Math.PI }; // ?misja=szachista: na placu, przodem do obelisku
 // Ławka, na którą Tentacion X przenosi się po przegranej: na skraju placu, 6 m od murka.
 export const LAWKA = { x: 70.56, z: -203.02, a: 2.794 + Math.PI / 2 - Math.PI * 2 };
 export const BRYLA = [[PLANSZA.u - 0.45, ON.w - 0.4], [PLANSZA.u + 0.42, ON.w - 0.4], [PLANSZA.u + 0.42, 0.32], [PLANSZA.u - 0.45, 0.32]].map(([u, w]) => punkt(u, w)); // on i plansza dla kolizji

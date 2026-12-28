@@ -6,7 +6,7 @@ export class Controls {
     this.keys = new Set(); this.yaw = 0; this.pitch = 0; this.dom = dom; this.locked = false; this.drag = false; this.lewy = false; /* przytrzymany lewy przycisk myszy */ this.lastLook = 0;
     this.onAction = onAction; this.pad = new Pad(); this.menu = null; this.telefon = null; this.scena = null; /* rozmowa albo partia szachów (src/misje): dostaje klawisze i mysz zamiast gry */ this.partia = null; /* partia kart (src/karty/partia.js): dopóki trwa, wszystkie klawisze i pad należą do niej */ this.steal = false; this.mouse = [0, 0]; this.sens = 1; this.padT = performance.now(); // menu i steal ustawia sesja deski: steal = mysz steruje stopami, a nie widokiem
     const look = (e) => {
-      if (this.scena) { this.scena.wskaznik('ruch', e.clientX, e.clientY); return; }
+      if (this.scena) { this.scena.wskaznik('ruch', e.clientX, e.clientY, ...(this.locked && Math.abs(e.movementX) < 300 && Math.abs(e.movementY) < 300 ? [e.movementX, e.movementY] : [])); return; }
       if (!this.locked && !this.drag) return;
       if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return; // skoki przy łapaniu kursora
       if (e.movementX || e.movementY) this.lastLook = performance.now();
@@ -32,10 +32,10 @@ export class Controls {
       if (!e.repeat) onAction('key', e.code);
       this.keys.add(e.code);
     });
-    addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => { this.keys.clear(); this.lewy = false; });
+    addEventListener('keyup', (e) => { this.keys.delete(e.code); this.scena?.puszczony?.(e.code); });
+    addEventListener('blur', () => { this.keys.clear(); this.scena?.trzymane?.clear(); this.lewy = false; });
   }
-  lock() { if (!this.locked && !this.scena) this.dom.requestPointerLock?.()?.catch?.(() => {}); }
+  lock() { if (!this.locked && (!this.scena || this.scena.chodzi)) this.dom.requestPointerLock?.()?.catch?.(() => {}); }
   takeMouse() { const m = this.mouse; this.mouse = [0, 0]; return m; }
   // Pad pieszo i w locie: lewa gałka chodzi, prawa rozgląda, A biega, X skacze, spusty w locie unoszą i opuszczają.
   foot() {
