@@ -1,6 +1,6 @@
 // Misja z szachistą (src/misje): zasady partii, siła przeciwnika, rozmowa, zajęty murek i zapis postępu. Bez przeglądarki.
 import { Partia, ruchBota, mysli, sila, zKsiazki, ELO, ELO_PO_PIWIE, COFNIEC } from '../src/misje/szachy.js';
-import { Gadanie, NASTROJ_ELO } from '../src/misje/gadanie.js';
+import { Gadanie, NASTROJ_ELO, zostaloTematow } from '../src/misje/gadanie.js';
 import { TEMATY, UWAGI, wszystkieGadki } from '../src/misje/gadka.js';
 import { OTWARCIA } from '../src/misje/otwarcia.js';
 import { Chess } from 'chess.js';
@@ -33,6 +33,7 @@ ok('odpowiada bez czekania', najdluzej < 1500, `najdłużej ${najdluzej.toFixed(
 // ---------- gadanie w trakcie partii ----------
 const rozmowa = (odpowiedz, o = {}) => { const mowil = [], nastroje = [], G = new Gadanie({ los, mow: (q) => { mowil.push(q); return 1.1 + q.tekst.length / 15.5; }, zmiana: (n) => nastroje.push(n), pokaz: (l) => { G.lista = l; }, ...o }); for (let t = 0; t < (o.czas ?? 480); t += 0.1) { G.krok(0.1, G.lista ? G.lista.findIndex((q) => q.skutek === odpowiedz) + 1 : 0); o.co?.(G, t); } return { G, mowil, nastroje }; };
 { const { G, mowil } = rozmowa(null, { co: (g, t) => { if (Math.abs(t % 14) < 0.1) g.poRuchu({ ocena: t > 200 ? -400 : 0, figur: 32 - Math.floor(t / 20) }); } }), T = mowil.filter((q) => q.kto === 'T'), tematy = T.filter((q) => q.odp); ok('przez 8 minut gada bez przerwy i nie powtarza rozmów', T.length > 26 && new Set(tematy.map((q) => q.id)).size === tematy.length, `${T.length} kwestii`); ok('bez odpowiedzi nic się nie zmienia', G.elo === 0); ok('gdy przegrywa, mówi o tym', T.some((q) => TEMATY.przegrywa.includes(q) || UWAGI.przegrywa.includes(q)) && !T.some((q) => TEMATY.wygrywa.includes(q))); }
+{ const { G } = rozmowa(null), jest = zostaloTematow(new Set()), po = zostaloTematow(G.uzyte); ok('po jednej partii zostają tematy na następną', jest === 25 && po >= 5 && po < jest - 5, `${po} z ${jest}`); }
 { const { G, nastroje, mowil } = rozmowa('podpusc', { czas: 60 }); ok('dwa podpuszczenia: gra od ręki i elo spada o 100', nastroje[0] === 'szybko' && G.elo === -100 && mowil.filter((q) => q.kto === 'O').length >= 2, nastroje.join()); }
 { const { G, nastroje } = rozmowa('wkurz', { czas: 60 }); ok('dwie zaczepki: wkurzony, elo rośnie o 100', nastroje[0] === 'zly' && G.elo === 100, nastroje.join()); }
 { const { G, nastroje } = rozmowa('podpusc', { czas: 60 }); for (let i = 0; i < 14; i++) G.poRuchu({}); ok('po kilku ruchach emocje opadają', G.elo === 0 && nastroje.at(-1) === 'spokoj'); }

@@ -5,6 +5,8 @@ import { TEMATY, UWAGI, ZMIANA } from './gadka.js';
 export const NASTROJ_ELO = 100, PROG = 2, CZEKA = 9, MIJA = 6, BLAD = 250; // o ile elo zmienia się w nastroju; ile razy trzeba go podpuścić albo wkurzyć; s na odpowiedź; po ilu ruchach emocje opadają o krok; ile setnych piona to błąd wart słowa
 const WAZNE = { tracihetmana: 9, bladT: 8, bladO: 7, przegapil: 6, szach: 5, szachOskara: 5, cofa: 5, dlugo: 4, traci: 3, bije: 3, szybko: 2, zly: 2 }, ZAWSZE = new Set(['tracihetmana', 'bladT', 'cofa', 'dlugo']);
 
+export const zostaloTematow = (uzyte) => Object.values(TEMATY).flat().filter((q) => !uzyte.has(q.id)).length;
+
 export class Gadanie {
   // mow(q) pokazuje kwestię i zwraca, ile trwa; cicho(kto) koniec słów; pokaz(l | null) odpowiedzi do wyboru; zmiana(nastroj)
   constructor({ mow, cicho = () => {}, pokaz = () => {}, zmiana = () => {}, los = Math.random, uzyte = [], skala = 0, piwo = false }) { Object.assign(this, { mow, cicho, pokaz, zmiana, los, skala, piwo }); this.uzyte = new Set(uzyte); this.nastroj = 'spokoj'; this.ruchow = 0; this.sytuacja = { ocena: 0, figur: 32 }; this.zdarzenie = null; this.odp = -1; this.czeka = false; this.poprzednio = null; this.zycie = this.zyj(); this.zycie.next(0); }
