@@ -98,3 +98,16 @@ Od słów Oskara coś zależy (`skutek` w `kwestie.js`): kto od razu powie, że 
 Pliki w `src/misje/auto/`: `auto.js` (przebieg), `zagadka.js` (losowanie, kroki, czasy), `kwestie.js` (teksty), `miejsce.js` (położenie), `widok.js` (auto i Rysiek na ulicy), `maska.js` (maska otwarta z gotowego modelu auta), `silnik.js` i `modele.js` (komora silnika), `sklep.js` (wnętrze jako osobna scena). Wskaźniki: `src/ui/misja-auto.js`. Test: `npm run test:auto`.
 
 Sprawdzone gotowe rozwiązania: wolnego modelu silnika rozłożonego na części ani gotowej gry w naprawianie na wolnej licencji nie znalazłem, dlatego silnik jest z naszych klocków. Gotowe są auto (model z gry), wyposażenie sklepu i tekstury (Poly Haven, CC0; `docs/modele.md`). Głosów jeszcze nie ma, są napisy.
+
+## 3. Trzy kubki (misja poboczna)
+
+Na środku Patelni Waldek ogrywa ludzi w trzy kubki, a Sylwek udaje obcego i mu pomaga. Na mapach stoi tam znak zapytania. Skrót: `?misja=kubki` albo menu, zakładka Miasto.
+
+1. **Rozmowa.** Basia z Krakowa właśnie przegrała 200 zł. Od słów Oskara zależy gra (`skutek` w `kwestie.js`): udawanie naiwnego daje o 0,4 s więcej na złapanie, ostrzeżenie ludzi przyspiesza Waldka, ale po fałszywym alarmie tłum odzyskuje stawkę, a rozmowa z Basią sprawia, że szturcha Oskara (drżenie pada i napis), gdy coś zobaczy. Po każdej wpadce można to zmienić.
+2. **Kolejki.** Stawka 10, 20 albo 50 zł z portfela, trafienie płaci podwójnie. Bez pieniędzy gra się za Basię. Pierwsza kolejka jest uczciwa, potem Waldek zwykle oszukuje, a po stracie 60 zł zawsze (`oszukuje()`), więc nie da się na nim zarabiać bez końca.
+3. **Trzy oszustwa** (`OSZUSTWA`), po jednym na każdą wpadkę: kulka wychodzi tyłem kubka do dłoni; dwa kubki się przechylają i kulka przeskakuje (kto to śledzi, może też po prostu wskazać dobry kubek); Sylwek krzyczy i głowa Oskara sama się odwraca, trzeba przytrzymać A albo spację. X albo Z to „Mam cię!”, okno trwa około 1,8 s. Fałszywy alarm kosztuje stawkę.
+4. **Finał.** Po trzeciej wpadce gracz wybiera: brawa dla „magika” (100 zł, Waldek zostaje i gra uczciwie na rekord, seria pięciu trafień daje raz 50 zł) albo straż miejska (150 zł, Waldek i Sylwek uciekają na stałe). W obu przypadkach karta „Cwaniak z Pragi”.
+
+Pliki w `src/misje/kubki/`: `kubki.js` (przebieg), `zasady.js` (rozdania, oszustwa, bez three.js), `stolik.js` (siatki, dłonie Waldka), `kwestie.js` (teksty), `miejsce.js` (położenie). Osoby są w `STALI`: `waldek`, `sylwek`, `basia`, `widz1`–`widz3`. Patelnia leży na y = −4, dlatego `Scena` ma pole `poziom`. Test: `npm run test:kubki`. Głosów jeszcze nie ma, są napisy.
+
+Sprawdzone gotowe rozwiązania: otwarte projekty gry w kubki to małe gry 2D (np. [SwapCups](https://github.com/lobreen/SwapCups-Python)) albo płatne szablony, bez oszukiwania i bez 3D, a samo tasowanie to kilkanaście linii. Dlatego zasady, kubki i stolik są nasze, a ludzie, rozmowy, portfel i karty pochodzą z gry.
