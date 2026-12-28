@@ -10,7 +10,7 @@ import { compile } from '../world/shaders.js';
 import { Scena, clamp, czasKwestii } from './scena.js';
 import { Kolega } from './kolega.js';
 import { Postac } from './postac.js';
-import { Gadanie } from './gadanie.js';
+import { Gadanie, zostaloTematow } from './gadanie.js';
 import { Piwo } from './piwo.js';
 import { Partia, COFNIEC, ELO, ELO_PO_PIWIE, NAZWA, mysli } from './szachy.js';
 import { Plansza, wczytajSzachy } from './plansza.js';
@@ -109,7 +109,7 @@ export class Szachista extends Scena {
   }
   // ---------- gadanie w trakcie partii ----------
   zacznijGadac() {
-    if (this.slyszane.size > 60) this.slyszane.clear(); const E = this.ekran, kto = (q) => (q === 'O' ? this.ja : this.on);
+    if (zostaloTematow(this.slyszane) < 13) this.slyszane.clear(); /* w następnej partii najpierw to, czego jeszcze nie było */ const E = this.ekran, kto = (q) => (q === 'O' ? this.ja : this.on);
     this.gada = new Gadanie({ uzyte: this.slyszane, skala: this.skala, piwo: this.zapis.piwo === 'wypite' && !this.wolna, zmiana: (n) => { E.nastroj(NASTROJ[n], n); if (n !== 'spokoj') this.g.sound.menuDzwiek?.(); }, pokaz: (l) => { this.odp = l; this.odpowiedzi(); },
       mow: (q) => { const dur = Math.max(czasKwestii(q.tekst), this.glos(q)?.dur ?? 0), m = kto(q.kto); this.napis = q; E.mowa(q.kto, K.IMIE[q.kto], q.tekst); m.mowi = 1; m.nastroj = q.nastroj ?? null; return dur; }, cicho: (q, czeka) => { kto(q).mowi = 0; if (!czeka) { this.napis = null; E.mowa(null); } } }); this.gada.uzyte = this.slyszane; this.lykT = 14; this.lykO = 3; this.lykow = 0;
   }
