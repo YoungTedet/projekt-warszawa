@@ -196,9 +196,9 @@ export function kontenery() {
 }
 
 // Czerwony szalunek słupa: płyty w ramach, obejmy z klinami i dwie podpory.
-function szalunek(G, d, i) {
+export function szalunek(G, d, i) {
   const c = mat('lakier', '#a8241b'), h = 2.6; G.push(deska(0.6, h, 0.6, 0, h / 2, 0, mat('lakier', '#7d1b15'))); for (const s of [-1, 1]) for (const t of [-1, 1]) G.push(klocek(0.07, h, 0.07, s * 0.3, h / 2, t * 0.3, c, 0.01, 1));
-  for (let y = 0.3; y < h; y += 0.5) { for (const s of [-1, 1]) G.push(deska(0.86, 0.09, 0.05, 0, y, s * 0.345, c), deska(0.05, 0.09, 0.86, s * 0.345, y, 0, c), krazek(0.035, 0.07, s * 0.4, y, 0.345, M.ocynk, 'z', 6), krazek(0.035, 0.07, -s * 0.4, y, -0.345, M.ocynk, '-z', 6)); }
+  for (let y = 0.3; y < h; y += 0.5) { for (const s of [-1, 1]) G.push(deska(0.86, 0.09, 0.05, 0, y, s * 0.345, c), deska(0.05, 0.09, 0.86, s * 0.345, y, 0, c), deska(0.055, 0.055, 0.13, s * 0.4, y, 0.36, M.ocynk), deska(0.055, 0.055, 0.13, -s * 0.4, y, -0.36, M.ocynk)); }
   const a = i * 1.7; for (const q of [a, a + PI / 2]) G.push(rura([[Math.cos(q) * 0.36, 1.85, Math.sin(q) * 0.36], [Math.cos(q) * 1.35, 0.03, Math.sin(q) * 1.35]], 0.03, ZOLTY, 0, 8), klocek(0.16, 0.02, 0.16, Math.cos(q) * 1.35, 0.012, Math.sin(q) * 1.35, M.ocynk, 0.004, 1)); d.add([0, 1.05, 0.3005], X, Y, 0.52, 1.6, 'brud');
 }
 // Paleta z ładunkiem: n × m × k sztuk, taśma spinająca.
@@ -208,10 +208,10 @@ export function paleta(G, i, n, m, k, [a, h, b], c) {
   for (const x of [-0.3, 0.3]) for (const s of [-1, 1]) G.push(deska(0.016, (k - 1) * h, 0.004, x, 0.126 + ((k - 1) * h) / 2, s * ((m * b) / 2 + 0.004), M.czarny));
 }
 
-// Zaplecze: miejsca w osiach trybuny (T z plac-centralny.js), kąt brył 70° jak cały plac. `slupy` to pola szalunków.
-export function zaplecze(T, slupy) {
+// Zaplecze: miejsca w osiach trybuny (T z plac-centralny.js), kąt brył 70° jak cały plac.
+export function zaplecze(T) {
   const S = new Zestaw(), na = (u, v, k, fn) => { const [x, z] = T.world(u, v); S.dodaj(x, z, 70 + k, fn); };
-  for (const p of RZECZY) if (p.co === 'koparka' || p.co === 'magazyn' || p.co === 'biuro') na(p.u, p.v, p.rot, (G, d) => ({ koparka, magazyn, biuro })[p.co](G, d)); slupy.forEach(([u, v], i) => na(u, v, 0, (G, d) => szalunek(G, d, i)));
+  for (const p of RZECZY) if (p.co === 'koparka' || p.co === 'magazyn' || p.co === 'biuro') na(p.u, p.v, p.rot, (G, d) => ({ koparka, magazyn, biuro })[p.co](G, d));
   for (const [i, [u, v]] of CEGLY.entries()) na(u, v + los(i) * 0.1, los(i + 4) * 6 - 3, (G) => paleta(G, i, 4, 5, 5 - (i === 2), [0.28, 0.14, 0.17], mat('cegla', '#8b3d2a'))); for (const [i, [u, v]] of BLOCZKI.entries()) na(u, v, los(i + 9) * 5 - 2.5, (G) => paleta(G, i + 5, 2, 3, i % 3 ? 5 : 4, [0.58, 0.24, 0.27], mat('lany', '#a19e96')));
   na(-134, 0, 0, (G) => { for (let y = 0; y < 7; y++) { for (const x of [-1.8, 0, 1.8]) G.push(deska(0.08, 0.05, 1.5, x, 0.03 + y * 0.125, 0, DREWNO)); for (let k = 0; k < 7; k++) if (y < 6 || k > 2) G.push(deska(4.7 + los(y * 9 + k) * 0.4, 0.045, 0.19, (los(y * 5 + k) - 0.5) * 0.25, 0.092 + y * 0.125, -0.63 + k * 0.21, DREWNO)); } });
   return { S, gotowe: () => [...S.siatki('zaplecze budowy', 170), ...kontenery()] };
