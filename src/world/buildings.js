@@ -4,6 +4,7 @@ import { MeshBuilder, polygon } from './geometry.js';
 import { moulding, pitchedRoof } from './details.js';
 import { detailRoof } from './roofs.js';
 import { dachKamienicy } from './dachy.js';
+import { zadaszenie } from './zadaszenia.js';
 import { unpack } from '../data/load.js';
 import { centroid, inPolygon, bounds, signedArea } from '../geo/polygon.js';
 import { ERA, ROOF } from '../data/facades.js';
@@ -68,6 +69,7 @@ function addSolid(mb, b, tile) {
   const y0 = b.y0 / 100, y1 = b.y1 / 100, top = y1 - (b.rh || 0) / 100;
   const rings = b.r.map(unpack), style = b.k ? -1 : b.s, S = Math.max(0, style), size = b.x?.bw ?? (E ? E.bay : BAY[S]);
   const roof = roofFinish(b, osm && !hand && !b.k && !b.loft, era, seed, rings, col), roofCol = roof.col;
+  if (b.k && !b.loft) { zadaszenie(mb, b, tile, { rings, y0, y1, roofCol, seed }); mb.face = PLAIN; return; } // wiaty i daszki: konstrukcja zamiast grubej płyty
   const floors = Math.max(1, era && b.fl ? b.fl : Math.round((top - y0) / (E ? E.floor : FLOOR[S]))), fh = (top - y0) / floors, fv = (y) => ((y - y0) / Math.max(0.1, top - y0)) * floors;
   const colY = b.x?.cy !== undefined ? calm(new THREE.Color(b.x.cy)) : col, colB = b.x?.cb !== undefined ? calm(new THREE.Color(b.x.cb)) : colY; // podwórko i ściana ślepa bywają innego koloru niż front
   let tint = col;
@@ -153,7 +155,6 @@ function addSolid(mb, b, tile) {
   detailRoof(mb, b, attic?.rings ?? rings, y1, col, { seed, tile, era, hand, steep, roof });
   mb.face = PLAIN;
   if (y0 > 0) polygon(mb, earcut, rings, y0, y0 > 2.5 && b.s === 0 ? roofCol.clone().lerp(new THREE.Color('#9b9c9a'), 0.6) : roofCol, flat, true); // nadwieszone szklane piętra mają od spodu jasną okładzinę, nie kolor ścian
-  if (b.k && y0 > 1) posts(mb, rings[0], y0, roofCol, flat);
 }
 
 // Odsuwa do środka krawędzie wskazane przez on(pierścień, krawędź). Zwraca null, gdy rzut jest zbyt drobny i ściany by się przecięły.
@@ -353,24 +354,6 @@ function cap(mb, ring, y0, y1, kind, col, e) {
       const v = (w) => mb.vert(w.x, w.y, w.z, nn.x, nn.y, nn.z, col, ...e);
       const ia = v(a), ib = v(b), ic = v(c), id = v(d);
       mb.tri(ia, ic, ib); if (s1 > 1e-3) mb.tri(ia, id, ic);
-    });
-  }
-}
-
-// Słupki pod wiatami, żeby dach nie wisiał w powietrzu.
-function posts(mb, ring, y, col, e) {
-  const [cx, cz] = centroid(ring);
-  let px = Infinity, pz = Infinity;
-  for (const [vx, vz] of ring) {
-    if (Math.hypot(vx - px, vz - pz) < 4) continue;
-    px = vx; pz = vz;
-    const x = vx + (cx - vx) * 0.08, z = vz + (cz - vz) * 0.08, r = 0.08;
-    const c = [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
-    c.forEach((p, i) => {
-      const q = c[(i + 1) % 4], nx = (q[1] - p[1]) / (2 * r), nz = -(q[0] - p[0]) / (2 * r);
-      const v = (w, yy) => mb.vert(w[0], yy, w[1], nx, 0, nz, col, ...e);
-      const a0 = v(p, 0), a1 = v(p, y), b1 = v(q, y), b0 = v(q, 0);
-      mb.tri(a0, a1, b1); mb.tri(a0, b1, b0);
     });
   }
 }
