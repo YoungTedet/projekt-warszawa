@@ -84,7 +84,7 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 | Netflix | NIEFLIX | ogląda tylko pies | jw. |
 | Wedel | Wróbel | ćwierć tabliczki | jw., duży ekran na rotundzie Złotych Tarasów |
 | Lussi Kebab & Bar | Kebab Lessi | „less” znaczy mniej: „Kebab i nic więcej”; obok nazwy mały rożen | cała budka przy al. Jerozolimskich |
-| InPost | OutPost | paczka odlatuje | jw., furgonetka |
+| InPost | OutPost | paczka odlatuje | jw., furgonetka, 36 szaf na paczki (`world/paczkomat.js`) |
 | Orange | grapefruit | kwadratowy owoc | jw., salon przy Marszałkowskiej i kiosk w przejściu: szyld, witryna |
 | Decathlon | Dekatlenek | wszystkie sporty naraz | jw. |
 | Starbucks | Starbąk | trzmiel na kubku | plakaty, 4 kawiarnie: szyld, witryna |
@@ -99,7 +99,8 @@ Z plakatów i witryn sieci bierzemy ogólne reguły: jeden produkt na gładkim t
 | Inmedio | Outmedio | strzałka na zewnątrz | gotowy znak, w danych nie ma teraz lokalu |
 | DOZ | Apteka Doza | kapsułka | 2 apteki, Dworzec |
 | Alior Bank | Aligator Bank | szczęki | 4 oddziały, napis na Dworcu |
-| Poczta Polska | Poczta Wolska | koperta; od Woli | 2 placówki |
+| Poczta Polska | Poczta Wolska | koperta; od Woli | 2 placówki, 11 skrzynek na listy (`world/skrzynka.js`) |
+| Ruch | Bezruch | ślimak | 6 kiosków na ulicach (`world/kiosk.js`): szyld, boki, lodówka |
 | Lotto | Motto | cudzysłów | gotowy znak, w danych nie ma teraz lokalu |
 | Bank Millennium | Bank Minimum | minus | 2 oddziały |
 | Pekao | Bank Kakao | kubek z parą | 3 oddziały |

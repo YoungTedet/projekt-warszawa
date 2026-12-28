@@ -7,7 +7,7 @@ import { mat } from '../../world/przedmioty.js';
 import { write } from '../../world/print.js';
 import { worldUniforms } from '../../world/shared.js';
 
-const { PI } = Math, W = 2048, H = 2688;
+const { PI } = Math, W = 2048, H = 3072;
 export const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], minus = (v) => v.map((q) => -q);
 export const M = { stal: mat('stal', '#9a9fa1'), jasna: mat('stal', '#b9bdbe'), ocynk: mat('ocynk', '#8d9294'), ciemny: mat('lakier', '#23292b'), czarny: mat('plastik', '#141618'), szpara: mat('plastik', '#040404'), szklo: mat('lakier', '#050607'), guma: mat('guma', '#17181a') };
 
@@ -34,14 +34,16 @@ export const POLE = {
   // Przeszkody na budowie teatru (decor/budowa-tr.js); `heb`, `rurab` i `trasa` to napisy z szablonu bez tła.
   wejscie: [0, 2432, 640, 150], brama1: [644, 2432, 300, 150], skrotem: [948, 2432, 300, 150], heb: [1252, 2432, 300, 46], rurab: [1252, 2482, 300, 46], szalunki: [1252, 2532, 300, 50], otwor: [1556, 2432, 64, 64], plytab: [1624, 2432, 150, 64], beben: [1556, 2500, 180, 180], bigbag: [1740, 2500, 180, 180],
   kladka: [0, 2586, 460, 98], rusztowanie: [464, 2586, 90, 98], trasa: [558, 2586, 300, 98], prefabrykat: [862, 2586, 240, 98], slad: [1106, 2586, 440, 98], dzwig: [1924, 2500, 120, 180], ziarno: [1778, 2432, 266, 64],
+  // Skrzynka pocztowa i kiosk (world/skrzynka.js, world/kiosk.js), drobiazgi spotów (decor/spoty.js); `towary` to 10 × 3 etykiet po 64 × 90.
+  poczta: [0, 2688, 196, 250], pocztaZnak: [200, 2688, 330, 96], listy: [200, 2788, 160, 40], pocztaNr: [364, 2788, 166, 40], kioskSzyld: [534, 2688, 1020, 110], kioskBok: [1558, 2688, 490, 70],
+  towary: [534, 2802, 640, 270], kioskGodziny: [200, 2832, 150, 106], kioskBilety: [354, 2832, 176, 106], sponsorzy: [1178, 2802, 480, 270], ekranSpotu: [1662, 2802, 256, 160], nalepki: [1922, 2802, 126, 160], gazety: [0, 2942, 530, 130], zaplecze: [1662, 2966, 386, 106],
 };
 
 const los = (i) => { const q = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return q - Math.floor(q); };
 let atlas;
 export function nadruki() {
   if (atlas) return atlas;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; rysuj(cv.getContext('2d'));
-  const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  let map = null; if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; rysuj(cv.getContext('2d')); map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; } // testy w Node budują meble bez obrazków
   const m = new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   // aGlow: światło własne nadruku (ekrany, lampy), mocniejsze po zmroku.
   m.onBeforeCompile = (sh) => { sh.uniforms.uLamps = worldUniforms.uLamps; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps; varying float vGlow;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vGlow * (0.55 + 0.75 * uLamps);\n#include <opaque_fragment>'); };
@@ -53,6 +55,7 @@ export class Druk {
   constructor() { this.p = []; this.n = []; this.t = []; this.g = []; this.i = []; }
   // Środek c, kierunek „w prawo” r i „w górę” g dla patrzącego, wymiary w metrach, pole atlasu (nazwa albo [x, y, w, h]).
   add(c, r, g, w, h, pole, blask = 0) { const [a, b, sz, wy] = typeof pole === 'string' ? POLE[pole] : pole, n = [r[1] * g[2] - r[2] * g[1], r[2] * g[0] - r[0] * g[2], r[0] * g[1] - r[1] * g[0]], k = this.p.length / 3; for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { for (let o = 0; o < 3; o++) this.p.push(c[o] + (r[o] * s * w + g[o] * t * h) / 2); this.n.push(...n); this.t.push((a + 0.5 + ((s + 1) / 2) * (sz - 1)) / W, 1 - (b + 0.5 + ((1 - t) / 2) * (wy - 1)) / H); this.g.push(blask); } this.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+  geometria() { const g = new THREE.BufferGeometry(), f = (a, n) => new THREE.Float32BufferAttribute(a, n); g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('uv', f(this.t, 2)); g.setAttribute('aGlow', f(this.g, 1)); g.setIndex(this.i); g.computeBoundingSphere(); return g; }
 }
 
 // Przedmioty jednego miejsca. dodaj(x, z, kąt, fn): fn(G, d) wstawia bryły do listy G i druk do d we własnych osiach (x w prawo, y w górę, przód w +z), kąt w stopniach jak w Carverze.
@@ -69,7 +72,7 @@ export class Zestaw {
   siatki(name, at, atDruku = at, daleko = null) {
     const out = [], mesh = (g, m, nazwa, zasieg, cien, far = null) => { g.computeBoundingSphere(); const o = new THREE.Mesh(g, m); o.name = nazwa; o.castShadow = cien; o.receiveShadow = true; o.boundingSphere = g.boundingSphere; o.userData.lod = { at: zasieg, near: g, far }; out.push(o); }, f = (a, n) => new THREE.Float32BufferAttribute(a, n);
     if (this.p.length) mesh(this.geometria(), propMaterial, name, at, true, daleko?.geometria() ?? null);
-    const D = this.d; if (D.p.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', f(D.p, 3)); g.setAttribute('normal', f(D.n, 3)); g.setAttribute('uv', f(D.t, 2)); g.setAttribute('aGlow', f(D.g, 1)); g.setIndex(D.i); mesh(g, nadruki(), `${name}: druk`, atDruku, false); }
+    if (this.d.p.length) mesh(this.d.geometria(), nadruki(), `${name}: druk`, atDruku, false);
     return out;
   }
 }
@@ -184,4 +187,25 @@ export function rysuj(x) {
   na('slad', (w, h) => { for (const y0 of [20, 60]) for (let i = 0; i < 44; i++) { x.fillStyle = `rgba(58,44,28,${0.25 + los(i + y0) * 0.35})`; x.save(); x.translate(i * 10 + 4, y0 + 9 + (los(i * 5) - 0.5) * 3); x.rotate(i % 2 ? 0.5 : -0.5); x.fillRect(-2.6, -9, 5.2, 18); x.restore(); } plama(16, w, h, '#4a3823', 2, 7, 0.35); });
   na('dzwig', (w, h) => { tlo(w, h, '#f4f4f0'); x.strokeStyle = '#c1121c'; x.lineWidth = 8; x.strokeRect(6, 6, w - 12, h - 12); write(x, 'żuraw', w / 2, 60, 24, { color: '#c1121c', weight: 1.4, max: 96 }); write(x, 'nie stój', w / 2, 100, 17, { color: ATRAMENT, weight: 1.25, max: 96 }); write(x, 'pod hakiem', w / 2, 128, 15, { color: ATRAMENT, weight: 1.2, max: 96 }); });
   na('ziarno', (w, h) => { plama(70, w, h, '#2c241a', 0.6, 2.2, 0.7); plama(30, w, h, '#b9ad97', 0.6, 2, 0.7); });
+  // ---------- skrzynka pocztowa i kiosk ----------
+  const koperta = (u, v, w, h, c1, c2) => { pole(u, v, w, h, c1, 3); linia(`M${u + 1} ${v + 2}L${u + w / 2} ${v + h * 0.6}L${u + w - 1} ${v + 2}`, c2, h * 0.11); }, POCZTA = '#b3141a', KREMP = '#ffe9a8';
+  na('poczta', (w, h) => { tlo(w, h, '#f7f3e6'); pole(0, 0, w, 50, POCZTA, 0); koperta(12, 13, 34, 24, KREMP, POCZTA); write(x, 'Poczta Wolska', 56, 32, 14.5, { align: 0, color: KREMP, weight: 1.45, max: 130 }); write(x, 'opróżnianie skrzynki', w / 2, 74, 11.5, { color: ATRAMENT, weight: 1.3, max: 176 });
+    [['pon. - pt.', '8.00  14.00  19.00'], ['sobota', '10.00'], ['niedziela', 'listy odpoczywają']].forEach(([a, b], i) => { const v = 98 + i * 24; write(x, a, 12, v, 10.5, { align: 0, color: '#4c5054', weight: 1.2, max: 62 }); write(x, b, w - 12, v, 10.5, { align: 1, color: ATRAMENT, weight: 1.35, max: 104 }); x.fillStyle = 'rgba(23,24,28,0.22)'; x.fillRect(12, v + 6, w - 24, 1); });
+    write(x, 'list wrzucony po 19.00', w / 2, 180, 10, { color: '#4c5054', weight: 1.15, max: 172 }); write(x, 'rusza jutro, też wolno', w / 2, 197, 10, { color: '#4c5054', weight: 1.15, max: 172 }); pole(12, 210, w - 24, 26, POCZTA, 4); write(x, 'skrzynka nr 26', w / 2, 228, 12, { color: KREMP, weight: 1.35, max: 150 }); });
+  na('pocztaZnak', (w, h) => { koperta(8, 20, 82, 56, KREMP, POCZTA); write(x, 'Poczta', 106, 46, 30, { align: 0, color: KREMP, weight: 1.35 }); write(x, 'Wolska', 106, 86, 30, { align: 0, color: KREMP, weight: 1.35 }); });
+  na('listy', (w, h) => { write(x, 'listy', w / 2, 29, 23, { color: KREMP, weight: 1.3 }); });
+  na('pocztaNr', (w, h) => { tlo(w, h, '#f7f3e6'); x.strokeStyle = POCZTA; x.lineWidth = 3; x.strokeRect(3, 3, w - 6, h - 6); write(x, 'reklam nie wrzucać', w / 2, 25, 11.5, { color: ATRAMENT, weight: 1.3, max: 150 }); });
+  // Kiosk „Bezruch”: ślimak zamiast biegu.
+  const slimak = (u, v, k, c, d) => { x.save(); x.translate(u, v); x.scale(k, k); linia('M-46 26H34Q50 26 50 8V-8M50 -8L44 -20M50 -8L58 -19', c, 9); x.fillStyle = d; x.beginPath(); x.arc(-6, 0, 27, 0, 7); x.fill(); linia('M-6 27A27 27 0 1 1 21 0A19 19 0 0 1 -17 0A11 11 0 0 1 5 0', c, 6); x.restore(); };
+  na('kioskSzyld', (w, h) => { tlo(w, h, '#f4eedd'); pole(0, 0, w, 7, CZERWIEN, 0); pole(0, h - 7, w, 7, CZERWIEN, 0); slimak(72, 56, 0.86, CZERWIEN, '#f0b52c'); write(x, 'bezruch', 148, 82, 62, { align: 0, color: CZERWIEN, weight: 1.4 }); write(x, 'prasa  bilety  drobiazgi', w - 24, 52, 25, { align: 1, color: '#1d2b55', weight: 1.35, max: 470 }); write(x, 'stoimy tu od zawsze', w - 24, 86, 18, { align: 1, color: '#5a5c60', weight: 1.2, max: 470 }); });
+  na('kioskBok', (w, h) => { tlo(w, h, CZERWIEN); slimak(44, 36, 0.5, '#f4eedd', '#8f1f1a'); write(x, 'bezruch', 88, 50, 36, { align: 0, color: '#f4eedd', weight: 1.4 }); write(x, 'kawa też jest', w - 16, 46, 19, { align: 1, color: '#f4eedd', weight: 1.25, max: 170 }); });
+  const TOWARY = [['guma', '#d23a6b'], ['krówki', '#e7b53a'], ['wróbel', '#5a2d1a'], ['apsik', '#4f9fc9'], ['iskra', '#c8362f'], ['prąd', '#1c1d20'], ['paluszki', '#d98a2b'], ['miętówki', '#2b8f7f'], ['lizak', '#c7315f'], ['plaster', '#dccfb4'],
+    ['krzyżówki', '#e9e3d2'], ['sudoku', '#cfd8e6'], ['plan miasta', '#3d7a4a'], ['szycie', '#8f4a8c'], ['wędkarz', '#2f6b8f'], ['działkowiec', '#5f8f2f'], ['horoskop', '#2a1c63'], ['kot i ja', '#e08a4a'], ['krzyżówki 2', '#f0b52c'], ['szachy', '#d9d9d6'],
+    ['kranówka', '#9fd0e6'], ['oranżada', '#e8622c'], ['kwas', '#6b3d1c'], ['mleko', '#f2f2ee'], ['kawa 3 w 1', '#4a2f22'], ['herbata', '#b88a2e'], ['zupka', '#e3c52c'], ['karma', '#a63a2a'], ['żarówka', '#f6e27a'], ['sznurówki', '#3c4146']];
+  na('towary', () => TOWARY.forEach(([t, c], i) => { const u = (i % 10) * 64, v = Math.floor(i / 10) * 90, jasny = /^#[c-f][a-f0-9][a-f0-9]{4}$/.test(c), a = jasny ? ATRAMENT : '#fdf8ea', r = i % 3; x.save(); x.beginPath(); x.rect(u, v, 64, 90); x.clip(); x.fillStyle = c; x.fillRect(u, v, 64, 90); x.fillStyle = 'rgba(255,255,255,0.16)'; if (r === 0) { x.beginPath(); x.arc(u + 32, v + 58, 25, 0, 7); x.fill(); } else if (r === 1) { x.fillRect(u, v + 34, 64, 40); } else { x.beginPath(); x.moveTo(u, v + 90); x.lineTo(u + 64, v + 36); x.lineTo(u + 64, v + 90); x.fill(); }
+    x.save(); x.translate(u + 32, v + 58); [() => { kolo(0, 0, 13, a); kolo(4, -3, 8, c); }, () => ksztalt('M0 -15L4 -5L15 -4L6 3L9 14L0 8L-9 14L-6 3L-15 -4L-4 -5Z', a), () => { pole(-11, -9, 18, 20, a, 4); linia('M8 -4Q16 -4 15 2Q14 8 7 7', a, 3.5); linia('M-6 -13Q-3 -16 -6 -19M1 -13Q4 -16 1 -19', a, 2); }, () => { ksztalt('M-14 8Q-14 -12 12 -14Q14 10 -10 11Z', a); linia('M-14 14Q-6 2 6 -7', c, 2.5); }, () => { for (const [q, r] of [[-9, -8], [3, -8], [-9, 4], [3, 4]]) pole(q, r, 9, 9, a, 1); }, () => { ksztalt('M0 14C-24 -2 -10 -18 0 -7C10 -18 24 -2 0 14Z', a); }][(i * 5 + Math.floor(i / 10)) % 6](); x.restore(); x.fillStyle = a; x.globalAlpha = 0.7; x.fillRect(u + 12, v + 80, 40, 3); x.globalAlpha = 1; write(x, t, u + 32, v + 25, t.length > 8 ? 12 : 15, { color: a, weight: 1.6, max: 56 }); x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(u, v, 1.5, 90); x.fillRect(u, v + 88.5, 64, 1.5); x.restore(); }));
+  na('kioskGodziny', (w, h) => { tlo(w, h, '#f4f4f0'); pole(0, 0, w, 24, CZERWIEN, 0); write(x, 'czynne', w / 2, 18, 12.5, { color: '#fff', weight: 1.45 }); wiersze(['pon. - pt.  6.00-19.00', 'sobota  7.00-14.00', 'niedziela  bez ruchu'], 10, 46, 9.5, 21, { color: ATRAMENT, weight: 1.25, max: w - 20 }); });
+  na('kioskBilety', (w, h) => { tlo(w, h, '#f0b52c'); write(x, 'bilety', w / 2, 38, 26, { color: ATRAMENT, weight: 1.6, max: w - 20 }); write(x, 'kasuj zaraz', w / 2, 64, 15, { color: ATRAMENT, weight: 1.3, max: w - 20 }); write(x, 'po wejściu', w / 2, 86, 15, { color: ATRAMENT, weight: 1.3, max: w - 20 }); });
+  [['Kurier Stojący', 'Kolejka ruszyła', '#1c1d20'], ['Dziennik Wczorajszy', 'Jutro już było', '#8c1f1f'], ['Głos z Przystanku', 'Zaraz przyjedzie', '#1d2b55'], ['Sport i Kapcie', 'Remis w szachach', '#1f5b3a']].forEach(([t, n, c], i) => { x.save(); x.beginPath(); x.rect(i * 133, 2942, 130, 130); x.clip(); x.translate(i * 133, 2942); tlo(130, 130, '#e9e5d8'); pole(0, 0, 130, 25, c, 0); write(x, t, 65, 17, 10.5, { color: '#fff', weight: 1.5, max: 120 }); write(x, n, 65, 42, 11, { color: ATRAMENT, weight: 1.5, max: 120 }); pole(7, 50, 66, 46, ['#8d9aa6', '#b39a7c', '#7f8f7a', '#9a8a9f'][i], 0); kolo(30, 68, 9, '#e9e5d8'); pole(20, 78, 40, 18, '#4c5054', 6); x.fillStyle = 'rgba(23,24,28,0.55)'; for (let k = 0; k < 9; k++) x.fillRect(79, 51 + k * 5.2, 44 - (k % 4) * 5, 2); for (let k = 0; k < 10; k++) x.fillRect(7 + (k % 2) * 60, 101 + Math.floor(k / 2) * 5.2, 54 - (k % 3) * 7, 2); x.restore(); });
+  na('zaplecze', (w, h) => { x.save(); x.beginPath(); x.rect(0, 0, 190, h); x.clip(); x.translate(95, h / 2); x.rotate(-0.03); pole(-86, -44, 172, 88, '#f7f3e6', 2); write(x, 'zaraz wracam', 0, -8, 19, { color: '#1f3f8f', weight: 1.35, max: 150 }); write(x, 'wisi od wtorku', 0, 22, 12, { color: '#4c5054', weight: 1.1, max: 150 }); x.restore(); x.save(); x.translate(196, 0); tlo(190, h, '#f7f3e6'); pole(0, 0, 190, 26, '#1f5b3a', 0); write(x, 'grudzień', 95, 19, 13, { color: '#fff', weight: 1.4 }); for (let i = 0; i < 31; i++) write(x, String(i + 1), 18 + ((i + 1) % 7) * 25.5, 42 + Math.floor((i + 1) / 7) * 14, 7.5, { color: (i + 1) % 7 === 6 ? '#c1121c' : ATRAMENT, weight: 1.2 }); x.restore(); });
 }
