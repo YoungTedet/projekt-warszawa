@@ -1,8 +1,10 @@
+import { Trasa } from './trasa.js';
 // Lista misji: main.js rozmawia tylko z nią. Naraz trwa jedna scena, a podpowiedź „zagadaj” daje ta misja, przy której stoi gracz.
 // Misja (zwykle klasa dziedzicząca po Scena) ma: krok(dt, me, deska) poza sceną, podpowiedz (imię, { co, kto } albo null), zagadaj(), scena, klatka(dt), cel() → { x, z } albo null, wToku, menu() → wpis do zakładki Miasto.
+// Cel z `trasa: true` dostaje też drogę chodnikami (trasa.js), a z `r` jest obszarem do przeszukania, a nie punktem; `nazwa` to podpis w Mapach.
 // Misja z własnym wnętrzem ma rysuj(post, sky): gdy zwróci true, main.js nie rysuje miasta w tej klatce.
 export class Misje {
-  constructor(minimapa) { this.lista = []; this.minimapa = minimapa; }
+  constructor(minimapa, cele = () => null) { this.lista = []; this.minimapa = minimapa; this.cele = cele; this.droga = null; this.cel = null; }
   dodaj(m) { this.lista.push(m); return m; }
   get teraz() { return this.lista.find((m) => m.scena) ?? null; }
   get scena() { return this.teraz?.scena ?? null; }
@@ -13,7 +15,12 @@ export class Misje {
   // Co klatkę poza sceną. me: gracz { x, y, z, v }, deska: czy jedzie. Na minimapie widać cel misji w toku, a bez niej najbliższej nowej.
   krok(dt, me, deska) {
     let cel = null, d = Infinity; for (const m of this.lista) { m.krok(dt, me, deska); const c = m.cel?.(), q = c ? Math.hypot(c.x - me.x, c.z - me.z) + (m.wToku ? 0 : 1e5) : Infinity; if (q < d) { d = q; cel = c; } }
-    const M = this.minimapa(); if (M) M.goal = cel;
+    this.wytycz(cel, me); const M = this.minimapa(); if (M) { M.goal = cel; M.route = this.droga; }
+  }
+  // Droga do celu odświeża się co 3 m ruchu gracza, a nie co klatkę.
+  wytycz(cel, me) {
+    const C = cel?.trasa ? this.cele() : null, k = C ? `${cel.x} ${cel.z} ${cel.r ?? 0}` : '', o = this.skad; this.cel = cel; if (!C) { this.droga = null; this.byl = ''; return; } if (k === this.byl && Math.hypot(me.x - o[0], me.z - o[1]) < 3) return;
+    this.byl = k; this.skad = [me.x, me.z]; this.trasa ??= new Trasa(C); this.droga = this.trasa.z(me.x, me.z, cel);
   }
   menu() { return this.lista.map((m) => m.menu?.()).filter(Boolean); }
 }

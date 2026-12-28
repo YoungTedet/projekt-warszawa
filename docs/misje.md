@@ -4,7 +4,7 @@
 
 `main.js` zna tylko listę misji (`Misje` w `src/misje/misje.js`). Nowa misja to klasa dziedzicząca po `Scena` (`src/misje/scena.js`), dodana w `main.js` przez `lista.dodaj(new …)` obok szachisty.
 
-- **Poza sceną** co klatkę działa `krok(dt, me, deska)`. Misja ustawia w nim `podpowiedz`: imię osoby do zagadania albo `{ co: 'wejdź', kto: 'Sklep' }`. `cel()` daje punkt na minimapę, a `wToku` pierwszeństwo przed misjami nietkniętymi. `menu()` to wpis w zakładce Miasto.
+- **Poza sceną** co klatkę działa `krok(dt, me, deska)`. Misja ustawia w nim `podpowiedz`: imię osoby do zagadania albo `{ co: 'wejdź', kto: 'Sklep' }`. `cel()` daje punkt na minimapę (z `trasa: true` także drogę chodnikami na minimapie i w Mapach, liczoną w `trasa.js` z sieci pieszych; z `r` cel jest kołem „mniej więcej tutaj”, a `nazwa` to jego podpis), a `wToku` pierwszeństwo przed misjami nietkniętymi. `menu()` to wpis w zakładce Miasto.
 - **Scenę** zaczyna `zacznij(generator, { z, stoi, deska })`. Każde `yield` to jedna klatka. Klocki: `rozmowa(lista)`, `wybor(napisy)`, `kwestia(q)`, `czekaj(s)`, `mrok(0..1)`. W trakcie sceny co klatkę działa `klatka(dt)` i `ruch(dt)`, a `krok` nie.
 - **Rozmowa** to lista kwestii i wyborów. Wybór: `{ wybor: [{ …kwestia Oskara, skrot, dalej: […], wynik }] }`. Gracz wskazuje, co powie Oskar, Oskar to mówi, potem idzie `dalej`. `rozmowa` zwraca `wynik` ostatniej odpowiedzi, która go miała.
 - **Widok** w każdej rozmowie jest z oczu Oskara (zasada Tadeusza z 28.12.2026: zawsze). Robi to `oczyRozmowy()` w `scena.js`: patrzy na rozmówcę, a przy kwestii z polem `patrz` zerka na punkt z `this.naCo`. `this.patrz` przytrzymuje wzrok na punkcie. Prawa gałka albo mysz przy krawędzi ekranu obraca głowę. Misja może podać własny widok w `zOczuOskara(dt)`.
@@ -86,7 +86,7 @@ Po piwie i w nastrojach używamy tej samej skali, między punktami prosta. Pomia
 
 ## 2. Zepsuta Łata (misja poboczna)
 
-Na parkingu przed Pałacem Młodzieży Rysiek trzyma pęknięty wąż i woła o pomoc (na desce „Ej, ty na desce…”, pieszo inaczej). Na minimapie i w Mapach ma pomarańczowy znak zapytania, dopóki misja czeka. Skrót: `?misja=auto` albo menu, zakładka Miasto. Zaliczoną można tam zacząć od nowa, ale nagrodę dostaje się raz.
+Na parkingu przed Pałacem Młodzieży Rysiek trzyma pęknięty wąż i woła o pomoc (na desce „Ej, ty na desce…”, pieszo inaczej). Na minimapie i w Mapach ma pomarańczowy znak zapytania, dopóki misja czeka. Po rozmowie na obu mapach widać drogę do okolicy sklepu (`OKOLICA` w `miejsce.js`), a nie do drzwi; kto już w sklepie był, tego droga prowadzi pod drzwi, a z częścią do Ryśka. Skrót: `?misja=auto` albo menu, zakładka Miasto. Zaliczoną można tam zacząć od nowa, ale nagrodę dostaje się raz.
 
 1. **Rozmowa.** Gracz wybiera pytania. Rysiek opisuje część po swojemu; cechy (śruby, gniazdko, kolanko, rureczka, materiał) losują się przy każdym podejściu i trafiają na żółtą kartkę.
 2. **Sklep AUTO-GRAT** przy Świętokrzyskiej (`landmarks/autograt.js`, ok. 200 m). Zbyszek wpuszcza do magazynu: 43 pudła do otwarcia. Właściwy króciec jest zawsze między 10. a 16. sprawdzonym pudłem, niezależnie od kolejności, wcześniej trafiają się bardzo podobne. Zły odrzuca Zbyszek i mówi, co się nie zgadza. Część idzie na zeszyt Ryśka, gracz nic nie płaci.

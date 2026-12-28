@@ -9,10 +9,12 @@ const NIGHT = { ground: '#242426', grass: '#20382a', pitch: '#24432f', plaza: '#
 // Znak zapytania: misja poboczna.
 export const ZNAK_MISJI = 'M-4.200-2.800A4.200 4.200 0 1 1 1.900 .900C1.200 1.300 1.150 1.500 1.150 2.300H-1.250C-1.250 .600-.800-.200 .700-1.100A1.900 1.900 0 1 0-1.800-2.800ZM-1.550 5.100A1.500 1.500 0 1 0 1.450 5.100A1.500 1.500 0 1 0-1.550 5.100Z';
 export const ZNAK_KART = 'M-5.6-2.6L-1.700-4.200-1.700 5.300-2.300 5.600Q-3 5.800-3.300 5.100L-6-1.500Q-6.200-2.300-5.600-2.600ZM0-6H5Q6-6 6-5V4.500Q6 5.500 5 5.500H0Q-1 5.500-1 4.500V-5Q-1-6 0-6ZM2.500-3L.700-.200 2.500 2.600 4.300-.200Z';
+// Lupa: okolica, którą trzeba przeszukać.
+export const ZNAK_SZUKAJ = 'M-1.300-5.800A4.500 4.500 0 1 0 1.200 2.400L4.600 5.800 5.900 4.500 2.500 1.100A4.500 4.500 0 0 0-1.300-5.800ZM-1.300-4A2.700 2.700 0 1 1-1.300 1.400A2.700 2.700 0 1 1-1.300-4Z';
 const area = (r) => { let s = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) s += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return Math.abs(s / 2); };
 
 // Okrągła mapa obracana w stronę patrzenia. Miasto rysujemy raz na dużym płótnie (osobno dzień i noc), a w klatce tylko obracamy wycinek.
-// `route` ([[x, z], …]) i `goal` ({ x, z }) są dla misji; puste niczego nie rysują. `znaki` ([{ x, z }]) to stałe miejsca, stół z Warszawomonami i misje poboczne (`typ: '?'`): poza widokiem czekają na brzegu, więc pokazują kierunek.
+// `route` ([[x, z], …]) i `goal` ({ x, z }, z `r` także obszar do przeszukania) są dla misji; puste niczego nie rysują. Zmieniona droga musi być nową tablicą. `znaki` ([{ x, z }]) to stałe miejsca, stół z Warszawomonami i misje poboczne (`typ: '?'`): poza widokiem czekają na brzegu, więc pokazują kierunek.
 export class Minimap {
   constructor(canvas, city, landmarkGroups, { size = SIZE, span = SPAN } = {}) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.b = city.bounds; this.city = city; this.groups = landmarkGroups; this.span = span; this.scale = 1.4;
@@ -37,7 +39,7 @@ export class Minimap {
     return c;
   }
   draw(x, z, yaw, altitude, night = false) {
-    const key = `${x.toFixed(2)} ${z.toFixed(2)} ${yaw.toFixed(3)} ${altitude.toFixed(1)} ${night} ${this.goal?.x} ${this.goal?.z} ${this.route?.length} ${this.znaki.length}`; if (key === this.was) return; this.was = key; // stoimy: nic nowego
+    const key = `${x.toFixed(2)} ${z.toFixed(2)} ${yaw.toFixed(3)} ${altitude.toFixed(1)} ${night} ${this.goal?.x} ${this.goal?.z} ${this.route?.length} ${this.znaki.length}`; if (key === this.was && this.route === this.wasR) return; this.was = key; this.wasR = this.route; // stoimy: nic nowego
     const { ctx: g, canvas } = this, W = canvas.width, u = W / this.css, C = night ? NIGHT : DAY; if (this.dark !== night) this.box.classList.toggle('noc', (this.dark = night));
     let k = W / (this.span * (altitude > 40 ? HIGH : 1)); g.setTransform(1, 0, 0, 1, W / 2, W / 2); g.rotate(yaw);
     if (this.low?.(this.lowCtx, x, z, W / 110, altitude)) { k = W / 110; g.drawImage(this.under, -this.under.width / 2, -this.under.height / 2); } // pod ziemią mapę korytarzy rysuje underground/index.js
@@ -46,6 +48,7 @@ export class Minimap {
       g.beginPath(); g.arc(0, 0, W * 0.51, 0, 7); g.save(); g.clip(); g.scale(k / s, k / s); g.drawImage(m, -(R * s) - sx, -(R * s) - sz); g.restore();
     }
     const at = (p) => [(p[0] - x) * k, (p[1] - z) * k];
+    if (this.goal?.r) { const [a, b] = at([this.goal.x, this.goal.z]); g.beginPath(); g.arc(a, b, this.goal.r * k, 0, 7); g.fillStyle = '#ffb80042'; g.fill(); g.lineWidth = 1.8 * u; g.strokeStyle = '#ff9f0a'; g.setLineDash([5 * u, 3.5 * u]); g.stroke(); g.setLineDash([]); }
     if (this.route?.length > 1) { g.beginPath(); this.route.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(p))); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = C.edge; g.lineWidth = 6.5 * u; g.stroke(); g.strokeStyle = C.route; g.lineWidth = 4 * u; g.stroke(); }
     // Znaczniki: stałe wymiary w pikselach ekranu, zawsze pionowo.
     g.setTransform(u, 0, 0, u, W / 2, W / 2); const H = this.css / 2, cone = g.createRadialGradient(0, 0, 3, 0, 0, 24);
@@ -57,7 +60,7 @@ export class Minimap {
     for (const q of this.znaki) { const [px, py, daleko] = naBrzegu(q, H - 10), r = daleko ? 7.5 : 9.5; shade(true); disc(px, py, r, '#1a1410'); shade(false); disc(px, py, r - 1.3, q.typ === '?' ? '#ff7a1a' : '#ffd21f'); g.save(); g.translate(px, py); g.scale(r / 11.5, r / 11.5); g.fillStyle = q.typ === '?' ? '#fff' : '#1a1410'; g.fill((this.rysunki ??= { karty: new Path2D(ZNAK_KART), '?': new Path2D(ZNAK_MISJI) })[q.typ ?? 'karty'], 'evenodd'); g.restore(); }
     if (this.goal) { // cel poza widokiem przykleja się do brzegu
       const [px, py] = naBrzegu(this.goal, H - 10);
-      shade(true); disc(px, py, 7.5, '#fff'); shade(false); disc(px, py, 5.8, '#ffb800'); g.beginPath(); for (let i = 0; i < 10; i++) { const t = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 1.5 : 3.4; g.lineTo(px + Math.cos(t) * r, py + Math.sin(t) * r); } g.closePath(); g.fillStyle = '#fff'; g.fill();
+      shade(true); disc(px, py, 7.5, '#fff'); shade(false); disc(px, py, 5.8, '#ffb800'); if (this.goal.r) { g.save(); g.translate(px, py); g.scale(0.62, 0.62); g.fillStyle = '#fff'; g.fill((this.lupa ??= new Path2D(ZNAK_SZUKAJ)), 'evenodd'); g.restore(); return; } g.beginPath(); for (let i = 0; i < 10; i++) { const t = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 ? 1.5 : 3.4; g.lineTo(px + Math.cos(t) * r, py + Math.sin(t) * r); } g.closePath(); g.fillStyle = '#fff'; g.fill();
     }
   }
 }

@@ -10,7 +10,7 @@ import { EkranAuta } from '../../ui/misja-auto.js';
 import { compile } from '../../world/shaders.js';
 import { Postac } from '../postac.js';
 import { Scena, clamp, czasKwestii } from '../scena.js';
-import { AUTO, BRYLA, BRYLA_R, DRZWI, ROZMOWA, RYSIEK, SKLEP, startAuta, zAuta, zeSklepu } from './miejsce.js';
+import { AUTO, BRYLA, BRYLA_R, DRZWI, OKOLICA, ROZMOWA, RYSIEK, SKLEP, startAuta, zAuta, zeSklepu } from './miejsce.js';
 import { KAR, LIMIT, nowa, przesun, roznice } from './zagadka.js';
 import { Sklep } from './sklep.js';
 import { Widok } from './widok.js';
@@ -29,7 +29,8 @@ export class Auto extends Scena {
   get wToku() { return !!this.etap; }
   get zalatwione() { return this.zapis.stan === 'zrobione'; }
   get gdzieR() { return zAuta(...RYSIEK.p); }
-  cel() { if (!this.etap) return null; const [x, z] = this.etap === 'szuka' ? zeSklepu(...DRZWI) : this.gdzieR; return { x, z }; }
+  // Droga na minimapie i w Mapach: najpierw tylko do okolicy sklepu, a kto już w nim był, tego prowadzi pod drzwi. Z częścią wraca się do Ryśka.
+  cel() { if (!this.etap) return null; const s = this.etap === 'szuka'; if (s && !this.znaSklep) return { ...OKOLICA, trasa: true, nazwa: 'Sklep AUTO-GRAT gdzieś tutaj' }; const [x, z] = s ? zeSklepu(...DRZWI) : this.gdzieR; return { x, z, trasa: true, nazwa: s ? 'AUTO-GRAT' : K.IMIE.R }; }
   // Znak zapytania na minimapie, dopóki misja czeka.
   znak() { const m = this.g.minimap(), on = !this.etap && !this.zalatwione; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.typ !== '?'); if (on) m.znaki.push({ x: AUTO.x, z: AUTO.z, typ: '?' }); }
   menu() { const s = this.zapis.stan; return { label: 'Misja: zepsuta Łata', sub: this.zalatwione ? 'Łata jeździ. Wybierz, żeby zagrać tę misję od nowa.' : 'Na parkingu pod Pałacem ktoś trzyma pęknięty wąż i woła o pomoc.', value: this.etap ? 'trwa' : { nowa: 'nowa', padla: 'nieudana, można powtórzyć', zrobione: 'zaliczona' }[s], act: () => { const g = this.g; g.skate.menu.close(); if (this.etap || this.scena) return; if (this.zalatwione) this.odNowa(); if (g.skate.active) g.toggleBoard(); g.goTo(...startAuta()); } }; }
@@ -37,7 +38,7 @@ export class Auto extends Scena {
   nowaZagadka() { this.zag = nowa(); this.zawartosc.clear(); this.w = null; this.uLady = false; this.S?.zeruj(); this.wId?.nowySilnik(this.zag.cel); }
 
   // ---------- czas ----------
-  start() { this.etap = 'szuka'; this.zostalo = LIMIT; this.ostrzezenia = [[LIMIT / 2, 'polowa'], [120, 'dwie'], [30, 'pol']]; this.znak(); this.wczytajSklep(); this.g.skate.ui.toast('Znajdź sklep AUTO-GRAT przy Świętokrzyskiej. Cel jest na minimapie.'); }
+  start() { this.etap = 'szuka'; this.znaSklep = false; this.zostalo = LIMIT; this.ostrzezenia = [[LIMIT / 2, 'polowa'], [120, 'dwie'], [30, 'pol']]; this.znak(); this.wczytajSklep(); this.g.skate.ui.toast('Znajdź sklep AUTO-GRAT przy Świętokrzyskiej. Droga do okolicy jest na minimapie i w Mapach.'); }
   opisEtapu() { return { szuka: this.wSklepie ? 'Znajdź właściwy króciec' : 'Sklep AUTO-GRAT, Świętokrzyska', ma: 'Zawieź króciec Ryśkowi', naprawa: 'Wymień króciec' }[this.etap] ?? ''; }
   // Odlicza; true, gdy czas właśnie się skończył.
   tyka(dt, ile = dt) {
@@ -75,7 +76,7 @@ export class Auto extends Scena {
     const p = this.podpowiedz; if (!p || this.scena) return false; if (p !== K.IMIE.R) return this.wejdz(); const [x, z] = zAuta(...ROZMOWA), [a, b] = zAuta(ROZMOWA[0] + 0.7, ROZMOWA[1] + 0.5); this.wSklepie = false; this.podpowiedz = null; return this.zacznij(this.uRyska(), { z: this.wId.R, stoi: [x, z], deska: { x: a, z: b, dir: AUTO.a } });
   }
   wejdz() {
-    if (!this.S) { this.g.skate.ui.toast('Zbyszek szuka klucza do drzwi. Spróbuj za chwilę.'); this.wczytajSklep(); return false; } const [a, b] = zeSklepu(2.5, 1.5); this.wSklepie = true; this.stoiL = LADA_O.p; const ok = this.zacznij(this.wSrodku(), { z: this.osoby.S, stoi: [0, 0], deska: { x: a, z: b, dir: 0.3 } }); if (!ok) { this.wSklepie = false; return false; }
+    if (!this.S) { this.g.skate.ui.toast('Zbyszek szuka klucza do drzwi. Spróbuj za chwilę.'); this.wczytajSklep(); return false; } const [a, b] = zeSklepu(2.5, 1.5); this.wSklepie = this.znaSklep = true; this.stoiL = LADA_O.p; const ok = this.zacznij(this.wSrodku(), { z: this.osoby.S, stoi: [0, 0], deska: { x: a, z: b, dir: 0.3 } }); if (!ok) { this.wSklepie = false; return false; }
     this.od = null; this.ekran.ciemno(1); this.S.scene.add(this.g.body.root); this.widokZOczu = null; if (this.etap === 'szuka') this.g.controls.lock(); return true;
   }
   // W sklepie Oskar stoi w osobnej scenie, a gracz (mover) zostaje na ulicy przed drzwiami.

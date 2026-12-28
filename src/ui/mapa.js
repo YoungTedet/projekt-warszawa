@@ -6,7 +6,7 @@ import { ZAMEK } from '../../config/zamek.js';
 import { bboxToLocal, createProjection } from '../geo/projection.js';
 import { zamek, teren } from '../obszar.js';
 import { podpisy } from './mapa-podpisy.js';
-import { ZNAK_KART, ZNAK_MISJI } from './minimap.js';
+import { ZNAK_KART, ZNAK_MISJI, ZNAK_SZUKAJ } from './minimap.js';
 import { FOV, Oko, caleMiasto, droga, gladko, kat, katKadru, miedzy, odleglosc, pochylenie, skala, tor } from './mapa-lot.js';
 // Mapy w telefonie. Kamera odjeżdża od gracza w górę i krąży nad prawdziwym miastem 3D: można je przesuwać, obracać i przybliżać, a pinezki, nazwy ulic i granica leżą na płótnie nad obrazem gry.
 // Stany: „odlot” (kamera w górę), „mapa” (wybór miejsca), „ladowanie” (lot do celu i w dół), „mgla” (start spod ziemi: obraz na chwilę znika).
@@ -22,8 +22,8 @@ const G2 = (() => { const a = zamek ? AREA : ZAMEK, b = bboxToLocal(a.bbox, crea
 
 export class Mapa {
   // gra(): { x, y, z, yaw, deska }; ulica(x, z): nazwa; przenies(cel): stawia gracza i zwraca jego { x, y, z, yaw }; wolne(x, y, z): czy w tym miejscu nie ma budynku; szum(sek, w górę).
-  constructor(root, { city, gra, ulica = () => '', przenies, wolne = () => true, noc = () => false, pora = () => 'golden', spoty = [], dodatki = [], szum = () => {}, zamknieta = () => {}, rodzaj = () => null, wyjedz = () => {}, tlo = null }) {
-    Object.assign(this, { root, city, gra, ulica, przenies, noc, pora, szum, zamknieta, rodzaj, wyjedz, tlo, nadGruntem: wolne }); this.on = false; this.stan = null; this.t = 0; const Q = (this.B = city.bounds); this.zasieg = { minX: Math.min(Q.minX, G2.minX), maxX: Math.max(Q.maxX, G2.maxX), minZ: Math.min(Q.minZ, G2.minZ), maxZ: Math.max(Q.maxZ, G2.maxZ) }; this.kraj = SWOJ; this.przelot = null; this.trzyma = new Set(); this.typ = ''; this.oko = new Oko(); this.widok = { x: 0, y: 0, z: 0, d: 1000, el: 1, az: 0, bok: 0, s: 1 }; this.do = { x: 0, z: 0, s: 1, az: 0, po: 0 }; this.ped = [0, 0]; this.pad = false; this.zegar = 0; this.wzn = 0;
+  constructor(root, { city, gra, ulica = () => '', przenies, wolne = () => true, noc = () => false, pora = () => 'golden', spoty = [], dodatki = [], szum = () => {}, zamknieta = () => {}, rodzaj = () => null, wyjedz = () => {}, tlo = null, misja = () => null }) {
+    Object.assign(this, { root, city, gra, ulica, przenies, noc, pora, szum, zamknieta, rodzaj, wyjedz, tlo, misja, nadGruntem: wolne }); this.on = false; this.stan = null; this.t = 0; const Q = (this.B = city.bounds); this.zasieg = { minX: Math.min(Q.minX, G2.minX), maxX: Math.max(Q.maxX, G2.maxX), minZ: Math.min(Q.minZ, G2.minZ), maxZ: Math.max(Q.maxZ, G2.maxZ) }; this.kraj = SWOJ; this.przelot = null; this.trzyma = new Set(); this.typ = ''; this.oko = new Oko(); this.widok = { x: 0, y: 0, z: 0, d: 1000, el: 1, az: 0, bok: 0, s: 1 }; this.do = { x: 0, z: 0, s: 1, az: 0, po: 0 }; this.ped = [0, 0]; this.pad = false; this.zegar = 0; this.wzn = 0;
     this.miejsca = [...[...TU, ...TAM].map((m) => ({ ...m, x: m.at[0], z: m.at[1] })), ...spoty.map((q) => ({ id: `d:${q.id}`, name: q.name, typ: 'd', waga: 2, x: q.start[0], z: q.start[1], opis: q.text, spot: q.skate ? null : q, skate: q.skate })), ...dodatki]; this.napisy = podpisy(city);
     const el = (this.el = document.createElement('div')); el.className = 'mapa'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Mapa');
     el.innerHTML = `<canvas></canvas><i class="celownik"></i>
@@ -174,6 +174,7 @@ export class Mapa {
   nakladka() {
     const { d, W, H, widok: v, B: Q, oko } = this, g = this.plotno.getContext('2d'), t = this.zegar, gotowa = this.stan === 'mapa'; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.lineJoin = g.lineCap = 'round'; g.textBaseline = 'middle';
     this.granica(g, t, this.B, zamek ? 24 : 1); this.granica(g, t, G2, zamek ? 8 : 1);
+    const M = this.misja(); if (M?.cel) this.droga(g, M, t);
     const zaj = [], wolne = (x0, y0, x1, y1) => { for (const q of zaj) if (x0 < q[2] && x1 > q[0] && y0 < q[3] && y1 > q[1]) return false; zaj.push([x0, y0, x1, y1]); return true; };
     const tytuly = this.tytuly(g, zaj); // miejsce na duże nazwy jest zajęte, zanim staną podpisy
     // Pinezka stoi na nóżce o stałej długości: w budynku wyrasta z dachu, gdzie indziej z ziemi.
@@ -190,7 +191,7 @@ export class Mapa {
       g.save(); g.translate(m.sx, m.sy); g.shadowColor = '#0009'; g.shadowBlur = 7; g.shadowOffsetY = 2; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#fff'; g.fill(); g.shadowColor = '#0000'; g.beginPath(); g.arc(0, 0, r - 1.8, 0, 7); g.fillStyle = BARWA[m.typ]; g.fill(); g.scale(m.r * 0.92, m.r * 0.92); g.fillStyle = RYSUNEK[m.typ] ?? '#fff'; g.fill((this.znaki ??= {})[m.typ] ??= new Path2D(ZNAK[m.typ]), 'evenodd'); g.restore();
       if (m.pod) { g.font = `600 ${m.waga > 6 ? 13.5 : 12.5}px ${PISMO}`; g.lineWidth = 4; g.strokeStyle = HALO; g.strokeText(m.name, ...m.pod); g.fillStyle = NAPIS; g.fillText(m.name, ...m.pod); }
     }
-    for (const q of tytuly) q.rysuj();
+    for (const q of tytuly) q.rysuj(); if (M?.cel) this.meta(g, M.cel);
     if (this.punkt && gotowa && !this.pad) { const [x, y0, w] = oko.rzut(this.punkt.x, this.punkt.y, this.punkt.z), q = Math.min(1, (t - (this.stuk ?? 0)) / 0.35), y = y0 - (1 - q) * (1 - q) * 40; if (w > 4) { g.save(); g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x, y0, 7 * q, 3 * q, 0, 0, 7); g.fill(); g.translate(x, y); g.scale(2.3, 2.3); g.shadowColor = '#0008'; g.shadowBlur = 8; g.fillStyle = this.punkt.poza ? '#8a8f99' : '#e0432b'; g.beginPath(); g.arc(0, -10, 5.4, PI * 0.86, PI * 0.14); g.lineTo(0, 0); g.closePath(); g.fill(); g.shadowColor = '#0000'; g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -10, 2, 0, 7); g.fill(); g.restore(); } }
   }
   // Granica mapy: świetlna kurtyna nad ziemią i linia u jej stóp. Odcinki przycinamy do przestrzeni przed kamerą.
@@ -234,6 +235,17 @@ export class Mapa {
   luk(g, j, c, t) {
     const o = this.oko, D = Math.hypot(c.x - j.x, c.z - j.z); if (D * this.widok.s < 30) return; const y0 = Math.max(j.y, 0) + this.grunt(j.x, j.z), y1 = c.y ?? this.czubek(c), h = Math.min(260, D * 0.3), linia = (w) => { g.beginPath(); let pisze = false; for (let i = 0; i <= 28; i++) { const e = i / 28, p = o.rzut(miedzy(j.x, c.x, e), miedzy(y0, y1, e) * w + 4 * e * (1 - e) * h * w, miedzy(j.z, c.z, e)); if (p[2] < 4) { pisze = false; continue; } pisze ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pisze = true; } };
     linia(0); g.lineWidth = 5; g.strokeStyle = '#0000003d'; g.stroke(); linia(1); g.lineWidth = 7; g.strokeStyle = '#fffc'; g.stroke(); g.lineWidth = 3.6; g.strokeStyle = '#2f7bf6'; g.setLineDash([1, 9]); g.lineDashOffset = -t * 26; g.stroke(); g.setLineDash([]);
+  }
+  // Misja w toku: droga chodnikami leży na ziemi, a okolica celu to koło. Kawałki za kamerą pomijamy.
+  naZiemie(g, l) { const o = this.oko; let pisze = false; g.beginPath(); for (const [x, z] of l) { const [a, b, q] = o.rzut(x, this.grunt(x, z), z); if (q < 4) { pisze = false; continue; } pisze ? g.lineTo(a, b) : g.moveTo(a, b); pisze = true; } }
+  droga(g, { cel, droga }, t) {
+    if (cel.r) { const kolo = (r) => this.naZiemie(g, Array.from({ length: 49 }, (_, i) => [cel.x + Math.cos((i / 24) * PI) * r, cel.z + Math.sin((i / 24) * PI) * r])), p = (t * 0.45) % 1; kolo(cel.r); g.fillStyle = '#ffb8004d'; g.fill(); g.lineWidth = 2.6; g.strokeStyle = '#ffb800'; g.setLineDash([9, 6]); g.stroke(); g.setLineDash([]); kolo(cel.r * (1 + p * 0.5)); g.globalAlpha = 1 - p; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1; }
+    if (droga?.length > 1) { this.naZiemie(g, droga); g.lineWidth = 9; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 5.6; g.strokeStyle = '#0a84ff'; g.stroke(); g.lineWidth = 2; g.strokeStyle = '#ffffffb0'; g.setLineDash([2, 12]); g.lineDashOffset = -t * 22; g.stroke(); g.setLineDash([]); }
+  }
+  meta(g, cel) {
+    const [x, y, q] = this.oko.rzut(cel.x, this.grunt(cel.x, cel.z), cel.z); if (q < 4) return; const sy = y - (cel.r ? 0 : 24); g.save(); if (!cel.r) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, sy); g.stroke(); } g.translate(x, sy); g.shadowColor = '#0009'; g.shadowBlur = 7; g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.shadowColor = '#0000'; g.fillStyle = '#ff9f0a'; g.beginPath(); g.arc(0, 0, 11.8, 0, 7); g.fill(); g.fillStyle = '#fff';
+    if (cel.r) { g.scale(1.15, 1.15); g.fill((this.lupa ??= new Path2D(ZNAK_SZUKAJ)), 'evenodd'); } else { g.beginPath(); for (let i = 0; i < 10; i++) { const a = (i * PI) / 5 - PI / 2, r = i % 2 ? 3 : 7; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); } g.restore();
+    if (cel.nazwa) { g.font = `700 13.5px ${PISMO}`; g.textAlign = 'center'; g.lineWidth = 4.5; g.strokeStyle = HALO; g.strokeText(cel.nazwa, x, sy - 26); g.fillStyle = '#ffdc8a'; g.fillText(cel.nazwa, x, sy - 26); g.textAlign = 'left'; }
   }
   // Gracz: stożek widoku i puls leżą na ziemi, kropka zawsze jest okrągła.
   gracz(g, j, t) {
