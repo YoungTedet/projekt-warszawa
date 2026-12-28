@@ -3,5 +3,9 @@
 import { ESTAKADA_RYSUNKI } from './spoty40-c-estakada.js';
 import { PACZKI_RYSUNKI } from './spoty40-c-paczki.js';
 import { SCHODY_RYSUNKI } from './spoty40-c-schody.js';
+import { PRZYSTANEK_RYSUNKI } from './spoty40-c-przystanek.js';
+import { GONDOLA_RYSUNKI } from './spoty40-c-gondola.js';
+import { BILLBOARD_RYSUNKI } from './spoty40-c-billboard.js';
+import { KIOSK_RYSUNKI } from './spoty40-c-kiosk.js';
 
-export const RYSUNKI = { ...ESTAKADA_RYSUNKI, ...PACZKI_RYSUNKI, ...SCHODY_RYSUNKI };
+export const RYSUNKI = { ...ESTAKADA_RYSUNKI, ...PACZKI_RYSUNKI, ...SCHODY_RYSUNKI, ...PRZYSTANEK_RYSUNKI, ...GONDOLA_RYSUNKI, ...BILLBOARD_RYSUNKI, ...KIOSK_RYSUNKI };
