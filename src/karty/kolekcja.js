@@ -26,6 +26,7 @@ export class Kolekcja {
   get pusta() { return !this.mam.size; }
   get wszystkie() { return IDY; }
   brakuje() { return IDY.filter((id) => !this.mam.has(id)); }
+  doKupienia() { return this.brakuje().filter((id) => !KARTY[id].zMisji); } // karty z polem `zMisji` daje tylko misja, więc nie ma ich w paczkach ani w sklepie
   // Pierwszy wybór: jedna z talii startowych i kilka paczek na dobry początek.
   start(id) { if (!this.pusta) return null; for (const k of TALIE[id].k) this.mam.add(k); this.paczki += ZASADY.paczekNaStart; const t = this.nowaTalia(TALIE[id].n, TALIE[id].k); this.glowna = t.id; this.zapisz(); return t; }
   dodaj(id) { if (!KARTY[id] || this.mam.has(id)) return false; this.mam.add(id); this.nowe.add(id); this.zapisz(); return true; }
@@ -33,11 +34,11 @@ export class Kolekcja {
   // Paczka daje karty, których jeszcze nie ma, i zawsze choć jedną lepszą niż zwykła, dopóki takie zostały. Karty trafiają do kolekcji od razu, więc zamknięcie telefonu w połowie nic nie zabiera.
   otworz() {
     if (this.paczki < 1) return []; const wynik = [], losuj = (l) => { let x = this.los() * l.reduce((a, id) => a + WAGI[KARTY[id].r], 0); for (const id of l) if ((x -= WAGI[KARTY[id].r]) < 0) return id; return l.at(-1); };
-    while (wynik.length < ZASADY.wPaczce) { const l = this.brakuje().filter((id) => !wynik.includes(id)), lepsze = l.filter((id) => KARTY[id].r > 0); if (!l.length) break; const ostatnia = wynik.length === ZASADY.wPaczce - 1 && !wynik.some((id) => KARTY[id].r > 0) && lepsze.length; wynik.push(losuj(ostatnia ? lepsze : l)); }
+    while (wynik.length < ZASADY.wPaczce) { const l = this.doKupienia().filter((id) => !wynik.includes(id)), lepsze = l.filter((id) => KARTY[id].r > 0); if (!l.length) break; const ostatnia = wynik.length === ZASADY.wPaczce - 1 && !wynik.some((id) => KARTY[id].r > 0) && lepsze.length; wynik.push(losuj(ostatnia ? lepsze : l)); }
     if (!wynik.length) return []; this.paczki--; for (const id of wynik) { this.mam.add(id); this.nowe.add(id); } this.zapisz(); return wynik.sort((a, b) => KARTY[a].r - KARTY[b].r);
   }
   // Trzy karty w sklepie, inne każdego dnia; kupiona zwalnia miejsce następnej. Ta sama data daje te same karty.
-  wSklepie(data = new Date()) { const dzien = data.getFullYear() * 372 + data.getMonth() * 31 + data.getDate(), los = (id) => { let h = dzien; for (const z of id) h = Math.imul(h ^ z.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 15; return Math.imul(h, 2246822519) >>> 0; }; return this.brakuje().sort((a, b) => los(a) - los(b)).slice(0, 3); }
+  wSklepie(data = new Date()) { const dzien = data.getFullYear() * 372 + data.getMonth() * 31 + data.getDate(), los = (id) => { let h = dzien; for (const z of id) h = Math.imul(h ^ z.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 15; return Math.imul(h, 2246822519) >>> 0; }; return this.doKupienia().sort((a, b) => los(a) - los(b)).slice(0, 3); }
   obejrzana(id) { if (this.nowe.delete(id)) this.zapisz(); }
   // ---------- talie ----------
   talia(id) { return this.talie.find((t) => t.id === id) ?? null; }

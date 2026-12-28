@@ -44,7 +44,7 @@ Kwota i powód same pokazują się w prawym górnym rogu (`portfel-hud.js`). Za 
 
 | Plik | Co robi |
 |---|---|
-| `src/karty/dane.js` | 47 kart, klasy i talie startowe. Pole `e` to działania karty w partii. |
+| `src/karty/dane.js` | 48 kart, klasy i talie startowe. Pole `e` to działania karty w partii. |
 | `src/karty/opisy.js` | Teksty na kartach oraz opis przyszłej ilustracji (`i`). |
 | `src/karty/rysuj.js`, `karta.css` | Karta w HTML: `karta()`, `mala()`, `tyl()`. Wymiary w `cqw`, więc działa w każdym rozmiarze. |
 | `src/karty/kolekcja.js` | Kolekcja, paczki i talie w `localStorage` (`warszawa3d.karty`). Bez DOM. |
@@ -65,3 +65,5 @@ Nowa karta: wpis w `dane.js` i `opisy.js`, obrazek `public/img/karty/<id>.webp` 
 - Czcionki Cabin i Cabin Condensed (Impallari Type) oraz Titan One (Rodrigo Fuenzalida), licencja SIL OFL 1.1, pliki z paczek Fontsource, w `src/karty/czcionki`. Treść licencji: `docs/licencje/karty-czcionki-ofl.txt`.
 - Czcionki ekranu partii: Press Start 2P (CodeMan38) i Jersey 10 (Sarah Cadigan-Fried), SIL OFL 1.1, z paczek Fontsource. Litery ą i ę w Press Start 2P były nieczytelne, więc są w osobnym pliku `ogonki-8.woff2` (`scripts/karty-ogonki.py`).
 - Czcionka nowoczesnego wyglądu: Nunito, SIL OFL 1.1, z paczki Fontsource.
+
+Pole `zMisji: 'nazwa misji'` w `dane.js`: kartę daje tylko misja, więc nie ma jej w paczkach ani w sklepie, a album mówi, za co się ją dostaje.

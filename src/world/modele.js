@@ -39,3 +39,8 @@ export function wczytaj(nazwa) {
 }
 // Model, który już jest w pamięci, albo null. Do pętli klatki, bez czekania.
 export const gotowy = (nazwa) => stan.get(nazwa)?.model ?? null;
+// Plik z kilkoma modelami, każdy z własnym materiałem (np. plan.glb): { nazwa: { g, m, s } }, gdzie s to skala siatki zapisanej w liczbach całkowitych.
+export async function wczytajZestaw(nazwa) {
+  loader ??= import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader()); const { scene } = await (await loader).loadAsync(`${import.meta.env?.BASE_URL ?? '/'}${FOLDER}${nazwa}.glb`), M = {};
+  scene.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingSphere(); M[o.name] = { g: o.geometry, m: material(o.material), s: o.scale.x }; } }); return M;
+}

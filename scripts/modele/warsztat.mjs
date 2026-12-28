@@ -1,12 +1,12 @@
-// node scripts/modele/warsztat.mjs <folder z klonami polyhaven-models-*> <folder z obrazami od warsztat.py> → public/modele/warsztat.glb
+// node scripts/modele/warsztat.mjs <folder z klonami polyhaven-models-*> <folder z obrazami od warsztat.py> [plan] → public/modele/warsztat.glb albo plan.glb (sprzęt filmowy, src/misje/statysta)
 // Wyposażenie sklepu z częściami (src/misje/auto/sklep.js) i narzędzia, wszystko CC0 z polyhaven.com; autorzy: docs/modele.md. Jeden plik, każdy model to osobna siatka z własnym materiałem.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import * as THREE from 'three';
 import { clean, simplify, tris, joined } from '../auta/narzedzia.mjs';
 
-const [, , M, I] = process.argv;
+const [, , M, I, PLIK = 'warsztat'] = process.argv;
 // bok: obraz w pikselach, cel: trójkąty, k: skala, bez: pomijany drugi materiał (szkło, klosz)
-const LISTA = {
+const LISTY = { warsztat: {
   steel_frame_shelves_01: { bok: 512, cel: 2200, k: 0.1 },
   worn_metal_rack: { bok: 512, cel: 2200 },
   CashRegister_01: { bok: 512, cel: 3400 },
@@ -28,7 +28,12 @@ const LISTA = {
   metal_stool_02: { bok: 256, cel: 1800 },
   plastic_crate_01: { bok: 256, cel: 2600 },
   tire_pump: { bok: 256, cel: 1700 },
-};
+}, plan: {
+  Megaphone_01: { bok: 512, cel: 2600 },
+  vintage_video_camera: { bok: 512, cel: 4200 },
+  folding_wooden_stool: { bok: 256, cel: 1400 },
+  portable_searchlight: { bok: 512, cel: 2200 },
+} }, LISTA = LISTY[PLIK];
 const ROZMIAR = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, TAB = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array };
 function wczytaj(nazwa) {
   const dom = readdirSync(M).map((d) => `${M}/${d}/${nazwa}/1k`).find(existsSync), J = JSON.parse(readFileSync(`${dom}/${readdirSync(dom).find((f) => f.endsWith('.gltf'))}`)), B = J.buffers.map((b) => readFileSync(`${dom}/${b.uri}`));
@@ -53,6 +58,6 @@ for (const [nazwa, o] of Object.entries(LISTA)) {
   siatki.push({ name: nazwa, primitives: [{ attributes: { POSITION: pos, NORMAL: nor, TEXCOORD_0: uv }, indices: ix, material: materialy.length - 1 }] }); wezly.push({ name: nazwa, mesh: siatki.length - 1, scale: [max, max, max] });
   console.log(nazwa, tris(full), '→', tris(g), B.max.clone().sub(B.min).toArray().map((v) => v.toFixed(2)).join(' × '));
 }
-const J = { asset: { version: '2.0', generator: 'warszawa3d/warsztat', copyright: 'CC0, Poly Haven' }, extensionsUsed: ['EXT_texture_webp', 'KHR_mesh_quantization'], extensionsRequired: ['EXT_texture_webp', 'KHR_mesh_quantization'], scene: 0, scenes: [{ nodes: wezly.map((_, i) => i) }], nodes: wezly, meshes: siatki, materials: materialy, textures: faktury, samplers: [{ magFilter: 9729, minFilter: 9987 }], images: obrazy, accessors: dostep, bufferViews: widoki, buffers: [{ byteLength: at }] };
+const J = { asset: { version: '2.0', generator: `warszawa3d/${PLIK}`, copyright: 'CC0, Poly Haven' }, extensionsUsed: ['EXT_texture_webp', 'KHR_mesh_quantization'], extensionsRequired: ['EXT_texture_webp', 'KHR_mesh_quantization'], scene: 0, scenes: [{ nodes: wezly.map((_, i) => i) }], nodes: wezly, meshes: siatki, materials: materialy, textures: faktury, samplers: [{ magFilter: 9729, minFilter: 9987 }], images: obrazy, accessors: dostep, bufferViews: widoki, buffers: [{ byteLength: at }] };
 let j = Buffer.from(JSON.stringify(J)); j = Buffer.concat([j, Buffer.alloc((4 - (j.length % 4)) % 4, 32)]); const bin = Buffer.concat(czesci), h = Buffer.alloc(20), h2 = Buffer.alloc(8); h.write('glTF', 0); h.writeUInt32LE(2, 4); h.writeUInt32LE(28 + j.length + bin.length, 8); h.writeUInt32LE(j.length, 12); h.write('JSON', 16); h2.writeUInt32LE(bin.length, 0); h2.write('BIN\0', 4);
-writeFileSync(new URL('../../public/modele/warsztat.glb', import.meta.url), Buffer.concat([h, j, h2, bin])); console.log('warsztat.glb', 28 + j.length + bin.length);
+writeFileSync(new URL(`../../public/modele/${PLIK}.glb`, import.meta.url), Buffer.concat([h, j, h2, bin])); console.log(`${PLIK}.glb`, 28 + j.length + bin.length);

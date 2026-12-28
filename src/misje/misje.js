@@ -10,6 +10,7 @@ export class Misje {
   get scena() { return this.teraz?.scena ?? null; }
   klatka(dt) { this.teraz?.klatka(dt); }
   rysuj(post, sky) { return !!this.teraz?.rysuj?.(post, sky); }
+  po(plotno) { for (const m of this.lista) m.po?.(plotno); } // tuż po narysowaniu klatki: nagrywanie obrazu
   get podpowiedz() { const p = this.scena ? null : this.lista.find((m) => m.podpowiedz)?.podpowiedz; return !p ? null : p.kto ? p : { co: 'zagadaj', kto: p }; }
   zagadaj() { return !this.scena && !!this.lista.find((m) => m.podpowiedz)?.zagadaj(); }
   // Co klatkę poza sceną. me: gracz { x, y, z, v }, deska: czy jedzie. Na minimapie widać cel misji w toku, a bez niej najbliższej nowej.
