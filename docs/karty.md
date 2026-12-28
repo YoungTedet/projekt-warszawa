@@ -10,9 +10,14 @@ Karty kolekcjonerskie w grze. Na placu Centralnym pod Pałacem siedzą gracze: m
 - Poziomy rywali (`POZIOMY` w `zasady.js`) są zmierzone przeciw prostej grze: wygrywa ona ok. 60%, 46% i 16% partii.
 - Partia przerwana zamknięciem strony oddaje stawkę przy następnym uruchomieniu.
 
-### Wygląd
+### Dwa wyglądy
 
-Ekran partii udaje starą grę na przenośną konsolę. Jeden piksel rysunku to `--p` pikseli ekranu i wszystkie wymiary w `partia.css` są jego wielokrotnością. Małe karty, tło z panoramą Warszawy i ikonki rysuje `src/karty/piksele.js`, a obrazki leżą w arkuszu `public/img/karty/piksele.png`. Po dodaniu albo zmianie obrazka karty uruchom `python3 scripts/karty-piksele.py`. Duża karta obok stołu wygląda tak samo jak w telefonie. Dźwięki partii to `p-…` w `dzwieki.js`. Grafika jest własna, nic nie pochodzi z Pokémonów.
+Ekran partii i okno wyboru rywala mają dwa wyglądy na tym samym HTML-u. Przełącza je klawisz V, X na padzie (kwadrat na PlayStation) albo przycisk w prawym górnym rogu, także w środku partii. Wybór pamięta `localStorage` pod kluczem `warszawa3d.wyglad-partii`, a kod jest w `src/karty/wyglad.js`. Karty w obu są zwykłe, takie jak w telefonie.
+
+- **Piksele** (`partia.css`): stara gra na przenośną konsolę. Jeden piksel rysunku to `--p` pikseli ekranu i wszystkie wymiary są jego wielokrotnością. Tło z panoramą Warszawy i ikonki rysuje `src/karty/piksele.js`. Dźwięki to `p-…` w `dzwieki.js`.
+- **Nowoczesny** (`partia-nowa.css`, klasa `.pk-nowa`): żywe kolory zależne od pory, białe zaokrąglone okna i sprężyste ruchy. Układ bierze z `partia.css` i zmienia tylko wygląd. Dźwięki to `n-…`.
+
+Grafika obu jest własna, nic nie pochodzi z gier Nintendo ani z Pokémonów. Pikselowe wersje obrazków kart były w commicie e355130 i zostały usunięte.
 
 Przed partią „Karty rywala” pokazują jego całą talię, ale nie to, co wylosuje na rękę.
 
@@ -59,4 +64,4 @@ Nowa karta: wpis w `dane.js` i `opisy.js`, obrazek `public/img/karty/<id>.webp` 
 - Pączek, pańska skórka, dzik i burrito u rapera: Fluent Emoji, Microsoft, licencja MIT, https://github.com/microsoft/fluentui-emoji, przerobione. Treść licencji: `docs/licencje/fluent-emoji-mit.txt`.
 - Czcionki Cabin i Cabin Condensed (Impallari Type) oraz Titan One (Rodrigo Fuenzalida), licencja SIL OFL 1.1, pliki z paczek Fontsource, w `src/karty/czcionki`. Treść licencji: `docs/licencje/karty-czcionki-ofl.txt`.
 - Czcionki ekranu partii: Press Start 2P (CodeMan38) i Jersey 10 (Sarah Cadigan-Fried), SIL OFL 1.1, z paczek Fontsource. Litery ą i ę w Press Start 2P były nieczytelne, więc są w osobnym pliku `ogonki-8.woff2` (`scripts/karty-ogonki.py`).
-- Kolory pikselowych obrazków: paleta Endesga 32, https://lospec.com/palette-list/endesga-32.
+- Czcionka nowoczesnego wyglądu: Nunito, SIL OFL 1.1, z paczki Fontsource.

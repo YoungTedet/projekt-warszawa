@@ -1,10 +1,4 @@
-// Pikselowe części ekranu partii (partia.js): mała karta, jej tył, ikonki pór i tło z panoramą Warszawy. Jeden piksel rysunku to --p pikseli ekranu.
-import { KARTY } from './dane.js';
-import { IDY, KROTKO } from './rysuj.js';
-export const ARKUSZ = `${import.meta.env?.BASE_URL ?? '/'}img/karty/piksele.png`; // scripts/karty-piksele.py
-const KOL = 8;
-// Wielkość piksela rysunku na ekranie: cała liczba pikseli, więc krawędzie są ostre. Na Retinie i w małym oknie także połówki.
-export function ustawPiksel(el) { const x = Math.min(innerHeight / 450, innerWidth / 620), s = (globalThis.devicePixelRatio || 1) >= 2 || x < 2 ? 2 : 1, p = Math.max(1, Math.floor(x * s + 0.2) / s); el.style.setProperty('--p', `${p}px`); el.style.setProperty('--arkusz', `url("${ARKUSZ}")`); return p; }
+// Pikselowe części ekranu partii (partia.js): ikonki pór i tło z panoramą Warszawy. Jeden piksel rysunku to --p pikseli ekranu.
 // Rysunek z liter: jedna litera to jeden piksel, spacja jest przezroczysta.
 export const rysunek = (wiersze, barwy) => { const w = Math.max(...wiersze.map((l) => l.length)), d = {}; wiersze.forEach((l, y) => [...l].forEach((z, x) => { if (barwy[z]) d[z] = `${d[z] ?? ''}M${x} ${y}h1v1h-1z`; })); return `<svg class="px-rys" viewBox="0 0 ${w} ${wiersze.length}" style="--w:${w};--h:${wiersze.length}" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(d).map(([z, s]) => `<path fill="${barwy[z]}" d="${s}"/>`).join('')}</svg>`; };
 export const PORA = [
@@ -12,9 +6,6 @@ export const PORA = [
   rysunek(['         ', '    o    ', ' o     o ', '   ooo   ', '  ozzzo  ', ' ozzzzzo ', 'ooooooooo', '  ccccc  ', '   ccc   '], { o: '#c8402c', z: '#feae34', c: '#e07a4a' }),
   rysunek(['   ooo   ', '  ozzo   ', ' ozzo    ', ' ozzo   o', ' ozzzo oo', ' ozzzzzzo', '  ozzzzo ', '   oooo  ', '         '], { o: '#4a4fa8', z: '#f4f0c0' }),
 ];
-export const mala = (id, { sila = KARTY[id].s } = {}) => { const k = KARTY[id], i = IDY.indexOf(id), n = KROTKO[id] || k.n; return `<div class="px-karta w-k${k.t} px-r${k.r}"><i class="px-obraz" style="--x:${i % KOL};--y:${Math.floor(i / KOL)}"></i><b class="px-nazwa">${n}</b><em class="px-sila${sila > k.s ? ' px-plus' : sila < k.s ? ' px-minus' : ''}">${sila}</em></div>`; };
-const WZOR = (() => { const l = []; for (let y = 0; y < 50; y++) { let s = ''; for (let x = 0; x < 36; x++) { const a = x - 17.5, b = y - 24.5, r = Math.hypot(a, b), wieza = Math.abs(a) < (y < 17 ? 1 : y < 21 ? 2 : y < 26 ? 4 : y < 33 ? 7 : 0) && y > 13 && y < 33; s += r < 13.2 ? (r > 11.8 ? 'n' : wieza ? 'n' : 'z') : (x + y) % 6 < 3 ? 'a' : 'b'; } l.push(s); } return l; })();
-export const TYL = `<div class="px-karta px-tyl">${rysunek(WZOR, { a: '#c8283a', b: '#a81c34', n: '#262b44', z: '#fee761' })}</div>`;
 
 // ---------- tło ----------
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], PALETY = [
