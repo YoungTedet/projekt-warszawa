@@ -1,5 +1,5 @@
 // Rejestr landmarków. Ręczny model = jeden plik + jeden wpis w MODELS; zastępuje wskazane grupy z OSM.
-import { autoGrat } from './autograt.js';
+import { autoGrat, zwolnijLokal } from './autograt.js';
 import { Places } from '../audio-places.js';
 import { rozlej } from '../data/kaluze.js';
 import palacKultury, { clearPalac } from './palac-kultury.js';
@@ -112,6 +112,7 @@ export function applyLandmarks(city) {
   edgeLawns(city); // na końcu, bo landmarki usuwają trawniki i alejki
   plantCity(city); // rośliny omijają meble, więc dopiero po settle()
   const places = new Places(city); city.kaluze = rozlej(city, ground, (x, z) => places.at(x, z)); // na samym końcu: woda omija wszystko, co stoi
+  if (byGroup.has(palacKultury.osm[0])) zwolnijLokal(city);
   return city;
 }
 
