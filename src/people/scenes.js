@@ -9,6 +9,7 @@ import { STADA, PARK, LODY, GRAJEK, Z_PSEM } from './zamek-sceny.js';
 import { pitY, PEOPLE as PATELNIA, toWorld as lower } from '../landmarks/patelnia.js';
 import { benchSeat, CHAIR } from './siedziska.js';
 import { planTypow, planZiomka, ubierzMiejsca, ustawKawiarnie } from './typy.js';
+import { karciarzeMiejsca, karciarzeBryly } from './karciarze-scena.js';
 import { patelniaMiejsca, patelniaBryly, WIEC, Y as WIEC_Y, OBROT as WIEC_OBROT } from './patelnia-scena.js';
 import { lessiPeople } from '../landmarks/lessi.js';
 import { toWorld, FRAME, BENCHES, SLAB, PITS, CANOPY, DOMES, PAVILION, hasZagroda } from '../skate/zagroda.js';
@@ -140,6 +141,7 @@ export function* planSteps(city, collision, stops = []) {
   (zamek ? Z_PSEM : DOG_STOPS).forEach(([x, z, ang], k) => { const p = place(x, z, 0, 0.9, 0.9, true); if (!p) return; add(p[0], p[1], ang, 'leashStand', rnd(k, 93), { without: ['tote'] }); spots.at(-1).dog = { n: 1 }; taken.push([p[0], p[1], 1.6]); });
 
   if (collision.floor(...lower(0, 25), 0) < 0) PATELNIA.forEach(([u, v, a, clip], k) => { const [x, z] = lower(u, v); add(x, z, a, clip, rnd(k, 61), {}, pitY(x, z) + (/^sit/.test(clip) ? 0.035 : 0)); }); // dno patelni
+  if (!zamek && city.bounds) { city.karciarze ??= {}; for (const s of karciarzeBryly()) collision.add(s); for (const { x, z, y, ang, clip, seed, opt, ...who } of karciarzeMiejsca()) { add(x, z, ang, clip, seed, opt, y); Object.assign(spots.at(-1), who); } } // karciarze na placu Centralnym
   const lowSolids = []; if (collision.floor(...lower(0, 25), 0) < 0) { // zgromadzenie, grajek i handel
     for (const s of patelniaBryly()) { collision.add(s); lowSolids.push(s); } for (const { x, z, y, ang, clip, seed, opt, ...who } of patelniaMiejsca()) { add(x, z, ang, clip, seed, opt, y); Object.assign(spots.at(-1), who); }
   }

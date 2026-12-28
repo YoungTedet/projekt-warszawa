@@ -93,6 +93,7 @@ const GLASS = mergeGeometries([new THREE.BoxGeometry(3.94, 1.70, 0.012).translat
 // Modele z meble.dat i ulica.dat (gotowe.js): ławki, wiata i latarnia parkowa; z daleka i do czasu pobrania stoją nasze.
 const named = (g, name) => Object.assign(g, { name });
 const TIMBER = [0.14, 0.06, 0.028, 0.25], BENCH = readyModel('bench', goly(bench(1, false)), TIMBER), BENCH_BACK = readyModel('backed', goly(bench(1, true)), TIMBER);
+export { BENCH as LAWKA_MIASTA };
 const TABLE = readyModel('cafe', named(goly(cafeTable(0)), 'ogródek listwy'), [0.26, 0.12, 0.045, 0.25]); // drewniane komplety to pobrany model z teksturą, wiklinowe i metalowe są nasze
 const STOP = readyWall('shelter', shelter(), paint(box(3.6, 0.03, 0.09, 0, 2.40, 0.72), 3, 2.9, 2.6), 'lakier'); // świetlówka zostaje nasza
 const glassMaterial = szyba({ color: '#9fc0c4', opacity: 0.22, name: 'szyba wiaty' }); glassMaterial.side = THREE.FrontSide; // szyba jest cienką bryłą, więc z każdej strony widać jedną warstwę

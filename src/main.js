@@ -53,6 +53,7 @@ import { clearDir, stand } from './skate/stand.js';
 import { Rzeczy, CHWYT } from './player/rzeczy.js';
 import { RzeczyWidok } from './world/rzeczy.js';
 import { nameOf, B } from './player/gamepad.js';
+import { Wyzwanie } from './karty/wyzwanie.js';
 import { START as START_MISJI, punkt as punktMisji } from './misje/miejsce.js';
 import { loadSzyldy } from './world/szyldy.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
@@ -112,11 +113,16 @@ function wspinaj() {
   if (mover.flying || wspin.trwa || rzeczy.trzyma) return false; const zDeski = skate.active; if (zDeski) { if (!stoiNaDesce()) return false; toggleBoard(); if (skate.active) return false; }
   if (!wspin.start(mover, controls.yaw)) return false; if (skate.parked && wPulapce(city.pulapki, mover.x, mover.z, mover.y)) skate.forget(); /* deska nie zostaje na dnie: następne wejście bierze ją z ręki */ body.reset(); return true;
 }
+// Karciarze na placu Centralnym (src/karty/wyzwanie.js): ten sam przycisk E albo B; z wolno jadącej deski najpierw się schodzi. Partię prowadzi controls.partia, a runda zmienia porę dnia.
+let poraPrzed = null; const wyzwanie = (controls.wyzwanie = new Wyzwanie(hud.root, { widok: () => traffic?.idlers.karciarze, partia: () => controls.partia, niebo: poraRundy, naKoniec: () => { body.reset(); stride.reset(); } }));
+function poraRundy(r) { if (r === null) { if (poraPrzed === null) return; r = poraPrzed; poraPrzed = null; } else poraPrzed ??= sky.index; if (r !== sky.index) { sky.set(r); hud.setTime(sky.current.label); } }
+const przyStole = () => { const s = skate.active ? skate.skater : mover; return mover.flying || wspin.trwa || misje?.scena || rzeczy.trzyma || telefon?.otwarty || telefon?.mapa?.on || (skate.active && !(s.state === 'roll' && Math.abs(s.v) < 1.5)) ? -1 : wyzwanie.blisko(s.x, s.z, s.y); };
+function wyzwij(pad = false) { const n = przyStole(); if (n < 0) return false; if (skate.active) { toggleBoard(); if (skate.active) return false; } mover.vx = mover.vz = 0; return wyzwanie.otworz(n, pad ? { kind: controls.pad.kind } : 'klawisze'); }
 function rzeczyKrok(dt) {
   const naDesce = skate.active, me = naDesce ? skate.skater : mover; if (naDesce) { const s = me, [fx, fz] = s.fwd(), n = s.state === 'off' ? 0 : rzeczy.przejazd(s.x, s.z, s.y, fx * s.v, fz * s.v, 0.32, dt); if (n && s.state === 'roll') { s.v *= 0.84 ** n; s.wob = Math.max(s.wob, 0.5); } } else if (!mover.flying) { const n = rzeczy.przejazd(mover.x, mover.z, mover.y, mover.vx, mover.vz, 0.36, dt); if (n && mover.speed > 2.4) { mover.vx *= 0.8; mover.vz *= 0.8; } }
   if (rzeczy.trzyma) { if (naDesce || mover.flying) rzeczy.odstaw(); else { rzeczy.nies(dt, { x: mover.x, z: mover.z, y: mover.y, yaw: controls.yaw }); const r = rzeczy.trzyma; if (r?.typ === 'ławka' && r.sunie > 0.25 && (zlap.sz -= dt * (0.5 + r.sunie)) < 0) { zlap.sz = 0.34; halas('szura', r, { v: Math.min(2, r.sunie) }); } } }
   rzeczy.step(dt, me); ruszone?.update(dt);
-  if ((zlap.t -= dt) < 0) { zlap.t = 0.12; const pad = controls.pad.raw && skate.input.device === 'pad', k = pad ? nameOf(controls.pad.kind, B.B) : 'E', o = pad ? nameOf(controls.pad.kind, B.RB) : 'Q', q = naDesce || mover.flying || telefon?.mapa?.on ? null : rzeczy.trzyma ? { r: rzeczy.trzyma } : rzeczy.siega(mover.x, mover.z, mover.y, controls.yaw), nazwa = q && (q.r.typ === 'ławka' ? 'ławkę' : 'płytę'); const m = q || mover.flying || wspin.trwa || telefon?.mapa?.on ? null : naDesce ? (stoiNaDesce() && wspin.mozna(skate.skater, controls.yaw)) : wspin.mozna(mover, controls.yaw, wspin.nacisk > 0.25); if (misje?.podpowiedz) hud.chwyt(`${k}: zagadaj`, 'Tentacion X'); else if (m) hud.chwyt(`${k}: ${m.pulapka ? 'wyjdź górą' : 'przejdź górą'}`, ''); else hud.chwyt(!q || q.zajeta ? null : rzeczy.trzyma ? `${k}: odstaw ${nazwa}` : `${k}: złap ${nazwa}`, rzeczy.trzyma ? `${o}: obróć` : ''); }
+  if ((zlap.t -= dt) < 0) { zlap.t = 0.12; const pad = controls.pad.raw && skate.input.device === 'pad', k = pad ? nameOf(controls.pad.kind, B.B) : 'E', o = pad ? nameOf(controls.pad.kind, B.RB) : 'Q', q = naDesce || mover.flying || telefon?.mapa?.on ? null : rzeczy.trzyma ? { r: rzeczy.trzyma } : rzeczy.siega(mover.x, mover.z, mover.y, controls.yaw), nazwa = q && (q.r.typ === 'ławka' ? 'ławkę' : 'płytę'); const m = q || mover.flying || wspin.trwa || telefon?.mapa?.on ? null : naDesce ? (stoiNaDesce() && wspin.mozna(skate.skater, controls.yaw)) : wspin.mozna(mover, controls.yaw, wspin.nacisk > 0.25); if (wyzwanie.zajete) hud.chwyt(null); else if (misje?.podpowiedz) hud.chwyt(`${k}: zagadaj`, 'Tentacion X'); else if (przyStole() >= 0) hud.chwyt(`${k}: rzuć wyzwanie`, 'Warszawomony'); else if (m) hud.chwyt(`${k}: ${m.pulapka ? 'wyjdź górą' : 'przejdź górą'}`, ''); else hud.chwyt(!q || q.zajeta ? null : rzeczy.trzyma ? `${k}: odstaw ${nazwa}` : `${k}: złap ${nazwa}`, rzeczy.trzyma ? `${o}: obróć` : ''); }
 }
 skate.onKamera = (gleba) => { glide = { t: 0, time: gleba ? 0.3 : 0.45, p: camera.position.clone(), q: camera.quaternion.clone() }; }; // za deską ↔ z oczu
 skate.skater.water = (x, z) => woda.map.at(x, z);
@@ -127,6 +133,7 @@ graphics.on(view); graphics.on(() => skate.menu.redraw()); view();
 
 function onAction(type, v) {
   if (type === 'lock') { if (v) hud.help(false); return; }
+  if (wyzwanie.zajete && v !== 'KeyM') return; if (v === 'KeyE' && wyzwij(controls.pad.raw && skate.input.device === 'pad')) return;
   if (v === 'KeyE' && (misje?.zagadaj() || (stoiNaDesce() && wspinaj()))) return;
   if (skate.key(v)) hud.help(false);
   else if (v === 'KeyB') toggleBoard();
@@ -218,8 +225,10 @@ function frame(now) {
   if (R) R.klatka(dt);
   else if (M) { // mapa: gracz stoi, a kamera krąży nad miastem
     M.kamera(camera); if (skate.active) skate.rider.zOczu(false); else body.update(mover, stride, dt, { show: !mover.flying, outside: !M.wMgle });
+  } else if (wyzwanie.siedzi) { // przy stole karciarzy: gracz siedzi, dół ekranu zajmuje partia
+    wyzwanie.kamera(camera, now); body.update(mover, stride, dt, { show: false }); glide = null;
   } else if (skate.active) {
-    skate.update(dt, camera); if (skate.wyjdz && !misje?.zagadaj() && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
+    skate.update(dt, camera); if (skate.wyjdz && !misje?.zagadaj() && !wyzwij(true) && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
