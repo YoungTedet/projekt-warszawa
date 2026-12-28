@@ -1,0 +1,1100 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "HVAC_UnitA_HVAC_PanelsB_0",
+  "rodzic": "HVAC_UnitA",
+  "siatka": 0,
+  "material": "HVAC_PanelsB",
+  "trojkaty": 592,
+  "min": [
+   10.0,
+   -0.0,
+   -4.643
+  ],
+  "max": [
+   13.501,
+   1.6,
+   -3.0
+  ]
+ },
+ {
+  "wezel": 5,
+  "nazwa": "HVAC_UnitA_HVAC_PanelsA_0",
+  "rodzic": "HVAC_UnitA",
+  "siatka": 1,
+  "material": "HVAC_PanelsA",
+  "trojkaty": 788,
+  "min": [
+   10.011,
+   0.2,
+   -4.4
+  ],
+  "max": [
+   13.481,
+   1.6,
+   -2.625
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "HVAC_UnitA_HVAC_PanelsE_0",
+  "rodzic": "HVAC_UnitA",
+  "siatka": 2,
+  "material": "HVAC_PanelsE",
+  "trojkaty": 56,
+  "min": [
+   9.997,
+   1.589,
+   -4.5
+  ],
+  "max": [
+   13.497,
+   1.7,
+   -3.1
+  ]
+ },
+ {
+  "wezel": 7,
+  "nazwa": "HVAC_UnitA_HVAC_PanelsC_0",
+  "rodzic": "HVAC_UnitA",
+  "siatka": 3,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 4771,
+  "min": [
+   10.0,
+   0.2,
+   -4.645
+  ],
+  "max": [
+   13.5,
+   1.763,
+   -3.0
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "HVAC_UnitA_HVAC_PanelsD_0",
+  "rodzic": "HVAC_UnitA",
+  "siatka": 4,
+  "material": "HVAC_PanelsD",
+  "trojkaty": 148,
+  "min": [
+   9.997,
+   1.589,
+   -4.601
+  ],
+  "max": [
+   13.497,
+   1.7,
+   -3.0
+  ]
+ },
+ {
+  "wezel": 9,
+  "nazwa": "HVAC_UnitA_HVAC_AtlasTexture_opacity_0",
+  "rodzic": "HVAC_UnitA",
+  "siatka": 5,
+  "material": "HVAC_AtlasTexture_opacity",
+  "trojkaty": 2,
+  "min": [
+   10.144,
+   1.764,
+   -4.295
+  ],
+  "max": [
+   11.144,
+   1.764,
+   -3.295
+  ]
+ },
+ {
+  "wezel": 10,
+  "nazwa": "HVAC_UnitA_HVAC_AtlasTexture_0",
+  "rodzic": "HVAC_UnitA",
+  "siatka": 6,
+  "material": "HVAC_AtlasTexture",
+  "trojkaty": 18,
+  "min": [
+   10.139,
+   1.612,
+   -4.363
+  ],
+  "max": [
+   11.148,
+   1.612,
+   -3.355
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "HVAC_UnitB_HVAC_PanelsB_0",
+  "rodzic": "HVAC_UnitB",
+  "siatka": 7,
+  "material": "HVAC_PanelsB",
+  "trojkaty": 76,
+  "min": [
+   10.0,
+   0.4,
+   -9.399
+  ],
+  "max": [
+   13.511,
+   0.6,
+   -8.199
+  ]
+ },
+ {
+  "wezel": 13,
+  "nazwa": "HVAC_UnitB_HVAC_PanelsD_0",
+  "rodzic": "HVAC_UnitB",
+  "siatka": 8,
+  "material": "HVAC_PanelsD",
+  "trojkaty": 604,
+  "min": [
+   10.0,
+   -0.0,
+   -9.6
+  ],
+  "max": [
+   13.511,
+   2.11,
+   -8.0
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "HVAC_UnitB_HVAC_PanelsE_0",
+  "rodzic": "HVAC_UnitB",
+  "siatka": 9,
+  "material": "HVAC_PanelsE",
+  "trojkaty": 184,
+  "min": [
+   10.007,
+   0.6,
+   -9.589
+  ],
+  "max": [
+   13.507,
+   2.11,
+   -8.01
+  ]
+ },
+ {
+  "wezel": 15,
+  "nazwa": "HVAC_UnitB_HVAC_AtlasTexture_0",
+  "rodzic": "HVAC_UnitB",
+  "siatka": 10,
+  "material": "HVAC_AtlasTexture",
+  "trojkaty": 16,
+  "min": [
+   10.14,
+   0.64,
+   -9.569
+  ],
+  "max": [
+   13.371,
+   2.457,
+   -8.03
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "HVAC_UnitB_HVAC_Chimney_0",
+  "rodzic": "HVAC_UnitB",
+  "siatka": 11,
+  "material": "HVAC_Chimney",
+  "trojkaty": 1896,
+  "min": [
+   10.997,
+   2.035,
+   -9.5
+  ],
+  "max": [
+   12.497,
+   3.127,
+   -8.1
+  ]
+ },
+ {
+  "wezel": 17,
+  "nazwa": "HVAC_UnitB_HVAC_AtlasTexture_opacity_0",
+  "rodzic": "HVAC_UnitB",
+  "siatka": 12,
+  "material": "HVAC_AtlasTexture_opacity",
+  "trojkaty": 16,
+  "min": [
+   11.097,
+   3.047,
+   -9.393
+  ],
+  "max": [
+   12.397,
+   3.047,
+   -8.202
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "HVAC_UnitB_HVAC_PanelsC_0",
+  "rodzic": "HVAC_UnitB",
+  "siatka": 13,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 1716,
+  "min": [
+   10.0,
+   0.4,
+   -9.599
+  ],
+  "max": [
+   13.511,
+   2.617,
+   -8.0
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "HVAC_UnitC_HVAC_AirductA_0",
+  "rodzic": "HVAC_UnitC",
+  "siatka": 14,
+  "material": "HVAC_AirductA",
+  "trojkaty": 362,
+  "min": [
+   11.181,
+   -0.001,
+   -0.701
+  ],
+  "max": [
+   16.073,
+   1.399,
+   3.099
+  ]
+ },
+ {
+  "wezel": 21,
+  "nazwa": "HVAC_UnitC_HVAC_AirductB_0",
+  "rodzic": "HVAC_UnitC",
+  "siatka": 15,
+  "material": "HVAC_AirductB",
+  "trojkaty": 676,
+  "min": [
+   11.556,
+   -0.001,
+   -0.601
+  ],
+  "max": [
+   15.973,
+   1.399,
+   2.672
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "HVAC_UnitC_HVAC_AtlasTexture_0",
+  "rodzic": "HVAC_UnitC",
+  "siatka": 16,
+  "material": "HVAC_AtlasTexture",
+  "trojkaty": 10,
+  "min": [
+   10.019,
+   0.249,
+   0.816
+  ],
+  "max": [
+   13.236,
+   1.4,
+   3.099
+  ]
+ },
+ {
+  "wezel": 23,
+  "nazwa": "HVAC_UnitC_HVAC_PanelsC_0",
+  "rodzic": "HVAC_UnitC",
+  "siatka": 17,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 148,
+  "min": [
+   10.0,
+   -0.0,
+   0.8
+  ],
+  "max": [
+   11.2,
+   1.452,
+   2.0
+  ]
+ },
+ {
+  "wezel": 25,
+  "nazwa": "HVAC_PanelsE .001_HVAC_PanelsE_0",
+  "rodzic": "HVAC_PanelsE .001",
+  "siatka": 18,
+  "material": "HVAC_PanelsE",
+  "trojkaty": 20,
+  "min": [
+   -3.3,
+   2.46,
+   2.53
+  ],
+  "max": [
+   0.0,
+   2.5,
+   2.6
+  ]
+ },
+ {
+  "wezel": 27,
+  "nazwa": "HVAC_AirDuctA.001_HVAC_AirductA_0",
+  "rodzic": "HVAC_AirDuctA.001",
+  "siatka": 19,
+  "material": "HVAC_AirductA",
+  "trojkaty": 56,
+  "min": [
+   -3.3,
+   1.6,
+   4.2
+  ],
+  "max": [
+   -2.3,
+   2.0,
+   5.2
+  ]
+ },
+ {
+  "wezel": 29,
+  "nazwa": "MetalRidgeSheet _HVAC_AtlasTexture_0",
+  "rodzic": "MetalRidgeSheet ",
+  "siatka": 20,
+  "material": "HVAC_AtlasTexture",
+  "trojkaty": 2,
+  "min": [
+   -2.6,
+   1.1,
+   -3.02
+  ],
+  "max": [
+   -2.6,
+   2.42,
+   0.2
+  ]
+ },
+ {
+  "wezel": 31,
+  "nazwa": "FanGrillA _HVAC_AtlasTexture_opacity_0",
+  "rodzic": "FanGrillA ",
+  "siatka": 21,
+  "material": "HVAC_AtlasTexture_opacity",
+  "trojkaty": 2,
+  "min": [
+   -3.5,
+   0.8,
+   -2.2
+  ],
+  "max": [
+   -2.5,
+   0.8,
+   -1.2
+  ]
+ },
+ {
+  "wezel": 33,
+  "nazwa": "HVAC_Background _HVAC_AtlasTexture_0",
+  "rodzic": "HVAC_Background ",
+  "siatka": 22,
+  "material": "HVAC_AtlasTexture",
+  "trojkaty": 2,
+  "min": [
+   -3.5,
+   0.8,
+   0.0
+  ],
+  "max": [
+   -2.5,
+   0.8,
+   1.0
+  ]
+ },
+ {
+  "wezel": 35,
+  "nazwa": "FanGrillB _HVAC_AtlasTexture_opacity_0",
+  "rodzic": "FanGrillB ",
+  "siatka": 23,
+  "material": "HVAC_AtlasTexture_opacity",
+  "trojkaty": 2,
+  "min": [
+   -3.5,
+   0.8,
+   -1.1
+  ],
+  "max": [
+   -2.5,
+   0.8,
+   -0.1
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "MetalSheet _HVAC_AtlasTexture_0",
+  "rodzic": "MetalSheet ",
+  "siatka": 24,
+  "material": "HVAC_AtlasTexture",
+  "trojkaty": 2,
+  "min": [
+   -2.61,
+   1.1,
+   -4.843
+  ],
+  "max": [
+   -2.61,
+   2.5,
+   -3.643
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "HVAC_PanelsE .002_HVAC_PanelsE_0",
+  "rodzic": "HVAC_PanelsE .002",
+  "siatka": 25,
+  "material": "HVAC_PanelsE",
+  "trojkaty": 12,
+  "min": [
+   -3.3,
+   1.14,
+   2.13
+  ],
+  "max": [
+   -3.26,
+   2.46,
+   2.2
+  ]
+ },
+ {
+  "wezel": 41,
+  "nazwa": "HVAC_PanelsE .003_HVAC_PanelsE_0",
+  "rodzic": "HVAC_PanelsE .003",
+  "siatka": 26,
+  "material": "HVAC_PanelsE",
+  "trojkaty": 20,
+  "min": [
+   -3.3,
+   1.1,
+   2.53
+  ],
+  "max": [
+   0.0,
+   1.14,
+   2.6
+  ]
+ },
+ {
+  "wezel": 43,
+  "nazwa": "HVAC_PanelsE .004_HVAC_PanelsE_0",
+  "rodzic": "HVAC_PanelsE .004",
+  "siatka": 27,
+  "material": "HVAC_PanelsE",
+  "trojkaty": 12,
+  "min": [
+   -3.3,
+   1.14,
+   2.33
+  ],
+  "max": [
+   -3.26,
+   2.46,
+   2.4
+  ]
+ },
+ {
+  "wezel": 45,
+  "nazwa": "HVAC_PanelsE _HVAC_PanelsE_0",
+  "rodzic": "HVAC_PanelsE ",
+  "siatka": 28,
+  "material": "HVAC_PanelsE",
+  "trojkaty": 28,
+  "min": [
+   -3.313,
+   1.989,
+   2.7
+  ],
+  "max": [
+   -3.213,
+   2.1,
+   4.1
+  ]
+ },
+ {
+  "wezel": 47,
+  "nazwa": "HVAC_AirDuctA.002_HVAC_AirductA_0",
+  "rodzic": "HVAC_AirDuctA.002",
+  "siatka": 29,
+  "material": "HVAC_AirductA",
+  "trojkaty": 56,
+  "min": [
+   -3.3,
+   1.6,
+   5.4
+  ],
+  "max": [
+   -2.3,
+   2.4,
+   6.2
+  ]
+ },
+ {
+  "wezel": 48,
+  "nazwa": "HVAC_AirDuctA.002_HVAC_AirductB_0",
+  "rodzic": "HVAC_AirDuctA.002",
+  "siatka": 30,
+  "material": "HVAC_AirductB",
+  "trojkaty": 108,
+  "min": [
+   -2.892,
+   0.98,
+   5.368
+  ],
+  "max": [
+   -2.692,
+   2.08,
+   6.227
+  ]
+ },
+ {
+  "wezel": 50,
+  "nazwa": "HVAC_AirDuctA_HVAC_AirductA_0",
+  "rodzic": "HVAC_AirDuctA",
+  "siatka": 31,
+  "material": "HVAC_AirductA",
+  "trojkaty": 138,
+  "min": [
+   -3.3,
+   1.6,
+   6.5
+  ],
+  "max": [
+   -1.898,
+   2.4,
+   7.9
+  ]
+ },
+ {
+  "wezel": 51,
+  "nazwa": "HVAC_AirDuctA_HVAC_AirductB_0",
+  "rodzic": "HVAC_AirDuctA",
+  "siatka": 32,
+  "material": "HVAC_AirductB",
+  "trojkaty": 108,
+  "min": [
+   -2.94,
+   0.98,
+   6.872
+  ],
+  "max": [
+   -2.183,
+   2.08,
+   7.613
+  ]
+ },
+ {
+  "wezel": 53,
+  "nazwa": "HVAC_AirDuctB.001_HVAC_AirductB_0",
+  "rodzic": "HVAC_AirDuctB.001",
+  "siatka": 33,
+  "material": "HVAC_AirductB",
+  "trojkaty": 128,
+  "min": [
+   -3.3,
+   1.4,
+   9.6
+  ],
+  "max": [
+   -2.3,
+   2.4,
+   10.4
+  ]
+ },
+ {
+  "wezel": 55,
+  "nazwa": "HVAC_AirDuctB_HVAC_AirductB_0",
+  "rodzic": "HVAC_AirDuctB",
+  "siatka": 34,
+  "material": "HVAC_AirductB",
+  "trojkaty": 116,
+  "min": [
+   -3.3,
+   1.6,
+   8.2
+  ],
+  "max": [
+   -1.9,
+   2.4,
+   9.3
+  ]
+ },
+ {
+  "wezel": 57,
+  "nazwa": "HVAC_Chimney_HVAC_Chimney_0",
+  "rodzic": "HVAC_Chimney",
+  "siatka": 35,
+  "material": "HVAC_Chimney",
+  "trojkaty": 1896,
+  "min": [
+   -3.0,
+   0.938,
+   11.6
+  ],
+  "max": [
+   -1.5,
+   2.03,
+   13.0
+  ]
+ },
+ {
+  "wezel": 59,
+  "nazwa": "HVAC_PanelsA.001_HVAC_PanelsA_0",
+  "rodzic": "HVAC_PanelsA.001",
+  "siatka": 36,
+  "material": "HVAC_PanelsA",
+  "trojkaty": 116,
+  "min": [
+   -3.3,
+   1.4,
+   13.0
+  ],
+  "max": [
+   -3.227,
+   2.8,
+   14.2
+  ]
+ },
+ {
+  "wezel": 61,
+  "nazwa": "HVAC_PanelsA.002_HVAC_PanelsA_0",
+  "rodzic": "HVAC_PanelsA.002",
+  "siatka": 37,
+  "material": "HVAC_PanelsA",
+  "trojkaty": 94,
+  "min": [
+   -3.3,
+   1.4,
+   14.4
+  ],
+  "max": [
+   -3.227,
+   2.8,
+   15.4
+  ]
+ },
+ {
+  "wezel": 63,
+  "nazwa": "HVAC_PanelsA.003_HVAC_PanelsA_0",
+  "rodzic": "HVAC_PanelsA.003",
+  "siatka": 38,
+  "material": "HVAC_PanelsA",
+  "trojkaty": 38,
+  "min": [
+   -3.34,
+   1.4,
+   16.8
+  ],
+  "max": [
+   -3.251,
+   2.8,
+   17.6
+  ]
+ },
+ {
+  "wezel": 65,
+  "nazwa": "HVAC_PanelsA_HVAC_PanelsA_0",
+  "rodzic": "HVAC_PanelsA",
+  "siatka": 39,
+  "material": "HVAC_PanelsA",
+  "trojkaty": 424,
+  "min": [
+   -3.683,
+   1.4,
+   15.5
+  ],
+  "max": [
+   -3.235,
+   2.8,
+   16.601
+  ]
+ },
+ {
+  "wezel": 67,
+  "nazwa": "HVAC_PanelsB LP_HVAC_PanelsB_0",
+  "rodzic": "HVAC_PanelsB LP",
+  "siatka": 40,
+  "material": "HVAC_PanelsB",
+  "trojkaty": 234,
+  "min": [
+   -3.401,
+   1.4,
+   23.9
+  ],
+  "max": [
+   -3.335,
+   2.8,
+   25.0
+  ]
+ },
+ {
+  "wezel": 69,
+  "nazwa": "HVAC_PanelsB LP.005_HVAC_PanelsB_0",
+  "rodzic": "HVAC_PanelsB LP.005",
+  "siatka": 41,
+  "material": "HVAC_PanelsB",
+  "trojkaty": 38,
+  "min": [
+   -3.4,
+   1.7,
+   20.2
+  ],
+  "max": [
+   -3.3,
+   1.9,
+   21.4
+  ]
+ },
+ {
+  "wezel": 71,
+  "nazwa": "HVAC_PanelsB LP.006_HVAC_PanelsB_0",
+  "rodzic": "HVAC_PanelsB LP.006",
+  "siatka": 42,
+  "material": "HVAC_PanelsB",
+  "trojkaty": 82,
+  "min": [
+   -3.4,
+   1.4,
+   17.9
+  ],
+  "max": [
+   -3.2,
+   1.6,
+   21.4
+  ]
+ },
+ {
+  "wezel": 73,
+  "nazwa": "HVAC_PanelsB LP.007_HVAC_PanelsB_0",
+  "rodzic": "HVAC_PanelsB LP.007",
+  "siatka": 43,
+  "material": "HVAC_PanelsB",
+  "trojkaty": 48,
+  "min": [
+   -3.45,
+   1.4,
+   21.7
+  ],
+  "max": [
+   -3.35,
+   2.8,
+   22.5
+  ]
+ },
+ {
+  "wezel": 75,
+  "nazwa": "HVAC_PanelsC LP_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP",
+  "siatka": 44,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 28,
+  "min": [
+   -3.4,
+   1.4,
+   25.2
+  ],
+  "max": [
+   -3.2,
+   2.8,
+   25.4
+  ]
+ },
+ {
+  "wezel": 77,
+  "nazwa": "HVAC_PanelsC LP.001_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.001",
+  "siatka": 45,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 1550,
+  "min": [
+   -3.116,
+   2.3,
+   26.676
+  ],
+  "max": [
+   -2.486,
+   2.396,
+   27.288
+  ]
+ },
+ {
+  "wezel": 79,
+  "nazwa": "HVAC_PanelsC LP.002_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.002",
+  "siatka": 46,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 195,
+  "min": [
+   -3.451,
+   1.932,
+   21.759
+  ],
+  "max": [
+   -3.4,
+   2.094,
+   21.786
+  ]
+ },
+ {
+  "wezel": 81,
+  "nazwa": "HVAC_PanelsC LP.003_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.003",
+  "siatka": 47,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 284,
+  "min": [
+   -3.414,
+   1.958,
+   21.933
+  ],
+  "max": [
+   -3.4,
+   2.033,
+   21.961
+  ]
+ },
+ {
+  "wezel": 83,
+  "nazwa": "HVAC_PanelsC LP.004_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.004",
+  "siatka": 48,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 232,
+  "min": [
+   -3.448,
+   1.958,
+   22.334
+  ],
+  "max": [
+   -3.4,
+   2.02,
+   22.395
+  ]
+ },
+ {
+  "wezel": 85,
+  "nazwa": "HVAC_PanelsC LP.006_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.006",
+  "siatka": 49,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 12,
+  "min": [
+   -3.4,
+   1.4,
+   25.5
+  ],
+  "max": [
+   -3.3,
+   2.8,
+   25.6
+  ]
+ },
+ {
+  "wezel": 87,
+  "nazwa": "HVAC_PanelsC LP.007_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.007",
+  "siatka": 50,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 584,
+  "min": [
+   -3.4,
+   1.726,
+   26.3
+  ],
+  "max": [
+   -2.3,
+   1.875,
+   27.7
+  ]
+ },
+ {
+  "wezel": 89,
+  "nazwa": "HVAC_PanelsC LP.009_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.009",
+  "siatka": 51,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 18,
+  "min": [
+   -3.4,
+   2.133,
+   26.3
+  ],
+  "max": [
+   -2.2,
+   2.185,
+   27.7
+  ]
+ },
+ {
+  "wezel": 91,
+  "nazwa": "HVAC_PanelsC LP.010_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.010",
+  "siatka": 52,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 26,
+  "min": [
+   -3.4,
+   1.4,
+   25.8
+  ],
+  "max": [
+   -3.32,
+   2.8,
+   26.1
+  ]
+ },
+ {
+  "wezel": 93,
+  "nazwa": "HVAC_PanelsB LP.008_HVAC_PanelsB_0",
+  "rodzic": "HVAC_PanelsB LP.008",
+  "siatka": 53,
+  "material": "HVAC_PanelsB",
+  "trojkaty": 70,
+  "min": [
+   -3.42,
+   1.4,
+   22.8
+  ],
+  "max": [
+   -3.32,
+   2.8,
+   23.5
+  ]
+ },
+ {
+  "wezel": 95,
+  "nazwa": "HVAC_PanelsC LP.005_HVAC_PanelsC_0",
+  "rodzic": "HVAC_PanelsC LP.005",
+  "siatka": 54,
+  "material": "HVAC_PanelsC",
+  "trojkaty": 456,
+  "min": [
+   -3.4,
+   1.348,
+   26.3
+  ],
+  "max": [
+   -2.4,
+   1.556,
+   27.7
+  ]
+ },
+ {
+  "wezel": 96,
+  "nazwa": "HVAC_PanelsC LP.005_HVAC_AtlasTexture_opacity_0",
+  "rodzic": "HVAC_PanelsC LP.005",
+  "siatka": 55,
+  "material": "HVAC_AtlasTexture_opacity",
+  "trojkaty": 352,
+  "min": [
+   -3.299,
+   1.556,
+   26.601
+  ],
+  "max": [
+   -2.501,
+   1.619,
+   27.399
+  ]
+ },
+ {
+  "wezel": 98,
+  "nazwa": "HVAC_PanelsD LP_HVAC_PanelsD_0",
+  "rodzic": "HVAC_PanelsD LP",
+  "siatka": 56,
+  "material": "HVAC_PanelsD",
+  "trojkaty": 68,
+  "min": [
+   -3.3,
+   2.54,
+   26.3
+  ],
+  "max": [
+   -2.4,
+   2.594,
+   27.7
+  ]
+ },
+ {
+  "wezel": 100,
+  "nazwa": "HVAC_PanelsD LP.001_HVAC_PanelsD_0",
+  "rodzic": "HVAC_PanelsD LP.001",
+  "siatka": 57,
+  "material": "HVAC_PanelsD",
+  "trojkaty": 74,
+  "min": [
+   -3.411,
+   2.089,
+   17.887
+  ],
+  "max": [
+   -3.311,
+   2.2,
+   21.387
+  ]
+ },
+ {
+  "wezel": 102,
+  "nazwa": "HVAC_PanelsD LP.002_HVAC_PanelsD_0",
+  "rodzic": "HVAC_PanelsD LP.002",
+  "siatka": 58,
+  "material": "HVAC_PanelsD",
+  "trojkaty": 20,
+  "min": [
+   -3.4,
+   2.9,
+   25.2
+  ],
+  "max": [
+   -3.2,
+   3.5,
+   25.4
+  ]
+ },
+ {
+  "wezel": 104,
+  "nazwa": "HVAC_PanelsD LP.003_HVAC_PanelsD_0",
+  "rodzic": "HVAC_PanelsD LP.003",
+  "siatka": 59,
+  "material": "HVAC_PanelsD",
+  "trojkaty": 28,
+  "min": [
+   -3.4,
+   2.4,
+   17.9
+  ],
+  "max": [
+   -3.3,
+   2.6,
+   21.0
+  ]
+ },
+ {
+  "wezel": 106,
+  "nazwa": "HVAC_PanelsD LP.004_HVAC_PanelsD_0",
+  "rodzic": "HVAC_PanelsD LP.004",
+  "siatka": 60,
+  "material": "HVAC_PanelsD",
+  "trojkaty": 92,
+  "min": [
+   -3.4,
+   1.4,
+   27.9
+  ],
+  "max": [
+   -3.38,
+   2.799,
+   29.3
+  ]
+ }
+]

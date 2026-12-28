@@ -1,0 +1,434 @@
+[
+ {
+  "wezel": 6,
+  "nazwa": "Sweep__0",
+  "rodzic": "Sweep",
+  "siatka": 0,
+  "material": "Scene_-_Root",
+  "trojkaty": 648,
+  "min": [
+   -0.005,
+   0.29,
+   -0.084
+  ],
+  "max": [
+   0.37,
+   1.763,
+   0.033
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "Cylinder__0",
+  "rodzic": "Cylinder",
+  "siatka": 1,
+  "material": "Scene_-_Root",
+  "trojkaty": 264,
+  "min": [
+   0.357,
+   1.681,
+   -0.073
+  ],
+  "max": [
+   0.377,
+   1.701,
+   -0.039
+  ]
+ },
+ {
+  "wezel": 12,
+  "nazwa": "Sweep_1_1__0",
+  "rodzic": "Sweep_1_1",
+  "siatka": 2,
+  "material": "Scene_-_Root",
+  "trojkaty": 472,
+  "min": [
+   0.195,
+   1.413,
+   -0.236
+  ],
+  "max": [
+   0.392,
+   1.649,
+   0.236
+  ]
+ },
+ {
+  "wezel": 14,
+  "nazwa": "Sweep_1__0",
+  "rodzic": "Sweep_1",
+  "siatka": 3,
+  "material": "Scene_-_Root",
+  "trojkaty": 472,
+  "min": [
+   0.195,
+   1.824,
+   -0.236
+  ],
+  "max": [
+   0.392,
+   2.06,
+   0.236
+  ]
+ },
+ {
+  "wezel": 16,
+  "nazwa": "Sweep_2_1__0",
+  "rodzic": "Sweep_2_1",
+  "siatka": 4,
+  "material": "Scene_-_Root",
+  "trojkaty": 144,
+  "min": [
+   0.221,
+   1.44,
+   -0.225
+  ],
+  "max": [
+   0.368,
+   1.622,
+   0.225
+  ]
+ },
+ {
+  "wezel": 18,
+  "nazwa": "Sweep_2__0",
+  "rodzic": "Sweep_2",
+  "siatka": 5,
+  "material": "Scene_-_Root",
+  "trojkaty": 144,
+  "min": [
+   0.221,
+   1.852,
+   -0.225
+  ],
+  "max": [
+   0.368,
+   2.033,
+   0.225
+  ]
+ },
+ {
+  "wezel": 20,
+  "nazwa": "Cube_2__0",
+  "rodzic": "Cube_2",
+  "siatka": 6,
+  "material": "Scene_-_Root",
+  "trojkaty": 96,
+  "min": [
+   0.348,
+   1.721,
+   -0.017
+  ],
+  "max": [
+   0.389,
+   1.755,
+   0.017
+  ]
+ },
+ {
+  "wezel": 22,
+  "nazwa": "Sweep_2_2__0",
+  "rodzic": "Sweep_2_2",
+  "siatka": 7,
+  "material": "Scene_-_Root",
+  "trojkaty": 560,
+  "min": [
+   0.362,
+   1.67,
+   -0.214
+  ],
+  "max": [
+   0.372,
+   1.814,
+   0.214
+  ]
+ },
+ {
+  "wezel": 24,
+  "nazwa": "Cube__0",
+  "rodzic": "Cube",
+  "siatka": 8,
+  "material": "Scene_-_Root",
+  "trojkaty": 270,
+  "min": [
+   0.015,
+   1.72,
+   -0.018
+  ],
+  "max": [
+   1.315,
+   1.756,
+   0.018
+  ]
+ },
+ {
+  "wezel": 26,
+  "nazwa": "Cube_1__0",
+  "rodzic": "Cube_1",
+  "siatka": 9,
+  "material": "Scene_-_Root",
+  "trojkaty": 188,
+  "min": [
+   0.356,
+   1.655,
+   -0.042
+  ],
+  "max": [
+   0.38,
+   1.723,
+   0.042
+  ]
+ },
+ {
+  "wezel": 28,
+  "nazwa": "Cylinder_2__0",
+  "rodzic": "Cylinder_2",
+  "siatka": 10,
+  "material": "Scene_-_Root",
+  "trojkaty": 552,
+  "min": [
+   -0.025,
+   0.0,
+   -0.025
+  ],
+  "max": [
+   0.025,
+   2.0,
+   0.025
+  ]
+ },
+ {
+  "wezel": 32,
+  "nazwa": "Cylinder_1__0",
+  "rodzic": "Cylinder_1",
+  "siatka": 11,
+  "material": "Scene_-_Root",
+  "trojkaty": 288,
+  "min": [
+   1.164,
+   1.732,
+   -0.156
+  ],
+  "max": [
+   1.176,
+   1.744,
+   0.156
+  ]
+ },
+ {
+  "wezel": 34,
+  "nazwa": "Cube_1_2__0",
+  "rodzic": "Cube_1_2",
+  "siatka": 12,
+  "material": "Scene_-_Root",
+  "trojkaty": 96,
+  "min": [
+   1.151,
+   1.721,
+   -0.017
+  ],
+  "max": [
+   1.192,
+   1.755,
+   0.017
+  ]
+ },
+ {
+  "wezel": 37,
+  "nazwa": "Cylinder_1_instance__0",
+  "rodzic": "Cylinder_1_instance",
+  "siatka": 13,
+  "material": "Scene_-_Root",
+  "trojkaty": 288,
+  "min": [
+   1.034,
+   1.732,
+   -0.156
+  ],
+  "max": [
+   1.046,
+   1.744,
+   0.156
+  ]
+ },
+ {
+  "wezel": 39,
+  "nazwa": "Cube_1_instance__0",
+  "rodzic": "Cube_1_instance",
+  "siatka": 14,
+  "material": "Scene_-_Root",
+  "trojkaty": 96,
+  "min": [
+   1.021,
+   1.721,
+   -0.017
+  ],
+  "max": [
+   1.062,
+   1.755,
+   0.017
+  ]
+ },
+ {
+  "wezel": 42,
+  "nazwa": "Cylinder_1_instance_2__0",
+  "rodzic": "Cylinder_1_instance_2",
+  "siatka": 15,
+  "material": "Scene_-_Root",
+  "trojkaty": 288,
+  "min": [
+   0.904,
+   1.732,
+   -0.156
+  ],
+  "max": [
+   0.916,
+   1.744,
+   0.156
+  ]
+ },
+ {
+  "wezel": 44,
+  "nazwa": "Cube_1_instance_2__0",
+  "rodzic": "Cube_1_instance_2",
+  "siatka": 16,
+  "material": "Scene_-_Root",
+  "trojkaty": 96,
+  "min": [
+   0.891,
+   1.721,
+   -0.017
+  ],
+  "max": [
+   0.932,
+   1.755,
+   0.017
+  ]
+ },
+ {
+  "wezel": 47,
+  "nazwa": "Cylinder_1_instance_3__0",
+  "rodzic": "Cylinder_1_instance_3",
+  "siatka": 17,
+  "material": "Scene_-_Root",
+  "trojkaty": 288,
+  "min": [
+   0.774,
+   1.732,
+   -0.156
+  ],
+  "max": [
+   0.786,
+   1.744,
+   0.156
+  ]
+ },
+ {
+  "wezel": 49,
+  "nazwa": "Cube_1_instance_3__0",
+  "rodzic": "Cube_1_instance_3",
+  "siatka": 18,
+  "material": "Scene_-_Root",
+  "trojkaty": 96,
+  "min": [
+   0.761,
+   1.721,
+   -0.017
+  ],
+  "max": [
+   0.802,
+   1.755,
+   0.017
+  ]
+ },
+ {
+  "wezel": 52,
+  "nazwa": "Cylinder_1_instance_4__0",
+  "rodzic": "Cylinder_1_instance_4",
+  "siatka": 19,
+  "material": "Scene_-_Root",
+  "trojkaty": 288,
+  "min": [
+   0.644,
+   1.732,
+   -0.156
+  ],
+  "max": [
+   0.656,
+   1.744,
+   0.156
+  ]
+ },
+ {
+  "wezel": 54,
+  "nazwa": "Cube_1_instance_4__0",
+  "rodzic": "Cube_1_instance_4",
+  "siatka": 20,
+  "material": "Scene_-_Root",
+  "trojkaty": 96,
+  "min": [
+   0.631,
+   1.721,
+   -0.017
+  ],
+  "max": [
+   0.672,
+   1.755,
+   0.017
+  ]
+ },
+ {
+  "wezel": 57,
+  "nazwa": "Cylinder_1_instance_5__0",
+  "rodzic": "Cylinder_1_instance_5",
+  "siatka": 21,
+  "material": "Scene_-_Root",
+  "trojkaty": 288,
+  "min": [
+   0.514,
+   1.732,
+   -0.156
+  ],
+  "max": [
+   0.526,
+   1.744,
+   0.156
+  ]
+ },
+ {
+  "wezel": 59,
+  "nazwa": "Cube_1_instance_5__0",
+  "rodzic": "Cube_1_instance_5",
+  "siatka": 22,
+  "material": "Scene_-_Root",
+  "trojkaty": 96,
+  "min": [
+   0.501,
+   1.721,
+   -0.017
+  ],
+  "max": [
+   0.542,
+   1.755,
+   0.017
+  ]
+ },
+ {
+  "wezel": 61,
+  "nazwa": "Cube_3__0",
+  "rodzic": "Cube_3",
+  "siatka": 23,
+  "material": "Scene_-_Root",
+  "trojkaty": 112,
+  "min": [
+   0.125,
+   1.426,
+   -0.017
+  ],
+  "max": [
+   0.397,
+   2.05,
+   0.017
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "bag_r_low_main bag_0",
+  "rodzic": "bag_r_low",
+  "siatka": 0,
+  "material": "main_bag",
+  "trojkaty": 15938,
+  "min": [
+   -1.769,
+   -1.672,
+   -3.266
+  ],
+  "max": [
+   1.769,
+   2.841,
+   0.463
+  ]
+ }
+]

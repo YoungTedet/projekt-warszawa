@@ -1,0 +1,56 @@
+[
+ {
+  "wezel": 4,
+  "nazwa": "concret_Material.002_0",
+  "rodzic": "concret",
+  "siatka": 0,
+  "material": "Material.002",
+  "trojkaty": 4596,
+  "min": [
+   -0.938,
+   -0.166,
+   -0.331
+  ],
+  "max": [
+   0.938,
+   0.276,
+   0.331
+  ]
+ },
+ {
+  "wezel": 6,
+  "nazwa": "wood_Material_0",
+  "rodzic": "wood",
+  "siatka": 1,
+  "material": "Material",
+  "trojkaty": 588,
+  "min": [
+   -0.817,
+   0.232,
+   -0.331
+  ],
+  "max": [
+   0.817,
+   0.276,
+   0.331
+  ]
+ },
+ {
+  "wezel": 8,
+  "nazwa": "wood2_Material.001_0",
+  "rodzic": "wood2",
+  "siatka": 2,
+  "material": "Material.001",
+  "trojkaty": 36,
+  "min": [
+   -0.58,
+   0.221,
+   -0.276
+  ],
+  "max": [
+   0.58,
+   0.232,
+   0.276
+  ]
+ }
+]
