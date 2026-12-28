@@ -1,6 +1,9 @@
 Copyright 2018 The Cabin Project Authors (https://github.com/impallari/Cabin.git)
 Copyright 2016 The Cabin Project Authors (impallari@gmail.com)
 Copyright (c) 2011, Rodrigo Fuenzalida (www.rfuenzalida.com|hello@rfuenzalida.com),
+Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
+Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey) (Jersey 10)
+Ogonki 8 (src/karty/czcionki/ogonki-8.woff2): cztery litery przerobione z Press Start 2P, ta sama licencja.
 with Reserved Font Name Titan.
 
 

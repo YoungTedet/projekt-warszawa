@@ -8,5 +8,11 @@ export function dzwiekiKart(sound) {
     szelest: () => { for (let i = 0; i < 6; i++) h(3000 + 700 * (i % 3), 0.05, 0.2, 0.8, { delay: i * 0.085 }); }, rozdarcie: () => { h(1800, 0.42, 0.5, 0.6, { slide: 2.6 }); h(5200, 0.3, 0.26, 0.9, { delay: 0.05, slide: 1.4 }); },
     rzadka: () => { D.karta(); gama([659, 880], 0.08, 0.3, 0.09); }, epicka: () => { D.karta(); gama([523, 698, 880, 1047], 0.075, 0.45, 0.1); }, legendarna: () => { D.karta(); gama([392, 523, 659, 784, 1047, 1319], 0.085, 0.8, 0.11); n(196, 1.1, 0.12, { attack: 0.02 }); h(6000, 0.9, 0.08, 0.7, { delay: 0.4, slide: 1.3 }); },
   };
+  // Ekran partii: proste fale prostokątne, jak w starych konsolach.
+  const q = (f, t, g, o = {}) => n(f, t, g, { type: 'square', attack: 0.001, ...o }), nuty = (l, co, t, g) => l.forEach((f, i) => f && q(f, t, g, { delay: i * co }));
+  Object.assign(D, {
+    'p-krok': () => q(880, 0.03, 0.035), 'p-litera': () => q(1320, 0.012, 0.012), 'p-klik': () => nuty([988, 1319], 0.045, 0.05, 0.04), 'p-karta': () => { h(1400, 0.05, 0.22, 0.7, { slide: 0.4 }); nuty([330, 494], 0.04, 0.05, 0.05); }, 'p-odloz': () => nuty([220, 165], 0.08, 0.09, 0.05), 'p-gotowa': () => nuty([523, 659, 784, 1047], 0.06, 0.07, 0.045), 'p-szelest': () => { for (let i = 0; i < 4; i++) h(2400, 0.03, 0.14, 0.8, { delay: i * 0.06 }); },
+    'p-mrok': () => nuty([196, 233, 277, 330, 392, 466, 554, 659], 0.045, 0.05, 0.045), 'p-wygrana': () => { nuty([523, 523, 523, 659, 0, 587, 659, 784, 0, 1047], 0.105, 0.12, 0.05); nuty([262, 0, 262, 330, 0, 294, 330, 392, 0, 523], 0.105, 0.14, 0.04); }, 'p-przegrana': () => nuty([392, 370, 349, 330, 0, 262], 0.14, 0.16, 0.045),
+  });
   return (nazwa) => { if (sound.ctx) D[nazwa]?.(); };
 }
