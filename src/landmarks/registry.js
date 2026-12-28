@@ -16,6 +16,7 @@ import { edgeLawns } from '../data/lawns.js';
 import { plantCity } from '../data/rabaty.js';
 import { digStairs } from './schody.js';
 import { settle, freeWalls } from '../data/placement.js';
+import { lawkaSzachisty } from '../misje/miejsce.js';
 import { dosadzDrzewa } from '../data/drzewa.js';
 import { byDoor } from './wejscia.js';
 import { PROP } from '../data/props.js';
@@ -102,6 +103,7 @@ export function applyLandmarks(city) {
   if (deck) { (city.solids ??= []).push(...deckSolids(), ...arcadeSolids()); (city.porecze ??= []).push(...deckRails()); }
   digUnderground(city); // usuwa to, co stanęło nad zejściami do przejścia podziemnego
   freeWalls(city); // płotki nie przecinają murków do ślizgu
+  if (byGroup.has(palacKultury.osm[0])) lawkaSzachisty(city); // ławka z pierwszej misji (src/misje)
   const { ground } = settle(city); // po wszystkich landmarkach: nic nie stoi na jezdni, torze ani w innym przedmiocie
   taxiRank(city);
   if (byGroup.has(palacKultury.osm[0])) ustawKamery(city); // na latarniach, które settle() już przesunęło

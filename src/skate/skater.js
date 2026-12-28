@@ -60,12 +60,18 @@ export class Skater {
   }
   // Krawędzie dochodzą i znikają także w trakcie gry: przenoszone ławki (src/player/rzeczy.js).
   krawedz(e) {
+    for (const Z of this.zajete ?? []) if (Z.test(e)) { Z.lista.push(e); return; }
     const k = `${Math.floor((e.ax + e.bx) / 40)},${Math.floor((e.az + e.bz) / 40)}`; if (!this.grid.has(k)) this.grid.set(k, []); this.grid.get(k).push(e);
     for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (!this.ends.has(q)) this.ends.set(q, []); this.ends.get(q).push(e); }
   }
   bezKrawedzi(e) {
     const ta = (q) => q === e || (Math.abs(q.ax - e.ax) + Math.abs(q.az - e.az) + Math.abs(q.bx - e.bx) + Math.abs(q.bz - e.bz) < 0.04 && Math.abs(q.y - e.y) < 0.02), k = `${Math.floor((e.ax + e.bx) / 40)},${Math.floor((e.az + e.bz) / 40)}`; if (this.grid.has(k)) this.grid.set(k, this.grid.get(k).filter((q) => !ta(q)));
     for (const [x, z] of [[e.ax, e.az], [e.bx, e.bz]]) { const q = `${Math.round(x * 5)},${Math.round(z * 5)}`; if (this.ends.has(q)) this.ends.set(q, this.ends.get(q).filter((o) => !ta(o))); }
+  }
+  // Zajęte krawędzie: ktoś na nich siedzi (misje). `test(e)` wybiera krawędzie, także te, które dojdą później; zwraca funkcję, która je oddaje.
+  zajmij(test) {
+    const Z = { test, lista: [...new Set([...this.grid.values()].flat().filter(test))] }; for (const e of Z.lista) this.bezKrawedzi(e); (this.zajete ??= []).push(Z);
+    return () => { const i = this.zajete.indexOf(Z); if (i < 0) return; this.zajete.splice(i, 1); for (const e of Z.lista) this.krawedz(e); };
   }
   rand() { this.rng = (this.rng * 16807) % 2147483647; return this.rng / 2147483647; }
   place(x, z, yaw, y = 0) {

@@ -25,6 +25,7 @@ import { createHud } from './ui/hud.js';
 import { StreetIndex } from './ui/streets.js';
 import { Minimap } from './ui/minimap.js';
 import { STOL } from './karty/miejsce.js';
+import { portfel } from './gracz/portfel.js';
 import { Graphics } from './graphics.js';
 import { applyGraphics } from './graphics-apply.js';
 import { Quality, Pace } from './quality.js';
@@ -52,6 +53,7 @@ import { clearDir, stand } from './skate/stand.js';
 import { Rzeczy, CHWYT } from './player/rzeczy.js';
 import { RzeczyWidok } from './world/rzeczy.js';
 import { nameOf, B } from './player/gamepad.js';
+import { START as START_MISJI, punkt as punktMisji } from './misje/miejsce.js';
 import { loadSzyldy } from './world/szyldy.js';
 import { hasZagroda, toWorld, FRAME as ZAGRODA, START as ZSTART } from './skate/zagroda.js';
 
@@ -100,6 +102,7 @@ rzeczy.widac = (x, z) => traffic?.sim.seen(x, z); skate.plyty = (x, z) => rzeczy
 function halas(co, r, d = {}) { if (!sound.ctx) return; const me = skate.active ? skate.skater : mover, k = 1 / (1 + (Math.hypot(r.x - me.x, r.z - me.z) / 6) ** 2), gra = (n, gain, o = {}) => sound.bank.play(n, { to: sound.bus.deska, gain: gain * k, ...o });
   if (co === 'trącona') gra('clatter', 0.35 + 0.06 * Math.min(8, d.v ?? 2), { rate: 1.15 }); else if (co === 'upadła') { gra('clatter', 0.3 + 0.7 * d.v, { rate: 0.78 }); gra('blat:metal', 0.25 + 0.6 * d.v, { rate: 0.8 }); }
   else if (co === 'spadła' || (co === 'odstawiona' && r.typ === 'ławka')) { gra('pop', 0.7, { rate: 0.6 }); gra('bail', 0.35, { rate: 0.8 }); } else if (co === 'wzięta') gra('push', 0.4, { rate: 0.7 }); else if (co === 'szura') gra('push', 0.16 + 0.12 * d.v, { rate: 0.55 + 0.1 * Math.random() }); }
+const stanGracza = () => { const s = skate.active ? skate.skater : mover; return { x: s.x, y: s.y, z: s.z, v: skate.active ? Math.abs(s.v) : mover.speed }; };
 // Klawisz E albo B na padzie, tylko pieszo: łapie to, co jest w zasięgu, albo odstawia. Q albo RB obraca.
 function chwyt() { if (skate.active || mover.flying || wspin.trwa) return false; if (rzeczy.trzyma) { rzeczy.odstaw(); return true; } const q = rzeczy.siega(mover.x, mover.z, mover.y, controls.yaw); if (!q) return false; if (q.zajeta) skate.ui.toast('Ktoś siedzi na tej ławce'); else if (skate.carry.on) skate.ui.toast(`Najpierw odłóż deskę (${skate.lab().off})`); else rzeczy.wez(q.r, { x: mover.x, z: mover.z, y: mover.y, yaw: controls.yaw }); return true; }
 // Wspinanie (src/player/wspinaczka.js): ten sam przycisk, gdy nie ma czego złapać. Z deski w wykopie najpierw się schodzi.
@@ -113,7 +116,7 @@ function rzeczyKrok(dt) {
   const naDesce = skate.active, me = naDesce ? skate.skater : mover; if (naDesce) { const s = me, [fx, fz] = s.fwd(), n = s.state === 'off' ? 0 : rzeczy.przejazd(s.x, s.z, s.y, fx * s.v, fz * s.v, 0.32, dt); if (n && s.state === 'roll') { s.v *= 0.84 ** n; s.wob = Math.max(s.wob, 0.5); } } else if (!mover.flying) { const n = rzeczy.przejazd(mover.x, mover.z, mover.y, mover.vx, mover.vz, 0.36, dt); if (n && mover.speed > 2.4) { mover.vx *= 0.8; mover.vz *= 0.8; } }
   if (rzeczy.trzyma) { if (naDesce || mover.flying) rzeczy.odstaw(); else { rzeczy.nies(dt, { x: mover.x, z: mover.z, y: mover.y, yaw: controls.yaw }); const r = rzeczy.trzyma; if (r?.typ === 'ławka' && r.sunie > 0.25 && (zlap.sz -= dt * (0.5 + r.sunie)) < 0) { zlap.sz = 0.34; halas('szura', r, { v: Math.min(2, r.sunie) }); } } }
   rzeczy.step(dt, me); ruszone?.update(dt);
-  if ((zlap.t -= dt) < 0) { zlap.t = 0.12; const pad = controls.pad.raw && skate.input.device === 'pad', k = pad ? nameOf(controls.pad.kind, B.B) : 'E', o = pad ? nameOf(controls.pad.kind, B.RB) : 'Q', q = naDesce || mover.flying || telefon?.mapa?.on ? null : rzeczy.trzyma ? { r: rzeczy.trzyma } : rzeczy.siega(mover.x, mover.z, mover.y, controls.yaw), nazwa = q && (q.r.typ === 'ławka' ? 'ławkę' : 'płytę'); const m = q || mover.flying || wspin.trwa || telefon?.mapa?.on ? null : naDesce ? (stoiNaDesce() && wspin.mozna(skate.skater, controls.yaw)) : wspin.mozna(mover, controls.yaw, wspin.nacisk > 0.25); if (m) hud.chwyt(`${k}: ${m.pulapka ? 'wyjdź górą' : 'przejdź górą'}`, ''); else hud.chwyt(!q || q.zajeta ? null : rzeczy.trzyma ? `${k}: odstaw ${nazwa}` : `${k}: złap ${nazwa}`, rzeczy.trzyma ? `${o}: obróć` : ''); }
+  if ((zlap.t -= dt) < 0) { zlap.t = 0.12; const pad = controls.pad.raw && skate.input.device === 'pad', k = pad ? nameOf(controls.pad.kind, B.B) : 'E', o = pad ? nameOf(controls.pad.kind, B.RB) : 'Q', q = naDesce || mover.flying || telefon?.mapa?.on ? null : rzeczy.trzyma ? { r: rzeczy.trzyma } : rzeczy.siega(mover.x, mover.z, mover.y, controls.yaw), nazwa = q && (q.r.typ === 'ławka' ? 'ławkę' : 'płytę'); const m = q || mover.flying || wspin.trwa || telefon?.mapa?.on ? null : naDesce ? (stoiNaDesce() && wspin.mozna(skate.skater, controls.yaw)) : wspin.mozna(mover, controls.yaw, wspin.nacisk > 0.25); if (misje?.podpowiedz) hud.chwyt(`${k}: zagadaj`, 'Tentacion X'); else if (m) hud.chwyt(`${k}: ${m.pulapka ? 'wyjdź górą' : 'przejdź górą'}`, ''); else hud.chwyt(!q || q.zajeta ? null : rzeczy.trzyma ? `${k}: odstaw ${nazwa}` : `${k}: złap ${nazwa}`, rzeczy.trzyma ? `${o}: obróć` : ''); }
 }
 skate.onKamera = (gleba) => { glide = { t: 0, time: gleba ? 0.3 : 0.45, p: camera.position.clone(), q: camera.quaternion.clone() }; }; // za deską ↔ z oczu
 skate.skater.water = (x, z) => woda.map.at(x, z);
@@ -124,7 +127,7 @@ graphics.on(view); graphics.on(() => skate.menu.redraw()); view();
 
 function onAction(type, v) {
   if (type === 'lock') { if (v) hud.help(false); return; }
-  if (v === 'KeyE' && stoiNaDesce() && wspinaj()) return;
+  if (v === 'KeyE' && (misje?.zagadaj() || (stoiNaDesce() && wspinaj()))) return;
   if (skate.key(v)) hud.help(false);
   else if (v === 'KeyB') toggleBoard();
   else if (v === 'KeyE') chwyt() || wspinaj();
@@ -185,12 +188,13 @@ const loki = import('./people/miasto.js').then((m) => m.gracz(GRACZ, renderer, {
 stride.amount = motion.load(); skate.menu.extend('Ustawienia', () => [motionItem(stride)]);
 skate.menu.extend('Ustawienia', () => sound.settings()); // suwaki głośności: src/audio/mixer.js
 let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (captions ? captions.items() : [])); // głosy: docs/glosy.md
+const MISJA = !zamek && q.get('misja') === 'szachista'; // ?misja=szachista: start przy iglicy, misja od początku
 const PRZYLOT = q.has('cel') ? (zamek ? ZAMKOWE : MIEJSCA).find((m) => m.id === q.get('cel')) ?? (q.has('px') ? { name: KRAJE[zamek ? 'zamek' : 'centrum'], x: qn('px', 0), z: qn('pz', 0) } : null) : null; // z drugiego kawałka mapy: ?obszar=…&cel=<id z config/mapa.js> albo cel=punkt&px=…&pz=…
-if (PRZYLOT) PRZYLOT.stoi ? goTo(...PRZYLOT.stoi) : naPunkt(PRZYLOT.x, PRZYLOT.z); else goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
+if (PRZYLOT) PRZYLOT.stoi ? goTo(...PRZYLOT.stoi) : naPunkt(PRZYLOT.x, PRZYLOT.z); else if (MISJA) goTo(...punktMisji(START_MISJI.u, START_MISJI.w), START_MISJI.yaw, -4); else goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 sky.set(Math.max(0, TIMES.findIndex((t) => t.id === (q.get('pora') ?? 'golden')))); // bez „pora” w adresie gra zaczyna się o złotej godzinie
 document.getElementById('osm')?.append(zamek ? ' | Wysokości terenu: GUGiK, NMT' : ' | Wysokości i dachy: GUGiK');
 hud.setTime(sky.current.label);
-hud.help(!q.has('x') && !q.has('deska') && !PRZYLOT); if (PRZYLOT && q.has('jazda')) toggleBoard();
+hud.help(!q.has('x') && !q.has('deska') && !PRZYLOT && !MISJA); if (PRZYLOT && q.has('jazda')) toggleBoard();
 if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
 
 function resize() { renderer.setPixelRatio(Math.min(graphics.dpr(), 2) * graphics.get('res')); /* okno mogło trafić na inny ekran */ renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); graphics.emit(); }
@@ -204,15 +208,18 @@ let tloPraca = null; function tloCentrum(on) {
   if (far) far.group.visible = on; else if (on) tloPraca.then(() => { if (far) far.group.visible = !!telefon?.mapa?.on; }); sky.setFar(on);
 }
 let telefon = null; // radio i aparat: src/radio/start.js
+let misje = null; // pierwsza misja, partia szachów przy iglicy: src/misje/szachista.js
 let last = performance.now(), streets, minimap, traffic, far, n = 0, seen = [0, 0], settled = false; // settled: miasto wczytane, więc czas klatki coś mówi o jakości
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, Math.max(1, ms)) / 1000; last = now; // dwie klatki z tym samym czasem dałyby dt = 0, a dzielenie przez nie psuje prędkość i kamerę
   controls.partia?.klatka(now); mover.yaw = controls.yaw; let M = telefon?.mapa?.on ? telefon.mapa : null, chod = null; trzyma.krok(dt, !!M || !!(telefon?.otwarty && !telefon.aparat.on));
   if (M) { const p = controls.pad.poll(); if (p) M.zPada(p); M.klatka(dt); if (!M.on) M = null; }
-  if (M) { // mapa: gracz stoi, a kamera krąży nad miastem
+  const R = !M && misje?.scena ? misje : null; // rozmowa albo partia: scena prowadzi kamerę i ciało gracza
+  if (R) R.klatka(dt);
+  else if (M) { // mapa: gracz stoi, a kamera krąży nad miastem
     M.kamera(camera); if (skate.active) skate.rider.zOczu(false); else body.update(mover, stride, dt, { show: !mover.flying, outside: !M.wMgle });
   } else if (skate.active) {
-    skate.update(dt, camera); if (skate.wyjdz && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
+    skate.update(dt, camera); if (skate.wyjdz && !misje?.zagadaj() && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
@@ -224,7 +231,7 @@ function frame(now) {
     if (away <= 0.45) body.bare.mesh.visible = away < 0.1; // ciało bez głowy dopiero z oczu: kamera nad karkiem widziałaby pusty kołnierz
     skate.walk(dt, mover, body.legs); for (const f of [body.full, body.bare]) { const held = skate.carry.grip > 0.5; if (f.grip) f.grip[1] = held ? 1 : trzyma.widac ? CHWYT_TEL : 0; else if (held && f.mesh.iFx.array[0] !== 8) { f.mesh.iFx.array[0] = 8; f.mesh.iFx.needsUpdate = true; } } // prawa dłoń zaciśnięta na desce
   }
-  if (!M) rzeczyKrok(dt);
+  if (!M && !R) { misje?.krok(dt, stanGracza(), skate.active); rzeczyKrok(dt); }
   if (!skate.active) trzyma.przypnij(body.full, skate.carry.on ? 0 : 1);
   { const na = skate.active; parts.opadle?.ruch(na ? skate.skater : mover, na, traffic?.sim.cars, !na && mover.flying); }
   woda.deska(skate.skater, dt, skate.active); if (!skate.active && stride.hit && !mover.flying && Math.abs(mover.y) < 0.06) woda.krok(mover.x, mover.z, stride.hit); if (traffic) woda.auta(traffic.sim.cars, mover); woda.update();
@@ -239,7 +246,7 @@ function frame(now) {
       const k = Math.min(lezal ? 0.05 : 0.4, h.depth); collision.move(me, h.nx * k, h.nz * k, me.y, 0.3, 1.7);
     }
     if (traffic.sim.brzek) { const q = traffic.sim.brzek, o = sound.ctx && sound.at(q.x, q.z, 50, 0.5, sound.bus.miasto); traffic.sim.brzek = null; if (o) for (const [delay, gain, rate] of [[0.03, 0.5, 0.8], [0.42, 0.8, 0.62]]) sound.bank.play('clatter', { to: o.to, delay: o.delay + delay, gain, rate }); }
-    sound.world(dt, { city, traffic, samolot: samolot.leci ? samolot : null, x: me.x, y: M ? Math.max(me.y, O.y) : me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying || !!M, ...(board || mover.flying || M ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
+    sound.world(dt, { city, traffic, samolot: samolot.leci ? samolot : null, x: me.x, y: M ? Math.max(me.y, O.y) : me.y, z: me.z, yaw: controls.yaw, board, flying: mover.flying || !!M, ...(board || mover.flying || M || R ? null : { step: stride.hit, land: mover.land, effort: stride.effort, breath: stride.breath }), night: sky.current.id === 'night', golden: sky.current.id === 'golden' });
     voices?.update(dt, { me: { x: me.x, y: me.y, z: me.z }, yaw: controls.yaw, flying: mover.flying, board, skater: skate.skater, falls: skate.falls, traffic: traffic.sim, actors: scene.userData.people.actors, stages: [...voices.stages.update(dt, me, sky.current.id === 'night'), ...(traffic.idlers.scenki?.sceny(voices.lektor) ?? [])], groups: voices.groups.update(dt, me, sky.current.id === 'night'), night: sky.current.id === 'night', v: board ? skate.skater.v : 0, patelnia: traffic.idlers.patelnia });
   }
   if (O.y < 90 && n % 2 === 0) sky.touch(); // ruchome obiekty: mapa cieni co drugą klatkę
@@ -282,6 +289,11 @@ world.stream().then(async () => {
   await rest();
   import('./world/opadle.js').then(({ Opadle }) => { const o = (parts.opadle = new Opadle(scene, { collision, kerbs: skate.skater.kerbs })); o.set([0, 0.5, 1][graphics.get('trees')]); graphics.on(() => o.set([0, 0.5, 1][graphics.get('trees')])); if (import.meta.env.DEV) window.__opadle = o; }); // pojedyncze liście pod drzewami
   traffic = parts.traffic = await TrafficView.make(rest, scene, city, collision); traffic.sim.sport.can = ready; loadBodies(); skate.walkers = rzeczy.walkers = traffic.sim.walkers; rzeczy.walkers.rzeczy = rzeczy; rzeczy.idlers = traffic.idlers.spots; applied.all(); if (q.has('szybkie')) traffic.sim.sport.test(qn('szybkie', 1)); if (import.meta.env.DEV) window.__app.traffic = traffic;
+  if (!zamek) import('./misje/szachista.js').then(({ Szachista }) => { // misja z szachistą; jej modele pobierają się dopiero w pobliżu iglicy
+    misje = new Szachista({ scene, camera, renderer, sky, collision, controls, sound, hud, skate, mover, body, stride, target: () => (post.enabled ? post.main : null), minimap: () => minimap, captions: () => captions, walkers: traffic.sim.walkers, paczka: () => { const K = telefon?.talia?.K; K?.dodajPaczki(1); portfel.raz('misja-szachista', 100, 'Misja: szachista z iglicy'); return !!K; }, toggleBoard: () => { toggleBoard(); glide = null; }, widok: (c) => { view(); glide = { t: 0, time: 0.7, p: c.position.clone(), q: c.quaternion.clone() }; } }, { odNowa: MISJA });
+    skate.menu.extend('Miasto', () => [{ label: 'Misja: szachista z iglicy', sub: misje.wolna ? 'Murek odzyskany. Wybierz, żeby zagrać tę misję od nowa.' : 'Na najlepszym murku przy iglicy siedzi Tentacion X. Pogadaj z nim i wygraj partię szachów.', value: misje.wolna ? 'wygrana' : misje.zapis.ruchy?.length ? 'partia w toku' : 'nowa', act: () => { skate.menu.close(); if (misje.wolna) misje.odNowa(); else { if (skate.active) toggleBoard(); goTo(...punktMisji(START_MISJI.u, START_MISJI.w), START_MISJI.yaw, -4); } } }]);
+    if (import.meta.env.DEV) window.__app.misje = misje;
+  }).catch((e) => console.warn('Misja:', e.message));
   await rest();
   underground.keep(traffic.crowd.pool.sets); await underground.build(rest);
   // Mieszkańcy (296 osób) wczytują się porcjami od razu po ruchu ulicznym; do tego czasu ulice są puste, bo dawnych postaci już nie ma.

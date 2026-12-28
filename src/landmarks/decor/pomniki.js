@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OBELISKS, STOPNIE, BLOK, MILESTONE, SHOW_NEON, NEON, HEAD, PLAQUE, AXIS } from '../pomniki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat, made } from '../../world/przedmioty.js';
+import { floodSpots } from '../../world/light.js';
 
 const at = ([x, z], angle = AXIS) => new Carver({ x, z, angle, as: 'kamien' });
 
@@ -15,6 +16,7 @@ function obelisk(mb, spot, n) {
     for (let a = 0; a < B; a++) for (let b = 0; b < B; b++) { if (a && b && a < B - 1 && b < B - 1) continue; const g = 0.84 + 0.3 * (((a * 37 + b * 61 + j * 23 + n * 11) % 89) / 89), C = ST.map((q) => q * g); c.box(-r + a * w + (a ? e : 0), -r + (a + 1) * w - (a < B - 1 ? e : 0), -r + b * w + (b ? e : 0), -r + (b + 1) * w - (b < B - 1 ? e : 0), y0, y, C, { top: C.map((q) => q * 1.14) }); }
   });
   const trzon = mb.p.length;
+  { const D = [0.05, 0.047, 0.042]; c.taper(0, 0, BLOK - 0.05, BLOK - 0.05, 0.4, 1.752, D); c.taper(0, 0, 1.66, 1.62, 1.7, 4.95, D); c.taper(0, 0, 1.38, 1.3, 5.3, 6.25, D); c.taper(0, 0, 1.22, 0.79, 6.15, 20.12, D); } // ciemny rdzeń: bez niego przez spoiny było widać niebo
   for (const [a, b, k] of [[0.4, 1.08, 1], [1.08, 1.75, 2]]) c.taper(0, 0, BLOK - 0.02, BLOK - 0.02, a + 0.004, b - 0.004, tone(k)); c.taper(0, 0, 1.72, 1.69, 1.75, 2.5, tone(3)); // pionowy blok z ostrą krawędzią, wyżej lekkie cofnięcie
   for (let i = 0; i < 4; i++) c.taper(0, 0, 1.68, 1.66, 2.5 + i * 0.6, 3.1 + i * 0.6, tone(5 + i));
   c.box(-1.84, 1.84, -1.84, 1.84, 4.9, 5.2, tone(11), { bottom: true }); c.box(-1.7, 1.7, -1.7, 1.7, 5.2, 5.34, tone(12)); c.taper(0, 0, 1.42, 1.36, 5.34, 6.2, tone(13));
@@ -60,7 +62,9 @@ function head(material) {
   q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); made('zeliwo', q); q.computeBoundingSphere(); const m = new THREE.Mesh(q, material); m.castShadow = m.receiveShadow = true; m.name = 'głowa z brązu'; return m;
 }
 
+let swieci = false;
 export default function pomniki({ propMaterial, worldUniforms }) {
+  if (!swieci) { swieci = true; const c = Math.cos((AXIS * Math.PI) / 180), s = Math.sin((AXIS * Math.PI) / 180); for (const [x, z] of OBELISKS) floodSpots.push(x + c * 6.4, 3.6, z + s * 6.4, 13, 46); } // nocny reflektor na cokół od strony placu
   const stone = new Carver(), art = new Carver(), tubes = at(NEON); OBELISKS.forEach((o, i) => obelisk(stone.mb, o, i));
   { // kamień milowy: granitowy słup z rzędami brązowych liter (wiersze bez treści)
     const c = at(MILESTONE); c.mb = stone.mb; const G = 0x86857f; c.box(-0.68, 0.68, -0.68, 0.68, 0, 2.78, G); c.box(-0.62, 0.62, -0.62, 0.62, 2.78, 3, 0x908f89);
