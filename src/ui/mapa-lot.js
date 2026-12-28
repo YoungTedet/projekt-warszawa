@@ -23,6 +23,8 @@ export class Oko {
 }
 // Ile pikseli ma metr na ziemi w środku widoku, i odwrotnie.
 export const skala = (H, d, fov = FOV) => H / (2 * d * Math.tan((fov * RAD) / 2)), odleglosc = (H, s, fov = FOV) => H / (2 * s * Math.tan((fov * RAD) / 2));
+// Kąt widzenia, przy którym obraz gry pokrywa się ze zdjęciem 2:1 zrobionym pod kątem FOV, wypełniającym ekran i powiększonym `s` razy.
+export const katKadru = (W, H, s = 1) => (2 * Math.atan(Math.tan((FOV * RAD) / 2) / (s * Math.max(1, W / H / 2)))) / RAD;
 // Z daleka kamera patrzy bardziej z góry, z bliska bardziej z ukosa.
 export const pochylenie = (s, najdalej) => miedzy(58, 40, gladko(Math.log(najdalej), Math.log(4), Math.log(s))) * RAD;
 

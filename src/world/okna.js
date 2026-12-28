@@ -3,12 +3,14 @@
 // To, co wystaje przed ścianę (parapety, rury, kinkiety), robią siatki z detal.js i przyziemie.js.
 
 // Los wspólny dla shadera i siatek. h21 mnoży błąd zaokrąglenia do pełnego zakresu, więc JavaScript nie umie go powtórzyć; ten zmienia się łagodnie. k numer przęsła, s ziarno budynku.
+import { zamek } from '../obszar.js';
 export const LOT_GLSL = 'float lot(float k, float s){ float v = fract(k * 0.61803 + s * 61.7); return fract(v * (v + 7.31) * 5.77); }';
 const fr = (v) => v - Math.floor(v);
 export const lot = (k, seed) => { const v = fr(k * 0.61803 + Math.fround(seed) * 61.7); return fr(v * (v + 7.31) * 5.77); };
 export const BLANK = 0.86, BRICKED = 0.93; // przęsło podwórka bez okien, gdy lot(numer + 300) > BLANK; powyżej BRICKED widać ślad zamurowanych okien i zostały ich parapety
 export const PIPE_FLAG = 4096; // dodatek do aFace.y: rury spustowe tej ściany to prawdziwe siatki (przyziemie.js), więc shader ich nie maluje
 
+const SZPROSY = zamek ? 'b = max(b, 0.8 * max(thin(abs(abs(q.x) - W * 0.25), 0.013, dm.x), thin(abs(mod(q.y - y0 - ph * 0.70, ph * 0.235) - ph * 0.1175), 0.013, dm.y)));' : ''; // drobne szyby Starego Miasta
 export const SASH_GLSL = `
   ${LOT_GLSL}
   float thin(float d, float th, float w){ return 1. - smoothstep(th - w * 0.5, th + w * 0.5, d); }
@@ -17,7 +19,7 @@ export const SASH_GLSL = `
     float W = a.x * 2., ph = y1 - y0, b = max(thin(a.x - abs(q.x), fr, dm.x), thin(min(q.y - y0, y1 - q.y), fr, dm.y));
     if (kindOf > 2.5) return max(b, max(thin(abs(q.x), 0.025, dm.x), thin(abs(q.y - y1 + 0.42), 0.025, dm.y)));
     if (kindOf > 1.5) return max(b, max(thin(abs(q.x), 0.02, dm.x), thin(abs(q.y - y0 - ph * 0.5), 0.02, dm.y)));
-    if (era < 1.5) { b = max(b, thin(abs(q.x), 0.05, dm.x)); if (fract(rnd * 31.) > 0.18) b = max(b, thin(abs(q.y - y0 - ph * 0.70), 0.045, dm.y)); return b; }
+    if (era < 1.5) { ${SZPROSY} b = max(b, thin(abs(q.x), 0.05, dm.x)); if (fract(rnd * 31.) > 0.18) b = max(b, thin(abs(q.y - y0 - ph * 0.70), 0.045, dm.y)); return b; }
     if (era < 2.5) return max(b, max(thin(abs(abs(q.x) - W / 6.), 0.035, dm.x), thin(abs(q.y - y0 - ph * 0.72), 0.035, dm.y)));
     if (era < 3.5) { float k = look > 0.5 ? 0.17 : -0.17; b = max(b, thin(abs(q.x - W * k), 0.045, dm.x)); if (W > 2.1) b = max(b, thin(abs(q.x + W * k), 0.03, dm.x)); return b; }
     b = max(b, thin(abs(q.x), 0.03, dm.x)); if (kindOf > 0.5) b = max(b, thin(abs(q.y - y0 - ph * 0.78), 0.022, dm.y)); return b;

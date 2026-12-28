@@ -4,8 +4,8 @@ import { applyLandmarks } from '../src/landmarks/registry.js';
 import { CollisionWorld } from '../src/player/collision.js';
 import { Mover } from '../src/player/movement.js';
 import { clearDir, stand } from '../src/skate/stand.js';
-import { DO_ZAMKU, MIEJSCA, ZAMKOWE } from '../config/mapa.js';
-import { FOV, Oko, OCZY, caleMiasto, droga, tor } from '../src/ui/mapa-lot.js';
+import { DO_ZAMKU, KADR, MIEJSCA, ZAMKOWE } from '../config/mapa.js';
+import { FOV, Oko, OCZY, caleMiasto, droga, katKadru, tor } from '../src/ui/mapa-lot.js';
 let zle = 0; const ok = (w, co) => { console.log(`${w ? 'OK  ' : 'BŁĄD'} ${co}`); if (!w) zle++; };
 const city = applyLandmarks(JSON.parse(await readFile('public/data/city.json', 'utf8'))), W = CollisionWorld.fromCity(city), B = city.bounds;
 ok(new Set(MIEJSCA.map((m) => m.id)).size === MIEJSCA.length && new Set(MIEJSCA.map((m) => m.name)).size === MIEJSCA.length, `miejsca bez powtórek: ${MIEJSCA.length}`);
@@ -37,4 +37,10 @@ const wolneOko = (x, y, z) => !W.hits(x, z, y, 0.25, 0.3, 0, 0), o = new Oko(); 
   const Q = zarys(JSON.parse(await readFile('public/data/city.json', 'utf8')), [-DO_ZAMKU[0], -DO_ZAMKU[1]]), P = Q.bryly.reduce((a, b) => (b.top > a.top ? b : a)); ok(Q.bryly.length > 1000 && Q.ulice.length > 200 && Q.drzewa.length > 1500 && P.top > 200 && Q.bryly.every((b) => b.top > b.base && Number.isFinite(b.wall) && Number.isFinite(b.rc)), `zarys centrum: ${Q.bryly.length} brył, najwyższa ${P.top} m, ${Q.ulice.length} ulic, ${Q.drzewa.length} drzew`);
   const b = await readFile('public/data/zamek-teren.bin'); ustaw(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); const Z = applyZamek(JSON.parse(await readFile('public/data/zamek.json', 'utf8'))), V = CollisionWorld.fromCity(Z), h = new Mover(V); let zle2 = '';
   for (const m of ZAMKOWE) { const [x, z, yaw] = m.stoi, a = (-yaw * Math.PI) / 180; h.teleport(x, z, a); let w2 = 0; while (w2 < 8 && !V.hits(h.x - Math.sin(a) * w2, h.z - Math.cos(a) * w2, h.y, 0.25, 1.7, 0, 0.45)) w2 += 0.25; if (Math.hypot(h.x - x, h.z - z) > 0.6 || w2 < 4) zle2 += ` ${m.id} (odsunięty ${Math.hypot(h.x - x, h.z - z).toFixed(1)}, wolne ${w2})`; } ok(!zle2, `miejsca startu na Starym Mieście: ${ZAMKOWE.length}${zle2}`); }
+// Przelot: zdjęcie 2:1 powiększone s razy i obraz gry z kątem katKadru() muszą się pokrywać co do piksela, w każdym kształcie okna; komplet zdjęć ma dobry rozmiar.
+{ const z = new Oko(), g = new Oko(); let blad = 0; for (const [W1, H1] of [[1440, 820], [2560, 1000], [900, 1100]]) for (const s of [1, 1.3, 1.7]) for (const K of Object.values(KADR)) {
+    const v = { ...K, y: 0, az: 0, bok: 0 }, h = Math.max(H1, W1 / 2); z.ekran(2 * h, h); z.ustaw(v, FOV); g.ekran(W1, H1); g.ustaw(v, katKadru(W1, H1, s));
+    for (const [x, y, q] of [[-150, 0, 60], [120, 40, -200], [30, 90, 10]]) { const a = z.rzut(K.x + x, y, K.z + q), b = g.rzut(K.x + x, y, K.z + q); blad = Math.max(blad, Math.abs((a[0] - h) * s - (b[0] - W1 / 2)), Math.abs((a[1] - h / 2) * s - (b[1] - H1 / 2))); } }
+  ok(blad < 0.01, `zdjęcie przelotu pokrywa się z obrazem gry (błąd ${blad.toFixed(4)} px)`);
+  const brak = []; for (const k of Object.keys(KADR)) for (const p of ['day', 'golden', 'night']) { const b = await readFile(`public/przelot/${k}-${p}.webp`).catch(() => null), i = b?.indexOf('VP8 ') ?? -1; if (i < 0 || (b.readUInt16LE(i + 14) & 0x3fff) !== 3200 || (b.readUInt16LE(i + 16) & 0x3fff) !== 1600) brak.push(`${k}-${p}`); } ok(!brak.length, `zdjęcia do przelotu: 6 sztuk 3200 × 1600${brak.map((q) => ` BRAK ${q}`)}`); }
 console.log(zle ? `Błędy: ${zle}` : 'Mapa w porządku.'); process.exit(zle ? 1 : 0);

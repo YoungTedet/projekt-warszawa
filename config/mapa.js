@@ -42,4 +42,6 @@ export const ZAMKOWE = [
 // Gdzie leży początek układu okolic Zamku w układzie centrum (metry), policzone z obu `origin`.
 export const DO_ZAMKU = [503, -1720];
 // Oba kawałki mapy: nazwa na przełączniku i duży podpis.
+// Ujęcie z góry, w którym zdjęcie z public/przelot przechodzi w żywy obraz (układ danego kawałka). Po zmianie zrób zdjęcia od nowa: scripts/przelot-zdjecia.mjs.
+export const KADR = { centrum: { x: 60, z: -20, d: 760, el: 1.02 }, zamek: { x: 10, z: -120, d: 560, el: 1.02 } };
 export const KRAJE = { centrum: 'Centrum', zamek: 'Stare Miasto' };

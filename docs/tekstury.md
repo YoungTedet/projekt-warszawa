@@ -113,3 +113,14 @@ Gatunki dobrano z wyglądu; nie są to gatunki rosnące na placu Defilad.
 | niedopałek, paragon, ulotka, kapsel, płatek, gałązka, serwetka | rysunek własny w `atlas.py` | bez marek i czytelnych napisów |
 
 Piach i kubki powstają w kodzie (`src/world/sciolka.js`), a chwasty używają rysowanego atlasu traw. Rozmieszczenie jest wymyślone. Gotowe nawierzchnie z liśćmi (ScatteredLeaves) odrzucone: powtarzałyby się jak dywan i nie dałyby się poruszyć.
+
+## Stare Miasto (`?obszar=zamek`)
+
+Cztery warstwy ze zdjęć Poly Haven, licencja CC0 (<https://polyhaven.com/license>), rozmiar 1K, pobrane 27.12.2026 z publicznego lustra na GitHubie (`zuujis-cc0/polyhaven-textures-*`). Składa je `python3 -I scripts/tekstury/starowka.py <folder ze zdjęciami>`, a odcienie zapisuje w `src/world/starowka-barwy.js`. Na tej mapie zajmują miejsca czterech warstw metra (`STAROWKA` w `textures.js`), bo metra tam nie ma.
+
+| Plik | Źródło | Gdzie |
+|---|---|---|
+| `bruk.webp` | <https://polyhaven.com/a/cobblestone_floor_08> | Rynek i uliczki |
+| `bruk-wachlarz.webp` | <https://polyhaven.com/a/patterned_cobblestone> | plac Zamkowy |
+| `cegla-gotycka.webp` | <https://polyhaven.com/a/medieval_red_brick> | mury obronne, Barbakan, katedra |
+| `dachowka-stara.webp` | <https://polyhaven.com/a/roof_09> | dachy kamienic i Zamku |

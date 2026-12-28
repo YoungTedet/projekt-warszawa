@@ -5,6 +5,7 @@ import { zamek } from '../obszar.js';
 import { worldUniforms } from './shared.js';
 import { GRASS_TONE, GRASS_UNIFORMS } from './grass.js';
 import { TEX_GLSL, texUniforms } from './textures.js';
+import { brukGlsl } from './bruk.js';
 
 // Faktury nawierzchni liczone z pozycji w świecie. Drobne wzory zanikają z odległością (fwidth), więc nie migoczą.
 // Osie kostki i płyt idą zgodnie z siatką ulic wokół Pałacu (skręt ok. 19°).
@@ -118,13 +119,13 @@ const PAVING = calm(`
 const SLAB = 'paving(diffuseColor.rgb, k);';
 // Opaska z drobnej kostki granitowej między krawężnikiem a płytami. rd = [wzdłuż, w poprzek].
 const BAND = 'vec2 b = bond(rd.xy, vec2(0.105, 0.1125), 0.014, 7.); diffuseColor.rgb *= vec3(0.66, 0.665, 0.68) * warm(b.x * 0.8); k *= (1. + b.x * 0.36) * (1. - 0.42 * b.y) * (0.86 + 0.28 * nFbm(gp * 0.4)); matWide(k, 1, 0.8, 1.);';
-const SETT = `
+const SETT = zamek ? 'starowka(diffuseColor.rgb, k);' : `
     vec2 q = ${CITY} * gp; vec2 b = bond(q, vec2(0.21, 0.12), 0.010, 6.);
     k *= 1. + b.x * 0.42; diffuseColor.rgb *= warm(b.x * 1.3); k *= 1. - 0.45 * b.y; matCell(k, 1, q, floor(q / vec2(0.21, 0.12)), 0.8, 1.);
     k *= 0.86 + 0.28 * nFbm(gp * 0.12); k *= 0.93 + 0.14 * nVal(gp * 1.7); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.12 * fade(80.);`;
 const SMUGI = zamek ? 9 : 3; // mapa lamp okolic Zamku jest gęstsza, więc trzy próbki rozpadałyby się na osobne plamy
 // Tło miasta: te same płyty co chodnik (ścieżki łączą się z nim bez szwu), a przy Pałacu pola granitu w ramach z kostki.
-const BASE = `
+const BASE = zamek ? `if (gp.x > -300. && gp.x < 66. && gp.y > -470. && gp.y < 45. && !(gp.x > 40. && gp.y > -150. && gp.y < -10.)) { starowka(diffuseColor.rgb, k); } else { ${SLAB} }` : `
     float court = ${zamek ? '0.' : '1. - smoothstep(215., 235., distance(gp, vec2(40., 10.)))'}; vec3 tint0 = diffuseColor.rgb, walk = vec3(0.); float k0 = k;
     if (court < 1.) { ${SLAB} walk = diffuseColor.rgb * k; diffuseColor.rgb = tint0; k = k0; }
     if (court > 0.) {
@@ -332,7 +333,7 @@ export function surfaceMaterial(kind, params = {}) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRoad; varying vec4 rd; varying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz; rd = aRoad;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.; ${NOISE} ${TEX_GLSL}
-        float gpw; vec2 gdx, gdy; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS} ${PATTERN[kind].includes('paving(') ? PAVING : ''}`)
+        float gpw; vec2 gdx, gdy; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS} ${PATTERN[kind].includes('paving(') ? PAVING : ''} ${PATTERN[kind].includes('starowka(') ? brukGlsl() : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { gdx = dFdx(gp); gdy = dFdy(gp); gpw = max(length(gdx), length(gdy)); float k = 1.; ${PATTERN[kind]} diffuseColor.rgb *= k; if (uTex > 1.5) kwBump = vec3(gSlope.x, 0., gSlope.y); }`);
     if (GLOSS[kind]) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', gloss(GLOSS[kind]));

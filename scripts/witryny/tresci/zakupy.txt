@@ -1,0 +1,57 @@
+Delikatesy Antonówka|L|Antonówka|mus do szarlotki, słoik 720 ml|16 zł|green-apple
+Delikatesy Dwa Koty|N|Koty nie są na sprzedaż. Tuńczyk owszem.|kierownictwo|13 zł|cat
+Delikatesy Morskie|M|Z lodu|dorsz 59;łosoś 89;śledź 32;krewetki 74|za kilogram|fish
+Delikatesy Oliwka|E|Oliwki z pestką|drylujesz sam, smakują lepiej|100 g 6 zł|olive
+Delikatesy Rzodkiewka|T|Pęczek,/który chrupie|od Pani Krystyny z Błonia|4 zł|leafy-green
+Delikatesy Smakołyk|P|Deska serów|cztery kawałki i konfitura|39 zł|cheese-wedge
+Delikatesy Szynka z Kością|D|Na oko czy na wagę?|Na oko pani Joli. Myli się o plaster.|100 g 9 zł|meat-on-bone
+Delikatesy Truflowe|T|Masło, trufla,/grzanka|spróbuj przy ladzie|27 zł|butter
+Delikatesy Śledzik|Z|Dzień śledzia|w oleju, w śmietanie, w korzeniach|piątek|fish
+Sklepik Całodobowy Leszek|N|Dzwonek po prawej. Dzwonić raz, słyszę.|Leszek|24 h|bell
+Sklepik Drobne|R|Biorę/drobne|nawet jednogroszówki||coin
+Sklepik Kram|M|Na kramie|żarówki;nici;zapałki;ciasteczka|od 2 zł|basket
+Sklepik Monopolka|D|Macie lód?|Mamy, dwa kilo w worku.|8 zł|ice
+Sklepik Pełna Półka|T|Zabrakło mąki?|Trzecia półka po lewej.|4,20 zł|sheaf-of-rice
+Sklepik Pod Dziewiątką|F|Pod dziewiątką/jest wszystko|od 6 do 23||convenience-store
+Sklepik u Pani Eli|N|Paczkę odbiorę, klucze przechowam, pomidory doradzę.|Ela|od 7:00|tomato
+Spiżarnia Grzybek|E|Prawdziwki/na sznurku|suszone nad piecem kaflowym|100 g 38 zł|mushroom
+Spiżarnia Kredens|T|Półka/z kredensu/babci|konfitury z podpisem i rokiem|od 14 zł|honey-pot
+Spiżarnia Miód i Orzech|L|Miód i orzech|zalewa z miodu gryczanego|29 zł|honey-pot
+Spiżarnia Pod Schodami|F|Trzy stopnie/w dół|kiszonki, sery, kiełbasy||jar
+Spiżarnia Polska|M|Z czterech stron|ser koryciński 42;krówka 28;lisiecka 64|za kilogram|cheese-wedge
+Spiżarnia Słoik|P|Oddaj słoik|odliczymy od następnego|−1 zł|jar
+Spiżarnia Zapas|T|Na zimę,/na gości,/na wszelki/wypadek|ogórki, kompoty, smalec|karton 79 zł|package
+Warzywniak Burak i Spółka|E|Buraki/z ziemią|dłużej postoją, taniej wyjdą|kg 2,80 zł|basket
+Warzywniak Czereśnia|P|Czereśnie|próbować wolno, pestki do wiaderka|kg 19 zł|cherries
+Warzywniak Dynia|Z|Dynie na zupę|kroimy przy tobie na kawałki|wrzesień|jack-o-lantern
+Warzywniak Kosz|T|Kosz/na cały tydzień|jarzyny i owoce z trzech gospodarstw|59 zł|basket
+Warzywniak Marchewa|R|Krzywa/marchew|taniej, a słodka tak samo||carrot
+Warzywniak Ogórek|D|Na kiszenie czy na mizerię?|Na kiszenie mniejsze, pokażę.|kg 7 zł|cucumber
+Warzywniak Pan Seler|N|Do rosołu daję seler, por, pietruszkę i radę: nie gotować na dużym ogniu.|Pan Seler|zestaw 6 zł|leafy-green
+Warzywniak Truskawa|T|Truskawki/z porannej/ciężarówki|do południa zwykle schodzą|kg 14 zł|strawberry
+Warzywniak Zieleniak|M|Zielone dziś|szczypior 3;koper 3;sałata 5;szpinak 7||leafy-green
+Market Dostatek|T|Lista zakupów?/Druga strona/plakatu|żartujemy, ale mleko jest przy wejściu|3,99 zł|glass-of-milk
+Market Wózek|P|Kurczak, ziemniaki, surówka|obiad dla czterech osób|32 zł|poultry-leg
+Super Koszyk|Z|Godzina ciszy|bez muzyki i komunikatów|wtorek 10–11|muted-speaker
+Kwiaciarnia Biały Bez|Z|Bez|kwitnie dwa tygodnie, potem czekamy rok|w maju|cherry-blossom
+Kwiaciarnia Dzika Łąka|E|Chabry, maki,/trawy|bukiet jak z miedzy|35 zł|sunflower
+Kwiaciarnia Kaktus na Dłoni|T|Podlej mnie/za miesiąc|kaktus, który wybacza|15 zł|cactus
+Kwiaciarnia Konwalia|D|Czym tu tak pachnie?|Konwalie, za kasą.|pęczek 18 zł|bouquet
+Kwiaciarnia Mech i Paproć|L|Mech i paproć|las w słoju, podlewać dwa razy w roku|89 zł|potted-plant
+Kwiaciarnia Oranżeria|T|Monstera/po przejściach|szuka jasnego pokoju|od 49 zł|potted-plant
+Kwiaciarnia Piwonia|E|Piwonia/otwiera się/trzy dni|kup w pąku|9 zł|rose
+Kwiaciarnia Polna|F|Kwiaty/z pola,/wczorajsze/niebo|dostawa o szóstej rano||sunflower
+Kwiaciarnia Trzy Tulipany|P|Trzy tulipany|na stół, dla siebie|12 zł|tulip
+Kwiaciarnia Zielono Mi|M|Dla zapominalskich|zamiokulkas 39;sansewieria 34;epipremnum 25||herb
+Kwiaciarnia Łodyga|R|Utnij/na skos|łodyga pije dłużej||wilted-flower
+Kwiaty Babie Lato|T|Astry i dalie|ostatnie z ogródka przed przymrozkami|pęczek 16 zł|blossom
+Kwiaty Bukiet|N|Proszę powiedzieć tylko, dla kogo. Resztę ułożę.|Halina|od 40 zł|bouquet
+Kwiaty Malwina|E|Malwy/pod okno|sadzonki w doniczkach|11 zł|hibiscus
+Kwiaty Niezapominajka|Z|Pamiętasz o imieninach?|przypomnimy SMS-em dzień wcześniej|dzień przed|calendar
+Kwiaty Pan Goździk|T|Goździk wrócił|do wazonu i do butonierki|5 zł|white-flower
+Kwiaty Pod Wierzbą|L|Pod wierzbą|wianki plecione na miejscu|od 55 zł|leaf-fluttering-in-wind
+Kwiaty Przeprosiny|D|Ile róż na przeprosiny?|A co pan zrobił?|od 1 szt.|rose
+Kwiaty Rosa|T|Krople/na płatkach/są z konewki|kwiaty z dzisiejszej giełdy|od 8 zł|droplet
+Kwiaty na Imieniny|M|Ten tydzień|pn Eugenia;śr Sylwester;pt Mieczysława;sb Izydor|bukiet 45 zł|bouquet
+Kwiaty od Ręki|P|Bukiet od ręki|gotowy, zanim zmieni się światło|29 zł|bouquet
+Kwiaty u Pani Jadzi|N|Dla teściowej mam osobny kubełek.|Jadzia|czynne do 20|bouquet

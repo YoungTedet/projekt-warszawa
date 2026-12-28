@@ -1,0 +1,84 @@
+Apteka Aloes|E|Po słońcu/aloes|żel z lodówki, bez recepty|24 zł|cactus
+Apteka Bliska|T|Lek zamówiony/rano/czeka po pracy|wyślemy SMS, gdy dojedzie|do 21:00|package
+Apteka Centralna|M|Mierzymy|ciśnienie;cukier;wagę dziecka|bezpłatnie|stethoscope
+Apteka Dziurawiec|D|Mogę to brać z dziurawcem?|Dobrze, że pani pyta.|zapytaj|herb
+Apteka Lipowa|L|Lipowa|herbata z kwiatu lipy, 40 torebek|12 zł|leaf-fluttering-in-wind
+Apteka Malinowa|E|Syrop/z malin|łyżka do herbaty, gdy drapie|17 zł|grapes
+Apteka Moździerz|N|Maść z recepty ucieram sam. Będzie na szesnastą.|mgr Wolski|leki robione|alembic
+Apteka Nocna|Z|Dyżur nocny|dzwonek przy okienku|22:00–6:00|crescent-moon
+Apteka Pod Wagą|P|Waga osobowa|wynik drukujemy tylko tobie|1 zł|balance-scale
+Apteka Rumiankowa|T|Rumianek/na oczy,/brzuch i nerwy|w saszetkach|8 zł|blossom
+Apteka Szałwia|R|Drapie/w gardle?|podejdź, doradzimy||pill
+Apteka Wąż i Kielich|F|Przeterminowane/leki/wrzuć tutaj|pojemnik po lewej stronie||snake
+Apteka Zdrówko|D|Na zdrówko.|Apsik. Chusteczki są przy kasie.|3 zł|sneezing-face
+Apteka Zielona|Z|Szczepienia|przeciw grypie, bez kolejki|od września|syringe
+Apteka na Rogu|T|Plaster/na odcisk/i na kolano|cięte na wymiar|od 6 zł|adhesive-bandage
+Apteka pod Gwiazdą|M|Zimą pod ręką|witamina D;krem na mróz;termometr||glowing-star
+Apteka pod Lwem|N|Dzieciom po szczepieniu dajemy naklejkę z lwem. Dorosłym też.|zespół|odważnym|lion
+Apteka pod Orłem|P|Apteczka na wyjazd|spakujemy według listy|od 45 zł|luggage
+Bank Bursztyn|T|Konto/dla wnuczki/zakładane/z babcią|lokata na 18 lat|4,1%|gem-stone
+Bank Filar|P|Lokata pół roku|odsetki co miesiąc|5%|classical-building
+Bank Granit|D|Umowa na ile stron?|Na dwie. Obie czytelne.|konto 0 zł|page-facing-up
+Bank Kotwica|T|Rata,/która stoi/w miejscu|kredyt ze stałą stopą|7 lat|anchor
+Bank Latarnia|Z|Doradca po godzinach|umówisz się nawet wieczorem|do 20:00|light-bulb
+Bank Sowa|E|Sowa/liczy grosze|zaokrąglamy zakupy, resztę odkładamy|od 1 gr|owl
+Bank Zenit|F|Kredyt/na pierwszy/dach|zapytaj o wkład własny||house
+Bank Żubr|N|Firma prowadzona przy kuchennym stole też jest firmą.|oddział|rachunek 0 zł|bison
+Kantor Bez Prowizji|R|0%/prowizji|kurs z tablicy to cały kurs||hundred-points
+Kantor Dobry Kurs|M|Kupno i sprzedaż|EUR 4,24 / 4,31;USD 3,61 / 3,68;GBP 4,87 / 4,96||compass
+Kantor Express|T|Wymiana/szybsza/od zielonego/światła|paszport niepotrzebny|od ręki|vertical-traffic-light
+Kantor Grosik|D|A bilon też?|Monety euro przyjmujemy w soboty.|sb 9–14|coin
+Kantor Moneta|E|Rzut monetą/zostaw/turystom|negocjujemy od tysiąca|1000+|coin
+Kantor Pod Kursem|Z|Kurs dnia|zmieniamy tablicę|9:00 i 14:00|chart-increasing
+Kantor Skarbonka|P|Skarbonka na wakacje|odkładasz w euro po trochu|od 20 €|pig-face
+Kantor Talar|L|Talar|skup monet i banknotów kolekcjonerskich|wycena 0 zł|coin
+Kantor Złoty Róg|N|Miałeś, chamie, złoty róg. My skupujemy złoto.|kierownik|gram od 390 zł|postal-horn
+Kantor Złotówka|T|Złotówka/też jest/walutą|wymieniamy w obie strony|0 zł opłaty|money-bag
+Wymiana Walut Centrum|M|Korony na zimę|CZK 0,17;NOK 0,36;SEK 0,38|na narty|snow-capped-mountain
+Wymiana Walut Dukat|E|Złote/na złoto|monety i sztabki od jednego grama|od 420 zł|coin
+Wymiana Walut Sakiewka|T|Banknoty/w małych/nominałach|przydadzą się na napiwki|poproś|money-bag
+Wymiana Walut Sezam|D|Sezamie?|Otwarte do dwudziestej drugiej.|7 dni|door
+Telefony Bateria|P|Nowa bateria|robimy, gdy pijesz kawę obok|129 zł|battery
+Telefony Etui|E|Etui,/które przeżyło/schody|a telefon w środku razem z nim|49 zł|mobile-phone
+Telefony Halo Halo|D|Halo?|Halo, halo. Naprawimy mikrofon.|89 zł|telephone-receiver
+Telefony Kabelek|M|Kabelek|1 m 19;2 m 25;ten właściwy 25||electric-plug
+Telefony Zasięg|R|Brak/zasięgu?|zajrzyj po kartę SIM||antenna-bars
+Telefony Zbita Szybka|T|Zbita szybka?|Pokaż, widzieliśmy gorsze.|od 199 zł|mobile-phone
+Serwis Doktor Laptop|N|Kawa w klawiaturze: odwróć, wyłącz, przynieś. W tej kolejności.|dr Laptop|diagnoza 0 zł|laptop
+Serwis Ekranik|P|Ekranik|wymiana w godzinę|od 179 zł|mobile-phone
+Serwis Gramofon|T|Igła, pasek,/ramię|gramofon znowu zagra|od 70 zł|optical-disk
+Serwis Impuls|Z|Pogotowie komputerowe|dojazd w granicach dzielnicy|do 22:00|high-voltage
+Serwis Konsola|E|Pad ma dryf?|wymienimy gałki przy tobie|60 zł|video-game
+Serwis Lutownica|F|Lutujemy,/zanim/wyrzucisz|sprzęt domowy i audio||fire
+Serwis Złota Rączka|M|Złota rączka|kran 90;karnisz 70;szafa 150;cierpliwość 0||hammer-and-wrench
+Serwis Śrubokręt|D|Zostało kilka śrubek.|Przynieś też śrubki.|od 50 zł|screwdriver
+Foto Ciemnia|Z|Ciemnia otwarta|wywołasz film własnymi rękami|sobota 12:00|red-circle
+Foto Do Dowodu|T|Zdjęcie/do dowodu,/z którego/się nie śmieją|zrobimy trzy, wybierzesz jedno|45 zł|camera
+Foto Klisza|P|Klisza 36 klatek|wywołanie i skany|42 zł|film-frames
+Foto Migawka|R|Uśmiech/w ułamku/sekundy|migawka 1 : 250||camera-with-flash
+Foto Portret|N|Portrety robię przy oknie od północy. Światło jest tam za darmo.|Ola|od 180 zł|framed-picture
+Foto Ptaszek|D|Gdzie ptaszek?|Wyleci, jak nie mrugniesz.|sesja 250 zł|bird
+Ksero 24|F|Drukujemy,/gdy ty/kończysz/pisać|całą dobę||printer
+Ksero Bindowanie|P|Praca magisterska|twarda oprawa, złote litery|60 zł|green-book
+Ksero Odbitka|T|Odbitka/z odbitki/też wyjdzie|skanujemy stare dokumenty|od 0,30 zł|page-facing-up
+Ksero Piksel|E|Plakat/większy/od drzwi|druk do 160 centymetrów szerokości|od 39 zł|framed-picture
+Ksero Student|M|Na sesję|strona 0,20;notatki kolegi 0,20;kawa 3||graduation-cap
+Ksero na Wczoraj|Z|Na wczoraj|wizytówki z dnia na dzień|przed 9:00|alarm-clock
+Optyk Bystre Oko|T|Przeczytaj to/z drugiej/strony ulicy|da się? to gratulujemy|badanie 0 zł|eye
+Optyk Kalejdoskop|E|Oprawki/w dziewięciu/kolorach|przymierz wszystkie|od 220 zł|glasses
+Optyk Luneta|P|Druga para|na wypadek kanapy|−50%|glasses
+Optyk Minus Dwa|D|Minus dwa?|Minus dwa i pół. Już widać numer tramwaju.|od 160 zł|tram
+Optyk Oprawka|N|Śrubkę dokręcę od razu i za darmo. Proszę się nie krępować.|pan Tadek|0 zł|glasses
+Optyk Soczewka|M|Soczewki|jednodniowe 95;miesięczne 60;płyn 29||droplet
+Optyk Sokół|Z|Badanie wzroku|dla kierowców, z zaświadczeniem|wt i czw|eagle
+Jubiler Bursztyn|E|Komar/sprzed/czterdziestu/milionów lat|bursztyn z inkluzją|640 zł|mosquito
+Jubiler Karat|P|Pół karata|certyfikat w pudełku|od 4900 zł|gem-stone
+Jubiler Obrączka|T|Wygrawerujemy/datę,/żeby nie/zapomnieć|obrączki w dziesięć dni|para od 2600 zł|ring
+Jubiler Perła|L|Perła|sznur perłowy, nawlekamy od nowa|od 90 zł|oyster
+Jubiler Srebrna Sroka|D|Skąd te cacka?|Sroka nie zdradza.|srebro od 60 zł|bird
+Jubiler Szafir|F|Powiedz/„tak”/przy oknie|szafir wygląda najlepiej w dzień||ring
+Zegarmistrz Koronka|T|Stanął/o 14:20?|Nakręcę i posłucham.|przegląd 80 zł|watch
+Zegarmistrz Kukułka|N|Kukułka zacinała się na czwartej. Teraz kuka i na piątą.|zegarmistrz|naprawa od 150 zł|mantelpiece-clock
+Zegarmistrz Tik Tak|R|Tik/tak|bateria w pięć minut||watch
+Zegarmistrz Wahadło|Z|Zegary stojące|przyjeżdżam z własną poziomicą|po umówieniu|mantelpiece-clock
+Lombard Skarbiec|M|Przyjmujemy|gitary;aparaty;zegarki;wujka nie||guitar

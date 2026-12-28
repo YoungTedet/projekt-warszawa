@@ -1,17 +1,22 @@
 import * as THREE from 'three';
 import { worldUniforms } from './shared.js';
+import { zamek } from '../obszar.js';
 import { BARWY } from './sciany-barwy.js';
+import { BARWY_STAROWKI } from './starowka-barwy.js';
 
 // Prawdziwe faktury materiałów (CC0, Poly Haven; źródła i autorzy: docs/tekstury.md) w jednej tablicy tekstur. Każda warstwa niesie: r jasność względem
 // średniej (0,5 = bez zmiany), gb normalną, a czwarty kanał: chropowatość, w cegle 1 = cegła i 0 = spoina, w trawie 1 = zielona i 0 = sucha.
 // Kolor zostaje z danych i wzorów w kodzie, tekstura daje sam materiał, więc barwy budynków i układ płyt się nie zmieniają.
 // Pliki dochodzą po starcie; do tego czasu (uTexIn = 0) działa sam wzór z kodu, a potem faktura pojawia się płynnie.
+// Na Starym Mieście nie ma metra, więc jego cztery warstwy zajmują materiały Starówki (scripts/tekstury/starowka.py): tyle samo pamięci, a TEX zna wtedy ich nazwy.
+const STAROWKA = { lastryko: ['bruk', 1.35], 'beton-zacieki': ['bruk-wachlarz', 2.6], stal: ['cegla-gotycka', 2.8], tluczen: ['dachowka-stara', 2.2] };
 const LAYERS = [['asfalt', 4.04], ['granit', 2.4], ['beton', 2.12], ['tynk', 2.0], ['kamien', 2.0], ['cegla', 1.4], ['trawa', 2.0], ['ziemia', 2.07], ['kora', 2.15], ['papa', 2.2], ['spekany', 3.0], ['plamy', 30.0], ['beton-lany', 2.71], ['tynk-stary', 1.0],
   // materiały ścian z odcieniem w czwartym kanale (scripts/tekstury/sciany.py)
   ['cegla-czerwona', 3.0], ['cegla-stara', 2.01], ['klinkier-ciemny', 1.9], ['tynk-drobny', 1.5], ['tynk-odpryski', 2.4], ['tynk-zacieki', 2.6], ['tynk-do-cegly', 2.6], ['beton-plyty', 2.4], ['beton-plukany', 1.4], ['plytki-biale', 1.27],
   ['drzwi', 1],
-  ['lastryko', 4.8], ['beton-zacieki', 1.1], ['stal', 1.0], ['tluczen', 1.6]]; // drzwi z pobranych modeli (scripts/tekstury/drzwi.py): cztery pola 512 × 512. Wpis: plik w public/tex i bok kafla w metrach
+  ['lastryko', 4.8], ['beton-zacieki', 1.1], ['stal', 1.0], ['tluczen', 1.6]].map((l) => (zamek && STAROWKA[l[0]]) || l); // drzwi z pobranych modeli (scripts/tekstury/drzwi.py): cztery pola 512 × 512. Wpis: plik w public/tex i bok kafla w metrach
 export const TEX = Object.fromEntries(LAYERS.map(([k], i) => [k, i]));
+if (zamek) Object.assign(TEX, { lastryko: TEX.granit, 'beton-zacieki': TEX.beton, stal: TEX['beton-lany'], tluczen: TEX.ziemia }); // wspólne shadery przedmiotów pytają też o warstwy, których tu nie ma
 const FULL = 1024, HALF = 512; // bok warstwy: pełny tylko przy „Teksturach: pełne”, niżej połowa, czyli cztery razy mniej pamięci karty
 // Drugi zestaw, 512 × 512: materiały przedmiotów (przedmioty.js, tkaniny.js). Pliki leżą w public/tex/male; kolejność dowolna, bo numery bierze się z MALE.
 const SMALL = [['drewno', 0.6], ['drewno-malowane', 1.0], ['sklejka', 1.0], ['plotno', 0.5], ['metal-malowany', 1.2], ['stal', 0.5], ['plastik', 0.4], ['wiklina', 0.5], ['zeliwo', 0.6], ['ocynk', 0.6], ['papier', 0.5], ['rdza', 0.8], ['guma', 0.4], ['blacha', 2.0], ['dachowka', 2.4], ['kostka', 2.5], ['gres', 2.4], ['dzins', 0.27], ['bawelna', 0.26], ['dzianina', 0.27], ['skora', 0.3], ['beton-gladki', 1.5]]; // [plik, bok kafla w metrach]
@@ -43,7 +48,8 @@ export const TEX_GLSL = `
     return texUnpack(mix(textureGrad(tMat, vec3(p * m + a, float(layer)), dx, dy), textureGrad(tMat, vec3(p * m + b, float(layer)), dx, dy), f)); }
   vec4 texWide(int layer, vec2 p, vec2 dx, vec2 dy){ return texWideM(layer, TEX_M[layer], p, dx, dy); }`;
 // Stałe jednego materiału do wpisania w shader: numer warstwy, odwrotność boku kafla i dwa skrajne odcienie.
-export const texOf = (k, scale = 1) => ({ layer: TEX[k], m: (scale / LAYERS[TEX[k]][1]).toFixed(5), a: tone(BARWY[k]?.[0]), b: tone(BARWY[k]?.[1]) });
+export const texOf = (k, scale = 1) => ({ layer: TEX[k], m: (scale / LAYERS[TEX[k]][1]).toFixed(5), a: tone(ODCIENIE[k]?.[0]), b: tone(ODCIENIE[k]?.[1]) });
+const ODCIENIE = { ...BARWY, ...BARWY_STAROWKI };
 const tone = (c = [1, 1, 1]) => `vec3(${c.map((v) => v.toFixed(3)).join(', ')})`;
 
 export const MALE_GLSL = `

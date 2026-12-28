@@ -7,7 +7,7 @@ const ziarno = (n) => () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n
 const S = (t) => t.trim().split(/\s+/);
 
 // --- czcionki (wszystkie z polskimi znakami, licencje OFL i Apache; docs/szyldy.md) ---
-const KROJE = {
+export const KROJE = {
   pismo: S('pacifico lobster damion yellowtail grand-hotel norican kaushan-script parisienne playball marck-script courgette dancing-script sacramento allura berkshire-swash sansita-swashed merienda great-vibes'),
   szeryf: S('playfair-display-sc yeseva-one abril-fatface dm-serif-display bodoni-moda gilda-display forum marcellus-sc cinzel cormorant-sc rozha-one'),
   slab: S('alfa-slab-one rokkitt zilla-slab bevan holtwood-one-sc ultra sancreek wellfleet'),
@@ -25,7 +25,7 @@ export const WAGI = { rokkitt: 800, 'zilla-slab': 700, montserrat: 700, poppins:
 export const CZCIONKI = [...new Set([...Object.values(KROJE), ...Object.values(MALE)].flat())];
 
 // --- palety: [nastroje, tło, napis, dodatek, drugi dodatek] ---
-const PALETY = `
+export const PALETY = `
 c z #14302a #f4ead2 #d9a441 #8fb59a|c z #1d3b2f #f7efdc #e07a5f #c9d8b6|c n #16263f #f5f1e6 #e9b44c #7fa6c9|c n #1b2a49 #ffffff #ff7a59 #9fd3c7|c b #4a1420 #fbe9d7 #e0a458 #d97b8b|c b #5c1a1b #fff3df #f2c14a #e88d67
 c k #17171a #f4f2ec #e3b23c #8c8c8c|c k #1c1c1e #ffffff #ff5a36 #ffd166|c k #202124 #f1ede4 #7fd1ae #f28482|c k #2b2622 #f3e7d3 #c98a4b #a3b18a|c b #3b1f2b #ffe8ee #ff8fa3 #ffd6a5|c z #0f3d3e #fdf6e3 #f2a65a #83c5be
 j k #f6f2e9 #1d1d1f #c8102e #1f4e8c|j k #f4f1ea #26282c #e07a1f #2f6f5e|j z #eef3e6 #1f4a34 #7a9e3f #d98a3d|j b #fbefe9 #6b1f35 #d86a7c #f0b7a4|j n #edf3f7 #17375e #2f86c4 #f2a541|j k #ffffff #111111 #111111 #d6452b

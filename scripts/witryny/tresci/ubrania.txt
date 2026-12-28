@@ -1,0 +1,75 @@
+Butik Aksamit|T|Aksamit/lubi wieczór|sukienki szyte w dwunastu sztukach|od 320 zł|dress
+Butik Druga Skóra|E|Skórzana kurtka/na dwadzieścia lat|pierwszy rok ją rozchodzisz|890 zł|coat
+Butik Falbana|P|Jedna falbana|wystarczy na całe wesele|249 zł|dress
+Butik Flaming|T|Róż/dla odważnych/i na środę|garnitur w dwóch odcieniach|540 zł|flamingo
+Butik Kokarda|R|Zawiążemy/ci kokardę|pakujemy za darmo||ribbon
+Butik Kratka|L|Kratka|wełna z łódzkiej tkalni|płaszcz 690 zł|scarf
+Butik Lustro|D|Dobrze leży?|Lustro mówi, że tak. Krawcowa, że skrócić.|przymiarka 0 zł|mirror
+Butik Mgiełka|F|Szal/lżejszy/od listu|jedwab, 38 gramów||scarf
+Butik Paryżanka|N|W Paryżu byłam raz. Kupiłam beret i pomysł na sklep.|Iwona|beret 79 zł|womans-hat
+Butik Piórko|Z|Nowa kolekcja|przyjdź, zanim powieszę ceny|czwartek 18:00|feather
+Butik Różany|E|Sukienka/w róże|w ogrodzie znikniesz z oczu|279 zł|rose
+Butik Tweed|T|Tweed/nie boi się/deszczu|marynarki i kaszkiety|od 460 zł|umbrella
+Moda Czarny Golf|P|Czarny golf|do wszystkiego, także do rozmowy o pracę|139 zł|t-shirt
+Moda Dżins|T|Skracamy/przy tobie|dżinsy, wzrost dowolny|od 199 zł|jeans
+Moda Len|E|Len/się gniecie/i ma prawo|koszule na upał|169 zł|leaf-fluttering-in-wind
+Moda Miejska|M|Na rower i do biura|kurtka 349;spodnie 219;plecak 260||bicycle
+Moda Nitka|R|Wystaje/nitka?|obetniemy przy kasie||thread
+Moda Od Nowa|N|Ta kurtka była kiedyś zasłoną z hotelu. Spójrz na guziki.|pracownia|sztuka 380 zł|coat
+Moda Oversize|D|To nie za duże?|Takie ma być.|bluza 189 zł|t-shirt
+Moda Polka|L|Polka|uszyte na Pradze, metka po polsku|od 129 zł|kimono
+Moda Prosta|F|Biała koszulka,/dobra bawełna|trzy kroje||t-shirt
+Moda Trzy Paski|P|Marynarska w paski|wyszło dwadzieścia jeden, lecz nazwa została|119 zł|anchor
+Moda Wieszak|Z|Czyścimy wieszaki|ostatnie sztuki z lata|−40%|shorts
+Moda na Wczoraj|T|Potrzebne/na wczoraj?|Mamy na jutro rano.|ekspres 24 h|alarm-clock
+Atelier Igła|T|Igła wchodzi/tam, gdzie/maszyna nie może|szycie ręczne|od 300 zł|sewing-needle
+Atelier Jedwab|E|Jedwab/w dotyku chłodny|apaszki malowane ręcznie|210 zł|scarf
+Atelier Kreacja|Z|Pokaz na schodach|dwanaście sukni, jedna klatka schodowa|11 października|dress
+Atelier Miara|N|Mierzę dwa razy, kroję raz. Pośpiech zostaje na klatce.|Teresa|wizyta 0 zł|straight-ruler
+Atelier Muslin|F|Najpierw/muślin,/potem/materiał|pokażemy, jak będzie leżeć||dress
+Atelier Paw|D|Nie za dużo piór?|Na scenę w sam raz.|stroje sceniczne|peacock
+Atelier Plisa|M|Plisujemy|spódnice 140;kołnierze 60;abażury 190||kimono
+Atelier Podszewka|R|Zajrzyj/pod spód|podszewka w kolorze, który znasz tylko ty||coat
+Atelier Szpulka|P|Suknia ślubna|trzy przymiarki w cenie|od 2400 zł|thread
+Atelier Wykrój|L|Wykrój|gotowe wykroje na papierze, rozmiary 34–52|29 zł|scissors
+Garderoba Guzik|T|Guzik odpadł?|Mamy cztery tysiące, dobierzemy.|od 1 zł|radio-button
+Garderoba Kapelusz|E|Filcowy/na jesień|kształtujemy na parze|210 zł|top-hat
+Garderoba Kaszmir|P|Kaszmir|sweter, który dziedziczą dzieci|590 zł|goat
+Garderoba Kołnierzyk|D|Kołnierzyk włoski czy klasyczny?|Zależy, jaka szyja.|koszula 229 zł|necktie
+Garderoba Marynarka|Z|Poprawki marynarek|rękawy na poczekaniu|wt i czw|coat
+Garderoba Sukienka|T|Sukienka/z kieszeniami|zmieści się telefon i jabłko|259 zł|dress
+Garderoba Sweter|N|Swetry robi moja mama na drutach. Dlatego jest ich sześć.|Kuba|320 zł|yarn
+Garderoba Vintage Halina|L|Vintage Halina|lata 60. i 70., prane i cerowane|od 60 zł|sunglasses
+Garderoba po Cioci|F|Ciocia/miała gust|futra zostały w szafie||handbag
+Garderoba z Drugiej Ręki|P|Na wagę|dostawa we wtorki rano|kg 39 zł|balance-scale
+Obuwie Dziecięce Kroki|E|Pierwsze buty|stopę mierzymy co dwa miesiące, bo rośnie|od 149 zł|footprints
+Obuwie Kalosz|Z|Kalosze|kałuże już są|od września|cloud-with-rain
+Obuwie Mokasyn|T|Mokasyny/bez skarpet|skarpety sprzedajemy osobno|279 zł|mans-shoe
+Obuwie Obcas|P|Siedem centymetrów|i da się w nich dojść do tramwaju|319 zł|high-heeled-shoe
+Obuwie Pantofelek|D|Zgubiła pani pantofelek?|Mamy drugi do pary.|od 199 zł|womans-sandal
+Obuwie Sznurówka|M|Sznurówki|90 cm 7;120 cm 8;150 cm 9;czerwone 9||running-shoe
+Obuwie Trzewik|L|Trzewik|szyte na ramie, podeszwa do wymiany|740 zł|hiking-boot
+Buty Biegus|Z|Biegamy razem|spod sklepu, dziewięć kilometrów|środa 18:30|running-shoe
+Buty Dreptak|T|Dziesięć tysięcy/kroków/i żadnego pęcherza|buty do chodzenia po mieście|349 zł|footprints
+Buty Podeszwa|E|Spójrz/od spodu|bieżnik na lód i mokre liście|od 289 zł|hiking-boot
+Buty Siedmiomilowe|P|Siedmiomilowe|starcza ich na trzy sezony|420 zł|womans-boot
+Buty do Tańca|N|Zamszowa podeszwa, żeby obrót wychodził. Parkiet do prób na zapleczu.|Marek i Ewa|od 260 zł|ballet-shoes
+Buty na Miarę|T|Pani lewa stopa/jest większa|pokażemy na odcisku|para od 1200 zł|mans-shoe
+Buty Sztyblet|R|Guma,/skóra,/gotowe|wkładasz w trzy sekundy||mans-shoe
+Skóra Garbarnia|T|Pachnie/skórą/i woskiem|torby garbowane korą dębu|od 380 zł|wood
+Skóra Kaletnik|M|Naprawiam|pasek 30;zamek 60;rączka torby 80||handbag
+Skóra Koziołek|E|Rękawiczki/z koźlej skóry|miękną po tygodniu|159 zł|gloves
+Skóra Teczka|P|Teczka na papiery|mieści segregator i kanapkę|460 zł|briefcase
+Skóra Torba|D|Zmieści się laptop?|I bochenek chleba.|520 zł|handbag
+Skóra i Klamra|L|i Klamra|pasek z mosiężną klamrą|140 zł|link
+Krawiec Ekspres|Z|Skracanie spodni|oddajesz rano, odbierasz po pracy|na dziś|jeans
+Krawiec Fastryga|T|Najpierw/fastryga,/potem rozmowa|garnitury i poprawki|od 40 zł|thread
+Krawiec Miarowy|N|Obwód zapisuję ołówkiem. Obwody się zmieniają.|Stanisław|garnitur od 2900 zł|straight-ruler
+Krawiec Naparstek|R|Cerujemy/tak, że/nie widać|sweter, żakiet, obrus||safety-pin
+Krawiec Zameczek|P|Zamek w kurtce|wymiana razem z suwakiem|55 zł|coat
+Krawiec u Mieczysława|D|Da się zwęzić?|Da się. Poszerzyć trudniej.|od 35 zł|necktie
+Szewc Dratewka|T|Smoka/nie naprawiamy|fleki, zelówki, szwy tak|od 25 zł|dragon-face
+Szewc Kopyto|E|Rozbijemy/ciasne buty|na kopycie, przez jedną noc|30 zł|mans-shoe
+Szewc Podkówka|P|Fleki od ręki|zdejmij but, usiądź, przeczytaj gazetę|35 zł|high-heeled-shoe
+Szewc Skrzypiące Buty|D|Skrzypią.|Proszę dać mi je do piątku.|45 zł|mans-shoe
+Szewc i Klucze|M|Dorabiamy|klucz płaski 15;patentowy 45;pilot 90;zelówki 60||key

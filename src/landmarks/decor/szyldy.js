@@ -2,12 +2,11 @@
 import * as THREE from 'three';
 import { Carver } from './rzezbiarz.js';
 
-const W = 1024, H = 128;
+const H = 128;
 const ROWS = {
   kompas: ['HOTEL KOMPAS', '#2c5a86', '700', 6], metronom: ['HOTEL METRONOM', '#1f6b52', '700', 8], skarbonka: ['Bank OKO', '#1c2f5c', '600', 1],
 };
-const KEYS = Object.keys(ROWS);
-function atlas() {
+function atlas(ROWS, KEYS, W) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H * KEYS.length; const g = cv.getContext('2d'), fit = {}; g.textBaseline = 'middle'; g.textAlign = 'left';
   KEYS.forEach((k, i) => {
     const [text, color, weight, gap] = ROWS[k]; g.font = `${weight} 96px "Avenir Next", "Trebuchet MS", sans-serif`;
@@ -20,8 +19,9 @@ function atlas() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { t, fit };
 }
 
-export function szyldy(worldUniforms) {
-  const { t, fit } = atlas(), p = [], n = [], uv = [], idx = [];
+// rows, width – inne napisy niż domyślne (srodmiescie-pkp.js): każdy zestaw ma własny atlas.
+export function szyldy(worldUniforms, { rows = ROWS, width = 1024 } = {}) {
+  const KEYS = Object.keys(rows), { t, fit } = atlas(rows, KEYS, width), p = [], n = [], uv = [], idx = [];
   const mat = new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => { sh.uniforms.uLamps = worldUniforms.uLamps; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;').replace('#include <opaque_fragment>', 'outgoingLight += (diffuseColor.rgb * 1.6 + 0.10) * uLamps;\n#include <opaque_fragment>'); };
   const row = (k) => { const i = KEYS.indexOf(k); return [1 - (i + 1) / KEYS.length, 1 - i / KEYS.length]; };

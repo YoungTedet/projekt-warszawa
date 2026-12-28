@@ -34,6 +34,10 @@ export const ARCADE = arcadeAt([-199.5, 463.0, -62.6, 415.6]);
 export const arcadeSolids = () => ARCADE.posts.map((u) => { const [x, z] = ARCADE.at(u), r = 0.45; return { id: 'słup LIM', rings: [[[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]]], y0: 0, y1: 5 }; });
 const LIFT = (b) => { skin(b, { lobby: { h: 3.3, bay: 1.1, panel: 0x565d60, wall: 0x85898a, head: 0.25, fx: 0.03 }, mode: MODE.PANEL, panel: 0x565d60, lo: 0 }); return { s: -1, c: 0x565d60, rc: 0x6b7072 }; }; // szklane windy metra
 
+// Uskoki Varso, które nocą obrysowuje białe światło (decor/wieze-zachod.js).
+const VARSO_PIETRA = ['w875519279', 'w875519280', 'w875519281'];
+export const VARSO_PASY = [];
+
 export const WEST = {
   w978451507: LIFT, w978765341: LIFT,
   w30621662: (b) => {
@@ -63,6 +67,7 @@ export const WEST = {
     return b.y1 === 14000 ? { s: -1, c: 0x8b8f90 } : { c: 0x5c5f60 };
   },
   w693894333: (b) => { // Varso Tower
+    if (VARSO_PIETRA.includes(b.id)) VARSO_PASY.push({ r: b.r[0], y: b.y1 / 100 });
     if (b.y1 - b.y0 > 900 && b.y0 < 24000 && b.c === 0x334e6b) skin(b, VARSO);
     return b.y0 >= 24000 ? { s: -1, c: 0x9aa1a8 } : b.c === 0x3f4140 ? { s: -1, c: 0x4a4e52 } : { s: 0, c: 0x2c3f57, rc: 0x4b5058 };
   },

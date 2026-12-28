@@ -1,0 +1,156 @@
+# nazwa | typ | hasło (/ łamie wiersz) | dopisek | etykieta | rysunek
+Bistro Cytryna|T|Obiad gotowy,/zanim skończysz/maila|zupa i drugie, 12 minut|29 zł|lemon
+Bistro Francik|N|Gotuję to, co mama gotowała w niedzielę. Dziś rolada z kluskami.|Franek|w kuchni od 6|pot-of-food
+Bistro Homar|P|Homara nie mamy.|Mamy krewetki z patelni|38 zł|shrimp
+Bistro Kapuśniak|E|Kapuśniak/na żeberku|gotowany cztery godziny|16 zł|steaming-bowl
+Bistro Kiełek|M|Talerz tygodnia|hummus z burakiem 24;kasza z dynią 28;zupa z soczewicy 17|bez mięsa|seedling
+Bistro Kogut|Z|Rosół|gotujemy raz w tygodniu, znika do 15|niedziela 12:00|rooster
+Bistro Koper|D|Czym pachnie na całej ulicy?|Młodą kapustą z koprem.|do 16:00|herb
+Bistro Kurka|E|Kurki,/dopóki są|z jajkiem i masłem, na chlebie|32 zł|mushroom
+Bistro Papryka|T|Leczo, które/je się łyżką|i czerstwą bułką, żeby nic nie zostało|22 zł|hot-pepper
+Bistro Sroka|F|Kradniemy/przepisy/babciom|i podajemy je w porze lunchu||fork-and-knife
+Bistro Szczypta|R|Dosolisz/sam|sól stoi na każdym stole||salt
+Bistro Wtorek|Z|Placki ziemniaczane|z gulaszem albo ze śmietaną|we wtorki|potato
+Bistro Zielony Groszek|P|Zupa krem|z groszku, z miętą i grzanką|15 zł|pea-pod
+Jadłodajnia Domowa|M|Dziś w bemarach|pomidorowa 9;kotlet mielony 19;kompot 4||pot-of-food
+Jadłodajnia Kluska|T|Leniwe/z bułką tartą|cukier dosypujesz przy okienku|17 zł|dumpling
+Jadłodajnia Kompot|P|Kompot ze śliwek|dolewka z dzbanka|4 zł|cup-with-straw
+Jadłodajnia Kopytko|D|Z sosem czy z masłem?|Pół na pół, da się.|18 zł|potato
+Jadłodajnia Mielony|E|Mielony/wielkości dłoni|naszej kucharki, a ma duże|21 zł|cut-of-meat
+Jadłodajnia Pyza|Z|Pyzy z mięsem|lepimy rano, sprzedajemy do ostatniej|od 11:30|dumpling
+Jadłodajnia Pół Porcji|P|Pół porcji|to też obiad|11 zł|fork-and-knife-with-plate
+Jadłodajnia Schabowy|T|Tłuczek słychać/od jedenastej|schabowy, ziemniaki, mizeria|27 zł|cut-of-meat
+Jadłodajnia Szpinak|N|Szpinak z czosnkiem robię tak, że wnuki proszą o dokładkę.|Pani Danka|kuchnia|leafy-green
+Jadłodajnia Wesoły Burak|R|Barszcz/do kubka|na wynos, z pasztecikiem||hot-beverage
+Jadłodajnia Zupa Dnia|M|Zupy tygodnia|pn krupnik;wt ogórkowa;śr żurek;czw grochówka;pt rybna|12 zł|bowl-with-spoon
+Jadłodajnia jak u Mamy|F|Umyj ręce/i siadaj|obiady 11:00–18:00||cooking
+Kuchnia Babci Heli|N|Pierogi lepię sama. Proszę nie pytać o przepis, pytać o dokładkę.|Hela|od 1994|dumpling
+Kuchnia Czosnek|T|Po obiedzie/spacer|najlepiej we dwoje, po tym samym czosnku|zupa 14 zł|garlic
+Kuchnia Cztery Łyżki|M|Cztery łyżki|kasza;warzywa;sos;coś chrupkiego|26 zł|spoon
+Kuchnia Dolna Półka|E|Kiszonki/z dolnej półki|cukinia, rzodkiewka, cytryna|słoik 13 zł|cucumber
+Kuchnia Dymna|T|Żeberka/spod dymu|wędzimy osiem godzin na podwórku|44 zł|fire
+Kuchnia Na Winie|D|Co dziś w garnku?|To, co się nawinie na targu.|25 zł|tomato
+Kuchnia Otwarta|F|Patrz nam/na ręce|kuchnia bez drzwi||cook
+Kuchnia Parowa|E|Bułki na parze|z kaczką i ogórkiem, trzy sztuki|24 zł|bento-box
+Kuchnia Pełna Misa|P|Pełna misa|ryż, jajko, kimchi, wołowina|31 zł|curry-rice
+Kuchnia Polna|Z|Szparagi|przyjeżdżają z pola przed otwarciem|od 12:00|leafy-green
+Kuchnia Ruchoma|T|Wczoraj curry,/dziś gołąbki|menu piszemy kredą o dziesiątej|od 23 zł|pot-of-food
+Kuchnia Świata|M|Dookoła stołu|poniedziałek Gruzja;środa Wietnam;piątek Podlasie|lunch 30 zł|globe-showing-europe-africa
+Oberża Beczka|E|Ogórki/prosto z beczki|na przystawkę, do wszystkiego|7 zł|cucumber
+Oberża Gęsie Pióro|Z|Gęsina|pieczona z jabłkiem i majerankiem|w listopadzie|feather
+Oberża Jeleń|T|Gulasz z jelenia/i święty spokój|kominek pali się od 17|46 zł|deer
+Oberża Kowal|P|Golonka jak kowadło|na dwie osoby albo jednego kowala|52 zł|hammer
+Oberża Miód i Pieprz|L|Miód i pieprz|żeberka z naszego pieca|39 zł|honey-pot
+Oberża Ognisko|D|Kiełbasa z ogniska w środku miasta?|Od maja, na naszym podwórku.|19 zł|fire
+Oberża Pod Dzikiem|N|Dzik na szyldzie jest z drewna. W garnku prawdziwy.|Gospodarz|zapraszam|boar
+Oberża Pod Kasztanem|R|Stół/pod drzewem|rezerwacja u kelnerki||chestnut
+Oberża Rozmaryn i Dym|T|Pstrąg/z dymem/i rozmarynem|wędzony dziś rano|42 zł|fish
+Oberża Trzy Świerki|M|Z lasu|zupa borowikowa 22;pierogi z jagodami 24;nalewka świerkowa 12||evergreen-tree
+Oberża Wrzos|E|Miód wrzosowy/do sera|z chlebem na zakwasie|18 zł|honey-pot
+Oberża Zajazd Tramwajowy|Z|Ostatni tramwaj|zdążysz zjeść żurek|kuchnia do 23:40|tram
+Restauracja Biały Obrus|F|Biały obrus,/zwykły obiad|od wtorku do niedzieli||fork-and-knife-with-plate
+Restauracja Kalina|N|Kaczkę z kaliną podaję tylko jesienią, bo kalina nie umie na zawołanie.|szef kuchni|68 zł|duck
+Restauracja Latarnia|Z|Kolacja przy lampie|cztery dania, jeden stół|piątek 19:00|candle
+Restauracja Ogień|T|Wszystko/przeszło przez/ogień|także sałata|grill opalany bukiem|fire
+Restauracja Ostryga|P|Ostrygi|sztuka, z cytryną|12 zł|oyster
+Restauracja Pieprz|D|Jak bardzo ostre?|Kelner przyniesie wodę sam.|stek z pieprzem 59 zł|cut-of-meat
+Restauracja Pod Pokrywką|E|Podnieś/pokrywkę|dziś gołąbki w sosie z pieczarek|28 zł|pot-of-food
+Restauracja Raki|Z|Raki z koprem|śliniaki dajemy|czwartki|lobster
+Restauracja Szafran|L|Szafran|risotto z dziewięciu nitek na talerz|49 zł|curry-rice
+Restauracja Trzy Widelce|M|Trzy widelce|śledź w oleju;policzki wołowe;sernik|69 zł|fork-and-knife
+Restauracja Złoty Karp|T|Karp/przez cały rok|smażony na maśle, bez ości|41 zł|fish
+Ramen Bambus|E|Bulion/12 godzin|bambus, jajko, por|36 zł|steaming-bowl
+Ramen Czerwony Lampion|F|Pali się lampion,/gotuje się/bulion|do północy||red-paper-lantern
+Ramen Długi Makaron|T|Siorbać/wypada|makaron ciągniemy co rano|34 zł|steaming-bowl
+Ramen Fala|P|Ramen rybny|z grzankami z wodorostów|37 zł|water-wave
+Ramen Imbir|R|Dolewka/bulionu|zawołaj znad miski||bowl-with-spoon
+Ramen Jajko|E|Jajko/sześć minut|i ani sekundy dłużej|dodatkowe 4 zł|egg
+Ramen Kaczka|T|Kaczka/weszła/do ramenu|i już tu została|42 zł|duck
+Ramen Kłębek|D|Ile makaronu?|Kłębek. Duży kłębek 3 zł.|od 33 zł|yarn
+Ramen Mały Smok|Z|Ostry poziom 5|kto zje, wiesza zdjęcie na ścianie|codziennie|dragon-face
+Ramen Północ|M|Po dwudziestej drugiej|ramen miso 35;pierożki gyoza 19;herbata ryżowa 8||crescent-moon
+Ramen Trzecia Miska|P|Trzecia miska|dla kolegi, którego przyprowadzisz|−50%|chopsticks
+Ramen Żuraw|L|Żuraw|sos sojowy z naszej beczki|butelka 32 zł|sake
+Trattoria Bazylia|E|Pesto/z moździerza|bazylia rośnie na parapecie|29 zł|herb
+Trattoria Czerwona Vespa|T|Zadzwoń./Vespa już/odpalona|makaron na miejscu w 30 minut|od 40 zł|motor-scooter
+Trattoria Dwa Kieliszki|Z|Dwa kieliszki|drugi stawia kucharz|środa 18–20|wine-glass
+Trattoria Gondola|D|Pływa?|Tylko mozzarella.|burrata 34 zł|cheese-wedge
+Trattoria Nonna Krysia|N|Nonna Krysia była w Rimini raz, w 1987. Sos pamięta do dziś.|wnuczka|spaghetti 31 zł|spaghetti
+Trattoria Oliwka|L|Oliwka|oliwa z jednego gaju, litr wystarcza na kwartał|64 zł|olive
+Trattoria Pełny Brzuch|T|Pasek/poluzujesz/przy deserze|lasagne, tiramisu, espresso|55 zł|spaghetti
+Trattoria Pomidor|E|Pomidor,/oliwa, sól|reszta to makaron|27 zł|tomato
+Trattoria Ser Pan|P|Cztery sery|na gnocchi, prosto z patelni|33 zł|cheese-wedge
+Trattoria Sosnowa|M|Dziś z pieca|focaccia 14;cannelloni 32;panna cotta 16||evergreen-tree
+Trattoria Wezuwiusz|T|Arrabbiata/z charakterem|wulkan dymi, kucharz spokojny|30 zł|volcano
+Pizzeria Bazylia i Ty|F|Bazylia/i Ty|stolik na dwoje, od 17||pizza
+Pizzeria Bella Praga|D|To z Pragi czy z Neapolu?|Mąka z Neapolu, my z Pragi.|od 28 zł|pizza
+Pizzeria Ciągutka|E|Ciągnie się/od talerza/do ust|podwójna mozzarella|36 zł|cheese-wedge
+Pizzeria Kopytko|T|Pizza/z kopytkami|brzmi źle, znika pierwsza|34 zł|pizza
+Pizzeria Pół na Pół|P|Pół na pół|dwie pizze w jednej, bez dopłaty|32 zł|pizza
+Pizzeria Ser i Dym|T|Scamorza,/boczek, dym|piec opalany drewnem|38 zł|fire
+Pizzeria Trójkąt|P|Trójkąt na wynos|z okienka, gorący|9 zł|pizza
+Pizzeria Węgielek|Z|Ostatnia pizza|wchodzi do pieca kwadrans wcześniej|22:45|fire
+Pierogarnia Babcia Stefa|N|Lepię od czwartej rano. Jak śpiewam, to wychodzą lepsze.|Stefa|10 szt. 24 zł|dumpling
+Pierogarnia Kluska|M|Dziesięć sztuk|ruskie 23;z mięsem 26;z jagodami 25;szpinak i feta 25||dumpling
+Pierogarnia Kresy|T|Kołduny/w rosole|łykać w całości, tak każe zwyczaj|28 zł|steaming-bowl
+Pierogarnia Lepiej Być Nie Może|R|Skwarki/gratis|a cebulka z wierzchu||onion
+Pierogarnia Na Raz|P|Pieróg na raz|jeden, za to jak dłoń|8 zł|dumpling
+Pierogarnia Ruskie i Spółka|E|Ruskie|ziemniak, twaróg, cebula, pieprz|22 zł|dumpling
+Pierogarnia Szybki Kęs|Z|Pierogi do ręki|z patelni, w papierze|7:30–10:00|dumpling
+Burger Bydlak|T|Weź serwetki.|Dwie garście serwetek.|180 g, 34 zł|hamburger
+Burger Grubas|E|Grubas|dwa kotlety, trzy sery, jeden odważny|46 zł|hamburger
+Burger Podwójny|P|Drugi kotlet|dokładamy, gdy powiesz „podwójny”|+9 zł|hamburger
+Burger Ruszt|T|Paski/od rusztu|wołowina nad żywym ogniem|31 zł|fire
+Burger Smażalnia Łosia|D|Z łosia?|Łoś tu tylko pracuje.|wołowina 29 zł|moose
+Burger Soczysty Wtorek|Z|Burger i frytki|cena trzyma do zamknięcia|wtorek 25 zł|french-fries
+Burger Żubr|L|Żubr|sos z chrzanem i żurawiną|słoik 17 zł|bison
+Kebab Ali i Basia|N|Ali kroi, Basia robi sos. Razem od czternastu lat.|Ali i Basia|26 zł|stuffed-flatbread
+Kebab Dwa Smoki|M|Sosy|czosnkowy;łagodny;ostry;pierwszy smok;drugi smok||dragon
+Kebab Kapral|T|Baczność,/cebula|w tył zwrot po dokładkę|rollo 25 zł|onion
+Kebab Na Cienkim|P|Na cienkim|zawijamy ciasno, nie kapie|24 zł|burrito
+Kebab Ostry Kuzyn|D|Ostry czy łagodny?|Kuzyn pyta tylko raz.|od 23 zł|hot-pepper
+Kebab Północ|Z|Do ostatniego nocnego|autobus poczeka, my też|do 4:30|crescent-moon
+Kebab Rożen|E|Prosto/z rożna|kurczak marynowany całą noc|22 zł|poultry-leg
+Kebab XXL|T|Zjesz całego,/colę masz/za darmo|680 gramów|39 zł|stuffed-flatbread
+Kebab u Sułtana|L|u Sułtana|baklawa do każdej herbaty|6 zł|teapot
+Wrap Burrito Janusza|D|Janusz, co tam dziś?|Fasola, ryż, wołowina, życie.|27 zł|burrito
+Wrap Kaktus|E|Kłuje tylko/sos|wrap z grillowanym kaktusem|28 zł|cactus
+Wrap Prosto z Pieca|T|Placek/ma dwie minuty|tyle trwa pieczenie|od 22 zł|flatbread
+Wrap Rulon|P|Rulon do ręki|jesz idąc, nic nie wypada|21 zł|burrito
+Wrap Zawijas|R|Zawijamy/w minutę|sprawdź na zegarku||snail
+Wrap Zielony|M|W środku|awokado;ogórek;mięta;ser halloumi|25 zł|avocado
+Zapiekanki Długa Przerwa|Z|Długa przerwa|zapiekanka i oranżada|14 zł|baguette-bread
+Zapiekanki Gwiazda PRL|T|Pół metra/wspomnień|pieczarki, ser, keczup zygzakiem|18 zł|baguette-bread
+Zapiekanki Kino|D|Popcorn?|Zapiekanka. Też chrupie.|15 zł|popcorn
+Zapiekanki Metrowe|P|50 centymetrów|mierzymy przy kliencie|19 zł|straight-ruler
+Zapiekanki Ostatni Autobus|F|Zdążysz/z zapiekanką|robimy w trzy minuty||bus-stop
+Zapiekanki Pieczarka|E|Pieczarki/duszone/godzinę|na maśle, z cebulą|16 zł|mushroom
+Zapiekanki u Romana|N|Keczup leję sam, bo wiem, ile trzeba.|Roman|budka od 1991|tomato
+Zapiekanki z Budki|M|Budka poleca|klasyczna 13;z oscypkiem 18;wege 15|na chrupko|baguette-bread
+Bar Kocie Oczy|T|Po zmroku/widzimy lepiej|otwarte do ostatniego gościa|od 18:00|black-cat
+Bar Mleczny Ząb|M|Bar mleczny|naleśniki z serem 12;kasza ze skwarkami 9;mleko 3||glass-of-milk
+Bar Nocna Zmiana|Z|Nocna zmiana|kanapki i barszcz po drugiej|do 6:00|crescent-moon
+Bar Pod Neonem|F|Neon świeci,/bar działa|gaśnie o drugiej||cocktail-glass
+Bar u Kazia|N|Kto był wczoraj i zostawił parasol, niech wróci. Parasol czeka.|Kazik|codziennie od 16|umbrella
+Bar Ćma|E|Lecimy/do światła|śledź i coś zimnego|od 19:00|butterfly
+Klub Echo|Z|Echo na żywo|trzy zespoły, jedna mała scena|sobota 21:00|microphone
+Klub Fokstrot|Z|Potańcówka|kroki pokazujemy o dziewiętnastej|czwartek 20:00|woman-dancing
+Klub Kontrabas|T|Kontrabas/ledwo mieści się/w drzwiach|jazz w piątki|wstęp 30 zł|violin
+Klub Piwnica|D|Gdzie wejście?|Schodami w dół, za muzyką.|od 20:00|musical-notes
+Klub Pół Tonu|T|Pół tonu/niżej|jam session, przynieś instrument|poniedziałek|saxophone
+Klub Winyl|R|Strona A,/strona B|gramy tylko z czarnych płyt||optical-disk
+Koktajle Bąbelki|E|Bąbelki/bez okazji|wystarczy środa|19 zł|bottle-with-popping-cork
+Koktajle Lód i Limonka|M|Bez procentów też|limonka i mięta 18;grejpfrut i rozmaryn 19;ogórek i tonik 17||tropical-drink
+Koktajle Ostatni Tramwaj|T|Tramwaj odjechał.|Wracaj, wymyślimy ci coś.|do 1:30|tram
+Koktajle Papuga|E|Papuga/wybiera za ciebie|losujesz kolor, my mieszamy|27 zł|parrot
+Koktajle Parasolka|P|Z parasolką|dopłata za prawdziwą, bo i takie mamy|24 zł|umbrella
+Koktajle Słodko Gorzko|D|Słodki czy gorzki?|Opowiedz, jaki był dzień.|od 25 zł|cocktail-glass
+Piwiarnia Chmielnik|T|Szesnaście/kranów|tablicę zmazujemy co czwartek|od 15:00|beer-mug
+Piwiarnia Dzban|P|Dzban na stół|cztery szklanki dostajesz bez pytania|48 zł|beer-mug
+Piwiarnia Kapsel|R|Kapsle/zbieramy|w wielkim słoju przy barze||clinking-beer-mugs
+Piwiarnia Pianka|D|Dużo piany?|Dwa palce, jak trzeba.|od 14 zł|beer-mug
+Piwiarnia Szum|Z|Quiz o Warszawie|drużyny do sześciu osób|środa 19:30|beer-mug
+Winiarnia Czerwony Nos|N|Wino wybieram nosem. Dlatego taki kolor.|właściciel|kieliszek od 16 zł|wine-glass
+Winiarnia Czwartek|Z|Czwartkowe próbowanie|pięć win, pięć historii, sery|59 zł|cheese-wedge
+Winiarnia Grona|E|Grona/spod Sandomierza|małe winnice, krótkie serie|od 49 zł|grapes
+Winiarnia Korek|T|Korek zabierz,/wino zostaje/między nami|wieczory przy długim stole|od 17:00|wine-glass

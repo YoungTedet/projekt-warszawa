@@ -6,6 +6,7 @@ import { MeshBuilder, ribbon, plate, polygon } from './geometry.js';
 import { surfaceMaterial } from './surface.js';
 import { unpack } from '../data/load.js';
 import { distToSegment, inPolygon } from '../geo/polygon.js';
+import { simplify } from '../data/kerbs.js';
 import { buildTufts, GRASS_COLOR, markGround } from './grass.js';
 import { buildBeds, plantBeds } from './flowers.js';
 import { wysokaTrawa } from './wysoka-trawa.js';
@@ -99,18 +100,20 @@ export function buildGround(tile) {
   return out;
 }
 
+// Obrys bez pilastrów i wnęk płytszych niż pół metra: odsunięte o 2,6 m krzyżowałyby się i zostawiały ciemne gwiazdy na chodniku.
+const bezUskokow = (r) => { const s = simplify([...r, r[0]], 0.5).slice(0, -1); return s.length > 2 ? s : r; };
 // Miękkie przyciemnienie ziemi przy ścianach (tanie zastępstwo ambient occlusion).
 function contactShadow(tile) {
   const p = [], c = [], idx = [], W = 2.6;
   for (const b of tile.buildings) {
     if (b.k || b.y0 > 50 || b.y1 < 150) continue;
     for (const f of b.r) {
-      const r = unpack(f), n = r.length;
+      const full = unpack(f), r = full.length > 6 ? bezUskokow(full) : full, n = r.length, w = r === full || n === full.length ? 0 : 0.5 / W, dark = 0.42 * (1 + w); // uproszczony obrys zaczyna cień pół metra w głąb bryły, żeby we wnękach nie było jasnego paska
       const N = r.map((a, i) => { const q = r[(i + 1) % n], L = Math.hypot(q[0] - a[0], q[1] - a[1]) || 1; return [(q[1] - a[1]) / L, -(q[0] - a[0]) / L]; });
       const first = p.length / 3;
       r.forEach((a, i) => {
         const m = N[(i + n - 1) % n], q = N[i], k = W * Math.min(1.6, 1 / Math.max(0.2, 1 + m[0] * q[0] + m[1] * q[1]));
-        p.push(a[0], 0, a[1], a[0] + (m[0] + q[0]) * k, 0, a[1] + (m[1] + q[1]) * k); c.push(0, 0, 0, 0.42, 0, 0, 0, 0);
+        p.push(a[0] - (m[0] + q[0]) * k * w, 0, a[1] - (m[1] + q[1]) * k * w, a[0] + (m[0] + q[0]) * k, 0, a[1] + (m[1] + q[1]) * k); c.push(0, 0, 0, dark, 0, 0, 0, 0);
       });
       for (let i = 0; i < n; i++) { const a = first + 2 * i, d = first + 2 * ((i + 1) % n); idx.push(a, d, a + 1, d, d + 1, a + 1, a, a + 1, d, d, a + 1, d + 1); }
     }
