@@ -24,7 +24,7 @@ export function karciarze({ city }) {
   const lawki = STOLY.flatMap((T, nr) => [1, -1].map((s) => [T, nr, s])), L = uloz(new THREE.InstancedMesh(LAWKA_MIASTA.near, readyMaterial, lawki.length), lawki, (o, [T, nr, s]) => { const [x, z] = naStole(nr, 0, s * LAWKA.v); o.position.set(x, 0, z); o.rotation.set(0, -T.obr, 0); o.scale.set(LAWKA.L, 1, 1); });
   L.name = 'karciarze: ławki'; L.userData.lod = readyLod(LAWKA_MIASTA, 40, 220); out.push(L);
   // Modele schodzą z sieci dopiero, gdy ktoś podejdzie na 80 m.
-  const puste = new THREE.BufferGeometry(); puste.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); puste.boundingSphere = kula; let stan = 0;
+  const puste = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) puste.setAttribute(k, new THREE.BufferAttribute(new Float32Array(9), 3)); /* bez normalnych three.js składa płaski wariant shadera, który się nie kompiluje */ puste.boundingSphere = kula; let stan = 0;
   const M = Object.entries(MODELE).map(([nazwa, lista]) => { const m = uloz(new THREE.InstancedMesh(puste, propMaterial, lista.length), lista, (o, [nr, u, v, y, ry, rz, k]) => { const [x, z] = naStole(nr, u, v); o.position.set(x, y, z); o.rotation.set(0, ry - STOLY[nr].obr, rz, 'YXZ'); o.scale.set(...k); }); m.name = `karciarze: ${nazwa}`; m.visible = false; return [nazwa, m]; });
   B.onBeforeRender = (r, s, kamera) => { if (stan || kamera.position.distanceTo(kula.center) > 80) return; stan = 1; for (const [nazwa, m] of M) wczytaj(nazwa).then((g) => { if (!g) return; m.geometry = g.geometria; m.material = g.material; m.userData.gotowy = true; m.visible = true; }); };
   (city.karciarze ??= {}).meble = M.map(([, m]) => m); // chowa je z daleka karciarze-widok.js
