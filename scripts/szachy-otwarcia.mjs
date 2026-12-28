@@ -1,0 +1,9 @@
+// Buduje src/misje/otwarcia.js: jak ludzie o rankingu 1000–1400 na Lichess odpowiadają czarnymi w pierwszych ruchach.
+// Użycie: node scripts/szachy-otwarcia.mjs <chess.csv>; plik i jego licencja (CC0): docs/misje.md. Odpowiedzi rzadsze niż 7% i takie, które od razu tracą ponad pionka, odpadają.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { Chess } from 'chess.js';
+const cel = new URL('../src/misje/otwarcia.js', import.meta.url); try { readFileSync(cel); } catch { writeFileSync(cel, 'export const OTWARCIA = {};\n'); }
+const { klucz, ocenRuchy } = await import('../src/misje/szachy.js'), l = readFileSync(process.argv[2], 'utf8').split('\n').slice(1).filter(Boolean).map((w) => w.split(',')), P = new Map(), DO = 14, ILE = 12;
+for (const w of l) { if (!(w[11] >= 1000 && w[11] < 1400)) continue; const c = new Chess(); for (const [i, san] of w[12].split(' ').slice(0, DO).entries()) { const fen = c.fen(); let m; try { m = c.move(san); } catch { break; } if (i % 2 && !m.promotion) { const k = klucz(fen), q = P.get(k) ?? { fen, n: 0, r: {} }; q.n++; q.r[m.from + m.to] = (q.r[m.from + m.to] ?? 0) + 1; P.set(k, q); } } }
+const out = {}; let ile = 0; for (const [k, q] of [...P].sort((a, b) => b[1].n - a[1].n)) { if (q.n < ILE) continue; const o = ocenRuchy(q.fen), top = Math.max(...o.map((m) => m.g)), d = Object.entries(q.r).filter(([r, n]) => n >= q.n * 0.07 && n > 1 && o.find((m) => m.from + m.to === r)?.g > top - 110).sort((a, b) => b[1] - a[1]); if (d.length) { out[k] = d.map(([r, n]) => `${r}:${n}`).join(' '); ile++; } }
+writeFileSync(cel, `// Plik generowany: scripts/szachy-otwarcia.mjs. Skrót pozycji → odpowiedzi czarnych i ile razy je zagrano. Partie z Lichess (CC0), źródło: docs/misje.md.\nexport const OTWARCIA = {\n${Object.entries(out).map(([k, v]) => `'${k}':'${v}'`).join(',\n')},\n};\n`); console.log(`${ile} pozycji`);

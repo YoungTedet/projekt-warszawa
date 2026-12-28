@@ -1,5 +1,6 @@
 // Misja z szachistą (src/misje): zasady partii, siła przeciwnika, rozmowa, zajęty murek i zapis postępu. Bez przeglądarki.
-import { Partia, ruchBota, zGlowy, COFNIEC } from '../src/misje/szachy.js';
+import { Partia, ruchBota, sila, zKsiazki, ELO, COFNIEC } from '../src/misje/szachy.js';
+import { OTWARCIA } from '../src/misje/otwarcia.js';
 import { Chess } from 'chess.js';
 
 let zle = 0; const ok = (co, w, info = '') => { console.log(w ? 'OK  ' : 'BŁĄD', co, info); if (!w) zle++; };
@@ -15,18 +16,18 @@ const graj = (p, ...r) => r.map(([a, b]) => p.ruch(a, b)).at(-1);
 { const p = new Partia(['e4', 'e5']); ok('cofnięcie wraca o ruch gracza i odpowiedź', p.cofnij() && p.ruchy.length === 0 && p.kolej === 'w'); for (let i = 0; i < 5; i++) { p.ruch('e2', 'e4'); p.ruch('e7', 'e5'); p.cofnij(); } ok(`cofnąć można ${COFNIEC} razy`, p.cofniete === COFNIEC && p.ruchy.length > 0); }
 { const a = new Partia(['d4', 'd5', 'c4', 'dxc4']), b = new Partia(a.ruchy); ok('partia wraca z zapisu ruchów', a.fen === b.fen && b.zbite().w.join() === 'p' && b.saldo() === -1); }
 
-// ---------- przeciwnik: kto w miarę ogarnia zasady, powinien częściej wygrywać niż przegrywać ----------
-let ziarno = 11; const los = () => (ziarno = (ziarno * 16807) % 2147483647) / 2147483647, N = Number(process.argv[2]) || 14, w = { b: 0, r: 0, c: 0 }; let ruchow = 0, najdluzej = 0;
-for (let g = 0; g < N; g++) {
-  const p = new Partia(); let m = null; while (!p.wynik() && p.ruchy.length < 240) {
-    if (p.kolej === 'w') m = zGlowy(p.c, 0.82, los); else { const t = performance.now(); m = ruchBota(p.fen, los); najdluzej = Math.max(najdluzej, performance.now() - t); }
-    if (!p.ruch(m.from, m.to, m.promotion)) { ok('ruch zgodny z zasadami', false, `${JSON.stringify(m)} ${p.fen}`); break; } if (p.kolej === 'w' && p.maDosc()) p.poddaj('b');
+// ---------- przeciwnik: ma grać na poziomie ELO, więc słabszy od gracza o 450 punktów lepszego i lepszy od dużo słabszego ----------
+let ziarno = 11, najdluzej = 0; const los = () => (ziarno = (ziarno * 16807) % 2147483647) / 2147483647, N = Number(process.argv[2]) || 8;
+for (const [elo, warunek] of [[ELO + 450, (p) => p > 0.5], [ELO - 375, (p) => p < 0.5]]) {
+  let punkty = 0, ruchow = 0; for (let g = 0; g < N; g++) {
+    const p = new Partia(); while (!p.wynik() && p.ruchy.length < 160) { const bot = p.kolej === 'b', t = performance.now(), m = ruchBota(p.fen, los, bot ? ELO : elo); if (bot) najdluzej = Math.max(najdluzej, performance.now() - t); if (!p.ruch(m.from, m.to, m.promotion)) { ok('ruch zgodny z zasadami', false, `${JSON.stringify(m)} ${p.fen}`); break; } if (p.kolej === 'w' && p.maDosc()) p.poddaj('b'); }
+    const k = p.wynik()?.kto; punkty += k === 'w' ? 1 : k === 'b' ? 0 : p.wynik() ? 0.5 : p.saldo() > 4 ? 1 : p.saldo() < -4 ? 0 : 0.5; ruchow += p.ruchy.length / 2;
   }
-  const k = p.wynik()?.kto; w[k === 'w' ? 'b' : k === 'b' ? 'c' : 'r']++; ruchow += p.ruchy.length / 2;
+  ok(`gracz o sile ${elo} zdobywa ${warunek(1) ? 'więcej' : 'mniej'} niż połowę punktów`, warunek(punkty / N), `${punkty} z ${N}, średnio ${(ruchow / N).toFixed(0)} ruchów`);
 }
-console.log(`     ${N} partii: gracz wygrał ${w.b}, remis ${w.r}, przegrał ${w.c}; średnio ${(ruchow / N).toFixed(0)} ruchów, najdłuższe myślenie ${najdluzej.toFixed(0)} ms`);
-ok('przeciwnik jest łatwy, ale nie bezbronny', w.b >= N * 0.5 && w.c <= N * 0.3);
-{ const p = new Partia(['f3', 'e5', 'g4']); let mat = 0; for (let i = 0; i < 20; i++) { const m = ruchBota(p.fen, los); if (m.from === 'd8' && m.to === 'h4') mat++; } ok('widzi mata w jednym, choć nie zawsze', mat > 5, `${mat} z 20`); }
+ok('odpowiada bez czekania', najdluzej < 1500, `najdłużej ${najdluzej.toFixed(0)} ms`); ok('większe elo to większa uwaga', sila(400).uwaga < sila(700).uwaga && sila(700).uwaga < sila(1200).uwaga && sila(9999).uwaga === 1);
+{ const p = new Partia(['e4']), r = new Set(); for (let i = 0; i < 40; i++) r.add(zKsiazki(p.fen, los)?.to); ok('na e4 odpowiada różnie i jak ludzie', r.size >= 2 && !r.has(undefined), [...r].join(' ')); ok('spis otwarć', Object.keys(OTWARCIA).length > 100, `${Object.keys(OTWARCIA).length} pozycji`); }
+{ const p = new Partia(['f3', 'e5', 'g4']); let mat = 0; for (let i = 0; i < 20; i++) { const m = ruchBota(p.fen, los); if (m.from === 'd8' && m.to === 'h4') mat++; } ok('widzi mata w jednym', mat >= 15, `${mat} z 20`); }
 ok('chess.js: liczba pozycji po trzech posunięciach (8902)', new Chess().perft(3) === 8902);
 
 // ---------- miejsce, murki i rozmowa ----------
