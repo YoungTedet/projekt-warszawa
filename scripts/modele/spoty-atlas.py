@@ -33,6 +33,7 @@ def paint(k, C, P, ok):
         for i, n in enumerate(names):
             x, y, a, b = (int(t) for t in re.search(rf'\b{n}: \[(\d+), (\d+), (\d+), (\d+)\]', src).groups()); im = PLAKAT(x, y, a, b); m = face & (q + 7 * w == i) & (fu > .04) & (fu < .96) & (fv > .03) & (fv < .97); C[m] = im[np.clip(((fv[m] - .03) / .94 * b).astype(int), 0, b - 1), np.clip(((fu[m] - .04) / .92 * a).astype(int), 0, a - 1)] * .92
     return C
+DRUGA = dict(fortepian='klawiatura', dzwon='dzwon_belka')
 if G == 'spoty40': sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from spoty40_farby import maluj
 NAPIS = (1, 1)  # po której stronie rurki jest nazwa sklepu
 A = np.zeros((H, W, 3)); parts = []; at = 0; head = {}
@@ -43,10 +44,12 @@ for k, (X, Y, N) in SLOT.items():
     z = np.load(f'{R}/{k}.npz'); P = z['xyz']; ok = np.abs(P).sum(-1) > 1e-6; C = np.clip(srgb(z['kolor'][..., :3]), 0, 1); C = paint(k, C, P, ok) if G != 'spoty40' else maluj(k, C, z, ok)
     if z['ao'].min() < 1 and k != 'namiot': C = C * (.5 + .5 * np.clip(z['ao'], 0, 1) ** .7)[..., None]
     C = near(C, ~ok); n0 = C.shape[0]; C = np.asarray(Image.fromarray((np.clip(C, 0, 1) * 255).round().astype(np.uint8)).resize((N, N), Image.LANCZOS)) / 255 if n0 != N else C
-    A[Y:Y + N, X:X + N] = C; L = []; q = max(max(abs(z[f'p{i}']).max() for i in range(3)) / 32700, 1e-5)
-    for i in range(3):
-        V = np.c_[np.round(z[f'p{i}'] / q), np.round(z[f'n{i}'] * 127), np.round((z[f'u{i}'] * N + [X, Y]) / [W, H] * 65535)].astype(np.int32); U, I = np.unique(V, axis=0, return_inverse=True); I = I.reshape(-1, 3)
-        I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]; assert len(U) < 65536, k
-        L.append(dict(v=len(U), i=I.size, p=put(U[:, :3].astype(np.int16)), n=put(U[:, 3:6].astype(np.int8)), u=put(U[:, 6:].astype(np.uint16)), x=put(I.astype(np.uint16))))
-    a, b = z['p0'].min(0), z['p0'].max(0); head[k] = dict(q=q, min=[round(float(x), 3) for x in a], max=[round(float(x), 3) for x in b], lod=L); print(k, [l['i'] // 3 for l in L], [l['v'] for l in L])
+    A[Y:Y + N, X:X + N] = C; q = max(max(abs(z[f'p{i}']).max() for i in range(3)) / 32700, 1e-5)
+    for K, cz in ((k, 0), (DRUGA[k], 1)) if 's0' in z else ((k, 0),):  # druga część: ten sam układ, tekstura i pole atlasu, osobny klucz
+        L = []; ile = [(slice(None, int(z[f's{i}']) * 3), slice(int(z[f's{i}']) * 3, None))[cz] if 's0' in z else slice(None) for i in range(3)]
+        for i in range(3):
+            V = np.c_[np.round(z[f'p{i}'][ile[i]] / q), np.round(z[f'n{i}'][ile[i]] * 127), np.round((z[f'u{i}'][ile[i]] * N + [X, Y]) / [W, H] * 65535)].astype(np.int32); U, I = np.unique(V, axis=0, return_inverse=True); I = I.reshape(-1, 3)
+            I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]; assert len(U) < 65536, k
+            L.append(dict(v=len(U), i=I.size, p=put(U[:, :3].astype(np.int16)), n=put(U[:, 3:6].astype(np.int8)), u=put(U[:, 6:].astype(np.uint16)), x=put(I.astype(np.uint16))))
+        p0 = z['p0'][ile[0]]; a, b = p0.min(0), p0.max(0); head[K] = dict(q=q, min=[round(float(x), 3) for x in a], max=[round(float(x), 3) for x in b], lod=L); print(K, [l['i'] // 3 for l in L], [l['v'] for l in L])
 Image.fromarray((np.clip(A, 0, 1) * 255).round().astype(np.uint8)).save(f'{R}/{G}.png'); h = json.dumps(head).encode(); h += b' ' * (-len(h) % 4); D = gzip.compress(len(h).to_bytes(4, 'little') + h + b''.join(parts), 9, mtime=0); open(f'{PUB}/modele/{G}.dat', 'wb').write(D); print(f'{G}.dat', len(D)); open(f'{R}/{G}.rgba', 'wb').write(Image.open(f'{R}/{G}.png').convert('RGBA').tobytes())

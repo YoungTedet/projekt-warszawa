@@ -43,5 +43,9 @@ def sztanga():
         for r, k in ((72, (72, 118, 196)), (62, (38, 66, 118)), (57, (96, 146, 224))): D.ellipse([(X - r) * 2, (Y - r) * 2, (X + r) * 2, (Y + r) * 2], fill=k)
         p.napis(X, Y - 26, '20 KG', 15, (20, 30, 56)); p.napis(X, Y + 6, 'SIŁACZ', 24, (20, 30, 56), font='DejaVuSerif-Bold.ttf', szer=92)
     p.zapisz('sztanga-21')
-for n, f in dict(budka=budka, sztanga=sztanga).items():
+def maluch():
+    O = obrazy('fiat_126p_maluch_-_free'); r = np.random.default_rng(2); w, h = O[1].size; n = np.asarray(Image.fromarray((r.random((h // 8, w // 8)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)) / 255; p = Plotno(O[1]); p.im = Image.fromarray(np.uint8(np.stack([34 + 26 * n, 32 + 23 * n, 30 + 20 * n], -1))); p.zapisz('maluch-1')  # podwozie bez cudzego zdjęcia
+    p = Plotno(O[3]); p.pole((0, 0, 256, 256), (204, 206, 208)); p.pole((14, 14, 242, 242), (168, 30, 34)); p.pole((14, 162, 242, 242), (236, 236, 232)); p.napis(128, 90, 'KWIAT', 62, (240, 238, 232), szer=200); p.napis(128, 202, '126p', 46, (34, 34, 38), szer=128); p.zapisz('maluch-3')
+    p = Plotno(O[4]); p.pole((56, 12, 498, 114), (247, 247, 244)); p.napis(278, 63, 'W0 KWIAT', 58, (20, 20, 22), szer=392); p.zapisz('maluch-4')
+for n, f in dict(budka=budka, sztanga=sztanga, maluch=maluch).items():
     if not KTO or n in KTO: f()
