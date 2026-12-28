@@ -14,6 +14,7 @@ if (process.argv.length < 3) {
 const wybrane = process.argv.slice(2), city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), w = CollisionWorld.fromCity(city);
 const T = new Traffic(city, { blocked: (x, z, y = 0) => w.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => w.hits(x, z, y + 0.4, r, 1) }), DT = 1 / 30;
 let zle = 0;
+while (T.prepare(1000)); // chodniki policzone z góry: inaczej na zajętym komputerze ludzie ruszają, zanim znają przeszkody, i wynik zależy od obciążenia
 for (const s of SPOTY.filter((q) => (wybrane.length ? wybrane.includes(q.id) : q.nr > 40) && !q.dol)) {
   const { w: naMiasto, l } = osie(s), [u0, u1, v0, v1] = zakres(s), gracz = { x: naMiasto(u0 - 6, 0)[0], z: naMiasto(u0 - 6, 0)[1], y: 0, v: 0 }, wSrodku = new Set(), obok = new Set(); let probki = 0;
   for (let i = 0; i < 90 / DT; i++) { T.update(DT, gracz); if (i < 300) continue; for (const p of T.people) { if (!p.live || p.leap) continue; const [u, v] = l(p.x, p.z); if (Math.abs(u - (u0 + u1) / 2) < (u1 - u0) / 2 + 6 && Math.abs(v - (v0 + v1) / 2) < (v1 - v0) / 2 + 6) obok.add(p.id); if (u > u0 + 0.2 && u < u1 - 0.2 && v > v0 + 0.2 && v < v1 - 0.2) { probki++; wSrodku.add(p.id); } } }

@@ -805,3 +805,17 @@ Bierzemy z nich zasady i formaty, a nie hasła, zdjęcia ani układy. Opisy kamp
 | Supermarket internetowy reklamował się na warszawskich autobusach dwuznacznym hasłem i wywołał spór | granica żartu: unikamy podtekstów | https://nowymarketing.pl/wymacalabym-twoja-bulke-kampania-delio-wywolala-dyskusje-o-granicach-reklamy-ooh/ |
 | Wiata sprzyja dłuższemu kontaktowi, nośnik przy arterii wymaga prostoty | drobny dopisek tylko na wiatach i słupach, na dużych tablicach samo hasło | https://www.wirtualnemedia.pl/creative-ooh-jako-element-strategii-marki-od-zasiegu-do-glebokiego-doswiadczenia-odbiorcy,7293642006723040a |
 | Nowe warszawskie wiaty: gablota 120 × 180 cm, podświetlona równo | proporcje 2:3 pola `PLAKATY` | https://www.wirtualnemedia.pl/warexpo-zamawia-nowe-wiaty-przystankowe-w-warszawie-z-gablotami-reklamowymi,7359807783340064a |
+
+## Nazwy zmyślone na nowych spotach (partia C, grudzień 2026)
+
+Wszystkie są wymyślone, a treść na tablicach to żart, nie fakt.
+
+| Nazwa | Gdzie | Co to |
+|---|---|---|
+| Gładzik | leżący billboard, Nowogrodzka | krem „na zmarszczki jezdni” |
+| Szybko & Smuga | gondola do mycia okien, Mariańska i Twarda | firma myjąca okna |
+| Dźwigi i Schody Stopniewski | stare schody ruchome, Marszałkowska | firma od schodów |
+| Zakład Wiat i Ławek Parapet, wiata „Deszczyk” | przystanek w częściach, al. Jana Pawła II | producent wiat |
+| Instytut Mostów Próbnych | miniatura estakady, al. Jana Pawła II | pracownia modeli |
+| Kurier Krawężnika, Głos Kałuży, Pierogi i My, Echo Windy | kiosk w częściach, Nowogrodzka | tytuły prasy |
+| OutPost | automat na paczki, Pereca | istniejąca parodia sieci automatów |
