@@ -190,6 +190,7 @@ Style: 0 szkło, 1 tynk, 2 kamień, 3 handel, −1 gładka ściana, −2 świeci
 - `hallSpots` w `light.js`: szklane hole (`lobby`) dopisuje `decor/skorki.js`, nocą świecą na chodnik.
 - Barwę asfaltu ustala mnożnik na początku `asphalt` w `surface.js`, a nie kolor `road`, bo b/r wierzchołka niesie zużycie.
 - `src/skate/leap.js` – pomoc przy skoku nad schodami: próbne loty liczą dobrą prędkość z geometrii, `leap` w `LEVELS` to [odległość od krawędzi, najsłabsze wybicie], `LEAST` najmniejsza część potrzebnej prędkości. Działa tylko tam, gdzie `collision.stairs()` zna stopnie.
+- Krawędź spotu może grać pod ślizgiem: trzecie pole linii `'klawisze'` lub `'dzwon'` (`src/audio/grajace.js`, `npm run test:grajace`).
 - Sieci sklepów: `src/data/sieci.js` (wzorzec z OSM → nazwa, kolory, znak); znaki rysuje `scripts/grafiki/parodie.py`, a reklamę w witrynie wskazuje `MARKI` w `grafiki-dane.js`.
 - `src/main.js`: `underground.keep(...)` musi stać w osobnej linii; w komentarzu gracz znika pod ziemią (pilnuje `test:znika`).
 - Gra zaczyna się o złotej godzinie; do porównań i pomiarów zawsze podawaj `&pora=day|golden|night`.
