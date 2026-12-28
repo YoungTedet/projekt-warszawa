@@ -65,3 +65,5 @@ Nowa karta: wpis w `dane.js` i `opisy.js`, obrazek `public/img/karty/<id>.webp` 
 - Czcionki Cabin i Cabin Condensed (Impallari Type) oraz Titan One (Rodrigo Fuenzalida), licencja SIL OFL 1.1, pliki z paczek Fontsource, w `src/karty/czcionki`. Treść licencji: `docs/licencje/karty-czcionki-ofl.txt`.
 - Czcionki ekranu partii: Press Start 2P (CodeMan38) i Jersey 10 (Sarah Cadigan-Fried), SIL OFL 1.1, z paczek Fontsource. Litery ą i ę w Press Start 2P były nieczytelne, więc są w osobnym pliku `ogonki-8.woff2` (`scripts/karty-ogonki.py`).
 - Czcionka nowoczesnego wyglądu: Nunito, SIL OFL 1.1, z paczki Fontsource.
+
+Pole `zMisji: 'nazwa misji'` w `dane.js`: kartę daje tylko misja, więc nie ma jej w paczkach ani w sklepie, a album mówi, za co się ją dostaje.

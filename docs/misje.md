@@ -132,3 +132,25 @@ Pliki w `src/misje/randka/`: `randka.js` (przebieg, kamera), `gra.js` (zasady i 
 - Osoby: M109 (`gracjan`) i M144 (`paula`) w `STALI`, więc nie chodzą w tłumie.
 
 Sprawdzone gotowe rozwiązania: silniki dialogów [ink](https://github.com/inkle/ink) i [YarnBound](https://www.npmjs.com/package/yarn-bound) prowadzą rozgałęziony tekst, ale nie znają pada, czasu na odpowiedź ani min, a rozmowy z wyborem mamy już w `scena.js`. Gotowa mimika do three.js, na przykład [TalkingHead](https://github.com/met4citizen/TalkingHead), potrzebuje modelu z kształtami twarzy, których nasze postacie nie mają. Głosów jeszcze nie ma, są napisy.
+
+## 5. Statysta (misja poboczna)
+
+Na placu Defilad, przy skośnej ławie, Kordian Klaps kręci film o rozstaniu i bierze Oskara z ulicy na statystę. Zagadnięcie E albo B na padzie, skrót `?misja=statysta` albo menu, zakładka Miasto. Na minimapie i w Mapach jest znak zapytania, dopóki misja czeka. Co ujęcie reżyser wymyśla coś głupszego, a przed każdym gracz wybiera, co powie Oskar, i od tego zależy trudność i zapłata.
+
+| Ujęcie | Co trzeba zrobić | Co zmienia wybór |
+|---|---|---|
+| Przechodzień | wejść w kadr na słowo „kaloryfer”, minąć krzyżyk z taśmy, gdy Liliana odchodzi, i zniknąć za Brunonem | luźniejsze okna |
+| Przechodzień, który czuje | stanąć na krzyżyku i zrobić minę, którą woła reżyser (A, B, X, Y) | 3 albo 4 miny |
+| Smutek na kołach (deska) | trik w kadrze | dowolny trik albo flip |
+| Gołąb | w kucki wydziobać okruszki i zamierać, gdy Liliana patrzy | co drugi okruszek albo wszystkie |
+| Balet (deska) | sekwencja po kolei: ślizg i trik, flip i manual albo ślizg, flip i obrót | która sekwencja |
+| Kartony (deska) | wyskok i zderzenie ze stosem kartonów | ollie albo flip |
+
+Pieszo gra się z kamery filmowej, a pasek taśmy na dole pokazuje, kiedy co zrobić. Na desce jeździ się zwykłym sterowaniem, a po udanym ujęciu widać je z kamery filmowej. Nieudane ujęcie to „STOP!” i od razu następne, przegrać się nie da. Na końcu gracz wybiera tytuł i ogląda premierę z własnych ujęć. Nagroda raz: 60 do 180 zł i karta „Statysta”. Postęp zapisuje się po każdym ujęciu.
+
+Pliki w `src/misje/statysta/`: `statysta.js` (przebieg), `scenariusz.js` (zasady ujęć, bez three.js), `kwestie.js` (teksty), `miejsce.js` (plan w osiach ławy), `plan.js` (ekipa i sprzęt), `nagranie.js` (nagranie i odtwarzanie póz), `pozy.js`; ekran w `src/ui/misja-statysta.js`. Test: `npm run test:statysta`.
+
+- `nagranie.js` zapisuje pozy i deskę klatka po klatce, więc da się użyć go w innych misjach z powtórką.
+- Przed kartonami jest krawężnik 5,5 cm. `polozKlin()` kładzie na nim klin ze sklejki, który działa tylko w czasie ujęć na desce.
+- Osoby `klaps`, `jagoda`, `bruno`, `liliana` i `filmowiec` w `STALI` nie chodzą w tłumie. Głosów jeszcze nie ma, są napisy.
+- Kamera, reflektor, stołek i megafon: `public/modele/plan.glb`, Poly Haven, CC0 (docs/modele.md).

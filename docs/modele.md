@@ -179,3 +179,7 @@ Części rynny: `modular_metal_gutter_outlet` 0.15 × 0.40 × 0.26 (851 tr.); `m
 ## Sklep z częściami AUTO-GRAT (Poly Haven, CC0)
 
 `public/modele/warsztat.glb` (skrypt `scripts/modele/warsztat.py` i `.mjs`): modele z Poly Haven, licencja CC0 (https://polyhaven.com/license), z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Nazwy modeli są nazwami siatek w pliku i na polyhaven.com. Tekstury podłogi i ścian `public/img/warsztat`: `concrete_floor_worn_001`, `beige_wall_001` (Poly Haven, CC0). `witryna.webp` to zdjęcie naszego wnętrza. Króćce i silnik (`src/misje/auto/modele.js`) są własne.
+
+## Plan filmowy (Poly Haven, CC0)
+
+`public/modele/plan.glb` (`scripts/modele/warsztat.py` i `.mjs` z ostatnim argumentem `plan`): `vintage_video_camera`, `portable_searchlight`, `folding_wooden_stool` i `Megaphone_01` z Poly Haven, licencja CC0 (https://polyhaven.com/license), z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Kartony to `cardboard_box_01`, który był już w grze.
