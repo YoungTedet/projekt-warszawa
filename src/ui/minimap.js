@@ -1,6 +1,6 @@
 import { unpack } from '../data/load.js';
 
-export const SIZE = 110; // średnica minimapy w pikselach ekranu; reszta wymiarów (kropka, N, pastylka) jest niezależna
+export const SIZE = 149; // średnica minimapy w pikselach ekranu; reszta wymiarów (kropka, N, pastylka) jest niezależna
 const SPAN = 300, HIGH = 2; // szerokość widoku w metrach; z lotu powyżej 40 m tyle razy więcej
 const SMALL = 220; // mniejszych budynków (m²) przy tej wielkości nie widać, więc ich nie rysujemy
 const DAY = { ground: '#f3f0ea', grass: '#c9e6b8', pitch: '#b5dca4', plaza: '#ebe6dc', parking: '#e9e7e3', water: '#9fd4f2', casing: '#d9d4ca', minor: '#fff', road: '#fff', building: '#ddd6ca', landmark: '#cbbda5', dot: '#0a84ff', north: '#ff3b30', badge: '#fff', route: '#0a84ff', edge: '#fff' };

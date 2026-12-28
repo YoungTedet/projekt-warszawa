@@ -7,7 +7,7 @@
 #hud .modes { position: absolute; top: 14px; right: 14px; display: flex; gap: 4px; }
 #hud .modes button { padding: 7px 12px; font-variant-numeric: tabular-nums; }
 /* Minimapa: okrągła, z nazwą ulicy na pastylce. Średnicę ustawia SIZE w minimap.js. Długa nazwa nie wychodzi za lewy brzeg ekranu. */
-#hud .map { --szer: var(--srednica, 110px); --tlo: #fff; position: absolute; left: 18px; bottom: 38px; width: var(--szer); height: var(--szer); filter: drop-shadow(0 4px 9px #0005); }
+#hud .map { --szer: var(--srednica, 149px); --tlo: #fff; position: absolute; left: 18px; bottom: 38px; width: var(--szer); height: var(--szer); filter: drop-shadow(0 4px 9px #0005); }
 #hud .map.noc { --tlo: #3a3a3c; }
 #hud .map canvas { width: 100%; height: 100%; display: block; border-radius: 50%; box-shadow: 0 0 0 3px var(--tlo); transition: box-shadow .4s; }
 #hud .sign { position: absolute; left: 50%; top: calc(100% - 3px); transform: translateX(max(-50%, var(--szer) / -2 - 6px)); padding: 4px 10px; border-radius: 99px; background: var(--tlo); color: #1d1d1f; font: 600 12px/15px -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif; white-space: nowrap; transition: background .4s, color .4s; }
@@ -22,4 +22,4 @@
 #hud .help .start { width: 100%; padding: 11px; background: var(--msi); color: #fff; font-size: 16px; font-weight: 600; }
 #hud .help .start:hover { background: #1b4aa3; }
 #hud .help p { margin: 10px 0 0; font-size: 13px; color: #535b68; text-align: center; }
-@media (max-height: 620px), (max-width: 720px) { #hud .map { --szer: calc(var(--srednica, 110px) * .85); } }
+@media (max-height: 620px), (max-width: 720px) { #hud .map { --szer: calc(var(--srednica, 149px) * .85); } }
