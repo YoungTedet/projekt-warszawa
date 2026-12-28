@@ -1,30 +1,46 @@
-// Partia szachów bez DOM i three.js: zasady z biblioteki chess.js, ruchy przeciwnika z js-chess-engine (źródła i licencje: docs/misje.md). Sprawdza ją scripts/szachy-test.mjs.
-// Oskar gra białymi. Tentacion X ma być łatwy: gra na najniższym poziomie silnika, a co kilka ruchów zagrywa z głowy i czegoś nie zauważa (ROZTARGNIENIE).
+// Partia szachów bez DOM i three.js: zasady z biblioteki chess.js, ocena ruchów z js-chess-engine (źródła i licencje: docs/misje.md). Sprawdza ją scripts/szachy-test.mjs.
+// Oskar gra białymi, Tentacion X czarnymi. Jego siłę ustawia jedna liczba: ELO w skali chess.com. Jak ją zmierzono: docs/misje.md.
 import { Chess } from 'chess.js';
-import * as silnik from 'js-chess-engine';
+import * as szukanie from 'js-chess-engine/dist/ai/Search.js';
+import * as ocena from 'js-chess-engine/dist/ai/Evaluator.js';
+import * as zapisFen from 'js-chess-engine/dist/utils/fen.js';
+import * as ruchy from 'js-chess-engine/dist/core/MoveGenerator.js';
+import * as deska from 'js-chess-engine/dist/core/Board.js';
+import * as pola from 'js-chess-engine/dist/utils/conversion.js';
+import { OTWARCIA } from './otwarcia.js';
 
-const { aiMove } = silnik.default ?? silnik;
+const cjs = (m) => m.default ?? m, { Search } = cjs(szukanie), { Evaluator, SCORE_MAX } = cjs(ocena), { parseFEN } = cjs(zapisFen), { generateLegalMoves, applyMoveComplete } = cjs(ruchy), { copyBoard } = cjs(deska), { indexToSquare } = cjs(pola);
 export const WARTOSC = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }, NAZWA = { p: 'pion', n: 'skoczek', b: 'goniec', r: 'wieża', q: 'hetman', k: 'król' };
-export const ROZTARGNIENIE = 0.52, UWAGA = 0.3, COFNIEC = 3, PODDANIE = { przewaga: 9, ruch: 18, ile: 2 }; // część ruchów „z głowy”; szansa, że zauważy wtedy zagrożenie; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
-const druga = (k) => (k === 'w' ? 'b' : 'w');
+export const ELO = 700, COFNIEC = 3, PODDANIE = { przewaga: 9, ruch: 18, ile: 2 }; // siła przeciwnika; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
+const MAT = 3000, druga = (k) => (k === 'w' ? 'b' : 'w'), utnij = (v) => Math.max(-MAT, Math.min(MAT, v));
+// [elo chess.com, jaką część zagrożeń zauważa, niepewność oceny w setnych piona]; zmierzone w meczach z modelem ludzkiego gracza, między punktami prosta.
+const SILA = [[325, 0.75, 50], [670, 0.88, 37.5], [1340, 1, 12]];
+export function sila(elo) { const e = Math.max(SILA[0][0], Math.min(SILA.at(-1)[0], elo)), i = Math.max(1, SILA.findIndex((q) => q[0] >= e)), [a, b] = [SILA[i - 1], SILA[i]], k = (e - a[0]) / (b[0] - a[0]); return { uwaga: a[1] + (b[1] - a[1]) * k, szum: a[2] + (b[2] - a[2]) * k }; }
+const gauss = (los) => Math.sqrt(-2 * Math.log(1 - los())) * Math.cos(2 * Math.PI * los());
+export const klucz = (fen) => { let h = 2166136261; for (const z of fen.split(' ').slice(0, 2).join(' ')) h = Math.imul(h ^ z.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
 
-// Ruch „z głowy”: bierze to, co wisi, lubi środek i szachy, ale nie zawsze widzi, że coś podstawia.
-export function zGlowy(c, uwaga = UWAGA, los = Math.random) {
-  const ja = c.turn(), pelne = Number(c.fen().split(' ')[5]); let best = null, top = -Infinity;
-  for (const m of c.moves({ verbose: true })) {
-    let v = los() * 0.9 + (m.captured ? WARTOSC[m.captured] : 0) + (m.promotion === 'q' ? 8 : m.promotion ? -3 : 0) + (/[+#]/.test(m.san) ? 0.3 : 0); if (m.san.includes('#') && los() < uwaga + 0.1) v += 100;
-    if (los() < uwaga) { c.move(m); let strata = 0; for (const o of c.moves({ verbose: true })) if (o.captured) strata = Math.max(strata, WARTOSC[o.captured] - (c.attackers(o.to, ja).length ? WARTOSC[o.piece] : 0)); c.undo(); v -= strata * 0.95; }
-    if ('nb'.includes(m.piece) && /[18]/.test(m.from[1])) v += 0.5; if (m.piece === 'p' && /[de]/.test(m.from[0]) && pelne < 5) v += 0.6; if (/^O-O/.test(m.san)) v += 1; else if (m.piece === 'k' && pelne < 25) v -= 0.6;
-    if (v > top) { top = v; best = m; }
+// Każdy możliwy ruch: `plytko` to ocena na pierwszy rzut oka, `strata` to ile zabierze najlepsza odpowiedź wraz z wymianami, `obrona`: pole, którego przeciwnik pilnuje.
+const silnik = new Search(0); silnik.qMaxDepth = 4;
+export function ocenRuchy(fen) {
+  const c = new Chess(fen), on = druga(c.turn()), nr = c.moveNumber(), b = parseFEN(fen), wszystkie = generateLegalMoves(b), l = []; silnik.killerMoves.clear();
+  for (const q of c.moves({ verbose: true })) {
+    if (q.promotion && q.promotion !== 'q') continue; const m = wszystkie.find((r) => indexToSquare(r.from).toLowerCase() === q.from && indexToSquare(r.to).toLowerCase() === q.to && (!q.promotion || /q$/i.test(String(r.promotionPiece)))); if (!m) continue; // wieża przy roszadzie i awans na słabszą figurę
+    const d = copyBoard(b); applyMoveComplete(d, m); const g = utnij(-silnik.negamax(d, d.isCheck ? 2 : 1, -SCORE_MAX, SCORE_MAX, 1)), mat = q.san.includes('#'), od = mat ? MAT : utnij(-Evaluator.evaluate(d, d.turn, 1)); l.push({ from: q.from, to: q.to, promotion: q.promotion, plytko: od + (mat ? 0 : zwyczaj(q, nr)), strata: mat ? 0 : od - g, g: mat ? MAT : g, obrona: c.attackers(q.to, on).length > 0 });
   }
+  return l;
+}
+// Przyzwyczajenia z otwarcia, których silnik nie zna: wyprowadzić lekkie figury, zrobić roszadę, nie ruszać króla i wież (w setnych piona).
+const zwyczaj = (q, nr) => nr > 14 ? 0 : /^O-O/.test(q.san) ? 60 : 'nb'.includes(q.piece) && /[18]/.test(q.from[1]) ? 30 : q.piece === 'k' ? -45 : q.piece === 'r' ? -30 : q.piece === 'q' && nr < 8 && !q.captured ? -20 : q.piece === 'p' ? (/[de]/.test(q.from[0]) ? 15 : /[agh]/.test(q.from[0]) ? -15 : 0) : 0;
+// Wybiera jak człowiek: patrzy na wszystkie ruchy, ale część odpowiedzi przeciwnika przeocza. Zagrożenie, które już stoi na planszy (strata przy większości ruchów), zauważa albo przeocza w całości; to, że pole jest pilnowane, widzi prawie zawsze.
+export function jakCzlowiek(l, { uwaga, szum }, los = Math.random) {
+  const s = l.map((m) => m.strata).sort((a, b) => a - b), grozba = Math.max(0, s[s.length >> 1] ?? 0), widziGrozbe = los() < uwaga; let best = null, top = -Infinity;
+  for (const m of l) { const stoi = Math.min(m.strata, grozba), widzi = los() < (m.obrona ? 1 - (1 - uwaga) ** 2 : uwaga), v = m.plytko - (widziGrozbe ? stoi : 0) - (widzi ? m.strata - stoi : 0) + gauss(los) * szum; if (v > top) { top = v; best = m; } }
   return best && { from: best.from, to: best.to, promotion: best.promotion };
 }
+// Pierwsze ruchy tak często, jak grają je ludzie na tym poziomie (otwarcia.js); null, gdy pozycji nie ma w spisie.
+export function zKsiazki(fen, los = Math.random) { const w = OTWARCIA[klucz(fen)]?.split(' ').map((q) => q.split(':')); if (!w) return null; let x = los() * w.reduce((a, q) => a + Number(q[1]), 0); for (const [r, n] of w) if ((x -= Number(n)) <= 0) return new Chess(fen).moves({ verbose: true }).some((m) => m.from + m.to === r) ? { from: r.slice(0, 2), to: r.slice(2, 4) } : null; return null; }
 // Ruch przeciwnika dla pozycji w zapisie FEN: { from, to, promotion }.
-export function ruchBota(fen, los = Math.random) {
-  const c = new Chess(fen); if (los() < ROZTARGNIENIE) return zGlowy(c, UWAGA, los);
-  try { const [z, na] = Object.entries(aiMove(fen, 0))[0], m = c.moves({ verbose: true }).find((q) => q.from === z.toLowerCase() && q.to === na.toLowerCase() && (!q.promotion || q.promotion === 'q')); if (m) return { from: m.from, to: m.to, promotion: m.promotion }; } catch { /* silnik nie zna tej pozycji: ruch z głowy */ }
-  return zGlowy(c, 0.8, los);
-}
+export const ruchBota = (fen, los = Math.random, elo = ELO) => zKsiazki(fen, los) ?? jakCzlowiek(ocenRuchy(fen), sila(elo), los);
 
 export class Partia {
   constructor(ruchy = [], cofniete = 0) { this.c = new Chess(); this.cofniete = cofniete; this.zle = 0; this.poddana = null; for (const r of ruchy) this.c.move(r); }

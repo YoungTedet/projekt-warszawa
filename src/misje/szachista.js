@@ -90,9 +90,9 @@ export class Szachista {
     this.on.krok(dt); this.on.naScene(this.grupa); this.ja.krok(dt); this.ja.naScene(g.body.root); this.plansza.krok(dt); this.kamera(dt); this.mysz.klik = this.mysz.puszczone = false; this.root.visible = true;
   }
   wejscie(dt) {
-    const C = this.g.controls, p = C.pad.poll(), w = { dx: 0, dy: 0, a: false, b: false, x: false, y: false, menu: false }, S = this.stanPada; for (const k of this.klawisze.splice(0)) { if (k === 'ArrowLeft' || k === 'KeyA') w.dx = -1; else if (k === 'ArrowRight' || k === 'KeyD') w.dx = 1; else if (k === 'ArrowUp' || k === 'KeyW') w.dy = 1; else if (k === 'ArrowDown' || k === 'KeyS') w.dy = -1; else if (/^(Enter|NumpadEnter|Space|KeyE)$/.test(k)) w.a = true; else if (k === 'Escape' || k === 'Backspace') w.b = true; else if (k === 'KeyZ') w.x = true; else if (k === 'KeyC') w.y = true; else if (k === 'KeyP') w.menu = true; this.urzadzenie = 'klawisze'; }
+    const C = this.g.controls, p = C.pad.poll(), w = { dx: 0, dy: 0, rx: 0, ry: 0, a: false, b: false, x: false, y: false, menu: false }, S = this.stanPada; for (const k of this.klawisze.splice(0)) { if (k === 'ArrowLeft' || k === 'KeyA') w.dx = -1; else if (k === 'ArrowRight' || k === 'KeyD') w.dx = 1; else if (k === 'ArrowUp' || k === 'KeyW') w.dy = 1; else if (k === 'ArrowDown' || k === 'KeyS') w.dy = -1; else if (/^(Enter|NumpadEnter|Space|KeyE)$/.test(k)) w.a = true; else if (k === 'Escape' || k === 'Backspace') w.b = true; else if (k === 'KeyZ') w.x = true; else if (k === 'KeyC') w.y = true; else if (k === 'KeyP') w.menu = true; this.urzadzenie = 'klawisze'; }
     if (p) {
-      if (p.any) this.urzadzenie = 'pad'; w.a ||= p.hit(B.A); w.b ||= p.hit(B.B); w.x ||= p.hit(B.X); w.y ||= p.hit(B.Y); w.menu ||= p.hit(B.MENU); // gałka i krzyżak: jedno pole na wychylenie, przytrzymane powtarza się
+      if (p.any) this.urzadzenie = 'pad'; w.a ||= p.hit(B.A); w.b ||= p.hit(B.B); w.x ||= p.hit(B.X); w.y ||= p.hit(B.Y); w.menu ||= p.hit(B.MENU); if (Math.hypot(p.rx, p.ry) > 0.18) { w.rx = p.rx; w.ry = p.ry; } // gałka i krzyżak: jedno pole na wychylenie, przytrzymane powtarza się
       const x = p.on(B.RIGHT) ? 1 : p.on(B.LEFT) ? -1 : Math.abs(p.lx) > 0.5 && Math.abs(p.lx) > Math.abs(p.ly) * 0.6 ? Math.sign(p.lx) : 0, y = p.on(B.UP) ? 1 : p.on(B.DOWN) ? -1 : Math.abs(p.ly) > 0.5 && Math.abs(p.ly) > Math.abs(p.lx) * 0.6 ? Math.sign(p.ly) : 0, k = `${x},${y}`; S.t -= dt; if (k !== S.k) { S.k = k; S.t = 0.34; if (x || y) { w.dx = x; w.dy = y; } } else if ((x || y) && S.t <= 0) { S.t = 0.13; w.dx = x; w.dy = y; }
     }
     if (this.mysz.ruszona || this.mysz.klik) { this.urzadzenie = 'mysz'; this.mysz.ruszona = false; } return w;
@@ -111,17 +111,22 @@ export class Szachista {
     if (k === 'Tbliz') return { p: [ot[0] + fx * (1.05 - p) + sx * 0.3, ot[1] + 0.02, ot[2] + fz * (1.05 - p) + sz * 0.3], c: [ot[0], ot[1] - 0.06, ot[2]], fov: 34 };
     const mx = (oj[0] + ot[0]) / 2, mz = (oj[2] + ot[2]) / 2; return { p: [mx + sx * (3.1 - p * 2) + fx * 0.5, 1.45, mz + sz * (3.1 - p * 2) + fz * 0.5], c: [mx, 1.05, mz], fov: 42 };
   }
-  // Partia: 0 z oczu Oskara, 1 z góry, 2 z boku. Gdy przeciwnik myśli, wzrok podnosi się na niego.
+  // Partia z oczu Oskara: siedzi naprzeciwko, widzi swoje ręce, planszę i Tentaciona X. G.on: 0 pochylony wybiera ruch, 1 siedzi prosto i ma przed sobą jego i planszę, 2 patrzy mu w twarz. Widok 1: z góry na planszę.
   planGry(dt) {
-    const w = (u, v, y) => { const [x, z] = punkt(PLANSZA.u + u, PLANSZA.w + v); return [x, WYS + y, z]; }, G = (this.gra ??= { widok: 0, on: 0, p: null }), cel = G.on; G.lift = (G.lift ?? 0) + (cel - (G.lift ?? 0)) * (1 - Math.exp(-dt * 3.2)); const l = G.lift;
-    const q = G.widok === 1 ? { p: w(0, 0.1, 0.98), c: w(0, 0.012, 0), fov: 40 } : G.widok === 2 ? { p: w(1.02, 0.62, 0.74), c: w(-0.04, -0.1, 0.12), fov: 44 } : { p: w(0, 0.56 + 0.16 * l, 0.74 + 0.06 * l), c: w(0, 0.03 - 0.5 * l, 0.017 + 0.2 * l), fov: 40 + 20 * l };
-    if (!G.p) { G.p = q.p; G.c = q.c; G.fov = q.fov; } const z = 1 - Math.exp(-dt * 7); for (let i = 0; i < 3; i++) { G.p[i] += (q.p[i] - G.p[i]) * z; G.c[i] += (q.c[i] - G.c[i]) * z; } G.fov += (q.fov - G.fov) * z; return G;
+    const w = (u, v, y) => { const [x, z] = punkt(PLANSZA.u + u, PLANSZA.w + v); return [x, WYS + y, z]; }, G = (this.gra ??= { widok: 0, on: 0, p: null }), o = this.ja.oczy(), t = this.on.oczy(), mix = (a, b, k) => a.map((q, n) => q + (b[n] - q) * k);
+    G.lift = (G.lift ?? 1) + (G.on - (G.lift ?? 1)) * (1 - Math.exp(-dt * 2.8)); G.siad ??= o; const l = Math.min(1, G.lift), f = Math.max(0, G.lift - 1), glowa = mix(G.siad, o, 0.35), nad = w(0, 0.44, 0.7); // głowa idzie za tułowiem tylko trochę, żeby obraz nie skakał przy każdym sięganiu
+    const q = G.widok === 1 ? { p: w(0, 0.14, 0.95), c: w(0, 0.01, 0), fov: 41 } : { p: mix(mix(glowa, nad, 0.42), glowa, l), c: mix(mix(w(0, -0.1, 0.03), w(0, -0.25, 0.27), l), [t[0], t[1] - 0.1, t[2]], f), fov: 58 + 11 * l - 17 * f };
+    if (!G.p) { G.p = q.p; G.c = q.c; G.fov = q.fov; } const z = 1 - Math.exp(-dt * 6); for (let n = 0; n < 3; n++) { G.p[n] += (q.p[n] - G.p[n]) * z; G.c[n] += (q.c[n] - G.c[n]) * z; } G.fov += (q.fov - G.fov) * z; this.rozgladaj(dt, G); return G;
+  }
+  // Rozglądanie się: prawa gałka albo mysz przy krawędzi ekranu; po puszczeniu wzrok wraca.
+  rozgladaj(dt, G) {
+    const w = this.we ?? {}, M = this.mysz, brzeg = (v) => Math.sign(v) * clamp((Math.abs(v) - 0.84) / 0.16), mysz = this.urzadzenie === 'mysz' && !this.ekran.opcje.length && G.widok === 0, x = w.rx || (mysz ? brzeg(M.x) : 0), y = w.ry || (mysz ? Math.max(0, brzeg(M.y)) : 0), z = 1 - Math.exp(-dt * (x || y ? 3.4 : 5)); G.obrot ??= [0, 0]; const cel = G.widok === 1 ? [0, 0] : [-x * 1.25, y > 0 ? y * 0.8 : y * 0.35]; for (const n of [0, 1]) G.obrot[n] += (cel[n] - G.obrot[n]) * z;
   }
   kamera(dt) {
     const swiatlo = JASNIEJ[this.g.sky.current.id] ?? JASNIEJ.day; this.g.sky.jasniej = swiatlo[this.scenaGry && this.kadr === 'gra' ? 1 : 0]; // jak oko, które przyzwyczaja się do cienia: czarne figury mają być czytelne
-    const c = this.g.camera; this.kadrT = (this.kadrT ?? 0) + dt; const q = this.scenaGry && this.kadr === 'gra' ? this.planGry(dt) : this.plan(this.kadr, this.kadrT); c.position.set(...q.p); c.up.set(0, 1, 0); c.lookAt(...q.c); let fov = q.fov; c.rotation.order = 'YXZ';
+    const c = this.g.camera; this.kadrT = (this.kadrT ?? 0) + dt; const oczy = this.scenaGry && this.kadr === 'gra', q = oczy ? this.planGry(dt) : this.plan(this.kadr, this.kadrT); c.position.set(...q.p); c.up.set(0, 1, 0); c.lookAt(...q.c); let fov = q.fov; c.rotation.order = 'YXZ'; if (oczy) { c.rotation.y += q.obrot[0]; c.rotation.x = clamp(c.rotation.x + q.obrot[1], -1.5, 0.6); }
     if (this.od) { const O = this.od; O.t += dt / 0.9; const k = ease(clamp(O.t)); if (k < 1) { c.position.lerpVectors(O.p, c.position, k); c.quaternion.slerpQuaternions(O.q, c.quaternion.clone(), k); fov = O.fov + (fov - O.fov) * k; } else this.od = null; }
-    const blisko = this.scenaGry && this.kadr === 'gra' && this.gra.widok === 0 ? 0.3 : this.bliska; if (c.near !== blisko) { c.near = blisko; c.fov = 0; } // własny kołnierz nie wchodzi w kadr
+    const blisko = oczy ? 0.3 : this.bliska; if (c.near !== blisko) { c.near = blisko; c.fov = 0; } // własny kołnierz nie wchodzi w kadr
     if (Math.abs(c.fov - fov) > 0.02) { c.fov = fov; c.updateProjectionMatrix(); } this.g.controls.yaw = this.g.mover.yaw = c.rotation.y;
   }
 
@@ -130,8 +135,8 @@ export class Szachista {
   *mrok(na, czas = 0.32) { const od = Number(this.ekran.mrok.style.opacity) || 0; for (let t = 0; t < 1; ) { t = Math.min(1, t + (yield) / czas); this.ekran.ciemno(od + (na - od) * t); } }
   dalejNapis() { const u = this.urzadzenie; return u === 'pad' ? `${nameOf(this.g.controls.pad.kind, B.A)}: dalej` : u === 'klawisze' ? 'Spacja: dalej' : 'Kliknij: dalej'; }
   *kwestia(q, { kadr = true } = {}) {
-    const m = q.kto === 'O' ? this.ja : this.on, s = q.kto === 'O' ? this.on : this.ja, gra = this.scenaGry && this.kadr === 'gra', czas = Math.max(K.czasKwestii(q.tekst), this.glos(q)?.dur ?? 0); this.ekran.mowa(q.kto, K.IMIE[q.kto], q.tekst);
-    if (kadr && !gra) this.ujecie(q.kadr ?? q.kto); if (q.kto === 'O' && this.ja.co !== 'siad') { this.ja.robi(q.klip ?? 'talk'); } m.mowi = 1; s.mowi = 0; m.nastroj = q.nastroj ?? null; s.nastroj = null; const patrzy = () => { this.ja.wzrok = this.on.oczy(); this.on.wzrok = q.wzrok === 'plansza' ? [this.plansza.root.position.x, WYS, this.plansza.root.position.z] : this.ja.oczy(); };
+    const m = q.kto === 'O' ? this.ja : this.on, s = q.kto === 'O' ? this.on : this.ja, oczy = this.scenaGry && this.kadr === 'gra', gra = oczy && !this.poPartii, czas = Math.max(K.czasKwestii(q.tekst), this.glos(q)?.dur ?? 0); this.ekran.mowa(q.kto, K.IMIE[q.kto], q.tekst);
+    if (kadr && !oczy) this.ujecie(q.kadr ?? q.kto); if (q.kto === 'O' && this.ja.co !== 'siad') { this.ja.robi(q.klip ?? 'talk'); } m.mowi = 1; s.mowi = 0; m.nastroj = q.nastroj ?? null; s.nastroj = null; const patrzy = () => { this.ja.wzrok = this.on.oczy(); this.on.wzrok = q.wzrok === 'plansza' ? [this.plansza.root.position.x, WYS, this.plansza.root.position.z] : this.ja.oczy(); };
     for (let t = 0; t < czas; ) { patrzy(); if (!gra) this.ekran.dalej(this.dalejNapis()); t += yield; if (t > 0.25 && !gra && (this.we.a || this.mysz.klik)) break; if (t > czas - 0.35) m.mowi = 0; }
     m.mowi = 0; if (this.ja.co !== 'siad' && q.kto === 'O') this.ja.robi('listen'); this.ekran.dalej(null); this.ekran.mowa(null); yield* this.czekaj(gra ? 0.05 : 0.12);
   }
@@ -147,16 +152,16 @@ export class Szachista {
     yield* this.rozmowa(trwa && k === 0 ? K.DOKONCZ : K.SIADAJ); let p = new Partia(trwa && k === 0 ? Z.ruchy : [], trwa && k === 0 ? Z.cofniete : 0);
     for (;;) {
       const w = yield* this.partia(p); if (!w) { yield* this.wstaje(); return yield* this.rozmowa(K.WYCHODZI); }
-      this.ujecie(w.kto === 'w' ? 'Tbliz' : 'T'); this.ekran.tryb('kino'); yield* this.czekaj(0.4);
+      this.ekran.tryb('kino'); yield* this.czekaj(0.4); // rozmowa po partii dalej z oczu Oskara
       if (w.kto === 'w') { yield* this.rozmowa(w.jak === 'mat' ? K.WYGRANA.mat : K.WYGRANA.poddanie); yield* this.rozmowa(K.WYGRANA.dalej); return yield* this.oddajeMurek(); }
       yield* this.rozmowa(w.kto === 'b' ? K.PRZEGRANA[w.jak] ?? K.PRZEGRANA.mat : K.REMIS); if ((yield* this.wybor(['Rewanż', 'Nie teraz'])) === 1) { yield* this.wstaje(); return yield* this.rozmowa(K.NIE_TERAZ); } p = new Partia();
     }
   }
   *naLawce() {
     yield* this.rozmowa(K.NA_LAWCE); this.ujecie('oba'); if ((yield* this.wybor(['Rewanż', 'Nie teraz'])) === 1) return yield* this.rozmowa(K.NIE_TERAZ.slice(0, 1)); yield* this.rozmowa(K.REWANZ); this.zajmij(); const w = yield* this.partia(new Partia());
-    if (w) { this.ujecie('T'); this.ekran.tryb('kino'); yield* this.rozmowa(K.PO_REWANZU[w.kto ?? 'r']); } yield* this.mrok(1); this.scenaGry = false; this.zwolnij(); this.usadz(); this.stoje(LAWKA.x + Math.cos(LAWKA.a) * 1.25, LAWKA.z + Math.sin(LAWKA.a) * 1.25); this.kadr = null; this.ujecie('oba'); yield* this.mrok(0);
+    if (w) { this.ekran.tryb('kino'); yield* this.rozmowa(K.PO_REWANZU[w.kto ?? 'r']); } yield* this.mrok(1); this.scenaGry = false; this.zwolnij(); this.usadz(); this.stoje(LAWKA.x + Math.cos(LAWKA.a) * 1.25, LAWKA.z + Math.sin(LAWKA.a) * 1.25); this.kadr = null; this.ujecie('oba'); yield* this.mrok(0);
   }
-  *siada() { yield* this.mrok(1); this.scenaGry = true; this.usadz(); const [x, z] = punkt(MY.u, MY.w); Object.assign(this.g.mover, { x, y: WYS, z }); this.ja.staw(x, WYS, z, KAT_W + Math.PI); this.ja.robi('siad', 0); this.widokCiala(false); this.gra = { widok: this.gra?.widok ?? 0, on: 0, p: null }; }
+  *siada() { yield* this.mrok(1); this.scenaGry = true; this.usadz(); const [x, z] = punkt(MY.u, MY.w); Object.assign(this.g.mover, { x, y: WYS, z }); this.ja.staw(x, WYS, z, KAT_W + Math.PI); this.ja.robi('siad', 0); this.widokCiala(false); this.poPartii = false; this.gra = { widok: this.gra?.widok ?? 0, on: 0, p: null }; }
   *wstaje() { yield* this.mrok(1); this.scenaGry = false; this.ekran.tryb('kino'); const [x, z] = punkt(STOI.u, STOI.w); this.stoje(x, z); this.kadr = null; this.ujecie('T'); yield* this.mrok(0); }
   *oddajeMurek() {
     yield* this.mrok(1, 0.6); this.wolna = true; this.scenaGry = false; this.zwolnij(); this.zapisz({ stan: 'wygrana', ruchy: null, cofniete: 0, wygrane: this.zapis.wygrane + 1 }); this.usadz(); const [x, z] = punkt(STOI.u + 1.3, STOI.w + 1.2); this.stoje(x, z); this.ekran.tryb('kino'); this.on.wzrok = null; yield* this.czekaj(0.35);
@@ -166,27 +171,27 @@ export class Szachista {
 
   // ---------- partia ----------
   *partia(p) {
-    this.p = p; yield* this.siada(); const P = this.plansza, E = this.ekran; this.szczegoly(0); P.ustaw(p.figury(), p.zbite()); this.kadr = null; this.ujecie('gra'); E.tryb('gra'); this.kursor ??= 'e2'; this.wybrane = null; this.ostatni = []; this.cisza = 0; this.ileRuchow = 0; this.odswiez(); this.widokCiala(this.gra.widok !== 2); yield* this.mrok(0, 0.5);
+    this.p = p; yield* this.siada(); const P = this.plansza, E = this.ekran; this.szczegoly(0); P.ustaw(p.figury(), p.zbite()); this.kadr = null; this.ujecie('gra'); E.tryb('gra'); this.kursor ??= 'e2'; this.wybrane = null; this.ostatni = []; this.cisza = 0; this.ileRuchow = 0; this.odswiez(); this.widokCiala(true); this.gra.on = 1; this.gra.lift = 1.6; yield* this.mrok(0, 0.5); // siada i najpierw widzi jego
     let w; while (!(w = p.wynik())) {
       if (p.kolej === 'w') { const co = yield* this.mojRuch(p); if (co === 'wyjdz') { this.zapisz({ ruchy: this.wolna ? null : p.ruchy, cofniete: p.cofniete }); E.stan(null); E.zbite(null); E.klawisze(null); this.widokCiala(false); return null; } if (co === 'poddaj') p.poddaj('w'); }
       else { yield* this.jegoRuch(p); if (p.maDosc()) p.poddaj('b'); }
     }
-    this.odswiez(); E.stan(w.jak === 'mat' ? 'Szach-mat' : w.kto === 'w' ? 'Tentacion X się poddaje' : w.kto === 'b' ? 'Poddajesz partię' : `Remis: ${w.jak}`, w.kto === 'w' ? '' : 'szach'); E.klawisze(null); this.gra.on = 0.5; yield* this.czekaj(1.6); E.stan(null); E.zbite(null); P.pokaz({}); this.widokCiala(false); this.zapisz({ ruchy: null, cofniete: 0, przegrane: this.zapis.przegrane + (w.kto === 'b' ? 1 : 0) }); return w;
+    this.odswiez(); E.stan(w.jak === 'mat' ? 'Szach-mat' : w.kto === 'w' ? 'Tentacion X się poddaje' : w.kto === 'b' ? 'Poddajesz partię' : `Remis: ${w.jak}`, w.kto === 'w' ? '' : 'szach'); E.klawisze(null); this.gra.on = 1; yield* this.czekaj(1.6); E.stan(null); E.zbite(null); P.pokaz({}); this.gra.widok = 0; this.gra.on = 2; this.poPartii = true; this.zapisz({ ruchy: null, cofniete: 0, przegrane: this.zapis.przegrane + (w.kto === 'b' ? 1 : 0) }); return w;
   }
   odswiez() {
     const p = this.p, m = this.wybrane ? p.dokad(this.wybrane) : [], mysz = this.urzadzenie === 'mysz'; this.plansza.pokaz({ ostatni: this.ostatni, szach: p.szach(), wybrane: this.wybrane, mozna: m.filter((q) => !q.captured).map((q) => q.to), bicie: m.filter((q) => q.captured).map((q) => q.to), kursor: p.kolej === 'w' && !p.wynik() ? (mysz ? this.pod : this.kursor) : null }); this.ekran.zbite(p.zbite(), p.saldo());
   }
   napisy(p) {
     if (!p) return this.ekran.klawisze(null);
-    const u = this.urzadzenie, k = this.g.controls.pad.kind, n = (i) => nameOf(k, i), zostalo = COFNIEC - p.cofniete, cof = zostalo > 0 && p.ruchy.length > 1 ? `cofnij ruch (${zostalo})` : null, wid = ['widok z góry', 'widok z boku', 'widok Oskara'][this.gra.widok];
-    const l = u === 'pad' ? [['lewa gałka', 'wybór pola'], [n(B.A), this.wybrane ? 'połóż figurę' : 'weź figurę'], [n(B.B), this.wybrane ? 'odłóż' : 'odejdź od planszy'], cof && [n(B.X), cof], [n(B.Y), wid]] : [u === 'mysz' ? ['mysz', 'kliknij figurę, potem pole'] : ['strzałki', 'wybór pola'], u === 'mysz' ? null : ['Enter', this.wybrane ? 'połóż figurę' : 'weź figurę'], ['Esc', this.wybrane ? 'odłóż' : 'odejdź od planszy'], cof && ['Z', cof], ['C', wid]]; this.ekran.klawisze(l.filter(Boolean));
+    const u = this.urzadzenie, k = this.g.controls.pad.kind, n = (i) => nameOf(k, i), zostalo = COFNIEC - p.cofniete, cof = zostalo > 0 && p.ruchy.length > 1 ? `cofnij ruch (${zostalo})` : null, wid = ['pochyl się nad planszę', 'usiądź prosto'][this.gra.widok];
+    const l = u === 'pad' ? [['lewa gałka', 'wybór pola'], [n(B.A), this.wybrane ? 'połóż figurę' : 'weź figurę'], [n(B.B), this.wybrane ? 'odłóż' : 'odejdź od planszy'], cof && [n(B.X), cof], [n(B.Y), wid], ['prawa gałka', 'rozejrzyj się']] : [u === 'mysz' ? ['mysz', 'kliknij figurę, potem pole'] : ['strzałki', 'wybór pola'], u === 'mysz' ? null : ['Enter', this.wybrane ? 'połóż figurę' : 'weź figurę'], ['Esc', this.wybrane ? 'odłóż' : 'odejdź od planszy'], cof && ['Z', cof], ['C', wid], u === 'mysz' && ['krawędź ekranu', 'rozejrzyj się']]; this.ekran.klawisze(l.filter(Boolean));
   }
   *mojRuch(p) {
-    const P = this.plansza, E = this.ekran; this.gra.on = 0; let stoi = 0; this.on.siega = 0; this.odswiez();
+    const P = this.plansza, E = this.ekran; this.gra.on = 1; let stoi = 0; this.on.siega = 0; this.odswiez();
     for (;;) {
       const szach = p.szach(); E.stan(szach ? 'Szach! Broń króla' : 'Twój ruch', szach ? 'szach' : ''); this.napisy(p); this.ja.wzrok = P.punkt(this.kursor, 0); this.on.wzrok = stoi > 9 && stoi % 11 < 3 ? this.ja.oczy() : P.punkt(this.kursor, 0); const bylo = this.urzadzenie; stoi += yield; const w = this.we; let pole = null, zmiana = bylo !== this.urzadzenie;
       if (stoi > 45 && !this.ponaglil) { this.ponaglil = true; this.uwaga('dlugo'); } this.uwagaKrok();
-      if (w.y) { this.gra.widok = (this.gra.widok + 1) % 3; this.widokCiala(this.gra.widok !== 2); }
+      if (w.y) this.gra.widok = 1 - this.gra.widok; if (w.dx || w.dy || w.a || (this.urzadzenie === 'mysz' && this.pod)) this.gra.on = 0; // zaczyna wybierać: nachyla się i zostaje tak do końca ruchu
       if (w.dx || w.dy) { const c = clamp(KOL.indexOf(this.kursor[0]) + w.dx, 0, 7), r = clamp(Number(this.kursor[1]) + w.dy, 1, 8); this.kursor = KOL[c] + r; zmiana = true; }
       if (this.urzadzenie === 'mysz') { const t = P.wskaz(this.mysz.x, this.mysz.y, this.g.camera); if (t !== this.pod) { this.pod = t; zmiana = true; } if (t) this.kursor = t; if (this.mysz.klik) pole = t ?? 'nic'; else if (this.mysz.puszczone && this.wybrane && t && t !== this.wybrane) pole = t; }
       if (w.a) pole = this.kursor;
@@ -194,7 +199,7 @@ export class Szachista {
       if (w.b) { if (this.wybrane) { this.wybrane = null; zmiana = true; } else { this.wybrane = null; this.odswiez(); E.klawisze(null); const k = yield* this.wybor(this.wolna ? ['Graj dalej', 'Zakończ'] : ['Graj dalej', 'Wstań i dokończ później', 'Poddaj partię'], 0); if (k === 1) return 'wyjdz'; if (k === 2) return 'poddaj'; zmiana = true; } }
       if (pole) {
         const f = pole === 'nic' ? null : p.figura(pole); zmiana = true;
-        if (this.wybrane && p.dokad(this.wybrane).some((q) => q.to === pole)) { const r = p.ruch(this.wybrane, pole); this.wybrane = null; this.ponaglil = false; yield* this.kladzie(this.ja, r, 0.42); this.poRuchu(r); return 'ruch'; }
+        if (this.wybrane && p.dokad(this.wybrane).some((q) => q.to === pole)) { const r = p.ruch(this.wybrane, pole); this.wybrane = null; this.ponaglil = false; yield* this.kladzie(this.ja, r, 0.42); this.gra.on = 1; this.poRuchu(r); return 'ruch'; }
         this.wybrane = f?.color === 'w' && pole !== this.wybrane ? pole : null; if (this.wybrane) { this.stuknij(); if (!p.dokad(pole).length) { this.wybrane = null; E.stan('Ta figura nie ma ruchu', 'szach'); this.odswiez(); yield* this.czekaj(0.7); } }
       }
       if (zmiana) this.odswiez();
@@ -218,7 +223,7 @@ export class Szachista {
   }
   *jegoRuch(p) {
     const E = this.ekran, P = this.plansza, o = this.pytaj(p.fen), wiele = p.c.moves().length, czas = (this.ileRuchow < 6 ? 0.7 : 1.1) + Math.random() * (wiele > 24 ? 1.5 : 0.7); E.stan('Tentacion X myśli…', 'on'); E.klawisze(null); this.gra.on = 1; let gdzie = 'e4', nast = 0;
-    for (let t = 0; t < czas || !o.ruch; ) { if (t > nast) { nast = t + 0.35 + Math.random() * 0.5; gdzie = KOL[Math.floor(Math.random() * 6) + 1] + (3 + Math.floor(Math.random() * 4)); } this.on.wzrok = P.punkt(gdzie, 0); this.ja.wzrok = t < 0.5 ? P.punkt(gdzie, 0) : this.on.oczy(); t += yield; this.uwagaKrok(); if (t > 9 && !o.ruch) o.ruch = ruchBota(p.fen); if (this.we.y) { this.gra.widok = (this.gra.widok + 1) % 3; this.widokCiala(this.gra.widok !== 2); } }
-    const r = p.ruch(o.ruch.from, o.ruch.to, o.ruch.promotion ?? 'q'); this.gra.on = 0.35; yield* this.kladzie(this.on, r, 0.62); E.stan(`Tentacion X: ${NAZWA[r.typ]} na ${r.na}${r.bite ? `, bije ${DOPELNIACZ[r.bite.typ]}` : ''}`, r.szach ? 'szach' : ''); this.poRuchu(r); this.gra.on = 0; if (!p.wynik()) yield* this.czekaj(0.35);
+    for (let t = 0; t < czas || !o.ruch; ) { if (t > nast) { nast = t + 0.35 + Math.random() * 0.5; gdzie = KOL[Math.floor(Math.random() * 6) + 1] + (3 + Math.floor(Math.random() * 4)); } this.on.wzrok = P.punkt(gdzie, 0); this.ja.wzrok = t < 0.5 ? P.punkt(gdzie, 0) : this.on.oczy(); t += yield; this.uwagaKrok(); if (t > 9 && !o.ruch) o.ruch = ruchBota(p.fen); if (this.we.y) this.gra.widok = 1 - this.gra.widok; }
+    const r = p.ruch(o.ruch.from, o.ruch.to, o.ruch.promotion ?? 'q'); yield* this.kladzie(this.on, r, 0.62); E.stan(`Tentacion X: ${NAZWA[r.typ]} na ${r.na}${r.bite ? `, bije ${DOPELNIACZ[r.bite.typ]}` : ''}`, r.szach ? 'szach' : ''); this.poRuchu(r); if (!p.wynik()) yield* this.czekaj(0.35);
   }
 }

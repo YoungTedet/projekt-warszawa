@@ -4,7 +4,7 @@ const O = (id, tekst, o = {}) => ({ id, kto: 'O', tekst, ...o }), T = (id, tekst
 export const IMIE = { O: 'Oskar', T: 'Tentacion X' };
 
 export const POCZATEK = [
-  O('01', 'Ej, stary, mógłbyś stąd pójść i usiąść gdzieś indziej? Na przykład na ławce. Bo to jest taki nasz spot i my tutaj lubimy jeździć.'),
+  O('01', 'Siemano, stary, słuchaj, bo Iglica to jeden z najbardziej klasycznych spotów deskorolkowych w Warszawie i wszyscy tutaj jeżdżą. Mógłbyś iść usiąść gdzieś indziej?'),
   T('02', 'Stary, nie ma opcji. To moje ulubione miejsce w Warszawie do grania w szachy. We wszystkich innych gra mi się źle.'),
   O('03', 'Ale jak to, stary? Przecież w szachy możesz grać w każdym miejscu na ziemi.', { klip: 'shrug' }),
   T('04', 'Wiem, ale tu gra mi się najlepiej i tyle. Zostaw mnie już w spokoju. Nie pójdę stąd, będę grał.', { wzrok: 'plansza' }),
