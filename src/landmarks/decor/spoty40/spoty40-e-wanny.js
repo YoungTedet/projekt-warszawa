@@ -1,12 +1,30 @@
 // Wanny z hotelu (39): rura prysznicowa na rantach, kąpiel gumowej kaczki, odwrócona wanna z blatami, palety z płytkami. Wymiary: ../../spoty40/e.js. Wanny to model `wanna`.
+import * as THREE from 'three';
 import { WANNY, garbW } from '../../spoty40/e.js';
-import { los, tuba, faz, rama, pierscien, zwis } from './spoty40-a-narzedzia.js';
+import { los, tuba, faz, sruba, wek, krzywa, zwis } from './spoty40-a-narzedzia.js';
 import { paleta } from './spoty40-c-narzedzia.js';
 import { katownik } from './spoty40-d-narzedzia.js';
 import { Druk, POLE } from './spoty40-e-druk.js';
 import { plakat, GORA, MOSIADZ } from './spoty40-e-narzedzia.js';
 
-const { k: K, co: CO, rura: R, garb: G, palety: P } = WANNY, PI = Math.PI, MIEDZ = 0xb87348, EMALIA = 0xe9e8e2;
+const { k: K, co: CO, rura: R, garb: G, palety: P } = WANNY, PI = Math.PI, MIEDZ = 0xb87348;
+// Emalia odwróconej wanny: jedna gładka powłoka z miękkimi normalnymi i własnym połyskiem, bez faktury. punkt(t, y, g): miejsce na boku (t = kąt, y = wysokość, g = odsunięcie), kier: normalna.
+let emalia = null;
+const PROFIL = [[0.7, 0.355, 0.002], [0.735, 0.39, 0.006], [0.752, 0.407, 0.018], [0.755, 0.41, 0.032], [0.744, 0.399, 0.046], [0.715, 0.37, 0.054], [0.688, 0.343, 0.058], [0.676, 0.331, 0.072], [0.67, 0.327, 0.12], [0.66, 0.323, 0.18], [0.648, 0.318, 0.24], [0.63, 0.309, 0.3], [0.602, 0.293, 0.35], [0.56, 0.267, G.h - 0.042], [0.5, 0.226, G.h - 0.018], [0.42, 0.17, G.h - 0.006], [0.3, 0.1, G.h - 0.002], [0, 0, G.h - 0.002]];
+const owal = (a, b, t) => { const C = Math.cos(t), S = Math.sin(t), k = 1 / (Math.abs(C) ** 2.6 + Math.abs(S) ** 2.6) ** (1 / 2.6); return [C * a * k, S * b * k]; };
+function skorupa(q) {
+  const N = 56, K = PROFIL.length, p = [], I = []; for (const [a, b, y] of PROFIL) for (let i = 0; i < N; i++) { const [u, v] = owal(a, b, (i / N) * 2 * PI), [x, z] = q.world(u, v); p.push(x, y + q.y, z); } for (let j = 0; j < K - 1; j++) for (let i = 0; i < N; i++) { const a = j * N + i, b = j * N + ((i + 1) % N); I.push(a, a + N, b); if (j < K - 2) I.push(b, a + N, b + N); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(I); g.computeVertexNormals(); const A = g.attributes.normal; for (let i = 0; i < N; i++) A.setXYZ((K - 1) * N + i, 0, 1, 0);
+  emalia ??= new THREE.MeshPhongMaterial({ color: 0xdcd6c8, specular: 0x8c8c88, shininess: 85 }); const siatka = new THREE.Mesh(g, emalia); siatka.name = 'emalia wanny'; siatka.userData.lod = { at: 160, near: g, far: null };
+  const punkt = (t, y, e = 0) => { let j = 0; while (j < K - 2 && PROFIL[j + 1][2] < y) j++; const P = PROFIL[j], R0 = PROFIL[j + 1], f = Math.max(0, Math.min(1, (y - P[2]) / (R0[2] - P[2] || 1))), [u, v] = owal(P[0] + (R0[0] - P[0]) * f, P[1] + (R0[1] - P[1]) * f, t), n = e ? kier(t, y) : [0, 0, 0]; return [u + n[0] * e, y + n[1] * e, v + n[2] * e]; };
+  const kier = (t, y) => { const a = punkt(t - 0.02, y), b = punkt(t + 0.02, y), c = punkt(t, y - 0.008), e = punkt(t, y + 0.008), n = wek.jed(wek.kr(wek.minus(e, c), wek.minus(b, a))), o = punkt(t, y); return n[0] * o[0] + n[2] * o[2] < 0 ? n.map((x) => -x) : n; }; return { siatka, punkt, kier };
+}
+// Lwia łapa przykręcona do boku, stopą do nieba: tarcza na skorupie, wygięta noga i cztery palce z pazurami.
+function lapa(m, u, s) {
+  const Z = 0x43362a, J = 0x574633, o = (x, y, v) => [u + x, y, s * v]; m.as = 'zeliwo'; tuba(m, [[...o(0, 0.13, 0.318), 0.012], [...o(0, 0.17, 0.336), 0.05], [...o(0, 0.23, 0.345), 0.058], [...o(0, 0.285, 0.368), 0.045], [...o(0, 0.335, 0.392), 0.031], [...o(0, 0.375, 0.398), 0.03], [...o(0, 0.4, 0.4), 0.036]], 10, Z, { kap: Z });
+  tuba(m, [[...o(0, 0.405, 0.372), 0.03], [...o(0, 0.412, 0.4), 0.044], [...o(0, 0.416, 0.44), 0.043], [...o(0, 0.418, 0.462), 0.026]], 10, J, { kap: Z }); for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.024; tuba(m, [[...o(x, 0.418, 0.44), 0.012], [...o(x * 1.12, 0.412, 0.47), 0.0155], [...o(x * 1.15, 0.416, 0.488), 0.01]], 7, J, { kula: true }); tuba(m, [[...o(x * 1.15, 0.418, 0.488), 0.006], [...o(x * 1.17, 0.43, 0.503), 0.0008]], 5, 0x2b211a); }
+  m.as = 'stal'; for (const x of [-0.035, 0.035]) sruba(m, o(x, 0.255, 0.378), [0, 0.1, s], 0.008, 0x8d8a80, { pod: false });
+}
 export const WANNY_RYSUNKI = {
   // Miedziana rura od deszczownicy przywiązana do rantów, z kolankiem i złączkami.
   ruraPrysznicowa(q, d, p, m) {
@@ -20,13 +38,15 @@ export const WANNY_RYSUNKI = {
     m.as = 'plotno'; const w = CO; for (let i = 0; i < 9; i++) { const a = -0.42 + i * 0.1; m.face([[w + a, 0.575 + 0.012 * Math.sin(i * 2), 0.16], [w + a + 0.1, 0.575 + 0.012 * Math.sin(i * 2 + 2), 0.16], [w + a + 0.1, 0.578, 0.375], [w + a, 0.578, 0.375]], 0xf4f1ea, GORA); m.face([[w + a, 0.578, 0.375], [w + a + 0.1, 0.578, 0.375], [w + a + 0.1, 0.2 + 0.03 * los(i), 0.4 + 0.012 * Math.sin(i * 2 + 2)], [w + a, 0.2 + 0.03 * los(i), 0.4 + 0.012 * Math.sin(i * 2)]], i === 4 ? 0x2f7f9b : 0xf4f1ea, [0, 0.1, 1]); }
     m.as = 'plotno'; for (let i = 0; i < 26; i++) { const a = los(i + 3) * 2 * PI, l = 0.28 + 0.2 * los(i + 13), C = Math.cos(a), S = Math.sin(a), b = [-CO, 0.4, 0]; const Q = (t) => [b[0] + C * l * t, b[1] + 0.42 * t - 0.36 * t * t + 0.1 * los(i) * t, b[2] + S * l * t * 0.75]; for (let k = 0; k < 4; k++) { const x = Q(k / 4), z = Q((k + 1) / 4), g = 0.03 * Math.sin(((k + 0.4) / 4.4) * PI) + 0.004, e = 0.03 * Math.sin(((k + 1.4) / 4.4) * PI) * (k < 3) + 0.002; for (const s of [-1, 1]) m.face([[x[0] - S * g, x[1], x[2] + C * g], [x[0] + S * g, x[1], x[2] - C * g], [z[0] + S * e, z[1], z[2] - C * e], [z[0] - S * e, z[1], z[2] + C * e]], i % 3 ? 0x3d6b31 : 0x4f8040, [0, s, 0]); } } m.lathe(-CO, 0, [[0.34, 0.33], [0.26, 0.4], [0, 0.41]], 12, 0x3b2a1c);
   },
-  // Wanna dnem do góry: owalna misa z emalii, po obu stronach łazienkowe blaty na klinach; łapy stoją obok.
+  // Wanna dnem do góry: gładka emalia z wywiniętym rantem, odpływ z korkiem, odpryski i łapy na bokach; po obu stronach łazienkowe blaty na klinach.
   odwroconaWanna(q, d, p, m) {
-    const h = G.h, N = 28, pr = [[0.72, 0.37, 0.02], [0.73, 0.38, 0.045], [0.68, 0.345, 0.07], [0.66, 0.335, 0.2], [0.62, 0.32, 0.33], [0.54, 0.27, h - 0.035], [0.4, 0.19, h - 0.004]], el = ([a, b, y], t) => { const C = Math.cos(t), S = Math.sin(t), k = 1 / (Math.abs(C) ** 2.6 + Math.abs(S) ** 2.6) ** (1 / 2.6); return [C * a * k, y, S * b * k]; }; m.as = 'lakier';
-    for (let j = 0; j < pr.length - 1; j++) for (let i = 0; i < N; i++) { const a = (i / N) * 2 * PI, b = ((i + 1) / N) * 2 * PI, t = (a + b) / 2, z = pr[j + 1][2] - pr[j][2], w = pr[j][0] - pr[j + 1][0]; m.face([el(pr[j], a), el(pr[j], b), el(pr[j + 1], b), el(pr[j + 1], a)], EMALIA, [Math.cos(t) * z, w, Math.sin(t) * z]); } m.face(Array.from({ length: N }, (_, i) => el(pr.at(-1), (i / N) * 2 * PI)), 0xdcdad2, GORA); m.as = 'stal'; pierscien(m, rama([0.24, h - 0.003, 0]), 0.012, 0.035, 0.001, 0xb9bdbf, 14); pierscien(m, rama([0.24, h - 0.003, 0]), 0, 0.012, 0.0008, 0x17181a, 10);
+    const h = G.h, S = skorupa(q), odprysk = (t, y, r, nr) => { const a = (f, x, g) => S.punkt(t + (Math.cos(f) * x) / 0.5, y + Math.sin(f) * x * 0.8, g), w = (g, x, c, z) => { m.as = z; const P = Array.from({ length: 9 }, (_, i) => a((i / 9) * 2 * PI, x * (0.65 + 0.5 * los(nr * 9 + i)), g)); m.face(P, c, S.kier(t, y)); }; w(0.0014, r, 0x8a4c2a, 'rdza'); w(0.0022, r * 0.62, 0x3a2a22, 'zeliwo'); };
+    for (const [n, [t, y, r]] of [[-1.95, 0.029, 0.014], [-1.2, 0.17, 0.028], [-1.42, 0.36, 0.034], [-2.05, 0.3, 0.02], [-1.75, 0.1, 0.018], [1.25, 0.029, 0.013], [1.8, 0.24, 0.03], [1.5, 0.37, 0.03], [2.1, 0.12, 0.02]].entries()) odprysk(t, y, r, n + 1);
+    m.as = 'stal'; m.lathe(0.17, 0, [[0.052, h - 0.003], [0.05, h + 0.003], [0.036, h + 0.004], [0.034, h - 0.001]], 22, 0xb8924a); m.lathe(0.17, 0, [[0.031, h - 0.003], [0.03, h + 0.005], [0.022, h + 0.008], [0, h + 0.009]], 18, MOSIADZ); m.as = 'guma'; m.lathe(0.17, 0, [[0.036, h - 0.0005], [0.03, h - 0.0005]], 18, 0x17181a); m.as = 'stal'; tuba(m, krzywa([[0.17, h + 0.009, 0], [0.13, h + 0.004, -0.07], [0.09, h + 0.002, -0.15], [0.1, h - 0.026, -0.258], [0.11, h - 0.1, -0.318], [0.1, h - 0.19, -0.334]], 5, 0.004), 5, MOSIADZ);
+    for (const a of [-1, 1]) for (const b of [-1, 1]) lapa(m, a * 0.44, b);
     for (const s of [-1, 1]) { const n = 9, u0 = 0.36, u1 = G.u, w = G.w; m.as = 'kamien'; for (let i = 0; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n, y0 = garbW(a) + 0.002, y1 = garbW(b) + 0.002, g = 0.03; m.face([[s * a, y0, -w], [s * b, y1, -w], [s * b, y1, w], [s * a, y0, w]], 0x8fa79a, [s * 0.3, 1, 0]); for (const v of [-1, 1]) m.face([[s * a, Math.max(0.002, y0 - g), v * w], [s * b, Math.max(0.002, y1 - g), v * w], [s * b, y1, v * w], [s * a, y0, v * w]], 0x7d9488, [0, 0, v]); m.as = 'kamien'; }
       m.as = 'gres'; for (let i = 0; i < 5; i++) { const a = 0.62 + i * 0.24; m.face([[s * a, garbW(a) + 0.0032, -w + 0.05], [s * (a + 0.012), garbW(a + 0.012) + 0.0032, -w + 0.05], [s * (a + 0.012), garbW(a + 0.012) + 0.0032, w - 0.05], [s * a, garbW(a) + 0.0032, w - 0.05]], i % 2 ? 0xdfe6e0 : 0xc9d3cc, GORA); } for (const [u, y] of [[0.95, garbW(0.95) - 0.03], [1.35, garbW(1.35) - 0.03]]) for (const v of [-0.22, 0.22]) d.box(q, Math.min(s * (u - 0.05), s * (u + 0.05)), Math.max(s * (u - 0.05), s * (u + 0.05)), v - 0.09, v + 0.09, 0, Math.max(0.02, y), [0.92, 0.82, 0.66], 51 + u * 9 + v * 5); }
-    m.as = 'stal'; for (let i = 0; i < 4; i++) { const u = -0.5 + i * 0.27, v = -0.62 - 0.05 * los(i); m.lathe(u, v, [[0.035, 0], [0.05, 0.015], [0.045, 0.04], [0.028, 0.06], [0.03, 0.1], [0.045, 0.13], [0.04, 0.16], [0, 0.17]], 9, MOSIADZ); }
+    return [S.siatka];
   },
   // Dwie palety z paczkami płytek, na wierzchu ułożone wzory; stalowe kątowniki na krawędziach.
   paletyZPlytkami(q, d, p, m) {
