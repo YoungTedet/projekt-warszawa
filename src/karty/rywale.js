@@ -1,4 +1,4 @@
-// Rywale przy stołach karciarzy: talia (klucz z TALIE albo własna lista kart za 90–100 punktów) i poziom 1–3 (jak dobrze liczy bot, patrz POZIOMY w partia.js).
+// Rywale przy stołach karciarzy: talia (klucz z TALIE albo własna lista kart za 90–100 punktów) i poziom 1–3 (jak dobrze liczy bot, patrz POZIOMY w zasady.js).
 // id = osoba z LUDZIE (src/people/karciarze-scena.js). Kto nie siedzi przy stole, nie pokazuje się w oknie wyzwania; „patelnia" czeka na trzeci stół.
 export const RYWALE = [
   { id: 'bartek', imie: 'Bartek', opis: 'Kurier na przerwie. Gra dopiero od wczoraj', talia: 'zbawix', poziom: 1 },

@@ -290,6 +290,7 @@ export const DEFS = {
 };
 
 // Wszystkie klatki w jednej tablicy; każda pętla ma na końcu powtórzony pierwszy wiersz, żeby filtr liniowy domykał cykl.
+export { palm, sit, gesture }; // klocki póz dla postaci sterowanych z kodu (src/misje/postac.js)
 export function bakeClips() {
   const names = Object.keys(DEFS), H = names.reduce((s, k) => s + (DEFS[k].n + 1) * (DEFS[k].low ? 2 : 1), 0), data = new Float32Array(ROW * 4 * H), CLIPS = {}; let row = 0;
   for (const k of names) {
