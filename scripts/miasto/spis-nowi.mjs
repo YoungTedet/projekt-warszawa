@@ -1,0 +1,8 @@
+// Dopisuje do src/people/obsada-spis.js osoby, które są w public/miasto/miasto.dat, a nie ma ich w spisie (po dolacz.mjs): node scripts/miasto/spis-nowi.mjs
+// Styl, rolę i wiek w grze podaje pole „spis” wpisu w scripts/miasto/nowi.json. Reszta (wzrost, kolory, rzeczy) pochodzi z gotowej siatki.
+import fs from 'node:fs'; import { gunzipSync } from 'node:zlib';
+const root = new URL('../../', import.meta.url), P = new URL('src/people/obsada-spis.js', root), b = gunzipSync(fs.readFileSync(new URL('public/miasto/miasto.dat', root))), h = b.readUInt32LE(0), { osoby } = JSON.parse(b.subarray(4, 4 + h));
+const { OSOBY } = await import(P.href), N = new Map(JSON.parse(fs.readFileSync(new URL('nowi.json', import.meta.url))).map((n) => [n.id, n.spis ?? {}])), STYLE = ['miasto', 'ulica', 'warstwy', 'pracownia', 'klasyka', 'trening', 'lato', 'weekend', 'biuro'];
+OSOBY.forEach((o, i) => { if (osoby[i]?.id !== o.id) throw new Error(`Spis i miasto.dat różnią się od pozycji ${i}: ${o.id} i ${osoby[i]?.id}`); });
+const nowe = osoby.slice(OSOBY.length).map((o) => { const q = { ...o, ...N.get(o.id) }; if (!STYLE.includes(q.styl)) throw new Error(`${o.id}: podaj styl w nowi.json (spis.styl)`); return '  ' + JSON.stringify(Object.fromEntries(['id', 'imie', 'w', 'wiek', 'styl', 'karnacja', 'skala', 'dluga', 'rower', 'kask', 'rola', 'kolory', 'ma'].filter((k) => !['dluga', 'rower', 'kask', 'rola'].includes(k) || q[k]).map((k) => [k, q[k]]))); });
+const s = fs.readFileSync(P, 'utf8'), k = s.lastIndexOf('\n];'); if (nowe.length) fs.writeFileSync(P, `${s.slice(0, k).replace(/,?$/, ',')}\n${nowe.join(',\n')},${s.slice(k)}`); console.log('dopisane', nowe.length, 'razem', osoby.length);

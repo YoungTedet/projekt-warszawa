@@ -55,8 +55,14 @@ export function osoba(A, warstwa) {
     if (slot < 0) slot = /Góra|Kurtk|Sweter|Plaszcz/.test(nazwa) ? 0 : /Bottom|Dół|Spodn|Spódnic|nogawek|Podwini/.test(nazwa) ? 1 : [0, 1, 2, 4][[...grupy.keys()].sort((x, y) => grupy[y] - grupy[x])[0]];
     for (let i = 0; i < cnt; i++) W.meta.set([w + 1, 0, alfa, slot], (at + i) * 4); const ix = g.index; const ni = ix?.count ?? cnt; for (let i = 0; i < ni; i++) W.idx.push(at + (ix ? ix.getX(i) : i)); nazwy.push({ nazwa: o.name, od: at, ile: cnt }); at += cnt;
   }
-  if (!process.env.WZOR) dlonie(W, ile, A.recipe?.base === 'm' ? 'M' : 'K'); return { ...W, czesci: nazwy, ile, k, kat: KAT, szczyt, pominiete, rzeczy: [...new Set(rzeczy)], klucze: [...klucze], ciemne, wzrost: 1.76 / k * A.scale };
+  fartuch(W, nazwy); if (!process.env.WZOR) dlonie(W, ile, A.recipe?.base === 'm' ? 'M' : 'K'); return { ...W, czesci: nazwy, ile, k, kat: KAT, szczyt, pominiete, rzeczy: [...new Set(rzeczy)], klucze: [...klucze], ciemne, wzrost: 1.76 / k * A.scale };
 }
+// Fartuch z szafy przylega do ciała, a rozkloszowana spódnica przez niego przebija: każdy jego punkt odsuwamy przed najdalszy punkt spódnicy, bluzki lub kamizelki w promieniu 3 cm.
+const fartuch = (W, czesci) => {
+  const F = czesci.filter((q) => q.nazwa.startsWith('Szafa_apron_')); if (!F.length) return; const S = 0.01, M = new Map(), kl = (y, z) => Math.round(y / S) * 1000 + Math.round(z / S) + 500, w = (q, i) => i >= q.od && i < q.od + q.ile, T = czesci.filter((q) => /^Szafa_(bottom|top|outer)_/.test(q.nazwa));
+  for (let i = 0; i < W.idx.length; i += 3) { const t = [W.idx[i], W.idx[i + 1], W.idx[i + 2]]; if (!T.some((q) => w(q, t[0]))) continue; for (let u = 0; u <= 6; u++) for (let v = 0; v <= 6 - u; v++) { const k = [u / 6, v / 6, 1 - (u + v) / 6], [x, y, z] = [0, 1, 2].map((e) => t.reduce((q, j, n) => q + W.pos[j * 3 + e] * k[n], 0)); if (x > 0) M.set(kl(y, z), Math.max(M.get(kl(y, z)) ?? 0, x)); } }
+  for (const q of F) for (let i = q.od; i < q.od + q.ile; i++) { const [x, y, z] = W.pos.subarray(i * 3, i * 3 + 3); if (x < 0.03) continue; let m = 0; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) m = Math.max(m, M.get(kl(y + a * S, z + b * S)) ?? 0); if (m + 0.012 > x) W.pos[i * 3] = m + 0.012; }
+};
 // Palce rozluźnione i kod palca dla palce.js, jak dlonie() w scripts/setka.mjs, tylko w osiach gry.
 function dlonie({ pos: P, nor: N, bone: J4, wag: Wg, usta }, n, rodzaj) {
   for (const [kosc, z] of [[8, -1], [9, 1]]) for (let i = 0; i < n; i++) {
