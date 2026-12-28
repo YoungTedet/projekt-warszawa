@@ -1,0 +1,332 @@
+{
+ "postac": "Oskar, 18 lat, skater z centrum Warszawy",
+ "data": "2026-12-28",
+ "model": "eleven_v4",
+ "ustawienia": {
+  "stability": 0.35,
+  "similarity_boost": 0.75,
+  "language_code": "pl",
+  "format": "mp3 44,1 kHz 128 kb/s",
+  "seed": {
+   "a": 7197,
+   "b": 7198,
+   "c": 7199,
+   "d": 7200
+  }
+ },
+ "kwestie": {
+  "a": {
+   "tekst": "Siema, Oskar jestem. Mam osiemnaście lat, deskę i jakieś dwanaście złotych do piątku.",
+   "wskazowki": [
+    "casual",
+    "friendly"
+   ]
+  },
+  "b": {
+   "tekst": "Dobra, czekaj, czekaj. Czyli mam pojechać na drugi koniec Centrum, znaleźć typa, którego nigdy nie widziałem, i oddać mu plecak? I nie pytać, co jest w środku? No spoko. Co może pójść nie tak.",
+   "wskazowki": [
+    "casual",
+    "skeptical"
+   ]
+  },
+  "c": {
+   "tekst": "O kurde, widziałeś to? Siadło! Normalnie siadło!",
+   "wskazowki": [
+    "excited",
+    "amazed"
+   ]
+  },
+  "d": {
+   "tekst": "Nie no, serio, nic mi nie jest. Daj mi chwilę. Ała.",
+   "wskazowki": [
+    "out of breath",
+    "in pain"
+   ]
+  }
+ },
+ "uwagi": [
+  "Typ głosu wynika z opisu i etykiet w bibliotece, nie z odsłuchu.",
+  "Wiek w metadanych to tylko kategoria (young); biblioteka nie podaje lat.",
+  "okres_wypowiedzenia_dni: ile dni głos ma działać po wycofaniu z biblioteki przez właściciela.",
+  "f0_hz to mediana wysokości głosu zmierzona własnym skryptem, wartość przybliżona.",
+  "zgodnosc_slow: udział słów zgodnych z tekstem według lokalnego faster-whisper large-v3-turbo."
+ ],
+ "glosy": [
+  {
+   "nr": 1,
+   "typ": "wyluzowany",
+   "nazwa": "Jakub - Laid-back and Charismatic",
+   "voice_id": "fLZhk4WU3IP6iEe0HEPQ",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A relaxed, young Polish male voice with a natural standard accent and an easygoing, friendly charm. His casual, genuine tone feels effortlessly authentic, perfect for vlogs, podcast clips, and social media storytelling.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "confident",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 4015,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "1-a.mp3",
+     "sekundy": 5.76,
+     "f0_hz": 159,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 46
+    },
+    "b": {
+     "plik": "1-b.mp3",
+     "sekundy": 12.48,
+     "f0_hz": 150,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 94
+    },
+    "c": {
+     "plik": "1-c.mp3",
+     "sekundy": 4.24,
+     "f0_hz": 256,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 29
+    },
+    "d": {
+     "plik": "1-d.mp3",
+     "sekundy": 4.64,
+     "f0_hz": 174,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 34
+    }
+   }
+  },
+  {
+   "nr": 2,
+   "typ": "energiczny",
+   "nazwa": "Dawid - Upbeat, Natural and Direct",
+   "voice_id": "jFuC9cNVx2OxelAYNQBf",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A fresh, direct voice of a young man with a natural, conversational tone. Well-suited for Reels, Shorts, and social media advertisements.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "excited",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "2-a.mp3",
+     "sekundy": 6.0,
+     "f0_hz": 155,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 46
+    },
+    "b": {
+     "plik": "2-b.mp3",
+     "sekundy": 13.04,
+     "f0_hz": 160,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 94
+    },
+    "c": {
+     "plik": "2-c.mp3",
+     "sekundy": 4.48,
+     "f0_hz": 242,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 29
+    },
+    "d": {
+     "plik": "2-d.mp3",
+     "sekundy": 4.88,
+     "f0_hz": 175,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 34
+    }
+   }
+  },
+  {
+   "nr": 3,
+   "typ": "zadziorny",
+   "nazwa": "Plkovski - Young and Lively Narrator",
+   "voice_id": "BOyJTs1JGbw0WE5GZtH8",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "Young male voice. Good for Social media.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "sassy",
+   "zastosowanie": "social_media",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 180,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "3-a.mp3",
+     "sekundy": 6.08,
+     "f0_hz": 168,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 46
+    },
+    "b": {
+     "plik": "3-b.mp3",
+     "sekundy": 13.44,
+     "f0_hz": 190,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 94
+    },
+    "c": {
+     "plik": "3-c.mp3",
+     "sekundy": 4.72,
+     "f0_hz": 252,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 29
+    },
+    "d": {
+     "plik": "3-d.mp3",
+     "sekundy": 5.68,
+     "f0_hz": 208,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 34
+    }
+   }
+  },
+  {
+   "nr": 4,
+   "typ": "zachrypnięty",
+   "nazwa": "Wiktor - Hoarse and Moody",
+   "voice_id": "Mmjvne5i15kUnfr4fQF3",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A young, dynamic voice with a warm and engaging timbre. The tone is friendly and natural, with a gentle enthusiasm that attracts attention. Perfect for conversations with clients, advertisements or narratives where both professionalism and a personal touch are important. The voice sounds slightly confident, but not intrusive, which allows you to build a positive relationship with the recipient.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "formal",
+   "zastosowanie": "conversational",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "4-a.mp3",
+     "sekundy": 6.0,
+     "f0_hz": 140,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 46
+    },
+    "b": {
+     "plik": "4-b.mp3",
+     "sekundy": 12.56,
+     "f0_hz": 143,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 94
+    },
+    "c": {
+     "plik": "4-c.mp3",
+     "sekundy": 4.24,
+     "f0_hz": 246,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 29
+    },
+    "d": {
+     "plik": "4-d.mp3",
+     "sekundy": 5.2,
+     "f0_hz": 171,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 34
+    }
+   }
+  },
+  {
+   "nr": 5,
+   "typ": "zwyczajny, swobodny",
+   "nazwa": "Ivain - Casual",
+   "voice_id": "B5X2uqzXZ7NcHyjPiCnr",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "Young Polish male voice.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "casual",
+   "zastosowanie": "narrative_story",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "5-a.mp3",
+     "sekundy": 5.92,
+     "f0_hz": 129,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 46
+    },
+    "b": {
+     "plik": "5-b.mp3",
+     "sekundy": 12.16,
+     "f0_hz": 162,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 94
+    },
+    "c": {
+     "plik": "5-c.mp3",
+     "sekundy": 4.4,
+     "f0_hz": 230,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 29
+    },
+    "d": {
+     "plik": "5-d.mp3",
+     "sekundy": 4.56,
+     "f0_hz": 173,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 34
+    }
+   }
+  },
+  {
+   "nr": 6,
+   "typ": "cichy, miękki",
+   "nazwa": "Adrian - Soft & Breezy Casual",
+   "voice_id": "lc6Dl3NzLdwoeMtGGKjy",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A gentle, airy, and naturally conversational young male voice. Delivers a relaxed, authentic, and modern tone with a subtle, breezy intimacy. Perfect for lifestyle narrations, thoughtful podcasts, mindfulness apps, explainer videos, and organic dialogue. Native Polish speaker with smooth multi-language support.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "casual",
+   "zastosowanie": "conversational",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "6-a.mp3",
+     "sekundy": 5.6,
+     "f0_hz": 126,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 46
+    },
+    "b": {
+     "plik": "6-b.mp3",
+     "sekundy": 11.6,
+     "f0_hz": 152,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 94
+    },
+    "c": {
+     "plik": "6-c.mp3",
+     "sekundy": 4.24,
+     "f0_hz": 229,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 29
+    },
+    "d": {
+     "plik": "6-d.mp3",
+     "sekundy": 4.8,
+     "f0_hz": 168,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 34
+    }
+   }
+  }
+ ]
+}
