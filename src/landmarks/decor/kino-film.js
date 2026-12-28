@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 export const UJECIE = 7, UJEC = 6, KW = 800, KH = 450, NAPIS = 44; // sekundy, liczba ujęć, kadr w pikselach, wysokość wiersza napisów
 const W = KW * 2, H = KH * 3 + NAPIS * UJEC, PI = Math.PI;
-const NAPISY = ['', '– Kapitanie, a my właściwie dokąd lecimy?', '– Byle dalej od Domaniewskiej.', '– Widać już Pałac. Proszę zapiąć pasy.', '– A ten na desce? – Ten już dawno odleciał.', '– Zostajemy? – Do ostatniego nocnego.'];
+const NAPISY = ['Zaczynamy, gdy zrobi się ciemno', '– Kapitanie, a my właściwie dokąd lecimy?', '– Byle dalej od Domaniewskiej.', '– Widać już Pałac. Proszę zapiąć pasy.', '– A ten na desce? – Ten już dawno odleciał.', '– Zostajemy? – Do ostatniego nocnego.'];
 // Samolot z boku, dziób w prawo, długość 2 (x od −1 do 1): kadłub ze statecznikiem oraz skrzydło. Ten sam obrys mają szyldy i ścianka.
 export const SAMOLOT = [[-1, 0.42], [-0.84, 0.42], [-0.62, 0.13], [0.55, 0.13], [0.8, 0.1], [0.95, 0.03], [1, -0.03], [0.93, -0.08], [0.7, -0.12], [-0.45, -0.12], [-0.8, 0], [-0.95, 0.06], [-1.04, 0.1], [-0.92, 0.12]];
 export const SKRZYDLO = [[0.18, -0.03], [-0.34, -0.36], [-0.48, -0.36], [-0.2, -0.05]], STER = [[-0.8, 0.12], [-1.06, -0.04], [-1.14, -0.04], [-0.98, 0.12]], OGON = [[-1, 0.42], [-0.84, 0.42], [-0.62, 0.13], [-0.92, 0.12]];
@@ -68,6 +68,9 @@ export const FILM_GLSL = `uniform sampler2D tFilm;
     else if (n < 4.5) { float m = length(w - vec2(.92 + .05 * f, .53)); c = mix(vec3(.10, .13, .33), vec3(.30, .22, .48), 1. - q.y); vec3 l = vec3(.99, .92, .72) * (.86 + .16 * nFbm(w * 7. + 3.)); c = mix(c + vec3(.35, .28, .22) * exp(-max(0., m - .34) * 5.), l, smoothstep(.352, .344, m)); g = (q - vec2(.28 + .46 * f, .50 + .20 * (1. - 4. * (f - .5) * (f - .5)) - .14)) * 1.5 + .5; }
     else { c = mix(vec3(1., .55, .26), vec3(.36, .34, .62), smoothstep(.12, .95, q.y)); c = mix(c, vec3(1., .90, .62), smoothstep(.13, .12, length(w - vec2(.70, .22 + .10 * f)))); c = mix(c, vec3(1., .68, .50), fChmury(vec2(w.x * 1.2 - f * .25, w.y * 5. + 4.)) * .55); g = (q - vec2(.5, .5)) * (.95 - .06 * f) + .5; }
     k = kadr(n, g); c = mix(c, k.rgb, k.a);
-    vec2 p = vec2((q.x - .5) * 1.12 + .5, (q.y - .045) / .098); if (p.y > 0. && p.y < 1. && p.x > 0. && p.x < 1.) { vec4 z = texture2D(tFilm, vec2(p.x * .5, 1. - (${KH * 3}. + (n + 1. - p.y) * ${NAPIS}.) / ${H}.)); c = mix(c, z.rgb, z.a * smoothstep(.12, .16, f) * (1. - smoothstep(.86, .9, f))); }
+    vec2 p = vec2((q.x - .5) * 1.12 + .5, (q.y - .045) / .098); if (n > .5 && p.y > 0. && p.y < 1. && p.x > 0. && p.x < 1.) { vec4 z = texture2D(tFilm, vec2(p.x * .5, 1. - (${KH * 3}. + (n + 1. - p.y) * ${NAPIS}.) / ${H}.)); c = mix(c, z.rgb, z.a * smoothstep(.12, .16, f) * (1. - smoothstep(.86, .9, f))); }
     return c * smoothstep(0., .05, f) * (1. - smoothstep(.95, 1., f)) * (.97 + .03 * sin(t * 31.)); }
+  // Plansza przed seansem (złota godzina): znak kina i pierwszy napis z atlasu; w filmie tego napisu nie ma.
+  vec3 plansza(vec2 q){ vec3 c = mix(vec3(.20, .34, .72), vec3(.36, .52, .90), q.y); vec4 k = kadr(0., (q - vec2(.5, .56)) * 1.12 + .5); k.a *= step(.13, (q.y - .56) * 1.12 + .5); c = mix(c, k.rgb, k.a);
+    vec2 p = vec2((q.x - .5) * .92 + .5, (q.y - .07) / .115); if (p.y > 0. && p.y < 1.) { vec4 z = texture2D(tFilm, vec2(p.x * .5, 1. - (${KH * 3}. + (1. - p.y) * ${NAPIS}.) / ${H}.)); c = mix(c, z.rgb, z.a); } return c; }
   vec3 blask(float t){ float s = mod(t, ${(UJECIE * UJEC).toFixed(1)}), n = floor(s / ${UJECIE.toFixed(1)}), f = fract(s / ${UJECIE.toFixed(1)}); vec3 c = n < .5 ? vec3(.16, .22, .50) : n < 1.5 ? vec3(.82, .56, .46) : n < 2.5 ? vec3(.50, .40, .36) : n < 3.5 ? vec3(.22, .18, .36) : n < 4.5 ? vec3(.52, .48, .52) : vec3(.80, .52, .40); return c * smoothstep(0., .07, f) * (1. - smoothstep(.93, 1., f)); }`;
