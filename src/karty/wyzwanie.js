@@ -49,7 +49,7 @@ export class Wyzwanie {
     if (!P.otworz({ rywal: { imie: Q.imie, opis: Q.opis, talia: Q.talia, poziom: Q.poziom }, koniec: (w) => this.koniec(w) })) this.koniec({ wynik: null });
   }
   async koniec(w) { const P = this.partia(); P.naRuch = P.naWynik = P.naPore = null; clearTimeout(this.poraT); this.idzie = true; try { await this.mig(() => { this.niebo(null); this.widok()?.wstaje(); this.siedzi = null; this.root.classList.remove('partia'); this.naKoniec(w); }); } finally { this.idzie = false; } }
-  // Oczy Oskara przy stole. Partia zajmuje dolne 55% ekranu, więc głowa rywala ma być w górnej części kadru.
+  // Oczy Oskara przy stole. Partia zajmuje dolne 65% ekranu, więc głowa rywala ma być w górnej części kadru.
   kamera(camera, now) {
     const G = this.siedzi, znak = G.miejsce ? -1 : 1, [x, z] = naStole(G.stol, 0, znak * (BIODRA + 0.16)), a = katStolu(G.stol, 0, -znak), r = this.widok()?.kto[G.rywal], h = r ? r.y + 1.16 * (r.tall ?? 1) : 1.2, d = r ? Math.hypot(r.x - x, r.z - z) : BIODRA * 2; const pol = (camera.fov * Math.PI) / 360, t = now / 1000;
     camera.position.set(x, OCZY + 0.004 * Math.sin(t * 1.5), z); camera.rotation.set(Math.atan2(h - OCZY, d) - Math.atan(Math.tan(pol) * 0.46) + 0.004 * Math.sin(t * 0.7), Math.atan2(-Math.cos(a), -Math.sin(a)) + 0.008 * Math.sin(t * 0.43), 0); // głowa 46% powyżej środka kadru
