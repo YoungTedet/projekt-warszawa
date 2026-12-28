@@ -92,7 +92,7 @@ Robi je `scripts/modele/metro.mjs <folder z GLB>` → `public/modele/metro.dat`,
 
 ## Modele na spoty i w okolice Zamku
 
-32 modele (CC BY 4.0), autorzy, wymiary i krawędzie: [spoty-modele.md](spoty-modele.md).
+Trzy zestawy modeli (CC BY 4.0), autorzy, wymiary i krawędzie: [spoty-modele.md](spoty-modele.md).
 
 ## Powalony pień w Parku Świętokrzyskim (Poly Haven, CC0)
 

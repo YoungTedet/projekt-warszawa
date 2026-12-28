@@ -30,9 +30,9 @@ export const SPOTY = [
     model('namiot', -2.6, 3.9, 0), model('namiot', 4.6, 4.2, 3), ...[[-4.2, 2.3], [-3.5, 2.35], [0.2, 2.4]].map(([u, v], i) => rzecz('skrzynka', u, v, i * 14, { owoce: true })), rzecz('skrzynka', -3.9, 2.3, 9, { y: 0.28, owoce: true }), rzecz('karton', 1.1, 2.4, 14)] },
   { id: 'stluczka', nr: 8, name: 'Po stłuczce', opis: 'Złamana latarnia leży jako długa niska rurka', x: -240, z: -264, angle: 152, parts: [
     rura([-3.6, 0, 0.3], [3.4, 0, 0.26], { r: 0.085, look: 'latarnia', nogi: 0 }), tor([[-7.4, 0], [-5.4, 0.3]], -0.6, 0.6, 'sklejka'), rzecz('zderzak', 1.9, 1.7, 24), rzecz('szklo', 0.6, 1.2), rzecz('opona', 3.4, 1.9), zapora(-3.9, 1.9, 0, 2), tasma([-3, 1.9], [0.2, 2.5], [4.6, 2.3]), ...pacholki([4.4, -1.1], [4.7, 1.2], [-4.2, -1.2], [0, 2.5])] },
-  // Pień leży w poprzek jazdy, na trójkącie trawy między dwiema alejkami: z jednej wybija się deska, na drugiej ląduje. Oś u biegnie wzdłuż pnia, w stronę szczytu trójkąta.
-  { id: 'pien', nr: 9, name: 'Powalony pień', opis: 'Skok z alejki na alejkę nad drzewem po wichurze', x: 62.2, z: -263.7, angle: 266, trawa: true, start: [-4.3, -10.9], kier: 313, parts: [
-    { t: 'pien', a: [-3.6, 0.1], b: [3.1, 0], r: 0.24, h: 0.5 }, rzecz('pniak', -4.3, 1.15), rzecz('polana', -2.4, 1.7, 12), rzecz('polana', -3.4, -1.5, -30), tasma([-4.6, -2.1], [-6.4, -0.2], [-5.2, 2.4])] },
+  // Pień leży od alejki do alejki, w poprzek trójkąta trawy między nimi (Tadeusz obrócił go o 90° w lewo 28.12): wskakuje się z jednej alejki, ślizga po pniu i zeskakuje na drugą. Oś u biegnie w stronę szczytu trójkąta, pień wzdłuż v.
+  { id: 'pien', nr: 9, name: 'Powalony pień', opis: 'Ślizg po drzewie po wichurze, z alejki na alejkę', x: 62.2, z: -263.7, angle: 266, trawa: true, start: [-4.7, -11.7], kier: 328, parts: [
+    { t: 'pien', a: [-0.15, 3.35], b: [-0.25, -3.35], r: 0.24, h: 0.5 }, rzecz('pniak', -2.5, 3.9), rzecz('polana', -2.6, 0.9, 12), rzecz('polana', -3.6, -1.7, -30), tasma([-4.6, -2.6], [-6.4, -0.2], [-4.8, 3.2])] },
   { id: 'wiadukt', nr: 10, name: 'Pod wiaduktem', opis: 'Miejscówka zbudowana przez skaterów: quarter, murek i rurka', x: -247, z: 492, angle: 251, parts: [
     tor(cwiartka(5.2, 1.15, 2.4), -1.35, 1.35, 'beton', { tyl: true }), klocek(-3, 1.6, -2.4, -1.8, 0.42, 'beton'), rura([-3.4, 1.9, 0.38], [1.4, 1.9, 0.38], { nogi: 3 }), tor([[-8.6, 0], [-6.6, 0.5], [-5.4, 0.5], [-3.4, 0]], -1.2, 1.2, 'beton', { brzeg: true }), rzecz('opona', 6, 2.5), rzecz('skrzynka', -1.4, 2.75, 20), rzecz('worek', 6.8, 2.3)] },
   { id: 'dworzec', nr: 11, name: 'Bagaże pod Dworcem', opis: 'Rząd wózków bagażowych i stos walizek', x: -172, z: 240, angle: -20, parts: [
@@ -96,6 +96,9 @@ export const SPOTY = [
 
 // Bryły modeli do kolizji: [x0, x1, z0, z1, wysokość] w osiach modelu (docs/spoty-modele.md); kilka brył tam, gdzie jedna byłaby za duża.
 const BRYLY = {
+  // modele z paczki spoty40 (docs/spoty-modele.md)
+  beczka: [[-0.18, 0.18, -0.18, 0.18, 0.36]], wozek_sklepowy: [[-0.45, 0.45, -0.27, 0.27, 0.75]], budka: [[-0.33, 0.33, -0.29, 0.29, 2]], kon: [[-0.82, 0.82, -0.17, 0.17, 1.06]], opony: [[-0.28, 0.28, -0.28, 0.28, 0.72]], tlumik: [[-0.6, 0.23, -0.18, 0.18, 0.37], [0.23, 0.6, -0.09, 0.09, 0.27]],
+  sztanga: [[-0.8, -0.66, -0.2, 0.2, 0.45], [0.66, 0.8, -0.2, 0.2, 0.45]],
   koparka: [[-2.6, 2.4, -1.5, 1.5, 3], [2.4, 5, -0.5, 0.5, 2.2]], ciezarowka: [[-3.6, 3.6, -1.3, 1.3, 3.2]], kontener: [[-3.25, 3.25, -1.21, 1.21, 0.88]], paleta: [[-0.6, 0.6, -0.54, 0.54, 0.68]], plyty: [[-0.67, 0.67, -0.56, 0.56, 0.5]],
   namiot: [[-3, -2.86, -1.5, -1.36, 2.5], [2.86, 3, -1.5, -1.36, 2.5], [-3, -2.86, 1.36, 1.5, 2.5], [2.86, 3, 1.36, 1.5, 2.5]], rury: [[-2.5, 2.5, -1, 1, 1.8]], skrzynia: [[-0.6, 0.6, -0.39, 0.39, 1.04]], glosniki: [[-0.45, 0.45, -0.35, 0.35, 1.84]], kratownica: [[-0.62, 0.62, -0.14, 0.14, 0.29]], najazd: [],
   wozek: [[-0.6, 0.6, -0.29, 0.29, 0.27]], paleciak: [[0.35, 0.78, -0.25, 0.25, 1.2]], lezak: [[-0.5, 0.5, -0.33, 0.33, 0.6]], stojak: [[-1.06, 1.06, -0.05, 0.05, 0.75]], rusztowanie: [], slup: [[-0.78, 0.78, -0.77, 0.77, 3.6]], materac: [[-0.9, 0.9, -0.6, 0.6, 0.36]], liny: [[-1.5, 1.5, -0.1, 0.1, 0.95]], bariera: [[-2.17, 2.17, -0.18, 0.18, 1.05]], beben: [[-0.42, 0.42, -0.42, 0.42, 0.89]], przyczepa: [[-2.8, 2.8, -1.25, 1.25, 0.53]], tory: [[-3.6, 3.6, -1.2, 1.2, 0.27]],
@@ -116,7 +119,7 @@ export function obrysy(s) {
   for (const p of s.parts) {
     if (p.t === 'tor') put(kwadrat((u, v) => [u, v], p.p[0][0], p.p.at(-1)[0], p.v0, p.v1), Math.max(...p.p.map((q) => q[1])), { tor: p });
     else if (p.t === 'klocek' || p.t === 'wykop') put(kwadrat((u, v) => [u, v], p.u0, p.u1, p.v0, p.v1), p.h, { stopien: p.stopien });
-    else if (p.t === 'pien') put([[p.a[0], p.a[1] - p.r], [p.b[0], p.b[1] - p.r], [p.b[0], p.b[1] + p.r], [p.a[0], p.a[1] + p.r]], p.h);
+    else if (p.t === 'pien') { const du = p.b[0] - p.a[0], dv = p.b[1] - p.a[1], k = p.r / Math.hypot(du, dv), n = [-dv * k, du * k]; put([[p.a[0] - n[0], p.a[1] - n[1]], [p.b[0] - n[0], p.b[1] - n[1]], [p.b[0] + n[0], p.b[1] + n[1]], [p.a[0] + n[0], p.a[1] + n[1]]], p.h); }
     else if (p.t === 'rura' && !p.ukryty && p.a[2] === p.b[2] && !p.od) put([[p.a[0], p.a[1] - p.r], [p.b[0], p.b[1] - p.r], [p.b[0], p.b[1] + p.r], [p.a[0], p.a[1] + p.r]], p.a[2], { cienki: true });
     else if (p.t === 'model' && p.bryla !== false) for (const [a, b, c, d, h] of BRYLY[p.key] ?? []) put(kwadrat(obrot(p.u, p.v, p.rot), a * p.k, b * p.k, c * p.k, d * p.k), p.y + h * p.k, { y0: Math.max(0, p.y) });
     else if (p.t === 'wlasny') {
