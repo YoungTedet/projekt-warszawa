@@ -4,6 +4,7 @@ import { MeshBuilder, polygon } from './geometry.js';
 import { moulding, pitchedRoof } from './details.js';
 import { detailRoof } from './roofs.js';
 import { dachKamienicy } from './dachy.js';
+import { dachPrawdziwy, nadbudowa, oknaWDachu, spadek } from './dachy-lod.js';
 import { zadaszenie } from './zadaszenia.js';
 import { unpack } from '../data/load.js';
 import { centroid, inPolygon, bounds, signedArea } from '../geo/polygon.js';
@@ -70,7 +71,8 @@ function addSolid(mb, b, tile) {
   const rings = b.r.map(unpack), style = b.k ? -1 : b.s, S = Math.max(0, style), size = b.x?.bw ?? (E ? E.bay : BAY[S]);
   const roof = roofFinish(b, osm && !hand && !b.k && !b.loft, era, seed, rings, col), roofCol = roof.col;
   if (b.k && !b.loft) { zadaszenie(mb, b, tile, { rings, y0, y1, roofCol, seed }); mb.face = PLAIN; return; } // wiaty i daszki: konstrukcja zamiast grubej płyty
-  const floors = Math.max(1, era && b.fl ? b.fl : Math.round((top - y0) / (E ? E.floor : FLOOR[S]))), fh = (top - y0) / floors, fv = (y) => ((y - y0) / Math.max(0.1, top - y0)) * floors;
+  const pieter = Math.max(1, era && b.fl ? b.fl : Math.round((top - y0) / (E ? E.floor : FLOOR[S]))), fh = (top - y0) / pieter, fhB = fh, floors = pieter, fv = (y) => (y - y0) / Math.max(0.05, fhW); let fhW = fh; // fhW: piętro bieżącej ściany, bo przy prawdziwym dachu ściany bywają różnej wysokości
+ 
   const colY = b.x?.cy !== undefined ? calm(new THREE.Color(b.x.cy)) : col, colB = b.x?.cb !== undefined ? calm(new THREE.Color(b.x.cb)) : colY; // podwórko i ściana ślepa bywają innego koloru niż front
   let tint = col;
   const wall = (p, q, ya, yb, ua, ub, p2 = p, q2 = q) => {
@@ -85,11 +87,12 @@ function addSolid(mb, b, tile) {
   // Od jakiej wysokości ściana jest odsłonięta aż po dach (niżej może stać sąsiednia bryła).
   const foot = (ri, i) => { const v = b.w?.[`${ri}:${i}`]; if (!v) return y0; for (let k = 0; k < v.length; k += 2) if (v[k + 1] / 100 > top - 0.1) return v[k] / 100; return top; };
   // Mansarda: ostatnie piętro od ulicy pochylone, kryte blachą, z lukarnami.
-  const attic = era === ERA.TENEMENT && !b.rs && y0 < 0.5 && floors >= 5 && (b.m || rnd(seed, 20) < 0.36) ? lean(rings, 0.95, (ri, i) => side(ri, i) === 's' && foot(ri, i) < top - 1.8) : null, eaves = attic ? top - fh : top;
+  const attic = era === ERA.TENEMENT && !b.rs && !b.da && y0 < 0.5 && floors >= 5 && (b.m || rnd(seed, 20) < 0.36) ? lean(rings, 0.95, (ri, i) => side(ri, i) === 's' && foot(ri, i) < top - 1.8) : null, eaves = attic ? top - fh : top;
+  const wyzej = b.da && era ? nadbudowa(b, rings, fh, pieter, (ri, i) => side(ri, i) === 'b' || foot(ri, i) > top - 0.1) : new Map(); // ściany wyższe od przeważającego okapu
   const slate = attic && (roof.kind === ROOF.COPPER || roof.kind === ROOF.TILES ? roofCol.clone() : new THREE.Color(pick(['#46494c', '#55595c', '#3f4143'], rnd(seed, 21))));
   const spans = shopSpans(b, tile, rings, { era, wall: col, top, fh });
   for (const s of spans) mb.signs.push(s);
-  const marks = era ? planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors: attic ? floors - 1 : floors, fh, side, spans }) : null;
+  const marks = era ? planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors: attic ? floors - 1 : floors, fh, side, spans, wyzej }) : null;
   rings.forEach((r, ri) => {
     const bays = fitBays(r, size);
     r.forEach((p, i) => {
@@ -101,7 +104,7 @@ function addSolid(mb, b, tile) {
         }
         return;
       }
-      const iv = b.w?.[`${ri}:${i}`]?.map((v) => v / 100) ?? [y0, top], q = r[j];
+      const iv = b.w?.[`${ri}:${i}`]?.map((v) => v / 100) ?? [y0, top], q = r[j], wyz = wyzej.get(`${ri}:${i}`), floors = wyz?.n ?? pieter, fh = (fhW = wyz?.fh ?? fhB); if (wyz && iv.length) iv[iv.length - 1] += wyz.h;
       if (!era && mb.near && osm && !hand && !b.k && y0 < 0.5 && style > 0 && !skinned(b)) detail(mb.near, { p, q, ua, ub, bw: ub - ua > 0.01 ? Math.hypot(q[0] - p[0], q[1] - p[1]) / (ub - ua) : 0, fh, floors, era: 0, style, seed, col, y0, iv });
       if (!era) { for (let k = 0; k < iv.length; k += 2) wall(p, q, iv[k], iv[k + 1], ua, ub); return; }
       // Ściana dzieli się w pionie tylko tam, gdzie zmienia się rodzaj przęsła (lokal, drzwi, balkon).
@@ -129,12 +132,13 @@ function addSolid(mb, b, tile) {
       }
     });
   });
-  mb.face = b.gr === undefined ? PLAIN : [SURFACE + (b.gk ?? M_GRANITE), b.gr / 1000, 0, 0];
+  fhW = fh; mb.face = b.gr === undefined ? PLAIN : [SURFACE + (b.gk ?? M_GRANITE), b.gr / 1000, 0, 0];
   const flat = [0, y1, -1, seed];
   // Gzymsy, pas nad parterem i cokół. Landmarki modelujemy ręcznie.
   if (osm && !b.k && !b.loft && (b.s === 1 || b.s === 2) && y0 < 0.5 && top > (era === ERA.UTILITY ? 1e9 : 7)) {
-    const cut = (y, keep) => (ri, i) => { if (keep && !keep.includes(side(ri, i))) return true; const v = b.w?.[`${ri}:${i}`]; if (!v) return false; for (let k = 0; k < v.length; k += 2) if (v[k] / 100 <= y && v[k + 1] / 100 >= y) return false; return true; };
+    const cut = (y, keep) => (ri, i) => { if (keep && !keep.includes(side(ri, i))) return true; if (y > top - 1.2 && wyzej.has(`${ri}:${i}`)) return true; const v = b.w?.[`${ri}:${i}`]; if (!v) return false; for (let k = 0; k < v.length; k += 2) if (v[k] / 100 <= y && v[k + 1] / 100 >= y) return false; return true; };
     const light = col.clone().lerp(new THREE.Color('#e6e0d2'), 0.35), j = seed * 0.06, base = col.clone().multiplyScalar(0.6), baseY = colY.clone().multiplyScalar(0.6), M = (y, h, out, c, keep) => moulding(mb, rings, y, h, out, c, flat, cut(y + h * 0.5, keep), y === 0 && marks ? (ri, i) => marks.get(`${ri}:${i}`)?.holes : undefined);
+    for (const h of new Set([...wyzej.values()].map((v) => v.h))) moulding(mb, rings, top + h - 0.24, 0.24, 0.32, light, flat, (ri, i) => wyzej.get(`${ri}:${i}`)?.h !== h); // gzyms nad dodatkowym piętrem
     if (era === ERA.TENEMENT) {
       const rich = rnd(seed, 5), top = eaves; M(top - 0.24, 0.24, 0.42 + rich * 0.22, light, 's'); M(top - 0.46, 0.22, 0.26 + rich * 0.12, light, 's'); M(top - 0.95, 0.14, 0.1, light, 's');
       M(top - 0.16, 0.16, 0.16, baseY, 'y'); if (floors > 2) M(y0 + fh - 0.16, 0.24, 0.14 + j, light, 's'); M(0, 0.5 + j * 4, 0.05, base, 's'); M(0, 0.5 + j * 4, 0.05, baseY, 'y');
@@ -146,13 +150,15 @@ function addSolid(mb, b, tile) {
   }
   mb.face = b.gr === undefined ? roof.face : [SURFACE + (b.gk ?? M_GRANITE), b.gr / 1000, 0, 0];
   if (b.loft) polygon(mb, earcut, [unpack(b.loft.at(-1)[1])], y1, roofCol, flat);
+  else if (b.da) dachPrawdziwy(mb, b, y1, { dach: roofCol, sciana: colB, seed: hash(b.id), face: roof.face, pietra: wyzej });
   else if (b.rp) dachKamienicy(mb, rings[0], top, b.rp, { dach: roofCol, sciana: col, seed: hash(b.id), rynek: !!b.rp.rynek });
   else if (b.rs === 'g' || b.rs === 'h') pitchedRoof(mb, rings[0], top, y1 - top, b.rs, roofCol, col, flat);
   else if (b.rs) cap(mb, rings[0], top, y1, b.rs, roofCol, flat); else polygon(mb, earcut, attic?.rings ?? rings, y1, roofCol, flat);
   // Część kamienic ma nad ostatnim piętrem niski dach blaszany albo ceramiczny zamiast płaskiego.
-  const steep = era === ERA.TENEMENT && !b.rs && !attic && y0 < 0.5 ? steepRoof(b, rings, seed, roof.kind, tile) : null;
+  const steep = era === ERA.TENEMENT && !b.rs && !b.da && !attic && y0 < 0.5 ? steepRoof(b, rings, seed, roof.kind, tile) : null;
   if (steep) pitchedRoof(mb, rings[0], y1 + 0.02, steep.rise, steep.kind, roofCol, col, flat);
-  detailRoof(mb, b, attic?.rings ?? rings, y1, col, { seed, tile, era, hand, steep, roof });
+  const zajete = b.da && era ? oknaWDachu(mb, b, y1, { seed: hash(b.id), face: roof.face, lukarna: (c, t, o) => dormer(mb, c, t, { ...o, era, floors, kind: 1, seed, wall: col, slate: roofCol.clone().multiplyScalar(0.8) }) }) : [];
+  detailRoof(mb, b, attic?.rings ?? rings, y1, col, { seed, tile, era, hand, steep, roof, zajete });
   mb.face = PLAIN;
   if (y0 > 0) polygon(mb, earcut, rings, y0, y0 > 2.5 && b.s === 0 ? roofCol.clone().lerp(new THREE.Color('#9b9c9a'), 0.6) : roofCol, flat, true); // nadwieszone szklane piętra mają od spodu jasną okładzinę, nie kolor ścian
 }
@@ -202,9 +208,10 @@ function roofFinish(b, plain, era, seed, rings, wallCol) {
   if (!plain) return { kind: 0, face: wide ? [SURFACE + (hash(b.id) < 0.33 ? ROOF.GRAVEL : ROOF.FELT), turn, 0, 0] : PLAIN, a: turn, col: calm(b.rc !== undefined ? new THREE.Color(b.rc) : wallCol.clone().lerp(new THREE.Color('#6f7072'), 0.6)) };
   let e = 0, best = 0; rings[0].forEach((p, i) => { const q = rings[0][(i + 1) % rings[0].length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L > best) { best = L; e = Math.atan2(q[1] - p[1], q[0] - p[0]); } });
   const own = hash(b.id), low = b.rs && b.rs !== 'd' ? (rnd(seed, 7) > 0.5 ? ROOF.TILES : ROOF.SHEET) : b.rs ? ROOF.COPPER : 0;
-  let kind = b.rm ?? (low || MIX[era].find(([t]) => rnd(own, 6) <= t)[1]);
+  const spad = b.da ? spadek(b) : 0; // stromy dach nie bywa kryty papą ani żwirem
+  let kind = b.rm ?? (low || (spad > 0.42 ? (rnd(own, 7) > 0.62 ? ROOF.TILES : ROOF.SHEET) : spad > 0.09 ? (rnd(own, 7) > 0.35 ? ROOF.SHEET : ROOF.FELT) : 0) || MIX[era].find(([t]) => rnd(own, 6) <= t)[1]);
   let c = new THREE.Color(b.rc !== undefined ? b.rc : pick(ROOFS[kind], rnd(own, 8)));
-  if (b.rc !== undefined) { const h = {}; c.getHSL(h, THREE.SRGBColorSpace); if (b.rm === undefined) kind = h.s > 0.16 && h.h > 0.33 && h.h < 0.52 ? ROOF.COPPER : h.s > 0.2 && (h.h < 0.08 || h.h > 0.95) ? (b.rs ? ROOF.TILES : ROOF.SHEET) : h.s > 0.18 && h.h > 0.17 && h.h < 0.34 ? ROOF.GREEN : kind === ROOF.GREEN || kind === ROOF.COPPER || kind === ROOF.TILES ? ROOF.FELT : kind; if (h.l > 0.62) c.multiplyScalar(0.72); if (kind === ROOF.TILES || (kind === ROOF.SHEET && h.s > 0.2)) c.lerp(new THREE.Color('#6b5a54'), 0.4); }
+  if (b.rc !== undefined) { const h = {}; c.getHSL(h, THREE.SRGBColorSpace); if (b.rm === undefined) kind = h.s > 0.16 && h.h > 0.33 && h.h < 0.52 ? ROOF.COPPER : h.s > 0.2 && (h.h < 0.08 || h.h > 0.95) ? (b.rs || spad > 0.42 ? ROOF.TILES : ROOF.SHEET) : h.s > 0.18 && h.h > 0.17 && h.h < 0.34 ? ROOF.GREEN : kind === ROOF.GREEN || kind === ROOF.COPPER || kind === ROOF.TILES ? ROOF.FELT : kind; if (h.l > 0.62) c.multiplyScalar(0.72); if (kind === ROOF.TILES || (kind === ROOF.SHEET && h.s > 0.2)) c.lerp(new THREE.Color('#6b5a54'), 0.4); }
   return { kind, col: calm(c), face: [SURFACE + kind, e, 0, 0], a: e };
 }
 // Dach spadzisty dokładamy tylko nad zwartym, w miarę prostokątnym rzutem, na którym nic już nie stoi.
@@ -241,11 +248,11 @@ function shopSpans(b, tile, rings, { era, wall, top, fh }) {
 }
 
 // Rozmieszcza lokale, drzwi, klatki i balkony. Zwraca dla każdej ściany mapę przęsło → rodzaj (patrz aFace w facade.js).
-function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, side, spans }) {
+function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, side, spans, wyzej }) {
   const marks = new Map(), at = (k) => { if (!marks.has(k)) marks.set(k, new Map()); return marks.get(k); }, walls = [];
   rings.forEach((r, ri) => { const bays = fitBays(r, size); r.forEach((p, i) => {
     const q = r[(i + 1) % r.length], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), [ua, ub] = bays[i]; if (L < 1.5 || ub - ua < 0.8) return;
-    const w = { key: `${ri}:${i}`, side: side(ri, i), p, dx: dx / L, dz: dz / L, nx: dz / L, nz: -dx / L, L, ua, ub, bw: L / (ub - ua), full: !b.w?.[`${ri}:${i}`], a: Math.atan2(dz, dx) }; walls.push(w);
+    const w = { key: `${ri}:${i}`, side: side(ri, i), p, dx: dx / L, dz: dz / L, nx: dz / L, nz: -dx / L, L, ua, ub, bw: L / (ub - ua), full: !b.w?.[`${ri}:${i}`], a: Math.atan2(dz, dx), fh: wyzej?.get(`${ri}:${i}`)?.fh ?? fh, floors: wyzej?.get(`${ri}:${i}`)?.n ?? floors, top: top + (wyzej?.get(`${ri}:${i}`)?.h ?? 0) }; walls.push(w);
     const first = Math.ceil(ua - 0.01), last = Math.floor(ub + 0.01) - 1; w.bays = Array.from({ length: Math.max(0, last - first + 1) }, (_, k) => first + k);
     w.spot = (k, o = 0) => { const t = (k + 0.5 - ua) * w.bw; return [p[0] + w.dx * t + w.nx * o, p[1] + w.dz * t + w.nz * o]; };
     for (const k of SLEPE[`${b.id}:${w.key}`] ?? []) at(w.key).set(k, 1); // okna parteru zamurowane pod dużym graffiti
@@ -279,22 +286,22 @@ function planFacade(mb, b, tile, { rings, era, size, seed, y0, top, floors, fh, 
         for (const k of w.bays) {
           if ((k - w.bays[0]) % every !== shift || !clear(w.spot(k, 1.3)) || !clear(w.spot(k - 0.4, 1.2)) || !clear(w.spot(k + 0.4, 1.2))) continue;
           const g = m.get(k) ?? 0; if (g === 3 && w.side === 'y') continue; if (!g) m.set(k, 4); // nad lokalem i bramą okno balkonowe też jest, ale parter zostaje swój
-          const [x, z] = w.spot(k), local = inQuarter(x, z) && (x < 0 || w.side === 's' || !!b.gaps), from = era === ERA.TENEMENT || era === ERA.MDM ? 1 : g === 3 ? 2 : 1, to = era === ERA.TENEMENT ? Math.max(2, floors - (rnd(seed, 16) > 0.5 ? 1 : 0)) : era === ERA.MDM ? Math.min(3, floors) : floors;
-          for (let f = from; f < to; f++) mb.balconies.push({ x, z, y: y0 + f * fh, a: w.a, w: Math.min(era === ERA.TENEMENT ? 1.75 : 2.7, w.bw * 0.94), kind, tint: Math.floor(seed * 997), plants: rnd(seed + k * 0.37 + f * 0.71, 17), col: b.x?.bc });
-          if (local) for (let f = from; f < to; f++) mb.stuff.push({ on: kind, x, z, y: y0 + f * fh, a: w.a, w: w.bw, r: rnd(seed + k * 0.53 + f * 0.29 + w.L, 18) });
+          const [x, z] = w.spot(k), local = inQuarter(x, z) && (x < 0 || w.side === 's' || !!b.gaps), from = era === ERA.TENEMENT || era === ERA.MDM ? 1 : g === 3 ? 2 : 1, to = era === ERA.TENEMENT ? Math.max(2, w.floors - (rnd(seed, 16) > 0.5 ? 1 : 0)) : era === ERA.MDM ? Math.min(3, w.floors) : w.floors;
+          for (let f = from; f < to; f++) mb.balconies.push({ x, z, y: y0 + f * w.fh, a: w.a, w: Math.min(era === ERA.TENEMENT ? 1.75 : 2.7, w.bw * 0.94), kind, tint: Math.floor(seed * 997), plants: rnd(seed + k * 0.37 + f * 0.71, 17), col: b.x?.bc });
+          if (local) for (let f = from; f < to; f++) mb.stuff.push({ on: kind, x, z, y: y0 + f * w.fh, a: w.a, w: w.bw, r: rnd(seed + k * 0.53 + f * 0.29 + w.L, 18) });
         }
       }
     }
   }
-  if (y0 < 0.5 && top > 6 && inQuarter(...rings[0][0])) wallStuff(mb, walls, marks, { era, seed, top, floors, fh, clear, yards: rings[0][0][0] < 0 || !!b.gaps });
+  if (y0 < 0.5 && top > 6 && inQuarter(...rings[0][0])) wallStuff(mb, walls, marks, { era, seed, clear, yards: rings[0][0][0] < 0 || !!b.gaps });
   return marks;
 }
 
 // Środek kwartału z bliska: rury spustowe na końcach ścian, klimatyzatory pod oknami, kratki piwnic i skrzynki. Siatkę buduje drobiazgi.js.
-function wallStuff(mb, walls, marks, { era, seed, top, floors, fh, clear, yards }) { // yards: na wschodzie zamknięte podwórka pomijamy, zostają tylko te za otwartymi bramami
+function wallStuff(mb, walls, marks, { era, seed, clear, yards }) { // yards: na wschodzie zamknięte podwórka pomijamy, zostają tylko te za otwartymi bramami
   const plain = era === ERA.TENEMENT || era === ERA.BLOCK;
   for (const w of walls) {
-    if (w.side === 'b' || w.L < 5 || !w.full || (!yards && w.side === 'y')) continue;
+    if (w.side === 'b' || w.L < 5 || !w.full || (!yards && w.side === 'y')) continue; const { fh, floors, top } = w;
     const m = marks.get(w.key), at = (t, o) => [w.p[0] + w.dx * t + w.nx * o, w.p[1] + w.dz * t + w.nz * o], put = (on, t, y, o = {}) => { const [x, z] = at(t, 0); mb.stuff.push({ on, x, z, y, a: w.a, ...o }); };
     if (plain) for (const t of w.L > 26 ? [0.4, w.L / 2] : w.L > 9 ? [0.4] : []) { // rura omija drzwi, lokale i balkony
       const near2 = Math.round(w.ua + t / w.bw), edge = t < 1 || t > w.L - 1 ? t : (near2 - w.ua) * w.bw, k = Math.floor(w.ua + edge / w.bw - 1e-3), g = [m?.get(k) ?? 0, m?.get(k + 1) ?? 0];
