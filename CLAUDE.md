@@ -111,7 +111,7 @@ Aplikacja nigdy nie odpytuje API.
 - `src/data/shops.js` – prawdziwe miejsca i branże lokali z OSM pod zmyślonymi nazwami; stała sieć ma stały odpowiednik w `CHAINS` (Żabka → Ropucha). Prawdziwe marki nie mogą trafić do `city.json`. Zapis: `sh` w bryle (czwórki x, z, kąt·1000, numer w `city.names`), więc lokal znika razem z bryłą zastąpioną landmarkiem. Odświeżenie samych lokali: `node scripts/fetch-osm.mjs shops`.
 - `src/post.js` – etap końcowy: AO z głębi, poświata, korekcja barw. `quality.js` wyłącza AO na najniższej rozdzielczości. `src/geo/grid.js` – siatki przyspieszające budowanie danych.
 - `src/landmarks/decor/` – detale landmarków, których nie zapiszą bryły (`rzezbiarz.js` = narzędzie, `iglica.js`, `zagroda.js`, `plac-centralny.js`…); `src/landmarks/skorki.js` i `decor/skorki.js` – elewacje nakładane na bryły z OSM; źródła zdjęć w `docs/referencje-*.md`; `src/audio.js` – dźwięk syntezowany.
-- `src/ui/` – HUD, minimapa, nazwy ulic. Nie zna three.js.
+- `src/ui/` – HUD, minimapa, nazwy ulic. Nie zna three.js. Minimapa (`minimap.js`) jest okrągła i obraca się z graczem: średnica to `SIZE`, kolory `DAY` i `NIGHT`, a `route` i `goal` czekają na misje (domyślnie puste). Znaczniki mają stałe wymiary, niezależne od `SIZE`.
 - `src/quality.js` – obniża rozdzielczość, gdy klatki trwają zbyt długo.
 
 ## Układ współrzędnych

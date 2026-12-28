@@ -251,7 +251,7 @@ function frame(now) {
   captions?.frame(dt, camera);
   if (wzgorze) { wzgorze.poziom = M?.poziom ?? (teren.siatka.miejscowy && !mover.flying ? teren.y(mover.x, mover.z) : null); /* w centrum grunt ma uskoki, więc kamera trzyma się poziomu gracza, a nie tego, co jest pod nią */ wzgorze.klatka(camera.position, dt); } world.draw(() => { if (!(M?.zaslona && n % 4)) post.render(); }); /* pod zdjęciem przelotu wystarczy co czwarta klatka, karta ma wtedy czas na płynny ruch zdjęcia */ if (telefon) { telefon.aparat.po(renderer.domElement); telefon.klatka(now, chod); }
   if (settled && !M && (textures.ready || now > 90000)) quality.tick(ms, now); counter.tick(ms, now, graphics.title);
-  if (minimap && !M && n % 2 === 0) minimap.draw(mover.x, mover.z, controls.yaw, mover.y);
+  if (minimap && !M) minimap.draw(mover.x, mover.z, controls.yaw, mover.y, sky.current.id === 'night');
   if (streets && n % 10 === 0) { hud.setStreet(underground.name(mover.x, mover.y, mover.z) ?? streets.at(mover.x, mover.z)); hud.setMode(mover.flying, mover.y, skate.active); }
   n++;
 }

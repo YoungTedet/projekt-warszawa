@@ -6,13 +6,13 @@
 #hud kbd { display: inline-block; min-width: 20px; margin-right: 8px; text-align: center; font: 600 12px/20px ui-monospace, Menlo, monospace; background: var(--msi); color: #fff; border-radius: 3px; }
 #hud .modes { position: absolute; top: 14px; right: 14px; display: flex; gap: 4px; }
 #hud .modes button { padding: 7px 12px; font-variant-numeric: tabular-nums; }
-#hud .where { position: absolute; left: 14px; bottom: 14px; display: grid; gap: 8px; justify-items: start; }
-/* Tabliczka z nazwą ulicy, nawiązuje do warszawskiego systemu informacji miejskiej. */
-#hud .sign { background: var(--msi); color: #fff; font-size: 21px; font-weight: 600; padding: 7px 16px 8px; border-radius: 4px; border-bottom: 5px solid var(--msi-red); }
+/* Minimapa: okrągła, z nazwą ulicy na pastylce. Średnicę ustawia SIZE w minimap.js. Długa nazwa nie wychodzi za lewy brzeg ekranu. */
+#hud .map { --szer: var(--srednica, 149px); --tlo: #fff; position: absolute; left: 18px; bottom: 38px; width: var(--szer); height: var(--szer); filter: drop-shadow(0 4px 9px #0005); }
+#hud .map.noc { --tlo: #3a3a3c; }
+#hud .map canvas { width: 100%; height: 100%; display: block; border-radius: 50%; box-shadow: 0 0 0 3px var(--tlo); transition: box-shadow .4s; }
+#hud .sign { position: absolute; left: 50%; top: calc(100% - 3px); transform: translateX(max(-50%, var(--szer) / -2 - 6px)); padding: 4px 10px; border-radius: 99px; background: var(--tlo); color: #1d1d1f; font: 600 12px/15px -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif; white-space: nowrap; transition: background .4s, color .4s; }
+#hud .map.noc .sign { color: #fff; }
 #hud .sign[hidden] { display: none; }
-#hud .map { position: relative; width: 190px; height: 190px; }
-#hud .map canvas { width: 100%; height: 100%; display: block; border-radius: 4px; box-shadow: 0 0 0 3px var(--paper); }
-#hud .map span { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; }
 #hud .help { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #f7f5f0; padding: 24px 28px; border-radius: 6px; border-bottom: 6px solid var(--msi-red); pointer-events: auto; width: 330px; box-sizing: border-box; }
 #hud.helping .help { display: block; }
 #hud .help h1 { font-size: 24px; line-height: 1.15; margin: 0 0 14px; }
@@ -22,4 +22,4 @@
 #hud .help .start { width: 100%; padding: 11px; background: var(--msi); color: #fff; font-size: 16px; font-weight: 600; }
 #hud .help .start:hover { background: #1b4aa3; }
 #hud .help p { margin: 10px 0 0; font-size: 13px; color: #535b68; text-align: center; }
-@media (max-height: 620px), (max-width: 720px) { #hud .map { width: 130px; height: 130px; } #hud .sign { font-size: 17px; } }
+@media (max-height: 620px), (max-width: 720px) { #hud .map { --szer: calc(var(--srednica, 149px) * .85); } }
