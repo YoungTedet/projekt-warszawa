@@ -25,6 +25,7 @@ const napraw = (cel, dobrze = true) => {
 // ---------- teksty ----------
 { const bez = []; for (const k of CECHY) for (const v of Z.CECHY[k]) { if (!Q.OPIS[k]?.[v]?.[1]) bez.push(`OPIS ${k} ${v}`); if (!Q.zly(k, v)?.length) bez.push(`zly ${k} ${v}`); } ok('każda cecha ma opis Ryśka, wpis na kartce i odpowiedź Zbyszka', !bez.length, bez.join(', ')); }
 { const listy = { PYTANIA: Q.PYTANIA, DOPYTAJ: Q.DOPYTAJ, ZNOWU: Q.ZNOWU_WYBOR, LADA: Q.LADA, SZUKASZ: Q.SZUKASZ_WYBOR, DOBRY: Q.DOBRY_KONIEC, ZACZYNA: Q.ZACZYNA, NAGRODA: Q.NAGRODA }, za = Object.entries(listy).filter(([, l]) => !(l?.length >= 2)); ok('w każdej rozmowie gracz wybiera, co powie', !za.length, za.map(([k]) => k).join()); const teksty = JSON.stringify(Q); ok('w tekstach nie ma długich pauz', !/[—–]/.test(teksty)); }
+ok('Rysiek nie puszcza węża, gdy mówi (własna poza zostaje w rozmowie)', /siedzi = [^;]*typeof m\.co === 'function'/.test(await readFile(new URL('../src/misje/scena.js', import.meta.url), 'utf8')));
 ok('misja trwa osiem minut', Z.LIMIT === 480);
 
 // ---------- miejsca ----------
