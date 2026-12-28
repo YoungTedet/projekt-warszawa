@@ -14,7 +14,7 @@ export class Grajace {
   frame(s, play) {
     if (s?.state !== 'grind') { this.klawisz = null; this.dzwonil = false; return; }
     for (const { gra, a, b } of this.linie) {
-      const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), t = ((s.x - a[0]) * dx + (s.z - a[1]) * dz) / L; if (t < -0.3 || t > L + 0.3 || Math.abs((s.x - a[0]) * dz - (s.z - a[1]) * dx) / L > 0.5) continue;
+      const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), t = ((s.x - a[0]) * dx + (s.z - a[1]) * dz) / L; if (!(t >= -0.3 && t <= L + 0.3 && Math.abs((s.x - a[0]) * dz - (s.z - a[1]) * dx) / L <= 0.5)) continue; // tak zapisany warunek odrzuca też NaN
       if (gra === 'dzwon') { if (!this.dzwonil && t > L - 0.45) { this.dzwonil = true; play('dzwon', 0.9); } continue; }
       const i = Math.floor(t / KLAWISZ); if (i === this.klawisz) continue;
       const skok = this.klawisz === null ? 1 : Math.min(3, Math.abs(i - this.klawisz)), znak = Math.sign(i - (this.klawisz ?? i - 1)); this.klawisz = i; // w szybkim ślizgu na klatkę przypada kilka klawiszy
