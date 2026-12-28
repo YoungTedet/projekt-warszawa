@@ -3,6 +3,7 @@ import { PROP, readProps, propEdges, readSlabs, slabEdges, FENCE_WIDTH } from '.
 import { fountains } from '../data/fountains.js';
 import { zagrodaEdges, hasZagroda } from './zagroda.js';
 import { stairRails } from './rails.js';
+import { stepEdges } from './stopnie.js';
 
 const LOW = 0.25, HIGH = 0.8, PIECE = 16; // wysokości, na które da się wskoczyć; długie krawędzie dzielimy, a ślizg sam przechodzi na następny kawałek
 const cut = (e) => { const dx = e.bx - e.ax, dz = e.bz - e.az, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / PIECE)); return Array.from({ length: n }, (_, i) => ({ ...e, ax: e.ax + (dx * i) / n, az: e.az + (dz * i) / n, bx: e.ax + (dx * (i + 1)) / n, bz: e.az + (dz * (i + 1)) / n, ...(e.y2 === undefined ? {} : { y: e.y + ((e.y2 - e.y) * i) / n, y2: e.y + ((e.y2 - e.y) * (i + 1)) / n }) })); };
@@ -18,7 +19,7 @@ function wallEdges(city) {
     for (const f of t.fences ?? []) if (f.k === 'w' && ok(f.h / 100)) { const p = pairs(f.p), w = FENCE_WIDTH.w / 2;
       for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) continue; const nx = (-(b[1] - a[1]) / L) * w, nz = ((b[0] - a[0]) / L) * w; for (const s of [-1, 1]) out.push({ ax: a[0] + nx * s, az: a[1] + nz * s, bx: b[0] + nx * s, bz: b[1] + nz * s, y: f.h / 100, rail: false }); } }
   }
-  for (const s of city.solids ?? []) if (s.y0 === 0 && !s.ramp && !s.pit && ok(s.y1)) out.push(...around(s.rings[0], s.y1, s.luk ? 0.05 : 1.5).map((e) => (s.luk ? { ...e, luk: s.luk, place: s.id } : e))); // luk: brzeg łamany z krótkich kawałków, liczba = jak mocno zakręt wytrąca z równowagi
+  for (const s of city.solids ?? []) if (s.y0 === 0 && !s.ramp && !s.pit && ok(s.y1)) out.push(...around(s.rings[0], s.y1, s.luk ? 0.05 : 1.5).map((e) => (s.luk ? { ...e, luk: s.luk, place: s.id } : s.stairs ? { ...e, sch: true, place: s.id } : e))); // luk: brzeg łamany z krótkich kawałków, liczba = jak mocno zakręt wytrąca z równowagi
   for (const f of fountains(city)) out.push(...around(f.ring, 0.5, 0.05));
   return out;
 }
@@ -83,5 +84,9 @@ export function cityEdges(city, world, kerbs = null) {
   const free = (e) => [0.02, 0.25, 0.5, 0.75, 0.98].every((k) => !world.hits(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, at(e, k), 0.16, 1.7, 0, 0.5));
   const steps = world ? [...(city.porecze ?? []), ...stairRails(city), ...platformEdges(world), ...wallTops(world)] : [], keep = []; cityEdges.dropped = []; // dropped: do zestawienia w grind-test
   for (const e of steps) { const l = clear(world, e).filter((q) => exit(world, q)); if (l.length) keep.push(...l.flatMap(cut)); else cityEdges.dropped.push(e); }
-  return [...base.flatMap(cut), ...wallEdges(city).flatMap(cut).filter((e) => !world || free(e)), ...keep, ...(kerbs?.edges().flatMap(cut) ?? [])];
+  // Noski stopni: gdy ta sama linia jest już na liście (murek 0,25–0,8 m, własne krawędzie spotów), dostaje tylko znacznik `step`, od którego zależy zeskok.
+  const walls = wallEdges(city), mam = new Map(), gdzie = (x, z) => `${Math.round(x)},${Math.round(z)}`; for (const e of [...base, ...walls, ...keep]) { const k = gdzie((e.ax + e.bx) / 2, (e.az + e.bz) / 2); if (!mam.has(k)) mam.set(k, []); mam.get(k).push(e); }
+  const jest = (e) => { const x = (e.ax + e.bx) / 2, z = (e.az + e.bz) / 2; let ma = false; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of mam.get(gdzie(x + i, z + j)) ?? []) { const L = Math.hypot(q.bx - q.ax, q.bz - q.az) || 1; if (Math.abs((q.y2 ?? q.y) - e.y) < 0.03 && Math.abs(q.y - e.y) < 0.03 && [[e.ax, e.az], [e.bx, e.bz]].every(([a, b]) => Math.abs((a - q.ax) * (q.bz - q.az) - (b - q.az) * (q.bx - q.ax)) / L < 0.06)) ma = q.step = true; } return ma; };
+  const noski = world ? stepEdges(world).filter((e) => !jest(e)).flatMap((e) => clear(world, e)).flatMap(cut) : [];
+  return [...base.flatMap(cut), ...walls.filter((e) => !e.sch || e.step).flatMap(cut).filter((e) => !world || free(e)), ...keep, ...noski, ...(kerbs?.edges().flatMap(cut) ?? [])];
 }

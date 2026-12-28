@@ -29,7 +29,7 @@ export function findLock(s, edges, H, { gravity: g, fresh = false, wide = 0, ski
     let miss = Math.abs(end); if (miss > reach) { // tor przecina krawędź trochę za wysoko: jeszcze do ściągnięcia
       const tx = lat * vl < 0 ? -lat / vl : -1, h = s.y + vy * tx - (g * tx * tx) / 2 - Y; if (tx < 0 || tx > T || h > H.near * (e.kerb ? 0.7 : 1) || vy - g * tx > 0.4 || reach <= 0) continue; miss = reach * (0.6 + 0.4 * Math.min(1, h / H.near));
     }
-    if (Math.abs(along) < (e.kerb ? low50 : steep)) { if (Math.abs(along) > 0.3 && !e.kerb) near ??= 'stromo'; continue; } if (low) { if (!e.kerb) near = 'nisko'; continue; } // na krawężnik pod większym kątem się wskakuje, a nie ślizga
+    if (Math.abs(along) < (e.kerb ? low50 : steep)) { if (Math.abs(along) > 0.3 && !e.kerb && !e.step) near ??= 'stromo'; continue; } if (low) { if (!e.kerb && !e.step) near = 'nisko'; continue; } // na krawężnik pod większym kątem się wskakuje, a nie ślizga
     const cost = miss / Math.max(0.05, reach) + (1 - Math.abs(along)) * 0.4 + T * 0.1; if (cost < bc && open(e, Math.min(1, Math.max(0, at / L)))) { bc = cost; best = { e, L, ux, uz, sgn: Math.sign(along) || 1, miss: Math.min(1, miss / Math.max(0.05, reach)), vy: vy + ku, grade: k, end, short: end * lat > 0 ? Math.abs(end) : 0, land: [s.x + fx * s.v * T, s.z + fz * s.v * T] }; /* land: koniec samego toru lotu, short: ile metrów przed krawędzią */ }
   }
   return best ? { lock: best } : near ? { near } : null;
