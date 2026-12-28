@@ -1,10 +1,12 @@
 // Wyzwanie przy stole karciarzy: podpowiedź, wybór rywala, siadanie do stołu, kamera na rywala i powrót do gry.
 // Samą partię, talię i stawkę prowadzi controls.partia (src/karty/partia.js).
+import './karta.css';
 import './partia.css';
 import './wyzwanie.css';
 import { B, nameOf } from '../player/gamepad.js';
 import { KARTY, TALIE } from './dane.js';
-import { mala, ustawPiksel } from './piksele.js';
+import { mala } from './rysuj.js';
+import { ustawWyglad } from './wyglad.js';
 import { BIODRA, LUDZIE, RYWALE, stolObok, naStole, katStolu } from '../people/karciarze-scena.js';
 
 const POZIOM = ['', 'łatwy', 'średni', 'trudny'], OCZY = 1.27, KROK = 300; // wysokość oczu siedzącego, długość zaciemnienia w ms
@@ -18,7 +20,7 @@ export class Wyzwanie {
   blisko(x, z, y) { const K = this.widok(); return K?.on && !this.zajete ? stolObok(x, z, y) : -1; }
   otworz(stol, przez = 'klawisze') {
     const T = (id) => LUDZIE.find((q) => q.id === id).stol; this.lista = Object.keys(RYWALE).filter((id) => this.widok().kto[id]).sort((a, b) => (T(a) !== stol) - (T(b) !== stol) || RYWALE[a].poziom - RYWALE[b].poziom); if (!this.lista.length) return false;
-    this.otwarte = true; this.przez = przez; this.rywal = 0; this.wiersz = 0; document.exitPointerLock?.(); ustawPiksel(this.el); this.rysuj(); this.el.hidden = false; return true;
+    this.otwarte = true; this.przez = przez; this.rywal = 0; this.wiersz = 0; document.exitPointerLock?.(); ustawWyglad(this.el); this.rysuj(); this.el.hidden = false; return true;
   }
   zamknij() { this.otwarte = false; this.el.hidden = true; }
   rysuj() {
