@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { paint, arc } from '../../world/parts.js';
 import { mat } from '../../world/przedmioty.js';
-import { SITE, hoarding, HOARD_H } from '../muzeum-sztuki.js';
+import { SITE } from '../muzeum-sztuki.js';
+import { przesla, otwarte, CEGLY, BLOCZKI, RZECZY } from '../budowa-tr.js';
 import { KONTENERY, przyKontenerach } from '../plac-meble.js';
 import { Zestaw, klocek, deska, krazek, rura, M, X, Y, Z, minus } from './druk-miasta.js';
 
@@ -21,9 +22,9 @@ export const tablica = (G, d, x, y, w, h, pole, z) => { G.push(klocek(w + 0.03, 
 export function parkan() {
   const S = new Zestaw(); let j = 0;
   SITE.forEach((a, i) => {
-    const kind = hoarding(i), H = HOARD_H[kind], b = SITE[(i + 1) % SITE.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / (kind === 'k' ? 2.5 : 2))), D = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], L = l / n, kat = (Math.atan2(-D[1], -D[0]) * 180) / PI;
+    const { kind, H, n, d: D, M: L } = przesla(i), kat = (Math.atan2(-D[1], -D[0]) * 180) / PI;
     if (kind === 'n' && (i > 4 && i < 17)) return; // tam wisi graffiti
-    for (let k = 0; k < n; k++) S.dodaj(a[0] + D[0] * (k + 0.5) * L, a[1] + D[1] * (k + 0.5) * L, kat, (G, d) => {
+    for (let k = 0; k < n; k++) if (otwarte(i, k)) j += kind === 'k'; else S.dodaj(a[0] + D[0] * (k + 0.5) * L, a[1] + D[1] * (k + 0.5) * L, kat, (G, d) => {
       if (kind === 'n') { if (k === n >> 1) tablica(G, d, 0, 1.45, 0.86, 0.57, 'teren', 0.083); return; }
       if (kind === 'c') { // niski płot: rurowy pochwyt, słupki na stopach, biało-czerwona taśma i ostrzeżenia
         G.push(rura([[-L / 2, H + 0.02, 0], [L / 2, H + 0.02, 0]], 0.028, M.ciemny), klocek(0.07, H, 0.05, L / 2, H / 2, 0.055, M.ciemny, 0.008, 1), klocek(0.22, 0.05, 0.16, L / 2, 0.025, 0.01, BETON, 0.012, 1), deska(L, 0.03, 0.012, 0, 0.74, 0.076, M.ocynk));
@@ -39,7 +40,7 @@ export function parkan() {
       G.push(klocek(0.07, H - 0.04, 0.012, L / 2, H / 2, 0.077, M.ocynk, 0.004, 1), klocek(L, 0.045, 0.176, 0, H + 0.012, 0, M.ocynk, 0.01, 1), klocek(L, 0.13, 0.014, 0, 0.066, 0.078, mat('drewno', '#6d5338'), 0.004, 1));
       for (const y of [0.3, 0.85, 1.45, 2.05]) G.push(krazek(0.012, 0.006, L / 2, y, 0.083, M.jasna, 'z', 6));
       for (const y of [0.45, 1.85]) G.push(deska(L, 0.07, 0.05, 0, y, -0.1, DREWNO));
-      G.push(rura([[L / 2, 1.8, -0.19], [L / 2, 0.3, -1.05]], 0.026, M.ocynk, 0, 6), klocek(0.42, 0.32, 0.62, L / 2, 0.16, -1.12, BETON, 0.03, 1));
+      if (!otwarte(i, k - 1)) G.push(rura([[L / 2, 1.8, -0.19], [L / 2, 0.3, -1.05]], 0.026, M.ocynk, 0, 6), klocek(0.42, 0.32, 0.62, L / 2, 0.16, -1.12, BETON, 0.03, 1));
       if (j % 4 === 0) { G.push(klocek(0.09, 0.1, 0.07, L / 2, H + 0.08, 0, CZARNA, 0.012, 1), krazek(0.062, 0.045, L / 2, H + 0.17, 0.035, mat('plastik', '#d9760f'), 'z', 16), krazek(0.062, 0.045, L / 2, H + 0.17, -0.035, mat('plastik', '#d9760f'), '-z', 16), klocek(0.02, 0.13, 0.07, L / 2, H + 0.17, 0, CZARNA, 0.006, 1)); d.add([L / 2, H + 0.17, 0.082], X, Y, 0.16, 0.16, 'blask', 1.2); }
       j++;
     });
@@ -210,8 +211,8 @@ export function paleta(G, i, n, m, k, [a, h, b], c) {
 // Zaplecze: miejsca w osiach trybuny (T z plac-centralny.js), kąt brył 70° jak cały plac. `slupy` to pola szalunków.
 export function zaplecze(T, slupy) {
   const S = new Zestaw(), na = (u, v, k, fn) => { const [x, z] = T.world(u, v); S.dodaj(x, z, 70 + k, fn); };
-  na(-71, 41, 192, koparka); na(-138, 20, 0, (G, d) => magazyn(G, d)); na(-122, 45.5, 0, (G, d) => biuro(G, d)); slupy.forEach(([u, v], i) => na(u, v, 0, (G, d) => szalunek(G, d, i)));
-  for (let i = 0; i < 3; i++) na(-59.7 + i * 1.25, 33 + los(i) * 0.1, los(i + 4) * 6 - 3, (G) => paleta(G, i, 4, 5, 5 - (i === 2), [0.28, 0.14, 0.17], mat('cegla', '#8b3d2a'))); for (let i = 0; i < 8; i++) na(-135 + (i % 4) * 1.4, -8.6 + (i >> 2) * 1.15, los(i + 9) * 5 - 2.5, (G) => paleta(G, i + 5, 2, 3, i % 3 ? 5 : 4, [0.58, 0.24, 0.27], mat('lany', '#a19e96')));
+  for (const p of RZECZY) if (p.co === 'koparka' || p.co === 'magazyn' || p.co === 'biuro') na(p.u, p.v, p.rot, (G, d) => ({ koparka, magazyn, biuro })[p.co](G, d)); slupy.forEach(([u, v], i) => na(u, v, 0, (G, d) => szalunek(G, d, i)));
+  for (const [i, [u, v]] of CEGLY.entries()) na(u, v + los(i) * 0.1, los(i + 4) * 6 - 3, (G) => paleta(G, i, 4, 5, 5 - (i === 2), [0.28, 0.14, 0.17], mat('cegla', '#8b3d2a'))); for (const [i, [u, v]] of BLOCZKI.entries()) na(u, v, los(i + 9) * 5 - 2.5, (G) => paleta(G, i + 5, 2, 3, i % 3 ? 5 : 4, [0.58, 0.24, 0.27], mat('lany', '#a19e96')));
   na(-134, 0, 0, (G) => { for (let y = 0; y < 7; y++) { for (const x of [-1.8, 0, 1.8]) G.push(deska(0.08, 0.05, 1.5, x, 0.03 + y * 0.125, 0, DREWNO)); for (let k = 0; k < 7; k++) if (y < 6 || k > 2) G.push(deska(4.7 + los(y * 9 + k) * 0.4, 0.045, 0.19, (los(y * 5 + k) - 0.5) * 0.25, 0.092 + y * 0.125, -0.63 + k * 0.21, DREWNO)); } });
   return { S, gotowe: () => [...S.siatki('zaplecze budowy', 170), ...kontenery()] };
 }

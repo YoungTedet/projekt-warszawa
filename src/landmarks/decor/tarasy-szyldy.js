@@ -4,6 +4,7 @@ import { Carver } from './rzezbiarz.js';
 import { WALLS } from '../zlote-tarasy.js';
 import { fotoFit, fotoPatch, fotoOn, fotoAt, NO_FOTO, LOOK } from '../../world/grafiki.js';
 import { MIEJSCA } from '../../data/grafiki.js';
+import { hallSpots } from '../../world/light.js';
 
 const W = 2048, H = 1024;
 // Najemcy z planu centrum (źródło w docs/grafiki.md) jako parodie: [pole atlasu, napis, kolor napisu, kolor kasetonu]. Napis z tej listy widać tylko do wczytania atlasu.
@@ -30,11 +31,19 @@ function along(id, x, z) {
   return (m) => { let i = best.i, t = best.t + m, k = 0; while (t < 0 && k++ < n) { i = (i + n - 1) % n; t += seg[i].L; } while (t > seg[i].L && k++ < 2 * n) { t -= seg[i].L; i = (i + 1) % n; } const s = seg[i]; return { x: s.p[0] + s.d[0] * t, z: s.p[1] + s.d[1] * t, n: [s.d[1], -s.d[0]] }; };
 }
 
+// Ekran na rogu Emilii Plater i Złotej (docs/referencje-filmy.md): wygięty przed wnęką narożnika, zachodzi na obie ściany. f(0) to środek łuku.
+const ROG = { a: [-181.1, 97.9], c: [-175.1, 95.9], b: [-172.8, 102.8], da: [-0.943, 0.333], db: [0.343, 0.939] };
+function naRogu() {
+  const { a, b, c, da, db } = ROG, N = 24, P = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; });
+  const D = [0]; for (let i = 1; i <= N; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const half = D[N] / 2, at = (p, d) => ({ x: p[0], z: p[1], n: [d[1], -d[0]] });
+  return (m) => { const q = m + half; if (q <= 0) return at([a[0] - da[0] * q, a[1] - da[1] * q], [-da[0], -da[1]]); if (q >= D[N]) return at([b[0] + db[0] * (q - D[N]), b[1] + db[1] * (q - D[N])], db); let i = 1; while (D[i] < q) i++; const k = (q - D[i - 1]) / (D[i] - D[i - 1]), L = D[i] - D[i - 1]; return at([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k], [(P[i][0] - P[i - 1][0]) / L, (P[i][1] - P[i - 1][1]) / L]); };
+}
+
 export function szyldy({ propMaterial, worldUniforms }) {
   const p = [], nn = [], uv = [], gl = [], ph = [], idx = [], X = new Carver({ as: 'stal' });
   const quad = (A, B, y0, y1, n, cell, s0, s1, glow, F) => { const k = p.length / 3, [x, y, w, h] = cell; for (const [q, s, yy, t] of [[A, s0, y0, 1], [B, s1, y0, 1], [B, s1, y1, 0], [A, s0, y1, 0]]) { p.push(q[0], yy, q[1]); nn.push(n[0], 0, n[1]); uv.push((x + 1 + s * (w - 2)) / W, 1 - (y + 1 + t * (h - 2)) / H); gl.push(glow); ph.push(...(F ? fotoAt(F, s, 1 - t) : NO_FOTO)); } idx.push(k, k + 1, k + 2, k, k + 2, k + 3); };
   // Szyld idzie po łuku ściany: lewa strona napisu leży dalej w kierunku obiegu, bo obrys biegnie na lewo od patrzącego.
-  const sign = (id, at, width, y0, cell, { glow = 0.9, out = 0.25, box = null, high = (width * cell[3]) / cell[2], foto = null } = {}) => { const F = foto && fotoOn(fotoFit(foto, width / high), LOOK.EKRAN, width, y0); const f = along(id, ...at); if (!f) return; const m = Math.max(1, Math.ceil(width / 1.4)); for (let i = 0; i < m; i++) { const a = f(width / 2 - (width * i) / m), b = f(width / 2 - (width * (i + 1)) / m), A = [a.x + a.n[0] * out, a.z + a.n[1] * out], B = [b.x + b.n[0] * out, b.z + b.n[1] * out], n = [(a.n[0] + b.n[0]) / 2, (a.n[1] + b.n[1]) / 2]; quad(A, B, y0, y0 + high, n, cell, i / m, (i + 1) / m, glow, F);
+  const sign = (id, at, width, y0, cell, { glow = 0.9, out = 0.25, box = null, high = (width * cell[3]) / cell[2], foto = null } = {}) => { const F = foto && fotoOn(fotoFit(foto, width / high), LOOK.EKRAN, width, y0); const f = typeof id === 'function' ? id : along(id, ...at); if (!f) return; const m = Math.max(1, Math.ceil(width / 1.4)); for (let i = 0; i < m; i++) { const a = f(width / 2 - (width * i) / m), b = f(width / 2 - (width * (i + 1)) / m), A = [a.x + a.n[0] * out, a.z + a.n[1] * out], B = [b.x + b.n[0] * out, b.z + b.n[1] * out], n = [(a.n[0] + b.n[0]) / 2, (a.n[1] + b.n[1]) / 2]; quad(A, B, y0, y0 + high, n, cell, i / m, (i + 1) / m, glow, F);
       if (box !== null) { const o = out - 0.03, e = 0.12, Q = (q, y) => [q.x + q.n[0] * o, y, q.z + q.n[1] * o], K = (q, y) => [q.x, y, q.z]; X.face([Q(a, y0 - e), Q(b, y0 - e), Q(b, y0 + high + e), Q(a, y0 + high + e)], box, [n[0], 0, n[1]]); X.face([K(a, y0 + high + e), K(b, y0 + high + e), Q(b, y0 + high + e), Q(a, y0 + high + e)], box, [0, 1, 0]); X.face([K(a, y0 - e), K(b, y0 - e), Q(b, y0 - e), Q(a, y0 - e)], box, [0, -1, 0]); if (!i || i === m - 1) { const q = i ? b : a; X.face([K(q, y0 - e), Q(q, y0 - e), Q(q, y0 + high + e), K(q, y0 + high + e)], box, [-(q.n[1]) * (i ? -1 : 1), 0, q.n[0] * (i ? -1 : 1)]); } } } };
   // Poziome listwy i gzymsy wokół widocznej części ściany.
   const bands = (id, a, len, ys, c, d = 0.14, h = 0.16) => { const f = along(id, ...a); if (!f) return; const m = Math.ceil(len / 2.2); for (let i = 0; i < m; i++) { const A = f((len * i) / m), B = f((len * (i + 1)) / m), n = [(A.n[0] + B.n[0]) / 2, (A.n[1] + B.n[1]) / 2]; if (Math.hypot(...n) < 0.8) continue; const O = (q, o, y) => [q.x + q.n[0] * o, y, q.z + q.n[1] * o]; for (const y of ys) { X.face([O(A, d, y), O(B, d, y), O(B, d, y + h), O(A, d, y + h)], c, [n[0], 0, n[1]]); X.face([O(A, 0, y + h), O(B, 0, y + h), O(B, d, y + h), O(A, d, y + h)], c, [0, 1, 0]); X.face([O(A, 0, y), O(B, 0, y), O(B, d, y), O(A, d, y)], c, [0, -1, 0]); } } };
@@ -55,6 +64,7 @@ export function szyldy({ propMaterial, worldUniforms }) {
   bands('w238317277', [-341, 158], 96, [5.1, 7.4, 9.7, 12, 14.3], RED, 0.08, 0.12); bands('w238317277', [-341, 158], 96, [16.5], 0x5d3a31, 0.3, 0.5); shop('w983268131', [-321.4, 138.3], 9, 12.6, 9); shop('w983268131', [-285.7, 126.9], 8, 12.6, 8);
   bands('w983268131', [-301, 135], 118, [16.5], 0x5d3a31, 0.3, 0.5); sign('w983268131', [-256, 117], 14, 10, LOGO, { glow: 0.7 }); shop('w983268131', [-222, 105], 8, 12.2, 10);
   bands('w983268132', [-172, 104], 82, [16.5], SHADE, 0.3, 0.5); shop('w983268132', [-166, 121], 8, 12.2, 11);
+  if (WALLS.w983268132) { const f = naRogu(); sign(f, null, 21.6, 5.7, SCREEN, { high: 9.4, glow: 1.35, out: 0.4, box: 0x101315, foto: 'bn_reversed' }); for (const m of [-8, -2.7, 2.7, 8]) { const q = f(m); hallSpots.push(q.x + q.n[0] * 3, q.z + q.n[1] * 3, ...q.n); } }
   if (!p.length) return [];
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(gl, 1)); g.setAttribute('aFoto', new THREE.Float32BufferAttribute(ph, 4)); g.setIndex(idx); g.computeBoundingSphere();
   const m = new THREE.MeshLambertMaterial({ map: atlas(), alphaToCoverage: true, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'szyldy-tarasow';

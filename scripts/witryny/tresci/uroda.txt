@@ -1,0 +1,82 @@
+Fryzjer Cięte Ostro|T|Cięte/ostro|nożyczki ostrzymy co poniedziałek|od 60 zł|scissors
+Fryzjer Franek|N|Strzygę, nie zagaduję. Chyba że pan zacznie.|Franek|50 zł|barber-pole
+Fryzjer Jeżyk|E|Na jeża|maszynka, sześć milimetrów, dziesięć minut|35 zł|hedgehog
+Fryzjer Loki Balbiny|T|Loki,/które/wytrzymają/deszcz|trwała na małych wałkach|180 zł|curly-loop
+Fryzjer Męski Zenek|D|Jak zawsze?|Jak zawsze, panie Zenku.|45 zł|man-beard
+Fryzjer Nożyczki|P|Strzyżenie na sucho|przerwa na lunch wystarcza|49 zł|scissors
+Fryzjer Pod Lipą|Z|Strzyżemy na podwórku|przy dobrej pogodzie, pod lipą|od maja|deciduous-tree
+Fryzjer Pod Suszarką|M|Pod suszarką|mycie 25;modelowanie 70;plotki 0||newspaper
+Fryzjer bez Kolejki|R|Wolny/fotel|gdy lampka jest zielona||green-circle
+Fryzjer u Zosi|F|U Zosi/bez zapisów|wtorek–sobota 9–18||scissors
+Barber Broda i Wąs|M|Cennik zarostu|broda 60;wąs 25;oba 75||man-beard
+Barber Brzytwa|T|Gorący ręcznik,/zimna stal|golenie brzytwą|80 zł|razor
+Barber Cyrulik|L|Cyrulik|olejek do brody, cedr i dym|54 zł|lotion-bottle
+Barber Dwa Wąsy|D|Podkręcić?|Oba.|wosk 38 zł|man-raising-hand
+Barber Ferajna|Z|Ferajna gra w karty|a między rozdaniami strzyże|piątek do 22|joker
+Barber Jaskółka|E|Jaskółka/na karku|cieniowanie do zera|75 zł|bird
+Barber Kapitan|N|Pływałem trzydzieści lat. Ręka już nie drży.|Kapitan|broda 65 zł|anchor
+Barber Kogut|T|Irokez/na sobotę,/zaczes/na poniedziałek|robimy oba|85 zł|rooster
+Barber Lew|P|Grzywa lwa|strzyżenie długich włosów|110 zł|lion
+Barber Stary Fotel|F|Fotel z 1958,/fryzury/z tego roku|usiądź||chair
+Salon Grażyny|N|Pani Grażyna pamięta, jaki kolor miałaś w liceum.|Grażyna|koloryzacja 220 zł|artist-palette
+Salon Heleny|Z|Herbata i odrosty|we wtorki siedzimy najdłużej|wtorki|teapot
+Salon Iskra|T|Miedź/z iskrą|kolor, który widać z tramwaju|260 zł|sparkles
+Salon Kalina|E|Kalinowa/czerwień|farba bez amoniaku|240 zł|red-heart
+Salon Romana|D|Krócej?|Centymetr, obiecuję.|90 zł|scissors
+Salon Sroka|P|Srebrne pasma|błyszczą w słońcu, wiadomo po kim|280 zł|bird
+Salon Szyk|L|Szyk|kok na bal, trzyma do rana|150 zł|crown
+Salon Trwała|T|Trwała/wróciła/z wakacji/z 1986|duże i małe wałki|190 zł|curly-loop
+Salon Wrzos|R|Siwe?/Zostaw|podkreślimy połysk||sparkles
+Salon u Wandy|M|U Wandy|strzyżenie 80;pasemka 230;kawa 0||hot-beverage
+Studio Włosów Blond i Reszta|T|Blond/i reszta/świata|rozjaśnianie w dwóch wizytach|od 320 zł|sun
+Studio Włosów Cisza|F|Fotel ciszy|strzyżemy bez jednego pytania||shushing-face
+Studio Włosów Fala|E|Fala/jak znad/Bałtyku|spray z solą w cenie|130 zł|water-wave
+Studio Włosów Grzywka|D|Grzywka?|Prześpij się z tym. Zapraszam jutro.|40 zł|woman
+Studio Włosów Koafiura|Z|Próbna fryzura ślubna|dwa miesiące przed ślubem|sobota|ring
+Studio Włosów Kosmyk|N|Oddaj kosmyk. Wyślemy go tam, gdzie robią peruki dla dzieci.|zespół|strzyżenie 0 zł|mending-heart
+Studio Włosów Lisica|T|Rudy,/że się obejrzą|odcień dobieramy do piegów|270 zł|fox
+Studio Włosów Odrost|P|Odrost|dwa centymetry prawdy|120 zł|paintbrush
+Studio Włosów Rudość|L|Rudość|szampon do rudych, 300 ml|42 zł|lotion-bottle
+Studio Włosów Warkocz|M|Warkocze|kłos 50;francuski 60;korona 80|od ręki|princess
+Salon Urody Dama Kier|T|Dama/wychodzi/z karo na kier|makijaż wieczorowy|160 zł|heart-suit
+Salon Urody Gładko|P|Gładko|depilacja cukrem|od 45 zł|honey-pot
+Salon Urody Irena|N|Skóra lubi spokój i krem. O resztę proszę się nie martwić.|Irena|od 1989|lotion-bottle
+Salon Urody Lustereczko|D|Lustereczko, powiedz przecie.|Przecie wypoczęta.|zabieg 140 zł|mirror
+Salon Urody Nefretete|E|Kreska/jak w Egipcie|makijaż trwały powiek|650 zł|eye
+Salon Urody Pudrowy Róż|L|Pudrowy róż|puder prasowany, lusterko w wieczku|59 zł|lipstick
+Salon Urody Różowa Pantera|F|Cicho/na miękkich/łapach|zabiegi po godzinach||paw-prints
+Salon Urody Ważka|T|Lekko|masaż twarzy, czterdzieści minut|130 zł|butterfly
+Salon Urody Wenus|Z|Wenus o poranku|maseczka przed pracą|od 7:00|spiral-shell
+Salon Urody Ładna Chwila|R|Masz/chwilę?|brwi zajmą piętnaście minut||hourglass-not-done
+Gabinet Alabaster|T|Blada cera/też chce/kremu z filtrem|dobierzemy do karnacji|SPF 50|sun-behind-cloud
+Gabinet Kosmyk|D|Wypadają?|Zajrzyjmy pod mikroskop.|badanie 90 zł|microscope
+Gabinet Lawenda|L|Lawenda|poduszka do snu, wypełnienie z pola|48 zł|hyacinth
+Gabinet Lipowa|Z|Badanie słuchu|bez skierowania, trwa kwadrans|środy 9–13|ear
+Gabinet Melisa|E|Usiądź,/zaparzymy/melisę|potem porozmawiamy|konsultacja|teacup-without-handle
+Gabinet Mięta|R|Oddychaj|spirometria co czwartek||wind-face
+Gabinet Mleko i Miód|P|Kąpiel w mleku i miodzie|Kleopatra byłaby zazdrosna|190 zł|honey-pot
+Gabinet Perła|T|Zęby/jak perły/zostaw nam|skaling i piaskowanie|220 zł|tooth
+Gabinet Rosa|F|Rosa/dla suchej/skóry|nawilżanie, 50 minut||droplet
+Gabinet Rzęsa|M|Rzęsy|laminacja 130;henna 40;zagęszczanie 180||eye
+Gabinet Satyna|N|Ręce ogrzewam przed każdym zabiegiem. Zimne ręce to zły początek.|Monika|od 110 zł|raised-hand
+Gabinet Szałwia|M|Do gardła|płukanka szałwiowa;inhalacje;spokojny głos||herb
+Gabinet Uśmiech|D|Będzie bolało?|Mniej niż czekanie.|przegląd 100 zł|tooth
+Gabinet Zdrowa Skóra|Z|Oglądamy znamiona|raz w roku, przed latem|kwiecień|magnifying-glass-tilted-left
+Gabinet Zdrówko|T|Na zdrówko/idzie się tutaj|bilans, ciśnienie, recepty|pn–pt 8–18|stethoscope
+Studio Aura|E|Aura|światło czerwone, trzydzieści minut|80 zł|glowing-star
+Studio Brwi|P|Brwi|kształt rysujemy, zanim ruszy pęseta|60 zł|woman-raising-hand
+Studio Eukaliptus|T|Wdech,/wydech,/eukaliptus|sauna parowa na cztery osoby|70 zł|koala
+Studio Jaśmin|L|Jaśmin|olejek do masażu, 100 ml|52 zł|white-flower
+Studio Lakier|R|Zdejmujemy/stary lakier|gdy nakładasz nowy, gratis||nail-polish
+Studio Masaż|D|Gdzie boli?|Od biurka, między łopatkami.|60 min 160 zł|person-getting-massage
+Studio Opalone|Z|Opalenizna z pistoletu|w piątek nakładamy, w sobotę wesele|piątki|beach-with-umbrella
+Studio Spokój|F|Telefon/zostaje/w szufladzie|masaż całego ciała, 90 minut||mobile-phone-off
+Studio Złoty Pył|N|Brokat zmywa się trzy dni. Ostrzegamy każdą pannę młodą.|ekipa|makijaż 210 zł|sparkles
+Paznokcie Czerwień|T|Jedna/czerwień,/trzydzieści/odcieni|wybierasz przy oknie|99 zł|nail-polish
+Paznokcie Hybryda|P|Hybryda|trzy tygodnie i jedna przeprowadzka|110 zł|nail-polish
+Paznokcie Migdał|E|Kształt/migdała|spiłujemy, pokażesz pierścionek|95 zł|chestnut
+Paznokcie Motyl|L|Motyl|wzory malowane pędzelkiem|od 15 zł|butterfly
+Paznokcie Pazur|D|Długie?|Tak, żeby dało się zapiąć guzik.|140 zł|tiger-face
+Paznokcie Piwonia|Z|Manicure we dwie|dwa stoliki obok siebie|niedziela|hibiscus
+Paznokcie Sikorka|R|Żółty/i niebieski|po jednym na każdą rękę||hatching-chick
+Paznokcie na Już|M|Na już|malowanie 25 min;zdjęcie 15 min;naprawa 10 min|od 40 zł|timer-clock

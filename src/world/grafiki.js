@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { worldUniforms } from './shared.js';
-import { ATLAS, CELLS, GRID, PLAKATY, SIDE, MID } from '../data/grafiki.js';
+import { ATLAS, ATLAS2, CELLS, GRID, PLAKATY, SIDE, MID } from '../data/grafiki.js';
+import { PLAKATY_ATLAS } from '../data/witryny.js';
 
 // Zdjęcia i plakaty reklamowe (obrazy z AI, spis w docs/grafiki.md) w jednym atlasie dla całej gry.
 // Atlas leży w dwóch teksturach jednokanałowych: jasność 4096 × 8192 i barwa 2048 × 8192 (Cb nad Cr), więc zajmuje 67 MB zamiast 179 MB. Kolor składa fotoTex() w shaderze.
 // Drugi atlas (towary-*.webp: ściany z towarem i sylwetki do wnętrz lokali) dochodzi po pierwszym; uTowar rośnie wtedy od 0 do 1, a do tego czasu wnętrza są ciemne.
+// Pod zdjęciami towaru leżą plakaty na szyby zwykłych lokali (witryny-*.webp, scripts/witryny). Obie pary plików sklejamy na karcie, bo witryna ma już komplet 16 tekstur.
+export const TOWAR_ATLAS = { w: ATLAS2.w, h: ATLAS2.h + PLAKATY_ATLAS.h };
 // Do czasu wczytania uFoto = 0 i wszędzie widać dawną grafikę rysowaną kodem.
 const blank = () => { const t = new THREE.DataTexture(new Uint8Array([128]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t; };
 export const fotoUniforms = { tFotoY: { value: blank() }, tFotoC: { value: blank() }, uFoto: { value: 0 }, tTowarY: { value: blank() }, tTowarC: { value: blank() }, uTowar: { value: 0 }, uFotoTime: worldUniforms.uTime, uFotoSky: worldUniforms.uSkyLow };
@@ -96,19 +99,32 @@ export class FotoBuilder {
   }
 }
 
+// Skleja jednokanałowe obrazy w jedną teksturę. części: [tekstura, wycinek źródła od dołu, miejsce od dołu], oba jako [dół, wysokość] w ułamku.
+function sklej(renderer, w, h, czesci) {
+  const cel = new THREE.WebGLRenderTarget(w, h, { format: THREE.RedFormat, type: THREE.UnsignedByteType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8 });
+  const mat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, z: { value: new THREE.Vector2() }, na: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vUv; uniform vec2 z, na; void main(){ vUv = vec2(uv.x, z.x + uv.y * z.y); gl_Position = vec4(position.x, (na.x + uv.y * na.y) * 2. - 1., 0., 1.); }', fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(textureLod(t, vUv, 0.).r, 0., 0., 1.); }' });
+  const siatka = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat), scena = new THREE.Scene(), kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); siatka.frustumCulled = false; scena.add(siatka);
+  const dawny = renderer.getRenderTarget(), cienie = renderer.shadowMap.autoUpdate, czysc = renderer.autoClear; renderer.shadowMap.autoUpdate = false; renderer.autoClear = false; renderer.setRenderTarget(cel);
+  czesci.forEach(([t, z, na], i) => { cel.texture.generateMipmaps = i === czesci.length - 1; mat.uniforms.t.value = t; mat.uniforms.z.value.set(...z); mat.uniforms.na.value.set(...na); renderer.render(scena, kamera); });
+  renderer.setRenderTarget(dawny); renderer.shadowMap.autoUpdate = cienie; renderer.autoClear = czysc; siatka.geometry.dispose(); mat.dispose(); return cel.texture;
+}
+
 // Wczytuje atlas po uruchomieniu gry; bez plików zostaje grafika z kodu.
 export async function loadFoto(renderer) {
-  const load = async (file) => {
+  const load = async (file, mip = true) => {
     const res = await fetch(`${import.meta.env.BASE_URL}img/${file}`); if (!res.ok) throw new Error(`${file}: ${res.status}`);
     const img = await createImageBitmap(await res.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-    const t = new THREE.Texture(img); Object.assign(t, { format: THREE.RedFormat, flipY: false, anisotropy: 8, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true });
+    const t = new THREE.Texture(img); Object.assign(t, { format: THREE.RedFormat, flipY: false, anisotropy: mip ? 8 : 1, minFilter: mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: mip, needsUpdate: true });
     t.onUpdate = () => { t.onUpdate = null; img.close(); }; // kopia w pamięci karty wystarcza
     await new Promise(requestAnimationFrame); renderer.initTexture(t); return t;
   };
   try {
     const y = await load('grafiki-y.webp'), c = await load('grafiki-c.webp');
     fotoUniforms.tFotoY.value = y; fotoUniforms.tFotoC.value = c; fotoUniforms.uFoto.value = 1;
-    const ty = await load('towary-y.webp'), tc = await load('towary-c.webp'); fotoUniforms.tTowarY.value = ty; fotoUniforms.tTowarC.value = tc;
+    const T = []; for (const f of ['towary-y', 'witryny-y', 'towary-c', 'witryny-c']) T.push(await load(`${f}.webp`, false));
+    const d = PLAKATY_ATLAS.h / TOWAR_ATLAS.h, g = 1 - d, klatka = () => new Promise(requestAnimationFrame), { w, h } = TOWAR_ATLAS; await klatka();
+    fotoUniforms.tTowarY.value = sklej(renderer, w, h, [[T[0], [0, 1], [d, g]], [T[1], [0, 1], [0, d]]]); await klatka(); // barwa: Cb w górnej połowie, Cr w dolnej, w każdej towar nad plakatami
+    fotoUniforms.tTowarC.value = sklej(renderer, w / 2, h, [0.5, 0].flatMap((p) => [[T[2], [p, 0.5], [p + d / 2, g / 2]], [T[3], [p, 0.5], [p, d / 2]]])); T.forEach((t) => t.dispose());
     const t0 = performance.now(), rise = () => { const k = Math.min(1, (performance.now() - t0) / 700); fotoUniforms.uTowar.value = k; if (k < 1) requestAnimationFrame(rise); }; rise(); // łagodnie, żeby wnętrza nie mignęły
   } catch (e) { console.warn('Grafiki:', e.message); }
 }

@@ -527,7 +527,7 @@ export class Skater {
     const g = this.grind, best = this.link(g.t > g.L); if (!best) return false;
     const yaw = Math.atan2(-best.ux * best.sgn, -best.uz * best.sgn), turn = wrap(yaw - this.dir);
     Object.assign(g, best, { rail: best.e.rail });
-    this.dir = yaw; if (g.e.wall && g.kind === 'slide') this.setGrind(g.end, false, true); this.balV += turn * 0.9; // zakręt wytrąca z równowagi
+    this.dir = yaw; if (g.e.wall && g.kind === 'slide') this.setGrind(g.end, false, true); this.balV += turn * (g.e.luk ?? 0.9); // zakręt wytrąca z równowagi
     g.turned = (g.turned ?? 0) + Math.abs(turn); if (g.turned > 45 * DEG && !g.curve) { g.curve = true; this.line.push('po łuku'); this.ids.push('curve'); this.points += 250 * g.k; this.emit('grind', { name: `${g.name} po łuku` }); }
     return true;
   }

@@ -1,7 +1,7 @@
 // Siatki wyposażenia placu (dane i kolizje: ../plac-meble.js): fotele i leżaki jako instancje, reszta w jednej siatce. Znikają z daleka.
 import * as THREE from 'three';
 import { MEBLE, onPlac } from '../plac-meble.js';
-import { TRIBUNE } from '../muzeum-sztuki.js';
+import { TRIBUNE, CANDELABRA } from '../muzeum-sztuki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat } from '../../world/przedmioty.js';
 import { FotoBuilder, fotoCrop } from '../../world/grafiki.js';
@@ -37,6 +37,21 @@ const instanced = (g, mat, list, name, at) => {
   const m = new THREE.InstancedMesh(g, mat, list.length), o = new THREE.Object3D(); list.forEach(([x, z, a], i) => { o.position.set(x, 0, z); o.rotation.set(0, -a, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
   m.name = name; m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.userData.lod = { at, near: g, far: null }; return m;
 };
+
+// Płyta na cokole kandelabru: odlewana ramka na śrubach, a w niej ośmiolistna rozeta albo klapa do przewodów z tabliczką.
+const ZELIWO = mat('zeliwo', 0x3a3f41), CIEMNE = mat('zeliwo', 0x1c1f20);
+function plyta(G, d, klapa) {
+  const z = 0.645, y = 0.96; for (const k of [-1, 1]) G.push(klocek(0.78, 0.045, 0.02, 0, y + k * 0.3, z + 0.008, ZELIWO, 0.006, 1), klocek(0.045, 0.557, 0.02, k * 0.3675, y, z + 0.008, ZELIWO, 0.006, 1)); for (const a of [-1, 1]) for (const b of [-1, 1]) G.push(krazek(0.013, 0.01, a * 0.3675, y + b * 0.3, z + 0.02, CIEMNE, 'z', 6));
+  if (klapa) {
+    G.push(klocek(0.44, 0.44, 0.016, 0, y, z + 0.007, ZELIWO, 0.005, 1), deska(0.36, 0.36, 0.004, 0, y, z + 0.016, CIEMNE)); for (const b of [-0.13, 0.13]) G.push(krazek(0.012, 0.09, -0.225, y + b, z + 0.012, ZELIWO, 'y', 8));
+    G.push(krazek(0.022, 0.012, 0.135, y - 0.02, z + 0.022, M.jasna, 'z', 12), deska(0.007, 0.018, 0.002, 0.135, y - 0.02, z + 0.029, M.szpara), deska(0.15, 0.1, 0.004, -0.04, y + 0.08, z + 0.02, mat('stal', 0xb08c46))); d.add([-0.04, y + 0.08, z + 0.0226], X, Y, 0.138, 0.092, 'lampa');
+  } else {
+    G.push(krazek(0.215, 0.008, 0, y, z + 0.004, ZELIWO, 'z', 24), krazek(0.19, 0.003, 0, y, z + 0.0095, CIEMNE, 'z', 24), krazek(0.04, 0.026, 0, y, z + 0.013, ZELIWO, 'z', 14), krazek(0.02, 0.007, 0, y, z + 0.029, ZELIWO, 'z', 10));
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * Math.PI; G.push(klocek(0.05, 0.118, 0.022, 0, 0.108, 0, ZELIWO, 0.01, 1).rotateZ(a).translate(0, y, z + 0.011), deska(0.006, 0.09, 0.004, 0, 0.108, 0.0115, CIEMNE).rotateZ(a).translate(0, y, z + 0.011)); } // płatki z żyłką
+    for (const a of [-1, 1]) for (const b of [-1, 1]) G.push(deska(0.07, 0.07, 0.014, 0, 0, 0, ZELIWO).rotateZ(Math.PI / 4).translate(a * 0.28, y + b * 0.21, z + 0.006));
+  }
+  d.add([0, y - 0.2, z + 0.0008], X, Y, 0.68, 0.2, 'brud');
+}
 
 export default function placMeble({ propMaterial }) {
   const out = [], c = new Carver(), { chairs, deck, taps, pillars, ropes, bowls, rails, cubes, frames, table } = MEBLE;
@@ -94,5 +109,6 @@ export default function placMeble({ propMaterial }) {
     for (const s of [1, -1]) { const n = (i + (s > 0 ? 0 : 5)) % OBRAZY.length, [nazwa, fy] = OBRAZY[n], m = -0.125 * s, v = 0.0085 * s, w = 0.43 * s; foto.quad([P(m - w, 1.286, v), P(m + w, 1.286, v), P(m + w, 1.974, v), P(m - w, 1.974, v)], [-k * s, 0, q * s], fotoCrop(nazwa, 1.25, fy)); d.add([0.44 * s, 1.7705, 0.0072 * s], s > 0 ? X : minus(X), Y, 0.24, 0.407, `podpis${n}`); d.add([0, 1.3, 0.0092 * s], s > 0 ? X : minus(X), Y, 1.15, 0.16, 'brud'); }
   }));
   if (c.mb.count) { const m = c.mesh(propMaterial); m.name = 'wyposażenie placu'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 95, near: m.geometry, far: null }; out.push(m); }
-  if (frames.length) out.push(foto.mesh('wystawa', 95)); out.push(...S.siatki('tablice placu', 95)); return out;
+  const cokoly = new Zestaw(); for (const [x, z] of CANDELABRA) for (let i = 0; i < 4; i++) cokoly.dodaj(x, z, 70 + i * 90, (G, d) => plyta(G, d, i === 1));
+  if (frames.length) out.push(foto.mesh('wystawa', 95)); out.push(...S.siatki('tablice placu', 95)); out.push(...cokoly.siatki('cokoły kandelabrów', 45)); return out;
 }

@@ -18,7 +18,7 @@ function wallEdges(city) {
     for (const f of t.fences ?? []) if (f.k === 'w' && ok(f.h / 100)) { const p = pairs(f.p), w = FENCE_WIDTH.w / 2;
       for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) continue; const nx = (-(b[1] - a[1]) / L) * w, nz = ((b[0] - a[0]) / L) * w; for (const s of [-1, 1]) out.push({ ax: a[0] + nx * s, az: a[1] + nz * s, bx: b[0] + nx * s, bz: b[1] + nz * s, y: f.h / 100, rail: false }); } }
   }
-  for (const s of city.solids ?? []) if (s.y0 === 0 && !s.ramp && !s.pit && ok(s.y1)) out.push(...around(s.rings[0], s.y1, 1.5));
+  for (const s of city.solids ?? []) if (s.y0 === 0 && !s.ramp && !s.pit && ok(s.y1)) out.push(...around(s.rings[0], s.y1, s.luk ? 0.05 : 1.5).map((e) => (s.luk ? { ...e, luk: s.luk, place: s.id } : e))); // luk: brzeg łamany z krótkich kawałków, liczba = jak mocno zakręt wytrąca z równowagi
   for (const f of fountains(city)) out.push(...around(f.ring, 0.5, 0.05));
   return out;
 }

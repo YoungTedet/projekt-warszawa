@@ -10,8 +10,8 @@ const a = (...p) => p, b = (s, t) => M1.ST(...M2.P(s, t)); // punkt hali M2 w os
 
 function line({ name, frame, y, half, track, cols, colR, benches, spans, into, out }) {
   const K = track + TRAIN.track, T = (side, r) => side * (K - r), R = (t) => K - Math.abs(t), clear = (s, t) => cols.every(([u, v]) => Math.abs(s - u) > colR + 0.4 || Math.abs(t) + 0.3 < Math.abs(v) - colR) && cols.every(([u, v]) => Math.hypot(s - u, Math.abs(t) - Math.abs(v)) > colR + 0.4) && (Math.abs(t) > 1 || benches.every((u) => Math.abs(s - u) > 2));
-  const spots = [-1, 1].map((k) => spans.flatMap(([s0, s1]) => Array.from({ length: Math.floor((s1 - s0) / 1.7) }, (_, i) => [s0 + 0.8 + i * 1.7, k * (half - 1.5 - ((i * 7) % 5) * 0.3)])).filter(([s, t]) => clear(s, t)));
-  return { name, frame, B: y, hall: H, T, R, island: true, spots, doors: doors((s) => Math.abs(s) < 57), lanes: all.filter((r) => r.dir), n: 50, first: 24, reach: 85, seed: track * 1e4 | 0,
+  const spots = [-1, 1].map((k) => spans.flatMap(([s0, s1]) => Array.from({ length: Math.floor((s1 - s0) / 1.15) }, (_, i) => [s0 + 0.8 + i * 1.15, k * (half - 1.5 - ((i * 7) % 5) * 0.3)])).filter(([s, t]) => clear(s, t)));
+  return { name, frame, B: y, hall: H, T, R, island: true, spots, doors: doors((s) => Math.abs(s) < 57), lanes: all.filter((r) => r.dir), n: 68, first: 32, fala: 7, reach: 85, seed: track * 1e4 | 0,
     // `side` = strona peronu; trasa kończy się przy miejscu czekania q.
     enter: (side) => into.map((e) => ({ side, y: e.y, p: e.p(side) })), last: (e, side, q) => [[e.p.at(-1)[0], T(side, 5.75)], [q[0], T(side, 5.75)], q].slice(Math.abs(e.p.at(-1)[1]) > half - 1.2 ? 1 : 0),
     exit: (side, d) => { const e = out.reduce((m, o) => (Math.abs(o.s - d) < Math.abs(m.s - d) ? o : m)), t = T(side, 5.7); return [[d, t], [e.s, t], ...e.p(side)]; }, exits: out };

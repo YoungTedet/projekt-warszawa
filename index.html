@@ -5,26 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warszawa 3D</title>
 <link rel="icon" href="data:,">
-<link rel="preload" href="/data/city.json" as="fetch" crossorigin>
+<script>{ const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = `/data/${new URLSearchParams(location.search).get('obszar') === 'zamek' ? 'zamek' : 'city'}.json`; document.head.append(l); }</script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#b9d0e2;font:14px system-ui,sans-serif}
 canvas{display:block}
 #osm{position:fixed;z-index:1;right:8px;bottom:6px;font-size:12px;background:#ffffffc0;color:#222;padding:2px 6px;border-radius:4px}
 #error{position:fixed;inset:0;margin:auto;width:max-content;height:max-content;background:#fff;padding:16px 22px;border-radius:6px}
-#przesiadka{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(circle at 50% 42%,#fdf3e4,#dccbb8);color:#4a3a2b;font:700 40px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",sans-serif;letter-spacing:-.02em;transition:opacity .5s}
-#przesiadka.noc{background:radial-gradient(circle at 50% 42%,#2a3550,#10151f);color:#eef1f8}
-#przesiadka i{width:180px;height:4px;border-radius:2px;background:linear-gradient(90deg,#0000,currentColor,#0000) -90px 0/90px 4px no-repeat #8883;animation:przes 1.3s linear infinite}
-@keyframes przes{to{background-position:180px 0}}
+body:has(#przesiadka) #osm{z-index:10}
+#przesiadka{position:fixed;inset:0;z-index:9;overflow:hidden;background:#8b8f8e;color:#fff;font:700 52px/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",sans-serif;letter-spacing:-.025em}
+#przesiadka.night{background:#161a22}
+#przesiadka img{position:absolute;left:50%;top:50%;height:max(100vh,50vw);aspect-ratio:2;background:center/100% 100% no-repeat;will-change:transform}
+#przesiadka p{position:absolute;left:56px;bottom:52px;margin:0;max-width:16ch;text-wrap:balance;text-shadow:0 2px 22px #0009,0 1px 3px #0007}
+#przesiadka small{display:block;margin-bottom:8px;font-size:19px;font-weight:600;letter-spacing:0}
 </style>
 </head>
 <body>
 <script>
-// Przesiadka między centrum a Starym Miastem (src/ui/mapa.js): zasłona stoi od pierwszej chwili wczytywania, więc nie ma białego ekranu.
-if (/[?&]cel=/.test(location.search)) (() => {
+// Przelot między centrum a Starym Miastem (src/ui/mapa.js): zdjęcie miasta z góry, które cały czas powoli się przybliża, także podczas zmiany strony i wczytywania.
+// Ruch liczy przeglądarka poza wątkiem gry, więc budowanie miasta go nie zacina, a `od` (chwila startu) sprawia, że nowa strona zaczyna dokładnie tam, gdzie skończyła stara.
+window.__przelot = ({ kraj, pora, od, mini, nazwa, okolica }, wejscie = 0) => {
+  const e = document.createElement('div'), z = new Image(), p = document.createElement('p'), czas = Date.now() - od; e.id = 'przesiadka'; e.className = pora;
+  z.alt = ''; z.decoding = 'sync'; if (mini) z.style.backgroundImage = `url(${mini})`; z.src = `/przelot/${kraj}-${pora}.webp`;
+  if (nazwa && okolica && okolica !== nazwa) p.append(Object.assign(document.createElement('small'), { textContent: okolica })); p.append(nazwa || okolica || ''); e.append(z, p); document.body.append(e);
+  const ruch = z.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(1.7)' }], { duration: 48000, fill: 'both' }); ruch.currentTime = czas;
+  p.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 350, fill: 'both', easing: 'ease-out' }).currentTime = czas;
+  if (wejscie) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: wejscie, easing: 'ease-in-out' });
+  return { skala: () => 1 + 0.7 * (ruch.effect.getComputedTiming().progress ?? 1), zdejmij: (ms = 600) => { e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'both', easing: 'ease-in-out' }).onfinish = () => e.remove(); } };
+};
+if (/[?&]cel=/.test(location.search)) {
   let d = {}; try { d = JSON.parse(sessionStorage.getItem('warszawa3d.przesiadka')) || {}; sessionStorage.removeItem('warszawa3d.przesiadka'); } catch {}
-  const e = document.createElement('div'); e.id = 'przesiadka'; if (d.noc) e.className = 'noc'; e.append(d.nazwa || (/obszar=zamek/.test(location.search) ? 'Stare Miasto' : 'Centrum'), document.createElement('i')); document.body.append(e);
-  window.__przesiadka = { radio: d.radio, zdejmij: () => { e.style.opacity = 0; setTimeout(() => e.remove(), 600); } };
-})();
+  const q = new URLSearchParams(location.search), stare = q.get('obszar') === 'zamek';
+  window.__przesiadka = { radio: d.radio, ...__przelot(d.lot ?? { kraj: stare ? 'zamek' : 'centrum', okolica: stare ? 'Stare Miasto' : 'Centrum', pora: q.get('pora') ?? 'golden', od: Date.now() }) };
+}
 </script>
 <div id="app"></div>
 <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>

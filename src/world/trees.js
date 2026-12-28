@@ -11,6 +11,7 @@ import { PROP } from '../data/props.js';
 import { MIEJSKIE } from '../data/drzewa-gatunki.js';
 import { wysokoscDrzewa } from '../data/drzewa.js';
 import { zamek } from '../obszar.js';
+import { wOgrodzie } from '../landmarks/zlota.js';
 
 // Drzewa: pień z konarami i korona z kart z gałązkami (atlas rysowany w kodzie).
 // Wszystkie gatunki mają tę samą liczbę wierzchołków i leżą w jednej teksturze (wiersze = gatunek), a wierzchołek sam odczytuje swoje dane.
@@ -37,8 +38,8 @@ const SPECIES = [
   { name: 'jesion', tile: TILE.jesion, foto: FOTO.jesion, h: [14, 21], t0: 0.29, r: 0.27, prof: dome(0.12, 0.7), up: 1.3, k: 0.36, s: 1.7, dens: 0.95, trunk: 0.0145, tint: '#527238', bark: ['#6d675c', 0], fall: [0.16, '#b39c34', '#98782c'] },
   { name: 'topola', tile: TILE.topola, foto: FOTO.okragly, h: [18, 26], t0: 0.22, r: 0.22, prof: dome(0.16, 0.6), up: 1.7, k: 0.40, s: 1.6, dens: 1, trunk: 0.017, tint: '#57733d', bark: ['#6d685f', 0], fall: [0.16, '#bd9a2a', '#a37a24'] },
   { name: 'kasztan', tile: TILE.kasztan, foto: FOTO.kasztan, h: [11, 17], t0: 0.18, r: 0.34, prof: (t) => Math.sin(Math.PI * Math.min(1, 0.17 + 0.83 * t) ** 0.85) ** 0.5, up: 0.7, k: 0.34, s: 1.7, dens: 1, trunk: 0.019, tint: '#43672a', bark: ['#625b53', 0], fall: [0.28, '#8a6c26', '#70401c'] },
-  { name: 'glediczja', tile: TILE.jesion, foto: FOTO.jesion, h: [6.5, 9], t0: 0.30, r: 0.30, prof: dome(0.20, 0.8), up: 0.8, k: 0.36, s: 1.35, dens: 0.40, trunk: 0.0095, tint: '#7f9f45', bark: ['#6a6157', 2], fall: [0.34, '#c6a62c', '#b48a26'] },
-  { name: 'młode', tile: TILE.mlode, foto: FOTO.mlode, h: [6, 9.5], t0: 0.30, r: 0.19, prof: dome(0.14, 0.8), up: 1.4, k: 0.42, s: 1.0, dens: 0.55, trunk: 0.0085, tint: '#67883a', bark: ['#7b7264', 2], fall: [0.16, '#b78f2c', '#a35722'] },
+  { name: 'glediczja', prosty: 0.26, tile: TILE.jesion, foto: FOTO.jesion, h: [6.5, 9], t0: 0.30, r: 0.30, prof: dome(0.20, 0.8), up: 0.8, k: 0.36, s: 1.35, dens: 0.40, trunk: 0.0095, tint: '#7f9f45', bark: ['#6a6157', 2], fall: [0.34, '#c6a62c', '#b48a26'] },
+  { name: 'młode', prosty: 0.26, tile: TILE.mlode, foto: FOTO.mlode, h: [6, 9.5], t0: 0.30, r: 0.19, prof: dome(0.14, 0.8), up: 1.4, k: 0.42, s: 1.0, dens: 0.55, trunk: 0.0085, tint: '#67883a', bark: ['#7b7264', 2], fall: [0.16, '#b78f2c', '#a35722'] },
   { name: 'iglak', tile: TILE.swierk, foto: FOTO.swierk, h: [6, 11], t0: 0.02, r: 0.23, prof: (t) => 1.02 - t, conifer: true, up: 0, k: 0, s: 1.5, dens: 1, trunk: 0.015, tint: '#3f5c3c', bark: ['#5a4738', 3], fall: [0, '#6a7a40', '#7a6a40'] },
   { name: 'dąb', tile: TILE.platan, foto: FOTO.dab, h: [12, 18], t0: 0.20, r: 0.36, prof: dome(0.16, 0.55), up: 0.5, k: 0.36, s: 1.7, dens: 1, trunk: 0.020, tint: '#4b6a2c', bark: ['#5f594f', 0], fall: [0.04, '#a98b3a', '#94502a'] },
   { name: 'miłorząb', tile: TILE.topola, foto: FOTO.okragly, h: [9, 14], t0: 0.24, r: 0.23, prof: dome(0.10, 0.9), up: 1.0, k: 0.32, s: 1.25, dens: 0.72, trunk: 0.013, tint: '#7d9438', bark: ['#75695b', 0], fall: [0.55, '#bfa82c', '#bd9a2a'] },
@@ -84,7 +85,8 @@ function openness(p, lobes, dens) {
 function grow(S, order) {
   seed = 4000 + order * 77;
   const H = 1 - S.t0, m = new Model(), index = {}, bend = V(rr(-0.03, 0.03), rr(0, 6), rr(-0.03, 0.03)), kink = S.conifer ? 0 : 0.010; // pień nie jest prosty: łuk i drobne załamania
-  const axis = (y) => V(bend.x * Math.sin(y * 3) + kink * Math.sin(y * 9 + bend.y) * Math.min(1, y * 3), y, bend.z * Math.sin(y * 3) + kink * Math.cos(y * 7.4 + bend.y * 1.7) * Math.min(1, y * 3));
+  const sad = S.prosty ? (y) => Math.min(1, Math.max(0, (y - S.prosty) / 0.3)) : () => 1; // młode drzewo ze szkółki ma dół pnia prosty, bo jest przywiązane i owinięte matą
+  const axis = (y) => V((bend.x * Math.sin(y * 3) + kink * Math.sin(y * 9 + bend.y) * Math.min(1, y * 3)) * sad(y), y, (bend.z * Math.sin(y * 3) + kink * Math.cos(y * 7.4 + bend.y * 1.7) * Math.min(1, y * 3)) * sad(y));
   const env = (p) => { const t = Math.min(1, Math.max(0, (p.y - S.t0) / H)); return Math.hypot(p.x, p.z) / (S.r * Math.max(0.12, S.prof(t))); }; // 1 = na obrysie korony
   const limbs = [], lobes = [], top = S.conifer ? 0.97 : S.t0 + H * 0.66, R = S.trunk;
   for (let i = 0; i < LIMBS; i++) {
@@ -133,7 +135,7 @@ function grow(S, order) {
   m.tube(up.map(axis), [0.945, 0.88, 0.64, 0.38, 0.12].map((r) => r * R), 9);
   for (const l of limbs) m.tube([0, 0.16, 0.36, 0.58, 0.82, 1.08].map((u) => (S.conifer ? axis(0.1) : l.at(u))), [1.06, 0.82, 0.62, 0.42, 0.22, 0.04].map((r) => (S.conifer ? 0 : r * l.r)), 5);
   for (const l of lobes) if (l.twig) { const a = S.conifer ? axis(0.1) : l.twig, b = S.conifer ? a : l.c, d = b.clone().sub(a), off = V(-d.z, 0.35 * d.length(), d.x).multiplyScalar(rr(0.08, 0.20) * (rand() < 0.5 ? -1 : 1)), q = (t, k) => a.clone().lerp(b, t).addScaledVector(off, k); m.tube([a, q(0.33, 0.8), q(0.68, 0.7), b], [0.31, 0.22, 0.13, 0.04].map((r) => (S.conifer ? 0 : r * R)), 3); }
-  for (const l of lobes) { const y = rr(0.2, 0.9), a = rr(0, 6.283), s = Math.sqrt(1 - y * y), d = V(Math.cos(a) * s, y, Math.sin(a) * s).multiplyScalar(l.R * 0.9); m.tube(S.conifer ? [axis(0.1), axis(0.1)] : [l.c.clone().addScaledVector(d, -0.55), l.c.clone().add(d)], [0.10, 0.02].map((r) => (S.conifer ? 0 : r * R)), 3); } // cienkie pędy w kępach
+  for (const l of lobes) { const y = rr(0.2, 0.9), a = rr(0, 6.283), s = Math.sqrt(1 - y * y), d = V(Math.cos(a) * s, y, Math.sin(a) * s).multiplyScalar(l.R * 0.78), bok = V(-d.z, 0.3 * d.length(), d.x).multiplyScalar(0.16); m.tube(S.conifer ? [axis(0.1), axis(0.1), axis(0.1)] : [l.c, l.c.clone().addScaledVector(d, 0.5).add(bok), l.c.clone().add(d)], [0.055, 0.035, 0.008].map((r) => (S.conifer ? 0 : r * R)), 3); } // cienkie pędy wyrastają z końca gałązki: przeciągnięte na drugą stronę wisiały w rzadkich koronach jak kije
   index.near = m.i; m.i = [];
   m.tube([axis(0), axis(S.t0), axis(top * 0.85)], [R * 1.12, R * 0.9, R * 0.35], 4); for (let i = 0; i < LIMBS; i += 2) m.tube([limbs[i].at(0), limbs[i].at(0.8)], S.conifer ? [0, 0] : [limbs[i].r * 0.9, limbs[i].r * 0.12], 2);
   index.wood = m.i; m.i = []; const body = m.n; m.tube([axis(0), axis(top * 0.9)], [R * 0.9, R * 0.3], 4);
@@ -398,7 +400,7 @@ export function buildTrees(tile, key) {
   for (let i = 0; i < n; i++) pts.push([tile.trees[2 * i] / 100, tile.trees[2 * i + 1] / 100]);
   const o = new THREE.Object3D(), c = new THREE.Color();
   pts.forEach(([x, z], i) => {
-    let k = pickSpecies(x, z); k = cityKind(x, z) ?? k; /* losowanie wyżej zostaje, żeby sąsiednie drzewa się nie zmieniły */ const cherry = k < 0, skan = cherry || zamek ? 0 : wysokoscDrzewa(x, z); if (skan > 12 && k === K.młode) k = K.lipa; if (cherry) k = K.młode; const S = SPECIES[k];
+    let k = pickSpecies(x, z); k = !zamek && wOgrodzie(x, z) ? (hash(x, z) < 0.3 ? K.glediczja : K.młode) : cityKind(x, z) ?? k; /* losowanie wyżej zostaje, żeby sąsiednie drzewa się nie zmieniły */ const cherry = k < 0, skan = cherry || zamek ? 0 : wysokoscDrzewa(x, z); if (skan > 12 && k === K.młode) k = K.lipa; if (cherry) k = K.młode; const S = SPECIES[k];
     // Wiek: wspólny dla miejsca, z rozrzutem; ciasno rosnące drzewa mają węższe korony.
     const old = Math.min(1, Math.max(0, 0.5 * hash(Math.floor(x / 60), Math.floor(z / 60) + 9) + 0.62 * rand() ** 1.2 - 0.06)), room = clearance(x, z, walls), mate = pts.reduce((d, q, j) => (j === i ? d : Math.min(d, Math.hypot(q[0] - x, q[1] - z))), 30);
     let h = cherry ? rr(3.6, 4.6) : S.h[0] + (S.h[1] - S.h[0]) * old, w = h * rr(0.88, 1.18) * (cherry ? 1.5 : 1); const most = Math.min(room + 0.4, Math.max(1.6, mate * 0.92)) / (S.r * 1.15);

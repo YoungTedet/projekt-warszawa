@@ -5,6 +5,7 @@ import { zamek } from '../obszar.js';
 import { worldUniforms } from './shared.js';
 import { GRASS_TONE, GRASS_UNIFORMS } from './grass.js';
 import { TEX_GLSL, texUniforms } from './textures.js';
+import { brukGlsl } from './bruk.js';
 
 // Faktury nawierzchni liczone z pozycji w świecie. Drobne wzory zanikają z odległością (fwidth), więc nie migoczą.
 // Osie kostki i płyt idą zgodnie z siatką ulic wokół Pałacu (skręt ok. 19°).
@@ -97,6 +98,9 @@ const PAVING = calm(`
     ${zamek ? 'if (true) { size = vec2(0.60, 0.40); shift = 0.5; vary = 0.26; tone = vec3(0.93, 0.91, 0.87); } else' : ''} if (distance(gp, vec2(-535., -165.)) < 95.) { size = vec2(0.20, 0.10); shift = 0.5; vary = 0.30; lines = 0.42; tone = vec3(0.80, 0.80, 0.81); }
     else if (q.y > 265.) { shift = 0.5; tone = vec3(1.0, 0.965, 0.91); }
     else if (q.y < -262. || q.x > 235. && q.x < 312. || q.x < -396. && q.x > -470.) { size = vec2(0.90, 0.60); shift = 0.5; vary = 0.22; tone = vec3(0.86, 0.86, 0.865); }
+    else if (q.x > 361.6 && q.x < 476. && q.y > -9.6 && q.y < 24.6) { // Złota: gładki beton o miękkiej linii, główny ciąg z podłużnych płyt, po bokach drobna szorstka płytka
+      float b = abs(q.y + 0.9 + 0.7 * sin(q.x * 0.105)), m = abs(q.y - 14.75);
+      if (b < 2.35) { size = vec2(3.60, 4.80); q.y += 2.4; vary = 0.10; tone = vec3(1.10, 1.08, 1.03); } else if (m < 2.85) { size = vec2(0.40, 1.20); shift = 0.; vary = 0.20; lines = 0.34; tone = vec3(1.06, 1.05, 1.02); } else { size = vec2(0.30, 0.20); shift = 0.5; vary = 0.24; tone = vec3(0.93, 0.92, 0.90); } }
     else if (q.x > 311. && q.x < 380.) { size = vec2(0.60); tone = vec3(0.98, 0.98, 0.97); }
     q /= size; q.x += shift * mod(floor(q.y), 2.); c = floor(q); vec2 m0 = q * size, f = (0.5 - abs(fract(q) - 0.5)) * size;
     float w = max(gpw, 1e-4), near = fade(1.1 / size.y), h = nHash(c), old = step(0.955, nHash(c + 37.)) * near; // co dwudziesta płyta wymieniona, więc jaśniejsza
@@ -115,13 +119,13 @@ const PAVING = calm(`
 const SLAB = 'paving(diffuseColor.rgb, k);';
 // Opaska z drobnej kostki granitowej między krawężnikiem a płytami. rd = [wzdłuż, w poprzek].
 const BAND = 'vec2 b = bond(rd.xy, vec2(0.105, 0.1125), 0.014, 7.); diffuseColor.rgb *= vec3(0.66, 0.665, 0.68) * warm(b.x * 0.8); k *= (1. + b.x * 0.36) * (1. - 0.42 * b.y) * (0.86 + 0.28 * nFbm(gp * 0.4)); matWide(k, 1, 0.8, 1.);';
-const SETT = `
+const SETT = zamek ? 'starowka(diffuseColor.rgb, k);' : `
     vec2 q = ${CITY} * gp; vec2 b = bond(q, vec2(0.21, 0.12), 0.010, 6.);
     k *= 1. + b.x * 0.42; diffuseColor.rgb *= warm(b.x * 1.3); k *= 1. - 0.45 * b.y; matCell(k, 1, q, floor(q / vec2(0.21, 0.12)), 0.8, 1.);
     k *= 0.86 + 0.28 * nFbm(gp * 0.12); k *= 0.93 + 0.14 * nVal(gp * 1.7); k *= 1. + (nHash(floor(gp * 80.)) - 0.5) * 0.12 * fade(80.);`;
 const SMUGI = zamek ? 9 : 3; // mapa lamp okolic Zamku jest gęstsza, więc trzy próbki rozpadałyby się na osobne plamy
 // Tło miasta: te same płyty co chodnik (ścieżki łączą się z nim bez szwu), a przy Pałacu pola granitu w ramach z kostki.
-const BASE = `
+const BASE = zamek ? `if (gp.x > -300. && gp.x < 66. && gp.y > -470. && gp.y < 45. && !(gp.x > 40. && gp.y > -150. && gp.y < -10.)) { starowka(diffuseColor.rgb, k); } else { ${SLAB} }` : `
     float court = ${zamek ? '0.' : '1. - smoothstep(215., 235., distance(gp, vec2(40., 10.)))'}; vec3 tint0 = diffuseColor.rgb, walk = vec3(0.); float k0 = k;
     if (court < 1.) { ${SLAB} walk = diffuseColor.rgb * k; diffuseColor.rgb = tint0; k = k0; }
     if (court > 0.) {
@@ -329,7 +333,7 @@ export function surfaceMaterial(kind, params = {}) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRoad; varying vec4 rd; varying vec2 gp;').replace('#include <begin_vertex>', '#include <begin_vertex>\ngp = position.xz; rd = aRoad;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec4 rd; varying vec2 gp; uniform vec3 uSkyTop, uSkyLow; float kGloss = 1.; ${NOISE} ${TEX_GLSL}
-        float gpw; vec2 gdx, gdy; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS} ${PATTERN[kind].includes('paving(') ? PAVING : ''}`)
+        float gpw; vec2 gdx, gdy; float fade(float freq){ return 1. - smoothstep(0.25, 0.9, gpw * freq); } ${kind === 'grass' || kind === 'kerb' ? GRASS_TONE : ''} ${HELPERS} ${PATTERN[kind].includes('paving(') ? PAVING : ''} ${PATTERN[kind].includes('starowka(') ? brukGlsl() : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { gdx = dFdx(gp); gdy = dFdy(gp); gpw = max(length(gdx), length(gdy)); float k = 1.; ${PATTERN[kind]} diffuseColor.rgb *= k; if (uTex > 1.5) kwBump = vec3(gSlope.x, 0., gSlope.y); }`);
     if (GLOSS[kind]) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', gloss(GLOSS[kind]));

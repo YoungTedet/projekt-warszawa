@@ -3,6 +3,7 @@
 // Nic nie wystaje dalej niż OUT i nic nie ma kolizji.
 import * as THREE from 'three';
 import { ERA } from '../data/facades.js';
+import { zamek } from '../obszar.js';
 
 export const DETAIL_AT = 80, OUT = 0.12; // zasięg siatki i największe wysunięcie w metrach
 const TOP = 8, PALE = new THREE.Color('#e6e0d2'), DARK = new THREE.Color(0x141415), IRON = new THREE.Color(0x3a3b3c), PANE = new THREE.Color(0x23292d), METAL = new THREE.Color(0x868b8d), PLAIN = [0, 0, 0, 0], frac = (v) => v - Math.floor(v);
@@ -10,7 +11,7 @@ const TOP = 8, PALE = new THREE.Color('#e6e0d2'), DARK = new THREE.Color(0x14141
 // Okno w przęśle: W szerokość, S i H dół i góra jako ułamek kondygnacji. null = kształt losuje shader, więc siatka by do niego nie trafiła.
 export function opening(era, look, bw, fh, ground, last, balcony) {
   let W = 1.16, S = 0.24, H = 0.80;
-  if (era === ERA.TENEMENT) { if (last) H -= 0.07; } else if (era === ERA.MDM) { W = 1.44; S = 0.25; H = 0.77; } else if (era === ERA.BLOCK) { W = bw * (look >= 0.4 ? 0.74 : 0.56); S = 0.29; } else if (era === ERA.OFFICE) { W = bw * 0.74; S = 0.20; H = 0.86; } else return null;
+  if (era === ERA.TENEMENT) { if (zamek) { S = 0.19; H = 0.82 - (last ? 0.10 : 0); if (bw > 3.3) { W = 1.7; S = 0.22; H -= 0.06; } } else if (last) H -= 0.07; } else if (era === ERA.MDM) { W = 1.44; S = 0.25; H = 0.77; } else if (era === ERA.BLOCK) { W = bw * (look >= 0.4 ? 0.74 : 0.56); S = 0.29; } else if (era === ERA.OFFICE) { W = bw * 0.74; S = 0.20; H = 0.86; } else return null;
   if (balcony && !ground) S = 0.035; if (ground) S = Math.max(S, 0.31);
   W = Math.min(W, bw - 0.36); return bw < 1 || W < 0.5 ? null : { a: W / 2, y0: S * fh, y1: H * fh };
 }
@@ -53,7 +54,7 @@ export function detail(mb, w, from = 0, to = TOP) { // from, to: zakres wysokoś
   const { quad, box, F } = tools(mb, w, { p, q, L, tx, tz, nx, nz, flat });
   mb.face = PLAIN;
   const first = Math.ceil(ua - 0.01), last = Math.floor(ub + 0.01) - 1, T = (k) => (k - ua) * bw, kind = (k) => mark?.get(k) ?? 0, holes = mark?.holes ?? [];
-  const tenement = era === ERA.TENEMENT, rich = tenement && look >= 0.60, framed = tenement ? look > 0.28 : era === ERA.MDM || era === ERA.OFFICE;
+  const tenement = era === ERA.TENEMENT, rich = tenement && look >= 0.60, framed = tenement ? zamek || look > 0.28 : era === ERA.MDM || era === ERA.OFFICE;
 
   // --- okna ---
   for (let f = 0; f < floors && y0 + f * fh + 1 < to; f++) for (let k = first; k <= last && y0 + f * fh + 1 >= from; k++) {
