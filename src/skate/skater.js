@@ -78,7 +78,7 @@ export class Skater {
   fwd(a = this.dir) { return [-Math.sin(a), -Math.cos(a)]; }
 
   // input: fwd, back, side (−1 lewo … 1 prawo), crouch, grab (trzymane); kick, heel, shove, varial, tre, grind, manual, revert (naciśnięte w tej klatce)
-  update(input, dt) {
+  update(input, dt) { if (!(dt >= 1e-3)) dt = 1e-3; if (!Number.isFinite(this.v)) this.v = 0;
     const n = Math.max(1, Math.ceil(dt * 120));
     let once = input;
     for (let i = 0; i < n; i++) { this.step(once, dt / n); once = { ...input, kick: false, heel: false, shove: false, varial: false, tre: false, grind: false, manual: false, revert: false, skip: false, flick: null, trick: null, catch: false }; }
