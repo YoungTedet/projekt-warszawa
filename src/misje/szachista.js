@@ -20,9 +20,9 @@ const czytaj = () => { try { return JSON.parse(localStorage.getItem(KLUCZ)) ?? {
 const wPunkcie = ({ u, w }, y) => { const [x, z] = punkt(u, w); return [x, y, z]; };
 
 export class Szachista {
-  // g: { scene, camera, renderer, sky, target(), collision, controls, sound, hud, skate, mover, body, stride, minimap(), captions(), walkers, toggleBoard(), widok() }
+  // g: { scene, camera, renderer, sky, target(), collision, controls, sound, hud, skate, mover, body, stride, minimap(), captions(), walkers, paczka(), toggleBoard(), widok() }
   constructor(g, { odNowa = false } = {}) {
-    this.g = g; this.ekran = new EkranMisji(g.hud.root); this.zapis = { stan: 'nowa', wygrane: 0, przegrane: 0, ruchy: null, cofniete: 0, ...(odNowa ? {} : czytaj().szachista) }; this.scena = null; this.podpowiedz = null; this.ejT = 0; this.klawisze = []; this.mysz = { x: 0, y: 0, klik: false, puszczone: false, ruszona: false, dol: null }; this.stanPada = { t: 0, k: '' };
+    this.g = g; this.ekran = new EkranMisji(g.hud.root); this.zapis = { stan: 'nowa', wygrane: 0, przegrane: 0, ruchy: null, cofniete: 0, ...(odNowa ? { nagroda: !!czytaj().szachista?.nagroda } : czytaj().szachista) }; this.scena = null; this.podpowiedz = null; this.ejT = 0; this.klawisze = []; this.mysz = { x: 0, y: 0, klik: false, puszczone: false, ruszona: false, dol: null }; this.stanPada = { t: 0, k: '' };
     this.root = new THREE.Group(); this.root.name = 'szachista'; this.root.visible = false; g.scene.add(this.root); this.grupa = new THREE.Group(); this.root.add(this.grupa); this.kam = { p: new THREE.Vector3(), c: new THREE.Vector3(), fov: 50 };
     this.bryla = { id: 'szachista', y0: WYS, y1: WYS + 0.95, rings: [BRYLA], zywy: true, off: true }; g.collision.add(this.bryla); g.walkers?.post(...punkt(STOI.u, STOI.w), 0.5);
     this.wolna = this.zapis.stan === 'wygrana'; if (!this.wolna) this.zajmij(); this.cel();
@@ -160,7 +160,8 @@ export class Szachista {
   *wstaje() { yield* this.mrok(1); this.scenaGry = false; this.ekran.tryb('kino'); const [x, z] = punkt(STOI.u, STOI.w); this.stoje(x, z); this.kadr = null; this.ujecie('T'); yield* this.mrok(0); }
   *oddajeMurek() {
     yield* this.mrok(1, 0.6); this.wolna = true; this.scenaGry = false; this.zwolnij(); this.zapisz({ stan: 'wygrana', ruchy: null, cofniete: 0, wygrane: this.zapis.wygrane + 1 }); this.usadz(); const [x, z] = punkt(STOI.u + 1.3, STOI.w + 1.2); this.stoje(x, z); this.ekran.tryb('kino'); this.on.wzrok = null; yield* this.czekaj(0.35);
-    const [a, b] = punkt(9.5, 4.2), [e, f] = punkt(3.4, 0); this.stalyKadr = { p: [a, 1.7, b], c: [e, 0.75, f], fov: 46 }; this.plan = (k, t) => ({ ...this.stalyKadr, p: this.stalyKadr.p.map((v, i) => v + (i === 1 ? -0.012 : 0) * t) }); yield* this.mrok(0, 0.6); this.g.skate.ui.toast('Iglica odblokowana. Najlepszy murek jest wasz.'); this.g.sound.menuDzwiek?.(); yield* this.czekaj(2.6); delete this.plan;
+    const [a, b] = punkt(9.5, 4.2), [e, f] = punkt(3.4, 0); this.stalyKadr = { p: [a, 1.7, b], c: [e, 0.75, f], fov: 46 }; this.plan = (k, t) => ({ ...this.stalyKadr, p: this.stalyKadr.p.map((v, i) => v + (i === 1 ? -0.012 : 0) * t) }); yield* this.mrok(0, 0.6); this.g.skate.ui.toast('Iglica odblokowana. Najlepszy murek jest wasz.'); this.g.sound.menuDzwiek?.(); yield* this.czekaj(2.6);
+    if (!this.zapis.nagroda && this.g.paczka()) { this.zapisz({ nagroda: true }); this.g.skate.ui.toast('Nagroda: paczka kart. Czeka w telefonie, w aplikacji „Twoja Talia”.'); yield* this.czekaj(1.6); } delete this.plan;
   }
 
   // ---------- partia ----------

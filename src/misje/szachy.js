@@ -5,7 +5,7 @@ import * as silnik from 'js-chess-engine';
 
 const { aiMove } = silnik.default ?? silnik;
 export const WARTOSC = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }, NAZWA = { p: 'pion', n: 'skoczek', b: 'goniec', r: 'wieża', q: 'hetman', k: 'król' };
-export const ROZTARGNIENIE = 0.38, UWAGA = 0.35, COFNIEC = 3, PODDANIE = { przewaga: 9, ruch: 18, ile: 2 }; // część ruchów „z głowy”; szansa, że zauważy wtedy zagrożenie; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
+export const ROZTARGNIENIE = 0.52, UWAGA = 0.3, COFNIEC = 3, PODDANIE = { przewaga: 9, ruch: 18, ile: 2 }; // część ruchów „z głowy”; szansa, że zauważy wtedy zagrożenie; ile razy gracz może cofnąć ruch; kiedy przeciwnik się poddaje: strata w pionach, od którego ruchu i przez ile ruchów z rzędu
 const druga = (k) => (k === 'w' ? 'b' : 'w');
 
 // Ruch „z głowy”: bierze to, co wisi, lubi środek i szachy, ale nie zawsze widzi, że coś podstawia.
