@@ -1,4 +1,5 @@
 import { naszaLawka } from '../misje/miejsce.js';
+import { lawkaRandki } from '../misje/randka/miejsce.js';
 import { bedOf } from '../data/rabaty.js';
 import { readProps, readSlabs, PROP } from '../data/props.js';
 import { inPolygon } from '../geo/polygon.js';
@@ -50,7 +51,7 @@ export function* planSteps(city, collision, stops = []) {
       const base = floor(p.x, p.z), u = (rnd(p.x + k, 3) - 0.5) * 6, v = 0.7 + rnd(p.z + k, 5) * 1.1, c = Math.cos(p.a), s = Math.sin(p.a), x = p.x + u * c - v * s, z = p.z + u * s + v * c, q = rnd(p.x + k, p.z + 2); // przód wiaty to lokalna oś +z
       if (floor(x + Math.sign(-s) * 0.2, z + Math.sign(c) * 0.2) === base) add(x, z, p.a + Math.PI / 2 + (rnd(k, p.x) - 0.5) * 2.2, some(['wait', 'phone', 'phone', 'wait', 'bag', 'crossed', 'idle', 'call'], q * 3), q, {}, base);
     }
-    if (p.type === PROP.BENCH && !naszaLawka(p.x, p.z)) { // siedzi się przodem do +z ławki z oparciem; tam, gdzie nogi trafiłyby w ścianę, nikt nie siada
+    if (p.type === PROP.BENCH && !naszaLawka(p.x, p.z) && !lawkaRandki(p.x, p.z)) { // siedzi się przodem do +z ławki z oparciem; tam, gdzie nogi trafiłyby w ścianę, nikt nie siada
       const base = floor(p.x, p.z), n = s0 < 0.42 ? 0 : s0 < 0.7 ? 1 : 2, legs = (b) => [-0.38, 0, 0.38].every((u) => !collision.hits(p.x + Math.cos(p.a) * u + Math.cos(b.a) * 0.45, p.z + Math.sin(p.a) * u + Math.sin(b.a) * 0.45, base + 0.5, 0.1, 0.6));
       const flip = rnd(p.z, 1) <= 0.5, b = [benchSeat(p, flip), benchSeat(p, !flip)].find(legs); if (!b) continue; const x = p.x - Math.cos(b.a) * b.deep, z = p.z - Math.sin(b.a) * b.deep;
       if (!n && !base) seats.push({ x, z, a: b.a }); // wolna ławka: może na niej usiąść przechodzień
