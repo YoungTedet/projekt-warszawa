@@ -38,7 +38,7 @@ export function buildGround(tile) {
   const L = Object.fromEntries(LAYERS.map((k) => [k, new MeshBuilder(COORDS.has(k))]));
   const lawns = [], cover = [], lines = [];
   edging(L.path, tile.edging ?? []);
-  for (const a of tile.areas) { const [k, c] = AREA[a.k], r = a.r.map(unpack); polygon(L[k], earcut, r, 0, c); if (a.k === 'grass') lawns.push(r); else if (k !== 'parking') cover.push(r); }
+  for (const a of tile.areas) { const [k, c] = a.plyty ? ['path', C.ground] : AREA[a.k], r = a.r.map(unpack); polygon(L[k], earcut, r, 0, c); if (a.k === 'grass') lawns.push(r); else if (k !== 'parking') cover.push(r); }
   const beds = plantBeds(lawns);
   for (const r of beds) polygon(L.bed, earcut, r, 0, C.bed);
   for (const p of tile.paths) lines.push([unpack(p.p), p.w / 100]);

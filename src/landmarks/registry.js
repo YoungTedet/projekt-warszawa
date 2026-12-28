@@ -36,6 +36,7 @@ import { furnishPalacPlac } from './palac-plac.js';
 import { furnishSpotyPalacu } from './palac-spoty.js';
 import { furnishFilmy } from './filmy.js';
 import { ogrodZlota } from './zlota.js';
+import { furnishPasaz } from './pasaz-wiecha.js';
 import { furnishZnaki, ustawKamery } from './znaki.js';
 import { KWARTAL } from './kwartal.js';
 import { furnishYards } from '../data/podworka.js';
@@ -85,6 +86,7 @@ export function applyLandmarks(city) {
   if (byGroup.has(palacKultury.osm[0])) furnishSpotyPalacu(city);
   if (byGroup.has(palacKultury.osm[0])) furnishFilmy(city);
   if (byGroup.has(palacKultury.osm[0])) ogrodZlota(city); // ulica bez samochodów: przed siecią pieszych, krawężnikami deski i settle()
+  if (byGroup.has(palacKultury.osm[0])) furnishPasaz(city); // ogródki, budki i zielone ściany Pasażu Wiecha
   if (byGroup.has(palacKultury.osm[0])) furnishZnaki(city); // ławka, drogowskazy i tablice ze spacerów
   if (byGroup.has(rotunda.osm[0])) (city.solids ??= []).push(rotundaWall());
   // Jezdnie wiaduktów nie leżą na ziemi (ground.js pomija `up`), a pomost dochodzi tylko do kolizji.

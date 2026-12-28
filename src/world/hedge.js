@@ -26,7 +26,7 @@ const material = new THREE.MeshLambertMaterial({ alphaTest: 0.5, alphaToCoverage
 material.onBeforeCompile = (sh) => {
   Object.assign(sh.uniforms, { uTime: worldUniforms.uTime, tFoliage: { value: foliageAtlas() } });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLeaf; uniform float uTime; varying vec2 tUv, tLeaf; varying vec3 tPos, tNor;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\ntNor = normal; tUv = uv; tLeaf = aLeaf; tPos = position; if (aLeaf.y >= 0.) transformed.xz += vec2(0.7, 0.5) * sin(uTime * 2.6 + aLeaf.y * 30. + position.x * 2.) * 0.006 * position.y;');
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\ntNor = normal; tUv = uv; tLeaf = aLeaf; tPos = position; if (aLeaf.y >= 0.) transformed.xz += vec2(0.7, 0.5) * sin(uTime * 2.6 + aLeaf.y * 30. + position.x * 2.) * 0.006 * min(position.y, 2.);');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D tFoliage; varying vec2 tUv, tLeaf; varying vec3 tPos, tNor; ${NOISE}
       vec4 sprig(vec2 p, float k){ // gałązka z atlasu w losowo obróconym polu siatki; pochodne liczone przed fract, żeby nie było szwów
         vec2 c = floor(p), f = fract(p) - 0.5; float a = nHash(c + k) * 6.283, s = sin(a), q = cos(a); mat2 R = mat2(q, s, -s, q); vec2 S = vec2(${(U1 - U0).toFixed(5)}, ${(V1 - V0).toFixed(5)}), u = R * f * 0.92; if (max(abs(u.x), abs(u.y)) > 0.5) return vec4(0.);
@@ -34,7 +34,9 @@ material.onBeforeCompile = (sh) => {
       vec4 leafy(vec2 p){ vec4 a = sprig(p, 1.), b = sprig(p + vec2(0.5, 0.37), 5.), c = sprig(p * 1.13 + vec2(0.21, 0.71), 9.); vec4 r = vec4(0.16, 0.4, 0., 1.); r = mix(r, vec4(c.rgb * vec3(0.55, 1., 1.), 1.), step(0.45, c.a)); r = mix(r, vec4(b.rgb * vec3(0.75, 1., 1.), 1.), step(0.45, b.a)); return mix(r, vec4(a.rgb, 1.), step(0.45, a.a)); }`)
     .replace('#include <color_fragment>', `vec4 lf = texture2D(tFoliage, tUv); float age = nVal(tPos.xz * 0.31);
       if (tLeaf.y < 0.) { vec3 an = abs(tNor); vec2 q = an.y > max(an.x, an.z) ? tPos.xz : an.x > an.z ? tPos.zy : tPos.xy; float w = 1. - smoothstep(0.25, 1.0, length(fwidth(tPos)) * 14.); lf = mix(vec4(0.52, 0.5, 0., 1.), leafy(q * 3.1), w); lf.a = 1.; }
-      diffuseColor.rgb = mix(vec3(0.085, 0.165, 0.040), vec3(0.165, 0.235, 0.060), clamp(0.55 * lf.g + 0.45 * tLeaf.y + 0.5 * (age - 0.5), 0., 1.)) * (0.34 + 1.35 * lf.r) * tLeaf.x;
+      float red = tLeaf.y < 0. ? clamp(-tLeaf.y - 1., 0., 1.) : step(1.5, tLeaf.y), hue = tLeaf.y < 0. ? -1. : mod(tLeaf.y, 2.); // liść z numerem od 2 albo rdzeń poniżej −1: jesienna czerwień winorośli
+      vec3 leafCol = mix(mix(vec3(0.085, 0.165, 0.040), vec3(0.165, 0.235, 0.060), clamp(0.55 * lf.g + 0.45 * hue + 0.5 * (age - 0.5), 0., 1.)), mix(vec3(0.235, 0.040, 0.028), vec3(0.40, 0.150, 0.040), clamp(0.5 * lf.g + 0.6 * max(hue, 0.), 0., 1.)), red * 0.88);
+      diffuseColor.rgb = leafCol * (0.34 + 1.35 * lf.r) * tLeaf.x;
       diffuseColor.a = lf.a * smoothstep(0.25, 0.7, distance(tPos, cameraPosition));`)
     .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
 };
@@ -76,4 +78,29 @@ export function buildHedges(lines, pots = []) {
   const near = L.build(), far = core ? L.build(core) : null, m = new THREE.Mesh(near, material); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true;
   if (far) far.boundingSphere = near.boundingSphere; m.boundingSphere = near.boundingSphere; m.userData.lod = { at: 75, near, far, gone: 900 };
   return m;
+}
+
+// Winorośl na kratach. list: { w(u, d) → [x, z], n: [nx, nz], u0, u1, y1, g, k }; d = odległość od kraty, g = gęstość 0–1, k = ziarno. Rdzeń jest nierówną skorupą z dziurami, liście leżą na niej jak w żywopłocie.
+export function buildClimbers(list) {
+  const L = new Leaves(), cards = [], S = 0.4, clamp = (v) => Math.max(0, Math.min(1, v));
+  for (const { w, n, u0, u1, y1, g, k } of list) {
+    const nu = Math.max(2, Math.round((u1 - u0) / S)), ny = Math.round(y1 / S), du = (u1 - u0) / nu, dy = y1 / ny, t = [w(1, 0)[0] - w(0, 0)[0], w(1, 0)[1] - w(0, 0)[1]];
+    const thick = (u, y) => { const m = 0.62 * smooth(u * 0.62, y * 0.11, k) + 0.38 * smooth(u * 1.7 + y * 0.3, y * 0.45, k + 3) + 0.30 * clamp(1 - y / 3) - 0.10 * clamp((y - y1 + 3) / 3) - (1 - g) * 0.62; return m < 0.02 ? 0 : 0.05 + 0.30 * clamp(m * 1.6) + 0.10 * (smooth(u * 3.1, y * 3.1, k + 5) - 0.5); };
+    const autumn = (u, y) => clamp((smooth(u * 0.35 + 7, y * 0.22, k + 9) - 0.52) * 4) * (0.35 + 0.65 * clamp(y / y1 + 0.2)), T = [], V = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nu; i++) T.push(thick(u0 + i * du, j * dy)); const at = (i, j) => T[j * (nu + 1) + i];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nu; i++) {
+      const u = u0 + i * du, y = j * dy, d = Math.max(0.02, at(i, j)), gu = (at(Math.min(nu, i + 1), j) - at(Math.max(0, i - 1), j)) / (2 * du), gy = (at(i, Math.min(ny, j + 1)) - at(i, Math.max(0, j - 1))) / (2 * dy), [x, z] = w(u, d), N = new THREE.Vector3(n[0] - t[0] * gu, -gy + 0.12, n[1] - t[1] * gu).normalize().toArray();
+      V.push(L.vert([x, y, z], N, 0, 0, 0.38 + 0.9 * d, -1 - 0.6 * autumn(u, y)));
+    }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nu; i++) {
+      const c = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)], full = c.filter((q) => q > 0).length; if (!full) continue; const a = V[j * (nu + 1) + i], b = V[j * (nu + 1) + i + 1], e = V[(j + 1) * (nu + 1) + i], f = V[(j + 1) * (nu + 1) + i + 1];
+      if (full > 2) { const [p, q] = [L.p.slice(a * 3, a * 3 + 3), L.p.slice(b * 3, b * 3 + 3)], out = (q[0] - p[0]) * -n[1] + (q[2] - p[2]) * n[0]; if (out > 0) L.i.push(a, e, b, b, e, f); else L.i.push(a, b, e, b, f, e); }
+      const y = (j + 0.5) * dy, many = (y < 4.4 ? 3.6 : 1.7) * (full / 4), count = Math.floor(many + hash(i, j, k));
+      for (let m = 0; m < count; m++) { const fu = hash(i + m * 7, j, k + 1), fy = hash(i, j + m * 7, k + 2), u = u0 + (i + fu) * du, h = (j + fy) * dy, d = (c[0] * (1 - fu) + c[1] * fu) * (1 - fy) + (c[2] * (1 - fu) + c[3] * fu) * fy, [x, z] = w(u, d + 0.04), red = hash(i * 3 + m, j, k + 4) < autumn(u, h) * 0.9; cards.push([hash(m, i, j), [x, h, z], [n[0], 0.15, n[1]], (y < 4.4 ? 0.26 : 0.38) + 0.16 * hash(i, j + m, k + 6), i * 31 + j * 7 + m + k, 0.55 + 0.45 * clamp(d * 3), red]); }
+    }
+  }
+  if (!L.i.length) return null; const core = L.i.length; cards.sort((a, b) => a[0] - b[0]);
+  for (const [, p, n, size, seed, ao, red] of cards) { const first = L.l.length; L.card(p, n, size, seed, ao); if (red) for (let q = first + 1; q < L.l.length; q += 2) L.l[q] += 2; }
+  const near = L.build(), far = L.build(core + Math.floor(cards.length * 0.35) * 6), m = new THREE.Mesh(near, material); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true;
+  far.boundingSphere = near.boundingSphere; m.boundingSphere = near.boundingSphere; m.userData.lod = { at: 70, near, far, gone: 900 }; return m;
 }
