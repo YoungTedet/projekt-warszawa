@@ -61,7 +61,7 @@ export const GLASS_GLSL = `
   }
   vec3 gGround(vec2 q){
     vec2 uv = (q - kwBox.xy) * kwBox.zw; float n = nVal(q * 0.09), b = textureLod(kwBounce, uv, 0.).x; vec3 alb = mix(vec3(0.17, 0.17, 0.17), vec3(0.11, 0.15, 0.06), smoothstep(0.45, 0.7, n));
-    vec3 c = alb * (kwSkyLight.rgb * 0.8 + kwGround.rgb * b * 4.) * 0.3183; if (kwSunDir.w > 0.01) c += kwLampCol.rgb * min(textureLod(kwLamp, uv, 0.).x, 4.) * 0.06 * kwSunDir.w; return c;
+    vec3 c = alb * (kwSkyLight.rgb * 0.8 + kwGround.rgb * b * 4.) * 0.3183; if (kwSunDir.w > 0.01) { vec4 l = textureLod(kwLamp, uv, 0.); c += kwTon(l.w / max(l.x, 1e-4)) * min(l.x, 4.) * 0.06 * kwSunDir.w; } return c;
   }
   vec3 gBack(vec3 R, float k){ // niebo, a poza mapą zamglona zabudowa i ziemia
     return mix(mix(uSkyLow * 0.34, vec3(0.10, 0.11, 0.10) * dot(uSkyLow, vec3(0.6)), smoothstep(0.02, -0.25, k)), gSky(R), smoothstep(-0.04, 0.10, k));

@@ -38,7 +38,7 @@ woda.onBeforeCompile = (sh) => {
           #if NUM_DIR_LIGHTS > 0
             float z = max(dot(R, kwSunDir.xyz), 0.); if (z > 0.95 && kwSunDir.w < 0.5) { gl = (smoothstep(0.9995, 0.9999, z) + pow(z, 1400.) * 0.55 + pow(z, 160.) * 0.10) * kwLit * open; s += directionalLights[0].color * gl * 3.; }
           #endif
-          if (kwSunDir.w > 0.3) { vec2 to = normalize(R.xz + 1e-4) * min(7.5 * length(R.xz) / max(R.y, 0.05), 60.), at = (vP.xz - kwBox.xy) * kwBox.zw; float e = 0.; for (int i = 0; i < 2; i++) { float q = min(textureLod(kwLamp, at + to * (0.7 + 0.4 * float(i)) * kwBox.zw, 0.).x * 0.24, 1.); e += q * q * q; } s += kwLampCol.rgb * e * 0.8; } // latarnie
+          if (kwSunDir.w > 0.3) { vec2 to = normalize(R.xz + 1e-4) * min(7.5 * length(R.xz) / max(R.y, 0.05), 60.), at = (vP.xz - kwBox.xy) * kwBox.zw; vec3 e = vec3(0.); for (int i = 0; i < 2; i++) { vec4 l = textureLod(kwLamp, at + to * (0.7 + 0.4 * float(i)) * kwBox.zw, 0.); float q = min(l.x * 0.24, 1.); e += q * q * q * kwTon(l.w / max(l.x, 1e-4)); } s += e * 0.8; } // latarnie
         }
         outgoingLight = s; float gleb = smoothstep(0.02, 0.34, d);
         kW = w * min(1., F * 1.25 + gl); kT = mix(1., 0.70, mokro); kT = mix(kT, (0.58 - 0.16 * gleb) * pow(1. - F, 0.6), w); kB = vec3(0.022, 0.019, 0.013) * w * gleb * (1. - F) * (1. - 0.75 * uNight); // drobny muł nad dnem

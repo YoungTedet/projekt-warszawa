@@ -2,9 +2,9 @@
 
 - **Źródło:** Numeryczny Model Pokrycia Terenu (NMPT), siatka 0,5 m, Główny Urząd Geodezji i Kartografii. Pobrane 27 grudnia 2026 z usługi WCS `mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel` (warstwa `DSM_PL-EVRF2007-NH`; w opisie usługi: `fees: none`, `accessConstraints: none`). Teren pod budynkami: NMT 1 m z usługi opisanej w `docs/zamek/teren.md`.
 - **Warunki:** „Dane NMPT są dostępne bezpłatnie i możliwe do dowolnego wykorzystania.” (https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/, sprawdzone 27 grudnia 2026).
-- **Podpis:** w grze i w dokumentach podajemy „Wysokości budynków: GUGiK, NMPT” (powód: `docs/zamek/teren.md`).
+- **Podpis:** w grze i w dokumentach podajemy „Wysokości i dachy budynków: GUGiK” (do 28 grudnia „Wysokości budynków: GUGiK, NMPT”) (powód: `docs/zamek/teren.md`).
 - **Data skanu:** 27 kwietnia 2025, skaning laserowy, błąd średni wysokości 0,05 m (arkusze N-34-139-A-c-1-1 i -1-3 oraz N-34-138-B-d-2-2, w zasobie od 17 listopada 2025). Czwartego arkusza (-2-4) nie sprawdzałem. Usługa WCS nie podaje, z którego roku bierze dane; rok 2025 przyjmuję ze skorowidza, a pasują do niego puste działki Upper One i The Cloud One.
-- **Wyjątek od zasady „tylko OpenStreetMap”:** dotyczy samych wysokości. Obrysy, piętra i kształty dachów dalej pochodzą z OSM.
+- **Wyjątek od zasady „tylko OpenStreetMap”:** dotyczy wysokości i kształtów dachów. Obrysy i piętra dalej pochodzą z OSM.
 
 ## Co jest w skanie i co zmieniliśmy
 
@@ -115,17 +115,30 @@ Skan mierzy najwyższy duży poziom dachu. Jeśli wysokość w `KNOWN` była lic
 
 Lista grup z powodami jest w polu `pomin` pliku `wysokosci-gugik.json`; ręczne wpisy dodaje się w `scripts/budynki/pomin.json`.
 
+## Prawdziwe kształty dachów (LoD2)
+
+- **Źródło:** modele budynków 3D LoD2, Główny Urząd Geodezji i Kartografii, `https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1465_gml.zip`, katalog `Modele_3D`, cztery arkusze centrum: N-34-138-B-d-2-2, N-34-138-B-d-2-4, N-34-139-A-c-1-1, N-34-139-A-c-1-3. Pobrane 28 grudnia 2026. Dane bezpłatne, do dowolnego wykorzystania.
+- **Wiek:** paczka z listopada 2018, a rok źródła przy każdym budynku to 2012. Nowszych domów i nadbudówek tam nie ma.
+- **Wynik:** 165 budynków w centrum ma prawdziwe połacie, kalenice, szczyty i poziom okapu. Reszta zostaje płaska, bo jest płaska także w LoD2, jest za mała albo ma własny model lub ozdoby na stałej wysokości.
+- **Wymyślone:** pokrycie dachu (poza tagami OSM), kominy, okna w połaciach, lukarny i anteny. LoD2 ich nie zawiera.
+
+**Jak zrobić od nowa.** Rozpakowane pliki `.gml` włóż do folderu poza gitem. `node scripts/budynki/dachy.mjs <folder>` przelicza je na układ gry (`uklad.mjs`), `python3 scripts/budynki/dachy.py <folder>` (biblioteka shapely, BSD) przycina połacie do obrysów z OSM i zapisuje `scripts/budynki/dachy-gugik.json`. `npm run data:build` wstawia je jako ostatni krok (`src/data/dachy.js`). Bez surowych danych OSM to samo robi `node scripts/budynki/wstaw-dachy.mjs` na `city.json` bez dachów.
+
+**Kiedy dach jest brany.** LoD2 pokrywa co najmniej 75% obrysu, co najmniej jedna czwarta dachu jest nachylona o ponad 7°, a jego górny poziom różni się od skanu z 2025 r. najwyżej o 4,5 m. Większa różnica oznacza zwykle przebudowę. Bryły, na których stoi inna część tego samego budynku, zostają bez zmian.
+
+**Okap.** Wysokość ścian (`y1`) to poziom dachu przy ścianach od ulicy (25. percentyl). Różnic do 0,6 m nie ruszamy, a wysokość ze zdjęć (`KNOWN` z `h`) jest zawsze ważniejsza. Ściana z wyższym okapem dostaje w grze własną wysokość piętra (`nadbudowa` w `src/world/dachy-lod.js`), a szczyty i uskoki są z gładkiego tynku.
+
 ## Przebudowa miasta zmienia też nazwy sklepów
 
 `npm run data:build` bez żadnych zmian w kodzie nie daje dziś takiego samego `city.json`, jaki był w repozytorium. Bryły (1569), kafle (59) i położenia 1037 lokali są identyczne. Różnią się tylko lista `names` i numery nazw w `sh` u 186 brył. Powód: commit 5ee1f38c cofnął w `city.json` nazwy z commita 3bfb2898 („Własne logo dla 618 sklepów”), ale kod je dalej tworzy. W cofniętym pliku własne logo miały 154 nazwy z 677, po przebudowie ma je 617 z 666. Plik `zamek.json` nie był przebudowywany.
 
 ## Co jeszcze jest w Geoportalu
 
-Nic z tej tabeli nie jest wdrożone. Rozmiary sprawdzone 27 grudnia 2026 bez pobierania paczek.
+Z tej tabeli wdrożone są tylko dachy LoD2 (rozdział wyżej). Rozmiary sprawdzone 27 grudnia 2026 bez pobierania paczek.
 
 | Dane | Rozmiar | Warunki | Co by dały |
 |---|---|---|---|
-| LoD2, modele budynków z kształtem dachu (`InneDane/Budynki3D/LOD2/1465_gml.zip`) | 116,5 MB dla Warszawy; 4 arkusze centrum ok. 8,9 MB (da się wyjąć osobno) | bezpłatne, dowolne wykorzystanie | **Największy zysk.** Prawdziwe kalenice, mansardy i lukarny; OSM ma `roof:shape` tylko przy części domów. Stan na 2017 r., więc nowe wieżowce trzeba pominąć |
+| LoD2, modele budynków z kształtem dachu (`InneDane/Budynki3D/LOD2/1465_gml.zip`) | 116,5 MB dla Warszawy; 4 arkusze centrum ok. 8,9 MB (da się wyjąć osobno) | bezpłatne, dowolne wykorzystanie | **Wdrożone 28 grudnia 2026.** Prawdziwe kalenice, mansardy i lukarny; OSM ma `roof:shape` tylko przy części domów. Stan na 2017 r., więc nowe wieżowce trzeba pominąć |
 | BDOT10k, powiat 1465 (GML) | 89 MB; pojedyncze warstwy od 0,1 do 9 MB | bezpłatne, dowolne wykorzystanie | Rodzaj nawierzchni i szerokość jezdni (`SKJZ`), umocnienia i nasypy (`BUUO`, `BUZM`), obiekty orientacyjne (`OIOR`), wysokie urządzenia (`BUWT`). Osobnej warstwy latarni na liście nie ma. Zawartości warstw nie sprawdzałem |
 | Ortofotomapa (WCS TrueOrto) | zależy od wycinka; całe centrum co 0,25 m to ok. 85 MB bez kompresji (szacunek) | do sprawdzenia przed pobraniem | Kolory dachów, układ trawników i zużycie jezdni. Do pomiarów, nie jako gotowa tekstura |
 | Pełny NMPT 0,5 m | 139,8 MB na arkusz | bezpłatne, dowolne wykorzystanie | Tarasy i nadbudówki wysokich budynków, korony drzew. Próbka co 2,5 m wystarcza do samych wysokości |

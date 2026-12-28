@@ -83,7 +83,7 @@ export class Walkers {
   }
   // To samo dla całej osoby; para to koło, bo przy obrocie jedno z dwojga wychodzi na bok.
   // Para idzie obok siebie, dopóki oboje mają chodnik; w wąskim miejscu schodzą się gęsiego (`wide` = odstęp w tej chwili).
-  soaked(p, x, z) { if (this.wet(x, z, 0.12)) return true; if (!p.gap) return false; const h = p.wide / 2, c = Math.cos(p.szyk) * h, q = Math.sin(p.szyk) * h; if (!this.wet(x - q, z + c, 0.2) && !this.wet(x + q, z - c, 0.2)) return false; p.file = 1.5; return p.wide > 0.26; }
+  soaked(p, x, z) { if (this.wet(x, z, 0.12)) return !(p.edge.length < 3 && !p.gap && this.osia(p.edge, x, z)); /* krótki łącznik przecina czasem wąski skrawek jezdni: jego środkiem wolno przejść */ if (!p.gap) return false; const h = p.wide / 2, c = Math.cos(p.szyk) * h, q = Math.sin(p.szyk) * h; if (!this.wet(x - q, z + c, 0.2) && !this.wet(x + q, z - c, 0.2)) return false; p.file = 1.5; return p.wide > 0.26; }
   // `one` = policz ten odcinek poza kolejką.
   survey(budget = 26, one = null) {
     while (budget > 0 && (one ? !one.room : this.queue.length)) {
@@ -122,7 +122,7 @@ export class Walkers {
   jam(e) { return e.zator ? e.zator * Math.exp(-(this.fright.t - e.kiedy) / 60) : 0; }
   jammed(e) { for (const q of [e, e.twin]) if (q) { q.zator = Math.min(6, this.jam(q) + 1); q.kiedy = this.fright.t; } }
   open(e, s, off) { const M = e.room ?? e.dry; if (!M) return true; const m = M[clamp(Math.round(s / STEP), 0, M.length - 1)], b = Math.round(off / BIN) + HALF; return b < 0 || b >= BINS ? false : (m >> b & 1) === 1; }
-  wide(e) { return Math.max(0.15, (e.w / 2 - 0.4) * (e.length < 3 ? 0.45 : 1)); } // krótkim łącznikiem idzie się środkiem
+  wide(e) { return Math.max(0.15, (e.w / 2 - (e.crossing ? 0.15 : 0.4)) /* zebra jest szersza niż pas ruchu pieszych */ * (e.length < 3 ? 0.45 : 1)); } // krótkim łącznikiem idzie się środkiem
 
   // ---------- pojawianie się ----------
   // Miejsce losowane wagą długości i ruchliwości, więc gęstość zależy od okolicy, a krótkie odcinki nie zbierają tłumu.
@@ -207,7 +207,7 @@ export class Walkers {
     // Witryna albo krótki postój z boku ścieżki.
     if ((p.rest -= 6 / 60) < 0 && !p.bieg && !p.talks && !e.crossing && rest > 3 && p.s > 1 && !e.low) { p.rest = 14 + sim.rand() * 40; this.pause(p); if (p.mode !== 'walk') return; }
     // Boczne położenie: własny pas, a przy przeszkodzie najtańszy z kilku sąsiednich.
-    const lim = this.wide(e), mid = clamp(p.lat * lim, -lim, lim), base = e.kerb ? this.lane(e, p.s + STEP, mid, p.pad) ?? this.lane(e, p.s + STEP, mid) ?? mid : mid, now = this.side(p), ca = Math.cos(p.ang), sa = Math.sin(p.ang), N = (this.nb ??= []); let nn = 0, slow = 1, best = base, cost = 1e9;
+    const lim = this.wide(e), mid = clamp(this.czekaja(e) ? 1 + p.lat * 0.3 : p.lat * lim, -lim, lim) /* schodzący z pasów mija czekających po swojej prawej */, base = e.kerb ? this.lane(e, p.s + STEP, mid, p.pad) ?? this.lane(e, p.s + STEP, mid) ?? mid : mid, now = this.side(p), ca = Math.cos(p.ang), sa = Math.sin(p.ang), N = (this.nb ??= []); let nn = 0, slow = 1, best = base, cost = 1e9;
     // Sąsiad: położenie w bok, prędkość w bok, czas do minięcia, suma promieni, prędkość wzdłuż i część tempa, poniżej której nie zwalnia (z dwojga naprzeciw siebie jedno idzie śmielej).
     for (const o of this.close(p.x, p.z)) { if (o === p || (o.host === p)) continue; const dx = o.x - p.x, dz = o.z - p.z, u = dx * ca + dz * sa - (p.front || 0), v = dz * ca - dx * sa, vo = o.v || 0, c = Math.cos((o.ang ?? 0) - p.ang), s = Math.sin((o.ang ?? 0) - p.ang); if (u < -0.4 || u > 6.5 || Math.abs(v) > 3) continue; const cs = p.pace - vo * c, t = Math.max(0, u - 0.35) / Math.max(0.05, cs); if ((cs < 0.06 && u > 0.9) || t > 4.5) continue; const b = (N[nn] ??= new Float64Array(6)); nn++; b[0] = v; b[1] = vo * s; b[2] = t; b[3] = p.r + (o.r ?? 0.3) + 0.14; b[4] = vo * c; b[5] = o.go || (c > 0.5 && vo > 0.3) ? 0 : p.id < (o.id ?? -1) ? 0.75 : 0.4; }
     for (let i = -4; i <= 4; i++) {
@@ -234,10 +234,24 @@ export class Walkers {
     b.at = this.fence; const G = this.grid, out = b.l; let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = G.get(key(x + i * CELL, z + j * CELL)); if (l) for (let q = 0; q < l.length; q++) out[n++] = l[q]; } out.length = n; return out;
   }
   close(x, z) { const l = this.block(x, z), out = this.near; let n = 0; for (; n < l.length; n++) out[n] = l[n]; const P = this.me; if (P && Math.abs(P.x - x) < 8 && Math.abs(P.z - z) < 8) out[n++] = P; out.length = n; return out; }
-  // Miejsca przed pasami: rzędy po pięć osób, wypełniane od środka.
+  osia(e, x, z) { const [a, b] = [e.p[0], e.p.at(-1)], dx = b[0] - a[0], dz = b[1] - a[1], q = dx * dx + dz * dz || 1, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / q, 0, 1); return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < 0.45; }
+  // Miejsca przed pasami: najpierw wzdłuż krawężnika, potem kolejne rzędy. Miejsca w świetle chodnika, który biegnie obok, są ostatnie, żeby czekający nie zastawiali drogi idącym dalej.
   queueUp(p) {
-    const w = p.next, Q = (w.wait ??= []), a = w.headIn, [x, z] = w.p[0], c = Math.cos(a), s = Math.sin(a);
-    for (let i = 0; i < 20; i++) { if (Q[i] || Q[i] === false) continue; const row = Math.floor(i / 5), col = [0, -1, 1, -2, 2][i % 5], u = -(1.0 + row * 0.85 + 0.22 * hash(i, 7)), v = col * 0.72 + (hash(i, 8) - 0.5) * 0.22 + (row % 2) * 0.3, X = x + u * c - v * s, Z = z + u * s + v * c; if (this.sim.blocked(X, Z, 0) || this.wet(X, Z, 0.3) || !this.straight(X, Z, x, z) || (this.posts.get(key(X, Z)) ?? []).some((q) => Math.hypot(q[0] - X, q[1] - Z) < q[2])) { Q[i] = false; continue; } Q[i] = p; p.slot = { q: Q, i, x: X, z: Z, a }; return; }
+    const w = p.next, Q = (w.wait ??= []), L = (w.miejsca ??= this.miejsca(w)), i = L.findIndex((_, k) => !Q[k]); if (i < 0) return; const m = L[i]; Q[i] = p; p.slot = { q: Q, i, x: m.x, z: m.z, a: w.headIn };
+    if (p.edge.length < 3 || !this.prosto(p, m.x, m.z, p.edge.low)) { const q = p.edge.point(clamp(p.s, 0, p.edge.length), 0), t = p.edge.point(p.edge.length * 0.7, 0); p.slot.via = [[q.x, q.z], [t.x, t.z]]; } // na skos byłoby przez jezdnię
+  }
+  // Czy na końcu tego przejścia (albo tuż za nim, na krótkim łączniku) ktoś czeka, żeby iść w drugą stronę.
+  czekaja(e) { const t = e.twin, w = !t ? null : e.crossing ? t : e.length < 4 ? t.next.find((n) => n.crossing && n !== e) : null; return !!w?.wait?.some(Boolean); }
+  miejsca(w) {
+    const L = [], a = w.headIn, [x, z] = w.p[0], c = Math.cos(a), s = Math.sin(a), P = [], tu = (w.twin?.next ?? []).filter((q) => q !== w && !q.crossing), obok = new Set(tu.length > 1 ? tu : []);
+    for (const q of tu) if (q.length < 4) for (const n of q.next) if (n !== q.twin && !n.crossing) obok.add(n);
+    for (const q of obok) for (let d = 0; d <= Math.min(q.length, 5); d += 0.4) { const o = q.point(d, 0); P.push([o.x, o.z]); }
+    for (let row = 0; row < 4; row++) for (let col = -4; col <= 4; col++) {
+      const i = row * 9 + col + 4, u = -(1.0 + row * 0.85 + 0.22 * hash(i, 7)), v = col * 0.72 + (hash(i, 8) - 0.5) * 0.22 + (row % 2) * 0.3, X = x + u * c - v * s, Z = z + u * s + v * c;
+      if (this.sim.blocked(X, Z, 0) || this.wet(X, Z, 0.3) || !this.straight(X, Z, x, z) || (this.posts.get(key(X, Z)) ?? []).some((q) => Math.hypot(q[0] - X, q[1] - Z) < q[2])) continue;
+      let d = 1; for (const q of P) d = Math.min(d, Math.hypot(q[0] - X, q[1] - Z)); L.push({ x: X, z: Z, k: row + Math.abs(col) * 0.28 + (1 - d) * 4 + (v < -0.4 && v > -1.6 ? 2 : 0) /* po lewej zostaje przejście dla schodzących z pasów */ });
+    }
+    return L.sort((q, r) => q.k - r.k).slice(0, 20);
   }
   // Czy z miejsca w kolejce dojdzie się do pasów wprost, a nie na skos przez jezdnię.
   straight(X, Z, x, z) { const D = Math.hypot(x - X, z - Z); for (let d = 0.4; d < D - 0.6; d += 0.4) { const a = X + ((x - X) * d) / D, b = Z + ((z - Z) * d) / D; if (this.wet(a, b, 0.1) || this.sim.blocked(a, b, 0)) return false; } return true; }
@@ -298,7 +312,7 @@ export class Walkers {
     if (e.kerb && this.tick % 8 === p.id % 8 && !p.free && !this.wet(p.x, p.z, 0.2)) (p.dry ??= [0, 0]).splice(0, 2, p.x, p.z);
     if (!p.free && (e.kerb || p.trip || p.next?.kerb) && !e.low && this.soaked(p, x, z)) {
       const c = Math.cos(p.ang), s = Math.sin(p.ang), k = p.v * dt; let ok = false;
-      for (const a of [0.35, -0.35, 0.8, -0.8, 1.3, -1.3]) { const X = p.x + (c * Math.cos(a) - s * Math.sin(a)) * k, Z = p.z + (s * Math.cos(a) + c * Math.sin(a)) * k; if (!this.soaked(p, X, Z)) { x = X; z = Z; p.ang += clamp(a, -2.6 * dt, 2.6 * dt); ok = true; break; } }
+      const g = da < 0 ? -1 : 1; /* najpierw w stronę celu */ for (const a of [0.35 * g, -0.35 * g, 0.8 * g, -0.8 * g, 1.3 * g, -1.3 * g]) { const X = p.x + (c * Math.cos(a) - s * Math.sin(a)) * k, Z = p.z + (s * Math.cos(a) + c * Math.sin(a)) * k; if (!this.soaked(p, X, Z)) { x = X; z = Z; p.ang += clamp(a, -2.6 * dt, 2.6 * dt); ok = true; break; } }
       if (!ok) { if (p.trip) { x = p.x; z = p.z; p.v *= 0.8; } else if (this.wet(p.x, p.z, 0.12) && p.dry && Math.hypot(p.dry[0] - p.x, p.dry[1] - p.z) < 4) { const d = Math.hypot(p.dry[0] - p.x, p.dry[1] - p.z) || 1, k = Math.min(1, (1.2 * dt) / d); x = p.x + (p.dry[0] - p.x) * k; z = p.z + (p.dry[1] - p.z) * k; p.lost += dt * 2; } else if (this.soaked(p, p.x, p.z)) { let S = p.s, o = null; for (let k = 0; k < 7 && o === null; k++) { S = clamp(p.s + (k & 1 ? 1 : -1) * Math.ceil(k / 2) * STEP, 0, e.length); o = this.lane(e, S, p.off); } const q = e.point(S, o ?? 0, this.q3 ??= {}), d = Math.hypot(q.x - p.x, q.z - p.z) || 1; p.lost += dt * 2; x = p.x + ((q.x - p.x) / d) * Math.min(d, 1.2 * dt); z = p.z + ((q.z - p.z) / d) * Math.min(d, 1.2 * dt); } else { x = p.x; z = p.z; p.v *= 0.8; p.lost += dt; } }
     }
     // Na narożniku obrót pary wynosi jedną osobę nad jezdnię: szybciej schodzi się do środka.

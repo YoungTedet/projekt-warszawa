@@ -135,14 +135,16 @@ vec3 kwFoliage(vec3 p){
   o *= 1. - ${NEW_LOOK ? '0.62' : '0.42'} * (1. - kwSunDir.w) * (1. - smoothstep(2.5, 11., p.y)); // spód korony widzi już tylko liście nad sobą
   return kwSkyLight.rgb * (1.5 - 0.5 * kwSunDir.w) * mix(vec3(1.), vec3(1.30, 1.0, 0.80), low) * o * (0.72 + 0.28 * kwSkyLight.w) + kwGround.rgb * (0.28 * b.x + 0.5 * b.w * kwGround.w) + kwGround.rgb * low * 0.32 * o * o${fill};
 }
+// Barwa lampy zależy od wysokości oprawy: wysokie latarnie ulic świecą prawie biało, niskie latarnie parków, Chmielnej i Starego Miasta żółto, a witryny pośrednio (docs/referencje-filmy-2.md, rozdział o nocy).
+vec3 kwTon(float h){ return mix(mix(kwLampCol.rgb, vec3(1.04, 0.68, 0.30), smoothstep(2.4, 3.4, h)), vec3(0.80, 0.745, 0.665), smoothstep(5., 7.5, h)); }
 // Latarnie i witryny: x natężenie, yz przesunięcie do źródła, w jego wysokość (wszystko ważone natężeniem).
 vec3 kwLamps(vec3 p, vec3 n, out vec3 dir){
-  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwLampCol.rgb * ${NEW_LOOK ? '0.12' : '0.12'} * mix(exp(-max(p.y, 0.) / 20.), 1., 0.38 * (1. - max(n.y, 0.))) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy; wyżej łuna miasta, która świeci od dołu i z boku, więc widać ją na ścianach, a nie na dachach
+  dir = vec3(0., 1., 0.); if (kwSunDir.w < 0.01) return vec3(0.); vec3 stray = kwTon(6.) * 0.12 * mix(exp(-max(p.y, 0.) / 20.), 1., 0.38 * (1. - max(n.y, 0.))) * kwSunDir.w; // poświata całej ulicy: okna, auta, dalsze lampy; wyżej łuna miasta, która świeci od dołu i z boku, więc widać ją na ścianach, a nie na dachach
   vec2 uv = (p.xz + n.xz * 0.7 - kwBox.xy) * kwBox.zw; vec4 s = textureLod(kwLamp, uv, 0.) * kwEdge(uv); if (s.x < 1e-4) return stray;
   vec2 to = s.yz / s.x; float H = s.w / s.x, r2 = dot(to, to) + 1., dy = H - p.y; dir = normalize(vec3(to.x, max(dy, 0.4), to.y));
   float gain = min((r2 + H * H) / (r2 + dy * dy), 3.2) * smoothstep(-0.2, 2.2, dy); // wyżej bliżej oprawy, nad oprawą ciemno
-  stray += kwLampCol.rgb * s.x * 0.16 * max(-n.y, 0.) * exp(-max(p.y, 0.) / 14.) * kwSunDir.w; // spód nadwieszenia: światło odbite od oświetlonego chodnika
-  return stray + kwLampCol.rgb * s.x * gain * (0.09 + 0.91 * max(dot(n, dir), 0.)) * kwSunDir.w;
+  vec3 ton = kwTon(H); stray += ton * s.x * 0.16 * max(-n.y, 0.) * exp(-max(p.y, 0.) / 14.) * kwSunDir.w; // spód nadwieszenia: światło odbite od oświetlonego chodnika
+  return stray + ton * s.x * gain * (0.09 + 0.91 * max(dot(n, dir), 0.)) * kwSunDir.w;
 }
 ${UNDER_GLSL}`;
 

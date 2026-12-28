@@ -46,5 +46,5 @@ export const PARTIA = [
   { id: 'kajaki', nr: 70, name: 'Kajaki do góry dnem', opis: 'Dwa kajaki jako obłe murki i kawałek pomostu na manual', x: -433, z: -9.1, angle: 66, parts: [
     kajak('kajakZolty', -1.5, -1.35), kajak('kajakNiebieski', -0.4, 0.35),
     wlasny('kawalekPomostu', 3.1, -1.35, 0, { bryly: [[-J.pomost.u, J.pomost.u, -J.pomost.v, J.pomost.v, J.pomost.h]], linie: brzegi(J.pomost.u, J.pomost.v, J.pomost.h) }),
-    wlasny('przyczepaZKajakami', 0.6, 2.35, 0, { bryly: [[-1.5, 1.5, -0.6, 0.6, 1.1]] }), wlasny('stojakNaWiosla', -2.6, 2.4, 0, { bryly: [[-0.6, 0.6, -0.2, 0.2, 1.1]] }), wlasny('potykaczKajaki', 3.4, 1.8, -20, POTYKACZ)] },
+    wlasny('przyczepaZKajakami', 0.6, 2, 0, { bryly: [[-1.5, 1.5, -0.6, 0.6, 1.1]] }), wlasny('stojakNaWiosla', -2.6, 2.4, 0, { bryly: [[-0.6, 0.6, -0.2, 0.2, 1.1]] }), wlasny('potykaczKajaki', 3.4, 1.8, -20, POTYKACZ)] },
 ];

@@ -304,9 +304,9 @@ const gloss = ([sky, sun, power, grain, wet = 0.16]) => `
     #endif
     if (lamp) { vec3 H2 = normalize(kwLampDir + V); float f2 = 0.04 + 0.96 * pow(1. - clamp(dot(V, H2), 0., 1.), 5.); outgoingLight += kwLampLight * f2 * pow(clamp(dot(normalize(N + Ns), H2), 0., 1.), ${(power * 0.5).toFixed(1)}) * ${(sun * 2.4).toFixed(2)} * g; }
     if (kwSunDir.w > 0.5) { // smugi latarni na jezdni: natężenie z mapy lamp w miejscu, do którego trafia promień odbity
-      vec3 R = reflect(-V, normalize(Ns + vec3(nVal(gp * 5.) - 0.5, 0., nVal(gp * 5. + 31.) - 0.5) * 0.010 * fade(5.))); vec2 to = normalize(R.xz + 1e-4) * min(7.5 * length(R.xz) / max(R.y, 0.05), 90.), c = (kwP.xz - kwBox.xy) * kwBox.zw; float e = 0.;
-      for (int i = 0; i < ${SMUGI}; i++) { vec2 uv = c + to * (0.62 + ${(1.14 / SMUGI).toFixed(3)} * float(i)) * kwBox.zw; float s = textureLod(kwLamp, uv, 0.).x * kwEdge(uv); s = min(s * 0.24, 1.); e += s * s * s${zamek ? ` * ${(3 / SMUGI).toFixed(3)}` : ''}; }
-      if (e > 0.01) e *= smoothstep(9., 3., textureLod(kwOpen, c + to * 0.5 * kwBox.zw, 0.).w); e *= q * q * q * ${wet.toFixed(2)} * g; outgoingLight += kwLampCol.rgb * e / (1. + 5. * e); } /* miękki sufit: sucha jezdnia lśni, ale nie lustrzy jak kałuża */
+      vec3 R = reflect(-V, normalize(Ns + vec3(nVal(gp * 5.) - 0.5, 0., nVal(gp * 5. + 31.) - 0.5) * 0.010 * fade(5.))); vec2 to = normalize(R.xz + 1e-4) * min(7.5 * length(R.xz) / max(R.y, 0.05), 90.), c = (kwP.xz - kwBox.xy) * kwBox.zw; float e = 0., wys = 0.;
+      for (int i = 0; i < ${SMUGI}; i++) { vec2 uv = c + to * (0.62 + ${(1.14 / SMUGI).toFixed(3)} * float(i)) * kwBox.zw; vec4 l = textureLod(kwLamp, uv, 0.); float s = l.x * kwEdge(uv); s = min(s * 0.24, 1.); wys += s * s * s * l.w / max(l.x, 1e-4); e += s * s * s${zamek ? ` * ${(3 / SMUGI).toFixed(3)}` : ''}; }
+      wys /= max(e, 1e-4)${zamek ? ` / ${(3 / SMUGI).toFixed(3)}` : ''}; if (e > 0.01) e *= smoothstep(9., 3., textureLod(kwOpen, c + to * 0.5 * kwBox.zw, 0.).w); e *= q * q * q * ${wet.toFixed(2)} * g; outgoingLight += kwTon(wys) * e / (1. + 5. * e); } /* miękki sufit: sucha jezdnia lśni, ale nie lustrzy jak kałuża */
   }
   #include <opaque_fragment>`;
 

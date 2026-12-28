@@ -70,3 +70,21 @@ export const STOJACY = [
   { u: 161.2, v: -13.5, na: -90, clip: 'wait' }, { u: 161.5, v: -12.7, na: -84, clip: 'phone' }, { u: 163.4, v: -13.45, na: -90, clip: 'hip' }, { u: 163.1, v: -12.65, na: -100, clip: 'talk' }, { u: 163.9, v: -12.6, na: 170, clip: 'listen' },
   { u: 170.4, v: -13.3, na: -90, clip: 'wait' }, { u: 171.2, v: -16.2, na: 90, clip: 'barista' },
 ].map((s, i) => { const [x, z] = KINO.w(s.u, s.v); return { ...s, x, z, ang: ((KINO.angle + s.na) * Math.PI) / 180, seed: los(i + 3, 77) }; });
+
+// Złota godzina: widzowie dopiero się schodzą. `kiedy` = sekunda od początku tej pory, w której widz rusza do leżaka; −1 siedzi od razu, Infinity przychodzi dopiero na noc.
+// Połówka rzędu zapełnia się od środka na boki, więc nikt nie przeciska się obok siedzących: pierwsza połowa miejsc ma dojście od środka widowni, druga od zewnątrz.
+const OD_RAZU = 0.22, PRZYJDZIE = 0.5, CO_ILE = 7;
+const miejsc = (l) => (l.s === 2 ? 2 : RZEDY.find((r) => r.s === l.s && r.r === l.r && r.k === l.k).m), odSrodka = (l) => l.s !== 2 && l.i < miejsc(l) / 2;
+{
+  const G = new Map(); for (const q of WIDZOWIE) { q.kiedy = Infinity; const { l } = q, k = [l.s, l.r, l.k, odSrodka(l)].join(); G.has(k) ? G.get(k).push(q) : G.set(k, [q]); }
+  const fale = []; for (const L of G.values()) { const x = los(L[0].nr, 23), n = Math.round(L.length * PRZYJDZIE + x * 0.8); L.sort((a, b) => (odSrodka(a.l) ? b.l.i - a.l.i : a.l.i - b.l.i)); for (let j = 0; j < Math.min(n, L.length); j += 2) fale.push({ k: (j + x) / L.length, os: L.slice(j, Math.min(j + 2, n)) }); }
+  fale.sort((a, b) => a.k - b.k); const razem = fale.reduce((n, f) => n + f.os.length, 0); let byly = 0, t = 4; for (const f of fale) { const od = byly < razem * OD_RAZU; byly += f.os.length; f.os.forEach((q, j) => { q.kiedy = od ? -1 : t + j * 1.5; }); if (!od) t += CO_ILE * (0.5 + los(byly, 9)); }
+}
+// Skąd przychodzą: od Pałacu obejściem kabiny i z obu boków placu. `dojscie` prowadzi do miejsca przed leżakiem (punkty u, v).
+export const WEJSCIA = [[[214, -1.4], [203, -1.4], [200.2, -5.5], [191.6, -5.5]], [[175, 31]], [[175, -31]]];
+export const przedLezakiem = (l) => { const a = ((180 + l.kat) * Math.PI) / 180; return l.s === 2 ? [l.u + 0.66 * Math.cos(a), l.v + 0.66 * Math.sin(a)] : [l.u - 0.65, l.v]; };
+export function dojscie(l, nr) {
+  const W = WEJSCIA[nr], cel = przedLezakiem(l), P = W.map((p) => [...p]), tyl = nr === 0, r = l.k * (odSrodka(l) ? 0.95 : 10.95), b = l.k * (odSrodka(l) ? 0.95 : 11.75);
+  if (tyl) P.push([191.6, r]); if (l.s === 2) { if (tyl) P.push([175, r]); P.push([175, 12.4], [l.u + 1.1, 12.4], [l.u + 1.1, cel[1]], cel); return P; }
+  if (l.s) { if (!tyl) P.push([175, r]); P.push([cel[0], r]); } else { if (tyl) P.push([175.4, r]); P.push([174.6, b], [cel[0], b]); } P.push(cel); return P;
+}

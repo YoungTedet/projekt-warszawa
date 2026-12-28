@@ -19,6 +19,7 @@
     "test:oczy": "node scripts/oczy-test.mjs",
     "test:rzeczy": "node scripts/rzeczy-test.mjs",
     "test:palce": "node scripts/palce-test.mjs",
+    "test:kino": "node scripts/kino-test.mjs",
     "test:zywe": "node scripts/zywe-test.mjs",
     "test:sciezka": "node scripts/sciezka-test.mjs",
     "test:rowerowe": "node scripts/rowerowe-test.mjs",

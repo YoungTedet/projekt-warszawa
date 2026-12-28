@@ -187,7 +187,7 @@ let voices = null, captions = null; skate.menu.extend('Ustawienia', () => (capti
 const PRZYLOT = q.has('cel') ? (zamek ? ZAMKOWE : MIEJSCA).find((m) => m.id === q.get('cel')) ?? (q.has('px') ? { name: KRAJE[zamek ? 'zamek' : 'centrum'], x: qn('px', 0), z: qn('pz', 0) } : null) : null; // z drugiego kawałka mapy: ?obszar=…&cel=<id z config/mapa.js> albo cel=punkt&px=…&pz=…
 if (PRZYLOT) PRZYLOT.stoi ? goTo(...PRZYLOT.stoi) : naPunkt(PRZYLOT.x, PRZYLOT.z); else goTo(qn('x', START.x), qn('z', START.z), qn('yaw', START.yaw), qn('pitch', START.pitch), qn('y', 0));
 sky.set(Math.max(0, TIMES.findIndex((t) => t.id === (q.get('pora') ?? 'golden')))); // bez „pora” w adresie gra zaczyna się o złotej godzinie
-document.getElementById('osm')?.append(zamek ? ' | Wysokości terenu: GUGiK, NMT' : ' | Wysokości budynków: GUGiK, NMPT');
+document.getElementById('osm')?.append(zamek ? ' | Wysokości terenu: GUGiK, NMT' : ' | Wysokości i dachy: GUGiK');
 hud.setTime(sky.current.label);
 hud.help(!q.has('x') && !q.has('deska') && !PRZYLOT); if (PRZYLOT && q.has('jazda')) toggleBoard();
 if (q.has('deska')) q.has('x') ? toggleBoard() : goSkate();
@@ -211,7 +211,7 @@ function frame(now) {
   if (M) { // mapa: gracz stoi, a kamera krąży nad miastem
     M.kamera(camera); if (skate.active) skate.rider.zOczu(false); else body.update(mover, stride, dt, { show: !mover.flying, outside: !M.wMgle });
   } else if (skate.active) {
-    skate.update(dt, camera); if (skate.input.device === 'pad' && controls.pad.hit(B.B) && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
+    skate.update(dt, camera); if (skate.wyjdz && stoiNaDesce()) wspinaj(); if (body.root.visible) body.update(mover, stride, dt, { show: false });
     const s = skate.skater, inside = slide(dt) && camera.position.distanceTo(eye.set(s.x, s.y + 1.6, s.z)) < 0.5; skate.rider.zOczu(skate.zOczu && (!glide || camera.position.distanceTo(eye.set(...skate.rider.oczy())) < 0.3)); if (!skate.zOczu) skate.rider.fig.mesh.layers.set(inside ? 1 : 0); mover.x = s.x; // dopóki kamera jest w głowie, z postaci zostaje cień
     mover.y = s.y; mover.z = s.z;
   } else {
@@ -257,10 +257,19 @@ function frame(now) {
 }
 // Pierwsza klatka od razu (można chodzić), reszta kafli, mapa i nazwy ulic dochodzą w tle.
 frame(last);
+// Błąd w jednej części gry nie może zatrzymać obrazu: reszta klatki przepada, ale kamera i obraz idą dalej. Ostatnie błędy zostają w localStorage pod `warszawa.bledy`.
+const bledy = new Map();
+function klatka(now) {
+  try { frame(now); } catch (e) {
+    n++; const k = String(e?.stack ?? e).split('\n').slice(0, 6).join('\n'), ile = (bledy.get(k) ?? 0) + 1; bledy.set(k, ile);
+    if (ile === 1) { console.error(e); try { localStorage.setItem('warszawa.bledy', JSON.stringify([...bledy.keys()].slice(-8).map((co) => ({ co, kiedy: new Date().toISOString(), gdzie: [mover.x, mover.y, mover.z].map(Math.round), deska: skate.active })))); } catch { /* brak miejsca na zapis nie przeszkadza w grze */ } }
+    try { post.render(); } catch { /* obraz wróci w następnej klatce */ }
+  }
+}
 if (mover.y < -0.6) world.open(world.decorate(mover.x > -40 ? 'wschod' : 'zachod').then(() => underground.build())); // start pod ziemią: obraz dopiero z posadzką i ścianami
 const stats = { interactive: performance.now(), complete: 0 };
 import('./radio/start.js').then(({ zalozTelefon }) => { telefon = zalozTelefon({ root: hud.root, controls, sound, pora: () => sky.current.id, naDesce: () => skate.active, miejsce: () => streets?.at(mover.x, mover.z) || 'Warszawa', mapa: { city, gra: gdzie, ulica: (x, z) => streets?.at(x, z) || '', przenies, wolne: (x, y, z) => !collision.hits(x, z, y, 0.25, 0.3, 0, 0), noc: () => sky.current.id === 'night', pora: () => sky.current.id, spoty: zamek ? [] : [...TORY.map((t) => ({ ...t, start: t.skate, text: t.opis })), ...skate.spots], tlo: zamek ? tloCentrum : null, wyjedz: (c, deska, punkt, lot) => { const p = new URLSearchParams({ ...(c.obszar === 'zamek' ? { obszar: 'zamek' } : {}), cel: c.cel ?? 'punkt', ...(punkt ? { px: punkt[0].toFixed(1), pz: punkt[1].toFixed(1) } : {}), pora: sky.current.id, ...(deska ? { jazda: 1 } : {}) }); try { sessionStorage.setItem('warszawa3d.przesiadka', JSON.stringify({ lot, radio: telefon.radioDalej() })); } catch { /* tryb prywatny: przejście od początku zdjęcia i bez radia */ } location.assign(`${location.pathname}?${p}`); }, zamknieta: (plynnie) => { glide = plynnie ? { t: 0, time: 0.6, p: camera.position.clone(), q: camera.quaternion.clone() } : null; view(); } } }); const zamknij = telefon.aparat.zamknij.bind(telefon.aparat); telefon.aparat.zamknij = () => { zamknij(); view(); }; if (PRZYLOT) { telefon.mapa.przylot(() => settled, PRZYLOT.name, window.__przesiadka); telefon.wznowRadio(window.__przesiadka?.radio); } if (import.meta.env.DEV) window.__app.telefon = telefon; }).catch((e) => { console.warn('Telefon:', e.message); window.__przesiadka?.zdejmij(); });
-renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) frame(now); });
+renderer.setAnimationLoop((now) => { if (pace.due(now, graphics.get('limit'))) klatka(now); });
 // Właściwy skater wchodzi do gry, gdy tylko karta jest gotowa, obok wczytywania miasta. Postać zastępcza pokazuje się dopiero, gdy nie zdąży w 4 s od pierwszej klatki albo gdy pliku nie ma.
 skate.rider.turn.visible = false; // postaci nie widać, dopóki się nie wczyta
 loki.then(async () => { const [f, { Porcje, wgrajSiatke }, { compile }] = await Promise.all([loki, import('./world/porcje.js'), import('./world/shaders.js')]), cel = post.enabled ? post.main : null, porcje = new Porcje(renderer); await wgrajSiatke(renderer, f.mesh.geometry, porcje); await compile(renderer, [f.mesh], camera, scene, cel); await world.prime(renderer, camera, cel, 4, [f.mesh]); skate.rider.wear(f, f.blizniak()); body.wear(f.blizniak(), f.blizniak()); skate.rider.turn.visible = true; performance.mark('skater'); if (import.meta.env.DEV) window.__app.wyglad = f; }).catch((e) => console.warn('Postać gracza:', e.message));
