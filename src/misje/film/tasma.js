@@ -14,7 +14,7 @@ void main() {
   vec3 k = vec3(0.); for (int i = -2; i <= 2; i++) k += texture2D(teraz, s + vec2(float(i) * 2.4 * PX.x, 0.)).rgb; k /= 5.;
   // Wyostrzanie w kamerze: jasna i ciemna obwódka przy krawędziach.
   float o = luma(texture2D(teraz, s + vec2(1.6 * PX.x, 0.)).rgb) + luma(texture2D(teraz, s - vec2(1.6 * PX.x, 0.)).rgb) + luma(texture2D(teraz, s + vec2(0., 1.6 * PX.y)).rgb) + luma(texture2D(teraz, s - vec2(0., 1.6 * PX.y)).rgb); float yy = y + (y - o * .25) * .55;
-  vec3 q = vec3(yy) + (k - luma(k)) * 1.32; q = mix(q, q * q * (3. - 2. * q), .55); q = q * vec3(1.05, 1.0, .95) + vec3(.012, .016, .034); q = mix(q, vec3(1.0, .985, .95), smoothstep(.86, 1.05, luma(q)) * .7); // kontrast, ciepłe światła, chłodne cienie, łatwo przepalone niebo
+  vec3 q = vec3(yy) + (k - luma(k)) * (1.32 - .5 * noc); q = mix(q, q * q * (3. - 2. * q), .55 - .25 * noc); q = q * vec3(1.05, 1.0, .95) + vec3(.012, .016, .034); q = mix(q, vec3(1.0, .985, .95), smoothstep(.86, 1.05, luma(q)) * .7); // kontrast, ciepłe światła, chłodne cienie, łatwo przepalone niebo
   q += (los(floor(gl_FragCoord.xy) + fract(czas) * 91.7) - .5) * (.022 + .075 * noc * (1. - yy)); q *= .985 + .015 * linia;
   float w = K / .6; q *= mix(1., 1. - smoothstep(.70, .93, r2 + .012 * sin(atan(u.y, u.x) * 3.)), w); // brzeg nakręcanego obiektywu wchodzi w kadr
   gl_FragColor = vec4(q, 1.);
