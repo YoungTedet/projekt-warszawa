@@ -3,13 +3,13 @@ import './partia.css';
 import { KARTY, KLASY, TALIE } from './dane.js';
 import { karta, mala, tyl, pora, RZ } from './rysuj.js';
 import { ocena } from './kolekcja.js';
-import { G, PORY, USTAW, kopia } from './zasady.js';
+import { G, PORY, USTAW, kopia, ruchRywala } from './zasady.js';
 import { portfel as wspolny, zl } from '../gracz/portfel.js';
 import { B, nameOf } from '../player/gamepad.js';
 // Partia Warszawomony w grze: nakładka na dole ekranu, nad nią widać rywala i widzów. Trzy części: przed (talia i stawka), gra, po (wynik i nagroda).
 // Użycie: controls.partia.otworz({ rywal: { imie, talia, poziom }, stawka, koniec }). `stawka` to liczba albo lista do wyboru. `koniec` dostaje { wynik: 'wygrana' | 'przegrana' | 'poddana' | null, stawka, nagroda: { zl, karta }, partie }, null = nikt nie zagrał.
 // Dla sceny: `on`, naRuch({ kto, karta, zakryta, pas }), naWynik({ wynik }), naPore(runda 0–2), klatka(now) raz na klatkę (czyta pada).
-const POZIOMY = { 1: 5, 2: 25, 3: 110 }, STAWKI = [0, 10, 20, 50, 100], ODWIDZOW = 5, ZAPIS = 'warszawa3d.partia'; // POZIOMY: ile prób rozgrywa bot przed ruchem; ODWIDZOW: nagroda za wygraną bez stawki
+const STAWKI = [0, 10, 20, 50, 100], ODWIDZOW = 5, ZAPIS = 'warszawa3d.partia'; // ODWIDZOW: nagroda za wygraną bez stawki
 const PO = ['w dzień', 'o złotej godzinie', 'w nocy'], TYL = tyl(), WAGI = [8, 5, 3, 1.5], esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const kart = (n) => `${n} ${n === 1 ? 'karta' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'karty' : 'kart'}`;
 
@@ -88,10 +88,10 @@ export class Partia {
     while (nr === this.nr && !this.s.koniec && this.s.tura === 1) { this.zajete = true; this.msg = `${this.rywal.imie} myśli.`; this.rysuj(); const [id] = await Promise.all([this.pomysl(), this.czekaj(700)]); if (nr !== this.nr) return; if (!(await this.wykonaj(1, id))) return; }
     if (nr === this.nr) this.mowTure();
   }
-  // Bot liczy w tle, a gdy przeglądarka na to nie pozwala, na miejscu i krócej.
+  // Bot liczy w tle, a gdy przeglądarka na to nie pozwala, na miejscu, najwyżej na poziomie 2.
   pomysl() {
-    const prob = POZIOMY[this.rywal.poziom] ?? 25, tu = () => G.bot(this.s, 1, Math.min(prob, 20)); if (this.bezBota) return Promise.resolve(tu());
-    return new Promise((r) => { const nr = (this.nrBota = (this.nrBota ?? 0) + 1), padl = () => { this.bezBota = true; this.bot?.terminate(); this.bot = null; r(tu()); }; try { this.bot ??= new Worker(new URL('./bot.js', import.meta.url), { type: 'module' }); } catch { return padl(); } const t = setTimeout(padl, 6000); this.bot.onmessage = ({ data }) => { if (data.nr !== nr) return; clearTimeout(t); r(data.id); }; this.bot.onerror = () => { clearTimeout(t); padl(); }; this.bot.postMessage({ nr, s: this.s, prob }); });
+    const { poziom } = this.rywal, tu = () => ruchRywala(this.s, Math.min(poziom, 2)); if (this.bezBota) return Promise.resolve(tu());
+    return new Promise((r) => { const nr = (this.nrBota = (this.nrBota ?? 0) + 1), padl = () => { this.bezBota = true; this.bot?.terminate(); this.bot = null; r(tu()); }; try { this.bot ??= new Worker(new URL('./bot.js', import.meta.url), { type: 'module' }); } catch { return padl(); } const t = setTimeout(padl, 6000); this.bot.onmessage = ({ data }) => { if (data.nr !== nr) return; clearTimeout(t); r(data.id); }; this.bot.onerror = () => { clearTimeout(t); padl(); }; this.bot.postMessage({ nr, s: this.s, poziom }); });
   }
   mowTure() { const s = this.s; this.msg = s.pas[1] ? `${this.rywal.imie} pasuje. Przebij albo spasuj i oszczędź karty.` : G.nastZakryta(s, 0) ? 'To Twoja trzecia karta, więc będzie zakryta. Zadziała dopiero na koniec partii. Co ukrywasz?' : 'Twój ruch.'; this.rysuj(); }
   rozlicz(wynik) {

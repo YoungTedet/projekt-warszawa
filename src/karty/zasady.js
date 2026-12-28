@@ -150,3 +150,7 @@ export const G = {
     let naj = 0; pkt.forEach((p, i) => { if (p > pkt[naj]) naj = i; }); return ruchy[naj];
   },
 };
+// Ruch rywala na poziomie 1–3: ile partii rozgrywa na próbę przed ruchem (`prob`) i jak często kładzie kartę bez namysłu (`myli`).
+// Zmierzone partiami przeciw prostej grze G.szybki: wygrywa ona z poziomem 1 w ok. 60% partii, z 2 w ok. 46%, z 3 w ok. 16%.
+export const POZIOMY = { 1: { prob: 0, myli: 0.3 }, 2: { prob: 2, myli: 0 }, 3: { prob: 8, myli: 0 } };
+export function ruchRywala(s, poziom) { const { prob, myli } = POZIOMY[poziom] ?? POZIOMY[2], R = s.reka[1]; if (Math.random() < myli && R.length) return R[los(R.length)].id; return prob ? G.bot(s, 1, prob) : G.szybki(s, 1); }

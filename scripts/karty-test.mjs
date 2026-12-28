@@ -4,7 +4,7 @@ import { KARTY, KLASY, TALIE } from '../src/karty/dane.js';
 import { OPISY } from '../src/karty/opisy.js';
 import { karta, mala, tyl } from '../src/karty/rysuj.js';
 import { Kolekcja, ZASADY, ocena, powiazane, koszt } from '../src/karty/kolekcja.js';
-import { G, USTAW, kopia } from '../src/karty/zasady.js';
+import { G, USTAW, kopia, ruchRywala } from '../src/karty/zasady.js';
 import { RYWALE } from '../src/karty/rywale.js';
 import { Portfel, zl } from '../src/gracz/portfel.js';
 import { zaplac, PLACI } from '../src/skate/nagrody.js';
@@ -28,6 +28,7 @@ ok('powiązania działają w obie strony', IDY.every((id) => powiazane(id).every
   while (!s.koniec && n++ < 200) { const g = s.tura, id = G.szybki(s, g); id == null ? G.pasuj(s, g) : G.zagraj(s, g, id); for (const t of s.stoly) for (const h of [0, 1]) { const zak = t.rz[h].filter((c) => c.zak).length; if (zak > 1 || (s.koniec && zak)) dziwne++; zakryte = Math.max(zakryte, zak); } }
   if (!s.koniec || s.pkt[0] + s.pkt[1] !== 3 || s.stoly.length !== 3) dziwne++; W[s.wynik]++; ruchy += n; } ok('200 partii: trzy rundy, najwyżej jedna zakryta na stronę, na koniec wszystko odkryte', !dziwne && zakryte === 1, `${W.join(':')}, ${(ruchy / 200).toFixed(0)} ruchów, ${(reka / 200).toFixed(1)} kart na ręce`); }
 { const s = G.nowa('palac', 'kolka'), przed = JSON.stringify(s), id = G.bot(kopia(s), s.tura, 5); ok('bot oddaje kartę z ręki albo pas i nie rusza stanu', (id == null || s.reka[s.tura].some((c) => c.id === id)) && JSON.stringify(s) === przed); }
+{ let zly = 0; for (const p of [1, 2, 3]) for (let i = 0; i < 4; i++) { const s = G.nowa('drobne', 'kolka'); while (!s.koniec && s.r < 1) { const g = s.tura, id = g ? ruchRywala(s, p) : G.szybki(s, 0); if (g && id != null && !s.reka[1].some((c) => c.id === id)) zly++; id == null ? G.pasuj(s, g) : G.zagraj(s, g, id); } } ok('rywal na każdym poziomie gra kartami z ręki', !zly); }
 ok('rywale mają talie za 90–100 punktów i poziom 1–3', RYWALE.every((r) => ocena(TALIE[r.talia]?.k ?? r.talia).dobra && [1, 2, 3].includes(r.poziom)) && new Set(RYWALE.map((r) => r.id)).size === RYWALE.length, RYWALE.length);
 // Portfel, nagrody za deskę i sklep.
 { const M = mag(), P = new Portfel(M), zmiany = []; P.naZmiane((z) => zmiany.push(z)); const start = P.stan; ok('portfel: płaci tylko, gdy stać', start > 0 && !P.wydaj(start + 1, 'x') && P.stan === start && P.wydaj(30, 'Paczka') && P.stan === start - 30); ok('portfel: wpłata, nagroda jednorazowa i powiadomienia', P.dodaj(50, 'Misja') && P.raz('m1', 20, 'Misja') && !P.raz('m1', 20, 'Misja') && P.stan === start + 40 && zmiany.map((z) => z.ile).join() === '-30,50,20'); const D = new Portfel(M); ok('portfel: zapis wraca po odświeżeniu', D.stan === P.stan && D.historia.length === 3 && !D.raz('m1', 20)); for (const zly of ['{', '{"stan":"dużo"}', '{"stan":-50,"historia":3}']) { M.setItem('warszawa3d.portfel', zly); const Z = new Portfel(M); if (!(Z.stan >= 0)) ok('portfel: dziwny zapis', false, zly); } ok('kwoty', zl(1234567) === '1 234 567 zł' && zl(-20) === '20 zł', zl(1234567)); }
