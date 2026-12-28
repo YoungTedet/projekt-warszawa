@@ -1,10 +1,16 @@
 // Czy piesi obchodzą nowe spoty na deskę: w ilu chwilach ktoś idzie przez środek spotu (obrys przedmiotów zmniejszony o 20 cm). node scripts/spoty-ludzie-test.mjs [id…]
 import { readFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
 import { applyLandmarks } from '../src/landmarks/registry.js';
 import { CollisionWorld } from '../src/player/collision.js';
 import { Traffic } from '../src/traffic/traffic.js';
 import { SPOTY, osie, zakres } from '../src/landmarks/spoty.js';
 
+// Bez listy spotów dzieli pracę na cztery procesy, każdy liczy co czwarty spot.
+if (process.argv.length < 3) {
+  const N = 4, id = SPOTY.filter((q) => q.nr > 40 && !q.dol).map((q) => q.id), kody = await Promise.all(Array.from({ length: N }, (_, k) => new Promise((ok) => { const l = id.filter((_, i) => i % N === k); if (!l.length) return ok(0); spawn(process.execPath, [new URL(import.meta.url).pathname, ...l], { stdio: 'inherit' }).on('exit', (c) => ok(c ?? 1)); })));
+  console.log(kody.some(Boolean) ? 'BŁĄD piesi wchodzą na spoty' : `OK   piesi obchodzą ${id.length} spotów`); process.exit(kody.some(Boolean) ? 1 : 0);
+}
 const wybrane = process.argv.slice(2), city = applyLandmarks(JSON.parse(await readFile(new URL('../public/data/city.json', import.meta.url)))), w = CollisionWorld.fromCity(city);
 const T = new Traffic(city, { blocked: (x, z, y = 0) => w.hits(x, z, y, 0.18, 1.7), wall: (x, z, r, y = 0) => w.hits(x, z, y + 0.4, r, 1) }), DT = 1 / 30;
 let zle = 0;

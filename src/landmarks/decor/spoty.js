@@ -194,7 +194,7 @@ function siatki(lista) {
     for (const p of s.parts) if (p.t === 'plyta' || (p.t === 'tor' && s.trawa)) { const [a, b] = p.t === 'plyta' ? [p.u0, p.u1] : [p.p[0][0], p.p.at(-1)[0]]; cover.push([[[a, p.v0], [b, p.v0], [b, p.v1], [a, p.v1]].map(([u, v]) => w(u, v))]); }
     for (const k of gotowe) { k.name = `spot ${s.id} ${k.name || 'własny'}`; k.castShadow = !/druk/.test(k.name); k.receiveShadow = true; k.geometry.computeBoundingSphere(); k.userData.lod ??= { at: 230, near: k.geometry, far: null }; out.push(k); }
     const metal = m.mb.i.length ? m.mesh(propMaterial) : null;
-    for (const m of [q.siatka(fakturaMaterial()), d.siatka(), metal]) if (m) { m.name = `spot ${s.id}`; m.castShadow = m.receiveShadow = true; m.geometry.computeBoundingSphere(); m.userData.lod = { at: 230, near: m.geometry, far: null }; out.push(m); }
+    for (const m of [q.mb.i.length ? q.siatka(fakturaMaterial()) : null, d.siatka(), metal]) if (m) { m.name = `spot ${s.id}`; m.castShadow = m.receiveShadow = true; m.geometry.computeBoundingSphere(); m.userData.lod = { at: 230, near: m.geometry, far: null }; out.push(m); }
     const listwa = s.parts.find((p) => p.look === 'stacja'), term = s.parts.find((p) => p.co === 'terminal'); if (listwa) for (const m of stacjaRowerow(s, [listwa.u0, listwa.u1], [term.u, term.v])) { m.name = `spot ${s.id} ${m.name || 'model'}`; m.castShadow = !m.name.endsWith('druk'); m.receiveShadow = true; out.push(m); }
   }
   if (cover.length) markGround({ grass: [], lines: [], beds: [], cover }); // źdźbła nie przebijają płyt

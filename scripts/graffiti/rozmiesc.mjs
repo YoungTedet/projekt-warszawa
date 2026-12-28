@@ -10,6 +10,7 @@ import { ERA } from '../../src/data/facades.js';
 import { GATES } from '../../src/data/bramy.js';
 import { PRINTS, ITEMS, SIZE } from '../../src/data/podworka.js';
 import { SITE, hoarding, HOARD_H } from '../../src/landmarks/muzeum-sztuki.js';
+import { WEJSCIA, przesla } from '../../src/landmarks/budowa-tr.js';
 import { DECKS, DECK, deckHeight, deckWorld } from '../../src/landmarks/wiadukt.js';
 import { readProps, PROP, FENCE_WIDTH } from '../../src/data/props.js';
 import { KIOSK, toWorld } from '../../src/skate/zagroda.js';
@@ -73,7 +74,7 @@ for (const w of raw) {
 }
 // Mury ogrodzeń, blacha budowy muzeum, najazdy wiaduktów, bramy, garaż i stacja transformatorowa.
 for (const t of Object.values(city.tiles)) for (const f of t.fences ?? []) if (f.k === 'w' && f.h >= 130) for (let i = 2; i < f.p.length; i += 2) { const a = [f.p[i - 2] / 100, f.p[i - 1] / 100], b = [f.p[i] / 100, f.p[i + 1] / 100]; for (const [p, q] of [[a, b], [b, a]]) wall(p, q, { y0: 0.12, y1: f.h / 100 - 0.12, off: FENCE_WIDTH.w / 2, kind: 'mur', lum: 0.4, weight: 1.6 }); }
-SITE.forEach((a, i) => { const b = SITE[(i + 1) % SITE.length], k = hoarding(i); if (k !== 'n') return; for (const [p, q] of [[a, b], [b, a]]) wall(p, q, { y0: 0.15, y1: HOARD_H[k] - 0.14, off: 0.086, kind: 'mur', lum: 0.07, weight: 1.5 }); });
+SITE.forEach((a, i) => { const b = SITE[(i + 1) % SITE.length], k = hoarding(i); if (k !== 'n') return; for (const g of [0, 1]) { const w = wall(g ? b : a, g ? a : b, { y0: 0.15, y1: HOARD_H[k] - 0.14, off: 0.086, kind: 'mur', lum: 0.07, weight: 1.5 }), { L, M } = przesla(i); if (w) for (const e of WEJSCIA) if (e.i === i) w.busy.push(g ? [L - e.do * M - 0.3, L - e.od * M + 0.3, 0, 9] : [e.od * M - 0.3, e.do * M + 0.3, 0, 9]); } }); // bez otworów wejść na budowę
 for (const k of DECKS) for (const [s0, s1] of [[8, DECK.ramp0], [DECK.ramp1, DECK.to - 10]]) for (const g of [1, -1]) for (let s = s0; s < s1; s += 12) { const e = Math.min(s1, s + 12), ends = [deckWorld(k, s, g * (DECK.half - 0.12)), deckWorld(k, e, g * (DECK.half - 0.12))], h = Math.min(deckHeight(s), deckHeight(e)) - 0.55; if (h > 1.3) wall(...(g > 0 ? ends.reverse() : ends), { y0: 0.15, y1: h, off: 0.004, kind: 'mur', lum: 0.4, weight: 1.6 }); }
 for (const G of GATES) if (G.ends) { const [A, C] = G.ends, m = [(A.p[0] + C.p[0] + A.q[0] + C.q[0]) / 4, (A.p[1] + C.p[1] + A.q[1] + C.q[1]) / 4], [x0, z0, x1, z1] = G.line, D = Math.hypot(x1 - x0, z1 - z0), off = ([x, z]) => (-(x - x0) * (z1 - z0) + (z - z0) * (x1 - x0)) / D, pair = (E) => (off(E.p) < off(E.q) ? [E.p, E.q] : [E.q, E.p]), a = pair(A), c = pair(C);
   for (const k of [0, 1]) { let p = a[k], q = c[k], turn = false; const L = Math.hypot(q[0] - p[0], q[1] - p[1]); if ((m[0] - p[0]) * ((q[1] - p[1]) / L) - (m[1] - p[1]) * ((q[0] - p[0]) / L) < 0) { [p, q] = [q, p]; turn = true; }

@@ -30,9 +30,9 @@ export const SPOTY = [
     model('namiot', -2.6, 3.9, 0), model('namiot', 4.6, 4.2, 3), ...[[-4.2, 2.3], [-3.5, 2.35], [0.2, 2.4]].map(([u, v], i) => rzecz('skrzynka', u, v, i * 14, { owoce: true })), rzecz('skrzynka', -3.9, 2.3, 9, { y: 0.28, owoce: true }), rzecz('karton', 1.1, 2.4, 14)] },
   { id: 'stluczka', nr: 8, name: 'Po stłuczce', opis: 'Złamana latarnia leży jako długa niska rurka', x: -240, z: -264, angle: 152, parts: [
     rura([-3.6, 0, 0.3], [3.4, 0, 0.26], { r: 0.085, look: 'latarnia', nogi: 0 }), tor([[-7.4, 0], [-5.4, 0.3]], -0.6, 0.6, 'sklejka'), rzecz('zderzak', 1.9, 1.7, 24), rzecz('szklo', 0.6, 1.2), rzecz('opona', 3.4, 1.9), zapora(-3.9, 1.9, 0, 2), tasma([-3, 1.9], [0.2, 2.5], [4.6, 2.3]), ...pacholki([4.4, -1.1], [4.7, 1.2], [-4.2, -1.2], [0, 2.5])] },
-  // Pień leży w poprzek jazdy, na trójkącie trawy między dwiema alejkami: z jednej wybija się deska, na drugiej ląduje. Oś u biegnie wzdłuż pnia, w stronę szczytu trójkąta.
-  { id: 'pien', nr: 9, name: 'Powalony pień', opis: 'Skok z alejki na alejkę nad drzewem po wichurze', x: 62.2, z: -263.7, angle: 266, trawa: true, start: [-4.3, -10.9], kier: 313, parts: [
-    { t: 'pien', a: [-3.6, 0.1], b: [3.1, 0], r: 0.24, h: 0.5 }, rzecz('pniak', -4.3, 1.15), rzecz('polana', -2.4, 1.7, 12), rzecz('polana', -3.4, -1.5, -30), tasma([-4.6, -2.1], [-6.4, -0.2], [-5.2, 2.4])] },
+  // Pień leży od alejki do alejki, w poprzek trójkąta trawy między nimi (Tadeusz obrócił go o 90° w lewo 28.12): wskakuje się z jednej alejki, ślizga po pniu i zeskakuje na drugą. Oś u biegnie w stronę szczytu trójkąta, pień wzdłuż v.
+  { id: 'pien', nr: 9, name: 'Powalony pień', opis: 'Ślizg po drzewie po wichurze, z alejki na alejkę', x: 62.2, z: -263.7, angle: 266, trawa: true, start: [-4.7, -11.7], kier: 328, parts: [
+    { t: 'pien', a: [-0.15, 3.35], b: [-0.25, -3.35], r: 0.24, h: 0.5 }, rzecz('pniak', -2.5, 3.9), rzecz('polana', -2.6, 0.9, 12), rzecz('polana', -3.6, -1.7, -30), tasma([-4.6, -2.6], [-6.4, -0.2], [-4.8, 3.2])] },
   { id: 'wiadukt', nr: 10, name: 'Pod wiaduktem', opis: 'Miejscówka zbudowana przez skaterów: quarter, murek i rurka', x: -247, z: 492, angle: 251, parts: [
     tor(cwiartka(5.2, 1.15, 2.4), -1.35, 1.35, 'beton', { tyl: true }), klocek(-3, 1.6, -2.4, -1.8, 0.42, 'beton'), rura([-3.4, 1.9, 0.38], [1.4, 1.9, 0.38], { nogi: 3 }), tor([[-8.6, 0], [-6.6, 0.5], [-5.4, 0.5], [-3.4, 0]], -1.2, 1.2, 'beton', { brzeg: true }), rzecz('opona', 6, 2.5), rzecz('skrzynka', -1.4, 2.75, 20), rzecz('worek', 6.8, 2.3)] },
   { id: 'dworzec', nr: 11, name: 'Bagaże pod Dworcem', opis: 'Rząd wózków bagażowych i stos walizek', x: -172, z: 240, angle: -20, parts: [
@@ -116,7 +116,7 @@ export function obrysy(s) {
   for (const p of s.parts) {
     if (p.t === 'tor') put(kwadrat((u, v) => [u, v], p.p[0][0], p.p.at(-1)[0], p.v0, p.v1), Math.max(...p.p.map((q) => q[1])), { tor: p });
     else if (p.t === 'klocek' || p.t === 'wykop') put(kwadrat((u, v) => [u, v], p.u0, p.u1, p.v0, p.v1), p.h, { stopien: p.stopien });
-    else if (p.t === 'pien') put([[p.a[0], p.a[1] - p.r], [p.b[0], p.b[1] - p.r], [p.b[0], p.b[1] + p.r], [p.a[0], p.a[1] + p.r]], p.h);
+    else if (p.t === 'pien') { const du = p.b[0] - p.a[0], dv = p.b[1] - p.a[1], k = p.r / Math.hypot(du, dv), n = [-dv * k, du * k]; put([[p.a[0] - n[0], p.a[1] - n[1]], [p.b[0] - n[0], p.b[1] - n[1]], [p.b[0] + n[0], p.b[1] + n[1]], [p.a[0] + n[0], p.a[1] + n[1]]], p.h); }
     else if (p.t === 'rura' && !p.ukryty && p.a[2] === p.b[2] && !p.od) put([[p.a[0], p.a[1] - p.r], [p.b[0], p.b[1] - p.r], [p.b[0], p.b[1] + p.r], [p.a[0], p.a[1] + p.r]], p.a[2], { cienki: true });
     else if (p.t === 'model' && p.bryla !== false) for (const [a, b, c, d, h] of BRYLY[p.key] ?? []) put(kwadrat(obrot(p.u, p.v, p.rot), a * p.k, b * p.k, c * p.k, d * p.k), p.y + h * p.k, { y0: Math.max(0, p.y) });
     else if (p.t === 'wlasny') {
@@ -169,7 +169,7 @@ export const start = (s) => { const [u0] = zakres(s), { w } = osie(s), [u, v] = 
 
 // Płyty na trawie niosą deskę, a meble i drobiazgi z ulicy ustępują miejsca spotowi i rozbiegowi.
 export function clearSpoty(city) {
-  city.omijaj ??= [];
+  city.omijaj ??= []; city.pulapki = []; // pułapki: zamknięte miejsca, z których wychodzi się wspinając (src/player/wspinaczka.js)
   for (const s of SPOTY) if (!s.dol && wMiescie(s, city.bounds)) {
     const { w, l } = osie(s), [u0, u1, v0, v1] = zakres(s), T = city.tileSize;
     for (const p of s.parts) if (p.t === 'plyta') { const [x, z] = w((p.u0 + p.u1) / 2, (p.v0 + p.v1) / 2); (city.deski ??= []).push({ x, z, a: s.angle * RAD, len: p.u1 - p.u0, w: p.v1 - p.v0 }); }
@@ -179,6 +179,7 @@ export function clearSpoty(city) {
       const [A, B, , D] = q, L = Math.hypot(B[0] - A[0], B[1] - A[1]), W = Math.hypot(D[0] - A[0], D[1] - A[1]), m = Math.min(L, W), g = Math.max(L, W), r = m * 0.56 + 0.16, n = Math.max(1, Math.ceil(g / Math.max(0.5, m * 0.55)));
       for (let i = 0; i <= n; i++) { const k = Math.min(0.5, (m * 0.42) / g), e = k + (i / n) * (1 - 2 * k), [a, b] = L > W ? [e, 0.5] : [0.5, e], [x, z] = w(A[0] + (B[0] - A[0]) * a + (D[0] - A[0]) * b, A[1] + (B[1] - A[1]) * a + (D[1] - A[1]) * b); (city.omijaj ??= []).push([x, z, r]); }
     }
+    if (s.pulapka) city.pulapki.push({ id: s.id, o: s.pulapka, l });
     // Nowe spoty to całe sceny (wykop, mural, szachownica), więc ludzie obchodzą cały ich obszar, a nie pojedyncze przedmioty.
     if (s.nr > 40) { const L = u1 - u0, W = v1 - v0, nu = Math.max(1, Math.round(L / 1.3)), nv = Math.max(1, Math.round(W / 1.3)), a = L / nu, b = W / nv, r = Math.max(a, b) * 0.62; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) city.omijaj.push([...w(u0 + (i + 0.5) * a, v0 + (j + 0.5) * b), r]); }
     const zajete = (x, z) => { const [u, v] = l(x, z); return (u > u0 - 0.5 && u < u1 + 0.5 && v > v0 - 0.5 && v < v1 + 0.5) || (u > u0 - 4 && u < u1 + 4 && Math.abs(v) < 1.2); };

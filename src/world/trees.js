@@ -384,6 +384,11 @@ const LITTER = { lipa: { tiles: [0, 1], size: 0.095 }, klon: { tiles: [2, 3], si
   młode: { tiles: [4, 5], size: 0.08, rust: true, litter: 0.8 }, iglak: { tiles: [4], size: 0.05, litter: 0 }, dąb: { tiles: [6], size: 0.13, rust: true, litter: 0.8 }, miłorząb: { tiles: [7], size: 0.08 } };
 for (const k in LITTER) LITTER[k].litter ??= 1;
 export const treeCount = () => all.m.length / 16;
+// Drzewo stojące najbliżej punktu (w promieniu r): korona, wysokość i gatunek dla liści spadających w sciolka.js.
+export function treeAt(x, z, r) {
+  const { m, c } = all; let best = r * r, i = -1; for (let j = 0; j < m.length; j += 16) { const d = (m[j + 12] - x) ** 2 + (m[j + 14] - z) ** 2; if (d < best) { best = d; i = j; } }
+  if (i < 0) return null; const S = SPECIES[Math.floor(c[(i / 16) * 3] / 4)]; return { crown: Math.hypot(m[i], m[i + 1], m[i + 2]) * S.r, h: Math.hypot(m[i + 4], m[i + 5], m[i + 6]), name: S.name };
+}
 export function fallenFrom() {
   const { m, c } = all, out = [];
   for (let i = 0; i < m.length; i += 16) { const q = (i / 16) * 3, k = Math.floor(c[q] / 4), S = SPECIES[k], w = Math.hypot(m[i], m[i + 1], m[i + 2]); out.push({ x: m[i + 12], z: m[i + 14], r: w * S.r, h: Math.hypot(m[i + 4], m[i + 5], m[i + 6]), fall: Math.floor(c[q + 1] / 4) / 63, k: LITTER[S.name] }); }
