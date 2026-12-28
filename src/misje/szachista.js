@@ -24,7 +24,7 @@ export class Szachista extends Scena {
   constructor(g, { odNowa = false } = {}) {
     super(g, 'szachista', K.IMIE, { stan: 'nowa', kolega: false, wygrane: 0, przegrane: 0, ruchy: null, cofniete: 0 }); if (odNowa) Object.assign(this.zapis, { stan: 'nowa', kolega: false, ruchy: null, cofniete: 0 }); this.ejT = 0;
     this.root = new THREE.Group(); this.root.name = 'szachista'; this.root.visible = false; g.scene.add(this.root); this.grupa = new THREE.Group(); this.root.add(this.grupa); this.jonasz = new Kolega(this);
-    this.bryla = { id: 'szachista', y0: WYS, y1: WYS + 0.95, rings: [BRYLA], zywy: true, off: true }; g.collision.add(this.bryla); g.walkers?.post(...punkt(STOI.u, STOI.w), 0.5);
+    this.bryla = { id: 'szachista', y0: WYS, y1: WYS + 0.95, rings: [BRYLA], zywy: true, off: true }; g.collision.add(this.bryla); g.walkers?.post(...punkt(STOI.u, STOI.w), 0.5); g.walkers?.post(...punkt(6.4, 1.9), 1);
     this.wolna = this.zapis.stan === 'wygrana'; if (!this.wolna) this.zajmij();
   }
   zajmij() { this.oddaj ??= this.g.skate.skater.zajmij(zajety); this.bryla.off = false; }
@@ -54,7 +54,7 @@ export class Szachista extends Scena {
   stuk(co, m) { const S = this.g.sound; if (!S.ctx) return; const p = new THREE.Vector3(); m.getWorldPosition(p); const o = S.at(p.x, p.z, 18, p.y, S.bus.deska, 2.2); if (!o) return; const g = co === 'stawia' ? 1 : 0.6, r = 0.92 + Math.random() * 0.16; S.hit(1150 * r, 0.035, 0.5 * g, 3, 'bandpass', { to: o.to, delay: o.delay }); S.hit(420 * r, 0.07, 0.7 * g, 2.2, 'bandpass', { to: o.to, delay: o.delay }); S.hit(150 * r, 0.05, 0.35 * g, 1, 'lowpass', { to: o.to, delay: o.delay }); }
   // Co klatkę poza sceną. me: gracz { x, y, z, v }, deska: czy jedzie.
   krok(dt, me, deska) {
-    const [X, Z] = this.gdzie, d = Math.hypot(me.x - X, me.z - Z); if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj().catch((e) => { console.warn('Szachista:', e.message); this.blad = true; this.zwolnij(); });
+    const [X, Z] = this.gdzie, d = Math.hypot(me.x - X, me.z - Z); if (d < WCZYTAJ && !this.praca) this.praca = this.wczytaj().catch((e) => { console.warn('Szachista:', e.message); this.proby = (this.proby ?? 0) + 1; if (this.proby < 4) setTimeout(() => { this.praca = null; }, 3000 * this.proby); /* zerwane pobieranie: druga próba */ else this.zwolnij(); });
     if (!this.gotowy) return; this.root.visible = d < WIDAC; if (!this.root.visible) { this.podpowiedz = null; return; } this.szczegoly(d);
     if (d < 45) { // pozycja na planszy, a co jakiś czas zerknięcie na gracza
       const A = this.on; this.zerka = (this.zerka ?? 3) - dt; if (this.zerka < -2.6) this.zerka = 3 + Math.random() * 6; const oczy = [me.x, me.y + 1.6, me.z], nad = this.wolna ? [this.plansza.root.position.x, 0.5, this.plansza.root.position.z] : wPunkcie(PLANSZA, WYS); A.wzrok = d < 7 && this.zerka < 0 ? oczy : this.wolna ? [LAWKA.x + Math.cos(LAWKA.a) * 9, 1.1, LAWKA.z + Math.sin(LAWKA.a) * 9] : nad;
@@ -114,8 +114,9 @@ export class Szachista extends Scena {
   *siada() { yield* this.mrok(1); this.scenaGry = true; this.usadz(); const [x, z] = punkt(MY.u, MY.w); Object.assign(this.g.mover, { x, y: WYS, z }); this.ja.staw(x, WYS, z, KAT_W + Math.PI); this.ja.robi('siad', 0); this.widokCiala(false); this.poPartii = false; this.odwrotnie = true; this.gra = { widok: this.gra?.widok ?? 0, on: 0, p: null }; }
   *wstaje() { yield* this.mrok(1); this.scenaGry = this.odwrotnie = false; this.ekran.tryb('kino'); const [x, z] = punkt(STOI.u, STOI.w); this.stoje(x, z); this.kadr = null; this.ujecie('T'); yield* this.mrok(0); }
   *oddajeMurek() {
-    yield* this.mrok(1, 0.6); this.wolna = true; this.scenaGry = this.odwrotnie = false; this.zwolnij(); this.zapisz({ stan: 'wygrana', ruchy: null, cofniete: 0, wygrane: this.zapis.wygrane + 1 }); this.usadz(); const [x, z] = punkt(STOI.u + 1.3, STOI.w + 1.2); this.stoje(x, z); this.ekran.tryb('kino'); this.on.wzrok = null; yield* this.czekaj(0.35);
-    const [a, b] = punkt(9.5, 4.2), [e, f] = punkt(3.4, 0); this.stalyKadr = { p: [a, 1.7, b], c: [e, 0.75, f], fov: 46 }; this.plan = (k, t) => ({ ...this.stalyKadr, p: this.stalyKadr.p.map((v, i) => v + (i === 1 ? -0.012 : 0) * t) }); yield* this.mrok(0, 0.6); this.g.skate.ui.toast('Iglica odblokowana. Najlepszy murek jest wasz.'); this.g.sound.menuDzwiek?.(); this.jonasz.mow(K.NASZ); yield* this.czekaj(2.6);
+    yield* this.mrok(1, 0.6); this.wolna = true; this.scenaGry = this.odwrotnie = false; this.zwolnij(); this.zapisz({ stan: 'wygrana', ruchy: null, cofniete: 0, wygrane: this.zapis.wygrane + 1 }); this.usadz(); const [x, z] = punkt(STOI.u + 0.2, STOI.w - 1.5); this.stoje(x, z); this.ekran.tryb('kino'); this.on.wzrok = null; yield* this.czekaj(0.35);
+    const [a, b] = punkt(6.5, 4.1), [e, f] = punkt(3.6, -0.3); this.stalyKadr = { p: [a, 1.65, b], c: [e, 0.8, f], fov: 50 }; // bliżej murka niż chodnik, więc nikt nie przechodzi przed kamerą
+    this.plan = (k, t) => ({ ...this.stalyKadr, p: this.stalyKadr.p.map((v, i) => v + (i === 1 ? -0.012 : 0) * t) }); yield* this.mrok(0, 0.6); this.g.skate.ui.toast('Iglica odblokowana. Najlepszy murek jest wasz.'); this.g.sound.menuDzwiek?.(); this.jonasz.mow(K.NASZ); yield* this.czekaj(2.6);
     if (!this.zapis.nagroda && this.g.paczka()) { this.zapisz({ nagroda: true }); this.g.skate.ui.toast('Nagroda: paczka kart. Czeka w telefonie, w aplikacji „Twoja Talia”.'); yield* this.czekaj(1.6); } delete this.plan;
   }
 

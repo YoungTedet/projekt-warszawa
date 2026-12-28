@@ -1,6 +1,20 @@
 # Misje
 
+## Wspólna podstawa
+
+`main.js` zna tylko listę misji (`Misje` w `src/misje/misje.js`). Nowa misja to klasa dziedzicząca po `Scena` (`src/misje/scena.js`), dodana w `main.js` przez `lista.dodaj(new …)` obok szachisty.
+
+- **Poza sceną** co klatkę działa `krok(dt, me, deska)`. Misja ustawia w nim `podpowiedz`: imię osoby do zagadania albo `{ co: 'wejdź', kto: 'Sklep' }`. `cel()` daje punkt na minimapę, a `wToku` pierwszeństwo przed misjami nietkniętymi. `menu()` to wpis w zakładce Miasto.
+- **Scenę** zaczyna `zacznij(generator, { z, stoi, deska })`. Każde `yield` to jedna klatka. Klocki: `rozmowa(lista)`, `wybor(napisy)`, `kwestia(q)`, `czekaj(s)`, `mrok(0..1)`, `ujecie(k)`. W trakcie sceny co klatkę działa `klatka(dt)` i `ruch(dt)`, a `krok` nie.
+- **Rozmowa** to lista kwestii i wyborów. Wybór: `{ wybor: [{ …kwestia Oskara, skrot, dalej: […], wynik }] }`. Gracz wskazuje, co powie Oskar, Oskar to mówi, potem idzie `dalej`. `rozmowa` zwraca `wynik` ostatniej odpowiedzi, która go miała.
+- **Kilku rozmówców**: `this.osoby = { T: postac, J: postac }`; litera z `kto` wskazuje, kto mówi i na kogo patrzy Oskar.
+- **Wejście** jest w `this.we`: dx, dy, a, b, x, y, nr (naciśnięcia) oraz lx, ly, rx, ry, mx, my, trzymaA, bieg (swobodny ruch). `chodzi = true` pozwala złapać kursor.
+- **Własne wnętrze**: `rysuj(post, sky)` zwraca true, gdy misja sama narysowała klatkę.
+- **Postać** (`postac.js`) rusza się tylko klipami z `clips.js`. Klipy nagrane (`n…`, `g…`, `r…`) są wyłącznie w teksturze na karcie, więc `robi()` zamienia je na `idle` i ostrzega w konsoli. Inny ruch napisz jako pozę w `NA_ZYWO`.
+
 ## 1. Szachista z iglicy
+
+Przy iglicy czeka Jonasz, kolega ze spotu. Macha i woła „Oskaaar!”, gdy gracz jest bliżej niż 38 m, i opowiada, że ktoś zajął murek. Potem trzeba pogadać z szachistą (można też podejść do niego od razu). W obu rozmowach gracz wybiera, co powie Oskar.
 
 Na najlepszym murku przy iglicy (obelisk od strony placu przed Pałacem) siedzi Tentacion X i gra sam ze sobą w szachy. Oskar prosi go, żeby się przesiadł, i kończy się zakładem o partię. Wygrana zwalnia murek, a szachista przenosi się na ławkę na skraju placu. Pozostałe murki iglicy działają cały czas.
 
@@ -8,7 +22,7 @@ Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachist
 
 - Gracz ma białe, trzy cofnięcia ruchu i może przerwać partię: wraca do niej z tą samą pozycją (`localStorage`, klucz `warszawa.misje`).
 - Po przegranej albo remisie jest rewanż. Po wygranej można grać na ławce dla zabawy.
-- Nagroda za pierwszą wygraną: paczka kart do aplikacji „Twoja Talia”.
+- Nagroda za pierwszą wygraną: paczka kart do aplikacji „Twoja Talia” i 100 zł.
 - Partię widać oczami Oskara (`planGry` w `szachista.js`): siedzi prosto i ma przed sobą przeciwnika i planszę, a gdy zaczyna wybierać ruch, nachyla się. Prawa gałka albo mysz przy krawędzi ekranu obraca głowę, Y albo C pochyla go nad planszą.
 - Siła przeciwnika to `ELO` w `szachy.js`, w skali chess.com. Tadeusz wybrał 700.
 - Głosów jeszcze nie ma, rozmowa idzie na napisach. Numery kwestii w `kwestie.js` będą nazwami nagrań.
@@ -17,13 +31,15 @@ Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachist
 
 | Plik | Co robi |
 |---|---|
-| `src/misje/szachista.js` | Prowadzi misję. Scenariusz to generator, jedno `yield` to jedna klatka. Kamera, wejście, partia, zapis. |
+| `src/misje/szachista.js` | Prowadzi misję: scenariusz, partia, widok z oczu Oskara. |
+| `src/misje/scena.js`, `misje.js` | Wspólna podstawa: rozmowy z wyborem, kamera, wejście, zapis, lista misji. |
+| `src/misje/kolega.js` | Jonasz: stoi przy iglicy, woła, patrzy, cieszy się po wygranej. |
 | `src/misje/szachy.js`, `bot-watek.js` | Zasady i przeciwnik, bez three.js. Bot liczy w osobnym wątku. |
 | `src/misje/otwarcia.js` | Spis otwarć, generowany przez `scripts/szachy-otwarcia.mjs`. |
 | `src/misje/miejsce.js` | Gdzie kto siedzi, które krawędzie są zajęte, ławka. Wspólne dla danych miasta, kolizji i obrazu. |
-| `src/misje/postac.js` | Siad po turecku liczony na żywo, ręka sięga do wybranej figury. |
+| `src/misje/postac.js` | Postać w scenie: siad po turecku i machanie liczone na żywo, ręka sięga do wybranej figury. |
 | `src/misje/plansza.js` | Szachownica, figury, znaki na polach, wskazywanie myszą. |
-| `src/misje/kwestie.js` | Wszystkie teksty. |
+| `src/misje/kwestie.js` | Wszystkie teksty. Numery: 01–79 szachista, 80–105 Jonasz, 110–117 odpowiedzi do wyboru. |
 | `src/ui/misja.js`, `misja.css` | Napisy, wybór odpowiedzi, podpowiedzi klawiszy. |
 | `scripts/szachy-test.mjs` | `npm run test:szachy` |
 
@@ -50,4 +66,4 @@ Przelicznik: chess.com 815 to około 1290 na Lichess, 995 to około 1425 ([chess
 - Przeciwnik: ocena ruchów z [js-chess-engine](https://github.com/josefjadrny/js-chess-engine) 2.4.6, Josef Jadrný, MIT. Stockfish odpadł: licencja GPL i dużo za silny. Treść obu licencji: `docs/licencje/szachy.txt`.
 - Otwarcia: 20 tysięcy partii z Lichess ([Chess Game Dataset](https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-10-01), dane Lichess CC0), plik `chess.csv`.
 - Szachownica i figury: [Chess Set](https://polyhaven.com/a/chess_set), Poly Haven, CC0. Przeróbka (mniej trójkątów, tekstury webp): `scripts/modele/szachy.mjs` i `szachy.py`.
-- Postać: osoba M076 z postaci miasta (`docs/ludzie.md`), w `STALI` jako `szachista`, więc nie pojawia się w tłumie. Twarz jest wymyślona.
+- Postać: osoba M076 z postaci miasta (`docs/ludzie.md`), w `STALI` jako `szachista`, i A13 (Jonasz) jako `kolega`, więc nie pojawiają się w tłumie. Twarze są wymyślone.

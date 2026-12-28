@@ -2,8 +2,8 @@
 // Przejścia między pozami, spojrzenie i usta są tutaj, więc scena mówi tylko, co kto robi i na co patrzy.
 import * as THREE from 'three';
 import { J, ROW, solve, euler, app, sub, norm } from '../people/rig.js';
-import { palm, gesture } from '../people/clips.js';
-import { CLIPS, kosciKlipu } from '../people/human.js';
+import { palm, gesture, DEFS } from '../people/clips.js';
+import { CLIPS, kosciKlipu, maKosci } from '../people/human.js';
 
 const N = ROW * 4, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (k) => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const BIODRA = 0.113, TULOW = J.shoulderY - J.hipY, ZASIEG = 0.5, NADGARSTEK = [-0.115, 0.075, 0]; // m: wysokość bioder w siadzie, barki nad biodrami, jak daleko sięga prosta ręka, nadgarstek względem palców trzymających figurę
@@ -21,12 +21,16 @@ export function siad(t, { cel = null, siega = 0, mowi = 0, pochyl = 0.2 } = {}) 
     armL: { to: [udo - 0.02, 0.29, -0.22], pole: [-0.6, -0.4, -0.8], handM: palm(-1, [0.9, -0.35, 0.2], [0, -1, 0]) }, armR };
 }
 
+// Stoi i macha prawą ręką nad głową, wołając z daleka.
+const wola = (t) => { const P = DEFS.idle.pose((t / 9) % 1), m = Math.sin(t * 9.5); return { ...P, spine: [0.04 * m, 0.03, 0.03], chest: [0.05 * m, 0.02, 0.02], armR: { to: [0.13, 1.84 - 0.03 * m * m, 0.27 + 0.15 * m], pole: [-0.25, -0.35, 1], handM: palm(1, [0.15, 1, 0.45 * m], [1, -0.1, 0]) } }; };
+const NA_ZYWO = { siad: (p) => siad(p.t, { cel: p.cel && p.lokal(p.cel), siega: p.siega, mowi: p.gest }), wola: (p) => wola(p.t) }; // pozy liczone co klatkę; reszta to klipy miasta
+
 export class Postac {
   // f: Osoba z miasto.js (mesh, data, write, update, a, grip)
   constructor(f, { oczami = null } = {}) { this.f = f; this.oczami = oczami; /* druga siatka bez głowy, do widoku z oczu */ this.t = Math.random() * 40; this.x = this.y = this.z = this.ang = 0; this.was = new Float32Array(N); this.k = 1; this.co = 'idle'; this.cel = null; this.siega = 0; this.mowi = 0; this.gest = 0; this.wzrok = null; this.glowa = [0, 0]; this.nastroj = null; this.f.a.d = 1; }
   staw(x, y, z, ang) { Object.assign(this, { x, y, z, ang }); this.glowa[0] = this.glowa[1] = 0; return this; }
-  // 'siad' albo nazwa klipu miasta ('idle', 'talk', 'listen', 'shrug', 'laugh', 'crossed', 'sit', …); czas przejścia w sekundach.
-  robi(co, czas = 0.45) { if (co === this.co) return; this.was.set(this.f.data); this.k = czas > 0 ? 0 : 1; this.czas = czas; this.co = co; this.t0 = this.t; }
+  // 'siad', 'wola' albo nazwa klipu miasta, ale tylko z clips.js: klipy nagrane (n…, g…, r…) leżą wyłącznie na karcie graficznej, więc tu zastępuje je 'idle' ('idle', 'talk', 'listen', 'shrug', 'laugh', 'crossed', 'sit', …); czas przejścia w sekundach.
+  robi(co, czas = 0.45) { if (!NA_ZYWO[co] && !maKosci(co)) { console.warn(`Postać: klip ${co} nie ma kości w pamięci`); co = 'idle'; } if (co === this.co) return; this.was.set(this.f.data); this.k = czas > 0 ? 0 : 1; this.czas = czas; this.co = co; this.t0 = this.t; }
   // Punkt świata → układ postaci i odwrotnie.
   lokal(p) { const c = Math.cos(this.ang), s = Math.sin(this.ang), k = this.f.a.tall || 1, dx = p[0] - this.x, dz = p[2] - this.z; return [(dx * c + dz * s) / k, (p[1] - this.y) / k, (-dx * s + dz * c) / k]; }
   swiat(q) { const c = Math.cos(this.ang), s = Math.sin(this.ang), k = this.f.a.tall || 1; return [this.x + (q[0] * c - q[2] * s) * k, this.y + q[1] * k, this.z + (q[0] * s + q[2] * c) * k]; }
@@ -34,7 +38,7 @@ export class Postac {
   oczy() { const q = this.szyja(); return this.swiat([q[0] + 0.07, q[1] + OCZY, q[2]]); }
   krok(dt) {
     const f = this.f, D = f.data; this.t += dt; if (this.wraca) { this.siega = Math.max(0, this.siega - dt * 2.4); if (!this.siega) { this.wraca = false; this.cel = null; } } this.gest += clamp((this.mowi ? 1 : 0) - this.gest, -dt * 2.2, dt * 2.2);
-    if (this.co === 'siad') solve(siad(this.t, { cel: this.cel && this.lokal(this.cel), siega: this.siega, mowi: this.gest }), D); else { const c = CLIPS[this.co], u = (this.t - (c.once ? this.t0 : 0)) / c.dur; kosciKlipu(this.co, c.once ? Math.min(0.98, u) : u, D); }
+    if (NA_ZYWO[this.co]) solve(NA_ZYWO[this.co](this), D); else { const c = CLIPS[this.co], u = (this.t - (c.once ? this.t0 : 0)) / c.dur; kosciKlipu(this.co, c.once ? Math.min(0.98, u) : u, D); }
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.czas); const e = ease(this.k), W = this.was; for (let i = 0; i < N; i++) D[i] = W[i] + (D[i] - W[i]) * e; }
     // Głowa: niezależnie od tułowia patrzy na wskazany punkt, z ograniczeniem szyi.
     const q = this.szyja(), o = 3 * 12, tulow = Math.atan2(-D[2 * 12 + 8], D[2 * 12]); let want = null; if (this.wzrok) { const w = sub(this.lokal(this.wzrok), [q[0], q[1] + OCZY, q[2]]); want = [clamp(wrap(-Math.atan2(w[2], w[0]) - tulow), -1.2, 1.2) + tulow, clamp(-Math.atan2(w[1], Math.hypot(w[0], w[2])), -0.5, 0.95)]; }
