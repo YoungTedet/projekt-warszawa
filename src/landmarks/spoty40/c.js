@@ -38,7 +38,7 @@ const murek = (o) => ({ bryly: [[-o.u, o.u, -o.v, o.v, o.h]], linie: brzegi(o.u,
 const W = WIATA, G = GONDOLA, B = BILLBOARD, K = KIOSK;
 
 export const PARTIA = [
-  { id: 'schody-ruchome', nr: 60, name: 'Stare schody ruchome', opis: 'Bank z równej wstęgi stopni, gumowa poręcz jako rurka i murek z luźnych stopni', x: 341.9, z: 21.1, angle: 84, parts: [
+  { id: 'schody-ruchome', nr: 60, name: 'Stare schody ruchome', opis: 'Bank z równej wstęgi stopni, gumowa poręcz jako rurka i murek z luźnych stopni', x: 342.1, z: 22.7, angle: 84, parts: [
     wlasny('schody', 0, 0, 0, { bryly: [[0, 0.28, -0.58, 0.58, 0.5]], pola: [{ u0: R.u0, u1: 0, v0: -0.58, v1: 0.58, h: R.h + 0.01, f: (u) => (R.h * (u - R.u0)) / -R.u0 }] }),
     wlasny('porecz', 1.2, 1.7, 0, { bryly: [[-R.por.u, R.por.u, -0.05, 0.05, 0.5], [2.6, 3.3, -0.24, 0.44, 0.15]], linie: [[[-R.por.u + 0.12, 0, R.por.h], [R.por.u - 0.12, 0, R.por.h]]] }),
     wlasny('stopnie', 1.3, -1.55, 0, { bryly: [[-SL, SL, -R.sto.g, R.sto.g, R.sto.h]], linie: brzegi(SL, R.sto.g, R.sto.h) }),
