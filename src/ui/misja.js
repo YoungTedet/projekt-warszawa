@@ -1,5 +1,5 @@
 import './misja.css';
-// Ekran sceny: podpisy rozmowy, wybór odpowiedzi i wskaźniki partii szachów. Nie zna three.js ani zasad gry; prowadzi go src/misje/szachista.js.
+// Ekran misji: podpisy rozmowy, wybór odpowiedzi i wskaźniki partii szachów. Nie zna three.js ani zasad gry; prowadzi go src/misje/scena.js.
 const GLIF = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' };
 export class EkranMisji {
   constructor(root) {
@@ -12,9 +12,9 @@ export class EkranMisji {
   ciemno(k) { this.mrok.style.opacity = k.toFixed(3); }
   mowa(kto, imie = '', tekst = '') { this.mowaEl.hidden = !kto; if (!kto) return; this.mowaEl.className = `mowa ${kto}`; this.mowaEl.firstChild.textContent = imie; this.mowaEl.lastChild.textContent = tekst; }
   dalej(t) { this.dalejEl.hidden = !t; if (t && this.dalejEl.textContent !== t) this.dalejEl.textContent = t; }
-  // lista napisów albo null; wybrany numer odczytuje scena z `nr`, kliknięty z `klik`.
-  wybor(lista) {
-    this.wyborEl.hidden = !lista; this.opcje = lista ?? []; this.klik = -1; this.wyborEl.replaceChildren(...this.opcje.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', (e) => { e.stopPropagation(); this.klik = i; }); b.addEventListener('pointerenter', () => this.wskaz(i)); return b; })); this.wskaz(0);
+  // lista napisów albo null; wybrany numer odczytuje scena z `nr`, kliknięty z `klik`. `po` ({ kto, imie, tekst }): kwestia, na którą się odpowiada; stoi wtedy nad listą, a odpowiedzi są jedna pod drugą.
+  wybor(lista, po = null) {
+    this.wyborEl.hidden = !lista; this.opcje = lista ?? []; this.klik = -1; this.wyborEl.replaceChildren(...this.opcje.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', (e) => { e.stopPropagation(); this.klik = i; }); b.addEventListener('pointerenter', () => this.wskaz(i)); return b; })); this.wskaz(0); this.wyborEl.classList.toggle('odpowiedzi', !!po); if (po) this.mowa(po.kto, po.imie, po.tekst); else if (!lista) this.mowa(null); this.mowaEl.style.bottom = lista && po ? `${this.root.clientHeight - this.wyborEl.offsetTop + 18}px` : '';
   }
   wskaz(i) { const n = this.opcje.length; if (!n) return; this.nr = (i + n) % n; [...this.wyborEl.children].forEach((b, k) => b.classList.toggle('tu', k === this.nr)); }
   stan(t, rodzaj = '') { this.stanEl.hidden = !t; if (!t) return; this.stanEl.className = `stan ${rodzaj}`; if (this.stanEl.lastChild.textContent !== t) this.stanEl.lastChild.textContent = t; }
