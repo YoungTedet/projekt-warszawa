@@ -186,7 +186,8 @@ for (let i = 0; i < 300; i++) {
     const ox = s.x, oz = s.z;
     s.update({ fwd: 1, back: 0, side, crouch: cr, kick: rand() < 0.05, heel: rand() < 0.02, shove: rand() < 0.02, varial: rand() < 0.01, tre: rand() < 0.01, manual: rand() < 0.02, grab: rand() < 0.3, grind: rand() < 0.1 }, DT);
     km += Math.hypot(s.x - ox, s.z - oz) / 1000;
-    if (!Number.isFinite(s.x + s.y + s.v) || world.hits(s.x, s.z, s.y, 0.12, 1.7, 0, 0.5)) { bad.push(`(${s.x.toFixed(1)}, ${s.z.toFixed(1)}) ${s.state}`); break; }
+    const rag = s.state === 'bail' && s.fall.rag; // bezwładne ciało może przelecieć nad płotem: liczą się biodra, jak w grind-test
+    if (!Number.isFinite(s.x + s.y + s.v) || (rag ? world.hits(s.x, s.z, rag.S.hip[1] - 0.06, 0.05, 0.2, 0, 0.03) : world.hits(s.x, s.z, s.y, 0.12, 1.7, 0, 0.5))) { bad.push(`(${s.x.toFixed(1)}, ${s.z.toFixed(1)}) ${s.state}`); break; }
   }
 }
 if (bad.length) failed++;

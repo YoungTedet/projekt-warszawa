@@ -22,7 +22,7 @@ function wzdluz(P) {
 const od = (p, o, y) => [p.x + p.nx * o, y, p.z + p.nz * o];
 
 // Płaskie paski ze wspólnym zestawem atrybutów: uv w metrach (albo 0…1) i barwa.
-class Paski {
+export class Paski {
   constructor() { this.p = []; this.t = []; this.c = []; this.k = []; this.i = []; }
   quad(A, B, C, E, uv, c, k = 0) { const n = this.p.length / 3; [A, B, C, E].forEach((q, j) => { this.p.push(...q); this.t.push(...uv[j]); this.c.push(...c); this.k.push(k); }); this.i.push(n, n + 1, n + 2, n, n + 2, n + 3); }
   mesh(m, name) { const g = new THREE.BufferGeometry(), f = (a, n) => new THREE.Float32BufferAttribute(a, n); g.setAttribute('position', f(this.p, 3)); g.setAttribute('uv', f(this.t, 2)); g.setAttribute('color', f(this.c, 3)); g.setAttribute('aK', f(this.k, 1)); g.setIndex(this.i); g.computeBoundingSphere(); const o = new THREE.Mesh(g, m); o.name = name; return o; }
@@ -38,7 +38,7 @@ const lampki = (U) => new THREE.ShaderMaterial({ transparent: true, depthWrite: 
       vec3 dzien = mix(vec3(0.2, 0.19, 0.16), vec3(0.75, 0.72, 0.62), zar), noc = mix(b, vec3(1., 0.93, 0.74), zar * 0.8) * (0.72 + 0.28 * los); // bez krzywej tonalnej, bo wybiela nasycone światła
       float a = mix(max(zar * 0.8, drut), clamp(zar + pos * 0.7, 0., 1.), uNight) * on; if (a < 0.01) discard; gl_FragColor = vec4(mix(dzien, noc, uNight), a); }` });
 // Poświata dodawana nocą do tego, co leży pod nią: 0 plama, 1 okna rotundy, 2 światło od dołu ściany, 3 pas przy balustradzie, 4 jasna witryna.
-const poswiata = (U) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.uNight },
+export const poswiata = (U) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.uNight },
   vertexShader: 'attribute vec3 color; attribute float aK; varying vec2 q; varying vec3 b; varying float k; void main(){ q = uv; b = color; k = aK; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
   fragmentShader: `varying vec2 q; varying vec3 b; varying float k; uniform float uNight; ${NOISE}
     void main(){ float m = 0., w = max(length(dFdx(q)), length(dFdy(q)));

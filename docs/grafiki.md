@@ -822,3 +822,4 @@ Wszystkie są wymyślone, a treść na tablicach to żart, nie fakt.
 | Instytut Mostów Próbnych | miniatura estakady, al. Jana Pawła II | pracownia modeli |
 | Kurier Krawężnika, Głos Kałuży, Pierogi i My, Echo Windy | kiosk w częściach, Nowogrodzka | tytuły prasy |
 | OutPost | automat na paczki, Pereca | istniejąca parodia sieci automatów |
+| Kino Letnie ODLOT, Bar Odlot, tytuły „Pasażer bez walizki”, „Turbulencje uczuć”, „Bagaż podręczny: powrót”, „Zakochani na Okęciu”, „Ostatni nocny do Falenicy”, „Lądowanie awaryjne serca” | kino letnie pod Pałacem | parodia kina letniego sponsorowanego przez linie lotnicze; film i znak rysowane w kodzie |

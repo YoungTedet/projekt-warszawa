@@ -58,7 +58,7 @@ const STOLIK = (c) => () => zlacz([...[-0.22, -0.075, 0.075, 0.22].map((z) => de
 const zdjecie = (d, [u, y, v], s, h, k, r = X, kat = 0, blask = 0) => d.add([u, y, v], [r[0] * Math.cos(kat), Math.sin(kat), r[2] * Math.cos(kat)], [-r[0] * Math.sin(kat), Math.cos(kat), -r[2] * Math.sin(kat)], s, h, pole(k), blask);
 
 // Liść egzotycznej rośliny: wygięty pas widoczny z obu stron.
-function lisc(G, x, y, z, a, dl, szer, uniesienie, c) {
+export function lisc(G, x, y, z, a, dl, szer, uniesienie, c) {
   const n = 5, p = [], N = [], C = [], pt = (t, s) => { const r = dl * t, h = uniesienie * Math.sin(t * 2.2) * dl - 0.42 * dl * t * t * t, b = szer * Math.sin(Math.min(1, 0.12 + t) * PI * 0.94) * s; return [x + Math.cos(a) * r - Math.sin(a) * b, y + h - Math.abs(s) * 0.05 * dl, z + Math.sin(a) * r + Math.cos(a) * b]; };
   const tri = (A, B, D) => { const e = B.map((q, i) => q - A[i]), f = D.map((q, i) => q - A[i]), m = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], L = Math.hypot(...m) || 1; for (const [l, s] of [[[A, B, D], 1], [[A, D, B], -1]]) for (const q of l) { p.push(...q); N.push(...(m[1] * s > 0 ? m.map((k) => (k * s) / L) : m.map((k) => (k * s) / L))); C.push(...c); } };
   for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const a0 = pt(i / n, 0), a1 = pt((i + 1) / n, 0), b0 = pt(i / n, s), b1 = pt((i + 1) / n, s); tri(a0, b0, a1); tri(b0, b1, a1); }

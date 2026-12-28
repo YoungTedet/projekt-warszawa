@@ -14,6 +14,7 @@ import { zajete } from '../data/scenki.js';
 import { Scenki } from './scenki-widok.js';
 import { Typy } from './typy-widok.js';
 import { Skaterzy } from './skaterzy.js';
+import { Widownia } from './kino-widok.js';
 import { zajmuje } from './skaterzy-spis.js';
 import { worldUniforms } from '../world/shared.js';
 import { markGround } from '../world/grass.js';
@@ -29,7 +30,7 @@ export class Idlers {
     const pad = (x, z, ang, a, b) => { const c = Math.cos(ang), s = Math.sin(ang); return [[[-a, -b], [a, -b], [a, b], [-a, b]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c])]; };
     markGround({ grass: [], lines: [], beds: [], cover: [...plan.props.filter((p) => p.kind === 'blanket').map((p) => pad(p.x, p.z, p.ang, 1.3, 1.15)), ...plan.spots.filter((p) => /^(lotus|hug|lean|lie)/.test(p.clip)).map((p) => pad(p.x, p.z, p.ang, 0.55, 0.45))] });
     this.people = Array.from({ length: POOL }, () => this.pool.add({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, spot: null, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, dodge: null, open: 0, smile: 0, brow: 0 }));
-    this.pool.hooks.push((dt, t, C) => this.animate(dt, t, C)); this.birds = new Birds(scene, plan.flocks, this.pool, city); this.patelnia = plan.lowSolids.length ? new Patelnia(scene, this, plan.lowSolids) : null; this.grajkowie = this.patelnia ? new Grajkowie(scene, this, collision) : null; /* dodatkowy akordeonista w losowym miejscu */ this.scenki = this.patelnia ? new Scenki(scene, this) : null; this.typy = plan.typy?.length ? new Typy(scene, this, plan.typy) : null; this.skaterzy = new Skaterzy(scene, this, city); // scena na patelni prowadzi osoby z `rola`
+    this.pool.hooks.push((dt, t, C) => this.animate(dt, t, C)); this.birds = new Birds(scene, plan.flocks, this.pool, city); this.patelnia = plan.lowSolids.length ? new Patelnia(scene, this, plan.lowSolids) : null; this.grajkowie = this.patelnia ? new Grajkowie(scene, this, collision) : null; /* dodatkowy akordeonista w losowym miejscu */ this.scenki = this.patelnia ? new Scenki(scene, this) : null; this.typy = plan.typy?.length ? new Typy(scene, this, plan.typy) : null; this.skaterzy = new Skaterzy(scene, this, city); if (city.kino) this.kino = new Widownia(scene); // scena na patelni prowadzi osoby z `rola`
   }
   refresh(x, z) {
     const want = new Set(this.spots.map((s) => [Math.hypot(s.x - x, s.z - z) * (s.dog ? 0.5 : 1), s]).filter((q) => q[0] < RANGE).sort((a, b) => a[0] - b[0]).slice(0, POOL).map((q) => q[1])), free = []; for (const s of this.owners) s.shown = want.has(s); // pies pokazuje się tylko razem z panem

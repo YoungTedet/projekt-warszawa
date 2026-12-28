@@ -68,6 +68,25 @@ function sit(t, { seat = 0.45, lean = 0.06, spread = 0.12, feet = 0.42, phase = 
     footL: { p: [feet, 0.085, -spread], yaw: 0.12, pole: [0.4, 1, -0.12] }, footR: { p: [feet - 0.05, 0.085, spread], yaw: -0.15, pole: [0.4, 1, 0.12] },
     armL: { to: [0.3, seat + 0.2, -0.12], pole: [-0.8, -0.5, -0.45], handM: palm(L, [0.95, -0.25, 0.1], [0.1, -1, 0]) }, armR: { to: [0.28, seat + 0.2, 0.12], pole: [-0.8, -0.5, 0.45], handM: palm(R, [0.95, -0.25, -0.1], [0.1, -1, 0]) } };
 }
+// Widz na leżaku w kinie letnim: 19 póz parami, między którymi people/kino-widok.js miesza powoli, więc zamiast klatek ruchu starcza jeden wiersz na pozę.
+// 0–1 dłonie na brzuchu, 2–3 na udach, 4–5 ręka pod głową, 6–7 ręce skrzyżowane, 8–9 kubek (10 łyk), 11–12 noga na nogę, 13–14 mówi do sąsiada z lewej, 15–16 słucha sąsiada z prawej, 17 śmiech, 18 pokazuje na ekran.
+export const LEZAK_POZY = 19;
+function lezak(i) {
+  const m = i % 2, brzuch = (s, x = 0.13, y = 0.665, z = 0.05) => ({ to: [x, y, s * z], pole: [-0.5, -0.35, s], handM: palm(s, [0.45, 0.05, -s * 0.9], [-0.85, -0.5, 0]) }), udo = (s, x = 0.36, y = 0.66) => ({ to: [x, y, s * 0.13], pole: [-0.7, -0.4, s * 0.8], handM: palm(s, [0.95, 0.1, -s * 0.15], [0.1, -1, 0]) }), stopa = (x, z, yaw = 0, y = 0.085, pitch = 0) => ({ p: [x, y, z], yaw, pitch, pole: [0.25, 1, z * 0.7] });
+  const P = { hip: [0.1, 0.415, 0], pelvis: [0, -0.6, 0], spine: [0, 0.03, 0], chest: [0, 0.05, 0], headAbs: [m ? -0.09 : 0.05, m ? -0.13 : -0.17, m ? 0.05 : -0.02], footL: stopa(0.8, -0.13, 0.12), footR: stopa(0.74, 0.13, -0.14), armL: brzuch(L), armR: brzuch(R, 0.15, 0.7, 0.03) };
+  const kubek = (x, y, z) => ({ to: [x, y, z], pole: [-0.4, -1, 0.5], handM: palm(R, [0.75, 0.1, -0.6], [-0.55, 0, -0.8]) });
+  if (i === 2 || i === 3) return { ...P, footL: stopa(0.86, 0.02, 0.25), footR: stopa(0.9, -0.03, -0.3, 0.15, -0.25), armL: udo(L, 0.34 + 0.05 * m), armR: udo(R, 0.38 - 0.04 * m) };
+  if (i === 4 || i === 5) return { ...P, chest: [0.05 * m, 0.02, 0.05], armR: { to: [-0.3, 1.0, 0.14 + 0.02 * m], pole: [-0.2, 0.5, 1], handM: palm(R, [0.1, 0.35, -1], [1, 0.3, 0]) }, armL: udo(L, 0.3) };
+  if (i === 6 || i === 7) return { ...P, spine: [0, 0.06, 0], armL: { to: [0.1, 0.79 + 0.01 * m, 0.1], pole: [0, -0.7, -1], handM: palm(L, [-0.1, 0.25, 1], [-1, 0, 0]) }, armR: { to: [0.13, 0.755 + 0.01 * m, -0.11], pole: [0, -0.7, 1], handM: palm(R, [-0.1, 0.2, -1], [-1, 0, 0]) } };
+  if (i === 8 || i === 9) return { ...P, armR: kubek(0.2, 0.72 + 0.015 * m, 0.13), armL: udo(L, 0.32) };
+  if (i === 10) return { ...P, spine: [0, 0.12, 0], headAbs: [0.02, -0.02, 0], armR: kubek(0.03, 1.02, 0.07), armL: udo(L, 0.32) };
+  if (i === 11 || i === 12) return { ...P, footL: stopa(0.72, -0.08, 0.05), footR: { p: [0.72, 0.5 + 0.03 * m, -0.1], yaw: 0.1, pitch: 0.35, pole: [0.1, 1, 0.35] }, armL: brzuch(L, 0.2, 0.68, 0.04), armR: udo(R, 0.33, 0.7) };
+  if (i === 13 || i === 14) return { ...P, spine: [0.16, 0.12, 0], chest: [0.22, 0.1, 0], headAbs: [0.95 - 0.12 * m, 0.02 + 0.05 * m, 0.04], armR: { to: [0.27 + 0.04 * m, 0.8 + 0.07 * m, -0.02 - 0.08 * m], pole: [-0.4, -0.8, 0.7], handM: palm(R, [0.6, 0.5, -0.6], [-0.2, 0.7, -0.6]) } };
+  if (i === 15 || i === 16) return { ...P, spine: [-0.14, 0.08, 0], chest: [-0.2, 0.06, 0], headAbs: [-0.92 + 0.1 * m, 0.03 + 0.08 * m, -0.04] };
+  if (i === 17) return { ...P, spine: [0, 0.14, 0], chest: [0, 0.12, 0], headAbs: [0.06, -0.38, 0.06], armL: brzuch(L, 0.17, 0.7, 0.09), armR: udo(R, 0.33) };
+  if (i === 18) return { ...P, spine: [0, 0.1, 0], headAbs: [0.02, -0.2, 0], armR: { to: [0.36, 1.06, 0.1], pole: [-0.2, -1, 0.5], handM: palm(R, [1, 0.5, 0], [0, -0.6, -1]) }, armL: udo(L, 0.32) };
+  return P;
+}
 // Rower: siodło 0,98 m, oś korby (0; 0,29), ramię 0,17, kierownica (0,42; 0,99). Lewy pedał przy fazie 0 jest z przodu.
 function bike(t) {
   const a = TAU * t, foot = (s) => { const k = s < 0 ? 1 : -1, px = 0.17 * C(a) * k, py = 0.29 - 0.17 * S(a) * k, pitch = 0.16 + 0.16 * S(a - 0.5) * k, b = rot(BALL, pitch); return { p: [px - b[0], py + 0.015 - b[1], s * 0.105], pitch, yaw: 0, pole: [1, 0.25, s * 0.06] }; }, w = 0.012 * S(a);
@@ -264,6 +283,7 @@ export const DEFS = {
     armL: { to: [0.78, 0.13, -0.1], pole: [0.3, -1, -0.4], handM: palm(L, [0.7, 0.3, 0.6], [-0.5, 0.8, 0]) }, armR: { to: [0.78, 0.15, 0.08], pole: [0.3, -1, 0.4], handM: palm(R, [0.7, 0.5, -0.45], [-0.7, 0.7, 0]) } })),
   lieSide: loop(10, 40, (t) => ({ hip: [0, 0.16, 0], pelvis: [0, 0, 1.38], spine: [0, 0.05, -0.25], chest: [0, 0.05, -0.4], head: [0, 0.12, -0.35], footL: { p: [0.1, 0.17, -0.8], yaw: 0, pitch: 0.7, pole: [1, 0.2, 0] }, footR: { p: [-0.05, 0.07, -0.8], yaw: 0, pitch: 0.7, pole: [1, 0, 0] }, // podparty na łokciu
     armR: { to: [0.2, 0.42, 0.62], pole: [0.1, -1, 0.3], hand: [0.4, 0.3] }, armL: { to: [0.32, 0.1, 0.22], pole: [0.5, 0.6, -0.6], handM: palm(L, [0.8, -0.1, 0.4], [0, -1, 0]) } })),
+  lezak: { ...loop(1, LEZAK_POZY - 1, (t) => lezak(Math.round(t * (LEZAK_POZY - 1)))), once: true },
   ...PATELNIA_RUCHY({ loop, stand, sit, palm, gesture }),
 };
 
