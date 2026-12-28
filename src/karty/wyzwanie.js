@@ -39,6 +39,7 @@ export class Wyzwanie {
   async graj() {
     if (!this.otwarte) return; const id = this.lista[this.rywal], Q = RYWALE[id], P = this.partia(); if (!P || P.on) return; this.zamknij(); this.idzie = true;
     try { await this.mig(() => { this.siedzi = this.widok().siada(id); this.root.classList.add('partia'); }); } finally { this.idzie = false; }
+    if (typeof this.przez === 'object') Object.assign(P, { przez: 'pad', rodzaj: this.przez.kind }); else P.przez = 'klawiatura';
     let runda = -1; P.naRuch = (r) => this.widok()?.ruch(r); P.naWynik = (w) => this.widok()?.wynik(w.wynik === 'wygrana');
     P.naPore = (r) => { if (r !== null && (r === 0 || r > runda)) { runda = r; this.widok()?.sprzatnij(); } clearTimeout(this.poraT); if (r !== null) this.poraT = setTimeout(() => this.niebo(r), 350); }; // przeglądanie rund strzałkami nie ma migać niebem
     if (!P.otworz({ rywal: { imie: Q.imie, opis: Q.opis, talia: Q.talia, poziom: Q.poziom }, koniec: (w) => this.koniec(w) })) this.koniec({ wynik: null });
