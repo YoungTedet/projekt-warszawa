@@ -98,3 +98,14 @@ Od słów Oskara coś zależy (`skutek` w `kwestie.js`): kto od razu powie, że 
 Pliki w `src/misje/auto/`: `auto.js` (przebieg), `zagadka.js` (losowanie, kroki, czasy), `kwestie.js` (teksty), `miejsce.js` (położenie), `widok.js` (auto i Rysiek na ulicy), `maska.js` (maska otwarta z gotowego modelu auta), `silnik.js` i `modele.js` (komora silnika), `sklep.js` (wnętrze jako osobna scena). Wskaźniki: `src/ui/misja-auto.js`. Test: `npm run test:auto`.
 
 Sprawdzone gotowe rozwiązania: wolnego modelu silnika rozłożonego na części ani gotowej gry w naprawianie na wolnej licencji nie znalazłem, dlatego silnik jest z naszych klocków. Gotowe są auto (model z gry), wyposażenie sklepu i tekstury (Poly Haven, CC0; `docs/modele.md`). Głosów jeszcze nie ma, są napisy.
+
+## Kebab o trzeciej w nocy (misja poboczna)
+
+Szef budy Kebab Lessi (postać M166, stoi przy oknie od strony Alej) idzie „na pięć minut” po bułki, a Oskar przez noc od 22:00 do 4:00 stoi za ladą. Start: `?misja=kebab`, Menu → Miasto albo pytajnik na mapie. Test: `npm run test:kebab`.
+
+- **Mechanika:** klient mówi zamówienie raz, słowa znikają, a kebaba składa się z pamięci: pieczywo, mięso (przytrzymaj A i puść na zielonym), warzywa, sos, na końcu deska, czyli podanie. X to „Co?” (powtarza inaczej), Y to „Czyli…” (klient poprawia jedną rzecz), B zdejmuje ostatnią rzecz, LB, RB i RT to odpowiedzi na zaczepki. Pytania zjadają cierpliwość.
+- **Noc:** 13 klientów z puli 20. Kto po kim, liczy `noc()` w `zasady.js`. O pierwszej ktoś chce „to samo co tamten”, a ostatni klient, Zenek, „to co wcześniej”, czyli swoje zamówienie z 22:00.
+- **Co zmieniają słowa Oskara:** „będę miły” daje dłuższą cierpliwość, „szybko” wyższe napiwki i mniej czasu, „odpowiem” jedną skuchę więcej; odpowiedzi klientom zmieniają ich cierpliwość i napiwek.
+- **Nagroda:** 100 zł raz, napiwki zawsze i karta `kebab` (kto ją ma, dostaje paczkę). Trzy zepsute kebaby kończą zmianę; można wrócić do godziny, w której się skończyło. Po zaliczeniu zmianę można powtarzać dla napiwków.
+- **Kod:** `src/misje/kebab/`: `miejsce.js` (osie budy, kolejka, drogi), `zasady.js`, `kwestie.js` (teksty; `sl` mówi, co z danej kwestii da się zrozumieć), `lada.js` (blat, składniki, ręce), `klient.js`, `kebab.js` (przebieg); wskaźniki `src/ui/misja-kebab.js`. Nowy klient = wpis w `KLIENCI`; osoby z numerem spoza M sprawdź, bo nie każda ma obrazy do wczytania w pojedynkę (np. D08 nie ma).
+- **Gotowe rozwiązania:** gry o kebabach na GitHubie nie mają licencji albo są na GPL, więc nie wzięto z nich niczego. Modele jedzenia: `docs/modele.md`. Teksty czekają na zatwierdzenie, nagrań jeszcze nie ma.

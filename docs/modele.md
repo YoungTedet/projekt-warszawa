@@ -179,3 +179,7 @@ Części rynny: `modular_metal_gutter_outlet` 0.15 × 0.40 × 0.26 (851 tr.); `m
 ## Sklep z częściami AUTO-GRAT (Poly Haven, CC0)
 
 `public/modele/warsztat.glb` (skrypt `scripts/modele/warsztat.py` i `.mjs`): modele z Poly Haven, licencja CC0 (https://polyhaven.com/license), z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Nazwy modeli są nazwami siatek w pliku i na polyhaven.com. Tekstury podłogi i ścian `public/img/warsztat`: `concrete_floor_worn_001`, `beige_wall_001` (Poly Haven, CC0). `witryna.webp` to zdjęcie naszego wnętrza. Króćce i silnik (`src/misje/auto/modele.js`) są własne.
+
+## Składniki kebaba (KayKit, CC0)
+
+`public/modele/kebab.json` (120 kB): plasterki pomidora, sałata, krążki cebuli, nóż i ścierka z paczki [KayKit Restaurant Bits 1.0](https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0), autorka Kay Lousberg (kaylousberg.com), licencja CC0. Przerabia je `scripts/modele/kebab.py` (barwy z tekstury trafiają do wierzchołków). Rożna, bułki, sosy i resztę składa `src/misje/kebab/lada.js`.
