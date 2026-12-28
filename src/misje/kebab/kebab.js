@@ -25,7 +25,7 @@ export class Kebab extends Scena {
   get zalatwione() { return this.zapis.stan === 'zrobione'; }
   get gdzie() { return zBudy(...SZEF); }
   cel() { return null; }
-  znak() { const m = this.g.minimap(), on = !this.zalatwione; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.misja !== 'kebab'); if (on) { const [x, z] = this.gdzie; m.znaki.push({ x, z, typ: '?', misja: 'kebab' }); } }
+  znak() { const m = this.g.minimap(), on = !this.zalatwione; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.id !== 'kebab'); if (on) { const [x, z] = this.gdzie; m.znaki.push({ id: 'kebab', x, z, typ: '?' }); } }
   menu() { const s = this.zapis.stan; return { label: 'Misja: kebab o trzeciej w nocy', sub: this.zalatwione ? 'Szef Lessi chętnie odda Ci ladę na jeszcze jedną noc, za napiwki.' : 'Szef budy Kebab Lessi pod Pałacem szuka kogoś na zmianę.', value: { nowa: 'nowa', padla: 'nieudana, można powtórzyć', zrobione: 'zaliczona' }[s], act: () => { const g = this.g; g.skate.menu.close(); if (this.scena) return; if (g.skate.active) g.toggleBoard(); g.goTo(...start()); } }; }
 
   // ---------- szef przed budą ----------
@@ -53,7 +53,7 @@ export class Kebab extends Scena {
     yield* this.rozmowa([{ wybor: K.STYL }]); this.ileSkuch = skuch(this.styl); yield* this.kwestia(K.LICZBA_SKUCH(this.ileSkuch));
     yield* this.mrok(1); if (!(yield* this.stanZaLada())) return yield* this.mrok(0); const wynik = yield* this.nocka(od); yield* this.mrok(1); this.odejdzOdLady(); yield* this.mrok(0);
     if (wynik === 'koniec') { yield* this.rozmowa(K.REZYGNUJE); return; } if (wynik === 'padla') { yield* this.rozmowa(K.PADLA); return; }
-    const pierwszy = !this.zalatwione; yield* this.rozmowa(K.WROCIL); if (!pierwszy) return; yield* this.rozmowa([{ wybor: K.NAGRODA }]); this.zapisz({ stan: 'zrobione', godzina: 0 }); portfel.raz('misja-kebab', 100, 'Misja: noc w Kebab Lessi'); const k = this.g.karta?.('kebab') ?? 'brak'; this.znak(); yield* this.kwestia(K.KARTA[k]); this.g.skate.ui.toast({ nowa: 'Nowa karta w Twojej Talii: Kebab Lessi.', juz: 'Masz już kartę Kebab Lessi, więc dostajesz paczkę kart.', brak: 'Misja zaliczona.' }[k]);
+    const pierwszy = !this.zalatwione; yield* this.rozmowa(K.WROCIL); if (!pierwszy) return; yield* this.rozmowa([{ wybor: K.NAGRODA }]); this.zapisz({ stan: 'zrobione', godzina: 0 }); portfel.raz('misja-kebab', 100, 'Misja: noc w Kebab Lessi'); const T = this.g.talia?.(), k = !T ? 'brak' : this.g.karta('kebab') ? 'nowa' : 'juz'; if (k === 'juz') T.dodajPaczki(1); this.znak(); yield* this.kwestia(K.KARTA[k]); this.g.skate.ui.toast({ nowa: 'Nowa karta w Twojej Talii: Kebab Lessi.', juz: 'Masz już kartę Kebab Lessi, więc dostajesz paczkę kart.', brak: 'Misja zaliczona.' }[k]);
   }
 
   // ---------- wejście za ladę ----------
