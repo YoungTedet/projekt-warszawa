@@ -3,6 +3,7 @@ import { PROP, readProps, propEdges, readSlabs, slabEdges, FENCE_WIDTH } from '.
 import { fountains } from '../data/fountains.js';
 import { zagrodaEdges, hasZagroda } from './zagroda.js';
 import { stairRails } from './rails.js';
+import { stepEdges } from './stopnie.js';
 
 const LOW = 0.25, HIGH = 0.8, PIECE = 16; // wysokości, na które da się wskoczyć; długie krawędzie dzielimy, a ślizg sam przechodzi na następny kawałek
 const cut = (e) => { const dx = e.bx - e.ax, dz = e.bz - e.az, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / PIECE)); return Array.from({ length: n }, (_, i) => ({ ...e, ax: e.ax + (dx * i) / n, az: e.az + (dz * i) / n, bx: e.ax + (dx * (i + 1)) / n, bz: e.az + (dz * (i + 1)) / n, ...(e.y2 === undefined ? {} : { y: e.y + ((e.y2 - e.y) * i) / n, y2: e.y + ((e.y2 - e.y) * (i + 1)) / n }) })); };
@@ -14,11 +15,11 @@ const ok = (h) => h >= LOW && h <= HIGH;
 function wallEdges(city) {
   const out = [];
   for (const t of Object.values(city.tiles)) {
-    for (const b of t.buildings) if (!(b.y0 > 0) && !b.k && !b.pit && !b.ramp && ok(b.y1 / 100)) out.push(...around(pairs(b.r[0]), b.y1 / 100, 1.5));
+    for (const b of t.buildings) if (!(b.y0 > 0) && !b.k && !b.pit && !b.ramp && !b.st && ok(b.y1 / 100)) /* stopnie: stopnie.js */ out.push(...around(pairs(b.r[0]), b.y1 / 100, 1.5));
     for (const f of t.fences ?? []) if (f.k === 'w' && ok(f.h / 100)) { const p = pairs(f.p), w = FENCE_WIDTH.w / 2;
       for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) continue; const nx = (-(b[1] - a[1]) / L) * w, nz = ((b[0] - a[0]) / L) * w; for (const s of [-1, 1]) out.push({ ax: a[0] + nx * s, az: a[1] + nz * s, bx: b[0] + nx * s, bz: b[1] + nz * s, y: f.h / 100, rail: false }); } }
   }
-  for (const s of city.solids ?? []) if (s.y0 === 0 && !s.ramp && !s.pit && ok(s.y1)) out.push(...around(s.rings[0], s.y1, s.luk ? 0.05 : 1.5).map((e) => (s.luk ? { ...e, luk: s.luk, place: s.id } : e))); // luk: brzeg łamany z krótkich kawałków, liczba = jak mocno zakręt wytrąca z równowagi
+  for (const s of city.solids ?? []) if (s.y0 === 0 && !s.ramp && !s.pit && !s.stairs && ok(s.y1)) out.push(...around(s.rings[0], s.y1, s.luk ? 0.05 : 1.5).map((e) => (s.luk ? { ...e, luk: s.luk, place: s.id } : e))); // luk: brzeg łamany z krótkich kawałków, liczba = jak mocno zakręt wytrąca z równowagi
   for (const f of fountains(city)) out.push(...around(f.ring, 0.5, 0.05));
   return out;
 }
@@ -42,7 +43,7 @@ const SKIP = /^(auto|mebel|płot|taśma|ogrodzenie|podwórko|kebab)/;
 function wallTops(world) {
   const out = [], put = (place, a, b, y, rail) => { if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 0.8) out.push({ place, ax: a[0], az: a[1], bx: b[0], bz: b[1], y, rail, high: true }); };
   for (const s of world.solids) {
-    if (!(s.y1 > HIGH && s.y1 <= 1.15) || s.y0 > 0.02 || s.ramp || s.canopy || s.pit || s.off || SKIP.test(s.id)) continue; const R = s.rings[0];
+    if (!(s.y1 > HIGH && s.y1 <= 1.15) || s.y0 > 0.02 || s.ramp || s.canopy || s.pit || s.off || s.stairs || SKIP.test(s.id)) continue; const R = s.rings[0];
     if (s.line) { // ściana zejścia: murek stoi na zewnątrz od linii kolizji. Przy Śródmieściu to granit gruby na 35 cm, więc ma dwie krawędzie, gdzie indziej cienka balustrada.
       const [a, b] = R, L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.8) continue; const n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], pit = (k) => !!world.under?.at(m[0] + n[0] * k, m[1] + n[1] * k)?.some((p) => p.sky), k = pit(0.15) ? -1 : 1, side = (d) => [a, b].map((q) => [q[0] + n[0] * k * d, q[1] + n[1] * k * d]);
       if (pit(0.15) === pit(-0.15)) continue; for (const d of /srod/.test(s.id) ? [0.03, 0.32] : [0.09]) put('murek przy zejściu', ...side(d), s.y1, !/srod/.test(s.id));
@@ -77,11 +78,23 @@ function exit(world, e) {
   return false;
 }
 
+// Krawędź podestu bywa już murkiem do ślizgu: nie dodajemy jej drugi raz, tylko oznaczamy jako stopień, żeby skok przez schody jej nie łapał.
+function once(edges, old) {
+  const grid = new Map(), key = (x, z) => `${Math.floor(x / 20)},${Math.floor(z / 20)}`; for (const o of old) { const k = key((o.ax + o.bx) / 2, (o.az + o.bz) / 2); grid.has(k) ? grid.get(k).push(o) : grid.set(k, [o]); }
+  return edges.filter((e) => {
+    const x = (e.ax + e.bx) / 2, z = (e.az + e.bz) / 2; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of grid.get(key(x + i * 20, z + j * 20)) ?? []) {
+      if (o.y2 !== undefined || Math.abs(o.y - e.y) > 0.04) continue; const L = Math.hypot(o.bx - o.ax, o.bz - o.az), ux = (o.bx - o.ax) / L, uz = (o.bz - o.az) / L, off = (X, Z) => Math.abs((X - o.ax) * uz - (Z - o.az) * ux), t = (x - o.ax) * ux + (z - o.az) * uz; if (off(e.ax, e.az) < 0.08 && off(e.bx, e.bz) < 0.08 && t > -0.1 && t < L + 0.1) { o.step ??= e.step; if (e.wall) o.wall ??= e.wall; return false; }
+    }
+    return true;
+  });
+}
+
 export function cityEdges(city, world, kerbs = null) {
   const base = [...Object.values(city.tiles).flatMap((t) => [...readProps(t.props).flatMap((p) => [...propEdges(p), ...planterEdges(p)]), ...readSlabs(t.slabs).flatMap(slabEdges)]), ...(hasZagroda(city.bounds) ? zagrodaEdges() : [])];
   // Krawędź przy ścianie albo pod inną bryłą odpada, bo w ślizgu nie liczymy kolizji.
   const free = (e) => [0.02, 0.25, 0.5, 0.75, 0.98].every((k) => !world.hits(e.ax + (e.bx - e.ax) * k, e.az + (e.bz - e.az) * k, at(e, k), 0.16, 1.7, 0, 0.5));
-  const steps = world ? [...(city.porecze ?? []), ...stairRails(city), ...platformEdges(world), ...wallTops(world)] : [], keep = []; cityEdges.dropped = []; // dropped: do zestawienia w grind-test
+  const rails = world ? [...(city.porecze ?? []), ...stairRails(city)] : [], steps = world ? [...rails, ...platformEdges(world), ...wallTops(world)] : [], keep = []; cityEdges.dropped = []; // dropped: do zestawienia w grind-test
   for (const e of steps) { const l = clear(world, e).filter((q) => exit(world, q)); if (l.length) keep.push(...l.flatMap(cut)); else cityEdges.dropped.push(e); }
-  return [...base.flatMap(cut), ...wallEdges(city).flatMap(cut).filter((e) => !world || free(e)), ...keep, ...(kerbs?.edges().flatMap(cut) ?? [])];
+  const walls = [...wallEdges(city).flatMap(cut).filter((e) => !world || free(e)), ...keep], stopnie = world ? once(stepEdges(city, world, rails).flatMap((e) => clear(world, e)).flatMap(cut), walls) : [];
+  return [...base.flatMap(cut), ...walls, ...stopnie, ...(kerbs?.edges().flatMap(cut) ?? [])];
 }
