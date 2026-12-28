@@ -3,11 +3,13 @@ import { B, nameOf } from '../player/gamepad.js';
 import { STACJE } from '../radio/piosenki.js';
 import { folder } from '../radio/pliki.js';
 import { TAPETA, IKONY } from './telefon-rysunki.js';
+import { Talia } from '../karty/apka.js';
 // Telefon gracza: krzyżak w lewo na padzie albo klawisz P. Gra toczy się dalej, telefon zabiera tylko krzyżak, A i B (na klawiaturze strzałki, Enter i Esc).
 // Trzy stany: „ukryty”, „otwarty” i „nizej” (samo okienko z filmem w rogu, bo film z YouTube musi być widoczny, dopóki gra).
 const MOJE = new Set([B.UP, B.DOWN, B.LEFT, B.RIGHT, B.A, B.B]), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const GODZINA = { day: 12 * 60 + 40, golden: 19 * 60 + 25, night: 23 * 60 + 5 }, DZIEN = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }), PODPOWIEDZ = 7000;
 const DLON = (pora) => `${import.meta.env?.BASE_URL ?? '/'}img/telefon/dlon-${{ golden: 'zlota', night: 'noc' }[pora] ?? 'dzien'}.webp`;
+const BAZA = (ekran) => (ekran === 'zdjecie' ? 'zdjecia' : ekran.split('-')[0]); // aplikacja, do której należy ekran
 const minuty = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, SLUPKI = '<i class="slupki"><u></u><u></u><u></u><u></u></i>';
 // Sprężyna jako krzywa CSS: rozwiązanie tłumionego oscylatora. `odbicie` 0 = bez przeskoku.
 export function sprezyna(odbicie = 0.2, n = 36) {
@@ -17,10 +19,10 @@ const zna = (w) => globalThis.CSS?.supports?.('transition-timing-function', w), 
 
 export class Telefon {
   // radio: src/radio/radio.js; aparat: src/ui/aparat.js; mixer: szyny głośności; pora(): id pory dnia; naDesce(): widać całą postać, więc telefon trzyma ona (src/player/telefon-reka.js), a nie dłoń na ekranie.
-  constructor(root, { controls, radio, aparat, mixer, pora = () => 'day', naDesce = () => false, poGlosnosci = () => {} }) {
-    Object.assign(this, { controls, radio, aparat, mixer, pora, naDesce, poGlosnosci }); this.stan = 'ukryty'; this.ekran = 'pulpit'; this.wiersz = 0; this.wiersze = []; this.przez = 'klawiatura'; this.rodzaj = 'xbox'; this.start = performance.now(); this.powt = 0; this.dawny = null; this.pomoc = 0; this.ruszaj = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  constructor(root, { controls, radio, aparat, mixer, pora = () => 'day', naDesce = () => false, poGlosnosci = () => {}, karty = {} }) {
+    Object.assign(this, { controls, radio, aparat, mixer, pora, naDesce, poGlosnosci }); this.stan = 'ukryty'; this.ekran = 'pulpit'; this.wiersz = 2; this.wiersze = []; this.przez = 'klawiatura'; this.rodzaj = 'xbox'; this.start = performance.now(); this.powt = 0; this.dawny = null; this.pomoc = 0; this.ruszaj = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const el = (this.el = document.createElement('div')); el.className = 'telefon'; el.dataset.stan = 'ukryty'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Telefon'); this.lagodna = KRZYWA(0); this.zywa = KRZYWA(0.22); el.style.setProperty('--lagodna', this.lagodna); el.style.setProperty('--zywa', this.zywa);
-    el.innerHTML = `<div class="ekran"><div class="pulpit"><div class="tapeta">${TAPETA}</div><p class="duzy"><small></small><b></b></p><div class="dok"></div><div class="nad"></div></div>
+    el.innerHTML = `<div class="ekran"><div class="pulpit"><div class="tapeta">${TAPETA}</div><p class="duzy"><small></small><b></b></p><div class="nad"></div><div class="dok"></div></div>
       <div class="apka" hidden><div class="okladka"></div><div class="tresc"></div></div><div class="film" hidden></div>
       <header><b class="zegar"></b><div class="wyspa"><i class="znaczek"></i>${SLUPKI}</div><span class="zasieg">${IKONY.zasieg}</span></header><i class="kreska"></i></div><img class="reka" alt="" draggable="false"><p class="podpowiedz"></p><p class="regulamin">Regulamin YouTube wymaga, by film był zawsze widoczny</p>`;
     root.append(el); const $ = (s) => el.querySelector(s); this.szyba = $('.ekran'); this.dom = $('.pulpit'); this.dok = $('.dok'); this.nad = $('.nad'); this.apka = $('.apka'); this.tresc = $('.tresc'); this.stopka = $('.podpowiedz'); this.film = $('.film'); this.zegar = $('.zegar'); this.okladka = $('.okladka'); this.dlon = $('.reka'); this.wDloni();
@@ -29,6 +31,7 @@ export class Telefon {
     el.addEventListener('pointerdown', suwak); el.addEventListener('pointermove', suwak); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { this.ciagnie = null; });
     // Kliknięcie w film oddaje klawiaturę ramce YouTube, więc zaraz potem wraca ona do gry.
     addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME' && el.contains(document.activeElement)) { document.activeElement.blur(); window.focus(); } }, 80));
+    this.talia = new Talia(this, karty);
     folder.ostatni().then((f) => { this.dawny = f; if (f?.zgoda) f.wczytaj().then((l) => l && this.radio.dodajPliki(l)).catch(() => {}); });
   }
   get otwarty() { return this.stan === 'otwarty'; }
@@ -43,19 +46,19 @@ export class Telefon {
   wDloni() { const a = DLON(this.pora()); if (this.dlon.getAttribute('src') !== a) this.dlon.src = a; this.el.classList.toggle('w-dloni', !this.naDesce()); }
   // Schowanie: gdy gra film, zostaje samo okienko z filmem; w innym razie znika wszystko.
   schowaj() { this.wyj?.cancel(); this.el.style.transition = ''; if (this.aparat.on) this.zamknijAparat(); this.stan = 'ukryty'; this.rysuj(); }
-  wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); this.idz('pulpit'); }
+  wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.talia.wroc()) return; if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); this.idz('pulpit'); }
   // Przejścia jak w telefonie: aplikacja wyrasta z ikony i do niej wraca, a kolejne strony wjeżdżają z boku (`bok` 1 albo -1).
   idz(ekran, bok = 1) {
-    const byl = this.ekran; if (byl === ekran) return this.rysuj(true); this.ekran = ekran; this.wiersz = ekran === 'pulpit' ? Math.max(0, this.pulpit().findIndex((q) => q.ekran === (byl === 'zdjecie' ? 'zdjecia' : byl))) : 0;
-    this.odswiez(); this.rysuj(true); if (byl === 'pulpit') this.zIkony(ekran, true); else if (ekran === 'pulpit') this.zIkony(byl, false); else if (this.ruszaj) this.tresc.animate([{ transform: `translateX(${bok * 70}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: this.lagodna });
+    const byl = this.ekran; if (byl === ekran) return this.rysuj(true); this.ekran = ekran; this.wiersz = ekran === 'pulpit' ? Math.max(0, this.pulpit().findIndex((q) => q.ekran === BAZA(byl))) : 0;
+    this.odswiez(); this.rysuj(true); if (byl === 'pulpit') this.zIkony(ekran, true); else if (ekran === 'pulpit') this.zIkony(byl, false); else if (this.ruszaj && bok) this.tresc.animate([{ transform: `translateX(${bok * 70}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: this.lagodna });
   }
   zIkony(ekran, otwiera) {
-    const a = this.apka, i = this.pulpit().findIndex((q) => q.ekran === ekran), ik = this.dok.children[i]?.querySelector('svg'); this.ruch2?.cancel(); a.hidden = false; const koniec = () => { a.hidden = this.ekran === 'pulpit'; if (a.hidden) a.dataset.ekran = ''; }; if (!this.ruszaj || !ik) return koniec();
-    const E = this.szyba.getBoundingClientRect(), q = this.miejsceIkony(ik), k = q.w / E.width, maly = { transform: `translate(${q.x}px, ${q.y}px) scale(${k})`, clipPath: `inset(0 0 ${E.height - E.width}px 0 round ${E.width * 0.24}px)` }, duzy = { transform: 'none', clipPath: 'inset(0 0 0px 0 round 44px)' };
+    const a = this.apka, i = this.pulpit().findIndex((q) => q.ekran === BAZA(ekran)), ik = this.dom.querySelector(`[data-i="${i}"]`); this.ruch2?.cancel(); a.hidden = false; const koniec = () => { a.hidden = this.ekran === 'pulpit'; if (a.hidden) a.dataset.ekran = ''; }; if (!this.ruszaj || !ik) return koniec();
+    const E = this.szyba.getBoundingClientRect(), q = this.miejsceIkony(ik), k = q.w / E.width, maly = { transform: `translate(${q.x}px, ${q.y}px) scale(${k})`, clipPath: `inset(0 0 ${E.height - q.h / k}px 0 round ${q.r / k}px)` }, duzy = { transform: 'none', clipPath: 'inset(0 0 0px 0 round 44px)' };
     this.ruch2 = a.animate(otwiera ? [{ ...maly, opacity: 0 }, { opacity: 1, offset: 0.12 }, { ...duzy, opacity: 1 }] : [{ ...duzy, opacity: 1 }, { opacity: 1, offset: 0.55 }, { ...maly, opacity: 0 }], { duration: otwiera ? 520 : 420, easing: this.lagodna }); this.ruch2.onfinish = koniec;
   }
-  // Miejsce ikony bez powiększenia, które pulpit ma w tle aplikacji.
-  miejsceIkony(ik) { let x = 0, y = 0; for (let n = ik.parentElement; n && n !== this.szyba; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } const w = ik.clientWidth || 58; return { x: x + (ik.parentElement.offsetWidth - w) / 2, y: y + 8, w }; }
+  // Miejsce ikony albo widżetu bez powiększenia, które pulpit ma w tle aplikacji.
+  miejsceIkony(b) { let x = 0, y = 0; for (let n = b; n && n !== this.szyba; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } const ik = b.classList.contains('app') && b.querySelector('svg'); if (!ik) return { x, y, w: b.offsetWidth, h: b.offsetHeight, r: 26 }; const w = ik.clientWidth || 58; return { x: x + (b.offsetWidth - w) / 2, y: y + 8, w, h: w, r: w * 0.24 }; }
   // ---------- mapy ----------
   // Telefon się chowa, a kamera odjeżdża w górę (src/ui/mapa.js). Film z YouTube zostaje na wierzchu, nad mapą.
   otworzMape() { if (!this.mapa || this.mapa.on) return; this.schowaj(); this.controls.keys.clear(); this.mapa.otworz(); }
@@ -73,14 +76,14 @@ export class Telefon {
   bez(p) { return { ...p, on: (i) => !MOJE.has(i) && p.on(i), hit: (i) => !MOJE.has(i) && p.hit(i), value: (i) => (MOJE.has(i) ? 0 : p.value(i)) }; }
   // Klawisz; true, gdy nie ma trafić do gry.
   klawisz(e) {
-    if (this.mapa?.on) return this.mapa.klawisz(e); const c = e.code; if (c === 'KeyP') { if (!e.repeat) { this.przez = 'klawiatura'; this.otwarty ? this.schowaj() : this.otworz(); } return true; } if (!this.otwarty) return false;
+    if (this.mapa?.on) return this.mapa.klawisz(e); if (this.talia.klawisz(e)) return true; const c = e.code; if (c === 'KeyP') { if (!e.repeat) { this.przez = 'klawiatura'; this.otwarty ? this.schowaj() : this.otworz(); } return true; } if (!this.otwarty) return false;
     const r = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[c]; if (r) { this.przez = 'klawiatura'; this.ruch(...r, !e.repeat); return true; }
     if (c === 'Enter' || c === 'NumpadEnter') { if (!e.repeat) { this.przez = 'klawiatura'; this.zatwierdz(); } return true; } if (c === 'Escape' || c === 'Backspace') { this.przez = 'klawiatura'; this.wroc(); return true; } return false;
   }
   ruch(x, y, nowy = true) {
     if (this.aparat.on) { if (y) this.aparat.zoom(-y); else if (nowy && x < 0) { this.zamknijAparat(); this.idz('zdjecia'); } return; }
     const W = this.wiersze, w = W[this.wiersz], n = W.length; if (!n) return; const kol = w?.kolumny ?? 1, grupa = (i) => W[i]?.grupa;
-    if (x && w?.zmien) w.zmien(x); else if (x) { const i = this.wiersz + x; if (kol > 1 && grupa(i) === w.grupa) this.wiersz = i; }
+    if (x && w?.zmien) w.zmien(x); else if (this.talia.moj(this.ekran)) this.wiersz = this.talia.sasiad(x, y, nowy); else if (x) { const i = this.wiersz + x; if (kol > 1 && grupa(i) === w.grupa) this.wiersz = i; }
     else if (nowy || (this.wiersz + y >= 0 && this.wiersz + y < n)) {
       let i = this.wiersz + y * kol; if (kol > 1 && grupa(i) !== w.grupa) { i = this.wiersz; while (i >= 0 && i < n && grupa(i) === w.grupa) i += y; } i = (i + n) % n;
       if (grupa(i) && grupa(i) !== w.grupa) while (i > 0 && grupa(i - 1) === grupa(i)) i--; this.wiersz = i; // do grupy przycisków wchodzi się na pierwszy
@@ -93,7 +96,7 @@ export class Telefon {
   // ---------- ekrany ----------
   // Przycisk chowania z klawiszem, którym zrobi się to samo bez szukania go na ekranie.
   chowanie(klasa) { return { klasa: `${klasa} schowaj`, html: `${IKONY.schowaj}<span>Schowaj telefon</span><kbd>${this.przez === 'pad' ? `przytrzymaj ${nameOf(this.rodzaj, B.B)}` : 'P'}</kbd>`, zrob: () => this.schowaj() }; }
-  pulpit() { return [{ klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.mapy}<span>Mapy</span>`, zrob: () => this.otworzMape() }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }, this.chowanie('pigula')]; }
+  pulpit() { return [{ klasa: 'wt-widget', ekran: 'talia', nazwa: 'Twoja Talia', html: this.talia.widget(), zrob: () => this.talia.idz('talia') }, this.chowanie('pigula'), { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.mapy}<span>Mapy</span>`, zrob: () => this.otworzMape() }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }]; }
   ustawGlos(v) { this.mixer.set('radio', Math.min(1, Math.max(0, Math.round(v * 20) / 20))); this.poGlosnosci(); this.glos(); }
   async wybierzFolder(f) {
     const R = this.radio; if (navigator.userActivation && !navigator.userActivation.isActive) { R.stan = 'Przeglądarka otworzy folder tylko po kliknięciu myszą albo klawiszu Enter.'; return this.rysuj(); }
@@ -121,7 +124,7 @@ export class Telefon {
   // Treść składana od nowa po każdym wyjęciu telefonu i zmianie ekranu, na wypadek gdyby przeglądarka zgubiła jej obraz, gdy była ukryta.
   odswiez() { const t = this.tresc; this.bylo = null; t.style.display = 'none'; void t.offsetHeight; t.style.display = ''; }
   // Przewija samą listę. scrollIntoView ruszało też ramki nad nią, a płynny ruch w trakcie wymiany treści gubił w Safari obraz.
-  przewin(b, plynnie) { const t = this.tresc, H = t.clientHeight, y = this.wiersz < 3 || !b ? 0 : Math.max(0, Math.min(b.offsetTop - 26, Math.max(t.scrollTop, b.offsetTop + b.offsetHeight + 34 - H))); if (Math.abs(y - t.scrollTop) < 1) return; if (plynnie && this.ruszaj) t.scrollTo({ top: y, behavior: 'smooth' }); else t.scrollTop = y; }
+  przewin(b, plynnie) { const t = this.tresc, H = t.clientHeight, moj = this.talia.moj(this.ekran), y = !b || (moj ? b.offsetTop < 230 : this.wiersz < 3) ? 0 : Math.max(0, Math.min(b.offsetTop - 26 - (moj ? this.talia.odGory() : 0), Math.max(t.scrollTop, b.offsetTop + b.offsetHeight + 34 + (moj ? this.talia.odDolu() : 0) - H))); if (Math.abs(y - t.scrollTop) < 1) return; if (plynnie && this.ruszaj) t.scrollTo({ top: y, behavior: 'smooth' }); else t.scrollTop = y; }
   godzina() { const m = (GODZINA[this.pora()] ?? 720) + Math.floor((performance.now() - this.start) / 60000); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; }
   przyciski() { return (this.ekran === 'pulpit' ? this.dom : this.tresc).querySelectorAll('[data-i]'); }
   html(W, od = 0) { return W.map((w, i) => `${w.naglowek ? `<h3>${w.naglowek}</h3>` : ''}<button data-i="${i + od}" class="${w.klasa}"${w.nazwa ? ` aria-label="${esc(w.nazwa)}"` : ''}>${w.html}</button>`).join(''); }
@@ -130,10 +133,12 @@ export class Telefon {
     const film = R.film && (R.gra || (this.stan !== 'ukryty' && !!R.teraz));
     el.dataset.stan = this.aparat.on ? 'aparat' : this.stan; el.dataset.ekran = this.ekran; el.dataset.stacja = R.stacja.id; el.classList.toggle('gra', R.gra); el.classList.toggle('z-filmem', film); this.film.hidden = !film;
     if (this.stan === 'ukryty' && !el.dataset.byl) return; el.dataset.byl = '1'; this.czas(); if (!this.otwarty || this.aparat.on) return;
-    const D = this.pulpit(), nad = this.html(D.slice(-1), D.length - 1); if (!this.dok.children.length) this.dok.innerHTML = this.html(D.slice(0, -1)); if (this.byloNad !== nad) this.nad.innerHTML = this.byloNad = nad;
-    this.wiersze = { pulpit: () => this.pulpit(), radio: () => this.radioRzedy(), zdjecia: () => this.zdjeciaRzedy(), zdjecie: () => this.zdjecieRzedy() }[this.ekran](); this.wiersz = Math.max(0, Math.min(this.wiersze.length - 1, this.wiersz));
-    if (this.ekran !== 'pulpit') {
-      this.apka.hidden = false; this.apka.dataset.ekran = this.ekran; this.okladka.className = `okladka ${R.stacja.id}`; const o = `<strong>${R.stacja.nazwa}</strong>${SLUPKI}`; if (this.bylaOkl !== o) this.okladka.innerHTML = this.bylaOkl = o;
+    const D = this.pulpit(), nad = this.html(D.slice(0, 2)); if (!this.dok.children.length) this.dok.innerHTML = this.html(D.slice(2), 2); if (this.byloNad !== nad) this.nad.innerHTML = this.byloNad = nad;
+    this.wiersze = { pulpit: () => this.pulpit(), radio: () => this.radioRzedy(), zdjecia: () => this.zdjeciaRzedy(), zdjecie: () => this.zdjecieRzedy() }[this.ekran]?.() ?? this.talia.wiersze(this.ekran); this.wiersz = Math.max(0, Math.min(this.wiersze.length - 1, this.wiersz));
+    if (this.ekran !== 'pulpit') { this.apka.hidden = false; this.apka.dataset.ekran = this.ekran; }
+    if (this.talia.moj(this.ekran)) this.nowa = this.talia.wstaw(this.wiersze);
+    else if (this.ekran !== 'pulpit') {
+      this.okladka.className = `okladka ${R.stacja.id}`; const o = `<strong>${R.stacja.nazwa}</strong>${SLUPKI}`; if (this.bylaOkl !== o) this.okladka.innerHTML = this.bylaOkl = o;
       const html = `${this.gora()}<div class="lista">${this.html(this.wiersze)}</div>${this.ekran === 'radio' ? '<p class="nota">Gra nie zawiera tych nagrań, a artyści nie są z nią związani.</p>' : ''}`;
       const nowa = html !== this.bylo; if (nowa) { const top = this.tresc.scrollTop, ten = this.tresc.dataset.ekran === this.ekran, t0 = this.tresc.querySelector('.utwor b')?.textContent; this.tresc.innerHTML = this.bylo = html; this.tresc.dataset.ekran = this.ekran; this.tresc.scrollTop = ten ? top : 0; const u = this.tresc.querySelector('.utwor'); if (ten && u && this.ruszaj && u.firstChild.textContent !== t0) u.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: this.lagodna }); }
       const w = this.tresc.querySelector('.wybor'); if (w) w.dataset.k = R.zrodlo === 'pliki' ? 1 : 0; this.glos(); this.postep(); this.nowa = nowa;
@@ -147,7 +152,7 @@ export class Telefon {
   // Dwa razy na sekundę: zegar i postęp piosenki; nic nie kosztuje, gdy telefon jest schowany.
   // chod: ruch głowy w tej klatce (player/stride.js); dłoń z telefonem kołysze się w rytmie kroków, a na postoju lekko oddycha.
   klatka(now, chod = null) {
-    if (!this.otwarty) return; if (this.ruszaj && chod && !this.aparat.on) { const T = now / 1000, x = chod.x * 420 + 1.6 * Math.sin(T * 0.9), y = -chod.y * 330 + 2.2 * Math.sin(T * 1.35), K = (this.kol ??= [0, 0]); K[0] += (x - K[0]) * 0.22; K[1] += (y - K[1]) * 0.22; this.el.style.translate = `${K[0].toFixed(2)}px ${K[1].toFixed(2)}px`; } else if (this.kol) { this.kol = null; this.el.style.translate = ''; }
+    if (!this.otwarty) return; this.talia.klatka(now); if (this.ruszaj && chod && !this.aparat.on) { const T = now / 1000, x = chod.x * 420 + 1.6 * Math.sin(T * 0.9), y = -chod.y * 330 + 2.2 * Math.sin(T * 1.35), K = (this.kol ??= [0, 0]); K[0] += (x - K[0]) * 0.22; K[1] += (y - K[1]) * 0.22; this.el.style.translate = `${K[0].toFixed(2)}px ${K[1].toFixed(2)}px`; } else if (this.kol) { this.kol = null; this.el.style.translate = ''; }
     if (this.el.classList.contains('w-dloni') === this.naDesce()) this.wDloni(); if (now < (this.nast ?? 0)) return; this.nast = now + 500; this.czas(); if (this.ekran === 'radio') this.postep(); if (this.pomoc && performance.now() > this.pomoc) { this.pomoc = 0; this.stopka.classList.remove('on'); }
   }
 }
