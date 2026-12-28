@@ -1,7 +1,7 @@
 // Zagadka misji z autem, bez three.js i bez ekranu: jak wygląda szukany króciec, co leży w pudłach i w jakiej kolejności rozkręca się silnik.
 export const LIMIT = 480, KAR = 10; // s: czas na całość; ile kosztuje chwycenie złej rzeczy w silniku
 export const CECHY = { sruby: [2, 3], czujnik: [true, false], kolano: [true, false], rurka: [true, false], metal: [true, false] }, KLUCZE = Object.keys(CECHY);
-export const PUDEL = 40, NAJWCZESNIEJ = 9, NAJPOZNIEJ = 15; // właściwa część trafia się między 10. a 16. sprawdzonym pudłem, niezależnie od tego, które pudła gracz otwiera
+export const PUDEL = 43, NAJWCZESNIEJ = 9, NAJPOZNIEJ = 15; // właściwa część trafia się między 10. a 16. sprawdzonym pudłem, niezależnie od tego, które pudła gracz otwiera
 export const ziarno = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const los = (l, r) => l[Math.floor(r() * l.length)], tasuj = (l, r) => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 export const roznice = (a, b) => KLUCZE.filter((k) => a[k] !== b[k]);

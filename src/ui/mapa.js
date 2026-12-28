@@ -6,14 +6,14 @@ import { ZAMEK } from '../../config/zamek.js';
 import { bboxToLocal, createProjection } from '../geo/projection.js';
 import { zamek, teren } from '../obszar.js';
 import { podpisy } from './mapa-podpisy.js';
-import { ZNAK_KART } from './minimap.js';
+import { ZNAK_KART, ZNAK_MISJI } from './minimap.js';
 import { FOV, Oko, caleMiasto, droga, gladko, kat, katKadru, miedzy, odleglosc, pochylenie, skala, tor } from './mapa-lot.js';
 // Mapy w telefonie. Kamera odjeżdża od gracza w górę i krąży nad prawdziwym miastem 3D: można je przesuwać, obracać i przybliżać, a pinezki, nazwy ulic i granica leżą na płótnie nad obrazem gry.
 // Stany: „odlot” (kamera w górę), „mapa” (wybór miejsca), „ladowanie” (lot do celu i w dół), „mgla” (start spod ziemi: obraz na chwilę znika).
 // Drugi kawałek mapy: „wylot” (lot nad niego), „wyjazd” (w to samo ujęcie wchodzi zdjęcie z góry i zmienia się strona), „czeka” (zdjęcie dalej się przybliża, gra się wczytuje), „odslona” (zdjęcie przechodzi w żywy obraz), potem „ladowanie”.
 // Gra cały czas rysuje się normalnie, tylko kamerę ustawia `kamera()`. Bez three.js: matematyka jest w mapa-lot.js, a przeniesienie gracza robi `przenies` z main.js.
-const TYPY = [['', 'Wszystko'], ['m', 'Budynki'], ['p', 'Place i parki'], ['k', 'Komunikacja'], ['d', 'Na deskę'], ['g', 'Karty']], ZNAK = { g: ZNAK_KART, m: 'M-4.5 5V-3L0-6.5 4.5-3V5ZM-1.3 5V1.2H1.3V5', p: 'M0-6.5C3.6-6.5 5-4 4.3-2 6-.5 5 2.5 2 2.5H.8V6H-.8V2.5H-2C-5 2.5-6-.5-4.3-2-5-4-3.6-6.5 0-6.5Z', k: 'M-4-6H4Q5-6 5-5V2.5Q5 3.5 4 3.5L5 6H3.2L2.4 3.5H-2.4L-3.2 6H-5L-4 3.5Q-5 3.5-5 2.5V-5Q-5-6-4-6ZM-3.5-4V-.5H3.5V-4ZM-3 1.2V2.3H-1.5V1.2ZM1.5 1.2V2.3H3V1.2Z', d: 'M-7-2.5Q-5.5-1-4-1H4Q5.5-1 7-2.5L7.6-1.5Q6 .8 4 .8H-4Q-6 .8-7.6-1.5ZM-4 1.6A1.5 1.5 0 1 0-3.9 1.6ZM4 1.6A1.5 1.5 0 1 0 4.1 1.6Z' };
-const BARWA = { g: '#ffd21f', m: '#cf7a3a', p: '#4f9a4b', k: '#2f6fd6', d: '#d43f6b' }, RYSUNEK = { g: '#1a1410' }, ODLOT = 3, LADOWANIE = 2.5, ODSLONA = 0.9, PI = Math.PI, NAPIS = '#fff', HALO = '#17120ed9', GRANICA = '#ff7a4d', PISMO = '-apple-system, Inter, "Segoe UI", sans-serif';
+const TYPY = [['', 'Wszystko'], ['m', 'Budynki'], ['p', 'Place i parki'], ['k', 'Komunikacja'], ['d', 'Na deskę'], ['g', 'Karty'], ['q', 'Misje']], ZNAK = { g: ZNAK_KART, q: ZNAK_MISJI, m: 'M-4.5 5V-3L0-6.5 4.5-3V5ZM-1.3 5V1.2H1.3V5', p: 'M0-6.5C3.6-6.5 5-4 4.3-2 6-.5 5 2.5 2 2.5H.8V6H-.8V2.5H-2C-5 2.5-6-.5-4.3-2-5-4-3.6-6.5 0-6.5Z', k: 'M-4-6H4Q5-6 5-5V2.5Q5 3.5 4 3.5L5 6H3.2L2.4 3.5H-2.4L-3.2 6H-5L-4 3.5Q-5 3.5-5 2.5V-5Q-5-6-4-6ZM-3.5-4V-.5H3.5V-4ZM-3 1.2V2.3H-1.5V1.2ZM1.5 1.2V2.3H3V1.2Z', d: 'M-7-2.5Q-5.5-1-4-1H4Q5.5-1 7-2.5L7.6-1.5Q6 .8 4 .8H-4Q-6 .8-7.6-1.5ZM-4 1.6A1.5 1.5 0 1 0-3.9 1.6ZM4 1.6A1.5 1.5 0 1 0 4.1 1.6Z' };
+const BARWA = { g: '#ffd21f', q: '#ff7a1a', m: '#cf7a3a', p: '#4f9a4b', k: '#2f6fd6', d: '#d43f6b' }, RYSUNEK = { g: '#1a1410' }, ODLOT = 3, LADOWANIE = 2.5, ODSLONA = 0.9, PI = Math.PI, NAPIS = '#fff', HALO = '#17120ed9', GRANICA = '#ff7a4d', PISMO = '-apple-system, Inter, "Segoe UI", sans-serif';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), metry = (d) => (d < 950 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`), zakres = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // Oba kawałki mapy na jednej liście, drugi przesunięty o prawdziwą odległość. TU i TAM: który kawałek jest wczytany, a który widać w dalekim tle.

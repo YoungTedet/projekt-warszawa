@@ -25,7 +25,7 @@ export class Postac {
   // f: Osoba z miasto.js (mesh, data, write, update, a, grip)
   constructor(f, { oczami = null } = {}) { this.f = f; this.oczami = oczami; /* druga siatka bez głowy, do widoku z oczu */ this.t = Math.random() * 40; this.x = this.y = this.z = this.ang = 0; this.was = new Float32Array(N); this.k = 1; this.co = 'idle'; this.cel = null; this.siega = 0; this.mowi = 0; this.gest = 0; this.wzrok = null; this.glowa = [0, 0]; this.nastroj = null; this.f.a.d = 1; }
   staw(x, y, z, ang) { Object.assign(this, { x, y, z, ang }); this.glowa[0] = this.glowa[1] = 0; return this; }
-  // 'siad' albo nazwa klipu miasta ('idle', 'talk', 'listen', 'shrug', 'laugh', 'crossed', 'sit', …); czas przejścia w sekundach.
+  // 'siad', funkcja (t) => poza dla rig.js albo nazwa klipu miasta ('idle', 'talk', 'listen', 'shrug', 'laugh', 'crossed', 'sit', …); czas przejścia w sekundach.
   robi(co, czas = 0.45) { if (co === this.co) return; this.was.set(this.f.data); this.k = czas > 0 ? 0 : 1; this.czas = czas; this.co = co; this.t0 = this.t; }
   // Punkt świata → układ postaci i odwrotnie.
   lokal(p) { const c = Math.cos(this.ang), s = Math.sin(this.ang), k = this.f.a.tall || 1, dx = p[0] - this.x, dz = p[2] - this.z; return [(dx * c + dz * s) / k, (p[1] - this.y) / k, (-dx * s + dz * c) / k]; }
@@ -34,7 +34,7 @@ export class Postac {
   oczy() { const q = this.szyja(); return this.swiat([q[0] + 0.07, q[1] + OCZY, q[2]]); }
   krok(dt) {
     const f = this.f, D = f.data; this.t += dt; if (this.wraca) { this.siega = Math.max(0, this.siega - dt * 2.4); if (!this.siega) { this.wraca = false; this.cel = null; } } this.gest += clamp((this.mowi ? 1 : 0) - this.gest, -dt * 2.2, dt * 2.2);
-    if (this.co === 'siad') solve(siad(this.t, { cel: this.cel && this.lokal(this.cel), siega: this.siega, mowi: this.gest }), D); else { const c = CLIPS[this.co], u = (this.t - (c.once ? this.t0 : 0)) / c.dur; kosciKlipu(this.co, c.once ? Math.min(0.98, u) : u, D); }
+    if (typeof this.co === 'function') solve(this.co(this.t), D); else if (this.co === 'siad') solve(siad(this.t, { cel: this.cel && this.lokal(this.cel), siega: this.siega, mowi: this.gest }), D); else { const c = CLIPS[this.co], u = (this.t - (c.once ? this.t0 : 0)) / c.dur; kosciKlipu(this.co, c.once ? Math.min(0.98, u) : u, D); }
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.czas); const e = ease(this.k), W = this.was; for (let i = 0; i < N; i++) D[i] = W[i] + (D[i] - W[i]) * e; }
     // Głowa: niezależnie od tułowia patrzy na wskazany punkt, z ograniczeniem szyi.
     const q = this.szyja(), o = 3 * 12, tulow = Math.atan2(-D[2 * 12 + 8], D[2 * 12]); let want = null; if (this.wzrok) { const w = sub(this.lokal(this.wzrok), [q[0], q[1] + OCZY, q[2]]); want = [clamp(wrap(-Math.atan2(w[2], w[0]) - tulow), -1.2, 1.2) + tulow, clamp(-Math.atan2(w[1], Math.hypot(w[0], w[2])), -0.5, 0.95)]; }
