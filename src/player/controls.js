@@ -4,7 +4,7 @@ import { Pad, B } from './gamepad.js';
 export class Controls {
   constructor(dom, { onAction = () => {} } = {}) {
     this.keys = new Set(); this.yaw = 0; this.pitch = 0; this.dom = dom; this.locked = false; this.drag = false; this.lewy = false; /* przytrzymany lewy przycisk myszy */ this.lastLook = 0;
-    this.onAction = onAction; this.pad = new Pad(); this.menu = null; this.telefon = null; this.scena = null; /* rozmowa albo partia szachów (src/misje): dostaje klawisze i mysz zamiast gry */ this.partia = null; /* partia kart (src/karty/partia.js): dopóki trwa, wszystkie klawisze i pad należą do niej */ this.steal = false; this.mouse = [0, 0]; this.sens = 1; this.padT = performance.now(); // menu i steal ustawia sesja deski: steal = mysz steruje stopami, a nie widokiem
+    this.onAction = onAction; this.pad = new Pad(); this.menu = null; this.telefon = null; this.scena = null; /* rozmowa albo partia szachów (src/misje): dostaje klawisze i mysz zamiast gry */ this.film = null; /* filmowanie na desce: telefon jest zajęty nagrywaniem */ this.partia = null; /* partia kart (src/karty/partia.js): dopóki trwa, wszystkie klawisze i pad należą do niej */ this.steal = false; this.mouse = [0, 0]; this.sens = 1; this.padT = performance.now(); // menu i steal ustawia sesja deski: steal = mysz steruje stopami, a nie widokiem
     const look = (e) => {
       if (this.scena) { this.scena.wskaznik('ruch', e.clientX, e.clientY, ...(this.locked && Math.abs(e.movementX) < 300 && Math.abs(e.movementY) < 300 ? [e.movementX, e.movementY] : [])); return; }
       if (!this.locked && !this.drag) return;
@@ -26,7 +26,7 @@ export class Controls {
       if (this.scena) { e.preventDefault(); this.scena.klawisz(e); return; }
       if (this.menu?.open) { if (/^(Arrow|Space|Tab|Enter)/.test(e.code)) e.preventDefault(); this.menu.key(e.code, { repeat: e.repeat, shift: e.shiftKey }); return; }
       if (this.wyzwanie?.klawisz(e)) { e.preventDefault(); this.keys.delete(e.code); return; } // wybór rywala przy stole karciarzy
-      if (this.telefon?.klawisz(e)) { e.preventDefault(); this.keys.delete(e.code); return; }
+      if (!this.film && this.telefon?.klawisz(e)) { e.preventDefault(); this.keys.delete(e.code); return; }
       if (e.code === 'Enter' && this.menu && !e.repeat && !/^(BUTTON|SUMMARY)$/.test(document.activeElement?.tagName)) { this.menu.show(); return; }
       if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
       if (!e.repeat) onAction('key', e.code);
