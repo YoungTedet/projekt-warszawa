@@ -1,5 +1,5 @@
-# python3 scripts/modele/spoty-atlas.py <folder roboczy> <spoty|zamek> <folder public> → <grupa>.png i .rgba w folderze roboczym, modele/<grupa>.dat (gzip: nagłówek JSON, potem bufory).
-import sys, json, gzip, numpy as np
+# python3 scripts/modele/spoty-atlas.py <folder roboczy> <spoty|zamek|spoty40> <folder public> → <grupa>.png i .rgba w folderze roboczym, modele/<grupa>.dat (gzip: nagłówek JSON, potem bufory).
+import sys, os, json, gzip, numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt, uniform_filter, gaussian_filter
 Image.MAX_IMAGE_PIXELS = None
@@ -8,7 +8,10 @@ R, G, PUB = sys.argv[1:4]
 SLOTS = dict(
     spoty=(2048, 4096, dict(koparka=(0, 0, 1024), ciezarowka=(1024, 0, 1024), kontener=(0, 1024, 1024), paleta=(1024, 1024, 1024), rusztowanie=(0, 2048, 512), rury=(512, 2048, 512), skrzynia=(1024, 2048, 512), glosniki=(1536, 2048, 512), kratownica=(0, 2560, 512), najazd=(512, 2560, 512), rampa=(1024, 2560, 512), rurka=(1536, 2560, 512),
         wozek=(0, 3072, 512), paleciak=(512, 3072, 512), lezak=(1024, 3072, 512), przyczepa=(1536, 3072, 512), plyty=(0, 3584, 512), slup=(512, 3584, 512), beben=(1024, 3584, 512), bariera=(1536, 3584, 512), tory=(640, 1024, 256), materac=(640, 1280, 256), liny=(640, 1536, 256), namiot=(640, 1792, 256), stojak=(896, 1024, 128))),
-    zamek=(2048, 1536, dict(portal=(0, 0, 1024), powoz=(1024, 0, 512), lodka=(1536, 0, 512), barka=(1024, 512, 512), lampa=(1536, 512, 512), bruk=(0, 1024, 512), latarnia=(512, 1024, 256))))
+    zamek=(2048, 1536, dict(portal=(0, 0, 1024), powoz=(1024, 0, 512), lodka=(1536, 0, 512), barka=(1024, 512, 512), lampa=(1536, 512, 512), bruk=(0, 1024, 512), latarnia=(512, 1024, 256))),
+    # wolne pola 512 × 512 czekają na fotel (512, 3584), zjeżdżalnię (1024, 3584) i kajak (1536, 3584)
+    spoty40=(2048, 4096, dict(maluch=(0, 0, 1024), fortepian=(1024, 0, 1024), skarbiec=(0, 1024, 1024), budka=(1024, 1024, 1024), beczka=(0, 2048, 512), wozek_sklepowy=(512, 2048, 512), kon=(1024, 2048, 512), opony=(1536, 2048, 512), tlumik=(0, 2560, 512), sztanga=(512, 2560, 512), konik=(1024, 2560, 512), antena=(1536, 2560, 512),
+        rozek=(0, 3072, 512), ul=(512, 3072, 512), zawor=(1024, 3072, 512), dzwon=(1536, 3072, 512), wanna=(0, 3584, 512))))
 W, H, SLOT = SLOTS[G]
 srgb = lambda x: np.where(x <= .0031308, x * 12.92, 1.055 * np.clip(x, 0, None) ** (1 / 2.4) - .055)
 near = lambda C, bad: C[tuple(edt(bad, return_distances=False, return_indices=True))]
@@ -30,15 +33,17 @@ def paint(k, C, P, ok):
         for i, n in enumerate(names):
             x, y, a, b = (int(t) for t in re.search(rf'\b{n}: \[(\d+), (\d+), (\d+), (\d+)\]', src).groups()); im = PLAKAT(x, y, a, b); m = face & (q + 7 * w == i) & (fu > .04) & (fu < .96) & (fv > .03) & (fv < .97); C[m] = im[np.clip(((fv[m] - .03) / .94 * b).astype(int), 0, b - 1), np.clip(((fu[m] - .04) / .92 * a).astype(int), 0, a - 1)] * .92
     return C
+if G == 'spoty40': sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from spoty40_farby import maluj
 NAPIS = (1, 1)  # po której stronie rurki jest nazwa sklepu
 A = np.zeros((H, W, 3)); parts = []; at = 0; head = {}
 def put(a):
     global at; b = a.tobytes(); b += bytes(-len(b) % 4); o = at; parts.append(b); at += len(b); return o
 for k, (X, Y, N) in SLOT.items():
-    z = np.load(f'{R}/{k}.npz'); P = z['xyz']; ok = np.abs(P).sum(-1) > 1e-6; C = np.clip(srgb(z['kolor'][..., :3]), 0, 1); C = paint(k, C, P, ok)
+    if G == 'spoty40' and not os.path.exists(f'{R}/{k}.npz'): print('brak', k); continue
+    z = np.load(f'{R}/{k}.npz'); P = z['xyz']; ok = np.abs(P).sum(-1) > 1e-6; C = np.clip(srgb(z['kolor'][..., :3]), 0, 1); C = paint(k, C, P, ok) if G != 'spoty40' else maluj(k, C, z, ok)
     if z['ao'].min() < 1 and k != 'namiot': C = C * (.5 + .5 * np.clip(z['ao'], 0, 1) ** .7)[..., None]
     C = near(C, ~ok); n0 = C.shape[0]; C = np.asarray(Image.fromarray((np.clip(C, 0, 1) * 255).round().astype(np.uint8)).resize((N, N), Image.LANCZOS)) / 255 if n0 != N else C
-    A[Y:Y + N, X:X + N] = C; L = []; q = max(abs(z['p0']).max() / 32700, 1e-5)
+    A[Y:Y + N, X:X + N] = C; L = []; q = max(max(abs(z[f'p{i}']).max() for i in range(3)) / 32700, 1e-5)
     for i in range(3):
         V = np.c_[np.round(z[f'p{i}'] / q), np.round(z[f'n{i}'] * 127), np.round((z[f'u{i}'] * N + [X, Y]) / [W, H] * 65535)].astype(np.int32); U, I = np.unique(V, axis=0, return_inverse=True); I = I.reshape(-1, 3)
         I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]; assert len(U) < 65536, k

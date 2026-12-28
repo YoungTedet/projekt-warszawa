@@ -26,7 +26,7 @@ export function rozpakuj(b) {
 }
 // Zestawy: klucz modelu należy dokładnie do jednego z nich. Spot z modelami z obu zestawów ma dwie siatki, bo każdy zestaw to osobny atlas.
 const ZESTAWY = { spoty: null, spoty40: null };
-export const NOWE_MODELE = new Set([]); // klucze z public/modele/spoty40.dat
+export const NOWE_MODELE = new Set(['beczka', 'wozek_sklepowy', 'budka', 'kon', 'opony', 'tlumik', 'sztanga']); // klucze z public/modele/spoty40.dat
 const zestaw = (key) => (NOWE_MODELE.has(key) ? 'spoty40' : 'spoty');
 async function wczytaj(renderer, nazwa) {
   const base = import.meta.env.BASE_URL, l = new KTX2Loader().setTranscoderPath(`${base}miasto/basis/`).detectSupport(renderer);
