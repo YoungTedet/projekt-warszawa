@@ -20,6 +20,6 @@ for (const make of DECOR) {
   let wynik; try { wynik = make(dane); } catch (e) { zle++; console.log(`BŁĄD ${make.name}: ${e.message} ${(e.stack ?? '').split('\n').find((l) => l.includes('/src/'))?.trim() ?? ''}`); continue; }
   if (!Array.isArray(wynik)) { zle++; console.log(`BŁĄD ${make.name}: oddaje ${wynik?.type ?? typeof wynik} zamiast listy`); continue; }
   const obce = wynik.filter((o) => !o?.isObject3D).length; if (obce) { zle++; console.log(`BŁĄD ${make.name}: ${obce} pozycji nie jest obiektem sceny`); continue; }
-  for (const o of wynik) o.traverse((q) => { if (!q.isMesh) return; siatek++; const p = q.geometry?.attributes?.position; if (!p) return; for (let i = 0; i < p.array.length; i += 997) if (!Number.isFinite(p.array[i])) { zle++; console.log(`BŁĄD ${make.name}: siatka „${q.name}” ma współrzędną ${p.array[i]}`); break; } });
+  for (const o of wynik) o.traverse((q) => { if (!q.isMesh) return; siatek++; if (q.userData.lod && !q.boundingSphere && !q.geometry?.boundingSphere) { zle++; console.log(`BŁĄD ${make.name}: siatka „${q.name}” z lod nie ma boundingSphere (World.updateLod zatrzyma klatkę)`); } const p = q.geometry?.attributes?.position; if (!p) return; for (let i = 0; i < p.array.length; i += 997) if (!Number.isFinite(p.array[i])) { zle++; console.log(`BŁĄD ${make.name}: siatka „${q.name}” ma współrzędną ${p.array[i]}`); break; } });
 }
 console.log(`${zle ? 'BŁĄD' : 'OK  '} detale landmarków: ${DECOR.length} zestawów, ${siatek} siatek, błędów ${zle}`); process.exit(zle ? 1 : 0);
