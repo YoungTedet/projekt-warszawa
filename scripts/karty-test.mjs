@@ -1,0 +1,21 @@
+// Karty Warszawomony i kolekcja gracza bez przeglądarki: dane, pierwsza talia, paczki, własne talie, zapis. node scripts/karty-test.mjs
+import { existsSync } from 'node:fs';
+import { KARTY, KLASY, TALIE } from '../src/karty/dane.js';
+import { OPISY } from '../src/karty/opisy.js';
+import { karta, mala, tyl } from '../src/karty/rysuj.js';
+import { Kolekcja, ZASADY, ocena, powiazane, koszt } from '../src/karty/kolekcja.js';
+let zle = 0; const ok = (co, w, ile = '') => { if (!w) zle++; console.log(`${w ? 'ok ' : 'ZLE'} ${co}${ile === '' ? '' : `: ${ile}`}`); };
+const IDY = Object.keys(KARTY), mag = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), m }; };
+ok('każda karta ma klasę, siłę, koszt, porę, teksty i obrazek', IDY.every((id) => { const k = KARTY[id], o = OPISY[id]; return KLASY[k.t] && k.s > 0 && k.c > 0 && k.p.length && o?.a && o.f && o.z && o.i && existsSync(`public/img/karty/${id}.webp`); }), IDY.length);
+ok('każda karta się rysuje', IDY.every((id) => !/undefined|NaN/.test(karta(id) + mala(id, { koszt: true }))) && !/undefined|NaN/.test(tyl()));
+ok('talie startowe: bez powtórek, za 90–100 punktów', Object.values(TALIE).every((t) => new Set(t.k).size === t.k.length && t.k.every((id) => KARTY[id]) && ocena(t.k).dobra), Object.values(TALIE).map((t) => `${t.k.length}/${koszt(t.k)}`).join(' '));
+ok('powiązania działają w obie strony', IDY.every((id) => powiazane(id).every((x) => powiazane(x).includes(id))) && powiazane('zul').includes('palac'));
+{ const M = mag(), K = new Kolekcja(M); ok('na początku pusta', K.pusta && !K.talie.length); K.start('palac'); ok('start daje talię i paczki', K.mam.size === TALIE.palac.k.length && K.paczki === ZASADY.paczekNaStart && ocena(K.talia(K.glowna).k).dobra); ok('drugi start nic nie zmienia', K.start('zbawix') === null && K.talie.length === 1);
+  const przed = K.mam.size, l = K.otworz(); ok('paczka: cztery nowe karty i choć jedna lepsza', l.length === ZASADY.wPaczce && K.mam.size === przed + l.length && l.some((id) => KARTY[id].r > 0) && l.every((id) => K.nowe.has(id)));
+  const D = new Kolekcja(M); ok('zapis wraca po odświeżeniu', D.mam.size === K.mam.size && D.paczki === K.paczki && D.glowna === K.glowna && D.talie[0].k.length === K.talie[0].k.length);
+  D.dodajPaczki(40); let n = 0; while (D.otworz().length) n++; ok('paczki domykają kolekcję i nie dają powtórek', D.mam.size === IDY.length && !D.brakuje().length, n); ok('pełna kolekcja nie zużywa paczek', (() => { const p = D.paczki; D.otworz(); return D.paczki === p && p > 0; })());
+  const t = D.nowaTalia(); ok('nowa talia ma wolną nazwę', t.nazwa && D.talie.filter((x) => x.nazwa === t.nazwa).length === 1); ok('dodawanie i wyjmowanie', D.przelacz(t, 'zul') === 'dodana' && t.k.includes('zul') && D.przelacz(t, 'zul') === 'wyjeta' && !t.k.length);
+  for (const id of IDY) D.przelacz(t, id); ok('liczby kart nie ogranicza nic poza punktami', t.k.length === IDY.length && ocena(t.k).zaDrogo > 0 && !ocena(t.k).dobra); D.usunTalie(D.glowna); ok('po usunięciu głównej zostaje inna', D.glowna === t.id); }
+{ let z = 0, d = 0; for (let i = 0; i < 300; i++) { const K = new Kolekcja(mag()); K.start(Object.keys(TALIE)[i % 5]); while (K.paczki) K.otworz(); const t = K.nowaTalia(), l = [...K.mam]; for (let j = 0; j < i % 6; j++) K.przelacz(t, l[(i * 7 + j * 5) % l.length]); K.uzupelnij(t); const o = ocena(t.k); if (!o.dobra || new Set(t.k).size !== t.k.length) z++; d += o.koszt; } ok('uzupełnianie zawsze daje grywalną talię', !z, `średni koszt ${(d / 300).toFixed(1)}`); }
+{ const M = mag(); M.setItem('warszawa3d.karty', '{"mam":["zul","nieMa","zul"],"talie":[{"id":"t1","k":["zul","palac","x"]},null],"glowna":"t9","paczki":-3}'); const K = new Kolekcja(M); ok('dziwny zapis nie psuje kolekcji', K.mam.size === 1 && K.talie.length === 1 && K.talie[0].k.length === 1 && K.glowna === 't1' && K.paczki === 0); M.setItem('warszawa3d.karty', '{zepsute'); ok('uszkodzony zapis = pusta kolekcja', new Kolekcja(M).pusta); ok('bez miejsca na zapis też działa', (() => { const K2 = new Kolekcja(null); K2.start('drobne'); return !K2.pusta; })()); }
+console.log(zle ? `${zle} błędów` : 'wszystko w porządku'); process.exit(zle ? 1 : 0);

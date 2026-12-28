@@ -25,7 +25,7 @@ Nagrania rozmów przechodniów są w folderze `glosy/`, więc po pobraniu projek
 | Spacja | skok, wyższy i dalszy z rozbiegu (pad: X / □) |
 | Spacja / Q | w górę / w dół w locie |
 | N | dzień, złota godzina, noc |
-| P | telefon: mapy (podróż w dowolne miejsce), radio, aparat (pad: krzyżak w lewo) |
+| P | telefon: karty i talie, mapy (podróż w dowolne miejsce), radio, aparat (pad: krzyżak w lewo) |
 | B | wejście na deskorolkę i zejście z niej |
 | E | złap ławkę albo drewnianą płytę i odstaw ją gdzie indziej (pad: B / ○); Q obraca (pad: RB / R1) |
 | Enter | menu: miasto, wyzwania, triki, sterowanie, ustawienia, grafika |

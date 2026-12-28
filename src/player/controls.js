@@ -20,6 +20,7 @@ export class Controls {
     addEventListener('mousemove', look);
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === dom; onAction('lock', this.locked); });
     addEventListener('keydown', (e) => {
+      if (this.telefon?.talia.pisze && this.telefon.klawisz(e)) { e.preventDefault(); this.keys.delete(e.code); return; } // nazwa talii: polskie litery wpisuje się z Altem
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (this.scena) { e.preventDefault(); this.scena.klawisz(e); return; }
       if (this.menu?.open) { if (/^(Arrow|Space|Tab|Enter)/.test(e.code)) e.preventDefault(); this.menu.key(e.code, { repeat: e.repeat, shift: e.shiftKey }); return; }

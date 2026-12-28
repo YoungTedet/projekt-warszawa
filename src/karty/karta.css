@@ -1,0 +1,87 @@
+/* Karta Warszawomony (src/karty/rysuj.js). Wszystkie wymiary w cqw, czyli w procentach szerokości karty: ten sam kod działa od 60 do 900 px. Czcionki: Cabin, Cabin Condensed i Titan One (OFL, docs/karty.md). */
+@font-face { font-family: 'Cabin'; font-weight: 400 700; font-display: swap; src: url(./czcionki/cabin-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Cabin'; font-weight: 400 700; font-display: swap; src: url(./czcionki/cabin-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Cabin Condensed'; font-weight: 700; font-display: swap; src: url(./czcionki/cabin-condensed-latin-ext-700-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Cabin Condensed'; font-weight: 700; font-display: swap; src: url(./czcionki/cabin-condensed-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Titan One'; font-weight: 400; font-display: swap; src: url(./czcionki/titan-one-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Titan One'; font-weight: 400; font-display: swap; src: url(./czcionki/titan-one-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+.w-karta{container-type:inline-size;position:relative;width:100%;aspect-ratio:63/88;border-radius:4.6%/3.3%;color:#1a1410;font-family:Cabin,'Gill Sans',sans-serif;--mx:50%;--my:30%;--k1:#ddd;--k2:#999;--tok:#1a1410;user-select:none}
+.w-karta *{box-sizing:border-box}
+.w-karta .w-ram{position:absolute;inset:0;border-radius:4.6cqw;background:linear-gradient(135deg,#ffe04a,#f6bd0b 55%,#ffd83a);box-shadow:inset 0 0 0 .35cqw #8a5f00aa,0 1cqw 3cqw #0005;overflow:hidden}
+.w-karta .w-pole{position:absolute;inset:3.7cqw;border-radius:1.8cqw;background:var(--wz),linear-gradient(170deg,var(--k1),var(--k2));background-size:var(--ws,8cqw 8cqw),auto;box-shadow:0 0 0 .35cqw #0006,inset 0 0 2.5cqw #fff8;overflow:hidden}
+.w-karta .w-tresc{position:absolute;inset:3.7cqw;padding:2.2cqw 3.6cqw 1.6cqw;display:flex;flex-direction:column}
+/* klasy */
+.w-kB{--k1:#efe4cd;--k2:#bd9d63;--tok:#6b4a16;--ws:7cqw 9cqw}
+.w-kM{--k1:#c5ecd6;--k2:#56b189;--tok:#0f5a3a;--ws:22cqw 22cqw}
+.w-kT{--k1:#ffd0b4;--k2:#ee7a4e;--tok:#9c2f0b;--ws:3.6cqw 3.6cqw}
+.w-kR{--k1:#d9d6fa;--k2:#8e86de;--tok:#3a2f9a;--ws:30cqw 12cqw}
+.w-kS{--k1:#ffd8e4;--k2:#ef82a8;--tok:#9c1f50;--ws:9cqw 9cqw}
+.w-kZ{--k1:#bdeef2;--k2:#3fb0c4;--tok:#0c5566;--ws:9cqw 9cqw}
+/* góra */
+.w-karta .w-kgora{display:flex;align-items:flex-end;gap:1.6cqw;height:11.6cqw}
+.w-karta .w-naz{flex:1;min-width:0;line-height:1}
+.w-karta .w-krz{font-size:2.9cqw;font-weight:600;color:var(--tok);white-space:nowrap}
+.w-karta .w-naz b{display:block;font:700 var(--fn,6.4cqw)/1.12 'Cabin Condensed',Cabin,'Gill Sans',sans-serif;white-space:nowrap;margin-top:.5cqw}
+.w-karta .w-sila{display:flex;align-items:baseline;gap:1cqw;color:#c4161c;font-weight:700;white-space:nowrap;line-height:1}
+.w-karta .w-sila i{font:600 2.9cqw/1 Cabin,sans-serif}
+.w-karta .w-sila b{font:700 9.6cqw/.86 'Cabin Condensed',Cabin,sans-serif}
+.w-karta .w-zn{flex:none;width:8.8cqw;height:8.8cqw;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,var(--k1) 34%,var(--k2) 78%);box-shadow:0 0 0 .4cqw var(--tok),0 .6cqw 1cqw #0004;display:grid;place-items:center}
+.w-karta .w-zn svg{width:66%;height:66%;fill:var(--tok)}
+/* okno z ilustracją */
+.w-karta .w-okno{position:relative;height:54cqw;margin:1.4cqw .6cqw 0;padding:1.5cqw;background:linear-gradient(135deg,#fff6c9,#d9a520 28%,#fff0a8 50%,#b27c0c 74%,#ffe88a);box-shadow:0 0 0 .3cqw #6b4a0099,0 .8cqw 1.8cqw #0005}
+.w-karta .w-r0 .w-okno,.w-karta.w-r0 .w-okno{background:linear-gradient(135deg,#fff,#a9adb4 28%,#f4f5f7 50%,#7f858e 74%,#e9ebee)}
+.w-karta .w-okno img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--oy,30%);box-shadow:inset 0 0 0 .3cqw #000}
+.w-karta .w-okno:after{content:'';position:absolute;inset:1.5cqw;box-shadow:inset 0 0 0 .3cqw #0009,inset 0 .8cqw 2cqw #0006;pointer-events:none}
+.w-karta .w-fakt{position:relative;z-index:2;align-self:center;margin-top:-1.7cqw;padding:.75cqw 5cqw;font:600 2.75cqw/1.15 Cabin,sans-serif;white-space:nowrap;background:linear-gradient(180deg,#fff3b5,#e9b932);clip-path:polygon(2.4cqw 0,calc(100% - 2.4cqw) 0,100% 50%,calc(100% - 2.4cqw) 100%,2.4cqw 100%,0 50%)}
+.w-karta.w-r0 .w-fakt{background:linear-gradient(180deg,#fff,#c3c7cd)}
+/* działanie */
+.w-karta .w-srodek{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:.4cqw .8cqw}
+.w-karta .w-dz h4{margin:0 0 .5cqw;font:700 5.3cqw/1.05 'Cabin Condensed',Cabin,sans-serif;display:flex;align-items:center;gap:1.6cqw}
+.w-karta .w-dz h4 span{font:700 2.7cqw/1 Cabin,sans-serif;color:#fff;background:#c4161c;padding:.8cqw 1.5cqw;border-radius:.8cqw}
+.w-karta .w-dz p{margin:0;font:500 4.05cqw/1.2 Cabin,sans-serif}
+.w-karta .w-kpor{display:flex;align-items:center;gap:1.4cqw;border-top:.35cqw solid #0007;padding-top:1.3cqw}
+.w-karta .w-kpor>b{flex:1;font:700 4.5cqw/1.05 'Cabin Condensed',Cabin,sans-serif;margin-left:.6cqw}
+.w-karta .w-kpor>strong{font:700 7.4cqw/.8 'Cabin Condensed',Cabin,sans-serif}
+.w-pora{flex:none;display:inline-grid;place-items:center;border-radius:50%;width:var(--pw,6.6cqw);height:var(--pw,6.6cqw);box-shadow:0 0 0 .3cqw #0008,inset 0 .4cqw .8cqw #fff9}
+.w-pora svg{width:70%;height:70%}
+.w-p0{background:radial-gradient(circle at 35% 30%,#fff7b0,#ffd21f 60%,#e8a800);fill:#5c3d00;stroke:#5c3d00}
+.w-p1{background:radial-gradient(circle at 35% 30%,#ffd29a,#f5822a 60%,#c9490c);fill:#5a1a00;stroke:#5a1a00}
+.w-p2{background:radial-gradient(circle at 35% 30%,#7f86d8,#333a86 60%,#171b4d);fill:#fff3c4;stroke:#fff3c4}
+/* dół */
+.w-karta .w-kdol{display:grid;grid-template-columns:var(--dk,25cqw 1fr auto);gap:2cqw;border-top:.35cqw solid #0007;padding:1cqw .8cqw 0;font:600 3.05cqw/1.15 'Cabin Condensed',Cabin,sans-serif}
+.w-karta .w-kdol small{display:block;font:600 2.5cqw/1.2 Cabin,sans-serif;color:var(--tok)}
+.w-karta .w-kosz{text-align:right}
+.w-karta .w-kosz b{display:inline-grid;place-items:center;width:5.4cqw;height:5.4cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c4,#eebc26 62%,#a87608);box-shadow:0 0 0 .3cqw #6b4a00;font:700 3.6cqw/1 'Cabin Condensed',Cabin,sans-serif}
+.w-karta .w-zd{margin:1.1cqw .8cqw 0;padding:.9cqw 1.6cqw;border:.35cqw solid #0008;font:italic 500 3.05cqw/1.2 Cabin,sans-serif;text-align:center;background:#ffffff40}
+.w-karta .w-nr{display:flex;justify-content:space-between;align-items:center;margin:.9cqw .8cqw 0;font:600 2.4cqw/1 Cabin,sans-serif;height:2.6cqw}
+.w-karta .w-nr span:last-child{display:flex;gap:.5cqw;align-items:center}
+.w-karta .w-nr svg{width:2.6cqw;height:2.6cqw;fill:#1a1410}
+/* Folia. Leży zawsze POD tekstem: na obrazku, na polu albo na ramce. */
+.w-folia{position:absolute;inset:0;pointer-events:none;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Cpath d='M0 0a20 20 0 0 0 40 0M-20 20a20 20 0 0 0 40 0M20 20a20 20 0 0 0 40 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/7cqw 7cqw,
+  radial-gradient(circle at var(--mx) var(--my),#fffc,#fff0 46%),
+  repeating-linear-gradient(115deg,#ff5a6e 0 4%,#ffd84a 8%,#6dff9a 13%,#4fd2ff 18%,#a07bff 23%,#ff5ad0 27%,#ff5a6e 31%) var(--mx) var(--my)/260% 260%;
+  mix-blend-mode:var(--mb,overlay);opacity:var(--fo,.55)}
+.w-okno .w-folia{inset:1.5cqw}
+.w-r1 .w-okno .w-folia{--fo:.28;--mb:hard-light}
+.w-r2 .w-pole .w-folia{--fo:.5;--mb:soft-light}.w-r2 .w-okno .w-folia{--fo:.14;--mb:hard-light}
+.w-r3 .w-pole .w-folia{--fo:.55;--mb:soft-light}.w-r3 .w-ram .w-folia{--fo:.5;--mb:hard-light}.w-r3 .w-okno .w-folia{--fo:.14;--mb:hard-light}
+.w-r2 .w-srodek,.w-r3 .w-srodek{background:#fffffff0;background:color-mix(in srgb,var(--k1) 62%,transparent);border-radius:1.2cqw;margin:1cqw 0;padding:.4cqw 1.6cqw}
+.w-r3 .w-ram{background:linear-gradient(135deg,#fff0a0,#d99a10 30%,#fff3ae 50%,#c07f06 72%,#ffe37a)}
+.w-r3 .w-naz b{text-shadow:0 0 .1cqw #fff,.25cqw .25cqw 0 #ffe27a,.45cqw .45cqw 0 #a86c00aa}
+/* tył */
+.w-tyl{container-type:inline-size;position:relative;width:100%;aspect-ratio:63/88}
+.w-tyl svg{display:block;width:100%;height:100%;border-radius:4.6cqw;box-shadow:0 1cqw 3cqw #0005}
+/* siła, która zmienia się w grze: złota po premii, czerwona po osłabieniu */
+.w-ms{border-radius:50%;display:grid;place-items:center;background:#fff;color:#1a1410;font-family:'Cabin Condensed',Cabin,sans-serif;font-weight:700;line-height:1;box-shadow:0 0 0 1.5cqw #1a1410}
+.w-ms.w-plus{background:#ffd21f}.w-ms.w-minus{background:#ff6b57}
+/* mała karta na stół */
+.w-mala{container-type:inline-size;position:relative;width:100%;aspect-ratio:63/88;font-family:'Cabin Condensed',Cabin,sans-serif}
+.w-mala .w-mr{position:absolute;inset:0;border-radius:7cqw;overflow:hidden;background:linear-gradient(135deg,#ffe04a,#f6bd0b);box-shadow:inset 0 0 0 .8cqw #8a5f00aa}
+.w-mala.w-r3 .w-mr{background:linear-gradient(135deg,#fff0a0,#d99a10 30%,#fff3ae 50%,#c07f06 72%,#ffe37a)}.w-mala.w-r3 .w-folia{--mb:hard-light;--fo:.5}
+.w-mala .w-mp{position:absolute;inset:5cqw;border-radius:3.5cqw;overflow:hidden;background:linear-gradient(170deg,var(--k1),var(--k2))}
+.w-mala img{display:block;width:100%;height:80%;object-fit:cover;object-position:50% var(--oy,30%)}
+.w-mala .w-mn{position:absolute;inset:auto 0 0;height:20%;display:grid;place-items:center;font-weight:700;font-size:var(--fm,16cqw);line-height:1;color:#1a1410;white-space:nowrap}
+.w-mala .w-ms{position:absolute;right:1cqw;top:1cqw;width:36cqw;height:36cqw;font-size:27cqw}
+.w-mala .w-pora{--pw:23cqw;position:absolute;left:2cqw;top:2cqw}
+.w-mala .w-kosz{position:absolute;left:1cqw;top:1cqw}.w-mala .w-kosz b{display:grid;place-items:center;width:30cqw;height:30cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c4,#eebc26 62%,#a87608);box-shadow:0 0 0 1.5cqw #1a1410;color:#1a1410;font-size:21cqw;line-height:1}
