@@ -8,6 +8,7 @@ import { KINO, WIDZOWIE, STOJACY, patrzy } from '../landmarks/kino-odlot.js';
 import { worldUniforms } from '../world/shared.js';
 
 const ZASIEG = 150, STILL = ['tote', 'backpack', 'cross'], FILM = 42, SMIECH = [31.4, 34.5]; // sekundy filmu (decor/kino-film.js), w których widownia się śmieje
+const ZAPAS = 170; // miejsca w puli dla osób, które powstają dopiero przy graczu: pasażerów pojazdów (110), skaterów, rodzin
 const PARY = [0, 2, 4, 6, 11], gladko = (t) => t * t * (3 - 2 * t);
 const poza = (i) => CLIPS.lezak.row + 0.5 + i;
 
@@ -15,7 +16,7 @@ export class Widownia {
   constructor(scene) { this.pool = People.of(scene); this.osoby = null; this.noc = false; this.pool.hooks.push((dt, t, C) => this.klatka(dt, t, C)); }
   // Postacie powstają dopiero przy pierwszym seansie, do którego gracz się zbliży; część miejsc w puli zostaje dla reszty miasta.
   obsadz() {
-    const wolne = MAX_PEOPLE - this.pool.free - 30, blisko = (q) => q.l.s * 100 + q.l.r, L = [...WIDZOWIE].sort((a, b) => blisko(a) - blisko(b)).slice(0, Math.max(0, wolne - STOJACY.length)), S = wolne > STOJACY.length ? STOJACY : [];
+    const wolne = MAX_PEOPLE - this.pool.free - ZAPAS, blisko = (q) => q.l.s * 100 + q.l.r, L = [...WIDZOWIE].sort((a, b) => blisko(a) - blisko(b)).slice(0, Math.max(0, wolne - STOJACY.length)), S = wolne > STOJACY.length ? STOJACY : [];
     const nowa = (o) => this.pool.add({ live: false, y: 0, rowA: 1, rowB: 1, mix: 0, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, play: null, dodge: null, open: 0, smile: 0, brow: 0, inside: 0, ...o });
     this.osoby = [
       ...L.map((w) => { const kubek = (w.nr * 7) % 10 < 3, [x, z] = KINO.w(w.l.u, w.l.v), p = nowa({ x, z, ang: patrzy(w.l), clip: 'lezak', shift: w.seed * 7, l: w.l, kubek, para: kubek ? 8 : PARY[Math.floor(w.seed * 97) % PARY.length], teraz: 0, t0: 0, dl: 1 }); this.pool.dress(p, person(w.seed, { clip: 'sit', with: kubek ? ['cup'] : [], without: STILL })); p.y = seatLift(p.who) * 0.8; p.teraz = p.para; p.rowA = p.rowB = poza(p.para); return p; }),

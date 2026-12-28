@@ -38,7 +38,9 @@ export class People {
     this.extras = new Extras(scene);
     this.sets[2][0].onBeforeRender = (r, s, c) => { this.gl = r; const e = c.matrixWorld.elements, L = Math.hypot(e[8], e[10]) || 1; Object.assign(this.cam, { x: e[12], y: e[13], z: e[14], fx: -e[8] / L, fz: -e[10] / L, flat: L, k: Math.tan((c.fov * Math.PI) / 360) * c.aspect, ready: true }); };
   }
-  add(a) { a.row = this.free++; if (a.row >= MAX_PEOPLE) throw new Error('Za dużo postaci'); this.actors.add(a); return a; }
+  // Wolny wiersz wyglądu. Gdy puli zabraknie, nowe osoby dzielą ostatni wiersz: wyglądają jednakowo, ale gra idzie dalej (błąd w tym miejscu zatrzymywał obraz).
+  wiersz() { if (this.free < MAX_PEOPLE) return this.free++; if (!this.pelna) { this.pelna = true; console.warn('Pula postaci jest pełna'); } return MAX_PEOPLE - 1; }
+  add(a) { a.row = this.wiersz(); this.actors.add(a); return a; }
   // Postać z cudzym wierszem wyglądu: pasażerowie dzielą wspólną garderobę i nie zajmują miejsca w teksturze.
   borrow(a) { this.actors.add(a); return a; }
   // Wygląd osoby bierze się z obsady (obsada.js); dawna siatka dorysowuje tylko rzeczy trzymane w dłoniach (`gole` = 1, gdy ich nie ma).

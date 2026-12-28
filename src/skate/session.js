@@ -26,6 +26,7 @@ import { B, nameOf } from '../player/gamepad.js';
 const KEY = 'warszawa3d.deska', calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SETTINGS = { scheme: 'gesty', level: 'normalny', goofy: false, rumble: true, sens: 1, stick: true, kamera: 'za' };
 const NONE = { fwd: 0, back: 0, side: 0, crouch: 0 }, B_LB = B.LB, B_UP = B.UP;
+const caly = (c) => Number.isFinite(c.x + c.y + c.z + c.yaw + c.pitch + c.fov); // zepsuta kamera (NaN) zostałaby taka do zejścia z deski, więc wraca za jeźdźca
 const cap = (t) => t[0].toUpperCase() + t.slice(1), num = (v, d = 0) => v.toFixed(d).replace('.', ',');
 
 // Łączy fizykę deski z wejściem, kamerą, wskaźnikami, menu i dźwiękiem.
@@ -169,13 +170,13 @@ export class SkateSession {
   }
   view(camera, dt) {
     const s = this.skater, C = this.controls, look = !this.input.gest, oczy = this.set.kamera === 'oczy' && s.state !== 'bail' && s.state !== 'off' && !!this.rider.bez; if (oczy !== this.zOczu) { this.onKamera?.(s.state === 'bail'); this.zOczu = oczy; this.cam.reset(s); this.cam.yaw = this.oczy.yaw; if (oczy) { this.oczy.reset(s); this.was = null; } else C.pitch = this.cam.pitch; } // przy glebie widać całe ciało
-    if (oczy) return this.widokZOczu(camera, dt); const c = this.cam.update(s, dt, look ? { yaw: C.yaw, pitch: C.pitch, calm: performance.now() - C.lastLook > 900 } : null);
+    if (oczy) return this.widokZOczu(camera, dt); let c = this.cam.update(s, dt, look ? { yaw: C.yaw, pitch: C.pitch, calm: performance.now() - C.lastLook > 900 } : null); if (!caly(c)) { this.cam.reset(s); c = this.cam.update(s, 1 / 60, null); }
     C.yaw = c.yaw; if (!look || performance.now() - C.lastLook > 900) C.pitch = this.cam.pitch;
-    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.07), c.z); const tr = calmMotion ? 0 : s.drga * 0.0045, r = () => (Math.random() - 0.5) * 2 * tr; camera.position.y += r() * 1.6; camera.rotation.set(c.pitch + r(), c.yaw + r() * 0.5, calmMotion ? 0 : -s.lean * Math.min(1, s.v / 6) * 0.02 + r()); const fov = c.fov + this.wide; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.07), c.z); const tr = calmMotion ? 0 : s.drga * 0.0045, r = () => (Math.random() - 0.5) * 2 * tr; camera.position.y += r() * 1.6; camera.rotation.set(c.pitch + r(), c.yaw + r() * 0.5, calmMotion ? 0 : -s.lean * Math.min(1, s.v / 6) * 0.02 + r()); const fov = c.fov + this.wide; if (!(Math.abs(camera.fov - fov) <= 0.05)) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
   widokZOczu(camera, dt) {
     const s = this.skater, C = this.controls; if (this.was) this.oczy.mysza(C.yaw - this.was[0], C.pitch - this.was[1]);
-    const c = this.oczy.update(s, dt, this.rider.oczy(this.glowa ??= [])), tr = calmMotion ? 0 : s.drga * 0.0035, r = () => (Math.random() - 0.5) * 2 * tr; C.yaw = c.yaw; C.pitch = c.pitch; this.was = [c.yaw, c.pitch];
-    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.03) + r(), c.z); camera.rotation.set(c.pitch + r(), c.yaw + c.zerk + r() * 0.5, calmMotion ? 0 : c.roll); const fov = Math.min(118, c.fov + this.wide); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    let c = this.oczy.update(s, dt, this.rider.oczy(this.glowa ??= [])); if (!caly(c)) { this.oczy.reset(s); c = this.oczy.update(s, 1 / 60, this.rider.oczy(this.glowa)); } const tr = calmMotion ? 0 : s.drga * 0.0035, r = () => (Math.random() - 0.5) * 2 * tr; C.yaw = c.yaw; C.pitch = c.pitch; this.was = [c.yaw, c.pitch];
+    camera.position.set(c.x, c.y - (calmMotion ? 0 : s.impact * 0.03) + r(), c.z); camera.rotation.set(c.pitch + r(), c.yaw + c.zerk + r() * 0.5, calmMotion ? 0 : c.roll); const fov = Math.min(118, c.fov + this.wide); if (!(Math.abs(camera.fov - fov) <= 0.05)) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 }

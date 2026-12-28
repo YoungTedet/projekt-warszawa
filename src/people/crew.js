@@ -63,7 +63,7 @@ export class Crew {
     this.pool = People.of(scene); this.pool.crew = this; this.rows = []; this.lists = new Map(); this.n = 0;
     this.actors = Array.from({ length: size }, () => this.pool.borrow({ live: false, x: 0, y: 0, z: 0, ang: 0, rowA: 1, rowB: 1, mix: 0, row: 0, inside: 1 }));
   }
-  look(i) { return (this.rows[i] ??= (() => { const row = this.pool.free++; this.pool.ubierz(row, wardrobe()[i]); return row; })()); }
+  look(i) { return (this.rows[i] ??= (() => { const row = this.pool.wiersz(); this.pool.ubierz(row, wardrobe()[i]); return row; })()); }
   // Załoga pojazdu; liczona raz i zapisywana do tekstury dla dalszych planów.
   list(kind, seed, make) { const k = `${kind}${seed}`; let l = this.lists.get(k); if (!l) { const r = make(); l = r.people ?? r; if (r.seats) { l.sort((a, b) => (b.driver ? 1 : 0) - (a.driver ? 1 : 0) || hash(seed, a.slot) - hash(seed, b.slot)); l.seats = [...r.seats.keys()].map((s) => [s, false]); } paint(this.pool.obsada, kind, seed, l, l.seats); this.lists.set(k, l); } return l; }
   // Widoczna liczba pasażerów członu: pierwszych n z listy (kierowca zawsze). Bez zmian nic nie kosztuje.
