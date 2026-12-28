@@ -1,0 +1,26 @@
+// Misja „Kebab o trzeciej w nocy”: zasady, teksty, dobór klientów na noc, miejsca przy budzie i drogi kolejki. Uruchom: npm run test:kebab
+import { readFileSync } from 'node:fs';
+globalThis.document ??= { createElement: () => ({ getContext: () => null, style: {} }) };
+const { CollisionWorld } = await import('../src/player/collision.js'), { applyLandmarks } = await import('../src/landmarks/registry.js'), { OSOBY, STALI } = await import('../src/people/obsada.js'), { DEFS } = await import('../src/people/clips.js'), { KARTY } = await import('../src/karty/dane.js');
+const Z = await import('../src/misje/kebab/zasady.js'), K = await import('../src/misje/kebab/kwestie.js'), M = await import('../src/misje/kebab/miejsce.js');
+let zle = 0; const ok = (w, t) => { if (!w) { zle++; console.log('  ŹLE:', t); } };
+// Zasady
+ok(Z.porownaj(['bulka', 'kurczak'], ['bulka', 'kurczak']).bledy === 0, 'ten sam kebab ma błąd'); ok(Z.porownaj(['bulka', 'kurczak'], ['bulka', 'wolowina']).bledy === 1, 'zamienione mięso to jeden błąd'); ok(Z.porownaj(['bulka', 'kurczak', 'cebula', 'ostry'], ['bulka', 'kurczak']).bledy === 2, 'dwa braki to dwa błędy');
+ok(Z.ocen(['bulka', 'cebula'], ['cebula'], 0, 1).jak === 'zle', 'kebab bez pieczywa'); ok(Z.ocen(['bulka', 'cebula'], ['bulka', 'cebula'], 0, 1).napiwek > Z.ocen(['bulka', 'cebula'], ['bulka', 'cebula'], 0, 0.1).napiwek, 'szybciej ma znaczyć więcej'); ok(Z.cierpliwosc(1, 'milo') > Z.cierpliwosc(1) && Z.cierpliwosc(1, 'szybko') < Z.cierpliwosc(1), 'styl zmienia cierpliwość'); ok(Z.skuch('pyskuje') === Z.skuch('milo') + 1, 'pyskowanie daje jedną skuchę więcej');
+// Klienci i teksty
+const ids = new Set(OSOBY.map((o) => o.id)), zenek = K.KLIENCI.find((k) => k.rola === 'staly'); ok(ids.has(STALI.lessi), 'szef spoza obsady');
+for (const k of K.KLIENCI) {
+  ok(ids.has(k.osoba) && k.osoba !== STALI.lessi, `${k.id}: osoba ${k.osoba}`); ok(DEFS[k.chod]?.stride && (!k.stoi || DEFS[k.stoi]), `${k.id}: ruch`); ok(k.gada?.o.length === 3, `${k.id}: trzy odpowiedzi`); if (k.rola === 'tosamo') continue;
+  const z = k.rola === 'final' ? zenek.z : k.z, sl = new Set([...k.m.sl, ...k.co.flatMap((c) => c.sl)]); ok(z.every((q) => sl.has(q)) && [...sl].every((q) => z.includes(q)), `${k.id}: z tekstów nie wynika zamówienie`); ok(z.every((q) => Z.WSZYSTKIE.includes(q)) && z.filter((q) => Z.GRUPA[q] === 'chleb').length === 1 && z.filter((q) => Z.GRUPA[q] === 'mieso').length === 1 && z.length >= 4, `${k.id}: niepełne zamówienie`);
+}
+ok(new Set(K.KLIENCI.filter((k) => k.rola !== 'final').map((k) => k.osoba)).size === K.KLIENCI.length - 1, 'dwóch klientów ma tę samą twarz'); for (const l of [K.NAZWA, K.CZYLI, K.BRAKUJE, K.ZBEDNE]) ok(Z.WSZYSTKIE.every((q) => l[q]), 'składnik bez tekstu');
+const teksty = [], num = []; const zbierz = (o) => { if (typeof o === 'string') teksty.push(o); else if (o && typeof o === 'object') { if (/^k\d+$/.test(o.id ?? '')) num.push(o.id); Object.values(o).forEach(zbierz); } }; zbierz(Object.fromEntries(Object.entries(K).filter(([, v]) => typeof v !== 'function'))); zbierz(K.znowuWybor('1:00')); ok(!teksty.some((t) => /[—–]/.test(t)), 'długa kreska w tekście'); ok(new Set(num).size === num.length, `powtórzony numer kwestii: ${num.filter((q, i) => num.indexOf(q) !== i)}`);
+// Noc: 200 losowań
+for (let i = 0; i < 200; i++) { const od = i % 5, n = Z.noc(K.KLIENCI, Math.random, od); ok(new Set(n.map((k) => k.id)).size === n.length, 'klient dwa razy'); ok(n.at(-1).rola === 'final' && n.at(-1).z === zenek.z, 'noc kończy Zenek'); ok(od || (n[0].rola === 'staly' && n.length === 13), `noc ma ${n.length} klientów`); ok(n.every((k, j) => k.z.length >= 4 && k.m.t && (!j || k.h >= n[j - 1].h)), 'pusty klient albo zła kolejność'); const t = n.findIndex((k) => k.rola === 'tosamo'); if (t > 0) { const a = n[t - 1].z, b = n[t].z; ok(a.includes('cebula') !== b.includes('cebula') && a.filter((q) => q !== 'cebula').every((q) => b.includes(q)), '„to samo” nie zgadza się z poprzednim'); } }
+ok(KARTY.kebab, 'nie ma karty kebab');
+// Miejsca i drogi: nikt nie wchodzi w budę, stoliki ani w szefa
+const city = JSON.parse(readFileSync(new URL('../public/data/city.json', import.meta.url), 'utf8')); applyLandmarks(city); const col = CollisionWorld.fromCity(city), wolne = ([u, v], r, co) => { const [x, z] = M.zBudy(u, v); ok(!col.hits(x, z, 0, r, 1.7, 0, 0), `${co} (${u.toFixed(1)}, ${v.toFixed(1)}) w przeszkodzie`); };
+{ const [x, z] = M.zBudy(2, 1.5); ok(col.hits(x, z, 0, 0.2, 1.7, 0, 0), 'test nie widzi ściany budy'); }
+for (const [co, p] of [['szef', M.SZEF], ['rozmowa', M.ROZMOWA], ['deska', M.DESKA], ...M.KOLEJKA.map((p) => ['kolejka', p])]) wolne(p, 0.25, co); { const [x, z] = M.start(); const [u, v] = M.naBude(x, z); wolne([u, v], 0.3, 'start'); }
+const droga = (l, co) => { for (let i = 1; i < l.length; i++) for (let k = 0; k <= 1; k += 0.05) wolne([l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k], 0.2, co); }; for (const q of M.KOLEJKA) droga([...M.WEJSCIE, q], 'przyjście'); droga([M.KOLEJKA[0], ...M.ODEJSCIE], 'odejście');
+console.log(zle ? `Misja z kebabem: ${zle} błędów` : `Misja z kebabem: dobrze (${K.KLIENCI.length} klientów, ${teksty.length} napisów)`); process.exit(zle ? 1 : 0);

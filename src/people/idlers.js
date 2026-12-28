@@ -43,7 +43,9 @@ export class Idlers {
       if (/^sit/.test(s.clip)) p.y += seatLift(s.who);
     }
   }
-  awake(s) { return !!s && !(this.birds?.night && ((s.rola && s.rola !== 'karty') || /^(lotus|hug|lean|lie)/.test(s.clip))); } // nocą nikt nie leży na trawnikach
+  // Na czas misji znikają ludzie, których miejsce spełnia test (src/misje/kebab); null: wracają.
+  zwolnij(test) { this.bez = test; for (const p of this.people) if (p.spot && !p.talk) p.live = this.awake(p.spot); }
+  awake(s) { return !!s && !this.bez?.(s) && !(this.birds?.night && ((s.rola && s.rola !== 'karty') || /^(lotus|hug|lean|lie)/.test(s.clip))); } // nocą nikt nie leży na trawnikach
   // Rozglądanie się stojących i siedzących; rozmówcy trzymają wzrok na grupie, a kto patrzy w telefon, podnosi go rzadko.
   glance(p, dt, t, C) {
     const d = Math.hypot(p.x - C.x, p.z - C.z); if (d > 45 || /^(lie|photo|lean|guitar|barista)/.test(p.clip)) return; const busy = /hone$/.test(p.clip), group = /^(talk|listen|sitTalk|clap)$/.test(p.clip);

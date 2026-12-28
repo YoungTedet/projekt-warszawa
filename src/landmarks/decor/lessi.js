@@ -98,7 +98,7 @@ const m0 = (a, b) => (a + b) / 2;
 function glow(C, [u, v]) {
   const p = []; for (let i = 0; i < 4; i++) { const y = 1.2 + i * 0.22, P = [[u - 0.2, y], [u + 0.2, y], [u + 0.2, y + 0.035], [u - 0.2, y + 0.035]].map(([a, b]) => { const [x, z] = C.world(a, v - 0.262); return [x, b, z]; }); p.push(...P[0], ...P[1], ...P[2], ...P[0], ...P[2], ...P[3]); }
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff5a1c })); m.userData.lod = { at: 90, near: g, far: null }; return m;
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff5a1c })); m.name = 'żar Lessi'; m.userData.lod = { at: 90, near: g, far: null }; return m;
 }
 
 // Para: karty zwrócone do widza, szum przesuwa się w górę. Źródło: [u, y, v, szerokość, wysokość].
@@ -108,5 +108,5 @@ function steam(C, { uTime, uLamps }, list) {
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime, uLamps },
     vertexShader: 'attribute vec3 aCard; varying vec3 q; void main(){ q = vec3(aCard.x / aCard.z, aCard.y, position.x); vec2 d = normalize(cameraPosition.xz - position.xz); vec3 p = position + vec3(d.y, 0., -d.x) * aCard.x * (0.5 + aCard.y); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
     fragmentShader: `varying vec3 q; uniform float uTime, uLamps; ${NOISE} void main(){ float t = uTime; vec2 p = vec2(q.x * 2.2 + 0.4 * sin(q.y * 4. - t * 0.7) + q.z, q.y * 2.4 - t * 0.55); float n = nVal(p * 1.6) * 0.65 + nVal(p * 3.7 + 7.) * 0.35, e = smoothstep(0.5, 0.12, abs(q.x)) * smoothstep(0., 0.12, q.y) * smoothstep(1., 0.35, q.y); gl_FragColor = vec4(mix(vec3(0.92), vec3(0.85, 0.72, 0.55), uLamps), smoothstep(0.36, 0.85, n) * e * 0.55); }` }));
-  m.name = 'para'; m.renderOrder = 5; m.userData.lod = { at: 70, near: g, far: null }; return m;
+  m.name = 'para Lessi'; m.renderOrder = 5; m.userData.lod = { at: 70, near: g, far: null }; return m;
 }
