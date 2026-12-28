@@ -68,7 +68,7 @@ Widać odcinek od łącznika Domów Centrum (między Sawą a Warsem) i Chmielnej
 
 ## 2. Złote Tarasy wieczorem
 
-Film Z, 27:05–31:20, po zmroku, sucho. Film z początku grudnia, więc **część świateł to dekoracja świąteczna**; kolumna „Stałe?” to moja ocena: „tak” = element budynku lub szyld, „sezon” = światełka i figury świąteczne. Gra jest w czerwcu, więc „sezon” tylko na życzenie Tadeusza.
+Film Z, 27:05–31:20, po zmroku, sucho. Film z początku grudnia, więc **część świateł to dekoracja świąteczna**; kolumna „Stałe?” to moja ocena: „tak” = element budynku lub szyld, „sezon” = światełka i figury świąteczne. Gra dzieje się we wczesnej jesieni, więc „sezon” pomijamy, z jednym wyjątkiem: **lampki na balustradzie zostają**, bo Tadeusz przysłał ten kadr jako wzór.
 
 | Film | Miejsce | Co widać | Wymiary | Stałe? | Pewn. | W grze |
 |---|---|---|---|---|---|---|
@@ -123,3 +123,39 @@ Film S, lipiec 2026, pochmurny wieczór, światło dzienne rozproszone. **Mapa g
 
 Zgaduję: „odciski” na placu Pięciu Rogów i turkusowe jajo to jeden zamysł artystyczny; film nazywa jajo tylko „słynnym jajem”.
 Dopisek (S 6:23, 6:38): wokół pni okrągłe oprawy wpuszczone w posadzkę i ciaśniejszy wianek odcisków; czarna, poczwórna skrzynia na segregowane śmieci z białymi znakami (ok. 2 × 0,6 × 1 m); narożny dom towarowy z półkolistymi oknami antresoli i jasną markizą; obok nowy budynek z falistym pasem brązowych listew i dwiema liniami ciepłego światła; po drugiej stronie długi ogródek pod czarną, składaną pergolą, obsadzony zielenią.
+
+## 4. Centrum nocą
+
+Filmy N (czerwiec 2025) i Z (grudzień 2026), w obu sucho: **odbić w kałużach nie ma, połysk dają tylko gładkie posadzki**. Barwy oceniam z nagrania, a aparat sam dobiera balans bieli, więc pewne są różnice między lampami w jednym kadrze, a nie liczby. W kodzie gry jest jedna barwa lamp dla całego miasta: `kwLampCol` = (0,96; 0,71; 0,44) w `src/world/light.js`.
+
+### Lampy
+
+| Film | Miejsce | Co widać | Rozstaw, wymiary | Pewn. | W grze |
+|---|---|---|---|---|---|
+| Z 23:20, 25:40, 26:35 | Emilii Plater, plac przy Pałacu | Wysokie, cienkie słupy z jedną lub dwiema małymi, **neutralnie białymi** głowicami; na płytach wyraźne, pojedyncze cienie ludzi i słupków | słup ok. 10–12 m, co ok. 25–30 m | 3 | te same ciepłe lampy co wszędzie |
+| Z 12:40, 13:20 | rondo ONZ | Lampy cieplejsze, bursztynowobiałe, na przejściu jasno; pasy i czerwony przejazd rowerowy czytelne jak w dzień | słup ok. 10 m | 2 | jw. |
+| Z 15:00, 15:50 | Świętokrzyska | Chodnik przy ścianie **ciemny**, światło daje dopiero witryna; przy hotelu lub banku rząd ciepłych, pionowych kinkietów na pilastrach | kinkiet ok. 1 m, co ok. 4 m, na wys. ok. 4 m | 3 | rzędu kinkietów nie szukałem |
+| Z 18:00, 22:10 | park Świętokrzyski | Czarne latarnie retro z jednym, ciepłym kloszem w kształcie korony; między nimi alejka prawie czarna | ok. 4–4,5 m, co ok. 20–25 m | 3 | latarnie parkowe są; ciemność między nimi: ? |
+| N 12:00–20:00, 34:40–42:40 | Chmielna | Retro, jeden klosz, **mocno żółte** światło: osobne plamy na jasnych płytach, długie cienie drzew, ciemne przerwy | ok. 5–6 m, co ok. 20 m; plama ok. 10 m | 3 | rozstaw: ? |
+| N 22:00–29:20 | Nowy Świat | Ozdobne latarnie o bielszym świetle, przez to ulica chłodniejsza od Chmielnej | | 2 | poza mapą |
+| N 5:00, 6:00 | park przy Pałacu | Prawie czarno, w koronach pojedyncze plamy **fioletu**; dalej scena lub bar z liniami LED, fiolet i błękit | | 2 | ? |
+
+### Witryny, ekrany, budynki
+
+| Film | Miejsce | Co widać | Wymiary | Pewn. | W grze |
+|---|---|---|---|---|---|
+| N 9:00, 9:30 | Domy Centrum od Marszałkowskiej | Górne piętra to czarne szkło z dużymi, równo świecącymi planszami (zieleń, pomarańcz, czerń, czerwień); **parter i antresola tak jasne, że oświetlają przejście dla pieszych** | jasny pas ok. 6–8 m wys. | 3 | plansze są; siła światła parteru na chodniku: porównać na zrzucie |
+| N 10:00, 10:25 | podcień Domów Centrum | Sufit podcienia świeci różowoczerwono od neonów, posadzka z ciepłym połyskiem, czarne, kwadratowe semafory | sufit ok. 4 m | 3 | ? |
+| N 10:45 | łącznik do Pasażu Wiecha | Polerowana posadzka z ciemnymi pasami **odbija pomarańczowy neon** w całości, rozmyty w pionie | | 3 | ? |
+| Z 15:00 | Świętokrzyska, drogeria | Witryna chłodnobiała, z ekranami i czerwonym pasem u dołu; światło na chodniku sięga ok. 3 m i gaśnie | | 3 | |
+| Z 24:30, 25:40, 26:35 | Emilii Plater, strona zachodnia | Kolejno: okrągły biurowiec z ciągłymi, **ciepłymi pasami światła na każdym piętrze**; wielki, niebieskofioletowy ekran na ścianie; ekrany na centrum handlowym; wieżowce z rozrzuconymi, białymi oknami i świecącym napisem na szczycie | ekran ok. 18 × 12 m | 3 | ekran narożny Złotych Tarasów jest; pozostałe: ? |
+| Z 23:20 | wieżowiec na północ od Złotych Tarasów | **Cienka, czerwona linia światła** wzdłuż krawędzi na całą wysokość | | 3 | ? |
+| Z 12:40, 13:20 | rondo ONZ | Wieżowce: świeci ok. 1/3–1/2 okien, przeważnie całymi piętrami, biel neutralna; na jednym bloku pionowa, niebieska smuga światła | | 3 | |
+| Z 22:10 | park, bar z ogródkiem | Trzy lub cztery równoległe **sznury ciepłych żarówek** nad ogródkiem | żarówka co ok. 0,5 m, na wys. ok. 3 m | 3 | ? |
+| N 42:40 | zachodni koniec Chmielnej | Drewniane zadaszenie z żarówkami, czerwone leżaki, obok sklep zalany zielenią | | 3 | ? |
+| N 8:00, 45:45 | rondo Dmowskiego | Bardzo jasna, biała lub różowobiała plansza na ścianie naprzeciw hotelu, świeci na cały narożnik; okrągły słup ogłoszeniowy z podświetlonym, kolorowym plakatem pod białym daszkiem | plansza ok. 20 × 12 m; słup ok. 1,5 × 5 m | 3 | ? |
+| N 45:20, 45:45 | Rotunda | Szkło z chłodnoniebieskim światłem od środka, biała, zygzakowa krawędź dachu; przed nią czerwony totem i rząd hulajnóg | totem ok. 2,2 m | 3 | Rotunda jest; światło: ? |
+| N 46:30–48:10 | przejście pod rondem | **Chłodnobiałe** światło, szara, lekko lśniąca posadzka z jasnymi zaciekami; na okładzinie ściany jedna, przerywana smuga odbicia listwy; nierdzewna, podwójna poręcz | poręcz ok. 0,9 i 0,7 m | 3 | przejścia są; smuga na ścianie: ? |
+| Z 18:00–21:50 | park Świętokrzyski, ogrody światła | Wielkie, świecące kwiaty, dmuchawce i motyle, zabarwiają alejkę na czerwono i zielono | 5–6 m | 3 | sezon zimowy, **nie dodawać** |
+
+Zasada z obu filmów: **duże ulice są chłodnobiałe, Chmielna i park ciepłe, a najjaśniejsze przy ziemi są witryny, nie latarnie.** Niebo jest prawie czarne; granat widać tylko na początku filmu Z, tuż po zachodzie.

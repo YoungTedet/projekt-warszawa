@@ -1,3 +1,4 @@
+import { OKLADKI } from './kiosk.js';
 import { readyMaterial, readyModel, readyWall, readyLod } from './gotowe.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -168,11 +169,9 @@ export function buildStreet(tile, streets = []) {
       for (const [n, y0, y1, k0, w, turn] of [[5, 0.42, 1.38, 4, 0.64, 0.4], [4, 1.43, 2.77, 0, 0.89, 0]]) for (let k = 0; k < n; k++) { const i = k0 + k, c = turn - ((k + 0.5) / n) * T + q(i) * 0.16, h = w / 0.6 / 2, d = q(i + 9) * 0.07; P.bill(p.x, p.z, 0.595 + (i % 3) * 0.004, y0 + d, y1 + d, c + h, c - h, A.poster[(i + pick(p.x, p.z, 5)) % 5], 0.2, on(hang(PLAKATY, p.x, p.z, i), i, LOOK.PAPIER), q(i + 17) * 0.05); }
     }
     else if (p.type === PROP.BILLBOARD) for (const k of [0, 1]) P.quad(p.x + Math.cos(p.a + Math.PI * (k + 0.5)) * 0.09, 3, p.z + Math.sin(p.a + Math.PI * (k + 0.5)) * 0.09, p.a + Math.PI * (k + 0.5), p.len * 0.98, 2.1, A.poster[(pick(p.x, p.z, 5) + k) % 5], 0.3, fotoOn(fotoCrop(hang(SZEROKIE, p.x, p.z, k), (p.len * 0.98) / 2.1), LOOK.TABLICA, p.x + k * 3, p.z));
-    else if (p.type === PROP.KIOSK) { // okładki gazet w oknach: te same miejsca co kolorowe kartki w modelu
-      const cover = (u, v, y, a, w, i) => P.quad(...at(F(p, u, v), y), a, w, 0.262, A.poster[i % 5], 0.12, fotoOn(fotoCrop(PLAKATY[(i * 7 + pick(p.x, p.z, 11)) % PLAKATY.length], w / 0.262), LOOK.FOLIA, u * 9 + y, v));
-      for (let i = 0; i < 24; i++) cover((-0.42 + (i % 8) * 0.12) * p.len, 1.036, 1.20 + (i >> 3) * 0.33, p.a + Math.PI / 2, 0.073 * p.len, i);
-      for (const k of [-1, 1]) for (let i = 0; i < 10; i++) cover(k * (0.496 * p.len + 0.006), -0.62 + (i % 5) * 0.31, 1.25 + (i >= 5 ? 0.42 : 0), p.a + (k > 0 ? 0 : Math.PI), 0.195, 24 + i + (k > 0 ? 10 : 0));
-    }
+    else if (p.type === PROP.KIOSK) OKLADKI.forEach(([x, z, y, s], i) => { // okładki gazet za szybami: te same miejsca co kolorowe kartki w modelu (kiosk.js)
+      const w = s ? 0.195 : 0.073 * p.len; P.quad(...at(F(p, x * p.len, z), y), p.a + (s ? (s > 0 ? 0 : Math.PI) : Math.PI / 2), w, 0.262, A.poster[i % 5], 0.3, fotoOn(fotoCrop(PLAKATY[(i * 7 + pick(p.x, p.z, 11)) % PLAKATY.length], w / 0.262), LOOK.FOLIA, x * 25 + y, z));
+    });
     else if (p.type === PROP.SHELTER) {
       for (const k of [0, Math.PI]) P.quad(...at(F(p, 2 + (k ? -0.062 : 0.062), 0.56), 1.28), p.a + k, 1.0, 1.68, A.poster[(pick(p.x, p.z, 5) + (k ? 1 : 0)) % 5], 1, fotoOn(fotoUv(hang(PLAKATY, p.x, p.z, k ? 1 : 0)), LOOK.GABLOTA, p.x + k, p.z));
       P.quad(...at(F(p, -1.2, 0.03), 1.5), p.a + Math.PI / 2, 0.62, 0.93, A.poster[TIMETABLE_CELL]); const [x, z] = F(p, -2.55, 1.45); put('post', x, z, 0); both(x, 2.68, z, p.a, 0.55, 0.55, A.sign[ART.STOP], 0, 0.035);

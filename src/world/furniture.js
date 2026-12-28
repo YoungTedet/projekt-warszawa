@@ -12,12 +12,17 @@ import { worldUniforms } from './shared.js';
 import { POST, postMaterial, postLod, postLean } from './slupki.js';
 import { readyMaterial, readyModel, readyWall, readyLod } from './gotowe.js';
 import { cafeMaterial } from './tkaniny.js';
-import { szafa, NADRUK, nadrukMaterial } from './paczkomat.js';
+import { szafa, NADRUK, NADRUK_HD, nadrukMaterial } from './paczkomat.js';
+import { skrzynka, skrzynkaDruk } from './skrzynka.js';
+import { kiosk, kioskDruk, KIOSK_SZYBY } from './kiosk.js';
+import { nadruki } from '../landmarks/decor/druk-miasta.js';
 import { STYLE, cafeSet, cafeTable, cafeStand, cafeCanopy } from './ogrodek.js';
 
 const { PI, sin, cos } = Math, S2 = [-1, 1], screw = (x, y, z, axis = 'y', r = 0.008) => { const g = cyl(r, r * 1.1, 0.005, 8, 0, 0, 0); if (axis === 'x') g.rotateZ(PI / 2); if (axis === 'z') g.rotateX(PI / 2); return paint(g.translate(x, y, z), ...mat('stal', 0.45)); };
 // Para modeli: prosty i dokładny (parts.js), budowane raz.
 const cache = new Map(), pair = (key, make) => { if (!cache.has(key)) { const l = [make(), hd(make)]; for (const g of l) g.name = key; cache.set(key, l); } return cache.get(key); }; // nazwy czyta scripts/sit-test.mjs
+
+const drukow = new Map(), druk = (key, make) => { if (!drukow.has(key)) drukow.set(key, make()); return drukow.get(key); }; // napisy na wspólnym atlasie, jedna geometria na rodzaj przedmiotu
 
 // Latarnia uliczna: czarny maszt 10,5 m z krótkim wysięgnikiem i płaską oprawą LED.
 const MAST = [0.028, 0.03, 0.033], HEAD = { reach: 1.75, y: 10.42 };
@@ -67,22 +72,6 @@ const shelter = () => { // tył w osi x, dach w stronę +z; szyby osobno (GLASS)
 const rack = () => { const C = [0.5, 0.52, 0.54]; return made('ocynk', mergeGeometries(isFine() // stojak rowerowy: gięta rura na dwóch stopach
   ? [paint(pipe([[-0.4, 0.006, 0], [-0.4, 0.79, 0], [0.4, 0.79, 0], [0.4, 0.006, 0]], 0.0245, 0.14, 20), ...C), paint(pipe([[-0.4, 0.34, 0], [0.4, 0.34, 0]], 0.014), ...C), ...S2.flatMap((k) => [paint(cyl(0.075, 0.078, 0.009, 24, k * 0.4, 0.0045, 0), ...C), ...[0, 1, 2, 3].map((q) => screw(k * 0.4 + cos((q + 0.5) * PI / 2) * 0.055, 0.0105, sin((q + 0.5) * PI / 2) * 0.055))])]
   : [...[-0.4, 0.4].map((x) => paint(box(0.045, 0.78, 0.045, x, 0.39, 0), ...C)), paint(box(0.845, 0.045, 0.045, 0, 0.79, 0), ...C)])); };
-const kiosk = (L) => { // przeszklony z trzech stron, z tyłu żaluzja i drzwi
-  const f = isFine(), K = [0.13, 0.16, 0.165], out = [paint(box(L, 0.55, 2.1, 0, 0.275, 0), 0.10, 0.12, 0.125), paint(box(0.98 * L, 1.6, 2.04, 0, 1.35, 0), ...mat('zwykly', 0.035, 0.045, 0.05)), paint(box(1.07 * L, 0.34, 2.35, 0, 2.32, 0.06), ...K), paint(box(1.09 * L, 0.05, 2.41, 0, 2.52, 0.06), 0.30, 0.31, 0.31), paint(box(0.9 * L, 0.16, 0.02, 0, 2.32, 1.24), 3, 2.9, 2.6),
-    ...[-0.485, 0.485].flatMap((x) => [-1.02, 1.02].map((z) => paint(box(0.098, 1.62, 0.09, x * L, 1.35, z), ...K))), ...[-0.2, 0.2].map((x) => paint(box(0.045, 1.6, 0.05, x * L, 1.35, 1.03), ...K)), paint(box(1.02 * L, 0.05, 0.4, 0, 0.98, 1.16), 0.45, 0.46, 0.46),
-    ...Array.from({ length: 24 }, (_, i) => { const c = [[0.26, 0.05, 0.04], [0.32, 0.25, 0.09], [0.05, 0.12, 0.22], [0.40, 0.39, 0.35], [0.07, 0.15, 0.11], [0.20, 0.09, 0.14]][(i * 5 + (i >> 3)) % 6]; return paint(box(0.075 * L, 0.27, 0.012, (-0.42 + (i % 8) * 0.12) * L, 1.20 + (i >> 3) * 0.33, 1.026), ...PAPER(c)); }),
-    ...S2.flatMap((k) => Array.from({ length: 10 }, (_, i) => paint(box(0.017, 0.27, 0.2, k * 0.493 * L, 1.25 + (i >= 5 ? 0.42 : 0), -0.62 + (i % 5) * 0.31), ...PAPER([[0.36, 0.35, 0.31], [0.22, 0.06, 0.05], [0.07, 0.14, 0.21], [0.29, 0.22, 0.08]][(i * 3 + k + 1) % 4])))),
-    ...Array.from({ length: 7 }, (_, i) => paint(box(0.42 * L, 0.05, 0.02, 0.22 * L, 0.75 + i * 0.2, -1.03), 0.20, 0.23, 0.235)), paint(box(0.3 * L, 1.95, 0.02, -0.25 * L, 1.0, -1.055), 0.15, 0.18, 0.19), paint(box(0.034, 0.14, 0.05, -0.13 * L, 1.05, -1.08), 0.5)];
-  if (f) { // okienko sprzedaży, lada na wspornikach, obróbki, klimatyzator na dachu, kasetony cokołu
-    out.push(...[-1, 0, 1].map((k) => paint(sweep([[k * 0.42 * L, 0.72, 1.06], [k * 0.42 * L, 0.80, 1.12], [k * 0.42 * L, 0.952, 1.33]], flat(0.03, 0.012, 0.004), { up: [1, 0, 0] }), ...K)), ...[-0.33, 0, 0.33].map((x) => paint(box(0.30 * L, 0.40, 0.012, x * L, 0.28, 1.052), 0.12, 0.145, 0.15)), paint(box(0.36 * L, 0.03, 0.035, 0, 1.62, 1.045), ...steel), paint(pipe([[-0.53 * L, 2.545, 1.24], [0.53 * L, 2.545, 1.24]], 0.012), ...steel));
-    out.push(paint(box(0.82, 0.30, 0.55, 0.28 * L, 2.70, -0.4), ...mat('blacha', 0.60, 0.61, 0.60)), paint(cyl(0.20, 0.20, 0.03, 24, 0.28 * L, 2.86, -0.4), ...mat('plastik', 0.05)), ...[0.4, 0.8, 1.6].map((y) => paint(cyl(0.012, 0.012, 0.08, 10, -0.398 * L, y, -1.068), ...steel)), ...Array.from({ length: 24 }, (_, i) => paint(box(0.042 * L, 0.018, 0.004, (0.052 + (i % 8) * 0.048) * L, 0.62 + (i >> 3) * 0.022, -1.052), 0.05)));
-  }
-  return made('lakier', mergeGeometries(out));
-};
-const post = () => { const f = isFine(), R = [0.62, 0.05, 0.06]; // skrzynka pocztowa
-  if (!f) return made('lakier', mergeGeometries([paint(box(0.45, 0.8, 0.36, 0, 0.9, 0), ...R), paint(cyl(0.05, 0.05, 0.5, 6, 0, 0.25, 0), 0.2), paint(box(0.3, 0.03, 0.02, 0, 1.15, 0.185), 0.05)]));
-  return made('lakier', mergeGeometries([paint(softBox(0.45, 0.78, 0.36, 0.035).translate(0, 0.89, 0), ...R), paint(softBox(0.47, 0.055, 0.385, 0.02).translate(0, 1.285, 0.006), ...R), paint(cyl(0.05, 0.05, 0.5, 6, 0, 0.25, 0), 0.2), paint(cyl(0.12, 0.13, 0.02, 24, 0, 0.01, 0), 0.2), paint(box(0.30, 0.032, 0.012, 0, 1.15, 0.182), 0.03), paint(sweep([[-0.165, 1.175, 0.18], [-0.165, 1.185, 0.205], [-0.165, 1.168, 0.225]].map(([x, y, z]) => [x, y, z]), flat(0.33, 0.004, 0.0015), { up: [1, 0, 0] }).translate(0.165, 0, 0), ...R),
-    paint(box(0.36, 0.40, 0.008, 0, 0.80, 0.181), 0.56, 0.045, 0.054), paint(box(0.14, 0.19, 0.004, 0.0, 0.86, 0.187), ...mat('papier', 0.72, 0.70, 0.64)), ...[0.92, 0.90, 0.88, 0.85, 0.83, 0.81].map((y) => paint(box(0.10, 0.004, 0.0045, 0, y, 0.188), 0.12)), paint(cyl(0.011, 0.011, 0.012, 14, 0, 0, 0).rotateX(PI / 2).translate(0.145, 0.72, 0.188), ...steel), ...S2.map((k) => paint(cyl(0.008, 0.008, 0.07, 10, -0.178, 0.80 + k * 0.15, 0.184), ...R))])); };
 const billboard = (L) => made('lakier', mergeGeometries([paint(box(L, 2.2, 0.16, 0, 3.0, 0), ...mat('papier', 0.9)), paint(box(1.03 * L, 0.1, 0.22, 0, 1.88, 0), 0.15), paint(box(1.03 * L, 0.1, 0.22, 0, 4.1, 0), 0.15), paint(cyl(0.16, 0.28, 1.9, 8, 0, 0.95, 0), 0.2), ...(isFine() ? [paint(turned([[0, 0], [0.42, 0], [0.425, 0.02], [0.30, 0.04], [0, 0.04]], 32), 0.2), ...[0, 1, 2, 3, 4, 5].map((k) => screw(cos(k * PI / 3) * 0.355, 0.045, sin(k * PI / 3) * 0.355, 'y', 0.018)), ...S2.map((k) => paint(box(0.05, 2.24, 0.20, k * (L / 2 + 0.03), 3.0, 0), 0.15)), ...S2.flatMap((k) => [-0.3, 0.3].map((x) => paint(pipe([[x * L, 4.14, k * 0.05], [x * L, 4.22, k * 0.30], [x * L, 4.18, k * 0.46]], 0.014, 0.06), 0.15))), ...S2.flatMap((k) => [-0.3, 0.3].map((x) => paint(box(0.34, 0.05, 0.10, x * L, 4.165, k * 0.47), 0.12)))] : [])]));
 const bin = () => { // kosz uliczny: walec z daszkiem na czterech wspornikach
   const f = isFine(), q = 0.42, W = 0.42; if (!f) return made('lakier', mergeGeometries([paint(new THREE.CylinderGeometry(0.48 * q, 0.48 * q, 0.76, 14).translate(0, 0.44, 0), ...DARK), paint(new THREE.CylinderGeometry(0.42 * q, 0.42 * q, 0.08, 12).translate(0, 0.04, 0), 0.03), ...[0.2, 0.68].map((y) => paint(new THREE.CylinderGeometry(0.492 * q, 0.492 * q, 0.03, 14, 1, true).translate(0, y, 0), ...steel)),
@@ -99,7 +88,7 @@ const bin = () => { // kosz uliczny: walec z daszkiem na czterech wspornikach
 const ledge = (L) => made('beton', mergeGeometries([paint(box(L, 0.40, 0.68, 0, 0.2, 0), ...STONE), paint(box(L, 0.025, 0.7, 0, 0.4075, 0), 0.48, 0.47, 0.46), ...[-0.34, 0.34].map((z) => paint(box(L, 0.035, 0.03, 0, 0.405, z), ...mat('stal', 0.75, 0.68, 0.45)))]));
 const rail = (L) => { const f = isFine(), n = f ? Math.max(3, Math.round(L / 2) + 1) : 3; return made('lakier', mergeGeometries([paint(f ? softBox(L, 0.06, 0.06, 0.007, 2).translate(0, 0.37, 0) : box(L, 0.06, 0.06, 0, 0.37, 0), 0.72, 0.16, 0.1), ...Array.from({ length: n }, (_, i) => (-0.46 + (0.92 * i) / (n - 1)) * L).flatMap((x) => [paint(box(0.045, 0.34, 0.045, x, 0.17, 0), 0.3, 0.3, 0.32), paint(box(0.16, 0.012, 0.3, x, 0.006, 0), 0.3, 0.3, 0.32), ...(f ? [-0.11, 0.11].map((z) => screw(x, 0.015, z, 'y', 0.011)) : [])])])); };
 // Model danego przedmiotu: długość w metrach albo wariant. Bez wpisu typ rysuje street.js.
-const MODEL = { [PROP.LEDGE]: ledge, [PROP.RAIL]: rail, [PROP.COLUMN]: column, [PROP.RACK]: rack, [PROP.LOCKER]: szafa, [PROP.KIOSK]: kiosk, [PROP.POST]: post, [PROP.BILLBOARD]: billboard, [PROP.BIN]: bin };
+const MODEL = { [PROP.LEDGE]: ledge, [PROP.RAIL]: rail, [PROP.COLUMN]: column, [PROP.RACK]: rack, [PROP.LOCKER]: szafa, [PROP.KIOSK]: kiosk, [PROP.POST]: skrzynka, [PROP.BILLBOARD]: billboard, [PROP.BIN]: bin };
 const GLASS = mergeGeometries([new THREE.BoxGeometry(3.94, 1.70, 0.012).translate(0, 1.18, 0), new THREE.BoxGeometry(4.26, 0.014, 1.66).translate(0, 2.49, 0.71), new THREE.BoxGeometry(0.012, 1.70, 1.0).translate(-2, 1.18, 0.55)]);
 // Modele z meble.dat i ulica.dat (gotowe.js): ławki, wiata i latarnia parkowa; z daleka i do czasu pobrania stoją nasze.
 const named = (g, name) => Object.assign(g, { name });
@@ -115,9 +104,10 @@ lampMaterial.onBeforeCompile = (sh) => {
   withMaterial(sh);
   sh.uniforms.uLamps = worldUniforms.uLamps;
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamps;')
-    .replace('#include <color_fragment>', '#include <color_fragment>\nbool head = vColor.r > 2.; if (head) diffuseColor.rgb = vec3(0.7);')
-    .replace('#include <opaque_fragment>', 'if (head) outgoingLight += vec3(3.2, 2.1, 1.1) * uLamps;\n#include <opaque_fragment>');
+    .replace('#include <color_fragment>', '#include <color_fragment>\nbool head = vColor.r > 2., wnetrze = !head && vColor.b > 2.; if (head) diffuseColor.rgb = vec3(0.7); if (wnetrze) diffuseColor.b = vColor.b - 4.;')
+    .replace('#include <opaque_fragment>', 'if (head) outgoingLight += vec3(3.2, 2.1, 1.1) * uLamps; if (wnetrze) outgoingLight += diffuseColor.rgb * vec3(1., 0.88, 0.70) * (0.16 + 0.95 * uLamps);\n#include <opaque_fragment>');
 };
+// `wnetrze` (barwa z b + 4, kiosk.js): rzeczy za szybą, które oświetla lampa pod sufitem.
 // Plama światła na ziemi: dodawana do nawierzchni, widoczna tylko nocą.
 const poolMaterial = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uLamps: worldUniforms.uLamps },
@@ -213,7 +203,11 @@ export function buildFurniture(tile) {
         out.push(doubled(pair(`parasol ${k}`, () => cafeCanopy(k)), cafeMaterial, l, 380, 42, (p, i, mesh) => mesh.setColorAt(i, CLOTH[spot(p) % CLOTH.length])));
       }
     } else if (MODEL[type]) { // pozostałe typy składa street.js
-      if (type === PROP.LOCKER) { const n = instances(NADRUK, nadrukMaterial(), list, false, (p) => o.scale.set(p[3], 1, 1)); n.receiveShadow = true; n.userData.lod = { at: 130, near: NADRUK, far: null }; out.push(n); }
+      if (type === PROP.LOCKER) { const n = instances(NADRUK, nadrukMaterial(), list, false, (p) => o.scale.set(p[3], 1, 1)); n.receiveShadow = true; n.userData.lod = { at: 130, near: NADRUK, far: null, hd: NADRUK_HD, hdAt: 34 }; out.push(n); }
+      if (type === PROP.POST) { const g = druk('skrzynka', skrzynkaDruk), n = instances(g, nadruki(), list, false); n.receiveShadow = true; n.userData.lod = { at: 45, near: g, far: null }; out.push(n); }
+      if (type === PROP.KIOSK) { // napisy z towarem i szyby; szyby po napisach we wnętrzu
+        const L = list[0][3], g = druk(`kiosk ${L}`, () => kioskDruk(L)), v = druk(`szyby kiosku ${L}`, () => KIOSK_SZYBY(L)), n = instances(g, nadruki(), list, false), q = instances(v, glassMaterial, list, false); n.receiveShadow = true; n.userData.lod = { at: 90, near: g, far: null }; q.userData.lod = { at: 60, near: v, far: null }; q.renderOrder = 2; out.push(n, q);
+      }
       const poster = type === PROP.COLUMN || type === PROP.BILLBOARD, lit = type === PROP.KIOSK || type === PROP.LOCKER, reach = { [PROP.RACK]: 200, [PROP.BIN]: 260 }[type] ?? 700, fine = { [PROP.RACK]: 26, [PROP.BIN]: 28, [PROP.COLUMN]: 45, [PROP.BILLBOARD]: 45, [PROP.KIOSK]: 40 }[type] ?? 34;
       for (const [L, l] of group(list, (p) => p[3])) out.push(doubled(pair(`${type} ${L}`, () => MODEL[type](L)), lit ? lampMaterial : propMaterial, l, reach, fine, poster ? (p, i, mesh) => mesh.setColorAt(i, POSTER[Math.abs(Math.round(p[0] * 3 + p[1])) % POSTER.length]) : null));
     }
