@@ -67,7 +67,7 @@ const TLO = ['#d23a6b', '#e7b53a', '#5a2d1a', '#4f9fc9', '#c8362f', '#1c1d20', '
 const STOSY = (L) => [[-0.40 * L, 1.0, 1.17, 0.085, 0.05], [-0.27 * L, 1.0, 1.18, 0.05, -0.04], [0.29 * L, 1.0, 1.17, 0.07, -0.06], [0.42 * L, 1.0, 1.18, 0.11, 0.03]];
 export const kioskDruk = (L) => {
   const d = new Druk(), X = [1, 0, 0], Y = [0, 1, 0], [tx, ty] = POLE.towary, [gx, gy] = POLE.gazety, gaz = (i) => [gx + i * 133, gy, 130, 130];
-  d.add([0, 2.32, 1.2512], X, Y, 1.03 * L, 0.288, 'kioskSzyld', 0.75); for (const s of S2) d.add([s * (0.535 * L + 0.0132), 2.32, 0.06], [0, 0, -s], Y, 1.575, 0.225, 'kioskBok', 0.45);
+  d.add([0, 2.32, 1.2512], X, Y, 1.03 * L, 0.288, 'kioskSzyld', 0.32); for (const s of S2) d.add([s * (0.535 * L + 0.0132), 2.32, 0.06], [0, 0, -s], Y, 1.575, 0.225, 'kioskBok', 0.45);
   for (const [nr, x, y, z, a, h] of TOWAR(L)) d.add([x, y + h / 2, z + 0.002], X, Y, a * 0.98, h * 0.98, [tx + (nr % 10) * 64 + 1, ty + Math.floor(nr / 10) * 90 + 1, 62, 88], 0.35);
   STOSY(L).forEach(([x, y, z, h, a], i) => d.add([x, y + h + 0.0015, z], [Math.cos(a), 0, -Math.sin(a)], [-Math.sin(a), 0, -Math.cos(a)], 0.255, 0.31, gaz(i))); for (const s of S2) for (let i = 0; i < 3; i++) { const t = 0.13; d.add([s * 0.335 * L + (i - 1) * 0.225, 0.735, 1.085], X, [0, Math.cos(t), -Math.sin(t)], 0.21, 0.27, gaz((i + (s > 0 ? 1 : 2)) % 4)); }
   d.add([-0.11 * L, 1.60, 1.034], X, Y, 0.27, 0.19, [POLE.zaplecze[0], POLE.zaplecze[1], 190, 106], 0.05); d.add([0.13 * L, 1.58, 1.034], X, Y, 0.22, 0.155, 'kioskGodziny', 0.05); d.add([0.335 * L, 1.47, 1.034], X, Y, 0.20, 0.12, 'kioskBilety', 0.05);
