@@ -32,8 +32,13 @@ export function deckSolids() {
   for (const k of DECKS) for (let s = DECK.from; s < DECK.to; s += 12) {
     const e = Math.min(DECK.to, s + 12), h0 = deckHeight(s), h1 = deckHeight(e), lo = Math.min(h0, h1), hi = Math.max(h0, h1), wall = s < DECK.ramp0 || s >= DECK.ramp1 - 6;
     out.push({ id: 'wiadukt', rings: [quad(k, s, e, -DECK.half, DECK.half)], y0: wall ? 0 : lo - DECK.thick, y1: hi, ramp: (x, z) => deckHeight(Math.max(s, Math.min(e, deckLocal(k, x, z)[0]))) });
-    if (hi > 0.5) for (const g of [-1, 1]) out.push({ id: 'balustrada wiaduktu', rings: [quad(k, s, e, g * (DECK.half - 0.35), g * DECK.half)], y0: Math.max(0, lo - 0.4), y1: hi + 0.95 });
+    if (hi > 0.5) for (let q = s; q < e; q += 4) { const t = Math.min(e, q + 4), y = [q, t].map(deckHeight); for (const g of [-1, 1]) out.push({ id: 'balustrada wiaduktu', rings: [quad(k, q, t, g * (DECK.half - 0.35), g * DECK.half)], y0: Math.max(0, Math.min(...y) - 0.4), y1: Math.max(...y) + 0.95 }); } // krótkie kawałki, bo jezdnia się wznosi
   }
+  return out;
+}
+// Górna rura balustrady (decor/wiadukt.js: 0,98 m nad jezdnią, gruba na 17 cm) jako krawędź do ślizgu, ze spadkiem jezdni.
+export function deckRails() {
+  const out = []; for (const k of DECKS) for (let s = DECK.from; s < DECK.to; s += 12) { const e = Math.min(DECK.to, s + 12); if (Math.min(deckHeight(s), deckHeight(e)) > 0.5) for (const g of [-1, 1]) { const [a, b] = [s, e].map((q) => deckWorld(k, q, g * (DECK.half - 0.2))); out.push({ place: 'rura wiaduktu', ax: a[0], az: a[1], bx: b[0], bz: b[1], y: deckHeight(s) + 1.06, y2: deckHeight(e) + 1.06, rail: true, high: true }); } }
   return out;
 }
 

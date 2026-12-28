@@ -138,4 +138,11 @@ for (const l of lines) for (let i = 2; i < l.length; i += 2) {
 }
 spots.sort((a, b) => b.n - a.n);
 console.log(`Uwaga: ${spots.length} miejsc, gdzie trasa z OSM wchodzi w bryłę; największe:`, spots.slice(0, 8).map((s) => `${at(s.x, s.z)} ${s.n} m ${s.id}`).join(', '));
+// --- skok ---
+{
+  const box = (h) => { const w = new CollisionWorld({ minX: -50, maxX: 50, minZ: -50, maxZ: 50 }); w.add({ id: 'murek', y0: 0, y1: h, rings: [[[-5, -9], [5, -9], [5, -3], [-5, -3]]] }); return w; };
+  const jump = (h, run) => { const m = new Mover(box(h)); m.teleport(0, run ? 9 : -2.4, 0); m.yaw = 0; let top = 0, on = false; for (let t = 0; t < 4; t += 1 / 60) { const go = run ? m.z < -0.5 : t > 0.1; m.update({ fwd: 1, side: 0, up: 0, fast: !!run, jump: go && t < 3.5 && !on }, 1 / 60); top = Math.max(top, m.y); on ||= m.ground && m.y > h - 0.01; if (on) break; } return [on, top]; };
+  for (const [h, run, want] of [[0.5, 0, true], [0.55, 0, true], [0.8, 1, true], [1.0, 0, false], [1.0, 1, false]]) { const [on, top] = jump(h, run); console.log(`skok ${run ? 'z biegu' : 'z miejsca'} na ${h.toFixed(2)} m: ${on ? 'wskoczył' : 'nie wskoczył'}, najwyżej ${top.toFixed(2)} m`); if (on !== want) fail(`skok na ${h} m`); }
+}
+
 process.exit(failed ? 1 : 0);

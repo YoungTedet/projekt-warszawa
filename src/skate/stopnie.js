@@ -31,13 +31,13 @@ function runs(world, city) {
 
 // Stopnie z brył. Górny podest nie ma znacznika `stairs`, ale jego krawędź nad pierwszym stopniem też się liczy.
 function solids(world) {
-  const out = [];
+  const out = [], close = (x, z) => world.near(x, z)?.solids.some((q) => q.stairs) || world.under?.at(x, z)?.length; // bez schodów obok nie ma czego liczyć
   for (const s of world.solids) {
     if (s.canopy || s.ramp || s.line || s.pit || s.off || !(s.y1 > STEP.min && s.y1 < 8)) continue; const R = s.rings[0], own = s.stairs || /taras/.test(s.id);
     for (let i = 0; i < R.length; i++) {
       const a = R[i], b = R[(i + 1) % R.length], L = len(a, b); if (L < STEP.short) continue; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
       const low = (k) => [0.1, 0.3, 0.5, 0.7, 0.9].some((t) => { // k = 1: niżej jest po prawej, patrząc od a do b
-        const x = a[0] + (b[0] - a[0]) * t + nx * k * 0.12, z = a[1] + (b[1] - a[1]) * t + nz * k * 0.12, f = world.floor(x, z, s.y1, 0.02), d = s.y1 - f; return d > STEP.min && d < STEP.max && (own || world.stairs(x, z, f)) && !world.hits(x, z, s.y1, 0.02, 1.2, 0, 0.02);
+        const x = a[0] + (b[0] - a[0]) * t + nx * k * 0.12, z = a[1] + (b[1] - a[1]) * t + nz * k * 0.12; if (!own && !close(x, z)) return false; const f = world.floor(x, z, s.y1, 0.02), d = s.y1 - f; return d > STEP.min && d < STEP.max && (own || world.stairs(x, z, f)) && !world.hits(x, z, s.y1, 0.02, 1.2, 0, 0.02);
       }), k = low(1) ? 1 : low(-1) ? -1 : 0; if (!k) continue;
       const back = [0.25, 0.5, 0.75].some((t) => world.floor(a[0] + (b[0] - a[0]) * t - nx * k * STEP.deep, a[1] + (b[1] - a[1]) * t - nz * k * STEP.deep, s.y1, STEP.max) > s.y1 + STEP.min); // następny stopień tuż za krawędzią
       out.push(edge(s.id.split('/')[0], a, b, s.y1, back ? -k : 0));
