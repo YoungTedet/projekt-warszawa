@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { compile } from '../../world/shaders.js';
 import { wczytaj, wczytajZestaw } from '../../world/modele.js';
 import { Postac } from '../postac.js';
-import { AKTORZY, EKIPA, KAMERA, KARTONY, OKRUSZKI, ROZMOWA, SPRZET, TOR, ZNAK, kat, w } from './miejsce.js';
+import { AKTORZY, EKIPA, KAMERA, KARTONY, KLIN, OKRUSZKI, ROZMOWA, SPRZET, TOR, ZNAK, kat, w } from './miejsce.js';
 import { KLAPS, TUBA, klapser, operator, rezyser } from './pozy.js';
 
 const { PI, sin, cos, min, max, hypot, random } = Math, KAR = 26, UP = new THREE.Vector3(0, 1, 0);
@@ -28,6 +28,8 @@ export class Plan {
     daj('folding_wooden_stool', 1, SPRZET.krzeslo, 0, 0.6); daj('folding_wooden_stool', 1, SPRZET.stolek, 0, 2.1);
     // Krzyżyk z taśmy na torze statysty i kreska, od której się rusza.
     { const [x, z] = w(ZNAK, TOR), t = siatka([PI / 4, -PI / 4].map((a) => paint(box(0.62, 0.006, 0.06, 0, 0.005, 0).rotateY(a), 0.9, 0.24, 0.12)), 'krzyżyk z taśmy'); t.castShadow = false; t.position.set(x, 0.004, z); t.rotation.y = -kat([0, 0], [1, 0]); this.root.add(t); }
+    // Klin ze sklejki na krawężniku.
+    { const { u0, u1, v, b, h } = KLIN, q = new THREE.Shape([[0, 0], [u0 - u1, h], [u0 - u1 + 0.35, h], [u0 - u1 + 0.35, 0]].map((p) => new THREE.Vector2(...p))), [x, z] = w(u0, v), k = siatka([paint(new THREE.ExtrudeGeometry(q, { depth: 2 * b, bevelEnabled: false }).translate(0, 0.006, -b), 0.62, 0.44, 0.25)], 'klin na krawężniku'); k.position.set(x, 0, z); k.rotation.y = -kat([0, 0], [-1, 0]); this.root.add(k); }
     // Okruszki: kawałki bułki, widać je z kamery.
     this.okruszki = OKRUSZKI.map((u, i) => { const [x, z] = w(u, TOR), o = siatka([0, 1, 2].map((n) => paint(new THREE.DodecahedronGeometry(0.036 + 0.014 * los(i * 5 + n), 0).scale(1, 0.62, 1).translate((los(i + n * 9) - 0.5) * 0.13, 0.024, (los(i * 3 + n) - 0.5) * 0.13), 0.86, 0.66, 0.36)), 'okruszek'); o.position.set(x, 0, z); o.visible = false; this.root.add(o); return o; });
     // Kartony dla kaskadera.

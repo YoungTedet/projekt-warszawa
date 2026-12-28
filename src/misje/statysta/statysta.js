@@ -7,7 +7,7 @@ import { DEFS } from '../../people/clips.js';
 import { EkranStatysty } from '../../ui/misja-statysta.js';
 import { howto } from '../../skate/tricks.js';
 import { Scena, clamp, czasKwestii } from '../scena.js';
-import { BRYLA_KARTONOW, BRYLY, BRZEG, DESKA_LEZY, EKIPA, KAMERA, KARTONY, NAJAZD, OKRUSZKI, ROZMOWA, START, TOR, X0, Z0, ZNAK, kat, kurs, l, startStatysty, w, wKadrze } from './miejsce.js';
+import { BRYLA_KARTONOW, BRYLY, BRZEG, DESKA_LEZY, EKIPA, KAMERA, KARTONY, NAJAZD, OKRUSZKI, ROZMOWA, START, TOR, X0, Z0, ZNAK, kat, kurs, l, polozKlin, startStatysty, w, wKadrze } from './miejsce.js';
 import { BIEG, DUBLE, GUZIKI, KROK, PTAK, SCENA, UJECIE, nowe, przyKartonach, zaplata } from './scenariusz.js';
 import { Nagranie } from './nagranie.js';
 import { golab } from './pozy.js';
@@ -106,7 +106,7 @@ export class Statysta extends Scena {
 
   // ---------- ujęcia na desce ----------
   start(id) {
-    const S = this.g.skate, [x, z] = w(...NAJAZD); this.koniecJazdy(); this.J = { id }; this.plan.kartony.visible = id === 'kartony'; this.zdarzenie = S.event; S.event = (t, d) => { this.zdarzenie.call(S, t, d); this.naDesce(t, d ?? {}); };
+    const S = this.g.skate, [x, z] = w(...NAJAZD); this.koniecJazdy(); this.J = { id }; this.zdejmijKlin = polozKlin(S.skater.kerbs); this.plan.kartony.visible = id === 'kartony'; this.zdarzenie = S.event; S.event = (t, d) => { this.zdarzenie.call(S, t, d); this.naDesce(t, d ?? {}); };
     S.goSpot({ id: 'statysta', name: 'Ujęcie na desce', text: this.jak(nowe(id, this.zapis.ust).kroki[0]), val: [() => 0, ''], start: [x, z, kurs(NAJAZD, [-10, TOR])] }); if (!S.active) return this.koniecJazdy(); this.es.pokaz(true); this.ujecieNaDesce();
   }
   // Podpowiedź na karcie: jak zrobić trik, który jest teraz w kolejce.
@@ -133,7 +133,7 @@ export class Statysta extends Scena {
   }
   pokazListe() { const J = this.J, S = this.g.skate; this.es.lista({ tytul: `Ujęcie ${this.zapis.ujecie}: ${this.dubel.nazwa}`, kroki: J.U.kroki, ma: J.U.ma, zostalo: 1 - J.U.t / J.U.koniec, podpowiedz: `Od nowa: ${S.lab().back}` }); }
   nagraj(dt) { const r = this.g.skate.rider; r.root.updateMatrixWorld(true); this.J.nag.klatka(dt, r.fig.data, r.fig.mesh.matrixWorld, r.board.matrixWorld, this.J.U.t); }
-  koniecJazdy() { const S = this.g.skate; if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } if (this.J && S.spot?.id === 'statysta') { S.spot = null; S.card(); } if (this.J) { this.es.lista(null); this.es.klaps(null); } this.J = null; }
+  koniecJazdy() { const S = this.g.skate; this.zdejmijKlin?.(); this.zdejmijKlin = null; if (this.zdarzenie) { S.event = this.zdarzenie; this.zdarzenie = null; } if (this.J && S.spot?.id === 'statysta') { S.spot = null; S.card(); } if (this.J) { this.es.lista(null); this.es.klaps(null); } this.J = null; }
   // Po udanej jeździe najpierw widać ją z kamery filmowej, potem reżyser mówi swoje i idzie się dalej.
   *poJezdzie(id) {
     this.od = null; this.ekran.ciemno(1); this.es.pokaz(true); this.es.okrzyk(null); const nag = this.nagrania[id]; yield; yield* this.odtworz(nag, this.poczatek(nag), min(nag.czas, this.poczatek(nag) + 7), true); yield* this.mrok(1, 0.2); this.plan.kartony.visible = false; yield* this.poUjeciu(id); yield* this.dalej();

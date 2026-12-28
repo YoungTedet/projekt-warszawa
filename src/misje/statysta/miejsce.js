@@ -29,3 +29,11 @@ const kwadrat = ([u, v], a, b = a) => [[u - a, v - b], [u + a, v - b], [u + a, v
 export const BRYLY = [['Bruno', AKTORZY.B, 0.24, 1.8], ['Liliana', AKTORZY.L, 0.24, 1.75], ['reżyser', EKIPA.K, 0.24, 1.8], ['Jagoda', EKIPA.J, 0.24, 1.75], ['operator i kamera', [5.74, 8.4], 0.5, 1.8], ...SPRZET.lampy.map((p, i) => [`lampa ${i + 1}`, p, 0.35, 2.3]), ['krzesło reżysera', SPRZET.krzeslo, 0.3, 0.95], ['stołek', SPRZET.stolek, 0.28, 0.45]].map(([id, p, r, y1]) => ({ id: `plan: ${id}`, y0: 0, y1, rings: [kwadrat(p, r)] }));
 export const BRYLA_KARTONOW = { id: 'plan: kartony', y0: 0, y1: KARTONY.h, rings: [kwadrat([KARTONY.u, KARTONY.v], KARTONY.a, KARTONY.b)] };
 export const startStatysty = () => { const [x, z] = w(14.5, 12.2), [X, Z] = w(...EKIPA.K); return [x, z, (atan2(X - x, z - Z) * 180) / PI, -3]; }; // [x, z, kierunek, pochylenie] dla ?misja=statysta, menu i Map
+// Klin ze sklejki na krawężniku między krzyżykiem a kartonami. Bez niego deska staje na kamieniu, zanim dojedzie do stosu. Działa tylko w czasie ujęć na desce; zwraca funkcję, która wszystko cofa.
+export const KLIN = { u0: -8.6, u1: -9.3, v: 1.35, b: 1.7, h: 0.06 };
+export function polozKlin(kerbs) {
+  if (!kerbs) return () => {}; const naKlinie = (u, v, m = 0) => u < KLIN.u0 + m && u > KLIN.u1 - 0.35 - m && Math.abs(v - KLIN.v) < KLIN.b, { cross, height } = kerbs;
+  kerbs.cross = function (x0, z0, x1, z1) { return naKlinie(...l((x0 + x1) / 2, (z0 + z1) / 2), 0.3) ? null : cross.call(this, x0, z0, x1, z1); };
+  kerbs.height = function (x, z) { const h = height.call(this, x, z), [u, v] = l(x, z); return naKlinie(u, v) ? Math.max(h, KLIN.h * Math.min(1, (KLIN.u0 - u) / (KLIN.u0 - KLIN.u1))) : h; };
+  return () => { delete kerbs.cross; delete kerbs.height; };
+}
