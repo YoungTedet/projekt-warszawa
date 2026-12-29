@@ -34,7 +34,7 @@ export class Telefon {
     el.addEventListener('pointerdown', suwak); el.addEventListener('pointermove', suwak); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { this.ciagnie = null; });
     // Kliknięcie w film oddaje klawiaturę ramce YouTube, więc zaraz potem wraca ona do gry.
     addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME' && el.contains(document.activeElement)) { document.activeElement.blur(); window.focus(); } }, 80));
-    this.talia = new Talia(this, karty); this.dzwonek = dzwonek; this.ban = document.createElement('button'); this.ban.type = 'button'; this.ban.className = 'sms-baner'; this.ban.hidden = true; this.ban.addEventListener('click', () => { this.przez = 'mysz'; this.rozmowa(this.banId); }); root.append(this.ban); wiadomosci.sluchaj((id, t) => this.sms(id, t));
+    this.talia = new Talia(this, { root, ...karty }); this.dzwonek = dzwonek; this.ban = document.createElement('button'); this.ban.type = 'button'; this.ban.className = 'sms-baner'; this.ban.hidden = true; this.ban.addEventListener('click', () => { this.przez = 'mysz'; this.rozmowa(this.banId); }); root.append(this.ban); wiadomosci.sluchaj((id, t) => this.sms(id, t));
     folder.ostatni().then((f) => { this.dawny = f; if (f?.zgoda) f.wczytaj().then((l) => l && this.radio.dodajPliki(l)).catch(() => {}); });
   }
   get otwarty() { return this.stan === 'otwarty'; }
@@ -50,7 +50,7 @@ export class Telefon {
   wDloni() { const a = DLON(this.pora()); if (this.dlon.getAttribute('src') !== a) this.dlon.src = a; this.el.classList.toggle('w-dloni', !this.naDesce()); }
   // Schowanie: gdy gra film, zostaje samo okienko z filmem; w innym razie znika wszystko.
   schowaj() { this.wyj?.cancel(); this.el.style.transition = ''; if (this.aparat.on) this.zamknijAparat(); this.stan = 'ukryty'; this.rysuj(); }
-  wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.talia.wroc()) return; if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); if (this.ekran === 'wiadomosc') return this.idz('wiadomosci', -1); this.idz('pulpit'); }
+  wroc() { if (this.aparat.on) return this.zamknijAparat(); if (this.ekran === 'pulpit') return this.schowaj(); if (this.ekran === 'zdjecie') return this.idz('zdjecia', -1); if (this.ekran === 'wiadomosc') return this.idz('wiadomosci', -1); this.idz('pulpit'); }
   // Przejścia jak w telefonie: aplikacja wyrasta z ikony i do niej wraca, a kolejne strony wjeżdżają z boku (`bok` 1 albo -1).
   idz(ekran, bok = 1) {
     const byl = this.ekran; if (byl === ekran) return this.rysuj(true); this.ekran = ekran; this.wiersz = ekran === 'pulpit' ? Math.max(0, this.pulpit().findIndex((q) => q.ekran === BAZA(byl))) : 0;
@@ -66,6 +66,9 @@ export class Telefon {
   // ---------- mapy ----------
   // Telefon się chowa, a kamera odjeżdża w górę (src/ui/mapa.js). Film z YouTube zostaje na wierzchu, nad mapą.
   otworzMape() { if (!this.mapa || this.mapa.on) return; this.schowaj(); this.controls.keys.clear(); this.mapa.otworz(); }
+  // ---------- karty ----------
+  // „Twoja Talia” zajmuje cały ekran (src/karty/apka.js); po jej zamknięciu telefon wraca na ekran początkowy.
+  otworzTalie() { if (this.talia.on) return; const q = this.dom.querySelector('.wt-widget')?.getBoundingClientRect(); this.schowaj(); this.controls.keys?.clear(); document.exitPointerLock?.(); this.talia.otworz(q); }
   // ---------- aparat ----------
   // Film z YouTube nie może grać, gdy go nie widać, więc na czas zdjęć radio z YouTube staje. Własne pliki grają dalej.
   otworzAparat() { this.wznow = this.radio.film && this.radio.gra; if (this.wznow) this.radio.pauza(); this.aparat.otworz(); if (navigator.userActivation?.isActive) this.controls.lock(); this.rysuj(); }
@@ -80,14 +83,14 @@ export class Telefon {
   bez(p) { return { ...p, on: (i) => !MOJE.has(i) && p.on(i), hit: (i) => !MOJE.has(i) && p.hit(i), value: (i) => (MOJE.has(i) ? 0 : p.value(i)) }; }
   // Klawisz; true, gdy nie ma trafić do gry.
   klawisz(e) {
-    if (this.mapa?.on) return this.mapa.klawisz(e); if (this.talia.klawisz(e)) return true; const c = e.code; if (c === 'KeyP') { if (!e.repeat) { this.przez = 'klawiatura'; this.otwarty ? this.schowaj() : this.otworz(); } return true; } if (!this.otwarty) return false;
+    if (this.mapa?.on) return this.mapa.klawisz(e); if (this.talia.on) return this.talia.klawisz(e); const c = e.code; if (c === 'KeyP') { if (!e.repeat) { this.przez = 'klawiatura'; this.otwarty ? this.schowaj() : this.otworz(); } return true; } if (!this.otwarty) return false;
     const r = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[c]; if (r) { this.przez = 'klawiatura'; this.ruch(...r, !e.repeat); return true; }
     if (c === 'Enter' || c === 'NumpadEnter') { if (!e.repeat) { this.przez = 'klawiatura'; this.zatwierdz(); } return true; } if (c === 'Escape' || c === 'Backspace') { this.przez = 'klawiatura'; this.wroc(); return true; } return false;
   }
   ruch(x, y, nowy = true) {
     if (this.aparat.on) { if (y) this.aparat.zoom(-y); else if (nowy && x < 0) { this.zamknijAparat(); this.idz('zdjecia'); } return; }
     const W = this.wiersze, w = W[this.wiersz], n = W.length; if (!n) return; const kol = w?.kolumny ?? 1, grupa = (i) => W[i]?.grupa;
-    if (x && w?.zmien) w.zmien(x); else if (this.talia.moj(this.ekran)) this.wiersz = this.talia.sasiad(x, y, nowy); else if (x) { const i = this.wiersz + x; if (kol > 1 && grupa(i) === w.grupa) this.wiersz = i; }
+    if (x && w?.zmien) w.zmien(x); else if (x) { const i = this.wiersz + x; if (kol > 1 && grupa(i) === w.grupa) this.wiersz = i; }
     else if (nowy || (this.wiersz + y >= 0 && this.wiersz + y < n)) {
       let i = this.wiersz + y * kol; if (kol > 1 && grupa(i) !== w.grupa) { i = this.wiersz; while (i >= 0 && i < n && grupa(i) === w.grupa) i += y; } i = (i + n) % n;
       if (grupa(i) && grupa(i) !== w.grupa) while (i > 0 && grupa(i - 1) === grupa(i)) i--; this.wiersz = i; // do grupy przycisków wchodzi się na pierwszy
@@ -100,7 +103,7 @@ export class Telefon {
   // ---------- ekrany ----------
   // Przycisk chowania z klawiszem, którym zrobi się to samo bez szukania go na ekranie.
   chowanie(klasa) { return { klasa: `${klasa} schowaj`, html: `${IKONY.schowaj}<span>Schowaj telefon</span><kbd>${this.przez === 'pad' ? `przytrzymaj ${nameOf(this.rodzaj, B.B)}` : 'P'}</kbd>`, zrob: () => this.schowaj() }; }
-  pulpit() { return [{ klasa: 'wt-widget', ekran: 'talia', nazwa: 'Twoja Talia', html: this.talia.widget(), zrob: () => this.talia.idz('talia') }, this.chowanie('pigula'), { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.mapy}<span>Mapy</span>`, zrob: () => this.otworzMape() }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'wiadomosci', html: `${IKONY.wiadomosci}${wiadomosci.ile ? `<em class="licznik">${wiadomosci.ile}</em>` : ''}<span>Wiadomości</span>`, zrob: () => this.idz('wiadomosci') }, ...(kontakty.lista.length ? [{ klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'kontakty', html: `${IKONY.kontakty}<span>Kontakty</span>`, zrob: () => this.idz('kontakty') }] : [])].map((q, _, l) => (q.grupa === 'dok' ? { ...q, kolumny: KOLUMNY(l.length - 2) } : q)); }
+  pulpit() { return [{ klasa: 'wt-widget', ekran: 'talia', nazwa: 'Twoja Talia', html: this.talia.widget(), zrob: () => this.otworzTalie() }, this.chowanie('pigula'), { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'radio', html: `${IKONY.radio}<span>Radio</span>`, zrob: () => this.idz('radio') }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.mapy}<span>Mapy</span>`, zrob: () => this.otworzMape() }, { klasa: 'app', kolumny: 4, grupa: 'dok', html: `${IKONY.aparat}<span>Aparat</span>`, zrob: () => this.otworzAparat() }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'zdjecia', html: `${IKONY.zdjecia}<span>Zdjęcia</span>`, zrob: () => this.idz('zdjecia') }, { klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'wiadomosci', html: `${IKONY.wiadomosci}${wiadomosci.ile ? `<em class="licznik">${wiadomosci.ile}</em>` : ''}<span>Wiadomości</span>`, zrob: () => this.idz('wiadomosci') }, ...(kontakty.lista.length ? [{ klasa: 'app', kolumny: 4, grupa: 'dok', ekran: 'kontakty', html: `${IKONY.kontakty}<span>Kontakty</span>`, zrob: () => this.idz('kontakty') }] : [])].map((q, _, l) => (q.grupa === 'dok' ? { ...q, kolumny: KOLUMNY(l.length - 2) } : q)); }
   // Numery zdobyte w misjach (src/gracz/kontakty.js); wybrany kontakt odbiera i mówi jedno zdanie.
   kontaktyRzedy() { return [...kontakty.lista.map((k) => ({ klasa: 'rzad', html: `${IKONY.sluchawka}<span>${esc(k.imie)}<small>${esc(k.opis)}</small></span>`, zrob: () => { this.odebral = { id: k.id, tekst: kontakty.zadzwon(k.id) }; this.rysuj(); } })), this.chowanie('rzad')]; }
   // ---------- wiadomości ----------
@@ -140,7 +143,7 @@ export class Telefon {
   // Treść składana od nowa po każdym wyjęciu telefonu i zmianie ekranu, na wypadek gdyby przeglądarka zgubiła jej obraz, gdy była ukryta.
   odswiez() { const t = this.tresc; this.bylo = null; t.style.display = 'none'; void t.offsetHeight; t.style.display = ''; }
   // Przewija samą listę. scrollIntoView ruszało też ramki nad nią, a płynny ruch w trakcie wymiany treści gubił w Safari obraz.
-  przewin(b, plynnie) { if (this.ekran === 'wiadomosc') { this.tresc.scrollTop = 1e5; return; } const t = this.tresc, H = t.clientHeight, moj = this.talia.moj(this.ekran), y = !b || (moj ? b.offsetTop < 230 : this.wiersz < 3) ? 0 : Math.max(0, Math.min(b.offsetTop - 26 - (moj ? this.talia.odGory() : 0), Math.max(t.scrollTop, b.offsetTop + b.offsetHeight + 34 + (moj ? this.talia.odDolu() : 0) - H))); if (Math.abs(y - t.scrollTop) < 1) return; if (plynnie && this.ruszaj) t.scrollTo({ top: y, behavior: 'smooth' }); else t.scrollTop = y; }
+  przewin(b, plynnie) { if (this.ekran === 'wiadomosc') { this.tresc.scrollTop = 1e5; return; } const t = this.tresc, H = t.clientHeight, y = !b || this.wiersz < 3 ? 0 : Math.max(0, Math.min(b.offsetTop - 26, Math.max(t.scrollTop, b.offsetTop + b.offsetHeight + 34 - H))); if (Math.abs(y - t.scrollTop) < 1) return; if (plynnie && this.ruszaj) t.scrollTo({ top: y, behavior: 'smooth' }); else t.scrollTop = y; }
   godzina() { const m = (GODZINA[this.pora()] ?? 720) + Math.floor((performance.now() - this.start) / 60000); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; }
   przyciski() { return (this.ekran === 'pulpit' ? this.dom : this.tresc).querySelectorAll('[data-i]'); }
   html(W, od = 0) { return W.map((w, i) => `${w.naglowek ? `<h3>${w.naglowek}</h3>` : ''}<button data-i="${i + od}" class="${w.klasa}"${w.nazwa ? ` aria-label="${esc(w.nazwa)}"` : ''}>${w.html}</button>`).join(''); }
@@ -150,10 +153,9 @@ export class Telefon {
     el.dataset.stan = this.aparat.on ? 'aparat' : this.stan; el.dataset.ekran = this.ekran; el.dataset.stacja = R.stacja.id; el.classList.toggle('gra', R.gra); el.classList.toggle('z-filmem', film); this.film.hidden = !film;
     if (this.stan === 'ukryty' && !el.dataset.byl) return; el.dataset.byl = '1'; this.czas(); if (!this.otwarty || this.aparat.on) return;
     const D = this.pulpit(), nad = this.html(D.slice(0, 2)); const dok = this.html(D.slice(2), 2); if (this.bylDok !== dok) { this.dok.innerHTML = this.bylDok = dok; this.dok.style.setProperty('--ile', KOLUMNY(D.length - 2)); this.el.classList.toggle('dwa-rzedy', D.length > 7); } /* szósta ikona dochodzi z pierwszym kontaktem, a licznik z nową wiadomością */ if (this.byloNad !== nad) this.nad.innerHTML = this.byloNad = nad;
-    this.wiersze = { pulpit: () => this.pulpit(), radio: () => this.radioRzedy(), zdjecia: () => this.zdjeciaRzedy(), zdjecie: () => this.zdjecieRzedy(), kontakty: () => this.kontaktyRzedy(), wiadomosci: () => this.wiadomosciRzedy(), wiadomosc: () => this.wiadomoscRzedy() }[this.ekran]?.() ?? this.talia.wiersze(this.ekran); this.wiersz = Math.max(0, Math.min(this.wiersze.length - 1, this.wiersz));
+    this.wiersze = { pulpit: () => this.pulpit(), radio: () => this.radioRzedy(), zdjecia: () => this.zdjeciaRzedy(), zdjecie: () => this.zdjecieRzedy(), kontakty: () => this.kontaktyRzedy(), wiadomosci: () => this.wiadomosciRzedy(), wiadomosc: () => this.wiadomoscRzedy() }[this.ekran](); this.wiersz = Math.max(0, Math.min(this.wiersze.length - 1, this.wiersz));
     if (this.ekran !== 'pulpit') { this.apka.hidden = false; this.apka.dataset.ekran = this.ekran; }
-    if (this.talia.moj(this.ekran)) this.nowa = this.talia.wstaw(this.wiersze);
-    else if (this.ekran !== 'pulpit') {
+    if (this.ekran !== 'pulpit') {
       this.okladka.className = `okladka ${R.stacja.id}`; const o = `<strong>${R.stacja.nazwa}</strong>${SLUPKI}`; if (this.bylaOkl !== o) this.okladka.innerHTML = this.bylaOkl = o;
       const html = `${this.gora()}<div class="lista">${this.html(this.wiersze)}</div>${this.ekran === 'radio' ? '<p class="nota">Gra nie zawiera tych nagrań, a artyści nie są z nią związani.</p>' : ''}`;
       const nowa = html !== this.bylo; if (nowa) { const top = this.tresc.scrollTop, ten = this.tresc.dataset.ekran === this.ekran, t0 = this.tresc.querySelector('.utwor b')?.textContent; this.tresc.innerHTML = this.bylo = html; this.tresc.dataset.ekran = this.ekran; this.tresc.scrollTop = ten ? top : 0; const u = this.tresc.querySelector('.utwor'); if (ten && u && this.ruszaj && u.firstChild.textContent !== t0) u.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: this.lagodna }); }
@@ -168,7 +170,7 @@ export class Telefon {
   // Dwa razy na sekundę: zegar i postęp piosenki; nic nie kosztuje, gdy telefon jest schowany.
   // chod: ruch głowy w tej klatce (player/stride.js); dłoń z telefonem kołysze się w rytmie kroków, a na postoju lekko oddycha.
   klatka(now, chod = null) {
-    if (!this.otwarty) return; this.talia.klatka(now); if (this.ruszaj && chod && !this.aparat.on) { const T = now / 1000, x = chod.x * 420 + 1.6 * Math.sin(T * 0.9), y = -chod.y * 330 + 2.2 * Math.sin(T * 1.35), K = (this.kol ??= [0, 0]); K[0] += (x - K[0]) * 0.22; K[1] += (y - K[1]) * 0.22; this.el.style.translate = `${K[0].toFixed(2)}px ${K[1].toFixed(2)}px`; } else if (this.kol) { this.kol = null; this.el.style.translate = ''; }
+    if (!this.otwarty) return; if (this.ruszaj && chod && !this.aparat.on) { const T = now / 1000, x = chod.x * 420 + 1.6 * Math.sin(T * 0.9), y = -chod.y * 330 + 2.2 * Math.sin(T * 1.35), K = (this.kol ??= [0, 0]); K[0] += (x - K[0]) * 0.22; K[1] += (y - K[1]) * 0.22; this.el.style.translate = `${K[0].toFixed(2)}px ${K[1].toFixed(2)}px`; } else if (this.kol) { this.kol = null; this.el.style.translate = ''; }
     if (this.el.classList.contains('w-dloni') === this.naDesce()) this.wDloni(); if (now < (this.nast ?? 0)) return; this.nast = now + 500; this.czas(); if (this.ekran === 'radio') this.postep(); if (this.pomoc && performance.now() > this.pomoc) { this.pomoc = 0; this.stopka.classList.remove('on'); }
   }
 }

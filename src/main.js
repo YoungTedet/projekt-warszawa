@@ -239,6 +239,7 @@ let najem = null; // hulajnogi na wynajem: src/player/najem.js
 let last = performance.now(), streets, minimap, traffic, far, n = 0, seen = [0, 0], settled = false; // settled: miasto wczytane, więc czas klatki coś mówi o jakości
 function frame(now) {
   const ms = Math.max(0, now - last), dt = Math.min(100, Math.max(1, ms)) / 1000; last = now; // dwie klatki z tym samym czasem dałyby dt = 0, a dzielenie przez nie psuje prędkość i kamerę
+  { const T = telefon?.talia; if (T?.on) { const p = controls.pad.poll(); if (p) T.pad(p, now); T.klatka(dt); n++; return; } } // „Twoja Talia” zasłania cały ekran: miasto stoi i nic nie kosztuje (src/karty/apka.js)
   controls.partia?.klatka(now); mover.yaw = controls.yaw; let M = telefon?.mapa?.on ? telefon.mapa : null, chod = null; trzyma.krok(dt, !!M || !!(telefon?.otwarty && !telefon.aparat.on));
   if (M) { const p = controls.pad.poll(); if (p) M.zPada(p); M.klatka(dt); if (!M.on) M = null; }
   najem?.straznik(); const R = !M && misje?.scena ? misje : null; // rozmowa albo partia: scena prowadzi kamerę i ciało gracza
