@@ -20,7 +20,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2
 const col = (g, h) => paint(g, ...new THREE.Color(h).toArray()), uv = (x, y) => [x / W, 1 - y / H];
 
 // ---------- druk ----------
-// Ręczne pismo na płótnie `g`; używa go też misja „Protest o nic”.
+// Ręczne pismo na płótnie `g`; używa go też misja „Ostatnia małpka”.
 export function pismo(g) {
   const HAND = '"Marker Felt", "Chalkboard SE", "Comic Sans MS", cursive', lines = (text, max) => { const out = ['']; for (const w of text.split(' ')) { if (out.at(-1) && (out.at(-1) + w).length > max) out.push(''); out[out.length - 1] += (out.at(-1) ? ' ' : '') + w; } return out; };
   // Każda litera osobno i trochę krzywo, jak pisane pędzlem.

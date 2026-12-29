@@ -411,7 +411,7 @@ export class Walkers {
     // Bliscy i widoczni co klatkę, dalecy co drugą, niewidoczni ok. 20 razy na sekundę, rozłożeni po numerze osoby; `owe` zbiera pominięty czas. Dzielniki 6, bo plan() działa co 6 klatek.
     const slowest = dt <= 0.0088 ? 6 : dt <= 0.0175 ? 3 : dt <= 0.034 ? 2 : 1;
     for (const p of this.people) {
-      if (p.marsz) { if (p.live) p.marsz.P.osoba(p, dt); continue; } // prowadzi go misja „Protest o nic” (src/misje/protest/pochod.js)
+      if (p.marsz) { if (p.live) p.marsz.P.osoba(p, dt); continue; } // prowadzi go misja „Ostatnia małpka” (src/misje/protest/pochod.js)
       const far = Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 110, k = p.live && Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 45 && !sim.sighted(p, p.x, p.z) ? Math.max(slowest, far ? 2 : 1) : far ? 2 : 1;
       p.owe = (p.owe || 0) + dt; if ((this.tick + 600 - p.id) % k) continue; const d = k > 1 ? Math.min(0.1, p.owe) : Math.min(p.owe, dt + 0.05); p.owe = 0; this.rare = k > 1; if ((p.leap || F.list.length) && this.dodge(p, d, P)) continue; this.move(p, d); if (p.gap && p.live) szyk(p, d, p.free || p.trip?.state === 'inside');
     }
