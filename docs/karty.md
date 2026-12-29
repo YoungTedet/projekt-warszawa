@@ -68,4 +68,6 @@ Nowa karta: wpis w `dane.js` i `opisy.js`, obrazek `public/img/karty/<id>.webp` 
 
 Działanie `powtorz` (Statysta): karta bierze działania ostatniego odkrytego Typa po swojej stronie, także stałe, i pamięta go w polu `jako`.
 
+Działanie `para` (Tinderówa): dwie ostatnie karty talii trafiają do `s.para`. Gdy gra człowiek (`G.zagraj(…, pytaj = true)`), silnik czeka, `Partia.para()` pokazuje obie karty, a ruch kończy `G.wybierz(s, 0 | 1)`. Bot wybiera sam (`G.ktora`). Zagrana jako zakryta nic nie robi, bo po ostatniej rundzie nikt już nie dobiera.
+
 Pole `zMisji: 'nazwa misji'` w `dane.js`: kartę daje tylko misja, więc nie ma jej w paczkach ani w sklepie, a album mówi, za co się ją dostaje.
