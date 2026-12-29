@@ -39,7 +39,7 @@ export class Telefon {
   }
   get otwarty() { return this.stan === 'otwarty'; }
   // Dopóki jest coś nieprzeczytanego, telefon otwiera się od razu na rozmowie.
-  otworz() { if (this.otwarty) return; const nowy = wiadomosci.watki.find((w) => w.nowe); if (nowy && this.ekran !== 'wiadomosc') { this.ekran = 'wiadomosc'; this.kto = nowy.id; this.wiersz = 0; this.apka.hidden = false; } this.powiadom(null); this.mapa?.przygotuj(); const zFilmu = this.stan === 'nizej'; this.stan = 'otwarty'; this.odswiez(); this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.wDloni(); this.rysuj(true); this.wyjmij(zFilmu); if (this.ekran === 'wiadomosc') wiadomosci.przeczytane(this.kto); }
+  otworz() { if (this.otwarty) return; const nowy = wiadomosci.watki.find((w) => w.nowe); if (nowy && this.ekran !== 'wiadomosc') { this.ekran = 'wiadomosc'; this.kto = nowy.id; this.wiersz = 0; this.apka.hidden = false; } this.powiadom(null); this.mapa?.przygotuj(); setTimeout(() => this.otwarty && this.talia.przygotuj(), 700); const zFilmu = this.stan === 'nizej'; this.stan = 'otwarty'; this.odswiez(); this.pomoc = performance.now() + PODPOWIEDZ; document.exitPointerLock?.(); this.wDloni(); this.rysuj(true); this.wyjmij(zFilmu); if (this.ekran === 'wiadomosc') wiadomosci.przeczytane(this.kto); }
   // Z kieszeni: przedramię unosi się z prawego dolnego rogu, a nadgarstek odwraca ekran do oczu. Z okienkiem filmu ruch jest krótszy, żeby film nie znikał z ekranu.
   wyjmij(zFilmu) {
     const el = this.el; if (!this.ruszaj || !el.classList.contains('w-dloni')) return; const gdzie = (x, y, a, b) => `perspective(1500px) translate(${x}px, ${y}px) rotate(${a}deg) rotateY(${b}deg)`, dol = el.offsetHeight;

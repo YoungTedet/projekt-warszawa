@@ -49,6 +49,8 @@ export class Talia {
     let gest = 1; el.addEventListener('gesturestart', (e) => { e.preventDefault(); gest = 1; }); el.addEventListener('gesturechange', (e) => { e.preventDefault(); this.S.zoom(e.scale / gest); gest = e.scale; }); // szczypanie gładzika w Safari
     addEventListener('resize', () => { if (this.on) { this.S.rozmiar(); this.kadruj(); } });
   }
+  // Wołane chwilę po wyjęciu telefonu: ściana i obrazki są gotowe, zanim ktoś ją otworzy.
+  async przygotuj() { if (this.el) return; this.zbuduj(); this.el.hidden = true; for (const i of this.okno.querySelectorAll('img')) { if (this.on) return; await i.decode().catch(() => {}); } }
   // `skad`: prostokąt widżetu w telefonie, z którego wyrasta cały ekran.
   otworz(skad = null) {
     if (this.on) return; if (!this.el) this.zbuduj(); this.on = true; this.zajete = false; this.zamyka?.cancel(); this.root?.classList.add('w-albumie'); this.podpisMapy(false); this.el.hidden = false; this.cisza(true); this.przez = this.T.przez ?? 'pad'; this.rodzaj = this.T.rodzaj ?? 'xbox'; this.el.classList.toggle('z-filmem', this.T.el?.dataset.stan === 'nizej');
@@ -87,7 +89,7 @@ export class Talia {
   zakladka(k) { if (this.widok === k || !ZAKLADKI.some(([z]) => z === this.widok)) return; this.dzwiek('klik'); this.przejdz(k); }
   obok(d) { const i = ZAKLADKI.findIndex(([k]) => k === this.widok); if (i >= 0) this.zakladka(ZAKLADKI[(i + d + ZAKLADKI.length) % ZAKLADKI.length][0]); }
   // Zmiana karty pośrodku ściany.
-  naKarte(id, kamera = true) { if (!id || !this.S.wybierz(id, { kamera })) return; this.id = id; this.dzwiek('krok'); this.rysuj(); }
+  naKarte(id, kamera = true) { if (!id || !this.S.wybierz(id, { kamera })) return; this.id = id; this.dzwiek('krok'); if (kamera) return this.rysuj(); clearTimeout(this.opisP); const t = performance.now(); if (t - (this.opisT ?? 0) > 180) { this.opisT = t; this.rysuj(); } else this.opisP = setTimeout(() => this.rysuj(), 180); } // przy szybkiej jeździe opis zmienia się najwyżej kilka razy na sekundę
   klik(id) { if (!id) return; if (!NA_SCIANIE.has(this.widok)) { if ((this.widok === 'talie' || this.widok === 'start') && this.S.blok.includes(id)) { this.id = id; this.obejrzyj(id); } else if (this.widok === 'karta' || this.widok === 'filtr') this.przycisk('B'); return; } if (!this.S.blok.includes(id)) return; this.S.wybierz(id); this.id = id; if (this.widok === 'sklad') this.przeloz(id); else this.obejrzyj(id); this.rysuj(); }
   // ---------- jedna karta na wierzchu ----------
   obejrzyj(id) { if (!id) return; if (this.widok !== 'karta') this.pod = this.widok; this.dzwiek('karta'); const r = this.S.kafel(id).getBoundingClientRect(); this.id = id; this.przejdz('karta'); this.wstawKarte(r); }
