@@ -14,6 +14,9 @@ const nic = () => {};
 const STALE = {};
 for (const k in KARTY) for (const e of KARTY[k].e || []) if (['aura', 'licz', 'stale'].includes(e.co)) (STALE[k] ??= []).push(e);
 
+// Statysta gra cudzą rolę: `jako` to karta, której działania powtarza.
+const dziala = (c) => STALE[c.jako ?? c.k], robota = (c) => KARTY[c.jako ?? c.k].e || [];
+
 export const G = {
   // Rozdanie za punkty: potasowane karty po kolei, każda, która jeszcze się mieści. Tania talia dostaje więc dużo kart, a droga mało.
   rozdaj(l) { let zostalo = USTAW.rozdanie; const reka = [], talia = []; for (const k of tasuj(l)) if (KARTY[k].c <= zostalo) { zostalo -= KARTY[k].c; reka.push(kartaGry(k)); } else talia.push(kartaGry(k)); return [reka, talia]; },
@@ -28,11 +31,11 @@ export const G = {
   // siła = baza + zmiany + pora dnia + działania stałe odkrytych kart na tym stole. Karta c może jeszcze być w ręce.
   sila(s, r, c, g) {
     const K = KARTY[c.k], t = s.stoly[r]; let v = K.s + c.add + (c.bezPory ? 0 : G.premia(c.k, r)); g ??= t.rz[0].includes(c) ? 0 : 1;
-    if (STALE[c.k] && !c.drugi) for (const e of STALE[c.k]) {
+    if (dziala(c) && !c.drugi) for (const e of dziala(c)) {
       if (e.pora != null && e.pora !== r) continue; if (e.co === 'stale') v += e.n; if (e.co !== 'licz') continue;
       let ile = 0; for (const h of [0, 1]) for (const d of t.rz[h]) if (d !== c && G.pasuje(e, d, g === h)) ile++; v += Math.min(e.max ?? 99, ile * e.n);
     }
-    for (const h of [0, 1]) for (const d of t.rz[h]) if (d !== c && !d.zak && STALE[d.k]) for (const e of STALE[d.k]) if (e.co === 'aura' && (e.pora == null || e.pora === r) && !(e.n < 0 && K.odporna) && G.pasuje(e, c, g === h, true)) v += e.n;
+    for (const h of [0, 1]) for (const d of t.rz[h]) if (d !== c && !d.zak && dziala(d)) for (const e of dziala(d)) if (e.co === 'aura' && (e.pora == null || e.pora === r) && !(e.n < 0 && K.odporna) && G.pasuje(e, c, g === h, true)) v += e.n;
     return Math.max(0, v);
   },
   // czy karta c pasuje do celu e; swoja = czy leży po stronie karty, która działa; sam = pytamy o samą kartę, choćby zakrytą
@@ -55,7 +58,7 @@ export const G = {
   pasuj(s, g, krok = nic) { s.pas[g] = true; krok(g ? 'Rywal pasuje.' : 'Pasujesz.'); if (!s.pas[1 - g]) s.tura = 1 - g; return G.dalej(s, krok); },
   /* Działanie karty. e = { co, n, kto: moje|jego|oba, klasa, karta, bez, ile: najs|najsl|ost (bez pola: wszystkie), gdy }
      raz, w chwili zagrania: dodaj, zabierz, wyrzuc, ustaw (siła równa n), sklej (cel traci premię za porę), dobierz, dostaw, podejrzyj, sam
-     cały czas, dopóki karta leży: aura, licz (z polem max), stale; z polem pora tylko w tej rundzie
+     cały czas, dopóki karta leży: aura, licz (z polem max), stale; powtorz: karta bierze działania ostatniego Twojego Typa (pole jako); z polem pora tylko w tej rundzie
      gdy: pas (rywal spasował), przegrywa, pora (numer), jest / brak (cel, który musi albo nie może leżeć na stole)
      lub: { jest, n } zmienia liczbę, gdy leży dana karta */
   cele(s, r, g, c, e) {
@@ -71,9 +74,12 @@ export const G = {
   },
   ileN: (s, r, g, c, e) => (e.lub && G.cele(s, r, g, c, e.lub.jest).length ? e.lub.n : e.n),
   dobierana: (s, g, e) => (e.klasa ? s.talia[g].findIndex((d) => [].concat(e.klasa).includes(KARTY[d.k].t)) : s.talia[g].length - 1),
+  // Czyją rolę bierze Statysta: ostatni odkryty Typ po jego stronie, najpierw w tej rundzie, potem we wcześniejszych.
+  rola(s, r, g, c) { for (let q = r; q >= 0; q--) { const l = s.stoly[q].rz[g], i = l.indexOf(c), d = (i < 0 ? l : l.slice(0, i)).filter((x) => KARTY[x.k].t === 'T' && !x.zak && !x.drugi && x.k !== c.k).at(-1); if (d) return d; } return null; },
   efekt(s, r, g, c, krok) {
     if (c.drugi) return; const t = s.stoly[r], N = (d) => KARTY[d.k].n, ja = N(c), lista = (l) => l.map(([, d]) => N(d)).join(', '), zn = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
-    for (const e of KARTY[c.k].e || []) {
+    if (!c.jako && robota(c).some((e) => e.co === 'powtorz')) { const d = G.rola(s, r, g, c); if (!d) { krok(`${ja}: nie ma kogo zagrać.`); return; } c.jako = d.k; krok(`${ja} gra rolę: ${N(d)}.`); }
+    for (const e of robota(c)) {
       if (e.co === 'stale' || (e.pora != null && e.pora !== r)) continue;
       if (e.co === 'aura') { const l = G.cele(s, r, g, c, e); if (l.length && !e.zakryta) krok(`${ja}: ${zn(e.n)} dla ${l.length > 3 ? `${l.length} kart` : `kart: ${lista(l)}`}.`); continue; }
       if (e.co === 'licz') { const x = Math.min(e.max ?? 99, G.cele(s, r, g, c, e).length * e.n); if (x) krok(`${ja}: ${zn(x)}.`); continue; }
@@ -123,9 +129,9 @@ export const G = {
     return t;
   },
   naOko(s, g, c) { // przybliżona wartość zagrania
-    const r = s.r, zak = G.nastZakryta(s, g), t = s.stoly[r]; let v = G.sila(s, r, c, g);
-    for (const h of [0, 1]) for (const d of t.rz[h]) if (!d.zak && !d.drugi && STALE[d.k]) for (const e of STALE[d.k]) if (e.co === 'licz' && G.pasuje(e, c, g === h)) v += h === g ? e.n : -e.n;
-    for (const e of KARTY[c.k].e || []) {
+    const r = s.r, zak = G.nastZakryta(s, g), t = s.stoly[r]; if (robota(c).some((e) => e.co === 'powtorz')) { const d = G.rola(s, r, g, c); if (d) c = { ...c, jako: d.k }; } let v = G.sila(s, r, c, g);
+    for (const h of [0, 1]) for (const d of t.rz[h]) if (!d.zak && !d.drugi && dziala(d)) for (const e of dziala(d)) if (e.co === 'licz' && G.pasuje(e, c, g === h)) v += h === g ? e.n : -e.n;
+    for (const e of robota(c)) {
       if (e.co === 'licz' || e.co === 'stale' || (e.pora != null && e.pora !== r) || !G.spelnia(s, r, g, c, e.gdy)) continue; const n = G.ileN(s, r, g, c, e);
       if (e.co === 'dobierz') { if (!zak && G.dobierana(s, g, e) >= 0) v += 3.5 * (n || 1); continue; } if (e.co === 'podejrzyj') { if (!zak && t.rz[1 - g].some((d) => d.zak && !d.wid)) v += 1.5; continue; }
       if (e.co === 'dostaw') { v += KARTY[e.karta].s + G.premia(e.karta, r); continue; } if (e.co === 'sam') { v += n; continue; }

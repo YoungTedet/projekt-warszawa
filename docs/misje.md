@@ -188,6 +188,8 @@ Pliki w `src/misje/statysta/`: `statysta.js` (przebieg), `scenariusz.js` (zasady
 - Rzecz w dłoni postaci: `Postac.wDloni()` z położeniem względem kości dłoni i palcami `chwyt`; uchwyt megafonu i poza reżysera są w `pozy.js`.
 - Przed kartonami jest krawężnik 5,5 cm. `polozKlin()` kładzie na nim klin ze sklejki, który działa tylko w czasie ujęć na desce.
 - Osoby `klaps`, `jagoda`, `bruno`, `liliana` i `filmowiec` w `STALI` nie chodzą w tłumie. Głosów jeszcze nie ma, są napisy.
+- Scenografia: `scenografia.js` (ściana „mieszkania”, kaloryfer, namiot, wóz, podgląd reżysera z prawdziwym obrazem z kamery), miejsca i kolizje w `miejsce.js`. Niczego nie stawiaj na torze przejścia (v 0–3,2) ani na rozbiegu deski.
+- Ruch aktorów w kwestii podają pola `b`, `l` i `mina` w `FILM` (`kwestie.js`): nagranie z `../nagrane.js` albo poza z `POZY` w `plan.js`. Reakcje po ujęciu: `Plan.reakcja('stop' | 'dobrze')`. Każda osoba z ekipy musi być w `STALI` i nie grać w innej misji (pilnuje `test:kebab`).
 - Kamera, reflektor, stołek i megafon: `public/modele/plan.glb`, Poly Haven, CC0 (docs/modele.md).
 
 ## 7. Kebab o trzeciej w nocy (misja poboczna)
