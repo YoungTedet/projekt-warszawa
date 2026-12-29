@@ -16,7 +16,7 @@ export const wKadrze = (u, v = TOR) => { const a = u - KAMERA.p[0], b = v - KAME
 export const widac = (u, v = TOR) => Math.abs(wKadrze(u, v)) < 1;
 export const BRZEG = (() => { let u = START; while (!widac(u) && u > -5) u -= 0.02; return u; })(); // tu wchodzi się w kadr
 
-export const AKTORZY = { B: [1.75, 6.35], L: [0.95, 7.15] }; // Bruno i Liliana
+export const AKTORZY = { B: [1.12, 6.02], L: [0.22, 6.62] }; // Bruno i Liliana
 export const EKIPA = { K: [8.3, 7.7], J: [7.1, 10.4], T: [5.98, 8.59] }; // reżyser, Jagoda z klapsem i operator
 export const ROZMOWA = [9.5, 9.6]; // tu staje Oskar do rozmowy z reżyserem: za nim ma cały plan i Pałac
 export const DESKA_LEZY = [10.6, 10.6];
