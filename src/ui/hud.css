@@ -4,8 +4,6 @@
 #hud button:hover { background: #fff; }
 #hud button:focus-visible { outline: 3px solid var(--msi); outline-offset: 2px; }
 #hud kbd { display: inline-block; min-width: 20px; margin-right: 8px; text-align: center; font: 600 12px/20px ui-monospace, Menlo, monospace; background: var(--msi); color: #fff; border-radius: 3px; }
-#hud .modes { position: absolute; top: 14px; right: 14px; display: flex; gap: 4px; }
-#hud .modes button { padding: 7px 12px; font-variant-numeric: tabular-nums; }
 /* Minimapa: okrągła, z nazwą ulicy na pastylce. Średnicę ustawia SIZE w minimap.js. Długa nazwa nie wychodzi za lewy brzeg ekranu. */
 #hud .map { --szer: var(--srednica, 149px); --tlo: #fff; position: absolute; left: 18px; bottom: 38px; width: var(--szer); height: var(--szer); filter: drop-shadow(0 4px 9px #0005); }
 #hud .map.noc { --tlo: #3a3a3c; }

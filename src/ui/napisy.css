@@ -1,11 +1,14 @@
 .napisy { position: fixed; left: 50%; bottom: 13vh; transform: translateX(-50%); width: min(680px, 78vw); display: grid; gap: 6px; justify-items: center; pointer-events: none; z-index: 4; }
-.napisy p { margin: 0; padding: 6px 12px; border-radius: 6px; background: rgba(16, 18, 20, 0.78); color: #fff; font: inherit; font-size: 17px; line-height: 1.4; text-align: center; text-wrap: balance; }
+.napisy p, .dymek p { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.napisy p { margin: 0; padding: 9px 18px 10px; border-radius: 22px; background: rgba(30, 30, 33, 0.86); box-shadow: inset 0 0 0 1px #ffffff1f, 0 6px 20px #0005; color: #fff; font-weight: 500; font-size: 18px; line-height: 1.35; animation: napis-wpada .38s cubic-bezier(.2, 1.25, .35, 1); text-align: center; text-wrap: balance; }
 .napisy b { font-weight: 600; color: #ffd977; }
 .dymki { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
 .dymek { position: absolute; left: 0; top: 0; width: max-content; will-change: transform, opacity; }
-.dymek p { margin: 0; padding: 5px 10px 6px; border-radius: 10px; background: rgba(18, 21, 25, 0.6); color: #fff; font-size: 13.5px; line-height: 1.32; font-weight: 400; text-align: center; text-wrap: balance; }
+.dymek p { margin: 0; padding: 8px 14px 9px; border-radius: 18px; background: rgba(30, 30, 33, 0.76); color: #fff; font-size: 15px; line-height: 1.32; font-weight: 500; text-align: center; text-wrap: balance; }
 .dymek b { display: none; }
 .dymek small, .napisy small { display: block; margin-top: 2px; font-size: 0.83em; line-height: 1.3; font-weight: 400; color: rgba(255, 255, 255, 0.82); }
 .dymek small:empty { display: none; }
-.dymek i { position: absolute; top: 100%; width: 10px; height: 8px; margin-left: -5px; background: rgba(18, 21, 25, 0.6); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.dymek.krzyk p { font-size: 15px; font-weight: 500; }
+.dymek i { position: absolute; top: 100%; width: 12px; height: 8px; margin-left: -6px; background: rgba(30, 30, 33, 0.76); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.dymek.krzyk p { font-size: 16.5px; font-weight: 650; }
+@keyframes napis-wpada { from { opacity: 0; transform: translateY(12px) scale(.95); } }
+@media (prefers-reduced-motion: reduce) { .napisy p { animation: none; } }
