@@ -374,10 +374,11 @@ export class Traffic {
   potrac(b, deska, rag = null) { if (!przewroc(this, b, this.player, this.ped, deska, rag)) return false; this.brzek = { x: b.x, z: b.z }; return true; } // brzek: main.js gra uderzenie o bruk
   // Pojazd, którego obrys obejmuje okrąg (x, z, r); null, gdy wolno. `rower` = trafiony rower lub hulajnoga; leżący przeszkadza dopiero po 3 s, a `lezacy` = false pomija go całkiem.
   hit(x, z, r, lezacy = true) {
+    const zPedem = (h, a, v = 0) => { h.vx = Math.cos(a) * v; h.vz = Math.sin(a) * v; return h; }; // prędkość pojazdu, żeby było wiadomo, jak mocne jest uderzenie
     const test = (cx, cz, a, L, W) => { const dx = x - cx, dz = z - cz, u = dx * Math.cos(a) + dz * Math.sin(a), v = -dx * Math.sin(a) + dz * Math.cos(a); return Math.abs(u) < L / 2 + r && Math.abs(v) < W / 2 + r ? { nx: Math.abs(v) / W > Math.abs(u) / L ? -Math.sin(a) * Math.sign(v) : Math.cos(a) * Math.sign(u), nz: Math.abs(v) / W > Math.abs(u) / L ? Math.cos(a) * Math.sign(v) : Math.sin(a) * Math.sign(u), depth: Math.abs(v) / W > Math.abs(u) / L ? W / 2 + r - Math.abs(v) : L / 2 + r - Math.abs(u) } : null; };
-    for (const c of this.cars) if (!(c.y > 1.8) && Math.abs(c.fx - x) < 22 && Math.abs(c.fz - z) < 22) for (const b of carBodies(c)) { const h = test(b.x, b.z, b.ang, b.L, b.W); if (h) return h; }
-    for (const b of this.kolowe) if (Math.abs(b.x - x) < 3 && Math.abs(b.z - z) < 3) { if (b.upadek && (!lezacy || b.upadek.t < 3)) continue; const w = b.upadek ? 0.45 * Math.sin(b.lean) : 0, h = test(b.x - Math.sin(b.ang) * w, b.z + Math.cos(b.ang) * w, b.ang, b.scooter ? 1.2 : 1.7, 0.5 + Math.abs(w)); if (h) { h.rower = b; return h; } }
-    for (const t of this.trams) if (Math.abs(t.x - x) < 45 && Math.abs(t.z - z) < 45) for (const q of t.poses) { const h = test(q.x, q.z, q.ang, q.L, TRAM.width); if (h) return h; }
+    for (const c of this.cars) if (!(c.y > 1.8) && Math.abs(c.fx - x) < 22 && Math.abs(c.fz - z) < 22) for (const b of carBodies(c)) { const h = test(b.x, b.z, b.ang, b.L, b.W); if (h) return zPedem(h, b.ang, c.v); }
+    for (const b of this.kolowe) if (Math.abs(b.x - x) < 3 && Math.abs(b.z - z) < 3) { if (b.upadek && (!lezacy || b.upadek.t < 3)) continue; const w = b.upadek ? 0.45 * Math.sin(b.lean) : 0, h = test(b.x - Math.sin(b.ang) * w, b.z + Math.cos(b.ang) * w, b.ang, b.scooter ? 1.2 : 1.7, 0.5 + Math.abs(w)); if (h) { h.rower = b; return zPedem(h, b.ang, b.v); } }
+    for (const t of this.trams) if (Math.abs(t.x - x) < 45 && Math.abs(t.z - z) < 45) for (const q of t.poses) { const h = test(q.x, q.z, q.ang, q.L, TRAM.width); if (h) return zPedem(h, q.ang, t.v); }
     return null;
   }
 }

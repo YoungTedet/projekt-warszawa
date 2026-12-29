@@ -10,8 +10,8 @@ export const OS = [0.455, 0.3, 0], GORA = [0.375, 1.15, 0]; // oś skrętu: od w
 const EKRAN = { x: 0.352, y: 1.198, w: 0.112, h: 0.078, kat: 0.86 }; // środek szybki, wymiary i pochylenie w stronę oczu
 const { PI, sin } = Math;
 
-function geometria() {
-  const l = [], d = (g, m, c) => l.push(paint(g, ...mat(m, c))), czarny = '#1b1c20', guma = '#101012', stal = '#8b9097', akcent = '#d4471f', X = GORA[0], Y = GORA[1];
+function geometria(akcent) {
+  const l = [], d = (g, m, c) => l.push(paint(g, ...mat(m, c))), czarny = '#1b1c20', guma = '#101012', stal = '#8b9097', X = GORA[0], Y = GORA[1];
   hd(() => {
     d(pipe([OS, [X, Y - 0.01, 0]], 0.026, 0.02, 20), 'lakier', czarny); d(cyl(0.033, 0.033, 0.05, 22, 0, 0, 0).rotateZ(0.095).translate(0.383, 1.065, 0), 'stal', akcent); d(box(0.07, 0.046, 0.075, X, Y, 0), 'stal', czarny);
     d(pipe([[X - 0.012, Y + 0.004, -0.34], [X, Y, -0.12], [X, Y, 0.12], [X - 0.012, Y + 0.004, 0.34]], 0.0135, 0.05, 16), 'stal', czarny);
@@ -29,11 +29,11 @@ function geometria() {
   });
   return mergeGeometries(l.map((g) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(k)) q.deleteAttribute(k); return q; }));
 }
-let G0 = null;
+const G0 = new Map();
 export class Kierownica {
   // kolo: siatka przedniego koła, ustawiona w układzie hulajnogi
-  constructor(kolo) {
-    const O = (this.root = new THREE.Group()), W = (this.w = new THREE.Group()); O.name = 'kierownica'; O.position.set(...OS); W.position.set(-OS[0], -OS[1], -OS[2]); O.add(W); G0 ??= geometria(); W.add(siatkaR(G0, 'kierownica')); if (kolo) W.add(kolo); this.os = new THREE.Vector3(GORA[0] - OS[0], GORA[1] - OS[1], 0).normalize();
+  constructor(kolo, barwa = '#d4471f') {
+    const O = (this.root = new THREE.Group()), W = (this.w = new THREE.Group()); O.name = 'kierownica'; O.position.set(...OS); W.position.set(-OS[0], -OS[1], -OS[2]); O.add(W); if (!G0.has(barwa)) G0.set(barwa, geometria(barwa)); W.add(siatkaR(G0.get(barwa), 'kierownica')); if (kolo) W.add(kolo); this.os = new THREE.Vector3(GORA[0] - OS[0], GORA[1] - OS[1], 0).normalize();
   }
   skrec(a) { this.root.quaternion.setFromAxisAngle(this.os, -a); }
   // Wyświetlacz ma tylko hulajnoga gracza.

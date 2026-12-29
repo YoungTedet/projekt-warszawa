@@ -48,7 +48,7 @@ Kwota i powód same pokazują się w prawym górnym rogu (`portfel-hud.js`). Za 
 
 | Plik | Co robi |
 |---|---|
-| `src/karty/dane.js` | 51 kart, klasy i talie startowe. Karta z polem `zMisji` jest tylko nagrodą za misję, więc nie ma jej w paczkach ani w sklepie. Pole `e` to działania karty w partii. |
+| `src/karty/dane.js` | 52 karty, klasy i talie startowe. Karta z polem `zMisji` jest tylko nagrodą za misję, więc nie ma jej w paczkach ani w sklepie. Pole `e` to działania karty w partii. |
 | `src/karty/opisy.js` | Teksty na kartach oraz opis przyszłej ilustracji (`i`). |
 | `src/karty/rysuj.js`, `karta.css` | Karta w HTML: `karta()`, `mala()`, `tyl()`. Wymiary w `cqw`, więc działa w każdym rozmiarze. |
 | `src/karty/kolekcja.js` | Kolekcja, paczki i talie w `localStorage` (`warszawa3d.karty`). Bez DOM. |
