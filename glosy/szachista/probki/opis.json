@@ -1,0 +1,260 @@
+{
+ "misja": "Szachista",
+ "data": "2026-12-29",
+ "model": "eleven_v4",
+ "ustawienia": {
+  "stability": 0.35,
+  "similarity_boost": 0.75,
+  "language_code": "pl",
+  "format": "mp3 44,1 kHz 128 kb/s"
+ },
+ "kredyty_wydane": 415,
+ "kwestie": {
+  "Tentacion X, 22 lata, streamer szachowy": {
+   "02": {
+    "tekst": "Czat, mamy gościa. Chłop z deską. Stary, ja tu mam live’a, nie wstanę.",
+    "wskazowki": [
+     "confident",
+     "amused"
+    ]
+   },
+   "30": {
+    "tekst": "I mat. Czat, co ja mówiłem? No co ja mówiłem?",
+    "wskazowki": [
+     "triumphant",
+     "laughing"
+    ]
+   },
+   "24": {
+    "tekst": "Laga miałem.",
+    "wskazowki": [
+     "deadpan",
+     "defensive"
+    ]
+   }
+  },
+  "Jonasz, ok. 20 lat, kolega Oskara, skater": {
+   "80": {
+    "tekst": "Oskaaar! Oskar, chodź tutaj!",
+    "wskazowki": [
+     "shouting"
+    ]
+   },
+   "91": {
+    "tekst": "No gościu siedzi na środku murka i streamuje szachy. Gada do telefonu. I mówi, że stąd nie pójdzie, bo ma tu najlepszy kadr.",
+    "wskazowki": [
+     "annoyed",
+     "casual"
+    ]
+   }
+  }
+ },
+ "uwagi": [
+  "Typ głosu wynika z opisu i etykiet w bibliotece, nie z odsłuchu.",
+  "okres_wypowiedzenia_dni: ile dni głos ma działać po wycofaniu z biblioteki przez właściciela.",
+  "f0_hz to mediana wysokości głosu zmierzona własnym skryptem, wartość przybliżona.",
+  "zgodnosc_slow: udział słów zgodnych z tekstem według lokalnego faster-whisper large-v3-turbo. Braki poniżej 1.0 to tylko pisownia: „Czad” zamiast „Czat” (ta sama wymowa) i „Oskar” zamiast „Oskaaar”.",
+  "Każda kwestia nagrana raz, bez powtórek."
+ ],
+ "glosy": [
+  {
+   "nr": "t1",
+   "postac": "Tentacion X, 22 lata, streamer szachowy",
+   "typ": "świeży, bezpośredni",
+   "nazwa": "Hubert - Fresh, Direct and Engaging",
+   "voice_id": "KhfdX4niDeMJpuDrWRaF",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A fresh, direct male voice with a natural, conversational tone. Perfect for Reels, Shorts, TikTok, and social media advertisements.\n",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "excited",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "02": {
+     "plik": "t1-02.mp3",
+     "sekundy": 5.44,
+     "f0_hz": 188,
+     "zgodnosc_slow": 0.92,
+     "kredyty": 40,
+     "seed": 7402
+    },
+    "30": {
+     "plik": "t1-30.mp3",
+     "sekundy": 5.52,
+     "f0_hz": 165,
+     "zgodnosc_slow": 0.9,
+     "kredyty": 30,
+     "seed": 7430
+    },
+    "24": {
+     "plik": "t1-24.mp3",
+     "sekundy": 1.52,
+     "f0_hz": 114,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 15,
+     "seed": 7424
+    }
+   }
+  },
+  {
+   "nr": "t2",
+   "postac": "Tentacion X, 22 lata, streamer szachowy",
+   "typ": "żywy, naturalny, wyższy",
+   "nazwa": "Dawid - Upbeat, Natural and Direct",
+   "voice_id": "jFuC9cNVx2OxelAYNQBf",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A fresh, direct voice of a young man with a natural, conversational tone. Well-suited for Reels, Shorts, and social media advertisements.\n",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "excited",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "02": {
+     "plik": "t2-02.mp3",
+     "sekundy": 6.0,
+     "f0_hz": 193,
+     "zgodnosc_slow": 0.92,
+     "kredyty": 40,
+     "seed": 7402
+    },
+    "30": {
+     "plik": "t2-30.mp3",
+     "sekundy": 5.92,
+     "f0_hz": 213,
+     "zgodnosc_slow": 0.9,
+     "kredyty": 30,
+     "seed": 7430
+    },
+    "24": {
+     "plik": "t2-24.mp3",
+     "sekundy": 1.52,
+     "f0_hz": 129,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 15,
+     "seed": 7424
+    }
+   }
+  },
+  {
+   "nr": "t3",
+   "postac": "Tentacion X, 22 lata, streamer szachowy",
+   "typ": "młodzieżowy, energiczny, zadziorny",
+   "nazwa": "Maciek",
+   "voice_id": "H0Es1EyjnIrTdY0BEF0V",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "Youthful voice, perfect for ads. Energetic. Short sentences. Teens & social media style.\r\nPolish, Poland, Poles, Slavic, Eastern Europe.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "excited",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "02": {
+     "plik": "t3-02.mp3",
+     "sekundy": 5.92,
+     "f0_hz": 186,
+     "zgodnosc_slow": 0.92,
+     "kredyty": 40,
+     "seed": 7402
+    },
+    "30": {
+     "plik": "t3-30.mp3",
+     "sekundy": 5.36,
+     "f0_hz": 180,
+     "zgodnosc_slow": 0.9,
+     "kredyty": 30,
+     "seed": 7430
+    },
+    "24": {
+     "plik": "t3-24.mp3",
+     "sekundy": 1.76,
+     "f0_hz": 132,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 15,
+     "seed": 7424
+    }
+   }
+  },
+  {
+   "nr": "j1",
+   "postac": "Jonasz, ok. 20 lat, kolega Oskara, skater",
+   "typ": "swobodny",
+   "nazwa": "Jakub - Laid-back and Charismatic",
+   "voice_id": "fLZhk4WU3IP6iEe0HEPQ",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A relaxed, young Polish male voice with a natural standard accent and an easygoing, friendly charm. His casual, genuine tone feels effortlessly authentic, perfect for vlogs, podcast clips, and social media storytelling.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "confident",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 4015,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "80": {
+     "plik": "j1-80.mp3",
+     "sekundy": 3.04,
+     "f0_hz": 320,
+     "zgodnosc_slow": 0.75,
+     "kredyty": 17,
+     "seed": 7480
+    },
+    "91": {
+     "plik": "j1-91.mp3",
+     "sekundy": 7.76,
+     "f0_hz": 172,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 63,
+     "seed": 7491
+    }
+   }
+  },
+  {
+   "nr": "j2",
+   "postac": "Jonasz, ok. 20 lat, kolega Oskara, skater",
+   "typ": "swobodny",
+   "nazwa": "Ivain - Casual",
+   "voice_id": "B5X2uqzXZ7NcHyjPiCnr",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "Young Polish male voice.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "casual",
+   "zastosowanie": "narrative_story",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "80": {
+     "plik": "j2-80.mp3",
+     "sekundy": 3.04,
+     "f0_hz": 288,
+     "zgodnosc_slow": 0.75,
+     "kredyty": 17,
+     "seed": 7480
+    },
+    "91": {
+     "plik": "j2-91.mp3",
+     "sekundy": 7.68,
+     "f0_hz": 168,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 63,
+     "seed": 7491
+    }
+   }
+  }
+ ]
+}
