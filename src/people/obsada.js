@@ -25,7 +25,7 @@ export class Obsada {
   koszt(i, P, { clip = '', rower = false, obok = null } = {}) {
     const o = OSOBY[i], dziecko = P.age < 0.2; if (o.w !== +!!P.woman) return Infinity; let k = this.uzyte[i] * 10 + hash(P.seed ?? 0.5, 300 + i) * 6;
     if (dziecko) k += (o.wiek > 0.3 ? 80 : 0) + (o.rola || o.id[0] !== 'M' ? 80 : 0); /* zmniejszony dorosły z zarostem albo w stroju z pracy nie wygląda na dziecko */ else { k += Math.abs(o.wiek - P.age) * 20; if (przedzial(o.wiek) !== przedzial(P.age)) k += (P.age > STARY) !== (o.wiek > STARY) ? 200 : 14; }
-    k += Math.abs((o.karnacja ?? 0) - (P.shade ?? 0)) * 45; if (o.dluga && SIEDZI.test(clip)) k += 60; if (o.dluga && rower) k += 200;
+    k += Math.abs((o.karnacja ?? 0) - (P.shade ?? 0)) * 45; if ((o.dluga || o.id === 'A11') && SIEDZI.test(clip)) k += 60; /* A11 ma długą, luźną bluzę: na betonowej ławie wchodzi w siedzisko */ if (o.dluga && rower) k += 200;
     if (rower) k += (o.rower ? (this.jada.has(i) ? 1000 : -400) : o.kask ? -30 : 0) + (o.skala < 0.9 || o.skala > 1.08 ? 40 : 0) + (o.styl === 'biuro' || o.styl === 'klasyka' ? 25 : 0); else if (o.kask) k += 60; else if (o.rower) k += 60; // pieszo tylko wtedy, gdy nikt inny nie pasuje, bo ta sama osoba jeździ na rowerze
     if (P.typ) k += TYP[P.typ]?.some((t) => t === o.styl || t === o.id) ? -25 : 0; if (P.rola) k += o.rola === P.rola ? -80 : 0; else if (o.rola && o.rola !== 'rowerzysta') k += 8;
     for (const n of P.with ?? []) if (DODATKI[n]) k += o.ma?.includes(DODATKI[n]) ? -18 : 4; if (obok?.has(i)) k += 500; return k;
