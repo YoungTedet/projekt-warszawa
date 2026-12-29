@@ -4,6 +4,7 @@ import { Gadanie, NASTROJ_ELO, zostaloTematow } from '../src/misje/gadanie.js';
 import { TEMATY, UWAGI, wszystkieGadki } from '../src/misje/gadka.js';
 import { OTWARCIA } from '../src/misje/otwarcia.js';
 import { Chess } from 'chess.js';
+import { Czat, TEKSTY, NAJWYZEJ, ilu } from '../src/misje/czat.js';
 
 let zle = 0; const ok = (co, w, info = '') => { console.log(w ? 'OK  ' : 'BŁĄD', co, info); if (!w) zle++; };
 const graj = (p, ...r) => r.map(([a, b]) => p.ruch(a, b)).at(-1);
@@ -43,6 +44,19 @@ const rozmowa = (odpowiedz, o = {}) => { const mowil = [], nastroje = [], G = ne
 { const p = new Partia(['e4']), r = new Set(); for (let i = 0; i < 40; i++) r.add(zKsiazki(p.fen, los)?.to); ok('na e4 odpowiada różnie i jak ludzie', r.size >= 2 && !r.has(undefined), [...r].join(' ')); ok('spis otwarć', Object.keys(OTWARCIA).length > 100, `${Object.keys(OTWARCIA).length} pozycji`); }
 { const p = new Partia(['f3', 'e5', 'g4']); let mat = 0; for (let i = 0; i < 20; i++) { const m = ruchBota(p.fen, los); if (m.from === 'd8' && m.to === 'h4') mat++; } ok('widzi mata w jednym', mat >= 15, `${mat} z 20`); }
 ok('chess.js: liczba pozycji po trzech posunięciach (8902)', new Chess().perft(3) === 8902);
+
+// ---------- czat na streamie ----------
+{ const C = new Czat({ los }); let ile = 0; for (let t = 0; t < 120; t += 0.1) if (C.krok(0.1)) ile++; ok('czat żyje sam: kilkanaście wiadomości na minutę, pamięta tylko ostatnie', ile > 18 && ile < 60 && C.l.length <= NAJWYZEJ && C.l.every((q, i) => !i || q.nr === C.l[i - 1].nr + 1 && q.kto !== C.l[i - 1].kto), `${ile} w 2 minuty, ${ilu(C.widzow)} widzów`);
+  C.zdarz('tracihetmana'); const od = C.nr; for (let t = 0; t < 5; t += 0.1) C.krok(0.1); ok('na stratę hetmana czat wybucha', C.l.filter((q) => q.nr >= od && TEKSTY.tracihetmana.includes(q.tekst)).length >= 5);
+  const slyszal = [], G = new Gadanie({ los: () => 0.99, mow: () => 1, slychac: (co) => slyszal.push(co) }); G.zdarz('bije'); ok('czat słyszy też to, czego Tentacion X nie skomentuje', slyszal.join() === 'bije' && !G.zdarzenie); ok('czat nie podpowiada ruchów i nie używa myślników', !Object.values(TEKSTY).flat().some((t) => /[–—]|\b[a-h][1-8]\b/.test(t)) && ilu(12345) === '12 345'); }
+
+// ---------- oszukiwanie po piwie ----------
+{ const O = await import('../src/misje/oszustwo.js'), p = new Partia(['e4', 'e5', 'Nf3', 'Nc6']), z = p.zamien('f3', 'f2'); ok('skoczek i pion przed nim zamieniają się miejscami, a ruch dalej mają białe', z && p.figura('f2').type === 'n' && p.figura('f3').type === 'p' && p.kolej === 'w'); ok('partia z zamianą wraca z zapisu', new Partia(p.ruchy).fen === p.fen && p.ruchy.at(-1) === '=f3f2'); ok('przez zamianę nie da się cofnąć', !p.cofnij());
+  const q = new Partia(['e4', 'e5', 'Nf3', 'Nc6']); ok('nie wolno: daleko, król, pion na pierwszej linii, cudze figury', !q.zamien('a1', 'h1') && !q.zamien('d1', 'e1') && !q.zamien('b1', 'b2') && !q.zamien('c6', 'c7') && !q.zamiany('d7').length); q.zamien('a1', 'b1'); ok('wieża zamieniona z rogu traci roszadę', q.fen.split(' ')[2] === 'Kkq');
+  let ile = 0, zle2 = 0, odwety = 0; for (let g = 0; g < 40; g++) { const r = new Partia(); for (let i = 0; i < 50 && !r.wynik(); i++) { const m = r.c.moves({ verbose: true }), x = m[Math.floor(los() * m.length)]; r.ruch(x.from, x.to); if (r.wynik()) break; const bite = JSON.stringify(r.zbite()), saldo = r.saldo(), kolej = r.kolej, l = r.wszystkieZamiany(); if (i % 5 || !l.length) continue; const [a, b] = kolej === 'b' ? Object.values(r.jegoZamiana(los) ?? { a: l[0][0], b: l[0][1] }) : l[Math.floor(los() * l.length)]; odwety += kolej === 'b'; r.zamien(a, b); ile++;
+    if (r.c.inCheck() || r.wynik() || r.kolej !== kolej || r.saldo() !== saldo || JSON.stringify(r.zbite()) !== bite || !mysli(r.fen, 500, los).ruch || new Partia(r.ruchy).fen !== r.fen) zle2++; } }
+  ok('po każdej zamianie partia toczy się dalej i nic nie ginie', ile > 100 && odwety > 30 && !zle2, `${ile} zamian, w tym ${odwety} w odwecie`);
+  const w = (co) => { const W = new O.Wymowka({ los }); for (const y of W.pytania) W.dolicz(co === null ? null : y.odp.find((o) => o.ile === co)); return W.zapomnial; }; ok('dobre odpowiedzi: zapomina; żadne, złe i brak odpowiedzi: pamięta', w(1) && !w(0) && !w(-1) && !w(null)); ok('odpowiedzi mieszczą się na przycisku', O.PYTANIA.every((y) => y.odp.map((o) => o.ile).join() === '1,0,-1' && y.odp.every((o) => o.tekst.length <= 60))); }
 
 // ---------- miejsce, murki i rozmowa ----------
 const { readFile } = await import('node:fs/promises'), { applyLandmarks } = await import('../src/landmarks/registry.js'), { CollisionWorld } = await import('../src/player/collision.js'), { cityEdges } = await import('../src/skate/edges.js'), { Kerbs } = await import('../src/skate/kerbs.js'), { probny } = await import('./proba-slizgu.mjs');

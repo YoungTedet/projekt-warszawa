@@ -11,6 +11,7 @@ export const WYS = STOPNIE[0][1], BRZEG = STOPNIE[0][0]; // wierzch stopnia i od
 
 // Plansza leży na stopniu, gracze siedzą po turecku po jej bokach: Tentacion X od strony ulicy, Oskar naprzeciwko. `u` jest bliżej krawędzi niż ściany, żeby kamera miała miejsce.
 export const PLANSZA = { u: 3.56, w: 0 }, SIEDZI = 0.79, ON = { u: PLANSZA.u, w: -SIEDZI }, MY = { u: PLANSZA.u, w: SIEDZI };
+export const TELEFON = { u: 3.12, w: -0.36 }; // telefon ze streamem leży obok Tentaciona X, od strony wyższego stopnia
 export const STOI = { u: BRZEG + 0.62, w: -0.2 }; // tu staje Oskar, gdy rozmawiają
 export const KOLEGA = { u: 6.6, w: 5.6 }; // Jonasz: przy rogu iglicy, poza rozbiegami na murki
 export const START = { u: 27, w: 9, yaw: (Math.atan2(-C, S) * 180) / Math.PI }; // ?misja=szachista: na placu, przodem do obelisku

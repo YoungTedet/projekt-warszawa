@@ -8,13 +8,14 @@ const WAZNE = { tracihetmana: 9, bladT: 8, bladO: 7, przegapil: 6, szach: 5, sza
 export const zostaloTematow = (uzyte) => Object.values(TEMATY).flat().filter((q) => !uzyte.has(q.id)).length;
 
 export class Gadanie {
+  // slychac(co): każde zdarzenie, także to, którego sam nie skomentuje (reaguje na nie czat).
   // mow(q) pokazuje kwestię i zwraca, ile trwa; cicho(kto) koniec słów; pokaz(l | null) odpowiedzi do wyboru; zmiana(nastroj)
-  constructor({ mow, cicho = () => {}, pokaz = () => {}, zmiana = () => {}, los = Math.random, uzyte = [], skala = 0, piwo = false }) { Object.assign(this, { mow, cicho, pokaz, zmiana, los, skala, piwo }); this.uzyte = new Set(uzyte); this.nastroj = 'spokoj'; this.ruchow = 0; this.sytuacja = { ocena: 0, figur: 32 }; this.zdarzenie = null; this.odp = -1; this.czeka = false; this.poprzednio = null; this.zycie = this.zyj(); this.zycie.next(0); }
+  constructor({ mow, cicho = () => {}, pokaz = () => {}, zmiana = () => {}, slychac = () => {}, los = Math.random, uzyte = [], skala = 0, piwo = false }) { Object.assign(this, { mow, cicho, pokaz, zmiana, slychac, los, skala, piwo }); this.uzyte = new Set(uzyte); this.nastroj = 'spokoj'; this.ruchow = 0; this.sytuacja = { ocena: 0, figur: 32 }; this.zdarzenie = null; this.odp = -1; this.czeka = false; this.poprzednio = null; this.zycie = this.zyj(); this.zycie.next(0); }
   get elo() { return this.nastroj === 'szybko' ? -NASTROJ_ELO : this.nastroj === 'zly' ? NASTROJ_ELO : 0; }
   // odp: numer wybranej odpowiedzi od 1 albo 0
   krok(dt, odp = 0) { this.odp = odp - 1; this.zycie.next(dt); }
   // Coś się stało na planszy. Ważniejsze wypiera mniej ważne; nie każde bicie jest warte słowa.
-  zdarz(co, szansa = 0.75) { if (!ZAWSZE.has(co) && this.los() > szansa) return; if (!this.zdarzenie || WAZNE[co] >= WAZNE[this.zdarzenie.co]) this.zdarzenie = { co, t: 0 }; }
+  zdarz(co, szansa = 0.75) { this.slychac(co); if (!ZAWSZE.has(co) && this.los() > szansa) return; if (!this.zdarzenie || WAZNE[co] >= WAZNE[this.zdarzenie.co]) this.zdarzenie = { co, t: 0 }; }
   // Ocena pozycji przed jego ruchem i po nim (mysli() w szachy.js, w setnych piona z jego strony). Błąd Oskara komentuje tylko wtedy, gdy sam go zauważył, a swój dopiero wtedy, gdy Oskar go wykorzystał albo przegapił, więc niczego nie podpowiada.
   ocen({ ocena, po }) {
     const b = this.poprzednio; if (b && Math.abs(b.po) < 1500 && Math.abs(ocena) < 2500) { const strata = ocena - b.po; if (b.blad) this.zdarz(strata < 120 ? 'bladT' : 'przegapil'); else if (strata >= BLAD && ocena - po < 120) this.zdarz('bladO', 1); }

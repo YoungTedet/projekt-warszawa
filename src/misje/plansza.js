@@ -64,6 +64,8 @@ export class Plansza {
     const [x, z] = miejscePola(r.na), daleko = Math.hypot(x - m.position.x, z - m.position.z); this.lot(m, x, z, WIERZCH, { czas, luk: (r.typ === 'n' ? 0.11 : 0.035) + daleko * 0.14 + (na ? 0.05 : 0), pole: r.na, koniec: () => { if (r.awans) { const q = this.figura(r.awans, r.kolor); this.postaw(q, x, z, WIERZCH, r.na); this.root.remove(m, m.userData.cien); this.pola.set(r.na, q); } } }); this.pola.set(r.na, m);
     if (r.wieza) { const w = this.pola.get(r.wieza.z); this.pola.delete(r.wieza.z); this.pola.set(r.wieza.na, w); this.lot(w, ...miejscePola(r.wieza.na), WIERZCH, { czas: 0.45, od: czas * 0.9, luk: 0.1, pole: r.wieza.na }); } return m;
   }
+  // Dwie figury zamieniają się polami: jedna idzie górą, druga dołem.
+  zamien(a, b, czas = 0.5) { const A = this.pola.get(a), B = this.pola.get(b); this.pola.set(a, B); this.pola.set(b, A); this.lot(A, ...miejscePola(b), WIERZCH, { czas, luk: 0.12, pole: b }); this.lot(B, ...miejscePola(a), WIERZCH, { czas, luk: 0.03, pole: a }); return A; }
   lot(m, x, z, y, { czas = 0.5, od = 0, luk = 0.05, pole = '', koniec = null }) { this.ruchy.push({ m, a: m.position.clone(), b: [x, y, z], t: -od, czas, luk, pole, koniec, bicie: y < WIERZCH }); }
   get trwa() { return this.ruchy.length > 0; }
   krok(dt) {

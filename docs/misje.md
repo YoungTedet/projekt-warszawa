@@ -18,7 +18,7 @@
 
 Przy iglicy czeka Jonasz, kolega ze spotu. Macha i woła „Oskaaar!”, gdy gracz jest bliżej niż 38 m, i opowiada, że ktoś zajął murek. Potem trzeba pogadać z szachistą (można też podejść do niego od razu). W obu rozmowach gracz wybiera, co powie Oskar.
 
-Na najlepszym murku przy iglicy (obelisk od strony placu przed Pałacem) siedzi Tentacion X i gra sam ze sobą w szachy. Oskar prosi go, żeby się przesiadł, i kończy się zakładem o partię. Wygrana zwalnia murek, a szachista przenosi się na ławkę na skraju placu. Pozostałe murki iglicy działają cały czas.
+Na najlepszym murku przy iglicy (obelisk od strony placu przed Pałacem) siedzi Tentacion X, gra sam ze sobą w szachy i prowadzi z tego stream. Oskar prosi go, żeby się przesiadł, i kończy się zakładem o partię. Wygrana zwalnia murek, a szachista przenosi się na ławkę na skraju placu. Pozostałe murki iglicy działają cały czas.
 
 Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachista` w adresie albo menu, zakładka Miasto, „Misja: szachista z iglicy”.
 
@@ -26,6 +26,9 @@ Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachist
 - Po przegranej albo remisie jest rewanż, a po przegranej Jonasz woła, że ma pomysł: cztery piwa, dwa dla szachisty i dwa dla Oskara. Po piwie Tentacion X gra na `ELO_PO_PIWIE` (500), aż do wygranej Oskara. Oskar pyta go o wiek, a on ma 22 lata.
 - Gdy Oskar pije, cały obraz robi obrót (`kreci()`), a do końca partii lekko się kołysze. Systemowe ograniczenie ruchu to wyłącza.
 - W trakcie partii Tentacion X cały czas gada, zależnie od przebiegu gry. Oskar odpowiada bez przerywania: LB, RB, RT na padzie, 1, 2, 3 na klawiaturze albo klik. Dwa podpuszczenia i gra od ręki (elo −100), dwie zaczepki i się skupia (elo +100), spokojna odpowiedź cofa o krok. Liczą się też odpowiedzi sprzed partii. Po wygranej można grać na ławce dla zabawy.
+- Tentacion X to parodia szachowego streamera (pomysł Tadeusza z 29.12.2026): mówi do czatu, a każdą wpadkę tłumaczy planem. Wymyślona postać: w grze jest tylko ksywa, bez nazwiska, twarzy, logo i cytatów prawdziwej osoby.
+- Obok niego leży oparty o termos telefon, który nagrywa partię. Na ekranie widać „Na żywo”, liczbę widzów, planszę z bieżącą pozycją i czat. Ten sam czat jest w lewym dolnym rogu ekranu i reaguje na ruchy, piwo i oszustwa; na małym ekranie znika.
+- Po piwie Oskar może oszukać, najwyżej dwa razy na partię: LT albo Q odwraca uwagę przeciwnika (trzy sposoby, każdy raz, 8–10 s), a wtedy zamienia się miejscami dwie swoje figury stojące obok siebie. Nie da się zamienić króla, postawić piona na skraju ani zostawić kogoś w szachu. Czat donosi, więc przez dwa pytania trzeba go zagadać (9 s na odpowiedź; brak odpowiedzi liczy się jak zła). Jak nie zapomni, po następnym ruchu Oskara odwraca jego uwagę i zamienia dwie jego figury, jedną z trzech najbardziej bolesnych zamian, ale nigdy tak, żeby od razu dać mata.
 - Nagroda za pierwszą wygraną: paczka kart do aplikacji „Twoja Talia” i 100 zł.
 - Partię widać oczami Oskara (`planGry` w `szachista.js`): siedzi prosto i ma przed sobą przeciwnika i planszę, a gdy zaczyna wybierać ruch, nachyla się. Prawa gałka albo mysz przy krawędzi ekranu obraca głowę, Y albo C pochyla go nad planszą.
 - Siła przeciwnika to `ELO` w `szachy.js`, w skali chess.com. Tadeusz wybrał 700.
@@ -43,8 +46,11 @@ Jak wejść: podejść i nacisnąć E albo B na padzie. Skrót: `?misja=szachist
 | `src/misje/miejsce.js` | Gdzie kto siedzi, które krawędzie są zajęte, ławka. Wspólne dla danych miasta, kolizji i obrazu. |
 | `src/misje/postac.js` | Postać w scenie: siad po turecku i machanie liczone na żywo, ręka sięga do wybranej figury. |
 | `src/misje/plansza.js` | Szachownica, figury, znaki na polach, wskazywanie myszą. |
-| `src/misje/kwestie.js` | Wszystkie teksty. Numery: 01–49 i 70–79 szachista, 80–105 Jonasz, 110–117 odpowiedzi do wyboru, 118–141 rada i piwo Jonasza, 142–157 piwo z szachistą. |
+| `src/misje/kwestie.js` | Wszystkie teksty. Numery: 01–49 i 70–79 szachista, 80–105 Jonasz, 110–117 odpowiedzi do wyboru, 118–141 rada i piwo Jonasza, 142–157 piwo z szachistą, 158 podpowiedź Jonasza o oszukiwaniu. |
 | `src/misje/gadka.js`, `gadanie.js` | Rozmowa w trakcie partii: teksty (50–61 i od 200) i to, kiedy co pada oraz nastrój przeciwnika. Bez three.js. |
+| `src/misje/stream.js` | Telefon oparty o termos: model i ekran rysowany na płótnie. |
+| `src/misje/czat.js` | Czat widzów: teksty, pseudonimy i to, na co reagują. Bez three.js. |
+| `src/misje/oszustwo.js` | Oszukiwanie: sposoby, pytania i odpowiedzi (kwestie od 500). Zamianę liczy `Partia.zamien` w `szachy.js`, w zapisie to wpis `=f3f2`. |
 | `src/misje/piwo.js` | Puszki i łyk: model rysowany w kodzie, etykieta zmyślonego browaru. |
 | `src/ui/misja.js`, `misja.css` | Napisy, wybór odpowiedzi, podpowiedzi klawiszy. |
 | `scripts/szachy-test.mjs` | `npm run test:szachy` |
@@ -77,12 +83,13 @@ Po piwie i w nastrojach używamy tej samej skali, między punktami prosta. Pomia
 
 ### Źródła
 
+- Telefon: ten sam model, którego używają przechodnie (Ole Gunnar Isager, CC BY, `docs/modele.md`). Termos i ekran są rysowane w kodzie.
 - Puszka piwa: rysowana w `piwo.js`. Gotowe modele na wolnej licencji były tylko w serwisach z kontem (Sketchfab, CGTrader), a prosty walec z etykietą i tak trzeba by przemalować na zmyślony browar.
 - Zasady szachów: [chess.js](https://github.com/jhlywa/chess.js) 1.4.0, Jeff Hlywa, BSD-2-Clause.
 - Przeciwnik: ocena ruchów z [js-chess-engine](https://github.com/josefjadrny/js-chess-engine) 2.4.6, Josef Jadrný, MIT. Stockfish odpadł: licencja GPL i dużo za silny. Treść obu licencji: `docs/licencje/szachy.txt`.
 - Otwarcia: 20 tysięcy partii z Lichess ([Chess Game Dataset](https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-10-01), dane Lichess CC0), plik `chess.csv`.
 - Szachownica i figury: [Chess Set](https://polyhaven.com/a/chess_set), Poly Haven, CC0. Przeróbka (mniej trójkątów, tekstury webp): `scripts/modele/szachy.mjs` i `szachy.py`.
-- Postać: osoba M076 z postaci miasta (`docs/ludzie.md`), w `STALI` jako `szachista`, i A13 (Jonasz) jako `kolega`, więc nie pojawiają się w tłumie. Twarze są wymyślone.
+- Postać: osoba B08 (okulary, słuchawki na kablu, czarna koszulka) z postaci miasta (`docs/ludzie.md`), w `STALI` jako `szachista`, i A13 (Jonasz) jako `kolega`, więc nie pojawiają się w tłumie. Twarze są wymyślone.
 
 ## 2. Zepsuta Łata (misja poboczna)
 
