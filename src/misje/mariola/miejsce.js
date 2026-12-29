@@ -18,6 +18,6 @@ export const BTN_CZEKA = [17, -6.4], ROZMOWA_B = [18.6, -5.2], ZENON = [11, 0], 
 export const DRZWI_G = zWejscia(8.6, 2.6); // tu podpowiedź „wejdź”: przed drzwiami, poza podcieniem
 export const LORNETKA = [-113.1, 364.7]; // chodnik po drugiej stronie Alej, stąd widać całą ścianę
 export const DACH_Y = 140; const wgl = (d, bok = 0) => [O[0] - N[0] * d + PRAWO[0] * bok, O[1] - N[1] * d + PRAWO[1] * bok];
-export const DACH = { btn: wgl(0.55, 0.2), oskar: wgl(2.3, -0.5), wrona: wgl(9.5, 1.6), wejscie: wgl(6.5, -1) };
+export const DACH = { btn: wgl(0.4, 0.2), oskar: wgl(2.3, -0.5), wrona: wgl(9.5, 1.6), wejscie: wgl(6.5, -1) };
 export const FINAL = { oskar: [18.6, -0.8], btn: [15.3, -1.8], W: [14.9, -0.5], Z: [14.2, 1.2], R: [14.9, 2.6], J: [14.1, -3.7], G: [16.2, 3.4], H: [16.4, -4.2] }, RADIOWOZ = [10, 5.7]; // półkole otwarte w stronę Oskara
 export const startMariola = () => { const [x, z] = zWejscia(21.5, -3.4), b = zWejscia(...BTN_CZEKA); return [x, z, yaw([x, z], b), -2]; };

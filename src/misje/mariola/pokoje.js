@@ -11,10 +11,10 @@ const BASE = import.meta.env?.BASE_URL ?? '/', BOK = { gips: 1.4, wykladzina: 0.
 const CIEPLO = '#ffd9a0', ZIMNO = '#cfe2ff', TV = '#8fb8ff';
 export const POKOJE = [
   { s: '#8e6a55', p: '#6d2f38', l: [[0.55, 1.35, 2, 1.5, CIEPLO]], m: ['lozko', 'obraz', 'lampka'], o: [['guitar', -0.35, 1, 0.25]] }, // ktoś gra na gitarze
-  { s: '#b9a27c', p: '#4f6660', l: [[0, 2.3, 1.2, 2.2, CIEPLO]], m: ['stol', 'balony', 'obraz'], o: [['clap', -0.5, 1.15, -0.5], ['laugh', 0.5, 1.2, 0.5], ['clap', 0.05, 1.95, 0]] }, // urodziny
-  { s: '#5d6f80', p: '#39434f', l: [[-0.45, 0.95, 0.62, 1, TV]], m: ['telewizor', 'sofa'], o: [['sitBack', 0.1, 1.95, 0.1]], tv: true }, // mecz w telewizji
+  { s: '#b9a27c', p: '#4f6660', l: [[0, 2.3, 1.2, 2.2, CIEPLO]], m: ['stol', 'balony', 'obraz'], o: [['drink', -0.5, 1.15, -0.5], ['laugh', 0.5, 1.2, 0.5], ['clap', 0.05, 2, 0]] }, // urodziny
+  { s: '#5d6f80', p: '#39434f', l: [[-0.45, 0.95, 0.62, 1, TV]], m: ['telewizor', 'sofa'], o: [['sit', 0.1, 1.95, 0.1]], tv: true }, // mecz w telewizji
   { s: '#9a8a73', p: '#6b5a49', l: [[-0.5, 1.4, 1.9, 1.6, CIEPLO]], m: ['lozko', 'walizka', 'lampka2'], o: [['mowaPalecZly', -0.4, 0.95, -1.3], ['shrug', 0.42, 1.05, 1.3]] }, // kłótnia nad walizką
-  { s: '#7f8f78', p: '#5b6a4e', l: [[0, 2.3, 1.3, 1.6, CIEPLO]], m: ['mata', 'komoda', 'roslina'], o: [['lotus', 0, 1.05, 0]] }, // joga
+  { s: '#7f8f78', p: '#5b6a4e', l: [[0, 2.3, 1.3, 1.6, CIEPLO]], m: ['lozko', 'obraz'], o: [['lotus', 0.1, 1.5, 0, 0.55]] }, // medytacja na łóżku
   { s: '#a08a80', p: '#513c46', l: [[0.4, 1.4, 1.9, 1.8, CIEPLO]], m: ['biurko', 'obraz', 'lampka'], o: [['call', -0.25, 0.9, 0.4]] }, // wieczorny telefon
   { s: '#8a5f58', p: '#46323a', l: [[0, 1.9, 1.2, 2, CIEPLO]], m: ['stolik', 'krzesla', 'obraz'], o: [['sitTalk', -0.5, 1.2, -1.45], ['sitDrink', 0.5, 1.2, 1.45]] }, // karty przy stoliku
   { s: '#6c6a86', p: '#38364a', l: [[0.45, 1.4, 1.9, 1.1, ZIMNO]], m: ['lozko', 'lampka', 'zaslony'], o: [] }, // zasłonięte
@@ -23,11 +23,13 @@ export const POKOJE = [
   { s: '#6f7f91', p: '#39434f', l: [[-0.45, 0.95, 0.62, 1, TV]], m: ['telewizor', 'sofa'], o: [['sitPhone', -0.32, 1.95, 0], ['sitLegs', 0.36, 1.95, 0.1]], tv: true },
   { s: '#a5906d', p: '#6a4433', l: [[0, 2.3, 1.2, 1.9, CIEPLO]], m: ['komoda', 'roslina', 'obraz'], o: [['drink', -0.35, 0.85, 0.35], ['laugh', 0.35, 0.95, -0.5]] }, // wino przy oknie
   { s: '#94806f', p: '#4a4038', l: [[0.45, 1.4, 1.9, 1.5, CIEPLO]], m: ['lozko', 'lampka', 'obraz'], o: [['window', -0.1, 0.5, 0]] },
-  { s: '#5f7a7a', p: '#33474a', l: [[0, 2.3, 1.2, 2.1, CIEPLO]], m: ['mata', 'komoda', 'obraz'], o: [['squat', -0.1, 1.1, 0.6]] }, // przysiady
+  { s: '#5f7a7a', p: '#33474a', l: [[0, 2.3, 1.2, 2.1, CIEPLO]], m: ['mata', 'komoda', 'obraz'], o: [['przysiady', -0.1, 1.1, 0.6]] }, // przysiady
   { s: '#8d7466', p: '#5b3340', l: [[-0.4, 1.4, 1.9, 1.7, CIEPLO]], m: ['biurko', 'lampka2'], o: [['sitTalk', -0.1, 1.6, 0.3]] },
   { s: '#a99a86', p: '#4d5a66', l: [[0, 1.9, 1.3, 1.9, CIEPLO]], m: ['stolik', 'krzesla', 'balony'], o: [['sitDrink', -0.5, 1.2, -1.45], ['sitTalk', 0.5, 1.2, 1.45]] },
 ];
 const c0 = new THREE.Color(), c1 = new THREE.Color();
+// Jak reagują goście, gdy zobaczą BTN-a za szybą.
+const REAKCJE = ['photo', 'mowaPalec', 'call', 'shout', 'crossed', 'gape', 'listen'];
 export class Pokoje {
   constructor(G) {
     const ld = new THREE.TextureLoader(); this.G = new THREE.Group(); this.G.name = 'pokoje w wykuszu'; G.add(this.G); this.tex = Object.fromEntries(Object.keys(BOK).filter((k) => k !== 'gladkie').map((k) => { const t = ld.load(`${BASE}img/mariola/tex/${k}-b.webp`); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return [k, t]; }));
@@ -66,13 +68,13 @@ export class Pokoje {
   // Ludzie w pokojach pożyczają wygląd z miasta, tak jak tłum pod hotelem.
   zaludnij(scene) {
     this.scena = scene; const pool = (this.pool ??= People.of(scene)); while (this.buduj()); if (this.ludzie.length || !pool.miasto) return; const jest = new Set(), g = []; for (const a of pool.actors) { if (!a.who?.slots || a.row === undefined || a.who.slots.has(SLOT.phone) || hypot(a.x - LORNETKA[0], a.z - LORNETKA[1]) < 60) continue; const nr = pool.kto[a.row]; if (nr < 0 || jest.has(nr)) continue; jest.add(nr); g.push(a); } g.sort((a, b) => a.who.slots.size - b.who.slots.size); g.length = min(g.length, 60); let i = 0;
-    for (const Q of this.L) for (const [clip, x, z, kat] of Q.S.o) { const w = g[(i * 7 + 5) % g.length]; if (!w) return; const p = naScianie(Q.o.u + x, Q.o.v + POD + 0.01, SZYBA - 0.03 - z), ang = DO_SCIANY + PI + kat, a = pool.borrow({ live: false, x: p[0], y: p[1], z: p[2], px: p[0], pz: p[2], ang, rowA: 1, rowB: 1, mix: 0, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, dodge: null, open: 0, smile: 0, brow: 0, inside: 0, shift: i * 1.37, row: w.row, who: w.who, woman: w.woman, tall: w.tall }); Object.assign(a, { clip, poza: clip, kat0: ang, Q, nrP: i++, siedzi: /^(sit|lotus)/.test(clip) }); this.ludzie.push(a); }
+    for (const Q of this.L) for (const [klip, x, z, kat, wyz = 0] of Q.S.o) { const clip = klip === 'przysiady' ? 'idle' : klip, w = g[(i * 7 + 5) % g.length]; if (!w) return; const p = naScianie(Q.o.u + x, Q.o.v + POD + 0.01 + wyz, SZYBA - 0.03 - z), ang = DO_SCIANY + PI + kat, a = pool.borrow({ live: false, x: p[0], y: p[1], z: p[2], px: p[0], pz: p[2], ang, rowA: 1, rowB: 1, mix: 0, turn: 0, nod: 0, twist: 0, eye: 0, eyeY: 0, until: 0, talk: null, dodge: null, open: 0, smile: 0, brow: 0, inside: 0, shift: i * 1.37, row: w.row, who: w.who, woman: w.woman, tall: w.tall }); Object.assign(a, { cwiczy: klip === 'przysiady', clip, poza: clip, kat0: ang, Q, nrP: i++, siedzi: /^(sit|lotus)/.test(clip) }); this.ludzie.push(a); }
   }
   // (u, v) = gdzie jest BTN; null chowa ludzi. Kto stoi i zobaczy go za szybą, odwraca się i nagrywa albo zamiera.
   krok(dt, u = null, v = 0) {
     if (u !== null) while (this.buduj()); else this.buduj();
     if (u !== null && this.scena && !this.ludzie.length) this.zaludnij(this.scena);
     this.t += dt; const t = this.t, blisko = u !== null; this.zdala.visible = !blisko; for (const q of this.L) { q.g.visible = blisko ? abs(q.o.v + 0.7 - v) < 5.4 : false; if (q.mat && q.g.visible) { const k = 0.75 + 0.3 * sin(t * 2.7 + q.o.nr) * sin(t * 6.1) + 0.16 * (floor(t * 3 + q.o.nr) % 3); for (const n in q.mat) q.mat[n].color.setScalar(max(0.45, k)); } }
-    for (const a of this.ludzie) { const o = a.Q.o; a.live = blisko && a.Q.g.visible; if (!a.live) continue; const widzi = abs(o.u - u) < 1.15 && v > o.v - 0.5 && v < o.v + o.h + 0.2; a.zob = max(0, min(3, (a.zob ?? 0) + (widzi ? dt : -dt * 0.4))); const gapi = a.zob > 0.7 && !a.siedzi, c = gapi ? (a.nrP % 2 ? 'photo' : 'gape') : a.poza; if (a.clip !== c) { a.clip = c; a.skad = a.rowA; a.mix = 1; } a.mix = max(0, a.mix - dt * 2.5); a.rowA = rowOf(c, t / (CLIPS[c].dur || 3) + a.shift); a.rowB = a.skad ?? a.rowA; const cel = gapi ? DO_SCIANY + PI : a.kat0; a.ang += Math.atan2(sin(cel - a.ang), Math.cos(cel - a.ang)) * min(1, dt * 4); a.turn = a.siedzi && a.zob > 0.5 ? max(-0.9, min(0.9, -(a.kat0 - DO_SCIANY - PI))) : 0.1 * sin(t * 0.5 + a.nrP); a.open = gapi ? 0.5 : 0; }
+    for (const a of this.ludzie) { const o = a.Q.o; a.live = blisko && a.Q.g.visible; if (!a.live) continue; const widzi = abs(o.u - u) < 1.15 && v > o.v - 0.5 && v < o.v + o.h + 0.2; a.zob = max(0, min(3, (a.zob ?? 0) + (widzi ? dt : -dt * 0.4))); const gapi = a.zob > 0.7 && !a.siedzi, c = gapi ? REAKCJE[a.nrP % REAKCJE.length] : a.poza; if (a.clip !== c) { a.clip = c; a.skad = a.rowA; a.mix = 1; } a.mix = max(0, a.mix - dt * 2.5); a.rowA = rowOf(c, t / (CLIPS[c].dur || 3) + a.shift); a.rowB = a.skad ?? a.rowA; if (a.cwiczy && !gapi) { a.rowB = rowOf('sit', 0); a.mix = 0.5 - 0.5 * Math.cos(t * 2.6); a.skad = a.rowA; } const cel = gapi ? DO_SCIANY + PI : a.kat0; a.ang += Math.atan2(sin(cel - a.ang), Math.cos(cel - a.ang)) * min(1, dt * 4); a.turn = a.siedzi && a.zob > 0.5 ? max(-0.9, min(0.9, -(a.kat0 - DO_SCIANY - PI))) : 0.1 * sin(t * 0.5 + a.nrP); a.open = gapi ? 0.5 : 0; }
   }
 }

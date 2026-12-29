@@ -27,6 +27,7 @@ export function zbudujScianke(H) {
   }
   // Boki, dach, cokół do dachu niższej części hotelu.
   for (const s of [-1, 1]) { const x = s * B; for (let v = -6.2, n = 0; v < 10.3; v += 0.52, n++) M1.klocek(s > 0 ? x - 0.05 : x - 0.04 - (n % 2) * 0.03, s > 0 ? x + 0.04 + (n % 2) * 0.03 : x + 0.05, v + 0.018, v + 0.502, TYL, 0.02, tak(n + 1), { f: 0.012 }); } M1.klocek(-B, B, -6.2, -0.12, TYL, 0.02, '#a0968a'); for (let v = -6; v < -0.4; v += 0.7) M1.klocek(-B - 0.02, B + 0.02, v, v + 0.62, 0, 0.07, tak(floor(v * 3) & 3)); M1.klocek(-B - 0.12, B + 0.12, 10.27, 10.4, TYL, 0.3, tak(2)); M1.klocek(-B, B, -0.12, 0, 0, 1.4, tak(0)); for (const s of [-1, 1]) M1.klocek(s * B - 0.06, s * B + 0.06, 0, 0.9, 0.05, 1.4, tak(1));
+  for (const [a, b, d] of [[-0.12, 0.95, 0.55], [0.95, 1.1, 0.7], [10.27, 10.62, 0.45], [10.62, 10.74, 0.6]]) M1.klocek(-14.4, 14.4, a, b, TYL, TYL + d, tak(a > 9 ? 2 : 1)); // kamienne pasy przez całą wieżę wiążą wykusz z hotelem
   for (const [w, h, d, x, z] of [[1.4, 0.9, 1, -2.4, -2], [0.9, 0.6, 0.8, 1.2, -2.3], [0.5, 1.3, 0.5, 2.9, -1.8]]) F.push(box(w, h, d, x, 10.4 + h / 2, z, '#8b9194'), box(w * 0.8, 0.04, d * 0.8, x, 10.42 + h, z, '#565c60'));
   // Elewacja z sciana.js: każdy klocek z chwytem ma krawędź dokładnie tam, gdzie łapie dłoń.
   H.bryly.forEach((e, i) => {
