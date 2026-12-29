@@ -43,3 +43,5 @@ export function polozKlin(kerbs) {
   kerbs.height = function (x, z) { const h = height.call(this, x, z), [u, v] = l(x, z); return naKlinie(u, v) ? Math.max(h, KLIN.h * Math.min(1, (KLIN.u0 - u) / (KLIN.u0 - KLIN.u1))) : h; };
   return () => { delete kerbs.cross; delete kerbs.height; };
 }
+// Światło planu nocą, dopisywane do mapy lamp (floodSpots w world/light.js), więc nic nie kosztuje w klatce: miejsce, wysokość, zasięg, siła. Źródła leżą wyżej i bliżej aktorów niż oprawy, bo mapa zna tylko światło padające z góry.
+export const BLASK = [[[2.4, 8.4], 5.6, 17, 75], [[-1.9, 7.7], 5.6, 17, 75], [[-5.6, 1.6], 5, 13, 50]];

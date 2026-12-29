@@ -7,7 +7,8 @@ import { DEFS } from '../../people/clips.js';
 import { EkranStatysty } from '../../ui/misja-statysta.js';
 import { howto } from '../../skate/tricks.js';
 import { Scena, clamp, czasKwestii } from '../scena.js';
-import { BRYLA_KARTONOW, BRYLY, BRZEG, DESKA_LEZY, EKIPA, KAMERA, KARTONY, NAJAZD, OKRUSZKI, ROZMOWA, START, TOR, X0, Z0, ZNAK, kat, kurs, l, polozKlin, startStatysty, w, wKadrze } from './miejsce.js';
+import { BLASK, BRYLA_KARTONOW, BRYLY, BRZEG, DESKA_LEZY, EKIPA, KAMERA, KARTONY, NAJAZD, OKRUSZKI, ROZMOWA, START, TOR, X0, Z0, ZNAK, kat, kurs, l, polozKlin, startStatysty, w, wKadrze } from './miejsce.js';
+import { floodSpots } from '../../world/light.js';
 import { BIEG, DUBLE, GUZIKI, KROK, PTAK, SCENA, UJECIE, nowe, przyKartonach, zaplata } from './scenariusz.js';
 import { Nagranie } from './nagranie.js';
 import { OSKAR, golab } from './pozy.js';
@@ -17,11 +18,11 @@ import * as K from './kwestie.js';
 
 const { PI, abs, atan, exp, hypot, max, min, sin, tan } = Math, WCZYTAJ = 95, WIDAC = 140, SLYCHAC = 32, WOLA_CO = 10, KLAPS_S = 1.25, los = (t) => t[Math.floor(Math.random() * t.length)];
 const wybor = (t) => ({ wybor: t.map((p) => ({ kto: 'O', tekst: p.o, dalej: p.l ?? [], skutek: p, wynik: p })) }), ZBLIZENIE = [-3.4, 2.1, 33], MINA = { radosc: [OSKAR.radosc, 'smiech', [2.3, 0.9, 0, 0], 0.2], strach: [OSKAR.strach, null, [-0.6, 1.6, 1.5, 0], 1], rozpacz: [OSKAR.rozpacz, null, [-1.9, 0, 2, 0], 0.2], zdziwienie: [OSKAR.zdziwienie, null, [0, 1.5, 0, 1.3], 0.85] }, SPOKOJ = [0, 0, 0, 0]; // ruch ciała, nastrój, mimika (randka/mina.js), rozwarcie ust
-const TWARZ = { szer: 7, nizej: 0.1 }, JASNIEJ = { day: 1.08, golden: 1.75, night: 1.5 }; // najazd na twarz: szerokość kadru w stopniach i o ile niżej celuje kamera; ekspozycja kamery filmowej, bo o złotej godzinie plan stoi w cieniu Pałacu
+const TWARZ = { szer: 7, nizej: 0.1 }, JASNIEJ = { day: 1.08, golden: 1.75, night: 1.2 }; // najazd na twarz: szerokość kadru w stopniach i o ile niżej celuje kamera; ekspozycja kamery filmowej, bo o złotej godzinie plan stoi w cieniu Pałacu
 
 export class Statysta extends Scena {
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'statysta', K.IMIE, { stan: 'nowa', dubel: 0, ust: {}, ujecie: UJECIE, pierwsze: 0 }); if (odNowa) this.zeruj(); this.es = new EkranStatysty(g.hud.root); this.nagrania = {}; this.J = null; this.gramy = false; this.wolaT = 2; this.mowiDo = 0; this.nieMa = this.zalatwione;
+    super(g, 'statysta', K.IMIE, { stan: 'nowa', dubel: 0, ust: {}, ujecie: UJECIE, pierwsze: 0 }); for (const [p, y, r, sila] of BLASK) { const [x, z] = w(...p); floodSpots.push(x, y, z, r, sila); } if (odNowa) this.zeruj(); this.es = new EkranStatysty(g.hud.root); this.nagrania = {}; this.J = null; this.gramy = false; this.wolaT = 2; this.mowiDo = 0; this.nieMa = this.zalatwione;
     this.bryly = BRYLY.map((b) => ({ ...b, zywy: true, off: true })); this.karton = { ...BRYLA_KARTONOW, off: true }; for (const b of [...this.bryly, this.karton]) g.collision.add(b); if (!this.nieMa) for (const p of Object.values(EKIPA)) g.walkers?.post(...w(...p), 0.7); this.znak();
   }
   get zalatwione() { return this.zapis.stan === 'zrobione'; }
