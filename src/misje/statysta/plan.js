@@ -42,7 +42,7 @@ export class Plan {
     this.trzymane(); const l = []; this.root.traverse((o) => { if (o.isMesh) l.push(o); }); await compile(g.renderer, l, g.camera, g.scene, g.target()); this.gotowy = true; return this;
   }
   // Wszyscy na swoich miejscach: reżyser przodem do rozmówcy, aktorzy do siebie.
-  naMiejsca() {
+  naMiejsca() { this.szok = 0;
     const O = this.osoby, staw = (id, p, na) => { const [x, z] = w(...p); O[id].staw(x, 0, z, kat(p, na)); }; staw('K', EKIPA.K, ROZMOWA); staw('J', EKIPA.J, ROZMOWA); staw('T', EKIPA.T, KAMERA.cel); staw('B', AKTORZY.B, AKTORZY.L); staw('L', AKTORZY.L, AKTORZY.B);
     O.K.robi(this.pozaK, 0); O.J.robi(klapser, 0); O.T.robi(operator, 0); O.B.robi('idle', 0); O.L.robi('idle', 0); for (const id in O) { O[id].wzrok = null; O[id].mowi = 0; O[id].nastroj = null; }
   }
@@ -55,8 +55,10 @@ export class Plan {
   krzyknij(s = 1.8) { this.krzyk = max(this.krzyk, s); }
   // Aktorzy grają kwestię z taśmy (albo milczą); na: punkt świata, na który patrzy Liliana.
   gra(q, na = null) {
-    const { B, L } = this.osoby; if (q !== this.kwestia) { this.kwestia = q; const kto = q?.kto; B.mowi = +(kto === 'B'); L.mowi = +(kto === 'L'); B.robi(kto === 'B' ? 'talk' : 'listen'); L.robi(kto === 'L' ? (q.znak ? 'shrug' : 'talk') : kto ? 'crossed' : 'listen'); } B.wzrok = L.oczy(); L.wzrok = na ?? B.oczy();
+    if (this.szok > 0) return; const { B, L } = this.osoby; if (q !== this.kwestia) { this.kwestia = q; const kto = q?.kto; B.mowi = +(kto === 'B'); L.mowi = +(kto === 'L'); B.robi(kto === 'B' ? 'talk' : 'listen'); L.robi(kto === 'L' ? (q.znak ? 'shrug' : 'talk') : kto ? 'crossed' : 'listen'); } B.wzrok = L.oczy(); L.wzrok = na ?? B.oczy();
   }
+  // Kartony lecą: aktorzy wypadają z roli i odwracają się do tła.
+  zdziwieni(s = 3) { const { B, L } = this.osoby, [x, z] = w(KARTONY.u, KARTONY.v); this.szok = s; this.kwestia = null; B.mowi = L.mowi = 0; B.robi('gape', 0.25); L.robi('laugh', 0.35); B.wzrok = L.wzrok = [x, 0.8, z]; }
   ulozKartony() {
     const B = this.bok, [X, Z] = w(KARTONY.u, KARTONY.v), a = -kat([0, 0], [1, 0]), c = cos(a), s = sin(a); this.lataja = []; let n = 0; for (let p = 0; p < 4 && n < KAR; p++) for (let i = 0; i < 3 - (p > 2) && n < KAR; i++) for (let j = 0; j < 4 - p && n < KAR; j++) { const du = (i - 1 + (p > 2) * 0.5) * (B.x * 1.12) + (los(n) - 0.5) * 0.08, dv = (j - (3 - p) / 2) * (B.z * 1.12) + (los(n + 50) - 0.5) * 0.08; this.lataja.push({ x: X + du * c + dv * s, y: p * B.y * 0.99, z: Z - du * s + dv * c, r: a + (los(n + 9) - 0.5) * 0.5, rx: 0, rz: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, lezy: true }); n++; } this.kartony.count = n; this.lecaT = 0; this.wpiszKartony();
   }
@@ -67,6 +69,6 @@ export class Plan {
     if (this.lecaT <= 0) return; this.lecaT -= dt; for (const b of this.lataja) { if (b.lezy) continue; b.vy -= 9.8 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.r += b.wy * dt; b.rx += b.wx * dt; b.rz += b.wz * dt; if (b.y <= 0) { b.y = 0; const k = Math.exp(-dt * 7); b.vx *= k; b.vz *= k; b.wy *= k; if (b.vy < -1) { b.vy *= -0.28; b.wx *= 0.5; b.wz *= 0.5; } else { b.vy = 0; b.wx = b.wz = 0; const z = 1 - Math.exp(-dt * 12), do90 = (a) => a + (Math.round(a / (PI / 2)) * (PI / 2) - a) * z; b.rx = do90(b.rx); b.rz = do90(b.rz); if (hypot(b.vx, b.vz) < 0.03) b.lezy = true; } } } this.wpiszKartony();
   }
   krok(dt, d = 5) {
-    this.krzyk = max(0, this.krzyk - dt); this.krzyczy += max(-dt * 3.2, min(dt * 5, (this.krzyk > 0 ? 1 : 0) - this.krzyczy)); this.kartonyKrok(dt); this.co = (this.co ?? 0) + dt; const rzadko = d > 45; if (rzadko && this.co < 0.1) return; const q = rzadko ? this.co : dt; this.co = 0; for (const id in this.osoby) if (this.wezly[id].visible) { this.osoby[id].krok(q); this.osoby[id].naScene(this.wezly[id]); } if (this.krzyk > 0) this.osoby.K.mowi = 1; this.trzymane(); if (d < 45) this.g.sky.touch?.();
+    this.krzyk = max(0, this.krzyk - dt); this.szok = max(0, (this.szok ?? 0) - dt); this.krzyczy += max(-dt * 3.2, min(dt * 5, (this.krzyk > 0 ? 1 : 0) - this.krzyczy)); this.kartonyKrok(dt); this.co = (this.co ?? 0) + dt; const rzadko = d > 45; if (rzadko && this.co < 0.1) return; const q = rzadko ? this.co : dt; this.co = 0; for (const id in this.osoby) if (this.wezly[id].visible) { this.osoby[id].krok(q); this.osoby[id].naScene(this.wezly[id]); } if (this.krzyk > 0) this.osoby.K.mowi = 1; this.trzymane(); if (d < 45) this.g.sky.touch?.();
   }
 }

@@ -183,7 +183,9 @@ Pieszo gra się z kamery filmowej, a pasek taśmy na dole pokazuje, kiedy co zro
 
 Pliki w `src/misje/statysta/`: `statysta.js` (przebieg), `scenariusz.js` (zasady ujęć, bez three.js), `kwestie.js` (teksty), `miejsce.js` (plan w osiach ławy), `plan.js` (ekipa i sprzęt), `nagranie.js` (nagranie i odtwarzanie póz), `pozy.js`; ekran w `src/ui/misja-statysta.js`. Test: `npm run test:statysta`.
 
-- `nagranie.js` zapisuje pozy i deskę klatka po klatce, więc da się użyć go w innych misjach z powtórką.
+- `nagranie.js` zapisuje pozy, miny i deskę klatka po klatce, więc da się użyć go w innych misjach z powtórką.
+- Przy minie kamera filmowa robi zbliżenie na twarz (`TWARZ`), a twarz układa `MINA` (kąciki ust, brwi, czoło, jedna brew i otwarcie ust). O złotej godzinie i nocą obraz filmu jest jaśniejszy (`JASNIEJ`).
+- Rzecz w dłoni postaci: `Postac.wDloni()` z położeniem względem kości dłoni i palcami `chwyt`; uchwyt megafonu i poza reżysera są w `pozy.js`.
 - Przed kartonami jest krawężnik 5,5 cm. `polozKlin()` kładzie na nim klin ze sklejki, który działa tylko w czasie ujęć na desce.
 - Osoby `klaps`, `jagoda`, `bruno`, `liliana` i `filmowiec` w `STALI` nie chodzą w tłumie. Głosów jeszcze nie ma, są napisy.
 - Kamera, reflektor, stołek i megafon: `public/modele/plan.glb`, Poly Haven, CC0 (docs/modele.md).
@@ -196,7 +198,7 @@ Szef budy Kebab Lessi (postać M166, stoi przy oknie od strony Alej) idzie „na
 - **Noc:** 13 klientów z puli 20. Kto po kim, liczy `noc()` w `zasady.js`. O pierwszej ktoś chce „to samo co tamten”, a ostatni klient, Zenek, „to co wcześniej”, czyli swoje zamówienie z 22:00.
 - **Co zmieniają słowa Oskara:** „będę miły” daje dłuższą cierpliwość, „szybko” wyższe napiwki i mniej czasu, „odpowiem” jedną skuchę więcej; odpowiedzi klientom zmieniają ich cierpliwość i napiwek.
 - **Nagroda:** 100 zł raz, napiwki zawsze i karta `kebab` (kto ją ma, dostaje paczkę). Trzy zepsute kebaby kończą zmianę; można wrócić do godziny, w której się skończyło. Po zaliczeniu zmianę można powtarzać dla napiwków.
-- **Kod:** `src/misje/kebab/`: `miejsce.js` (osie budy, kolejka, drogi), `zasady.js`, `kwestie.js` (teksty; `sl` mówi, co z danej kwestii da się zrozumieć), `lada.js` (blat, składniki, ręce), `klient.js`, `kebab.js` (przebieg); wskaźniki `src/ui/misja-kebab.js`. Nowy klient = wpis w `KLIENCI`; osoby z numerem spoza M sprawdź, bo nie każda ma obrazy do wczytania w pojedynkę (np. D08 nie ma).
+- **Kod:** `src/misje/kebab/`: `miejsce.js` (osie budy, kolejka, drogi), `zasady.js`, `kwestie.js` (teksty; `sl` mówi, co z danej kwestii da się zrozumieć), `lada.js` (blat i składniki; buduje się po kawałku przez `Lada.zbuduj`), `material.js` (atlas i światło budy), `reka.js` (dłonie: siatka z kośćmi, pozy palców w `POZY`), `klient.js`, `kebab.js` (przebieg); wskaźniki `src/ui/misja-kebab.js`. Nowy klient = wpis w `KLIENCI`; osoby z numerem spoza M sprawdź, bo nie każda ma obrazy do wczytania w pojedynkę (np. D08 nie ma).
 - **Gotowe rozwiązania:** gry o kebabach na GitHubie nie mają licencji albo są na GPL, więc nie wzięto z nich niczego. Modele jedzenia: `docs/modele.md`. Teksty czekają na zatwierdzenie, nagrań jeszcze nie ma.
 
 ## 8. Protest o nic (misja poboczna)
