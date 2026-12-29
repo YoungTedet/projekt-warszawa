@@ -1,4 +1,4 @@
-// Warszawomony: 49 kart. Siły i koszty po partiach bot kontra bot (docs/karty.md). Sama partia działa jeszcze poza grą 3D.
+// Warszawomony: 50 kart. Siły i koszty po partiach bot kontra bot (docs/karty.md). Sama partia działa jeszcze poza grą 3D.
 // n nazwa, t klasa, r rzadkość, c koszt w talii (z pomiaru, patrz koszty.cjs), s siła, p pory z premią (0 dzień, 1 złota godzina, 2 noc), o opis, e działania (patrz gwint.js, G.efekt)
 // Cechy: odporna (nie można osłabić ani wyrzucić), siedzi (nie można wyrzucić), zostaje (na następną rundę), wraca (na rękę po rundzie), remis
 export const KLASY = { B: 'Budynek', M: 'Miejsce', T: 'Typ', R: 'W ruchu', S: 'Szama', Z: 'Stwór' };
@@ -33,6 +33,7 @@ export const KARTY = {
   kibic:   { n: 'Kibic Legionu', t: 'T', r: 0, c: 6, s: 5, p: [1], o: 'Śpiewa do końca: +3, jeśli przegrywasz rundę, gdy go zagrywasz.', e: [{ co: 'sam', n: 3, gdy: { przegrywa: true } }] },
   statysta:{ n: 'Statysta', t: 'T', r: 2, c: 7, s: 4, p: [1], o: 'Przechodzi w tle i kradnie scenę: najsilniejsza karta rywala oddaje mu 2 siły.', e: [{ co: 'zabierz', n: 2, kto: 'jego', ile: 'najs' }], zMisji: 'Statysta' },
   protest: { n: 'Protest o nic', t: 'T', r: 2, c: 7, s: 4, p: [0], o: 'Pochód rośnie: +1 za każdego Typa na stole. Najsłabszy Typ rywala oddaje mu 2 siły.', e: [{ co: 'licz', n: 1, klasa: 'T', kto: 'oba' }, { co: 'zabierz', n: 2, kto: 'jego', klasa: 'T', ile: 'najsl' }], zMisji: 'Protest o nic' },
+  tinderowa: { n: 'Tinderówa', t: 'T', r: 2, c: 7, s: 5, p: [0], o: 'Szuka pary: +3, jeśli masz innego Typa. Randka przy śniadaniu: każda Twoja Szama ma +1.', e: [{ co: 'licz', n: 3, max: 3, klasa: 'T' }, { co: 'aura', n: 1, klasa: 'S' }], zMisji: 'Randka w ciemno' },
 
   oskar:   { n: 'Oskar na desce', t: 'R', r: 3, c: 9, s: 12, p: [2], o: 'Nie można go osłabić ani wyrzucić. +1 za każde Twoje Miejsce, bo wszędzie znajdzie spot.', odporna: true, e: [{ co: 'licz', n: 1, klasa: 'M' }] },
   m2:   { n: 'Druga linia metra', t: 'R', r: 1, c: 6, s: 2, p: [0], o: 'Dobierasz z talii Miejsce.', e: [{ co: 'dobierz', klasa: 'M' }] },

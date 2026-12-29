@@ -184,6 +184,10 @@ Części rynny: `modular_metal_gutter_outlet` 0.15 × 0.40 × 0.26 (851 tr.); `m
 
 `public/modele/plan.glb` (`scripts/modele/warsztat.py` i `.mjs` z ostatnim argumentem `plan`): `vintage_video_camera`, `portable_searchlight`, `folding_wooden_stool` i `Megaphone_01` (także megafon Oskara w „Proteście o nic”) z Poly Haven, licencja CC0 (https://polyhaven.com/license), z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Kartony to `cardboard_box_01`, który był już w grze.
 
+## Śniadaniownia „Baked” (Poly Haven, CC0)
+
+`public/modele/baked.glb` (`scripts/modele/warsztat.py` i `.mjs` z ostatnim argumentem `baked`): `painted_wooden_chair_01`, `croissant`, `carrot_cake`, `jug_01`, `ceramic_vase_01`, `wooden_cutting_board`, `lemon` oraz filiżanka, spodek i talerz z `tea_set_01`. Nazwy w skrypcie są nazwami modeli na polyhaven.com, licencja CC0 (https://polyhaven.com/license), pobrane z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Tablica `standing_chalkboard_01`, skrzynie `planter_box_02` i rośliny `potted_plant_04` były już w grze. Jajecznicę, naleśniki, telefony i terminal składa `src/misje/randka/aktorzy.js`, bo takich drobnych modeli na wolnej licencji nie było.
+
 ## Buda z kebabem (Poly Haven, Google Scanned Objects, MakeHuman)
 
 - **`public/modele/kebab.json`** (0,5 MB): bułki `hamburger_buns`, deska `wooden_cutting_board` i cebula `yellow_onion` z [Poly Haven](https://polyhaven.com) (CC0, pobrane z kopii `zuujis-cc0/polyhaven-models-food-and-kitchen` na GitHubie), ścierka `Cole_Hardware_Dishtowel_Red` z [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) (Google LLC, CC BY 4.0, z kopii `kevinzakka/mujoco_scanned_objects`; siatka uproszczona), ręka z kośćmi palców z [MakeHuman](https://github.com/makehumancommunity/makehuman) (`base.obj` i domyślny szkielet, CC0).

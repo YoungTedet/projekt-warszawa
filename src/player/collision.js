@@ -1,5 +1,4 @@
 // Kolizje 2,5D: krawędzie brył w siatce przestrzennej. Bez three.js, działa też w Node (tester).
-import { lawkaRandki } from '../misje/randka/miejsce.js';
 import { carSolid } from '../data/furniture.js';
 import { fountains, fountainSolids, COPING } from '../data/fountains.js';
 import { PROP, readProps, propSolid, fenceSolids, readSlabs, slabHeight } from '../data/props.js';
@@ -22,13 +21,13 @@ export class CollisionWorld {
     const w = new CollisionWorld(city.bounds);
     for (const t of Object.values(city.tiles)) for (const b of t.buildings) { if (b.own) continue; // landmark sam podaje kolizję tej bryły w city.solids
       const rings = b.r.map((f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i] / 100, f[i + 1] / 100]); return o; });
-      if (b.gaps) { for (const s of splitGate(b, rings[0])) w.add(s); continue; } // otwarta brama
+      if (b.gate) { for (const s of splitGate(b, rings[0])) w.add(s); continue; } // otwarta brama
       w.add({ id: b.id, rings, y0: b.y0 / 100, y1: (b.y1 - (b.rh || 0)) / 100, canopy: !!b.k, stairs: !!b.st });
     }
     for (const t of Object.values(city.tiles)) for (let i = 0; i < (t.cars?.length ?? 0); i += 3) w.add(carSolid(t.cars[i] / 100, t.cars[i + 1] / 100, t.cars[i + 2] / 1000, 'auto'));
     const slabs = Object.values(city.tiles).flatMap((t) => readSlabs(t.slabs));
     const plates = slabs.map((s) => [s, Math.min(...s.ring.map((q) => q[0])) - 6, Math.min(...s.ring.map((q) => q[1])) - 6, Math.max(...s.ring.map((q) => q[0])) + 6, Math.max(...s.ring.map((q) => q[1])) + 6]);
-    for (const t of Object.values(city.tiles)) for (const p of readProps(t.props)) { const q = propSolid(p); if (p.type === PROP.SCOOTER || (p.type === PROP.BENCH && !lawkaRandki(p.x, p.z))) q.rzecz = p; // da się ją ruszyć: src/player/rzeczy.js; ławki z randki (src/misje/randka) stoją na stałe
+    for (const t of Object.values(city.tiles)) for (const p of readProps(t.props)) { const q = propSolid(p); if (p.type === PROP.SCOOTER || p.type === PROP.BENCH) q.rzecz = p; // da się ją ruszyć: src/player/rzeczy.js
       // mebel na peronie albo tuż przy nim liczymy od poziomu peronu, żeby nie dało się z peronu wejść na ławkę
       const spots = [[p.x, p.z]], r = q.rings[0];
       r.forEach(([ax, az], k) => { const [bx, bz] = r[(k + 1) % r.length], nx = (ax + bx) / 2 - p.x, nz = (az + bz) / 2 - p.z, n = 0.35 / (Math.hypot(nx, nz) || 1); for (const t of [0.05, 0.5, 0.95]) spots.push([ax + (bx - ax) * t + nx * n, az + (bz - az) * t + nz * n]); });

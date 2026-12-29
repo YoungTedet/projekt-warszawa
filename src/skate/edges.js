@@ -94,7 +94,7 @@ function support(world, x, z, y) { if (y <= REST.max || world.under?.at(x, z)?.l
 
 // Cała reszta: każda bryła, której wierzch leży 0,18–1,22 m nad podłogą obok, ma kawałek prosty na co najmniej 0,8 m, wolne miejsce nad sobą i gdzie do niej podjechać.
 // Dzięki temu nowy murek, płotek czy klocek działa od razu, bez wpisu na listę. Cienkie rzeczy (płot, barierka, stojak) mają jedną krawędź pośrodku. scripts/przeglad-krawedzi.mjs pokazuje, co jeszcze zostało.
-const REST = { min: 0.18, max: 1.22, short: 0.8, thin: 0.2, step: 0.4 }, NIE = /^(auto|taśma|lada|kebab|schody ruchome|balustrada wiaduktu|głaz|stół|mebel kina|podwórko: wieza)/;
+const REST = { min: 0.18, max: 1.22, short: 0.8, thin: 0.2, step: 0.4 }, NIE = /^(auto|taśma|lada|kebab|schody ruchome|balustrada wiaduktu|głaz|stół|mebel kina|podwórko: wieza|baked: (stolik|krzesło|tablica))/;
 const rideable = (s) => !(s.canopy || s.pit || s.off !== undefined || s.stairs || (s.line && !/^basen/.test(s.id)) || s.zywy || NIE.test(s.id)) && (s.id !== 'mebel' || s.typ === PROP.PLANTER || s.typ === PROP.BENCH || (s.typ === PROP.RACK && !stojakZRowerem((s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2)));
 function* rest(world, old) {
   // Znane krawędzie w siatce 1 m: punkt co ćwierć metra, żeby nie dodać drugiej w tym samym miejscu.
