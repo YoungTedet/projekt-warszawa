@@ -2,7 +2,7 @@
 import { punkt, META, wrap } from './trasa.js';
 import { BUCH } from './jazda.js';
 const { sqrt, abs, min, max, exp, sin, cos, sign } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v));
-export const R = { V: 12.35, sport: 12.7, sportOd: META - 210, przysp: 4.4, ham: 8, boczne: 8.6, luz: 7, blisko: 0.3, wolniej: 0.02, szybciej: 0.0072 }; // luz: ile metrów przewagi zostawia bez zwalniania
+export const R = { V: 12.05, sport: 12.45, sportOd: META - 210, przysp: 4.4, ham: 8, boczne: 8.1, luz: 7, blisko: 0.3, wolniej: 0.02, szybciej: 0.0072 }; // luz: ile metrów przewagi zostawia bez zwalniania
 export const TRAWA = [[61, 67], [80, 97], [1178, 1193]]; // m: tu oś trasy ścina trawnik, więc zwalnia i on, tak jak gracz (sprawdza test)
 export class Rywal {
   // pomoc 0–1: po przegranych jedzie trochę wolniej; styl: 'spokojnie' | 'ostro' (od słów Oskara)

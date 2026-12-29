@@ -8,6 +8,7 @@ export class EkranWyscigu {
     root.append(el); const $ = (s) => el.querySelector(s); Object.assign(this, { mglaEl: $('.mgla'), msc: $('.miejsce b'), strata: $('.miejsce em'), czas: $('.miejsce small'), ty: $('.ty'), on: $('.on'), okr: $('.okrzyk'), odl: $('.odlicz'), dym: $('.dymki'), dymy: new Map(), skr: $('.skret'), ileEl: $('.licznik .ile'), v: $('.licznik b'), lic: $('.licznik'), bu: [...el.querySelectorAll('.buchy i')], tur: $('.turbo'), turI: $('.turbo i'), chy: $('.chybot') }); this.byly = {}; this.dl = 391;
   }
   pokaz(on) { this.el.hidden = !on; if (on) { this.okr.className = 'okrzyk'; this.odl.textContent = ''; this.mgla(0); this.byly = {}; } }
+  zOczu(on) { this.el.classList.toggle('zoczu', on); } // z oczu prędkość i turbo widać na wyświetlaczu kierownicy, w rogu zostają buchy
   tekst(e, k, t) { if (this.byly[k] !== t) { this.byly[k] = t; e.textContent = t; } }
   // s: { kmh, turbo 0–1, pali, stopien 0–3, chybo 0–1, buchy, faza, pierwszy, strata m, czas s, ty 0–1, on 0–1, skret −1…1 }
   stan(s) {

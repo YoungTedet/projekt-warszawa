@@ -1,25 +1,39 @@
-// Jazda dużą hulajnogą: gaz, hamulec, kładzenie się w zakręt, poślizg tyłu ładujący turbo, tunel za rywalem, chybotanie kierownicy przy pełnej prędkości, podskok, buch z e-papierosa i gleba.
-// Bez three.js: tej samej fizyki używa test (scripts/misja-wyscig-test.mjs). Szukałem gotowej: silniki pojazdów (Rapier, cannon-es, Bullet) wymagają drugiej kopii miasta, a gotowe wyścigi w three.js mają auta na płaskim torze, więc jest własna i korzysta z CollisionWorld.
-const { sin, cos, atan, atan2, hypot, min, max, abs, sign, exp, PI } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), wrap = (a) => atan2(sin(a), cos(a));
+// Jazda dużą hulajnogą, model jednośladu: przednie i tylne koło mają osobny nacisk i przyczepność, w zakręt trzeba się położyć, przy hamowaniu ciężar idzie na przód, a tył traci chwyt stopniowo.
+// Bez three.js: tej samej fizyki używa test (scripts/misja-wyscig-test.mjs). Siłę opony daje „magic formula” Pacejki, znana m.in. z TreadJS (BSD); całej biblioteki nie bierzemy, bo wymaga pomiarów opon samochodowych. Rapier, cannon-es i Bullet potrzebują drugiej kopii miasta, więc zderzenia liczy CollisionWorld.
+const { sin, cos, tan, atan, atan2, hypot, min, max, abs, sign, exp, sqrt, PI } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), wrap = (a) => atan2(sin(a), cos(a));
 export const KMH = 3.6;
 // Wszystkie progi w jednym miejscu.
 export const J = {
-  r: 0.33, h: 1.6, V: 12.4, Vturbo: 13.95, Vtrawa: 7.2, // m/s: 44,6 km/h na gazie, 50 km/h na turbo
-  gaz: 5.2, hamulec: 9.5, opor: 0.9, wstecz: 1.6, skret: 2.5, trzyma: 8.2, slizg: 13.4, // skret: najmniejszy promień na sekundę; trzyma i slizg: największe przyspieszenie boczne w m/s²
-  katMax: 0.62, laduje: 0.42, progi: [0.18, 0.45, 0.8], daje: [0.14, 0.3, 0.52], minV: 5, // poślizg: kąt, tempo i ile turbo oddaje po puszczeniu
+  r: 0.33, h: 1.6, V: 12.4, Vturbo: 13.95, // m/s: 44,6 km/h na gazie, 50 km/h na turbo
+  ciag: 5.4, moc: 32, turboMoc: 1.37, powietrze: 0.0135, zryw: 0.09, // silnik: największe przyspieszenie, moc na kilogram, ile razy więcej na turbo, opór powietrza, po ilu sekundach silnik reaguje na gaz
+  hamulec: 7.6, wstecz: 1.6, skret: 2.5, trzyma: 8.2, // skret: najmniejszy promień na sekundę; trzyma: największe przyspieszenie boczne w normalnym zakręcie (m/s²)
+  kladzie: 13, tlumi: 0.82, // jak szybko hulajnoga kładzie się w zakręt i jak mocno gaśnie to wahnięcie
+  opona: 9, ksztalt: 1.45, masa: 0.2, przenosi: 0.42, // opona: sztywność i kształt krzywej; masa: opór przed obrotem; przenosi: ile nacisku przechodzi między kołami przy hamowaniu i gazie
+  zrywa: 0.84, wraca: 0.24, katMax: 0.66, wSlizgu: 0.14, // poślizg: ile chwytu zostaje tylnemu kołu, po ilu sekundach wraca, największy kąt i kąt, od którego jazda bokiem się liczy
+  laduje: 0.42, progi: [0.18, 0.45, 0.8], daje: [0.14, 0.3, 0.52], minV: 5, // tempo ładowania i ile turbo oddaje po wyprostowaniu
+  sprezyna: 15, amortyzator: 0.38, // zawieszenie: częstość (rad/s) i tłumienie
   spala: 0.3, tunel: [2, 11, 1.5], tunelDaje: 0.13, styk: 0.1, // turbo na sekundę; tunel: od i do ilu metrów za rywalem i jak szeroko; styk: za przejazd tuż obok kogoś
   chyboOd: 12.9, chybo: 0.23, chyboSpada: 0.75, // od jakiej prędkości kierownica zaczyna latać i jak szybko
   skok: 3.3, g: 9.6, gleba: 6.2, omija: 1.15, lezy: 1.75, ochrona: 1.6,
 };
+// Nawierzchnie: mu = przyczepność, opor = toczenie w m/s² (w trawie i ziemi rośnie z prędkością), drga = wysokość nierówności w metrach, co = ich rozstaw w metrach.
+export const PODLOZE = {
+  asfalt: { mu: 1.08, opor: 0.22, drga: 0.0012, co: 1.1 }, plyty: { mu: 1.02, opor: 0.28, drga: 0.0035, co: 1.0 }, beton: { mu: 1.05, opor: 0.24, drga: 0.0015, co: 1.6 }, chodnik: { mu: 1.0, opor: 0.28, drga: 0.004, co: 0.9 },
+  kostka: { mu: 0.9, opor: 0.42, drga: 0.007, co: 0.7 }, drewno: { mu: 0.92, opor: 0.3, drga: 0.005, co: 0.8 }, szyna: { mu: 0.7, opor: 0.25, drga: 0.009, co: 0.75 }, trawa: { mu: 0.78, opor: 2.0, drga: 0.016, co: 1.5 }, ziemia: { mu: 0.8, opor: 1.5, drga: 0.013, co: 1.2 },
+};
 // Buch z e-papierosa: zmiany działania tylko tutaj. Trzeci buch włącza fazę (halucynacje).
 export const BUCH = { trwa: 1.05, przerwa: 2.2, skret: 0.62, chybo: 0.2, turbo: 0.2, chmura: 2.5, zyje: 6.5, zwalnia: 0.66, naIle: 2.1, doFazy: 3, faza: 8.5, opoznia: 0.16, plywa: 0.34 };
-const TARCIE = { trawa: 1, ziemia: 0.7 }, DROGA = { asfalt: 1, szyna: 1 };
+const opona = (kat) => sin(J.ksztalt * atan(J.opona * kat)); // siła boczna opony: rośnie z kątem znoszenia, ma szczyt przy ok. 10° i potem łagodnie spada
+const DROGA = { asfalt: 1, szyna: 1 };
 
 export class Jazda {
   // swiat: CollisionWorld; places: Places; slupki: [[x, z, r], …]; rampy: [{ x, z, ang, L, w, h }]; zdarza(co, dane)
   constructor(swiat, places, slupki = [], zdarza = () => {}) { this.W = swiat; this.P = places; this.zdarza = zdarza; this.rampy = []; this.siatka = new Map(); for (const s of slupki) { const k = this.pole(s[0], s[1]); if (!this.siatka.has(k)) this.siatka.set(k, []); this.siatka.get(k).push(s); } this.staw(0, 0, 0); }
   pole(x, z) { return Math.floor(x / 4) * 4099 + Math.floor(z / 4); }
-  staw(x, z, ang) { Object.assign(this, { x, z, ang, tor: ang, v: 0, y: 0, vy: 0, omega: 0, kier: 0, pochyl: 0, turbo: 0.25, pali: false, slizg: null, chybo: 0, faza: 0, buchT: 0, buchPo: 0, buchy: 0, lezyT: 0, ochrona: 0, tunel: 0, grunt: 'plyty', podskok: 0, t: 0, hist: [], wPowietrzu: 0, gazT: 0, droga: 0, uderzyl: 0 }); return this; }
+  staw(x, z, ang) { Object.assign(this, { x, z, ang, tor: ang, lez: 0, v: 0, y: 0, vy: 0, omega: 0, kier: 0, pochyl: 0, turbo: 0.25, pali: false, slizg: null, chybo: 0, faza: 0, buchT: 0, buchPo: 0, buchy: 0, lezyT: 0, ochrona: 0, tunel: 0, grunt: 'plyty', podskok: 0, t: 0, hist: [], wPowietrzu: 0, gazT: 0, droga: 0, uderzyl: 0, pochylV: 0, torV: 0, naped: 0, zerw: 0, przec: 0, bok: 0, ster: 0, przod: [0, 0], tyl: [0, 0], fala: 0, trzesie: 0, drga: 0, wspina: 0 }); return this; }
+  // Ugięcie zawieszenia i pochylenie do przodu, dla obrazu.
+  get ugiecie() { return (this.przod[0] + this.tyl[0]) / 2; }
+  get nurt() { return this.przod[0] - this.tyl[0]; }
   get lezy() { return this.lezyT > 0; }
   get poslizg() { return wrap(this.ang - this.tor); }
   dodajTurbo(n) { this.turbo = clamp(this.turbo + n); }
@@ -35,43 +49,63 @@ export class Jazda {
     if (this.buchT > 0) { this.buchT -= dt; this.chybo += (BUCH.chybo / BUCH.trwa) * dt; if (this.buchT <= 0) { this.buchT = 0; this.buchy++; this.dodajTurbo(BUCH.turbo); this.zdarza('buch', { nr: this.buchy }); if (this.buchy >= BUCH.doFazy) { this.buchy = 0; this.faza = BUCH.faza; this.zdarza('faza'); } } }
     if (this.faza > 0 && (this.faza = max(0, this.faza - dt)) === 0) this.zdarza('trzezwy');
     const F = clamp(this.faza / 1.2) * clamp((BUCH.faza - this.faza) / 0.8); let chce = clamp(we.sk, -1, 1); if (F > 0) { this.pam = (this.pam ?? 0) + (chce - (this.pam ?? 0)) * (1 - exp(-dt / BUCH.opoznia)); chce = clamp(chce + (this.pam - chce) * F + F * BUCH.plywa * sin(this.t * 1.9) * (0.6 + 0.4 * sin(this.t * 0.83)), -1, 1); } else this.pam = chce; if (this.buchT > 0) chce *= BUCH.skret;
-    this.kier += (chce - this.kier) * (1 - exp(-dt * (abs(chce) < abs(this.kier) ? 13 : 8.5)));
-    const nizej = this.poziom(this.x, this.z), leci = this.y > nizej + 0.03 || this.vy > 0; this.grunt = this.y > 0.12 ? 'plyty' : this.P.at(this.x, this.z); const tr = TARCIE[this.grunt] ?? 0, v = this.v;
+    this.kier += (chce - this.kier) * (1 - exp(-dt * (abs(chce) < abs(this.kier) ? 14 : 10)));
+    const nizej = this.poziom(this.x, this.z), leci = this.y > nizej + 0.03 || this.vy > 0; this.grunt = this.y > 0.12 ? 'plyty' : this.P.at(this.x, this.z); const po = PODLOZE[this.grunt] ?? PODLOZE.plyty, v = this.v, tr = this.grunt === 'trawa' ? 1 : this.grunt === 'ziemia' ? 0.7 : 0;
     // Tunel za rywalem
     if (rywal) { const c = cos(rywal.ang), s = sin(rywal.ang), u = -((this.x - rywal.x) * c + (this.z - rywal.z) * s), w = abs(-(this.x - rywal.x) * s + (this.z - rywal.z) * c), jest = u > J.tunel[0] && u < J.tunel[1] && w < J.tunel[2] && v > 7; this.tunel = clamp(this.tunel + (jest ? 2.2 : -2.5) * dt); if (this.tunel > 0.5) this.dodajTurbo(J.tunelDaje * dt); } else this.tunel = 0;
     // Turbo, dopóki trzymasz przycisk
-    const palil = this.pali; this.pali = !!we.turbo && this.turbo > (palil ? 0 : 0.06) && !this.slizg; if (this.pali) { this.turbo = max(0, this.turbo - J.spala * dt); if (!palil) this.zdarza('turbo'); }
-    const top = (this.pali ? J.Vturbo : J.V + 0.55 * this.tunel) * (1 - tr) + J.Vtrawa * tr;
-    if (!leci) {
-      const g = this.pali ? max(1, we.gaz) : we.gaz; if (g > 0.03) { if (v < top * g + 0.02) this.v += J.gaz * (this.pali ? 1.75 : 1) * g * max(0.06, 1 - (v / (top * 1.02)) ** 3) * dt; else this.v -= min(v - top * g, (1.2 + 5 * tr) * dt); } else this.v -= sign(v) * min(abs(v), J.opor * dt);
-      if (we.ham > 0.05 && !this.slizg) { if (v > 0.15) this.v = max(0, v - J.hamulec * we.ham * dt); else if (g < 0.05) this.v = max(-J.wstecz, v - 2.5 * we.ham * dt); }
-      if (we.skok) { this.vy = J.skok; this.y += 0.035; this.zdarza('hop'); }
+    const palil = this.pali; this.pali = !!we.turbo && this.turbo > (palil ? 0 : 0.06) && !we.slizg; if (this.pali) { this.turbo = max(0, this.turbo - J.spala * dt); if (!palil) this.zdarza('turbo'); }
+    this.zawieszenie(dt, po, leci); const V = abs(v), pod = leci ? 0 : 1, gz = this.pali ? max(1, we.gaz) : we.gaz, ham = we.ham > 0.05 ? we.ham : 0;
+    // Silnik: pełny ciąg od zera, dalej ogranicza go moc, więc im szybciej, tym słabiej ciągnie.
+    this.naped += ((gz > 0.03 && !ham ? gz : 0) - this.naped) * (1 - exp(-dt / J.zryw)); let Fx = min(J.ciag * (this.pali ? 1.25 : 1), (J.moc * (this.pali ? J.turboMoc : 1)) / max(V, 0.5)) * this.naped * pod;
+    // Nacisk na koła: hamowanie dociąża przód i odciąża tył, gaz odwrotnie; na wybojach koło na chwilę traci docisk.
+    const Np = 9.81 * clamp(0.5 - (J.przenosi * this.przec) / 9.81 + this.przod[1] * 0.12, 0.08, 0.95) * pod, Nt = 9.81 * clamp(0.5 + (J.przenosi * this.przec) / 9.81 + this.tyl[1] * 0.12, 0.08, 0.95) * pod;
+    let Fh = 0; if (ham && v > 0.15) Fh = min(J.hamulec * ham, po.mu * (Np + 0.6 * Nt)); else if (ham && gz < 0.05 && !leci) this.v = max(-J.wstecz, v - 2.5 * ham * dt);
+    if (we.skok && !leci) { this.vy = J.skok + min(0.5, abs(this.ugiecie) * 8); this.y += 0.035; this.zdarza('hop'); }
+    // Kładzenie się: gałka to wychylenie ciała, hulajnoga dochodzi do niego z bezwładnością i dopiero wtedy skręca.
+    const chwyt = 0.4 + 0.6 * min(1, po.mu), aMax = min((V * V) / J.skret + 0.25 * V, J.trzyma * chwyt), chcePochyl = atan((this.kier * aMax) / 9.81); this.pochylV += (J.kladzie * J.kladzie * (chcePochyl - this.lez) - 2 * J.tlumi * J.kladzie * this.pochylV) * dt; if (leci) this.pochylV *= exp(-dt * 6); this.lez = clamp(this.lez + this.pochylV * dt, -0.8, 0.8);
+    let om = (9.81 * tan(this.lez)) / max(V, 0.45) * (v < 0 ? -1 : 1); if (!leci && v > 5) om += this.odSlupka(); // słupek tuż obok toru: hulajnoga sama lekko go omija, prosto w niego i tak się wjedzie
+    // Tylne koło: przycisk poślizgu blokuje je i odbiera chwyt, po puszczeniu chwyt wraca stopniowo.
+    const zrywa = we.slizg && V > 3 && !leci && this.buchT <= 0; this.zerw += ((zrywa ? 1 : 0) - this.zerw) * (1 - exp(-dt / (zrywa ? 0.07 : J.wraca)));
+    let b = this.poslizg; const D = this.slizg;
+    if (V < 2.6 || v < 0) { this.omega = om * pod; this.ang = wrap(this.ang + this.omega * dt); this.tor = wrap(this.tor + wrap(this.ang - this.tor) * min(1, 14 * dt)); this.v += (Fx - Fh - sign(v) * min(abs(v) / dt, (po.opor + (gz < 0.03 ? 0.5 : 0)) * pod)) * dt; if (v > 0 && Fh) this.v = max(0, this.v); this.ster = clamp(om * 0.5, -0.5, 0.5); this.bok = V * om; }
+    else {
+      const vx = V * cos(b), vy = -V * sin(b), zwrot = sign(this.kier) || sign(b), chceB = zrywa && abs(this.kier) > 0.12 ? J.katMax * this.kier * (0.45 + 0.55 * abs(this.kier)) : 0;
+      const bokiem = clamp(this.zerw + (abs(b) - 0.1) * 4); om += (this.torV - om) * bokiem + (chceB - b) * (zrywa ? 6 : 4.5) * bokiem; // jeździec prowadzi kąt gałką: w stronę zakrętu pogłębia, w przeciwną wyprowadza
+      const kt = atan2(vy - 0.5 * this.omega, max(1, vx)), maxT = po.mu * Nt * (1 - (1 - J.zrywa) * this.zerw), wzd = clamp((Fx - 0.32 * Fh - (zrywa ? 1.2 : 0)) / max(0.3, po.mu * Nt), -0.92, 0.92), Ft = -maxT * opona(kt) * sqrt(1 - wzd * wzd);
+      const kp = clamp(Fh * 0.68 / max(0.3, po.mu * Np), 0, 0.9), maxP = po.mu * Np * sqrt(1 - kp * kp), Fp = clamp(0.5 * V * om + ((om - this.omega) * J.masa * 9) / 0.5 + (Ft - 0.5 * V * om) * 0.6 * (abs(b) < 0.3 ? 1 : 0.4), -maxP, maxP);
+      this.omega = clamp(this.omega + ((0.5 * (Fp - Ft)) / J.masa) * dt, -5, 5); if (leci) this.omega += (this.kier * 0.8 - this.omega) * min(1, dt * 3);
+      const boczna = Fp + Ft, X = clamp(Fx, 0, po.mu * Nt) - Fh, cb = cos(b), sb = sin(b), opory = (po.opor * (tr ? 0.5 + V / 7 : 1) + (gz < 0.03 ? 0.45 : 0)) * pod + J.powietrze * V * V * (1 - 0.35 * this.tunel);
+      this.v = max(0, v + (X * cb - boczna * sb - opory) * dt); this.torV = (X * sb + boczna * cb) / V; this.tor = wrap(this.tor + this.torV * dt); this.bok = boczna; this.ster = clamp(atan2(vy + 0.5 * this.omega, max(1, vx)) + 0.13 * (maxP > 0.3 ? Fp / maxP : 0) - this.pochylV * 0.035, -0.75, 0.75); // przed zakrętem kierownica na moment ucieka w drugą stronę (przeciwskręt)
+      this.przecU = X - opory; if (zwrot && abs(b) > 1.2 && V > 4) this.chybo += 1.6 * dt; // za duży kąt: zaraz się obróci
     }
-    // Skręt i poślizg: dopóki tył jedzie bokiem, hulajnoga skręca mocniej, niż pozwala przyczepność, a turbo się ładuje.
-    const V = abs(this.v); if (we.slizg && !this.slizg && !leci && V > J.minV && abs(this.kier) > 0.3 && this.buchT <= 0) { this.slizg = { kier: sign(this.kier), lad: 0, stopien: 0, t: 0 }; this.zdarza('slizg'); }
-    const D = this.slizg; if (D) {
-      D.t += dt; const b = this.poslizg * D.kier, zgodnie = this.kier * D.kier; D.lad = clamp(D.lad + J.laduje * dt * clamp(V / 9) * clamp(b / 0.3, 0.2, 1)); const st = J.progi.filter((p) => D.lad >= p).length; if (st > D.stopien) { D.stopien = st; this.zdarza('stopien', { st }); }
-      const chceB = J.katMax * (0.55 + 0.45 * zgodnie); this.omega = D.kier * clamp((chceB - b) * 5.5 + J.slizg / max(V, 5) * (0.72 + 0.34 * zgodnie), 0, 3.4); this.v -= sign(this.v) * (0.5 + 1.1 * max(0, b)) * dt; if (we.gaz < 0.2) this.v -= 1.5 * dt;
-      if (!we.slizg || V < 3.6 || leci && D.t > 0.2) this.koniecSlizgu(!!(D.stopien && V > 3.6));
-    } else this.omega = this.kier * (leci ? 0.35 : 1) * min(V / J.skret + (V < 1.5 ? 0.25 * V : 0), (J.trzyma * (1 - 0.35 * tr)) / max(V, 0.1)) * (this.v < 0 ? -1 : 1);
-    if (!leci && this.v > 5) this.omega += this.odSlupka(); // słupek tuż obok toru: hulajnoga sama lekko go omija, prosto w niego i tak się wjedzie
+    this.przec += (((V < 2.6 ? Fx - Fh : this.przecU) || 0) - this.przec) * (1 - exp(-dt * 14));
+    // Jazda bokiem ładuje turbo, bez względu na to, czy poślizg zaczął przycisk, gaz na kostce, czy mocne hamowanie w zakręcie.
+    b = this.poslizg; if (!D && !leci && V > J.minV && abs(b) > J.wSlizgu && this.buchT <= 0) { this.slizg = { kier: sign(b), lad: 0, stopien: 0, t: 0, naj: 0 }; this.zdarza('slizg'); }
+    else if (D) { D.t += dt; const q = abs(b); D.naj = max(D.naj, q); D.lad = clamp(D.lad + J.laduje * dt * clamp(V / 9) * clamp(q / 0.3, 0.2, 1.25)); const st = J.progi.filter((p) => D.lad >= p).length; if (st > D.stopien) { D.stopien = st; this.zdarza('stopien', { st }); } if (q < J.wSlizgu * 0.55 && !zrywa || V < 3.2 || sign(b) !== D.kier && q > 0.1) this.koniecSlizgu(!!(D.stopien && V > 3.2)); }
+    if (D && !zrywa && this.zerwal && abs(b) > 0.5) { this.chybo += (abs(b) - 0.4) * 0.6; this.pochylV -= D.kier * 2.2 * abs(b); this.zdarza('szarpie', { b }); } this.zerwal = zrywa; // puszczony przy dużym kącie tył łapie chwyt gwałtownie i szarpie
     // Chybotanie: trzymane za długo turbo, buch i nierówna nawierzchnia; puszczenie turbo szybko je uspokaja.
-    if (V > J.chyboOd) this.chybo += J.chybo * (V - J.chyboOd) * (1 + 0.5 * abs(this.kier)) * dt * (this.pali ? 1 : 0.4); else if (this.buchT <= 0) this.chybo -= J.chyboSpada * dt; this.chybo = max(0, this.chybo); if (this.chybo >= 1) return this.wywroc('chybot');
-    this.drga = sin(this.t * 31) * this.chybo * 0.5; this.ang = wrap(this.ang + (this.omega + this.drga * 0.9) * dt);
-    const luka = wrap(this.ang - this.tor), tempo = D ? J.slizg / max(V, 4) : leci ? 0 : 40; this.tor = wrap(this.tor + clamp(luka, -tempo * dt, tempo * dt)); if (!D && !leci && V > 0.5 && abs(luka) > 0.02) this.v *= 1 - min(0.5, abs(luka)) * dt;
-    this.pochyl += (clamp(atan((V * this.omega) / 9.81) * 0.8, -0.62, 0.62) + this.drga * 0.28 - this.pochyl) * (1 - exp(-dt * 9));
+    if (V > J.chyboOd) this.chybo += J.chybo * (V - J.chyboOd) * (1 + 0.5 * abs(this.kier) + 25 * po.drga) * dt * (this.pali ? 1 : 0.4); else if (this.buchT <= 0) this.chybo -= J.chyboSpada * dt; if (ham > 0.95 && abs(this.lez) > 0.45 && V > 7) this.chybo += 0.9 * dt; /* pełny hamulec w głębokim położeniu */ this.chybo = max(0, this.chybo); if (this.chybo >= 1) return this.wywroc('chybot');
+    this.drga = sin(this.t * 31) * this.chybo * 0.5; this.ang = wrap(this.ang + (V < 2.6 || v < 0 ? 0 : this.omega) * dt + this.drga * 0.5 * dt); this.pochyl = this.lez + this.drga * 0.28;
     // Ruch i ściany
     const dx = cos(this.tor) * this.v * dt, dz = sin(this.tor) * this.v * dt; this.przesun(dx, dz, true); if (this.lezyT > 0) return; this.droga += V * dt;
-    const g = this.poziom(this.x, this.z); if (leci || this.y > g + 0.05) { this.wPowietrzu += dt; this.vy -= J.g * dt; this.y += this.vy * dt; if (this.y <= g) { const moc = -this.vy; this.y = g; this.vy = 0; if (this.wPowietrzu > 0.25) this.zdarza('laduje', { moc, t: this.wPowietrzu }); this.wPowietrzu = 0; } }
+    const g = this.poziom(this.x, this.z); if (leci || this.y > g + 0.05) { this.wPowietrzu += dt; this.vy -= J.g * dt; this.y += this.vy * dt; if (this.y <= g) { const moc = -this.vy; this.y = g; this.vy = 0; this.przod[1] -= moc * 0.32; this.tyl[1] -= moc * 0.36; if (this.wPowietrzu > 0.25) this.zdarza('laduje', { moc, t: this.wPowietrzu }); this.wPowietrzu = 0; } }
     else { if (g > this.y + 0.004 && V > 5) this.wspina = ((g - this.y) / (V * dt)) * V; else if (g < this.y - 0.004 && this.wspina > 0.8) { this.vy = min(5.2, this.wspina * 1.15); this.y += 0.04; this.wspina = 0; this.zdarza('wyskok'); return; } else this.wspina = 0; this.y = g; this.wPowietrzu = 0; }
     // Krawężnik: krótkie szarpnięcie przy zmianie jezdni na chodnik
-    const dr = !!DROGA[this.grunt] || tr > 0; if (this.naDrodze !== undefined && dr !== this.naDrodze && !leci && V > 3) { this.podskok = 1; this.chybo += 0.025; this.zdarza('kraweznik', { v: V }); } this.naDrodze = dr; this.podskok = max(0, this.podskok - dt * 5);
+    const dr = !!DROGA[this.grunt] || tr > 0; if (this.naDrodze !== undefined && dr !== this.naDrodze && !leci && V > 3) { this.podskok = 1; this.chybo += 0.025; this.przod[1] += 0.45; this.kopT = 0.55 / V; this.zdarza('kraweznik', { v: V }); } this.naDrodze = dr; this.podskok = max(0, this.podskok - dt * 5);
+  }
+  // Dwie sprężyny z amortyzatorami: [wychylenie w m (minus = ugięte), prędkość]. Nierówności przychodzą z drogi, a dociążenie z hamowania, gazu i zakrętu.
+  zawieszenie(dt, po, leci) {
+    const V = abs(this.v), w = min(V / po.co, 9); this.fala += w * dt; const f = this.fala, szum = (q) => sin(q * 6.283) * 0.6 + sin(q * 10.7 + 1.3) * 0.4, A = leci ? 0 : po.drga * clamp(V / 5), cel = this.przec * 0.0045, wgniata = -abs(this.bok) * 0.0016;
+    if (this.kopT > 0 && (this.kopT -= dt) <= 0) this.tyl[1] += 0.5; // krawężnik: najpierw przednie koło, chwilę później tylne
+    for (const [k, na] of [[this.przod, cel + wgniata + A * szum(f)], [this.tyl, -cel + wgniata + A * szum(f - 1.02 / po.co)]]) { k[1] += (J.sprezyna * J.sprezyna * ((leci ? 0.03 : na) - k[0]) - 2 * J.amortyzator * J.sprezyna * k[1]) * dt; k[0] = clamp(k[0] + k[1] * dt, -0.09, 0.05); }
+    this.trzesie += (clamp(A * w * 14) - this.trzesie) * (1 - exp(-dt * 8));
   }
   odSlupka() {
     const c = cos(this.tor), s = sin(this.tor), i = Math.floor(this.x / 4), j = Math.floor(this.z / 4), dal = this.v * 0.6; let best = dal, w = 0;
     for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) for (const q of this.siatka.get((i + a) * 4099 + j + b) ?? []) { const dx = q[0] - this.x, dz = q[1] - this.z, u = dx * c + dz * s, bok = -dx * s + dz * c, R = q[2] + J.r + 0.28; if (u > 0 && u < best && abs(bok) < R) { best = u; w = -sign(bok || 1) * J.omija * (1 - abs(bok) / R * 0.6) * (1 - 0.4 * u / dal); } } return w;
   }
-  koniecSlizgu(daj) { const D = this.slizg; this.slizg = null; if (D && daj) { this.dodajTurbo(J.daje[D.stopien - 1]); this.v = min(this.v + 0.6 * D.stopien, J.Vturbo); this.zdarza('oddaje', { st: D.stopien }); } else this.zdarza('koniecSlizgu'); this.omega *= 0.4; }
+  koniecSlizgu(daj) { const D = this.slizg; this.slizg = null; if (D && daj) { this.dodajTurbo(J.daje[D.stopien - 1]); this.v = min(this.v + 0.6 * D.stopien, max(this.v, J.Vturbo)); this.zdarza('oddaje', { st: D.stopien }); } else this.zdarza('koniecSlizgu'); }
   // Przesuwa i sprawdza, czy uderzenie było na tyle mocne, żeby się przewrócić; lekkie tylko ociera.
   przesun(dx, dz, mocne) {
     const X = this.x + dx, Z = this.z + dz, p = { x: this.x, z: this.z }, d = hypot(dx, dz); this.W.move(p, dx, dz, this.y, J.r, J.h, 0.24); let nx = p.x - X, nz = p.z - Z; const i = Math.floor(p.x / 4), j = Math.floor(p.z / 4);

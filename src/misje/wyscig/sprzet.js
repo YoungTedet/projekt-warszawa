@@ -1,6 +1,8 @@
 // Rzeczy do misji z wyścigiem: duża hulajnoga (ta sama co w scence z miasta, bez logo), puszka „Hard Boost”, e-papieros, brokuł, chmury, iskry, strzałki trasy, szyba, kartony i rampa.
 import * as THREE from 'three';
 import { rama, kolo, brokul, siatka } from '../../people/scenki-hulajnoga.js';
+import { siatkaR } from './material.js';
+import { Kierownica } from './kierownica.js';
 import { box, cyl, paint } from '../../world/parts.js';
 import { mat } from '../../world/przedmioty.js';
 import { worldUniforms } from '../../world/shared.js';
@@ -9,8 +11,10 @@ export const KOLO = 0.125, OSIE = [-0.52, 0.5];
 let R0 = null, K0 = null;
 // Hulajnoga: przód w +x, stoi na y = 0. `krec(m)` obraca koła o przejechane metry.
 export class Hulajka {
-  constructor() { const G = (this.root = new THREE.Group()); G.rotation.order = 'YXZ'; R0 ??= rama(); K0 ??= kolo(); this.kola = OSIE.map((x) => { const k = siatka(K0, 'koło'); k.position.set(x, KOLO, 0); G.add(k); return k; }); G.add(siatka(R0, 'hulajnoga')); }
+  constructor() { const G = (this.root = new THREE.Group()), N = (this.nad = new THREE.Group()); G.rotation.order = 'YXZ'; R0 ??= rama(true); K0 ??= kolo(); this.kola = OSIE.map((x) => { const k = siatkaR(K0, 'koło'); k.position.set(x, KOLO, 0); return k; }); G.add(this.kola[0], N); N.add(siatkaR(R0, 'hulajnoga')); this.kier = new Kierownica(this.kola[1]); N.add(this.kier.root); }
   staw(x, y, z, ang, pochyl = 0, zadarcie = 0) { this.root.position.set(x, y, z); this.root.rotation.set(pochyl, -ang, zadarcie); }
+  // Ugięcie zawieszenia (m, minus = w dół), nurkowanie przodu (m) i skręt kierownicy; koła zostają na ziemi.
+  resor(ug, nurt, skret) { const N = this.nad; N.position.y = ug; N.rotation.z = nurt / 1.02; this.kola[1].position.y = KOLO - ug - nurt / 2; this.kier.skrec(skret); }
   krec(m) { for (const k of this.kola) k.rotation.z -= m / KOLO; }
 }
 export const fryzura = (kolor) => { const m = siatka(brokul(kolor), 'brokuł na głowie'); m.matrixAutoUpdate = false; return m; };

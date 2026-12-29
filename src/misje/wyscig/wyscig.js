@@ -24,7 +24,7 @@ import { META, START_S, przyTrasie, punkt, rzut, wrap, zakret } from './trasa.js
 import { Widok } from './widok.js';
 import { OMIJA, Rezyser } from './zdarzenia.js';
 
-const { sin, cos, atan2, hypot, min, max, abs, exp, sign, PI } = Math, los = (l) => l[Math.floor(Math.random() * l.length)], WCZYTAJ = 110, WIDAC = 130, WOLA_CO = 11, NAGRODA = { ostro: 300, spokojnie: 200 }, KTO_S = { D: 'domino', N: 'dany', J: 'majka' }, KTO_B = { V: 'oliwier', B: 'bruno2', E: 'fabian' }, WLOSY = { V: '#8a5a34', B: '#3b2a20', E: '#c39a5a' };
+const { sin, cos, atan2, hypot, min, max, abs, exp, sign, PI } = Math, los = (l) => l[Math.floor(Math.random() * l.length)], WCZYTAJ = 110, WIDAC = 130, WOLA_CO = 11, NAGRODA = { ostro: 300, spokojnie: 200 }, STAWKA = 50, KTO_S = { D: 'domino', N: 'dany', J: 'majka' }, KTO_B = { V: 'oliwier', B: 'bruno2', E: 'fabian' }, WLOSY = { V: '#8a5a34', B: '#3b2a20', E: '#c39a5a' };
 const BUCHY = [205, 480, 655, 905, 1040]; // m: gdzie Oliwier puszcza chmurę
 export class Wyscig extends Scena {
   // g jak w Scena, do tego ruch(), idlers(), karta(id), city.
@@ -101,6 +101,8 @@ export class Wyscig extends Scena {
       await compile(g.renderer, [...this.W.siatki(), ...this.wDuch.map((d) => d.f.mesh)], g.camera, g.scene, g.target()); return true;
     })().catch((e) => { console.warn('Wyścig:', e); this.praca2 = null; return false; });
   }
+  // Przegrany wyścig o Zagrodę kosztuje 50 zł; kto ma mniej, oddaje resztę i dalej może się ścigać.
+  oddaje() { const ile = min(STAWKA, portfel.stan); if (ile > 0) portfel.wydaj(ile, 'Przegrany wyścig z Oliwierem'); this.g.skate.ui.toast(ile > 0 ? `Oliwier zabiera ${zl(ile)}` : 'Nie masz już nic, więc Oliwier bierze tylko satysfakcję'); }
   *czekaNa(p) { let w; p.then((v) => { w = !!v; }); while (w === undefined) yield; return w; }
   // Trasa jest wyreżyserowana, więc na czas wyścigu znikają z niej zwykli przechodnie, siedzący i rowery, a auta przepuszczają hulajnogi.
   wolneMiasto(on) {
@@ -114,7 +116,7 @@ export class Wyscig extends Scena {
     for (;;) {
       const co = yield* this.przejazd(towarzyski); if (co === 'odnowa') continue; this.doRozmowy();
       if (co === 'odpuszcza') { this.stanPo(towarzyski); yield* this.mrok(0); return; }
-      if (co === 'wygrana') { yield* this.poWygranej(towarzyski); return; } this.zapisz({ przegrane: this.zapis.przegrane + 1 }); this.stanPo(towarzyski, true); yield* this.mrok(0); this.dz.graj('przegrana'); if ((yield* this.rozmowa(K.PRZEGRANA)) !== 'tak') return; yield* this.mrok(1);
+      if (co === 'wygrana') { yield* this.poWygranej(towarzyski); return; } this.zapisz({ przegrane: this.zapis.przegrane + 1 }); this.stanPo(towarzyski, true); yield* this.mrok(0); this.dz.graj('przegrana'); if (!towarzyski) this.oddaje(); if ((yield* this.rozmowa(K.PRZEGRANA)) !== 'tak') return; yield* this.mrok(1);
     }
   }
   // Rozstawia wszystkich na linii, odlicza i prowadzi jazdę aż do mety.
@@ -131,7 +133,7 @@ export class Wyscig extends Scena {
     yield* this.mrok(1); return this.wynik;
   }
   *pauza() { this.stop = true; this.ew.pokaz(false); this.dz.krok({ v: 0, t: 0, slizg: null, pali: false, lezy: true }, 0, 0); this.ekran.klawisze(null); const k = yield* this.wybor(['Jedź dalej', 'Od nowa', 'Odpuść wyścig'], 0); this.nac.clear(); this.stop = false; if (k === 0) { this.ew.pokaz(true); return null; } yield* this.mrok(1); return k === 1 ? 'odnowa' : 'odpuszcza'; }
-  klawiszeJazdy() { this.ekran.el.classList.add('sciga'); const pad = this.urzadzenie === 'pad', n = (i) => nameOf(this.g.controls.pad.kind, i); this.ekran.klawisze(pad ? [[n(B.RT), 'gaz'], [n(B.LT), 'hamulec'], [n(B.B), 'trzymaj w zakręcie: poślizg ładuje turbo'], [n(B.X), 'turbo'], [n(B.A), 'podskok'], [n(B.Y), 'buch'], [n(B.MENU), 'pauza']] : [['W', 'gaz'], ['S', 'hamulec'], ['A D', 'skręt'], ['Spacja', 'trzymaj w zakręcie: poślizg ładuje turbo'], ['Shift', 'turbo'], ['E', 'podskok'], ['Q', 'buch'], ['Esc', 'pauza']]); }
+  klawiszeJazdy() { this.ekran.el.classList.add('sciga'); const pad = this.urzadzenie === 'pad', n = (i) => nameOf(this.g.controls.pad.kind, i); this.ekran.klawisze(pad ? [[n(B.RT), 'gaz'], [n(B.LT), 'hamulec'], [n(B.B), 'trzymaj w zakręcie: poślizg ładuje turbo'], [n(B.X), 'turbo'], [n(B.A), 'podskok'], [n(B.Y), 'buch'], [n(B.R3), 'widok'], [n(B.MENU), 'pauza']] : [['W', 'gaz'], ['S', 'hamulec'], ['A D', 'skręt'], ['Spacja', 'trzymaj w zakręcie: poślizg ładuje turbo'], ['Shift', 'turbo'], ['E', 'podskok'], ['Q', 'buch'], ['V', 'widok'], ['Esc', 'pauza']]); }
 
   // ---------- wejście ----------
   klawisz(e) { if (!e.repeat) this.nac.add(e.code); return super.klawisz(e); }
@@ -156,7 +158,7 @@ export class Wyscig extends Scena {
     this.dz.krok(J, we.gaz, F); if (F > 0 && (this.stadoT = (this.stadoT ?? 0) - dt) < 0 && ptaki) { this.stadoT = 2.4; const f = [...ptaki.flocks].filter((s) => !s.birds.some((b) => b.mode)).sort((a, b) => hypot(b.x - J.x, b.z - J.z) - hypot(a.x - J.x, a.z - J.z))[0]; if (f) this.stado(f, min(META - 4, G.s + 34), (Math.random() < 0.5 ? -1 : 1) * 2.4); }
     const mo = g.mover; mo.x = J.x; mo.y = J.y; mo.z = J.z; const S = g.ruch()?.sim; if (S?.scigajacy) S.scigajacy = this.jedzie ? [J, m, punkt(G.s + 6), punkt(G.s + 12)] : []; this.wskazniki(dt);
   }
-  stanJ(J) { return { x: J.x, y: J.y + 0.03 * sin(J.podskok * PI), z: J.z, ang: J.ang, tor: J.tor, v: J.v, pochyl: J.pochyl, buchT: J.buchT, lezyT: J.lezyT }; }
+  stanJ(J) { const zeWskaznika = clamp(J.ster * 1.15 + J.drga * 0.4, -0.42, 0.42) + J.trzesie * 0.012 * sin(this.t * 57); return { resor: [J.ugiecie, J.nurt], skret: zeWskaznika, x: J.x, y: J.y + 0.03 * sin(J.podskok * PI), z: J.z, ang: J.ang, tor: J.tor, v: J.v, pochyl: J.pochyl, buchT: J.buchT, lezyT: J.lezyT }; }
   zadarcie(dt) { const J = this.J, na = J.y > 0.06 ? clamp(J.vy * 0.05, -0.15, 0.22) : J.rampy.some((r) => hypot(r.x - J.x, r.z - J.z) < 3) && J.y > 0.02 ? 0.2 : J.pali ? 0.045 : 0; return (this.zad = (this.zad ?? 0) + (na - (this.zad ?? 0)) * min(1, dt * 11)); }
   silaFazy() { const f = this.J.faza; return f > 0 ? clamp(f / 1.6) * clamp((BUCH.faza - f) / 1.1) : 0; }
   // Najbliższe wolne miejsce na trasie: z dala od aktorów i ścian.
@@ -175,7 +177,7 @@ export class Wyscig extends Scena {
     const E = this.ew, J = this.J, D = this.dz, W = this.W; if (co === 'zaciaga') { D.graj('zaciaga'); return; }
     if (co === 'buch') { const x = J.x + cos(J.ang) * 0.2, z = J.z + sin(J.ang) * 0.2; W.kleby.chmura(x, 1.6 + J.y, z, J.tor, J.v, 34, BUCH.zyje); this.chmury.push({ x: x + cos(J.tor) * 1.5, z: z + sin(J.tor) * 1.5, t: 0, kto: 'O' }); D.graj('buch'); if (d.nr < BUCH.doFazy) E.okrzyk(d.nr === 1 ? 'Buch!' : 'Drugi buch...', ''); this.drga(0.25, 180); }
     else if (co === 'faza') { D.graj('faza'); E.okrzyk('Ooo... czemu wszystko faluje?', 'faza'); this.stadoT = 0; } else if (co === 'trzezwy') E.okrzyk('Dobra, już dobrze', ''); else if (co === 'stopien') { D.graj('stopien'); this.drga(0.2 + d.st * 0.12, 90); } else if (co === 'oddaje') { D.graj('turbo'); E.okrzyk(['Poślizg!', 'Super poślizg!', 'MEGA poślizg!'][d.st - 1], 'dobrze'); } else if (co === 'turbo') { D.graj('turbo'); this.drga(0.35, 160); }
-    else if (co === 'hop' || co === 'laduje' || co === 'kraweznik' || co === 'ociera') { D.graj(co); this.drga(co === 'laduje' ? 0.6 : 0.25, 80); if (co === 'laduje' && d.t > 0.55) { J.dodajTurbo(0.15); E.okrzyk(`Lot: ${d.t.toFixed(1)} s`, 'dobrze'); } } else if (co === 'gleba') { D.graj('gleba'); this.drga(1, 420); this.H.kier = J.glebaKier; E.okrzyk({ chybot: 'Kierownica wygrała', sciana: 'Bum!', auto: 'Auto było twardsze' }[d.powod] ?? 'Gleba!', 'zle'); if (this.G.s < this.rywal.s + 40) this.krzyknij('V', los(K.JAZDA.gleba)); }
+    else if (co === 'hop' || co === 'laduje' || co === 'kraweznik' || co === 'ociera') { D.graj(co); this.drga(co === 'laduje' ? 0.6 : 0.25, 80); if (co === 'laduje' && d.t > 0.55) { J.dodajTurbo(0.15); E.okrzyk(`Lot: ${d.t.toFixed(1)} s`, 'dobrze'); } } else if (co === 'szarpie') { D.graj('kraweznik'); this.drga(0.7, 160); } else if (co === 'gleba') { D.graj('gleba'); this.drga(1, 420); this.H.kier = J.glebaKier; E.okrzyk({ chybot: 'Kierownica wygrała', sciana: 'Bum!', auto: 'Auto było twardsze' }[d.powod] ?? 'Gleba!', 'zle'); if (this.G.s < this.rywal.s + 40) this.krzyknij('V', los(K.JAZDA.gleba)); }
   }
   naRywala(co) { const m = this.rywal, D = this.dz; if (co === 'chwieje') { this.krzyknij('V', K.JAZDA.chwieje[0]); this.ew.okrzyk('Oliwierowi lata kierownica!', 'dobrze'); return; } if (co === 'sport') { this.krzyknij('V', K.JAZDA.sport[0]); this.ew.okrzyk('Oliwier włącza tryb sport', 'zle'); D.graj('turbo', { x: m.x, z: m.z }); } else if (co === 'chmura') { this.W.kleby.chmura(m.x, 1.6, m.z, m.tor, m.v, 34, BUCH.zyje); this.chmury.push({ x: m.x + cos(m.tor) * 1.5, z: m.z + sin(m.tor) * 1.5, t: 0, kto: 'V' }); D.graj('buch', { x: m.x, z: m.z }); if (m.s > this.G.s) this.krzyknij('V', K.JAZDA.chmura[0]); } }
   naTrasie(co, a) {
@@ -185,22 +187,38 @@ export class Wyscig extends Scena {
   dymek2(a, tekst) { this.dymki = this.dymki.filter((d) => d.a !== a).slice(-3); this.dymki.push({ a, tekst, t: 2.6, src: () => [a.x, 1.95, a.z_] }); }
   krzyknij(k, tekst) { const P = this.osoby[k]; this.dymki = this.dymki.filter((d) => d.a !== P).slice(-3); this.dymki.push({ a: P, tekst, t: 2.8, src: () => [P.x, 2.05, P.z] }); this.mowiDo[k] = 2; }
   wskazniki(dt) {
-    const J = this.J, G = this.G, m = this.rywal, Z = zakret(G.s + 6, 34), ost = abs(Z.k) > 0.045 ? clamp(abs(Z.k) * 12) * sign(Z.k) : 0; this.ew.stan({ kmh: abs(J.v) * KMH, turbo: J.turbo, pali: J.pali, stopien: J.slizg?.stopien ?? 0, chybo: J.lezy ? 0 : J.chybo, buchy: J.buchy, faza: J.faza > 0, pierwszy: G.s >= m.s, strata: m.s - G.s, czas: this.zegar, ty: clamp(G.s / META), on: clamp(m.s / META), skret: this.koniecT === null ? ost : 0 }); if (J.chybo > 0.55 && !J.lezy) this.drga(J.chybo * 0.6, 60);
+    const J = this.J, G = this.G, m = this.rywal; if (this.H?.H) { this.H.H.kier.g ?? this.H.H.kier.zEkranem(); this.H.H.kier.licznik({ kmh: abs(J.v) * KMH, turbo: J.turbo, pali: J.pali, stopien: J.slizg?.stopien ?? 0, chybo: J.lezy ? 0 : J.chybo, faza: this.silaFazy(), t: this.t }); } const Z = zakret(G.s + 6, 34), ost = abs(Z.k) > 0.045 ? clamp(abs(Z.k) * 12) * sign(Z.k) : 0; this.ew.stan({ kmh: abs(J.v) * KMH, turbo: J.turbo, pali: J.pali, stopien: J.slizg?.stopien ?? 0, chybo: J.lezy ? 0 : J.chybo, buchy: J.buchy, faza: J.faza > 0, pierwszy: G.s >= m.s, strata: m.s - G.s, czas: this.zegar, ty: clamp(G.s / META), on: clamp(m.s / META), skret: this.koniecT === null ? ost : 0 }); this.czujeDroge(dt);
     const c = this.g.camera, W = this.g.hud.root.clientWidth || innerWidth, H = this.g.hud.root.clientHeight || innerHeight, l = [], daj = (id, [x, y, z], tekst, rodzaj, a = 1) => { const q = project(c, { x, y, z }, W, H), d = hypot(x - c.position.x, z - c.position.z); if (q.front && d < 60 && q.x > 40 && q.x < W - 40 && q.y > 30 && q.y < H - 60) l.push({ id, x: q.x, y: q.y, tekst, rodzaj, a: a * clamp((60 - d) / 12), k: clamp(1.25 - d / 50, 0.62, 1.1) }); };
     if (!this.dymki.some((d) => d.a === this.osoby.V)) daj('V', [m.x, 2.12, m.z], K.IMIE.V, 'imie'); if (this.silaFazy() > 0.1) this.wDuch.forEach((d, i) => daj(`duch${i}`, [d.q.P.x, 2.2, d.q.P.z], K.IMIE.V, 'imie')); for (const d of this.dymki) { d.t -= dt; const [x, y, z] = d.src(); daj(d.tekst, [x, y, z], d.tekst, 'krzyk', clamp(d.t * 3)); } this.dymki = this.dymki.filter((d) => d.t > 0); this.ew.dymki(l); if (this.mowiDo.V !== undefined) { this.mowiDo.V -= dt; this.osoby.V.mowi = this.mowiDo.V > 0 ? 1 : 0; }
   }
+  // Drżenie pada: nierówności, kierownica, która zaczyna latać, i tył, który właśnie puszcza.
+  czujeDroge(dt) { const J = this.J; if (J.lezy || (this.czujeT = (this.czujeT ?? 0) - dt) > 0) return; const k = max(J.chybo > 0.5 ? J.chybo * 0.6 : 0, J.trzesie * 0.3, clamp((abs(J.poslizg) - 0.08) * 1.3) * 0.45) * (J.y > 0.06 ? 0 : 1); if (k > 0.06) { this.czujeT = 0.09; this.drga(k, 110); } }
   po(plotno) { if (this.trwa) this.faza.po(plotno); }
 
   // ---------- kamera ----------
   swiatlo() { return this.trwa ? 1 : super.swiatlo(); }
+  // Wyścig widać z oczu Oskara: kierownica, dłonie i licznik w kadrze. Z zewnątrz jest tylko najazd przed startem i chwila za metą; V albo prawa gałka przełącza na stały widok zza pleców.
   zOczuOskara(dt) {
-    if (!this.trwa) return super.zOczuOskara(dt); const J = this.J, C = (this.kam ??= { a: J.tor, d: 3.6, h: 1.95, fov: 62, y: J.y, z: 0, sk: 0 }), k = (n) => 1 - exp(-dt * n), v = abs(J.v), F = this.silaFazy(); C.a = wrap(C.a + wrap(J.tor + J.poslizg * 0.35 - C.a) * k(J.lezy ? 1.2 : 5.5)); C.y += (J.y - C.y) * k(7); const D = 3.35 + v * 0.055 + (J.pali ? 0.35 : 0); let d = 0.8; const a = C.a + (this.wjazd ? ease(this.wjazd) * 2.7 : 0), cx = cos(a), cz = sin(a); for (; d < D; d += 0.3) if (this.g.collision.hits(J.x - cx * d, J.z - cz * d, 1.7, 0.22, 0.3, 0, 0)) break; d = min(D, d); C.d += (d - C.d) * k(d < C.d ? 16 : 3); C.fov += (61 + v * 1.15 + (J.pali ? 9 : 0) + (F ? 5 * sin(this.t * 1.3) * F : 0) - C.fov) * k(5); C.z += (-J.pochyl * 0.2 + F * 0.13 * sin(this.t * 0.9) - C.z) * k(6); C.sk += ((J.kier ?? 0) - C.sk) * k(3);
-    const dr = J.chybo * 0.018 + (J.pali ? 0.006 : 0) + J.podskok * 0.012, wst = (f) => dr * sin(this.t * f), bok = C.sk * 0.35, h = 1.62 + C.d * 0.12; return { p: [J.x - cx * C.d - cz * bok * 0.4 + wst(43), C.y + h + wst(51), J.z - cz * C.d + cx * bok * 0.4], c: [J.x + cx * 4 - cz * bok, C.y + 1.08, J.z + cz * 4 + cx * bok], fov: min(84, C.fov), obrot: [0, 0], przechyl: C.z, bliska: 0.12 };
+    if (!this.trwa) return super.zOczuOskara(dt); const J = this.J, C = (this.kam ??= { a: J.tor, d: 3.6, fov: 62, y: J.y, z: 0, sk: 0, o: null, yaw: J.ang, roll: 0, pit: 0, fo: 72, wys: null }), k = (n) => 1 - exp(-dt * n), v = abs(J.v), F = this.silaFazy(), t = this.t;
+    if (this.jedzie && ((this.hit?.(B.R3) ?? false) || this.nac.has('KeyV'))) this.zapisz({ zza: !this.zapis.zza });
+    const cel = this.zapis.zza || this.wynik ? 1 : this.wjazd ? ease(clamp((this.wjazd - 0.12) / 0.5)) : 0; C.o = C.o === null ? cel : this.wjazd ? cel : C.o + clamp(cel - C.o, -dt / 0.5, dt / 0.5); const o = ease(C.o); this.widokCiala(o < 0.06); if (this.g.body.bare.mesh.visible && J.lezy) this.g.body.bare.mesh.visible = false; else if (o < 0.06) this.g.body.bare.mesh.visible = !J.lezy; this.ew.zOczu(o < 0.5);
+    this.H.s.zOczu = o < 0.5; const E = this.oczyJazdy(dt, C, F); if (o < 0.002) return { ...E, obrot: this.obrot, bliska: 0.07 };
+    C.a = wrap(C.a + wrap(J.tor + J.poslizg * 0.35 - C.a) * k(J.lezy ? 1.2 : 5.5)); C.y += (J.y - C.y) * k(7); const D = 3.35 + v * 0.055 + (J.pali ? 0.35 : 0); let d = 0.8; const a = C.a + (this.wjazd ? ease(this.wjazd) * 2.7 : this.wynik ? 2.4 * ease(clamp((3 - (this.koniecT ?? 3)) / 2)) : 0), cx = cos(a), cz = sin(a); for (; d < D; d += 0.3) if (this.g.collision.hits(J.x - cx * d, J.z - cz * d, 1.7, 0.22, 0.3, 0, 0)) break; d = min(D, d); C.d += (d - C.d) * k(d < C.d ? 16 : 3); C.fov += (61 + v * 1.15 + (J.pali ? 9 : 0) + (F ? 5 * sin(t * 1.3) * F : 0) - C.fov) * k(5); C.z += (-J.pochyl * 0.2 + F * 0.13 * sin(t * 0.9) - C.z) * k(6); C.sk += ((J.kier ?? 0) - C.sk) * k(3);
+    const dr = J.chybo * 0.018 + (J.pali ? 0.006 : 0) + J.podskok * 0.012, wst = (f) => dr * sin(t * f), bok = C.sk * 0.35, h = 1.62 + C.d * 0.12, p = [J.x - cx * C.d - cz * bok * 0.4 + wst(43), C.y + h + wst(51), J.z - cz * C.d + cx * bok * 0.4], c = [J.x + cx * 4 - cz * bok, C.y + 1.08, J.z + cz * 4 + cx * bok], miesza = (A, W) => A.map((q, i) => q + (W[i] - q) * o);
+    return { p: miesza(E.p, p), c: miesza(E.c, c), fov: E.fov + (min(84, C.fov) - E.fov) * o, obrot: this.obrot.map((q) => q * (1 - o)), przechyl: E.przechyl + (C.z - E.przechyl) * o, bliska: 0.07 };
+  }
+  // Głowa jadącego: przechyla się mniej niż hulajnoga, patrzy tam, dokąd jedzie (a nie tam, gdzie zniosło przód), nurkuje przy hamowaniu i tłumi drgania, które na kierownicy widać w całości.
+  oczyJazdy(dt, C, F) {
+    const J = this.J, t = this.t, v = abs(J.v), k = (n) => 1 - exp(-dt * n), O = this.H.oczy(), lezy = J.lezy ? clamp((PROGI.lezy - J.lezyT) / 0.42) : 0, up = ease(lezy); this.rozgladaj(dt, !J.lezy);
+    const r = [O[0] - J.x, O[1] - J.y, O[2] - J.z]; C.wys = C.wys ? C.wys.map((q, i) => q + (r[i] - q) * k(i === 1 ? 14 : 26)) : r; C.y += (J.y - C.y) * k(J.y > 0.06 ? 40 : 16); C.yE = C.yE === undefined ? J.y : C.yE + (J.y - C.yE) * k(18);
+    C.yaw = wrap(C.yaw + wrap(J.ang - J.poslizg * 0.5 + clamp(J.torV * 0.16, -0.22, 0.22) - C.yaw) * k(11)); C.roll += (J.pochyl * 0.5 - C.roll) * k(10); C.pit += (J.nurt * 0.9 - 0.008 * max(0, J.przec) * -1 - C.pit) * k(9); C.fo += (70 + v * 1.05 + (J.pali ? 7 : 0) + (F ? 5 * sin(t * 1.3) * F : 0) - C.fo) * k(4);
+    const tr = J.trzesie * 0.0022 + J.chybo * 0.005 + (J.pali ? 0.0012 : 0), st = (f) => tr * sin(t * f), kop = J.podskok * 0.012 * sin(J.podskok * 9), s = J.glebaKier ?? 1, yaw = C.yaw + up * s * 0.5 + st(31), pit = -0.3 + C.pit + kop + st(47) + F * 0.03 * sin(t * 1.1) - 0.1 * up, cy = cos(yaw), sy = sin(yaw);
+    const p = [J.x + C.wys[0] + cy * up * 0.5, (C.yE + C.wys[1]) * (1 - up) + 0.3 * up + 0.12 * sin(PI * clamp(lezy)) + st(53), J.z + C.wys[2] + sy * up * 0.5]; return { p, c: [p[0] + cy * cos(pit) * 5, p[1] + sin(pit) * 5, p[2] + sy * cos(pit) * 5], fov: min(92, C.fo), przechyl: -C.roll + F * 0.12 * sin(t * 0.9) - s * up * 1.15 };
   }
   kamera(dt) { if (this.trwa) this.H?.popraw(); super.kamera(dt); if (this.trwa) this.od = null; }
 
   // ---------- po wyścigu ----------
-  doRozmowy() { const g = this.g; this.trwa = false; this.gasnie = false; this.odslania = undefined; this.ew.pokaz(false); this.ekran.el.classList.remove('sciga'); this.faza.zamknij(); this.dz.stop(); this.duchy(0); this.W.pokaz(false); this.H.widac(false); g.body.root.visible = true; this.wolneMiasto(false); this.ekran.tryb('kino'); this.ekran.klawisze(null); this.kadr = null; this.od = null; const G = g.idlers?.()?.birds; if (G) G.rosnie = 1; this.ja.robi('listen', 0); this.J.v = 0; }
+  doRozmowy() { const g = this.g; this.trwa = false; this.gasnie = false; this.odslania = undefined; this.ew.pokaz(false); this.ekran.el.classList.remove('sciga'); this.faza.zamknij(); this.dz.stop(); this.duchy(0); this.W.pokaz(false); this.H.widac(false); g.body.root.visible = true; this.wolneMiasto(false); this.ekran.tryb('kino'); this.ekran.klawisze(null); this.kadr = null; this.od = null; const G = g.idlers?.()?.birds; if (G) G.rosnie = 1; this.ja.robi('listen', 0); this.J.v = 0; this.widokCiala(false); }
   // Obie ekipy wracają na swoje miejsca, a Oskar staje przed tymi, z którymi teraz mówi.
   stanPo(towarzyski) { this.naMiejsca(); if (towarzyski) { const L = this.l.V; L.widac(true); L.P.staw(SKEJCI.D[0] + 1.1, 0, SKEJCI.D[1] + 0.1, ANG_S.D); this.hulajkaObok(L); this.z = L.P; this.stoje(...ROZMOWA_S); } else { this.E.stan = 'podjezdza'; [this.E.x, this.E.z] = BETON.E; this.E.ang = ANG_B.E; this.z = this.osoby.V; this.stoje(...ROZMOWA_B); } this.widokZOczu = null; this.od = null; }
   *poWygranej(towarzyski) {

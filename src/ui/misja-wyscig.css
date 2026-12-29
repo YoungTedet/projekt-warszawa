@@ -22,3 +22,5 @@
 @media (max-width: 900px) { #hud .misja.wyscig .turbo { right: 30px; bottom: 204px; width: 140px; } }
 @media (prefers-reduced-motion: reduce) { #hud .misja.wyscig * { animation-duration: .01s !important; animation-fill-mode: none !important; } }
 #hud .misja.wyscig .dymki span { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; white-space: nowrap; padding: 6px 13px; border-radius: 14px; font-weight: 650; font-size: 17px; } #hud .misja.wyscig .dymki .imie { background: #2f7d22e6; font-size: 15px; padding: 4px 11px; } #hud .misja.wyscig .dymki .krzyk { background: #fffffff2; color: #111; box-shadow: 0 3px 12px #0005; }
+
+#hud .misja.wyscig.zoczu .licznik { width: 92px; height: 40px; border-radius: 20px; } #hud .misja.wyscig.zoczu .licznik svg, #hud .misja.wyscig.zoczu .licznik b, #hud .misja.wyscig.zoczu .licznik small { display: none; } #hud .misja.wyscig.zoczu .licznik .buchy { bottom: 14px; } #hud .misja.wyscig.zoczu .turbo { right: 134px; bottom: 26px; }
