@@ -140,6 +140,10 @@ Na placu przed Pałacem (x 64, z -42) Radek szuka operatora. Znak zapytania na m
 1. **Rozmowa.** Od wyborów zależy film: na ostro (trudniejsze triki, szybciej, Radek może się przewrócić) albo spokojnie, z bliska albo szeroko (inna idealna wielkość w kadrze).
 2. **Ujęcia** (`miejsce.js`): murek, linia przez plac, dwie ławy. Po każdym karta z oceną i decyzja: dalej, powtórka albo ściema, że wyszło super. Przyznanie się do słabego ujęcia daje przy powtórce łatwiejsze celowanie i Radka, który wcześniej czeka. Ściema wychodzi na premierze. Zostaje lepsza wersja ujęcia.
 3. **Premiera.** Tytuł wybiera gracz (pasuje albo nie do rodzaju jazdy), leci film, rosną wyświetlenia, pojawiają się komentarze zależne od wad nagrania. Zapłata 20–300 zł (`wyplata.js`). Misję można powtarzać, wtedy dopłata jest tylko za lepszy film. Nagranie można zapisać na dysk.
+   - **Montaż** (`montaz.js`): z nagrań zostają same triki, a na końcu najlepszy moment leci jeszcze raz w tempie 0,4. Gleba Radka wygrywa z każdym trikiem. Cięcia puszcza `naStol()`, `ciecie()` i `grajCiecie()` w `src/ui/film.js`.
+   - **Muzyka** (`muzyka.js`): punk, spokojny bit albo sama deska, do wyboru po tytule. Pasująca do stylu jazdy daje więcej wyświetleń, niepasująca mniej (`MUZYKA` w `wyplata.js`).
+   - **Petarda**: trik sfilmowany na co najmniej 0,86 (`PETARDA` w `ocena.js`) daje 5% wyświetleń, najwyżej za osiem trików.
+   - **Powtarzanie**: po zaliczeniu misji proste triki na płaskim losują się na nowo (`odmien()` w `miejsce.js`), triki na przeszkodach zostają.
 
 ### Filmowanie: jak zrobić kolejne zadanie
 
@@ -149,6 +153,7 @@ Mechanika jest wspólna i nie zna tej misji:
 - `aktor.js` + `pilot.js` – filmowany skater: druga deska na tej samej fizyce co gracz. Nowe zadanie to zwykle tylko nowa trasa: `{ droga: [[x, z], …], tempo, triki: [{ s, co, … }] }` (opis pól w `pilot.js`). Kogoś innego można filmować, dając obiekt z tymi samymi polami: `cel, droga, metr, trwa, zaraz, koniec, gleba, ustaw(), jedz(), krok(), schowaj()`.
 - `ocena.js` – ocena kadru bez three.js: środek, wielkość, drżenie, zasłonięcie i triki. `operator.js` – jazda i celowanie z lekką pomocą, też bez three.js.
 - `tasma.js` – obraz jak z kamery MiniDV: 4:3, rybie oko, winieta, przeplot, rozmyty kolor, ziarno w nocy. Bierze wycinek klatki gry i rysuje go własnym małym shaderem na płótnie, które widać w wizjerze i które trafia do filmu. Wzór rybiego oka jest też w `soczewka()` w `ocena.js`; oba trzeba zmieniać razem, bo ocena liczy skatera tam, gdzie widać go na filmie.
+- `ostrosc()` w `filmowanie.js` – w trakcie ujęcia gra liczy obraz tylko tak dokładnie, żeby w wizjerze było ok. 800 linii, bo taśma ma i tak 576. Po ujęciu wraca pełna rozdzielczość (`ostrosc()` w `main.js`).
 - `nagranie.js` – obraz z taśmy i dźwięk miasta do `MediaRecorder`. `src/ui/film.js` – wizjer i kino. `kamera-model.js` – kamera stojąca obok deski Radka.
 
 Po każdej zmianie trasy, oceny albo celowania: `npm run test:film` (z `-- -v` wyniki każdego przejazdu). Test jeździ prawdziwą fizyką i sprawdza, że skater nie spada, kamerzysta nie wpada na przeszkody i że bierny, przeciętny i dobry gracz dostają wyraźnie różne oceny.
@@ -159,6 +164,7 @@ Sterowanie na padzie: lewa gałka skręca i zmienia tempo (puszczona trzyma temp
 
 - **Kadrowanie**: Composer z Unity Cinemachine (martwa strefa w środku, miękka przy brzegu) działa tylko w Unity, więc jest z niego sam pomysł, a kod własny. `camera-controls` (MIT) steruje kamerą, ale nie ocenia kadru.
 - **Nagrywanie**: `canvas-record` (MIT) i `mp4-muxer` (MIT) kodują film przez WebCodecs. Niepotrzebne, bo `MediaRecorder` w przeglądarce sam zapisuje film z dźwiękiem, a w Safari od razu w MP4.
+- **Muzyka**: Tone.js (MIT) ma sekwencer i syntezatory, ale do dwóch krótkich pętli wystarcza kilkadziesiąt linii Web Audio bez nowej biblioteki. Nagrań piosenek nie dodajemy.
 
 ## 6. Statysta (misja poboczna)
 
