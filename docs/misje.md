@@ -245,3 +245,19 @@ Po przegranej można od razu wziąć rewanż, a z każdą porażką Oliwier jest
 Pliki w `src/misje/wyscig/`: `jazda.js` (fizyka i progi `J`), `rywal.js` (Oliwier, `R`), `trasa.js`, `zdarzenia.js`, `slupki.js`, `miejsce.js` (bez three.js), `wyscig.js` (przebieg), `widok.js`, `jezdziec.js`, `sprzet.js`, `pozy.js`, `faza.js`, `dzwiek.js`, `kwestie.js` (teksty). Wskaźniki: `src/ui/misja-wyscig.js`. Trasę liczy `node scripts/wyscig-trasa.mjs` z punktów w `punkty.js`. Test `npm run test:wyscig` jedzie całą trasę botami: dobrym, przeciętnym i nieuważnym.
 
 Gotowe rozwiązania: silniki pojazdów (Rapier, cannon-es, Bullet) wymagałyby drugiej kopii miasta dla zderzeń, a otwarte wyścigi w three.js mają auta na płaskim torze, więc jazda jest własna i liczy zderzenia z `CollisionWorld`. Model hulajnogi, fryzura „na brokuła” i upadek pochodzą z tego, co już było w grze, a pomysł na obraz w fazie (klatka gry przerobiona w osobnym WebGL) z misji „Nagraj mi to”.
+
+## 10. Człowiek-Ściana (misja poboczna)
+
+Hotel „Mariola” (Centrum LIM), złota godzina. Start: `?misja=mariola` albo znak zapytania przed hotelem. BTN, parodia znanego wspinacza miejskiego, chce wejść po ścianie, a Oskar ma mu pomóc. Od pierwowzoru wzięte są tylko strój, sylwetka i fryzura, bez twarzy i bez nazwiska. Sposób wejścia jest umowny.
+
+1. **Winda.** Recepcja (rozmowa decyduje, ile jest czasu), potem szafa sterownicza: obracane kostki przewodów mają doprowadzić prąd do trzech gniazd i ominąć alarm (`winda.js`).
+2. **Zenon.** Oskar zagaduje ochroniarza dobrze dobranym tematem, a przytrzymany przycisk każe BTN-owi biec do następnego filara. Zasłuchany Zenon rzadziej się ogląda (`ochrona.js`, progi `U`).
+3. **Ściana przez lornetkę.** Gracz prowadzi jedną kończynę na raz (`wspinaczka.js`, progi `W`): gałka ją przesuwa, A chwyta, gra podpowiada następną, a LB, RB, LT i RT wybierają inną. Ciało samo szuka pozycji. Ciężar na nogach oszczędza ręce, zmęczenie widać po drżeniu i oddechu, a przytrzymane Y daje odpocząć. Gzymsy zapisują postęp i po odpadnięciu wraca się na ostatni. Uwagi Oskara („tam ślisko”) wynikają ze stanu ściany.
+4. **W hotelu.** Dwunaste piętro: po wskazówkach BTN-a znaleźć właściwe drzwi i nie wpaść na obchód (`pietro.js`). Radiowęzeł: komunikatami rozsyłać trójkę goniących po piętrach (`gonitwa.js`, `G`).
+5. **Ucieczka** wózkiem z pralni: skręt, balans wózka i pogoń za plecami (`wozek.js`, `V`). Finał w tłumie przed hotelem.
+
+Części wpływają na siebie: podejrzliwa recepcja skraca czas przy szafie i utrudnia Zenona, winda zepsuta bez alarmu dłużej trzyma policję w radiowęźle, pomoc podana BTN-owi w oknie działa w kolejnej części, a polubiony Zenon wolniej goni w ucieczce i może stanąć po stronie Oskara w finale. Etap jest zapisywany, więc po wyjściu wraca się do ostatniej części. Nagroda: pieniądze zależne od pięciu wyników i karta „Człowiek-Ściana” (zostaje na stole, co rundę zyskuje 2 siły).
+
+Pliki w `src/misje/mariola/`: zasady bez three.js wymienione wyżej oraz `sciana.js` (spis chwytów), `miejsce.js`; przebieg `mariola.js` i `wspinanie.js`; rysunek `scianka.js`, `hotel.js`, `sprzet.js`, `oslony.js`, `swiatla.js`; pozy `pozy.js`; teksty `kwestie.js`. Wskaźniki: `src/ui/misja-mariola.js`. Test `npm run test:mariola` gra zasady botami.
+
+Gotowe rozwiązania: na GitHubie nie ma otwartej gry ani biblioteki do wspinania kończyna po kończynie, którą dałoby się wziąć (szukane: climbing game, limbs, holds, three.js). Ręce i nogi układa kinematyka odwrotna z `src/people/rig.js`, która już była w grze.
