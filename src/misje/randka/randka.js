@@ -4,28 +4,30 @@ import * as THREE from 'three';
 import { B, nameOf } from '../../player/gamepad.js';
 import { portfel } from '../../gracz/portfel.js';
 import { kontakty } from '../../gracz/kontakty.js';
+import { wiadomosci } from '../../gracz/wiadomosci.js';
 import { gracz } from '../../people/miasto.js';
 import { STALI } from '../../people/obsada.js';
 import { EkranRandki } from '../../ui/misja-randka.js';
 import { compile } from '../../world/shaders.js';
 import { Scena, clamp, czasKwestii } from '../scena.js';
-import { ONA, OSKAR, POZEGNANIE, WEJSCIE, WYCHODZI, kat, startRandki, zeBaked } from './miejsce.js';
+import { ONA, OSKAR, POZEGNANIE, WEJSCIE, WYCHODZI, kat, zeBaked } from './miejsce.js';
 import { Aktor, Stol } from './aktorzy.js';
 import { KONIEC, KWESTIE, ODCHODZI, WEJDZ, WYBOR, pije } from './rezyseria.js';
 import { K, LUDZIE, N, kwestia, nowyStan, widac, wygrana, zagraj } from './zasady.js';
 import * as Z from './pozy.js';
 
-const { hypot, exp, max, min, atan2, PI } = Math, WCZYTAJ = 60, WIDAC = 90, SMS_OD = 95, ODPISZ = 18, BANER = 14, SAMO = 2.5, /* m: skąd widać SMS-a i skąd da się odpisać; s: ile SMS wisi z daleka i po ilu sekundach rozmowa zaczyna się sama */ SCHOWA = [1.7, 3.2]; // s: ile czasu na „schowaj ten telefon”, żeby zdążyć od razu albo prawie
+const { hypot, exp, max, min, atan2, PI } = Math, WCZYTAJ = 60, WIDAC = 90, ODPISZ = 18, SMS_PO = 40, SAMO = 2, /* m: stąd da się odpisać klawiszem E; s: po ilu sekundach gry wpada SMS, a po ilu, gdy gra zaczyna się z linku */ DESKA = [5.2, 1.6], ID = 'gracjan', SCHOWA = [1.7, 3.2]; // s: ile czasu na „schowaj ten telefon”, żeby zdążyć od razu albo prawie
 const RAD = 180 / PI, ILE = Object.keys(K).length, SCHOWAJ = 'Stary, schowaj ten telefon';
 
+const sms = (l) => l.filter((x) => x[0] !== '*').map((x) => [x[0] === 'S' ? 'ja' : 'on', x.slice(2)]); // kwestie z drzewka jako dymki
 export class Randka extends Scena {
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'randka2', LUDZIE, { stan: 'nowa', konce: [] }); if (odNowa) { this.zapisz({ stan: 'nowa' }); this.samo = SAMO; } this.er = new EkranRandki(this.ekran); this.root = new THREE.Group(); this.root.name = 'randka'; this.root.visible = false; g.scene.add(this.root); this.timery = []; this.gdzie = zeBaked(...WEJSCIE); this.znak();
+    super(g, 'randka2', LUDZIE, { stan: 'nowa', konce: [] }); this.zaIle = SMS_PO; if (odNowa) { this.zapisz({ stan: 'nowa', sms: null }); this.samo = true; this.zaIle = SAMO; } this.er = new EkranRandki(this.ekran); this.root = new THREE.Group(); this.root.name = 'randka'; this.root.visible = false; g.scene.add(this.root); this.timery = []; this.gdzie = zeBaked(...WEJSCIE); this.znak();
   }
   get zaliczona() { return this.zapis.stan === 'zrobione'; }
   // Znak zapytania na minimapie, dopóki misja czeka.
   znak() { const m = this.g.minimap(), on = !this.scena && !this.zaliczona; if (!m || this.znakOn === on) return; this.znakOn = on; m.znaki = m.znaki.filter((q) => q.id !== 'randka'); if (on) m.znaki.push({ id: 'randka', x: this.gdzie[0], z: this.gdzie[1], typ: '?' }); }
-  menu() { const n = this.zapis.konce.length; return { label: 'Misja: randka w ciemno', sub: n ? `Odkryte zakończenia: ${n} z ${ILE}. Wybierz, żeby zagrać jeszcze raz.` : 'Gracjan (27) ma randkę z Łucją (26) w śniadaniowni „Baked” na Żurawiej i nic nie ogarnia.', value: { nowa: 'nowa', znowu: 'można powtórzyć', zrobione: 'zaliczona' }[this.zapis.stan], act: () => { const g = this.g; g.skate.menu.close(); if (this.scena) return; this.znowu = true; if (g.skate.active) g.toggleBoard(); g.goTo(...startRandki()); this.samo = SAMO; } }; }
+  menu() { const n = this.zapis.konce.length; return { label: 'Misja: randka w ciemno', sub: n ? `Odkryte zakończenia: ${n} z ${ILE}. Wybierz, żeby zagrać jeszcze raz.` : 'Gracjan (27) ma randkę z Łucją (26) w śniadaniowni „Baked” na Żurawiej i nic nie ogarnia.', value: { nowa: 'nowa', znowu: 'można powtórzyć', zrobione: 'zaliczona' }[this.zapis.stan], act: () => { const g = this.g; g.skate.menu.close(); if (this.scena) return; const T = g.controls.telefon; if (this.zapis.stan !== 'nowa' || !T) return void this.start(); this.samo = true; this.zaIle = 0; if (this.zapis.sms || this.rozmawia) T.rozmowa(ID); } }; }
 
   // ---------- poza sceną ----------
   wczytaj() {
@@ -34,21 +36,27 @@ export class Randka extends Scena {
       const s = []; this.root.traverse((o) => { if (o.isMesh) s.push(o); }); await compile(g.renderer, s, g.camera, g.scene, g.target()); this.gotowa = true;
     })().catch((e) => { console.warn('Randka:', e.message); this.blad = e.message; this.proby = (this.proby ?? 0) + 1; if (this.proby < 4) setTimeout(() => { this.praca = null; }, 3000 * this.proby); }));
   }
-  krok(dt, me, deska = false) {
-    this.znak(); this.podpowiedz = null; const d = hypot(me.x - this.gdzie[0], me.z - this.gdzie[1]); if (d < WCZYTAJ) this.wczytaj(); if (this.root.visible) { this.root.visible = false; }
-    const g = this.g, wolno = !g.mover.flying && !g.controls.telefon?.mapa?.on && Math.abs(me.y) < 0.6 && (!this.zaliczona || this.znowu), sms = wolno && d < SMS_OD && this.zapis.stan === 'nowa' && !this.bylo, blisko = wolno && d < (sms || this.znowu ? ODPISZ : 5), jedzie = deska && me.v >= 1.5;
-    if (sms && !this.napisal) { this.napisal = true; this.wisi = BANER; this.stuk(1250, 0.12, 0.3, 8); } if (this.wisi > 0) this.wisi -= dt;
-    if (blisko && !jedzie) this.podpowiedz = { co: 'odpisz', kto: 'Gracjan' };
-    // SMS wisi u góry: z daleka mówi, dokąd iść, a przy ogródku zostaje razem z przyciskiem, dopóki gracz nie odpisze albo nie odejdzie.
-    const guzik = g.skate.input.device === 'pad' ? nameOf(g.controls.pad.kind, B.B) : 'E'; this.er.baner(sms && (blisko || this.wisi > 0) ? { tekst: N.sms.l.filter((x) => x[0] === 'G').slice(0, 2).map((x) => x.slice(2)).join(' '), guzik: blisko && !jedzie ? guzik : '', co: jedzie && blisko ? `Zatrzymaj się i naciśnij ${guzik}` : blisko ? 'Odpisz' : `Podejdź do śniadaniowni „Baked”, ${Math.round(d / 5) * 5} m. Na minimapie to znak zapytania na Żurawiej.` } : null);
-    if (this.samo > 0 && blisko && !deska && (this.samo -= dt) <= 0) this.zagadaj();
+  krok(dt, me) {
+    this.znak(); this.podpowiedz = null; const d = hypot(me.x - this.gdzie[0], me.z - this.gdzie[1]), g = this.g, stan = this.zapis.stan; if (d < WCZYTAJ) this.wczytaj(); if (this.root.visible) this.root.visible = false;
+    if (g.controls.telefon) this.pisz(dt, d); if (!g.mover.flying && !g.controls.telefon?.mapa?.on && !g.controls.telefon?.otwarty && Math.abs(me.y) < 0.6 && !this.zaliczona && d < ODPISZ) this.podpowiedz = { co: stan === 'nowa' ? 'odpisz' : 'spróbuj jeszcze raz', kto: 'Gracjan' };
   }
-  zagadaj() {
-    if (!this.podpowiedz || this.scena) return false; this.samo = 0; this.er.baner(null); const m = this.g.mover, [bx, bz] = zeBaked(1, 0), a = atan2(bz - m.z, bx - m.x); this.podpowiedz = null; this.punktZ = { x: bx, z: bz, y: 0, ang: 0, mowi: 0, wzrok: null, oczy: () => [m.x + Math.cos(a) * 3, 1.5, m.z + Math.sin(a) * 3] };
-    const ok = this.zacznij(this.scenariusz(), { z: this.punktZ, stoi: [m.x, m.z], deska: { x: m.x - Math.sin(a) * 0.7, z: m.z + Math.cos(a) * 0.7, dir: a } }); this.znak(); return ok;
+  // Rozmowa w aplikacji „Wiadomości” (src/gracz/wiadomosci.js): SMS wpada sam, z dowolnego miejsca w mieście, a ostatnia odpowiedź zaczyna randkę. `sms` w zapisie: brak, 'odp' (czeka na odpowiedź), 'start' (umówieni).
+  pisz(dt, d) {
+    const W = wiadomosci, Q = this.zapis, stan = Q.stan; if (this.rozmawia || W.pyta[ID] || stan === 'zrobione') return; if (stan === 'znowu') return W.zapytaj(ID, { o: ['Spróbuj jeszcze raz'], zrob: () => this.start() });
+    if (Q.sms === 'start') { W.zapytaj(ID, { o: [N.sms2.o[0].t], zrob: () => this.start() }); return; } this.zaIle -= dt; if (this.zaIle > 0 && d > ODPISZ) return;
+    if (Q.sms === 'odp') { W.ustaw(ID, sms(N.sms.l)); this.pytaj(); W.przypomnij(ID); return; } this.rozmawia = true; W.ustaw(ID, []); if (this.samo) { this.samo = false; this.g.controls.telefon.rozmowa(ID); }
+    W.pisz(ID, sms(N.sms.l)).then((ok) => { this.rozmawia = false; if (!ok) return; this.zapisz({ sms: 'odp' }); this.pytaj(); });
+  }
+  pytaj() { wiadomosci.zapytaj(ID, { o: N.sms.o.map((o) => o.t), zrob: (i) => { const o = N.sms.o[i]; this.rozmawia = true; wiadomosci.pisz(ID, [['ja', o.t], ...sms(o.l), ...sms(N[o.n].l)]).then((ok) => { this.rozmawia = false; if (ok) this.zapisz({ sms: 'start' }); }); } }); }
+  zagadaj() { if (!this.podpowiedz || this.scena) return false; const T = this.g.controls.telefon; if (this.zapis.stan !== 'nowa' || !T) return this.start(); T.rozmowa(ID); return true; }
+  // Randka zaczyna się tam, gdzie gracz akurat jest: ekran ciemnieje i Oskar siedzi już w ogródku. Deska czeka przed Baked.
+  start() {
+    const g = this.g, C = g.controls, m = g.mover; if (this.scena) return false; if (C.scena || C.film || C.partia?.on) { g.skate.ui.toast('Najpierw skończ to, co robisz.'); return false; } C.telefon?.schowaj(); if (m.flying) m.flying = false; if (g.skate.active) g.toggleBoard();
+    const [bx, bz] = zeBaked(1, 0), [dx, dz] = zeBaked(...DESKA), a = -(C.yaw ?? 0) - PI / 2; this.podpowiedz = null; this.poziom = m.y; this.punktZ = { x: m.x + Math.cos(a) * 3, z: m.z + Math.sin(a) * 3, y: m.y, ang: 0, mowi: 0, wzrok: null, oczy: () => [m.x + Math.cos(a) * 3, this.poziom + 1.5, m.z + Math.sin(a) * 3] }; this.drzwi = { x: bx, z: bz };
+    const ok = this.zacznij(this.scenariusz(), { z: this.punktZ, stoi: [m.x, m.z], deska: { x: dx, z: dz, dir: 0 } }); if (!ok) g.skate.ui.toast('Stań na chwilę i spróbuj jeszcze raz.'); this.znak(); return ok;
   }
   poRozmowie() { return zeBaked(1, 0); }
-  poScenie() { this.g.pora?.(null); this.er.zamknij(); this.ekran.el.classList.remove('randka'); this.root.visible = false; this.naRandce = false; this.timery.length = 0; this.muzyka = this.dzwonek = 0; this.znowu = false; this.znak(); }
+  poScenie() { this.g.pora?.(null); this.er.zamknij(); this.ekran.el.classList.remove('randka'); this.root.visible = false; this.naRandce = false; this.timery.length = 0; this.muzyka = this.dzwonek = 0; this.poziom = 0; this.znak(); }
 
   // ---------- klatka ----------
   zaraz(s, f) { this.timery.push({ t: s, f }); }
@@ -103,7 +111,7 @@ export class Randka extends Scena {
   }
   *kwestie(l) { for (const x of widac(l, this.s.f)) yield* this.mow(x); }
   wskazniki() { const w = this.P.grupa.visible && this.P.siedzi && this.teraz !== 'os'; this.ekran.klawisze([...(w ? [[this.przycisk(B.Y, 'C'), this.lupa ? 'patrz na oboje' : 'przyjrzyj się Łucji']] : []), [this.przycisk(B.B, 'Esc'), 'przerwij']]); }
-  opisy(l) { const n = this.urzadzenie === 'pad' ? [B.LB, B.RB, B.RT].map((i) => nameOf(this.g.controls.pad.kind, i)) : ['1', '2', '3']; return l.map((o, i) => { const q = (o.l ?? []).map(kwestia).find((x) => x.tekst && (x.kto === 'G' || x.kto === 'S')); return { klawisz: n[i], tytul: o.t, cytat: this.teraz === 'os' || this.teraz === 'migi' ? '' : q ? `„${q.tekst}”` : '', ile: o.ryz ?? 0, dosc: this.s.r >= o.ryz && this.s.p <= 50 }; }); }
+  opisy(l) { const n = this.urzadzenie === 'pad' ? [B.LB, B.RB, B.RT].map((i) => nameOf(this.g.controls.pad.kind, i)) : ['1', '2', '3']; return l.map((o, i) => { const q = (o.l ?? []).map(kwestia).find((x) => x.tekst && (x.kto === 'G' || x.kto === 'S')); return { klawisz: n[i], tytul: o.t, cytat: this.teraz === 'os' || this.teraz === 'migi' ? '' : q ? `„${q.tekst}”` : '', mocny: !!o.ryz }; }); }
   // Czeka na podpowiedź. Zwraca numer, −1 (czas minął) albo null (przerwij).
   *podpowiedzi(l, czas) {
     const E = this.ekran, daj = (t) => this.er.podpowiedzi(this.opisy(l), t); let zostalo = czas, u = this.urzadzenie; daj(czas); this.wskazniki();
@@ -118,34 +126,30 @@ export class Randka extends Scena {
   }
 
   // ---------- SMS-y ----------
-  // Rozmowa w telefonie. l: kwestie, o: odpowiedzi; zwraca numer wybranej.
-  *smsuj(l, o = null) {
+  // Rozmowa w telefonie. l: kwestie. Rozmowa przed randką toczy się w telefonie gracza (start()).
+  *smsuj(l) {
     const R = this.er; for (const x of l) { if (x[0] === '*') { yield* this.czekaj(0.5); R.dymek('*', x.slice(1)); yield* this.czekaj(czasKwestii(x) * 0.8); continue; } const kto = x[0], t = x.slice(2); if (kto === 'G') { R.pisze(true); for (let k = 0.5 + t.length / 38; k > 0; k -= yield) if (this.we.a || this.mysz.klik) k = 0; } else yield* this.czekaj(0.7); R.dymek(kto, t); this.stuk(kto === 'G' ? 1250 : 900, 0.08, 0.22, 8); yield* this.czekaj(0.45); }
-    if (!o) return 0; R.odpowiedzSms(o.map((q) => q.t)); for (;;) { yield; const w = this.we, d = w.dx || -w.dy; if (d) R.wskaz(R.nr + d); const k = R.klik >= 0 ? R.klik : (w.nr || w.odp) && (w.nr || w.odp) <= o.length ? (w.nr || w.odp) - 1 : w.a ? R.nr : w.b ? -1 : null; if (k === null) continue; R.odpowiedzSms(null); return k; }
-  }
-  *poczatek() {
-    this.ja.robi('phone', 0.4); this.er.smsy('Gracjan'); yield* this.czekaj(0.4); let id = 'sms'; for (;;) { const m = N[id], opis = m.l.filter((x) => x[0] === '*'), k = yield* this.smsuj(m.l.filter((x) => x[0] !== '*'), id === 'sms2' ? null : m.o); if (k < 0) return false; if (id === 'sms2') { yield* this.czekaj(1.1); this.opisStartu = opis; return true; } const o = m.o[k]; this.er.dymek('S', o.t); yield* this.smsuj(o.l ?? []); id = o.n; }
   }
 
   // ---------- scenariusz ----------
   // SMS-y nie czekają na postacie z bliska: te doczytują się w trakcie, a kto był szybszy, widzi ciemny ekran z napisem. Gdy się nie uda, ekran mówi dlaczego.
   *doczekaj() { for (let t = 0; !this.gotowa; t += yield) { this.wczytaj(); if (this.proby >= 4 || t > 90) { this.ekran.mowa('opis', '', `Nie udało się wczytać randki (${this.blad ?? 'za długo'}). Odśwież stronę i spróbuj jeszcze raz.`); yield* this.czekaj(8); this.ekran.mowa(null); return false; } if (t > 0.6) this.ekran.stan('Wczytuję ogródek Baked…', ''); } this.ekran.stan(null); return true; }
   *scenariusz() {
-    this.wczytaj(); if (!(yield* this.poczatek())) return; for (;;) {
+    this.wczytaj(); this.opisStartu = N.sms2.l.filter((x) => x[0] === '*'); for (;;) {
       yield* this.mrok(1, 0.5); this.er.smsy(null); if (!(yield* this.doczekaj())) { yield* this.mrok(0, 0.4); return; } for (const x of this.opisStartu) { this.ekran.mowa('opis', '', x.slice(1)); yield* this.czekaj(czasKwestii(x) * 0.75); this.ekran.mowa(null); } const e = yield* this.randka(); this.sprzataj(); if (!e) { yield* this.mrok(1, 0.4); this.wyjdz(); yield; yield* this.mrok(0, 0.4); return; } if (!(yield* this.wynik(e))) { yield* this.mrok(1, 0.4); this.wyjdz(); yield; yield* this.mrok(0, 0.4); return; }
     }
   }
   sprzataj() { const E = this.ekran; this.er.podpowiedzi(null); E.klawisze(null); E.stan(null); E.mowa(null); this.lupa = false; this.naCo2 = null; }
   // Umówili się na dziesiątą rano, więc na czas randki jest dzień; po niej wraca pora, którą miał gracz.
   siadaj() {
-    this.g.pora?.(0); this.bylo = true;
+    this.g.pora?.(0); this.poziom = 0; Object.assign(this.punktZ, this.drzwi, { y: 0 }); if (this.g.skate.parked) this.g.skate.parked.y = 0;
     const { G, P, K: Ke, B: Be, ja } = this, m = this.g.mover, [x, z] = zeBaked(OSKAR.u, OSKAR.v); this.s = nowyStan(); this.timery.length = 0; this.poKelnerze = null; this.gluchy = false; this.jedza = this.stoja = this.gadanina = this.kingaKoniec = this.lupa = false; this.zamowil = null; this.muzyka = this.dzwonek = 0; this.kadrH = null; this.gestDo = 0; this.root.visible = true;
     for (const A of [G, P, Ke, Be]) { A.grupa.visible = false; A.mowi = 0; A.patrzyNa = A.wzrok = null; A.nuda = 4 + Math.random() * 3; A.stan(-9, 4, 0); } this.stol.czysto(); this.stol.daj('sluchawka', 'ucho'); P.grupa.visible = true; this.mina = 'czeka'; P.usiadz(ONA, Z.NASTROJ.czeka.cialo, 0); Object.assign(m, { x, y: 0, z, vx: 0, vz: 0, vy: 0 }); ja.staw(x, 0, z, kat(OSKAR.a)); ja.gestO = null; ja.robi(Z.OSKAR, 0); ja.spokojneRece = true;
     this.naRandce = true; this.widokR = null; this.obrot = [0, 0]; this.ekran.tryb('gra'); this.ekran.el.classList.add('randka'); ja.krok(0.05); P.krok(0.05); this.stol.klatka(0.05, ja);
   }
   // Prowadzi po drzewku od wejścia Gracjana. Zwraca klucz zakończenia albo null, gdy gracz przerwał.
   *randka() {
-    this.siadaj(); yield; yield* this.mrok(0, 0.7); this.er.stan(this.s); if (!this.zapis.konce.length) this.g.skate.ui.toast('Dobra randka to Rizz od 80 i Przypał do 50. Na każdą podpowiedź masz mało czasu.'); let id = 'r1';
+    this.siadaj(); yield; yield* this.mrok(0, 0.7); this.er.stan(this.s); if (!this.zapis.konce.length) this.g.skate.ui.toast('Pilnuj Rizzu i uważaj na Przypał. Na każdą podpowiedź masz mało czasu.'); let id = 'r1';
     for (;;) {
       const m = N[id], bez = this.teraz === 'gada' && id === 'gada'; this.teraz = id; if (!bez) yield* this.graj(WEJDZ[id]); yield* this.kwestie((m.l ?? []).filter((x) => !/^\*(Co Gracjan ma|Oskar może krzyknąć)/.test(x))); let k, o;
       if (m.los) { k = Math.floor(Math.random() * m.o.length); o = m.o[k]; } else { k = id === 'r3szpt' ? yield* this.krzyknij() : yield* this.podpowiedzi(m.o, m.czas ?? 10); if (k === null) return null; o = k < 0 ? m.auto ?? m.o[0] : m.o[k]; } this.lupa = false;
@@ -164,7 +168,7 @@ export class Randka extends Scena {
   // Oskar na chodniku, gdy już wyszedł z ogródka.
   *naUlice() { yield* this.mrok(1, 0.5); const [x, z] = zeBaked(...WYCHODZI), m = this.g.mover; Object.assign(m, { x, y: 0, z, vx: 0, vz: 0 }); this.ja.staw(x, 0, z, kat(PI + 0.36)); this.ja.robi('idle', 0); this.kadrH = 1.25; this.widokR = null; yield; yield* this.mrok(0, 0.6); }
   *koncz(e) {
-    this.nr = e; yield* this.graj(KONIEC[e]); if (e === 'druga') { this.gadanina = true; yield* this.naUlice(); this.P.mowi = 1; this.P.graj('smiech'); yield* this.czekaj(2.6); this.P.mowi = 0; this.er.stan(null); this.er.smsy('Gracjan'); yield* this.smsuj(widac(K.druga.l, this.s.f).filter((x) => !/^\*Dostajesz/.test(x))); yield* this.czekaj(1.6); this.er.smsy(null); return e; }
+    this.nr = e; yield* this.graj(KONIEC[e]); if (e === 'druga') { this.gadanina = true; yield* this.naUlice(); this.P.mowi = 1; this.P.graj('smiech'); yield* this.czekaj(2.6); this.P.mowi = 0; this.er.stan(null); this.er.smsy('Gracjan'); const l = widac(K.druga.l, this.s.f).filter((x) => !/^\*Dostajesz/.test(x)); yield* this.smsuj(l); wiadomosci.dopisz(ID, sms(l)); yield* this.czekaj(1.6); this.er.smsy(null); return e; }
     const l = widac(K[e].l, this.s.f), ost = l.findLastIndex((x) => x.startsWith('P:')); for (const [i, x] of l.entries()) { yield* this.mow(x); if (i === ost && ['wychodzi', 'kinga', 'napisz', 'nie'].includes(e)) { ODCHODZI(this); if (this.stoja) this.G.robi(e === 'napisz' ? 'idle' : 'shrug', 0.5); else this.zaraz(1.6, () => this.G.siedzi && this.G.poza(Z.GRACJAN.zalamany, 0.9)); yield* this.czekaj(1.4); if (!this.stoja) this.G.patrzyNa = e === 'wychodzi' || e === 'kinga' ? this.ja.oczy() : null; } } yield* this.czekaj(1.6); return e;
   }
   // Karta z wynikiem i nagrodą. true: gramy jeszcze raz.
