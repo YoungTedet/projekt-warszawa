@@ -69,7 +69,7 @@ export class Birds {
           if (b.t > 0 && b.t > (b.next ?? 0)) { b.t = 0; b.next = 0.8 + rnd() * 2.6; b.walk = rnd() < 0.55 ? 1 : 0; b.aim = Math.hypot(b.x - f.x, b.z - f.z) > 1.7 ? Math.atan2(f.z - b.z, f.x - b.x) + (rnd() - 0.5) : b.ang + (rnd() - 0.5) * 2.4; b.ph = rnd() * 9; }
           if (b.walk) { b.ang += Math.atan2(Math.sin(b.aim - b.ang), Math.cos(b.aim - b.ang)) * Math.min(1, dt * 5); b.x += Math.cos(b.ang) * 0.3 * dt; b.z += Math.sin(b.ang) * 0.3 * dt; head = 0.5 + 0.5 * Math.sin(b.t * 17); } else head = clamp(Math.sin(b.t * 6 + (b.ph ?? 0)) * 1.8 - 0.3, 0, 1) * 1.05 + (Math.sin(b.t * 6 + (b.ph ?? 0)) > 0.6 ? 0.9 : 0);
         }
-        o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.ang, pitch, 'YXZ'); o.scale.setScalar(b.crow ? WRONA_SKALA : 1.12); o.updateMatrix(); const z = b.crow ? 2 : Math.hypot(b.x - C.x, b.y - C.y, b.z - C.z) < BLISKO ? 0 : 1, m = this.pigeons[z], i = ile[z]++; m.setMatrixAt(i, o.matrix); m.setColorAt(i, this.col.setScalar(b.tone)); m.geometry.f.setXYZ(i, flap, open, head);
+        o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.ang, pitch, 'YXZ'); o.scale.setScalar((b.crow ? WRONA_SKALA : 1.12) * (this.rosnie ?? 1)); o.updateMatrix(); const z = b.crow ? 2 : Math.hypot(b.x - C.x, b.y - C.y, b.z - C.z) < BLISKO ? 0 : 1, m = this.pigeons[z], i = ile[z]++; m.setMatrixAt(i, o.matrix); m.setColorAt(i, this.col.setScalar(b.tone)); m.geometry.f.setXYZ(i, flap, open, head);
       }
     }
     this.pigeons.forEach((m, k) => { m.count = ile[k]; m.visible = ile[k] > 0 && !this.night; m.instanceMatrix.needsUpdate = m.geometry.f.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
