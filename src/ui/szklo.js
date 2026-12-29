@@ -2,7 +2,7 @@ import { ILE } from '../szklo-glsl.js';
 import './szklo.css';
 // Które panele interfejsu są ze szkła. Co klatkę odczytuje ich położenie z HTML-a (także w środku przejścia) i oddaje grupy dla post.js; samo szkło rysuje karta.
 // Nowy szklany panel = selektor tutaj i na liście w szklo.css. Gdy szkła nie ma (obraz bez etapu końcowego, nagrywanie), klasa `szklane` znika i wraca zwykłe ciemne tło.
-export const PANELE = ['.skate .wyspa', '.skate .kropla', '.skate .card', '.chwyt', '.footboard', '.misja .mowa', '.misja .wybor', '.misja .dalej', '.misja .stan', '.misja .czat', '.misja .klawisze', '.misja .zbite div', '.misja .odp button'];
+export const PANELE = ['.skate .wyspa', '.skate .kropla', '.skate .card', '.chwyt', '.footboard', '.misja .mowa', '.misja .wybor', '.misja .dalej', '.misja .stan', '.misja .czat', '.misja .klawisze', '.misja .zbite div', '.misja .odp button', '.mariola .zegar:not(.zle)', '.mariola .oko:not(.zle, .uwaga)', '.mariola .zenon:not(.zle, .uwaga)', '.mariola .tu-co'];
 const CIEN = 34, BLISKO = 24; // ile pikseli CSS poza panel sięga cień i od jakiej odległości panele rysują się razem, żeby mogły się stopić
 export class Szklo {
   constructor(root) { this.root = root; this.grupy = []; this.t = 0; }

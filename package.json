@@ -77,7 +77,7 @@
     "test:auto": "node scripts/misja-auto-test.mjs",
     "test:film": "node scripts/misja-film-test.mjs",
     "test:randka": "node scripts/randka-test.mjs",
-    "test:mariola": "node scripts/misja-mariola-test.mjs",
+    "test:mariola": "node scripts/misja-mariola-test.mjs && node scripts/skradanie-test.mjs",
     "test:kebab": "node scripts/misja-kebab-test.mjs",
     "test:statysta": "node scripts/misja-statysta-test.mjs",
     "test:krawedzie": "node scripts/krawedzie-test.mjs",
