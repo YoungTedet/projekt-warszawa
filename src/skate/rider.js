@@ -12,6 +12,7 @@ import { airArms, cruise as rampPose, grindPose, manualPose, noise, GRAB } from 
 import { cruise, Push, STYLES, styled } from './ruch.js';
 import { limitTorso, freeArm } from './joints.js';
 import { TUNE } from './skater.js';
+import { Wskok } from './wskok.js';
 import { CHWYT_TEL } from '../player/telefon-reka.js';
 
 const DECK = 0.115, V = (x, y, z) => new THREE.Vector3(x, y, z), ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -94,7 +95,7 @@ export class Rider {
   // Postać z miasto.js (`gracz`): fig = { mesh, data, pose(), touchPoints, update?(dt) } na tym samym szkielecie. Skrajne punkty siatki mówią, co przy glebie dotyka ziemi.
   // `bez` = ta sama siatka bez głowy, do widoku z oczu; cała postać rzuca wtedy tylko cień (warstwa 1).
   wear(fig, bez = null) { if (bez) { bez.mesh.castShadow = false; bez.mesh.visible = false; this.turn.add(bez.mesh); this.bez = bez; } const old = this.fig.mesh; fig.data.set(this.fig.data); fig.mesh.visible = old.visible; fig.mesh.layers.mask = old.layers.mask; this.turn.remove(old); this.turn.add(fig.mesh); this.fig = fig; this.pts = fig.touchPoints; }
-  update(s, dt) { this.hold = null; { const nie = s.grabbing || this.show || s.state === 'bail'; this.wolna = clamp((this.wolna ?? 1) + (nie ? -dt / 0.12 : dt / 0.3)); } /* na chwyt deski i przy glebie ręka puszcza telefon */ this.move(s, dt); const h = (s.grabbing && s.state === 'air') || this.show?.reach > 0.95 ? this.hold : null, g = (this.fig.grip ??= [0, 0]); g[0] = h?.L ? 1 : 0; g[1] = h?.R ? 1 : 0; /* palce zaciskają się na desce, a luźniej na telefonie */ if (this.telefon) { const k = s.state === 'bail' || s.state === 'off' ? 0 : this.wolna; this.telefon.przypnij(this.bez?.mesh.visible ? this.bez : this.fig, k); if (this.telefon.widac && k > 0.5) g[1] = CHWYT_TEL; } if (s.state !== 'off') this.fig.update?.(dt); }
+  update(s, dt) { this.hold = null; { const nie = s.grabbing || this.show || s.state === 'bail'; this.wolna = clamp((this.wolna ?? 1) + (nie ? -dt / 0.12 : dt / 0.3)); } /* na chwyt deski i przy glebie ręka puszcza telefon */ this.move(s, dt); const h = (s.grabbing && s.state === 'air') || this.show?.reach > 0.95 ? this.hold : null, g = (this.fig.grip ??= [0, 0]); g[0] = h?.L ? 1 : 0; g[1] = h?.R || this.wskok?.grip ? 1 : 0; /* palce zaciskają się na desce, a luźniej na telefonie */ if (this.telefon) { const k = s.state === 'bail' || s.state === 'off' ? 0 : this.wolna; this.telefon.przypnij(this.bez?.mesh.visible ? this.bez : this.fig, k); if (this.telefon.widac && k > 0.5) g[1] = CHWYT_TEL; } if (s.state !== 'off') this.fig.update?.(dt); }
   // Oczy postaci w świecie i kierunek klatki piersiowej w poziomie: [x, y, z, kx, kz].
   oczy(out = []) { this.root.updateMatrixWorld(true); const d = this.fig.data, k = BONE.head * 12, t = this.fig.a?.tall ?? 1, v = HEAD.set(...[0, 4, 8].map((r) => (d[k + r] * 0.09 + d[k + r + 1] * 1.64 + d[k + r + 3]) * t)).applyMatrix4(this.fig.mesh.matrixWorld); out[0] = v.x; out[1] = v.y; out[2] = v.z; { const c = BONE.chest * 12, e = this.fig.mesh.matrixWorld.elements, x = e[0] * d[c] + e[4] * d[c + 4] + e[8] * d[c + 8], z = e[2] * d[c] + e[6] * d[c + 4] + e[10] * d[c + 8], l = Math.hypot(x, z) || 1; out[3] = x / l; out[4] = z / l; } return out; }
   // Widok z oczu: siatka bez głowy dostaje kości postaci, a głowa zapada się w szyję.
@@ -103,6 +104,7 @@ export class Rider {
     const d = b.data, k = BONE.head * 12, c = BONE.chest * 12; d.set(f.data); for (let r = 0; r < 3; r++) { d[k + r * 4] = d[k + r * 4 + 1] = d[k + r * 4 + 2] = 0; d[k + r * 4 + 3] = f.data[c + r * 4 + 1] * (J.neckY - 0.03) + f.data[c + r * 4 + 3]; } b.write(); const g = (b.grip ??= [0, 0]); g[0] = f.grip?.[0] ?? 0; g[1] = f.grip?.[1] ?? 0; b.update?.(0.016);
   }
   move(s, dt) {
+    if (s.state === 'bail' || s.state === 'off') this.wskok = null; if (this.wskok) { const e = this.wskok.step(s, dt); if (e.land) s.emit('rzucona'); if (e.on) { s.emit('wskok'); } if (this.wskok.t >= this.wskok.end) this.wskok = null; }
     if (s.state === 'off') { this.park(s.loose, null, dt); return; }
     this.time += dt; const T = this.time, sg = s.switched ? -1 : 1;
     const airborne = s.state === 'air', grind = s.state === 'grind', bail = s.state === 'bail', slideGrind = grind && s.grind.kind === 'slide';
@@ -145,7 +147,7 @@ export class Rider {
     }
     if (GR) { b.rotation.x += GR.deck[0] * tug * sg; b.rotation.y += GR.deck[1] * tug * sg; b.rotation.z += GR.deck[2] * tug; }
     if (this.down) { this.down = false; delete this.sp.x.hed; delete this.sp.v.hed; for (const n of ['L', 'R']) { const f = this.sp.x[`f${n}`]; if (f) { this.sp.x[`g${n}`] = [...f, 0, 0]; this.sp.v[`g${n}`] = [0, 0, 0, 0, 0]; this.sp.x[`n${n}`] = [0]; this.sp.v[`n${n}`] = [0]; } } const q = this.loose; this.back = q && { x: q.x, y: q.y, z: q.z, yaw: q.yaw - facing - Math.round((q.yaw - facing) / Math.PI) * Math.PI, roll: q.roll - Math.round(q.roll / (2 * Math.PI)) * 2 * Math.PI, turn: q.turn - facing, t: 0 }; }
-    let turnOff = 0; if (this.back) { const q = this.back, k = Math.exp(-q.t * 13); q.t += dt; b.position.x += q.x * k; b.position.y += q.y * k + 0.12 * Math.sin(Math.min(1, q.t / 0.2) * Math.PI) * Math.min(1, Math.abs(q.roll)); b.position.z += q.z * k; b.rotation.y += q.yaw * k; b.rotation.z += q.roll * k; turnOff = Math.atan2(Math.sin(q.turn), Math.cos(q.turn)) * k; if (k < 0.01) this.back = null; }
+    let turnOff = 0; if (this.back) { const q = this.back, k = Math.exp(-q.t * 13); if (!this.wskok || this.wskok.t > this.wskok.TF - 0.3) q.t += dt; /* leżącą deskę ustawia dopiero nadchodząca stopa */ b.position.x += q.x * k; b.position.y += q.y * k + 0.12 * Math.sin(Math.min(1, q.t / 0.2) * Math.PI) * Math.min(1, Math.abs(q.roll)); b.position.z += q.z * k; b.rotation.y += q.yaw * k; b.rotation.z += q.roll * k; turnOff = Math.atan2(Math.sin(q.turn), Math.cos(q.turn)) * k; if (k < 0.01) this.back = null; }
     if (airborne) { // kółka i końce blatu nigdy pod ziemią: brakujące centymetry podnoszą całą deskę
       this.root.updateMatrix(); b.updateMatrix(); const M = this.rel.multiplyMatrices(this.root.matrix, b.matrix).elements; let low = 0; for (const [x, y, z] of HARD) low = Math.min(low, M[1] * x + M[5] * y + M[9] * z + M[13] - (s.ramped ? s.world.floor(M[0] * x + M[4] * y + M[8] * z + M[12], M[2] * x + M[6] * y + M[10] * z + M[14], s.y, 0.02) : floor)); // nad rampą każdy punkt ma własne podłoże: deska wisi wzdłuż łuku, poniżej krawędzi b.position.y -= low;
     }
@@ -281,7 +283,13 @@ export class Rider {
     // Przy skulaniu do chwytu barki przesuwają się o kilkanaście centymetrów w 0,1 s: wolna ręka jedzie razem z nimi, zamiast zostać na drodze klatki.
     { const c = limitTorso(P).jC, was = this.chestAt; this.chestAt = c; this.ride = grabbed || (this.tran ?? 0) > 0.05 || airborne ? 1 : (this.ride ?? 0) * Math.exp(-dt * 6); if (this.ride > 0.02 && was && dt) for (const n of ['L', 'R']) if (!this.reachH?.[n]) for (const k of [`h${n}`, `i${n}`]) if (S.x[k]) S.x[k] = S.x[k].map((v, i) => v + clamp(c[i] - was[i], -0.12, 0.12) * 0.85 * this.ride); }
     P.armL = arm('L', left); P.armR = arm('R', left === 'F' ? 'K' : 'F');
-    const B = limitTorso(P); B.coat = this.fig.coat; B.armL = freeArm(P.armL, -1, B, this.bend[0], dt); B.armR = freeArm(P.armR, 1, B, this.bend[1], dt); this.fig.pose(this.telefon?.t > 0 ? this.telefon.poza(B, this.wolna) : B); // skręt rozłożony na biodra, pas i szyję, łokcie poza tułowiem
+    const B = limitTorso(P); B.coat = this.fig.coat; B.armL = freeArm(P.armL, -1, B, this.bend[0], dt); B.armR = freeArm(P.armR, 1, B, this.bend[1], dt); { const Q = this.telefon?.t > 0 ? this.telefon.poza(B, this.wolna) : B; this.fig.pose(this.wskok ? this.wskok.pose(Q, s, s.dir + this.turn.rotation.y) : Q); } if (this.wskok) this.thrown(s); // skręt rozłożony na biodra, pas i szyję, łokcie poza tułowiem
+  }
+
+  // Deska rzucona pod nogi (wskok.js): w locie ma własny tor, a po zetknięciu z ziemią przednie kółka dobijają chwilę później.
+  thrown(s) {
+    const q = this.wskok.board(s), b = this.board; if (q) { const V = (v) => [v[2], v[1], -v[0]], f = V(q.fwd), u = V(q.up); b.position.set(...V(q.mid)); b.quaternion.setFromRotationMatrix(this.tm.set(u[2] * f[1] - u[1] * f[2], u[0], -f[0], 0, u[0] * f[2] - u[2] * f[0], u[1], -f[1], 0, u[1] * f[0] - u[0] * f[1], u[2], -f[2], 0, 0, 0, 0, 1)); return; }
+    const a = this.wskok.hop(); if (a) { b.rotation.x += s.switched ? -a : a; b.position.y += 0.205 * Math.sin(a); }
   }
 
   // Dotknięcie podłoża z prędkością vy: biodra zachowują większość prędkości opadania, tułów składa się za nimi, ręce dociąga w dół bezwładność.
@@ -314,8 +322,8 @@ export class Rider {
     this.fig.mesh.visible = false; this.root.visible = true; this.last = null; this.root.position.set(me.x, me.y, me.z); this.root.quaternion.setFromAxisAngle(UP.set(0, 1, 0), yaw); const f = q.fwd, u = q.up, b = this.board; b.position.set(...q.mid); b.quaternion.setFromRotationMatrix(this.tm.set(u[2] * f[1] - u[1] * f[2], u[0], -f[0], 0, u[0] * f[2] - u[2] * f[0], u[1], -f[1], 0, u[1] * f[0] - u[0] * f[1], u[2], -f[2], 0, 0, 0, 0, 1)); this.wheel(null, dt);
   }
   // Z powrotem na deskę: B = deska, na którą gracz wszedł (dosuwa się i odwraca pod stopami), null = przywołana.
-  mount(s, B) {
-    this.down = false; this.sp = new Springs(); this.off = null; this.lie = null; this.last = null; this.flipWas = null; this.bend = [{}, {}]; this.fig.mesh.visible = true; this.step = { t: 0 }; this.stepK = this.from = null; this.reach = 0; this.show = null; this.idle.reset(); this.pushing.stop(); this.back = null; if (!B) return;
+  mount(s, B, wskok = null) { // wskok: opis gracza, który dopiero wchodzi na deskę (wskok.js)
+    this.down = false; this.sp = new Springs(); this.off = null; this.lie = null; this.last = null; this.flipWas = null; this.bend = [{}, {}]; this.fig.mesh.visible = true; this.step = { t: 0 }; this.stepK = this.from = null; this.reach = 0; this.show = null; this.idle.reset(); this.pushing.stop(); this.back = null; this.wskok = wskok && new Wskok({ ...wskok, s, lezy: !!B }); if (wskok) this.step = null; if (!B) return;
     const c = Math.cos(s.dir), d = Math.sin(s.dir), dx = B.x - s.x, dz = B.z - s.z, facing = s.body + (s.switched ? Math.PI : 0), yaw = B.dir + B.yaw - s.dir - facing; this.back = { x: dx * c - dz * d, y: B.y - s.y, z: dx * d + dz * c, yaw: yaw - Math.round(yaw / Math.PI) * Math.PI, roll: B.roll - Math.round(B.roll / (2 * Math.PI)) * 2 * Math.PI, turn: 0, t: 0 };
   }
   wheel(v, dt) { if (v !== null) this.spin = v / 0.029; else this.spin *= Math.exp(-dt * 0.9); for (const w of this.wheels) w.rotation.x -= Math.min(this.spin, 60) * dt; } // powyżej 60 rad/s koło na ekranie i tak migocze
