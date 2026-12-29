@@ -86,7 +86,7 @@ export class Scenografia {
     });
     // Kaloryfer stoi na wózku, którym Bruno zabiera go ze sobą.
     { const g = new THREE.Group(); g.position.set(KALORYFER[0], 0, KALORYFER[1]); g.rotation.y = -0.5; daj('hand_truck', 1, 0, 0, 0, 0, g); this.kal = g; R.add(g); }
-    daj('ArmChair_01', 1, POKOJ.u0 + 0.72, 0, POKOJ.v + 0.82, 0.55); daj('flood_lights', 1, SWIATLA[0], 0, SWIATLA[1], 2.2); daj('portable_generator', 1, AGREGAT[0], 0, AGREGAT[1], 0.25); daj('WetFloorSign_01', 1, 5.2, 0, 11.9, 0.5);
+    daj('ArmChair_01', 1, POKOJ.u0 + 0.72, 0, POKOJ.v + 0.82, 0.55); this.lampy = daj('flood_lights', 1, SWIATLA[0], 0, SWIATLA[1], 2.2); daj('portable_generator', 1, AGREGAT[0], 0, AGREGAT[1], 0.25); daj('WetFloorSign_01', 1, 5.2, 0, 11.9, 0.5);
     daj('wooden_crate_02', 1, PODGLAD[0], 0, PODGLAD[1], 1.25); this.tv = daj('Television_01', 1, PODGLAD[0], 0.46, PODGLAD[1], 1.15);
     { const { u, v } = NAMIOT, D2 = this.drobne, st = 0.86; daj('painted_wooden_table', 0.95, u, 0, v - 1.0, 0); daj('ornate_mirror_01', 0.95, u + 0.72, st + 0.03, v - 1.2, -0.25, D2).rotation.x = -0.12; daj('vintage_suitcase', 0.8, u + 0.2, 0, v - 0.7 + 1.9, 0.6); daj('strawberry_chocolate_cake', 1.1, u - 0.72, st + 0.05, v - 1.0, 0, D2); daj('plastic_thermos', 1, u - 0.3, st + 0.05, v - 1.15, 2, D2); for (const [a, b, o] of [[-0.12, -0.9, 0], [-0.02, -1.08, 1.4], [0.14, -0.95, 2.6]]) daj('tea_set_01', 0.9, u + a, st + 0.05, v + b, o, D2); for (const [a, b, o] of [[-1.02, -0.86, 0.3], [-1.0, -1.0, 1.0], [-0.98, -1.12, -0.4]]) daj('croissant', 0.9, u + a, st + 0.05, v + b, o, D2); }
     this.czajnik = daj('vintage_electric_kettle', 1, 0, 0, 0); R.remove(this.czajnik); this.czajnik.visible = false; this.podkladka = daj('clipboard', 1, 0, 0, 0); R.remove(this.podkladka);
