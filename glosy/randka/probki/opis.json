@@ -1,0 +1,412 @@
+{
+ "misja": "Randka w ciemno",
+ "data": "2026-12-29",
+ "model": "eleven_v4",
+ "ustawienia": {
+  "stability": 0.35,
+  "similarity_boost": 0.75,
+  "language_code": "pl",
+  "format": "mp3 44,1 kHz 128 kb/s"
+ },
+ "kredyty_wydane": 806,
+ "kwestie": {
+  "Gracjan, 27 lat, programista w korpo": {
+   "a": {
+    "tekst": "Hej, przepraszam za spóźnienie. Jakaś starsza pani wywróciła się na przejściu i jej pomagałem.",
+    "wskazowki": [
+     "nervous",
+     "apologetic"
+    ]
+   },
+   "b": {
+    "tekst": "Jestem programistą w korpo. Wiem, stypa.",
+    "wskazowki": [
+     "awkward",
+     "self-deprecating"
+    ]
+   },
+   "c": {
+    "tekst": "Pieniądze. Głównie je robimy. Drukujemy. Znaczy nie drukujemy!",
+    "wskazowki": [
+     "panicking"
+    ]
+   }
+  },
+  "Łucja, 26 lat, warszawianka": {
+   "a": {
+    "tekst": "No trochę. Już miałam boltem wracać na Mokotów. Mogłeś napisać.",
+    "wskazowki": [
+     "dry",
+     "unimpressed"
+    ]
+   },
+   "b": {
+    "tekst": "Haha, dobra, przynajmniej masz tego świadomość. Mordor?",
+    "wskazowki": [
+     "laughing"
+    ]
+   },
+   "c": {
+    "tekst": "Ej. Czemu ty gadasz z Geminim?",
+    "wskazowki": [
+     "suspicious",
+     "amused"
+    ]
+   }
+  },
+  "Kelner ze śniadaniowni, ok. 25-30 lat": {
+   "a": {
+    "tekst": "Hej, co dla ciebie?",
+    "wskazowki": [
+     "casual",
+     "friendly"
+    ]
+   },
+   "b": {
+    "tekst": "Kurczę, sorry, ale jest mega kolejka. Jak nic nie zamawiasz, to muszę cię poprosić o zwolnienie stolika.",
+    "wskazowki": [
+     "apologetic",
+     "busy"
+    ]
+   }
+  }
+ },
+ "uwagi": [
+  "Typ głosu wynika z opisu i etykiet w bibliotece, nie z odsłuchu.",
+  "okres_wypowiedzenia_dni: ile dni głos ma działać po wycofaniu z biblioteki przez właściciela.",
+  "f0_hz to mediana wysokości głosu zmierzona własnym skryptem, wartość przybliżona.",
+  "zgodnosc_slow: udział słów zgodnych z tekstem według lokalnego faster-whisper large-v3-turbo. Braki poniżej 1.0 to: śmiech „haha”, którego Whisper nie zapisuje, pisownia „Corpo”, „Kurcze”, „Gemini'em” oraz „z typa” zamiast „stypa” w g1-b.",
+  "g1-b i l2-c nagrane dwa razy, kredyty_wydane obejmują oba podejścia.",
+  "W l2-c Whisper słyszy na początku „Hej” zamiast „Ej”."
+ ],
+ "glosy": [
+  {
+   "nr": "g1",
+   "postac": "Gracjan, 27 lat, programista w korpo",
+   "typ": "spokojny, uprzejmy",
+   "nazwa": "Łukasz - Professional speaker",
+   "voice_id": "toq04IZVyXy3HSLOXPwh",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A natural Polish male voice – calm, clear, and friendly, with a polite, professional intonation. Ideal for AI agents, customer service, sales, and telephone conversations.\n",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "classy",
+   "zastosowanie": "conversational",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "g1-a.mp3",
+     "sekundy": 6.08,
+     "f0_hz": 155,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 51,
+     "seed": 7301
+    },
+    "b": {
+     "plik": "g1-b.mp3",
+     "sekundy": 3.92,
+     "f0_hz": 129,
+     "zgodnosc_slow": 0.67,
+     "kredyty": 30,
+     "seed": 7312
+    },
+    "c": {
+     "plik": "g1-c.mp3",
+     "sekundy": 4.72,
+     "f0_hz": 231,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 33,
+     "seed": 7303
+    }
+   }
+  },
+  {
+   "nr": "g2",
+   "postac": "Gracjan, 27 lat, programista w korpo",
+   "typ": "świeży, bezpośredni",
+   "nazwa": "Hubert - Fresh, Direct and Engaging",
+   "voice_id": "KhfdX4niDeMJpuDrWRaF",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A fresh, direct male voice with a natural, conversational tone. Perfect for Reels, Shorts, TikTok, and social media advertisements.\n",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "excited",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "g2-a.mp3",
+     "sekundy": 6.32,
+     "f0_hz": 136,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 51,
+     "seed": 7301
+    },
+    "b": {
+     "plik": "g2-b.mp3",
+     "sekundy": 4.32,
+     "f0_hz": 111,
+     "zgodnosc_slow": 0.83,
+     "kredyty": 30,
+     "seed": 7302
+    },
+    "c": {
+     "plik": "g2-c.mp3",
+     "sekundy": 4.8,
+     "f0_hz": 246,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 33,
+     "seed": 7303
+    }
+   }
+  },
+  {
+   "nr": "g3",
+   "postac": "Gracjan, 27 lat, programista w korpo",
+   "typ": "niższy, ciepły",
+   "nazwa": "Igor - Friendly Narrator",
+   "voice_id": "8ELYE1G2hajxSg7oMeDZ",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "Male voice, young adult, medium-low pitch, warm and clear tone, natural conversational delivery, relaxed pace, articulate pronunciation, confident but friendly, with subtle emotional variation.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "wise",
+   "zastosowanie": "social_media",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "g3-a.mp3",
+     "sekundy": 6.72,
+     "f0_hz": 124,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 51,
+     "seed": 7301
+    },
+    "b": {
+     "plik": "g3-b.mp3",
+     "sekundy": 4.32,
+     "f0_hz": 111,
+     "zgodnosc_slow": 0.83,
+     "kredyty": 30,
+     "seed": 7302
+    },
+    "c": {
+     "plik": "g3-c.mp3",
+     "sekundy": 4.72,
+     "f0_hz": 231,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 33,
+     "seed": 7303
+    }
+   }
+  },
+  {
+   "nr": "l1",
+   "postac": "Łucja, 26 lat, warszawianka",
+   "typ": "ciepła, energiczna",
+   "nazwa": "Kinga – Warm & Energetic Polish Voice",
+   "voice_id": "hq1SDzCP9HutY7Ea9PAW",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A warm, energetic Polish female voice in her early 30s. Natural, mid-pitched and expressive, with lively intonation and a fluent, slightly brisk conversational pace. Sounds friendly, trustworthy and confident, like a professional advisor talking directly to a client. Versatile: great for customer service, sales and advertising, explainer videos, e-learning, presentations, narration and conversational AI agents. Clean, studio-quality recording.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "upbeat",
+   "zastosowanie": "conversational",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "l1-a.mp3",
+     "sekundy": 5.2,
+     "f0_hz": 205,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 37,
+     "seed": 7301
+    },
+    "b": {
+     "plik": "l1-b.mp3",
+     "sekundy": 5.04,
+     "f0_hz": 238,
+     "zgodnosc_slow": 0.86,
+     "kredyty": 29,
+     "seed": 7302
+    },
+    "c": {
+     "plik": "l1-c.mp3",
+     "sekundy": 2.8,
+     "f0_hz": 158,
+     "zgodnosc_slow": 0.83,
+     "kredyty": 23,
+     "seed": 7303
+    }
+   }
+  },
+  {
+   "nr": "l2",
+   "postac": "Łucja, 26 lat, warszawianka",
+   "typ": "rzeczowa, swobodna",
+   "nazwa": "Nikola - Enthusiastic & matter-of-fact",
+   "voice_id": "ykDBnRZutaXI5uM62p9r",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "An excellent, matter-of-fact voice belonging to a young person—natural, pleasant, and perfect for storytelling or explaining concepts.\n",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "casual",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "l2-a.mp3",
+     "sekundy": 5.12,
+     "f0_hz": 223,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 37,
+     "seed": 7301
+    },
+    "b": {
+     "plik": "l2-b.mp3",
+     "sekundy": 5.04,
+     "f0_hz": 231,
+     "zgodnosc_slow": 0.86,
+     "kredyty": 29,
+     "seed": 7302
+    },
+    "c": {
+     "plik": "l2-c.mp3",
+     "sekundy": 2.8,
+     "f0_hz": 178,
+     "zgodnosc_slow": 0.67,
+     "kredyty": 23,
+     "seed": 7313
+    }
+   }
+  },
+  {
+   "nr": "l3",
+   "postac": "Łucja, 26 lat, warszawianka",
+   "typ": "świeża, bezpośrednia",
+   "nazwa": "Karolina - Upbeat, Natural and Direct",
+   "voice_id": "KmXKC3hIxAHvWbkUrC7Q",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A fresh, direct voice of a young woman with a natural, conversational tone. Perfect for Reels, Shorts, and social media advertisements.\n",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "excited",
+   "zastosowanie": "social_media",
+   "kategoria": "high_quality",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "l3-a.mp3",
+     "sekundy": 5.44,
+     "f0_hz": 250,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 37,
+     "seed": 7301
+    },
+    "b": {
+     "plik": "l3-b.mp3",
+     "sekundy": 5.12,
+     "f0_hz": 250,
+     "zgodnosc_slow": 0.86,
+     "kredyty": 29,
+     "seed": 7302
+    },
+    "c": {
+     "plik": "l3-c.mp3",
+     "sekundy": 3.04,
+     "f0_hz": 197,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 23,
+     "seed": 7303
+    }
+   }
+  },
+  {
+   "nr": "k1",
+   "postac": "Kelner ze śniadaniowni, ok. 25-30 lat",
+   "typ": "energiczny, naturalny",
+   "nazwa": "Casper - Energetic & Natural",
+   "voice_id": "D8ErlhVOf4GjkEycIO7I",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A deep, energetic, and expressive Polish male voice with a youthful, natural tone. Combines warmth and clarity with dynamic delivery, making it ideal for storytelling, videos, commercials, podcasts, gaming content, and engaging narration. Versatile and conversational, capable of switching between calm, confident speech and powerful, emotional performances. Native Polish speaker.",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "excited",
+   "zastosowanie": "social_media",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "k1-a.mp3",
+     "sekundy": 1.52,
+     "f0_hz": 193,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 17,
+     "seed": 7301
+    },
+    "b": {
+     "plik": "k1-b.mp3",
+     "sekundy": 6.56,
+     "f0_hz": 133,
+     "zgodnosc_slow": 0.94,
+     "kredyty": 55,
+     "seed": 7302
+    }
+   }
+  },
+  {
+   "nr": "k2",
+   "postac": "Kelner ze śniadaniowni, ok. 25-30 lat",
+   "typ": "głęboki, wyluzowany",
+   "nazwa": "Matt – Deep & Calm",
+   "voice_id": "jGk1sjruA9wQTyWDbhL9",
+   "zrodlo": "biblioteka ElevenLabs (shared voices)",
+   "opis_z_biblioteki": "A deep yet youthful conversational voice with a calm, composed delivery. Smooth pacing, subtle warmth and a modern tone that feels both natural and refined. Ideal for premium digital content, brand storytelling and long-form listening",
+   "wiek": "young",
+   "akcent": "standard",
+   "jezyk": "pl",
+   "charakter": "serious",
+   "zastosowanie": "conversational",
+   "kategoria": "professional",
+   "okres_wypowiedzenia_dni": 730,
+   "mnoznik_kosztu": 1.0,
+   "pliki": {
+    "a": {
+     "plik": "k2-a.mp3",
+     "sekundy": 1.52,
+     "f0_hz": 119,
+     "zgodnosc_slow": 1.0,
+     "kredyty": 17,
+     "seed": 7301
+    },
+    "b": {
+     "plik": "k2-b.mp3",
+     "sekundy": 6.48,
+     "f0_hz": 126,
+     "zgodnosc_slow": 0.94,
+     "kredyty": 55,
+     "seed": 7302
+    }
+   }
+  }
+ ]
+}
