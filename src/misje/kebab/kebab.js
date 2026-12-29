@@ -15,7 +15,7 @@ import { Klient } from './klient.js';
 import { CIALO, GDZIE, Lada, OKO, POLKA, punkt } from './lada.js';
 import * as K from './kwestie.js';
 
-const { hypot, sin, min, max, exp, round } = Math, WCZYTAJ = 60, WIDAC = 120, los = (l) => l[Math.floor(Math.random() * l.length)], pozno = (h) => +(h >= 3), MINUTY = [1320, 1440, 1500, 1560, 1620, 1680];
+const { hypot, sin, min, max, exp, round } = Math, WCZYTAJ = 60, WIDAC = 120, los = (l) => l[Math.floor(Math.random() * l.length)], pozno = (h) => +(h >= 3), przyOknie = (u, v) => v > 2.96 && v < PRZY_BUDZIE && u > -1.5 && u < 3.2, MINUTY = [1320, 1440, 1500, 1560, 1620, 1680];
 export class Kebab extends Scena {
   constructor(g, { odNowa = false } = {}) {
     super(g, 'kebab', { L: K.IMIE.L }, { stan: 'nowa', godzina: 0 }); if (odNowa) this.zapisz({ stan: 'nowa', godzina: 0 }); this.ek = new EkranKebab(g.hud.root); this.wolaT = 2; this.mowiDo = 0; this.klienci = []; this.zmiana = false; const [x, z] = zBudy(...SZEF);
@@ -40,7 +40,7 @@ export class Kebab extends Scena {
     if (!this.zalatwione && d < 22 && d > 3.2 && (this.wolaT -= dt) < 0) { this.wolaT = 11; const q = los(K.WOLA), dur = czasKwestii(q.tekst) + 0.5; this.mowiDo = dur; this.g.captions()?.bubbles.say({ key: 'szef-lessi', group: 'szef-lessi', kto: K.IMIE.L, tekst: q.tekst, mood: 'krzyk', dur, src: () => { const [a, y, b] = S.oczy(); return { x: a, y, z: b, top: y + 0.24 }; } }); }
     if (d < 2.6 && !(deska && me.v > 1.5) && Math.abs(me.y) < 0.6) this.podpowiedz = K.IMIE.L;
   }
-  zagadaj() { if (!this.podpowiedz || this.scena || !this.S) return false; const [x, z] = zBudy(...DESKA); this.podpowiedz = null; this.g.idlers?.()?.zwolnij((s) => { const [u, v] = naBude(s.x, s.z); return v > 2.96 && v < PRZY_BUDZIE && u > -1.5 && u < 3.2; }); return this.zacznij(this.uSzefa(), { z: this.S, stoi: zBudy(...ROZMOWA), deska: { x, z, dir: 0.4 } }); }
+  zagadaj() { if (!this.podpowiedz || this.scena || !this.S) return false; const [x, z] = zBudy(...DESKA); this.podpowiedz = null; this.g.idlers?.()?.zwolnij((s) => { const [u, v] = naBude(s.x, s.z); return przyOknie(u, v); }); return this.zacznij(this.uSzefa(), { z: this.S, stoi: zBudy(...ROZMOWA), deska: { x, z, dir: 0.4 } }); }
   poScenie() { this.g.idlers?.()?.zwolnij(null); this.zmiana = false; this.ek.pokaz(false); }
   skutek(s) { this.styl = s; }
 
@@ -57,10 +57,10 @@ export class Kebab extends Scena {
   }
 
   // ---------- wejście za ladę ----------
-  wczytajLade() { return (this.pracaL ??= Lada.pobierz().then(async (m) => { const g = this.g, L = new Lada(m), l = []; L.uloz([]); L.root.traverse((o) => { if (o.isMesh) l.push(o); }); await compile(g.renderer, l, g.camera, g.scene, g.target()); this.lada = L; }).catch((e) => { console.warn('Lada:', e.message); this.pracaL = null; })); }
+  wczytajLade() { return (this.pracaL ??= Lada.pobierz().then(async (m) => { const g = this.g, L = await Lada.zbuduj(m), l = []; L.uloz([]); L.root.traverse((o) => { if (o.isMesh) l.push(o); }); await compile(g.renderer, l, g.camera, g.scene, g.target()); this.lada = L; }).catch((e) => { console.warn('Lada:', e.message); this.pracaL = null; })); }
   *stanZaLada() {
-    for (let t = 0; !this.lada && t < 12; ) t += yield; if (!this.lada) { this.g.skate.ui.toast('Lada się nie wczytała. Spróbuj jeszcze raz.'); return false; } const g = this.g, L = this.lada; this.bylaPora = true; g.pora?.(2); g.scene.add(L.root); L.root.updateMatrixWorld(true); this.schowaj(true); this.grupa.visible = false; this.bryla.off = true; this.zmiana = true;
-    const [x, z] = zBudy(...CIALO), J = this.ja; J.staw(x, 0, z, OD_OKNA); J.wzrok = null; J.robi((this.poza ??= (t) => this.lada.poza(t, this.ja, (u, y, v) => this.swiat(u, y, v))), 0); J.nastroj = null; this.widokCiala(true); this.wych = [0, 0]; this.patrzy = 0; this.id = 'bulka'; this.ekran.tryb('gra'); this.ek.pokaz(true); this.od = null; L.wyczysc(); L.rece(); yield; yield; yield* this.mrok(0); return true;
+    for (let t = 0; !this.lada && t < 12; ) t += yield; if (!this.lada) { this.g.skate.ui.toast('Lada się nie wczytała. Spróbuj jeszcze raz.'); return false; } const g = this.g, L = this.lada; this.bylaPora = true; g.pora?.(2); g.scene.add(L.root); L.root.updateMatrixWorld(true); this.schowaj(true); g.idlers?.()?.zwolnij((s) => { const [u, v] = naBude(s.x, s.z); return przyOknie(u, v) || (v > 0 && v < 2.96 && u > 0 && u < 6); }); /* znikają też zwykli sprzedawcy, bo jeden stoi tuż przed oczami */ this.grupa.visible = false; this.bryla.off = true; this.zmiana = true;
+    const [x, z] = zBudy(...CIALO), J = this.ja; J.staw(x, 0, z, OD_OKNA); J.wzrok = null; J.robi('idle', 0); J.nastroj = null; this.widokCiala(true); this.wych = [0, 0]; this.patrzy = 0; this.id = 'bulka'; this.ekran.tryb('gra'); this.ek.pokaz(true); this.od = null; L.wyczysc(); L.rece(); yield; yield; yield* this.mrok(0); return true;
   }
   odejdzOdLady() { const g = this.g; this.zmiana = false; this.ek.pokaz(false); this.ekran.odpowiedzi(null); this.ekran.klawisze(null); this.ekran.tryb('kino'); this.lada.root.removeFromParent(); this.lada.wyczysc(); this.schowaj(false); for (const k of this.klienci) { k.kebab?.removeFromParent(); k.zwolnij(); } this.klienci = []; this.grupa.visible = true; this.bryla.off = false; this.g.pora?.(null); this.z = this.S; this.widokZOczu = null; this.stoje(...zBudy(...ROZMOWA)); g.body.root.visible = true; }
   // Na czas zmiany chowa malowane wnętrze budy, bo na jego miejscu stoi prawdziwa lada.
@@ -71,11 +71,11 @@ export class Kebab extends Scena {
     return { p: this.swiat(OKO[0] + W[0] * 0.35, OKO[1] + 0.004 * sin(this.oddech * 1.3), OKO[2]), c: this.swiat(2.1 + W[0], 1.15 + 0.17 * this.patrzy + W[1], 2.62), fov: 62, obrot: this.obrot, bliska: 0.08 };
   }
   swiatlo() { return this.zmiana ? 1.2 : super.swiatlo(); }
-  // Ruch wszystkiego, co żyje w scenie; ręce liczą się przed klatką postaci.
+  // Ruch wszystkiego, co żyje w scenie; ręce liczy lada.
   ruch(dt) {
     if (!this.zmiana) { this.S.krok(dt); this.S.naScene(this.grupa); return; } if (!this.wnetrze.length && (this.szukaT = (this.szukaT ?? 0) - dt) < 0) { this.szukaT = 2; this.schowaj(true); } /* detale miasta dochodzą po kaflach, więc wnętrze mogło się dopiero wczytać */ this.lada.krok(dt, this.podaje ? null : this.id); const oczy = this.swiat(OKO[0], OKO[1], OKO[2]); for (const k of this.klienci) k.krok(dt, oczy); this.klienci = this.klienci.filter((k) => !k.koniec || (k.kebab?.removeFromParent(), k.zwolnij(), false)); this.g.sky.touch?.();
   }
-  kamera(dt) { super.kamera(dt); if (this.zmiana) { this.lada.sameRece(this.ja.oczami, [-0.45, 1.25, 0]); this.wskazniki(dt); } }
+  kamera(dt) { super.kamera(dt); if (this.zmiana) { this.lada.schowaj(this.ja.oczami, [-0.45, 1.25, 0]); this.wskazniki(dt); } }
   naEkran(q) { const v = (this.v3 ??= new THREE.Vector3()).set(...q).project(this.g.camera); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; }
   wskazniki(dt) {
     const E = this.ek, k = this.klient, c = this.g.camera; c.updateMatrixWorld(); if (k?.P) { const [x, y, z] = k.P.oczy(), n = E.dymek(dt, ...this.naEkran([x, y + 0.2, z])); k.mow(E.mowiT); if (n) this.mamrocze(k); }

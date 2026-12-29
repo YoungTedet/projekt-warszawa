@@ -184,6 +184,9 @@ Części rynny: `modular_metal_gutter_outlet` 0.15 × 0.40 × 0.26 (851 tr.); `m
 
 `public/modele/plan.glb` (`scripts/modele/warsztat.py` i `.mjs` z ostatnim argumentem `plan`): `vintage_video_camera`, `portable_searchlight`, `folding_wooden_stool` i `Megaphone_01` z Poly Haven, licencja CC0 (https://polyhaven.com/license), z publicznych kopii `zuujis-cc0/polyhaven-models-*` na GitHubie. Kartony to `cardboard_box_01`, który był już w grze.
 
-## Składniki kebaba (KayKit, CC0)
+## Buda z kebabem (Poly Haven, Google Scanned Objects, MakeHuman)
 
-`public/modele/kebab.json` (120 kB): plasterki pomidora, sałata, krążki cebuli, nóż i ścierka z paczki [KayKit Restaurant Bits 1.0](https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0), autorka Kay Lousberg (kaylousberg.com), licencja CC0. Przerabia je `scripts/modele/kebab.py` (barwy z tekstury trafiają do wierzchołków). Rożna, bułki, sosy i resztę składa `src/misje/kebab/lada.js`.
+- **`public/modele/kebab.json`** (0,5 MB): bułki `hamburger_buns`, deska `wooden_cutting_board` i cebula `yellow_onion` z [Poly Haven](https://polyhaven.com) (CC0, pobrane z kopii `zuujis-cc0/polyhaven-models-food-and-kitchen` na GitHubie), ścierka `Cole_Hardware_Dishtowel_Red` z [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) (Google LLC, CC BY 4.0, z kopii `kevinzakka/mujoco_scanned_objects`; siatka uproszczona), ręka z kośćmi palców z [MakeHuman](https://github.com/makehumancommunity/makehuman) (`base.obj` i domyślny szkielet, CC0).
+- **`public/modele/kebab-barwa.webp`, `kebab-relief.webp`** (razem 1,1 MB): atlas powierzchni. Mięso, plastry warzyw, placek, kafle i rękawiczki liczy skrypt, reszta to tekstury powyższych modeli.
+- **Jak zrobić od nowa:** `scripts/modele/kebab-atlas.py`, `kebab.py`, potem `kebab.mjs` (sposób użycia na początku plików). Pola atlasu powtarza `POLA` w `src/misje/kebab/material.js`.
+- **Czego nie wzięto:** składniki KayKit (zbyt kreskówkowe z tak bliska) i dłonie z WebXR Input Profiles (MIT, ale bez przedramion). Gotowego rożna, warzyw w plastrach ani pojemników gastronomicznych na otwartej licencji nie było w tych zbiorach, więc składa je `lada.js`.
