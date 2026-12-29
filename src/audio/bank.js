@@ -60,5 +60,5 @@ export class Track {
     const L = this.bank.loop(name), s = x.createBufferSource(), g = x.createGain(); s.buffer = L.buffer; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(L.gain, t, 0.03); s.connect(g).connect(this.cut); const from = L.from ?? 0, to = L.to ?? L.buffer.duration; if (L.to) { s.loopStart = from; s.loopEnd = to; } s.start(t, from + Math.random() * (to - from) * 0.9); this.now = { s, g, v: L.v };
   }
   // v: prędkość w m/s; tempo pętli idzie za nią
-  set(gain, v, cut, tc = 0.05) { const t = this.ctx.currentTime; this.g.gain.setTargetAtTime(gain, t, tc); if (!this.now) return; this.now.s.playbackRate.setTargetAtTime(Math.min(3, Math.max(0.12, v / this.now.v)), t, tc); this.cut.frequency.setTargetAtTime(cut, t, tc); }
+  set(gain, v, cut, tc = 0.05) { if (!Number.isFinite(gain + v + cut)) return; const t = this.ctx.currentTime; this.g.gain.setTargetAtTime(gain, t, tc); if (!this.now) return; this.now.s.playbackRate.setTargetAtTime(Math.min(3, Math.max(0.12, v / this.now.v)), t, tc); this.cut.frequency.setTargetAtTime(cut, t, tc); }
 }

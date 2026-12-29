@@ -259,7 +259,9 @@ Przegrana kosztuje 50 zł (`STAWKA`; kto ma mniej, oddaje to, co ma). Można od 
 
 **Droga** (`oznaczenia.js`): strzałki sprayem co kilkanaście metrów (pomarańczowe przed zakrętem), pachołki, które da się przewrócić, tablice ze strzałkami, trasa na minimapie i strzałka z metrami na ekranie. Poza trasą gra pokazuje kierunek powrotu, a po chwili sama odstawia.
 
-**Mini samouczek** (`samouczek.js`): przed pierwszym wyścigiem sześć prób, każda zalicza się po wykonaniu. Menu albo Esc pomija całość, a wraca się do niego z pauzy. Nowa próba = wpis w `LEKCJE` i wejście w teście.
+**Mini samouczek** (`samouczek.js`): przed pierwszym wyścigiem siedem prób, każda zalicza się po wykonaniu. Buch ma dwie: po pierwszym kamera patrzy wstecz i widać, jak Oliwier wjeżdża w chmurę (`pokaz.podglad`), a druga prowadzi przez fazę po trzecim. Menu albo Esc pomija całość, a wraca się do niego z pauzy. Nowa próba = wpis w `LEKCJE` i wejście w teście.
+
+**Pauza:** `this.stop` działa tylko, gdy menu jest na ekranie, a dźwięk ucisza `Dzwiek.cisza()`. Karta dźwiękowa odrzuca NaN wyjątkiem i taki wyjątek w pauzie zatrzymywał kiedyś całą misję, czego nie widać w przeglądarce bez działającego dźwięku: przy testach włącz `sound.start()`.
 
 **Piosenka** (`src/misje/muzyka.js`): przed startem gra proponuje film z YouTube (`PIOSENKA`). Gra tylko w widocznym oknie co najmniej 200 × 200 px; bez YouTube wyścig rusza normalnie. Inna misja może użyć tej samej klasy `Muzyka`.
 
