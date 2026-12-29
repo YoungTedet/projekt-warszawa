@@ -51,12 +51,13 @@ export class Talia {
   }
   // `skad`: prostokąt widżetu w telefonie, z którego wyrasta cały ekran.
   otworz(skad = null) {
-    if (this.on) return; if (!this.el) this.zbuduj(); this.on = true; this.zajete = false; this.zamyka?.cancel(); this.root?.classList.add('w-albumie'); this.el.hidden = false; this.cisza(true); this.przez = this.T.przez ?? 'pad'; this.rodzaj = this.T.rodzaj ?? 'xbox'; this.el.classList.toggle('z-filmem', this.T.el?.dataset.stan === 'nizej');
+    if (this.on) return; if (!this.el) this.zbuduj(); this.on = true; this.zajete = false; this.zamyka?.cancel(); this.root?.classList.add('w-albumie'); this.podpisMapy(false); this.el.hidden = false; this.cisza(true); this.przez = this.T.przez ?? 'pad'; this.rodzaj = this.T.rodzaj ?? 'xbox'; this.el.classList.toggle('z-filmem', this.T.el?.dataset.stan === 'nizej');
     this.S.ruszaj = this.ruszaj; this.S.rozmiar(); this.widok = null; this.przejdz(this.K.pusta ? 'start' : 'karty'); Object.assign(this.S.poz, { ...this.S.cel, s: this.S.cel.s * 1.9 }); this.S.klatka(0.001); this.S.fala(null, { wejscie: true }); this.dzwiek('karta');
     if (skad && this.ruszaj) this.el.animate([{ clipPath: `inset(${skad.top}px ${innerWidth - skad.right}px ${innerHeight - skad.bottom}px ${skad.left}px round 26px)`, opacity: 0.4 }, { opacity: 1, offset: 0.25 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.3, .9, .25, 1)' });
   }
+  podpisMapy(on) { const o = document.getElementById('osm'); if (o) o.style.visibility = on ? '' : 'hidden'; } // mapy tu nie widać, więc jej podpis znika razem z nią
   zamknij(telefon = true) {
-    if (!this.on) return; this.on = this.pisze = this.zajete = false; this.root?.classList.remove('w-albumie'); this.cisza(false); const koniec = () => { if (!this.on) { this.el.hidden = true; this.scena.innerHTML = this.bok.innerHTML = ''; } }; this.dzwiek('odloz');
+    if (!this.on) return; this.on = this.pisze = this.zajete = false; this.root?.classList.remove('w-albumie'); this.podpisMapy(true); this.cisza(false); const koniec = () => { if (!this.on) { this.el.hidden = true; this.scena.innerHTML = this.bok.innerHTML = ''; } }; this.dzwiek('odloz');
     if (this.ruszaj) { this.zamyka = this.el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); this.zamyka.onfinish = () => { koniec(); this.zamyka.cancel(); }; } else koniec(); if (telefon) { this.T.ekran = 'pulpit'; this.T.otworz(); }
   }
   // ---------- kafelki ----------
