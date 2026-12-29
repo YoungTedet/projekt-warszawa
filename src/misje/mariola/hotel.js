@@ -18,7 +18,7 @@ export class Hotel extends Rdzen {
   async wczytaj() { await this.wczytajPliki(); for (const [n, f] of Object.entries({ hol, zaplecze, pietro, pokoj, ekran, pralnia })) { this.B[n] = f(this); await new Promise((r) => setTimeout(r)); } this.przewody = new Przewody(this); this.naswietl(); this.pora('golden'); for (const k in this.plany) this.plany[k].visible = false; return this; }
   sonda(n, x, z) { return n === 'pralnia' ? swiatlo(0, 1.2, this.sPralni ?? 6)[0] : super.sonda(n, x, z); }
   // Drzwi zepsutej windy w kółko otwierają się i zamykają; w działającej tylko od czasu do czasu.
-  drzwiWindy(t, zepsuta) { this.dzwi?.forEach((p, i) => { const k = zepsuta ? 0.5 - 0.5 * cos(t * 2.1 + i * 1.3) : 0, o = k * k * (3 - 2 * k) * 0.58; for (const m of p) m.position.x = m.userData.x + m.userData.s * (0.3 + o); }); }
+  drzwiWindy(t, zepsuta) { this.dzwi?.forEach((p, i) => { const k = zepsuta && i ? 0.5 - 0.5 * cos(t * 2.1 + i * 1.3) : 0, o = k * k * (3 - 2 * k) * 0.58; for (const m of p) m.position.x = m.userData.x + m.userData.s * (0.3 + o); }); }
   rysujSzafe(S, t, kr = null) { this.przewody.rysuj(S, t, kr); }
   ustawPietro(P) { cechy(this, P); }
   ustawTrase(T) { ustawTrase(this, T); }

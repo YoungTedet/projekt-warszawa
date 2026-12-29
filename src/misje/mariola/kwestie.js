@@ -1,5 +1,5 @@
 // Teksty misji „Człowiek-Ściana”. O: Oskar, B: BTN (wspinacz), Z: Zenon (ochrona), R: pani Bożena (recepcja), J: Janusz (konserwator), W: aspirant Wrona, D: kierownik Dariusz, G i H: goście. Numer to nazwa przyszłego nagrania; na razie są tylko napisy.
-export const IMIE = { B: 'BTN', Z: 'Zenon', R: 'Pani Bożena', J: 'Janusz', W: 'Aspirant Wrona', D: 'Kierownik Dariusz', G: 'Gość', H: 'Pani Krystyna', C: 'Pan od okien', A: 'Dziennikarz', E: 'Reporter', F: 'Operator', K: 'Redaktor', N: 'Stefan', M: 'Mirek' };
+export const IMIE = { B: 'BTN', Z: 'Zenon', R: 'Pani Bożena', J: 'Janusz', W: 'Aspirant Wrona', D: 'Kierownik Dariusz', G: 'Gość', H: 'Pani Krystyna', P: 'Pani z przystanku', C: 'Pan od okien', A: 'Dziennikarz', E: 'Reporter', F: 'Operator', K: 'Redaktor', N: 'Stefan', M: 'Mirek' };
 let nr = 0; const q = (kto, tekst, o = {}) => ({ nr: `mariola-${String(++nr).padStart(3, '0')}`, kto, tekst, ...o }), sm = { nastroj: 'smiech' };
 
 // ---------- 0. pod hotelem ----------
@@ -24,7 +24,7 @@ export const GOTOW = { wybor: [q('O', 'Lecimy.', { wynik: 'tak' }), q('O', 'Jesz
 export const RECEPCJA = [
   q('R', 'Dobry wieczór, witamy w hotelu Mariola. Ma pan rezerwację?'),
   { wybor: [
-    q('O', 'Ja do windy. Serwis.', { skutek: 'serwis', wynik: 'dobrze', dalej: [q('R', 'Nareszcie! Od rana dzwonię. Coś w niej stuka na siódmym.'), q('O', 'To właśnie to stukanie. Bardzo groźne.'), q('R', 'Maszynownia jest na zapleczu, ale obcych tam nie wpuszczamy. Zadzwonię po Janusza, przyjdzie po pana.'), q('O', 'Nie trzeba. Ja poczekam tu gdzieś.')] }),
+    q('O', 'Ja do windy. Serwis.', { skutek: 'serwis', wynik: 'dobrze', dalej: [q('R', 'Nareszcie! Od rana dzwonię. Coś w niej stuka na siódmym.'), q('O', 'To właśnie to stukanie. Bardzo groźne.'), q('R', 'Maszynownia jest na zapleczu, ale obcych tam nie wpuszczamy. Zadzwonię po Janusza, przyjdzie po pana.'), q('O', 'Niech pani go nie ściąga z przerwy. Sam trafię.')] }),
     q('O', 'Szukam toalety.', { skutek: 'toaleta', wynik: 'srednio', dalej: [q('R', 'Dla gości hotelowych.'), q('O', 'A dla kogoś, kto bardzo chciałby być gościem?'), q('R', 'Personel ma na zapleczu, za tamtymi drzwiami. Tylko proszę się tam nie kręcić, bo chłopaki z ochrony są nerwowi.')] }),
     q('O', 'Niech pani nic nie mówi. Jestem z kontroli.', { skutek: 'kontrola', wynik: 'zle', dalej: [q('R', 'Z jakiej kontroli?'), q('O', 'Z tej… ogólnej.'), q('R', 'Dziwne. Uprzedzę ochronę, żeby mieli oczy otwarte. A pan niech sobie na razie ogląda hol.')] }),
   ] },
@@ -54,7 +54,7 @@ export const WINDA_PADLA = [q('G', 'Przepraszam, ona się otwiera i zamyka. Otwi
 
 // ---------- 2. Zenon ----------
 export const DO_BTN = [q('O', 'Winda gra „Dla Elizy” i nikogo nie wpuszcza.'), q('B', 'Człowieku, jesteś wielki.', sm), q('B', 'Teraz tak: ja się schowam za filarem, a ty zagadasz Zenona. Jak nie patrzy, dajesz znak i biegnę do następnego.'), q('O', 'A jak się odwróci?'), q('B', 'To mnie nie puszczaj. Proste.')];
-export const ZENON_START = [q('Z', 'Dobry wieczór. W czymś pomóc?'), q('O', 'Nie, ja tylko tak. Długa zmiana?'), q('Z', 'Dwunasta godzina. A kolano mnie rwie od rana, to znaczy będzie padać.', { haczyk: 'kolano' })];
+export const ZENON_START = [q('Z', 'Dobry wieczór. W czymś pomóc?'), q('O', 'Nie, ja tylko tak. Długa zmiana?'), q('Z', 'Dwanaście godzin już tu stoję. A kolano mnie rwie od rana, to znaczy będzie padać.', { haczyk: 'kolano' })];
 // Tematy: Zenon kończy kwestią, w której jest haczyk; najlepiej działa odpowiedź na ten sam temat.
 export const TEMATY = {
   kolano: { o: ['I co lekarz na to kolano?', 'Moja babcia też tak czuje pogodę.', 'A smarował pan czymś to kolano?'], z: [['Lekarz? Pan wie, na kiedy są terminy? Prędzej mi wnuki dorosną, a mam ich troje.', 'wnuki'], ['Babcia wie, co mówi. Moja żona na to robi rosół. Mówi, że od rosołu wszystko przechodzi.', 'rosol'], ['Końską maścią. Potem mnie cały autobus wąchał. Jechałem wtedy na mecz.', 'mecz']] },
@@ -64,7 +64,7 @@ export const TEMATY = {
   ryby: { o: ['Na co pan łowi?', 'Jaki był największy?', 'A żona co na te ryby?'], z: [['Na kukurydzę. Z puszki. Drugą puszkę zjadam sam, bo z żoną było ustalone, że rosół dopiero o piątej.', 'rosol'], ['Szczupak. Metr dziesięć! No, metr. Kolano mi wtedy skręciło, tak ciągnął.', 'kolano'], ['Żona mówi, że woli mnie nad wodą niż przed meczem. Bo krzyczę do telewizora.', 'mecz']] },
 };
 export const OBOK = [q('O', 'Ładny ten hotel.', { z: 'No. Wysoki.' }), q('O', 'Dużo ludzi się tu kręci?', { z: 'Różnie. Raz dużo, raz mniej.' }), q('O', 'Ciepło dzisiaj.', { z: 'Ciepło. Zimno też bywa.' }), q('O', 'Fajna plakietka.', { z: 'Z imieniem. Żebym nie zapomniał.' })];
-export const ZLE = [q('O', 'Co to tam za panem? A nie, nic, nic!', { z: 'Gdzie?!' }), q('O', 'Często ktoś się tu włamuje?', { z: 'A czemu pan pyta?' }), q('O', 'Z tyłu ktoś… stoi drzewo. Drzewo stoi.', { z: 'Jakie drzewo?' }), q('O', 'Ile jest kroków do tamtych drzwi z zaplecza?', { z: 'A po co panu zaplecze?' })];
+export const ZLE = [q('O', 'Co to tam za panem? A nie, nic, nic!', { z: 'Gdzie?!' }), q('O', 'Często ktoś się tu włamuje?', { z: 'A czemu pan pyta?' }), q('O', 'Tam za panem ktoś… a nie, to gołąb.', { z: 'Ktoś? Gdzie?' }), q('O', 'A te drzwi na zaplecze to są zamykane?', { z: 'A po co panu zaplecze?' })];
 export const NUDA = [q('Z', 'No nic. To ja się rozejrzę.'), q('Z', 'Cicho dzisiaj. Za cicho.'), q('Z', 'Pan tak stoi i nic nie mówi?')];
 export const ZARAZ = [q('Z', 'Zaraz. Coś mi tam mignęło.'), q('Z', 'Chwileczkę, słyszał pan?'), q('Z', 'Moment. Obchód to obchód.')];
 export const WRACA_WZROK = [q('Z', 'Nie, nic. Gołąb pewnie.'), q('Z', 'Wydawało mi się. Na czym stanęło?'), q('Z', 'Spokój. O czym to mówiliśmy?')];
@@ -72,16 +72,16 @@ export const PATRZ_PAN = [q('O', 'O, niech pan patrzy! Tramwaj!'), q('O', 'Panie
 export const WPADKA_Z = [q('Z', 'Ej! Kto tam biega?!'), q('Z', 'Znowu ktoś! Co tu się dzieje?')];
 export const WPADKA_B = q('B', 'Uff. Nie poznał mnie. Uważaj, kiedy mnie puszczasz!');
 export const ZLAPANY_Z = [q('Z', 'Mam cię, cwaniaku! Mariola to nie jest plac zabaw!'), q('B', 'Ja tylko toalety szukam…'), q('B', 'Dobra, wypuścił mnie. Jeszcze raz. I gadaj z nim, jakby był twoim dziadkiem.')];
-export const PRZESZEDL = [q('B', 'Jestem w środku! Widzimy się w lornetce.'), q('Z', 'Fajnie się z panem gada. Młodzież teraz tylko w telefony.'), q('O', 'Mnie też było miło, panie Zenonie. Zdrowia dla kolana.')];
+export const PRZESZEDL = [q('B', 'Jestem w środku! Patrz na mnie przez lornetkę.'), q('Z', 'Fajnie się z panem gada. Młodzież teraz tylko w telefony.'), q('O', 'Mnie też było miło, panie Zenonie. Zdrowia dla kolana.')];
 
 // ---------- 3. ściana ----------
-export const NA_DOLE = [q('B', 'Słyszysz mnie? Telefon mam w słuchawce. Stoję na tarasie na szóstym.'), q('O', 'Słyszę. Mam cię w lornetce. Wyglądasz jak mrówka z kamerą.'), q('B', 'Ja widzę tylko to, co mam przed nosem. Ty widzisz całą ścianę. Prowadź.'), q('B', 'Jedna ręka, jedna noga, po kolei. Ciężar na nogach, ręce tylko trzymają. No to jadę.')];
+export const NA_DOLE = [q('B', 'Słyszysz mnie? Telefon mam w słuchawce. Stoję na tarasie na szóstym.'), q('O', 'Słyszę. Mam cię w lornetce. Mały jesteś jak mrówka.'), q('B', 'Ja widzę tylko to, co mam przed nosem. Ty widzisz całą ścianę, więc prowadź.'), q('B', 'Jedna ręka, jedna noga, po kolei. Łapię się tylko tego, co wystaje. Trzy drogi widzę. Którą mam iść?')];
 export const KTOREDY = { wybor: [
-  q('O', 'Lewą stroną. Najkrócej, ale leje się tam woda z rynny.', { wynik: 'lewa', dalej: [q('B', 'Czyli szybko i mokro. Dobra, idę lewą.')] }),
+  q('O', 'Lewą, po rynnie. Jest się czego trzymać, ale leje się po niej woda.', { wynik: 'lewa', dalej: [q('B', 'Lubię rynny. Mokrych nie lubię. Dobra, idę lewą.')] }),
   q('O', 'Środkiem. Sucho, ale tam wieje i ludzie siedzą w oknach.', { wynik: 'srodek', dalej: [q('B', 'Najwyżej komuś pomacham. Idę środkiem.')] }),
-  q('O', 'Prawą. Drobne chwyty, za to są dwa małe gzymsy na odpoczynek.', { wynik: 'prawa', dalej: [q('B', 'Lubię odpoczywać. Idę prawą.')] }),
+  q('O', 'Prawą. Jest najspokojniej i są dwa małe gzymsy na odpoczynek.', { wynik: 'prawa', dalej: [q('B', 'Odpoczynek biorę zawsze. Idę prawą.')] }),
 ] };
-export const DZWONIA = [q('H', 'Halo, policja? Tu jakiś człowiek idzie po ścianie. Nie, nie po schodach. Po ścianie.'), q('O', 'BTN, jakaś pani właśnie dzwoni po policję.'), q('B', 'No to się pospieszymy.')];
+export const DZWONIA = [q('P', 'Halo, policja? Tu jakiś człowiek idzie po ścianie. Nie, nie po schodach. Po ścianie.'), q('O', 'BTN, jakaś pani właśnie dzwoni po policję.'), q('B', 'No to się pospieszymy.')];
 export const POLICJA = { polowa: ['Słyszę syreny. Jeszcze daleko.', 'O'], minuta: ['Policja jest już przy Dworcu! Została minuta!', 'O'], jest: ['Tu policja! Proszę natychmiast zejść ze ściany!', 'W'] };
 export const GOSC_OKNO = [['Ładny wieczór, prawda?', 'Prześliczny. Niech pani zamknie, bo przeciąg.'], ['Pan do mycia okien?', 'Tak jakby. Zaraz znikam.'], ['Room service?', 'Next window, please.'], ['O matko! Janek, chodź, bo nie uwierzysz!', 'Dobry wieczór. Proszę się nie przejmować.']];
 export const PUCYBUT = ['Dobry. Uwaga, zjeżdżam!', 'Dzień dobry. A lina gdzie?', 'O, konkurencja.'];
@@ -90,6 +90,7 @@ export const TRZYMA = { start: 'Nie zdążyłeś! Trzymam się na samych palcach
 export const TLUM_MOWI = ['Na dole robi się tłum. Wszyscy nagrywają.', 'Ludzie na dole wstrzymali oddech.', 'Stoi już pół ulicy. Biją ci brawo!'];
 export const S = { // krótkie wtrącenia w trakcie wspinaczki
   gosc: ['Ktoś otwiera okno koło ciebie! Odsuń ręce!', 'Okno się rusza! Zabierz stamtąd rękę!'], myje: ['Z góry zjeżdża pan od mycia okien! Odsuń się!', 'Uwaga, nad tobą ktoś jedzie na linach!'], siada: ['Gołąb usiadł akurat tam, gdzie masz sięgnąć.', 'Masz gołębia na chwycie. Poczekaj albo go spłosz.'], gzymsik: ['Mały gzyms. Stań na nim i odetchnij.'],
+  pokoj: { 0: 'Ktoś tu gra na gitarze. Słyszysz to przez szybę?', 1: 'Tu mają urodziny. Nie patrz na tort, patrz na ścianę.', 2: 'Tam leci mecz. Nawet cię nie zauważą.', 3: 'O, kłócą się o walizkę. Przejdź szybko.', 4: 'Ktoś robi jogę przy oknie. Cicho.', 6: 'Grają w karty. Ten po lewej ma słabe.', 8: 'Tu właśnie sprzątają pokój.', 9: 'Uwaga, ktoś robi zdjęcia miasta. Zaraz będziesz na jednym.', 11: 'Piją wino i patrzą prosto na ciebie.', 13: 'Ktoś robi przysiady. Każdy ma swój sport.' },
   LR: ['Lewa ręka, wyżej.', 'Lewą sięgnij do góry.', 'Lewa ręka, masz chwyt nad sobą.'], PR: ['Prawa ręka, wyżej.', 'Prawą sięgnij.', 'Prawa ręka, tam jest się czego złapać.'], LN: ['Lewa noga do góry.', 'Podstaw lewą nogę.', 'Lewa stopa, jest stopień.'], PN: ['Prawa noga do góry.', 'Podstaw prawą nogę.', 'Prawa stopa, jest stopień.'],
   mokro: ['Uważaj, tam jest ślisko!', 'Tam mokro, nie ufaj temu.', 'Ślisko! Tylko na chwilę.'], luzne: ['To się rusza! Nie wieszaj się na tym.', 'Śruba lata, uważaj!'], golab: ['Uwaga, gołąb siedzi na chwycie!', 'Tam jest gołąb. Zaraz się spłoszy.'], slisko: ['Noga ci jedzie! Przestaw ją!', 'Stopa się ślizga!'],
   poryw: ['Idzie wiatr! Trzymaj się wszystkim!', 'Zaraz dmuchnie, nie puszczaj!'], okno: ['Stój! Ktoś podchodzi do okna!', 'Nie ruszaj się, ktoś jest w pokoju!'], poszedl: ['Poszedł. Możesz.', 'Dobra, zasłonił zasłonę. Dalej.'], widzi: ['Zobaczyła cię! Macha!', 'No i cię widział. Zaraz zadzwoni.'],
@@ -103,11 +104,11 @@ export const SPADL = [q('B', 'Au. Nic mi nie jest. Zjechałem na półkę.'), q(
 export const PO_SCIANIE = [q('B', 'Mam napis za sobą! Siedzę na literach, wyobrażasz sobie?', sm), q('O', 'Widzę. Ludzie na dole też cię widzą.'), q('B', 'Czyli zaraz będzie policja. Słuchaj, wyżej już idzie prosto, ale skończyła mi się woda.'), q('B', 'Dojdę do dwunastego. Wejdź do hotelu, znajdź pokój z moim oknem i podaj mi yerbę.')];
 
 // ---------- 4a. dwunaste piętro ----------
-export const PRZEBRANIE = [q('O', 'Jestem na dwunastym. Schodami. Nie mów nic.'), q('B', 'Winda nie działa?', sm), q('O', 'Bardzo śmieszne. Które okno?'), q('B', 'No nie wiem, od tej strony nie ma numerów! Mówię, co widzę.')];
-export const UNIFORM_START = [q('O', 'Jestem w holu. Ochrona chodzi po piętrach. Zaraz mnie ktoś zapyta, czego tu szukam.'), q('B', 'To się przebierz za kogoś, kogo nikt nie pyta.'), q('O', 'Widziałem w szatni na zapleczu uniform boya.'), q('B', 'Tylko się streszczaj, ja tu wiszę.')];
+export const PRZEBRANIE = [q('O', 'Jestem na dwunastym. Schodami, z termosem z kuchni pod pachą.'), q('B', 'Winda nie działa?', sm), q('O', 'Bardzo śmieszne. Które okno?'), q('B', 'No nie wiem, od tej strony nie ma numerów! Mówię, co widzę.')];
+export const UNIFORM_START = [q('O', 'Jestem w holu. Ochrona chodzi po piętrach. Zaraz mnie ktoś zapyta, czego tu szukam.'), q('B', 'To się przebierz za kogoś, kogo nikt nie pyta.'), q('O', 'Widziałem w szatni na zapleczu uniform boya.'), q('B', 'Tylko szybko, ja tu wiszę.')];
 export const UNIFORM_MA = [q('O', 'Mam. Jest za duży, ale mam nawet czapeczkę.'), q('B', 'Prześlij zdjęcie!', sm), q('O', 'Nigdy. Ochrona się teraz nie przyczepi. Gorzej, jak spotkam kierownika.'), q('B', 'Bo co?'), q('O', 'Bo on swoich ludzi zna.')];
 export const PUSTO = 'Pusto. Wszyscy poszli patrzeć przez okna.';
-export const PRZEBRANIE_U = [q('O', 'Jestem na dwunastym. W uniformie. Czuję się jak choinka.'), q('B', 'Boy! Bagaż do dwunastki!', sm), q('O', 'Bardzo śmieszne. Które okno?'), q('B', 'No nie wiem, od tej strony nie ma numerów! Mówię, co widzę.')];
+export const PRZEBRANIE_U = [q('O', 'Jestem na dwunastym. Termos z kuchni też mam. Które okno?'), q('B', 'No nie wiem, od tej strony nie ma numerów! Mówię, co widzę.')];
 export const PROSBY = [
   ['G', 'O, dobrze, że pan jest. Poproszę dwa ręczniki.', 'Już niosę, proszę pana.', 'Zaraz przyniosę!', 'Ręczniki zamawia się w recepcji.'],
   ['H', 'Kochany, zniósłbyś mi walizkę? Ja mam chore kolano.', 'Jasne, tylko pod schody.', 'Za minutkę wracam!', 'Recepcja zaraz kogoś przyśle.'],
@@ -120,14 +121,14 @@ export const LAPIE_D = [
   [q('D', 'Dzień dobry. Nie kojarzę pana twarzy, a ja kojarzę wszystkie.'), { wybor: [q('O', 'Pierwszy dzień. Jeszcze nikt mnie nie kojarzy.', { wynik: 'puszcza', dalej: [q('D', 'Dziwne, nowych podpisuję ja. No nic, sprawdzę to w biurze.')] }), q('O', 'Jestem na zastępstwo. Za Marka.', { wynik: 'puszcza', dalej: [q('D', 'Marek jest na urlopie? Nic nie podpisywałem. Porozmawiam z nim.')] })] }],
   [q('D', 'Dzwoniłem do biura. Żadnego nowego nie ma.'), q('O', 'Bo to był mój pierwszy dzień. I chyba ostatni.'), q('D', 'Guzik ma pan zapięty na złą dziurkę. To niech pan chociaż poprawi, zanim wezwę ochronę.')],
 ];
-export const WYRZUCONY_D = [q('D', 'Dość tego. Proszę oddać czapkę.'), q('O', 'A resztę mogę zatrzymać?'), q('D', 'Uniform też. I schodami w dół.')];
+export const WYRZUCONY_D = [q('D', 'Dość tego. Proszę oddać czapkę.'), q('O', 'A resztę mogę zatrzymać?'), q('D', 'Uniform zostaje w szatni. Pan nie.')];
 export const WSKAZOWKA = {
   swiatlo: ['W pokoju pali się światło.', 'W środku jest ciemno.'], klamka: ['Gość w środku śpi albo nie chce gości. Pewnie wywiesił „nie przeszkadzać”.', 'Łóżko niepościelone, ręczniki na ziemi. Pewnie prosił o sprzątanie.', 'Nic nie widzę na klamce, pusta.'],
   prog: ['Facet chodzi po pokoju w samych skarpetkach. Buty wystawił chyba za drzwi.', 'Jadł kolację w pokoju, tacy już nie ma. Musiał wystawić.', 'Na stoliku leżą okulary do czytania, a gazety nie widzę. Pewnie dalej leży pod drzwiami.', 'Pakuje się. Walizki nie widzę, więc stoi chyba na korytarzu.'],
 };
 export const PRZYPOMNIJ = [q('B', 'Pospiesz się, trochę tu wieje.'), q('B', 'Ręce mi już odpadają, stary.'), q('B', 'Nie żebym poganiał. Ale poganiam.')];
-export const GOSCIE = [[q('G', 'Nie zamawiałem niczego.'), q('O', 'To pokój bez zamawiania. Dobranoc.')], [q('G', 'O, ręczniki! Nareszcie.'), q('O', 'Zaraz przyniosę. Za godzinę.')], [q('H', 'Kochanieńki, a wiesz, jak się włącza ten telewizor?'), q('O', 'Czerwonym guzikiem, proszę pani.')], [q('G', 'Do you know why the lift plays music?'), q('O', 'It’s a feature.')], [q('H', 'Znowu pan? A, nie, tamten był wyższy.'), q('O', 'Przepraszam, pomyłka.')], [q('G', 'Cicho, dziecko śpi.'), q('O', 'Przepraszam. Już mnie nie ma.')]];
-export const HEJ = [q('Z', 'Halo, a pan do którego pokoju?'), q('Z', 'Pan czegoś szuka?')], ZNAM = [q('Z', 'Zaraz, zaraz. My się znamy sprzed wejścia.'), q('Z', 'To pan! Ten od drzewa!')];
+export const GOSCIE = [[q('G', 'Nie zamawiałem niczego.'), q('O', 'To pokój bez zamawiania. Dobranoc.')], [q('G', 'O, ręczniki! Nareszcie.'), q('O', 'Zaraz przyniosę. Za godzinę.')], [q('H', 'Kochanieńki, a wiesz, jak się włącza ten telewizor?'), q('O', 'Czerwonym guzikiem, proszę pani.')], [q('G', 'Do you know why the lift plays music?'), q('O', 'Yes. Very modern hotel.')], [q('H', 'Znowu pan? A, nie, tamten był wyższy.'), q('O', 'Przepraszam, pomyłka.')], [q('G', 'Cicho, dziecko śpi.'), q('O', 'Przepraszam. Już mnie nie ma.')]];
+export const HEJ = [q('Z', 'Halo, a pan do którego pokoju?'), q('Z', 'Pan czegoś szuka?')], ZNAM = [q('Z', 'Zaraz, zaraz. My się znamy sprzed wejścia.'), q('Z', 'To pan! Ten, co mnie tak zagadywał!')];
 export const LAPIE = [q('Z', 'Proszę nie biegać po korytarzu. I nie stać pod drzwiami.'), q('O', 'Szukam… lodu. Maszyny z lodem.'), q('Z', 'Tam, na końcu. Proszę.')];
 export const WYRZUCONY = [q('Z', 'No nie. Trzeci raz to już nie przypadek. Schodami w dół, proszę.'), q('O', 'A windą nie można?'), q('Z', 'Niech mnie pan nie denerwuje.')];
 export const CZAS_MINAL = [q('B', 'Dobra, nie dam rady dłużej. Schodzę na półkę i czekam. Wróć i spróbuj jeszcze raz.')];
@@ -138,7 +139,7 @@ export const OKNO = [
     q('O', 'Magnezja. Znalazłem na siłowni hotelowej.', { skutek: 'magnezja', dalej: [q('B', 'Myślisz jak wspinacz. Ręce jak nowe.')] }),
     q('O', 'Może po prostu wejdź do środka?', { skutek: 'martwi', dalej: [q('B', 'Kusi. Ale jak teraz wejdę, to będę o tym oknie myślał do końca życia.'), q('O', 'To chociaż się napij. I trzymaj się.')] }),
   ] },
-  q('B', 'Słuchaj, na dole są już we troje. Ochroniarz, policjant i jakiś w garniturze. Biorą schody.'), q('O', 'Na recepcji jest mikrofon na cały hotel.'), q('B', 'No to pogadaj z nimi.', sm),
+  q('B', 'Słuchaj, idą po mnie. Ochroniarz, dzielnicowy, co był akurat obok, i jakiś w garniturze. Biorą schody.'), q('O', 'Na recepcji jest mikrofon na cały hotel.'), q('B', 'No to pogadaj z nimi.', sm),
 ];
 // ---------- 4b. radiowęzeł ----------
 export const RADIO_START = [q('R', 'A pan znowu tutaj? Ja idę zobaczyć, co z tą windą. Niech pan nikogo nie wpuszcza!'), q('O', 'Jasne. Nikogo.'), q('B', 'Widzisz ich na ekranie? Zenon zje wszystko, policjant leci do każdej bójki, a kierownik do każdego ważnego gościa.'), q('B', 'Wysyłaj ich jak najdalej ode mnie. I pilnuj windy, bo Janusz wrócił z przerwy.')];
@@ -146,7 +147,7 @@ export const KOMUNIKAT = {
   jedzenie: ['Na piętrze {p} został bufet. Kto pierwszy, ten lepszy.', 'Rosół z nitkami na piętrze {p}. Jeszcze ciepły.', 'Na piętrze {p} ktoś zostawił cały tort.', 'Darmowe pierogi, piętro {p}.'],
   przestepstwo: ['Na piętrze {p} ktoś się bije o leżak.', 'Kradzież szlafroka, piętro {p}. Podejrzany w szlafroku.', 'Na piętrze {p} ktoś gra na trąbce po ciszy nocnej.', 'Na piętrze {p} mężczyzna podaje się za policjanta.'],
   gosc: ['Na piętrze {p} czeka dziennikarka z przewodnika.', 'Pan prezes z Dubaju na piętrze {p} pyta o kierownika.', 'Gość z piętra {p} chce wystawić jedną gwiazdkę.', 'Ekipa filmowa na piętrze {p} szuka kogoś w garniturze.'],
-  bzdura: ['Na piętrze {p} jest bardzo ładny widok.', 'Piętro {p} pozdrawia piętro niżej.', 'Zgubiono skarpetkę. Piętro {p}. Lewa.', 'Przypominamy, że piętro {p} istnieje.'],
+  bzdura: ['Na piętrze {p} jest bardzo ładny widok.', 'Zgubiono skarpetkę. Piętro {p}. Lewa.', 'Zielone audi na parkingu ma włączone światła. Kluczyki na piętrze {p}.'],
 };
 export const IDZIE = { Z: ['Oj, to ja tylko zerknę.', 'Służbowo sprawdzę ten bufet.'], W: ['Przyjąłem, biegnę!', 'Tu Wrona, jestem w drodze!'], D: ['Już pędzę, proszę nie wychodzić!', 'Moja marynarka! Gdzie moja marynarka!'] };
 export const NIKT = ['Nikt się nie ruszył.', 'Cisza. Nikogo to nie obeszło.'], WRACAJA = { Z: 'Nie było żadnego bufetu…', W: 'Fałszywy alarm. Wracam na schody.', D: 'Nikogo tam nie ma!' };
@@ -175,7 +176,7 @@ export const PRASA_START = [q('O', 'Dobra. Trzymaj się pół kroku za mną i ni
 export const PLOTKI = { schody: ['Schodzi schodami! Widziałem go!', 'Jest na klatce schodowej!'], windy: ['Winda jedzie! On jest w windzie!', 'Ktoś puka od środka w windę!'], recepcja: ['Melduje się w recepcji!', 'Kierownik wyda oświadczenie w recepcji!'], drzwi: ['Jest przed hotelem! Szybko!', 'Rozdaje autografy na ulicy!'] };
 export const NIE_WIERZA = 'Tam już dwa razy byliśmy. Nic tam nie ma.';
 export const NUDZA = ['To ja idę po kawę.', 'Tu nic nie ma. Kto w ogóle krzyczał?', 'Dzwonię do redakcji, że to kaczka.'];
-export const PYTAJA = ['Gdzie on jest? Kto go widział?', 'Kamera chodzi? To pytaj o cokolwiek!', 'Czy to prawda, że on tak wszedł bez śniadania?', 'Panie aspirancie, dwa słowa!'];
+export const PYTAJA = ['Gdzie on jest? Kto go widział?', 'Kamera chodzi? To pytaj o cokolwiek!', 'Panie aspirancie, to jak on tam wszedł, skoro pan tu stał?', 'Panie aspirancie, dwa słowa!'];
 export const HEJ_PRASA = 'Zaraz. A panowie z jakiej redakcji?';
 export const PILNUJE = 'Wrona stoi w drzwiach. Najpierw go stąd wywab.';
 export const ZENON_MRUGA = 'Ja nic nie widzę. Kolano mnie boli, to patrzę na kolano.';
