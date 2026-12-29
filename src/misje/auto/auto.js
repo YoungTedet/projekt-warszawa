@@ -23,7 +23,7 @@ const wybor = (l) => ({ wybor: l.map((p) => (p.l?.[0]?.kto === 'O' ? { ...p.l[0]
 
 export class Auto extends Scena {
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'auto', { R: K.IMIE.R, S: K.IMIE.S }, { stan: 'nowa' }); if (odNowa) this.zapisz({ stan: 'nowa' }); this.ea = new EkranAuta(g.hud.root); this.etap = null; this.zostalo = LIMIT; this.wolaT = 3; this.mowiDo = 0; this.kopia = 0; this.zag = nowa(); this.zawartosc = new Map(); this.w = null; this.wSklepie = false; this.nieMa = this.zapis.stan === 'zrobione';
+    super(g, 'auto', { R: K.IMIE.R, S: K.IMIE.S }, { stan: 'nowa' }); this.zaczepni = { R: K.IMIE.R }; if (odNowa) this.zapisz({ stan: 'nowa' }); this.ea = new EkranAuta(g.hud.root); this.etap = null; this.zostalo = LIMIT; this.wolaT = 3; this.mowiDo = 0; this.kopia = 0; this.zag = nowa(); this.zawartosc = new Map(); this.w = null; this.wSklepie = false; this.nieMa = this.zapis.stan === 'zrobione';
     this.bryly = [['zepsuta Łata', 1.05, BRYLA], ['Rysiek', 1.8, BRYLA_R]].map(([id, y1, r]) => { const b = { id, y0: 0, y1, rings: [r], zywy: true, off: true }; g.collision.add(b); return b; }); if (!this.nieMa) g.walkers?.post(...zAuta(...RYSIEK.p), 0.6); this.znak();
   }
   get wToku() { return !!this.etap; }

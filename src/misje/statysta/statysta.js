@@ -22,7 +22,7 @@ const TWARZ = { szer: 7, nizej: 0.1 }, JASNIEJ = { day: 1.08, golden: 1.75, nigh
 
 export class Statysta extends Scena {
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'statysta', K.IMIE, { stan: 'nowa', dubel: 0, ust: {}, ujecie: UJECIE, pierwsze: 0 }); for (const [p, y, r, sila] of BLASK) { const [x, z] = w(...p); floodSpots.push(x, y, z, r, sila); } if (odNowa) this.zeruj(); this.es = new EkranStatysty(g.hud.root); this.nagrania = {}; this.J = null; this.gramy = false; this.wolaT = 2; this.mowiDo = 0; this.nieMa = this.zalatwione;
+    super(g, 'statysta', K.IMIE, { stan: 'nowa', dubel: 0, ust: {}, ujecie: UJECIE, pierwsze: 0 }); this.zaczepni = { K: 'Reżyser' }; for (const [p, y, r, sila] of BLASK) { const [x, z] = w(...p); floodSpots.push(x, y, z, r, sila); } if (odNowa) this.zeruj(); this.es = new EkranStatysty(g.hud.root); this.nagrania = {}; this.J = null; this.gramy = false; this.wolaT = 2; this.mowiDo = 0; this.nieMa = this.zalatwione;
     this.bryly = BRYLY.map((b) => ({ ...b, zywy: true, off: true })); this.karton = { ...BRYLA_KARTONOW, off: true }; for (const b of [...this.bryly, this.karton]) g.collision.add(b); if (!this.nieMa) for (const p of Object.values(EKIPA)) g.walkers?.post(...w(...p), 0.7); this.znak();
   }
   get zalatwione() { return this.zapis.stan === 'zrobione'; }

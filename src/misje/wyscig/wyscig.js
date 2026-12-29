@@ -32,7 +32,7 @@ const BUCHY = [205, 480, 655, 905, 1040]; // m: gdzie Oliwier puszcza chmurę
 export class Wyscig extends Scena {
   // g jak w Scena, do tego ruch(), idlers(), karta(id), city.
   constructor(g, { odNowa = false } = {}) {
-    super(g, 'wyscig', K.IMIE, { stan: 'nowa', przegrane: 0, rekord: 0 }); if (odNowa) this.zapisz({ stan: 'nowa', przegrane: 0 }); this.ew = new EkranWyscigu(g.hud.root); this.faza = new Faza(g.hud.root); this.dz = new Dzwiek(g.sound); this.root = new THREE.Group(); this.root.name = 'misja: wyścig'; this.root.visible = false; this.root.userData.place = 'both'; g.scene.add(this.root); this.t = 0; this.wolaT = 2; this.mowiDo = {}; this.styl = 'spokojnie'; this.nac = new Set(); this.padByl = []; this.dymki = [];
+    super(g, 'wyscig', K.IMIE, { stan: 'nowa', przegrane: 0, rekord: 0 }); this.zaczepni = { D: K.IMIE.D, V: 'Oliwier' }; if (odNowa) this.zapisz({ stan: 'nowa', przegrane: 0 }); this.ew = new EkranWyscigu(g.hud.root); this.faza = new Faza(g.hud.root); this.dz = new Dzwiek(g.sound); this.root = new THREE.Group(); this.root.name = 'misja: wyścig'; this.root.visible = false; this.root.userData.place = 'both'; g.scene.add(this.root); this.t = 0; this.wolaT = 2; this.mowiDo = {}; this.styl = 'spokojnie'; this.nac = new Set(); this.padByl = []; this.dymki = [];
     this.bryly = Object.entries({ ...SKEJCI, ...BETON }).map(([k, [x, z]]) => { const r = 0.24, b = { id: `wyścig: ${k}`, y0: 0, y1: 1.8, rings: [[[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, c]) => [x + a, z + c])], zywy: true, off: true }; g.collision.add(b); return { k, b }; }); for (const [x, z] of [...Object.values(SKEJCI), ROZMOWA_S]) g.walkers?.post(x, z, 0.6); this.zajmij(); this.znak();
   }
   get wygrana() { return this.zapis.stan === 'wygrana'; }

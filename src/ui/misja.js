@@ -1,4 +1,5 @@
 import './misja.css';
+import { kropla } from './hud.js';
 import { ilu } from '../misje/czat.js';
 // Ekran misji: podpisy rozmowy, wybór odpowiedzi i wskaźniki partii szachów. Nie zna three.js ani zasad gry; prowadzi go src/misje/scena.js.
 const GLIF = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' };
@@ -17,7 +18,9 @@ export class EkranMisji {
     const M = this.mowaEl, [ikona, nazwa, , tresc] = M.children, klucz = `${kto}|${imie}|${tekst}`; clearTimeout(this.gasnie); if (!kto) { if (!M.hidden) { M.classList.add('znika'); this.gasnie = setTimeout(() => this.zgas(), 200); } return; }
     if (!M.hidden && klucz === this.powiedziane) { M.classList.remove('znika'); return; } const nowa = M.hidden, inny = this.mowi !== kto, h = nowa ? 0 : M.offsetHeight; this.powiedziane = klucz; this.mowi = kto; M.hidden = false; M.className = `mowa ${kto}`; ikona.textContent = imie.slice(0, 1); nazwa.textContent = imie;
     tresc.replaceChildren(...tekst.split(' ').flatMap((s, i) => { const q = document.createElement('q'); q.textContent = s; q.style.animationDelay = `${Math.min(i * 22, 520)}ms`; return i ? [' ', q] : [q]; }));
-    if (SPOKOJ?.matches || !M.animate) return; if (nowa) M.animate([{ opacity: 0, translate: '0 22px', scale: '.95' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: 440, easing: SPREZYNA }); else { const k = M.offsetHeight; if (Math.abs(k - h) > 1) M.animate([{ height: `${h}px` }, { height: `${k}px` }], { duration: 300, easing: 'cubic-bezier(.3, 0, .1, 1)' }); if (inny) ikona.animate([{ scale: '.5', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 380, easing: SPREZYNA }); }
+    if (SPOKOJ?.matches || !M.animate) return; if (nowa && performance.now() - kropla.t < 1500 && kropla.r?.width) { // karta wypływa z podpowiedzi, przy której gracz stał
+      const a = kropla.r, k = M.getBoundingClientRect(); kropla.t = -1e9; M.animate([{ translate: `${a.left + a.width / 2 - k.left - k.width / 2}px ${a.top - k.top}px`, width: `${a.width}px`, height: `${a.height}px`, overflow: 'hidden' }, { translate: '0 0', width: `${k.width}px`, height: `${k.height}px`, overflow: 'hidden' }], { duration: 620, easing: 'cubic-bezier(.3, 1.2, .4, 1)' }); for (const e of M.children) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 240, fill: 'backwards' });
+    } else if (nowa) M.animate([{ opacity: 0, translate: '0 22px', scale: '.95' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: 440, easing: SPREZYNA }); else { const k = M.offsetHeight; if (Math.abs(k - h) > 1) M.animate([{ height: `${h}px` }, { height: `${k}px` }], { duration: 300, easing: 'cubic-bezier(.3, 0, .1, 1)' }); if (inny) ikona.animate([{ scale: '.5', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 380, easing: SPREZYNA }); }
   }
   zgas() { clearTimeout(this.gasnie); this.mowaEl.hidden = true; this.mowaEl.classList.remove('znika'); this.powiedziane = this.mowi = null; }
   // „A: dalej” rozkłada się na klawisz i napis.
