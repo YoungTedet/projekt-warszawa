@@ -31,7 +31,7 @@ export const KARTY = {
   sloik:   { n: 'Słoik', t: 'T', r: 0, c: 6, s: 3, p: [0], o: 'Zostaje na stole także w następnej rundzie.', zostaje: true },
   babcia:  { n: 'Babcia z Bazaru Różyckiego', t: 'T', r: 0, c: 5, s: 6, p: [0], o: 'Nie można jej wyrzucić. Ma miejsce siedzące i już.', siedzi: true },
   kibic:   { n: 'Kibic Legionu', t: 'T', r: 0, c: 6, s: 5, p: [1], o: 'Śpiewa do końca: +3, jeśli przegrywasz rundę, gdy go zagrywasz.', e: [{ co: 'sam', n: 3, gdy: { przegrywa: true } }] },
-  statysta:{ n: 'Statysta', t: 'T', r: 2, c: 7, s: 4, p: [1], o: 'Przechodzi w tle i kradnie scenę: najsilniejsza karta rywala oddaje mu 2 siły.', e: [{ co: 'zabierz', n: 2, kto: 'jego', ile: 'najs' }], zMisji: 'Statysta' },
+  statysta:{ n: 'Statysta', t: 'T', r: 2, c: 7, s: 7, p: [1], o: 'Wchodzi w cudzą rolę: powtarza działanie Twojego ostatnio zagranego Typa.', e: [{ co: 'powtorz' }], zMisji: 'Statysta' },
   protest: { n: 'Protest o nic', t: 'T', r: 2, c: 7, s: 4, p: [0], o: 'Pochód rośnie: +1 za każdego Typa na stole. Najsłabszy Typ rywala oddaje mu 2 siły.', e: [{ co: 'licz', n: 1, klasa: 'T', kto: 'oba' }, { co: 'zabierz', n: 2, kto: 'jego', klasa: 'T', ile: 'najsl' }], zMisji: 'Protest o nic' },
   tinderowa: { n: 'Tinderówa', t: 'T', r: 2, c: 7, s: 5, p: [0], o: 'Szuka pary: +3, jeśli masz innego Typa. Randka przy śniadaniu: każda Twoja Szama ma +1.', e: [{ co: 'licz', n: 3, max: 3, klasa: 'T' }, { co: 'aura', n: 1, klasa: 'S' }], zMisji: 'Randka w ciemno' },
 

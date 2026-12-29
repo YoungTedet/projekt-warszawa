@@ -5,8 +5,8 @@ from pathlib import Path
 from PIL import Image
 
 modele, faktury, out = map(Path, sys.argv[1:4]); out.mkdir(parents=True, exist_ok=True)
-plan = sys.argv[4] if len(sys.argv) > 4 else '' # sprzęt filmowy „plan” albo śniadaniownia „baked”: czwarty argument, folder z betonem nieużywany
-tekst = (Path(__file__).parent / 'warsztat.mjs').read_text().split(f'}}, {plan}: {{' if plan else 'LISTY = {')[1].split('\n}')[0]
+plan = sys.argv[4] if len(sys.argv) > 4 else '' # sprzęt i scenografia filmu: czwarty argument „plan” „scenografia” albo „baked”, folder z betonem nieużywany
+tekst = re.split(r'\}, (?=\w+: \{\n)', (Path(__file__).parent / 'warsztat.mjs').read_text())[['', 'plan', 'scenografia', 'baked'].index(plan)]
 lista = re.findall(r"^  (\w+): \{ bok: (\d+)", tekst, re.M)
 def zapisz(src, cel, bok, q): Image.open(src).convert('RGB').resize((bok, bok), Image.LANCZOS).save(out / cel, quality=q, method=6)
 for nazwa, bok in lista:

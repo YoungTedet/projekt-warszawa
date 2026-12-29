@@ -1,13 +1,13 @@
 // Siatki wyposażenia placu (dane i kolizje: ../plac-meble.js): fotele i leżaki jako instancje, reszta w jednej siatce. Znikają z daleka.
 import * as THREE from 'three';
-import { MEBLE, onPlac } from '../plac-meble.js';
+import { MEBLE, RURKI, onPlac } from '../plac-meble.js';
 import { TRIBUNE, CANDELABRA } from '../muzeum-sztuki.js';
 import { Carver } from './rzezbiarz.js';
 import { mat } from '../../world/przedmioty.js';
 import { FotoBuilder, fotoCrop } from '../../world/grafiki.js';
-import { Zestaw, klocek, krazek, deska, walec, M, X, Y, minus } from './druk-miasta.js';
+import { Zestaw, klocek, krazek, deska, walec, rura, M, X, Y, minus } from './druk-miasta.js';
 
-const PIPE = mat('lakier', 0x3e4749), WOOD = [0x7d4a30, 0x885438, 0x70412a].map((k) => mat('drewno', k)), ROPE = mat('plotno', 0x26282a), GRANITE = mat('granit', 0xb9b7b0), BLACK = mat('lakier', 0x17181a);
+const PIPE = mat('lakier', 0x3e4749), WOOD = [0x7d4a30, 0x885438, 0x70412a].map((k) => mat('drewno', k)), GRANITE = mat('granit', 0xb9b7b0), BLACK = mat('lakier', 0x17181a);
 
 // Wystawa „Miasto na opak”: zdjęcia z atlasu reklam bez nagłówków (nazwa, środek kadru od góry); podpisy w tej samej kolejności ma druk-miasta.js.
 const OBRAZY = [['hi_obrot', 0.62], ['hi_cyklista', 0.57], ['hi_zaluski', 0.6], ['hi_maraton', 0.62], ['hi_laznia', 0.6], ['hi_obiady', 0.61], ['hi_kilinski', 0.6], ['hi_kolumna', 0.62], ['hi_saski', 0.59], ['hi_mokotow', 0.62], ['hi_hala', 0.62], ['hi_kawa', 0.56]];
@@ -54,7 +54,7 @@ function plyta(G, d, klapa) {
 }
 
 export default function placMeble({ propMaterial }) {
-  const out = [], c = new Carver(), { chairs, deck, taps, pillars, ropes, bowls, rails, cubes, frames, table } = MEBLE;
+  const out = [], c = new Carver(), { chairs, deck, taps, pillars, rurki, bowls, rails, cubes, frames, table } = MEBLE;
   if (chairs.length) out.push(instanced(chair(), propMaterial, chairs, 'fotele placu', 90));
   if (deck.length) { const m = instanced(deckchair(), propMaterial, deck, 'leżaki', 110), T = [0x4fae6a, 0xf0efe9, 0x5b93c9].map((k) => new THREE.Color(k)); deck.forEach((d, i) => m.setColorAt(i, T[d[3]])); out.push(m); }
   for (const [x, z] of taps) { // poidełko: zielona karbowana misa na stalowej nodze
@@ -71,9 +71,10 @@ export default function placMeble({ propMaterial }) {
   if (pillars.length) S.dodaj(TRIBUNE.x, TRIBUNE.z, TRIBUNE.angle, (G, d) => { // stalowa tablica z historią trybuny na czole południowego muru, na czterech dystansach
     G.push(klocek(0.78, 1.02, 0.014, 12.51, 1.55, 5.653, M.stal, 0.004, 1)); d.add([12.51, 1.55, 5.6605], X, Y, 0.74, 1, 'trybuna'); for (const u of [-0.35, 0.35]) for (const v of [-0.47, 0.47]) G.push(krazek(0.016, 0.03, 12.51 + u, 1.55 + v, 5.635, M.jasna, 'z', 10));
   });
-  for (const pts of ropes) pts.forEach(([x, z], i) => { // słupki i napięta czarna taśma, tak jak w czerwcu 2026 (rok wcześniej były tam liny)
-    c.bar([x, 0, z], [x, 0.6, z], 0.05, mat('rdza', 0x6a5443)); const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - x, q[1] - z); if (L > 4.5 || L < 0.3) return;
-    const n = [((q[1] - z) / L), 0, (-(q[0] - x)) / L]; for (const s of [1, -1]) c.face([[x, 0.53, z], [q[0], 0.53, q[1]], [q[0], 0.585, q[1]], [x, 0.585, z]].map((p) => [p[0] + n[0] * s * 0.028, p[1], p[2] + n[2] * s * 0.028]), ROPE, n.map((v) => v * s));
+  const R = new Zestaw(), STAL = mat('ocynk', 0xa7acae); // niska rurka z jednego kawałka: na końcach zagięta w ziemię, po drodze na słupkach z kołnierzem
+  for (const { p, slupki } of rurki) R.dodaj(0, 0, 0, (G) => {
+    const { h, r } = RURKI, P = p.map(([x, z]) => [x, h, z]), k = P.at(-1); G.push(rura([[P[0][0], 0, P[0][2]], ...P, [k[0], 0, k[2]]], r, STAL, 0.07, 12));
+    for (const [x, z] of slupki) G.push(rura([[x, 0, z], [x, h - r * 0.6, z]], r * 0.72, STAL, 0, 10)); for (const [x, z] of [...slupki, p[0], p.at(-1)]) G.push(krazek(0.055, 0.012, x, 0.001, z, STAL, 'y', 14));
   });
   if (table) { // stół z jasnych belek na czarnych klockach, po obu stronach ławy
     const C = new Carver(TRIBUNE), { u: [a, b], v, n } = table, L = (b - a) / n, OAK = [0xc79a5f, 0xbf9156, 0xcfa469].map((k) => mat('drewno', k)), IRON = mat('lany', 0x1f2122); C.mb = c.mb;
@@ -110,5 +111,5 @@ export default function placMeble({ propMaterial }) {
   }));
   if (c.mb.count) { const m = c.mesh(propMaterial); m.name = 'wyposażenie placu'; m.boundingSphere = m.geometry.boundingSphere; m.userData.lod = { at: 95, near: m.geometry, far: null }; out.push(m); }
   const cokoly = new Zestaw(); for (const [x, z] of CANDELABRA) for (let i = 0; i < 4; i++) cokoly.dodaj(x, z, 70 + i * 90, (G, d) => plyta(G, d, i === 1));
-  if (frames.length) out.push(foto.mesh('wystawa', 95)); out.push(...S.siatki('tablice placu', 95)); out.push(...cokoly.siatki('cokoły kandelabrów', 45)); return out;
+  if (frames.length) out.push(foto.mesh('wystawa', 95)); out.push(...S.siatki('tablice placu', 95), ...R.siatki('rurki przy trawniku', 220)); out.push(...cokoly.siatki('cokoły kandelabrów', 45)); return out;
 }
