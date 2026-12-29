@@ -24,7 +24,7 @@ export class Jezdziec {
   popraw() { const u = this.ulozenie, r = this.w.rotation; if (!u) return; r.order = 'YXZ'; r.x = u[0]; r.z = u[1]; this.w.position.y = u[2]; this.w.updateMatrixWorld(); }
   // Fryzura jedzie za kością głowy, e-papieros za dłonią; oba po przechyleniu ciała.
   reszta(pali) {
-    const P = this.P, D = P.f.data, o = BONE.head * 12; this.w.updateMatrix(); if (this.wlosy?.visible) { const t = P.f.a.tall || 1; this.K.set(...Array.from(D.subarray(o, o + 12)), 0, 0, 0, 1); this.wlosy.matrix.copy(this.w.matrix).multiply(this.Q.makeScale(t, t, t)).multiply(this.K).multiply(this.T); this.wlosy.matrixWorldNeedsUpdate = true; } if (this.ep) { this.ep.visible = pali && this.w.visible; if (this.ep.visible) wPalcach(P, this.ep, false); }
+    const P = this.P, D = P.f.data, o = BONE.head * 12; this.w.updateMatrix(); if (this.wlosy?.visible) { const t = P.f.a.tall || 1; this.K.set(...Array.from(D.subarray(o, o + 12)), 0, 0, 0, 1); this.wlosy.matrix.copy(this.w.matrix).multiply(this.Q.makeScale(t, t, t)).multiply(this.K).multiply(this.T); this.wlosy.matrixWorldNeedsUpdate = true; } if (this.ep) { this.ep.visible = pali && this.w.visible; if (this.ep.visible) { wPalcach(P, this.ep, false); const z = this.s.zOczu && this.s.buch > 0; this.ep.scale.setScalar(z ? 1.35 : 1); if (z) { this.ep.position.y -= 0.036; this.ep.rotation.set(0, 1.9 - P.ang, 0.95, 'YXZ'); } } }
   }
   // Stoi, idzie albo pali poza wyścigiem: ruch ustawia misja, tu tylko obraz.
   stoi(dt) { const P = this.P; P.krok(dt); P.naScene(this.w); this.w.rotation.order = 'YXZ'; this.reszta(!!this.pali && buchO(P.t).k > 0.05 || !!this.trzymaEp); if (this.puszka) { this.puszka.visible = this.w.visible; if (this.w.visible) wPalcach(P, this.puszka, true, -0.6 * (this.pije ?? 0)); } }

@@ -28,6 +28,8 @@ export const BROKULY = [
   ] },
   q('B', 'Myśmy tu już Hard Boosty otworzyli. Otwartych się nie przenosi.'),
   q('E', 'Poza tym tu jest najlepszy beton do driftu. Sprawdzaliśmy trzy dni.'),
+  q('O', 'Jebać Kukirina.', { lag: 'Walić Kukirina.' }),
+  q('V', 'Hejtujesz Kukirina? Mama ci nie pozwoliła?', { nastroj: 'smiech' }),
   { wybor: [
     q('O', 'Na bank jestem lepszy od was w jeździe na tym Kukirinie.', { dalej: [q('V', 'Ty? Na Kukirinie? Człowieku, ja mam odblokowany licznik. Pięćdziesiąt na prostej.')] }),
     q('O', 'Na waszym Kukirinie też bym was objechał.', { dalej: [q('V', 'Odblokowany licznik, pięćdziesiąt na prostej. Ty się na tym nawet nie złożysz.')] }),

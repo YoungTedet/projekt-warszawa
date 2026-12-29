@@ -240,8 +240,22 @@ Jazda:
 
 Trasa ma 1,24 km: Zagroda, plac przed Pałacem, Marszałkowska, budowa teatru i z powrotem do skateparku. Wszystko na niej jest wyreżyserowane w `ZDARZENIA` (`zdarzenia.js`): gołębie, biegacze, wycieczka, niesiona szyba, kurier z paczkami, rampa, turystka cofająca się do zdjęcia, auto wyjeżdżające tyłem, dostawczak pod prąd, taksówka, kartony, robotnicy, ulica z autami i widzowie na mecie. Czas zdarzenia liczy się od chwili, gdy dojedzie do niego gracz, więc każdy numer rozgrywa się tuż przed nim. Zwykłych przechodniów i aut na trasie wtedy nie ma. Ostatnie 210 m Oliwier jedzie w trybie sport.
 
-Po przegranej można od razu wziąć rewanż, a z każdą porażką Oliwier jest trochę słabszy. Nagroda: 200 albo 300 zł, zależnie od tego, jak Oskar rozmawiał, i legendarna karta „Kukirin” (zostaje na stole do końca partii, co rundę traci 2 siły).
+Przegrana kosztuje 50 zł (`STAWKA`; kto ma mniej, oddaje to, co ma). Można od razu wziąć rewanż, a z każdą porażką Oliwier jest trochę słabszy. Nagroda: 200 albo 300 zł, zależnie od tego, jak Oskar rozmawiał, i legendarna karta „Kukirin” (zostaje na stole do końca partii, co rundę traci 2 siły).
+
+**Widok** jest z oczu Oskara: kierownica, dłonie i licznik (`kierownica.js`), przy buchu e-papieros w dłoni. V albo prawa gałka (klik) przełącza na kamerę zza pleców.
+
+**Fizyka** (`jazda.js`): model jednośladu. Osobny nacisk na przednie i tylne koło, siła opony z „magic formula”, w zakręt trzeba się najpierw położyć, hamowanie dociąża przód i ugina zawieszenie, a każda nawierzchnia (`PODLOZE`) ma swoją przyczepność, opór i nierówności. Gałka ustawia kąt poślizgu.
+
+**Prędkość** widać w `ped()` i `oczyJazdy` (`wyscig.js`): kąt widzenia 64-100°, kamera schodzi niżej, brzegi kadru się rozmywają (`post.ped`, uniform `uPed` w `src/post.js`; środek i kierownica zostają ostre, zero = nic nie kosztuje), a liście i pył mijają głowę.
+
+**Droga** (`oznaczenia.js`): strzałki sprayem co kilkanaście metrów (pomarańczowe przed zakrętem), pachołki, które da się przewrócić, tablice ze strzałkami, trasa na minimapie i strzałka z metrami na ekranie. Poza trasą gra pokazuje kierunek powrotu, a po chwili sama odstawia.
+
+**Mini samouczek** (`samouczek.js`): przed pierwszym wyścigiem sześć prób, każda zalicza się po wykonaniu. Menu albo Esc pomija całość, a wraca się do niego z pauzy. Nowa próba = wpis w `LEKCJE` i wejście w teście.
+
+**Piosenka** (`src/misje/muzyka.js`): przed startem gra proponuje film z YouTube (`PIOSENKA`). Gra tylko w widocznym oknie co najmniej 200 × 200 px; bez YouTube wyścig rusza normalnie. Inna misja może użyć tej samej klasy `Muzyka`.
+
+**Dźwięki** (`dzwiek.js`): nagrania CC0 z `docs/dzwieki-wyscig.md`, składa je `scripts/wyscig/dzwieki.py`; silnik, wiatr i opony są syntezowane. Dzwonek (lewa gałka albo F) odsuwa pieszych.
 
 Pliki w `src/misje/wyscig/`: `jazda.js` (fizyka i progi `J`), `rywal.js` (Oliwier, `R`), `trasa.js`, `zdarzenia.js`, `slupki.js`, `miejsce.js` (bez three.js), `wyscig.js` (przebieg), `widok.js`, `jezdziec.js`, `sprzet.js`, `pozy.js`, `faza.js`, `dzwiek.js`, `kwestie.js` (teksty). Wskaźniki: `src/ui/misja-wyscig.js`. Trasę liczy `node scripts/wyscig-trasa.mjs` z punktów w `punkty.js`. Test `npm run test:wyscig` jedzie całą trasę botami: dobrym, przeciętnym i nieuważnym.
 
-Gotowe rozwiązania: silniki pojazdów (Rapier, cannon-es, Bullet) wymagałyby drugiej kopii miasta dla zderzeń, a otwarte wyścigi w three.js mają auta na płaskim torze, więc jazda jest własna i liczy zderzenia z `CollisionWorld`. Model hulajnogi, fryzura „na brokuła” i upadek pochodzą z tego, co już było w grze, a pomysł na obraz w fazie (klatka gry przerobiona w osobnym WebGL) z misji „Nagraj mi to”.
+Gotowe rozwiązania: silniki pojazdów (Rapier, cannon-es, Bullet) wymagałyby drugiej kopii miasta dla zderzeń, a otwarte wyścigi w three.js mają auta na płaskim torze, więc jazda jest własna i liczy zderzenia z `CollisionWorld`. Sprawdzone też: TreadJS (BSD-3) wymaga pomiarów opon samochodowych, więc wzięty jest sam wzór, a ProjectMOTO potrzebuje Rapiera i drugiej kopii miasta. Model hulajnogi, fryzura „na brokuła” i upadek pochodzą z tego, co już było w grze, a pomysł na obraz w fazie (klatka gry przerobiona w osobnym WebGL) z misji „Nagraj mi to”.
